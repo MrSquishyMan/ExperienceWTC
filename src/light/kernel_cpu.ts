@@ -30,31 +30,32 @@ export class CpuKernel {
   static hash(x: number): number {
     let v = x >>> 0; v ^= v >>> 16; v = Math.imul(v, 0x7feb352d) >>> 0; v ^= v >>> 15; v = Math.imul(v, 0x846ca68b) >>> 0; v ^= v >>> 16; return v >>> 0;
   }
-  // solids are read into scratch arrays: S = [cx,cy,cz,cos, hx,hy,hz,sin, mat,flags,face0]
+  // solids are read into scratch arrays: S = [c(3), h(3), ax(3), ay(3), az(3), mat, flags, face0]  (5 vec4 per solid)
   solid(i: number, S: Float64Array) {
-    const b = (this.U.solidOff + i * 3) * 4, f = this.f, u = this.su;
-    for (let k = 0; k < 8; k++) S[k] = f[b + k];
-    S[8] = u[b + 8]; S[9] = u[b + 9]; S[10] = u[b + 10];
+    const b = (this.U.solidOff + i * 5) * 4, f = this.f, u = this.su;
+    S[0] = f[b]; S[1] = f[b + 1]; S[2] = f[b + 2]; S[3] = f[b + 4]; S[4] = f[b + 5]; S[5] = f[b + 6];
+    S[6] = f[b + 8]; S[7] = f[b + 9]; S[8] = f[b + 10]; S[9] = f[b + 12]; S[10] = f[b + 13]; S[11] = f[b + 14]; S[12] = f[b + 16]; S[13] = f[b + 17]; S[14] = f[b + 18];
+    S[15] = u[b + 3]; S[16] = u[b + 7]; S[17] = u[b + 11];
   }
   dsolid(i: number, S: Float64Array) {
-    const b = i * 12, f = this.df, u = this.du;
-    for (let k = 0; k < 8; k++) S[k] = f[b + k];
-    S[8] = u[b + 8]; S[9] = u[b + 9]; S[10] = u[b + 10];
+    const b = i * 20, f = this.df, u = this.du;
+    S[0] = f[b]; S[1] = f[b + 1]; S[2] = f[b + 2]; S[3] = f[b + 4]; S[4] = f[b + 5]; S[5] = f[b + 6];
+    S[6] = f[b + 8]; S[7] = f[b + 9]; S[8] = f[b + 10]; S[9] = f[b + 12]; S[10] = f[b + 13]; S[11] = f[b + 14]; S[12] = f[b + 16]; S[13] = f[b + 17]; S[14] = f[b + 18];
+    S[15] = u[b + 3]; S[16] = u[b + 7]; S[17] = u[b + 11];
   }
-  private S0 = new Float64Array(11); private S1 = new Float64Array(11); private S2 = new Float64Array(11);
+  private S0 = new Float64Array(18); private S1 = new Float64Array(18); private S2 = new Float64Array(18);
   private st = new Uint32Array(64);
   hit = { t: INF, id: NOF, face: 0, dyn: false };
 
   /** ray vs oriented box; returns t (INF if no entering hit) and sets this.bf */
   bf = 0;
   boxHit(S: Float64Array, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, tmax: number): number {
-    const c = S[3], s = S[7];
     const px = ox - S[0], py = oy - S[1], pz = oz - S[2];
-    const lx = c * px - s * pz, ly = py, lz = s * px + c * pz;
-    let ex = c * dx - s * dz, ey = dy, ez = s * dx + c * dz;
+    const lx = px * S[6] + py * S[7] + pz * S[8], ly = px * S[9] + py * S[10] + pz * S[11], lz = px * S[12] + py * S[13] + pz * S[14];
+    let ex = dx * S[6] + dy * S[7] + dz * S[8], ey = dx * S[9] + dy * S[10] + dz * S[11], ez = dx * S[12] + dy * S[13] + dz * S[14];
     if (Math.abs(ex) < 1e-9) ex = 1e-9; if (Math.abs(ey) < 1e-9) ey = 1e-9; if (Math.abs(ez) < 1e-9) ez = 1e-9;
     const ix = 1 / ex, iy = 1 / ey, iz = 1 / ez;
-    const ax1 = (-S[4] - lx) * ix, ax2 = (S[4] - lx) * ix, ay1 = (-S[5] - ly) * iy, ay2 = (S[5] - ly) * iy, az1 = (-S[6] - lz) * iz, az2 = (S[6] - lz) * iz;
+    const ax1 = (-S[3] - lx) * ix, ax2 = (S[3] - lx) * ix, ay1 = (-S[4] - ly) * iy, ay2 = (S[4] - ly) * iy, az1 = (-S[5] - lz) * iz, az2 = (S[5] - lz) * iz;
     const nx = Math.min(ax1, ax2), ny = Math.min(ay1, ay2), nz = Math.min(az1, az2);
     const tn = Math.max(nx, ny, nz), tf = Math.min(Math.max(ax1, ax2), Math.max(ay1, ay2), Math.max(az1, az2));
     if (tn > tf || tn < this.U.eps * 0.25 || tn > tmax) return INF;
@@ -62,6 +63,9 @@ export class CpuKernel {
     this.bf = ax * 2 + (ed < 0 ? 0 : 1);
     return tn;
   }
+  /** local -> world direction / point helpers */
+  static toW(S: Float64Array, l: number[], out: number[]) { for (let k = 0; k < 3; k++) out[k] = S[6 + k] * l[0] + S[9 + k] * l[1] + S[12 + k] * l[2]; }
+  static toL(S: Float64Array, v: number[], out: number[]) { out[0] = v[0] * S[6] + v[1] * S[7] + v[2] * S[8]; out[1] = v[0] * S[9] + v[1] * S[10] + v[2] * S[11]; out[2] = v[0] * S[12] + v[1] * S[13] + v[2] * S[14]; }
   closest(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, tmax: number) {
     const U = this.U, u = this.su, f = this.f, H = this.hit, S = this.S0;
     H.t = tmax; H.id = NOF; H.face = 0; H.dyn = false;
@@ -83,7 +87,7 @@ export class CpuKernel {
       } else if (sp < 62) { st[sp] = a; st[sp + 1] = a + 1; sp += 2; }
     }
     for (let k = 0; k < U.dynCount; k++) {
-      this.dsolid(k, S); if (((S[9] as number) & 3) === 0) continue;
+      this.dsolid(k, S); if (((S[16] as number) & 3) === 0) continue;
       const t = this.boxHit(S, ox, oy, oz, dx, dy, dz, H.t);
       if (t < H.t) { H.t = t; H.id = k; H.face = this.bf; H.dyn = true; }
     }
@@ -98,8 +102,8 @@ export class CpuKernel {
       const H = this.closest(ox, oy, oz, dx, dy, dz, tmax);
       if (H.id === NOF) return;
       const t = H.t; this.hitSolid(this.S1);
-      if (((this.S1[9] as number) & 2) === 0) { T[0] = T[1] = T[2] = 0; return; }
-      this.matV(this.S1[8], 1, this.tmp); T[0] *= this.tmp[0]; T[1] *= this.tmp[1]; T[2] *= this.tmp[2];
+      if (((this.S1[16] as number) & 2) === 0) { T[0] = T[1] = T[2] = 0; return; }
+      this.matV(this.S1[15], 1, this.tmp); T[0] *= this.tmp[0]; T[1] *= this.tmp[1]; T[2] *= this.tmp[2];
       if (0.2126 * T[0] + 0.7152 * T[1] + 0.0722 * T[2] < 1e-4) { T[0] = T[1] = T[2] = 0; return; }
       const e = this.U.eps; ox += dx * (t + e); oy += dy * (t + e); oz += dz * (t + e); tmax -= t + e;
     }
@@ -115,13 +119,12 @@ export class CpuKernel {
       const S = this.S2, fw = u[b + 3]; if (fw >>> 31) this.dsolid((fw >>> 3) & 0xfffffff, S); else this.solid(fw >>> 3, S); const k = fw & 7, ax = k >> 1;
       const ua = ax === 0 ? 2 : 0, va = ax === 1 ? 2 : 1;
       const lp = [0, 0, 0];
-      lp[ax] = k & 1 ? -S[4 + ax] : S[4 + ax];
-      lp[ua] = -S[4 + ua] + ((iu + 0.5) * 2 * S[4 + ua]) / w;
-      lp[va] = -S[4 + va] + ((iv + 0.5) * 2 * S[4 + va]) / h;
-      const c = S[3], s = S[7];
-      X.p[0] = S[0] + c * lp[0] + s * lp[2]; X.p[1] = S[1] + lp[1]; X.p[2] = S[2] - s * lp[0] + c * lp[2];
-      const n = [0, 0, 0]; n[ax] = k & 1 ? -1 : 1;
-      X.n[0] = c * n[0] + s * n[2]; X.n[1] = n[1]; X.n[2] = -s * n[0] + c * n[2];
+      lp[ax] = k & 1 ? -S[3 + ax] : S[3 + ax];
+      lp[ua] = -S[3 + ua] + ((iu + 0.5) * 2 * S[3 + ua]) / w;
+      lp[va] = -S[3 + va] + ((iv + 0.5) * 2 * S[3 + va]) / h;
+      const wp = [0, 0, 0]; CpuKernel.toW(S, lp, wp);
+      X.p[0] = S[0] + wp[0]; X.p[1] = S[1] + wp[1]; X.p[2] = S[2] + wp[2];
+      const n = [0, 0, 0]; n[ax] = k & 1 ? -1 : 1; CpuKernel.toW(S, n, X.n);
       X.ok = tf >>> 31 === 0; X.cx = (u[b + 2] & 0xffff) + iu; X.cy = (u[b + 2] >>> 16) + iv; X.cw = w; X.ch = h; X.iu = iu; X.iv = iv; X.chart = true;
       return X;
     }
@@ -134,15 +137,14 @@ export class CpuKernel {
   }
   hitTexel(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): number {
     const H = this.hit, S = this.S1; this.hitSolid(S);
-    if (S[10] === NOF) return NOF;
-    const b = (this.U.faceOff + S[10] + H.face) * 4, u = this.su;
+    if (S[17] === NOF) return NOF;
+    const b = (this.U.faceOff + S[17] + H.face) * 4, u = this.su;
     if (u[b] === NOF) return NOF;
     const w = u[b + 1] & 0xffff, h = u[b + 1] >>> 16;
-    const px = ox + dx * H.t - S[0], py = oy + dy * H.t - S[1], pz = oz + dz * H.t - S[2], c = S[3], s = S[7];
-    const lp = [c * px - s * pz, py, s * px + c * pz];
+    const lp = [0, 0, 0]; CpuKernel.toL(S, [ox + dx * H.t - S[0], oy + dy * H.t - S[1], oz + dz * H.t - S[2]], lp);
     const ax = H.face >> 1, ua = ax === 0 ? 2 : 0, va = ax === 1 ? 2 : 1;
-    const iu = Math.min(w - 1, Math.max(0, Math.floor(((lp[ua] + S[4 + ua]) / (2 * S[4 + ua])) * w)));
-    const iv = Math.min(h - 1, Math.max(0, Math.floor(((lp[va] + S[4 + va]) / (2 * S[4 + va])) * h)));
+    const iu = Math.min(w - 1, Math.max(0, Math.floor(((lp[ua] + S[3 + ua]) / (2 * S[3 + ua])) * w)));
+    const iv = Math.min(h - 1, Math.max(0, Math.floor(((lp[va] + S[3 + va]) / (2 * S[3 + va])) * h)));
     return u[b] + iv * w + iu;
   }
   probeE(p: number[], n: number[], out: number[]) {
@@ -178,11 +180,11 @@ export class CpuKernel {
   private hr = [0, 0, 0];
   /** surface radiance seen along the ray of this.hit (lightmap / probes) */
   hitRadiance(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, out: number[]) {
-    const H = this.hit, S = this.S1; this.hitSolid(S); this.matV(S[8], 0, this.alb);
+    const H = this.hit, S = this.S1; this.hitSolid(S); this.matV(S[15], 0, this.alb);
     out[0] = out[1] = out[2] = 0;
-    if (H.dyn && S[10] === NOF) {
+    if (H.dyn && S[17] === NOF) {
       const ax = H.face >> 1, sg = H.face & 1 ? -1 : 1, l = [0, 0, 0]; l[ax] = sg;
-      const c = S[3], s = S[7], hn = [c * l[0] + s * l[2], l[1], -s * l[0] + c * l[2]];
+      const hn = [0, 0, 0]; CpuKernel.toW(S, l, hn);
       this.probeE([ox + dx * H.t + hn[0] * 0.05, oy + dy * H.t + hn[1] * 0.05, oz + dz * H.t + hn[2] * 0.05], hn, this.pe);
       for (let k = 0; k < 3; k++) out[k] = this.alb[k] * this.pe[k] / PI;
       return;
@@ -199,7 +201,7 @@ export class CpuKernel {
       const H = this.closest(ox, oy, oz, dx, dy, dz, 1e6);
       if (H.id === NOF) { if (this.U.flags & 2) { this.skyL(dx, dy, dz, out); out[0] *= T0; out[1] *= T1; out[2] *= T2; } return; }
       const t = H.t; this.hitSolid(this.S1);
-      if ((this.S1[9] as number) & 2) { this.matV(this.S1[8], 1, this.tmp); T0 *= this.tmp[0]; T1 *= this.tmp[1]; T2 *= this.tmp[2]; ox += dx * (t + e); oy += dy * (t + e); oz += dz * (t + e); dist -= t + e; continue; }
+      if ((this.S1[16] as number) & 2) { this.matV(this.S1[15], 1, this.tmp); T0 *= this.tmp[0]; T1 *= this.tmp[1]; T2 *= this.tmp[2]; ox += dx * (t + e); oy += dy * (t + e); oz += dz * (t + e); dist -= t + e; continue; }
       if (t < dist - 0.05) return;
       this.hitRadiance(ox, oy, oz, dx, dy, dz, out); out[0] *= T0; out[1] *= T1; out[2] *= T2;
       return;
@@ -274,7 +276,7 @@ export class CpuKernel {
     const e = U.eps, ox = p[0] + n[0] * e, oy = p[1] + n[1] * e, oz = p[2] + n[2] * e;
     const H = this.closest(ox, oy, oz, dx, dy, dz, 1e6);
     if (H.id === NOF) { if (U.flags & 2) { this.skyL(dx, dy, dz, this.alb); out[0] += PI * this.alb[0]; out[1] += PI * this.alb[1]; out[2] += PI * this.alb[2]; } return; }
-    this.hitSolid(this.S1); if ((this.S1[9] as number) & 2) return;
+    this.hitSolid(this.S1); if ((this.S1[16] as number) & 2) return;
     this.hitRadiance(ox, oy, oz, dx, dy, dz, this.hr);
     out[0] += PI * this.hr[0]; out[1] += PI * this.hr[1]; out[2] += PI * this.hr[2];
   }
@@ -308,9 +310,9 @@ export class CpuKernel {
       const a = u[b + 3], cnt = u[b + 7];
       if (cnt > 0) {
         for (let k = 0; k < cnt; k++) {
-          this.solid(u[U.primW + a + k], S); if (((S[9] as number) & 1) === 0) continue;
-          const px = q[0] - S[0], py = q[1] - S[1], pz = q[2] - S[2], c = S[3], s = S[7];
-          if (Math.abs(c * px - s * pz) < S[4] && Math.abs(py) < S[5] && Math.abs(s * px + c * pz) < S[6]) return true;
+          this.solid(u[U.primW + a + k], S); if (((S[16] as number) & 1) === 0) continue;
+          const px = q[0] - S[0], py = q[1] - S[1], pz = q[2] - S[2];
+          if (Math.abs(px * S[6] + py * S[7] + pz * S[8]) < S[3] && Math.abs(px * S[9] + py * S[10] + pz * S[11]) < S[4] && Math.abs(px * S[12] + py * S[13] + pz * S[14]) < S[5]) return true;
         }
       } else if (sp < 62) { st[sp] = a; st[sp + 1] = a + 1; sp += 2; }
     }

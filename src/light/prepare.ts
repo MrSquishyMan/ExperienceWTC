@@ -5,7 +5,7 @@
 //  - one packed scene buffer (array of vec4<u32>) read by the GPU kernel and by the CPU kernel alike
 import type { V3 } from '../core/math';
 import { lum } from '../core/math';
-import { solidAABB, type World, type Solid } from '../world/world';
+import { solidAABB, toLocal, type World, type Solid } from '../world/world';
 
 export const MAX_DYN = 64;
 export const FLAG_OCC = 1, FLAG_GLASS = 2, FLAG_DYN = 4;
@@ -65,8 +65,11 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
         const built = (s.faces >> k) & 1;
         const [ua, va] = FACE_UV[k >> 1];
         const tx = Math.max(texel, s.texel * (texel / o.texel));
-        const w = built ? Math.min(o.maxChart, Math.max(1, Math.ceil((2 * s.h[ua]) / tx - 1e-6))) : 0;
-        const h = built ? Math.min(o.maxChart, Math.max(1, Math.ceil((2 * s.h[va]) / tx - 1e-6))) : 0;
+        // at least 2 texels across a face wider than 1": a single texel at a face's centre may fall inside the part that meets it
+        // (a flange's underside where the web joins it) and be invalid, leaving the whole face black
+        const nmin = (e: number) => (e > 1 / 12 ? 2 : 1);
+        const w = built ? Math.min(o.maxChart, Math.max(nmin(2 * s.h[ua]), Math.ceil((2 * s.h[ua]) / tx - 1e-6))) : 0;
+        const h = built ? Math.min(o.maxChart, Math.max(nmin(2 * s.h[va]), Math.ceil((2 * s.h[va]) / tx - 1e-6))) : 0;
         charts.push({ solid: s.id, face: k, texBase: built ? chartTex : NO_FACE, w, h, ax: 0, ay: 0 });
         if (built) chartTex += w * h;
       }
@@ -109,7 +112,7 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
   for (const s of solids) if (s.glass && !s.dynamic) {
     const thin = s.h[0] <= s.h[1] && s.h[0] <= s.h[2] ? 0 : s.h[1] <= s.h[2] ? 1 : 2;
     const [ua, va] = FACE_UV[thin];
-    const c = Math.cos(s.yaw), sn = Math.sin(s.yaw), rot = (v: V3): V3 => [c * v[0] + sn * v[2], v[1], -sn * v[0] + c * v[2]];
+    const B = s.basis, rot = (v: V3): V3 => [B[0][0] * v[0] + B[1][0] * v[1] + B[2][0] * v[2], B[0][1] * v[0] + B[1][1] * v[1] + B[2][1] * v[2], B[0][2] * v[0] + B[1][2] * v[1] + B[2][2] * v[2]];
     const e = (i: number, m: number): V3 => { const r: V3 = [0, 0, 0]; r[i] = m; return r; };
     portals.push({ c: [...s.c] as V3, u: rot(e(ua, s.h[ua])), v: rot(e(va, s.h[va])), n: rot(e(thin, 1)), area: 4 * s.h[ua] * s.h[va], L: [Math.max(skyAvg[0], 3), Math.max(skyAvg[1], 3), Math.max(skyAvg[2], 3)] });   // a floor of 3 cd/ft² (a lit room) keeps interior glass sampled
   }
@@ -156,7 +159,7 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
   const nCellV = cells.length, nListV = Math.ceil(listLen / 4);   // a cell = [light start, count, portal start, count]
   let at = 0; const take = (n: number) => { const r = at; at += Math.max(1, n); return r; };
   const off = {
-    node: take(nNode * 2), prim: take(nPrimV), solid: take(nSolid * 3), face: take(nFace), mat: take(matList.length * 2),
+    node: take(nNode * 2), prim: take(nPrimV), solid: take(nSolid * 5), face: take(nFace), mat: take(matList.length * 2),
     em: take(nLights * 5), cellW: 0, listW: 0, sky: 0,
   };
   const cellV = take(nCellV), listV = take(nListV); off.sky = take(skyW * skyH);
@@ -165,11 +168,12 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
   buf.set(new Uint32Array(nodes.buffer), off.node * 4);
   buf.set(Uint32Array.from(primOrder), off.prim * 4);
   for (const s of solids) {
-    const b = (off.solid + s.id * 3) * 4;
-    f[b] = s.c[0]; f[b + 1] = s.c[1]; f[b + 2] = s.c[2]; f[b + 3] = Math.cos(s.yaw);
-    f[b + 4] = s.h[0]; f[b + 5] = s.h[1]; f[b + 6] = s.h[2]; f[b + 7] = Math.sin(s.yaw);
-    buf[b + 8] = matIndex.get(s.mat)!; buf[b + 9] = (s.occluder ? FLAG_OCC : 0) | (s.glass ? FLAG_GLASS : 0) | (s.dynamic ? FLAG_DYN : 0);
-    buf[b + 10] = faceBase[s.id] < 0 ? NO_FACE : faceBase[s.id];
+    const b = (off.solid + s.id * 5) * 4, B = s.basis;
+    f[b] = s.c[0]; f[b + 1] = s.c[1]; f[b + 2] = s.c[2]; buf[b + 3] = matIndex.get(s.mat)!;
+    f[b + 4] = s.h[0]; f[b + 5] = s.h[1]; f[b + 6] = s.h[2]; buf[b + 7] = (s.occluder ? FLAG_OCC : 0) | (s.glass ? FLAG_GLASS : 0) | (s.dynamic ? FLAG_DYN : 0);
+    f[b + 8] = B[0][0]; f[b + 9] = B[0][1]; f[b + 10] = B[0][2]; buf[b + 11] = faceBase[s.id] < 0 ? NO_FACE : faceBase[s.id];
+    f[b + 12] = B[1][0]; f[b + 13] = B[1][1]; f[b + 14] = B[1][2];
+    f[b + 16] = B[2][0]; f[b + 17] = B[2][1]; f[b + 18] = B[2][2];
   }
   charts.forEach((c, i) => {
     const b = (off.face + i) * 4;
@@ -296,9 +300,7 @@ export function buildBVH(boxes: { min: V3; max: V3 }[], ids: number[]): { nodes:
 export function chartTexelAt(ls: LightScene, solid: Solid, face: number, p: V3): number {
   const fb = ls.faceBase[solid.id]; if (fb < 0) return -1;
   const ch = ls.charts[fb + face]; if (ch.texBase === NO_FACE) return -1;
-  const c = Math.cos(solid.yaw), s = Math.sin(solid.yaw);
-  const d = [p[0] - solid.c[0], p[1] - solid.c[1], p[2] - solid.c[2]];
-  const l = [c * d[0] - s * d[2], d[1], s * d[0] + c * d[2]];
+  const l = toLocal(solid, p);
   const [ua, va] = FACE_UV[face >> 1];
   const iu = Math.min(ch.w - 1, Math.max(0, Math.floor(((l[ua] + solid.h[ua]) / (2 * solid.h[ua])) * ch.w)));
   const iv = Math.min(ch.h - 1, Math.max(0, Math.floor(((l[va] + solid.h[va]) / (2 * solid.h[va])) * ch.h)));

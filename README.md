@@ -9,4 +9,4 @@ npm run build        # -> dist/wtc_v<version>.html (one self-contained file)
 node tools/test.mjs  # type check + offline checks
 python3 qa/run.py    # everything, with browser checks and reference views (qa/out/)
 ```
-URL options: `?scene=site|lab`, `?gl` (force WebGL2 + CPU light), `?texel=<ft>` (lightmap density), `?fixedexp`.
+URL options: `?scene=site|lab` (default: the site, with Tower A B6/B5 structure), `?gl` (force WebGL2 + CPU light), `?texel=<ft>` (lightmap density), `?fixedexp`.

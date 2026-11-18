@@ -6,6 +6,7 @@
 import * as THREE from 'three/webgpu';
 import type { LightScene } from './prepare';
 import { dynFloats, writeDyn, makeUni, uniBytes, CapSchedule } from './engine_shared';
+export { CAP_MAX } from './engine_shared';
 import { KERNEL_WGSL } from './kernel.wgsl';
 import { CpuKernel, resolveCpu } from './kernel_cpu';
 import type { World, WorldEvent } from '../world/world';

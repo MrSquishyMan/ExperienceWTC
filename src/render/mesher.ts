@@ -5,7 +5,8 @@ import * as THREE from 'three/webgpu';
 import type { World, Solid } from '../world/world';
 import { FACE_UV, NO_FACE, type LightScene } from '../light/prepare';
 import type { MaterialLib } from './materials';
-import { lum, rotY, type V3 } from '../core/math';
+import type { V3 } from '../core/math';
+import { dirToWorld } from '../world/world';
 
 interface Buf { p: number[]; n: number[]; t: number[]; b: number[]; uv: number[]; uv1: number[]; idx: number[] }
 const newBuf = (): Buf => ({ p: [], n: [], t: [], b: [], uv: [], uv1: [], idx: [] });
@@ -19,18 +20,17 @@ export interface Built {
 
 function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, world: boolean) {
   const ax = k >> 1, sg = k & 1 ? -1 : 1, [ua, va] = FACE_UV[ax];
-  const c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
   const e = (i: number, v: number): V3 => { const r: V3 = [0, 0, 0]; r[i] = v; return r; };
   const nL = e(ax, sg), tL = e(ua, 1), bL = e(va, 1);
-  const nW = world ? rotY(nL, c, sn) : nL, tW = world ? rotY(tL, c, sn) : tL, bW = world ? rotY(bL, c, sn) : bL;
-  const tWorld = rotY(tL, c, sn), bWorld = rotY(bL, c, sn);
+  const nW = world ? dirToWorld(s, nL) : nL, tW = world ? dirToWorld(s, tL) : tL, bW = world ? dirToWorld(s, bL) : bL;
+  const tWorld = dirToWorld(s, tL), bWorld = dirToWorld(s, bL);
   const fb = ls.faceBase[s.id], ch = fb >= 0 ? ls.charts[fb + k] : null;
   const hasChart = ch && ch.texBase !== NO_FACE;
   const base = B.p.length / 3;
   const corners: [number, number][] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
   for (const [cu, cv] of corners) {
     const l: V3 = [0, 0, 0]; l[ax] = sg * s.h[ax]; l[ua] = cu * s.h[ua]; l[va] = cv * s.h[va];
-    const wp = rotY(l, c, sn); const P: V3 = [wp[0] + s.c[0], wp[1] + s.c[1], wp[2] + s.c[2]];
+    const wp = dirToWorld(s, l); const P: V3 = [wp[0] + s.c[0], wp[1] + s.c[1], wp[2] + s.c[2]];
     const out = world ? P : l;
     B.p.push(out[0], out[1], out[2]); B.n.push(...nW); B.t.push(...tW); B.b.push(...bW);
     // texture coords: world position projected on the face's axes, so neighbouring solids' textures run on
@@ -66,7 +66,7 @@ export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Bui
     if (s.dynamic) {
       const B = newBuf();
       for (let k = 0; k < 6; k++) if ((s.faces >> k) & 1) addFace(B, s, k, ls, scale, false);
-      const m = new THREE.Mesh(toGeo(B), lib.surface(s.mat)); m.position.set(...s.c); m.rotation.y = s.yaw; m.name = 'dyn' + s.id;
+      const m = new THREE.Mesh(toGeo(B), lib.surface(s.mat)); placeMesh(m, s); m.name = 'dyn' + s.id;
       dynamic.set(s.id, m); group.add(m); tris += B.idx.length / 3; continue;
     }
     let B = byMat.get(s.mat); if (!B) byMat.set(s.mat, (B = newBuf()));
@@ -88,7 +88,7 @@ export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Bui
     if (e.host >= 0) {
       const s = world.solids[e.host], fb = ls.faceBase[s.id];
       for (let k = 0; k < 6 && fb >= 0; k++) {
-        const ax = k >> 1, nl: V3 = [0, 0, 0]; nl[ax] = k & 1 ? -1 : 1; const nw = rotY(nl, Math.cos(s.yaw), Math.sin(s.yaw));
+        const ax = k >> 1, nl: V3 = [0, 0, 0]; nl[ax] = k & 1 ? -1 : 1; const nw = dirToWorld(s, nl);
         if (nw[0] * e.n[0] + nw[1] * e.n[1] + nw[2] * e.n[2] > 0.99) {
           const ch = ls.charts[fb + k];
           if (ch.texBase !== NO_FACE) uvH = [(ch.ax + ch.w / 2) / ls.atlas.w, (ch.ay + ch.h / 2) / ls.atlas.h];
@@ -104,7 +104,12 @@ export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Bui
     if (ccw) B.idx.push(base, base + 1, base + 2, base, base + 2, base + 3); else B.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
     const mesh = new THREE.Mesh(toGeo(B), mat); mesh.name = 'lens' + e.id; group.add(mesh);
     lenses.set(e.id, { mesh, state });
-    void lum;
   }
   return { group, dynamic, lenses, drawCalls: group.children.length, tris };
+}
+
+/** put a moving solid's mesh where its solid is (position + full orientation) */
+export function placeMesh(m: THREE.Object3D, s: Solid): void {
+  const B = s.basis, M = new THREE.Matrix4().makeBasis(new THREE.Vector3(...B[0]), new THREE.Vector3(...B[1]), new THREE.Vector3(...B[2]));
+  m.position.set(...s.c); m.quaternion.setFromRotationMatrix(M);
 }

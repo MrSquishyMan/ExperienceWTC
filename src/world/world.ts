@@ -11,8 +11,10 @@ export interface SolidDef {
   c: V3;
   /** half extents (ft) in the solid's own frame */
   h: V3;
-  /** rotation about +y (radians, three.js convention) */
+  /** rotation about +y (radians, three.js convention); ignored when axes are given */
   yaw?: number;
+  /** full orientation: the solid's local x, y, z axes in world (orthonormal).  Leaning members (braces) use this. */
+  axes?: [V3, V3, V3];
   /** material id (src/render/materials.ts) */
   mat: string;
   /** faces to build (FACE bitmask). Faces nobody can see are not built (RULES 6). Default all. */
@@ -52,7 +54,7 @@ export interface EmitterDef {
   host?: number;
 }
 
-export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel'>> { id: number; tag: string; texel: number }
+export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes'>> { id: number; tag: string; texel: number; basis: [V3, V3, V3] }
 export interface Emitter extends Required<Omit<EmitterDef, 'host'>> { id: number; area: number; host: number }
 
 export interface SkyDef {
@@ -87,6 +89,7 @@ export class World {
       id: this.solids.length, c: [...d.c] as V3, h: [...d.h] as V3, yaw: d.yaw ?? 0, mat: d.mat,
       faces: d.faces ?? FACE.ALL, occluder: d.occluder ?? !glass, glass, collide: d.collide ?? true,
       dynamic: d.dynamic ?? false, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
+      basis: d.axes ? (d.axes.map(a => [...a]) as [V3, V3, V3]) : yawBasis(d.yaw ?? 0),
     };
     if (!(s.h[0] > 0 && s.h[1] > 0 && s.h[2] > 0)) throw new Error(`solid with non-positive size (${d.src})`);
     this.solids.push(s);
@@ -112,7 +115,7 @@ export class World {
   }
   moveSolid(id: number, c: V3, yaw: number): void {
     const s = this.solids[id]; if (!s.dynamic) throw new Error('only dynamic solids move');
-    s.c = [...c] as V3; s.yaw = yaw; this.emit({ kind: 'solid', id });
+    s.c = [...c] as V3; s.yaw = yaw; s.basis = yawBasis(yaw); this.emit({ kind: 'solid', id });
   }
   private emit(e: WorldEvent) { for (const l of this.listeners) l(e); }
 
@@ -125,11 +128,27 @@ export class World {
 
 export type WorldEvent = { kind: 'emitter'; id: number } | { kind: 'circuit'; circuit: string } | { kind: 'solid'; id: number };
 
-export function solidAABB(s: { c: V3; h: V3; yaw: number }): { min: V3; max: V3 } {
-  const c = Math.abs(Math.cos(s.yaw)), n = Math.abs(Math.sin(s.yaw));
-  const ex = c * s.h[0] + n * s.h[2], ez = n * s.h[0] + c * s.h[2];
-  return { min: [s.c[0] - ex, s.c[1] - s.h[1], s.c[2] - ez], max: [s.c[0] + ex, s.c[1] + s.h[1], s.c[2] + ez] };
+/** local axes of a solid turned by yaw about +y (three.js convention) */
+export function yawBasis(yaw: number): [V3, V3, V3] {
+  const c = Math.cos(yaw), s = Math.sin(yaw);
+  return [[c, 0, -s], [0, 1, 0], [s, 0, c]];
 }
+
+export function solidAABB(s: { c: V3; h: V3; basis: [V3, V3, V3] }): { min: V3; max: V3 } {
+  const B = s.basis, e: V3 = [0, 0, 0];
+  for (let k = 0; k < 3; k++) e[k] = Math.abs(B[0][k]) * s.h[0] + Math.abs(B[1][k]) * s.h[1] + Math.abs(B[2][k]) * s.h[2];
+  return { min: [s.c[0] - e[0], s.c[1] - e[1], s.c[2] - e[2]], max: [s.c[0] + e[0], s.c[1] + e[1], s.c[2] + e[2]] };
+}
+
+/** world <-> a solid's local frame */
+export const toLocal = (s: { c: V3; basis: [V3, V3, V3] }, p: V3): V3 => {
+  const d = [p[0] - s.c[0], p[1] - s.c[1], p[2] - s.c[2]], B = s.basis;
+  return [d[0] * B[0][0] + d[1] * B[0][1] + d[2] * B[0][2], d[0] * B[1][0] + d[1] * B[1][1] + d[2] * B[1][2], d[0] * B[2][0] + d[1] * B[2][1] + d[2] * B[2][2]];
+};
+export const dirToWorld = (s: { basis: [V3, V3, V3] }, l: V3): V3 => {
+  const B = s.basis;
+  return [B[0][0] * l[0] + B[1][0] * l[1] + B[2][0] * l[2], B[0][1] * l[0] + B[1][1] * l[1] + B[2][1] * l[2], B[0][2] * l[0] + B[1][2] * l[1] + B[2][2] * l[2]];
+};
 
 /** A box from its min and max corners (axis aligned). */
 export function boxMinMax(min: V3, max: V3): { c: V3; h: V3 } {

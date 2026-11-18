@@ -8,4 +8,5 @@ execSync('npx tsc -p tsconfig.json', { cwd: root, stdio: 'inherit' });
 console.log('ok    type check (strict)');
 const out = path.join(root, 'qa', 'out', 'checks.mjs'); fs.mkdirSync(path.dirname(out), { recursive: true });
 await esbuild.build({ entryPoints: [path.join(root, 'qa/checks.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning' });
+if (process.env.OVL) globalThis.OVL = true;
 await import(out);

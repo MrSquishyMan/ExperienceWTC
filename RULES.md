@@ -236,3 +236,10 @@ Tags:
 51. **The ENGINE TEST LAB is not the building.** It proves and calibrates the engine; nothing in it is evidence for anything at the WTC.
 52. **QA pictures of the WebGPU path are taken offscreen** (`?offscreen`, `__WTC.snapshot()`): headless Chrome on Claude's machine cannot present a WebGPU canvas. The WebGL2 path is checked on the real canvas.
 
+
+## H. Structure (v2.0.2)
+
+53. **[T] Joints that are meant to be inside.** Only a joint the drawings show as embedded may overlap, and each kind is listed with its reason in `EMBED` (`qa/checks.ts`): a brace's square-cut end in the box column it is welded to; brace, strut and column at one work point; a beam's top flange cast ½" into the slab above it (beams +4" below the slab top, slab 4½"). Everything else stops at the face it meets (beam ends at column faces; ends on girders coped clear of the girder's flanges). The overlap check is exact for leaning members.
+54. **Steel at its true section.** Rolled shapes from `SHAPES` (`src/gen/steel.ts`, AISC dimensions), built-up members from their detail (type G: Book 1, 1-A2-57). A size not yet read is marked ASSUMED in the solid's source and listed in HANDOFF §6a.
+55. **The originals govern** (the user, v2.0.2). The user's Revit sheets are the working positions; where an original differs, the original wins and the difference is listed for the user (HANDOFF §6a). Positions are in the foundation drawings' coordinates (PA N/W, decimal feet).
+56. **What is buried is still built** (footings, grillages, base plates, column stubs below the slab), at a coarse lightmap texel (2 ft), and every footing sits in its own pit in the rock.

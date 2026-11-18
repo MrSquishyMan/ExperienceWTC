@@ -5,18 +5,20 @@ import type { World } from '../world/world';
 
 export const EPS = 0.01;   // ft: ray origins are lifted this far off their surface
 
-export function dynFloats(ls: LightScene): number { return MAX_DYN * 12 + Math.ceil(Math.max(1, ls.counts.emitters) / 4) * 4; }
+export const DYN_STRIDE = 20;   // floats per moving solid (5 vec4)
+export function dynFloats(ls: LightScene): number { return MAX_DYN * DYN_STRIDE + Math.ceil(Math.max(1, ls.counts.emitters) / 4) * 4; }
 
 export function writeDyn(ls: LightScene, world: World, dyn: Float32Array): void {
   const du = new Uint32Array(dyn.buffer, dyn.byteOffset, dyn.length);
   ls.dynIds.forEach((id, k) => {
-    const s = world.solids[id], b = k * 12;
-    dyn[b] = s.c[0]; dyn[b + 1] = s.c[1]; dyn[b + 2] = s.c[2]; dyn[b + 3] = Math.cos(s.yaw);
-    dyn[b + 4] = s.h[0]; dyn[b + 5] = s.h[1]; dyn[b + 6] = s.h[2]; dyn[b + 7] = Math.sin(s.yaw);
-    du[b + 8] = ls.matIndex.get(s.mat)!; du[b + 9] = (s.occluder ? 1 : 0) | (s.glass ? 2 : 0) | 4;
-    du[b + 10] = ls.faceBase[id] < 0 ? 0xffffffff : ls.faceBase[id];
+    const s = world.solids[id], b = k * DYN_STRIDE, B = s.basis;
+    dyn[b] = s.c[0]; dyn[b + 1] = s.c[1]; dyn[b + 2] = s.c[2]; du[b + 3] = ls.matIndex.get(s.mat)!;
+    dyn[b + 4] = s.h[0]; dyn[b + 5] = s.h[1]; dyn[b + 6] = s.h[2]; du[b + 7] = (s.occluder ? 1 : 0) | (s.glass ? 2 : 0) | 4;
+    dyn[b + 8] = B[0][0]; dyn[b + 9] = B[0][1]; dyn[b + 10] = B[0][2]; du[b + 11] = ls.faceBase[id] < 0 ? 0xffffffff : ls.faceBase[id];
+    dyn[b + 12] = B[1][0]; dyn[b + 13] = B[1][1]; dyn[b + 14] = B[1][2];
+    dyn[b + 16] = B[2][0]; dyn[b + 17] = B[2][1]; dyn[b + 18] = B[2][2];
   });
-  world.emitters.forEach((e, i) => { dyn[MAX_DYN * 12 + i] = e.on ? 1 : 0; });
+  world.emitters.forEach((e, i) => { dyn[MAX_DYN * DYN_STRIDE + i] = e.on ? 1 : 0; });
 }
 
 /** QA: mask of light terms (1 sun, 2 sky, 4 bounce); 7 in normal use */
@@ -27,7 +29,7 @@ export function makeUni(ls: LightScene, frame: number, cap: number): Uni {
   return {
     frame, texCount: ls.counts.tex, chartTex: ls.counts.chartTex,
     nodeOff: ls.off.node, primW: ls.off.prim * 4, solidOff: ls.off.solid, faceOff: ls.off.face, matOff: ls.off.mat, emOff: ls.off.em,
-    cellW: ls.off.cellW, listW: ls.off.listW, skyOff: ls.off.sky, dynCount: ls.counts.dyn, stateW: MAX_DYN * 12,
+    cellW: ls.off.cellW, listW: ls.off.listW, skyOff: ls.off.sky, dynCount: ls.counts.dyn, stateW: MAX_DYN * DYN_STRIDE,
     gridDim: [...ls.grid.dim], flags: ((ls.sky.sunOn ? 1 : 0) | (ls.sky.on ? 2 : 0) | 4) & FLAG_MASK, probeDim: [...ls.probe.dim], probeAtlasY: ls.probe.atlasY,
     atlasW: ls.atlas.w, atlasH: ls.atlas.h, skyW: ls.sky.w, skyH: ls.sky.h, gridMin: [...ls.grid.min], gridCell: ls.grid.cell,
     probeMin: [...ls.probe.min], probeSpacing: ls.probe.spacing, sunDir: [...ls.sky.dir], sunCosHalf: ls.sky.cosHalf, sunE: [...ls.sky.E], cap, eps: EPS,

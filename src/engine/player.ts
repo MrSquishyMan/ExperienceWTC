@@ -2,7 +2,7 @@
 // stepping up onto anything 1'-3" or lower (stairs, curbs), falling under gravity; or god mode: free flight, no collisions.
 import * as THREE from 'three/webgpu';
 import type { World, Solid } from '../world/world';
-import { solidAABB } from '../world/world';
+import { solidAABB, toLocal, dirToWorld } from '../world/world';
 import type { Input } from './input';
 import type { V3 } from '../core/math';
 
@@ -61,30 +61,38 @@ export class Player {
   private step(dt: number, vx: number, vz: number, jump: boolean) {
     const p = this.p; p[0] += vx * dt; p[2] += vz * dt;
     this.near(p[0], p[2], this.ns);
-    // horizontal: push out of every solid overlapping the body above step height
+    // horizontal: push out of every solid overlapping the body above step height.  The body is sampled every 0.5 ft up its height;
+    // each sample is a sphere of the body's radius tested against the solid's own frame, so leaning members (braces) stop you too.
     for (let it = 0; it < 3; it++) for (const s of this.ns) {
-      const top = s.c[1] + s.h[1], bot = s.c[1] - s.h[1];
-      if (top <= p[1] + STEP || bot >= p[1] + HEIGHT) continue;
-      const c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = p[0] - s.c[0], dz = p[2] - s.c[2];
-      const lx = c * dx - sn * dz, lz = sn * dx + c * dz;
-      const qx = Math.max(-s.h[0], Math.min(s.h[0], lx)), qz = Math.max(-s.h[2], Math.min(s.h[2], lz));
-      let ex = lx - qx, ez = lz - qz, d = Math.hypot(ex, ez);
-      if (d >= R) continue;
-      let push: number;
-      if (d < 1e-6) { // centre inside: out along the shallowest side
-        const px = s.h[0] - Math.abs(lx), pz = s.h[2] - Math.abs(lz);
-        if (px < pz) { ex = Math.sign(lx) || 1; ez = 0; push = px + R; } else { ex = 0; ez = Math.sign(lz) || 1; push = pz + R; }
-      } else { ex /= d; ez /= d; push = R - d; }
-      p[0] += (c * ex + sn * ez) * push; p[2] += (-sn * ex + c * ez) * push;
+      const bb = solidAABB(s);
+      if (bb.max[1] <= p[1] + STEP || bb.min[1] >= p[1] + HEIGHT) continue;
+      const upright = Math.abs(s.basis[1][1]) > 0.999;
+      for (let hy = p[1] + STEP + 0.05; hy <= p[1] + HEIGHT; hy += 0.5) {
+        const l = toLocal(s, [p[0], hy, p[2]]);
+        const q = [Math.max(-s.h[0], Math.min(s.h[0], l[0])), Math.max(-s.h[1], Math.min(s.h[1], l[1])), Math.max(-s.h[2], Math.min(s.h[2], l[2]))];
+        if (upright && Math.abs(l[1]) > s.h[1]) continue;           // an upright solid only pushes within its own height
+        const dl: [number, number, number] = [l[0] - q[0], l[1] - q[1], l[2] - q[2]];
+        const dw = dirToWorld(s, dl); dw[1] = 0;
+        let d = Math.hypot(dw[0], dw[2]);
+        if (d >= R) continue;
+        let px: number, pz: number, push: number;
+        if (d < 1e-6) {   // centre inside: out along the shallowest local side, projected flat
+          const pen = [s.h[0] - Math.abs(l[0]), Infinity, s.h[2] - Math.abs(l[2])];
+          const ax = pen[0] < pen[2] ? 0 : 2, n: [number, number, number] = [0, 0, 0]; n[ax] = Math.sign(l[ax]) || 1;
+          const nw = dirToWorld(s, n); const nl = Math.hypot(nw[0], nw[2]) || 1; px = nw[0] / nl; pz = nw[2] / nl; push = pen[ax] + R;
+        } else { px = dw[0] / d; pz = dw[2] / d; push = R - d; }
+        p[0] += px * push; p[2] += pz * push;
+        break;
+      }
     }
     // vertical
     this.vy -= G * dt; if (jump && this.grounded) this.vy = 12;
     let ny = p[1] + this.vy * dt, ground = -Infinity, ceil = Infinity;
     for (const s of this.ns) {
-      const c = Math.cos(s.yaw), sn = Math.sin(s.yaw), dx = p[0] - s.c[0], dz = p[2] - s.c[2];
-      const lx = c * dx - sn * dz, lz = sn * dx + c * dz;
-      const qx = Math.max(-s.h[0], Math.min(s.h[0], lx)), qz = Math.max(-s.h[2], Math.min(s.h[2], lz));
-      if (Math.hypot(lx - qx, lz - qz) > R * 0.6) continue;
+      if (Math.abs(s.basis[1][1]) < 0.999) continue;                // only flat-topped solids carry you
+      const l = toLocal(s, [p[0], s.c[1], p[2]]);
+      const qx = Math.max(-s.h[0], Math.min(s.h[0], l[0])), qz = Math.max(-s.h[2], Math.min(s.h[2], l[2]));
+      if (Math.hypot(l[0] - qx, l[2] - qz) > R * 0.6) continue;
       const top = s.c[1] + s.h[1], bot = s.c[1] - s.h[1];
       if (top <= p[1] + STEP + 1e-4 && top > ground) ground = top;
       if (bot >= p[1] + HEIGHT - 1e-4 && bot < ceil) ceil = bot;
@@ -104,8 +112,8 @@ export class Player {
     for (const s of this.world.solids) {
       if (!s.occluder && !s.glass) continue;
       const b = solidAABB(s); if (b.max[0] < o.x - reach || b.min[0] > o.x + reach || b.max[2] < o.z - reach || b.min[2] > o.z + reach || b.max[1] < o.y - reach || b.min[1] > o.y + reach) continue;
-      const c = Math.cos(s.yaw), sn = Math.sin(s.yaw), px = o.x - s.c[0], py = o.y - s.c[1], pz = o.z - s.c[2];
-      const l = [c * px - sn * pz, py, sn * px + c * pz], ld = [c * d.x - sn * d.z, d.y, sn * d.x + c * d.z];
+      const l = toLocal(s, [o.x, o.y, o.z]), B = s.basis;
+      const ld = [d.x * B[0][0] + d.y * B[0][1] + d.z * B[0][2], d.x * B[1][0] + d.y * B[1][1] + d.z * B[1][2], d.x * B[2][0] + d.y * B[2][1] + d.z * B[2][2]];
       let tn = -Infinity, tf = Infinity;
       for (let a = 0; a < 3; a++) {
         const inv = 1 / (Math.abs(ld[a]) < 1e-9 ? 1e-9 : ld[a]), t1 = (-s.h[a] - l[a]) * inv, t2 = (s.h[a] - l[a]) * inv;

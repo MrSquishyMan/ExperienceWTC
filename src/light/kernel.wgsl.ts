@@ -48,17 +48,18 @@ fn sw(i: u32) -> u32 { return scene[i >> 2u][i & 3u]; }
 fn sf(i: u32) -> vec4f { return bitcast<vec4f>(scene[i]); }
 fn lumi(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
 
-struct S { c: vec3f, cs: f32, h: vec3f, sn: f32, mat: u32, flags: u32, face0: u32 };
+// a solid: centre, half extents, its local axes in world (orthonormal), material, flags, first face record.  5 vec4 per solid.
+struct S { c: vec3f, h: vec3f, ax: vec3f, ay: vec3f, az: vec3f, mat: u32, flags: u32, face0: u32 };
 fn solid(i: u32) -> S {
-  let o = U.b.w + i * 3u; let a = sf(o); let b = sf(o + 1u); let m = scene[o + 2u];
-  return S(a.xyz, a.w, b.xyz, b.w, m.x, m.y, m.z);
+  let o = U.b.w + i * 5u; let a = scene[o]; let b = scene[o + 1u]; let x = scene[o + 2u];
+  return S(bitcast<vec3f>(a.xyz), bitcast<vec3f>(b.xyz), bitcast<vec3f>(x.xyz), sf(o + 3u).xyz, sf(o + 4u).xyz, a.w, b.w, x.w);
 }
 fn dsolid(i: u32) -> S {
-  let o = i * 3u; let a = dyn[o]; let b = dyn[o + 1u]; let m = bitcast<vec4u>(dyn[o + 2u]);
-  return S(a.xyz, a.w, b.xyz, b.w, m.x, m.y, m.z);
+  let o = i * 5u; let a = dyn[o]; let b = dyn[o + 1u]; let x = dyn[o + 2u];
+  return S(a.xyz, b.xyz, x.xyz, dyn[o + 3u].xyz, dyn[o + 4u].xyz, bitcast<u32>(a.w), bitcast<u32>(b.w), bitcast<u32>(x.w));
 }
-fn toL(s: S, v: vec3f) -> vec3f { return vec3f(s.cs * v.x - s.sn * v.z, v.y, s.sn * v.x + s.cs * v.z); }
-fn toW(s: S, v: vec3f) -> vec3f { return vec3f(s.cs * v.x + s.sn * v.z, v.y, -s.sn * v.x + s.cs * v.z); }
+fn toL(s: S, v: vec3f) -> vec3f { return vec3f(dot(v, s.ax), dot(v, s.ay), dot(v, s.az)); }
+fn toW(s: S, v: vec3f) -> vec3f { return s.ax * v.x + s.ay * v.y + s.az * v.z; }
 fn axv(k: u32) -> vec3f { var v = vec3f(0.0); let sg = select(1.0, -1.0, (k & 1u) == 1u); v[k >> 1u] = sg; return v; }
 fn uAx(ax: u32) -> u32 { return select(0u, 2u, ax == 0u); }
 fn vAx(ax: u32) -> u32 { return select(1u, 2u, ax == 1u); }

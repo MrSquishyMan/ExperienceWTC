@@ -3,7 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { texture, renderOutput } from 'three/tsl';
 import { MaterialLib } from './render/materials';
-import { buildMeshes, type Built } from './render/mesher';
+import { buildMeshes, placeMesh, type Built } from './render/mesher';
 import { prepareLight, chartTexelAt, type LightScene } from './light/prepare';
 import { GpuLight, CpuLight, type LightEngine } from './light/engine';
 import { setFlagMask, makeUni, dynFloats, writeDyn } from './light/engine_shared';
@@ -30,11 +30,24 @@ interface App {
   autoExp: boolean; expBias: number; expTarget: number; meterRT: THREE.RenderTarget; metering: boolean; frames: number; fps: number;
 }
 
+/** atlas rows the GPU can hold: every per-texel buffer (rgba32f, 16 bytes a texel) must fit one storage binding */
+function atlasRowsFor(app: App): number {
+  const dev = (app.renderer.backend as unknown as { device?: GPUDevice }).device;
+  const lim = dev ? dev.limits.maxStorageBufferBindingSize : 134217728;
+  return Math.max(512, Math.min(8192, Math.floor(lim / 16 / 4096 / 4) * 4));
+}
+
 async function boot() {
   if (Q.has('lf')) setFlagMask(Number(Q.get('lf')));
   say(0.02, 'starting the renderer');
   const forceGL = Q.has('gl');
-  const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: forceGL, powerPreference: 'high-performance' });
+  // ask for the adapter's larger storage-buffer limits (the light atlas of a whole level outgrows the 128 MB default)
+  let requiredLimits: Record<string, number> | undefined;
+  if (!forceGL && navigator.gpu) {
+    const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    if (ad) requiredLimits = { maxStorageBufferBindingSize: Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 30) };
+  }
+  const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: forceGL, powerPreference: 'high-performance', requiredLimits } as ConstructorParameters<typeof THREE.WebGPURenderer>[0]);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = THREE.SRGBColorSpace;
   document.body.prepend(renderer.domElement);
@@ -55,7 +68,7 @@ async function boot() {
     autoExp: !Q.has('fixedexp'), expBias: 0, expTarget: 0.05, meterRT: new THREE.RenderTarget(48, 27, { type: THREE.HalfFloatType, depthBuffer: true }), metering: false, frames: 0, fps: 0,
   };
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
-  await loadScene(app, Q.get('scene') === 'site' ? 'site' : 'lab');
+  await loadScene(app, Q.get('scene') === 'lab' ? 'lab' : 'site');
   loadEl.style.display = 'none';
   let last = performance.now(), fpsT = last, fpsN = 0;
   renderer.setAnimationLoop(() => {
@@ -73,12 +86,12 @@ async function loadScene(app: App, name: 'lab' | 'site') {
   app.scene.clear();
   say(0.55, `building the world: ${name}`);
   let world: World; let doors: Door[] = [];
-  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else world = buildSite();
+  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite(); world = S.world; console.log('Tower A B6/B5:', JSON.stringify(S.report)); }
   app.world = world; app.doors = doors; app.sceneName = name;
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));
   const ls = prepareLight(world, app.lib.lightProps(), app.gpu
-    ? { texel: Number(Q.get('texel') || 0.25), atlasW: 4096, maxChart: 1024, maxAtlasH: 8192 }
+    ? { texel: Number(Q.get('texel') || 0.25), atlasW: 4096, maxChart: 1024, maxAtlasH: atlasRowsFor(app) }
     : { texel: Number(Q.get('texel') || 0.5), atlasW: 2048, maxChart: 512, maxAtlasH: 4096 });
   app.ls = ls;
   say(0.72, `starting the light engine (${app.gpu ? 'GPU compute' : 'processor threads'})`);
@@ -98,7 +111,7 @@ async function loadScene(app: App, name: 'lab' | 'site') {
   if (world.sky) { const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.name = 'sky'; dome.frustumCulled = false; app.scene.add(dome); }
   world.listeners.add(e => {
     if (e.kind === 'emitter' || e.kind === 'circuit') for (const em of world.emitters) { const l = built.lenses.get(em.id); if (l) l.state.value = em.on ? 1 : 0; }
-    if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) { m.position.set(...s.c); m.rotation.y = s.yaw; } }
+    if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); }
   });
   app.player = new Player(world, app.cam);
   app.expTarget = world.exposure; app.lib.exposure.value = world.exposure;

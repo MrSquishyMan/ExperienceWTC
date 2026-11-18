@@ -22,7 +22,7 @@ The model is built **from the lowest level upward**, starting at **B6 (Sub-Level
 | 3 | **Zone II** | 41st – 74th floors |
 | 4 | **Zone III** | 75th – 110th floors |
 
-(The 7th floor is listed in both zones. Reading to confirm with the user: it is built once, as the last floor of Sub-thru-7.)
+(The 7th floor is listed in both zones. The user, v2.0.2: **the 7th & 8th floor mechanical level is mechanically separate from the lower zone, but architecturally and by elevator system it is part of the base of the building**: it is built with Sub-thru-7, and its mechanical systems are worked with Zone I.)
 
 Floor elevations always come from the floor table (B6 El. 242, B5 253, B4 264, B3 274, B2 284, B1 294, concourse 310 …), never from an assumed module.
 
@@ -32,7 +32,7 @@ Sub-level naming: **B2 = Sub-Level 1 (El. 284) … B6 = Sub-Level 5 (El. 242)**;
 
 Each floor is built in this order. A discipline starts on a floor only after the one before it is finished on that floor.
 
-1. **Structural** — foundations, dirtwork / excavation and rock, concrete (footings, slabs, walls, slurry / foundation walls, piers), structural steel (columns, grillages, beams, bracing).
+1. **Structural** — *Framing, Concrete and Foundations* (the user, v2.0.2): foundations, dirtwork / excavation and rock, concrete (footings, slabs, walls, slurry / foundation walls, piers), structural steel (columns, grillages, beams, bracing).
 2. **Architectural & Elevator** — walls, doors, additional concrete pads (housekeeping pads), MEP fixtures and rough-ins *as objects only* (no control or function yet), stairs, louvers / windows, railings, elevators (hoistways, pits, entrances, cars), finishes, etc.
 3. **Mechanical & Plumbing** — HVAC units and their casing plenums, piping, ductwork, risers, controllers, pumps, sprinklers, standpipes, tanks and other equipment.
 4. **Electrical** — feeder cables, substations and transformers, conduits and risers, panels, disconnect switches, fuse boxes, and fixture control (this is where fixtures placed in step 2 get their function).
@@ -46,6 +46,8 @@ At the start, the user states the work load for the session (which zone, which l
 
 **Each round inside a conversation = a minor version: v2.0.1, v2.0.2, v2.0.3, …**
 Every round ends in one commit pushed to `main`, its message beginning with the version: `v2.x.y – <title>`. (Git tags can't be pushed from Claude's session; the commit title is the version marker. The user can tag releases on GitHub if wanted.)
+
+**Sources:** the originals govern over anything redrawn today (the user, v2.0.2: "technically you should follow the originals before something made today"); the user's Revit sheets are trusted but cross-checked, and differences are listed for the user.
 
 **Version 2.0's first round, v2.0.1, is preparation:** the process (this file) and the project's infrastructure: the renderer, the traced light engine, the builders and the world the site sits in. **v2.0.2 is the first true release** (B6 / B5).
 

@@ -89,7 +89,9 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 
 - **Units:** feet. **y = elevation − 302** (El 294 → −8, B1; El 310 → 8, concourse level; El 332 → 30, plaza-level lobby).
 - **Floors:** the floor table is `data/floors.ts` (ported from `legacy/src/01_core.js` `EL_A`). Never assume a 12-ft module.
-- **Axes:** +x east, +z south, yaw 0 looks north (−z). Tower centre (0,0).
+- **Axes:** +x east, +z south, yaw 0 looks north (−z). Tower centre (0,0) = **Port Authority N4800.00 W10063.00** (R-64): x = 10063 − W, z = 4800 − N (decimal feet, the foundation drawings' system: the user, v2.0.2: "use the coordinate system on those foundation drawings"). Plan north is the PA grid (Church St line); true north ASSUMED N 29° E.
+- **Streets (the user, v2.0.2):** Vesey St north of Tower A, West St west, Church St east, Liberty St south.
+- **Grade (the user, v2.0.2):** site ground level El 310'-0" (concourse); west grade about El 304–310 rising to about El 320–326 on the east; the fore-plaza steps up to the plaza at El 332 (2nd floor). Everything outside the tower footprint is **Subgrade** (PATH station and tracks on B6/B5 there; the old PATH tubes were removed). The slurry wall is optional.
 - **Tower geometry:** perimeter column line ±103.7, glass line 102.03, chamfered corners (K 198.33). Facade columns and pitch are in `legacy/src/03_world.js` and `25_tower*.js`.
 - **Where the knowledge lives in `legacy/`:**
   - `docs/phase3_plan.md` (and the earlier phase docs): every user message verbatim, and how it was read
@@ -110,22 +112,37 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 |---|---|---|
 | Process (`PROCESS.md`) | set v2.0.1 | — |
 | Foundation (renderer, light engine, builders, world, QA) | **built v2.0.1** — see §3 | WebGL r128, light by layers |
-| Site world | terrain (fill over rock, ASSUMED elevations), sun + sky of 8:00 AM | — |
+| Site world | terrain sloping El 307 → 323 west to east, the bathtub dug to ~El 241 (outline APPROXIMATE), Tower A dug to the slab, rock top ASSUMED El 252; sun + sky of 8:00 AM | — |
 | Engine test lab | built (not part of the building) | — |
-| B6 (El 242) | not started | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
-| B5 (El 253) | not started | not built |
+| Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
+| B6 + B5 (El 242 / 253) | **Structural built v2.0.2** (awaiting the user's review): see §6a | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
 | Base, carport, B1, crown | — | built |
 | Systems | — | power, light, elevators, escalators, doors, alarm, sound, multiplayer |
 
+### 6a. Tower A B6 + B5 Structural (v2.0.2) — what is built and from what
+
+`src/building/tower_a_b6b5.ts` (builder), `src/gen/steel.ts` (WF/B beams with coped ends, built-up H sections), data `data/tower_a/b6b5_rvt.json` (read from the user's Revit sheets S-A-1/2/3 by `tools/plans/extract_b6b5.py`) and `data/tower_a/b5_sca2.ts` (B5 slab areas and the framing only SCA-2 shows).
+
+- **Columns** (84 perimeter, 47 core, 24 intermediate) at true size from the Revit plans, base plate (El 240.67 exterior, 241.00 core, SA-1) to El 264, cut where slabs pass through. 12 pipe posts (3½" std).
+- **Footings** 155, tops from S-A-1; bottoms ASSUMED top − 3'-0" (R-73 min.); each sits in its own pit in the rock. Base plates (thickness ASSUMED); where the plate is more than ~2'-4" above the footing, a two-tier grillage (14WF43, count ASSUMED) on a concrete pier, otherwise grout.
+- **B6 slab on grade:** 6" (SCA-1 note 1), top El 242, over the whole footprint to the perimeter columns' outer faces; ground (filter stone) under it.
+- **B5 framing:** 136 S-A-3 beams (4 outside the walls left out) + 25 from SCA-2 (west plenum roofs, west bays). Untagged beams take their slab area's level − 4". Ends trimmed to column faces; ends on girders coped (flanges to the girder flange edge, web to its web, clear of its flanges).
+- **B5 slabs** (4½", top flanges cast ½" into them): core +13'-6"; west bays +13'-6"; plenum roofs N and S +12'-6", NE +10'-6", SE +8'-6", W +7'-6", NW +8'-6"; NE corner +11'-0". Open: the two west A.C. shafts, the bay between the east plenum roofs.
+- **Exterior wall below grade:** struts H (El 242) and F (El 264) between columns; type G diagonals (1-A2-57: plates 1¼", web ¾") from work points at El 242 on columns x01/x12/x24/x36/x48/x59 to crossings at El 264 on x06/x18/x30/x42/x54, on all four walls (SA-125..128), square-cut ends run into the columns.
+- **Checks:** the overlap check is now exact for leaning boxes (separating-axis test) with a short list of intended embedded joints (`EMBED` in `qa/checks.ts`).
+
+Open items (to read or confirm): strut H / F sections and the corner channels (Book 1, 1-A2-45..55); base plate and grillage schedules (SA-151/152); footing bottoms (R-72); B6 pits and trenches (SCA-1); small B5 openings in the core; the 12B16.5 on x −14.38 (read +8'-10", built +13'-2"); the bathtub's outline and the rock profile; the slurry wall (optional).
+
 ---
 
 ## 7. Queue
 
-1. **v2.0.2 — North Tower B6 + B5, Structural** (one double-height level, together): references from the user (foundation plan, footing / grillage schedule, column schedules, B6/B5 framing and slabs, slurry / foundation walls, rock profile; architectural plans and sections and elevator pits for openings). Then: excavation and rock in the site terrain, footings, columns, slabs.
+1. **The user reviews v2.0.2** (B6 + B5 Structural); fixes from the review, and the open items in §6a.
 2. B6 / B5: Architectural & Elevator → Mechanical & Plumbing → Electrical; then B4 … 7th (Zone Sub-thru-7), then Zones I, II, III.
-3. Engine, as floors need it: plan registration tool; generators (wall with openings, stair, elevator, …); per-cell weighted light sampling; merged lens meshes per circuit; glass tint; site plan north (ASSUMED N 29° E) and grade / rock elevations (ASSUMED) from the sheets.
+3. Engine: the GPU engine runs 6–9% above the CPU engine on the lab partition face over 80 sweeps although the kernels agree texel for texel (a batching / cap-schedule bias to find; the QA tolerance is 10% until then). QA views are taken with SwiftShader at a 1-ft texel; check the slab's texture at grazing angles on real hardware (moiré in the offscreen shots).
+4. Engine, as floors need it: plan registration tool; generators (wall with openings, stair, elevator, …); per-cell weighted light sampling; merged lens meshes per circuit; glass tint; site plan north (ASSUMED N 29° E) and grade / rock elevations (ASSUMED) from the sheets.
 
 ---
 
@@ -134,3 +151,5 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 - **000 (2026-11-17):** The user decided to restart on fresh foundations with TypeScript + three.js WebGPU. Created the repo; `legacy/` holds the round-074b project, text only (code, data, docs, tools; no images or builds).
 - **v2.0.1 (2026-11-17):** The user set the new working process (`PROCESS.md`): build bottom-up from B6 (El 242), one floor at a time, by zone (Sub-thru-7, I, II, III), disciplines in order Structural → Architectural & Elevator → Mechanical & Plumbing → Electrical; conversations are major versions, rounds minor versions. The old "round ###" numbering and the floor-82-first build order are retired. Session v2.0 covers North Tower B6 and B5.
 - **v2.0.1 (2026-11-18), infrastructure:** The user's answers recorded in `PROCESS.md` (zones I 7–40, II 41–74, III 75–110; B6 + B5 built together; the user approves each floor; lights stay on until Electrical). Built the new project: TypeScript + three.js r187 WebGPU (WebGL2 fallback), one-HTML build; our own **traced light engine** (GPU compute + CPU workers, same algorithm; lightmaps with direction; fixtures, sun and sky only; portals for glass; live switching and moving doors); procedural textures at true scale (concrete, CMU, steel, schist, fill, …); the world model (solids + emitters with sources), terrain with excavations, sun and sky of 8:00 AM 9/11/2001; player (walk, god mode, touch); the site and an engine test lab; QA (12 offline checks, 7 browser checks, reference views). Headless WebGPU can't present a canvas on Claude's machine: QA renders offscreen.
+- **v2.0.2 (2026-11-18), Tower A B6 + B5 Structural:** The user's answers: Vesey N / West W / Church E / Liberty S; B5 has no full slab in the tower, main part +13'-6" (4½") with lower roofs over the fresh-air plenums (+12'-6", +10'-6", +8'-6", +7'-6", marked up on SCA-2); Revit columns are true size; bracing details in Book 1; grillages SA-151/152; outside the footprint is Subgrade (slurry wall optional); use the foundation drawings' coordinates; PATH tubes removed; Structural = Framing, Concrete, Foundations; originals govern. Built: engine solids now take any 3D orientation (leaning braces), steel generators, the B6/B5 structure (§6a), the excavation in the site terrain. Default scene is now the site (`?scene=lab` for the test lab).
+

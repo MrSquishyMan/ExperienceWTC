@@ -48,12 +48,19 @@ export class Terrain {
       surf[k] = s; rock[k] = Math.min(o.rockTop(x, z), s);
     }
     const q = (v: number) => Math.round(v * 96) / 96;
+    // per cell: the lowest of its four neighbours' surfaces (below it the cell's sides are hidden)
+    const nbm = new Float64Array(nx * nz);
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      let m = Infinity;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < nx && b < nz) m = Math.min(m, surf[b * nx + a]); }
+      nbm[j * nx + i] = m;
+    }
     let n = 0;
     for (const layer of [0, 1] as const) {
       const lo = (k: number) => (layer === 0 ? o.bottom : rock[k]);
       const hi = (k: number) => (layer === 0 ? rock[k] : surf[k]);
       const covered = (k: number) => layer === 0 && surf[k] > rock[k] + 1e-3;
-      const key = (k: number) => `${q(lo(k))}|${q(hi(k))}|${covered(k) ? 1 : 0}`;
+      const key = (k: number) => `${q(lo(k))}|${q(hi(k))}|${covered(k) ? 1 : 0}|${q(Math.min(hi(k), Math.max(lo(k), nbm[k])))}`;
       const used = new Uint8Array(nx * nz);
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
         const k0 = j * nx + i; if (used[k0] || hi(k0) - lo(k0) < 1e-3) continue;
@@ -68,9 +75,15 @@ export class Terrain {
         for (let b = 0; b < h; b++) { if (exposed(i + w, j + b)) faces |= FACE.PX; if (exposed(i - 1, j + b)) faces |= FACE.NX; }
         for (let a = 0; a < w; a++) { if (exposed(i + a, j + h)) faces |= FACE.PZ; if (exposed(i + a, j - 1)) faces |= FACE.NZ; }
         const x0 = xs[i], x1 = xs[i + w], z0 = zs[j], z1 = zs[j + h];
-        const c: V3 = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
-        world.solid({ c, h: [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2], mat: layer === 0 ? mats.rock : mats.fill, faces, src: o.src, tag: layer === 0 ? 'terrain:rock' : 'terrain:fill', texel: o.texel ?? 1 });
-        n++;
+        // below the lowest neighbouring surface the block's sides are hidden: that part is built without faces (no lightmap)
+        const mn = Math.min(y1, nbm[k0]);
+        const ys = mn > y0 + 0.05 && mn < y1 - 1e-3 ? [y0, mn, y1] : [y0, y1];
+        for (let q = 0; q + 1 < ys.length; q++) {
+          const a0 = ys[q], a1 = ys[q + 1], last = q + 2 === ys.length;
+          const c: V3 = [(x0 + x1) / 2, (a0 + a1) / 2, (z0 + z1) / 2];
+          world.solid({ c, h: [(x1 - x0) / 2, (a1 - a0) / 2, (z1 - z0) / 2], mat: layer === 0 ? mats.rock : mats.fill, faces: last ? faces : 0, src: o.src, tag: layer === 0 ? 'terrain:rock' : 'terrain:fill', texel: o.texel ?? 1 });
+          n++;
+        }
       }
     }
     return n;
