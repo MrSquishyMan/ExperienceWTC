@@ -1,28 +1,16 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/wtc82_prototype (private)  ·  **Branch:** main
-**Last round:** 000 (repo set up, legacy snapshot, restart plan)  ·  **Next round:** 001 (foundation)
-Read this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
+**Last version:** v2.0.1 (working process set: `PROCESS.md`)  ·  **Current session:** v2.0 — North Tower B6 & B5 (Zone Sub-thru-7)
+Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
 
-## 0. Round protocol (one round = one conversation = one commit)
+## 0. Versions and rounds
 
-**User starts a round:** new conversation → "Round ###, repo MrSquishyMan/wtc82_prototype" + the request (+ any drawings/photos). If GitHub access fails, upload this file instead.
+The full process is in **`PROCESS.md`**: bottom-up, floor by floor, zone by zone; disciplines Structural → Architectural & Elevator → Mechanical & Plumbing → Electrical; one conversation = a major version (v2.0, v2.1 …), one round = a minor version (v2.0.1, v2.0.2 …), each round one commit tagged with its version and pushed to `main`.
 
-**Claude, start of round**
-1. Attach and clone the repo; read HANDOFF.md and RULES.md fully.
-2. Build, run the quick suite, render the reference views for the areas the round touches (BEFORE set). Once those exist (from round 001 on).
-3. Restate the request in 2–3 lines: what changes, what doesn't, what "done" looks like. Ask every question in one message at the start; big requests get a one-page plan approved first.
-
-**During:** one goal per round. New requests that arrive mid-round go to §7, unless they fix this round's work. Send screenshots as the work goes.
-
-**End of round, in order**
-1. Quick suite green; full suite green or failures explained.
-2. AFTER renders of the same views; send the before/after sheet *before* committing.
-3. Update this file: header, §6 status, §7 queue, §8 log (one paragraph). Update RULES.md if a rule changed.
-4. Commit (attribution lines) and push to `main`.
-5. Deliver: the built HTML (`wtc_r###.html`), the published page, the before/after sheet.
+**User starts a session:** new conversation → "v2.x, repo MrSquishyMan/wtc82_prototype" + the work load. If GitHub access fails, upload this file and `PROCESS.md` instead.
 
 ---
 
@@ -66,14 +54,11 @@ legacy/        the old project, text only (read-only reference)
 
 ---
 
-## 4. Build order (each stage to hero level before the next)
+## 4. Build order
 
-1. **Foundation (round 001):** repo, TS + bundler + one-HTML build, Playwright harness, WebGPU/WebGL2 test page, the floor table and grid ported from legacy, reference-view tooling, plan registration tool.
-2. **Structure:** tower shell for all 110 floors from data: columns, slabs, core walls, facade, and the chamfered corners.
-3. **Generators:** each element type at hero quality, tested on one floor.
-4. **Floor 82 complete:** the proof that the system works.
-5. **78, 77–83, the base, B1, the carport, the crown:** mostly data work by then.
-6. **Systems:** power, light (GPU traced), elevators, alarm, sound, day/night, multiplayer.
+Bottom-up (`PROCESS.md` §1–2). First zone: **Sub-thru-7** (B6 → 7th floor), starting at **B6, El. 242'-0"**, then B5, B4 … Each floor goes Structural → Architectural & Elevator → Mechanical & Plumbing → Electrical and is 100% finalized before the next floor up. Then Zone I, Zone II, Zone III. Floors 77–83 and the other areas the legacy build reached are rebuilt when the climb reaches them, from the legacy knowledge plus the user's references.
+
+The engine foundation (TS + bundler + one-HTML build, Playwright harness, floor table and grid, plan registration) is laid as needed by the first floors, not as a separate stage.
 
 The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6KG as the reference to match or beat. The new build publishes to its own page.
 
@@ -102,7 +87,10 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 
 | Area | New build | Legacy had |
 |---|---|---|
-| Foundation | not started | — |
+| Process (`PROCESS.md`) | set v2.0.1 | — |
+| Foundation (engine, build, QA) | not started | — |
+| B6 (El 242) | not started | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| B5 (El 253) | not started | not built |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
 | Base, carport, B1, crown | — | built |
@@ -112,11 +100,12 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 
 ## 7. Queue
 
-1. **Round 001, foundation** (§4 step 1). Includes porting the floor table and grid from legacy, with the numbers checked against their sources.
-2. Round 002 onward per §4.
+1. **v2.0 — North Tower B6, then B5:** Structural → Architectural & Elevator → Mechanical & Plumbing → Electrical, each floor finalized before the next. References and answers first (`PROCESS.md` §3).
+2. B4 → 7th floor (rest of Zone Sub-thru-7), then Zone I, II, III.
 
 ---
 
 ## 8. Log
 
 - **000 (2026-11-17):** The user decided to restart on fresh foundations with TypeScript + three.js WebGPU. Created the repo; `legacy/` holds the round-074b project, text only (code, data, docs, tools; no images or builds).
+- **v2.0.1 (2026-11-17):** The user set the new working process (`PROCESS.md`): build bottom-up from B6 (El 242), one floor at a time, by zone (Sub-thru-7, I, II, III), disciplines in order Structural → Architectural & Elevator → Mechanical & Plumbing → Electrical; conversations are major versions, rounds minor versions. The old "round ###" numbering and the floor-82-first build order are retired. Session v2.0 covers North Tower B6 and B5.

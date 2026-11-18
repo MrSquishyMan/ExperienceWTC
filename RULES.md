@@ -41,11 +41,7 @@ Tags:
 11. **Don't add unrequested things, but do due diligence.** If something unrequested seems needed, propose it; don't just build it. Flag anything filled in from general knowledge or outside sources instead of the user's references.
 
 ### Delivering and safety
-12. **Delivery each round:**
-    - update `CHECKLIST.md`;
-    - make a git commit with the attribution lines;
-    - copy to `/mnt/user-data/outputs/wtc82_rebuild_commit-###.html` (next number in sequence);
-    - send it.
+12. **Delivery each round** (`PROCESS.md` §3): update `HANDOFF.md`; one commit with the attribution lines, tagged with the round's version (v2.x.y) and pushed to `main`; send the build and the screenshots.
 13. **Privacy:** the user's email address is private and is never put into anything external.
 
 ## B. Sources

@@ -1,0 +1,62 @@
+# WTC 1 rebuild — working process (v2)
+
+Set by the user on 2026-11-17 (commit v2.0.1). This file governs **how** the model is built: the order of work, what a session and a round are, and how versions are numbered. `HANDOFF.md` holds the current state; `RULES.md` holds the standing quality rules. Where an older document describes a different order or numbering (legacy "round ###", "start at floor 82"), this file wins.
+
+---
+
+## 1. Build from the ground up
+
+The model is built **from the lowest level upward**, starting at **B6 (Sub-Level No. 5, El. 242'-0")**. We no longer start at the 82nd floor and work out from it.
+
+- **One floor at a time.** A floor is finished in a discipline before the next floor up is started in that discipline.
+- **100% finalized before moving up.** We move from a level to the one above it only when the lower level is complete and the user has signed off on it.
+- **By zone.** Floors are worked in zone order, each zone floor by floor, bottom to top:
+
+| Order | Zone | Levels |
+|---|---|---|
+| 1 | **Zone Sub-thru-7** | B6 – 7th floor |
+| 2 | **Zone I** | (floors above 7 up to the 44th floor sky lobby zone; exact limits confirmed when we reach it) |
+| 3 | **Zone II** | (up to the 78th floor sky lobby zone; confirmed when we reach it) |
+| 4 | **Zone III** | (78 – roof; confirmed when we reach it) |
+
+Floor elevations always come from the floor table (B6 El. 242, B5 253, B4 264, B3 274, B2 284, B1 294, concourse 310 …), never from an assumed module.
+
+Sub-level naming: **B2 = Sub-Level 1 (El. 284) … B6 = Sub-Level 5 (El. 242)**; B1 (El. 294) is the service level.
+
+## 2. Discipline order (on each floor)
+
+Each floor is built in this order. A discipline starts on a floor only after the one before it is finished on that floor.
+
+1. **Structural** — foundations, dirtwork / excavation and rock, concrete (footings, slabs, walls, slurry / foundation walls, piers), structural steel (columns, grillages, beams, bracing).
+2. **Architectural & Elevator** — walls, doors, additional concrete pads (housekeeping pads), MEP fixtures and rough-ins *as objects only* (no control or function yet), stairs, louvers / windows, railings, elevators (hoistways, pits, entrances, cars), finishes, etc.
+3. **Mechanical & Plumbing** — HVAC units and their casing plenums, piping, ductwork, risers, controllers, pumps, sprinklers, standpipes, tanks and other equipment.
+4. **Electrical** — feeder cables, substations and transformers, conduits and risers, panels, disconnect switches, fuse boxes, and fixture control (this is where fixtures placed in step 2 get their function).
+
+## 3. Sessions and rounds
+
+**A conversation (session) = a major version: v2.0, v2.1, v2.2, …**
+At the start, the user states the work load for the session (which zone, which levels, which disciplines).
+
+**Each round inside a conversation = a minor version: v2.0.1, v2.0.2, v2.0.3, …**
+Every round ends in one commit pushed to `main`, tagged with its version (`v2.0.1`, …), message beginning `v2.x.y – <title>`.
+
+### Start of a session, in order
+1. **Claude:** attach / clone the repo, read `PROCESS.md`, `HANDOFF.md`, `RULES.md` in full.
+2. **User:** explains the work load for the session.
+3. **Claude:** says what it already knows about those levels (from the repo, `legacy/`, earlier sessions) and lists what it thinks it will need (sheets, photos, details, schedules), discipline by discipline.
+4. **User:** attaches the references (drawings, photos, documents) based on that list, plus anything else.
+5. **Claude:** reads every reference, then asks **all** its questions in one message: how to apply each reference, what unclear items are, uncertain conditions, finishes, conflicts between sources.
+6. **User:** answers.
+7. **Claude:** works the version (round by round), committing and tagging each release.
+
+### End of each round
+- Tests green (or failures explained); screenshots of what changed sent to the user.
+- `HANDOFF.md` updated (header, status, queue, log); `RULES.md` if a rule changed.
+- Commit, tag, push. Deliver the build and screenshots.
+
+## 4. What this process is meant to prevent
+
+Confusion, repeated / duplicate work, and cycles of corrections. In practice:
+- Nothing is built on a floor above an unfinished one; nothing in a later discipline is built over an unfinished earlier one.
+- References for a floor are gathered and questions answered **before** building, not discovered mid-way.
+- A thing built once (a stair, a door, an elevator entrance) is built by its shared generator and reused on every floor above (RULES 2, 4).
