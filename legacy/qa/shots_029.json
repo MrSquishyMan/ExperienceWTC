@@ -1,0 +1,8 @@
+[{"name":"a82_elecN","frames":20,"set":{"x":11.3,"y":1015.3,"z":-42.8,"yaw":3.1416,"pit":-0.12,"god":true}},
+ {"name":"b82_elecN_ang","frames":5,"set":{"x":15.6,"y":1016.0,"z":-42.7,"yaw":2.14,"pit":-0.2,"god":true}},
+ {"name":"c82_elecS","frames":5,"set":{"x":-11.4,"y":1015.3,"z":42.5,"yaw":0,"pit":-0.12,"god":true}},
+ {"name":"d82_closetC","frames":5,"set":{"x":4.4,"y":1015.6,"z":0.9,"yaw":-2.35,"pit":-0.15,"god":true}},
+ {"name":"e79_closetC","frames":20,"set":{"x":4.4,"y":979.6,"z":0.9,"yaw":-2.35,"pit":-0.2,"god":true}},
+ {"name":"f83_closetC","frames":20,"set":{"x":4.4,"y":1027.6,"z":0.9,"yaw":-2.35,"pit":-0.2,"god":true}},
+ {"name":"g79_tapbox","frames":5,"set":{"x":5.0,"y":980.5,"z":1.5,"yaw":-1.9,"pit":0.2,"god":true}},
+ {"name":"h80_elecN","frames":20,"set":{"x":11.3,"y":991.3,"z":-42.8,"yaw":3.1416,"pit":-0.12,"god":true}}]

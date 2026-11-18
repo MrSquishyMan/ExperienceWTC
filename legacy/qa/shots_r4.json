@@ -1,0 +1,12 @@
+[{"name":"a_stairC82","set":{"x":-76.0,"y":1010,"z":-38.5,"yaw":0.75,"pit":-0.05,"god":false}},
+ {"name":"b_stairB82door","set":{"x":5.6,"y":1010,"z":20.5,"yaw":1.9,"pit":0.05,"god":false}},
+ {"name":"c_plaque","set":{"x":0,"y":1010,"z":21,"yaw":-1.57,"pit":0.1,"god":false}},
+ {"name":"d_mrW","set":{"x":-6.8,"y":998,"z":-17.2,"yaw":1.35,"pit":-0.2,"god":false}},
+ {"name":"e_mrE","set":{"x":36,"y":996.71,"z":-21.8,"yaw":1.1,"pit":0.05,"god":false}},
+ {"name":"f_mrE2","set":{"x":25,"y":996.71,"z":-22.0,"yaw":-1.9,"pit":0.0,"god":false}},
+ {"name":"g_lob81","set":{"x":53.5,"y":998,"z":21,"yaw":0,"pit":0.12,"god":false}},
+ {"name":"h_call81","set":{"x":51.0,"y":998,"z":3.6,"yaw":1.57,"pit":0.15,"god":false}},
+ {"name":"i_c83","set":{"x":-10,"y":1022,"z":-11,"yaw":-1.57,"pit":0.05,"god":false}},
+ {"name":"j_83stair2","set":{"x":-19.5,"y":1022,"z":-16.2,"yaw":-1.57,"pit":-0.2,"god":false}},
+ {"name":"k_exit82","set":{"x":-56,"y":1010,"z":-12.5,"yaw":1.3,"pit":0.25,"god":false}},
+ {"name":"l_ext","set":{"x":330,"y":1090,"z":160,"yaw":1.1,"pit":-0.05,"god":true}}]

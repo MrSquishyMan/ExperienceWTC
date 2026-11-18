@@ -1,0 +1,4 @@
+[{"name":"a_east","set":{"x":84.5,"y":1010,"z":-9,"yaw":0.2,"pit":0.1,"god":false}},
+ {"name":"b_east2","set":{"x":84.5,"y":1010,"z":-22,"yaw":0,"pit":0.15,"god":false}},
+ {"name":"c_ur","set":{"x":-26.5,"y":1010,"z":11.0,"yaw":-2.2,"pit":-0.3,"god":false}},
+ {"name":"d_ur2","set":{"x":-24.2,"y":1010,"z":16.5,"yaw":-1.57,"pit":-0.5,"god":false}}]

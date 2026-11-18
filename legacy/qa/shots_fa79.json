@@ -1,0 +1,7 @@
+[{"name":"f_79_corr","frames":40,"set":{"x":-1.5,"y":974,"z":28.0,"yaw":-1.5708,"pit":-0.1,"god":false}},
+ {"name":"g_79_fa","frames":20,"set":{"x":3.7,"y":979.6,"z":27.2,"yaw":-1.5708,"pit":-0.15,"god":true}},
+ {"name":"h_79_fa_n","frames":20,"set":{"x":4.6,"y":979.4,"z":28.6,"yaw":-0.35,"pit":-0.05,"god":true}},
+ {"name":"i_79_jan","frames":20,"set":{"x":8.9,"y":979.6,"z":29.2,"yaw":-0.72,"pit":-0.25,"god":true}},
+ {"name":"j_79_psr","frames":20,"set":{"x":7.7,"y":979.4,"z":26.3,"yaw":2.41,"pit":-0.1,"god":true}},
+ {"name":"a_fa_west","frames":20,"set":{"x":-4.5,"y":1027.3,"z":-28.4,"yaw":1.5708,"pit":-0.12,"god":true}},
+ {"name":"b_fa_north","frames":20,"set":{"x":-9.8,"y":1027.6,"z":-26.75,"yaw":-0.62,"pit":-0.05,"god":true}}]

@@ -1,0 +1,10 @@
+[{"name":"stairB82","set":{"x":8,"y":1010,"z":23,"yaw":0,"pit":-0.15,"god":false}},
+ {"name":"stairC81up","set":{"x":-77.6,"y":998,"z":-41,"yaw":3.14,"pit":0.7,"god":false}},
+ {"name":"stairC82hose","set":{"x":-76.2,"y":1010,"z":-39.5,"yaw":1.0,"pit":-0.1,"god":false}},
+ {"name":"mrW","set":{"x":-6.5,"y":998,"z":-17.5,"yaw":1.57,"pit":-0.15,"god":false}},
+ {"name":"mrE","set":{"x":30,"y":996.7,"z":-21.5,"yaw":-1.9,"pit":-0.05,"god":false}},
+ {"name":"c81","set":{"x":-40,"y":998,"z":-11,"yaw":1.57,"pit":0,"god":false}},
+ {"name":"lob81","set":{"x":53.5,"y":998,"z":20,"yaw":0,"pit":0.05,"god":false}},
+ {"name":"hall82W","set":{"x":-20,"y":1010,"z":-21,"yaw":-1.57,"pit":0.1,"god":false}},
+ {"name":"call82","set":{"x":51.5,"y":1010,"z":4.5,"yaw":1.2,"pit":0,"god":false}},
+ {"name":"exit82","set":{"x":-58,"y":1010,"z":-10.5,"yaw":1.57,"pit":0.15,"god":false}}]

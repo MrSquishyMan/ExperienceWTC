@@ -1,0 +1,6 @@
+[{"name":"a78_xnet","frames":40,"set":{"x":-6.0,"y":965.4,"z":14.0,"yaw":1.95,"pit":-0.12,"god":true}},
+ {"name":"b78_xl3","frames":20,"set":{"x":-6.0,"y":965.4,"z":15.0,"yaw":1.15,"pit":-0.12,"god":true}},
+ {"name":"c78_vr","frames":20,"set":{"x":-10.6,"y":963.7,"z":17.95,"yaw":1.5708,"pit":-0.05,"god":true}},
+ {"name":"d77_corr","frames":20,"set":{"x":-1.5,"y":948,"z":32.0,"yaw":-1.5708,"pit":-0.08,"god":false}},
+ {"name":"e79_fa","frames":20,"set":{"x":3.8,"y":979.3,"z":30.7,"yaw":-2.23,"pit":-0.1,"god":true}},
+ {"name":"f81_atc","frames":20,"set":{"x":5.0,"y":1003.3,"z":26.2,"yaw":-2.05,"pit":-0.05,"god":true}}]

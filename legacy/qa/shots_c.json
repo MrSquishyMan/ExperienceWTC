@@ -1,0 +1,8 @@
+[{"name":"tW1","set":{"x":-55,"y":1010,"z":-21.2,"yaw":-1.57,"pit":0.25,"god":false}},
+ {"name":"tW2","set":{"x":-25,"y":1010,"z":-21.2,"yaw":-1.57,"pit":0.35,"god":false}},
+ {"name":"tE1","set":{"x":55,"y":1010,"z":-20.9,"yaw":1.57,"pit":0.25,"god":false}},
+ {"name":"tE2","set":{"x":36,"y":1010,"z":-20.9,"yaw":1.57,"pit":0.35,"god":false}},
+ {"name":"d83C","set":{"x":-19,"y":1022,"z":-10,"yaw":0,"pit":0,"god":false}},
+ {"name":"d83A","set":{"x":30,"y":1022,"z":-10,"yaw":0,"pit":0,"god":false}},
+ {"name":"in83C","set":{"x":-8,"y":1022,"z":-17.2,"yaw":-1.57,"pit":0.1,"god":false}},
+ {"name":"up84","set":{"x":8,"y":1022,"z":10,"yaw":3.14,"pit":0.6,"god":false}}]

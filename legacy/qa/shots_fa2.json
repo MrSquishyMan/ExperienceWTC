@@ -1,0 +1,6 @@
+[{"name":"a_pulled","set":{"x":1.6,"y":1010,"z":19.6,"yaw":-1.57,"pit":-0.75,"god":false},"frames":29},
+ {"name":"b_corr","set":{"x":25.97,"y":1010,"z":-12.5,"yaw":3.14,"pit":0.0,"god":false},"frames":29},
+ {"name":"c_atc","set":{"x":-8.9,"y":1010,"z":-32,"yaw":1.57,"pit":-0.15,"god":false},"frames":29},
+ {"name":"d_fdph","set":{"x":8.69,"y":1010,"z":21.9,"yaw":3.14,"pit":-0.1,"god":false},"frames":29},
+ {"name":"e_riser","set":{"x":-8.2,"y":1010,"z":-33.6,"yaw":0,"pit":-0.15,"god":false},"frames":29},
+ {"name":"f_men83","set":{"x":-27.5,"y":1022,"z":11.5,"yaw":-1.46,"pit":0.15,"god":false},"frames":29}]

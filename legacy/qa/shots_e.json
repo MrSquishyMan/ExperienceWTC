@@ -1,0 +1,6 @@
+[{"name":"lob82","set":{"x":53.5,"y":1010,"z":4,"yaw":-1.57,"pit":0.15,"god":false}},
+ {"name":"svc81","set":{"x":-9,"y":998,"z":14,"yaw":3.14,"pit":0.1,"god":false}},
+ {"name":"elecS","set":{"x":-12,"y":1010,"z":34,"yaw":3.14,"pit":0.05,"god":false}},
+ {"name":"mens","set":{"x":-36,"y":1010,"z":3,"yaw":-1.57,"pit":0.05,"god":false}},
+ {"name":"svcN81","set":{"x":-0.4,"y":998,"z":-12,"yaw":0,"pit":0.25,"god":false}},
+ {"name":"shell","set":{"x":-40,"y":1046,"z":-60,"yaw":0,"pit":0.1,"god":true}}]

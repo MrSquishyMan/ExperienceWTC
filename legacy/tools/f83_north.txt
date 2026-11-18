@@ -1,0 +1,76 @@
+# ================================================================ 83 only: the north blocks (A 83 core plan; B-147)
+# west block: Tel Cl NW / SA shaft / pipe shaft along the north wall; SA&RA shaft, steam shaft, janitor's closet, AC shaft;
+# stair #2 (its floor landing at the west end, the door south onto the corridor), the tall AC shaft west of it
+H(-43.65, -26.1, -4.03, D(-22.2, -19.2, 'W', 'N'), t=C)
+V(-26.1, -43.65, -15.1, t=C)
+V(-4.03, -43.65, -15.1, D(-34.9, -31.7, 'N', 'E'), t=C)
+H(-38.38, -26.1, -4.03, t=C)
+H(-15.1, -26.1, -4.03, D(-20.75, -17.75, 'W', 'N'), t=C)
+M(-15.02, -43.65, -8.99, -38.38, 'SA shaft')
+M(-8.99, -43.65, -4.03, -38.38, 'pipe shaft')
+V(-15.02, -43.65, -38.38)
+M(-26.1, -38.38, -15.3, -25.7, 'SA&RA shaft')
+M(-15.3, -38.38, -11.4, -23.16, 'steam shaft')
+V(-11.4, -38.38, -26.2)
+H(-26.2, -11.4, -4.03)
+M(-11.4, -26.2, -4.03, -23.16, 'AC shaft')
+H(-23.16, -21.9, -4.03)                # stair #2 north wall
+H(-25.7, -26.1, -15.3)
+V(-21.9, -25.7, -15.1, t=C)
+M(-26.1, -25.7, -21.9, -15.1, 'AC shaft')                 # the tall AC shaft west of stair #2 (B-147)
+M(-21.9, -25.7, -15.3, -23.16, 'shaft')                    # the shafts in the wall between stair #2 and the SA&RA shaft
+R('Tel Cl NW', 'concrete', (-26.1, -43.65, -15.02, -38.38))
+R('janitor', 'concrete', (-11.4, -38.38, -4.03, -26.2))
+R('stair 2', 'stair', (-21.9, -23.16, -4.03, -15.1))
+# east block: Elec Cl N / AC shaft / Tel Cl NE along the north wall; powder room #1 and women #1; SA&RA shaft; the closet and AC
+# shaft by stair #1; stair #1 (floor landing at the east end, the door south onto the corridor)
+H(-43.3, 3.24, 33.14, D(10.11, 12.86, 'W', 'N'), D(28.84, 31.74, 'E', 'N'), t=C)
+V(3.24, -43.3, -14.95, D(-33.0, -30.0, 'S', 'W'), t=C)
+V(33.14, -43.3, -14.95, t=C)
+V(6.25, -43.3, -37.49)
+V(16.37, -43.3, -37.49, t=C)
+H(-37.49, 3.24, 25.2)
+M(3.24, -43.3, 6.25, -37.49, 'chase')
+M(16.37, -43.3, 25.96, -37.95, 'AC shaft')
+V(25.96, -43.3, -37.95, t=C)
+H(-37.95, 25.2, 33.14, t=C)
+V(25.2, -37.95, -37.49)
+V(13.5, -37.49, -22.94, D(-27.6, -24.6, 'N', 'E'))
+V(25.0, -37.95, -22.94, t=C)
+M(25.0, -37.95, 33.14, -22.94, 'SA&RA shaft')
+H(-22.94, 3.24, 33.14, D(5.2, 8.2, 'W', 'S'))
+V(9.99, -22.94, -14.95)
+M(9.99, -22.94, 14.74, -14.95, 'AC shaft')
+V(14.74, -22.94, -14.95)
+H(-14.95, 3.24, 33.14, D(28.6, 31.6, 'E', 'N'))
+R('Elec Cl N', 'concrete', (6.25, -43.3, 16.37, -37.49))
+R('Tel Cl NE', 'concrete', (25.96, -43.3, 33.14, -37.95))
+R('powder room #1', 'powder', (3.24, -37.49, 13.5, -22.94))
+R('women #1', 'restroom', (13.5, -37.95, 25.0, -22.94))
+R('closet by stair 1', 'concrete', (3.24, -22.94, 9.99, -14.95))
+R('stair 1', 'stair', (14.74, -22.94, 33.14, -14.95))
+# core columns standing in the tenant space / rooms of the north band: furred enclosures
+M(-46.91, -42.69, -45.11, -40.89, 'column')
+M(-25.97, -42.64, -24.17, -40.84, 'column')
+M(45.01, -42.61, 46.81, -40.81, 'column')
+M(-67.09, -41.42, -65.29, -39.62, 'column')
+M(65.47, -41.29, 67.27, -39.49, 'column')
+M(-67.49, -26.46, -65.69, -24.66, 'column')
+M(-26.33, -26.35, -24.53, -24.55, 'column')
+M(-47.34, -26.20, -45.54, -24.40, 'column')
+M(3.31, -26.23, 5.11, -24.43, 'column')
+M(65.62, -26.10, 67.42, -24.30, 'column')
+M(45.37, -26.02, 47.17, -24.22, 'column')
+# ================================================================ CEILINGS: the public corridor (A 83 sheet: from the west block to the core's east edge,
+# the spine, the service corridor between the blocks); toilet rooms, closets, service room as 82
+CEIL_BREAKS = [('H', -15.1, -4.03, 3.24),      # service corridor | main corridor
+               ('H', -6.9, -4.03, 3.2),        # main corridor | spine corridor south
+               ('H', -6.9, 49.29, 57.89),      # main corridor | passenger elevator lobby
+               ('V', -4.03, -15.1, -6.96),     # main corridor W | cross-corridor confluence
+               ('V', 3.22, -14.95, -6.9)]      # cross-corridor confluence | main corridor E
+CEIL_EDGES = [('V', -26.1, -15.1, -6.96), ('V', 67.3, -14.95, -6.9), ('H', -14.95, 33.14, 67.3), ('H', -43.65, -4.03, 3.24)]
+PUBLIC = [(-26.1, -15.1, 67.3, -6.9), (-4.03, -6.9, 3.2, 43.05), (-4.03, -43.65, 3.24, -15.1)]
+CORE_LIGHTS = [('R', 6.9, -3.3), ('R', 7.6, 2.6), ('R', 7.8, 31.7), ('R', -30.8, 40.5), ('R', -12.6, 40.5), ('R', 19.0, 40.85),    # closets C, S, Tel / Elec Cl S
+               ('R', -7.47, -31.7), ('R', 11.3, -40.4), ('R', 29.55, -40.6), ('R', 6.6, -18.9),                                    # janitor, Elec Cl N, Tel Cl NE, closet by stair 1
+               ('REC', -28.5, -0.5), ('REC', -28.5, 5.5), ('REC', -25.9, 13.2), ('REC', -25.9, 17.2),                             # men
+               ('REC', 28.5, -4.0), ('REC', 25.05, 15.1), ('REC', 25.05, 19.1), ('FC', -9.2, 12.1), ('FC', -9.2, 19.9)]           # women E, service room

@@ -1,0 +1,3 @@
+(()=>{const R=[],Y=1010,L=__qa.LIGHT;const pts=[['office floor',-40,Y,-80,0,1,0],['office ceiling',-40,Y+8.62,-80,0,-1,0],['office wall',-40,Y+5,-88.1,0,0,1],['corridor floor',-30,Y,-11,0,1,0],['corridor ceil',-30,Y+8.62,-11,0,-1,0],
+ ['closet floor',-40,Y,-17,0,1,0],['men floor',-28,Y,2,0,1,0],['plenum floor',-35,Y,-30,0,1,0],['f81 floor mid',-30,998,-60,0,1,0],['f81 floor win',-30,998,-95,0,1,0],['SE office',58,Y,35,0,1,0],['model shop',30,Y,35,0,1,0]];
+ const t0=performance.now();for(const [n,x,y,z,a,b,c] of pts)R.push(n+': '+L.at(x,y,z,a,b,c).map(v=>v.toFixed(2)).join(','));R.push('ms '+(performance.now()-t0).toFixed(1));return R.join('\n')})()

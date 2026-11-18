@@ -1,0 +1,4 @@
+[{"name":"a_pulled","set":{"x":1.4,"y":1010,"z":19.6,"yaw":-1.57,"pit":-0.72,"god":false},"frames":2},
+ {"name":"b_spk","set":{"x":11.845,"y":1012.4,"z":-10.968,"yaw":0,"pit":1.5707,"god":true},"frames":1},
+ {"name":"c_det","set":{"x":8.157,"y":1012.6,"z":0.97,"yaw":0,"pit":1.5707,"god":true},"frames":1},
+ {"name":"d_spr","set":{"x":17.845,"y":1013.0,"z":-10.968,"yaw":0,"pit":1.5707,"god":true},"frames":1}]

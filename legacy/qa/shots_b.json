@@ -1,0 +1,4 @@
+[{"name":"door_open","set":{"x":-40,"y":1010,"z":-11,"yaw":0,"pit":0,"god":false}},
+ {"name":"stairup","set":{"x":8,"y":1010,"z":22,"yaw":0,"pit":0.5,"god":false}},
+ {"name":"trans82E","set":{"x":60,"y":1010,"z":-30,"yaw":1.57,"pit":0,"god":false}},
+ {"name":"stairdown","set":{"x":-78,"y":1010,"z":-35,"yaw":3.14,"pit":-0.4,"god":false}}]

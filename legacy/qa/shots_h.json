@@ -1,0 +1,6 @@
+[{"name":"m_call","set":{"x":49.5,"y":1010,"z":3.6,"yaw":1.57,"pit":-0.35,"god":false},"frames":1},
+ {"name":"o_urinal","set":{"x":-24.3,"y":1010,"z":14.2,"yaw":-1.9,"pit":-0.55,"god":false}},
+ {"name":"i_soffit","set":{"x":5.5,"y":998,"z":21,"yaw":0,"pit":0.55,"god":false}},
+ {"name":"h_c83","set":{"x":-12,"y":1022,"z":-19,"yaw":1.2,"pit":0.15,"god":false}},
+ {"name":"d_col","set":{"x":-40.5,"y":996.71,"z":-21,"yaw":0.9,"pit":-0.1,"god":false}},
+ {"name":"l_tel","set":{"x":-29.8,"y":1010,"z":42.2,"yaw":0.0,"pit":-0.05,"god":false}}]

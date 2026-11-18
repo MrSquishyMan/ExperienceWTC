@@ -1,0 +1,6 @@
+[{"name":"i78_open","frames":5,"set":{"x":-6.0,"y":965.4,"z":15.0,"yaw":1.4,"pit":-0.12,"god":true}},
+ {"name":"j83_open","frames":5,"set":{"x":-4.5,"y":1027.3,"z":-28.4,"yaw":1.5708,"pit":-0.12,"god":true}},
+ {"name":"k83_psr_open","frames":5,"set":{"x":-8.3,"y":1026.5,"z":-28.9,"yaw":1.3,"pit":-0.02,"god":true}},
+ {"name":"l79_open","frames":5,"set":{"x":3.8,"y":979.3,"z":30.7,"yaw":-2.23,"pit":-0.1,"god":true}},
+ {"name":"m82_warden","frames":5,"set":{"x":-6.5,"y":1015.0,"z":-12.3,"yaw":3.14,"pit":-0.15,"god":true}},
+ {"name":"n78_vr_lcd","frames":5,"set":{"x":-11.6,"y":963.7,"z":17.6,"yaw":1.5708,"pit":-0.05,"god":true}}]

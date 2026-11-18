@@ -1,0 +1,4 @@
+[{"name":"o83_psr_alarm","frames":15,"set":{"x":-8.3,"y":1026.5,"z":-28.4,"yaw":1.5708,"pit":-0.02,"god":true}},
+ {"name":"p83_amp_alarm","frames":15,"set":{"x":-6.8,"y":1026.6,"z":-27.4,"yaw":0.25,"pit":-0.15,"god":true}},
+ {"name":"q78_vr_alarm","frames":15,"set":{"x":-11.0,"y":963.6,"z":17.6,"yaw":1.5708,"pit":-0.1,"god":true}},
+ {"name":"r83_tsc_ntc","frames":5,"set":{"x":-8.0,"y":1027.6,"z":-28.4,"yaw":0.6,"pit":0.15,"god":true}}]
