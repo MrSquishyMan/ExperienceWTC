@@ -4,7 +4,7 @@ Read this file at the start of every round, and again before any new floor, syst
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 Tags:
-- **[T]** marks a rule the regression suite (`qa/reg.sh`) checks automatically: `qa/t_rules.js` prints one pass/fail line per rule, and `qa/t_zfight.js` is the overlap audit. A new rule that can be checked gets a line there in the same round.
+- **[T]** marks a rule the QA suite checks automatically (`python3 qa/run.py`: offline checks in `qa/checks.ts`, browser checks in `qa/run.py`). In v2 the [T] checks are rebuilt with the floors they apply to: a rule gets its automatic check in the round its first instance is built. A new rule that can be checked gets a line there in the same round.
 - Rules with no tag are checked by eye (screenshots) each round.
 
 ---
@@ -21,7 +21,7 @@ Tags:
    - setting a global and resetting it;
    - laying one surface over another to cover a mistake.
 4. **No superseded leftovers.** When the way something is done changes, delete the old way in the same round. One builder per kind of thing, one source of truth per number.
-5. **Data drives floors.** A floor is its plan data file (`tools/fN_plan.py` → `data/fN.json`). Shared code reads `FLOOR_DATA`. No hand-kept floor lists, and no per-floor copies of shared logic.
+5. **Data drives floors.** A floor is its data (solids and emitters, each naming its source) built by the shared generators. No hand-kept floor lists, and no per-floor copies of shared logic.
 6. **Optimise as you go.** Keep in mind that the project will grow to many more floors:
    - Merge static geometry.
    - Don't build faces nobody can see.
@@ -30,7 +30,7 @@ Tags:
 
 ### Verifying
 7. **Check before delivering.**
-   - Run `qa/reg.sh` (it includes the rule checks and the overlap audit). Every line must read `ok`.
+   - Run `python3 qa/run.py` (offline checks, browser checks, reference views). Every line must read `ok`.
    - Look at screenshots of everything changed, taken from several angles and close up, not only the one expected view.
    - Look for problems rather than for confirmation.
 8. **Share screenshots as the work goes**, not only at the end.
@@ -53,7 +53,7 @@ Tags:
 16. **Tower B sheets are usable for Tower A** when they are the better copy. Ignore Tower B's labels and orientation (for example, A-AB-227's bank labels).
 17. **Electrical and structural sheets need extra care.** Read them twice.
 18. **The user's "Minecraft" builds show location and premise only, not exact geometry or finishes.**
-19. **Floor elevations come from the floor table** (`wtc_floors.xlsx`, `EL_A` in `01_core.js`). Never assume a 12' module.
+19. **Floor elevations come from the floor table** (`data/floors.ts`, from the user's `wtc_floors.xlsx` via legacy `EL_A`). Never assume a 12' module.
 
 ## C. Geometry and visual quality
 
@@ -228,3 +228,11 @@ Tags:
 46. **Keep god mode and the touch controls.**
 47. **Controls:** use is left click; Shift sprints (seated: stands up); Ctrl crouches. Hot keys (user, 2026-11-15): 1 outside Tower 1's main doors, 2 inside the plaza level's entry doors, 3 the fire command center, 7 the 78th floor sky lobby, 8 the 82nd floor elevator lobby, 9 the roof stair; G god mode; V the fixed aerial view from the north-east at the 78th floor's level.
 48. **[T] Three storeys drawn inside, all of them from outside.** Inside, always the player's storey and the ones under and over it (four on a double-height MER storey), so whatever reaches into the next storey stays. Outside the tower in god mode, every built storey stays drawn at low detail (walls, slabs, columns; no fixtures) so the tower never reads as hollow; within 80' of the glass the three at eye level in full. (User, 2026-11-13.) Elevator cars are drawn only when they can be seen, and every car drawn with its doors open is lit.
+
+## G. The v2 engine (v2.0.1)
+
+49. **Light has three sources only:** emitters (a fixture's luminous face, in lumens, on its circuit), the sun, and the sky through openings and glass. No material, shader or setting adds light (no ambient, no fill, no glow); a lens shows the luminance it emits and nothing more. Until Electrical gives circuits their switching, fixtures are simply on.
+50. **Everything built is a solid or an emitter in the world model, with its source.** The same entry is what is drawn, what light is traced against and what stops the player. A solid's faces that cannot be seen are not built.
+51. **The ENGINE TEST LAB is not the building.** It proves and calibrates the engine; nothing in it is evidence for anything at the WTC.
+52. **QA pictures of the WebGPU path are taken offscreen** (`?offscreen`, `__WTC.snapshot()`): headless Chrome on Claude's machine cannot present a WebGPU canvas. The WebGL2 path is checked on the real canvas.
+

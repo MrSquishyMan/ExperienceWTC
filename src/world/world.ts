@@ -1,0 +1,137 @@
+// The world: every built thing is a data entry that names its source.
+// Solids are oriented boxes (yaw about +y).  They are at once what is drawn, what light is traced against, and what stops the player.
+// Emitters are the only sources of light besides the sun and the sky (through openings / glass).
+import type { V3 } from '../core/math';
+
+/** Faces of a box, in the order the light engine and the mesher use: +x, -x, +y, -y, +z, -z. */
+export const FACE = { PX: 1, NX: 2, PY: 4, NY: 8, PZ: 16, NZ: 32, ALL: 63, SIDES: 1 | 2 | 16 | 32 } as const;
+
+export interface SolidDef {
+  /** centre (ft, model coordinates) */
+  c: V3;
+  /** half extents (ft) in the solid's own frame */
+  h: V3;
+  /** rotation about +y (radians, three.js convention) */
+  yaw?: number;
+  /** material id (src/render/materials.ts) */
+  mat: string;
+  /** faces to build (FACE bitmask). Faces nobody can see are not built (RULES 6). Default all. */
+  faces?: number;
+  /** blocks light (default true unless glass) */
+  occluder?: boolean;
+  /** glass: lets light through, tinted by its material's transmission */
+  glass?: boolean;
+  /** stops the player (default true) */
+  collide?: boolean;
+  /** moves at run time (doors): shaded from the light probes, re-traced live */
+  dynamic?: boolean;
+  /** where the geometry comes from: a sheet, a dimension string, the user's answer, or 'TEST' / 'ASSUMED: ...' */
+  src: string;
+  tag?: string;
+  /** lightmap texel size for this solid (ft); default the engine's (large plain surfaces such as terrain use coarser) */
+  texel?: number;
+}
+
+export interface EmitterDef {
+  /** centre of the luminous face (ft) */
+  c: V3;
+  /** half-extent vectors of the luminous rectangle */
+  u: V3;
+  v: V3;
+  /** outward normal (light leaves this side only) */
+  n: V3;
+  /** luminous flux leaving the face (lumens) */
+  lumens: number;
+  /** linear RGB, luminance 1 */
+  color: V3;
+  /** circuit name: power and switching hook on to this (Electrical); until then lights are simply on */
+  circuit: string;
+  src: string;
+  on?: boolean;
+  /** the solid whose face the lens covers (the lens is drawn on it and reflects that face's light when off) */
+  host?: number;
+}
+
+export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel'>> { id: number; tag: string; texel: number }
+export interface Emitter extends Required<Omit<EmitterDef, 'host'>> { id: number; area: number; host: number }
+
+export interface SkyDef {
+  /** sun direction (unit, towards the sun) in model coordinates */
+  sunDir: V3;
+  /** sun's angular radius (rad) */
+  sunRadius: number;
+  /** illuminance from the sun on a surface facing it (fc = lm/ft²), linear RGB */
+  sunE: V3;
+  /** equirect sky radiance (linear RGB, cd/ft²), width*height*4 */
+  sky: Float32Array; skyW: number; skyH: number;
+  label: string;
+}
+
+export interface ProbeRegion { min: V3; max: V3; spacing: number }
+
+export class World {
+  readonly solids: Solid[] = [];
+  readonly emitters: Emitter[] = [];
+  sky: SkyDef | null = null;
+  probes: ProbeRegion | null = null;
+  /** default exposure guess (auto exposure takes over) */
+  exposure = 0.05;
+  spawn: { p: V3; yaw: number; pitch: number } = { p: [0, 6, 0], yaw: 0, pitch: 0 };
+  readonly listeners = new Set<(e: WorldEvent) => void>();
+
+  constructor(readonly name: string) {}
+
+  solid(d: SolidDef): Solid {
+    const glass = d.glass ?? false;
+    const s: Solid = {
+      id: this.solids.length, c: [...d.c] as V3, h: [...d.h] as V3, yaw: d.yaw ?? 0, mat: d.mat,
+      faces: d.faces ?? FACE.ALL, occluder: d.occluder ?? !glass, glass, collide: d.collide ?? true,
+      dynamic: d.dynamic ?? false, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
+    };
+    if (!(s.h[0] > 0 && s.h[1] > 0 && s.h[2] > 0)) throw new Error(`solid with non-positive size (${d.src})`);
+    this.solids.push(s);
+    return s;
+  }
+
+  emitter(d: EmitterDef): Emitter {
+    const ul = Math.hypot(...d.u), vl = Math.hypot(...d.v);
+    const e: Emitter = { ...d, on: d.on ?? true, host: d.host ?? -1, id: this.emitters.length, area: 4 * ul * vl };
+    this.emitters.push(e);
+    return e;
+  }
+
+  /** Live changes: the light engine and the renderer listen. */
+  setEmitter(id: number, on: boolean): void {
+    const e = this.emitters[id]; if (e.on === on) return; e.on = on;
+    this.emit({ kind: 'emitter', id });
+  }
+  setCircuit(circuit: string, on: boolean): void {
+    let any = false;
+    for (const e of this.emitters) if (e.circuit === circuit && e.on !== on) { e.on = on; any = true; }
+    if (any) this.emit({ kind: 'circuit', circuit });
+  }
+  moveSolid(id: number, c: V3, yaw: number): void {
+    const s = this.solids[id]; if (!s.dynamic) throw new Error('only dynamic solids move');
+    s.c = [...c] as V3; s.yaw = yaw; this.emit({ kind: 'solid', id });
+  }
+  private emit(e: WorldEvent) { for (const l of this.listeners) l(e); }
+
+  bounds(): { min: V3; max: V3 } {
+    const mn: V3 = [Infinity, Infinity, Infinity], mx: V3 = [-Infinity, -Infinity, -Infinity];
+    for (const s of this.solids) { const b = solidAABB(s); for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], b.min[k]); mx[k] = Math.max(mx[k], b.max[k]); } }
+    return { min: mn, max: mx };
+  }
+}
+
+export type WorldEvent = { kind: 'emitter'; id: number } | { kind: 'circuit'; circuit: string } | { kind: 'solid'; id: number };
+
+export function solidAABB(s: { c: V3; h: V3; yaw: number }): { min: V3; max: V3 } {
+  const c = Math.abs(Math.cos(s.yaw)), n = Math.abs(Math.sin(s.yaw));
+  const ex = c * s.h[0] + n * s.h[2], ez = n * s.h[0] + c * s.h[2];
+  return { min: [s.c[0] - ex, s.c[1] - s.h[1], s.c[2] - ez], max: [s.c[0] + ex, s.c[1] + s.h[1], s.c[2] + ez] };
+}
+
+/** A box from its min and max corners (axis aligned). */
+export function boxMinMax(min: V3, max: V3): { c: V3; h: V3 } {
+  return { c: [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2], h: [(max[0] - min[0]) / 2, (max[1] - min[1]) / 2, (max[2] - min[2]) / 2] };
+}

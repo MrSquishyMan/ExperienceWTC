@@ -1,0 +1,130 @@
+// Offline checks (run in Node by tools/test.mjs): data, geometry and the physics of the light engine's processor kernel.
+// The GPU kernel is then checked against this one in the browser (qa/run.py).
+import { buildLab } from '../src/scenes/lab';
+import { buildSite } from '../src/scenes/site';
+import { World, FACE, solidAABB, boxMinMax } from '../src/world/world';
+import { prepareLight, buildBVH, chartTexelAt, type MatLight, type LightScene } from '../src/light/prepare';
+import { CpuKernel, resolveCpu } from '../src/light/kernel_cpu';
+import { makeUni, dynFloats, writeDyn } from '../src/light/engine_shared';
+import { MATS } from '../src/render/mat_defs';
+import { FLOOR_EL, FLOORS } from '../data/floors';
+import { solarPosition, SITE } from '../src/world/sky';
+import { cctRGB } from '../src/core/math';
+
+const results: { name: string; ok: boolean; info: string }[] = [];
+function check(name: string, ok: boolean, info = '') { results.push({ name, ok, info }); }
+
+const MATL = new Map<string, MatLight>(MATS.map(m => [m.id, { albedo: m.glass ? [0, 0, 0] : [0.5, 0.5, 0.5], trans: m.glass ?? [0, 0, 0] }]));
+
+// ------------------------------------------------------------- data
+{
+  check('floor table: B6 El 242, B5 El 253, 82 El 1312 (legacy datum)', FLOOR_EL[-6] === 242 && FLOOR_EL[-5] === 253 && FLOOR_EL[82] === 1312, `${FLOOR_EL[-6]} ${FLOOR_EL[-5]} ${FLOOR_EL[82]}`);
+  let mono = true; for (let i = 1; i < FLOORS.length; i++) if (FLOOR_EL[FLOORS[i]] <= FLOOR_EL[FLOORS[i - 1]]) mono = false;
+  check('floor table rises floor by floor', mono);
+}
+for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildSite()]] as [string, World][]) {
+  check(`${name}: every solid and emitter names its source`, w.solids.every(s => s.src.length > 0) && w.emitters.every(e => e.src.length > 0 && e.circuit.length > 0));
+  // overlaps: no two static occluders share volume (they may touch)
+  let worst = 0, pair = '';
+  const st = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
+  for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) {
+    const a = solidAABB(st[i]), b = solidAABB(st[j]);
+    const ov = [0, 1, 2].map(k => Math.min(a.max[k], b.max[k]) - Math.max(a.min[k], b.min[k]));
+    if (ov.every(v => v > 1e-4)) { const v = ov[0] * ov[1] * ov[2]; if (v > worst) { worst = v; pair = `${st[i].tag || st[i].id} / ${st[j].tag || st[j].id}`; } }
+  }
+  check(`${name}: no two solids overlap (RULES 22, 24)`, worst === 0, worst ? `${pair} ${worst.toFixed(3)} ft³` : '');
+}
+
+// ------------------------------------------------------------- BVH: closest hits equal brute force
+{
+  const w = buildLab({ sky: false }).world;
+  const ls = prepareLight(w, MATL, { texel: 1, atlasW: 1024, maxChart: 256, maxAtlasH: 4096 });
+  const K = kernel(ls, w);
+  let bad = 0, n = 0, seed = 7; const r = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const S = new Float64Array(11);
+  for (let i = 0; i < 4000; i++) {
+    const o = [r() * 60 - 10, r() * 14 - 2, r() * 40 - 8], d0 = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1], l = Math.hypot(...d0), d = d0.map(v => v / l);
+    const H = K.closest(o[0], o[1], o[2], d[0], d[1], d[2], 1e6); const t1 = H.id === 0xffffffff ? 1e30 : H.t;
+    let t2 = 1e30;
+    for (const s of w.solids) { if (s.dynamic || !(s.occluder || s.glass)) continue; K.solid(s.id, S); const t = K.boxHit(S, o[0], o[1], o[2], d[0], d[1], d[2], 1e6); if (t < t2) t2 = t; }
+    for (let k = 0; k < ls.counts.dyn; k++) { K.dsolid(k, S); const t = K.boxHit(S, o[0], o[1], o[2], d[0], d[1], d[2], 1e6); if (t < t2) t2 = t; }
+    if (!(t1 === t2 || Math.abs(t1 - t2) < 1e-4)) bad++; n++;
+  }
+  check('BVH + moving solids: closest hit = brute force (4000 random rays)', bad === 0, `${bad} of ${n} differ`);
+}
+
+// ------------------------------------------------------------- light physics on the processor kernel
+/** a closed box room with one emitter: all its light must land on the room's own surfaces (energy conservation of the direct pass) */
+{
+  const w = new World('furnace');
+  const R = 12, Hh = 9, T = 0.5, src = 'TEST';
+  const b = (mn: [number, number, number], mx: [number, number, number], faces = FACE.ALL) => w.solid({ ...boxMinMax(mn, mx), mat: 'paint', faces, src });
+  b([-R - T, -T, -R - T], [R + T, 0, R + T]); b([-R - T, Hh, -R - T], [R + T, Hh + T, R + T]);
+  b([-R - T, 0, -R - T], [R + T, Hh, -R]); b([-R - T, 0, R], [R + T, Hh, R + T]); b([-R - T, 0, -R], [-R, Hh, R]); b([R, 0, -R], [R + T, Hh, R]);
+  const host = w.solid({ ...boxMinMax([-2, Hh - 0.3, -0.4], [2, Hh, 0.4]), mat: 'enamel', faces: FACE.ALL & ~FACE.PY, src });
+  w.emitter({ c: [0, Hh - 0.3 - 0.02, 0], u: [1.9, 0, 0], v: [0, 0, 0.3], n: [0, -1, 0], lumens: 5000, color: cctRGB(4100), circuit: 'X', src, host: host.id });
+  const ls = prepareLight(w, MATL, { texel: 0.5, atlasW: 1024, maxChart: 256, maxAtlasH: 4096 });
+  const K = kernel(ls, w); K.U.flags = 0;   // direct only
+  for (let t = 0; t < ls.counts.tex; t++) K.validate(t);
+  const N = 48; for (let f = 0; f < N; f++) { K.U.frame = f + 1; for (let t = 0; t < ls.counts.tex; t++) K.trace(t); }
+  // flux = Σ E × texel area over every valid texel
+  let flux = 0;
+  for (const ch of ls.charts) {
+    if (ch.texBase === 0xffffffff) continue; const s = w.solids[ch.solid], ax = ch.face >> 1;
+    const [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1], A = (2 * s.h[ua] / ch.w) * (2 * s.h[va] / ch.h);
+    for (let i = 0; i < ch.w * ch.h; i++) { const t = ch.texBase + i; if (K.texFace[t] >>> 31) continue; const b0 = t * 4, n = K.acc[b0 + 3]; flux += A * (0.2126 * K.acc[b0] + 0.7152 * K.acc[b0 + 1] + 0.0722 * K.acc[b0 + 2]) / Math.max(n, 1); }
+  }
+  check('energy: a closed room receives its fixture\'s lumens (direct, ±3%)', Math.abs(flux / 5000 - 1) < 0.03, `${flux.toFixed(0)} lm of 5000`);
+  // with the bounce on (albedo .5 everywhere), the room's mean irradiance approaches E0 / (1 - ρ) — a lit room is brighter than its direct light
+  K.U.flags = 4; K.U.cap = 16; for (const a of [K.acc, K.dacc, K.iacc, K.irr]) a.fill(0);   // a short window: the mean follows the converging bounce
+  const outL = new Float32Array(ls.atlas.w * ls.atlas.h * 4), outD = new Uint8Array(ls.atlas.w * ls.atlas.h * 4);
+  for (let f = 0; f < 80; f++) { K.U.frame = 100 + f; for (let t = 0; t < ls.counts.tex; t++) K.trace(t); resolveCpu(K, 0, ls.counts.tex, outL, outD); }
+  let fluxB = 0;
+  for (const ch of ls.charts) {
+    if (ch.texBase === 0xffffffff) continue; const s = w.solids[ch.solid], ax = ch.face >> 1;
+    const [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1], A = (2 * s.h[ua] / ch.w) * (2 * s.h[va] / ch.h);
+    for (let i = 0; i < ch.w * ch.h; i++) { const t = ch.texBase + i; if (K.texFace[t] >>> 31) continue; fluxB += A * (0.2126 * K.irr[t * 4] + 0.7152 * K.irr[t * 4 + 1] + 0.0722 * K.irr[t * 4 + 2]); }
+  }
+  // closed room, uniform albedo ρ: total received = Φ / (1 - ρ) at convergence
+  check('energy: with inter-reflection (ρ=.5) the room receives Φ/(1-ρ) (±6%)', Math.abs(fluxB / 10000 - 1) < 0.06, `${fluxB.toFixed(0)} lm of 10000`);
+}
+/** no light without a source: the lab with every circuit off, no sun, no sky */
+{
+  const L = buildLab({ sky: false }); const w = L.world; for (const e of w.emitters) e.on = false;
+  const ls = prepareLight(w, MATL, { texel: 1, atlasW: 1024, maxChart: 256, maxAtlasH: 4096 });
+  const K = kernel(ls, w);
+  for (let t = 0; t < ls.counts.tex; t++) K.validate(t);
+  let mx = 0; for (let f = 0; f < 4; f++) { K.U.frame = f + 1; for (let t = 0; t < ls.counts.tex; t++) K.trace(t); }
+  for (let i = 0; i < K.acc.length; i++) mx = Math.max(mx, K.acc[i] && (i % 4 !== 3) ? Math.abs(K.acc[i]) : 0, i % 4 !== 3 ? Math.abs(K.iacc[i]) : 0);
+  check('no light without a source (lab dark, sky off): every texel exactly 0', mx === 0, `max ${mx}`);
+}
+/** a closed door stops light: the lab, LAB-A on, LAB-B off, door shut — room B's far floor gets none of room A's direct light */
+{
+  const L = buildLab({ sky: false }); const w = L.world;
+  const ls = prepareLight(w, MATL, { texel: 1, atlasW: 1024, maxChart: 256, maxAtlasH: 4096 });
+  const K = kernel(ls, w); K.U.flags = 0;
+  for (let t = 0; t < ls.counts.tex; t++) K.validate(t);
+  for (let f = 0; f < 24; f++) { K.U.frame = f + 1; for (let t = 0; t < ls.counts.tex; t++) K.trace(t); }
+  const floor = w.solids.find(s => s.tag === 'floor')!;
+  const a = chartTexelAt(ls, floor, 2, [12, 0, 12]), bq = chartTexelAt(ls, floor, 2, [36, 0, 20]);
+  const Ea = K.acc[a * 4 + 1] / K.acc[a * 4 + 3], Eb = K.acc[bq * 4 + 1] / Math.max(1, K.acc[bq * 4 + 3]);
+  check('a shut door stops direct light (room B far corner = 0)', Eb === 0 && Ea > 5, `A ${Ea.toFixed(1)} fc, B ${Eb}`);
+}
+// ------------------------------------------------------------- sun
+{
+  const { az, el } = solarPosition(SITE.utc, SITE.lat, SITE.lon);
+  // NOAA for New York, 2001-09-11 08:00 EDT: about az 96°, el 15° (sunrise was 6:33 EDT)
+  check('sun at 8:00 AM EDT, Sept 11 2001: low in the east', az > 85 && az < 105 && el > 8 && el < 20, `az ${az.toFixed(1)}° el ${el.toFixed(1)}°`);
+}
+
+function kernel(ls: LightScene, w: World): CpuKernel {
+  const dyn = new Float32Array(dynFloats(ls)); writeDyn(ls, w, dyn);
+  const T = ls.counts.tex;
+  return new CpuKernel(makeUni(ls, 1, 4096), ls.buf, dyn, ls.texFace.slice(), new Float32Array(T * 4), new Float32Array(T * 4), new Float32Array(T * 4), new Float32Array(T * 4));
+}
+
+void buildBVH;
+let fail = 0;
+for (const r of results) { console.log(`${r.ok ? 'ok  ' : 'FAIL'}  ${r.name}${r.info ? '   (' + r.info + ')' : ''}`); if (!r.ok) fail++; }
+console.log(fail ? `\n${fail} FAILED` : `\nall ${results.length} offline checks ok`);
+(globalThis as unknown as { process?: { exitCode: number } }).process!.exitCode = fail ? 1 : 0;

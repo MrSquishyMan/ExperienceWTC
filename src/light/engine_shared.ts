@@ -1,0 +1,64 @@
+// Pieces of the light engine shared by both back ends and by the offline checks (no three.js, no DOM).
+import { MAX_DYN, type LightScene } from './prepare';
+import type { Uni } from './kernel_cpu';
+import type { World } from '../world/world';
+
+export const EPS = 0.01;   // ft: ray origins are lifted this far off their surface
+
+export function dynFloats(ls: LightScene): number { return MAX_DYN * 12 + Math.ceil(Math.max(1, ls.counts.emitters) / 4) * 4; }
+
+export function writeDyn(ls: LightScene, world: World, dyn: Float32Array): void {
+  const du = new Uint32Array(dyn.buffer, dyn.byteOffset, dyn.length);
+  ls.dynIds.forEach((id, k) => {
+    const s = world.solids[id], b = k * 12;
+    dyn[b] = s.c[0]; dyn[b + 1] = s.c[1]; dyn[b + 2] = s.c[2]; dyn[b + 3] = Math.cos(s.yaw);
+    dyn[b + 4] = s.h[0]; dyn[b + 5] = s.h[1]; dyn[b + 6] = s.h[2]; dyn[b + 7] = Math.sin(s.yaw);
+    du[b + 8] = ls.matIndex.get(s.mat)!; du[b + 9] = (s.occluder ? 1 : 0) | (s.glass ? 2 : 0) | 4;
+    du[b + 10] = ls.faceBase[id] < 0 ? 0xffffffff : ls.faceBase[id];
+  });
+  world.emitters.forEach((e, i) => { dyn[MAX_DYN * 12 + i] = e.on ? 1 : 0; });
+}
+
+/** QA: mask of light terms (1 sun, 2 sky, 4 bounce); 7 in normal use */
+export let FLAG_MASK = 7;
+export function setFlagMask(m: number) { FLAG_MASK = m; }
+
+export function makeUni(ls: LightScene, frame: number, cap: number): Uni {
+  return {
+    frame, texCount: ls.counts.tex, chartTex: ls.counts.chartTex,
+    nodeOff: ls.off.node, primW: ls.off.prim * 4, solidOff: ls.off.solid, faceOff: ls.off.face, matOff: ls.off.mat, emOff: ls.off.em,
+    cellW: ls.off.cellW, listW: ls.off.listW, skyOff: ls.off.sky, dynCount: ls.counts.dyn, stateW: MAX_DYN * 12,
+    gridDim: [...ls.grid.dim], flags: ((ls.sky.sunOn ? 1 : 0) | (ls.sky.on ? 2 : 0) | 4) & FLAG_MASK, probeDim: [...ls.probe.dim], probeAtlasY: ls.probe.atlasY,
+    atlasW: ls.atlas.w, atlasH: ls.atlas.h, skyW: ls.sky.w, skyH: ls.sky.h, gridMin: [...ls.grid.min], gridCell: ls.grid.cell,
+    probeMin: [...ls.probe.min], probeSpacing: ls.probe.spacing, sunDir: [...ls.sky.dir], sunCosHalf: ls.sky.cosHalf, sunE: [...ls.sky.E], cap, eps: EPS,
+  };
+}
+
+export function uniBytes(u: Uni, offset: number, count: number): ArrayBuffer {
+  const ab = new ArrayBuffer(192), U = new Uint32Array(ab), F = new Float32Array(ab);
+  U.set([u.frame, offset, count, u.texCount, u.chartTex, u.nodeOff, u.primW, u.solidOff, u.faceOff, u.matOff, u.emOff, u.cellW,
+    u.listW, u.skyOff, u.dynCount, u.stateW, u.gridDim[0], u.gridDim[1], u.gridDim[2], u.flags, u.probeDim[0], u.probeDim[1], u.probeDim[2], u.probeAtlasY,
+    u.atlasW, u.atlasH, u.skyW, u.skyH], 0);
+  F.set([...u.gridMin, u.gridCell, ...u.probeMin, u.probeSpacing, ...u.sunDir, u.sunCosHalf, ...u.sunE, u.cap, u.eps, 0, 0, 0], 28);
+  return ab;
+}
+
+
+/**
+ * How long a texel's running mean remembers.  After a change every texel's history is dropped at its next visit (cap 0), so the
+ * new direct light shows at once; for 6 more sweeps each texel keeps only its newest sample, so the bounce (one more bounce per
+ * sweep) settles on the new light instead of averaging in the old; then the window doubles every sweep up to CAP_MAX.
+ */
+export const CAP_MAX = 2048;
+export class CapSchedule {
+  private resetLeft = 0; private since = 0; private T: number;
+  /** starts as after a change: the first sweeps settle the bounce before the long average begins (no start-up bias) */
+  constructor(texels: number) { this.T = texels; this.event(); }
+  get value(): number { return this.resetLeft > 0 || this.since < 6 ? 0 : Math.min(CAP_MAX, 2 ** (this.since - 5)); }
+  /** a change happened */
+  event() { this.resetLeft = this.T; this.since = 0; }
+  /** a batch of `count` texels, traced with cap `used`, finished */
+  batch(used: number, count: number) { if (used === 0 && this.resetLeft > 0) this.resetLeft -= count; }
+  /** a full sweep finished */
+  sweep() { if (this.resetLeft <= 0) this.since++; }
+}

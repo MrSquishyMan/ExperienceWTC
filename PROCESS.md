@@ -9,15 +9,20 @@ Set by the user on 2026-11-17 (commit v2.0.1). This file governs **how** the mod
 The model is built **from the lowest level upward**, starting at **B6 (Sub-Level No. 5, El. 242'-0")**. We no longer start at the 82nd floor and work out from it.
 
 - **One floor at a time.** A floor is finished in a discipline before the next floor up is started in that discipline.
-- **100% finalized before moving up.** We move from a level to the one above it only when the lower level is complete and the user has signed off on it.
+- **100% finalized before moving up.** We move from a level to the one above it only when the lower level is complete and **the user has reviewed and approved its final committed release**. The user approves or disapproves; Claude never marks a floor final on its own.
+- **Shared infrastructure.** Where levels share continuing infrastructure, the user may hand over more than one floor at once and weigh which floors go together. **B6 and B5 are built together** (one double-height mechanical level) and go through each discipline together.
+- **Extent beyond the tower.** We are not bound by the Tower A contract limits; the plans show how far past the perimeter walls to build at first.
+- **Dirtwork** is the terrain the foundations are set into, made as realistic as practical; how much of it is modelled is Claude's call, since little of it is seen.
 - **By zone.** Floors are worked in zone order, each zone floor by floor, bottom to top:
 
 | Order | Zone | Levels |
 |---|---|---|
 | 1 | **Zone Sub-thru-7** | B6 – 7th floor |
-| 2 | **Zone I** | (floors above 7 up to the 44th floor sky lobby zone; exact limits confirmed when we reach it) |
-| 3 | **Zone II** | (up to the 78th floor sky lobby zone; confirmed when we reach it) |
-| 4 | **Zone III** | (78 – roof; confirmed when we reach it) |
+| 2 | **Zone I** | 7th – 40th floors |
+| 3 | **Zone II** | 41st – 74th floors |
+| 4 | **Zone III** | 75th – 110th floors |
+
+(The 7th floor is listed in both zones. Reading to confirm with the user: it is built once, as the last floor of Sub-thru-7.)
 
 Floor elevations always come from the floor table (B6 El. 242, B5 253, B4 264, B3 274, B2 284, B1 294, concourse 310 …), never from an assumed module.
 
@@ -32,6 +37,8 @@ Each floor is built in this order. A discipline starts on a floor only after the
 3. **Mechanical & Plumbing** — HVAC units and their casing plenums, piping, ductwork, risers, controllers, pumps, sprinklers, standpipes, tanks and other equipment.
 4. **Electrical** — feeder cables, substations and transformers, conduits and risers, panels, disconnect switches, fuse boxes, and fixture control (this is where fixtures placed in step 2 get their function).
 
+**Lights before Electrical:** fixtures placed in step 2 are real light sources and simply stay **on**. Electrical adds circuits, switching and failure, so they can then be turned off or lose power.
+
 ## 3. Sessions and rounds
 
 **A conversation (session) = a major version: v2.0, v2.1, v2.2, …**
@@ -39,6 +46,8 @@ At the start, the user states the work load for the session (which zone, which l
 
 **Each round inside a conversation = a minor version: v2.0.1, v2.0.2, v2.0.3, …**
 Every round ends in one commit pushed to `main`, its message beginning with the version: `v2.x.y – <title>`. (Git tags can't be pushed from Claude's session; the commit title is the version marker. The user can tag releases on GitHub if wanted.)
+
+**Version 2.0's first round, v2.0.1, is preparation:** the process (this file) and the project's infrastructure: the renderer, the traced light engine, the builders and the world the site sits in. **v2.0.2 is the first true release** (B6 / B5).
 
 ### Start of a session, in order
 1. **Claude:** attach / clone the repo, read `PROCESS.md`, `HANDOFF.md`, `RULES.md` in full.

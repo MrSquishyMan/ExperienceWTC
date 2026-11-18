@@ -1,0 +1,397 @@
+// The light tracer, on the graphics card (WebGPU compute).  Mirrors src/light/kernel_cpu.ts line for line.
+// Light comes only from emitters (fixtures' luminous faces), the sun and the sky; nothing else adds light.
+//   trace:    per texel, one direct sample (resampled importance sampling over the emitters that can reach its cell, one shadow ray),
+//             one sun sample (shadow ray through a jittered disk), one bounce ray (cosine weighted; the hit texel's last irradiance
+//             times its albedo: bounce converges over the frames, as many bounces as the frames have run).
+//   resolve:  running mean -> irradiance; invalid texels (inside a solid) take their valid neighbours'; charts' gutters are filled.
+//   validate: marks texels whose centre lies inside another solid.
+export const KERNEL_WGSL = /* wgsl */ `
+struct Uni {
+  a: vec4u,   // frame, offset, count, texCount
+  b: vec4u,   // chartTexCount, nodeOff, primOff(words), solidOff
+  c: vec4u,   // faceOff, matOff, emOff, cellOff(words)
+  d: vec4u,   // listOff(words), skyOff, dynCount, stateOff(words in dyn)
+  e: vec4u,   // gridDim.xyz, flags (1 sun, 2 sky, 4 bounce)
+  f: vec4u,   // probeDim.xyz, probeAtlasY
+  g: vec4u,   // atlasW, atlasH, skyW, skyH
+  h: vec4f,   // gridMin.xyz, gridCell
+  i: vec4f,   // probeMin.xyz, probeSpacing
+  j: vec4f,   // sunDir.xyz, sunCosHalf
+  k: vec4f,   // sunE.rgb, cap
+  l: vec4f,   // eps, 0, 0, 0
+};
+@group(0) @binding(0) var<uniform> U: Uni;
+@group(0) @binding(1) var<storage, read> scene: array<vec4u>;
+@group(0) @binding(2) var<storage, read> dyn: array<vec4f>;
+@group(0) @binding(3) var<storage, read_write> texFace: array<u32>;
+@group(0) @binding(4) var<storage, read_write> acc: array<vec4f>;
+@group(0) @binding(5) var<storage, read_write> dacc: array<vec4f>;
+@group(0) @binding(6) var<storage, read_write> irr: array<vec4f>;
+@group(0) @binding(7) var outL: texture_storage_2d<rgba16float, write>;
+@group(0) @binding(8) var outD: texture_storage_2d<rgba8unorm, write>;
+@group(0) @binding(9) var<storage, read_write> iacc: array<vec4f>;
+
+const PI = 3.14159265358979;
+const INF = 1e30;
+const NOF = 0xffffffffu;
+
+var<private> rs: u32;
+fn rnd() -> f32 {
+  rs = rs * 747796405u + 2891336453u;
+  var w = ((rs >> ((rs >> 28u) + 4u)) ^ rs) * 277803737u;
+  w = (w >> 22u) ^ w;
+  return f32(w >> 8u) * (1.0 / 16777216.0);
+}
+fn hash(x: u32) -> u32 { var v = x; v ^= v >> 16u; v *= 0x7feb352du; v ^= v >> 15u; v *= 0x846ca68bu; v ^= v >> 16u; return v; }
+
+fn sw(i: u32) -> u32 { return scene[i >> 2u][i & 3u]; }
+fn sf(i: u32) -> vec4f { return bitcast<vec4f>(scene[i]); }
+fn lumi(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
+
+struct S { c: vec3f, cs: f32, h: vec3f, sn: f32, mat: u32, flags: u32, face0: u32 };
+fn solid(i: u32) -> S {
+  let o = U.b.w + i * 3u; let a = sf(o); let b = sf(o + 1u); let m = scene[o + 2u];
+  return S(a.xyz, a.w, b.xyz, b.w, m.x, m.y, m.z);
+}
+fn dsolid(i: u32) -> S {
+  let o = i * 3u; let a = dyn[o]; let b = dyn[o + 1u]; let m = bitcast<vec4u>(dyn[o + 2u]);
+  return S(a.xyz, a.w, b.xyz, b.w, m.x, m.y, m.z);
+}
+fn toL(s: S, v: vec3f) -> vec3f { return vec3f(s.cs * v.x - s.sn * v.z, v.y, s.sn * v.x + s.cs * v.z); }
+fn toW(s: S, v: vec3f) -> vec3f { return vec3f(s.cs * v.x + s.sn * v.z, v.y, -s.sn * v.x + s.cs * v.z); }
+fn axv(k: u32) -> vec3f { var v = vec3f(0.0); let sg = select(1.0, -1.0, (k & 1u) == 1u); v[k >> 1u] = sg; return v; }
+fn uAx(ax: u32) -> u32 { return select(0u, 2u, ax == 0u); }
+fn vAx(ax: u32) -> u32 { return select(1u, 2u, ax == 1u); }
+
+struct BH { t: f32, face: u32 };
+fn boxHit(s: S, o: vec3f, d: vec3f, tmax: f32) -> BH {
+  let lo = toL(s, o - s.c);
+  var ld = toL(s, d);
+  ld = select(ld, vec3f(1e-9), abs(ld) < vec3f(1e-9));
+  let inv = 1.0 / ld;
+  let t1 = (-s.h - lo) * inv; let t2 = (s.h - lo) * inv;
+  let tn3 = min(t1, t2); let tf3 = max(t1, t2);
+  let tn = max(max(tn3.x, tn3.y), tn3.z); let tf = min(min(tf3.x, tf3.y), tf3.z);
+  if (tn > tf || tn < U.l.x * 0.25 || tn > tmax) { return BH(INF, 0u); }
+  var ax = 2u; if (tn == tn3.x) { ax = 0u; } else if (tn == tn3.y) { ax = 1u; }
+  return BH(tn, ax * 2u + select(1u, 0u, ld[ax] < 0.0));
+}
+
+struct Hit { t: f32, id: u32, face: u32, dynh: bool };
+fn closest(o: vec3f, d: vec3f, tmax: f32) -> Hit {
+  var best = Hit(tmax, NOF, 0u, false);
+  let dd = select(d, vec3f(1e-9), abs(d) < vec3f(1e-9));
+  let inv = 1.0 / dd;
+  var st: array<u32, 40>; var sp = 1u; st[0] = 0u;
+  loop {
+    if (sp == 0u) { break; }
+    sp -= 1u; let ni = st[sp];
+    let A = scene[U.b.y + ni * 2u]; let B = scene[U.b.y + ni * 2u + 1u];
+    let mn = bitcast<vec3f>(A.xyz); let mx = bitcast<vec3f>(B.xyz);
+    let t1 = (mn - o) * inv; let t2 = (mx - o) * inv;
+    let tn = max(max(min(t1.x, t2.x), min(t1.y, t2.y)), min(t1.z, t2.z));
+    let tf = min(min(max(t1.x, t2.x), max(t1.y, t2.y)), max(t1.z, t2.z));
+    if (tn > tf || tf < 0.0 || tn > best.t) { continue; }
+    if (B.w > 0u) {
+      for (var k = 0u; k < B.w; k++) {
+        let si = sw(U.b.z + A.w + k); let s = solid(si);
+        let h = boxHit(s, o, d, best.t);
+        if (h.t < best.t) { best = Hit(h.t, si, h.face, false); }
+      }
+    } else if (sp < 38u) {
+      st[sp] = A.w; st[sp + 1u] = A.w + 1u; sp += 2u;
+    }
+  }
+  for (var k = 0u; k < U.d.z; k++) {
+    let s = dsolid(k); if ((s.flags & 3u) == 0u) { continue; }
+    let h = boxHit(s, o, d, best.t);
+    if (h.t < best.t) { best = Hit(h.t, k, h.face, true); }
+  }
+  return best;
+}
+fn hitSolid(h: Hit) -> S { if (h.dynh) { return dsolid(h.id); } return solid(h.id); }
+fn matAlbedo(m: u32) -> vec3f { return sf(U.c.y + m * 2u).xyz; }
+fn matTrans(m: u32) -> vec3f { return sf(U.c.y + m * 2u + 1u).xyz; }
+
+/** transmittance along a segment: 0 if anything opaque is in the way; glass tints. */
+fn shadow(o0: vec3f, d: vec3f, tmax0: f32) -> vec3f {
+  var o = o0; var tmax = tmax0; var T = vec3f(1.0);
+  for (var i = 0; i < 6; i++) {
+    let h = closest(o, d, tmax);
+    if (h.id == NOF) { return T; }
+    let s = hitSolid(h);
+    if ((s.flags & 2u) == 0u) { return vec3f(0.0); }
+    T *= matTrans(s.mat);
+    if (lumi(T) < 1e-4) { return vec3f(0.0); }
+    o = o + d * (h.t + U.l.x); tmax -= h.t + U.l.x;
+  }
+  return vec3f(0.0);
+}
+
+struct TX { p: vec3f, n: vec3f, ok: bool, coord: vec2u, cw: u32, ch: u32, iu: u32, iv: u32, chart: bool };
+fn texel(t: u32) -> TX {
+  if (t < U.b.x) {
+    let tf = texFace[t]; let fid = tf & 0x7fffffffu;
+    let F = scene[U.c.x + fid];
+    let w = F.y & 0xffffu; let hh = F.y >> 16u;
+    let i = t - F.x; let iu = i % w; let iv = i / w;
+    var s: S; if ((F.w >> 31u) != 0u) { s = dsolid((F.w >> 3u) & 0xfffffffu); } else { s = solid(F.w >> 3u); }
+    let k = F.w & 7u; let ax = k >> 1u;
+    let ua = uAx(ax); let va = vAx(ax);
+    var lp = vec3f(0.0);
+    lp[ax] = select(s.h[ax], -s.h[ax], (k & 1u) == 1u);
+    lp[ua] = -s.h[ua] + (f32(iu) + 0.5) * 2.0 * s.h[ua] / f32(w);
+    lp[va] = -s.h[va] + (f32(iv) + 0.5) * 2.0 * s.h[va] / f32(hh);
+    return TX(s.c + toW(s, lp), toW(s, axv(k)), (tf >> 31u) == 0u, vec2u((F.z & 0xffffu) + iu, (F.z >> 16u) + iv), w, hh, iu, iv, true);
+  }
+  let q = t - U.b.x; let pi = q / 6u; let di = q % 6u;
+  let dm = U.f.xyz;
+  let pp = vec3u(pi % dm.x, (pi / dm.x) % dm.y, pi / (dm.x * dm.y));
+  let p = U.i.xyz + vec3f(pp) * U.i.w;
+  return TX(p, axv(di), (texFace[t] >> 31u) == 0u, vec2u(q % U.g.x, U.f.w + q / U.g.x), 1u, 1u, 0u, 0u, false);
+}
+
+fn hitTexel(h: Hit, o: vec3f, d: vec3f) -> u32 {
+  let s = hitSolid(h); if (s.face0 == NOF) { return NOF; }
+  let F = scene[U.c.x + s.face0 + h.face]; if (F.x == NOF) { return NOF; }
+  let w = F.y & 0xffffu; let hh = F.y >> 16u;
+  let lp = toL(s, o + d * h.t - s.c);
+  let ax = h.face >> 1u; let ua = uAx(ax); let va = vAx(ax);
+  let iu = u32(clamp(floor((lp[ua] + s.h[ua]) / (2.0 * s.h[ua]) * f32(w)), 0.0, f32(w - 1u)));
+  let iv = u32(clamp(floor((lp[va] + s.h[va]) / (2.0 * s.h[va]) * f32(hh)), 0.0, f32(hh - 1u)));
+  return F.x + iv * w + iu;
+}
+
+/** irradiance at a point from the probe grid (ambient cube, trilinear, valid probes only) */
+fn probeE(p: vec3f, n: vec3f) -> vec3f {
+  let dm = U.f.xyz; if (dm.x == 0u) { return vec3f(0.0); }
+  let g = clamp((p - U.i.xyz) / U.i.w, vec3f(0.0), vec3f(dm - vec3u(1u)));
+  let g0 = vec3u(floor(g)); let fr = g - floor(g);
+  var sum = vec3f(0.0); var wsum = 0.0;
+  let n2 = n * n;
+  for (var c = 0u; c < 8u; c++) {
+    let o = vec3u(c & 1u, (c >> 1u) & 1u, (c >> 2u) & 1u);
+    let q = min(g0 + o, dm - vec3u(1u));
+    let pi = q.x + dm.x * (q.y + dm.y * q.z);
+    let base = U.b.x + pi * 6u;
+    if ((texFace[base] >> 31u) != 0u) { continue; }
+    let wt = select(1.0 - fr.x, fr.x, o.x == 1u) * select(1.0 - fr.y, fr.y, o.y == 1u) * select(1.0 - fr.z, fr.z, o.z == 1u);
+    let ex = irr[base + select(0u, 1u, n.x < 0.0)].rgb; let ey = irr[base + select(2u, 3u, n.y < 0.0)].rgb; let ez = irr[base + select(4u, 5u, n.z < 0.0)].rgb;
+    sum += wt * (n2.x * ex + n2.y * ey + n2.z * ez); wsum += wt;
+  }
+  return select(vec3f(0.0), sum / wsum, wsum > 1e-5);
+}
+
+fn skyL(d: vec3f) -> vec3f {
+  let u = atan2(d.z, d.x) / (2.0 * PI) + 0.5; let v = acos(clamp(d.y, -1.0, 1.0)) / PI;
+  let x = min(u32(u * f32(U.g.z)), U.g.z - 1u); let y = min(u32(v * f32(U.g.w)), U.g.w - 1u);
+  return sf(U.d.y + y * U.g.z + x).xyz;
+}
+
+fn basis(n: vec3f) -> mat3x3f {
+  let a = select(vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0), abs(n.x) > 0.9);
+  let t = normalize(cross(a, n)); let b = cross(n, t);
+  return mat3x3f(t, b, n);
+}
+
+struct DS { E: vec3f, dir: vec3f, w: f32 };
+
+/** surface radiance seen along a ray from a hit (lightmap / probes); NOF texel -> 0 */
+fn hitRadiance(h: Hit, o: vec3f, d: vec3f) -> vec3f {
+  let s = hitSolid(h); let alb = matAlbedo(s.mat);
+  if (h.dynh && s.face0 == NOF) { let hn = toW(s, axv(h.face)); return alb * probeE(o + d * h.t + hn * 0.05, hn) / PI; }
+  let ti = hitTexel(h, o, d); if (ti == NOF) { return vec3f(0.0); }
+  return alb * irr[ti].rgb / PI;
+}
+
+/** radiance arriving at o from direction d through a portal (glass) at distance dist: whatever lies beyond it, tinted by the glass */
+fn portalL(o0: vec3f, d: vec3f, dist0: f32) -> vec3f {
+  var o = o0; var dist = dist0; var T = vec3f(1.0);
+  for (var i = 0; i < 8; i++) {
+    let h = closest(o, d, 1e6);
+    if (h.id == NOF) { return select(vec3f(0.0), T * skyL(d), (U.e.w & 2u) != 0u); }
+    let s = hitSolid(h);
+    if ((s.flags & 2u) != 0u) { T *= matTrans(s.mat); o = o + d * (h.t + U.l.x); dist -= h.t + U.l.x; continue; }
+    if (h.t < dist - 0.05) { return vec3f(0.0); }
+    return T * hitRadiance(h, o, d);
+  }
+  return vec3f(0.0);
+}
+
+/** one resampled sample from a list of sources (fixtures, or portals): returns the selection */
+struct Pick { ok: bool, f: vec3f, fl: f32, d: vec3f, dist: f32, g: f32, k: f32 };
+fn pick(p: vec3f, n: vec3f, start: u32, cnt: u32, portals: bool) -> Pick {
+  var r = Pick(false, vec3f(0.0), 0.0, vec3f(0.0), 0.0, 0.0, 0.0);
+  if (cnt == 0u) { return r; }
+  let M = min(cnt, select(8u, 4u, portals));
+  var wsum = 0.0;
+  for (var k = 0u; k < M; k++) {
+    let ei = sw(U.d.x + start + min(u32(rnd() * f32(cnt)), cnt - 1u));
+    let o = U.c.z + ei * 5u;
+    let e0 = sf(o); let e1 = sf(o + 1u); let ev = sf(o + 2u).xyz; let en = sf(o + 3u).xyz; let eL = sf(o + 4u);
+    var st = 1.0;
+    if (!portals) { st = dyn[(U.d.w + ei) >> 2u][(U.d.w + ei) & 3u]; }
+    if (st <= 0.0) { continue; }
+    let y = e0.xyz + e1.xyz * (2.0 * rnd() - 1.0) + ev * (2.0 * rnd() - 1.0);
+    let dv = y - p; let d2 = dot(dv, dv); let dist = sqrt(d2); let wi = dv / dist;
+    let cr = dot(n, wi); var ce = -dot(en, wi); if (portals) { ce = abs(ce); }
+    if (cr <= 0.0 || ce <= 0.0) { continue; }
+    let g = e0.w * cr * ce / max(d2, 1e-4) * st;
+    let fl = eL.w * g;
+    let w = fl * f32(cnt);
+    wsum += w;
+    if (rnd() * wsum < w) { r.f = eL.xyz * g; r.fl = fl; r.d = wi; r.dist = dist; r.g = g; }
+  }
+  r.ok = wsum > 0.0 && r.fl > 0.0;
+  r.k = wsum / f32(M) / max(r.fl, 1e-30);
+  return r;
+}
+
+/** direct light: one sample from the fixtures that reach this cell, and one from its portals (glass) */
+fn direct(p: vec3f, n: vec3f) -> DS {
+  var r = DS(vec3f(0.0), vec3f(0.0), 0.0);
+  let gc = (p - U.h.xyz) / U.h.w;
+  if (any(gc < vec3f(0.0)) || any(gc >= vec3f(U.e.xyz))) { return r; }
+  let gi = vec3u(gc);
+  let cb = U.c.w + (gi.x + U.e.x * (gi.y + U.e.y * gi.z)) * 4u;
+  let q = p + n * U.l.x;
+  let A = pick(p, n, sw(cb), sw(cb + 1u), false);
+  if (A.ok) {
+    let E = A.f * A.k * shadow(q, A.d, A.dist - 2.0 * U.l.x);
+    let l = lumi(E); r.E += E; r.dir += A.d * l; r.w += l;
+  }
+  let B = pick(p, n, sw(cb + 2u), sw(cb + 3u), true);
+  if (B.ok) {
+    let E = portalL(q, B.d, B.dist) * B.g * B.k;
+    let l = lumi(E); r.E += E; r.dir += B.d * l; r.w += l;
+  }
+  return r;
+}
+
+fn sun(p: vec3f, n: vec3f) -> DS {
+  var r = DS(vec3f(0.0), vec3f(0.0), 0.0);
+  if ((U.e.w & 1u) == 0u) { return r; }
+  let B = basis(U.j.xyz);
+  let ct = 1.0 - rnd() * (1.0 - U.j.w); let stt = sqrt(max(0.0, 1.0 - ct * ct)); let ph = 2.0 * PI * rnd();
+  let d = B * vec3f(cos(ph) * stt, sin(ph) * stt, ct);
+  let c = dot(n, d); if (c <= 0.0) { return r; }
+  let T = shadow(p + n * U.l.x, d, 1e6);
+  r.E = U.k.xyz * c * T; r.dir = d; r.w = lumi(r.E);
+  return r;
+}
+
+// Bounce: one cosine-weighted ray; light that comes through glass is the portals' (direct) share, so a ray through glass adds nothing here.
+fn bounce(p: vec3f, n: vec3f) -> vec3f {
+  if ((U.e.w & 4u) == 0u) { return vec3f(0.0); }
+  let r1 = rnd(); let r2 = rnd(); let ph = 2.0 * PI * r1; let sr = sqrt(r2);
+  let d = basis(n) * vec3f(cos(ph) * sr, sin(ph) * sr, sqrt(max(0.0, 1.0 - r2)));
+  let o = p + n * U.l.x;
+  let h = closest(o, d, 1e6);
+  if (h.id == NOF) { return select(vec3f(0.0), PI * skyL(d), (U.e.w & 2u) != 0u); }
+  let s = hitSolid(h);
+  if ((s.flags & 2u) != 0u) { return vec3f(0.0); }
+  return PI * hitRadiance(h, o, d);
+}
+
+@compute @workgroup_size(64)
+fn trace(@builtin(global_invocation_id) gid: vec3u) {
+  let li = gid.x + gid.y * 65535u * 64u;
+  if (li >= U.a.z) { return; }
+  let t = (U.a.y + li) % U.a.w;
+  let tx = texel(t);
+  if (!tx.ok) { return; }
+  rs = hash(t * 9781u + U.a.x * 6271u + 1u);
+  let D = direct(tx.p, tx.n);
+  let Su = sun(tx.p, tx.n);
+  let Bo = bounce(tx.p, tx.n);
+  let cap = U.k.w;
+  var a = acc[t]; var da = dacc[t]; var ia = iacc[t];
+  if (a.w > cap) { let k = cap / a.w; a *= k; da *= k; ia *= k; }
+  a += vec4f(D.E + Su.E, 1.0);
+  ia += vec4f(Bo, 1.0);
+  da += vec4f(D.dir + Su.dir * Su.w, D.w + Su.w);
+  acc[t] = a; dacc[t] = da; iacc[t] = ia;
+}
+
+fn meanD(t: u32) -> vec3f { let a = acc[t]; return a.rgb / max(a.w, 1.0); }
+fn meanI(t: u32) -> vec3f { let a = iacc[t]; return a.rgb / max(a.w, 1.0); }
+
+// Resolve: direct light as traced (sharp shadows), bounce light smoothed over its chart (it varies slowly; this removes its noise).
+@compute @workgroup_size(64)
+fn resolve(@builtin(global_invocation_id) gid: vec3u) {
+  let li = gid.x + gid.y * 65535u * 64u;
+  if (li >= U.a.z) { return; }
+  let t = (U.a.y + li) % U.a.w;
+  let tx = texel(t);
+  var E = vec3f(0.0);
+  var valid = 1.0;
+  if (tx.chart) {
+    // bounce: gaussian over the valid texels of this chart within 2 texels
+    var bi = vec3f(0.0); var bw = 0.0; var dn = vec3f(0.0); var dw = 0.0;
+    for (var dy = -2; dy <= 2; dy++) { for (var dx = -2; dx <= 2; dx++) {
+      let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
+      if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
+      let q = u32(i32(t) + dy * i32(tx.cw) + dx);
+      if ((texFace[q] >> 31u) != 0u) { continue; }
+      let r2 = f32(dx * dx + dy * dy);
+      let w = exp(-r2 / 2.9);
+      bi += meanI(q) * w; bw += w;
+      if (!tx.ok && r2 <= 2.0) { dn += meanD(q); dw += 1.0; }
+    } }
+    let B = select(vec3f(0.0), bi / bw, bw > 0.0);
+    if (tx.ok) { E = meanD(t) + B; }
+    else { valid = 0.0; E = select(vec3f(0.0), dn / dw, dw > 0.0) + B; }
+  } else {
+    if (tx.ok) { E = meanD(t) + meanI(t); } else { valid = 0.0; }
+  }
+  irr[t] = vec4f(E, valid);
+  let da = dacc[t];
+  var dirv = vec4f(0.5, 0.5, 0.5, 0.0);
+  if (da.w > 1e-9) { let m = da.xyz / da.w; let l = length(m); if (l > 1e-5) { dirv = vec4f(m / l * 0.5 + 0.5, l); } }
+  let px = vec2i(tx.coord);
+  textureStore(outL, px, vec4f(E, valid)); textureStore(outD, px, dirv);
+  if (tx.chart) {
+    let lu = tx.iu == 0u; let hu = tx.iu == tx.cw - 1u; let lv = tx.iv == 0u; let hv = tx.iv == tx.ch - 1u;
+    if (lu) { textureStore(outL, px + vec2i(-1, 0), vec4f(E, valid)); textureStore(outD, px + vec2i(-1, 0), dirv); }
+    if (hu) { textureStore(outL, px + vec2i(1, 0), vec4f(E, valid)); textureStore(outD, px + vec2i(1, 0), dirv); }
+    if (lv) { textureStore(outL, px + vec2i(0, -1), vec4f(E, valid)); textureStore(outD, px + vec2i(0, -1), dirv); }
+    if (hv) { textureStore(outL, px + vec2i(0, 1), vec4f(E, valid)); textureStore(outD, px + vec2i(0, 1), dirv); }
+    if (lu && lv) { textureStore(outL, px + vec2i(-1, -1), vec4f(E, valid)); textureStore(outD, px + vec2i(-1, -1), dirv); }
+    if (hu && lv) { textureStore(outL, px + vec2i(1, -1), vec4f(E, valid)); textureStore(outD, px + vec2i(1, -1), dirv); }
+    if (lu && hv) { textureStore(outL, px + vec2i(-1, 1), vec4f(E, valid)); textureStore(outD, px + vec2i(-1, 1), dirv); }
+    if (hu && hv) { textureStore(outL, px + vec2i(1, 1), vec4f(E, valid)); textureStore(outD, px + vec2i(1, 1), dirv); }
+  }
+}
+
+fn inside(q: vec3f) -> bool {
+  var st: array<u32, 40>; var sp = 1u; st[0] = 0u;
+  loop {
+    if (sp == 0u) { break; }
+    sp -= 1u; let ni = st[sp];
+    let A = scene[U.b.y + ni * 2u]; let B = scene[U.b.y + ni * 2u + 1u];
+    let mn = bitcast<vec3f>(A.xyz); let mx = bitcast<vec3f>(B.xyz);
+    if (any(q < mn) || any(q > mx)) { continue; }
+    if (B.w > 0u) {
+      for (var k = 0u; k < B.w; k++) {
+        let s = solid(sw(U.b.z + A.w + k));
+        if ((s.flags & 1u) == 0u) { continue; }
+        let l = abs(toL(s, q - s.c));
+        if (all(l < s.h)) { return true; }
+      }
+    } else if (sp < 38u) { st[sp] = A.w; st[sp + 1u] = A.w + 1u; sp += 2u; }
+  }
+  return false;
+}
+
+@compute @workgroup_size(64)
+fn validate(@builtin(global_invocation_id) gid: vec3u) {
+  let li = gid.x + gid.y * 65535u * 64u;
+  if (li >= U.a.z) { return; }
+  let t = (U.a.y + li) % U.a.w;
+  let tx = texel(t);
+  let off = select(0.0, U.l.x * 2.0, tx.chart);
+  let bad = inside(tx.p + tx.n * off);
+  texFace[t] = (texFace[t] & 0x7fffffffu) | select(0u, 0x80000000u, bad);
+  acc[t] = vec4f(0.0); dacc[t] = vec4f(0.0); iacc[t] = vec4f(0.0); irr[t] = vec4f(0.0);
+}
+`;

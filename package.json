@@ -1,0 +1,27 @@
+{
+  "name": "wtc82_prototype",
+  "version": "2.0.1",
+  "description": "Walkable reconstruction of 1 World Trade Center (North Tower), 2001-09-11 08:00",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "tsc -p tsconfig.json",
+    "qa": "python3 qa/run.py"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MrSquishyMan/wtc82_prototype.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MrSquishyMan/wtc82_prototype/issues"
+  },
+  "homepage": "https://github.com/MrSquishyMan/wtc82_prototype#readme",
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "@webgpu/types": "^0.1.74",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0",
+    "typescript": "^5.9.3"
+  },
+  "private": true,
+  "type": "module"
+}

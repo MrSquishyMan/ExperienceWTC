@@ -1,0 +1,34 @@
+// Builds the whole project into ONE self-contained HTML file: dist/wtc_v<version>.html
+// Workers are bundled separately and inlined as strings (imported as "worker:./file.ts").
+import * as esbuild from 'esbuild';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const dev = process.argv.includes('--dev');
+
+const workerPlugin = {
+  name: 'worker-inline',
+  setup(b) {
+    b.onResolve({ filter: /^worker:/ }, a => ({ path: path.resolve(a.resolveDir, a.path.slice(7)), namespace: 'worker' }));
+    b.onLoad({ filter: /.*/, namespace: 'worker' }, async a => {
+      const r = await esbuild.build({ entryPoints: [a.path], bundle: true, write: false, format: 'iife', target: 'es2022', minify: !dev });
+      return { contents: `export default ${JSON.stringify(r.outputFiles[0].text)};`, loader: 'js', watchFiles: [a.path] };
+    });
+  },
+};
+
+const t0 = Date.now();
+const r = await esbuild.build({
+  entryPoints: [path.join(root, 'src/main.ts')], bundle: true, write: false, format: 'esm', target: 'es2022',
+  minify: !dev, sourcemap: false, plugins: [workerPlugin], define: { __VERSION__: JSON.stringify(pkg.version) }, logLevel: 'warning',
+});
+const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+const html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8')
+  .replace('%VERSION%', pkg.version).replace('/*%SCRIPT%*/', () => js);
+fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
+const out = path.join(root, 'dist', `wtc_v${pkg.version}.html`);
+fs.writeFileSync(out, html);
+fs.copyFileSync(out, path.join(root, 'dist', 'index.html'));
+console.log(`built ${path.relative(root, out)}  ${(html.length / 1048576).toFixed(2)} MB  ${Date.now() - t0} ms`);

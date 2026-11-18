@@ -1,0 +1,283 @@
+// The traced light engine.  Two back ends run the same algorithm:
+//   GpuLight: WebGPU compute (kernel.wgsl.ts) on the renderer's own device, writing straight into the lightmap textures the materials sample.
+//   CpuLight: worker threads (kernel_cpu.ts), for browsers without WebGPU; the lightmap is uploaded as a texture.
+// Live changes (a fixture switched, a door moved) are written to the small dynamic buffer and the history of every texel is cut short,
+// so the new light takes over within a few sweeps.
+import * as THREE from 'three/webgpu';
+import type { LightScene } from './prepare';
+import { dynFloats, writeDyn, makeUni, uniBytes, CapSchedule } from './engine_shared';
+import { KERNEL_WGSL } from './kernel.wgsl';
+import { CpuKernel, resolveCpu } from './kernel_cpu';
+import type { World, WorldEvent } from '../world/world';
+import workerSrc from 'worker:./cpu_worker.ts';
+
+/** first GPU batch (texels); then sized to ~6 ms of GPU time */
+const BATCH_START = 16384;
+
+export interface LightStats { backend: string; texels: number; sweeps: number; spp: number; batch: number; ms: number; atlas: string }
+
+export interface LightEngine {
+  readonly lightTex: THREE.Texture;
+  readonly dirTex: THREE.Texture;
+  readonly stats: LightStats;
+  readonly ready: boolean;
+  update(): void;
+  /** QA: the current irradiance of every texel (rgb, valid) */
+  readIrr(): Promise<Float32Array>;
+  /** QA: run until n more sweeps have completed */
+  sweeps(): number;
+  dispose(): void;
+}
+
+// ======================================================================= GPU
+export class GpuLight implements LightEngine {
+  lightTex: THREE.Texture; dirTex: THREE.Texture;
+  stats: LightStats;
+  ready = false;
+  private B: Record<string, GPUBuffer> = {};
+  private texL: GPUTexture; private texD: GPUTexture;
+  private pipes!: { trace: GPUComputePipeline; resolve: GPUComputePipeline; validate: GPUComputePipeline };
+  private groups: GPUBindGroup[] = [];
+  private frame = 0; private offset = 0; private caps: CapSchedule; private busy = false; private sweepCount = 0; private doneInSweep = 0;
+  private batch: number; private dyn: Float32Array; private dirtyDyn = false; private revalidate = false;
+  private unsub: () => void;
+  private tLast = 0;
+
+  constructor(private device: GPUDevice, readonly ls: LightScene, private world: World) {
+    const T = ls.counts.tex, dev = device;
+    const mk = (name: string, size: number, usage: number) => (this.B[name] = dev.createBuffer({ label: 'light.' + name, size: Math.max(16, size), usage }));
+    const S = GPUBufferUsage.STORAGE, D = GPUBufferUsage.COPY_DST, C = GPUBufferUsage.COPY_SRC;
+    mk('scene', ls.buf.byteLength, S | D); dev.queue.writeBuffer(this.B.scene, 0, bs(ls.buf));
+    this.dyn = new Float32Array(dynFloats(ls)); writeDyn(ls, world, this.dyn);
+    mk('dyn', this.dyn.byteLength, S | D); dev.queue.writeBuffer(this.B.dyn, 0, bs(this.dyn));
+    mk('texFace', T * 4, S | D | C); dev.queue.writeBuffer(this.B.texFace, 0, bs(ls.texFace));
+    mk('acc', T * 16, S | C); mk('dacc', T * 16, S); mk('iacc', T * 16, S | C); mk('irr', T * 16, S | C);
+    for (const n of ['uT', 'uR', 'uV']) mk(n, 192, GPUBufferUsage.UNIFORM | D);
+    const tu = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST;
+    this.texL = dev.createTexture({ label: 'lightmap', size: [ls.atlas.w, ls.atlas.h], format: 'rgba16float', usage: tu });
+    this.texD = dev.createTexture({ label: 'lightdir', size: [ls.atlas.w, ls.atlas.h], format: 'rgba8unorm', usage: tu });
+    this.lightTex = wrapExternal(this.texL, ls.atlas.w, ls.atlas.h, THREE.HalfFloatType);
+    this.dirTex = wrapExternal(this.texD, ls.atlas.w, ls.atlas.h, THREE.UnsignedByteType);
+    this.batch = Math.min(T, BATCH_START);
+    this.caps = new CapSchedule(T);
+    this.stats = { backend: 'GPU (WebGPU compute)', texels: T, sweeps: 0, spp: 0, batch: this.batch, ms: 0, atlas: `${ls.atlas.w}×${ls.atlas.h} @ ${(ls.atlas.texel * 12).toFixed(1)}"` };
+    this.unsub = this.listen(world);
+  }
+
+  async init(): Promise<void> {
+    const dev = this.device;
+    dev.pushErrorScope('validation');
+    const module = dev.createShaderModule({ label: 'light.kernel', code: KERNEL_WGSL });
+    const info = await module.getCompilationInfo();
+    const errs = info.messages.filter(m => m.type === 'error');
+    if (errs.length) throw new Error('light kernel: ' + errs.map(m => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
+    const vis = GPUShaderStage.COMPUTE;
+    const layout = dev.createBindGroupLayout({
+      entries: [
+        { binding: 0, visibility: vis, buffer: { type: 'uniform' } },
+        { binding: 1, visibility: vis, buffer: { type: 'read-only-storage' } },
+        { binding: 2, visibility: vis, buffer: { type: 'read-only-storage' } },
+        { binding: 3, visibility: vis, buffer: { type: 'storage' } },
+        { binding: 4, visibility: vis, buffer: { type: 'storage' } },
+        { binding: 5, visibility: vis, buffer: { type: 'storage' } },
+        { binding: 6, visibility: vis, buffer: { type: 'storage' } },
+        { binding: 7, visibility: vis, storageTexture: { access: 'write-only', format: 'rgba16float' } },
+        { binding: 8, visibility: vis, storageTexture: { access: 'write-only', format: 'rgba8unorm' } },
+        { binding: 9, visibility: vis, buffer: { type: 'storage' } },
+      ],
+    });
+    const pl = dev.createPipelineLayout({ bindGroupLayouts: [layout] });
+    const mkp = (entryPoint: string) => dev.createComputePipelineAsync({ layout: pl, compute: { module, entryPoint } });
+    const [trace, resolve, validate] = await Promise.all([mkp('trace'), mkp('resolve'), mkp('validate')]);
+    this.pipes = { trace, resolve, validate };
+    const tv = [this.texL.createView(), this.texD.createView()];
+    this.groups = ['uT', 'uR', 'uV'].map(u => dev.createBindGroup({
+      layout, entries: [
+        { binding: 0, resource: { buffer: this.B[u] } }, { binding: 1, resource: { buffer: this.B.scene } }, { binding: 2, resource: { buffer: this.B.dyn } },
+        { binding: 3, resource: { buffer: this.B.texFace } }, { binding: 4, resource: { buffer: this.B.acc } }, { binding: 5, resource: { buffer: this.B.dacc } },
+        { binding: 6, resource: { buffer: this.B.irr } }, { binding: 7, resource: tv[0] }, { binding: 8, resource: tv[1] },
+        { binding: 9, resource: { buffer: this.B.iacc } },
+      ],
+    }));
+    // validate every texel once (in slices: a long single dispatch can trip a browser's GPU watchdog)
+    for (let a = 0; a < this.ls.counts.tex; a += 16384) { this.runOnce(this.pipes.validate, 2, a, Math.min(16384, this.ls.counts.tex - a)); await dev.queue.onSubmittedWorkDone(); }
+    const err = await dev.popErrorScope();
+    if (err) throw new Error('light engine: ' + err.message);
+    await dev.queue.onSubmittedWorkDone();
+    this.ready = true;
+  }
+
+  private runOnce(p: GPUComputePipeline, g: number, offset: number, count: number, cap = this.caps.value) {
+    const dev = this.device;
+    dev.queue.writeBuffer(this.B[['uT', 'uR', 'uV'][g]], 0, uniBytes(makeUni(this.ls, this.frame, cap), offset, count));
+    const enc = dev.createCommandEncoder(); const pass = enc.beginComputePass();
+    pass.setPipeline(p); pass.setBindGroup(0, this.groups[g]); dispatch(pass, count); pass.end();
+    dev.queue.submit([enc.finish()]);
+  }
+
+  private listen(world: World): () => void {
+    const fn = (e: WorldEvent) => {
+      writeDyn(this.ls, world, this.dyn); this.dirtyDyn = true; this.caps.event();
+      if (e.kind === 'solid') this.revalidate = true;
+    };
+    world.listeners.add(fn);
+    return () => world.listeners.delete(fn);
+  }
+
+  update(): void {
+    if (!this.ready || this.busy) return;
+    const dev = this.device, T = this.ls.counts.tex;
+    if (this.dirtyDyn) { dev.queue.writeBuffer(this.B.dyn, 0, bs(this.dyn)); this.dirtyDyn = false; }
+    if (this.revalidate) {
+      this.revalidate = false;
+      const [a, b] = this.ls.dynTex; if (b > a) this.runOnce(this.pipes.validate, 2, a, b - a);
+    }
+    const count = Math.min(this.batch, T), off = this.offset;
+    this.frame++;
+    const used = this.caps.value;
+    const u = makeUni(this.ls, this.frame, used);
+    dev.queue.writeBuffer(this.B.uT, 0, uniBytes(u, off, count));
+    dev.queue.writeBuffer(this.B.uR, 0, uniBytes(u, off, count));
+    const enc = dev.createCommandEncoder();
+    let pass = enc.beginComputePass(); pass.setPipeline(this.pipes.trace); pass.setBindGroup(0, this.groups[0]); dispatch(pass, count); pass.end();
+    pass = enc.beginComputePass(); pass.setPipeline(this.pipes.resolve); pass.setBindGroup(0, this.groups[1]); dispatch(pass, count); pass.end();
+    dev.queue.submit([enc.finish()]);
+    this.busy = true;
+    const t0 = performance.now();
+    dev.queue.onSubmittedWorkDone().then(() => {
+      this.busy = false;
+      const ms = performance.now() - t0; this.stats.ms = this.stats.ms * 0.8 + ms * 0.2;
+      // keep each batch near 6 ms of GPU time
+      if (ms < 4 && this.batch < T) this.batch = Math.min(T, Math.ceil(this.batch * 1.25));
+      else if (ms > 10 && this.batch > 4096) this.batch = Math.floor(this.batch * 0.8);
+      this.stats.batch = this.batch;
+      this.offset = (off + count) % T; this.doneInSweep += count; this.caps.batch(used, count);
+      if (this.doneInSweep >= T) { this.doneInSweep = 0; this.sweepCount++; this.caps.sweep(); }
+      this.stats.sweeps = this.sweepCount; this.stats.spp = Math.min(this.caps.value, this.sweepCount);
+    });
+    this.tLast = t0;
+  }
+  sweeps(): number { return this.sweepCount; }
+
+  /** QA: one trace pass over every texel at a given frame number, from zero, returning the raw sums (acc) */
+  async debugTrace(frame: number, passes = 1): Promise<{ acc: Float32Array; iacc: Float32Array; irr: Float32Array }> {
+    this.ready = false; while (this.busy) await new Promise(r => setTimeout(r, 10));
+    const T = this.ls.counts.tex, f0 = this.frame;
+    this.frame = frame; this.runOnce(this.pipes.validate, 2, 0, T);
+    for (let i = 0; i < passes; i++) {
+      this.frame = frame + i; this.runOnce(this.pipes.trace, 0, 0, T, 1e9); await this.device.queue.onSubmittedWorkDone();
+      this.runOnce(this.pipes.resolve, 1, 0, T, 1e9); await this.device.queue.onSubmittedWorkDone();
+    }
+    this.frame = f0;
+    const out = { acc: await this.readBuf('acc'), iacc: await this.readBuf('iacc'), irr: await this.readBuf('irr') }; this.ready = true; return out;
+  }
+  private async readBuf(name: string): Promise<Float32Array> {
+    const dev = this.device, size = this.ls.counts.tex * 16;
+    const rb = dev.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    const enc = dev.createCommandEncoder(); enc.copyBufferToBuffer(this.B[name], 0, rb, 0, size); dev.queue.submit([enc.finish()]);
+    await rb.mapAsync(GPUMapMode.READ); const out = new Float32Array(rb.getMappedRange().slice(0)); rb.unmap(); rb.destroy();
+    return out;
+  }
+
+  async readIrr(): Promise<Float32Array> {
+    const dev = this.device, size = this.ls.counts.tex * 16;
+    const rb = dev.createBuffer({ size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    const enc = dev.createCommandEncoder(); enc.copyBufferToBuffer(this.B.irr, 0, rb, 0, size); dev.queue.submit([enc.finish()]);
+    await rb.mapAsync(GPUMapMode.READ); const out = new Float32Array(rb.getMappedRange().slice(0)); rb.unmap(); rb.destroy();
+    return out;
+  }
+  dispose(): void { this.unsub(); for (const b of Object.values(this.B)) b.destroy(); this.texL.destroy(); this.texD.destroy(); }
+}
+
+const bs = (a: ArrayBufferView) => a as unknown as ArrayBufferView<ArrayBuffer>;
+
+function dispatch(pass: GPUComputePassEncoder, count: number) {
+  const wg = Math.ceil(count / 64);
+  if (wg <= 65535) pass.dispatchWorkgroups(wg); else pass.dispatchWorkgroups(65535, Math.ceil(wg / 65535));
+}
+
+function wrapExternal(gt: GPUTexture, w: number, h: number, type: THREE.TextureDataType): THREE.Texture {
+  const t = new THREE.ExternalTexture(gt);
+  (t as unknown as { image: unknown }).image = { width: w, height: h };
+  t.type = type; t.format = THREE.RGBAFormat;
+  t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false;
+  t.colorSpace = THREE.NoColorSpace; t.flipY = false;
+  return t;
+}
+
+// ======================================================================= CPU (workers)
+export class CpuLight implements LightEngine {
+  lightTex: THREE.DataTexture; dirTex: THREE.DataTexture;
+  stats: LightStats;
+  ready = false;
+  private workers: Worker[] = [];
+  private ranges: [number, number][] = [];
+  private K: CpuKernel;
+  private outL: Float32Array; private outD: Uint8Array; private half: Uint16Array;
+  private dyn: Float32Array; private caps: CapSchedule; private capUsed = 0; private frame = 0; private pending = 0; private sweepCount = 0; private unsub: () => void;
+  private lastUpload = 0; private moved = false;
+
+  constructor(readonly ls: LightScene, private world: World, nThreads: number) {
+    const T = ls.counts.tex, W = ls.atlas.w, H = ls.atlas.h;
+    this.dyn = new Float32Array(dynFloats(ls)); writeDyn(ls, world, this.dyn);
+    this.K = new CpuKernel(makeUni(ls, 0, 1), ls.buf, this.dyn, ls.texFace.slice(), new Float32Array(T * 4), new Float32Array(T * 4), new Float32Array(T * 4), new Float32Array(T * 4));
+    this.outL = new Float32Array(W * H * 4); this.outD = new Uint8Array(W * H * 4); this.half = new Uint16Array(W * H * 4);
+    this.lightTex = new THREE.DataTexture(this.half, W, H, THREE.RGBAFormat, THREE.HalfFloatType);
+    this.dirTex = new THREE.DataTexture(this.outD, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+    for (const t of [this.lightTex, this.dirTex]) { t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; }
+    this.caps = new CapSchedule(T);
+    const n = Math.max(1, nThreads), step = Math.ceil(T / n);
+    for (let i = 0; i < n; i++) this.ranges.push([i * step, Math.min(T, (i + 1) * step)]);
+    this.stats = { backend: `CPU (${n} worker thread${n > 1 ? 's' : ''})`, texels: T, sweeps: 0, spp: 0, batch: T, ms: 0, atlas: `${W}×${H} @ ${(ls.atlas.texel * 12).toFixed(1)}"` };
+    this.unsub = (() => {
+      const fn = (e: WorldEvent) => { writeDyn(ls, world, this.dyn); this.caps.event(); if (e.kind === 'solid') this.moved = true; };
+      world.listeners.add(fn); return () => world.listeners.delete(fn);
+    })();
+  }
+
+  async init(): Promise<void> {
+    const url = URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }));
+    const uni = makeUni(this.ls, 0, 1);
+    const flags = await Promise.all(this.ranges.map((r, i) => new Promise<Uint32Array>((res, rej) => {
+      const w = new Worker(url); this.workers.push(w);
+      w.onerror = e => rej(new Error('light worker: ' + e.message));
+      w.onmessage = (m: MessageEvent) => { if (m.data.kind === 'valid') res(m.data.flags as Uint32Array); };
+      w.postMessage({ kind: 'init', id: i, su: this.ls.buf, uni, texFace: this.ls.texFace, dyn: this.dyn, t0: r[0], t1: r[1] });
+    })));
+    flags.forEach((f, i) => this.K.texFace.set(f, this.ranges[i][0]));
+    for (const w of this.workers) {
+      w.postMessage({ kind: 'texFace', texFace: this.K.texFace });
+      w.onmessage = (m: MessageEvent) => this.onResult(m.data);
+    }
+    this.ready = true;
+  }
+
+  private onResult(d: { t0: number; t1: number; acc: Float32Array; dacc: Float32Array; iacc: Float32Array; ms: number }) {
+    this.K.acc.set(d.acc, d.t0 * 4); this.K.dacc.set(d.dacc, d.t0 * 4); this.K.iacc.set(d.iacc, d.t0 * 4);
+    resolveCpu(this.K, d.t0, d.t1, this.outL, this.outD);
+    this.stats.ms = this.stats.ms * 0.7 + d.ms * 0.3;
+    if (--this.pending === 0) {
+      this.caps.batch(this.capUsed, this.ls.counts.tex); this.sweepCount++; this.caps.sweep();
+      this.stats.sweeps = this.sweepCount; this.stats.spp = Math.min(this.caps.value, this.sweepCount);
+      const now = performance.now();
+      if (now - this.lastUpload > 250 || this.sweepCount < 8) { this.upload(); this.lastUpload = now; }
+    }
+  }
+  private upload() {
+    const L = this.outL, h = this.half;
+    for (let i = 0; i < L.length; i++) h[i] = THREE.DataUtils.toHalfFloat(L[i]);
+    this.lightTex.needsUpdate = true; this.dirTex.needsUpdate = true;
+  }
+
+  update(): void {
+    if (!this.ready || this.pending > 0) return;
+    this.frame++; this.pending = this.workers.length;
+    const moved = this.moved; this.moved = false;
+    if (moved) { const [a, b] = this.ls.dynTex; for (let t = a; t < b; t++) this.K.validate(t); }
+    this.capUsed = this.caps.value;
+    for (const w of this.workers) w.postMessage({ kind: 'step', frame: this.frame, cap: this.capUsed, irr: this.K.irr, dyn: this.dyn, revalidate: moved ? this.ls.dynTex : null });
+  }
+  sweeps(): number { return this.sweepCount; }
+  async readIrr(): Promise<Float32Array> { return this.K.irr.slice(); }
+  dispose(): void { this.unsub(); for (const w of this.workers) w.terminate(); }
+}

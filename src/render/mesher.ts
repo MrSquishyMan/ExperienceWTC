@@ -1,0 +1,110 @@
+// Solids -> GPU geometry.  Static solids are merged into one mesh per material (few draw calls); dynamic solids get a mesh each,
+// moved with their solid.  Every face carries: uv (texture, in feet / material scale, continuous across neighbouring solids),
+// uv1 (its chart in the lightmap atlas), and its tangent frame (aT, aB) for the normal map.
+import * as THREE from 'three/webgpu';
+import type { World, Solid } from '../world/world';
+import { FACE_UV, NO_FACE, type LightScene } from '../light/prepare';
+import type { MaterialLib } from './materials';
+import { lum, rotY, type V3 } from '../core/math';
+
+interface Buf { p: number[]; n: number[]; t: number[]; b: number[]; uv: number[]; uv1: number[]; idx: number[] }
+const newBuf = (): Buf => ({ p: [], n: [], t: [], b: [], uv: [], uv1: [], idx: [] });
+
+export interface Built {
+  group: THREE.Group;
+  dynamic: Map<number, THREE.Mesh>;
+  lenses: Map<number, { mesh: THREE.Mesh; state: { value: number } }>;
+  drawCalls: number; tris: number;
+}
+
+function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, world: boolean) {
+  const ax = k >> 1, sg = k & 1 ? -1 : 1, [ua, va] = FACE_UV[ax];
+  const c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
+  const e = (i: number, v: number): V3 => { const r: V3 = [0, 0, 0]; r[i] = v; return r; };
+  const nL = e(ax, sg), tL = e(ua, 1), bL = e(va, 1);
+  const nW = world ? rotY(nL, c, sn) : nL, tW = world ? rotY(tL, c, sn) : tL, bW = world ? rotY(bL, c, sn) : bL;
+  const tWorld = rotY(tL, c, sn), bWorld = rotY(bL, c, sn);
+  const fb = ls.faceBase[s.id], ch = fb >= 0 ? ls.charts[fb + k] : null;
+  const hasChart = ch && ch.texBase !== NO_FACE;
+  const base = B.p.length / 3;
+  const corners: [number, number][] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  for (const [cu, cv] of corners) {
+    const l: V3 = [0, 0, 0]; l[ax] = sg * s.h[ax]; l[ua] = cu * s.h[ua]; l[va] = cv * s.h[va];
+    const wp = rotY(l, c, sn); const P: V3 = [wp[0] + s.c[0], wp[1] + s.c[1], wp[2] + s.c[2]];
+    const out = world ? P : l;
+    B.p.push(out[0], out[1], out[2]); B.n.push(...nW); B.t.push(...tW); B.b.push(...bW);
+    // texture coords: world position projected on the face's axes, so neighbouring solids' textures run on
+    B.uv.push((P[0] * tWorld[0] + P[1] * tWorld[1] + P[2] * tWorld[2]) / scale, (P[0] * bWorld[0] + P[1] * bWorld[1] + P[2] * bWorld[2]) / scale);
+    if (hasChart) B.uv1.push((ch!.ax + (cu > 0 ? ch!.w : 0)) / ls.atlas.w, (ch!.ay + (cv > 0 ? ch!.h : 0)) / ls.atlas.h);
+    else B.uv1.push(0, 0);
+  }
+  // winding: counter-clockwise seen from outside
+  const crossTB = [tL[1] * bL[2] - tL[2] * bL[1], tL[2] * bL[0] - tL[0] * bL[2], tL[0] * bL[1] - tL[1] * bL[0]];
+  const ccw = crossTB[0] * nL[0] + crossTB[1] * nL[1] + crossTB[2] * nL[2] > 0;
+  if (ccw) B.idx.push(base, base + 1, base + 2, base, base + 2, base + 3); else B.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+}
+
+function toGeo(B: Buf): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3));
+  g.setAttribute('aT', new THREE.Float32BufferAttribute(B.t, 3));
+  g.setAttribute('aB', new THREE.Float32BufferAttribute(B.b, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2));
+  g.setAttribute('uv1', new THREE.Float32BufferAttribute(B.uv1, 2));
+  g.setIndex(B.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(B.idx, 1) : new THREE.Uint16BufferAttribute(B.idx, 1));
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  return g;
+}
+
+export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Built {
+  const group = new THREE.Group(); group.name = world.name;
+  const byMat = new Map<string, Buf>(); const dynamic = new Map<number, THREE.Mesh>(); const lenses = new Map<number, { mesh: THREE.Mesh; state: { value: number } }>();
+  let tris = 0;
+  for (const s of world.solids) {
+    const scale = lib.defs.get(s.mat)?.scale ?? 4;
+    if (s.dynamic) {
+      const B = newBuf();
+      for (let k = 0; k < 6; k++) if ((s.faces >> k) & 1) addFace(B, s, k, ls, scale, false);
+      const m = new THREE.Mesh(toGeo(B), lib.surface(s.mat)); m.position.set(...s.c); m.rotation.y = s.yaw; m.name = 'dyn' + s.id;
+      dynamic.set(s.id, m); group.add(m); tris += B.idx.length / 3; continue;
+    }
+    let B = byMat.get(s.mat); if (!B) byMat.set(s.mat, (B = newBuf()));
+    for (let k = 0; k < 6; k++) if ((s.faces >> k) & 1) addFace(B, s, k, ls, scale, true);
+  }
+  for (const [mat, B] of byMat) {
+    const m = new THREE.Mesh(toGeo(B), lib.surface(mat)); m.name = 'static:' + mat;
+    if (lib.defs.get(mat)?.glass) m.renderOrder = 10;
+    group.add(m); tris += B.idx.length / 3;
+  }
+  // lamp lenses, laid 1/4" proud of the face they cover
+  for (const e of world.emitters) {
+    const L = e.lumens / (Math.PI * e.area);
+    const { mat, state } = lib.emissive([L * e.color[0], L * e.color[1], L * e.color[2]]);
+    state.value = e.on ? 1 : 0;
+    const B = newBuf(), base = 0;
+    const corners: [number, number][] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    let uvH: number[] | null = null;
+    if (e.host >= 0) {
+      const s = world.solids[e.host], fb = ls.faceBase[s.id];
+      for (let k = 0; k < 6 && fb >= 0; k++) {
+        const ax = k >> 1, nl: V3 = [0, 0, 0]; nl[ax] = k & 1 ? -1 : 1; const nw = rotY(nl, Math.cos(s.yaw), Math.sin(s.yaw));
+        if (nw[0] * e.n[0] + nw[1] * e.n[1] + nw[2] * e.n[2] > 0.99) {
+          const ch = ls.charts[fb + k];
+          if (ch.texBase !== NO_FACE) uvH = [(ch.ax + ch.w / 2) / ls.atlas.w, (ch.ay + ch.h / 2) / ls.atlas.h];
+        }
+      }
+    }
+    for (const [cu, cv] of corners) {
+      const P = [e.c[0] + e.u[0] * cu + e.v[0] * cv + e.n[0] * 0.003, e.c[1] + e.u[1] * cu + e.v[1] * cv + e.n[1] * 0.003, e.c[2] + e.u[2] * cu + e.v[2] * cv + e.n[2] * 0.003];
+      B.p.push(...P); B.n.push(...e.n); B.t.push(0, 0, 0); B.b.push(0, 0, 0); B.uv.push(0, 0); B.uv1.push(...(uvH ?? [0, 0]));
+    }
+    const cr = [e.u[1] * e.v[2] - e.u[2] * e.v[1], e.u[2] * e.v[0] - e.u[0] * e.v[2], e.u[0] * e.v[1] - e.u[1] * e.v[0]];
+    const ccw = cr[0] * e.n[0] + cr[1] * e.n[1] + cr[2] * e.n[2] > 0;
+    if (ccw) B.idx.push(base, base + 1, base + 2, base, base + 2, base + 3); else B.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    const mesh = new THREE.Mesh(toGeo(B), mat); mesh.name = 'lens' + e.id; group.add(mesh);
+    lenses.set(e.id, { mesh, state });
+    void lum;
+  }
+  return { group, dynamic, lenses, drawCalls: group.children.length, tris };
+}
