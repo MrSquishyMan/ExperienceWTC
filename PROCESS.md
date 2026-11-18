@@ -38,7 +38,7 @@ Each floor is built in this order. A discipline starts on a floor only after the
 At the start, the user states the work load for the session (which zone, which levels, which disciplines).
 
 **Each round inside a conversation = a minor version: v2.0.1, v2.0.2, v2.0.3, …**
-Every round ends in one commit pushed to `main`, tagged with its version (`v2.0.1`, …), message beginning `v2.x.y – <title>`.
+Every round ends in one commit pushed to `main`, its message beginning with the version: `v2.x.y – <title>`. (Git tags can't be pushed from Claude's session; the commit title is the version marker. The user can tag releases on GitHub if wanted.)
 
 ### Start of a session, in order
 1. **Claude:** attach / clone the repo, read `PROCESS.md`, `HANDOFF.md`, `RULES.md` in full.
@@ -47,12 +47,12 @@ Every round ends in one commit pushed to `main`, tagged with its version (`v2.0.
 4. **User:** attaches the references (drawings, photos, documents) based on that list, plus anything else.
 5. **Claude:** reads every reference, then asks **all** its questions in one message: how to apply each reference, what unclear items are, uncertain conditions, finishes, conflicts between sources.
 6. **User:** answers.
-7. **Claude:** works the version (round by round), committing and tagging each release.
+7. **Claude:** works the version (round by round), committing each release.
 
 ### End of each round
 - Tests green (or failures explained); screenshots of what changed sent to the user.
 - `HANDOFF.md` updated (header, status, queue, log); `RULES.md` if a rule changed.
-- Commit, tag, push. Deliver the build and screenshots.
+- Commit (version in the title), push. Deliver the build and screenshots.
 
 ## 4. What this process is meant to prevent
 

@@ -1,5 +1,5 @@
 # Start here
 Before doing anything in this repo, read `PROCESS.md` (how the work is ordered and versioned), then `HANDOFF.md` in full (the round protocol, stack, architecture, status and queue), then `RULES.md`.
 `legacy/` is the old project (text only): a read-only reference, never imported or built.
-A conversation is a major version (v2.0, v2.1 …), each round in it a minor version (v2.0.1 …): one commit per round, tagged, pushed to `main`; update HANDOFF.md at the end of every round.
+A conversation is a major version (v2.0, v2.1 …), each round in it a minor version (v2.0.1 …): one commit per round, version in its title, pushed to `main`; update HANDOFF.md at the end of every round.
 The user's email address is private and is never put into anything external (RULES 13).
