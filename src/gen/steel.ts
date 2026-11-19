@@ -31,8 +31,10 @@ export function frameAlong(axis: V3, up: V3 = [0, 1, 0]): [V3, V3, V3] {
 }
 
 /** a plate: centre, frame, half sizes (x along, y up-ish, z across) */
-function plate(w: World, c: V3, B: [V3, V3, V3], h: V3, mat: string, src: string, tag: string, texel?: number) {
-  return w.solid({ c, h, axes: B, mat, src, tag, texel });
+/** steel cast in concrete is still built, but neither drawn, traced nor walked into: the concrete around it is */
+const HIDDEN = { faces: 0, occluder: false, collide: false } as const;
+function plate(w: World, c: V3, B: [V3, V3, V3], h: V3, mat: string, src: string, tag: string, texel?: number, hidden?: boolean) {
+  return w.solid({ c, h, axes: B, mat, src, tag, texel, ...(hidden ? HIDDEN : {}) });
 }
 const at = (p: V3, B: [V3, V3, V3], dy: number, dz = 0): V3 => [p[0] + B[1][0] * dy + B[2][0] * dz, p[1] + B[1][1] * dy + B[2][1] * dz, p[2] + B[1][2] * dy + B[2][2] * dz];
 
@@ -41,7 +43,7 @@ const at = (p: V3, B: [V3, V3, V3], dy: number, dz = 0): V3 => [p[0] + B[1][0] *
  * Trims (ft) shorten the flanges and the web separately at each end (a coped end: flanges stop at the girder's flange edge,
  * the web runs on to the girder's web).
  */
-export function wideFlange(w: World, a: V3, b: V3, size: string, o: { mat: string; src: string; tag: string; trimA?: [number, number]; trimB?: [number, number]; copeA?: [number, number]; copeB?: [number, number]; texel?: number }) {
+export function wideFlange(w: World, a: V3, b: V3, size: string, o: { mat: string; src: string; tag: string; trimA?: [number, number]; trimB?: [number, number]; copeA?: [number, number]; copeB?: [number, number]; texel?: number; hidden?: boolean }) {
   const s = shapeFt(size);
   const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const B = frameAlong([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
@@ -49,7 +51,7 @@ export function wideFlange(w: World, a: V3, b: V3, size: string, o: { mat: strin
   const piece = (t0: number, t1: number, dy: number, hy: number, hz: number, part: string) => {
     if (t1 - t0 < 1e-3) return;
     const m = (t0 + t1) / 2, c: V3 = [a[0] + B[0][0] * m, a[1] + B[0][1] * m, a[2] + B[0][2] * m];
-    plate(w, at(c, B, dy), B, [(t1 - t0) / 2, hy, hz], o.mat, o.src, o.tag + ':' + part, o.texel);
+    plate(w, at(c, B, dy), B, [(t1 - t0) / 2, hy, hz], o.mat, o.src, o.tag + ':' + part, o.texel, o.hidden);
   };
   piece(fa, L - fb, -s.tf / 2, s.tf / 2, s.bf / 2, 'tf');
   // the web: full depth between the flanges' ends; past them (on to a girder's web) coped clear of the girder's flanges:
@@ -68,11 +70,11 @@ export function wideFlange(w: World, a: V3, b: V3, size: string, o: { mat: strin
  * Built-up H between a and b (centre line), lying in a wall: two plates on the wall's faces (`depth` apart, out to out) and a web.
  * `normal` is the wall's normal; `width` the plates' width (in the wall's plane).
  */
-export function hSection(w: World, a: V3, b: V3, normal: V3, o: { width: number; depth: number; tf: number; tw: number; mat: string; src: string; tag: string }) {
+export function hSection(w: World, a: V3, b: V3, normal: V3, o: { width: number; depth: number; tf: number; tw: number; mat: string; src: string; tag: string; hidden?: boolean }) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const x = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), z = norm(normal), y = cross(z, x);
   const B: [V3, V3, V3] = [x, y, z];
   const c: V3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
-  for (const sgn of [-1, 1]) plate(w, at(c, B, 0, sgn * (o.depth / 2 - o.tf / 2)), B, [L / 2, o.width / 2, o.tf / 2], o.mat, o.src, o.tag + ':pl');
-  plate(w, c, B, [L / 2, o.tw / 2, o.depth / 2 - o.tf], o.mat, o.src, o.tag + ':web');
+  for (const sgn of [-1, 1]) plate(w, at(c, B, 0, sgn * (o.depth / 2 - o.tf / 2)), B, [L / 2, o.width / 2, o.tf / 2], o.mat, o.src, o.tag + ':pl', undefined, o.hidden);
+  plate(w, c, B, [L / 2, o.tw / 2, o.depth / 2 - o.tf], o.mat, o.src, o.tag + ':web', undefined, o.hidden);
 }

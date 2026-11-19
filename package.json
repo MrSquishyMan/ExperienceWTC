@@ -1,6 +1,6 @@
 {
   "name": "wtc82_prototype",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "description": "Walkable reconstruction of 1 World Trade Center (North Tower), 2001-09-11 08:00",
   "scripts": {
     "build": "node tools/build.mjs",

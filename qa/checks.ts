@@ -43,7 +43,6 @@ const EMBED: [RegExp, RegExp, string][] = [
   [/^brace:/, /^col:perimeter/, 'a brace\'s square-cut end runs into the box column it is welded to'],
   [/^brace:/, /^strut:/, 'brace, strut and column meet at one work point (the gusset)'],
   [/^brace:/, /^brace:/, 'two braces meet inside the column at their crossing'],
-  [/^slab:b5/, /^beam:b5/, 'beam top flange cast 1/2" into the 4 1/2" slab (beams +13\'-2", slab +13\'-6")'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
 for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildSite().world]] as [string, World][]) {
