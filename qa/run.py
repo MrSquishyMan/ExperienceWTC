@@ -74,7 +74,8 @@ VIEWS = {
              ('b6_west_wall_bracing', [-88, -54.6, 2], 1.57, 0.15), ('b6_elevator_pit', [-8, -54.6, -14], 3.14, -0.55),
              ('b6_looking_up_b4', [-80, -54.6, 60], -0.6, 0.45), ('b5_core_looking_east', [-30, -41.1, -30], -1.57, -0.05),
              ('b4_floor_sw_looking_ne', [-85, -32.6, 88], -0.76, 0.0), ('b4_ceiling_b3_core', [-20, -32.6, -15], 0.4, 0.55),
-             ('b4_ac_shaft_n', [-70, -32.6, -10], 0.6, -0.55)],
+             ('b4_ac_shaft_n', [-70, -32.6, -10], 0.6, -0.55), ('stair_b_from_b4', [9, -32.6, -3], 0.0, 0.25),
+             ('stair_j4_from_b3', [72.5, -22.6, -97], -1.57, 0.15), ('b1_service_sw_looking_ne', [-85, -2.6, 88], -0.76, 0.05)],
 }
 
 async def shots():
@@ -89,7 +90,7 @@ async def shots():
         st = await P.js('() => __WTC.stats()'); print('       lab stats', json.dumps(st))
     # the site at a 1-ft texel: SwiftShader (the headless GPU) traces about 1.6 M texels in ~200 ms a batch
     async with open_build('?scene=site&offscreen&texel=1', size=(320, 180)) as P:
-        await P.wait_ready(500); await P.sweeps(8 if QUICK else 16, timeout=1500)
+        await P.wait_ready(500); await P.sweeps(8 if QUICK else 10, timeout=1500)
         for name, p, yaw, pitch in VIEWS['site']:
             await P.js(f'() => __WTC.view({json.dumps(p)}, {yaw}, {pitch})'); await asyncio.sleep(1.2)
             await P.js('() => __WTC.step(0.05)'); await asyncio.sleep(1.2)

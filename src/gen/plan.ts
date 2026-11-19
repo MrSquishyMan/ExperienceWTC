@@ -48,3 +48,22 @@ export function strip(x0: number, z0: number, x1: number, z1: number, half: numb
   if (Math.abs(z1 - z0) < 1e-6) return [Math.min(x0, x1) - ext, z0 - half, Math.max(x0, x1) + ext, z0 + half];
   return [x0 - half, Math.min(z0, z1) - ext, x0 + half, Math.max(z0, z1) + ext];
 }
+
+/** beams (axis-aligned centre lines) cut back to the edges of the wells they cross: the well is framed by trimmers, not crossed */
+export function clipToWells<T extends { x0: number; z0: number; x1: number; z1: number }>(beams: T[], wells: R4[]): T[] {
+  let out = beams;
+  for (const w of wells) {
+    const next: T[] = [];
+    for (const b of out) {
+      const ax = Math.abs(b.z1 - b.z0) < 0.1;
+      const c = ax ? b.z0 : b.x0, lo = ax ? Math.min(b.x0, b.x1) : Math.min(b.z0, b.z1), hi = ax ? Math.max(b.x0, b.x1) : Math.max(b.z0, b.z1);
+      const c0 = ax ? w[1] : w[0], c1 = ax ? w[3] : w[2], u0 = ax ? w[0] : w[1], u1 = ax ? w[2] : w[3];
+      if (!(c > c0 + 0.3 && c < c1 - 0.3) || hi <= u0 || lo >= u1) { next.push(b); continue; }
+      const mk = (a: number, e: number): T => ax ? { ...b, x0: a, x1: e } : { ...b, z0: a, z1: e };
+      if (u0 - lo > 1) next.push(mk(lo, u0));
+      if (hi - u1 > 1) next.push(mk(u1, hi));
+    }
+    out = next;
+  }
+  return out;
+}

@@ -9,7 +9,7 @@ import data from '../../data/tower_a/b4b3_rvt.json';
 import cols0 from '../../data/tower_a/b6b5_rvt.json';
 import type { World } from '../world/world';
 import { framedFloor, type FBeam, type FCol, type FSlab } from './framed_floor';
-import { subRect, type R4 } from '../gen/plan';
+import { subRect, clipToWells, type R4 } from '../gen/plan';
 import { B4, B3 } from '../../data/tower_a/b4b3_openings';
 
 const SIZE_FIX: Record<string, string> = { '16WF8': '16WF36', '18WF7': '18WF70' };   // labels the extraction cut short (checked on SA-4)
@@ -21,9 +21,9 @@ export function towerColumns(top: number): FCol[] {
 
 export interface UpperReport { b4: { beams: number; extended: number; panels: number }; b3: { beams: number; extended: number; panels: number }; slabs: FSlab[]; notes: string[] }
 
-export function buildTowerA_B4B3(w: World): UpperReport {
+export function buildTowerA_B4B3(w: World, colTop = 274): UpperReport {
   const notes: string[] = [];
-  const cols = towerColumns(274);
+  const cols = towerColumns(colTop);
   // ---------------------------------------------------------------- B4 (El 264)
   const b4beams: FBeam[] = data.b4.beams.map(b => {
     const size = SIZE_FIX[b.size!] ?? b.size!;
@@ -36,7 +36,7 @@ export function buildTowerA_B4B3(w: World): UpperReport {
   });
   const b4slabs: FSlab[] = [{ r: [-WALL_IN, -WALL_IN, WALL_IN, WALL_IN], top: B4.top, t: B4.slabT, name: 'floor', src: B4.src }];
   const r4 = framedFloor(w, {
-    level: 'b4', beams: b4beams, cols, slabs: b4slabs, slabOverBeam: -B4.beamTopRel, storeyTop: 274,
+    level: 'b4', beams: clipToWells(b4beams, [[77.0, -102.46, 89.5, -94.6]]), cols, slabs: b4slabs, slabOverBeam: -B4.beamTopRel, storeyTop: colTop,
     openings: [...B4.openings, ...slotRects.map(r => ({ r, src: 'SCA-4: slot along the exterior wall (X, 6" curb)' }))],
   });
   // ---------------------------------------------------------------- B3 (El 274)
@@ -49,7 +49,7 @@ export function buildTowerA_B4B3(w: World): UpperReport {
     ...floorRects.map(r => ({ r, top: B3.top, t: B3.floorT, name: 'floor', src: B3.src })),
     { r: B3.core, top: B3.top, t: B3.coreT, name: 'core', src: B3.src },
   ];
-  const r3 = framedFloor(w, { level: 'b3', beams: b3beams, cols, slabs: b3slabs, slabOverBeam: -B3.beamTopRel, storeyTop: 274, openings: B3.openings });
+  const r3 = framedFloor(w, { level: 'b3', beams: clipToWells(b3beams, [[77.0, -102.46, 89.5, -94.6], [3.6, -22.6, 14.0, -12.2]]), cols, slabs: b3slabs, slabOverBeam: -B3.beamTopRel, storeyTop: colTop, openings: B3.openings });
   notes.push(`B4: ${r4.beams} beams (${r4.extended} ends carried to their supports), ${B4.openings.length + slotRects.length} openings; B3: ${r3.beams} beams (${r3.extended} ends), ${B3.openings.length} openings`);
   notes.push('B3 core framing read off the SA-5 scan: positions +-3", sizes ASSUMED where not read (listed in HANDOFF)');
   return { b4: { beams: r4.beams, extended: r4.extended, panels: r4.panels }, b3: { beams: r3.beams, extended: r3.extended, panels: r3.panels }, slabs: [...b4slabs, ...b3slabs], notes };

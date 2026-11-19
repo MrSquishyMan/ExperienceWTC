@@ -23,7 +23,7 @@ import type { V3 } from '../core/math';
 import { FACE, boxMinMax, type World } from '../world/world';
 import type { Terrain } from '../world/terrain';
 import { wideFlange, hSection, shapeFt } from '../gen/steel';
-import { planCells, subRect, type R4 } from '../gen/plan';
+import { planCells, subRect, clipToWells, type R4 } from '../gen/plan';
 import { B5_AREAS, B5_EXTRA_BEAMS, B5_CORE_OPENINGS } from '../../data/tower_a/b5_sca2';
 import { TRENCH, TRENCH_VOIDS, COND_PIT, COND_PITS, ELEV_PIT, GRADE_BEAM } from '../../data/tower_a/b6_sca1';
 
@@ -63,14 +63,14 @@ export function buildTowerA_B6B5(w: World, ter: Terrain, upper?: { slabs: { r: R
   };
   // the '+8'-10"' the extraction attached to the 12B16.5 on x -14.38 is a stray label: no elevation on SCA-2 -> the note's +13'-2"
   const STRAY = (b: { x0: number; z0: number; top_rel: number | null }) => b.top_rel != null && Math.abs(b.x0 + 14.375) < 0.01 && Math.abs(b.z0 - 7.708) < 0.01;
-  const beams: Beam[] = [
+  const beams: Beam[] = clipToWells([
     ...data.b5_beams.filter(inTower).map(b0 => {
       const b = STRAY(b0) ? { ...b0, top_rel: null } : b0;
       const at = areaTop((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2);
       return { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, size: b.size!, top: 242 + (b.top_rel ?? (at != null ? at - EL.b5SlabOverBeam : EL.b5BeamTop - 242)), src: SRC_RVT + ' B5 beam ' + b.size + (b.top_rel != null ? '' : at != null ? ` (top from its slab area's labels, +${(at * 12 - 4) / 12})` : ' (note 1: +13\'-2")') };
     }),
     ...B5_EXTRA_BEAMS.map(b => ({ x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, size: b.size, top: 242 + b.top_rel, src: b.src })),
-  ];
+  ], [[77.0, -102.46, 89.5, -94.6]]);   // stair J-4 well (A-A-18 El 253)
   const sh = (b: Beam) => shapeFt(b.size);
   const encW = (b: Beam) => Math.max(sh(b).bf + 2 * EL.cover, 1.0);
   const encBot = (b: Beam) => b.top - sh(b).d - EL.cover;

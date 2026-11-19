@@ -11,9 +11,11 @@ from rvt_svg import to_svg, paths, words, seg_rects
 PDF = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TMP = '/tmp/wtc_svg'; os.makedirs(TMP, exist_ok=True)
-PAGES = {'b4': (6, 264.0, -15 / 12, 'S-A-4 Sub-Level 3 (El 264)'), 'b3': (7, 274.0, -4 / 12, 'S-A-5 Sub-Level 2 (El 274)')}
-P = {n: list(paths(to_svg(PDF, n, f'{TMP}/p{n}.svg'))) for n in (3, 6, 7)}
-W = {n: words(PDF, n) for n in (6, 7)}
+PAGES = {'b4': (6, 264.0, -15 / 12, 'S-A-4 Sub-Level 3 (El 264)'), 'b3': (7, 274.0, -4 / 12, 'S-A-5 Sub-Level 2 (El 274)'),
+         'b2': (8, 284.0, -4 / 12, 'S-A-6 Sub-Level 1 (El 284)'), 'b1': (9, 294.0, -4 / 12, 'S-A-7 Service Level (El 294)'),
+         'f1': (10, 310.0, -4.5 / 12, 'S-A-8 Floor 1 (El 310)')}
+P = {n: list(paths(to_svg(PDF, n, f'{TMP}/p{n}.svg'))) for n in (3, 6, 7, 8, 9, 10)}
+W = {n: words(PDF, n) for n in (6, 7, 8, 9, 10)}
 
 def maximal(R):
     return [r for r in R if not any(o != r and o[0] <= r[0] + .3 and o[1] <= r[1] + .3 and o[2] >= r[2] - .3 and o[3] >= r[3] - .3 for o in R)]
@@ -24,7 +26,7 @@ def frame(n):
     north = sorted(((r[0] + r[2]) / 2) for r in C if (r[1] + r[3]) / 2 < min(cy) + 5)
     k = (north[-2] - north[1]) / 180.0
     return {'x0': (min(cx) + max(cx)) / 2, 'y0': (min(cy) + max(cy)) / 2, 'k': k, 'n': len(C)}
-F = {n: frame(n) for n in (3, 6, 7)}
+F = {n: frame(n) for n in (3, 6, 7, 8, 9, 10)}
 print('frames', {n: (round(F[n]['x0'], 2), round(F[n]['y0'], 2), round(F[n]['k'], 4), F[n]['n']) for n in F})
 r6 = lambda v: round(v, 4)
 
@@ -92,4 +94,7 @@ for lv, (n, ref, note, title) in PAGES.items():
     out[lv] = {'sheet': title, 'ref': ref, 'note_top_rel': note, 'beams': beams}
     print(lv, len(beams), 'unsized', sum(1 for b in beams if not b['size']), 'tagged', sum(1 for b in beams if b['el_rel'] is not None),
           'sizes', sorted(set(b['size'] for b in beams if b['size'])))
+old = json.load(open(os.path.join(ROOT, 'data', 'tower_a', 'b4b3_rvt.json')))
+for k in ('core_beams', 'core_note'):
+    if k in old.get('b3', {}): out['b3'][k] = old['b3'][k]
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b4b3_rvt.json'), 'w'), indent=1)

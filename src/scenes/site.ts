@@ -10,6 +10,7 @@ import { makeSky } from '../world/sky';
 import { yOf } from '../core/units';
 import { buildTowerA_B6B5, type BuildReport } from '../building/tower_a_b6b5';
 import { buildTowerA_B4B3 } from '../building/tower_a_b4b3';
+import { buildTowerA_B2B1F1 } from '../building/tower_a_b2b1f1';
 
 export const ROCK_TOP_EL = 252;     // ASSUMED
 export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
@@ -26,9 +27,11 @@ export function buildSite(): { world: World; report: BuildReport } {
   });
   ter.excavate(BATHTUB.x0, BATHTUB.z0, BATHTUB.x1, BATHTUB.z1, yOf(BATHTUB.floorEl), 'R-60..R-71 general excavation grade ~El 241 (outline approximate)');
   ter.excavate(-104.9, -104.9, 104.9, 104.9, yOf(241.5), 'R-72: general excavation El 239 inside Tower A, filter stone up to the slab (shown as the ground)');
-  const up = buildTowerA_B4B3(w);
-  const report = buildTowerA_B6B5(w, ter, { slabs: up.slabs, top: 274 });
-  report.notes.push(...up.notes);
+  const COL_TOP = 310;   // the columns run up to Floor 1 (the ceiling of the service level)
+  const up = buildTowerA_B4B3(w, COL_TOP);
+  const up2 = buildTowerA_B2B1F1(w, COL_TOP);
+  const report = buildTowerA_B6B5(w, ter, { slabs: [...up.slabs, ...up2.slabs], top: COL_TOP });
+  report.notes.push(...up.notes, ...up2.notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   w.sky = makeSky();
   w.exposure = 0.002;

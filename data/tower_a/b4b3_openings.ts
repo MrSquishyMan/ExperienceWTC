@@ -31,6 +31,7 @@ export const B4 = {
     // west A.C. shafts (SCA-4 "194'-7 1/2"", "143'-1"", "82'-11"", "63'-7"")
     { r: [-90.6, -39.5, -66.54, -20.7] as R4, src: 'SCA-4: A.C. shaft N (6" curb El +0\'-8")' },
     { r: [-90.6, 20.67, -66.54, 40.0] as R4, src: 'SCA-4: A.C. shaft S (6" curb El +0\'-8")' },
+    { r: [77.0, -102.46, 89.5, -94.6] as R4, src: 'stair J-4 well (A-A-18)' },
   ] as { r: R4; src: string }[],
   /** slots along the exterior walls (SCA-4, X with 6" curbs), as [wall, bay start, bay end, depth]; the bay's ends are the columns' faces */
   slots: [
@@ -60,11 +61,12 @@ export const B3 = {
     { r: [94.7, 79.9, 102.46, 89.3], src: SCA6 + ' (SE)' },
     // core
     { r: [-65.1, -37.2, -59, -20.9], src: SCA5 + ' (shaft by 501 / 601)' }, { r: [-64.3, -42.5, -60.5, -38.5], src: SCA5 }, { r: [-44.2, -42.5, -40.4, -38.7], src: SCA5 },
-    { r: [-24.5, -37.5, -5, -24.5], src: SCA5 + ' (by 503 / 603)' }, { r: [3, -24.6, 13.6, -12.1], src: SCA5 + ' (by 605)' }, { r: [13.6, -24.3, 19, -18.2], src: SCA5 },
+    { r: [-24.5, -37.5, -5, -24.5], src: SCA5 + ' (by 503 / 603)' }, { r: [3.6, -22.6, 14.0, -12.2], src: 'stair B well (A-A-13; SCA-5 box X by 605)' }, { r: [13.6, -24.3, 19, -18.2], src: SCA5 },
     { r: [18.5, -42.5, 22.7, -38.7], src: SCA5 }, { r: [62, -42.5, 64.5, -39], src: SCA5 + ' (pipe shaft by 508)' },
     { r: [-65.5, 26.8, -59.4, 37.4], src: SCA5 + ' (shaft by 901 / 1001)' }, { r: [-65.5, 20.3, -61.7, 24], src: SCA5 }, { r: [-44.2, 38.5, -40.8, 42.6], src: SCA5 }, { r: [-65.5, 38.8, -61.6, 42.6], src: SCA5 },
     { r: [-22, 23, -4.2, 37.7], src: SCA5 + ' (by 903 / 904)' }, { r: [3.8, 32.4, 13.6, 38], src: SCA5 }, { r: [14, 23.8, 23.5, 38.3], src: SCA5 + ' (by 905 / 906)' },
     { r: [-19.8, 37.7, -6.2, 43.08], src: SCA5 }, { r: [4.2, 37.6, 8.3, 43.08], src: SCA5 }, { r: [39.8, 38.5, 44, 43.08], src: SCA5 }, { r: [60.2, 38.5, 64.4, 43.08], src: SCA5 },
     { r: [-13.4, -3.4, -3.7, 6.2], src: 'elevator hoistway (the car from the B6 pit, 8-AB4-4.1) carried up: ASSUMED, not marked on SCA-5' },
+    { r: [77.0, -102.46, 89.5, -94.6], src: 'stair J-4 well (A-A-18)' },
   ] as { r: R4; src: string }[],
 };
