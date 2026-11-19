@@ -57,3 +57,12 @@ export const B5_EXTRA_BEAMS: { x0: number; z0: number; x1: number; z1: number; s
   out.push({ x0: -96.58, z0: -95.07, x1: -91.35, z1: -95.07, size: '8B13', top_rel: 8 + 2 / 12, src: 'slab edge beam at the NW corner (the user\'s markup: slab edge); ASSUMED' });
   return out;
 })();
+
+/** openings through the B5 core slab (SCA-2, X, registered on the core columns, +-1 ft): cut from the slabs */
+export const B5_CORE_OPENINGS: { r: [number, number, number, number]; src: string }[] = [
+  { r: [-65.2, -35.8, -54.8, -18.2], src: 'SCA-2: opening (X) by 501 / 601 (shaft, continues B4, B3)' },
+  { r: [-65.2, 25.6, -54.8, 39.0], src: 'SCA-2: opening (X) by 901 / 1001' },
+  { r: [-13.4, -3.4, -3.7, 6.2], src: 'elevator hoistway over the pit (8-AB4-4.1; SCA-3 / SCA-2 X)' },
+  { r: [8.0, 0.0, 19.6, 9.6], src: 'SCA-2: opening (X) by 804 / 805 (APPROXIMATE)' },
+];
+

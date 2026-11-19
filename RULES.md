@@ -246,4 +246,6 @@ Tags:
 57. **Reading framing plans (the user, v2.0.3).** A beam line stopping short of a column or girder is a connection: carry it to the face / girder. A line running past, or meeting another against a face, is not connected. An element with no elevation takes the standard in the notes, the title or the working area. Read dimension lines and notes before tracing a scan.
 58. **Encased steel (the user, v2.0.3).** Structural framing members are encased in concrete (columns only where a detail says so). The steel is still built, hidden (no faces, not traced, not walked into); what is seen and traced is its casing, sized from the details.
 59. **[T] Concrete laid in plan layers** (slab, grade beam, trench walls and floors, pit walls and floors) is cut into non-overlapping cells (`planCells`), and a cell's side is built only where it looks onto something lower.
+60. **Cover what is worked on (the user, v2.0.4).** Structural work on a level includes the floor above it (its ceiling): B4 brings B3's floor. Every slab carries its openings (stairs, elevators, plenums, shafts, slots) from the concrete plans.
+61. **Scans are registered, not eyeballed.** A scanned plan is fitted to the tower frame on its columns (`tools/plans/register_ring.py`, `register_core.py`) before anything is read off it, and the fit's error is noted with what was read.
 

@@ -24,7 +24,7 @@ import { FACE, boxMinMax, type World } from '../world/world';
 import type { Terrain } from '../world/terrain';
 import { wideFlange, hSection, shapeFt } from '../gen/steel';
 import { planCells, subRect, type R4 } from '../gen/plan';
-import { B5_AREAS, B5_EXTRA_BEAMS } from '../../data/tower_a/b5_sca2';
+import { B5_AREAS, B5_EXTRA_BEAMS, B5_CORE_OPENINGS } from '../../data/tower_a/b5_sca2';
 import { TRENCH, TRENCH_VOIDS, COND_PIT, COND_PITS, ELEV_PIT, GRADE_BEAM } from '../../data/tower_a/b6_sca1';
 
 interface Col { id: string; x: number; z: number; sx: number; sz: number; kind: 'perimeter' | 'core' | 'intermediate' | 'post'; wall?: number; top?: number }
@@ -40,7 +40,7 @@ const WALL_IN = 103.583 - 2.2495 / 2;     // inner face of the exterior wall (pe
 
 export interface BuildReport { columns: number; footings: number; beams: number; braces: number; slabPanels: number; extended: number; notes: string[] }
 
-export function buildTowerA_B6B5(w: World, ter: Terrain): BuildReport {
+export function buildTowerA_B6B5(w: World, ter: Terrain, upper?: { slabs: { r: R4; top: number; t: number }[]; top: number }): BuildReport {
   const notes: string[] = [];
   const BURIED = 2;   // ft: lightmap texel for what lies under the slab on grade (seen only by flying through the ground)
   const Y = yOf;
@@ -81,7 +81,8 @@ export function buildTowerA_B6B5(w: World, ter: Terrain): BuildReport {
     for (const b of beams) if (segDist(p.x, p.z, b) < 1.0) top = Math.max(top, encBot(b));
     return { id: 'PP' + (i + 1), x: p.x, z: p.z, sx: 4 / 12, sz: 4 / 12, kind: 'post' as const, top: top || EL.b5BeamTop - 1.5 };
   });
-  const reach = (c: Col) => c.top ?? EL.storeyTop;
+  const colTop = upper?.top ?? EL.storeyTop;
+  const reach = (c: Col) => c.top ?? colTop;
 
   // ---------------------------------------------------------------- ends drawn short of what they frame into
   // On the framing plans a beam line stopping short of a column or a girder is the drafting sign of a connection (the user, v2.0.3);
@@ -328,12 +329,12 @@ export function buildTowerA_B6B5(w: World, ter: Terrain): BuildReport {
     const vis = ELEV_PIT.colInPit.includes(c.id) ? ELEV_PIT.floorTop : EL.slabTop;
     w.solid({ ...boxMinMax([c.x - c.sx / 2, Y(plateTop), c.z - c.sz / 2], [c.x + c.sx / 2, Y(vis), c.z + c.sz / 2]), mat: 'steel_primer', ...HIDDEN, src: SRC_RVT + ` col ${c.id} (cast in the concrete below the floor)`, tag: `col:${c.kind}:${c.id}:cast` });
     const cuts: [number, number][] = vis < EL.slabTop ? [[EL.slabTop, EL.slabTop]] : [];   // a column rising out of a pit: its run splits at the floor
-    for (const p of slabs) if (strictlyIn(c, p.r)) cuts.push([p.top - p.t, p.top]);
+    for (const p of [...slabs, ...(upper?.slabs ?? [])]) if (strictlyIn(c, p.r)) cuts.push([p.top - p.t, p.top]);
     cuts.sort((a, b) => a[0] - b[0]);
     let y0 = vis;
     const runs: [number, number][] = [];
     for (const [a, b] of cuts) { if (a > y0) runs.push([y0, a]); y0 = Math.max(y0, b); }
-    runs.push([y0, EL.storeyTop]);
+    if (colTop - y0 > 0.01) runs.push([y0, colTop]);
     runs.forEach(([a, b], i) => {
       const faces = FACE.SIDES | (i === runs.length - 1 ? FACE.PY : 0);
       w.solid({ ...boxMinMax([c.x - c.sx / 2, Y(a), c.z - c.sz / 2], [c.x + c.sx / 2, Y(b), c.z + c.sz / 2]), mat: 'steel_primer', faces, src: SRC_RVT + ` col ${c.id}`, tag: `col:${c.kind}:${c.id}` });
@@ -411,6 +412,7 @@ export function buildTowerA_B6B5(w: World, ter: Terrain): BuildReport {
   for (const p of slabs) {
     let rects: R4[] = [p.r];
     for (const c of cols) if (!strictlyIn(c, p.r)) rects = rects.flatMap(q => subRect(q, fp(c)));
+    for (const q of B5_CORE_OPENINGS) rects = rects.flatMap(r => subRect(r, q.r));
     if (p.r[0] < -WALL_IN + 0.01) for (const cut of braceCuts(p.top - p.t, p.top)) rects = rects.flatMap(q => subRect(q, cut));
     for (const k of casingsB5) if (k.y1 > p.top - p.t + 0.01 && k.y0 < p.top - 0.01) rects = rects.flatMap(q => subRect(q, k.r));
     for (const [x0, z0, x1, z1] of rects) { w.solid({ ...boxMinMax([x0, Y(p.top - p.t), z0], [x1, Y(p.top), z1]), mat: 'slab', src: `${p.src}; ${p.t > 0.5 ? '11" in the exterior wall (8-AB4-8.4 P-P)' : '4 1/2" (SCA-2 note 1)'}`, tag: 'slab:b5:' + p.name }); nPanels++; }
