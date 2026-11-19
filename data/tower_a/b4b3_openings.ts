@@ -9,6 +9,8 @@ const L = (px0: number, py0: number, px1: number, py1: number): R4 => [-65.75 + 
 const R = (px0: number, py0: number, px1: number, py1: number): R4 => [4.42 + (px0 - 110) / 18.1, -40.54 + (py0 - 85) / 18.13, 4.42 + (px1 - 110) / 18.1, -40.54 + (py1 - 85) / 18.13];
 const mirrorZ = (r: R4): R4 => [r[0], -r[3], r[2], -r[1]];
 const SCA3 = 'SCA-3 (core, El 264): opening (X), scaled off the scan';
+/** SCA-4: "6" curb El +0'-8"" round the A.C. shafts and the wall slots */
+export const CURB = { w: 0.5, h: 8 / 12 };
 
 export const B4 = {
   top: 264, slabT: 15 / 12, beamTopRel: -15 / 12, area: [-102.46, -102.46, 102.46, 102.46] as R4,
@@ -29,10 +31,10 @@ export const B4 = {
     { r: R(290, 360, 350, 520), src: SCA3 + ' (by 605)' }, { r: R(305, 730, 490, 1010), src: SCA3 + ' (shaft by 705 / 805)' }, { r: R(230, 860, 275, 960), src: SCA3 + ' (by 804)' },
     { r: R(90, 1400, 270, 1490), src: SCA3 + ' (by 905)' }, { r: R(750, 1520, 830, 1590), src: SCA3 + ' (by 1007)' }, { r: R(1120, 1515, 1185, 1590), src: SCA3 + ' (by 1008)' },
     // west A.C. shafts (SCA-4 "194'-7 1/2"", "143'-1"", "82'-11"", "63'-7"")
-    { r: [-90.6, -39.5, -66.54, -20.7] as R4, src: 'SCA-4: A.C. shaft N (6" curb El +0\'-8")' },
-    { r: [-90.6, 20.67, -66.54, 40.0] as R4, src: 'SCA-4: A.C. shaft S (6" curb El +0\'-8")' },
+    { r: [-90.6, -39.5, -66.54, -20.7] as R4, src: 'SCA-4: A.C. shaft N (6" curb El +0\'-8")', curb: CURB },
+    { r: [-90.6, 20.67, -66.54, 40.0] as R4, src: 'SCA-4: A.C. shaft S (6" curb El +0\'-8")', curb: CURB },
     { r: [77.0, -102.46, 89.5, -94.6] as R4, src: 'stair J-4 well (A-A-18)' },
-  ] as { r: R4; src: string }[],
+  ] as { r: R4; src: string; curb?: { w: number; h: number } }[],
   /** slots along the exterior walls (SCA-4, X with 6" curbs), as [wall, bay start, bay end, depth]; the bay's ends are the columns' faces */
   slots: [
     ...[[-60, -50], [-50, -40], [-40, -30], [-20, -10], [20, 30], [40, 50], [50, 60], [80, 90]].map(([a, b]) => ({ wall: 100, a, b, depth: 5 + 2 / 12 })),

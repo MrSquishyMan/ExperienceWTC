@@ -16,6 +16,15 @@ export function planCells(layers: { r: R4; cls: string }[]): Map<string, R4[]> {
     const x = (xs[i] + xs[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2;
     for (const l of layers) if (x > l.r[0] && x < l.r[2] && z > l.r[1] && z < l.r[3]) cls[j * nx + i] = l.cls;
   }
+  // slivers (two drawings of one edge, under 1/16" apart) take the class of the later layer beside them (a cut, a column: what the
+  // earlier layers are cut round), so nothing grows into anything: no hairline solids, no coincident faces
+  const TOL = 1 / 192, pri = new Map<string, number>();
+  layers.forEach((l, k) => pri.set(l.cls, Math.max(pri.get(l.cls) ?? -1, k)));
+  const P = (c: string | null) => (c == null ? -2 : pri.get(c)!);
+  // an empty sliver stays empty; a filled one yields to a later layer beside it (only cuts grow, never the solids)
+  const pick = (own: string | null, ...nb: (string | null)[]) => own == null ? null : nb.reduce((m: string | null, t) => (t != null && P(t) > P(m) ? t : m), own);
+  for (let i = 0; i < nx; i++) if (xs[i + 1] - xs[i] < TOL) for (let j = 0; j < nz; j++) cls[j * nx + i] = pick(cls[j * nx + i], i > 0 ? cls[j * nx + i - 1] : null, i + 1 < nx ? cls[j * nx + i + 1] : null);
+  for (let j = 0; j < nz; j++) if (zs[j + 1] - zs[j] < TOL) for (let i = 0; i < nx; i++) cls[j * nx + i] = pick(cls[j * nx + i], j > 0 ? cls[(j - 1) * nx + i] : null, j + 1 < nz ? cls[(j + 1) * nx + i] : null);
   const out = new Map<string, R4[]>();
   const used = new Uint8Array(nx * nz);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
@@ -26,7 +35,7 @@ export function planCells(layers: { r: R4; cls: string }[]): Map<string, R4[]> {
     grow: while (j + h < nz) { for (let a = 0; a < w; a++) { const kk = (j + h) * nx + i + a; if (used[kk] || cls[kk] !== c) break grow; } h++; }
     for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) used[(j + b) * nx + i + a] = 1;
     if (!out.has(c)) out.set(c, []);
-    out.get(c)!.push([xs[i], zs[j], xs[i + w], zs[j + h]]);
+    if (xs[i + w] - xs[i] >= 1 / 192 && zs[j + h] - zs[j] >= 1 / 192) out.get(c)!.push([xs[i], zs[j], xs[i + w], zs[j + h]]);   // no hairline solids
   }
   return out;
 }

@@ -64,6 +64,40 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
     }
   }
   check(`${name}: no two solids overlap (RULES 22, 24, 25)`, worst === 0, worst ? `${n} pairs, worst ${pair} ${(worst * 12).toFixed(2)}"` : '');
+  // z-fighting: two built faces of different solids in one plane, facing the same way, sharing area (axis-aligned solids)
+  {
+    const faces = new Map<string, { id: number; tag: string; r: [number, number, number, number] }[]>();
+    const axisOf = (v: number[]) => v.findIndex(x => Math.abs(Math.abs(x) - 1) < 1e-6);
+    for (const so of w.solids) {
+      if (so.dynamic || !(so.occluder || so.glass) || !so.faces) continue;
+      const B = so.basis; const ax = B.map(axisOf);
+      if (ax.some(a => a < 0)) continue;   // leaning members: skipped
+      const bb = solidAABB(so);
+      for (let k = 0; k < 6; k++) {
+        if (!((so.faces >> k) & 1)) continue;
+        const la = k >> 1, sg = k & 1 ? -1 : 1;                 // local axis, sign
+        const wa = ax[la], wsg = sg * Math.sign(B[la][wa]);
+        const plane = wsg > 0 ? bb.max[wa] : bb.min[wa];
+        const [u, v] = [0, 1, 2].filter(q => q !== wa);
+        const key = `${wa}${wsg > 0 ? '+' : '-'}${plane.toFixed(3)}`;
+        if (!faces.has(key)) faces.set(key, []);
+        faces.get(key)!.push({ id: so.id, tag: so.tag, r: [bb.min[u], bb.min[v], bb.max[u], bb.max[v]] });
+      }
+    }
+    let n = 0, first = '';
+    for (const list of faces.values()) {
+      if (list.length < 2) continue;
+      list.sort((p, q) => p.r[0] - q.r[0]);
+      for (let i = 0; i < list.length; i++) for (let j2 = i + 1; j2 < list.length; j2++) {
+        const p = list[i], q = list[j2]; if (q.r[0] >= p.r[2] - 1e-3) break;
+        if (Math.min(p.r[3], q.r[3]) - Math.max(p.r[1], q.r[1]) > 1e-3 && Math.min(p.r[2], q.r[2]) - Math.max(p.r[0], q.r[0]) > 1e-3) {
+          n++; if (!first) first = `${p.tag} / ${q.tag}`;
+          if ((globalThis as { OVL?: boolean }).OVL) console.log('  zfight', p.tag, '|', q.tag, JSON.stringify(p.r.map(x => +x.toFixed(2))));
+        }
+      }
+    }
+    check(`${name}: no z-fighting (no two built faces coplanar, same facing, overlapping) (RULES 22)`, n === 0, n ? `${n} pairs, e.g. ${first}` : '');
+  }
 }
 // ------------------------------------------------------------- BVH: closest hits equal brute force
 {

@@ -81,8 +81,13 @@ export function generate(kind: TexKind, N: number, seed: number): TexOut {
     case 'concrete_cip': // cast-in-place, plywood forms: tile = 8 ft x 8 ft; panel joints at 4' x 8', snap-tie holes at 2'-0" o.c.
       return bake(kind, N, (u, v, o) => {
         const blot = A.fbm(u, v, 3, 5), fine = B.fbm(u, v, 48, 3), pores = C.n(u * 260, v * 260, 260);
-        let L = 0.40 + 0.06 * blot + 0.025 * fine;
-        let h = 0.3 * fine + 0.15 * blot;
+        // each 4' x 8' plywood panel left its own tone and the imprint of its face grain (running along the panel)
+        const pu = Math.floor(u * 2), pv = Math.floor(v), pid = pu + pv * 7;
+        const ptone = (((Math.imul(pid + 17, 2654435761) >>> 0) % 1000) / 1000 - 0.5) * 0.06;
+        const grain = B.n(u * 6 + 0.3 * A.n(u * 3, v * 40, 40), v * 90, 90);
+        const streak = smooth(0.6, 0.95, C.fbm(u * 0.5, v * 4, 4, 3)) * 0.05;   // form-release / curing streaks running down
+        let L = 0.40 + 0.09 * blot + 0.025 * fine + ptone + 0.018 * grain - streak;
+        let h = 0.3 * fine + 0.15 * blot + 0.12 * grain;
         // form panel joints (thin raised fins), every 4 ft across, 8 ft up
         const ju = Math.abs(((u * 2) % 1) - 0.5) * 2, jv = Math.abs((v % 1) - 0.5) * 2;
         const fin = Math.max(smooth(0.994, 1, ju), smooth(0.994, 1, jv));
@@ -98,7 +103,9 @@ export function generate(kind: TexKind, N: number, seed: number): TexOut {
     case 'concrete_slab': // steel-trowelled slab: tile 10 ft
       return bake(kind, N, (u, v, o) => {
         const blot = A.fbm(u, v, 4, 5), swirl = B.fbm(u + 0.1 * A.n(u * 6, v * 6, 6), v, 20, 3), fine = C.fbm(u, v, 90, 2);
-        const L = 0.36 + 0.07 * blot + 0.02 * swirl + 0.012 * fine;
+        // steel-trowelled: blotched cure, trowel swirls, the burnish of foot traffic, shrinkage cracks along a 10 ft joint pattern
+        const crack = smooth(0.985, 1, 1 - Math.abs(B.n(u * 3 + 0.2 * A.n(u * 9, v * 9, 9), v * 3, 3) - 0.5) * 2) * 0.05;
+        const L = 0.36 + 0.10 * blot + 0.03 * swirl + 0.012 * fine - crack;
         o[0] = L * 1.0; o[1] = L * 0.985; o[2] = L * 0.95; o[3] = 0.15 * swirl + 0.1 * fine;
       }, 1.0);
     case 'cmu': // 8" x 8" x 16" units, 3/8" joints; tile = 4 ft (3 units) x 4 ft (6 courses)

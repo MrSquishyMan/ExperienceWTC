@@ -75,6 +75,7 @@ export class Terrain {
         for (let b = 0; b < h; b++) { if (exposed(i + w, j + b)) faces |= FACE.PX; if (exposed(i - 1, j + b)) faces |= FACE.NX; }
         for (let a = 0; a < w; a++) { if (exposed(i + a, j + h)) faces |= FACE.PZ; if (exposed(i + a, j - 1)) faces |= FACE.NZ; }
         const x0 = xs[i], x1 = xs[i + w], z0 = zs[j], z1 = zs[j + h];
+        if (x1 - x0 < 1 / 192 || z1 - z0 < 1 / 192) continue;   // hairline cells between two cut lines: not built
         // below the lowest neighbouring surface the block's sides are hidden: that part is built without faces (no lightmap)
         const mn = Math.min(y1, nbm[k0]);
         const ys = mn > y0 + 0.05 && mn < y1 - 1e-3 ? [y0, mn, y1] : [y0, y1];

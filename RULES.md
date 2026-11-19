@@ -248,4 +248,9 @@ Tags:
 59. **[T] Concrete laid in plan layers** (slab, grade beam, trench walls and floors, pit walls and floors) is cut into non-overlapping cells (`planCells`), and a cell's side is built only where it looks onto something lower.
 60. **Cover what is worked on (the user, v2.0.4).** Structural work on a level includes the floor above it (its ceiling): B4 brings B3's floor. Every slab carries its openings (stairs, elevators, plenums, shafts, slots) from the concrete plans.
 61. **Scans are registered, not eyeballed.** A scanned plan is fitted to the tower frame on its columns (`tools/plans/register_ring.py`, `register_core.py`) before anything is read off it, and the fit's error is noted with what was read.
+62. **Beam tops meet the slab's underside** (the user, v2.0.6). A beam's casing stops at the slab's underside; nothing of the framing is cast into the slab except a member the drawings set up into it.
+63. **Vertical members run unbroken** from where they start to where they stop (the user, v2.0.6): slabs, casings and curbs are cut round them, never the column round a slab.
+64. **[T] No z-fighting**: no two built faces may be coplanar, face the same way and share area (checked in `qa/checks.ts`).
+65. **Scans: repetition before tracing** (the user, v2.0.6). A level drawn only as a scan takes the framing of the clean sheets above / below where the scan confirms it, and in doubt; members only the scan shows are taken only when unmistakably drawn. Annotation (dimension, leader, grid) lines are never members.
+66. **Level of detail** (the user, v2.0.6): aim at 50–60% of real (geometry and texture) through each zone's passes and 80% at its final structural pass.
 

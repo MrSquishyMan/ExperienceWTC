@@ -1,7 +1,8 @@
 // TOWER A — B2 floor (El 284), B1 floor (Service Level, El 294) and Floor 1 (El 310, the ceiling of the service level), with
 // stairs B and J-4 from their lowest floor up to the Service Level (the user, v2.0.5: "structure up to the ceiling of 294 ...
 // include the stairs in this run. B stair and J stair").
-//   framing: read off the original scans SA-6 / SA-7 / SA-8 (the user's Revit S-A-6..8 are not drawn yet): data/tower_a/b2b1f1_scan.json
+//   framing: by repetition (the user, v2.0.6): the clean sheets above repeated where the scans SA-6 / SA-7 / SA-8 confirm them, plus
+//            members only the scan draws (tools/plans/read_b2b1f1.py -> data/tower_a/b2b1f1_scan.json)
 //   slabs, openings, stairs: data/tower_a/b2b1f1_openings.ts
 import scan from '../../data/tower_a/b2b1f1_scan.json';
 import type { World } from '../world/world';
@@ -27,8 +28,10 @@ export function buildTowerA_B2B1F1(w: World, colTop: number) {
     return out;
   };
   for (const lv of ['b2', 'b1', 'f1'] as const) {
-    const L = LEVELS[lv], S = (scan as unknown as Record<string, { sheet: string; beamTopRel: number; beams: { x0: number; z0: number; x1: number; z1: number; size: string }[] }>)[lv];
-    const beams: FBeam[] = S.beams.map(b => ({ ...b, top: L.top + S.beamTopRel, src: `${S.sheet}, read off the scan; ${b.size} (size ASSUMED by class and span)` }));
+    const L = LEVELS[lv], S = (scan as unknown as Record<string, { sheet: string; beams: { x0: number; z0: number; x1: number; z1: number; size: string; src: string }[] }>)[lv];
+    const inCore = (b: { x0: number; z0: number; x1: number; z1: number }) => { const mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2; return mx >= B3.core[0] - 0.3 && mx <= B3.core[2] + 0.3 && mz >= B3.core[1] - 0.3 && mz <= B3.core[3] + 0.3; };
+    // beam tops meet the slab's underside (the user, v2.0.6)
+    const beams: FBeam[] = S.beams.map(b => ({ ...b, top: L.top - (inCore(b) ? L.coreT : L.floorT), src: `${b.src}; ${b.size}; top at the slab underside` }));
     // beams drawn across a stair well are not built (the trimmers round it are)
     const wells = stairWells(L.top);
     const inWell = (b: FBeam) => wells.some(({ r }) => { const mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2; return mx > r[0] + 0.3 && mx < r[2] - 0.3 && mz > r[1] + 0.3 && mz < r[3] - 0.3; });
@@ -37,7 +40,7 @@ export function buildTowerA_B2B1F1(w: World, colTop: number) {
       ...subRect([-WALL_IN, -WALL_IN, WALL_IN, WALL_IN], B3.core).map(r => ({ r, top: L.top, t: L.floorT, name: 'floor', src: L.src })),
       { r: B3.core, top: L.top, t: L.coreT, name: 'core', src: L.src },
     ];
-    const res = framedFloor(w, { level: lv, beams: kept, cols, slabs, slabOverBeam: -S.beamTopRel, storeyTop: colTop, openings: [...L.openings, ...wells] });
+    const res = framedFloor(w, { level: lv, beams: kept, cols, slabs, slabOverBeam: L.floorT, storeyTop: colTop, openings: [...L.openings, ...wells] });
     slabsAll.push(...slabs);
     notes.push(`${lv.toUpperCase()} (El ${L.top}): ${res.beams} beams off ${S.sheet} (${res.extended} ends carried), ${L.openings.length + wells.length} openings (APPROXIMATE)`);
   }

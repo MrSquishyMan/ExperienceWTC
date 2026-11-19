@@ -23,6 +23,7 @@ import type { V3 } from '../core/math';
 import { FACE, boxMinMax, type World } from '../world/world';
 import type { Terrain } from '../world/terrain';
 import { wideFlange, hSection, shapeFt } from '../gen/steel';
+import { buildColumn } from '../gen/column';
 import { planCells, subRect, clipToWells, type R4 } from '../gen/plan';
 import { B5_AREAS, B5_EXTRA_BEAMS, B5_CORE_OPENINGS } from '../../data/tower_a/b5_sca2';
 import { TRENCH, TRENCH_VOIDS, COND_PIT, COND_PITS, ELEV_PIT, GRADE_BEAM } from '../../data/tower_a/b6_sca1';
@@ -32,10 +33,12 @@ interface Beam { x0: number; z0: number; x1: number; z1: number; size: string; t
 
 export const EL = {
   slabTop: 242, slabT: 0.5, basePlateExt: 240 + 0.67, basePlateCore: 241.0, storeyTop: 264,
-  b5BeamTop: 242 + 13 + 2 / 12, b5SlabT: 4.5 / 12, b5SlabOverBeam: 4 / 12, wallSlabT: 11 / 12, cover: 2 / 12,
+  b5BeamTop: 242 + 13.5 - 4.5 / 12, b5SlabT: 4.5 / 12, b5SlabOverBeam: 4.5 / 12, wallSlabT: 11 / 12, cover: 2 / 12,
 };
 const SRC_RVT = 'S-A-1/S-A-2/S-A-3 (user Revit) via data/tower_a/b6b5_rvt.json';
-const HIDDEN = { faces: 0, occluder: false, collide: false } as const;   // steel cast in concrete: built, not drawn or traced
+const HIDDEN = { faces: 0, occluder: false, collide: false } as const;
+/** the sheets label beam tops 4" under a 4 1/2" slab; the user (v2.0.6): beam tops meet the slab's underside -> labels drop 1/2" */
+const LABEL_TO_UNDERSIDE = 0.5 / 12;   // steel cast in concrete: built, not drawn or traced
 const WALL_IN = 103.583 - 2.2495 / 2;     // inner face of the exterior wall (perimeter column inner face)
 
 export interface BuildReport { columns: number; footings: number; beams: number; braces: number; slabPanels: number; extended: number; notes: string[] }
@@ -67,9 +70,9 @@ export function buildTowerA_B6B5(w: World, ter: Terrain, upper?: { slabs: { r: R
     ...data.b5_beams.filter(inTower).map(b0 => {
       const b = STRAY(b0) ? { ...b0, top_rel: null } : b0;
       const at = areaTop((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2);
-      return { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, size: b.size!, top: 242 + (b.top_rel ?? (at != null ? at - EL.b5SlabOverBeam : EL.b5BeamTop - 242)), src: SRC_RVT + ' B5 beam ' + b.size + (b.top_rel != null ? '' : at != null ? ` (top from its slab area's labels, +${(at * 12 - 4) / 12})` : ' (note 1: +13\'-2")') };
+      return { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, size: b.size!, top: 242 + (b.top_rel != null ? b.top_rel - LABEL_TO_UNDERSIDE : at != null ? at - EL.b5SlabOverBeam : EL.b5BeamTop - 242), src: SRC_RVT + ' B5 beam ' + b.size + (b.top_rel != null ? ' (label less 1/2": top at the slab underside)' : at != null ? ' (top at its slab area\'s underside)' : ' (note 1, top at the slab underside)') };
     }),
-    ...B5_EXTRA_BEAMS.map(b => ({ x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, size: b.size, top: 242 + b.top_rel, src: b.src })),
+    ...B5_EXTRA_BEAMS.map(b => ({ x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, size: b.size, top: 242 + b.top_rel - LABEL_TO_UNDERSIDE, src: b.src })),
   ], [[77.0, -102.46, 89.5, -94.6]]);   // stair J-4 well (A-A-18 El 253)
   const sh = (b: Beam) => shapeFt(b.size);
   const encW = (b: Beam) => Math.max(sh(b).bf + 2 * EL.cover, 1.0);
@@ -181,7 +184,7 @@ export function buildTowerA_B6B5(w: World, ter: Terrain, upper?: { slabs: { r: R
         if (Math.abs(line - e0) < 0.1 || Math.abs(line - e1) < 0.1) top = Math.max(top, R.top);                    // on its edge
         else if (line > e0 && line < e1 && mx >= x0 - 0.01 && mx <= x1 + 0.01 && mz >= z0 - 0.01 && mz <= z1 + 0.01) {
           const under = R.top - EL.b5SlabT;
-          top = Math.max(top, under >= b.top - 0.5 / 12 - 0.01 ? under : b.top + EL.b5SlabOverBeam);              // under it / through it
+          top = Math.max(top, b.top <= under + 0.01 ? under : b.top <= R.top + 0.01 ? R.top : b.top + EL.b5SlabOverBeam);   // under it / in it / through it
         }
       }
       if (!isFinite(top)) top = b.top + EL.cover;
@@ -319,7 +322,6 @@ export function buildTowerA_B6B5(w: World, ter: Terrain, upper?: { slabs: { r: R
   };
 
   // ================================================================ columns: base -> (hidden in concrete) -> B6 -> B5 slab -> El 264
-  const strictlyIn = (c: Col, r: R4) => c.x > r[0] + 0.01 && c.x < r[2] - 0.01 && c.z > r[1] + 0.01 && c.z < r[3] - 0.01;
   const footingOf = (c: Col) => data.footings.find(f => Math.abs(f.x - c.x) < f.sx / 2 && Math.abs(f.z - c.z) < f.sz / 2);
   const PIT_LEVEL = 228;   // footings this deep carry their column straight from the footing (elevator pit floor)
   for (const c of cols) {
@@ -328,17 +330,8 @@ export function buildTowerA_B6B5(w: World, ter: Terrain, upper?: { slabs: { r: R
     const plateTop = pitCol ? f!.top! + 1 / 3 : c.kind === 'perimeter' ? EL.basePlateExt : EL.basePlateCore;
     const vis = ELEV_PIT.colInPit.includes(c.id) ? ELEV_PIT.floorTop : EL.slabTop;
     w.solid({ ...boxMinMax([c.x - c.sx / 2, Y(plateTop), c.z - c.sz / 2], [c.x + c.sx / 2, Y(vis), c.z + c.sz / 2]), mat: 'steel_primer', ...HIDDEN, src: SRC_RVT + ` col ${c.id} (cast in the concrete below the floor)`, tag: `col:${c.kind}:${c.id}:cast` });
-    const cuts: [number, number][] = vis < EL.slabTop ? [[EL.slabTop, EL.slabTop]] : [];   // a column rising out of a pit: its run splits at the floor
-    for (const p of [...slabs, ...(upper?.slabs ?? [])]) if (strictlyIn(c, p.r)) cuts.push([p.top - p.t, p.top]);
-    cuts.sort((a, b) => a[0] - b[0]);
-    let y0 = vis;
-    const runs: [number, number][] = [];
-    for (const [a, b] of cuts) { if (a > y0) runs.push([y0, a]); y0 = Math.max(y0, b); }
-    if (colTop - y0 > 0.01) runs.push([y0, colTop]);
-    runs.forEach(([a, b], i) => {
-      const faces = FACE.SIDES | (i === runs.length - 1 ? FACE.PY : 0);
-      w.solid({ ...boxMinMax([c.x - c.sx / 2, Y(a), c.z - c.sz / 2], [c.x + c.sx / 2, Y(b), c.z + c.sz / 2]), mat: 'steel_primer', faces, src: SRC_RVT + ` col ${c.id}`, tag: `col:${c.kind}:${c.id}` });
-    });
+    // one unbroken member from the floor (or the pit) to the top: slabs and casings are cut round it (the user, v2.0.6)
+    buildColumn(w, c, vis, colTop, SRC_RVT + ` col ${c.id}`, `col:${c.kind}:${c.id}`);
   }
   for (const p of posts) {
     const r = p.sx / 2;   // 3 1/2" std pipe: 4.0" OD (drawn square until a round-section generator exists)
@@ -411,7 +404,7 @@ export function buildTowerA_B6B5(w: World, ter: Terrain, upper?: { slabs: { r: R
   let nPanels = 0;
   for (const p of slabs) {
     let rects: R4[] = [p.r];
-    for (const c of cols) if (!strictlyIn(c, p.r)) rects = rects.flatMap(q => subRect(q, fp(c)));
+    for (const c of cols) rects = rects.flatMap(q => subRect(q, fp(c)));
     for (const q of B5_CORE_OPENINGS) rects = rects.flatMap(r => subRect(r, q.r));
     if (p.r[0] < -WALL_IN + 0.01) for (const cut of braceCuts(p.top - p.t, p.top)) rects = rects.flatMap(q => subRect(q, cut));
     for (const k of casingsB5) if (k.y1 > p.top - p.t + 0.01 && k.y0 < p.top - 0.01) rects = rects.flatMap(q => subRect(q, k.r));
