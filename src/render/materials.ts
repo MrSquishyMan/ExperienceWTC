@@ -8,6 +8,7 @@ import type { TexOut } from './texgen';
 import { MATS, type MatDef } from './mat_defs';
 import type { MatLight } from '../light/prepare';
 import texWorkerSrc from 'worker:./tex_worker.ts';
+import { startWorker } from '../core/worker';
 
 export class MaterialLib {
   readonly exposure = uniform(0.05);
@@ -20,11 +21,10 @@ export class MaterialLib {
 
   /** generate every material's textures in worker threads */
   async load(size: number, threads: number, progress: (f: number, label: string) => void): Promise<void> {
-    const url = URL.createObjectURL(new Blob([texWorkerSrc], { type: 'text/javascript' }));
     const jobs = MATS.filter(m => m.kind);
     let done = 0, next = 0;
     const run = async () => {
-      const w = new Worker(url);
+      const w = startWorker(texWorkerSrc);
       while (next < jobs.length) {
         const m = jobs[next++];
         const out: TexOut = await new Promise((res, rej) => { w.onmessage = e => res(e.data); w.onerror = e => rej(new Error(e.message)); w.postMessage({ kind: m.kind, size, seed: hashStr(m.id) }); });

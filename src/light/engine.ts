@@ -11,6 +11,7 @@ import { KERNEL_WGSL } from './kernel.wgsl';
 import { CpuKernel, resolveCpu } from './kernel_cpu';
 import type { World, WorldEvent } from '../world/world';
 import workerSrc from 'worker:./cpu_worker.ts';
+import { startWorker, type WorkerLike } from '../core/worker';
 
 /** first GPU batch (texels); then sized to ~6 ms of GPU time */
 const BATCH_START = 16384;
@@ -211,7 +212,7 @@ export class CpuLight implements LightEngine {
   lightTex: THREE.DataTexture; dirTex: THREE.DataTexture;
   stats: LightStats;
   ready = false;
-  private workers: Worker[] = [];
+  private workers: WorkerLike[] = [];
   private ranges: [number, number][] = [];
   private K: CpuKernel;
   private outL: Float32Array; private outD: Uint8Array; private half: Uint16Array;
@@ -237,10 +238,9 @@ export class CpuLight implements LightEngine {
   }
 
   async init(): Promise<void> {
-    const url = URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }));
     const uni = makeUni(this.ls, 0, 1);
     const flags = await Promise.all(this.ranges.map((r, i) => new Promise<Uint32Array>((res, rej) => {
-      const w = new Worker(url); this.workers.push(w);
+      const w = startWorker(workerSrc); this.workers.push(w);
       w.onerror = e => rej(new Error('light worker: ' + e.message));
       w.onmessage = (m: MessageEvent) => { if (m.data.kind === 'valid') res(m.data.flags as Uint32Array); };
       w.postMessage({ kind: 'init', id: i, su: this.ls.buf, uni, texFace: this.ls.texFace, dyn: this.dyn, t0: r[0], t1: r[1] });
