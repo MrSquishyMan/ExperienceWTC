@@ -31,4 +31,7 @@ fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 const out = path.join(root, 'dist', `wtc_v${pkg.version}.html`);
 fs.writeFileSync(out, html);
 fs.copyFileSync(out, path.join(root, 'dist', 'index.html'));
+// the playable build kept in the repository (the user downloads it from GitHub and opens it in Chrome): one file, overwritten
+fs.mkdirSync(path.join(root, 'release'), { recursive: true });
+fs.copyFileSync(out, path.join(root, 'release', 'WTC1.html'));
 console.log(`built ${path.relative(root, out)}  ${(html.length / 1048576).toFixed(2)} MB  ${Date.now() - t0} ms`);

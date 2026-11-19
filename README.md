@@ -1,5 +1,7 @@
 # wtc82_prototype
 
+**To view the project:** download [`release/WTC1.html`](release/WTC1.html) (on GitHub: open the file, then *Download raw file*) and open it in **Chrome or Edge** (WebGPU; other browsers fall back to WebGL2 and the CPU light engine). It is one self-contained file, works offline from disk, and is rebuilt every round. Click the view to walk; `H` shows the controls.
+
 A walkable reconstruction of 1 World Trade Center (North Tower), September 11, 2001, 8:00 AM.
 Start with `PROCESS.md`, then `HANDOFF.md`. The old project, text only, is in `legacy/` for reference.
 
