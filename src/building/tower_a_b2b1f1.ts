@@ -47,8 +47,8 @@ export function buildTowerA_B2B1F1(w: World, colTop: number) {
   for (const s of STAIRS) {
     // flights stand clear of the casings of the trimmers round the well (8-AB4: 2" round the steel, 1'-0" min. wide): 9" in
     const IN = 0.75, well = s.name === 'B' ? STAIR_B_WELL : STAIR_J4_WELL;
-    const room: R4 = s.name === 'B' ? [well[0] + IN, well[1] + IN, well[2] - IN, s.room[3]] : [s.room[0], well[1], well[2] - IN, well[3] - IN];
-    const wellStart = s.name === 'B' ? well[3] - IN : well[0] + IN;
+    const room: R4 = s.name === 'B' ? [well[0] + IN, well[1] + IN, well[2] - IN, s.room[3]] : [well[0] + 0.05, well[1] + 0.05, well[2] - 0.05, well[3] - 0.05];   // J-4: inside its enclosure's walls (A-A-8)
+    const wellStart = s.name === 'B' ? well[3] - IN : well[0] + 0.6;   // J-4: the stringers' feet clear the enclosure wall
     const r = buildStair(w, { ...s, room }, wellStart);
     notes.push(`stair ${s.name}: El ${s.floors[0]} to ${s.floors[s.floors.length - 1]}, ${r.flights} flights, risers per storey ${r.risers.join(' / ')}`);
   }

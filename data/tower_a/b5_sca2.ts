@@ -64,6 +64,6 @@ export const B5_CORE_OPENINGS: { r: [number, number, number, number]; src: strin
   { r: [-65.2, 25.6, -54.8, 39.0], src: 'SCA-2: opening (X) by 901 / 1001' },
   { r: [-13.4, -3.4, -3.7, 6.2], src: 'elevator hoistway over the pit (8-AB4-4.1; SCA-3 / SCA-2 X)' },
   { r: [8.0, 0.0, 19.6, 9.6], src: 'SCA-2: opening (X) by 804 / 805 (APPROXIMATE)' },
-  { r: [77.0, -102.46, 89.5, -94.6], src: 'stair J-4 well through the NE corner slab (A-A-18 El 253)' },
+  { r: [77.03, -101.89, 89.33, -94.08], src: 'stair J-4 well through the NE corner slab (A-A-18 El 253)' },
 ];
 

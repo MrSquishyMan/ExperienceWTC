@@ -6,7 +6,8 @@ import type { R4 } from '../../src/gen/plan';
 
 /** stair wells (flights + intermediate landing; the floor landing stays slab) */
 export const STAIR_B_WELL: R4 = [3.6, -22.6, 14.0, -12.2];
-export const STAIR_J4_WELL: R4 = [77.0, -102.46, 89.5, -94.6];
+/** the stair enclosure's inner faces on A-A-8 (the user's Revit, v2.0.7) */
+export const STAIR_J4_WELL: R4 = [77.03, -101.89, 89.33, -94.08];
 
 const HOIST = 'core hoistway (elevator pits PE / CE in these bays on A-A-13 at El 274), box X on the concrete plan';
 const COMMON_CORE: { r: R4; src: string }[] = [
@@ -50,7 +51,7 @@ export const STAIRS = [
     src: 'A-A-13 "Cellar Stair B" (core, between 605 / 705 and 606 / 706), registered; SCA-5 / SCA-7 / SCA-9 openings; 10\'-0" storeys, 16 risers. The flight from El 294 to Floor 1 (16\'-0") is laid out differently: with the Floor 1 work',
   },
   {
-    name: 'J-4', axis: 'x' as const, room: [70.5, -102.46, 89.5, -94.6] as R4, floorEnd: 'min' as const, upFlight: 'lo' as const,
+    name: 'J-4', axis: 'x' as const, room: [77.03, -101.89, 89.33, -94.08] as R4, floorEnd: 'min' as const, upFlight: 'lo' as const,
     landingDepth: 4.2, floors: [242, 253, 264, 274, 284, 294],
     src: 'A-A-18 Stair J-4: plans El 242..294 and section A-A (11\'-0" storeys 17 risers below El 264, 10\'-0" storeys 16 risers above); the run from El 294 to Floor 1 (landing El 300\'-5") with the Floor 1 work',
   },

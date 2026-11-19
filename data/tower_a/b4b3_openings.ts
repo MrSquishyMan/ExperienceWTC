@@ -33,7 +33,7 @@ export const B4 = {
     // west A.C. shafts (SCA-4 "194'-7 1/2"", "143'-1"", "82'-11"", "63'-7"")
     { r: [-90.6, -39.5, -66.54, -20.7] as R4, src: 'SCA-4: A.C. shaft N (6" curb El +0\'-8")', curb: CURB },
     { r: [-90.6, 20.67, -66.54, 40.0] as R4, src: 'SCA-4: A.C. shaft S (6" curb El +0\'-8")', curb: CURB },
-    { r: [77.0, -102.46, 89.5, -94.6] as R4, src: 'stair J-4 well (A-A-18)' },
+    { r: [77.03, -101.89, 89.33, -94.08] as R4, src: 'stair J-4 well (A-A-18)' },
   ] as { r: R4; src: string; curb?: { w: number; h: number } }[],
   /** slots along the exterior walls (SCA-4, X with 6" curbs), as [wall, bay start, bay end, depth]; the bay's ends are the columns' faces */
   slots: [
@@ -69,6 +69,6 @@ export const B3 = {
     { r: [-22, 23, -4.2, 37.7], src: SCA5 + ' (by 903 / 904)' }, { r: [3.8, 32.4, 13.6, 38], src: SCA5 }, { r: [14, 23.8, 23.5, 38.3], src: SCA5 + ' (by 905 / 906)' },
     { r: [-19.8, 37.7, -6.2, 43.08], src: SCA5 }, { r: [4.2, 37.6, 8.3, 43.08], src: SCA5 }, { r: [39.8, 38.5, 44, 43.08], src: SCA5 }, { r: [60.2, 38.5, 64.4, 43.08], src: SCA5 },
     { r: [-13.4, -3.4, -3.7, 6.2], src: 'elevator hoistway (the car from the B6 pit, 8-AB4-4.1) carried up: ASSUMED, not marked on SCA-5' },
-    { r: [77.0, -102.46, 89.5, -94.6], src: 'stair J-4 well (A-A-18)' },
+    { r: [77.03, -101.89, 89.33, -94.08], src: 'stair J-4 well (A-A-18)' },
   ] as { r: R4; src: string }[],
 };

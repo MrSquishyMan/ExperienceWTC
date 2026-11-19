@@ -253,4 +253,6 @@ Tags:
 64. **[T] No z-fighting**: no two built faces may be coplanar, face the same way and share area (checked in `qa/checks.ts`).
 65. **Scans: repetition before tracing** (the user, v2.0.6). A level drawn only as a scan takes the framing of the clean sheets above / below where the scan confirms it, and in doubt; members only the scan shows are taken only when unmistakably drawn. Annotation (dimension, leader, grid) lines are never members.
 66. **Level of detail** (the user, v2.0.6): aim at 50–60% of real (geometry and texture) through each zone's passes and 80% at its final structural pass.
+67. **The user's Revit sheets come as vector PDF (DXF = the same geometry).** Read them by line class: 1.296 pt cut outlines, 0.864 pt steel, 0.24 pt hatches (dark = masonry, mid-grey = concrete), 0.36 pt overhead / hidden. Register on the steel columns (`rvt_plan.py`); a hatched enclosed region is solid, an unhatched one is a void.
+68. **Walls rise to the structure over them**: from the floor to the underside of the slab or beam casing above each piece, never through it.
 

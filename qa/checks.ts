@@ -43,6 +43,7 @@ const EMBED: [RegExp, RegExp, string][] = [
   [/^brace:/, /^col:perimeter/, 'a brace\'s square-cut end runs into the box column it is welded to'],
   [/^brace:/, /^strut:/, 'brace, strut and column meet at one work point (the gusset)'],
   [/^brace:/, /^brace:/, 'two braces meet inside the column at their crossing'],
+  [/^(brace|strut):/, /^wall:/, 'the diagonals and struts are built round with CMU (the user, v2.0.4)'],
   [/^stair:.*stringer/, /^(stair:|slab:|casing:|b6:)/, 'a stringer seated on the slab edge / framed into its landing (square-cut end)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
@@ -90,6 +91,7 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
       list.sort((p, q) => p.r[0] - q.r[0]);
       for (let i = 0; i < list.length; i++) for (let j2 = i + 1; j2 < list.length; j2++) {
         const p = list[i], q = list[j2]; if (q.r[0] >= p.r[2] - 1e-3) break;
+        if (embedded(p.tag, q.tag)) continue;   // an embedded joint (EMBED): one member lies in the other
         if (Math.min(p.r[3], q.r[3]) - Math.max(p.r[1], q.r[1]) > 1e-3 && Math.min(p.r[2], q.r[2]) - Math.max(p.r[0], q.r[0]) > 1e-3) {
           n++; if (!first) first = `${p.tag} / ${q.tag}`;
           if ((globalThis as { OVL?: boolean }).OVL) console.log('  zfight', p.tag, '|', q.tag, JSON.stringify(p.r.map(x => +x.toFixed(2))));

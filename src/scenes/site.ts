@@ -11,6 +11,7 @@ import { yOf } from '../core/units';
 import { buildTowerA_B6B5, type BuildReport } from '../building/tower_a_b6b5';
 import { buildTowerA_B4B3 } from '../building/tower_a_b4b3';
 import { buildTowerA_B2B1F1 } from '../building/tower_a_b2b1f1';
+import { buildTowerA_B6B5_arch } from '../building/tower_a_b6b5_arch';
 
 export const ROCK_TOP_EL = 252;     // ASSUMED
 export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
@@ -32,6 +33,7 @@ export function buildSite(): { world: World; report: BuildReport } {
   const up2 = buildTowerA_B2B1F1(w, COL_TOP);
   const report = buildTowerA_B6B5(w, ter, { slabs: [...up.slabs, ...up2.slabs], top: COL_TOP });
   report.notes.push(...up.notes, ...up2.notes);
+  report.notes.push(...buildTowerA_B6B5_arch(w).notes);   // after the structure: walls rise to it
   ter.build(w, { fill: 'fill', rock: 'rock' });
   w.sky = makeSky();
   w.exposure = 0.002;

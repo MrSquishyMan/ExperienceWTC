@@ -73,7 +73,7 @@ export function buildTowerA_B6B5(w: World, ter: Terrain, upper?: { slabs: { r: R
       return { x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, size: b.size!, top: 242 + (b.top_rel != null ? b.top_rel - LABEL_TO_UNDERSIDE : at != null ? at - EL.b5SlabOverBeam : EL.b5BeamTop - 242), src: SRC_RVT + ' B5 beam ' + b.size + (b.top_rel != null ? ' (label less 1/2": top at the slab underside)' : at != null ? ' (top at its slab area\'s underside)' : ' (note 1, top at the slab underside)') };
     }),
     ...B5_EXTRA_BEAMS.map(b => ({ x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1, size: b.size, top: 242 + b.top_rel - LABEL_TO_UNDERSIDE, src: b.src })),
-  ], [[77.0, -102.46, 89.5, -94.6]]);   // stair J-4 well (A-A-18 El 253)
+  ], [[77.03, -101.89, 89.33, -94.08]]);   // stair J-4 well (A-A-18 El 253)
   const sh = (b: Beam) => shapeFt(b.size);
   const encW = (b: Beam) => Math.max(sh(b).bf + 2 * EL.cover, 1.0);
   const encBot = (b: Beam) => b.top - sh(b).d - EL.cover;
