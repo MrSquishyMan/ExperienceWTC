@@ -174,11 +174,25 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 
 Open items (to read or confirm): strut H / F sections and the corner channels (Book 1, 1-A2-45..55); the grade beam's corners (8-AB4-2.6 K1–K5, top El 243'-6"); base plate and grillage schedules (SA-151/152); footing bottoms (R-72); concrete fireproofing of columns 501 / 508 / 1001 / 1008 (8-AB4-2.2 C-C) and of WF columns at beam joints (8-AB4-22); small B5 openings in the core; the SE trench head's line (taken as the SW one's, "48'-0""); the excavation / slurry wall (the user is drawing it); whether beam tops should sit a slab thickness under the slab (the user) where the sheets label them 4" under (+13'-2" under +13'-6").
 
+### 6f. Tower A B5 .. B1 Architectural: walls (v2.0.8)
+
+`src/building/tower_a_arch.ts`, data `data/tower_a/arch_walls.json`, tools `tools/plans/scan_walls.py` + `tools/plans/arch_levels.py` (rerun: `python3 tools/plans/arch_levels.py <refs dir> [overlay dir]`; A-A-9 is read from a half-size copy, `/tmp/aa9_half.png`, made from the TIF).
+
+- **Sources (originals, registered on the perimeter ring with `register_auto.py ... ring 4 9`):** B5 A-A-9 (Upper Mech. Equip. Room, El 253), B4 A-A-10 (El 264), B3 A-A-12 (El 274), B2 A-A-14 (El 284), B1 A-A-16 (Service Level, El 294). Fits are in `arch_levels.py`.
+- **Reading:** walls are the heavy strokes. Ink is closed across a double line (~2"), opened with a ~5" square (thin lines, lettering, hatching and shaft X's drop out), and the columns are cleared. What is left is cut into rectangles: pieces ≥ 3 ft become walls, and their thickness snaps to the A-A-8 set (3", 4", 6", 8", 12", 16"). At 1/16" a pixel is about 2", so finer thicknesses can't be read. A B6 wall from the user's Revit A-A-8 is repeated exactly wherever a sheet inks it ("rep"). Collinear walls are joined where the sheet inks the gap, and an un-inked gap (a door) stays open. Ends stopping within 1'-3" of a wall or column are carried to it.
+- **Built:** CMU walls from each floor (or a curb) to the underside of the structure over them (the floor above's slab or a casing). With nothing over them (a shaft, an opening) they rise to the floor above's top, where that level's walls carry on. They are cut round the columns, posts and stair rooms B / J-4. B5 is a mezzanine in B6's double-height room: its walls are only those standing ≥ 90% on a B5 slab. B6's full-height walls pass through it and cut any B5 wall that duplicates them.
+- **Known limits (to fix in review):**
+  - The core is read at 1/16" off the floor plans. The 1/4" core plans (A-A-11 B4/B5/B6, A-A-13 B3, A-A-15 B2, A-A-17 B1) are not registered yet: `register_core.py`'s box sizes are too small at that scale.
+  - A few short pieces around the core's elevator pits and intermediate columns may be pit outlines or column fireproofing, not walls.
+  - Wall lines along a sheet's long thin strokes (slab edges, B5's guard line) can pass the reading if heavily drawn.
+  - All walls are CMU: concrete walls are not told apart yet.
+  - Doors, louvers, pads and rough-ins are not built: door gaps are left open.
+
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.7** (B6/B5 walls off A-A-8); doors, louvers, pads, rough-ins as the user's Revit model gains them (A-A-8 / A-A-9); the open items in §6a–6c; the excavation / slurry wall from the user's drawing; beam sizes of §6c from the scan labels.
+1. **The user reviews v2.0.8** (B5..B1 walls off the original floor plans, §6f; B6/B5 walls off A-A-8, §6e). **Next: elevators** (the user, v2.0.8): hoistways, pits, cars, machine rooms, B6..B1. Then doors and wall refinement off the 1/4" core plans; doors, louvers, pads, rough-ins as the user's Revit model gains them (A-A-8 / A-A-9); the open items in §6a–6c; the excavation / slurry wall from the user's drawing; beam sizes of §6c from the scan labels.
 2. **B6 / B5 Architectural & Elevator** (the user, v2.0.4: begin after B4): walls (CMU round the diagonals — the user), doors, pads, stairs, elevator pit / hoistway, louvers; wall thicknesses from the user's Revit layout of B6 if it can be exported (IFC / DWG / PDF), else A-A-8 / A-A-9 / A-A-18.
 2. B6 / B5: Architectural & Elevator → Mechanical & Plumbing → Electrical; then B4 … 7th (Zone Sub-thru-7), then Zones I, II, III.
 3. Engine: once in a full QA run (v2.0.3) the GPU 'no light without a source' check left 6.5e-7 fc after switching every circuit off (a batch in flight when the circuits switch, most likely); passes on re-run — to find. The GPU engine runs 6–9% above the CPU engine on the lab partition face over 80 sweeps although the kernels agree texel for texel (a batching / cap-schedule bias to find; the QA tolerance is 10% until then). QA views are taken with SwiftShader at a 1-ft texel; check the slab's texture at grazing angles on real hardware (moiré in the offscreen shots).
@@ -199,4 +213,4 @@ Open items (to read or confirm): strut H / F sections and the corner channels (B
 - **v2.0.7 (2026-11-19), B6 + B5 Architectural: walls:** the user sent A-A-8 (their Revit layout, PDF + DXF). Walls and column encasement read off the vectors (registration exact: same grid as the structural model), built CMU / concrete from the B6 slab to the structure over each piece; stair J-4 fitted to its enclosure.
 - **2026-11-19, delivery:** the published artifact stopped loading as the project grew (the user). The playable build is now committed as `release/WTC1.html` (written by `tools/build.mjs`, one file overwritten each round), downloaded from GitHub and opened from disk in Chrome / Edge (checked: loads from file:// with the WebGPU engine). No more artifact publishing.
 - **2026-11-19, workers blocked:** opened in the chat's file preview the build failed ("Failed to construct 'Worker' ... blob-request://"): sandboxed previews block blob: workers. `src/core/worker.ts` `startWorker()` now falls back to running the worker code on the page thread (same messages, asynchronous) — checked with Worker blocked: the lab (GPU and CPU light) and the site both load. Downloaded and opened from disk, real workers are used.
-
+- **v2.0.8 (2026-11-19), B5 .. B1 Architectural: walls:** the user: "for B1 through B6, implement the architectural layouts; elevators will be the next thing; a-a-8.dxf has dimension lines on various walls". Wall thicknesses on A-A-8 (3", 6", 1'-0", 1'-4" …) taken as the snapping set; walls read off the original floor plans A-A-9 / 10 / 12 / 14 / 16 (§6f), the B6 Revit walls repeated where inked; built in CMU from each floor to the structure over it.

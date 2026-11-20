@@ -256,4 +256,4 @@ Tags:
 67. **The user's Revit sheets come as vector PDF (DXF = the same geometry).** Read them by line class: 1.296 pt cut outlines, 0.864 pt steel, 0.24 pt hatches (dark = masonry, mid-grey = concrete), 0.36 pt overhead / hidden. Register on the steel columns (`rvt_plan.py`); a hatched enclosed region is solid, an unhatched one is a void.
 68. **Walls rise to the structure over them**: from the floor to the underside of the slab or beam casing above each piece, never through it.
 69. **Delivery: `release/WTC1.html`** is rebuilt and committed every round (the user downloads it from GitHub); artifacts are not published any more.
-
+70. **Walls off a scan:** heavy strokes only (a wall is ≥ ~5" of ink and ≥ 3 ft long once the columns are cleared). Thickness snaps to the set the user dimensioned (A-A-8: 3", 4", 6", 8", 12", 16"). A gap the sheet inks is wall; an un-inked gap is a door or opening and stays open. A wall the user's Revit already gives is repeated, not re-read.
