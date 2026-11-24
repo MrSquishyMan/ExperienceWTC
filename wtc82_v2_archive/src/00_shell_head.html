@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>WTC 2001 · v2</title>
+<style>:root{--bg:#0b0c0e;--fg:#ebe7dd;--mut:#9a968c;--ac:#d8b46a}*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
+#compass{position:fixed;top:12px;right:12px;width:74px;height:74px;pointer-events:none;z-index:5}#compass svg{width:100%;height:100%}
+#clock{font:600 24px ui-monospace,monospace;text-shadow:0 1px 4px #000}#clock small{display:block;font:11px system-ui;color:#d9d4c5}#clock #date{font:600 11.5px system-ui;color:#eeeae0;margin-top:1px}
+#hint{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:#d9d4c5;text-shadow:0 1px 3px #000;pointer-events:none;z-index:2}
+#xh{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,.7);pointer-events:none;z-index:2}
+#tip{position:fixed;left:50%;top:calc(50% + 22px);transform:translateX(-50%);padding:3px 10px;background:rgba(0,0,0,.4);border-radius:3px;font:500 12px system-ui;opacity:0;pointer-events:none;z-index:3;transition:opacity .15s}
+#err{position:fixed;left:8px;bottom:30px;color:#f88;font:11px ui-monospace,monospace;z-index:9;pointer-events:none;white-space:pre}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;background:rgba(8,9,11,.93);z-index:5;cursor:pointer}
+.ov h1{font:600 22px Georgia,serif;margin:0 0 8px;letter-spacing:.04em}.ov p{max-width:560px;color:var(--mut);margin:6px 0}
+#touch{position:fixed;inset:0;z-index:4;pointer-events:none;display:none}
+#tstick{position:absolute;display:none;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.3)}
+#tknob{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.4)}
+#tbtns{position:absolute;right:14px;bottom:22px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+#touch button{width:86px;height:46px;border-radius:23px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#ebe7dd;font:600 13px system-ui;letter-spacing:.04em;touch-action:none;user-select:none;-webkit-user-select:none}
+#touch button.on{background:rgba(216,180,106,.55)}
+</style></head><body>
+<canvas id="c"></canvas><div id="xh"></div><div id="tip"></div><div id="err"></div>
+<div id="compass"><svg viewBox="-50 -50 100 100"><circle r="46" fill="rgba(10,12,16,.45)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><g id="dial"><g fill="#fff" font-family="system-ui" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="central"><text y="-31" fill="#ff5a4a">N</text><text x="31">E</text><text y="31">S</text><text x="-31">W</text></g><g stroke="rgba(255,255,255,.6)" stroke-width="1.5"><line x1="22" y1="-22" x2="26" y2="-26"/><line x1="22" y1="22" x2="26" y2="26"/><line x1="-22" y1="22" x2="-26" y2="26"/><line x1="-22" y1="-22" x2="-26" y2="-26"/></g></g><path d="M0,-47 L-5,-39 L5,-39 Z" fill="#fff"/></svg></div>
+<div id="hud"><div id="clock">08:00:00<small id="date">Tuesday, September 11, 2001</small><small id="loc"></small></div></div>
+<div id="hint">WASD move · mouse look · click use · Shift (hold) sprint / stand up · Ctrl crouch on/off · Space jump · G god mode · V aerial view · 1 street doors · 2 plaza doors · 3 fire command · 7 sky lobby 78 · 8 floor 82 · 9 roof stair</div>
+<div class="ov" id="intro"><h1>World Trade Center · September 11, 2001</h1><p>v2 rebuild — engine and floor 82.</p><p>Click to begin.</p></div>
+<div id="touch"><div id="tstick"><div id="tknob"></div></div><div id="tbtns"><button data-k="KeyE">USE</button><button data-k="Space">JUMP</button><button data-k="ShiftLeft">SPRINT</button><button data-k="ControlLeft" data-t="1">CROUCH</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";

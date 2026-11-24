@@ -1,0 +1,12 @@
+[{"name":"a_pull","set":{"x":1.25,"y":1010,"z":19.6,"yaw":-1.57,"pit":-0.35,"god":false}},
+ {"name":"b_warden","set":{"x":-6.5,"y":1010,"z":-12.6,"yaw":0,"pit":-0.12,"god":false}},
+ {"name":"c_strobe","set":{"x":25.97,"y":1010,"z":-9.6,"yaw":3.14,"pit":0.3,"god":false}},
+ {"name":"d_men","set":{"x":-27.5,"y":1010,"z":11.5,"yaw":-1.46,"pit":0.3,"god":false}},
+ {"name":"e_riser","set":{"x":-5.4,"y":1010,"z":-30.5,"yaw":0.42,"pit":-0.08,"god":false}},
+ {"name":"f_atc","set":{"x":-7.2,"y":1010,"z":-32,"yaw":1.57,"pit":-0.05,"god":false}},
+ {"name":"g_tsc","set":{"x":-7.5,"y":1010,"z":-30.8,"yaw":2.9,"pit":0,"god":false}},
+ {"name":"h_fdph","set":{"x":8.7,"y":1010,"z":21.2,"yaw":3.14,"pit":-0.1,"god":false}},
+ {"name":"i_tfa","set":{"x":6.8,"y":1010,"z":-59.8,"yaw":1.57,"pit":-0.05,"god":false}},
+ {"name":"j_lobby","set":{"x":53.5,"y":1010,"z":16,"yaw":0,"pit":0.9,"god":false}},
+ {"name":"k_office","set":{"x":-40,"y":1010,"z":-62,"yaw":0.6,"pit":0.55,"god":false}},
+ {"name":"l_column","set":{"x":96.5,"y":1010,"z":-33.4,"yaw":-1.57,"pit":0.15,"god":false}}]

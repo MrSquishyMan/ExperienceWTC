@@ -1,0 +1,5 @@
+[{"name":"a_fa_west","frames":40,"set":{"x":-4.5,"y":1027.3,"z":-28.4,"yaw":1.5708,"pit":-0.12,"god":true}},
+ {"name":"b_fa_north","frames":20,"set":{"x":-9.8,"y":1027.6,"z":-26.75,"yaw":-0.62,"pit":-0.05,"god":true}},
+ {"name":"c_corr_door","frames":20,"set":{"x":1.5,"y":1022,"z":-28.6,"yaw":1.5708,"pit":-0.1,"god":false}},
+ {"name":"d_sprink","frames":20,"set":{"x":-4.6,"y":1027.3,"z":-31.2,"yaw":0.84,"pit":-0.2,"god":true}},
+ {"name":"e_fa_back","frames":20,"set":{"x":-6.2,"y":1026.0,"z":-27.0,"yaw":1.2,"pit":0.05,"god":true}}]

@@ -1,0 +1,6 @@
+[{"name":"office82","set":{"x":-40,"y":1010,"z":-70,"yaw":0.6,"pit":0.05,"god":false}},
+ {"name":"office82b","set":{"x":40,"y":1010,"z":75,"yaw":2.4,"pit":0.0,"god":false}},
+ {"name":"stairB82","set":{"x":8,"y":1010,"z":23,"yaw":0,"pit":-0.15,"god":false}},
+ {"name":"blank83","set":{"x":-50,"y":1022,"z":-70,"yaw":0.6,"pit":0.15,"god":false}},
+ {"name":"restroom82","set":{"x":-27,"y":1010,"z":10,"yaw":3.14,"pit":0.0,"god":false}},
+ {"name":"plenum82","set":{"x":-40,"y":1010,"z":-32,"yaw":1.57,"pit":0.1,"god":false}}]

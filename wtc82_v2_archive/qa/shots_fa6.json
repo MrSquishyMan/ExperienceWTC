@@ -1,0 +1,9 @@
+[{"name":"a_pullN","set":{"x":73.14,"y":998,"z":-38.6,"yaw":1.57,"pit":0,"god":false},"frames":1},
+ {"name":"b_pulled","set":{"x":1.95,"y":1010,"z":19.6,"yaw":-1.57,"pit":-0.95,"god":false},"frames":2},
+ {"name":"c_strobe","set":{"x":25.2,"y":1010,"z":-8.7,"yaw":-2.69,"pit":0.62,"god":false},"frames":1},
+ {"name":"d_spk","set":{"x":11.8,"y":1010,"z":-9.6,"yaw":0,"pit":1.15,"god":false},"frames":1},
+ {"name":"e_det","set":{"x":7.6,"y":1010,"z":4.2,"yaw":0.3,"pit":1.1,"god":false},"frames":1},
+ {"name":"f_panel","set":{"x":-9.3,"y":1010,"z":-32,"yaw":1.57,"pit":-0.22,"god":false},"frames":1},
+ {"name":"g_warden","set":{"x":-6.5,"y":1010,"z":-12.9,"yaw":0,"pit":-0.25,"god":false},"frames":1},
+ {"name":"h_valve","set":{"x":-8.6,"y":1010,"z":-35.4,"yaw":0.15,"pit":-0.3,"god":false},"frames":1},
+ {"name":"i_mr","set":{"x":-6.2,"y":1010,"z":-34.6,"yaw":0.1,"pit":-0.85,"god":false},"frames":1}]

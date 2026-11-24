@@ -1,0 +1,6 @@
+[{"name":"a_B82","set":{"x":0.2,"y":1010,"z":22.2,"yaw":-1.57,"pit":-0.1,"god":false},"frames":1},
+ {"name":"b_B82in","set":{"x":8.0,"y":1010,"z":17.5,"yaw":2.3,"pit":-0.15,"god":false},"frames":1},
+ {"name":"c_81W","set":{"x":-50,"y":998,"z":-11,"yaw":1.57,"pit":0.1,"god":false},"frames":1},
+ {"name":"d_81sp","set":{"x":20,"y":998,"z":-11,"yaw":1.57,"pit":0.1,"god":false},"frames":1},
+ {"name":"e_81C","set":{"x":-70.4,"y":998,"z":-30,"yaw":0.6,"pit":0.15,"god":false},"frames":1},
+ {"name":"f_83","set":{"x":-19.25,"y":1022,"z":-9,"yaw":0,"pit":0.1,"god":false},"frames":1}]
