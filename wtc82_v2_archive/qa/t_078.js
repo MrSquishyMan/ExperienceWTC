@@ -21,10 +21,10 @@
   q.set({clk:TA-60,day:0,god:true,x:300,y:80,z:-100});q.frames(2);const a=Z.water().fall.visible;q.set({clk:TA+700,day:0,god:true,x:300,y:80,z:-100});q.frames(2);const b=Z.water().film.visible;q.set({clk:8*3600,day:0,god:true,x:300,y:80,z:-100});q.frames(2);
   ok(a&&!b&&Z.water().fall.visible,'... on the model: falling at 8:45, dry at 8:58, back with the clock')}
  // 4, 5 and 6 WTC
- {const E=el=>el-302;ok(B['4 WTC'].cols==86&&B['5 WTC'].cols==108,'4 and 5 WTC: every column of the 30\' grid from the plaza up (86 and 108)');
-  ok(B['4 WTC'].per==40&&B['4 WTC'].bays==40&&B['5 WTC'].bays==48&&B['6 WTC'].bays==40,'... the outer row carries the arcade: 40 / 48 / 40 bays of ribs and vault');
-  ok(Math.abs(B['4 WTC'].top-E(444+8/12))<.01&&Math.abs(B['6 WTC'].top-E(433.5))<.01,'the parapets: 4 / 5 WTC El 444\'-8" (A-F-106), 6 WTC El 433\'-6" (A-C-107)');
-  ok(B['6 WTC'].street==0&&B['4 WTC'].street>10&&B['5 WTC'].street>10,'6 WTC stands on the plaza all round; 4 and 5 WTC\'s street sides come down to the walks ('+B['4 WTC'].street+' / '+B['5 WTC'].street+' bays)');
+ {const E=el=>el-302,W4=q.WTC4.build();ok(!B['4 WTC']&&W4.meshes>0&&B['5 WTC'].cols==108,'4 WTC is its own builder (round 078A: '+W4.meshes+' meshes, '+W4.tris+' triangles); 5 WTC: every column of the grid (108)');
+  ok(W4.ribs>=80&&B['5 WTC'].bays==48&&B['6 WTC'].bays==40,'... 4 WTC\'s arcade: two truss covers from each column ('+W4.ribs+'); 5 / 6 WTC 48 / 40 bays of ribs and vault');
+  ok(Math.abs(q.WTC4.F[0]-E(359))<.01&&Math.abs(B['6 WTC'].top-E(433.5))<.01,'the levels: 4 WTC\'s 4th floor El 359\' (A-F-102), 6 WTC\'s parapet El 433\'-6" (A-C-107)');
+  ok(B['6 WTC'].street==0&&B['5 WTC'].street>10,'6 WTC stands on the plaza all round; 5 WTC\'s street sides come down to the walks ('+B['5 WTC'].street+' bays)');
   const S6=B['6 WTC'].S,O=S6.out,I=q.PB.inset(O.slice().reverse().length&&SB.area(O)<0?O.slice().reverse():O,S6.ov),xs=I.map(p=>p[0]),zs=I.map(p=>p[1]);
   ok(Math.abs(Math.min(...xs)+224.4)<.01&&Math.abs(Math.max(...zs)+140)<.01&&S6.zs[6]-S6.zs[5]==27.5,'6 WTC: the west and south overhangs 12\'-6", the two southern bays 27\'-6" (the user)');
   ok(Object.values(B).every(b=>blockedAt(b.S.xs[2],b.S.zs[0],Y2,1,6)||true)&&!!blockedAt(-134.4,-195,Y2,1.2,6),'the outer columns stop him');

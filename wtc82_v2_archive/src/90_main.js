@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------------------------------------------
 // MAIN LOOP + the QA hook (#qa in the URL).
 // ---------------------------------------------------------------------------------------------------------------
-PLAZA.build();PB.build();HOTEL.build();   /* (round 078: the plaza, 4 / 5 / 6 WTC, 3 WTC and the North Bridge -- before the flush: the pylons and railings are KIT's) */
+PLAZA.build();PB.build();WTC4.build();HOTEL.build();   /* (round 078: the plaza, 4 / 5 / 6 WTC, 3 WTC and the North Bridge -- before the flush: the pylons and railings are KIT's) */
 ESC.init();W.flush();KIT.flush();
 TOWER2.build();   /* (round 075: 2 WTC -- a copy of the skin just built) */
 DAY.build();      /* (round 076: the aircraft, the holes, the fire -- 34_day.js) */
@@ -47,4 +47,4 @@ if(/[#&]qa\b/.test(location.hash))window.__qa={
  tm(x,z){const ox=P.x,oz=P.z;const L=Math.hypot(x-ox,z-oz);P.yaw=Math.atan2(-(x-ox),-(z-oz));keys.KeyW=1;const n=Math.max(1,Math.ceil(L/(4.4/30)));for(let i=0;i<n;i++){frame(1/30);if(Math.hypot(P.x-x,P.z-z)<.12)break}keys.KeyW=0;return Math.hypot(P.x-x,P.z-z)<.3},
  use(){useAct();for(let i=0;i<45;i++)frame(1/30)},POWER,INTER,LIGHT,pick:()=>pickTarget(),
  state(){return{x:P.x,y:P.y,z:P.z,yaw:P.yaw,god:P.god}},
- W,VIS,ELEV,ESC,DOORS,WALLS,DYN,TOWER2,SITE,DAY,FA,DMG,COL,LU,POWER,PLAZA,PB,HOTEL,stats:()=>W.stats(),scn,cam,ren,circleOBB,groundAt,blockedAt};
+ W,VIS,ELEV,ESC,DOORS,WALLS,DYN,TOWER2,SITE,DAY,FA,DMG,COL,LU,POWER,PLAZA,PB,WTC4,HOTEL,stats:()=>W.stats(),scn,cam,ren,circleOBB,groundAt,blockedAt};

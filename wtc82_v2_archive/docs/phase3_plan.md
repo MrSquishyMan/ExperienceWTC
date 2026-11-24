@@ -618,3 +618,64 @@ Read as the go-ahead ("this covers everything") for round 078's second pass.
 "skip the text suite on this one. im going to be sending a lot back anyway"
 
 Read as: the full regression suite is skipped for round 078 (the round's own test t_078 and the earlier single-test runs stand); commit and deliver now.
+
+## 2026-11-24 00:22
+
+"I'm going to be very honest here. If all I wanted was a shitty low-geometry site to fill in space I would have said that... Like looking at the twins exterior and then to the hotel  or plaza buildings there is such a sharp contrast in detail it's insane. There are things I specifically called attention to with a large number of photographs that you've managed to apply the change with, but they either landed in a completely different spot than was mentioned or is even gatherable from the photo/plan...
+
+the geometry is also very very very low-poly. Somehow the wait-time for these releases has gone up from 20-30minutes normally or maybe an hour if i crank you up to fable 5.2 to 2hours on the normal passes and idk how long with fable because ive had to stop you at 2-3 hours myself. All if this for lower quality provisions. And I know it was a big pass, but you did the entire shell of the tower in nearly 1 go, you did 77-83 in 2 or 3 and then a couple more for 78. the main lobby also took too many but it was less than this.
+
+If you need to create a dedicated file in the github repository for this older project and its references you can. don't interfere with the new project files in there, make sure this is independent.
+
+Like, how do we need to take what we have in 78 and make it unrecognizable? What do you need, what process do i need to start, how do i need to explain the literally innumerable amounts of problems"
+
+## 2026-11-24 00:40 -- round 078A (with A-F-25 / 26, A-F-94 / 95, A-F-102 ... 119 and WTC_4 Architectural (the same set as before))
+
+"In this round 78A:
+
+add the git-hub thing and start storing the plans and photos you still have, and then we will tackle 4wtc only in this round. I'll upload some 4WTC specific plans with specific notes and next photos so you can restart with it all fresh in your mind and savable to the repository.
+(this message has the plans - next will have photos)
+
+Specific things to highlight (on-top of the already needed complete overhaul - basically just extra attention to these places)
+
+1. Plaza Level window bays and cantilevers
+
+Currently, the window bays are all the exact same, the curves are very dramatic, and the spandrel details are non-existent. It looks like 6s design was reused on 4 and 5 when in reality they have their third floor below the overhang. The overhang is the 4th floor slab and spandrel. Pay attention to the elevations.
+
+2. 4th Thru 9th Floor Cladding
+
+The 4th floor spandrel and roof spandrels are specifically designed to contain the cladding in a way. the 9th floor also has a unique design which hides the minor mullion and keeps the thicker ones visible. Presently none of this is true. It also appears that there is no depth between the spandrels and (what should be) individual window panes. Just like the towers, the glass is fitted in between the perimeter columns, cladding, and spandrels. I don't have the fabricator drawings for the plaza buildings so you'll just have to work with what you have in the base-building plans.
+
+3. Roof detailing, Penthouse, and Stairs.
+
+All the roofs are just dark shadows with black rectangles on them.. there is presently ZERO detail. the roof plans show where louver walls go on the penthouse, the gravel roof, where the roof slopes to and from, staircase openings, drains and vents, etc. Photos will help with non-original additions of vents and such.
+
+4. Plaza Level Wall + Sidewalks & PATH Canopy
+
+These will all come from photos aside from the plaza wall itself. Try to put a respectable amount of effort and resources towards understanding what is in the photographs, how they compare to the drawings, and what everything should look like.
+
+(next message will contain photos for building 4)"
+
+## 2026-11-24 00:46 (twenty photographs: plans/site/r078a/4wtc/photos, read one by one in PHOTOS.md)
+
+"Photos
+
+* General Building Shots
+* PATH Canopy Photos
+* Perimeter at street/plaza level
+* gemelli, xando cosi, and lobby entrances
+* overhang shots to help with curve"
+
+Read as: round 078A builds 4 WTC only, outside, at the twins' standard, element by element from the detail sheets; the archive folder `wtc82_v2_archive/` in the GitHub repository holds the project and its references.
+
+## 2026-11-24 00:53 (the stair tower's A-1 / A-2 / A-3 / A-4 / A-8 and five photographs)
+
+"I did forget to provide you with the plans to the stair tower on the west side of the building between it and 2wtc.
+
+Also, the plaza stairs between 2 and 4wtc were the only ones to feature handrails along the sides."
+
+**2026-11-24 01:04 (round 078A, with 14 photographs and "4 Plaza Rev1.pdf"):** "couple more random photos that may help + a PDF of 4s plaza level that may or may not help. It's from around 1993-95 so take it with a grain of salt. (really will only be mostly useful at the path canopy, western-side of plaza level, and the liberty street sidewalk steps and then the elevators+FCC when we do lobby. 
+
+I've also added some photos from 9/11 to help visualize what details specifically did or did not exist. we will go back over the entire site later for post impact and post collapse conditions."
+
+**2026-11-24 01:48 (round 078A, on the mid-round renders):** "Yeah looking at those photos you didn't change anything. The cantelievers still have those ridiculous curves and shapes, the spandrels and mullions across the entire building look very low-detail/quality, the penthouse should be black with the same roof as the main building as is specified in the plans, the elevations still all are just very loose looking. the plaza wall at 4 didn't move or get any new detail. like it looks like you just add more of the same low poly/detail/effort stuff on top of what was already there... these building-by-building fixes are needing to be like ground-breaking redos that fundamentally gut and remake each building. go through every plan to match specifically what is called for and designed, then check against the photos to make sure the finishes are good and the designs weren't changed. make sure you use as updated a photo as you can. (ie path canopy was changed to the red with mall signs) like this needs to be a full flatten and start over almost"

@@ -121,7 +121,7 @@ const PB=(()=>{const M=MAT,Y2=BASE.Y2,E=el=>el-302,rad=PI/180;
     skip:(a,b)=>(Math.abs(a[0]+134.4)<.5&&Math.abs(b[0]+134.4)<.5&&Math.max(a[1],b[1])<=-139&&Math.min(a[1],b[1])>=-226)||(Math.abs(a[1]+140)<.5&&Math.abs(b[1]+140)<.5&&Math.max(a[0],b[0])<=-104&&Math.min(a[0],b[0])>=-135)},
    name6:[[180.6,-180],[30.6,-180]],   /* (A-C-34 - 37: the bulkhead 217'-2" x 51'-6" over mechanical equipment rooms 1 and 2; 6 WTC's plaza level (A-C-9): the bay x -134 .. -104 open from the 4th row to the south face) */
    F:[352,364,376,388,400,413.5].map(E),G:[7+8/12,7+8/12,7+8/12,7+8/12,9+2/12,12],ysf:E(347.5),ys:E(341.5),roof:E(430.5),par:E(433.5)}];
- function buildAll(){for(const S of SPEC)build(S);lit();return built}
+ function buildAll(){for(const S of SPEC)if(S.kind!=4)build(S);lit();return built}   /* (round 078A: 4 WTC is 40_wtc4.js's; 5 and 6 WTC stay here as PLACEHOLDERS until their own rounds) */
  // the roof line's lamps on after dark, while their supply is on
  let bk=-1;function step(){const h=clk/3600,day=h<12?Math.min(1,Math.max(0,(h-6.75)/.25)):1-Math.min(1,Math.max(0,(h-18.75)/.25)),k=day<.5&&POWER.fed('site')?1:0;if(k!=bk){bk=k;BULB.color.setHex(k?0xfff1c4:0x8a8778)}}
  return{build:buildAll,step,built,SPEC,GL,CEIL,BULB,inset,pip,vq}})();
