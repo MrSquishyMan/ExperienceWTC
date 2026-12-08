@@ -20,13 +20,31 @@ export interface TerrainOpts {
 }
 
 interface Cut { x0: number; z0: number; x1: number; z1: number; y: number; src: string }
+/** a polygonal excavation: the grid is refined to `res` over its extent; a cell any part of which (corners, centre) lies in a polygon is dug */
+interface PolyCut { polys: [number, number][][]; y: number; res: number; src: string; x0: number; z0: number; x1: number; z1: number }
+
+function inPoly(P: [number, number][], x: number, z: number): boolean {
+  let c = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [xi, zi] = P[i], [xj, zj] = P[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
 
 export class Terrain {
   readonly cuts: Cut[] = [];
+  readonly polyCuts: PolyCut[] = [];
   constructor(readonly o: TerrainOpts) {}
 
   /** a rectangular excavation down to y */
   excavate(x0: number, z0: number, x1: number, z1: number, y: number, src: string): void { this.cuts.push({ x0, z0, x1, z1, y, src }); }
+
+  /** a polygonal excavation down to y (several polygons: one cut) */
+  excavatePoly(polys: [number, number][][], y: number, res: number, src: string): void {
+    const xs = polys.flat().map(p => p[0]), zs = polys.flat().map(p => p[1]);
+    this.polyCuts.push({ polys, y, res, src, x0: Math.min(...xs) - res, z0: Math.min(...zs) - res, x1: Math.max(...xs) + res, z1: Math.max(...zs) + res });
+  }
 
   private lines(a: number, b: number, extra: number[]): number[] {
     const s = new Set<number>(); const q = (v: number) => Math.round(v * 1536) / 1536;
@@ -37,14 +55,20 @@ export class Terrain {
 
   build(world: World, mats: { fill: string; rock: string }): number {
     const o = this.o;
-    const xs = this.lines(o.min[0], o.max[0], this.cuts.flatMap(c => [c.x0, c.x1]));
-    const zs = this.lines(o.min[1], o.max[1], this.cuts.flatMap(c => [c.z0, c.z1]));
+    const fine = (a0: number, a1: number, res: number) => { const r: number[] = []; for (let v = Math.ceil(a0 / res) * res; v < a1; v += res) r.push(v); return r; };
+    const xs = this.lines(o.min[0], o.max[0], [...this.cuts.flatMap(c => [c.x0, c.x1]), ...this.polyCuts.flatMap(c => fine(c.x0, c.x1, c.res))]);
+    const zs = this.lines(o.min[1], o.max[1], [...this.cuts.flatMap(c => [c.z0, c.z1]), ...this.polyCuts.flatMap(c => fine(c.z0, c.z1, c.res))]);
     const nx = xs.length - 1, nz = zs.length - 1;
     const surf = new Float64Array(nx * nz), rock = new Float64Array(nx * nz);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = (xs[i] + xs[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2, k = j * nx + i;
       let s = o.grade(x, z);
       for (const c of this.cuts) if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) s = Math.min(s, c.y);
+      for (const c of this.polyCuts) {
+        if (x < c.x0 || x > c.x1 || z < c.z0 || z > c.z1 || s <= c.y) continue;
+        const pts: [number, number][] = [[x, z], [xs[i], zs[j]], [xs[i + 1], zs[j]], [xs[i], zs[j + 1]], [xs[i + 1], zs[j + 1]]];
+        if (c.polys.some(P => pts.some(([px, pz]) => inPoly(P, px, pz)) || P.some(([px, pz]) => px > xs[i] && px < xs[i + 1] && pz > zs[j] && pz < zs[j + 1]))) s = c.y;
+      }
       surf[k] = s; rock[k] = Math.min(o.rockTop(x, z), s);
     }
     const q = (v: number) => Math.round(v * 96) / 96;

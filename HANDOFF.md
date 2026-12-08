@@ -112,91 +112,48 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 |---|---|---|
 | Process (`PROCESS.md`) | set v2.0.1 | — |
 | Foundation (renderer, light engine, builders, world, QA) | **built v2.0.1** — see §3 | WebGL r128, light by layers |
-| Site world | terrain sloping El 307 → 323 west to east, the bathtub dug to ~El 241 (outline APPROXIMATE), Tower A dug to the slab, rock top ASSUMED El 252; sun + sky of 8:00 AM | — |
+| Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| B6 + B5 (El 242 / 253) | **Structural** v2.0.2–2.0.6 (§6a–6d); **Architectural: walls** v2.0.7 (§6e) | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | perimeter + core columns only (v2.0.9; the first pass of B6 – Floor 1 removed, to be redone: §6a) | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
 | Base, carport, B1, crown | — | built |
 | Systems | — | power, light, elevators, escalators, doors, alarm, sound, multiplayer |
 
-### 6a. Tower A B6 + B5 Structural (v2.0.2, revised v2.0.3) — what is built and from what
+### 6a. Tower A, first pass (v2.0.2 – v2.0.8): removed in v2.0.9
 
-`src/building/tower_a_b6b5.ts` (builder), `src/gen/steel.ts` (WF/B beams with coped ends, built-up H sections; steel cast in concrete is built hidden), `src/gen/plan.ts` (plan layers → non-overlapping boxes). Data: `data/tower_a/b6b5_rvt.json` (the user's Revit S-A-1/2/3, read by `tools/plans/extract_b6b5.py`), `data/tower_a/b5_sca2.ts` (B5 slab areas, framing only SCA-2 shows, the user's NW-corner markup), `data/tower_a/b6_sca1.ts` (B6 pits, trenches, grade beam: SCA-1 dimensions + Drawing Book WTCI-1064-L, 8-AB4).
+The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core … remove all of that code – no need since we're going to redo it." The B6 – Floor 1 structure (footings, grillages, framing, slabs, casings, braces, struts, stairs B / J-4) and the B6 – B1 walls are deleted. That means the builders `src/building/tower_a_*.ts` and `framed_floor.ts`, their data in `data/tower_a/` (all but `b6b5_rvt.json`), and the tools that wrote that data (`arch_levels.py`, `extract_framing.py`, `read_b2b1f1.py`). All of it is in git history: the last commit with it is `0634a84` (v2.0.8).
+- **Kept:**
+  - the generators `src/gen/` (steel, column, stair, plan, door, fixture);
+  - the scan and Revit reading tools in `tools/plans/` (registration, ink verification, `rvt_plan.py`, `rvt_walls.py`, `scan_walls.py`);
+  - `data/tower_a/b6b5_rvt.json`, the Revit column positions and sizes.
+- **What the user taught in those rounds** stays in `RULES.md` (rules 60 – 71) and in the log (§8). It applies to the redo: beam tops at the slab's underside, connections drawn short, encasement, slab 4½" unless noted, cover the area worked on, slab openings, unbroken columns, repetition before tracing, level of detail 50 – 60%.
+- **Built now:** Tower A's 84 perimeter and 47 core columns at true size (`src/gen/column.ts`), from El 241 (the bathtub floor) to El 310.
 
-- **Reading the plans (the user, v2.0.3):** a beam line stopping short of a column or girder is the drafting sign of a connection — the end is carried to the column face / girder (2'-0" at most; 250 ends this way). A line running past, or meeting another against a face, is not connected. Where no elevation is given, the note's / title's standard applies. Prefer dimension lines and notes to tracing.
-- **SCA-1 / 8-AB4 dimensions** are measured from the exterior column reference lines: east–west figures west from the EAST line, north–south figures north from the SOUTH line (x = 103.583 − dE, z = 103.583 − dS).
-- **Columns** (84 perimeter, 47 core, 24 intermediate) at true size from the Revit plans, to El 264, cut where slabs pass through; below the floor they are cast in concrete (built hidden). Columns 703 / 704 / 803 stand on their footings at the elevator pit (El 225.42); 704 rises out of the pit's corner. 12 pipe posts (3½" std) to the casing of the highest beam they carry.
-- **Foundations:** 155 footings (tops S-A-1, bottoms ASSUMED top − 3'-0"), base plates (T ASSUMED), grillages (two tiers 14WF43, count ASSUMED) — all cast in: casings per 8-AB4-2.1 (A-A base plate 3" around; B-B grillage 6" inside the footing's edge) up to the concrete above.
-- **B6 (El 242):** 6" slab on grade (SCA-1 note 1); grade beam at the foot of the exterior columns 8'-0" wide, El 240'-8"–242'-0" (8-AB4-2.3 D-D) with struts H cast in; two condensate pits (12'-9" × 8'-10" × 5'-7", sump) and their trench systems (2'-2" × 2'-1"), 8-AB4-3.1/3.2; the elevator pit by 703/704/803 (floor El 227'-0", 8-AB4-4.1 detail A). Sides of slab cells built only where they look onto something lower.
-- **B5 framing:** 136 S-A-3 beams (4 outside the walls left out) + SCA-2 framing (west plenum roofs, west bays, A.C. shaft edges 16WF45 +9'-2") + the NW corner's exposed framing (the user's markup; sizes ASSUMED). All **encased** (the user, v2.0.3; 8-AB4-8.1/8.2: 2" round the steel, 1'-0" min. wide): casing up to the slab over it, rising to the higher slab at a step or edge, rising to its own level where a beam passes through a lower roof (cutting that roof); 2" over the steel where nothing is above. Steel inside is built hidden.
-- **B5 slabs** (4½"): core +13'-6"; west bays +13'-6"; plenum roofs N and S +12'-6", NE +10'-6", SE +8'-6", NW +8'-6" (step to +7'-6" at col 442, z −40, the user's markup), W +7'-6"; NE corner +11'-0". The W / NW roofs run through the exterior wall between the columns to its outer face, 11" thick there (8-AB4-8.4 P-P), cut round the diagonals. Open: NW corner (exposed framing), the two west A.C. shafts, the bay between the east plenum roofs.
-- **Exterior wall below grade:** struts H (in the grade beam) and F (El 264); type G diagonals (1-A2-57), bare (8-AB4-8.4: bars "interrupted by structural steel diagonals"), on all four walls (SA-125..128).
+### 6g. The slurry wall and Tower B's footprint (v2.0.9)
 
-### 6b. Tower A B4 + B3 floors (v2.0.4) — the B6/B5 level's ceiling and the B4 level covered
+`src/building/slurry_wall.ts`, data `data/site/slurry_wall.json`, tool `tools/plans/slurry_wall.py <242.dxf>`; the terrain takes polygonal excavations (`Terrain.excavatePoly`).
 
-`src/building/framed_floor.ts` (any framed level: connections, encasement, slabs cut by columns / casings / openings, merged into few boxes), `src/building/tower_a_b4b3.ts`, data `data/tower_a/b4b3_rvt.json` (`tools/plans/extract_framing.py` off the user's S-A-4 / S-A-5; B3 core off the SA-5 scan with `tools/plans/raster_lines.py`), `data/tower_a/b4b3_openings.ts`. Scans are registered with `tools/plans/register_ring.py` (perimeter ring, 1/8" plans) and `register_core.py` (core columns, 1/4" core plans); originals filed in the session as `refs/v204/` (the user's set for El 264–294: A-A-10, 12–18, SA-4..8, SCA-4..10).
-
-- **Working rule (the user, v2.0.4):** structural work covers the area worked on: with B4 go B4's floor and B3's floor (the ceiling of B4). Slabs carry their openings (stairs, elevators, plenums, shafts, slots).
-- **B4 (El 264):** 246 beams (S-A-4; 30WF108 transfer girders "(+4)" = +4" per SA-4, the Revit sheet reads +4'-0"), 15" slab (SCA-3/4 note 1), beams 15" below the floor line; openings: core (SCA-3, checked on the registered scan), A.C. shafts, hoistway over the pit, the slots along the walls (SCA-4: N 8, S 10, E 10; the west wall's were not confirmed).
-- **B3 (El 274):** 251 beams (S-A-5 outside the core; core from the SA-5 scan, positions ±3", sizes read where legible, else ASSUMED: girder rows 12WF79 / 12WF27 / 12WF58, infill 12WF31 / 8B13); slab 4½" (SCA-6), core 5" (SCA-5); beams 4" below the floor line; 43 openings (SCA-5 / SCA-6). The hoistway is carried up through B3 (ASSUMED; not marked on SCA-5).
-- **B5 core openings** (SCA-2): the shafts by 501/601 and 901/1001, the hoistway, one by 804/805 (approximate).
-- Columns now run to El 274 (cut by every slab they pass through).
-
-### 6c. Tower A B2 + B1 floors, Floor 1, stairs B and J-4 (v2.0.5) — structure to the ceiling of the Service Level
-
-`src/building/tower_a_b2b1f1.ts`, `src/gen/stair.ts` (switchback steel stair: concrete-filled pan treads, C12 stringers, 4" landing), `clipToWells` in `src/gen/plan.ts`, data `data/tower_a/b2b1f1_scan.json` and `b2b1f1_openings.ts`. New scan tools: `register_auto.py` (no hand-picked points), `raster_framing.py` (beam lines off a framing scan: merged, kept when supported or long), `xboxes.py` (box-X openings; too noisy on these scans to use unattended).
-
-- **The user, v2.0.5:** structure up to the ceiling of El 294 (= Floor 1, El 310), stairs B and J in this run; the extra architectural references can't be sent yet. Sent: SA-8, SA-9, SA-10, SCA-9, SCA-12..15 (filed `refs/v205/`).
-- **Framing:** the user's Revit S-A-6 / S-A-7 / S-A-8 have only the column grid and a few girders, so B2 (El 284, SA-6), B1 (El 294, SA-7) and Floor 1 (El 310, SA-8) are read off the original scans (registration ~3"). Sizes are **ASSUMED** by class and span (labels not read): to be replaced from the labels. Notes: beams −4" (B2, B1), −4½" (Floor 1).
-- **Slabs:** B1 4½" (SCA-9 note 1); Floor 1 5" (SCA-12 note 1); B2 4½" / 5" core ASSUMED (SCA-7/8 notes illegible). Openings APPROXIMATE (core hoistways, corner shafts, the B2 corner openings).
-- **Stair B** (core, A-A-13 "Cellar Stair B", by 605/606): El 264 → 294, 16 risers a storey. **Stair J-4** (NE corner, A-A-18): El 242 → 294, 17 risers below El 264, 16 above. Wells cut through every slab they pass (B5 NE corner, B4, B3, B2, B1); beams across the wells cut back to them. The runs from El 294 to Floor 1 (J-4's landing El 300'-5") come with the Floor 1 work.
-- Columns now run to El 310.
-
-### 6d. Review fixes and the first detail pass (v2.0.6)
-
-- **Beam tops meet the slab's underside** (the user, v2.0.6) on every level: B5 labels drop ½" (the sheets put tops 4" under a 4½" slab), B3 / B2 / B1 / Floor 1 tops = slab top − slab thickness (floor or core), B4 already at −15" under its 15" slab. Casings stop at the slab's underside; a beam set up into a slab ("(+4)") is cast flush with the slab's top; a beam passing through a lower roof rises to its own slab.
-- **Columns are one unbroken member** from the floor (or the pit) to El 310 (`src/gen/column.ts`): every slab, casing and curb is cut round them. Box columns are built from their plates (flanges overhang the webs ¾", plates 2" ASSUMED), 14WF intermediates as H shapes (flanges across x, ASSUMED), a cap plate where they stop for now.
-- **No z-fighting check** (`qa/checks.ts`): no two built faces coplanar, facing the same way and overlapping. `planCells` absorbs sliver cells (< 1/16") into the later layer (cuts only grow, solids never), no hairline solids; terrain skips hairline cells.
-- **B2 / B1 / Floor 1 framing by repetition** (the user: "a level of repetition you can apply from other sheets ... when you have any doubt"): `tools/plans/read_b2b1f1.py` repeats B3 (S-A-5) and the core framing (S-A-4 B4, SA-5 B3) where each scan confirms them in ink (≥ 35% of the span: `ink_verify.py`, `framing_by_repetition.py`), repeats them anyway where the scan gives nothing nearby, then each level read is a template for the next (B2 takes B1's too); members only a scan draws are taken when inked their whole span, ≥ 10 ft, not the wall line, not a second drawing of a kept member. Annotation lines no longer pass. Floor 1 sizes stay ASSUMED (deeper members, SA-8) except the 24WF68 girders matched on S-A-8.
-- **Detail pass:** stairs with steel pans (10 ga riser plate, tread pan, 1½" concrete fill), C12 stringers as channels (flanges out), landing edge channel; 6" × 8" curbs round the B4 A.C. shafts and wall slots (SCA-4); cast concrete with per-panel plywood tone, face-grain imprint and curing streaks; slabs with stronger cure blotching and hairline cracking.
-- **Level of detail (the user's scale):** ~25% at v2.0.5; target 50–60% through this zone's passes, 80% at its final structural pass. Next steps toward it: casing chamfers and form tie cones in geometry, column splices / erection plates where the column schedules show them, slab edges with edge forms and nosings at openings, fireproofing where specified, higher lightmap density on what one walks past, and real fixtures (architectural phase) so interiors are lit by their own light.
-
-### 6e. Tower A B6 + B5 Architectural: walls (v2.0.7)
-
-`src/building/tower_a_b6b5_arch.ts`, data `data/tower_a/b6_walls.json`, tools `tools/plans/rvt_plan.py` (registers a Revit sheet on its steel columns: 155 of 155, rms 0.002") and `tools/plans/rvt_walls.py` (regions bounded by the cut outlines, 1.296 pt, rasterised at 3 px an inch; filled with the dark hatch = CMU wall, the mid-grey hatch = concrete encasement; unhatched enclosed spaces are voids / chases).
-
-- **Source:** the user's Revit A-A-8 "Sub-Level No.5 Floor Plan" (TowerA_Architectural.rvt), sent as PDF + DXF (the DXF is the PDF's geometry in sheet inches: same content). Filed in `refs/v207/`.
-- **Built:** CMU walls (the thin exterior wall outside the perimeter columns, the CMU boxing every column, the two 6" west walls with the 1'-9" chase between them, the long walls round the core and plenums, the rooms by the elevator pit, stair J-4's enclosure); concrete encasement of the core columns. Each wall rises from the B6 slab (El 242) to the structure over it: cut into pieces under each B5 roof / beam casing / the B4 slab; where nothing is over it (the exterior band outside the B4 slab's edge) it rises to El 264, where B4's own wall will carry on. The diagonals and struts are built round with CMU (the user, v2.0.4): their overlap with the walls is listed in `EMBED`.
-- **Stair J-4** now sits inside its enclosure's inner faces from A-A-8 (77.03 / 89.33, −101.89 / −94.08); its slab wells follow.
-- **Not on A-A-8 yet:** doors (openings left open), louvers, pads, MEP rough-ins; the subgrade rooms outside the tower's footprint (west, south-west) are left for the subgrade work. B5 (A-A-9) is not drawn: the B6 walls run the full double height.
-
-Open items (to read or confirm): strut H / F sections and the corner channels (Book 1, 1-A2-45..55); the grade beam's corners (8-AB4-2.6 K1–K5, top El 243'-6"); base plate and grillage schedules (SA-151/152); footing bottoms (R-72); concrete fireproofing of columns 501 / 508 / 1001 / 1008 (8-AB4-2.2 C-C) and of WF columns at beam joints (8-AB4-22); small B5 openings in the core; the SE trench head's line (taken as the SW one's, "48'-0""); the excavation / slurry wall (the user is drawing it); whether beam tops should sit a slab thickness under the slab (the user) where the sheets label them 4" under (+13'-2" under +13'-6").
-
-### 6f. Tower A B5 .. B1 Architectural: walls (v2.0.8)
-
-`src/building/tower_a_arch.ts`, data `data/tower_a/arch_walls.json`, tools `tools/plans/scan_walls.py` + `tools/plans/arch_levels.py` (rerun: `python3 tools/plans/arch_levels.py <refs dir> [overlay dir]`; A-A-9 is read from a half-size copy, `/tmp/aa9_half.png`, made from the TIF).
-
-- **Sources (originals, registered on the perimeter ring with `register_auto.py ... ring 4 9`):** B5 A-A-9 (Upper Mech. Equip. Room, El 253), B4 A-A-10 (El 264), B3 A-A-12 (El 274), B2 A-A-14 (El 284), B1 A-A-16 (Service Level, El 294). Fits are in `arch_levels.py`.
-- **Reading:** walls are the heavy strokes. Ink is closed across a double line (~2"), opened with a ~5" square (thin lines, lettering, hatching and shaft X's drop out), and the columns are cleared. What is left is cut into rectangles: pieces ≥ 3 ft become walls, and their thickness snaps to the A-A-8 set (3", 4", 6", 8", 12", 16"). At 1/16" a pixel is about 2", so finer thicknesses can't be read. A B6 wall from the user's Revit A-A-8 is repeated exactly wherever a sheet inks it ("rep"). Collinear walls are joined where the sheet inks the gap, and an un-inked gap (a door) stays open. Ends stopping within 1'-3" of a wall or column are carried to it.
-- **Built:** CMU walls from each floor (or a curb) to the underside of the structure over them (the floor above's slab or a casing). With nothing over them (a shaft, an opening) they rise to the floor above's top, where that level's walls carry on. They are cut round the columns, posts and stair rooms B / J-4. B5 is a mezzanine in B6's double-height room: its walls are only those standing ≥ 90% on a B5 slab. B6's full-height walls pass through it and cut any B5 wall that duplicates them.
-- **Known limits (to fix in review):**
-  - The core is read at 1/16" off the floor plans. The 1/4" core plans (A-A-11 B4/B5/B6, A-A-13 B3, A-A-15 B2, A-A-17 B1) are not registered yet: `register_core.py`'s box sizes are too small at that scale.
-  - A few short pieces around the core's elevator pits and intermediate columns may be pit outlines or column fireproofing, not walls.
-  - Wall lines along a sheet's long thin strokes (slab edges, B5's guard line) can pass the reading if heavily drawn.
-  - All walls are CMU: concrete walls are not told apart yet.
-  - Doors, louvers, pads and rough-ins are not built: door gaps are left open.
+- **Source:** the user's site plan `242.dxf` (Revit, "Elevation 242'-0" Sub-Level No.5 (B6 Level)", inches), filed in `refs/v209/`. It is registered on Tower A: the DXF's perimeter-column centre is (0, 0), 1/12, DXF y up = north = −z. As a check, Tower B's columns fall exactly on Tower A's column pattern (73 of 73).
+- **Wall:** it is drawn as its two faces, 3'-0" apart, with overlapping and crossing corners and a face broken where a box abuts it. To read it, collinear pieces are merged, each face is paired with its parallel twin, and each pair becomes one run along the centre line: 28 runs, 48 L-corners and 8 T-joints.
+  - Height: El 241 to El 305 (the user: "generally; other spots we will raise later").
+  - Corners: at an L both runs are carried to the mitre; at a T a run is carried to the other's centre line. These overlaps are listed in `EMBED`.
+  - Tops: each run's top is set down 1/32" per run, so overlapping tops never share a plane.
+  - Faces: those against the soil are not built.
+  - The four boxes on the west side (two at the NW, two at the SW) are built as drawn and dug out.
+- **Bathtub:** everything inside the wall (traced from the walls, rasterised) is dug to El 241 on a 2-ft grid. This replaces the old approximate rectangle. Grade is sampled every 10 ft so the grid merges. Soil cells along the back of the wall run into it (`EMBED`). Above the wall's top, the soil bank is stepped at 2 ft.
+- **Tower B:** perimeter columns only (the user), 73 box columns at their drawn sizes. Its centre is 217.0 ft east and 337.0 ft south of Tower A's. They run from El 241 (bathtub floor; no foundations yet, ASSUMED) to El 310.
+- **Not yet:** the wall's raised parts (the user will say where), tiebacks / bracing, the wall's real bottom (into rock), Tower B's foundations, slabs and core.
 
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.8** (B5..B1 walls off the original floor plans, §6f; B6/B5 walls off A-A-8, §6e). **Next: elevators** (the user, v2.0.8): hoistways, pits, cars, machine rooms, B6..B1. Then doors and wall refinement off the 1/4" core plans; doors, louvers, pads, rough-ins as the user's Revit model gains them (A-A-8 / A-A-9); the open items in §6a–6c; the excavation / slurry wall from the user's drawing; beam sizes of §6c from the scan labels.
-2. **B6 / B5 Architectural & Elevator** (the user, v2.0.4: begin after B4): walls (CMU round the diagonals — the user), doors, pads, stairs, elevator pit / hoistway, louvers; wall thicknesses from the user's Revit layout of B6 if it can be exported (IFC / DWG / PDF), else A-A-8 / A-A-9 / A-A-18.
-2. B6 / B5: Architectural & Elevator → Mechanical & Plumbing → Electrical; then B4 … 7th (Zone Sub-thru-7), then Zones I, II, III.
-3. Engine: once in a full QA run (v2.0.3) the GPU 'no light without a source' check left 6.5e-7 fc after switching every circuit off (a batch in flight when the circuits switch, most likely); passes on re-run — to find. The GPU engine runs 6–9% above the CPU engine on the lab partition face over 80 sweeps although the kernels agree texel for texel (a batching / cap-schedule bias to find; the QA tolerance is 10% until then). QA views are taken with SwiftShader at a 1-ft texel; check the slab's texture at grazing angles on real hardware (moiré in the offscreen shots).
-4. Engine, as floors need it: plan registration tool; generators (wall with openings, stair, elevator, …); per-cell weighted light sampling; merged lens meshes per circuit; glass tint; site plan north (ASSUMED N 29° E) and grade / rock elevations (ASSUMED) from the sheets.
+1. **The user reviews v2.0.9:** the slurry wall, the bathtub, and Tower A / Tower B reduced to their columns (§6a, §6g). The wall's raised parts come as the user marks them.
+2. **Redo of Tower A from B6** (the user's plan), carrying the rules of RULES 60 – 71. Elevators were next before the reset (the user, v2.0.8).
+3. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader: the site now has ~4 M texels at a 1-ft texel, so QA sweeps take minutes.
+4. Engine, as floors need it: per-cell weighted light sampling; merged lens meshes per circuit; glass tint; site plan north (ASSUMED N 29° E) and grade / rock elevations (ASSUMED) from the sheets.
 
 ---
 
@@ -214,3 +171,4 @@ Open items (to read or confirm): strut H / F sections and the corner channels (B
 - **2026-11-19, delivery:** the published artifact stopped loading as the project grew (the user). The playable build is now committed as `release/WTC1.html` (written by `tools/build.mjs`, one file overwritten each round), downloaded from GitHub and opened from disk in Chrome / Edge (checked: loads from file:// with the WebGPU engine). No more artifact publishing.
 - **2026-11-19, workers blocked:** opened in the chat's file preview the build failed ("Failed to construct 'Worker' ... blob-request://"): sandboxed previews block blob: workers. `src/core/worker.ts` `startWorker()` now falls back to running the worker code on the page thread (same messages, asynchronous) — checked with Worker blocked: the lab (GPU and CPU light) and the site both load. Downloaded and opened from disk, real workers are used.
 - **v2.0.8 (2026-11-19), B5 .. B1 Architectural: walls:** the user: "for B1 through B6, implement the architectural layouts; elevators will be the next thing; a-a-8.dxf has dimension lines on various walls". Wall thicknesses on A-A-8 (3", 6", 1'-0", 1'-4" …) taken as the snapping set; walls read off the original floor plans A-A-9 / 10 / 12 / 14 / 16 (§6f), the B6 Revit walls repeated where inked; built in CMU from each floor to the structure over it.
+- **v2.0.9 (2026-12-07), slurry wall and tower footprints:** the user sent `242.dxf` (site plan at the B6 level) and asked for the wall (El 241 to 305 generally, parts to be raised later) and the towers' footprints, Tower 2 as perimeter columns only. Built the slurry wall from the drawing, the bathtub dug to its inside (polygonal terrain cut), and Tower B's 73 perimeter columns.

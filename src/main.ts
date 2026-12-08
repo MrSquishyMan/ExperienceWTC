@@ -86,7 +86,7 @@ async function loadScene(app: App, name: 'lab' | 'site') {
   app.scene.clear();
   say(0.55, `building the world: ${name}`);
   let world: World; let doors: Door[] = [];
-  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite(); world = S.world; console.log('Tower A B6/B5:', JSON.stringify(S.report)); }
+  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite(); world = S.world; console.log('Site:', JSON.stringify(S.report)); }
   app.world = world; app.doors = doors; app.sceneName = name;
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));

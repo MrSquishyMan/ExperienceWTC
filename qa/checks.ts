@@ -40,10 +40,8 @@ function obbDepth(a: World['solids'][number], b: World['solids'][number]): numbe
 }
 /** joints where one member is meant to sit inside another (hidden), each with its reason */
 const EMBED: [RegExp, RegExp, string][] = [
-  [/^brace:/, /^col:perimeter/, 'a brace\'s square-cut end runs into the box column it is welded to'],
-  [/^brace:/, /^strut:/, 'brace, strut and column meet at one work point (the gusset)'],
-  [/^brace:/, /^brace:/, 'two braces meet inside the column at their crossing'],
-  [/^(brace|strut):/, /^wall:/, 'the diagonals and struts are built round with CMU (the user, v2.0.4)'],
+  [/^slurry:/, /^slurry:/, 'two runs of the slurry wall meet at a corner: both carried to the mitre, or a run stopping against another'],
+  [/^slurry:/, /^terrain:/, 'the soil beside the slurry wall: the terrain grid is rectilinear (2 ft), the wall is not; soil cells along its back run into it'],
   [/^stair:.*stringer/, /^(stair:|slab:|casing:|b6:)/, 'a stringer seated on the slab edge / framed into its landing (square-cut end)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
