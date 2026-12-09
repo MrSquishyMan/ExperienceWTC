@@ -11,6 +11,7 @@ import { MATS } from '../src/render/mat_defs';
 import { FLOOR_EL, FLOORS } from '../data/floors';
 import { solarPosition, SITE } from '../src/world/sky';
 import { cctRGB } from '../src/core/math';
+import { meshFacePoly } from '../src/render/face_poly';
 
 
 type SolidT = World['solids'][number];
@@ -92,6 +93,21 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
     }
   }
   check(`${name}: no two solids overlap (RULES 22, 24, 25)`, worst === 0, worst ? `${n} pairs, worst ${pair} ${(worst * 12).toFixed(2)}"` : '');
+  // what the mesher draws is the solid's own faces: no face of a cut solid drawn where the cuts leave nothing (v2.0.20: full uncut box
+  // faces were drawn there, stray strips and hairlines), and every drawn polygon lies on its solid
+  {
+    let bad = 0, first = '';
+    for (const so of w.solids) {
+      const cf = so.cuts.length ? Array.from({ length: 6 + so.cuts.length }, (_, k) => solidFace(so.h as V3, so.cuts as Plane[], k)) : null;
+      for (let k = 0; k < 6 + so.cuts.length; k++) {
+        if (!((so.faces >> k) & 1)) continue;
+        const mp = meshFacePoly(so, k, cf), sf = cf ? cf[k] : k < 6 ? true : null;
+        const ok = mp === null ? !sf : !!sf && mp.every(l => Math.abs(l[0]) <= so.h[0] + 1e-6 && Math.abs(l[1]) <= so.h[1] + 1e-6 && Math.abs(l[2]) <= so.h[2] + 1e-6 && so.cuts.every(c => c[0] * l[0] + c[1] * l[1] + c[2] * l[2] <= c[3] + 1e-6));
+        if (!ok) { bad++; if (!first) first = `${so.tag} face ${k}`; }
+      }
+    }
+    check(`${name}: the mesher draws each solid's own faces only (no uncut box face where the cuts leave none)`, bad === 0, bad ? `${bad} faces, first ${first}` : '');
+  }
   // z-fighting: two built faces of different solids in one plane, facing the same way, sharing area (every solid, cut or leaning)
   {
     const faces = new Map<string, { id: number; tag: string; n: V3; poly: V3[]; bb: number[] }[]>();

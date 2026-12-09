@@ -105,16 +105,17 @@ def dft(s):
 BOX = lambda B, D, T1, W1, T2: {'B': fr(B), 'D': D, 'T1': fr(T1), 'W1': fr(W1), 'T2': fr(T2)}
 TIE = lambda ch, T1, W1: {'ch': ch, 'T1': fr(T1), 'W1': fr(W1)}
 TRUSSES = [
-    # name, row, z_A of the row, column, its d, apex El, through (TT: the column runs on), post S d, post N d, tie El, members
+    # name, row, z_A of the row, column, its d, apex El, through (the column runs on below the apex: none, v2.0.20 - TT607 / TT907's
+    # "permanent" columns were never added, the trusses stayed), post S d, post N d, tie El, members
     ('PT507', '500', '507', "57'-11", 310, False, "70'-0", "48'-9", 286.5, {'S': BOX('17-3/4', 52, '2-5/8', '11-3/4', '3'), 'N': BOX('18-3/4', 52, '3', '11', '3-7/8'),
       'tie': TIE('15C50', '3-1/16', 52), 'postS': BOX(20, 52, '1-3/4', '16-1/4', '1-7/8'), 'postN': BOX(20, 52, '2', '15', '2-1/2')}, ('PT5152B', 'PT5153B', 'PT5253B', 'S507B', 'N507B')),
-    ('TT607', '600', '607', "57'-5", 310, True, "70'-3", "48'-9", 286.5, {'S': BOX('17-1/2', 36, '1-7/8', '13-3/4', '1-7/8'), 'N': BOX('18-3/4', 36, '2-1/2', '13-1/2', '2-5/8'),
+    ('TT607', '600', '607', "57'-5", 310, False, "70'-3", "48'-9", 286.5, {'S': BOX('17-1/2', 36, '1-7/8', '13-3/4', '1-7/8'), 'N': BOX('18-3/4', 36, '2-1/2', '13-1/2', '2-5/8'),
       'tie': TIE('15C40', '1-3/8', 39), 'postS': BOX(20, 36, '1', '18', '1'), 'postN': BOX(20, 36, '1-1/2', '16-3/4', '1-5/8')}, ('TT6162B', 'TT6164B', 'TT6264B', 'S607B', 'N607B')),
     ('PT707', '700', '707', "63'-3", 296, False, "70'-6", "50'-0", 286.5, {'S': BOX('16-1/4', 30, '4', '8-1/4', '4'), 'N': BOX(12, 30, '3', '5-1/2', '3-1/4'),
       'tie': TIE('15C50', '4', 30), 'postS': BOX(20, 30, '3-5/8', '12', '4'), 'postN': BOX(20, 30, '1-13/16', '16', '2')}, ('PT7172B', 'PT7173B', 'PT7273B', 'S707B', 'N707B')),
     ('PT806', '800', '806', "63'-3", 296, False, "70'-6", "50'-0", 286.5, {'S': BOX('16-1/4', 30, '3-7/8', '8-1/4', '4'), 'N': BOX(12, 30, '2-7/8', '5-3/4', '3-1/8'),
       'tie': TIE('15C50', '4', 30), 'postS': BOX(20, 30, '3-1/2', '12-1/2', '3-3/4'), 'postN': BOX(20, 30, '1-13/16', '16-1/4', '1-7/8')}, ('PT8182B', 'PT8183B', 'PT8283B', 'S806B', 'N806B')),
-    ('TT907', '900', '907', "58'-5", 310, True, "71'-3", "49'-9", 290, {'S': BOX(17, 36, '2', '13', '2'),   # 3-B1-49 prints W1 13-3/4 with B 17: the box closes only with 13 (ASSUMED)
+    ('TT907', '900', '907', "58'-5", 310, False, "71'-3", "49'-9", 290, {'S': BOX(17, 36, '2', '13', '2'),   # 3-B1-49 prints W1 13-3/4 with B 17: the box closes only with 13 (ASSUMED)
       'N': BOX('18-1/4', 36, '2-5/8', '12-3/4', '2-3/4'),
       'tie': TIE('15C40', '2-1/4', 39), 'postS': BOX(20, 36, '1', '18', '1'), 'postN': BOX(20, 36, '1-3/8', '16-3/4', '1-5/8')}, ('TT9192B', 'TT9194B', 'TT9294B', 'S907B', 'N907B')),
     ('PT1007', '1000', '1007', "57'-11", 310, False, "71'-6", "50'-3", 290, {'S': BOX('16-1/2', 52, '2-3/8', '12-1/2', '2'), 'N': BOX('18-3/4', 52, '3-1/4', '12-1/4', '3-1/4'),
@@ -130,17 +131,38 @@ INTERIOR = {'500': ('14WF87', '14WF53', 241), '509': ('14WF87', '14WF53', 241), 
             '1200': ('14WF87', '14WF61', 243), '1201': ('14WF111', '14WF61', 243), '1202': ('14WF158', '14WF78', 243), '1203': ('14WF158', '14WF78', 243),
             '1204': ('14WF158', '14WF78', 243), '1205': ('14WF167', '14WF95', 243), '1206': ('14WF246', '14WF119', 243), '1207': ('14WF314', '14WF119', 243),
             '1208': ('14WF111', '14WF74', 243)}
-# Rows 1300 and 1400 exist in Tower B only (the user: Tower 1 had none), so there is no Tower A position to turn: not built until
-# their positions are known (asked of the user).  Book 6 pp. 151, 152 (pieces: El from - to, shape; a row "1 284" runs 287 - 310,
-# "284 264" 267 - 287, "264 243" 243 - 267, "284 274" 277 - 284 (the column stops at B2), "274 264" 267 - 277):
-PENDING = {'1300': [(243, 277, '14WF87'), (277, 310, '14WF61')], '1301': [(243, 277, '12WF99'), (277, 310, '12WF65')],
-           '1308': [(243, 267, '14WF228'), (267, 287, '14WF228'), (287, 310, '14WF95')],
-           '1405': [(243, 277, '14WF150'), (277, 284, '14WF84')],
-           '1406': [(243, 267, '12WF36 + PL 1-3/16 x 16 (type 216, 602B)'), (267, 277, '14WF150'), (277, 310, '14WF84')],
-           '1407': [(243, 287, '14WF193'), (287, 310, '14WF84')], '1408': [(243, 277, '14WF193'), (277, 310, '14WF95')]}
+# Rows 1300 and 1400 exist in Tower B only (the user: Tower 1 had none).  Book 6 pp. 151, 152 (pieces: El from - to, shape; a row
+# "1 284" runs 287 - 310, "284 264" 267 - 287, "264 243" 243 - 267, "284 274" 277 - 284 (the column stops at B2), "274 264" 267 - 277):
+MORE = {'1300': [(243, 277, '14WF87'), (277, 310, '14WF61')], '1301': [(243, 277, '12WF99'), (277, 310, '12WF65')],
+        '1308': [(243, 267, '14WF228'), (267, 287, '14WF228'), (287, 310, '14WF95')],
+        '1405': [(243, 277, '14WF150'), (277, 284, '14WF84')],
+        '1406': [(243, 267, '12WF36'), (267, 277, '14WF150'), (277, 310, '14WF84')],   # 243 - 267: type 216, 12WF36 + PL 1-3/16 x 16
+        '1407': [(243, 287, '14WF193'), (287, 310, '14WF84')], '1408': [(243, 277, '14WF193'), (277, 310, '14WF95')]}
+# type 216 (1406B, 243 - 267): the plates' place is not drawn in Book 6; one 1-3/16" x 16" plate on each flange, centred (ASSUMED)
+COVER = {('1406', 243): (1 + 3 / 16, 16)}
+# ------------------------------------------------------------------ the positions (v2.0.20): the ordinate strings of the architectural
+# sub-level plans A-B-12 (rev. 13) and A-B-10 (rev. 7), read column by column.  Tower B's intermediate columns are not Tower A's
+# pattern.  (long, E): long = the dimension from the north exterior column reference line along the tower's long axis (Tower A's
+# x_A = 103.583 - long, world z = CZ - x_A); E = the dimension from the east exterior column reference line (world x = CX + 103.583 - E).
+# Uncertain readings (marked in the notes): 509 E (the string reads 143'-1?: its row's 143'-7" taken), 1000 (no string of its own: its
+# row 193'-7" and its column line 63'-7" from 500 / 1000's neighbours), 1206 E (A-B-12 could be 35'-6"; A-B-10 and the scaled plan
+# give 38'-6"), 1308 E (A-B-10 looks like 30'-6"; A-B-12 and the scaled plan 36'-6"), 1405 E (9'-6"; one copy could read 7'-8"),
+# 1408 (no string of its own: 1407's row line and 1208 / 1308's column line)
+POS = {'500': ("193'-7", "143'-7"), '509': ("13'-7", "143'-7"), '1000': ("193'-7", "63'-7"),
+       '1100': ("193'-7", "176'-2"), '1101': ("173'-7", "176'-2"), '1102': ("153'-7", "176'-2"), '1103': ("133'-7", "176'-2"),
+       '1104': ("113'-7", "176'-2"), '1105': ("93'-7", "179'-0"), '1106': ("73'-7", "179'-0"), '1107': ("43'-7", "179'-0"),
+       '1108': ("33'-7", "179'-0"), '1109': ("13'-7", "176'-2"),
+       '1200': ("193'-7", "43'-7"), '1201': ("173'-9", "43'-7"), '1202': ("153'-7", "36'-0"), '1203': ("133'-7", "36'-0"),
+       '1204': ("113'-7", "36'-0"), '1205': ("93'-7", "36'-0"), '1206': ("77'-6", "38'-6"), '1207': ("44'-6", "47'-0"),
+       '1208': ("23'-7", "55'-1"),
+       '1300': ("193'-7", "19'-6"), '1301': ("173'-9", "19'-6"), '1308': ("23'-7", "36'-6"),
+       '1405': ("93'-7", "9'-6"), '1406': ("77'-6", "9'-6"), '1407': ("44'-6", "12'-6"), '1408': ("23'-7", "12'-6")}
+UNSURE = {'509', '1000', '1206', '1308', '1405', '1408'}
 WF_EXTRA = {   # AISC Manual 6th ed. (1966) p. 1-12 (detailing): d, bf, tf, tw, k
     '14WF193': (15.5, 15.75, 1 + 7 / 16, 0.875, 2 + 1 / 16), '14WF228': (16.0, 15.875, 1 + 11 / 16, 1 + 1 / 16, 2 + 5 / 16),
-    '14WF246': (16.25, 16.0, 1 + 13 / 16, 1.125, 2 + 7 / 16), '14WF314': (17.25, 16.25, 2 + 5 / 16, 1 + 7 / 16, 2 + 7 / 8)}
+    '14WF246': (16.25, 16.0, 1 + 13 / 16, 1.125, 2 + 7 / 16), '14WF314': (17.25, 16.25, 2 + 5 / 16, 1 + 7 / 16, 2 + 7 / 8),
+    # p. 1-14 (detailing): 12 x 12 and 12 x 6 1/2
+    '12WF99': (12.75, 12.25, 15 / 16, 5 / 8, 1.5), '12WF65': (12.125, 12.0, 5 / 8, 3 / 8, 1 + 3 / 16), '12WF36': (12.25, 6.625, 9 / 16, 5 / 16, 15 / 16)}
 
 if __name__ == '__main__':
     acore = {c['id']: c for c in A['core']}; aint = {c['id']: c for c in A['interior']}
@@ -153,7 +175,11 @@ if __name__ == '__main__':
         pieces = []
         for key, v in rows.items():
             if cid in ('607', '907'):
-                sp = {'607': 289, '907': 293}[cid]; el0, el1 = (241, sp) if key in ('286', '290') else (sp, 313)
+                # the truss stayed (the architectural sheets A-B-10 / A-B-12 still show it, v2.0.20): the "permanent" column the
+                # schedule gives below the apex (rows "286 242" / "290 242", splice 289 / 293) was never put in.  The truss carries
+                # the column above to the posts; the column starts on the apex (Floor 1, El 310), with the upper row's plates
+                if key in ('286', '290'): notes.append(f"{cid}B row \"{key} 242\" (3-B1) not built: the truss was never taken out"); continue
+                el0, el1 = 310, 313
             else: el0, el1 = ROWS[key]
             if isinstance(v, str): pieces.append({'el0': el0, 'el1': el1, 'shape': v, 'row': key}); continue
             typ, B, D, T1, W1, T2, T3, W3, det = v
@@ -176,9 +202,23 @@ if __name__ == '__main__':
                         'members': mem, 'names': names, 'channel': CHANNEL[mem['tie']['ch']]})
         notes.append(f"{nm}: {col}B at {d}\" ({xs['col']:.3f}), posts S {dS}\" / N {dN}\", apex El {apex}, tie El {tieEl}" + (' (the column runs through)' if through else ''))
     interior = []
+    def pos(cid):
+        L, E = POS[cid]; xa = NREF - dft(L)
+        return CX + NREF - dft(E), CZ - xa
     for cid, (lo, up, base) in INTERIOR.items():
-        ac = aint[cid]; x, z = toB(ac['x'], ac['z'])
-        interior.append({'id': cid, 'x': round(x, 4), 'z': round(z, 4), 'pieces': [{'el0': base, 'el1': 277, 'shape': lo}, {'el0': 277, 'el1': 310, 'shape': up}]})
+        x, z = pos(cid); ac = aint[cid]; xo, zo = toB(ac['x'], ac['z'])
+        if math.hypot(x - xo, z - zo) > 0.01: notes.append(f"{cid}B: A-B-12 puts it {math.hypot(x - xo, z - zo):.2f}' from Tower A's {cid} turned")
+        interior.append({'id': cid, 'x': round(x, 4), 'z': round(z, 4), 'unsure': cid in UNSURE, 'pieces': [{'el0': base, 'el1': 277, 'shape': lo}, {'el0': 277, 'el1': 310, 'shape': up}]})
+    for cid, ps in MORE.items():
+        x, z = pos(cid)
+        pieces = []
+        for (e0, e1, sh) in ps:
+            p = {'el0': e0, 'el1': e1, 'shape': sh}
+            if (cid, e0) in COVER: t, wd = COVER[(cid, e0)]; p['cover'] = {'t': t, 'w': wd, 'type': '216'}
+            pieces.append(p)
+        interior.append({'id': cid, 'x': round(x, 4), 'z': round(z, 4), 'unsure': cid in UNSURE, 'pieces': pieces})
+    for c in interior:
+        if c['unsure']: notes.append(f"{c['id']}B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)")
     wf = dict(A['wf'])
     for k, v in WF_EXTRA.items(): wf[k] = {'d': v[0], 'bf': v[1], 'tf': v[2], 'tw': v[3], 'k': v[4], 'src': 'AISC Manual 6th ed. (1966) p. 1-12'}
     for c in interior:

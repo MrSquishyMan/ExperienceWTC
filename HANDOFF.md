@@ -230,20 +230,22 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **Spandrels:** per type, with the pipe sleeves of 1-B2-100 .. 102 (18", 20", 24"). **Corners:** as Tower A's (sizes ASSUMED).
 - **Not yet:** C46 insert plates (1-B2-57 d-d), spandrel splices (1-B2-50), gussets of details 81 / 181, bolts, weld 3 gaps; the corner sizes off SB (illegible).
 
-### 6l. Tower B core, core trusses, interior columns (v2.0.18)
+### 6l. Tower B core, core trusses, interior columns (v2.0.18, v2.0.20)
 
 `src/building/tower_b_core.ts` (columns by Tower A's refactored `buildCoreColumns` / `buildInteriorColumns`, now taking a set and Tower B's quarter-turned frame); data `tools/plans/towerb_core.py` → `data/tower_b/core.json`. **Readings: `docs/readings/towerb_core.md`.**
 - 47 core columns from 3-B1-2..48 (OCR'd, checked by eye, each row's PL1 + 2·PL2 = B asserted); no pits in Tower B.
 - 6 trusses over the tube (3-B3-2..7, members 3-B1-49): PT507, PT1007 (apex at Floor 1), PT707, PT806 (apex El 296), TT607, TT907 (the column runs through), each with N / S posts from El 241 and a channel-and-plate tie at 286'-6" / 290.
 - v2.0.19: the TT607 / TT907 "temporary column" posts kept (the user first said remove them, then, shown 3-B3-3: not convinced they were removed).
 - 22 interior columns (Book 6, WTCI-000023-L pp. 149–152); 1300B, 1301B, 1308B, 1405B..1408B (rows 1300 / 1400, Tower B only) transcribed, waiting for positions; 1000B, 1200B..1208B start at El 243 (base 602B).
-- **Open (asked of the user):** 1300B / 1301B positions; what is under the El 243 bases; the east-west dimension strings of the core columns not yet confirmed.
+- v2.0.20: the trusses stayed (the architectural sheets still show them): TT607 / TT907's "permanent" through column was never added, so 607B / 907B start on the apex (El 310) and the TT diagonals meet on the centre line over a whole tie, like the PT trusses. The interior columns are placed by the ordinate strings of A-B-12 / A-B-10 (Tower B's own pattern, readings table in `docs/readings/towerb_core.md`), and rows 1300 / 1400 (1300B, 1301B, 1308B, 1405B..1408B) are built: 29 interior columns.
+- v2.0.20, renderer: a box face of a cut solid that the cuts remove whole was drawn as the full uncut box face (`src/render/mesher.ts`): the stray strips over wing plates and the hairlines round the trusses and diagonals, everywhere sloped plates are used. Fixed in `src/render/face_poly.ts` (shared with a new offline check that the mesher draws only each solid's own faces).
+- **Open:** what is under the El 243 bases; the uncertain readings 509, 1000, 1206, 1308, 1405, 1408 (§ readings); only A-B-10 and A-B-12 of the sub-level set arrived.
 
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.19** (Tower B's core, core trusses and interior columns, §6l) and answers its open questions.
+1. **The user reviews v2.0.20** (Tower B's trusses without the through columns, the interior columns at A-B-12's positions, the stray geometry gone, §6l) and answers its open questions.
 1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
 2. **Next (the user, v2.0.10):** the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels), one release.
 3. The slurry wall's raised parts, as the user marks them.
@@ -279,3 +281,4 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **v2.0.17 (2026-12-09), Tower B exterior wall:** the user: the truss flanges are not outside the perimeter columns like Tower 1's; go through every drawing-book page in depth; add Tower B's other perimeter bracing. Read 1-B2-9..17 and 51..102; built the struts, braces, spandrels and corners of all four walls with the trusses as part of the same system, face plates outside the columns, every joint cut by the details' rules; nothing overlaps or z-fights. Offline 14/14, browser QA 13/13.
 - **v2.0.18 (2026-12-09), Tower B core and interior columns:** the user: start on the core columns and the intermediate columns within Tower 2's footprint; ask for any centre-point dimensions that can't be read. Read 3-B1-2..49, 3-B3-1..16, Book 6's Tower B interior schedule and A-B-13; built the 47 core columns, the six core trusses with their posts and ties, and 22 interior columns; Tower A's column builders refactored to take Tower B's frame. Offline 14/14, browser QA 13/13.
 - **v2.0.19 (2026-12-09):** the user confirmed core dimensions on A-B-13 (all agree with the build; 506 kept at 3-B3-2's 78'-10"), noted Tower 1 had no 1300 / 1400 rows, and on the TT607 / TT907 "temporary column" posts (3-B3-3 / 6) said first no, then, shown the sheet, that he isn't convinced they were removed: kept; Book 6 p. 152 (1308B, 1405B..1408B) transcribed, positions asked. Offline 14/14, browser QA 13/13.
+- **v2.0.20 (2026-12-09):** the user: stray geometry round the trusses and columns; the core trusses stayed (the architectural sheets still show them), so TT607 / TT907's permanent column under the apex was never added; Tower B's intermediate columns follow their own pattern: sent A-B-12 and A-B-10 (four identical copies) to read every column's ordinate strings. The stray geometry was a renderer bug (uncut box faces drawn where the cuts leave none), fixed for every cut solid with a new offline check; 607B / 907B start on the apex; 29 interior columns placed off A-B-12 / A-B-10 with rows 1300 / 1400 built. Offline 16/16.

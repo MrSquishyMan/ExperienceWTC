@@ -1,14 +1,35 @@
 {
  "source": "Tower B: the core columns, the core trusses over the PATH tube and the interior columns below Floor 1 -> data/tower_b/core.json",
  "notes": [
+  "607B row \"286 242\" (3-B1) not built: the truss was never taken out",
   "706B at 89'-10 1/2\" off the north reference line (3-B3), Tower A's 89.167' moved -8.5\"",
   "805B at 89'-0 1/2\" off the north reference line (3-B3), Tower A's 89.167' moved +1.5\"",
+  "907B row \"290 242\" (3-B1) not built: the truss was never taken out",
   "PT507: 507B at 57'-11\" (45.667), posts S 70'-0\" / N 48'-9\", apex El 310, tie El 286.5",
-  "TT607: 607B at 57'-5\" (46.167), posts S 70'-3\" / N 48'-9\", apex El 310, tie El 286.5 (the column runs through)",
+  "TT607: 607B at 57'-5\" (46.167), posts S 70'-3\" / N 48'-9\", apex El 310, tie El 286.5",
   "PT707: 707B at 63'-3\" (40.333), posts S 70'-6\" / N 50'-0\", apex El 296, tie El 286.5",
   "PT806: 806B at 63'-3\" (40.333), posts S 70'-6\" / N 50'-0\", apex El 296, tie El 286.5",
-  "TT907: 907B at 58'-5\" (45.167), posts S 71'-3\" / N 49'-9\", apex El 310, tie El 290 (the column runs through)",
-  "PT1007: 1007B at 57'-11\" (45.667), posts S 71'-6\" / N 50'-3\", apex El 310, tie El 290"
+  "TT907: 907B at 58'-5\" (45.167), posts S 71'-3\" / N 49'-9\", apex El 310, tie El 290",
+  "PT1007: 1007B at 57'-11\" (45.667), posts S 71'-6\" / N 50'-3\", apex El 310, tie El 290",
+  "1105B: A-B-12 puts it 2.83' from Tower A's 1105 turned",
+  "1106B: A-B-12 puts it 2.83' from Tower A's 1106 turned",
+  "1107B: A-B-12 puts it 10.39' from Tower A's 1107 turned",
+  "1108B: A-B-12 puts it 2.83' from Tower A's 1108 turned",
+  "1200B: A-B-12 puts it 12.58' from Tower A's 1200 turned",
+  "1201B: A-B-12 puts it 12.58' from Tower A's 1201 turned",
+  "1202B: A-B-12 puts it 5.00' from Tower A's 1202 turned",
+  "1203B: A-B-12 puts it 5.00' from Tower A's 1203 turned",
+  "1204B: A-B-12 puts it 5.00' from Tower A's 1204 turned",
+  "1205B: A-B-12 puts it 5.00' from Tower A's 1205 turned",
+  "1206B: A-B-12 puts it 8.46' from Tower A's 1206 turned",
+  "1207B: A-B-12 puts it 18.40' from Tower A's 1207 turned",
+  "1208B: A-B-12 puts it 26.08' from Tower A's 1208 turned",
+  "509B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
+  "1000B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
+  "1206B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
+  "1308B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
+  "1405B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
+  "1408B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)"
  ],
  "wf": {
   "14WF167": {
@@ -217,6 +238,30 @@
    "tf": 2.3125,
    "tw": 1.4375,
    "k": 2.875,
+   "src": "AISC Manual 6th ed. (1966) p. 1-12"
+  },
+  "12WF99": {
+   "d": 12.75,
+   "bf": 12.25,
+   "tf": 0.9375,
+   "tw": 0.625,
+   "k": 1.5,
+   "src": "AISC Manual 6th ed. (1966) p. 1-12"
+  },
+  "12WF65": {
+   "d": 12.125,
+   "bf": 12.0,
+   "tf": 0.625,
+   "tw": 0.375,
+   "k": 1.1875,
+   "src": "AISC Manual 6th ed. (1966) p. 1-12"
+  },
+  "12WF36": {
+   "d": 12.25,
+   "bf": 6.625,
+   "tf": 0.5625,
+   "tw": 0.3125,
+   "k": 0.9375,
    "src": "AISC Manual 6th ed. (1966) p. 1-12"
   }
  },
@@ -718,20 +763,7 @@
    "za": -25.5835,
    "pieces": [
     {
-     "el0": 241,
-     "el1": 289,
-     "type": "327",
-     "B": 16,
-     "D": 36,
-     "T1": 3.125,
-     "W1": 9.75,
-     "T2": 3.125,
-     "W2": 36,
-     "det": "D",
-     "row": "286"
-    },
-    {
-     "el0": 289,
+     "el0": 310,
      "el1": 313,
      "type": "327",
      "B": 16,
@@ -1483,20 +1515,7 @@
    "za": 25.5834,
    "pieces": [
     {
-     "el0": 241,
-     "el1": 293,
-     "type": "327",
-     "B": 16,
-     "D": 36,
-     "T1": 3.25,
-     "W1": 9.5,
-     "T2": 3.25,
-     "W2": 36,
-     "det": "D",
-     "row": "290"
-    },
-    {
-     "el0": 293,
+     "el0": 310,
      "el1": 313,
      "type": "327",
      "B": 16,
@@ -1911,7 +1930,7 @@
     "N": 54.833299999999994
    },
    "apex": 310,
-   "through": true,
+   "through": false,
    "tieEl": 286.5,
    "members": {
     "S": {
@@ -2097,7 +2116,7 @@
     "N": 53.833299999999994
    },
    "apex": 310,
-   "through": true,
+   "through": false,
    "tieEl": 290,
    "members": {
     "S": {
@@ -2214,8 +2233,9 @@
  "interior": [
   {
    "id": "500",
-   "x": 177.0035,
-   "z": 427.0072,
+   "x": 177.0037,
+   "z": 427.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2231,8 +2251,9 @@
   },
   {
    "id": "509",
-   "x": 177.0035,
-   "z": 247.0066,
+   "x": 177.0037,
+   "z": 247.0067,
+   "unsure": true,
    "pieces": [
     {
      "el0": 241,
@@ -2248,8 +2269,9 @@
   },
   {
    "id": "1000",
-   "x": 257.0038,
-   "z": 427.0072,
+   "x": 257.0037,
+   "z": 427.0067,
+   "unsure": true,
    "pieces": [
     {
      "el0": 243,
@@ -2265,8 +2287,9 @@
   },
   {
    "id": "1100",
-   "x": 144.42,
-   "z": 427.0072,
+   "x": 144.4203,
+   "z": 427.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2282,8 +2305,9 @@
   },
   {
    "id": "1101",
-   "x": 144.42,
-   "z": 407.0071,
+   "x": 144.4203,
+   "z": 407.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2299,8 +2323,9 @@
   },
   {
    "id": "1102",
-   "x": 144.42,
-   "z": 387.007,
+   "x": 144.4203,
+   "z": 387.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2316,8 +2341,9 @@
   },
   {
    "id": "1103",
-   "x": 144.42,
-   "z": 367.0069,
+   "x": 144.4203,
+   "z": 367.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2333,8 +2359,9 @@
   },
   {
    "id": "1104",
-   "x": 144.42,
-   "z": 347.0068,
+   "x": 144.4203,
+   "z": 347.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2350,8 +2377,9 @@
   },
   {
    "id": "1105",
-   "x": 144.42,
-   "z": 327.0068,
+   "x": 141.587,
+   "z": 327.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2367,8 +2395,9 @@
   },
   {
    "id": "1106",
-   "x": 144.42,
+   "x": 141.587,
    "z": 307.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2384,8 +2413,9 @@
   },
   {
    "id": "1107",
-   "x": 144.42,
-   "z": 287.0066,
+   "x": 141.587,
+   "z": 277.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2401,8 +2431,9 @@
   },
   {
    "id": "1108",
-   "x": 144.42,
-   "z": 267.0065,
+   "x": 141.587,
+   "z": 267.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2418,8 +2449,9 @@
   },
   {
    "id": "1109",
-   "x": 144.42,
-   "z": 247.0066,
+   "x": 144.4203,
+   "z": 247.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2435,8 +2467,9 @@
   },
   {
    "id": "1200",
-   "x": 289.5871,
-   "z": 427.0072,
+   "x": 277.0037,
+   "z": 427.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2452,8 +2485,9 @@
   },
   {
    "id": "1201",
-   "x": 289.5871,
-   "z": 407.0071,
+   "x": 277.0037,
+   "z": 407.1734,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2469,8 +2503,9 @@
   },
   {
    "id": "1202",
-   "x": 289.5871,
-   "z": 387.007,
+   "x": 284.587,
+   "z": 387.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2486,8 +2521,9 @@
   },
   {
    "id": "1203",
-   "x": 289.5871,
-   "z": 367.0069,
+   "x": 284.587,
+   "z": 367.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2503,8 +2539,9 @@
   },
   {
    "id": "1204",
-   "x": 289.5871,
-   "z": 347.0068,
+   "x": 284.587,
+   "z": 347.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2520,8 +2557,9 @@
   },
   {
    "id": "1205",
-   "x": 289.5871,
-   "z": 327.0068,
+   "x": 284.587,
+   "z": 327.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2537,8 +2575,9 @@
   },
   {
    "id": "1206",
-   "x": 289.5871,
-   "z": 307.0067,
+   "x": 282.087,
+   "z": 310.9234,
+   "unsure": true,
    "pieces": [
     {
      "el0": 243,
@@ -2554,8 +2593,9 @@
   },
   {
    "id": "1207",
-   "x": 289.5871,
-   "z": 287.0066,
+   "x": 273.587,
+   "z": 277.9234,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2571,8 +2611,9 @@
   },
   {
    "id": "1208",
-   "x": 289.5871,
-   "z": 267.0065,
+   "x": 265.5037,
+   "z": 257.0067,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2583,6 +2624,147 @@
      "el0": 277,
      "el1": 310,
      "shape": "14WF74"
+    }
+   ]
+  },
+  {
+   "id": "1300",
+   "x": 301.087,
+   "z": 427.0067,
+   "unsure": false,
+   "pieces": [
+    {
+     "el0": 243,
+     "el1": 277,
+     "shape": "14WF87"
+    },
+    {
+     "el0": 277,
+     "el1": 310,
+     "shape": "14WF61"
+    }
+   ]
+  },
+  {
+   "id": "1301",
+   "x": 301.087,
+   "z": 407.1734,
+   "unsure": false,
+   "pieces": [
+    {
+     "el0": 243,
+     "el1": 277,
+     "shape": "12WF99"
+    },
+    {
+     "el0": 277,
+     "el1": 310,
+     "shape": "12WF65"
+    }
+   ]
+  },
+  {
+   "id": "1308",
+   "x": 284.087,
+   "z": 257.0067,
+   "unsure": true,
+   "pieces": [
+    {
+     "el0": 243,
+     "el1": 267,
+     "shape": "14WF228"
+    },
+    {
+     "el0": 267,
+     "el1": 287,
+     "shape": "14WF228"
+    },
+    {
+     "el0": 287,
+     "el1": 310,
+     "shape": "14WF95"
+    }
+   ]
+  },
+  {
+   "id": "1405",
+   "x": 311.087,
+   "z": 327.0067,
+   "unsure": true,
+   "pieces": [
+    {
+     "el0": 243,
+     "el1": 277,
+     "shape": "14WF150"
+    },
+    {
+     "el0": 277,
+     "el1": 284,
+     "shape": "14WF84"
+    }
+   ]
+  },
+  {
+   "id": "1406",
+   "x": 311.087,
+   "z": 310.9234,
+   "unsure": false,
+   "pieces": [
+    {
+     "el0": 243,
+     "el1": 267,
+     "shape": "12WF36",
+     "cover": {
+      "t": 1.1875,
+      "w": 16,
+      "type": "216"
+     }
+    },
+    {
+     "el0": 267,
+     "el1": 277,
+     "shape": "14WF150"
+    },
+    {
+     "el0": 277,
+     "el1": 310,
+     "shape": "14WF84"
+    }
+   ]
+  },
+  {
+   "id": "1407",
+   "x": 308.087,
+   "z": 277.9234,
+   "unsure": false,
+   "pieces": [
+    {
+     "el0": 243,
+     "el1": 287,
+     "shape": "14WF193"
+    },
+    {
+     "el0": 287,
+     "el1": 310,
+     "shape": "14WF84"
+    }
+   ]
+  },
+  {
+   "id": "1408",
+   "x": 308.087,
+   "z": 257.0067,
+   "unsure": true,
+   "pieces": [
+    {
+     "el0": 243,
+     "el1": 277,
+     "shape": "14WF193"
+    },
+    {
+     "el0": 277,
+     "el1": 310,
+     "shape": "14WF95"
     }
    ]
   }

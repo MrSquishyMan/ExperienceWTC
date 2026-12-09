@@ -7,6 +7,7 @@ import { FACE_UV, NO_FACE, type LightScene } from '../light/prepare';
 import type { MaterialLib } from './materials';
 import type { V3 } from '../core/math';
 import { dirToWorld } from '../world/world';
+import { meshFacePoly } from './face_poly';
 
 interface Buf { p: number[]; n: number[]; t: number[]; b: number[]; uv: number[]; uv1: number[]; idx: number[] }
 const newBuf = (): Buf => ({ p: [], n: [], t: [], b: [], uv: [], uv1: [], idx: [] });
@@ -23,20 +24,17 @@ function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, wor
   const hasChart = !!ch && ch.texBase !== NO_FACE;
   let poly: V3[], nL: V3, tL: V3, bL: V3, uvOf: (l: V3) => [number, number];
   const cf = s.cuts.length ? ls.cutFaces.get(s.id)![k] : null;
+  const pl = meshFacePoly(s, k, s.cuts.length ? ls.cutFaces.get(s.id)! : null);
+  if (!pl) return;
+  poly = pl;
   if (k < 6) {
     const ax = k >> 1, sg = k & 1 ? -1 : 1, [ua, va] = FACE_UV[ax];
     const e = (i: number, v: number): V3 => { const r: V3 = [0, 0, 0]; r[i] = v; return r; };
     nL = e(ax, sg); tL = e(ua, 1); bL = e(va, 1);
-    if (cf) poly = cf.poly;
-    else {
-      poly = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as [number, number][]).map(([cu, cv]) => { const l: V3 = [0, 0, 0]; l[ax] = sg * s.h[ax]; l[ua] = cu * s.h[ua]; l[va] = cv * s.h[va]; return l; });
-      const c = [tL[1] * bL[2] - tL[2] * bL[1], tL[2] * bL[0] - tL[0] * bL[2], tL[0] * bL[1] - tL[1] * bL[0]];
-      if (c[0] * nL[0] + c[1] * nL[1] + c[2] * nL[2] < 0) poly.reverse();
-    }
     uvOf = l => [(l[ua] + s.h[ua]) / (2 * s.h[ua]), (l[va] + s.h[va]) / (2 * s.h[va])];
   } else {
     if (!cf) return;
-    poly = cf.poly; nL = cf.n; tL = cf.u; bL = cf.v;
+    nL = cf.n; tL = cf.u; bL = cf.v;
     uvOf = l => [((l[0] * cf.u[0] + l[1] * cf.u[1] + l[2] * cf.u[2]) - cf.u0) / Math.max(cf.u1 - cf.u0, 1e-9), ((l[0] * cf.v[0] + l[1] * cf.v[1] + l[2] * cf.v[2]) - cf.v0) / Math.max(cf.v1 - cf.v0, 1e-9)];
   }
   const nW = world ? dirToWorld(s, nL) : nL, tW = world ? dirToWorld(s, tL) : tL, bW = world ? dirToWorld(s, bL) : bL;

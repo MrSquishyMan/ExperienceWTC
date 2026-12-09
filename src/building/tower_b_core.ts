@@ -1,15 +1,18 @@
-// TOWER B — THE CORE COLUMNS, THE CORE TRUSSES OVER THE PATH TUBE, THE INTERIOR COLUMNS TO FLOOR 1 (v2.0.18).
+// TOWER B — THE CORE COLUMNS, THE CORE TRUSSES OVER THE PATH TUBE, THE INTERIOR COLUMNS TO FLOOR 1 (v2.0.18, v2.0.20).
 // Data: data/tower_b/core.json from tools/plans/towerb_core.py (its header lists the sheets).  The columns are built by the same
 // plate-by-plate code as Tower A's (src/building/tower_a_columns.ts), in Tower B's frame (Tower A's turned a quarter).
 // The trusses (3-B3-2 .. 7, members 3-B1-49) stand in the vertical plane of their row, along the core's long axis (north - south):
 //   PT507, PT707, PT806, PT1007 carry their column (from El 310, or 296 for 707 / 806) on an apex of two diagonals down to a tie at
 //   El 286'-6" (290 for PT1007), the tie on two posts N / S down to the base plates at El 241 (detail 602A) either side of the tube;
-//   TT607, TT907: the same, the column itself running through; their posts are marked "temporary column" (3-B3-3 / 6) but built:
-//   the user (v2.0.19) is not convinced they were removed.
+//   TT607, TT907 the same: the structural sheets mark their posts "temporary column" (3-B3-3 / 6) and schedule a "permanent" column
+//   through the truss, but the architectural sheets (A-B-10, A-B-12) still show the trusses: they stayed, and the permanent column
+//   under the apex was never added (the user, v2.0.20).  607B / 907B start on the apex like the PT trusses' columns.
 //   Diagonals and posts are boxes (section 1-1): PL2 (T2) the full D at the two B ends, PL1 (T1 x W1) between them, 1/2" in from the
 //   D ends.  The tie (section 2-2): a plate T1 x W1 at mid depth between two channels (15C50 / 15C40, toes out).
 //   Joints (details A1 .. D, 3-B3-9 .. 14, ASSUMED where not dimensioned): the diagonals meet on the column centre line under the
-//   column (PT) or stop at its faces (TT), stand on the tie's top and stop at the posts' outer faces; a 1" bearing plate on each post.
+//   column, stand on the tie's top and stop at the posts' outer faces; a 1" bearing plate on each post.
+// Interior columns: positions from the ordinate strings of A-B-12 / A-B-10 (v2.0.20; Tower B's pattern is not Tower A's), with the
+// rows 1300 / 1400 Tower B alone has; pieces and shapes Book 6.
 import { yOf } from '../core/units';
 import { boxMinMax, type World } from '../world/world';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
@@ -25,7 +28,17 @@ const ROWNAME: Record<string, string> = { '274': '274 242', '1': '1 274', '286':
 export function buildTowerBCore(w: World): { notes: string[]; cavities: Cavity[] } {
   const wf = data.wf as Record<string, WFDim>;
   const core = buildCoreColumns(w, { cols: data.core as never, wf, swap: true, tower: 'B', src: 'Drawing Book 3: 3-B1 core column schedule', tag: 'col:towerB:core', rowName: r => ROWNAME[r] ?? r });
-  const inner = buildInteriorColumns(w, { cols: data.interior, wf, depthAlong: 'x', tower: 'B', src: 'Drawing Book 6 (WTCI-000023-L pp. 149 .. 151): interior columns to Floor 1', tag: 'col:towerB:interior' });
+  const inner = buildInteriorColumns(w, { cols: data.interior, wf, depthAlong: 'x', tower: 'B', src: 'Drawing Book 6 (WTCI-000023-L pp. 149 .. 152): interior columns to Floor 1, placed by the ordinate strings of A-B-12 / A-B-10', tag: 'col:towerB:interior' });
+  // type 216 (1406B, El 243 - 267): 12WF36 + PL 1-3/16 x 16; one plate on each flange's face, centred (ASSUMED: Book 6 does not draw it)
+  for (const c of data.interior as { id: string; x: number; z: number; pieces: { el0: number; el1: number; shape: string; cover?: { t: number; w: number; type: string } }[] }[])
+    for (const p of c.pieces) if (p.cover) {
+      const d = wf[p.shape].d / 2 * IN, t = p.cover.t * IN, hw = p.cover.w / 2 * IN;
+      for (const sg of [-1, 1]) {
+        const x0 = c.x + sg * d, x1 = c.x + sg * (d + t);
+        w.solid({ ...boxMinMax([Math.min(x0, x1), yOf(p.el0), c.z - hw], [Math.max(x0, x1), yOf(p.el1), c.z + hw]), mat: MAT,
+          src: `Drawing Book 6 p. 152: column ${c.id}B, El ${p.el0} - ${p.el1}, type ${p.cover.type}: ${p.shape} + PL ${p.cover.t}" x ${p.cover.w}" (its place on the flange ASSUMED)`, tag: `col:towerB:interior:${c.id}:cover` });
+      }
+    }
   const tr = buildTrusses(w);
   return { notes: [...core.notes, ...inner.notes, ...tr.notes, ...data.notes], cavities: [...core.cavities, ...tr.cavities] };
 }
