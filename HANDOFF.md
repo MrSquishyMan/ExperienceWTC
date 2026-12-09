@@ -50,7 +50,8 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 data/floors.ts         floor table (from legacy EL_A), floor names, zones
 src/main.ts            boot, scene loading, frame loop, HUD, auto exposure, QA hook (window.__WTC)
 src/core/              units (y = El - 302, feet-inches), small vector maths, colour temperature
-src/world/             world.ts (solids, emitters, live changes), terrain.ts (strata + excavations), sky.ts (sun + sky)
+src/world/             world.ts (solids, emitters, live changes), cutgeom.ts (cut solids), cull.ts (hidden faces), terrain.ts (strata +
+                       excavations), sky.ts (sun + sky)
 src/gen/               generators: fixture.ts, door.ts
 src/light/             prepare.ts (atlas, BVH, light grid, portals, packing), kernel.wgsl.ts (GPU), kernel_cpu.ts (CPU),
                        engine.ts (GpuLight / CpuLight), engine_shared.ts (uniforms, history schedule), cpu_worker.ts
@@ -115,7 +116,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | perimeter + core columns only (v2.0.9; the first pass of B6 – Floor 1 removed, to be redone: §6a) | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | the exterior wall below the trees (§6h) and every column below Floor 1, plate by plate (§6i) | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
 | Base, carport, B1, crown | — | built |
@@ -129,7 +130,7 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
   - the scan and Revit reading tools in `tools/plans/` (registration, ink verification, `rvt_plan.py`, `rvt_walls.py`, `scan_walls.py`);
   - `data/tower_a/b6b5_rvt.json`, the Revit column positions and sizes.
 - **What the user taught in those rounds** stays in `RULES.md` (rules 60 – 71) and in the log (§8). It applies to the redo: beam tops at the slab's underside, connections drawn short, encasement, slab 4½" unless noted, cover the area worked on, slab openings, unbroken columns, repetition before tracing, level of detail 50 – 60%.
-- **Built now:** Tower A's 84 perimeter and 47 core columns at true size (`src/gen/column.ts`), from El 241 (the bathtub floor) to El 310.
+- **Built in v2.0.9:** Tower A's 84 perimeter and 47 core columns as plain boxes (`src/gen/column.ts`, now used only by Tower B). Replaced in v2.0.15 by the plate-by-plate columns (§6i).
 
 ### 6g. The slurry wall and Tower B's footprint (v2.0.9; mitred v2.0.13)
 
@@ -149,7 +150,7 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 
 `src/building/tower_a_ext_wall.ts`. **Every reading, sheet by sheet: `docs/readings/book1_A2_exterior_wall.md`** (SA-125..128; Drawing Book 1 1-A2-2..67; PDF page = sheet number + 2).
 
-- **Columns:** 84 welded boxes, El 240.67 – 318.00. 101/159: 1'-6¾" × 2'-3"; the others: 2'-8" × 2'-3". Plates from 1-A2-18, using wall 100's types for all walls; a 1" cap at El 318 (ASSUMED; the trees continue from there).
+- **Columns:** see §6i (v2.0.15: each wall's own schedule, plate by plate).
 - **Workpoints:** H 241.333, X 262.083, E 282.667, D 292.958.
 - **Face plates (PL1):** the struts', spandrel's and braces' face plates sit on the outside of the columns and run across them (the user, v2.0.11). Face plates are built in the schedule's pieces, butted at column centres:
   - C / D / E / H: x01-12, 12-24, 24-36, 36-48, 48-59.
@@ -167,21 +168,49 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
   - Face plates: 1" thick.
   - Flanges: PL2 5" × 1⅜", 3" in from the plate edges, stopping 3" short of the columns with a 5" taper.
   - No web.
-  - Pipe sleeves: 18" O.D. standard pipe through both plates, 3" proud, in C201A (C411) and C402A – C404A (C412 – C414), where 1-A2-67 places them. Each ring is 96 sectors; the plate round it is closed by 36 chorded strips (rule 73).
+  - Pipe sleeves: 18" O.D. standard pipe through both plates, 3" proud, in C201A (C411) and C402A – C404A (C412 – C414), where 1-A2-67 places them. Each ring is 96 sectors; the plate round it is cut in 96 matching sectors (rule 73).
 - **Corners:** members run across the chamfer from inner corner to inner corner (1-A2-42 / 43). 12C20.7 at H, 18C42.7 at F / E / D with the flanges turned in. At Floor 1: a 1" plate, 5'-0" deep at the NW, SE and SW corners and 1'-0" at the NE (SA-125 – 128, v2.0.14), with ¾" plates 1" in from its edges (their 3" width ASSUMED).
-- **Ground:** Tower A's footprint is shown at El 240'-8". Core columns from there (ASSUMED until the core round).
+- **Ground:** see §6i.
 - **Not yet:**
   - splice plates, bolts and gussets (1-A2-60..66);
   - the El 318 – 363 pieces and the Floor 2 / El 350 spandrels (trees round);
-  - walls 200 – 400's own column and brace plate schedules;
+  - walls 200 – 400's own strut and brace schedules (1-A2-12 .. 17);
   - Tower B's wall.
+
+### 6i. Tower A columns below Floor 1, plate by plate (v2.0.15)
+
+`src/building/tower_a_columns.ts`, data `data/tower_a/columns.json` (from `tools/plans/b6_columns.py <TowerA_B6framing.pdf> <Drawing_Book_1.xlsx> <out>`). **Every reading: `docs/readings/columns_below_floor1.md`.** The user sent the Revit B6 plan (`TowerA_B6framing.pdf`), the transcriptions of Drawing Books 1, 3 and 6 and of the foundations, and the AISC 1966 database and Manual (filed in `refs/v215/`). The user: "make each plate, and then after it's made, occlude faces that are not nor ever will be visible to a player."
+- **Sources and checks:** the originals give the sizes. Book 1: 1-A2-2 .. 5 and 18 .. 22. Book 3: 3-A1 rows, read by eye from the scans; 3-AB2-18, 20, 21, 22. Book 6: 6-A6. The tool checks the B6 plan against them plate for plate, to 1/64":
+  - all 84 perimeter columns and all 47 core columns match;
+  - 3 of the 24 interior columns differ, and Book 6 is taken.
+- **Perimeter (84):**
+  - Each wall's own types (walls 200 / 400 run lighter: 1001 / 8023 corners, 2004 – 2011), in two pieces, El 240.67 – 287 – 318.
+  - Face plates PL2 the full width, side plates PL1 between them.
+  - The 8000 corners above the splice (El 309.5) are 1'-8½" deep, 7" outside the reference line: PL2A carried 2'-0" down inside, a 5/8" butt plate. Their lower box is left open at the outside strip, as drawn.
+  - 1" cap at El 318 (ASSUMED until the trees).
+- **Core (47):**
+  - Boxes: PL2 the full D along z, PL1 1½" in from the ends; PL3 two back to back (type 567) or one (463).
+  - Pieces El 241 – 277 – 313 (splices 3'-0" over floors 274 and 1). 703 and 803 stand in pits from El 227 (603A), splice El 245; below El 241 they are built hidden (no pit yet).
+  - 704 is rolled: 14WF550 / 500 / 455, its depth along x.
+  - 601A wing plates at 501, 508, 1001, 1008.
+  - 1" cap at El 313 (ASSUMED).
+- **Interior to Floor 1 (24):** 500, 509, 1000, 1009, 1100 – 1109, 1200 – 1209: 14WF, El 241 – 277 – 310. Fillets in 8 strips each. Top at Floor 1 ASSUMED.
+- **Hidden faces (`src/world/cull.ts`, RULES 75):** after the columns are built, every face that lies against another solid all over, or looks into a sealed box, is turned off. The cavities are given by the builders: ground below, cap or butt plate above. About 10,800 of 19,000 column faces are hidden.
+  - Axis-aligned faces are tested exactly, by subtracting rectangles. Slanted and cut faces are tested at points at most 1" apart.
+  - The face mask now carries the cut faces too (bit 6 + j).
+- **Ground in the tower:** El 241.00 (the core base plates, 3-AB2-20 / 21). A band along the wall (1'-0" inside its inner face) and the corners are at El 240.67 (the perimeter base plates).
+- **Not yet:**
+  - the base plates (`Foundations.xlsx` has the perimeter's, A10 – A44);
+  - the pits under 703 / 704 / 803;
+  - the column pieces above El 313 (core) and 318 (perimeter: the trees);
+  - welds and backing bars.
 
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.14** (v2.0.13: the joints cut per 1-A2-60 .. 66, no geometry economized, the slurry wall mitred; v2.0.14: the Floor 1 corner plates' depths; §6h, §6g).
-2. **Next, one release each (the user, v2.0.10):** the core columns revised (Drawing Book 3: core column schedule 3-A1, types 3-B1, splices 3-AB2), then the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels).
+1. **The user reviews v2.0.15** (the perimeter, core and interior columns below Floor 1 plate by plate, hidden faces culled; §6i).
+2. **Next (the user, v2.0.10):** the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels), one release.
 3. The slurry wall's raised parts, as the user marks them.
 4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
 
@@ -207,3 +236,7 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **v2.0.12 (2026-12-08), exterior wall from a close reading of 1-A2-42..67:** the user: the El 264 strut still lacks a web unless the plans say so; the Floor 1 spandrel is not accurate; analyse every sheet intently and keep every detail. 1-A2-53 section b-b does show the F strut as two tees with no web (kept; its stems now stop 3" short with a 4" taper). Spandrel corrected: top El 309'-3", flanges 3" in from the edges and 3" short of the columns, no web, the 18" pipe sleeves of types C411 – C414 per 1-A2-67, face plates in the schedule's pieces. D / E / H and brace webs now lapped halves with 3" / 9¼" tapered ends; corner members moved to the inner corners (1-A2-42 / 43) and the Floor 1 corner plate added. Readings kept in `docs/readings/book1_A2_exterior_wall.md`.
 - **v2.0.13 (2026-12-08), cut joints, no economizing:** the user: don't cut back on triangles ("I care more about how it looks than performance"); the corners aren't right (square brace ends past the corner columns, stepped tapers, a 16-sided sleeve, the slurry wall's offset tops). New engine feature: **cut solids** (a box with up to 4 cut planes, traced and lit exactly on the GPU and CPU; `cuts` on `SolidDef`, `polyPlate` in `src/gen/plate.ts`); QA's overlap and z-fight checks now handle any convex polyhedron. The exterior wall's braces and struts rebuilt in one plane with their ends cut to details 4 – 23 (1-A2-60 .. 66); exact tapers; 96-sector sleeves with the plate round each hole in 96 matching sectors; the slurry wall mitred at its corners and cut at the T's; the soil cut to the wall's outside face exactly (no 2-ft steps over its top). The brace, strut, column, slurry, terrain and pipe EMBEDs are gone: nothing overlaps.
 - **v2.0.14 (2026-12-08), Floor 1 spandrel at the corners:** the user: the concourse-level spandrel (between the concourse and El 294) is still not right (a render of the NW corner beside a construction photo). Re-read the four elevations' ends at Floor 1: the chamfer piece (1-A2-42 B-B, "see elev. for depth") is the spandrel's full 5'-0" at the NW, SE and SW corners and 1'-0" only at the NE (SA-125 right / SA-126 left, revision cloud). All four had been built at 1'-0".
+- **v2.0.15 (2026-12-08), columns plate by plate:** the user: update the perimeter and core columns to their dimensions and shapes; make each plate, then occlude faces that will never be visible. They sent the Revit B6 plan and transcriptions of Books 1, 3 and 6, the foundations and the AISC 1966 shapes.
+  - Read every core column's lower rows off Book 3's scans, and checked every plate of the 84 perimeter and 47 core columns against the B6 plan (all match).
+  - Built them, and the 24 interior columns to Floor 1 (Book 6), plate by plate.
+  - New culling pass for hidden faces; per-solid lightmap texels may now be finer than the default (the pipe sleeves' 1" from v2.0.13 now takes effect).

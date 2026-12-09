@@ -67,7 +67,8 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
       faceBase[s.id] = charts.length;
       const cf = s.cuts.length ? cutFaces.get(s.id)! : null;
       for (let k = 0; k < 6 + s.cuts.length; k++) {
-        const tx = Math.max(texel, s.texel * (texel / o.texel));
+        // a solid's own texel (coarse for plain ground, fine for small parts: a pipe sleeve's sector, a fillet), scaled with the atlas
+        const tx = s.texel ? s.texel * (texel / o.texel) : texel;
         // at least 2 texels across a face wider than 1": a single texel at a face's centre may fall inside the part that meets it
         // (a flange's underside where the web joins it) and be invalid, leaving the whole face black
         const nmin = (e: number) => (e > 1 / 12 ? 2 : 1);
@@ -76,7 +77,7 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
           const [ua, va] = FACE_UV[k >> 1];
           built = ((s.faces >> k) & 1) === 1 && (!cf || cf[k] !== null);
           eu = 2 * s.h[ua]; ev = 2 * s.h[va];
-        } else { const f = cf![k]; built = f !== null; eu = f ? f.u1 - f.u0 : 0; ev = f ? f.v1 - f.v0 : 0; }
+        } else { const f = cf![k]; built = f !== null && ((s.faces >> k) & 1) === 1; eu = f ? f.u1 - f.u0 : 0; ev = f ? f.v1 - f.v0 : 0; }
         const w = built ? Math.min(o.maxChart, Math.max(nmin(eu), Math.ceil(eu / tx - 1e-6))) : 0;
         const h = built ? Math.min(o.maxChart, Math.max(nmin(ev), Math.ceil(ev / tx - 1e-6))) : 0;
         charts.push({ solid: s.id, face: k, texBase: built ? chartTex : NO_FACE, w, h, ax: 0, ay: 0 });

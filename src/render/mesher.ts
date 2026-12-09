@@ -82,7 +82,7 @@ export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Bui
     }
     let B = byMat.get(s.mat); if (!B) byMat.set(s.mat, (B = newBuf()));
     for (let k = 0; k < 6; k++) if ((s.faces >> k) & 1) addFace(B, s, k, ls, scale, true);
-    for (let j = 0; j < s.cuts.length; j++) addFace(B, s, 6 + j, ls, scale, true);
+    for (let j = 0; j < s.cuts.length; j++) if ((s.faces >> (6 + j)) & 1) addFace(B, s, 6 + j, ls, scale, true);
   }
   for (const [mat, B] of byMat) {
     const m = new THREE.Mesh(toGeo(B), lib.surface(mat)); m.name = 'static:' + mat;

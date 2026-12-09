@@ -10,8 +10,8 @@ import { makeSky } from '../world/sky';
 import { yOf } from '../core/units';
 import { buildSlurryWall, SLURRY } from '../building/slurry_wall';
 import { buildTowerA_extWall, EXT } from '../building/tower_a_ext_wall';
-import { buildColumn } from '../gen/column';
-import cols0 from '../../data/tower_a/b6b5_rvt.json';
+import { buildPerimeterColumns, buildCoreColumns, buildInteriorColumns, CORE_BASE_EL } from '../building/tower_a_columns';
+import { cullHidden } from '../world/cull';
 
 export interface BuildReport { notes: string[] }
 
@@ -29,18 +29,25 @@ export function buildSite(): { world: World; report: BuildReport } {
     src: 'the user v2.0.2: grade El ~304-310 west to ~320-326 east (approximate plane); rock top ASSUMED El ' + ROCK_TOP_EL,
   });
   ter.excavatePoly([SLURRY.outer], yOf(SLURRY.bottomEl), 2, "R-60..R-71 general excavation grade ~El 241, inside the slurry wall (the user's 242.dxf)", true);
-  const COL_TOP = 310;   // the columns run up to Floor 1 (the ceiling of the service level)
-  // Tower A: the exterior wall below the trees (perimeter columns, struts, bracing, Floor 1 spandrel; v2.0.10) and the core columns
-  // (the user's Revit TowerA_Structural, true size; revised next round).  The ground inside the tower is shown at the top of the
-  // perimeter base plates, El 240'-8" (the foundations are not built).
-  ter.excavate(-105, -105, 105, 105, yOf(EXT.baseEl), 'Tower A: shown at the top of the base plates, El 240\'-8" (SA-125); foundations not built');
+  // Tower A: the exterior wall below the trees (struts, bracing, Floor 1 spandrel; v2.0.10) and its columns plate by plate (v2.0.15:
+  // perimeter, core and the interior columns to Floor 1, src/building/tower_a_columns.ts).  The ground inside the tower is shown at
+  // the top of the base plates (the foundations are not built): El 241'-0" under the core and interior columns (3-AB2-20, 21), and
+  // El 240'-8" in a band along the exterior wall, under the perimeter columns (SA-125; the 4" step 1'-0" inside the wall's inner face).
+  ter.excavate(-105, -105, 105, 105, yOf(CORE_BASE_EL), 'Tower A: shown at the top of the core base plates, El 241\'-0" (3-AB2-20, 21); foundations not built');
+  const BAND = 101.5;
+  // (and the corners, under the chamfer members: the H-level corner channels reach El 240'-10")
+  for (const [x0, z0, x1, z1] of [[-105, -105, 105, -BAND], [-105, BAND, 105, 105], [-105, -BAND, -BAND, BAND], [BAND, -BAND, 105, BAND],
+    [-105, -105, -95, -95], [95, -105, 105, -95], [-105, 95, -95, 105], [95, 95, 105, 105]])
+    ter.excavate(x0, z0, x1, z1, yOf(EXT.baseEl), 'Tower A: along the exterior wall, shown at the top of the perimeter base plates, El 240\'-8" (SA-125)');
   const report: BuildReport = { notes: [] };
   report.notes.push(...buildTowerA_extWall(w).notes);
-  const src = "Tower A core column (the user's Revit TowerA_Structural, true size); El 240.67 (as the perimeter's base plates, ASSUMED) to El 310";
-  for (const c of cols0.core_columns) buildColumn(w, { ...c, kind: 'core' }, EXT.baseEl, COL_TOP, src, `col:core:${c.id}`);
-  report.notes.push(`Tower A: ${cols0.core_columns.length} core columns`);
+  const per = buildPerimeterColumns(w), core = buildCoreColumns(w), inner = buildInteriorColumns(w);
+  report.notes.push(...per.notes, ...core.notes, ...inner.notes);
   report.notes.push(...buildSlurryWall(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
+  // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
+  const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities]);
+  report.notes.push(`Tower A columns: ${cull.hidden} of ${cull.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();
   w.exposure = 0.002;
   w.spawn = { p: [-85, yOf(SLURRY.bottomEl) + 5.4, 88], yaw: -0.76, pitch: 0.1 };

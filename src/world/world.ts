@@ -6,6 +6,8 @@ import { MAX_CUTS, type Plane } from './cutgeom';
 
 /** Faces of a box, in the order the light engine and the mesher use: +x, -x, +y, -y, +z, -z. */
 export const FACE = { PX: 1, NX: 2, PY: 4, NY: 8, PZ: 16, NZ: 32, ALL: 63, SIDES: 1 | 2 | 16 | 32 } as const;
+/** the bit of a solid's face k in its faces mask (k 0..5 the box faces, 6 + j cut j) */
+export const faceBit = (k: number) => 1 << k;
 
 export interface SolidDef {
   /** centre (ft, model coordinates) */
@@ -18,7 +20,8 @@ export interface SolidDef {
   axes?: [V3, V3, V3];
   /** material id (src/render/materials.ts) */
   mat: string;
-  /** faces to build (FACE bitmask). Faces nobody can see are not built (RULES 6). Default all. */
+  /** faces to build (FACE bitmask; bit 6 + j is cut j's face). Faces nobody can see are not built (RULES 6). Default all; a cut's
+   *  face is built unless its bit is cleared afterwards (the culling pass, src/world/cull.ts) */
   faces?: number;
   /** blocks light (default true unless glass) */
   occluder?: boolean;
@@ -96,6 +99,7 @@ export class World {
       cuts: (d.cuts ?? []).map(c => { const l = Math.hypot(c[0], c[1], c[2]); return [c[0] / l, c[1] / l, c[2] / l, c[3] / l] as Plane; }),
     };
     if (s.cuts.length > MAX_CUTS) throw new Error(`more than ${MAX_CUTS} cuts (${d.src})`);
+    s.faces = (s.faces & FACE.ALL) | (((1 << s.cuts.length) - 1) << 6);
     if (s.cuts.length && s.dynamic) throw new Error(`a moving solid cannot be cut (${d.src})`);
     if (!(s.h[0] > 0 && s.h[1] > 0 && s.h[2] > 0)) throw new Error(`solid with non-positive size (${d.src})`);
     this.solids.push(s);

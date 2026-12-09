@@ -19,7 +19,7 @@ type V3 = [number, number, number];
 function worldFaces(s: SolidT, builtOnly: boolean): { n: V3; poly: V3[] }[] {
   const out: { n: V3; poly: V3[] }[] = [];
   for (let k = 0; k < 6 + s.cuts.length; k++) {
-    if (builtOnly && k < 6 && !((s.faces >> k) & 1)) continue;
+    if (builtOnly && !((s.faces >> k) & 1)) continue;
     const f = solidFace(s.h as V3, s.cuts as Plane[], k); if (!f) continue;
     out.push({ n: dirToWorld(s, f.n) as V3, poly: f.poly.map(l => { const w = dirToWorld(s, l); return [w[0] + s.c[0], w[1] + s.c[1], w[2] + s.c[2]] as V3; }) });
   }
