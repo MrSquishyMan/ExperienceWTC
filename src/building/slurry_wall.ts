@@ -1,4 +1,4 @@
-// THE SLURRY WALL (the bathtub) and TOWER B's perimeter columns.
+// THE SLURRY WALL (the bathtub).
 // Source: the user's site plan 242.dxf (Revit, "Elevation 242'-0" Sub-Level No.5 (B6 Level)"), read by tools/plans/slurry_wall.py
 // -> data/site/slurry_wall.json.  Registered on Tower A: its perimeter columns' centre in the DXF is (0, 0); Tower B's columns land
 // on Tower A's column pattern exactly (73 of 73 positions), a check on the registration.
@@ -8,12 +8,10 @@
 //             on the west side) is cut at that one's face.  Faces against the soil are not built.
 //   inside the wall: dug out to El 241 (the general excavation grade).  The terrain is cut to the wall's outside face exactly
 //             (`SLURRY.outer`, worked out from the runs): the soil meets the wall face to face and stands over its top in one face.
-//   Tower B: its perimeter columns only (the user, v2.0.9), box columns at the drawn sizes from El 241 (the bathtub floor;
-//             foundations not drawn yet, ASSUMED) to El 310 (Floor 1, as Tower A's).
+//   Tower B: its columns are src/building/tower_b_columns.ts (v2.0.16); the DXF's 73 column positions are the check on them.
 import data from '../../data/site/slurry_wall.json';
 import { yOf } from '../core/units';
 import { FACE, type World } from '../world/world';
-import { buildColumn } from '../gen/column';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
 
 /** the wall's outside face all round (counter-clockwise in x, z): the centre lines' graph (runs split at their T's) walked round
@@ -116,10 +114,5 @@ export function buildSlurryWall(w: World) {
       { mat: 'concrete', faces, texel: 2, src: `${SRC}; El ${SLURRY.bottomEl} to ${SLURRY.topEl} (the user); mitred at its corners`, tag: `slurry:wall:${k}` });
   });
   notes.push(`slurry wall: ${data.wall.length} runs, El ${SLURRY.bottomEl}-${SLURRY.topEl}, 3'-0" thick (242.dxf)`);
-  for (const [i, c] of data.towerB_perimeter_columns.entries()) {
-    buildColumn(w, { id: `B${i}`, x: c.x, z: c.z, sx: c.sx, sz: c.sz, kind: 'perimeter' }, SLURRY.bottomEl, 310,
-      `${SRC.replace('slurry wall, faces 3\'-0" apart', 'Tower B perimeter column at its drawn size')}; El 241 (bathtub floor, ASSUMED: no foundations yet) to El 310`, 'col:towerB:perimeter');
-  }
-  notes.push(`Tower B: ${data.towerB_perimeter_columns.length} perimeter columns (centre ${data.towerB_centre.join(', ')} ft from Tower A's)`);
   return { notes };
 }

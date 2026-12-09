@@ -12,6 +12,8 @@ import { buildSlurryWall, SLURRY } from '../building/slurry_wall';
 import { buildTowerA_extWall, EXT } from '../building/tower_a_ext_wall';
 import { buildPerimeterColumns, buildCoreColumns, buildInteriorColumns, CORE_BASE_EL } from '../building/tower_a_columns';
 import { cullHidden } from '../world/cull';
+import { buildTowerBPerimeter, buildTowerBTrusses } from '../building/tower_b_columns';
+import tb from '../../data/tower_b/columns.json';
 
 export interface BuildReport { notes: string[] }
 
@@ -39,15 +41,26 @@ export function buildSite(): { world: World; report: BuildReport } {
   for (const [x0, z0, x1, z1] of [[-105, -105, 105, -BAND], [-105, BAND, 105, 105], [-105, -BAND, -BAND, BAND], [BAND, -BAND, 105, BAND],
     [-105, -105, -95, -95], [95, -105, 105, -95], [-105, 95, -95, 105], [95, 95, 105, 105]])
     ter.excavate(x0, z0, x1, z1, yOf(EXT.baseEl), 'Tower A: along the exterior wall, shown at the top of the perimeter base plates, El 240\'-8" (SA-125)');
+  // Tower B the same (v2.0.16): its perimeter columns' base plates at El 240'-8" as Tower A's (1-B2-2..5); the band and the corners
+  {
+    const [bx, bz] = tb.centre;
+    // out to 105'-6": the cover plates PL3 of types 3000 / 4000 stand up to 5" outside the columns' outside face
+    const O = 105.5;
+    for (const [x0, z0, x1, z1] of [[-O, -O, O, -BAND], [-O, BAND, O, O], [-O, -BAND, -BAND, BAND], [BAND, -BAND, O, BAND],
+      [-O, -O, -95, -95], [95, -O, O, -95], [-O, 95, -95, O], [95, 95, O, O]])
+      ter.excavate(bx + x0, bz + z0, bx + x1, bz + z1, yOf(EXT.baseEl), 'Tower B: along the exterior wall, shown at the top of the perimeter base plates, El 240\'-8" (1-B2-2..5, as Tower A\'s)');
+  }
   const report: BuildReport = { notes: [] };
   report.notes.push(...buildTowerA_extWall(w).notes);
   const per = buildPerimeterColumns(w), core = buildCoreColumns(w), inner = buildInteriorColumns(w);
   report.notes.push(...per.notes, ...core.notes, ...inner.notes);
   report.notes.push(...buildSlurryWall(w).notes);
+  const perB = buildTowerBPerimeter(w);
+  report.notes.push(...perB.notes, ...buildTowerBTrusses(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
-  const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities]);
-  report.notes.push(`Tower A columns: ${cull.hidden} of ${cull.tested} faces hidden (covered or inside a closed box)`);
+  const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities]);
+  report.notes.push(`Towers A and B columns and trusses: ${cull.hidden} of ${cull.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();
   w.exposure = 0.002;
   w.spawn = { p: [-85, yOf(SLURRY.bottomEl) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
