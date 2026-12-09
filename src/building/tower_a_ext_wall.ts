@@ -89,38 +89,107 @@ export function buildTowerA_extWall(w: World) {
       w.solid({ ...boxMinMax([cx - (ux ? hw : hd), Y(EXT.topEl), cz - (ux ? hd : hw)], [cx + (ux ? hw : hd), Y(EXT.topEl) + 1 * IN, cz + (ux ? hd : hw)]),
         mat: 'steel', faces: FACE.ALL & ~FACE.NY, src: `${SRC}: splice El 318.00; the column carries on above (the trees, next round): a 1" cap here ASSUMED`, tag: `col:perimeter:${id}:cap` });
     });
-    // struts and the Floor 1 spandrel (1-A2-10, 45 .. 55): the face plates (PL1) on the outside of the columns, column centre to
-    // column centre (the user, v2.0.11: "the flanges sit outside the columns"); the web, stems and flanges (PL2) in the gaps only
-    const hd = D / 2;
-    for (let i = 0; i + 1 < S_COL.length; i++) {
-      const c0 = S_COL[i], c1 = S_COL[i + 1];
-      const s0 = c0 + colW(i) / 2, s1 = c1 - colW(i + 1) / 2;
-      const face = (el: number, h: number, tf: number, name: string) => { for (const sg of [-1, 1])
-        plateAlong(w, P(c0, el, sg * (hd + tf / 2)), P(c1, el, sg * (hd + tf / 2)), N, h, tf, { mat: 'steel_primer', src: `${SRC}: ${name} face plate (PL1)`, tag: `strut:${W.id}:${name}:pl` }); };
-      const strut = (el: number, name: string, h: number, tf: number, tee = false) => {
-        face(el, h, tf * IN, name);
-        if (!tee) plateAlong(w, P(s0, el), P(s1, el), [0, 1, 0], D, 0.75 * IN, { mat: 'steel_primer', src: `${SRC}: strut ${name} web 3/4" (PL2)`, tag: `strut:${W.id}:${name}:web` });
-        else for (const sg of [-1, 1])   // F21/F22/F41: two tees, 4" x 3/4" stems (1-A2-53)
-          plateAlong(w, P(s0, el, sg * (hd - 2 * IN)), P(s1, el, sg * (hd - 2 * IN)), [0, 1, 0], 4 * IN, 0.75 * IN, { mat: 'steel_primer', src: `${SRC}: strut ${name} stem 4" x 3/4"`, tag: `strut:${W.id}:${name}:stem` });
-        nStrut++;
-      };
-      strut(EXT.D, 'D41', 1.5, 1.5);
-      strut(EXT.E, 'E41', 1.0, 1.5);
-      strut(EXT.X, 'F41', 1.0, 1.25, true);
-      strut(EXT.H, 'H41', 1.0, 1.5);
-      // spandrel C41 (1-A2-45/46): 1" x 5'-0" face plates; 5" x 1 3/8" flanges (PL2) top and bottom inside each; a web at mid-depth
-      // (the typical plan's, as the struts'; 3/4" ASSUMED: section b-b does not show it); top ~10" under Floor 1 (scaled, ASSUMED)
-      const top = 309 + 2 / 12, bot = top - 5;
-      face((top + bot) / 2, 5, 1 * IN, 'C41');
-      for (const sg of [-1, 1]) for (const el of [top - 1.375 * IN / 2, bot + 1.375 * IN / 2])
-        plateAlong(w, P(s0, el, sg * (hd - 2.5 * IN)), P(s1, el, sg * (hd - 2.5 * IN)), [0, 1, 0], 5 * IN, 1.375 * IN, { mat: 'steel_primer', src: `${SRC}: spandrel C41 flange 5" x 1 3/8" (PL2)`, tag: `spandrel:${W.id}:C41:fl` });
-      plateAlong(w, P(s0, (top + bot) / 2), P(s1, (top + bot) / 2), [0, 1, 0], D, 0.75 * IN, { mat: 'steel_primer', src: `${SRC}: spandrel C41 web at mid-depth (3/4" ASSUMED)`, tag: `spandrel:${W.id}:C41:web` });
+    const hd = D / 2, TW = 0.75 * IN;
+    const add = (p: V3, d: V3, k: number): V3 => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
+    // a plate along `ax` from x0 to x1 (measured from `o`), across `vd` from v0 to v1, `t` thick along `nm` (centred on `o`)
+    const strip = (o: V3, ax: V3, vd: V3, nm: V3, x0: number, x1: number, v0: number, v1: number, t: number, src: string, tag: string) => {
+      if (x1 - x0 < 1e-4 || Math.abs(v1 - v0) < 1e-4) return;
+      const m = (v0 + v1) / 2;
+      plateAlong(w, add(add(o, ax, x0), vd, m), add(add(o, ax, x1), vd, m), nm, Math.abs(v1 - v0), t, { mat: 'steel_primer', src, tag });
+    };
+    // a plate (web half, stem, inner flange) welded to the face plate whose inner face is at v = sg * F, running between two column
+    // faces L apart: it stops g short of each column and widens over lt to its full width Wd (1-A2-46 .. 57 typical plans: 3" and 9 1/4",
+    // 4" or 5" tapers); the taper is built in three steps
+    const tapered = (o: V3, ax: V3, vd: V3, nm: V3, L: number, g: number, lt: number, Wd: number, F: number, sg: number, t: number, src: string, tag: string) => {
+      const vr = (wd: number): [number, number] => (sg > 0 ? [F - wd, F] : [-F, -F + wd]);
+      for (let k = 0; k < 3; k++) {
+        const wd = Wd * (2 * k + 1) / 6, xa = g + lt * k / 3, xb = g + lt * (k + 1) / 3;
+        strip(o, ax, vd, nm, xa, xb, ...vr(wd), t, src + ' (taper)', tag);
+        strip(o, ax, vd, nm, L - xb, L - xa, ...vr(wd), t, src + ' (taper)', tag);
+      }
+      strip(o, ax, vd, nm, g + lt, L - g - lt, ...vr(Wd), t, src, tag);
+    };
+    const U: V3 = [W.u[0], 0, W.u[1]], UP: V3 = [0, 1, 0];
+    // face plates (PL1) by the schedule's pieces (1-A2-10): butted at the column centres where pieces meet (1-A2-60 detail 3)
+    const PIECES = [[0, 4], [4, 8], [8, 12], [12, 16], [16, 20]], PIECES_F = [[0, 2], [2, 6], [6, 10], [10, 14], [14, 18], [18, 20]];
+    const faces = (pieces: number[][], el: number, h: number, tf: number, name: string, wid: string) => {
+      pieces.forEach(([i0, i1], k) => { for (const sg of [-1, 1])
+        plateAlong(w, P(S_COL[i0], el, sg * (hd + tf / 2)), P(S_COL[i1], el, sg * (hd + tf / 2)), N, h, tf,
+          { mat: 'steel_primer', src: `${SRC}: ${name.replace('#', String(W.id / 100))}${String(k + 1).padStart(2, '0')}A face plate (PL1 ${h * 12}" x ${(tf * 12).toFixed(3)}"), outside the columns`, tag: `strut:${W.id}:${wid}:pl` }); });
+    };
+    // STRUTS (1-A2-10; D41 1-A2-47/48, E41/42 49/50, F21/22/41 51..53, H41 54/55)
+    const struts: [number, string, number, number, boolean][] = [[EXT.D, 'D#', 1.5, 1.5, false], [EXT.E, 'E#', 1.0, 1.5, false], [EXT.X, 'F#', 1.0, 1.25, true], [EXT.H, 'H#', 1.0, 1.5, false]];
+    for (const [el, name, h, tf, tee] of struts) {
+      faces(tee ? PIECES_F : PIECES, el, h, tf * IN, name, name[0]);
+      for (let i = 0; i + 1 < S_COL.length; i++) {
+        const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2, L = s1 - s0, o = P(s0, el);
+        if (!tee) {
+          // section b-b: the web in two halves, each welded to one face plate and running 2 1/2" past the centre, lapped there one on the
+          // other and bolted (3/4" A325 in 1" x 1 3/4" slots); each half stops 3" short of the columns and tapers over 9 1/4"
+          const src = `${SRC}: strut ${name[0]} web half 3/4" (PL2)`;
+          tapered(add(o, UP, -TW / 2), U, N, UP, L, 3 * IN, 9.25 * IN, hd + 2.5 * IN, hd, 1, TW, src, `strut:${W.id}:${name[0]}:web`);
+          tapered(add(o, UP, TW / 2), U, N, UP, L, 3 * IN, 9.25 * IN, hd + 2.5 * IN, hd, -1, TW, src, `strut:${W.id}:${name[0]}:web`);
+        } else for (const sg of [-1, 1])
+          // F: two tees, no web between them (1-A2-53 section b-b); the 4" x 3/4" stems stop 3" short of the columns, 4" taper
+          tapered(o, U, N, UP, L, 3 * IN, 4 * IN, 4 * IN, hd, sg, TW, `${SRC}: strut F stem 4" x 3/4" (PL2; no web: 1-A2-53)`, `strut:${W.id}:F:stem`);
+      }
     }
-    // the bracing (1-A2-11, 1-A2-57): flanges (PL1, 1 1/2") on the outside of the columns, workpoint to workpoint, one unit across the
-    // columns; the 3/4" web only in the gaps between them.  Where arms meet at a workpoint their flanges overlap: each family stands
-    // out a further 1/64" (upper / lower, rising / falling, the V's) so no two share a plane.
-    const gaps = (a: number, b: number): [number, number][] => {
-      const lo = Math.min(a, b), hi = Math.max(a, b), out: [number, number][] = [];
+    // SPANDREL C (Floor 1; 1-A2-45 / 46 / 67, SA-125): top 9" under Floor 1 (El 309'-3"), 5'-0" deep; PL1 1" on the faces outside the
+    // columns, pieces C#01A .. C#05A; PL2 5" x 1 3/8" inside each, 3" in from its top and bottom edges, stopping 3" short of the columns
+    // with a 5" taper; no web (sections b-b, c-c).  Types C411 .. C414 have 18" O.D. standard pipe sleeves through both plates, 3" proud
+    // of each face, where 1-A2-67 puts them (C201A: mid-bay, at mid-depth; C402A .. C404A: bay thirds or mid-bay, 2'-10" under the top)
+    const SP_TOP = 309.25, SP_BOT = SP_TOP - 5, R = 0.75;
+    const HOLES: Record<number, Record<number, [number, number][]>> = {   // wall -> piece -> [s, El]
+      200: { 0: [[-85, SP_TOP - 2.5], [-75, SP_TOP - 2.5], [-65, SP_TOP - 2.5]] },
+      400: {
+        1: [-36.667, -33.333, -26.667, -23.333].map(x => [x, SP_TOP - 34 / 12] as [number, number]),
+        2: [-16.667, -13.333, -6.667, -3.333, 3.333, 6.667, 13.333, 16.667].map(x => [x, SP_TOP - 34 / 12] as [number, number]),
+        3: [23.333, 26.667, 33.333, 36.667, 45].map(x => [x, SP_TOP - 34 / 12] as [number, number]),
+      },
+    };
+    const TYPE_C: Record<string, string> = { '200:0': 'C411', '400:1': 'C412', '400:2': 'C413', '400:3': 'C414' };
+    PIECES.forEach(([i0, i1], k) => {
+      const holes = (HOLES[W.id]?.[k] ?? []).slice().sort((a, b) => a[0] - b[0]);
+      const type = TYPE_C[`${W.id}:${k}`] ?? 'C41';
+      const nm = `C${W.id / 100}0${k + 1}A`;
+      for (const sg of [-1, 1]) {
+        const off = sg * (hd + 0.5 * IN);
+        const pl = (x0: number, x1: number, e0: number, e1: number) => { if (x1 - x0 > 1e-4 && e1 - e0 > 1e-4)
+          plateAlong(w, P(x0, (e0 + e1) / 2, off), P(x1, (e0 + e1) / 2, off), N, e1 - e0, 1 * IN, { mat: 'steel_primer', src: `${SRC}: spandrel ${nm} type ${type} face plate PL1 1"`, tag: `spandrel:${W.id}:${nm}:pl` }); };
+        let cur = S_COL[i0];
+        for (const [hs, he] of holes) {
+          pl(cur, hs - R, SP_BOT, SP_TOP);
+          const n = 8;
+          for (let j = 0; j < n; j++) {   // the plate round the 18" hole, in 2 1/4" strips
+            const x0 = hs - R + (2 * R * j) / n, x1 = x0 + (2 * R) / n, xc = (x0 + x1) / 2 - hs, hh = Math.sqrt(Math.max(0, R * R - xc * xc));
+            pl(x0, x1, SP_BOT, he - hh); pl(x0, x1, he + hh, SP_TOP);
+          }
+          cur = hs + R;
+        }
+        pl(cur, S_COL[i1], SP_BOT, SP_TOP);
+      }
+      for (const [hs, he] of holes) for (let j = 0; j < 16; j++) {   // the sleeve: standard pipe 18" O.D., wall 3/8", 3" proud both sides of each plate
+        const th = (j + 0.5) * Math.PI / 8, r = R - 0.375 * IN / 2;
+        const rad: V3 = [W.u[0] * Math.cos(th), Math.sin(th), W.u[1] * Math.cos(th)];
+        for (const sg of [-1, 1]) {
+          const c = sg * (hd + 0.5 * IN), len = 3.5 * IN;
+          const cen = add(P(hs, he, 0), rad, r);
+          plateAlong(w, add(cen, N, c - len), add(cen, N, c + len), rad, 2 * R * Math.sin(Math.PI / 16) + 0.05 * IN, 0.375 * IN,
+            { mat: 'steel_primer', src: `${SRC}: spandrel ${nm} type ${type}: 18" O.D. standard pipe sleeve (1-A2-46 section c-c, 1-A2-67; wall 3/8" std. weight ASSUMED)`, tag: `spandrel:${W.id}:${nm}:pipe` });
+        }
+      }
+    });
+    for (let i = 0; i + 1 < S_COL.length; i++) {
+      const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2;
+      for (const el of [SP_TOP - 3 * IN - 1.375 * IN / 2, SP_BOT + 3 * IN + 1.375 * IN / 2]) for (const sg of [-1, 1])
+        tapered(P(s0, el), U, N, UP, s1 - s0, 3 * IN, 5 * IN, 5 * IN, hd, sg, 1.375 * IN, `${SRC}: spandrel C flange PL2 5" x 1 3/8"`, `spandrel:${W.id}:C:fl`);
+    }
+    // BRACING (1-A2-11, type G 1-A2-56/57): flanges PL1 1'-6" x 1 1/2" (the user) on the outside of the columns, workpoint to workpoint,
+    // one unit across the columns; the web in two 3/4" halves lapped 2 1/2" past the centre (section a-a), only in the gaps between
+    // the columns, each stopping 3" short of a column and tapering over 9 1/4" (typical plan).  Where arms meet at a workpoint their
+    // flanges overlap: each family stands a further 1/64" out so no two share a plane.
+    const gaps = (a0: number, b0: number): [number, number][] => {
+      const lo = Math.min(a0, b0), hi = Math.max(a0, b0), out: [number, number][] = [];
       let cur = lo;
       S_COL.forEach((c, j) => { const l = c - colW(j) / 2, r = c + colW(j) / 2; if (r <= cur || l >= hi) return; if (l > cur) out.push([cur, l]); cur = Math.max(cur, r); });
       if (cur < hi) out.push([cur, hi]);
@@ -134,32 +203,49 @@ export function buildTowerA_extWall(w: World) {
       const nm = name.replace('1', String(W.id / 100));
       const src = `${SRC}: brace ${nm} type G (1-A2-11, 1-A2-57)${W.id === 100 ? '' : " (wall 100's pattern, ASSUMED)"}`;
       for (const sg of [-1, 1]) plateAlong(w, P(s0, e0, sg * (hd + off + tf / 2)), P(s1, e1, sg * (hd + off + tf / 2)), N, 1.5, tf,
-        { mat: 'steel_primer', src: src + ' flange PL1 1 1/2"', tag: `brace:${W.id}:${name}:pl` });
-      const elAt = (s: number) => e0 + (e1 - e0) * (s - s0) / (s1 - s0);
-      const dir = [W.u[0] * (s1 - s0), e1 - e0, W.u[1] * (s1 - s0)]; const dl = Math.hypot(...dir);
-      const q: V3 = [-W.u[0] * (e1 - e0) / dl, (s1 - s0) / dl, -W.u[1] * (e1 - e0) / dl];   // in the wall's plane, across the brace
-      for (const [ga, gb] of gaps(s0, s1)) plateAlong(w, P(ga, elAt(ga)), P(gb, elAt(gb)), q, D + 2 * off, 0.75 * IN,
-        { mat: 'steel_primer', src: src + ' web 3/4" (PL2), between the columns', tag: `brace:${W.id}:${name}:web` });
+        { mat: 'steel_primer', src: src + ' flange PL1 1\'-6" x 1 1/2"', tag: `brace:${W.id}:${name}:pl` });
+      const elAt = (x: number) => e0 + (e1 - e0) * (x - s0) / (s1 - s0);
+      const A0 = P(s0, e0), A1 = P(s1, e1), dl = Math.hypot(A1[0] - A0[0], A1[1] - A0[1], A1[2] - A0[2]);
+      const ax: V3 = [(A1[0] - A0[0]) / dl, (A1[1] - A0[1]) / dl, (A1[2] - A0[2]) / dl];
+      const q: V3 = [-W.u[0] * ax[1], Math.hypot(ax[0], ax[2]) * Math.sign((s1 - s0)), -W.u[1] * ax[1]];   // in the wall's plane, across the brace
+      const ql = Math.hypot(...q); q[0] /= ql; q[1] /= ql; q[2] /= ql;
+      for (const [ga, gb] of gaps(s0, s1)) {
+        const [sa, sb] = (s1 > s0) ? [ga, gb] : [gb, ga];
+        const pa = P(sa, elAt(sa)), pb = P(sb, elAt(sb)), L = Math.hypot(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
+        for (const sg of [-1, 1]) tapered(add(pa, q, sg * TW / 2), ax, N, q, L, 3 * IN, 9.25 * IN, hd + off + 2.5 * IN, hd + off, sg, TW,
+          src + ' web half 3/4" (PL2), between the columns', `brace:${W.id}:${name}:web`);
+      }
       nBrace++;
     }
+    nStrut += 4 * (S_COL.length - 1);
   }
-  // the corners: across each chamfer, from 101 (etc.) to the next wall's 459 (etc.): 12C20.7 at H, 18C42.7 at F, E, D (SA-125, 1-A2-43)
-  const P0 = Object.fromEntries(cols0.perimeter_columns.map(c => [c.id, c]));
-  for (const [a, b] of [['101', '459'], ['201', '159'], ['301', '259'], ['401', '359']]) {
-    const A = P0[a], B = P0[b];
-    // leave each column's box where the centre line crosses its side
-    const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
-    const tA = Math.min(A.sx / 2 / Math.abs(ux), A.sz / 2 / Math.abs(uz)), tB = Math.min(B.sx / 2 / Math.abs(ux), B.sz / 2 / Math.abs(uz));
-    const inward: V3 = [-(A.x + B.x) / 2, 0, -(A.z + B.z) / 2]; const il = Math.hypot(inward[0], inward[2]); inward[0] /= il; inward[2] /= il;
+  // THE CORNERS (SA-125; 1-A2-42 section B-B, 1-A2-43 section C-C): across each chamfer, from the inner corner of 101 (201, ...) to the
+  // inner corner of the next wall's 459 (159, ...), 6'-11" each way from the column reference lines.  H: 12C20.7; F, E, D: 18C42.7, the
+  // back of the web on the line, the flanges turned in; Floor 1: a 1" plate 1'-0" deep (top 9" under Floor 1), 3/4" plates 1" in from its
+  // top and bottom edges, turned in (their width ASSUMED 3": the 4" band drawn in B-B).
+  const inner = (Wd: typeof WALLS[number], i: number): [number, number] => {
+    const [x, z] = Wd.p(S_COL[i]); const toward = i === 0 ? -1 : 1, hw = colW(i) / 2;
+    return [x + Wd.u[0] * toward * hw - Wd.n[0] * D / 2, z + Wd.u[1] * toward * hw - Wd.n[1] * D / 2];
+  };
+  for (let k = 0; k < 4; k++) {
+    const Wa = WALLS[k], Wb = WALLS[(k + 3) % 4];
+    const ca = inner(Wa, 0), cb = inner(Wb, 20);
+    const dx = cb[0] - ca[0], dz = cb[1] - ca[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+    let iv: V3 = [-uz, 0, ux]; if (iv[0] * (ca[0] + cb[0]) + iv[2] * (ca[1] + cb[1]) > 0) iv = [uz, 0, -ux];   // towards the tower's centre
+    const id = `${Wa.id + 1}`;
+    const p = (t: number, off: number, el: number): V3 => [ca[0] + ux * t + iv[0] * off, Y(el), ca[1] + uz * t + iv[2] * off];
     for (const [el, size] of [[EXT.H, 'C12x20.7'], [EXT.X, 'C18x42.7'], [EXT.E, 'C18x42.7'], [EXT.D, 'C18x42.7']] as [number, string][]) {
       const [d, bf, t_f, t_w] = size === 'C12x20.7' ? [12, 2.942, 0.501, 0.282] : [18, 3.95, 0.625, 0.45];
-      const p = (t: number, off: number, dy = 0): V3 => [A.x + ux * t + inward[0] * off, Y(el) + dy, A.z + uz * t + inward[2] * off];
-      hSectionPlate(w, p(tA, t_w * IN / 2), p(L - tB, t_w * IN / 2), inward, (d - 2 * t_f) * IN, t_w * IN, `${SRC}: corner channel ${size} web`, `strut:corner:${a}:web`);
-      for (const sg of [-1, 1]) hSectionPlate(w, p(tA, bf * IN / 2, sg * (d / 2 - t_f / 2) * IN), p(L - tB, bf * IN / 2, sg * (d / 2 - t_f / 2) * IN), [0, 1, 0], bf * IN, t_f * IN,
-        `${SRC}: corner channel ${size} flange (turned inward)`, `strut:corner:${a}:fl`);
+      plateAlong(w, p(0, t_w * IN / 2, el), p(L, t_w * IN / 2, el), iv, (d - 2 * t_f) * IN, t_w * IN, { mat: 'steel_primer', src: `${SRC}: corner channel ${size} web (1-A2-43)`, tag: `strut:corner:${id}:web` });
+      for (const sg of [-1, 1]) plateAlong(w, p(0, bf * IN / 2, el + sg * (d / 2 - t_f / 2) * IN), p(L, bf * IN / 2, el + sg * (d / 2 - t_f / 2) * IN), [0, 1, 0], bf * IN, t_f * IN,
+        { mat: 'steel_primer', src: `${SRC}: corner channel ${size} flange, turned in`, tag: `strut:corner:${id}:fl` });
     }
+    const top = 309.25;
+    plateAlong(w, p(0, 0.5 * IN, top - 0.5), p(L, 0.5 * IN, top - 0.5), iv, 1, 1 * IN, { mat: 'steel_primer', src: `${SRC}: Floor 1 corner plate 1" x 1'-0" (1-A2-42 section B-B; depth SA-125)`, tag: `spandrel:corner:${id}:pl` });
+    for (const el of [top - 1 * IN - 0.375 * IN, top - 1 + 1 * IN + 0.375 * IN])
+      plateAlong(w, p(0, 2.5 * IN, el), p(L, 2.5 * IN, el), [0, 1, 0], 3 * IN, 0.75 * IN, { mat: 'steel_primer', src: `${SRC}: Floor 1 corner 3/4" plate, 1" in from the edge (1-A2-42 b-b; width 3" ASSUMED)`, tag: `spandrel:corner:${id}:fl` });
   }
-  notes.push(`exterior wall: 84 perimeter columns (El 240.67-318), ${nStrut} strut bays x 4 levels + Floor 1 spandrels, ${nBrace} braces, 16 corner channels`);
+  notes.push(`exterior wall: 84 perimeter columns (El 240.67-318), ${nStrut} strut bays x 4 levels + Floor 1 spandrels, ${nBrace} braces, 16 corner channels, 4 Floor 1 corner plates`);
   return { notes };
 }
 

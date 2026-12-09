@@ -146,52 +146,36 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **Tower B:** perimeter columns only (the user), 73 box columns at their drawn sizes. Its centre is 217.0 ft east and 337.0 ft south of Tower A's. They run from El 241 (bathtub floor; no foundations yet, ASSUMED) to El 310.
 - **Not yet:** the wall's raised parts (the user will say where), tiebacks / bracing, the wall's real bottom (into rock), Tower B's foundations, slabs and core.
 
-### 6h. Tower A exterior wall below the trees (v2.0.10)
+### 6h. Tower A exterior wall below the trees (v2.0.10 – 2.0.12)
 
-`src/building/tower_a_ext_wall.ts`; sheets SA-125 .. SA-128 (`refs/v210/`), Drawing Book 1 section A2 (PDF page = sheet number + 2, e.g. 1-A2-11 is page 13).
+`src/building/tower_a_ext_wall.ts`. **Every reading, sheet by sheet: `docs/readings/book1_A2_exterior_wall.md`** (SA-125..128; Drawing Book 1 1-A2-2..67; PDF page = sheet number + 2).
 
-- **The user (v2.0.10):** next come the cross bracing, the revised core columns and the steel trees, one release each, starting with the perimeter columns and bracing. For this round the plans govern over the photos.
-- **Columns:** 84 welded boxes, from El 240.67 (the top of the base plate) to El 318.00. The splice at El 287 is not drawn as a break. Sections (1-A2-19/20/22): 101 / 159 (types 1000 / 8000) are 1'-6¾" × 2'-3"; the rest (type 2000) are 2'-8" × 2'-3". The face plates (T2) run the full width with the side plates (T1) between them. Plate thicknesses come from 1-A2-18 by wall 100's schedule (1-A2-2), applied to all four walls (ASSUMED for 200 – 400). A 1" cap at El 318 is ASSUMED; the trees carry on from there.
-- **Workpoints** (SA-125's dimensions under each level; every length in 1-A2-11 reproduces to under ½"):
-  - H: El 241.333
-  - X crossings: El 262.083
-  - E: El 282.667
-  - D: El 292.958
-- **Bracing (1-A2-11, type G 1-A2-57):** built-up H members, 2'-3" overall, 1'-6" flanges on the wall faces (1¼" – 1½") and a ¾" web. Each member runs workpoint to workpoint and passes through the columns it crosses.
-  - X's cross on columns 106 / 118 / 130 / 142 / 154. Their arms reach H and E on columns 112 / 124 / 136 / 148.
-  - The four 43'-0 9/16" arms carry on past E up to D, with short V's beside them (G111A – G116A).
-  - 26 braces per wall.
-- **Struts (1-A2-10, 47 – 55):** they run between the columns' side faces.
-
-  | Strut | Section |
-  |---|---|
-  | D41 | 1'-6" × 1½" flanges |
-  | E41 | 1'-0" × 1½" flanges |
-  | F | two tees: 1'-0" × 1¼" on the faces, 4" × ¾" stems |
-  | H41 | 1'-0" × 1½" flanges |
-
-  All have a ¾" web except F.
-- **Corners:** channels across each chamfer: a 12C20.7 at H and 18C42.7s at F / E / D (SA-125, 1-A2-43).
-- **Floor 1 spandrel C41 (1-A2-45/46):** 1" plates, 5'-0" deep, on the faces, with 5" × 1⅜" flanges. The top at ~El 309'-2" is scaled off SA-125 (ASSUMED). The spandrel across the corner chamfers is not built.
-- **Face plates outside the columns (the user, v2.0.11):** the PL1 face plates of the struts, the spandrel and the braces sit on the outside of the columns, as the typical plans 1-A2-46 – 57 draw them.
-  - Struts and spandrel: their face plates run column centre to column centre.
-  - Braces: their 1½" flanges (the user) run workpoint to workpoint, one unit across the columns.
-  - Webs, stems and inner flanges (PL2) fill only the gaps between the columns.
-  - Where brace arms meet, each family of arms stands 1/64" further out, so no two flanges share a plane.
-  - Spandrel C41: 5" × 1⅜" flanges top and bottom inside each face plate, plus a mid-depth web (¾" ASSUMED: section b-b does not show it; the typical plan does).
-- **Ground:** Tower A's footprint is shown at El 240'-8" (the top of the base plates). Foundations are not built. The core columns start at the same level (ASSUMED until the core round).
+- **Columns:** 84 welded boxes, El 240.67 – 318.00. 101/159: 1'-6¾" × 2'-3"; the others: 2'-8" × 2'-3". Plates from 1-A2-18, using wall 100's types for all walls; a 1" cap at El 318 (ASSUMED; the trees continue from there).
+- **Workpoints:** H 241.333, X 262.083, E 282.667, D 292.958.
+- **Face plates (PL1):** the struts', spandrel's and braces' face plates sit on the outside of the columns and run across them (the user, v2.0.11). Face plates are built in the schedule's pieces, butted at column centres:
+  - C / D / E / H: x01-12, 12-24, 24-36, 36-48, 48-59.
+  - F: x01-06, 06-18, 18-30, 30-42, 42-54, 54-59.
+- **D / E / H webs:** two ¾" halves, each 2½" past the centre, lapped one on the other. Each stops 3" short of the columns with a 9¼" taper (built in 3 steps).
+- **F strut:** two tees with no web (1-A2-53 section b-b). The 4" stems stop 3" short with a 4" taper.
+- **Braces:** 1½" flanges (the user) workpoint to workpoint. The web is two ¾" halves lapped 2½", only between the columns, with 3" / 9¼" ends. Each family of arms stands 1/64" further out than the last.
+- **Spandrel C (Floor 1):** top El 309'-3" (9" under Floor 1, SA-125), 5'-0" deep.
+  - Face plates: 1" thick.
+  - Flanges: PL2 5" × 1⅜", 3" in from the plate edges, stopping 3" short of the columns with a 5" taper.
+  - No web.
+  - Pipe sleeves: 18" O.D. standard pipe through both plates, 3" proud, in C201A (C411) and C402A – C404A (C412 – C414), where 1-A2-67 places them.
+- **Corners:** members run across the chamfer from inner corner to inner corner (1-A2-42 / 43). 12C20.7 at H, 18C42.7 at F / E / D with the flanges turned in. At Floor 1: a 1" × 1'-0" plate with ¾" plates 1" in from its edges (their 3" width ASSUMED).
+- **Ground:** Tower A's footprint is shown at El 240'-8". Core columns from there (ASSUMED until the core round).
 - **Not yet:**
-  - the column piece from El 318 to 363 and the Floor 2 and El 350 spandrels (they come with the trees);
-  - the Floor 1 spandrel's exact elevation;
-  - walls 200 – 400's own schedules (1-A2-3..5, 12..17);
-  - gussets, splices and bolts;
+  - splice plates, bolts and gussets (1-A2-60..66);
+  - the El 318 – 363 pieces and the Floor 2 / El 350 spandrels (trees round);
+  - walls 200 – 400's own column and brace plate schedules;
   - Tower B's wall.
 
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.11** (v2.0.10 fixed: Tower A's exterior wall below the trees (§6h)).
+1. **The user reviews v2.0.12** (v2.0.10 – 11 fixed: Tower A's exterior wall below the trees (§6h)).
 2. **Next, one release each (the user, v2.0.10):** the core columns revised (Drawing Book 3: core column schedule 3-A1, types 3-B1, splices 3-AB2), then the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels).
 3. The slurry wall's raised parts, as the user marks them.
 4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
@@ -215,3 +199,4 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **v2.0.9 (2026-12-07), slurry wall and tower footprints:** the user sent `242.dxf` (site plan at the B6 level) and asked for the wall (El 241 to 305 generally, parts to be raised later) and the towers' footprints, Tower 2 as perimeter columns only. Built the slurry wall from the drawing, the bathtub dug to its inside (polygonal terrain cut), and Tower B's 73 perimeter columns.
 - **v2.0.10 (2026-12-08), Tower A exterior wall below the trees:** the user sent SA-125 – 128 and Drawing Books 1 – 3 and asked for the cross bracing, the core columns revised and the steel trees, one release each, starting with the perimeter columns and bracing; plans supersede photos. Built the 84 perimeter columns (El 240.67 – 318), the struts at H / F / E / D, 104 type-G braces, the corner channels and the Floor 1 spandrels (§6h).
 - **v2.0.11 (2026-12-08), exterior wall fixes:** the user: the bracing flanges (PL1, 1½") sit outside the columns, one unit across them, the web only in the gaps; the spandrels had no webs or top / bottom plates. The spandrel flanges and F-strut stems had been built with width and thickness swapped (now right). Struts, spandrels and braces rebuilt with their face plates outside the columns.
+- **v2.0.12 (2026-12-08), exterior wall from a close reading of 1-A2-42..67:** the user: the El 264 strut still lacks a web unless the plans say so; the Floor 1 spandrel is not accurate; analyse every sheet intently and keep every detail. 1-A2-53 section b-b does show the F strut as two tees with no web (kept; its stems now stop 3" short with a 4" taper). Spandrel corrected: top El 309'-3", flanges 3" in from the edges and 3" short of the columns, no web, the 18" pipe sleeves of types C411 – C414 per 1-A2-67, face plates in the schedule's pieces. D / E / H and brace webs now lapped halves with 3" / 9¼" tapered ends; corner members moved to the inner corners (1-A2-42 / 43) and the Floor 1 corner plate added. Readings kept in `docs/readings/book1_A2_exterior_wall.md`.

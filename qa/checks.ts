@@ -45,7 +45,7 @@ const EMBED: [RegExp, RegExp, string][] = [
   [/^brace:/, /^col:perimeter/, 'a brace runs workpoint to workpoint through the columns it is welded to (1-A2-56): inside the box'],
   [/^brace:/, /^brace:/, 'braces cross and carry on inside the columns at their workpoints'],
   [/^brace:/, /^strut:/, 'a brace meets the strut at the column it frames into (the gusset zone)'],
-  [/^strut:corner/, /^col:perimeter/, 'a corner channel square-cut across the chamfer: its flange tips run into the columns at each end'],
+  [/^spandrel:.*:pipe/, /^spandrel:/, 'a pipe sleeve through the spandrel plate (the plate is cut round it in strips; the sleeve is a 16-sided ring)'],
   [/^stair:.*stringer/, /^(stair:|slab:|casing:|b6:)/, 'a stringer seated on the slab edge / framed into its landing (square-cut end)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
