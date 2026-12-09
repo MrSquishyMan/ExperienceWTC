@@ -131,22 +131,21 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **What the user taught in those rounds** stays in `RULES.md` (rules 60 – 71) and in the log (§8). It applies to the redo: beam tops at the slab's underside, connections drawn short, encasement, slab 4½" unless noted, cover the area worked on, slab openings, unbroken columns, repetition before tracing, level of detail 50 – 60%.
 - **Built now:** Tower A's 84 perimeter and 47 core columns at true size (`src/gen/column.ts`), from El 241 (the bathtub floor) to El 310.
 
-### 6g. The slurry wall and Tower B's footprint (v2.0.9)
+### 6g. The slurry wall and Tower B's footprint (v2.0.9; mitred v2.0.13)
 
 `src/building/slurry_wall.ts`, data `data/site/slurry_wall.json`, tool `tools/plans/slurry_wall.py <242.dxf>`; the terrain takes polygonal excavations (`Terrain.excavatePoly`).
 
 - **Source:** the user's site plan `242.dxf` (Revit, "Elevation 242'-0" Sub-Level No.5 (B6 Level)", inches), filed in `refs/v209/`. It is registered on Tower A: the DXF's perimeter-column centre is (0, 0), 1/12, DXF y up = north = −z. As a check, Tower B's columns fall exactly on Tower A's column pattern (73 of 73).
 - **Wall:** it is drawn as its two faces, 3'-0" apart, with overlapping and crossing corners and a face broken where a box abuts it. To read it, collinear pieces are merged, each face is paired with its parallel twin, and each pair becomes one run along the centre line: 28 runs, 48 L-corners and 8 T-joints.
   - Height: El 241 to El 305 (the user: "generally; other spots we will raise later").
-  - Corners: at an L both runs are carried to the mitre; at a T a run is carried to the other's centre line. These overlaps are listed in `EMBED`.
-  - Tops: each run's top is set down 1/32" per run, so overlapping tops never share a plane.
+  - Corners (v2.0.13): each run is one cut solid; at an L both are cut on the mitre (through the meeting points of their inner faces and of their outer faces), at a T the run stopping is cut at the other's face. Nothing overlaps; all tops are at El 305.
   - Faces: those against the soil are not built.
   - The four boxes on the west side (two at the NW, two at the SW) are built as drawn and dug out.
-- **Bathtub:** everything inside the wall (traced from the walls, rasterised) is dug to El 241 on a 2-ft grid. This replaces the old approximate rectangle. Grade is sampled every 10 ft so the grid merges. Soil cells along the back of the wall run into it (`EMBED`). Above the wall's top, the soil bank is stepped at 2 ft.
+- **Bathtub (v2.0.13):** everything inside the wall's outside face is dug to El 241. The outside face (`SLURRY.outer`) is worked out exactly from the runs (their centre-line graph walked round its outer face, each edge set out by half its thickness). The terrain grid is 2 ft; in every cell the outline crosses, the ground outside it is built back as cut solids (`excavatePoly(…, exact)`), so the soil meets the wall's back face to face and stands over its top in one straight face, with no steps and no overlap. Grade is sampled every 10 ft so the grid merges.
 - **Tower B:** perimeter columns only (the user), 73 box columns at their drawn sizes. Its centre is 217.0 ft east and 337.0 ft south of Tower A's. They run from El 241 (bathtub floor; no foundations yet, ASSUMED) to El 310.
 - **Not yet:** the wall's raised parts (the user will say where), tiebacks / bracing, the wall's real bottom (into rock), Tower B's foundations, slabs and core.
 
-### 6h. Tower A exterior wall below the trees (v2.0.10 – 2.0.12)
+### 6h. Tower A exterior wall below the trees (v2.0.10 – 2.0.13)
 
 `src/building/tower_a_ext_wall.ts`. **Every reading, sheet by sheet: `docs/readings/book1_A2_exterior_wall.md`** (SA-125..128; Drawing Book 1 1-A2-2..67; PDF page = sheet number + 2).
 
@@ -155,14 +154,20 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **Face plates (PL1):** the struts', spandrel's and braces' face plates sit on the outside of the columns and run across them (the user, v2.0.11). Face plates are built in the schedule's pieces, butted at column centres:
   - C / D / E / H: x01-12, 12-24, 24-36, 36-48, 48-59.
   - F: x01-06, 06-18, 18-30, 30-42, 42-54, 54-59.
-- **D / E / H webs:** two ¾" halves, each 2½" past the centre, lapped one on the other. Each stops 3" short of the columns with a 9¼" taper (built in 3 steps).
+- **D / E / H webs:** two ¾" halves, each 2½" past the centre, lapped one on the other. Each stops 3" short of the columns with an exact 9¼" taper (one cut solid).
 - **F strut:** two tees with no web (1-A2-53 section b-b). The 4" stems stop 3" short with a 4" taper.
-- **Braces:** 1½" flanges (the user) workpoint to workpoint. The web is two ¾" halves lapped 2½", only between the columns, with 3" / 9¼" ends. Each family of arms stands 1/64" further out than the last.
+- **Braces:** 1½" flanges (the user), all in one plane, their ends cut to the joint details (v2.0.13, 1-A2-60 .. 66; every rule in the readings file):
+  - D tops (7 – 10): cut horizontally on the D strut's underside.
+  - Corner columns at E (11 / 12): cut on the E strut's top / bottom edges and 7" in from the corner face; at H (21 / 22): on the finish line El 240'-8" and 7" in.
+  - E crossings (13 / 14): G102A, G104A, G107A, G109A run through; the other arms and the E struts stop at their edges.
+  - X's at F (17 – 20): one diagonal runs through (mitred on the workpoint); the other's arms and the F struts stop at its edges.
+  - H V's (23): the two arms butt on the column centre line, cut at El 240'-8"; the H struts stop at their edges.
+  - The web is two ¾" halves lapped 2½", only between the columns, 3" short of them with an exact 9¼" taper.
 - **Spandrel C (Floor 1):** top El 309'-3" (9" under Floor 1, SA-125), 5'-0" deep.
   - Face plates: 1" thick.
   - Flanges: PL2 5" × 1⅜", 3" in from the plate edges, stopping 3" short of the columns with a 5" taper.
   - No web.
-  - Pipe sleeves: 18" O.D. standard pipe through both plates, 3" proud, in C201A (C411) and C402A – C404A (C412 – C414), where 1-A2-67 places them.
+  - Pipe sleeves: 18" O.D. standard pipe through both plates, 3" proud, in C201A (C411) and C402A – C404A (C412 – C414), where 1-A2-67 places them. Each ring is 96 sectors; the plate round it is closed by 36 chorded strips (rule 73).
 - **Corners:** members run across the chamfer from inner corner to inner corner (1-A2-42 / 43). 12C20.7 at H, 18C42.7 at F / E / D with the flanges turned in. At Floor 1: a 1" × 1'-0" plate with ¾" plates 1" in from its edges (their 3" width ASSUMED).
 - **Ground:** Tower A's footprint is shown at El 240'-8". Core columns from there (ASSUMED until the core round).
 - **Not yet:**
@@ -175,7 +180,7 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 
 ## 7. Queue
 
-1. **The user reviews v2.0.12** (v2.0.10 – 11 fixed: Tower A's exterior wall below the trees (§6h)).
+1. **The user reviews v2.0.13** (the joints cut per 1-A2-60 .. 66, no geometry economized, the slurry wall mitred; §6h, §6g).
 2. **Next, one release each (the user, v2.0.10):** the core columns revised (Drawing Book 3: core column schedule 3-A1, types 3-B1, splices 3-AB2), then the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels).
 3. The slurry wall's raised parts, as the user marks them.
 4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
@@ -200,3 +205,4 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **v2.0.10 (2026-12-08), Tower A exterior wall below the trees:** the user sent SA-125 – 128 and Drawing Books 1 – 3 and asked for the cross bracing, the core columns revised and the steel trees, one release each, starting with the perimeter columns and bracing; plans supersede photos. Built the 84 perimeter columns (El 240.67 – 318), the struts at H / F / E / D, 104 type-G braces, the corner channels and the Floor 1 spandrels (§6h).
 - **v2.0.11 (2026-12-08), exterior wall fixes:** the user: the bracing flanges (PL1, 1½") sit outside the columns, one unit across them, the web only in the gaps; the spandrels had no webs or top / bottom plates. The spandrel flanges and F-strut stems had been built with width and thickness swapped (now right). Struts, spandrels and braces rebuilt with their face plates outside the columns.
 - **v2.0.12 (2026-12-08), exterior wall from a close reading of 1-A2-42..67:** the user: the El 264 strut still lacks a web unless the plans say so; the Floor 1 spandrel is not accurate; analyse every sheet intently and keep every detail. 1-A2-53 section b-b does show the F strut as two tees with no web (kept; its stems now stop 3" short with a 4" taper). Spandrel corrected: top El 309'-3", flanges 3" in from the edges and 3" short of the columns, no web, the 18" pipe sleeves of types C411 – C414 per 1-A2-67, face plates in the schedule's pieces. D / E / H and brace webs now lapped halves with 3" / 9¼" tapered ends; corner members moved to the inner corners (1-A2-42 / 43) and the Floor 1 corner plate added. Readings kept in `docs/readings/book1_A2_exterior_wall.md`.
+- **v2.0.13 (2026-12-08), cut joints, no economizing:** the user: don't cut back on triangles ("I care more about how it looks than performance"); the corners aren't right (square brace ends past the corner columns, stepped tapers, a 16-sided sleeve, the slurry wall's offset tops). New engine feature: **cut solids** (a box with up to 4 cut planes, traced and lit exactly on the GPU and CPU; `cuts` on `SolidDef`, `polyPlate` in `src/gen/plate.ts`); QA's overlap and z-fight checks now handle any convex polyhedron. The exterior wall's braces and struts rebuilt in one plane with their ends cut to details 4 – 23 (1-A2-60 .. 66); exact tapers; 96-sector sleeves with the plate round each hole in 96 matching sectors; the slurry wall mitred at its corners and cut at the T's; the soil cut to the wall's outside face exactly (no 2-ft steps over its top). The brace, strut, column, slurry, terrain and pipe EMBEDs are gone: nothing overlaps.

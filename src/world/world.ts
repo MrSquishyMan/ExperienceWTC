@@ -1,7 +1,8 @@
 // The world: every built thing is a data entry that names its source.
-// Solids are oriented boxes (yaw about +y).  They are at once what is drawn, what light is traced against, and what stops the player.
+// Solids are oriented boxes (any orientation), optionally trimmed by up to four planes (cutgeom.ts).  They are at once what is drawn, what light is traced against, and what stops the player.
 // Emitters are the only sources of light besides the sun and the sky (through openings / glass).
 import type { V3 } from '../core/math';
+import { MAX_CUTS, type Plane } from './cutgeom';
 
 /** Faces of a box, in the order the light engine and the mesher use: +x, -x, +y, -y, +z, -z. */
 export const FACE = { PX: 1, NX: 2, PY: 4, NY: 8, PZ: 16, NZ: 32, ALL: 63, SIDES: 1 | 2 | 16 | 32 } as const;
@@ -32,6 +33,8 @@ export interface SolidDef {
   tag?: string;
   /** lightmap texel size for this solid (ft); default the engine's (large plain surfaces such as terrain use coarser) */
   texel?: number;
+  /** trimming planes in the solid's own frame, [nx, ny, nz, d] keeping n·p <= d (src/world/cutgeom.ts); each cut is a built face */
+  cuts?: Plane[];
 }
 
 export interface EmitterDef {
@@ -54,7 +57,7 @@ export interface EmitterDef {
   host?: number;
 }
 
-export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes'>> { id: number; tag: string; texel: number; basis: [V3, V3, V3] }
+export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts'>> { id: number; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[] }
 export interface Emitter extends Required<Omit<EmitterDef, 'host'>> { id: number; area: number; host: number }
 
 export interface SkyDef {
@@ -90,7 +93,10 @@ export class World {
       faces: d.faces ?? FACE.ALL, occluder: d.occluder ?? !glass, glass, collide: d.collide ?? true,
       dynamic: d.dynamic ?? false, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
       basis: d.axes ? (d.axes.map(a => [...a]) as [V3, V3, V3]) : yawBasis(d.yaw ?? 0),
+      cuts: (d.cuts ?? []).map(c => { const l = Math.hypot(c[0], c[1], c[2]); return [c[0] / l, c[1] / l, c[2] / l, c[3] / l] as Plane; }),
     };
+    if (s.cuts.length > MAX_CUTS) throw new Error(`more than ${MAX_CUTS} cuts (${d.src})`);
+    if (s.cuts.length && s.dynamic) throw new Error(`a moving solid cannot be cut (${d.src})`);
     if (!(s.h[0] > 0 && s.h[1] > 0 && s.h[2] > 0)) throw new Error(`solid with non-positive size (${d.src})`);
     this.solids.push(s);
     return s;

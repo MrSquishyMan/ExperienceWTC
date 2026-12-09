@@ -141,10 +141,22 @@ Lengths are workpoint to workpoint; s is measured from column 103 = 0, with 101 
   - 1-A2-60 detail 3: two pieces butt at a column ℄ (full penetration weld when weld 1 > ¹⁵⁄₁₆").
   - Details 1 and 2: at the corner columns x01 / x59 the spandrel ends at the column ℄.
 
+## Joint details 1-A2-60 .. 66 (details 1 – 23), as built from v2.0.13
+- **1 – 3 (1-A2-60):** spandrel pieces butt on a column ℄; at x01 / x59 the spandrel ends on the column ℄.
+- **4 – 6:** strut pieces butt on a column ℄; at the corner columns the struts start on the ℄.
+- **7 – 10 (D tops, 1-A2-61):** the arms reaching D (G111A @−90, G112A @−70, G102A @−50, G113A @−30, G104A @−10, G107A @10, G114A @30, G109A @50, G115A @70, G116A @90) are cut horizontally on the D strut's underside (El D − 9", the strut 1'-6" deep).
+- **11 / 12 (corner columns at E):** G111A / G101A at 101 (G116A / G110A at 159) are cut on the E strut's top and bottom edges (E ± 6") and vertically 7" in from the column's corner-side face. The E strut starts on the ℄.
+- **13 / 14 (E crossings at 112, 124, 136, 148):** G102A, G104A (rising) and G107A, G109A (falling) run through; the arms G112A / G103A, G113A / G105A, G106A / G114A, G108A / G115A are cut on their edge; the E struts each side end between the arms' edges (two cut planes, a V tip).
+- **15 / 16:** the F strut starts on the corner column's ℄.
+- **17 – 20 (the X's at F):** −80 (detail 17) falling G101A + G118A run through; −40 (19) rising G119A + G104A; 0 (20) falling G105A + G122A; +40 (19) rising G123A + G108A; +80 (18) rising G125A + G110A. The continuous diagonal's two arms are mitred at the workpoint; the other arms are cut by its edges; the F struts end between the arm edges.
+- **21 / 22 (corner H):** G117A / G126A cut horizontally at the finish line El 240'-8" and vertically 7" in from the corner-side face; the H strut ends at the arm's lower edge.
+- **23 (H V's at 112, 124, 136, 148; pairs G118/G119, G120/G121, G122/G123, G124/G125):** the arms butt on the column ℄ and are cut at El 240'-8"; the H struts end at the arms' outer edges.
+- Gussets, splice plates and bolts on these sheets: not built yet.
+
 ## Corners
 - **Section C-C (1-A2-43, El ~264 – 274):** a member runs across the chamfer from the inner corner of one corner column to the inner corner of the other: x01 and the previous wall's x59, 6'-11" each way from the column reference lines. 3/8" welds. Sizes per the elevations: 12C20.7 at H; 18C42.7 at F / E / D. The web is on that line, the flanges turned in.
 - **Section B-B (1-A2-42, Floor 1):** a 1" plate with ¾" plates 1" in from its top and bottom edges, turned in, drawn as a 4" band. 5/16 welds, full penetration at the columns. The depth is from the elevation (1'-0").
 
 ## Not modelled yet
-- Splice plates and bolts (bolt counts are in the schedules); gusset details 1-A2-60 .. 66; fireproofing.
+- Splice plates and bolts (bolt counts are in the schedules); the gussets of details 1-A2-60 .. 66 (the cuts are built); fireproofing.
 - The El 318 – 363 column pieces, and the spandrels at Floor 2 and El 350 (A-A, 1-A2-41, 58, 59).

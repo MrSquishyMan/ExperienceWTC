@@ -32,7 +32,7 @@ export function makeUni(ls: LightScene, frame: number, cap: number): Uni {
     cellW: ls.off.cellW, listW: ls.off.listW, skyOff: ls.off.sky, dynCount: ls.counts.dyn, stateW: MAX_DYN * DYN_STRIDE,
     gridDim: [...ls.grid.dim], flags: ((ls.sky.sunOn ? 1 : 0) | (ls.sky.on ? 2 : 0) | 4) & FLAG_MASK, probeDim: [...ls.probe.dim], probeAtlasY: ls.probe.atlasY,
     atlasW: ls.atlas.w, atlasH: ls.atlas.h, skyW: ls.sky.w, skyH: ls.sky.h, gridMin: [...ls.grid.min], gridCell: ls.grid.cell,
-    probeMin: [...ls.probe.min], probeSpacing: ls.probe.spacing, sunDir: [...ls.sky.dir], sunCosHalf: ls.sky.cosHalf, sunE: [...ls.sky.E], cap, eps: EPS,
+    probeMin: [...ls.probe.min], probeSpacing: ls.probe.spacing, sunDir: [...ls.sky.dir], sunCosHalf: ls.sky.cosHalf, sunE: [...ls.sky.E], cap, eps: EPS, cutOff: ls.off.cut,
   };
 }
 
@@ -42,6 +42,7 @@ export function uniBytes(u: Uni, offset: number, count: number): ArrayBuffer {
     u.listW, u.skyOff, u.dynCount, u.stateW, u.gridDim[0], u.gridDim[1], u.gridDim[2], u.flags, u.probeDim[0], u.probeDim[1], u.probeDim[2], u.probeAtlasY,
     u.atlasW, u.atlasH, u.skyW, u.skyH], 0);
   F.set([...u.gridMin, u.gridCell, ...u.probeMin, u.probeSpacing, ...u.sunDir, u.sunCosHalf, ...u.sunE, u.cap, u.eps, 0, 0, 0], 28);
+  U[45] = u.cutOff;   // l.y: the cut planes' offset (vec4), read as u32 bits
   return ab;
 }
 

@@ -2,7 +2,8 @@
 // The GPU kernel is then checked against this one in the browser (qa/run.py).
 import { buildLab } from '../src/scenes/lab';
 import { buildSite } from '../src/scenes/site';
-import { World, FACE, solidAABB, boxMinMax } from '../src/world/world';
+import { World, FACE, solidAABB, boxMinMax, dirToWorld } from '../src/world/world';
+import { solidFace, clipPoly, polyArea, type Plane } from '../src/world/cutgeom';
 import { prepareLight, buildBVH, chartTexelAt, type MatLight, type LightScene } from '../src/light/prepare';
 import { CpuKernel, resolveCpu } from '../src/light/kernel_cpu';
 import { makeUni, dynFloats, writeDyn } from '../src/light/engine_shared';
@@ -11,6 +12,36 @@ import { FLOOR_EL, FLOORS } from '../data/floors';
 import { solarPosition, SITE } from '../src/world/sky';
 import { cctRGB } from '../src/core/math';
 
+
+type SolidT = World['solids'][number];
+type V3 = [number, number, number];
+/** a solid's faces in world coordinates (built only, or all), each { n, poly } */
+function worldFaces(s: SolidT, builtOnly: boolean): { n: V3; poly: V3[] }[] {
+  const out: { n: V3; poly: V3[] }[] = [];
+  for (let k = 0; k < 6 + s.cuts.length; k++) {
+    if (builtOnly && k < 6 && !((s.faces >> k) & 1)) continue;
+    const f = solidFace(s.h as V3, s.cuts as Plane[], k); if (!f) continue;
+    out.push({ n: dirToWorld(s, f.n) as V3, poly: f.poly.map(l => { const w = dirToWorld(s, l); return [w[0] + s.c[0], w[1] + s.c[1], w[2] + s.c[2]] as V3; }) });
+  }
+  return out;
+}
+/** penetration depth of two convex solids (separating axes: both solids' face normals and their edges' cross products) */
+function polyDepth(a: SolidT, b: SolidT): number {
+  const fa = worldFaces(a, false), fb = worldFaces(b, false);
+  const va = fa.flatMap(f => f.poly), vb = fb.flatMap(f => f.poly);
+  const dirs = (fs: { poly: V3[] }[]) => { const d: V3[] = []; for (const f of fs) for (let i = 0; i < f.poly.length; i++) { const p = f.poly[i], q = f.poly[(i + 1) % f.poly.length], v: V3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...v); if (l > 1e-6 && !d.some(e => Math.abs(Math.abs(e[0] * v[0] + e[1] * v[1] + e[2] * v[2]) / l - 1) < 1e-6)) d.push([v[0] / l, v[1] / l, v[2] / l]); } return d; };
+  const axes: V3[] = [...fa.map(f => f.n), ...fb.map(f => f.n)];
+  for (const u of dirs(fa)) for (const v of dirs(fb)) { const c: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c); if (l > 1e-6) axes.push([c[0] / l, c[1] / l, c[2] / l]); }
+  let min = Infinity;
+  for (const n of axes) {
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const p of va) { const d = p[0] * n[0] + p[1] * n[1] + p[2] * n[2]; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+    for (const p of vb) { const d = p[0] * n[0] + p[1] * n[1] + p[2] * n[2]; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+    const pen = Math.min(a1, b1) - Math.max(a0, b0);
+    if (pen < min) min = pen; if (min <= 1e-4) return min;
+  }
+  return min;
+}
 const results: { name: string; ok: boolean; info: string }[] = [];
 function check(name: string, ok: boolean, info = '') { results.push({ name, ok, info }); }
 
@@ -40,12 +71,6 @@ function obbDepth(a: World['solids'][number], b: World['solids'][number]): numbe
 }
 /** joints where one member is meant to sit inside another (hidden), each with its reason */
 const EMBED: [RegExp, RegExp, string][] = [
-  [/^slurry:/, /^slurry:/, 'two runs of the slurry wall meet at a corner: both carried to the mitre, or a run stopping against another'],
-  [/^slurry:/, /^terrain:/, 'the soil beside the slurry wall: the terrain grid is rectilinear (2 ft), the wall is not; soil cells along its back run into it'],
-  [/^brace:/, /^col:perimeter/, 'a brace runs workpoint to workpoint through the columns it is welded to (1-A2-56): inside the box'],
-  [/^brace:/, /^brace:/, 'braces cross and carry on inside the columns at their workpoints'],
-  [/^brace:/, /^strut:/, 'a brace meets the strut at the column it frames into (the gusset zone)'],
-  [/^spandrel:.*:pipe/, /^spandrel:/, 'a pipe sleeve through the spandrel plate (the plate is cut round it in strips; the sleeve is a 16-sided ring)'],
   [/^stair:.*stringer/, /^(stair:|slab:|casing:|b6:)/, 'a stringer seated on the slab edge / framed into its landing (square-cut end)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
@@ -62,41 +87,43 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
       if (b.min[0] >= a.max[0] - 1e-4) break;
       if (!(Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-4 && Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]) > 1e-4)) continue;
       if (embedded(st[i].tag, st[j].tag)) continue;
-      const dpt = obbDepth(st[i], st[j]);
+      const dpt = st[i].cuts.length || st[j].cuts.length ? polyDepth(st[i], st[j]) : obbDepth(st[i], st[j]);
       if (dpt > 1e-3) { n++; if ((globalThis as { OVL?: boolean }).OVL) console.log('  overlap', st[i].tag, st[i].c.map(v => v.toFixed(1)).join(','), '|', st[j].tag, st[j].c.map(v => v.toFixed(1)).join(','), (dpt * 12).toFixed(2) + '"'); if (dpt > worst) { worst = dpt; pair = `${st[i].tag || st[i].id} / ${st[j].tag || st[j].id}`; } }
     }
   }
   check(`${name}: no two solids overlap (RULES 22, 24, 25)`, worst === 0, worst ? `${n} pairs, worst ${pair} ${(worst * 12).toFixed(2)}"` : '');
-  // z-fighting: two built faces of different solids in one plane, facing the same way, sharing area (axis-aligned solids)
+  // z-fighting: two built faces of different solids in one plane, facing the same way, sharing area (every solid, cut or leaning)
   {
-    const faces = new Map<string, { id: number; tag: string; r: [number, number, number, number] }[]>();
-    const axisOf = (v: number[]) => v.findIndex(x => Math.abs(Math.abs(x) - 1) < 1e-6);
+    const faces = new Map<string, { id: number; tag: string; n: V3; poly: V3[]; bb: number[] }[]>();
     for (const so of w.solids) {
       if (so.dynamic || !(so.occluder || so.glass) || !so.faces) continue;
-      const B = so.basis; const ax = B.map(axisOf);
-      if (ax.some(a => a < 0)) continue;   // leaning members: skipped
-      const bb = solidAABB(so);
-      for (let k = 0; k < 6; k++) {
-        if (!((so.faces >> k) & 1)) continue;
-        const la = k >> 1, sg = k & 1 ? -1 : 1;                 // local axis, sign
-        const wa = ax[la], wsg = sg * Math.sign(B[la][wa]);
-        const plane = wsg > 0 ? bb.max[wa] : bb.min[wa];
-        const [u, v] = [0, 1, 2].filter(q => q !== wa);
-        const key = `${wa}${wsg > 0 ? '+' : '-'}${plane.toFixed(3)}`;
+      for (const f of worldFaces(so, true)) {
+        const d = f.n[0] * f.poly[0][0] + f.n[1] * f.poly[0][1] + f.n[2] * f.poly[0][2];
+        const key = `${f.n.map(x => Math.round(x * 2000)).join(',')}|${Math.round(d * 200)}`;
         if (!faces.has(key)) faces.set(key, []);
-        faces.get(key)!.push({ id: so.id, tag: so.tag, r: [bb.min[u], bb.min[v], bb.max[u], bb.max[v]] });
+        const xs = f.poly.map(p => p[0]), ys = f.poly.map(p => p[1]), zs = f.poly.map(p => p[2]);
+        faces.get(key)!.push({ id: so.id, tag: so.tag, n: f.n, poly: f.poly, bb: [Math.min(...xs), Math.min(...ys), Math.min(...zs), Math.max(...xs), Math.max(...ys), Math.max(...zs)] });
       }
     }
     let n = 0, first = '';
     for (const list of faces.values()) {
       if (list.length < 2) continue;
-      list.sort((p, q) => p.r[0] - q.r[0]);
+      list.sort((p, q) => p.bb[0] - q.bb[0]);
       for (let i = 0; i < list.length; i++) for (let j2 = i + 1; j2 < list.length; j2++) {
-        const p = list[i], q = list[j2]; if (q.r[0] >= p.r[2] - 1e-3) break;
-        if (embedded(p.tag, q.tag)) continue;   // an embedded joint (EMBED): one member lies in the other
-        if (Math.min(p.r[3], q.r[3]) - Math.max(p.r[1], q.r[1]) > 1e-3 && Math.min(p.r[2], q.r[2]) - Math.max(p.r[0], q.r[0]) > 1e-3) {
+        const p = list[i], q = list[j2]; if (q.bb[0] > p.bb[3] + 1e-3) break;
+        if (p.id === q.id || embedded(p.tag, q.tag)) continue;
+        if (q.bb[1] > p.bb[4] + 1e-3 || p.bb[1] > q.bb[4] + 1e-3 || q.bb[2] > p.bb[5] + 1e-3 || p.bb[2] > q.bb[5] + 1e-3) continue;
+        // clip p by q's edges (q is convex, counter-clockwise about n): the shared area
+        let poly = p.poly;
+        for (let e = 0; e < q.poly.length && poly.length >= 3; e++) {
+          const A = q.poly[e], B = q.poly[(e + 1) % q.poly.length], ed: V3 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
+          const o: V3 = [ed[1] * q.n[2] - ed[2] * q.n[1], ed[2] * q.n[0] - ed[0] * q.n[2], ed[0] * q.n[1] - ed[1] * q.n[0]];   // outward in the plane
+          const l = Math.hypot(...o);
+          poly = clipPoly(poly, [o[0] / l, o[1] / l, o[2] / l, (o[0] * A[0] + o[1] * A[1] + o[2] * A[2]) / l - 1e-4]);
+        }
+        if (poly.length >= 3 && polyArea(poly) > 1e-5) {
           n++; if (!first) first = `${p.tag} / ${q.tag}`;
-          if ((globalThis as { OVL?: boolean }).OVL) console.log('  zfight', p.tag, '|', q.tag, JSON.stringify(p.r.map(x => +x.toFixed(2))));
+          if ((globalThis as { OVL?: boolean }).OVL) console.log('  zfight', p.tag, '|', q.tag, polyArea(poly).toFixed(5));
         }
       }
     }
@@ -109,7 +136,7 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
   const ls = prepareLight(w, MATL, { texel: 1, atlasW: 1024, maxChart: 256, maxAtlasH: 4096 });
   const K = kernel(ls, w);
   let bad = 0, n = 0, seed = 7; const r = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const S = new Float64Array(18);
+  const S = new Float64Array(20);
   for (let i = 0; i < 4000; i++) {
     const o = [r() * 60 - 10, r() * 14 - 2, r() * 40 - 8], d0 = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1], l = Math.hypot(...d0), d = d0.map(v => v / l);
     const H = K.closest(o[0], o[1], o[2], d[0], d[1], d[2], 1e6); const t1 = H.id === 0xffffffff ? 1e30 : H.t;

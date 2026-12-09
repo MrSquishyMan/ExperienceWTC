@@ -28,7 +28,7 @@ export function buildSite(): { world: World; report: BuildReport } {
     // grade sampled every 10 ft so the bathtub's 2-ft grid still merges into few solids
     src: 'the user v2.0.2: grade El ~304-310 west to ~320-326 east (approximate plane); rock top ASSUMED El ' + ROCK_TOP_EL,
   });
-  ter.excavatePoly(SLURRY.inside, yOf(SLURRY.bottomEl), 2, "R-60..R-71 general excavation grade ~El 241, inside the slurry wall (the user's 242.dxf)");
+  ter.excavatePoly([SLURRY.outer], yOf(SLURRY.bottomEl), 2, "R-60..R-71 general excavation grade ~El 241, inside the slurry wall (the user's 242.dxf)", true);
   const COL_TOP = 310;   // the columns run up to Floor 1 (the ceiling of the service level)
   // Tower A: the exterior wall below the trees (perimeter columns, struts, bracing, Floor 1 spandrel; v2.0.10) and the core columns
   // (the user's Revit TowerA_Structural, true size; revised next round).  The ground inside the tower is shown at the top of the

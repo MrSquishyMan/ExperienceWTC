@@ -18,7 +18,7 @@ struct Uni {
   i: vec4f,   // probeMin.xyz, probeSpacing
   j: vec4f,   // sunDir.xyz, sunCosHalf
   k: vec4f,   // sunE.rgb, cap
-  l: vec4f,   // eps, 0, 0, 0
+  l: vec4f,   // eps, cutOff (u32 bits), 0, 0
 };
 @group(0) @binding(0) var<uniform> U: Uni;
 @group(0) @binding(1) var<storage, read> scene: array<vec4u>;
@@ -49,15 +49,17 @@ fn sf(i: u32) -> vec4f { return bitcast<vec4f>(scene[i]); }
 fn lumi(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
 
 // a solid: centre, half extents, its local axes in world (orthonormal), material, flags, first face record.  5 vec4 per solid.
-struct S { c: vec3f, h: vec3f, ax: vec3f, ay: vec3f, az: vec3f, mat: u32, flags: u32, face0: u32 };
+// ncut / cut0: the solid's trimming planes (src/world/cutgeom.ts), 3 vec4 each from cutOff: [n, d], [u, u0], [u1, v0, v1, -]
+struct S { c: vec3f, h: vec3f, ax: vec3f, ay: vec3f, az: vec3f, mat: u32, flags: u32, face0: u32, ncut: u32, cut0: u32 };
 fn solid(i: u32) -> S {
-  let o = U.b.w + i * 5u; let a = scene[o]; let b = scene[o + 1u]; let x = scene[o + 2u];
-  return S(bitcast<vec3f>(a.xyz), bitcast<vec3f>(b.xyz), bitcast<vec3f>(x.xyz), sf(o + 3u).xyz, sf(o + 4u).xyz, a.w, b.w, x.w);
+  let o = U.b.w + i * 5u; let a = scene[o]; let b = scene[o + 1u]; let x = scene[o + 2u]; let y = scene[o + 3u]; let z = scene[o + 4u];
+  return S(bitcast<vec3f>(a.xyz), bitcast<vec3f>(b.xyz), bitcast<vec3f>(x.xyz), bitcast<vec3f>(y.xyz), bitcast<vec3f>(z.xyz), a.w, b.w, x.w, y.w, z.w);
 }
 fn dsolid(i: u32) -> S {
   let o = i * 5u; let a = dyn[o]; let b = dyn[o + 1u]; let x = dyn[o + 2u];
-  return S(a.xyz, b.xyz, x.xyz, dyn[o + 3u].xyz, dyn[o + 4u].xyz, bitcast<u32>(a.w), bitcast<u32>(b.w), bitcast<u32>(x.w));
+  return S(a.xyz, b.xyz, x.xyz, dyn[o + 3u].xyz, dyn[o + 4u].xyz, bitcast<u32>(a.w), bitcast<u32>(b.w), bitcast<u32>(x.w), 0u, 0u);
 }
+fn cutRec(s: S, j: u32, r: u32) -> vec4f { return sf(bitcast<u32>(U.l.y) + (s.cut0 + j) * 3u + r); }
 fn toL(s: S, v: vec3f) -> vec3f { return vec3f(dot(v, s.ax), dot(v, s.ay), dot(v, s.az)); }
 fn toW(s: S, v: vec3f) -> vec3f { return s.ax * v.x + s.ay * v.y + s.az * v.z; }
 fn axv(k: u32) -> vec3f { var v = vec3f(0.0); let sg = select(1.0, -1.0, (k & 1u) == 1u); v[k >> 1u] = sg; return v; }
@@ -67,15 +69,23 @@ fn vAx(ax: u32) -> u32 { return select(1u, 2u, ax == 1u); }
 struct BH { t: f32, face: u32 };
 fn boxHit(s: S, o: vec3f, d: vec3f, tmax: f32) -> BH {
   let lo = toL(s, o - s.c);
-  var ld = toL(s, d);
-  ld = select(ld, vec3f(1e-9), abs(ld) < vec3f(1e-9));
+  let ld0 = toL(s, d);
+  let ld = select(ld0, vec3f(1e-9), abs(ld0) < vec3f(1e-9));
   let inv = 1.0 / ld;
   let t1 = (-s.h - lo) * inv; let t2 = (s.h - lo) * inv;
   let tn3 = min(t1, t2); let tf3 = max(t1, t2);
-  let tn = max(max(tn3.x, tn3.y), tn3.z); let tf = min(min(tf3.x, tf3.y), tf3.z);
-  if (tn > tf || tn < U.l.x * 0.25 || tn > tmax) { return BH(INF, 0u); }
+  var tn = max(max(tn3.x, tn3.y), tn3.z); var tf = min(min(tf3.x, tf3.y), tf3.z);
   var ax = 2u; if (tn == tn3.x) { ax = 0u; } else if (tn == tn3.y) { ax = 1u; }
-  return BH(tn, ax * 2u + select(1u, 0u, ld[ax] < 0.0));
+  var face = ax * 2u + select(1u, 0u, ld[ax] < 0.0);
+  for (var j = 0u; j < s.ncut; j++) {
+    let P = cutRec(s, j, 0u);
+    let den = dot(P.xyz, ld0); let num = P.w - dot(P.xyz, lo);
+    if (abs(den) < 1e-12) { if (num < 0.0) { return BH(INF, 0u); } continue; }
+    let t = num / den;
+    if (den < 0.0) { if (t > tn) { tn = t; face = 6u + j; } } else { tf = min(tf, t); }
+  }
+  if (tn > tf || tn < U.l.x * 0.25 || tn > tmax) { return BH(INF, 0u); }
+  return BH(tn, face);
 }
 
 struct Hit { t: f32, id: u32, face: u32, dynh: bool };
@@ -136,14 +146,22 @@ fn texel(t: u32) -> TX {
     let F = scene[U.c.x + fid];
     let w = F.y & 0xffffu; let hh = F.y >> 16u;
     let i = t - F.x; let iu = i % w; let iv = i / w;
-    var s: S; if ((F.w >> 31u) != 0u) { s = dsolid((F.w >> 3u) & 0xfffffffu); } else { s = solid(F.w >> 3u); }
-    let k = F.w & 7u; let ax = k >> 1u;
+    var s: S; if ((F.w >> 31u) != 0u) { s = dsolid((F.w >> 4u) & 0x7ffffffu); } else { s = solid(F.w >> 4u); }
+    let k = F.w & 15u;
+    let co = vec2u((F.z & 0xffffu) + iu, (F.z >> 16u) + iv);
+    if (k >= 6u) {   // a cut face: its plane and chart frame
+      let P = cutRec(s, k - 6u, 0u); let A = cutRec(s, k - 6u, 1u); let B = cutRec(s, k - 6u, 2u);
+      let v = cross(P.xyz, A.xyz);
+      let lp = P.xyz * P.w + A.xyz * (A.w + (f32(iu) + 0.5) * (B.x - A.w) / f32(w)) + v * (B.y + (f32(iv) + 0.5) * (B.z - B.y) / f32(hh));
+      return TX(s.c + toW(s, lp), toW(s, P.xyz), (tf >> 31u) == 0u, co, w, hh, iu, iv, true);
+    }
+    let ax = k >> 1u;
     let ua = uAx(ax); let va = vAx(ax);
     var lp = vec3f(0.0);
     lp[ax] = select(s.h[ax], -s.h[ax], (k & 1u) == 1u);
     lp[ua] = -s.h[ua] + (f32(iu) + 0.5) * 2.0 * s.h[ua] / f32(w);
     lp[va] = -s.h[va] + (f32(iv) + 0.5) * 2.0 * s.h[va] / f32(hh);
-    return TX(s.c + toW(s, lp), toW(s, axv(k)), (tf >> 31u) == 0u, vec2u((F.z & 0xffffu) + iu, (F.z >> 16u) + iv), w, hh, iu, iv, true);
+    return TX(s.c + toW(s, lp), toW(s, axv(k)), (tf >> 31u) == 0u, co, w, hh, iu, iv, true);
   }
   let q = t - U.b.x; let pi = q / 6u; let di = q % 6u;
   let dm = U.f.xyz;
@@ -157,6 +175,12 @@ fn hitTexel(h: Hit, o: vec3f, d: vec3f) -> u32 {
   let F = scene[U.c.x + s.face0 + h.face]; if (F.x == NOF) { return NOF; }
   let w = F.y & 0xffffu; let hh = F.y >> 16u;
   let lp = toL(s, o + d * h.t - s.c);
+  if (h.face >= 6u) {
+    let P = cutRec(s, h.face - 6u, 0u); let A = cutRec(s, h.face - 6u, 1u); let B = cutRec(s, h.face - 6u, 2u);
+    let cu = u32(clamp(floor((dot(lp, A.xyz) - A.w) / max(B.x - A.w, 1e-6) * f32(w)), 0.0, f32(w - 1u)));
+    let cv = u32(clamp(floor((dot(lp, cross(P.xyz, A.xyz)) - B.y) / max(B.z - B.y, 1e-6) * f32(hh)), 0.0, f32(hh - 1u)));
+    return F.x + cv * w + cu;
+  }
   let ax = h.face >> 1u; let ua = uAx(ax); let va = vAx(ax);
   let iu = u32(clamp(floor((lp[ua] + s.h[ua]) / (2.0 * s.h[ua]) * f32(w)), 0.0, f32(w - 1u)));
   let iv = u32(clamp(floor((lp[va] + s.h[va]) / (2.0 * s.h[va]) * f32(hh)), 0.0, f32(hh - 1u)));
@@ -376,8 +400,12 @@ fn inside(q: vec3f) -> bool {
       for (var k = 0u; k < B.w; k++) {
         let s = solid(sw(U.b.z + A.w + k));
         if ((s.flags & 1u) == 0u) { continue; }
-        let l = abs(toL(s, q - s.c));
-        if (all(l < s.h)) { return true; }
+        let l0 = toL(s, q - s.c);
+        if (all(abs(l0) < s.h)) {
+          var inC = true;
+          for (var j = 0u; j < s.ncut; j++) { let P = cutRec(s, j, 0u); if (dot(P.xyz, l0) >= P.w) { inC = false; } }
+          if (inC) { return true; }
+        }
       }
     } else if (sp < 38u) { st[sp] = A.w; st[sp + 1u] = A.w + 1u; sp += 2u; }
   }

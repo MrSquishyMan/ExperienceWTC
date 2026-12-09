@@ -5,7 +5,7 @@ export interface Uni {
   nodeOff: number; primW: number; solidOff: number; faceOff: number; matOff: number; emOff: number; cellW: number; listW: number; skyOff: number;
   dynCount: number; stateW: number; gridDim: number[]; flags: number; probeDim: number[]; probeAtlasY: number;
   atlasW: number; atlasH: number; skyW: number; skyH: number; gridMin: number[]; gridCell: number; probeMin: number[]; probeSpacing: number;
-  sunDir: number[]; sunCosHalf: number; sunE: number[]; cap: number; eps: number;
+  sunDir: number[]; sunCosHalf: number; sunE: number[]; cap: number; eps: number; cutOff: number;
 }
 
 const INF = 1e30, NOF = 0xffffffff, PI = Math.PI;
@@ -35,15 +35,17 @@ export class CpuKernel {
     const b = (this.U.solidOff + i * 5) * 4, f = this.f, u = this.su;
     S[0] = f[b]; S[1] = f[b + 1]; S[2] = f[b + 2]; S[3] = f[b + 4]; S[4] = f[b + 5]; S[5] = f[b + 6];
     S[6] = f[b + 8]; S[7] = f[b + 9]; S[8] = f[b + 10]; S[9] = f[b + 12]; S[10] = f[b + 13]; S[11] = f[b + 14]; S[12] = f[b + 16]; S[13] = f[b + 17]; S[14] = f[b + 18];
-    S[15] = u[b + 3]; S[16] = u[b + 7]; S[17] = u[b + 11];
+    S[15] = u[b + 3]; S[16] = u[b + 7]; S[17] = u[b + 11]; S[18] = u[b + 15]; S[19] = u[b + 19];
   }
+  /** cut j of solid S: record r (0: n, d; 1: u, u0; 2: u1, v0, v1) as 4 floats at this.f[return] */
+  cutB(S: Float64Array, j: number, r: number): number { return (this.U.cutOff + (S[19] + j) * 3 + r) * 4; }
   dsolid(i: number, S: Float64Array) {
     const b = i * 20, f = this.df, u = this.du;
     S[0] = f[b]; S[1] = f[b + 1]; S[2] = f[b + 2]; S[3] = f[b + 4]; S[4] = f[b + 5]; S[5] = f[b + 6];
     S[6] = f[b + 8]; S[7] = f[b + 9]; S[8] = f[b + 10]; S[9] = f[b + 12]; S[10] = f[b + 13]; S[11] = f[b + 14]; S[12] = f[b + 16]; S[13] = f[b + 17]; S[14] = f[b + 18];
-    S[15] = u[b + 3]; S[16] = u[b + 7]; S[17] = u[b + 11];
+    S[15] = u[b + 3]; S[16] = u[b + 7]; S[17] = u[b + 11]; S[18] = 0; S[19] = 0;
   }
-  private S0 = new Float64Array(18); private S1 = new Float64Array(18); private S2 = new Float64Array(18);
+  private S0 = new Float64Array(20); private S1 = new Float64Array(20); private S2 = new Float64Array(20);
   private st = new Uint32Array(64);
   hit = { t: INF, id: NOF, face: 0, dyn: false };
 
@@ -52,15 +54,24 @@ export class CpuKernel {
   boxHit(S: Float64Array, ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, tmax: number): number {
     const px = ox - S[0], py = oy - S[1], pz = oz - S[2];
     const lx = px * S[6] + py * S[7] + pz * S[8], ly = px * S[9] + py * S[10] + pz * S[11], lz = px * S[12] + py * S[13] + pz * S[14];
-    let ex = dx * S[6] + dy * S[7] + dz * S[8], ey = dx * S[9] + dy * S[10] + dz * S[11], ez = dx * S[12] + dy * S[13] + dz * S[14];
+    const e0x = dx * S[6] + dy * S[7] + dz * S[8], e0y = dx * S[9] + dy * S[10] + dz * S[11], e0z = dx * S[12] + dy * S[13] + dz * S[14];
+    let ex = e0x, ey = e0y, ez = e0z;
     if (Math.abs(ex) < 1e-9) ex = 1e-9; if (Math.abs(ey) < 1e-9) ey = 1e-9; if (Math.abs(ez) < 1e-9) ez = 1e-9;
     const ix = 1 / ex, iy = 1 / ey, iz = 1 / ez;
     const ax1 = (-S[3] - lx) * ix, ax2 = (S[3] - lx) * ix, ay1 = (-S[4] - ly) * iy, ay2 = (S[4] - ly) * iy, az1 = (-S[5] - lz) * iz, az2 = (S[5] - lz) * iz;
     const nx = Math.min(ax1, ax2), ny = Math.min(ay1, ay2), nz = Math.min(az1, az2);
-    const tn = Math.max(nx, ny, nz), tf = Math.min(Math.max(ax1, ax2), Math.max(ay1, ay2), Math.max(az1, az2));
-    if (tn > tf || tn < this.U.eps * 0.25 || tn > tmax) return INF;
+    let tn = Math.max(nx, ny, nz), tf = Math.min(Math.max(ax1, ax2), Math.max(ay1, ay2), Math.max(az1, az2));
     let ax = 2, ed = ez; if (tn === nx) { ax = 0; ed = ex; } else if (tn === ny) { ax = 1; ed = ey; }
-    this.bf = ax * 2 + (ed < 0 ? 0 : 1);
+    let face = ax * 2 + (ed < 0 ? 0 : 1);
+    for (let j = 0; j < S[18]; j++) {
+      const q = this.cutB(S, j, 0), f = this.f;
+      const den = f[q] * e0x + f[q + 1] * e0y + f[q + 2] * e0z, num = f[q + 3] - (f[q] * lx + f[q + 1] * ly + f[q + 2] * lz);
+      if (Math.abs(den) < 1e-12) { if (num < 0) return INF; continue; }
+      const t = num / den;
+      if (den < 0) { if (t > tn) { tn = t; face = 6 + j; } } else tf = Math.min(tf, t);
+    }
+    if (tn > tf || tn < this.U.eps * 0.25 || tn > tmax) return INF;
+    this.bf = face;
     return tn;
   }
   /** local -> world direction / point helpers */
@@ -116,7 +127,17 @@ export class CpuKernel {
     if (t < U.chartTex) {
       const tf = this.texFace[t], fid = tf & 0x7fffffff, b = (U.faceOff + fid) * 4, u = this.su;
       const w = u[b + 1] & 0xffff, h = u[b + 1] >>> 16, i = t - u[b], iu = i % w, iv = (i / w) | 0;
-      const S = this.S2, fw = u[b + 3]; if (fw >>> 31) this.dsolid((fw >>> 3) & 0xfffffff, S); else this.solid(fw >>> 3, S); const k = fw & 7, ax = k >> 1;
+      const S = this.S2, fw = u[b + 3]; if (fw >>> 31) this.dsolid((fw >>> 4) & 0x7ffffff, S); else this.solid(fw >>> 4, S); const k = fw & 15, ax = k >> 1;
+      if (k >= 6) {   // a cut face
+        const f = this.f, P = this.cutB(S, k - 6, 0), A = this.cutB(S, k - 6, 1), Bq = this.cutB(S, k - 6, 2);
+        const n = [f[P], f[P + 1], f[P + 2]], uu = [f[A], f[A + 1], f[A + 2]], vv = [n[1] * uu[2] - n[2] * uu[1], n[2] * uu[0] - n[0] * uu[2], n[0] * uu[1] - n[1] * uu[0]];
+        const a = f[A + 3] + ((iu + 0.5) * (f[Bq] - f[A + 3])) / w, c = f[Bq + 1] + ((iv + 0.5) * (f[Bq + 2] - f[Bq + 1])) / h;
+        const lp = [0, 1, 2].map(m => n[m] * f[P + 3] + uu[m] * a + vv[m] * c);
+        const wp = [0, 0, 0]; CpuKernel.toW(S, lp, wp);
+        X.p[0] = S[0] + wp[0]; X.p[1] = S[1] + wp[1]; X.p[2] = S[2] + wp[2]; CpuKernel.toW(S, n, X.n);
+        X.ok = tf >>> 31 === 0; X.cx = (u[b + 2] & 0xffff) + iu; X.cy = (u[b + 2] >>> 16) + iv; X.cw = w; X.ch = h; X.iu = iu; X.iv = iv; X.chart = true;
+        return X;
+      }
       const ua = ax === 0 ? 2 : 0, va = ax === 1 ? 2 : 1;
       const lp = [0, 0, 0];
       lp[ax] = k & 1 ? -S[3 + ax] : S[3 + ax];
@@ -142,6 +163,14 @@ export class CpuKernel {
     if (u[b] === NOF) return NOF;
     const w = u[b + 1] & 0xffff, h = u[b + 1] >>> 16;
     const lp = [0, 0, 0]; CpuKernel.toL(S, [ox + dx * H.t - S[0], oy + dy * H.t - S[1], oz + dz * H.t - S[2]], lp);
+    if (H.face >= 6) {
+      const f = this.f, P = this.cutB(S, H.face - 6, 0), A = this.cutB(S, H.face - 6, 1), Bq = this.cutB(S, H.face - 6, 2);
+      const n = [f[P], f[P + 1], f[P + 2]], uu = [f[A], f[A + 1], f[A + 2]], vv = [n[1] * uu[2] - n[2] * uu[1], n[2] * uu[0] - n[0] * uu[2], n[0] * uu[1] - n[1] * uu[0]];
+      const a = lp[0] * uu[0] + lp[1] * uu[1] + lp[2] * uu[2], c = lp[0] * vv[0] + lp[1] * vv[1] + lp[2] * vv[2];
+      const cu = Math.min(w - 1, Math.max(0, Math.floor(((a - f[A + 3]) / Math.max(f[Bq] - f[A + 3], 1e-6)) * w)));
+      const cv = Math.min(h - 1, Math.max(0, Math.floor(((c - f[Bq + 1]) / Math.max(f[Bq + 2] - f[Bq + 1], 1e-6)) * h)));
+      return u[b] + cv * w + cu;
+    }
     const ax = H.face >> 1, ua = ax === 0 ? 2 : 0, va = ax === 1 ? 2 : 1;
     const iu = Math.min(w - 1, Math.max(0, Math.floor(((lp[ua] + S[3 + ua]) / (2 * S[3 + ua])) * w)));
     const iv = Math.min(h - 1, Math.max(0, Math.floor(((lp[va] + S[3 + va]) / (2 * S[3 + va])) * h)));
@@ -312,7 +341,12 @@ export class CpuKernel {
         for (let k = 0; k < cnt; k++) {
           this.solid(u[U.primW + a + k], S); if (((S[16] as number) & 1) === 0) continue;
           const px = q[0] - S[0], py = q[1] - S[1], pz = q[2] - S[2];
-          if (Math.abs(px * S[6] + py * S[7] + pz * S[8]) < S[3] && Math.abs(px * S[9] + py * S[10] + pz * S[11]) < S[4] && Math.abs(px * S[12] + py * S[13] + pz * S[14]) < S[5]) return true;
+          const lx = px * S[6] + py * S[7] + pz * S[8], ly = px * S[9] + py * S[10] + pz * S[11], lz = px * S[12] + py * S[13] + pz * S[14];
+          if (Math.abs(lx) < S[3] && Math.abs(ly) < S[4] && Math.abs(lz) < S[5]) {
+            let inC = true;
+            for (let j = 0; j < S[18]; j++) { const c = this.cutB(S, j, 0); if (f[c] * lx + f[c + 1] * ly + f[c + 2] * lz >= f[c + 3]) inC = false; }
+            if (inC) return true;
+          }
         }
       } else if (sp < 62) { st[sp] = a; st[sp + 1] = a + 1; sp += 2; }
     }

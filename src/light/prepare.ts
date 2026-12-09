@@ -6,6 +6,7 @@
 import type { V3 } from '../core/math';
 import { lum } from '../core/math';
 import { solidAABB, toLocal, type World, type Solid } from '../world/world';
+import { solidFace, type CutFace } from '../world/cutgeom';
 
 export const MAX_DYN = 64;
 export const FLAG_OCC = 1, FLAG_GLASS = 2, FLAG_DYN = 4;
@@ -24,12 +25,13 @@ export interface LightScene {
   buf: Uint32Array;              // packed scene (vec4 granularity)
   texFace: Uint32Array;          // per texel: its face record (high bit: invalid, set by validation)
   dynTex: [number, number];      // texel range of the dynamic solids' charts
-  off: { node: number; prim: number; solid: number; face: number; mat: number; em: number; cellW: number; listW: number; sky: number };
+  off: { node: number; prim: number; solid: number; face: number; mat: number; em: number; cellW: number; listW: number; sky: number; cut: number };
   counts: { nodes: number; solids: number; emitters: number; portals: number; chartTex: number; probeTex: number; tex: number; dyn: number };
   grid: { min: V3; cell: number; dim: [number, number, number] };
   probe: { min: V3; spacing: number; dim: [number, number, number]; atlasY: number };
   atlas: { w: number; h: number; texel: number };
-  charts: Chart[];               // by face record index (solid.faceBase + k)
+  charts: Chart[];               // by face record index (solid.faceBase + k); k 0..5 the box faces, 6 + j cut j
+  cutFaces: Map<number, (CutFace | null)[]>;   // per cut solid: its faces (clipped box faces, cut faces), local
   faceBase: Int32Array;          // per solid: index of its first face record, -1 if none
   dynIds: number[];              // solid ids of the dynamic solids (in dyn buffer order)
   dynSlot: Map<number, number>;  // solid id -> dyn slot
@@ -53,6 +55,8 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
 
   // ---------- charts (static solids only; dynamic ones are lit from the probes)
   let texel = o.texel;
+  const cutFaces = new Map<number, (CutFace | null)[]>();
+  for (const s of solids) if (s.cuts.length) { const fs: (CutFace | null)[] = []; for (let k = 0; k < 6 + s.cuts.length; k++) fs.push(solidFace(s.h, s.cuts, k)); cutFaces.set(s.id, fs); }
   let charts: Chart[] = [], faceBase = new Int32Array(solids.length).fill(-1), atlasH = 0, chartTex = 0, dynStart = -1;
   for (let attempt = 0; attempt < 12; attempt++) {
     charts = []; faceBase.fill(-1); chartTex = 0; dynStart = -1;
@@ -61,15 +65,20 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
       if (!s.occluder || s.glass) continue;   // glass and non-occluding solids carry no chart (glass is drawn as glass)
       if (s.dynamic && dynStart < 0) dynStart = chartTex;
       faceBase[s.id] = charts.length;
-      for (let k = 0; k < 6; k++) {
-        const built = (s.faces >> k) & 1;
-        const [ua, va] = FACE_UV[k >> 1];
+      const cf = s.cuts.length ? cutFaces.get(s.id)! : null;
+      for (let k = 0; k < 6 + s.cuts.length; k++) {
         const tx = Math.max(texel, s.texel * (texel / o.texel));
         // at least 2 texels across a face wider than 1": a single texel at a face's centre may fall inside the part that meets it
         // (a flange's underside where the web joins it) and be invalid, leaving the whole face black
         const nmin = (e: number) => (e > 1 / 12 ? 2 : 1);
-        const w = built ? Math.min(o.maxChart, Math.max(nmin(2 * s.h[ua]), Math.ceil((2 * s.h[ua]) / tx - 1e-6))) : 0;
-        const h = built ? Math.min(o.maxChart, Math.max(nmin(2 * s.h[va]), Math.ceil((2 * s.h[va]) / tx - 1e-6))) : 0;
+        let eu: number, ev: number, built: boolean;
+        if (k < 6) {
+          const [ua, va] = FACE_UV[k >> 1];
+          built = ((s.faces >> k) & 1) === 1 && (!cf || cf[k] !== null);
+          eu = 2 * s.h[ua]; ev = 2 * s.h[va];
+        } else { const f = cf![k]; built = f !== null; eu = f ? f.u1 - f.u0 : 0; ev = f ? f.v1 - f.v0 : 0; }
+        const w = built ? Math.min(o.maxChart, Math.max(nmin(eu), Math.ceil(eu / tx - 1e-6))) : 0;
+        const h = built ? Math.min(o.maxChart, Math.max(nmin(ev), Math.ceil(ev / tx - 1e-6))) : 0;
         charts.push({ solid: s.id, face: k, texBase: built ? chartTex : NO_FACE, w, h, ax: 0, ay: 0 });
         if (built) chartTex += w * h;
       }
@@ -160,13 +169,15 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
   let at = 0; const take = (n: number) => { const r = at; at += Math.max(1, n); return r; };
   const off = {
     node: take(nNode * 2), prim: take(nPrimV), solid: take(nSolid * 5), face: take(nFace), mat: take(matList.length * 2),
-    em: take(nLights * 5), cellW: 0, listW: 0, sky: 0,
+    em: take(nLights * 5), cellW: 0, listW: 0, sky: 0, cut: 0,
   };
+  const nCut = solids.reduce((a, s) => a + s.cuts.length, 0); off.cut = take(nCut * 3);
   const cellV = take(nCellV), listV = take(nListV); off.sky = take(skyW * skyH);
   off.cellW = cellV * 4; off.listW = listV * 4;
   const buf = new Uint32Array(at * 4), f = new Float32Array(buf.buffer);
   buf.set(new Uint32Array(nodes.buffer), off.node * 4);
   buf.set(Uint32Array.from(primOrder), off.prim * 4);
+  let cutAt = 0;
   for (const s of solids) {
     const b = (off.solid + s.id * 5) * 4, B = s.basis;
     f[b] = s.c[0]; f[b + 1] = s.c[1]; f[b + 2] = s.c[2]; buf[b + 3] = matIndex.get(s.mat)!;
@@ -174,11 +185,18 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
     f[b + 8] = B[0][0]; f[b + 9] = B[0][1]; f[b + 10] = B[0][2]; buf[b + 11] = faceBase[s.id] < 0 ? NO_FACE : faceBase[s.id];
     f[b + 12] = B[1][0]; f[b + 13] = B[1][1]; f[b + 14] = B[1][2];
     f[b + 16] = B[2][0]; f[b + 17] = B[2][1]; f[b + 18] = B[2][2];
+    buf[b + 15] = s.cuts.length; buf[b + 19] = cutAt;
+    s.cuts.forEach((c, j) => {   // a cut: [n, d], [u, u0], [u1, v0, v1, -]: its plane and its face's chart frame (v = n × u)
+      const fr = cutFaces.get(s.id)![6 + j], q = (off.cut + (cutAt + j) * 3) * 4;
+      f[q] = c[0]; f[q + 1] = c[1]; f[q + 2] = c[2]; f[q + 3] = c[3];
+      if (fr) { f[q + 4] = fr.u[0]; f[q + 5] = fr.u[1]; f[q + 6] = fr.u[2]; f[q + 7] = fr.u0; f[q + 8] = fr.u1; f[q + 9] = fr.v0; f[q + 10] = fr.v1; }
+    });
+    cutAt += s.cuts.length;
   }
   charts.forEach((c, i) => {
     const b = (off.face + i) * 4;
     const ds = dynSlot.get(c.solid);
-    buf[b] = c.texBase; buf[b + 1] = c.w | (c.h << 16); buf[b + 2] = c.ax | (c.ay << 16); buf[b + 3] = (ds !== undefined ? (0x80000000 | (ds << 3)) : (c.solid << 3)) | c.face;
+    buf[b] = c.texBase; buf[b + 1] = c.w | (c.h << 16); buf[b + 2] = c.ax | (c.ay << 16); buf[b + 3] = (ds !== undefined ? (0x80000000 | (ds << 4)) : (c.solid << 4)) | c.face;
   });
   matList.forEach((m, i) => {
     const b = (off.mat + i * 2) * 4;
@@ -213,7 +231,7 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
     grid: { min: gmin, cell, dim: gdim },
     probe: { min: pr ? [...pr.min] as V3 : [0, 0, 0], spacing: pr ? pr.spacing : 1, dim: pdim, atlasY: probeAtlasY },
     atlas: { w: o.atlasW, h: atlasH, texel },
-    charts, faceBase, dynIds, dynSlot, matIndex,
+    charts, cutFaces, faceBase, dynIds, dynSlot, matIndex,
     sky: {
       on: !!sk, sunOn: !!sk && sk.sunDir[1] > -0.05, dir: sk ? sk.sunDir : [0, 1, 0], cosHalf: sk ? Math.cos(sk.sunRadius) : 1,
       E: sk ? sk.sunE : [0, 0, 0], w: skyW, h: skyH,

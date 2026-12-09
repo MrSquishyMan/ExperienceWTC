@@ -19,29 +19,40 @@ export interface Built {
 }
 
 function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, world: boolean) {
-  const ax = k >> 1, sg = k & 1 ? -1 : 1, [ua, va] = FACE_UV[ax];
-  const e = (i: number, v: number): V3 => { const r: V3 = [0, 0, 0]; r[i] = v; return r; };
-  const nL = e(ax, sg), tL = e(ua, 1), bL = e(va, 1);
+  const fb = ls.faceBase[s.id], ch = fb >= 0 ? ls.charts[fb + k] : null;
+  const hasChart = !!ch && ch.texBase !== NO_FACE;
+  let poly: V3[], nL: V3, tL: V3, bL: V3, uvOf: (l: V3) => [number, number];
+  const cf = s.cuts.length ? ls.cutFaces.get(s.id)![k] : null;
+  if (k < 6) {
+    const ax = k >> 1, sg = k & 1 ? -1 : 1, [ua, va] = FACE_UV[ax];
+    const e = (i: number, v: number): V3 => { const r: V3 = [0, 0, 0]; r[i] = v; return r; };
+    nL = e(ax, sg); tL = e(ua, 1); bL = e(va, 1);
+    if (cf) poly = cf.poly;
+    else {
+      poly = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as [number, number][]).map(([cu, cv]) => { const l: V3 = [0, 0, 0]; l[ax] = sg * s.h[ax]; l[ua] = cu * s.h[ua]; l[va] = cv * s.h[va]; return l; });
+      const c = [tL[1] * bL[2] - tL[2] * bL[1], tL[2] * bL[0] - tL[0] * bL[2], tL[0] * bL[1] - tL[1] * bL[0]];
+      if (c[0] * nL[0] + c[1] * nL[1] + c[2] * nL[2] < 0) poly.reverse();
+    }
+    uvOf = l => [(l[ua] + s.h[ua]) / (2 * s.h[ua]), (l[va] + s.h[va]) / (2 * s.h[va])];
+  } else {
+    if (!cf) return;
+    poly = cf.poly; nL = cf.n; tL = cf.u; bL = cf.v;
+    uvOf = l => [((l[0] * cf.u[0] + l[1] * cf.u[1] + l[2] * cf.u[2]) - cf.u0) / Math.max(cf.u1 - cf.u0, 1e-9), ((l[0] * cf.v[0] + l[1] * cf.v[1] + l[2] * cf.v[2]) - cf.v0) / Math.max(cf.v1 - cf.v0, 1e-9)];
+  }
   const nW = world ? dirToWorld(s, nL) : nL, tW = world ? dirToWorld(s, tL) : tL, bW = world ? dirToWorld(s, bL) : bL;
   const tWorld = dirToWorld(s, tL), bWorld = dirToWorld(s, bL);
-  const fb = ls.faceBase[s.id], ch = fb >= 0 ? ls.charts[fb + k] : null;
-  const hasChart = ch && ch.texBase !== NO_FACE;
   const base = B.p.length / 3;
-  const corners: [number, number][] = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  for (const [cu, cv] of corners) {
-    const l: V3 = [0, 0, 0]; l[ax] = sg * s.h[ax]; l[ua] = cu * s.h[ua]; l[va] = cv * s.h[va];
+  for (const l of poly) {
     const wp = dirToWorld(s, l); const P: V3 = [wp[0] + s.c[0], wp[1] + s.c[1], wp[2] + s.c[2]];
     const out = world ? P : l;
     B.p.push(out[0], out[1], out[2]); B.n.push(...nW); B.t.push(...tW); B.b.push(...bW);
     // texture coords: world position projected on the face's axes, so neighbouring solids' textures run on
     B.uv.push((P[0] * tWorld[0] + P[1] * tWorld[1] + P[2] * tWorld[2]) / scale, (P[0] * bWorld[0] + P[1] * bWorld[1] + P[2] * bWorld[2]) / scale);
-    if (hasChart) B.uv1.push((ch!.ax + (cu > 0 ? ch!.w : 0)) / ls.atlas.w, (ch!.ay + (cv > 0 ? ch!.h : 0)) / ls.atlas.h);
+    if (hasChart) { const [a, b] = uvOf(l); B.uv1.push((ch!.ax + a * ch!.w) / ls.atlas.w, (ch!.ay + b * ch!.h) / ls.atlas.h); }
     else B.uv1.push(0, 0);
   }
-  // winding: counter-clockwise seen from outside
-  const crossTB = [tL[1] * bL[2] - tL[2] * bL[1], tL[2] * bL[0] - tL[0] * bL[2], tL[0] * bL[1] - tL[1] * bL[0]];
-  const ccw = crossTB[0] * nL[0] + crossTB[1] * nL[1] + crossTB[2] * nL[2] > 0;
-  if (ccw) B.idx.push(base, base + 1, base + 2, base, base + 2, base + 3); else B.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+  // the polygon is counter-clockwise seen from outside: a fan
+  for (let i = 1; i + 1 < poly.length; i++) B.idx.push(base, base + i, base + i + 1);
 }
 
 function toGeo(B: Buf): THREE.BufferGeometry {
@@ -71,6 +82,7 @@ export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Bui
     }
     let B = byMat.get(s.mat); if (!B) byMat.set(s.mat, (B = newBuf()));
     for (let k = 0; k < 6; k++) if ((s.faces >> k) & 1) addFace(B, s, k, ls, scale, true);
+    for (let j = 0; j < s.cuts.length; j++) addFace(B, s, 6 + j, ls, scale, true);
   }
   for (const [mat, B] of byMat) {
     const m = new THREE.Mesh(toGeo(B), lib.surface(mat)); m.name = 'static:' + mat;
