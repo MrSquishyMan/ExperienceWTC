@@ -26,6 +26,7 @@ import { polyPlate, type P2 } from '../gen/plate';
 import type { Cavity } from '../world/cull';
 import type { V3 } from '../core/math';
 import data from '../../data/tower_a/columns.json';
+import upper from '../../data/upper.json';
 
 const IN = 1 / 12;
 const MAT = 'steel_primer';
@@ -40,6 +41,7 @@ function plate(w: World, b: Box, src: string, tag: string, hide = false) {
 // ------------------------------------------------------------------ rolled 14WF: two flanges, the web, four fillets (8 strips each)
 export interface WFDim { d: number; bf: number; tf: number; tw: number; k: number; src: string }
 const WF = data.wf as Record<string, WFDim>;
+Object.assign(WF, upper.wf);   // 14WF730 / 426 / 287 of the core rows above Floor 1 (v2.0.21)
 /** a rolled column about (x, z) from y0 to y1 (ft); `depthAlong` the plan axis its depth runs along (the web's direction) */
 function wfColumn(w: World, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false) {
   const s = WF[shape]; if (!s) throw new Error('no WF ' + shape);
@@ -102,7 +104,6 @@ export function buildPerimeterColumns(w: World): { notes: string[]; cavities: Ca
       boxCol(up, up.el0, up.el1, HW, -HD, HD, up.t1, up.t2, 'upper piece,');
       const b = box(-HW + up.t1, HW - up.t1, -HD + up.t2, HD - up.t2, lo.el0, up.el1);
       cavities.push({ min: [b[0], b[1], b[2]], max: [b[3], b[4], b[5]], why: `${c.id}A: closed by the ground and the cap` });
-      plate(w, box(-HW, HW, -HD, HD, up.el1, up.el1 + 1), `${SRC_P}: splice El 318.00, the column carries on as the tree (next round): a 1" cap here ASSUMED`, `${tag}:cap`);
       continue;
     }
     // type 8000 (1-A2-20, 21)
@@ -118,21 +119,32 @@ export function buildPerimeterColumns(w: World): { notes: string[]; cavities: Ca
     plate(w, box(HW - t1a, HW, -HD + t2a, OUT - t2a, SPL, up.el1), `${src8}; PL1A ${t1a}" side`, `${tag}:pl1a`);
     const b = box(-HW + t1a, HW - t1a, -HD + t2a, OUT - t2a, SPL, up.el1);
     cavities.push({ min: [b[0], b[1], b[2]], max: [b[3], b[4], b[5]], why: `${c.id}A above the splice: closed by the butt plate and the cap` });
-    plate(w, box(-HW, HW, -HD, OUT, up.el1, up.el1 + 1), `${SRC_P}: splice El 318.00, the column carries on as the tree (next round): a 1" cap here ASSUMED`, `${tag}:cap`);
   }
   return { notes: [`Tower A: 84 perimeter columns plate by plate (types per wall, 1-A2-2..5; 8000 at the corners above El 287)`], cavities };
 }
 
 // ------------------------------------------------------------------ CORE
-interface CPiece { el0: number; el1: number; row: string; shape?: string; type?: string; B?: number; D?: number; T1?: number; W1?: number; T2?: number; W2?: number; T3?: number; W3?: number; n3?: number; det?: string }
+interface CPiece { el0: number; el1: number; row: string; shape?: string; type?: string; B?: number; D?: number; T1?: number; W1?: number; T2?: number; W2?: number; T3?: number; W3?: number; n3?: number; det?: string; cover?: { t: number; w: number } }
 export interface CoreSet { cols: { id: string; x: number; z: number; pieces: CPiece[] }[]; wf: Record<string, WFDim>; swap: boolean; tower: string; src: string; rowName: (row: string) => string; tag: string }
 const SRC_C = 'Drawing Book 3: 3-A1 core column schedule';
 const A_CORE: CoreSet = { cols: data.core as CoreSet['cols'], wf: WF, swap: false, tower: 'A', src: SRC_C, tag: 'col:core',
   rowName: r => (r === '1' ? '1 274' : r === '274' ? '274 242' : '242 227') };
 /** the core columns of a tower; `swap`: Tower B's frame (Tower A's turned a quarter), the box's B along world z, D along x */
+const UPROW: Record<string, string> = { '31': '3 1', '53': '5 3', '75': '7 5', '97': '9 7' };
+/** the column's pieces to the Floor 9 splice (El 417): its own (below Floor 1, data/tower_*), then rows "3 1" .. "9 7" of Book 3
+ *  (data/upper.json, v2.0.21).  A column whose first row above Floor 1 starts on a truss (507B / 1007B, det A1: "3 1" from El 310)
+ *  keeps that piece and runs it on to El 347. */
+function allPieces(c: CoreSet['cols'][number], tower: string): CPiece[] {
+  const up = ((upper.core as Record<string, Record<string, CPiece[]>>)[tower] ?? {})[c.id] ?? [];
+  const own = c.pieces.map(p => ({ ...p }));
+  const last = own[own.length - 1];
+  if (last && last.row === '3') { last.el1 = 347; return [...own, ...up.filter(p => p.row !== '31')]; }
+  return [...own, ...up];
+}
 export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: string[]; cavities: Cavity[] } {
   const cavities: Cavity[] = [], Y = yOf, sw = set.swap;
-  for (const c of set.cols) {
+  for (const c0 of set.cols) {
+    const c = { ...c0, pieces: allPieces(c0, set.tower) };
     const tag = `${set.tag}:${c.id}`;
     // a box in the column's own frame: a across B (Tower A's x), b along D (Tower A's z), inches
     const B = (x0: number, z0: number, x1: number, z1: number, e0: number, e1: number): Box => sw
@@ -143,8 +155,19 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
       // the part of a pit column below the shown ground (El 241) is built hidden: its pit is not built yet (foundations)
       const parts: [number, number, boolean][] = p.el0 < CORE_BASE_EL ? [[p.el0, CORE_BASE_EL, true], [CORE_BASE_EL, p.el1, false]] : [[p.el0, p.el1, false]];
       for (const [e0, e1, hide] of parts) {
-        const src = `${set.src} (column ${c.id}${set.tower}, row "${set.rowName(p.row)}"), El ${e0} - ${e1}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
-        if (p.shape) { wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(e1), p.shape, sw ? 'z' : 'x', src, tag, hide); continue; }
+        const src = `${set.src} (column ${c.id}${set.tower}, row "${UPROW[p.row] ?? set.rowName(p.row)}"), El ${e0} - ${e1}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
+        if (p.shape) {
+          wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(e1), p.shape, sw ? 'z' : 'x', src, tag, hide);
+          if (p.cover) {   // types 214 / 215: a cover plate T1 x W1 on each flange (3-A1 / 3-B1, centred on the flange: ASSUMED)
+            const s = WF[p.shape] ?? set.wf[p.shape], dd = s.d / 2, t = p.cover.t, hw = p.cover.w / 2;
+            for (const sg of [-1, 1]) {
+              const a0 = sg > 0 ? dd : -dd - t, a1 = sg > 0 ? dd + t : -dd;   // along the depth (x for Tower A, z for B)
+              plate(w, sw ? [c.x - hw * IN, Y(e0), c.z + a0 * IN, c.x + hw * IN, Y(e1), c.z + a1 * IN] : [c.x + a0 * IN, Y(e0), c.z - hw * IN, c.x + a1 * IN, Y(e1), c.z + hw * IN],
+                `${src}: type ${p.type}, ${p.shape} + PL ${p.cover.t}" x ${p.cover.w}" on the flange`, `${tag}:cover`);
+            }
+          }
+          continue;
+        }
         const b = p.B! / 2, d = p.D! / 2, t1 = p.T1!, t2 = p.T2!, w1 = p.W1!;
         const s0 = `${src}: type ${p.type}, ${p.B}" x ${p.D}"`;
         plate(w, B(-b, -d, -b + t2, d, e0, e1), `${s0}; PL2 ${t2}" x ${p.D}"`, `${tag}:pl2`, hide);
@@ -159,8 +182,14 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
             plate(w, B(0, -zi, t3, zi, e0, e1), `${s0}; PL3 ${t3}" x ${p.W3}" (one of two, 3-AB2-18)`, `${tag}:pl3`, hide);
           } else plate(w, B(-t3 / 2, -zi, t3 / 2, zi, e0, e1), `${s0}; PL3 ${t3}" x ${p.W3}"`, `${tag}:pl3`, hide);
         }
+        const nextP = c.pieces[c.pieces.indexOf(p) + 1];
+        if (nextP && nextP.shape && e1 === p.el1) {   // a rolled piece stands on this box: a 1" plate closes the box under it (ASSUMED)
+          plate(w, B(-b + t2, -d + 1.5 + t1, b - t2, d - 1.5 - t1, e1 - IN, e1), `${s0}: splice El ${e1}, ${nextP.shape} above; a 1" plate closes the box (ASSUMED)`, `${tag}:cap`);
+          plate(w, B(-w1 / 2, -d, w1 / 2, -d + 1.5, e1 - IN, e1), `${s0}: splice El ${e1}, closing plate past PL1 (ASSUMED)`, `${tag}:cap`);
+          plate(w, B(-w1 / 2, d - 1.5, w1 / 2, d, e1 - IN, e1), `${s0}: splice El ${e1}, closing plate past PL1 (ASSUMED)`, `${tag}:cap`);
+        }
         if (!hide) { const v = B(-b + t2, -zi, b - t2, zi, e0, e1); cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${c.id}${set.tower}: closed between its plates, the ground / truss and the cap` }); }
-        cap = B(-b, -d, b, d, e1, e1 + 1);
+        cap = nextP ? null : B(-b, -d, b, d, e1, e1 + IN);
       }
       top = p.el1;
       // base detail 601A (3-AB2-20): wing plates at the foot of the corner columns
@@ -174,7 +203,7 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
         }
       }
     }
-    if (cap && !c.pieces.some(p => p.shape)) plate(w, cap, `${set.src}: splice El ${top} (3'-0" over Floor 1), the column carries on: a 1" cap here ASSUMED`, `${tag}:cap`);
+    if (cap) plate(w, cap, `${set.src}: splice El ${top} (3'-0" over Floor 9), the column carries on: a 1" cap here ASSUMED`, `${tag}:cap`);
   }
   return { notes: [`Tower ${set.tower}: ${set.cols.length} core columns plate by plate`], cavities };
 }

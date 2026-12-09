@@ -66,7 +66,6 @@ export function buildTowerBPerimeter(w: World): { notes: string[]; cavities: Cav
       for (const pc of pcs) boxCol(pc, pc.el0, pc.el1, pcs.length > 1 ? (pc === last ? 'upper piece, ' : 'lower piece, ') : 'on the truss, ');
       const b = box(-HW + last.t1, HW - last.t1, -HD + last.t2, HD - last.t2, pcs[0].el0, last.el1);
       cavities.push({ min: [b[0], b[1], b[2]], max: [b[3], b[4], b[5]], why: `${c.id}B: closed by the ground / its bearing plate and the cap` });
-      plate(w, box(-HW, HW, -HD, HD, last.el1, last.el1 + IN), `${SRC}: splice El 318.00, the column carries on as the tree (not built yet): a 1" cap here ASSUMED`, `${tag}:cap`);
       continue;
     }
     // type 8000 above the corner splice (1-B2-21, 22; as Tower A's 1-A2-20, 21)
@@ -82,7 +81,6 @@ export function buildTowerBPerimeter(w: World): { notes: string[]; cavities: Cav
     plate(w, box(HW - t1a, HW, -HD + t2a, OUT - t2a, SPL, up.el1), `${s8}; PL1A ${t1a}" side`, `${tag}:pl1a`);
     const v1 = box(-HW + t1a, HW - t1a, -HD + t2a, OUT - t2a, SPL, up.el1);
     cavities.push({ min: [v1[0], v1[1], v1[2]], max: [v1[3], v1[4], v1[5]], why: `${c.id}B above the splice: closed by the butt plate and the cap` });
-    plate(w, box(-HW, HW, -HD, OUT, up.el1, up.el1 + IN), `${SRC}: splice El 318.00, the column carries on as the tree (not built yet): a 1" cap here ASSUMED`, `${tag}:cap`);
   }
   const carried = (data.perimeter as Col[]).filter(c => c.pieces[c.pieces.length - 1].base).map(c => c.id);
   return { notes: [`Tower B: 84 perimeter columns plate by plate (1-B2-2..5), ${carried.length} on the PATH trusses (${carried.join(', ')})`], cavities };

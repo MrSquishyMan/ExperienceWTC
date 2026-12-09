@@ -241,13 +241,22 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - v2.0.20, renderer: a box face of a cut solid that the cuts remove whole was drawn as the full uncut box face (`src/render/mesher.ts`): the stray strips over wing plates and the hairlines round the trusses and diagonals, everywhere sloped plates are used. Fixed in `src/render/face_poly.ts` (shared with a new offline check that the mesher draws only each solid's own faces).
 - **Open:** what is under the El 243 bases; the uncertain readings 509, 1000, 1206, 1308, 1405, 1408 (§ readings); only A-B-10 and A-B-12 of the sub-level set arrived.
 
+### 6m. Both towers to Floor 9: core rows "3 1" .. "9 7", the exterior wall El 318 – 363, the trees (v2.0.21)
+
+Data `tools/plans/upper.py` → `data/upper.json`; exterior `src/building/upper_wall.ts` (both towers, one builder over the perimeter columns' frames); core rows merged into `buildCoreColumns` (`src/building/tower_a_columns.ts`). **Readings: `docs/readings/upper_to_floor9.md`.**
+- Core: 94 sheets of Book 3 read for rows "3 1" .. "9 7" (El 313 – 417); types 214 / 215 (14WF + cover plates), 112 (rolled); 507B / 1007B "3 1" from the truss. Caps at El 417.
+- Exterior El 318 – 363 (Book 1, 1-A2 / 1-B2 -7, 8, 23 .. 41, 58, 59): 168 columns; the Floor 2 spandrel (PL8 + PL9 flanges) and the El 350'-3" "bow tie" (PL5 bent and tapered in plan, curved in elevation, PL6 top / bottom); corner chamfer plates. The El 318 caps are gone.
+- Trees (Book 2, 2-A1 / 2-B1 schedules, 2-AB2-2 .. 22): 152 panels, Levels F, E (the trident with its curved forks), D (the Floor 7 band, D4 through the boxes), C (tapering), B (the Floor 9 band B4 and the stubs) to El 418'-11 1/2"; 8 corner panels with column 2 on the chamfer.
+- The scene now has ~71,000 solids: the site loads noticeably slower.
+- **Open / ASSUMED:** D7 / D8 thicknesses (per panel in the schedules, not transcribed), the corner columns' exact per-level shapes, PL6 laid over PL5's edges, 14WF730 / 426 / 287 dimensions, cover plate placement, the 1" caps / butt plates.
+
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.20** (Tower B's trusses without the through columns, the interior columns at A-B-12's positions, the stray geometry gone, §6l) and answers its open questions.
+1. **The user reviews v2.0.21** (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
 1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
-2. **Next (the user, v2.0.10):** the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels), one release.
+2. *(done v2.0.21)* the steel trees (Drawing Book 2) with the El 318 – 363 wall, and the core to Floor 9, both towers.
 3. The slurry wall's raised parts, as the user marks them.
 4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
 
@@ -282,3 +291,4 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **v2.0.18 (2026-12-09), Tower B core and interior columns:** the user: start on the core columns and the intermediate columns within Tower 2's footprint; ask for any centre-point dimensions that can't be read. Read 3-B1-2..49, 3-B3-1..16, Book 6's Tower B interior schedule and A-B-13; built the 47 core columns, the six core trusses with their posts and ties, and 22 interior columns; Tower A's column builders refactored to take Tower B's frame. Offline 14/14, browser QA 13/13.
 - **v2.0.19 (2026-12-09):** the user confirmed core dimensions on A-B-13 (all agree with the build; 506 kept at 3-B3-2's 78'-10"), noted Tower 1 had no 1300 / 1400 rows, and on the TT607 / TT907 "temporary column" posts (3-B3-3 / 6) said first no, then, shown the sheet, that he isn't convinced they were removed: kept; Book 6 p. 152 (1308B, 1405B..1408B) transcribed, positions asked. Offline 14/14, browser QA 13/13.
 - **v2.0.20 (2026-12-09):** the user: stray geometry round the trusses and columns; the core trusses stayed (the architectural sheets still show them), so TT607 / TT907's permanent column under the apex was never added; Tower B's intermediate columns follow their own pattern: sent A-B-12 and A-B-10 (four identical copies) to read every column's ordinate strings. The stray geometry was a renderer bug (uncut box faces drawn where the cuts leave none), fixed for every cut solid with a new offline check; 607B / 907B start on the apex; 29 interior columns placed off A-B-12 / A-B-10 with rows 1300 / 1400 built. Offline 16/16.
+- **v2.0.21 (2026-12-09):** the user: add Drawing Book 2, the steel trees for both towers (El 363 to the Floor 9 level: bow ties, columns, tridents, the Floor 7 / 8 MER band, up to the Floor 9 spandrel) and raise the core columns to Floor 9 to match. Read Book 2 (schedules 2-A1 / 2-B1-2 .. 13, details 2-AB2-2 .. 22), Book 1's El 318 – 363 pieces and spandrels (1-A2 / 1-B2 -7, 8, 23 .. 41, 58, 59; the trees stand on them) and the 94 core sheets' rows "3 1" .. "9 7". Built §6m. Fixed the El 313 core cap (1 ft thick, meant 1"). Offline 16/16, browser QA 13/13 (the site sweep timeout raised for the bigger scene).
