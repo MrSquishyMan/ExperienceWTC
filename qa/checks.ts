@@ -42,6 +42,10 @@ function obbDepth(a: World['solids'][number], b: World['solids'][number]): numbe
 const EMBED: [RegExp, RegExp, string][] = [
   [/^slurry:/, /^slurry:/, 'two runs of the slurry wall meet at a corner: both carried to the mitre, or a run stopping against another'],
   [/^slurry:/, /^terrain:/, 'the soil beside the slurry wall: the terrain grid is rectilinear (2 ft), the wall is not; soil cells along its back run into it'],
+  [/^brace:/, /^col:perimeter/, 'a brace runs workpoint to workpoint through the columns it is welded to (1-A2-56): inside the box'],
+  [/^brace:/, /^brace:/, 'braces cross and carry on inside the columns at their workpoints'],
+  [/^brace:/, /^strut:/, 'a brace meets the strut at the column it frames into (the gusset zone)'],
+  [/^strut:corner/, /^col:perimeter/, 'a corner channel square-cut across the chamfer: its flange tips run into the columns at each end'],
   [/^stair:.*stringer/, /^(stair:|slab:|casing:|b6:)/, 'a stringer seated on the slab edge / framed into its landing (square-cut end)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));

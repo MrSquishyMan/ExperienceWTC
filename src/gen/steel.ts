@@ -87,3 +87,10 @@ export function hSection(w: World, a: V3, b: V3, normal: V3, o: { width: number;
   for (const sgn of [-1, 1]) plate(w, at(c, B, 0, sgn * (o.depth / 2 - o.tf / 2)), B, [L / 2, o.width / 2, o.tf / 2], o.mat, o.src, o.tag + ':pl', undefined, o.hidden);
   plate(w, c, B, [L / 2, o.tw / 2, o.depth / 2 - o.tf], o.mat, o.src, o.tag + ':web', undefined, o.hidden);
 }
+
+/** one plate along a-b: `width` across it (in the plane normal to `normal`), `t` thick along `normal` */
+export function plateAlong(w: World, a: V3, b: V3, normal: V3, width: number, t: number, o: { mat: string; src: string; tag: string; hidden?: boolean }) {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const x = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), z = norm(normal), y = cross(z, x);
+  plate(w, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [x, y, z], [L / 2, width / 2, t / 2], o.mat, o.src, o.tag, undefined, o.hidden);
+}

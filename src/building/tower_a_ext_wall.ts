@@ -1,0 +1,148 @@
+// TOWER A — THE EXTERIOR WALL BELOW THE TREES: perimeter columns, struts, cross bracing, the Floor 1 spandrel.
+// Sources (the originals; the user, v2.0.10: plans supersede photos this round):
+//   SA-125 .. SA-128  "Exterior wall to Floor 9", elevations of walls 100 (N), 200 (E), 300 (S), 400 (W), seen from inside;
+//                      the four are drawn alike: columns at 10'-0" (103 .. 157), 101 / 159 at 6'-8" beyond, the corner 6'-11" further
+//   Drawing Book 1, section A2 ("Exterior wall to El. 363"):
+//     1-A2-2   column schedule, wall 100: every column in two pieces, El 240.67 (top of base plate) - 287.00 - 318.00
+//     1-A2-18 / 19 / 20 / 22  column types: 1000 / 8000 (101, 159) 1'-6 3/4" x 2'-3"; 2000 (the rest) 2'-8" x 2'-3"; plate thicknesses
+//     1-A2-10  strut / spandrel schedule (C, D, E, F, H), 1-A2-11 bracing schedule (G101A .. G126A, lengths workpoint to workpoint)
+//     1-A2-45 / 46 spandrel C41 (Floor 1): two 1" plates 5'-0" deep on the wall faces, 5" x 1 3/8" flanges top and bottom
+//     1-A2-47 .. 55  struts: D41 1'-6" x 1 1/2" flanges, E41/42 and H41 1'-0" x 1 1/2", web 3/4"; F21/22/41 two tees (1'-0" x 1 1/4"
+//                    on the faces, 4" x 3/4" stems), all 2'-3" overall (the columns' depth)
+//     1-A2-56 / 57  bracing type G: built-up H, 1'-6" flanges on the wall faces (1 1/4" .. 1 1/2"), 3/4" web, 2'-3" overall
+// Workpoints (SA-125's dimensions under each level, checked against every length in 1-A2-11 to under 1/2"):
+//   H El 242 - 8" = 241.333, the X crossings El 262.083 (264 - 1'-11"), E El 284 - 1'-4" = 282.667, D El 294 - 1'-0 1/2" = 292.958.
+//   The X's cross on columns 106, 118, 130, 142, 154; their arms reach H and E on columns 112, 124, 136, 148; the long arms carry on
+//   past E to D (G102A, G104A, G107A, G109A, 43'-0 9/16"), with short V's (G111A .. G116A) up to D beside them.
+// Walls 200 .. 400 take wall 100's geometry (their sheets are drawn alike) and its plate thicknesses (their schedules 1-A2-3..5 and
+// 1-A2-12..17 not read yet; the thicknesses do not show: the columns are closed boxes).
+// Built true to the drawings except: struts and spandrels stand 1/16" in from the wall faces and the braces 1/8" (the drawings put
+// them flush): two flush plates would z-fight, and a brace passes through every column it crosses (welded both sides, 1-A2-56).
+import { yOf } from '../core/units';
+import { FACE, boxMinMax, type World } from '../world/world';
+import { hSection, plateAlong } from '../gen/steel';
+import type { V3 } from '../core/math';
+import cols0 from '../../data/tower_a/b6b5_rvt.json';
+
+export const EXT = { baseEl: 240 + 8 / 12, topEl: 318, H: 241 + 4 / 12, X: 262 + 1 / 12, E: 282 + 8 / 12, D: 292 + 11.5 / 12 };
+const SRC = 'SA-125..128 + Drawing Book 1 (1-A2)';
+const R1 = 1 / 192, R2 = 1 / 96;   // recesses: struts / spandrels 1/16", braces 1/8"
+const IN = 1 / 12;
+
+// column types (1-A2-18): [T1 side plates, T2 face plates] inches; wall 100's schedule (1-A2-2) by position, lower piece
+const TYPES: Record<string, [number, number]> = {
+  '1002': [1.375, 0.75], '8003': [1.375, 0.75], '2009': [3.375, 1.5], '2013': [4.25, 1.875], '2016': [4.75, 2.25], '2017': [5, 2.75], '2018': [5, 2.875], '2019': [5, 3],
+};
+const WALL100 = ['1002', '2009', '2013', '2016', '2017', '2017', '2017', '2017', '2017', '2018', '2019', '2019', '2019', '2019', '2018', '2017', '2017', '2016', '2013', '2009', '1002'];
+const S_COL = [-96.667, ...Array.from({ length: 19 }, (_, i) => -90 + 10 * i), 96.667];   // 101, 103 .. 157, 159
+
+// the walls: p(s) along the wall seen from inside (101 at the left), n = outward normal
+const WALLS = [
+  { id: 100, p: (s: number): [number, number] => [s, -103.5838], u: [1, 0], n: [0, -1] },
+  { id: 200, p: (s: number): [number, number] => [103.5835, s], u: [0, 1], n: [1, 0] },
+  { id: 300, p: (s: number): [number, number] => [-s, 103.5838], u: [-1, 0], n: [0, 1] },
+  { id: 400, p: (s: number): [number, number] => [-103.5835, -s], u: [0, -1], n: [-1, 0] },
+];
+
+// bracing, wall 100 (1-A2-11): [name, s0, level0, s1, level1, PL1 thickness"]
+type L = 'H' | 'X' | 'E' | 'D';
+const BRACES: [string, number, L, number, L, number][] = [
+  ['G101A', -96.667, 'E', -80, 'X', 1.25], ['G102A', -80, 'X', -50, 'D', 1.25], ['G103A', -60, 'E', -40, 'X', 1.25], ['G104A', -40, 'X', -10, 'D', 1.25],
+  ['G105A', -20, 'E', 0, 'X', 1.25], ['G106A', 0, 'X', 20, 'E', 1.25], ['G107A', 10, 'D', 40, 'X', 1.375], ['G108A', 40, 'X', 60, 'E', 1.25],
+  ['G109A', 50, 'D', 80, 'X', 1.5], ['G110A', 80, 'X', 96.667, 'E', 1.25],
+  ['G111A', -96.667, 'E', -90, 'D', 1.25], ['G112A', -70, 'D', -60, 'E', 1.25], ['G113A', -30, 'D', -20, 'E', 1.25], ['G114A', 20, 'E', 30, 'D', 1.25],
+  ['G115A', 60, 'E', 70, 'D', 1.25], ['G116A', 90, 'D', 96.667, 'E', 1.25],
+  ['G117A', -96.667, 'H', -80, 'X', 1.25], ['G118A', -80, 'X', -60, 'H', 1.25], ['G119A', -60, 'H', -40, 'X', 1.25], ['G120A', -40, 'X', -20, 'H', 1.25],
+  ['G121A', -20, 'H', 0, 'X', 1.25], ['G122A', 0, 'X', 20, 'H', 1.25], ['G123A', 20, 'H', 40, 'X', 1.25], ['G124A', 40, 'X', 60, 'H', 1.375],
+  ['G125A', 60, 'H', 80, 'X', 1.25], ['G126A', 80, 'X', 96.667, 'H', 1.5],
+];
+
+export function buildTowerA_extWall(w: World) {
+  const Y = yOf;
+  const D = 2.2495;                 // the wall's depth: the columns' (2'-3")
+  const notes: string[] = [];
+  const colW = (i: number) => (i === 0 || i === 20 ? 1.5625 : 2.6667);   // along the wall
+  let nBrace = 0, nStrut = 0;
+  for (const W of WALLS) {
+    const P = (s: number, el: number, off = 0): V3 => { const [x, z] = W.p(s); return [x + W.n[0] * off, Y(el), z + W.n[1] * off]; };
+    const N: V3 = [W.n[0], 0, W.n[1]];
+    // the columns (1-A2-22 section a-a: the face plates T2 the full width, the side plates T1 between)
+    S_COL.forEach((s, i) => {
+      const id = String(W.id + [1, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 59][i]);
+      const [t1, t2] = TYPES[WALL100[i]].map(v => v * IN);
+      const hw = colW(i) / 2, hd = D / 2;
+      const [cx, cz] = W.p(s);
+      const ux = Math.abs(W.u[0]) > 0.5;   // the wall runs along x
+      const box = (a0: number, a1: number, d0: number, d1: number, faces: number, part: string) => {   // a: along the wall, d: across (outward +)
+        const p0 = ux ? [cx + a0 * W.u[0], cz + d0 * W.n[1]] : [cx + d0 * W.n[0], cz + a0 * W.u[1]];
+        const p1 = ux ? [cx + a1 * W.u[0], cz + d1 * W.n[1]] : [cx + d1 * W.n[0], cz + a1 * W.u[1]];
+        w.solid({ ...boxMinMax([Math.min(p0[0], p1[0]), Y(EXT.baseEl), Math.min(p0[1], p1[1])], [Math.max(p0[0], p1[0]), Y(EXT.topEl), Math.max(p0[1], p1[1])]),
+          mat: 'steel_primer', faces, src: `${SRC}: column ${id}A type ${WALL100[i]}${W.id === 100 ? '' : ' (wall 100\'s, ASSUMED)'}, El 240.67 to 318.00 (splice 287.00)`, tag: `col:perimeter:${id}:${part}` });
+      };
+      const side = FACE.PX | FACE.NX | FACE.PZ | FACE.NZ;
+      box(-hw, hw, hd - t2, hd, side, 'face');          // outer face plate
+      box(-hw, hw, -hd, -hd + t2, side, 'face');        // inner face plate
+      box(-hw, -hw + t1, -hd + t2, hd - t2, side, 'side');
+      box(hw - t1, hw, -hd + t2, hd - t2, side, 'side');
+      // cap at the splice El 318 (the column carries on as the tree: next round)
+      w.solid({ ...boxMinMax([cx - (ux ? hw : hd), Y(EXT.topEl), cz - (ux ? hd : hw)], [cx + (ux ? hw : hd), Y(EXT.topEl) + 1 * IN, cz + (ux ? hd : hw)]),
+        mat: 'steel', faces: FACE.ALL & ~FACE.NY, src: `${SRC}: splice El 318.00; the column carries on above (the trees, next round): a 1" cap here ASSUMED`, tag: `col:perimeter:${id}:cap` });
+    });
+    // struts between neighbouring columns, side face to side face (1-A2-10; sections 1-A2-48 .. 55)
+    for (let i = 0; i + 1 < S_COL.length; i++) {
+      const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2;
+      const strut = (el: number, name: string, h: number, tf: number, tee = false) => {
+        const a = P(s0, el), b = P(s1, el);
+        if (!tee) hSection(w, a, b, N, { width: h, depth: D - 2 * R1, tf: tf * IN, tw: 0.75 * IN, mat: 'steel_primer', src: `${SRC}: strut ${name} (1-A2-10)`, tag: `strut:${W.id}:${name}` });
+        else for (const sg of [-1, 1]) {   // F: two tees, the plates on the faces, 4" x 3/4" stems inward
+          const o = sg * (D / 2 - R1 - tf * IN / 2), so = sg * (D / 2 - R1 - tf * IN - 2 * IN);
+          hSectionPlate(w, P(s0, el, o), P(s1, el, o), N, h, tf * IN, `${SRC}: strut ${name} (F21/F22/F41, 1-A2-53)`, `strut:${W.id}:${name}:pl`);
+          hSectionPlate(w, P(s0, el, so), P(s1, el, so), [0, 1, 0], 0.75 * IN, 4 * IN, `${SRC}: strut ${name} stem 4" x 3/4"`, `strut:${W.id}:${name}:stem`);
+        }
+        nStrut++;
+      };
+      strut(EXT.D, 'D41', 1.5, 1.5);
+      strut(EXT.E, 'E41', 1.0, 1.5);
+      strut(EXT.X, 'F41', 1.0, 1.25, true);
+      strut(EXT.H, 'H41', 1.0, 1.5);
+      // Floor 1 spandrel C41 (1-A2-45/46): 1" plates 5'-0" deep on the faces, 5" x 1 3/8" flanges; top ~10" under Floor 1 (scaled off SA-125, ASSUMED)
+      const top = 309 + 2 / 12, bot = top - 5;
+      for (const sg of [-1, 1]) {
+        const o = sg * (D / 2 - R1 - 0.5 * IN);
+        hSectionPlate(w, P(s0, (top + bot) / 2, o), P(s1, (top + bot) / 2, o), N, 5, 1 * IN, `${SRC}: spandrel C41 (Floor 1)`, `spandrel:${W.id}:C41:pl`);
+        for (const el of [top - 1.375 * IN / 2, bot + 1.375 * IN / 2]) {
+          const of = sg * (D / 2 - R1 - 1 * IN - 2.5 * IN);
+          hSectionPlate(w, P(s0, el, of), P(s1, el, of), [0, 1, 0], 1.375 * IN, 5 * IN, `${SRC}: spandrel C41 flange 5" x 1 3/8"`, `spandrel:${W.id}:C41:fl`);
+        }
+      }
+    }
+    // the bracing (1-A2-11), workpoint to workpoint: through the columns it crosses
+    for (const [name, s0, l0, s1, l1, tf] of BRACES) {
+      hSection(w, P(s0, EXT[l0]), P(s1, EXT[l1]), N, { width: 1.5, depth: D - 2 * R2, tf: tf * IN, tw: 0.75 * IN, mat: 'steel_primer',
+        src: `${SRC}: brace ${name.replace('1', String(W.id / 100))} type G (1-A2-11, 1-A2-57)${W.id === 100 ? '' : ' (wall 100\'s pattern and plates, ASSUMED)'}`, tag: `brace:${W.id}:${name}` });
+      nBrace++;
+    }
+  }
+  // the corners: across each chamfer, from 101 (etc.) to the next wall's 459 (etc.): 12C20.7 at H, 18C42.7 at F, E, D (SA-125, 1-A2-43)
+  const P0 = Object.fromEntries(cols0.perimeter_columns.map(c => [c.id, c]));
+  for (const [a, b] of [['101', '459'], ['201', '159'], ['301', '259'], ['401', '359']]) {
+    const A = P0[a], B = P0[b];
+    // leave each column's box where the centre line crosses its side
+    const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+    const tA = Math.min(A.sx / 2 / Math.abs(ux), A.sz / 2 / Math.abs(uz)), tB = Math.min(B.sx / 2 / Math.abs(ux), B.sz / 2 / Math.abs(uz));
+    const inward: V3 = [-(A.x + B.x) / 2, 0, -(A.z + B.z) / 2]; const il = Math.hypot(inward[0], inward[2]); inward[0] /= il; inward[2] /= il;
+    for (const [el, size] of [[EXT.H, 'C12x20.7'], [EXT.X, 'C18x42.7'], [EXT.E, 'C18x42.7'], [EXT.D, 'C18x42.7']] as [number, string][]) {
+      const [d, bf, t_f, t_w] = size === 'C12x20.7' ? [12, 2.942, 0.501, 0.282] : [18, 3.95, 0.625, 0.45];
+      const p = (t: number, off: number, dy = 0): V3 => [A.x + ux * t + inward[0] * off, Y(el) + dy, A.z + uz * t + inward[2] * off];
+      hSectionPlate(w, p(tA, t_w * IN / 2), p(L - tB, t_w * IN / 2), inward, (d - 2 * t_f) * IN, t_w * IN, `${SRC}: corner channel ${size} web`, `strut:corner:${a}:web`);
+      for (const sg of [-1, 1]) hSectionPlate(w, p(tA, bf * IN / 2, sg * (d / 2 - t_f / 2) * IN), p(L - tB, bf * IN / 2, sg * (d / 2 - t_f / 2) * IN), [0, 1, 0], bf * IN, t_f * IN,
+        `${SRC}: corner channel ${size} flange (turned inward)`, `strut:corner:${a}:fl`);
+    }
+  }
+  notes.push(`exterior wall: 84 perimeter columns (El 240.67-318), ${nStrut} strut bays x 4 levels + Floor 1 spandrels, ${nBrace} braces, 16 corner channels`);
+  return { notes };
+}
+
+function hSectionPlate(w: World, a: V3, b: V3, normal: V3, width: number, t: number, src: string, tag: string) {
+  plateAlong(w, a, b, normal, width, t, { mat: 'steel_primer', src, tag });
+}

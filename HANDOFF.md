@@ -146,14 +146,50 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **Tower B:** perimeter columns only (the user), 73 box columns at their drawn sizes. Its centre is 217.0 ft east and 337.0 ft south of Tower A's. They run from El 241 (bathtub floor; no foundations yet, ASSUMED) to El 310.
 - **Not yet:** the wall's raised parts (the user will say where), tiebacks / bracing, the wall's real bottom (into rock), Tower B's foundations, slabs and core.
 
+### 6h. Tower A exterior wall below the trees (v2.0.10)
+
+`src/building/tower_a_ext_wall.ts`; sheets SA-125 .. SA-128 (`refs/v210/`), Drawing Book 1 section A2 (PDF page = sheet number + 2, e.g. 1-A2-11 is page 13).
+
+- **The user (v2.0.10):** next come the cross bracing, the revised core columns and the steel trees, one release each, starting with the perimeter columns and bracing. For this round the plans govern over the photos.
+- **Columns:** 84 welded boxes, from El 240.67 (the top of the base plate) to El 318.00. The splice at El 287 is not drawn as a break. Sections (1-A2-19/20/22): 101 / 159 (types 1000 / 8000) are 1'-6¾" × 2'-3"; the rest (type 2000) are 2'-8" × 2'-3". The face plates (T2) run the full width with the side plates (T1) between them. Plate thicknesses come from 1-A2-18 by wall 100's schedule (1-A2-2), applied to all four walls (ASSUMED for 200 – 400). A 1" cap at El 318 is ASSUMED; the trees carry on from there.
+- **Workpoints** (SA-125's dimensions under each level; every length in 1-A2-11 reproduces to under ½"):
+  - H: El 241.333
+  - X crossings: El 262.083
+  - E: El 282.667
+  - D: El 292.958
+- **Bracing (1-A2-11, type G 1-A2-57):** built-up H members, 2'-3" overall, 1'-6" flanges on the wall faces (1¼" – 1½") and a ¾" web. Each member runs workpoint to workpoint and passes through the columns it crosses.
+  - X's cross on columns 106 / 118 / 130 / 142 / 154. Their arms reach H and E on columns 112 / 124 / 136 / 148.
+  - The four 43'-0 9/16" arms carry on past E up to D, with short V's beside them (G111A – G116A).
+  - 26 braces per wall.
+- **Struts (1-A2-10, 47 – 55):** they run between the columns' side faces.
+
+  | Strut | Section |
+  |---|---|
+  | D41 | 1'-6" × 1½" flanges |
+  | E41 | 1'-0" × 1½" flanges |
+  | F | two tees: 1'-0" × 1¼" on the faces, 4" × ¾" stems |
+  | H41 | 1'-0" × 1½" flanges |
+
+  All have a ¾" web except F.
+- **Corners:** channels across each chamfer: a 12C20.7 at H and 18C42.7s at F / E / D (SA-125, 1-A2-43).
+- **Floor 1 spandrel C41 (1-A2-45/46):** 1" plates, 5'-0" deep, on the faces, with 5" × 1⅜" flanges. The top at ~El 309'-2" is scaled off SA-125 (ASSUMED). The spandrel across the corner chamfers is not built.
+- **Departure from the drawings:** struts and spandrels are set 1/16" in from the wall faces and braces 1/8" (the drawings put them flush). Two flush plates would z-fight, and the braces pass through the columns.
+- **Ground:** Tower A's footprint is shown at El 240'-8" (the top of the base plates). Foundations are not built. The core columns start at the same level (ASSUMED until the core round).
+- **Not yet:**
+  - the column piece from El 318 to 363 and the Floor 2 and El 350 spandrels (they come with the trees);
+  - the Floor 1 spandrel's exact elevation;
+  - walls 200 – 400's own schedules (1-A2-3..5, 12..17);
+  - gussets, splices and bolts;
+  - Tower B's wall.
+
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.9:** the slurry wall, the bathtub, and Tower A / Tower B reduced to their columns (§6a, §6g). The wall's raised parts come as the user marks them.
-2. **Redo of Tower A from B6** (the user's plan), carrying the rules of RULES 60 – 71. Elevators were next before the reset (the user, v2.0.8).
-3. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader: the site now has ~4 M texels at a 1-ft texel, so QA sweeps take minutes.
-4. Engine, as floors need it: per-cell weighted light sampling; merged lens meshes per circuit; glass tint; site plan north (ASSUMED N 29° E) and grade / rock elevations (ASSUMED) from the sheets.
+1. **The user reviews v2.0.10:** Tower A's exterior wall below the trees (§6h).
+2. **Next, one release each (the user, v2.0.10):** the core columns revised (Drawing Book 3: core column schedule 3-A1, types 3-B1, splices 3-AB2), then the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels).
+3. The slurry wall's raised parts, as the user marks them.
+4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
 
 ---
 
@@ -172,3 +208,4 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **2026-11-19, workers blocked:** opened in the chat's file preview the build failed ("Failed to construct 'Worker' ... blob-request://"): sandboxed previews block blob: workers. `src/core/worker.ts` `startWorker()` now falls back to running the worker code on the page thread (same messages, asynchronous) — checked with Worker blocked: the lab (GPU and CPU light) and the site both load. Downloaded and opened from disk, real workers are used.
 - **v2.0.8 (2026-11-19), B5 .. B1 Architectural: walls:** the user: "for B1 through B6, implement the architectural layouts; elevators will be the next thing; a-a-8.dxf has dimension lines on various walls". Wall thicknesses on A-A-8 (3", 6", 1'-0", 1'-4" …) taken as the snapping set; walls read off the original floor plans A-A-9 / 10 / 12 / 14 / 16 (§6f), the B6 Revit walls repeated where inked; built in CMU from each floor to the structure over it.
 - **v2.0.9 (2026-12-07), slurry wall and tower footprints:** the user sent `242.dxf` (site plan at the B6 level) and asked for the wall (El 241 to 305 generally, parts to be raised later) and the towers' footprints, Tower 2 as perimeter columns only. Built the slurry wall from the drawing, the bathtub dug to its inside (polygonal terrain cut), and Tower B's 73 perimeter columns.
+- **v2.0.10 (2026-12-08), Tower A exterior wall below the trees:** the user sent SA-125 – 128 and Drawing Books 1 – 3 and asked for the cross bracing, the core columns revised and the steel trees, one release each, starting with the perimeter columns and bracing; plans supersede photos. Built the 84 perimeter columns (El 240.67 – 318), the struts at H / F / E / D, 104 type-G braces, the corner channels and the Floor 1 spandrels (§6h).

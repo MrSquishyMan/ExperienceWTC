@@ -9,6 +9,7 @@ import { Terrain } from '../world/terrain';
 import { makeSky } from '../world/sky';
 import { yOf } from '../core/units';
 import { buildSlurryWall, SLURRY } from '../building/slurry_wall';
+import { buildTowerA_extWall, EXT } from '../building/tower_a_ext_wall';
 import { buildColumn } from '../gen/column';
 import cols0 from '../../data/tower_a/b6b5_rvt.json';
 
@@ -29,11 +30,15 @@ export function buildSite(): { world: World; report: BuildReport } {
   });
   ter.excavatePoly(SLURRY.inside, yOf(SLURRY.bottomEl), 2, "R-60..R-71 general excavation grade ~El 241, inside the slurry wall (the user's 242.dxf)");
   const COL_TOP = 310;   // the columns run up to Floor 1 (the ceiling of the service level)
-  // Tower A: its steel columns only, perimeter and core (the user, v2.0.9: everything else set aside, to be redone)
-  const src = "Tower A column (the user's Revit TowerA_Structural, true size); El 241 (bathtub floor) to El 310";
-  for (const c of cols0.perimeter_columns) buildColumn(w, { ...c, kind: 'perimeter' }, SLURRY.bottomEl, COL_TOP, src, `col:perimeter:${c.id}`);
-  for (const c of cols0.core_columns) buildColumn(w, { ...c, kind: 'core' }, SLURRY.bottomEl, COL_TOP, src, `col:core:${c.id}`);
-  const report: BuildReport = { notes: [`Tower A: ${cols0.perimeter_columns.length} perimeter + ${cols0.core_columns.length} core columns`] };
+  // Tower A: the exterior wall below the trees (perimeter columns, struts, bracing, Floor 1 spandrel; v2.0.10) and the core columns
+  // (the user's Revit TowerA_Structural, true size; revised next round).  The ground inside the tower is shown at the top of the
+  // perimeter base plates, El 240'-8" (the foundations are not built).
+  ter.excavate(-105, -105, 105, 105, yOf(EXT.baseEl), 'Tower A: shown at the top of the base plates, El 240\'-8" (SA-125); foundations not built');
+  const report: BuildReport = { notes: [] };
+  report.notes.push(...buildTowerA_extWall(w).notes);
+  const src = "Tower A core column (the user's Revit TowerA_Structural, true size); El 240.67 (as the perimeter's base plates, ASSUMED) to El 310";
+  for (const c of cols0.core_columns) buildColumn(w, { ...c, kind: 'core' }, EXT.baseEl, COL_TOP, src, `col:core:${c.id}`);
+  report.notes.push(`Tower A: ${cols0.core_columns.length} core columns`);
   report.notes.push(...buildSlurryWall(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   w.sky = makeSky();
