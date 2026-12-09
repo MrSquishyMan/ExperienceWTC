@@ -12,7 +12,8 @@ import { buildSlurryWall, SLURRY } from '../building/slurry_wall';
 import { buildTowerA_extWall, EXT } from '../building/tower_a_ext_wall';
 import { buildPerimeterColumns, buildCoreColumns, buildInteriorColumns, CORE_BASE_EL } from '../building/tower_a_columns';
 import { cullHidden } from '../world/cull';
-import { buildTowerBPerimeter, buildTowerBTrusses } from '../building/tower_b_columns';
+import { buildTowerBPerimeter } from '../building/tower_b_columns';
+import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
 import tb from '../../data/tower_b/columns.json';
 
 export interface BuildReport { notes: string[] }
@@ -56,7 +57,7 @@ export function buildSite(): { world: World; report: BuildReport } {
   report.notes.push(...per.notes, ...core.notes, ...inner.notes);
   report.notes.push(...buildSlurryWall(w).notes);
   const perB = buildTowerBPerimeter(w);
-  report.notes.push(...perB.notes, ...buildTowerBTrusses(w).notes);
+  report.notes.push(...perB.notes, ...buildTowerBExtWall(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
   const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities]);

@@ -141,16 +141,22 @@ def halfwidth(cid, e):   # the column's half width along the wall at elevation e
     return 16.0
 
 
+LOWER = {'T101B': 282 + 8 / 12, 'T301B': 282 + 8 / 12 + math.sqrt((13 + (10 + 3 / 16) / 12) ** 2 - 100), 'T201B': 262 + 1 / 12, 'T211B': 292 + 11.5 / 12 + math.sqrt((12 + 2.75 / 12) ** 2 - 100),
+         'T221B': 262 + 1 / 12, 'T401B': 262 + 1 / 12, 'T411B': 262 + 1 / 12}
 trusses, pl3top, notes = [], {}, []
 for W, names, ref in GROUPS:
     mems = {n: MEM[n][1] for n in names}
     carried = sorted({c for m in mems.values() for c in m[7:9] if c != 'M' and S[str(c)][0] is None})
     walls = sorted({c for m in mems.values() for c in m[7:9] if c != 'M' and S[str(c)][0] is not None})
     k = S[str(carried[0])][2]; bp = BASE[k['base']]
-    eT = k['bot'] - bp[1] * IN                       # the underside of the bearing plates: the diagonals' upper workpoint
-    for c in carried: assert abs(S[str(c)][2]['bot'] - BASE[S[str(c)][2]['base']][1] * IN - eT) < 1e-9
+    eP = k['bot'] - bp[1] * IN                       # the underside of the bearing plates
+    for c in carried: assert abs(S[str(c)][2]['bot'] - BASE[S[str(c)][2]['base']][1] * IN - eP) < 1e-9
     m = mems[ref]; L = m[1] + m[2] * IN; ds = abs(colS(m[7]) - colS(m[8]))
-    rise = math.sqrt(L * L - ds * ds); eB = eT - rise
+    rise = math.sqrt(L * L - ds * ds)
+    # the lower workpoints (v2.0.17): where the exterior wall's bracing and struts (1-B2-10 .. 17) meet the truss: their scheduled
+    # lengths put them on the strut levels (E 282.667, X 262.083), at El 300.0 under 245 (G212B, G224B) and at El 292.248 on wall 300
+    # (G310B, G311B, D302B, D303B); the upper workpoints follow from the diagonals' lengths, within 4" of the plates' underside
+    eB = LOWER[names[0]]; eT = eB + rise
     # every diagonal's length against the rise (a check on the reading)
     for n, mm in mems.items():
         a = colS(mm[7]) if mm[7] != 'M' else None; b = colS(mm[8]) if mm[8] != 'M' else None
@@ -162,7 +168,7 @@ for W, names, ref in GROUPS:
         elif abs(Lm - abs(a - b)) > 1e-6: raise AssertionError((n, Lm, a, b))
     chord = next(n for n, mm in mems.items() if mm[7] in walls and mm[8] in walls)      # the bottom chord, column to column
     top = next((n for n, mm in mems.items() if mm[7] in carried and mm[8] in carried), None)
-    Wc = mems[chord][4] * IN; cTop = eB + Wc / 2
+    Wc = mems[chord][4] * IN; cTop = eB + Wc / 2; cBot = eB - Wc / 2
     Wt = mems[top][4] * IN if top else 0
     sM = (colS(carried[0]) + colS(carried[1])) / 2 if len(carried) == 2 else None
     out = []
@@ -178,7 +184,7 @@ for W, names, ref in GROUPS:
             clips += [((-1, 0), -(lo_ + 16 * IN), 'the column face (weld 1)', -(lo_ + (16 + t4(cA)) * IN)), ((1, 0), hi_ - 16 * IN, 'the column face (weld 1)', hi_ - (16 + t4(cB)) * IN)]
             role = 'bottom chord'
         elif n == top:
-            P[1] = Q[1] = eT - Wt / 2     # its top against the bearing plates (T70 / T71: workpoints on the face plates, 1-B2-68)
+            P[1] = Q[1] = eP - Wt / 2     # its top against the bearing plates (T70 / T71: workpoints on the face plates, 1-B2-68)
             lo_, hi_ = sorted((P[0], Q[0]))
             clips += [((-1, 0), -lo_, 'the diagonal under the bearing plate, at the column centre line'), ((1, 0), hi_, 'the diagonal under the bearing plate, at the column centre line')]
             role = 'top chord'
@@ -208,9 +214,10 @@ for W, names, ref in GROUPS:
                     'clips': [[cl[0][0], cl[0][1], round(cl[1], 6), cl[2], round(cl[3] if len(cl) > 3 else cl[1], 6)] for cl in clips]})
         # cover plates PL3 / PL4 end at the top of the bottom chord at their node (ASSUMED: the detail named shows the node, no dimension)
     for c in walls:
-        pl3top.setdefault(c, []).append(cTop)
-    trusses.append({'wall': W, 'members': out, 'carried': carried, 'eT': round(eT, 6), 'eB': round(eB, 6), 'rise': round(rise, 6), 'chordTop': round(cTop, 6)})
-    notes.append(f"wall {W} truss {names[0]}..{names[-1]}: carries {carried}, bearing plates' underside El {eT:.3f}, rise {rise:.3f}' -> lower workpoints El {eB:.3f}")
+        pl3top.setdefault(c, []).append(cBot)
+    trusses.append({'wall': W, 'members': out, 'carried': carried, 'walls': walls, 'eT': round(eT, 6), 'eB': round(eB, 6), 'eP': round(eP, 6), 'rise': round(rise, 6),
+                    'chordTop': round(cTop, 6), 'chord': chord, 'top': top, 'sM': sM})
+    notes.append(f"wall {W} truss {names[0]}..{names[-1]}: carries {carried}, lower workpoints El {eB:.3f} (the bracing's), rise {rise:.3f}' -> upper El {eT:.3f}; bearing plates' underside El {eP:.3f}")
 
 # ---------------------------------------------------------------- the perimeter
 perimeter = []

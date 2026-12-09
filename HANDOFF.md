@@ -117,7 +117,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
 | Tower A | the exterior wall below the trees (§6h) and every column below Floor 1, plate by plate (§6i) | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
-| Tower B | the 84 perimeter columns below Floor 1 and the PATH trusses in its exterior wall, plate by plate (§6j); core next | — |
+| Tower B | the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core next | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
 | Base, carport, B1, crown | — | built |
@@ -215,18 +215,27 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
   - 139 / 148 splice at El 290;
   - 142, 145, 230, 233, 245, 251, 315, 318, 409, 427, 430 start on the truss at 283.17 – 309.25 on bearing plates (details 81/82, 89/90, 93, 98, 181/182, sizes from the details).
 - **Trusses (7, 33 members, 1-B2-18):** wall 100 T101B–T106B (cols 139–148, El ~283–299); wall 300 T301B–T306B (312–321, ~293–309); wall 200 T201B–T206B (227–236, ~262–283), T211B–T213B (242–248, ~300–309), T221B–T223B (248–254, ~262–283); wall 400 T401B–T403B (406–412), T411B–T416B (424–433).
-  - Members (1-B2-68): PL1 face plates flush with the columns' faces, the web PL2 in two halves lapped 2½" (lap side ASSUMED); the web taper / bolt details not modelled.
-  - Geometry: the diagonals' upper workpoints at the bearing plates' underside (detail 93), the lower ones from the schedule's lengths (every diagonal of a truss agrees to 1/8"); the V's at mid-bay; the top chords' tops under the plates. The lower lines land within 1½" of Tower A's strut levels E / X except wall 300 (4½" under D) — ASSUMED, open to the user.
-  - Ends cut to the details: column faces (PL4's face for the plates within its 18"), the bottom chord's top, the plate's underside, each other at the column centre line, the V on the chord.
+  - Members (1-B2-68): PL1 face plates outside the columns (v2.0.17, the user), the web PL2 in two halves lapped 2½" between the column faces with the 3" / 9¼" taper; bolts not modelled. Built by the exterior-wall tool (§6k).
+  - Geometry (v2.0.17): the lower workpoints where the wall's bracing meets them (its scheduled lengths: E 282.667 wall 100, X 262.083 walls 200 / 400, El 300.0 under 245, El 292.248 wall 300); the upper ones from the diagonals' lengths, within 4" of the bearing plates' underside, where the diagonals are cut; V's at mid-bay; top chords under the plates.
 - **Ground:** Tower B's band along the wall dug to El 240.67 like Tower A's, out to 105'-6" (the PL3 plates stand 5" outside the wall face).
 - **Not yet:** Tower B's struts / bracing / spandrels (1-B2-9..17, types D/E/F/H/G/C; SB-125..128 draw bracing all round), the core (3-B1 schedules, 3-B3 trusses PT507 … PT1007; positions from Tower A's + the A-B plans), interior columns (Book 6), base plates, the gusset plates "same thickness as the truss diagonal" in details 81 / 181.
+
+### 6k. Tower B exterior wall below the trees (v2.0.17)
+
+`src/building/tower_b_ext_wall.ts` places the plates; `tools/plans/towerb_extwall.py` works them out (data `tools/plans/towerb_extwall_data.py` → `data/tower_b/ext_wall.json`). **Readings: `docs/readings/towerb_1B2_perimeter_trusses.md` (second half).**
+- **The user (v2.0.16 review):** the truss face plates belong outside the columns like Tower A's members; Tower B's other perimeter bracing was missing; go through every drawing-book page.
+- **Read:** 1-B2-9 .. 17 (schedules, OCR'd then checked by eye), 51 .. 68 (sections, types), 69 .. 99 (details 1 .. 100, 181, 182), 100 .. 102 (spandrel pipes); placement from SB-125 .. 128 and the detail numbers. All 241 struts and braces come out within 1/4" of their scheduled lengths.
+- **Built:** every member as a band in the wall's plane: face plates PL1 outside the columns, webs PL2 (lapped halves, 3" + 9¼" tapers) only between the column faces, F as two tees; the trusses are members of the same system (their lower workpoints now from the bracing: E / X / El 300 / El 292.248, §6j). Joints by rules drawn from the details (header of the tool): a through member cuts the ends; strut holds at E, D, Floor 1, the truss lower nodes and at cover-plate columns, brace holds at H, X and the mid levels; V's on the centre line or the bisector; crossings by the detail's through diagonal; cover-plate columns: members stop at the column's side; corners 7" in; struts stop short of the bearing plates.
+- **PL3 / PL4** (types 3000 / 4000) now stop under the truss chord at the node.
+- **Spandrels:** per type, with the pipe sleeves of 1-B2-100 .. 102 (18", 20", 24"). **Corners:** as Tower A's (sizes ASSUMED).
+- **Not yet:** C46 insert plates (1-B2-57 d-d), spandrel splices (1-B2-50), gussets of details 81 / 181, bolts, weld 3 gaps; the corner sizes off SB (illegible).
 
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.16** (Tower B's perimeter columns and the PATH trusses, §6j).
-1a. **Tower B core (next round):** 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the struts and bracing of Tower B's exterior wall (1-B2-9..17), and the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
+1. **The user reviews v2.0.17** (Tower B's exterior wall below the trees, §6k).
+1a. **Tower B core (next round):** 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
 2. **Next (the user, v2.0.10):** the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels), one release.
 3. The slurry wall's raised parts, as the user marks them.
 4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
@@ -258,3 +267,4 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
   - Built them, and the 24 interior columns to Floor 1 (Book 6), plate by plate.
   - New culling pass for hidden faces; per-solid lightmap texels may now be finer than the default (the pipe sleeves' 1" from v2.0.13 now takes effect).
 - **v2.0.16 (2026-12-09), Tower B perimeter columns and PATH trusses:** the user: do the same for Tower B, perimeter and core, paying close attention to the trusses, struts and bracing the old and new PATH tunnels cause (Tower 2 only). Sent A-B-13/15/17/21, SB-125..128, screenshots and photos; later 3-B3-1..16 and Book 6 (WTCI-000020..23-L); no Revit plan or foundations for Tower 2; the core follows Tower A's placement except where moved for the tube; don't model the tubes. Built the 84 perimeter columns from 1-B2-2..5 (types 1000/2000/3000/4000/8000), 11 of them on bearing plates on 7 trusses (33 members, 1-B2-18 / 68 / 92..99), plate by plate and culled; the old generic Tower B boxes removed. Offline checks 14/14 (nothing overlaps, no z-fights); browser QA 12/13: the GPU 'no light without a source' check left 3.6e-7 (the known in-flight batch, §7 item 4).
+- **v2.0.17 (2026-12-09), Tower B exterior wall:** the user: the truss flanges are not outside the perimeter columns like Tower 1's; go through every drawing-book page in depth; add Tower B's other perimeter bracing. Read 1-B2-9..17 and 51..102; built the struts, braces, spandrels and corners of all four walls with the trusses as part of the same system, face plates outside the columns, every joint cut by the details' rules; nothing overlaps or z-fights. Offline 14/14, browser QA 13/13.

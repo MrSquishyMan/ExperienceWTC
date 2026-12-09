@@ -5,20 +5,13 @@
 //   COLUMNS (1-B2-2 .. 5 schedules; 1-B2-19 types 1000 / 8000 / 2000, 1-B2-24 .. 26 types 3000 / 4000): welded boxes as Tower A's,
 //     2'-3" deep on the exterior column reference line, 2'-8" (2000 .. 4000) or 1'-6 3/4" (1000 / 8000) along the wall; 8000 above
 //     the corner splice as Tower A's.  3000 / 4000: PL3 (T3 x 28 / 29") on the outside of both face plates and, for 4000, PL4
-//     (T4 x 18") on the outside of both side plates, from the bottom of the piece up to the truss node named in the schedule (its
-//     chord's top, ASSUMED: the details show the node, not where the plates stop).  139 / 148 splice at El 290 (not 287).
+//     (T4 x 18") on the outside of both side plates, from the bottom of the piece up to the truss node named in the schedule (the details show the node, not where the plates stop).  139 / 148 splice at El 290 (not 287).
 //     The 11 carried columns (142, 145, 230, 233, 245, 251, 315, 318, 409, 427, 430) start on a bearing plate on the truss
 //     (details 81 / 82, 89 / 90, 93, 98, 181 / 182) and run up to the El 318 splice.
-//   TRUSSES (1-B2-18 schedule, 1-B2-68 type T, connection details 1-B2-92 .. 99, elevations SB-125 .. 128): every member two face
-//     plates PL1 (its schedule width in the plane of the wall, flush with the columns' faces 2'-3" apart) and the web PL2 in two
-//     halves lapped 2 1/2" at the centre (1-B2-68 section; the halves' lap side ASSUMED).  Members end where the details finish them:
-//     at the column faces (weld 1), on the bottom chord, against the bearing plate, against each other on the column centre line,
-//     and the V's on the bottom chord (details 80 / 88).
+//   The PATH trusses themselves are members of the exterior wall: src/building/tower_b_ext_wall.ts (v2.0.17).
 import { yOf } from '../core/units';
 import { boxMinMax, type World } from '../world/world';
-import { polyPlate, clip2, type P2 } from '../gen/plate';
 import type { Cavity } from '../world/cull';
-import type { V3 } from '../core/math';
 import data from '../../data/tower_b/columns.json';
 
 const IN = 1 / 12;
@@ -53,7 +46,7 @@ export function buildTowerBPerimeter(w: World): { notes: string[]; cavities: Cav
       plate(w, box(-HW, -HW + pc.t1, -HD + pc.t2, HD - pc.t2, e0, e1), `${src}; PL1 ${pc.t1}" side`, `${tag}:pl1`);
       plate(w, box(HW - pc.t1, HW, -HD + pc.t2, HD - pc.t2, e0, e1), `${src}; PL1 ${pc.t1}" side`, `${tag}:pl1`);
       if (pc.t3) {   // types 3000 / 4000 (1-B2-25, 26)
-        const top = pc.pl3top!, h3 = pc.w3! / 2, sd = `${where(pc, e0, top, what)}: up to the truss node (detail ${pc.det}; its chord's top ASSUMED)`;
+        const top = pc.pl3top!, h3 = pc.w3! / 2, sd = `${where(pc, e0, top, what)}: up to the truss node (detail ${pc.det}): the underside of its chord, where the truss's face plates take over (ASSUMED)`;
         plate(w, box(-h3, h3, HD, HD + pc.t3, e0, top), `${sd}; PL3 ${pc.t3}" x ${pc.w3}" on the outside face (1-B2-25)`, `${tag}:pl3`);
         plate(w, box(-h3, h3, -HD - pc.t3, -HD, e0, top), `${sd}; PL3 ${pc.t3}" x ${pc.w3}" on the inside face (1-B2-25)`, `${tag}:pl3`);
         if (pc.t4) {
@@ -95,41 +88,3 @@ export function buildTowerBPerimeter(w: World): { notes: string[]; cavities: Cav
   return { notes: [`Tower B: 84 perimeter columns plate by plate (1-B2-2..5), ${carried.length} on the PATH trusses (${carried.join(', ')})`], cavities };
 }
 
-// ------------------------------------------------------------------ the trusses
-interface Member { id: string; type: string; len: string; role: string; w: number; t1: number; t2: number; P: number[]; Q: number[]; clips: [number, number, number, string, number][] }
-export function buildTowerBTrusses(w: World): { notes: string[] } {
-  const F = data.frames as Record<string, { u: number[]; n: number[]; R: number }>, [CX, CZ] = data.centre;
-  let n = 0;
-  for (const tr of data.trusses as unknown as { wall: number; members: Member[]; carried: number[] }[]) {
-    const fr = F[String(tr.wall)];
-    // the wall's plane: (s along the wall ft, e elevation, d across in, outward +) -> world
-    const at = (s: number, e: number, d: number): V3 => [CX + s * fr.u[0] + (fr.R + d * IN) * fr.n[0], yOf(e), CZ + s * fr.u[1] + (fr.R + d * IN) * fr.n[1]];
-    for (const m of tr.members) {
-      const L = Math.hypot(m.Q[0] - m.P[0], m.Q[1] - m.P[1]), a: P2 = [(m.Q[0] - m.P[0]) / L, (m.Q[1] - m.P[1]) / L], p: P2 = [-a[1], a[0]];
-      const X: V3 = [a[0] * fr.u[0], a[1], a[0] * fr.u[1]], V: V3 = [p[0] * fr.u[0], p[1], p[0] * fr.u[1]];
-      const srcM = `${SRC}: 1-B2-18 truss member ${m.id} (wall ${tr.wall}, SB-12${4 + tr.wall / 100}), ${m.len} workpoint to workpoint, type ${m.type} (1-B2-68), ${m.role}`;
-      // a plate: its band across the member's axis [c0, c1] (ft), d0..d1 across the wall (in); clipped at the member's ends
-      const part = (c0: number, c1: number, d0: number, d1: number, what: string, sub: string) => {
-        const inner = Math.max(d0, -9) < Math.min(d1, 9);   // within PL4's 18" (the column's side plates' cover plates)
-        let poly: P2[] = [[-6, c0], [L + 6, c0], [L + 6, c1], [-6, c1]].map(([al, ac]) => [m.P[0] + a[0] * al + p[0] * ac, m.P[1] + a[1] * al + p[1] * ac] as P2);
-        const why: string[] = [];
-        for (const [ns, ne, c, wh, cIn] of m.clips) { poly = clip2(poly, [ns, ne], inner ? cIn : c); why.push(wh); }
-        const loc = poly.map(q => [(q[0] - m.P[0]) * a[0] + (q[1] - m.P[1]) * a[1], (q[0] - m.P[0]) * p[0] + (q[1] - m.P[1]) * p[1]] as P2);
-        if (polyPlate(w, at(m.P[0], m.P[1], (d0 + d1) / 2), X, V, loc, (d1 - d0) * IN,
-          { mat: MAT, src: `${srcM}; ${what}; ends: ${[...new Set(why)].join(', ')}`, tag: `col:towerB:truss:${m.id}:${sub}` })) n++;
-      };
-      const W = m.w * IN, H = 13.5;
-      // the face plates; where a face plate reaches into PL4's 18", that strip is cut at PL4's face (the bottom chords at 4000 columns)
-      for (const [d0, d1, side] of [[H - m.t1, H, 'outside'], [-H, -H + m.t1, 'inside']] as [number, number, string][]) {
-        const cutAt = d0 < -9 && d1 > -9 ? -9 : d0 < 9 && d1 > 9 ? 9 : null;
-        const spans = cutAt === null ? [[d0, d1]] : [[d0, cutAt], [cutAt, d1]];
-        for (const [e0, e1] of spans) part(-W / 2, W / 2, e0, e1, `PL1 ${m.w}" x ${m.t1}" ${side} face plate`, 'pl1');
-      }
-      // the web in two halves lapped 2 1/2" at the centre line (1-B2-68 section)
-      part(-m.t2 * IN, 0, -H + m.t1, 1.25, `PL2 ${m.t2}" web, the inside half (lapped 2 1/2" at the centre, 1-B2-68)`, 'pl2');
-      part(0, m.t2 * IN, -1.25, H - m.t1, `PL2 ${m.t2}" web, the outside half (lapped 2 1/2" at the centre, 1-B2-68)`, 'pl2');
-    }
-  }
-  const members = (data.trusses as { members: unknown[] }[]).reduce((k, t) => k + t.members.length, 0);
-  return { notes: [`Tower B: the PATH trusses in walls 100 .. 400, ${data.trusses.length} trusses, ${members} members, ${n} plates (1-B2-18, 68, 92..99)`, ...data.notes] };
-}

@@ -89,3 +89,50 @@ chord at the column centre line (81, 89, 93, 98, 181), the V on the chord (80, 8
 1-B2-9 .. 17 (spandrels, struts, bracing schedules) and 1-B2-58 .. 67 (strut types D / E / F / H, bracing G): Tower B's exterior-wall
 struts and bracing (SB-125 .. 128 draw G braces all round and struts at each level, some framing into the truss nodes, e.g. detail 95 / 96
 "bracing"); 1-B2-6 .. 8 (columns above). The core (3-B1, 3-B3) next round.
+
+---
+
+# v2.0.17 — the rest of Tower B's exterior wall: struts, spandrels, bracing; the trusses as members of it
+
+All in `tools/plans/towerb_extwall_data.py` (schedules transcribed) and `tools/plans/towerb_extwall.py` (geometry, joints, checks).
+
+## The user's corrections (v2.0.16 review)
+- The truss face plates sit on the **outside of the columns** like Tower A's struts and braces (one unit across the columns),
+  webs only between the column faces. Done for every member of the wall.
+- Tower B's other perimeter bracing (struts, braces, spandrels) was missing. Now built from 1-B2-9 .. 17.
+
+## Schedules (1-B2-9 notes; 10 / 12 / 14 / 16 spandrels and struts; 11 / 13 / 15 / 17 bracing)
+Length = centre line to centre line of column, or workpoint to workpoint; members shown from inside the tower looking out (left =
+lower column number); connection details left / right; weld 1 columns. Placement read from SB-125 .. 128 and the detail numbers;
+**every one of the 241 struts and braces' set-out lengths agrees with its scheduled length to under 1/4"** (the tool checks it).
+- Levels (Tower A's workpoints): H 241.333, X 262.083, E 282.667, D 292.958; L1 = 251.708, L2 = 272.375 (the El 253 / 274 nodes of the
+  corner zigzags and the crossings under the trusses, details 52 .. 57).
+- Per wall: C (Floor 1 spandrel, 5 pieces), D, E, F (at X), H struts in pieces between the columns the schedule names; around the
+  trusses the struts stop at the truss nodes, E struts run into the upper nodes (E204B, E205B, E207B, E208B, E402B, E403B, E405B,
+  E406B), E-type struts span the X level under the trusses (E106B, E211B, E212B, E310B, E410B, E411B; E13 / E22 / E33 types), D21 /
+  D11 struts slope up / down to the truss nodes (D105B, D106B, D302B, D303B), and E209B / E210B / E308B / E309B run under the
+  bearing plates at Floor 1.
+- Bracing: the X / long-arm pattern as Tower A's, G11 V's between E and D, corner zigzags between the corner column and its neighbour
+  (G#51B .. G#55B, nodes at D / L2 / L1 on the corner column, E / X / H on the next: 101-103, 201-203, 357-359, 401-403, 457-459;
+  257-259 short), crossings under the trusses (G121B / G122B / G123B, G317B / G318B / G319B, G221B .. G223B), V's round 239 / 257.
+- The bracing fixes the trusses' lower workpoints: E 282.667 (wall 100), X 262.083 (walls 200 / 400), El 300.0 under 245 (G212B, G224B:
+  12'-2 3/4" from D), El 292.248 on wall 300 (G310B, G311B 13'-10 3/16" from E; D302B / D303B 10'-0 5/16" from D). The upper
+  workpoints then follow from the diagonals' lengths, within 4" of the bearing plates' underside (the diagonals are cut there).
+
+## Types
+D 1'-6" deep, PL1 1 1/2", PL2 3/4" (1-B2-58 / 59); E 1'-0" (E12 1'-4"), PL1 1 1/2" (E13 / E22 / E33 1 1/4"), PL2 3/4" (60 / 61);
+F two tees 1'-0" x 1 1/4" with 4" x 3/4" stems (62 / 63); H 1'-0", PL1 1 1/2", PL2 3/4" (64 / 65); G 1'-6", PL1 by type (G11 / G21
+1 1/4, G13 / G23 / G33 1 1/2, G14 / G24 / G34 1 5/8, G22 / G32 1 3/8, G25 1 3/4, G27 2, G28 2 1/8), PL2 3/4" (66 / 67); webs in two
+halves lapped 2 1/2" past the centre, 3" short of the column, 9 1/4" taper (all typical plans).
+Spandrel C (55 .. 57): 5'-0", PL1 1" (C46 1 1/4"), flanges 5" x 1 3/8" (C11 / C21 / C41 / C411 / C413) or 6" x 1 1/4" (C45 .. C459;
+C46 6" x 1 1/2") 3" in from the edges; pipe sleeves (100 .. 102): C455 at 124 + 5', C456 at 212 / 436 + 5', C459 233 + 3'-4" / 6'-8",
+C411 301 + 3'-4" (20"), 303 + 3'-4" (20"), + 6'-8" (24"), 306 + 5' (24"), C457 330 / 333 + 3'-4" / 6'-8", C458 351 + 3'-4" / 6'-8",
+C413 412 .. 418 + 3'-4" / 6'-8" and 421 + 5', C452 427 + 3'-4" / 6'-8" and 433 + 5'; 18" O.D. unless noted; centres 2'-6" or 2'-10"
+below the top as drawn. Not built: C46's insert plates at 142 / 145 (section d-d), the spandrel splice plates B11 .. B16 (1-B2-50).
+Corners (51 .. 53): as Tower A's (sizes "see elev.", illegible on the scans: Tower A's channels and 5'-0" Floor 1 plate ASSUMED).
+
+## Joints (1-B2-69 .. 99): the rules the tool applies — see its header for the detail numbers behind each.
+Cover-plate columns (PL3 / PL4): the struts and braces stop at the column's side (weld 3 interrupted, 60, 61, 69 .. 74, 99, 100);
+PL3 runs to the underside of the truss chord at the node, where the truss's face plates take over the column's face.
+X crossings: the through diagonal per detail (17 / 20 / 52 / 57 / 59 rising, 18 / 19 / 56 / 58 falling; read off the details' drawn
+edges at low resolution, ASSUMED where faint).
