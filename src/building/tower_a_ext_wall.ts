@@ -270,8 +270,10 @@ export function buildTowerA_extWall(w: World) {
   }
   // THE CORNERS (SA-125; 1-A2-42 section B-B, 1-A2-43 section C-C): across each chamfer, from the inner corner of 101 (201, ...) to the
   // inner corner of the next wall's 459 (159, ...), 6'-11" each way from the column reference lines.  H: 12C20.7; F, E, D: 18C42.7, the
-  // back of the web on the line, the flanges turned in; Floor 1: a 1" plate 1'-0" deep (top 9" under Floor 1), 3/4" plates 1" in from its
-  // top and bottom edges, turned in (their width ASSUMED 3": the 4" band drawn in B-B).
+  // back of the web on the line, the flanges turned in; Floor 1: a 1" plate (top 9" under Floor 1), 3/4" plates 1" in from its top and
+  // bottom edges, turned in (their width ASSUMED 3": the 4" band drawn in B-B).  Its depth from the elevations (B-B: "see elev. for
+  // depth"): the full 5'-0" of the spandrel at the NW (SA-125 / 128), SE (126 / 127) and SW (127 / 128) corners; 1'-0" at the NE only
+  // (SA-125 right, SA-126 left, in a revision cloud).
   const inner = (Wd: typeof WALLS[number], i: number): [number, number] => {
     const [x, z] = Wd.p(S_COL[i]); const toward = i === 0 ? -1 : 1, hw = colW(i) / 2;
     return [x + Wd.u[0] * toward * hw - Wd.n[0] * D / 2, z + Wd.u[1] * toward * hw - Wd.n[1] * D / 2];
@@ -289,9 +291,9 @@ export function buildTowerA_extWall(w: World) {
       for (const sg of [-1, 1]) plateAlong(w, p(0, bf * IN / 2, el + sg * (d / 2 - t_f / 2) * IN), p(L, bf * IN / 2, el + sg * (d / 2 - t_f / 2) * IN), [0, 1, 0], bf * IN, t_f * IN,
         { mat: 'steel_primer', src: `${SRC}: corner channel ${size} flange, turned in`, tag: `strut:corner:${id}:fl` });
     }
-    const top = 309.25;
-    plateAlong(w, p(0, 0.5 * IN, top - 0.5), p(L, 0.5 * IN, top - 0.5), iv, 1, 1 * IN, { mat: 'steel_primer', src: `${SRC}: Floor 1 corner plate 1" x 1'-0" (1-A2-42 section B-B; depth SA-125)`, tag: `spandrel:corner:${id}:pl` });
-    for (const el of [top - 1 * IN - 0.375 * IN, top - 1 + 1 * IN + 0.375 * IN])
+    const top = 309.25, dp = Wa.id === 200 ? 1 : 5, dpS = dp === 1 ? `1'-0" (NE: SA-125 / 126)` : `5'-0" (SA-125 .. 128)`;
+    plateAlong(w, p(0, 0.5 * IN, top - dp / 2), p(L, 0.5 * IN, top - dp / 2), iv, dp, 1 * IN, { mat: 'steel_primer', src: `${SRC}: Floor 1 corner plate 1" x ${dpS} (1-A2-42 section B-B)`, tag: `spandrel:corner:${id}:pl` });
+    for (const el of [top - 1 * IN - 0.375 * IN, top - dp + 1 * IN + 0.375 * IN])
       plateAlong(w, p(0, 2.5 * IN, el), p(L, 2.5 * IN, el), [0, 1, 0], 3 * IN, 0.75 * IN, { mat: 'steel_primer', src: `${SRC}: Floor 1 corner 3/4" plate, 1" in from the edge (1-A2-42 b-b; width 3" ASSUMED)`, tag: `spandrel:corner:${id}:fl` });
   }
   notes.push(`exterior wall: 84 perimeter columns (El 240.67-318), ${nStrut} strut bays x 4 levels + Floor 1 spandrels, ${nBrace} braces, 16 corner channels, 4 Floor 1 corner plates`);

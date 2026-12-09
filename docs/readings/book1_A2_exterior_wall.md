@@ -155,7 +155,11 @@ Lengths are workpoint to workpoint; s is measured from column 103 = 0, with 101 
 
 ## Corners
 - **Section C-C (1-A2-43, El ~264 – 274):** a member runs across the chamfer from the inner corner of one corner column to the inner corner of the other: x01 and the previous wall's x59, 6'-11" each way from the column reference lines. 3/8" welds. Sizes per the elevations: 12C20.7 at H; 18C42.7 at F / E / D. The web is on that line, the flanges turned in.
-- **Section B-B (1-A2-42, Floor 1):** a 1" plate with ¾" plates 1" in from its top and bottom edges, turned in, drawn as a 4" band. 5/16 welds, full penetration at the columns. The depth is from the elevation (1'-0").
+- **Section B-B (1-A2-42, Floor 1):** a 1" plate with ¾" plates 1" in from its top and bottom edges, turned in, drawn as a 4" band. 5/16 welds, full penetration at the columns. Depth "see elev. SA-125, 126, 127 & 128" (re-read v2.0.14, each sheet's ends at Floor 1, the top 9" under the floor like the spandrel):
+  - NW (SA-125 left, SA-128 right): the full 5'-0".
+  - NE (SA-125 right, SA-126 left, in a revision cloud on 126, dimensioned 1'-0"): 1'-0".
+  - SE (SA-126 right, SA-127 left): the full 5'-0".
+  - SW (SA-127 right, SA-128 left): the full 5'-0".
 
 ## Not modelled yet
 - Splice plates and bolts (bolt counts are in the schedules); the gussets of details 1-A2-60 .. 66 (the cuts are built); fireproofing.
