@@ -187,6 +187,22 @@
    "k": 4.52,
    "src": "ASSUMED: Bethlehem's published size (heavier than the 1966 Manual lists)"
   },
+  "14WF193": {
+   "d": 15.5,
+   "bf": 15.75,
+   "tf": 1.4375,
+   "tw": 0.875,
+   "k": 2.0625,
+   "src": "AISC Manual 6th ed. (1966) p. 1-12"
+  },
+  "14WF228": {
+   "d": 16.0,
+   "bf": 15.875,
+   "tf": 1.6875,
+   "tw": 1.0625,
+   "k": 2.3125,
+   "src": "AISC Manual 6th ed. (1966) p. 1-12"
+  },
   "14WF246": {
    "d": 16.25,
    "bf": 16.0,

@@ -4,7 +4,8 @@
 // The trusses (3-B3-2 .. 7, members 3-B1-49) stand in the vertical plane of their row, along the core's long axis (north - south):
 //   PT507, PT707, PT806, PT1007 carry their column (from El 310, or 296 for 707 / 806) on an apex of two diagonals down to a tie at
 //   El 286'-6" (290 for PT1007), the tie on two posts N / S down to the base plates at El 241 (detail 602A) either side of the tube;
-//   TT607, TT907: the same, the column itself running through (the posts are marked "temporary column" on 3-B3-3 / 6: built).
+//   TT607, TT907: the same, the column itself running through; their posts are marked "temporary column" (3-B3-3 / 6) but built:
+//   the user (v2.0.19) is not convinced they were removed.
 //   Diagonals and posts are boxes (section 1-1): PL2 (T2) the full D at the two B ends, PL1 (T1 x W1) between them, 1/2" in from the
 //   D ends.  The tie (section 2-2): a plate T1 x W1 at mid depth between two channels (15C50 / 15C40, toes out).
 //   Joints (details A1 .. D, 3-B3-9 .. 14, ASSUMED where not dimensioned): the diagonals meet on the column centre line under the

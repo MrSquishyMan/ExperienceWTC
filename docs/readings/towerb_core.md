@@ -31,7 +31,7 @@ channels' webs; the webs ground for full bearing of the column above and below.
 ASSUMED: the joints (details A1 .. D not dimensioned here): diagonals on the column centre line under the column (PT) or at its faces
 (TT), on the tie's top, to the posts' outer faces; a 1" bearing plate on each post; the tie from post face to post face, its plate
 stopped at the through column's faces.
-3-B3-3 / 6 mark the TT posts "temporary column": built (asked of the user whether they stayed).
+3-B3-3 / 6 mark the TT posts "temporary column": kept (the user, v2.0.19: not convinced they were removed).
 
 ## Interior columns to Floor 1, Drawing Book 6 (WTCI-000023-L pp. 149 .. 151)
 500B, 509B, 1000B, 1100B .. 1108B, 1200B .. 1208B, 1300B, 1301B (no 1009B, 1209B). 1000B and 1200B .. 1208B, 1300B, 1301B stand on
@@ -42,3 +42,11 @@ A's turned; 1300B (14WF87 / 61) and 1301B (12WF99 / 65) have no Tower A counterp
 Tower A's (the user's Revit B6 plan) turned with Tower B's frame; on A-B-13 (Sub-level 2 core plan, El 274) rows 500 / 600 agree to
 the inch along the long axis, and 708, 807, N707, N806 on both axes. The rotated (east - west) dimension strings on the scans are too
 faint to read for every column: the user is asked for the ones still unconfirmed.
+
+## v2.0.18 follow-up (the user's dimension crops of A-B-13)
+The user's readings agree with the build: 607 57'-5" / 129'-2", 608 37'-6" / 129'-5 1/2", 606 78'-5", S507 70'-0", N507 48'-9",
+508 37'-10" (and 146'-3 1/2" to its face). 506: the plan crop reads 78'-0", 3-B3-2 prints 78'-10" clearly (Tower A's position):
+78'-10" kept (the "1" lost in the scan, most likely).
+Book 6 p. 152 adds 1308B, 1405B .. 1408B to 1300B / 1301B (rows 1300 / 1400 are Tower B's only): transcribed in the tool (PENDING),
+waiting for positions. 1405B stops at B2 ("284 274"); 1308B and 1407B splice at 284 / 264; 1406B's lowest piece is type 216, a 12WF36
+with plates 1-3/16" x 16". 14WF193 / 228 from AISC 1966 p. 1-12.
