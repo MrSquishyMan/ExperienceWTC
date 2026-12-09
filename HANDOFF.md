@@ -173,7 +173,12 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
   All have a ¾" web except F.
 - **Corners:** channels across each chamfer: a 12C20.7 at H and 18C42.7s at F / E / D (SA-125, 1-A2-43).
 - **Floor 1 spandrel C41 (1-A2-45/46):** 1" plates, 5'-0" deep, on the faces, with 5" × 1⅜" flanges. The top at ~El 309'-2" is scaled off SA-125 (ASSUMED). The spandrel across the corner chamfers is not built.
-- **Departure from the drawings:** struts and spandrels are set 1/16" in from the wall faces and braces 1/8" (the drawings put them flush). Two flush plates would z-fight, and the braces pass through the columns.
+- **Face plates outside the columns (the user, v2.0.11):** the PL1 face plates of the struts, the spandrel and the braces sit on the outside of the columns, as the typical plans 1-A2-46 – 57 draw them.
+  - Struts and spandrel: their face plates run column centre to column centre.
+  - Braces: their 1½" flanges (the user) run workpoint to workpoint, one unit across the columns.
+  - Webs, stems and inner flanges (PL2) fill only the gaps between the columns.
+  - Where brace arms meet, each family of arms stands 1/64" further out, so no two flanges share a plane.
+  - Spandrel C41: 5" × 1⅜" flanges top and bottom inside each face plate, plus a mid-depth web (¾" ASSUMED: section b-b does not show it; the typical plan does).
 - **Ground:** Tower A's footprint is shown at El 240'-8" (the top of the base plates). Foundations are not built. The core columns start at the same level (ASSUMED until the core round).
 - **Not yet:**
   - the column piece from El 318 to 363 and the Floor 2 and El 350 spandrels (they come with the trees);
@@ -186,7 +191,7 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 
 ## 7. Queue
 
-1. **The user reviews v2.0.10:** Tower A's exterior wall below the trees (§6h).
+1. **The user reviews v2.0.11** (v2.0.10 fixed: Tower A's exterior wall below the trees (§6h)).
 2. **Next, one release each (the user, v2.0.10):** the core columns revised (Drawing Book 3: core column schedule 3-A1, types 3-B1, splices 3-AB2), then the steel trees (Drawing Book 2: 2-A1 / 2-B1 / 2-AB2 and SA-125..128 above El 318, including the Floor 2 and El 350 spandrels).
 3. The slurry wall's raised parts, as the user marks them.
 4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
@@ -209,3 +214,4 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - **v2.0.8 (2026-11-19), B5 .. B1 Architectural: walls:** the user: "for B1 through B6, implement the architectural layouts; elevators will be the next thing; a-a-8.dxf has dimension lines on various walls". Wall thicknesses on A-A-8 (3", 6", 1'-0", 1'-4" …) taken as the snapping set; walls read off the original floor plans A-A-9 / 10 / 12 / 14 / 16 (§6f), the B6 Revit walls repeated where inked; built in CMU from each floor to the structure over it.
 - **v2.0.9 (2026-12-07), slurry wall and tower footprints:** the user sent `242.dxf` (site plan at the B6 level) and asked for the wall (El 241 to 305 generally, parts to be raised later) and the towers' footprints, Tower 2 as perimeter columns only. Built the slurry wall from the drawing, the bathtub dug to its inside (polygonal terrain cut), and Tower B's 73 perimeter columns.
 - **v2.0.10 (2026-12-08), Tower A exterior wall below the trees:** the user sent SA-125 – 128 and Drawing Books 1 – 3 and asked for the cross bracing, the core columns revised and the steel trees, one release each, starting with the perimeter columns and bracing; plans supersede photos. Built the 84 perimeter columns (El 240.67 – 318), the struts at H / F / E / D, 104 type-G braces, the corner channels and the Floor 1 spandrels (§6h).
+- **v2.0.11 (2026-12-08), exterior wall fixes:** the user: the bracing flanges (PL1, 1½") sit outside the columns, one unit across them, the web only in the gaps; the spandrels had no webs or top / bottom plates. The spandrel flanges and F-strut stems had been built with width and thickness swapped (now right). Struts, spandrels and braces rebuilt with their face plates outside the columns.
