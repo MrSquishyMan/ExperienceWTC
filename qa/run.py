@@ -73,7 +73,8 @@ VIEWS = {
     'site': [('site_aerial', [260, 140, 260], 0.78, -0.45), ('site_aerial_bathtub', [520, 420, 900], 0.55, -0.42),
              ('bathtub_west_wall', [-120, -55.6, 120], 1.9, 0.12), ('bathtub_sw_boxes', [-150, -55.6, 230], 1.2, 0.08),
              ('towerA_columns_from_sw', [-150, -50.6, 170], -0.7, 0.12), ('towerB_from_towerA', [60, -55.6, 150], 2.6, 0.08),
-             ('towerB_w100_ext_wall', [165, -20, 295], 1.5708, 0.12), ('towerB_w200_ext_wall', [245, -25, 300], 0.0, 0.1)],
+             ('towerB_w100_ext_wall', [165, -20, 295], 1.5708, 0.12), ('towerB_w200_ext_wall', [245, -25, 300], 0.0, 0.1),
+             ('towerB_core_trusses', [140, -18, 293], -1.5708, 0.1)],
 }
 
 async def shots():

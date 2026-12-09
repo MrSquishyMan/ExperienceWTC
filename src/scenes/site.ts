@@ -14,6 +14,7 @@ import { buildPerimeterColumns, buildCoreColumns, buildInteriorColumns, CORE_BAS
 import { cullHidden } from '../world/cull';
 import { buildTowerBPerimeter } from '../building/tower_b_columns';
 import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
+import { buildTowerBCore } from '../building/tower_b_core';
 import tb from '../../data/tower_b/columns.json';
 
 export interface BuildReport { notes: string[] }
@@ -58,9 +59,11 @@ export function buildSite(): { world: World; report: BuildReport } {
   report.notes.push(...buildSlurryWall(w).notes);
   const perB = buildTowerBPerimeter(w);
   report.notes.push(...perB.notes, ...buildTowerBExtWall(w).notes);
+  const coreB = buildTowerBCore(w);
+  report.notes.push(...coreB.notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
-  const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities]);
+  const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities]);
   report.notes.push(`Towers A and B columns and trusses: ${cull.hidden} of ${cull.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();
   w.exposure = 0.002;

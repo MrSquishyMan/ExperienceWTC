@@ -38,7 +38,7 @@ function plate(w: World, b: Box, src: string, tag: string, hide = false) {
 }
 
 // ------------------------------------------------------------------ rolled 14WF: two flanges, the web, four fillets (8 strips each)
-interface WFDim { d: number; bf: number; tf: number; tw: number; k: number; src: string }
+export interface WFDim { d: number; bf: number; tf: number; tw: number; k: number; src: string }
 const WF = data.wf as Record<string, WFDim>;
 /** a rolled column about (x, z) from y0 to y1 (ft); `depthAlong` the plan axis its depth runs along (the web's direction) */
 function wfColumn(w: World, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false) {
@@ -125,19 +125,26 @@ export function buildPerimeterColumns(w: World): { notes: string[]; cavities: Ca
 
 // ------------------------------------------------------------------ CORE
 interface CPiece { el0: number; el1: number; row: string; shape?: string; type?: string; B?: number; D?: number; T1?: number; W1?: number; T2?: number; W2?: number; T3?: number; W3?: number; n3?: number; det?: string }
+export interface CoreSet { cols: { id: string; x: number; z: number; pieces: CPiece[] }[]; wf: Record<string, WFDim>; swap: boolean; tower: string; src: string; rowName: (row: string) => string; tag: string }
 const SRC_C = 'Drawing Book 3: 3-A1 core column schedule';
-export function buildCoreColumns(w: World): { notes: string[]; cavities: Cavity[] } {
-  const cavities: Cavity[] = [], Y = yOf;
-  for (const c of data.core as { id: string; x: number; z: number; pieces: CPiece[] }[]) {
-    const tag = `col:core:${c.id}`;
-    const B = (x0: number, z0: number, x1: number, z1: number, e0: number, e1: number): Box => [c.x + x0 * IN, Y(e0), c.z + z0 * IN, c.x + x1 * IN, Y(e1), c.z + z1 * IN];
+const A_CORE: CoreSet = { cols: data.core as CoreSet['cols'], wf: WF, swap: false, tower: 'A', src: SRC_C, tag: 'col:core',
+  rowName: r => (r === '1' ? '1 274' : r === '274' ? '274 242' : '242 227') };
+/** the core columns of a tower; `swap`: Tower B's frame (Tower A's turned a quarter), the box's B along world z, D along x */
+export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: string[]; cavities: Cavity[] } {
+  const cavities: Cavity[] = [], Y = yOf, sw = set.swap;
+  for (const c of set.cols) {
+    const tag = `${set.tag}:${c.id}`;
+    // a box in the column's own frame: a across B (Tower A's x), b along D (Tower A's z), inches
+    const B = (x0: number, z0: number, x1: number, z1: number, e0: number, e1: number): Box => sw
+      ? [c.x + Math.min(z0, z1) * IN, Y(e0), c.z + Math.min(x0, x1) * IN, c.x + Math.max(z0, z1) * IN, Y(e1), c.z + Math.max(x0, x1) * IN]
+      : [c.x + x0 * IN, Y(e0), c.z + z0 * IN, c.x + x1 * IN, Y(e1), c.z + z1 * IN];
     let top = 0, cap: Box | null = null;
     for (const p of c.pieces) {
       // the part of a pit column below the shown ground (El 241) is built hidden: its pit is not built yet (foundations)
       const parts: [number, number, boolean][] = p.el0 < CORE_BASE_EL ? [[p.el0, CORE_BASE_EL, true], [CORE_BASE_EL, p.el1, false]] : [[p.el0, p.el1, false]];
       for (const [e0, e1, hide] of parts) {
-        const src = `${SRC_C} (3-A1, column ${c.id}A, row "${p.row === '1' ? '1 274' : p.row === '274' ? '274 242' : '242 227'}"), El ${e0} - ${e1}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
-        if (p.shape) { wfColumn(w, c.x, c.z, Y(e0), Y(e1), p.shape, 'x', src, tag, hide); continue; }
+        const src = `${set.src} (column ${c.id}${set.tower}, row "${set.rowName(p.row)}"), El ${e0} - ${e1}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
+        if (p.shape) { wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(e1), p.shape, sw ? 'z' : 'x', src, tag, hide); continue; }
         const b = p.B! / 2, d = p.D! / 2, t1 = p.T1!, t2 = p.T2!, w1 = p.W1!;
         const s0 = `${src}: type ${p.type}, ${p.B}" x ${p.D}"`;
         plate(w, B(-b, -d, -b + t2, d, e0, e1), `${s0}; PL2 ${t2}" x ${p.D}"`, `${tag}:pl2`, hide);
@@ -152,7 +159,7 @@ export function buildCoreColumns(w: World): { notes: string[]; cavities: Cavity[
             plate(w, B(0, -zi, t3, zi, e0, e1), `${s0}; PL3 ${t3}" x ${p.W3}" (one of two, 3-AB2-18)`, `${tag}:pl3`, hide);
           } else plate(w, B(-t3 / 2, -zi, t3 / 2, zi, e0, e1), `${s0}; PL3 ${t3}" x ${p.W3}"`, `${tag}:pl3`, hide);
         }
-        if (!hide) { const v = B(-b + t2, -zi, b - t2, zi, e0, e1); cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${c.id}A: closed between its plates, the ground and the cap` }); }
+        if (!hide) { const v = B(-b + t2, -zi, b - t2, zi, e0, e1); cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${c.id}${set.tower}: closed between its plates, the ground / truss and the cap` }); }
         cap = B(-b, -d, b, d, e1, e1 + 1);
       }
       top = p.el1;
@@ -160,25 +167,32 @@ export function buildCoreColumns(w: World): { notes: string[]; cavities: Cavity[
       if (p.det === '601A') {
         const bb = p.B! / 2, dd = p.D! / 2;
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-          const xc = c.x + sx * (bb - 1 - 1.5) * IN, z0 = c.z + sz * dd * IN, z1 = c.z + sz * (dd + 12) * IN, y0 = Y(CORE_BASE_EL);
-          const poly: P2[] = [[z0, y0], [z1, y0], [z1, y0 + 3], [z0, y0 + 4]];
-          polyPlate(w, [xc, 0, 0], [0, 0, 1], [0, 1, 0], poly, 3 * IN,
-            { mat: MAT, src: `Drawing Book 3: 3-AB2-20 base detail 601A, column ${c.id}A: 3" wing plate (Fy 36), 1'-0" past the end, 3'-0" then 1'-0" taper; its face 1" in from PL2's`, tag: `${tag}:wing`, texel: 1 / 6 });
+          const a = sx * (bb - 1 - 1.5) * IN, b0 = sz * dd * IN, b1 = sz * (dd + 12) * IN, y0 = Y(CORE_BASE_EL);
+          const src = `Drawing Book 3: 3-AB2-20 base detail 601A, column ${c.id}${set.tower}: 3" wing plate (Fy 36), 1'-0" past the end, 3'-0" then 1'-0" taper; its face 1" in from PL2's`;
+          if (!sw) polyPlate(w, [c.x + a, 0, 0], [0, 0, 1], [0, 1, 0], [[c.z + b0, y0], [c.z + b1, y0], [c.z + b1, y0 + 3], [c.z + b0, y0 + 4]], 3 * IN, { mat: MAT, src, tag: `${tag}:wing`, texel: 1 / 6 });
+          else polyPlate(w, [0, 0, c.z + a], [1, 0, 0], [0, 1, 0], [[c.x + b0, y0], [c.x + b1, y0], [c.x + b1, y0 + 3], [c.x + b0, y0 + 4]], 3 * IN, { mat: MAT, src, tag: `${tag}:wing`, texel: 1 / 6 });
         }
       }
     }
-    if (cap && !c.pieces.some(p => p.shape)) plate(w, cap, `${SRC_C}: splice El ${top} (3'-0" over Floor 1), the column carries on: a 1" cap here ASSUMED`, `${tag}:cap`);
+    if (cap && !c.pieces.some(p => p.shape)) plate(w, cap, `${set.src}: splice El ${top} (3'-0" over Floor 1), the column carries on: a 1" cap here ASSUMED`, `${tag}:cap`);
   }
-  return { notes: [`Tower A: 47 core columns plate by plate (3-A1 rows 274-242 / 1-274 / 242-227), 703 / 704 / 803 from their pits at El 227`], cavities };
+  return { notes: [`Tower ${set.tower}: ${set.cols.length} core columns plate by plate`], cavities };
+}
+function wfColumnSet(w: World, wf: Record<string, WFDim>, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false) {
+  if (wf === WF) return wfColumn(w, x, z, y0, y1, shape, depthAlong, src, tag, hide);
+  const saved = { ...WF }; Object.assign(WF, wf);
+  try { wfColumn(w, x, z, y0, y1, shape, depthAlong, src, tag, hide); } finally { for (const k of Object.keys(WF)) if (!(k in saved)) delete WF[k]; Object.assign(WF, saved); }
 }
 
 // ------------------------------------------------------------------ INTERIOR COLUMNS TO FLOOR 1
-export function buildInteriorColumns(w: World): { notes: string[] } {
+export interface InteriorSet { cols: { id: string; x: number; z: number; pieces: { el0: number; el1: number; shape: string }[] }[]; wf: Record<string, WFDim>; depthAlong: 'x' | 'z'; tower: string; src: string; tag: string }
+const A_INT: InteriorSet = { cols: data.interior, wf: WF, depthAlong: 'z', tower: 'A', src: 'Drawing Book 6: 6-A6-2..4 interior columns to Floor 1', tag: 'col:interior' };
+export function buildInteriorColumns(w: World, set: InteriorSet = A_INT): { notes: string[] } {
   const Y = yOf;
-  for (const c of data.interior as { id: string; x: number; z: number; pieces: { el0: number; el1: number; shape: string }[] }[])
+  for (const c of set.cols)
     for (const p of c.pieces)
-      wfColumn(w, c.x, c.z, Y(p.el0), Y(p.el1), p.shape, 'z', `Drawing Book 6: 6-A6-2..4 interior columns to Floor 1, column ${c.id}A, El ${p.el0} - ${p.el1}` + (p.el1 === 310 ? ' (its top at the Floor 1 reference line ASSUMED)' : ''), `col:interior:${c.id}`);
-  return { notes: [`Tower A: ${data.interior.length} interior columns to Floor 1 (14WF, Drawing Book 6)`] };
+      wfColumnSet(w, set.wf, c.x, c.z, Y(p.el0), Y(p.el1), p.shape, set.depthAlong, `${set.src}, column ${c.id}${set.tower}, El ${p.el0} - ${p.el1}` + (p.el1 === 310 ? ' (its top at the Floor 1 reference line ASSUMED)' : ''), `${set.tag}:${c.id}`);
+  return { notes: [`Tower ${set.tower}: ${set.cols.length} interior columns to Floor 1 (Drawing Book 6)`] };
 }
 void FACE;
 export type { V3 };

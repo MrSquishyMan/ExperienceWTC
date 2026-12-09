@@ -1,0 +1,96 @@
+// TOWER B — THE CORE COLUMNS, THE CORE TRUSSES OVER THE PATH TUBE, THE INTERIOR COLUMNS TO FLOOR 1 (v2.0.18).
+// Data: data/tower_b/core.json from tools/plans/towerb_core.py (its header lists the sheets).  The columns are built by the same
+// plate-by-plate code as Tower A's (src/building/tower_a_columns.ts), in Tower B's frame (Tower A's turned a quarter).
+// The trusses (3-B3-2 .. 7, members 3-B1-49) stand in the vertical plane of their row, along the core's long axis (north - south):
+//   PT507, PT707, PT806, PT1007 carry their column (from El 310, or 296 for 707 / 806) on an apex of two diagonals down to a tie at
+//   El 286'-6" (290 for PT1007), the tie on two posts N / S down to the base plates at El 241 (detail 602A) either side of the tube;
+//   TT607, TT907: the same, the column itself running through (the posts are marked "temporary column" on 3-B3-3 / 6: built).
+//   Diagonals and posts are boxes (section 1-1): PL2 (T2) the full D at the two B ends, PL1 (T1 x W1) between them, 1/2" in from the
+//   D ends.  The tie (section 2-2): a plate T1 x W1 at mid depth between two channels (15C50 / 15C40, toes out).
+//   Joints (details A1 .. D, 3-B3-9 .. 14, ASSUMED where not dimensioned): the diagonals meet on the column centre line under the
+//   column (PT) or stop at its faces (TT), stand on the tie's top and stop at the posts' outer faces; a 1" bearing plate on each post.
+import { yOf } from '../core/units';
+import { boxMinMax, type World } from '../world/world';
+import { polyPlate, clip2, type P2 } from '../gen/plate';
+import type { Cavity } from '../world/cull';
+import { buildCoreColumns, buildInteriorColumns, type WFDim } from './tower_a_columns';
+import data from '../../data/tower_b/core.json';
+import cols from '../../data/tower_b/columns.json';
+
+const IN = 1 / 12, MAT = 'steel_primer';
+const SRC_T = 'Drawing Book 3: 3-B3-2 .. 16 (core trusses), 3-B1-49 (members)';
+const ROWNAME: Record<string, string> = { '274': '274 242', '1': '1 274', '286': '286 242', '290': '290 242', '1x': '1 286 / 1 290', '296': '1 296', '3': '3 1' };
+
+export function buildTowerBCore(w: World): { notes: string[]; cavities: Cavity[] } {
+  const wf = data.wf as Record<string, WFDim>;
+  const core = buildCoreColumns(w, { cols: data.core as never, wf, swap: true, tower: 'B', src: 'Drawing Book 3: 3-B1 core column schedule', tag: 'col:towerB:core', rowName: r => ROWNAME[r] ?? r });
+  const inner = buildInteriorColumns(w, { cols: data.interior, wf, depthAlong: 'x', tower: 'B', src: 'Drawing Book 6 (WTCI-000023-L pp. 149 .. 151): interior columns to Floor 1', tag: 'col:towerB:interior' });
+  const tr = buildTrusses(w);
+  return { notes: [...core.notes, ...inner.notes, ...tr.notes, ...data.notes], cavities: [...core.cavities, ...tr.cavities] };
+}
+
+interface Box { B: number; D: number; T1: number; W1: number; T2: number }
+interface Truss { name: string; col: string; za: number; xa: { col: number; S: number; N: number }; apex: number; through: boolean; tieEl: number;
+  members: { S: Box; N: Box; tie: { ch: string; T1: number; W1: number }; postS: Box; postN: Box }; names: string[]; channel: number[] }
+
+function buildTrusses(w: World): { notes: string[]; cavities: Cavity[] } {
+  const [CX, CZ] = cols.centre, cavities: Cavity[] = [];
+  const colPiece = (id: string, el: number) => (data.core as { id: string; pieces: { el0: number; el1: number; B?: number; D?: number }[] }[]).find(c => c.id === id)!.pieces.find(p => p.el0 <= el && el <= p.el1)!;
+  for (const t of data.trusses as Truss[]) {
+    // the truss's plane: u = Tower A's x along the row (world -z), e = El; across = Tower A's z (world +x)
+    const O = (a: number): [number, number, number] => [CX + t.za + a * IN, yOf(0), CZ];
+    const X: [number, number, number] = [0, 0, -1], V: [number, number, number] = [0, 1, 0];
+    const box = (u0: number, u1: number, e0: number, e1: number, a0: number, a1: number, src: string, tag: string) =>
+      w.solid({ ...boxMinMax([CX + t.za + a0 * IN, yOf(e0), CZ - u1], [CX + t.za + a1 * IN, yOf(e1), CZ - u0]), mat: MAT, src, tag });
+    const tagT = `col:towerB:truss:${t.name}`;
+    const [chD, chBf, chTf, chTw] = t.channel, tie = t.members.tie;
+    const tieTop = t.tieEl + chD / 2 * IN, tieBot = t.tieEl - chD / 2 * IN;
+    const uC = t.xa.col, uS = t.xa.S, uN = t.xa.N;
+    // ---------------------------------------------------------------- the posts (box columns), El 241 to a 1" bearing plate under the tie
+    for (const [side, u, P, nm] of [['S', uS, t.members.postS, t.names[3]], ['N', uN, t.members.postN, t.names[4]]] as [string, number, Box, string][]) {
+      const top = tieBot - IN, b = P.B / 2 * IN, src = `${SRC_T}: post ${nm} (${side} of the tube; 3-B1-49 ${P.B}" x ${P.D}"), El 241 - ${top.toFixed(2)} on base plate 602A`;
+      const d = P.D / 2, t2 = P.T2, t1 = P.T1;
+      box(u - b, u - b + t2 * IN, 241, top, -d, d, `${src}; PL2 ${t2}" x ${P.D}"`, `${tagT}:post`);
+      box(u + b - t2 * IN, u + b, 241, top, -d, d, `${src}; PL2 ${t2}" x ${P.D}"`, `${tagT}:post`);
+      box(u - b + t2 * IN, u + b - t2 * IN, 241, top, -d + 0.5, -d + 0.5 + t1, `${src}; PL1 ${t1}" x ${P.W1}", 1/2" in (section 1-1)`, `${tagT}:post`);
+      box(u - b + t2 * IN, u + b - t2 * IN, 241, top, d - 0.5 - t1, d - 0.5, `${src}; PL1 ${t1}" x ${P.W1}", 1/2" in (section 1-1)`, `${tagT}:post`);
+      box(u - b, u + b, top, tieBot, -d, d, `${SRC_T}: post ${nm}: 1" bearing plate under the tie (ASSUMED; 3-B3-16: the tie's webs ground for full bearing)`, `${tagT}:post`);
+      const v = [CX + t.za + (-d + 0.5 + t1) * IN, yOf(241), CZ - (u + b - t2 * IN), CX + t.za + (d - 0.5 - t1) * IN, yOf(top), CZ - (u - b + t2 * IN)];
+      cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${nm}: closed by the ground and its bearing plate` });
+    }
+    // ---------------------------------------------------------------- the tie: two channels toes out, the plate at mid depth between them
+    const u0 = uS - t.members.postS.B / 2 * IN, u1 = uN + t.members.postN.B / 2 * IN, hw = tie.W1 / 2;
+    const srcTie = `${SRC_T}: tie ${t.names[2]} (section 2-2): ${tie.ch} x 2, toes out, and PL ${tie.T1}" x ${tie.W1}" at mid depth; from post to post`;
+    for (const sg of [-1, 1]) {
+      const a0 = sg > 0 ? hw : -hw - chTw, a1 = sg > 0 ? hw + chTw : -hw;
+      box(u0, u1, tieBot, tieTop, a0, a1, `${srcTie}; channel web`, `${tagT}:tie`);
+      const f0 = sg > 0 ? hw + chTw : -hw - chBf, f1 = sg > 0 ? hw + chBf : -hw - chTw;
+      box(u0, u1, tieTop - chTf * IN, tieTop, f0, f1, `${srcTie}; channel flange (its slope ASSUMED square)`, `${tagT}:tie`);
+      box(u0, u1, tieBot, tieBot + chTf * IN, f0, f1, `${srcTie}; channel flange (its slope ASSUMED square)`, `${tagT}:tie`);
+    }
+    const cp = colPiece(t.col, t.tieEl), cB = t.through ? (cp.B! / 2) * IN : 0;
+    const spans: [number, number][] = t.through ? [[u0, uC - cB], [uC + cB, u1]] : [[u0, u1]];
+    for (const [a, b] of spans) box(a, b, t.tieEl - tie.T1 / 2 * IN, t.tieEl + tie.T1 / 2 * IN, -hw, hw, srcTie + (t.through ? `; stopped at ${t.col}B's faces (detail C, ASSUMED)` : ''), `${tagT}:tie`);
+    // ---------------------------------------------------------------- the diagonals: boxes from the apex to the posts' workpoints
+    const cApex = t.through ? colPiece(t.col, t.apex - 0.01) : null;
+    for (const [side, uP, M, nm] of [['S', uS, t.members.S, t.names[0]], ['N', uN, t.members.N, t.names[1]]] as [string, number, Box, string][]) {
+      const P: P2 = [uC, t.apex], Q: P2 = [uP, t.tieEl], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]);
+      const d: P2 = [(Q[0] - P[0]) / L, (Q[1] - P[1]) / L], e: P2 = [-d[1], d[0]], dir = Math.sign(uP - uC);
+      const post = side === 'S' ? t.members.postS : t.members.postN;
+      const clips: [P2, number][] = [[[0, -1], -tieTop], [[0, 1], t.apex],   // on the tie, under the apex
+        [[-dir, 0], -dir * (uC + dir * (cApex ? (cApex.B! / 2) * IN : 0))],     // its side of the column's centre line / face
+        [[dir, 0], dir * (uP + dir * post.B / 2 * IN)]];                         // the post's outer face
+      const slice = (c0: number, c1: number): P2[] => {
+        let p: P2[] = [[P[0] - d[0] * 3 + e[0] * c0, P[1] - d[1] * 3 + e[1] * c0], [Q[0] + d[0] * 3 + e[0] * c0, Q[1] + d[1] * 3 + e[1] * c0],
+          [Q[0] + d[0] * 3 + e[0] * c1, Q[1] + d[1] * 3 + e[1] * c1], [P[0] - d[0] * 3 + e[0] * c1, P[1] - d[1] * 3 + e[1] * c1]];
+        for (const [n, c] of clips) p = clip2(p, n, c);
+        return p;
+      };
+      const src = `${SRC_T}: diagonal ${nm} (${M.B}" x ${M.D}", section 1-1), apex El ${t.apex} on ${t.col}B to the ${side} post at El ${t.tieEl}`;
+      const B = M.B / 2 * IN, t2 = M.T2 * IN, dd = M.D / 2;
+      for (const [c0, c1] of [[-B, -B + t2], [B - t2, B]]) polyPlate(w, O(0), X, V, slice(c0, c1), M.D * IN, { mat: MAT, src: `${src}; PL2 ${M.T2}" x ${M.D}"`, tag: `${tagT}:diag` });
+      for (const a of [-dd + 0.5 + M.T1 / 2, dd - 0.5 - M.T1 / 2]) polyPlate(w, O(a), X, V, slice(-B + t2, B - t2), M.T1 * IN, { mat: MAT, src: `${src}; PL1 ${M.T1}" x ${M.W1}", 1/2" in`, tag: `${tagT}:diag` });
+    }
+  }
+  return { notes: [`Tower B: ${data.trusses.length} core trusses over the tube (PT507, TT607, PT707, PT806, TT907, PT1007) with their posts`], cavities };
+}
