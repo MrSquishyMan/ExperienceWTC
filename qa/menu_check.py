@@ -1,0 +1,51 @@
+"""The menus (v2.0.22), on the WebGL2 page so the canvas and the DOM draw together: main menu, options tabs, the layer rules,
+Explore into the walk, the pause menu.  Called by qa/run.py (menu_checks); python3 qa/menu_check.py runs it alone."""
+import asyncio, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from harness import open_build
+
+async def menu_checks(check):
+    async with open_build('?scene=lab&gl&texel=1&menu', size=(1280, 720)) as P:
+        await P.wait_ready()
+        pg = P.page
+        await pg.evaluate('() => localStorage.clear()')
+        m = await P.js('() => __WTC.menu()')
+        names = await pg.eval_on_selector_all('#menu nav button', 'b => b.map(x => x.textContent)')
+        title = await pg.text_content('#menu h1')
+        check('menu: the main menu is up at start, its title over Explore / Experience / Options / Exit',
+              m['state'] == 'menu' and m['mode'] == 'main' and names == ['Explore', 'Experience', 'Options', 'Exit'] and 'World Trade Center' in title, f'{m} {names}')
+        await asyncio.sleep(1.5); print('      ', await P.shot('menu_main'))
+        await pg.click('#menu nav button[data-m=options]')
+        tabs = await pg.eval_on_selector_all('#menu .tabs button', 'b => b.map(x => x.textContent)')
+        await pg.click('#menu .tabs button[data-tab=gameplay]')
+        print('      ', await P.shot('menu_gameplay'))
+        # working needs visible: switching mechanical's function on after hiding it shows it again; hiding a layer stops its system
+        await pg.click('#menu .tg[data-layer=mechanical]')
+        a = await P.js('() => __WTC.menu()')
+        await pg.click('#menu .tg[data-system=mechanical]')
+        b = await P.js('() => __WTC.menu()')
+        await pg.click('#menu .tg[data-layer=architectural]')
+        c = await P.js('() => __WTC.menu()')
+        locked = await pg.eval_on_selector('#menu .tg[data-layer=structural]', 'b => b.disabled')
+        check('menu: options tabs; a layer hidden stops its system, a system switched on shows its layer, structural always on',
+              tabs == ['Graphics', 'Audio', 'Gameplay', 'Controls'] and not a['visible']['mechanical'] and not a['working']['mechanical']
+              and b['visible']['mechanical'] and b['working']['mechanical'] and not c['visible']['architectural'] and not c['working']['elevators'] and locked,
+              f'tabs {tabs}')
+        for t in ('graphics', 'audio', 'controls'):
+            await pg.click(f'#menu .tabs button[data-tab={t}]')
+        print('      ', await P.shot('menu_controls'))
+        await pg.click('#menu .tabs button[data-tab=graphics]'); print('      ', await P.shot('menu_graphics'))
+        await pg.click('#menu [data-a=back]')
+        await pg.click('#menu nav button[data-m=explore]')
+        d = await P.js('() => __WTC.menu()')
+        hud = await pg.eval_on_selector('#hud', 'e => getComputedStyle(e).display')
+        await pg.keyboard.press('Escape'); await asyncio.sleep(0.3)
+        e = await P.js('() => __WTC.menu()')
+        check('menu: Explore starts the walk (menu away, info overlay shown); Esc brings up the pause menu',
+              d['state'] == 'play' and d['mode'] == 'off' and hud != 'none' and e['state'] == 'pause' and e['mode'] == 'pause', f'{d["state"]}/{hud} -> {e["state"]}')
+        errs = [l for l in P.logs if 'pageerror' in l]
+        check('menu: no page errors', not errs, '; '.join(errs)[:300])
+
+if __name__ == '__main__':
+    def check(n, ok, info=''): print(('ok    ' if ok else 'FAIL  ') + n + (f'   ({info})' if info else ''))
+    asyncio.run(menu_checks(check))

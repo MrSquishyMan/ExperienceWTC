@@ -8,6 +8,7 @@ import type { MaterialLib } from './materials';
 import type { V3 } from '../core/math';
 import { dirToWorld } from '../world/world';
 import { meshFacePoly } from './face_poly';
+import { layerOf } from '../world/layers';
 
 interface Buf { p: number[]; n: number[]; t: number[]; b: number[]; uv: number[]; uv1: number[]; idx: number[] }
 const newBuf = (): Buf => ({ p: [], n: [], t: [], b: [], uv: [], uv1: [], idx: [] });
@@ -75,15 +76,17 @@ export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Bui
     if (s.dynamic) {
       const B = newBuf();
       for (let k = 0; k < 6; k++) if ((s.faces >> k) & 1) addFace(B, s, k, ls, scale, false);
-      const m = new THREE.Mesh(toGeo(B), lib.surface(s.mat)); placeMesh(m, s); m.name = 'dyn' + s.id;
+      const m = new THREE.Mesh(toGeo(B), lib.surface(s.mat)); placeMesh(m, s); m.name = 'dyn' + s.id; m.userData.layer = layerOf(s.tag);
       dynamic.set(s.id, m); group.add(m); tris += B.idx.length / 3; continue;
     }
-    let B = byMat.get(s.mat); if (!B) byMat.set(s.mat, (B = newBuf()));
+    const key = layerOf(s.tag) + '|' + s.mat;   // one mesh per layer and material: the menu shows and hides layers
+    let B = byMat.get(key); if (!B) byMat.set(key, (B = newBuf()));
     for (let k = 0; k < 6; k++) if ((s.faces >> k) & 1) addFace(B, s, k, ls, scale, true);
     for (let j = 0; j < s.cuts.length; j++) if ((s.faces >> (6 + j)) & 1) addFace(B, s, 6 + j, ls, scale, true);
   }
-  for (const [mat, B] of byMat) {
-    const m = new THREE.Mesh(toGeo(B), lib.surface(mat)); m.name = 'static:' + mat;
+  for (const [key, B] of byMat) {
+    const [layer, mat] = key.split('|');
+    const m = new THREE.Mesh(toGeo(B), lib.surface(mat)); m.name = 'static:' + mat; m.userData.layer = layer;
     if (lib.defs.get(mat)?.glass) m.renderOrder = 10;
     group.add(m); tris += B.idx.length / 3;
   }

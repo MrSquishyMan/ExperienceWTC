@@ -5,6 +5,7 @@ export class Input {
   lookDX = 0; lookDY = 0;
   moveX = 0; moveY = 0;                      // touch stick, -1..1
   locked = false;
+  enabled = true;                            // false while a menu is up: clicks do not take the pointer
   touch = false;
   private stickId: number | null = null; private lookId: number | null = null; private lx = 0; private ly = 0; private sx = 0; private sy = 0;
 
@@ -16,7 +17,7 @@ export class Input {
     });
     addEventListener('keyup', e => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
-    el.addEventListener('click', () => { if (!this.touch && document.pointerLockElement !== el) el.requestPointerLock?.(); });
+    el.addEventListener('click', () => { if (this.enabled && !this.touch && document.pointerLockElement !== el) this.lock(); });
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; });
     addEventListener('mousemove', e => { if (this.locked) { this.lookDX += e.movementX; this.lookDY += e.movementY; } });
     el.addEventListener('mousedown', e => { if (this.locked && e.button === 0) this.pressed.add('Use'); });
@@ -52,5 +53,6 @@ export class Input {
       b.addEventListener('touchend', e => { this.keys.delete(k); e.preventDefault(); e.stopPropagation(); }, { passive: false });
     }
   }
+  lock() { const r = (this.el as HTMLElement & { requestPointerLock(o?: unknown): Promise<void> | void }).requestPointerLock?.(); if (r instanceof Promise) r.catch(() => undefined); }
   endFrame() { this.pressed.clear(); this.lookDX = this.lookDY = 0; }
 }

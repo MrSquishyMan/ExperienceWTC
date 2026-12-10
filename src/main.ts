@@ -17,10 +17,13 @@ import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
 import type { V3 } from './core/math';
+import { Menu } from './ui/menu';
+import { settings, onSettings, changed as changedSettings } from './ui/settings';
+import type { Layer } from './world/layers';
 
 const Q = new URLSearchParams(location.search);
 const loadEl = document.getElementById('load')!, barEl = loadEl.querySelector('i') as HTMLElement, msgEl = loadEl.querySelector('.s') as HTMLElement;
-const hud = document.getElementById('hud')!, help = document.getElementById('help')!;
+const hud = document.getElementById('hud')!, help = document.getElementById('help')!, cross = document.getElementById('cross')!;
 const say = (f: number, s: string) => { barEl.style.width = `${Math.round(f * 100)}%`; msgEl.textContent = s; };
 
 interface App {
@@ -28,6 +31,8 @@ interface App {
   world?: World; ls?: LightScene; light?: LightEngine; built?: Built; player?: Player; doors: Door[]; sceneName: string;
   offscreen: boolean;
   autoExp: boolean; expBias: number; expTarget: number; meterRT: THREE.RenderTarget; metering: boolean; frames: number; fps: number;
+  /** v2.0.22: 'menu' (the main menu, the camera circling the site), 'play' (walking), 'pause' (the pause menu over the frozen walk) */
+  state: 'menu' | 'play' | 'pause'; menu?: Menu; orbit: number;
 }
 
 /** atlas rows the GPU can hold: every per-texel buffer (rgba32f, 16 bytes a texel) must fit one storage binding */
@@ -48,7 +53,7 @@ async function boot() {
     if (ad) requiredLimits = { maxStorageBufferBindingSize: Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 30) };
   }
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: forceGL, powerPreference: 'high-performance', requiredLimits } as ConstructorParameters<typeof THREE.WebGPURenderer>[0]);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale); renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = THREE.SRGBColorSpace;
   document.body.prepend(renderer.domElement);
   await renderer.init();
@@ -56,20 +61,36 @@ async function boot() {
   const gpu = !!backend.isWebGPUBackend;
   if (gpu && backend.device) void backend.device.lost.then(i => console.error('GPU device lost: ' + i.reason + ' ' + i.message));
   if (gpu && backend.device) backend.device.addEventListener('uncapturederror', (e: Event) => console.error('GPU error: ' + (e as GPUUncapturedErrorEvent).error.message));
-  const cam = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 6000);
+  const cam = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 6000);
   const scene = new THREE.Scene();
   const lib = new MaterialLib();
-  const texSize = Number(Q.get('tex') || (gpu ? 1024 : 512));
+  const texSize = Number(Q.get('tex') || (gpu ? settings.texSize : Math.min(512, settings.texSize)));
   say(0.05, 'generating surface textures');
   await lib.load(texSize, Math.max(1, (navigator.hardwareConcurrency || 2) - 1), (f, l) => say(0.05 + f * 0.45, 'texture: ' + l));
   const app: App = {
     renderer, gpu, lib, scene, cam, input: new Input(renderer.domElement), doors: [], sceneName: '',
     offscreen: Q.has('offscreen'),
-    autoExp: !Q.has('fixedexp'), expBias: 0, expTarget: 0.05, meterRT: new THREE.RenderTarget(48, 27, { type: THREE.HalfFloatType, depthBuffer: true }), metering: false, frames: 0, fps: 0,
+    autoExp: !Q.has('fixedexp') && settings.autoExposure, expBias: settings.exposureBias, expTarget: 0.05, state: 'play', orbit: 0, meterRT: new THREE.RenderTarget(48, 27, { type: THREE.HalfFloatType, depthBuffer: true }), metering: false, frames: 0, fps: 0,
   };
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
   await loadScene(app, Q.get('scene') === 'lab' ? 'lab' : 'site');
   loadEl.style.display = 'none';
+  // the menus (not in the offscreen QA runs; ?nomenu skips them, ?menu shows them over the lab too)
+  if (!app.offscreen && !Q.has('nomenu') && (app.sceneName === 'site' || Q.has('menu'))) {
+    app.menu = new Menu({
+      gpu: app.gpu,
+      explore: () => { app.player = new Player(app.world!, app.cam); play(app); },
+      resume: () => play(app),
+      mainMenu: () => { app.state = 'menu'; app.menu!.showMain(); applyUi(app); },
+      reloadWorld: () => { void loadScene(app, app.sceneName as 'lab' | 'site').then(() => applyUi(app)); },
+    });
+    app.state = 'menu'; app.menu.showMain();
+    document.addEventListener('pointerlockchange', () => {
+      if (!document.pointerLockElement && app.state === 'play' && !app.input.touch) { app.state = 'pause'; app.menu!.showPause(); applyUi(app); }
+    });
+  }
+  onSettings(() => applySettings(app));
+  applySettings(app);
   let last = performance.now(), fpsT = last, fpsN = 0;
   renderer.setAnimationLoop(() => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
@@ -91,8 +112,8 @@ async function loadScene(app: App, name: 'lab' | 'site') {
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));
   const ls = prepareLight(world, app.lib.lightProps(), app.gpu
-    ? { texel: Number(Q.get('texel') || 0.25), atlasW: 4096, maxChart: 1024, maxAtlasH: atlasRowsFor(app) }
-    : { texel: Number(Q.get('texel') || 0.5), atlasW: 2048, maxChart: 512, maxAtlasH: 4096 });
+    ? { texel: Number(Q.get('texel') || settings.lightTexel), atlasW: 4096, maxChart: 1024, maxAtlasH: atlasRowsFor(app) }
+    : { texel: Number(Q.get('texel') || Math.max(0.5, settings.lightTexel)), atlasW: 2048, maxChart: 512, maxAtlasH: 4096 });
   app.ls = ls;
   say(0.72, `starting the light engine (${app.gpu ? 'GPU compute' : 'processor threads'})`);
   let light: LightEngine;
@@ -107,7 +128,7 @@ async function loadScene(app: App, name: 'lab' | 'site') {
   app.lib.skyTex = world.sky ? skyTexture(world) : null;
   say(0.85, 'building geometry');
   const built = buildMeshes(world, ls, app.lib);
-  app.built = built; app.scene.add(built.group);
+  app.built = built; app.scene.add(built.group); applyLayers(app);
   if (world.sky) { const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.name = 'sky'; dome.frustumCulled = false; app.scene.add(dome); }
   world.listeners.add(e => {
     if (e.kind === 'emitter' || e.kind === 'circuit') for (const em of world.emitters) { const l = built.lenses.get(em.id); if (l) l.state.value = em.on ? 1 : 0; }
@@ -134,13 +155,56 @@ function skyTexture(world: World): THREE.DataTexture {
   return t;
 }
 
+/** into the walk: the menus away, the pointer taken (the click that got here is the gesture the browser wants) */
+function play(app: App) {
+  app.state = 'play'; app.menu?.hide(); applyUi(app);
+  if (!app.input.touch) app.input.lock();
+}
+/** what shows over the view: the info overlay and the crosshair only while walking */
+function applyUi(app: App) {
+  const walking = app.state === 'play';
+  app.input.enabled = walking;
+  hud.style.display = walking && settings.showInfo ? '' : 'none';
+  cross.style.display = walking ? '' : 'none';
+  if (!walking) help.style.display = 'none';
+}
+function applyLayers(app: App) {
+  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) o.visible = settings.visible[l] ?? true; });
+}
+function applySettings(app: App) {
+  app.renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale); app.renderer.setSize(innerWidth, innerHeight);
+  if (app.cam.fov !== settings.fov) { app.cam.fov = settings.fov; app.cam.updateProjectionMatrix(); }
+  if (!Q.has('fixedexp')) app.autoExp = settings.autoExposure;
+  app.expBias = settings.exposureBias;
+  applyLayers(app); applyUi(app);
+}
+/** the main menu's panorama: the camera circles the site (once in about five minutes), looking in at the two towers */
+function orbit(app: App, dt: number) {
+  app.orbit += dt * 0.021;
+  const lab = app.sceneName === 'lab', c: V3 = lab ? [20, 6, 20] : [108, 30, 168], R = lab ? 60 : 560, h = lab ? 30 : 150;
+  app.cam.position.set(c[0] + Math.sin(app.orbit) * R, h, c[2] + Math.cos(app.orbit) * R);
+  app.cam.lookAt(c[0], c[1], c[2]);
+}
+
 function frame(app: App, dt: number) {
   const { input, player, light, world } = app; if (!player || !light || !world) return;
+  if (app.state !== 'play') {   // a menu is up: the view circles (main) or holds (pause); the light keeps settling
+    if (app.state === 'menu') orbit(app, dt);
+    light.update(); app.frames++;
+    if (app.autoExp && app.frames % 8 === 0 && !app.metering) void meter(app);
+    const target = app.expTarget * Math.pow(2, app.expBias), cur = app.lib.exposure.value as number;
+    app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
+    if (!app.offscreen) app.renderer.render(app.scene, app.cam);
+    input.endFrame(); return;
+  }
   const k = input.pressed;
+  if (k.has('Escape') && app.menu) {   // touch (its MENU button) or a walk without the pointer taken
+    if (document.pointerLockElement) document.exitPointerLock(); app.state = 'pause'; app.menu.showPause(); applyUi(app); input.endFrame(); return;
+  }
   if (k.has('KeyH')) help.style.display = help.style.display === 'block' ? 'none' : 'block';
   if (k.has('KeyT')) { input.endFrame(); void loadScene(app, app.sceneName === 'lab' ? 'site' : 'lab'); return; }
-  if (k.has('BracketRight')) app.expBias += 0.5; if (k.has('BracketLeft')) app.expBias -= 0.5;
-  if (k.has('KeyO')) app.autoExp = !app.autoExp;
+  if (k.has('BracketRight')) { settings.exposureBias += 0.5; changedSettings(); } if (k.has('BracketLeft')) { settings.exposureBias -= 0.5; changedSettings(); }
+  if (k.has('KeyO')) { settings.autoExposure = !app.autoExp; changedSettings(); }
   if (k.has('KeyL')) toggleCircuit(world, 'LAB-A');
   if (k.has('KeyK')) toggleCircuit(world, 'LAB-B');
   if (k.has('KeyE') || k.has('Use')) {
@@ -159,7 +223,7 @@ function frame(app: App, dt: number) {
   app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
   if (!app.offscreen) app.renderer.render(app.scene, app.cam);
   input.endFrame();
-  if (app.frames % 6 === 0) drawHud(app);
+  if (app.frames % 6 === 0 && settings.showInfo) drawHud(app);
 }
 
 /** Auto exposure (the eye adapting): meter the scene at exposure 1 in a tiny target, aim the log-average luminance at mid grey. */
@@ -199,7 +263,7 @@ function drawHud(app: App) {
 help.textContent = [
   'click        look (pointer lock)', 'W A S D      walk     Shift sprint   Ctrl crouch   Space jump',
   'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors)',
-  'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', '[ ]          exposure bias   O auto exposure on/off', 'H            this help',
+  'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'H            this help',
 ].join('\n');
 
 /** QA: render the view into a target, through three's own output transform (AgX, sRGB), and return it as a PNG data URL.
@@ -234,7 +298,8 @@ function qaHook(app: App) {
     sweeps: () => app.light!.sweeps(),
     setCircuit: (c: string, on: boolean) => app.world!.setCircuit(c, on),
     door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d); app.world!.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw); },
-    view: (p: V3, yaw: number, pitch: number) => { const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },
+    menu: () => ({ state: app.state, mode: app.menu?.mode ?? 'none', visible: { ...settings.visible }, working: { ...settings.working } }),
+    view: (p: V3, yaw: number, pitch: number) => { app.state = 'play'; app.menu?.hide(); const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },
     exposure: (v: number | null) => { if (v === null) app.autoExp = true; else { app.autoExp = false; app.expTarget = v; app.lib.exposure.value = v; } },
     /** irradiance (fc) at the texel of the face of the solid tagged `tag` (k-th such) nearest p */
     async irradiance(tag: string, nth: number, face: number, p: V3) {

@@ -4,11 +4,13 @@
   3. browser checks on the GPU tracer (WebGPU, offscreen) and the CPU tracer (workers):
        no light without a source / a shut door stops light / opening it lets light in /
        switching a circuit off takes its light away / GPU and CPU tracers agree
-  4. reference views (screenshots) -> qa/out/
+  4. the menus (main, options, layer rules, Explore, pause)                              qa/menu_check.py
+  5. reference views (screenshots) -> qa/out/
 """
 import asyncio, json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import ROOT, open_build, snapshot
+from menu_check import menu_checks
 
 QUICK = '--quick' in sys.argv
 SHOTS = '--shots' in sys.argv or not QUICK
@@ -107,6 +109,7 @@ def main():
     r = subprocess.run(['node', 'tools/build.mjs'], cwd=ROOT, capture_output=True, text=True)
     check('build: one self-contained HTML', r.returncode == 0, r.stdout.strip())
     asyncio.run(gpu_checks())
+    asyncio.run(menu_checks(check))
     if not QUICK: asyncio.run(agreement())
     if SHOTS: asyncio.run(shots())
     bad = [r for r in results if not r[1]]

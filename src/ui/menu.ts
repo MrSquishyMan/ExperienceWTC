@@ -1,0 +1,209 @@
+// The main menu, the pause menu and the options (v2.0.22).  Plain DOM over the 3D view: while the main menu shows, the camera
+// circles the site (main.ts).  Title over a column of buttons on the left: Explore, Experience, Options, Exit.
+import { settings, changed, setVisible, setWorking, resetSettings, type Settings } from './settings';
+import { LAYERS, ELEVATORS, layerOfSystem } from '../world/layers';
+
+export interface MenuHandlers {
+  explore(): void;          // start walking the site from the spawn
+  resume(): void;           // back into the walk (pause menu)
+  mainMenu(): void;         // leave the walk for the main menu
+  reloadWorld(): void;      // rebuild the world (the light's detail changed)
+  gpu: boolean;
+}
+
+const CSS = `
+#menu{position:fixed;inset:0;z-index:6;display:none;pointer-events:none;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#ebe8e1}
+#menu.on{display:block}
+#menu .shade{position:absolute;inset:0 auto 0 0;width:min(560px,92vw);background:linear-gradient(90deg,rgba(6,7,9,.86) 0,rgba(6,7,9,.66) 62%,rgba(6,7,9,0) 100%);pointer-events:none}
+#menu.pause .shade{width:100vw;background:rgba(6,7,9,.55)}
+#menu .col{position:absolute;left:clamp(20px,6vw,90px);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:34px;pointer-events:auto;width:300px}
+#menu h1{margin:0;font-weight:300;font-size:30px;letter-spacing:.22em;line-height:1.15;text-transform:uppercase}
+#menu h1 small{display:block;margin-top:10px;font-size:11px;letter-spacing:.18em;color:#a9a497;font-weight:400}
+#menu nav{display:flex;flex-direction:column;gap:4px}
+#menu nav button{all:unset;cursor:pointer;padding:9px 0 9px 16px;font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:#d9d5cb;border-left:2px solid transparent;transition:color .12s,border-color .12s,padding .12s}
+#menu nav button:hover,#menu nav button:focus-visible{color:#fff;border-left-color:#c9b98f;padding-left:22px}
+#menu .panel{position:absolute;left:calc(clamp(20px,6vw,90px) + 330px);top:50%;transform:translateY(-50%);width:min(640px,calc(100vw - clamp(20px,6vw,90px) - 360px));max-height:82vh;overflow:auto;
+  background:rgba(14,15,18,.9);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:18px 22px;pointer-events:auto;display:none}
+#menu .panel.on{display:block}
+@media (max-width:900px){#menu .panel{left:12px;right:12px;width:auto;top:auto;bottom:12px;transform:none;max-height:60vh}}
+#menu .tabs{display:flex;gap:2px;margin:-4px 0 14px;border-bottom:1px solid rgba(255,255,255,.1)}
+#menu .tabs button{all:unset;cursor:pointer;padding:8px 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a9a497;border-bottom:2px solid transparent;margin-bottom:-1px}
+#menu .tabs button.on{color:#fff;border-bottom-color:#c9b98f}
+#menu h2{margin:0 0 12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
+#menu .row{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:6px 14px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+#menu .row .lab{color:#d9d5cb}
+#menu .row .note{grid-column:2;font-size:11.5px;color:#8d897f}
+#menu .seg{display:flex;flex-wrap:wrap;gap:4px}
+#menu .seg button{all:unset;cursor:pointer;padding:4px 10px;border:1px solid rgba(255,255,255,.16);border-radius:3px;font-size:12px;color:#cfcabe}
+#menu .seg button.on{background:#c9b98f;color:#111;border-color:#c9b98f}
+#menu .seg button:disabled{opacity:.35;cursor:default}
+#menu input[type=range]{width:100%;accent-color:#c9b98f}
+#menu .rng{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center}
+#menu .rng span{font:12px ui-monospace,Menlo,monospace;color:#bdb8ac;text-align:right}
+#menu table{width:100%;border-collapse:collapse;font-size:13px}
+#menu th{font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a9a497;text-align:center;padding:4px 6px 8px}
+#menu th:first-child{text-align:left}
+#menu td{padding:8px 6px;border-top:1px solid rgba(255,255,255,.06);vertical-align:top}
+#menu td.c{text-align:center;width:96px}
+#menu td small{display:block;color:#8d897f;font-size:11.5px}
+#menu .tg{all:unset;cursor:pointer;display:inline-block;width:34px;height:18px;border-radius:9px;background:#3a3b40;position:relative;transition:background .12s}
+#menu .tg::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#ddd;transition:left .12s}
+#menu .tg.on{background:#c9b98f}#menu .tg.on::after{left:18px;background:#111}
+#menu .tg:disabled{opacity:.35;cursor:default}
+#menu .foot{display:flex;gap:10px;justify-content:space-between;margin-top:16px}
+#menu .btn{all:unset;cursor:pointer;padding:7px 14px;border:1px solid rgba(255,255,255,.2);border-radius:3px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+#menu .btn:hover{border-color:#c9b98f;color:#fff}
+#menu p{margin:0 0 10px;color:#cfcabe}
+#menu .keys{font:12px/1.7 ui-monospace,Menlo,monospace;color:#bdb8ac;white-space:pre}
+#menu .ver{position:absolute;right:16px;bottom:12px;font-size:11px;color:#77736b;letter-spacing:.08em}
+`;
+
+type Tab = 'graphics' | 'audio' | 'gameplay' | 'controls';
+
+export class Menu {
+  readonly root: HTMLElement;
+  private nav: HTMLElement; private panel: HTMLElement;
+  mode: 'main' | 'pause' | 'off' = 'off';
+  private tab: Tab = 'graphics';
+
+  constructor(private h: MenuHandlers) {
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    this.root = document.createElement('div'); this.root.id = 'menu';
+    this.root.innerHTML = `<div class="shade"></div><div class="col"><h1>World Trade Center<small>a walkable reconstruction · v${__VERSION__}</small></h1><nav></nav></div><div class="panel"></div><div class="ver">the structure as drawn · plates, columns and trees from the original drawing books</div>`;
+    document.body.appendChild(this.root);
+    this.nav = this.root.querySelector('nav')!; this.panel = this.root.querySelector('.panel')!;
+    document.addEventListener('fullscreenchange', () => { const f = !!document.fullscreenElement; if (f !== settings.fullscreen) { settings.fullscreen = f; changed(); if (this.panel.classList.contains('on') && this.tab === 'graphics') this.options(); } });
+    addEventListener('keydown', e => { if (e.code === 'Escape' && this.panel.classList.contains('on')) { this.closePanel(); e.preventDefault(); } });
+  }
+  get visible() { return this.mode !== 'off'; }
+
+  showMain() {
+    this.mode = 'main'; this.root.className = 'on main'; this.closePanel();
+    this.buttons([['Explore', () => this.h.explore()], ['Experience', () => this.experience()], ['Options', () => this.options()], ['Exit', () => this.exit()]]);
+  }
+  showPause() {
+    this.mode = 'pause'; this.root.className = 'on pause'; this.closePanel();
+    this.buttons([['Resume', () => this.h.resume()], ['Options', () => this.options()], ['Main menu', () => this.h.mainMenu()]]);
+  }
+  hide() { this.mode = 'off'; this.root.className = ''; this.closePanel(); }
+
+  private buttons(list: [string, () => void][]) {
+    this.nav.replaceChildren(...list.map(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.dataset.m = t.toLowerCase().replace(' ', '-'); b.onclick = f; return b; }));
+  }
+  private openPanel(html: string) { this.panel.innerHTML = html; this.panel.classList.add('on'); }
+  closePanel() { this.panel.classList.remove('on'); this.panel.innerHTML = ''; }
+
+  private experience() {
+    this.openPanel(`<h2>Experience</h2><p>The Experience mode is not built yet.</p><p style="color:#8d897f">Its sounds already have their own volume under Options → Audio.</p><div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
+    this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
+  }
+  private exit() {
+    try { window.close(); } catch { /* not allowed */ }
+    // a page a person opened cannot close itself: say so
+    this.openPanel(`<h2>Exit</h2><p>The browser keeps a page you opened yourself open: close this tab or window to leave.</p><p style="color:#8d897f">Your settings are kept for next time.</p><div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
+    this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
+  }
+
+  // ------------------------------------------------------------------ options
+  options(tab: Tab = this.tab) {
+    this.tab = tab;
+    const tabs: [Tab, string][] = [['graphics', 'Graphics'], ['audio', 'Audio'], ['gameplay', 'Gameplay'], ['controls', 'Controls']];
+    this.openPanel(`<div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div><div class="body"></div>
+      <div class="foot"><button class="btn" data-a="reset">Defaults</button><button class="btn" data-a="back">Back</button></div>`);
+    for (const b of Array.from(this.panel.querySelectorAll<HTMLElement>('[data-tab]'))) b.onclick = () => this.options(b.dataset.tab as Tab);
+    this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
+    this.panel.querySelector<HTMLElement>('[data-a=reset]')!.onclick = () => { resetSettings(); this.options(); };
+    const body = this.panel.querySelector<HTMLElement>('.body')!;
+    ({ graphics: () => this.graphics(body), audio: () => this.audio(body), gameplay: () => this.gameplay(body), controls: () => this.controls(body) })[tab]();
+  }
+
+  private row(body: HTMLElement, label: string, ctl: HTMLElement, note = '') {
+    const r = document.createElement('div'); r.className = 'row';
+    const l = document.createElement('div'); l.className = 'lab'; l.textContent = label;
+    r.append(l, ctl); if (note) { const n = document.createElement('div'); n.className = 'note'; n.textContent = note; r.append(n); }
+    body.append(r);
+  }
+  private seg<T>(opts: [T, string, boolean?][], cur: T, set: (v: T) => void): HTMLElement {
+    const d = document.createElement('div'); d.className = 'seg';
+    for (const [v, t, dis] of opts) {
+      const b = document.createElement('button'); b.textContent = t; if (v === cur) b.className = 'on'; b.disabled = !!dis;
+      b.onclick = () => { set(v); for (const x of Array.from(d.children)) x.classList.remove('on'); b.classList.add('on'); };
+      d.append(b);
+    }
+    return d;
+  }
+  private range(v: number, min: number, max: number, step: number, fmt: (v: number) => string, set: (v: number) => void): HTMLElement {
+    const d = document.createElement('div'); d.className = 'rng';
+    const i = document.createElement('input'); i.type = 'range'; i.min = String(min); i.max = String(max); i.step = String(step); i.value = String(v);
+    const s = document.createElement('span'); s.textContent = fmt(v);
+    i.oninput = () => { const x = Number(i.value); s.textContent = fmt(x); set(x); };
+    d.append(i, s); return d;
+  }
+  private toggle(on: boolean, set: (v: boolean) => void, disabled = false): HTMLButtonElement {
+    const b = document.createElement('button'); b.className = 'tg' + (on ? ' on' : ''); b.disabled = disabled; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(on));
+    b.onclick = () => set(!b.classList.contains('on')); return b;
+  }
+
+  private graphics(body: HTMLElement) {
+    const S = settings, ch = (f: (s: Settings) => void) => { f(S); changed(); };
+    this.row(body, 'Display', this.seg([[false, 'Windowed'], [true, 'Fullscreen']], S.fullscreen, v => {
+      if (v && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
+      if (!v && document.fullscreenElement) void document.exitFullscreen?.();
+      ch(s => { s.fullscreen = v; });
+    }));
+    this.row(body, 'Resolution', this.seg([[0.5, '50%'], [0.75, '75%'], [1, '100%']], S.renderScale, v => ch(s => { s.renderScale = v; })), 'of the screen\'s own resolution');
+    this.row(body, 'Field of view', this.range(S.fov, 45, 95, 1, v => `${v}°`, v => ch(s => { s.fov = v; })));
+    const relight = document.createElement('div');
+    relight.append(this.seg([[1, 'Low'], [0.5, 'Medium'], [0.25, 'High', !this.h.gpu], [0.125, 'Ultra', !this.h.gpu]], S.lightTexel, v => ch(s => { s.lightTexel = v; })));
+    const rb = document.createElement('button'); rb.className = 'btn'; rb.style.marginTop = '8px'; rb.textContent = 'Reload the world now'; rb.onclick = () => this.h.reloadWorld(); relight.append(rb);
+    this.row(body, 'Light & shadows', relight, 'the traced light\'s detail (1 ft, 6", 3", 1 1/2" a sample): applies when the world reloads. Higher takes longer to settle.' + (this.h.gpu ? '' : ' Without WebGPU the light runs on the processor: Medium at most.'));
+    const tex = document.createElement('div');
+    tex.append(this.seg([[512, 'Low'], [1024, 'Medium'], [2048, 'High']], S.texSize, v => ch(s => { s.texSize = v; })));
+    const tb = document.createElement('button'); tb.className = 'btn'; tb.style.marginTop = '8px'; tb.textContent = 'Restart now'; tb.onclick = () => location.reload(); tex.append(tb);
+    this.row(body, 'Texture quality', tex, 'surface textures generated at start (512, 1024, 2048 px): applies on restart');
+    this.row(body, 'Geometry detail', this.seg([['full', 'Full'], ['lod', 'Reduced', true]], 'full', () => undefined), 'every plate is modelled; there is no reduced level of detail yet');
+    this.row(body, 'Exposure', this.seg([[true, 'Auto'], [false, 'Fixed']], S.autoExposure, v => ch(s => { s.autoExposure = v; })), 'auto: the eye adapting to the light');
+    this.row(body, 'Exposure bias', this.range(S.exposureBias, -3, 3, 0.5, v => `${v > 0 ? '+' : ''}${v} EV`, v => ch(s => { s.exposureBias = v; })));
+    this.row(body, 'Info overlay', this.seg([[true, 'Shown'], [false, 'Hidden']], S.showInfo, v => ch(s => { s.showInfo = v; })), 'renderer, light, position and elevation, top left');
+  }
+  private audio(body: HTMLElement) {
+    const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'There are no sounds yet: these levels are kept for when they arrive.'; body.append(n);
+    const V = settings.vol;
+    const rows: [keyof typeof V, string, string][] = [['master', 'Master', ''], ['player', 'Player', 'steps, jumping, landing'], ['environment', 'Environment', 'wind, the plaza fountain, traffic'],
+      ['building', 'Building', 'doors, alarms, panels, machinery'], ['experience', 'Experience', 'aircraft and the Experience mode\'s other sounds']];
+    for (const [k, t, note] of rows) this.row(body, t, this.range(V[k], 0, 1, 0.05, v => `${Math.round(v * 100)}`, v => { V[k] = v; changed(); }), note);
+  }
+  private gameplay(body: HTMLElement) {
+    const head = document.createElement('p'); head.style.color = '#8d897f';
+    head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Only the structure is built so far: the other layers are empty until their parts arrive.';
+    body.append(head);
+    const t = document.createElement('table'); t.innerHTML = '<tr><th>Layer</th><th>Visible</th><th>Working</th></tr>'; body.append(t);
+    const redraw = () => this.options('gameplay');
+    const add = (name: string, note: string, vis: HTMLElement | null, work: HTMLElement | null) => {
+      const tr = document.createElement('tr');
+      const a = document.createElement('td'); a.innerHTML = `${name}<small>${note}</small>`;
+      const b = document.createElement('td'); b.className = 'c'; if (vis) b.append(vis); else b.innerHTML = '<small>—</small>';
+      const c = document.createElement('td'); c.className = 'c'; if (work) c.append(work); else c.innerHTML = '<small>—</small>';
+      tr.append(a, b, c); t.append(tr);
+    };
+    for (const L of LAYERS) {
+      const vis = L.id === 'structural' ? this.toggle(true, () => undefined, true) : this.toggle(settings.visible[L.id], v => { setVisible(L.id, v); redraw(); });
+      const work = L.system ? this.toggle(settings.working[L.system], v => { setWorking(L.system!, v); redraw(); }) : null;
+      vis.dataset.layer = L.id; if (work) work.dataset.system = L.system!;
+      add(L.name, L.note, vis, work);
+      if (L.id === 'architectural') {
+        const w = this.toggle(settings.working.elevators, v => { setWorking('elevators', v); redraw(); }); w.dataset.system = 'elevators';
+        add('&nbsp;&nbsp;↳ ' + ELEVATORS.name, ELEVATORS.note + (settings.visible[layerOfSystem('elevators')] ? '' : ' (hidden)'), null, w);
+      }
+    }
+  }
+  private controls(body: HTMLElement) {
+    const S = settings;
+    this.row(body, 'Mouse sensitivity', this.range(S.sensitivity, 0.2, 3, 0.05, v => v.toFixed(2), v => { S.sensitivity = v; changed(); }));
+    this.row(body, 'Invert look', this.seg([[false, 'Normal'], [true, 'Inverted']], S.invertY, v => { S.invertY = v; changed(); }));
+    const k = document.createElement('div'); k.className = 'keys';
+    k.textContent = ['click        look (pointer lock)     Esc  pause', 'W A S D      walk   Shift sprint   Ctrl crouch   Space jump', 'G            fly (Space up, Ctrl down, Shift fast)',
+      'E / click    use (doors)', '[ ]          exposure bias          O  auto exposure', 'H            key help               T  engine test lab'].join('\n');
+    this.row(body, 'Keys', k);
+  }
+}

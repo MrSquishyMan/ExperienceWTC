@@ -1,6 +1,7 @@
 // The player: first person, walking with collisions against every solid that stops you (RULES: nothing solid is walk-through),
 // stepping up onto anything 1'-3" or lower (stairs, curbs), falling under gravity; or god mode: free flight, no collisions.
 import * as THREE from 'three/webgpu';
+import { settings } from '../ui/settings';
 import type { World, Solid } from '../world/world';
 import { solidAABB, toLocal, dirToWorld } from '../world/world';
 import type { Input } from './input';
@@ -32,8 +33,8 @@ export class Player {
   }
 
   update(dt: number, inp: Input) {
-    const sens = 0.0022;
-    this.yaw -= inp.lookDX * sens; this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - inp.lookDY * sens));
+    const sens = 0.0022 * settings.sensitivity, inv = settings.invertY ? -1 : 1;
+    this.yaw -= inp.lookDX * sens; this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - inv * inp.lookDY * sens));
     const k = inp.keys;
     if (inp.pressed.has('KeyG')) { this.god = !this.god; this.vy = 0; }
     let f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - inp.moveY;
