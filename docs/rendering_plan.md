@@ -65,3 +65,14 @@ Environment. A physical sky model for the sun and sky radiance, AgX tone mapping
    with a histogram meter.
 
 Each step ends with: the benchmark on the same stops, before/after screenshots at those stops, QA green, HANDOFF updated.
+
+## The user's decisions (2026-12-10)
+
+1. **Scanned / photographic CC0 materials may be used** (Poly Haven, ambientCG). The sandbox reaches them once the user allows the
+   hosts in claude.ai (Settings > Capabilities > allowed domains): api.polyhaven.com, dl.polyhaven.org, ambientcg.com and its
+   download CDN (acg-download.struffelproductions.com; the proxy names the exact host if another is needed). Files are fetched once,
+   reduced to what each material needs, committed under `assets/` with their source and licence noted (CC0; Poly Haven's API terms
+   ask a "Powered by Poly Haven" credit for software built on the live API: credited in the docs and the Options).
+2. **The single HTML file goes** when the work needs it (streaming, GPU-compressed textures, persistent caches): the build becomes a
+   folder (index.html + assets) served from GitHub Pages (the user enables Pages on the repo, or it is set from here if allowed); a
+   folder cannot load its assets from a downloaded file (file:// blocks them), so it is opened by its URL.
