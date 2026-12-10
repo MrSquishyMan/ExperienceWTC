@@ -33,6 +33,8 @@ interface App {
   autoExp: boolean; expBias: number; expTarget: number; meterRT: THREE.RenderTarget; metering: boolean; frames: number; fps: number;
   /** v2.0.22: 'menu' (the main menu, the camera circling the site), 'play' (walking), 'pause' (the pause menu over the frozen walk) */
   state: 'menu' | 'play' | 'pause'; menu?: Menu; orbit: number;
+  /** v2.0.23: Tab frees the mouse without pausing (the walk goes on; a click on the view takes the pointer back) */
+  freeMouse: boolean;
 }
 
 /** atlas rows the GPU can hold: every per-texel buffer (rgba32f, 16 bytes a texel) must fit one storage binding */
@@ -70,7 +72,7 @@ async function boot() {
   const app: App = {
     renderer, gpu, lib, scene, cam, input: new Input(renderer.domElement), doors: [], sceneName: '',
     offscreen: Q.has('offscreen'),
-    autoExp: !Q.has('fixedexp') && settings.autoExposure, expBias: settings.exposureBias, expTarget: 0.05, state: 'play', orbit: 0, meterRT: new THREE.RenderTarget(48, 27, { type: THREE.HalfFloatType, depthBuffer: true }), metering: false, frames: 0, fps: 0,
+    autoExp: !Q.has('fixedexp') && settings.autoExposure, expBias: settings.exposureBias, expTarget: 0.05, state: 'play', orbit: 0, freeMouse: false, meterRT: new THREE.RenderTarget(48, 27, { type: THREE.HalfFloatType, depthBuffer: true }), metering: false, frames: 0, fps: 0,
   };
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
   await loadScene(app, Q.get('scene') === 'lab' ? 'lab' : 'site');
@@ -86,7 +88,9 @@ async function boot() {
     });
     app.state = 'menu'; app.menu.showMain();
     document.addEventListener('pointerlockchange', () => {
-      if (!document.pointerLockElement && app.state === 'play' && !app.input.touch) { app.state = 'pause'; app.menu!.showPause(); applyUi(app); }
+      if (document.pointerLockElement) { app.freeMouse = false; return; }
+      if (app.freeMouse) return;   // let go on purpose (Tab): keep walking
+      if (app.state === 'play' && !app.input.touch) { app.state = 'pause'; app.menu!.showPause(); applyUi(app); }
     });
   }
   onSettings(() => applySettings(app));
@@ -201,6 +205,9 @@ function frame(app: App, dt: number) {
   if (k.has('Escape') && app.menu) {   // touch (its MENU button) or a walk without the pointer taken
     if (document.pointerLockElement) document.exitPointerLock(); app.state = 'pause'; app.menu.showPause(); applyUi(app); input.endFrame(); return;
   }
+  if (k.has('Tab') && !input.touch) {   // free the mouse (or take it back) without pausing
+    if (document.pointerLockElement) { app.freeMouse = true; document.exitPointerLock(); } else { app.freeMouse = false; input.lock(); }
+  }
   if (k.has('KeyH')) help.style.display = help.style.display === 'block' ? 'none' : 'block';
   if (k.has('KeyT')) { input.endFrame(); void loadScene(app, app.sceneName === 'lab' ? 'site' : 'lab'); return; }
   if (k.has('BracketRight')) { settings.exposureBias += 0.5; changedSettings(); } if (k.has('BracketLeft')) { settings.exposureBias -= 0.5; changedSettings(); }
@@ -263,7 +270,7 @@ function drawHud(app: App) {
 help.textContent = [
   'click        look (pointer lock)', 'W A S D      walk     Shift sprint   Ctrl crouch   Space jump',
   'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors)',
-  'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'H            this help',
+  'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'H            this help',
 ].join('\n');
 
 /** QA: render the view into a target, through three's own output transform (AgX, sRGB), and return it as a PNG data URL.

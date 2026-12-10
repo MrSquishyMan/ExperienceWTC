@@ -202,7 +202,7 @@ export class Menu {
     this.row(body, 'Mouse sensitivity', this.range(S.sensitivity, 0.2, 3, 0.05, v => v.toFixed(2), v => { S.sensitivity = v; changed(); }));
     this.row(body, 'Invert look', this.seg([[false, 'Normal'], [true, 'Inverted']], S.invertY, v => { S.invertY = v; changed(); }));
     const k = document.createElement('div'); k.className = 'keys';
-    k.textContent = ['click        look (pointer lock)     Esc  pause', 'W A S D      walk   Shift sprint   Ctrl crouch   Space jump', 'G            fly (Space up, Ctrl down, Shift fast)',
+    k.textContent = ['click        look (pointer lock)     Esc  pause', 'Tab          free the mouse without pausing (click or Tab again to look)', 'W A S D      walk   Shift sprint   Ctrl crouch   Space jump', 'G            fly (Space up, Ctrl down, Shift fast)',
       'E / click    use (doors)', '[ ]          exposure bias          O  auto exposure', 'H            key help               T  engine test lab'].join('\n');
     this.row(body, 'Keys', k);
   }

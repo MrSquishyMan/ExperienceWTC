@@ -259,11 +259,32 @@ Data `tools/plans/upper.py` → `data/upper.json`; exterior `src/building/upper_
 - **Options**: Graphics (display windowed / fullscreen, resolution 50–100 %, field of view, light & shadow detail = the traced light's texel 1 ft / 6" / 3" / 1 1/2" (reloads the world; processor light: Medium at most), texture quality 512 / 1024 / 2048 (restart), geometry detail Full only (no LOD exists), exposure auto / fixed and bias, info overlay); Audio (master, player, environment, building, experience: kept, no sounds yet); Gameplay (the layers); Controls (sensitivity, invert, keys).
 - **Layers**: a solid's layer comes from its tag prefix (`arch:`, `elev:`, `mech:`, `plumb:`, `elec:`, `fa:`; anything else structural, always on). The mesher builds one mesh per layer and material; the menu shows / hides them. Rows: Structural (locked on), Architectural (incl. lighting fixtures; Elevators shown with it, own Working switch), Mechanical, Plumbing, Electrical, Fire alarm (own row: ASSUMED), each with Visible and Working. Working needs Visible: switching a function on shows its layer, hiding a layer stops its systems. **New builders must tag parts with these prefixes.** Hidden layers are hidden from view only: the light engine still traces them (to do when the first non-structural layer exists). The Working switches are stored for the systems to read; nothing functional exists yet.
 
+### 6o. The upper wall per its sheets; Tab frees the mouse (v2.0.23)
+
+The user (review of v2.0.21/22): the tridents looked flipped — the spandrels are on the interior face; the upper bow ties and
+spandrels must follow their own sheets ("generalizing … is just not allowable"); x01 – x03 is a plain spandrel; the corner column 2
+too big; a key to free the mouse without pausing; explain the lab. Readings: `docs/readings/upper_to_floor9.md` ("v2.0.23").
+- **Book 2 orientation:** the corner sections put the building's corner at the top of the sheet, so the stub's 6 1/2" side
+  (2-AB2-4 d-d) is inside: **B4 (Floor 9) is on the inside face** and the stub stands 7" out / 6 1/2" in; B2 (outside) slopes
+  7 7/8" → 7" over the band (now modelled with `B.prism`: a prism with sloping faces). Levels C, D symmetric: unchanged.
+- **El 350'-3"** (`side350()` in `upper_wall.ts`: one description per sheet): bow ties only on the 5'-0" sides (1-A2-28, 31, 32,
+  59, arc now level at the splice); **plain 3'-2" spandrels** at x01 – x03 / x57 – x59 (1-A2-25, 28); PL6 between the PL5s;
+  1" stiffeners 8 1/2" from the splices; **splice plates** A11 – A13 / A14 / B11 – B13 (1-A2-38 .. 40), bolts not drawn.
+- **Corners:** chamfer plates mitred to the column faces, 4 3/4" (Book 1) / 5" (Book 2) inside the reference lines, TB4 on the
+  B4 line; El 350 chamfer 1 1/2" (was 1/2"); corner columns per level (C inside taper to 7 3/8", B outside kept at 7", stub 1'-2"
+  with B5); **column 2** 6" deep, 1'-10" over the sides to Floor 9's spandrel top, 1'-4" above (19 h-h, b-b).
+- **Tab** frees the mouse while walking (no pause; Tab again or a click takes it back); Esc still pauses. In the help and the
+  Controls tab.
+- **The lab** (T, `src/scenes/lab.ts`): the light engine's test rig, not part of the building — two rooms, fixtures on circuits
+  LAB-A / LAB-B (L, K), a door. `qa/run.py` and `tools/test.mjs` use it for the physics checks (no light without a source, a shut
+  door stops light, energy balance, GPU = CPU engine). If the user removes it, those checks need a stand-in scene (it can stay as
+  a QA-only scene without the T key).
+
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.22** (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
+1. **The user reviews v2.0.23** (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove); earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
 1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
 2. *(done v2.0.21)* the steel trees (Drawing Book 2) with the El 318 – 363 wall, and the core to Floor 9, both towers.
 3. The slurry wall's raised parts, as the user marks them.
@@ -302,3 +323,4 @@ Data `tools/plans/upper.py` → `data/upper.json`; exterior `src/building/upper_
 - **v2.0.20 (2026-12-09):** the user: stray geometry round the trusses and columns; the core trusses stayed (the architectural sheets still show them), so TT607 / TT907's permanent column under the apex was never added; Tower B's intermediate columns follow their own pattern: sent A-B-12 and A-B-10 (four identical copies) to read every column's ordinate strings. The stray geometry was a renderer bug (uncut box faces drawn where the cuts leave none), fixed for every cut solid with a new offline check; 607B / 907B start on the apex; 29 interior columns placed off A-B-12 / A-B-10 with rows 1300 / 1400 built. Offline 16/16.
 - **v2.0.21 (2026-12-09):** the user: add Drawing Book 2, the steel trees for both towers (El 363 to the Floor 9 level: bow ties, columns, tridents, the Floor 7 / 8 MER band, up to the Floor 9 spandrel) and raise the core columns to Floor 9 to match. Read Book 2 (schedules 2-A1 / 2-B1-2 .. 13, details 2-AB2-2 .. 22), Book 1's El 318 – 363 pieces and spandrels (1-A2 / 1-B2 -7, 8, 23 .. 41, 58, 59; the trees stand on them) and the 94 core sheets' rows "3 1" .. "9 7". Built §6m. Fixed the El 313 core cap (1 ft thick, meant 1"). Offline 16/16, browser QA 13/13 (the site sweep timeout raised for the bigger scene).
 - **v2.0.22 (2026-12-09):** the user: a main menu, a panorama revolving round the site with the buttons on the left (title over Explore, Experience, Options, Exit); options with graphics, audio (master, player, environment, building, experience), gameplay (layers with Visible / Working: architectural incl. elevators' visibility, mechanical, plumbing, electrical; MEP and elevators functional; structural always on). Built §6n, with a pause menu and a controls tab; a menu check in the QA. Offline 16/16, browser QA 17/17.
+- **v2.0.23 (2026-12-09):** the user: Tab-style key to free the mouse without pausing; tridents flipped (the spandrels are on the interior face); the upper bow ties and spandrels per their own sheets, no generalizing; x01 – x03 a plain spandrel; corner column 2 over-done and too wide; explain the lab. Re-read Book 1 1-A2-24 .. 43, 58, 59 and Book 2 2-AB2-4, 9, 16 .. 20: B4 inside, El 350 per sheet with plain corner spandrels, PL6 between the PL5s, stiffeners, splice plates, mitred chamfers, corner columns per level, column 2 6" deep / 1'-10" → 1'-4" (§6o). Offline 16/16, browser QA 17/17.

@@ -50,10 +50,55 @@ C – 408'-7 1/2" (17'-5 1/2"), B – 415'-1 1/2" (6'-6"; Floor 9 1'-1 1/2" unde
 - D (2-AB2-8, 9): boxes 1'-6 3/4" × 2'-3"; the Floor 7 spandrel PL D4 1 1/2" on the reference line, splice to splice, through the
   boxes; flanges D7 / D8 1'-1 1/2" wide (thickness ASSUMED 3/4" / 1": the schedules give TD7 1/2 .. 3/4, TD8 5/8 .. 1 per panel).
 - C (2-AB2-7): boxes 1'-6 3/4" wide, depth 2'-3" tapering to 1'-3 3/4" (7 7/8" each side) at the top.
-- B (2-AB2-4, 5): the Floor 9 spandrel PL B4 1 3/8" on the outside (6 1/2" to 7 7/8" outside the reference line); the columns
-  narrowing behind it from 1'-6 3/4" to 1'-2"; B6 diaphragm over C; stubs 1'-2" × 1'-1 1/2" (7" in, 6 1/2" out). Hand holes,
-  backing bars, welds, bolts: not modelled. Inside face kept vertical (the drawing slopes it 7/8": ASSUMED).
+- B (2-AB2-4, 5): the Floor 9 spandrel PL B4 1 3/8" — on the INSIDE (corrected v2.0.23, below). Hand holes, backing bars,
+  welds, bolts: not modelled.
 - Corner panels (2-AB2-17 .. 22): columns 1 / 3 (x01 / previous wall's x59) carried up at 1'-6 3/4" × 1'-8 1/2" with D1 / D2,
   C1 / C2, B1 .. B3 of 2-AB2-22; column 2 on the chamfer 1'-10" × 6" (PL1 2 1/2", PL2 / PL3 3/4"), down to Level D in panels
   100 / 300, Level B only in 200 / 400 (2-AB2-17); chamfer spandrels TE4 3/4" (6'-0", 1'-0" over El 363), TD4 1 1/2", TB4 1 3/8"
   with 4" stiffeners 2" in. The corner columns' exact shape per level (c-c .. n-n) is simplified (ASSUMED).
+
+## v2.0.23 corrections (the user: tridents flipped, spandrels on the interior face; upper bow ties per their own sheets;
+## x01 – x03 a plain spandrel; corner column 2 too wide)
+
+Which side is outside, Book 2. The corner sections (2-AB2-18 c-c .. f-f, 2-AB2-20 j-j, k-k) draw the two walls' reference lines
+meeting at the TOP of the sheet: that apex is the building's corner, so the chamfer below it and everything on the far side of the
+lines is inside. The tree stub's 6 1/2" side (2-AB2-4 d-d), where B4 lies, is that far side: **the Floor 9 spandrel B4 is on the
+inside face.** v2.0.21 had it outside. Now: B4 1 3/8" from 6 1/2" to 7 7/8" inside; the stub 7" outside / 6 1/2" inside with B2
+the outside face and B3 the inside one (on B4's line); in the band the outside face B2 slopes from the Level C face (7 7/8") to
+7" (2-AB2-4 a-a: bend lines at both ends) — modelled, no longer ASSUMED vertical. D (2-AB2-9) is symmetric (D4 on the reference
+line, D7 / D8 6 3/4" each side) and C tapers symmetrically, so neither changes.
+
+El 350'-3" spandrel, sheet by sheet (Book 1):
+- 1-A2-25 (5000, x01 / x59): no bow tie. 2'-8" to the splice, a plain box 3'-2" high (1'-7" each side of El 350'-3"); inner PL5
+  straight 1'-1 1/2" inside the reference line, outer PL5 bent at the column edge (1-A2-58 "detail at columns 101, 159, 201 …")
+  from the column's 7" face out to 9 5/8" at the splice.
+- 1-A2-28 (6000, x03 / x57): the corner side (4'-0") is the same plain box, its outer face from 1'-1 1/2" to 9 5/8" at the splice
+  — the two make one straight slope from column to column. The other side (5'-0") is a bow tie.
+- 1-A2-31 (7016, 7217, 7318, 7419) and 1-A2-32 (7005 .. 7013): bow ties both sides, 5'-0" to each splice. Plan: from 2'-3" at
+  the column (bent at its edges, R = 5 t5, 1-A2-58) to 1'-0" (6" each side) 8 1/2" short of the splice, then straight.
+- 1-A2-59 (PL5 developed): 1'-8" each side at the column's edge (1'-4" from its centre) to 1'-1" at the splice on an 11'-9 3/4"
+  radius whose centre is over the splice line (the edge is level at the splice, kinked at the column). v2.0.21 had the arc the
+  other way round (level at the column).
+- Sections c-c: PL6 (T6) top and bottom set between the PL5s (½" fillet welds "typ. top & bot."; set ½" under their edges:
+  ASSUMED). A 1" stiffener PL (Fy 36) 8 1/2" from each splice (where 1-A2-58 bends the plate at the splice end).
+- Splices: 1-A2-38 (A11 – A13, the bow ties): 2 PL 1'-2 1/2" × 1" × 2'-2", 32 A490 bolts; 1-A2-39 (A14, the plain spandrels):
+  PL 1'-2 1/2" × 1" × 3'-2" on the sloping outer face and 1'-2 1/2" × 3/4" × 3'-2" (Fy 50) inside, 48 bolts; 1-A2-40 (B11 – B13,
+  the Floor 2 spandrel): 2 PL 1'-4" × 1" × 3'-8", 44 bolts (placed centred in the 4'-6" depth: ASSUMED). Bolts not modelled.
+- The Floor 2 spandrel (1-A2-26 5000, 1-A2-29 6000, 1-A2-33 7000): PL8 2" on the reference line, 4'-6" deep, 6" under El 332,
+  PL9 1'-0" flanges — as built in v2.0.21, the same on every type; only the splice plates are new.
+
+Corners:
+- Book 1 1-A2-41 section A-A: the chamfer plate meets the 5000 columns' faces 4 3/4" inside the reference lines (not at their
+  inner corners); sections a-a: Floor 2 a 1" plate 4'-8" deep, El 350 a 1 1/2" plate 3'-2" deep (v2.0.21 read 1/2"), each with
+  3/4" plates. (Sections B-B, C-C of 1-A2-42, 43 refer to elevations SA-125 .. 128 for the plates between the spandrels: not in
+  the books we have.)
+- Book 2: TD4 meets the columns' faces 5" inside the reference lines (2-AB2-20 j-j, k-k); TE4 taken the same (ASSUMED); TB4 on
+  the walls' B4 line, continuing them round the corner (2-AB2-18 e-e). All mitred to the column faces now.
+- Corner columns 1 / 3: Level D 1'-6 3/4" × (7" + 1'-1 1/2"); Level C the inside face tapering to 7 3/8" (2-AB2-19 g-g); Level B
+  the outside face kept at 7" (p-p), the sides narrowing to 1'-2" as the tree columns (ASSUMED), B6 3/4" (Fy 60) diaphragm (18
+  section 2-2); the stub 1'-2" × 1'-1 1/2" with PL B5 3/8" at its top (19 p-p).
+- Column 2 (2-AB2-19 h-h, b-b, q-q, r-r): 6" deep overall, on the chamfer's inside; PL1 2 1/2" sides 1'-10" over (h-h) up to
+  the top of Floor 9's spandrel and 1'-4" (b-b) above it; PL2 / PL3 3/4" running 1 1/2" past the sides; in the B band B4 takes
+  PL3's place (r-r); 3/4" diaphragms at the band's top and bottom, 3/8" at the top. v2.0.21 had it 7 1/2" deep at 1'-10" all the
+  way. Panels 100 / 300: its foot 1'-8" over Level D's bottom (measured off 2-AB2-17: ASSUMED), closed with a 3/4" plate
+  (ASSUMED); 200 / 400: the B band and stub only (1'-4" in the band: ASSUMED from the elevation).
