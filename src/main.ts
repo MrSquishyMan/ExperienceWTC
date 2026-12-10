@@ -20,7 +20,6 @@ import type { V3 } from './core/math';
 import { Menu } from './ui/menu';
 import { settings, onSettings, changed as changedSettings, SHADOWS } from './ui/settings';
 import { CSMShadowNode } from 'three/examples/jsm/csm/CSMShadowNode.js';
-import { makeSky } from './world/sky';
 import { setSunDrawn } from './light/engine_shared';
 import type { Layer } from './world/layers';
 
@@ -42,8 +41,6 @@ interface App {
   want: 'lab' | 'site'; builtWith?: { lightTexel: number; texSize: number }; loading: boolean;
   /** the sun as a light (drawn with shadow maps): its irradiance per unit exposure (luminance) and colour */
   sun?: THREE.DirectionalLight; sunLum: number; shadowsAt: number;
-  /** the main menu's backdrop before a level is loaded: the sky of the morning, the ground */
-  backdrop?: THREE.Group;
 }
 
 /** atlas rows the GPU can hold: every per-texel buffer (rgba32f, 16 bytes a texel) must fit one storage binding */
@@ -88,7 +85,6 @@ async function boot() {
   const menus = !app.offscreen && !Q.has('nomenu') && (app.want === 'site' || Q.has('menu'));
   if (!menus) { await loadScene(app, app.want); loadEl.style.display = 'none'; }
   else {
-    showBackdrop(app);
     loadEl.style.display = 'none';
     app.menu = new Menu({
       gpu: app.gpu,
@@ -122,7 +118,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   if (app.light) app.light.dispose();
   if (app.built) { app.scene.remove(app.built.group); app.built.group.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); app.built = undefined; }
   if (app.sun) { app.sun.shadow?.dispose(); app.sun = undefined; }
-  app.scene.clear(); app.backdrop = undefined;
+  app.scene.clear();
   app.lib.clearMaterials();
   // the surface textures: generated for this quality (kept while it stays the same)
   const texSize = Number(Q.get('tex') || (app.gpu ? settings.texSize : Math.min(1024, settings.texSize)));
@@ -234,15 +230,6 @@ async function explore(app: App) {
   else app.player = new Player(app.world, app.cam);
   play(app);
 }
-/** before a level is loaded: the morning sky over level ground, for the menu to turn in */
-function showBackdrop(app: App) {
-  const sky = makeSky(), fake = { sky } as unknown as World;
-  app.lib.skyTex = skyTexture(fake, app);
-  const g = new THREE.Group();
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.frustumCulled = false; g.add(dome);
-  app.scene.add(g); app.backdrop = g;
-  app.expTarget = 0.0006; app.lib.exposure.value = 0.0006;
-}
 
 function skyTexture(world: World, app: App): THREE.DataTexture {
   const s = world.sky!, W = s.skyW, H = s.skyH, d = new Float32Array(W * H * 4);
@@ -289,28 +276,13 @@ function applySettings(app: App) {
     if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app); else setupSun(app);
   }
 }
-/** the main menu's panorama: the camera circles the site (once in about five minutes), looking in at the two towers */
-function orbit(app: App, dt: number) {
-  app.orbit += dt * 0.021;
-  const lab = app.sceneName === 'lab', c: V3 = lab ? [20, 6, 20] : [108, 30, 168], R = lab ? 60 : 560, h = lab ? 30 : 150;
-  app.cam.position.set(c[0] + Math.sin(app.orbit) * R, h, c[2] + Math.cos(app.orbit) * R);
-  app.cam.lookAt(c[0], c[1], c[2]);
-}
-
 function frame(app: App, dt: number) {
   if (app.loading) return;   // the loading screen is up
-  if (!app.world && app.backdrop) {   // the main menu before any level: the sky turning
-    orbit(app, dt); app.frames++;
-    if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
-    const target = app.expTarget * Math.pow(2, app.expBias), cur = app.lib.exposure.value as number;
-    app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
-    if (!app.offscreen) app.renderer.render(app.scene, app.cam);
-    app.input.endFrame(); return;
-  }
+  // v2.0.25: the main menu is a still picture of the site; nothing 3D is drawn behind it (the loaded level waits, its light too)
+  if (app.state === 'menu') { app.input.endFrame(); return; }
   const { input, player, light, world } = app; if (!player || !light || !world) return;
   syncSun(app);
-  if (app.state !== 'play') {   // a menu is up: the view circles (main) or holds (pause); the light keeps settling
-    if (app.state === 'menu') orbit(app, dt);
+  if (app.state !== 'play') {   // the pause menu: the view holds; the light keeps settling
     light.update(); app.frames++;
     if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
     const target = app.expTarget * Math.pow(2, app.expBias), cur = app.lib.exposure.value as number;
@@ -354,13 +326,15 @@ function frame(app: App, dt: number) {
 async function meter(app: App) {
   app.metering = true;
   try {
-    const r = app.renderer, ex = app.lib.exposure, keep = ex.value as number;
-    ex.value = 1; syncSun(app, 1); r.setRenderTarget(app.meterRT); r.render(app.scene, app.cam); r.setRenderTarget(null); ex.value = keep; syncSun(app, keep);
+    // v2.0.25: rendered as it stands (exposure and sun untouched) and divided by the exposure after. Changing them for this render
+    // flashed the screen white: three updates a light's uniforms once per frame, so the next real render kept the sun at exposure 1
+    const r = app.renderer, keep = app.lib.exposure.value as number;
+    r.setRenderTarget(app.meterRT); r.render(app.scene, app.cam); r.setRenderTarget(null);
     const px = await r.readRenderTargetPixelsAsync(app.meterRT, 0, 0, 48, 27) as Uint16Array;
     let s = 0, n = 0;
     for (let i = 0; i < px.length; i += 4) {
       const L = 0.2126 * THREE.DataUtils.fromHalfFloat(px[i]) + 0.7152 * THREE.DataUtils.fromHalfFloat(px[i + 1]) + 0.0722 * THREE.DataUtils.fromHalfFloat(px[i + 2]);
-      if (L > 0) { s += Math.log(Math.max(L, 1e-4)); n++; }
+      if (L > 0) { s += Math.log(Math.max(L / keep, 1e-4)); n++; }
     }
     if (n > 20) app.expTarget = Math.min(10, Math.max(1e-5, 0.16 / Math.exp(s / n)));
   } finally { app.metering = false; }

@@ -1,5 +1,6 @@
 // The main menu, the pause menu and the options (v2.0.22).  Plain DOM over the 3D view: while the main menu shows, the camera
 // circles the site (main.ts).  Title over a column of buttons on the left: Explore, Experience, Options, Exit.
+import { MENU_STILL } from './menu_still';
 import { settings, changed, setVisible, setWorking, resetSettings, applyPreset, type Settings, type Preset } from './settings';
 import { LAYERS, ELEVATORS, layerOfSystem } from '../world/layers';
 
@@ -17,6 +18,7 @@ const CSS = `
 #menu nav button.dim{opacity:.45}
 #menu{position:fixed;inset:0;z-index:6;display:none;pointer-events:none;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#ebe8e1}
 #menu.on{display:block}
+#menu.main{background:#0d0f12 center/cover no-repeat;background-image:var(--still)}
 #menu .shade{position:absolute;inset:0 auto 0 0;width:min(560px,92vw);background:linear-gradient(90deg,rgba(6,7,9,.86) 0,rgba(6,7,9,.66) 62%,rgba(6,7,9,0) 100%);pointer-events:none}
 #menu.pause .shade{width:100vw;background:rgba(6,7,9,.55)}
 #menu .col{position:absolute;left:clamp(20px,6vw,90px);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:34px;pointer-events:auto;width:300px}
@@ -73,6 +75,7 @@ export class Menu {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     this.root = document.createElement('div'); this.root.id = 'menu';
     this.root.innerHTML = `<div class="shade"></div><div class="col"><h1>World Trade Center<small>a walkable reconstruction · v${__VERSION__}</small></h1><nav></nav></div><div class="panel"></div><div class="ver">the structure as drawn · plates, columns and trees from the original drawing books</div>`;
+    this.root.style.setProperty('--still', `url(${MENU_STILL})`);   // v2.0.25: a still of the site, not the live view
     document.body.appendChild(this.root);
     this.nav = this.root.querySelector('nav')!; this.panel = this.root.querySelector('.panel')!;
     document.addEventListener('fullscreenchange', () => { const f = !!document.fullscreenElement; if (f !== settings.fullscreen) { settings.fullscreen = f; changed(); if (this.panel.classList.contains('on') && this.tab === 'graphics') this.options(); } });

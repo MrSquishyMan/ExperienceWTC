@@ -311,11 +311,23 @@ a level (Explore, later Experience) loads when chosen.
 - The exposure meter renders the view again (shadows included): now at most 4 times a second (once a second offscreen).
   QA's site run uses `?shadows=1&tex=1024`: SwiftShader draws the site's cascades very slowly (a 2048 x 4 run took over an hour).
 
+### 6q. The white flicker; the menu a still (v2.0.25)
+
+The user (v2.0.24 on a laptop, 120 fps): the world flickered white about once a second; the menu should be a still shot.
+- **Flicker:** the exposure meter rendered its small view with the exposure set to 1 and the sun light raised to match, then put
+  them back. three updates a light's uniforms once per frame, so the frame's real render kept the sun at exposure 1: a white flash
+  at every meter. The meter now renders the view as it stands and divides by the exposure afterwards; nothing shared is touched
+  between renders in a frame (keep it so: any per-render change to a light is held for the rest of the frame).
+- **Menu:** the main menu shows a still of the site (`src/ui/menu_still.ts`, a JPEG rendered by the QA renderer: the view and
+  settings are in that file's header) and nothing 3D is drawn behind it, before or after a level is loaded; the orbit is gone. The
+  pause menu still shows the held view.
+- Soil: cobbles and pebbles sparser (the fill read as camouflage).
+
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.24** (quality: §6p) and v2.0.23 (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove). **Next conversation (the user): the foundations, then the rest of the towers' structure.** Earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
+1. **The user reviews v2.0.25** (the flicker fixed, the menu still: §6q) and v2.0.24 (quality: §6p) and v2.0.23 (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove). **Next conversation (the user): the foundations, then the rest of the towers' structure.** Earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
 1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
 2. *(done v2.0.21)* the steel trees (Drawing Book 2) with the El 318 – 363 wall, and the core to Floor 9, both towers.
 3. The slurry wall's raised parts, as the user marks them.
@@ -356,3 +368,4 @@ a level (Explore, later Experience) loads when chosen.
 - **v2.0.22 (2026-12-09):** the user: a main menu, a panorama revolving round the site with the buttons on the left (title over Explore, Experience, Options, Exit); options with graphics, audio (master, player, environment, building, experience), gameplay (layers with Visible / Working: architectural incl. elevators' visibility, mechanical, plumbing, electrical; MEP and elevators functional; structural always on). Built §6n, with a pause menu and a controls tab; a menu check in the QA. Offline 16/16, browser QA 17/17.
 - **v2.0.23 (2026-12-09):** the user: Tab-style key to free the mouse without pausing; tridents flipped (the spandrels are on the interior face); the upper bow ties and spandrels per their own sheets, no generalizing; x01 – x03 a plain spandrel; corner column 2 over-done and too wide; explain the lab. Re-read Book 1 1-A2-24 .. 43, 58, 59 and Book 2 2-AB2-4, 9, 16 .. 20: B4 inside, El 350 per sheet with plain corner spandrels, PL6 between the PL5s, stiffeners, splice plates, mitred chamfers, corner columns per level, column 2 6" deep / 1'-10" → 1'-4" (§6o). Offline 16/16, browser QA 17/17.
 - **v2.0.24 (2026-12-10):** the user: quality and texturing — High and Ultra read as low-to-medium, light and shadows lacking, textures far from the real ones, geometry cartoonish; Apply should reload the level, not the page; the page should only start the engines, the level loading when chosen. Built §6p: the sun drawn with cascaded shadow maps (the lightmap without the direct sun, bounce kept), physically based surfaces (roughness, cavity, GGX, sky reflection), richer textures, rounded arrises, presets re-tiered, Apply in place, levels on demand. Offline 16/16, browser QA 18/18.
+- **v2.0.25 (2026-12-10):** the user: the world flickered white about once a second (120 fps, laptop); the menu should be a still shot. The exposure meter changed the sun light for its own render and three kept that for the frame: fixed (§6q). The main menu is a still render; soil sparser. Offline 16/16, browser QA 18/18.

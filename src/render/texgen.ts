@@ -199,8 +199,8 @@ export function generate(kind: TexKind, N: number, seed: number): TexOut {
     case 'soil_fill': // glacial fill / sandy soil with gravel and cobbles, tracked by machines: tile 6 ft
       return bake(kind, N, (u, v, o) => {
         const s = A.fbm(u, v, 6, 5), f = B.fbm(u, v, 80, 3), [d1] = worley(u, v, 40, 17), [g1] = worley(u, v, 140, 23);
-        const stone = d1 < 0.28 && C.n(u * 40, v * 40, 40) > 0.25 ? 1 - d1 / 0.28 : 0;
-        const pebble = g1 < 0.3 && D.n(u * 140, v * 140, 140) > 0.1 ? 1 - g1 / 0.3 : 0;
+        const stone = d1 < 0.2 && C.n(u * 40, v * 40, 40) > 0.55 ? 1 - d1 / 0.2 : 0;   // sparse cobbles in a sandy matrix
+        const pebble = g1 < 0.2 && D.n(u * 140, v * 140, 140) > 0.45 ? 1 - g1 / 0.2 : 0;
         const track = smooth(0.7, 0.95, Math.abs(Math.sin((u + 0.08 * A.n(u * 3, v * 3, 3)) * 2 * Math.PI * 3))) * smooth(0.4, 0.7, C.fbm(u, v, 3, 3)) * 0.5;
         const damp = smooth(0.55, 0.85, D.fbm(u, v, 2, 4)) * 0.6;
         let r = 0.16 + 0.04 * s + 0.02 * f, g = 0.12 + 0.03 * s + 0.015 * f, b = 0.085 + 0.02 * s + 0.01 * f;
