@@ -10,8 +10,11 @@ import { dirToWorld } from '../world/world';
 import { meshFacePoly } from './face_poly';
 import { layerOf } from '../world/layers';
 
-interface Buf { p: number[]; n: number[]; t: number[]; b: number[]; uv: number[]; uv1: number[]; idx: number[] }
-const newBuf = (): Buf => ({ p: [], n: [], t: [], b: [], uv: [], uv1: [], idx: [] });
+/** f: the face's own coordinates (ft along its tangent and bitangent from its corner, and its width and height) and m: which of its four
+ *  edges are arrises (the neighbouring face of the same solid is drawn: bit 0 u = 0, 1 u = W, 2 v = 0, 3 v = H) - for the shader's
+ *  rounded edges (v2.0.24); an edge against a hidden face is a seam between plates of one surface and stays sharp and unlit */
+interface Buf { p: number[]; n: number[]; t: number[]; b: number[]; uv: number[]; uv1: number[]; f: number[]; m: number[]; idx: number[] }
+const newBuf = (): Buf => ({ p: [], n: [], t: [], b: [], uv: [], uv1: [], f: [], m: [], idx: [] });
 
 export interface Built {
   group: THREE.Group;
@@ -39,6 +42,24 @@ function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, wor
     uvOf = l => [((l[0] * cf.u[0] + l[1] * cf.u[1] + l[2] * cf.u[2]) - cf.u0) / Math.max(cf.u1 - cf.u0, 1e-9), ((l[0] * cf.v[0] + l[1] * cf.v[1] + l[2] * cf.v[2]) - cf.v0) / Math.max(cf.v1 - cf.v0, 1e-9)];
   }
   const nW = world ? dirToWorld(s, nL) : nL, tW = world ? dirToWorld(s, tL) : tL, bW = world ? dirToWorld(s, bL) : bL;
+  // the face's size along its axes and its arrises
+  let W: number, Hh: number, mask = 0;
+  const cfs = s.cuts.length ? ls.cutFaces.get(s.id)! : null;
+  const drawn = (j: number) => ((s.faces >> j) & 1) === 1 && (!cfs || !!cfs[j]);
+  if (k < 6) {
+    const ax = k >> 1, [ua, va] = FACE_UV[ax]; void ax;
+    W = 2 * s.h[ua]; Hh = 2 * s.h[va];
+    if (drawn(ua * 2 + 1)) mask |= 1; if (drawn(ua * 2)) mask |= 2; if (drawn(va * 2 + 1)) mask |= 4; if (drawn(va * 2)) mask |= 8;
+  } else {
+    W = cf!.u1 - cf!.u0; Hh = cf!.v1 - cf!.v0;
+    // a cut face: an arris on each side of its frame that one of its edges runs along
+    const uvs = poly.map(uvOf), e = 1e-4;
+    for (let i = 0; i < uvs.length; i++) {
+      const a = uvs[i], b = uvs[(i + 1) % uvs.length];
+      if (Math.abs(a[0]) < e && Math.abs(b[0]) < e) mask |= 1; if (Math.abs(a[0] - 1) < e && Math.abs(b[0] - 1) < e) mask |= 2;
+      if (Math.abs(a[1]) < e && Math.abs(b[1]) < e) mask |= 4; if (Math.abs(a[1] - 1) < e && Math.abs(b[1] - 1) < e) mask |= 8;
+    }
+  }
   const tWorld = dirToWorld(s, tL), bWorld = dirToWorld(s, bL);
   const base = B.p.length / 3;
   for (const l of poly) {
@@ -47,8 +68,10 @@ function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, wor
     B.p.push(out[0], out[1], out[2]); B.n.push(...nW); B.t.push(...tW); B.b.push(...bW);
     // texture coords: world position projected on the face's axes, so neighbouring solids' textures run on
     B.uv.push((P[0] * tWorld[0] + P[1] * tWorld[1] + P[2] * tWorld[2]) / scale, (P[0] * bWorld[0] + P[1] * bWorld[1] + P[2] * bWorld[2]) / scale);
-    if (hasChart) { const [a, b] = uvOf(l); B.uv1.push((ch!.ax + a * ch!.w) / ls.atlas.w, (ch!.ay + b * ch!.h) / ls.atlas.h); }
+    const [fa, fb2] = uvOf(l);
+    if (hasChart) B.uv1.push((ch!.ax + fa * ch!.w) / ls.atlas.w, (ch!.ay + fb2 * ch!.h) / ls.atlas.h);
     else B.uv1.push(0, 0);
+    B.f.push(fa * W, fb2 * Hh, W, Hh); B.m.push(mask);
   }
   // the polygon is counter-clockwise seen from outside: a fan
   for (let i = 1; i + 1 < poly.length; i++) B.idx.push(base, base + i, base + i + 1);
@@ -62,6 +85,7 @@ function toGeo(B: Buf): THREE.BufferGeometry {
   g.setAttribute('aB', new THREE.Float32BufferAttribute(B.b, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2));
   g.setAttribute('uv1', new THREE.Float32BufferAttribute(B.uv1, 2));
+  if (B.f.length) { g.setAttribute('aFace', new THREE.Float32BufferAttribute(B.f, 4)); g.setAttribute('aMask', new THREE.Float32BufferAttribute(B.m, 1)); }
   g.setIndex(B.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(B.idx, 1) : new THREE.Uint16BufferAttribute(B.idx, 1));
   g.computeBoundingSphere(); g.computeBoundingBox();
   return g;

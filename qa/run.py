@@ -90,7 +90,7 @@ async def shots():
             print('      ', await snapshot(P, name, 1280, 720))
         st = await P.js('() => __WTC.stats()'); print('       lab stats', json.dumps(st))
     # the site at a 1-ft texel: SwiftShader (the headless GPU) traces about 1.6 M texels in ~200 ms a batch; since v2.0.21 (the trees) a sweep takes minutes here
-    async with open_build('?scene=site&offscreen&texel=1', size=(320, 180)) as P:
+    async with open_build('?scene=site&offscreen&texel=1&shadows=1&tex=1024', size=(320, 180)) as P:
         await P.wait_ready(1500); await P.sweeps(8 if QUICK else 10, timeout=5000)   # v2.0.21: the trees doubled the site (~71k solids)
         for name, p, yaw, pitch in VIEWS['site']:
             await P.js(f'() => __WTC.view({json.dumps(p)}, {yaw}, {pitch})'); await asyncio.sleep(1.2)

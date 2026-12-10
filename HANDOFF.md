@@ -280,11 +280,42 @@ too big; a key to free the mouse without pausing; explain the lab. Readings: `do
   door stops light, energy balance, GPU = CPU engine). If the user removes it, those checks need a stand-in scene (it can stay as
   a QA-only scene without the T key).
 
+### 6p. Quality: physically based surfaces, the sun's shadow maps, rounded arrises; levels load on demand (v2.0.24)
+
+The user: High looked low-to-medium, Ultra too; textures must be much closer to the real ones (texture, roughness, reflectivity);
+the geometry looked like a cartoon; Apply should reload the level, not the page; opening the page should only start the engines,
+a level (Explore, later Experience) loads when chosen.
+- **The sun** is drawn by the renderer: a `DirectionalLight` of the sky model's own sun irradiance, cascaded shadow maps
+  (`CSMShadowNode`; quality levels in `SHADOWS`, settings.ts). The light engine leaves the direct sun out of the drawn lightmap
+  (flag 8, `SUN_DRAWN` in engine_shared.ts) but keeps it in every bounce (`irr` is whole): the sun's share rides in `iacc.w` (its
+  count is `acc.w`), both kernels. Shadows Off = the old way (the sun in the lightmap; switching reloads the level). `?lmsun`
+  forces the old way.
+- **Surfaces** (materials.ts): `MeshStandardNodeMaterial` — base colour, roughness (texture), F0 0.04 (every surface so far is a
+  dielectric: primer, mill scale, concrete, soil, rock), the normal map; the traced light enters as emissive: diffuse × cavity,
+  GGX toward the lightmap's dominant direction (its directional share), and the sky reflected (blurred by roughness through the
+  sky texture's mips, occluded by the ratio of the lightmap's light to open sky, so no sky shines in a covered room). A world-space
+  variation map (two scales, tri-planar) breaks every texture's repeat.
+- **Textures** (texgen.ts): albedo.a = cavity (from the relief), normal.a = roughness; red oxide primer redone (spray tone, thin
+  film, rust blooms and runs, mill scale at scuffs, settled dust), slab trowel burnish, concrete efflorescence and fins, soil
+  pebbles and tracks, schist seepage. Sizes 1024 / 2048 / 4096; kept while the size stays the same.
+- **Rounded arrises** (mesher + material): every face carries its own coordinates (`aFace`) and which of its edges are arrises
+  (`aMask`: the neighbouring face of the same solid is drawn; an edge against a hidden face is a seam inside one surface and stays
+  plain); within 3/16" (about a pixel far off) the normal turns toward the neighbour, so edges catch light. Slanted edges of cut
+  faces are not rounded (only those along the face's frame).
+- **Presets** Low / Medium / High / Ultra (settings.ts `PRESETS`; storage key v2): render scale, sun shadows, light detail,
+  texture size. Shadows and resolution apply live; light detail and textures with **Apply**, which reloads the level in place
+  (`reloadLevel`: the view kept; the page, renderer and workers stay).
+- **Start**: the page starts the renderer, input and menus over the morning sky (`showBackdrop`); **Explore** loads the site
+  (`explore`); Experience is dimmed (nothing of it exists). QA (`?offscreen`), `?nomenu` and the lab load at once as before;
+  `__WTC.booted` / `__WTC.loading` for the harness; menu check adds "no level until Explore".
+- The exposure meter renders the view again (shadows included): now at most 4 times a second (once a second offscreen).
+  QA's site run uses `?shadows=1&tex=1024`: SwiftShader draws the site's cascades very slowly (a 2048 x 4 run took over an hour).
+
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.23** (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove); earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
+1. **The user reviews v2.0.24** (quality: §6p) and v2.0.23 (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove). **Next conversation (the user): the foundations, then the rest of the towers' structure.** Earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
 1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
 2. *(done v2.0.21)* the steel trees (Drawing Book 2) with the El 318 – 363 wall, and the core to Floor 9, both towers.
 3. The slurry wall's raised parts, as the user marks them.
@@ -324,3 +355,4 @@ too big; a key to free the mouse without pausing; explain the lab. Readings: `do
 - **v2.0.21 (2026-12-09):** the user: add Drawing Book 2, the steel trees for both towers (El 363 to the Floor 9 level: bow ties, columns, tridents, the Floor 7 / 8 MER band, up to the Floor 9 spandrel) and raise the core columns to Floor 9 to match. Read Book 2 (schedules 2-A1 / 2-B1-2 .. 13, details 2-AB2-2 .. 22), Book 1's El 318 – 363 pieces and spandrels (1-A2 / 1-B2 -7, 8, 23 .. 41, 58, 59; the trees stand on them) and the 94 core sheets' rows "3 1" .. "9 7". Built §6m. Fixed the El 313 core cap (1 ft thick, meant 1"). Offline 16/16, browser QA 13/13 (the site sweep timeout raised for the bigger scene).
 - **v2.0.22 (2026-12-09):** the user: a main menu, a panorama revolving round the site with the buttons on the left (title over Explore, Experience, Options, Exit); options with graphics, audio (master, player, environment, building, experience), gameplay (layers with Visible / Working: architectural incl. elevators' visibility, mechanical, plumbing, electrical; MEP and elevators functional; structural always on). Built §6n, with a pause menu and a controls tab; a menu check in the QA. Offline 16/16, browser QA 17/17.
 - **v2.0.23 (2026-12-09):** the user: Tab-style key to free the mouse without pausing; tridents flipped (the spandrels are on the interior face); the upper bow ties and spandrels per their own sheets, no generalizing; x01 – x03 a plain spandrel; corner column 2 over-done and too wide; explain the lab. Re-read Book 1 1-A2-24 .. 43, 58, 59 and Book 2 2-AB2-4, 9, 16 .. 20: B4 inside, El 350 per sheet with plain corner spandrels, PL6 between the PL5s, stiffeners, splice plates, mitred chamfers, corner columns per level, column 2 6" deep / 1'-10" → 1'-4" (§6o). Offline 16/16, browser QA 17/17.
+- **v2.0.24 (2026-12-10):** the user: quality and texturing — High and Ultra read as low-to-medium, light and shadows lacking, textures far from the real ones, geometry cartoonish; Apply should reload the level, not the page; the page should only start the engines, the level loading when chosen. Built §6p: the sun drawn with cascaded shadow maps (the lightmap without the direct sun, bounce kept), physically based surfaces (roughness, cavity, GGX, sky reflection), richer textures, rounded arrises, presets re-tiered, Apply in place, levels on demand. Offline 16/16, browser QA 18/18.

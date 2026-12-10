@@ -315,13 +315,14 @@ export class CpuKernel {
     this.rs = CpuKernel.hash((Math.imul(t, 9781) + Math.imul(this.U.frame, 6271) + 1) >>> 0);
     const o = this.o7; o.fill(0);
     const p = X.p.slice(), n = X.n.slice();
-    this.direct(p, n, o); this.sun(p, n, o);
+    this.direct(p, n, o); const L0 = o[6]; this.sun(p, n, o);
+    const U = this.U, sl = 0.2126 * U.sunE[0] + 0.7152 * U.sunE[1] + 0.0722 * U.sunE[2], S = (o[6] - L0) / Math.max(sl, 1e-9);
     const D = o.slice(); o[0] = o[1] = o[2] = 0;
     this.bounce(p, n, o);
     const a = this.acc, da = this.dacc, ia = this.iacc, b = t * 4, cap = this.U.cap;
     if (a[b + 3] > cap) { const k = cap / a[b + 3]; for (let i = 0; i < 4; i++) { a[b + i] *= k; da[b + i] *= k; ia[b + i] *= k; } }
     a[b] += D[0]; a[b + 1] += D[1]; a[b + 2] += D[2]; a[b + 3] += 1;
-    ia[b] += o[0]; ia[b + 1] += o[1]; ia[b + 2] += o[2]; ia[b + 3] += 1;
+    ia[b] += o[0]; ia[b + 1] += o[1]; ia[b + 2] += o[2]; ia[b + 3] += S;   // .w: the direct sun's share (count: acc's)
     da[b] += D[3]; da[b + 1] += D[4]; da[b + 2] += D[5]; da[b + 3] += D[6];
   }
   validate(t: number): boolean {
@@ -359,27 +360,33 @@ export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Ar
   const U = K.U, acc = K.acc, ia = K.iacc, dacc = K.dacc, irr = K.irr, tf = K.texFace, W = U.atlasW;
   const E = [0, 0, 0];
   for (let t = t0; t < t1; t++) {
-    const X = K.texel(t); E[0] = E[1] = E[2] = 0; let valid = X.ok ? 1 : 0;
+    const X = K.texel(t); E[0] = E[1] = E[2] = 0; let valid = X.ok ? 1 : 0, S = 0;
     if (X.chart) {
-      let b0 = 0, b1 = 0, b2 = 0, bw = 0, d0 = 0, d1 = 0, d2 = 0, dw = 0;
+      let b0 = 0, b1 = 0, b2 = 0, bw = 0, d0 = 0, d1 = 0, d2 = 0, dw = 0, sn = 0;
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
         const u = X.iu + dx, v = X.iv + dy; if (u < 0 || v < 0 || u >= X.cw || v >= X.ch) continue;
         const q = t + dy * X.cw + dx; if (tf[q] >>> 31) continue;
-        const r2 = dx * dx + dy * dy, w = Math.exp(-r2 / 2.9), qb = q * 4, ni = Math.max(ia[qb + 3], 1);
+        const r2 = dx * dx + dy * dy, w = Math.exp(-r2 / 2.9), qb = q * 4, ni = Math.max(acc[qb + 3], 1);
         b0 += (ia[qb] / ni) * w; b1 += (ia[qb + 1] / ni) * w; b2 += (ia[qb + 2] / ni) * w; bw += w;
-        if (!X.ok && r2 <= 2) { const nd = Math.max(acc[qb + 3], 1); d0 += acc[qb] / nd; d1 += acc[qb + 1] / nd; d2 += acc[qb + 2] / nd; dw++; }
+        if (!X.ok && r2 <= 2) { const nd = Math.max(acc[qb + 3], 1); d0 += acc[qb] / nd; d1 += acc[qb + 1] / nd; d2 += acc[qb + 2] / nd; dw++; sn += ia[qb + 3] / nd; }
       }
       if (bw > 0) { E[0] = b0 / bw; E[1] = b1 / bw; E[2] = b2 / bw; }
-      if (X.ok) { const b = t * 4, n = Math.max(acc[b + 3], 1); E[0] += acc[b] / n; E[1] += acc[b + 1] / n; E[2] += acc[b + 2] / n; }
-      else if (dw > 0) { E[0] += d0 / dw; E[1] += d1 / dw; E[2] += d2 / dw; }
+      if (X.ok) { const b = t * 4, n = Math.max(acc[b + 3], 1); E[0] += acc[b] / n; E[1] += acc[b + 1] / n; E[2] += acc[b + 2] / n; S = ia[b + 3] / n; }
+      else if (dw > 0) { E[0] += d0 / dw; E[1] += d1 / dw; E[2] += d2 / dw; S = sn / dw; }
     } else if (X.ok) {
-      const b = t * 4, n = Math.max(acc[b + 3], 1), m = Math.max(ia[b + 3], 1);
-      E[0] = acc[b] / n + ia[b] / m; E[1] = acc[b + 1] / n + ia[b + 1] / m; E[2] = acc[b + 2] / n + ia[b + 2] / m;
+      const b = t * 4, n = Math.max(acc[b + 3], 1);
+      E[0] = acc[b] / n + ia[b] / n; E[1] = acc[b + 1] / n + ia[b + 1] / n; E[2] = acc[b + 2] / n + ia[b + 2] / n; S = ia[b + 3] / n;
     }
     const b = t * 4; irr[b] = E[0]; irr[b + 1] = E[1]; irr[b + 2] = E[2]; irr[b + 3] = valid;
+    let dx0 = dacc[b], dy0 = dacc[b + 1], dz0 = dacc[b + 2], dw0 = dacc[b + 3];
+    if (U.flags & 8) {   // the drawn lightmap without the direct sun (bounce keeps it: irr above is whole)
+      for (let i = 0; i < 3; i++) E[i] = Math.max(E[i] - U.sunE[i] * S, 0);
+      const ls = (0.2126 * U.sunE[0] + 0.7152 * U.sunE[1] + 0.0722 * U.sunE[2]) * ia[b + 3];
+      dx0 -= U.sunDir[0] * ls; dy0 -= U.sunDir[1] * ls; dz0 -= U.sunDir[2] * ls; dw0 = Math.max(dw0 - ls, 0);
+    }
     let e0 = 128, e1 = 128, e2 = 128, e3 = 0;
-    if (dacc[b + 3] > 1e-9) {
-      const mx = dacc[b] / dacc[b + 3], my = dacc[b + 1] / dacc[b + 3], mz = dacc[b + 2] / dacc[b + 3], l = Math.hypot(mx, my, mz);
+    if (dw0 > 1e-9) {
+      const mx = dx0 / dw0, my = dy0 / dw0, mz = dz0 / dw0, l = Math.hypot(mx, my, mz);
       if (l > 1e-5) { e0 = Math.round((mx / l * 0.5 + 0.5) * 255); e1 = Math.round((my / l * 0.5 + 0.5) * 255); e2 = Math.round((mz / l * 0.5 + 0.5) * 255); e3 = Math.round(Math.min(1, l) * 255); }
     }
     const put = (x: number, y: number) => { const i = (y * W + x) * 4; outL[i] = E[0]; outL[i + 1] = E[1]; outL[i + 2] = E[2]; outL[i + 3] = valid; outD[i] = e0; outD[i + 1] = e1; outD[i + 2] = e2; outD[i + 3] = e3; };

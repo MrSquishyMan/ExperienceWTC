@@ -6,8 +6,12 @@ from harness import open_build
 
 async def menu_checks(check):
     async with open_build('?scene=lab&gl&texel=1&menu', size=(1280, 720)) as P:
-        await P.wait_ready()
+        # v2.0.24: the page starts the engines and the menu only; the level loads on Explore
+        for _ in range(240):
+            if await P.js('() => !!(window.__WTC && window.__WTC.booted)'): break
+            await asyncio.sleep(0.5)
         pg = P.page
+        loaded0 = await P.js('() => __WTC.scene')
         await pg.evaluate('() => localStorage.clear()')
         m = await P.js('() => __WTC.menu()')
         names = await pg.eval_on_selector_all('#menu nav button', 'b => b.map(x => x.textContent)')
@@ -37,12 +41,15 @@ async def menu_checks(check):
         await pg.click('#menu .tabs button[data-tab=graphics]'); print('      ', await P.shot('menu_graphics'))
         await pg.click('#menu [data-a=back]')
         await pg.click('#menu nav button[data-m=explore]')
+        await P.wait_ready()
         d = await P.js('() => __WTC.menu()')
+        loaded1 = await P.js('() => __WTC.scene')
         hud = await pg.eval_on_selector('#hud', 'e => getComputedStyle(e).display')
         await pg.keyboard.press('Escape'); await asyncio.sleep(0.3)
         e = await P.js('() => __WTC.menu()')
         check('menu: Explore starts the walk (menu away, info overlay shown); Esc brings up the pause menu',
               d['state'] == 'play' and d['mode'] == 'off' and hud != 'none' and e['state'] == 'pause' and e['mode'] == 'pause', f'{d["state"]}/{hud} -> {e["state"]}')
+        check('menu: no level is loaded until Explore; Explore loads it', loaded0 == '' and loaded1 == 'lab', f'{loaded0!r} -> {loaded1!r}')
         errs = [l for l in P.logs if 'pageerror' in l]
         check('menu: no page errors', not errs, '; '.join(errs)[:300])
 

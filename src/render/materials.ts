@@ -1,10 +1,16 @@
-// Material library.  A surface is lit ONLY by the traced lightmap (irradiance from fixtures, sun and sky); nothing here adds light.
-//   colour = albedo(texture) × irradiance(lightmap) / π × (normal-map response to the traced dominant direction) × exposure
-// Emissive faces (lamp lenses) show their own luminance, the same luminance the tracer emits from them.
+// Material library (v2.0.24: physically based).  Light comes only from the traced light engine and the sun:
+//   - the sun's direct light is drawn by the renderer: a directional light of the sun's own irradiance (the sky model's), with
+//     cascaded shadow maps, through three's physical shading (GGX specular, roughness from the texture);
+//   - everything else (fixtures, sky, every bounce, the sun's bounce) is the traced lightmap, added as
+//       diffuse  = albedo × irradiance / π × cavity × (normal-map response to the traced dominant direction)
+//       specular = GGX toward the lightmap's dominant direction (its directional share) + the sky reflected, blurred by roughness,
+//                  occluded where the lightmap says the sky is hidden;
+//   all × exposure.  Emissive faces (lamp lenses) show their own luminance, the same luminance the tracer emits from them.
+//   A world-space variation map breaks up the tiling of every texture (tone and roughness, over tens of feet).
 import * as THREE from 'three/webgpu';
-import { texture, uv, attribute, vec3, vec4, float, uniform, Fn, mix, clamp, max, dot, normalize, modelWorldMatrix, equirectUV, positionWorldDirection, cameraPosition, positionWorld, pow, sub } from 'three/tsl';
+import { fwidth, smoothstep, floor, mod, texture, uv, attribute, vec3, vec4, float, uniform, Fn, mix, clamp, max, min, dot, normalize, modelWorldMatrix, equirectUV, positionWorldDirection, cameraPosition, positionWorld, pow, sub, abs, reflect, sqrt, exp2, cameraViewMatrix, vec2 } from 'three/tsl';
 import type { V3 } from '../core/math';
-import type { TexOut } from './texgen';
+import { macroTex, type TexOut } from './texgen';
 import { MATS, type MatDef } from './mat_defs';
 import type { MatLight } from '../light/prepare';
 import texWorkerSrc from 'worker:./tex_worker.ts';
@@ -18,9 +24,18 @@ export class MaterialLib {
   lightTex: THREE.Texture | null = null;
   dirTex: THREE.Texture | null = null;
   skyTex: THREE.Texture | null = null;
+  /** the sky's irradiance on open level ground (lux-like units of the lightmap): the reference for the sky reflection's occlusion */
+  readonly skyRef = uniform(1);
+  /** mip levels of the sky texture (for the roughness blur) */
+  readonly skyLod = uniform(0);
+  private macro: THREE.DataTexture;
+  size = 0;
+  constructor() { this.macro = mkTex(macroTex(256, 4242), 256, false); }
 
   /** generate every material's textures in worker threads */
   async load(size: number, threads: number, progress: (f: number, label: string) => void): Promise<void> {
+    for (const t of this.tex.values()) { t.a.dispose(); t.n.dispose(); }
+    this.tex.clear(); this.clearMaterials(); this.size = size;
     const jobs = MATS.filter(m => m.kind);
     let done = 0, next = 0;
     const run = async () => {
@@ -47,28 +62,81 @@ export class MaterialLib {
     return m;
   }
 
+  /** forget the built materials (a level reload makes new ones on the new light textures) */
+  clearMaterials() { for (const m of this.cache.values()) m.dispose(); this.cache.clear(); }
+
   surface(id: string): THREE.Material {
     const key = 's:' + id; const c = this.cache.get(key); if (c) return c;
     const d = this.defs.get(id); if (!d) throw new Error('unknown material ' + id);
     if (d.glass) { const g = this.glass(d); this.cache.set(key, g); return g; }
     const t = this.tex.get(id)!; const L = this.lightTex!, D = this.dirTex!;
     const tint = d.tint ?? [1, 1, 1];
-    const m = new THREE.MeshBasicNodeMaterial({ name: id });
-    const ex = this.exposure;
-    m.colorNode = Fn(() => {
-      const alb = texture(t.a, uv()).rgb.mul(vec3(tint[0], tint[1], tint[2]));
-      const nt = texture(t.n, uv()).xyz.mul(2).sub(1);
-      const M = modelWorldMatrix;
-      const Ng = normalize(M.mul(vec4(attribute('normal', 'vec3'), 0)).xyz);
-      const Tw = normalize(M.mul(vec4(attribute('aT', 'vec3'), 0)).xyz);
-      const Bw = normalize(M.mul(vec4(attribute('aB', 'vec3'), 0)).xyz);
-      const Nm = normalize(Tw.mul(nt.x).add(Bw.mul(nt.y)).add(Ng.mul(nt.z)));
-      const E = texture(L, uv(1));
+    const m = new THREE.MeshStandardNodeMaterial({ name: id });
+    const ex = this.exposure, mac = this.macro, sky = this.skyTex, skyRef = this.skyRef, skyLod = this.skyLod;
+    const M = modelWorldMatrix;
+    const Ng = normalize(M.mul(vec4(attribute('normal', 'vec3'), 0)).xyz);
+    // world-space variation (three projections blended by the normal), two scales: tone and roughness
+    const P = positionWorld, aw = abs(Ng);
+    const tri = (sc: number) => texture(mac, P.zy.div(sc)).mul(aw.x).add(texture(mac, P.xz.div(sc)).mul(aw.y)).add(texture(mac, P.xy.div(sc)).mul(aw.z)).div(aw.x.add(aw.y).add(aw.z));
+    const V1 = tri(53), V2 = tri(9);
+    const vary = V1.r.sub(0.5).mul(2), vary2 = V2.g.sub(0.5).mul(2);
+    const A = texture(t.a, uv()), Nt = texture(t.n, uv());
+    const alb = A.rgb.mul(vec3(tint[0], tint[1], tint[2])).mul(vary.mul(0.14).add(vary2.mul(0.05)).add(1));
+    const ao = A.a;
+    const rough = clamp(Nt.a.add(vary.mul(0.06)).add(vary2.mul(0.04)), 0.05, 1);
+    const nt = Nt.xyz.mul(2).sub(1);
+    const Tw = normalize(M.mul(vec4(attribute('aT', 'vec3'), 0)).xyz);
+    const Bw = normalize(M.mul(vec4(attribute('aB', 'vec3'), 0)).xyz);
+    const Nm0 = normalize(Tw.mul(nt.x).add(Bw.mul(nt.y)).add(Ng.mul(nt.z)));
+    // rounded arrises: within r of an edge whose neighbouring face is drawn, the normal turns toward that face (45 degrees at the
+    // edge), so edges catch the sun and the sky as real plate edges do (flame-cut and handled, never knife-sharp). r: 3/16" up close,
+    // about a pixel far off
+    const F4 = attribute('aFace', 'vec4'), mk = attribute('aMask', 'float');
+    const bit = (i: number) => mod(floor(mk.div(2 ** i)), 2);
+    const r = clamp(fwidth(F4.x).add(fwidth(F4.y)).mul(0.6), 0.016, 0.09);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tE = (d: any, i: number) => sub(1, smoothstep(0, r, d)).mul(bit(i));
+    const bend = Tw.mul(tE(F4.z.sub(F4.x), 1).sub(tE(F4.x, 0))).add(Bw.mul(tE(F4.w.sub(F4.y), 3).sub(tE(F4.y, 2))));
+    const Nm = normalize(Nm0.add(bend));
+    // what the renderer's own lighting (the sun) sees
+    m.colorNode = alb.mul(mix(float(1), ao, 0.35));
+    m.roughnessNode = rough;
+    m.metalnessNode = float(0);
+    m.normalNode = normalize(cameraViewMatrix.mul(vec4(Nm, 0)).xyz);
+    // the traced light
+    m.emissiveNode = Fn(() => {
+      const E = texture(L, uv(1)).rgb;
       const Dd = texture(D, uv(1));
-      const dir = Dd.xyz.mul(2).sub(1);
+      const dir = normalize(Dd.xyz.mul(2).sub(1));
       const resp = clamp(max(dot(Nm, dir), 0).div(max(dot(Ng, dir), 0.3)), 0, 1.8);
-      const f = mix(float(1), resp, Dd.w);
-      return alb.mul(E.rgb).mul(f).mul(ex.mul(1 / Math.PI));
+      const diffuse = alb.mul(E).mul(mix(float(1), resp, Dd.w)).mul(ao).mul(1 / Math.PI);
+      // GGX toward the dominant direction (its directional share of E), Smith visibility, Schlick Fresnel (F0 0.04, dielectrics)
+      const Vv = normalize(cameraPosition.sub(positionWorld));
+      const H = normalize(dir.add(Vv));
+      const NoL = max(dot(Nm, dir), 0), NoV = max(dot(Nm, Vv), 1e-4), NoH = max(dot(Nm, H), 0), VoH = max(dot(Vv, H), 0);
+      const a = rough.mul(rough), a2 = a.mul(a);
+      const dd = NoH.mul(NoH).mul(a2.sub(1)).add(1);
+      const Dg = a2.div(dd.mul(dd).mul(Math.PI));
+      const Vis = float(0.5).div(NoL.mul(sqrt(NoV.mul(NoV).mul(sub(1, a2)).add(a2))).add(NoV.mul(sqrt(NoL.mul(NoL).mul(sub(1, a2)).add(a2)))).add(1e-5));
+      const F = float(0.04).add(float(0.96).mul(pow(sub(1, VoH), 5)));
+      const Ein = E.mul(Dd.w).div(max(dot(Ng, dir), 0.2));
+      const specDir = Ein.mul(Dg.mul(Vis).mul(F).mul(NoL));
+      // the sky in the reflection, blurred by roughness, occluded as the lightmap's light says (sky hidden indoors, under slabs)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let specEnv: any = vec3(0, 0, 0);
+      if (sky) {
+        const R = reflect(Vv.negate(), Nm);
+        const Ls = texture(sky, equirectUV(R)).level(rough.mul(skyLod)).rgb;
+        const c0 = vec4(-1, -0.0275, -0.572, 0.022), c1 = vec4(1, 0.0425, 1.04, -0.04);
+        const r4 = c0.mul(rough).add(c1);
+        const a004 = min(r4.x.mul(r4.x), exp2(NoV.mul(-9.28))).mul(r4.x).add(r4.y);
+        const AB = vec2(-1.04, 1.04).mul(a004).add(r4.zw);
+        const brdf = AB.x.mul(0.04).add(AB.y);
+        const lum = dot(E, vec3(0.2126, 0.7152, 0.0722));
+        const occ = clamp(lum.div(skyRef.mul(Nm.y.mul(0.5).add(0.5)).add(1e-3)), 0, 1).mul(ao);
+        specEnv = Ls.mul(brdf).mul(occ).mul(clamp(R.y.mul(4).add(1), 0, 1));
+      }
+      return diffuse.add(specDir).add(specEnv).mul(ex);
     })();
     this.cache.set(key, m);
     return m;
@@ -108,7 +176,7 @@ export class MaterialLib {
 function mkTex(data: Uint8Array, N: number, srgb: boolean): THREE.DataTexture {
   const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-  t.anisotropy = 8; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true;
+  t.anisotropy = 16; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true;
   return t;
 }
 function hashStr(s: string): number { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }

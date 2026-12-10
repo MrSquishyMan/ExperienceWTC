@@ -1,17 +1,20 @@
 // The main menu, the pause menu and the options (v2.0.22).  Plain DOM over the 3D view: while the main menu shows, the camera
 // circles the site (main.ts).  Title over a column of buttons on the left: Explore, Experience, Options, Exit.
-import { settings, changed, setVisible, setWorking, resetSettings, type Settings } from './settings';
+import { settings, changed, setVisible, setWorking, resetSettings, applyPreset, type Settings, type Preset } from './settings';
 import { LAYERS, ELEVATORS, layerOfSystem } from '../world/layers';
 
 export interface MenuHandlers {
   explore(): void;          // start walking the site from the spawn
   resume(): void;           // back into the walk (pause menu)
   mainMenu(): void;         // leave the walk for the main menu
-  reloadWorld(): void;      // rebuild the world (the light's detail changed)
+  reloadWorld(): void;      // reload the level in place (Apply: textures and the traced light rebuilt; the page stays)
+  /** the settings that need a level reload differ from those the loaded level was built with (null: no level loaded) */
+  pending(): string[] | null;
   gpu: boolean;
 }
 
 const CSS = `
+#menu nav button.dim{opacity:.45}
 #menu{position:fixed;inset:0;z-index:6;display:none;pointer-events:none;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#ebe8e1}
 #menu.on{display:block}
 #menu .shade{position:absolute;inset:0 auto 0 0;width:min(560px,92vw);background:linear-gradient(90deg,rgba(6,7,9,.86) 0,rgba(6,7,9,.66) 62%,rgba(6,7,9,0) 100%);pointer-events:none}
@@ -80,6 +83,7 @@ export class Menu {
   showMain() {
     this.mode = 'main'; this.root.className = 'on main'; this.closePanel();
     this.buttons([['Explore', () => this.h.explore()], ['Experience', () => this.experience()], ['Options', () => this.options()], ['Exit', () => this.exit()]]);
+    this.nav.querySelector<HTMLElement>('[data-m=experience]')!.classList.add('dim');   // nothing of September 11 is built yet
   }
   showPause() {
     this.mode = 'pause'; this.root.className = 'on pause'; this.closePanel();
@@ -94,7 +98,7 @@ export class Menu {
   closePanel() { this.panel.classList.remove('on'); this.panel.innerHTML = ''; }
 
   private experience() {
-    this.openPanel(`<h2>Experience</h2><p>The Experience mode is not built yet.</p><p style="color:#8d897f">Its sounds already have their own volume under Options → Audio.</p><div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
+    this.openPanel(`<h2>Experience</h2><p>The Experience mode is not built yet: none of its September 11 features exist. It will be a level of its own, loaded when chosen, as Explore is.</p><p style="color:#8d897f">Its sounds already have their own volume under Options → Audio.</p><div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
     this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
   }
   private exit() {
@@ -145,26 +149,32 @@ export class Menu {
   }
 
   private graphics(body: HTMLElement) {
-    const S = settings, ch = (f: (s: Settings) => void) => { f(S); changed(); };
+    const S = settings, redraw = () => this.options('graphics');
+    const ch = (f: (s: Settings) => void, custom = true) => { f(S); if (custom) S.preset = 'custom'; changed(); redraw(); };
+    this.row(body, 'Quality preset', this.seg<Preset>([['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra', !this.h.gpu], ['custom', 'Custom', true]], S.preset,
+      v => { if (v !== 'custom') { applyPreset(v); redraw(); } }), 'sets the four below; Ultra needs WebGPU');
     this.row(body, 'Display', this.seg([[false, 'Windowed'], [true, 'Fullscreen']], S.fullscreen, v => {
       if (v && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
       if (!v && document.fullscreenElement) void document.exitFullscreen?.();
-      ch(s => { s.fullscreen = v; });
+      ch(s => { s.fullscreen = v; }, false);
     }));
-    this.row(body, 'Resolution', this.seg([[0.5, '50%'], [0.75, '75%'], [1, '100%']], S.renderScale, v => ch(s => { s.renderScale = v; })), 'of the screen\'s own resolution');
-    this.row(body, 'Field of view', this.range(S.fov, 45, 95, 1, v => `${v}°`, v => ch(s => { s.fov = v; })));
-    const relight = document.createElement('div');
-    relight.append(this.seg([[1, 'Low'], [0.5, 'Medium'], [0.25, 'High', !this.h.gpu], [0.125, 'Ultra', !this.h.gpu]], S.lightTexel, v => ch(s => { s.lightTexel = v; })));
-    const rb = document.createElement('button'); rb.className = 'btn'; rb.style.marginTop = '8px'; rb.textContent = 'Reload the world now'; rb.onclick = () => this.h.reloadWorld(); relight.append(rb);
-    this.row(body, 'Light & shadows', relight, 'the traced light\'s detail (1 ft, 6", 3", 1 1/2" a sample): applies when the world reloads. Higher takes longer to settle.' + (this.h.gpu ? '' : ' Without WebGPU the light runs on the processor: Medium at most.'));
-    const tex = document.createElement('div');
-    tex.append(this.seg([[512, 'Low'], [1024, 'Medium'], [2048, 'High']], S.texSize, v => ch(s => { s.texSize = v; })));
-    const tb = document.createElement('button'); tb.className = 'btn'; tb.style.marginTop = '8px'; tb.textContent = 'Restart now'; tb.onclick = () => location.reload(); tex.append(tb);
-    this.row(body, 'Texture quality', tex, 'surface textures generated at start (512, 1024, 2048 px): applies on restart');
+    this.row(body, 'Resolution', this.seg([[0.5, '50%'], [0.75, '75%'], [1, '100%']], S.renderScale, v => ch(s => { s.renderScale = v; })), 'of the screen\'s own resolution (live)');
+    this.row(body, 'Field of view', this.range(S.fov, 45, 95, 1, v => `${v}°`, v => { S.fov = v; changed(); }));
+    this.row(body, 'Sun shadows', this.seg([[0, 'Off'], [1, 'Low'], [2, 'Medium'], [3, 'High'], [4, 'Ultra']], S.shadows, v => ch(s => { s.shadows = v; })),
+      'the sun\'s direct light drawn with cascaded shadow maps: 1024 px x 2, 2048 x 3, 2048 x 4, 4096 x 4 (live). Off: the sun as the traced light has it, at its detail');
+    this.row(body, 'Light detail', this.seg([[1, 'Low'], [0.5, 'Medium'], [0.25, 'High', !this.h.gpu], [0.125, 'Ultra', !this.h.gpu]], S.lightTexel, v => ch(s => { s.lightTexel = v; })),
+      'the traced light (fixtures, sky, every bounce): a sample every 1 ft, 6", 3", 1 1/2". Applies with Apply. Higher takes longer to settle.' + (this.h.gpu ? '' : ' Without WebGPU the light runs on the processor: Medium at most.'));
+    this.row(body, 'Texture quality', this.seg([[1024, 'Medium'], [2048, 'High'], [4096, 'Ultra']], S.texSize, v => ch(s => { s.texSize = v; })),
+      'surface textures (colour, relief, roughness, cavity) generated at 1024, 2048 or 4096 px a tile. Applies with Apply; Ultra takes a while to generate');
     this.row(body, 'Geometry detail', this.seg([['full', 'Full'], ['lod', 'Reduced', true]], 'full', () => undefined), 'every plate is modelled; there is no reduced level of detail yet');
-    this.row(body, 'Exposure', this.seg([[true, 'Auto'], [false, 'Fixed']], S.autoExposure, v => ch(s => { s.autoExposure = v; })), 'auto: the eye adapting to the light');
-    this.row(body, 'Exposure bias', this.range(S.exposureBias, -3, 3, 0.5, v => `${v > 0 ? '+' : ''}${v} EV`, v => ch(s => { s.exposureBias = v; })));
-    this.row(body, 'Info overlay', this.seg([[true, 'Shown'], [false, 'Hidden']], S.showInfo, v => ch(s => { s.showInfo = v; })), 'renderer, light, position and elevation, top left');
+    const pend = this.h.pending();
+    const ap = document.createElement('div');
+    const b = document.createElement('button'); b.className = 'btn'; b.dataset.a = 'apply'; b.textContent = pend && pend.length ? 'Apply: reload the level' : 'Reload the level';
+    b.disabled = pend === null; b.onclick = () => this.h.reloadWorld(); ap.append(b);
+    this.row(body, 'Apply', ap, pend === null ? 'no level is loaded: these are used when one loads' : pend.length ? `changed: ${pend.join(', ')}. The level reloads where you are; the page stays` : 'the level is up to date');
+    this.row(body, 'Exposure', this.seg([[true, 'Auto'], [false, 'Fixed']], S.autoExposure, v => ch(s => { s.autoExposure = v; }, false)), 'auto: the eye adapting to the light');
+    this.row(body, 'Exposure bias', this.range(S.exposureBias, -3, 3, 0.5, v => `${v > 0 ? '+' : ''}${v} EV`, v => { S.exposureBias = v; changed(); }));
+    this.row(body, 'Info overlay', this.seg([[true, 'Shown'], [false, 'Hidden']], S.showInfo, v => ch(s => { s.showInfo = v; }, false)), 'renderer, light, position and elevation, top left');
   }
   private audio(body: HTMLElement) {
     const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'There are no sounds yet: these levels are kept for when they arrive.'; body.append(n);

@@ -11,7 +11,7 @@ struct Uni {
   b: vec4u,   // chartTexCount, nodeOff, primOff(words), solidOff
   c: vec4u,   // faceOff, matOff, emOff, cellOff(words)
   d: vec4u,   // listOff(words), skyOff, dynCount, stateOff(words in dyn)
-  e: vec4u,   // gridDim.xyz, flags (1 sun, 2 sky, 4 bounce)
+  e: vec4u,   // gridDim.xyz, flags (1 sun, 2 sky, 4 bounce, 8 the direct sun left out of the drawn lightmap: the renderer draws it)
   f: vec4u,   // probeDim.xyz, probeAtlasY
   g: vec4u,   // atlasW, atlasH, skyW, skyH
   h: vec4f,   // gridMin.xyz, gridCell
@@ -333,13 +333,15 @@ fn trace(@builtin(global_invocation_id) gid: vec3u) {
   var a = acc[t]; var da = dacc[t]; var ia = iacc[t];
   if (a.w > cap) { let k = cap / a.w; a *= k; da *= k; ia *= k; }
   a += vec4f(D.E + Su.E, 1.0);
-  ia += vec4f(Bo, 1.0);
+  // iacc.w carries the direct sun as a fraction of the sun's irradiance (its count is acc.w's)
+  ia += vec4f(Bo, lumi(Su.E) / max(lumi(U.k.xyz), 1e-9));
   da += vec4f(D.dir + Su.dir * Su.w, D.w + Su.w);
   acc[t] = a; dacc[t] = da; iacc[t] = ia;
 }
 
 fn meanD(t: u32) -> vec3f { let a = acc[t]; return a.rgb / max(a.w, 1.0); }
-fn meanI(t: u32) -> vec3f { let a = iacc[t]; return a.rgb / max(a.w, 1.0); }
+fn meanI(t: u32) -> vec3f { return iacc[t].rgb / max(acc[t].w, 1.0); }
+fn meanS(t: u32) -> f32 { return iacc[t].w / max(acc[t].w, 1.0); }
 
 // Resolve: direct light as traced (sharp shadows), bounce light smoothed over its chart (it varies slowly; this removes its noise).
 @compute @workgroup_size(64)
@@ -350,9 +352,10 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
   let tx = texel(t);
   var E = vec3f(0.0);
   var valid = 1.0;
+  var S = 0.0;   // the direct sun's share (fraction of the sun's irradiance)
   if (tx.chart) {
     // bounce: gaussian over the valid texels of this chart within 2 texels
-    var bi = vec3f(0.0); var bw = 0.0; var dn = vec3f(0.0); var dw = 0.0;
+    var bi = vec3f(0.0); var bw = 0.0; var dn = vec3f(0.0); var dw = 0.0; var sn = 0.0;
     for (var dy = -2; dy <= 2; dy++) { for (var dx = -2; dx <= 2; dx++) {
       let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
       if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
@@ -361,16 +364,20 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
       let r2 = f32(dx * dx + dy * dy);
       let w = exp(-r2 / 2.9);
       bi += meanI(q) * w; bw += w;
-      if (!tx.ok && r2 <= 2.0) { dn += meanD(q); dw += 1.0; }
+      if (!tx.ok && r2 <= 2.0) { dn += meanD(q); dw += 1.0; sn += meanS(q); }
     } }
     let B = select(vec3f(0.0), bi / bw, bw > 0.0);
-    if (tx.ok) { E = meanD(t) + B; }
-    else { valid = 0.0; E = select(vec3f(0.0), dn / dw, dw > 0.0) + B; }
+    if (tx.ok) { E = meanD(t) + B; S = meanS(t); }
+    else { valid = 0.0; E = select(vec3f(0.0), dn / dw, dw > 0.0) + B; S = select(0.0, sn / dw, dw > 0.0); }
   } else {
-    if (tx.ok) { E = meanD(t) + meanI(t); } else { valid = 0.0; }
+    if (tx.ok) { E = meanD(t) + meanI(t); S = meanS(t); } else { valid = 0.0; }
   }
   irr[t] = vec4f(E, valid);
-  let da = dacc[t];
+  var da = dacc[t];
+  if ((U.e.w & 8u) != 0u) {   // the drawn lightmap without the direct sun (bounce keeps it: irr above is whole)
+    E = max(E - U.k.xyz * S, vec3f(0.0));
+    let ls = lumi(U.k.xyz) * iacc[t].w; da = vec4f(da.xyz - U.j.xyz * ls, max(da.w - ls, 0.0));
+  }
   var dirv = vec4f(0.5, 0.5, 0.5, 0.0);
   if (da.w > 1e-9) { let m = da.xyz / da.w; let l = length(m); if (l > 1e-5) { dirv = vec4f(m / l * 0.5 + 0.5, l); } }
   let px = vec2i(tx.coord);

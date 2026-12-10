@@ -24,13 +24,16 @@ export function writeDyn(ls: LightScene, world: World, dyn: Float32Array): void 
 /** QA: mask of light terms (1 sun, 2 sky, 4 bounce); 7 in normal use */
 export let FLAG_MASK = 7;
 export function setFlagMask(m: number) { FLAG_MASK = m; }
+/** v2.0.24: the direct sun is drawn by the renderer (shadow maps), so the drawn lightmap leaves it out (flag 8); the bounce keeps it */
+export let SUN_DRAWN = true;
+export function setSunDrawn(on: boolean) { SUN_DRAWN = on; }
 
 export function makeUni(ls: LightScene, frame: number, cap: number): Uni {
   return {
     frame, texCount: ls.counts.tex, chartTex: ls.counts.chartTex,
     nodeOff: ls.off.node, primW: ls.off.prim * 4, solidOff: ls.off.solid, faceOff: ls.off.face, matOff: ls.off.mat, emOff: ls.off.em,
     cellW: ls.off.cellW, listW: ls.off.listW, skyOff: ls.off.sky, dynCount: ls.counts.dyn, stateW: MAX_DYN * DYN_STRIDE,
-    gridDim: [...ls.grid.dim], flags: ((ls.sky.sunOn ? 1 : 0) | (ls.sky.on ? 2 : 0) | 4) & FLAG_MASK, probeDim: [...ls.probe.dim], probeAtlasY: ls.probe.atlasY,
+    gridDim: [...ls.grid.dim], flags: (((ls.sky.sunOn ? 1 : 0) | (ls.sky.on ? 2 : 0) | 4) & FLAG_MASK) | (SUN_DRAWN && ls.sky.sunOn ? 8 : 0), probeDim: [...ls.probe.dim], probeAtlasY: ls.probe.atlasY,
     atlasW: ls.atlas.w, atlasH: ls.atlas.h, skyW: ls.sky.w, skyH: ls.sky.h, gridMin: [...ls.grid.min], gridCell: ls.grid.cell,
     probeMin: [...ls.probe.min], probeSpacing: ls.probe.spacing, sunDir: [...ls.sky.dir], sunCosHalf: ls.sky.cosHalf, sunE: [...ls.sky.E], cap, eps: EPS, cutOff: ls.off.cut,
   };

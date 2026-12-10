@@ -18,7 +18,10 @@ import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
 import type { V3 } from './core/math';
 import { Menu } from './ui/menu';
-import { settings, onSettings, changed as changedSettings } from './ui/settings';
+import { settings, onSettings, changed as changedSettings, SHADOWS } from './ui/settings';
+import { CSMShadowNode } from 'three/examples/jsm/csm/CSMShadowNode.js';
+import { makeSky } from './world/sky';
+import { setSunDrawn } from './light/engine_shared';
 import type { Layer } from './world/layers';
 
 const Q = new URLSearchParams(location.search);
@@ -35,6 +38,12 @@ interface App {
   state: 'menu' | 'play' | 'pause'; menu?: Menu; orbit: number;
   /** v2.0.23: Tab frees the mouse without pausing (the walk goes on; a click on the view takes the pointer back) */
   freeMouse: boolean;
+  /** v2.0.24: the level to load when Explore is chosen; what the loaded one was built with; loading now */
+  want: 'lab' | 'site'; builtWith?: { lightTexel: number; texSize: number }; loading: boolean;
+  /** the sun as a light (drawn with shadow maps): its irradiance per unit exposure (luminance) and colour */
+  sun?: THREE.DirectionalLight; sunLum: number; shadowsAt: number;
+  /** the main menu's backdrop before a level is loaded: the sky of the morning, the ground */
+  backdrop?: THREE.Group;
 }
 
 /** atlas rows the GPU can hold: every per-texel buffer (rgba32f, 16 bytes a texel) must fit one storage binding */
@@ -57,6 +66,7 @@ async function boot() {
   const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: forceGL, powerPreference: 'high-performance', requiredLimits } as ConstructorParameters<typeof THREE.WebGPURenderer>[0]);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale); renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // the sun (v2.0.24)
   document.body.prepend(renderer.domElement);
   await renderer.init();
   const backend = renderer.backend as unknown as { isWebGPUBackend?: boolean; device?: GPUDevice };
@@ -66,25 +76,27 @@ async function boot() {
   const cam = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 6000);
   const scene = new THREE.Scene();
   const lib = new MaterialLib();
-  const texSize = Number(Q.get('tex') || (gpu ? settings.texSize : Math.min(512, settings.texSize)));
-  say(0.05, 'generating surface textures');
-  await lib.load(texSize, Math.max(1, (navigator.hardwareConcurrency || 2) - 1), (f, l) => say(0.05 + f * 0.45, 'texture: ' + l));
   const app: App = {
     renderer, gpu, lib, scene, cam, input: new Input(renderer.domElement), doors: [], sceneName: '',
     offscreen: Q.has('offscreen'),
     autoExp: !Q.has('fixedexp') && settings.autoExposure, expBias: settings.exposureBias, expTarget: 0.05, state: 'play', orbit: 0, freeMouse: false, meterRT: new THREE.RenderTarget(48, 27, { type: THREE.HalfFloatType, depthBuffer: true }), metering: false, frames: 0, fps: 0,
+    want: Q.get('scene') === 'lab' ? 'lab' : 'site', loading: false, sunLum: 0, shadowsAt: -1,
   };
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
-  await loadScene(app, Q.get('scene') === 'lab' ? 'lab' : 'site');
-  loadEl.style.display = 'none';
-  // the menus (not in the offscreen QA runs; ?nomenu skips them, ?menu shows them over the lab too)
-  if (!app.offscreen && !Q.has('nomenu') && (app.sceneName === 'site' || Q.has('menu'))) {
+  // v2.0.24: opening the page starts the engines only (renderer, input, menus); a level loads when it is chosen (Explore). QA runs
+  // (?offscreen), ?nomenu and the lab without ?menu load their level at once, as before.
+  const menus = !app.offscreen && !Q.has('nomenu') && (app.want === 'site' || Q.has('menu'));
+  if (!menus) { await loadScene(app, app.want); loadEl.style.display = 'none'; }
+  else {
+    showBackdrop(app);
+    loadEl.style.display = 'none';
     app.menu = new Menu({
       gpu: app.gpu,
-      explore: () => { app.player = new Player(app.world!, app.cam); play(app); },
+      explore: () => { void explore(app); },
       resume: () => play(app),
       mainMenu: () => { app.state = 'menu'; app.menu!.showMain(); applyUi(app); },
-      reloadWorld: () => { void loadScene(app, app.sceneName as 'lab' | 'site').then(() => applyUi(app)); },
+      reloadWorld: () => { void reloadLevel(app); },
+      pending: () => pendingReload(app),
     });
     app.state = 'menu'; app.menu.showMain();
     document.addEventListener('pointerlockchange', () => {
@@ -104,21 +116,34 @@ async function boot() {
   (window as unknown as { __WTC: unknown }).__WTC = qaHook(app);
 }
 
-async function loadScene(app: App, name: 'lab' | 'site') {
-  loadEl.style.display = 'flex';
+async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
+  app.loading = true; loadEl.style.display = 'flex';
+  const was = keepView && app.player && app.sceneName === name ? { p: [...app.player.p] as V3, yaw: app.player.yaw, pitch: app.player.pitch, god: app.player.god } : null;
   if (app.light) app.light.dispose();
-  if (app.built) app.scene.remove(app.built.group);
-  app.scene.clear();
+  if (app.built) { app.scene.remove(app.built.group); app.built.group.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); app.built = undefined; }
+  if (app.sun) { app.sun.shadow?.dispose(); app.sun = undefined; }
+  app.scene.clear(); app.backdrop = undefined;
+  app.lib.clearMaterials();
+  // the surface textures: generated for this quality (kept while it stays the same)
+  const texSize = Number(Q.get('tex') || (app.gpu ? settings.texSize : Math.min(1024, settings.texSize)));
+  if (app.lib.size !== texSize) {
+    say(0.02, 'generating surface textures');
+    await app.lib.load(texSize, Math.max(1, (navigator.hardwareConcurrency || 2) - 1), (f, l) => say(0.02 + f * 0.5, `texture (${texSize} px): ${l}`));
+  }
   say(0.55, `building the world: ${name}`);
+  await new Promise(r => setTimeout(r, 0));
   let world: World; let doors: Door[] = [];
   if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite(); world = S.world; console.log('Site:', JSON.stringify(S.report)); }
   app.world = world; app.doors = doors; app.sceneName = name;
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));
+  const texel = Number(Q.get('texel') || (app.gpu ? settings.lightTexel : Math.max(0.5, settings.lightTexel)));
   const ls = prepareLight(world, app.lib.lightProps(), app.gpu
-    ? { texel: Number(Q.get('texel') || settings.lightTexel), atlasW: 4096, maxChart: 1024, maxAtlasH: atlasRowsFor(app) }
-    : { texel: Number(Q.get('texel') || Math.max(0.5, settings.lightTexel)), atlasW: 2048, maxChart: 512, maxAtlasH: 4096 });
+    ? { texel, atlasW: 4096, maxChart: 1024, maxAtlasH: atlasRowsFor(app) }
+    : { texel, atlasW: 2048, maxChart: 512, maxAtlasH: 4096 });
   app.ls = ls;
+  // the direct sun: drawn by the renderer with shadow maps unless shadows are off (then the lightmap carries it, as before)
+  setSunDrawn(sunDrawn(app));
   say(0.72, `starting the light engine (${app.gpu ? 'GPU compute' : 'processor threads'})`);
   let light: LightEngine;
   if (app.gpu && !Q.has('cpulight')) {
@@ -129,33 +154,111 @@ async function loadScene(app: App, name: 'lab' | 'site') {
   }
   app.light = light;
   app.lib.lightTex = light.lightTex; app.lib.dirTex = light.dirTex;
-  app.lib.skyTex = world.sky ? skyTexture(world) : null;
+  app.lib.skyTex = world.sky ? skyTexture(world, app) : null;
   say(0.85, 'building geometry');
   const built = buildMeshes(world, ls, app.lib);
+  built.group.traverse(o => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const glass = /glass/.test(m.name), lens = m.name.startsWith('lens');
+    m.castShadow = !glass && !lens; m.receiveShadow = !lens && !glass;
+  });
   app.built = built; app.scene.add(built.group); applyLayers(app);
   if (world.sky) { const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.name = 'sky'; dome.frustumCulled = false; app.scene.add(dome); }
+  setupSun(app);
   world.listeners.add(e => {
     if (e.kind === 'emitter' || e.kind === 'circuit') for (const em of world.emitters) { const l = built.lenses.get(em.id); if (l) l.state.value = em.on ? 1 : 0; }
     if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); }
   });
   app.player = new Player(world, app.cam);
+  if (was) { app.player.p = was.p; app.player.yaw = was.yaw; app.player.pitch = was.pitch; app.player.god = was.god; }
   app.expTarget = world.exposure; app.lib.exposure.value = world.exposure;
+  app.builtWith = { lightTexel: settings.lightTexel, texSize: settings.texSize };
   say(0.92, 'compiling shaders');
   app.player.update(0, app.input);
+  syncSun(app);
   await app.renderer.compileAsync(app.scene, app.cam);
   if (!app.offscreen) app.renderer.render(app.scene, app.cam);
   say(0.97, 'first light');
   light.update();
-  loadEl.style.display = 'none';
+  loadEl.style.display = 'none'; app.loading = false;
 }
 
-function skyTexture(world: World): THREE.DataTexture {
+/** the shadow level in force: the settings', or ?shadows=N (QA renders on a software rasteriser) */
+const shadowLevel = () => (Q.has('shadows') ? Number(Q.get('shadows')) : settings.shadows);
+/** the sun is a light of its own when there is a sun, the level has a sky and shadows are on */
+function sunDrawn(app: App): boolean { return shadowLevel() > 0 && !Q.has('lmsun') && !!app.world?.sky; }
+
+/** the sun as a directional light with cascaded shadow maps, at the quality the settings ask for (rebuilt when they change) */
+function setupSun(app: App) {
+  if (app.sun) { app.scene.remove(app.sun, app.sun.target); app.sun.shadow?.dispose(); app.sun = undefined; }
+  app.shadowsAt = shadowLevel();
+  const sky = app.world?.sky; if (!sky || !sunDrawn(app) || sky.sunDir[1] <= -0.05) return;
+  const q = SHADOWS[shadowLevel()]!;
+  const E = sky.sunE, lum = 0.2126 * E[0] + 0.7152 * E[1] + 0.0722 * E[2];
+  const L = new THREE.DirectionalLight(new THREE.Color(E[0] / lum, E[1] / lum, E[2] / lum), 0);
+  L.position.set(sky.sunDir[0] * 2000, sky.sunDir[1] * 2000, sky.sunDir[2] * 2000); L.target.position.set(0, 0, 0);
+  L.castShadow = true; L.shadow.mapSize.set(q.size, q.size);
+  L.shadow.bias = -0.00015; L.shadow.normalBias = 0.025; L.shadow.radius = 1.5;   // the sun is 1/2 degree across: soft at the edge
+  L.shadow.camera.near = 1; L.shadow.camera.far = 6000;
+  const csm = new CSMShadowNode(L, { cascades: q.cascades, maxFar: 1600, mode: 'practical', lightMargin: 600 });
+  csm.fade = true;
+  L.shadow.shadowNode = csm;
+  app.scene.add(L, L.target); app.sun = L; app.sunLum = lum;
+}
+/** the exposure meter renders the whole view again (shadow maps included): four times a second is enough for the eye's adaptation
+ *  (once a second on the QA's software rasteriser) */
+let meterAt = 0;
+function meterDue(app: App): boolean { const t = performance.now(); if (t - meterAt < (app.offscreen ? 1000 : 250)) return false; meterAt = t; return true; }
+/** the sun light follows the exposure (everything else carries it in its material) */
+function syncSun(app: App, ex = app.lib.exposure.value as number) { if (app.sun) app.sun.intensity = app.sunLum * ex; }
+
+/** the settings a level reload would change, against what the loaded level was built with */
+function pendingReload(app: App): string[] | null {
+  if (!app.world || !app.builtWith) return null;
+  const p: string[] = [];
+  if (app.builtWith.lightTexel !== settings.lightTexel) p.push('light detail');
+  if (app.builtWith.texSize !== settings.texSize) p.push('texture quality');
+  return p;
+}
+/** Apply: reload the loaded level in place (the page and the engines stay), keeping the view */
+async function reloadLevel(app: App) {
+  if (!app.world || app.loading) return;
+  const st = app.state; app.menu?.hide();
+  await loadScene(app, app.sceneName as 'lab' | 'site', true);
+  if (st === 'play') play(app); else if (st === 'pause') { app.state = 'pause'; app.menu?.showPause(); applyUi(app); } else { app.state = 'menu'; app.menu?.showMain(); applyUi(app); }
+}
+/** Explore: load the site if it is not loaded (or was built with other settings), then walk from the spawn */
+async function explore(app: App) {
+  if (app.loading) return;
+  if (!app.world || app.sceneName !== app.want || (pendingReload(app) ?? []).length) { app.menu?.hide(); await loadScene(app, app.want); }
+  else app.player = new Player(app.world, app.cam);
+  play(app);
+}
+/** before a level is loaded: the morning sky over level ground, for the menu to turn in */
+function showBackdrop(app: App) {
+  const sky = makeSky(), fake = { sky } as unknown as World;
+  app.lib.skyTex = skyTexture(fake, app);
+  const g = new THREE.Group();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.frustumCulled = false; g.add(dome);
+  app.scene.add(g); app.backdrop = g;
+  app.expTarget = 0.0006; app.lib.exposure.value = 0.0006;
+}
+
+function skyTexture(world: World, app: App): THREE.DataTexture {
   const s = world.sky!, W = s.skyW, H = s.skyH, d = new Float32Array(W * H * 4);
   // the tracer's rows run zenith -> nadir; three's equirect v runs nadir -> zenith
   for (let y = 0; y < H; y++) d.set(s.sky.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);
   const h = new Uint16Array(d.length); for (let i = 0; i < d.length; i++) h[i] = THREE.DataUtils.toHalfFloat(Math.min(d[i], 65000));
   const t = new THREE.DataTexture(h, W, H, THREE.RGBAFormat, THREE.HalfFloatType);
-  t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
+  app.lib.skyLod.value = Math.log2(W);
+  // the sky's irradiance on open level ground (the zenith half: rows run zenith -> nadir), the reference for sky-reflection occlusion
+  let Eh = 0;
+  for (let y = 0; y < H / 2; y++) {
+    const th = (y + 0.5) / H * Math.PI, dw = (Math.PI / H) * (2 * Math.PI / W) * Math.sin(th), c = Math.cos(th);
+    for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; Eh += (0.2126 * s.sky[i] + 0.7152 * s.sky[i + 1] + 0.0722 * s.sky[i + 2]) * c * dw; }
+  }
+  app.lib.skyRef.value = Math.max(1e-3, Eh);
   return t;
 }
 
@@ -181,6 +284,10 @@ function applySettings(app: App) {
   if (!Q.has('fixedexp')) app.autoExp = settings.autoExposure;
   app.expBias = settings.exposureBias;
   applyLayers(app); applyUi(app);
+  // the sun's shadows change live; switching them off or on moves the sun between the renderer and the lightmap: a level reload
+  if (app.world && !app.loading && shadowLevel() !== app.shadowsAt) {
+    if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app); else setupSun(app);
+  }
 }
 /** the main menu's panorama: the camera circles the site (once in about five minutes), looking in at the two towers */
 function orbit(app: App, dt: number) {
@@ -191,11 +298,21 @@ function orbit(app: App, dt: number) {
 }
 
 function frame(app: App, dt: number) {
+  if (app.loading) return;   // the loading screen is up
+  if (!app.world && app.backdrop) {   // the main menu before any level: the sky turning
+    orbit(app, dt); app.frames++;
+    if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
+    const target = app.expTarget * Math.pow(2, app.expBias), cur = app.lib.exposure.value as number;
+    app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
+    if (!app.offscreen) app.renderer.render(app.scene, app.cam);
+    app.input.endFrame(); return;
+  }
   const { input, player, light, world } = app; if (!player || !light || !world) return;
+  syncSun(app);
   if (app.state !== 'play') {   // a menu is up: the view circles (main) or holds (pause); the light keeps settling
     if (app.state === 'menu') orbit(app, dt);
     light.update(); app.frames++;
-    if (app.autoExp && app.frames % 8 === 0 && !app.metering) void meter(app);
+    if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
     const target = app.expTarget * Math.pow(2, app.expBias), cur = app.lib.exposure.value as number;
     app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
     if (!app.offscreen) app.renderer.render(app.scene, app.cam);
@@ -225,7 +342,7 @@ function frame(app: App, dt: number) {
   }
   light.update();
   app.frames++;
-  if (app.autoExp && app.frames % 8 === 0 && !app.metering) void meter(app);
+  if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
   const target = app.expTarget * Math.pow(2, app.expBias), cur = app.lib.exposure.value as number;
   app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
   if (!app.offscreen) app.renderer.render(app.scene, app.cam);
@@ -238,7 +355,7 @@ async function meter(app: App) {
   app.metering = true;
   try {
     const r = app.renderer, ex = app.lib.exposure, keep = ex.value as number;
-    ex.value = 1; r.setRenderTarget(app.meterRT); r.render(app.scene, app.cam); r.setRenderTarget(null); ex.value = keep;
+    ex.value = 1; syncSun(app, 1); r.setRenderTarget(app.meterRT); r.render(app.scene, app.cam); r.setRenderTarget(null); ex.value = keep; syncSun(app, keep);
     const px = await r.readRenderTargetPixelsAsync(app.meterRT, 0, 0, 48, 27) as Uint16Array;
     let s = 0, n = 0;
     for (let i = 0; i < px.length; i += 4) {
@@ -298,10 +415,12 @@ async function snapshot(app: App, W: number, H: number): Promise<string> {
 
 function qaHook(app: App) {
   return {
-    get ready() { return !!app.light?.ready; },
+    get ready() { return !!app.light?.ready && !app.loading; },
+    get booted() { return true; },
+    get loading() { return app.loading; },
     get scene() { return app.sceneName; },
     get gpu() { return app.gpu; },
-    stats: () => ({ ...app.light!.stats, draw: app.built!.drawCalls, tris: app.built!.tris, exposure: app.lib.exposure.value, fps: app.fps, texel: app.ls!.atlas.texel, solids: app.world!.solids.length, emitters: app.world!.emitters.length }),
+    stats: () => ({ sun: app.sun ? { I: app.sun.intensity, lum: app.sunLum, cast: app.sun.castShadow, map: app.sun.shadow.mapSize.x } : null, shadowsSetting: settings.shadows, ...app.light!.stats, draw: app.built!.drawCalls, tris: app.built!.tris, exposure: app.lib.exposure.value, fps: app.fps, texel: app.ls!.atlas.texel, solids: app.world!.solids.length, emitters: app.world!.emitters.length }),
     sweeps: () => app.light!.sweeps(),
     setCircuit: (c: string, on: boolean) => app.world!.setCircuit(c, on),
     door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d); app.world!.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw); },

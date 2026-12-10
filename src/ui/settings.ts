@@ -4,9 +4,11 @@ import { LAYERS, layerOfSystem, type Layer, type System } from '../world/layers'
 
 export interface Settings {
   // graphics
+  preset: Preset;             // v2.0.24: the quality preset these values came from ('custom' once one is changed by hand)
   renderScale: number;        // fraction of the device's pixel ratio (live)
-  lightTexel: number;         // ft per light texel: the traced light and its shadows (applies when the world reloads)
-  texSize: number;            // generated surface textures, px (applies on restart)
+  shadows: number;            // the sun's shadow maps: 0 off (the sun from the traced lightmap), 1 low .. 4 ultra (live)
+  lightTexel: number;         // ft per light texel: the traced light (applies when the level reloads: Apply)
+  texSize: number;            // generated surface textures, px (applies when the level reloads: Apply)
   fov: number;                // degrees, vertical (live)
   fullscreen: boolean;        // live (needs a click)
   autoExposure: boolean; exposureBias: number;   // live
@@ -20,14 +22,26 @@ export interface Settings {
   working: Record<System, boolean>;
 }
 
+export type Preset = 'low' | 'medium' | 'high' | 'ultra' | 'custom';
+/** the quality presets (v2.0.24): every level above the old ones (the old High: 1024 px textures, light only from the lightmap) */
+export const PRESETS: Record<Exclude<Preset, 'custom'>, Pick<Settings, 'renderScale' | 'shadows' | 'lightTexel' | 'texSize'>> = {
+  low: { renderScale: 0.75, shadows: 1, lightTexel: 0.5, texSize: 1024 },
+  medium: { renderScale: 1, shadows: 2, lightTexel: 0.5, texSize: 2048 },
+  high: { renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048 },
+  ultra: { renderScale: 1, shadows: 4, lightTexel: 0.125, texSize: 4096 },
+};
+/** shadow map size and cascades per level */
+export const SHADOWS = [null, { size: 1024, cascades: 2 }, { size: 2048, cascades: 3 }, { size: 2048, cascades: 4 }, { size: 4096, cascades: 4 }] as const;
+export function applyPreset(p: Exclude<Preset, 'custom'>) { Object.assign(settings, PRESETS[p]); settings.preset = p; changed(); }
+
 export const DEFAULTS: Settings = {
-  renderScale: 1, lightTexel: 0.25, texSize: 1024, fov: 62, fullscreen: false, autoExposure: true, exposureBias: 0, showInfo: true,
+  preset: 'high', renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048, fov: 62, fullscreen: false, autoExposure: true, exposureBias: 0, showInfo: true,
   vol: { master: 0.8, player: 0.8, environment: 0.8, building: 0.8, experience: 0.8 },
   sensitivity: 1, invertY: false,
   visible: { structural: true, architectural: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
   working: { elevators: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
 };
-const KEY = 'wtc.settings.v1';
+const KEY = 'wtc.settings.v2';   // v2.0.24: new quality levels (the v1 values were the old, lower ones)
 
 function load(): Settings {
   const s: Settings = JSON.parse(JSON.stringify(DEFAULTS));
