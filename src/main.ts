@@ -44,7 +44,7 @@ interface App {
   /** v2.0.26: the temporal AA / upscaling pipeline (null: plain rendering); the render scale it was built at */
   post?: THREE.RenderPipeline; postScale?: number; taa?: boolean;
   /** v2.0.27: measurements (frame times, GPU time, counts) and the benchmark run, when one is going */
-  diag: Diag; bench?: { i: number; t: number; rows: BenchRow[]; phase: 'still' | 'moving'; cpu: Series; iv: Series; gpu: number[]; drawn: number; loops: number; t0: number };
+  diag: Diag; bench?: { i: number; t: number; ts?: number; rows: BenchRow[]; phase: 'still' | 'moving'; cpu: Series; iv: Series; gpu: number[]; drawn: number; loops: number; t0: number };
   loadMs?: Record<string, number>; settleT0?: number;
   /** the sun as a light (drawn with shadow maps): its irradiance per unit exposure (luminance) and colour */
   sun?: THREE.DirectionalLight; sunLum: number; shadowsAt: number;
@@ -312,7 +312,8 @@ function applySettings(app: App) {
   applyLayers(app); applyUi(app); settingsStamp++;
   // the sun's shadows change live; switching them off or on moves the sun between the renderer and the lightmap: a level reload
   if (app.world && !app.loading && shadowLevel() !== app.shadowsAt) {
-    if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app); else setupSun(app);
+    if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app);
+    else { setupSun(app); void app.renderer.compileAsync(app.scene, app.cam); }   // new cascades = new shaders: compile them all now, off the frame (a lazy compile stalled frames for seconds, v2.0.27 benchmark)
   }
 }
 function frame(app: App, dt: number) {
@@ -413,7 +414,7 @@ function benchStart(app: App) {
   app.bench = { i: 0, t: 0, rows: [], phase: 'still', cpu: new Series(100000), iv: new Series(100000), gpu: [], drawn: 0, loops: 0, t0: 0 };
 }
 function benchStep(app: App, dt: number) {
-  const b = app.bench!; b.t += dt; b.loops++;
+  void dt; const b = app.bench!, now = performance.now(); if (!b.ts) b.ts = now; b.t = (now - b.ts) / 1000; b.loops++;   // real time (v2.0.28)
   const S = BENCH_STOPS[b.i], N = BENCH_STOPS[(b.i + 1) % BENCH_STOPS.length];
   let pos = S[1], yaw = S[2], pitch = S[3];
   if (b.phase === 'moving') {
@@ -425,7 +426,7 @@ function benchStep(app: App, dt: number) {
   if (b.t >= (b.phase === 'still' ? BENCH_HOLD : BENCH_MOVE)) {
     const g = b.gpu.length ? b.gpu.reduce((a, c) => a + c, 0) / b.gpu.length : null, inf = { calls: app.diag.calls, triangles: app.diag.tris };
     b.rows.push({ stop: b.phase === 'still' ? S[0] : `-> ${N[0]}`, phase: b.phase, fps: b.drawn / b.t, p50: b.iv.pct(0.5), p95: b.iv.pct(0.95), p99: b.iv.pct(0.99), max: b.iv.max(), gpu: g, cpu: b.cpu.mean(), calls: inf.calls, tris: inf.triangles, drawnPct: b.loops ? (100 * b.drawn) / b.loops : 0 });
-    b.cpu.clear(); b.iv.clear(); b.gpu = []; b.drawn = 0; b.loops = 0; b.t = 0; b.t0 = 0;
+    b.cpu.clear(); b.iv.clear(); b.gpu = []; b.drawn = 0; b.loops = 0; b.t = 0; b.t0 = 0; b.ts = 0;
     if (b.phase === 'still') b.phase = 'moving';
     else { b.phase = 'still'; b.i++; if (b.i >= BENCH_STOPS.length) benchEnd(app); }
   }

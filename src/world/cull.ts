@@ -46,7 +46,8 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
   const step = o.step ?? 1 / 12, eps = o.eps ?? 2e-4;
   // everything that can cover a face: static, opaque solids; indexed on a 2-ft plan grid
   const occ = w.solids.filter(s => !s.dynamic && s.occluder && !s.glass);
-  const G = 2, grid = new Map<string, number[]>();
+  const G = 2, grid = new Map<number, number[]>();
+  const K = (x: number, z: number) => (x + 50000) * 100000 + (z + 50000);   // a numeric cell key (string keys were a third of the cull)
   const bbs = new Map<number, { min: V3; max: V3 }>(), aa = new Map<number, { min: V3; max: V3 } | null>();
   // the region the selected solids occupy: only it is indexed (the terrain's big cells would fill the whole site otherwise)
   const R0: V3 = [Infinity, Infinity, Infinity], R1: V3 = [-Infinity, -Infinity, -Infinity];
@@ -55,13 +56,13 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
     const b = solidAABB(s); bbs.set(s.id, b); aa.set(s.id, aaBox(s));
     if (b.max[0] < R0[0] || b.min[0] > R1[0] || b.max[2] < R0[2] || b.min[2] > R1[2] || b.max[1] < R0[1] || b.min[1] > R1[1]) return;
     for (let x = Math.floor(Math.max(b.min[0], R0[0]) / G); x <= Math.floor(Math.min(b.max[0], R1[0]) / G); x++) for (let z = Math.floor(Math.max(b.min[2], R0[2]) / G); z <= Math.floor(Math.min(b.max[2], R1[2]) / G); z++) {
-      const key = x + ',' + z; let L = grid.get(key); if (!L) grid.set(key, (L = [])); L.push(i);
+      const key = K(x, z); let L = grid.get(key); if (!L) grid.set(key, (L = [])); L.push(i);
     }
   });
   const near = (mn: V3, mx: V3, self: number): Solid[] => {
     const seen = new Set<number>(), out: Solid[] = [];
     for (let x = Math.floor(mn[0] / G); x <= Math.floor(mx[0] / G); x++) for (let z = Math.floor(mn[2] / G); z <= Math.floor(mx[2] / G); z++)
-      for (const i of grid.get(x + ',' + z) ?? []) {
+      for (const i of grid.get(K(x, z)) ?? []) {
         if (seen.has(i)) continue; seen.add(i);
         const s = occ[i]; if (s.id === self) continue;
         const b = bbs.get(s.id)!;
@@ -70,7 +71,26 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
       }
     return out;
   };
-  const inCav = (p: V3) => cavities.some(c => p[0] > c.min[0] && p[0] < c.max[0] && p[1] > c.min[1] && p[1] < c.max[1] && p[2] > c.min[2] && p[2] < c.max[2]);
+  // v2.0.28: the cavities on the same plan grid (a scan of every cavity for every test point was 95% of the site's build time)
+  const cgrid = new Map<number, number[]>();
+  cavities.forEach((c, i) => {
+    for (let x = Math.floor(c.min[0] / G); x <= Math.floor(c.max[0] / G); x++) for (let z = Math.floor(c.min[2] / G); z <= Math.floor(c.max[2] / G); z++) {
+      const key = K(x, z); let L = cgrid.get(key); if (!L) cgrid.set(key, (L = [])); L.push(i);
+    }
+  });
+  const inC = (c: Cavity, p: V3) => p[0] > c.min[0] && p[0] < c.max[0] && p[1] > c.min[1] && p[1] < c.max[1] && p[2] > c.min[2] && p[2] < c.max[2];
+  const inCav = (p: V3) => { for (const i of cgrid.get(K(Math.floor(p[0] / G), Math.floor(p[2] / G))) ?? []) if (inC(cavities[i], p)) return true; return false; };
+  /** the cavities whose box meets [mn, mx] */
+  const cavNear = (mn: V3, mx: V3): Cavity[] => {
+    const seen = new Set<number>(), out: Cavity[] = [];
+    for (let x = Math.floor(mn[0] / G); x <= Math.floor(mx[0] / G); x++) for (let z = Math.floor(mn[2] / G); z <= Math.floor(mx[2] / G); z++)
+      for (const i of cgrid.get(K(x, z)) ?? []) {
+        if (seen.has(i)) continue; seen.add(i); const c = cavities[i];
+        if (c.max[0] < mn[0] || c.min[0] > mx[0] || c.max[1] < mn[1] || c.min[1] > mx[1] || c.max[2] < mn[2] || c.min[2] > mx[2]) continue;
+        out.push(c);
+      }
+    return out;
+  };
   const toWorld = (s: Solid, l: V3): V3 => [s.c[0] + s.basis[0][0] * l[0] + s.basis[1][0] * l[1] + s.basis[2][0] * l[2],
     s.c[1] + s.basis[0][1] * l[0] + s.basis[1][1] * l[1] + s.basis[2][1] * l[2], s.c[2] + s.basis[0][2] * l[0] + s.basis[1][2] * l[1] + s.basis[2][2] * l[2]];
   let tested = 0, hidden = 0;
@@ -92,7 +112,7 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
         let rest: R[] = [[mn[ua] + 2 * eps, mn[va] + 2 * eps, mx[ua] - 2 * eps, mx[va] - 2 * eps]];
         const others: Solid[] = [];
         const cut = (b: { min: V3; max: V3 }) => { if (pv > b.min[ax] && pv < b.max[ax]) { const r: R = [b.min[ua], b.min[va], b.max[ua], b.max[va]]; rest = rest.flatMap(q => sub(q, r)); } };
-        for (const c of cavities) { cut(c); if (!rest.length) break; }
+        for (const c of cavNear(mn, mx)) { cut(c); if (!rest.length) break; }
         for (const t of cand) { if (!rest.length) break; const b = aa.get(t.id); if (b) cut(b); else others.push(t); }
         hid = rest.length === 0;
         if (!hid && others.length) {   // what is left: point by point against the leaning and cut solids

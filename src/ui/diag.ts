@@ -43,15 +43,21 @@ export class Diag {
   }
 }
 
-/** the benchmark's camera stops: [name, position, yaw, pitch] (site coordinates, ft; y = El - 302) */
-export const BENCH_STOPS: [string, [number, number, number], number, number][] = [
-  ['aerial, both towers', [330, 250, 470], 0.69, -0.52],
-  ['pit edge, looking at the towers', [-300, 60, 430], 2.16, -0.03],
-  ['El 350 spandrels, outside', [-70, 52, -128], 0.74, -0.18],
-  ['Floor 9 band, inside', [-60, 95, -70], 0.64, 0.14],
-  ['pit floor among the columns', [-40, -45, -150], 0.32, 0.47],
-  ['corner chamfer, outside', [-115, 104, -115], 0.79, -0.05],
+/** the benchmark's camera stops: [name, position, the point looked at] (site coordinates, ft; y = El - 302). v2.0.28: aimed at
+ *  points; v2.0.26/27 gave yaws by hand and several looked away from what they name (one at 3k triangles: open sky) */
+const STOPS: [string, [number, number, number], [number, number, number]][] = [
+  ['aerial, both towers', [330, 250, 470], [110, 10, 160]],
+  ['pit edge, looking at the towers', [-300, 60, 430], [110, 45, 150]],
+  ['El 350 spandrels, outside', [-70, 52, -128], [-92, 46, -103.6]],
+  ['Floor 9 band, inside', [-60, 95, -70], [-85, 100, -103.6]],
+  ['pit floor among the columns', [-40, -45, -150], [-60, 10, -103.6]],
+  ['corner chamfer, outside', [-115, 104, -115], [-100, 103, -100]],
 ];
+/** [name, position, yaw, pitch]: forward = (-sin yaw, ., -cos yaw) */
+export const BENCH_STOPS: [string, [number, number, number], number, number][] = STOPS.map(([n, p, t]) => {
+  const dx = t[0] - p[0], dy = t[1] - p[1], dz = t[2] - p[2];
+  return [n, p, Math.atan2(-dx, -dz), Math.atan2(dy, Math.hypot(dx, dz))];
+});
 export const BENCH_HOLD = 4, BENCH_MOVE = 3;   // seconds held still (measured as stationary) and moving to the next stop
 
 export interface BenchRow { stop: string; phase: 'still' | 'moving'; fps: number; p50: number; p95: number; p99: number; max: number; gpu: number | null; cpu: number; calls: number; tris: number; drawnPct: number }
