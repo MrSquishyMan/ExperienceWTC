@@ -1,11 +1,12 @@
 // 1 WTC rebuild — entry point.  Boots the renderer (WebGPU, falling back to WebGL2), the material library, the world, the traced
 // light engine (GPU compute, or worker threads on the processor), the player and the HUD.
 import * as THREE from 'three/webgpu';
-import { texture, renderOutput } from 'three/tsl';
+import { texture, renderOutput, pass, mrt, output, velocity } from 'three/tsl';
+import { taau } from 'three/examples/jsm/tsl/display/TAAUNode.js';
 import { MaterialLib } from './render/materials';
 import { buildMeshes, placeMesh, type Built } from './render/mesher';
 import { prepareLight, chartTexelAt, type LightScene } from './light/prepare';
-import { GpuLight, CpuLight, type LightEngine } from './light/engine';
+import { GpuLight, CpuLight, setSettleSweeps, type LightEngine } from './light/engine';
 import { setFlagMask, makeUni, dynFloats, writeDyn } from './light/engine_shared';
 import { CpuKernel, resolveCpu } from './light/kernel_cpu';
 import { Player } from './engine/player';
@@ -19,7 +20,8 @@ import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
 import type { V3 } from './core/math';
 import { Menu } from './ui/menu';
 import { settings, onSettings, changed as changedSettings, SHADOWS } from './ui/settings';
-import { CSMShadowNode } from 'three/examples/jsm/csm/CSMShadowNode.js';
+import { CachedCSMShadowNode } from './render/csm_cached';
+import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, type BenchRow } from './ui/diag';
 import { setSunDrawn } from './light/engine_shared';
 import type { Layer } from './world/layers';
 
@@ -39,6 +41,11 @@ interface App {
   freeMouse: boolean;
   /** v2.0.24: the level to load when Explore is chosen; what the loaded one was built with; loading now */
   want: 'lab' | 'site'; builtWith?: { lightTexel: number; texSize: number }; loading: boolean;
+  /** v2.0.26: the temporal AA / upscaling pipeline (null: plain rendering); the render scale it was built at */
+  post?: THREE.RenderPipeline; postScale?: number; taa?: boolean;
+  /** v2.0.27: measurements (frame times, GPU time, counts) and the benchmark run, when one is going */
+  diag: Diag; bench?: { i: number; t: number; rows: BenchRow[]; phase: 'still' | 'moving'; cpu: Series; iv: Series; gpu: number[]; drawn: number; loops: number; t0: number };
+  loadMs?: Record<string, number>; settleT0?: number;
   /** the sun as a light (drawn with shadow maps): its irradiance per unit exposure (luminance) and colour */
   sun?: THREE.DirectionalLight; sunLum: number; shadowsAt: number;
 }
@@ -60,7 +67,7 @@ async function boot() {
     const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (ad) requiredLimits = { maxStorageBufferBindingSize: Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 30) };
   }
-  const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: forceGL, powerPreference: 'high-performance', requiredLimits } as ConstructorParameters<typeof THREE.WebGPURenderer>[0]);
+  const renderer = new THREE.WebGPURenderer({ antialias: !settings.taa, trackTimestamp: true, forceWebGL: forceGL, powerPreference: 'high-performance', requiredLimits } as ConstructorParameters<typeof THREE.WebGPURenderer>[0]);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale); renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;   // the sun (v2.0.24)
@@ -77,7 +84,7 @@ async function boot() {
     renderer, gpu, lib, scene, cam, input: new Input(renderer.domElement), doors: [], sceneName: '',
     offscreen: Q.has('offscreen'),
     autoExp: !Q.has('fixedexp') && settings.autoExposure, expBias: settings.exposureBias, expTarget: 0.05, state: 'play', orbit: 0, freeMouse: false, meterRT: new THREE.RenderTarget(48, 27, { type: THREE.HalfFloatType, depthBuffer: true }), metering: false, frames: 0, fps: 0,
-    want: Q.get('scene') === 'lab' ? 'lab' : 'site', loading: false, sunLum: 0, shadowsAt: -1,
+    want: Q.get('scene') === 'lab' ? 'lab' : 'site', loading: false, sunLum: 0, shadowsAt: -1, diag: new Diag(),
   };
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
   // v2.0.24: opening the page starts the engines only (renderer, input, menus); a level loads when it is chosen (Explore). QA runs
@@ -105,9 +112,17 @@ async function boot() {
   applySettings(app);
   let last = performance.now(), fpsT = last, fpsN = 0;
   renderer.setAnimationLoop(() => {
-    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const now = performance.now();
+    // v2.0.26: nothing at all while the page is hidden, or unfocused outside the walk; the frame cap (the display's rate otherwise)
+    if (!app.offscreen && (document.hidden || (!document.hasFocus() && app.state !== 'play'))) return;
+    const cap = Q.has('fps') ? Number(Q.get('fps')) : settings.fpsCap;
+    if (cap > 0 && !app.offscreen && now - last < 1000 / cap - 2) return;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
     fpsN++; if (now - fpsT > 500) { app.fps = (fpsN * 1000) / (now - fpsT); fpsT = now; fpsN = 0; }
+    app.diag.loops++;
     frame(app, dt);
+    app.diag.cpu.add(performance.now() - now); app.bench?.cpu.add(performance.now() - now);
+    diagTick(app);
   });
   (window as unknown as { __WTC: unknown }).__WTC = qaHook(app);
 }
@@ -120,13 +135,15 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   if (app.sun) { app.sun.shadow?.dispose(); app.sun = undefined; }
   app.scene.clear();
   app.lib.clearMaterials();
+  const ms: Record<string, number> = {}; let tp = performance.now(); const lap = (k: string) => { const t = performance.now(); ms[k] = t - tp; tp = t; };
   // the surface textures: generated for this quality (kept while it stays the same)
   const texSize = Number(Q.get('tex') || (app.gpu ? settings.texSize : Math.min(1024, settings.texSize)));
-  if (app.lib.size !== texSize) {
+  const texNow = app.lib.size !== texSize;
+  if (texNow) {
     say(0.02, 'generating surface textures');
     await app.lib.load(texSize, Math.max(1, (navigator.hardwareConcurrency || 2) - 1), (f, l) => say(0.02 + f * 0.5, `texture (${texSize} px): ${l}`));
   }
-  say(0.55, `building the world: ${name}`);
+  lap(!texNow ? 'textures (kept)' : app.lib.hits ? `textures (${app.lib.hits} cached)` : 'textures'); say(0.55, `building the world: ${name}`);
   await new Promise(r => setTimeout(r, 0));
   let world: World; let doors: Door[] = [];
   if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite(); world = S.world; console.log('Site:', JSON.stringify(S.report)); }
@@ -137,7 +154,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   const ls = prepareLight(world, app.lib.lightProps(), app.gpu
     ? { texel, atlasW: 4096, maxChart: 1024, maxAtlasH: atlasRowsFor(app) }
     : { texel, atlasW: 2048, maxChart: 512, maxAtlasH: 4096 });
-  app.ls = ls;
+  app.ls = ls; lap('world + light prep');
   // the direct sun: drawn by the renderer with shadow maps unless shadows are off (then the lightmap carries it, as before)
   setSunDrawn(sunDrawn(app));
   say(0.72, `starting the light engine (${app.gpu ? 'GPU compute' : 'processor threads'})`);
@@ -148,7 +165,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   } else {
     const c = new CpuLight(ls, world, Math.max(1, (navigator.hardwareConcurrency || 2) - 1)); await c.init(); light = c;
   }
-  app.light = light;
+  app.light = light; lap('light engine');
   app.lib.lightTex = light.lightTex; app.lib.dirTex = light.dirTex;
   app.lib.skyTex = world.sky ? skyTexture(world, app) : null;
   say(0.85, 'building geometry');
@@ -158,13 +175,14 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
     const glass = /glass/.test(m.name), lens = m.name.startsWith('lens');
     m.castShadow = !glass && !lens; m.receiveShadow = !lens && !glass;
   });
-  app.built = built; app.scene.add(built.group); applyLayers(app);
+  app.built = built; app.scene.add(built.group); applyLayers(app); lap('geometry');
   if (world.sky) { const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.name = 'sky'; dome.frustumCulled = false; app.scene.add(dome); }
   setupSun(app);
   world.listeners.add(e => {
     if (e.kind === 'emitter' || e.kind === 'circuit') for (const em of world.emitters) { const l = built.lenses.get(em.id); if (l) l.state.value = em.on ? 1 : 0; }
     if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); }
   });
+  setDetailDist(app);
   app.player = new Player(world, app.cam);
   if (was) { app.player.p = was.p; app.player.yaw = was.yaw; app.player.pitch = was.pitch; app.player.god = was.god; }
   app.expTarget = world.exposure; app.lib.exposure.value = world.exposure;
@@ -174,7 +192,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   syncSun(app);
   await app.renderer.compileAsync(app.scene, app.cam);
   if (!app.offscreen) app.renderer.render(app.scene, app.cam);
-  say(0.97, 'first light');
+  lap('shaders'); app.loadMs = ms; app.settleT0 = performance.now(); say(0.97, 'first light');
   light.update();
   loadEl.style.display = 'none'; app.loading = false;
 }
@@ -196,7 +214,7 @@ function setupSun(app: App) {
   L.castShadow = true; L.shadow.mapSize.set(q.size, q.size);
   L.shadow.bias = -0.00015; L.shadow.normalBias = 0.025; L.shadow.radius = 1.5;   // the sun is 1/2 degree across: soft at the edge
   L.shadow.camera.near = 1; L.shadow.camera.far = 6000;
-  const csm = new CSMShadowNode(L, { cascades: q.cascades, maxFar: 1600, mode: 'practical', lightMargin: 600 });
+  const csm = new CachedCSMShadowNode(L, { cascades: q.cascades, maxFar: 1600, mode: 'practical', lightMargin: 600 });
   csm.fade = true;
   L.shadow.shadowNode = csm;
   app.scene.add(L, L.target); app.sun = L; app.sunLum = lum;
@@ -263,14 +281,35 @@ function applyUi(app: App) {
   if (!walking) help.style.display = 'none';
 }
 function applyLayers(app: App) {
-  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) o.visible = settings.visible[l] ?? true; });
+  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) { o.userData.layerOn = settings.visible[l] ?? true; o.visible = o.userData.layerOn; } });
+  detailAt = null;
+}
+/** v2.0.26: the small plates (under 1 1/2 ft) are drawn only within the detail distance: checked when the view has moved 4 ft */
+let detailAt: THREE.Vector3 | null = null;
+function setDetailDist(_app: App) { detailAt = null; }
+function updateDetail(app: App) {
+  const D = settings.detailDist, p = app.cam.position;
+  if (detailAt && detailAt.distanceTo(p) < 4) return;
+  detailAt = p.clone();
+  const sph = new THREE.Sphere();
+  for (const o of app.built?.group.children ?? []) {
+    if (!o.userData.detail) continue;
+    const m = o as THREE.Mesh; sph.copy(m.geometry.boundingSphere!);
+    o.visible = !!o.userData.layerOn && (D <= 0 || sph.center.distanceTo(p) - sph.radius < D);
+  }
 }
 function applySettings(app: App) {
-  app.renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale); app.renderer.setSize(innerWidth, innerHeight);
+  // with the temporal AA the canvas stays at full resolution and the scene renders at the scale, upsampled by TAAU; without it
+  // the canvas itself is scaled, as before
+  const taa = settings.taa && !Q.has('notaa');
+  app.renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * (taa ? 1 : settings.renderScale)); app.renderer.setSize(innerWidth, innerHeight);
+  if (taa !== !!app.post || (app.post && app.postScale !== settings.renderScale)) setupPost(app, taa);
+  setSettleSweeps(Q.has('settle') ? Number(Q.get('settle')) : app.offscreen ? 0 : settings.lightSettle);
+  setDetailDist(app);
   if (app.cam.fov !== settings.fov) { app.cam.fov = settings.fov; app.cam.updateProjectionMatrix(); }
   if (!Q.has('fixedexp')) app.autoExp = settings.autoExposure;
   app.expBias = settings.exposureBias;
-  applyLayers(app); applyUi(app);
+  applyLayers(app); applyUi(app); settingsStamp++;
   // the sun's shadows change live; switching them off or on moves the sun between the renderer and the lightmap: a level reload
   if (app.world && !app.loading && shadowLevel() !== app.shadowsAt) {
     if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app); else setupSun(app);
@@ -284,10 +323,7 @@ function frame(app: App, dt: number) {
   syncSun(app);
   if (app.state !== 'play') {   // the pause menu: the view holds; the light keeps settling
     light.update(); app.frames++;
-    if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
-    const target = app.expTarget * Math.pow(2, app.expBias), cur = app.lib.exposure.value as number;
-    app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
-    if (!app.offscreen) app.renderer.render(app.scene, app.cam);
+    present(app, dt);
     input.endFrame(); return;
   }
   const k = input.pressed;
@@ -307,20 +343,121 @@ function frame(app: App, dt: number) {
     const hit = player.pick(); const d = hit && app.doors.find(x => x.leaf.id === hit.solid.id);
     if (d) d.target = d.target > 0.5 ? 0 : 1;
   }
-  player.update(dt, input);
+  if (k.has('KeyB') && app.diag) { if (app.bench) benchEnd(app); else benchStart(app); }
+  if (app.bench) benchStep(app, dt); else player.update(dt, input);
   for (const d of app.doors) if (d.open !== d.target) {
     d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 0.9);
     placeDoor(d); world.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw);
   }
   light.update();
   app.frames++;
-  if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
-  const target = app.expTarget * Math.pow(2, app.expBias), cur = app.lib.exposure.value as number;
-  app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
-  if (!app.offscreen) app.renderer.render(app.scene, app.cam);
+  present(app, dt);
   input.endFrame();
   if (app.frames % 6 === 0 && settings.showInfo) drawHud(app);
 }
+
+/**
+ * Draw the frame, but only when something on screen can have changed (v2.0.26): the view moved, the light textures changed, a door
+ * or lamp changed, the exposure is still adapting, or a setting changed. A still view with settled light draws nothing: the last
+ * frame stays on the screen and the GPU rests.
+ */
+let lastKey = '', lastLight = -1, quietFrames = 0;
+function present(app: App, dt: number) {
+  const light = app.light!, m = app.cam.matrixWorld.elements, P = app.cam.projectionMatrix.elements;
+  updateDetail(app);
+  const key = `${m.map(x => x.toFixed(4)).join(',')}|${P[0].toFixed(4)},${P[5].toFixed(4)}|${app.doors.map(d => d.open.toFixed(3)).join(',')}|${settingsStamp}`;
+  const cur = app.lib.exposure.value as number, target = app.expTarget * Math.pow(2, app.expBias);
+  const adapting = Math.abs(target / cur - 1) > 0.002;
+  const busy = key !== lastKey || light.version !== lastLight || adapting;
+  if (busy) quietFrames = 0; else quietFrames++;
+  if (quietFrames > (app.post ? 12 : 1) && !app.offscreen && !app.bench) { app.diag.skipped++; return; }   // still: draw nothing (a few frames more first: the temporal AA settles)
+  lastKey = key; lastLight = light.version;
+  if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
+  app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
+  if (!app.offscreen) {
+    draw(app);
+    const t = performance.now(), inf = app.renderer.info.render;
+    app.diag.presented(t, inf.calls, inf.triangles);
+    if (app.bench) { if (app.bench.t0) app.bench.iv.add(t - app.bench.t0); app.bench.t0 = t; app.bench.drawn++; }
+  }
+}
+
+function diagLine(app: App): string {
+  const d = app.diag, f = (x: number, k = 1) => (isFinite(x) ? x.toFixed(k) : '-');
+  if (app.light?.stats.asleep && app.settleT0 && app.loadMs && app.loadMs.settle === undefined) app.loadMs.settle = performance.now() - app.settleT0;
+  const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+  return `${f(d.drawnFps, 0)} drawn/s (loop ${f(d.loopFps, 0)}, ${f(d.skippedPct, 0)}% idle) · ${f(d.interval.pct(0.5))}/${f(d.interval.pct(0.95))}/${f(d.interval.pct(0.99))} ms p50/95/99 · ` +
+    `GPU ${d.gpuMs === null ? 'n/a' : f(d.gpuMs, 2) + ' ms'} · CPU ${f(d.cpu.pct(0.5), 2)} ms · ${d.calls} calls ${(d.tris / 1000).toFixed(0)}k tris · ` +
+    `shadow cascades ${f(d.cascadesPerSec, 1)}/s${mem ? ` · heap ${(mem.usedJSHeapSize / 1048576).toFixed(0)} MB` : ''}\n        ` +
+    `load ${app.loadMs ? Object.entries(app.loadMs).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join(' · ') : '-'}  ·  B benchmark`;
+}
+/** twice a second: GPU time from the timestamp queries (when the device has them), the cascades redrawn, the rates */
+let gpuAt = 0, gpuDrawn = 0, gpuBusy = false;
+function diagTick(app: App) {
+  const t = performance.now(), d = app.diag;
+  const csm = app.sun?.shadow?.shadowNode as unknown as { redrawn?: number } | undefined;
+  if (csm?.redrawn) { d.cascades += csm.redrawn; csm.redrawn = 0; }
+  if (t - gpuAt > 500 && !gpuBusy && app.gpu) {
+    gpuAt = t; gpuBusy = true; const frames = d.drawnTotal - gpuDrawn; gpuDrawn = d.drawnTotal;
+    app.renderer.resolveTimestampsAsync(THREE.TimestampQuery.RENDER).then(ms => { if (typeof ms === 'number' && frames > 0) { d.gpu(ms, frames); app.bench?.gpu.push(ms / frames); } }).catch(() => undefined).finally(() => { gpuBusy = false; });
+  }
+  d.tick();
+}
+
+/** the benchmark: hold each stop still, then move to the next; each phase measured (B starts it, Esc ends it) */
+function benchStart(app: App) {
+  if (!app.player || app.sceneName !== 'site') return;
+  app.bench = { i: 0, t: 0, rows: [], phase: 'still', cpu: new Series(100000), iv: new Series(100000), gpu: [], drawn: 0, loops: 0, t0: 0 };
+}
+function benchStep(app: App, dt: number) {
+  const b = app.bench!; b.t += dt; b.loops++;
+  const S = BENCH_STOPS[b.i], N = BENCH_STOPS[(b.i + 1) % BENCH_STOPS.length];
+  let pos = S[1], yaw = S[2], pitch = S[3];
+  if (b.phase === 'moving') {
+    const f = Math.min(1, b.t / BENCH_MOVE), e = f * f * (3 - 2 * f);
+    pos = [S[1][0] + (N[1][0] - S[1][0]) * e, S[1][1] + (N[1][1] - S[1][1]) * e, S[1][2] + (N[1][2] - S[1][2]) * e];
+    let dy = N[2] - S[2]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw = S[2] + dy * e; pitch = S[3] + (N[3] - S[3]) * e;
+  }
+  app.cam.position.set(pos[0], pos[1], pos[2]); app.cam.rotation.set(pitch, yaw, 0, 'YXZ'); app.cam.updateMatrixWorld();
+  if (b.t >= (b.phase === 'still' ? BENCH_HOLD : BENCH_MOVE)) {
+    const g = b.gpu.length ? b.gpu.reduce((a, c) => a + c, 0) / b.gpu.length : null, inf = app.renderer.info.render;
+    b.rows.push({ stop: b.phase === 'still' ? S[0] : `-> ${N[0]}`, phase: b.phase, fps: b.drawn / b.t, p50: b.iv.pct(0.5), p95: b.iv.pct(0.95), p99: b.iv.pct(0.99), max: b.iv.max(), gpu: g, cpu: b.cpu.mean(), calls: inf.calls, tris: inf.triangles, drawnPct: b.loops ? (100 * b.drawn) / b.loops : 0 });
+    b.cpu.clear(); b.iv.clear(); b.gpu = []; b.drawn = 0; b.loops = 0; b.t = 0; b.t0 = 0;
+    if (b.phase === 'still') b.phase = 'moving';
+    else { b.phase = 'still'; b.i++; if (b.i >= BENCH_STOPS.length) benchEnd(app); }
+  }
+}
+function benchEnd(app: App) {
+  const b = app.bench; app.bench = undefined; if (!b || !b.rows.length) return;
+  const head = `1 WTC v${__VERSION__} benchmark · ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${innerWidth}x${innerHeight} @${devicePixelRatio} · preset ${settings.preset} (scale ${settings.renderScale}, shadows ${settings.shadows}, light ${settings.lightTexel} ft, tex ${settings.texSize}, cap ${settings.fpsCap || 'display'}, TAA ${settings.taa ? 'on' : 'off'})` +
+    (app.loadMs ? `\nload ms: ${Object.entries(app.loadMs).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')}` : '');
+  const txt = benchText(b.rows, head);
+  console.log(txt); console.log(JSON.stringify({ head, rows: b.rows }));
+  benchEl.textContent = txt + '\n\n(copied to the clipboard when allowed; also in the console as JSON) — click to close';
+  benchEl.style.display = 'block';
+  void navigator.clipboard?.writeText(txt).catch(() => undefined);
+  (window as unknown as { __WTC_BENCH?: unknown }).__WTC_BENCH = { head, rows: b.rows };
+}
+const benchEl = document.createElement('pre');
+benchEl.style.cssText = 'position:fixed;left:2%;top:6%;right:2%;max-height:86%;overflow:auto;margin:0;padding:14px;background:rgba(10,12,15,.92);color:#cfe3c0;font:12px/1.35 ui-monospace,monospace;z-index:30;display:none;white-space:pre';
+benchEl.onclick = () => { benchEl.style.display = 'none'; };
+document.body.appendChild(benchEl);
+/** draw a frame: through the temporal AA pipeline, or straight */
+function draw(app: App) { if (app.post) app.post.render(); else app.renderer.render(app.scene, app.cam); }
+/** the temporal anti-aliasing and upscaling pipeline (TAAU, three's): the scene at the render scale with its depth and motion,
+ *  jittered, accumulated over frames into a full-resolution image; it smooths the edges of thin plates and lets 75% look like 100% */
+function setupPost(app: App, on: boolean) {
+  if (app.post) { app.post.dispose(); app.post = undefined; }
+  if (!on) return;
+  const sp = pass(app.scene, app.cam);
+  sp.setMRT(mrt({ output, velocity }));
+  sp.setResolutionScale(settings.renderScale);
+  const rp = new THREE.RenderPipeline(app.renderer);
+  rp.outputNode = taau(sp.getTextureNode('output'), sp.getTextureNode('depth'), sp.getTextureNode('velocity'), app.cam);
+  app.post = rp; app.postScale = settings.renderScale;
+}
+/** bumped when a setting changes (anything may look different) */
+let settingsStamp = 0;
 
 /** Auto exposure (the eye adapting): meter the scene at exposure 1 in a tiny target, aim the log-average luminance at mid grey. */
 async function meter(app: App) {
@@ -352,16 +489,17 @@ function drawHud(app: App) {
   hud.textContent =
     `1 WTC · v${__VERSION__} · ${app.sceneName === 'lab' ? 'ENGINE TEST LAB (not part of the building)' : 'SITE'}\n` +
     `render  ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${app.fps.toFixed(0)} fps · ${app.built!.drawCalls} meshes, ${(app.built!.tris / 1000).toFixed(1)}k tris\n` +
-    `light   ${st.backend} · ${(st.texels / 1000).toFixed(0)}k texels ${st.atlas} · sweep ${st.sweeps} · ${st.ms.toFixed(1)} ms/batch\n` +
+    `light   ${st.backend} · ${(st.texels / 1000).toFixed(0)}k texels ${st.atlas} · sweep ${st.sweeps} · ${st.asleep ? 'settled: resting' : `${st.ms.toFixed(1)} ms/batch`}${app.post ? ' · TAAU' : ''}\n` +
     `        ${circ || 'no fixtures'}${app.world!.sky ? ' · sun + sky' : ''}\n` +
     `at      x ${p.x.toFixed(1)}  z ${p.z.toFixed(1)}  El ${fmtFt(el)}  (${floorName(fl)} level)${app.player!.god ? '  · GOD' : ''}\n` +
+    `frame   ${diagLine(app)}\n` +
     `exposure ${(Math.log2(app.lib.exposure.value as number)).toFixed(1)} EV${app.autoExp ? ' auto' : ' fixed'}${app.expBias ? ` ${app.expBias > 0 ? '+' : ''}${app.expBias}` : ''}  ·  H help`;
 }
 
 help.textContent = [
   'click        look (pointer lock)', 'W A S D      walk     Shift sprint   Ctrl crouch   Space jump',
   'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors)',
-  'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'H            this help',
+  'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'B            benchmark (fixed camera stops; the report is copied)', 'H            this help',
 ].join('\n');
 
 /** QA: render the view into a target, through three's own output transform (AgX, sRGB), and return it as a PNG data URL.

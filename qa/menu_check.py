@@ -49,6 +49,9 @@ async def menu_checks(check):
         e = await P.js('() => __WTC.menu()')
         check('menu: Explore starts the walk (menu away, info overlay shown); Esc brings up the pause menu',
               d['state'] == 'play' and d['mode'] == 'off' and hud != 'none' and e['state'] == 'pause' and e['mode'] == 'pause', f'{d["state"]}/{hud} -> {e["state"]}')
+        await asyncio.sleep(3)
+        errs = [l for l in P.logs if 'error' in l.lower() and 'favicon' not in l.lower()]
+        check('walk: frames drawn through the temporal AA without errors', not errs, '; '.join(errs)[:300])
         check('menu: no level is loaded until Explore; Explore loads it', loaded0 == '' and loaded1 == 'lab', f'{loaded0!r} -> {loaded1!r}')
         errs = [l for l in P.logs if 'pageerror' in l]
         check('menu: no page errors', not errs, '; '.join(errs)[:300])

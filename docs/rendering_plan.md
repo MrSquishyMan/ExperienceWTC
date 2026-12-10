@@ -1,0 +1,67 @@
+# Rendering plan (against docs/rendering_standard.md)
+
+Written 2026-12-10 (v2.0.27) after the user's brief. The brief's order of work: profiling, eliminating needless work, architecture,
+lighting correctness, materials, shadows, image reconstruction, environment. Each step is validated (measured on the user's
+machine with the benchmark, compared by screenshots from the same camera stops) before the next is built on it.
+
+## Where the engine stands (v2.0.27)
+
+Done in v2.0.26–27 (measured only in headless QA so far; the user's M5 Pro numbers are the baseline still to take):
+- measurement: frame-time distribution, CPU per frame, GPU per drawn frame (timestamp queries), draw calls, triangles, idle
+  share, shadow cascades redrawn per second, load phases (cold / cached), light settle time; the benchmark (B): six fixed stops,
+  held (stationary) and travelled (moving), reported as text and JSON;
+- needless work removed: the light engine rests once settled and wakes on a change; frame cap (default 60); no frame drawn when
+  nothing changed; nothing while hidden or unfocused; shadow cascades kept until the view moves or turns enough; textures cached
+  in the browser;
+- architecture, first part: 48 ft blocks per layer and material (culling for the view and for each shadow cascade), small plates
+  drawn within a distance; temporal AA with upscaling (TAAU).
+
+## Causes of what still looks wrong (from the code, to be confirmed by measurement)
+
+Lighting blotches. (1) The traced light is a per-texel running mean of one sample per sweep; after any change each texel keeps
+only its newest sample for 6 sweeps (`CapSchedule`), so the first seconds are single-sample noise; (2) there is no spatial
+denoising of the direct sky term or the first bounce, only a small Gaussian on the bounce gather; (3) settling is decided by a
+sweep count, not by the measured variance of the result, so "settled" can still be grainy (the brief: a converged solution is not
+necessarily a good one); (4) charts are capped at 1024 texels, so long faces (slurry wall, ground) get coarser texels than the
+setting; (5) light can cross chart edges through the dilation.
+
+Synthetic materials. The procedural generators add variation at every scale (fbm noise, worley cells, streaks, blooms) without
+physical measurement of the real surface's statistics; the base colours are estimates; every surface is a dielectric with F0 0.04
+and a roughness that wanders; there is no anisotropy, no clear-coat for paint, no metal (aluminium facade, galvanising) yet.
+
+Reflections. The only environment a surface reflects is the sky (occluded by a lightmap ratio): steel and concrete never reflect
+their surroundings, which is a large part of why they read as plastic.
+
+Shadows. Cascaded maps with a fixed PCF radius: no penumbra that widens with distance from the caster (the sun's 0.53 degree
+disc), no contact shadows for the small gaps between plates; cascade fitting is stable for still views (kept), but the bias is a
+single value.
+
+Environment. A physical sky model for the sun and sky radiance, AgX tone mapping, an averaging auto-exposure; no aerial perspective
+(the distant city and far tower faces are as contrasty as near ones), exposure not expressed as a camera (EV100).
+
+## The plan, in the brief's order
+
+1. Baseline (the user): run B on the M5 Pro at High and at Battery; keep the report. Every later step is compared to it.
+2. Needless work (remaining): the light engine's GPU time per batch measured with timestamp queries; a power budget mode that
+   lowers the batch size when the frame budget is tight; shader warm-up cached by the browser's pipeline cache (already per page).
+3. Architecture: a hierarchy over the 48 ft blocks (a BVH of blocks) with per-block simplified representations chosen by
+   screen-space error (far blocks: plates merged into their envelopes, small members dropped; the source geometry untouched);
+   GPU instancing for repeated members (bolts, splice plates, the typical floor panels when they come); occlusion culling from
+   the previous frame's depth for the core and floor plates; GPU-compressed textures (KTX2 / Basis) if the delivery format allows
+   (see the questions); a memory budget with mip residency.
+4. Lighting correctness: settle on measured variance (per chart region) rather than a sweep count; an edge-aware denoiser on the
+   lightmap in chart space guided by position and normal (a-trous, a few passes, run once when settled, not per frame); charts
+   split so no face is coarser than the setting; chart padding that stops leaks; the cached lightmap kept between visits
+   (versioned by the level's geometry hash) if the size allows.
+5. Materials: re-authored one by one from measured values (base colour in linear reflectance, roughness, F0 / metalness),
+   variation limited to what the real surface shows at each scale; photographic or scanned references where procedural noise
+   cannot reproduce the surface (see the questions); metals (aluminium facade, galvanised steel) and paint with a clear-coat lobe.
+6. Shadows: penumbra from the sun's angular size (PCSS-style blocker search on the near cascades), screen-space contact shadows
+   for the small gaps, per-cascade bias scaled to texel size, cascade blending kept.
+7. Reconstruction: the TAAU's history rejection checked on thin plates in motion (the benchmark's moving phases); specular
+   anti-aliasing (roughness widened by normal-map variance); anisotropic filtering at 16x (set); mip generation for every texture.
+8. Environment: local reflection probes (cube maps baked from the settled scene at a grid of points, re-baked only when the light
+   changes) so steel and concrete reflect their surroundings; aerial perspective from the sky model; exposure as a camera (EV100)
+   with a histogram meter.
+
+Each step ends with: the benchmark on the same stops, before/after screenshots at those stops, QA green, HANDOFF updated.

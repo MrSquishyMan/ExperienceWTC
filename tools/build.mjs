@@ -6,6 +6,9 @@ import path from 'node:path';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+import crypto from 'node:crypto';
+/** the texture generator's own version: textures cached in the browser are reused while texgen.ts and its noise stay the same */
+const texgenHash = crypto.createHash('sha1').update(['src/render/texgen.ts', 'src/render/noise.ts'].filter(f => fs.existsSync(path.join(root, f))).map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('')).digest('hex').slice(0, 12);
 const dev = process.argv.includes('--dev');
 
 const workerPlugin = {
@@ -22,7 +25,7 @@ const workerPlugin = {
 const t0 = Date.now();
 const r = await esbuild.build({
   entryPoints: [path.join(root, 'src/main.ts')], bundle: true, write: false, format: 'esm', target: 'es2022',
-  minify: !dev, sourcemap: false, plugins: [workerPlugin], define: { __VERSION__: JSON.stringify(pkg.version) }, logLevel: 'warning',
+  minify: !dev, sourcemap: false, plugins: [workerPlugin], define: { __VERSION__: JSON.stringify(pkg.version), __TEXGEN__: JSON.stringify(texgenHash) }, logLevel: 'warning',
 });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8')

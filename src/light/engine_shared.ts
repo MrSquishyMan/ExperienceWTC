@@ -67,4 +67,6 @@ export class CapSchedule {
   batch(used: number, count: number) { if (used === 0 && this.resetLeft > 0) this.resetLeft -= count; }
   /** a full sweep finished */
   sweep() { if (this.resetLeft <= 0) this.since++; }
+  /** v2.0.26: the light has settled: `n` sweeps of the long average since the last change (then the engine sleeps until the next) */
+  settled(n: number): boolean { return this.resetLeft <= 0 && this.since >= 6 + n; }
 }

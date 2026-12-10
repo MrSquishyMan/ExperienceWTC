@@ -9,6 +9,10 @@ export interface Settings {
   shadows: number;            // the sun's shadow maps: 0 off (the sun from the traced lightmap), 1 low .. 4 ultra (live)
   lightTexel: number;         // ft per light texel: the traced light (applies when the level reloads: Apply)
   texSize: number;            // generated surface textures, px (applies when the level reloads: Apply)
+  fpsCap: number;             // v2.0.26: frames a second at most (0: the display's own rate); live
+  lightSettle: number;        // sweeps of the long average before the light engine sleeps (0: never); live
+  taa: boolean;               // temporal anti-aliasing (smooths thin edges; lets resolution below 100% stay sharp); live
+  detailDist: number;         // ft: small plates (under 1 ft) drawn within this distance (0: always); live
   fov: number;                // degrees, vertical (live)
   fullscreen: boolean;        // live (needs a click)
   autoExposure: boolean; exposureBias: number;   // live
@@ -22,20 +26,22 @@ export interface Settings {
   working: Record<System, boolean>;
 }
 
-export type Preset = 'low' | 'medium' | 'high' | 'ultra' | 'custom';
+export type Preset = 'battery' | 'low' | 'medium' | 'high' | 'ultra' | 'custom';
 /** the quality presets (v2.0.24): every level above the old ones (the old High: 1024 px textures, light only from the lightmap) */
-export const PRESETS: Record<Exclude<Preset, 'custom'>, Pick<Settings, 'renderScale' | 'shadows' | 'lightTexel' | 'texSize'>> = {
-  low: { renderScale: 0.75, shadows: 1, lightTexel: 0.5, texSize: 1024 },
-  medium: { renderScale: 1, shadows: 2, lightTexel: 0.5, texSize: 2048 },
-  high: { renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048 },
-  ultra: { renderScale: 1, shadows: 4, lightTexel: 0.125, texSize: 4096 },
+export const PRESETS: Record<Exclude<Preset, 'custom'>, Pick<Settings, 'renderScale' | 'shadows' | 'lightTexel' | 'texSize' | 'fpsCap' | 'lightSettle' | 'taa' | 'detailDist'>> = {
+  // v2.0.26 Battery: High's look at lower cost for a laptop on its battery (30 fps, 75% resolution made up by the temporal AA)
+  battery: { renderScale: 0.75, shadows: 2, lightTexel: 0.5, texSize: 2048, fpsCap: 30, lightSettle: 128, taa: true, detailDist: 150 },
+  low: { renderScale: 0.75, shadows: 1, lightTexel: 0.5, texSize: 1024, fpsCap: 60, lightSettle: 64, taa: true, detailDist: 150 },
+  medium: { renderScale: 1, shadows: 2, lightTexel: 0.5, texSize: 2048, fpsCap: 60, lightSettle: 128, taa: true, detailDist: 250 },
+  high: { renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048, fpsCap: 60, lightSettle: 256, taa: true, detailDist: 400 },
+  ultra: { renderScale: 1, shadows: 4, lightTexel: 0.125, texSize: 4096, fpsCap: 0, lightSettle: 1024, taa: true, detailDist: 0 },
 };
 /** shadow map size and cascades per level */
 export const SHADOWS = [null, { size: 1024, cascades: 2 }, { size: 2048, cascades: 3 }, { size: 2048, cascades: 4 }, { size: 4096, cascades: 4 }] as const;
 export function applyPreset(p: Exclude<Preset, 'custom'>) { Object.assign(settings, PRESETS[p]); settings.preset = p; changed(); }
 
 export const DEFAULTS: Settings = {
-  preset: 'high', renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048, fov: 62, fullscreen: false, autoExposure: true, exposureBias: 0, showInfo: true,
+  preset: 'high', renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048, fpsCap: 60, lightSettle: 256, taa: true, detailDist: 400, fov: 62, fullscreen: false, autoExposure: true, exposureBias: 0, showInfo: true,
   vol: { master: 0.8, player: 0.8, environment: 0.8, building: 0.8, experience: 0.8 },
   sensitivity: 1, invertY: false,
   visible: { structural: true, architectural: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },

@@ -154,14 +154,18 @@ export class Menu {
   private graphics(body: HTMLElement) {
     const S = settings, redraw = () => this.options('graphics');
     const ch = (f: (s: Settings) => void, custom = true) => { f(S); if (custom) S.preset = 'custom'; changed(); redraw(); };
-    this.row(body, 'Quality preset', this.seg<Preset>([['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra', !this.h.gpu], ['custom', 'Custom', true]], S.preset,
-      v => { if (v !== 'custom') { applyPreset(v); redraw(); } }), 'sets the four below; Ultra needs WebGPU');
+    this.row(body, 'Quality preset', this.seg<Preset>([['battery', 'Battery'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra', !this.h.gpu], ['custom', 'Custom', true]], S.preset,
+      v => { if (v !== 'custom') { applyPreset(v); redraw(); } }), 'sets everything below but display and field of view. Battery: High\'s look for a laptop on battery (30 fps, 75% upscaled). Ultra needs WebGPU');
+    this.row(body, 'Frame rate limit', this.seg([[30, '30'], [60, '60'], [120, '120'], [0, 'Display']], S.fpsCap, v => ch(s => { s.fpsCap = v; })),
+      'frames a second at most (live). A still view draws nothing at all: the GPU rests until something moves or changes');
+    this.row(body, 'Temporal AA', this.seg([[true, 'On'], [false, 'Off']], S.taa, v => ch(s => { s.taa = v; })),
+      'smooths the edges of thin plates over several frames and rebuilds full resolution from the resolution below (live)');
     this.row(body, 'Display', this.seg([[false, 'Windowed'], [true, 'Fullscreen']], S.fullscreen, v => {
       if (v && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
       if (!v && document.fullscreenElement) void document.exitFullscreen?.();
       ch(s => { s.fullscreen = v; }, false);
     }));
-    this.row(body, 'Resolution', this.seg([[0.5, '50%'], [0.75, '75%'], [1, '100%']], S.renderScale, v => ch(s => { s.renderScale = v; })), 'of the screen\'s own resolution (live)');
+    this.row(body, 'Resolution', this.seg([[0.5, '50%'], [0.67, '67%'], [0.75, '75%'], [1, '100%']], S.renderScale, v => ch(s => { s.renderScale = v; })), 'the scene\'s resolution, of the screen\'s own (live); with temporal AA it is upscaled to full');
     this.row(body, 'Field of view', this.range(S.fov, 45, 95, 1, v => `${v}°`, v => { S.fov = v; changed(); }));
     this.row(body, 'Sun shadows', this.seg([[0, 'Off'], [1, 'Low'], [2, 'Medium'], [3, 'High'], [4, 'Ultra']], S.shadows, v => ch(s => { s.shadows = v; })),
       'the sun\'s direct light drawn with cascaded shadow maps: 1024 px x 2, 2048 x 3, 2048 x 4, 4096 x 4 (live). Off: the sun as the traced light has it, at its detail');
@@ -169,7 +173,10 @@ export class Menu {
       'the traced light (fixtures, sky, every bounce): a sample every 1 ft, 6", 3", 1 1/2". Applies with Apply. Higher takes longer to settle.' + (this.h.gpu ? '' : ' Without WebGPU the light runs on the processor: Medium at most.'));
     this.row(body, 'Texture quality', this.seg([[1024, 'Medium'], [2048, 'High'], [4096, 'Ultra']], S.texSize, v => ch(s => { s.texSize = v; })),
       'surface textures (colour, relief, roughness, cavity) generated at 1024, 2048 or 4096 px a tile. Applies with Apply; Ultra takes a while to generate');
-    this.row(body, 'Geometry detail', this.seg([['full', 'Full'], ['lod', 'Reduced', true]], 'full', () => undefined), 'every plate is modelled; there is no reduced level of detail yet');
+    this.row(body, 'Small plates', this.seg([[150, '150 ft'], [250, '250 ft'], [400, '400 ft'], [0, 'Always']], S.detailDist, v => ch(s => { s.detailDist = v; })),
+      'plates under 1 1/2 ft (stiffeners, splice plates, small pieces) drawn within this distance; beyond it they are under a pixel (live)');
+    this.row(body, 'Light settling', this.seg([[64, 'Fast'], [128, 'Medium'], [256, 'Fine'], [1024, 'Finest'], [0, 'Never stop']], S.lightSettle, v => ch(s => { s.lightSettle = v; })),
+      'how long the traced light refines before the engine stops and the GPU rests (it wakes when a door, a lamp or a setting changes). Finer: less grain, longer at work');
     const pend = this.h.pending();
     const ap = document.createElement('div');
     const b = document.createElement('button'); b.className = 'btn'; b.dataset.a = 'apply'; b.textContent = pend && pend.length ? 'Apply: reload the level' : 'Reload the level';

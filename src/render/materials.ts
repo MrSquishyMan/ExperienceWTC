@@ -11,6 +11,7 @@ import * as THREE from 'three/webgpu';
 import { fwidth, smoothstep, floor, mod, texture, uv, attribute, vec3, vec4, float, uniform, Fn, mix, clamp, max, min, dot, normalize, modelWorldMatrix, equirectUV, positionWorldDirection, cameraPosition, positionWorld, pow, sub, abs, reflect, sqrt, exp2, cameraViewMatrix, vec2 } from 'three/tsl';
 import type { V3 } from '../core/math';
 import { macroTex, type TexOut } from './texgen';
+import { texGet, texPut, texKey } from './tex_cache';
 import { MATS, type MatDef } from './mat_defs';
 import type { MatLight } from '../light/prepare';
 import texWorkerSrc from 'worker:./tex_worker.ts';
@@ -30,19 +31,25 @@ export class MaterialLib {
   readonly skyLod = uniform(0);
   private macro: THREE.DataTexture;
   size = 0;
+  /** textures read from the browser's cache at the last load (the rest were generated) */
+  hits = 0;
   constructor() { this.macro = mkTex(macroTex(256, 4242), 256, false); }
 
   /** generate every material's textures in worker threads */
   async load(size: number, threads: number, progress: (f: number, label: string) => void): Promise<void> {
     for (const t of this.tex.values()) { t.a.dispose(); t.n.dispose(); }
-    this.tex.clear(); this.clearMaterials(); this.size = size;
+    this.tex.clear(); this.clearMaterials(); this.size = size; this.hits = 0;
     const jobs = MATS.filter(m => m.kind);
     let done = 0, next = 0;
     const run = async () => {
       const w = startWorker(texWorkerSrc);
       while (next < jobs.length) {
-        const m = jobs[next++];
-        const out: TexOut = await new Promise((res, rej) => { w.onmessage = e => res(e.data); w.onerror = e => rej(new Error(e.message)); w.postMessage({ kind: m.kind, size, seed: hashStr(m.id) }); });
+        const m = jobs[next++], key = texKey(m.kind!, size, hashStr(m.id));
+        let out = await texGet(key); if (out) this.hits++;
+        if (!out) {
+          out = await new Promise<TexOut>((res, rej) => { w.onmessage = e => res(e.data); w.onerror = e => rej(new Error(e.message)); w.postMessage({ kind: m.kind, size, seed: hashStr(m.id) }); });
+          void texPut(key, out);
+        }
         this.tex.set(m.id, { a: mkTex(out.albedo, out.size, true), n: mkTex(out.normal, out.size, false), avg: out.avgLinear });
         progress(++done / jobs.length, m.label);
       }

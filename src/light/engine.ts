@@ -16,13 +16,19 @@ import { startWorker, type WorkerLike } from '../core/worker';
 /** first GPU batch (texels); then sized to ~6 ms of GPU time */
 const BATCH_START = 16384;
 
-export interface LightStats { backend: string; texels: number; sweeps: number; spp: number; batch: number; ms: number; atlas: string }
+export interface LightStats { backend: string; texels: number; sweeps: number; spp: number; batch: number; ms: number; atlas: string; asleep?: boolean }
+/** v2.0.26: sweeps of the long average after which the light engine stops tracing until something changes (a door, a circuit, a
+ *  setting); set from the settings ('Light settling'). 0: never sleeps (QA's GPU = CPU and over-time checks keep it going) */
+export let SETTLE_SWEEPS = 256;
+export function setSettleSweeps(n: number) { SETTLE_SWEEPS = n; }
 
 export interface LightEngine {
   readonly lightTex: THREE.Texture;
   readonly dirTex: THREE.Texture;
   readonly stats: LightStats;
   readonly ready: boolean;
+  /** counts landed updates of the light textures: the renderer redraws when it changes */
+  readonly version: number;
   update(): void;
   /** QA: the current irradiance of every texel (rgb, valid) */
   readIrr(): Promise<Float32Array>;
@@ -126,9 +132,13 @@ export class GpuLight implements LightEngine {
     return () => world.listeners.delete(fn);
   }
 
+  /** counts the resolves that have landed (the renderer redraws only when this or the view changed) */
+  version = 0;
   update(): void {
     if (!this.ready || this.busy) return;
     const dev = this.device, T = this.ls.counts.tex;
+    const sleep = SETTLE_SWEEPS > 0 && this.caps.settled(SETTLE_SWEEPS) && !this.dirtyDyn && !this.revalidate;
+    this.stats.asleep = sleep; if (sleep) return;
     if (this.dirtyDyn) { dev.queue.writeBuffer(this.B.dyn, 0, bs(this.dyn)); this.dirtyDyn = false; }
     if (this.revalidate) {
       this.revalidate = false;
@@ -147,7 +157,7 @@ export class GpuLight implements LightEngine {
     this.busy = true;
     const t0 = performance.now();
     dev.queue.onSubmittedWorkDone().then(() => {
-      this.busy = false;
+      this.busy = false; this.version++;
       const ms = performance.now() - t0; this.stats.ms = this.stats.ms * 0.8 + ms * 0.2;
       // keep each batch near 6 ms of GPU time
       if (ms < 4 && this.batch < T) this.batch = Math.min(T, Math.ceil(this.batch * 1.25));
@@ -261,17 +271,21 @@ export class CpuLight implements LightEngine {
       this.caps.batch(this.capUsed, this.ls.counts.tex); this.sweepCount++; this.caps.sweep();
       this.stats.sweeps = this.sweepCount; this.stats.spp = Math.min(this.caps.value, this.sweepCount);
       const now = performance.now();
-      if (now - this.lastUpload > 250 || this.sweepCount < 8) { this.upload(); this.lastUpload = now; }
+      if (now - this.lastUpload > 250 || this.sweepCount < 8) { this.upload(); this.lastUpload = now; this.uploadOwed = false; } else this.uploadOwed = true;
     }
   }
+  private uploadOwed = false;
   private upload() {
     const L = this.outL, h = this.half;
     for (let i = 0; i < L.length; i++) h[i] = THREE.DataUtils.toHalfFloat(L[i]);
-    this.lightTex.needsUpdate = true; this.dirTex.needsUpdate = true;
+    this.lightTex.needsUpdate = true; this.dirTex.needsUpdate = true; this.version++;
   }
 
+  version = 0;
   update(): void {
     if (!this.ready || this.pending > 0) return;
+    const sleep = SETTLE_SWEEPS > 0 && this.caps.settled(SETTLE_SWEEPS) && !this.moved;
+    this.stats.asleep = sleep; if (sleep) { if (this.lastUpload >= 0 && this.uploadOwed) { this.upload(); this.uploadOwed = false; } return; }
     this.frame++; this.pending = this.workers.length;
     const moved = this.moved; this.moved = false;
     if (moved) { const [a, b] = this.ls.dynTex; for (let t = a; t < b; t++) this.K.validate(t); }

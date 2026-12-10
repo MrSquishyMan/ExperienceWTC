@@ -91,6 +91,9 @@ function toGeo(B: Buf): THREE.BufferGeometry {
   return g;
 }
 
+/** the size of the site's blocks (ft) and of the plates counted as detail (largest dimension, ft) */
+export const CHUNK = 48, DETAIL = 1.5;
+
 export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Built {
   const group = new THREE.Group(); group.name = world.name;
   const byMat = new Map<string, Buf>(); const dynamic = new Map<number, THREE.Mesh>(); const lenses = new Map<number, { mesh: THREE.Mesh; state: { value: number } }>();
@@ -103,14 +106,17 @@ export function buildMeshes(world: World, ls: LightScene, lib: MaterialLib): Bui
       const m = new THREE.Mesh(toGeo(B), lib.surface(s.mat)); placeMesh(m, s); m.name = 'dyn' + s.id; m.userData.layer = layerOf(s.tag);
       dynamic.set(s.id, m); group.add(m); tris += B.idx.length / 3; continue;
     }
-    const key = layerOf(s.tag) + '|' + s.mat;   // one mesh per layer and material: the menu shows and hides layers
+    // one mesh per layer, material, block of the site (CHUNK ft each way: what is off-screen, or outside a shadow cascade, is
+    // skipped whole) and size class: plates under DETAIL ft every way are drawn only within the detail distance (v2.0.26)
+    const det = Math.max(s.h[0], s.h[1], s.h[2]) * 2 < DETAIL;
+    const key = `${layerOf(s.tag)}|${s.mat}|${Math.floor(s.c[0] / CHUNK)},${Math.floor(s.c[1] / CHUNK)},${Math.floor(s.c[2] / CHUNK)}|${det ? 'd' : ''}`;
     let B = byMat.get(key); if (!B) byMat.set(key, (B = newBuf()));
     for (let k = 0; k < 6; k++) if ((s.faces >> k) & 1) addFace(B, s, k, ls, scale, true);
     for (let j = 0; j < s.cuts.length; j++) if ((s.faces >> (6 + j)) & 1) addFace(B, s, 6 + j, ls, scale, true);
   }
   for (const [key, B] of byMat) {
-    const [layer, mat] = key.split('|');
-    const m = new THREE.Mesh(toGeo(B), lib.surface(mat)); m.name = 'static:' + mat; m.userData.layer = layer;
+    const [layer, mat, , det] = key.split('|');
+    const m = new THREE.Mesh(toGeo(B), lib.surface(mat)); m.name = 'static:' + mat; m.userData.layer = layer; m.userData.detail = det === 'd';
     if (lib.defs.get(mat)?.glass) m.renderOrder = 10;
     group.add(m); tris += B.idx.length / 3;
   }

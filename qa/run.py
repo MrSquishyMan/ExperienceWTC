@@ -7,7 +7,7 @@
   4. the menus (main, options, layer rules, Explore, pause)                              qa/menu_check.py
   5. reference views (screenshots) -> qa/out/
 """
-import asyncio, json, os, subprocess, sys, time
+import asyncio, time, json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from harness import ROOT, open_build, snapshot
 from menu_check import menu_checks
@@ -102,6 +102,22 @@ async def shots():
         await asyncio.sleep(2); print('      ', await P.shot('lab_webgl_fallback'))
         check('WebGL2 fallback: CPU light engine runs and the canvas draws', 'CPU' in (await P.js('() => __WTC.stats()'))['backend'])
 
+async def rest_checks():
+    # v2.0.26: the light engine stops once settled and wakes when something changes
+    async with open_build('?scene=lab&offscreen&nosky&fixedexp&texel=1&settle=4', size=(320, 180)) as P:
+        await P.wait_ready()
+        t0 = time.time(); st = {}
+        while time.time() - t0 < 600:
+            st = await P.js('() => __WTC.stats()')
+            if st.get('asleep'): break
+            await asyncio.sleep(1)
+        s1 = st.get('sweeps'); await asyncio.sleep(4); s2 = (await P.js('() => __WTC.stats()'))['sweeps']
+        check('rest: the light engine settles and stops (no sweeps while resting)', bool(st.get('asleep')) and s1 == s2, f'asleep {st.get("asleep")}, sweeps {s1} -> {s2}')
+        await P.js('() => __WTC.setCircuit("LAB-A", false)')
+        await asyncio.sleep(3)
+        st3 = await P.js('() => __WTC.stats()')
+        check('rest: a change (a circuit switched) wakes it', st3['sweeps'] > s2, f'sweeps {s2} -> {st3["sweeps"]}, asleep {st3.get("asleep")}')
+
 def main():
     t0 = time.time()
     r = subprocess.run(['node', 'tools/test.mjs'], cwd=ROOT, capture_output=True, text=True)
@@ -110,6 +126,7 @@ def main():
     check('build: one self-contained HTML', r.returncode == 0, r.stdout.strip())
     asyncio.run(gpu_checks())
     asyncio.run(menu_checks(check))
+    asyncio.run(rest_checks())
     if not QUICK: asyncio.run(agreement())
     if SHOTS: asyncio.run(shots())
     bad = [r for r in results if not r[1]]

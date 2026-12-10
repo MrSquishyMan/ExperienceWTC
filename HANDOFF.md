@@ -323,11 +323,45 @@ The user (v2.0.24 on a laptop, 120 fps): the world flickered white about once a 
   pause menu still shows the held view.
 - Soil: cobbles and pebbles sparser (the fill read as camouflage).
 
+### 6r. Lighter on the hardware, the same picture or better (v2.0.26)
+
+The user: keep (or raise) the quality while cutting the heat and the hardware needed, before the structure grows (the next rounds
+are the tipping point). Done:
+- **The light engine rests** once settled: after `lightSettle` sweeps of the long average (`CapSchedule.settled`, both engines) it
+  stops tracing until something changes (a door, a circuit, a moved solid: the world events that already reset its averages).
+  `SETTLE_SWEEPS` (engine.ts) from the settings ("Light settling": 64 / 128 / 256 / 1024 / never); QA runs (`?offscreen`) never
+  rest unless `?settle=N` (the agreement checks need the engine running). Each engine counts `version` (landed updates).
+- **A frame rate limit** (30 / 60 / 120 / the display's; default 60) and **no frame when nothing changed** (`present()`: the view,
+  the doors, the light's `version`, the exposure still adapting and the settings make the key; a still view draws nothing and the
+  last frame stays up). Nothing at all while the page is hidden or unfocused outside the walk.
+- **Blocks**: static meshes are split by layer, material, 48 ft block (`CHUNK`, mesher.ts) and size: whole blocks off-screen or
+  outside a shadow cascade are skipped. **Small plates** (under 1 1/2 ft every way, `DETAIL`) are drawn within the "Small plates"
+  distance (150 / 250 / 400 ft / always), checked when the view has moved 4 ft.
+- **Shadow maps kept** (`CachedCSMShadowNode`, render/csm_cached.ts): a cascade is refitted and redrawn only when the view has moved
+  0.75 x 3^i ft or turned 2.5 degrees since its last fit; one not due keeps its placement with its map.
+- **Temporal AA with upscaling** (three's TAAU through a `RenderPipeline`): the scene at the resolution setting (67 / 75 / 100 %),
+  jittered and accumulated into a full-resolution image; smooths thin plates' edges. QA snapshots and the meter render straight.
+- **Textures kept in the browser** (IndexedDB, render/tex_cache.ts), keyed by a hash of texgen.ts made at build time
+  (`__TEXGEN__`): a later load reads them instead of generating them. Not GPU-compressed (no encoder in the page; the noted next
+  step if graphics memory becomes the limit, with the 4096 set at about 1.4 GB).
+- **Presets** carry all of it; a **Battery** preset (High's look: 30 fps, 75 % upscaled, shadows Medium, light 6", rests sooner).
+- Not done: simplified far versions of whole blocks (impostors / merged LODs) — to be built with the towers' structure, when
+  there is distance enough for them to matter. QA: "rest" checks (settles and stops; a circuit wakes it) and "no console errors
+  through the temporal AA" in the menu check.
+- **The user's rendering standard** arrived mid-round (Improve_Rendering_Prompt.pdf): kept as **docs/rendering_standard.md**,
+  the standard every rendering change is judged against, with **docs/rendering_plan.md** (the causes found in the code and the
+  plan in the brief's order). Its first step, measurement, is in this round: `src/ui/diag.ts` — frame-time distribution (p50 /
+  95 / 99 between presented frames), CPU per frame, GPU per drawn frame (WebGPU timestamp queries: `trackTimestamp`), calls,
+  triangles, idle share, shadow cascades redrawn per second, load phases (cold / cached textures) and light settle time, all on
+  the info overlay's "frame" lines; **B** runs the benchmark (six fixed stops, held then travelled, each measured; the report is
+  shown, copied, logged as JSON and left in `__WTC_BENCH`). MSAA is off when TAA is on (TAAU needs it off; changing TAA later
+  takes a page reload for MSAA to come back).
+
 ---
 
 ## 7. Queue
 
-1. **The user reviews v2.0.25** (the flicker fixed, the menu still: §6q) and v2.0.24 (quality: §6p) and v2.0.23 (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove). **Next conversation (the user): the foundations, then the rest of the towers' structure.** Earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
+1. **The user runs the benchmark (B) on the M5 Pro at High and at Battery and sends the report: the baseline for docs/rendering_plan.md.** Then the plan's steps in order (the next rendering round starts at step 2–4). The user reviews v2.0.26 (lighter on the hardware: §6r), v2.0.25 (the flicker fixed, the menu still: §6q) and v2.0.24 (quality: §6p) and v2.0.23 (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove). **Next conversation (the user): the foundations, then the rest of the towers' structure.** Earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
 1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
 2. *(done v2.0.21)* the steel trees (Drawing Book 2) with the El 318 – 363 wall, and the core to Floor 9, both towers.
 3. The slurry wall's raised parts, as the user marks them.
@@ -369,3 +403,4 @@ The user (v2.0.24 on a laptop, 120 fps): the world flickered white about once a 
 - **v2.0.23 (2026-12-09):** the user: Tab-style key to free the mouse without pausing; tridents flipped (the spandrels are on the interior face); the upper bow ties and spandrels per their own sheets, no generalizing; x01 – x03 a plain spandrel; corner column 2 over-done and too wide; explain the lab. Re-read Book 1 1-A2-24 .. 43, 58, 59 and Book 2 2-AB2-4, 9, 16 .. 20: B4 inside, El 350 per sheet with plain corner spandrels, PL6 between the PL5s, stiffeners, splice plates, mitred chamfers, corner columns per level, column 2 6" deep / 1'-10" → 1'-4" (§6o). Offline 16/16, browser QA 17/17.
 - **v2.0.24 (2026-12-10):** the user: quality and texturing — High and Ultra read as low-to-medium, light and shadows lacking, textures far from the real ones, geometry cartoonish; Apply should reload the level, not the page; the page should only start the engines, the level loading when chosen. Built §6p: the sun drawn with cascaded shadow maps (the lightmap without the direct sun, bounce kept), physically based surfaces (roughness, cavity, GGX, sky reflection), richer textures, rounded arrises, presets re-tiered, Apply in place, levels on demand. Offline 16/16, browser QA 18/18.
 - **v2.0.25 (2026-12-10):** the user: the world flickered white about once a second (120 fps, laptop); the menu should be a still shot. The exposure meter changed the sun light for its own render and three kept that for the frame: fixed (§6q). The main menu is a still render; soil sparser. Offline 16/16, browser QA 18/18.
+- **v2.0.26 (2026-12-10):** the user: keep or raise the quality while cutting heat and hardware needs, all before the structure grows; then their rendering standard (PDF). Light engine rests when settled, frame cap, draw only on change, blocks + small-plate distance, cached shadow cascades, TAAU, texture cache, Battery preset; diagnostics + benchmark; the standard and the plan in docs/ (§6r). Offline 16/16, browser QA 21/21.
