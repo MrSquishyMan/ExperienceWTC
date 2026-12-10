@@ -29,6 +29,8 @@ export interface LightEngine {
   readonly ready: boolean;
   /** counts landed updates of the light textures: the renderer redraws when it changes */
   readonly version: number;
+  /** v2.0.27: GPU time to aim each batch at (ms): small while frames are drawn, larger when the view is still and nothing is */
+  budgetMs: number;
   update(): void;
   /** QA: the current irradiance of every texel (rgb, valid) */
   readIrr(): Promise<Float32Array>;
@@ -133,7 +135,7 @@ export class GpuLight implements LightEngine {
   }
 
   /** counts the resolves that have landed (the renderer redraws only when this or the view changed) */
-  version = 0;
+  version = 0; budgetMs = 6;
   update(): void {
     if (!this.ready || this.busy) return;
     const dev = this.device, T = this.ls.counts.tex;
@@ -159,9 +161,10 @@ export class GpuLight implements LightEngine {
     dev.queue.onSubmittedWorkDone().then(() => {
       this.busy = false; this.version++;
       const ms = performance.now() - t0; this.stats.ms = this.stats.ms * 0.8 + ms * 0.2;
-      // keep each batch near 6 ms of GPU time
-      if (ms < 4 && this.batch < T) this.batch = Math.min(T, Math.ceil(this.batch * 1.25));
-      else if (ms > 10 && this.batch > 4096) this.batch = Math.floor(this.batch * 0.8);
+      // keep each batch near its budget of GPU time (6 ms beside a drawn frame, 14 ms when nothing is drawn)
+      const B = this.budgetMs;
+      if (ms < B * 0.66 && this.batch < T) this.batch = Math.min(T, Math.ceil(this.batch * 1.25));
+      else if (ms > B * 1.6 && this.batch > 4096) this.batch = Math.floor(this.batch * 0.8);
       this.stats.batch = this.batch;
       this.offset = (off + count) % T; this.doneInSweep += count; this.caps.batch(used, count);
       if (this.doneInSweep >= T) { this.doneInSweep = 0; this.sweepCount++; this.caps.sweep(); }
@@ -281,7 +284,7 @@ export class CpuLight implements LightEngine {
     this.lightTex.needsUpdate = true; this.dirTex.needsUpdate = true; this.version++;
   }
 
-  version = 0;
+  version = 0; budgetMs = 6;
   update(): void {
     if (!this.ready || this.pending > 0) return;
     const sleep = SETTLE_SWEEPS > 0 && this.caps.settled(SETTLE_SWEEPS) && !this.moved;

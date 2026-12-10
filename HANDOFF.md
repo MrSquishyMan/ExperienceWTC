@@ -357,11 +357,25 @@ are the tipping point). Done:
   shown, copied, logged as JSON and left in `__WTC_BENCH`). MSAA is off when TAA is on (TAAU needs it off; changing TAA later
   takes a page reload for MSAA to come back).
 
+### 6s. The baseline, corrected measurement, credits, Pages (v2.0.27)
+
+The user's first benchmark (M5 Pro, High and Battery) is kept with its reading in **docs/benchmarks/2026-12-10_m5pro_v2.0.26.md**:
+on the 60 / 30 fps cap at p50, p95 18 - 22 ms at 60, CPU 2 - 8 ms, cold load 8.3 s textures + 21 s world and light prep, and the
+**light settling for 9.3 minutes** at 3" detail. Corrected in v2.0.27: the GPU column (three's timestamp resolve gives the *last*
+frame's time; v2.0.26 divided it by the frames in the window, so its figures are about 30x / 15x too small: High about 12 - 14 ms
+estimated), draw calls and triangles counted over the whole frame (`info.autoReset` off, reset per drawn frame), world and light
+prep timed apart, the mesh count on the overlay. The light engine aims its batches at 14 ms of GPU on frames where nothing is
+drawn (6 ms beside a drawn frame: `budgetMs`). **Credits** link at the bottom right of the main menu (three.js; Poly Haven,
+"Powered by Poly Haven", and ambientCG named for the scanned materials to come). **GitHub Pages**: the API is not reachable from
+here (the proxy refuses it); `.github/workflows/pages.yml` publishes release/WTC1.html as index.html on each push once the user
+turns Pages on (Settings > Pages > Source: GitHub Actions) and sets the repository variable `PAGES_ON` = `true`. Pages on a private
+repository needs a paid GitHub plan, and the site it publishes is public.
+
 ---
 
 ## 7. Queue
 
-1. **The user runs the benchmark (B) on the M5 Pro at High and at Battery and sends the report: the baseline for docs/rendering_plan.md.** Decided (rendering_plan.md, end): CC0 scanned materials allowed (once the user allows the hosts); the build moves to a hosted folder (GitHub Pages) when the work needs it. Then the plan's steps in order (the next rendering round starts at step 2–4). The user reviews v2.0.26 (lighter on the hardware: §6r), v2.0.25 (the flicker fixed, the menu still: §6q) and v2.0.24 (quality: §6p) and v2.0.23 (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove). **Next conversation (the user): the foundations, then the rest of the towers' structure.** Earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
+1. Baseline taken (docs/benchmarks/). **The user re-runs B on v2.0.27 for the corrected GPU column**; the plan's lighting step (settle by measured variance, denoiser) comes first, then caching the light prep. Decided (rendering_plan.md, end): CC0 scanned materials allowed (once the user allows the hosts); the build moves to a hosted folder (GitHub Pages) when the work needs it. Then the plan's steps in order (the next rendering round starts at step 2–4). The user reviews v2.0.26 (lighter on the hardware: §6r), v2.0.25 (the flicker fixed, the menu still: §6q) and v2.0.24 (quality: §6p) and v2.0.23 (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove). **Next conversation (the user): the foundations, then the rest of the towers' structure.** Earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
 1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
 2. *(done v2.0.21)* the steel trees (Drawing Book 2) with the El 318 – 363 wall, and the core to Floor 9, both towers.
 3. The slurry wall's raised parts, as the user marks them.
@@ -404,3 +418,4 @@ are the tipping point). Done:
 - **v2.0.24 (2026-12-10):** the user: quality and texturing — High and Ultra read as low-to-medium, light and shadows lacking, textures far from the real ones, geometry cartoonish; Apply should reload the level, not the page; the page should only start the engines, the level loading when chosen. Built §6p: the sun drawn with cascaded shadow maps (the lightmap without the direct sun, bounce kept), physically based surfaces (roughness, cavity, GGX, sky reflection), richer textures, rounded arrises, presets re-tiered, Apply in place, levels on demand. Offline 16/16, browser QA 18/18.
 - **v2.0.25 (2026-12-10):** the user: the world flickered white about once a second (120 fps, laptop); the menu should be a still shot. The exposure meter changed the sun light for its own render and three kept that for the frame: fixed (§6q). The main menu is a still render; soil sparser. Offline 16/16, browser QA 18/18.
 - **v2.0.26 (2026-12-10):** the user: keep or raise the quality while cutting heat and hardware needs, all before the structure grows; then their rendering standard (PDF). Light engine rests when settled, frame cap, draw only on change, blocks + small-plate distance, cached shadow cascades, TAAU, texture cache, Battery preset; diagnostics + benchmark; the standard and the plan in docs/ (§6r). Offline 16/16, browser QA 21/21.
+- **v2.0.27 (2026-12-10):** the user's baseline benchmark (kept, read, corrected); GPU / calls / triangles measured right; light batches larger when nothing is drawn; credits link; Pages workflow ready for the user to turn on (§6s). Offline 16/16, browser QA 21/21.

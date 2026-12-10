@@ -31,6 +31,7 @@ export class Diag {
     if (this.lastDraw) this.interval.add(t - this.lastDraw);
     this.lastDraw = t; this.drawn++; this.drawnTotal++; this.calls = calls; this.tris = tris;
   }
+  /** GPU time of one frame (ms), from the timestamp queries */
   gpu(ms: number, frames: number) { this.gpuSum += ms; this.gpuFrames += frames; }
   /** roll the per-second counters (call about twice a second) */
   tick() {

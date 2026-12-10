@@ -15,6 +15,8 @@ export interface MenuHandlers {
 }
 
 const CSS = `
+#menu .credits{display:none;position:absolute;right:22px;bottom:16px;color:#c9c4b8;font:13px/1 system-ui,sans-serif;text-decoration:none;opacity:.75;letter-spacing:.04em}
+#menu.main .credits{display:block}#menu .credits:hover{opacity:1;text-decoration:underline}
 #menu nav button.dim{opacity:.45}
 #menu{position:fixed;inset:0;z-index:6;display:none;pointer-events:none;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#ebe8e1}
 #menu.on{display:block}
@@ -75,7 +77,10 @@ export class Menu {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     this.root = document.createElement('div'); this.root.id = 'menu';
     this.root.innerHTML = `<div class="shade"></div><div class="col"><h1>World Trade Center<small>a walkable reconstruction · v${__VERSION__}</small></h1><nav></nav></div><div class="panel"></div><div class="ver">the structure as drawn · plates, columns and trees from the original drawing books</div>`;
-    this.root.style.setProperty('--still', `url(${MENU_STILL})`);   // v2.0.25: a still of the site, not the live view
+    this.root.style.setProperty('--still', `url(${MENU_STILL})`);
+    // v2.0.27: credits, a text link at the bottom right of the main menu
+    const cr = document.createElement('a'); cr.className = 'credits'; cr.textContent = 'Credits'; cr.href = '#'; cr.dataset.a = 'credits';
+    cr.onclick = e => { e.preventDefault(); this.credits(); }; this.root.appendChild(cr);   // v2.0.25: a still of the site, not the live view
     document.body.appendChild(this.root);
     this.nav = this.root.querySelector('nav')!; this.panel = this.root.querySelector('.panel')!;
     document.addEventListener('fullscreenchange', () => { const f = !!document.fullscreenElement; if (f !== settings.fullscreen) { settings.fullscreen = f; changed(); if (this.panel.classList.contains('on') && this.tab === 'graphics') this.options(); } });
@@ -102,6 +107,15 @@ export class Menu {
 
   private experience() {
     this.openPanel(`<h2>Experience</h2><p>The Experience mode is not built yet: none of its September 11 features exist. It will be a level of its own, loaded when chosen, as Explore is.</p><p style="color:#8d897f">Its sounds already have their own volume under Options → Audio.</p><div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
+    this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
+  }
+  private credits() {
+    this.openPanel(`<h2>Credits</h2>
+<p><b>1 World Trade Center</b> — a walkable reconstruction modelled plate by plate from the original construction drawings (the drawing books in the project's references).</p>
+<p><b>Rendering</b>: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT licence), WebGPU; the light engine, sky and materials are this project's own.</p>
+<p><b>Materials</b>: generated here for now; scanned surfaces are coming from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (Powered by Poly Haven) and <a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, both CC0 (public domain).</p>
+<p style="color:#8d897f">Version ${__VERSION__}.</p>
+<div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
     this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
   }
   private exit() {

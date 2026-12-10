@@ -147,14 +147,14 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   await new Promise(r => setTimeout(r, 0));
   let world: World; let doors: Door[] = [];
   if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite(); world = S.world; console.log('Site:', JSON.stringify(S.report)); }
-  app.world = world; app.doors = doors; app.sceneName = name;
+  app.world = world; app.doors = doors; app.sceneName = name; lap('world');
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));
   const texel = Number(Q.get('texel') || (app.gpu ? settings.lightTexel : Math.max(0.5, settings.lightTexel)));
   const ls = prepareLight(world, app.lib.lightProps(), app.gpu
     ? { texel, atlasW: 4096, maxChart: 1024, maxAtlasH: atlasRowsFor(app) }
     : { texel, atlasW: 2048, maxChart: 512, maxAtlasH: 4096 });
-  app.ls = ls; lap('world + light prep');
+  app.ls = ls; lap('light prep');
   // the direct sun: drawn by the renderer with shadow maps unless shadows are off (then the lightmap carries it, as before)
   setSunDrawn(sunDrawn(app));
   say(0.72, `starting the light engine (${app.gpu ? 'GPU compute' : 'processor threads'})`);
@@ -370,14 +370,16 @@ function present(app: App, dt: number) {
   const adapting = Math.abs(target / cur - 1) > 0.002;
   const busy = key !== lastKey || light.version !== lastLight || adapting;
   if (busy) quietFrames = 0; else quietFrames++;
-  if (quietFrames > (app.post ? 12 : 1) && !app.offscreen && !app.bench) { app.diag.skipped++; return; }   // still: draw nothing (a few frames more first: the temporal AA settles)
+  if (quietFrames > (app.post ? 12 : 1) && !app.offscreen && !app.bench) { app.diag.skipped++; light.budgetMs = 14; return; }   // nothing drawn: the light may use the frame   // still: draw nothing (a few frames more first: the temporal AA settles)
   lastKey = key; lastLight = light.version;
   if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
   app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
   if (!app.offscreen) {
+    app.renderer.info.autoReset = false; app.renderer.info.reset();   // count the whole frame: shadow maps, scene, temporal AA
+    app.light!.budgetMs = 6;
     draw(app);
     const t = performance.now(), inf = app.renderer.info.render;
-    app.diag.presented(t, inf.calls, inf.triangles);
+    app.diag.presented(t, inf.drawCalls, inf.triangles);
     if (app.bench) { if (app.bench.t0) app.bench.iv.add(t - app.bench.t0); app.bench.t0 = t; app.bench.drawn++; }
   }
 }
@@ -388,7 +390,7 @@ function diagLine(app: App): string {
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   return `${f(d.drawnFps, 0)} drawn/s (loop ${f(d.loopFps, 0)}, ${f(d.skippedPct, 0)}% idle) · ${f(d.interval.pct(0.5))}/${f(d.interval.pct(0.95))}/${f(d.interval.pct(0.99))} ms p50/95/99 · ` +
     `GPU ${d.gpuMs === null ? 'n/a' : f(d.gpuMs, 2) + ' ms'} · CPU ${f(d.cpu.pct(0.5), 2)} ms · ${d.calls} calls ${(d.tris / 1000).toFixed(0)}k tris · ` +
-    `shadow cascades ${f(d.cascadesPerSec, 1)}/s${mem ? ` · heap ${(mem.usedJSHeapSize / 1048576).toFixed(0)} MB` : ''}\n        ` +
+    `${app.built?.drawCalls ?? 0} meshes · shadow cascades ${f(d.cascadesPerSec, 1)}/s${mem ? ` · heap ${(mem.usedJSHeapSize / 1048576).toFixed(0)} MB` : ''}\n        ` +
     `load ${app.loadMs ? Object.entries(app.loadMs).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join(' · ') : '-'}  ·  B benchmark`;
 }
 /** twice a second: GPU time from the timestamp queries (when the device has them), the cascades redrawn, the rates */
@@ -399,7 +401,8 @@ function diagTick(app: App) {
   if (csm?.redrawn) { d.cascades += csm.redrawn; csm.redrawn = 0; }
   if (t - gpuAt > 500 && !gpuBusy && app.gpu) {
     gpuAt = t; gpuBusy = true; const frames = d.drawnTotal - gpuDrawn; gpuDrawn = d.drawnTotal;
-    app.renderer.resolveTimestampsAsync(THREE.TimestampQuery.RENDER).then(ms => { if (typeof ms === 'number' && frames > 0) { d.gpu(ms, frames); app.bench?.gpu.push(ms / frames); } }).catch(() => undefined).finally(() => { gpuBusy = false; });
+    // three returns the GPU time of the last frame resolved (v2.0.26 divided it by the frames in the window: wrong by that factor)
+    app.renderer.resolveTimestampsAsync(THREE.TimestampQuery.RENDER).then(ms => { if (typeof ms === 'number' && ms > 0 && frames > 0) { d.gpu(ms, 1); app.bench?.gpu.push(ms); } }).catch(() => undefined).finally(() => { gpuBusy = false; });
   }
   d.tick();
 }
@@ -420,7 +423,7 @@ function benchStep(app: App, dt: number) {
   }
   app.cam.position.set(pos[0], pos[1], pos[2]); app.cam.rotation.set(pitch, yaw, 0, 'YXZ'); app.cam.updateMatrixWorld();
   if (b.t >= (b.phase === 'still' ? BENCH_HOLD : BENCH_MOVE)) {
-    const g = b.gpu.length ? b.gpu.reduce((a, c) => a + c, 0) / b.gpu.length : null, inf = app.renderer.info.render;
+    const g = b.gpu.length ? b.gpu.reduce((a, c) => a + c, 0) / b.gpu.length : null, inf = { calls: app.diag.calls, triangles: app.diag.tris };
     b.rows.push({ stop: b.phase === 'still' ? S[0] : `-> ${N[0]}`, phase: b.phase, fps: b.drawn / b.t, p50: b.iv.pct(0.5), p95: b.iv.pct(0.95), p99: b.iv.pct(0.99), max: b.iv.max(), gpu: g, cpu: b.cpu.mean(), calls: inf.calls, tris: inf.triangles, drawnPct: b.loops ? (100 * b.drawn) / b.loops : 0 });
     b.cpu.clear(); b.iv.clear(); b.gpu = []; b.drawn = 0; b.loops = 0; b.t = 0; b.t0 = 0;
     if (b.phase === 'still') b.phase = 'moving';
