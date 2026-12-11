@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.34)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.35)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -82,7 +82,8 @@ engine with a menu, settings, diagnostics and a benchmark.
 
 **Delivery**
 - `release/WTC1.html` in the repo every round (artifacts retired when the project outgrew them, v2.0.7).
-- A GitHub Pages workflow, ready for the user to switch on (v2.0.27).
+- A GitHub Pages workflow (v2.0.27), switched on by the user (v2.0.35): every push publishes the build at
+  https://mrsquishyman.github.io/ExperienceWTC/.
 
 ### Changed or corrected (after the user's reviews)
 
@@ -127,8 +128,8 @@ engine with a menu, settings, diagnostics and a benchmark.
 - **With the floors:** the floor-truss seats on the tree columns (2-AB2-31 .. 36); the corner posts above Floor 9 alternate by
   diagonal pair (200 / 400 on Floor 10, 100 / 300 on 11 …, SA-140 .. 143); the typical panels' splice types from the 2-A1 / 2-B1
   schedules.
-- **Waiting on the user:** the benchmark (last); GitHub Pages if wanted. The material hosts are reachable now; the test lab stays
-  as QA's engine room.
+- **Waiting on the user:** the benchmark (last). GitHub Pages is on (https://mrsquishyman.github.io/ExperienceWTC/); the material
+  hosts are reachable; the test lab stays as QA's engine room.
 - **With the foundations:** what is under the El 243 column bases.
 - **Rendering, next step of the plan:** settle by measured variance, the final denoise when settled, caching the light prep; then
   scanned CC0 materials.
@@ -183,3 +184,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.32 | 12-11 | Final steel pass (floating-steel check, core truss joints, plate arrangements); the light's early noise, glints, dark seams |
 | v2.0.33 | 12-11 | Tower B interior column readings confirmed by the user; 1405B moved to 9'-8" |
 | v2.0.34 | 12-11 | The repository renamed MrSquishyMan/ExperienceWTC |
+| v2.0.35 | 12-11 | GitHub Pages on: the build published on every push |

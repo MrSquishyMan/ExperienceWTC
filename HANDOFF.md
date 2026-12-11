@@ -437,9 +437,10 @@ on the steel shift with every rewrite of the light; dark lines between plates.
 **Next conversation (v2.1), the user's work load as said in v2.0.26:** the foundations, then the rest of the towers' structure.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
-1. **Waiting on the user:** the benchmark (B) on the latest build (last, the user's choice); GitHub Pages if wanted (Settings > Pages >
-   Source: GitHub Actions; Settings > Secrets and variables > Actions > Variables: `PAGES_ON` = `true`; a private repo needs a paid
-   plan for Pages and the page is public). Tower B's interior readings were confirmed (v2.0.33).
+1. **Waiting on the user:** the benchmark (B) on the latest build (last, the user's choice). **GitHub Pages is on (v2.0.35):** every push to
+   main publishes release/WTC1.html at https://mrsquishyman.github.io/ExperienceWTC/ (public; the workflow `.github/workflows/pages.yml`,
+   variable `PAGES_ON` = true; this session can't open github.io itself, the deployment API reports it). Tower B's interior readings
+   were confirmed (v2.0.33).
    Material hosts: api.polyhaven.com, dl.polyhaven.org and ambientCG reach the workspace (v2.0.32).
    The test lab (`?scene=lab`) is kept as QA's engine room only (not in the menus; the user has never needed it).
 2. **Rendering, the plan's next step** (`docs/rendering_plan.md`): v2.0.32 did step 4's early filter and two bugs (§6w); still to do:
@@ -499,3 +500,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.0.32 (2026-12-11):** the user: the final pass over all the steel, the light's shifting blotches and white specks, dark seams. A floating-steel check added (found the TT trusses); the core trusses' joints built from details A1 / A2 / A3 and section 2-2; every column type's plate arrangement re-read; El 350 PL6 1" in; light: dominant-direction residue removed, early wide filter, covered texel centres resampled (§6w). Offline 17/17, browser QA 21/21.
 - **v2.0.33 (2026-12-11):** the user confirmed Tower B's six uncertain interior column readings from the sheets: 509, 1000, 1206, 1308, 1408 as built; 1405 at 9'-8" from the east reference line (was 9'-6": moved 2"). No longer ASSUMED (tools/plans/towerb_core.py, data/tower_b/core.json). Offline 17/17, browser QA 21/21.
 - **v2.0.34 (2026-12-11):** the user renamed the repository to MrSquishyMan/ExperienceWTC: the remote, HANDOFF, package.json and README now name it (GitHub forwards the old name). No code changes: offline 17/17; browser QA not re-run (v2.0.33's 21/21 stands).
+- **v2.0.35 (2026-12-11):** the user turned GitHub Pages on: the Pages workflow deployed v2.0.33 and v2.0.34 (success), the build is live at https://mrsquishyman.github.io/ExperienceWTC/. Docs only: offline 17/17.
