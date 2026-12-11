@@ -31,7 +31,8 @@
 //   the side away from the building's corner in 2-AB2-18), 6'-6" high (Floor 9 1'-1 1/2" under its top); the columns narrowing from
 //   1'-6 3/4" to 1'-2" behind it, the outside face B2 sloping from 7 7/8" to 7" (bent at both ends, 2-AB2-4 a-a), B1 sides, B6
 //   diaphragm; then the 3'-10" stubs 1'-2" x 1'-1 1/2" (7" outside, 6 1/2" inside; B1, B2 outside, B3 inside) to the splice
-//   (2-AB2-4, 5); a butt plate there (1" ASSUMED).
+//   (2-AB2-4, 5); the splice there: butt PL 5/8" inside, flush (detail 700, 2-AB2-29: ASSUMED for the typical trees); the spandrel
+//   splice plates 1'-8" off the outer columns (2-AB2-23, 24).
 //   Corner panels (2-AB2-17 .. 22): columns 1 and 3 (the x01 / x59 columns carried up, 1'-6 3/4" wide, 7" outside the reference
 //   line; Level D 1'-1 1/2" inside, Level C the inside tapering to 7 3/8" (19 g-g), Level B as the tree columns with the outside kept
 //   at 7" (19 p-p), the stub 1'-2" with B5 3/8" at its top); the chamfer plates (TE4 3/4", TD4 1 1/2" 5" inside the reference lines
@@ -272,6 +273,8 @@ export function buildUpperWall(w: World, T: 'A' | 'B'): { notes: string[]; cavit
     for (const c of cols.slice(1, -1)) {
       const p = panels[c.id]; if (!p) throw new Error('no tree panel ' + c.id);
       buildPanel(b, c, p, T, `${tg}:tree:${c.id}`, pushCav);
+      // the spandrel splices between this panel and the next (the corner panels' own splices are theirs: 2-AB2-22 SCL / SCR)
+      if (c.id.slice(1) !== '57') treeSplice(b, c.f, 60, D_SPLICE_TYP, `${SRC2(T)}: panels ${c.id}${T} - ${+c.id + 3}${T}`, `${tg}:tree:${c.id}`);
     }
   }
   // ------------------------------------------------------------------ CORNERS: chamfer plates at Floor 2 and El 350, the corner panels
@@ -310,6 +313,46 @@ function at350(S: Side350, a: number): P350 {
   for (let k = 0; k + 1 < p.length; k++) if (a <= p[k + 1].a) { const t = (a - p[k].a) / (p[k + 1].a - p[k].a), q = p[k], r = p[k + 1]; return { a, dO: q.dO + (r.dO - q.dO) * t, dI: q.dI + (r.dI - q.dI) * t, h: q.h + (r.h - q.h) * t }; }
   return p[p.length - 1];
 }
+
+/** a face plate (a -7 .. 7 about ac, d0 .. d1, e0 .. e1 ft) with a hand hole 6" wide, round-ended (3" radius), open hB .. hT (ft):
+ *  convex pieces (two strips, the parts above and below, and fans from the corners to the arcs) */
+function handHolePlate(b: B, f: F, ac: number, d0: number, d1: number, e0: number, e1: number, hB: number, hT: number, src: string, tag: string) {
+  const r = 3, cT = hT - r / 12, cB = hB + r / 12, why = `${src} with a hand hole 6" x ${Math.round((hT - hB) * 12)}" left open (2-AB2-25)`;
+  b.box(f, ac - 7, ac + 7, d0, d1, e0, hB, why, tag);
+  b.box(f, ac - 7, ac + 7, d0, d1, hT, e1, why, tag);
+  b.box(f, ac - 7, ac - r, d0, d1, hB, hT, why, tag);
+  b.box(f, ac + r, ac + 7, d0, d1, hB, hT, why, tag);
+  const N = 4;
+  for (const [sx, sy, ce, ey] of [[-1, 1, cT, hT], [1, 1, cT, hT], [-1, -1, cB, hB], [1, -1, cB, hB]] as [number, number, number, number][]) {
+    const corner: [number, number] = [ac + sx * r, ey];
+    for (let k = 0; k < N; k++) {
+      const t0 = (Math.PI / 2) * k / N, t1 = (Math.PI / 2) * (k + 1) / N;
+      const q0: [number, number] = [ac + sx * r * Math.cos(t0), ce + sy * r * Math.sin(t0) / 12], q1: [number, number] = [ac + sx * r * Math.cos(t1), ce + sy * r * Math.sin(t1) / 12];
+      b.ae(f, [corner, q0, q1], d0, d1, why, tag);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- the tree spandrel splices (2-AB2-23, 24), 1'-8" off the columns
+// B (2-AB2-23, B11 - B13): 9" x 1/2" x 6'-4" splice PL each side of B4, 1" in from its top and bottom (the first bolt 3" down), 25 bolts
+// D (2-AB2-24, D11 - D14): 16" x t x 7'-4" splice PL each side of D4, 1" in from the spandrel's top and bottom, 44 bolts; t 1/2" (D11,
+// D12), 5/8" (D13), 3/4" (D14).  The corner panels name theirs (2-AB2-22 SCL / SCR); the typical panels' types are not in the sheets
+// read: D13 (5/8") ASSUMED.  The bolts (heads outside, A325 / A490) are not built, as at Floor 2 and El 350.
+const D_T: Record<string, number> = { D11: 0.5, D12: 0.5, D13: 0.625, D14: 0.75 };
+const D_SPLICE_TYP = 'D13';
+// 2-AB2-22: [SCL, SCR] of Level D per corner panel; SCL taken as the column 1 (x01) end, SCR the column 3 (x59) end (ASSUMED)
+const D_SPLICE_CORNER: Record<string, Record<string, [string, string]>> = {
+  A: { 100: ['D12', 'D13'], 200: ['D13', 'D13'], 300: ['D12', 'D13'], 400: ['D13', 'D12'] },
+  B: { 100: ['D13', 'D13'], 200: ['D14', 'D14'], 300: ['D13', 'D13'], 400: ['D13', 'D13'] },
+};
+function treeSplice(b: B, f: F, a: number, dType: string, S: string, tag: string) {
+  const tb = 0.5, td = D_T[dType], bI = -6.5 - 1.375;
+  for (const [d0, d1, sd] of [[bI - tb, bI, 'inside'], [-6.5, -6.5 + tb, 'outside']] as [number, number, string][])
+    b.box(f, a - 4.5, a + 4.5, d0, d1, E_C1 + IN, E_B1 - IN, `${S}: Floor 9 spandrel splice (2-AB2-23, B11 - B13): splice PL 9" x 1/2" x 6'-4" (Fy 42 ksi), ${sd} of B4; 25 bolts (not built)`, `${tag}:splice`);
+  for (const [d0, d1, sd] of [[-0.75 - td, -0.75, 'inside'], [0.75, 0.75 + td, 'outside']] as [number, number, string][])
+    b.box(f, a - 8, a + 8, d0, d1, E_E1 + IN, E_D1 - IN, `${S}: Floor 7 spandrel splice (2-AB2-24, ${dType}): splice PL 16" x ${fmtIn(td)} x 7'-4" (Fy 42 ksi), ${sd} of D4; 44 bolts (not built)${dType === D_SPLICE_TYP ? ' (type ASSUMED)' : ''}`, `${tag}:splice`);
+}
+const fmtIn = (t: number) => ({ 0.5: '1/2"', 0.625: '5/8"', 0.75: '3/4"' } as Record<number, string>)[t] ?? `${t}"`;
 
 interface PanelT { cols: { b1: number; b2: number; b6: number; name: string }[]; D: { d1: number; d2: number; d5: number; d6: number; name: string };
   E: { e1: number; e2: number; e3: number; e4: number; e5: number; e6: number; e7: number; e8: number; dimA: number; dimB: number; name: string }; F: { f1: number; f2: number; name: string } }
@@ -407,8 +450,11 @@ function buildPanel(b: B, c: Col, p: PanelT, T: string, tag: string, pushCav: (f
     b.box(f, ac - 7, ac + 7, 7 - k.b2, 7, E_B1, E_TOP, `${SB}: PL B2 ${k.b2}" outside face (stub to the splice)`, `${tag}:B`);
     b.box(f, ac - 7, ac - 7 + c1, -6.5 + k.b2, 7 - k.b2, E_B1, E_TOP, `${SB}: PL B1 ${c1}" side`, `${tag}:B`);
     b.box(f, ac + 7 - c1, ac + 7, -6.5 + k.b2, 7 - k.b2, E_B1, E_TOP, `${SB}: PL B1 ${c1}" side`, `${tag}:B`);
-    b.box(f, ac - 7, ac + 7, -6.5, 7, E_TOP, E_TOP + IN, `${SB}: butt plate Fy 50 at the splice 3'-10" over the spandrel (1" ASSUMED); the column carries on`, `${tag}:B`);
-    pushCav(f, ac - 7 + c1, ac + 7 - c1, -6.5 + k.b2, 7 - k.b2, E_B1, E_TOP, `tree ${c.id}${T} column ${i + 1} stub: closed by the butt plate`);
+    // the splice 3'-10" over the spandrel: detail 700 (2-AB2-29, the series the panel schedules 2-A1 / 2-B1-2 .. 13 name; which of
+    // 701 - 705 per column is in those schedules, not read: the weld #4 size only): butt PL 5/8" inside the box, flush with the splice
+    // (the column above, contract 214, sits on it with full-penetration welds on back-up bars)
+    b.box(f, ac - 7 + c1, ac + 7 - c1, -6.5 + k.b2, 7 - k.b2, E_TOP - 0.625 * IN, E_TOP, `${SB}: butt PL 5/8" flush with the splice (2-AB2-29, detail 700; the 700 series ASSUMED for the typical trees)`, `${tag}:B`);
+    pushCav(f, ac - 7 + c1, ac + 7 - c1, -6.5 + k.b2, 7 - k.b2, E_B1, E_TOP - 0.625 * IN, `tree ${c.id}${T} column ${i + 1} stub: closed by the butt plate`);
   });
 }
 
@@ -438,16 +484,22 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
       const q: [number, number][] = [[-hw, e6], [-hw + pl.b1, e6], [-7 + pl.b1, E_B1], [-7, E_B1]];
       b.ae(f, sg < 0 ? q : q.map(([a, e]) => [-a, e] as [number, number]).reverse(), -6.5, 7 - pl.b2, `${src('B')}: PL B1 ${pl.b1}" side, between B4 and B2`, `${tag}:col`);
     }
-    b.box(f, -7, 7, -6.5, -6.5 + pl.b3, E_B1, E_TOP, `${src('B')}: stub PL B3 ${pl.b3}" inside face`, `${tag}:col`);
+    // the stub's inside face B3 with the splice's hand hole (2-AB2-25, splices 102 / 103, the corner columns' upper splices per 2-AB2-22):
+    // 6" wide, 3" radius ends 2" apart, its lower centre 8" under the splice: open 5" - 13" under it, on the inside face (ASSUMED)
+    handHolePlate(b, f, 0, -6.5, -6.5 + pl.b3, E_B1, E_TOP, E_TOP - 13 / 12, E_TOP - 5 / 12, `${src('B')}: stub PL B3 ${pl.b3}" inside face`, `${tag}:col`);
     b.box(f, -7, 7, 7 - pl.b2, 7, E_B1, E_TOP, `${src('B')}: stub PL B2 ${pl.b2}" outside face`, `${tag}:col`);
     for (const [s0, s1] of [[-7, -7 + pl.b1], [7 - pl.b1, 7]]) b.box(f, s0, s1, -6.5 + pl.b3, 7 - pl.b2, E_B1, E_TOP, `${src('B')}: stub PL B1 ${pl.b1}" side`, `${tag}:col`);
-    b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5 + pl.b3, 7 - pl.b2, E_TOP - 0.375 * IN, E_TOP, `${src('B')}: PL B5 3/8" (Fy 36 ksi) at the stub's top (2-AB2-19 p-p)`, `${tag}:col`);
-    pushCav(f, -7 + pl.b1, 7 - pl.b1, -6.5 + pl.b3, 7 - pl.b2, E_B1, E_TOP, `corner column ${c.id}${T} stub: closed by B5`);
+    // the splice (2-AB2-25, 102 for column 1 / 103 for column 3 or as 2-AB2-22 lists them): butt PL 1 3/8" (Fy 50) inside the box, flush
+    // with the splice, bolted to the column above's (contract 214, not built) through 4 holes; PL B5 4" under the stub's top (2-AB2-19 p-p;
+    // 3/8" ASSUMED, as column 2's top plate).  The stub's inside is open to the hand hole: no cavity.
+    b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5 + pl.b3, 7 - pl.b2, E_TOP - 1.375 * IN, E_TOP, `${src('B')}: butt PL 1 3/8" (Fy 50 ksi) flush with the splice (2-AB2-25, splices 102 / 103)`, `${tag}:col`);
+    b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5 + pl.b3, 7 - pl.b2, E_TOP - (4 + 0.375) * IN, E_TOP - 4 * IN, `${src('B')}: PL B5 (3/8" ASSUMED) 4" under the stub's top (2-AB2-19 p-p)`, `${tag}:col`);
     // the wall's Level D and B spandrels: D4 on the reference line from the column to the splice 1'-8" off; B4 inside, from the
     // column's corner-side edge (where the chamfer's B plate takes it on, 2-AB2-18 e-e) to the splice
     const a0 = side > 0 ? hw : -20, a1 = side > 0 ? 20 : -hw;
     b.box(f, a0, a1, -0.75, 0.75, E_E1, E_D1, `${S}, ${nm}: spandrel PL D4 1 1/2" to the splice 1'-8" off (2-AB2-20 k-k)`, `${tag}:D4`);
-    b.box(f, -hw * side < 0 ? -hw : -20, -hw * side < 0 ? 20 : hw, -6.5 - 1.375, -6.5, E_C1, E_B1, `${S}, ${nm}: spandrel PL B4 1 3/8" on the inside, across the column to the splice 1'-8" off (2-AB2-18 e-e)`, `${tag}:B4`);
+    const sc = D_SPLICE_CORNER[T][String(wall)][side > 0 ? 0 : 1];
+    treeSplice(b, f, side > 0 ? 20 : -20, sc, `${S}, ${nm} side (${side > 0 ? 'SCL' : 'SCR'} ${sc})`, tag);
   }
   // the chamfer: the plates run from column 1's corner-side face to column 3's.  o = inches inward, square to the chamfer, from the line
   // through the points 5" inside the reference lines on those faces (2-AB2-20 j-j, k-k "5""; 1-A2-41 A-A 4 3/4" for Book 1's)
@@ -469,6 +521,19 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
     b.cut(c, X, [(a1 - a0) / 2, (y1 - y0) / 2, th * IN / 2], planes, src, `${tag}:chamfer`);
   };
   const plateC = (o0: number, th: number, e0: number, e1: number, src: string, t0?: number, t1?: number) => cutC(o0, th, yOf(e0), yOf(e1), src, t0, t1);
+  // v2.0.29 (2-AB2-18 e-e): at the B level the walls' B4 runs on past the corner columns to a work point 10 1/2" from each column's
+  // centre, on B4's outer face line (6 1/2" in); the chamfer's B plate starts there. The two plates meet in a mitre at the W.P.
+  const W1 = P(c1.f, -10.5, -6.5, 0), W3 = P(c3.f, 10.5, -6.5, 0), Xc: V3 = [ux, 0, uz];
+  const nrm = (v: V3): V3 => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+  const n1m = nrm([-u1[0] + Xc[0], 0, -u1[2] + Xc[2]]), n3m = nrm([Xc[0] + u3[0], 0, Xc[2] + u3[2]]);
+  const oTB4 = ((-10.5 + 9.375) + (6.5 - 5)) / Math.SQRT2;   // W.P. square to the chamfer from the 5"-in reference line (0.265")
+  for (const [c, side, W, plane, nm] of [[c1, 1, W1, [n1m, W1], 'column 1'], [c3, -1, W3, [[-n3m[0], -n3m[1], -n3m[2]], W3], 'column 3']] as [Col, number, V3, [V3, V3], string][]) {
+    void W;
+    const f = c.f, a0 = side > 0 ? -12.5 : -20, a1 = side > 0 ? 20 : 12.5, am = (a0 + a1) / 2;
+    const cen = P(f, am, -6.5 - 0.6875, (E_C1 + E_B1) / 2);
+    b.cut(cen, [f.u[0], 0, f.u[1]], [(a1 - a0) / 2 * IN, (E_B1 - E_C1) / 2, 0.6875 * IN], [plane],
+      `${S}, ${nm}: spandrel PL B4 1 3/8" on the inside, across the column from the splice 1'-8" off to the W.P. 10 1/2" past its centre, mitred there to the chamfer's B plate (2-AB2-18 e-e)`, `${tag}:B4`);
+  }
   /** a horizontal plate on the chamfer's inside: from o0 inward w inches wide, th thick, centred on El el */
   const flangeC = (o0: number, w: number, el: number, th: number, src: string, t0?: number, t1?: number) => {
     const a0 = t0 ?? -2, a1 = t1 ?? L + 2, cm = (a0 + a1) / 2;
@@ -488,24 +553,39 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
   // column 2 on the chamfer's inside (2-AB2-19 h-h, b-b, q-q, r-r): 6" deep, PL1 2 1/2" sides, PL2 / PL3 3/4" faces 1 1/2" past them;
   // 1'-10" over the sides up to Floor 9's spandrel top, 1'-4" above; panels 100 / 300 from 1'-8" over Level D's bottom (measured
   // off 2-AB2-17: ASSUMED), 200 / 400 the B level only.  Its outside face PL3 lies on the inside of the D plate (o 1 1/2")
-  const c2 = k.col2, oC = 1.5, oCi = oC + 6, col2Bot = hasCol2 ? E_E1 + 20 / 12 : E_C1;
+  // v2.0.29 (2-AB2-17): column 2 of panels 100 / 300 stops at the top of the B plate (no stub: the floor above has no post on those
+  // corners); panels 200 / 400 carry it on as a 3'-10" stub to the splice (their corners have the post on the floor above). Above
+  // Floor 9 the posts alternate floor by floor, the diagonal pairs 100 / 300 and 200 / 400 taking turns (SA-140 .. 143)
+  const c2 = k.col2, oC = 1.5, oCi = oC + 6, col2Bot = hasCol2 ? E_E1 + 20 / 12 : E_C1, col2Top = hasCol2 ? E_B1 : E_TOP - 0.75 / 12;   // 200 / 400: the walls end under detail 41's butt PL
   const hW = (e: number) => (e < E_B1 - 1e-6 && hasCol2 ? 11 : 8);   // half width over PL1
   // the chamfer's spandrels: E (TE4 3/4", 6'-0" at El 364 - 370; 5" in ASSUMED as D), D (TD4 1 1/2"), B (TB4 1 3/8", on the inside
   // line of the walls' B4, 6 1/2" inside the reference lines), each with 4" stiffener plates 2" in from its edges (2-AB2-20 t-t)
   for (const [e0, e1, th, st, o0, nm] of [[364, 370, 0.75, 0.75, 0, 'E: PL TE4 3/4" (2-AB2-21 sections w-w, x-x)'], [E_E1, E_D1, 1.5, 0.875, 0, 'D: PL TD4 1 1/2" (2-AB2-20 sections j-j, s-s, t-t)'],
-    [E_C1, E_B1, 1.375, 0.875, 1.5 / Math.SQRT2, 'B: PL TB4 1 3/8" (2-AB2-18 sections e-e, f-f, 1-1, 2-2)']] as [number, number, number, number, number, string][]) {
-    plateC(o0, th, e0, e1, `${S}: chamfer spandrel Level ${nm}`);
+    [E_C1, E_B1, 1.375, 0.875, oTB4, 'B: PL TB4 1 3/8" from W.P. to W.P., mitred to the walls\' B4 (2-AB2-18 sections e-e, f-f, 1-1, 2-2)']] as [number, number, number, number, number, string][]) {
+    const isB = e0 === E_C1;
+    if (isB) {
+      const ym = yOf((e0 + e1) / 2), c = p(mid, o0 + th / 2, (e0 + e1) / 2); c[1] = ym;
+      b.cut(c, Xc, [mid + 2, (e1 - e0) / 2, th * IN / 2], [[[-n1m[0], 0, -n1m[2]], W1], [n3m, W3]], `${S}: chamfer spandrel Level ${nm}`, `${tag}:chamfer`);
+    } else plateC(o0, th, e0, e1, `${S}: chamfer spandrel Level ${nm}`);
     for (const el of [e1 - (2 + st / 2) / 12, e0 + (2 + st / 2) / 12]) {
-      const crosses = el > col2Bot && el < E_TOP, hw2 = (hW(el) + 1.5) * IN;
+      const crosses = el > col2Bot && el < col2Top, hw2 = (hW(el) + 1.5) * IN;
       const pieces: [number | undefined, number | undefined][] = crosses ? [[undefined, mid - hw2], [mid + hw2, undefined]] : [[undefined, undefined]];
-      for (const [t0, t1] of pieces) flangeC(o0 + th, 4, el, st, `${S}: Level ${nm.slice(0, 1)} stiffener 4" x ${st}" 2" in from the edge` + (crosses ? ', stopped at column 2' : ''), t0, t1);
+      for (const [t0, t1] of pieces) {
+        if (!isB) { flangeC(o0 + th, 4, el, st, `${S}: Level ${nm.slice(0, 1)} stiffener 4" x ${st}" 2" in from the edge` + (crosses ? ', stopped at column 2' : ''), t0, t1); continue; }
+        // at B the stiffeners run to the walls' B4 (their ends against its inside face, 7 7/8" in)
+        const a0 = t0 ?? -2, a1 = t1 ?? L + 2, cm = (a0 + a1) / 2, cc = p(cm, o0 + th + 2, el);
+        const planes: [V3, V3][] = [];
+        if (t0 === undefined) planes.push([[c1.f.n[0], 0, c1.f.n[1]], P(c1.f, 0, -7.875, 0)]);
+        if (t1 === undefined) planes.push([[c3.f.n[0], 0, c3.f.n[1]], P(c3.f, 0, -7.875, 0)]);
+        b.cut(cc, Xc, [(a1 - a0) / 2, st * IN / 2, 2 * IN], planes, `${S}: Level B stiffener 4" x ${st}" 2" in from the edge, ending on the walls' B4` + (crosses ? ', stopped at column 2' : ''), `${tag}:chamfer`);
+      }
     }
   }
   const S2 = `${S}: column 2 (${hasCol2 ? 'Levels D to B' : 'the B level only'}, 2-AB2-17, 19)`;
   const zones: [number, number][] = [];
-  for (const [z0, z1] of [[col2Bot, E_C1], [E_C1, E_B1], [E_B1, E_TOP]] as [number, number][]) if (z1 > col2Bot + 1e-6) zones.push([Math.max(z0, col2Bot), z1]);
+  for (const [z0, z1] of [[col2Bot, E_C1], [E_C1, E_B1], [E_B1, col2Top]] as [number, number][]) if (z1 > col2Bot + 1e-6 && z1 > z0 + 1e-6) zones.push([Math.max(z0, col2Bot), z1]);
   for (const [z0, z1] of zones) {
-    const hw2 = hW((z0 + z1) / 2) * IN, inBand = z0 >= E_C1 - 1e-6 && z1 <= E_B1 + 1e-6, oF = inBand ? 1.5 / Math.SQRT2 + 1.375 : oC + c2.p3;
+    const hw2 = hW((z0 + z1) / 2) * IN, inBand = z0 >= E_C1 - 1e-6 && z1 <= E_B1 + 1e-6, oF = inBand ? oTB4 + 1.375 : oC + c2.p3;
     if (!inBand) plateC(oC, c2.p3, z0, z1, `${S2}: PL3 ${c2.p3}" outside face (section h-h / b-b)`, mid - hw2 - 1.5 * IN, mid + hw2 + 1.5 * IN);
     plateC(oCi - c2.p2, c2.p2, z0, z1, `${S2}: PL2 ${c2.p2}" inside face`, mid - hw2 - 1.5 * IN, mid + hw2 + 1.5 * IN);
     for (const [t0, t1] of [[mid - hw2, mid - hw2 + c2.p1 * IN], [mid + hw2 - c2.p1 * IN, mid + hw2]])
@@ -513,9 +593,12 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
     void pushCav;
   }
   // diaphragms 3/4" (Fy 60) at the B plate's top and bottom (2-AB2-19 note), a 3/8" plate at the top (q-q), a closing plate at the bottom
-  for (const [el, th, why] of [[E_B1 - 0.75 / 12, 0.75, 'diaphragm 3/4" at the B plate\'s top'], [E_C1, 0.75, 'diaphragm 3/4" at the B plate\'s bottom'], [E_TOP - 0.375 / 12, 0.375, '3/8" plate (Fy 36) at the top'],
+  for (const [el, th, why] of [[E_B1 - 0.75 / 12, 0.75, 'diaphragm 3/4" at the B plate\'s top'], [E_C1, 0.75, 'diaphragm 3/4" at the B plate\'s bottom'], ...(hasCol2 ? [] : [[col2Top - 0.375 / 12, 0.375, '3/8" plate (Fy 36) at the top of the stub (q-q; under detail 41\'s butt PL: ASSUMED)']]),
     ...(hasCol2 ? [[col2Bot, 0.75, 'closing plate 3/4" at the bottom (ASSUMED)']] : [])] as [number, number, string][]) {
-    const hw2 = hW(el + 0.01) * IN, oF = el >= E_C1 - 1e-6 && el < E_B1 ? 1.5 / Math.SQRT2 + 1.375 : oC + c2.p3;
+    const hw2 = hW(el + 0.01) * IN, oF = el >= E_C1 - 1e-6 && el < E_B1 ? oTB4 + 1.375 : oC + c2.p3;
     plateC(oF, oCi - c2.p2 - oF, el, el + th / 12, `${S2}: ${why}`, mid - hw2 + c2.p1 * IN, mid + hw2 - c2.p1 * IN);
   }
+  // 200 / 400: the upper splice, detail 41 (2-AB2-28; 2-AB2-22 "41"): butt PL 3/4" (Fy 60) 1'-5 1/4" x 9" on the column, its top at the
+  // splice: 5/8" past the sides and the outside face, the rest of the 9" past the inside face (ASSUMED from the plan above the splice)
+  if (!hasCol2) plateC(oC - 0.625, 9, col2Top, E_TOP, `${S2}: butt PL 3/4" x 1'-5 1/4" x 9" (Fy 60 ksi) at the splice (2-AB2-28, detail 41)`, mid - (8 + 0.625) * IN, mid + (8 + 0.625) * IN);
 }

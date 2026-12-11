@@ -102,3 +102,32 @@ Corners:
   PL3's place (r-r); 3/4" diaphragms at the band's top and bottom, 3/8" at the top. v2.0.21 had it 7 1/2" deep at 1'-10" all the
   way. Panels 100 / 300: its foot 1'-8" over Level D's bottom (measured off 2-AB2-17: ASSUMED), closed with a 3/4" plate
   (ASSUMED); 200 / 400: the B band and stub only (1'-4" in the band: ASSUMED from the elevation).
+
+## v2.0.29: the corner band, the corner posts, Book 2 gone through again
+
+- **The corner B band (2-AB2-18 e-e):** the walls' B4 runs past the corner columns to the work point 10 1/2" from each column's
+  centre on B4's inside face line (6 1/2" + 1 3/8" in), where the chamfer's TB4 takes it on: a mitre on the bisector of the wall
+  and the chamfer, not a butt on the column's face. The chamfer plate's outer face therefore sits 0.27" in from the 5" line (it was
+  on the columns' faces, 1 1/8" short of the work point each end — the "not far enough past the column" the user saw from outside).
+  The Level B stiffeners on the chamfer end on B4's inside face (7 7/8" in).
+- **Column 2 (the corner post, 2-AB2-17, SA-140 .. 143):** panels 100 / 300 have it from Level D to the top of the B band and no
+  stub (2-AB2-22: no upper splice for column 2); panels 200 / 400 have it in the B band with the stub to the splice (upper splice
+  detail 41). The SA elevations (left corner strips of each wall) show the posts alternating above Floor 9: on any floor the
+  diagonal pair 100 / 300 or 200 / 400 has them, the other pair not; floor 10 is 200 / 400's. (For the rounds above Floor 9.)
+- **Spandrel splices (2-AB2-23, 24):** B: 9" × 1/2" × 6'-4" PL each side of B4, 1" in from its top and bottom (first bolt 3" down),
+  25 bolts at 3" (B11 – B13 differ only in bolt size); D: 16" × t × 7'-4" PL each side of D4, 1" in, 44 bolts at 4", t 1/2" (D11,
+  D12), 5/8" (D13), 3/4" (D14). Splices 1'-8" off the outer columns of each panel (mid-way between panels). Corner panels' types
+  from 2-AB2-22 (SCL / SCR; SCL taken as column 1's end: ASSUMED); the typical panels' from the 2-A1 / 2-B1 schedules, whose splice
+  columns were not transcribed: D13 (5/8") ASSUMED. Bolts not modelled (as Floor 2 and El 350).
+- **Column splices at the stubs' tops (2-AB2-25 .. 30):** 102 / 103 (the corner columns 1 / 3, 2-AB2-22 "upper splice"): butt PL
+  1 3/8" (Fy 50) inside the box flush with the splice, bolted to the column above's through 4 holes; hand holes 6" wide, 3" radius
+  ends 2" apart, 5" – 13" under the splice, "leave open" (on the inside face: ASSUMED). 41 (corner column 2, 200 / 400): butt PL
+  3/4" (Fy 60) 1'-5 1/4" × 9" on the column (5/8" past its sides and outside face; the 3/8" plate of q-q put under it: ASSUMED).
+  700 series (2-AB2-29, the series the typical schedules 2-A1 / 2-B1-2 .. 13 name): butt PL 5/8" inside the box, flush, the column
+  above welded on back-up bars — used for the typical trees (the schedules' per-column choice not read: ASSUMED). v2.0.21 had a
+  1" plate on top of the stubs (ASSUMED), now replaced. PL B5 of the corner stubs (2-AB2-19 p-p) is 4" under the top, not at it.
+  501 (2-AB2-30, lower splices at El 363): butt PL 5/8" inside the closed boxes, not visible: not built.
+- **Not built, for the floor rounds:** the floor truss seats on the tree columns (2-AB2-31 .. 36, details 70 – 99: seat plates,
+  angles and stiffeners at each floor level; which detail goes on which column is in the 2-A1 / 2-B1 schedules and 2-AB2-22 for the
+  corners' Levels B and D). They go in with the floor trusses they carry.
+- Everything else in Book 2 (2-AB2-2 .. 22 and the SA / SB elevations) checked again against the model: as built in v2.0.21 – v2.0.23.

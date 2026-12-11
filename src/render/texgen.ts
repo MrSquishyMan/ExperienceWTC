@@ -157,11 +157,11 @@ export function generate(kind: TexKind, N: number, seed: number): TexOut {
         // the paint film: orange-peel and spray tone, thin where the gun moved fast; mill scale grey-blue shows at worn arrises & scuffs
         const peel = C.n(u * 320, v * 320, 320), tone = A.fbm(u, v, 6, 5), pass = B.fbm(u * 0.25, v * 2, 8, 3);
         const thin = smooth(0.25, 0.75, D.fbm(u, v, 14, 4) + 0.2 * pass);
-        const scuff = smooth(0.66, 0.78, C.fbm(u * 2, v * 0.6, 12, 4)) * smooth(0.4, 0.9, A.fbm(u, v, 40, 3) + 0.5);
+        const scuff = smooth(0.74, 0.84, C.fbm(u * 2, v * 0.6, 12, 4)) * smooth(0.4, 0.9, A.fbm(u, v, 40, 3) + 0.5) * 0.4;   // rare, faint
         // weather: rust blooms where the film is thin, runs of rust stain downward from them, dust settled on the upper parts
         const bloom = smooth(0.5, 0.78, B.fbm(u, v, 9, 5) + 0.3 * thin) * (0.6 + 0.4 * D.n(u * 90, v * 90, 90));
         const run = smooth(0.62, 0.9, A.fbm(u * 6, v * 0.35, 5, 4)) * smooth(0.3, 0.7, C.fbm(u * 8, v * 0.2, 6, 3));
-        const dust = smooth(0.45, 0.85, D.fbm(u, v, 3, 4)) * 0.35;
+        const dust = smooth(0.45, 0.85, D.fbm(u, v, 3, 4)) * 0.12;
         const k = 0.82 + 0.22 * tone + 0.05 * peel - 0.1 * thin + 0.08 * pass;
         let r = 0.165 * k, g = 0.030 * k, b = 0.019 * k;                  // red oxide primer (sRGB ~ 113, 48, 37)
         r = lerp(r, 0.16, thin * 0.25); g = lerp(g, 0.05, thin * 0.25); b = lerp(b, 0.04, thin * 0.25);
@@ -170,9 +170,11 @@ export function generate(kind: TexKind, N: number, seed: number): TexOut {
         r = lerp(r, 0.055, scuff * 0.8); g = lerp(g, 0.058, scuff * 0.8); b = lerp(b, 0.062, scuff * 0.8);    // mill scale showing
         r = lerp(r, 0.21, dust); g = lerp(g, 0.17, dust); b = lerp(b, 0.13, dust);
         o[0] = r; o[1] = g; o[2] = b;
-        o[3] = 0.18 * peel + 0.25 * tone - 0.35 * scuff + 0.3 * bloom;
-        o[4] = 0.62 + 0.08 * peel - 0.12 * scuff + 0.2 * bloom + 0.15 * dust - 0.06 * (1 - thin);
-      }, 1.4, 0.6);
+        // v2.0.29: the relief is the paint film's own orange peel only (a few thousandths of an inch): the broad tone, bloom and scuff
+        // fields went into the normals before and read as hammered metal, with glints at every scale (the user's screenshots)
+        o[3] = 0.05 * peel;
+        o[4] = 0.64 + 0.03 * peel + 0.12 * bloom + 0.12 * dust;
+      }, 0.5, 0.2);
     case 'steel_mill': // bare mill scale: blue-black, flaking to rust: tile 4 ft
       return bake(kind, N, (u, v, o) => {
         const s = A.fbm(u, v, 10, 5), rust = smooth(0.35, 0.75, B.fbm(u, v, 5, 4)), [f1, f2] = worley(u, v, 30, 7);

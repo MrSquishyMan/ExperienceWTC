@@ -382,6 +382,22 @@ clamped frame step; (3) **whole-second stalls after a live shadow change** (new 
 `compileAsync` on the scene right after `setupSun`. Remaining profile of the build: the cull still about 70 % (its per-face
 allocations, the occluder grid's `near`): a cache of the culled faces per geometry hash is the next step if load matters.
 
+### 6u. The last structure fixes to Floor 9: the corner band, the corner posts, splices (v2.0.29)
+
+The user: the corner spandrels at Floor 9 do not come far enough past the column; go back through all of Book 2 against the model;
+the corner posts alternate (SA-140 .. 143). Readings: `docs/readings/upper_to_floor9.md` (v2.0.29 section).
+- **Corner B band:** the walls' B4 now runs past the corner columns to 2-AB2-18 e-e's work point (10 1/2" from the column centre on
+  B4's inside line), mitred there to the chamfer's TB4 (whose outer face moved to suit); the chamfer's B stiffeners end on B4.
+- **Corner post (column 2):** 100 / 300 from Level D to the band's top, no stub; 200 / 400 the band and the stub with detail 41's
+  butt PL on top (2-AB2-17, 22, 28). Above Floor 9 the diagonal pairs alternate floor by floor (floor 10: 200 / 400) — for the
+  rounds above Floor 9.
+- **New from Book 2:** the Floor 7 / Floor 9 spandrel splice plates (2-AB2-23, 24; the typical panels' D type ASSUMED D13), the
+  column splices at the stubs' tops (102 / 103 butt PL 1 3/8" with hand holes on the corner columns, 700's 5/8" on the typical trees,
+  replacing the 1" ASSUMED plate on top), B5 4" under the corner stubs' tops.
+- **Not built (with the floors):** the truss seats, 2-AB2-31 .. 36. Bolts nowhere.
+- Texture: the primer's height and normal were "hammered" (the user's close-up): bump and cavity cut to a third, the scuffs rare and
+  faint, the dust lighter (`steel_primer`, texgen.ts).
+
 ---
 
 ## 7. Queue
@@ -390,6 +406,10 @@ allocations, the occluder grid's `near`): a cache of the culled faces per geomet
 1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
 2. *(done v2.0.21)* the steel trees (Drawing Book 2) with the El 318 – 363 wall, and the core to Floor 9, both towers.
 3. The slurry wall's raised parts, as the user marks them.
+3a. With the floors (next structure rounds): the truss seats on the tree columns (2-AB2-31 .. 36; types from the 2-A1 / 2-B1 schedules,
+    2-AB2-22 for the corners); the typical panels' spandrel splice types and column splice details from the same schedules (D13 and
+    the 700 series ASSUMED now). Above Floor 9 the corner posts alternate: 200 / 400 on floor 10, 100 / 300 on 11, and so on (SA-140 .. 143).
+3b. **The user sends new benchmarks after v2.0.29.**
 4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
 
 ---
@@ -431,3 +451,4 @@ allocations, the occluder grid's `near`): a cache of the culled faces per geomet
 - **v2.0.26 (2026-12-10):** the user: keep or raise the quality while cutting heat and hardware needs, all before the structure grows; then their rendering standard (PDF). Light engine rests when settled, frame cap, draw only on change, blocks + small-plate distance, cached shadow cascades, TAAU, texture cache, Battery preset; diagnostics + benchmark; the standard and the plan in docs/ (§6r). Offline 16/16, browser QA 21/21.
 - **v2.0.27 (2026-12-10):** the user's baseline benchmark (kept, read, corrected); GPU / calls / triangles measured right; light batches larger when nothing is drawn; credits link; Pages workflow ready for the user to turn on (§6s). Offline 16/16, browser QA 21/21.
 - **v2.0.28 (2026-12-10):** the second baseline read: cold load's hidden-face pass 4x faster (cavity grid), benchmark stops aimed at points and timed by the clock, shaders compiled at once after a shadow change (§6t). Offline 16/16, browser QA 21/21.
+- **v2.0.29 (2026-12-10):** the user: the last structure fixes to Floor 9. The corner B band mitred at 2-AB2-18's work point; the corner posts per 2-AB2-17 / 22 (and their alternation above Floor 9 noted); Book 2 gone through: spandrel splice plates, column splice butt plates and hand holes added, seats queued with the floors; the primer's hammered normals calmed (§6u). Offline 16/16, browser QA 21/21.
