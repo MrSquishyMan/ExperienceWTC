@@ -49,6 +49,10 @@ Every round ends in one commit pushed to `main`, its message beginning with the 
 
 **Sources:** the originals govern over anything redrawn today (the user, v2.0.2: "technically you should follow the originals before something made today"); the user's Revit sheets are trusted but cross-checked, and differences are listed for the user.
 
+**End of a conversation:** the last round writes the conversation's section at the top of `CHANGES.md`: what was added, what was
+changed or corrected, what was decided with the user, what is handed on, the open assumptions, and a one-line list of the rounds
+(the user, v2.0.31). The queue in `HANDOFF.md` §7 is left as the next conversation's starting list.
+
 **Version 2.0's first round, v2.0.1, is preparation:** the process (this file) and the project's infrastructure: the renderer, the traced light engine, the builders and the world the site sits in. **v2.0.2 is the first true release** (B6 / B5).
 
 ### Start of a session, in order

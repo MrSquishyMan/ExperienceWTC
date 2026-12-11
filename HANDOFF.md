@@ -413,15 +413,25 @@ The user (2-AB2-5 b-b and a view of the stubs): make sure every steel shape is r
 
 ## 7. Queue
 
-1. Baseline taken (docs/benchmarks/). Second baseline taken (v2.0.27; GPU measured right). **The user re-runs B on v2.0.28 (stops now aimed; earlier rows not comparable)**; the plan's lighting step (settle by measured variance, denoiser) comes first, then caching the light prep. Decided (rendering_plan.md, end): CC0 scanned materials allowed (once the user allows the hosts); the build moves to a hosted folder (GitHub Pages) when the work needs it. Then the plan's steps in order (the next rendering round starts at step 2–4). The user reviews v2.0.26 (lighter on the hardware: §6r), v2.0.25 (the flicker fixed, the menu still: §6q) and v2.0.24 (quality: §6p) and v2.0.23 (the upper wall per its sheets, B4 inside, Tab, §6o) and decides on the lab (keep as QA-only / remove). **Next conversation (the user): the foundations, then the rest of the towers' structure.** Earlier: v2.0.22 (the main menu, options and layers, §6n) and v2.0.21 (both towers to Floor 9: core rows to El 417, the exterior wall El 318 – 363 with the Floor 2 and El 350 spandrels, the trees with the Floor 7 and Floor 9 bands, §6m) and v2.0.20's open questions (§6l).
-1a. *(done v2.0.18)* Tower B core: 3-B1-2..48 schedules, 3-B3-1..16 core trusses (PT507, TT607, PT707, PT806, TT907, PT1007), positions = Tower A's except where the tubes move them (A-B dimension strings are column centres, the user); then the interior columns (Drawing Book 6, WTCI-000020..23-L). The user: the tubes are not modelled (removed between the walls); a piece of the southern one between Tower B and the slurry wall comes later.
-2. *(done v2.0.21)* the steel trees (Drawing Book 2) with the El 318 – 363 wall, and the core to Floor 9, both towers.
-3. The slurry wall's raised parts, as the user marks them.
-3a. With the floors (next structure rounds): the truss seats on the tree columns (2-AB2-31 .. 36; types from the 2-A1 / 2-B1 schedules,
-    2-AB2-22 for the corners); the typical panels' spandrel splice types and column splice details from the same schedules (D13 and
-    the 700 series ASSUMED now). Above Floor 9 the corner posts alternate: 200 / 400 on floor 10, 100 / 300 on 11, and so on (SA-140 .. 143).
-3b. **The user sends new benchmarks after v2.0.29.**
-4. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site.
+**Next conversation (v2.1), the user's work load as said in v2.0.26:** the foundations, then the rest of the towers' structure.
+The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
+
+1. **Waiting on the user:** the benchmark (B) on v2.0.30; GitHub Pages (Settings > Pages > Source: GitHub Actions, repository
+   variable `PAGES_ON` = `true`) if wanted; the material-library hosts (Poly Haven, ambientCG) allowed if wanted; the test lab kept
+   as QA-only or removed; the uncertain Tower B interior readings (509, 1000, 1206, 1308, 1405, 1408) and what is under the El 243
+   bases (§6a).
+2. **Rendering, the plan's next step** (`docs/rendering_plan.md`): light settled by measured variance and a denoiser, then caching
+   the light prep; then the plan's steps in order. Seen in the last renders: the soil's blotchy look, white specks on steel,
+   hairline dark seams where plates meet.
+3. **With the floors:** the truss seats on the tree columns (2-AB2-31 .. 36; types from the 2-A1 / 2-B1 schedules, 2-AB2-22 for the
+   corners); the typical panels' spandrel splice types from the same schedules (D13 ASSUMED now). Above Floor 9 the corner posts
+   alternate by diagonal pair: 200 / 400 on Floor 10, 100 / 300 on 11, and so on (SA-140 .. 143).
+4. **A high-resolution pass, as v2.0.30 did for Book 2,** over the core columns (Book 3) and Tower B's perimeter (1-B2) sections:
+   which plate runs through at each corner. Book 1's types 1000, 2000, 5000, 6000, 8000 were checked and are right.
+5. The slurry wall's raised parts, as the user marks them.
+6. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine
+   runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site
+   (the full browser QA about 35 minutes).
 
 ---
 
@@ -464,3 +474,4 @@ The user (2-AB2-5 b-b and a view of the stubs): make sure every steel shape is r
 - **v2.0.28 (2026-12-10):** the second baseline read: cold load's hidden-face pass 4x faster (cavity grid), benchmark stops aimed at points and timed by the clock, shaders compiled at once after a shadow change (§6t). Offline 16/16, browser QA 21/21.
 - **v2.0.29 (2026-12-10):** the user: the last structure fixes to Floor 9. The corner B band mitred at 2-AB2-18's work point; the corner posts per 2-AB2-17 / 22 (and their alternation above Floor 9 noted); Book 2 gone through: spandrel splice plates, column splice butt plates and hand holes added, seats queued with the floors; the primer's hammered normals calmed (§6u). Offline 16/16, browser QA 21/21.
 - **v2.0.30 (2026-12-10):** the user: make sure every steel shape is right (the stubs, 2-AB2-5 b-b). Every Book 2 section re-read for which plates run through: stubs and band (B2 between the sides, recessed; B3 wider), Level C (sides full depth), D / E diaphragm and flange positions, E3 in the outer prongs; typical stubs' splice 102 / 103 with hand holes (§6v). Offline 16/16, browser QA 21/21.
+- **v2.0.31 (2026-12-11):** the user: anything left to wrap up before the next conversation, and an additions & changes list. Wrote `CHANGES.md` (v2.0: what was added, corrected, decided, handed on, the open assumptions, every round); the queue rewritten as the hand-on to v2.1; `PROCESS.md` §3: each conversation ends with its section in `CHANGES.md`. No code changes: offline 16/16; browser QA not re-run (v2.0.30's 21/21 stands).

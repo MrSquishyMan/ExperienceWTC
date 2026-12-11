@@ -1,5 +1,5 @@
 # Start here
-Before doing anything in this repo, read `PROCESS.md` (how the work is ordered and versioned), then `HANDOFF.md` in full (the round protocol, stack, architecture, status and queue), then `RULES.md`.
+Before doing anything in this repo, read `PROCESS.md` (how the work is ordered and versioned), then `HANDOFF.md` in full (the round protocol, stack, architecture, status and queue), then `RULES.md`; `CHANGES.md` summarizes each past conversation.
 Build `npm run build` (writes `dist/` and the playable `release/WTC1.html`, which is committed every round: the user downloads it from GitHub; artifacts are no longer used, the project outgrew them); check `python3 qa/run.py` (see HANDOFF §2 for why WebGPU QA runs offscreen).
 `legacy/` is the old project (text only): a read-only reference, never imported or built.
 A conversation is a major version (v2.0, v2.1 …), each round in it a minor version (v2.0.1 …): one commit per round, version in its title, pushed to `main`; update HANDOFF.md at the end of every round.
