@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.32)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.33)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -91,6 +91,7 @@ engine with a menu, settings, diagnostics and a benchmark.
   width and thickness had been swapped; webs and plates added per sheet; the F strut kept as two tees (1-A2-53); spandrel top and
   flanges corrected; the Floor 1 corner spandrels 5'-0" deep at NW / SE / SW, 1'-0" only at NE (v2.0.11 – v2.0.14).
 - **No economizing (v2.0.13):** exact tapers, 96-sector pipe sleeves, mitred slurry-wall corners, the soil cut exactly to the wall.
+- **Tower B interior columns (v2.0.33):** the user confirmed the six unclear readings; 1405B moved 2" (9'-8" from the east line).
 - **Tower B:** truss flanges outside the perimeter columns like Tower A's (v2.0.17); stray geometry around cut solids was a renderer
   bug, fixed everywhere (v2.0.20); the TT607 / TT907 temporary posts kept at the user's call (v2.0.19).
 - **Core cap at El 313:** 1" thick, not 1 ft (v2.0.21).
@@ -126,8 +127,8 @@ engine with a menu, settings, diagnostics and a benchmark.
 - **With the floors:** the floor-truss seats on the tree columns (2-AB2-31 .. 36); the corner posts above Floor 9 alternate by
   diagonal pair (200 / 400 on Floor 10, 100 / 300 on 11 …, SA-140 .. 143); the typical panels' splice types from the 2-A1 / 2-B1
   schedules.
-- **Waiting on the user:** the benchmark (last); GitHub Pages if wanted; clearer copies of the Tower B interior readings 509, 1000,
-  1206, 1308, 1405, 1408 if they exist. The material hosts are reachable now; the test lab stays as QA's engine room.
+- **Waiting on the user:** the benchmark (last); GitHub Pages if wanted. The material hosts are reachable now; the test lab stays
+  as QA's engine room.
 - **With the foundations:** what is under the El 243 column bases.
 - **Rendering, next step of the plan:** settle by measured variance, the final denoise when settled, caching the light prep; then
   scanned CC0 materials.
@@ -180,3 +181,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.30 | 12-10 | Every tree plate in its drawn place |
 | v2.0.31 | 12-11 | This list; the hand-on tidied |
 | v2.0.32 | 12-11 | Final steel pass (floating-steel check, core truss joints, plate arrangements); the light's early noise, glints, dark seams |
+| v2.0.33 | 12-11 | Tower B interior column readings confirmed by the user; 1405B moved to 9'-8" |

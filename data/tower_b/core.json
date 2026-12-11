@@ -23,13 +23,7 @@
   "1205B: A-B-12 puts it 5.00' from Tower A's 1205 turned",
   "1206B: A-B-12 puts it 8.46' from Tower A's 1206 turned",
   "1207B: A-B-12 puts it 18.40' from Tower A's 1207 turned",
-  "1208B: A-B-12 puts it 26.08' from Tower A's 1208 turned",
-  "509B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
-  "1000B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
-  "1206B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
-  "1308B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
-  "1405B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)",
-  "1408B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)"
+  "1208B: A-B-12 puts it 26.08' from Tower A's 1208 turned"
  ],
  "wf": {
   "14WF167": {
@@ -2253,7 +2247,7 @@
    "id": "509",
    "x": 177.0037,
    "z": 247.0067,
-   "unsure": true,
+   "unsure": false,
    "pieces": [
     {
      "el0": 241,
@@ -2271,7 +2265,7 @@
    "id": "1000",
    "x": 257.0037,
    "z": 427.0067,
-   "unsure": true,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2577,7 +2571,7 @@
    "id": "1206",
    "x": 282.087,
    "z": 310.9234,
-   "unsure": true,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2667,7 +2661,7 @@
    "id": "1308",
    "x": 284.087,
    "z": 257.0067,
-   "unsure": true,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2688,9 +2682,9 @@
   },
   {
    "id": "1405",
-   "x": 311.087,
+   "x": 310.9203,
    "z": 327.0067,
-   "unsure": true,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,
@@ -2754,7 +2748,7 @@
    "id": "1408",
    "x": 308.087,
    "z": 257.0067,
-   "unsure": true,
+   "unsure": false,
    "pieces": [
     {
      "el0": 243,

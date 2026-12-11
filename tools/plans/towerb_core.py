@@ -144,10 +144,8 @@ COVER = {('1406', 243): (1 + 3 / 16, 16)}
 # sub-level plans A-B-12 (rev. 13) and A-B-10 (rev. 7), read column by column.  Tower B's intermediate columns are not Tower A's
 # pattern.  (long, E): long = the dimension from the north exterior column reference line along the tower's long axis (Tower A's
 # x_A = 103.583 - long, world z = CZ - x_A); E = the dimension from the east exterior column reference line (world x = CX + 103.583 - E).
-# Uncertain readings (marked in the notes): 509 E (the string reads 143'-1?: its row's 143'-7" taken), 1000 (no string of its own: its
-# row 193'-7" and its column line 63'-7" from 500 / 1000's neighbours), 1206 E (A-B-12 could be 35'-6"; A-B-10 and the scaled plan
-# give 38'-6"), 1308 E (A-B-10 looks like 30'-6"; A-B-12 and the scaled plan 36'-6"), 1405 E (9'-6"; one copy could read 7'-8"),
-# 1408 (no string of its own: 1407's row line and 1208 / 1308's column line)
+# Readings the user confirmed (v2.0.33, from the sheets): 509 E 143'-7"; 1000 193'-7" n/s, 63'-7" e/w; 1206 E 38'-6"; 1308 E 36'-6";
+# 1405 E 9'-8" (was read 9'-6"); 1408 23'-7" n/s, 12'-6" e/w.
 POS = {'500': ("193'-7", "143'-7"), '509': ("13'-7", "143'-7"), '1000': ("193'-7", "63'-7"),
        '1100': ("193'-7", "176'-2"), '1101': ("173'-7", "176'-2"), '1102': ("153'-7", "176'-2"), '1103': ("133'-7", "176'-2"),
        '1104': ("113'-7", "176'-2"), '1105': ("93'-7", "179'-0"), '1106': ("73'-7", "179'-0"), '1107': ("43'-7", "179'-0"),
@@ -156,8 +154,9 @@ POS = {'500': ("193'-7", "143'-7"), '509': ("13'-7", "143'-7"), '1000': ("193'-7
        '1204': ("113'-7", "36'-0"), '1205': ("93'-7", "36'-0"), '1206': ("77'-6", "38'-6"), '1207': ("44'-6", "47'-0"),
        '1208': ("23'-7", "55'-1"),
        '1300': ("193'-7", "19'-6"), '1301': ("173'-9", "19'-6"), '1308': ("23'-7", "36'-6"),
-       '1405': ("93'-7", "9'-6"), '1406': ("77'-6", "9'-6"), '1407': ("44'-6", "12'-6"), '1408': ("23'-7", "12'-6")}
-UNSURE = {'509', '1000', '1206', '1308', '1405', '1408'}
+       '1405': ("93'-7", "9'-8"), '1406': ("77'-6", "9'-6"), '1407': ("44'-6", "12'-6"), '1408': ("23'-7", "12'-6")}
+# the user confirmed all six (v2.0.33): 509 E 143'-7"; 1000 193'-7" / 63'-7"; 1206 E 38'-6"; 1308 E 36'-6"; 1405 E 9'-8"; 1408 23'-7" / 12'-6"
+UNSURE: set[str] = set()
 WF_EXTRA = {   # AISC Manual 6th ed. (1966) p. 1-12 (detailing): d, bf, tf, tw, k
     '14WF193': (15.5, 15.75, 1 + 7 / 16, 0.875, 2 + 1 / 16), '14WF228': (16.0, 15.875, 1 + 11 / 16, 1 + 1 / 16, 2 + 5 / 16),
     '14WF246': (16.25, 16.0, 1 + 13 / 16, 1.125, 2 + 7 / 16), '14WF314': (17.25, 16.25, 2 + 5 / 16, 1 + 7 / 16, 2 + 7 / 8),

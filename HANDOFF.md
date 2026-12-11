@@ -240,7 +240,7 @@ The user (v2.0.9): "reduce tower 1 down to steel columns – perimeter and core 
 - 22 interior columns (Book 6, WTCI-000023-L pp. 149–152); 1300B, 1301B, 1308B, 1405B..1408B (rows 1300 / 1400, Tower B only) transcribed, waiting for positions; 1000B, 1200B..1208B start at El 243 (base 602B).
 - v2.0.20: the trusses stayed (the architectural sheets still show them): TT607 / TT907's "permanent" through column was never added, so 607B / 907B start on the apex (El 310) and the TT diagonals meet on the centre line over a whole tie, like the PT trusses. The interior columns are placed by the ordinate strings of A-B-12 / A-B-10 (Tower B's own pattern, readings table in `docs/readings/towerb_core.md`), and rows 1300 / 1400 (1300B, 1301B, 1308B, 1405B..1408B) are built: 29 interior columns.
 - v2.0.20, renderer: a box face of a cut solid that the cuts remove whole was drawn as the full uncut box face (`src/render/mesher.ts`): the stray strips over wing plates and the hairlines round the trusses and diagonals, everywhere sloped plates are used. Fixed in `src/render/face_poly.ts` (shared with a new offline check that the mesher draws only each solid's own faces).
-- **Open:** what is under the El 243 bases; the uncertain readings 509, 1000, 1206, 1308, 1405, 1408 (§ readings); only A-B-10 and A-B-12 of the sub-level set arrived.
+- **Open:** what is under the El 243 bases (with the foundations); the readings 509, 1000, 1206, 1308, 1405, 1408 confirmed by the user in v2.0.33 (1405 moved to 9'-8"); only A-B-10 and A-B-12 of the sub-level set arrived.
 
 ### 6m. Both towers to Floor 9: core rows "3 1" .. "9 7", the exterior wall El 318 – 363, the trees (v2.0.21)
 
@@ -439,8 +439,8 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 
 1. **Waiting on the user:** the benchmark (B) on the latest build (last, the user's choice); GitHub Pages if wanted (Settings > Pages >
    Source: GitHub Actions; Settings > Secrets and variables > Actions > Variables: `PAGES_ON` = `true`; a private repo needs a paid
-   plan for Pages and the page is public); the Tower B interior readings 509, 1000, 1206, 1308, 1405, 1408 if a clearer copy exists
-   (docs/readings/towerb_core.md). Material hosts: api.polyhaven.com, dl.polyhaven.org and ambientCG reach the workspace (v2.0.32).
+   plan for Pages and the page is public). Tower B's interior readings were confirmed (v2.0.33).
+   Material hosts: api.polyhaven.com, dl.polyhaven.org and ambientCG reach the workspace (v2.0.32).
    The test lab (`?scene=lab`) is kept as QA's engine room only (not in the menus; the user has never needed it).
 2. **Rendering, the plan's next step** (`docs/rendering_plan.md`): v2.0.32 did step 4's early filter and two bugs (§6w); still to do:
    settle by measured variance, the final a-trous pass when settled, caching the light prep; then scanned CC0 materials (step 5) now
@@ -497,3 +497,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.0.30 (2026-12-10):** the user: make sure every steel shape is right (the stubs, 2-AB2-5 b-b). Every Book 2 section re-read for which plates run through: stubs and band (B2 between the sides, recessed; B3 wider), Level C (sides full depth), D / E diaphragm and flange positions, E3 in the outer prongs; typical stubs' splice 102 / 103 with hand holes (§6v). Offline 16/16, browser QA 21/21.
 - **v2.0.31 (2026-12-11):** the user: anything left to wrap up before the next conversation, and an additions & changes list. Wrote `CHANGES.md` (v2.0: what was added, corrected, decided, handed on, the open assumptions, every round); the queue rewritten as the hand-on to v2.1; `PROCESS.md` §3: each conversation ends with its section in `CHANGES.md`. No code changes: offline 16/16; browser QA not re-run (v2.0.30's 21/21 stands).
 - **v2.0.32 (2026-12-11):** the user: the final pass over all the steel, the light's shifting blotches and white specks, dark seams. A floating-steel check added (found the TT trusses); the core trusses' joints built from details A1 / A2 / A3 and section 2-2; every column type's plate arrangement re-read; El 350 PL6 1" in; light: dominant-direction residue removed, early wide filter, covered texel centres resampled (§6w). Offline 17/17, browser QA 21/21.
+- **v2.0.33 (2026-12-11):** the user confirmed Tower B's six uncertain interior column readings from the sheets: 509, 1000, 1206, 1308, 1408 as built; 1405 at 9'-8" from the east reference line (was 9'-6": moved 2"). No longer ASSUMED (tools/plans/towerb_core.py, data/tower_b/core.json). Offline 17/17, browser QA 21/21.
