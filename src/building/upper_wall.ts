@@ -219,11 +219,12 @@ export function buildUpperWall(w: World, T: 'A' | 'B'): { notes: string[]; cavit
       for (const side of [-1, 1]) {
         const S = side < 0 ? sides[i].l : sides[i].r; if (!S) continue;
         const ssrc = `${src}; ${S.kind === 'bow' ? 'bow tie' : 'plain spandrel'} side, ${S.L / 12 >= 1 ? fmtFt(S.L) : S.L + '"'} to the splice (${S.sheet})`;
-        // PL6 top and bottom, between the PL5s (section c-c), 1/2" under their edges for the fillet welds (ASSUMED)
+        // PL6 top and bottom, between the PL5s (section c-c), 1" under their edges for the 3/4" fillet welds (ASSUMED; drawn about a PL5
+        // thickness down, 1-A2-28 c-c; v2.0.21 - 31 had 1/2", too little for the weld)
         for (let k = 0; k + 1 < S.pts.length; k++) {
           const p0 = S.pts[k], p1 = S.pts[k + 1], A0 = side * p0.a, A1 = side * p1.a;
           for (const sgn of [1, -1]) {
-            const e0 = E350 + sgn * (p0.h - 0.5) / 12, e1 = E350 + sgn * (p1.h - 0.5) / 12, g0 = E350 + sgn * (p0.h - 0.5 - t6) / 12, g1 = E350 + sgn * (p1.h - 0.5 - t6) / 12;
+            const e0 = E350 + sgn * (p0.h - 1) / 12, e1 = E350 + sgn * (p1.h - 1) / 12, g0 = E350 + sgn * (p0.h - 1 - t6) / 12, g1 = E350 + sgn * (p1.h - 1 - t6) / 12;
             const X: V3 = norm([f.u[0] * side, 0, f.u[1] * side]);
             const Q0o = P(f, A0, p0.dO, 0), Q1o = P(f, A1, p1.dO, 0), Q0i = P(f, A0, p0.dI, 0), Q1i = P(f, A1, p1.dI, 0);
             const yE0 = yOf(e0), yE1 = yOf(e1), yG0 = yOf(g0), yG1 = yOf(g1);
@@ -247,7 +248,7 @@ export function buildUpperWall(w: World, T: 'A' | 'B'): { notes: string[]; cavit
           }
         }
         // the 1" stiffener 8 1/2" from the splice (1-A2-25, 28, 31, 32: "1" stiffener PL (typ), Fy 36 ksi"; 1-A2-58 its bend)
-        const as = S.L - 8.5, hS = Math.min(at350(S, as - 0.5).h, at350(S, as + 0.5).h) - 0.5 - t6;
+        const as = S.L - 8.5, hS = Math.min(at350(S, as - 0.5).h, at350(S, as + 0.5).h) - 1 - t6;
         const dO = Math.min(at350(S, as - 0.5).dO, at350(S, as + 0.5).dO) - t5 * 1.01, dI = Math.max(at350(S, as - 0.5).dI, at350(S, as + 0.5).dI) + t5 * 1.01;
         b.box(f, side > 0 ? as - 0.5 : -as - 0.5, side > 0 ? as + 0.5 : -as + 0.5, dI, dO, E350 - hS / 12, E350 + hS / 12, `${ssrc}; 1" stiffener plate 8 1/2" from the splice`, `${tag}:stiff`);
         // the splice plates (built once, at the right-hand splice)

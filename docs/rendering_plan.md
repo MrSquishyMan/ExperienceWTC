@@ -49,7 +49,9 @@ Environment. A physical sky model for the sun and sky radiance, AgX tone mapping
    GPU instancing for repeated members (bolts, splice plates, the typical floor panels when they come); occlusion culling from
    the previous frame's depth for the core and floor plates; GPU-compressed textures (KTX2 / Basis) if the delivery format allows
    (see the questions); a memory budget with mip residency.
-4. Lighting correctness: settle on measured variance (per chart region) rather than a sweep count; an edge-aware denoiser on the
+4. Lighting correctness (v2.0.32 did the first part: a filter that widens to 9 x 9 while a texel has few samples, edge-stopped by
+   the expected noise; the sun's direction kept out of the drawn dominant direction at the source; covered texel centres resampled
+   at a free point): settle on measured variance (per chart region) rather than a sweep count; an edge-aware denoiser on the
    lightmap in chart space guided by position and normal (a-trous, a few passes, run once when settled, not per frame); charts
    split so no face is coarser than the setting; chart padding that stops leaks; the cached lightmap kept between visits
    (versioned by the level's geometry hash) if the size allows.

@@ -122,16 +122,19 @@ export class CpuKernel {
   }
   /** texel position, normal, validity, atlas coord.  Returns false if invalid. */
   tx = { p: [0, 0, 0], n: [0, 0, 0], ok: true, cx: 0, cy: 0, cw: 1, ch: 1, iu: 0, iv: 0, chart: false };
-  texel(t: number) {
-    const U = this.U, X = this.tx;
+  static JX = [0, -0.35, 0.35, -0.35, 0.35, -0.45, 0.45, 0];
+  static JY = [0, -0.35, -0.35, 0.35, 0.35, 0, 0, -0.45];
+  /** as the GPU kernel (v2.0.32): bits 28 - 30 of texFace pick the texel's sample point (validation moves a covered centre) */
+  texel(t: number, jc = (this.texFace[t] >>> 28) & 7) {
+    const U = this.U, X = this.tx, jxx = CpuKernel.JX[jc], jyy = CpuKernel.JY[jc];
     if (t < U.chartTex) {
-      const tf = this.texFace[t], fid = tf & 0x7fffffff, b = (U.faceOff + fid) * 4, u = this.su;
+      const tf = this.texFace[t], fid = tf & 0x0fffffff, b = (U.faceOff + fid) * 4, u = this.su;
       const w = u[b + 1] & 0xffff, h = u[b + 1] >>> 16, i = t - u[b], iu = i % w, iv = (i / w) | 0;
       const S = this.S2, fw = u[b + 3]; if (fw >>> 31) this.dsolid((fw >>> 4) & 0x7ffffff, S); else this.solid(fw >>> 4, S); const k = fw & 15, ax = k >> 1;
       if (k >= 6) {   // a cut face
         const f = this.f, P = this.cutB(S, k - 6, 0), A = this.cutB(S, k - 6, 1), Bq = this.cutB(S, k - 6, 2);
         const n = [f[P], f[P + 1], f[P + 2]], uu = [f[A], f[A + 1], f[A + 2]], vv = [n[1] * uu[2] - n[2] * uu[1], n[2] * uu[0] - n[0] * uu[2], n[0] * uu[1] - n[1] * uu[0]];
-        const a = f[A + 3] + ((iu + 0.5) * (f[Bq] - f[A + 3])) / w, c = f[Bq + 1] + ((iv + 0.5) * (f[Bq + 2] - f[Bq + 1])) / h;
+        const a = f[A + 3] + ((iu + 0.5 + jxx) * (f[Bq] - f[A + 3])) / w, c = f[Bq + 1] + ((iv + 0.5 + jyy) * (f[Bq + 2] - f[Bq + 1])) / h;
         const lp = [0, 1, 2].map(m => n[m] * f[P + 3] + uu[m] * a + vv[m] * c);
         const wp = [0, 0, 0]; CpuKernel.toW(S, lp, wp);
         X.p[0] = S[0] + wp[0]; X.p[1] = S[1] + wp[1]; X.p[2] = S[2] + wp[2]; CpuKernel.toW(S, n, X.n);
@@ -141,8 +144,8 @@ export class CpuKernel {
       const ua = ax === 0 ? 2 : 0, va = ax === 1 ? 2 : 1;
       const lp = [0, 0, 0];
       lp[ax] = k & 1 ? -S[3 + ax] : S[3 + ax];
-      lp[ua] = -S[3 + ua] + ((iu + 0.5) * 2 * S[3 + ua]) / w;
-      lp[va] = -S[3 + va] + ((iv + 0.5) * 2 * S[3 + va]) / h;
+      lp[ua] = -S[3 + ua] + ((iu + 0.5 + jxx) * 2 * S[3 + ua]) / w;
+      lp[va] = -S[3 + va] + ((iv + 0.5 + jyy) * 2 * S[3 + va]) / h;
       const wp = [0, 0, 0]; CpuKernel.toW(S, lp, wp);
       X.p[0] = S[0] + wp[0]; X.p[1] = S[1] + wp[1]; X.p[2] = S[2] + wp[2];
       const n = [0, 0, 0]; n[ax] = k & 1 ? -1 : 1; CpuKernel.toW(S, n, X.n);
@@ -315,7 +318,7 @@ export class CpuKernel {
     this.rs = CpuKernel.hash((Math.imul(t, 9781) + Math.imul(this.U.frame, 6271) + 1) >>> 0);
     const o = this.o7; o.fill(0);
     const p = X.p.slice(), n = X.n.slice();
-    this.direct(p, n, o); const L0 = o[6]; this.sun(p, n, o);
+    this.direct(p, n, o); const L0 = o[6], dX = o[3], dY = o[4], dZ = o[5]; this.sun(p, n, o);
     const U = this.U, sl = 0.2126 * U.sunE[0] + 0.7152 * U.sunE[1] + 0.0722 * U.sunE[2], S = (o[6] - L0) / Math.max(sl, 1e-9);
     const D = o.slice(); o[0] = o[1] = o[2] = 0;
     this.bounce(p, n, o);
@@ -323,14 +326,17 @@ export class CpuKernel {
     if (a[b + 3] > cap) { const k = cap / a[b + 3]; for (let i = 0; i < 4; i++) { a[b + i] *= k; da[b + i] *= k; ia[b + i] *= k; } }
     a[b] += D[0]; a[b + 1] += D[1]; a[b + 2] += D[2]; a[b + 3] += 1;
     ia[b] += o[0]; ia[b + 1] += o[1]; ia[b + 2] += o[2]; ia[b + 3] += S;   // .w: the direct sun's share (count: acc's)
-    da[b] += D[3]; da[b + 1] += D[4]; da[b + 2] += D[5]; da[b + 3] += D[6];
+    // v2.0.32: with the sun drawn by the renderer (flag 8) its direction stays out of the drawn lightmap's dominant direction (GPU: trace)
+    if (U.flags & 8) { da[b] += dX; da[b + 1] += dY; da[b + 2] += dZ; da[b + 3] += L0; }
+    else { da[b] += D[3]; da[b + 1] += D[4]; da[b + 2] += D[5]; da[b + 3] += D[6]; }
   }
   validate(t: number): boolean {
-    const X = this.texel(t), e = X.chart ? this.U.eps * 2 : 0;
-    const q = [X.p[0] + X.n[0] * e, X.p[1] + X.n[1] * e, X.p[2] + X.n[2] * e];
-    const bad = this.inside(q);
-    this.texFace[t] = ((this.texFace[t] & 0x7fffffff) | (bad ? 0x80000000 : 0)) >>> 0;
-    return !bad;
+    let X = this.texel(t, 0); const e = X.chart ? this.U.eps * 2 : 0;
+    const out = () => !this.inside([X.p[0] + X.n[0] * e, X.p[1] + X.n[1] * e, X.p[2] + X.n[2] * e]);
+    let code = 0, ok = out();
+    if (!ok && X.chart) for (let c = 1; c < 8 && !ok; c++) { X = this.texel(t, c); if (out()) { ok = true; code = c; } }
+    this.texFace[t] = ((this.texFace[t] & 0x0fffffff) | (code << 28) | (ok ? 0 : 0x80000000)) >>> 0;
+    return ok;
   }
   inside(q: number[]): boolean {
     const U = this.U, u = this.su, f = this.f, S = this.S0, st = this.st; let sp = 1; st[0] = 0;
@@ -363,10 +369,15 @@ export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Ar
     const X = K.texel(t); E[0] = E[1] = E[2] = 0; let valid = X.ok ? 1 : 0, S = 0;
     if (X.chart) {
       let b0 = 0, b1 = 0, b2 = 0, bw = 0, d0 = 0, d1 = 0, d2 = 0, dw = 0, sn = 0;
-      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      // as the GPU resolve (v2.0.32): taps spread while the texel has few samples, stopped at changes beyond the expected noise
+      const tb = t * 4, nT = Math.max(acc[tb + 3], 1), R = X.ok ? Math.max(2, Math.min(4, Math.ceil(6 / Math.sqrt(nT)))) : 2, s2 = 2 * (0.6 * R) ** 2;
+      const lt = (0.2126 * ia[tb] + 0.7152 * ia[tb + 1] + 0.0722 * ia[tb + 2]) / nT, sg = 1.5 / Math.sqrt(nT);
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
         const u = X.iu + dx, v = X.iv + dy; if (u < 0 || v < 0 || u >= X.cw || v >= X.ch) continue;
         const q = t + dy * X.cw + dx; if (tf[q] >>> 31) continue;
-        const r2 = dx * dx + dy * dy, w = Math.exp(-r2 / 2.9), qb = q * 4, ni = Math.max(acc[qb + 3], 1);
+        const r2 = dx * dx + dy * dy, qb = q * 4, ni = Math.max(acc[qb + 3], 1);
+        let w = Math.exp(-r2 / s2);
+        if (X.ok) { const lq = (0.2126 * ia[qb] + 0.7152 * ia[qb + 1] + 0.0722 * ia[qb + 2]) / ni; w *= Math.exp(-Math.abs(lq - lt) / (sg * Math.max(lq, lt, 1e-3) + 1e-6)); }
         b0 += (ia[qb] / ni) * w; b1 += (ia[qb + 1] / ni) * w; b2 += (ia[qb + 2] / ni) * w; bw += w;
         if (!X.ok && r2 <= 2) { const nd = Math.max(acc[qb + 3], 1); d0 += acc[qb] / nd; d1 += acc[qb + 1] / nd; d2 += acc[qb + 2] / nd; dw++; sn += ia[qb + 3] / nd; }
       }
@@ -380,9 +391,7 @@ export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Ar
     const b = t * 4; irr[b] = E[0]; irr[b + 1] = E[1]; irr[b + 2] = E[2]; irr[b + 3] = valid;
     let dx0 = dacc[b], dy0 = dacc[b + 1], dz0 = dacc[b + 2], dw0 = dacc[b + 3];
     if (U.flags & 8) {   // the drawn lightmap without the direct sun (bounce keeps it: irr above is whole)
-      for (let i = 0; i < 3; i++) E[i] = Math.max(E[i] - U.sunE[i] * S, 0);
-      const ls = (0.2126 * U.sunE[0] + 0.7152 * U.sunE[1] + 0.0722 * U.sunE[2]) * ia[b + 3];
-      dx0 -= U.sunDir[0] * ls; dy0 -= U.sunDir[1] * ls; dz0 -= U.sunDir[2] * ls; dw0 = Math.max(dw0 - ls, 0);
+      for (let i = 0; i < 3; i++) E[i] = Math.max(E[i] - U.sunE[i] * S, 0);   // (the sun's direction never went into dacc: trace)
     }
     let e0 = 128, e1 = 128, e2 = 128, e3 = 0;
     if (dw0 > 1e-9) {

@@ -158,7 +158,7 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
         const src = `${set.src} (column ${c.id}${set.tower}, row "${UPROW[p.row] ?? set.rowName(p.row)}"), El ${e0} - ${e1}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
         if (p.shape) {
           wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(e1), p.shape, sw ? 'z' : 'x', src, tag, hide);
-          if (p.cover) {   // types 214 / 215: a cover plate T1 x W1 on each flange (3-A1 / 3-B1, centred on the flange: ASSUMED)
+          if (p.cover) {   // types 214 / 215: a cover plate T1 x W1 on each flange, centred (3-AB2-5, as drawn; sizes 3-A1 / 3-B1)
             const s = WF[p.shape] ?? set.wf[p.shape], dd = s.d / 2, t = p.cover.t, hw = p.cover.w / 2;
             for (const sg of [-1, 1]) {
               const a0 = sg > 0 ? dd : -dd - t, a1 = sg > 0 ? dd + t : -dd;   // along the depth (x for Tower A, z for B)

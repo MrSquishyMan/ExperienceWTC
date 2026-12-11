@@ -113,6 +113,7 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
   const dynIds = solids.filter(s => s.dynamic).map(s => s.id);
   if (dynIds.length > MAX_DYN) throw new Error(`more than ${MAX_DYN} dynamic solids`);
   const dynSlot = new Map(dynIds.map((id, i) => [id, i]));
+  if (charts.length >= 1 << 28) throw new Error('light: more than 2^28 charts (texFace keeps bits 28 - 31 for the sample point and validity)');
   const texFace = new Uint32Array(chartTex + probeTex);
   charts.forEach((c, i) => { if (c.texBase !== NO_FACE) texFace.fill(i, c.texBase, c.texBase + c.w * c.h); });
 

@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.31)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.32)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -38,7 +38,8 @@ engine with a menu, settings, diagnostics and a benchmark.
   to its detail instead of overlapping (v2.0.13); convex plates of any outline (`polyPlate`).
 - Hidden-face culling: faces that can never be seen (inside closed boxes, against other plates) are dropped (v2.0.15), made 4x
   faster on load with a cavity grid (v2.0.28).
-- Offline checks that nothing overlaps or z-fights and that cut faces are drawn right (v2.0.13, v2.0.20).
+- Offline checks that nothing overlaps or z-fights and that cut faces are drawn right (v2.0.13, v2.0.20), and that no steel floats:
+  every piece reaches the ground through pieces it touches (v2.0.32).
 
 **Tower A, first pass (v2.0.2 – v2.0.8; removed in v2.0.9, kept in git at `0634a84`)**
 - B6 + B5 structure (foundations, grillages, framing, casings, pits and trenches), B4 – Floor 1 floors and stairs B and J-4,
@@ -97,12 +98,16 @@ engine with a menu, settings, diagnostics and a benchmark.
   (plain at the corners, PL6 between the PL5s, stiffeners, splices); corner post narrowed and made 6" deep.
 - **Floor 9 corners (v2.0.29):** the band now runs past the corner columns to the drawn work point and mitres to the chamfer
   plate; corner posts per 2-AB2-17 / 22 (100 / 300 from Floor 7 to the band, no stub; 200 / 400 the band and the stub).
+- **Final steel pass (v2.0.32):** the core trusses' joints built from their details (caps and apex plate under the PT columns,
+  607B / 907B carried down through the TT apex, posts and diagonals seated on the tie's plate); every column type's plate
+  arrangement re-read (core, Tower B 3000 / 4000 / 7000, El 350 spandrels); the El 350 spandrel's PL6 1" in.
 - **Plate arrangement (v2.0.30):** stubs and Floor 9 band with the sides full depth, the outside face recessed between them and
   the inside face wider; Level C sides full depth; diaphragms and flanges 1" in from the ends; flanges only between the boxes;
   the trident's web inside the outer prongs.
 - **Rendering:** the white flicker (the exposure meter changed the sun mid-frame, v2.0.25); benchmark readings corrected (GPU
   time, draw calls, triangles, aimed stops, timing, v2.0.27 – 28); shader stalls after a shadow change (v2.0.28); the "hammered"
-  primer calmed (v2.0.29).
+  primer calmed (v2.0.29); the light's early noise filtered wide, white glints from a direction residue, black narrow faces where a
+  texel's centre was covered (v2.0.32).
 
 ### Decided with the user
 
@@ -121,13 +126,11 @@ engine with a menu, settings, diagnostics and a benchmark.
 - **With the floors:** the floor-truss seats on the tree columns (2-AB2-31 .. 36); the corner posts above Floor 9 alternate by
   diagonal pair (200 / 400 on Floor 10, 100 / 300 on 11 …, SA-140 .. 143); the typical panels' splice types from the 2-A1 / 2-B1
   schedules.
-- **Waiting on the user:** the benchmark on v2.0.30; GitHub Pages on (Settings > Pages > GitHub Actions, variable `PAGES_ON` =
-  `true`) if wanted; the material-library hosts (Poly Haven, ambientCG) allowed if wanted; keep or remove the test lab; the
-  uncertain Tower B interior readings (509, 1000, 1206, 1308, 1405, 1408) and what is under the El 243 bases.
-- **Rendering, next step of the plan:** light settled by measured variance and a denoiser, then caching the light prep; the soil's
-  blotchy look, white specks on steel and hairline dark seams between plates seen in the last renders.
-- **Not re-checked plate-by-plate at high resolution this conversation:** the core columns (Book 3) and Tower B's perimeter
-  (1-B2) sections, which plate runs through at each corner (Book 1's types 1000 – 8000 were spot-checked and are right).
+- **Waiting on the user:** the benchmark (last); GitHub Pages if wanted; clearer copies of the Tower B interior readings 509, 1000,
+  1206, 1308, 1405, 1408 if they exist. The material hosts are reachable now; the test lab stays as QA's engine room.
+- **With the foundations:** what is under the El 243 column bases.
+- **Rendering, next step of the plan:** settle by measured variance, the final denoise when settled, caching the light prep; then
+  scanned CC0 materials.
 
 ### Open assumptions
 
@@ -137,7 +140,8 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 - Book 2: flange thicknesses D7 3/4", D8 1"; the typical panels' Floor 7 splice plates 5/8"; which end of a corner panel is SCL;
   the hand holes on the inside face; corner post's butt plate overhang; B5 3/8"; the corner Floor 9 band narrowing.
 - Tower B exterior wall: corner plate and flange thicknesses taken as Tower A's; insert plates.
-- Core: some heavy 14WF sizes taken at Bethlehem's published sizes; a few Tower B core ordinates; truss tie sizes; column caps.
+- Core: some heavy 14WF sizes taken at Bethlehem's published sizes; a few Tower B core ordinates; truss tie sizes; column caps;
+  the TT column foot plate and the diagonals / posts seated in the tie's channel gap.
 - Stairs (stringers, landings) and generic column caps in the shared generators.
 
 ### Rounds
@@ -175,3 +179,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.29 | 12-10 | Floor 9 corners, corner posts, splices; primer texture |
 | v2.0.30 | 12-10 | Every tree plate in its drawn place |
 | v2.0.31 | 12-11 | This list; the hand-on tidied |
+| v2.0.32 | 12-11 | Final steel pass (floating-steel check, core truss joints, plate arrangements); the light's early noise, glints, dark seams |

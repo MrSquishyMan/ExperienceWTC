@@ -49,7 +49,7 @@ interface Truss { name: string; col: string; za: number; xa: { col: number; S: n
 
 function buildTrusses(w: World): { notes: string[]; cavities: Cavity[] } {
   const [CX, CZ] = cols.centre, cavities: Cavity[] = [];
-  const colPiece = (id: string, el: number) => (data.core as { id: string; pieces: { el0: number; el1: number; B?: number; D?: number }[] }[]).find(c => c.id === id)!.pieces.find(p => p.el0 <= el && el <= p.el1)!;
+  const colPiece = (id: string, el: number) => (data.core as { id: string; pieces: { el0: number; el1: number; type?: string; B?: number; D?: number; T1?: number; T2?: number }[] }[]).find(c => c.id === id)!.pieces.find(p => p.el0 <= el && el <= p.el1)!;
   for (const t of data.trusses as Truss[]) {
     // the truss's plane: u = Tower A's x along the row (world -z), e = El; across = Tower A's z (world +x)
     const O = (a: number): [number, number, number] => [CX + t.za + a * IN, yOf(0), CZ];
@@ -62,13 +62,16 @@ function buildTrusses(w: World): { notes: string[]; cavities: Cavity[] } {
     const uC = t.xa.col, uS = t.xa.S, uN = t.xa.N;
     // ---------------------------------------------------------------- the posts (box columns), El 241 to a 1" bearing plate under the tie
     for (const [side, u, P, nm] of [['S', uS, t.members.postS, t.names[3]], ['N', uN, t.members.postN, t.names[4]]] as [string, number, Box, string][]) {
-      const top = tieBot - IN, b = P.B / 2 * IN, src = `${SRC_T}: post ${nm} (${side} of the tube; 3-B1-49 ${P.B}" x ${P.D}"), El 241 - ${top.toFixed(2)} on base plate 602A`;
+      // a post narrower than the gap between the tie's channels (TT607 / TT907: 36" against 39") rises into the gap to the plate at
+      // mid depth, as the column above and below bear on the tie (3-B3-16 section 2-2; v2.0.32, found by the floating-steel check)
+      const inGap = P.D / 2 < tie.W1 / 2, seat = inGap ? t.tieEl - tie.T1 / 2 * IN : tieBot;
+      const top = seat - IN, b = P.B / 2 * IN, src = `${SRC_T}: post ${nm} (${side} of the tube; 3-B1-49 ${P.B}" x ${P.D}"), El 241 - ${top.toFixed(2)} on base plate 602A`;
       const d = P.D / 2, t2 = P.T2, t1 = P.T1;
       box(u - b, u - b + t2 * IN, 241, top, -d, d, `${src}; PL2 ${t2}" x ${P.D}"`, `${tagT}:post`);
       box(u + b - t2 * IN, u + b, 241, top, -d, d, `${src}; PL2 ${t2}" x ${P.D}"`, `${tagT}:post`);
       box(u - b + t2 * IN, u + b - t2 * IN, 241, top, -d + 0.5, -d + 0.5 + t1, `${src}; PL1 ${t1}" x ${P.W1}", 1/2" in (section 1-1)`, `${tagT}:post`);
       box(u - b + t2 * IN, u + b - t2 * IN, 241, top, d - 0.5 - t1, d - 0.5, `${src}; PL1 ${t1}" x ${P.W1}", 1/2" in (section 1-1)`, `${tagT}:post`);
-      box(u - b, u + b, top, tieBot, -d, d, `${SRC_T}: post ${nm}: 1" bearing plate under the tie (ASSUMED; 3-B3-16: the tie's webs ground for full bearing)`, `${tagT}:post`);
+      box(u - b, u + b, top, seat, -d, d, `${SRC_T}: post ${nm}: 1" bearing plate under the tie${inGap ? "'s plate, in the gap between its channels" : ''} (ASSUMED; 3-B3-16: the tie ground for full bearing)`, `${tagT}:post`);
       const v = [CX + t.za + (-d + 0.5 + t1) * IN, yOf(241), CZ - (u + b - t2 * IN), CX + t.za + (d - 0.5 - t1) * IN, yOf(top), CZ - (u - b + t2 * IN)];
       cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${nm}: closed by the ground and its bearing plate` });
     }
@@ -86,13 +89,56 @@ function buildTrusses(w: World): { notes: string[]; cavities: Cavity[] } {
     const spans: [number, number][] = t.through ? [[u0, uC - cB], [uC + cB, u1]] : [[u0, u1]];
     for (const [a, b] of spans) box(a, b, t.tieEl - tie.T1 / 2 * IN, t.tieEl + tie.T1 / 2 * IN, -hw, hw, srcTie + (t.through ? `; stopped at ${t.col}B's faces (detail C, ASSUMED)` : ''), `${tagT}:tie`);
     // ---------------------------------------------------------------- the diagonals: boxes from the apex to the posts' workpoints
-    const cApex = t.through ? colPiece(t.col, t.apex - 0.01) : null;
+    // TT607 / TT907 (detail A2, 3-B3-10): the column above runs down through the apex; the diagonals frame into its faces (full
+    // penetration) and it ends under them ("finish"), with a 1/2" plate inside it at El 310.  v2.0.20 - 31 stood it on the apex with the
+    // diagonals meeting on its centre line, which left it touching them along an edge only (found by the floating-steel check).
+    const tt = t.name.startsWith('TT');
+    const cApex = t.through ? colPiece(t.col, t.apex - 0.01) : tt ? colPiece(t.col, t.apex + 0.01) : null;
+    // PT507 / PT1007 (detail A1, 3-B3-9): the column stands on a cap PL 24" x 4" x 4'-6" (Fy as the column; 24" along the truss, 4'-6"
+    // across) whose top is El 310; the diagonals stop under it against a PL 3" (PT507) / 2" (PT1007) on the centre line between them
+    // (full penetration).  PT707 / PT806 (detail A3, 3-B3-11): cap PL 28" x 6" x 2'-8" with its top at El 296, the diagonals meeting on
+    // the centre line under it (their stiffeners inside, section 4-4, not built).  v2.0.18 - 31 had neither cap nor plate (v2.0.32).
+    const apexDet = /^PT(507|1007)$/.test(t.name) ? 'A1' : /^PT(707|806)$/.test(t.name) ? 'A3' : '';
+    const capT = apexDet === 'A1' ? 4 : apexDet === 'A3' ? 6 : 0, midT = t.name === 'PT507' ? 3 : t.name === 'PT1007' ? 2 : 0;
+    const eTop = t.apex - capT * IN;
+    if (apexDet) {
+      const [cu, ca, cl] = apexDet === 'A1' ? [24, 54, `24" x 4" x 4'-6"`] : [28, 32, `28" x 6" x 2'-8"`];
+      box(uC - cu / 2 * IN, uC + cu / 2 * IN, eTop, t.apex, -ca / 2, ca / 2, `${SRC_T}: detail ${apexDet} (3-B3-${apexDet === 'A1' ? 9 : 11}): cap PL ${cl} under ${t.col}B, its top El ${t.apex}`, `${tagT}:cap`);
+      if (midT) {
+        let eLow = eTop;
+        for (const [uP, M] of [[uS, t.members.S], [uN, t.members.N]] as [number, Box][]) {
+          const run = Math.abs(uP - uC), rise = t.apex - t.tieEl, L = Math.hypot(run, rise);
+          eLow = Math.min(eLow, t.apex - midT / 2 * IN * rise / run - (M.B / 2) * IN * L / run);
+        }
+        const Dm = Math.max(t.members.S.D, t.members.N.D) / 2;
+        box(uC - midT / 2 * IN, uC + midT / 2 * IN, eLow, eTop, -Dm, Dm, `${SRC_T}: detail A1 (3-B3-9): PL ${midT}" on the centre line between the diagonals, full penetration`, `${tagT}:apex`);
+      }
+    }
+    if (tt && cApex) {
+      const B2 = cApex.B! / 2, D2 = cApex.D! / 2, t1 = cApex.T1!, t2 = cApex.T2!;
+      // the lowest point where a diagonal's lower face meets the column's face
+      let eBot = t.apex;
+      for (const [uP, M] of [[uS, t.members.S], [uN, t.members.N]] as [number, Box][]) {
+        const run = Math.abs(uP - uC), rise = t.apex - t.tieEl, L = Math.hypot(run, rise);
+        eBot = Math.min(eBot, t.apex - B2 * IN * rise / run - (M.B / 2) * IN * L / run);
+      }
+      const cs = `${SRC_T}: column ${t.col}B carried down through the apex (detail A2, 3-B3-10), El ${eBot.toFixed(2)} - ${t.apex}, as its El ${t.apex} piece (type ${cApex.type}, ${cApex.B}" x ${cApex.D}")`;
+      box(uC - B2 * IN, uC - B2 * IN + t2 * IN, eBot, t.apex, -D2, D2, `${cs}; PL2 ${t2}"`, `${tagT}:col`);
+      box(uC + B2 * IN - t2 * IN, uC + B2 * IN, eBot, t.apex, -D2, D2, `${cs}; PL2 ${t2}"`, `${tagT}:col`);
+      box(uC - B2 * IN + t2 * IN, uC + B2 * IN - t2 * IN, eBot, t.apex, -D2 + 1.5, -D2 + 1.5 + t1, `${cs}; PL1 ${t1}", 1 1/2" in`, `${tagT}:col`);
+      box(uC - B2 * IN + t2 * IN, uC + B2 * IN - t2 * IN, eBot, t.apex, D2 - 1.5 - t1, D2 - 1.5, `${cs}; PL1 ${t1}", 1 1/2" in`, `${tagT}:col`);
+      box(uC - B2 * IN + t2 * IN, uC + B2 * IN - t2 * IN, t.apex - 0.5 * IN, t.apex, -D2 + 1.5 + t1, D2 - 1.5 - t1, `${cs}; PL 1/2" inside it at El ${t.apex} (detail A2)`, `${tagT}:col`);
+      box(uC - B2 * IN, uC + B2 * IN, eBot - 0.5 * IN, eBot, -D2, D2, `${cs}; its foot closed by a 1/2" plate (ASSUMED: the detail draws the end "finish")`, `${tagT}:col`);
+    }
     for (const [side, uP, M, nm] of [['S', uS, t.members.S, t.names[0]], ['N', uN, t.members.N, t.names[1]]] as [string, number, Box, string][]) {
       const P: P2 = [uC, t.apex], Q: P2 = [uP, t.tieEl], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]);
       const d: P2 = [(Q[0] - P[0]) / L, (Q[1] - P[1]) / L], e: P2 = [-d[1], d[0]], dir = Math.sign(uP - uC);
       const post = side === 'S' ? t.members.postS : t.members.postN;
-      const clips: [P2, number][] = [[[0, -1], -tieTop], [[0, 1], t.apex],   // on the tie, under the apex
-        [[-dir, 0], -dir * (uC + dir * (cApex ? (cApex.B! / 2) * IN : 0))],     // its side of the column's centre line / face
+      // on the tie (a diagonal narrower than the gap between the channels goes down into it to the plate at mid depth, as the posts:
+      // detail B, 3-B3-12, full penetration to the tie; ASSUMED), under the apex
+      const dSeat = M.D / 2 < tie.W1 / 2 ? t.tieEl + tie.T1 / 2 * IN : tieTop;
+      const clips: [P2, number][] = [[[0, -1], -dSeat], [[0, 1], eTop],
+        [[-dir, 0], -dir * (uC + dir * (cApex ? (cApex.B! / 2) * IN : midT / 2 * IN))],     // its side of the column's centre line / face / the apex plate
         [[dir, 0], dir * (uP + dir * post.B / 2 * IN)]];                         // the post's outer face
       const slice = (c0: number, c1: number): P2[] => {
         let p: P2[] = [[P[0] - d[0] * 3 + e[0] * c0, P[1] - d[1] * 3 + e[1] * c0], [Q[0] + d[0] * 3 + e[0] * c0, Q[1] + d[1] * 3 + e[1] * c0],

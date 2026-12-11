@@ -409,6 +409,27 @@ The user (2-AB2-5 b-b and a view of the stubs): make sure every steel shape is r
   D5 / D6 and the flanges D7 / D8 1" in; D7 / D8 only between the boxes. **E:** E3 also in the outer prongs; E8 1" up.
 - Checked as built: Level F, Level E faces, corner Level D, column 2, Book 1 types 1000 / 2000 / 5000 / 6000 / 8000.
 
+### 6w. The final steel pass and the light's early noise (v2.0.32)
+
+The user: review all of the steel as the final pass, correct and check again until flawless; the blotches on the soil and the white
+on the steel shift with every rewrite of the light; dark lines between plates.
+- **New offline check: no floating steel** (`qa/checks.ts`): every steel piece must reach the ground (or a non-steel solid) through
+  pieces it touches (separating axes, 1/32" tolerance). It found TT607 / TT907 and the columns over them touching nothing that stands.
+  With the overlap, z-fighting and mesher checks it runs on every `node tools/test.mjs` (17 checks).
+- **Core trusses from their details (3-B3-9 .. 16, `docs/readings/towerb_core.md`):** PT507 / PT1007 cap PL 24" x 4" x 4'-6" under
+  the column and PL 3" / 2" between the diagonals (detail A1); PT707 / PT806 cap PL 28" x 6" x 2'-8" (A3); 607B / 907B carried down
+  through the TT apex with the diagonals framing into their faces (A2); posts and diagonals narrower than the tie's channel gap seat
+  on its middle plate (section 2-2).
+- **Re-read for which plate runs through:** core types 3xx (D < / >= 18"), 459 - 464, 567 (3-AB2-9, 14, 18), 213 - 215 (cover plates
+  centred, as drawn: no longer ASSUMED); Tower B types 3000 / 4000 / 7000 (1-B2-25, 26, 34); El 350 spandrel sections (1-A2-28,
+  1-B2-35 .. 37). All as built, except the El 350 PL6, now 1" under the PL5 edges (was 1/2", too little for the 3/4" welds).
+- A near-miss scan (pairs of plates 1/32" - 3/4" apart) found only intended gaps (PL1 notched clear of PL5, plates with a face plate
+  between them, PL3 ending under a strut).
+- **Light (rendering plan step 4, first part):** the drawn lightmap's dominant direction no longer carries float residue from the sun
+  (the white glints on steel); the bounce / sky filter widens to 9 x 9 while a texel has few samples (soft, not blotchy, from the
+  first sweeps); a texel whose centre lies inside another plate is sampled at a free point of it (validation, bits 28 - 30 of texFace),
+  so narrow faces half against a thicker plate are lit instead of black (the dark seams).
+
 ---
 
 ## 7. Queue
@@ -416,18 +437,18 @@ The user (2-AB2-5 b-b and a view of the stubs): make sure every steel shape is r
 **Next conversation (v2.1), the user's work load as said in v2.0.26:** the foundations, then the rest of the towers' structure.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
-1. **Waiting on the user:** the benchmark (B) on v2.0.30; GitHub Pages (Settings > Pages > Source: GitHub Actions, repository
-   variable `PAGES_ON` = `true`) if wanted; the material-library hosts (Poly Haven, ambientCG) allowed if wanted; the test lab kept
-   as QA-only or removed; the uncertain Tower B interior readings (509, 1000, 1206, 1308, 1405, 1408) and what is under the El 243
-   bases (§6a).
-2. **Rendering, the plan's next step** (`docs/rendering_plan.md`): light settled by measured variance and a denoiser, then caching
-   the light prep; then the plan's steps in order. Seen in the last renders: the soil's blotchy look, white specks on steel,
-   hairline dark seams where plates meet.
+1. **Waiting on the user:** the benchmark (B) on the latest build (last, the user's choice); GitHub Pages if wanted (Settings > Pages >
+   Source: GitHub Actions; Settings > Secrets and variables > Actions > Variables: `PAGES_ON` = `true`; a private repo needs a paid
+   plan for Pages and the page is public); the Tower B interior readings 509, 1000, 1206, 1308, 1405, 1408 if a clearer copy exists
+   (docs/readings/towerb_core.md). Material hosts: api.polyhaven.com, dl.polyhaven.org and ambientCG reach the workspace (v2.0.32).
+   The test lab (`?scene=lab`) is kept as QA's engine room only (not in the menus; the user has never needed it).
+2. **Rendering, the plan's next step** (`docs/rendering_plan.md`): v2.0.32 did step 4's early filter and two bugs (§6w); still to do:
+   settle by measured variance, the final a-trous pass when settled, caching the light prep; then scanned CC0 materials (step 5) now
+   that the hosts are reachable.
 3. **With the floors:** the truss seats on the tree columns (2-AB2-31 .. 36; types from the 2-A1 / 2-B1 schedules, 2-AB2-22 for the
    corners); the typical panels' spandrel splice types from the same schedules (D13 ASSUMED now). Above Floor 9 the corner posts
    alternate by diagonal pair: 200 / 400 on Floor 10, 100 / 300 on 11, and so on (SA-140 .. 143).
-4. **A high-resolution pass, as v2.0.30 did for Book 2,** over the core columns (Book 3) and Tower B's perimeter (1-B2) sections:
-   which plate runs through at each corner. Book 1's types 1000, 2000, 5000, 6000, 8000 were checked and are right.
+4. *(done v2.0.32)* the final steel pass (§6w). What is under the El 243 bases comes with the foundations (next conversation).
 5. The slurry wall's raised parts, as the user marks them.
 6. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine
    runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site
@@ -475,3 +496,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.0.29 (2026-12-10):** the user: the last structure fixes to Floor 9. The corner B band mitred at 2-AB2-18's work point; the corner posts per 2-AB2-17 / 22 (and their alternation above Floor 9 noted); Book 2 gone through: spandrel splice plates, column splice butt plates and hand holes added, seats queued with the floors; the primer's hammered normals calmed (§6u). Offline 16/16, browser QA 21/21.
 - **v2.0.30 (2026-12-10):** the user: make sure every steel shape is right (the stubs, 2-AB2-5 b-b). Every Book 2 section re-read for which plates run through: stubs and band (B2 between the sides, recessed; B3 wider), Level C (sides full depth), D / E diaphragm and flange positions, E3 in the outer prongs; typical stubs' splice 102 / 103 with hand holes (§6v). Offline 16/16, browser QA 21/21.
 - **v2.0.31 (2026-12-11):** the user: anything left to wrap up before the next conversation, and an additions & changes list. Wrote `CHANGES.md` (v2.0: what was added, corrected, decided, handed on, the open assumptions, every round); the queue rewritten as the hand-on to v2.1; `PROCESS.md` §3: each conversation ends with its section in `CHANGES.md`. No code changes: offline 16/16; browser QA not re-run (v2.0.30's 21/21 stands).
+- **v2.0.32 (2026-12-11):** the user: the final pass over all the steel, the light's shifting blotches and white specks, dark seams. A floating-steel check added (found the TT trusses); the core trusses' joints built from details A1 / A2 / A3 and section 2-2; every column type's plate arrangement re-read; El 350 PL6 1" in; light: dominant-direction residue removed, early wide filter, covered texel centres resampled (§6w). Offline 17/17, browser QA 21/21.

@@ -9,6 +9,7 @@ import { CpuKernel, resolveCpu } from '../src/light/kernel_cpu';
 import { makeUni, dynFloats, writeDyn } from '../src/light/engine_shared';
 import { MATS } from '../src/render/mat_defs';
 import { FLOOR_EL, FLOORS } from '../data/floors';
+import { yOf } from '../src/core/units';
 import { solarPosition, SITE } from '../src/world/sky';
 import { cctRGB } from '../src/core/math';
 import { meshFacePoly } from '../src/render/face_poly';
@@ -93,6 +94,47 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
     }
   }
   check(`${name}: no two solids overlap (RULES 22, 24, 25)`, worst === 0, worst ? `${n} pairs, worst ${pair} ${(worst * 12).toFixed(2)}"` : '');
+  // v2.0.32: no floating steel.  Every steel piece must reach the ground (a solid whose bottom is at or under El 243: column bases,
+  // the slurry wall, the terrain) or a non-steel solid, through pieces that touch it (within 1/32").  A piece hanging in the air is a
+  // piece built in the wrong place.  (Only the site; contact by separating axes over every face normal and edge pair, full minimum.)
+  if (name === 'site') {
+    const TOL = 1 / 32 / 12, all = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
+    const bbs = all.map(solidAABB), par = all.map((_, i) => i);
+    const find = (i: number): number => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    const uni = (i: number, j: number) => { const a = find(i), b = find(j); if (a !== b) par[a] = b; };
+    const isAxis = (s: SolidT) => !s.cuts.length && Math.abs(s.basis[0][0]) > 1 - 1e-9 && Math.abs(s.basis[1][1]) > 1 - 1e-9;
+    const contact = (a: SolidT, b: SolidT): boolean => {
+      if (isAxis(a) && isAxis(b)) return true;   // their boxes touch: the AABB test below was exact
+      const fa = worldFaces(a, false), fb = worldFaces(b, false);
+      const va = fa.flatMap(f => f.poly), vb = fb.flatMap(f => f.poly);
+      const ed = (fs: { poly: V3[] }[]) => { const d: V3[] = []; for (const f of fs) for (let i = 0; i < f.poly.length; i++) { const p0 = f.poly[i], q = f.poly[(i + 1) % f.poly.length], v: V3 = [q[0] - p0[0], q[1] - p0[1], q[2] - p0[2]], l = Math.hypot(...v); if (l > 1e-9) d.push([v[0] / l, v[1] / l, v[2] / l]); } return d; };
+      const axes: V3[] = [...fa.map(f => f.n), ...fb.map(f => f.n)];
+      for (const u of ed(fa)) for (const v of ed(fb)) { const c: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c); if (l > 1e-6) axes.push([c[0] / l, c[1] / l, c[2] / l]); }
+      for (const n of axes) {
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (const q of va) { const d = q[0] * n[0] + q[1] * n[1] + q[2] * n[2]; if (d < a0) a0 = d; if (d > a1) a1 = d; }
+        for (const q of vb) { const d = q[0] * n[0] + q[1] * n[1] + q[2] * n[2]; if (d < b0) b0 = d; if (d > b1) b1 = d; }
+        if (Math.min(a1, b1) - Math.max(a0, b0) < -TOL) return false;
+      }
+      return true;
+    };
+    const ord = all.map((_, i) => i).sort((i, j) => bbs[i].min[0] - bbs[j].min[0]);
+    for (let oi = 0; oi < ord.length; oi++) {
+      const i = ord[oi], a = bbs[i];
+      for (let oj = oi + 1; oj < ord.length; oj++) {
+        const j = ord[oj], b = bbs[j];
+        if (b.min[0] > a.max[0] + TOL) break;
+        if (b.min[1] > a.max[1] + TOL || a.min[1] > b.max[1] + TOL || b.min[2] > a.max[2] + TOL || a.min[2] > b.max[2] + TOL) continue;
+        if (find(i) === find(j)) continue;
+        if (contact(all[i], all[j])) uni(i, j);
+      }
+    }
+    const yBase = yOf(243), grounded = new Set<number>();
+    all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel')) grounded.add(find(i)); });
+    const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)));
+    if ((globalThis as { OVL?: boolean }).OVL) for (const s of loose.slice(0, 80)) console.log('  floating', s.tag, s.c.map(v => v.toFixed(2)).join(','), s.src.slice(0, 140));
+    check('site: no floating steel (every piece reaches the ground through pieces it touches)', loose.length === 0, loose.length ? `${loose.length} pieces, e.g. ${loose[0].tag}` : '');
+  }
   // what the mesher draws is the solid's own faces: no face of a cut solid drawn where the cuts leave nothing (v2.0.20: full uncut box
   // faces were drawn there, stray strips and hairlines), and every drawn polygon lies on its solid
   {

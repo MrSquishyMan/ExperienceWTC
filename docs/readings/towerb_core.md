@@ -87,3 +87,19 @@ Rows 1300 / 1400 built from Book 6 p. 152 (base El 243, 602B). 1406B's lowest pi
 PL 1-3/16" x 16" on each flange, centred (the plates' place ASSUMED). Shapes: 12WF99 (12 3/4, 12 1/4, 15/16, 5/8, k 1 1/2),
 12WF65 (12 1/8, 12, 5/8, 3/8, k 1 3/16), 12WF36 (12 1/4, 6 5/8, 9/16, 5/16, k 15/16): AISC 1966 p. 1-14. The flanges' direction
 (depth east - west) is Tower A's turned (ASSUMED: the plans don't show it at this scale).
+
+## v2.0.32: the truss joints from their details (final steel pass)
+
+The floating-steel check (qa/checks.ts, new) found TT607 / TT907 and the columns over them touching nothing that stands: the posts
+(36" across) are narrower than the gap between the tie's channels (39"), and 607B / 907B touched their diagonals along an edge only.
+Read 3-B3-9 .. 16 again:
+- **Detail A1 (PT507, PT1007; 3-B3-9):** the column stands on a cap PL 24" x 4" x 4'-6" (top El 310; 24" along the truss, 4'-6"
+  across, just past the 22" x 52" column); under it the diagonals butt a PL 3" (PT507) / 2" (PT1007) on the centre line, full
+  penetration. Built (v2.0.18 – 31 had neither).
+- **Detail A2 (TT607, TT907; 3-B3-10):** the column above runs down through the apex: the diagonals frame into its faces (full
+  penetration) and it ends under them ("finish"), a PL 1/2" inside it at El 310. Built: the column carried down to where the
+  diagonals' lower faces meet its faces, its foot closed by a 1/2" plate (ASSUMED). The "PL 2"" note on the sheet is not placed.
+- **Detail A3 (PT707, PT806; 3-B3-11):** cap PL 28" x 6" x 2'-8" (top El 296); stiffeners inside the diagonals (section 4-4) not built.
+- **Section 2-2 (3-B3-16):** the column above and below bear on the tie (its webs ground). A post or diagonal narrower than the gap
+  between the channels (the TT trusses) now goes into the gap to the plate at mid depth (ASSUMED: detail B draws the diagonal "full
+  penetration" to the tie).

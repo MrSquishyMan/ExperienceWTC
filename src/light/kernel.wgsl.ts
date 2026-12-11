@@ -140,9 +140,15 @@ fn shadow(o0: vec3f, d: vec3f, tmax0: f32) -> vec3f {
 }
 
 struct TX { p: vec3f, n: vec3f, ok: bool, coord: vec2u, cw: u32, ch: u32, iu: u32, iv: u32, chart: bool };
-fn texel(t: u32) -> TX {
+// v2.0.32: bits 28 - 30 of a chart texel's texFace pick where in the texel it is sampled (0 the centre; 1 - 7 the points jx / jy):
+// validation moves a texel whose centre lies inside another solid (a narrow face half against a thicker plate) to a point of it that
+// is free, so the visible part of the face is lit instead of left black (the dark seams)
+fn jx(c: u32) -> f32 { return array<f32, 8>(0.0, -0.35, 0.35, -0.35, 0.35, -0.45, 0.45, 0.0)[c]; }
+fn jy(c: u32) -> f32 { return array<f32, 8>(0.0, -0.35, -0.35, 0.35, 0.35, 0.0, 0.0, -0.45)[c]; }
+fn texel(t: u32) -> TX { return texelC(t, (texFace[t] >> 28u) & 7u); }
+fn texelC(t: u32, jc: u32) -> TX {
   if (t < U.b.x) {
-    let tf = texFace[t]; let fid = tf & 0x7fffffffu;
+    let tf = texFace[t]; let fid = tf & 0x0fffffffu;
     let F = scene[U.c.x + fid];
     let w = F.y & 0xffffu; let hh = F.y >> 16u;
     let i = t - F.x; let iu = i % w; let iv = i / w;
@@ -152,15 +158,15 @@ fn texel(t: u32) -> TX {
     if (k >= 6u) {   // a cut face: its plane and chart frame
       let P = cutRec(s, k - 6u, 0u); let A = cutRec(s, k - 6u, 1u); let B = cutRec(s, k - 6u, 2u);
       let v = cross(P.xyz, A.xyz);
-      let lp = P.xyz * P.w + A.xyz * (A.w + (f32(iu) + 0.5) * (B.x - A.w) / f32(w)) + v * (B.y + (f32(iv) + 0.5) * (B.z - B.y) / f32(hh));
+      let lp = P.xyz * P.w + A.xyz * (A.w + (f32(iu) + 0.5 + jx(jc)) * (B.x - A.w) / f32(w)) + v * (B.y + (f32(iv) + 0.5 + jy(jc)) * (B.z - B.y) / f32(hh));
       return TX(s.c + toW(s, lp), toW(s, P.xyz), (tf >> 31u) == 0u, co, w, hh, iu, iv, true);
     }
     let ax = k >> 1u;
     let ua = uAx(ax); let va = vAx(ax);
     var lp = vec3f(0.0);
     lp[ax] = select(s.h[ax], -s.h[ax], (k & 1u) == 1u);
-    lp[ua] = -s.h[ua] + (f32(iu) + 0.5) * 2.0 * s.h[ua] / f32(w);
-    lp[va] = -s.h[va] + (f32(iv) + 0.5) * 2.0 * s.h[va] / f32(hh);
+    lp[ua] = -s.h[ua] + (f32(iu) + 0.5 + jx(jc)) * 2.0 * s.h[ua] / f32(w);
+    lp[va] = -s.h[va] + (f32(iv) + 0.5 + jy(jc)) * 2.0 * s.h[va] / f32(hh);
     return TX(s.c + toW(s, lp), toW(s, axv(k)), (tf >> 31u) == 0u, co, w, hh, iu, iv, true);
   }
   let q = t - U.b.x; let pi = q / 6u; let di = q % 6u;
@@ -335,7 +341,10 @@ fn trace(@builtin(global_invocation_id) gid: vec3u) {
   a += vec4f(D.E + Su.E, 1.0);
   // iacc.w carries the direct sun as a fraction of the sun's irradiance (its count is acc.w's)
   ia += vec4f(Bo, lumi(Su.E) / max(lumi(U.k.xyz), 1e-9));
-  da += vec4f(D.dir + Su.dir * Su.w, D.w + Su.w);
+  // v2.0.32: when the renderer draws the sun (flag 8) its direction stays out of the drawn lightmap's dominant direction at the source;
+  // subtracting it again in the resolve left float residue that read as a random, fully coherent direction (white glints on steel)
+  let sd = select(1.0, 0.0, (U.e.w & 8u) != 0u);
+  da += vec4f(D.dir + Su.dir * Su.w * sd, D.w + Su.w * sd);
   acc[t] = a; dacc[t] = da; iacc[t] = ia;
 }
 
@@ -354,16 +363,24 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
   var valid = 1.0;
   var S = 0.0;   // the direct sun's share (fraction of the sun's irradiance)
   if (tx.chart) {
-    // bounce: gaussian over the valid texels of this chart within 2 texels
+    // bounce and sky: a gaussian over the valid texels of this chart, wider while the texel has few samples (v2.0.32: 9 x 9 at one
+    // sample, 5 x 5 from 9 on, so the early noise reads as soft shading, not shifting blotches) and stopped at real changes in the
+    // light (a difference beyond the samples' expected noise); invalid texels take their direct neighbours
+    let nT = max(acc[t].w, 1.0);
+    let R = select(2, i32(clamp(ceil(6.0 / sqrt(nT)), 2.0, 4.0)), tx.ok);
+    let s2 = 2.0 * (0.6 * f32(R)) * (0.6 * f32(R));
+    let lt = lumi(meanI(t)); let sg = 1.5 / sqrt(nT);
     var bi = vec3f(0.0); var bw = 0.0; var dn = vec3f(0.0); var dw = 0.0; var sn = 0.0;
-    for (var dy = -2; dy <= 2; dy++) { for (var dx = -2; dx <= 2; dx++) {
+    for (var dy = -R; dy <= R; dy++) { for (var dx = -R; dx <= R; dx++) {
       let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
       if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
       let q = u32(i32(t) + dy * i32(tx.cw) + dx);
       if ((texFace[q] >> 31u) != 0u) { continue; }
       let r2 = f32(dx * dx + dy * dy);
-      let w = exp(-r2 / 2.9);
-      bi += meanI(q) * w; bw += w;
+      let mi = meanI(q);
+      var w = exp(-r2 / s2);
+      if (tx.ok) { let lq = lumi(mi); w *= exp(-abs(lq - lt) / (sg * max(max(lq, lt), 1e-3) + 1e-6)); }
+      bi += mi * w; bw += w;
       if (!tx.ok && r2 <= 2.0) { dn += meanD(q); dw += 1.0; sn += meanS(q); }
     } }
     let B = select(vec3f(0.0), bi / bw, bw > 0.0);
@@ -375,8 +392,7 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
   irr[t] = vec4f(E, valid);
   var da = dacc[t];
   if ((U.e.w & 8u) != 0u) {   // the drawn lightmap without the direct sun (bounce keeps it: irr above is whole)
-    E = max(E - U.k.xyz * S, vec3f(0.0));
-    let ls = lumi(U.k.xyz) * iacc[t].w; da = vec4f(da.xyz - U.j.xyz * ls, max(da.w - ls, 0.0));
+    E = max(E - U.k.xyz * S, vec3f(0.0));   // (the sun's direction was never added to dacc: trace)
   }
   var dirv = vec4f(0.5, 0.5, 0.5, 0.0);
   if (da.w > 1e-9) { let m = da.xyz / da.w; let l = length(m); if (l > 1e-5) { dirv = vec4f(m / l * 0.5 + 0.5, l); } }
@@ -424,10 +440,13 @@ fn validate(@builtin(global_invocation_id) gid: vec3u) {
   let li = gid.x + gid.y * 65535u * 64u;
   if (li >= U.a.z) { return; }
   let t = (U.a.y + li) % U.a.w;
-  let tx = texel(t);
+  let tx = texelC(t, 0u);
   let off = select(0.0, U.l.x * 2.0, tx.chart);
-  let bad = inside(tx.p + tx.n * off);
-  texFace[t] = (texFace[t] & 0x7fffffffu) | select(0u, 0x80000000u, bad);
+  var bad = inside(tx.p + tx.n * off); var code = 0u;
+  if (bad && tx.chart) {
+    for (var c = 1u; c < 8u; c++) { let tj = texelC(t, c); if (!inside(tj.p + tj.n * off)) { bad = false; code = c; break; } }
+  }
+  texFace[t] = (texFace[t] & 0x0fffffffu) | (code << 28u) | select(0u, 0x80000000u, bad);
   acc[t] = vec4f(0.0); dacc[t] = vec4f(0.0); iacc[t] = vec4f(0.0); irr[t] = vec4f(0.0);
 }
 `;
