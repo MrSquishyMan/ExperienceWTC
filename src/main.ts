@@ -3,6 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { texture, renderOutput, pass, mrt, output, velocity } from 'three/tsl';
 import { taau } from 'three/examples/jsm/tsl/display/TAAUNode.js';
+import { shoot, photoSize } from './render/photo';
 import { MaterialLib } from './render/materials';
 import { buildMeshes, placeMesh, type Built } from './render/mesher';
 import { prepareLight, chartTexelAt, type LightScene } from './light/prepare';
@@ -46,6 +47,8 @@ interface App {
   /** v2.0.27: measurements (frame times, GPU time, counts) and the benchmark run, when one is going */
   diag: Diag; bench?: { i: number; t: number; ts?: number; rows: BenchRow[]; phase: 'still' | 'moving'; cpu: Series; iv: Series; gpu: number[]; drawn: number; loops: number; t0: number };
   loadMs?: Record<string, number>; settleT0?: number;
+  /** v2.0.38: the raw screenshot (P): waiting for the light to settle, or being taken (the walk holds) */
+  photo?: { phase: 'wait' | 'shoot'; t0: number };
   /** the sun as a light (drawn with shadow maps): its irradiance per unit exposure (luminance) and colour */
   sun?: THREE.DirectionalLight; sunLum: number; shadowsAt: number;
 }
@@ -328,6 +331,10 @@ function frame(app: App, dt: number) {
   // v2.0.25: the main menu is a still picture of the site; nothing 3D is drawn behind it (the loaded level waits, its light too)
   if (app.state === 'menu') { app.input.endFrame(); return; }
   const { input, player, light, world } = app; if (!player || !light || !world) return;
+  if (app.photo?.phase === 'shoot') { input.endFrame(); return; }   // the photo is being taken: everything holds
+  if (app.photo && (light.stats.asleep || (app.state === 'play' && input.pressed.has('KeyP')) || performance.now() - app.photo.t0 > PHOTO_WAIT_MS)) {
+    input.endFrame(); void takePhoto(app); return;
+  }
   syncSun(app);
   if (app.state !== 'play') {   // the pause menu: the view holds; the light keeps settling
     light.update(); app.frames++;
@@ -336,11 +343,13 @@ function frame(app: App, dt: number) {
   }
   const k = input.pressed;
   if (k.has('Escape') && app.menu) {   // touch (its MENU button) or a walk without the pointer taken
+    if (app.photo) { app.photo = undefined; toast('photo cancelled'); }
     if (document.pointerLockElement) document.exitPointerLock(); app.state = 'pause'; app.menu.showPause(); applyUi(app); input.endFrame(); return;
   }
   if (k.has('Tab') && !input.touch) {   // free the mouse (or take it back) without pausing
     if (document.pointerLockElement) { app.freeMouse = true; document.exitPointerLock(); } else { app.freeMouse = false; input.lock(); }
   }
+  if (k.has('KeyP') && !app.photo) { app.photo = { phase: 'wait', t0: performance.now() }; toast('photo: waiting for the light to settle (P again: take it now)', 0); }
   if (k.has('KeyH')) help.style.display = help.style.display === 'block' ? 'none' : 'block';
   if (k.has('KeyT')) { input.endFrame(); void loadScene(app, app.sceneName === 'lab' ? 'site' : 'lab'); return; }
   if (k.has('BracketRight')) { settings.exposureBias += 0.5; changedSettings(); } if (k.has('BracketLeft')) { settings.exposureBias -= 0.5; changedSettings(); }
@@ -474,6 +483,39 @@ async function warmPipelines(app: App) {
     detailAt = null;   // the small plates' draw distance is applied again at the next frame
   }
 }
+/** v2.0.38: the raw screenshot.  Long side 4K (?photo=<px> to change it), 32 sub-pixel samples (?photosamples=<n>), every detail
+ *  plate drawn whatever the draw distance, the shadow cascades redrawn for it; saved as a download. */
+const PHOTO_WAIT_MS = 180000;
+const toastEl = document.createElement('div');
+toastEl.style.cssText = 'position:fixed;left:50%;bottom:8%;transform:translateX(-50%);padding:8px 14px;background:rgba(10,12,15,.85);color:#e8e4d8;font:13px/1.3 system-ui,sans-serif;border-radius:5px;z-index:40;display:none;pointer-events:none';
+document.body.appendChild(toastEl);
+let toastTimer = 0;
+function toast(s: string, ms = 3500) { toastEl.textContent = s; toastEl.style.display = 'block'; clearTimeout(toastTimer); if (ms) toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, ms) as unknown as number; }
+async function takePhoto(app: App) {
+  app.photo = { phase: 'shoot', t0: performance.now() };
+  const [W, H] = photoSize(app.renderer, Number(Q.get('photo')) || 3840), n = Math.max(1, Math.min(256, Number(Q.get('photosamples')) || 32));
+  const kept: [THREE.Object3D, boolean][] = [];
+  for (const o of app.built?.group.children ?? []) if (o.userData.detail) { kept.push([o, o.visible]); o.visible = !!o.userData.layerOn; }
+  const csm = app.sun?.shadow?.shadowNode as unknown as { invalidate?: () => void } | undefined;
+  csm?.invalidate?.();
+  try {
+    toast(`photo: ${W} x ${H}, 0 / ${n}`, 0);
+    const blob = await shoot(app.renderer, app.scene, app.cam, W, H, n, f => toast(`photo: ${W} x ${H}, ${Math.round(f * n)} / ${n}`, 0));
+    const name = `WTC1_v${__VERSION__}_${new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '_')}.png`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast(`photo saved: ${name} (${(blob.size / 1048576).toFixed(1)} MB)`, 6000);
+    lastPhoto = blob;
+  } catch (e) {
+    console.error(e); toast(`photo failed: ${(e as Error)?.message || e}`, 8000);
+  } finally {
+    for (const [o, v] of kept) o.visible = v;
+    detailAt = null; csm?.invalidate?.(); settingsStamp++;   // draw the screen again
+    app.photo = undefined;
+  }
+}
+/** QA: the last photo */
+let lastPhoto: Blob | null = null;
 function draw(app: App) { if (app.post) app.post.render(); else app.renderer.render(app.scene, app.cam); }
 /** the temporal anti-aliasing and upscaling pipeline (TAAU, three's): the scene at the render scale with its depth and motion,
  *  jittered, accumulated over frames into a full-resolution image; it smooths the edges of thin plates and lets 75% look like 100% */
@@ -530,7 +572,7 @@ function drawHud(app: App) {
 help.textContent = [
   'click        look (pointer lock)', 'W A S D      walk     Shift sprint   Ctrl crouch   Space jump',
   'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors)',
-  'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'B            benchmark (fixed camera stops; the report is copied)', 'H            this help',
+  'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'B            benchmark (fixed camera stops; the report is copied)', 'P            photo: the view alone, 4K, saved as a PNG (waits for the light to settle)', 'H            this help',
 ].join('\n');
 
 /** QA: render the view into a target, through three's own output transform (AgX, sRGB), and return it as a PNG data URL.
@@ -609,6 +651,12 @@ function qaHook(app: App) {
       return { n: r.n, differ: r.differ, worst: r.worst, ex: r.ex, bounce: ri, resolved: rr };
     },
     step: (dt = 1 / 60) => frame(app, dt),
+    /** QA: take a photo now (as P does when the light has settled) and return it as a data URL with its size */
+    async photo(): Promise<{ url: string; bytes: number; busy: boolean }> {
+      await takePhoto(app);
+      const b = lastPhoto!; const url = await new Promise<string>(res => { const fr = new FileReader(); fr.onload = () => res(fr.result as string); fr.readAsDataURL(b); });
+      return { url, bytes: b.size, busy: !!app.photo };
+    },
   };
 }
 

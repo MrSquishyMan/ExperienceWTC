@@ -319,7 +319,7 @@ The user (v2.0.24 on a laptop, 120 fps): the world flickered white about once a 
   at every meter. The meter now renders the view as it stands and divides by the exposure afterwards; nothing shared is touched
   between renders in a frame (keep it so: any per-render change to a light is held for the rest of the frame).
 - **Menu:** the main menu shows a still of the site (`src/ui/menu_still.ts`, a JPEG rendered by the QA renderer: the view and
-  settings are in that file's header) and nothing 3D is drawn behind it, before or after a level is loaded; the orbit is gone. The
+  settings are in that file's header; from v2.0.38 the user's own photo, key P, §6y, replaces it when he sends one) and nothing 3D is drawn behind it, before or after a level is loaded; the orbit is gone. The
   pause menu still shows the held view.
 - Soil: cobbles and pebbles sparser (the fill read as camouflage).
 
@@ -449,6 +449,18 @@ shows are now scans (Poly Haven, CC0; credited in the game's Credits), each at i
 - Seen: steel close and far, slurry wall, bathtub rock, fill at grade (headless shots).  The 2 m concrete still repeats visibly from the
   air (a darker band and a light patch every 6'-7"): stochastic (non-repeating) sampling is the fix if it bothers.
 
+### 6y. The raw screenshot, P (v2.0.38)
+
+The user: a cover screen of much higher quality, from a raw screenshot command that captures only the environment, none of the
+overlays.  `P` in the walk: waits until the light engine has settled (a toast says so; P again takes it at once; Esc cancels), then
+draws the view again into its own target, 3840 px on the long side in the window's proportions (`?photo=<px>`), 32 times with the
+camera moved by a fraction of a pixel (Halton 2, 3; `?photosamples=<n>`), each with 4x MSAA, through the screen's output transform
+(AgX, sRGB), averages them and downloads `WTC1_v<version>_<date>_<time>.png`.  Every detail plate is drawn whatever the draw
+distance, and the shadow cascades are redrawn for it.  The HUD, crosshair, help and menus are HTML over the canvas and never in it;
+the temporal AA is not used (the samples do its work).  The walk holds while it is taken.  `src/render/photo.ts`; QA check
+"photo (P)" (640 x 360, 4 samples).  Plan: the user takes the cover on his desktop and sends it; it replaces `src/ui/menu_still.ts`
+(WebP or JPEG, about 0.5 - 1 MB in the build).
+
 ---
 
 ## 7. Queue
@@ -475,6 +487,8 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 6. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine
    runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site
    (the full browser QA about 35 minutes).
+7. **The cover (v2.0.38):** when the user sends a photo taken with P, compress it (WebP / JPEG, long side 2560 - 3840) into
+   `src/ui/menu_still.ts` with its view in the header; the old still is from v2.0.25 (generated textures, 4 sweeps).
 
 ---
 
@@ -527,3 +541,6 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
   material `slurry`), the bedrock and the fill from Poly Haven scans (CC0), at real size, calibrated albedo, the steel recoloured to
   the primer and the wall's tie holes filled (§6x); `tools/materials/scan_import.py`, `assets/scans/`, `src/render/scans.ts`; the
   credits name the scans and their authors. Build 7.0 MB. Offline 17/17, browser QA 21/21.
+- **v2.0.38 (2026-12-11):** the raw screenshot, key P (§6y): the view alone, 4K, 32 sub-pixel samples with MSAA, after the light
+  settles, saved as a PNG; for the new cover the user will take on his desktop. In the help and the Controls tab. Offline 17/17,
+  browser QA 22/22 (a new check: the photo).

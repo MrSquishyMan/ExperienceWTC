@@ -104,7 +104,7 @@ async def shots():
 
 async def rest_checks():
     # v2.0.26: the light engine stops once settled and wakes when something changes
-    async with open_build('?scene=lab&offscreen&nosky&fixedexp&texel=1&settle=4', size=(320, 180)) as P:
+    async with open_build('?scene=lab&offscreen&nosky&fixedexp&texel=1&settle=4&photo=640&photosamples=4', size=(320, 180)) as P:
         await P.wait_ready()
         t0 = time.time(); st = {}
         while time.time() - t0 < 600:
@@ -117,6 +117,14 @@ async def rest_checks():
         await asyncio.sleep(3)
         st3 = await P.js('() => __WTC.stats()')
         check('rest: a change (a circuit switched) wakes it', st3['sweeps'] > s2, f'sweeps {s2} -> {st3["sweeps"]}, asleep {st3.get("asleep")}')
+        # v2.0.38: the raw screenshot (P): the view alone at the asked size, a PNG with an image in it, the walk going again after
+        await P.js('() => __WTC.setCircuit("LAB-A", true)'); await P.js('() => __WTC.view([22, 8, 22], 0.75, -0.3)')
+        r = await P.js('() => __WTC.photo()')
+        import base64, io
+        from PIL import Image, ImageStat
+        im = Image.open(io.BytesIO(base64.b64decode(r['url'].split(',')[1]))); im.save(os.path.join(ROOT, 'qa', 'out', 'photo_lab.png'))
+        sd = ImageStat.Stat(im.convert('L')).stddev[0]
+        check('photo (P): a 640 x 360 PNG of the view, not blank, the walk released after', im.size == (640, 360) and sd > 5 and not r['busy'], f'{im.size}, {r["bytes"]} bytes, sd {sd:.1f}')
 
 def main():
     t0 = time.time()
