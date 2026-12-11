@@ -1,6 +1,6 @@
 {
-  "name": "wtc82_prototype",
-  "version": "2.0.33",
+  "name": "experiencewtc",
+  "version": "2.0.34",
   "description": "Walkable reconstruction of 1 World Trade Center (North Tower), 2001-09-11 08:00",
   "scripts": {
     "build": "node tools/build.mjs",
@@ -9,12 +9,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MrSquishyMan/wtc82_prototype.git"
+    "url": "git+https://github.com/MrSquishyMan/ExperienceWTC.git"
   },
   "bugs": {
-    "url": "https://github.com/MrSquishyMan/wtc82_prototype/issues"
+    "url": "https://github.com/MrSquishyMan/ExperienceWTC/issues"
   },
-  "homepage": "https://github.com/MrSquishyMan/wtc82_prototype#readme",
+  "homepage": "https://github.com/MrSquishyMan/ExperienceWTC#readme",
   "devDependencies": {
     "@types/three": "^0.187.0",
     "@webgpu/types": "^0.1.74",

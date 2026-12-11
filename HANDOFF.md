@@ -1,6 +1,6 @@
 # WTC 1 REBUILD — HANDOFF
 
-**Repo:** github.com/MrSquishyMan/wtc82_prototype (private)  ·  **Branch:** main
+**Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
 **Last version:** v2.0.1 (process + infrastructure: renderer, traced light engine, builders, world)  ·  **Current session:** v2.0 — North Tower B6 & B5 (Zone Sub-thru-7)  ·  **Next:** v2.0.2, B6 / B5 Structural (first true release)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
@@ -10,7 +10,7 @@ Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything.
 
 The full process is in **`PROCESS.md`**: bottom-up, floor by floor, zone by zone; disciplines Structural → Architectural & Elevator → Mechanical & Plumbing → Electrical; one conversation = a major version (v2.0, v2.1 …), one round = a minor version (v2.0.1, v2.0.2 …), each round one commit, version in its title, pushed to `main`.
 
-**User starts a session:** new conversation → "v2.x, repo MrSquishyMan/wtc82_prototype" + the work load. If GitHub access fails, upload this file and `PROCESS.md` instead.
+**User starts a session:** new conversation → "v2.x, repo MrSquishyMan/ExperienceWTC" + the work load. If GitHub access fails, upload this file and `PROCESS.md` instead.
 
 ---
 
@@ -498,3 +498,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.0.31 (2026-12-11):** the user: anything left to wrap up before the next conversation, and an additions & changes list. Wrote `CHANGES.md` (v2.0: what was added, corrected, decided, handed on, the open assumptions, every round); the queue rewritten as the hand-on to v2.1; `PROCESS.md` §3: each conversation ends with its section in `CHANGES.md`. No code changes: offline 16/16; browser QA not re-run (v2.0.30's 21/21 stands).
 - **v2.0.32 (2026-12-11):** the user: the final pass over all the steel, the light's shifting blotches and white specks, dark seams. A floating-steel check added (found the TT trusses); the core trusses' joints built from details A1 / A2 / A3 and section 2-2; every column type's plate arrangement re-read; El 350 PL6 1" in; light: dominant-direction residue removed, early wide filter, covered texel centres resampled (§6w). Offline 17/17, browser QA 21/21.
 - **v2.0.33 (2026-12-11):** the user confirmed Tower B's six uncertain interior column readings from the sheets: 509, 1000, 1206, 1308, 1408 as built; 1405 at 9'-8" from the east reference line (was 9'-6": moved 2"). No longer ASSUMED (tools/plans/towerb_core.py, data/tower_b/core.json). Offline 17/17, browser QA 21/21.
+- **v2.0.34 (2026-12-11):** the user renamed the repository to MrSquishyMan/ExperienceWTC: the remote, HANDOFF, package.json and README now name it (GitHub forwards the old name). No code changes: offline 17/17; browser QA not re-run (v2.0.33's 21/21 stands).

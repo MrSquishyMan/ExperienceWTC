@@ -1,4 +1,4 @@
-# wtc82_prototype
+# ExperienceWTC
 
 **To view the project:** download [`release/WTC1.html`](release/WTC1.html) (on GitHub: open the file, then *Download raw file*) and open it in **Chrome or Edge** (WebGPU; other browsers fall back to WebGL2 and the CPU light engine). It is one self-contained file, works offline from disk, and is rebuilt every round. Click the view to walk; `H` shows the controls.
 

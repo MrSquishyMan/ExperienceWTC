@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.33)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.34)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -182,3 +182,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.31 | 12-11 | This list; the hand-on tidied |
 | v2.0.32 | 12-11 | Final steel pass (floating-steel check, core truss joints, plate arrangements); the light's early noise, glints, dark seams |
 | v2.0.33 | 12-11 | Tower B interior column readings confirmed by the user; 1405B moved to 9'-8" |
+| v2.0.34 | 12-11 | The repository renamed MrSquishyMan/ExperienceWTC |
