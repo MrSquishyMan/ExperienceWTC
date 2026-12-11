@@ -398,6 +398,17 @@ the corner posts alternate (SA-140 .. 143). Readings: `docs/readings/upper_to_fl
 - Texture: the primer's height and normal were "hammered" (the user's close-up): bump and cavity cut to a third, the scuffs rare and
   faint, the dust lighter (`steel_primer`, texgen.ts).
 
+### 6v. Every plate's place in the sections (v2.0.30)
+
+The user (2-AB2-5 b-b and a view of the stubs): make sure every steel shape is right. Readings: `docs/readings/upper_to_floor9.md`
+(v2.0.30 section). Book 2 read again at 400 dpi for which plate runs through at each corner of each section:
+- **Stub and Floor 9 band:** sides B1 the full depth; B2 between them, its inner face 4 1/2" out at the stub (a 2 1/2" channel
+  outside), sloping in from the edge over the band; B3 on B4's line, 7/8" wider than the sides each way; B6 1" in at both ends of the
+  band. The typical stubs' splice is 102 / 103 (butt PL 1 3/8" Fy 50, hand hole in B3), as the corners'.
+- **Level C:** sides full depth, faces between (corner columns: the other way, as drawn in g-g). **D:** faces full width (as built);
+  D5 / D6 and the flanges D7 / D8 1" in; D7 / D8 only between the boxes. **E:** E3 also in the outer prongs; E8 1" up.
+- Checked as built: Level F, Level E faces, corner Level D, column 2, Book 1 types 1000 / 2000 / 5000 / 6000 / 8000.
+
 ---
 
 ## 7. Queue
@@ -452,3 +463,4 @@ the corner posts alternate (SA-140 .. 143). Readings: `docs/readings/upper_to_fl
 - **v2.0.27 (2026-12-10):** the user's baseline benchmark (kept, read, corrected); GPU / calls / triangles measured right; light batches larger when nothing is drawn; credits link; Pages workflow ready for the user to turn on (§6s). Offline 16/16, browser QA 21/21.
 - **v2.0.28 (2026-12-10):** the second baseline read: cold load's hidden-face pass 4x faster (cavity grid), benchmark stops aimed at points and timed by the clock, shaders compiled at once after a shadow change (§6t). Offline 16/16, browser QA 21/21.
 - **v2.0.29 (2026-12-10):** the user: the last structure fixes to Floor 9. The corner B band mitred at 2-AB2-18's work point; the corner posts per 2-AB2-17 / 22 (and their alternation above Floor 9 noted); Book 2 gone through: spandrel splice plates, column splice butt plates and hand holes added, seats queued with the floors; the primer's hammered normals calmed (§6u). Offline 16/16, browser QA 21/21.
+- **v2.0.30 (2026-12-10):** the user: make sure every steel shape is right (the stubs, 2-AB2-5 b-b). Every Book 2 section re-read for which plates run through: stubs and band (B2 between the sides, recessed; B3 wider), Level C (sides full depth), D / E diaphragm and flange positions, E3 in the outer prongs; typical stubs' splice 102 / 103 with hand holes (§6v). Offline 16/16, browser QA 21/21.

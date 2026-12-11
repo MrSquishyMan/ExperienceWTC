@@ -18,24 +18,26 @@
 //   - splices: bow ties 2 PL 1'-2 1/2" x 1" x 2'-2" (1-A2-38, A11 - A13), plain 1'-2 1/2" x 1" outside on the slope and x 3/4" inside,
 //     3'-2" (1-A2-39, A14); the Floor 2 spandrel 2 PL 1'-4" x 1" x 3'-8" on PL8 (1-A2-40, B11 - B13).  Bolts are not drawn.
 // EL 363 - 418'-11 1/2": THE TREES (Drawing Book 2): one panel per three columns (x03 .. x57), 2-AB2-2 levels:
+//   Which plate runs through at each corner follows each section (v2.0.30): F faces F2 full width (2-AB2-16 a-a); E faces E2 full
+//   width (13 c-c); D faces D2 full width (8 a-a); C sides C1 full depth (7 plan); B and the stubs sides B1 full depth (4 c-c, d-d, 5 b-b).
 //   F 363 - 372'-4" (9'-4"): the 2'-8" x 2'-3" box, F1 sides, F2 faces (2-AB2-16).
 //   E 372'-4" - 383'-8" (11'-4"): the trident.  Faces E2 a trapezoid from 2'-8" to 8'-2 3/4" wide, with the two forks cut out: 4'-9"
 //   deep, 1'-0" straight down the outer prongs' inner edges, then a 14'-2" radius to a 3" round 3" off the middle prong (2-AB2-12);
-//   sides E1 (below the diaphragm E4 at dim A) and E5 (above) along the slope; E8 the bottom; above E4 (+ dim B) the prongs' inner
-//   sides E6, the middle prong's sides E7 and the web E3 on the reference line between them (2-AB2-13).  Plates 2-AB2-14.
-//   D 383'-8" - 391'-2" (7'-6", Floor 7 1'-2" under its top): three boxes 1'-6 3/4" x 2'-3" at 3'-4" (D1 sides, D2 faces, D5 / D6
-//   diaphragms) and the spandrel PL D4 1 1/2" on the reference line from splice to splice through them, flanges D7 / D8 1'-1 1/2"
-//   wide at its top and bottom between the boxes (2-AB2-8, 9; TD7 3/4", TD8 1" ASSUMED: the schedules give 1/2" .. 1").
+//   sides E1 (below the diaphragm E4 at dim A) and E5 (above) along the slope; E8 the bottom (1" up); above E4 (+ dim B) the prongs'
+//   inner sides E6, the middle prong's sides E7 and the web E3 on the reference line from E5 to E5 (2-AB2-13).  Plates 2-AB2-14.
+//   D 383'-8" - 391'-2" (7'-6", Floor 7 1'-2" under its top): three boxes 1'-6 3/4" x 2'-3" at 3'-4" (D2 faces, D1 sides, D5 / D6
+//   diaphragms 1" in) and the spandrel PL D4 1 1/2" on the reference line from splice to splice through them, flanges D7 / D8 1'-1 1/2"
+//   wide 1" in from its top and bottom between the boxes (2-AB2-8 - 11; TD7 3/4", TD8 1" ASSUMED: the schedules give 1/2" .. 1").
 //   C 391'-2" - 408'-7 1/2" (17'-5 1/2"): the boxes 1'-6 3/4" wide, their depth tapering from 2'-3" to 1'-3 3/4" (2-AB2-7).
 //   B 408'-7 1/2" - 418'-11 1/2": the spandrel PL B4 1 3/8" on the INSIDE face (v2.0.23: the 6 1/2" side of 2-AB2-4 c-c / d-d is
 //   the side away from the building's corner in 2-AB2-18), 6'-6" high (Floor 9 1'-1 1/2" under its top); the columns narrowing from
-//   1'-6 3/4" to 1'-2" behind it, the outside face B2 sloping from 7 7/8" to 7" (bent at both ends, 2-AB2-4 a-a), B1 sides, B6
-//   diaphragm; then the 3'-10" stubs 1'-2" x 1'-1 1/2" (7" outside, 6 1/2" inside; B1, B2 outside, B3 inside) to the splice
-//   (2-AB2-4, 5); the splice there: butt PL 5/8" inside, flush (detail 700, 2-AB2-29: ASSUMED for the typical trees); the spandrel
-//   splice plates 1'-8" off the outer columns (2-AB2-23, 24).
+//   1'-6 3/4" to 1'-2" behind it: sides B1 from B4 to the outside edge (7 7/8" sloping to 7"), the face B2 between them sloping in to
+//   4 1/2" + B2 at the top, B6 diaphragms 1" in at both ends; then the 3'-10" stubs (B1 6 1/2" in to 7" out, B2 between them 4 1/2"
+//   out, B3 on B4's line 7/8" wider than the sides) to the splice (2-AB2-4, 5): butt PL 1 3/8" Fy 50 flush, the hand hole in B3
+//   (2-AB2-25 splices 102 / 103); the spandrel splice plates 1'-8" off the outer columns (2-AB2-23, 24).
 //   Corner panels (2-AB2-17 .. 22): columns 1 and 3 (the x01 / x59 columns carried up, 1'-6 3/4" wide, 7" outside the reference
 //   line; Level D 1'-1 1/2" inside, Level C the inside tapering to 7 3/8" (19 g-g), Level B as the tree columns with the outside kept
-//   at 7" (19 p-p), the stub 1'-2" with B5 3/8" at its top); the chamfer plates (TE4 3/4", TD4 1 1/2" 5" inside the reference lines
+//   at 7" (19 p-p), the stub as the typical one with B5 3/8" 4" under its top); the chamfer plates (TE4 3/4", TD4 1 1/2" 5" inside the reference lines
 //   on the columns' faces (20 j-j, k-k), TB4 1 3/8" on the walls' B4 line) mitred to the columns, 4" stiffener plates 2" in from
 //   their edges; column 2 on the chamfer's inside: 6" deep, PL1 2 1/2" sides 1'-10" apart over (1'-4" above Floor 9's spandrel),
 //   PL2 / PL3 3/4" faces 1 1/2" past them (19 h-h, b-b, q-q, r-r); panels 100 / 300 from Level D, 200 / 400 the B level only.
@@ -314,14 +316,14 @@ function at350(S: Side350, a: number): P350 {
   return p[p.length - 1];
 }
 
-/** a face plate (a -7 .. 7 about ac, d0 .. d1, e0 .. e1 ft) with a hand hole 6" wide, round-ended (3" radius), open hB .. hT (ft):
+/** a face plate (a -hw .. hw about ac, d0 .. d1, e0 .. e1 ft) with a hand hole 6" wide, round-ended (3" radius), open hB .. hT (ft):
  *  convex pieces (two strips, the parts above and below, and fans from the corners to the arcs) */
-function handHolePlate(b: B, f: F, ac: number, d0: number, d1: number, e0: number, e1: number, hB: number, hT: number, src: string, tag: string) {
+function handHolePlate(b: B, f: F, ac: number, hw: number, d0: number, d1: number, e0: number, e1: number, hB: number, hT: number, src: string, tag: string) {
   const r = 3, cT = hT - r / 12, cB = hB + r / 12, why = `${src} with a hand hole 6" x ${Math.round((hT - hB) * 12)}" left open (2-AB2-25)`;
-  b.box(f, ac - 7, ac + 7, d0, d1, e0, hB, why, tag);
-  b.box(f, ac - 7, ac + 7, d0, d1, hT, e1, why, tag);
-  b.box(f, ac - 7, ac - r, d0, d1, hB, hT, why, tag);
-  b.box(f, ac + r, ac + 7, d0, d1, hB, hT, why, tag);
+  b.box(f, ac - hw, ac + hw, d0, d1, e0, hB, why, tag);
+  b.box(f, ac - hw, ac + hw, d0, d1, hT, e1, why, tag);
+  b.box(f, ac - hw, ac - r, d0, d1, hB, hT, why, tag);
+  b.box(f, ac + r, ac + hw, d0, d1, hB, hT, why, tag);
   const N = 4;
   for (const [sx, sy, ce, ey] of [[-1, 1, cT, hT], [1, 1, cT, hT], [-1, -1, cB, hB], [1, -1, cB, hB]] as [number, number, number, number][]) {
     const corner: [number, number] = [ac + sx * r, ey];
@@ -398,29 +400,34 @@ function buildPanel(b: B, c: Col, p: PanelT, T: string, tag: string, pushCav: (f
     b.ae(f, m([[-30.625 - E.e6, eP], [-30.625, eP], [-30.625, E_E1], [-30.625 - E.e6, E_E1]]), dI, dO, `${SE}: PL E6 ${E.e6}" outer prong's inner side`, `${tag}:E6`);
     b.ae(f, m([[-9.375, eP], [-9.375 + E.e7, eP], [-9.375 + E.e7, E_E1], [-9.375, E_E1]]), dI, dO, `${SE}: PL E7 ${E.e7}" middle prong's side`, `${tag}:E7`);
     b.ae(f, m([[-30.625, eP], [-9.375, eP], [-9.375, E_E1], [-30.625, E_E1]]), -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" web on the reference line, in the fork`, `${tag}:E3`);
+    // and inside the outer prong, from E5 to E6 (2-AB2-13 b-b: E3 runs from E5 to E5, weld #5 at E5)
+    b.ae(f, m([[-aOut(eP) + w5, eP], [-30.625 - E.e6, eP], [-30.625 - E.e6, E_E1], [-aOut(E_E1) + w5, E_E1]]), -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" web on the reference line, in the outer prong (2-AB2-13 b-b)`, `${tag}:E3`);
   }
   b.ae(f, [[-9.375 + E.e7, eP], [9.375 - E.e7, eP], [9.375 - E.e7, E_E1], [-9.375 + E.e7, E_E1]], -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" in the middle prong`, `${tag}:E3`);
-  const e8 = E_F1 + E.e8 / 12, e4 = eA + E.e4 / 12;
-  b.ae(f, [[-aOut(E_F1) + w1, E_F1], [aOut(E_F1) - w1, E_F1], [aOut(e8) - w1, e8], [-aOut(e8) + w1, e8]], dI, dO, `${SE}: PL E8 ${E.e8}" bottom diaphragm (details 24, 26)`, `${tag}:E8`);
+  const e8b = E_F1 + IN, e8 = e8b + E.e8 / 12, e4 = eA + E.e4 / 12;
+  b.ae(f, [[-aOut(e8b) + w1, e8b], [aOut(e8b) - w1, e8b], [aOut(e8) - w1, e8], [-aOut(e8) + w1, e8]], dI, dO, `${SE}: PL E8 ${E.e8}" bottom diaphragm 1" over the F / E joint (details 23, 24)`, `${tag}:E8`);
   b.ae(f, [[-aOut(eA) + w5, eA], [aOut(eA) - w5, eA], [aOut(e4) - w5, e4], [-aOut(e4) + w5, e4]], dI, dO, `${SE}: PL E4 ${E.e4}" diaphragm at dim A ${E.dimA.toFixed(3)}" (detail 21)`, `${tag}:E4`);
   // ---------------------------------------------------------------- D (the Floor 7 band)
   const D = p.D, SD = `${S}, Level D type ${D.name} (2-AB2-8, 9)`, TD4 = 1.5, TD7 = 0.75, TD8 = 1, h4 = TD4 / 2;
   b.box(f, -60, 60, -h4, h4, E_E1, E_D1, `${S}: spandrel PL D4 ${TD4}" on the reference line, splice to splice, through the columns (2-AB2-9)`, `${tag}:D4`);
   for (const ac of [-40, 0, 40]) {
     const a0 = ac - 9.375, a1 = ac + 9.375;
-    b.box(f, a0, a1, 13.5 - D.d2, 13.5, E_E1, E_D1, `${SD}: PL D2 ${D.d2}" outside face`, `${tag}:D`);
-    b.box(f, a0, a1, -13.5, -13.5 + D.d2, E_E1, E_D1, `${SD}: PL D2 ${D.d2}" inside face`, `${tag}:D`);
-    for (const [d0, d1] of [[-13.5 + D.d2, -h4], [h4, 13.5 - D.d2]]) {
-      b.box(f, a0, a0 + D.d1, d0, d1, E_E1, E_D1, `${SD}: PL D1 ${D.d1}" (in two, D4 through it)`, `${tag}:D`);
-      b.box(f, a1 - D.d1, a1, d0, d1, E_E1, E_D1, `${SD}: PL D1 ${D.d1}" (in two, D4 through it)`, `${tag}:D`);
-      b.box(f, a0 + D.d1, a1 - D.d1, d0, d1, E_D1 - D.d5 * IN, E_D1, `${SD}: PL D5 ${D.d5}" top diaphragm`, `${tag}:D`);
-      b.box(f, a0 + D.d1, a1 - D.d1, d0, d1, E_E1, E_E1 + D.d6 * IN, `${SD}: PL D6 ${D.d6}" bottom diaphragm`, `${tag}:D`);
+    // 2-AB2-8 a-a: the faces D2 run the full 1'-6 3/4" width, the sides D1 between them (in two, D4 through them); the diaphragms D5 / D6
+    // 1" in from the top and bottom (2-AB2-10 details 7 - 9, 2-AB2-11 details 13 - 16)
+    b.box(f, a0, a1, 13.5 - D.d2, 13.5, E_E1, E_D1, `${SD}: PL D2 ${D.d2}" outside face, the full width`, `${tag}:D`);
+    b.box(f, a0, a1, -13.5, -13.5 + D.d2, E_E1, E_D1, `${SD}: PL D2 ${D.d2}" inside face, the full width`, `${tag}:D`);
+    for (const [s0, s1] of [[-13.5 + D.d2, -h4], [h4, 13.5 - D.d2]]) {
+      b.box(f, a0, a0 + D.d1, s0, s1, E_E1, E_D1, `${SD}: PL D1 ${D.d1}" side, between the faces (in two, D4 through it)`, `${tag}:D`);
+      b.box(f, a1 - D.d1, a1, s0, s1, E_E1, E_D1, `${SD}: PL D1 ${D.d1}" side, between the faces (in two, D4 through it)`, `${tag}:D`);
+      b.box(f, a0 + D.d1, a1 - D.d1, s0, s1, E_D1 - IN - D.d5 * IN, E_D1 - IN, `${SD}: PL D5 ${D.d5}" top diaphragm, 1" under the top (detail 9)`, `${tag}:D`);
+      b.box(f, a0 + D.d1, a1 - D.d1, s0, s1, E_E1 + IN, E_E1 + IN + D.d6 * IN, `${SD}: PL D6 ${D.d6}" bottom diaphragm, 1" over the bottom (detail 15)`, `${tag}:D`);
     }
   }
-  for (const [a0, a1] of [[-60, -49.375], [-30.625, -9.375], [9.375, 30.625], [49.375, 60]])
+  // the spandrel's flanges D7 / D8, 1'-1 1/2" wide, between the boxes only (2-AB2-9 b-b, c-c), 1" in from the top / bottom (details 11, 19)
+  for (const [a0, a1] of [[-30.625, -9.375], [9.375, 30.625]])
     for (const [d0, d1] of [[-6.75, -h4], [h4, 6.75]]) {
-      b.box(f, a0, a1, d0, d1, E_D1 - TD7 * IN, E_D1, `${S}: spandrel D top flange D7 (1'-1 1/2" wide; 3/4" ASSUMED)`, `${tag}:D7`);
-      b.box(f, a0, a1, d0, d1, E_E1, E_E1 + TD8 * IN, `${S}: spandrel D bottom flange D8 (1'-1 1/2" wide; 1" ASSUMED)`, `${tag}:D8`);
+      b.box(f, a0, a1, d0, d1, E_D1 - IN - TD7 * IN, E_D1 - IN, `${S}: spandrel D top flange D7 (1'-1 1/2" wide, 1" under the top; 3/4" ASSUMED)`, `${tag}:D7`);
+      b.box(f, a0, a1, d0, d1, E_E1 + IN, E_E1 + IN + TD8 * IN, `${S}: spandrel D bottom flange D8 (1'-1 1/2" wide, 1" over the bottom; 1" ASSUMED)`, `${tag}:D8`);
     }
   // ---------------------------------------------------------------- C (tapering in depth) and B (the Floor 9 band and the stubs)
   // The Floor 9 spandrel B4 is on the INSIDE face: 2-AB2-4 sections c-c / d-d put it on the 6 1/2" side of the stub, and the corner
@@ -431,30 +438,36 @@ function buildPanel(b: B, c: Col, p: PanelT, T: string, tag: string, pushCav: (f
   b.box(f, -60, 60, -6.5 - TB4, -6.5, E_C1, E_B1, `${S}: spandrel PL B4 ${TB4}" on the inside face, 6'-6" high, Floor 9 1'-1 1/2" under its top (2-AB2-4, 18, 22)`, `${tag}:B4`);
   p.cols.forEach((k, i) => {
     const ac = -40 + 40 * i, a0 = ac - 9.375, a1 = ac + 9.375, SC = `${S}, column ${i + 1}: Level C type C${k.name.slice(1)} (2-AB2-7)`, SB = `${S}, column ${i + 1}: Level B type ${k.name} (2-AB2-4, 5)`;
-    const c2 = k.b2, c1 = k.b1;
-    b.de(f, [[13.5 - c2, E_D1], [13.5, E_D1], [7.875, E_C1], [7.875 - c2, E_C1]], a0, a1, `${SC}: PL C2 ${c2}" outside face, the depth tapering 2'-3" to 1'-3 3/4"`, `${tag}:C`);
-    b.de(f, [[-13.5, E_D1], [-13.5 + c2, E_D1], [-7.875 + c2, E_C1], [-7.875, E_C1]], a0, a1, `${SC}: PL C2 ${c2}" inside face`, `${tag}:C`);
+    const c2 = k.b2, c1 = k.b1, b3 = k.b2;   // B3 as B2 (2-AB2-5)
+    // C (2-AB2-7 plan): the sides C1 run the full depth (2'-3" tapering to 1'-3 3/4"), the faces C2 between them
     for (const [s0, s1] of [[a0, a0 + c1], [a1 - c1, a1]])
-      b.de(f, [[-13.5 + c2, E_D1], [13.5 - c2, E_D1], [7.875 - c2, E_C1], [-7.875 + c2, E_C1]], s0, s1, `${SC}: PL C1 ${c1}" side`, `${tag}:C`);
-    const e6 = E_C1 + k.b6 * IN;
-    b.box(f, a0, a1, -6.5, 7.875, E_C1, e6, `${SB}: PL B6 ${k.b6}" diaphragm over Level C, from B4 to the outside face`, `${tag}:B`);
-    b.prism(f, [[a0, e6], [a1, e6], [ac + 7, E_B1], [ac - 7, E_B1]], 7 - k.b2, 7.875, [[e6, 7.875 - k.b2, E_B1, 7 - k.b2, -1], [e6, 7.875, E_B1, 7, 1]],
-      `${SB}: PL B2 ${k.b2}" outside face, narrowing to 1'-2" and sloping from 7 7/8" to 7" outside the reference line (section a-a)`, `${tag}:B`);
+      b.de(f, [[-13.5, E_D1], [13.5, E_D1], [7.875, E_C1], [-7.875, E_C1]], s0, s1, `${SC}: PL C1 ${c1}" side, the full depth`, `${tag}:C`);
+    b.de(f, [[13.5 - c2, E_D1], [13.5, E_D1], [7.875, E_C1], [7.875 - c2, E_C1]], a0 + c1, a1 - c1, `${SC}: PL C2 ${c2}" outside face between the sides, the depth tapering 2'-3" to 1'-3 3/4"`, `${tag}:C`);
+    b.de(f, [[-13.5, E_D1], [-13.5 + c2, E_D1], [-7.875 + c2, E_C1], [-7.875, E_C1]], a0 + c1, a1 - c1, `${SC}: PL C2 ${c2}" inside face between the sides`, `${tag}:C`);
+    // B, the band (2-AB2-4 a-a, c-c, d-d; 2-AB2-6): the sides B1 (C1 carried on) run from B4 to the outside edge, which slopes from
+    // 7 7/8" to 7" and narrows from 1'-6 3/4" to 1'-2"; the face B2 (C2 carried on, bent) between them, its outer face from 7 7/8" at the
+    // bottom to 4 1/2" + B2 at the top (d-d: B2's inner face 4 1/2" out), so the sides stand proud of it; B6 diaphragms 1" in from the
+    // band's bottom and top, between the sides, from B4 to B2
+    const H = (E_B1 - E_C1), hwB = (e: number) => 9.375 + (7 - 9.375) * (e - E_C1) / H, dB2 = (e: number) => 7.875 + (4.5 + c2 - 7.875) * (e - E_C1) / H;
     for (const sg of [-1, 1]) {
-      const q: [number, number][] = [[a0, e6], [a0 + c1, e6], [ac - 7 + c1, E_B1], [ac - 7, E_B1]];
-      b.prism(f, sg < 0 ? q : q.map(([a, e]) => [2 * ac - a, e] as [number, number]).reverse(), -6.5, 7.875 - k.b2, [[e6, 7.875 - k.b2, E_B1, 7 - k.b2, 1]],
-        `${SB}: PL B1 ${c1}" side, between B4 and B2`, `${tag}:B`);
+      const q: [number, number][] = [[a0, E_C1], [a0 + c1, E_C1], [ac - 7 + c1, E_B1], [ac - 7, E_B1]];
+      b.prism(f, sg < 0 ? q : q.map(([a, e]) => [2 * ac - a, e] as [number, number]).reverse(), -6.5, 7.875, [[E_C1, 7.875, E_B1, 7, 1]],
+        `${SB}: PL B1 ${c1}" side, from B4 to the outside edge (7 7/8" to 7")`, `${tag}:B`);
     }
-    // the stub (section d-d): B3 inside on B4's line, B2 outside, B1 sides
-    b.box(f, ac - 7, ac + 7, -6.5, -6.5 + k.b2, E_B1, E_TOP, `${SB}: PL B3 ${k.b2}" inside face of the stub (thickness as B2: ASSUMED)`, `${tag}:B`);
-    b.box(f, ac - 7, ac + 7, 7 - k.b2, 7, E_B1, E_TOP, `${SB}: PL B2 ${k.b2}" outside face (stub to the splice)`, `${tag}:B`);
-    b.box(f, ac - 7, ac - 7 + c1, -6.5 + k.b2, 7 - k.b2, E_B1, E_TOP, `${SB}: PL B1 ${c1}" side`, `${tag}:B`);
-    b.box(f, ac + 7 - c1, ac + 7, -6.5 + k.b2, 7 - k.b2, E_B1, E_TOP, `${SB}: PL B1 ${c1}" side`, `${tag}:B`);
-    // the splice 3'-10" over the spandrel: detail 700 (2-AB2-29, the series the panel schedules 2-A1 / 2-B1-2 .. 13 name; which of
-    // 701 - 705 per column is in those schedules, not read: the weld #4 size only): butt PL 5/8" inside the box, flush with the splice
-    // (the column above, contract 214, sits on it with full-penetration welds on back-up bars)
-    b.box(f, ac - 7 + c1, ac + 7 - c1, -6.5 + k.b2, 7 - k.b2, E_TOP - 0.625 * IN, E_TOP, `${SB}: butt PL 5/8" flush with the splice (2-AB2-29, detail 700; the 700 series ASSUMED for the typical trees)`, `${tag}:B`);
-    pushCav(f, ac - 7 + c1, ac + 7 - c1, -6.5 + k.b2, 7 - k.b2, E_B1, E_TOP - 0.625 * IN, `tree ${c.id}${T} column ${i + 1} stub: closed by the butt plate`);
+    b.prism(f, [[a0 + c1, E_C1], [a1 - c1, E_C1], [ac + 7 - c1, E_B1], [ac - 7 + c1, E_B1]], 4.5, 7.875, [[E_C1, 7.875, E_B1, 4.5 + c2, 1], [E_C1, 7.875 - c2, E_B1, 4.5, -1]],
+      `${SB}: PL B2 ${c2}" outside face between the sides, from 7 7/8" out at the bottom to 4 1/2" + B2 at the top (2-AB2-4 d-d)`, `${tag}:B`);
+    for (const [e0, e1, nm] of [[E_C1 + IN, E_C1 + IN + k.b6 * IN, 'over the bottom'], [E_B1 - IN - k.b6 * IN, E_B1 - IN, 'under the top']] as [number, number, string][])
+      b.ae(f, [[ac - hwB(e0) + c1, e0], [ac + hwB(e0) - c1, e0], [ac + hwB(e1) - c1, e1], [ac - hwB(e1) + c1, e1]], -6.5, dB2(e1) - c2,
+        `${SB}: PL B6 ${k.b6}" diaphragm 1" ${nm} of the band (2-AB2-4, 6 details 10, 11)`, `${tag}:B`);
+    // the stub (2-AB2-5 b-b): B1 sides 6 1/2" in to 7" out, B2 between them 4 1/2" out (its inner face), B3 inside on B4's line, 7/8"
+    // wider than the sides each way; the splice (2-AB2-4 a-a "butt PL Fy 50", the hand hole; 2-AB2-25 splices 102 / 103): butt PL 1 3/8"
+    // flush with the splice between the plates; the hand hole 6" wide, 5" - 13" under the splice, in B3 (the elevation's face: ASSUMED
+    // the inside, as the elevation shows B3's 7/8" overhang).  The inside is open to it: no cavity.
+    handHolePlate(b, f, ac, 7.875, -6.5 - b3, -6.5, E_B1, E_TOP, E_TOP - 13 / 12, E_TOP - 5 / 12, `${SB}: stub PL B3 ${b3}" inside face, 1'-3 3/4" wide (2-AB2-5 b-b)`, `${tag}:B`);
+    for (const [s0, s1] of [[ac - 7, ac - 7 + c1], [ac + 7 - c1, ac + 7]])
+      b.box(f, s0, s1, -6.5, 7, E_B1, E_TOP, `${SB}: stub PL B1 ${c1}" side, 6 1/2" in to 7" out`, `${tag}:B`);
+    b.box(f, ac - 7 + c1, ac + 7 - c1, 4.5, 4.5 + c2, E_B1, E_TOP, `${SB}: stub PL B2 ${c2}" outside face between the sides, 4 1/2" out (2-AB2-5 b-b)`, `${tag}:B`);
+    b.box(f, ac - 7 + c1, ac + 7 - c1, -6.5, 4.5, E_TOP - 1.375 * IN, E_TOP, `${SB}: butt PL 1 3/8" (Fy 50 ksi) flush with the splice (2-AB2-4 a-a, 2-AB2-25 splices 102 / 103)`, `${tag}:B`);
   });
 }
 
@@ -466,34 +479,35 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
   // tree column but with the outside face kept at 7" (2-AB2-19 p-p), B4 inside; the stub 1'-2" x 1'-1 1/2" (2-AB2-18 c-c, 1-1)
   for (const [c, pl, nm, side] of [[c1, k.c1, 'column 1', 1], [c3, k.c3, 'column 3', -1]] as [Col, Record<string, number>, string, number][]) {
     const f = c.f, hw = 9.375, src = (s: string) => `${S}, ${nm} (${c.id}${T}), Level ${s}`;
-    // D
-    b.box(f, -hw, hw, -13.5, -13.5 + pl.d2, E_F0, E_D1, `${src('D')}: PL D2 ${pl.d2}" inside face`, `${tag}:col`);
-    b.box(f, -hw, hw, 7 - pl.d2, 7, E_F0, E_D1, `${src('D')}: PL D2 ${pl.d2}" outside face`, `${tag}:col`);
-    for (const [s0, s1] of [[-hw, -hw + pl.d1], [hw - pl.d1, hw]]) b.box(f, s0, s1, -13.5 + pl.d2, 7 - pl.d2, E_F0, E_D1, `${src('D')}: PL D1 ${pl.d1}" side`, `${tag}:col`);
+    // D (from El 363; 2-AB2-20 j-j, k-k, 21 m-m, n-n): the faces D2 the full width, the sides D1 between them
+    b.box(f, -hw, hw, -13.5, -13.5 + pl.d2, E_F0, E_D1, `${src('D')}: PL D2 ${pl.d2}" inside face, the full width`, `${tag}:col`);
+    b.box(f, -hw, hw, 7 - pl.d2, 7, E_F0, E_D1, `${src('D')}: PL D2 ${pl.d2}" outside face, the full width`, `${tag}:col`);
+    for (const [s0, s1] of [[-hw, -hw + pl.d1], [hw - pl.d1, hw]]) b.box(f, s0, s1, -13.5 + pl.d2, 7 - pl.d2, E_F0, E_D1, `${src('D')}: PL D1 ${pl.d1}" side, between the faces`, `${tag}:col`);
     pushCav(f, -hw + pl.d1, hw - pl.d1, -13.5 + pl.d2, 7 - pl.d2, E_F0, E_D1, `corner column ${c.id}${T} Level D`);
-    // C
-    b.box(f, -hw, hw, 7 - pl.c2, 7, E_D1, E_C1, `${src('C')}: PL C2 ${pl.c2}" outside face`, `${tag}:col`);
-    b.de(f, [[-13.5, E_D1], [-13.5 + pl.c2, E_D1], [-7.375 + pl.c2, E_C1], [-7.375, E_C1]], -hw, hw, `${src('C')}: PL C2 ${pl.c2}" inside face, from 1'-1 1/2" to 7 3/8" inside (2-AB2-19 g-g)`, `${tag}:col`);
+    // C (2-AB2-19 g-g): the faces C2 the full width (the inside one tapering to 7 3/8"), the sides C1 between them
+    b.box(f, -hw, hw, 7 - pl.c2, 7, E_D1, E_C1, `${src('C')}: PL C2 ${pl.c2}" outside face, the full width`, `${tag}:col`);
+    b.de(f, [[-13.5, E_D1], [-13.5 + pl.c2, E_D1], [-7.375 + pl.c2, E_C1], [-7.375, E_C1]], -hw, hw, `${src('C')}: PL C2 ${pl.c2}" inside face, the full width, from 1'-1 1/2" to 7 3/8" inside (2-AB2-19 g-g)`, `${tag}:col`);
     for (const [s0, s1] of [[-hw, -hw + pl.c1], [hw - pl.c1, hw]])
-      b.de(f, [[-13.5 + pl.c2, E_D1], [7 - pl.c2, E_D1], [7 - pl.c2, E_C1], [-7.375 + pl.c2, E_C1]], s0, s1, `${src('C')}: PL C1 ${pl.c1}" side`, `${tag}:col`);
-    // B
-    const e6 = E_C1 + 0.75 * IN;
-    b.box(f, -hw, hw, -6.5, 7, E_C1, e6, `${src('B')}: PL B6 3/4" (Fy 60 ksi) diaphragm (2-AB2-18 section 2-2)`, `${tag}:col`);
-    b.ae(f, [[-hw, e6], [hw, e6], [7, E_B1], [-7, E_B1]], 7 - pl.b2, 7, `${src('B')}: PL B2 ${pl.b2}" outside face, narrowing to 1'-2" (the narrowing as 2-AB2-4: ASSUMED)`, `${tag}:col`);
+      b.de(f, [[-13.5 + pl.c2, E_D1], [7 - pl.c2, E_D1], [7 - pl.c2, E_C1], [-7.375 + pl.c2, E_C1]], s0, s1, `${src('C')}: PL C1 ${pl.c1}" side, between the faces`, `${tag}:col`);
+    // B (2-AB2-18 section 2-2, 19 p-p): the sides B1 from B4 to 7" out, narrowing to 1'-2"; B2 between them, from 7" out at the bottom to
+    // 4 1/2" + B2 at the top (as 2-AB2-4 d-d); B6 3/4" (Fy 60) 1" in from the band's bottom and top
+    const Hb = E_B1 - E_C1, hwB = (e: number) => hw + (7 - hw) * (e - E_C1) / Hb, dB2 = (e: number) => 7 + (4.5 + pl.b2 - 7) * (e - E_C1) / Hb;
     for (const sg of [-1, 1]) {
-      const q: [number, number][] = [[-hw, e6], [-hw + pl.b1, e6], [-7 + pl.b1, E_B1], [-7, E_B1]];
-      b.ae(f, sg < 0 ? q : q.map(([a, e]) => [-a, e] as [number, number]).reverse(), -6.5, 7 - pl.b2, `${src('B')}: PL B1 ${pl.b1}" side, between B4 and B2`, `${tag}:col`);
+      const q: [number, number][] = [[-hw, E_C1], [-hw + pl.b1, E_C1], [-7 + pl.b1, E_B1], [-7, E_B1]];
+      b.ae(f, sg < 0 ? q : q.map(([a, e]) => [-a, e] as [number, number]).reverse(), -6.5, 7, `${src('B')}: PL B1 ${pl.b1}" side, from B4 to 7" out (narrowing as 2-AB2-4: ASSUMED)`, `${tag}:col`);
     }
-    // the stub's inside face B3 with the splice's hand hole (2-AB2-25, splices 102 / 103, the corner columns' upper splices per 2-AB2-22):
-    // 6" wide, 3" radius ends 2" apart, its lower centre 8" under the splice: open 5" - 13" under it, on the inside face (ASSUMED)
-    handHolePlate(b, f, 0, -6.5, -6.5 + pl.b3, E_B1, E_TOP, E_TOP - 13 / 12, E_TOP - 5 / 12, `${src('B')}: stub PL B3 ${pl.b3}" inside face`, `${tag}:col`);
-    b.box(f, -7, 7, 7 - pl.b2, 7, E_B1, E_TOP, `${src('B')}: stub PL B2 ${pl.b2}" outside face`, `${tag}:col`);
-    for (const [s0, s1] of [[-7, -7 + pl.b1], [7 - pl.b1, 7]]) b.box(f, s0, s1, -6.5 + pl.b3, 7 - pl.b2, E_B1, E_TOP, `${src('B')}: stub PL B1 ${pl.b1}" side`, `${tag}:col`);
-    // the splice (2-AB2-25, 102 for column 1 / 103 for column 3 or as 2-AB2-22 lists them): butt PL 1 3/8" (Fy 50) inside the box, flush
-    // with the splice, bolted to the column above's (contract 214, not built) through 4 holes; PL B5 4" under the stub's top (2-AB2-19 p-p;
-    // 3/8" ASSUMED, as column 2's top plate).  The stub's inside is open to the hand hole: no cavity.
-    b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5 + pl.b3, 7 - pl.b2, E_TOP - 1.375 * IN, E_TOP, `${src('B')}: butt PL 1 3/8" (Fy 50 ksi) flush with the splice (2-AB2-25, splices 102 / 103)`, `${tag}:col`);
-    b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5 + pl.b3, 7 - pl.b2, E_TOP - (4 + 0.375) * IN, E_TOP - 4 * IN, `${src('B')}: PL B5 (3/8" ASSUMED) 4" under the stub's top (2-AB2-19 p-p)`, `${tag}:col`);
+    b.prism(f, [[-hw + pl.b1, E_C1], [hw - pl.b1, E_C1], [7 - pl.b1, E_B1], [-7 + pl.b1, E_B1]], 4.5, 7, [[E_C1, 7, E_B1, 4.5 + pl.b2, 1], [E_C1, 7 - pl.b2, E_B1, 4.5, -1]],
+      `${src('B')}: PL B2 ${pl.b2}" outside face between the sides, from 7" out at the bottom to 4 1/2" + B2 at the top (section 2-2)`, `${tag}:col`);
+    for (const [e0, e1, nm] of [[E_C1 + IN, E_C1 + 1.75 * IN, 'over the bottom'], [E_B1 - 1.75 * IN, E_B1 - IN, 'under the top']] as [number, number, string][])
+      b.ae(f, [[-hwB(e0) + pl.b1, e0], [hwB(e0) - pl.b1, e0], [hwB(e1) - pl.b1, e1], [-hwB(e1) + pl.b1, e1]], -6.5, dB2(e1) - pl.b2,
+        `${src('B')}: PL B6 3/4" (Fy 60 ksi) diaphragm 1" ${nm} of the band (2-AB2-18 section 2-2, 19 p-p)`, `${tag}:col`);
+    // the stub (2-AB2-18 section 1-1): as the typical stub (B3 7/8" wider than the sides, B2 between them 4 1/2" out); the splice 102 / 103
+    // (2-AB2-22, 25): butt PL 1 3/8" (Fy 50) flush, the hand hole in B3 (inside: ASSUMED); PL B5 3/8" (Fy 36) 4" under the top (19 p-p)
+    handHolePlate(b, f, 0, 7.875, -6.5 - pl.b3, -6.5, E_B1, E_TOP, E_TOP - 13 / 12, E_TOP - 5 / 12, `${src('B')}: stub PL B3 ${pl.b3}" inside face, 1'-3 3/4" wide`, `${tag}:col`);
+    for (const [s0, s1] of [[-7, -7 + pl.b1], [7 - pl.b1, 7]]) b.box(f, s0, s1, -6.5, 7, E_B1, E_TOP, `${src('B')}: stub PL B1 ${pl.b1}" side, 6 1/2" in to 7" out`, `${tag}:col`);
+    b.box(f, -7 + pl.b1, 7 - pl.b1, 4.5, 4.5 + pl.b2, E_B1, E_TOP, `${src('B')}: stub PL B2 ${pl.b2}" outside face between the sides, 4 1/2" out`, `${tag}:col`);
+    b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5, 4.5, E_TOP - 1.375 * IN, E_TOP, `${src('B')}: butt PL 1 3/8" (Fy 50 ksi) flush with the splice (2-AB2-25, splices 102 / 103)`, `${tag}:col`);
+    b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5, 4.5, E_TOP - (4 + 0.375) * IN, E_TOP - 4 * IN, `${src('B')}: PL B5 3/8" (Fy 36 ksi) 4" under the stub's top (2-AB2-18 1-1, 19 p-p)`, `${tag}:col`);
     // the wall's Level D and B spandrels: D4 on the reference line from the column to the splice 1'-8" off; B4 inside, from the
     // column's corner-side edge (where the chamfer's B plate takes it on, 2-AB2-18 e-e) to the splice
     const a0 = side > 0 ? hw : -20, a1 = side > 0 ? 20 : -hw;

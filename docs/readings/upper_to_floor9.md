@@ -131,3 +131,27 @@ Corners:
   angles and stiffeners at each floor level; which detail goes on which column is in the 2-A1 / 2-B1 schedules and 2-AB2-22 for the
   corners' Levels B and D). They go in with the floor trusses they carry.
 - Everything else in Book 2 (2-AB2-2 .. 22 and the SA / SB elevations) checked again against the model: as built in v2.0.21 – v2.0.23.
+
+## v2.0.30: every plate's place in the sections (which plate runs past which)
+
+The user (with 2-AB2-5 section b-b): the stubs were wrong. Every section of Book 2 read again at 400 dpi for which plates run the
+full width or depth and which sit between them; Book 1's column types spot-checked the same way.
+- **Level B stub (2-AB2-5 b-b, 2-AB2-4 a-a, c-c, d-d; corner 2-AB2-18 1-1):** the sides B1 run the full depth, 6 1/2" in to 7" out;
+  the outside face B2 sits BETWEEN them with its inner face 4 1/2" out, so the sides stand 2 1/2" - B2 proud of it (a channel
+  outside, not a closed face); the inside face B3 is on B4's line (6 1/2" in, its thickness outward) and 7/8" wider than the sides
+  each way (1'-3 3/4"). v2.0.21 - 29 had a closed box with B2 on the 7" line, B3 inside the 6 1/2" line, the sides between.
+- **Level B band (2-AB2-4 a-a, c-c, d-d; corner 2-AB2-18 2-2, 19 p-p):** the same arrangement: B1 from B4 to the outside edge (7 7/8"
+  sloping to 7"; corner columns 7" throughout), B2 between them from flush with the edge at the band's bottom (it is C2 bent) to 4 1/2"
+  + B2 at the top. B6 diaphragms at both ends, 1" in (the elevation's two "1"" dimensions; details 10, 11): v2.0.21 had one, flush.
+- **Splices at the stubs' tops (2-AB2-4 a-a: "butt PL Fy 50 ksi" and the hand hole on the typical tree's elevation):** the typical trees
+  use the 102 / 103 splice too (2-AB2-25: butt PL 1 3/8" Fy 50, hand holes 6" wide 5" - 13" under the splice), not the 700 series
+  assumed in v2.0.29. The hand hole is drawn on the face that shows B3's 7/8" overhang: the inside.
+- **Level C (2-AB2-7 plan):** the sides C1 run the full depth, the faces C2 between them (v2.0.21 had it the other way). The corner
+  columns' Level C (2-AB2-19 g-g) is the other way round: the faces C2 the full width, C1 between — as built.
+- **Level D (2-AB2-8 a-a):** the faces D2 the full width, D1 between (as built). Diaphragms D5 / D6 1" in from the top and bottom
+  (2-AB2-10 details 7 - 9, 2-AB2-11 13 - 16; v2.0.21 had them flush). The spandrel flanges D7 / D8 only between the boxes (2-AB2-9
+  b-b, c-c), 1" in from the top and bottom (details 11, 19); v2.0.21 also ran them from the outer columns to the splices.
+- **Level E (2-AB2-12, 13):** the faces E2 the full width, the sides between (as built); E3 also runs inside the outer prongs, E5 to
+  E6 (b-b, weld #5); E8 1" over the F / E joint (details 23, 24; was flush).
+- **Level F (2-AB2-16 a-a):** F2 the full width, F1 between (as built).
+- **Book 1 types 1000, 2000, 5000, 6000, 8000 (1-A2-19, 20, 22, 24, 27):** PL2 the full width, PL1 between (as built).
