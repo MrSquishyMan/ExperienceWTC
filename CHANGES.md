@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.38)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.39)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -72,7 +72,7 @@ engine with a menu, settings, diagnostics and a benchmark.
   discipline; structural always on). Apply reloads the level in place; levels load only when chosen.
 - Tab frees the mouse without pausing; a credits link on the main menu.
 - P takes a photo: the view alone (no HUD or menus), 4K, many sub-pixel samples, once the light has settled, saved as a PNG
-  (v2.0.38; for the cover screen).
+  (v2.0.38); the cover screen is the user's own 4K photo taken with it (v2.0.39).
 
 **Rendering and performance (v2.0.24 – v2.0.28)**
 - The sun drawn with cascaded shadow maps (cached between frames), the traced light kept for the bounce; physically based steel,
@@ -136,7 +136,6 @@ engine with a menu, settings, diagnostics and a benchmark.
 - **Benchmark:** taken on v2.0.35 and acted on in v2.0.36; its GPU column needs checking. GitHub Pages is on (https://mrsquishyman.github.io/ExperienceWTC/); the material
   hosts are reachable; the test lab stays as QA's engine room.
 - **With the foundations:** what is under the El 243 column bases.
-- **The cover screen:** replace the v2.0.25 still with the user's own P photo when he sends it.
 - **Rendering, next step of the plan:** settle by measured variance, the final denoise when settled, caching the light prep;
   materials (step 5) started with the four site scans: non-repeating sampling if their tiling shows, then each new material
   scanned or measured as it is built.
@@ -195,3 +194,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.36 | 12-11 | Benchmark read: frame cap keeps its beat on any display, pipelines built while loading (no first-view stalls), light start back down |
 | v2.0.37 | 12-11 | Scanned materials (Poly Haven, CC0): steel primer, slurry wall, bedrock, fill |
 | v2.0.38 | 12-11 | P: the raw 4K screenshot (for a new cover screen) |
+| v2.0.39 | 12-11 | The cover: the user's 4K photo |

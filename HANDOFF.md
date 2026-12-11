@@ -319,7 +319,7 @@ The user (v2.0.24 on a laptop, 120 fps): the world flickered white about once a 
   at every meter. The meter now renders the view as it stands and divides by the exposure afterwards; nothing shared is touched
   between renders in a frame (keep it so: any per-render change to a light is held for the rest of the frame).
 - **Menu:** the main menu shows a still of the site (`src/ui/menu_still.ts`, a JPEG rendered by the QA renderer: the view and
-  settings are in that file's header; from v2.0.38 the user's own photo, key P, §6y, replaces it when he sends one) and nothing 3D is drawn behind it, before or after a level is loaded; the orbit is gone. The
+  settings are in that file's header; since v2.0.39 the user's own photo, key P, §6y: `assets/cover/cover.webp`) and nothing 3D is drawn behind it, before or after a level is loaded; the orbit is gone. The
   pause menu still shows the held view.
 - Soil: cobbles and pebbles sparser (the fill read as camouflage).
 
@@ -487,8 +487,7 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 6. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine
    runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site
    (the full browser QA about 35 minutes).
-7. **The cover (v2.0.38):** when the user sends a photo taken with P, compress it (WebP / JPEG, long side 2560 - 3840) into
-   `src/ui/menu_still.ts` with its view in the header; the old still is from v2.0.25 (generated textures, 4 sweeps).
+7. *(done v2.0.39)* the cover: the user's P photo (`assets/cover/cover.webp`, 3840 x 2026, WebP q80, 0.75 MB).
 
 ---
 
@@ -544,3 +543,6 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.0.38 (2026-12-11):** the raw screenshot, key P (§6y): the view alone, 4K, 32 sub-pixel samples with MSAA, after the light
   settles, saved as a PNG; for the new cover the user will take on his desktop. In the help and the Controls tab. Offline 17/17,
   browser QA 22/22 (a new check: the photo).
+- **v2.0.39 (2026-12-11):** the cover: the user's own photo (P, taken on his desktop on v2.0.38), 3840 x 2026 as WebP q80
+  (`assets/cover/cover.webp`, imported by `src/ui/menu_still.ts`; 0.75 MB, the build 7.75 MB); the menu's tagline moved to the
+  bottom left (it ran under the Credits link); the title stacked World / Trade / Center (the user). Offline 17/17, browser QA 22/22.

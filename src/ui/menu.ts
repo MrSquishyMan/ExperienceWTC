@@ -62,7 +62,7 @@ const CSS = `
 #menu .btn:hover{border-color:#c9b98f;color:#fff}
 #menu p{margin:0 0 10px;color:#cfcabe}
 #menu .keys{font:12px/1.7 ui-monospace,Menlo,monospace;color:#bdb8ac;white-space:pre}
-#menu .ver{position:absolute;right:16px;bottom:12px;font-size:11px;color:#77736b;letter-spacing:.08em}
+#menu .ver{position:absolute;left:22px;bottom:16px;font-size:11px;color:#9d998f;letter-spacing:.06em}
 `;
 
 type Tab = 'graphics' | 'audio' | 'gameplay' | 'controls';
@@ -76,7 +76,7 @@ export class Menu {
   constructor(private h: MenuHandlers) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     this.root = document.createElement('div'); this.root.id = 'menu';
-    this.root.innerHTML = `<div class="shade"></div><div class="col"><h1>World Trade Center<small>a walkable reconstruction · v${__VERSION__}</small></h1><nav></nav></div><div class="panel"></div><div class="ver">the structure as drawn · plates, columns and trees from the original drawing books</div>`;
+    this.root.innerHTML = `<div class="shade"></div><div class="col"><h1>World <br>Trade <br>Center<small>a walkable reconstruction · v${__VERSION__}</small></h1><nav></nav></div><div class="panel"></div><div class="ver">the structure as drawn · plates, columns and trees from the original drawing books</div>`;
     this.root.style.setProperty('--still', `url(${MENU_STILL})`);
     // v2.0.27: credits, a text link at the bottom right of the main menu
     const cr = document.createElement('a'); cr.className = 'credits'; cr.textContent = 'Credits'; cr.href = '#'; cr.dataset.a = 'credits';
