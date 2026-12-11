@@ -443,7 +443,7 @@ fn validate(@builtin(global_invocation_id) gid: vec3u) {
   let tx = texelC(t, 0u);
   let off = select(0.0, U.l.x * 2.0, tx.chart);
   var bad = inside(tx.p + tx.n * off); var code = 0u;
-  if (bad && tx.chart) {
+  if (bad && tx.chart && min(tx.cw, tx.ch) <= 2u) {   // only narrow faces need it: on wider ones the dilation fills from valid neighbours (v2.0.36: the light engine's start had grown 10x)
     for (var c = 1u; c < 8u; c++) { let tj = texelC(t, c); if (!inside(tj.p + tj.n * off)) { bad = false; code = c; break; } }
   }
   texFace[t] = (texFace[t] & 0x0fffffffu) | (code << 28u) | select(0u, 0x80000000u, bad);

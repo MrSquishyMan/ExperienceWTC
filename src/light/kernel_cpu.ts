@@ -334,7 +334,7 @@ export class CpuKernel {
     let X = this.texel(t, 0); const e = X.chart ? this.U.eps * 2 : 0;
     const out = () => !this.inside([X.p[0] + X.n[0] * e, X.p[1] + X.n[1] * e, X.p[2] + X.n[2] * e]);
     let code = 0, ok = out();
-    if (!ok && X.chart) for (let c = 1; c < 8 && !ok; c++) { X = this.texel(t, c); if (out()) { ok = true; code = c; } }
+    if (!ok && X.chart && Math.min(X.cw, X.ch) <= 2) for (let c = 1; c < 8 && !ok; c++) { X = this.texel(t, c); if (out()) { ok = true; code = c; } }
     this.texFace[t] = ((this.texFace[t] & 0x0fffffff) | (code << 28) | (ok ? 0 : 0x80000000)) >>> 0;
     return ok;
   }

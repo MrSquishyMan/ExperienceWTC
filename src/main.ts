@@ -110,13 +110,21 @@ async function boot() {
   }
   onSettings(() => applySettings(app));
   applySettings(app);
-  let last = performance.now(), fpsT = last, fpsN = 0;
+  let last = performance.now(), fpsT = last, fpsN = 0, rafLast = last, vsync = 1000 / 60, nextAt = 0;
   renderer.setAnimationLoop(() => {
     const now = performance.now();
+    vsync += (Math.min(50, now - rafLast) - vsync) * 0.05; rafLast = now;   // the display's refresh interval, measured
     // v2.0.26: nothing at all while the page is hidden, or unfocused outside the walk; the frame cap (the display's rate otherwise)
     if (!app.offscreen && (document.hidden || (!document.hasFocus() && app.state !== 'play'))) return;
     const cap = Q.has('fps') ? Number(Q.get('fps')) : settings.fpsCap;
-    if (cap > 0 && !app.offscreen && now - last < 1000 / cap - 2) return;
+    // v2.0.36: the cap keeps its average rate on any display: frames are due on a fixed beat and one is drawn at the refresh nearest
+    // its due time (half a refresh early at most).  The old rule (2 ms early at most) drew every third refresh on a 165 Hz display:
+    // 55 fps for a cap of 60, 27.5 for 30 (the user's v2.0.35 benchmark)
+    if (cap > 0 && !app.offscreen) {
+      const P = 1000 / cap;
+      if (now < nextAt - vsync / 2) return;
+      nextAt = now - nextAt > P ? now + P : nextAt + P;
+    }
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     fpsN++; if (now - fpsT > 500) { app.fps = (fpsN * 1000) / (now - fpsT); fpsT = now; fpsN = 0; }
     app.diag.loops++;
@@ -190,8 +198,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   say(0.92, 'compiling shaders');
   app.player.update(0, app.input);
   syncSun(app);
-  await app.renderer.compileAsync(app.scene, app.cam);
-  if (!app.offscreen) app.renderer.render(app.scene, app.cam);
+  await warmPipelines(app);
   lap('shaders'); app.loadMs = ms; app.settleT0 = performance.now(); say(0.97, 'first light');
   light.update();
   loadEl.style.display = 'none'; app.loading = false;
@@ -313,7 +320,7 @@ function applySettings(app: App) {
   // the sun's shadows change live; switching them off or on moves the sun between the renderer and the lightmap: a level reload
   if (app.world && !app.loading && shadowLevel() !== app.shadowsAt) {
     if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app);
-    else { setupSun(app); void app.renderer.compileAsync(app.scene, app.cam); }   // new cascades = new shaders: compile them all now, off the frame (a lazy compile stalled frames for seconds, v2.0.27 benchmark)
+    else { setupSun(app); void warmPipelines(app); }   // new cascades = new shaders: compile them all now (a lazy compile stalled frames for seconds, v2.0.27 benchmark)
   }
 }
 function frame(app: App, dt: number) {
@@ -447,6 +454,26 @@ benchEl.style.cssText = 'position:fixed;left:2%;top:6%;right:2%;max-height:86%;o
 benchEl.onclick = () => { benchEl.style.display = 'none'; };
 document.body.appendChild(benchEl);
 /** draw a frame: through the temporal AA pipeline, or straight */
+/**
+ * v2.0.36: build every pipeline the level will need before the first frame: compileAsync compiles only what is visible and inside
+ * the view, for the plain canvas target; the temporal AA draws the scene into its own targets (colour + motion) and the shadow
+ * cascades draw depth, so each object met those variants for the first time when it first came into view: whole-second stalls
+ * on the way to a new part of the site (3.5 s on the way to the El 350 spandrels, the user's v2.0.35 Battery run).  Here every mesh
+ * is made visible and un-culled for one full frame through the real pipeline (shadows included), then put back.
+ */
+async function warmPipelines(app: App) {
+  const kept: [THREE.Object3D, boolean, boolean][] = [];
+  app.scene.traverse(o => { if ((o as THREE.Mesh).isMesh) { kept.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } });
+  const csm = app.sun?.shadow?.shadowNode as unknown as { invalidate?: () => void } | undefined;
+  try {
+    await app.renderer.compileAsync(app.scene, app.cam);
+    if (!app.offscreen) { csm?.invalidate?.(); draw(app); }
+  } finally {
+    for (const [o, v, f] of kept) { o.visible = v; o.frustumCulled = f; }
+    csm?.invalidate?.();
+    detailAt = null;   // the small plates' draw distance is applied again at the next frame
+  }
+}
 function draw(app: App) { if (app.post) app.post.render(); else app.renderer.render(app.scene, app.cam); }
 /** the temporal anti-aliasing and upscaling pipeline (TAAU, three's): the scene at the render scale with its depth and motion,
  *  jittered, accumulated over frames into a full-resolution image; it smooths the edges of thin plates and lets 75% look like 100% */

@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.35)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.36)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -109,7 +109,8 @@ engine with a menu, settings, diagnostics and a benchmark.
 - **Rendering:** the white flicker (the exposure meter changed the sun mid-frame, v2.0.25); benchmark readings corrected (GPU
   time, draw calls, triangles, aimed stops, timing, v2.0.27 – 28); shader stalls after a shadow change (v2.0.28); the "hammered"
   primer calmed (v2.0.29); the light's early noise filtered wide, white glints from a direction residue, black narrow faces where a
-  texel's centre was covered (v2.0.32).
+  texel's centre was covered (v2.0.32); the frame cap's rate on high-refresh displays, first-view shader stalls, the light engine's
+  start (v2.0.36).
 
 ### Decided with the user
 
@@ -128,7 +129,7 @@ engine with a menu, settings, diagnostics and a benchmark.
 - **With the floors:** the floor-truss seats on the tree columns (2-AB2-31 .. 36); the corner posts above Floor 9 alternate by
   diagonal pair (200 / 400 on Floor 10, 100 / 300 on 11 …, SA-140 .. 143); the typical panels' splice types from the 2-A1 / 2-B1
   schedules.
-- **Waiting on the user:** the benchmark (last). GitHub Pages is on (https://mrsquishyman.github.io/ExperienceWTC/); the material
+- **Benchmark:** taken on v2.0.35 and acted on in v2.0.36; its GPU column needs checking. GitHub Pages is on (https://mrsquishyman.github.io/ExperienceWTC/); the material
   hosts are reachable; the test lab stays as QA's engine room.
 - **With the foundations:** what is under the El 243 column bases.
 - **Rendering, next step of the plan:** settle by measured variance, the final denoise when settled, caching the light prep; then
@@ -185,3 +186,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.33 | 12-11 | Tower B interior column readings confirmed by the user; 1405B moved to 9'-8" |
 | v2.0.34 | 12-11 | The repository renamed MrSquishyMan/ExperienceWTC |
 | v2.0.35 | 12-11 | GitHub Pages on: the build published on every push |
+| v2.0.36 | 12-11 | Benchmark read: frame cap keeps its beat on any display, pipelines built while loading (no first-view stalls), light start back down |

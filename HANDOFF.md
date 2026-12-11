@@ -437,7 +437,8 @@ on the steel shift with every rewrite of the light; dark lines between plates.
 **Next conversation (v2.1), the user's work load as said in v2.0.26:** the foundations, then the rest of the towers' structure.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
-1. **Waiting on the user:** the benchmark (B) on the latest build (last, the user's choice). **GitHub Pages is on (v2.0.35):** every push to
+1. **Benchmark taken on v2.0.35** (docs/benchmarks/2026-12-11_m5pro_v2.0.35.md; read and acted on in v2.0.36). Still to check: the GPU
+   column (0.4 – 0.8 ms is not believable: the timestamp pool's last frame is probably part of a frame). **GitHub Pages is on (v2.0.35):** every push to
    main publishes release/WTC1.html at https://mrsquishyman.github.io/ExperienceWTC/ (public; the workflow `.github/workflows/pages.yml`,
    variable `PAGES_ON` = true; this session can't open github.io itself, the deployment API reports it). Tower B's interior readings
    were confirmed (v2.0.33).
@@ -501,3 +502,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.0.33 (2026-12-11):** the user confirmed Tower B's six uncertain interior column readings from the sheets: 509, 1000, 1206, 1308, 1408 as built; 1405 at 9'-8" from the east reference line (was 9'-6": moved 2"). No longer ASSUMED (tools/plans/towerb_core.py, data/tower_b/core.json). Offline 17/17, browser QA 21/21.
 - **v2.0.34 (2026-12-11):** the user renamed the repository to MrSquishyMan/ExperienceWTC: the remote, HANDOFF, package.json and README now name it (GitHub forwards the old name). No code changes: offline 17/17; browser QA not re-run (v2.0.33's 21/21 stands).
 - **v2.0.35 (2026-12-11):** the user turned GitHub Pages on: the Pages workflow deployed v2.0.33 and v2.0.34 (success), the build is live at https://mrsquishyman.github.io/ExperienceWTC/. Docs only: offline 17/17.
+- **v2.0.36 (2026-12-11):** the user's v2.0.35 benchmark (Battery, High; 2560 x 1351 @1, a 165 Hz display) read and kept: the frame cap now keeps its beat on any refresh rate (55 -> 60 fps); every pipeline the TAA targets and shadow cascades need is built while loading by one hidden frame of the whole site (the 3.5 s stall); the light validation's extra sample points only on narrow faces (its start had grown 10x). Offline 17/17, browser QA 21/21.
