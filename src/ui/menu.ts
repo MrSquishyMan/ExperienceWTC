@@ -113,7 +113,7 @@ export class Menu {
     this.openPanel(`<h2>Credits</h2>
 <p><b>1 World Trade Center</b> — a walkable reconstruction modelled plate by plate from the original construction drawings (the drawing books in the project's references).</p>
 <p><b>Rendering</b>: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT licence), WebGPU; the light engine, sky and materials are this project's own.</p>
-<p><b>Materials</b>: generated here for now; scanned surfaces are coming from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (Powered by Poly Haven) and <a href="https://ambientcg.com" target="_blank" rel="noopener">ambientCG</a>, both CC0 (public domain).</p>
+<p><b>Materials</b>: scanned surfaces from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (Powered by Poly Haven), CC0 (public domain): the steel's paint (Green Metal Rust by Rob Tuytel, recoloured to the red-oxide primer), the slurry wall (Concrete Wall 006 by Charlotte Baglioni and Dario Barresi), the bedrock (Rock Face 04 by Dimitrios Savva) and the fill (Brown Mud Dry by Rob Tuytel). The other surfaces are generated here.</p>
 <p style="color:#8d897f">Version ${__VERSION__}.</p>
 <div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
     this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();

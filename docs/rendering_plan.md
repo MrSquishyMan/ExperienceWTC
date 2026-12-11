@@ -55,7 +55,8 @@ Environment. A physical sky model for the sun and sky radiance, AgX tone mapping
    lightmap in chart space guided by position and normal (a-trous, a few passes, run once when settled, not per frame); charts
    split so no face is coarser than the setting; chart padding that stops leaks; the cached lightmap kept between visits
    (versioned by the level's geometry hash) if the size allows.
-5. Materials: re-authored one by one from measured values (base colour in linear reflectance, roughness, F0 / metalness),
+5. Materials (v2.0.37 did the first part: the site's four surfaces from Poly Haven scans, at real size and calibrated albedo,
+   HANDOFF §6x): re-authored one by one from measured values (base colour in linear reflectance, roughness, F0 / metalness),
    variation limited to what the real surface shows at each scale; photographic or scanned references where procedural noise
    cannot reproduce the surface (see the questions); metals (aluminium facade, galvanised steel) and paint with a clear-coat lobe.
 6. Shadows: penumbra from the sun's angular size (PCSS-style blocker search on the near cascades), screen-space contact shadows

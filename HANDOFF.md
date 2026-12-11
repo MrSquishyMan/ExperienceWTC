@@ -430,6 +430,25 @@ on the steel shift with every rewrite of the light; dark lines between plates.
   first sweeps); a texel whose centre lies inside another plate is sampled at a free point of it (validation, bits 28 - 30 of texFace),
   so narrow faces half against a thicker plate are lit instead of black (the dark seams).
 
+### 6x. Scanned materials (v2.0.37)
+
+The user: the scanned textures were meant for this conversation.  Rendering plan step 5, first part: the four surfaces the site
+shows are now scans (Poly Haven, CC0; credited in the game's Credits), each at its real size and calibrated to a reflectance:
+| material | scan | size | mean albedo (Y, x AO) | notes |
+|---|---|---|---|---|
+| steel_primer | Green Metal Rust (Rob Tuytel) | 1.0 m, 2k | 0.05 | the green paint recoloured to the red-oxide primer (113, 48, 37) by hue; its wear, rust drips, roughness and relief kept |
+| slurry (new; was `concrete`) | Concrete Wall 006 | 2.0 m, 1k | 0.30 (ASSUMED, weathered concrete 0.2 - 0.4) | half its warm stain taken toward grey; its form-tie holes filled (a slurry wall has no forms) |
+| rock | Rock Face 04 (Dimitrios Savva) | 2.0 m, 1k | 0.11 (the generated schist's) | |
+| fill | Brown Mud Dry (Rob Tuytel) | 1.3 m, 1k | 0.14 (ASSUMED, dry sandy fill 0.1 - 0.25) | |
+- `tools/materials/scan_import.py` downloads the sources (api.polyhaven.com), calibrates them and writes `assets/scans/<id>_a|n|d.webp`
+  (albedo sRGB; OpenGL normal; R = AO, G = roughness; rows bottom-up) and `scans.json` (what it did). 3.7 MB, inlined in the build
+  (7.0 MB now). `src/render/scans.ts` decodes them in the browser into the generator's packed form (albedo + AO, normal + roughness),
+  at most the texture-quality size (Medium halves the 2k steel); `MaterialLib.load` takes scans before the generator.
+  `MatDef.scan` marks a scanned material, its `scale` the scan's real size in feet. The texture cache key now includes the scans.
+- The generated `concrete` (plywood forms) stays for cast-in-place work to come; the slurry wall has its own material `slurry`.
+- Seen: steel close and far, slurry wall, bathtub rock, fill at grade (headless shots).  The 2 m concrete still repeats visibly from the
+  air (a darker band and a light patch every 6'-7"): stochastic (non-repeating) sampling is the fix if it bothers.
+
 ---
 
 ## 7. Queue
@@ -445,8 +464,9 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
    Material hosts: api.polyhaven.com, dl.polyhaven.org and ambientCG reach the workspace (v2.0.32).
    The test lab (`?scene=lab`) is kept as QA's engine room only (not in the menus; the user has never needed it).
 2. **Rendering, the plan's next step** (`docs/rendering_plan.md`): v2.0.32 did step 4's early filter and two bugs (§6w); still to do:
-   settle by measured variance, the final a-trous pass when settled, caching the light prep; then scanned CC0 materials (step 5) now
-   that the hosts are reachable.
+   settle by measured variance, the final a-trous pass when settled, caching the light prep. Step 5 started (v2.0.37, §6x: the site's
+   four surfaces scanned); next in it: non-repeating sampling for the scans if the tiling shows, then each new material scanned or
+   measured as it is built (concrete, CMU, slab, paint, the aluminium facade).
 3. **With the floors:** the truss seats on the tree columns (2-AB2-31 .. 36; types from the 2-A1 / 2-B1 schedules, 2-AB2-22 for the
    corners); the typical panels' spandrel splice types from the same schedules (D13 ASSUMED now). Above Floor 9 the corner posts
    alternate by diagonal pair: 200 / 400 on Floor 10, 100 / 300 on 11, and so on (SA-140 .. 143).
@@ -503,3 +523,7 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.0.34 (2026-12-11):** the user renamed the repository to MrSquishyMan/ExperienceWTC: the remote, HANDOFF, package.json and README now name it (GitHub forwards the old name). No code changes: offline 17/17; browser QA not re-run (v2.0.33's 21/21 stands).
 - **v2.0.35 (2026-12-11):** the user turned GitHub Pages on: the Pages workflow deployed v2.0.33 and v2.0.34 (success), the build is live at https://mrsquishyman.github.io/ExperienceWTC/. Docs only: offline 17/17.
 - **v2.0.36 (2026-12-11):** the user's v2.0.35 benchmark (Battery, High; 2560 x 1351 @1, a 165 Hz display) read and kept: the frame cap now keeps its beat on any refresh rate (55 -> 60 fps); every pipeline the TAA targets and shadow cascades need is built while loading by one hidden frame of the whole site (the 3.5 s stall); the light validation's extra sample points only on narrow faces (its start had grown 10x). Offline 17/17, browser QA 21/21.
+- **v2.0.37 (2026-12-11):** scanned materials (rendering plan step 5, first part): the steel primer, the slurry wall (now its own
+  material `slurry`), the bedrock and the fill from Poly Haven scans (CC0), at real size, calibrated albedo, the steel recoloured to
+  the primer and the wall's tie holes filled (§6x); `tools/materials/scan_import.py`, `assets/scans/`, `src/render/scans.ts`; the
+  credits name the scans and their authors. Build 7.0 MB. Offline 17/17, browser QA 21/21.

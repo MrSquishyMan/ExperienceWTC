@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.36)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.37)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -77,6 +77,8 @@ engine with a menu, settings, diagnostics and a benchmark.
   concrete and soil (roughness, cavity, reflections); rounded edges on plates; richer textures, cached between loads.
 - Lighter on the hardware: the light engine rests once settled, frame cap, drawing only when something changes, meshes in
   blocks with a draw distance for small plates, temporal upscaling (TAAU).
+- Scanned materials (v2.0.37): the steel's primer, the slurry wall, the bedrock and the fill from Poly Haven scans (CC0), at real
+  size, calibrated to measured reflectances (`tools/materials/scan_import.py`).
 - Diagnostics overlay and the benchmark (B), with the user's baselines kept in `docs/benchmarks/`.
 - The user's rendering standard and the plan built from it (`docs/rendering_standard.md`, `docs/rendering_plan.md`).
 
@@ -132,8 +134,9 @@ engine with a menu, settings, diagnostics and a benchmark.
 - **Benchmark:** taken on v2.0.35 and acted on in v2.0.36; its GPU column needs checking. GitHub Pages is on (https://mrsquishyman.github.io/ExperienceWTC/); the material
   hosts are reachable; the test lab stays as QA's engine room.
 - **With the foundations:** what is under the El 243 column bases.
-- **Rendering, next step of the plan:** settle by measured variance, the final denoise when settled, caching the light prep; then
-  scanned CC0 materials.
+- **Rendering, next step of the plan:** settle by measured variance, the final denoise when settled, caching the light prep;
+  materials (step 5) started with the four site scans: non-repeating sampling if their tiling shows, then each new material
+  scanned or measured as it is built.
 
 ### Open assumptions
 
@@ -187,3 +190,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.34 | 12-11 | The repository renamed MrSquishyMan/ExperienceWTC |
 | v2.0.35 | 12-11 | GitHub Pages on: the build published on every push |
 | v2.0.36 | 12-11 | Benchmark read: frame cap keeps its beat on any display, pipelines built while loading (no first-view stalls), light start back down |
+| v2.0.37 | 12-11 | Scanned materials (Poly Haven, CC0): steel primer, slurry wall, bedrock, fill |

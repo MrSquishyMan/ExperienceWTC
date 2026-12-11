@@ -1,10 +1,13 @@
 // Material definitions (data): what each surface is, its texture and its real-world repeat size.
 import type { V3 } from '../core/math';
 import type { TexKind } from './texgen';
+import type { ScanId } from './scans';
 
 export interface MatDef {
   id: string;
   kind?: TexKind;
+  /** v2.0.37: a scanned material (assets/scans) instead of a generated one; scale is then the scan's real size */
+  scan?: ScanId;
   /** feet covered by one repeat of the texture */
   scale: number;
   /** linear multiplier on the texture */
@@ -19,10 +22,12 @@ export const MATS: MatDef[] = [
   { id: 'slab', kind: 'concrete_slab', scale: 10, label: 'concrete slab, steel trowel finish' },
   { id: 'cmu', kind: 'cmu', scale: 4, label: 'concrete masonry units 8x8x16' },
   { id: 'paint', kind: 'paint', scale: 4, label: 'painted wall / ceiling' },
-  { id: 'steel_primer', kind: 'steel_primer', scale: 4, label: 'structural steel, red oxide primer' },
+  // v2.0.37: scanned (Poly Haven, CC0; tools/materials/scan_import.py), each at its real size
+  { id: 'steel_primer', scan: 'steel_primer', scale: 1 / 0.3048, label: 'structural steel, red oxide primer' },
+  { id: 'slurry', scan: 'concrete', scale: 2 / 0.3048, label: 'slurry wall concrete (cast in slurry against the soil)' },
   { id: 'steel', kind: 'steel_mill', scale: 4, label: 'structural steel, mill scale' },
-  { id: 'rock', kind: 'rock_schist', scale: 12, label: 'Manhattan schist (bedrock)' },
-  { id: 'fill', kind: 'soil_fill', scale: 6, label: 'fill / soil' },
+  { id: 'rock', scan: 'rock', scale: 2 / 0.3048, label: 'Manhattan schist (bedrock)' },
+  { id: 'fill', scan: 'fill', scale: 1.3 / 0.3048, label: 'fill / soil' },
   { id: 'plywood', kind: 'plywood', scale: 4, label: 'fir plywood' },
   { id: 'enamel', kind: 'enamel', scale: 2, label: 'white baked enamel (fixture housings)' },
   { id: 'hm_door', kind: 'hm_door', scale: 4, label: 'hollow metal door, grey' },

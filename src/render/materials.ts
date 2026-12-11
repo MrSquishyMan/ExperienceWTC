@@ -16,6 +16,7 @@ import { MATS, type MatDef } from './mat_defs';
 import type { MatLight } from '../light/prepare';
 import texWorkerSrc from 'worker:./tex_worker.ts';
 import { startWorker } from '../core/worker';
+import { loadScan } from './scans';
 
 export class MaterialLib {
   readonly exposure = uniform(0.05);
@@ -39,8 +40,14 @@ export class MaterialLib {
   async load(size: number, threads: number, progress: (f: number, label: string) => void): Promise<void> {
     for (const t of this.tex.values()) { t.a.dispose(); t.n.dispose(); }
     this.tex.clear(); this.clearMaterials(); this.size = size; this.hits = 0;
-    const jobs = MATS.filter(m => m.kind);
+    const jobs = MATS.filter(m => m.kind && !m.scan), scans = MATS.filter(m => m.scan), total = jobs.length + scans.length;
     let done = 0, next = 0;
+    // v2.0.37: the scanned materials, decoded by the browser (at most the texture quality's size)
+    const scanned = Promise.all(scans.map(async m => {
+      const out = await loadScan(m.scan!, size);
+      this.tex.set(m.id, { a: mkTex(out.albedo, out.size, true), n: mkTex(out.normal, out.size, false), avg: out.avgLinear });
+      progress(++done / total, m.label);
+    }));
     const run = async () => {
       const w = startWorker(texWorkerSrc);
       while (next < jobs.length) {
@@ -51,11 +58,11 @@ export class MaterialLib {
           void texPut(key, out);
         }
         this.tex.set(m.id, { a: mkTex(out.albedo, out.size, true), n: mkTex(out.normal, out.size, false), avg: out.avgLinear });
-        progress(++done / jobs.length, m.label);
+        progress(++done / total, m.label);
       }
       w.terminate();
     };
-    await Promise.all(Array.from({ length: Math.max(1, Math.min(threads, jobs.length)) }, run));
+    await Promise.all([scanned, ...Array.from({ length: Math.max(1, Math.min(threads, jobs.length)) }, run)]);
   }
 
   /** what the light engine needs: mean albedo (linear) and glass transmission */

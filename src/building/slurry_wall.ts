@@ -111,7 +111,7 @@ export function buildSlurryWall(w: World) {
     if (r.inPos) faces |= FACE.PY;
     if (r.inNeg) faces |= FACE.NY;
     polyPlate(w, [r.a[0], (top + bot) / 2, r.a[1]], [r.d[0], 0, r.d[1]], [e[0], 0, e[1]], loc, H,
-      { mat: 'concrete', faces, texel: 2, src: `${SRC}; El ${SLURRY.bottomEl} to ${SLURRY.topEl} (the user); mitred at its corners`, tag: `slurry:wall:${k}` });
+      { mat: 'slurry', faces, texel: 2, src: `${SRC}; El ${SLURRY.bottomEl} to ${SLURRY.topEl} (the user); mitred at its corners`, tag: `slurry:wall:${k}` });
   });
   notes.push(`slurry wall: ${data.wall.length} runs, El ${SLURRY.bottomEl}-${SLURRY.topEl}, 3'-0" thick (242.dxf)`);
   return { notes };
