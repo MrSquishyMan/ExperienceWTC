@@ -484,6 +484,20 @@ the temporal AA is not used (the samples do its work).  The walk holds while it 
 - **Bow ties:** the El 350 bow tie's arc in 12 chords (was 5: kinks along the top and bottom edges); a cut face's edge is rounded only
   where the face across it is drawn (the mesher rounded the hidden joints between chords: dark lines across the plates).
 
+### 6aa. The horizon and the slurry wall (v2.0.41)
+
+- **Far ground:** the grey band where the model's ground ended (the sky texture's flat "earth" below the horizon) is now ground: four
+  render-only strips round the modelled terrain (`SITE_EXTENT`, x / z -700 .. 1100) out to 250,000 ft, at the site's grade
+  (`gradeEl`: El 307 west of x -300 rising to El 323 east of x 800), 0.02 ft under the terrain; the fill's scan in world space with
+  the macro variation, lit by the sun and the open sky's irradiance (`MaterialLib.farGround`). Not traced. Camera far 260,000 ft
+  (was 6,000; the shadow cascades keep their own 1,600 ft).
+- **Haze (aerial perspective):** `scene.fogNode`: light falls off as exp(-d / 41,700 ft) and the horizon sky in that direction
+  makes up the rest: a visual range of about 30 miles, ASSUMED for the "severe clear" morning (the record's visibility is 10+ miles,
+  its upper limit). A few percent within the site; the far ground fades into the horizon. The sky dome draws first, without depth.
+- **Slurry wall** (the user: a little more tan, with dirty spots): the scan keeps its warm colour whole, nudged toward tan (x 1.04 / 1 / 0.9; v2.0.37 halved it toward grey), mean albedo 0.28;
+  dirt spots in world space (`MatDef.dirt`, two blotch fields in the macro texture's b / a channels, blotches over tens of feet and
+  spots of a foot or two) so they do not repeat with the 2 m texture; the light engine's mean albedo takes them into account.
+
 ---
 
 ## 7. Queue
@@ -573,3 +587,5 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
   solid (oriented and cut, the slurry wall's top, struts, braces); Tower B's north Floor 1 corner plates 1'-0" (SB-125 / 126); the core
   trusses' diagonals and posts on the tie's plate, channels stopped short (3-B3-12); bow tie arcs in 12 chords, no rounded hidden
   joints. Offline 19/19, browser QA 23/23.
+- **v2.0.41 (2026-12-11):** the ground carried to the horizon with haze (aerial perspective), the slurry wall more tan with dirt
+  spots (§6aa); the user keeps the steel's colour. Offline 19/19, browser QA 23/23.

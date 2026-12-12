@@ -1,7 +1,7 @@
 // 1 WTC rebuild — entry point.  Boots the renderer (WebGPU, falling back to WebGL2), the material library, the world, the traced
 // light engine (GPU compute, or worker threads on the processor), the player and the HUD.
 import * as THREE from 'three/webgpu';
-import { texture, renderOutput, pass, mrt, output, velocity } from 'three/tsl';
+import { texture, renderOutput, pass, mrt, output, velocity, fog, positionWorld, cameraPosition, normalize, vec3, exp, sub, equirectUV } from 'three/tsl';
 import { taau } from 'three/examples/jsm/tsl/display/TAAUNode.js';
 import { shoot, photoSize } from './render/photo';
 import { MaterialLib } from './render/materials';
@@ -13,7 +13,8 @@ import { CpuKernel, resolveCpu } from './light/kernel_cpu';
 import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildLab } from './scenes/lab';
-import { buildSite } from './scenes/site';
+import { buildSite, SITE_EXTENT, gradeEl } from './scenes/site';
+import { yOf } from './core/units';
 import { placeDoor, type Door } from './gen/door';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
@@ -80,7 +81,7 @@ async function boot() {
   const gpu = !!backend.isWebGPUBackend;
   if (gpu && backend.device) void backend.device.lost.then(i => console.error('GPU device lost: ' + i.reason + ' ' + i.message));
   if (gpu && backend.device) backend.device.addEventListener('uncapturederror', (e: Event) => console.error('GPU error: ' + (e as GPUUncapturedErrorEvent).error.message));
-  const cam = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 6000);
+  const cam = new THREE.PerspectiveCamera(settings.fov, innerWidth / innerHeight, 0.1, 260000);   // v2.0.41: far ground to the horizon (was 6000)
   const scene = new THREE.Scene();
   const lib = new MaterialLib();
   const app: App = {
@@ -144,7 +145,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   if (app.light) app.light.dispose();
   if (app.built) { app.scene.remove(app.built.group); app.built.group.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); app.built = undefined; }
   if (app.sun) { app.sun.shadow?.dispose(); app.sun = undefined; }
-  app.scene.clear();
+  app.scene.clear(); app.scene.fogNode = null;
   app.lib.clearMaterials();
   const ms: Record<string, number> = {}; let tp = performance.now(); const lap = (k: string) => { const t = performance.now(); ms[k] = t - tp; tp = t; };
   // the surface textures: generated for this quality (kept while it stays the same)
@@ -187,7 +188,8 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
     m.castShadow = !glass && !lens; m.receiveShadow = !lens && !glass;
   });
   app.built = built; app.scene.add(built.group); applyLayers(app); lap('geometry');
-  if (world.sky) { const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.name = 'sky'; dome.frustumCulled = false; app.scene.add(dome); }
+  if (world.sky) { const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.name = 'sky'; dome.frustumCulled = false; dome.renderOrder = -1; app.scene.add(dome); }
+  if (world.sky && name === 'site') { app.scene.add(farGround(app)); app.scene.fogNode = haze(app); }
   setupSun(app);
   world.listeners.add(e => {
     if (e.kind === 'emitter' || e.kind === 'circuit') for (const em of world.emitters) { const l = built.lenses.get(em.id); if (l) l.state.value = em.on ? 1 : 0; }
@@ -257,6 +259,52 @@ async function explore(app: App) {
   if (!app.world || app.sceneName !== app.want || (pendingReload(app) ?? []).length) { app.menu?.hide(); await loadScene(app, app.want); }
   else app.player = new Player(app.world, app.cam);
   play(app);
+}
+
+/**
+ * v2.0.41: the ground beyond the model to the horizon (the user: a grey band where the model's ground ended).  Render only: four
+ * strips round the modelled ground out to 47 miles (past the horizon from any height in the model), at the site's grade (El 307 on
+ * the west side rising to El 323 east of x 800, as the terrain), 0.02 ft under it so the two never fight; the fill's texture in
+ * world space, lit by the sun and the open sky.  Its shadows: the towers' within the cascades' reach.
+ */
+const FAR_R = 250000;
+function farGround(app: App): THREE.Mesh {
+  const [x0, z0] = SITE_EXTENT.min, [x1, z1] = SITE_EXTENT.max, R = FAR_R;
+  const y = (x: number) => yOf(gradeEl(x)) - 0.02;
+  const pos: number[] = [], idx: number[] = [];
+  // a strip as a grid over the given x breaks (the grade bends at x -300 and 800) and z breaks
+  const strip = (xs: number[], zs: number[]) => {
+    const b = pos.length / 3;
+    for (const z of zs) for (const x of xs) pos.push(x, y(x), z);
+    const nx = xs.length;
+    for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < nx; i++) {
+      const a = b + j * nx + i; idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1);
+    }
+  };
+  const mid = [x0, -300, 800, x1];
+  strip([-R, x0], [-R, R]); strip([x1, R], [-R, R]);
+  strip(mid, [-R, z0]); strip(mid, [z1, R]);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, app.lib.farGround('fill'));
+  m.name = 'farGround'; m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false;
+  return m;
+}
+/**
+ * v2.0.41: aerial perspective.  Everything is seen through the air: its light falls off as exp(-d / L) and the air's own light
+ * (the sky at the horizon in that direction) makes up the rest.  L 41,700 ft: a visual range of about 30 miles (Koschmieder,
+ * 3.912 L) for the "severe clear" morning (ASSUMED: the record gives "clear", visibility 10+ miles, its upper limit).  Within the
+ * site it is a few percent; it carries the far ground into the horizon.
+ */
+function haze(app: App) {
+  const L = 41700, sky = app.lib.skyTex!;
+  const d = positionWorld.sub(cameraPosition), dir = normalize(d);
+  const hz = normalize(vec3(dir.x, 0.035, dir.z));
+  const air = texture(sky, equirectUV(hz)).rgb.mul(app.lib.exposure);
+  if (Q.has('fogtest')) return fog(vec3(1, 0, 0), sub(1, exp(d.length().negate().div(200))));   // QA: the haze at 200 ft, red
+  return fog(air, sub(1, exp(d.length().negate().div(L))));
 }
 
 function skyTexture(world: World, app: App): THREE.DataTexture {

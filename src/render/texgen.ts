@@ -223,10 +223,12 @@ export function generate(kind: TexKind, N: number, seed: number): TexOut {
 
 /** a large-scale variation map (grey, 0..1 around 0.5), sampled in world space to break up the tiling of every surface */
 export function macroTex(N: number, seed: number): Uint8Array {
-  const A = new Noise(seed), B = new Noise(seed * 3 + 1), d = new Uint8Array(N * N * 4);
+  // r, g: tone and roughness variation (two scales); v2.0.41 b, a: two blotch fields for dirt (MatDef.dirt), spotty at two scales
+  const A = new Noise(seed), B = new Noise(seed * 3 + 1), C = new Noise(seed * 5 + 2), D = new Noise(seed * 7 + 3), d = new Uint8Array(N * N * 4);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const u = x / N, v = y / N, a = A.fbm(u, v, 4, 5), b = B.fbm(u, v, 16, 3), i = (y * N + x) * 4;
-    d[i] = Math.round(sat(0.5 + 0.5 * a) * 255); d[i + 1] = Math.round(sat(0.5 + 0.5 * b) * 255); d[i + 2] = 128; d[i + 3] = 255;
+    const u = x / N, v = y / N, a = A.fbm(u, v, 4, 5), b = B.fbm(u, v, 16, 3), c = C.fbm(u, v, 6, 5), e = D.fbm(u, v, 20, 4), i = (y * N + x) * 4;
+    d[i] = Math.round(sat(0.5 + 0.5 * a) * 255); d[i + 1] = Math.round(sat(0.5 + 0.5 * b) * 255);
+    d[i + 2] = Math.round(sat(0.5 + 0.5 * c) * 255); d[i + 3] = Math.round(sat(0.5 + 0.5 * e) * 255);
   }
   return d;
 }

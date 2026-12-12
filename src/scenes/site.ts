@@ -23,12 +23,14 @@ export interface BuildReport { notes: string[] }
 export const ROCK_TOP_EL = 252;     // ASSUMED
 export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
 
+/** the modelled ground's extent (x, z ft); beyond it the far ground (render only, src/main.ts) carries the grade to the horizon */
+export const SITE_EXTENT = { min: [-700, -700] as [number, number], max: [1100, 1100] as [number, number] };
 export function gradeEl(x: number): number { return 307 + Math.max(0, Math.min(1, (x + 300) / 1100)) * 16; }
 
 export function buildSite(): { world: World; report: BuildReport } {
   const w = new World('Site');
   const ter = new Terrain({
-    min: [-700, -700], max: [1100, 1100], cell: 10, bottom: yOf(MODEL_BOTTOM_EL), texel: 2,
+    min: SITE_EXTENT.min, max: SITE_EXTENT.max, cell: 10, bottom: yOf(MODEL_BOTTOM_EL), texel: 2,
     grade: (x) => yOf(gradeEl(Math.floor(x / 10) * 10 + 5)), rockTop: () => yOf(ROCK_TOP_EL),
     // grade sampled every 10 ft so the bathtub's 2-ft grid still merges into few solids
     src: 'the user v2.0.2: grade El ~304-310 west to ~320-326 east (approximate plane); rock top ASSUMED El ' + ROCK_TOP_EL,

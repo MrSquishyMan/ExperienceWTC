@@ -10,6 +10,9 @@ export interface MatDef {
   scan?: ScanId;
   /** feet covered by one repeat of the texture */
   scale: number;
+  /** v2.0.41: dirt spots laid on in world space (not repeating with the texture): amount 0..1 and the dirt's colour as a linear
+   *  multiplier on the surface */
+  dirt?: { amount: number; color: V3 };
   /** linear multiplier on the texture */
   tint?: V3;
   /** glass: transmission per channel (normal incidence) */
@@ -24,7 +27,8 @@ export const MATS: MatDef[] = [
   { id: 'paint', kind: 'paint', scale: 4, label: 'painted wall / ceiling' },
   // v2.0.37: scanned (Poly Haven, CC0; tools/materials/scan_import.py), each at its real size
   { id: 'steel_primer', scan: 'steel_primer', scale: 1 / 0.3048, label: 'structural steel, red oxide primer' },
-  { id: 'slurry', scan: 'concrete', scale: 2 / 0.3048, label: 'slurry wall concrete (cast in slurry against the soil)' },
+  { id: 'slurry', scan: 'concrete', scale: 2 / 0.3048, label: 'slurry wall concrete (cast in slurry against the soil)',
+    dirt: { amount: 0.9, color: [0.46, 0.37, 0.26] } },   // soil and bentonite stains (the user, v2.0.41: tan with dirty spots)
   { id: 'steel', kind: 'steel_mill', scale: 4, label: 'structural steel, mill scale' },
   { id: 'rock', scan: 'rock', scale: 2 / 0.3048, label: 'Manhattan schist (bedrock)' },
   { id: 'fill', scan: 'fill', scale: 1.3 / 0.3048, label: 'fill / soil' },

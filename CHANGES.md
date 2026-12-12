@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.40)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.41)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -81,6 +81,7 @@ engine with a menu, settings, diagnostics and a benchmark.
   blocks with a draw distance for small plates, temporal upscaling (TAAU).
 - Scanned materials (v2.0.37): the steel's primer, the slurry wall, the bedrock and the fill from Poly Haven scans (CC0), at real
   size, calibrated to measured reflectances (`tools/materials/scan_import.py`).
+- The ground carried to the horizon, seen through the morning's haze (v2.0.41).
 - Diagnostics overlay and the benchmark (B), with the user's baselines kept in `docs/benchmarks/`.
 - The user's rendering standard and the plan built from it (`docs/rendering_standard.md`, `docs/rendering_plan.md`).
 
@@ -199,3 +200,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.38 | 12-11 | P: the raw 4K screenshot (for a new cover screen) |
 | v2.0.39 | 12-11 | The cover: the user's 4K photo |
 | v2.0.40 | 12-11 | Esc unpauses, menu sounds, collision on everything, Tower B north corners, core truss joints, bow ties |
+| v2.0.41 | 12-11 | The ground to the horizon with haze; the slurry wall tan with dirt spots |

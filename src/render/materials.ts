@@ -70,7 +70,9 @@ export class MaterialLib {
     const m = new Map<string, MatLight>();
     for (const d of MATS) {
       const t = this.tex.get(d.id), tint = d.tint ?? [1, 1, 1];
-      const avg: V3 = t ? [t.avg[0] * tint[0], t.avg[1] * tint[1], t.avg[2] * tint[2]] : [0, 0, 0];
+      // the dirt spots (v2.0.41) cover about a fifth of the surface (ASSUMED from the mask's thresholds)
+      const dk = (i: number) => d.dirt ? 1 - 0.2 * d.dirt.amount * (1 - d.dirt.color[i]) : 1;
+      const avg: V3 = t ? [t.avg[0] * tint[0] * dk(0), t.avg[1] * tint[1] * dk(1), t.avg[2] * tint[2] * dk(2)] : [0, 0, 0];
       m.set(d.id, { albedo: avg, trans: d.glass ?? [0, 0, 0] });
     }
     return m;
@@ -95,9 +97,15 @@ export class MaterialLib {
     const V1 = tri(53), V2 = tri(9);
     const vary = V1.r.sub(0.5).mul(2), vary2 = V2.g.sub(0.5).mul(2);
     const A = texture(t.a, uv()), Nt = texture(t.n, uv());
-    const alb = A.rgb.mul(vec3(tint[0], tint[1], tint[2])).mul(vary.mul(0.14).add(vary2.mul(0.05)).add(1));
+    let alb = A.rgb.mul(vec3(tint[0], tint[1], tint[2])).mul(vary.mul(0.14).add(vary2.mul(0.05)).add(1));
     const ao = A.a;
-    const rough = clamp(Nt.a.add(vary.mul(0.06)).add(vary2.mul(0.04)), 0.05, 1);
+    let rough = clamp(Nt.a.add(vary.mul(0.06)).add(vary2.mul(0.04)), 0.05, 1);
+    if (d.dirt) {   // v2.0.41: blotches over tens of feet and spots of a foot or two, in world space (they do not repeat with the texture)
+      const big = smoothstep(0.56, 0.7, tri(31).b), small = smoothstep(0.6, 0.72, tri(5).a).mul(0.7);
+      const mask = clamp(big.add(small).mul(d.dirt.amount), 0, 1);
+      alb = mix(alb, alb.mul(vec3(d.dirt.color[0], d.dirt.color[1], d.dirt.color[2])), mask);
+      rough = clamp(rough.add(mask.mul(0.08)), 0.05, 1);
+    }
     const nt = Nt.xyz.mul(2).sub(1);
     const Tw = normalize(M.mul(vec4(attribute('aT', 'vec3'), 0)).xyz);
     const Bw = normalize(M.mul(vec4(attribute('aB', 'vec3'), 0)).xyz);
@@ -179,9 +187,26 @@ export class MaterialLib {
     return m;
   }
 
+  /** v2.0.41: the ground beyond the model, to the horizon (render only: not traced).  The material's texture in world space, lit by
+   *  the sun (the renderer's light) and the open sky's irradiance on level ground (skyRef: what open ground in the lightmap gets) */
+  farGround(id: string): THREE.Material {
+    const d = this.defs.get(id)!, t = this.tex.get(id)!;
+    const m = new THREE.MeshStandardNodeMaterial({ name: 'farGround' });
+    const P = positionWorld, mac = this.macro;
+    const A = texture(t.a, P.xz.div(d.scale)), Nt = texture(t.n, P.xz.div(d.scale));
+    const vary = texture(mac, P.xz.div(53)).r.sub(0.5).mul(2), vary2 = texture(mac, P.xz.div(9)).g.sub(0.5).mul(2), far = texture(mac, P.xz.div(2900)).r.sub(0.5).mul(2);
+    const alb = A.rgb.mul(vary.mul(0.14).add(vary2.mul(0.05)).add(far.mul(0.12)).add(1));
+    m.colorNode = alb.mul(mix(float(1), A.a, 0.35));
+    m.roughnessNode = clamp(Nt.a, 0.05, 1);
+    m.metalnessNode = float(0);
+    m.emissiveNode = alb.mul(A.a).mul(this.skyRef).mul(1 / Math.PI).mul(this.exposure);
+    return m;
+  }
+
   /** background: the sky the tracer uses, seen directly */
   skyMaterial(): THREE.Material {
-    const m = new THREE.MeshBasicNodeMaterial({ name: 'sky', side: THREE.BackSide, depthWrite: false });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'sky', side: THREE.BackSide, depthWrite: false, depthTest: false });
+    m.fog = false;   // v2.0.41: the haze is the sky's own light
     m.colorNode = this.skyTex ? texture(this.skyTex, equirectUV(positionWorldDirection)).rgb.mul(this.exposure) : vec3(0, 0, 0);
     return m;
   }

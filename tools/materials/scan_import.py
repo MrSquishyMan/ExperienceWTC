@@ -21,15 +21,15 @@ OUT = os.path.join(ROOT, 'assets', 'scans')
 SRC = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else '/tmp/scans'
 # id: (Poly Haven asset, resolution, real size in metres, mean albedo: luminance Y of albedo x AO, linear; None = the scan's own)
 # The scans' photographic exposure is not an albedo measurement, so each is scaled to a reflectance for what the surface is:
-#   concrete 0.30: weathered grey concrete measures about 0.2-0.4 (new 0.35-0.45); the slurry wall, cast against bentonite slurry
-#                  and exposed wet and dirty during the excavation, at the middle (ASSUMED);
+#   concrete 0.28: weathered concrete measures about 0.2-0.4 (new 0.35-0.45); the slurry wall, cast against bentonite slurry
+#                  and exposed wet and dirty during the excavation, a little under the middle (ASSUMED; v2.0.41, the user: more tan,
+#                  with dirty spots: the spots are put on in the renderer at the wall's own scale, MatDef.dirt);
 #   rock 0.11:     dark mica schist, about 0.1 (the value the generated rock had);
 #   fill 0.14:     dry brown sandy fill with gravel, 0.1-0.25 (ASSUMED; the generated fill had 0.12);
 #   steel: the scan recoloured to the primer colour, whose luminance it then has (about 0.05).
 SCANS = {
     'steel_primer': ('green_metal_rust', '2k', 1.0, None),
-    'concrete': ('concrete_wall_006', '1k', 2.0, 0.30),   # and its colour halved toward grey: the scan's wall is stained warmer
-                                                          # than Portland cement concrete
+    'concrete': ('concrete_wall_006', '1k', 2.0, 0.28),   # its warm colour kept whole and nudged toward tan (v2.0.37 halved it toward grey)
     'rock': ('rock_face_04', '1k', 2.0, 0.11),
     'fill': ('brown_mud_dry', '1k', 1.3, 0.14),
 }
@@ -103,7 +103,7 @@ def main():
         Y = lambda l: float(((l * aof).reshape(-1, 3).mean(0) * [0.2126, 0.7152, 0.0722]).sum())
         y0 = Y(L)
         if mid == 'concrete':
-            g = (L * [0.2126, 0.7152, 0.0722]).sum(-1, keepdims=True); L = g + 0.5 * (L - g)
+            g = (L * [0.2126, 0.7152, 0.0722]).sum(-1, keepdims=True); L = (g + (L - g)) * np.array([1.04, 1.0, 0.9])   # the scan's own warmth, nudged toward tan (v2.0.41)
         if target: L = L * (target / Y(L))
         clip = float((L > 1).mean()); rgb = srgb(L); L = lin(rgb)
         flip = lambda a: a[::-1].copy()   # row 0 = v 0
