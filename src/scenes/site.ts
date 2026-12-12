@@ -46,17 +46,10 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   // Tower A: the foundations (v2.1.1): the rock cut to El 239'-0" with the footings' pits, the strip footing under the exterior
   // walls, the footings, grillages, base plates, anchor bolts and the filter stone (src/building/foundations.ts).
   const fdn = buildFoundations(w, ter);
-  const BAND = 101.5;
-  // Tower B the same (v2.0.16): its perimeter columns' base plates at El 240'-8" as Tower A's (1-B2-2..5); the band and the corners
-  {
-    const [bx, bz] = tb.centre;
-    // out to 105'-6": the cover plates PL3 of types 3000 / 4000 stand up to 5" outside the columns' outside face
-    const O = 105.5;
-    for (const [x0, z0, x1, z1] of [[-O, -O, O, -BAND], [-O, BAND, O, O], [-O, -BAND, -BAND, BAND], [BAND, -BAND, O, BAND],
-      [-O, -O, -95, -95], [95, -O, O, -95], [-O, 95, -95, O], [95, 95, O, O]])
-      ter.excavate(bx + x0, bz + z0, bx + x1, bz + z1, yOf(EXT.baseEl), 'Tower B: along the exterior wall, shown at the top of the perimeter base plates, El 240\'-8" (1-B2-2..5, as Tower A\'s)');
-  }
-  const report: BuildReport = { notes: [...fdn.notes] };
+  // Tower B the same (v2.1.3): its foundations from R-74 and Tower A's design (the user), built in Tower A's frame turned to Tower B;
+  // the east half over the PATH keeps its rock at El 243 (src/building/foundations.ts, tools/plans/foundations_b.py)
+  const fdnB = buildFoundations(w, ter, 'B');
+  const report: BuildReport = { notes: [...fdn.notes, ...fdnB.notes] };
   report.notes.push(...buildTowerA_extWall(w).notes);
   const per = buildPerimeterColumns(w), core = buildCoreColumns(w), inner = buildInteriorColumns(w);
   report.notes.push(...per.notes, ...core.notes, ...inner.notes);

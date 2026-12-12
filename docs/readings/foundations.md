@@ -245,3 +245,32 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   Built hidden (in the rock).
 - **Not built:** the mechanical pads on the slab (SCA-1 note 6: schematic, from the mechanical shop drawings); the curbs at the pits
   (architectural drawings); the elevator pit's sump; the porous-pipe drainage trenches in the rock (R-72; bottom El 239'-0", the grade).
+
+## v2.1.3: Tower B, part 1 (tools/plans/foundations_b.py → data/tower_b/foundations.json)
+
+- **Frame:** built in Tower A's frame; world = (CX + zA, y, CZ − xA), CX, CZ = 217.0037, 337.0067 (`src/world/frame.ts`). Columns map
+  back with xA = CZ − z, zA = x − CX.
+- **R-74 registered** on 7 columns (matrix world → tif px, about 25.14 px / ft). Read from it: every pit outline (inked rectangles)
+  and bottom (the figures beside them), the posts' pits for 507 / 707 / 806 / 1007 (N and S), the strip's bottoms by stretch.
+- **Pits joined** as R-74 draws them: 504/505, 604/605, 904/905, 1004/1005; 701/801, 702/802, 703/803, 705/804, 706/805, 708/807;
+  508 with N507, 506 with S507, S707 with S806, 1006 with S1007.
+- **Footings:** Tower A's by column id (the user: assume Tower A), re-centred on Tower B's columns; tops from the plates (as Tower A).
+  703 / 704 / 803: top El 241 less the plate and 3¼" grout (the FE50 pit floor is El 242, 8-AB4-4.2). East interior columns (bases
+  El 243): +2 ft. 13xx / 14xx: 4'-0" square. Pits deepened to the footing's top less 1'-0" where R-74 gives less (about 1" at several
+  core pits, 6 – 9" at the east interior ones).
+- **Post plates** (ASSUMED, no sheet): the post's outline + 8" all round, 6" thick, top El 241, 3" grout. **Web thicknesses** from
+  Tower B's own shapes.
+- **Strip bottoms** (R-74): 100 wall 236'-7" / 237'-8" / 232'-5" / 232'-3" / 236'-5"; 200 wall 236'-5" / 237'-10" / 234'-0" /
+  237'-7"; 300 wall 237'-7" / 233'-5" / 233'-6" / 237'-8" / 236'-8"; 400 wall 236'-8" / 236'-9" / 234'-0" / 237'-9" / 236'-7";
+  stretches split half way between columns, gaps at the truss-carried columns (142, 145, 230, 233, 245, 251, 315, 318, 409, 427, 430).
+- **8-AB4-6.1 section A-A (the pilaster / mini retaining wall):** 8" concrete to El 246'-6", 3'-0" x 8" footing (top 241'-6"); R-74
+  puts its east face 3'-3" east of the 800 row; A-B-8 (Sub-level 5) runs it 6'-0" past 807 and angles it to the perimeter (scaled).
+- **East half:** R-74's grades there are 241'-0", 242'-8" and 243'-0"; the user: the floor was ballast and the plans are not always
+  right. Rock kept at El 243 east of the wall; no backfill, filter stone or slab there.
+- **Read for v2.1.4:** 8-AB4-4.2 / 4.3 (FE50 pit: floor slab 1'-0" at El 242; walls to El 253, W / E 8", N 1'-2" with a 7½" pocket and
+  the notch round 704, S 1'-0"; plan dimensions as Tower A's; rail support inserts; no sump); R-74's condensate pit (NW, 14'-9" x
+  10'-10" outside, bottom El 235'-5", 7'-2" east of 1108) and the stippled trenches (bottoms El 239 / 238'-2" / 237'-0" / 237'-7" /
+  236'-9"); 8-AB4-2.4 F-F (grade beam 4'-0" each side, top 243'-6", upstand 1'-7" each side of the steel to 246'-0" on the east), 2.6 K
+  (the step 243'-6" → 242), 2.7 Q-Q / R-R (east encasements to El 245).
+- **Not built:** R-74's "Future Sump Pit"; the PATH tube's temporary support caissons; Tower B's rock anchors (R-75 not in hand).
+  1308's footing is drawn turned 18°30' (built square).

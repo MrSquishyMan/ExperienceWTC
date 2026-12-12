@@ -15,14 +15,28 @@
 // strips like the columns' (k - the flange's thickness at the web).
 import { yOf } from '../core/units';
 import { FACE, solidAABB, type World } from '../world/world';
-import { polyPlate, type P2 } from '../gen/plate';
+import { polyPlate, clip2, type P2 } from '../gen/plate';
 import type { Terrain } from '../world/terrain';
 import type { V3 } from '../core/math';
-import data from '../../data/tower_a/foundations.json';
+import dataA from '../../data/tower_a/foundations.json';
+import dataBJson from '../../data/tower_b/foundations.json';
+import { framedTerrain, framedWorld, quarterTurn, type Frame } from '../world/frame';
+import colsB from '../../data/tower_b/columns.json';
+
+/** a tower's foundation data: Tower A's (data/tower_a/foundations.json) or Tower B's in Tower A's frame (tools/plans/foundations_b.py);
+ *  Tower A's alone has its pits, trenches, posts' piers and rock anchors so far, Tower B's alone the pilaster wall and its east side */
+type FD = typeof dataA & {
+  tower?: string; notes?: string[];
+  retwall?: { east: number[][]; t: number; top: number; foot_w: number; foot_t: number; foot_top: number; src: string };
+  eastside?: { poly: number[][]; grade: number; src: string };
+};
+const dataB = dataBJson as unknown as FD;
+/** the tower being built (the builders below are called for one tower at a time) */
+let data: FD = dataA as FD;
 
 const IN = 1 / 12;
 const STEEL = 'steel_primer', CONC = 'concrete_rough', STONE = 'filter_stone', FILL = 'fill', SLAB = 'slab_trowel';
-const SRC = 'data/tower_a/foundations.json';
+
 interface Shape { d: number; bf: number; tf: number; tw: number; k: number; kind: string; src: string }
 const SH = data.shapes as Record<string, Shape>;
 export const FDN = { ref: data.ref, half: data.half, excavation: data.excavation, stoneTop: 242 - 0.5, slabTop: 242 };
@@ -119,6 +133,40 @@ function rectMinus(base: R4, holes: R4[]): R4[] {
   return gridRects(cuts(base, holes, 0), cuts(base, holes, 1), (x, z) => (holes.some(h => inR(h, x, z)) ? null : 0)).map(r => [r.x0, r.z0, r.x1, r.z1] as R4);
 }
 
+/** a round hole (an n-gon, radius r) in plan: its bounding square and the square's parts outside the hole, as convex pieces (the
+ *  strips between the n-gon's vertices, above and below it) */
+function sumpRing(cx: number, cz: number, r: number, n: number): { bb: R4; pieces: P2[][] } {
+  const us: number[] = []; for (let k = 0; k < n / 2 + 1; k++) us.push(-Math.cos((Math.PI * k) / (n / 2)) * r);
+  const v = (u: number) => Math.sqrt(Math.max(0, r * r - u * u)), pieces: P2[][] = [];
+  for (let k = 0; k + 1 < us.length; k++) {
+    const a = us[k], b = us[k + 1];
+    pieces.push([[cx + a, cz - r], [cx + b, cz - r], [cx + b, cz - v(b)], [cx + a, cz - v(a)]]);
+    pieces.push([[cx + a, cz + v(a)], [cx + b, cz + v(b)], [cx + b, cz + r], [cx + a, cz + r]]);
+  }
+  return { bb: [cx - r, cz - r, cx + r, cz + r], pieces };
+}
+
+/** Tower B's pilaster wall: for each straight run, the half-plane west of the line `off` ft west of its east face, as clip2's
+ *  (n, c) keeping n . p <= c (n the run's eastward normal); none for Tower A */
+function wallLines(off: number): [P2, number][] {
+  const E = data.retwall?.east as [number, number][] | undefined; if (!E) return [];
+  const out: [P2, number][] = [];
+  for (let i = 0; i + 1 < E.length; i++) {
+    const [xa, za] = E[i], [xb, zb] = E[i + 1], L = Math.hypot(xb - xa, zb - za);
+    const n: P2 = [-(zb - za) / L, (xb - xa) / L];   // +z side (east) for a run along +x
+    out.push([n, n[0] * xa + n[1] * za - off]);
+  }
+  return out;
+}
+/** a plan point east of Tower B's pilaster wall (its east face); false for Tower A */
+function eastOfWall(x: number, z: number): boolean {
+  const E = data.retwall?.east as [number, number][] | undefined; if (!E) return false;
+  for (let i = 0; i + 1 < E.length; i++) if (x >= E[i][0] - 1e-9 && x <= E[i + 1][0] + 1e-9) {
+    const t = (x - E[i][0]) / (E[i + 1][0] - E[i][0]); return z > E[i][1] + t * (E[i + 1][1] - E[i][1]);
+  }
+  return false;
+}
+
 // ------------------------------------------------------------------ a rolled beam, lying along x or z, bottom at El yb
 function beam(w: World, along: 'x' | 'z', cx: number, cz: number, eb: number, len: number, sh: Shape, tag: string, src: string): void {
   const d = sh.d * IN, bf = sh.bf * IN, tw = sh.tw * IN, tf = sh.tf * IN, I = sh.kind === 'I';
@@ -151,11 +199,20 @@ function beam(w: World, along: 'x' | 'z', cx: number, cz: number, eb: number, le
   }
 }
 
-export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
+/** Tower B's frame: Tower A's turned a quarter, at Tower B's centre */
+export const TOWER_B_FRAME: Frame = quarterTurn(colsB.centre[0], colsB.centre[1], 'Tower B (Tower A\'s foundation design assumed, the user v2.1; R-74): ');
+
+/** a tower's structural foundations: Tower A's (default) or Tower B's (built in Tower A's frame through TOWER_B_FRAME) */
+export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A'): { notes: string[] } {
+  data = tower === 'B' ? dataB : (dataA as FD);
+  const w = tower === 'B' ? framedWorld(w0, TOWER_B_FRAME) : w0, ter = tower === 'B' ? framedTerrain(ter0, TOWER_B_FRAME) : ter0;
+  const TW = `Tower ${tower}`;
   const notes: string[] = [];
   const { ref: R, half: H } = data, O = R + H, I = R - H;
   // ---------------------------------------------------------------- the rock: the tower's general excavation, the strip, the pits
-  ter.excavate(-O, -O, O, O, yOf(data.excavation), 'R-72 rev 6: general excavation grade El 239\'-0" inside Tower A');
+  ter.excavate(-O, -O, O, O, yOf(data.excavation), tower === 'B' ? 'R-74: general excavation grade El 239\'-0" (the west half)' : 'R-72 rev 6: general excavation grade El 239\'-0" inside Tower A', true);
+  // Tower B: the east half over the PATH keeps its rock at the general excavation grade there, El 243'-0" (R-74; 242'-8" in parts)
+  if (data.eastside) ter.keep([data.eastside.poly as [number, number][]], yOf(data.eastside.grade), 1, data.eastside.src);
   const chamferPoly = (x0: number, z0: number, x1: number, z1: number): P2[] | null => {
     for (const [k, [sx, sz]] of Object.entries(data.chamfer as unknown as Record<string, [number, number]>)) {
       const cx = sx * O, cz = sz * O;   // the outer corner
@@ -179,20 +236,20 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
     const ch = chamferPoly(s.x0, s.z0, s.x1, s.z1);
     if (ch) {
       ter.excavatePoly([ch], yOf(s.bottom), 1, `R-72: the strip footing's pit, the outer corner cut (chamfered)`, true);
-      prism(w, ch, s.bottom, s.top, { mat: CONC, src: `${SRC}: ${s.src}; the outer corner chamfered (R-72 draws the NW, SW, SE corners cut; legs to the side wall's reference line, ASSUMED from the scale)`, tag: 'fdn:strip', texel: 1 / 2 });
+      prism(w, ch, s.bottom, s.top, { mat: CONC, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${s.src}; the outer corner chamfered (R-72 draws the NW, SW, SE corners cut; legs to the side wall's reference line, ASSUMED from the scale)`, tag: 'fdn:strip', texel: 1 / 2 });
     } else {
       ter.excavate(s.x0, s.z0, s.x1, s.z1, yOf(s.bottom), `R-72: the strip footing's pit (${s.src})`);
-      box(w, s.x0, s.bottom, s.z0, s.x1, s.top, s.z1, { mat: CONC, src: `${SRC}: ${s.src}`, tag: 'fdn:strip', texel: 1 / 2 });
+      box(w, s.x0, s.bottom, s.z0, s.x1, s.top, s.z1, { mat: CONC, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${s.src}`, tag: 'fdn:strip', texel: 1 / 2 });
     }
   }
   for (const p of data.pits) {
     ter.excavate(p.x0, p.z0, p.x1, p.z1, yOf(p.bottom), `R-72: the pit for ${p.cols.join(', ')}`);
     const lo = Math.min(...p.parts.map(q => q.top));
-    box(w, p.x0, p.bottom, p.z0, p.x1, lo, p.z1, { mat: CONC, src: `${SRC}: ${p.src}`, tag: `fdn:footing:${p.cols.join('-')}`, texel: 1 / 2 });
+    box(w, p.x0, p.bottom, p.z0, p.x1, lo, p.z1, { mat: CONC, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${p.src}`, tag: `fdn:footing:${p.cols.join('-')}`, texel: 1 / 2 });
     for (const q of p.parts) if (q.top > lo + 1e-6)
-      box(w, q.x0, lo, q.z0, q.x1, q.top, q.z1, { mat: CONC, src: `${SRC}: ${p.src}; ${q.col}'s footing to its own top El ${q.top.toFixed(2)} (SA-1)`, tag: `fdn:footing:${q.col}`, texel: 1 / 2 });
+      box(w, q.x0, lo, q.z0, q.x1, q.top, q.z1, { mat: CONC, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${p.src}; ${q.col}'s footing to its own top El ${q.top.toFixed(2)} (SA-1)`, tag: `fdn:footing:${q.col}`, texel: 1 / 2 });
   }
-  notes.push(`Tower A: ${data.pits.length} footing pits (${data.pits.reduce((n, p) => n + p.cols.length, 0)} footings) and the strip footing (${data.strip.length} stretches), R-72 / SA-1`);
+  notes.push(`${TW}: ${data.pits.length} footing pits (${data.pits.reduce((n, p) => n + p.cols.length, 0)} footings) and the strip footing (${data.strip.length} stretches), R-72 / SA-1`);
 
   // ---------------------------------------------------------------- the ground under the slab: backfill, then 6" of filter stone
   // (v2.1.2).  8-AB4-2.1 draws the filter stone between the slab and the rock without a dimension; 8-JK5-9 draws it about the slab's
@@ -201,11 +258,19 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
   {
     const { I, G, enc, elevBox, cpBox, trenchOuter, pp } = layout();
     const cutouts = [...cpBox, ...trenchOuter, ...pp];
-    const ground = (r: R4, bottom: number, what: string) => {
-      const top = FDN.stoneTop, mid = top - STONE_T;
-      if (bottom < mid - 1e-6) box(w, r[0], bottom, r[1], r[2], mid, r[3], { mat: FILL, faces: FACE.ALL & ~FACE.NY, tag: 'fdn:backfill', texel: 1,
+    // Tower B: only west of the pilaster wall's footing (the east half over the PATH was ballast: the user, v2.1.3)
+    const westOf = wallLines(data.retwall?.foot_w ?? 0);
+    const ground = (r: R4, bottom: number, what: string, top = FDN.stoneTop) => {
+      const mid = top - STONE_T;
+      if (r[2] - r[0] < 0.005 || r[3] - r[1] < 0.005) return;   // a sliver between edges a rounding apart (Tower B's plan data is to 1/1000 ft)
+      let poly: P2[] = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
+      for (const [nn, c] of westOf) { poly = clip2(poly, nn, c); if (poly.length < 3) return; }
+      const rect = poly.length === 4 && poly.every(([x, z]) => (Math.abs(x - r[0]) < 1e-9 || Math.abs(x - r[2]) < 1e-9) && (Math.abs(z - r[1]) < 1e-9 || Math.abs(z - r[3]) < 1e-9));
+      // (a prism's local z is down: its bottom is +z)
+      const put = (e0: number, e1: number, o: Opts) => { if (rect) box(w, r[0], e0, r[1], r[2], e1, r[3], o); else prism(w, poly, e0, e1, { ...o, faces: FACE.ALL & ~FACE.PZ }); };
+      if (bottom < mid - 1e-6) put(bottom, mid, { mat: FILL, faces: FACE.ALL & ~FACE.NY, tag: 'fdn:backfill', texel: 1,
         src: `ASSUMED: compacted backfill under the filter stone (the user, v2.1.2), ${what}, El ${bottom.toFixed(2)} - ${mid.toFixed(2)}` });
-      if (bottom < top - 1e-6) box(w, r[0], Math.max(bottom, mid), r[1], r[2], top, r[3], { mat: STONE, faces: FACE.ALL & ~FACE.NY, tag: 'fdn:filter', texel: 1,
+      if (bottom < top - 1e-6) put(Math.max(bottom, mid), top, { mat: STONE, faces: FACE.ALL & ~FACE.NY, tag: 'fdn:filter', texel: 1,
         src: `SCA-1 note 1: the slab on prepared filter stone; 6" ASSUMED (8-JK5-9 draws it about the slab's thickness), ${what}` });
     };
     let n = 0;
@@ -216,6 +281,7 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
       ground(r, q.top, `on the strip footing (top El ${q.top.toFixed(2)}) inside the grade beam`); n++;
     }
     for (const p of data.pits) {
+      if (eastOfWall((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2)) continue;   // Tower B's PATH side: no backfill
       const base: R4 = [p.x0, p.z0, p.x1, p.z1], lo = Math.min(...p.parts.map(q => q.top));
       const holes = [...enc.filter(e => e.pit === p).map(e => e.r), elevBox, ...cutouts];
       const partR = p.parts.map(q => [q.x0, q.z0, q.x1, q.z1] as R4);
@@ -224,7 +290,7 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
         ground([c.x0, c.z0, c.x1, c.z1], c.v, `in the pit for ${p.cols.join(', ')} round the encasements, on the footing (El ${c.v.toFixed(2)})`); n++;
       }
     }
-    notes.push(`Tower A: backfill and 6" of filter stone to El 241'-6" in ${n} pieces (round the encasements)`);
+    notes.push(`${TW}: backfill and 6" of filter stone to El 241'-6" in ${n} pieces (round the encasements)`);
   }
 
   // ---------------------------------------------------------------- base plates, plate X, grout
@@ -237,11 +303,11 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
   const footTop = (col: string, x: number, z: number) => pitOf.get(col)?.top ?? stripTop(x, z);
   for (const p of data.plates as { col: string; x: number; z: number; sx: number; sz: number; t: number; top: number; kind: string; src: string; X?: { t: number; sx: number; sz: number; top: number; src: string } }[]) {
     const tag = `fdn:plate:${p.col}`, ft = footTop(p.col, p.x, p.z), bot = p.top - p.t;
-    box(w, p.x - p.sx / 2, bot, p.z - p.sz / 2, p.x + p.sx / 2, p.top, p.z + p.sz / 2, { mat: STEEL, src: `${SRC}: ${p.src}`, tag });
+    box(w, p.x - p.sx / 2, bot, p.z - p.sz / 2, p.x + p.sx / 2, p.top, p.z + p.sz / 2, { mat: STEEL, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${p.src}`, tag });
     if (p.X) {
       // 704 is rolled with its depth along x (columns.json): its plate X turned to suit (X 19" across the flanges, z; Y 22" along the depth, x)
       const [xx, zz] = p.col === '704' ? [p.X.sz, p.X.sx] : [p.X.sx, p.X.sz];
-      box(w, p.x - xx / 2, p.X.top - p.X.t, p.z - zz / 2, p.x + xx / 2, p.X.top, p.z + zz / 2, { mat: STEEL, src: `${SRC}: ${p.X.src}${p.col === '704' ? '; turned with the rolled column (its depth along x)' : ''}`, tag: `${tag}:X` });
+      box(w, p.x - xx / 2, p.X.top - p.X.t, p.z - zz / 2, p.x + xx / 2, p.X.top, p.z + zz / 2, { mat: STEEL, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${p.X.src}${p.col === '704' ? '; turned with the rolled column (its depth along x)' : ''}`, tag: `${tag}:X` });
     }
     // the grout: from the foundation's top to the plate; a plate over two strip stretches (the corners) gets the grout of each
     const under = pitOf.has(p.col) ? [{ x0: p.x - p.sx / 2, z0: p.z - p.sz / 2, x1: p.x + p.sx / 2, z1: p.z + p.sz / 2, top: ft }]
@@ -262,13 +328,13 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
       }
     }
   }
-  notes.push(`Tower A: ${data.plates.length} base plates with their grout (SA-152)`);
+  notes.push(`${TW}: ${data.plates.length} base plates with their grout (SA-152)`);
 
   // ---------------------------------------------------------------- grillages
   for (const g of data.grillages) {
     const tag = `fdn:grillage:${g.col}`, lo = SH[g.lower.shape], up = SH[g.upper.shape];
     const pt = g.plate.t * IN, ePl = g.top - pt, eUp = ePl - up.d * IN, eLo = eUp - lo.d * IN;
-    const src = `${SRC}: ${g.src}`;
+    const src = `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${g.src}`;
     box(w, g.x - g.plate.sx / 2, ePl, g.z - g.plate.sz / 2, g.x + g.plate.sx / 2, g.top, g.z + g.plate.sz / 2, { mat: STEEL, src: `${src}; base PL ${(g.plate.sx * 12).toFixed(0)}" x ${g.plate.t}" x ${(g.plate.sz * 12).toFixed(1)}"`, tag: `${tag}:plate` });
     // lower tier: n beams along z, out to out L1 in x
     const xsLo: number[] = [];
@@ -320,34 +386,50 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
       { mat: CONC, src: `SA-1 typical grillage detail; 8-AB4-2.1 B-B: grout under the lower tier (El ${ft.toFixed(2)} - ${eLo.toFixed(3)})`, tag: `fdn:grout:${g.col}`, texel: 1 / 4 });
     else notes.push(`grillage ${g.col}: its bottom El ${eLo.toFixed(3)} is under the footing's top ${ft.toFixed(3)}`);
   }
-  notes.push(`Tower A: ${data.grillages.length} grillages (SA-151, SA-152)`);
+  notes.push(`${TW}: ${data.grillages.length} grillages (SA-151, SA-152)`);
 
   // ---------------------------------------------------------------- the elevator pit (8-AB4-4.1), structural: its floor on the footing
   // round the base plates of 703 / 704 / 803 (they are cast in it), 8" walls to the B6 slab (they hold the ground and carry the slab's
   // edge); the casings of 703 / 704 / 803 bear on the walls where the plan draws the walls round them (embedded joints)
-  {
-    const L = layout(), ep = data.elevpit, B = L.elevBox, In = L.elevIn;
+  if (data.elevpit) {
+    const L = layout(), ep = data.elevpit, B = L.elevBox, In = L.elevIn, notch = q3(ep.notch as R4), sp = ep.sump;
     const ft = data.pits.find(p => p.cols.includes('703'))!.parts[0].top;
     const o: Opts = { mat: CONC, tag: 'fdn:elevpit', texel: 1 / 2, src: `${ep.src}; floor El 227'-0" on the footing (El ${ft.toFixed(2)})` };
     const pls = data.plates.filter(q => ['703', '704', '803'].includes(q.col));
     const ptop = Math.max(...pls.map(q => q.top));
-    for (const r of rectMinus(B, pls.map(q => [q.x - q.sx / 2, q.z - q.sz / 2, q.x + q.sx / 2, q.z + q.sz / 2] as R4))) box(w, r[0], ft, r[1], r[2], ptop, r[3], o);
-    box(w, B[0], ptop, B[1], B[2], ep.floor_top, B[3], o);
-    const ow: Opts = { ...o, src: `${ep.src}; 8" walls, El 227'-0" to 242'-0"` };
+    const plR = pls.map(q => [q.x - q.sx / 2, q.z - q.sz / 2, q.x + q.sx / 2, q.z + q.sz / 2] as R4);
+    // the floor: cast round the base plates (below their tops) and round the sump (1'-6" dia., to El 225'-10"; a 16-gon)
+    const ring = sumpRing(sp.x, sp.z, sp.r, 16);
+    const layerRound = (holes: R4[], e0: number, e1: number, sump: boolean) => {
+      for (const r of rectMinus(B, sump ? [...holes, ring.bb] : holes)) box(w, r[0], e0, r[1], r[2], e1, r[3], o);
+      if (sump) for (const pl of ring.pieces) prism(w, pl, e0, e1, { ...o, src: `${o.src}; round the sump` });
+    };
+    layerRound(plR, ft, sp.bottom, false);
+    layerRound(plR, sp.bottom, ptop, true);
+    layerRound([], ptop, ep.floor_top, true);
+    const ow: Opts = { ...o, src: `${ep.src}; walls N 1'-2", S 1'-0", W / E 8", El 227'-0" to 242'-0"` };
     box(w, B[0], ep.floor_top, B[1], B[2], ep.top, In[1], ow);            // north
     box(w, B[0], ep.floor_top, In[3], B[2], ep.top, B[3], ow);            // south
     box(w, B[0], ep.floor_top, In[1], In[0], ep.top, In[3], ow);          // west
     box(w, In[2], ep.floor_top, In[1], B[2], ep.top, In[3], ow);          // east
-    notes.push('Tower A: the elevator pit for 703 / 704 / 803, floor El 227\'-0" (8-AB4-4.1)');
+    box(w, notch[0], ep.floor_top, notch[1], notch[2], ep.top, notch[3], { ...ow, src: `${ep.src}; the north wall stepped in to 106'-4" round 704 (its beam pocket)` });
+    notes.push('Tower A: the elevator pit for 703 / 704 / 803, floor El 227\'-0", its sump (8-AB4-4.1)');
   }
   // ---------------------------------------------------------------- the condensate pits and their trenches (8-AB4-3.1, 3.2; SCA-1)
-  {
+  if (data.condpits) {
     const L = layout(), T = data.trench, tf = FDN.slabTop - T.depth;   // the trenches' floor, El 239'-11"
     data.condpits.forEach((c, k) => {
       const In = q3(c.inner as R4), B = L.cpBox[k], fb = c.floor_top - c.floor_t;
       ter.excavate(B[0], B[1], B[2], B[3], yOf(fb), `8-AB4-3.2 B-B: the condensate pit's excavation, El ${fb.toFixed(2)} (R-72: condensate pits)`);
       const o: Opts = { mat: CONC, tag: 'fdn:condpit', texel: 1 / 2, src: `${c.src}: inside 12'-9" x 8'-10", 1'-0" walls and floor, floor El ${c.floor_top.toFixed(2)} (5'-7" below the slab's top)` };
-      box(w, B[0], fb, B[1], B[2], c.floor_top, B[3], o);
+      // the floor, round the sump (2'-2" square, 1'-2" deep, in the corner away from the trench at the west face: detail A, ASSUMED)
+      const sm = c.sump, sz0 = c.side === 'S' ? In[1] : In[3] - sm.a, S4: R4 = q3([In[0], sz0, In[0] + sm.a, sz0 + sm.a]), sb = c.floor_top - sm.depth;
+      for (const r of rectMinus(B, [S4])) box(w, r[0], fb, r[1], r[2], c.floor_top, r[3], o);
+      const SO: R4 = [S4[0] - 0.5, S4[1] - 0.5, S4[2] + 0.5, S4[3] + 0.5];
+      const sumpBot = Math.min(fb, sb - sm.floor);
+      ter.excavate(SO[0], SO[1], SO[2], SO[3], yOf(sumpBot), `8-AB4-3.1 detail A: the condensate pit's sump`);
+      for (const r of rectMinus(SO, [S4])) if (sb < fb) box(w, r[0], sumpBot, r[1], r[2], fb, r[3], { ...o, src: `${o.src}; the sump's walls below the floor` });
+      box(w, S4[0], sumpBot, S4[1], S4[2], sb, S4[3], { ...o, src: `${o.src}; the sump's floor, 1'-2" below the pit's (6" ASSUMED)` });
       // the walls; the trench's side has its opening (the trench's channel) down to the trench's floor
       const hi = T.inner_w / 2, ox0 = c.trench_x - hi, ox1 = c.trench_x + hi;
       const nz: [number, number] = [B[1], In[1]], sz: [number, number] = [In[3], B[3]];
@@ -365,10 +447,10 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
       box(w, c.x0, e0, c.z0, c.x1, e1, c.z1, { mat: CONC, tag: 'fdn:trench', texel: 1 / 2,
         src: `8-AB4-3.2 section C-C: trench 2'-2" inside, 2'-1" deep, 6" walls and floor, on the filter stone; SCA-1 plan (scaled) — ${c.v === 2 ? 'wall' : 'floor'}` });
     }
-    notes.push(`Tower A: two condensate pits and ${data.trenches.length} trench runs (8-AB4-3, SCA-1)`);
+    notes.push(`${TW}: two condensate pits and ${data.trenches.length} trench runs (8-AB4-3, SCA-1)`);
   }
   // ---------------------------------------------------------------- the pipe posts' piers, grout, plates and anchor bolts (8-AB4-2.3 E-E)
-  {
+  if (data.pp) {
     const P = data.pp, hp = P.pier / 2, hl = P.plate / 2, pt = P.top - P.plate_t, gt = pt - P.grout;
     for (const q of data.pipeposts) {
       const src = `8-AB4-2.3 section E-E, SA-1: the pipe post at (${q.x.toFixed(2)}, ${q.z.toFixed(2)}) (the user's Revit S-A-1)`;
@@ -384,10 +466,10 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
         roundBar(w, bx, bz, P.top + nt, P.top + nt + 0.5 * IN, r, 12, o);
       }
     }
-    notes.push(`Tower A: ${data.pipeposts.length} pipe posts' piers and base plates (the posts come with the framing)`);
+    notes.push(`${TW}: ${data.pipeposts.length} pipe posts' piers and base plates (the posts come with the framing)`);
   }
   // ---------------------------------------------------------------- the rock anchors at the NW / NE corners (R-73), in the rock: built hidden
-  for (const a of data.rock) {
+  for (const a of data.rock ?? []) {
     const n: [number, number] = a.wall === 1 ? [0, -1] : a.wall === 2 ? [1, 0] : a.wall === 3 ? [0, 1] : [-1, 0];
     const b = a.beta * Math.PI / 180;
     for (const [k, sgn] of [['A', 1], ['B', -1]] as [string, number][]) {
@@ -399,7 +481,41 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
         mat: CONC, faces: 0, occluder: false, collide: false, tag: `fdn:rockanchor:${a.col}:${k}`, src: `${a.src}; anchor ${k} (${sgn > 0 ? 'outside' : 'inside'}), the grouted hole round its bars, cap El 238'-6" (section A-A)` });
     }
   }
-  notes.push(`Tower A: ${data.rock.length * 2} rock anchors at the NW and NE corners (R-73; in the rock, hidden)`);
+  if (data.rock) notes.push(`${TW}: ${data.rock.length * 2} rock anchors at the NW and NE corners (R-73; in the rock, hidden)`);
+
+  // ---------------------------------------------------------------- Tower B's pilaster wall (8-AB4-6.1 A-A): the mini retaining wall in the
+  // core between the B6 floor (El 242, west) and the PATH side (east), angled out to the perimeter; each straight run a prism, the
+  // runs meeting on the knees' vertical lines (the same section there)
+  if (data.retwall) {
+    const rw = data.retwall, E = rw.east as [number, number][];
+    for (let i = 0; i + 1 < E.length; i++) {
+      const [xa, za] = E[i], [xb, zb] = E[i + 1], cos = Math.cos(Math.atan2(zb - za, xb - xa));
+      const band = (d0: number, d1: number): P2[] => [[xa, za - d1 / cos], [xb, zb - d1 / cos], [xb, zb - d0 / cos], [xa, za - d0 / cos]];
+      const o: Opts = { mat: CONC, tag: 'fdn:retwall', texel: 1 / 2, src: rw.src };
+      // the footing stops at the columns' encasements (the wall bears on them there: "at steel col.", A-A)
+      const encR = layout().enc.map(e => e.full);
+      const clipBand = (r: R4, d0: number, d1: number): P2[] | null => {
+        let poly: P2[] = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
+        const L0 = wallLines(d0)[i], L1 = wallLines(d1)[i];
+        poly = clip2(poly, L0[0], L0[1]); if (poly.length < 3) return null;
+        poly = clip2(poly, [-L1[0][0], -L1[0][1]], -L1[1]); return poly.length < 3 ? null : poly;
+      };
+      const bbF: R4 = [xa, Math.min(za, zb) - rw.foot_w / cos, xb, Math.max(za, zb)];
+      for (const r of rectMinus(bbF, encR)) { const pl = clipBand(r, 0, rw.foot_w); if (pl) prism(w, pl, rw.foot_top - rw.foot_t, rw.foot_top, { ...o, src: `${rw.src}; its footing 3'-0" x 8"` }); }
+      prism(w, band(0, rw.t), rw.foot_top, rw.top, { ...o, src: `${rw.src}; the wall, 8", to El 246'-6"` });
+      // under the footing: compacted backfill to the rock (El 239), round the pits (ASSUMED: the section draws filter stone on rock)
+      const bb: R4 = [xa, Math.min(za, zb) - rw.foot_w / cos, xb, Math.max(za, zb)];
+      const pitR = data.pits.map(p => [p.x0, p.z0, p.x1, p.z1] as R4);
+      for (const r of rectMinus(bb, [...pitR, ...encR])) {
+        let poly: P2[] = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
+        const L = wallLines(0)[i], L2 = wallLines(rw.foot_w)[i];
+        poly = clip2(poly, L[0], L[1]); if (poly.length < 3) continue;
+        poly = clip2(poly, [-L2[0][0], -L2[0][1]], -L2[1]); if (poly.length < 3) continue;
+        prism(w, poly, data.excavation, rw.foot_top - rw.foot_t, { mat: FILL, tag: 'fdn:backfill', texel: 1, faces: FACE.ALL & ~FACE.PZ, src: `${rw.src}; under its footing: compacted backfill on the rock (ASSUMED)` });
+      }
+    }
+    notes.push(`${TW}: the pilaster wall between the B6 floor and the PATH side (8-AB4-6.1, A-B-8, R-74)`);
+  }
 
   // ---------------------------------------------------------------- anchor bolts: 1" A307, the nut on the plate, the rest cast in
   let nb = 0;
@@ -411,14 +527,14 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
     const top = a.T !== undefined ? ft + a.T : p.top + nutT + 1 * IN;
     const bottom = a.T !== undefined ? ft + a.T - a.L : p.top - 18 * IN;
     for (const [x, z] of a.pts) {
-      const o = { mat: STEEL, src: `${SRC}: ${a.src}`, tag: `fdn:anchor:${a.col}` };
+      const o = { mat: STEEL, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${a.src}`, tag: `fdn:anchor:${a.col}` };
       box(w, x - r, bottom, z - r, x + r, p.top, z + r, { ...o, hide: true });
       if (top > p.top + nutT + 1e-6) roundBar(w, x, z, p.top + nutT, top, r, 16, o);
       hexNut(w, x, z, p.top, p.top + nutT, af, { ...o, src: `${o.src}; 1" heavy hex nut (1 5/8" across flats)` });
       nb++;
     }
   }
-  notes.push(`Tower A: ${nb} anchor bolts (SA-151)`);
+  notes.push(`${TW}: ${nb} anchor bolts (SA-151)`);
   return { notes };
 }
 
@@ -436,22 +552,23 @@ interface Plan {
   /** the pipe posts' piers / plates (squares) */
   pp: R4[];
 }
-let LAYOUT: Plan | null = null;
+const LAYOUTS = new Map<FD, Plan>();
 /** the plan of what is encased and what is cut into the ground (shared by the ground, the structure and the architecture):
  *  the encasements (8-AB4-2.1): a base plate's 3" beyond the plate (A-A "3" min."), a grillage's 6" beyond its beams all round
  *  (B-B), each within its footing; 703 / 704 / 803's round the elevator pit (8-AB4-4.1); the pits, trenches and the posts' piers. */
 function layout(): Plan {
-  if (LAYOUT) return LAYOUT;
+  const cached = LAYOUTS.get(data); if (cached) return cached;
   const R = data.ref, H = data.half, I = R - H, O = R + H, G = R - GB;
-  const ep = data.elevpit, ew = ep.wall;
-  const elevIn = q3(ep.inner as R4), elevBox: R4 = q3([elevIn[0] - ew, elevIn[1] - ew, elevIn[2] + ew, elevIn[3] + ew]);
-  const cpBox = data.condpits.map(c => q3([c.inner[0] - c.wall, c.inner[1] - c.wall, c.inner[2] + c.wall, c.inner[3] + c.wall]));
+  const ep = data.elevpit ?? { inner: [1e6, 1e6, 1e6 + 1, 1e6 + 1], wall: 0 }, ew = ep.wall;   // none: far off
+  const ewl = (ep as { walls?: Record<string, number> }).walls ?? { N: ew, S: ew, W: ew, E: ew };
+  const elevIn = q3(ep.inner as R4), elevBox: R4 = q3([elevIn[0] - ewl.W, elevIn[1] - ewl.N, elevIn[2] + ewl.E, elevIn[3] + ewl.S]);
+  const cpBox = (data.condpits ?? []).map(c => q3([c.inner[0] - c.wall, c.inner[1] - c.wall, c.inner[2] + c.wall, c.inner[3] + c.wall]));
   // trenches: each segment's outside (inside + 6" walls) and channel, the corners squared by running each segment half a width on
-  const T = data.trench, ho = T.inner_w / 2 + T.wall, hi = T.inner_w / 2;
+  const T = data.trench ?? { inner_w: 0, wall: 0 }, ho = T.inner_w / 2 + T.wall, hi = T.inner_w / 2;
   const seg = (a: number[], b: number[], h: number, ext: number): R4 => [Math.min(a[0], b[0]) - (a[0] === b[0] ? h : ext), Math.min(a[1], b[1]) - (a[1] === b[1] ? h : ext),
     Math.max(a[0], b[0]) + (a[0] === b[0] ? h : ext), Math.max(a[1], b[1]) + (a[1] === b[1] ? h : ext)];
   const outer: R4[] = [], chan: R4[] = [];
-  for (const t of data.trenches) for (let i = 0; i + 1 < t.path.length; i++) {
+  for (const t of data.trenches ?? []) for (let i = 0; i + 1 < t.path.length; i++) {
     const a = t.path[i], b = t.path[i + 1], last = i + 2 === t.path.length;
     outer.push(q3(seg(a, b, ho, ho)));
     // the channel runs to the trench's dead end's wall (6" short of the outside) and through the joints
@@ -461,13 +578,13 @@ function layout(): Plan {
   }
   const all = [...outer, ...chan];
   const bb: R4 = [Math.min(...all.map(r => r[0])), Math.min(...all.map(r => r[1])), Math.max(...all.map(r => r[2])), Math.max(...all.map(r => r[3]))];
-  const trench = gridRects(cuts(bb, [...all, ...cpBox], 0), cuts(bb, [...all, ...cpBox], 1), (x, z) => {
+  const trench = !all.length ? [] : gridRects(cuts(bb, [...all, ...cpBox], 0), cuts(bb, [...all, ...cpBox], 1), (x, z) => {
     if (cpBox.some(r => inR(r, x, z))) return null;
     if (chan.some(r => inR(r, x, z))) return 1;
     return outer.some(r => inR(r, x, z)) ? 2 : null;
   });
-  const hp = data.pp.pier / 2;
-  const pp = data.pipeposts.map(q => q3([q.x - hp, q.z - hp, q.x + hp, q.z + hp]));
+  const hp = (data.pp?.pier ?? 0) / 2;
+  const pp = (data.pipeposts ?? []).map(q => q3([q.x - hp, q.z - hp, q.x + hp, q.z + hp]));
   const partOf = (c: string) => { for (const p of data.pits) for (const q of p.parts) if (q.col === c) return { p, q }; return null; };
   const enc: Enc[] = [];
   const clip = (r: R4, q: { x0: number; z0: number; x1: number; z1: number }): R4 => q3([Math.max(r[0], q.x0), Math.max(r[1], q.z0), Math.min(r[2], q.x1), Math.min(r[3], q.z1)]);
@@ -484,7 +601,8 @@ function layout(): Plan {
     const r = clip([g.x - hx, g.z - hz, g.x + hx, g.z + hz], f.q);
     enc.push({ col: g.col, kind: 'grillage', r, full: r, bottom: f.q.top, pit: f.p });
   }
-  return (LAYOUT = { I, G, O, enc, elevBox, elevIn, cpBox, trench, trenchOuter: outer, pp });
+  const plan = { I, G, O, enc, elevBox, elevIn, cpBox, trench, trenchOuter: outer, pp };
+  LAYOUTS.set(data, plan); return plan;
 }
 
 /** the chamfered outer corners (R-72): clip a plan rectangle by the corner lines; null = nothing left */
@@ -523,6 +641,7 @@ function chamferClip(r: R4): P2[] | null {
  *                  its top) and the pipe posts' plates.
  */
 export function buildFoundationsArch(w: World): { notes: string[] } {
+  data = dataA as FD;   // Tower A's (Tower B's architectural concrete: the next round)
   const notes: string[] = [];
   const { G, enc, elevBox, cpBox, trenchOuter, pp } = layout();
   const top = FDN.slabTop, seat = 1.5 * IN, under = FDN.stoneTop;

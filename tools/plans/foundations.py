@@ -258,18 +258,26 @@ HV = lambda H, V: (REF - fi(H + '"'), REF - fi(V + '"'))
 # 8-AB4-4.1 Detail A, section C-C: the elevator pit for 703 / 704 / 803 (freight car 50): 8" walls, inside faces 116'-9" (west),
 # 107'-3" (east), 106'-4" (north), 97'-1" (south); floor top El 227'-0", its bottom El 225'-5 1/2" on the footing's concrete
 # (225'-5"); walls to the B6 slab, El 242'-0"; sump 1'-6" diameter to El 225'-10".
-(ex0, ez0) = HV("116'-9", "106'-4"); (ex1, ez1) = HV("107'-3", "97'-1")
-ELEVPIT = dict(inner=[ex0, ez0, ex1, ez1], wall=8 / 12, floor_top=227.0, floor_bottom=fi("225'-5 1/2\""), top=242.0,
-               sump=dict(x=(ex0 + ex1) / 2 + 2.0, z=(ez0 + ez1) / 2 - 1.0, r=0.75, bottom=fi("225'-10\"")),
-               src='8-AB4-4.1 detail A and section C-C: the elevator pit, Tower A (703 / 704 / 803); sump position ASSUMED (scaled)')
+(ex0, ez0) = HV("116'-9", "107'-0"); (ex1, ez1) = HV("107'-3", "97'-1")
+# v2.1.3 (detail A re-read): the north wall is 1'-2" (section F-F, 8-AB4-4.3; 107'-0" to 108'-2"), stepped in to 106'-4" from 109'-3" to the
+# east wall round 704 (its beam pocket); the south wall 1'-0" (section H-H, 97'-1" to 96'-1"); west and east 8"; the sump 1'-6"
+# diameter to El 225'-10", its centre scaled off detail A at 108'-5 3/4" / 103'-9 1/2".
+nx0, nz1 = HV("109'-3", "106'-4")
+sx, sz = HV("108'-5 3/4", "103'-9 1/2")
+ELEVPIT = dict(inner=[ex0, ez0, ex1, ez1], wall=8 / 12, walls=dict(N=fi("1'-2\""), S=1.0, W=8 / 12, E=8 / 12),
+               notch=[nx0, ez0, ex1, nz1], floor_top=227.0, floor_bottom=fi("225'-5 1/2\""), top=242.0,
+               sump=dict(x=sx, z=sz, r=0.75, bottom=fi("225'-10\"")),
+               src='8-AB4-4.1 detail A and section C-C, 8-AB4-4.3 sections D-D .. H-H: the elevator pit, Tower A (703 / 704 / 803)')
 
 # 8-AB4-3.1 / 3.2: the condensate pits: inside 12'-9" x 8'-10", walls 1'-0" (min.), floor 1'-0" (min.), 5'-7" deep from the slab's top
 # (floor El 236'-5"; R-72's pit bottom El 236'-4" is the rock's: the floor's bottom taken 1'-0" lower, El 235'-5"); trenches
 # 2'-2" inside, 2'-1" deep, 6" walls and floor (C-C) on the filter stone.  Positions: SCA-1 scaled (registered on the corner
 # columns, 12.45 px / ft on the 6082 px scan; checked against its dimensions 124'-7", 79'-7", 113'-4", 167'-7", 83'-3"): +- 0.3 ft.
 def cpit(x0, z0, trench_x, side, src):
+    # the sump (detail A): 2'-2" square, 1'-2" deep, in the corner away from the trench at the west face ("for location see Arch.
+    # Dwgs.": not on A-A-8 / A-AB-238; ASSUMED as detail A draws it); its floor 6" (ASSUMED)
     return dict(inner=[x0, z0, x0 + fi("12'-9\""), z0 + fi("8'-10\"")], wall=1.0, floor_top=242 - fi("5'-7\""), floor_t=1.0,
-                trench_x=trench_x, side=side, src=src)
+                trench_x=trench_x, side=side, sump=dict(a=fi("2'-2\""), depth=fi("1'-2\""), floor=0.5), src=src)
 CONDPITS = [cpit(7.47, -92.3, 12.7, 'S', 'SCA-1 detail 8-AB4-3A (north condensate pit), 8-AB4-3.1, 3.2'),
             cpit(-15.6, 81.6, -10.35, 'N', 'SCA-1 detail 8-AB4-3A (south condensate pit), 8-AB4-3.1, 3.2')]
 # trench centre lines (x, z), scaled from SCA-1 (the dimensions above where given)

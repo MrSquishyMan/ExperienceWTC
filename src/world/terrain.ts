@@ -20,7 +20,10 @@ export interface TerrainOpts {
   texel?: number;
 }
 
-interface Cut { x0: number; z0: number; x1: number; z1: number; y: number; src: string }
+interface Cut { x0: number; z0: number; x1: number; z1: number; y: number; src: string; general?: boolean }
+/** ground kept up to y inside polygons (v2.1.3, Tower B's east half over the PATH): the bathtub's and the general excavations' cuts
+ *  stop there, a pit or footing cut still goes down; cells the outline crosses keep their part inside as cut solids (exact) */
+interface Keep { polys: [number, number][][]; y: number; res: number; src: string; x0: number; z0: number; x1: number; z1: number }
 /** a polygonal excavation: the grid is refined to `res` over its extent; a cell any part of which (corners, centre) lies in a polygon is dug */
 interface PolyCut { polys: [number, number][][]; y: number; res: number; src: string; x0: number; z0: number; x1: number; z1: number; exact: boolean }
 
@@ -46,10 +49,17 @@ function segInRect(ax: number, az: number, bx: number, bz: number, x0: number, z
 export class Terrain {
   readonly cuts: Cut[] = [];
   readonly polyCuts: PolyCut[] = [];
+  readonly keeps: Keep[] = [];
   constructor(readonly o: TerrainOpts) {}
 
   /** a rectangular excavation down to y */
-  excavate(x0: number, z0: number, x1: number, z1: number, y: number, src: string): void { this.cuts.push({ x0, z0, x1, z1, y, src }); }
+  excavate(x0: number, z0: number, x1: number, z1: number, y: number, src: string, general = false): void { this.cuts.push({ x0, z0, x1, z1, y, src, general }); }
+
+  /** keep the ground up to y inside the polygons (general excavations do not reach in; pits do) */
+  keep(polys: [number, number][][], y: number, res: number, src: string): void {
+    const xs = polys.flat().map(p => p[0]), zs = polys.flat().map(p => p[1]);
+    this.keeps.push({ polys, y, res, src, x0: Math.min(...xs) - res, z0: Math.min(...zs) - res, x1: Math.max(...xs) + res, z1: Math.max(...zs) + res });
+  }
 
   /** a polygonal excavation down to y (several polygons: one cut) */
   /** exact: the cells the outline crosses are dug, and the ground outside the outline in each is built back as cut solids
@@ -69,11 +79,12 @@ export class Terrain {
   build(world: World, mats: { fill: string; rock: string }): number {
     const o = this.o;
     const fine = (a0: number, a1: number, res: number) => { const r: number[] = []; for (let v = Math.ceil(a0 / res) * res; v < a1; v += res) r.push(v); return r; };
-    const xs = this.lines(o.min[0], o.max[0], [...this.cuts.flatMap(c => [c.x0, c.x1]), ...this.polyCuts.flatMap(c => fine(c.x0, c.x1, c.res))]);
-    const zs = this.lines(o.min[1], o.max[1], [...this.cuts.flatMap(c => [c.z0, c.z1]), ...this.polyCuts.flatMap(c => fine(c.z0, c.z1, c.res))]);
+    const xs = this.lines(o.min[0], o.max[0], [...this.cuts.flatMap(c => [c.x0, c.x1]), ...this.polyCuts.flatMap(c => fine(c.x0, c.x1, c.res)), ...this.keeps.flatMap(c => fine(c.x0, c.x1, c.res))]);
+    const zs = this.lines(o.min[1], o.max[1], [...this.cuts.flatMap(c => [c.z0, c.z1]), ...this.polyCuts.flatMap(c => fine(c.z0, c.z1, c.res)), ...this.keeps.flatMap(c => fine(c.z0, c.z1, c.res))]);
     const nx = xs.length - 1, nz = zs.length - 1;
     const surf = new Float64Array(nx * nz), rock = new Float64Array(nx * nz);
     const rims: { i: number; j: number; c: PolyCut; top: number; rock: number }[] = [];
+    const keepRims: { i: number; j: number; k: Keep; bot: number; top: number }[] = [];
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = (xs[i] + xs[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2, k = j * nx + i;
       let s = o.grade(x, z);
@@ -88,6 +99,17 @@ export class Terrain {
           if (c.exact && (vin || ins.some(b => !b))) rims.push({ i, j, c, top: s, rock: o.rockTop(x, z) });
           s = c.y;
         }
+      }
+      // kept ground (Tower B's east half): inside, only the non-general rect cuts count
+      for (const kp of this.keeps) {
+        if (x < kp.x0 || x > kp.x1 || z < kp.z0 || z > kp.z1) continue;
+        let sk = Math.min(o.grade(x, z), kp.y);
+        for (const c of this.cuts) if (!c.general && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) sk = Math.min(sk, c.y);
+        const corners: [number, number][] = [[xs[i], zs[j]], [xs[i + 1], zs[j]], [xs[i], zs[j + 1]], [xs[i + 1], zs[j + 1]]];
+        const allIn = corners.every(([px, pz]) => kp.polys.some(P => inPoly(P, px, pz)));
+        const vin = kp.polys.some(P => P.some(([px, pz], q) => (px > xs[i] && px < xs[i + 1] && pz > zs[j] && pz < zs[j + 1]) || segInRect(px, pz, P[(q + 1) % P.length][0], P[(q + 1) % P.length][1], xs[i], zs[j], xs[i + 1], zs[j + 1])));
+        if (allIn && !vin) s = Math.max(s, sk);
+        else if (vin && sk > s + 1e-3 && !rims.some(r => r.i === i && r.j === j)) keepRims.push({ i, j, k: kp, bot: s, top: sk });
       }
       surf[k] = s; rock[k] = Math.min(o.rockTop(x, z), s);
     }
@@ -152,13 +174,30 @@ export class Terrain {
         });
       }
     }
+    // kept ground in the cells its outline crosses: the part inside, from the cell's surface up
+    for (const r of keepRims) {
+      const sq: P2[] = [[xs[r.i], zs[r.j]], [xs[r.i + 1], zs[r.j]], [xs[r.i + 1], zs[r.j + 1]], [xs[r.i], zs[r.j + 1]]];
+      for (const poly of insidePieces(r.k.polys, sq)) {
+        const put = (pl: P2[]): void => {
+          try { if (polyPlate(world, [0, (r.bot + r.top) / 2, 0], [1, 0, 0], [0, 0, 1], pl, r.top - r.bot, { mat: mats.rock, src: `${o.src}; ${r.k.src} (its edge, exact)`, tag: 'terrain:rock', faces: FACE.NZ, texel: o.texel ?? 1 })) n++; }
+          catch { const xm = (Math.min(...pl.map(p => p[0])) + Math.max(...pl.map(p => p[0]))) / 2; put(clip2(pl, [1, 0], xm)); put(clip2(pl, [-1, 0], -xm)); }
+        };
+        put(poly);
+      }
+    }
     return n;
   }
 }
 
+/** the part of a square inside any polygon, as convex pieces (the complement of outsidePieces) */
+function insidePieces(polys: [number, number][][], sq: P2[]): P2[][] {
+  const out = outsidePieces(polys, sq, true);
+  return out;
+}
+
 /** the part of a square outside every polygon, as convex pieces: the square is split along the lines of every polygon edge that
  *  crosses it (each piece is then wholly in or out) and the pieces whose centre lies outside every polygon are kept */
-function outsidePieces(polys: [number, number][][], sq: P2[]): P2[][] {
+function outsidePieces(polys: [number, number][][], sq: P2[], inside = false): P2[][] {
   const x0 = sq[0][0], x1 = sq[2][0], z0 = sq[0][1], z1 = sq[2][1];
   const crosses = (a: number[], b: number[]) => {   // segment a-b meets the square's inside (Liang-Barsky)
     let t0 = 0, t1 = 1; const dx = b[0] - a[0], dz = b[1] - a[1];
@@ -178,6 +217,6 @@ function outsidePieces(polys: [number, number][][], sq: P2[]): P2[][] {
   }
   return pieces.filter(pl => {
     const cx = pl.reduce((s, p) => s + p[0], 0) / pl.length, cz = pl.reduce((s, p) => s + p[1], 0) / pl.length;
-    return !polys.some(P => inPoly(P, cx, cz));
+    return polys.some(P => inPoly(P, cx, cz)) === inside;
   });
 }

@@ -157,7 +157,7 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
       if (pl.p[1] < sp[1] - 0.05 && Math.hypot(pl.p[0] - s.c[0], pl.p[2] - s.c[2]) < 0.05) { sank++; ex ||= s.tag; }
     }
     check('site: the body lands on what it falls onto (a sample of solids\' tops)', sank === 0 && drops > 100, `${drops} drops${sank ? `, ${sank} sank through, e.g. ${ex}` : ''}`);
-    const floorY = -61, walkers = ss.filter(s => { if (s.tag.startsWith('terrain')) return false; const b = solidAABB(s); return b.min[1] < floorY + 4 && b.max[1] > floorY + 2.5 && b.min[1] > floorY - 3; });
+    const floorY = -61, walkers = ss.filter(s => { if (s.tag.startsWith('terrain')) return false; const b = solidAABB(s); return b.min[1] < floorY + 1.5 && b.max[1] > floorY + 2.5 && b.min[1] > floorY - 3; });   // standing on the bathtub floor (v2.1.3: not Tower B's raised east half)
     (inp as unknown as { keys: Set<string> }).keys.add('KeyW');
     let walks = 0, through = 0; ex = '';
     for (let i = 0; i < walkers.length; i += Math.max(1, Math.floor(walkers.length / 60))) {

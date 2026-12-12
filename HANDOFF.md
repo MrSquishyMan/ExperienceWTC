@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.2 (2026-12-12; conversation v2.1 — the foundations; Tower A's wrapped up)  ·  **Next:** v2.1.3 — Tower B's foundations (R-74, Tower A's schedules assumed; the user, v2.1)
+**Last version:** v2.1.3 (2026-12-12; conversation v2.1 — the foundations; Tower B's structural foundations, part 1 of 2)  ·  **Next:** v2.1.4 — Tower B part 2: the FE50 pit, condensate pit and trenches, the east wall footings, pipe-post piers, the architectural concrete
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -553,14 +553,42 @@ detail; is the filter stone really feet thick (some could be backfill); wrap up 
   layer was only not drawn, so the foundations under a hidden slab stayed dark.
 - Site: about 136,000 solids, light atlas 4096 x 4480 at 1 ft; load in headless QA about 66 s.
 
+### 6ad. Tower B's structural foundations, part 1; Tower A's sumps (v2.1.3)
+
+The user on v2.1.2: add the elevator pit's sump and the condensate pits' small sumps; begin Tower B, in two parts if needed. Tower B's
+east half sits higher over the PATH tube, its floor was ballast and the plans are not always right: build everything except the
+backfill, filter stone and final slab east of the core's mini retaining wall. The FE50 pit and the condensate pit differ from Tower
+A's ("be vigilant"). Done in two rounds: v2.1.3 structure, v2.1.4 the pits, trenches, east footings, piers and the architectural layer.
+- **Tower A sumps:** the elevator pit's sump (8-AB4-4.1: 1'-6" round, bottom El 225'-10", at H 108'-5¾" V 103'-9½"); the pit's
+  walls re-read per side (N 1'-2", S 1'-0", W / E 8", the notch round 704 to V 106'-4"); each condensate pit's 2'-2" square sump,
+  1'-2" deep with a 6" floor, at the west wall (8-AB4-3.1).
+- **The quarter turn (`src/world/frame.ts`):** Tower B is built in Tower A's frame and turned a quarter: world = (CX + zA, y, CZ − xA)
+  (`quarterTurn`, `framedWorld`, `framedTerrain`). Axis-aligned boxes stay boxes (faces remapped); the rest get rotated axes. The
+  same `buildFoundations(w, ter, 'B')` builds both towers from `data/tower_b/foundations.json` (`tools/plans/foundations_b.py`).
+- **R-74 read by registration** (about 25 px / ft on 7 columns): every footing outline and bottom, the core trusses' post pits; Tower
+  A's footings, grillages, plates and anchors reused by column id (the user: assume Tower A for Tower 2), re-centred. Where R-74's
+  pit is too shallow for the footing it is deepened (notes in the build). 70 pits (84 footings), 24 grillages, 131 plates, 119 anchor
+  groups. The 11 truss-carried perimeter columns have no footing; the 507 / 707 / 806 / 1007 posts stand on 6" plates (ASSUMED size:
+  the post + 8" all round, 3" grout).
+- **Strip footing:** R-74's bottom elevations by stretch (26 pieces; gaps at the truss-carried columns), the four corners chamfered.
+- **The east half (PATH):** the rock is kept at El 243 east of the wall (`terrain.keep`; R-74 shows 241 / 242'-8" / 243 there; 243
+  used). **The mini retaining wall** (8-AB4-6.1 A-A, the pilaster wall): 8" to El 246'-6" on a 3'-0" x 8" footing (top El 241'-6"),
+  its east face 3'-3" east of the 800 row (R-74) and angled out to the perimeter (A-B-8, scaled). Backfill and filter stone only west
+  of it.
+- **Not built yet (v2.1.4):** the FE50 pit (8-AB4-4.2 / 4.3: floor El 242, walls to El 253, no sump shown), the condensate pit (R-74,
+  NW: 14'-9" x 10'-10", bottom El 235'-5"), the trench network, the east wall footings (R-74's hatched bands), the pipe-post piers, the
+  encasements (east to El 245), casings, grade beam (8-AB4-2.4 F-F: El 243'-6" with an upstand to 246 on the east) and the west slab.
+  Tower B's rock anchors wait for R-75 (not in hand). 1308's footing is drawn turned 18°30' (built square).
+
 ---
 
 ## 7. Queue
 
-**This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2). Next: Tower B
-from R-74 with Tower A's schedules assumed, keeping Book 3's base tops (602B El 243.50 etc.); its encasements per 8-AB4-2.4 – 2.7
-(grade beam at El 243'-6", slab El 245 over the PATH side). Open with the user: grillage 801 (24I90 vs H), the filter stone split.
-Tower A left out: the mechanical pads (schematic), curbs, the elevator pit's sump, R-72's porous-pipe drainage trenches.
+**This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2, sumps v2.1.3). Tower B's
+structure is half done (v2.1.3, §6ad); next v2.1.4: the FE50 pit, the condensate pit and trenches, the east wall footings, the
+pipe-post piers, then its encasements per 8-AB4-2.4 – 2.7 (grade beam at El 243'-6", slab El 245 over the PATH side), nothing east of
+the mini wall but steel and concrete. Open with the user: grillage 801 (24I90 vs H); R-75 (Tower B anchors). Curbs and MER pads wait
+for the MER (the user). Tower A left out: R-72's porous-pipe drainage trenches.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
 1. **Benchmark taken on v2.0.35** (docs/benchmarks/2026-12-11_m5pro_v2.0.35.md; read and acted on in v2.0.36). Still to check: the GPU
@@ -659,3 +687,7 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.1.2 (2026-12-12):** Tower A wrapped up (§6ac): grillage spacing corrected and their bolts / spacers / washers / nuts; scanned
   concrete; backfill under 6" of filter stone; elevator pit, condensate pits, trenches, pipe-post piers, rock anchors; the encasements,
   casings, grade beam and B6 slab as architectural; hidden layers left out of the level (light and collision).
+- **v2.1.3 (2026-12-12):** Tower A's elevator-pit sump and the condensate pits' sumps; the elevator pit's walls per side. Tower B's
+  structural foundations, part 1 (§6ad): built in Tower A's frame turned a quarter (`src/world/frame.ts`); R-74's pits and strip, Tower
+  A's footings / grillages / plates / anchors by column id, post plates; the east half's rock kept at El 243 behind the mini retaining
+  wall (8-AB4-6.1 A-A), fill and filter stone only west of it. Offline 19/19, browser QA 23/23.
