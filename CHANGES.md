@@ -14,14 +14,17 @@ engine with a menu, settings, diagnostics and a benchmark.
 
 ### Where it stands at the end
 
-- **Site:** the slurry wall (the bathtub) from the user's `242.dxf`, the excavation cut to its inside face, mitred at its corners.
+- **Site:** the slurry wall (the bathtub) from the user's `242.dxf`, the excavation cut to its inside face, mitred at its corners;
+  the ground carried to the horizon through the morning's haze; steel, slurry wall, bedrock and fill in scanned materials.
 - **Both towers, El 240'-8" – 418'-11½" (the Floor 9 splice):** every perimeter column, core column and interior column plate
   by plate; the exterior wall below the trees (struts, cross bracing, spandrels, corners; Tower B's PATH trusses); the El 318 – 363
   wall with the Floor 2 and El 350 spandrels; the steel trees (bow ties, columns, tridents, the Floor 7 band, the Floor 9 band and
   stubs, the corner panels); the core to El 417.
 - **Not yet built:** floors (slabs, floor trusses and their seats), foundations under the column bases, Tower A's B6 – Floor 1 floors
   and walls (built in v2.0.2 – 8, then removed by the user's call to redo them), everything above Floor 9.
-- **Playable build:** `release/WTC1.html`, committed every round and sent in the chat; opens from disk in Chrome / Edge.
+- **Playable build:** `release/WTC1.html`, committed every round and sent in the chat; opens from disk in Chrome / Edge, and is
+  published at https://mrsquishyman.github.io/ExperienceWTC/ on every push. Menus with the user's own cover photo, settings,
+  sounds, a 4K screenshot key (P), full collision, diagnostics and a benchmark.
 
 ### Added
 
@@ -143,6 +146,8 @@ engine with a menu, settings, diagnostics and a benchmark.
 - **Rendering, next step of the plan:** settle by measured variance, the final denoise when settled, caching the light prep;
   materials (step 5) started with the four site scans: non-repeating sampling if their tiling shows, then each new material
   scanned or measured as it is built.
+- **To check with the user:** the bow ties once the light settles, the far ground's seam, the slurry wall's dirt, the collision's
+  feel; the cover may be retaken with P now that the horizon is in (HANDOFF §7, 7 - 8).
 
 ### Open assumptions
 

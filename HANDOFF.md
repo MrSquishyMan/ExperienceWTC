@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.0.1 (process + infrastructure: renderer, traced light engine, builders, world)  ·  **Current session:** v2.0 — North Tower B6 & B5 (Zone Sub-thru-7)  ·  **Next:** v2.0.2, B6 / B5 Structural (first true release)
+**Last version:** v2.0.41 (2026-12-11; conversation v2.0 closed, summarized at the top of `CHANGES.md`)  ·  **Next:** v2.1 — the foundations, then the rest of the towers' structure (the user's work load, v2.0.26); first round v2.1.1
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -27,7 +27,7 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 - **Language:** TypeScript, strict (`npm run check`).
 - **Renderer:** three.js r187 `WebGPURenderer` (TSL node materials); falls back to WebGL2 by itself where WebGPU is missing.
 - **Light:** traced, our own engine (`src/light/`): WebGPU compute on the renderer's own device; the same algorithm on worker threads for WebGL2.
-- **Build:** esbuild → **one self-contained HTML file** (`npm run build` → `dist/wtc_v<version>.html`, ~0.9 MB). Workers are inlined.
+- **Build:** esbuild → **one self-contained HTML file** (`npm run build` → `dist/wtc_v<version>.html`, 7.8 MB with the scanned materials and the cover). Workers, the scans (`assets/scans`) and the cover (`assets/cover`) are inlined.
 - **QA:** `python3 qa/run.py` (Playwright + headless Chrome; WebGPU in software via SwiftShader). Claude's machine has no graphics card:
   - headless Chrome **cannot present a WebGPU canvas** there (the GPU process dies on the swap chain). QA therefore runs WebGPU with `?offscreen`
     and takes its pictures with `__WTC.snapshot()`: the view rendered into a target and passed through three's own output transform (AgX, sRGB).
@@ -524,7 +524,13 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 6. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine
    runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site
    (the full browser QA about 35 minutes).
-7. *(done v2.0.39)* the cover: the user's P photo (`assets/cover/cover.webp`, 3840 x 2026, WebP q80, 0.75 MB).
+7. *(done v2.0.39)* the cover: the user's P photo (`assets/cover/cover.webp`, 3840 x 2026, WebP q80, 0.75 MB). It predates the
+   horizon and the tan slurry wall (v2.0.41): the user may retake it with P.
+8. **To look at with the user (v2.0.40 - 41):** the bow ties' per-chord shading once the light has settled (unseen here: QA renders are
+   early); the colour step, if any, where the far ground meets the modelled ground; the slurry wall's dirt (amount 0.9) and tone;
+   the new collision's feel (steep braces push the body off). The user's benchmarks: the desktop (2026-12-11, v2.0.35) and the M5 Pro
+   Mac; no benchmark taken since v2.0.36.
+9. **Build size:** 7.8 MB in one HTML; when the scans and photos grow, load them as files from the Pages site instead of inlining.
 
 ---
 
