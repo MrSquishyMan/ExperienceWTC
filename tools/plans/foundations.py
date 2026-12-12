@@ -45,58 +45,97 @@ SHAPES = {
 }
 
 # ------------------------------------------------------------------ grillages (SA-151, SA-152)
-# Each grillage: the base plate 'A' on the upper tier (its beams run east-west, x: length L3, spread out-to-out over L4 in z), the
-# upper tier on the lower (its beams run north-south, z: length L2, spread over L1 in x).  Base PL: x-width x T x z-length (the
-# schedule's 'A' = L6 wide x T x L5 long).  Section A-A is the x section, B-B the z section (SA-151 / 152).
+# Each grillage: the base plate 'A' on the upper tier (its beams run east-west, x: length L3, spread over z), the upper tier on the
+# lower (its beams run north-south, z: length L2, spread over x).  Base PL: x-width x T x z-length (the schedule's 'A' = L6 wide x T
+# x L5 long).  Section A-A is the x section, B-B the z section (SA-151 / 152).
+# v2.1.2 (the user: bolts and spacers missing, some spacing off): the sections dimension the LOWER tier out to out ("beams eq.
+# spaced", the dimension to the flange tips: SA-151 A-A 11'-2", the 502 group's L1 ...) and the UPPER tier centre to centre of its
+# outer beams (SA-151 B-B 8'-6", the 502 group's 7'-6", the 503 / 601 groups' L4, 504's 6'-1", 702's 3'-11"): checked by the pipe
+# spacers, whose lengths are the clear distances between webs (501 lower: 8 x (1'-2 1/2" + 3/4") = 10'-2" = 11'-2" - bf; upper
+# 7 x (1'-1 3/4" + 13/16") = 8'-6").  v2.1.1 had taken the upper dimension as out to out (and the 502 group's L4, the lower bolts'
+# length, for the upper tier's spread).
+# Bolts: 1" A307 through the webs of a whole tier, hex head and nut, a washer each side, 1 1/4" standard pipe spacers between the
+# webs; rows (inches from the beam's bottom) and positions along the beam (inches from the grillage's centre) from the sections.
 G = {}
-def grill(cols, lower, n_lo, L1, L2, upper, n_up, L3, L4, plate, H, src, stiff=0):
+def rows(d, n=2):
+    return [6.25, 18.25, 30.25] if n == 3 else [6.0, d - 6.0]
+def ends(L, n, e=6.0):
+    """n bolt positions along a beam of length L (ft): 6" from each end, equal spaces between (inches from the centre)"""
+    a = L * 12 / 2 - e
+    return [-a + 2 * a * i / (n - 1) for i in range(n)]
+def grill(cols, lower, n_lo, L1, L2, upper, n_up, L3, C4, plate, H, src, lo_bolt, up_bolt, stiff=0):
+    """L1 the lower tier out to out, C4 the upper tier's outer beams centre to centre; *_bolt = (length ft, spacer ft listed, cols in, rows in)"""
     pw, pt, pl = plate
+    lo, up = SHAPES[lower], SHAPES[upper]
+    lo_pitch = (L1 * 12 - lo['bf']) / (n_lo - 1); up_pitch = C4 * 12 / (n_up - 1)
     for c in cols:
-        G[c] = dict(lower=dict(shape=lower, n=n_lo, span=L1, len=L2), upper=dict(shape=upper, n=n_up, span=L4, len=L3),
+        G[c] = dict(lower=dict(shape=lower, n=n_lo, span=L1, len=L2, pitch=lo_pitch / 12,
+                               bolt=dict(L=lo_bolt[0], spacer_listed=lo_bolt[1], spacer=(lo_pitch - lo['tw']) / 12, cols=lo_bolt[2], rows=lo_bolt[3])),
+                    upper=dict(shape=upper, n=n_up, span=(C4 * 12 + up['bf']) / 12, len=L3, pitch=up_pitch / 12,
+                               bolt=dict(L=up_bolt[0], spacer_listed=up_bolt[1], spacer=(up_pitch - up['tw']) / 12, cols=up_bolt[2], rows=up_bolt[3])),
                     plate=dict(sx=pw / 12, t=pt, sz=pl), H=H, stiff=stiff, src=src)
+F = lambda s: fi(s + '"')   # F("7'-6") = 7.5
 
-# SA-151: 501, 508, 1001, 1008 (plan, sections A-A / B-B, detail B)
-grill(['501', '508', '1001', '1008'], '36WF182', 9, fi("11'-2\""), fi("15'-3\""), '36WF194', 8, fi("10'-10\""), fi("8'-6\""),
-      (66, 11, fi("8'-10\"")), fi("7'-1\""), 'SA-151 grillage for columns 501, 508, 1001 & 1008', stiff=9)
-# SA-151: 502, 1003, 1006, 1007 (schedule L1 .. L6; upper 10-24I120 in L4; lower 11-24I105.9, 1003: 12-24I120)
-for c, L1, L2, L3, L4 in [('1003', "9'-11\"", "13'-1\"", "9'-7\"", "9'-5 1/2\""), ('1006', "9'-11\"", "12'-5\"", "9'-7\"", "9'-5 1/2\""),
-                          ('1007', "9'-10\"", "12'-4\"", "9'-6\"", "9'-4 1/2\""), ('502', "9'-10\"", "12'-4\"", "9'-6\"", "9'-4 1/2\"")]:
+# SA-151: 501, 508, 1001, 1008 (plan, sections A-A / B-B, detail B).  Bolts: lower 10'-4 1/2" with 8 spacers 1'-2 1/2", 6" from the
+# ends and 3 spaces @ 4'-9"; upper 8'-8 1/2" (v2.1.1 read 8'-6 1/2": too short for 8'-6" + a web + washers + nut) with 7 spacers
+# 1'-1 3/4", at 2'-6 1/2", 3'-9 3/4", 2'-6 1/2" (between the stiffeners); three rows 6 1/4", 1'-0", 1'-0" in both tiers.
+grill(['501', '508', '1001', '1008'], '36WF182', 9, F("11'-2"), F("15'-3"), '36WF194', 8, F("10'-10"), F("8'-6"),
+      (66, 11, F("8'-10")), F("7'-1"), 'SA-151 grillage for columns 501, 508, 1001 & 1008',
+      (F("10'-4 1/2"), F("1'-2 1/2"), ends(F("15'-3"), 4), rows(36, 3)),
+      (F("8'-8 1/2"), F("1'-1 3/4"), [-53.375, -22.875, 22.875, 53.375], rows(36, 3)), stiff=9)
+# SA-151: 502, 1003, 1006, 1007 (schedule L1 .. L6: L1 the lower tier out to out, L2 its length, L3 the upper tier's length, L4 / L5
+# the lower bolts' length and spacers (section B-B's note); L6 not identified on the sections).  Upper 10-24I120, 7'-6" centre to
+# centre (B-B), bolts 7'-8 1/2", spacers 0'-9 3/16"; lower 11-24I105.9, 1003: 12-24I120.  Rows 6", 1'-0"; upper bolts at the centre
+# and 6" from the ends, lower 6" from the ends and 3 equal spaces.
+for c, L1, L2, L3, L4, L5 in [('1003', "9'-11", "13'-1", "9'-7", "9'-5 1/2", "0'-9 5/16"), ('1006', "9'-11", "12'-5", "9'-7", "9'-5 1/2", "0'-10 1/2"),
+                              ('1007', "9'-10", "12'-4", "9'-6", "9'-4 1/2", "0'-10 3/8"), ('502', "9'-10", "12'-4", "9'-6", "9'-4 1/2", "0'-10 3/8")]:
     lo, n = ('24I120', 12) if c == '1003' else ('24I105.9', 11)
-    grill([c], lo, n, fi(L1), fi(L2), '24I120', 10, fi(L3), fi(L4), (66, 10.5, fi("7'-9\"")), fi("4'-10 1/2\""),
-          f'SA-151 grillage for columns 502, 1003, 1006 & 1007 (schedule, {c})')
-# SA-151: 503, 505, 506, 507, 1002, 1004, 1005 (schedule; upper 9-Beam B in L4, lower 10-Beam E in L1)
-for c, L1, L2, L3, L4, H, A, B, E in [
-        ('505', "7'-8\"", "10'-7\"", "7'-5\"", "6'-3\"", "3'-11 3/4\"", (49, 7.75, "6'-6\""), '20I85', '20I85'),
-        ('503', "9'-6\"", "11'-11\"", "9'-2\"", "7'-0\"", "4'-9 7/8\"", (62, 9.5, "7'-3\""), '24I120', '24I120'),
-        ('506', "9'-7\"", "12'-2\"", "9'-3\"", "7'-0\"", "4'-10\"", (62, 10, "7'-3\""), '24I120', '24I120'),
-        ('507', "9'-7\"", "12'-2\"", "9'-3\"", "7'-0\"", "4'-10\"", (62, 10, "7'-3\""), '24I120', '24I120'),
-        ('1002', "9'-7\"", "12'-2\"", "9'-3\"", "7'-0\"", "4'-10\"", (62, 10, "7'-3\""), '24I120', '24I120'),
-        ('1004', "7'-8\"", "10'-3\"", "7'-5\"", "6'-3\"", "3'-11 3/4\"", (49, 7.75, "6'-6\""), '20I85', '20I85'),
-        ('1005', "7'-8\"", "10'-3\"", "7'-5\"", "6'-3\"", "3'-11 3/4\"", (49, 7.75, "6'-6\""), '20I85', '20I85')]:
-    grill([c], E, 10, fi(L1), fi(L2), B, 9, fi(L3), fi(L4), (A[0], A[1], fi(A[2])), fi(H),
-          f'SA-151 grillage for columns 503, 505, 506, 507, 1002, 1004 & 1005 (schedule, {c})')
-# SA-152: 504 (plan, sections)
-grill(['504'], '20I85', 9, fi("7'-4\""), fi("9'-8\""), '20I75', 9, fi("7'-4\""), fi("6'-1\""), (48, 7, fi("6'-4\"")), fi("3'-11\""),
-      'SA-152 grillage for column 504 (upper tier 7\'-4" long, ASSUMED = L1, as the 601 group\'s L3 ~ L1)')
-# SA-152: 601, 608, 701, 708, 801, 807, 901, 908 (schedule; upper 7-20I95 in L4, lower 9-Beam E in L1)
+    grill([c], lo, n, F(L1), F(L2), '24I120', 10, F(L3), F("7'-6"), (66, 10.5, F("7'-9")), F("4'-10 1/2"),
+          f'SA-151 grillage for columns 502, 1003, 1006 & 1007 (schedule, {c})',
+          (F(L4), F(L5), ends(F(L2), 4), rows(24)), (F("7'-8 1/2"), F("0'-9 3/16"), ends(F(L3), 3), rows(24)))
+# SA-151: 503, 505, 506, 507, 1002, 1004, 1005 (schedule L1 .. L12; upper 9-Beam B, L4 centre to centre; lower 10-Beam E in L1;
+# L7 / L8 the second bolt row below the first (6" from the top) in the lower / upper tier; L9 / L10 the upper bolts and spacers,
+# L11 / L12 the lower).  Upper bolts at the centre and 6" from the ends; lower 6" from the ends and 3 equal spaces.
+for c, L1, L2, L3, L4, H, A, B, E, L9, L10, L11, L12 in [
+        ('505', "7'-8", "10'-7", "7'-5", "6'-3", "3'-11 3/4", (49, 7.75, "6'-6"), '20I85', '20I85', "6'-5 1/2", "0'-8 1/2", "7'-2 1/2", "0'-8 3/4"),
+        ('503', "9'-6", "11'-11", "9'-2", "7'-0", "4'-9 7/8", (62, 9.5, "7'-3"), '24I120', '24I120', "7'-2 1/2", "0'-9 9/16", "9'-0 1/2", "0'-10 9/16"),
+        ('506', "9'-7", "12'-2", "9'-3", "7'-0", "4'-10", (62, 10, "7'-3"), '24I120', '24I120', "7'-2 1/2", "0'-9 9/16", "9'-1 1/2", "0'-11 1/16"),
+        ('507', "9'-7", "12'-2", "9'-3", "7'-0", "4'-10", (62, 10, "7'-3"), '24I120', '24I120', "7'-2 1/2", "0'-9 9/16", "9'-1 1/2", "0'-11 1/16"),
+        ('1002', "9'-7", "12'-2", "9'-3", "7'-0", "4'-10", (62, 10, "7'-3"), '24I120', '24I120', "7'-2 1/2", "0'-9 9/16", "9'-1 1/2", "0'-11 1/16"),
+        ('1004', "7'-8", "10'-3", "7'-5", "6'-3", "3'-11 3/4", (49, 7.75, "6'-6"), '20I85', '20I85', "6'-5 1/2", "0'-8 1/2", "7'-2 1/2", "0'-8 3/4"),
+        ('1005', "7'-8", "10'-3", "7'-5", "6'-3", "3'-11 3/4", (49, 7.75, "6'-6"), '20I85', '20I85', "6'-5 1/2", "0'-8 1/2", "7'-2 1/2", "0'-8 3/4")]:
+    grill([c], E, 10, F(L1), F(L2), B, 9, F(L3), F(L4), (A[0], A[1], F(A[2])), F(H),
+          f'SA-151 grillage for columns 503, 505, 506, 507, 1002, 1004 & 1005 (schedule, {c})',
+          (F(L11), F(L12), ends(F(L2), 4), rows(SHAPES[E]['d'])), (F(L9), F(L10), ends(F(L3), 3), rows(SHAPES[B]['d'])))
+# SA-152: 504 (plan, sections).  Upper 9-20I75 6'-1" centre to centre, bolts 6'-3 1/2" with 8 spacers 0'-8 1/2"; lower 9-20I85
+# 7'-4" out to out, bolts 7'-0" with 8 spacers 0'-9 7/16"; three bolts per row (6" from the ends and the centre), rows 6", 8".
+grill(['504'], '20I85', 9, F("7'-4"), F("9'-8"), '20I75', 9, F("7'-4"), F("6'-1"), (48, 7, F("6'-4")), F("3'-11"),
+      'SA-152 grillage for column 504 (upper tier 7\'-4" long, ASSUMED = L1, as the 601 group\'s L3 ~ L1)',
+      (F("7'-0"), F("0'-9 7/16"), ends(F("9'-8"), 3), rows(20)), (F("6'-3 1/2"), F("0'-8 1/2"), ends(F("7'-4"), 3), rows(20)))
+# SA-152: 601, 608, 701, 708, 801, 807, 901, 908 (schedule; upper 7-20I95, L4 centre to centre; lower 9-Beam E in L1; L7 / L8 the
+# upper bolts and spacers, L9 / L10 the lower; three bolts per row, 6" from the ends and the centre)
 #   H - T = 3'-4" on every row that can be read (601 3'-10 3/4" - 6 3/4", 701 3'-11 1/4" - 7 1/4", 801 3'-11 3/4" - 7 3/4" ...):
 #   807's plate thickness (unreadable) = H 3'-11 1/2" - 3'-4" = 7 1/2"; 908's H (unreadable) = 3'-4" + its 5" plate = 3'-9" (derived, v2.1)
-for c, L1, L2, L3, L4, L5, L6, H, A, E in [
-        ('601', "6'-9\"", "9'-4\"", "6'-6\"", "4'-8\"", "4'-11\"", "3'-1\"", "3'-10 3/4\"", (37, 6.75, "4'-11\""), '20I85'),
-        ('608', "7'-0\"", "8'-8\"", "6'-9\"", "4'-8\"", "4'-11\"", "3'-1\"", "3'-10 1/2\"", (37, 6.5, "4'-11\""), '20I75'),
-        ('701', "7'-3\"", "9'-0\"", "7'-0\"", "4'-9\"", "5'-0\"", "3'-6\"", "3'-11 1/4\"", (42, 7.25, "5'-0\""), '20I85'),
-        ('708', "7'-2\"", "9'-4\"", "6'-11\"", "4'-8\"", "4'-11\"", "3'-6\"", "3'-11 1/2\"", (42, 7.5, "4'-11\""), '20I85'),
-        ('801', "7'-2\"", "9'-5\"", "6'-11\"", "4'-9\"", "5'-0\"", "3'-7\"", "3'-11 3/4\"", (43, 7.75, "5'-0\""), '24I90'),
-        ('807', "7'-3\"", "9'-2\"", "7'-0\"", "4'-9\"", "5'-0\"", "3'-7\"", "3'-11 1/2\"", (43, 7.5, "5'-0\""), '20I85'),
-        ('901', "7'-0\"", "8'-2\"", "6'-9\"", "4'-8\"", "4'-11\"", "3'-0\"", "3'-10 1/4\"", (36, 6.25, "4'-11\""), '20I65.4'),
-        ('908', "7'-0\"", "7'-0\"", "6'-9\"", "4'-8\"", "4'-11\"", "2'-8\"", "3'-9\"", (32, 5, "4'-11\""), '20I65.4')]:
+for c, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, H, A, E in [
+        ('601', "6'-9", "9'-4", "6'-6", "4'-8", "4'-11", "3'-1", "4'-10 1/2", "0'-8 1/2", "6'-4 1/2", "0'-8 9/16", "3'-10 3/4", (37, 6.75, "4'-11"), '20I85'),
+        ('608', "7'-0", "8'-8", "6'-9", "4'-8", "4'-11", "3'-1", "4'-10 1/2", "0'-8 1/2", "6'-8", "0'-9 1/16", "3'-10 1/2", (37, 6.5, "4'-11"), '20I75'),
+        ('701', "7'-3", "9'-0", "7'-0", "4'-9", "5'-0", "3'-6", "4'-11 1/2", "0'-8 11/16", "6'-10 1/2", "0'-9 5/16", "3'-11 1/4", (42, 7.25, "5'-0"), '20I85'),
+        ('708', "7'-2", "9'-4", "6'-11", "4'-8", "4'-11", "3'-6", "4'-10 1/2", "0'-8 1/2", "6'-9 1/2", "0'-9 3/16", "3'-11 1/2", (42, 7.5, "4'-11"), '20I85'),
+        ('801', "7'-2", "9'-5", "6'-11", "4'-9", "5'-0", "3'-7", "4'-11 1/2", "0'-8 11/16", "6'-9 1/2", "0'-9 3/16", "3'-11 3/4", (43, 7.75, "5'-0"), '24I90'),
+        ('807', "7'-3", "9'-2", "7'-0", "4'-9", "5'-0", "3'-7", "4'-11 1/2", "0'-8 11/16", "6'-10 1/2", "0'-9 5/16", "3'-11 1/2", (43, 7.5, "5'-0"), '20I85'),
+        ('901', "7'-0", "8'-2", "6'-9", "4'-8", "4'-11", "3'-0", "4'-10 1/2", "0'-8 1/2", "6'-8", "0'-9 3/16", "3'-10 1/4", (36, 6.25, "4'-11"), '20I65.4'),
+        ('908', "7'-0", "7'-0", "6'-9", "4'-8", "4'-11", "2'-8", "4'-10 1/2", "0'-8 1/2", "6'-8", "0'-9 3/16", "3'-9", (32, 5, "4'-11"), '20I65.4')]:
     # the base plate 'A' is L6 wide (x) x T x L5 long (z) (section A-A: L6 across, B-B: L5 along)
-    grill([c], E, 9, fi(L1), fi(L2), '20I95', 7, fi(L3), fi(L4), (fi(L6) * 12, A[1], fi(L5)), fi(H),
+    grill([c], E, 9, F(L1), F(L2), '20I95', 7, F(L3), F(L4), (F(L6) * 12, A[1], F(L5)), F(H),
           f'SA-152 grillage for columns 601, 608, 701, 708, 801, 807, 901 & 908 (schedule, {c})'
-          + ('; base PL thickness 7 1/2" derived (H - 3\'-4")' if c == '807' else '') + ('; H 3\'-9" derived (3\'-4" + T)' if c == '908' else ''))
-# SA-152: 702, 707, 802, 806 (plan, sections; the upper tier 6-20I95 as section B-B's revision, the plan's 6-24I superseded)
-grill(['702', '707', '802', '806'], '20I85', 9, fi("7'-3\""), fi("8'-6\""), '20I95', 6, fi("7'-0\""), fi("3'-11\""),
-      (48, 6.75, fi("4'-2\"")), fi("3'-10 1/2\""), 'SA-152 grillage for columns 702, 707, 802 & 806 (upper tier 6-20I95, section B-B revision)')
+          + ('; base PL thickness 7 1/2" derived (H - 3\'-4")' if c == '807' else '') + ('; H 3\'-9" derived (3\'-4" + T)' if c == '908' else ''),
+          (F(L9), F(L10), ends(F(L2), 3), rows(SHAPES[E]['d'])), (F(L7), F(L8), ends(F(L3), 3), rows(20)))
+# SA-152: 702, 707, 802, 806 (plan, sections; the upper tier 6-20I95 as section B-B's revision, the plan's 6-24I superseded).
+# Upper 3'-11" centre to centre, bolts 4'-1 1/2" with 5 spacers 0'-8 9/16" (the note's "3 9/16" is 8 9/16": 5 x (8 9/16" + 13/16")
+# = 3'-10 7/8"); lower 7'-3" out to out, bolts 6'-10 1/2" with 8 spacers 0'-9 5/16"; three bolts per row.
+grill(['702', '707', '802', '806'], '20I85', 9, F("7'-3"), F("8'-6"), '20I95', 6, F("7'-0"), F("3'-11"),
+      (48, 6.75, F("4'-2")), F("3'-10 1/2"), 'SA-152 grillage for columns 702, 707, 802 & 806 (upper tier 6-20I95, section B-B revision)',
+      (F("6'-10 1/2"), F("0'-9 5/16"), ends(F("8'-6"), 3), rows(20)), (F("4'-1 1/2"), F("0'-8 9/16"), ends(F("7'-0"), 3), rows(20)))
 
 # ------------------------------------------------------------------ base plates (SA-152), inches: T, A, B
 # Exterior: A across the wall (the plan's 'Exterior columns reference line' runs along B), B along it; holes 4" in from the edges.
@@ -210,6 +249,53 @@ def top_strip(x0, z0, x1, z1):
     return 239 + 8 / 12
 
 
+
+# ------------------------------------------------------------------ v2.1.3: pits, trenches, rock anchors, pipe-post piers
+# Frame of the Book 8 / SCA-1 plan dimensions: "H" measured west from the east column line, "V" north from the south one
+# (x = REF - H, z = REF - V): 703's casing 116'-8 1/2" .. 118'-5 1/2" (8-AB4-4.1) puts its centre at x -13.96, as columns.json.
+HV = lambda H, V: (REF - fi(H + '"'), REF - fi(V + '"'))
+
+# 8-AB4-4.1 Detail A, section C-C: the elevator pit for 703 / 704 / 803 (freight car 50): 8" walls, inside faces 116'-9" (west),
+# 107'-3" (east), 106'-4" (north), 97'-1" (south); floor top El 227'-0", its bottom El 225'-5 1/2" on the footing's concrete
+# (225'-5"); walls to the B6 slab, El 242'-0"; sump 1'-6" diameter to El 225'-10".
+(ex0, ez0) = HV("116'-9", "106'-4"); (ex1, ez1) = HV("107'-3", "97'-1")
+ELEVPIT = dict(inner=[ex0, ez0, ex1, ez1], wall=8 / 12, floor_top=227.0, floor_bottom=fi("225'-5 1/2\""), top=242.0,
+               sump=dict(x=(ex0 + ex1) / 2 + 2.0, z=(ez0 + ez1) / 2 - 1.0, r=0.75, bottom=fi("225'-10\"")),
+               src='8-AB4-4.1 detail A and section C-C: the elevator pit, Tower A (703 / 704 / 803); sump position ASSUMED (scaled)')
+
+# 8-AB4-3.1 / 3.2: the condensate pits: inside 12'-9" x 8'-10", walls 1'-0" (min.), floor 1'-0" (min.), 5'-7" deep from the slab's top
+# (floor El 236'-5"; R-72's pit bottom El 236'-4" is the rock's: the floor's bottom taken 1'-0" lower, El 235'-5"); trenches
+# 2'-2" inside, 2'-1" deep, 6" walls and floor (C-C) on the filter stone.  Positions: SCA-1 scaled (registered on the corner
+# columns, 12.45 px / ft on the 6082 px scan; checked against its dimensions 124'-7", 79'-7", 113'-4", 167'-7", 83'-3"): +- 0.3 ft.
+def cpit(x0, z0, trench_x, side, src):
+    return dict(inner=[x0, z0, x0 + fi("12'-9\""), z0 + fi("8'-10\"")], wall=1.0, floor_top=242 - fi("5'-7\""), floor_t=1.0,
+                trench_x=trench_x, side=side, src=src)
+CONDPITS = [cpit(7.47, -92.3, 12.7, 'S', 'SCA-1 detail 8-AB4-3A (north condensate pit), 8-AB4-3.1, 3.2'),
+            cpit(-15.6, 81.6, -10.35, 'N', 'SCA-1 detail 8-AB4-3A (south condensate pit), 8-AB4-3.1, 3.2')]
+# trench centre lines (x, z), scaled from SCA-1 (the dimensions above where given)
+TRENCHES = [
+    dict(path=[(12.7, -83.46), (12.7, -77.3), (-21.3, -77.3), (-21.3, -61.6), (-25.9, -61.6)], src='SCA-1: the trench from the north condensate pit, west (124\'-7")'),
+    dict(path=[(12.7, -77.3), (24.1, -77.3), (24.1, -61.4)], src='SCA-1: the trench from the north condensate pit, east (79\'-7")'),
+    dict(path=[(-10.35, 81.6), (-10.35, 77.2), (-63.9, 77.2), (-63.9, 54.4), (-68.0, 54.4)], src='SCA-1: the trench from the south condensate pit, west (113\'-4", 167\'-7")'),
+    dict(path=[(-10.35, 77.2), (20.45, 77.2), (20.45, 54.6), (24.0, 54.6)], src='SCA-1: the trench from the south condensate pit, east (83\'-3")'),
+]
+TRENCH = dict(inner_w=fi("2'-2\""), depth=fi("2'-1\""), wall=0.5, floor=0.5)
+
+# R-73: rock anchors, two per column (A outside, B inside the wall), battered across the wall by beta from vertical; holes grouted
+# round 3 bars, a 6 x 6 x 1 1/4 cap per bar at El 238'-6" (section A-A).  Offsets of A / B from the column line (plan; low-resolution
+# reading of the plan dimensions, ASSUMED where marked ?).
+ROCK = [  # col, offset (in), bars, hole (in), L (ft), beta (deg)
+    ('101', 23.5, '#14S', 8, 51, 0), ('103', 38, '#18S', 8, 47, 12), ('106', 41.5, '#18S', 8, 31, 30), ('109', 42.5, '#11', 6, 20, 30),
+    ('459', 22.5, '#14S', 8, 51, 0), ('457', 30.5, '#18S', 8, 43, 12), ('454', 30.5, '#18S', 8, 31, 30), ('451', 27.5, '#11', 6, 26, 30),
+    ('448', 32, '#11', 6, 20, 30), ('159', 25, '#11', 6, 31, 0), ('157', 39.5, '#11', 6, 30, 18), ('201', 21.5, '#11', 6, 41, 0),
+    ('203', 30, '#11', 6, 30, 18)]
+
+# 8-AB4-2.3 section E-E, SA-1: the pipe posts' bases: a 14 x 14 pier (by others) from the rock (R-72: 239'-0") to 2" of grout under a
+# 1'-2" square plate (SA-1: "7" + 7"") whose top is the slab's, El 242'-0"; 4 - 5/8" A307 anchor bolts (SA-151), 4" of thread.
+# Plate thickness 1" and the bolts 4 1/2" off the centre ASSUMED.  Posts: the user's Revit S-A-1 (12; 19-A-908's removed, 20-A-2's
+# added post at 120'-1" / 63'-2 1/2" in).
+PP = dict(pier=14 / 12, plate=14 / 12, plate_t=1 / 12, grout=2 / 12, top=242.0, bolt_d=5 / 8, bolt_off=4.5 / 12, bottom=239.0)
+
 def main():
     # every column, with its position (columns.json)
     pos = {}
@@ -313,11 +399,23 @@ def main():
         lo, up = SHAPES[g['lower']['shape']], SHAPES[g['upper']['shape']]
         Hc = (lo['d'] + up['d'] + g['plate']['t']) / 12
         grills.append(dict(col=c, x=x, z=z, top=241.0, H=g['H'], H_built=Hc, lower=g['lower'], upper=g['upper'], plate=g['plate'], stiff=g['stiff'], src=g['src']))
+        for tier, sh in (('lower', lo), ('upper', up)):
+            t = g[tier]; b = t['bolt']
+            ds = (b['spacer'] - b['spacer_listed']) * 12
+            grip = (t['pitch'] * (t['n'] - 1)) * 12 + sh['tw'] + 2 * 0.165 + 63 / 64
+            if abs(ds) > 0.2: print(f'  grillage {c} {tier}: spacer built {b["spacer"] * 12:.3f}" (the geometry) vs listed {b["spacer_listed"] * 12:.3f}"')
+            if b['L'] * 12 < grip - 0.05: print(f'  grillage {c} {tier}: bolt {b["L"] * 12:.2f}" shorter than grip + nut {grip:.2f}"')
         for a in anchors:
             if a['col'] == c: raise SystemExit('anchor on a grillage ' + c)
+    perim = {c['id']: (c['x'], c['z']) for c in COLS['perimeter']}
     out = dict(source='tools/plans/foundations.py (SA-1 rev 5, SA-151 rev 7, SA-152 rev 4, R-72 rev 6, R-73 rev 2; docs/readings/foundations.md)',
                frame='feet; origin tower centre = PA N4800.00 W10063.00; +x east, +z south; El feet', shapes=SHAPES,
-               ref=REF, half=HALF, webs={c['id']: COLS['wf'][c['pieces'][0]['shape']]['tw'] for c in COLS['interior']}, chamfer=CHAMFER, excavation=239.0, pits=pits, strip=strip, plates=plates, grillages=grills, anchors=anchors)
+               ref=REF, half=HALF, webs={c['id']: COLS['wf'][c['pieces'][0]['shape']]['tw'] for c in COLS['interior']}, chamfer=CHAMFER, excavation=239.0, pits=pits, strip=strip, plates=plates, grillages=grills, anchors=anchors,
+               elevpit=ELEVPIT, condpits=CONDPITS, trenches=TRENCHES, trench=TRENCH, pp=PP,
+               pipeposts=[dict(x=q['x'], z=q['z']) for q in RVT['pipe_posts']],
+               rock=[dict(col=c, x=perim[c][0], z=perim[c][1], wall=int(c) // 100, off=o / 12, bars=b, hole=h / 12, L=L, beta=be,
+                          src=f'R-73: rock anchors A / B for {c}: {b}, {h}" hole, {L}\' long, {be} deg from vertical, A / B {o}" each side of the column line (scaled)')
+                     for c, o, b, h, L, be in ROCK])
     json.dump(out, open(os.path.join(ROOT, 'data/tower_a/foundations.json'), 'w'), indent=1)
     # checks
     for g in grills:

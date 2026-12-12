@@ -6,12 +6,14 @@ import steelA from '../../assets/scans/steel_primer_a.webp'; import steelN from 
 import concA from '../../assets/scans/concrete_a.webp'; import concN from '../../assets/scans/concrete_n.webp'; import concD from '../../assets/scans/concrete_d.webp';
 import rockA from '../../assets/scans/rock_a.webp'; import rockN from '../../assets/scans/rock_n.webp'; import rockD from '../../assets/scans/rock_d.webp';
 import fillA from '../../assets/scans/fill_a.webp'; import fillN from '../../assets/scans/fill_n.webp'; import fillD from '../../assets/scans/fill_d.webp';
+import crA from '../../assets/scans/concrete_rough_a.webp'; import crN from '../../assets/scans/concrete_rough_n.webp'; import crD from '../../assets/scans/concrete_rough_d.webp';
+import stA from '../../assets/scans/slab_trowel_a.webp'; import stN from '../../assets/scans/slab_trowel_n.webp'; import stD from '../../assets/scans/slab_trowel_d.webp';
 import fstA from '../../assets/scans/filter_stone_a.webp'; import fstN from '../../assets/scans/filter_stone_n.webp'; import fstD from '../../assets/scans/filter_stone_d.webp';
 
-export type ScanId = 'steel_primer' | 'concrete' | 'rock' | 'fill' | 'filter_stone';
+export type ScanId = 'steel_primer' | 'concrete' | 'rock' | 'fill' | 'filter_stone' | 'concrete_rough' | 'slab_trowel';
 const SRC: Record<ScanId, [string, string, string]> = {
   steel_primer: [steelA, steelN, steelD], concrete: [concA, concN, concD], rock: [rockA, rockN, rockD], fill: [fillA, fillN, fillD],
-  filter_stone: [fstA, fstN, fstD],
+  filter_stone: [fstA, fstN, fstD], concrete_rough: [crA, crN, crD], slab_trowel: [stA, stN, stD],
 };
 
 /** the pixels of an image (a data URL), at most `max` px wide (halved with the browser's filter until it fits) */

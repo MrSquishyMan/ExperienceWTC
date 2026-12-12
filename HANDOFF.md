@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.1 (2026-12-11; conversation v2.1 — the foundations)  ·  **Next:** v2.1.2 — Tower A's remaining foundation parts (pits, trenches, rock anchors, pipe-post piers, grillage bolts), then the architectural encasements, then Tower B
+**Last version:** v2.1.2 (2026-12-12; conversation v2.1 — the foundations; Tower A's wrapped up)  ·  **Next:** v2.1.3 — Tower B's foundations (R-74, Tower A's schedules assumed; the user, v2.1)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -527,15 +527,40 @@ Built (`tools/plans/foundations.py` → `data/tower_a/foundations.json` → `src
   the base plates stay open until the encasements (architectural) are built.
 - **Conflict for the user:** grillage 801's H (3'-11¾") vs its beams (4'-3¾"): built from the beams.
 
+### 6ac. Tower A wrapped up: grillage bolts, pits, trenches, the architectural concrete (v2.1.2)
+
+The user on v2.1.1: the grillages "have the idea" but miss their bolts and other parts, some spacing off; the concrete wants more
+detail; is the filter stone really feet thick (some could be backfill); wrap up Tower A with the B6 slab architectural; Tower B next.
+- **Grillage spacing:** the sections give the lower tier out to out but the upper tier centre to centre of its outer beams (checked by
+  the pipe spacers' lengths); v2.1.1 took both out to out (and the 502 group's L4, the lower bolts' length, as the upper spread).
+- **Grillage bolts:** every tier's 1" A307 through-bolts with their 1¼" pipe spacers (8-gon), washers, hex heads and nuts, the bolt
+  end past the nut; the shank hidden. Rows and positions per group (readings file). Re-read: 501's upper bolts 8'-8½", 702's upper
+  spacers 8 9/16".
+- **Concrete:** two new 2k scans (Poly Haven, CC0): Rough Concrete (footings, strip, grout, encasements, grade beam, pits, trenches,
+  piers) and Brushed Concrete (the B6 slab, power-trowelled), both greyed by half and set to albedo 0.30. The build is now 19.5 MB.
+- **Under the slab:** no sheet dimensions the filter stone: 6" of stone (ASSUMED) over compacted backfill (the fill scan) to the rock
+  (El 239), the strip, or the footings in their pits.
+- **Structural additions:** the elevator pit (8-AB4-4.1: floor El 227 cast round 703 / 704 / 803's base plates, 8" walls to the slab);
+  the two condensate pits (8-AB4-3.1: 12'-9" x 8'-10", floor El 236'-5") and four trench runs (2'-2" x 2'-1", 6" concrete) scaled
+  from SCA-1; the 12 pipe posts' 14 x 14 piers, grout, 1'-2" plates at the slab's top and ⅝" bolts (posts with the framing); the
+  26 rock anchors of R-73 (hidden, in the rock).
+- **Architectural (`arch:fdn:`, built by `buildFoundationsArch` after the steel):** base plate encasements (3" beyond the plate) and
+  grillage encasements (6" beyond the beams), from the footing to El 242 with the 1½" seat; the casings of 501 / 508 / 1001 / 1008
+  to El 245'-2" (8-AB4-2.2); the grade beam (4'-3" each side of the column line, on the strip, round the plates; chamfered with the
+  strip's corners); the 6" B6 slab, steel trowel, round all of it. Steel inside them stays (embedded joints in the checks).
+- **Layers now take their solids out of the level:** a hidden layer is not built (not drawn, not traced, not collided with); showing or
+  hiding a layer reloads the level in place (`World.skip`, `buildSite({ hide })`; `?hide=architectural` for QA). Before, a hidden
+  layer was only not drawn, so the foundations under a hidden slab stayed dark.
+- Site: about 136,000 solids, light atlas 4096 x 4480 at 1 ft; load in headless QA about 66 s.
+
 ---
 
 ## 7. Queue
 
-**This conversation (v2.1):** the foundations, then the rest of the towers' structure. Foundations still to build, in order:
-(a) Tower A: elevator pit walls and slab (8-AB4-4), condensate / ejector pits and rock trenches (R-72, 8-AB4-3), rock anchors at the
-NW / NE corners (R-73), pipe-post piers and plates (8-AB4-2.3 E-E; post 19-A-908 left out), grillage through-bolts and pipe spacers;
-(b) architectural: base plate / grillage encasements (8-AB4-2.1, 2.2, 2.7), the perimeter grade beam (2.3 D-D), the 6" B6 slab;
-(c) Tower B from R-74 with Tower A's schedules assumed, keeping Book 3's base tops (602B El 243.50 etc.). Grillage 801: ask the user.
+**This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2). Next: Tower B
+from R-74 with Tower A's schedules assumed, keeping Book 3's base tops (602B El 243.50 etc.); its encasements per 8-AB4-2.4 – 2.7
+(grade beam at El 243'-6", slab El 245 over the PATH side). Open with the user: grillage 801 (24I90 vs H), the filter stone split.
+Tower A left out: the mechanical pads (schematic), curbs, the elevator pit's sump, R-72's porous-pipe drainage trenches.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
 1. **Benchmark taken on v2.0.35** (docs/benchmarks/2026-12-11_m5pro_v2.0.35.md; read and acted on in v2.0.36). Still to check: the GPU
@@ -631,3 +656,6 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.1.1 (2026-12-11):** Tower A's structural foundations (§6ab): the rock (top El 243 ASSUMED) cut to El 239 with R-72's strip
   and 59 pits, the footings, the strip footing, 28 grillages, 127 base plates with grout, anchor bolts and clip angles, the filter stone
   (new scan); the elevator-pit columns 703 / 704 / 803 shown from El 227. Readings `docs/readings/foundations.md`.
+- **v2.1.2 (2026-12-12):** Tower A wrapped up (§6ac): grillage spacing corrected and their bolts / spacers / washers / nuts; scanned
+  concrete; backfill under 6" of filter stone; elevator pit, condensate pits, trenches, pipe-post piers, rock anchors; the encasements,
+  casings, grade beam and B6 slab as architectural; hidden layers left out of the level (light and collision).

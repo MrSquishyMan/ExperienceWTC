@@ -87,6 +87,9 @@ export class World {
   spawn: { p: V3; yaw: number; pitch: number } = { p: [0, 6, 0], yaw: 0, pitch: 0 };
   readonly listeners = new Set<(e: WorldEvent) => void>();
 
+  /** v2.1.2: solids whose tag this returns true for are not built (a hidden layer); solid() hands back an unregistered solid */
+  skip: ((tag: string) => boolean) | null = null;
+
   constructor(readonly name: string) {}
 
   solid(d: SolidDef): Solid {
@@ -102,6 +105,7 @@ export class World {
     s.faces = (s.faces & FACE.ALL) | (((1 << s.cuts.length) - 1) << 6);
     if (s.cuts.length && s.dynamic) throw new Error(`a moving solid cannot be cut (${d.src})`);
     if (!(s.h[0] > 0 && s.h[1] > 0 && s.h[2] > 0)) throw new Error(`solid with non-positive size (${d.src})`);
+    if (this.skip?.(s.tag)) { s.id = -1; return s; }
     this.solids.push(s);
     return s;
   }

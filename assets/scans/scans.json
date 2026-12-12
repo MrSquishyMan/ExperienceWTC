@@ -73,5 +73,35 @@
    0.1902
   ],
   "bytes": 1457496
+ },
+ "concrete_rough": {
+  "asset": "rough_concrete",
+  "res": 2048,
+  "metres": 1.23,
+  "feet": 4.0354,
+  "scan_Y": 0.3593,
+  "clipped": 0.0,
+  "Y": 0.3,
+  "mean_linear_ao": [
+   0.3076,
+   0.3018,
+   0.26
+  ],
+  "bytes": 4263596
+ },
+ "slab_trowel": {
+  "asset": "brushed_concrete",
+  "res": 2048,
+  "metres": 2.5,
+  "feet": 8.2021,
+  "scan_Y": 0.1167,
+  "clipped": 1e-05,
+  "Y": 0.3,
+  "mean_linear_ao": [
+   0.3216,
+   0.2971,
+   0.265
+  ],
+  "bytes": 3402592
  }
 }

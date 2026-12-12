@@ -77,6 +77,8 @@ function obbDepth(a: World['solids'][number], b: World['solids'][number]): numbe
 /** joints where one member is meant to sit inside another (hidden), each with its reason */
 const EMBED: [RegExp, RegExp, string][] = [
   [/^stair:.*stringer/, /^(stair:|slab:|casing:|b6:)/, 'a stringer seated on the slab edge / framed into its landing (square-cut end)'],
+  [/^fdn:elevpit/, /^(col:|fdn:(plate|anchor))/, 'the elevator pit\'s floor cast round 703 / 704 / 803\'s base plates, its walls round their columns (8-AB4-4.1, v2.1.3)'],
+  [/^arch:fdn:/, /^(col:|fdn:(plate|grillage|anchor)|brace|strut|spandrel)/, 'foundation steel encased in its concrete (8-AB4-2.1 - 2.3, v2.1.2)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
 for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildSite().world]] as [string, World][]) {
@@ -217,7 +219,7 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
         }
         if (poly.length >= 3 && polyArea(poly) > 1e-5) {
           n++; if (!first) first = `${p.tag} / ${q.tag}`;
-          if ((globalThis as { OVL?: boolean }).OVL) console.log('  zfight', p.tag, '|', q.tag, polyArea(poly).toFixed(5));
+          if ((globalThis as { OVL?: boolean }).OVL) console.log('  zfight', p.tag, '|', q.tag, polyArea(poly).toFixed(5), p.n.join(','), p.bb.map(v => v.toFixed(2)).join(','), '/', q.bb.map(v => v.toFixed(2)).join(','));
         }
       }
     }

@@ -17,7 +17,8 @@ import { buildTowerBPerimeter } from '../building/tower_b_columns';
 import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
 import { buildTowerBCore } from '../building/tower_b_core';
 import { buildUpperWall } from '../building/upper_wall';
-import { buildFoundations } from '../building/foundations';
+import { buildFoundations, buildFoundationsArch } from '../building/foundations';
+import { layerOf, type Layer } from '../world/layers';
 import tb from '../../data/tower_b/columns.json';
 
 export interface BuildReport { notes: string[] }
@@ -29,8 +30,12 @@ export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
 export const SITE_EXTENT = { min: [-700, -700] as [number, number], max: [1100, 1100] as [number, number] };
 export function gradeEl(x: number): number { return 307 + Math.max(0, Math.min(1, (x + 300) / 1100)) * 16; }
 
-export function buildSite(): { world: World; report: BuildReport } {
+export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
   const w = new World('Site');
+  // v2.1.2: a hidden layer is not built at all (not drawn, not traced, not walked on: the light and the body follow the menu's
+  // layers); `layers` tells which layers the site has, built or not
+  const layers = new Set<Layer>();
+  w.skip = (tag: string) => { const l = layerOf(tag); layers.add(l); return !!opts.hide?.has(l); };
   const ter = new Terrain({
     min: SITE_EXTENT.min, max: SITE_EXTENT.max, cell: 10, bottom: yOf(MODEL_BOTTOM_EL), texel: 2,
     grade: (x) => yOf(gradeEl(Math.floor(x / 10) * 10 + 5)), rockTop: () => yOf(ROCK_TOP_EL),
@@ -63,12 +68,14 @@ export function buildSite(): { world: World; report: BuildReport } {
   // above the El 318 splice: the exterior wall to the trees' top, both towers (v2.0.21)
   const upA = buildUpperWall(w, 'A'), upB = buildUpperWall(w, 'B');
   report.notes.push(...upA.notes, ...upB.notes);
+  // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
+  report.notes.push(...buildFoundationsArch(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
-  const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('fdn:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
+  const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
   report.notes.push(`Towers A and B columns, trusses and Tower A's foundations: ${cull.hidden} of ${cull.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();
   w.exposure = 0.002;
-  w.spawn = { p: [-85, yOf(241.5) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
-  return { world: w, report };
+  w.spawn = { p: [-85, yOf(opts.hide?.has('architectural') ? 241.5 : 242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
+  return { world: w, report, layers };
 }

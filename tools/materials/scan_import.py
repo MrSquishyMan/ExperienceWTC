@@ -10,6 +10,10 @@ v2.0.37 (rendering plan step 5, first part).  Sources (CC0, polyhaven.com; credi
   fill          brown_mud_dry      (Rob Tuytel, 1.3 m)  dry sandy soil with gravel: the fill and the excavated ground
   filter_stone  gravel_floor_02    (Jenelle van Heerden, Dimitrios Savva, 2.0 m)  grey crushed stone: the filter stone under the B6
                                    slab (SCA-1 note 1, 8-AB4-2.1; v2.1.1)
+  concrete_rough rough_concrete    (Dimitrios Savva, 1.23 m)  rough cast concrete, unformed and screeded: the footings, the strip
+                                   footing, grout, the encasements and the grade beam (v2.1.2, the user: the concrete wants more detail)
+  slab_trowel   brushed_concrete   (Dimitrios Savva, Dario Barresi, 2.5 m)  power-trowelled slab with its swirl marks: the B6 slab on
+                                   grade (SCA-1: steel trowel finish; v2.1.2)
 Outputs (assets/scans/): <id>_a.webp albedo (sRGB), <id>_n.webp normal (OpenGL, +Y = +v), <id>_d.webp R = ambient occlusion,
 G = roughness.  Rows are stored bottom-up (row 0 = v 0, as the renderer's data textures are uploaded), so the runtime copies them
 straight.  Usage: python3 tools/materials/scan_import.py [--src /tmp/scans]   (needs curl, Pillow, numpy)
@@ -29,6 +33,7 @@ SRC = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else '/tmp/sc
 #   rock 0.11:     dark mica schist, about 0.1 (the value the generated rock had);
 #   fill 0.14:     dry brown sandy fill with gravel, 0.1-0.25 (ASSUMED; the generated fill had 0.12);
 #   filter_stone 0.22: clean grey crushed stone, about 0.2-0.3 dry (ASSUMED, v2.1.1);
+#   concrete_rough, slab_trowel 0.30: grey concrete some years old, indoors and dry, 0.25-0.4 (ASSUMED, v2.1.2);
 #   steel: the scan recoloured to the primer colour, whose luminance it then has (about 0.05).
 SCANS = {
     'steel_primer': ('green_metal_rust', '2k', 1.0, None),
@@ -36,6 +41,8 @@ SCANS = {
     'rock': ('rock_face_04', '1k', 2.0, 0.11),
     'fill': ('brown_mud_dry', '1k', 1.3, 0.14),
     'filter_stone': ('gravel_floor_02', '1k', 2.0, 0.22),
+    'concrete_rough': ('rough_concrete', '2k', 1.23, 0.30),
+    'slab_trowel': ('brushed_concrete', '2k', 2.5, 0.30),
 }
 MAPS = {'diff': 'Diffuse', 'nor': 'nor_gl', 'rough': 'Rough', 'ao': 'AO'}
 PRIMER_SRGB = np.array([113, 48, 37]) / 255.0
@@ -108,6 +115,8 @@ def main():
         y0 = Y(L)
         if mid == 'concrete':
             g = (L * [0.2126, 0.7152, 0.0722]).sum(-1, keepdims=True); L = (g + (L - g)) * np.array([1.04, 1.0, 0.9])   # the scan's own warmth, nudged toward tan (v2.0.41)
+        if mid in ('concrete_rough', 'slab_trowel'):   # the scans' beige cast halved toward grey: portland cement concrete reads grey (the user's photos)
+            g = (L * [0.2126, 0.7152, 0.0722]).sum(-1, keepdims=True); L = g + (L - g) * 0.5
         if target: L = L * (target / Y(L))
         clip = float((L > 1).mean()); rgb = srgb(L); L = lin(rgb)
         flip = lambda a: a[::-1].copy()   # row 0 = v 0

@@ -33,6 +33,9 @@ export const MATS: MatDef[] = [
   { id: 'rock', scan: 'rock', scale: 2 / 0.3048, label: 'Manhattan schist (bedrock)' },
   { id: 'fill', scan: 'fill', scale: 1.3 / 0.3048, label: 'fill / soil' },
   { id: 'filter_stone', scan: 'filter_stone', scale: 2 / 0.3048, label: 'filter stone (crushed stone under the slab on grade)' },
+  // v2.1.2: the foundations' concrete (the user: more detail than the generated texture)
+  { id: 'concrete_rough', scan: 'concrete_rough', scale: 1.23 / 0.3048, label: 'cast-in-place concrete, unformed / screeded (footings, grout, encasements)' },
+  { id: 'slab_trowel', scan: 'slab_trowel', scale: 2.5 / 0.3048, label: 'slab on grade, steel trowel finish (B6)' },
   { id: 'plywood', kind: 'plywood', scale: 4, label: 'fir plywood' },
   { id: 'enamel', kind: 'enamel', scale: 2, label: 'white baked enamel (fixture housings)' },
   { id: 'hm_door', kind: 'hm_door', scale: 4, label: 'hollow metal door, grey' },

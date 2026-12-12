@@ -79,7 +79,8 @@ VIEWS = {
              ('towerB_core_trusses', [140, -18, 293], -1.5708, 0.1),
              # v2.1.1: Tower A's foundations
              ('fdn_towerA_core_from_sw', [-60, -38, 45], -0.785, -0.42), ('fdn_grillage_501', [-78, -55.5, -26], -0.6, -0.3),
-             ('fdn_elevator_pit', [-28, -54, 18], -0.95, -0.55), ('fdn_sw_corner_strip', [-86, -54, 86], 2.356, -0.4)],
+             ('fdn_elevator_pit', [-28, -54, 18], -0.95, -0.55), ('fdn_sw_corner_strip', [-86, -54, 86], 2.356, -0.4),
+             ('b6_walk', [-85, -54.6, 88], -0.76, -0.05)],
 }
 
 async def shots():

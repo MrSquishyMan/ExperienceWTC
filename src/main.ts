@@ -42,7 +42,7 @@ interface App {
   /** v2.0.23: Tab frees the mouse without pausing (the walk goes on; a click on the view takes the pointer back) */
   freeMouse: boolean;
   /** v2.0.24: the level to load when Explore is chosen; what the loaded one was built with; loading now */
-  want: 'lab' | 'site'; builtWith?: { lightTexel: number; texSize: number }; loading: boolean;
+  want: 'lab' | 'site'; builtWith?: { lightTexel: number; texSize: number; layers: string }; layersPresent?: Set<Layer>; loading: boolean;
   /** v2.0.26: the temporal AA / upscaling pipeline (null: plain rendering); the render scale it was built at */
   post?: THREE.RenderPipeline; postScale?: number; taa?: boolean;
   /** v2.0.27: measurements (frame times, GPU time, counts) and the benchmark run, when one is going */
@@ -158,7 +158,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   lap(!texNow ? 'textures (kept)' : app.lib.hits ? `textures (${app.lib.hits} cached)` : 'textures'); say(0.55, `building the world: ${name}`);
   await new Promise(r => setTimeout(r, 0));
   let world: World; let doors: Door[] = [];
-  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite(); world = S.world; console.log('Site:', JSON.stringify(S.report)); }
+  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite({ hide: hiddenLayers() }); world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report)); }
   app.world = world; app.doors = doors; app.sceneName = name; lap('world');
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));
@@ -199,7 +199,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   app.player = new Player(world, app.cam);
   if (was) { app.player.p = was.p; app.player.yaw = was.yaw; app.player.pitch = was.pitch; app.player.god = was.god; }
   app.expTarget = world.exposure; app.lib.exposure.value = world.exposure;
-  app.builtWith = { lightTexel: settings.lightTexel, texSize: settings.texSize };
+  app.builtWith = { lightTexel: settings.lightTexel, texSize: settings.texSize, layers: layersKey(app) };
   say(0.92, 'compiling shaders');
   app.player.update(0, app.input);
   syncSun(app);
@@ -239,11 +239,18 @@ function meterDue(app: App): boolean { const t = performance.now(); if (t - mete
 function syncSun(app: App, ex = app.lib.exposure.value as number) { if (app.sun) app.sun.intensity = app.sunLum * ex; }
 
 /** the settings a level reload would change, against what the loaded level was built with */
+/** v2.1.2: the layers hidden in the menu are left out of the level (light and collision), so a change reloads it */
+function hiddenLayers(): Set<Layer> {
+  const q = (Q.get('hide') ?? '').split(',');   // ?hide=architectural (QA's views of the structure alone)
+  return new Set((Object.keys(settings.visible) as Layer[]).filter(l => l !== 'structural' && (!settings.visible[l] || q.includes(l))));
+}
+function layersKey(app: App): string { return [...hiddenLayers()].filter(l => app.sceneName === 'site' && (app.layersPresent?.has(l) ?? false)).sort().join(','); }
 function pendingReload(app: App): string[] | null {
   if (!app.world || !app.builtWith) return null;
   const p: string[] = [];
   if (app.builtWith.lightTexel !== settings.lightTexel) p.push('light detail');
   if (app.builtWith.texSize !== settings.texSize) p.push('texture quality');
+  if (app.builtWith.layers !== layersKey(app)) p.push('layers');
   return p;
 }
 /** Apply: reload the loaded level in place (the page and the engines stay), keeping the view */
@@ -374,6 +381,8 @@ function applySettings(app: App) {
   if (!Q.has('fixedexp')) app.autoExp = settings.autoExposure;
   app.expBias = settings.exposureBias;
   applyLayers(app); applyUi(app); settingsStamp++;
+  // a layer shown or hidden: the level is rebuilt without it (its light and collision go with it), keeping the view
+  if (app.world && !app.loading && app.builtWith && app.builtWith.layers !== layersKey(app)) { void reloadLevel(app); return; }
   // the sun's shadows change live; switching them off or on moves the sun between the renderer and the lightmap: a level reload
   if (app.world && !app.loading && shadowLevel() !== app.shadowsAt) {
     if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app);

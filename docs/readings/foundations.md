@@ -199,3 +199,49 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   as listed above; their bolts' top 1" above the nut (ASSUMED).
 - **Rock:** top ASSUMED El 243'-0" (the user: about El 241 – 245); cut to El 239'-0" inside the strip's outer edge.
 - **Filter stone:** El 239'-0" to the slab's underside El 241'-6", inside the strip's inner edge, round the pits (SCA-1 note 1).
+
+## v2.1.2 corrections and additions
+
+- **Grillage spacing (the user: some parts' spacing off).** The sections dimension the **lower** tier out to out (to the flange tips:
+  SA-151 A-A 11'-2", the 502 / 503 / 601 groups' L1, 504's 7'-4", 702's 7'-3") and the **upper** tier **centre to centre of its outer
+  beams** (SA-151 B-B 8'-6", the 502 group's 7'-6" (B-B), the 503 / 601 groups' L4, 504's 6'-1", 702's 3'-11"). The pipe spacers confirm
+  it: 501 lower 8 × (1'-2½" + ¾") = 10'-2" = 11'-2" − bf; upper 7 × (1'-1¾" + 13/16") = 8'-6". v2.1.1 took the upper dimension as out
+  to out, and for the 502 group used L4 (the lower bolts' length, 9'-5½") as the upper tier's spread.
+- **The 502 group's schedule:** L1 lower out to out, L2 lower length, L3 upper length, **L4 / L5 the lower bolts' length and spacer
+  length** (B-B note), L6 not identified on the sections. Upper: 10-24I120 at 7'-6" c/c, bolts 7'-8½", spacers 0'-9 3/16".
+- **The 503 group's schedule:** L7 / L8 the second bolt row (6" + L7 / L8 from the top), L9 / L10 the upper bolts / spacers, L11 / L12
+  the lower. **The 601 group's:** L7 / L8 the upper bolts / spacers, L9 / L10 the lower.
+- **Bolts** (all groups): 1" A307 through every web of a tier, hex head and nut, two washers, 1¼" standard pipe spacers between the webs.
+  Rows 6" from the top and bottom (24" and 20" beams); 6¼", 1'-0", 1'-0" (36"). Along the beams: 501 group lower 6" from the ends and
+  3 spaces @ 4'-9", upper at 2'-6½", 3'-9¾", 2'-6½" (between the stiffeners); 502 / 503 groups lower 6" from the ends and 3 equal
+  spaces, upper at the centre and 6" from the ends; 504, 601, 702 groups three per row (6" from the ends and the centre).
+- **Re-read:** 501's upper bolts **8'-8½"** (v2.1.1: 8'-6½", shorter than its grip); 702's upper spacers **0'-8 9/16"** (the note's
+  "3 9/16"). Built from the geometry, the spacers differ from the listed lengths by under ¼" except 503's lower (built 10.97", listed
+  10 9/16": probably 10 15/16"). 505 / 1004 / 1005 lower bolts (7'-2½") are ½" short of grip + nut: built flush with the nut.
+- **Filter stone (the user: feet of stone seems excessive):** no sheet dimensions it. 8-AB4-2.1 draws it filling from the slab to the
+  rock; 8-JK5-9 (Book 8, another contract) draws it a layer about the slab's thickness over fill. Built: 6" of stone (ASSUMED) over
+  compacted backfill to the rock (El 239) or the concrete.
+- **Encasements (architectural):** 8-AB4-2.1 A-A base plate encasement 3" beyond the plate to El 242'-0", the slab on a 1½" seat;
+  B-B grillage encasement 6" beyond the beams all round. 8-AB4-2.2: casing round columns 501 / 508 / 1001 / 1008 El 242'-0" to 245'-2",
+  plan 2'-4" across (1'-2" each side of the centre) by the column + 1'-2" each end (scaled: about 6'-8"). 8-AB4-2.3 D-D: the grade beam
+  4'-0" min. each side of the column line (SCA-1: 4'-3"), top El 242'-0", drawn down to the foundation round the plates and grout.
+
+## v2.1.2: pits, trenches, posts, rock anchors (read for "wrap up Tower A")
+
+- **Plan frame of Book 8 and SCA-1:** dimensions are measured west from the east column line (H) and north from the south one (V):
+  x = 103.7 − H, z = 103.7 − V (703's casing 116'-8½" … 118'-5½" puts it at x −13.96, as columns.json).
+- **8-AB4-4.1 elevator pit (703 / 704 / 803):** inside faces 116'-9" W, 107'-3" E, 106'-4" N, 97'-1" S; 8" walls; floor top El 227'-0",
+  bottom El 225'-5½" (on the footing, 225'-5"); walls to the slab; sump 1'-6" dia. to El 225'-10" (not built: a hole in the floor);
+  the outside foundation walls and waterproofing "by others" (the R-72 pit's edge). Built: the floor cast round the three base plates,
+  the walls round the columns where the plan draws them engaged; the rest of the R-72 pit backfilled under the stone (ASSUMED).
+- **8-AB4-3.1 / 3.2 condensate pits:** inside 12'-9" × 8'-10", walls and floor 1'-0" min., floor 5'-7" below the slab (El 236'-5");
+  the trench enters through a 2'-2" opening 3'-11" from the west face. Trenches (C-C): 2'-2" inside, 2'-1" deep, 6" walls and floor
+  on the filter stone. Positions scaled from SCA-1 (registered on the corner columns, 12.45 px/ft on the 6082 px scan; agrees with
+  its 124'-7", 79'-7", 113'-4", 167'-7", 83'-3"): ±0.3 ft. The trenches' ends at the core and their slope not read (level, ASSUMED).
+- **8-AB4-2.3 E-E pipe posts:** 14 × 14 pier by others on the rock (R-72 239'-0"), 2" grout, plate "7" + 7"" (1'-2" square) with its
+  top at the slab's, 4 – ⅝" A307 bolts (SA-151). Plate 1" thick and bolts 4½" off the centre ASSUMED. 12 posts (the Revit).
+- **R-73 rock anchors:** per column A (outside) and B (inside) battered across the wall by β (0°, 12°, 18°, 30°), α 0°; cap El 238'-6";
+  holes 6" / 8" grouted round 3 bars; lengths 20' – 51'. Offsets A / B from the column line read on the low-resolution plan (±1").
+  Built hidden (in the rock).
+- **Not built:** the mechanical pads on the slab (SCA-1 note 6: schematic, from the mechanical shop drawings); the curbs at the pits
+  (architectural drawings); the elevator pit's sump; the porous-pipe drainage trenches in the rock (R-72; bottom El 239'-0", the grade).

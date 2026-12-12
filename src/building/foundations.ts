@@ -1,29 +1,37 @@
-// TOWER A — THE FOUNDATIONS (v2.1.1), structural: the footings (each filling its pit in the rock), the continuous strip footing under
+// TOWER A — THE FOUNDATIONS (v2.1.1; v2.1.2: the grillages' bolts and spacers, their spacing corrected, the elevator and condensate
+// pits, the trenches, the pipe posts' piers, the rock anchors, backfill under 6" of filter stone; the architectural concrete in
+// buildFoundationsArch), structural: the footings (each filling its pit in the rock), the continuous strip footing under
 // the exterior walls, the grillages, the base plates and their grout, the anchor bolts; the rock cut to the excavation grades and the
 // filter stone over it.  Data: data/tower_a/foundations.json, written by tools/plans/foundations.py (every schedule transcribed
 // there, with its sheet); readings: docs/readings/foundations.md.
 //   The user (v2.1): R-72's footings are the pits dug out, filled with concrete; the elevation in ( ) is the pit's bottom, SA-1's the
 //   footing's top: the footing's depth is the difference.  Joined footings (R-72) are one pit: each column's SA-1 footing rises to its
 //   own top, the rest of the pit stops at the lower one (the user: ok).  Concrete that encases steel (the base plate and grillage
-//   encasements, the grade beam over the strip, the column casings) and the B6 slab are architectural: next rounds, tagged arch:.
+//   encasements, the grade beam over the strip, the column casings) and the B6 slab are architectural (arch:, buildFoundationsArch).
 //   The filter stone stays with the ground (the user).
 // Grillages (SA-151, SA-152): the lower tier's beams run north-south (z), spread over L1 in x out to out; the upper tier's run
 // east-west (x) over L4 in z; the base plate on top; the plate's top at El 241'-0" (SA-1, typical grillage detail).  American
 // Standard I beams have their flanges' inside faces sloped 16 2/3 %: built exactly (each flange half one cut plate), fillets in 8
 // strips like the columns' (k - the flange's thickness at the web).
 import { yOf } from '../core/units';
-import { FACE, type World } from '../world/world';
+import { FACE, solidAABB, type World } from '../world/world';
 import { polyPlate, type P2 } from '../gen/plate';
 import type { Terrain } from '../world/terrain';
 import type { V3 } from '../core/math';
 import data from '../../data/tower_a/foundations.json';
 
 const IN = 1 / 12;
-const STEEL = 'steel_primer', CONC = 'concrete', STONE = 'filter_stone';
+const STEEL = 'steel_primer', CONC = 'concrete_rough', STONE = 'filter_stone', FILL = 'fill', SLAB = 'slab_trowel';
 const SRC = 'data/tower_a/foundations.json';
 interface Shape { d: number; bf: number; tf: number; tw: number; k: number; kind: string; src: string }
 const SH = data.shapes as Record<string, Shape>;
-export const FDN = { ref: data.ref, half: data.half, excavation: data.excavation, stoneTop: 242 - 0.5 };
+export const FDN = { ref: data.ref, half: data.half, excavation: data.excavation, stoneTop: 242 - 0.5, slabTop: 242 };
+/** SCA-1: the perimeter grade beam's band, 4'-3" each side of the exterior column reference line */
+const GB = 4.25;
+const PIPE_R = 1.66 / 2 / 12;   // 1 1/4" standard pipe: 1.660" outside diameter
+/** the 6" filter stone under the slab (ASSUMED 6": 8-JK5-9 draws it about the slab's thickness, over fill; 8-AB4-2.1 does not
+ *  dimension it); below it compacted backfill to the rock or the concrete (the user, v2.1.2: feet of stone seemed too much) */
+const STONE_T = 0.5;
 
 type Opts = { mat: string; src: string; tag: string; faces?: number; texel?: number; hide?: boolean };
 /** an axis-aligned box from world min / max (x, El, z) */
@@ -54,6 +62,61 @@ function hexNut(w: World, cx: number, cz: number, e0: number, e1: number, af: nu
   const q: P2[] = [];
   for (let k = 0; k < 6; k++) { const t = -Math.PI / 6 + (Math.PI / 3) * k; q.push([cx + R * Math.cos(t), cz + R * Math.sin(t)]); }
   prism(w, q, e0, e1, o);
+}
+
+/** an n-gon (inscribed, radius r) in a plane, as convex strips (u, v) about 0, counter-clockwise */
+function ngonStrips(r: number, n: number): P2[][] {
+  const out: P2[][] = [];
+  const us: number[] = []; for (let k = 0; k < n / 2 + 1; k++) us.push(-Math.cos((Math.PI * k) / (n / 2)) * r);
+  const vr = (u: number) => Math.sqrt(Math.max(0, r * r - u * u));
+  for (let k = 0; k + 1 < us.length; k++) {
+    const a = us[k], b = us[k + 1], va = vr(a), vb = vr(b);
+    const q: P2[] = [[a, -va], [b, -vb], [b, vb], [a, va]];
+    out.push(q.filter((p, i) => Math.hypot(p[0] - q[(i + 1) % 4][0], p[1] - q[(i + 1) % 4][1]) > 1e-9));
+  }
+  return out;
+}
+/** a hexagon (across flats af) about 0, two flats horizontal (v = +- af / 2) */
+function hexagon(af: number): P2[] {
+  const R = af / Math.sqrt(3), q: P2[] = [];
+  for (let k = 0; k < 6; k++) { const t = (Math.PI / 3) * k; q.push([R * Math.cos(t), R * Math.sin(t)]); }
+  return q;
+}
+/** a horizontal prism along x or z: a profile (u across, v up) centred at (x, El, z) on the axis, from a0 to a1 along it */
+function along(w: World, axis: 'x' | 'z', x: number, e: number, z: number, a0: number, a1: number, polys: P2[][], o: Opts): void {
+  if (a1 - a0 < 1e-6) return;
+  const X: V3 = axis === 'x' ? [0, 0, 1] : [1, 0, 0], m = (a0 + a1) / 2;
+  const O: V3 = axis === 'x' ? [m, yOf(e), z] : [x, yOf(e), m];
+  for (const p of polys) polyPlate(w, O, X, [0, 1, 0], p, a1 - a0, { mat: o.mat, src: o.src, tag: o.tag, texel: o.texel });
+}
+/** rectangles over a grid (xs, zs sorted): cells with the same value merged greedily (rows first); null = empty */
+function gridRects(xs: number[], zs: number[], val: (x: number, z: number) => number | null): { x0: number; z0: number; x1: number; z1: number; v: number }[] {
+  const nx = xs.length - 1, nz = zs.length - 1, V: (number | null)[] = [], used = new Uint8Array(nx * nz), out = [];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) V.push(xs[i + 1] - xs[i] > 1e-6 && zs[j + 1] - zs[j] > 1e-6 ? val((xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2) : null);
+  const same = (i: number, j: number, v: number) => !used[j * nx + i] && V[j * nx + i] !== null && Math.abs((V[j * nx + i] as number) - v) < 1e-6;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const v = V[j * nx + i]; if (v === null || used[j * nx + i]) continue;
+    let a = 1; while (i + a < nx && same(i + a, j, v)) a++;
+    let b = 1; grow: while (j + b < nz) { for (let k = 0; k < a; k++) if (!same(i + k, j + b, v)) break grow; b++; }
+    for (let q = 0; q < b; q++) for (let k = 0; k < a; k++) used[(j + q) * nx + i + k] = 1;
+    out.push({ x0: xs[i], z0: zs[j], x1: xs[i + a], z1: zs[j + b], v });
+  }
+  return out;
+}
+type R4 = [number, number, number, number];   // x0, z0, x1, z1
+/** plan coordinates to 1/1000 ft (the data's rounding): edges meant to meet are then equal */
+const q3 = (r: R4): R4 => r.map(v => Math.round(v * 1000) / 1000) as R4;
+const inR = (r: R4, x: number, z: number) => x > r[0] && x < r[2] && z > r[1] && z < r[3];
+/** the grid lines a rectangle's holes make along one axis, within it; lines closer than 1e-3 ft (the data's rounding) are one */
+const cuts = (base: R4, rs: R4[], ax: 0 | 1) => {
+  const v = rs.flatMap(r => [r[ax], r[ax + 2]]).filter(u => u > base[ax] + 1e-3 && u < base[ax + 2] - 1e-3).sort((a, b) => a - b);
+  const out = [base[ax]]; for (const u of v) if (u - out[out.length - 1] > 1e-3) out.push(u);
+  if (base[ax + 2] - out[out.length - 1] < 1e-3) out.pop();
+  return [...out, base[ax + 2]];
+};
+/** a rectangle minus rectangles, as merged rectangles */
+function rectMinus(base: R4, holes: R4[]): R4[] {
+  return gridRects(cuts(base, holes, 0), cuts(base, holes, 1), (x, z) => (holes.some(h => inR(h, x, z)) ? null : 0)).map(r => [r.x0, r.z0, r.x1, r.z1] as R4);
 }
 
 // ------------------------------------------------------------------ a rolled beam, lying along x or z, bottom at El yb
@@ -131,24 +194,37 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
   }
   notes.push(`Tower A: ${data.pits.length} footing pits (${data.pits.reduce((n, p) => n + p.cols.length, 0)} footings) and the strip footing (${data.strip.length} stretches), R-72 / SA-1`);
 
-  // ---------------------------------------------------------------- the filter stone: El 239 to the slab's underside, inside the strip, round the pits
+  // ---------------------------------------------------------------- the ground under the slab: backfill, then 6" of filter stone
+  // (v2.1.2).  8-AB4-2.1 draws the filter stone between the slab and the rock without a dimension; 8-JK5-9 draws it about the slab's
+  // thickness over fill: 6" ASSUMED, compacted backfill below it (the user).  Inside the strip on the rock (El 239), over the strip
+  // up to the grade beam, and in the pits round the encasements on the footings' concrete.
   {
-    const holes = data.pits.map(p => [p.x0, p.z0, p.x1, p.z1]);
-    const xs = [...new Set([-I, I, ...holes.flatMap(h => [h[0], h[2]])])].filter(v => v >= -I && v <= I).sort((a, b) => a - b);
-    const zs = [...new Set([-I, I, ...holes.flatMap(h => [h[1], h[3]])])].filter(v => v >= -I && v <= I).sort((a, b) => a - b);
-    const nx = xs.length - 1, nz = zs.length - 1, used = new Uint8Array(nx * nz);
-    const open = (i: number, j: number) => { const x = (xs[i] + xs[i + 1]) / 2, z = (zs[j] + zs[j + 1]) / 2; return !holes.some(h => x > h[0] && x < h[2] && z > h[1] && z < h[3]); };
+    const { I, G, enc, elevBox, cpBox, trenchOuter, pp } = layout();
+    const cutouts = [...cpBox, ...trenchOuter, ...pp];
+    const ground = (r: R4, bottom: number, what: string) => {
+      const top = FDN.stoneTop, mid = top - STONE_T;
+      if (bottom < mid - 1e-6) box(w, r[0], bottom, r[1], r[2], mid, r[3], { mat: FILL, faces: FACE.ALL & ~FACE.NY, tag: 'fdn:backfill', texel: 1,
+        src: `ASSUMED: compacted backfill under the filter stone (the user, v2.1.2), ${what}, El ${bottom.toFixed(2)} - ${mid.toFixed(2)}` });
+      if (bottom < top - 1e-6) box(w, r[0], Math.max(bottom, mid), r[1], r[2], top, r[3], { mat: STONE, faces: FACE.ALL & ~FACE.NY, tag: 'fdn:filter', texel: 1,
+        src: `SCA-1 note 1: the slab on prepared filter stone; 6" ASSUMED (8-JK5-9 draws it about the slab's thickness), ${what}` });
+    };
     let n = 0;
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-      if (used[j * nx + i] || !open(i, j)) continue;
-      let a = 1; while (i + a < nx && !used[j * nx + i + a] && open(i + a, j)) a++;
-      let b = 1; grow: while (j + b < nz) { for (let k = 0; k < a; k++) if (used[(j + b) * nx + i + k] || !open(i + k, j + b)) break grow; b++; }
-      for (let q = 0; q < b; q++) for (let k = 0; k < a; k++) used[(j + q) * nx + i + k] = 1;
-      box(w, xs[i], data.excavation, zs[j], xs[i + a], FDN.stoneTop, zs[j + b], { mat: STONE, faces: FACE.ALL & ~FACE.NY,
-        src: 'SCA-1 note 1: the slab on prepared filter stone (6" slab, top El 242\'-0"); 8-AB4-2.1; on the rock at the general excavation grade El 239\'-0" (R-72)', tag: 'fdn:filter', texel: 1 });
-      n++;
+    const pitR = data.pits.map(p => [p.x0, p.z0, p.x1, p.z1] as R4);
+    for (const r of rectMinus([-I, -I, I, I], [...pitR, ...cutouts])) { ground(r, data.excavation, 'on the rock at the general excavation grade El 239\'-0" (R-72)'); n++; }
+    for (const q of data.strip) for (const r of rectMinus([Math.max(q.x0, -G), Math.max(q.z0, -G), Math.min(q.x1, G), Math.min(q.z1, G)], [[-I, -I, I, I]])) {
+      if (r[2] - r[0] < 1e-6 || r[3] - r[1] < 1e-6) continue;
+      ground(r, q.top, `on the strip footing (top El ${q.top.toFixed(2)}) inside the grade beam`); n++;
     }
-    notes.push(`Tower A: filter stone El 239'-0" - 241'-6" in ${n} pieces (round the pits)`);
+    for (const p of data.pits) {
+      const base: R4 = [p.x0, p.z0, p.x1, p.z1], lo = Math.min(...p.parts.map(q => q.top));
+      const holes = [...enc.filter(e => e.pit === p).map(e => e.r), elevBox, ...cutouts];
+      const partR = p.parts.map(q => [q.x0, q.z0, q.x1, q.z1] as R4);
+      for (const c of gridRects(cuts(base, [...holes, ...partR], 0), cuts(base, [...holes, ...partR], 1), (x, z) =>
+        holes.some(h => inR(h, x, z)) ? null : Math.max(lo, ...p.parts.filter(q => inR([q.x0, q.z0, q.x1, q.z1], x, z)).map(q => q.top)))) {
+        ground([c.x0, c.z0, c.x1, c.z1], c.v, `in the pit for ${p.cols.join(', ')} round the encasements, on the footing (El ${c.v.toFixed(2)})`); n++;
+      }
+    }
+    notes.push(`Tower A: backfill and 6" of filter stone to El 241'-6" in ${n} pieces (round the encasements)`);
   }
 
   // ---------------------------------------------------------------- base plates, plate X, grout
@@ -201,6 +277,35 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
     const zsUp: number[] = [];
     for (let i = 0; i < g.upper.n; i++) zsUp.push(g.z - g.upper.span / 2 + up.bf * IN / 2 + (i * (g.upper.span - up.bf * IN)) / (g.upper.n - 1));
     for (const z of zsUp) beam(w, 'x', g.x, z, eUp, g.upper.len, up, `${tag}:upper`, `${src}; upper tier ${g.upper.n}-${g.upper.shape}, ${g.upper.len.toFixed(3)} ft long, eq. spaced in ${g.upper.span.toFixed(3)} ft`);
+    // the tiers' bolts (SA-151, SA-152): 1" A307 through every web, regular hex head and nut (1 1/2" across flats, 11/16" and
+    // 55/64" thick; ANSI B18.2), a 2 1/2" x 5/32" washer each side, 1 1/4" standard pipe spacers (1.660" OD) between the webs.
+    // The bolt itself is built hidden (RULES 58); its end past the nut, the spacers, washers, head and nut are seen.
+    const tiers = [
+      { t: g.lower, sh: lo, pos: xsLo, e: eLo, axis: 'x' as const, at: (c: number) => [0, g.z + c * IN] as const, name: 'lower' },
+      { t: g.upper, sh: up, pos: zsUp, e: eUp, axis: 'z' as const, at: (c: number) => [g.x + c * IN, 0] as const, name: 'upper' },
+    ];
+    for (const T of tiers) {
+      const b = T.t.bolt, tw = T.sh.tw * IN, WT = 5 / 32 * IN, HH = 11 / 16 * IN, NT = 55 / 64 * IN;
+      const a0 = T.pos[0] - tw / 2, a1 = T.pos[T.pos.length - 1] + tw / 2;   // the outer webs' outer faces, along the bolt
+      const bsrc = `${src}; ${T.name} tier bolts: 1" A307, ${(b.L * 12).toFixed(2)}" long, ${T.t.n - 1} pipe spacers ${(b.spacer * 12).toFixed(3)}" (listed ${(b.spacer_listed * 12).toFixed(3)}")`;
+      const o = { mat: STEEL, src: bsrc, tag: `${tag}:${T.name}:bolt` };
+      for (const c of b.cols) for (const r of b.rows) {
+        const [px, pz] = T.at(c), e = T.e + r * IN;
+        const x = T.axis === 'x' ? 0 : px, z = T.axis === 'x' ? pz : 0;
+        const u0 = a0 - WT, end = Math.max(u0 + b.L, a1 + WT + NT - 1e-3);   // under the head .. the bolt's end (not short of the nut's face)
+        // hidden shank
+        const hs = 0.5 * IN;
+        if (T.axis === 'x') box(w, u0, e - hs, z - hs, end, e + hs, z + hs, { ...o, tag: `${o.tag}:shank`, hide: true });
+        else box(w, x - hs, e - hs, u0, x + hs, e + hs, end, { ...o, tag: `${o.tag}:shank`, hide: true });
+        for (let i = 0; i + 1 < T.pos.length; i++)
+          along(w, T.axis, x, e, z, T.pos[i] + tw / 2, T.pos[i + 1] - tw / 2, ngonStrips(PIPE_R, 8), { ...o, tag: `${tag}:${T.name}:spacer`, src: `${bsrc}; 1 1/4" std. pipe spacer` });
+        along(w, T.axis, x, e, z, a0 - WT, a0, ngonStrips(1.25 * IN, 12), { ...o, tag: `${o.tag}:washer` });
+        along(w, T.axis, x, e, z, a1, a1 + WT, ngonStrips(1.25 * IN, 12), { ...o, tag: `${o.tag}:washer` });
+        along(w, T.axis, x, e, z, a0 - WT - HH, a0 - WT, [hexagon(1.5 * IN)], { ...o, tag: `${o.tag}:head` });
+        along(w, T.axis, x, e, z, a1 + WT, a1 + WT + NT, [hexagon(1.5 * IN)], { ...o, tag: `${o.tag}:nut` });
+        along(w, T.axis, x, e, z, a1 + WT + NT, end, ngonStrips(0.5 * IN, 12), { ...o, tag: `${o.tag}:end` });
+      }
+    }
     if (g.stiff) {
       // SA-151 detail B: pairs of 1/2" stiffeners on each upper beam over each lower beam, 1" corner clips at the fillets
       const d = up.d * IN, bf = up.bf * IN, tw = up.tw * IN, tf = up.tf * IN, c = 1 * IN, ts = 0.5 * IN;
@@ -216,6 +321,85 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
     else notes.push(`grillage ${g.col}: its bottom El ${eLo.toFixed(3)} is under the footing's top ${ft.toFixed(3)}`);
   }
   notes.push(`Tower A: ${data.grillages.length} grillages (SA-151, SA-152)`);
+
+  // ---------------------------------------------------------------- the elevator pit (8-AB4-4.1), structural: its floor on the footing
+  // round the base plates of 703 / 704 / 803 (they are cast in it), 8" walls to the B6 slab (they hold the ground and carry the slab's
+  // edge); the casings of 703 / 704 / 803 bear on the walls where the plan draws the walls round them (embedded joints)
+  {
+    const L = layout(), ep = data.elevpit, B = L.elevBox, In = L.elevIn;
+    const ft = data.pits.find(p => p.cols.includes('703'))!.parts[0].top;
+    const o: Opts = { mat: CONC, tag: 'fdn:elevpit', texel: 1 / 2, src: `${ep.src}; floor El 227'-0" on the footing (El ${ft.toFixed(2)})` };
+    const pls = data.plates.filter(q => ['703', '704', '803'].includes(q.col));
+    const ptop = Math.max(...pls.map(q => q.top));
+    for (const r of rectMinus(B, pls.map(q => [q.x - q.sx / 2, q.z - q.sz / 2, q.x + q.sx / 2, q.z + q.sz / 2] as R4))) box(w, r[0], ft, r[1], r[2], ptop, r[3], o);
+    box(w, B[0], ptop, B[1], B[2], ep.floor_top, B[3], o);
+    const ow: Opts = { ...o, src: `${ep.src}; 8" walls, El 227'-0" to 242'-0"` };
+    box(w, B[0], ep.floor_top, B[1], B[2], ep.top, In[1], ow);            // north
+    box(w, B[0], ep.floor_top, In[3], B[2], ep.top, B[3], ow);            // south
+    box(w, B[0], ep.floor_top, In[1], In[0], ep.top, In[3], ow);          // west
+    box(w, In[2], ep.floor_top, In[1], B[2], ep.top, In[3], ow);          // east
+    notes.push('Tower A: the elevator pit for 703 / 704 / 803, floor El 227\'-0" (8-AB4-4.1)');
+  }
+  // ---------------------------------------------------------------- the condensate pits and their trenches (8-AB4-3.1, 3.2; SCA-1)
+  {
+    const L = layout(), T = data.trench, tf = FDN.slabTop - T.depth;   // the trenches' floor, El 239'-11"
+    data.condpits.forEach((c, k) => {
+      const In = q3(c.inner as R4), B = L.cpBox[k], fb = c.floor_top - c.floor_t;
+      ter.excavate(B[0], B[1], B[2], B[3], yOf(fb), `8-AB4-3.2 B-B: the condensate pit's excavation, El ${fb.toFixed(2)} (R-72: condensate pits)`);
+      const o: Opts = { mat: CONC, tag: 'fdn:condpit', texel: 1 / 2, src: `${c.src}: inside 12'-9" x 8'-10", 1'-0" walls and floor, floor El ${c.floor_top.toFixed(2)} (5'-7" below the slab's top)` };
+      box(w, B[0], fb, B[1], B[2], c.floor_top, B[3], o);
+      // the walls; the trench's side has its opening (the trench's channel) down to the trench's floor
+      const hi = T.inner_w / 2, ox0 = c.trench_x - hi, ox1 = c.trench_x + hi;
+      const nz: [number, number] = [B[1], In[1]], sz: [number, number] = [In[3], B[3]];
+      for (const [z0, z1, side] of [[...nz, 'N'], [...sz, 'S']] as [number, number, string][]) {
+        if (side !== c.side) { box(w, B[0], c.floor_top, z0, B[2], FDN.slabTop, z1, o); continue; }
+        box(w, B[0], c.floor_top, z0, ox0, FDN.slabTop, z1, o);
+        box(w, ox1, c.floor_top, z0, B[2], FDN.slabTop, z1, o);
+        box(w, ox0, c.floor_top, z0, ox1, tf, z1, { ...o, src: `${o.src}; the trench's opening, its sill at the trench's floor` });
+      }
+      box(w, B[0], c.floor_top, In[1], In[0], FDN.slabTop, In[3], o);
+      box(w, In[2], c.floor_top, In[1], B[2], FDN.slabTop, In[3], o);
+    });
+    for (const c of L.trench) {
+      const e0 = tf - T.floor, e1 = c.v === 2 ? FDN.slabTop : tf;
+      box(w, c.x0, e0, c.z0, c.x1, e1, c.z1, { mat: CONC, tag: 'fdn:trench', texel: 1 / 2,
+        src: `8-AB4-3.2 section C-C: trench 2'-2" inside, 2'-1" deep, 6" walls and floor, on the filter stone; SCA-1 plan (scaled) — ${c.v === 2 ? 'wall' : 'floor'}` });
+    }
+    notes.push(`Tower A: two condensate pits and ${data.trenches.length} trench runs (8-AB4-3, SCA-1)`);
+  }
+  // ---------------------------------------------------------------- the pipe posts' piers, grout, plates and anchor bolts (8-AB4-2.3 E-E)
+  {
+    const P = data.pp, hp = P.pier / 2, hl = P.plate / 2, pt = P.top - P.plate_t, gt = pt - P.grout;
+    for (const q of data.pipeposts) {
+      const src = `8-AB4-2.3 section E-E, SA-1: the pipe post at (${q.x.toFixed(2)}, ${q.z.toFixed(2)}) (the user's Revit S-A-1)`;
+      box(w, q.x - hp, P.bottom, q.z - hp, q.x + hp, gt, q.z + hp, { mat: CONC, tag: 'fdn:pp:pier', texel: 1 / 2, src: `${src}: 14 x 14 concrete pier (by others) on the rock, El 239'-0" (R-72)` });
+      box(w, q.x - hl, gt, q.z - hl, q.x + hl, pt, q.z + hl, { mat: CONC, tag: 'fdn:pp:grout', texel: 1 / 4, src: `${src}: 2" grout` });
+      const pr = q3([q.x - hl, q.z - hl, q.x + hl, q.z + hl]);
+      box(w, pr[0], pt, pr[1], pr[2], P.top, pr[3], { mat: STEEL, tag: 'fdn:pp:plate', src: `${src}: base plate 1'-2" square ("7" + 7""), top El 242'-0"; 1" thick ASSUMED` });
+      const r = P.bolt_d / 2 * IN, nt = 5 / 8 * IN, af = 1.0625 * IN;
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const bx = q.x + sx * P.bolt_off, bz = q.z + sz * P.bolt_off, o: Opts = { mat: STEEL, tag: 'fdn:pp:anchor', src: `${src}: 5/8" A307 anchor bolt, 4" thread (SA-151); 4 1/2" off the centre ASSUMED` };
+        box(w, bx - r, P.top - 1, bz - r, bx + r, P.top, bz + r, { ...o, hide: true });
+        hexNut(w, bx, bz, P.top, P.top + nt, af, { ...o, src: `${o.src}; 5/8" hex nut (1 1/16" across flats)` });
+        roundBar(w, bx, bz, P.top + nt, P.top + nt + 0.5 * IN, r, 12, o);
+      }
+    }
+    notes.push(`Tower A: ${data.pipeposts.length} pipe posts' piers and base plates (the posts come with the framing)`);
+  }
+  // ---------------------------------------------------------------- the rock anchors at the NW / NE corners (R-73), in the rock: built hidden
+  for (const a of data.rock) {
+    const n: [number, number] = a.wall === 1 ? [0, -1] : a.wall === 2 ? [1, 0] : a.wall === 3 ? [0, 1] : [-1, 0];
+    const b = a.beta * Math.PI / 180;
+    for (const [k, sgn] of [['A', 1], ['B', -1]] as [string, number][]) {
+      const top: V3 = [a.x + n[0] * a.off * sgn, yOf(238.5), a.z + n[1] * a.off * sgn];
+      const d: V3 = [n[0] * sgn * Math.sin(b), -Math.cos(b), n[1] * sgn * Math.sin(b)];
+      const u: V3 = [-n[1], 0, n[0]];   // along the wall
+      const v: V3 = [u[1] * d[2] - u[2] * d[1], u[2] * d[0] - u[0] * d[2], u[0] * d[1] - u[1] * d[0]];   // u x d: right-handed
+      w.solid({ c: [top[0] + d[0] * a.L / 2, top[1] + d[1] * a.L / 2, top[2] + d[2] * a.L / 2], h: [a.hole / 2, a.L / 2, a.hole / 2], axes: [u, d, v],
+        mat: CONC, faces: 0, occluder: false, collide: false, tag: `fdn:rockanchor:${a.col}:${k}`, src: `${a.src}; anchor ${k} (${sgn > 0 ? 'outside' : 'inside'}), the grouted hole round its bars, cap El 238'-6" (section A-A)` });
+    }
+  }
+  notes.push(`Tower A: ${data.rock.length * 2} rock anchors at the NW and NE corners (R-73; in the rock, hidden)`);
 
   // ---------------------------------------------------------------- anchor bolts: 1" A307, the nut on the plate, the rest cast in
   let nb = 0;
@@ -235,5 +419,183 @@ export function buildFoundations(w: World, ter: Terrain): { notes: string[] } {
     }
   }
   notes.push(`Tower A: ${nb} anchor bolts (SA-151)`);
+  return { notes };
+}
+
+// ------------------------------------------------------------------ the plan of what is encased (shared by the ground and the architecture)
+interface Enc { col: string; kind: 'plate' | 'grillage'; r: R4; full: R4; bottom: number; pit: (typeof data.pits)[number] }
+interface Plan {
+  I: number; G: number; O: number; enc: Enc[];
+  /** the elevator pit's box (its walls' outside faces) and inside */
+  elevBox: R4; elevIn: R4;
+  /** the condensate pits' boxes (walls' outside) */
+  cpBox: R4[];
+  /** the trenches: cells of their plan, v 2 = wall (full height), 1 = channel (floor only) */
+  trench: { x0: number; z0: number; x1: number; z1: number; v: number }[];
+  trenchOuter: R4[];
+  /** the pipe posts' piers / plates (squares) */
+  pp: R4[];
+}
+let LAYOUT: Plan | null = null;
+/** the plan of what is encased and what is cut into the ground (shared by the ground, the structure and the architecture):
+ *  the encasements (8-AB4-2.1): a base plate's 3" beyond the plate (A-A "3" min."), a grillage's 6" beyond its beams all round
+ *  (B-B), each within its footing; 703 / 704 / 803's round the elevator pit (8-AB4-4.1); the pits, trenches and the posts' piers. */
+function layout(): Plan {
+  if (LAYOUT) return LAYOUT;
+  const R = data.ref, H = data.half, I = R - H, O = R + H, G = R - GB;
+  const ep = data.elevpit, ew = ep.wall;
+  const elevIn = q3(ep.inner as R4), elevBox: R4 = q3([elevIn[0] - ew, elevIn[1] - ew, elevIn[2] + ew, elevIn[3] + ew]);
+  const cpBox = data.condpits.map(c => q3([c.inner[0] - c.wall, c.inner[1] - c.wall, c.inner[2] + c.wall, c.inner[3] + c.wall]));
+  // trenches: each segment's outside (inside + 6" walls) and channel, the corners squared by running each segment half a width on
+  const T = data.trench, ho = T.inner_w / 2 + T.wall, hi = T.inner_w / 2;
+  const seg = (a: number[], b: number[], h: number, ext: number): R4 => [Math.min(a[0], b[0]) - (a[0] === b[0] ? h : ext), Math.min(a[1], b[1]) - (a[1] === b[1] ? h : ext),
+    Math.max(a[0], b[0]) + (a[0] === b[0] ? h : ext), Math.max(a[1], b[1]) + (a[1] === b[1] ? h : ext)];
+  const outer: R4[] = [], chan: R4[] = [];
+  for (const t of data.trenches) for (let i = 0; i + 1 < t.path.length; i++) {
+    const a = t.path[i], b = t.path[i + 1], last = i + 2 === t.path.length;
+    outer.push(q3(seg(a, b, ho, ho)));
+    // the channel runs to the trench's dead end's wall (6" short of the outside) and through the joints
+    const c = seg(a, b, hi, hi);
+    if (last) { if (a[0] === b[0]) { if (b[1] > a[1]) c[3] = b[1] + hi; else c[1] = b[1] - hi; } else { if (b[0] > a[0]) c[2] = b[0] + hi; else c[0] = b[0] - hi; } }
+    chan.push(q3(c));
+  }
+  const all = [...outer, ...chan];
+  const bb: R4 = [Math.min(...all.map(r => r[0])), Math.min(...all.map(r => r[1])), Math.max(...all.map(r => r[2])), Math.max(...all.map(r => r[3]))];
+  const trench = gridRects(cuts(bb, [...all, ...cpBox], 0), cuts(bb, [...all, ...cpBox], 1), (x, z) => {
+    if (cpBox.some(r => inR(r, x, z))) return null;
+    if (chan.some(r => inR(r, x, z))) return 1;
+    return outer.some(r => inR(r, x, z)) ? 2 : null;
+  });
+  const hp = data.pp.pier / 2;
+  const pp = data.pipeposts.map(q => q3([q.x - hp, q.z - hp, q.x + hp, q.z + hp]));
+  const partOf = (c: string) => { for (const p of data.pits) for (const q of p.parts) if (q.col === c) return { p, q }; return null; };
+  const enc: Enc[] = [];
+  const clip = (r: R4, q: { x0: number; z0: number; x1: number; z1: number }): R4 => q3([Math.max(r[0], q.x0), Math.max(r[1], q.z0), Math.min(r[2], q.x1), Math.min(r[3], q.z1)]);
+  for (const pl of data.plates) {
+    if (pl.kind === 'exterior') continue;
+    const f = partOf(pl.col); if (!f) continue;
+    const m = 3 * IN;
+    const r = clip([pl.x - pl.sx / 2 - m, pl.z - pl.sz / 2 - m, pl.x + pl.sx / 2 + m, pl.z + pl.sz / 2 + m], f.q);
+    for (const piece of rectMinus(r, [elevBox])) enc.push({ col: pl.col, kind: 'plate', r: piece, full: r, bottom: f.q.top, pit: f.p });
+  }
+  for (const g of data.grillages) {
+    const f = partOf(g.col); if (!f) continue;
+    const m = 6 * IN, hx = Math.max(g.lower.span, g.upper.len) / 2 + m, hz = Math.max(g.lower.len, g.upper.span) / 2 + m;
+    const r = clip([g.x - hx, g.z - hz, g.x + hx, g.z + hz], f.q);
+    enc.push({ col: g.col, kind: 'grillage', r, full: r, bottom: f.q.top, pit: f.p });
+  }
+  return (LAYOUT = { I, G, O, enc, elevBox, elevIn, cpBox, trench, trenchOuter: outer, pp });
+}
+
+/** the chamfered outer corners (R-72): clip a plan rectangle by the corner lines; null = nothing left */
+function chamferClip(r: R4): P2[] | null {
+  const R = data.ref, O = R + data.half;
+  let poly: P2[] = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
+  for (const [sx, sz] of Object.values(data.chamfer as unknown as Record<string, [number, number]>)) {
+    const a: P2 = [sx * O, sz * R], b: P2 = [sx * R, sz * O];
+    const side = (u: P2) => (b[0] - a[0]) * (u[1] - a[1]) - (b[1] - a[1]) * (u[0] - a[0]);
+    const s0 = Math.sign(side([0, 0]));
+    const keep = (u: P2) => Math.sign(side(u)) === s0 || Math.abs(side(u)) < 1e-9;
+    const out: P2[] = [];
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i], q = poly[(i + 1) % poly.length];
+      if (keep(p)) out.push(p);
+      if (keep(p) !== keep(q)) { const t = side(p) / (side(p) - side(q)); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+    }
+    poly = out.filter((p, i) => Math.hypot(p[0] - out[(i + 1) % out.length][0], p[1] - out[(i + 1) % out.length][1]) > 1e-9);
+    if (poly.length < 3) return null;
+  }
+  return poly;
+}
+
+/**
+ * TOWER A — THE FOUNDATIONS' ARCHITECTURAL CONCRETE (v2.1.2; tagged arch:, so the Architectural layer shows or hides it): the
+ * concrete that encases the foundation steel and the B6 slab on grade (the user, v2.1).  Built after the steel (it is encased
+ * in it: the steel stays, inside; checked as embedded joints).
+ *   8-AB4-2.1 A-A  base plate encasement: from the footing to the slab's top El 242'-0", 3" beyond the plate; the 6" slab on a 1 1/2"
+ *                  seat round its top.  B-B  grillage encasement: all round the beams, 6" beyond them, the same seat.
+ *   8-AB4-2.2      columns 501, 508, 1001, 1008: a casing El 242'-0" to 245'-2" (3'-2"), 1'-2" each side of the column's centre across
+ *                  it and 1'-2" beyond its ends (plan; ASSUMED from the scale where not dimensioned).
+ *   8-AB4-2.3 D-D  the grade beam at the foot of the exterior columns: 4'-3" each side of the column line (SCA-1; D-D: 4'-0" min.),
+ *                  top El 242'-0", on the strip footing (D-D draws it down to the foundation round the plates and their grout),
+ *                  the struts and braces' feet in it.
+ *   SCA-1          the slab: 6" on the filter stone, top El 242'-0", steel trowel finish, round the pits and trenches (their walls to
+ *                  its top) and the pipe posts' plates.
+ */
+export function buildFoundationsArch(w: World): { notes: string[] } {
+  const notes: string[] = [];
+  const { G, enc, elevBox, cpBox, trenchOuter, pp } = layout();
+  const top = FDN.slabTop, seat = 1.5 * IN, under = FDN.stoneTop;
+  const inset = (r: R4): R4 => [r[0] + seat, r[1] + seat, r[2] - seat, r[3] - seat];
+  const put = (rs: R4[], e0: number, e1: number, o: Opts) => { for (const r of rs) box(w, r[0], e0, r[1], r[2], e1, r[3], o); };
+  // ---------------------------------------------------------------- encasements
+  const plates = new Map(data.plates.map(p => [p.col, p]));
+  const grills = new Map(data.grillages.map(g => [g.col, g]));
+  for (const e of enc) {
+    const o: Opts = { mat: CONC, tag: `arch:fdn:enc:${e.col}`, texel: 1 / 2, src: '' };
+    if (e.kind === 'plate') {
+      const p = plates.get(e.col)!, fp: R4 = [p.x - p.sx / 2, p.z - p.sz / 2, p.x + p.sx / 2, p.z + p.sz / 2];
+      o.src = `8-AB4-2.1 section A-A: base plate encasement for ${e.col} (3" beyond the plate, to El 242'-0", the slab on a 1 1/2" seat)`;
+      put(rectMinus(e.r, [fp]), e.bottom, p.top, o);
+      put([e.r], p.top, under, o);
+    } else {
+      const g = grills.get(e.col)!, lo = SH[g.lower.shape], up = SH[g.upper.shape];
+      const ePl = g.top - g.plate.t * IN, eUp = ePl - up.d * IN;
+      o.src = `8-AB4-2.1 section B-B: grillage encasement for ${e.col} (all round the beams, 6" beyond them, to El 242'-0", the slab on a 1 1/2" seat)`;
+      void lo;
+      put(rectMinus(e.r, [[g.x - g.lower.span / 2, g.z - g.lower.len / 2, g.x + g.lower.span / 2, g.z + g.lower.len / 2]]), e.bottom, eUp, o);
+      put(rectMinus(e.r, [[g.x - g.upper.len / 2, g.z - g.upper.span / 2, g.x + g.upper.len / 2, g.z + g.upper.span / 2]]), eUp, ePl, o);
+      put(rectMinus(e.r, [[g.x - g.plate.sx / 2, g.z - g.plate.sz / 2, g.x + g.plate.sx / 2, g.z + g.plate.sz / 2]]), ePl, g.top, o);
+      put([e.r], g.top, under, o);
+    }
+    const ins = inset(e.full), tr: R4 = [Math.max(ins[0], e.r[0]), Math.max(ins[1], e.r[1]), Math.min(ins[2], e.r[2]), Math.min(ins[3], e.r[3])];
+    if (tr[2] - tr[0] > 1e-6 && tr[3] - tr[1] > 1e-6) put([tr], under, top, o);
+  }
+  notes.push(`Tower A: ${enc.length} base plate and grillage encasements (8-AB4-2.1, architectural)`);
+  // ---------------------------------------------------------------- column casings 501, 508, 1001, 1008 (8-AB4-2.2)
+  for (const c of ['501', '508', '1001', '1008']) {
+    const ss = w.solids.filter(s => s.tag.startsWith(`col:core:${c}:`) || s.tag === `col:core:${c}`);
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const s of ss) {
+      const b = solidAABB(s); if (b.max[1] < yOf(244) || b.min[1] > yOf(244)) continue;
+      x0 = Math.min(x0, b.min[0]); x1 = Math.max(x1, b.max[0]); z0 = Math.min(z0, b.min[2]); z1 = Math.max(z1, b.max[2]);
+    }
+    if (!isFinite(x0)) throw new Error(`column ${c} not found for its casing`);
+    const g = grills.get(c)!, m = 14 * IN, alongX = x1 - x0 > z1 - z0;
+    const r: R4 = alongX ? [x0 - m, g.z - m, x1 + m, g.z + m] : [g.x - m, z0 - m, g.x + m, z1 + m];
+    box(w, r[0], top, r[1], r[2], 245 + 2 * IN, r[3], { mat: CONC, tag: `arch:fdn:casing:${c}`, texel: 1 / 2,
+      src: `8-AB4-2.2: concrete casing round column ${c}, El 242'-0" to 245'-2", 1'-2" each side of its centre and 1'-2" beyond its ends (plan, scaled)` });
+  }
+  // ---------------------------------------------------------------- the grade beam (8-AB4-2.3 D-D)
+  const R = data.ref, inner: R4 = [-(R - GB), -(R - GB), R - GB, R - GB];
+  const extHoles: R4[] = data.plates.filter(p => p.kind === 'exterior').map(p => [p.x - p.sx / 2, p.z - p.sz / 2, p.x + p.sx / 2, p.z + p.sz / 2]);
+  const extTop = Math.max(...data.plates.filter(p => p.kind === 'exterior').map(p => p.top));
+  let ng = 0;
+  for (const q of data.strip) {
+    const base: R4 = [Math.max(q.x0, -(R + GB)), Math.max(q.z0, -(R + GB)), Math.min(q.x1, R + GB), Math.min(q.z1, R + GB)];
+    for (const piece of rectMinus(base, [inner])) {
+      const o: Opts = { mat: CONC, tag: 'arch:fdn:gradebeam', texel: 1 / 2,
+        src: `8-AB4-2.3 section D-D: the grade beam at the foot of the exterior columns, 4'-3" each side of the column line (SCA-1), on the strip footing (top El ${q.top.toFixed(2)}) to El 242'-0", round the base plates and their grout` };
+      const layer = (rs: R4[], e0: number, e1: number) => {
+        for (const r of rs) {
+          const poly = chamferClip(r); if (!poly) continue;
+          if (poly.length === 4 && Math.abs(poly[0][0] - r[0]) < 1e-9 && Math.abs(poly[2][0] - r[2]) < 1e-9 && Math.abs(poly[0][1] - r[1]) < 1e-9 && Math.abs(poly[2][1] - r[3]) < 1e-9) box(w, r[0], e0, r[1], r[2], e1, r[3], o);
+          else prism(w, poly, e0, e1, o);
+          ng++;
+        }
+      };
+      layer(rectMinus(piece, extHoles), q.top, extTop);
+      layer([piece], extTop, top);
+    }
+  }
+  notes.push(`Tower A: the grade beam (8-AB4-2.3 D-D, architectural) in ${ng} pieces`);
+  // ---------------------------------------------------------------- the B6 slab on grade
+  const ph = data.pp.plate / 2;
+  const holes: R4[] = [...[...new Set(enc.map(e => e.full))].map(inset), elevBox, ...cpBox, ...trenchOuter, ...data.pipeposts.map(q => [q.x - ph, q.z - ph, q.x + ph, q.z + ph] as R4)];
+  void pp;
+  const slab = rectMinus(inner, holes.map(q3));
+  put(slab, under, top, { mat: SLAB, tag: 'arch:fdn:slab', texel: 1, faces: FACE.ALL & ~FACE.NY,
+    src: 'SCA-1: the B6 slab on grade, 6" on the filter stone, top El 242\'-0" (note 1), steel trowel finish; round the encasements on their 1 1/2" seats (8-AB4-2.1); the elevator pit, the condensate pits and the trenches open, round the pipe posts\' plates' });
+  notes.push(`Tower A: the B6 slab on grade, El 242'-0", ${slab.length} pieces (SCA-1, architectural)`);
   return { notes };
 }
