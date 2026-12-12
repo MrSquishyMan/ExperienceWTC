@@ -65,8 +65,11 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
-  const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
-  report.notes.push(`Towers A and B columns, trusses and Tower A's foundations: ${cull.hidden} of ${cull.tested} faces hidden (covered or inside a closed box)`);
+  // (v2.1.5: the foundations without the columns' closed boxes: a box's cavity reaching down past its plate hid the grout's sides at
+  // the corner columns 159 / 259)
+  const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
+  const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:'));
+  report.notes.push(`Towers A and B columns, trusses and foundations: ${cull.hidden + cullF.hidden} of ${cull.tested + cullF.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();
   w.exposure = 0.002;
   w.spawn = { p: [-85, yOf(opts.hide?.has('architectural') ? 241.5 : 242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };

@@ -299,3 +299,17 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   245'-3" on its stone blanket.
 - **8-AB4-6.2 D-D:** 8" wall, footing 1'-2" x 8" min. (top El 242'-0"), to the slab SCB-2 at El 250; 6.3 pilaster caps (El 260'-5");
   6.4 G-G a stair from El 246'-6" to the slab at El 250.
+
+## v2.1.5: A-B-8 re-read for the pilaster wall and the PATH side's corners
+
+- **The wall's position:** A-B-8 draws the band against the 800 row's column boxes (its west edge on their east edges at 803 and 807,
+  within a pixel). The model's 801 .. 807 flanges end at world x 223.958: the wall's west face 223.97.
+- **Its knees:** vertical (constant-N) vertex lines labelled with PA northings: N 4398.7 at 801's south face, N 4379.2 south of it,
+  N 4537.5 at the north knee (the "6'-0"" from 807's centreline). PA to world: x = 217.0037 + (9848.50 - W), z = 337.0067 + (4465.50 - N)
+  (R-74's N4465.50 W9848.50 at Tower B's centre, found at world (216.97, 337.29) on the registered sheet).
+- **Its runs** (fitted to 465 sections of the drawn band, A-B-8 registered on 1105 .. 1108, 506, 508): south of 801 0.1909 then
+  0.3773 ft of x per ft of z, north of the knee 0.2689; both reach the perimeter near 430 / 230 (the PATH trusses' columns).
+- **Corners:** the upstand's bands (F-F) stop at 259 and 301 at the NE corner (open, a diagonal reference line across it), and run
+  round the SE corner (the vestibule, "VEST El 245.0").
+- **Grillage 801 (SA-152 schedule):** E = 24I90 against H 3'-11 3/4" with T 7 3/4" (H - T = 3'-4" = 20 + 20) and the lower bolts /
+  spacers 6'-9 1/2" / 0'-9 3/16" (708's, 20I85): read as 20I85.

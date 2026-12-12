@@ -1935,6 +1935,69 @@
    "src": "R-74 (Tower B) wall 400: columns 459 .. 451, bottom El 236'-7\"; 9'-8\" wide about the column line and its top as Tower A's (R-73: 239'-8\" / 239'-10\")"
   },
   {
+   "x0": 35.0,
+   "x1": 55.0,
+   "z0": -108.533,
+   "z1": -98.867,
+   "bottom": 232.41666666666666,
+   "top": 239.66666666666666,
+   "src": "R-74 (Tower B) wall 100: its gap under the PATH trusses' columns filled (the user, v2.1.5: the bracing's feet are encased, \"just keep it going\"), bottom El 232.417 (the shallower neighbour's)"
+  },
+  {
+   "x0": 98.867,
+   "x1": 108.533,
+   "z0": -5.0,
+   "z1": 15.0,
+   "bottom": 234.0,
+   "top": 239.83333333333334,
+   "src": "R-74 (Tower B) wall 200: its gap under the PATH trusses' columns filled (the user, v2.1.5: the bracing's feet are encased, \"just keep it going\"), bottom El 234.000 (the shallower neighbour's)"
+  },
+  {
+   "x0": 98.867,
+   "x1": 108.533,
+   "z0": 45.0,
+   "z1": 55.0,
+   "bottom": 234.0,
+   "top": 239.83333333333334,
+   "src": "R-74 (Tower B) wall 200: its gap under the PATH trusses' columns filled (the user, v2.1.5: the bracing's feet are encased, \"just keep it going\"), bottom El 234.000 (the shallower neighbour's)"
+  },
+  {
+   "x0": 98.867,
+   "x1": 108.533,
+   "z0": 65.0,
+   "z1": 75.0,
+   "bottom": 237.58333333333334,
+   "top": 239.83333333333334,
+   "src": "R-74 (Tower B) wall 200: its gap under the PATH trusses' columns filled (the user, v2.1.5: the bracing's feet are encased, \"just keep it going\"), bottom El 237.583 (the shallower neighbour's)"
+  },
+  {
+   "x0": 35.0,
+   "x1": 55.0,
+   "z0": 98.867,
+   "z1": 108.533,
+   "bottom": 233.5,
+   "top": 239.66666666666666,
+   "src": "R-74 (Tower B) wall 300: its gap under the PATH trusses' columns filled (the user, v2.1.5: the bracing's feet are encased, \"just keep it going\"), bottom El 233.500 (the shallower neighbour's)"
+  },
+  {
+   "x0": -108.533,
+   "x1": -98.867,
+   "z0": -5.0,
+   "z1": 15.0,
+   "bottom": 234.0,
+   "top": 239.83333333333334,
+   "src": "R-74 (Tower B) wall 400: its gap under the PATH trusses' columns filled (the user, v2.1.5: the bracing's feet are encased, \"just keep it going\"), bottom El 234.000 (the shallower neighbour's)"
+  },
+  {
+   "x0": -108.533,
+   "x1": -98.867,
+   "z0": 65.0,
+   "z1": 75.0,
+   "bottom": 236.75,
+   "top": 239.83333333333334,
+   "src": "R-74 (Tower B) wall 400: its gap under the PATH trusses' columns filled (the user, v2.1.5: the bracing's feet are encased, \"just keep it going\"), bottom El 236.750 (the shallower neighbour's)"
+  },
+  {
    "x0": -108.533,
    "x1": -98.867,
    "z0": -108.533,
@@ -4146,17 +4209,17 @@
    "z": 5.541599999999988,
    "top": 241.0,
    "H": 3.9791666666666665,
-   "H_built": 4.3125,
+   "H_built": 3.9791666666666665,
    "lower": {
-    "shape": "24I90",
+    "shape": "20I85",
     "n": 9,
     "span": 7.166666666666667,
     "len": 9.416666666666666,
-    "pitch": 0.8216145833333334,
+    "pitch": 0.8229166666666666,
     "bolt": {
      "L": 6.791666666666667,
      "spacer_listed": 0.765625,
-     "spacer": 0.76953125,
+     "spacer": 0.765625,
      "cols": [
       -50.5,
       0.0,
@@ -4164,7 +4227,7 @@
      ],
      "rows": [
       6.0,
-      18.0
+      14.0
      ]
     }
    },
@@ -7734,20 +7797,24 @@
  "retwall": {
   "east": [
    [
-    -98.86666666666667,
-    -0.225
+    -99.45,
+    -1.0052
    ],
    [
-    -67.34,
-    8.791599999999988
+    -86.4815,
+    3.8878
    ],
    [
-    73.08,
-    8.791599999999988
+    -66.8631,
+    7.633
    ],
    [
-    98.86666666666667,
-    1.6229
+    72.0881,
+    7.633
+   ],
+   [
+    99.45,
+    0.2753
    ]
   ],
   "t": 0.6666666666666666,
@@ -7755,25 +7822,29 @@
   "foot_w": 3.0,
   "foot_t": 0.6666666666666666,
   "foot_top": 241.5,
-  "src": "8-AB4-6.1 section A-A (Tower B's pilaster wall): 8\" concrete to El 246'-6\", 3'-0\" x 8\" footing under the slab (top El 241'-6\"); A-B-8: along the 800 row's east faces, 6'-0\" past 807, angled to the perimeter (scaled); R-74: its east face 3'-3\" east of the 800 line"
+  "src": "8-AB4-6.1 section A-A (Tower B's pilaster wall): 8\" concrete to El 246'-6\", 3'-0\" x 8\" footing under the slab (top El 241'-6\"); A-B-8: against the 800 row's east faces, its knees at 801's south face (N 4398.7), N 4379.2 and 6'-0\" north of 807 (N 4537.5), traced"
  },
  "eastside": {
   "poly": [
    [
     -98.86666666666667,
-    -0.225
+    -0.7851
    ],
    [
-    -67.34,
-    8.791599999999988
+    -86.4815,
+    3.8878
    ],
    [
-    73.08,
-    8.791599999999988
+    -66.8631,
+    7.633
+   ],
+   [
+    72.0881,
+    7.633
    ],
    [
     98.86666666666667,
-    1.6229
+    0.4322
    ],
    [
     98.86666666666667,
@@ -7785,7 +7856,7 @@
    ]
   ],
   "grade": 243.0,
-  "src": "R-74: general excavation grade El 243'-0\" (242'-8\" in parts) east of the line 3'-3\" east of the 800 row: the PATH side (the user: ballast; no backfill, filter stone or slab built there)"
+  "src": "R-74: general excavation grade El 243'-0\" (242'-8\" in parts) east of the pilaster wall: the PATH side (the user: ballast; no backfill, filter stone or slab built there)"
  },
  "elevpit": {
   "kind": "B",
@@ -8152,124 +8223,22 @@
    "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 203: #11, 6\" hole, 30' long, 18 deg from vertical, A / B 30\" each side of the column line (scaled)"
   }
  ],
- "ewf": [
-  {
-   "x0": 88.837,
-   "z0": 53.866,
-   "x1": 91.337,
-   "z1": 98.867,
-   "bottom": 241.0,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": 74.007,
-   "z0": 8.534,
-   "x1": 76.507,
-   "z1": 98.867,
-   "bottom": 241.0,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": 42.667,
-   "z0": 53.866,
-   "x1": 45.167,
-   "z1": 98.867,
-   "bottom": 241.0,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": 15.987,
-   "z0": 10.996,
-   "x1": 18.487,
-   "z1": 51.366,
-   "bottom": 240.66666666666666,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": 13.417,
-   "z0": 53.866,
-   "x1": 15.917,
-   "z1": 98.867,
-   "bottom": 241.0,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": -15.283,
-   "z0": 10.596,
-   "x1": -12.783,
-   "z1": 51.366,
-   "bottom": 240.66666666666666,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": -16.333,
-   "z0": 53.866,
-   "x1": -13.833,
-   "z1": 98.867,
-   "bottom": 240.66666666666666,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": -35.923,
-   "z0": 11.496,
-   "x1": -33.423,
-   "z1": 51.366,
-   "bottom": 240.66666666666666,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": -46.473,
-   "z0": 53.866,
-   "x1": -43.973,
-   "z1": 98.867,
-   "bottom": 240.66666666666666,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": -86.403,
-   "z0": 4.055,
-   "x1": -83.903,
-   "z1": 98.867,
-   "bottom": 241.0,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": -83.903,
-   "z0": 51.366,
-   "x1": 74.007,
-   "z1": 53.866,
-   "bottom": 240.66666666666666,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  },
-  {
-   "x0": 76.507,
-   "z0": 51.366,
-   "x1": 91.337,
-   "z1": 53.866,
-   "bottom": 241.0,
-   "top": 242.0,
-   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
-  }
- ],
  "gradebeam": {
   "east_top": 243.5,
   "up_half": 1.5833333333333335,
   "up_top": 246.0,
   "slope_len": 10.0,
   "z_end": {
-   "N": 1.6229,
-   "S": -0.225
+   "N": 0.2753,
+   "S": -1.0052
+  },
+  "z_endI": {
+   "N": 0.4322,
+   "S": -0.7851
+  },
+  "corners": {
+   "SE": "wrap",
+   "NE": "open"
   },
   "src_east": "8-AB4-2.4 section F-F (the PATH side): the grade beam, top El 243'-6\", against the rock, an upstand 1'-7\" each side of the steel to El 246'-0\"",
   "src_slope": "8-AB4-2.6 sections K1 - K3 (transition between K1-K1 and D-D): its top sloping from El 243'-6\" to 242'-0\" over 10'-0\" (ASSUMED; \"see plan\")"

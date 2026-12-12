@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.4 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.5 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -604,13 +604,35 @@ The user on v2.1.3: Tower B's rock anchors mimic Tower A's ("just bolts", no she
 - Not built: R-74's rock trenches for plumbing (stippled; Tower A's R-72 drainage trenches were left out too), its "Future Sump Pit",
   the PATH tube's caissons, the walls and the El 245 / 250 slabs on the PATH side.
 
+### 6af. Tower B polished (v2.1.5)
+
+The user on v2.1.4: the bracing at the columns Tower B carries on the PATH trusses (no column at B6) is still encased: keep the strip
+and grade beam going; no wall footings on the PATH side; check the PATH side's B6 corners; follow the pilaster wall's exact angle
+points; polish everything (missing geometry, openings, texture seams, steel); grillage 801: make it work.
+- **Strip and grade beam continuous** under 142 / 145, 230 / 233, 245 / 251, 315 / 318, 409, 427 / 430 (R-74's gaps filled, the
+  shallower neighbour's bottom); the bracing's feet and struts are in the grade beam.
+- **PATH-side wall footings removed** (R-74's hatched bands).
+- **Corners (A-B-8):** the F-F upstand wraps the world's SE corner (the vestibule at El 245) and stops short of the NE one (at 259 / 301,
+  the corner open); within the column-line square (the v2.1.4 cross-shaped corner left a notch at the chamfer).
+- **Pilaster wall traced on A-B-8** (`tools/plans/foundations_b.py`): its west face on the 800 row's east flanges (world x 223.97),
+  straight from 801's south face (the vertex line N 4398.7) to 6'-0" north of 807 (N 4537.5), bending again at N 4379.2 south; the
+  angled runs fitted to the drawn band; it runs to the grade beam's inside face; the FE 50 pit's south wall and 803's casing take its
+  place along the pit (8-AB4-4.3 H-H). PA to world: x = 217.0037 + (9848.50 - W), z = 337.0067 + (4465.50 - N). The v2.1.3 line
+  (R-74's boundary 3'-3" east of the 800 row) was 1.2 ft too far east.
+- **PATH side encasements** go up whole to El 245 (no slab seat where no slab is built; 8-AB4-2.7 note 1).
+- **Grillage 801:** the schedule's 24I90 lower beam taken as a 20I85 (its H, bolts and spacers are a 20" beam's, as 708's).
+- **Terrain:** kept ground whose outline runs along a cell's side (within 1/1000 ft) no longer becomes an edge piece with only its top
+  (the black hole under the rock by the 200 wall); edge pieces now have their sides.
+- **Textures:** a face square to the world takes the world's texture frame (horizontal u east / v north, upright v up), so a surface
+  built of boxes and turned or cut prisms carries one continuous texture (the seams between slab, grade beam and encasement pieces).
+
 ---
 
 ## 7. Queue
 
 **This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2, sumps v2.1.3), Tower B's
 (v2.1.3 – 2.1.4, §6ad – 6ae). Next: the user's review, then the B6 / B5 structure (Tower B's PATH-side walls to El 250 and its El 245
-floor with it). Open with the user: grillage 801 (24I90 vs H). Curbs and MER pads wait
+floor with it). Curbs and MER pads wait
 for the MER (the user). Tower A left out: R-72's porous-pipe drainage trenches.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
@@ -718,3 +740,7 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
   and its trench (turned, A-B-8), 19 pipe posts, the rock anchors as Tower A's, the PATH side's wall footings; architectural:
   encasements (to El 245 on the PATH side), casings, the grade beam (D-D / K / F-F), the B6 slab west of the pilaster wall. Offline
   19/19, browser QA 23/23.
+- **v2.1.5 (2026-12-12):** Tower B polished (§6af): the strip and grade beam continuous under the PATH trusses' columns, the PATH
+  side's wall footings removed, the upstand at the corners per A-B-8, the pilaster wall traced on A-B-8 (its knees and runs), the PATH
+  side's encasements whole to El 245, grillage 801's lower beam a 20I85; terrain edge holes; one texture frame for square faces.
+  Offline 19/19, browser QA 23/23.

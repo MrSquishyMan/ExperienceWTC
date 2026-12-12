@@ -211,6 +211,17 @@ for w, rows in STRETCH.items():
         strip.append(r)
         if i0 == 0: ends[(w, 0)] = r['bottom']
         if i1 == len(ids) - 1: ends[(w, 1)] = r['bottom']
+# the user (v2.1.5): under the PATH trusses' columns (no column at B6, the bracing comes down to the wall) the strip and the grade
+# beam go on ("just keep it going"): R-74's gaps filled, the bottom the shallower neighbour's
+for w in STRETCH:
+    al = 'x' if w in (100, 300) else 'z'
+    mine = sorted([r for r in strip if r['src'].startswith(f'R-74 (Tower B) wall {w}:')], key=lambda r: r[al + '0'])
+    for a, b in zip(mine, mine[1:]):
+        if b[al + '0'] - a[al + '1'] > 1e-3:
+            r = dict(a); r[al + '0'], r[al + '1'] = a[al + '1'], b[al + '0']; r['bottom'] = max(a['bottom'], b['bottom'])
+            r['src'] = (f'R-74 (Tower B) wall {w}: its gap under the PATH trusses\' columns filled (the user, v2.1.5: the bracing\'s feet are encased, '
+                        f'"just keep it going"), bottom El {r["bottom"]:.3f} (the shallower neighbour\'s)')
+            strip.append(r)
 # the corner squares (all four chamfered on R-74), their bottoms the 100 / 300 wall's stretch's
 for sx in (-1, 1):
     for sz in (-1, 1):
@@ -220,18 +231,47 @@ for sx in (-1, 1):
                           src=f'R-74 (Tower B): the corner\'s square of the strip, chamfered (all four corners on R-74), bottom as wall {w}\'s'))
 CHAMFER = {'NW': [-1, -1], 'NE': [1, -1], 'SW': [-1, 1], 'SE': [1, 1]}
 
-# ---------------------------------------------------------------- the east half and the pilaster wall
-# its east face: the straight part 3'-3" east of the 800 row (R-74), from A-B-8's knees (6'-0" past 807; at 801) to the perimeter
-z800 = bpos['801'][1]; ze = z800 + 3.25
-kS, kN = -67.34, 73.08
-sS, sN = 0.286, -0.278     # dz / dx of the angled parts (A-B-8, scaled)
-east = [[-I, round(ze + sS * (-I - kS), 4)], [kS, ze], [kN, ze], [I, round(ze + sN * (I - kN), 4)]]
-RETWALL = dict(east=east, t=8 * IN, top=246.5, foot_w=3.0, foot_t=8 * IN, foot_top=241.5,
+# ---------------------------------------------------------------- the east half and the pilaster wall (v2.1.5: traced on A-B-8)
+# A-B-8 (Sub-level 5 plan): the wall's west face on the 800 row's east faces (A-B-8 draws it against the columns' boxes: here the
+# model's 801 .. 807 flanges, world x 223.96), straight from 801's south face (the vertex line N 4398.7) to 6'-0" north of 807 (its
+# dimension; N 4537.5); south of 801 it bends at N 4379.2 and runs on to the 400 wall, north of the knee straight to the 200 wall.  The
+# angled runs' directions fitted to the drawn band (465 sections, A-B-8 registered on 6 columns): south 0.1909 then 0.3773 ft of x per
+# ft of z, north 0.2689.  PA coordinates to the world: x = 217.0037 + (9848.50 - W), z = 337.0067 + (4465.50 - N) (R-74's N4465.50
+# W9848.50 is Tower B's centre).  The wall runs to the grade beam's inside face (4'-3" in from the column line).
+PAz = lambda N: CZ + (4465.50 - N)
+xw = 223.97     # (1/8" off the flanges, 223.958)
+zK1, zK2, zKN = PAz(4398.7), PAz(4379.2), PAz(4537.5)
+GBin = R - 4.25
+zSend, zNend = CZ + GBin, CZ - GBin
+west_w = [(xw - 0.1909 * (zK2 - zK1) - 0.3773 * (zSend - zK2), zSend), (xw - 0.1909 * (zK2 - zK1), zK2), (xw, zK1), (xw, zKN),
+          (xw - 0.2689 * (zKN - zNend), zNend)]
+west = [toA(x, z) for x, z in west_w]          # Tower A's frame, xA rising (south end first)
+T_W = 8 * IN
+def offset(P, d):    # the polyline moved d to its +z side (its segments' normals), knees by intersection, ends on the end x
+    L = []
+    for (xa, za), (xb, zb) in zip(P, P[1:]):
+        dx, dz = xb - xa, zb - za; n = (-dz / math.hypot(dx, dz), dx / math.hypot(dx, dz))
+        if n[1] < 0: n = (-n[0], -n[1])
+        L.append(((xa + n[0] * d, za + n[1] * d), (dx, dz)))
+    out = []
+    (p0, d0) = L[0]; out.append([P[0][0], p0[1] + d0[1] / d0[0] * (P[0][0] - p0[0])])
+    for (pa, da), (pb, db) in zip(L, L[1:]):
+        den = da[0] * db[1] - da[1] * db[0]; t = ((pb[0] - pa[0]) * db[1] - (pb[1] - pa[1]) * db[0]) / den
+        out.append([pa[0] + da[0] * t, pa[1] + da[1] * t])
+    (p1, d1) = L[-1]; out.append([P[-1][0], p1[1] + d1[1] / d1[0] * (P[-1][0] - p1[0])])
+    return [[round(x, 4), round(z, 4)] for x, z in out]
+east = offset(west, T_W)
+def z_at(P, xA):
+    for (xa, za), (xb, zb) in zip(P, P[1:]):
+        if min(xa, xb) - 1e-6 <= xA <= max(xa, xb) + 1e-6: return za + (zb - za) * (xA - xa) / (xb - xa)
+    raise ValueError(xA)
+RETWALL = dict(east=east, t=T_W, top=246.5, foot_w=3.0, foot_t=8 * IN, foot_top=241.5,
                src="8-AB4-6.1 section A-A (Tower B's pilaster wall): 8\" concrete to El 246'-6\", 3'-0\" x 8\" footing under the slab (top El 241'-6\"); "
-                   "A-B-8: along the 800 row's east faces, 6'-0\" past 807, angled to the perimeter (scaled); R-74: its east face 3'-3\" east of the 800 line")
-EASTSIDE = dict(poly=[[-I, east[0][1]]] + [list(p) for p in east[1:3]] + [[I, east[3][1]], [I, I], [-I, I]], grade=243.0,
-                src='R-74: general excavation grade El 243\'-0" (242\'-8" in parts) east of the line 3\'-3" east of the 800 row: the PATH side (the user: ballast; '
+                   "A-B-8: against the 800 row's east faces, its knees at 801's south face (N 4398.7), N 4379.2 and 6'-0\" north of 807 (N 4537.5), traced")
+EASTSIDE = dict(poly=[[-I, round(z_at(east, -I), 4)]] + [list(p) for p in east[1:-1]] + [[I, round(z_at(east, I), 4)], [I, I], [-I, I]], grade=243.0,
+                src='R-74: general excavation grade El 243\'-0" (242\'-8" in parts) east of the pilaster wall: the PATH side (the user: ballast; '
                     'no backfill, filter stone or slab built there)')
+print('wall east face (A frame):', east)
 
 # ---------------------------------------------------------------- v2.1.4: the FE 50 pit, the condensate pit and its trench, the pipe
 # posts, the east half's wall footings, the rock anchors (Tower A's frame; the sheets' H / V: x = 103.7 - H, z = 103.7 - V)
@@ -290,56 +330,17 @@ ROCK = []
 for r in A['rock']:
     if r['col'] in TRUSS_CARRIED or r['col'] not in bpos: continue
     q = dict(r); q['x'], q['z'] = bpos[r['col']]; q['src'] = 'Tower A\'s (R-73) for Tower B, the user v2.1.4 ("mimic tower 1"): ' + r['src']; ROCK.append(q)
-# R-74's hatched bands on the PATH side: rock trenches 2'-6" wide (drawn 2'-5", ASSUMED 2'-6") for the footings of its 8" walls
-# (8-AB4-6.2 section D-D: the footing's top El 242'-0", 8" min., on sound bearing; the walls to El 250'-0" come with the B6 level).
-# World lines (measured on R-74: band centres to 0.05 ft): ('h' = along world x at world z; 'v' = along world z at world x), bottom.
-WE = lambda zA: None
-xv = 269.62                 # the band between the 1000 and 1200 rows (world x)
-BANDS = [('h', 246.92, 'v', 'I', "241'-0"), ('h', 261.75, 'wall', 'I', "241'-0"), ('h', 293.09, 'v', 'I', "241'-0"),
-         ('h', 319.77, 228.0, 'v', "240'-8"), ('h', 322.34, 'v', 'I', "241'-0"), ('h', 351.04, 227.6, 'v', "240'-8"),
-         ('h', 352.09, 'v', 'I', "240'-8"), ('h', 371.68, 228.5, 'v', "240'-8"), ('h', 382.23, 'v', 'I', "240'-8"),
-         ('h', 422.16, 'wall', 'I', "241'-0")]
-BW = 2.5
-def wall_z(xA):    # the pilaster wall's east face (Tower A's z) at Tower A's x
-    for (xa, za), (xb, zb) in zip(east, east[1:]):
-        if min(xa, xb) - 1e-6 <= xA <= max(xa, xb) + 1e-6: return za + (zb - za) * (xA - xa) / (xb - xa)
-    raise ValueError(xA)
-EWF = []
-for o, zc, a, b, el in BANDS:
-    xa0, xa1 = toA(0, zc + BW / 2)[0], toA(0, zc - BW / 2)[0]       # Tower A's x range
-    # (a number: the west end measured on R-74, world x: those along the 800 row start past its pits)
-    lo = a - CX if isinstance(a, float) else {'wall': max(wall_z(xa0), wall_z(xa1)), 'v': xv + BW / 2 - CX}[a]
-    hi = {'v': xv - BW / 2 - CX, 'I': I}[b]
-    bot = fi(el + '"'); top = 242.0
-    EWF.append(dict(x0=round(xa0, 3), z0=round(lo, 3), x1=round(xa1, 3), z1=round(hi, 3), bottom=bot, top=top, el=el))
-# the band at world x 269.6 (Tower A's z), from the north band to the south one, between the bands that cross it; its bottom by part
-# (R-74: El 241'-0" north of the 261.75 band, 241'-8" to the 322 band, 240'-8" south)
-crossing = sorted([e for e in EWF if e['z0'] < xv - CX < e['z1']], key=lambda e: e['x0'])
-north, south = [e for e in EWF if abs(e['x0'] - toA(0, 246.92 + BW / 2)[0]) < 1e-3][0], [e for e in EWF if abs(e['x0'] - toA(0, 422.16 + BW / 2)[0]) < 1e-3][0]
-xs = [south['x0'], north['x1']]
-cuts = sorted(set([south['x0']] + [c for e in crossing for c in (e['x0'], e['x1'])] + [north['x1']]))
-for a, b in zip(cuts, cuts[1:]):
-    if any(e['x0'] - 1e-6 <= a and b <= e['x1'] + 1e-6 for e in crossing): continue
-    zc = CZ - (a + b) / 2      # world z of the piece's middle
-    # R-74: El 241'-0" north of the 261.75 band, 241'-8" from it to about the 322 band, 240'-8" south: one bottom, 240'-8", from
-    # the 261.75 band south (241'-8" would leave 4" of footing under El 242; a step mid-run left a sliver of rock)
-    el = "241'-0" if zc < 261.75 else "240'-8"
-    EWF.append(dict(x0=round(a, 3), z0=round(xv - BW / 2 - CX, 3), x1=round(b, 3), z1=round(xv + BW / 2 - CX, 3), bottom=fi(el + '"'), top=242.0, el=el))
-for e in EWF:
-    if e['bottom'] > e['top'] - 8 * IN + 1e-6:
-        notes.append(f'east wall footing at x {e["x0"]:.1f} .. {e["x1"]:.1f}: R-74 bottom El {e["el"]}" leaves less than 8" (D-D min.) under El 242: taken to El 241\'-4"')
-        e['bottom'] = e['top'] - 8 * IN
-    e['src'] = (f'R-74 (Tower B): the PATH side\'s hatched rock trench, bottom El {e["el"]}" (2\'-6" wide ASSUMED, drawn 2\'-5"); '
-                '8-AB4-6.2 section D-D: the 8" wall\'s footing, top El 242\'-0" (the wall above comes with the B6 level)')
-    del e['el']
+# R-74's hatched bands on the PATH side: not built (the user, v2.1.5: not wanted)
 # Tower B's grade beam (architectural): 8-AB4-2.3 D-D (Tower A's, El 242) on the west; on the PATH side 8-AB4-2.4 F-F: top El 243'-6",
 # cast against the rock across the strip's trench, a 3'-2" upstand (1'-7" each side of the steel) to El 246'-0"; between them on the
 # 200 / 400 walls 8-AB4-2.6 K1 .. K3: sloping from 243'-6" to 242'-0" ("varies, see plan" (SCB-1, not in hand): 10'-0" ASSUMED) west
 # of where the pilaster wall meets the wall
-GRADEBEAM = dict(east_top=243.5, up_half=fi("1'-7\""), up_top=246.0, slope_len=10.0, z_end={'N': east[3][1], 'S': east[0][1]},
+GRADEBEAM = dict(east_top=243.5, up_half=fi("1'-7\""), up_top=246.0, slope_len=10.0, z_end={'N': east[-1][1], 'S': east[0][1]}, z_endI={'N': round(z_at(east, I), 4), 'S': round(z_at(east, -I), 4)},
+                 # A-B-8: the upstand wraps the SE corner (the vestibule's, El 245), stops short of the NE one at 259 / 301
+                 corners={'SE': 'wrap', 'NE': 'open'},
                  src_east='8-AB4-2.4 section F-F (the PATH side): the grade beam, top El 243\'-6", against the rock, an upstand 1\'-7" each side of the steel to El 246\'-0"',
                  src_slope='8-AB4-2.6 sections K1 - K3 (transition between K1-K1 and D-D): its top sloping from El 243\'-6" to 242\'-0" over 10\'-0" (ASSUMED; "see plan")')
-print(len(EWF), 'east wall footing pieces;', len(PIPEPOSTS), 'pipe posts;', len(ROCK), 'rock anchors')
+print(len(PIPEPOSTS), 'pipe posts;', len(ROCK), 'rock anchors')
 
 # plan coordinates to 1/1000 ft: edges meant to meet are equal, others at least 1/1000 apart (the builder's grids merge closer lines)
 r3 = lambda v: round(v, 3)
@@ -353,7 +354,7 @@ out = dict(source=__doc__.strip().splitlines()[0], frame='Tower A\'s frame, turn
            shapes=A['shapes'], ref=R, half=H, webs={q['id']: KB['wf'][q['pieces'][0]['shape']]['tw'] for q in KB['interior']},
            chamfer=CHAMFER, excavation=239.0, pits=pits, strip=strip, plates=plates, grillages=grills, anchors=anchors,
            retwall=RETWALL, eastside=EASTSIDE, elevpit=ELEVPIT, condpits=CONDPITS, trenches=TRENCHES, trench=TRENCH, pp=PP,
-           pipeposts=PIPEPOSTS, rock=ROCK, ewf=EWF, gradebeam=GRADEBEAM, notes=notes)
+           pipeposts=PIPEPOSTS, rock=ROCK, gradebeam=GRADEBEAM, notes=notes)
 json.dump(out, open(f'{ROOT}/data/tower_b/foundations.json', 'w'), indent=1)
 for n in notes: print(' ', n)
 print(f'{len(pits)} pits ({sum(len(p["cols"]) for p in pits)} footings), {len(strip)} strip pieces')

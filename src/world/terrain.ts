@@ -105,10 +105,12 @@ export class Terrain {
         if (x < kp.x0 || x > kp.x1 || z < kp.z0 || z > kp.z1) continue;
         let sk = Math.min(o.grade(x, z), kp.y);
         for (const c of this.cuts) if (!c.general && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) sk = Math.min(sk, c.y);
-        const corners: [number, number][] = [[xs[i], zs[j]], [xs[i + 1], zs[j]], [xs[i], zs[j + 1]], [xs[i + 1], zs[j + 1]]];
-        const allIn = corners.every(([px, pz]) => kp.polys.some(P => inPoly(P, px, pz)));
-        const vin = kp.polys.some(P => P.some(([px, pz], q) => (px > xs[i] && px < xs[i + 1] && pz > zs[j] && pz < zs[j + 1]) || segInRect(px, pz, P[(q + 1) % P.length][0], P[(q + 1) % P.length][1], xs[i], zs[j], xs[i + 1], zs[j + 1])));
-        if (allIn && !vin) s = Math.max(s, sk);
+        // v2.1.5: an outline that runs along a cell's side (within 1/1000 ft: the frame's turn and the grid's rounding) does not cross it:
+        // the cell is then wholly in or out, by its centre (it was built as an edge piece with its top only: a hole under the rock)
+        const e = 1e-3, X0 = xs[i] + e, X1 = xs[i + 1] - e, Z0 = zs[j] + e, Z1 = zs[j + 1] - e;
+        const vin = X1 > X0 && Z1 > Z0 && kp.polys.some(P => P.some(([px, pz], q) => (px > X0 && px < X1 && pz > Z0 && pz < Z1) || segInRect(px, pz, P[(q + 1) % P.length][0], P[(q + 1) % P.length][1], X0, Z0, X1, Z1)));
+        const allIn = !vin && kp.polys.some(P => inPoly(P, x, z));
+        if (allIn) s = Math.max(s, sk);
         else if (vin && sk > s + 1e-3 && !rims.some(r => r.i === i && r.j === j)) keepRims.push({ i, j, k: kp, bot: s, top: sk });
       }
       surf[k] = s; rock[k] = Math.min(o.rockTop(x, z), s);
@@ -179,7 +181,8 @@ export class Terrain {
       const sq: P2[] = [[xs[r.i], zs[r.j]], [xs[r.i + 1], zs[r.j]], [xs[r.i + 1], zs[r.j + 1]], [xs[r.i], zs[r.j + 1]]];
       for (const poly of insidePieces(r.k.polys, sq)) {
         const put = (pl: P2[]): void => {
-          try { if (polyPlate(world, [0, (r.bot + r.top) / 2, 0], [1, 0, 0], [0, 0, 1], pl, r.top - r.bot, { mat: mats.rock, src: `${o.src}; ${r.k.src} (its edge, exact)`, tag: 'terrain:rock', faces: FACE.NZ, texel: o.texel ?? 1 })) n++; }
+          // its top and its sides (the outline's side faces the dug part; a side against kept ground is hidden but harmless)
+          try { if (polyPlate(world, [0, (r.bot + r.top) / 2, 0], [1, 0, 0], [0, 0, 1], pl, r.top - r.bot, { mat: mats.rock, src: `${o.src}; ${r.k.src} (its edge, exact)`, tag: 'terrain:rock', faces: FACE.ALL & ~FACE.PZ, texel: o.texel ?? 1 })) n++; }
           catch { const xm = (Math.min(...pl.map(p => p[0])) + Math.max(...pl.map(p => p[0]))) / 2; put(clip2(pl, [1, 0], xm)); put(clip2(pl, [-1, 0], -xm)); }
         };
         put(poly);

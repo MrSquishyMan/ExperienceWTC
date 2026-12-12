@@ -32,7 +32,7 @@ type FD = typeof dataA & {
   /** Tower B's east wall footings (R-74's hatched rock trenches; 8-AB4-6.2 D-D) */
   ewf?: { x0: number; z0: number; x1: number; z1: number; bottom: number; top: number; src: string }[];
   /** Tower B's grade beam on the PATH side (8-AB4-2.4 F-F) and its transition (8-AB4-2.6 K) */
-  gradebeam?: { east_top: number; up_half: number; up_top: number; slope_len: number; z_end: { N: number; S: number }; src_east: string; src_slope: string };
+  gradebeam?: { east_top: number; up_half: number; up_top: number; slope_len: number; z_end: { N: number; S: number }; z_endI?: { N: number; S: number }; corners?: Record<string, string>; src_east: string; src_slope: string };
 };
 /** an elevator pit: Tower A's sunk pit (8-AB4-4.1) or Tower B's FE 50 pit on a slab at the floor (kind 'B', 8-AB4-4.2) */
 interface EP {
@@ -300,9 +300,10 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
       const base: R4 = [p.x0, p.z0, p.x1, p.z1], lo = Math.min(...p.parts.map(q => q.top));
       const holes = [...enc.filter(e => e.pit === p).map(e => e.r), ...(epB ? [] : [elevBox]), ...cutouts];
       const partR = p.parts.map(q => [q.x0, q.z0, q.x1, q.z1] as R4), lines = [...holes, ...partR, ...(epB ? [elevBox] : [])];
+      // (the value carries whether the cell is under the FE 50 pit's slab, so cells are not merged across its edge)
       for (const c of gridRects(cuts(base, lines, 0), cuts(base, lines, 1), (x, z) =>
-        holes.some(h => inR(h, x, z)) ? null : Math.max(lo, ...p.parts.filter(q => inR([q.x0, q.z0, q.x1, q.z1], x, z)).map(q => q.top)))) {
-        const under = epB && inR(elevBox, (c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2);
+        holes.some(h => inR(h, x, z)) ? null : Math.max(lo, ...p.parts.filter(q => inR([q.x0, q.z0, q.x1, q.z1], x, z)).map(q => q.top)) + (epB && inR(elevBox, x, z) ? 1000 : 0))) {
+        const under = c.v > 500; if (under) c.v -= 1000;
         ground([c.x0, c.z0, c.x1, c.z1], c.v, `in the pit for ${p.cols.join(', ')} round the encasements, on the footing (El ${c.v.toFixed(2)})${under ? ', under the FE 50 pit\'s slab' : ''}`, under ? pitTop : FDN.stoneTop); n++;
       }
     }
@@ -558,9 +559,17 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
       };
       const bbF: R4 = [xa, Math.min(za, zb) - rw.foot_w / cos, xb, Math.max(za, zb)];
       for (const r of rectMinus(bbF, encR)) { const pl = clipBand(r, 0, rw.foot_w); if (pl) prism(w, pl, rw.foot_top - rw.foot_t, rw.foot_top, { ...o, src: `${rw.src}; its footing 3'-0" x 8"` }); }
-      prism(w, band(0, rw.t), rw.foot_top, rw.top, { ...o, src: `${rw.src}; the wall, 8", to El 246'-6"` });
+      const EB = EPOF()?.kind === 'B' ? layout().elevBox : null;
+      const spans: [number, number][] = EB && EB[0] < xb && EB[2] > xa && EB[1] < Math.max(za, zb) && EB[3] > Math.min(za, zb) - rw.t / cos
+        ? [[xa, EB[0]], [EB[2], xb]] : [[xa, xb]];
+      for (const [s0, s1] of spans) if (s1 > s0 + 1e-6) {
+        const zz = (x: number) => za + (zb - za) * (x - xa) / (xb - xa);
+        prism(w, [[s0, zz(s0) - rw.t / cos], [s1, zz(s1) - rw.t / cos], [s1, zz(s1)], [s0, zz(s0)]], rw.foot_top, rw.top,
+          { ...o, src: `${rw.src}; the wall, 8", to El 246'-6"${spans.length > 1 ? ' (the FE 50 pit\'s south wall and 803\'s casing take its place there, 8-AB4-4.3 H-H)' : ''}` });
+      }
       // under the footing: compacted backfill to the rock (El 239), round the pits (ASSUMED: the section draws filter stone on rock)
-      const bb: R4 = [xa, Math.min(za, zb) - rw.foot_w / cos, xb, Math.max(za, zb)];
+      // (within the strip's inside faces: over the strip the footing bears on it)
+      const Ii = data.ref - data.half, bb: R4 = [Math.max(xa, -Ii), Math.min(za, zb) - rw.foot_w / cos, Math.min(xb, Ii), Math.max(za, zb)];
       const pitR = data.pits.map(p => [p.x0, p.z0, p.x1, p.z1] as R4);
       for (const r of rectMinus(bb, [...pitR, ...encR])) {
         let poly: P2[] = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
@@ -766,8 +775,10 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
     const seatR = cap(inset(e.full), e.r), base = Math.max(under, e.kind === 'grillage' ? grills.get(e.col)!.top : plates.get(e.col)!.top);
     if (!rw) { if (seatR) put([seatR], under, top, o); continue; }
     // Tower B
-    if (base < EAST.under) putP(eastPart(e.r), base, EAST.under, o);
-    if (seatR) { putP(westPart(seatR), base, top, o); putP(eastPart(seatR), EAST.under, EAST.top, o); }
+    // east of the wall no slab is built (the user): the encasement goes up whole to El 245 (8-AB4-2.7 note 1: "concrete may be cast up
+    // to this line"), without the slab's seat
+    if (base < EAST.top) putP(eastPart(e.r), base, EAST.top, o);
+    if (seatR) putP(westPart(seatR), base, top, o);
   }
   notes.push(`${TW}: ${enc.length} base plate and grillage encasements (8-AB4-2.1${tower === 'B' ? ', 2.7' : ''}, architectural)`);
   // ---------------------------------------------------------------- column casings (8-AB4-2.2): 501, 508, 1001, 1008 (Tower B: 501 and 508,
@@ -830,10 +841,15 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
     const oE: Opts = { ...oD, src: `${gb.src_east}; across the strip's rock trench (top El ${q.top.toFixed(2)}), round the base plates` };
     const eastPart = (r: R4) => {   // F-F: the strip's trench filled to El 243'-6", the upstand along the column lines to El 246'-0"
       layer(rectMinus(r, extHoles), q.top, extTop, oE); layer([r], extTop, gb.east_top, oE);
-      const u = gb.up_half, bands: R4[] = [];
-      if ((r[1] + r[3]) / 2 > Iw) bands.push(clipR(r, [-1e6, R - u, 1e6, R + u]));                        // the 300 wall (Tower A's south line)
-      for (const sx of [-1, 1]) if (sx * (r[0] + r[2]) / 2 > Iw) bands.push(...rectMinus(clipR(r, [sx * R - u, -1e6, sx * R + u, 1e6]), bands));
-      layer(bands, gb.east_top, gb.up_top, { ...oE, src: `${gb.src_east}; the upstand, 1'-7" each side of the steel` });
+      const u = gb.up_half, cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2;
+      // the corners (A-B-8): the upstand wraps the world's SE one (Tower A's frame: -x, +z), stops short of the NE one (+x, +z)
+      const corner = Math.abs(cx) > Iw && cz > Iw ? (cx < 0 ? 'SE' : 'NE') : '';
+      if (corner && (gb.corners?.[corner] ?? 'wrap') === 'open') return;
+      const sq: R4 = [-(R + u), -(R + u), R + u, R + u], bands: R4[] = [];
+      const add = (q: R4) => { const c = clipR(clipR(r, q), sq); if (c[2] > c[0] + 1e-6 && c[3] > c[1] + 1e-6) bands.push(...rectMinus(c, bands)); };
+      if (cz > Iw) add([-1e6, R - u, 1e6, R + u]);                        // the 300 wall (Tower A's south line)
+      for (const sx of [-1, 1]) if (sx * cx > Iw) add([sx * R - u, -1e6, sx * R + u, 1e6]);
+      layer(bands, gb.east_top, gb.up_top, { ...oE, src: `${gb.src_east}; the upstand, 1'-7" each side of the steel${corner ? ' (A-B-8: round the corner)' : ''}` });
     };
     const cz = (q.z0 + q.z1) / 2, cx = (q.x0 + q.x1) / 2;
     if (cz < -Iw) { west(S); continue; }          // the 100 wall: the B6 side
@@ -847,7 +863,12 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
       const base = clipR(ps, [-(R + GB), -1e6, R + GB, 1e6]);
       for (const piece of rectMinus(base, [inner])) { layer(rectMinus(piece, extHoles), q.top, extTop, oK); layer([piece], extTop, gb.east_top, oK, [zs, ze, gb.east_top]); }
     }
-    if (pe[3] > pe[1] + 1e-6) eastPart(pe);
+    // F-F: within the strip's inside 7" (inside the grade beam's D-D face) it starts where the wall's east face crosses the strip's face
+    const zeI = (cx > 0 ? gb.z_endI?.N : gb.z_endI?.S) ?? ze, inF = cx > 0 ? R - GB : -(R - GB);
+    if (pe[3] > pe[1] + 1e-6) {
+      const strip7: R4 = cx > 0 ? [pe[0], pe[1], Math.min(pe[2], inF), pe[3]] : [Math.max(pe[0], inF), pe[1], pe[2], pe[3]];
+      for (const r of rectMinus(pe, [[strip7[0], -1e6, strip7[2], Math.max(pe[1], zeI)]])) eastPart(r);
+    }
   }
   notes.push(`${TW}: the grade beam (8-AB4-2.3 D-D${gb ? '; the PATH side 2.4 F-F, 2.6 K' : ''}, architectural) in ${ng} pieces`);
   // ---------------------------------------------------------------- the B6 slab on grade (Tower B: west of the pilaster wall only)
