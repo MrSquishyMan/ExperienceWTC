@@ -13,6 +13,9 @@ import { yOf } from '../src/core/units';
 import { solarPosition, SITE } from '../src/world/sky';
 import { cctRGB } from '../src/core/math';
 import { meshFacePoly } from '../src/render/face_poly';
+import { Player } from '../src/engine/player';
+import type { Input } from '../src/engine/input';
+import type * as THREE from 'three/webgpu';
 
 
 type SolidT = World['solids'][number];
@@ -134,6 +137,39 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
     const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)));
     if ((globalThis as { OVL?: boolean }).OVL) for (const s of loose.slice(0, 80)) console.log('  floating', s.tag, s.c.map(v => v.toFixed(2)).join(','), s.src.slice(0, 140));
     check('site: no floating steel (every piece reaches the ground through pieces it touches)', loose.length === 0, loose.length ? `${loose.length} pieces, e.g. ${loose[0].tag}` : '');
+  }
+  // v2.0.40: nothing is walk-through (the user: the player fell through struts, braces and the slurry wall's top).  (1) Dropped onto
+  // the top of a sample of solids, the body lands on it or is pushed off it by something beside it, never sinks through untouched;
+  // (2) walked into a sample of the pieces standing on the bathtub floor from four sides, it never comes out the other side.
+  if (name === 'site') {
+    const cam = { position: { set() { /* */ } }, rotation: { set() { /* */ } } } as unknown as THREE.PerspectiveCamera;
+    const inp = { keys: new Set<string>(), pressed: new Set<string>(), lookDX: 0, lookDY: 0, moveX: 0, moveY: 0 } as unknown as Input;
+    const pl = new Player(w, cam) as unknown as { p: V3; vy: number; yaw: number; god: boolean; update(dt: number, i: Input): void; span(s: SolidT, x: number, z: number): [number, number] | null };
+    const ss = w.solids.filter(s => s.collide && !s.dynamic);
+    let drops = 0, sank = 0, ex = '';
+    for (let i = 0; i < ss.length; i += Math.floor(ss.length / 150)) {
+      const s = ss[i], sp = pl.span(s, s.c[0], s.c[2]); if (!sp) continue;
+      pl.p = [s.c[0], sp[1] + 2, s.c[2]]; pl.vy = 0; pl.god = false;
+      for (let k = 0; k < 60; k++) pl.update(1 / 60, inp);
+      drops++;
+      if (pl.p[1] < sp[1] - 0.05 && Math.hypot(pl.p[0] - s.c[0], pl.p[2] - s.c[2]) < 0.05) { sank++; ex ||= s.tag; }
+    }
+    check('site: the body lands on what it falls onto (a sample of solids\' tops)', sank === 0 && drops > 100, `${drops} drops${sank ? `, ${sank} sank through, e.g. ${ex}` : ''}`);
+    const floorY = -61, walkers = ss.filter(s => { if (s.tag.startsWith('terrain')) return false; const b = solidAABB(s); return b.min[1] < floorY + 4 && b.max[1] > floorY + 2.5 && b.min[1] > floorY - 3; });
+    (inp as unknown as { keys: Set<string> }).keys.add('KeyW');
+    let walks = 0, through = 0; ex = '';
+    for (let i = 0; i < walkers.length; i += Math.max(1, Math.floor(walkers.length / 60))) {
+      const s = walkers[i], b = solidAABB(s), ext = Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]) / 2;
+      for (let a = 0; a < 4; a++) {
+        const yaw = a * Math.PI / 2, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+        pl.p = [s.c[0] - fx * 6, floorY + 0.5, s.c[2] - fz * 6]; pl.yaw = yaw; pl.vy = 0; pl.god = false;
+        for (let k = 0; k < 150; k++) pl.update(1 / 60, inp);
+        walks++;
+        const along = (pl.p[0] - s.c[0]) * fx + (pl.p[2] - s.c[2]) * fz, lateral = Math.abs((pl.p[0] - s.c[0]) * fz - (pl.p[2] - s.c[2]) * fx);
+        if (along > ext + 1 && lateral < 0.3 && pl.p[1] < floorY + 3) { through++; ex ||= s.tag; }
+      }
+    }
+    check('site: nothing is walk-through (walked into a sample of the pieces on the bathtub floor from four sides)', through === 0 && walks > 100, `${walks} walks${through ? `, ${through} through, e.g. ${ex}` : ''}`);
   }
   // what the mesher draws is the solid's own faces: no face of a cut solid drawn where the cuts leave nothing (v2.0.20: full uncut box
   // faces were drawn there, stray strips and hairlines), and every drawn polygon lies on its solid

@@ -304,7 +304,7 @@ function side350(c: Col, i: number, side: number, n: number, g: { t: T318; hw: n
     return { kind: 'plain', L: 48, sheet: "1-A2-28 (the 4'-0\" side)", pts: [{ a: g.hw, dO: 13.5, dI: -13.5, h: 19 }, { a: 48, dO: 9.625, dI: -13.5, h: 19 }] };
   // the bow tie, 5'-0" to the splice: in plan both faces taper from 1'-1 1/2" to 6" at 8 1/2" short of the splice (1-A2-28, 31, 32);
   // developed (1-A2-59) 1'-8" each side at the column's edge to 1'-1" at the splice on a radius of 11'-9 3/4" centred over the splice
-  const L = 60, Rb = 141.75, hb = (a: number) => 13 + Rb - Math.sqrt(Rb * Rb - (L - a) ** 2), NT = 5, aT = L - 8.5;
+  const L = 60, Rb = 141.75, hb = (a: number) => 13 + Rb - Math.sqrt(Rb * Rb - (L - a) ** 2), NT = 12, aT = L - 8.5;   // v2.0.40: 12 chords (was 5: kinks along the edges)
   const pts: P350[] = [];
   for (let j = 0; j <= NT; j++) { const a = g.hw + (aT - g.hw) * j / NT, d = 13.5 + (6 - 13.5) * j / NT; pts.push({ a, dO: d, dI: -d, h: hb(a) }); }
   pts.push({ a: L - 4.25, dO: 6, dI: -6, h: hb(L - 4.25) }, { a: L, dO: 6, dI: -6, h: 13 });

@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.39)
+## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.40)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for
 reference) and ends with both towers' structure standing from the foundations' level to Floor 9, the trees included, in a new
@@ -104,6 +104,9 @@ engine with a menu, settings, diagnostics and a benchmark.
   (plain at the corners, PL6 between the PL5s, stiffeners, splices); corner post narrowed and made 6" deep.
 - **Floor 9 corners (v2.0.29):** the band now runs past the corner columns to the drawn work point and mitres to the chamfer
   plate; corner posts per 2-AB2-17 / 22 (100 / 300 from Floor 7 to the band, no stub; 200 / 400 the band and the stub).
+- **The user's fixes (v2.0.40):** collision on every solid whatever its orientation or cuts (the slurry wall's top, struts and
+  braces had let the player through); Tower B's north Floor 1 corner plates 1'-0" (SB-125 / 126); every core-truss diagonal and post
+  on the tie's plate with the channels stopped short (3-B3-12); bow tie arcs smoother; Esc unpauses; menu sounds.
 - **Final steel pass (v2.0.32):** the core trusses' joints built from their details (caps and apex plate under the PT columns,
   607B / 907B carried down through the TT apex, posts and diagonals seated on the tie's plate); every column type's plate
   arrangement re-read (core, Tower B 3000 / 4000 / 7000, El 350 spandrels); the El 350 spandrel's PL6 1" in.
@@ -195,3 +198,4 @@ Every dimension not given by a sheet is marked `ASSUMED` in the code and data, w
 | v2.0.37 | 12-11 | Scanned materials (Poly Haven, CC0): steel primer, slurry wall, bedrock, fill |
 | v2.0.38 | 12-11 | P: the raw 4K screenshot (for a new cover screen) |
 | v2.0.39 | 12-11 | The cover: the user's 4K photo |
+| v2.0.40 | 12-11 | Esc unpauses, menu sounds, collision on everything, Tower B north corners, core truss joints, bow ties |

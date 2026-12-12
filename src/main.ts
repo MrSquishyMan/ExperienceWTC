@@ -280,7 +280,13 @@ function skyTexture(world: World, app: App): THREE.DataTexture {
 /** into the walk: the menus away, the pointer taken (the click that got here is the gesture the browser wants) */
 function play(app: App) {
   app.state = 'play'; app.menu?.hide(); applyUi(app);
-  if (!app.input.touch) app.input.lock();
+  app.input.pressed.delete('Escape');   // the Esc that resumed (v2.0.40) must not pause again in the next frame
+  if (!app.input.touch) {
+    app.input.lock();
+    // the browser does not give the pointer on an Esc key press (it is not a user gesture for pointer lock): the walk goes on and a
+    // click on the view takes the pointer (v2.0.40)
+    setTimeout(() => { if (app.state === 'play' && !document.pointerLockElement && !app.input.touch) toast('click the view to look around'); }, 400);
+  }
 }
 /** what shows over the view: the info overlay and the crosshair only while walking */
 function applyUi(app: App) {

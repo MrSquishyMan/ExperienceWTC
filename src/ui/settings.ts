@@ -17,8 +17,8 @@ export interface Settings {
   fullscreen: boolean;        // live (needs a click)
   autoExposure: boolean; exposureBias: number;   // live
   showInfo: boolean;          // the info overlay (live)
-  // audio (0..1): kept for when sound arrives
-  vol: { master: number; player: number; environment: number; building: number; experience: number };
+  // audio (0..1); v2.0.40: the interface's clicks, the first sounds
+  vol: { master: number; interface: number; player: number; environment: number; building: number; experience: number };
   // controls
   sensitivity: number; invertY: boolean;
   // gameplay: layers shown, systems working
@@ -42,7 +42,7 @@ export function applyPreset(p: Exclude<Preset, 'custom'>) { Object.assign(settin
 
 export const DEFAULTS: Settings = {
   preset: 'high', renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048, fpsCap: 60, lightSettle: 256, taa: true, detailDist: 400, fov: 62, fullscreen: false, autoExposure: true, exposureBias: 0, showInfo: true,
-  vol: { master: 0.8, player: 0.8, environment: 0.8, building: 0.8, experience: 0.8 },
+  vol: { master: 0.8, interface: 0.8, player: 0.8, environment: 0.8, building: 0.8, experience: 0.8 },
   sensitivity: 1, invertY: false,
   visible: { structural: true, architectural: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
   working: { elevators: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },

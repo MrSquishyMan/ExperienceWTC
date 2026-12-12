@@ -8,6 +8,8 @@ import type { Input } from './input';
 import type { V3 } from '../core/math';
 
 const R = 0.9, HEIGHT = 5.9, EYE = 5.4, EYE_CROUCH = 3.4, STEP = 1.25, G = 32.17;
+/** the feet: the centre and two rings of 8 (0.4 and 0.8 ft out) */
+const FOOT: [number, number][] = [[0, 0], ...[0.4, 0.8].flatMap(r => Array.from({ length: 8 }, (_, i) => [r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4)] as [number, number]))];
 
 export class Player {
   p: V3 = [0, 0, 0]; vy = 0; yaw = 0; pitch = 0; god = false; grounded = false; crouch = 0;
@@ -23,13 +25,24 @@ export class Player {
         }
     }
   }
+  private dyn: Solid[] | null = null;
+  private nearAt = '';
   private near(x: number, z: number, out: Solid[]) {
+    // v2.0.40: the list is kept while the body stays in the same 1-ft square (the 2-ft margin covers it); moving solids each time
+    const key = `${Math.floor(x)},${Math.floor(z)}`;
+    if (!this.dyn) this.dyn = this.world.solids.filter(s => s.dynamic && s.collide);
+    if (key === this.nearAt) return;
+    this.nearAt = key; x = Math.floor(x) + 0.5; z = Math.floor(z) + 0.5;
     out.length = 0; const seen = new Set<number>();
-    for (let gx = Math.floor((x - 2) / this.cell); gx <= Math.floor((x + 2) / this.cell); gx++)
-      for (let gz = Math.floor((z - 2) / this.cell); gz <= Math.floor((z + 2) / this.cell); gz++) {
+    for (let gx = Math.floor((x - 2.5) / this.cell); gx <= Math.floor((x + 2.5) / this.cell); gx++)
+      for (let gz = Math.floor((z - 2.5) / this.cell); gz <= Math.floor((z + 2.5) / this.cell); gz++) {
         const l = this.grid.get(gx * 73856093 ^ gz * 19349663); if (l) for (const id of l) if (!seen.has(id)) { seen.add(id); out.push(this.world.solids[id]); }
       }
-    for (const s of this.world.solids) if (s.dynamic && s.collide) out.push(s);
+    // within reach of the square only (the grid cells are 16 ft)
+    let k = 0;
+    for (const s of out) { const b = solidAABB(s); if (b.max[0] >= x - 2.5 && b.min[0] <= x + 2.5 && b.max[2] >= z - 2.5 && b.min[2] <= z + 2.5) out[k++] = s; }
+    out.length = k;
+    for (const s of this.dyn) out.push(s);
   }
 
   update(dt: number, inp: Input) {
@@ -59,44 +72,79 @@ export class Player {
   }
 
   private ns: Solid[] = [];
+  /** v2.0.40: each solid's bounding planes in its own frame (the box's six, then its cuts): [nx, ny, nz, d], inside n·p <= d */
+  private planes = new Map<number, Float64Array>();
+  private planesOf(s: Solid): Float64Array {
+    let P = this.planes.get(s.id);
+    if (!P) {
+      P = new Float64Array((6 + s.cuts.length) * 4);
+      for (let a = 0; a < 3; a++) { P[a * 8 + a] = 1; P[a * 8 + 3] = s.h[a]; P[a * 8 + 4 + a] = -1; P[a * 8 + 7] = s.h[a]; }
+      s.cuts.forEach((c, j) => P!.set(c, (6 + j) * 4));
+      this.planes.set(s.id, P);
+    }
+    return P;
+  }
+  /** the solid's extent along the vertical line through (x, z): [bottom, top] in world y, or null where the line misses it */
+  private span(s: Solid, x: number, z: number): [number, number] | null {
+    const P = this.planesOf(s), B = s.basis, y0 = s.c[1];
+    const l = toLocal(s, [x, y0, z]), dl = [B[0][1], B[1][1], B[2][1]];   // world up in the solid's frame
+    let lo = -Infinity, hi = Infinity;
+    for (let i = 0; i < P.length; i += 4) {
+      const nd = P[i] * dl[0] + P[i + 1] * dl[1] + P[i + 2] * dl[2], r = P[i + 3] - (P[i] * l[0] + P[i + 1] * l[1] + P[i + 2] * l[2]);
+      if (Math.abs(nd) < 1e-9) { if (r < 0) return null; continue; }
+      if (nd > 0) hi = Math.min(hi, r / nd); else lo = Math.max(lo, r / nd);
+      if (lo > hi) return null;
+    }
+    return [y0 + lo, y0 + hi];
+  }
+  /** a sphere's separation from a solid: the largest signed distance to its planes (exact on faces, a little generous at edges and
+   *  corners) and that plane's normal in world */
+  private sep(s: Solid, p: V3, out: V3): number {
+    const P = this.planesOf(s), l = toLocal(s, p);
+    let best = -Infinity, bi = 0;
+    for (let i = 0; i < P.length; i += 4) { const d = P[i] * l[0] + P[i + 1] * l[1] + P[i + 2] * l[2] - P[i + 3]; if (d > best) { best = d; bi = i; } }
+    const n = dirToWorld(s, [P[bi], P[bi + 1], P[bi + 2]]); out[0] = n[0]; out[1] = n[1]; out[2] = n[2];
+    return best;
+  }
+
+  /**
+   * v2.0.40: every solid that collides stops the body and carries it, whatever its orientation or cuts (leaning braces, struts,
+   * plates cut to their joints, the slurry wall's mitred top).  The body: spheres of radius R every 0.5 ft from step height to the
+   * head, pushed out of each solid horizontally; the feet: vertical lines (the centre and two rings, 0.4 and 0.8 ft out) through
+   * the solids give the highest top within step height (ground) and the lowest bottom above the head (ceiling).
+   */
   private step(dt: number, vx: number, vz: number, jump: boolean) {
     const p = this.p; p[0] += vx * dt; p[2] += vz * dt;
     this.near(p[0], p[2], this.ns);
-    // horizontal: push out of every solid overlapping the body above step height.  The body is sampled every 0.5 ft up its height;
-    // each sample is a sphere of the body's radius tested against the solid's own frame, so leaning members (braces) stop you too.
+    const n: V3 = [0, 0, 0];
     for (let it = 0; it < 3; it++) for (const s of this.ns) {
       const bb = solidAABB(s);
-      if (bb.max[1] <= p[1] + STEP || bb.min[1] >= p[1] + HEIGHT) continue;
-      const upright = Math.abs(s.basis[1][1]) > 0.999;
+      if (bb.max[1] <= p[1] + STEP || bb.min[1] >= p[1] + HEIGHT + R) continue;
+      if (bb.max[0] < p[0] - R || bb.min[0] > p[0] + R || bb.max[2] < p[2] - R || bb.min[2] > p[2] + R) continue;
+      let worst = 0, wx = 0, wz = 0;
       for (let hy = p[1] + STEP + 0.05; hy <= p[1] + HEIGHT; hy += 0.5) {
-        const l = toLocal(s, [p[0], hy, p[2]]);
-        const q = [Math.max(-s.h[0], Math.min(s.h[0], l[0])), Math.max(-s.h[1], Math.min(s.h[1], l[1])), Math.max(-s.h[2], Math.min(s.h[2], l[2]))];
-        if (upright && Math.abs(l[1]) > s.h[1]) continue;           // an upright solid only pushes within its own height
-        const dl: [number, number, number] = [l[0] - q[0], l[1] - q[1], l[2] - q[2]];
-        const dw = dirToWorld(s, dl); dw[1] = 0;
-        let d = Math.hypot(dw[0], dw[2]);
+        const d = this.sep(s, [p[0], hy, p[2]], n);
         if (d >= R) continue;
-        let px: number, pz: number, push: number;
-        if (d < 1e-6) {   // centre inside: out along the shallowest local side, projected flat
-          const pen = [s.h[0] - Math.abs(l[0]), Infinity, s.h[2] - Math.abs(l[2])];
-          const ax = pen[0] < pen[2] ? 0 : 2, n: [number, number, number] = [0, 0, 0]; n[ax] = Math.sign(l[ax]) || 1;
-          const nw = dirToWorld(s, n); const nl = Math.hypot(nw[0], nw[2]) || 1; px = nw[0] / nl; pz = nw[2] / nl; push = pen[ax] + R;
-        } else { px = dw[0] / d; pz = dw[2] / d; push = R - d; }
-        p[0] += px * push; p[2] += pz * push;
-        break;
+        const nh = Math.hypot(n[0], n[2]);
+        if (nh < 0.3) continue;                                     // a floor or a ceiling: the feet and the head deal with it
+        const push = Math.min(1.5, (R - d) / nh);
+        if (push > worst) { worst = push; wx = n[0] / nh; wz = n[2] / nh; }
       }
+      if (worst > 0) { p[0] += wx * worst; p[2] += wz * worst; }
     }
     // vertical
     this.vy -= G * dt; if (jump && this.grounded) this.vy = 12;
     let ny = p[1] + this.vy * dt, ground = -Infinity, ceil = Infinity;
     for (const s of this.ns) {
-      if (Math.abs(s.basis[1][1]) < 0.999) continue;                // only flat-topped solids carry you
-      const l = toLocal(s, [p[0], s.c[1], p[2]]);
-      const qx = Math.max(-s.h[0], Math.min(s.h[0], l[0])), qz = Math.max(-s.h[2], Math.min(s.h[2], l[2]));
-      if (Math.hypot(l[0] - qx, l[2] - qz) > R * 0.6) continue;
-      const top = s.c[1] + s.h[1], bot = s.c[1] - s.h[1];
-      if (top <= p[1] + STEP + 1e-4 && top > ground) ground = top;
-      if (bot >= p[1] + HEIGHT - 1e-4 && bot < ceil) ceil = bot;
+      const bb = solidAABB(s);
+      if (bb.max[0] < p[0] - R || bb.min[0] > p[0] + R || bb.max[2] < p[2] - R || bb.min[2] > p[2] + R) continue;
+      if (bb.min[1] > p[1] + HEIGHT + 2 && bb.min[1] > ny + HEIGHT + 2) continue;
+      for (const [ox, oz] of FOOT) {
+        const sp = this.span(s, p[0] + ox, p[2] + oz); if (!sp) continue;
+        const [bot, top] = sp;
+        if (top <= p[1] + STEP + 1e-4 && top > ground) ground = top;
+        if (bot >= p[1] + HEIGHT - 1e-4 && bot < ceil) ceil = bot;
+      }
     }
     if (ny <= ground && this.vy <= 0) { ny = ground; this.vy = 0; this.grounded = true; }
     else if (ground > ny - 0.05 && ground <= p[1] && this.vy <= 0) { ny = ground; this.vy = 0; this.grounded = true; }

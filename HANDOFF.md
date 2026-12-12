@@ -461,6 +461,29 @@ the temporal AA is not used (the samples do its work).  The walk holds while it 
 "photo (P)" (640 x 360, 4 samples).  Plan: the user takes the cover on his desktop and sends it; it replaces `src/ui/menu_still.ts`
 (WebP or JPEG, about 0.5 - 1 MB in the build).
 
+### 6z. The user's six fixes (v2.0.40)
+
+- **Esc unpauses:** Esc on the pause menu (no panel open) resumes the walk. The browser will not give the pointer back on an Esc press
+  (not a user gesture for pointer lock), so the walk resumes with the mouse free and a toast says to click the view; the Esc that
+  paused is ignored for 250 ms. QA check "Esc on the pause menu goes back into the walk".
+- **Menu sounds:** a tick when the pointer comes onto a button, a click when one is chosen (title screen, pause menu, their panels),
+  made with Web Audio (`src/ui/sound.ts`, no sound files); volume Master x Interface (a new channel in Options -> Audio). Silent until
+  the page's first click or key press (browser rule).
+- **Collision on everything** (`src/engine/player.ts`): every colliding solid stops and carries the body whatever its orientation
+  or cuts: spheres every 0.5 ft from step height to the head pushed out along the deepest plane of each solid (box faces and cuts);
+  the feet are 17 vertical lines (centre, rings at 0.4 / 0.8 ft) through the solids for the ground and ceiling. Before, only upright
+  uncut solids carried you and their cuts were ignored: the slurry wall's top (12 / 12 drops fell through), struts (10 / 20), braces.
+  Offline checks: drops onto a sample of 150 solids' tops and walks into 60 pieces on the bathtub floor from four sides. The near list
+  is kept per 1-ft square (the old code scanned all 83k solids for moving ones every substep).
+- **Tower B north corners (SB-125 .. 128, v216):** the Floor 1 chamfer plates of the north wall's corners (201B / 159B and 301B / 259B)
+  1'-0" deep, drawn short in revision clouds at both ends of SB-126 and SB-125's right end, as Tower A's NE; SB-127's left end draws the
+  NE one full, SB-126 (the wall's own sheet, and the user) governs. The south corners stay 5'-0".
+- **Tower B core trusses (detail B, 3-B3-12):** every diagonal lands on the tie's plate at mid depth and every post bears under it;
+  the channels stop short of each joint (at the diagonal's inner edge on the plate or the post's inner face; their ends square,
+  ASSUMED). v2.0.32 did this only for members narrower than the channels' gap; the others sat on the channels' flanges.
+- **Bow ties:** the El 350 bow tie's arc in 12 chords (was 5: kinks along the top and bottom edges); a cut face's edge is rounded only
+  where the face across it is drawn (the mesher rounded the hidden joints between chords: dark lines across the plates).
+
 ---
 
 ## 7. Queue
@@ -546,3 +569,7 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.0.39 (2026-12-11):** the cover: the user's own photo (P, taken on his desktop on v2.0.38), 3840 x 2026 as WebP q80
   (`assets/cover/cover.webp`, imported by `src/ui/menu_still.ts`; 0.75 MB, the build 7.75 MB); the menu's tagline moved to the
   bottom left (it ran under the Credits link); the title stacked World / Trade / Center (the user). Offline 17/17, browser QA 22/22.
+- **v2.0.40 (2026-12-11):** the user's six fixes (§6z): Esc unpauses; menu hover / click sounds (Interface volume); collision on every
+  solid (oriented and cut, the slurry wall's top, struts, braces); Tower B's north Floor 1 corner plates 1'-0" (SB-125 / 126); the core
+  trusses' diagonals and posts on the tie's plate, channels stopped short (3-B3-12); bow tie arcs in 12 chords, no rounded hidden
+  joints. Offline 19/19, browser QA 23/23.

@@ -62,28 +62,41 @@ function buildTrusses(w: World): { notes: string[]; cavities: Cavity[] } {
     const uC = t.xa.col, uS = t.xa.S, uN = t.xa.N;
     // ---------------------------------------------------------------- the posts (box columns), El 241 to a 1" bearing plate under the tie
     for (const [side, u, P, nm] of [['S', uS, t.members.postS, t.names[3]], ['N', uN, t.members.postN, t.names[4]]] as [string, number, Box, string][]) {
-      // a post narrower than the gap between the tie's channels (TT607 / TT907: 36" against 39") rises into the gap to the plate at
-      // mid depth, as the column above and below bear on the tie (3-B3-16 section 2-2; v2.0.32, found by the floating-steel check)
-      const inGap = P.D / 2 < tie.W1 / 2, seat = inGap ? t.tieEl - tie.T1 / 2 * IN : tieBot;
+      // every post bears on the underside of the tie's plate at mid depth (detail B, 3-B3-12: the plate runs over the post, "finish"
+      // both faces, the channels stop short of the joint); v2.0.32 did this only for posts narrower than the channels' gap, the others
+      // stood under the channels' bottom flanges (v2.0.40, the user: the bracing did not reach the web)
+      const seat = t.tieEl - tie.T1 / 2 * IN;
       const top = seat - IN, b = P.B / 2 * IN, src = `${SRC_T}: post ${nm} (${side} of the tube; 3-B1-49 ${P.B}" x ${P.D}"), El 241 - ${top.toFixed(2)} on base plate 602A`;
       const d = P.D / 2, t2 = P.T2, t1 = P.T1;
       box(u - b, u - b + t2 * IN, 241, top, -d, d, `${src}; PL2 ${t2}" x ${P.D}"`, `${tagT}:post`);
       box(u + b - t2 * IN, u + b, 241, top, -d, d, `${src}; PL2 ${t2}" x ${P.D}"`, `${tagT}:post`);
       box(u - b + t2 * IN, u + b - t2 * IN, 241, top, -d + 0.5, -d + 0.5 + t1, `${src}; PL1 ${t1}" x ${P.W1}", 1/2" in (section 1-1)`, `${tagT}:post`);
       box(u - b + t2 * IN, u + b - t2 * IN, 241, top, d - 0.5 - t1, d - 0.5, `${src}; PL1 ${t1}" x ${P.W1}", 1/2" in (section 1-1)`, `${tagT}:post`);
-      box(u - b, u + b, top, seat, -d, d, `${SRC_T}: post ${nm}: 1" bearing plate under the tie${inGap ? "'s plate, in the gap between its channels" : ''} (ASSUMED; 3-B3-16: the tie ground for full bearing)`, `${tagT}:post`);
+      box(u - b, u + b, top, seat, -d, d, `${SRC_T}: post ${nm}: 1" bearing plate under the tie's plate (ASSUMED; 3-B3-16: the tie ground for full bearing)`, `${tagT}:post`);
       const v = [CX + t.za + (-d + 0.5 + t1) * IN, yOf(241), CZ - (u + b - t2 * IN), CX + t.za + (d - 0.5 - t1) * IN, yOf(top), CZ - (u - b + t2 * IN)];
       cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${nm}: closed by the ground and its bearing plate` });
     }
     // ---------------------------------------------------------------- the tie: two channels toes out, the plate at mid depth between them
     const u0 = uS - t.members.postS.B / 2 * IN, u1 = uN + t.members.postN.B / 2 * IN, hw = tie.W1 / 2;
     const srcTie = `${SRC_T}: tie ${t.names[2]} (section 2-2): ${tie.ch} x 2, toes out, and PL ${tie.T1}" x ${tie.W1}" at mid depth; from post to post`;
+    // v2.0.40 (detail B, 3-B3-12): at each end the diagonal lands on the plate and the post bears under it; the channels stop short of
+    // the joint: at the diagonal's inner edge on the plate or the post's inner face, whichever is nearer the middle (their ends square,
+    // ASSUMED: the detail draws them closing in toward the plate, section 2-2 of 3-B3-16)
+    const dSeat = t.tieEl + tie.T1 / 2 * IN;
+    const chEnd = (uP: number, M: Box, post: Box) => {
+      const run = uP - uC, rise = t.tieEl - t.apex, L = Math.hypot(run, rise), dir = Math.sign(run);
+      const d0 = run / L, d1 = rise / L, e0 = -d1, e1 = d0, B = M.B / 2 * IN;
+      let inner = uP - dir * post.B / 2 * IN;
+      for (const c of [-B, B]) { const sv = (dSeat - t.apex - e1 * c) / d1, u = uC + e0 * c + d0 * sv; if (Math.abs(u - uC) < Math.abs(inner - uC)) inner = u; }
+      return inner;
+    };
+    const c0 = chEnd(uS, t.members.S, t.members.postS), c1 = chEnd(uN, t.members.N, t.members.postN);
     for (const sg of [-1, 1]) {
       const a0 = sg > 0 ? hw : -hw - chTw, a1 = sg > 0 ? hw + chTw : -hw;
-      box(u0, u1, tieBot, tieTop, a0, a1, `${srcTie}; channel web`, `${tagT}:tie`);
+      box(c0, c1, tieBot, tieTop, a0, a1, `${srcTie}; channel web, stopped short of the joints (detail B)`, `${tagT}:tie`);
       const f0 = sg > 0 ? hw + chTw : -hw - chBf, f1 = sg > 0 ? hw + chBf : -hw - chTw;
-      box(u0, u1, tieTop - chTf * IN, tieTop, f0, f1, `${srcTie}; channel flange (its slope ASSUMED square)`, `${tagT}:tie`);
-      box(u0, u1, tieBot, tieBot + chTf * IN, f0, f1, `${srcTie}; channel flange (its slope ASSUMED square)`, `${tagT}:tie`);
+      box(c0, c1, tieTop - chTf * IN, tieTop, f0, f1, `${srcTie}; channel flange (its slope ASSUMED square)`, `${tagT}:tie`);
+      box(c0, c1, tieBot, tieBot + chTf * IN, f0, f1, `${srcTie}; channel flange (its slope ASSUMED square)`, `${tagT}:tie`);
     }
     const cp = colPiece(t.col, t.tieEl), cB = t.through ? (cp.B! / 2) * IN : 0;
     const spans: [number, number][] = t.through ? [[u0, uC - cB], [uC + cB, u1]] : [[u0, u1]];
@@ -134,9 +147,8 @@ function buildTrusses(w: World): { notes: string[]; cavities: Cavity[] } {
       const P: P2 = [uC, t.apex], Q: P2 = [uP, t.tieEl], L = Math.hypot(Q[0] - P[0], Q[1] - P[1]);
       const d: P2 = [(Q[0] - P[0]) / L, (Q[1] - P[1]) / L], e: P2 = [-d[1], d[0]], dir = Math.sign(uP - uC);
       const post = side === 'S' ? t.members.postS : t.members.postN;
-      // on the tie (a diagonal narrower than the gap between the channels goes down into it to the plate at mid depth, as the posts:
-      // detail B, 3-B3-12, full penetration to the tie; ASSUMED), under the apex
-      const dSeat = M.D / 2 < tie.W1 / 2 ? t.tieEl + tie.T1 / 2 * IN : tieTop;
+      // on the tie's plate at mid depth (detail B, 3-B3-12, full penetration; v2.0.40: every diagonal, the channels stopped short of
+      // the joint), under the apex
       const clips: [P2, number][] = [[[0, -1], -dSeat], [[0, 1], eTop],
         [[-dir, 0], -dir * (uC + dir * (cApex ? (cApex.B! / 2) * IN : midT / 2 * IN))],     // its side of the column's centre line / face / the apex plate
         [[dir, 0], dir * (uP + dir * post.B / 2 * IN)]];                         // the post's outer face

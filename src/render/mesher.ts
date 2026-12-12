@@ -54,10 +54,24 @@ function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, wor
     W = cf!.u1 - cf!.u0; Hh = cf!.v1 - cf!.v0;
     // a cut face: an arris on each side of its frame that one of its edges runs along
     const uvs = poly.map(uvOf), e = 1e-4;
+    // v2.0.40: only where the face across that edge is drawn: an edge against a hidden face (the joint between two pieces of a plate
+    // built in chords, the bow ties' top and bottom plates) is no arris, and rounding it drew a dark line across the plate
+    const across = (pa: V3, pb: V3): boolean => {
+      for (let j = 0; j < 6 + s.cuts.length; j++) {
+        if (j === k) continue;
+        let on: (q: V3) => boolean;
+        if (j < 6) { const ax = j >> 1, sg = j & 1 ? -1 : 1; on = q => Math.abs(q[ax] - sg * s.h[ax]) < 1e-4; }
+        else { const c = s.cuts[j - 6]; on = q => Math.abs(q[0] * c[0] + q[1] * c[1] + q[2] * c[2] - c[3]) < 1e-4; }
+        if (on(pa) && on(pb) && drawn(j)) return true;
+      }
+      return false;
+    };
     for (let i = 0; i < uvs.length; i++) {
-      const a = uvs[i], b = uvs[(i + 1) % uvs.length];
-      if (Math.abs(a[0]) < e && Math.abs(b[0]) < e) mask |= 1; if (Math.abs(a[0] - 1) < e && Math.abs(b[0] - 1) < e) mask |= 2;
-      if (Math.abs(a[1]) < e && Math.abs(b[1]) < e) mask |= 4; if (Math.abs(a[1] - 1) < e && Math.abs(b[1] - 1) < e) mask |= 8;
+      const a = uvs[i], b = uvs[(i + 1) % uvs.length], pa = poly[i], pb = poly[(i + 1) % poly.length];
+      let m = 0;
+      if (Math.abs(a[0]) < e && Math.abs(b[0]) < e) m |= 1; if (Math.abs(a[0] - 1) < e && Math.abs(b[0] - 1) < e) m |= 2;
+      if (Math.abs(a[1]) < e && Math.abs(b[1]) < e) m |= 4; if (Math.abs(a[1] - 1) < e && Math.abs(b[1] - 1) < e) m |= 8;
+      if (m && across(pa, pb)) mask |= m;
     }
   }
   const tWorld = dirToWorld(s, tL), bWorld = dirToWorld(s, bL);

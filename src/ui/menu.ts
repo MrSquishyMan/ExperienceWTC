@@ -1,6 +1,7 @@
 // The main menu, the pause menu and the options (v2.0.22).  Plain DOM over the 3D view: while the main menu shows, the camera
 // circles the site (main.ts).  Title over a column of buttons on the left: Explore, Experience, Options, Exit.
 import { MENU_STILL } from './menu_still';
+import { uiSound } from './sound';
 import { settings, changed, setVisible, setWorking, resetSettings, applyPreset, type Settings, type Preset } from './settings';
 import { LAYERS, ELEVATORS, layerOfSystem } from '../world/layers';
 
@@ -84,7 +85,17 @@ export class Menu {
     document.body.appendChild(this.root);
     this.nav = this.root.querySelector('nav')!; this.panel = this.root.querySelector('.panel')!;
     document.addEventListener('fullscreenchange', () => { const f = !!document.fullscreenElement; if (f !== settings.fullscreen) { settings.fullscreen = f; changed(); if (this.panel.classList.contains('on') && this.tab === 'graphics') this.options(); } });
-    addEventListener('keydown', e => { if (e.code === 'Escape' && this.panel.classList.contains('on')) { this.closePanel(); e.preventDefault(); } });
+    // v2.0.40: interface sounds: a tick when the pointer comes onto a button, a click when one is chosen
+    const target = (e: Event) => (e.target as HTMLElement | null)?.closest?.('button, .btn, .tg, .seg button, input[type=range], a') as HTMLElement | null;
+    let over: HTMLElement | null = null;
+    this.root.addEventListener('mouseover', e => { const t = target(e); if (t && t !== over && !t.classList.contains('dim')) uiSound.hover(); over = t; });
+    this.root.addEventListener('click', e => { if (target(e)) uiSound.select(); }, true);
+    // Esc: closes an open panel; v2.0.40: on the pause menu itself, back into the walk (the user)
+    addEventListener('keydown', e => {
+      if (e.code !== 'Escape' || e.repeat) return;
+      if (this.panel.classList.contains('on')) { this.closePanel(); e.preventDefault(); }
+      else if (this.mode === 'pause' && performance.now() - this.pausedAt > 250) { e.preventDefault(); this.h.resume(); }   // not the Esc that paused
+    });
   }
   get visible() { return this.mode !== 'off'; }
 
@@ -93,7 +104,9 @@ export class Menu {
     this.buttons([['Explore', () => this.h.explore()], ['Experience', () => this.experience()], ['Options', () => this.options()], ['Exit', () => this.exit()]]);
     this.nav.querySelector<HTMLElement>('[data-m=experience]')!.classList.add('dim');   // nothing of September 11 is built yet
   }
+  private pausedAt = 0;
   showPause() {
+    this.pausedAt = performance.now();
     this.mode = 'pause'; this.root.className = 'on pause'; this.closePanel();
     this.buttons([['Resume', () => this.h.resume()], ['Options', () => this.options()], ['Main menu', () => this.h.mainMenu()]]);
   }
@@ -201,9 +214,9 @@ export class Menu {
     this.row(body, 'Info overlay', this.seg([[true, 'Shown'], [false, 'Hidden']], S.showInfo, v => ch(s => { s.showInfo = v; }, false)), 'renderer, light, position and elevation, top left');
   }
   private audio(body: HTMLElement) {
-    const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'There are no sounds yet: these levels are kept for when they arrive.'; body.append(n);
+    const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'Only the interface has sounds so far: the other levels are kept for when theirs arrive.'; body.append(n);
     const V = settings.vol;
-    const rows: [keyof typeof V, string, string][] = [['master', 'Master', ''], ['player', 'Player', 'steps, jumping, landing'], ['environment', 'Environment', 'wind, the plaza fountain, traffic'],
+    const rows: [keyof typeof V, string, string][] = [['master', 'Master', ''], ['interface', 'Interface', 'menu clicks'], ['player', 'Player', 'steps, jumping, landing'], ['environment', 'Environment', 'wind, the plaza fountain, traffic'],
       ['building', 'Building', 'doors, alarms, panels, machinery'], ['experience', 'Experience', 'aircraft and the Experience mode\'s other sounds']];
     for (const [k, t, note] of rows) this.row(body, t, this.range(V[k], 0, 1, 0.05, v => `${Math.round(v * 100)}`, v => { V[k] = v; changed(); }), note);
   }

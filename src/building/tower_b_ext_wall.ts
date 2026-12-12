@@ -98,8 +98,11 @@ function buildSpandrel(w: World, p: Span, at: (s: number, e: number, d: number) 
 // ------------------------------------------------------------------ THE CORNERS (1-B2-51 .. 53 sections A-A, B-B, C-C)
 // Across each chamfer, from the inner corner of the x01 column to that of the next wall's x59, 6'-11" each way from the reference
 // lines (as Tower A's): channels at H, X, E, D (sizes: "see elev. SB-125 .. 128", not legible on the scans: Tower A's 12C20.7 at H,
-// 18C42.7 above, ASSUMED); the Floor 1 corner plate 1" with 3/4" plates 1" in from its edges, turned in (section B-B), 5'-0" deep
-// ASSUMED (its depth "see elev."), top 9" under Floor 1.
+// 18C42.7 above, ASSUMED); the Floor 1 corner plate 1" with 3/4" plates 1" in from its edges, turned in (section B-B), top 9" under
+// Floor 1; its depth "see elev. SB-125 .. 128" (v2.0.40, read off them at the user's call): the north wall's (200, SB-126) two corners
+// 1'-0", drawn short in revision clouds at both ends of SB-126 and at SB-125's right end (as Tower A's NE, SA-125 / 126); SB-127's
+// left end draws the NE one full depth, SB-126 governs (the north wall's own sheet, and the user); the south corners (SB-127 right /
+// SB-128, SB-125 left / SB-128 right) the spandrel's full 5'-0".
 function buildCorners(w: World) {
   const F = cols.frames as Record<string, { u: number[]; n: number[]; R: number }>, [CX, CZ] = cols.centre, D = 2.2495, LV = data.levels as Record<string, number>;
   const inner = (wall: number, i: number): [number, number] => {
@@ -120,8 +123,9 @@ function buildCorners(w: World) {
       for (const sg of [-1, 1]) plateAlong(w, p(0, bf * IN / 2, el + sg * (d / 2 - tf / 2) * IN), p(L, bf * IN / 2, el + sg * (d / 2 - tf / 2) * IN), [0, 1, 0], bf * IN, tf * IN,
         { mat: MAT, src: `${SRC}: corner ${id} channel ${size} flange, turned in`, tag: `towerB:corner:${wa}:fl` });
     }
-    const top = 309.25, dp = 5;
-    plateAlong(w, p(0, 0.5 * IN, top - dp / 2), p(L, 0.5 * IN, top - dp / 2), iv, dp, IN, { mat: MAT, src: `${SRC}: Floor 1 corner ${id} plate 1" (1-B2-52 section B-B; 5'-0" deep ASSUMED)`, tag: `towerB:corner:${wa}:pl` });
+    const top = 309.25, north = wa === 200 || wa === 300, dp = north ? 1 : 5;
+    const dpS = north ? `1'-0" deep (the north wall's corners: SB-126 both ends, SB-125 right, in revision clouds)` : `5'-0" deep (SB-125 .. 128)`;
+    plateAlong(w, p(0, 0.5 * IN, top - dp / 2), p(L, 0.5 * IN, top - dp / 2), iv, dp, IN, { mat: MAT, src: `${SRC}: Floor 1 corner ${id} plate 1" (1-B2-52 section B-B), ${dpS}`, tag: `towerB:corner:${wa}:pl` });
     for (const el of [top - IN - 0.375 * IN, top - dp + IN + 0.375 * IN])
       plateAlong(w, p(0, 2.5 * IN, el), p(L, 2.5 * IN, el), [0, 1, 0], 3 * IN, 0.75 * IN, { mat: MAT, src: `${SRC}: Floor 1 corner ${id} 3/4" plate 1" in from the edge (section B-B; width 3" ASSUMED)`, tag: `towerB:corner:${wa}:fl` });
   }
