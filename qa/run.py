@@ -76,7 +76,10 @@ VIEWS = {
              ('bathtub_west_wall', [-120, -55.6, 120], 1.9, 0.12), ('bathtub_sw_boxes', [-150, -55.6, 230], 1.2, 0.08),
              ('towerA_columns_from_sw', [-150, -50.6, 170], -0.7, 0.12), ('towerB_from_towerA', [60, -55.6, 150], 2.6, 0.08),
              ('towerB_w100_ext_wall', [165, -20, 295], 1.5708, 0.12), ('towerB_w200_ext_wall', [245, -25, 300], 0.0, 0.1),
-             ('towerB_core_trusses', [140, -18, 293], -1.5708, 0.1)],
+             ('towerB_core_trusses', [140, -18, 293], -1.5708, 0.1),
+             # v2.1.1: Tower A's foundations
+             ('fdn_towerA_core_from_sw', [-60, -38, 45], -0.785, -0.42), ('fdn_grillage_501', [-78, -55.5, -26], -0.6, -0.3),
+             ('fdn_elevator_pit', [-28, -54, 18], -0.95, -0.55), ('fdn_sw_corner_strip', [-86, -54, 86], 2.356, -0.4)],
 }
 
 async def shots():

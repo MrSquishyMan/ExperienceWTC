@@ -152,8 +152,9 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
       : [c.x + x0 * IN, Y(e0), c.z + z0 * IN, c.x + x1 * IN, Y(e1), c.z + z1 * IN];
     let top = 0, cap: Box | null = null;
     for (const p of c.pieces) {
-      // the part of a pit column below the shown ground (El 241) is built hidden: its pit is not built yet (foundations)
-      const parts: [number, number, boolean][] = p.el0 < CORE_BASE_EL ? [[p.el0, CORE_BASE_EL, true], [CORE_BASE_EL, p.el1, false]] : [[p.el0, p.el1, false]];
+      // the pit columns (703, 704, 803 from El 227) stand in their pit: Tower A's since v2.1.1 (src/building/foundations.ts); Tower B's
+      // pit is not built yet (its foundations: a later round), so its part below El 241 stays hidden
+      const parts: [number, number, boolean][] = p.el0 < CORE_BASE_EL && set.tower !== 'A' ? [[p.el0, CORE_BASE_EL, true], [CORE_BASE_EL, p.el1, false]] : [[p.el0, p.el1, false]];
       for (const [e0, e1, hide] of parts) {
         const src = `${set.src} (column ${c.id}${set.tower}, row "${UPROW[p.row] ?? set.rowName(p.row)}"), El ${e0} - ${e1}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
         if (p.shape) {

@@ -166,7 +166,7 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
         for (let k = 0; k < 150; k++) pl.update(1 / 60, inp);
         walks++;
         const along = (pl.p[0] - s.c[0]) * fx + (pl.p[2] - s.c[2]) * fz, lateral = Math.abs((pl.p[0] - s.c[0]) * fz - (pl.p[2] - s.c[2]) * fx);
-        if (along > ext + 1 && lateral < 0.3 && pl.p[1] < floorY + 3) { through++; ex ||= s.tag; }
+        if (along > ext + 1 && lateral < 0.3 && pl.p[1] < floorY + 3) { through++; ex ||= s.tag; if ((globalThis as { OVL?: boolean }).OVL) console.log("  through", s.tag, s.c.map(v => v.toFixed(2)).join(","), "yaw", a, "end", pl.p.map(v => v.toFixed(2)).join(",")); }
       }
     }
     check('site: nothing is walk-through (walked into a sample of the pieces on the bathtub floor from four sides)', through === 0 && walks > 100, `${walks} walks${through ? `, ${through} through, e.g. ${ex}` : ''}`);

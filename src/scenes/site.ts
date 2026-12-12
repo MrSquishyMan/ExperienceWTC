@@ -3,24 +3,26 @@
 //          about El 320-326 on the east; the fore-plaza steps up to the plaza at El 332.  Here a plane sloping west -> east.
 //   the bathtub (the excavation inside the slurry wall): general excavation grades, R-60..R-71 (El 239 under Tower A, ~241 around);
 //          its outline is the slurry wall's inside, from the user's site plan 242.dxf (src/building/slurry_wall.ts).
-//   rock:  ASSUMED top El 252 (no rock profile on the sheets: R-72 note 1c, sound rock set in the field).
+//   rock:  the user (v2.1): the Manhattan schist begins at roughly El 241 - 245; top ASSUMED El 243 (no rock profile on the sheets:
+//          R-72 note 1c, sound rock set in the field).  Tower A is cut to El 239 with its footings' pits (src/building/foundations.ts).
 import { World } from '../world/world';
 import { Terrain } from '../world/terrain';
 import { makeSky } from '../world/sky';
 import { yOf } from '../core/units';
 import { buildSlurryWall, SLURRY } from '../building/slurry_wall';
 import { buildTowerA_extWall, EXT } from '../building/tower_a_ext_wall';
-import { buildPerimeterColumns, buildCoreColumns, buildInteriorColumns, CORE_BASE_EL } from '../building/tower_a_columns';
+import { buildPerimeterColumns, buildCoreColumns, buildInteriorColumns } from '../building/tower_a_columns';
 import { cullHidden } from '../world/cull';
 import { buildTowerBPerimeter } from '../building/tower_b_columns';
 import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
 import { buildTowerBCore } from '../building/tower_b_core';
 import { buildUpperWall } from '../building/upper_wall';
+import { buildFoundations } from '../building/foundations';
 import tb from '../../data/tower_b/columns.json';
 
 export interface BuildReport { notes: string[] }
 
-export const ROCK_TOP_EL = 252;     // ASSUMED
+export const ROCK_TOP_EL = 243;     // ASSUMED (the user: about El 241 - 245)
 export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
 
 /** the modelled ground's extent (x, z ft); beyond it the far ground (render only, src/main.ts) carries the grade to the horizon */
@@ -36,16 +38,10 @@ export function buildSite(): { world: World; report: BuildReport } {
     src: 'the user v2.0.2: grade El ~304-310 west to ~320-326 east (approximate plane); rock top ASSUMED El ' + ROCK_TOP_EL,
   });
   ter.excavatePoly([SLURRY.outer], yOf(SLURRY.bottomEl), 2, "R-60..R-71 general excavation grade ~El 241, inside the slurry wall (the user's 242.dxf)", true);
-  // Tower A: the exterior wall below the trees (struts, bracing, Floor 1 spandrel; v2.0.10) and its columns plate by plate (v2.0.15:
-  // perimeter, core and the interior columns to Floor 1, src/building/tower_a_columns.ts).  The ground inside the tower is shown at
-  // the top of the base plates (the foundations are not built): El 241'-0" under the core and interior columns (3-AB2-20, 21), and
-  // El 240'-8" in a band along the exterior wall, under the perimeter columns (SA-125; the 4" step 1'-0" inside the wall's inner face).
-  ter.excavate(-105, -105, 105, 105, yOf(CORE_BASE_EL), 'Tower A: shown at the top of the core base plates, El 241\'-0" (3-AB2-20, 21); foundations not built');
+  // Tower A: the foundations (v2.1.1): the rock cut to El 239'-0" with the footings' pits, the strip footing under the exterior
+  // walls, the footings, grillages, base plates, anchor bolts and the filter stone (src/building/foundations.ts).
+  const fdn = buildFoundations(w, ter);
   const BAND = 101.5;
-  // (and the corners, under the chamfer members: the H-level corner channels reach El 240'-10")
-  for (const [x0, z0, x1, z1] of [[-105, -105, 105, -BAND], [-105, BAND, 105, 105], [-105, -BAND, -BAND, BAND], [BAND, -BAND, 105, BAND],
-    [-105, -105, -95, -95], [95, -105, 105, -95], [-105, 95, -95, 105], [95, 95, 105, 105]])
-    ter.excavate(x0, z0, x1, z1, yOf(EXT.baseEl), 'Tower A: along the exterior wall, shown at the top of the perimeter base plates, El 240\'-8" (SA-125)');
   // Tower B the same (v2.0.16): its perimeter columns' base plates at El 240'-8" as Tower A's (1-B2-2..5); the band and the corners
   {
     const [bx, bz] = tb.centre;
@@ -55,7 +51,7 @@ export function buildSite(): { world: World; report: BuildReport } {
       [-O, -O, -95, -95], [95, -O, O, -95], [-O, 95, -95, O], [95, 95, O, O]])
       ter.excavate(bx + x0, bz + z0, bx + x1, bz + z1, yOf(EXT.baseEl), 'Tower B: along the exterior wall, shown at the top of the perimeter base plates, El 240\'-8" (1-B2-2..5, as Tower A\'s)');
   }
-  const report: BuildReport = { notes: [] };
+  const report: BuildReport = { notes: [...fdn.notes] };
   report.notes.push(...buildTowerA_extWall(w).notes);
   const per = buildPerimeterColumns(w), core = buildCoreColumns(w), inner = buildInteriorColumns(w);
   report.notes.push(...per.notes, ...core.notes, ...inner.notes);
@@ -69,10 +65,10 @@ export function buildSite(): { world: World; report: BuildReport } {
   report.notes.push(...upA.notes, ...upB.notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
-  const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
-  report.notes.push(`Towers A and B columns and trusses: ${cull.hidden} of ${cull.tested} faces hidden (covered or inside a closed box)`);
+  const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('fdn:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
+  report.notes.push(`Towers A and B columns, trusses and Tower A's foundations: ${cull.hidden} of ${cull.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();
   w.exposure = 0.002;
-  w.spawn = { p: [-85, yOf(SLURRY.bottomEl) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
+  w.spawn = { p: [-85, yOf(241.5) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
   return { world: w, report };
 }

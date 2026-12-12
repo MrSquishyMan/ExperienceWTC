@@ -1,0 +1,201 @@
+# Foundations — readings (v2.1)
+
+Sources read at the start of v2.1 (2026-12-11). Scans kept outside git, in the user's Dropbox (`2 - Drawings`) and the
+session's uploads. Values marked "?" could not be read on the scan and are waiting on the user.
+
+## Sheets
+
+| Sheet | What it is | Date / rev | Used for |
+|---|---|---|---|
+| SA-1 rev 5 | Tower A Foundation Plan (SHCR) | 9-12-66, revs to 8-29-68 | footing plan sizes, tops of concrete, which columns sit on grillages, typical details |
+| S-A-1 (Revit, `TowerA_Structural_Modernized.pdf` p.3) | the user's redraft of SA-1 | 12/18/24 | vector positions; already in `data/tower_a/b6b5_rvt.json` (155 footings) |
+| SA-L1 rev 2 | Tower A Foundation Loading Plan | 4-24-67 / 3-21-68 | loads only (DL, LL, WL, UL uplift); no geometry |
+| SA-151 rev 7 | Grillage details I + anchor bolt schedule | 9-12-66 … | grillages 501/508/1001/1008, 502/1003/1006/1007, 503/505/506/507/1002/1004/1005; anchor bolts |
+| SA-152 rev 4 | Grillage details II + base plate schedules | 9-2-66 … 11-15-67 | grillages 601/608/701/708/801/807/901/908, 504, 702/707/802/806; base plates ext / core / intermediate |
+| SCA-1 rev 2 | Concrete plan Sub-Level 5 El 242 | 5-1-68 / 8-29-68 | slab on grade, pads, pits, grade beam band, encasement outlines |
+| R-72 rev 6 | PA Foundation Tower A – excavation plan, rock trenches & pits | 5-23-68 / 6-11-69 | footing outlines as built in concrete, **bottoms**, excavation grades, trenches, pits, buttresses |
+| R-73 rev 2 | PA Foundations Tower A – column uplift anchorage (NW / NE corners) | 5-23-68 | continuous corner footing, rock anchors |
+| R-74 rev 1 | PA Foundation Tower B – excavation plan | 10-17-68 / 11-26-68 | Tower B footing outlines + bottoms, PATH south tube, caissons |
+| R-60 … R-71 | PA foundations & trenching plans, zones J-1 … K-6 (outside the towers) | 1968 | the bathtub outside the towers (not read in detail yet: scope question) |
+| WTCI-1064-L (= Book 8 pp. 316–394) | SHCR Book 8, 8-AB4 (Sub-Level 5) | 5-1-68 … 1-2-70 | encasements 8-AB4-2.1 … 2.7, condensate pits 3.x, elevator pits 4.x, caissons 5, PATH 6.x, pads 7 |
+| Book 8 (985 pp.) | SHCR concrete book | | 8-JK5-9 (p.525) encasement of column base plates (subgrade contract); index pages |
+| A-A-8 rev 6, A-B-8 rev 6, A-AB-238 rev 9, A-A-11 (screenshots) | architectural Sub-Level 5 | | pads, pits, trenches, FE 50 pit (El 227) |
+| `Foundations.xlsx` (user) | transcription of the SA-152 exterior base plate schedule (types A10 – A44) | | checked against SA-152 below |
+
+## SA-1 (Tower A foundation plan)
+
+- Notes: 1. foundation pressure DL+LL 40 tons/sf, DL+LL+wind 53 tons/sf. 2. grillage details SA-151 / 152. 3. base plates SA-152.
+  4. anchor bolts SA-151. 5. elevations on plan are **top of foundation concrete**. 6. top of base plate on plan or in the typical details.
+- **Typical base plate detail:** top of base plate El 240.67 (exterior wall columns), El 241.00 (core and interior) unless noted;
+  grout between plate and footing; footing top "given on plan"; **1'-0" min. concrete** under; foundation pressure from the plan dimension.
+  The footing's top edge is chamfered (drawn).
+- **Typical grillage detail:** base plate top as above; grillage beams in two tiers, **6" typ** to the footing edge; grout; 1'-0" min concrete.
+- **Typical base plate at pipe post (PP):** 7" + 7" plate, top El 242.00, grout.
+- Footing tops (plan): perimeter El 239.67 (walls 100 / 300) and El 239.83 (walls 200 / 400) — as in the Revit; corners 239.83.
+  Interior 1100-, 1200- rows El 240.58 (3'-6" × 3'-6"/3'-4", 1109 / 1209 3'-4"). Core: 225.42 (703, 704, 803 pit), 233.58, 235.75,
+  236.33, 236.67, 236.75, 236.83, 240.00, 240.08, 240.33 (per footing, as the Revit).
+- Revision clouds: pipe post at 96'-0" / 106'-11" **removed (19-A-908)**; pipe post at 120'-1" / 63'-2½" added (20-A-2).
+- 703 / 803: "Top of PL El 227.00" (in the pit).
+
+## SA-151 / SA-152 (grillages, base plates, anchor bolts)
+
+General notes (SA-151): grillage beams Fy 50; base plates, cover plates, stiffeners Fy 36; pipe spacers API 5L grade B; base plate
+thickness after finishing; cover plate thickness before finishing; E60 welds; concreting of grillages by others; shim to bear,
+18 ga min, all spaces 1/16" and over shimmed.
+
+### Grillages (28, all core)
+
+| Columns | Lower tier (E) | Upper tier (B) | Base PL | H nom. | Notes |
+|---|---|---|---|---|---|
+| 501, 508, 1001, 1008 | 9-36WF182, eq. spaced in 11'-2", 15'-3" long | 8-36WF194 in 8'-6", 10'-10" long | 66" × 11" × 8'-10" | 7'-1" | 9 pairs of ½" stiffeners on the upper tier (detail B); bolts 1" A307 10'-4½" (lower, 8 pipe spacers 1¼" × 1'-2½") / 8'-6½" (upper, 7 spacers 1¼" × 1'-1¾"); upper beams' bolts at 2'-6½", 3'-9¾", 2'-6½"; rows 6¼", 1'-0", 1'-0" |
+| 502, 1003, 1006, 1007 | 11-24I105.9 (502, 1006, 1007) / 12-24I120 (1003) in L1 | 10-24I120 in 7'-6", 3 equal spaces, L2 long | 66 × 10½ × 7'-9" | 4'-10½" | schedule below |
+| 503, 505, 506, 507, 1002, 1004, 1005 | 10-Beam E in L1 | 9-Beam B in L4, L2 long | 'A' | H | schedule below |
+| 504 | 9-20I85 in 7'-4", 9'-8" long | 9-20I75 in 6'-1" | 48 × 7 × 6'-4" | 3'-11¼" | bolts 6'-3½" (upper), 7'-0" (lower) |
+| 601, 608, 701, 708, 801, 807, 901, 908 | 9-Beam E in L1 | 7-20I95 in L4, L2 long | 'A' | H | schedule below |
+| 702, 707, 802, 806 | 9-20I85 in 7'-3", 8'-6" long | **6-20I95** in 3'-11" (section, circled revision; the plan still says 6-24I) | 48 × 6¾ × 4'-2" | 3'-10½" | bolts 4'-1½" (upper), 6'-10½" (lower) |
+
+SA-151 schedule (502 group): L1 / L2 / L3 / L4 / L5 / L6
+- 1003: 9'-11", 13'-1", 9'-7", 9'-5½", 0'-9 5/16", 9'-6½"
+- 1006: 9'-11", 12'-5", 9'-7", 9'-5½", 0'-10½", 9'-6½"
+- 1007: 9'-10", 12'-4", 9'-6", 9'-4½", 0'-10⅜", 9'-5½"
+- 502: 9'-10", 12'-4", 9'-6", 9'-4½", 0'-10⅜", 9'-5½"
+
+SA-151 schedule (503 group): L1 … L12, H, Base PL 'A', Beam B (upper), Beam E (lower)
+- 505: 7'-8", 10'-7", 7'-5", 6'-3", 6'-6", 4'-1", 0'-8", 0'-8", 6'-5½", 0'-8½", 7'-2½", 0'-8¾", 3'-11¾", 49 × 7¾ × 6'-6", 20I85, 20I85
+- 503: 9'-6", 11'-11", 9'-2", 7'-0", 7'-3", 5'-2", 1'-0", 1'-0", 7'-2½", 0'-9 9/16", 9'-0½", 0'-10 9/16", 4'-9⅞", 62 × 9½ × 7'-3", 24I120, 24I120
+- 506: 9'-7", 12'-2", 9'-3", 7'-0", 7'-3", 5'-2", 1'-0", 1'-0", 7'-2½", 0'-9 9/16", 9'-1½", 0'-11 1/16", 4'-10", 62 × 10 × 7'-3", 24I120, 24I120
+- 507, 1002: as 506
+- 1004, 1005: as 505 (H 3'-11¾")
+
+SA-152 schedule (601 group): L1 … L10, H, Base PL 'A', Beam E (lower; upper 7-20I95)
+- 601: 6'-9", 9'-4", 6'-6", 4'-8", 4'-11", 3'-1", 4'-10½", 0'-8½", 6'-4½", 0'-8 9/16", 3'-10¾", 37 × 6¾ × 4'-11", 20I85
+- 608: 7'-0", 8'-8", 6'-9", 4'-8", 4'-11", 3'-1", 4'-10½", 0'-8½", 6'-8", 0'-9 1/16", 3'-10½", 37 × 6½ × 4'-11", 20I75
+- 701: 7'-3", 9'-0", 7'-0", 4'-9", 5'-0", 3'-6", 4'-11½", 0'-8 11/16", 6'-10½", 0'-9 5/16", 3'-11¼", 42 × 7¼ × 5'-0", 20I85
+- 708: 7'-2", 9'-4", 6'-11", 4'-8", 4'-11", 3'-6", 4'-10½", 0'-8½", 6'-9½", 0'-9 3/16", 3'-11½", 42 × 7½ × 4'-11", 20I85
+- 801: 7'-2", 9'-5", 6'-11", 4'-9", 5'-0", 3'-7", 4'-11½", 0'-8 11/16", 6'-9½", 0'-9 3/16", 3'-11¾", 43 × 7¾ × 5'-0", 24I90
+- 807: 7'-3", 9'-2", 7'-0", 4'-9", 5'-0", 3'-7", 4'-11½", 0'-8 11/16", 6'-10½", 0'-9 5/16", 3'-11½", 43 × 7? × 5'-0", 20I85 (thickness unreadable)
+- 901: 7'-0", 8'-2", 6'-9", 4'-8", 4'-11", 3'-0", 4'-10½", 0'-8½", 6'-8", 0'-9 3/16", 3'-10¼", 36 × 6¼ × 4'-11", 20I65.4
+- 908: 7'-0", 7'-0", 6'-9", 4'-8", 4'-11", 2'-8", 4'-10½", 0'-8½", 6'-8", 0'-9 3/16", 3'-?", 32 × 5 × 4'-11", 20I65.4 (H unreadable)
+
+### Base plates (SA-152)
+
+Exterior (T × A × B, inches; A across the wall, B along it — walls 100 / 300 have "across" = z; anchor holes 4" from the edges; column 1'-1½" each side of the plate centre):
+101, 401: 5¾ × 63 × 55 · 103: 7¾ × 79 × 84 · 106, 115, 145: 8½ × 86 × 91 · 109, 154, 321, 336, 339: 8¾ × 88 × 93 ·
+112, 148, 315: 9¼ × 91 × 96 · 118: 8½ × 85 × 90 · 121, 124, 136, 142, 357: 8½ × 84 × 89 · 127, 130, 133, 157: 8¼ × 81 × 87 ·
+139, 327, 330, 333: 8¼ × 83 × 88 · 151: 9 × 89 × 94 · 159, 259: 6 × 65 × 53 · 201: 5¼ × 59 × 51 · 203, 454: 5¾ × 62 × 68 ·
+206, 451: 5½ × 62 × 67 · 209: 5¼ × 61 × 66 · 212, 215, 227, 230, 233, 254: 6½ × 63 × 74 · 218, 224, 421, 424: 6¾ × 71 × 76 ·
+221, 257, 412, 442: 6½ × 70 × 75 · 236, 239, 248: 7 × 73 × 79 · 242: 7¼ × 75 × 80 · 245, 418: 7 × 72 × 73 ·
+251, 403, 427, 430, 433, 445: 6¼ × 66 × 72 · 301: 6½ × 69 × 61 · 303: 8¾ × 87 × 92 · 306: 9½ × 93 × 98 · 309, 348: 9¾ × 95 × 100 ·
+312: 10 × 97 × 102 · 318, 345: 9¼ × 89 × 95 · 324, 342: 9 × 88 × 94 · 351: 9½ × 92 × 97 · 354: 9¼ × 90 × 95 · 359: 6 × 66 × 58 ·
+406: 6 × 65 × 70 · 409, 457: 5¾ × 64 × 69 · 415, 436, 439: 6½ × 69 × 74 · 448: 6¼ × 67 × 72 · 459: 5¼ × 60 × 52
+
+**Against `Foundations.xlsx`:** 103 B is 84 on SA-152 (xlsx 54); "309, 343" is 309, **348** (343 is not a column); "313, 345" is **318**, 345;
+121 group B read 89 (scan faint, agrees with xlsx). The rest agree.
+
+Core (T × A × B; plate X t × X × Y on 703, 704, 803): 602 8¾ × 76 × 92 · 603 8½ × 72 × 92 · 604 7¼ × 63 × 82 · 605 8 × 66 × 89 ·
+606 8½ × 74 × 94 · 607 8¾ × 76 × 93 · 703 7½ × 66 × 82 (X 8 × 18 × 36) · 704 4¾ × 44 × 46 (X 8 × 19 × 22) · 705 4½ × 45 × 55 ·
+706 8¼ × 73 × 86 · 803 8 × 67 × 87 (X 8 × 17 × 36) · 804 6¼ × 57 × 69 · 805 7½ × 63 × 85 · 902 8½ × 75 × 94 · 903 8½ × 74 × 94 ·
+904 6¾ × 58 × 80 · 905 8½ × 72 × 80 · 906 8¼ × 73 × 92 · 907 9 × 78 × 98. Plate X: a block under the column on top of the base plate
+(703 / 704 / 803 only, section A-A). 704's column turned (rolled 14WF) on its plate.
+
+Intermediate (T, A, B, t): 500, 509, 1000, 1009: ?, 23?, 26, ⅜ · 1100, 1109, 1200, 1209: 2⅜, 28?, 32?, ½ · 1101, 1108, 1201, 1208: 2⅝, 30, 32, ½ ·
+1102 … 1107, 1202 … 1207: 2⅝, 30, 32, ½ (faint). Two L8 × 4 × ⅝ × 0'-7" clip angles at the web, back to back = web + ½", shims; 1" anchor bolts 4" from the plate edges.
+
+### Anchor bolts (SA-151)
+
+- Exterior and core (detail X): 1" A307, hex head, 5" thread, nut and 5 × ½ × 0'-5" washer; schedule A, B (in), D 1", T projection, U 1'-8" (704: 1'-6"), L 2'-7" … 3'-0"; plan location #1 or #2 (four bolts).
+- **Corners 101, 103, 106, 109, 157, 159, 201, 203, 206, 448, 451, 454, 457, 459: "See SA-151.2"** — not among the sheets.
+- Intermediate (detail Y): 1" A307, 2'-4" long, 5" thread, A 7½" / 10" / 11", plan location #3; 10" from base plate to bottom ... 1'-6" overall.
+- Pipe posts: ⅝" A307, 4" thread, plate 7" × 7" at El 242, 2" grout.
+
+## SCA-1 (concrete plan, Sub-Level 5)
+
+- Notes: slab 6" stone concrete on prepared filter stone, top El 242'-0", #3 @ 12" each way 1" clear of the top, unless noted;
+  dimensions to concrete faces (not waterproofing); sections not marked: 8-AB4-2; pads schematic (mechanical shop drawings).
+- Perimeter grade beam band **4'-3" + 4'-3"** about the column reference line (8-AB4-2.3 D-D says 4'-0" min each side), #11 cont.
+- 12" slab at the NW (6-#11, 2 layers); condensate pits N and S (detail 8-AB4-3A); elevator pit 703 / 704 / 803 (8-AB4-4A);
+  base plate encasement outlines dashed round every core footing; "typ. for base PL without grillage" (A) and "typ. for grillages" (B),
+  "typ. at corner cols of core" (C); 550A posts (6-AB2-197) at the core's east and west.
+
+## WTCI-1064-L / Book 8, 8-AB4 (Sub-Level 5)
+
+- **2.1 A-A, base plate encasement:** rock cut round the footing; footing concrete to its top; grout; the base plate set in a pocket
+  filled with concrete to the slab (El 242'-0" u.n.); 3" min concrete beyond the plate edges; the 6" slab sits on a 1½" seat on the
+  encasement, 2'-0" typ.; filter stone outside; #4 × 4'-0" dowels @ 12. Remove all forms.
+- **2.1 B-B, grillage encasement:** concrete all round the grillage beams, 6" beyond them each side, to the slab; grout under the lower tier.
+- **2.2, cols 501, 508, 1001, 1008 (Tower A):** concrete casing from the top of the base plate, 1'-0" to El 242, then 3'-2" above
+  (to El 245'-2"), haunched (dashed), 1½" clear round the column plates, 1'-2" to the faces; W.W.F. 6 × 6 – 6/6; 1" seat.
+  (Tower B 1001 / 1008 to El 246 / 245, beside grade.)
+- **2.3 D-D, grade beam at the foot of the exterior columns:** 4'-0" min each side of the column centre, bottom El 240'-8" u.n.,
+  top El 242 (slab), #11 cont. lapped 6'-4", 1½" clear; strut H inside, filled solid; grout; foundation below (PA drawings).
+  **E-E, pipe post:** 2" grout, 6" slab, 14 × 14 pier by others, top El 242'-0" or 245'-0".
+- **2.4 F-F / G-G / H-H (Tower B):** grade beam at El 243'-6", 4'-0" min each side; slab El 245'-0", 6" slab and curb.
+- **2.5 J-J / L-L / N-N / P-P:** concrete walls at Tower B cols 312, 321; typical fireproofed column (3" round the steel, W.W.F.);
+  2'-0" × 2'-0" pier at El 242 to sound bearing; P-P a 10" wall on the grade beam.
+- **2.6 K1 … K5 (Tower B):** grade beam transition 243'-6" → 242'-0", 4'-3" + 4'-3", sloping 1:6.
+- **2.7 Q-Q / R-R (Tower B, line 900):** base plate and grillage encasement up to El 245'-0" / 245'-3", seat 1½", 3" min.
+- **3.1 / 3.2 condensate pit and trenches:** pit 12'-9" × 8'-10" inside, sump 2'-2" × 1'-0", 1'-2" deep; walls on footings;
+  trench 2'-2" wide; 1" waterproofing.
+- **4.1 elevator pit Tower A (703 / 704 / 803):** pit floor El 227'-0", 5'-6" + 109'-9" …, walls 8", sump 1'-6" dia. to El 225'-10",
+  bottom of slab El 225'-5½"; walls and waterproofing by the PA. 4.2 Tower B pit at El 242 with a 1'-0" slab. 4.3 pit sections.
+- **5, caissons (Tower B):** 3'-6" + 3'-6" pads cast after the temporary caisson is removed.
+- **7, pads on grade:** on the 6" slab, El 242, or set into it (detail C).
+
+## R-72 (PA, Tower A excavation)
+
+- Notes: 1a footing elevations are top of concrete; **1b elevations in ( ) are the highest elevation for the bottom of the footing**;
+  1c revised in the field to sound rock; 3. footings on sound rock as approved.
+- **General excavation grade El 239'-0" inside the tower**, El 241'-0" outside (El 243'-4" to the east).
+- **Perimeter:** a continuous concrete band under every wall (hatched), bottoms by stretch (5'-0" steps): wall 100 (north) from the
+  NW: 236'-8", 235'-4", 234'-0", 235'-3", 236'-6", 237'-8", 236'-8"; wall 200 (east) 236'-8" then 237'-10"; wall 300 (south) 237'-7";
+  wall 400 (west) 236'-8" then 237'-10", 236'-9".
+- Core bottoms (highest): 501, 508, 1001, 1008, 601, 608, 901, 908: 232'-7" (908 / 1008: 232'-9"); 502, 503, 506, 507, 1002, 1003,
+  1006, 1007: 234'-9"; 504 / 505: 235'-9"; 1004 / 1005: 235'-8"; 602, 604, 606, 607, 902, 903, 906, 907: 237'-9"; 605 / 604 239'-0";
+  904 / 905 238'-0"; 701 / 801 235'-4"; 702 / 802 235'-9"; 707 / 806 235'-9"; 708 / 807 235'-8"; **703 / 704 / 803 pit 224'-5"**;
+  705 / 804, 706 / 805 227'-0"; interior 1100 … 1109, 1200 … 1209, 500, 509, 1000, 1009: 239'-0" (1000 238'-6"); pipe posts 239'-0".
+- R-72 draws several core footings **combined** (701/801, 702/802, 705/804, 706/805, 707/806, 708/807, 504/505, 604/605, 904/905,
+  1004/1005, 703/704/803) where SA-1 draws them apart.
+- Rock trenches: sub-grade drainage (porous pipe) 2'-6" wide, bottom El 239'-0"; plumbing 1'-10" wide, sloped between the elevations given;
+  condensate pits El 236'-4"; elevator pit J-1..3 (outside, north) El 234'-0"; ejector pits; buttresses; rock anchor holes for the
+  erection cranes (by others).
+
+## R-73 (PA, Tower A uplift anchorage)
+
+- NW and NE corners: "edge of footing for exterior columns", a continuous footing 9'-8" wide, **depth 3'-0" min**, top El 239'-10"
+  (240'-6" at the NE corner block); #10 bars top and bottom, #7 ties; two battered **rock anchors** per column (A, B), #11 / #14S / #18S
+  bars in 6" / 8" holes, 20' – 51' long, angles 0 / 12 / 18 / 30°, with 6 × 6 × 1¼ cap plates (Cadweld); per-column schedule (101, 103,
+  106, 109, 459, 457, 454, 451, 448, 159, 157, 201, 203).
+
+## R-74 (PA, Tower B excavation)
+
+- General excavation grade El 239'-0" (west half), 241'-0", 242'-8" and 243'-0" (east, over the PATH tube); footing outlines and
+  bottoms for every Tower B column (core footings paired: 508/608, 708/807, 908/1008 …), the core trusses' posts N/S 707 … 1007;
+  existing PATH south tube (Tunnel F) and its support caissons; "work with F-L-29 & R-75".
+
+## Not among the sheets (asked for or missing from the index)
+
+SA-151.2 (corner anchor bolts) · SB-1, SB-L1, SB-151 … 154 (Tower B foundation plan and grillages) · SCB-1 · F-K-28 / F-L-29 (PA plans of
+concrete piers for columns) · F-X-30 … 32 (typical sections, elevator pits) · R-75. The drawing index lists F-K-28 … F-X-32, SB-1,
+SB-L1, SCB-1, SCB-2 as missing public records.
+
+## As built (v2.1.1, tools/plans/foundations.py → data/tower_a/foundations.json)
+
+- **Registration of R-72:** R-72 has no grid ticks we could match automatically; the column squares were read by hand on tiles and an
+  affine fitted from the model (x, z) to the scan's pixels (25.14 px/ft; residuals 0.03 – 0.69 ft). Stretch boundaries of the strip
+  were read by eye on the registered crops, rounded to the 5'-0" / 10'-0" column spacing.
+- **Strip stretches as built** (x or z in ft from the tower centre; O / I = the strip's outer / inner edge, 103.7 ± 4'-10"):
+  north (from the west) −O..−45 236'-8", −45..−5 235'-4", −5..35 234'-0", 35..45 235'-3", 45..55 236'-6", 55..75 237'-8", 75..O 236'-8";
+  east −I..−65 236'-8", −65..I 237'-10"; south −O..−94 237'-10", −94..94 237'-7", 94..O 237'-10";
+  west −I..−45 236'-8", −45..45 237'-10", 45..55 236'-9", 55..85 235'-0", 85..92.67 236'-9", 92.67..I 237'-10".
+  Tops: 239'-8" under walls 100 / 300, 239'-10" under 200 / 400 and the corners (R-73's top). NW, SW, SE outer corners chamfered at 45°
+  (legs to the side wall's reference line, ASSUMED from the scale); NE square.
+- **Pits:** R-72's outlines match SA-1's footing sizes within about 0.4 ft, so the footings take SA-1's sizes and R-72 gives the joins
+  and the bottoms. Tops snapped to whole inches.
+- **1008:** R-72's bottom El 232'-9" leaves 10" under SA-1's top El 233'-7": deepened to SA-1's 1'-0" minimum (El 232'-7").
+- **Grillage 801 conflict:** SA-152 gives H 3'-11¾", but Beam E (24I90) + Beam F + the plate add to 4'-3¾"; built from the beams
+  (the grout under it is then 4" thinner). To ask the user.
+- **504:** the upper tier's length 7'-4" ASSUMED (faint).
+- **Corner anchor bolts** (SA-151.2 missing): ASSUMED 4" in from the plate edges, T 1'-0", L 2'-8". Intermediate plates' faint values ASSUMED
+  as listed above; their bolts' top 1" above the nut (ASSUMED).
+- **Rock:** top ASSUMED El 243'-0" (the user: about El 241 – 245); cut to El 239'-0" inside the strip's outer edge.
+- **Filter stone:** El 239'-0" to the slab's underside El 241'-6", inside the strip's inner edge, round the pits (SCA-1 note 1).

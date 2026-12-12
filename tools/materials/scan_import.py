@@ -8,6 +8,8 @@ v2.0.37 (rendering plan step 5, first part).  Sources (CC0, polyhaven.com; credi
   concrete      concrete_wall_006  (Charlotte Baglioni, Dario Barresi, 2.0 m)  cast concrete wall, stained: the slurry wall's inside face
   rock          rock_face_04       (Dimitrios Savva, 2.0 m)  dark broken rock face: the bedrock (Manhattan schist) where the excavation exposes it
   fill          brown_mud_dry      (Rob Tuytel, 1.3 m)  dry sandy soil with gravel: the fill and the excavated ground
+  filter_stone  gravel_floor_02    (Jenelle van Heerden, Dimitrios Savva, 2.0 m)  grey crushed stone: the filter stone under the B6
+                                   slab (SCA-1 note 1, 8-AB4-2.1; v2.1.1)
 Outputs (assets/scans/): <id>_a.webp albedo (sRGB), <id>_n.webp normal (OpenGL, +Y = +v), <id>_d.webp R = ambient occlusion,
 G = roughness.  Rows are stored bottom-up (row 0 = v 0, as the renderer's data textures are uploaded), so the runtime copies them
 straight.  Usage: python3 tools/materials/scan_import.py [--src /tmp/scans]   (needs curl, Pillow, numpy)
@@ -26,12 +28,14 @@ SRC = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else '/tmp/sc
 #                  with dirty spots: the spots are put on in the renderer at the wall's own scale, MatDef.dirt);
 #   rock 0.11:     dark mica schist, about 0.1 (the value the generated rock had);
 #   fill 0.14:     dry brown sandy fill with gravel, 0.1-0.25 (ASSUMED; the generated fill had 0.12);
+#   filter_stone 0.22: clean grey crushed stone, about 0.2-0.3 dry (ASSUMED, v2.1.1);
 #   steel: the scan recoloured to the primer colour, whose luminance it then has (about 0.05).
 SCANS = {
     'steel_primer': ('green_metal_rust', '2k', 1.0, None),
     'concrete': ('concrete_wall_006', '1k', 2.0, 0.28),   # its warm colour kept whole and nudged toward tan (v2.0.37 halved it toward grey)
     'rock': ('rock_face_04', '1k', 2.0, 0.11),
     'fill': ('brown_mud_dry', '1k', 1.3, 0.14),
+    'filter_stone': ('gravel_floor_02', '1k', 2.0, 0.22),
 }
 MAPS = {'diff': 'Diffuse', 'nor': 'nor_gl', 'rough': 'Rough', 'ao': 'AO'}
 PRIMER_SRGB = np.array([113, 48, 37]) / 255.0

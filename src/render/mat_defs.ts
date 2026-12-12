@@ -32,6 +32,7 @@ export const MATS: MatDef[] = [
   { id: 'steel', kind: 'steel_mill', scale: 4, label: 'structural steel, mill scale' },
   { id: 'rock', scan: 'rock', scale: 2 / 0.3048, label: 'Manhattan schist (bedrock)' },
   { id: 'fill', scan: 'fill', scale: 1.3 / 0.3048, label: 'fill / soil' },
+  { id: 'filter_stone', scan: 'filter_stone', scale: 2 / 0.3048, label: 'filter stone (crushed stone under the slab on grade)' },
   { id: 'plywood', kind: 'plywood', scale: 4, label: 'fir plywood' },
   { id: 'enamel', kind: 'enamel', scale: 2, label: 'white baked enamel (fixture housings)' },
   { id: 'hm_door', kind: 'hm_door', scale: 4, label: 'hollow metal door, grey' },

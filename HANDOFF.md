@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.0.41 (2026-12-11; conversation v2.0 closed, summarized at the top of `CHANGES.md`)  ·  **Next:** v2.1 — the foundations, then the rest of the towers' structure (the user's work load, v2.0.26); first round v2.1.1
+**Last version:** v2.1.1 (2026-12-11; conversation v2.1 — the foundations)  ·  **Next:** v2.1.2 — Tower A's remaining foundation parts (pits, trenches, rock anchors, pipe-post piers, grillage bolts), then the architectural encasements, then Tower B
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -498,11 +498,44 @@ the temporal AA is not used (the samples do its work).  The walk holds while it 
   dirt spots in world space (`MatDef.dirt`, two blotch fields in the macro texture's b / a channels, blotches over tens of feet and
   spots of a foot or two) so they do not repeat with the 2 m texture; the light engine's mean albedo takes them into account.
 
+### 6ab. Tower A's structural foundations (v2.1.1)
+
+The user's v2.1 decisions (read back and confirmed; readings in `docs/readings/foundations.md`):
+- **Scope:** inside the two towers' footprints only, for now.
+- **Layers:** structural = the load-bearing concrete and steel (footings, strip footing, grout, grillages, base plates, anchor bolts);
+  **architectural = the final encasements** (base plate / grillage encasements, the perimeter grade beam round the H struts, the
+  column casings) **and the 6" B6 slab**, so turning Architectural off shows the foundations. The filter stone stays with the ground.
+- **R-72's footing outlines are the pits** dug in the rock, filled with concrete; the ( ) elevation is the pit's bottom (the highest
+  allowed), SA-1's elevation the footing's top. Joined footings share one pit: each column's SA-1 rectangle rises to its own top, the
+  rest stops at the lower top.
+- **Tower B:** assume a lot from Tower A (not "just concrete", not waiting on FOIL); keep Book 3's own Tower B base tops.
+- 6-20I95 (the revised section) for 702 / 707 / 802 / 806; 807's plate 7½"; 908's H 3'-9"; Foundations.xlsx typos: follow SA-152.
+
+Built (`tools/plans/foundations.py` → `data/tower_a/foundations.json` → `src/building/foundations.ts`, tags `fdn:`):
+- **Rock:** top ASSUMED El 243 (was 252; the user: 241 – 245); cut to the general excavation grade El 239'-0" inside the strip's outer
+  edge (R-72), the strip and the 59 pits (71 footings) cut to their bottoms; the NW, SW, SE outer corners chamfered (NE square).
+- **Strip footing** under the exterior walls: 9'-8" wide about the reference line, 22 stretches with R-72's bottoms, tops 239'-8" /
+  239'-10" (walls 100 / 300 vs 200 / 400 and corners, R-73).
+- **Footings:** concrete filling each pit, SA-1 tops snapped to whole inches; 1008 deepened to SA-1's 1'-0" minimum.
+- **Grillages (28, SA-151 / 152):** lower tier along z, upper along x, true sections (American Standard I flanges sloped 1:6, fillets in
+  8 strips), base plate on top (El 241), ½" stiffeners for the 501 group, grout under the lower tier.
+- **Base plates (127):** exterior (A across the wall), core (plate X under 703 / 704 / 803 in the elevator pit, columns from El 227 now
+  shown), intermediate with their L8 × 4 × ⅝ clip angles and shims; grout to the footing / strip.
+- **Anchor bolts:** 1" rods (16-gon) above the plate with a heavy hex nut, the embedded part hidden (RULES 58); corners (SA-151.2
+  missing) ASSUMED.
+- **Filter stone** (scan: Gravel Floor 02, Poly Haven) El 239 – 241'-6" inside the strip's inner edge, round the pits; the pits round
+  the base plates stay open until the encasements (architectural) are built.
+- **Conflict for the user:** grillage 801's H (3'-11¾") vs its beams (4'-3¾"): built from the beams.
+
 ---
 
 ## 7. Queue
 
-**Next conversation (v2.1), the user's work load as said in v2.0.26:** the foundations, then the rest of the towers' structure.
+**This conversation (v2.1):** the foundations, then the rest of the towers' structure. Foundations still to build, in order:
+(a) Tower A: elevator pit walls and slab (8-AB4-4), condensate / ejector pits and rock trenches (R-72, 8-AB4-3), rock anchors at the
+NW / NE corners (R-73), pipe-post piers and plates (8-AB4-2.3 E-E; post 19-A-908 left out), grillage through-bolts and pipe spacers;
+(b) architectural: base plate / grillage encasements (8-AB4-2.1, 2.2, 2.7), the perimeter grade beam (2.3 D-D), the 6" B6 slab;
+(c) Tower B from R-74 with Tower A's schedules assumed, keeping Book 3's base tops (602B El 243.50 etc.). Grillage 801: ask the user.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
 1. **Benchmark taken on v2.0.35** (docs/benchmarks/2026-12-11_m5pro_v2.0.35.md; read and acted on in v2.0.36). Still to check: the GPU
@@ -595,3 +628,6 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
   joints. Offline 19/19, browser QA 23/23.
 - **v2.0.41 (2026-12-11):** the ground carried to the horizon with haze (aerial perspective), the slurry wall more tan with dirt
   spots (§6aa); the user keeps the steel's colour. Offline 19/19, browser QA 23/23.
+- **v2.1.1 (2026-12-11):** Tower A's structural foundations (§6ab): the rock (top El 243 ASSUMED) cut to El 239 with R-72's strip
+  and 59 pits, the footings, the strip footing, 28 grillages, 127 base plates with grout, anchor bolts and clip angles, the filter stone
+  (new scan); the elevator-pit columns 703 / 704 / 803 shown from El 227. Readings `docs/readings/foundations.md`.

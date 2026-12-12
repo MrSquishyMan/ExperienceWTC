@@ -58,5 +58,20 @@
    0.0617
   ],
   "bytes": 1380526
+ },
+ "filter_stone": {
+  "asset": "gravel_floor_02",
+  "res": 1024,
+  "metres": 2.0,
+  "feet": 6.5617,
+  "scan_Y": 0.2865,
+  "clipped": 0.0,
+  "Y": 0.22,
+  "mean_linear_ao": [
+   0.231,
+   0.2197,
+   0.1902
+  ],
+  "bytes": 1457496
  }
 }
