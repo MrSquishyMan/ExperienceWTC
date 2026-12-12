@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.3 (2026-12-12; conversation v2.1 — the foundations; Tower B's structural foundations, part 1 of 2)  ·  **Next:** v2.1.4 — Tower B part 2: the FE50 pit, condensate pit and trenches, the east wall footings, pipe-post piers, the architectural concrete
+**Last version:** v2.1.4 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -580,14 +580,37 @@ A's ("be vigilant"). Done in two rounds: v2.1.3 structure, v2.1.4 the pits, tren
   encasements (east to El 245), casings, grade beam (8-AB4-2.4 F-F: El 243'-6" with an upstand to 246 on the east) and the west slab.
   Tower B's rock anchors wait for R-75 (not in hand). 1308's footing is drawn turned 18°30' (built square).
 
+### 6ae. Tower B's foundations, part 2 (v2.1.4)
+
+The user on v2.1.3: Tower B's rock anchors mimic Tower A's ("just bolts", no sheet); move on with the rest of Tower B.
+- **FE 50 pit (8-AB4-4.2 detail B, 4.3):** not sunk like Tower A's: a 1'-0" slab at El 242 on the stone (cast round 703 / 704 /
+  803, whose plates' tops are its bottom), walls on it to El 253 (N 1'-2" stepped round 704, S 1'-0", W 8" between the casings, E
+  8"; beam pockets 7½" x 5'-6" x 2'-6" high (height scaled off F-F)); 703 / 803's casings to El 253 (architectural). No sump drawn.
+  The plates' encasements inside it stop under the slab (`Enc.capTop`).
+- **Condensate pit:** R-74 (outside 14'-9" x 10'-10", bottom El 235'-5") and A-B-8 (its long side east-west, the trench out of its
+  south face): Tower A's detail A turned with the pit; its trench (A-B-8: 2'-0" x 2'-0" deep, bottom El 240) east toward 508 (scaled,
+  A-B-8 registered on 6 columns, `work/b2`); the sump at the far face, the trench's end (ASSUMED as detail A). The builder now takes
+  a pit's trench on any face and its sump in any corner.
+- **Pipe posts:** R-74's 19 P.P. squares (template match), piers as Tower A's; the PATH side's one (El 240'-11") with its plate at
+  El 245 (ASSUMED).
+- **Rock anchors:** Tower A's R-73 columns at Tower B's positions (the user).
+- **PATH side wall footings:** R-74's hatched rock trenches (12 pieces, 2'-6" wide, bottoms El 240'-8" / 241'-0"), concrete to El 242
+  (8-AB4-6.2 D-D's footing); the 8" walls above (to El 250, SCB-2) come with the B6 level. R-74's 241'-8" stretch taken at 240'-8".
+- **Architectural (`buildFoundationsArch(w, 'B')`):** encasements as Tower A's; east of the pilaster wall they rise to El 245
+  (8-AB4-2.7 Q-Q, R-R), under the wall they stop at its bottom (A-A); casings of 501 / 508 (Tower A's 8-AB4-2.2, ASSUMED; 1001 / 1008
+  stand in the El 245 encasements); the grade beam: D-D (El 242) on the 100 wall and the west parts of 200 / 400, F-F on the PATH side
+  (the strip's trench filled to El 243'-6", a 3'-2" upstand to El 246), K's slope over 10'-0" (ASSUMED) between; the B6 slab west of
+  the wall only. Nothing east of the wall but concrete round steel (the user: no backfill, stone or slab there).
+- Not built: R-74's rock trenches for plumbing (stippled; Tower A's R-72 drainage trenches were left out too), its "Future Sump Pit",
+  the PATH tube's caissons, the walls and the El 245 / 250 slabs on the PATH side.
+
 ---
 
 ## 7. Queue
 
-**This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2, sumps v2.1.3). Tower B's
-structure is half done (v2.1.3, §6ad); next v2.1.4: the FE50 pit, the condensate pit and trenches, the east wall footings, the
-pipe-post piers, then its encasements per 8-AB4-2.4 – 2.7 (grade beam at El 243'-6", slab El 245 over the PATH side), nothing east of
-the mini wall but steel and concrete. Open with the user: grillage 801 (24I90 vs H); R-75 (Tower B anchors). Curbs and MER pads wait
+**This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2, sumps v2.1.3), Tower B's
+(v2.1.3 – 2.1.4, §6ad – 6ae). Next: the user's review, then the B6 / B5 structure (Tower B's PATH-side walls to El 250 and its El 245
+floor with it). Open with the user: grillage 801 (24I90 vs H). Curbs and MER pads wait
 for the MER (the user). Tower A left out: R-72's porous-pipe drainage trenches.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
@@ -691,3 +714,7 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
   structural foundations, part 1 (§6ad): built in Tower A's frame turned a quarter (`src/world/frame.ts`); R-74's pits and strip, Tower
   A's footings / grillages / plates / anchors by column id, post plates; the east half's rock kept at El 243 behind the mini retaining
   wall (8-AB4-6.1 A-A), fill and filter stone only west of it. Offline 19/19, browser QA 23/23.
+- **v2.1.4 (2026-12-12):** Tower B's foundations finished (§6ae): the FE 50 pit (slab at El 242, walls to 253), the condensate pit
+  and its trench (turned, A-B-8), 19 pipe posts, the rock anchors as Tower A's, the PATH side's wall footings; architectural:
+  encasements (to El 245 on the PATH side), casings, the grade beam (D-D / K / F-F), the B6 slab west of the pilaster wall. Offline
+  19/19, browser QA 23/23.

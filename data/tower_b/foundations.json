@@ -7787,6 +7787,493 @@
   "grade": 243.0,
   "src": "R-74: general excavation grade El 243'-0\" (242'-8\" in parts) east of the line 3'-3\" east of the 800 row: the PATH side (the user: ballast; no backfill, filter stone or slab built there)"
  },
+ "elevpit": {
+  "kind": "B",
+  "inner": [
+   -13.05,
+   -3.3,
+   -3.55,
+   6.6167
+  ],
+  "wall": 0.6666666666666666,
+  "walls": {
+   "N": 1.1666666666666667,
+   "S": 1.0,
+   "W": 0.6666666666666666,
+   "E": 0.6666666666666666
+  },
+  "notch": [
+   -5.55,
+   -3.3,
+   -3.55,
+   -2.6333
+  ],
+  "box": [
+   -14.7583,
+   -6.4667,
+   -2.8833,
+   7.6167
+  ],
+  "casings": {
+   "703": [
+    -14.7583,
+    -6.4667,
+    -13.0083,
+    -3.1333
+   ],
+   "803": [
+    -14.7583,
+    3.9917,
+    -13.0083,
+    7.6167
+   ]
+  },
+  "floor_top": 242.0,
+  "floor_t": 1.0,
+  "top": 253.0,
+  "pockets": [
+   {
+    "r": [
+     -11.55,
+     -3.925,
+     -6.05,
+     -3.3
+    ],
+    "top": 244.5
+   },
+   {
+    "r": [
+     -11.55,
+     6.6167,
+     -6.05,
+     7.2417
+    ],
+    "top": 244.5
+   }
+  ],
+  "src": "8-AB4-4.2 detail B (Elevator Pit - Tower B), 8-AB4-4.3 sections D-D .. H-H: the FE 50 pit for 703 / 704 / 803"
+ },
+ "condpits": [
+  {
+   "inner": [
+    66.667,
+    -67.25,
+    75.5,
+    -54.5
+   ],
+   "wall": 1.0,
+   "floor_top": 236.41666666666666,
+   "floor_t": 1.0,
+   "side": "W",
+   "trench_x": -59.75,
+   "sump": {
+    "a": 2.1666666666666665,
+    "depth": 1.1666666666666667,
+    "floor": 0.5,
+    "corner": [
+     1,
+     1
+    ]
+   },
+   "src": "R-74 (Condensate Pit, El 235'-5\", 14'-9\" x 10'-10\"), A-B-8 (Cond. Pump Pit), 8-AB4-3.1 detail A / 3.2 B-B (as Tower A's)"
+  }
+ ],
+ "trenches": [
+  {
+   "path": [
+    [
+     66.667,
+     -59.75
+    ],
+    [
+     62.107,
+     -59.75
+    ],
+    [
+     62.107,
+     -50.504
+    ]
+   ],
+   "src": "A-B-8: the condensate pipe trench, out of the pit's south face and east to 508's encasement (scaled)"
+  }
+ ],
+ "trench": {
+  "inner_w": 2.0,
+  "depth": 2.0,
+  "wall": 0.5,
+  "floor": 0.5
+ },
+ "pp": {
+  "pier": 1.1666666666666667,
+  "plate": 1.1666666666666667,
+  "plate_t": 0.08333333333333333,
+  "grout": 0.16666666666666666,
+  "top": 242.0,
+  "bolt_d": 0.625,
+  "bolt_off": 0.375,
+  "bottom": 239.0,
+  "src": "R-74 P.P. (Tower B); 8-AB4-2.3 E-E as Tower A's"
+ },
+ "pipeposts": [
+  {
+   "x": 97.867,
+   "z": -39.014
+  },
+  {
+   "x": 97.837,
+   "z": -32.654
+  },
+  {
+   "x": 87.087,
+   "z": -32.594
+  },
+  {
+   "x": 89.487,
+   "z": -58.384
+  },
+  {
+   "x": 59.097,
+   "z": -54.714
+  },
+  {
+   "x": 39.987,
+   "z": -54.694
+  },
+  {
+   "x": 29.957,
+   "z": -54.644
+  },
+  {
+   "x": 9.807,
+   "z": -54.614
+  },
+  {
+   "x": -5.103,
+   "z": -57.594
+  },
+  {
+   "x": -25.013,
+   "z": -57.564
+  },
+  {
+   "x": -45.713,
+   "z": -57.524
+  },
+  {
+   "x": -51.163,
+   "z": -95.534
+  },
+  {
+   "x": -57.033,
+   "z": -76.294
+  },
+  {
+   "x": -57.103,
+   "z": -57.534
+  },
+  {
+   "x": -70.073,
+   "z": -56.254
+  },
+  {
+   "x": -75.603,
+   "z": -95.524
+  },
+  {
+   "x": -89.983,
+   "z": -56.144
+  },
+  {
+   "x": -93.763,
+   "z": -95.354
+  },
+  {
+   "x": 14.497,
+   "z": 40.866,
+   "bottom": 240.91666666666666,
+   "top": 245.0
+  }
+ ],
+ "rock": [
+  {
+   "col": "101",
+   "x": -96.66699999999997,
+   "z": -103.58350000000002,
+   "wall": 1,
+   "off": 1.9583333333333333,
+   "bars": "#14S",
+   "hole": 0.6666666666666666,
+   "L": 51,
+   "beta": 0,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 101: #14S, 8\" hole, 51' long, 0 deg from vertical, A / B 23.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "103",
+   "x": -90.0,
+   "z": -103.58350000000002,
+   "wall": 1,
+   "off": 3.1666666666666665,
+   "bars": "#18S",
+   "hole": 0.6666666666666666,
+   "L": 47,
+   "beta": 12,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 103: #18S, 8\" hole, 47' long, 12 deg from vertical, A / B 38\" each side of the column line (scaled)"
+  },
+  {
+   "col": "106",
+   "x": -80.0,
+   "z": -103.58350000000002,
+   "wall": 1,
+   "off": 3.4583333333333335,
+   "bars": "#18S",
+   "hole": 0.6666666666666666,
+   "L": 31,
+   "beta": 30,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 106: #18S, 8\" hole, 31' long, 30 deg from vertical, A / B 41.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "109",
+   "x": -70.0,
+   "z": -103.58350000000002,
+   "wall": 1,
+   "off": 3.5416666666666665,
+   "bars": "#11",
+   "hole": 0.5,
+   "L": 20,
+   "beta": 30,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 109: #11, 6\" hole, 20' long, 30 deg from vertical, A / B 42.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "459",
+   "x": -103.5838,
+   "z": -96.66700000000002,
+   "wall": 4,
+   "off": 1.875,
+   "bars": "#14S",
+   "hole": 0.6666666666666666,
+   "L": 51,
+   "beta": 0,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 459: #14S, 8\" hole, 51' long, 0 deg from vertical, A / B 22.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "457",
+   "x": -103.5838,
+   "z": -90.00000000000001,
+   "wall": 4,
+   "off": 2.5416666666666665,
+   "bars": "#18S",
+   "hole": 0.6666666666666666,
+   "L": 43,
+   "beta": 12,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 457: #18S, 8\" hole, 43' long, 12 deg from vertical, A / B 30.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "454",
+   "x": -103.5838,
+   "z": -80.0,
+   "wall": 4,
+   "off": 2.5416666666666665,
+   "bars": "#18S",
+   "hole": 0.6666666666666666,
+   "L": 31,
+   "beta": 30,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 454: #18S, 8\" hole, 31' long, 30 deg from vertical, A / B 30.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "451",
+   "x": -103.5838,
+   "z": -70.0,
+   "wall": 4,
+   "off": 2.2916666666666665,
+   "bars": "#11",
+   "hole": 0.5,
+   "L": 26,
+   "beta": 30,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 451: #11, 6\" hole, 26' long, 30 deg from vertical, A / B 27.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "448",
+   "x": -103.5838,
+   "z": -60.0,
+   "wall": 4,
+   "off": 2.6666666666666665,
+   "bars": "#11",
+   "hole": 0.5,
+   "L": 20,
+   "beta": 30,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 448: #11, 6\" hole, 20' long, 30 deg from vertical, A / B 32\" each side of the column line (scaled)"
+  },
+  {
+   "col": "159",
+   "x": 96.66700000000003,
+   "z": -103.58350000000002,
+   "wall": 1,
+   "off": 2.0833333333333335,
+   "bars": "#11",
+   "hole": 0.5,
+   "L": 31,
+   "beta": 0,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 159: #11, 6\" hole, 31' long, 0 deg from vertical, A / B 25\" each side of the column line (scaled)"
+  },
+  {
+   "col": "157",
+   "x": 90.00000000000003,
+   "z": -103.58350000000002,
+   "wall": 1,
+   "off": 3.2916666666666665,
+   "bars": "#11",
+   "hole": 0.5,
+   "L": 30,
+   "beta": 18,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 157: #11, 6\" hole, 30' long, 18 deg from vertical, A / B 39.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "201",
+   "x": 103.58380000000002,
+   "z": -96.66700000000002,
+   "wall": 2,
+   "off": 1.7916666666666667,
+   "bars": "#11",
+   "hole": 0.5,
+   "L": 41,
+   "beta": 0,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 201: #11, 6\" hole, 41' long, 0 deg from vertical, A / B 21.5\" each side of the column line (scaled)"
+  },
+  {
+   "col": "203",
+   "x": 103.58380000000002,
+   "z": -90.00000000000001,
+   "wall": 2,
+   "off": 2.5,
+   "bars": "#11",
+   "hole": 0.5,
+   "L": 30,
+   "beta": 18,
+   "src": "Tower A's (R-73) for Tower B, the user v2.1.4 (\"mimic tower 1\"): R-73: rock anchors A / B for 203: #11, 6\" hole, 30' long, 18 deg from vertical, A / B 30\" each side of the column line (scaled)"
+  }
+ ],
+ "ewf": [
+  {
+   "x0": 88.837,
+   "z0": 53.866,
+   "x1": 91.337,
+   "z1": 98.867,
+   "bottom": 241.0,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": 74.007,
+   "z0": 8.534,
+   "x1": 76.507,
+   "z1": 98.867,
+   "bottom": 241.0,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": 42.667,
+   "z0": 53.866,
+   "x1": 45.167,
+   "z1": 98.867,
+   "bottom": 241.0,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": 15.987,
+   "z0": 10.996,
+   "x1": 18.487,
+   "z1": 51.366,
+   "bottom": 240.66666666666666,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": 13.417,
+   "z0": 53.866,
+   "x1": 15.917,
+   "z1": 98.867,
+   "bottom": 241.0,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": -15.283,
+   "z0": 10.596,
+   "x1": -12.783,
+   "z1": 51.366,
+   "bottom": 240.66666666666666,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": -16.333,
+   "z0": 53.866,
+   "x1": -13.833,
+   "z1": 98.867,
+   "bottom": 240.66666666666666,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": -35.923,
+   "z0": 11.496,
+   "x1": -33.423,
+   "z1": 51.366,
+   "bottom": 240.66666666666666,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": -46.473,
+   "z0": 53.866,
+   "x1": -43.973,
+   "z1": 98.867,
+   "bottom": 240.66666666666666,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": -86.403,
+   "z0": 4.055,
+   "x1": -83.903,
+   "z1": 98.867,
+   "bottom": 241.0,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": -83.903,
+   "z0": 51.366,
+   "x1": 74.007,
+   "z1": 53.866,
+   "bottom": 240.66666666666666,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 240'-8\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  },
+  {
+   "x0": 76.507,
+   "z0": 51.366,
+   "x1": 91.337,
+   "z1": 53.866,
+   "bottom": 241.0,
+   "top": 242.0,
+   "src": "R-74 (Tower B): the PATH side's hatched rock trench, bottom El 241'-0\" (2'-6\" wide ASSUMED, drawn 2'-5\"); 8-AB4-6.2 section D-D: the 8\" wall's footing, top El 242'-0\" (the wall above comes with the B6 level)"
+  }
+ ],
+ "gradebeam": {
+  "east_top": 243.5,
+  "up_half": 1.5833333333333335,
+  "up_top": 246.0,
+  "slope_len": 10.0,
+  "z_end": {
+   "N": 1.6229,
+   "S": -0.225
+  },
+  "src_east": "8-AB4-2.4 section F-F (the PATH side): the grade beam, top El 243'-6\", against the rock, an upstand 1'-7\" each side of the steel to El 246'-0\"",
+  "src_slope": "8-AB4-2.6 sections K1 - K3 (transition between K1-K1 and D-D): its top sloping from El 243'-6\" to 242'-0\" over 10'-0\" (ASSUMED; \"see plan\")"
+ },
  "notes": [
   "1300: no Tower A counterpart: footing 4'-0\" square (R-74 scaled), top as 1100's + 2 ft",
   "1301: no Tower A counterpart: footing 4'-0\" square (R-74 scaled), top as 1100's + 2 ft",

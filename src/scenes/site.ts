@@ -62,7 +62,7 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   const upA = buildUpperWall(w, 'A'), upB = buildUpperWall(w, 'B');
   report.notes.push(...upA.notes, ...upB.notes);
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
-  report.notes.push(...buildFoundationsArch(w).notes);
+  report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
   const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);

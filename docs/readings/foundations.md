@@ -274,3 +274,28 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   (the step 243'-6" → 242), 2.7 Q-Q / R-R (east encasements to El 245).
 - **Not built:** R-74's "Future Sump Pit"; the PATH tube's temporary support caissons; Tower B's rock anchors (R-75 not in hand).
   1308's footing is drawn turned 18°30' (built square).
+
+## v2.1.4: Tower B, part 2
+
+- **8-AB4-4.2 detail B (Elevator Pit - Tower B):** "Pit El 242'-0"", "1'-0" thick slab @ El 242'-0""; inside faces 116'-9" (W), 107'-3"
+  (E), 107'-0" stepped to 106'-4" from 109'-3" round 704 (N), 97'-1" (S); walls N 1'-2" (108'-2"), S 1'-0" (96'-1"), W / E 8"; 703 /
+  803 casings 118'-5 1/2" .. 116'-8 1/2", 110'-2" .. 106'-10" and 99'-8 1/2" .. 96'-1"; beam pockets 5'-6" to 109'-9" (7 1/2" deep
+  from the N face's dimension). **4.3:** D-D / E-E / F-F walls on the slab over filter stone ("provide key"), to El 253'-0"; G-G the
+  slab SCB-2 at El 253 (wall's thickened top to 249'-9"); H-H the PATH track support slab against the S wall; block wall above.
+- **R-74, condensate pit:** 14'-9" x 10'-10" (outside), bottom El 235'-5", 7'-2" east of 1108's line, 6'-6" north of it. **A-B-8:**
+  "Cond. Pump Pit 12'-? x 8'-?" (Tower A's 12'-9" x 8'-10" taken), "Condensate Pipe Trench 2'-0" x 2'-0" deep with checkered plate
+  over, bott. El (+240'-0")", out of the south face, east to 508's corner (A-B-8 registered on 1105 .. 1108, 506, 508: 11.65 px / ft,
+  residuals 0.25 ft).
+- **R-74 P.P.:** 19 pipe posts (template matched): world (x, z) in `tools/plans/foundations_b.py` (PPW); bottoms El 239'-0" but the
+  PATH side's (257.9, 322.5) at El 240'-11".
+- **R-74 hatched bands (PATH side):** centres measured (edges 2.4 – 2.5 ft apart): along world x at z 246.92, 261.75, 293.09, 319.77,
+  322.34, 351.04, 352.09, 371.68, 382.23, 422.16; along z at x 269.62. Bottoms 241'-0" / 240'-8" (one stretch 241'-8"). Read as the
+  footings of 8-AB4-6.2 D-D's 8" walls (top El 242'-0", 8" min.).
+- **8-AB4-2.4 F-F** (the PATH side's grade beam): 4'-0" min. each side, top El 243'-6", against rock, an upstand 1'-7" each side of the
+  steel to El 246'-0" (weep holes 4" @ 5'-0"); G-G the slab El 245'-0" (1" key); H-H the slab's edge El 245, 8" x 2'-0". **2.5** J-J a
+  wall between 312 and 321 to the slab SCB-2 El 250 (not built); N-N a 2'-0" pier to El 242 (not used: Tower A's E-E taken for the
+  pipe posts). **2.6** K1 (4'-3", top 243'-6", bottom 240'-6") / K2 (slope 243'-6" -> 242) / K3, K5 (the slab thickened 1:6).
+  **2.7** Q-Q, q-q, R-R (line 900, the PATH side): encasements to El 245'-0", the slab on a 1 1/2" seat, the track support slab at
+  245'-3" on its stone blanket.
+- **8-AB4-6.2 D-D:** 8" wall, footing 1'-2" x 8" min. (top El 242'-0"), to the slab SCB-2 at El 250; 6.3 pilaster caps (El 260'-5");
+  6.4 G-G a stair from El 246'-6" to the slab at El 250.

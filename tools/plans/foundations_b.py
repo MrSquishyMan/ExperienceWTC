@@ -233,6 +233,114 @@ EASTSIDE = dict(poly=[[-I, east[0][1]]] + [list(p) for p in east[1:3]] + [[I, ea
                 src='R-74: general excavation grade El 243\'-0" (242\'-8" in parts) east of the line 3\'-3" east of the 800 row: the PATH side (the user: ballast; '
                     'no backfill, filter stone or slab built there)')
 
+# ---------------------------------------------------------------- v2.1.4: the FE 50 pit, the condensate pit and its trench, the pipe
+# posts, the east half's wall footings, the rock anchors (Tower A's frame; the sheets' H / V: x = 103.7 - H, z = 103.7 - V)
+REF = 103.7
+HV = lambda H, V: (round(REF - fi(H + '"'), 4), round(REF - fi(V + '"'), 4))
+# 8-AB4-4.2 detail B, 8-AB4-4.3 sections D-D .. H-H: Tower B's elevator pit (FE 50) is not sunk: its floor is a 1'-0" slab at El 242'-0"
+# on the filter stone ("Pit El 242'-0"", "1'-0" thick slab @ El 242'-0""), its walls stand on it (keyed, E-E / F-F) to El 253'-0" (the
+# PATH side's slab SCB-2 at the top, G-G; the track support slab against the south wall, H-H).  Inside faces as Tower A's (116'-9",
+# 107'-3", 107'-0" stepped to 106'-4" from 109'-3" round 704, 97'-1"); walls N 1'-2" (to 108'-2"), S 1'-0" (96'-1"), W / E 8"; 703's and
+# 803's casings in the west wall (118'-5 1/2" .. 116'-8 1/2"; 110'-2" .. 106'-10" and 99'-8 1/2" .. 96'-1"); beam pockets 7 1/2" deep,
+# 5'-6" long ending at 109'-9", in the N and S walls (2'-6" high from the floor: F-F, scaled).  No sump drawn (detail B).
+(ix0, iz0), (ix1, iz1) = HV("116'-9", "107'-0"), HV("107'-3", "97'-1")
+(cx0, _), (cx1, _) = HV("118'-5 1/2", "0"), HV("116'-8 1/2", "0")
+c703 = [cx0, HV("0", "110'-2")[1], cx1, HV("0", "106'-10")[1]]
+c803 = [cx0, HV("0", "99'-8 1/2")[1], cx1, HV("0", "96'-1")[1]]
+WALLS = dict(N=fi("1'-2\""), S=1.0, W=8 * IN, E=8 * IN)
+px0, px1 = HV("115'-3", "0")[0], HV("109'-9", "0")[0]
+ELEVPIT = dict(kind='B', inner=[ix0, iz0, ix1, iz1], wall=8 * IN, walls=WALLS,
+               notch=[HV("109'-3", "0")[0], iz0, ix1, HV("0", "106'-4")[1]],
+               box=[cx0, c703[1], round(ix1 + WALLS['E'], 4), round(iz1 + WALLS['S'], 4)],
+               casings={'703': c703, '803': c803}, floor_top=242.0, floor_t=1.0, top=253.0,
+               pockets=[dict(r=[px0, iz0 - fi("0'-7 1/2\""), px1, iz0], top=244.5), dict(r=[px0, iz1, px1, iz1 + fi("0'-7 1/2\"")], top=244.5)],
+               src='8-AB4-4.2 detail B (Elevator Pit - Tower B), 8-AB4-4.3 sections D-D .. H-H: the FE 50 pit for 703 / 704 / 803')
+assert abs(ELEVPIT['box'][3] - HV("0", "96'-1")[1]) < 1e-3
+# R-74: "Condensate Pit (El 235'-5")", 14'-9" x 10'-10" outside, 7'-2" east of 1108's line, its north edge 6'-6" north of 1108's; A-B-8
+# (Sub-level 5): "Cond. Pump Pit", long side east-west, the "Condensate Pipe Trench" (2'-0" x 2'-0" deep, bottom El 240'-0") out of its
+# south face and east toward 508 (scaled, registered on 6 columns, 0.25 ft).  8-AB4-3.1 detail A as Tower A's (inside 12'-9" x
+# 8'-10", 1'-0" walls and floor, floor El 236'-5"): here turned with the pit (its long side across Tower A's x).  The trench leaves 3'-11"
+# from the east end (detail A: 3'-11" / 2'-8" / 6'-2"); the sump (1'-2" deep, for location see Arch.) on the far face at that end, as
+# detail A draws it (ASSUMED).
+X1108, Z1108 = [q for q in KB['interior'] if q['id'] == '1108'][0]['x'], [q for q in KB['interior'] if q['id'] == '1108'][0]['z']
+wx0, wx1 = X1108 + fi("7'-2\""), X1108 + fi("7'-2\"") + fi("14'-9\"")
+wz0 = Z1108 - fi("6'-6\""); wz1 = wz0 + fi("10'-10\"")
+ax0, az0 = toA(wx1, wz1); ax1, az1 = toA(wx0, wz0)          # the outside in Tower A's frame
+ox0, oz0, ox1, oz1 = min(ax0, ax1), min(az0, az1), max(ax0, ax1), max(az0, az1)
+cin = [round(ox0 + 1, 3), round(oz0 + 1, 3), round(ox1 - 1, 3), round(oz1 - 1, 3)]
+t_at = round(cin[3] - fi("3'-11\"") - fi("2'-8\"") / 2, 3)
+CONDPITS = [dict(inner=cin, wall=1.0, floor_top=242 - fi("5'-7\""), floor_t=1.0, side='W', trench_x=t_at, sump=dict(a=fi("2'-2\""), depth=fi("1'-2\""), floor=0.5, corner=[1, 1]),
+                 src='R-74 (Condensate Pit, El 235\'-5", 14\'-9" x 10\'-10"), A-B-8 (Cond. Pump Pit), 8-AB4-3.1 detail A / 3.2 B-B (as Tower A\'s)')]
+# the trench (A-B-8, scaled): from the pit's south face (Tower A's west) 3'-6" out, then east 10'-8" to its riser near 508
+tz = toA(0, 274.9)[0]; tx_end = toA(166.5, 0)[1]     # its dead end short of 508's encasement
+TRENCHES = [dict(path=[(cin[0], t_at), (round(tz, 3), t_at), (round(tz, 3), round(tx_end, 3))], src='A-B-8: the condensate pipe trench, out of the pit\'s south face and east to 508\'s encasement (scaled)')]
+TRENCH = dict(inner_w=2.0, depth=2.0, wall=0.5, floor=0.5)
+# R-74's P.P. (pipe posts): 18 squares found on it (template match, 0.25 ft), each pier's bottom its figure; the piers, grout, plates
+# and bolts as Tower A's (8-AB4-2.3 E-E; ASSUMED for Tower B); the one on the PATH side (El 240'-11") with its plate at the east
+# encasements' floor level, El 245'-0" (8-AB4-2.7, ASSUMED)
+PPW = [(177.99, 239.14), (184.35, 239.17), (184.41, 249.92), (158.62, 247.52), (162.29, 277.91), (162.31, 297.02), (162.36, 307.05),
+       (162.39, 327.2), (159.41, 342.11), (159.44, 362.02), (159.48, 382.72), (121.47, 388.17), (140.71, 394.04), (159.47, 394.11),
+       (160.75, 407.08), (121.48, 412.61), (160.86, 426.99), (121.65, 430.77)]
+PIPEPOSTS = [dict(x=round(toA(x, z)[0], 3), z=round(toA(x, z)[1], 3)) for x, z in PPW]
+ex_, ez_ = toA(257.87, 322.51)
+PIPEPOSTS.append(dict(x=round(ex_, 3), z=round(ez_, 3), bottom=fi("240'-11\""), top=245.0))
+PP = dict(A['pp']); PP['src'] = 'R-74 P.P. (Tower B); 8-AB4-2.3 E-E as Tower A\'s'
+# R-73 (Tower A's rock anchors; the user v2.1.4: "mimic tower 1", no sheet for Tower B): the same columns, Tower B's positions
+ROCK = []
+for r in A['rock']:
+    if r['col'] in TRUSS_CARRIED or r['col'] not in bpos: continue
+    q = dict(r); q['x'], q['z'] = bpos[r['col']]; q['src'] = 'Tower A\'s (R-73) for Tower B, the user v2.1.4 ("mimic tower 1"): ' + r['src']; ROCK.append(q)
+# R-74's hatched bands on the PATH side: rock trenches 2'-6" wide (drawn 2'-5", ASSUMED 2'-6") for the footings of its 8" walls
+# (8-AB4-6.2 section D-D: the footing's top El 242'-0", 8" min., on sound bearing; the walls to El 250'-0" come with the B6 level).
+# World lines (measured on R-74: band centres to 0.05 ft): ('h' = along world x at world z; 'v' = along world z at world x), bottom.
+WE = lambda zA: None
+xv = 269.62                 # the band between the 1000 and 1200 rows (world x)
+BANDS = [('h', 246.92, 'v', 'I', "241'-0"), ('h', 261.75, 'wall', 'I', "241'-0"), ('h', 293.09, 'v', 'I', "241'-0"),
+         ('h', 319.77, 228.0, 'v', "240'-8"), ('h', 322.34, 'v', 'I', "241'-0"), ('h', 351.04, 227.6, 'v', "240'-8"),
+         ('h', 352.09, 'v', 'I', "240'-8"), ('h', 371.68, 228.5, 'v', "240'-8"), ('h', 382.23, 'v', 'I', "240'-8"),
+         ('h', 422.16, 'wall', 'I', "241'-0")]
+BW = 2.5
+def wall_z(xA):    # the pilaster wall's east face (Tower A's z) at Tower A's x
+    for (xa, za), (xb, zb) in zip(east, east[1:]):
+        if min(xa, xb) - 1e-6 <= xA <= max(xa, xb) + 1e-6: return za + (zb - za) * (xA - xa) / (xb - xa)
+    raise ValueError(xA)
+EWF = []
+for o, zc, a, b, el in BANDS:
+    xa0, xa1 = toA(0, zc + BW / 2)[0], toA(0, zc - BW / 2)[0]       # Tower A's x range
+    # (a number: the west end measured on R-74, world x: those along the 800 row start past its pits)
+    lo = a - CX if isinstance(a, float) else {'wall': max(wall_z(xa0), wall_z(xa1)), 'v': xv + BW / 2 - CX}[a]
+    hi = {'v': xv - BW / 2 - CX, 'I': I}[b]
+    bot = fi(el + '"'); top = 242.0
+    EWF.append(dict(x0=round(xa0, 3), z0=round(lo, 3), x1=round(xa1, 3), z1=round(hi, 3), bottom=bot, top=top, el=el))
+# the band at world x 269.6 (Tower A's z), from the north band to the south one, between the bands that cross it; its bottom by part
+# (R-74: El 241'-0" north of the 261.75 band, 241'-8" to the 322 band, 240'-8" south)
+crossing = sorted([e for e in EWF if e['z0'] < xv - CX < e['z1']], key=lambda e: e['x0'])
+north, south = [e for e in EWF if abs(e['x0'] - toA(0, 246.92 + BW / 2)[0]) < 1e-3][0], [e for e in EWF if abs(e['x0'] - toA(0, 422.16 + BW / 2)[0]) < 1e-3][0]
+xs = [south['x0'], north['x1']]
+cuts = sorted(set([south['x0']] + [c for e in crossing for c in (e['x0'], e['x1'])] + [north['x1']]))
+for a, b in zip(cuts, cuts[1:]):
+    if any(e['x0'] - 1e-6 <= a and b <= e['x1'] + 1e-6 for e in crossing): continue
+    zc = CZ - (a + b) / 2      # world z of the piece's middle
+    # R-74: El 241'-0" north of the 261.75 band, 241'-8" from it to about the 322 band, 240'-8" south: one bottom, 240'-8", from
+    # the 261.75 band south (241'-8" would leave 4" of footing under El 242; a step mid-run left a sliver of rock)
+    el = "241'-0" if zc < 261.75 else "240'-8"
+    EWF.append(dict(x0=round(a, 3), z0=round(xv - BW / 2 - CX, 3), x1=round(b, 3), z1=round(xv + BW / 2 - CX, 3), bottom=fi(el + '"'), top=242.0, el=el))
+for e in EWF:
+    if e['bottom'] > e['top'] - 8 * IN + 1e-6:
+        notes.append(f'east wall footing at x {e["x0"]:.1f} .. {e["x1"]:.1f}: R-74 bottom El {e["el"]}" leaves less than 8" (D-D min.) under El 242: taken to El 241\'-4"')
+        e['bottom'] = e['top'] - 8 * IN
+    e['src'] = (f'R-74 (Tower B): the PATH side\'s hatched rock trench, bottom El {e["el"]}" (2\'-6" wide ASSUMED, drawn 2\'-5"); '
+                '8-AB4-6.2 section D-D: the 8" wall\'s footing, top El 242\'-0" (the wall above comes with the B6 level)')
+    del e['el']
+# Tower B's grade beam (architectural): 8-AB4-2.3 D-D (Tower A's, El 242) on the west; on the PATH side 8-AB4-2.4 F-F: top El 243'-6",
+# cast against the rock across the strip's trench, a 3'-2" upstand (1'-7" each side of the steel) to El 246'-0"; between them on the
+# 200 / 400 walls 8-AB4-2.6 K1 .. K3: sloping from 243'-6" to 242'-0" ("varies, see plan" (SCB-1, not in hand): 10'-0" ASSUMED) west
+# of where the pilaster wall meets the wall
+GRADEBEAM = dict(east_top=243.5, up_half=fi("1'-7\""), up_top=246.0, slope_len=10.0, z_end={'N': east[3][1], 'S': east[0][1]},
+                 src_east='8-AB4-2.4 section F-F (the PATH side): the grade beam, top El 243\'-6", against the rock, an upstand 1\'-7" each side of the steel to El 246\'-0"',
+                 src_slope='8-AB4-2.6 sections K1 - K3 (transition between K1-K1 and D-D): its top sloping from El 243\'-6" to 242\'-0" over 10\'-0" (ASSUMED; "see plan")')
+print(len(EWF), 'east wall footing pieces;', len(PIPEPOSTS), 'pipe posts;', len(ROCK), 'rock anchors')
+
 # plan coordinates to 1/1000 ft: edges meant to meet are equal, others at least 1/1000 apart (the builder's grids merge closer lines)
 r3 = lambda v: round(v, 3)
 for p in pits:
@@ -244,7 +352,8 @@ for q in strip:
 out = dict(source=__doc__.strip().splitlines()[0], frame='Tower A\'s frame, turned a quarter to Tower B (src/world/frame.ts)', tower='B',
            shapes=A['shapes'], ref=R, half=H, webs={q['id']: KB['wf'][q['pieces'][0]['shape']]['tw'] for q in KB['interior']},
            chamfer=CHAMFER, excavation=239.0, pits=pits, strip=strip, plates=plates, grillages=grills, anchors=anchors,
-           retwall=RETWALL, eastside=EASTSIDE, notes=notes)
+           retwall=RETWALL, eastside=EASTSIDE, elevpit=ELEVPIT, condpits=CONDPITS, trenches=TRENCHES, trench=TRENCH, pp=PP,
+           pipeposts=PIPEPOSTS, rock=ROCK, ewf=EWF, gradebeam=GRADEBEAM, notes=notes)
 json.dump(out, open(f'{ROOT}/data/tower_b/foundations.json', 'w'), indent=1)
 for n in notes: print(' ', n)
 print(f'{len(pits)} pits ({sum(len(p["cols"]) for p in pits)} footings), {len(strip)} strip pieces')
