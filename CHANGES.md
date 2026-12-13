@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.12) — the foundations
+## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.13) — the foundations
 
 The second conversation. It built both towers' foundations from the rock up, then Tower B's PATH side (the east half of its footprint,
 raised over the PATH tracks) as far as its floor, tracks and walls.
@@ -38,8 +38,9 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   A-B-8 / 9, the user's A-K-21 / 23 photos); readings in `docs/readings/foundations.md`.
 - `src/building/foundations.ts`: the structural foundations, the architectural concrete (`buildFoundationsArch`) and the PATH side
   (`buildPathFloor`), with a trapezoid decomposition for floors with slanted edges and mitred strips for tracks and walls.
-- Materials: filter stone, rough concrete, slab trowel finish, concrete block and formed concrete (scans), ballast, rail steel, timber,
-  porcelain; every upright face textured level (v up).
+- Materials: two concretes only (smooth: slabs and walls; rough: raw concrete, encasements, the slurry wall), concrete block, filter
+  stone, ballast (scans), rail steel, timber, porcelain; masonry and concrete matte (no sheen) with their relief brought out; every
+  upright face textured level (v up).
 - QA: embedded joints for encased steel, ties in their slabs, walls round columns; the missing-face scan used each round.
 
 ### Changed or corrected (after the user's reviews)
@@ -55,6 +56,8 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
 - Structural = concrete serving load (footings, walls, slabs on rock); architectural = concrete encasing primary steel, the B6
   slab, and the PATH side's floor, tracks and walls (hidden with "architectural").
 - Assume Tower B from Tower A where no sheet exists; Book 3's own base tops kept. Bedrock about El 241 – 245.
+- Materials: floors and walls one smooth concrete; sidewalks, raw concrete and encasements one rough concrete; brick, block and
+  concrete don't reflect; mind relief and sheen on every new surface.
 - The PATH side: ballast floor, the plans not always right; only inside the footprint (about 5 ft out); A-P-87 rev. 14 governs
   over older sheets for elevations (Area #4 El 245).
 
@@ -87,7 +90,8 @@ concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; 
 | v2.1.9 | 12-13 | Tower B's PATH side floor and tracks; crouching |
 | v2.1.10 | 12-13 | Tower B's PATH side walls |
 | v2.1.11 | 12-13 | Finished: column cases, 800 row wall, Stair K-7 walls, El 250 slab; piers centred; the 3 / 4 split. Browser QA 23/23 |
-| v2.1.12 | 12-13 | The 800 row's wall as the others; scanned block and formed concrete; level coursing |
+| v2.1.12 | 12-13 | The 800 row's wall as the others; scanned block; level coursing |
+| v2.1.13 | 12-13 | Two concretes (smooth, rough), matte, stronger relief |
 
 ---
 

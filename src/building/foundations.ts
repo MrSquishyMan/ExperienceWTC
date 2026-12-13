@@ -51,6 +51,8 @@ const dataB = dataBJson as unknown as FD;
 let data: FD = dataA as FD;
 
 const IN = 1 / 12;
+/** v2.1.13 (the user): two concretes: rough (footings, encasements, raw concrete) and smooth (slabs and walls) */
+const WALLC = 'concrete';
 const STEEL = 'steel_primer', CONC = 'concrete_rough', STONE = 'filter_stone', FILL = 'fill', SLAB = 'slab_trowel';
 
 interface Shape { d: number; bf: number; tf: number; tw: number; k: number; kind: string; src: string }
@@ -438,7 +440,7 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     // (the casings themselves: architectural), its access opening; the beam pockets in N and S; the inside NW corner 4" x 4"
     const EP2 = ep as EP, ewl = EP2.walls!, c703 = q3(EP2.casings!['703'] as R4), c803 = q3(EP2.casings!['803'] as R4), cw = c703[2];
     const zN = q3([0, In[1] - ewl.N, 0, 0])[1];
-    const ow: Opts = { ...o, src: `${ep.src}; walls N 1'-2", S 1'-0", W / E 8", El 227'-0" to 242'-0"` };
+    const ow: Opts = { ...o, mat: WALLC, src: `${ep.src}; walls N 1'-2", S 1'-0", W / E 8", El 227'-0" to 242'-0"` };
     const pockets = (EP2.pockets ?? []).map(k => ({ r: q3(k.r as R4), top: k.top }));
     const wallA = (r: R4, what: string) => {
       const pk = pockets.filter(k => k.r[0] < r[2] - 1e-6 && k.r[2] > r[0] + 1e-6 && k.r[1] < r[3] - 1e-6 && k.r[3] > r[1] + 1e-6);
@@ -478,9 +480,10 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
       const pit = data.pits.find(p => p.cols.includes('703'))!, PB: R4 = [pit.x0, pit.z0, pit.x1, pit.z1];
       ter.excavate(FO[0], FO[1], FO[2], FO[3], yOf(fw.bottom), fw.src);
       const of: Opts = { mat: CONC, tag: 'fdn:elevpit:fdnwall', texel: 1 / 2, src: `${fw.src}: the wall, 12"` };
+      const ofw: Opts = { ...of, mat: WALLC };
       for (const r of rectMinus(FO, [PB])) box(w, r[0], fw.bottom, r[1], r[2], fw.floor, r[3], { ...of, src: `${fw.src}: the end slab under the wall and the space, El 224'-5" to 225'-5" (outside the joined pit's footing)` });
       for (const r of [[FO[0], FO[1], FO[2], F[1]], [FO[0], F[3], FO[2], FO[3]], [FO[0], F[1], F[0], F[3]], [F[2], F[1], FO[2], F[3]]] as R4[])
-        box(w, r[0], fw.floor, r[1], r[2], FDN.stoneTop, r[3], of);
+        box(w, r[0], fw.floor, r[1], r[2], FDN.stoneTop, r[3], ofw);
       // the floor at El 227'-0" round the plates (detail A's "Elev. 227'-0""): cast round them below their tops, over them above
       const pr = data.plates.filter(p => ['703', '704', '803'].includes(p.col)).map(p => [p.x - p.sx / 2, p.z - p.sz / 2, p.x + p.sx / 2, p.z + p.sz / 2, p.top] as [number, number, number, number, number]);
       const oz: Opts = { mat: CONC, tag: 'fdn:elevpit:floor', texel: 1 / 2, src: `${fw.src}: the floor of the space round the pit at El 227'-0" (detail A), cast round 703 / 704 / 803's plates` };
@@ -507,7 +510,7 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     const zN = q3([0, In[1] - ewl.N, 0, 0])[1];
     const o: Opts = { mat: CONC, tag: 'fdn:elevpit', texel: 1 / 2, src: `${ep.src}: the pit's slab, 1'-0" at El 242'-0" ("Pit El 242'-0"", "1'-0" thick slab @ El 242'-0""), on the filter stone` };
     box(w, B[0], fb, B[1], B[2], ep.floor_top, B[3], o);
-    const ow: Opts = { ...o, src: `${ep.src}: walls on the slab (keyed, E-E / F-F) to El 253'-0" (G-G: the slab SCB-2 at the top), N 1'-2", S 1'-0", W / E 8"` };
+    const ow: Opts = { ...o, mat: WALLC, src: `${ep.src}: walls on the slab (keyed, E-E / F-F) to El 253'-0" (G-G: the slab SCB-2 at the top), N 1'-2", S 1'-0", W / E 8"` };
     const pockets = (ep.pockets ?? []).map(k => ({ r: q3(k.r as R4), top: k.top }));
     const wall = (r: R4, what: string) => {
       const pk = pockets.filter(k => k.r[0] < r[2] - 1e-6 && k.r[2] > r[0] + 1e-6 && k.r[1] < r[3] - 1e-6 && k.r[3] > r[1] + 1e-6);
@@ -630,7 +633,7 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
       for (const [s0, s1] of spans) if (s1 > s0 + 1e-6) {
         const zz = (x: number) => za + (zb - za) * (x - xa) / (xb - xa);
         prism(w, [[s0, zz(s0) - rw.t / cos], [s1, zz(s1) - rw.t / cos], [s1, zz(s1)], [s0, zz(s0)]], rw.foot_top, rw.top,
-          { ...o, src: `${rw.src}; the wall, 8", to El 246'-6"${spans.length > 1 ? ' (the FE 50 pit\'s south wall and 803\'s casing take its place there, 8-AB4-4.3 H-H)' : ''}` });
+          { ...o, mat: WALLC, src: `${rw.src}; the wall, 8", to El 246'-6"${spans.length > 1 ? ' (the FE 50 pit\'s south wall and 803\'s casing take its place there, 8-AB4-4.3 H-H)' : ''}` });
       }
       // under the footing: compacted backfill to the rock (El 239), round the pits (ASSUMED: the section draws filter stone on rock)
       // (within the strip's inside faces: over the strip the footing bears on it)

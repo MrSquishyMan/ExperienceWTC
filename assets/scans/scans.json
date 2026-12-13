@@ -14,21 +14,6 @@
   ],
   "bytes": 533664
  },
- "concrete": {
-  "asset": "concrete_wall_006",
-  "res": 1024,
-  "metres": 2.0,
-  "feet": 6.5617,
-  "scan_Y": 0.0621,
-  "clipped": 4e-05,
-  "Y": 0.28,
-  "mean_linear_ao": [
-   0.3587,
-   0.2669,
-   0.1782
-  ],
-  "bytes": 1055962
- },
  "rock": {
   "asset": "rock_face_04",
   "res": 1024,
@@ -118,20 +103,5 @@
    0.2928
   ],
   "bytes": 876916
- },
- "concrete_formed": {
-  "asset": "concrete_wall_009",
-  "res": 1024,
-  "metres": 1.805,
-  "feet": 5.9219,
-  "scan_Y": 0.3202,
-  "clipped": 0.0,
-  "Y": 0.33,
-  "mean_linear_ao": [
-   0.3386,
-   0.329,
-   0.3146
-  ],
-  "bytes": 388974
  }
 }

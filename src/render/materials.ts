@@ -99,14 +99,16 @@ export class MaterialLib {
     const A = texture(t.a, uv()), Nt = texture(t.n, uv());
     let alb = A.rgb.mul(vec3(tint[0], tint[1], tint[2])).mul(vary.mul(0.14).add(vary2.mul(0.05)).add(1));
     const ao = A.a;
-    let rough = clamp(Nt.a.add(vary.mul(0.06)).add(vary2.mul(0.04)), 0.05, 1);
+    const [rlo, rhi] = d.rough ?? [0, 1], spec = d.spec ?? 1, bump = d.bump ?? 1;
+    let rough = clamp(Nt.a.mul(rhi - rlo).add(rlo).add(vary.mul(0.06)).add(vary2.mul(0.04)), Math.max(0.05, rlo), 1);
     if (d.dirt) {   // v2.0.41: blotches over tens of feet and spots of a foot or two, in world space (they do not repeat with the texture)
       const big = smoothstep(0.56, 0.7, tri(31).b), small = smoothstep(0.6, 0.72, tri(5).a).mul(0.7);
       const mask = clamp(big.add(small).mul(d.dirt.amount), 0, 1);
       alb = mix(alb, alb.mul(vec3(d.dirt.color[0], d.dirt.color[1], d.dirt.color[2])), mask);
       rough = clamp(rough.add(mask.mul(0.08)), 0.05, 1);
     }
-    const nt = Nt.xyz.mul(2).sub(1);
+    // the relief (v2.1.13): the normal map's slope scaled by bump, renormalised
+    const nt0 = Nt.xyz.mul(2).sub(1), nt = normalize(vec3(nt0.x.mul(bump), nt0.y.mul(bump), nt0.z));
     const Tw = normalize(M.mul(vec4(attribute('aT', 'vec3'), 0)).xyz);
     const Bw = normalize(M.mul(vec4(attribute('aB', 'vec3'), 0)).xyz);
     const Nm0 = normalize(Tw.mul(nt.x).add(Bw.mul(nt.y)).add(Ng.mul(nt.z)));
@@ -142,7 +144,7 @@ export class MaterialLib {
       const Vis = float(0.5).div(NoL.mul(sqrt(NoV.mul(NoV).mul(sub(1, a2)).add(a2))).add(NoV.mul(sqrt(NoL.mul(NoL).mul(sub(1, a2)).add(a2)))).add(1e-5));
       const F = float(0.04).add(float(0.96).mul(pow(sub(1, VoH), 5)));
       const Ein = E.mul(Dd.w).div(max(dot(Ng, dir), 0.2));
-      const specDir = Ein.mul(Dg.mul(Vis).mul(F).mul(NoL));
+      const specDir = Ein.mul(Dg.mul(Vis).mul(F).mul(NoL)).mul(spec);
       // the sky in the reflection, blurred by roughness, occluded as the lightmap's light says (sky hidden indoors, under slabs)
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       let specEnv: any = vec3(0, 0, 0);
@@ -156,7 +158,7 @@ export class MaterialLib {
         const brdf = AB.x.mul(0.04).add(AB.y);
         const lum = dot(E, vec3(0.2126, 0.7152, 0.0722));
         const occ = clamp(lum.div(skyRef.mul(Nm.y.mul(0.5).add(0.5)).add(1e-3)), 0, 1).mul(ao);
-        specEnv = Ls.mul(brdf).mul(occ).mul(clamp(R.y.mul(4).add(1), 0, 1));
+        specEnv = Ls.mul(brdf).mul(occ).mul(clamp(R.y.mul(4).add(1), 0, 1)).mul(spec);
       }
       return diffuse.add(specDir).add(specEnv).mul(ex);
     })();
@@ -197,7 +199,8 @@ export class MaterialLib {
     const vary = texture(mac, P.xz.div(53)).r.sub(0.5).mul(2), vary2 = texture(mac, P.xz.div(9)).g.sub(0.5).mul(2), far = texture(mac, P.xz.div(2900)).r.sub(0.5).mul(2);
     const alb = A.rgb.mul(vary.mul(0.14).add(vary2.mul(0.05)).add(far.mul(0.12)).add(1));
     m.colorNode = alb.mul(mix(float(1), A.a, 0.35));
-    m.roughnessNode = clamp(Nt.a, 0.05, 1);
+    const [rlo, rhi] = d.rough ?? [0, 1];
+    m.roughnessNode = clamp(Nt.a.mul(rhi - rlo).add(rlo), Math.max(0.05, rlo), 1);
     m.metalnessNode = float(0);
     m.emissiveNode = alb.mul(A.a).mul(this.skyRef).mul(1 / Math.PI).mul(this.exposure);
     return m;

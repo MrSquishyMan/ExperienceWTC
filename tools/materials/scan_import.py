@@ -37,7 +37,7 @@ SRC = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else '/tmp/sc
 #   steel: the scan recoloured to the primer colour, whose luminance it then has (about 0.05).
 SCANS = {
     'steel_primer': ('green_metal_rust', '2k', 1.0, None),
-    'concrete': ('concrete_wall_006', '1k', 2.0, 0.28),   # its warm colour kept whole and nudged toward tan (v2.0.37 halved it toward grey)
+    # 'concrete': ('concrete_wall_006', '1k', 2.0, 0.28),   # v2.1.13: dropped (the slurry wall takes concrete_rough; the user: two concrete textures)   # its warm colour kept whole and nudged toward tan (v2.0.37 halved it toward grey)
     'rock': ('rock_face_04', '1k', 2.0, 0.11),
     'fill': ('brown_mud_dry', '1k', 1.3, 0.14),
     'filter_stone': ('gravel_floor_02', '1k', 2.0, 0.22),
@@ -46,7 +46,7 @@ SCANS = {
     # v2.1.12 (the user: the walls' textures need drastic improvement): concrete block 8 x 16 in running bond (2.0 m: 5 blocks across,
     # 10 courses), its dark cast taken to grey CMU; formed concrete with its form joints and tie holes (1.805 m), for the cast walls
     'cmu': ('concrete_block_wall', '1k', 2.0, 0.32),
-    'concrete_formed': ('concrete_wall_009', '1k', 1.805, 0.33),
+    # 'concrete_formed': ('concrete_wall_009', '1k', 1.805, 0.33),   # v2.1.13: dropped (walls take the floors' smooth concrete, the user)
 }
 MAPS = {'diff': 'Diffuse', 'nor': 'nor_gl', 'rough': 'Rough', 'ao': 'AO'}
 PRIMER_SRGB = np.array([113, 48, 37]) / 255.0
