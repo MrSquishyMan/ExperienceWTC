@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.11) — the foundations
+## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.12) — the foundations
 
 The second conversation. It built both towers' foundations from the rock up, then Tower B's PATH side (the east half of its footprint,
 raised over the PATH tracks) as far as its floor, tracks and walls.
@@ -27,7 +27,7 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   (the switch inside the footprint) on concrete slabs (El 245'-10"), ties, 115 RE rails (top El 246'-6"), restraining rails, the
   third rail with insulators, cover board and brackets; piers round the free-standing columns to El 249'-6"; the walls (900 and
   1200 rows, Area #4 west, the El 250 area, Stair K-7): concrete to El 249'-6", block with pilasters to 260'-5 3/8", a concrete cap
-  to El 262'-9"; the columns cased (concrete bases, 3" block fireproofing); the 800 row's block wall and ledge at El 253; the El 250
+  to El 262'-9"; the columns cased (concrete bases, 3" block fireproofing); the 800 row's wall built the same way; the El 250
   platform slab over the crawl space.
 - **The player** crouches to 3'-10" (a 2' x 4' opening passes crouched only).
 
@@ -38,7 +38,8 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   A-B-8 / 9, the user's A-K-21 / 23 photos); readings in `docs/readings/foundations.md`.
 - `src/building/foundations.ts`: the structural foundations, the architectural concrete (`buildFoundationsArch`) and the PATH side
   (`buildPathFloor`), with a trapezoid decomposition for floors with slanted edges and mitred strips for tracks and walls.
-- Materials: filter stone and rough concrete (scans), slab trowel finish, ballast, rail steel, timber, porcelain.
+- Materials: filter stone, rough concrete, slab trowel finish, concrete block and formed concrete (scans), ballast, rail steel, timber,
+  porcelain; every upright face textured level (v up).
 - QA: embedded joints for encased steel, ties in their slabs, walls round columns; the missing-face scan used each round.
 
 ### Changed or corrected (after the user's reviews)
@@ -63,7 +64,7 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   walls and slabs as they stand from v2.0 checked against the foundations.
 - The PATH side's open items: Stair K-7's stair (A-B-19 not in hand), the El 250 rooms' walls, the slab's top over the tracks
   (unconfirmed 245'-10"), the K2 slope's length (SCB-1 not in hand), 607 / 907's footings.
-- Browser QA: run at the end of v2.1 (see the log); SwiftShader renders take most of an hour.
+- Browser QA: 23/23 on v2.1.11 (84 min with SwiftShader).
 
 ### Open assumptions
 
@@ -85,7 +86,8 @@ concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; 
 | v2.1.8 | 12-12 | Tower A's elevator pit redone (open space, floors, pockets, chamfer, access) |
 | v2.1.9 | 12-13 | Tower B's PATH side floor and tracks; crouching |
 | v2.1.10 | 12-13 | Tower B's PATH side walls |
-| v2.1.11 | 12-13 | Finished: column cases, 800 row ledge, Stair K-7 walls, El 250 slab; piers centred; the 3 / 4 split |
+| v2.1.11 | 12-13 | Finished: column cases, 800 row wall, Stair K-7 walls, El 250 slab; piers centred; the 3 / 4 split. Browser QA 23/23 |
+| v2.1.12 | 12-13 | The 800 row's wall as the others; scanned block and formed concrete; level coursing |
 
 ---
 

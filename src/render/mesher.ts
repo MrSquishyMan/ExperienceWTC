@@ -75,16 +75,19 @@ function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, wor
     }
   }
   let tWorld = dirToWorld(s, tL), bWorld = dirToWorld(s, bL);
-  // v2.1.5: a face square to the world's axes takes the world's texture frame (horizontal: u east, v north; upright: v up), whatever
+  // v2.1.5: a face square to the world's axes takes the world's texture frame (horizontal: u east, v north; upright: v up; v2.1.12: any
+  // upright face v up, u along it), whatever
   // its solid's own axes: pieces of one surface built as boxes and as turned or cut prisms then carry one texture, without seams
   if (world) {
     const nn = dirToWorld(s, nL), ay = Math.abs(nn[1]);
     const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
     let bb: V3 | null = null;
     if (ay > 0.9999) bb = [0, 0, -Math.sign(nn[1])];
-    else if (ay < 1e-4 && (Math.abs(nn[0]) > 0.9999 || Math.abs(nn[2]) > 0.9999)) bb = [0, 1, 0];
+    else if (ay < 1e-4) bb = [0, 1, 0];   // v2.1.12: every upright face, square to the axes or not (block coursing level on angled walls)
     if (bb) {
-      const tt = cross(bb, [Math.round(nn[0]), Math.round(nn[1]), Math.round(nn[2])] as V3);
+      const sq = Math.abs(nn[0]) > 0.9999 || Math.abs(nn[1]) > 0.9999 || Math.abs(nn[2]) > 0.9999;
+      const nh: V3 = sq ? [Math.round(nn[0]), Math.round(nn[1]), Math.round(nn[2])] : (() => { const l = Math.hypot(nn[0], nn[2]); return [nn[0] / l, 0, nn[2] / l] as V3; })();
+      const tt = cross(bb, nh);
       tWorld = tt; bWorld = bb;
       tW[0] = tt[0]; tW[1] = tt[1]; tW[2] = tt[2]; bW[0] = bb[0]; bW[1] = bb[1]; bW[2] = bb[2];
     }

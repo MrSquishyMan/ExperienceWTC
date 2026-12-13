@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.11 (2026-12-13; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.12 (2026-12-13; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -724,6 +724,19 @@ column, holes in the ballast beside it) and the tracks 3 / 4 split (a step and a
   cross line (track 3's widened edge) to its own slab; ties change over on the same line.
 - CHANGES.md: the v2.1 section written.
 
+### 6al. The 800 row's wall as the others; wall textures (v2.1.12)
+
+The user on v2.1.11 (a picture along track 5): the 800 row's wall is concrete up to the other walls' concrete, block above, like
+the other walls; the walls' textures need drastic improvement.
+- **The 800 row:** on the pilaster wall (El 246'-6") concrete to El 249'-6", block to 260'-5 3/8", the concrete cap to 262'-9";
+  over the FE 50 pit block from its walls' top (El 253) and the cap. The ledge at El 253 is gone (A-P-87's "Conc. ledge at El
+  253'-0"" left for the user to place if it is wanted).
+- **Textures:** two new scans (`tools/materials/scan_import.py --only cmu,concrete_formed`, CC0 Poly Haven): `cmu` =
+  concrete_block_wall (2.0 m: 8 x 16 blocks, running bond, taken to grey, mean albedo 0.32); `concrete_formed` = concrete_wall_009
+  (1.805 m: form joints and tie holes, grey, 0.33). MatDef `cmu` and `concrete` now use them (every block and formed concrete wall
+  in the model, Tower A's B6 / B5 included). The mesher gives every upright face the world's frame (v up, u along the face), so
+  block coursing stays level on angled walls (it ran vertical on the 800 row's angled runs).
+
 ---
 
 ## 7. Queue
@@ -849,4 +862,5 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.1.8 (2026-12-12):** Tower A's elevator pit redone: 12" foundation wall, open space round the pit with its El 225'-5" / 227'-0" floors, beam pockets, NW chamfer, access opening, 703/803 casings (§6ah). Offline 19/19; browser QA not run.
 - **v2.1.9 (2026-12-13):** Tower B's PATH side floor: filter stone, ballast El 244'-11", Area #4 / crawl space / K-7 concrete El 245, tracks 5 / 3 / 4 with the switch (slabs, ties, rails, restraining and third rails), piers; the upstand open at the crossings; crouching 3'-10" (§6ai). Offline 20/20; browser QA not run.
 - **v2.1.10 (2026-12-13):** Tower B's PATH side walls: 900 / 1200 rows, Area #4 west (door), the El 250 area's walls (access door); concrete to 249'-6", block with pilasters to 260'-5 3/8", cap to 262'-9"; the wall columns cased (§6aj). Offline 20/20; browser QA not run.
-- **v2.1.11 (2026-12-13):** The PATH side finished (§6ak): column cases, the 800 row's block wall and ledge, Stair K-7's walls, the El 250 slab; piers centred on their columns, ballast round 248; the 3 / 4 split's slabs on one line. CHANGES.md v2.1. Offline 20/20.
+- **v2.1.11 (2026-12-13):** The PATH side finished (§6ak): column cases, the 800 row's block wall and ledge, Stair K-7's walls, the El 250 slab; piers centred on their columns, ballast round 248; the 3 / 4 split's slabs on one line. CHANGES.md v2.1. Offline 20/20, browser QA 23/23 (84 min).
+- **v2.1.12 (2026-12-13):** The 800 row's wall as the others (concrete, block, cap; over the FE 50 pit); scanned concrete block and formed concrete; level coursing on every upright face (§6al). Offline 20/20.

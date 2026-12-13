@@ -21,9 +21,10 @@ export interface MatDef {
 }
 
 export const MATS: MatDef[] = [
-  { id: 'concrete', kind: 'concrete_cip', scale: 8, label: 'cast-in-place concrete (plywood forms)' },
+  // v2.1.12 (the user: the walls' textures need drastic improvement): scanned formed concrete and concrete block
+  { id: 'concrete', scan: 'concrete_formed', scale: 1.805 / 0.3048, label: 'cast-in-place concrete (formed: form joints, tie holes)' },
   { id: 'slab', kind: 'concrete_slab', scale: 10, label: 'concrete slab, steel trowel finish' },
-  { id: 'cmu', kind: 'cmu', scale: 4, label: 'concrete masonry units 8x8x16' },
+  { id: 'cmu', scan: 'cmu', scale: 2 / 0.3048, label: 'concrete masonry units 8x8x16, running bond' },
   { id: 'paint', kind: 'paint', scale: 4, label: 'painted wall / ceiling' },
   // v2.0.37: scanned (Poly Haven, CC0; tools/materials/scan_import.py), each at its real size
   { id: 'steel_primer', scan: 'steel_primer', scale: 1 / 0.3048, label: 'structural steel, red oxide primer' },

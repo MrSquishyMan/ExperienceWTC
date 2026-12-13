@@ -1410,22 +1410,31 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     ncol++;
   }
   notes.push(`Tower B PATH side: walls ${F.walls.map(x => x.name).join(', ')} in ${wallPieces.length} pieces, ${ncol} columns cased (A-P-87, A-B-8)`);
-  // ---------------------------------------------------------------- the 800 row (v2.1.11): the block wall on the pilaster wall and the
-  // concrete ledge at El 253 toward track 5 (A-P-87); not along the FE 50 pit (its walls rise to El 253 there)
+  // ---------------------------------------------------------------- the 800 row (v2.1.11; v2.1.12 the user: as the other walls): on the
+  // pilaster wall concrete to El 249'-6", block, the cap to the slab; along the FE 50 pit block from its walls' top (El 253) up
   {
     const rw = data.retwall!, NI = F.nic, EB = EPOF()?.kind === 'B' ? elevBox : null;
     let nn = 0;
     for (let i = 0; i + 1 < E.length; i++) {
       const [xa, za] = E[i], [xb, zb] = E[i + 1], cos = Math.cos(Math.atan2(zb - za, xb - xa)), zz = (x: number) => za + (zb - za) * (x - xa) / (xb - xa);
       const spans: [number, number][] = EB && EB[0] < xb && EB[2] > xa ? [[xa, EB[0]], [EB[2], xb]] : [[xa, xb]];
-      for (const [s0, s1] of spans) if (s1 > s0 + 1e-6) {
+      for (const [k, [s0, s1]] of spans.entries()) if (s1 > s0 + 1e-6) {
         const band = (d0: number, d1: number): P2[] => [[s0, zz(s0) - d1 / cos], [s1, zz(s1) - d1 / cos], [s1, zz(s1) - d0 / cos], [s0, zz(s0) - d0 / cos]];
-        prism(w, band(0, rw.t), rw.top, NI.top - NI.ledge_t, { mat: 'cmu', tag: 'arch:path:wall:nic', texel: 1 / 2, faces: FACE.ALL & ~FACE.PZ & ~FACE.NZ, src: `${F.source}: ${NI.src}; the block wall` });
-        prism(w, band(-NI.ledge_w, rw.t), NI.top - NI.ledge_t, NI.top, { mat: CONC, tag: 'arch:path:wall:ledge', texel: 1 / 2, src: `${F.source}: ${NI.src}; the ledge` });
+        // (v2.1.12, the user: as the other walls: concrete to their concrete's top, block above, the cap to the slab)
+        const oN = (m: string, what: string): Opts => ({ mat: m, tag: 'arch:path:wall:nic', texel: 1 / 2, src: `${F.source}: ${NI.src}; ${what}` });
+        prism(w, band(0, rw.t), rw.top, WL.conc_top, { ...oN('concrete', 'the concrete wall on the pilaster wall, to the other walls\' concrete top'), faces: FACE.ALL & ~FACE.PZ & ~FACE.NZ });
+        prism(w, band(0, rw.t), WL.conc_top, WL.block_top, { ...oN('cmu', 'concrete block'), faces: FACE.ALL & ~FACE.PZ & ~FACE.NZ });
+        prism(w, band(0, rw.t), WL.block_top, WL.top, { ...oN('concrete', 'the concrete cap to the slab\'s underside'), faces: FACE.ALL & ~FACE.PZ });
+        // over the FE 50 pit (its south wall to El 253 takes the wall's place below)
+        if (spans.length > 1 && k === 0 && EPOF()) {
+          const g0 = spans[0][1], g1 = spans[1][0], bandG: P2[] = [[g0, zz(g0) - rw.t / cos], [g1, zz(g1) - rw.t / cos], [g1, zz(g1)], [g0, zz(g0)]];
+          prism(w, bandG, EPOF()!.top, WL.block_top, { ...oN('cmu', 'concrete block over the FE 50 pit\'s wall'), faces: FACE.ALL & ~FACE.NZ });
+          prism(w, bandG, WL.block_top, WL.top, { ...oN('concrete', 'the concrete cap over the FE 50 pit'), faces: FACE.ALL & ~FACE.PZ });
+        }
         nn++;
       }
     }
-    notes.push(`Tower B PATH side: the 800 row's block wall and ledge at El 253 in ${nn} runs`);
+    notes.push(`Tower B PATH side: the 800 row's wall (concrete, block, cap, as the others) in ${nn} runs`);
   }
   // ---------------------------------------------------------------- the other columns east of the wall (v2.1.11): 3" block fireproofing to
   // the slab's underside, on concrete bases where A-B-8 gives them (1001, 1008); over the piers (1301, 1308) from their tops

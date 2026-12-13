@@ -16,7 +16,7 @@ v2.0.37 (rendering plan step 5, first part).  Sources (CC0, polyhaven.com; credi
                                    grade (SCA-1: steel trowel finish; v2.1.2)
 Outputs (assets/scans/): <id>_a.webp albedo (sRGB), <id>_n.webp normal (OpenGL, +Y = +v), <id>_d.webp R = ambient occlusion,
 G = roughness.  Rows are stored bottom-up (row 0 = v 0, as the renderer's data textures are uploaded), so the runtime copies them
-straight.  Usage: python3 tools/materials/scan_import.py [--src /tmp/scans]   (needs curl, Pillow, numpy)
+straight.  Usage: python3 tools/materials/scan_import.py [--src /tmp/scans] [--only id,id]   (needs curl, Pillow, numpy)
 """
 import json, os, subprocess, sys
 import numpy as np
@@ -43,6 +43,10 @@ SCANS = {
     'filter_stone': ('gravel_floor_02', '1k', 2.0, 0.22),
     'concrete_rough': ('rough_concrete', '2k', 1.23, 0.30),
     'slab_trowel': ('brushed_concrete', '2k', 2.5, 0.30),
+    # v2.1.12 (the user: the walls' textures need drastic improvement): concrete block 8 x 16 in running bond (2.0 m: 5 blocks across,
+    # 10 courses), its dark cast taken to grey CMU; formed concrete with its form joints and tie holes (1.805 m), for the cast walls
+    'cmu': ('concrete_block_wall', '1k', 2.0, 0.32),
+    'concrete_formed': ('concrete_wall_009', '1k', 1.805, 0.33),
 }
 MAPS = {'diff': 'Diffuse', 'nor': 'nor_gl', 'rough': 'Rough', 'ao': 'AO'}
 PRIMER_SRGB = np.array([113, 48, 37]) / 255.0
@@ -101,8 +105,11 @@ def fill_tie_holes(rgb, nor, ao, ro):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    report = {}
+    only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
+    rp = os.path.join(OUT, 'scans.json')
+    report = json.load(open(rp)) if only and os.path.exists(rp) else {}
     for mid, (asset, res, metres, target) in SCANS.items():
+        if only and mid not in only: continue
         f = fetch(asset, res)
         rgb = np.asarray(Image.open(f['diff']).convert('RGB'), dtype=np.float64) / 255
         if mid == 'steel_primer': rgb = recolour_primer(rgb)
@@ -115,6 +122,8 @@ def main():
         y0 = Y(L)
         if mid == 'concrete':
             g = (L * [0.2126, 0.7152, 0.0722]).sum(-1, keepdims=True); L = (g + (L - g)) * np.array([1.04, 1.0, 0.9])   # the scan's own warmth, nudged toward tan (v2.0.41)
+        if mid in ('cmu', 'concrete_formed'):   # grey: concrete block and portland cement concrete (the scans' brown cast mostly out)
+            g = (L * [0.2126, 0.7152, 0.0722]).sum(-1, keepdims=True); L = g + (L - g) * 0.25
         if mid in ('concrete_rough', 'slab_trowel'):   # the scans' beige cast halved toward grey: portland cement concrete reads grey (the user's photos)
             g = (L * [0.2126, 0.7152, 0.0722]).sum(-1, keepdims=True); L = g + (L - g) * 0.5
         if target: L = L * (target / Y(L))
