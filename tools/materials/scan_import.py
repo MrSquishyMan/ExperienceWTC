@@ -37,7 +37,7 @@ SRC = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else '/tmp/sc
 #   steel: the scan recoloured to the primer colour, whose luminance it then has (about 0.05).
 SCANS = {
     'steel_primer': ('green_metal_rust', '2k', 1.0, None),
-    # 'concrete': ('concrete_wall_006', '1k', 2.0, 0.28),   # v2.1.13: dropped (the slurry wall takes concrete_rough; the user: two concrete textures)   # its warm colour kept whole and nudged toward tan (v2.0.37 halved it toward grey)
+    'concrete': ('concrete_wall_006', '1k', 2.0, 0.28),   # the slurry wall's own (kept, the user v2.1.13)   # its warm colour kept whole and nudged toward tan (v2.0.37 halved it toward grey)
     'rock': ('rock_face_04', '1k', 2.0, 0.11),
     'fill': ('brown_mud_dry', '1k', 1.3, 0.14),
     'filter_stone': ('gravel_floor_02', '1k', 2.0, 0.22),

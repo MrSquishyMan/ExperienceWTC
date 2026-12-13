@@ -103,5 +103,20 @@
    0.2928
   ],
   "bytes": 876916
+ },
+ "concrete": {
+  "asset": "concrete_wall_006",
+  "res": 1024,
+  "metres": 2.0,
+  "feet": 6.5617,
+  "scan_Y": 0.0621,
+  "clipped": 4e-05,
+  "Y": 0.28,
+  "mean_linear_ao": [
+   0.3587,
+   0.2669,
+   0.1782
+  ],
+  "bytes": 1055962
  }
 }

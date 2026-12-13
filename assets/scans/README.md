@@ -5,6 +5,7 @@ Made by `tools/materials/scan_import.py` from Poly Haven scans (https://polyhave
 | files | source | author |
 |---|---|---|
 | steel_primer_* | Green Metal Rust (recoloured to red-oxide primer) | Rob Tuytel |
+| concrete_* | Concrete Wall 006 (calibrated, tie holes filled): the slurry wall | Charlotte Baglioni (photography), Dario Barresi (processing) |
 | rock_* | Rock Face 04 | Dimitrios Savva |
 | fill_* | Brown Mud Dry | Rob Tuytel |
 | filter_stone_* | Gravel Floor 02 | Jenelle van Heerden, Dimitrios Savva |

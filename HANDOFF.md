@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.13 (2026-12-13; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.14 (2026-12-13; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -744,8 +744,8 @@ concrete, encasements and the like rough: one or two textures in all; and they l
 reflect. Pay close attention to these things.
 - **Two concrete surfaces:** smooth = the `slab_trowel` scan (MatDefs `concrete`, `slab`, `slab_trowel`: every slab, floor and cast
   wall, the elevator pits' and the pilaster wall's walls included, `WALLC` in foundations.ts); rough = `concrete_rough` (footings,
-  encasements, grade beam, casings, piers, track slabs, column bases, and the slurry wall, which keeps its tan dirt overlay). The
-  slurry wall's own scan (concrete_wall_006) and v2.1.12's formed concrete dropped from the build. Block stays its own (`cmu`).
+  encasements, grade beam, casings, piers, track slabs, column bases). The slurry wall keeps its own tan, aged scan (concrete_wall_006, the user: it was made
+  that way deliberately), matte. v2.1.12's formed concrete dropped from the build. Block stays its own (`cmu`).
 - **Matte:** MatDef `rough: [lo, hi]` remaps the scan's roughness (concrete, block, stone, ballast, rock, fill: 0.9 - 1.0), `spec`
   scales the specular (the lightmap's directional highlight and the sky reflection; 0.15 for the matte set), `bump` scales the
   normal map's relief (block 2.2, rough concrete 1.8, smooth 1.4, stone 1.6 - 1.8). The sky reflection at grazing angles was the
@@ -879,3 +879,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.1.11 (2026-12-13):** The PATH side finished (§6ak): column cases, the 800 row's block wall and ledge, Stair K-7's walls, the El 250 slab; piers centred on their columns, ballast round 248; the 3 / 4 split's slabs on one line. CHANGES.md v2.1. Offline 20/20, browser QA 23/23 (84 min).
 - **v2.1.12 (2026-12-13):** The 800 row's wall as the others (concrete, block, cap; over the FE 50 pit); scanned concrete block and formed concrete; level coursing on every upright face (§6al). Offline 20/20.
 - **v2.1.13 (2026-12-13):** Two concretes (smooth for slabs and walls, rough for raw concrete and encasements), the extra scans dropped; matte masonry and concrete (roughness 0.9 - 1, specular 0.15) with stronger relief (§6am). Offline 20/20.
+- **v2.1.14 (2026-12-13):** The slurry wall's own tan, aged scan restored (the user: deliberately made that way); the materials credits corrected. Offline 20/20.
