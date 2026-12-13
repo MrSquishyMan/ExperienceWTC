@@ -130,6 +130,9 @@ function gridRects(xs: number[], zs: number[], val: (x: number, z: number) => nu
   return out;
 }
 type R4 = [number, number, number, number];   // x0, z0, x1, z1
+/** a pit's plan: its bounding rectangle, or (Tower B's stepped post-and-column pits, R-74) its parts */
+const pitRects = (p: { x0: number; z0: number; x1: number; z1: number; parts: { x0: number; z0: number; x1: number; z1: number }[]; union?: boolean }): R4[] =>
+  p.union ? p.parts.map(q => [q.x0, q.z0, q.x1, q.z1] as R4) : [[p.x0, p.z0, p.x1, p.z1]];
 /** plan coordinates to 1/1000 ft (the data's rounding): edges meant to meet are then equal */
 const q3 = (r: R4): R4 => r.map(v => Math.round(v * 1000) / 1000) as R4;
 const inR = (r: R4, x: number, z: number) => x > r[0] && x < r[2] && z > r[1] && z < r[3];
@@ -255,9 +258,11 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     }
   }
   for (const p of data.pits) {
-    ter.excavate(p.x0, p.z0, p.x1, p.z1, yOf(p.bottom), `R-72: the pit for ${p.cols.join(', ')}`);
     const lo = Math.min(...p.parts.map(q => q.top));
-    box(w, p.x0, p.bottom, p.z0, p.x1, lo, p.z1, { mat: CONC, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${p.src}`, tag: `fdn:footing:${p.cols.join('-')}`, texel: 1 / 2 });
+    for (const r of pitRects(p)) {
+      ter.excavate(r[0], r[1], r[2], r[3], yOf(p.bottom), `R-72: the pit for ${p.cols.join(', ')}`);
+      box(w, r[0], p.bottom, r[1], r[2], lo, r[3], { mat: CONC, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${p.src}`, tag: `fdn:footing:${p.cols.join('-')}`, texel: 1 / 2 });
+    }
     for (const q of p.parts) if (q.top > lo + 1e-6)
       box(w, q.x0, lo, q.z0, q.x1, q.top, q.z1, { mat: CONC, src: `${data.tower === 'B' ? 'data/tower_b/foundations.json' : 'data/tower_a/foundations.json'}: ${p.src}; ${q.col}'s footing to its own top El ${q.top.toFixed(2)} (SA-1)`, tag: `fdn:footing:${q.col}`, texel: 1 / 2 });
   }
@@ -288,7 +293,7 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
         src: `SCA-1 note 1: the slab on prepared filter stone; 6" ASSUMED (8-JK5-9 draws it about the slab's thickness), ${what}` });
     };
     let n = 0;
-    const pitR = data.pits.map(p => [p.x0, p.z0, p.x1, p.z1] as R4);
+    const pitR = data.pits.flatMap(pitRects);
     for (const r of rectMinus([-I, -I, I, I], [...pitR, ...cutouts, ...(epB ? [elevBox] : [])])) { ground(r, data.excavation, 'on the rock at the general excavation grade El 239\'-0" (R-72)'); n++; }
     if (epB) for (const r of rectMinus(elevBox, [...pitR, ...cutouts])) { ground(r, data.excavation, 'on the rock, under the FE 50 pit\'s slab (8-AB4-4.2: its bottom El 241\'-0")', pitTop); n++; }
     for (const q of data.strip) for (const r of rectMinus([Math.max(q.x0, -G), Math.max(q.z0, -G), Math.min(q.x1, G), Math.min(q.z1, G)], [[-I, -I, I, I]])) {
@@ -301,8 +306,9 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
       const holes = [...enc.filter(e => e.pit === p).map(e => e.r), ...(epB ? [] : [elevBox]), ...cutouts];
       const partR = p.parts.map(q => [q.x0, q.z0, q.x1, q.z1] as R4), lines = [...holes, ...partR, ...(epB ? [elevBox] : [])];
       // (the value carries whether the cell is under the FE 50 pit's slab, so cells are not merged across its edge)
+      const inPit = (x: number, z: number) => pitRects(p).some(r => inR(r, x, z));
       for (const c of gridRects(cuts(base, lines, 0), cuts(base, lines, 1), (x, z) =>
-        holes.some(h => inR(h, x, z)) ? null : Math.max(lo, ...p.parts.filter(q => inR([q.x0, q.z0, q.x1, q.z1], x, z)).map(q => q.top)) + (epB && inR(elevBox, x, z) ? 1000 : 0))) {
+        holes.some(h => inR(h, x, z)) || !inPit(x, z) ? null : Math.max(lo, ...p.parts.filter(q => inR([q.x0, q.z0, q.x1, q.z1], x, z)).map(q => q.top)) + (epB && inR(elevBox, x, z) ? 1000 : 0))) {
         const under = c.v > 500; if (under) c.v -= 1000;
         ground([c.x0, c.z0, c.x1, c.z1], c.v, `in the pit for ${p.cols.join(', ')} round the encasements, on the footing (El ${c.v.toFixed(2)})${under ? ', under the FE 50 pit\'s slab' : ''}`, under ? pitTop : FDN.stoneTop); n++;
       }
@@ -570,7 +576,7 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
       // under the footing: compacted backfill to the rock (El 239), round the pits (ASSUMED: the section draws filter stone on rock)
       // (within the strip's inside faces: over the strip the footing bears on it)
       const Ii = data.ref - data.half, bb: R4 = [Math.max(xa, -Ii), Math.min(za, zb) - rw.foot_w / cos, Math.min(xb, Ii), Math.max(za, zb)];
-      const pitR = data.pits.map(p => [p.x0, p.z0, p.x1, p.z1] as R4);
+      const pitR = data.pits.flatMap(pitRects);
       for (const r of rectMinus(bb, [...pitR, ...encR])) {
         let poly: P2[] = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
         const L = wallLines(0)[i], L2 = wallLines(rw.foot_w)[i];

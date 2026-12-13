@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.5 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.6 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -626,6 +626,18 @@ points; polish everything (missing geometry, openings, texture seams, steel); gr
 - **Textures:** a face square to the world takes the world's texture frame (horizontal u east / v north, upright v up), so a surface
   built of boxes and turned or cut prisms carries one continuous texture (the seams between slab, grade beam and encasement pieces).
 
+### 6ag. Tower B's stepped pits; a terrain hole (v2.1.6)
+
+The user on v2.1.5 (a view of 906 / 907 / 1006 on the PATH side): "this grouping of footings in tower 2 are a bit messed up".
+- **R-74's stepped pits:** N607 + 607, 606 + S607 and 906 + S907 are each one pit on R-74 (joined in the data now); a post's pit and
+  its column's are built as their parts (`union`: excavated and filled part by part, R-74's stepped outline) instead of their
+  bounding rectangle (508 / N507 and 506 / S507 too).
+- **The white hole by 907:** two cut lines 4/1000 ft apart made a hairline terrain cell, which is not built; its neighbour took it for
+  rock and left its side out, so the pit's wall was missing (the sky showed through). Neighbours now look through hairline cells.
+  A missing-face scan of the site (`/tmp/holes.ts` this round: unbuilt faces with open air outside) is clean but for Tower A's strip
+  corners (rock slivers in the 7" slot outside the grade beam at the chamfers, below the slab level).
+- 607 / 907 keep R-74's pits and footings though Tower B's 607B / 907B stop at the TT trusses' apex (El 310): asked the user.
+
 ---
 
 ## 7. Queue
@@ -744,3 +756,6 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
   side's wall footings removed, the upstand at the corners per A-B-8, the pilaster wall traced on A-B-8 (its knees and runs), the PATH
   side's encasements whole to El 245, grillage 801's lower beam a 20I85; terrain edge holes; one texture frame for square faces.
   Offline 19/19, browser QA 23/23.
+- **v2.1.6 (2026-12-12):** R-74's stepped pits (N607 / 607, 606 / S607, 906 / S907 joined; post-and-column pits built as their
+  parts); the terrain's hairline cells looked through (the white hole by 907). Offline 19/19; browser QA not rerun (v2.1.5's 23/23
+  an hour before; this round geometry only).

@@ -117,10 +117,22 @@ export class Terrain {
     }
     const q = (v: number) => Math.round(v * 96) / 96;
     // per cell: the lowest of its four neighbours' surfaces (below it the cell's sides are hidden)
+    // v2.1.5: a hairline cell (two cut lines a hair apart: it is not built) is looked through to the cell beyond it; it hid the side of
+    // the rock next to a pit (a hole into the ground by Tower B's 907)
+    const HAIR = 1 / 192;
+    const surfFrom = (ci: number, cj: number, di: number, dj: number): number => {
+      let m = Infinity;
+      while (ci >= 0 && cj >= 0 && ci < nx && cj < nz) {
+        m = Math.min(m, surf[cj * nx + ci]);
+        if (!(di ? xs[ci + 1] - xs[ci] < HAIR : zs[cj + 1] - zs[cj] < HAIR)) break;
+        ci += di; cj += dj;
+      }
+      return m;
+    };
     const nbm = new Float64Array(nx * nz);
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       let m = Infinity;
-      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = j + dj; if (a >= 0 && b >= 0 && a < nx && b < nz) m = Math.min(m, surf[b * nx + a]); }
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) m = Math.min(m, surfFrom(i + di, j + dj, di, dj));
       nbm[j * nx + i] = m;
     }
     let n = 0;
@@ -139,9 +151,9 @@ export class Terrain {
         for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) used[(j + b) * nx + i + a] = 1;
         const y0 = lo(k0), y1 = hi(k0);
         let faces = covered(k0) ? 0 : FACE.PY;
-        const exposed = (ci: number, cj: number) => ci >= 0 && cj >= 0 && ci < nx && cj < nz && surf[cj * nx + ci] < y1 - 1e-3;
-        for (let b = 0; b < h; b++) { if (exposed(i + w, j + b)) faces |= FACE.PX; if (exposed(i - 1, j + b)) faces |= FACE.NX; }
-        for (let a = 0; a < w; a++) { if (exposed(i + a, j + h)) faces |= FACE.PZ; if (exposed(i + a, j - 1)) faces |= FACE.NZ; }
+        const exposed = (ci: number, cj: number, di: number, dj: number) => surfFrom(ci, cj, di, dj) < y1 - 1e-3;
+        for (let b = 0; b < h; b++) { if (exposed(i + w, j + b, 1, 0)) faces |= FACE.PX; if (exposed(i - 1, j + b, -1, 0)) faces |= FACE.NX; }
+        for (let a = 0; a < w; a++) { if (exposed(i + a, j + h, 0, 1)) faces |= FACE.PZ; if (exposed(i + a, j - 1, 0, -1)) faces |= FACE.NZ; }
         const x0 = xs[i], x1 = xs[i + w], z0 = zs[j], z1 = zs[j + h];
         if (x1 - x0 < 1 / 192 || z1 - z0 < 1 / 192) continue;   // hairline cells between two cut lines: not built
         // below the lowest neighbouring surface the block's sides are hidden: that part is built without faces (no lightmap)

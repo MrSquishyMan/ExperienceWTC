@@ -86,7 +86,9 @@ BOT = {
     '1406': "233'-6", '1407': "233'-5", '1408': "239'-0",
 }
 JOINED = [['504', '505'], ['604', '605'], ['904', '905'], ['1004', '1005'], ['701', '801'], ['702', '802'], ['703', '803'],
-          ['705', '804'], ['706', '805'], ['708', '807'], ['508', 'N507'], ['506', 'S507'], ['S707', 'S806'], ['1006', 'S1007']]
+          ['705', '804'], ['706', '805'], ['708', '807'], ['508', 'N507'], ['506', 'S507'], ['S707', 'S806'], ['1006', 'S1007'],
+          # v2.1.6 (the user: "this grouping of footings is a bit messed up"): R-74 draws these as one stepped pit each
+          ['N607', '607'], ['606', 'S607'], ['906', 'S907']]
 # the posts' pits, measured on R-74 (ft from the post, the world's -x / +x / -z / +z: across the row / along it);
 # values the scan took from a crossing line (<= 1.0) replaced by the drawn outline's
 POST_PIT = {'S507': (4.76, 5.24, 2.08, None), 'N507': (5.32, 5.48, None, 2.72), 'S607': (3.08, 3.40, 1.84, 1.50), 'N607': (3.68, 4.12, 3.96, 1.44),
@@ -140,7 +142,9 @@ for grp in JOINED + [[c] for c in parts if not any(c in g for g in JOINED)]:
     if bot > lo - 1.0 + 1e-6:
         notes.append(f'pit {"/".join(grp)}: R-74 bottom El {bot:.3f} leaves {round((lo - bot) * 12)}" under the footing\'s top {lo:.3f}: taken 1\'-0" down (SA-1 minimum)')
         bot = lo - 1.0
-    pits.append(dict(cols=grp, x0=min(p['x0'] for p in ps), z0=min(p['z0'] for p in ps), x1=max(p['x1'] for p in ps), z1=max(p['z1'] for p in ps),
+    # R-74 draws a post's pit and its column's as one stepped outline: the pit is the parts themselves, not their bounding box
+    union = len(grp) == 2 and any(c in posts for c in grp) and any(c not in posts for c in grp)
+    pits.append(dict(union=union, cols=grp, x0=min(p['x0'] for p in ps), z0=min(p['z0'] for p in ps), x1=max(p['x1'] for p in ps), z1=max(p['z1'] for p in ps),
                      bottom=bot, parts=ps, src=f'R-74 (Tower B): pit for {", ".join(grp)}, bottom El {bot:.3f} ({BOT[grp[0]]}" on R-74); footing size and top: '
                      + ', '.join(f'{p["col"]} {"Tower A" if p["col"] in apart else "R-74"}' for p in ps)))
 # overlaps between pits (R-74's separate pits that our sizes make touch): report
