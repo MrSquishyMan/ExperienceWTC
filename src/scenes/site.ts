@@ -17,7 +17,7 @@ import { buildTowerBPerimeter } from '../building/tower_b_columns';
 import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
 import { buildTowerBCore } from '../building/tower_b_core';
 import { buildUpperWall } from '../building/upper_wall';
-import { buildFoundations, buildFoundationsArch } from '../building/foundations';
+import { buildFoundations, buildFoundationsArch, buildPathFloor } from '../building/foundations';
 import { layerOf, type Layer } from '../world/layers';
 import tb from '../../data/tower_b/columns.json';
 
@@ -63,6 +63,8 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   report.notes.push(...upA.notes, ...upB.notes);
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
+  // Tower B's PATH side floor (v2.1.9): ballast, the concrete floors, the tracks (src/building/foundations.ts, tools/plans/path_b.py)
+  report.notes.push(...buildPathFloor(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
   // (v2.1.5: the foundations without the columns' closed boxes: a box's cavity reaching down past its plate hid the grout's sides at

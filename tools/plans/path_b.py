@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Tower B's PATH side floor (v2.1.9) -> data/tower_b/path_floor.json, in Tower A's frame (x east, z south, the tower's centre the
+origin; src/world/frame.ts turns it a quarter to Tower B), like tools/plans/foundations_b.py.
+
+The user (v2.1.9): build the architectural floor east of the core's mini retaining wall (walls later), only inside Tower B's footprint
+(about 5 ft out where needed, as the foundations).  Unassigned Area #4: dustproof concrete, El 245'-0".  Unoccupied Area #6 (the
+crawl space under the El 250 platform slab): a slab at El 245'-0" (the user: 243 or 245, 245 more likely).  Between the tracks:
+dustproof gravel fill (ballast), El 244'-11", on filter stone (6") over the rock at El 243.  The tracks on concrete slabs: top of rail
+El 246'-6", the slab's top El 245'-10" for now (A-P-87 at the match line: "Conc slab H.P. El 245'-10 1/2", L.P. El 245'-9 3/4"").
+Tracks 5 and 3 / 4 (3 and 4 one track at the west, splitting inside the footprint).  Rails, ties, third rail, restraining rails:
+match the photos (the user's, of the tracks under Tower B).  The piers round the free-standing columns between the tracks: to the
+height of the concrete walls, "around El 249' and some change".  Vestibule and Stair K-7: the floor slab only.
+
+Sources:
+  A-P-87 rev. 14 (PATH terminal floor plan, south area El 250'-0", received 1988): registered on 11 columns (Tower B's foundation data,
+    their positions from A-B-8 / A-B-9 dimensions): an affine fit, 12.4 px / ft, residuals to 0.5 ft; its printed N / W coordinates
+    agree (N 4398.62 W 9841.33 falls on the pilaster wall's knee at 801).  The track centrelines followed pixel by pixel
+    (tools/plans/path_b_traces.json), smoothed, resampled every foot.  The walls' lines (900 row, 1200 row, the El 250 area's block
+    wall), the Area #4 west wall, Stair K-7, the piers' outlines read on it.
+  A-B-8 / A-B-9 (Sub-levels 5 and 4): the column dimensions; "Unassigned space El 245'-0""; the El 250 slab's extent ("Unassigned
+    space top of slab El 250'-0"", "Corridor top of slab 250'-0"").
+  A-K-21 / A-K-23 (subgrade architectural, the user's photos): Area #4 "concrete surface fin. fl. El 246'-0"" (the user: 245'-0"),
+    "Areas between tracks fin. El 244'-11"".
+"""
+import json, os
+import numpy as np
+from scipy.interpolate import splprep, splev
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+F = json.load(open(f'{ROOT}/data/tower_b/foundations.json'))
+PL = {p['col']: (p['x'], p['z']) for p in F['plates']}
+R, H = F['ref'], F['half']
+O = R + H                     # the strip footing's outer edge: the tracks end there (about 5 ft out)
+
+# ---------------------------------------------------------------- A-P-87 registration (column centres measured on the scan, px)
+REG = {'1201': (2521, 1289), '1202': (2725, 1458), '1203': (2959, 1538), '1405': (3323, 2015), '1406': (3504, 2077),
+       '1407': (3912, 2174), '401': (1975, 1578), '424': (2286, 679), '902': (2940, 980), '906': (3767, 1267), '1208': (4334, 1770)}
+A_ = np.array([[*PL[c], 1] for c in REG]); B_ = np.array([REG[c] for c in REG], float)
+M, *_ = np.linalg.lstsq(A_, B_, rcond=None)          # [x, z, 1] @ M = px
+res = np.abs(A_ @ M - B_).max() / np.linalg.norm(M[0])
+def p2w(px, py): return np.linalg.solve(M[:2].T, np.array([px, py]) - M[2])
+def W(*pts): return [p2w(*p).round(3).tolist() for p in pts]
+
+# ---------------------------------------------------------------- the tracks
+TR = json.load(open(f'{HERE}/path_b_traces.json'))
+def track(key):
+    P = np.array([p2w(*p) for p in TR[key]])
+    P = P[(np.abs(P[:, 0]) < 114) & (P[:, 1] < 114)]
+    d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; P = P[np.r_[True, np.diff(d) > 1e-6]]
+    tck, _ = splprep(P.T, s=len(P) * 0.08 ** 2)
+    Q = np.array(splev(np.linspace(0, 1, 4000), tck)).T
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]
+    ss = np.arange(0, s[-1], 1.0); Q = np.c_[np.interp(ss, s, Q[:, 0]), np.interp(ss, s, Q[:, 1])]
+    if Q[0, 0] > Q[-1, 0]: Q = Q[::-1]
+    # out to the strip's outer edge: extended along its end tangent where the trace stops short (track 5 at the match line)
+    for end in (0, 1):
+        a, b = (Q[1], Q[0]) if end == 0 else (Q[-2], Q[-1])
+        t = (b - a) / np.hypot(*(b - a)); ext = []
+        p = b.copy()
+        while abs(p[0]) < O + 1:
+            p = p + t; ext.append(p.copy())
+        if ext: Q = np.vstack([np.array(ext[::-1]), Q]) if end == 0 else np.vstack([Q, np.array(ext)])
+    # cut at x = +- O exactly
+    def cut(Q, x, first):
+        i = np.where(np.abs(Q[:, 0]) <= x)[0]; i0, i1 = i[0], i[-1]
+        out = Q[i0:i1 + 1]
+        def at(a, b): t = (np.sign(a[0]) * x - a[0]) / (b[0] - a[0]); return a + (b - a) * t
+        if i0 > 0: out = np.vstack([at(Q[i0 - 1], Q[i0]), out])
+        if i1 < len(Q) - 1: out = np.vstack([out, at(Q[i1], Q[i1 + 1])])
+        return out
+    return cut(Q, O, True)
+
+T5, T3, T4 = track('5'), track('3'), track('4')
+# track 4 shares track 3's line west of the switch: its own trace from where the two part (sep > 0.15 ft and growing)
+from scipy.spatial import cKDTree
+sep = cKDTree(T3).query(T4)[0]
+k = next(i for i in range(len(T4) - 20) if T4[i, 0] > -60 and all(sep[i + j] > 0.15 for j in range(15)))
+T4 = T4[k - 5:]
+
+tracks = [
+    dict(id='5', pts=T5.round(3).tolist(), third=-1,
+         src='A-P-87: "Track No. 5, top El 246\'-6"", its centreline traced; the third rail on its north side (toward the 800 row, ASSUMED)'),
+    dict(id='3', pts=T3.round(3).tolist(), third=1,
+         src='A-P-87: "Track No. 3, top El 246\'-6"", its centreline traced (one track with 4 west of the switch, the user); the third rail on its south side (ASSUMED)'),
+    dict(id='4', pts=T4.round(3).tolist(), third=1, branch_of='3',
+         src='A-P-87: "Track No. 4, top El 246\'-6"", its centreline traced from where it leaves track 3 (the switch); the third rail on its south side, between the tracks (the user\'s photo)'),
+]
+
+# ---------------------------------------------------------------- the floor's areas (polygons, wall centrelines)
+I = R - H
+area4 = [[-51.0, 25.58], [66.083, 25.58], *W((4480, 1490), (4650, 1520)), [R - 1.583, 20.35],
+         [R - 1.583, 40.53], [80.0, 48.5], [59.083, 56.583], [26.083, 65.083], [10.0, 67.583], [-51.0, 67.583]]
+crawl = [*W((2512, 1625)), [10.0, 93.92], [26.083, 94.083], *W((3912, 2174), (4100, 2200), (4300, 2205), (4450, 2210)),
+         [R - 1.583, 78.7], [R - 1.583, R - 1.583], [-61.0, R - 1.583], [-61.0, 86.2]]
+k7 = [[-(R - 1.583), 93.66], [-79.93, 93.66], [-79.0, R - 1.583], [-(R - 1.583), R - 1.583]]
+zones = [
+    dict(name='Unassigned Area #4', kind='floor', poly=area4,
+         src='A-P-87: "Unassigned Area #4, fin. fl. El 245\'-0"", "conc. floor"; A-K-21 "concrete surface" (the user: dustproof concrete, El 245\'-0"); between the 900 and 1200 rows\' walls and its west wall 4\'-8" west of 902 (A-P-87), to the 200 row'),
+    dict(name='Unoccupied Area #6', kind='floor', poly=crawl,
+         src='A-B-9 / A-P-87: the El 250\'-0" platform level\'s slab ("Unassigned Area #10 fin. fl. El 250\'-0"", "Corridor top of slab 250\'-0"") over it, its edge the concrete block wall from the corner by 1301 through 1405 / 1406 / 1407 to the 200 row ("Conc. bl. wall continues below El 250\'-0""); the crawl space\'s slab at El 245\'-0" (the user)'),
+    dict(name='Vestibule and Stair K-7', kind='floor', poly=k7,
+         src='A-B-8: "Vest. El 245\'-0"", Stair K-7 (A-P-87 / A-B-8, plan details on A-B-19, not in hand): the floor slab only (the user)'),
+]
+
+# ---------------------------------------------------------------- the piers round the free-standing columns between the tracks
+def lozenge(t0, t1, w):
+    a, b = p2w(*t0), p2w(*t1); u = (b - a) / np.hypot(*(b - a)); n = np.array([-u[1], u[0]]); h = w / 2
+    return [p.round(3).tolist() for p in (a, a + u * h + n * h, b - u * h + n * h, b, b - u * h - n * h, a + u * h - n * h)]
+piers = [
+    dict(col='1301', poly=lozenge((2386, 1549), (2470, 1592), 2.0)),
+    dict(col='1308', poly=lozenge((4207, 1984), (4301, 1990), 1.9)),
+    dict(col='248', poly=lozenge((4521, 1985), (4616, 1999), 3.6)),
+]
+for p in piers:
+    p['src'] = f'A-P-87 / A-B-9 (rev. 5): the concrete pier round {p["col"]} between the tracks, its outline scaled; to El 249\'-6" ASSUMED (the user: the concrete walls\' height, "around El 249\' and some change"; the user\'s photo)'
+
+out = dict(
+    source='tools/plans/path_b.py (v2.1.9): Tower B\'s PATH side floor; A-P-87 rev. 14 registered on 11 columns (residual %.2f ft)' % res,
+    ballast_top=244 + 11 / 12, floor_top=245.0, floor_t=0.5, stone_bottom=243.0, stone_top=243.5,
+    rail=dict(tor=246.5, gauge=4 + 8.5 / 12, head_w=2.719 / 12, head_h=1.875 / 12, web_w=0.75 / 12, base_w=5.5 / 12, base_h=1.0 / 12, h=6.625 / 12,
+              src='115 RE rail (ASSUMED: PATH running rail), standard gauge 4\'-8 1/2"; top El 246\'-6" (A-P-87)'),
+    slab=dict(top=245 + 10 / 12, half=4.0, half_third=4.75,
+              src='A-P-87 (at the match line): "Conc. slab H.P. El 245\'-10 1/2", L.P. El 245\'-9 3/4"" (the user: 245\'-10" for now); 8\'-0" wide ASSUMED, 9\'-6" with the third rail (the user\'s photos: a little wider than the ties)'),
+    tie=dict(len=7.5, w=0.75, d=7 / 12, sp=2.0, src='timber ties 7" x 9" x 7\'-6", 2\'-0" on centres, set in the slab (ASSUMED from the user\'s photos)'),
+    third=dict(off=4.25, rail_w=4 / 12, rail_h=0.5, ins=5 / 12, ins_h=4 / 12, ins_sp=10.0, board_w=10 / 12, board_t=2 / 12, board_gap=3 / 12,
+               brk_sp=5.0, src='the third rail (600 V DC, top contact, ASSUMED: the user\'s photos): its centre 4\'-3" off the track\'s, on insulators every 10 ft, a wooden cover board on brackets every 5 ft'),
+    guard=dict(r_max=250.0, off=0.383, src='restraining rail inside the inner rail of curves sharper than 250 ft (ASSUMED: the user\'s photo), 1 7/8" flangeway'),
+    pier_top=249.5,
+    tracks=tracks, zones=zones, piers=piers,
+)
+json.dump(out, open(f'{ROOT}/data/tower_b/path_floor.json', 'w'), indent=None)
+print('residual ft', round(res, 2), {t['id']: (len(t['pts']), t['pts'][0], t['pts'][-1]) for t in tracks})
+print('area4', area4[:4]); print('crawl', crawl[:3]); print('piers', [p['poly'][0] for p in piers])

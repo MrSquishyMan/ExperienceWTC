@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.8 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.9 (2026-12-13; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -655,13 +655,46 @@ detail A and the arch sheet's "Plan below 242'-0"" with sections A / B (all in `
 Open with the user: K2's slope length (8-AB4-2.6 "see plan", SCB-1 not in hand: 10'-0" ASSUMED); the 7" step where F-F meets K;
 607 / 907's footings (R-74) with no column at B6; the access opening's width.
 
+### 6ai. Tower B's PATH side floor; crouching (v2.1.9)
+
+The user on v2.1.8: build the architectural floor east of Tower B's mini retaining wall (walls later), inside the footprint (about 5 ft
+out where needed), from A-B-8, A-B-9, A-B-11, A-P-87 and photos of A-K-21 / A-K-23 (subgrade architectural sheets, Archives of
+Michigan); answers: Area #4 dustproof concrete El 245'-0"; the crawl space under the El 250 platform slab (Unoccupied Area #6) a slab at
+El 245; between the tracks dustproof gravel fill (ballast) El 244'-11" on 6" of filter stone over the rock (El 243); the tracks on
+concrete slabs, top of rail El 246'-6", slab top El 245'-10" for now; tracks 5 and 3 / 4 (one track at the west, splitting inside the
+footprint); rails, ties, third rail as the photos; the piers round the columns between the tracks to "around El 249' and some change";
+the vestibule and Stair K-7 floor slab only; nothing from A-B-11's core yet. And: a 2' x 4' opening passable only crouched.
+- **Data:** `tools/plans/path_b.py` -> `data/tower_b/path_floor.json`. A-P-87 rev. 14 registered on 11 columns (affine, 12.4 px / ft,
+  residual 0.5 ft; its printed N / W points agree). The three centrelines followed pixel by pixel on the scan
+  (`tools/plans/path_b_traces.json`), smoothed, every foot; track 4 from where it leaves track 3 (about x -50, Tower A's frame);
+  ends carried to the strip's outer edge (R + 4'-10"). Areas by wall centrelines: Area #4 (900 row, its west wall 4'-8" west of 902,
+  1200 row, to the 200 row), the crawl space (the El 250 area's block wall corner by 1301 -> 1405 -> 1406 -> 1407 -> the 200 row),
+  Stair K-7 / vestibule.
+- **Builder:** `buildPathFloor` in `src/building/foundations.ts` (Tower B's frame). The ground cut into trapezoids (strips at every
+  vertex and crossing, at most two slanted sides each): filter stone 243 - 243.5 (`fdn:filter`, underside drawn over the posts' open
+  pits), ballast to 244'-11" (`arch:path:ballast`), or gravel to 244.5 and 6" concrete to 245 (`arch:path:floor`); round every
+  encasement, the PATH pipe post, the FE 50 box. Tracks (`arch:path:*`): slab 8'-0" (9'-6" with the third rail), ties 7" x 9" x 7'-6"
+  every 2'-0" set in it (embedded joint), 115 RE rails as three stacked strips, mitred 4-ft pieces; at the switch track 3's slab and
+  ties widen under track 4 until 4's own begin (8.6 ft apart), 4's rails start where they clear 3's, open at the frog; restraining
+  rails inside curves under 250 ft; third rail 4'-3" off centre (5 north, 3 and 4 south) on insulators every 10 ft, cover board on
+  brackets every 5 ft. The grade beam's upstand is left out where the tracks (and 248's pier) cross the 200 / 400 rows; the ballast
+  runs over the beam there to the strip's edge. Piers (`arch:fdn:pier`) round 1301, 1308, 248 to El 249'-6" (ASSUMED).
+- **Materials:** ballast (the filter stone scan, 3 ft, lighter, dusty), rail (mill scale, rust tint), timber (ties, boards),
+  porcelain.
+- **Crouching (`src/engine/player.ts`):** the body is 3'-10" tall crouched (5'-11" standing, radius 0.9); under anything lower than
+  standing height it stays crouched. Tower A's pit access opening (2'-0" x 4'-0") passes crouched only.
+- **Tower A:** the B6 slab over the open space round the elevator pit now has its underside (split at the foundation wall's box).
+- ASSUMED / open: slab top 245'-10" (unconfirmed outside the station); slab and tie sizes, third rail side and height, pier height;
+  the trench by the 200 row south of track 3 (A-P-87 "Trench") not built; the NE corner (upstand open) the fill stops at the upstand
+  line; the 7" band where F-F meets K (west of the wall) still open.
+
 ---
 
 ## 7. Queue
 
 **This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2, sumps v2.1.3), Tower B's
-(v2.1.3 – 2.1.4, §6ad – 6ae). Next: the user's review, then the B6 / B5 structure (Tower B's PATH-side walls to El 250 and its El 245
-floor with it). Curbs and MER pads wait
+(v2.1.3 – 2.1.4, §6ad – 6ae). Next: the user's review of the PATH floor (v2.1.9, §6ai), then its walls (900 / 1200 rows' concrete and block pilaster walls,
+the El 250 area's block wall, Stair K-7, the 800 row's ledge at El 253), then the B6 / B5 structure. Curbs and MER pads wait
 for the MER (the user). Tower A left out: R-72's porous-pipe drainage trenches.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
@@ -778,3 +811,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
   an hour before; this round geometry only).
 - **v2.1.7 (2026-12-12):** Tower A's elevator pit's foundation wall (8-AB4-4.1 detail A / C-C). Offline 19/19.
 - **v2.1.8 (2026-12-12):** Tower A's elevator pit redone: 12" foundation wall, open space round the pit with its El 225'-5" / 227'-0" floors, beam pockets, NW chamfer, access opening, 703/803 casings (§6ah). Offline 19/19; browser QA not run.
+- **v2.1.9 (2026-12-13):** Tower B's PATH side floor: filter stone, ballast El 244'-11", Area #4 / crawl space / K-7 concrete El 245, tracks 5 / 3 / 4 with the switch (slabs, ties, rails, restraining and third rails), piers; the upstand open at the crossings; crouching 3'-10" (§6ai). Offline 20/20; browser QA not run.

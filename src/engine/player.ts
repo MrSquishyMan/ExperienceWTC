@@ -8,11 +8,15 @@ import type { Input } from './input';
 import type { V3 } from '../core/math';
 
 const R = 0.9, HEIGHT = 5.9, EYE = 5.4, EYE_CROUCH = 3.4, STEP = 1.25, G = 32.17;
+/** v2.1.9: crouched, the body is 3'-10" tall (through a 2'-0" x 4'-0" opening crouched only) */
+const HEIGHT_CROUCH = 3.85;
 /** the feet: the centre and two rings of 8 (0.4 and 0.8 ft out) */
 const FOOT: [number, number][] = [[0, 0], ...[0.4, 0.8].flatMap(r => Array.from({ length: 8 }, (_, i) => [r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4)] as [number, number]))];
 
 export class Player {
   p: V3 = [0, 0, 0]; vy = 0; yaw = 0; pitch = 0; god = false; grounded = false; crouch = 0;
+  /** the body's height now (it follows the crouch); the free height over the feet at the last step */
+  private h = HEIGHT; private headroom = Infinity;
   private grid = new Map<number, number[]>(); private cell = 16;
   constructor(private world: World, readonly cam: THREE.PerspectiveCamera) {
     const s = world.spawn; this.p = [s.p[0], s.p[1] - EYE, s.p[2]]; this.yaw = s.yaw; this.pitch = s.pitch;
@@ -56,8 +60,11 @@ export class Player {
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
     const fx = -sy, fz = -cy, rx = cy, rz = -sy;   // yaw 0 looks north (-z)
     const sprint = k.has('ShiftLeft') || k.has('ShiftRight');
-    const crouching = !this.god && (k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyC'));
+    // under something lower than standing height the body stays crouched
+    const crouching = !this.god && (k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyC') || this.headroom < HEIGHT);
     this.crouch += ((crouching ? 1 : 0) - this.crouch) * Math.min(1, dt * 10);
+    if (crouching && this.crouch > 0.999) this.crouch = 1;
+    this.h = this.god ? HEIGHT : HEIGHT + (HEIGHT_CROUCH - HEIGHT) * this.crouch;
     if (this.god) {
       const sp = sprint ? 90 : 22, up = (k.has('Space') ? 1 : 0) - (k.has('ControlLeft') || k.has('KeyC') ? 1 : 0);
       this.p[0] += (fx * f + rx * r) * sp * dt; this.p[2] += (fz * f + rz * r) * sp * dt; this.p[1] += up * sp * dt;
@@ -66,7 +73,7 @@ export class Player {
       const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
       for (let i = 0; i < n; i++) this.step(h, (fx * f + rx * r) * sp, (fz * f + rz * r) * sp, k.has('Space'));
     }
-    const eye = this.god ? EYE : EYE + (EYE_CROUCH - EYE) * this.crouch;
+    const eye = this.god ? EYE : EYE_CROUCH + (EYE - EYE_CROUCH) * (this.h - HEIGHT_CROUCH) / (HEIGHT - HEIGHT_CROUCH);
     this.cam.position.set(this.p[0], this.p[1] + eye, this.p[2]);
     this.cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
   }
@@ -119,10 +126,10 @@ export class Player {
     const n: V3 = [0, 0, 0];
     for (let it = 0; it < 3; it++) for (const s of this.ns) {
       const bb = solidAABB(s);
-      if (bb.max[1] <= p[1] + STEP || bb.min[1] >= p[1] + HEIGHT + R) continue;
+      if (bb.max[1] <= p[1] + STEP || bb.min[1] >= p[1] + this.h + R) continue;
       if (bb.max[0] < p[0] - R || bb.min[0] > p[0] + R || bb.max[2] < p[2] - R || bb.min[2] > p[2] + R) continue;
       let worst = 0, wx = 0, wz = 0;
-      for (let hy = p[1] + STEP + 0.05; hy <= p[1] + HEIGHT; hy += 0.5) {
+      for (let hy = p[1] + STEP + 0.05; hy <= p[1] + this.h; hy += 0.5) {
         const d = this.sep(s, [p[0], hy, p[2]], n);
         if (d >= R) continue;
         const nh = Math.hypot(n[0], n[2]);
@@ -143,15 +150,16 @@ export class Player {
         const sp = this.span(s, p[0] + ox, p[2] + oz); if (!sp) continue;
         const [bot, top] = sp;
         if (top <= p[1] + STEP + 1e-4 && top > ground) ground = top;
-        if (bot >= p[1] + HEIGHT - 1e-4 && bot < ceil) ceil = bot;
+        if (bot >= p[1] + this.h - 1e-4 && bot < ceil) ceil = bot;
       }
     }
     if (ny <= ground && this.vy <= 0) { ny = ground; this.vy = 0; this.grounded = true; }
     else if (ground > ny - 0.05 && ground <= p[1] && this.vy <= 0) { ny = ground; this.vy = 0; this.grounded = true; }
     else this.grounded = false;
-    if (ny + HEIGHT > ceil) { ny = ceil - HEIGHT; this.vy = Math.min(0, this.vy); }
+    if (ny + this.h > ceil) { ny = ceil - this.h; this.vy = Math.min(0, this.vy); }
     if (ground > -Infinity && ground > p[1] && ground <= p[1] + STEP) ny = Math.max(ny, ground);   // step up
     p[1] = ny;
+    this.headroom = ceil - ny;
   }
 
   /** first solid along the view within reach */
