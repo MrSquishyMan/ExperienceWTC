@@ -7910,6 +7910,16 @@
    "r": 0.75,
    "bottom": 225.83333333333334
   },
+  "fdnwall": {
+   "r": [
+    -17.674999999999997,
+    -8.633333333333326,
+    -1.5916666666666686,
+    10.200000000000003
+   ],
+   "bottom": 225.41666666666666,
+   "src": "8-AB4-4.1 detail A (\"Fdn. walls & W.P. by others\", \"End slab & W.P. by others\", Elev. 225'-5\"+-) and section C-C (\"See Foundation Dwgs\"): the foundation wall round the elevator pit, Tower A"
+  },
   "src": "8-AB4-4.1 detail A and section C-C, 8-AB4-4.3 sections D-D .. H-H: the elevator pit, Tower A (703 / 704 / 803)"
  },
  "condpits": [

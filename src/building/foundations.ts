@@ -39,6 +39,8 @@ interface EP {
   kind?: string; inner: number[]; wall: number; walls?: Record<string, number>; notch: number[]; box?: number[];
   casings?: Record<string, number[]>; floor_top: number; floor_t?: number; floor_bottom?: number; top: number;
   pockets?: { r: number[]; top: number }[]; sump?: { x: number; z: number; r: number; bottom: number }; src: string;
+  /** Tower A: the foundation wall round the pit (8-AB4-4.1 "Fdn. walls & W.P. by others") */
+  fdnwall?: { r: number[]; bottom: number; src: string };
 }
 const EPOF = () => data.elevpit as EP | undefined;
 type PPost = { x: number; z: number; bottom?: number; top?: number };
@@ -273,8 +275,8 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
   // thickness over fill: 6" ASSUMED, compacted backfill below it (the user).  Inside the strip on the rock (El 239), over the strip
   // up to the grade beam, and in the pits round the encasements on the footings' concrete.
   {
-    const { I, G, enc, elevBox, cpBox, trenchOuter, pp } = layout();
-    const cutouts = [...cpBox, ...trenchOuter, ...pp];
+    const { I, G, enc, elevBox, cpBox, trenchOuter, pp, fdnWall } = layout();
+    const cutouts = [...cpBox, ...trenchOuter, ...pp, ...(fdnWall ? [fdnWall] : [])];
     // Tower B's FE 50 pit stands on its 1'-0" slab at the floor: the ground under it stops at the slab's bottom (8-AB4-4.2)
     const epB = EPOF()?.kind === 'B', pitTop = epB ? EPOF()!.floor_top - (EPOF()!.floor_t ?? 1) : 0;
     // Tower B: only west of the pilaster wall's footing (the east half over the PATH was ballast: the user, v2.1.3)
@@ -437,6 +439,26 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     box(w, In[2], ep.floor_top, In[1], B[2], ep.top, In[3], ow);          // east
     box(w, notch[0], ep.floor_top, notch[1], notch[2], ep.top, notch[3], { ...ow, src: `${ep.src}; the north wall stepped in to 106'-4" round 704 (its beam pocket)` });
     notes.push('Tower A: the elevator pit for 703 / 704 / 803, floor El 227\'-0", its sump (8-AB4-4.1)');
+    // the foundation wall round it (detail A "Fdn. walls & W.P. by others", C-C "See Foundation Dwgs"): from the end slab (El 225'-5",
+    // the footings' tops) to the B6 slab's underside, cast round 703 / 704 / 803's plates (their encasement, structural here)
+    const fw = (ep as EP).fdnwall;
+    if (fw) {
+      const FW = L.fdnWall!, pr = data.plates.filter(p => ['703', '704', '803'].includes(p.col)).map(p => [p.x - p.sx / 2, p.z - p.sz / 2, p.x + p.sx / 2, p.z + p.sz / 2, p.top] as [number, number, number, number, number]);
+      ter.excavate(FW[0], FW[1], FW[2], FW[3], yOf(fw.bottom), fw.src);
+      const parts = data.pits.flatMap(p => p.parts.map(q => [q.x0, q.z0, q.x1, q.z1, q.top] as [number, number, number, number, number]));
+      const lines: R4[] = [L.elevBox, ...pr.map(p => [p[0], p[1], p[2], p[3]] as R4), ...parts.map(p => [p[0], p[1], p[2], p[3]] as R4)];
+      const of: Opts = { mat: CONC, tag: 'fdn:elevpit:fdnwall', texel: 1 / 2, src: fw.src };
+      let nw = 0;
+      // two passes: from the footings / end slab up, round the plates; and over the plates, from their tops
+      for (const pass of [0, 1]) for (const c of gridRects(cuts(FW, lines, 0), cuts(FW, lines, 1), (x, z) => {
+        if (inR(L.elevBox, x, z)) return null;
+        const pl = pr.find(p => x > p[0] && x < p[2] && z > p[1] && z < p[3]);
+        if (pass === 1) return pl ? pl[4] : null;
+        if (pl) return null;
+        return Math.max(fw.bottom, ...parts.filter(p => x > p[0] && x < p[2] && z > p[1] && z < p[3]).map(p => p[4]));
+      })) { if (c.v < FDN.stoneTop) { box(w, c.x0, c.v, c.z0, c.x1, FDN.stoneTop, c.z1, of); nw++; } }
+      notes.push(`Tower A: the foundation wall round the elevator pit, El 225'-5" to the slab, ${nw} pieces (8-AB4-4.1 detail A, C-C)`);
+    }
   }
   // ---------------------------------------------------------------- Tower B's FE 50 pit (8-AB4-4.2 detail B, 4.3 D-D .. H-H): not sunk.
   // A 1'-0" slab at the floor, El 242'-0", on the filter stone, cast round 703 / 704 / 803 (their plates' tops El 241 its bottom);
@@ -612,7 +634,9 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
 // ------------------------------------------------------------------ the plan of what is encased (shared by the ground and the architecture)
 interface Enc { col: string; kind: 'plate' | 'grillage'; r: R4; full: R4; bottom: number; pit: (typeof data.pits)[number];
   /** inside Tower B's FE 50 pit: the encasement stops under the pit's slab, at this El */
-  capTop?: number }
+  capTop?: number;
+  /** inside Tower A's foundation wall round the elevator pit (structural, cast round the plates): only the slab's seat above it */
+  seatOnly?: boolean }
 interface Plan {
   I: number; G: number; O: number; enc: Enc[];
   /** the elevator pit's box (its walls' outside faces) and inside */
@@ -624,6 +648,8 @@ interface Plan {
   trenchOuter: R4[];
   /** the pipe posts' piers / plates (squares) */
   pp: R4[];
+  /** Tower A: the foundation wall's plan round the elevator pit */
+  fdnWall: R4 | null;
 }
 const LAYOUTS = new Map<FD, Plan>();
 /** the plan of what is encased and what is cut into the ground (shared by the ground, the structure and the architecture):
@@ -637,6 +663,7 @@ function layout(): Plan {
   const elevIn = q3(ep.inner as R4);
   // Tower B's FE 50 box takes in 703's and 803's casings (its slab runs under them)
   const elevBox: R4 = ep.box ? q3(ep.box as R4) : q3([elevIn[0] - ewl.W, elevIn[1] - ewl.N, elevIn[2] + ewl.E, elevIn[3] + ewl.S]);
+  const FW: R4 | null = ep.fdnwall ? q3(ep.fdnwall.r as R4) : null;
   const cpBox = (data.condpits ?? []).map(c => q3([c.inner[0] - c.wall, c.inner[1] - c.wall, c.inner[2] + c.wall, c.inner[3] + c.wall]));
   // trenches: each segment's outside (inside + 6" walls) and channel, the corners squared by running each segment half a width on
   const T = data.trench ?? { inner_w: 0, wall: 0 }, ho = T.inner_w / 2 + T.wall, hi = T.inner_w / 2;
@@ -668,7 +695,13 @@ function layout(): Plan {
     const f = partOf(pl.col); if (!f) continue;
     const m = 3 * IN;
     const r = clip([pl.x - pl.sx / 2 - m, pl.z - pl.sz / 2 - m, pl.x + pl.sx / 2 + m, pl.z + pl.sz / 2 + m], f.q);
-    for (const piece of rectMinus(r, [elevBox])) enc.push({ col: pl.col, kind: 'plate', r: piece, full: r, bottom: f.q.top, pit: f.p });
+    for (const piece of rectMinus(r, [elevBox])) {
+      if (FW) {   // within the foundation wall only the seat is the encasement's
+        for (const q of rectMinus(piece, [FW])) enc.push({ col: pl.col, kind: 'plate', r: q, full: r, bottom: f.q.top, pit: f.p });
+        const ii = q3([Math.max(piece[0], FW[0]), Math.max(piece[1], FW[1]), Math.min(piece[2], FW[2]), Math.min(piece[3], FW[3])]);
+        if (ii[2] - ii[0] > 1e-6 && ii[3] - ii[1] > 1e-6) enc.push({ col: pl.col, kind: 'plate', r: ii, full: r, bottom: f.q.top, pit: f.p, seatOnly: true });
+      } else enc.push({ col: pl.col, kind: 'plate', r: piece, full: r, bottom: f.q.top, pit: f.p });
+    }
     // Tower B: under the FE 50 pit's slab (its bottom El 241, the plates' tops) the encasement goes on, to the slab
     if (ep.kind === 'B') {
       const ii = q3([Math.max(r[0], elevBox[0]), Math.max(r[1], elevBox[1]), Math.min(r[2], elevBox[2]), Math.min(r[3], elevBox[3])]);
@@ -681,7 +714,7 @@ function layout(): Plan {
     const r = clip([g.x - hx, g.z - hz, g.x + hx, g.z + hz], f.q);
     enc.push({ col: g.col, kind: 'grillage', r, full: r, bottom: f.q.top, pit: f.p });
   }
-  const plan = { I, G, O, enc, elevBox, elevIn, cpBox, trench, trenchOuter: outer, pp };
+  const plan = { I, G, O, enc, elevBox, elevIn, cpBox, trench, trenchOuter: outer, pp, fdnWall: FW };
   LAYOUTS.set(data, plan); return plan;
 }
 
@@ -763,7 +796,10 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
     const where = e.capTop !== undefined ? `to the FE 50 pit's slab, El ${e.capTop.toFixed(2)} (8-AB4-4.2)`
       : !rw ? 'to El 242\'-0", the slab on a 1 1/2" seat'
       : 'to El 241\'-6"; west of the pilaster wall the slab\'s seat to El 242\'-0", east of it to the PATH side\'s floor El 245\'-0" (8-AB4-2.7 Q-Q, R-R)';
-    if (e.kind === 'plate') {
+    if (e.seatOnly) {
+      // in the foundation wall round Tower A's elevator pit (structural): only the encasement's seat through the slab
+      o.src = `8-AB4-2.1 section A-A: the seat of ${e.col}'s encasement through the slab (below it the elevator pit's foundation wall, 8-AB4-4.1)`;
+    } else if (e.kind === 'plate') {
       const p = plates.get(e.col)!, fp: R4 = [p.x - p.sx / 2, p.z - p.sz / 2, p.x + p.sx / 2, p.z + p.sz / 2];
       o.src = `8-AB4-2.1 section A-A: base plate encasement for ${e.col} (3" beyond the plate, ${where})`;
       put(rectMinus(e.r, [fp]), e.bottom, p.top, o);

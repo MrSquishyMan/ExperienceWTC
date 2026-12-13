@@ -269,6 +269,12 @@ sx, sz = HV("108'-5 3/4", "103'-9 1/2")
 ELEVPIT = dict(inner=[ex0, ez0, ex1, ez1], wall=8 / 12, walls=dict(N=fi("1'-2\""), S=1.0, W=8 / 12, E=8 / 12),
                notch=[nx0, ez0, ex1, nz1], floor_top=227.0, floor_bottom=fi("225'-5 1/2\""), top=242.0,
                sump=dict(x=sx, z=sz, r=0.75, bottom=fi("225'-10\"")),
+               # v2.1.7 (the user: "the actual foundation wall around the fe50 elevator pit"): detail A's "Fdn. walls & W.P. by
+               # others" (C-C: "See Foundation Dwgs", cement or metal plate waterproofing): the concrete round the pit, out to
+               # 121'-4 1/2" / 105'-3 1/2"+- and 112'-4"+- / 93'-6", from the end slab ("Elev. 225'-5"+-") to the slab's underside
+               fdnwall=dict(r=[*HV("121'-4 1/2", "112'-4"), *HV("105'-3 1/2", "93'-6")], bottom=fi("225'-5\""),
+                            src='8-AB4-4.1 detail A ("Fdn. walls & W.P. by others", "End slab & W.P. by others", Elev. 225\'-5"+-) and '
+                                'section C-C ("See Foundation Dwgs"): the foundation wall round the elevator pit, Tower A'),
                src='8-AB4-4.1 detail A and section C-C, 8-AB4-4.3 sections D-D .. H-H: the elevator pit, Tower A (703 / 704 / 803)')
 
 # 8-AB4-3.1 / 3.2: the condensate pits: inside 12'-9" x 8'-10", walls 1'-0" (min.), floor 1'-0" (min.), 5'-7" deep from the slab's top

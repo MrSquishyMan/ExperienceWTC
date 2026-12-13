@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.6 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.7 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -638,6 +638,15 @@ The user on v2.1.5 (a view of 906 / 907 / 1006 on the PATH side): "this grouping
   corners (rock slivers in the 7" slot outside the grade beam at the chamfers, below the slab level).
 - 607 / 907 keep R-74's pits and footings though Tower B's 607B / 907B stop at the TT trusses' apex (El 310): asked the user.
 
+### 6ah. Tower A's elevator pit: its foundation wall (v2.1.7)
+
+The user (with 8-AB4-4.1): the actual foundation wall round the elevator pit was missing. Detail A's "Fdn. walls & W.P. by others"
+(C-C: "See Foundation Dwgs", cement or metal plate waterproofing, the end slab at El 225'-5"+-): the concrete round the pit out to
+121'-4 1/2" / 105'-3 1/2"+- and 112'-4"+- / 93'-6", from El 225'-5" (the footings' tops) to the B6 slab's underside, cast round 703 /
+704 / 803's plates (`fdn:elevpit:fdnwall`, structural); those three encasements keep only their seat through the slab (`seatOnly`).
+Open with the user: K2's slope length (8-AB4-2.6 "see plan", SCB-1 not in hand: 10'-0" ASSUMED); the 7" step where F-F meets K;
+607 / 907's footings (R-74) with no column at B6.
+
 ---
 
 ## 7. Queue
@@ -759,3 +768,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.1.6 (2026-12-12):** R-74's stepped pits (N607 / 607, 606 / S607, 906 / S907 joined; post-and-column pits built as their
   parts); the terrain's hairline cells looked through (the white hole by 907). Offline 19/19; browser QA not rerun (v2.1.5's 23/23
   an hour before; this round geometry only).
+- **v2.1.7 (2026-12-12):** Tower A's elevator pit's foundation wall (8-AB4-4.1 detail A / C-C). Offline 19/19.
