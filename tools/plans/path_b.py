@@ -133,6 +133,13 @@ walls = [
     dict(name='El 250 area west', pts=[[-61.3, 86.34], [-61.3, Ru]], ext=[-61.3, R], cols=[], piers=0,
          doors=[dict(c=91.3, w=2.0, h=4.0, src='A-P-87: "Access door below" (into the crawl space under the El 250 slab), 2\'-0" x 4\'-0" ASSUMED (crouched only, as the elevator pit\'s)')],
          src='A-P-87 / A-B-9: the El 250 area\'s west wall (by 348) under the slab'),
+    dict(name='Stair K-7 north', pts=[[-100.333, 93.66], [-78.867, 93.66]], cols=[], piers=0,
+         src='A-P-87 / A-B-8: Stair K-7\'s enclosure (plans and details on A-B-19, not in hand), its north wall; the scan is skewed here, the walls taken square to the tower'),
+    dict(name='Stair K-7 west', pts=[[-100.0, 93.993], [-100.0, Ru]], ext=[-100.0, R], cols=[], piers=0,
+         doors=[dict(c=100.4, w=3.0, h=7.0, src='A-P-87 / A-B-8: the door from the vestibule into Stair K-7 (its swing drawn), 3\'-0" x 7\'-0" ASSUMED')],
+         src='A-P-87 / A-B-8: Stair K-7\'s west wall, the vestibule (El 245\'-0") beyond it'),
+    dict(name='Stair K-7 east', pts=[[-79.2, 93.993], [-79.2, Ru]], ext=[-79.2, R], cols=[], piers=0,
+         src='A-P-87 / A-B-8: Stair K-7\'s east wall'),
 ]
 wall = dict(t=8 / 12, conc_top=249.5, block_top=260 + 5.375 / 12, top=262.75, pier_w=16 / 12, pier_d=8 / 12, pier_sp=10.5, fp=3 / 12, base=6 / 12,
             src='A-P-87 "Conc. core & block pilaster (typical)"; A-B-8 plan @ concrete pilaster and section (8-AB4-6.2, 6.5): 8" wall, pilasters 1\'-4" x 8", block coursing to El 260\'-5 3/8", concrete cap to the slab\'s underside El 262\'-9"; the concrete wall below to El 249\'-6" ASSUMED (the user)',
@@ -151,6 +158,11 @@ out = dict(
     guard=dict(r_max=250.0, off=0.383, src='restraining rail inside the inner rail of curves sharper than 250 ft (ASSUMED: the user\'s photo), 1 7/8" flangeway'),
     pier_top=249.5,
     tracks=tracks, zones=zones, piers=piers, walls=walls, wall=wall,
+    nic=dict(top=253.0, ledge_t=0.5, ledge_w=14 / 12,
+             src='A-P-87: along the 800 row "Conc. bl. wall (N.I.C.)" and "Conc. ledge at El 253\'-0"": 8" block on the pilaster wall (El 246\'-6") to the ledge, the ledge 6" x 1\'-2" beyond the wall\'s face toward track 5 (ASSUMED from the scale); the FE 50 pit\'s wall (to El 253) takes its place along the pit'),
+    cases=dict(fp=3 / 12, base=6 / 12, bases={'1001': 249.0, '1008': 258.5},
+               src='A-B-8 concrete base details A / B / C: 3" block fireproofing round the columns, on concrete bases where noted: 1001 "top of conc. base El (4\'-0")", 1008 "(13\'-6")" (in relation to the finish floor, El 245); 6" round the steel ASSUMED; to the slab\'s underside El 262\'-9"'),
+    slab250=dict(top=250.0, t=8 / 12, src='A-B-9 / A-P-87: the PATH platform level\'s slab over the crawl space, top El 250\'-0" ("Unassigned space top of slab El 250\'-0"", "Corridor top of slab 250\'-0""); 8" ASSUMED; its edge the El 250 area\'s walls, out to the perimeter column lines'),
 )
 json.dump(out, open(f'{ROOT}/data/tower_b/path_floor.json', 'w'), indent=None)
 print('residual ft', round(res, 2), {t['id']: (len(t['pts']), t['pts'][0], t['pts'][-1]) for t in tracks})

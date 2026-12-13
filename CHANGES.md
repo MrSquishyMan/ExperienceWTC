@@ -6,6 +6,89 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.11) — the foundations
+
+The second conversation. It built both towers' foundations from the rock up, then Tower B's PATH side (the east half of its footprint,
+raised over the PATH tracks) as far as its floor, tracks and walls.
+
+### Where it stands at the end
+
+- **Tower A:** the rock (El 243 ASSUMED) cut to El 239 with R-72's pits; footings, the strip footing, grillages (bolts, spacers,
+  washers, nuts), base plates with grout, anchor bolts and clip angles, rock anchors; backfill under 6" of filter stone; the
+  elevator pit (8-AB4-4.1) in its 12" foundation wall with the open space round it, its El 225'-5" / 227'-0" floors, sump, beam
+  pockets, NW chamfer and access opening; the condensate pits with their sumps, the trenches, the pipe posts' piers. Architectural:
+  the encasements, casings, grade beam and the B6 slab (El 242).
+- **Tower B:** built by the same code in Tower A's frame turned a quarter (`src/world/frame.ts`): R-74's pits (stepped ones joined),
+  Tower A's footings / grillages / plates / anchors by column id, the strip and grade beam continuous under the PATH trusses'
+  columns, the FE 50 pit (slab at El 242, walls to 253), the condensate pit, pipe posts; the mini retaining (pilaster) wall traced
+  on A-B-8; west of it the B6 slab, east of it the PATH side.
+- **Tower B's PATH side** (`tools/plans/path_b.py`, A-P-87 registered, the tracks traced on the scan): filter stone, ballast at
+  El 244'-11", dustproof concrete at El 245 in Unassigned Area #4, the crawl space and Stair K-7 / the vestibule; tracks 5 and 3 / 4
+  (the switch inside the footprint) on concrete slabs (El 245'-10"), ties, 115 RE rails (top El 246'-6"), restraining rails, the
+  third rail with insulators, cover board and brackets; piers round the free-standing columns to El 249'-6"; the walls (900 and
+  1200 rows, Area #4 west, the El 250 area, Stair K-7): concrete to El 249'-6", block with pilasters to 260'-5 3/8", a concrete cap
+  to El 262'-9"; the columns cased (concrete bases, 3" block fireproofing); the 800 row's block wall and ledge at El 253; the El 250
+  platform slab over the crawl space.
+- **The player** crouches to 3'-10" (a 2' x 4' opening passes crouched only).
+
+### Added
+
+- Foundation data from the sheets: `tools/plans/foundations.py` (Tower A, SA-1 / SA-151 / SA-152, R-72, R-73, Book 8),
+  `tools/plans/foundations_b.py` (Tower B, R-74 by registration, Tower A's design by column id), `tools/plans/path_b.py` (A-P-87,
+  A-B-8 / 9, the user's A-K-21 / 23 photos); readings in `docs/readings/foundations.md`.
+- `src/building/foundations.ts`: the structural foundations, the architectural concrete (`buildFoundationsArch`) and the PATH side
+  (`buildPathFloor`), with a trapezoid decomposition for floors with slanted edges and mitred strips for tracks and walls.
+- Materials: filter stone and rough concrete (scans), slab trowel finish, ballast, rail steel, timber, porcelain.
+- QA: embedded joints for encased steel, ties in their slabs, walls round columns; the missing-face scan used each round.
+
+### Changed or corrected (after the user's reviews)
+
+- Grillage spacing and hardware; feet of filter stone cut to 6" over backfill; grillage 801's lower beam a 20I85.
+- Tower B: no wall footings or trenches on the PATH side; the PATH trusses' columns' strip and grade beam kept going; the B6
+  corners per A-B-8; the pilaster wall's exact knees; the stepped pits by 907 joined; terrain hairline holes closed.
+- Tower A's elevator pit: from a solid block to the foundation wall with the open space round the pit, its floors and openings.
+- The PATH side: no trench by track 3; the piers centred on their columns; the 3 / 4 split's slabs meeting on one line.
+
+### Decided with the user
+
+- Structural = concrete serving load (footings, walls, slabs on rock); architectural = concrete encasing primary steel, the B6
+  slab, and the PATH side's floor, tracks and walls (hidden with "architectural").
+- Assume Tower B from Tower A where no sheet exists; Book 3's own base tops kept. Bedrock about El 241 – 245.
+- The PATH side: ballast floor, the plans not always right; only inside the footprint (about 5 ft out); A-P-87 rev. 14 governs
+  over older sheets for elevations (Area #4 El 245).
+
+### Handed on to the next conversation
+
+- The B6 / B5 structure above the foundations: the track level's ceiling slab (El 264) and Tower B's B5; Tower A's B6 / B5
+  walls and slabs as they stand from v2.0 checked against the foundations.
+- The PATH side's open items: Stair K-7's stair (A-B-19 not in hand), the El 250 rooms' walls, the slab's top over the tracks
+  (unconfirmed 245'-10"), the K2 slope's length (SCB-1 not in hand), 607 / 907's footings.
+- Browser QA: run at the end of v2.1 (see the log); SwiftShader renders take most of an hour.
+
+### Open assumptions
+
+Rock top El 243; filter stone 6"; the PATH slab and tie sizes, third-rail side and height, pier height (El 249'-6"), the walls'
+concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; Tower B's foundations from Tower A's design; R-75
+(Tower B's rock anchors) and SCB-1 not in hand.
+
+### Rounds
+
+| Version | Date | Round |
+|---|---|---|
+| v2.1.1 | 12-11 | Tower A's structural foundations |
+| v2.1.2 | 12-12 | Tower A wrapped up: grillage hardware, pits, trenches, encasements, slab |
+| v2.1.3 | 12-12 | Sumps; Tower B's foundations, part 1 (quarter-turned frame, R-74) |
+| v2.1.4 | 12-12 | Tower B's foundations, part 2: FE 50 pit, condensate pit, arch layer |
+| v2.1.5 | 12-12 | Tower B polished: grade beam continuous, corners, pilaster wall traced |
+| v2.1.6 | 12-12 | Stepped pits joined; terrain hole |
+| v2.1.7 | 12-12 | Tower A's elevator pit foundation wall (first try) |
+| v2.1.8 | 12-12 | Tower A's elevator pit redone (open space, floors, pockets, chamfer, access) |
+| v2.1.9 | 12-13 | Tower B's PATH side floor and tracks; crouching |
+| v2.1.10 | 12-13 | Tower B's PATH side walls |
+| v2.1.11 | 12-13 | Finished: column cases, 800 row ledge, Stair K-7 walls, El 250 slab; piers centred; the 3 / 4 split |
+
+---
+
 ## v2.0 — 2026-11-17 to 2026-12-11 (rounds v2.0.1 – v2.0.41)
 
 The first conversation on the new project. It started from nothing but `legacy/` (the old round-074b project, kept as text for

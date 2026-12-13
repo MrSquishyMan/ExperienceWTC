@@ -79,7 +79,8 @@ const EMBED: [RegExp, RegExp, string][] = [
   [/^stair:.*stringer/, /^(stair:|slab:|casing:|b6:)/, 'a stringer seated on the slab edge / framed into its landing (square-cut end)'],
   [/^fdn:elevpit/, /^(col:|fdn:(plate|anchor))/, 'the elevator pit\'s floor cast round 703 / 704 / 803\'s base plates, its walls round their columns (8-AB4-4.1, v2.1.3)'],
   [/^arch:fdn:/, /^(col:|towerB:(wall|corner)|fdn:(plate|grillage|anchor)|brace|strut|spandrel)/, 'foundation steel encased in its concrete (8-AB4-2.1 - 2.3, v2.1.2)'],
-  [/^arch:path:tie/, /^arch:path:slab/, 'the PATH tracks\' ties set in their concrete slab (v2.1.9)'],
+  [/^arch:path:tie/, /^arch:path:slab:/, 'the PATH tracks\' ties set in their concrete slab (v2.1.9)'],
+  [/^arch:path:slab250/, /^(arch:path:wall|col:|towerB:(wall|corner)|fdn:)/, 'the El 250 slab borne on the walls, round the columns and the perimeter steel (v2.1.11)'],
   [/^arch:path:wall/, /^(arch:path:wall|arch:fdn:(enc|pier|gradebeam)|col:|fdn:(plate|grillage|anchor)|towerB:(wall|corner))/, 'the PATH side\'s walls, their columns\' bases and fireproofing, round the steel (the posts\' base angles, the perimeter\'s girders at the top) and the encasements (v2.1.10)'],
   [/^arch:path:(ballast|floor)/, /^col:/, 'the PATH side\'s fill and floor round the perimeter columns\' inner plates (v2.1.9)'],
 ];

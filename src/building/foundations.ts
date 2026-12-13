@@ -1000,6 +1000,9 @@ interface PathFloor {
   piers: { col: string; poly: number[][]; src: string }[];
   walls: { name: string; pts: number[][]; ext?: number[]; cols: string[]; piers: number; doors?: { c: number; w: number; h: number; src: string }[]; src: string }[];
   wall: { t: number; conc_top: number; block_top: number; top: number; pier_w: number; pier_d: number; pier_sp: number; fp: number; base: number; src: string; src_col: string };
+  nic: { top: number; ledge_t: number; ledge_w: number; src: string };
+  cases: { fp: number; base: number; bases: Record<string, number>; src: string };
+  slab250: { top: number; t: number; src: string };
   source: string;
 }
 const PF = pathJson as unknown as PathFloor;
@@ -1050,6 +1053,12 @@ function sepOf(t: Trk): number[] {
   return t.P.map(p => distTo(o.P, p) ?? Infinity);
 }
 
+/** a pier's outline (as scaled on A-P-87), centred on its column (v2.1.11) */
+function pierPoly(p: PathFloor['piers'][number]): P2[] {
+  const pl = dataB.plates.find(q => q.col === p.col), mx = (p.poly[0][0] + p.poly[3][0]) / 2, mz = (p.poly[0][1] + p.poly[3][1]) / 2;
+  const dx = pl ? pl.x - mx : 0, dz = pl ? pl.z - mz : 0;
+  return p.poly.map(q => [q[0] + dx, q[1] + dz] as P2);
+}
 /** where the tracks (and 248's pier) cross the perimeter (Tower B's 200 and 400 rows, Tower A's frame +-x): z ranges, per side, in
  *  which the grade beam's upstand is left out and the ballast runs on over the beam to the strip's outer edge */
 let CORRIDORS: R4[] | null = null;
@@ -1063,7 +1072,7 @@ function pathCorridors(): R4[] {
     iv[Math.sign(x)].push([z - w, z + w]);
   }
   for (const p of PF.piers) {
-    const xs = p.poly.map(q => q[0]), zs = p.poly.map(q => q[1]);
+    const pp = pierPoly(p), xs = pp.map(q => q[0]), zs = pp.map(q => q[1]);
     if (Math.max(...xs.map(Math.abs)) > Ru) iv[Math.sign(xs[0])].push([Math.min(...zs) - 0.25, Math.max(...zs) + 0.25]);
   }
   const out: R4[] = [];
@@ -1244,8 +1253,16 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     } else { put(poly, ST, BT, oB); nb++; }
   }
   // the corridors where the tracks leave the footprint: the ballast on over the grade beam (El 243'-6") to the strip's outer edge
-  const extPlates: R4[] = data.plates.filter(p => p.kind === 'exterior').map(p => q3([p.x - p.sx / 2, p.z - p.sz / 2, p.x + p.sx / 2, p.z + p.sz / 2]));
-  for (const r of pathCorridors()) for (const q of rectMinus(r, extPlates.filter(p => p[2] > r[0] && p[0] < r[2] && p[3] > r[1] && p[1] < r[3])))
+  // (round the perimeter columns' steel only: v2.1.11, the plates' rectangles left holes beside 248's pier)
+  const [CXP, CZP] = colsB.centre as [number, number], perim = new Map<string, R4>();
+  for (const sd of w0.solids) {
+    const m = /^col:towerB:perimeter:(\d+)/.exec(sd.tag); if (!m) continue;
+    const b = solidAABB(sd); if (b.max[1] < yOf(244.2) || b.min[1] > yOf(244.2)) continue;
+    const r = perim.get(m[1]) ?? [Infinity, Infinity, -Infinity, -Infinity] as R4;
+    perim.set(m[1], [Math.min(r[0], CZP - b.max[2]), Math.min(r[1], b.min[0] - CXP), Math.max(r[2], CZP - b.min[2]), Math.max(r[3], b.max[0] - CXP)]);
+  }
+  const colHoles = [...perim.values()].map(q3);
+  for (const r of pathCorridors()) for (const q of rectMinus(r, colHoles.filter(p => p[2] > r[0] && p[0] < r[2] && p[3] > r[1] && p[1] < r[3])))
     put([[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]], data.gradebeam!.east_top, BT, { ...oB, src: `${oB.src}; over the grade beam where the tracks cross the perimeter (its upstand left out there)` });
   notes.push(`Tower B PATH side: filter stone ${nst}, ballast ${nb}, concrete floor ${nf} pieces (${F.zones.map(z => z.name).join(', ')})`);
 
@@ -1253,6 +1270,9 @@ export function buildPathFloor(w0: World): { notes: string[] } {
   const tr = pathTracks(), RL = F.rail, g = (RL.gauge + RL.head_w) / 2, rb = RL.tor - RL.h, ST_ = F.slab.top;
   const tieTop = rb, tieBot = rb - F.tie.d;
   let nt = 0, nr = 0, nq = 0;
+  /** the switch (v2.1.11): where track 3's slab, widened under track 4, hands over to track 4's own (one cross line, the two slabs
+   *  meeting on it without a step or a gap) */
+  let SPLIT: { A: P2; B: P2; P: P2; T: P2; s3: number } | null = null;
   for (const t of tr) {
     const sep = sepOf(t), n = t.P.length, sw = t.branch ? sep : t.P.map(() => Infinity);
     const own = sepOf(t);   // track 3: its separation from 4 (where 4 runs beside it)
@@ -1279,15 +1299,30 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     const thirdOn = (i: number) => t.third !== 0 && sw[i] >= 10.5;
     // the slab: 8'-0", 9'-6" on the third rail's side; track 3 widened under track 4 until 4's own slab starts (sep 8 ft); track 4
     // from there
-    const ext3 = (i: number) => (!t.branch && own[i] < 8 ? own[i] : 0);
-    const half = (i: number, side: number) => (side === t.third && thirdOn(i) ? F.slab.half_third : F.slab.half) + (side === -1 ? ext3(i) : 0);
+    // track 3: widened (north) by its separation from track 4 on every strip before the hand-over vertex K (sep 8.6 ft), plain after
+    let K = -1;
+    if (!t.branch) for (let a = 1; a < idx.length; a++) if (own[idx[a]] < 1e9 && own[idx[a]] >= 8.6 && own[idx[a - 1]] < 8.6) { K = a; break; }
+    const sK = K > 0 ? t.s[idx[K]] : -Infinity;
+    const ext3 = (i: number) => (!t.branch && K > 0 && t.s[i] <= sK + 1e-6 && own[i] < 1e9 ? own[i] : 0);
+    const half = (i: number, side: number) => (side === t.third && thirdOn(i) ? F.slab.half_third : F.slab.half);
     const oSl: Opts = { mat: CONC, tag: `arch:path:slab:${t.id}`, texel: 1 / 2, src: `${t.src}; ${F.slab.src}` };
-    nq += strip(i => -half(i, -1), i => half(i, 1), BT, ST_, oSl, (i, j) => !t.branch || (sep[i] >= 8.6 && sep[j] >= 8.6));
+    // track 4: from the cross line at K on (its first piece closes the gap from track 3's widened edge to its own)
+    const past = (p: P2, d: number) => !SPLIT || (p[0] - SPLIT.P[0]) * SPLIT.T[0] + (p[1] - SPLIT.P[1]) * SPLIT.T[1] > d;
+    let M = 0;
+    if (t.branch && SPLIT) { while (M + 1 < idx.length && !past(t.P[idx[M]], 0.25)) M++; }
+    for (let a = 0; a + 1 < idx.length; a++) {
+      const i = idx[a], j = idx[a + 1];
+      if (t.branch && a < M) continue;
+      const wide = K > 0 && a < K;
+      put([off(i, -half(i, -1) - (wide ? ext3(i) : 0)), off(j, -half(j, -1) - (wide ? ext3(j) : 0)), off(j, half(j, 1)), off(i, half(i, 1))], BT, ST_, oSl); nq++;
+    }
+    if (K > 0) { const i = idx[K]; SPLIT = { A: off(i, -half(i, -1) - own[i]), B: off(i, -half(i, -1)), P: t.P[i], T: t.T[i], s3: t.s[i] }; }
+    if (t.branch && SPLIT) { const i = idx[M]; put([SPLIT.A, off(i, -half(i, -1)), off(i, half(i, 1)), SPLIT.B], BT, ST_, { ...oSl, src: `${oSl.src}; where it leaves track 3's widened slab` }); nq++; }
     // ties, square to the track every 2'-0"
     const oT: Opts = { mat: TIMBER, tag: `arch:path:tie:${t.id}`, texel: 1 / 2, src: `${t.src}; ${F.tie.src}` };
     for (let s = 1; s < t.s[n - 1] - 0.5; s += F.tie.sp) {
-      const q = trackAt(t, s), i = q.i, sp = t.branch ? sep[i] : Infinity;
-      if (t.branch && sp < 8.6) continue;
+      const q = trackAt(t, s), i = q.i;
+      if (t.branch && !past(q.p, 0.9)) continue;
       const lo = -F.tie.len / 2 - (t.branch ? 0 : ext3(i)), hi = F.tie.len / 2, hw = F.tie.w / 2;
       const P = (a: number, b: number): P2 => [q.p[0] + q.T[0] * a + q.N[0] * b, q.p[1] + q.T[1] * a + q.N[1] * b];
       put([P(-hw, lo), P(hw, lo), P(hw, hi), P(-hw, hi)], tieBot, tieTop, oT); nt++;
@@ -1328,7 +1363,8 @@ export function buildPathFloor(w0: World): { notes: string[] } {
   notes.push(`Tower B PATH side: tracks ${tr.map(t => t.id).join(', ')}: ${nq} slab strips, ${nt} ties, ${nr} rail and third rail pieces (A-P-87, traced)`);
   // ---------------------------------------------------------------- the piers round the free-standing columns between the tracks
   for (const p of F.piers) {
-    const poly = p.poly.map(q => [q[0], q[1]] as P2), o: Opts = { mat: CONC, tag: `arch:fdn:pier:${p.col}`, texel: 1 / 2, src: p.src };
+    // centred on its column (v2.1.11: the outline as scaled, its middle on the column's centre)
+    const poly = pierPoly(p), o: Opts = { mat: CONC, tag: `arch:fdn:pier:${p.col}`, texel: 1 / 2, src: p.src };
     const e = enc.find(x => x.col === p.col);
     if (!e) { put(poly, BT, F.pier_top, o); continue; }
     // on its encasement (El 245) and, round it, on the ballast
@@ -1365,7 +1401,7 @@ export function buildPathFloor(w0: World): { notes: string[] } {
       const b = solidAABB(s); if (b.max[1] < yOf(255) || b.min[1] > yOf(255)) continue;
       x0 = Math.min(x0, CZB - b.max[2]); x1 = Math.max(x1, CZB - b.min[2]); z0 = Math.min(z0, b.min[0] - CXB); z1 = Math.max(z1, b.max[0] - CXB);
     }
-    if (!isFinite(x0)) { notes.push(`Tower B PATH side: column ${c} not found at El 255 (no fireproofing)`); continue; }
+    if (!isFinite(x0)) { notes.push(`Tower B PATH side: ${c} carried on the PATH truss (its posts in the wall, not cased)`); continue; }
     const oc: Opts = { mat: CONC, tag: `arch:path:wall:col:${c}`, texel: 1 / 2, src: `${F.source}: column ${c} in the ${F.walls.find(x => x.cols.includes(c))!.name} wall; ${WL.src_col}` };
     const b = WL.base, f = WL.fp;
     box(w, x0 - b, FT, z0 - b, x1 + b, WL.conc_top, z1 + b, { ...oc, faces: FACE.ALL & ~FACE.NY });
@@ -1374,5 +1410,57 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     ncol++;
   }
   notes.push(`Tower B PATH side: walls ${F.walls.map(x => x.name).join(', ')} in ${wallPieces.length} pieces, ${ncol} columns cased (A-P-87, A-B-8)`);
+  // ---------------------------------------------------------------- the 800 row (v2.1.11): the block wall on the pilaster wall and the
+  // concrete ledge at El 253 toward track 5 (A-P-87); not along the FE 50 pit (its walls rise to El 253 there)
+  {
+    const rw = data.retwall!, NI = F.nic, EB = EPOF()?.kind === 'B' ? elevBox : null;
+    let nn = 0;
+    for (let i = 0; i + 1 < E.length; i++) {
+      const [xa, za] = E[i], [xb, zb] = E[i + 1], cos = Math.cos(Math.atan2(zb - za, xb - xa)), zz = (x: number) => za + (zb - za) * (x - xa) / (xb - xa);
+      const spans: [number, number][] = EB && EB[0] < xb && EB[2] > xa ? [[xa, EB[0]], [EB[2], xb]] : [[xa, xb]];
+      for (const [s0, s1] of spans) if (s1 > s0 + 1e-6) {
+        const band = (d0: number, d1: number): P2[] => [[s0, zz(s0) - d1 / cos], [s1, zz(s1) - d1 / cos], [s1, zz(s1) - d0 / cos], [s0, zz(s0) - d0 / cos]];
+        prism(w, band(0, rw.t), rw.top, NI.top - NI.ledge_t, { mat: 'cmu', tag: 'arch:path:wall:nic', texel: 1 / 2, faces: FACE.ALL & ~FACE.PZ & ~FACE.NZ, src: `${F.source}: ${NI.src}; the block wall` });
+        prism(w, band(-NI.ledge_w, rw.t), NI.top - NI.ledge_t, NI.top, { mat: CONC, tag: 'arch:path:wall:ledge', texel: 1 / 2, src: `${F.source}: ${NI.src}; the ledge` });
+        nn++;
+      }
+    }
+    notes.push(`Tower B PATH side: the 800 row's block wall and ledge at El 253 in ${nn} runs`);
+  }
+  // ---------------------------------------------------------------- the other columns east of the wall (v2.1.11): 3" block fireproofing to
+  // the slab's underside, on concrete bases where A-B-8 gives them (1001, 1008); over the piers (1301, 1308) from their tops
+  {
+    const CA = F.cases, walled = new Set(F.walls.flatMap(x => x.cols)), pierTop = new Map(F.piers.map(p => [p.col, F.pier_top]));
+    const groups = new Map<string, { x0: number; x1: number; z0: number; z1: number }>();
+    for (const sd of w0.solids) {
+      const m = /^col:towerB:(core|interior):([0-9NS]+)(:|$)/.exec(sd.tag); if (!m) continue;
+      const b = solidAABB(sd); if (b.max[1] < yOf(255) || b.min[1] > yOf(255)) continue;
+      const g = groups.get(m[2]) ?? { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
+      g.x0 = Math.min(g.x0, CZB - b.max[2]); g.x1 = Math.max(g.x1, CZB - b.min[2]); g.z0 = Math.min(g.z0, b.min[0] - CXB); g.z1 = Math.max(g.z1, b.max[0] - CXB);
+      groups.set(m[2], g);
+    }
+    let nc = 0;
+    for (const [c, g] of groups) {
+      const cx = (g.x0 + g.x1) / 2, cz = (g.z0 + g.z1) / 2;
+      if (walled.has(c) || !eastOfWall(cx, cz) || Math.abs(cx) > Ru || cz > Ru) continue;
+      const oc: Opts = { mat: 'cmu', tag: `arch:path:wall:col:${c}`, texel: 1 / 2, src: `${F.source}: column ${c}: ${CA.src}` };
+      let e0 = pierTop.get(c) ?? FT;
+      const bt = CA.bases[c];
+      if (bt !== undefined) { box(w, g.x0 - CA.base, FT, g.z0 - CA.base, g.x1 + CA.base, bt, g.z1 + CA.base, { ...oc, mat: CONC, faces: FACE.ALL & ~FACE.NY, src: `${oc.src}; its concrete base` }); e0 = bt; }
+      box(w, g.x0 - CA.fp, e0, g.z0 - CA.fp, g.x1 + CA.fp, WL.top - 1 / 96, g.z1 + CA.fp, { ...oc, faces: pierTop.has(c) ? FACE.ALL : FACE.ALL & ~FACE.NY });   // (over a pier its corners overhang)
+      nc++;
+    }
+    notes.push(`Tower B PATH side: ${nc} more columns fireproofed (A-B-8)`);
+  }
+  // ---------------------------------------------------------------- the El 250 platform slab over the crawl space (v2.1.11), out to the
+  // perimeter column lines (over the grade beam's upstand)
+  {
+    const S = F.slab250, zone = F.zones.find(z => z.name.startsWith('Unoccupied'))!;
+    const poly = zone.poly.map(p => [Math.abs(p[0] - Ru) < 1e-6 ? R : p[0], Math.abs(p[1] - Ru) < 1e-6 ? R : p[1]]);
+    const cells = trapezoids([poly], [], Math.min(...poly.map(p => p[0])), Math.max(...poly.map(p => p[0])), (x, z) => (inPoly(poly, x, z) ? 'slab' : null));
+    for (const c of cells) put([[c.x0, c.lo[0] + c.lo[1] * c.x0], [c.x1, c.lo[0] + c.lo[1] * c.x1], [c.x1, c.hi[0] + c.hi[1] * c.x1], [c.x0, c.hi[0] + c.hi[1] * c.x0]],
+      S.top - S.t, S.top, { mat: SLAB, tag: 'arch:path:slab250', texel: 1, src: `${F.source}: ${S.src}` }, true);
+    notes.push(`Tower B PATH side: the El 250 slab in ${cells.length} pieces`);
+  }
   return { notes };
 }
