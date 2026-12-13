@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.9 (2026-12-13; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.10 (2026-12-13; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -685,16 +685,34 @@ the vestibule and Stair K-7 floor slab only; nothing from A-B-11's core yet. And
   standing height it stays crouched. Tower A's pit access opening (2'-0" x 4'-0") passes crouched only.
 - **Tower A:** the B6 slab over the open space round the elevator pit now has its underside (split at the foundation wall's box).
 - ASSUMED / open: slab top 245'-10" (unconfirmed outside the station); slab and tie sizes, third rail side and height, pier height;
-  the trench by the 200 row south of track 3 (A-P-87 "Trench") not built; the NE corner (upstand open) the fill stops at the upstand
+  the NE corner (upstand open) the fill stops at the upstand
   line; the 7" band where F-F meets K (west of the wall) still open.
+
+### 6aj. Tower B's PATH side walls (v2.1.10)
+
+The user on v2.1.9: keep going; no trench by track 3 (A-P-87's "Trench" left out for good); the rest fine.
+- **Construction** (A-P-87 "Conc. core & block pilaster (typical), see AK-21"; A-B-8 plan @ concrete pilaster and its section,
+  8-AB4-6.2 / 6.5): 8" walls; concrete from the filter stone (El 243'-6") to El 249'-6" (the user: "around 249' and some change"),
+  8" block to El 260'-5 3/8" (A-B-8's coursing), a concrete cap to the slab's underside El 262'-9" (the slab, El 264, not built).
+  Piers (pilasters) 1'-4" x 8" on the track side of the 900 and 1200 rows' walls, equally spaced between the columns, at most
+  10'-6" apart (A-P-87's "EQ." 10'-0"; A-K-21's note). The wall's columns: a concrete base 6" round the steel from the floor to El
+  249'-6", 3" block fireproofing to El 260'-5 3/8", concrete round it to just under the top (A-B-8 base details A / B / C, ASSUMED for
+  the wall columns).
+- **Walls** (`walls` in `data/tower_b/path_floor.json`, centrelines): the 900 row (902 .. 908, angled to 236), the 1200 row (1202 ..
+  1208 to 242), Area #4's west wall (a 3'-0" x 7'-0" door, its swing on A-P-87), the El 250 area's block wall (from the corner by 1301
+  through 1405 .. 1407 to the 200 row), its west wall by 348 (A-P-87 "Access door below": 2'-0" x 4'-0", crouched only, ASSUMED).
+  They stop at the upstand's inside face; above El 246 they run over it to the column line. The floor is laid round them (they stand
+  on the stone). Embedded joints: the encasements, the posts' base angles and shims, the perimeter girders at the top.
+- Not built: the core columns' bases and fireproofing in Area #4 (A-B-8: 1001 "top of conc. base (4'-0")", 1008 "(13'-6")"), the 800
+  row's ledge at El 253 and its block wall (N.I.C.), Stair K-7's walls, the El 250 slab and the track level's ceiling slab (El 264).
 
 ---
 
 ## 7. Queue
 
 **This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2, sumps v2.1.3), Tower B's
-(v2.1.3 – 2.1.4, §6ad – 6ae). Next: the user's review of the PATH floor (v2.1.9, §6ai), then its walls (900 / 1200 rows' concrete and block pilaster walls,
-the El 250 area's block wall, Stair K-7, the 800 row's ledge at El 253), then the B6 / B5 structure. Curbs and MER pads wait
+(v2.1.3 – 2.1.4, §6ad – 6ae). Next: the user's review of the PATH floor and walls (v2.1.9 - 2.1.10, §6ai - 6aj); then Area #4's column bases, the 800 row's
+ledge, Stair K-7, the El 250 slab, then the B6 / B5 structure. Curbs and MER pads wait
 for the MER (the user). Tower A left out: R-72's porous-pipe drainage trenches.
 The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
 
@@ -812,3 +830,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.1.7 (2026-12-12):** Tower A's elevator pit's foundation wall (8-AB4-4.1 detail A / C-C). Offline 19/19.
 - **v2.1.8 (2026-12-12):** Tower A's elevator pit redone: 12" foundation wall, open space round the pit with its El 225'-5" / 227'-0" floors, beam pockets, NW chamfer, access opening, 703/803 casings (§6ah). Offline 19/19; browser QA not run.
 - **v2.1.9 (2026-12-13):** Tower B's PATH side floor: filter stone, ballast El 244'-11", Area #4 / crawl space / K-7 concrete El 245, tracks 5 / 3 / 4 with the switch (slabs, ties, rails, restraining and third rails), piers; the upstand open at the crossings; crouching 3'-10" (§6ai). Offline 20/20; browser QA not run.
+- **v2.1.10 (2026-12-13):** Tower B's PATH side walls: 900 / 1200 rows, Area #4 west (door), the El 250 area's walls (access door); concrete to 249'-6", block with pilasters to 260'-5 3/8", cap to 262'-9"; the wall columns cased (§6aj). Offline 20/20; browser QA not run.

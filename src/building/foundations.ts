@@ -998,6 +998,8 @@ interface PathFloor {
   tracks: { id: string; pts: number[][]; third: number; branch_of?: string; src: string }[];
   zones: { name: string; kind: string; poly: number[][]; src: string }[];
   piers: { col: string; poly: number[][]; src: string }[];
+  walls: { name: string; pts: number[][]; ext?: number[]; cols: string[]; piers: number; doors?: { c: number; w: number; h: number; src: string }[]; src: string }[];
+  wall: { t: number; conc_top: number; block_top: number; top: number; pier_w: number; pier_d: number; pier_sp: number; fp: number; base: number; src: string; src_col: string };
   source: string;
 }
 const PF = pathJson as unknown as PathFloor;
@@ -1146,6 +1148,65 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     while (rest.length > 3 && slanted(rest) > 4) { prism(w, [rest[0], rest[1], rest[2]], e0, e1, { ...o, faces: bottom ? FACE.ALL : noBotP }); rest = [rest[0], ...rest.slice(2)]; }
     prism(w, rest, e0, e1, { ...o, faces: bottom ? FACE.ALL : noBotP });
   };
+  // ---------------------------------------------------------------- the walls (v2.1.10): their footprints first (the floor is laid round
+  // them), built below with the rest
+  const WL = F.wall, wallFoot: P2[][] = [];
+  type WPiece = { poly: P2[]; e0: number; e1: number; what: string; name: string };
+  const wallPieces: WPiece[] = [];
+  /** a polyline's offset at o (mitred at its vertices; square at its ends) */
+  const offsetLine = (P: P2[], o: number): P2[] => P.map((p, i) => {
+    const sn = (a: P2, b: P2): P2 => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+    const nA = i > 0 ? sn(P[i - 1], p) : null, nB = i + 1 < P.length ? sn(p, P[i + 1]) : null;
+    let m: P2 = nA && nB ? [nA[0] + nB[0], nA[1] + nB[1]] : (nA ?? nB)!; const l = Math.hypot(m[0], m[1]); m = [m[0] / l, m[1] / l];
+    const k = 1 / (m[0] * (nA ?? nB)![0] + m[1] * (nA ?? nB)![1]);
+    return [p[0] + m[0] * o * k, p[1] + m[1] * o * k];
+  });
+  const layers = (e0: number): [number, number, string][] => [[e0, WL.conc_top, 'concrete'], [WL.conc_top, WL.block_top, 'cmu'], [WL.block_top, WL.top, 'concrete']];
+  for (const wd of F.walls) {
+    const P = wd.pts.map(p => [p[0], p[1]] as P2), L = offsetLine(P, -WL.t / 2), Rr = offsetLine(P, WL.t / 2);
+    const sAt: number[] = [0]; for (let i = 1; i < P.length; i++) sAt.push(sAt[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const doors = wd.doors ?? [];
+    for (let i = 0; i + 1 < P.length; i++) {
+      const quad: P2[] = [L[i], L[i + 1], Rr[i + 1], Rr[i]]; wallFoot.push(quad);
+      // along a straight two-point wall (along z), its doors: the wall cut round them
+      const cuts = doors.length && P.length === 2 ? [P[i][1], ...doors.flatMap(d => [d.c - d.w / 2, d.c + d.w / 2]), P[i + 1][1]].sort((a, b) => a - b) : [];
+      if (!cuts.length) { for (const [e0, e1, m] of layers(ST)) wallPieces.push({ poly: quad, e0, e1, what: m, name: wd.name }); continue; }
+      for (let k = 0; k + 1 < cuts.length; k++) {
+        const z0 = cuts[k], z1 = cuts[k + 1], d = doors.find(q => Math.abs(q.c - (z0 + z1) / 2) < q.w / 2);
+        const q: P2[] = [[L[0][0], z0], [L[0][0], z1], [Rr[0][0], z1], [Rr[0][0], z0]];
+        for (const [e0, e1, m] of layers(ST)) {
+          if (!d) { wallPieces.push({ poly: q, e0, e1, what: m, name: wd.name }); continue; }
+          const d0 = FT, d1 = FT + d.h;   // the opening: from the floor up
+          if (e0 < d0) wallPieces.push({ poly: q, e0, e1: Math.min(e1, d0), what: m, name: `${wd.name}, under the opening (${d.src})` });
+          if (e1 > d1) wallPieces.push({ poly: q, e0: Math.max(e0, d1), e1, what: m, name: `${wd.name}, over the opening (${d.src})` });
+        }
+      }
+    }
+    // over the grade beam's upstand (El 246) on to the perimeter column line
+    if (wd.ext) {
+      const a = P[P.length - 1], b: P2 = [wd.ext[0], wd.ext[1]], ln = Math.hypot(b[0] - a[0], b[1] - a[1]), n: P2 = [-(b[1] - a[1]) / ln, (b[0] - a[0]) / ln], h = WL.t / 2;
+      const q: P2[] = [[a[0] - n[0] * h, a[1] - n[1] * h], [b[0] - n[0] * h, b[1] - n[1] * h], [b[0] + n[0] * h, b[1] + n[1] * h], [a[0] + n[0] * h, a[1] + n[1] * h]];
+      for (const [e0, e1, m] of layers(data.gradebeam!.up_top)) wallPieces.push({ poly: q, e0, e1, what: m, name: `${wd.name}, over the grade beam's upstand to the column line` });
+    }
+    // the piers (pilasters), on the given side, equally spaced between the wall's columns and its ends, at most pier_sp apart
+    if (wd.piers) {
+      const proj = (c: P2): number => { let best = Infinity, sb = 0; for (let i = 0; i + 1 < P.length; i++) { const a = P[i], b = P[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; const t = Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dz) / L2)); const d = Math.hypot(c[0] - a[0] - dx * t, c[1] - a[1] - dz * t); if (d < best) { best = d; sb = sAt[i] + t * Math.sqrt(L2); } } return sb; };
+      const stations = [0, ...wd.cols.map(c => data.plates.find(p => p.col === c)).filter(Boolean).map(p => proj([p!.x, p!.z])), sAt[sAt.length - 1]].sort((a, b) => a - b);
+      for (let k = 0; k + 1 < stations.length; k++) {
+        const len = stations[k + 1] - stations[k], n = Math.ceil(len / WL.pier_sp) - 1;
+        for (let j = 1; j <= n; j++) {
+          const s0 = stations[k] + (len * j) / (n + 1);
+          let i = 0; while (i + 2 < P.length && sAt[i + 1] < s0) i++;
+          const a = P[i], b = P[i + 1], ln = sAt[i + 1] - sAt[i], f = (s0 - sAt[i]) / ln, T: P2 = [(b[0] - a[0]) / ln, (b[1] - a[1]) / ln], N: P2 = [-T[1], T[0]];
+          const c: P2 = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], sd = wd.piers, hw = WL.pier_w / 2;
+          const at = (u: number, v: number): P2 => [c[0] + T[0] * u + N[0] * v * sd, c[1] + T[1] * u + N[1] * v * sd];
+          const q: P2[] = sd > 0 ? [at(-hw, WL.t / 2), at(hw, WL.t / 2), at(hw, WL.t / 2 + WL.pier_d), at(-hw, WL.t / 2 + WL.pier_d)] : [at(-hw, WL.t / 2 + WL.pier_d), at(hw, WL.t / 2 + WL.pier_d), at(hw, WL.t / 2), at(-hw, WL.t / 2)];
+          wallFoot.push(q);
+          for (const [e0, e1, m] of layers(ST)) wallPieces.push({ poly: q, e0, e1, what: m, name: `${wd.name}, a pier (pilaster) 1'-4" x 8"` });
+        }
+      }
+    }
+  }
   // ---------------------------------------------------------------- the ground: filter stone, ballast, the concrete floors
   // the area: east of the pilaster wall's east face (its end runs carried on to the band's edge), to the upstand's inside face
   const E = data.retwall!.east as [number, number][];
@@ -1157,11 +1218,15 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     ...(data.pipeposts as PPost[]).filter(q => q.top !== undefined).map(q => [q.x - ph, q.z - ph, q.x + ph, q.z + ph] as R4)]
     .filter(r => r[2] > -Ru && r[0] < Ru && r[3] > -10);
   const stoneLine: number[][] = [[-I, I], [I, I], [I, I + 1e-3], [-I, I + 1e-3]];
-  const polys = [area, ...F.zones.map(z => z.poly), ...obst.map(r => [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]), stoneLine];
+  const polys = [area, ...F.zones.map(z => z.poly), ...obst.map(r => [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]), stoneLine, ...wallFoot];
+  /** a convex polygon (either winding) contains a point */
+  const inConvex = (q: P2[], x: number, z: number) => { let pos = 0, neg = 0; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length], c = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]); if (c > 1e-9) pos++; else if (c < -1e-9) neg++; } return !(pos && neg); };
   const cells = trapezoids(polys, [-I, I, ...obst.flatMap(r => [r[0], r[2]])], -Ru, Ru, (x, z) => {
     if (!inPoly(area, x, z) || obst.some(r => inR(r, x, z))) return null;
+    const stone = Math.abs(x) < I && z < I;
+    if (wallFoot.some(q => inConvex(q, x, z))) return stone ? 'wall+stone' : null;   // the walls stand on the stone
     const zn = F.zones.find(q => inPoly(q.poly, x, z));
-    return `${zn ? 'floor' : 'ballast'}${Math.abs(x) < I && z < I ? '+stone' : ''}`;
+    return `${zn ? 'floor' : 'ballast'}${stone ? '+stone' : ''}`;
   });
   const oS: Opts = { mat: STONE, tag: 'fdn:filter', texel: 1, src: `${F.source}: 6" of filter stone on the rock (El 243) under the PATH side's floor (the user, v2.1.9)` };
   const oB: Opts = { mat: BAL, tag: 'arch:path:ballast', texel: 1, src: `${F.source}: dustproof gravel fill (ballast) to El 244'-11" between the tracks (A-K-21 / A-K-23 "areas between tracks fin. El 244'-11""; the user)` };
@@ -1171,6 +1236,7 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     const poly: P2[] = [[c.x0, c.lo[0] + c.lo[1] * c.x0], [c.x1, c.lo[0] + c.lo[1] * c.x1], [c.x1, c.hi[0] + c.hi[1] * c.x1], [c.x0, c.hi[0] + c.hi[1] * c.x0]];
     const zn = F.zones.find(q => inPoly(q.poly, (c.x0 + c.x1) / 2, (poly[0][1] + poly[1][1] + poly[2][1] + poly[3][1]) / 4));
     if (c.v.endsWith('+stone')) { put(poly, F.stone_bottom, ST, oS, true); nst++; }   // (its underside seen over the posts' open pits)
+    if (c.v.startsWith('wall')) continue;
     if (c.v.startsWith('floor')) {
       put(poly, ST, FT - F.floor_t, oBu);
       put(poly, FT - F.floor_t, FT, { mat: SLAB, tag: 'arch:path:floor', texel: 1, src: `${F.source}: ${zn?.src ?? 'concrete floor'}; 6" of concrete on the gravel fill (ASSUMED), top El 245'-0"` });
@@ -1272,5 +1338,41 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     put(poly, FT, F.pier_top, o);
   }
   notes.push(`Tower B PATH side: piers round ${F.piers.map(p => p.col).join(', ')} to El 249'-6" (ASSUMED)`);
+  // ---------------------------------------------------------------- the walls themselves: concrete to El 249'-6", block to 260'-5 3/8",
+  // the concrete cap to the slab's underside (each layer's covered top and bottom left out)
+  const bound = (e: number) => Math.abs(e - WL.conc_top) < 1e-6 || Math.abs(e - WL.block_top) < 1e-6;
+  for (const p of wallPieces) {
+    if (p.e1 - p.e0 < 1e-6) continue;
+    let faces = FACE.ALL;
+    if (bound(p.e1)) faces &= ~FACE.NZ;
+    if (bound(p.e0) || p.e0 <= ST + 1e-6 || Math.abs(p.e0 - data.gradebeam!.up_top) < 1e-6) faces &= ~FACE.PZ;
+    const o: Opts = { mat: p.what === 'cmu' ? 'cmu' : 'concrete', tag: `arch:path:wall`, texel: 1 / 2,
+      src: `${F.source}: ${p.name}: ${p.what === 'cmu' ? 'concrete block' : p.e0 >= WL.block_top - 1e-6 ? 'the concrete cap' : 'the concrete wall'}; ${WL.src}` };
+    const q = p.poly.filter((v, i) => Math.hypot(v[0] - p.poly[(i + 1) % p.poly.length][0], v[1] - p.poly[(i + 1) % p.poly.length][1]) > 1e-6);
+    const xs = q.map(v => v[0]), zs = q.map(v => v[1]), r: R4 = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+    const rect = q.length === 4 && q.every(([x, z]) => (Math.abs(x - r[0]) < 1e-9 || Math.abs(x - r[2]) < 1e-9) && (Math.abs(z - r[1]) < 1e-9 || Math.abs(z - r[3]) < 1e-9));
+    // (a box's top / bottom are PY / NY; a plan prism's NZ / PZ)
+    if (rect) box(w, r[0], p.e0, r[1], r[2], p.e1, r[3], { ...o, faces: (FACE.ALL & ~((faces & FACE.NZ) ? 0 : FACE.PY) & ~((faces & FACE.PZ) ? 0 : FACE.NY)) });
+    else prism(w, q, p.e0, p.e1, { ...o, faces });
+  }
+  // the wall's columns: a concrete base round the steel to the concrete wall's top, 3" block fireproofing over it, the cap round it
+  const [CXB, CZB] = colsB.centre as [number, number];
+  let ncol = 0;
+  for (const c of F.walls.flatMap(x => x.cols)) {
+    const ss = w0.solids.filter(s => s.tag.startsWith(`col:towerB:core:${c}:`) || s.tag.startsWith(`col:towerB:interior:${c}:`) || s.tag === `col:towerB:core:${c}` || s.tag === `col:towerB:interior:${c}`);
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const s of ss) {
+      const b = solidAABB(s); if (b.max[1] < yOf(255) || b.min[1] > yOf(255)) continue;
+      x0 = Math.min(x0, CZB - b.max[2]); x1 = Math.max(x1, CZB - b.min[2]); z0 = Math.min(z0, b.min[0] - CXB); z1 = Math.max(z1, b.max[0] - CXB);
+    }
+    if (!isFinite(x0)) { notes.push(`Tower B PATH side: column ${c} not found at El 255 (no fireproofing)`); continue; }
+    const oc: Opts = { mat: CONC, tag: `arch:path:wall:col:${c}`, texel: 1 / 2, src: `${F.source}: column ${c} in the ${F.walls.find(x => x.cols.includes(c))!.name} wall; ${WL.src_col}` };
+    const b = WL.base, f = WL.fp;
+    box(w, x0 - b, FT, z0 - b, x1 + b, WL.conc_top, z1 + b, { ...oc, faces: FACE.ALL & ~FACE.NY });
+    box(w, x0 - f, WL.conc_top, z0 - f, x1 + f, WL.block_top, z1 + f, { ...oc, mat: 'cmu', faces: FACE.ALL & ~FACE.NY & ~FACE.PY });
+    box(w, x0 - f, WL.block_top, z0 - f, x1 + f, WL.top - 1 / 96, z1 + f, { ...oc, faces: FACE.ALL & ~FACE.NY });
+    ncol++;
+  }
+  notes.push(`Tower B PATH side: walls ${F.walls.map(x => x.name).join(', ')} in ${wallPieces.length} pieces, ${ncol} columns cased (A-P-87, A-B-8)`);
   return { notes };
 }

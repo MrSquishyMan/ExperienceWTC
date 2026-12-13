@@ -113,6 +113,31 @@ piers = [
 for p in piers:
     p['src'] = f'A-P-87 / A-B-9 (rev. 5): the concrete pier round {p["col"]} between the tracks, its outline scaled; to El 249\'-6" ASSUMED (the user: the concrete walls\' height, "around El 249\' and some change"; the user\'s photo)'
 
+# ---------------------------------------------------------------- the walls (v2.1.10): centrelines, west to east / north to south
+# A-P-87: "Conc. core & block pilaster (typical), for details see dwg AK-21"; A-B-8 "Plan @ concrete pilaster" (8-AB4-6.2) and its
+# section: an 8" wall, pilasters 1'-4" x 8" (block shells round a concrete core), block coursing to El 260'-5 3/8", a concrete cap
+# (8-AB4-6.5) to the slab's underside, El 262'-9"; the concrete wall below (dowels, 8-AB4-6.2) to about El 249'-6" (the user:
+# "around El 249' and some change").  The piers between the columns equally spaced (A-P-87: "EQ." 10'-0" apart along the 1200 row;
+# A-K-21 note: "masonry piers where not dimensioned shall be equally spaced between structural columns").
+Ru = R - 1.583
+walls = [
+    dict(name='900 row', pts=[[-51.333, 25.58], [66.083, 25.58], [83.981, 23.569], [97.66, 21.35], [Ru, 20.33]], ext=[R, 19.92],
+         cols=['902', '903', '904', '905', '906', '907', '908'], piers=-1, src='A-P-87: the 900 row\'s wall (Area #4 / track 5), through 902 .. 908, angled from 908 to 236'),
+    dict(name='1200 row', pts=[[-51.333, 67.583], [10.0, 67.583], [26.083, 65.083], [59.083, 56.583], [80.0, 48.5], [Ru, 40.53]], ext=[R, 40.0],
+         cols=['1202', '1203', '1204', '1205', '1206', '1207', '1208'], piers=1, src='A-P-87: the 1200 row\'s wall (Area #4 / tracks 3 and 4), through 1202 .. 1208 to 242'),
+    dict(name='Area #4 west', pts=[[-51.0, 25.913], [-51.0, 67.25]], cols=[], piers=0,
+         doors=[dict(c=45.1, w=3.0, h=7.0, src='A-P-87: the door into Area #4 from the west (its swing drawn), 3\'-0" x 7\'-0" ASSUMED')],
+         src='A-P-87: Area #4\'s west wall, 4\'-8" west of 902\'s centre'),
+    dict(name='El 250 area', pts=[[-61.633, 85.97], [10.0, 93.92], [26.083, 94.083], [59.04, 90.68], [73.98, 87.68], [89.27, 82.77], [100.77, 79.17], [Ru, 78.75]], ext=[R, 78.27],
+         cols=['1405', '1406', '1407'], piers=0, src='A-P-87: the El 250 area\'s concrete block wall ("Conc. bl. wall continues below El 250\'-0"", acoustical spray on its track side), from the corner by 1301 through 1405 .. 1407 to the 200 row'),
+    dict(name='El 250 area west', pts=[[-61.3, 86.34], [-61.3, Ru]], ext=[-61.3, R], cols=[], piers=0,
+         doors=[dict(c=91.3, w=2.0, h=4.0, src='A-P-87: "Access door below" (into the crawl space under the El 250 slab), 2\'-0" x 4\'-0" ASSUMED (crouched only, as the elevator pit\'s)')],
+         src='A-P-87 / A-B-9: the El 250 area\'s west wall (by 348) under the slab'),
+]
+wall = dict(t=8 / 12, conc_top=249.5, block_top=260 + 5.375 / 12, top=262.75, pier_w=16 / 12, pier_d=8 / 12, pier_sp=10.5, fp=3 / 12, base=6 / 12,
+            src='A-P-87 "Conc. core & block pilaster (typical)"; A-B-8 plan @ concrete pilaster and section (8-AB4-6.2, 6.5): 8" wall, pilasters 1\'-4" x 8", block coursing to El 260\'-5 3/8", concrete cap to the slab\'s underside El 262\'-9"; the concrete wall below to El 249\'-6" ASSUMED (the user)',
+            src_col='A-B-8 concrete base details A / B / C: 3" block fireproofing round the columns over their concrete bases (the wall\'s columns: a concrete base 6" round the steel to the concrete wall\'s top, ASSUMED)')
+
 out = dict(
     source='tools/plans/path_b.py (v2.1.9): Tower B\'s PATH side floor; A-P-87 rev. 14 registered on 11 columns (residual %.2f ft)' % res,
     ballast_top=244 + 11 / 12, floor_top=245.0, floor_t=0.5, stone_bottom=243.0, stone_top=243.5,
@@ -125,7 +150,7 @@ out = dict(
                brk_sp=5.0, src='the third rail (600 V DC, top contact, ASSUMED: the user\'s photos): its centre 4\'-3" off the track\'s, on insulators every 10 ft, a wooden cover board on brackets every 5 ft'),
     guard=dict(r_max=250.0, off=0.383, src='restraining rail inside the inner rail of curves sharper than 250 ft (ASSUMED: the user\'s photo), 1 7/8" flangeway'),
     pier_top=249.5,
-    tracks=tracks, zones=zones, piers=piers,
+    tracks=tracks, zones=zones, piers=piers, walls=walls, wall=wall,
 )
 json.dump(out, open(f'{ROOT}/data/tower_b/path_floor.json', 'w'), indent=None)
 print('residual ft', round(res, 2), {t['id']: (len(t['pts']), t['pts'][0], t['pts'][-1]) for t in tracks})
