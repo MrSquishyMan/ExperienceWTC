@@ -891,17 +891,25 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
   const extTop = Math.max(...data.plates.filter(p => p.kind === 'exterior').map(p => p.top));
   const gb = data.gradebeam;
   let ng = 0;
-  const layer = (rs: R4[], e0: number, e1: number, o: Opts, cut?: [number, number, number]) => {
+  // (v2.1.16: hp, half-planes the piece is clipped to: the carried pilaster wall's faces)
+  const layer = (rs: R4[], e0: number, e1: number, o: Opts, cut?: [number, number, number], hp: [P2, number][] = []) => {
     for (const r of rs) {
       if (r[2] - r[0] < 1e-6 || r[3] - r[1] < 1e-6) continue;
-      const poly = chamferClip(r); if (!poly) continue;
-      const isRect = poly.length === 4 && Math.abs(poly[0][0] - r[0]) < 1e-9 && Math.abs(poly[2][0] - r[2]) < 1e-9 && Math.abs(poly[0][1] - r[1]) < 1e-9 && Math.abs(poly[2][1] - r[3]) < 1e-9;
+      let poly = chamferClip(r); if (!poly) continue;
+      for (const [nn, cc] of hp) { poly = clip2(poly, nn, cc); if (poly.length < 3) break; }
+      if (poly.length < 3) continue;
+      const xs = poly.map(p => p[0]), zz = poly.map(p => p[1]);
+      if (Math.max(...xs) - Math.min(...xs) < 0.005 || Math.max(...zz) - Math.min(...zz) < 0.005) continue;
+      const isRect = poly.length === 4 && poly.every(([x, z]) => (Math.abs(x - r[0]) < 1e-9 || Math.abs(x - r[2]) < 1e-9) && (Math.abs(z - r[1]) < 1e-9 || Math.abs(z - r[3]) < 1e-9));
       if (cut) {
-        // a sloping top: El e0 at z = cut[0] rising to cut[2] at z = cut[1] (a cut plane in the box's own frame)
-        const [za, zb, eb] = cut, c: V3 = [(r[0] + r[2]) / 2, yOf((e0 + e1) / 2), (r[1] + r[3]) / 2], sl = (eb - FDN.slabTop) / (zb - za);
-        if (!isRect) throw new Error('a sloping grade beam piece at a chamfer');
-        w.solid({ c, h: [(r[2] - r[0]) / 2, (e1 - e0) / 2, (r[3] - r[1]) / 2], mat: o.mat, src: o.src, tag: o.tag, texel: o.texel,
-          cuts: [[0, 1, -sl, yOf(FDN.slabTop) - sl * za - c[1] + sl * c[2]]] });
+        // a sloping top: El e0 at z = cut[0] rising to cut[2] at z = cut[1] (a cut plane in the box's own frame); the half-planes as
+        // vertical cut planes
+        const b: R4 = [Math.min(...xs), Math.min(...zz), Math.max(...xs), Math.max(...zz)];
+        const [za, zb, eb] = cut, c: V3 = [(b[0] + b[2]) / 2, yOf((e0 + e1) / 2), (b[1] + b[3]) / 2], sl = (eb - FDN.slabTop) / (zb - za);
+        if (!isRect && !hp.length) throw new Error('a sloping grade beam piece at a chamfer');
+        const vc = hp.map(([nn, cc]) => [nn[0], 0, nn[1], cc - nn[0] * c[0] - nn[1] * c[2]] as [number, number, number, number]);
+        w.solid({ c, h: [(b[2] - b[0]) / 2, (e1 - e0) / 2, (b[3] - b[1]) / 2], mat: o.mat, src: o.src, tag: o.tag, texel: o.texel,
+          cuts: [[0, 1, -sl, yOf(FDN.slabTop) - sl * za - c[1] + sl * c[2]], ...vc] });
       } else if (isRect) box(w, r[0], e0, r[1], r[2], e1, r[3], o);
       else prism(w, poly, e0, e1, o);
       ng++;
@@ -918,8 +926,8 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
     };
     if (!gb) { west(S); continue; }
     const oE: Opts = { ...oD, src: `${gb.src_east}; across the strip's rock trench (top El ${q.top.toFixed(2)}), round the base plates` };
-    const eastPart = (r: R4) => {   // F-F: the strip's trench filled to El 243'-6", the upstand along the column lines to El 246'-0"
-      layer(rectMinus(r, extHoles), q.top, extTop, oE); layer([r], extTop, gb.east_top, oE);
+    const eastPart = (r: R4, hp: [P2, number][] = [], lower: R4 = r) => {   // F-F: the strip's trench filled to El 243'-6", the upstand along the column lines to El 246'-0"
+      layer(rectMinus(lower, extHoles), q.top, extTop, oE); layer([r], extTop, gb.east_top, oE, undefined, hp);
       const u = gb.up_half, cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2;
       // the corners (A-B-8): the upstand wraps the world's SE one (Tower A's frame: -x, +z), stops short of the NE one (+x, +z)
       const corner = Math.abs(cx) > Iw && cz > Iw ? (cx < 0 ? 'SE' : 'NE') : '';
@@ -929,8 +937,9 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
       if (cz > Iw) add([-1e6, R - u, 1e6, R + u]);                        // the 300 wall (Tower A's south line)
       for (const sx of [-1, 1]) if (sx * cx > Iw) add([sx * R - u, -1e6, sx * R + u, 1e6]);
       // (v2.1.9: not where the PATH tracks cross the perimeter, path_floor.json)
-      const cor = tower === 'B' ? pathCorridors() : [];
-      layer(bands.flatMap(b => rectMinus(b, cor)), gb.east_top, gb.up_top, { ...oE, src: `${gb.src_east}; the upstand, 1'-7" each side of the steel${corner ? ' (A-B-8: round the corner)' : ''}` });
+      // (v2.1.16: between the tracks only a block round each column; none in the vestibule at Stair K-7: the user, A-B-19)
+      const cor = tower === 'B' ? [...pathCorridors(), ...pathCurbs().fill, ...(PF.vest?.clear ?? []).map(q => q as R4)] : [];
+      layer(bands.flatMap(b => rectMinus(b, cor)), gb.east_top, gb.up_top, { ...oE, src: `${gb.src_east}; the upstand, 1'-7" each side of the steel${corner ? ' (A-B-8: round the corner)' : ''}` }, undefined, hp);
     };
     const cz = (q.z0 + q.z1) / 2, cx = (q.x0 + q.x1) / 2;
     if (cz < -Iw) { west(S); continue; }          // the 100 wall: the B6 side
@@ -939,16 +948,39 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
     const ze = cx > 0 ? gb.z_end.N : gb.z_end.S, zs = ze - gb.slope_len;
     const pw: R4 = [q.x0, q.z0, q.x1, Math.min(q.z1, zs)], ps: R4 = [q.x0, Math.max(q.z0, zs), q.x1, Math.min(q.z1, ze)], pe: R4 = [q.x0, Math.max(q.z0, ze), q.x1, q.z1];
     if (pw[3] > pw[1] + 1e-6) west(pw);
-    if (ps[3] > ps[1] + 1e-6) {
-      const oK: Opts = { ...oD, src: gb.src_slope };
-      const base = clipR(ps, [-(R + GB), -1e6, R + GB, 1e6]);
-      for (const piece of rectMinus(base, [inner])) { layer(rectMinus(piece, extHoles), q.top, extTop, oK); layer([piece], extTop, gb.east_top, oK, [zs, ze, gb.east_top]); }
-    }
-    // F-F: within the strip's inside 7" (inside the grade beam's D-D face) it starts where the wall's east face crosses the strip's face
-    const zeI = (cx > 0 ? gb.z_endI?.N : gb.z_endI?.S) ?? ze, inF = cx > 0 ? R - GB : -(R - GB);
-    if (pe[3] > pe[1] + 1e-6) {
-      const strip7: R4 = cx > 0 ? [pe[0], pe[1], Math.min(pe[2], inF), pe[3]] : [Math.max(pe[0], inF), pe[1], pe[2], pe[3]];
-      for (const r of rectMinus(pe, [[strip7[0], -1e6, strip7[2], Math.max(pe[1], zeI)]])) eastPart(r);
+    const WE = tower === 'B' ? wallEnd(Math.sign(cx)) : null;
+    if (WE) {
+      // v2.1.16 (the user): the pilaster wall carried on across the grade beam to the foundation's edge; the slope K from where it was
+      // to the wall's west face (its end follows the angled wall, not a square line), F-F from the wall's east face; under them the
+      // strip's fill as before (split at the old line), the wall between from the fill's top to the pilaster wall's top
+      const hW = westOfEnd(WE), hE = eastOfEnd(WE), zf = [WE.zE(q.x0), WE.zE(q.x1)];
+      const zWmax = Math.max(...zf), zEmin = Math.min(...zf) - WE.t * 2;
+      const oK: Opts = { ...oD, src: `${gb.src_slope}; to the pilaster wall carried across (the user, v2.1.16)` };
+      const psW: R4 = [q.x0, Math.max(q.z0, zs), q.x1, Math.min(q.z1, zWmax)];
+      if (ps[3] > ps[1] + 1e-6) for (const piece of rectMinus(clipR(ps, [-(R + GB), -1e6, R + GB, 1e6]), [inner])) layer(rectMinus(piece, extHoles), q.top, extTop, oK);
+      if (psW[3] > psW[1] + 1e-6) for (const piece of rectMinus(clipR(psW, [-(R + GB), -1e6, R + GB, 1e6]), [inner])) layer([piece], extTop, gb.east_top, oK, [zs, ze, gb.east_top], [hW]);
+      const peE: R4 = [q.x0, Math.max(q.z0, zEmin), q.x1, q.z1];
+      if (pe[3] > pe[1] + 1e-6) eastPart(peE, [hE], pe);
+      // the wall: between its faces, over the strip's width
+      const x0 = Math.max(q.x0, WE.x0), x1 = Math.min(q.x1, WE.x1);
+      if (x1 > x0 + 1e-6) {
+        let band: P2[] = [[x0, Math.max(q.z0, zEmin - 2)], [x1, Math.max(q.z0, zEmin - 2)], [x1, Math.min(q.z1, zWmax + 2)], [x0, Math.min(q.z1, zWmax + 2)]];   // (this strip piece's own length)
+        band = clip2(band, WE.n, WE.c0); band = clip2(band, [-hW[0][0], -hW[0][1]], -hW[1]);   // c0 - t <= n · p <= c0
+        if (band.length >= 3) prism(w, band, extTop, data.retwall!.top, { mat: WALLC, tag: 'arch:fdn:gradebeam:wall', texel: 1 / 2,
+          src: `${data.retwall!.src}; its end run carried on across the grade beam to the foundation's edge, from the strip's fill to El 246'-6" (the user, v2.1.16: to see where the slope and the encasements start and end)` });
+      }
+    } else {
+      if (ps[3] > ps[1] + 1e-6) {
+        const oK: Opts = { ...oD, src: gb.src_slope };
+        const base = clipR(ps, [-(R + GB), -1e6, R + GB, 1e6]);
+        for (const piece of rectMinus(base, [inner])) { layer(rectMinus(piece, extHoles), q.top, extTop, oK); layer([piece], extTop, gb.east_top, oK, [zs, ze, gb.east_top]); }
+      }
+      // F-F: within the strip's inside 7" (inside the grade beam's D-D face) it starts where the wall's east face crosses the strip's face
+      const zeI = (cx > 0 ? gb.z_endI?.N : gb.z_endI?.S) ?? ze, inF = cx > 0 ? R - GB : -(R - GB);
+      if (pe[3] > pe[1] + 1e-6) {
+        const strip7: R4 = cx > 0 ? [pe[0], pe[1], Math.min(pe[2], inF), pe[3]] : [Math.max(pe[0], inF), pe[1], pe[2], pe[3]];
+        for (const r of rectMinus(pe, [[strip7[0], -1e6, strip7[2], Math.max(pe[1], zeI)]])) eastPart(r);
+      }
     }
   }
   notes.push(`${TW}: the grade beam (8-AB4-2.3 D-D${gb ? '; the PATH side 2.4 F-F, 2.6 K' : ''}, architectural) in ${ng} pieces`);
@@ -1001,7 +1033,9 @@ interface PathFloor {
   tracks: { id: string; pts: number[][]; third: number; branch_of?: string; src: string }[];
   zones: { name: string; kind: string; poly: number[][]; src: string }[];
   piers: { col: string; poly: number[][]; src: string }[];
-  walls: { name: string; pts: number[][]; ext?: number[]; cols: string[]; piers: number; doors?: { c: number; w: number; h: number; src: string }[]; src: string }[];
+  walls: { name: string; pts: number[][]; ext?: number[]; t?: number; cols: string[]; piers: number; doors?: { c: number; w: number; h: number; src: string }[]; src: string }[];
+  /** v2.1.16: the vestibule in the corner by Stair K-7 (A-B-19): its floor beyond the upstand's face, where the upstand gives way */
+  vest?: { floor: number[][]; clear: number[][]; src: string };
   wall: { t: number; conc_top: number; block_top: number; top: number; pier_w: number; pier_d: number; pier_sp: number; fp: number; base: number; src: string; src_col: string };
   nic: { top: number; ledge_t: number; ledge_w: number; src: string };
   cases: { fp: number; base: number; bases: Record<string, number>; src: string };
@@ -1064,6 +1098,22 @@ function pierPoly(p: PathFloor['piers'][number]): P2[] {
 }
 /** where the tracks (and 248's pier) cross the perimeter (Tower B's 200 and 400 rows, Tower A's frame +-x): z ranges, per side, in
  *  which the grade beam's upstand is left out and the ballast runs on over the beam to the strip's outer edge */
+/**
+ * v2.1.16 (the user): Tower B's pilaster wall's end runs carried on across the grade beam to the foundation's edge.  Per side (+1 the
+ * 400's / N, -1 the 200's / S in this frame): its east face's line (n · p = c0, n toward the PATH side), its thickness, its z on the
+ * face at x, and the x range it is carried over (from its end on the grade beam's inside face to the grade beam's outer face).
+ */
+function wallEnd(sd: number): { n: P2; c0: number; t: number; zE: (x: number) => number; x0: number; x1: number; a: P2 } | null {
+  const rw = dataB.retwall; if (!rw) return null;
+  const E = rw.east as [number, number][], [p, q] = sd > 0 ? [E[E.length - 2], E[E.length - 1]] : [E[0], E[1]];
+  const L = Math.hypot(q[0] - p[0], q[1] - p[1]), n: P2 = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L];
+  const a = sd > 0 ? q : p, R = dataB.ref, xo = sd * (R + GB);
+  return { n, c0: n[0] * p[0] + n[1] * p[1], t: rw.t, a, zE: (x: number) => p[1] + ((q[1] - p[1]) * (x - p[0])) / (q[0] - p[0]), x0: Math.min(a[0], xo), x1: Math.max(a[0], xo) };
+}
+/** the half-planes east of the carried wall's east face, west of its west face (clip2's form: n · p <= c kept) */
+const eastOfEnd = (W: NonNullable<ReturnType<typeof wallEnd>>): [P2, number] => [[-W.n[0], -W.n[1]], -W.c0];
+const westOfEnd = (W: NonNullable<ReturnType<typeof wallEnd>>): [P2, number] => [W.n, W.c0 - W.t / Math.hypot(W.n[0], W.n[1])];
+
 let CORRIDORS: R4[] | null = null;
 function pathCorridors(): R4[] {
   if (CORRIDORS) return CORRIDORS;
@@ -1082,9 +1132,38 @@ function pathCorridors(): R4[] {
   for (const sd of [-1, 1]) {
     const L = iv[sd].sort((a, b) => a[0] - b[0]), m: [number, number][] = [];
     for (const r of L) { if (m.length && r[0] <= m[m.length - 1][1]) m[m.length - 1][1] = Math.max(m[m.length - 1][1], r[1]); else m.push([...r]); }
+    // v2.1.16: the corridor nearest the pilaster wall's end (track 5's) runs on to the carried wall (the user: the ramp and the wall at
+    // track 5's ends; the ballast against the wall); clipped to the wall's east face where it is used
+    const W = wallEnd(sd);
+    if (W && m.length) {
+      const zs = [W.zE(sd * Ru), W.zE(sd * O)], zlo = Math.min(...zs), zhi = Math.max(...zs);
+      for (const r of m) if (r[0] < zhi + 15 && r[1] > zlo) r[0] = Math.min(r[0], zlo - 1);
+    }
     for (const [z0, z1] of m) out.push(q3(sd > 0 ? [Ru, z0, O, z1] : [-O, z0, -Ru, z1]));
   }
   return (CORRIDORS = out);
+}
+
+/**
+ * v2.1.16 (the user: the curbs between the tracks "surely did not extend that far past the column"): between two corridors on one
+ * side the grade beam's upstand is only a block round each column (its base plate + 3"), the rest ballast over the grade beam.
+ * fill: those gaps less the blocks (ballast); blocks: the upstand kept.
+ */
+let CURBS: { fill: R4[]; blocks: R4[] } | null = null;
+function pathCurbs(): { fill: R4[]; blocks: R4[] } {
+  if (CURBS) return CURBS;
+  const R = dataB.ref, H = dataB.half, u = dataB.gradebeam!.up_half, Ru = R - u, O = R + H, cor = pathCorridors(), fill: R4[] = [], blocks: R4[] = [];
+  for (const sd of [-1, 1]) {
+    const C = cor.filter(r => Math.sign(r[0] + r[2]) === sd).sort((a, b) => a[1] - b[1]);
+    for (let i = 0; i + 1 < C.length; i++) {
+      const g: R4 = sd > 0 ? [Ru, C[i][3], O, C[i + 1][1]] : [-O, C[i][3], -Ru, C[i + 1][1]];
+      if (g[3] <= g[1] + 1e-6) continue;
+      const bl = dataB.plates.filter(p => p.kind === 'exterior' && Math.abs(p.x - sd * R) < 2 && p.z > g[1] && p.z < g[3])
+        .map(p => [sd > 0 ? R - u : -R - u, Math.max(g[1], p.z - p.sz / 2 - 0.25), sd > 0 ? R + u : -R + u, Math.min(g[3], p.z + p.sz / 2 + 0.25)] as R4);
+      blocks.push(...bl); fill.push(...rectMinus(g, bl));
+    }
+  }
+  return (CURBS = { fill, blocks });
 }
 
 /** a plan polygon contains a point (even-odd) */
@@ -1176,7 +1255,8 @@ export function buildPathFloor(w0: World): { notes: string[] } {
   // (v2.1.15, the user: once the wall turns to block it stays block to the slab's underside: no concrete cap)
   const layers = (e0: number): [number, number, string][] => [[e0, WL.conc_top, 'concrete'], [WL.conc_top, WL.top, 'cmu']];
   for (const wd of F.walls) {
-    const P = wd.pts.map(p => [p[0], p[1]] as P2), L = offsetLine(P, -WL.t / 2), Rr = offsetLine(P, WL.t / 2);
+    const tw = wd.t ?? WL.t;   // (v2.1.16: Stair K-7's 6" and the vestibule's 4" walls, A-B-19)
+    const P = wd.pts.map(p => [p[0], p[1]] as P2), L = offsetLine(P, -tw / 2), Rr = offsetLine(P, tw / 2);
     const sAt: number[] = [0]; for (let i = 1; i < P.length; i++) sAt.push(sAt[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const doors = wd.doors ?? [];
     for (let i = 0; i + 1 < P.length; i++) {
@@ -1197,7 +1277,7 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     }
     // over the grade beam's upstand (El 246) on to the perimeter column line
     if (wd.ext) {
-      const a = P[P.length - 1], b: P2 = [wd.ext[0], wd.ext[1]], ln = Math.hypot(b[0] - a[0], b[1] - a[1]), n: P2 = [-(b[1] - a[1]) / ln, (b[0] - a[0]) / ln], h = WL.t / 2;
+      const a = P[P.length - 1], b: P2 = [wd.ext[0], wd.ext[1]], ln = Math.hypot(b[0] - a[0], b[1] - a[1]), n: P2 = [-(b[1] - a[1]) / ln, (b[0] - a[0]) / ln], h = tw / 2;
       const q: P2[] = [[a[0] - n[0] * h, a[1] - n[1] * h], [b[0] - n[0] * h, b[1] - n[1] * h], [b[0] + n[0] * h, b[1] + n[1] * h], [a[0] + n[0] * h, a[1] + n[1] * h]];
       for (const [e0, e1, m] of layers(data.gradebeam!.up_top)) wallPieces.push({ poly: q, e0, e1, what: m, name: `${wd.name}, over the grade beam's upstand to the column line` });
     }
@@ -1266,8 +1346,19 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     perim.set(m[1], [Math.min(r[0], CZP - b.max[2]), Math.min(r[1], b.min[0] - CXP), Math.max(r[2], CZP - b.min[2]), Math.max(r[3], b.max[0] - CXP)]);
   }
   const colHoles = [...perim.values()].map(q3);
-  for (const r of pathCorridors()) for (const q of rectMinus(r, colHoles.filter(p => p[2] > r[0] && p[0] < r[2] && p[3] > r[1] && p[1] < r[3])))
-    put([[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]], data.gradebeam!.east_top, BT, { ...oB, src: `${oB.src}; over the grade beam where the tracks cross the perimeter (its upstand left out there)` });
+  // (v2.1.16: and between the tracks round the columns' blocks (the curbs cut back), against the carried pilaster wall)
+  for (const r of [...pathCorridors(), ...pathCurbs().fill]) for (const q of rectMinus(r, colHoles.filter(p => p[2] > r[0] && p[0] < r[2] && p[3] > r[1] && p[1] < r[3]))) {
+    let poly: P2[] = [[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]]];
+    const W = wallEnd(Math.sign(q[0] + q[2]));
+    if (W) { const [nn, cc] = eastOfEnd(W); poly = clip2(poly, nn, cc); if (poly.length < 3) continue; }
+    put(poly, data.gradebeam!.east_top, BT, { ...oB, src: `${oB.src}; over the grade beam where the tracks cross the perimeter (its upstand left out there, the user)` });
+  }
+  // the vestibule by Stair K-7 in the tower's corner (A-B-19, v2.1.16): gravel and the 6" floor over the grade beam
+  for (const r of F.vest?.floor ?? []) {
+    const poly: P2[] = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]];
+    put(poly, data.gradebeam!.east_top, FT - F.floor_t, oBu);
+    put(poly, FT - F.floor_t, FT, { mat: SLAB, tag: 'arch:path:floor', texel: 1, src: `${F.source}: ${F.vest!.src}; 6" of concrete on gravel, El 245'-0"` });
+  }
   notes.push(`Tower B PATH side: filter stone ${nst}, ballast ${nb}, concrete floor ${nf} pieces (${F.zones.map(z => z.name).join(', ')})`);
 
   // ---------------------------------------------------------------- the tracks

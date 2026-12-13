@@ -25,7 +25,7 @@ import { settings, onSettings, changed as changedSettings, SHADOWS } from './ui/
 import { CachedCSMShadowNode } from './render/csm_cached';
 import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, type BenchRow } from './ui/diag';
 import { setSunDrawn } from './light/engine_shared';
-import type { Layer } from './world/layers';
+import { layerOf, type Layer } from './world/layers';
 
 const Q = new URLSearchParams(location.search);
 const loadEl = document.getElementById('load')!, barEl = loadEl.querySelector('i') as HTMLElement, msgEl = loadEl.querySelector('.s') as HTMLElement;
@@ -158,7 +158,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   lap(!texNow ? 'textures (kept)' : app.lib.hits ? `textures (${app.lib.hits} cached)` : 'textures'); say(0.55, `building the world: ${name}`);
   await new Promise(r => setTimeout(r, 0));
   let world: World; let doors: Door[] = [];
-  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite({ hide: hiddenLayers() }); world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report)); }
+  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite({ hide: new Set() }); /* v2.1.16: every layer built; a hidden one is switched off in place */ world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report)); }
   app.world = world; app.doors = doors; app.sceneName = name; lap('world');
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));
@@ -199,7 +199,8 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   app.player = new Player(world, app.cam);
   if (was) { app.player.p = was.p; app.player.yaw = was.yaw; app.player.pitch = was.pitch; app.player.god = was.god; }
   app.expTarget = world.exposure; app.lib.exposure.value = world.exposure;
-  app.builtWith = { lightTexel: settings.lightTexel, texSize: settings.texSize, layers: layersKey(app) };
+  app.builtWith = { lightTexel: settings.lightTexel, texSize: settings.texSize, layers: '' };
+  await softLayers(app);
   say(0.92, 'compiling shaders');
   app.player.update(0, app.input);
   syncSun(app);
@@ -244,13 +245,23 @@ function hiddenLayers(): Set<Layer> {
   const q = (Q.get('hide') ?? '').split(',');   // ?hide=architectural (QA's views of the structure alone)
   return new Set((Object.keys(settings.visible) as Layer[]).filter(l => l !== 'structural' && (!settings.visible[l] || q.includes(l))));
 }
+/** v2.1.16: the hidden layers switched off in place (meshes, collision, light) */
+async function softLayers(app: App) {
+  const w = app.world; if (!w) return;
+  const hid = app.sceneName === 'site' ? hiddenLayers() : new Set<Layer>(), key = layersKey(app);
+  if (app.builtWith) app.builtWith.layers = key;
+  const off = (s: { tag: string }) => hid.has(layerOf(s.tag));
+  app.player?.setSkip(hid.size ? off : null);
+  applyLayers(app);
+  await app.light?.setHidden(id => off(w.solids[id]));
+}
 function layersKey(app: App): string { return [...hiddenLayers()].filter(l => app.sceneName === 'site' && (app.layersPresent?.has(l) ?? false)).sort().join(','); }
 function pendingReload(app: App): string[] | null {
   if (!app.world || !app.builtWith) return null;
   const p: string[] = [];
   if (app.builtWith.lightTexel !== settings.lightTexel) p.push('light detail');
   if (app.builtWith.texSize !== settings.texSize) p.push('texture quality');
-  if (app.builtWith.layers !== layersKey(app)) p.push('layers');
+  // (v2.1.16: layers switch in place: no reload)
   return p;
 }
 /** Apply: reload the loaded level in place (the page and the engines stay), keeping the view */
@@ -381,8 +392,9 @@ function applySettings(app: App) {
   if (!Q.has('fixedexp')) app.autoExp = settings.autoExposure;
   app.expBias = settings.exposureBias;
   applyLayers(app); applyUi(app); settingsStamp++;
-  // a layer shown or hidden: the level is rebuilt without it (its light and collision go with it), keeping the view
-  if (app.world && !app.loading && app.builtWith && app.builtWith.layers !== layersKey(app)) { void reloadLevel(app); return; }
+  // a layer shown or hidden (v2.1.16, the user: no full restart): its meshes hidden, the body passes its solids, the light engine
+  // stops tracing against them and starts the light over; nothing rebuilt, no shaders compiled
+  if (app.world && !app.loading && app.builtWith && app.builtWith.layers !== layersKey(app)) void softLayers(app);
   // the sun's shadows change live; switching them off or on moves the sun between the renderer and the lightmap: a level reload
   if (app.world && !app.loading && shadowLevel() !== app.shadowsAt) {
     if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app);

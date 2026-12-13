@@ -18,7 +18,7 @@ const FOOT: [number, number][] = [[0, 0], ...[0.4, 0.8].flatMap(r => Array.from(
 export class Player {
   p: V3 = [0, 0, 0]; vy = 0; yaw = 0; pitch = 0; god = false; grounded = false; crouch = 0;
   /** the body's height now (it follows the crouch); the free height over the feet at the last step */
-  private h = HEIGHT; private r = R; private headroom = Infinity;
+  private h = HEIGHT; private r = R; private headroom = Infinity; private bobA = 0; private bobPh = 0;
   private grid = new Map<number, number[]>(); private cell = 16;
   constructor(private world: World, readonly cam: THREE.PerspectiveCamera) {
     const s = world.spawn; this.p = [s.p[0], s.p[1] - EYE, s.p[2]]; this.yaw = s.yaw; this.pitch = s.pitch;
@@ -33,6 +33,9 @@ export class Player {
   }
   private dyn: Solid[] | null = null;
   private nearAt = '';
+  /** v2.1.16: the solids of the layers switched off (they stay in the world; the body passes them while hidden) */
+  private skipFn: ((s: Solid) => boolean) | null = null;
+  setSkip(f: ((s: Solid) => boolean) | null) { this.skipFn = f; this.nearAt = ''; }
   private near(x: number, z: number, out: Solid[]) {
     // v2.0.40: the list is kept while the body stays in the same 1-ft square (the 2-ft margin covers it); moving solids each time
     const key = `${Math.floor(x)},${Math.floor(z)}`;
@@ -42,7 +45,7 @@ export class Player {
     out.length = 0; const seen = new Set<number>();
     for (let gx = Math.floor((x - 2.5) / this.cell); gx <= Math.floor((x + 2.5) / this.cell); gx++)
       for (let gz = Math.floor((z - 2.5) / this.cell); gz <= Math.floor((z + 2.5) / this.cell); gz++) {
-        const l = this.grid.get(gx * 73856093 ^ gz * 19349663); if (l) for (const id of l) if (!seen.has(id)) { seen.add(id); out.push(this.world.solids[id]); }
+        const l = this.grid.get(gx * 73856093 ^ gz * 19349663); if (l) for (const id of l) if (!seen.has(id)) { seen.add(id); const so = this.world.solids[id]; if (!this.skipFn || !this.skipFn(so)) out.push(so); }
       }
     // within reach of the square only (the grid cells are 16 ft)
     let k = 0;
@@ -73,11 +76,18 @@ export class Player {
       this.p[0] += (fx * f + rx * r) * sp * dt; this.p[2] += (fz * f + rz * r) * sp * dt; this.p[1] += up * sp * dt;
     } else {
       const sp = crouching ? 2.2 : sprint ? 11 : 4.6;
-      const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
+      const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, x0 = this.p[0], z0 = this.p[2];
       for (let i = 0; i < n; i++) this.step(h, (fx * f + rx * r) * sp, (fz * f + rz * r) * sp, k.has('Space'));
+      // v2.1.16 (the user: very slight view bobbing, its intensity a setting): the head rises once a step (a step ~2 1/2 ft, half a
+      // stride) and sways once a stride, with the speed over the ground actually covered; at 100% 0.08 ft up and down, 0.04 ft aside
+      const v = dt > 0 ? Math.hypot(this.p[0] - x0, this.p[2] - z0) / dt : 0, onGround = Math.abs(this.vy) < 0.5;
+      this.bobA += ((onGround ? Math.min(1.3, v / 4.6) : 0) - this.bobA) * Math.min(1, dt * 8);
+      this.bobPh = (this.bobPh + v * dt * (Math.PI / 2.5)) % (Math.PI * 2);
     }
     const eye = this.god ? EYE : EYE_CROUCH + (EYE - EYE_CROUCH) * (this.h - HEIGHT_CROUCH) / (HEIGHT - HEIGHT_CROUCH);
-    this.cam.position.set(this.p[0], this.p[1] + eye, this.p[2]);
+    const I = this.god ? 0 : (settings.viewBob ?? 0.5) * this.bobA;
+    const by = -0.08 * I * (0.5 - 0.5 * Math.cos(2 * this.bobPh)), bx = 0.04 * I * Math.sin(this.bobPh);
+    this.cam.position.set(this.p[0] + rx * bx, this.p[1] + eye + by, this.p[2] + rz * bx);
     this.cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
   }
 

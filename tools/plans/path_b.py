@@ -91,14 +91,18 @@ area4 = [[-51.0, 25.58], [66.083, 25.58], *W((4480, 1490), (4650, 1520)), [R - 1
          [R - 1.583, 40.53], [80.0, 48.5], [59.083, 56.583], [26.083, 65.083], [10.0, 67.583], [-51.0, 67.583]]
 crawl = [*W((2512, 1625)), [10.0, 93.92], [26.083, 94.083], *W((3912, 2174), (4100, 2200), (4300, 2205), (4450, 2210)),
          [R - 1.583, 78.7], [R - 1.583, R - 1.583], [-61.0, R - 1.583], [-61.0, 86.2]]
-k7 = [[-(R - 1.583), 93.66], [-79.93, 93.66], [-79.0, R - 1.583], [-(R - 1.583), R - 1.583]]
+# v2.1.16: Stair K-7 and its vestibule from A-B-19 rev. 12 (the user's sheet; plan at El 245'-0"), registered on 354 / 357 / 359 and
+# 403 / 401 (23.5 px / ft down the sheet, 23.9 across): the stair room along the 300 wall, its 6" west wall's inner face 94.03 (11'-0 3/4"
+# clear to the vestibule's outer wall), its north end wall at -79.6, the west wall down to the 400 wall's columns; the vestibule in the
+# corner past 359 / 401, its 4" walls off 401's face, along the 400 wall's outer line and the 300 side (open between -101.1 and 359)
+k7 = [[-(R - 1.583), 94.03], [-79.85, 94.03], [-79.85, R - 1.583], [-(R - 1.583), R - 1.583]]
 zones = [
     dict(name='Unassigned Area #4', kind='floor', poly=area4,
          src='A-P-87: "Unassigned Area #4, fin. fl. El 245\'-0"", "conc. floor"; A-K-21 "concrete surface" (the user: dustproof concrete, El 245\'-0"); between the 900 and 1200 rows\' walls and its west wall 4\'-8" west of 902 (A-P-87), to the 200 row'),
     dict(name='Unoccupied Area #6', kind='floor', poly=crawl,
          src='A-B-9 / A-P-87: the El 250\'-0" platform level\'s slab ("Unassigned Area #10 fin. fl. El 250\'-0"", "Corridor top of slab 250\'-0"") over it, its edge the concrete block wall from the corner by 1301 through 1405 / 1406 / 1407 to the 200 row ("Conc. bl. wall continues below El 250\'-0""); the crawl space\'s slab at El 245\'-0" (the user)'),
     dict(name='Vestibule and Stair K-7', kind='floor', poly=k7,
-         src='A-B-8: "Vest. El 245\'-0"", Stair K-7 (A-P-87 / A-B-8, plan details on A-B-19, not in hand): the floor slab only (the user)'),
+         src='A-B-19 rev. 12 (plan at El 245\'-0", "Vest. El 245\'-0""): Stair K-7 and its vestibule, the floor slab (the stair itself held with the architecture: the user)'),
 ]
 
 # ---------------------------------------------------------------- the piers round the free-standing columns between the tracks
@@ -133,13 +137,16 @@ walls = [
     dict(name='El 250 area west', pts=[[-61.3, 86.34], [-61.3, Ru]], ext=[-61.3, R], cols=[], piers=0,
          doors=[dict(c=91.3, w=2.0, h=4.0, src='A-P-87: "Access door below" (into the crawl space under the El 250 slab), 2\'-0" x 4\'-0" ASSUMED (crouched only, as the elevator pit\'s)')],
          src='A-P-87 / A-B-9: the El 250 area\'s west wall (by 348) under the slab'),
-    dict(name='Stair K-7 north', pts=[[-100.333, 93.66], [-78.867, 93.66]], cols=[], piers=0,
-         src='A-P-87 / A-B-8: Stair K-7\'s enclosure (plans and details on A-B-19, not in hand), its north wall; the scan is skewed here, the walls taken square to the tower'),
-    dict(name='Stair K-7 west', pts=[[-100.0, 93.993], [-100.0, Ru]], ext=[-100.0, R], cols=[], piers=0,
-         doors=[dict(c=100.4, w=3.0, h=7.0, src='A-P-87 / A-B-8: the door from the vestibule into Stair K-7 (its swing drawn), 3\'-0" x 7\'-0" ASSUMED')],
-         src='A-P-87 / A-B-8: Stair K-7\'s west wall, the vestibule (El 245\'-0") beyond it'),
-    dict(name='Stair K-7 east', pts=[[-79.2, 93.993], [-79.2, Ru]], ext=[-79.2, R], cols=[], piers=0,
-         src='A-P-87 / A-B-8: Stair K-7\'s east wall'),
+    dict(name='Stair K-7 west', pts=[[-Ru, 93.745], [-79.595, 93.745]], t=0.5, cols=[], piers=0,
+         src='A-B-19 rev. 12, plan at El 245\'-0": Stair K-7\'s 6" west wall, 11\'-0 3/4" clear of the vestibule\'s outer wall, from its north end to the 400 wall\'s columns'),
+    dict(name='Stair K-7 north', pts=[[-79.595, 93.495], [-79.595, Ru]], ext=[-79.595, R], t=0.5, cols=[], piers=0,
+         src='A-B-19 rev. 12: Stair K-7\'s 6" north end wall, to the 300 wall\'s columns'),
+    dict(name='Vestibule by 401', pts=[[-Ru, 98.09], [-104.95, 98.09]], t=1 / 3, cols=[], piers=0,
+         src='A-B-19 rev. 12: the vestibule\'s wall off 401\'s face (4" ASSUMED from the drawn lines)'),
+    dict(name='Vestibule outer (400)', pts=[[-104.95, 97.92], [-104.95, 105.27]], t=1 / 3, cols=[], piers=0,
+         src='A-B-19 rev. 12: the vestibule\'s outer wall on the 400 wall\'s outer line (4" ASSUMED)'),
+    dict(name='Vestibule outer (300)', pts=[[-104.95, 105.27], [-101.1, 105.27]], t=1 / 3, cols=[], piers=0,
+         src='A-B-19 rev. 12: the vestibule\'s outer wall on the 300 side, to "207\'-4"" (4" ASSUMED); open from there to 359'),
 ]
 wall = dict(t=8 / 12, conc_top=249.5, block_top=260 + 5.375 / 12, top=262.75, pier_w=16 / 12, pier_d=8 / 12, pier_sp=10.5, fp=3 / 12, base=6 / 12,
             src='A-P-87 "Conc. core & block pilaster (typical)"; A-B-8 plan @ concrete pilaster and section (8-AB4-6.2, 6.5): 8" wall, pilasters 1\'-4" x 8", block coursing to El 260\'-5 3/8", concrete cap to the slab\'s underside El 262\'-9"; the concrete wall below to El 249\'-6" ASSUMED (the user)',
@@ -158,6 +165,9 @@ out = dict(
     guard=dict(r_max=250.0, off=0.383, src='restraining rail inside the inner rail of curves sharper than 250 ft (ASSUMED: the user\'s photo), 1 7/8" flangeway'),
     pier_top=249.5,
     tracks=tracks, zones=zones, piers=piers, walls=walls, wall=wall,
+    # v2.1.16: the vestibule in the tower's corner (A-B-19): its floor beyond the upstand's inner face, and where the upstand gives way
+    vest=dict(floor=[[-104.783, 98.257, -Ru, 105.103], [-Ru, Ru, -97.95, 105.103]], clear=[[-105.3, 97.92, -102.0, 105.3], [-102.2, 102.0, -97.95, 105.3]],
+              src='A-B-19 rev. 12: the vestibule (El 245\'-0") in the corner past 359 / 401; the grade beam\'s upstand ends at the last columns (the user)'),
     nic=dict(top=253.0, ledge_t=0.5, ledge_w=14 / 12,
              src='A-P-87: along the 800 row "Conc. bl. wall (N.I.C.)" and "Conc. ledge at El 253\'-0"": 8" block on the pilaster wall (El 246\'-6") to the ledge, the ledge 6" x 1\'-2" beyond the wall\'s face toward track 5 (ASSUMED from the scale); the FE 50 pit\'s wall (to El 253) takes its place along the pit'),
     cases=dict(fp=3 / 12, base=6 / 12, bases={'1001': 249.0, '1008': 258.5},

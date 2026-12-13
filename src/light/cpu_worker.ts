@@ -11,8 +11,13 @@ self.onmessage = (ev: MessageEvent) => {
     const T = (d.texFace as Uint32Array).length;
     K = new CpuKernel(d.uni as Uni, d.su, d.dyn, d.texFace, new Float32Array(T * 4), new Float32Array(T * 4), new Float32Array(T * 4), new Float32Array(T * 4));
     for (let t = t0; t < t1; t++) K.validate(t);
-    const flags = K.texFace.slice(t0, t1);
-    post({ kind: 'valid', flags }, [flags.buffer]);
+    const flags = K.texFace.slice(t0, t1), nb = K.texNb.slice(t0, t1);   // (v2.1.16: and each texel's reach, for the resolve)
+    post({ kind: 'valid', flags, nb }, [flags.buffer, nb.buffer]);
+  } else if (d.kind === 'hide' && K) {   // v2.1.16: a layer shown or hidden: the solids' flags, then this range validated again
+    K.su.set(d.flags as Uint32Array, d.a0 as number);
+    for (let t = t0; t < t1; t++) { K.validate(t); K.acc.fill(0, t * 4, t * 4 + 4); K.dacc.fill(0, t * 4, t * 4 + 4); K.iacc.fill(0, t * 4, t * 4 + 4); }
+    const flags = K.texFace.slice(t0, t1), nb = K.texNb.slice(t0, t1);
+    post({ kind: 'valid', flags, nb }, [flags.buffer, nb.buffer]);
   } else if (d.kind === 'texFace' && K) {
     K.texFace.set(d.texFace);
   } else if (d.kind === 'step' && K) {

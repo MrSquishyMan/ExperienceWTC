@@ -83,6 +83,7 @@ const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:path:slab250/, /^(arch:path:wall|col:|towerB:(wall|corner)|fdn:)/, 'the El 250 slab borne on the walls, round the columns and the perimeter steel (v2.1.11)'],
   [/^arch:path:wall/, /^(arch:path:wall|arch:fdn:(enc|pier|gradebeam)|col:|fdn:(plate|grillage|anchor)|towerB:(wall|corner))/, 'the PATH side\'s walls, their columns\' bases and fireproofing, round the steel (the posts\' base angles, the perimeter\'s girders at the top) and the encasements (v2.1.10)'],
   [/^arch:path:(ballast|floor)/, /^col:/, 'the PATH side\'s fill and floor round the perimeter columns\' inner plates (v2.1.9)'],
+  [/^arch:path:ballast/, /^towerB:wall/, 'the braces\' feet (El 240\'-8") in the ballast between the tracks, where the curbs were cut back (v2.1.16)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
 for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildSite().world]] as [string, World][]) {
@@ -219,7 +220,7 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
           const A = q.poly[e], B = q.poly[(e + 1) % q.poly.length], ed: V3 = [B[0] - A[0], B[1] - A[1], B[2] - A[2]];
           const o: V3 = [ed[1] * q.n[2] - ed[2] * q.n[1], ed[2] * q.n[0] - ed[0] * q.n[2], ed[0] * q.n[1] - ed[1] * q.n[0]];   // outward in the plane
           const l = Math.hypot(...o);
-          poly = clipPoly(poly, [o[0] / l, o[1] / l, o[2] / l, (o[0] * A[0] + o[1] * A[1] + o[2] * A[2]) / l - 1e-4]);
+          poly = clipPoly(poly, [o[0] / l, o[1] / l, o[2] / l, (o[0] * A[0] + o[1] * A[1] + o[2] * A[2]) / l - 5e-4]);   // (v2.1.16: 0.006": faces meeting along a line, float slivers, are no z-fight)
         }
         if (poly.length >= 3 && polyArea(poly) > 1e-5) {
           n++; if (!first) first = `${p.tag} / ${q.tag}`;

@@ -343,7 +343,7 @@ for r in A['rock']:
 # of where the pilaster wall meets the wall
 GRADEBEAM = dict(east_top=243.5, up_half=fi("1'-7\""), up_top=246.0, slope_len=10.0, z_end={'N': east[-1][1], 'S': east[0][1]}, z_endI={'N': round(z_at(east, I), 4), 'S': round(z_at(east, -I), 4)},
                  # A-B-8: the upstand wraps the SE corner (the vestibule's, El 245), stops short of the NE one at 259 / 301
-                 corners={'SE': 'wrap', 'NE': 'open'},
+                 corners={'SE': 'open', 'NE': 'open'},   # (v2.1.16, the user: at Stair K-7's corner it ended at the last perimeter column; A-B-19: the vestibule fills the corner)
                  src_east='8-AB4-2.4 section F-F (the PATH side): the grade beam, top El 243\'-6", against the rock, an upstand 1\'-7" each side of the steel to El 246\'-0"',
                  src_slope='8-AB4-2.6 sections K1 - K3 (transition between K1-K1 and D-D): its top sloping from El 243\'-6" to 242\'-0" over 10\'-0" (ASSUMED; "see plan")')
 print(len(PIPEPOSTS), 'pipe posts;', len(ROCK), 'rock anchors')

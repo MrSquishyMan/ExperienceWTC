@@ -16,7 +16,9 @@ export class CpuKernel {
   readonly df: Float32Array;
   readonly du: Uint32Array;
   constructor(public U: Uni, readonly su: Uint32Array, readonly dyn: Float32Array, readonly texFace: Uint32Array,
-    readonly acc: Float32Array, readonly dacc: Float32Array, public irr: Float32Array, readonly iacc: Float32Array) {
+    readonly acc: Float32Array, readonly dacc: Float32Array, public irr: Float32Array, readonly iacc: Float32Array,
+    /** v2.1.16: per chart texel, its unobstructed reach over its surface (+u, -u, +v, -v; 3 bits each), as the GPU's texNb */
+    readonly texNb: Uint32Array = new Uint32Array(texFace.length)) {
     this.f = new Float32Array(su.buffer, su.byteOffset, su.length);
     this.df = dyn; this.du = new Uint32Array(dyn.buffer, dyn.byteOffset, dyn.length);
   }
@@ -91,7 +93,7 @@ export class CpuKernel {
       const a = u[b + 3], cnt = u[b + 7];
       if (cnt > 0) {
         for (let k = 0; k < cnt; k++) {
-          const si = u[U.primW + a + k]; this.solid(si, S);
+          const si = u[U.primW + a + k]; this.solid(si, S); if (((S[16] as number) & 3) === 0) continue;   // (v2.1.16: hidden layer)
           const t = this.boxHit(S, ox, oy, oz, dx, dy, dz, H.t);
           if (t < H.t) { H.t = t; H.id = si; H.face = this.bf; H.dyn = false; }
         }
@@ -344,6 +346,26 @@ export class CpuKernel {
     let code = 0, ok = out();
     if (!ok && X.chart && Math.min(X.cw, X.ch) <= 2) for (let c = 1; c < 8 && !ok; c++) { X = this.texel(t, c); if (out()) { ok = true; code = c; } }
     this.texFace[t] = ((this.texFace[t] & 0x0fffffff) | (code << 28) | (ok ? 0 : 0x80000000)) >>> 0;
+    let nb = 0;
+    if (X.chart && ok) {   // (as the GPU's validate)
+      const p0 = [X.p[0] + X.n[0] * e, X.p[1] + X.n[1] * e, X.p[2] + X.n[2] * e];
+      const iu = X.iu, iv = X.iv, cw = X.cw, ch = X.ch, c0 = this.texel(t, 0), p00 = [c0.p[0], c0.p[1], c0.p[2]];
+      const at = (q: number) => { const Y = this.texel(q, 0); return [Y.p[0], Y.p[1], Y.p[2]]; };
+      const diff = (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const su = iu + 1 < cw ? diff(at(t + 1), p00) : iu > 0 ? diff(p00, at(t - 1)) : [0, 0, 0];
+      const sv = iv + 1 < ch ? diff(at(t + cw), p00) : iv > 0 ? diff(p00, at(t - cw)) : [0, 0, 0];
+      const room = [cw - 1 - iu, iu, ch - 1 - iv, iv];
+      for (let k = 0; k < 4; k++) {
+        const b = k < 2 ? su : sv, sg = k & 1 ? -1 : 1, L = Math.hypot(b[0], b[1], b[2]), n = Math.min(room[k], 4);
+        let r = 0;
+        if (L > 1e-6 && n > 0) {
+          const H = this.closest(p0[0], p0[1], p0[2], (sg * b[0]) / L, (sg * b[1]) / L, (sg * b[2]) / L, L * n + 1e-4);
+          r = H.id === NOF ? n : Math.min(n, Math.floor(H.t / L + 1e-3));
+        }
+        nb |= r << (3 * k);
+      }
+    }
+    this.texNb[t] = nb;
     return ok;
   }
   inside(q: number[]): boolean {
@@ -375,23 +397,42 @@ export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Ar
   const E = [0, 0, 0];
   for (let t = t0; t < t1; t++) {
     const X = K.texel(t); E[0] = E[1] = E[2] = 0; let valid = X.ok ? 1 : 0, S = 0;
-    if (X.chart) {
-      let b0 = 0, b1 = 0, b2 = 0, bw = 0, d0 = 0, d1 = 0, d2 = 0, dw = 0, sn = 0;
-      // as the GPU resolve (v2.0.32): taps spread while the texel has few samples, stopped at changes beyond the expected noise
-      const tb = t * 4, nT = Math.max(acc[tb + 3], 1), R = X.ok ? Math.max(2, Math.min(4, Math.ceil(6 / Math.sqrt(nT)))) : 3, s2 = 2 * (0.6 * R) ** 2;
-      const lt = (0.2126 * ia[tb] + 0.7152 * ia[tb + 1] + 0.0722 * ia[tb + 2]) / nT, sg = 1.5 / Math.sqrt(nT);
+    if (X.chart && X.ok) {
+      // as the GPU resolve: taps spread while the texel has few samples, stopped at changes beyond the expected noise (v2.0.32), and
+      // only within the texel's unobstructed reach (v2.1.16)
+      let b0 = 0, b1 = 0, b2 = 0, bw = 0;
+      const tb = t * 4, nT = Math.max(acc[tb + 3], 1), R = Math.max(2, Math.min(4, Math.ceil(6 / Math.sqrt(nT)))), s2 = 2 * (0.6 * R) ** 2;
+      const lt = (0.2126 * ia[tb] + 0.7152 * ia[tb + 1] + 0.0722 * ia[tb + 2]) / nT, sg = 1.5 / Math.sqrt(nT), nb = K.texNb[t];
+      const rpu = nb & 7, rmu = (nb >> 3) & 7, rpv = (nb >> 6) & 7, rmv = (nb >> 9) & 7;
       for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+        if (dx > rpu || -dx > rmu || dy > rpv || -dy > rmv) continue;
         const u = X.iu + dx, v = X.iv + dy; if (u < 0 || v < 0 || u >= X.cw || v >= X.ch) continue;
         const q = t + dy * X.cw + dx; if (tf[q] >>> 31) continue;
-        const r2 = dx * dx + dy * dy, qb = q * 4, ni = Math.max(acc[qb + 3], 1);
-        let w = Math.exp(-r2 / s2);
-        if (X.ok) { const lq = (0.2126 * ia[qb] + 0.7152 * ia[qb + 1] + 0.0722 * ia[qb + 2]) / ni; w *= Math.exp(-Math.abs(lq - lt) / (sg * Math.max(lq, lt, 1e-3) + 1e-6)); }
+        const qb = q * 4, ni = Math.max(acc[qb + 3], 1), lq = (0.2126 * ia[qb] + 0.7152 * ia[qb + 1] + 0.0722 * ia[qb + 2]) / ni;
+        const w = Math.exp(-(dx * dx + dy * dy) / s2) * Math.exp(-Math.abs(lq - lt) / (sg * Math.max(lq, lt, 1e-3) + 1e-6));
         b0 += (ia[qb] / ni) * w; b1 += (ia[qb + 1] / ni) * w; b2 += (ia[qb + 2] / ni) * w; bw += w;
-        if (!X.ok) { const nd = Math.max(acc[qb + 3], 1); d0 += (acc[qb] / nd) * w; d1 += (acc[qb + 1] / nd) * w; d2 += (acc[qb + 2] / nd) * w; dw += w; sn += (ia[qb + 3] / nd) * w; }   // (v2.1.15, as the GPU's)
       }
-      if (bw > 0) { E[0] = b0 / bw; E[1] = b1 / bw; E[2] = b2 / bw; }
-      if (X.ok) { const b = t * 4, n = Math.max(acc[b + 3], 1); E[0] += acc[b] / n; E[1] += acc[b + 1] / n; E[2] += acc[b + 2] / n; S = ia[b + 3] / n; }
-      else if (dw > 0) { E[0] += d0 / dw; E[1] += d1 / dw; E[2] += d2 / dw; S = sn / dw; }
+      if (bw > 0) { E[0] = b0 / bw; E[1] = b1 / bw; E[2] = b2 / bw; } else { E[0] = ia[tb] / nT; E[1] = ia[tb + 1] / nT; E[2] = ia[tb + 2] / nT; }
+      E[0] += acc[tb] / nT; E[1] += acc[tb + 1] / nT; E[2] += acc[tb + 2] / nT; S = ia[tb + 3] / nT;
+    } else if (X.chart) {
+      // as the GPU's: an invalid texel takes the darker side's light within 3 (no light through walls)
+      let mn = Infinity;
+      const tot = (q: number, o: number[]) => { const qb = q * 4, n = Math.max(acc[qb + 3], 1); o[0] = (acc[qb] + ia[qb]) / n; o[1] = (acc[qb + 1] + ia[qb + 1]) / n; o[2] = (acc[qb + 2] + ia[qb + 2]) / n; return 0.2126 * o[0] + 0.7152 * o[1] + 0.0722 * o[2]; };
+      const o = [0, 0, 0];
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const u = X.iu + dx, v = X.iv + dy; if (u < 0 || v < 0 || u >= X.cw || v >= X.ch) continue;
+        const q = t + dy * X.cw + dx; if (tf[q] >>> 31) continue;
+        mn = Math.min(mn, tot(q, o));
+      }
+      let d0 = 0, d1 = 0, d2 = 0, dw = 0, sn = 0;
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const u = X.iu + dx, v = X.iv + dy; if (u < 0 || v < 0 || u >= X.cw || v >= X.ch) continue;
+        const q = t + dy * X.cw + dx; if (tf[q] >>> 31) continue;
+        if (tot(q, o) > mn * 1.3 + 1e-4) continue;
+        const w = Math.exp(-(dx * dx + dy * dy) / 4.5), qb = q * 4, n = Math.max(acc[qb + 3], 1);
+        d0 += o[0] * w; d1 += o[1] * w; d2 += o[2] * w; dw += w; sn += (ia[qb + 3] / n) * w;
+      }
+      if (dw > 0) { E[0] = d0 / dw; E[1] = d1 / dw; E[2] = d2 / dw; S = sn / dw; }
     } else if (X.ok) {
       const b = t * 4, n = Math.max(acc[b + 3], 1);
       E[0] = acc[b] / n + ia[b] / n; E[1] = acc[b + 1] / n + ia[b + 1] / n; E[2] = acc[b + 2] / n + ia[b + 2] / n; S = ia[b + 3] / n;

@@ -8237,7 +8237,7 @@
    "S": -0.7851
   },
   "corners": {
-   "SE": "wrap",
+   "SE": "open",
    "NE": "open"
   },
   "src_east": "8-AB4-2.4 section F-F (the PATH side): the grade beam, top El 243'-6\", against the rock, an upstand 1'-7\" each side of the steel to El 246'-0\"",

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.15 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
+**Last version:** v2.1.16 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -789,11 +789,45 @@ only under columns; stairs held; R-75 / SCB-1 not in hand).
   offline harness: Tower A's pit access and Tower B's crawl-space access pass crouched (11.7 / 14.7 ft), stop standing.
 - **Held (the user):** stairs and other architecture until the user says; R-75 (rock anchors) and SCB-1 are not in hand.
 
+### 6ao. Members meet the cover plates; Track 5's ends; no light through walls; Stair K-7 from A-B-19; layers in place (v2.1.16)
+
+The user's review of v2.1.15 (with A-B-19 rev. 12, Stairs K-6 & K-7).
+- **The floating bracing (item 1):** it was Tower B's columns carrying cover plates PL3 (types 3000 / 4000 below the trusses' nodes:
+  139 / 148 either side of the 30 ft truss bay on wall 100, and the others with PL3): the generator stopped every member at the
+  column's side (half width + PL4) per details 60, 61, 69 - 72, 74, 99, 100 ("cover plates run on, weld 3 interrupted"), but PL3 is
+  narrower (28 - 29" on a 32" column) and stands 5" proud, so the face plates ended 3.7" short of it, 2.3" off the column. Now they
+  stop on PL3's edge, over the column's face (`tools/plans/towerb_extwall.py`, `pl3zones`, `colinfo`). The webs' set-back to the
+  column faces (v2.1.15) stays. Sheets for the user's own review: 1-B2-25 / 26 (the column types' PL3 / PL4), 1-B2-60, 61, 69 - 72,
+  74, 99, 100 (the joints at PL3), 1-B2-58 .. 68 typical plans (web ends), Tower A's 1-A2-56 / 57 (`docs/readings/book1_A2_exterior_wall.md`).
+- **Track 5's ends (item 2):** the pilaster wall's end runs carried on across the grade beam to the foundation's edge (`wallEnd`,
+  an 8" wall `arch:fdn:gradebeam:wall` from the strip's fill to El 246'-6"); the slope K from where it was to the wall's west face
+  (its end now follows the angled wall), F-F from its east face; track 5's corridor and its ballast run to the wall (the upstand
+  stub and the hole beside it gone).
+- **Curbs (item 4):** between two track corridors the upstand is only a block round each column (its base plate + 3"), the rest
+  ballast over the grade beam (`pathCurbs`); the braces' feet sit in that ballast (EMBED). The SE corner (Stair K-7's) no longer
+  wraps: `corners.SE = 'open'`; its strip's fill to El 243'-6" kept.
+- **Stair K-7 (A-B-19 rev. 12, plan at El 245'-0"; registered on 354 / 357 / 359 and 403 / 401):** the 6" west wall (inner face
+  94.03, 11'-0 3/4" clear) from the north end wall (-79.6) to the 400 wall; the 6" north end wall; the A-P-87 "west wall with a door"
+  removed (A-B-19 has none); the vestibule in the corner past 359 / 401 with 4" walls off 401's face, on the 400 wall's outer line
+  and the 300 side (open from "207'-4"" to 359); its floor at El 245 over the grade beam (`vest` in path_floor.json). Walls take a
+  thickness each (`t`). The stair itself held (architecture, the user).
+- **Light through walls (item 3):** v2.1.15's plane groups put both sides of a wall in one texel grid, and the wider invalid-texel
+  fill averaged both sides. Now (both kernels): validation casts four short rays along each texel's surface and stores how far it
+  reaches unobstructed each way (`texNb`, 0 - 4 texels); the bounce filter takes only neighbours within that reach; an invalid
+  texel (under a wall) takes the darker side's light, so light never crosses a wall (the lit side gets a slight crease at its foot).
+- **View bobbing (item 5):** Options > Graphics "View bobbing", 0 - 100% (default 50%): the head rises 0.08 ft once a step and sways
+  0.04 ft once a stride at 100%, with the speed over the ground; none in god mode.
+- **Layers in place (the user: no full restart):** every layer is built; hiding one hides its meshes, the body passes its solids
+  (`Player.setSkip`) and the light engine stops counting them as occluders (their flags in the packed scene, `setHidden`: every texel
+  re-validated, the light starts over); no preparation, no shader compile. The cull now hides a face only behind structural solids
+  or its own layer's (a footing's top under an encasement stays built). The z-fight check's in-plane tolerance 0.006" (float slivers
+  where faces meet along a line).
+
 ---
 
 ## 7. Queue — the next conversation: v2.2, the framing to Floor 9
 
-v2.1 (the foundations) is closed with v2.1.15 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
+v2.1 (the foundations) is closed with v2.1.16 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
 B6 up to Floor 9**: what carries each floor between the columns that already stand. Start it like this:
 
 **Read first:** `PROCESS.md`, this file (§3's light engine and §6ab – 6an for what was built in v2.1), `RULES.md` (the v2.1 rules
@@ -832,8 +866,9 @@ bridging, the viscoelastic dampers).
    (https://mrsquishyman.github.io/ExperienceWTC/); GitHub's deploy sometimes fails on its side: re-dispatch (`gh workflow run
    Pages --ref main`).
 3. **Browser QA** (`python3 qa/run.py`, ~85 min with SwiftShader): last 23/23 on v2.1.11; run it in v2.2's first round.
-4. **To look at with the user:** the lighting at High once settled (plane groups: any light leaking under thin walls between two
-   rooms on one plane: the filter's edge-stop limits it; watch for it); the web ends at the columns; the ballast tone.
+4. **To look at with the user:** the lighting at High once settled (v2.1.16's reach masks against leaks: a wall thinner than a texel
+   still lets the bilinear filter blend half a texel); the brace face plates on the PL3 edges; the carried pilaster wall at Track 5;
+   the vestibule at K-7 (its 4" walls and the opening are read off A-B-19, ASSUMED thickness); the layer switch on the user's machine.
 5. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight); GPU runs 6 – 9% above CPU on the
    lab partition (tolerance 10%).
 6. Build size 20.8 MB in one HTML (the scans): when it grows, load the scans as files from the Pages site.
@@ -930,3 +965,4 @@ bridging, the viscoelastic dampers).
 - **v2.1.13 (2026-12-13):** Two concretes (smooth for slabs and walls, rough for raw concrete and encasements), the extra scans dropped; matte masonry and concrete (roughness 0.9 - 1, specular 0.15) with stronger relief (§6am). Offline 20/20.
 - **v2.1.14 (2026-12-13):** The slurry wall's own tan, aged scan restored (the user: deliberately made that way); the materials credits corrected. Offline 20/20.
 - **v2.1.15 (2026-12-13):** the user's twelve points (§6an): light as one surface across pieces (plane groups share a chart; invalid texels filled; the PATH side's hidden faces culled): the floors' patchwork and the black spots by the track slabs gone; the exterior wall's webs, stems and PL2 flanges run to the columns (both towers); the PATH walls block to the slab (no cap); column 248 cased above its pier; ballast darker grey; the access openings passable crouched (capsule body, narrower crouched); 607 / 907's footings removed; HANDOFF, RULES (77 – 88) and CHANGES written for v2.2 (the framing to Floor 9). Offline 20/20, missing-face scan 24 (the known rock slivers); browser QA not run (v2.1.11's 23/23).
+- **v2.1.16 (2026-12-13):** the user's review of v2.1.15 (§6ao): Tower B's face plates stop on the cover plates' (PL3) edges, not the columns' sides (the floating bracing); the pilaster wall carried across the grade beam at Track 5's ends, the slope ending on it, the ballast to it; curbs between the tracks cut back to the columns; the SE corner open; Stair K-7 and its vestibule from A-B-19; no light through walls (reach masks, darker-side fill); view bobbing; layers switched in place (no reload). Offline 20/20, missing-face scan 24.

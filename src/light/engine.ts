@@ -36,6 +36,9 @@ export interface LightEngine {
   readIrr(): Promise<Float32Array>;
   /** QA: run until n more sweeps have completed */
   sweeps(): number;
+  /** v2.1.16: a layer shown or hidden: the solids `hidden` returns true for stop occluding (their flags in the scene), every texel is
+   *  validated again and the light starts over; no new preparation, no shaders compiled (the user: no full restart) */
+  setHidden(hidden: (id: number) => boolean): Promise<void>;
   dispose(): void;
 }
 
@@ -61,6 +64,7 @@ export class GpuLight implements LightEngine {
     this.dyn = new Float32Array(dynFloats(ls)); writeDyn(ls, world, this.dyn);
     mk('dyn', this.dyn.byteLength, S | D); dev.queue.writeBuffer(this.B.dyn, 0, bs(this.dyn));
     mk('texFace', T * 4, S | D | C); dev.queue.writeBuffer(this.B.texFace, 0, bs(ls.texFace));
+    mk('texNb', T * 4, S);   // v2.1.16: each texel's unobstructed reach over its surface (written by validate)
     mk('acc', T * 16, S | C); mk('dacc', T * 16, S); mk('iacc', T * 16, S | C); mk('irr', T * 16, S | C);
     for (const n of ['uT', 'uR', 'uV']) mk(n, 192, GPUBufferUsage.UNIFORM | D);
     const tu = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST;
@@ -94,6 +98,7 @@ export class GpuLight implements LightEngine {
         { binding: 7, visibility: vis, storageTexture: { access: 'write-only', format: 'rgba16float' } },
         { binding: 8, visibility: vis, storageTexture: { access: 'write-only', format: 'rgba8unorm' } },
         { binding: 9, visibility: vis, buffer: { type: 'storage' } },
+        { binding: 10, visibility: vis, buffer: { type: 'storage' } },
       ],
     });
     const pl = dev.createPipelineLayout({ bindGroupLayouts: [layout] });
@@ -106,7 +111,7 @@ export class GpuLight implements LightEngine {
         { binding: 0, resource: { buffer: this.B[u] } }, { binding: 1, resource: { buffer: this.B.scene } }, { binding: 2, resource: { buffer: this.B.dyn } },
         { binding: 3, resource: { buffer: this.B.texFace } }, { binding: 4, resource: { buffer: this.B.acc } }, { binding: 5, resource: { buffer: this.B.dacc } },
         { binding: 6, resource: { buffer: this.B.irr } }, { binding: 7, resource: tv[0] }, { binding: 8, resource: tv[1] },
-        { binding: 9, resource: { buffer: this.B.iacc } },
+        { binding: 9, resource: { buffer: this.B.iacc } }, { binding: 10, resource: { buffer: this.B.texNb } },
       ],
     }));
     // validate every texel once (in slices: a long single dispatch can trip a browser's GPU watchdog)
@@ -173,6 +178,14 @@ export class GpuLight implements LightEngine {
     this.tLast = t0;
   }
   sweeps(): number { return this.sweepCount; }
+  async setHidden(hidden: (id: number) => boolean): Promise<void> {
+    if (!applyHidden(this.ls, this.world, hidden)) return;
+    this.ready = false; while (this.busy) await new Promise(r => setTimeout(r, 10));
+    const dev = this.device, e0 = this.ls.off.solid * 4, n = this.ls.counts.solids * 20;   // (typed array: offset and size in elements)
+    dev.queue.writeBuffer(this.B.scene, e0 * 4, bs(this.ls.buf), e0, n);
+    for (let a = 0; a < this.ls.counts.tex; a += 16384) { this.runOnce(this.pipes.validate, 2, a, Math.min(16384, this.ls.counts.tex - a)); await dev.queue.onSubmittedWorkDone(); }
+    this.caps.event(); this.sweepCount = 0; this.doneInSweep = 0; this.ready = true;
+  }
 
   /** QA: one trace pass over every texel at a given frame number, from zero, returning the raw sums (acc) */
   async debugTrace(frame: number, passes = 1): Promise<{ acc: Float32Array; iacc: Float32Array; irr: Float32Array }> {
@@ -220,6 +233,16 @@ function wrapExternal(gt: GPUTexture, w: number, h: number, type: THREE.TextureD
   return t;
 }
 
+/** v2.1.16: write the solids' occluder / glass flags for the hidden set into the packed scene; false if nothing changed */
+function applyHidden(ls: LightScene, world: World, hidden: (id: number) => boolean): boolean {
+  let changed = false;
+  for (const s of world.solids) {
+    const b = (ls.off.solid + s.id * 5) * 4 + 7, f = hidden(s.id) ? (s.dynamic ? 4 : 0) : (s.occluder ? 1 : 0) | (s.glass ? 2 : 0) | (s.dynamic ? 4 : 0);
+    if (ls.buf[b] !== f) { ls.buf[b] = f; changed = true; }
+  }
+  return changed;
+}
+
 // ======================================================================= CPU (workers)
 export class CpuLight implements LightEngine {
   lightTex: THREE.DataTexture; dirTex: THREE.DataTexture;
@@ -252,13 +275,13 @@ export class CpuLight implements LightEngine {
 
   async init(): Promise<void> {
     const uni = makeUni(this.ls, 0, 1);
-    const flags = await Promise.all(this.ranges.map((r, i) => new Promise<Uint32Array>((res, rej) => {
+    const flags = await Promise.all(this.ranges.map((r, i) => new Promise<{ flags: Uint32Array; nb: Uint32Array }>((res, rej) => {
       const w = startWorker(workerSrc); this.workers.push(w);
       w.onerror = e => rej(new Error('light worker: ' + e.message));
-      w.onmessage = (m: MessageEvent) => { if (m.data.kind === 'valid') res(m.data.flags as Uint32Array); };
+      w.onmessage = (m: MessageEvent) => { if (m.data.kind === 'valid') res({ flags: m.data.flags as Uint32Array, nb: m.data.nb as Uint32Array }); };
       w.postMessage({ kind: 'init', id: i, su: this.ls.buf, uni, texFace: this.ls.texFace, dyn: this.dyn, t0: r[0], t1: r[1] });
     })));
-    flags.forEach((f, i) => this.K.texFace.set(f, this.ranges[i][0]));
+    flags.forEach((f, i) => { this.K.texFace.set(f.flags, this.ranges[i][0]); this.K.texNb.set(f.nb, this.ranges[i][0]); });
     for (const w of this.workers) {
       w.postMessage({ kind: 'texFace', texFace: this.K.texFace });
       w.onmessage = (m: MessageEvent) => this.onResult(m.data);
@@ -296,6 +319,20 @@ export class CpuLight implements LightEngine {
     for (const w of this.workers) w.postMessage({ kind: 'step', frame: this.frame, cap: this.capUsed, irr: this.K.irr, dyn: this.dyn, revalidate: moved ? this.ls.dynTex : null });
   }
   sweeps(): number { return this.sweepCount; }
+  async setHidden(hidden: (id: number) => boolean): Promise<void> {
+    if (!applyHidden(this.ls, this.world, hidden)) return;
+    this.ready = false; while (this.pending > 0) await new Promise(r => setTimeout(r, 10));
+    const a0 = this.ls.off.solid * 4, flags = this.ls.buf.slice(a0, a0 + this.ls.counts.solids * 20);
+    const res = await Promise.all(this.workers.map((w, i) => new Promise<{ flags: Uint32Array; nb: Uint32Array }>(ok => {
+      w.onmessage = (m: MessageEvent) => { if (m.data.kind === 'valid') ok({ flags: m.data.flags, nb: m.data.nb }); };
+      w.postMessage({ kind: 'hide', a0, flags });
+      void i;
+    })));
+    res.forEach((f, i) => { this.K.texFace.set(f.flags, this.ranges[i][0]); this.K.texNb.set(f.nb, this.ranges[i][0]); });
+    for (const w of this.workers) { w.postMessage({ kind: 'texFace', texFace: this.K.texFace }); w.onmessage = (m: MessageEvent) => this.onResult(m.data); }
+    for (const a of [this.K.acc, this.K.dacc, this.K.iacc, this.K.irr]) a.fill(0);
+    this.caps.event(); this.sweepCount = 0; this.ready = true;
+  }
   async readIrr(): Promise<Float32Array> { return this.K.irr.slice(); }
   dispose(): void { this.unsub(); for (const w of this.workers) w.terminate(); }
 }

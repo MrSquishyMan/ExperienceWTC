@@ -299,3 +299,11 @@ Tags:
     the structural work needs until the user says. Existing ones stay.
 88. **The playable build goes into the chat every round** as `release/WTC1.html` (the user's standing preference), besides GitHub
     and Pages; check the Pages deploy after each push and re-dispatch it if GitHub's side failed.
+89. **Light does not pass through what is solid** (the user, v2.1.16): no filter, fill or interpolation may carry light across a wall
+    or any occluder standing on a surface (the light engine's reach masks); an enclosed space is dark unless a real opening lights it.
+90. **Members meet the plate they butt** (v2.1.16): where a column carries cover plates, a member's face plate stops on the cover
+    plate's edge, over the column's face, never at the column's side with a gap.
+91. **Layers switch in place** (the user, v2.1.16): showing or hiding a layer never rebuilds the level or recompiles shaders; every
+    layer is built, a hidden one is switched off for drawing, collision and light. The hidden-face cull counts only structural
+    solids or the face's own layer as covering it.
+

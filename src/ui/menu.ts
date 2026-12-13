@@ -194,6 +194,7 @@ export class Menu {
     }));
     this.row(body, 'Resolution', this.seg([[0.5, '50%'], [0.67, '67%'], [0.75, '75%'], [1, '100%']], S.renderScale, v => ch(s => { s.renderScale = v; })), 'the scene\'s resolution, of the screen\'s own (live); with temporal AA it is upscaled to full');
     this.row(body, 'Field of view', this.range(S.fov, 45, 95, 1, v => `${v}°`, v => { S.fov = v; changed(); }));
+    this.row(body, 'View bobbing', this.range(S.viewBob ?? 0.5, 0, 1, 0.05, v => (v === 0 ? 'off' : `${Math.round(v * 100)}%`), v => { S.viewBob = v; changed(); }), 'the head\'s rise and sway as you walk');
     this.row(body, 'Sun shadows', this.seg([[0, 'Off'], [1, 'Low'], [2, 'Medium'], [3, 'High'], [4, 'Ultra']], S.shadows, v => ch(s => { s.shadows = v; })),
       'the sun\'s direct light drawn with cascaded shadow maps: 1024 px x 2, 2048 x 3, 2048 x 4, 4096 x 4 (live). Off: the sun as the traced light has it, at its detail');
     this.row(body, 'Light detail', this.seg([[1, 'Low'], [0.5, 'Medium'], [0.25, 'High', !this.h.gpu], [0.125, 'Ultra', !this.h.gpu]], S.lightTexel, v => ch(s => { s.lightTexel = v; })),

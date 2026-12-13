@@ -13,8 +13,8 @@ the columns (the user: as Tower A's, one unit across the columns), its web PL2 o
   - two braces ending on opposite sides meet on the column centre line (23, 67, 80, 88, 93, 98); on the same side, on the line
     halving them (54, 55); four arms crossing: one diagonal runs through, the other stops on it (17 / 20 and 52 / 57 rising,
     18 / 19 and 56 / 58 falling — read off the details' drawn edges, ASSUMED where faint);
-  - members end on the column centre line, or at the side of a column carrying PL3 (its cover plates run on, weld 3 interrupted:
-    60, 61, 69 .. 72, 74, 99, 100) and 7" in from the corner face of the corner columns (11, 12, 21, 22, 63, 64);
+  - members end on the column centre line, or on the edge of the cover plate of a column carrying PL3 (PL3 runs on, weld 3
+    interrupted: 60, 61, 69 .. 72, 74, 99, 100; v2.1.16: on PL3's edge, over the column's face, not at the column's side) and 7" in from the corner face of the corner columns (11, 12, 21, 22, 63, 64);
   - braces at H stop at the finish line El 240'-8"; truss diagonals at the bearing plate's underside.
 """
 import json, math, os, sys
@@ -48,7 +48,7 @@ def colinfo(cid, e):
     exists = c['pieces'][0]['el0'] - 1e-6 <= e <= 318
     for p in c['pieces']:
         if 't3' in p and p['el0'] - 1e-6 <= e <= p['pl3top'] + 1e-6:
-            pl3 = (p['el0'], p['pl3top'], (hw + p.get('t4', 0)) * IN)
+            pl3 = (p['el0'], p['pl3top'], (hw + p.get('t4', 0)) * IN, p['w3'] / 2 * IN)
     t4 = next((p.get('t4', 0) for p in c['pieces'] if 't4' in p and p['el0'] <= e <= p['pl3top']), 0)
     return {'exists': exists, 'hw': (hw + t4) * IN, 'pl3': pl3}
 
@@ -59,7 +59,9 @@ def pl3zones(wall):
         if c['wall'] != wall: continue
         for p in c['pieces']:
             if 't3' in p:
-                hw = (32 / 2 + p.get('t4', 0)) * IN
+                # v2.1.16 (the user: the members floated beside these columns): the face plates stop on the cover plate's edge (PL3 is
+                # narrower than the column: w3 28 - 29" on a 32" column) and so run over the column's face; they lie in PL3's plane
+                hw = p['w3'] / 2 * IN
                 out.append((c['id'], c['s'], hw, p['el0'], p['pl3top']))
     return out
 
@@ -219,7 +221,7 @@ def build_wall(W):
             side = 1 if aw[0] > 1e-9 else (-1 if aw[0] < -1e-9 else 0)
             if side:
                 if pl3 is not None:
-                    x = sc + side * pl3[2]; m.why.add(f'the side of column {key[0]} (its cover plates run on, weld 3 interrupted)')
+                    x = sc + side * pl3[3]; m.why.add(f'the edge of column {key[0]}\'s cover plate PL3 (it runs on, weld 3 interrupted; v2.1.16: on its edge, over the column\'s face)')
                 elif corner and not m.horiz:
                     x = math.copysign(CORNER_CUT, sc); m.why.add('7" in from the corner column\'s face')
                 else:

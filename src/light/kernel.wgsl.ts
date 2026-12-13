@@ -30,6 +30,9 @@ struct Uni {
 @group(0) @binding(7) var outL: texture_storage_2d<rgba16float, write>;
 @group(0) @binding(8) var outD: texture_storage_2d<rgba8unorm, write>;
 @group(0) @binding(9) var<storage, read_write> iacc: array<vec4f>;
+// v2.1.16: per chart texel, how many texels its surface reaches unobstructed toward each side (+u, -u, +v, -v; 3 bits each, 0 .. 4):
+// the filter never takes light from beyond a wall standing on the surface (no light through walls)
+@group(0) @binding(10) var<storage, read_write> texNb: array<u32>;
 
 const PI = 3.14159265358979;
 const INF = 1e30;
@@ -106,6 +109,7 @@ fn closest(o: vec3f, d: vec3f, tmax: f32) -> Hit {
     if (B.w > 0u) {
       for (var k = 0u; k < B.w; k++) {
         let si = sw(U.b.z + A.w + k); let s = solid(si);
+        if ((s.flags & 3u) == 0u) { continue; }   // (v2.1.16: a hidden layer's solid: no occluder while hidden)
         let h = boxHit(s, o, d, best.t);
         if (h.t < best.t) { best = Hit(h.t, si, h.face, false); }
       }
@@ -370,32 +374,52 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
   var E = vec3f(0.0);
   var valid = 1.0;
   var S = 0.0;   // the direct sun's share (fraction of the sun's irradiance)
-  if (tx.chart) {
+  if (tx.chart && tx.ok) {
     // bounce and sky: a gaussian over the valid texels of this chart, wider while the texel has few samples (v2.0.32: 9 x 9 at one
     // sample, 5 x 5 from 9 on, so the early noise reads as soft shading, not shifting blotches) and stopped at real changes in the
-    // light (a difference beyond the samples' expected noise); invalid texels take their direct neighbours
+    // light (a difference beyond the samples' expected noise); v2.1.16: only texels its surface reaches unobstructed (texNb)
     let nT = max(acc[t].w, 1.0);
-    let R = select(3, i32(clamp(ceil(6.0 / sqrt(nT)), 2.0, 4.0)), tx.ok);   // (v2.1.15: an invalid texel looks 3 out)
+    let R = i32(clamp(ceil(6.0 / sqrt(nT)), 2.0, 4.0));
     let s2 = 2.0 * (0.6 * f32(R)) * (0.6 * f32(R));
-    let lt = lumi(meanI(t)); let sg = 1.5 / sqrt(nT);
-    var bi = vec3f(0.0); var bw = 0.0; var dn = vec3f(0.0); var dw = 0.0; var sn = 0.0;
+    let lt = lumi(meanI(t)); let sg = 1.5 / sqrt(nT); let nb = texNb[t];
+    let rpu = i32(nb & 7u); let rmu = i32((nb >> 3u) & 7u); let rpv = i32((nb >> 6u) & 7u); let rmv = i32((nb >> 9u) & 7u);
+    var bi = vec3f(0.0); var bw = 0.0;
     for (var dy = -R; dy <= R; dy++) { for (var dx = -R; dx <= R; dx++) {
+      if (dx > rpu || -dx > rmu || dy > rpv || -dy > rmv) { continue; }
       let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
       if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
       let q = u32(i32(t) + dy * i32(tx.cw) + dx);
       if ((texFace[q] >> 31u) != 0u) { continue; }
-      let r2 = f32(dx * dx + dy * dy);
-      let mi = meanI(q);
-      var w = exp(-r2 / s2);
-      if (tx.ok) { let lq = lumi(mi); w *= exp(-abs(lq - lt) / (sg * max(max(lq, lt), 1e-3) + 1e-6)); }
+      let mi = meanI(q); let lq = lumi(mi);
+      let w = exp(-f32(dx * dx + dy * dy) / s2) * exp(-abs(lq - lt) / (sg * max(max(lq, lt), 1e-3) + 1e-6));
       bi += mi * w; bw += w;
-      // v2.1.15: an invalid texel (inside what it meets) takes its light from every valid texel in reach, nearest most: one with no
-      // valid direct neighbour was left black, and the drawn face's edge filtered toward it (the black spots by the track slabs)
-      if (!tx.ok) { dn += meanD(q) * w; dw += w; sn += meanS(q) * w; }
     } }
-    let B = select(vec3f(0.0), bi / bw, bw > 0.0);
-    if (tx.ok) { E = meanD(t) + B; S = meanS(t); }
-    else { valid = 0.0; E = select(vec3f(0.0), dn / dw, dw > 0.0) + B; S = select(0.0, sn / dw, dw > 0.0); }
+    E = meanD(t) + select(meanI(t), bi / bw, bw > 0.0); S = meanS(t);
+  } else if (tx.chart) {
+    // an invalid texel (inside what it meets: under a wall, against a plate) is drawn only by the bilinear filter of the faces beside
+    // it, often on both sides of what covers it: it takes the darker side's light (v2.1.16), so light never crosses a wall (the bright
+    // side gets a slight crease at the wall's foot, as contact shadowing would), from every valid texel within 3, nearest most (v2.1.15)
+    valid = 0.0;
+    var mn = 1e30;
+    for (var dy = -3; dy <= 3; dy++) { for (var dx = -3; dx <= 3; dx++) {
+      let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
+      if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
+      let q = u32(i32(t) + dy * i32(tx.cw) + dx);
+      if ((texFace[q] >> 31u) != 0u) { continue; }
+      mn = min(mn, lumi(meanD(q) + meanI(q)));
+    } }
+    var dn = vec3f(0.0); var dw = 0.0; var sn = 0.0;
+    for (var dy = -3; dy <= 3; dy++) { for (var dx = -3; dx <= 3; dx++) {
+      let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
+      if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
+      let q = u32(i32(t) + dy * i32(tx.cw) + dx);
+      if ((texFace[q] >> 31u) != 0u) { continue; }
+      let e = meanD(q) + meanI(q);
+      if (lumi(e) > mn * 1.3 + 1e-4) { continue; }
+      let w = exp(-f32(dx * dx + dy * dy) / 4.5);
+      dn += e * w; dw += w; sn += meanS(q) * w;
+    } }
+    if (dw > 0.0) { E = dn / dw; S = sn / dw; }
   } else {
     if (tx.ok) { E = meanD(t) + meanI(t); S = meanS(t); } else { valid = 0.0; }
   }
@@ -457,6 +481,26 @@ fn validate(@builtin(global_invocation_id) gid: vec3u) {
     for (var c = 1u; c < 8u; c++) { let tj = texelC(t, c); if (!inside(tj.p + tj.n * off)) { bad = false; code = c; break; } }
   }
   texFace[t] = (texFace[t] & 0x0fffffffu) | (code << 28u) | select(0u, 0x80000000u, bad);
+  var nb = 0u;
+  if (tx.chart && !bad) {
+    let p0 = texelC(t, code).p + tx.n * off;
+    let iu = tx.iu; let iv = tx.iv; let cw = tx.cw; let ch = tx.ch;
+    var su = vec3f(0.0); var sv = vec3f(0.0);
+    if (iu + 1u < cw) { su = texelC(t + 1u, 0u).p - tx.p; } else if (iu > 0u) { su = tx.p - texelC(t - 1u, 0u).p; }
+    if (iv + 1u < ch) { sv = texelC(t + cw, 0u).p - tx.p; } else if (iv > 0u) { sv = tx.p - texelC(t - cw, 0u).p; }
+    let room = array<u32, 4>(cw - 1u - iu, iu, ch - 1u - iv, iv);
+    for (var k = 0u; k < 4u; k++) {
+      let st = select(sv, su, k < 2u) * select(1.0, -1.0, (k & 1u) == 1u);
+      let L = length(st); let n = min(room[k], 4u);
+      var r = 0u;
+      if (L > 1e-6 && n > 0u) {
+        let h = closest(p0, st / L, L * f32(n) + 1e-4);
+        r = select(min(n, u32(floor(h.t / L + 1e-3))), n, h.id == NOF);
+      }
+      nb |= r << (3u * k);
+    }
+  }
+  texNb[t] = nb;
   acc[t] = vec4f(0.0); dacc[t] = vec4f(0.0); iacc[t] = vec4f(0.0); irr[t] = vec4f(0.0);
 }
 `;

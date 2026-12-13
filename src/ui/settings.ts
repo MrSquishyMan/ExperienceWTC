@@ -14,6 +14,7 @@ export interface Settings {
   taa: boolean;               // temporal anti-aliasing (smooths thin edges; lets resolution below 100% stay sharp); live
   detailDist: number;         // ft: small plates (under 1 ft) drawn within this distance (0: always); live
   fov: number;                // degrees, vertical (live)
+  viewBob: number;            // v2.1.16: view bobbing while walking, 0 (off) .. 1 (live)
   fullscreen: boolean;        // live (needs a click)
   autoExposure: boolean; exposureBias: number;   // live
   showInfo: boolean;          // the info overlay (live)
@@ -41,7 +42,7 @@ export const SHADOWS = [null, { size: 1024, cascades: 2 }, { size: 2048, cascade
 export function applyPreset(p: Exclude<Preset, 'custom'>) { Object.assign(settings, PRESETS[p]); settings.preset = p; changed(); }
 
 export const DEFAULTS: Settings = {
-  preset: 'high', renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048, fpsCap: 60, lightSettle: 256, taa: true, detailDist: 400, fov: 62, fullscreen: false, autoExposure: true, exposureBias: 0, showInfo: true,
+  preset: 'high', renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048, fpsCap: 60, lightSettle: 256, taa: true, detailDist: 400, fov: 62, viewBob: 0.5, fullscreen: false, autoExposure: true, exposureBias: 0, showInfo: true,
   vol: { master: 0.8, interface: 0.8, player: 0.8, environment: 0.8, building: 0.8, experience: 0.8 },
   sensitivity: 1, invertY: false,
   visible: { structural: true, architectural: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },

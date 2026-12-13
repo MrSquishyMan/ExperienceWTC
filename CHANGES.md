@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.15) — the foundations
+## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.16) — the foundations
 
 The second conversation. It built both towers' foundations from the rock up, then Tower B's PATH side (the east half of its footprint,
 raised over the PATH tracks) as far as its floor, tracks and walls.
@@ -56,6 +56,10 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   corners per A-B-8; the pilaster wall's exact knees; the stepped pits by 907 joined; terrain hairline holes closed.
 - Tower A's elevator pit: from a solid block to the foundation wall with the open space round the pit, its floors and openings.
 - The PATH side: no trench by track 3; the piers centred on their columns; the 3 / 4 split's slabs meeting on one line.
+- v2.1.16: Tower B's members floating beside the columns with cover plates (stopped at the column's side, 3.7" short of PL3); the
+  ramp, upstand stub and hole at Track 5's ends; curbs past the columns between the tracks; the upstand round K-7's corner; K-7's
+  walls (A-B-19); light leaking through walls into the crawl space and the pit spaces (v2.1.15's groups); layer toggles reloading
+  the whole level.
 - v2.1.15: the patchwork of light on floors (each piece its own chart, and the PATH pieces' touching sides drawn and rounded);
   black spots between track slabs and encasements (invalid texels left black); the PATH walls' concrete cap (block to the slab);
   column 248 bare above its pier; the ballast too light and warm; the access openings unpassable (the body reached R above the head
@@ -68,6 +72,8 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
 - Assume Tower B from Tower A where no sheet exists; Book 3's own base tops kept. Bedrock about El 241 – 245.
 - Materials: the slurry wall keeps its deliberate tan, aged look; floors and walls one smooth concrete; sidewalks, raw concrete and encasements one rough concrete; brick, block and
   concrete don't reflect; mind relief and sheen on every new surface.
+- v2.1.16: light never passes through a solid (RULES 89); members meet the cover plate they butt (90); layers switch in place (91);
+  the user may check the bracing sheets himself (listed in HANDOFF §6ao).
 - v2.1.15: surfaces read as one across their pieces, light falls evenly unless blocked, everything solid (RULES 83 – 85); members
   meet what they connect to, the drawings' 3" set-back notwithstanding (86); no column, no footing (78); a wall turned to block stays
   block (82); no more architecture until the user says (87); R-75 and SCB-1 are not in hand.
@@ -108,6 +114,7 @@ concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; 
 | v2.1.12 | 12-13 | The 800 row's wall as the others; scanned block; level coursing |
 | v2.1.13 | 12-13 | Two concretes (smooth, rough), matte, stronger relief |
 | v2.1.14 | 12-13 | The slurry wall's own tan scan restored |
+| v2.1.16 | 12-13 | Face plates on the cover plates' edges (the floating bracing); pilaster wall carried across at Track 5, slope to it; curbs cut back; K-7 and vestibule from A-B-19; no light through walls; view bobbing; layers in place |
 | v2.1.15 | 12-13 | Light as one surface (plane groups), black spots, PATH cull; webs to the columns; block to the slab; 248 cased; ballast; access openings; footings only under columns; the v2.2 handoff |
 
 ---

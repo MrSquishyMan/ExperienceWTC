@@ -9,6 +9,7 @@
 import type { V3 } from '../core/math';
 import { solidFace } from './cutgeom';
 import { solidAABB, type Solid, type World } from './world';
+import { layerOf } from './layers';
 
 export interface Cavity { min: V3; max: V3; why: string }
 
@@ -103,7 +104,9 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
       tested++;
       const wpoly = f.poly.map(p => toWorld(s, p)), nW = toWorld(s, f.n).map((v, i) => v - s.c[i]) as V3;
       const mn = [0, 1, 2].map(m => Math.min(...wpoly.map(p => p[m])) - 2 * eps) as V3, mx = [0, 1, 2].map(m => Math.max(...wpoly.map(p => p[m])) + 2 * eps) as V3;
-      const cand = near(mn, mx, s.id);
+      // v2.1.16: a face is hidden only by what stays when layers are switched off: structural solids or its own layer's (a footing's top
+      // under an architectural encasement stays built, so hiding the architecture shows it whole, without a level reload)
+      const own = layerOf(s.tag), cand = near(mn, mx, s.id).filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === own; });
       let hid: boolean;
       if (sAA && k < 6) {
         // exact: the face is a world rectangle; subtract every axis-aligned solid's (and cavity's) cross-section just outside it
