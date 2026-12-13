@@ -150,9 +150,9 @@ export function buildTowerA_extWall(w: World) {
       for (let i = 0; i + 1 < S_COL.length; i++) {
         const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2, L = s1 - s0;
         if (!tee) for (const sg of [-1, 1])   // section b-b: the web in two halves lapped 2 1/2" past the centre, one on the other
-          taper(P(s0, el + (sg > 0 ? -TW / 2 : TW / 2), 0), U3, [W.n[0], 0, W.n[1]], L, 3 * IN, 9.25 * IN, hd + 2.5 * IN, hd, sg, TW, `${SRC}: strut ${nm} web half 3/4" (PL2), lapped and bolted at the centre`, `strut:${W.id}:${nm}:web`);
+          taper(P(s0, el + (sg > 0 ? -TW / 2 : TW / 2), 0), U3, [W.n[0], 0, W.n[1]], L, 0, 0, hd + 2.5 * IN, hd, sg, TW, `${SRC}: strut ${nm} web half 3/4" (PL2), lapped and bolted at the centre`, `strut:${W.id}:${nm}:web`);
         else for (const sg of [-1, 1])        // F: two tees, no web between them (1-A2-53 section b-b)
-          taper(P(s0, el, 0), U3, [W.n[0], 0, W.n[1]], L, 3 * IN, 4 * IN, 4 * IN, hd, sg, TW, `${SRC}: strut F stem 4" x 3/4" (PL2; no web: 1-A2-53)`, `strut:${W.id}:F:stem`);
+          taper(P(s0, el, 0), U3, [W.n[0], 0, W.n[1]], L, 0, 0, 4 * IN, hd, sg, TW, `${SRC}: strut F stem 4" x 3/4" (PL2; no web: 1-A2-53)`, `strut:${W.id}:F:stem`);
       }
     }
     // ---------------------------------------------------------------- SPANDREL C (Floor 1; 1-A2-45 / 46 / 67, SA-125)
@@ -207,11 +207,13 @@ export function buildTowerA_extWall(w: World) {
     for (let i = 0; i + 1 < S_COL.length; i++) {
       const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2;
       for (const el of [SP_TOP - 3 * IN - 1.375 * IN / 2, SP_BOT + 3 * IN + 1.375 * IN / 2]) for (const sg of [-1, 1])
-        taper(P(s0, el, 0), U3, [W.n[0], 0, W.n[1]], s1 - s0, 3 * IN, 5 * IN, 5 * IN, hd, sg, 1.375 * IN, `${SRC}: spandrel C flange PL2 5" x 1 3/8"`, `spandrel:${W.id}:C:fl`);
+        taper(P(s0, el, 0), U3, [W.n[0], 0, W.n[1]], s1 - s0, 0, 0, 5 * IN, hd, sg, 1.375 * IN, `${SRC}: spandrel C flange PL2 5" x 1 3/8"`, `spandrel:${W.id}:C:fl`);
     }
     // ---------------------------------------------------------------- BRACING (1-A2-11; type G 1-A2-56 / 57)
     // flanges PL1 1'-6" x 1 1/2" (the user) on the outside of the columns, workpoint to workpoint, their ends as the details cut them;
-    // the web in two 3/4" halves lapped 2 1/2" past the centre (section a-a), only between the columns, 3" short of each, 9 1/4" taper
+    // the web in two 3/4" halves lapped 2 1/2" past the centre (section a-a), only between the columns.  v2.1.15 (the user): every
+    // web, stem and PL2 flange runs full depth to the column faces (the typical plans stop them 3" short with a 9 1/4" taper; that
+    // read as the members not meeting the columns)
     const gaps = (a0: number, b0: number): [number, number][] => {
       const lo = Math.min(a0, b0), hi = Math.max(a0, b0), out: [number, number][] = [];
       let cur = lo;
@@ -235,7 +237,9 @@ export function buildTowerA_extWall(w: World) {
       for (const [ga, gb] of gaps(r.a[0], r.b[0])) {
         const [sa, sb] = r.b[0] > r.a[0] ? [ga, gb] : [gb, ga];
         const pa = P(sa, elAt(sa)), pb = P(sb, elAt(sb)), Lg = Math.hypot(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
-        for (const sg of [-1, 1]) taper([pa[0] + Z[0] * sg * TW / 2, pa[1] + Z[1] * sg * TW / 2, pa[2] + Z[2] * sg * TW / 2], ax, N3, Lg, 3 * IN, 9.25 * IN, hd + 2.5 * IN, hd, sg, TW,
+        // its end square to the brace: set back so the corner nearest the column lands on the column's face ((t/2) tan of its slope)
+        const gEnd = (TW / 2) * Math.abs(r.d[1] / r.d[0]) + 0.625 * IN;   // (+ 5/8": the columns' side plates stand up to 1/2" proud of their nominal width)
+        for (const sg of [-1, 1]) taper([pa[0] + Z[0] * sg * TW / 2, pa[1] + Z[1] * sg * TW / 2, pa[2] + Z[2] * sg * TW / 2], ax, N3, Lg, gEnd, 0, hd + 2.5 * IN, hd, sg, TW,
           src + ' web half 3/4" (PL2), between the columns', `brace:${W.id}:${r.name}:web`);
       }
       nBrace++;

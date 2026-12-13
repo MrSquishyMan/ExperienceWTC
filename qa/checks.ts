@@ -4,7 +4,7 @@ import { buildLab } from '../src/scenes/lab';
 import { buildSite } from '../src/scenes/site';
 import { World, FACE, solidAABB, boxMinMax, dirToWorld } from '../src/world/world';
 import { solidFace, clipPoly, polyArea, type Plane } from '../src/world/cutgeom';
-import { prepareLight, buildBVH, chartTexelAt, type MatLight, type LightScene } from '../src/light/prepare';
+import { prepareLight, buildBVH, chartTexelAt, FACE_UV, type MatLight, type LightScene } from '../src/light/prepare';
 import { CpuKernel, resolveCpu } from '../src/light/kernel_cpu';
 import { makeUni, dynFloats, writeDyn } from '../src/light/engine_shared';
 import { MATS } from '../src/render/mat_defs';
@@ -265,8 +265,9 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
   // flux = Σ E × texel area over every valid texel
   let flux = 0;
   for (const ch of ls.charts) {
-    if (ch.texBase === 0xffffffff) continue; const s = w.solids[ch.solid], ax = ch.face >> 1;
-    const [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1], A = (2 * s.h[ua] / ch.w) * (2 * s.h[va] / ch.h);
+    if (ch.texBase === 0xffffffff || ch.grp !== undefined) continue; const ax = ch.face >> 1;   // (a plane group's members: their group counts)
+    const sh = ch.plane ? [0, 1, 2].map(i => i === ch.plane!.A ? 0.5 : (FACE_UV[ch.plane!.A][0] === i ? (ch.plane!.u1 - ch.plane!.u0) / 2 : (ch.plane!.v1 - ch.plane!.v0) / 2)) : w.solids[ch.solid].h;
+    const [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1], A = (2 * sh[ua] / ch.w) * (2 * sh[va] / ch.h);
     for (let i = 0; i < ch.w * ch.h; i++) { const t = ch.texBase + i; if (K.texFace[t] >>> 31) continue; const b0 = t * 4, n = K.acc[b0 + 3]; flux += A * (0.2126 * K.acc[b0] + 0.7152 * K.acc[b0 + 1] + 0.0722 * K.acc[b0 + 2]) / Math.max(n, 1); }
   }
   check('energy: a closed room receives its fixture\'s lumens (direct, ±3%)', Math.abs(flux / 5000 - 1) < 0.03, `${flux.toFixed(0)} lm of 5000`);
@@ -276,8 +277,9 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
   for (let f = 0; f < 80; f++) { K.U.frame = 100 + f; for (let t = 0; t < ls.counts.tex; t++) K.trace(t); resolveCpu(K, 0, ls.counts.tex, outL, outD); }
   let fluxB = 0;
   for (const ch of ls.charts) {
-    if (ch.texBase === 0xffffffff) continue; const s = w.solids[ch.solid], ax = ch.face >> 1;
-    const [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1], A = (2 * s.h[ua] / ch.w) * (2 * s.h[va] / ch.h);
+    if (ch.texBase === 0xffffffff || ch.grp !== undefined) continue; const ax = ch.face >> 1;   // (a plane group's members: their group counts)
+    const sh = ch.plane ? [0, 1, 2].map(i => i === ch.plane!.A ? 0.5 : (FACE_UV[ch.plane!.A][0] === i ? (ch.plane!.u1 - ch.plane!.u0) / 2 : (ch.plane!.v1 - ch.plane!.v0) / 2)) : w.solids[ch.solid].h;
+    const [ua, va] = ax === 0 ? [2, 1] : ax === 1 ? [0, 2] : [0, 1], A = (2 * sh[ua] / ch.w) * (2 * sh[va] / ch.h);
     for (let i = 0; i < ch.w * ch.h; i++) { const t = ch.texBase + i; if (K.texFace[t] >>> 31) continue; fluxB += A * (0.2126 * K.irr[t * 4] + 0.7152 * K.irr[t * 4 + 1] + 0.0722 * K.irr[t * 4 + 2]); }
   }
   // closed room, uniform albedo ρ: total received = Φ / (1 - ρ) at convergence

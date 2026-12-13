@@ -325,19 +325,22 @@ def emit(W, mem):
         segs = [(s0, s1, s0 in [h for _, h in cuts], s1 in [l for l, _ in cuts]) for (s0, s1, _, _) in segs]
         F = 13.5 * IN
         for (g0, g1, f0, f1) in segs:
-            g0b, g1b = g0 + (3 * IN if f0 else 1 * IN), g1 - (3 * IN if f1 else 1 * IN)
+            # v2.1.15 (the user): full depth to the column faces (the plans' 3" short and taper read as not meeting the columns)
+            # (a sloping web's end is square to it: set back so its corner nearest the column lands on the face: (t/2) tan of its slope)
+            ge = m.t2 * IN / 2 * abs(m.d[1] / m.d[0]) + 0.75 * IN if abs(m.d[0]) > 1e-9 else 0
+            g0b, g1b = g0 + (ge if f0 else 1 * IN), g1 - (ge if f1 else 1 * IN)
             if g1b - g0b < 0.1: continue
             if m.stem:   # F: two tees, 4" x 3/4" stems on the face plates, 4" taper (1-B2-63); no web
                 lt = 4 * IN
                 for sg in (1, -1):
-                    l0, l1 = (lt if f0 else 0), (lt if f1 else 0)
+                    l0, l1 = 0, 0
                     pl = [[g0b, sg * F], [g1b, sg * F], [g1b - l1, sg * (F - 4 * IN)], [g0b + l0, sg * (F - 4 * IN)]]
                     out.append({'k': 'web', 'w': W, 'O': list(m.A), 'a': list(m.d), 'off': 0, 'poly': pl, 't': m.t2 * IN,
                                 'src': f'{m.src}; stem PL2 4" x {m.t2}" (two tees, no web: 1-B2-63)', 'tag': tag + ':stem'})
                 continue
             lt, Wd = 9.25 * IN, F + 2.5 * IN
             for sg in (1, -1):   # the two halves lapped 2 1/2" past the centre, one on the other (section b-b / a-a)
-                l0, l1 = (lt if f0 else 0), (lt if f1 else 0)
+                l0, l1 = 0, 0
                 pl = [[g0b, sg * F], [g1b, sg * F], [g1b - l1, sg * (F - Wd)], [g0b + l0, sg * (F - Wd)]]
                 out.append({'k': 'web', 'w': W, 'O': list(m.A), 'a': list(m.d), 'off': -sg * m.t2 * IN / 2, 'poly': pl, 't': m.t2 * IN,
                             'src': f'{m.src}; web half PL2 {m.t2}" between the columns, lapped 2 1/2" past the centre', 'tag': tag + ':web'})

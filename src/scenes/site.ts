@@ -70,7 +70,7 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   // (v2.1.5: the foundations without the columns' closed boxes: a box's cavity reaching down past its plate hid the grout's sides at
   // the corner columns 159 / 259)
   const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
-  const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:'));
+  const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:'));
   report.notes.push(`Towers A and B columns, trusses and foundations: ${cull.hidden + cullF.hidden} of ${cull.tested + cullF.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();
   w.exposure = 0.002;

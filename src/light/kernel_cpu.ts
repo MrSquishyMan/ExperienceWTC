@@ -164,6 +164,14 @@ export class CpuKernel {
     if (S[17] === NOF) return NOF;
     const b = (this.U.faceOff + S[17] + H.face) * 4, u = this.su;
     if (u[b] === NOF) return NOF;
+    if (u[b + 2] >>> 31) {   // v2.1.15: a plane group's member: the group's texel under the hit (its box: identity basis)
+      const gb = (this.U.faceOff + (u[b + 2] & 0x7fffffff)) * 4, G = this.S2; this.solid(u[gb + 3] >>> 4, G);
+      const gax = (u[gb + 3] & 15) >> 1, gu = gax === 0 ? 2 : 0, gv = gax === 1 ? 2 : 1, gw = u[gb + 1] & 0xffff, gh = u[gb + 1] >>> 16;
+      const q = [ox + dx * H.t - G[0], oy + dy * H.t - G[1], oz + dz * H.t - G[2]];
+      const iu = Math.min(gw - 1, Math.max(0, Math.floor(((q[gu] + G[3 + gu]) / (2 * G[3 + gu])) * gw)));
+      const iv = Math.min(gh - 1, Math.max(0, Math.floor(((q[gv] + G[3 + gv]) / (2 * G[3 + gv])) * gh)));
+      return u[gb] + iv * gw + iu;
+    }
     const w = u[b + 1] & 0xffff, h = u[b + 1] >>> 16;
     const lp = [0, 0, 0]; CpuKernel.toL(S, [ox + dx * H.t - S[0], oy + dy * H.t - S[1], oz + dz * H.t - S[2]], lp);
     if (H.face >= 6) {
@@ -370,7 +378,7 @@ export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Ar
     if (X.chart) {
       let b0 = 0, b1 = 0, b2 = 0, bw = 0, d0 = 0, d1 = 0, d2 = 0, dw = 0, sn = 0;
       // as the GPU resolve (v2.0.32): taps spread while the texel has few samples, stopped at changes beyond the expected noise
-      const tb = t * 4, nT = Math.max(acc[tb + 3], 1), R = X.ok ? Math.max(2, Math.min(4, Math.ceil(6 / Math.sqrt(nT)))) : 2, s2 = 2 * (0.6 * R) ** 2;
+      const tb = t * 4, nT = Math.max(acc[tb + 3], 1), R = X.ok ? Math.max(2, Math.min(4, Math.ceil(6 / Math.sqrt(nT)))) : 3, s2 = 2 * (0.6 * R) ** 2;
       const lt = (0.2126 * ia[tb] + 0.7152 * ia[tb + 1] + 0.0722 * ia[tb + 2]) / nT, sg = 1.5 / Math.sqrt(nT);
       for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
         const u = X.iu + dx, v = X.iv + dy; if (u < 0 || v < 0 || u >= X.cw || v >= X.ch) continue;
@@ -379,7 +387,7 @@ export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Ar
         let w = Math.exp(-r2 / s2);
         if (X.ok) { const lq = (0.2126 * ia[qb] + 0.7152 * ia[qb + 1] + 0.0722 * ia[qb + 2]) / ni; w *= Math.exp(-Math.abs(lq - lt) / (sg * Math.max(lq, lt, 1e-3) + 1e-6)); }
         b0 += (ia[qb] / ni) * w; b1 += (ia[qb + 1] / ni) * w; b2 += (ia[qb + 2] / ni) * w; bw += w;
-        if (!X.ok && r2 <= 2) { const nd = Math.max(acc[qb + 3], 1); d0 += acc[qb] / nd; d1 += acc[qb + 1] / nd; d2 += acc[qb + 2] / nd; dw++; sn += ia[qb + 3] / nd; }
+        if (!X.ok) { const nd = Math.max(acc[qb + 3], 1); d0 += (acc[qb] / nd) * w; d1 += (acc[qb + 1] / nd) * w; d2 += (acc[qb + 2] / nd) * w; dw += w; sn += (ia[qb + 3] / nd) * w; }   // (v2.1.15, as the GPU's)
       }
       if (bw > 0) { E[0] = b0 / bw; E[1] = b1 / bw; E[2] = b2 / bw; }
       if (X.ok) { const b = t * 4, n = Math.max(acc[b + 3], 1); E[0] += acc[b] / n; E[1] += acc[b + 1] / n; E[2] += acc[b + 2] / n; S = ia[b + 3] / n; }

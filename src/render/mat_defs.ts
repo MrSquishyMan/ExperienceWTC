@@ -51,7 +51,8 @@ export const MATS: MatDef[] = [
   { id: 'enamel', kind: 'enamel', scale: 2, label: 'white baked enamel (fixture housings)' },
   { id: 'hm_door', kind: 'hm_door', scale: 4, label: 'hollow metal door, grey' },
   // v2.1.9: the PATH tracks under Tower B (the user's photos)
-  { id: 'ballast', scan: 'filter_stone', scale: 3 / 0.3048, ...MATTE, bump: 1.8, tint: [1.08, 1.06, 1.02], dirt: { amount: 0.5, color: [0.8, 0.78, 0.74] }, label: 'dustproof gravel fill (track ballast)' },
+  // (v2.1.15, the user: a little darker and greyer than the filter stone, not black, not a true grey)
+  { id: 'ballast', scan: 'filter_stone', scale: 3 / 0.3048, ...MATTE, bump: 1.8, tint: [0.80, 0.80, 0.82], dirt: { amount: 0.4, color: [0.82, 0.82, 0.84] }, label: 'dustproof gravel fill (track ballast)' },
   { id: 'rail', kind: 'steel_mill', scale: 4, tint: [0.78, 0.52, 0.36], label: 'running rail, rusted' },
   { id: 'timber', kind: 'plywood', scale: 4, rough: [0.75, 0.95], spec: 0.4, tint: [0.42, 0.34, 0.27], label: 'creosoted timber (ties, cover boards)' },
   { id: 'porcelain', kind: 'enamel', scale: 2, tint: [0.55, 0.45, 0.36], label: 'porcelain insulator, brown glaze' },

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.14 (2026-12-13; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.15 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -69,7 +69,8 @@ legacy/                the old project, text only (read-only reference)
 - **Where light is stored:** a lightmap atlas. Every built face of every opaque solid has a chart (default texel 3" on the GPU, 6" on the CPU; terrain coarser), plus a dominant-direction map that lets the normal maps respond to the traced light. Moving solids (doors) have charts too, re-traced where they stand.
 - **Per texel, per sweep:** one direct sample (resampled importance sampling over the emitters and **portals** that can reach its light-grid cell, then one shadow ray), one sun sample (shadow ray through the sun's disk), one bounce ray (cosine; reads the hit texel's last irradiance, so every sweep adds one more bounce).
 - **Portals:** every pane of glass is sampled like a light for whatever lies beyond it (sky, sunlit ground, a lit room); bounce rays that pass through glass add nothing (no double count).
-- **Resolve:** direct light kept sharp; bounce light smoothed over its chart (5×5 Gaussian) — it varies slowly and this removes its noise; texels inside other solids take their neighbours'; chart gutters filled.
+- **Plane groups (v2.1.15):** coplanar faces on a world axis that touch share one chart (a virtual box per group; members point at it): the floor or wall made of many pieces is lit, filtered and interpolated as one surface (§6an).
+- **Resolve:** direct light kept sharp; bounce light smoothed over its chart (5×5 Gaussian, wider while samples are few, edge-stopped) — it varies slowly and this removes its noise; texels inside other solids take a Gaussian-weighted fill from every valid texel within 3 (v2.1.15); chart gutters filled.
 - **Live changes** (`World.setCircuit`, `moveSolid`): every texel's history is dropped at its next visit, newest-sample-only for 6 sweeps while the bounce settles, then the window doubles each sweep to 2,048 samples (`CapSchedule`).
 - **Units:** feet, lumens, foot-candles (irradiance), cd/ft² (radiance). Auto exposure (the eye adapting) meters the view.
 - **Checked:** a closed room receives its fixture's lumens (5,002 of 5,000); with ρ = .5 everywhere it receives Φ/(1−ρ) (9,803 of 10,000); every texel exactly 0 with no source; GPU = CPU within noise.
@@ -751,44 +752,92 @@ reflect. Pay close attention to these things.
   normal map's relief (block 2.2, rough concrete 1.8, smooth 1.4, stone 1.6 - 1.8). The sky reflection at grazing angles was the
   sheen on the walls.
 
+### 6an. Light as one surface; the foundations' last fixes (v2.1.15)
+
+The user's twelve points on v2.1.14 (the lighting "TIP TOP, as in games, not too costly"; floors cohesive "as if real life in a
+computer"; bracing meeting its columns; bare columns, ballast tone, black spots, the access openings, block to the slab, footings
+only under columns; stairs held; R-75 / SCB-1 not in hand).
+- **Plane groups (the light engine, `src/light/prepare.ts`):** every built box face whose normal is on a world axis is keyed by
+  axis, side, plane and texel size; faces of one key that touch are joined, and a group of two or more (fitting a chart, a third
+  covered) shares **one chart** on a virtual box (ids after the world's solids; identity basis; not an occluder) whose face is the
+  group's rectangle. Members keep a face record that points at the group's chart (`F.z` bit 31 | group record): bounce rays read
+  the group's texel under the hit by world position (both kernels), the mesher maps members' lightmap uv by world position. The
+  resolve filter and bilinear sampling therefore run across piece borders: a floor of 400 pieces lights as one surface (before,
+  each piece had its own chart, its own noise and texel grid: the patchwork the user saw). 62,900 faces in 8,200 groups at
+  Medium; the atlas is 3% smaller than before (narrow pieces share texels); load +2.5 s (the grouping).
+- **Invalid texels** (inside what they meet) take their light from every valid texel in a 7 x 7 window, nearest most (both
+  kernels). Before, one with no valid direct neighbour stayed black and the face's edge filtered toward it: the black spots by the
+  track slabs (item 5). The PATH side's floor scanned for holes and pockets: none (the spots were light, not geometry).
+- **Hidden faces culled on the PATH side too** (`site.ts`: `arch:path:` joins the foundations' cull): the pieces' touching sides
+  had been built, rounding each piece's edges (the arris shading) and wasting lightmap.
+- **Bracing to the columns (item 2):** every web, stem and PL2 flange of the exterior wall (both towers: braces, struts D / E / H,
+  F stems, spandrel flanges, Tower B's PATH truss webs) runs full depth to the column; the plans' 3" short + 9 1/4" taper (1-A2 /
+  1-B2 typical plans, 56 / 57) read as not meeting (the user's call over the drawing). A sloping web's square end is set back
+  (t/2) tan(slope) + 5/8" (Tower B 3/4") so its nearer corner lands on the column's side plate (which stand up to 1/2" proud of
+  the nominal widths): nothing overlaps or z-fights.
+- **Item 12, footings only under columns:** 607 / 907 (truss-carried, steel from El 310) lose their footings; N607 stands alone
+  (R-74's joined pit was from the time the N/S posts were to be temporary; they stayed). The posts' footings stay; their steel
+  comes with the framing (they carry the core trusses: 3-B3).
+- **Item 8:** the PATH walls, the wall columns' cases and the 800 row: concrete to El 249'-6", then block to the slab's underside
+  (no concrete cap); over the FE 50 pit block from its wall's top.
+- **Item 3:** perimeter column 248 on its pier between the tracks was bare above the pier: cased like 1301 / 1308 (3" block from the
+  pier's top). Every other PATH-side column has its case; the perimeter columns stand bare above the grade beam's upstand as in
+  B6 everywhere (none were cased in either tower).
+- **Item 4:** ballast tint [0.80, 0.80, 0.82] (was [1.08, 1.06, 1.02]), dirt lighter: a little darker and greyer than the filter stone.
+- **Item 7, the 2' x 4' access openings:** the body's spheres reached R above the head (a crouched 3'-10" body touched 4'-9"), and
+  were 1'-9.6" wide: the body is now a capsule (top sphere R under the head) and narrows to R 0.75 crouched (1'-6"). Walked in the
+  offline harness: Tower A's pit access and Tower B's crawl-space access pass crouched (11.7 / 14.7 ft), stop standing.
+- **Held (the user):** stairs and other architecture until the user says; R-75 (rock anchors) and SCB-1 are not in hand.
+
 ---
 
-## 7. Queue
+## 7. Queue — the next conversation: v2.2, the framing to Floor 9
 
-**This conversation (v2.1):** the foundations, then the rest of the towers' structure. Tower A's are done (v2.1.2, sumps v2.1.3), Tower B's
-(v2.1.3 – 2.1.4, §6ad – 6ae). The PATH side is finished (v2.1.9 - 2.1.11, §6ai - 6ak); v2.1 is summarized in CHANGES.md. Next conversation: the B6 / B5
-structure (the track level's ceiling slab at El 264, Tower B's B5). Curbs and MER pads wait
-for the MER (the user). Tower A left out: R-72's porous-pipe drainage trenches.
-The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisions, what is handed on).
+v2.1 (the foundations) is closed with v2.1.15 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
+B6 up to Floor 9**: what carries each floor between the columns that already stand. Start it like this:
 
-1. **Benchmark taken on v2.0.35** (docs/benchmarks/2026-12-11_m5pro_v2.0.35.md; read and acted on in v2.0.36). Still to check: the GPU
-   column (0.4 – 0.8 ms is not believable: the timestamp pool's last frame is probably part of a frame). **GitHub Pages is on (v2.0.35):** every push to
-   main publishes release/WTC1.html at https://mrsquishyman.github.io/ExperienceWTC/ (public; the workflow `.github/workflows/pages.yml`,
-   variable `PAGES_ON` = true; this session can't open github.io itself, the deployment API reports it). Tower B's interior readings
-   were confirmed (v2.0.33).
-   Material hosts: api.polyhaven.com, dl.polyhaven.org and ambientCG reach the workspace (v2.0.32).
-   The test lab (`?scene=lab`) is kept as QA's engine room only (not in the menus; the user has never needed it).
-2. **Rendering, the plan's next step** (`docs/rendering_plan.md`): v2.0.32 did step 4's early filter and two bugs (§6w); still to do:
-   settle by measured variance, the final a-trous pass when settled, caching the light prep. Step 5 started (v2.0.37, §6x: the site's
-   four surfaces scanned); next in it: non-repeating sampling for the scans if the tiling shows, then each new material scanned or
-   measured as it is built (concrete, CMU, slab, paint, the aluminium facade).
-3. **With the floors:** the truss seats on the tree columns (2-AB2-31 .. 36; types from the 2-A1 / 2-B1 schedules, 2-AB2-22 for the
-   corners); the typical panels' spandrel splice types from the same schedules (D13 ASSUMED now). Above Floor 9 the corner posts
-   alternate by diagonal pair: 200 / 400 on Floor 10, 100 / 300 on 11, and so on (SA-140 .. 143).
-4. *(done v2.0.32)* the final steel pass (§6w). What is under the El 243 bases comes with the foundations (next conversation).
-5. The slurry wall's raised parts, as the user marks them.
-6. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight when circuits switch); the GPU engine
-   runs 6–9% above the CPU engine on the lab partition (tolerance 10%). QA renders with SwiftShader take minutes for the site
-   (the full browser QA about 35 minutes).
-7. *(done v2.0.39)* the cover: the user's P photo (`assets/cover/cover.webp`, 3840 x 2026, WebP q80, 0.75 MB). It predates the
-   horizon and the tan slurry wall (v2.0.41): the user may retake it with P.
-8. **To look at with the user (v2.0.40 - 41):** the bow ties' per-chord shading once the light has settled (unseen here: QA renders are
-   early); the colour step, if any, where the far ground meets the modelled ground; the slurry wall's dirt (amount 0.9) and tone;
-   the new collision's feel (steep braces push the body off). The user's benchmarks: the desktop (2026-12-11, v2.0.35) and the M5 Pro
-   Mac; no benchmark taken since v2.0.36.
-9. **Build size:** 7.8 MB in one HTML; when the scans and photos grow, load them as files from the Pages site instead of inlining.
+**Read first:** `PROCESS.md`, this file (§3's light engine and §6ab – 6an for what was built in v2.1), `RULES.md` (the v2.1 rules
+77 – 88 are new), `CHANGES.md` v2.1. The earlier attempt at Tower A's B6 – Floor 1 framing (v2.0.2 – 2.0.8) was removed by the user's
+call but is in git at `0634a84` (`src/building/tower_a_*.ts`, `framed_floor.ts`, `data/tower_a/`): its builders and the user's
+lessons (RULES 57 – 68) are the starting point; don't copy its numbers without re-reading the sheets.
 
----
+**What already stands (do not rebuild):** every column of both towers plate by plate to El 418'-11 1/2" (perimeter, core,
+interior; Tower B's core trusses and PATH trusses); the exterior wall below the trees (struts, bracing, spandrels, corners) and
+El 318 – 363; the trees to the Floor 9 splice; the foundations, the B6 slabs (Tower A El 242; Tower B west of the pilaster wall)
+and Tower B's PATH side (floor, tracks, walls to the El 262'-9" slab's underside, the El 250 slab).
+
+**The work, bottom-up (PROCESS.md: structural only; architecture held until the user says, item 9 of v2.1.15):**
+1. Tower B's track-level ceiling slab (El 264) over the PATH side, and B5 in both towers (Tower A: B5 has no full slab in the tower:
+   main part +13'-6" with the lower roofs over the fresh-air plenums, SCA-2; the user's v2.0.2 answers in §8).
+2. B4, B3, B2, B1, Floor 1 (the concourse, El 310) in both towers: framing (beams, girders, their connections), slabs (4 1/2" unless
+   noted), casings, openings (stairs, elevators, plenums, shafts), curbs: Tower A from SA-4 .. 10 / SCA-4 .. 15 (in hand since
+   v2.0.4 – 5), Tower B from its own sheets or, where none, Tower A's (the user's standing rule).
+3. Floors 2 – 9: the floor trusses and their seats on the tree columns (2-AB2-31 .. 36, details 70 – 99; types from the 2-A1 / 2-B1
+   schedules, 2-AB2-22 at the corners), the core framing, the slabs; the typical spandrel splice types (D13 ASSUMED now); the MER
+   band at Floors 7 / 8.
+4. The N/S posts (N507 .. S1007, the "temporary" columns that stayed) are not built as steel yet: their footings are (§6an); build
+   their steel with the core framing (3-B3).
+
+**Ask the user at the start:** which framing sheets are in hand for Tower B (most of its structural set is missing: SCB-1, R-75
+not in hand) and for Floors 2 – 9 (the floor truss drawings, Book 4 or 5?); whether the floor trusses / slabs above Floor 1 are
+wanted to Floor 9 in this conversation or B6 – Floor 1 first; the level of detail for the floor trusses (every chord and diagonal,
+bridging, the viscoelastic dampers).
+
+**Standing items carried:**
+1. **Rendering** (`docs/rendering_plan.md`): v2.1.15 made coplanar pieces one lit surface (plane groups) and filled invalid texels;
+   still to do: settle by measured variance (now a sweep count), a final a-trous pass when settled, caching the light prep (load is
+   ~10 s at Medium, +2.5 s from the grouping), contact shadows / penumbra (step 6). The floors to come are where plane groups pay:
+   keep slabs' pieces coplanar and touching, and keep `cullHidden` running on every new builder's tags (`site.ts`).
+2. **Benchmark:** the user's last is v2.0.35; ask for one on v2.1.15 (the plane groups change the atlas). Pages publishes every push
+   (https://mrsquishyman.github.io/ExperienceWTC/); GitHub's deploy sometimes fails on its side: re-dispatch (`gh workflow run
+   Pages --ref main`).
+3. **Browser QA** (`python3 qa/run.py`, ~85 min with SwiftShader): last 23/23 on v2.1.11; run it in v2.2's first round.
+4. **To look at with the user:** the lighting at High once settled (plane groups: any light leaking under thin walls between two
+   rooms on one plane: the filter's edge-stop limits it; watch for it); the web ends at the columns; the ballast tone.
+5. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight); GPU runs 6 – 9% above CPU on the
+   lab partition (tolerance 10%).
+6. Build size 20.8 MB in one HTML (the scans): when it grows, load the scans as files from the Pages site.
+7. The slurry wall's raised parts, as the user marks them. The cover photo predates v2.0.41 (the user may retake it with P).
 
 ## 8. Log
 
@@ -880,3 +929,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
 - **v2.1.12 (2026-12-13):** The 800 row's wall as the others (concrete, block, cap; over the FE 50 pit); scanned concrete block and formed concrete; level coursing on every upright face (§6al). Offline 20/20.
 - **v2.1.13 (2026-12-13):** Two concretes (smooth for slabs and walls, rough for raw concrete and encasements), the extra scans dropped; matte masonry and concrete (roughness 0.9 - 1, specular 0.15) with stronger relief (§6am). Offline 20/20.
 - **v2.1.14 (2026-12-13):** The slurry wall's own tan, aged scan restored (the user: deliberately made that way); the materials credits corrected. Offline 20/20.
+- **v2.1.15 (2026-12-13):** the user's twelve points (§6an): light as one surface across pieces (plane groups share a chart; invalid texels filled; the PATH side's hidden faces culled): the floors' patchwork and the black spots by the track slabs gone; the exterior wall's webs, stems and PL2 flanges run to the columns (both towers); the PATH walls block to the slab (no cap); column 248 cased above its pier; ballast darker grey; the access openings passable crouched (capsule body, narrower crouched); 607 / 907's footings removed; HANDOFF, RULES (77 – 88) and CHANGES written for v2.2 (the framing to Floor 9). Offline 20/20, missing-face scan 24 (the known rock slivers); browser QA not run (v2.1.11's 23/23).

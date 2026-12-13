@@ -100,7 +100,10 @@ function addFace(B: Buf, s: Solid, k: number, ls: LightScene, scale: number, wor
     // texture coords: world position projected on the face's axes, so neighbouring solids' textures run on
     B.uv.push((P[0] * tWorld[0] + P[1] * tWorld[1] + P[2] * tWorld[2]) / scale, (P[0] * bWorld[0] + P[1] * bWorld[1] + P[2] * bWorld[2]) / scale);
     const [fa, fb2] = uvOf(l);
-    if (hasChart) B.uv1.push((ch!.ax + fa * ch!.w) / ls.atlas.w, (ch!.ay + fb2 * ch!.h) / ls.atlas.h);
+    if (hasChart && ch!.grp !== undefined) {   // v2.1.15: a plane group's member: the group's chart, by world position
+      const G = ls.charts[ch!.grp], Pl = G.plane!, [UA, VA] = FACE_UV[Pl.A];
+      B.uv1.push((G.ax + ((P[UA] - Pl.u0) / (Pl.u1 - Pl.u0)) * G.w) / ls.atlas.w, (G.ay + ((P[VA] - Pl.v0) / (Pl.v1 - Pl.v0)) * G.h) / ls.atlas.h);
+    } else if (hasChart) B.uv1.push((ch!.ax + fa * ch!.w) / ls.atlas.w, (ch!.ay + fb2 * ch!.h) / ls.atlas.h);
     else B.uv1.push(0, 0);
     B.f.push(fa * W, fb2 * Hh, W, Hh); B.m.push(mask);
   }

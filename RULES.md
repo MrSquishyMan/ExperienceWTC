@@ -263,3 +263,39 @@ Tags:
 74. **Joints are cut as the details draw them.** A solid may carry up to 4 cut planes (`cuts` on `SolidDef`, built from a 2-D outline by `polyPlate`, `src/gen/plate.ts`); the engine traces and lights the cut faces exactly. Ends are cut horizontally, vertically, on a mitre or on the edge of the member running through, per the joint details (1-A2-60 .. 66 for the exterior wall); members never poke through each other or past a corner.
 75. **Build each plate whole, then hide what can't be seen** (the user, v2.0.15). Generators build members plate by plate at their true sections. After the area is built, `cullHidden` (`src/world/cull.ts`) turns off every face that lies against another solid all over, or looks into a cavity the generator declares sealed (ground below, a cap or butt plate above). A face with any part open to view stays. Never hide a face by guessing: an open end (the 8000 corner columns' outside strip) is not a sealed cavity.
 76. **A solid's lightmap texel** (`texel`) may be finer or coarser than the default; it scales with the atlas. Small parts get fine texels so they light cleanly: pipe sleeves 1", fillets 3", base wings 2".
+
+## I. Foundations, materials and light (v2.1)
+
+77. **Structural vs architectural concrete** (the user, v2.1.1): structural = concrete that serves load directly (footings, the
+    strip, pits' walls and floors, foundation walls, slabs on rock); architectural = concrete that encases primary steel (encasements,
+    casings, the grade beam's upstand), the B6 slab and the PATH side's floor, tracks and walls. Architectural concrete is hidden with
+    the "architectural" layer.
+78. **No column, no footing** (the user, v2.1.15). A footing, pit, plate, grillage or anchor is built only under a column that reaches
+    it. Old sheets draw footings for columns that never reached the rock (R-74's 607 / 907, from the time the N/S posts were to be
+    temporary): left out. The N/S posts stayed and keep theirs.
+79. **Assume Tower B from Tower A where no sheet exists** (the user, v2.1.3), and say so in the source. Most of Tower B's structural
+    set and the foundation set are not in hand (SCB-1, R-75 among them): don't ask for sheets the missing lists already name.
+80. **Plans are not always right** (the user, v2.1.3): check a sheet against its neighbours, the photos and the other tower; where
+    they disagree, say which was followed and why.
+81. **Two concretes** (the user, v2.1.13): smooth (`slab_trowel`: every slab, floor and cast wall) and rough (`concrete_rough`:
+    footings, encasements, casings, the grade beam, piers, track slabs, sidewalks, raw concrete). No third. The slurry wall keeps its
+    own tan, aged scan (deliberate, the user, v2.1.14). Concrete, block and brick are matte: they do not reflect (MatDef `rough` /
+    `spec`); give every new surface its real relief (`bump`) and check its sheen at grazing angles.
+82. **A wall that turns to block stays block** (the user, v2.1.15): on the PATH side concrete to El 249'-6", then concrete block to
+    the underside of the slab over it; no concrete cap. Column cases follow the walls.
+83. **Surfaces continue across pieces** (the user, v2.1.15: "as if they were the same"; "real life in a computer"). A floor or wall
+    built of many solids must read as one surface: textures run in world coordinates (mesher), coplanar pieces share their light
+    (plane groups, `src/light/prepare.ts`), touching sides are culled (`cullHidden` on every builder's tags in `site.ts`). Build
+    pieces of one surface coplanar and touching; a new builder's tag family is added to the cull.
+84. **Light falls evenly unless something blocks it** (the user, v2.1.15). No black texels, seams or blotches where pieces meet;
+    a dark spot must have a cause in the geometry. Lighting work keeps the rendering standard (`docs/rendering_standard.md`):
+    measure before and after, physical causes over added effects, not costly at run time.
+85. **Everything is solid** (the user, v2.1.15): nothing can be walked through; an opening admits the body only as the real one would
+    (a 2'-0" x 4'-0" access opening only crouched). Check new openings with the walk harness.
+86. **Members meet what they connect to** (the user, v2.1.15). Where a drawing's fabrication detail leaves a member visibly short
+    of the column or plate it is welded to (the exterior wall's webs, 3" short with a 9 1/4" taper), it is run to the face; note
+    the drawing's detail in the source.
+87. **Hold the architecture** (the user, v2.1.15): build no more architectural components (stairs, rooms, finishes) beyond what
+    the structural work needs until the user says. Existing ones stay.
+88. **The playable build goes into the chat every round** as `release/WTC1.html` (the user's standing preference), besides GitHub
+    and Pages; check the Pages deploy after each push and re-dispatch it if GitHub's side failed.

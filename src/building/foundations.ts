@@ -1173,7 +1173,8 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     const k = 1 / (m[0] * (nA ?? nB)![0] + m[1] * (nA ?? nB)![1]);
     return [p[0] + m[0] * o * k, p[1] + m[1] * o * k];
   });
-  const layers = (e0: number): [number, number, string][] => [[e0, WL.conc_top, 'concrete'], [WL.conc_top, WL.block_top, 'cmu'], [WL.block_top, WL.top, 'concrete']];
+  // (v2.1.15, the user: once the wall turns to block it stays block to the slab's underside: no concrete cap)
+  const layers = (e0: number): [number, number, string][] => [[e0, WL.conc_top, 'concrete'], [WL.conc_top, WL.top, 'cmu']];
   for (const wd of F.walls) {
     const P = wd.pts.map(p => [p[0], p[1]] as P2), L = offsetLine(P, -WL.t / 2), Rr = offsetLine(P, WL.t / 2);
     const sAt: number[] = [0]; for (let i = 1; i < P.length; i++) sAt.push(sAt[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
@@ -1379,14 +1380,14 @@ export function buildPathFloor(w0: World): { notes: string[] } {
   notes.push(`Tower B PATH side: piers round ${F.piers.map(p => p.col).join(', ')} to El 249'-6" (ASSUMED)`);
   // ---------------------------------------------------------------- the walls themselves: concrete to El 249'-6", block to 260'-5 3/8",
   // the concrete cap to the slab's underside (each layer's covered top and bottom left out)
-  const bound = (e: number) => Math.abs(e - WL.conc_top) < 1e-6 || Math.abs(e - WL.block_top) < 1e-6;
+  const bound = (e: number) => Math.abs(e - WL.conc_top) < 1e-6;
   for (const p of wallPieces) {
     if (p.e1 - p.e0 < 1e-6) continue;
     let faces = FACE.ALL;
     if (bound(p.e1)) faces &= ~FACE.NZ;
     if (bound(p.e0) || p.e0 <= ST + 1e-6 || Math.abs(p.e0 - data.gradebeam!.up_top) < 1e-6) faces &= ~FACE.PZ;
     const o: Opts = { mat: p.what === 'cmu' ? 'cmu' : 'concrete', tag: `arch:path:wall`, texel: 1 / 2,
-      src: `${F.source}: ${p.name}: ${p.what === 'cmu' ? 'concrete block' : p.e0 >= WL.block_top - 1e-6 ? 'the concrete cap' : 'the concrete wall'}; ${WL.src}` };
+      src: `${F.source}: ${p.name}: ${p.what === 'cmu' ? 'concrete block to the slab\'s underside (the user, v2.1.15)' : 'the concrete wall'}; ${WL.src}` };
     const q = p.poly.filter((v, i) => Math.hypot(v[0] - p.poly[(i + 1) % p.poly.length][0], v[1] - p.poly[(i + 1) % p.poly.length][1]) > 1e-6);
     const xs = q.map(v => v[0]), zs = q.map(v => v[1]), r: R4 = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
     const rect = q.length === 4 && q.every(([x, z]) => (Math.abs(x - r[0]) < 1e-9 || Math.abs(x - r[2]) < 1e-9) && (Math.abs(z - r[1]) < 1e-9 || Math.abs(z - r[3]) < 1e-9));
@@ -1408,8 +1409,7 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     const oc: Opts = { mat: CONC, tag: `arch:path:wall:col:${c}`, texel: 1 / 2, src: `${F.source}: column ${c} in the ${F.walls.find(x => x.cols.includes(c))!.name} wall; ${WL.src_col}` };
     const b = WL.base, f = WL.fp;
     box(w, x0 - b, FT, z0 - b, x1 + b, WL.conc_top, z1 + b, { ...oc, faces: FACE.ALL & ~FACE.NY });
-    box(w, x0 - f, WL.conc_top, z0 - f, x1 + f, WL.block_top, z1 + f, { ...oc, mat: 'cmu', faces: FACE.ALL & ~FACE.NY & ~FACE.PY });
-    box(w, x0 - f, WL.block_top, z0 - f, x1 + f, WL.top - 1 / 96, z1 + f, { ...oc, faces: FACE.ALL & ~FACE.NY });
+    box(w, x0 - f, WL.conc_top, z0 - f, x1 + f, WL.top - 1 / 96, z1 + f, { ...oc, mat: 'cmu', faces: FACE.ALL & ~FACE.NY });
     ncol++;
   }
   notes.push(`Tower B PATH side: walls ${F.walls.map(x => x.name).join(', ')} in ${wallPieces.length} pieces, ${ncol} columns cased (A-P-87, A-B-8)`);
@@ -1426,13 +1426,11 @@ export function buildPathFloor(w0: World): { notes: string[] } {
         // (v2.1.12, the user: as the other walls: concrete to their concrete's top, block above, the cap to the slab)
         const oN = (m: string, what: string): Opts => ({ mat: m, tag: 'arch:path:wall:nic', texel: 1 / 2, src: `${F.source}: ${NI.src}; ${what}` });
         prism(w, band(0, rw.t), rw.top, WL.conc_top, { ...oN('concrete', 'the concrete wall on the pilaster wall, to the other walls\' concrete top'), faces: FACE.ALL & ~FACE.PZ & ~FACE.NZ });
-        prism(w, band(0, rw.t), WL.conc_top, WL.block_top, { ...oN('cmu', 'concrete block'), faces: FACE.ALL & ~FACE.PZ & ~FACE.NZ });
-        prism(w, band(0, rw.t), WL.block_top, WL.top, { ...oN('concrete', 'the concrete cap to the slab\'s underside'), faces: FACE.ALL & ~FACE.PZ });
+        prism(w, band(0, rw.t), WL.conc_top, WL.top, { ...oN('cmu', 'concrete block to the slab\'s underside'), faces: FACE.ALL & ~FACE.PZ });
         // over the FE 50 pit (its south wall to El 253 takes the wall's place below)
         if (spans.length > 1 && k === 0 && EPOF()) {
           const g0 = spans[0][1], g1 = spans[1][0], bandG: P2[] = [[g0, zz(g0) - rw.t / cos], [g1, zz(g1) - rw.t / cos], [g1, zz(g1)], [g0, zz(g0)]];
-          prism(w, bandG, EPOF()!.top, WL.block_top, { ...oN('cmu', 'concrete block over the FE 50 pit\'s wall'), faces: FACE.ALL & ~FACE.NZ });
-          prism(w, bandG, WL.block_top, WL.top, { ...oN('concrete', 'the concrete cap over the FE 50 pit'), faces: FACE.ALL & ~FACE.PZ });
+          prism(w, bandG, EPOF()!.top, WL.top, { ...oN('cmu', 'concrete block over the FE 50 pit\'s wall to the slab\'s underside'), faces: FACE.ALL });
         }
         nn++;
       }
@@ -1445,7 +1443,8 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     const CA = F.cases, walled = new Set(F.walls.flatMap(x => x.cols)), pierTop = new Map(F.piers.map(p => [p.col, F.pier_top]));
     const groups = new Map<string, { x0: number; x1: number; z0: number; z1: number }>();
     for (const sd of w0.solids) {
-      const m = /^col:towerB:(core|interior):([0-9NS]+)(:|$)/.exec(sd.tag); if (!m) continue;
+      // (v2.1.15: and the perimeter column that stands on a pier between the tracks, 248: it was bare above its pier)
+      const m = /^col:towerB:(core|interior|perimeter):([0-9NS]+)(:|$)/.exec(sd.tag); if (!m || (m[1] === 'perimeter' && !pierTop.has(m[2]))) continue;
       const b = solidAABB(sd); if (b.max[1] < yOf(255) || b.min[1] > yOf(255)) continue;
       const g = groups.get(m[2]) ?? { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity };
       g.x0 = Math.min(g.x0, CZB - b.max[2]); g.x1 = Math.max(g.x1, CZB - b.min[2]); g.z0 = Math.min(g.z0, b.min[0] - CXB); g.z1 = Math.max(g.z1, b.max[0] - CXB);
@@ -1454,7 +1453,7 @@ export function buildPathFloor(w0: World): { notes: string[] } {
     let nc = 0;
     for (const [c, g] of groups) {
       const cx = (g.x0 + g.x1) / 2, cz = (g.z0 + g.z1) / 2;
-      if (walled.has(c) || !eastOfWall(cx, cz) || Math.abs(cx) > Ru || cz > Ru) continue;
+      if (walled.has(c) || (!pierTop.has(c) && (!eastOfWall(cx, cz) || Math.abs(cx) > Ru || cz > Ru))) continue;   // (a pier's column: wherever it stands)
       const oc: Opts = { mat: 'cmu', tag: `arch:path:wall:col:${c}`, texel: 1 / 2, src: `${F.source}: column ${c}: ${CA.src}` };
       let e0 = pierTop.get(c) ?? FT;
       const bt = CA.bases[c];

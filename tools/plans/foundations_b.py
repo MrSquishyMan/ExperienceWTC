@@ -88,7 +88,7 @@ BOT = {
 JOINED = [['504', '505'], ['604', '605'], ['904', '905'], ['1004', '1005'], ['701', '801'], ['702', '802'], ['703', '803'],
           ['705', '804'], ['706', '805'], ['708', '807'], ['508', 'N507'], ['506', 'S507'], ['S707', 'S806'], ['1006', 'S1007'],
           # v2.1.6 (the user: "this grouping of footings is a bit messed up"): R-74 draws these as one stepped pit each
-          ['N607', '607'], ['606', 'S607'], ['906', 'S907']]
+          ['606', 'S607'], ['906', 'S907']]   # (v2.1.15: N607 stands alone: 607 has no footing)
 # the posts' pits, measured on R-74 (ft from the post, the world's -x / +x / -z / +z: across the row / along it);
 # values the scan took from a crossing line (<= 1.0) replaced by the drawn outline's
 POST_PIT = {'S507': (4.76, 5.24, 2.08, None), 'N507': (5.32, 5.48, None, 2.72), 'S607': (3.08, 3.40, 1.84, 1.50), 'N607': (3.68, 4.12, 3.96, 1.44),
@@ -103,7 +103,9 @@ def part_from_A(c, x, z, dtop=0.0):
 
 parts = {}
 cores = [q['id'] for q in KB['core'] if ON_BASE(q['id'])]
-for c in cores + ['607', '907']:
+# v2.1.15 (the user): no column, no footing.  R-74 still draws footings for 607 and 907 from the time the N/S posts were to be
+# temporary; the posts stayed and carry the trusses, 607 / 907 never reach the rock (their steel starts at El 310): left out
+for c in cores:
     x, z = bpos[c]; p = part_from_A(c, x, z)
     if c in ('703', '803', '704'):
         # Tower B's 703 / 803 / 704 stand at El 241 (no pit): the footing's top below a plate at El 241 as 602's (grout 3 1/4")

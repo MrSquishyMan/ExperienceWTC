@@ -683,7 +683,8 @@ function qaHook(app: App) {
     },
     /** mean irradiance (luminance, fc) over the valid texels of one face of the k-th solid tagged `tag` */
     async faceMean(tag: string, nth: number, face: number) {
-      const s = app.world!.solids.filter(x => x.tag === tag)[nth], ls = app.ls!, ch = ls.charts[ls.faceBase[s.id] + face];
+      const s = app.world!.solids.filter(x => x.tag === tag)[nth], ls = app.ls!, ch0 = ls.charts[ls.faceBase[s.id] + face];
+      const ch = ch0.grp !== undefined ? ls.charts[ch0.grp] : ch0;   // (v2.1.15: a plane group's member: the group's texels)
       const irr = await app.light!.readIrr(); let sum = 0, n = 0;
       for (let i = 0; i < ch.w * ch.h; i++) { const t = ch.texBase + i; if (irr[t * 4 + 3] < 0.5) continue; sum += 0.2126 * irr[t * 4] + 0.7152 * irr[t * 4 + 1] + 0.0722 * irr[t * 4 + 2]; n++; }
       return sum / Math.max(1, n);

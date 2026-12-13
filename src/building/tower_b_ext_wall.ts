@@ -87,10 +87,10 @@ function buildSpandrel(w: World, p: Span, at: (s: number, e: number, d: number) 
   const [fw, ft] = p.flange;
   for (let i = 0; i + 1 < S_COL.length; i++) {
     if (S_COL[i] < lo - 1e-3 || S_COL[i + 1] > hi + 1e-3) continue;
-    const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2, L = s1 - s0, g = 3 * IN, lt = 5 * IN, Wd = fw * IN, Fd = hd * IN;
+    const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2, L = s1 - s0, g = 0, lt = 0, Wd = fw * IN, Fd = hd * IN;
     for (const el of [p.top - 3 * IN - ft * IN / 2, p.bot + 3 * IN + ft * IN / 2]) for (const sg of [-1, 1]) {
       const poly: P2[] = sg > 0 ? [[g, Fd], [L - g, Fd], [L - g - lt, Fd - Wd], [g + lt, Fd - Wd]] : [[g, -Fd], [g + lt, -Fd + Wd], [L - g - lt, -Fd + Wd], [L - g, -Fd]];
-      polyPlate(w, at(s0, el, 0), U, N, poly, ft * IN, { mat: MAT, src: `${src}; flange PL2 ${fw}" x ${ft}", 3" from the edge, 3" short of the columns, 5" taper`, tag: tag + ':fl' });
+      polyPlate(w, at(s0, el, 0), U, N, poly, ft * IN, { mat: MAT, src: `${src}; flange PL2 ${fw}" x ${ft}", 3" from the edge, to the column faces (v2.1.15, the user)`, tag: tag + ':fl' });
     }
   }
 }

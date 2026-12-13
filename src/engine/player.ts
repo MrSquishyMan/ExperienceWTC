@@ -10,13 +10,15 @@ import type { V3 } from '../core/math';
 const R = 0.9, HEIGHT = 5.9, EYE = 5.4, EYE_CROUCH = 3.4, STEP = 1.25, G = 32.17;
 /** v2.1.9: crouched, the body is 3'-10" tall (through a 2'-0" x 4'-0" opening crouched only) */
 const HEIGHT_CROUCH = 3.85;
+/** v2.1.15: the body narrows crouched (shoulders drawn in): 1'-6" across, so a 2'-0" opening is passed with room */
+const R_CROUCH = 0.75;
 /** the feet: the centre and two rings of 8 (0.4 and 0.8 ft out) */
 const FOOT: [number, number][] = [[0, 0], ...[0.4, 0.8].flatMap(r => Array.from({ length: 8 }, (_, i) => [r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4)] as [number, number]))];
 
 export class Player {
   p: V3 = [0, 0, 0]; vy = 0; yaw = 0; pitch = 0; god = false; grounded = false; crouch = 0;
   /** the body's height now (it follows the crouch); the free height over the feet at the last step */
-  private h = HEIGHT; private headroom = Infinity;
+  private h = HEIGHT; private r = R; private headroom = Infinity;
   private grid = new Map<number, number[]>(); private cell = 16;
   constructor(private world: World, readonly cam: THREE.PerspectiveCamera) {
     const s = world.spawn; this.p = [s.p[0], s.p[1] - EYE, s.p[2]]; this.yaw = s.yaw; this.pitch = s.pitch;
@@ -65,6 +67,7 @@ export class Player {
     this.crouch += ((crouching ? 1 : 0) - this.crouch) * Math.min(1, dt * 10);
     if (crouching && this.crouch > 0.999) this.crouch = 1;
     this.h = this.god ? HEIGHT : HEIGHT + (HEIGHT_CROUCH - HEIGHT) * this.crouch;
+    this.r = this.god ? R : R + (R_CROUCH - R) * this.crouch;
     if (this.god) {
       const sp = sprint ? 90 : 22, up = (k.has('Space') ? 1 : 0) - (k.has('ControlLeft') || k.has('KeyC') ? 1 : 0);
       this.p[0] += (fx * f + rx * r) * sp * dt; this.p[2] += (fz * f + rz * r) * sp * dt; this.p[1] += up * sp * dt;
@@ -122,6 +125,7 @@ export class Player {
    */
   private step(dt: number, vx: number, vz: number, jump: boolean) {
     const p = this.p; p[0] += vx * dt; p[2] += vz * dt;
+    const R = this.r;
     this.near(p[0], p[2], this.ns);
     const n: V3 = [0, 0, 0];
     for (let it = 0; it < 3; it++) for (const s of this.ns) {
@@ -129,7 +133,7 @@ export class Player {
       if (bb.max[1] <= p[1] + STEP || bb.min[1] >= p[1] + this.h + R) continue;
       if (bb.max[0] < p[0] - R || bb.min[0] > p[0] + R || bb.max[2] < p[2] - R || bb.min[2] > p[2] + R) continue;
       let worst = 0, wx = 0, wz = 0;
-      for (let hy = p[1] + STEP + 0.05; hy <= p[1] + this.h; hy += 0.5) {
+      for (let hy = p[1] + STEP + 0.05, top = Math.max(p[1] + STEP + 0.05, p[1] + this.h - R); hy <= top + 1e-6; hy = hy + 0.5 > top && hy < top ? top : hy + 0.5) {
         const d = this.sep(s, [p[0], hy, p[2]], n);
         if (d >= R) continue;
         const nh = Math.hypot(n[0], n[2]);

@@ -19,7 +19,19 @@ export const FACE_UV: readonly (readonly [number, number])[] = [[2, 1], [0, 2], 
 
 export interface MatLight { albedo: V3; trans: V3 }
 
-export interface Chart { solid: number; face: number; texBase: number; w: number; h: number; ax: number; ay: number }
+/**
+ * A chart: a face's texels.  v2.1.15: coplanar faces square to the world's axes that touch share one chart (a plane group: a
+ * floor of many pieces, a wall of many courses), so their light is filtered and interpolated as one surface, without seams.  The
+ * group's chart belongs to a virtual box (`solid` >= the world's solids; identity basis; not an occluder) whose face is the
+ * group's rectangle; its `plane` gives that rectangle.  A member face's chart has `grp` (the group chart's index): its texels are
+ * the group's, its texBase the group's (so 'has a chart' holds), and it carries no texels of its own.
+ */
+export interface Chart {
+  solid: number; face: number; texBase: number; w: number; h: number; ax: number; ay: number;
+  grp?: number; plane?: { A: number; sg: number; u0: number; v0: number; u1: number; v1: number };
+}
+/** a plane group (v2.1.15): its world axis A and side sg, the plane's coordinate, its rectangle on the other two axes, its texels */
+interface PlaneGroup { A: number; sg: number; c: number; u0: number; v0: number; u1: number; v1: number; W: number; H: number; members: [number, number][] }
 
 export interface LightScene {
   buf: Uint32Array;              // packed scene (vec4 granularity)
@@ -31,6 +43,8 @@ export interface LightScene {
   probe: { min: V3; spacing: number; dim: [number, number, number]; atlasY: number };
   atlas: { w: number; h: number; texel: number };
   charts: Chart[];               // by face record index (solid.faceBase + k); k 0..5 the box faces, 6 + j cut j
+  /** v2.1.15: the plane groups' virtual boxes (solid ids world.solids.length + i): centre, half sizes; face records from vFaceBase */
+  virt: { c: V3; h: V3; faceBase: number }[];
   cutFaces: Map<number, (CutFace | null)[]>;   // per cut solid: its faces (clipped box faces, cut faces), local
   faceBase: Int32Array;          // per solid: index of its first face record, -1 if none
   dynIds: number[];              // solid ids of the dynamic solids (in dyn buffer order)
@@ -58,12 +72,30 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
   const cutFaces = new Map<number, (CutFace | null)[]>();
   for (const s of solids) if (s.cuts.length) { const fs: (CutFace | null)[] = []; for (let k = 0; k < 6 + s.cuts.length; k++) fs.push(solidFace(s.h, s.cuts, k)); cutFaces.set(s.id, fs); }
   let charts: Chart[] = [], faceBase = new Int32Array(solids.length).fill(-1), atlasH = 0, chartTex = 0, dynStart = -1;
+  let virt: { c: V3; h: V3; faceBase: number }[] = [];
   for (let attempt = 0; attempt < 12; attempt++) {
-    charts = []; faceBase.fill(-1); chartTex = 0; dynStart = -1;
+    charts = []; faceBase.fill(-1); chartTex = 0; dynStart = -1; virt = [];
+    const groups = planeGroups(solids, cutFaces, texel, o), member = new Map<number, number>();
+    groups.forEach((g, gi) => { for (const [id, k] of g.members) member.set(id * 16 + k, gi); });
+    const memberCharts: [number, number][] = [];   // [chart index, group index]
+    const emitGroups = () => {
+      groups.forEach(g => {
+        const fb = charts.length, kv = g.A * 2 + (g.sg > 0 ? 0 : 1);
+        const c: V3 = [0, 0, 0], h: V3 = [0, 0, 0], [UA, VA] = FACE_UV[g.A];
+        c[g.A] = g.c - g.sg * 0.5; h[g.A] = 0.5;   // a 1 ft deep box behind the plane (its depth is never used)
+        c[UA] = (g.u0 + g.u1) / 2; h[UA] = (g.u1 - g.u0) / 2; c[VA] = (g.v0 + g.v1) / 2; h[VA] = (g.v1 - g.v0) / 2;
+        virt.push({ c, h, faceBase: fb });
+        for (let k = 0; k < 6; k++) {
+          if (k !== kv) { charts.push({ solid: solids.length + virt.length - 1, face: k, texBase: NO_FACE, w: 0, h: 0, ax: 0, ay: 0 }); continue; }
+          charts.push({ solid: solids.length + virt.length - 1, face: k, texBase: chartTex, w: g.W, h: g.H, ax: 0, ay: 0, plane: { A: g.A, sg: g.sg, u0: g.u0, v0: g.v0, u1: g.u1, v1: g.v1 } });
+          chartTex += g.W * g.H;
+        }
+      });
+    };
     const order0 = [...solids.filter(s => !s.dynamic), ...solids.filter(s => s.dynamic)];   // dynamic charts last: one texel range to re-check when they move
     for (const s of order0) {
       if (!s.occluder || s.glass) continue;   // glass and non-occluding solids carry no chart (glass is drawn as glass)
-      if (s.dynamic && dynStart < 0) dynStart = chartTex;
+      if (s.dynamic && dynStart < 0) { emitGroups(); dynStart = chartTex; }
       faceBase[s.id] = charts.length;
       const cf = s.cuts.length ? cutFaces.get(s.id)! : null;
       for (let k = 0; k < 6 + s.cuts.length; k++) {
@@ -80,13 +112,20 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
         } else { const f = cf![k]; built = f !== null && ((s.faces >> k) & 1) === 1; eu = f ? f.u1 - f.u0 : 0; ev = f ? f.v1 - f.v0 : 0; }
         const w = built ? Math.min(o.maxChart, Math.max(nmin(eu), Math.ceil(eu / tx - 1e-6))) : 0;
         const h = built ? Math.min(o.maxChart, Math.max(nmin(ev), Math.ceil(ev / tx - 1e-6))) : 0;
+        const gi = built && k < 6 ? member.get(s.id * 16 + k) : undefined;
+        if (gi !== undefined) { memberCharts.push([charts.length, gi]); charts.push({ solid: s.id, face: k, texBase: NO_FACE, w, h, ax: 0, ay: 0 }); continue; }
         charts.push({ solid: s.id, face: k, texBase: built ? chartTex : NO_FACE, w, h, ax: 0, ay: 0 });
         if (built) chartTex += w * h;
       }
     }
-    if (dynStart < 0) dynStart = chartTex;
+    if (dynStart < 0) { emitGroups(); dynStart = chartTex; }
+    // the members point at their group's chart
+    for (const [ci, gi] of memberCharts) {
+      const G = virt[gi], gc = G.faceBase + groups[gi].A * 2 + (groups[gi].sg > 0 ? 0 : 1);
+      charts[ci].grp = gc; charts[ci].texBase = charts[gc].texBase;
+    }
     // shelf packing, tallest first; 1 texel of gutter on every side
-    const order = charts.filter(c => c.w > 0).sort((a, b) => b.h - a.h || b.w - a.w);
+    const order = charts.filter(c => c.w > 0 && c.grp === undefined && c.texBase !== NO_FACE).sort((a, b) => b.h - a.h || b.w - a.w);
     let x = 0, y = 0, rowH = 0;
     for (const c of order) {
       const W = c.w + 2, H = c.h + 2;
@@ -94,6 +133,7 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
       c.ax = x + 1; c.ay = y + 1; x += W; rowH = Math.max(rowH, H);
     }
     atlasH = y + rowH;
+    for (const c of charts) if (c.grp !== undefined) { c.ax = charts[c.grp].ax; c.ay = charts[c.grp].ay; }
     const probeRows = probeRowsFor(world, o.atlasW);
     if (atlasH + probeRows <= o.maxAtlasH) { atlasH += probeRows; break; }
     texel *= 1.3;
@@ -115,7 +155,7 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
   const dynSlot = new Map(dynIds.map((id, i) => [id, i]));
   if (charts.length >= 1 << 28) throw new Error('light: more than 2^28 charts (texFace keeps bits 28 - 31 for the sample point and validity)');
   const texFace = new Uint32Array(chartTex + probeTex);
-  charts.forEach((c, i) => { if (c.texBase !== NO_FACE) texFace.fill(i, c.texBase, c.texBase + c.w * c.h); });
+  charts.forEach((c, i) => { if (c.texBase !== NO_FACE && c.grp === undefined) texFace.fill(i, c.texBase, c.texBase + c.w * c.h); });
 
   // ---------- portals: every pane of glass is sampled like a light, for what lies beyond it (sky, sunlit ground, a lit room)
   const portals: { c: V3; u: V3; v: V3; n: V3; area: number; L: V3 }[] = [];
@@ -166,7 +206,7 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
   const skyW = sk ? sk.skyW : 1, skyH = sk ? sk.skyH : 1;
 
   // ---------- pack
-  const nNode = nodes.length / 8, nPrimV = Math.ceil(primOrder.length / 4), nSolid = solids.length, nFace = charts.length;
+  const nNode = nodes.length / 8, nPrimV = Math.ceil(primOrder.length / 4), nSolid = solids.length + virt.length, nFace = charts.length;
   const nCellV = cells.length, nListV = Math.ceil(listLen / 4);   // a cell = [light start, count, portal start, count]
   let at = 0; const take = (n: number) => { const r = at; at += Math.max(1, n); return r; };
   const off = {
@@ -195,10 +235,16 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
     });
     cutAt += s.cuts.length;
   }
+  virt.forEach((v, i) => {   // the plane groups' boxes: identity basis, no material use, not occluders, their own face records
+    const b = (off.solid + (solids.length + i) * 5) * 4;
+    f[b] = v.c[0]; f[b + 1] = v.c[1]; f[b + 2] = v.c[2]; buf[b + 3] = 0;
+    f[b + 4] = v.h[0]; f[b + 5] = v.h[1]; f[b + 6] = v.h[2]; buf[b + 7] = 0;
+    f[b + 8] = 1; buf[b + 11] = v.faceBase; f[b + 13] = 1; f[b + 18] = 1; buf[b + 15] = 0; buf[b + 19] = 0;
+  });
   charts.forEach((c, i) => {
     const b = (off.face + i) * 4;
     const ds = dynSlot.get(c.solid);
-    buf[b] = c.texBase; buf[b + 1] = c.w | (c.h << 16); buf[b + 2] = c.ax | (c.ay << 16); buf[b + 3] = (ds !== undefined ? (0x80000000 | (ds << 4)) : (c.solid << 4)) | c.face;
+    buf[b] = c.texBase; buf[b + 1] = c.w | (c.h << 16); buf[b + 2] = c.grp !== undefined ? (0x80000000 | c.grp) : (c.ax | (c.ay << 16)); buf[b + 3] = (ds !== undefined ? (0x80000000 | (ds << 4)) : (c.solid << 4)) | c.face;
   });
   matList.forEach((m, i) => {
     const b = (off.mat + i * 2) * 4;
@@ -233,13 +279,70 @@ export function prepareLight(world: World, mats: Map<string, MatLight>, o: Prepa
     grid: { min: gmin, cell, dim: gdim },
     probe: { min: pr ? [...pr.min] as V3 : [0, 0, 0], spacing: pr ? pr.spacing : 1, dim: pdim, atlasY: probeAtlasY },
     atlas: { w: o.atlasW, h: atlasH, texel },
-    charts, cutFaces, faceBase, dynIds, dynSlot, matIndex,
+    charts, virt, cutFaces, faceBase, dynIds, dynSlot, matIndex,
     sky: {
       on: !!sk, sunOn: !!sk && sk.sunDir[1] > -0.05, dir: sk ? sk.sunDir : [0, 1, 0], cosHalf: sk ? Math.cos(sk.sunRadius) : 1,
       E: sk ? sk.sunE : [0, 0, 0], w: skyW, h: skyH,
     },
     stats: { buildMs: performance.now() - t0, bvhLeaves: leaves },
   };
+}
+
+/**
+ * v2.1.15: the plane groups.  Every built box face (k < 6) of a static occluder whose normal is on a world axis, over 1" across,
+ * is keyed by its world axis, side, plane and texel size; faces with one key that touch or overlap are joined
+ * (sweep over u).  A group of two or more whose rectangle fits a chart and is at least a third covered by its faces shares one chart.
+ */
+function planeGroups(solids: Solid[], cutFaces: Map<number, (CutFace | null)[]>, texel: number, o: PrepareOpts): PlaneGroup[] {
+  type F = { id: number; k: number; r: [number, number, number, number]; area: number };
+  const byKey = new Map<string, F[]>();
+  for (const s of solids) {
+    if (s.dynamic || !s.occluder || s.glass) continue;
+    const tx = s.texel ? s.texel * (texel / o.texel) : texel, cf = s.cuts.length ? cutFaces.get(s.id)! : null, B = s.basis;
+    for (let k = 0; k < 6; k++) {
+      if (((s.faces >> k) & 1) === 0 || (cf && cf[k] === null)) continue;
+      // the face's normal on a world axis (its own axes in the plane may be turned: the group's chart is indexed by world position)
+      const ax = k >> 1, sk = k & 1 ? -1 : 1, nw = B[ax];
+      let A = 0; for (let j = 1; j < 3; j++) if (Math.abs(nw[j]) > Math.abs(nw[A])) A = j;
+      if (Math.abs(Math.abs(nw[A]) - 1) > 1e-6) continue;
+      const sg = Math.sign(nw[A]) * sk, [ua, va] = FACE_UV[ax], [UA, VA] = FACE_UV[A];
+      if (Math.min(2 * s.h[ua], 2 * s.h[va]) < 1 / 12) continue;   // (a member shares its group's texels: any face over 1" across)
+      // its rectangle's corners in the world, their extent on the plane's two axes
+      let u0 = Infinity, v0 = Infinity, u1 = -Infinity, v1 = -Infinity, c = 0;
+      for (const a of [-1, 1]) for (const b of [-1, 1]) {
+        const p = [0, 1, 2].map(m => s.c[m] + B[ax][m] * sk * s.h[ax] + B[ua][m] * a * s.h[ua] + B[va][m] * b * s.h[va]);
+        u0 = Math.min(u0, p[UA]); u1 = Math.max(u1, p[UA]); v0 = Math.min(v0, p[VA]); v1 = Math.max(v1, p[VA]); c = p[A];
+      }
+      const key = `${A}|${sg}|${Math.round(c * 1024)}|${tx.toFixed(5)}`;
+      const L = byKey.get(key) ?? (byKey.set(key, []), byKey.get(key)!);
+      L.push({ id: s.id, k, r: [u0, v0, u1, v1], area: 4 * s.h[ua] * s.h[va] });
+    }
+  }
+  const out: PlaneGroup[] = [], e = 1e-3;
+  for (const [key, L] of byKey) {
+    if (L.length < 2) continue;
+    const [As, sgs, cs, txs] = key.split('|'), A = +As, sg = +sgs, c = +cs / 1024, tx = +txs;
+    const par = L.map((_, i) => i), find = (i: number): number => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    const idx = L.map((_, i) => i).sort((a, b) => L[a].r[0] - L[b].r[0]);
+    let act: number[] = [];
+    for (const i of idx) {
+      const r = L[i].r;
+      act = act.filter(j => L[j].r[2] >= r[0] - e);
+      for (const j of act) { const q = L[j].r; if (q[1] <= r[3] + e && q[3] >= r[1] - e) par[find(i)] = find(j); }
+      act.push(i);
+    }
+    const comp = new Map<number, number[]>();
+    L.forEach((_, i) => { const r = find(i); (comp.get(r) ?? (comp.set(r, []), comp.get(r)!)).push(i); });
+    for (const m of comp.values()) {
+      if (m.length < 2) continue;
+      const u0 = Math.min(...m.map(i => L[i].r[0])), v0 = Math.min(...m.map(i => L[i].r[1])), u1 = Math.max(...m.map(i => L[i].r[2])), v1 = Math.max(...m.map(i => L[i].r[3]));
+      const W = Math.ceil((u1 - u0) / tx - 1e-6), H = Math.ceil((v1 - v0) / tx - 1e-6);
+      if (W > o.maxChart || H > o.maxChart) continue;
+      if (m.reduce((a, i) => a + L[i].area, 0) < ((u1 - u0) * (v1 - v0)) / 3) continue;
+      out.push({ A, sg, c, u0, v0, u1, v1, W, H, members: m.map(i => [L[i].id, L[i].k] as [number, number]) });
+    }
+  }
+  return out;
 }
 
 function probeRowsFor(world: World, atlasW: number): number {
@@ -319,7 +422,13 @@ export function buildBVH(boxes: { min: V3; max: V3 }[], ids: number[]): { nodes:
 /** Texel index of the chart texel nearest a point on a face (for QA probes and auto exposure). */
 export function chartTexelAt(ls: LightScene, solid: Solid, face: number, p: V3): number {
   const fb = ls.faceBase[solid.id]; if (fb < 0) return -1;
-  const ch = ls.charts[fb + face]; if (ch.texBase === NO_FACE) return -1;
+  let ch = ls.charts[fb + face]; if (ch.texBase === NO_FACE) return -1;
+  if (ch.grp !== undefined) {   // a plane group's member: the group's texel under p
+    ch = ls.charts[ch.grp]; const P = ch.plane!, [UA, VA] = FACE_UV[P.A];
+    const iu = Math.min(ch.w - 1, Math.max(0, Math.floor(((p[UA] - P.u0) / (P.u1 - P.u0)) * ch.w)));
+    const iv = Math.min(ch.h - 1, Math.max(0, Math.floor(((p[VA] - P.v0) / (P.v1 - P.v0)) * ch.h)));
+    return ch.texBase + iv * ch.w + iu;
+  }
   const l = toLocal(solid, p);
   const [ua, va] = FACE_UV[face >> 1];
   const iu = Math.min(ch.w - 1, Math.max(0, Math.floor(((l[ua] + solid.h[ua]) / (2 * solid.h[ua])) * ch.w)));

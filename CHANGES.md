@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.14) — the foundations
+## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.15) — the foundations
 
 The second conversation. It built both towers' foundations from the rock up, then Tower B's PATH side (the east half of its footprint,
 raised over the PATH tracks) as far as its floor, tracks and walls.
@@ -28,8 +28,11 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   third rail with insulators, cover board and brackets; piers round the free-standing columns to El 249'-6"; the walls (900 and
   1200 rows, Area #4 west, the El 250 area, Stair K-7): concrete to El 249'-6", block with pilasters to 260'-5 3/8", a concrete cap
   to El 262'-9"; the columns cased (concrete bases, 3" block fireproofing); the 800 row's wall built the same way; the El 250
-  platform slab over the crawl space.
-- **The player** crouches to 3'-10" (a 2' x 4' opening passes crouched only).
+  platform slab over the crawl space. Since v2.1.15 the walls are concrete to El 249'-6" and block to the slab's underside (no cap),
+  column 248 on its pier is cased, the ballast a darker grey; footings only under columns that reach them (607 / 907 gone).
+- **Light:** coplanar pieces lit as one surface (plane groups share a chart), invalid texels filled from their neighbourhood (no
+  black spots), the PATH side's hidden faces culled; the exterior wall's webs run to the columns (both towers).
+- **The player** crouches to 3'-10" and narrows (a 2' x 4' opening passes crouched only; the body a capsule since v2.1.15).
 
 ### Added
 
@@ -42,6 +45,9 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   stone, ballast (scans), rail steel, timber, porcelain; masonry and concrete matte (no sheen) with their relief brought out; every
   upright face textured level (v up).
 - QA: embedded joints for encased steel, ties in their slabs, walls round columns; the missing-face scan used each round.
+- **Light engine, plane groups (v2.1.15):** faces on one world-axis plane that touch share one lightmap chart (a virtual box per
+  group, members pointing at it in both kernels and the mesher): floors and walls of many pieces filter and interpolate as one
+  surface; 62,900 faces in 8,200 groups, the atlas 3% smaller. Invalid texels take a 7 x 7 Gaussian fill.
 
 ### Changed or corrected (after the user's reviews)
 
@@ -50,6 +56,10 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   corners per A-B-8; the pilaster wall's exact knees; the stepped pits by 907 joined; terrain hairline holes closed.
 - Tower A's elevator pit: from a solid block to the foundation wall with the open space round the pit, its floors and openings.
 - The PATH side: no trench by track 3; the piers centred on their columns; the 3 / 4 split's slabs meeting on one line.
+- v2.1.15: the patchwork of light on floors (each piece its own chart, and the PATH pieces' touching sides drawn and rounded);
+  black spots between track slabs and encasements (invalid texels left black); the PATH walls' concrete cap (block to the slab);
+  column 248 bare above its pier; the ballast too light and warm; the access openings unpassable (the body reached R above the head
+  and was too wide); webs and stems stopping 3" short of the columns; footings under 607 / 907, which never reach the rock.
 
 ### Decided with the user
 
@@ -58,16 +68,21 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
 - Assume Tower B from Tower A where no sheet exists; Book 3's own base tops kept. Bedrock about El 241 – 245.
 - Materials: the slurry wall keeps its deliberate tan, aged look; floors and walls one smooth concrete; sidewalks, raw concrete and encasements one rough concrete; brick, block and
   concrete don't reflect; mind relief and sheen on every new surface.
+- v2.1.15: surfaces read as one across their pieces, light falls evenly unless blocked, everything solid (RULES 83 – 85); members
+  meet what they connect to, the drawings' 3" set-back notwithstanding (86); no column, no footing (78); a wall turned to block stays
+  block (82); no more architecture until the user says (87); R-75 and SCB-1 are not in hand.
 - The PATH side: ballast floor, the plans not always right; only inside the footprint (about 5 ft out); A-P-87 rev. 14 governs
   over older sheets for elevations (Area #4 El 245).
 
 ### Handed on to the next conversation
 
-- The B6 / B5 structure above the foundations: the track level's ceiling slab (El 264) and Tower B's B5; Tower A's B6 / B5
-  walls and slabs as they stand from v2.0 checked against the foundations.
-- The PATH side's open items: Stair K-7's stair (A-B-19 not in hand), the El 250 rooms' walls, the slab's top over the tracks
-  (unconfirmed 245'-10"), the K2 slope's length (SCB-1 not in hand), 607 / 907's footings.
-- Browser QA: 23/23 on v2.1.11 (84 min with SwiftShader).
+- **v2.2: the framing of both towers up to Floor 9** (HANDOFF §7): Tower B's track-level ceiling slab (El 264), B5 – Floor 1 in
+  both towers (beams, girders, slabs, casings, openings), then the floor trusses with their seats on the tree columns and the core
+  framing to Floor 9; the N/S posts' steel with the core framing. The removed first attempt (v2.0.2 – 2.0.8) is in git at `0634a84`.
+- The PATH side's open items: Stair K-7's stair and the El 250 rooms (held with the architecture), the slab's top over the tracks
+  (unconfirmed 245'-10"), the K2 slope's length (SCB-1 not in hand).
+- Rendering: settle by measured variance, a final a-trous pass when settled, caching the light prep; the user's benchmark on
+  v2.1.15. Browser QA last 23/23 on v2.1.11: run it in v2.2's first round.
 
 ### Open assumptions
 
@@ -93,6 +108,7 @@ concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; 
 | v2.1.12 | 12-13 | The 800 row's wall as the others; scanned block; level coursing |
 | v2.1.13 | 12-13 | Two concretes (smooth, rough), matte, stronger relief |
 | v2.1.14 | 12-13 | The slurry wall's own tan scan restored |
+| v2.1.15 | 12-13 | Light as one surface (plane groups), black spots, PATH cull; webs to the columns; block to the slab; 248 cased; ballast; access openings; footings only under columns; the v2.2 handoff |
 
 ---
 

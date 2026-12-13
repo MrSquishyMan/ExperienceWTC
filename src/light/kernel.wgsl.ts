@@ -179,6 +179,14 @@ fn texelC(t: u32, jc: u32) -> TX {
 fn hitTexel(h: Hit, o: vec3f, d: vec3f) -> u32 {
   let s = hitSolid(h); if (s.face0 == NOF) { return NOF; }
   let F = scene[U.c.x + s.face0 + h.face]; if (F.x == NOF) { return NOF; }
+  if ((F.z >> 31u) != 0u) {   // v2.1.15: a plane group's member: the group's texel under the hit (its box: identity basis)
+    let G = scene[U.c.x + (F.z & 0x7fffffffu)]; let g = solid(G.w >> 4u); let gax = (G.w & 15u) >> 1u;
+    let gu = uAx(gax); let gv = vAx(gax); let gw = G.y & 0xffffu; let gh = G.y >> 16u;
+    let q = o + d * h.t - g.c;
+    let iu = u32(clamp(floor((q[gu] + g.h[gu]) / (2.0 * g.h[gu]) * f32(gw)), 0.0, f32(gw - 1u)));
+    let iv = u32(clamp(floor((q[gv] + g.h[gv]) / (2.0 * g.h[gv]) * f32(gh)), 0.0, f32(gh - 1u)));
+    return G.x + iv * gw + iu;
+  }
   let w = F.y & 0xffffu; let hh = F.y >> 16u;
   let lp = toL(s, o + d * h.t - s.c);
   if (h.face >= 6u) {
@@ -367,7 +375,7 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
     // sample, 5 x 5 from 9 on, so the early noise reads as soft shading, not shifting blotches) and stopped at real changes in the
     // light (a difference beyond the samples' expected noise); invalid texels take their direct neighbours
     let nT = max(acc[t].w, 1.0);
-    let R = select(2, i32(clamp(ceil(6.0 / sqrt(nT)), 2.0, 4.0)), tx.ok);
+    let R = select(3, i32(clamp(ceil(6.0 / sqrt(nT)), 2.0, 4.0)), tx.ok);   // (v2.1.15: an invalid texel looks 3 out)
     let s2 = 2.0 * (0.6 * f32(R)) * (0.6 * f32(R));
     let lt = lumi(meanI(t)); let sg = 1.5 / sqrt(nT);
     var bi = vec3f(0.0); var bw = 0.0; var dn = vec3f(0.0); var dw = 0.0; var sn = 0.0;
@@ -381,7 +389,9 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
       var w = exp(-r2 / s2);
       if (tx.ok) { let lq = lumi(mi); w *= exp(-abs(lq - lt) / (sg * max(max(lq, lt), 1e-3) + 1e-6)); }
       bi += mi * w; bw += w;
-      if (!tx.ok && r2 <= 2.0) { dn += meanD(q); dw += 1.0; sn += meanS(q); }
+      // v2.1.15: an invalid texel (inside what it meets) takes its light from every valid texel in reach, nearest most: one with no
+      // valid direct neighbour was left black, and the drawn face's edge filtered toward it (the black spots by the track slabs)
+      if (!tx.ok) { dn += meanD(q) * w; dw += w; sn += meanS(q) * w; }
     } }
     let B = select(vec3f(0.0), bi / bw, bw > 0.0);
     if (tx.ok) { E = meanD(t) + B; S = meanS(t); }
