@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.7 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
+**Last version:** v2.1.8 (2026-12-12; conversation v2.1 — the foundations; both towers' foundations done, polished)  ·  **Next:** the user's review of Tower B; then the rest of the towers' structure (B6 / B5)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -638,14 +638,22 @@ The user on v2.1.5 (a view of 906 / 907 / 1006 on the PATH side): "this grouping
   corners (rock slivers in the 7" slot outside the grade beam at the chamfers, below the slab level).
 - 607 / 907 keep R-74's pits and footings though Tower B's 607B / 907B stop at the TT trusses' apex (El 310): asked the user.
 
-### 6ah. Tower A's elevator pit: its foundation wall (v2.1.7)
+### 6ah. Tower A's elevator pit: its foundation wall, the space round it (v2.1.8; v2.1.7 replaced)
 
-The user (with 8-AB4-4.1): the actual foundation wall round the elevator pit was missing. Detail A's "Fdn. walls & W.P. by others"
-(C-C: "See Foundation Dwgs", cement or metal plate waterproofing, the end slab at El 225'-5"+-): the concrete round the pit out to
-121'-4 1/2" / 105'-3 1/2"+- and 112'-4"+- / 93'-6", from El 225'-5" (the footings' tops) to the B6 slab's underside, cast round 703 /
-704 / 803's plates (`fdn:elevpit:fdnwall`, structural); those three encasements keep only their seat through the slab (`seatOnly`).
+v2.1.7 filled the whole box solid; the user: wrong, the space round the pit is open (seen with arch off). Read again on 8-AB4-4.1 / 4.2
+detail A and the arch sheet's "Plan below 242'-0"" with sections A / B (all in `ELEVPIT` in foundations.py):
+- **The foundation wall:** 12" (user), inside faces 121'-4 1/2" / 105'-3 1/2"+- and 112'-4"+- / 93'-6" (agrees with the arch
+  clearances 2'-7" S, 1'-3 1/2" E), from El 225'-5" to the slab (`fdn:elevpit:fdnwall`); under it and the space, outside the joined
+  703/704/803 pit, the end slab El 224'-5" to 225'-5".
+- **The space round the pit:** open to the B6 slab (the slab spans it). Its floor El 225'-5" (the footings' tops); raised to El 227'-0"
+  in three zones (detail A): west of 114'-5 1/2" (703 / 803), round 704, and the east strip (`fdn:elevpit:floor`), cast round the
+  three plates. 703 / 704 / 803 get no encasement there (their steel stands free in the space; their casings in the wall line are arch).
+- **The pit:** walls rebuilt as pieces: N from 703's casing, stepped round 704, E, S from 803's casing, W between the casings (8"). Beam
+  pockets in N and S, 115'-3" to 109'-9", 7 1/2" deep, 1'-6" high (El 227 to 228'-6"). Inside NW corner chamfered 4" x 4". Access
+  opening in the W wall, centred between the casings, 4'-0" high (arch section A), 2'-0" wide ASSUMED (not dimensioned), sill El 227.
+- 703 / 803's casings (arch) El 227 to 242 from `casings`.
 Open with the user: K2's slope length (8-AB4-2.6 "see plan", SCB-1 not in hand: 10'-0" ASSUMED); the 7" step where F-F meets K;
-607 / 907's footings (R-74) with no column at B6.
+607 / 907's footings (R-74) with no column at B6; the access opening's width.
 
 ---
 
@@ -769,3 +777,4 @@ The whole of v2.0 is summarized in `CHANGES.md` (additions, corrections, decisio
   parts); the terrain's hairline cells looked through (the white hole by 907). Offline 19/19; browser QA not rerun (v2.1.5's 23/23
   an hour before; this round geometry only).
 - **v2.1.7 (2026-12-12):** Tower A's elevator pit's foundation wall (8-AB4-4.1 detail A / C-C). Offline 19/19.
+- **v2.1.8 (2026-12-12):** Tower A's elevator pit redone: 12" foundation wall, open space round the pit with its El 225'-5" / 227'-0" floors, beam pockets, NW chamfer, access opening, 703/803 casings (§6ah). Offline 19/19; browser QA not run.

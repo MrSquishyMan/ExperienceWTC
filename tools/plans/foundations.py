@@ -269,12 +269,28 @@ sx, sz = HV("108'-5 3/4", "103'-9 1/2")
 ELEVPIT = dict(inner=[ex0, ez0, ex1, ez1], wall=8 / 12, walls=dict(N=fi("1'-2\""), S=1.0, W=8 / 12, E=8 / 12),
                notch=[nx0, ez0, ex1, nz1], floor_top=227.0, floor_bottom=fi("225'-5 1/2\""), top=242.0,
                sump=dict(x=sx, z=sz, r=0.75, bottom=fi("225'-10\"")),
-               # v2.1.7 (the user: "the actual foundation wall around the fe50 elevator pit"): detail A's "Fdn. walls & W.P. by
-               # others" (C-C: "See Foundation Dwgs", cement or metal plate waterproofing): the concrete round the pit, out to
-               # 121'-4 1/2" / 105'-3 1/2"+- and 112'-4"+- / 93'-6", from the end slab ("Elev. 225'-5"+-") to the slab's underside
-               fdnwall=dict(r=[*HV("121'-4 1/2", "112'-4"), *HV("105'-3 1/2", "93'-6")], bottom=fi("225'-5\""),
-                            src='8-AB4-4.1 detail A ("Fdn. walls & W.P. by others", "End slab & W.P. by others", Elev. 225\'-5"+-) and '
-                                'section C-C ("See Foundation Dwgs"): the foundation wall round the elevator pit, Tower A'),
+               # v2.1.8 (the user, with A-AB sheet 11, "Plan below 242'-0"" / sections A, B: "I should be able to see into the main
+               # area"): the pit stands in a box of its own - the foundation wall ("Fdn. walls & W.P. by others"; arch: "conc. wall &
+               # hydrolithic waterproofing by Port Authority Engineers"), 12" (the user), its inside faces 121'-4 1/2" / 105'-3 1/2"+-
+               # and 112'-4"+- / 93'-6" (detail A; the arch's clearances 2'-7" S, 1'-3 1/2" E agree), from the footings (El 224'-5")
+               # to the slab's underside; the floor of the space between it and the pit at El 225'-5" (C-C, "top of waterproofing"),
+               # at El 227'-0" round 703 / 803 (west of 114'-5 1/2") and 704 (north of 108'-2" east of 110'-2 1/2", to 109'-5"; and the
+               # strip east of the pit to 105'-1"); the space itself open up to the slab
+               fdnwall=dict(r=[*HV("121'-4 1/2", "112'-4"), *HV("105'-3 1/2", "93'-6")], t=1.0, bottom=fi("224'-5\""), floor=fi("225'-5\""),
+                            zones=[[*HV("121'-4 1/2", "112'-4"), *HV("114'-5 1/2", "93'-6")], [*HV("110'-2 1/2", "109'-5"), *HV("105'-3 1/2", "108'-2")],
+                                   [*HV("106'-7", "108'-2"), *HV("105'-3 1/2", "105'-1")]], zone_top=227.0,
+                            src='8-AB4-4.1 detail A ("Fdn. walls & W.P. by others", Elev. 225\'-5"+- / 227\'-0"), C-C ("See Foundation Dwgs"); '
+                                'A-AB sheet 11 plan below 242\'-0" and sections A, B ("conc. wall & hydrolithic waterproofing by Port Authority '
+                                'Engineers"): the foundation wall round the elevator pit, Tower A, 12" (the user)'),
+               # detail A: 703's and 803's casings in the west wall (W.W.F. all round, 8-AB1-6), the wall 8" between them; the north
+               # wall from 703's casing (116'-8 1/2"); the inside NW corner 4" x 4" (its "4"" dimensions); the beam pockets 5'-6" to
+               # 109'-9" (arch B: centre 112'-6"), 7 1/2" deep (scaled), 1'-6" high (arch B); the access opening in the west wall ("see
+               # Arch."; arch A: 4'-0" high; 2'-0" wide ASSUMED, the user), centred between the casings, its sill the floor
+               casings={'703': [*HV("118'-5 1/2", "110'-2"), *HV("116'-8 1/2", "106'-10")], '803': [*HV("118'-5 1/2", "99'-8 1/2"), *HV("116'-8 1/2", "96'-1")]},
+               chamfer=fi("0'-4\""),
+               pockets=[dict(r=[HV("115'-3", "0'-0")[0], ez0 - fi("0'-7 1/2\""), HV("109'-9", "0'-0")[0], ez0], top=227.0 + 1.5),
+                        dict(r=[HV("115'-3", "0'-0")[0], ez1, HV("109'-9", "0'-0")[0], ez1 + fi("0'-7 1/2\"")], top=227.0 + 1.5)],
+               access=dict(zc=(HV("0'-0", "106'-10")[1] + HV("0'-0", "99'-8 1/2")[1]) / 2, w=2.0, h=4.0),
                src='8-AB4-4.1 detail A and section C-C, 8-AB4-4.3 sections D-D .. H-H: the elevator pit, Tower A (703 / 704 / 803)')
 
 # 8-AB4-3.1 / 3.2: the condensate pits: inside 12'-9" x 8'-10", walls 1'-0" (min.), floor 1'-0" (min.), 5'-7" deep from the slab's top
