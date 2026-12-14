@@ -45,7 +45,7 @@ interface EP {
   chamfer?: number; access?: { zc: number; w: number; h: number };
 }
 const EPOF = () => data.elevpit as EP | undefined;
-type PPost = { x: number; z: number; bottom?: number; top?: number };
+type PPost = { x: number; z: number; bottom?: number; top?: number; pier?: number; plate_t?: number; src?: string };
 const dataB = dataBJson as unknown as FD;
 /** the tower being built (the builders below are called for one tower at a time) */
 let data: FD = dataA as FD;
@@ -566,21 +566,23 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
   }
   // ---------------------------------------------------------------- the pipe posts' piers, grout, plates and anchor bolts (8-AB4-2.3 E-E)
   if (data.pp) {
-    const P = data.pp, hp = P.pier / 2, hl = P.plate / 2;
+    const P = data.pp, hl = P.plate / 2;
     for (const q of data.pipeposts as PPost[]) {
-      const top = q.top ?? P.top, bottom = q.bottom ?? P.bottom, pt = top - P.plate_t, gt = pt - P.grout;
+      const hp = (q.pier ?? P.pier) / 2, plt = q.plate_t ?? P.plate_t;
+      const top = q.top ?? P.top, bottom = q.bottom ?? P.bottom, pt = top - plt, gt = pt - P.grout;
       const src = tower === 'B' ? `R-74 P.P. (Tower B), the piers as Tower A's (8-AB4-2.3 E-E, ASSUMED): the pipe post at (${q.x.toFixed(2)}, ${q.z.toFixed(2)})${q.top ? `, its plate at the PATH side's floor El ${top.toFixed(2)} (8-AB4-2.7, ASSUMED)` : ''}`
+        : q.src === '20-A-73' ? `20-A-73: the 3" pipe post at (${q.x.toFixed(2)}, ${q.z.toFixed(2)}) ("199'-4"")`
         : `8-AB4-2.3 section E-E, SA-1: the pipe post at (${q.x.toFixed(2)}, ${q.z.toFixed(2)}) (the user's Revit S-A-1)`;
       if (bottom > data.excavation + 1e-6) ter.excavate(q.x - hp, q.z - hp, q.x + hp, q.z + hp, yOf(bottom), `${src}: its pier's hole in the rock, El ${bottom.toFixed(2)} (R-74)`);
-      box(w, q.x - hp, bottom, q.z - hp, q.x + hp, gt, q.z + hp, { mat: CONC, tag: 'fdn:pp:pier', texel: 1 / 2, src: `${src}: 14 x 14 concrete pier (by others) on the rock, El ${bottom.toFixed(2)} (${tower === 'B' ? 'R-74' : 'R-72'})` });
+      box(w, q.x - hp, bottom, q.z - hp, q.x + hp, gt, q.z + hp, { mat: CONC, tag: 'fdn:pp:pier', texel: 1 / 2, src: q.src === '20-A-73' ? `${src}: 2'-0" x 2'-0" concrete pier to the existing rock, El ${bottom.toFixed(2)}` : `${src}: 14 x 14 concrete pier (by others) on the rock, El ${bottom.toFixed(2)} (${tower === 'B' ? 'R-74' : 'R-72'})` });
       box(w, q.x - hl, gt, q.z - hl, q.x + hl, pt, q.z + hl, { mat: CONC, tag: 'fdn:pp:grout', texel: 1 / 4, src: `${src}: 2" grout` });
       const pr = q3([q.x - hl, q.z - hl, q.x + hl, q.z + hl]);
-      box(w, pr[0], pt, pr[1], pr[2], top, pr[3], { mat: STEEL, tag: 'fdn:pp:plate', src: `${src}: base plate 1'-2" square ("7" + 7""), top El ${top.toFixed(2)}; 1" thick ASSUMED` });
-      const r = P.bolt_d / 2 * IN, nt = 5 / 8 * IN, af = 1.0625 * IN;
+      box(w, pr[0], pt, pr[1], pr[2], top, pr[3], { mat: STEEL, tag: 'fdn:pp:plate', src: `${src}: base plate PL 10 x ${q.src === '20-A-73' ? '1/2' : '1'} x 0'-10" (${q.src === '20-A-73' ? '20-A-73' : '6-AB2-197 detail 550A'}) on 2" grout, top El ${top.toFixed(3)}` });
+      const r = P.bolt_d / 2 * IN, nt = 3 / 4 * IN, af = 1.25 * IN;
       for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        const bx = q.x + sx * P.bolt_off, bz = q.z + sz * P.bolt_off, o: Opts = { mat: STEEL, tag: 'fdn:pp:anchor', src: `${src}: 5/8" A307 anchor bolt, 4" thread (SA-151); 4 1/2" off the centre ASSUMED` };
+        const bx = q.x + sx * P.bolt_off, bz = q.z + sz * P.bolt_off, o: Opts = { mat: STEEL, tag: 'fdn:pp:anchor', src: `${src}: 3/4" A307 anchor bolt, 4" thread, a hex nut each end, 6" apart each way (6-AB2-197 detail 550A; 20-A-73)` };
         box(w, bx - r, top - 1, bz - r, bx + r, top, bz + r, { ...o, hide: true });
-        hexNut(w, bx, bz, top, top + nt, af, { ...o, src: `${o.src}; 5/8" hex nut (1 1/16" across flats)` });
+        hexNut(w, bx, bz, top, top + nt, af, { ...o, src: `${o.src}; 3/4" heavy hex nut (1 1/4" across flats)` });
         roundBar(w, bx, bz, top + nt, top + nt + 0.5 * IN, r, 12, o);
       }
     }
@@ -726,8 +728,8 @@ function layout(): Plan {
     if (chan.some(r => inR(r, x, z))) return 1;
     return outer.some(r => inR(r, x, z)) ? 2 : null;
   });
-  const hp = (data.pp?.pier ?? 0) / 2;
-  const pp = (data.pipeposts ?? []).map(q => q3([q.x - hp, q.z - hp, q.x + hp, q.z + hp]));
+  // the posts' piers, each its own size (14 x 14, 8-AB4-2.3 E-E; 2'-0" x 2'-0", 20-A-73)
+  const pp = ((data.pipeposts ?? []) as PPost[]).map(q => { const hp = (q.pier ?? data.pp?.pier ?? 0) / 2; return q3([q.x - hp, q.z - hp, q.x + hp, q.z + hp]); });
   const partOf = (c: string) => { for (const p of data.pits) for (const q of p.parts) if (q.col === c) return { p, q }; return null; };
   const enc: Enc[] = [];
   const clip = (r: R4, q: { x0: number; z0: number; x1: number; z1: number }): R4 => q3([Math.max(r[0], q.x0), Math.max(r[1], q.z0), Math.min(r[2], q.x1), Math.min(r[3], q.z1)]);
@@ -985,9 +987,10 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
   }
   notes.push(`${TW}: the grade beam (8-AB4-2.3 D-D${gb ? '; the PATH side 2.4 F-F, 2.6 K' : ''}, architectural) in ${ng} pieces`);
   // ---------------------------------------------------------------- the B6 slab on grade (Tower B: west of the pilaster wall only)
-  const ph = data.pp.plate / 2;
-  const posts = (data.pipeposts as PPost[]).filter(q => (q.top ?? data.pp.top) === top);
-  const holes: R4[] = [...[...new Set(enc.map(e => e.full))].map(inset), elevBox, ...Object.values(EPOF()?.casings ?? {}).map(r => q3(r as R4)), ...cpBox, ...trenchOuter, ...posts.map(q => [q.x - ph, q.z - ph, q.x + ph, q.z + ph] as R4)];
+  // round the posts' piers whose tops are the slab's (v2.2: the base plates stand on 2" of grout over them, 550A / 20-A-73)
+  const pierTop = (q: PPost) => (q.top ?? data.pp.top) - (q.plate_t ?? data.pp.plate_t) - data.pp.grout;
+  const posts = (data.pipeposts as PPost[]).filter(q => Math.abs(pierTop(q) - top) < 1e-3);
+  const holes: R4[] = [...[...new Set(enc.map(e => e.full))].map(inset), elevBox, ...Object.values(EPOF()?.casings ?? {}).map(r => q3(r as R4)), ...cpBox, ...trenchOuter, ...posts.map(q => { const ph = (q.pier ?? data.pp.pier) / 2; return [q.x - ph, q.z - ph, q.x + ph, q.z + ph] as R4; })];
   // (split at Tower A's foundation wall box round the elevator pit: inside it the slab's underside is seen, v2.1.9)
   const slab = rectMinus(inner, holes.map(q3)).flatMap(r => {
     if (!fdnWall) return [r];

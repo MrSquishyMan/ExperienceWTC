@@ -18,6 +18,7 @@ import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
 import { buildTowerBCore } from '../building/tower_b_core';
 import { buildUpperWall } from '../building/upper_wall';
 import { buildFoundations, buildFoundationsArch, buildPathFloor } from '../building/foundations';
+import { buildFraming } from '../building/framing';
 import { layerOf, type Layer } from '../world/layers';
 import tb from '../../data/tower_b/columns.json';
 
@@ -61,6 +62,8 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   // above the El 318 splice: the exterior wall to the trees' top, both towers (v2.0.21)
   const upA = buildUpperWall(w, 'A'), upB = buildUpperWall(w, 'B');
   report.notes.push(...upA.notes, ...upB.notes);
+  // Tower A's floor framing, level by level (v2.2): B5 (SA-3) so far (src/building/framing.ts, tools/plans/b5_framing.py)
+  report.notes.push(...buildFraming(w, 'B5').notes);
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
   // Tower B's PATH side floor (v2.1.9): ballast, the concrete floors, the tracks (src/building/foundations.ts, tools/plans/path_b.py)
@@ -69,7 +72,7 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
   // (v2.1.5: the foundations without the columns' closed boxes: a box's cavity reaching down past its plate hid the grout's sides at
   // the corner columns 159 / 259)
-  const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
+  const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('str:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
   const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:') || s.tag.endsWith(':B4'));
   report.notes.push(`Towers A and B columns, trusses and foundations: ${cull.hidden + cullF.hidden} of ${cull.tested + cullF.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();

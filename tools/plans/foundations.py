@@ -326,7 +326,14 @@ ROCK = [  # col, offset (in), bars, hole (in), L (ft), beta (deg)
 # 1'-2" square plate (SA-1: "7" + 7"") whose top is the slab's, El 242'-0"; 4 - 5/8" A307 anchor bolts (SA-151), 4" of thread.
 # Plate thickness 1" and the bolts 4 1/2" off the centre ASSUMED.  Posts: the user's Revit S-A-1 (12; 19-A-908's removed, 20-A-2's
 # added post at 120'-1" / 63'-2 1/2" in).
-PP = dict(pier=14 / 12, plate=14 / 12, plate_t=1 / 12, grout=2 / 12, top=242.0, bolt_d=5 / 8, bolt_off=4.5 / 12, bottom=239.0)
+# the pipe posts' bases: 6-AB2-197 detail 550A (SA-2 marks every post 550A; the user, v2.2: update them): PL 10 x 1 x 0'-10" on 2" grout
+# over the pier (top El 242, the slab's top), 4 - 3/4" A307 anchor bolts 6" apart each way, 4" thread, a hex nut each end; the pier
+# 14 x 14 (8-AB4-2.3 E-E).  v2.1.2 had a 1'-2" plate flush with the slab and 5/8" bolts (ASSUMED then).
+PP = dict(pier=14 / 12, plate=10 / 12, plate_t=1 / 12, grout=2 / 12, top=242.0 + 3 / 12, bolt_d=3 / 4, bolt_off=3 / 12, bottom=239.0,
+          src='6-AB2-197 detail 550A')
+# 20-A-73 (revision 5 on SA-2 / SA-3): five 3" std pipe posts under the +7'-2" 8B13s at "199'-4"", each on a 2'-0" x 2'-0" pier to the rock,
+# PL 10 x 1/2 x 0'-10", 4 - 3/4" A307 anchor bolts (hex nut each end), 2" grout, El 242.00 the slab's top
+PP73 = [dict(x=round(103.583 - (199 + 4 / 12), 4), z=z, pier=2.0, plate_t=0.5 / 12, top=round(242.0 + 2.5 / 12, 4), src='20-A-73') for z in (-10.0, 0.0, 10.0, 20.0, 30.0)]
 
 def main():
     # every column, with its position (columns.json)
@@ -444,7 +451,7 @@ def main():
                frame='feet; origin tower centre = PA N4800.00 W10063.00; +x east, +z south; El feet', shapes=SHAPES,
                ref=REF, half=HALF, webs={c['id']: COLS['wf'][c['pieces'][0]['shape']]['tw'] for c in COLS['interior']}, chamfer=CHAMFER, excavation=239.0, pits=pits, strip=strip, plates=plates, grillages=grills, anchors=anchors,
                elevpit=ELEVPIT, condpits=CONDPITS, trenches=TRENCHES, trench=TRENCH, pp=PP,
-               pipeposts=[dict(x=q['x'], z=q['z']) for q in RVT['pipe_posts']],
+               pipeposts=[dict(x=q['x'], z=q['z']) for q in RVT['pipe_posts']] + PP73,
                rock=[dict(col=c, x=perim[c][0], z=perim[c][1], wall=int(c) // 100, off=o / 12, bars=b, hole=h / 12, L=L, beta=be,
                           src=f'R-73: rock anchors A / B for {c}: {b}, {h}" hole, {L}\' long, {be} deg from vertical, A / B {o}" each side of the column line (scaled)')
                      for c, o, b, h, L, be in ROCK])

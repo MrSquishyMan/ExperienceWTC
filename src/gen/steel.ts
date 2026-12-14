@@ -4,6 +4,7 @@
 //   boxColumn:  welded box columns (drawn true size in the user's Revit plans)
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
+import { polyPlate, type P2 } from './plate';
 
 /** rolled shapes (inches): d, bf, tf, tw.  CATALOG: AISC dimensions (1960s WF / B series, close to the later W shapes) */
 export const SHAPES: Record<string, [number, number, number, number]> = {
@@ -23,6 +24,13 @@ export const SHAPES: Record<string, [number, number, number, number]> = {
   '12WF106': [12.88, 12.22, 0.986, 0.61], '12WF31': [12.09, 6.525, 0.465, 0.265], '16B31': [15.84, 5.525, 0.44, 0.275],
   '12WF53': [12.06, 9.995, 0.576, 0.345], '21WF55': [20.8, 8.215, 0.522, 0.375], '21WF62': [20.99, 8.24, 0.615, 0.4], '24WF68': [23.71, 8.961, 0.582, 0.416],
 };
+/** k (inches), to the web toe of the fillet: B shapes off the 1966 Manual's detailing table (p. 1-22); WF CATALOG */
+const KIN: Record<string, number> = {
+  '16B26': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '12B16.5': 5 / 8, '12B14': 9 / 16, '10B15': 9 / 16, '8B13': 9 / 16, '8B15': 5 / 8,
+  '8WF17': 11 / 16, '8WF28': 0.84, '10WF21': 0.69, '10WF25': 0.81, '10WF29': 0.88, '10WF33': 0.94, '12WF27': 0.88, '12WF36': 1.0, '14WF30': 0.88,
+  '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06,
+};
+export const KFT: Record<string, number> = Object.fromEntries(Object.entries(KIN).map(([k, v]) => [k, v / 12]));
 export const shapeFt = (size: string): { d: number; bf: number; tf: number; tw: number } => {
   const s = SHAPES[size]; if (!s) throw new Error('unknown shape ' + size);
   return { d: s[0] / 12, bf: s[1] / 12, tf: s[2] / 12, tw: s[3] / 12 };
@@ -47,32 +55,68 @@ function plate(w: World, c: V3, B: [V3, V3, V3], h: V3, mat: string, src: string
 }
 const at = (p: V3, B: [V3, V3, V3], dy: number, dz = 0): V3 => [p[0] + B[1][0] * dy + B[2][0] * dz, p[1] + B[1][1] * dy + B[2][1] * dz, p[2] + B[1][2] * dy + B[2][2] * dz];
 
+/** what a rolled beam's end does (ft): how far each flange and the web stop short of the end point, and the web's cope where a
+ *  flange is cut back (measured down from the beam's top / up from its bottom) */
+export interface BeamEnd { tf?: number; bf?: number; web?: number; copeTop?: number; copeBot?: number }
+
 /**
- * Rolled beam between a and b (points on its TOP centre line), section `size`.
- * Trims (ft) shorten the flanges and the web separately at each end (a coped end: flanges stop at the girder's flange edge,
- * the web runs on to the girder's web).
+ * Rolled beam between a and b (points on its TOP centre line), section `size` (or explicit dimensions), plate by plate: the two flanges,
+ * the web, and the four fillets (radius k - tf, 8 strips each) where the web runs full depth.  Each end's flanges and web stop as `ea` /
+ * `eb` say (a coped end: the flanges stop at the girder's flange edge, the web runs on to the girder's web, coped clear of its flanges).
  */
-export function wideFlange(w: World, a: V3, b: V3, size: string, o: { mat: string; src: string; tag: string; trimA?: [number, number]; trimB?: [number, number]; copeA?: [number, number]; copeB?: [number, number]; texel?: number; hidden?: boolean }) {
-  const s = shapeFt(size);
+export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; bf: number; tf: number; tw: number; k?: number },
+  o: { mat: string; src: string; tag: string; ea?: BeamEnd; eb?: BeamEnd; texel?: number; hidden?: boolean; k?: number }) {
+  const s = typeof size === 'string' ? shapeFt(size) : size;
   const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const B = frameAlong([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
-  const [fa, wa] = o.trimA ?? [0, 0], [fb, wb] = o.trimB ?? [0, 0];
+  const ea = o.ea ?? {}, eb = o.eb ?? {};
+  const tA = ea.tf ?? 0, tB = eb.tf ?? 0, bA = ea.bf ?? 0, bB = eb.bf ?? 0, wA = ea.web ?? 0, wB = eb.web ?? 0;
   const piece = (t0: number, t1: number, dy: number, hy: number, hz: number, part: string) => {
-    if (t1 - t0 < 1e-3) return;
+    if (t1 - t0 < 1e-3 || hy < 1e-4) return;
     const m = (t0 + t1) / 2, c: V3 = [a[0] + B[0][0] * m, a[1] + B[0][1] * m, a[2] + B[0][2] * m];
     plate(w, at(c, B, dy), B, [(t1 - t0) / 2, hy, hz], o.mat, o.src, o.tag + ':' + part, o.texel, o.hidden);
   };
-  piece(fa, L - fb, -s.tf / 2, s.tf / 2, s.bf / 2, 'tf');
-  // the web: full depth between the flanges' ends; past them (on to a girder's web) coped clear of the girder's flanges:
-  // cope = [drop of the web's top, rise of its bottom] (ft)
-  const web = (t0: number, t1: number, [dt, db]: [number, number]) => {
-    const yt = -s.tf - dt, yb = -s.d + s.tf + db; if (yt - yb > 1e-3) piece(t0, t1, (yt + yb) / 2, (yt - yb) / 2, s.tw / 2, 'web');
-  };
-  const s0 = Math.max(fa, wa), s1 = L - Math.max(fb, wb);
-  web(s0, s1, [0, 0]);
-  if (wa < fa) web(wa, fa, o.copeA ?? [0, 0]);
-  if (wb < fb) web(L - fb, L - wb, o.copeB ?? [0, 0]);
-  piece(fa, L - fb, -s.d + s.tf / 2, s.tf / 2, s.bf / 2, 'bf');
+  piece(tA, L - tB, -s.tf / 2, s.tf / 2, s.bf / 2, 'tf');
+  piece(bA, L - bB, -s.d + s.tf / 2, s.tf / 2, s.bf / 2, 'bf');
+  // the web, cut at every place a flange starts or stops: in each stretch it runs between the flanges present there, or to the cope
+  const cuts = [...new Set([wA, tA, bA, L - tB, L - bB, L - wB].map(v => Math.round(v * 1e6) / 1e6))].filter(v => v >= wA - 1e-9 && v <= L - wB + 1e-9).sort((p, q) => p - q);
+  let full: [number, number] | null = null;
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const t0 = cuts[i], t1 = cuts[i + 1], m = (t0 + t1) / 2;
+    const near = m < L / 2 ? ea : eb;
+    const top = m > tA && m < L - tB, bot = m > bA && m < L - bB;
+    const yt = top ? -s.tf : -Math.max(s.tf, near.copeTop ?? s.tf), yb = bot ? -s.d + s.tf : -s.d + Math.max(s.tf, near.copeBot ?? s.tf);
+    if (yt - yb > 1e-3) piece(t0, t1, (yt + yb) / 2, (yt - yb) / 2, s.tw / 2, 'web');
+    if (top && bot && !o.hidden) full = full ? [Math.min(full[0], t0), Math.max(full[1], t1)] : [t0, t1];
+  }
+  // the fillets (only where the web runs full depth between both flanges)
+  const k = (typeof size === 'string' ? KFT[size] : size.k) ?? 0, r = k - s.tf;
+  if (!full || r <= 1e-4) return;
+  const N = 8, [f0, f1] = full;
+  for (const sz of [-1, 1]) for (const sy of [-1, 1]) {
+    const fy = sy > 0 ? -s.tf : -s.d + s.tf;            // the flange's inside face (local y)
+    const cz = s.tw / 2 + r, cy = fy - sy * r;            // the fillet's centre (across, local y)
+    const arcY = (zz: number) => cy + sy * Math.sqrt(Math.max(0, r * r - (zz - cz) ** 2));
+    for (let i = 0; i < N; i++) {
+      const z0 = s.tw / 2 + (r * i) / N, z1 = s.tw / 2 + (r * (i + 1)) / N;
+      const q: P2[] = [[sz * z0, arcY(z0)], [sz * z1, arcY(z1)], [sz * z1, fy], [sz * z0, fy]];
+      const poly = q.filter((p, kk) => kk < 2 || Math.abs(p[1] - q[kk === 2 ? 1 : 0][1]) > 1e-9);
+      if (poly.length < 3) continue;
+      const m = (f0 + f1) / 2, c: V3 = [a[0] + B[0][0] * m, a[1] + B[0][1] * m, a[2] + B[0][2] * m];
+      // the strip's section lies in the plane across the beam (z across, y up); it is extruded along the beam
+      polyPlate(w, c, B[2], B[1], poly, f1 - f0, { mat: o.mat, src: `${o.src}; fillet, radius k - tf`, tag: o.tag + ':fillet', texel: 1 / 4 });
+    }
+  }
+}
+
+/** an upright pipe about (x, z) from y0 to y1 (ft), outside radius ro, wall t: n sectors, each an exact annulus piece (rule 73) */
+export function pipe(w: World, x: number, z: number, y0: number, y1: number, ro: number, t: number, o: { mat: string; src: string; tag: string; n?: number }) {
+  const n = o.n ?? 96, ri = ro - t;
+  for (let k = 0; k < n; k++) {
+    const a0 = (2 * Math.PI * k) / n, a1 = (2 * Math.PI * (k + 1)) / n;
+    const q: P2[] = [[ri * Math.cos(a0), ri * Math.sin(a0)], [ro * Math.cos(a0), ro * Math.sin(a0)], [ro * Math.cos(a1), ro * Math.sin(a1)], [ri * Math.cos(a1), ri * Math.sin(a1)]];
+    polyPlate(w, [x, (y0 + y1) / 2, z], [1, 0, 0], [0, 0, 1], q, y1 - y0, { mat: o.mat, src: o.src, tag: o.tag, texel: 1 / 12 });
+  }
 }
 
 /**

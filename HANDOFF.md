@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.20 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
+**Last version:** v2.2.1 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.2, the B5 connections (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -118,7 +118,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | the exterior wall below the trees (§6h) and every column below Floor 1, plate by plate (§6i) | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | the exterior wall below the trees (§6h) and every column below Floor 1, plate by plate (§6i); the B5 framing (SA-3, §6aq) | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Tower B | the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core, its trusses over the tube and the interior columns (§6l) | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
@@ -859,60 +859,66 @@ The user's review of v2.1.15 (with A-B-19 rev. 12, Stairs K-6 & K-7).
   direction texture takes the same weights). It helps wherever a surface meets something standing on it (wall feet, plates, ties).
   A wall thinner than a texel still blends its two sides' valid texels (both are valid): keep texels finer than the thinnest wall.
 
+### 6aq. Tower A's B5 framing (SA-3), the posts (v2.2.1)
+
+The user's v2.2 work load: Tower A's structural framing (steel pipe posts and all floor / opening framing), level by level: a level's
+framing, then its encasements and slab (the SCA sheets; concrete in the architectural layer), then the next level, to the 9th floor's
+slab; then Tower B (most of its framing and concrete sheets missing: its own sheets, construction photos, Tower A where none).  Rules
+96 – 100.  Answers (v2.2): B5 = all of SA-3 (the NE stair framing too); TOS +13'-2" and the 4 1/2" slab overlap 1/2" (stability); two
+offsets on one beam = it slopes; connections built now (Book 6 details; standard ones by reaction); studs where they could be seen
+(arch off); the post bases to 550A.
+
+`tools/plans/b5_framing.py <TowerA_Structural_Modernized.pdf>` -> `data/tower_a/b5_framing.json` -> `src/building/framing.ts`
+(`buildFraming(w, 'B5')`, tags `str:b5:`).  **Readings: `docs/readings/b5_framing.md`.**
+- **Members (166):** the core and its wings from the user's Revit S-A-3 lines (positions), each matched to its SA-3 number on the
+  registered scan and to Book 5 (5-AB1-160, 161, 175 – 178: shape, type, Fy, supports); offsets off the scan (the Revit's labels carry
+  few). The west strip (not in the Revit) from SA-3 and its strings: the 14WF30 / post line at "194'-8"", 8B13s from the wall-400
+  columns at +8'-2" / +7'-2", 5908 (+7'-2") and 5909 (+13'-2") both between the posts, 18WF50s on the posts, 16WF45s at +9'-2".
+  The NE stair (+10'-8", 5355 – 5359), the part plan by 803 (+8'-10", after 19-A-908), the east wings (+12'-2", the north one on to
+  +10'-2", the south one +8'-2").
+- **Ends:** carried to what they frame into: a column as built (core box: on PL1 1 1/2" inside the outline between the PL2s; 704 and
+  the interior 14WFs: on the flange, or the web between the flanges), a girder's web (flanges cut back to its flange edge and the web
+  coped where they would meet its flanges), a post (the beam that sits on it runs over its cap; the others to the pipe), a girder's
+  underside (5863 / 5917 under the 12WF27s), or butting a neighbour on a column's centre line where the line runs beside the column
+  (1100 / 500: 5911 / 5912 / 5910; 707 / 806: 5861).  Ends on a perimeter column stop off a brace / strut plate crossing its face.
+- **Generators** (`src/gen/steel.ts`): `wideFlange` rewritten: each flange and the web cut separately at each end, the web coped
+  where a flange is cut back, fillets (radius k - tf, 8 strips) where the web runs full depth; `pipe` (96 exact annulus sectors).
+  `src/world/overlap.ts`: the separating-axis depth moved out of `qa/checks.ts` (the builders test what stands).
+- **Posts (15):** ten 3 1/2" std pipe posts (SA-2 550A) to cap plates (detail 552, PL 3/4 x 12") under the beams they carry; five 3"
+  posts of 20-A-73 at "199'-4"" under the +7'-2" 8B13s (cap PL 5 x 1/2 x 5). Bases (`foundations.ts`, `foundations.py`): 550A PL 10 x
+  1 x 0'-10" on 2" grout over the 14 x 14 piers (top El 242), 4 - 3/4" A307 anchor bolts at 6"; 20-A-73 PL 10 x 1/2 x 0'-10" on 2'-0"
+  x 2'-0" piers to the rock. The B6 slab and the filter stone are cut round each pier's own size. Tower B's posts follow (Tower A's).
+  20-A-2's 6" x-strong post (x -16.5, z 40.4) runs to B3: with B3.
+- **The 10C15.3 outside walls 300 / 200** (SA-3 +11'-0"; 6-AB2-25: by others, plaza side, top El 253'-0", toes 3" off the columns): one
+  chain of 20-ft pieces, mitred across the SE chamfer between the corner columns' outer corners, on L8 x 4 x 7/16 angles top and bottom
+  at every column (P02B L7 x 4 x 3/8 at 301 / 259); an angle stands on a brace's face plate where one crosses the column there.
+- **Not yet (v2.2.2):** every connection (Book 6: 111H, 283J, 260C, 503B, 753, 525A …; standard framed connections by reaction), the
+  posts' cap bolts and soffit clips, the NE stair's hangers (with B4), the 19-A-926 seats and 18C on the south wall (asked).
+- **Checks:** offline 19 of 20: no floating steel fails for 5861 alone (it butts its neighbours beside 707 / 806 on detail 350's
+  seats, which come with the connections). Overlaps and z-fights clean.
+
 ---
 
-## 7. Queue — the next conversation: v2.2, the framing to Floor 9
+## 7. Queue — conversation v2.2: Tower A's framing, level by level (then Tower B)
 
-v2.1 (the foundations) is closed with v2.1.20 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
-B6 up to Floor 9**: what carries each floor between the columns that already stand. Start it like this:
+**Order (the user, v2.2):** a level's framing -> its encasements and slab (SCA; concrete in the architectural layer) -> the next level's
+framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
+numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-**Read first:** `PROCESS.md`, this file (§3's light engine and §6ab – 6ap for what was built in v2.1), `RULES.md` (the v2.1 rules
-77 – 94 are new), `CHANGES.md` v2.1. The earlier attempt at Tower A's B6 – Floor 1 framing (v2.0.2 – 2.0.8) was removed by the user's
-call but is in git at `0634a84` (`src/building/tower_a_*.ts`, `framed_floor.ts`, `data/tower_a/`): its builders and the user's
-lessons (RULES 57 – 68) are the starting point; don't copy its numbers without re-reading the sheets.
-
-**What already stands (do not rebuild):** every column of both towers plate by plate to El 418'-11 1/2" (perimeter, core,
-interior; Tower B's core trusses and PATH trusses); the exterior wall below the trees (struts, bracing, spandrels, corners) and
-El 318 – 363; the trees to the Floor 9 splice; the foundations, the B6 slabs (Tower A El 242; Tower B west of the pilaster wall)
-and Tower B's PATH side (floor, tracks, walls to the El 262'-9" slab's underside, the El 250 slab). The Floor 9 band is
-corrected to the user's friend's reading (§6ap): build the bands above Floor 9 the same way unless the user's check says otherwise.
-
-**The work, bottom-up (PROCESS.md: structural only; architecture held until the user says, item 9 of v2.1.15):**
-1. Tower B's track-level ceiling slab (El 264) over the PATH side, and B5 in both towers (Tower A: B5 has no full slab in the tower:
-   main part +13'-6" with the lower roofs over the fresh-air plenums, SCA-2; the user's v2.0.2 answers in §8).
-2. B4, B3, B2, B1, Floor 1 (the concourse, El 310) in both towers: framing (beams, girders, their connections), slabs (4 1/2" unless
-   noted), casings, openings (stairs, elevators, plenums, shafts), curbs: Tower A from SA-4 .. 10 / SCA-4 .. 15 (in hand since
-   v2.0.4 – 5), Tower B from its own sheets or, where none, Tower A's (the user's standing rule).
-3. Floors 2 – 9: the floor trusses and their seats on the tree columns (2-AB2-31 .. 36, details 70 – 99; types from the 2-A1 / 2-B1
-   schedules, 2-AB2-22 at the corners), the core framing, the slabs; the typical spandrel splice types (D13 ASSUMED now); the MER
-   band at Floors 7 / 8.
-4. The N/S posts (N507 .. S1007, the "temporary" columns that stayed) are not built as steel yet: their footings are (§6an); build
-   their steel with the core framing (3-B3).
-
-**Ask the user at the start:** which framing sheets are in hand for Tower B (most of its structural set is missing: SCB-1, R-75
-not in hand) and for Floors 2 – 9 (the floor truss drawings, Book 4 or 5?); whether the floor trusses / slabs above Floor 1 are
-wanted to Floor 9 in this conversation or B6 – Floor 1 first; the level of detail for the floor trusses (every chord and diagonal,
-bridging, the viscoelastic dampers).
-
-**Standing items carried:**
-1. **Rendering** (`docs/rendering_plan.md`): v2.1.15 made coplanar pieces one lit surface (plane groups) and filled invalid texels;
-   still to do: settle by measured variance (now a sweep count), a final a-trous pass when settled, caching the light prep (load is
-   ~10 s at Medium, +2.5 s from the grouping), contact shadows / penumbra (step 6). The floors to come are where plane groups pay:
-   keep slabs' pieces coplanar and touching, and keep `cullHidden` running on every new builder's tags (`site.ts`).
-2. **Benchmark:** the user's last is v2.0.35; ask for one on v2.1.15 (the plane groups change the atlas). Pages publishes every push
-   (https://mrsquishyman.github.io/ExperienceWTC/); GitHub's deploy sometimes fails on its side: re-dispatch (`gh workflow run
-   Pages --ref main`).
-3. **Browser QA** (`python3 qa/run.py`, ~85 min with SwiftShader): last 23/23 on v2.1.11; run it in v2.2's first round (the
-   material's hand filter of v2.1.20 is new GPU code: check the benchmark's frame time against v2.1.15's too). Offscreen screenshots
-   now take ~5 min to `ready` and ~6 more to settle the sweep: run them in the background (`nohup`), not under a 10-min tool limit.
-4. **To look at with the user:** the lighting at High once settled (v2.1.20 filters over valid texels only; a wall thinner than a
-   texel still blends its two sides); the track bed between the ties (v2.1.20); Area #4's pilasters (stations taken as centres) and
-   the buffer at 1202's height (ASSUMED); the brace face plates on the PL3 edges; the carried pilaster wall at Track 5;
-   the vestibule at K-7 (its 4" walls and the opening are read off A-B-19, ASSUMED thickness); the layer switch on the user's machine.
-5. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight); GPU runs 6 – 9% above CPU on the
-   lab partition (tolerance 10%).
-6. Build size 20.8 MB in one HTML (the scans): when it grows, load the scans as files from the Pages site.
-7. The slurry wall's raised parts, as the user marks them. The cover photo predates v2.0.41 (the user may retake it with P).
+1. **v2.2.2 — B5's connections** (Book 6, WTCI-000020 .. 23-L): every support detail SA-3's beams name (111A / H, 283I / J, 260A / B /
+   C, 503A / B, 513A, 217A, 238A / B, 213B, 350A / B (seats beside 707 / 806: fixes 5861's floating), 353A, 457A, 524A – 529A, 753,
+   755, 756A, 106C, 105H (19-A-909), 170G, 504, 507 (178A), 508, 220A, 343A, 283H, 761A…) and the standard framed connections for the
+   reactions (17.4K, 26.5K, 27.0K: 1966 Manual tables, 3/4" A325, Book 20 general notes), the posts' cap bolts, 20-A-73's soffit clips.
+   Locate each detail's sheet: 6-AB1 (WTCI-20 / 21; 6-AB1-157 = WTCI-21 p78), 6-AB2 (WTCI-22; 6-AB2-13 = p32, 25 = p43, 197 = p192).
+2. **B5 concrete** (SCA-2, the user sends the drawing and its data): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
+   encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
+3. **B4 framing (SA-4, beams 15" below El 264)** with the NE stair's hangers (3 1/2" pipe, detail 551) down to 5355 / 5359, then B4's
+   concrete (SCA-3 / 4), then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
+4. **Asked (v2.2.1):** the two unnumbered 12B16.5s by 601 / 901; 433's 5903 vs 5905; 421's 5906 / 5908; 5927's offset; 19-A-926's
+   extent (docs/readings/b5_framing.md "Open").
+5. **Standing items carried from v2.1:** rendering plan (settle by variance, a-trous pass, cached light prep, contact shadows); the
+   user's benchmark on the current build; browser QA (`python3 qa/run.py`, ~85 min; last 23/23 on v2.1.11: run it this conversation);
+   the build size (20.9 MB); the slurry wall's raised parts; the cover photo.
 
 ## 8. Log
 
@@ -1010,3 +1016,9 @@ bridging, the viscoelastic dampers).
 - **v2.1.18 (2026-12-13):** the Floor 9 band (the user's friend; 2-AB2-4, 2-AB2-6 weld details #10 / #11): B2 at the stub's line from the band's bottom (the sides proud at once, no fading wedge), typical and corner tree columns; B4's inside face bevelled 1 : 3 to the stub's B3 under each stub (weld #10). `docs/readings/upper_to_floor9.md`. Whether the bevel repeats above Floor 9: the user will confirm. Offline 20/20.
 - **v2.1.19 (2026-12-13):** the user's review of v2.1.16 - 2.1.18. Floor 9 band: the sides B1 stand proud of B2 by the stub's 2 1/2" - B2 from the band's bottom, so past the Level C face below (v2.1.18 had them flush with it); B2 slopes back as before; B4's bevel is 3" rise to 1" run, to the stub's B3 now 3/8" (was taken as B2); B4 one plate up to the bevel's foot (v2.1.18 cut it into pieces that read as splices). PATH (A-B-19): Area #4's west wall carries pilasters at the drawn stations and a pair of hollow metal doors 5'-0" x 7'-0", 1 3/4" leaves (they open); the concrete buffer wall at column 1202 (to El 249'-6"); 1008's base to El 248'-6" (3'-6"; 13'-6" was misread). Offline 20/20.
 - **v2.1.20 (2026-12-13):** the user's review of v2.1.19. The lightmap's filter by hand over its valid texels only (the dark blotches between the ties: the texels under the ties took the darkest light within 3 texels and the hardware filter spread it into the gaps; every surface beside what covers it benefits). The Area #4 doors and their code removed (the opening kept, 5'-0" x 7'-0", now centred between the jamb pilasters). Area #4's west wall from A-P-87's strings: 8", its east face 4'-8" west of 902's centreline (2" west of before); the pilasters on its west (outer) face at 8'-0", 9'-0", 8'-0", 9'-0", 8'-0" from the 900 row's centreline; pilasters sit on their wall's own face (its thickness). Offline 20/20.
+- **v2.2.1 (2026-12-14):** conversation v2.2 opened: Tower A's framing level by level (the user's order and answers, §6aq; RULES
+  96 – 100). B5 (SA-3): 166 members off the Revit lines and the scan (numbers, offsets) with Book 5's rows, the west strip, NE stair,
+  part plan (19-A-908), 19-A-909; ends carried to what they frame into (columns as built, girders' webs with copes, posts); 15 posts
+  (550A, 20-A-73) and their bases updated; the 10C15.3 chain outside walls 300 / 200. `wideFlange` rewritten (per-flange ends,
+  copes, fillets), `pipe`, `src/world/overlap.ts`. Offline 19/20 (5861 floats until its detail-350 seats, v2.2.2).
+

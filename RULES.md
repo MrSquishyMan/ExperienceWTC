@@ -316,3 +316,22 @@ Tags:
     build what the picture shows and what his words say ("extends past" = stands proud of; a stated slope is built to its numbers);
     if a re-reading of the sheet disagrees, ask before building the sheet's version. A correction from the user's friend is the
     user's when he passes it on.
+
+## J. Framing (v2.2)
+
+96. **Framing goes level by level** (the user, v2.2): a level's framing, then its encasements and slab (the SCA sheets; concrete in the
+    architectural layer), then the next level. Tower A to the 9th floor's slab, then Tower B (its own sheets and construction photos,
+    Tower A where none).
+97. **Every beam from its number** (the user, v2.2): the plan gives the number, the shape and any offset (for the beam or each end); Book 5
+    (5-AB1) gives the shape, type, Fy, plates, studs and the support at each end; the shape is checked against the 1966 Manual. Read the
+    number on the original (registered scan), not the redraft; where the number, type, purpose or elevation is uncertain, ask. A beam
+    with two offsets slopes between them.
+98. **Top of steel meets the slab above** (the user, v2.2): the plan's elevation is the top of steel (note 1 of each sheet for the
+    typical); a 4 1/2" slab over a +13'-2" beam under a +13'-6" floor overlaps it 1/2" (stability): keep the sheet's numbers.
+99. **Members meet what they frame into** (the user, v2.2): plan lines stop short of columns and girders, the members do not. Carry each
+    end to the column's face as built (plate by plate) or the girder's web, cope where flanges meet; a line running beside a column
+    butts its neighbour on the column's centre line (a side connection, detail 350 family). Nothing frames into a plate that stands in
+    the way (a brace's face plate on a column): stop on it.
+100. **Connections are built** (the user, v2.2): every support Book 5 names, from its Book 6 detail (or the standard framed connection
+    for a reaction in kips: the 1966 Manual, 3/4" A325, Book 20 general notes); studs where they could be seen with the architecture
+    off. Revisions after fabrication (Book 19) and Book 20's details govern the members they name.
