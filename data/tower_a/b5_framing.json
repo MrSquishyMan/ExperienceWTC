@@ -4388,7 +4388,7 @@
    ],
    "b": [
     88.8824,
-    -42.5294
+    -43.0414
    ],
    "top": 252.1667,
    "src": "SA-3 rev 7 beam 5842 (10WF21, +10'-2\"); plan position: the user's Revit S-A-3",
@@ -4412,14 +4412,9 @@
      "cope_bot": 0.0567
     },
     "b": {
-     "to": "beam",
-     "id": 5883,
-     "girder_top": 252.1667,
-     "girder_bot": 251.31503333333333,
-     "tf": 0.2296,
-     "bf": 0.2296,
-     "cope_top": 0.0833,
-     "cope_bot": 0.0567
+     "to": "free",
+     "side": "509",
+     "at": -40.0002
     }
    }
   },
@@ -5341,7 +5336,7 @@
     -72.5837
    ],
    "top": 250.6667,
-   "src": "SA-3 rev 7, the west strip (not in the user's Revit): 14WF30 5911 (+8'-8\"), 1100 to 500",
+   "src": "SA-3 rev 7, the west strip (not in the user's Revit): 14WF30 5911 (+8'-8\"), 1100 to 500; at 500 coped 2 1/2\" from the bottom clear of 5910 (v2.2.6, ASSUMED)",
    "sched": {
     "shape": "14WF30",
     "type": 100,
@@ -5353,7 +5348,9 @@
    "ends": {
     "a": {
      "to": "beside",
-     "id": "500"
+     "id": "500",
+     "bf": 0.5417,
+     "cope_bot": 0.2083
     },
     "b": {
      "to": "beside",
@@ -5370,10 +5367,10 @@
    ],
    "b": [
     -91.0837,
-    -40.0002
+    -40.5002
    ],
    "top": 249.6667,
-   "src": "SA-3 rev 7, the west strip (not in the user's Revit): 14WF30 5910 (+7'-8\"), 500 to the post at -20",
+   "src": "SA-3 rev 7, the west strip (not in the user's Revit): 14WF30 5910 (+7'-8\"), 500 to the post at -20; run on 6\" past 500's centre line to take 5903 (v2.2.6, ASSUMED)",
    "sched": {
     "shape": "14WF30",
     "type": 100,
@@ -5385,7 +5382,8 @@
    "ends": {
     "b": {
      "to": "beside",
-     "id": "500"
+     "id": "500",
+     "past": 6.0
     },
     "a": {
      "to": "pipe",
@@ -19065,18 +19063,63 @@
   },
   {
    "lo": [
-    88.53907,
-    251.44005,
+    88.84636,
+    251.52338,
+    -42.88678
+   ],
+   "hi": [
+    88.8724,
+    251.98172,
+    -42.55344
+   ],
+   "g": "m108b",
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web",
+   "tag": "conn:5883b:angle"
+  },
+  {
+   "lo": [
+    88.58073,
+    251.52338,
+    -42.57948
+   ],
+   "hi": [
+    88.84636,
+    251.98172,
+    -42.55344
+   ],
+   "g": "m108b",
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web",
+   "tag": "conn:5883b:angle"
+  },
+  {
+   "lo": [
+    88.84636,
+    251.52338,
     -42.52936
    ],
    "hi": [
     88.8724,
-    252.06505,
-    -42.47728
+    251.98172,
+    -42.19603
    ],
    "g": "m108b",
-   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to the girder, 2 - 7/8\" A325 @ 5\"",
-   "tag": "conn:5883b:plate"
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web",
+   "tag": "conn:5883b:angle"
+  },
+  {
+   "lo": [
+    88.58073,
+    251.52338,
+    -42.52936
+   ],
+   "hi": [
+    88.84636,
+    251.98172,
+    -42.50332
+   ],
+   "g": "m108b",
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web",
+   "tag": "conn:5883b:angle"
   },
   {
    "lo": [
@@ -19981,17 +20024,32 @@
   {
    "lo": [
     88.8924,
-    251.4288,
-    -42.5294
+    251.42087,
+    -40.16687
    ],
    "hi": [
     88.94448,
-    252.0538,
-    -42.19607
+    252.08753,
+    -39.83353
    ],
    "g": "m117b",
-   "src": "5842 (10WF21) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to the girder, 2 - 7/8\" A325 @ 5\"",
-   "tag": "conn:5842b:plate"
+   "src": "5842 (10WF21) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to column 509's flange, 2 - 7/8\" A325 @ 5\" through the web (the reading ASSUMED, v2.2.6)",
+   "tag": "conn:5842b:web"
+  },
+  {
+   "lo": [
+    88.94448,
+    251.42087,
+    -40.02624
+   ],
+   "hi": [
+    89.39085,
+    252.08753,
+    -39.97416
+   ],
+   "g": "m117b",
+   "src": "5842 (10WF21) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to column 509's flange, 2 - 7/8\" A325 @ 5\" through the web (the reading ASSUMED, v2.2.6)",
+   "tag": "conn:5842b:out"
   },
   {
    "lo": [
@@ -22291,12 +22349,12 @@
   {
    "lo": [
     -91.07245,
-    249.6317,
+    249.86585,
     -40.66693
    ],
    "hi": [
     -91.03078,
-    250.54837,
+    250.44918,
     -40.3336
    ],
    "g": "m142a",
@@ -22306,12 +22364,12 @@
   {
    "lo": [
     -91.03078,
-    249.6317,
+    249.86585,
     -40.5211
    ],
    "hi": [
     -90.60475,
-    250.54837,
+    250.44918,
     -40.47943
    ],
    "g": "m142a",
@@ -39165,28 +39223,80 @@
   {
    "ax": 2,
    "p": [
-    88.66407,
-    251.54422
+    88.6849,
+    251.62755
    ],
-   "c0": -42.55344,
-   "c1": -42.47728,
-   "d": 0.875,
+   "c0": -42.57948,
+   "c1": -42.50332,
+   "d": 0.75,
    "flat": "y",
    "g": "m108b",
-   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to the girder, 2 - 7/8\" A325 @ 5\""
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    251.62755,
+    -42.76178
+   ],
+   "c0": 88.84636,
+   "c1": 88.8924,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m108b",
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    251.62755,
+    -42.32103
+   ],
+   "c0": 88.84636,
+   "c1": 88.8924,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m108b",
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web"
   },
   {
    "ax": 2,
    "p": [
-    88.66407,
-    251.96088
+    88.6849,
+    251.87755
    ],
-   "c0": -42.55344,
-   "c1": -42.47728,
-   "d": 0.875,
+   "c0": -42.57948,
+   "c1": -42.50332,
+   "d": 0.75,
    "flat": "y",
    "g": "m108b",
-   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to the girder, 2 - 7/8\" A325 @ 5\""
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    251.87755,
+    -42.76178
+   ],
+   "c0": 88.84636,
+   "c1": 88.8924,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m108b",
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    251.87755,
+    -42.32103
+   ],
+   "c0": 88.84636,
+   "c1": 88.8924,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m108b",
+   "src": "5883 (10WF29) right end, Book 5 support 513A: 6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\") into 5842's web"
   },
   {
    "ax": 0,
@@ -40101,28 +40211,28 @@
   {
    "ax": 0,
    "p": [
-    251.53297,
-    -42.32107
+    251.54587,
+    -40.10437
    ],
    "c0": 88.8724,
    "c1": 88.94448,
    "d": 0.875,
    "flat": "y",
    "g": "m117b",
-   "src": "5842 (10WF21) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to the girder, 2 - 7/8\" A325 @ 5\""
+   "src": "5842 (10WF21) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to column 509's flange, 2 - 7/8\" A325 @ 5\" through the web (the reading ASSUMED, v2.2.6)"
   },
   {
    "ax": 0,
    "p": [
-    251.94963,
-    -42.32107
+    251.96253,
+    -40.10437
    ],
    "c0": 88.8724,
    "c1": 88.94448,
    "d": 0.875,
    "flat": "y",
    "g": "m117b",
-   "src": "5842 (10WF21) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to the girder, 2 - 7/8\" A325 @ 5\""
+   "src": "5842 (10WF21) right end, Book 5 support 513A: 6-AB2-160 detail 513A: PL 5/8 welded 5/16 to column 509's flange, 2 - 7/8\" A325 @ 5\" through the web (the reading ASSUMED, v2.2.6)"
   },
   {
    "ax": 0,
@@ -42091,6 +42201,19 @@
    "ax": 0,
    "p": [
     248.72848,
+    -40.21822
+   ],
+   "c0": -91.12615,
+   "c1": -91.0724,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m132b",
+   "src": "5903 (8B13) right end, Book 5 support 525A: 6-AB2-170 detail 525A (section c-c): 2L4 x 3 1/2 x 3/8, 3 - 7/8\" A325 @ 3\" each leg"
+  },
+  {
+   "ax": 0,
+   "p": [
+    248.72848,
     -39.78238
    ],
    "c0": -91.12615,
@@ -42117,6 +42240,19 @@
    "ax": 0,
    "p": [
     248.97848,
+    -40.21822
+   ],
+   "c0": -91.12615,
+   "c1": -91.0724,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m132b",
+   "src": "5903 (8B13) right end, Book 5 support 525A: 6-AB2-170 detail 525A (section c-c): 2L4 x 3 1/2 x 3/8, 3 - 7/8\" A325 @ 3\" each leg"
+  },
+  {
+   "ax": 0,
+   "p": [
+    248.97848,
     -39.78238
    ],
    "c0": -91.12615,
@@ -43286,7 +43422,7 @@
   {
    "ax": 0,
    "p": [
-    249.7567,
+    249.99085,
     -40.3961
    ],
    "c0": -91.09495,
@@ -43299,20 +43435,7 @@
   {
    "ax": 0,
    "p": [
-    250.09003,
-    -40.3961
-   ],
-   "c0": -91.09495,
-   "c1": -91.03078,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m142a",
-   "src": "5911 (14WF30) left end, Book 5 support 525A: 6-AB2-170 detail 525A: PL 1/2 welded to the column, 3 - 3/4\" A325 @ 4\""
-  },
-  {
-   "ax": 0,
-   "p": [
-    250.42337,
+    250.32418,
     -40.3961
    ],
    "c0": -91.09495,
@@ -46146,6 +46269,6 @@
  ],
  "notes": [
   "9 bolts left out (their head or nut would stand in a plate or web beside them): 5860 (12B16.5) left end, Book 5 support 26.5K; 5878 (12B16.5) right end, Book 5 support 26.5K; 5891 (12B16.5) right end, Book 5 support 217A; 5907 (14WF30) left end, Book 5 support 528A; 5910 (14WF30) right end, Book 5 support 525A",
-  "connections: 105H x1, 106C x1, 111A x16, 111H x68, 17.4K x29, 170G x2, 213B x2, 217A x4, 220A x1, 238A x2, 238B x4, 26.5K x67, 260A x1, 260B x5, 260C x24, 27.0K x1, 283H x1, 283I x2, 283J x14, 343A x1, 350A x3, 350B x2, 353A x4, 457A x2, 503A x2, 503B x20, 504 x1, 507 x1, 508 x3, 513A x2, 524A x2, 525A x3, 526A x10, 527A x5, 528A x4, 529A x2, 753 x16, 755 x2, 756A x1; 1153 plates / angle legs, 1667 bolts"
+  "connections: 105H x1, 106C x1, 111A x16, 111H x68, 17.4K x29, 170G x2, 213B x2, 217A x4, 220A x1, 238A x2, 238B x4, 26.5K x67, 260A x1, 260B x5, 260C x24, 27.0K x1, 283H x1, 283I x2, 283J x14, 343A x1, 350A x3, 350B x2, 353A x4, 457A x2, 503A x2, 503B x20, 504 x1, 507 x1, 508 x3, 513A x2, 524A x2, 525A x3, 526A x10, 527A x5, 528A x4, 529A x2, 753 x16, 755 x2, 756A x1; 1157 plates / angle legs, 1672 bolts"
  ]
 }

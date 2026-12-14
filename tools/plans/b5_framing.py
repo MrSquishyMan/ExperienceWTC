@@ -223,10 +223,15 @@ for cid, no, off in [('457', 5900, 8 + 2 / 12), ('454', 5901, 8 + 2 / 12), ('451
 C103 = CB['103']
 mem(5912, (LINE, CB['1100']['z']), (LINE, C103['z'] + C103['sz'] / 2), 8 + 8 / 12, f'{S_W}: 14WF30 5912 (+8\'-8"), 103 to 1100', fix='ab',
     ends=dict(a=dict(to='beside', id='1100'), b=dict(to='col', id='103')))
-mem(5911, (LINE, CB['500']['z']), (LINE, CB['1100']['z']), 8 + 8 / 12, f'{S_W}: 14WF30 5911 (+8\'-8"), 1100 to 500', fix='ab',
-    ends=dict(a=dict(to='beside', id='500'), b=dict(to='beside', id='1100')))
-mem(5910, (LINE, POSTZ[0]), (LINE, CB['500']['z']), 7 + 8 / 12, f'{S_W}: 14WF30 5910 (+7\'-8"), 500 to the post at -20', fix='b',
-    ends=dict(b=dict(to='beside', id='500')))
+mem(5911, (LINE, CB['500']['z']), (LINE, CB['1100']['z']), 8 + 8 / 12, f'{S_W}: 14WF30 5911 (+8\'-8"), 1100 to 500; at 500 coped 2 1/2" '
+    'from the bottom clear of 5910 (v2.2.6, ASSUMED)', fix='ab',
+    ends=dict(a=dict(to='beside', id='500', bf=round(6.5 * IN, 4), cope_bot=round(2.5 * IN, 4)), b=dict(to='beside', id='1100')))
+# 500 (the user, v2.2.6: no detail found; our reading): 5910 and 5911 both name 525A and their tops differ by 12", so no splice: each
+# has its own 525A plate on 500.  5903 frames into 5910's web exactly on 500's centre line, so 5910 runs 6" past it (its angles whole
+# on 5910's web) and 5911's end there is coped 2 1/2" from its bottom, its bottom flange stopped 6 1/2" short, clear of 5910's top
+PAST = 6.0
+mem(5910, (LINE, POSTZ[0]), (LINE, CB['500']['z'] - PAST * IN), 7 + 8 / 12, f'{S_W}: 14WF30 5910 (+7\'-8"), 500 to the post at -20; '
+    'run on 6" past 500\'s centre line to take 5903 (v2.2.6, ASSUMED)', fix='b', ends=dict(b=dict(to='beside', id='500', past=PAST)))
 mem(5907, (LINE, CB['1000']['z']), (LINE, POSTZ[-1]), 7 + 8 / 12, f'{S_W}: 14WF30 5907 (+7\'-8"), the post at +20 to 1000', fix='a',
     ends=dict(a=dict(to='beside', id='1000')))
 for z0, z1 in zip(POSTZ, POSTZ[1:]):
@@ -386,6 +391,13 @@ for no, end, cid in [(5859, 'b', '806'), (5862, 'a', '707')]:
     side = 1 if face > lat else -1
     m['ends'][end] = dict(to='beside', id=cid, cut=dict(len=round(abs(m[end][ax] - near) + 0.25 * IN, 4), side=side, ax=1 - ax,
                                                         keep=round(abs(face - lat) - 0.25 * IN, 4)))
+
+# 513A (6-AB2-160; the user left the reading to us, v2.2.6): the H in the sheet's plan is interior column 509 (x 90.0, z -40.0).
+# 5842 (10WF21) passes beside 509's west flange tips, held there by PL 5/8 welded to the column's flange, 2 - 7/8" A325 @ 5" through
+# its web; 5883 (10WF29) frames into 5842's web on the standard connection (17.4K) drawn
+# 509 stands between 5884's line and 5883's: 5842 passes it on the way north and runs 6" past 5883's line, so 5883's angles meet its web
+m = next(m for m in members if m['no'] == 5842); c = CB['509']; z5883 = next(g for g in members if g['no'] == 5883)['a'][1]
+m['b'][1] = round(z5883 - 0.5, 4); m['ends']['b'] = dict(to='free', side='509', at=c['z'])
 
 # ---------------------------------------------------------------- posts (S-A-1 / SA-2 550A, 3 1/2" standard pipe; 20-A-73 3")
 def under(x, z, nos):

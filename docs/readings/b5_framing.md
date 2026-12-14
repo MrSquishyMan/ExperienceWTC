@@ -190,11 +190,20 @@ Answered (the user, v2.2.2 -> v2.2.3):
   a 3/8" PL added on it, 2 - 3/4" bolts (4" gage) to an 18C whose top is El 256'-5".  20" + 3/8" + 18" over the angle's 7/16" leaves
   2 1/4" short of 256'-5": asked how the stack closes before building it.
 
+Settled by our own reading (the user, v2.2.6: "I don't know the answer to any of those. correct them the best you can"):
+- **513A** (6-AB2-160): the H in the sheet's plan is interior column **509** (x 90.0, z -40.0), between 5884's line and 5883's.  5842
+  (10WF21) runs south past 509's west flange tips and on 6" past 5883's line; at 509 a PL 5/8 welded 5/16 to the column's flange takes
+  it, 2 - 7/8" A325 @ 5" through its web.  5883 (10WF29) frames into 5842's web on the standard connection the sheet also draws
+  (17.4K: 2L4 x 3 1/2 x 5/16, 3/4" A325 @ 3").  So neither carries the other on a cantilever: 5842 sits on 509 and carries 5883.
+- **19-A-926**: built along the whole of wall 300 (359 to 301).  On each column's top angle (P02) a 20I seat field cut 2 1/4" deep
+  (Detail A, 6" long, beside the channel's two bolt heads); the 20I (S20 x 65.4) along the wall on the seats, its flange 1/2" off the
+  columns' faces; a 3/8" PL (12" long) at each column; the 18C (MC18 x 42.7), web 2" off the face, toes out, 2 - 3/4" bolts 4" apart
+  through it, the PL and the 20I's top flange.  The seat's 2 1/4" is what closes the stack: the 18C's top lands at El 256.417
+  (256'-5").  The 20I running along the wall, the seat's length, the plate's length and the bolts' place are ASSUMED.
+- **5910 / 5911 at 500**: both name 525A and their tops differ 12", so no splice: each keeps its own 525A plate on 500.  5903 frames
+  into the line exactly at 500's centre line, so 5910 (the lower) runs on 6" past it (5903's angles whole on its web); 5911's end
+  there is coped 2 1/2" from its bottom and its bottom flange stops 6 1/2" short, clear of 5910's top.  ASSUMED.
+
 Open:
-1. 19-A-926's stack (above).
-2. 20-A-2: the size of the S-2 (El 274) member the post carries (the label reads like "8?23.0 (-5)"); taken 8" deep (with B3).
-4. 513A (6-AB2-160): 5883 (10WF29) and 5842 (10WF21) meet at (88.88, -42.54), each drawn into the other; the sheet's plan shows a
-   PL 5/8 welded to one and bolted 2 - 7/8" @ 5" to the other's web: which carries which.
-5. The erection lugs' size (a photo of a splice would set it).
-3. 5910 (+7'-8") and 5911 (+8'-8") meet beside 500 on one line at different tops (their webs overlap 1.9"): both name 525A (the
-   junction's detail); built butting at 500's centre line, no splice.
+1. 20-A-2: the size of the S-2 (El 274) member the post carries (the label reads like "8?23.0 (-5)"); taken 8" deep (with B3).
+2. The erection lugs' size (a photo of a splice would set it).

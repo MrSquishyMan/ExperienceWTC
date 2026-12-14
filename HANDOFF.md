@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.5 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.6, B5's concrete (§7)
+**Last version:** v2.2.6 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.7, B5's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -939,13 +939,13 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. **v2.2.6 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
+1. **v2.2.7 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
    encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
    20-A-73's soffit clips go with the encasement.
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
    concrete (SCA-3 / 4), then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
-3. **Asked:** 19-A-926's stack (20I + 3/8" + 18C is 2 1/4" short of El 256'-5"); 20-A-2's S-2 member (with B3); 5910 / 5911 at 500
-   (docs/readings/b5_framing.md "Open").
+3. **Open:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our reading in
+   v2.2.6 (the user didn't know; docs/readings/b5_framing.md "Settled by our own reading"): change them if a photo or sheet says otherwise.
 4. **Standing items carried from v2.1:** rendering plan (settle by variance, a-trous pass, cached light prep, contact shadows); the
    user's benchmark on the current build; browser QA (`python3 qa/run.py`, ~85 min; last 23/23 on v2.1.11: run it this conversation);
    the build size (20.9 MB); the slurry wall's raised parts; the cover photo.
@@ -1069,3 +1069,6 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
 - **v2.2.5 (2026-12-14):** the audit of B5's steel before the concrete (tools/plans/audit_b5.py + the SA-3 overlay): 5913 moved to its
   drawn line, 5929 / 283J connected, seats on flush faces keep their bolts, 170G and 528A from their sheets; erection lug stubs at El
   277. Offline 20 / 20.
+- **v2.2.6 (2026-12-14):** the three open B5 junctions settled by our best reading (the user didn't know): 513A is column 509 (5842 runs
+  past it on a 5/8" plate welded to 509, 5883 into 5842's web); 19-A-926 built along wall 300 (20I on 2 1/4" field-cut seats, 3/8" PL,
+  MC18 to El 256'-5"); 5910 runs 6" past 500 to take 5903, 5911 coped clear of it. Audit clean of them. Offline all ok.

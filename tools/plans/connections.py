@@ -76,6 +76,7 @@ SIDE = {     # the beam beside the column: the plate / angle on the web, welded 
     '524A': dict(t=0.5, n=3, p=4, d=0.75, src='6-AB2-169 detail 524A: PL 1/2 welded to the column, 3 - 3/4" A325 @ 4"'),
     '525A': dict(t=0.5, n=3, p=4, d=0.75, src='6-AB2-170 detail 525A: PL 1/2 welded to the column, 3 - 3/4" A325 @ 4"'),
     '528A': dict(t=0.5, n=3, p=4, d=0.875, src='6-AB2-173 detail 528A: PL 1/2 welded to the column, 3 - 7/8" A325 @ 4"'),
+    '513A': dict(t=5 / 8, n=2, p=5, d=0.875, src='6-AB2-160 detail 513A: PL 5/8 welded 5/16 to column 509\'s flange, 2 - 7/8" A325 @ 5" through the web (the reading ASSUMED, v2.2.6)'),
     '220A': dict(seat=True, tp=3 / 8, tq=3 / 8, A=12, bar=(3, 5 / 16, 7), src='6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1\'-0") welded to the column\'s end, 4 - 3/4" A325 (M) @ 3" through the bottom flange; on top PL S 3 x 5/16 x 0\'-7" welded to the column'),
 }
 SPLICE = {   # the web splice of two beams butting at a column's centre line beside it
@@ -347,18 +348,19 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 else: built = False
             elif kind == 'beam':
                 gd = girder_of(m, end)
-                if det in KIPS or det in ('217A', '213B', '525A', '528A', '350A'):
+                if det in KIPS or det in ('217A', '213B', '525A', '528A', '350A', '513A'):
                     t, Lb, n, db, nm = 5 / 16, 3.5, 2, 0.75, f'the standard framed connection for {det} (2L4 x 3 1/2 x 5/16, 3/4" A325 @ 3", Book 20 note 5)'
                     if det in ('217A', '213B'): nm = f'detail {det}: this beam on the 26.5K standard connection (2L4 x 3 1/2 x 5/16, 2 rows 3/4" A325)'
                     if det == '525A': t, n, db, nm = 3 / 8, 3, 0.875, '6-AB2-170 detail 525A (section c-c): 2L4 x 3 1/2 x 3/8, 3 - 7/8" A325 @ 3" each leg'
                     if det == '528A': nm = '6-AB2-173 detail 528A: 2L4 x 3 1/2 x 5/16, 2 - 3/4" A325 @ 3"'
+                    if det == '513A': nm = '6-AB2-160 detail 513A: the standard connection drawn (17.4K: 2L4 x 3 1/2 x 5/16, 3/4" A325 @ 3") into 5842\'s web'
                     if det == '350A': n, nm = 3, '6-AB1-157.3 detail 350A: angles R 2L4 x 3 1/2 x 5/16 x 0\'-8 1/2", 3 - 3/4" A325 each leg (M)'
                     if det in KIPS and m['shape'] in ('16WF36', '16WF40', '16WF45', '18WF50', '14WF30', '16B26') and det != '17.4K': n = 3
                     web_angles(fr, m, end, n, t, Lb, 4, db, f'{src0}: {nm}', tag, gird=gd)
                 elif det in ('503A', '503B'):
                     n, db = (3, 1.0) if det == '503A' else (2, 0.875)
                     web_angles(fr, m, end, n, 7 / 16, 4, 4, db, f'{src0}: 6-AB2-153 / 153.1 detail {det}: L4 x 4 x 7/16 on this beam (welded), {n} - {"1" if db == 1 else "7/8"}" bolts @ 3" through the deeper beam\'s web', tag, gird=gd, one=True)
-                elif det in ('170G', '513A'):
+                elif det in ('170G',):
                     sp = TAB[det]
                     # the plate's bolts are this beam's; the plate is welded to the girder's web (a = 0)
                     tab(fr, m, end, sp, f'{src0}: {sp["src"]}', tag)
@@ -385,6 +387,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 sp = SIDE.get(det) or SIDE['220A']
                 c = CB[e['id']]; half_along = (c['sx'] if fr.ax == 0 else c['sz']) / 2 / IN
                 a_c = max(min(half_along / 2, half_along - 1.0), 6.0) if half_along > 7.5 else max(half_along - 1.0, 3.0)
+                a_c += e.get('past', 0.0)          # an end run on past the column's centre line (5910 at 500, v2.2.6)
                 sdir = side(fr, m, end, sp, e['id'], f'{src0}: {sp["src"]}', tag, a_c)
                 # its partner butting at the same centre line: one splice
                 for j, o in enumerate(members):
@@ -396,6 +399,11 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                             done_splices.add((min(i, j), e['id']))
                             spd = SPLICE.get(det) or SPLICE.get(o['sched']['left' if oe == 'a' else 'right']) or SPLICE['350B']
                             splice(fr, m, end, o, oe, spd, sdir, f'{m["no"]} / {o["no"]} at {e["id"]}: {spd["src"]}', f'conn:{m["no"]}{end}')
+            elif kind == 'free':
+                # a beam end running past the beam framing into it; a column it passes on the way (513A: 509)
+                if e.get('side'):
+                    a_c = abs(e['at'] - fr.F) / IN
+                    side(fr, m, end, SIDE['513A'], e['side'], f'{src0}: {SIDE["513A"]["src"]}', tag, a_c)
             elif kind == 'under':
                 g = next(members[j] for j in by_no[e['girder']] if axis(members[j]) != axis(m) and abs(members[j]['a'][fr.ax] - e['at']) < 1e-3)
                 src = f'{src0}: 6-AB2-108 detail 457A: {g["no"]} on this beam, 4 - 3/4" bolts through both flanges, stiffeners P / Q 3/8 both sides of both webs'
