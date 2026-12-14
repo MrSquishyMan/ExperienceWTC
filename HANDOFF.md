@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.16 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
+**Last version:** v2.1.17 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -803,7 +803,9 @@ The user's review of v2.1.15 (with A-B-19 rev. 12, Stairs K-6 & K-7).
   an 8" wall `arch:fdn:gradebeam:wall` from the strip's fill to El 246'-6"); the slope K from where it was to the wall's west face
   (its end now follows the angled wall), F-F from its east face; track 5's corridor and its ballast run to the wall (the upstand
   stub and the hole beside it gone).
-- **Curbs (item 4):** between two track corridors the upstand is only a block round each column (its base plate + 3"), the rest
+- **Curbs (item 4):** between two track corridors the upstand runs unbroken from the first column to the last of the set, ending at the end
+  columns' base plates + 3" (v2.1.17: the user meant only how far it runs past the end ones; v2.1.16 had also cut it between the
+  columns, from no plan), the rest
   ballast over the grade beam (`pathCurbs`); the braces' feet sit in that ballast (EMBED). The SE corner (Stair K-7's) no longer
   wraps: `corners.SE = 'open'`; its strip's fill to El 243'-6" kept.
 - **Stair K-7 (A-B-19 rev. 12, plan at El 245'-0"; registered on 354 / 357 / 359 and 403 / 401):** the 6" west wall (inner face
@@ -827,7 +829,7 @@ The user's review of v2.1.15 (with A-B-19 rev. 12, Stairs K-6 & K-7).
 
 ## 7. Queue — the next conversation: v2.2, the framing to Floor 9
 
-v2.1 (the foundations) is closed with v2.1.16 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
+v2.1 (the foundations) is closed with v2.1.17 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
 B6 up to Floor 9**: what carries each floor between the columns that already stand. Start it like this:
 
 **Read first:** `PROCESS.md`, this file (§3's light engine and §6ab – 6an for what was built in v2.1), `RULES.md` (the v2.1 rules
@@ -966,3 +968,4 @@ bridging, the viscoelastic dampers).
 - **v2.1.14 (2026-12-13):** The slurry wall's own tan, aged scan restored (the user: deliberately made that way); the materials credits corrected. Offline 20/20.
 - **v2.1.15 (2026-12-13):** the user's twelve points (§6an): light as one surface across pieces (plane groups share a chart; invalid texels filled; the PATH side's hidden faces culled): the floors' patchwork and the black spots by the track slabs gone; the exterior wall's webs, stems and PL2 flanges run to the columns (both towers); the PATH walls block to the slab (no cap); column 248 cased above its pier; ballast darker grey; the access openings passable crouched (capsule body, narrower crouched); 607 / 907's footings removed; HANDOFF, RULES (77 – 88) and CHANGES written for v2.2 (the framing to Floor 9). Offline 20/20, missing-face scan 24 (the known rock slivers); browser QA not run (v2.1.11's 23/23).
 - **v2.1.16 (2026-12-13):** the user's review of v2.1.15 (§6ao): Tower B's face plates stop on the cover plates' (PL3) edges, not the columns' sides (the floating bracing); the pilaster wall carried across the grade beam at Track 5's ends, the slope ending on it, the ballast to it; curbs between the tracks cut back to the columns; the SE corner open; Stair K-7 and its vestibule from A-B-19; no light through walls (reach masks, darker-side fill); view bobbing; layers switched in place (no reload). Offline 20/20, missing-face scan 24.
+- **v2.1.17 (2026-12-13):** the curbs between the tracks unbroken from the first column of each set to the last (cut back only past the end columns: the user); Options > Gameplay 'Walking speed' 2.3 - 8.8 ft/s (half the old walk to 80% of the run), default 5.3 (the old 4.6 + 15%). Offline 20/20.
