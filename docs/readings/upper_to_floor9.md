@@ -155,3 +155,13 @@ full width or depth and which sit between them; Book 1's column types spot-check
   E6 (b-b, weld #5); E8 1" over the F / E joint (details 23, 24; was flush).
 - **Level F (2-AB2-16 a-a):** F2 the full width, F1 between (as built).
 - **Book 1 types 1000, 2000, 5000, 6000, 8000 (1-A2-19, 20, 22, 24, 27):** PL2 the full width, PL1 between (as built).
+
+## v2.1.18: the Floor 9 band, two corrections (the user's friend, with 2-AB2-4 and 2-AB2-6 details weld #10 / #11)
+- The outside face B2 does not slope back over the band: it stands at the stub's line (inner face 4 1/2" out) from the band's bottom,
+  so the sides B1 stand proud of it at once (v2.0.23 - 2.1.17 had it bent from the Level C face over the 6'-6": a fading wedge).
+  Typical and corner tree columns alike.
+- Detail weld #10: B4 (1 3/8") is thicker than the stub's B3; under each stub B4's inside face is bevelled 1 : 3 up to B3's, flush on
+  the box side, full-penetration weld. Built (3 x the thickness difference tall, the stub's 1'-3 3/4" wide). Detail weld #11 (B4 on
+  C2, the bevel on the box side) is inside the column box: not built. The corner panels' B4 (mitred to the chamfer) not bevelled yet.
+  The user will confirm whether the bevel repeats above Floor 9.
+

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.17 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
+**Last version:** v2.1.18 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -829,7 +829,7 @@ The user's review of v2.1.15 (with A-B-19 rev. 12, Stairs K-6 & K-7).
 
 ## 7. Queue — the next conversation: v2.2, the framing to Floor 9
 
-v2.1 (the foundations) is closed with v2.1.17 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
+v2.1 (the foundations) is closed with v2.1.18 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
 B6 up to Floor 9**: what carries each floor between the columns that already stand. Start it like this:
 
 **Read first:** `PROCESS.md`, this file (§3's light engine and §6ab – 6an for what was built in v2.1), `RULES.md` (the v2.1 rules
@@ -969,3 +969,4 @@ bridging, the viscoelastic dampers).
 - **v2.1.15 (2026-12-13):** the user's twelve points (§6an): light as one surface across pieces (plane groups share a chart; invalid texels filled; the PATH side's hidden faces culled): the floors' patchwork and the black spots by the track slabs gone; the exterior wall's webs, stems and PL2 flanges run to the columns (both towers); the PATH walls block to the slab (no cap); column 248 cased above its pier; ballast darker grey; the access openings passable crouched (capsule body, narrower crouched); 607 / 907's footings removed; HANDOFF, RULES (77 – 88) and CHANGES written for v2.2 (the framing to Floor 9). Offline 20/20, missing-face scan 24 (the known rock slivers); browser QA not run (v2.1.11's 23/23).
 - **v2.1.16 (2026-12-13):** the user's review of v2.1.15 (§6ao): Tower B's face plates stop on the cover plates' (PL3) edges, not the columns' sides (the floating bracing); the pilaster wall carried across the grade beam at Track 5's ends, the slope ending on it, the ballast to it; curbs between the tracks cut back to the columns; the SE corner open; Stair K-7 and its vestibule from A-B-19; no light through walls (reach masks, darker-side fill); view bobbing; layers switched in place (no reload). Offline 20/20, missing-face scan 24.
 - **v2.1.17 (2026-12-13):** the curbs between the tracks unbroken from the first column of each set to the last (cut back only past the end columns: the user); Options > Gameplay 'Walking speed' 2.3 - 8.8 ft/s (half the old walk to 80% of the run), default 5.3 (the old 4.6 + 15%). Offline 20/20.
+- **v2.1.18 (2026-12-13):** the Floor 9 band (the user's friend; 2-AB2-4, 2-AB2-6 weld details #10 / #11): B2 at the stub's line from the band's bottom (the sides proud at once, no fading wedge), typical and corner tree columns; B4's inside face bevelled 1 : 3 to the stub's B3 under each stub (weld #10). `docs/readings/upper_to_floor9.md`. Whether the bevel repeats above Floor 9: the user will confirm. Offline 20/20.

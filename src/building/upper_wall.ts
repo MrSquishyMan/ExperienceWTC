@@ -436,7 +436,19 @@ function buildPanel(b: B, c: Col, p: PanelT, T: string, tag: string, pushCav: (f
   // outside the reference line and 6 1/2" inside it; the outside face B2 bends at the bottom and top of the spandrel (2-AB2-4 a-a)
   // and slopes from the Level C face (7 7/8") to 7" over the spandrel's height.
   const TB4 = 1.375;
-  b.box(f, -60, 60, -6.5 - TB4, -6.5, E_C1, E_B1, `${S}: spandrel PL B4 ${TB4}" on the inside face, 6'-6" high, Floor 9 1'-1 1/2" under its top (2-AB2-4, 18, 22)`, `${tag}:B4`);
+  // v2.1.18 (the user's friend, 2-AB2-6 detail weld #10): under each stub B4's inside face is bevelled 1 : 3 up to the stub's thinner B3
+  // (flush on the box side, the full-penetration weld on the bevel); between the stubs its top edge is square
+  const SB4 = `${S}: spandrel PL B4 ${TB4}" on the inside face, 6'-6" high, Floor 9 1'-1 1/2" under its top (2-AB2-4, 18, 22)`;
+  { let a = -60;
+    for (const k of p.cols.map((kk, i) => ({ kk, ac: -40 + 40 * i }))) {
+      const s0 = k.ac - 7.875, s1 = k.ac + 7.875, b3 = k.kk.b2, dd = TB4 - b3;
+      if (s0 > a) b.box(f, a, s0, -6.5 - TB4, -6.5, E_C1, E_B1, SB4, `${tag}:B4`);
+      if (dd > 1e-6) b.prism(f, [[s0, E_C1], [s1, E_C1], [s1, E_B1], [s0, E_B1]], -6.5 - TB4, -6.5, [[E_B1 - 3 * dd * IN, -6.5 - TB4, E_B1, -6.5 - b3, -1]],
+        `${SB4}; under the stub its inside face bevelled 1 : 3 to the stub's B3 ${b3}" (2-AB2-6 detail weld #10)`, `${tag}:B4`);
+      else b.box(f, s0, s1, -6.5 - TB4, -6.5, E_C1, E_B1, SB4, `${tag}:B4`);
+      a = s1;
+    }
+    b.box(f, a, 60, -6.5 - TB4, -6.5, E_C1, E_B1, SB4, `${tag}:B4`); }
   p.cols.forEach((k, i) => {
     const ac = -40 + 40 * i, a0 = ac - 9.375, a1 = ac + 9.375, SC = `${S}, column ${i + 1}: Level C type C${k.name.slice(1)} (2-AB2-7)`, SB = `${S}, column ${i + 1}: Level B type ${k.name} (2-AB2-4, 5)`;
     const c2 = k.b2, c1 = k.b1, b3 = k.b2;   // B3 as B2 (2-AB2-5)
@@ -449,14 +461,16 @@ function buildPanel(b: B, c: Col, p: PanelT, T: string, tag: string, pushCav: (f
     // 7 7/8" to 7" and narrows from 1'-6 3/4" to 1'-2"; the face B2 (C2 carried on, bent) between them, its outer face from 7 7/8" at the
     // bottom to 4 1/2" + B2 at the top (d-d: B2's inner face 4 1/2" out), so the sides stand proud of it; B6 diaphragms 1" in from the
     // band's bottom and top, between the sides, from B4 to B2
-    const H = (E_B1 - E_C1), hwB = (e: number) => 9.375 + (7 - 9.375) * (e - E_C1) / H, dB2 = (e: number) => 7.875 + (4.5 + c2 - 7.875) * (e - E_C1) / H;
+    // v2.1.18 (the user's friend): B2 does not slope back over the band: it stands at the stub's line (4 1/2" out, its inner face) from the
+    // band's bottom, so the sides stand proud of it from there at once (v2.0.23 - 2.1.17 had it bent from the Level C face: a fading wedge)
+    const H = (E_B1 - E_C1), hwB = (e: number) => 9.375 + (7 - 9.375) * (e - E_C1) / H, dB2 = (_e: number) => 4.5 + c2;
     for (const sg of [-1, 1]) {
       const q: [number, number][] = [[a0, E_C1], [a0 + c1, E_C1], [ac - 7 + c1, E_B1], [ac - 7, E_B1]];
       b.prism(f, sg < 0 ? q : q.map(([a, e]) => [2 * ac - a, e] as [number, number]).reverse(), -6.5, 7.875, [[E_C1, 7.875, E_B1, 7, 1]],
         `${SB}: PL B1 ${c1}" side, from B4 to the outside edge (7 7/8" to 7")`, `${tag}:B`);
     }
-    b.prism(f, [[a0 + c1, E_C1], [a1 - c1, E_C1], [ac + 7 - c1, E_B1], [ac - 7 + c1, E_B1]], 4.5, 7.875, [[E_C1, 7.875, E_B1, 4.5 + c2, 1], [E_C1, 7.875 - c2, E_B1, 4.5, -1]],
-      `${SB}: PL B2 ${c2}" outside face between the sides, from 7 7/8" out at the bottom to 4 1/2" + B2 at the top (2-AB2-4 d-d)`, `${tag}:B`);
+    b.prism(f, [[a0 + c1, E_C1], [a1 - c1, E_C1], [ac + 7 - c1, E_B1], [ac - 7 + c1, E_B1]], 4.5, 4.5 + c2, [],
+      `${SB}: PL B2 ${c2}" outside face between the sides, 4 1/2" out (its inner face) from the band's bottom, as the stub's (2-AB2-4 d-d; the user's friend: it starts abruptly)`, `${tag}:B`);
     for (const [e0, e1, nm] of [[E_C1 + IN, E_C1 + IN + k.b6 * IN, 'over the bottom'], [E_B1 - IN - k.b6 * IN, E_B1 - IN, 'under the top']] as [number, number, string][])
       b.ae(f, [[ac - hwB(e0) + c1, e0], [ac + hwB(e0) - c1, e0], [ac + hwB(e1) - c1, e1], [ac - hwB(e1) + c1, e1]], -6.5, dB2(e1) - c2,
         `${SB}: PL B6 ${k.b6}" diaphragm 1" ${nm} of the band (2-AB2-4, 6 details 10, 11)`, `${tag}:B`);
@@ -492,13 +506,13 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
       b.de(f, [[-13.5 + pl.c2, E_D1], [7 - pl.c2, E_D1], [7 - pl.c2, E_C1], [-7.375 + pl.c2, E_C1]], s0, s1, `${src('C')}: PL C1 ${pl.c1}" side, between the faces`, `${tag}:col`);
     // B (2-AB2-18 section 2-2, 19 p-p): the sides B1 from B4 to 7" out, narrowing to 1'-2"; B2 between them, from 7" out at the bottom to
     // 4 1/2" + B2 at the top (as 2-AB2-4 d-d); B6 3/4" (Fy 60) 1" in from the band's bottom and top
-    const Hb = E_B1 - E_C1, hwB = (e: number) => hw + (7 - hw) * (e - E_C1) / Hb, dB2 = (e: number) => 7 + (4.5 + pl.b2 - 7) * (e - E_C1) / Hb;
+    const Hb = E_B1 - E_C1, hwB = (e: number) => hw + (7 - hw) * (e - E_C1) / Hb, dB2 = (_e: number) => 4.5 + pl.b2;   // (v2.1.18: B2 at the stub's line from the band's bottom)
     for (const sg of [-1, 1]) {
       const q: [number, number][] = [[-hw, E_C1], [-hw + pl.b1, E_C1], [-7 + pl.b1, E_B1], [-7, E_B1]];
       b.ae(f, sg < 0 ? q : q.map(([a, e]) => [-a, e] as [number, number]).reverse(), -6.5, 7, `${src('B')}: PL B1 ${pl.b1}" side, from B4 to 7" out (narrowing as 2-AB2-4: ASSUMED)`, `${tag}:col`);
     }
-    b.prism(f, [[-hw + pl.b1, E_C1], [hw - pl.b1, E_C1], [7 - pl.b1, E_B1], [-7 + pl.b1, E_B1]], 4.5, 7, [[E_C1, 7, E_B1, 4.5 + pl.b2, 1], [E_C1, 7 - pl.b2, E_B1, 4.5, -1]],
-      `${src('B')}: PL B2 ${pl.b2}" outside face between the sides, from 7" out at the bottom to 4 1/2" + B2 at the top (section 2-2)`, `${tag}:col`);
+    b.prism(f, [[-hw + pl.b1, E_C1], [hw - pl.b1, E_C1], [7 - pl.b1, E_B1], [-7 + pl.b1, E_B1]], 4.5, 4.5 + pl.b2, [],
+      `${src('B')}: PL B2 ${pl.b2}" outside face between the sides, 4 1/2" out from the band's bottom (section 2-2; v2.1.18: it starts abruptly)`, `${tag}:col`);
     for (const [e0, e1, nm] of [[E_C1 + IN, E_C1 + 1.75 * IN, 'over the bottom'], [E_B1 - 1.75 * IN, E_B1 - IN, 'under the top']] as [number, number, string][])
       b.ae(f, [[-hwB(e0) + pl.b1, e0], [hwB(e0) - pl.b1, e0], [hwB(e1) - pl.b1, e1], [-hwB(e1) + pl.b1, e1]], -6.5, dB2(e1) - pl.b2,
         `${src('B')}: PL B6 3/4" (Fy 60 ksi) diaphragm 1" ${nm} of the band (2-AB2-18 section 2-2, 19 p-p)`, `${tag}:col`);

@@ -114,6 +114,7 @@ concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; 
 | v2.1.12 | 12-13 | The 800 row's wall as the others; scanned block; level coursing |
 | v2.1.13 | 12-13 | Two concretes (smooth, rough), matte, stronger relief |
 | v2.1.14 | 12-13 | The slurry wall's own tan scan restored |
+| v2.1.18 | 12-13 | Floor 9 band: B2 abrupt (no fading wedge); B4 bevelled 1 : 3 under the stubs (weld #10) |
 | v2.1.17 | 12-13 | Curbs between the tracks unbroken across each set of columns; walking speed setting (default +15%) |
 | v2.1.16 | 12-13 | Face plates on the cover plates' edges (the floating bracing); pilaster wall carried across at Track 5, slope to it; curbs cut back; K-7 and vestibule from A-B-19; no light through walls; view bobbing; layers in place |
 | v2.1.15 | 12-13 | Light as one surface (plane groups), black spots, PATH cull; webs to the columns; block to the slab; 248 cased; ballast; access openings; footings only under columns; the v2.2 handoff |
