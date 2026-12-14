@@ -825,6 +825,40 @@ The user's review of v2.1.15 (with A-B-19 rev. 12, Stairs K-6 & K-7).
   or its own layer's (a footing's top under an encasement stays built). The z-fight check's in-plane tolerance 0.006" (float slivers
   where faces meet along a line).
 
+### 6ap. Walking speed; the Floor 9 band corrected; Area #4's west wall from its strings; covered texels never show (v2.1.17 – 2.1.20)
+
+- **Curbs (v2.1.17):** between two track corridors the upstand is one block from the set's first column's base plate − 3" to the
+  last's + 3" (the user meant only how far it runs past the end columns). **Walking speed:** Options > Gameplay "Walking speed",
+  2.3 – 8.8 ft/s (50% of the old walk to 80% of the run), default 5.3 (+15%); `walkSpeed` in settings, read by `Player`.
+- **The Floor 9 band (v2.1.18 – 19, the user and his friend, 2-AB2-4 / 6, detail weld #10 with the user's photo):**
+  - the sides B1 stand proud of the face B2 from the band's bottom, by the stub's 2 1/2" − B2 (so past the Level C face below,
+    to 7" out at the top); B2 slopes from the Level C face (7 7/8"; corner columns 7") to the stub's line (4 1/2" + B2). v2.0.23 –
+    2.1.17 had the sides flush with B2 at the bottom (a wedge fading up from the Floor 7/8 band); v2.1.18 had them flush with the face
+    below (wrong: "it extends PAST the front plate").
+  - B4 (1 3/8", inside face) is one plate from Level C to 3" under Level B, then a 3" strip: square between the stubs, bevelled
+    under each stub at 3" rise to 1" run, to the stub's B3 3/8" (B3 had been taken as B2: ASSUMED, wrong). v2.1.18 cut B4 into pieces
+    whose ends read as splices (RULES 92). The cull covers `:B4` (`site.ts`).
+  - The user will confirm the bevel and the proud sides repeat above Floor 9 (v2.2 onwards, when the bands above are built).
+  - Code: `src/building/upper_wall.ts` (`pB`, `pBc`, `B3T`, `BR`); readings `docs/readings/upper_to_floor9.md` (v2.1.18 / 19).
+- **Tower B's PATH side (v2.1.19 – 20, A-P-87):**
+  - **Area #4's west wall** from the sheet's strings (RULES 94): 8" thick, its east face 4'-8" west of 902's centreline (its centre
+    xA −51.167; 2" west of v2.1.9 – 2.1.19); pilasters 1'-4" x 8" on its **west (outer) face** at 8'-0", 9'-0", 8'-0", 9'-0", 8'-0"
+    from the 900 row's centreline to the 1200 row's (42'-0"), taken as the pilasters' centres (ASSUMED: the extension lines run to
+    their middles); the two middle ones are the opening's jambs. Pilasters now stand on their own wall's face (`tw`, not the default).
+  - **The opening** 5'-0" x 7'-0" (the user), centred between the jamb pilasters. v2.1.19 hung a pair of 1 3/4" leaves in it; the
+    user had them removed with all their code (v2.1.20). The door system itself (`src/gen/door.ts`) stays: the lab uses it.
+  - **The buffer at 1202:** a concrete wall base 1'-4" thick on the 1200 row's line, from the Area #4 wall's west face to xA −53.75
+    (its west end scaled), to El 249'-6" (ASSUMED: the walls' concrete top); its top face built (a wall stopping at the concrete's
+    top keeps its top: `capped` in the wall loop).
+  - **1008's base** to El 248'-6" (3'-6"); the "13'-6"" built in v2.1.10 was a misreading. 1001's stays El 249'-0".
+  - Walls take `top` (a wall stopping below the block) and `pier_at` (pilaster stations, in the wall's own coordinate along it).
+- **Covered texels never show (v2.1.20, RULES 93):** the dark blotches between the ties were the slab's texels under the ties
+  (invalid: inside the tie) filled with the darkest light within 3 texels (v2.1.16's rule against leaks under walls), which the
+  hardware bilinear filter spread half a texel into each gap. The material now filters the lightmap by hand over valid texels only
+  (`src/render/materials.ts`: four `textureLoad`s weighted by the texel's alpha = valid; all four covered → the plain filter; the
+  direction texture takes the same weights). It helps wherever a surface meets something standing on it (wall feet, plates, ties).
+  A wall thinner than a texel still blends its two sides' valid texels (both are valid): keep texels finer than the thinnest wall.
+
 ---
 
 ## 7. Queue — the next conversation: v2.2, the framing to Floor 9
@@ -832,15 +866,16 @@ The user's review of v2.1.15 (with A-B-19 rev. 12, Stairs K-6 & K-7).
 v2.1 (the foundations) is closed with v2.1.20 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
 B6 up to Floor 9**: what carries each floor between the columns that already stand. Start it like this:
 
-**Read first:** `PROCESS.md`, this file (§3's light engine and §6ab – 6an for what was built in v2.1), `RULES.md` (the v2.1 rules
-77 – 88 are new), `CHANGES.md` v2.1. The earlier attempt at Tower A's B6 – Floor 1 framing (v2.0.2 – 2.0.8) was removed by the user's
+**Read first:** `PROCESS.md`, this file (§3's light engine and §6ab – 6ap for what was built in v2.1), `RULES.md` (the v2.1 rules
+77 – 94 are new), `CHANGES.md` v2.1. The earlier attempt at Tower A's B6 – Floor 1 framing (v2.0.2 – 2.0.8) was removed by the user's
 call but is in git at `0634a84` (`src/building/tower_a_*.ts`, `framed_floor.ts`, `data/tower_a/`): its builders and the user's
 lessons (RULES 57 – 68) are the starting point; don't copy its numbers without re-reading the sheets.
 
 **What already stands (do not rebuild):** every column of both towers plate by plate to El 418'-11 1/2" (perimeter, core,
 interior; Tower B's core trusses and PATH trusses); the exterior wall below the trees (struts, bracing, spandrels, corners) and
 El 318 – 363; the trees to the Floor 9 splice; the foundations, the B6 slabs (Tower A El 242; Tower B west of the pilaster wall)
-and Tower B's PATH side (floor, tracks, walls to the El 262'-9" slab's underside, the El 250 slab).
+and Tower B's PATH side (floor, tracks, walls to the El 262'-9" slab's underside, the El 250 slab). The Floor 9 band is
+corrected to the user's friend's reading (§6ap): build the bands above Floor 9 the same way unless the user's check says otherwise.
 
 **The work, bottom-up (PROCESS.md: structural only; architecture held until the user says, item 9 of v2.1.15):**
 1. Tower B's track-level ceiling slab (El 264) over the PATH side, and B5 in both towers (Tower A: B5 has no full slab in the tower:
@@ -867,9 +902,12 @@ bridging, the viscoelastic dampers).
 2. **Benchmark:** the user's last is v2.0.35; ask for one on v2.1.15 (the plane groups change the atlas). Pages publishes every push
    (https://mrsquishyman.github.io/ExperienceWTC/); GitHub's deploy sometimes fails on its side: re-dispatch (`gh workflow run
    Pages --ref main`).
-3. **Browser QA** (`python3 qa/run.py`, ~85 min with SwiftShader): last 23/23 on v2.1.11; run it in v2.2's first round.
-4. **To look at with the user:** the lighting at High once settled (v2.1.16's reach masks against leaks: a wall thinner than a texel
-   still lets the bilinear filter blend half a texel); the brace face plates on the PL3 edges; the carried pilaster wall at Track 5;
+3. **Browser QA** (`python3 qa/run.py`, ~85 min with SwiftShader): last 23/23 on v2.1.11; run it in v2.2's first round (the
+   material's hand filter of v2.1.20 is new GPU code: check the benchmark's frame time against v2.1.15's too). Offscreen screenshots
+   now take ~5 min to `ready` and ~6 more to settle the sweep: run them in the background (`nohup`), not under a 10-min tool limit.
+4. **To look at with the user:** the lighting at High once settled (v2.1.20 filters over valid texels only; a wall thinner than a
+   texel still blends its two sides); the track bed between the ties (v2.1.20); Area #4's pilasters (stations taken as centres) and
+   the buffer at 1202's height (ASSUMED); the brace face plates on the PL3 edges; the carried pilaster wall at Track 5;
    the vestibule at K-7 (its 4" walls and the opening are read off A-B-19, ASSUMED thickness); the layer switch on the user's machine.
 5. Engine: the GPU 'no light without a source' check once left 6.5e-7 fc (a batch in flight); GPU runs 6 – 9% above CPU on the
    lab partition (tolerance 10%).

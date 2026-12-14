@@ -312,3 +312,7 @@ Tags:
     only fills the chart, and no fix may rely on its value reaching a visible surface.
 94. **Dimension strings over scaling** (the user, v2.1.20): where a sheet dimensions a wall, its pilasters or an opening, build from
     the strings (and the wall's drawn thickness), not from positions scaled off the registered plan.
+95. **The user's photo of a detail is read literally** (the user, v2.1.19): when he sends a photo or a weld detail with a correction,
+    build what the picture shows and what his words say ("extends past" = stands proud of; a stated slope is built to its numbers);
+    if a re-reading of the sheet disagrees, ask before building the sheet's version. A correction from the user's friend is the
+    user's when he passes it on.

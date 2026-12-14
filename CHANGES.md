@@ -6,10 +6,11 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.16) — the foundations
+## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.20) — the foundations
 
 The second conversation. It built both towers' foundations from the rock up, then Tower B's PATH side (the east half of its footprint,
-raised over the PATH tracks) as far as its floor, tracks and walls.
+raised over the PATH tracks) as far as its floor, tracks and walls; along the way the light engine learned to light many pieces as one
+surface and never to carry light through a solid, and the Floor 9 band was corrected from the user's friend's reading.
 
 ### Where it stands at the end
 
@@ -32,7 +33,12 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   column 248 on its pier is cased, the ballast a darker grey; footings only under columns that reach them (607 / 907 gone).
 - **Light:** coplanar pieces lit as one surface (plane groups share a chart), invalid texels filled from their neighbourhood (no
   black spots), the PATH side's hidden faces culled; the exterior wall's webs run to the columns (both towers).
-- **The player** crouches to 3'-10" and narrows (a 2' x 4' opening passes crouched only; the body a capsule since v2.1.15).
+- **The player** crouches to 3'-10" and narrows (a 2' x 4' opening passes crouched only; the body a capsule since v2.1.15); view
+  bobbing (Graphics) and walking speed (Gameplay) are settings; layers switch in place without a reload.
+- **Floor 9 band** (both towers): the sides stand proud of the sloping face from the band's bottom; B4 one plate with a 3 : 1 bevel
+  under each stub to B3 3/8" (2-AB2-6 weld #10, the user's friend).
+- **Light:** no light through walls (reach masks), and covered texels never reach a visible surface (the lightmap filtered over
+  valid texels only): no blotches at wall feet or between the ties.
 
 ### Added
 
@@ -56,6 +62,13 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
   corners per A-B-8; the pilaster wall's exact knees; the stepped pits by 907 joined; terrain hairline holes closed.
 - Tower A's elevator pit: from a solid block to the foundation wall with the open space round the pit, its floors and openings.
 - The PATH side: no trench by track 3; the piers centred on their columns; the 3 / 4 split's slabs meeting on one line.
+- v2.1.20: dark blotches between the track ties that never went away (covered texels' fill spread by the filter); the Area #4
+  door leaves removed with their code (the opening kept); Area #4's west wall 2" west (its 4'-8" is to the face) with its pilasters
+  moved from the inside to the outer face at the strings' stations.
+- v2.1.19: the Floor 9 band's sides flush with the face below (they stand past it); the bevel too shallow (B3 is 3/8", not B2) and B4
+  cut into pieces that read as splices; 1008's base 13'-6" high (3'-6"); the buffer wall at 1202 and Area #4's pilasters missing.
+- v2.1.18: the Floor 9 band's sides faded up from the Floor 7/8 band (they start abruptly); no bevel on B4 under the stubs.
+- v2.1.17: the curbs cut between the columns (only their run past the end columns was to change).
 - v2.1.16: Tower B's members floating beside the columns with cover plates (stopped at the column's side, 3.7" short of PL3); the
   ramp, upstand stub and hole at Track 5's ends; curbs past the columns between the tracks; the upstand round K-7's corner; K-7's
   walls (A-B-19); light leaking through walls into the crawl space and the pit spaces (v2.1.15's groups); layer toggles reloading
@@ -72,6 +85,10 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
 - Assume Tower B from Tower A where no sheet exists; Book 3's own base tops kept. Bedrock about El 241 – 245.
 - Materials: the slurry wall keeps its deliberate tan, aged look; floors and walls one smooth concrete; sidewalks, raw concrete and encasements one rough concrete; brick, block and
   concrete don't reflect; mind relief and sheen on every new surface.
+- v2.1.20: covered texels never show (RULES 93); build from dimension strings over scaled positions (94); the doors in the PATH
+  side are not wanted (the openings are).
+- v2.1.19: plates whole unless the drawings splice them (92); the user's photo of a detail read literally (95); B3 is 3/8".
+- v2.1.17: walking speed range 50% of the old walk to 80% of the run, default +15%.
 - v2.1.16: light never passes through a solid (RULES 89); members meet the cover plate they butt (90); layers switch in place (91);
   the user may check the bracing sheets himself (listed in HANDOFF §6ao).
 - v2.1.15: surfaces read as one across their pieces, light falls evenly unless blocked, everything solid (RULES 83 – 85); members
@@ -88,12 +105,14 @@ raised over the PATH tracks) as far as its floor, tracks and walls.
 - The PATH side's open items: Stair K-7's stair and the El 250 rooms (held with the architecture), the slab's top over the tracks
   (unconfirmed 245'-10"), the K2 slope's length (SCB-1 not in hand).
 - Rendering: settle by measured variance, a final a-trous pass when settled, caching the light prep; the user's benchmark on
-  v2.1.15. Browser QA last 23/23 on v2.1.11: run it in v2.2's first round.
+  v2.1.15 (and the v2.1.20 hand filter's cost). Browser QA last 23/23 on v2.1.11: run it in v2.2's first round.
+- The user confirms the Floor 9 band's bevel and proud sides repeat above Floor 9.
 
 ### Open assumptions
 
 Rock top El 243; filter stone 6"; the PATH slab and tie sizes, third-rail side and height, pier height (El 249'-6"), the walls'
-concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; Tower B's foundations from Tower A's design; R-75
+concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; Area #4's pilaster stations taken as their centres, the buffer at 1202 to
+El 249'-6" with its west end scaled; Tower B's foundations from Tower A's design; R-75
 (Tower B's rock anchors) and SCB-1 not in hand.
 
 ### Rounds
@@ -114,12 +133,12 @@ concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; 
 | v2.1.12 | 12-13 | The 800 row's wall as the others; scanned block; level coursing |
 | v2.1.13 | 12-13 | Two concretes (smooth, rough), matte, stronger relief |
 | v2.1.14 | 12-13 | The slurry wall's own tan scan restored |
-| v2.1.20 | 12-13 | Lightmap filtered over valid texels (no blotches between the ties); Area #4 doors removed (opening kept); its wall and pilasters from A-P-87's strings, pilasters on the outer face |
-| v2.1.19 | 12-13 | Floor 9 band: sides proud of B2 (past the face below), bevel 3 : 1 to B3 3/8", B4 seamless; Area #4 double doors and pilasters; buffer at 1202; 1008's base |
-| v2.1.18 | 12-13 | Floor 9 band: B2 abrupt (no fading wedge); B4 bevelled 1 : 3 under the stubs (weld #10) |
-| v2.1.17 | 12-13 | Curbs between the tracks unbroken across each set of columns; walking speed setting (default +15%) |
-| v2.1.16 | 12-13 | Face plates on the cover plates' edges (the floating bracing); pilaster wall carried across at Track 5, slope to it; curbs cut back; K-7 and vestibule from A-B-19; no light through walls; view bobbing; layers in place |
 | v2.1.15 | 12-13 | Light as one surface (plane groups), black spots, PATH cull; webs to the columns; block to the slab; 248 cased; ballast; access openings; footings only under columns; the v2.2 handoff |
+| v2.1.16 | 12-13 | Face plates on the cover plates' edges (the floating bracing); pilaster wall carried across at Track 5, slope to it; curbs cut back; K-7 and vestibule from A-B-19; no light through walls; view bobbing; layers in place |
+| v2.1.17 | 12-13 | Curbs between the tracks unbroken across each set of columns; walking speed setting (default +15%) |
+| v2.1.18 | 12-13 | Floor 9 band: B2 abrupt (no fading wedge); B4 bevelled 1 : 3 under the stubs (weld #10) |
+| v2.1.19 | 12-13 | Floor 9 band: sides proud of B2 (past the face below), bevel 3 : 1 to B3 3/8", B4 seamless; Area #4 double doors and pilasters; buffer at 1202; 1008's base |
+| v2.1.20 | 12-13 | Lightmap filtered over valid texels (no blotches between the ties); Area #4 doors removed (opening kept); its wall and pilasters from A-P-87's strings, pilasters on the outer face |
 
 ---
 
