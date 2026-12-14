@@ -165,3 +165,9 @@ full width or depth and which sit between them; Book 1's column types spot-check
   C2, the bevel on the box side) is inside the column box: not built. The corner panels' B4 (mitred to the chamfer) not bevelled yet.
   The user will confirm whether the bevel repeats above Floor 9.
 
+## v2.1.19: the band corrected again (the user, with the photo of detail weld #10)
+- v2.1.18 read "the side plates extend past the front plate" backwards. The sides B1 stand proud of B2 from the band's bottom by the
+  stub's 2 1/2" - B2 (so past the Level C face below, not flush with it), to 7" at the top; B2 slopes from the Level C face to the
+  stub's line as v2.0.23 - 2.1.17 had it. Corner tree columns likewise (7" at the bottom).
+- The bevel is 3" rise to 1" run: B3 is 3/8" (1" thinner than B4's 1 3/8"); v2.0.30 - 2.1.18 had B3 as B2, which made the bevel shallow.
+- B4 is one plate from Level C up to the bevel's foot (3" under Level B), then a 3" strip: square between the stubs, bevelled under them.

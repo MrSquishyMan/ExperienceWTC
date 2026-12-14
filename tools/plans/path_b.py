@@ -129,9 +129,13 @@ walls = [
          cols=['902', '903', '904', '905', '906', '907', '908'], piers=-1, src='A-P-87: the 900 row\'s wall (Area #4 / track 5), through 902 .. 908, angled from 908 to 236'),
     dict(name='1200 row', pts=[[-51.333, 67.583], [10.0, 67.583], [26.083, 65.083], [59.083, 56.583], [80.0, 48.5], [Ru, 40.53]], ext=[R, 40.0],
          cols=['1202', '1203', '1204', '1205', '1206', '1207', '1208'], piers=1, src='A-P-87: the 1200 row\'s wall (Area #4 / tracks 3 and 4), through 1202 .. 1208 to 242'),
-    dict(name='Area #4 west', pts=[[-51.0, 25.913], [-51.0, 67.25]], cols=[], piers=0,
-         doors=[dict(c=45.1, w=3.0, h=7.0, src='A-P-87: the door into Area #4 from the west (its swing drawn), 3\'-0" x 7\'-0" ASSUMED')],
+    # v2.1.19 (the user): a pair of doors, the opening 5'-0" x 7'-0", leaves 1 3/4"; the pilasters A-P-87 draws (four, Area #4's side: two
+    # of them the door's jambs); and the concrete buffer wall base west of 1202 on the 1200 row's line (A-P-87, 3'-5" x 1'-4" scaled)
+    dict(name='Area #4 west', pts=[[-51.0, 25.913], [-51.0, 67.25]], cols=[], piers=-1, pier_at=[33.37, 43.72, 51.35, 60.35],
+         doors=[dict(c=47.54, w=5.0, h=7.0, leaves=2, src='A-P-87 / the user: the double doors into Area #4 from the west between the jamb pilasters, opening 5\'-0" x 7\'-0", leaves 1 3/4" (the user), swinging into Area #4')],
          src='A-P-87: Area #4\'s west wall, 4\'-8" west of 902\'s centre'),
+    dict(name='Buffer at 1202', pts=[[-53.75, 67.583], [-51.333, 67.583]], t=16 / 12, top=249.5, cols=[], piers=0,
+         src='A-P-87: the concrete buffer wall base west of 1202 on the 1200 row\'s line (the user), 3\'-5" x 1\'-4" scaled; to the walls\' concrete top El 249\'-6" ASSUMED'),
     dict(name='El 250 area', pts=[[-61.633, 85.97], [10.0, 93.92], [26.083, 94.083], [59.04, 90.68], [73.98, 87.68], [89.27, 82.77], [100.77, 79.17], [Ru, 78.75]], ext=[R, 78.27],
          cols=['1405', '1406', '1407'], piers=0, src='A-P-87: the El 250 area\'s concrete block wall ("Conc. bl. wall continues below El 250\'-0"", acoustical spray on its track side), from the corner by 1301 through 1405 .. 1407 to the 200 row'),
     dict(name='El 250 area west', pts=[[-61.3, 86.34], [-61.3, Ru]], ext=[-61.3, R], cols=[], piers=0,
@@ -170,7 +174,7 @@ out = dict(
               src='A-B-19 rev. 12: the vestibule (El 245\'-0") in the corner past 359 / 401; the grade beam\'s upstand ends at the last columns (the user)'),
     nic=dict(top=253.0, ledge_t=0.5, ledge_w=14 / 12,
              src='A-P-87: along the 800 row "Conc. bl. wall (N.I.C.)" and "Conc. ledge at El 253\'-0"": 8" block on the pilaster wall (El 246\'-6") to the ledge, the ledge 6" x 1\'-2" beyond the wall\'s face toward track 5 (ASSUMED from the scale); the FE 50 pit\'s wall (to El 253) takes its place along the pit'),
-    cases=dict(fp=3 / 12, base=6 / 12, bases={'1001': 249.0, '1008': 258.5},
+    cases=dict(fp=3 / 12, base=6 / 12, bases={'1001': 249.0, '1008': 248.5},   # (v2.1.19, the user: 1008's was far too tall: "(13'-6")" read for 3'-6")
                src='A-B-8 concrete base details A / B / C: 3" block fireproofing round the columns, on concrete bases where noted: 1001 "top of conc. base El (4\'-0")", 1008 "(13\'-6")" (in relation to the finish floor, El 245); 6" round the steel ASSUMED; to the slab\'s underside El 262\'-9"'),
     slab250=dict(top=250.0, t=8 / 12, src='A-B-9 / A-P-87: the PATH platform level\'s slab over the crawl space, top El 250\'-0" ("Unassigned space top of slab El 250\'-0"", "Corridor top of slab 250\'-0""); 8" ASSUMED; its edge the El 250 area\'s walls, out to the perimeter column lines'),
 )

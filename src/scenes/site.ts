@@ -5,6 +5,7 @@
 //          its outline is the slurry wall's inside, from the user's site plan 242.dxf (src/building/slurry_wall.ts).
 //   rock:  the user (v2.1): the Manhattan schist begins at roughly El 241 - 245; top ASSUMED El 243 (no rock profile on the sheets:
 //          R-72 note 1c, sound rock set in the field).  Tower A is cut to El 239 with its footings' pits (src/building/foundations.ts).
+import type { Door } from '../gen/door';
 import { World } from '../world/world';
 import { Terrain } from '../world/terrain';
 import { makeSky } from '../world/sky';
@@ -17,7 +18,7 @@ import { buildTowerBPerimeter } from '../building/tower_b_columns';
 import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
 import { buildTowerBCore } from '../building/tower_b_core';
 import { buildUpperWall } from '../building/upper_wall';
-import { buildFoundations, buildFoundationsArch, buildPathFloor } from '../building/foundations';
+import { buildFoundations, buildFoundationsArch, buildPathFloor, PATH_DOORS } from '../building/foundations';
 import { layerOf, type Layer } from '../world/layers';
 import tb from '../../data/tower_b/columns.json';
 
@@ -30,7 +31,7 @@ export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
 export const SITE_EXTENT = { min: [-700, -700] as [number, number], max: [1100, 1100] as [number, number] };
 export function gradeEl(x: number): number { return 307 + Math.max(0, Math.min(1, (x + 300) / 1100)) * 16; }
 
-export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
+export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; report: BuildReport; layers: Set<Layer>; doors: Door[] } {
   const w = new World('Site');
   // v2.1.2: a hidden layer is not built at all (not drawn, not traced, not walked on: the light and the body follow the menu's
   // layers); `layers` tells which layers the site has, built or not
@@ -70,10 +71,10 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   // (v2.1.5: the foundations without the columns' closed boxes: a box's cavity reaching down past its plate hid the grout's sides at
   // the corner columns 159 / 259)
   const cull = cullHidden(w, s => s.tag.startsWith('col:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
-  const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:'));
+  const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:') || s.tag.endsWith(':B4'));
   report.notes.push(`Towers A and B columns, trusses and foundations: ${cull.hidden + cullF.hidden} of ${cull.tested + cullF.tested} faces hidden (covered or inside a closed box)`);
   w.sky = makeSky();
   w.exposure = 0.002;
   w.spawn = { p: [-85, yOf(opts.hide?.has('architectural') ? 241.5 : 242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
-  return { world: w, report, layers };
+  return { world: w, report, layers, doors: PATH_DOORS };
 }

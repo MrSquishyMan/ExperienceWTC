@@ -306,4 +306,5 @@ Tags:
 91. **Layers switch in place** (the user, v2.1.16): showing or hiding a layer never rebuilds the level or recompiles shaders; every
     layer is built, a hidden one is switched off for drawing, collision and light. The hidden-face cull counts only structural
     solids or the face's own layer as covering it.
-
+92. **A plate is whole unless the drawings splice it** (the user, v2.1.19): a member drawn as one plate is built as one solid (or
+    one plate and the detail at its edge); never cut it into pieces whose ends show as splices to fit a detail.

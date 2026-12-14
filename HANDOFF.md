@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.1.18 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
+**Last version:** v2.1.19 (2026-12-13; conversation v2.1 — the foundations: closed)  ·  **Next:** conversation v2.2, the framing of both towers up to Floor 9 (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -829,7 +829,7 @@ The user's review of v2.1.15 (with A-B-19 rev. 12, Stairs K-6 & K-7).
 
 ## 7. Queue — the next conversation: v2.2, the framing to Floor 9
 
-v2.1 (the foundations) is closed with v2.1.18 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
+v2.1 (the foundations) is closed with v2.1.19 and summarized in `CHANGES.md`. **v2.2 builds the floor framing of both towers from
 B6 up to Floor 9**: what carries each floor between the columns that already stand. Start it like this:
 
 **Read first:** `PROCESS.md`, this file (§3's light engine and §6ab – 6an for what was built in v2.1), `RULES.md` (the v2.1 rules
@@ -970,3 +970,4 @@ bridging, the viscoelastic dampers).
 - **v2.1.16 (2026-12-13):** the user's review of v2.1.15 (§6ao): Tower B's face plates stop on the cover plates' (PL3) edges, not the columns' sides (the floating bracing); the pilaster wall carried across the grade beam at Track 5's ends, the slope ending on it, the ballast to it; curbs between the tracks cut back to the columns; the SE corner open; Stair K-7 and its vestibule from A-B-19; no light through walls (reach masks, darker-side fill); view bobbing; layers switched in place (no reload). Offline 20/20, missing-face scan 24.
 - **v2.1.17 (2026-12-13):** the curbs between the tracks unbroken from the first column of each set to the last (cut back only past the end columns: the user); Options > Gameplay 'Walking speed' 2.3 - 8.8 ft/s (half the old walk to 80% of the run), default 5.3 (the old 4.6 + 15%). Offline 20/20.
 - **v2.1.18 (2026-12-13):** the Floor 9 band (the user's friend; 2-AB2-4, 2-AB2-6 weld details #10 / #11): B2 at the stub's line from the band's bottom (the sides proud at once, no fading wedge), typical and corner tree columns; B4's inside face bevelled 1 : 3 to the stub's B3 under each stub (weld #10). `docs/readings/upper_to_floor9.md`. Whether the bevel repeats above Floor 9: the user will confirm. Offline 20/20.
+- **v2.1.19 (2026-12-13):** the user's review of v2.1.16 - 2.1.18. Floor 9 band: the sides B1 stand proud of B2 by the stub's 2 1/2" - B2 from the band's bottom, so past the Level C face below (v2.1.18 had them flush with it); B2 slopes back as before; B4's bevel is 3" rise to 1" run, to the stub's B3 now 3/8" (was taken as B2); B4 one plate up to the bevel's foot (v2.1.18 cut it into pieces that read as splices). PATH (A-B-19): Area #4's west wall carries pilasters at the drawn stations and a pair of hollow metal doors 5'-0" x 7'-0", 1 3/4" leaves (they open); the concrete buffer wall at column 1202 (to El 249'-6"); 1008's base to El 248'-6" (3'-6"; 13'-6" was misread). Offline 20/20.

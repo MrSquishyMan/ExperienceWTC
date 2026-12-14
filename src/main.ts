@@ -158,7 +158,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   lap(!texNow ? 'textures (kept)' : app.lib.hits ? `textures (${app.lib.hits} cached)` : 'textures'); say(0.55, `building the world: ${name}`);
   await new Promise(r => setTimeout(r, 0));
   let world: World; let doors: Door[] = [];
-  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite({ hide: new Set() }); /* v2.1.16: every layer built; a hidden one is switched off in place */ world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report)); }
+  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite({ hide: new Set() }); /* v2.1.16: every layer built; a hidden one is switched off in place */ world = S.world; doors = S.doors; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report)); }
   app.world = world; app.doors = doors; app.sceneName = name; lap('world');
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));
