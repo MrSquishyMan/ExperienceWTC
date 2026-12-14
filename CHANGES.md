@@ -114,6 +114,7 @@ concrete top (El 249'-6"), door and access-opening sizes, the El 250 slab's 8"; 
 | v2.1.12 | 12-13 | The 800 row's wall as the others; scanned block; level coursing |
 | v2.1.13 | 12-13 | Two concretes (smooth, rough), matte, stronger relief |
 | v2.1.14 | 12-13 | The slurry wall's own tan scan restored |
+| v2.1.20 | 12-13 | Lightmap filtered over valid texels (no blotches between the ties); Area #4 doors removed (opening kept); its wall and pilasters from A-P-87's strings, pilasters on the outer face |
 | v2.1.19 | 12-13 | Floor 9 band: sides proud of B2 (past the face below), bevel 3 : 1 to B3 3/8", B4 seamless; Area #4 double doors and pilasters; buffer at 1202; 1008's base |
 | v2.1.18 | 12-13 | Floor 9 band: B2 abrupt (no fading wedge); B4 bevelled 1 : 3 under the stubs (weld #10) |
 | v2.1.17 | 12-13 | Curbs between the tracks unbroken across each set of columns; walking speed setting (default +15%) |

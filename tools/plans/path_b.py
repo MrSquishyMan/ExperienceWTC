@@ -87,8 +87,8 @@ tracks = [
 
 # ---------------------------------------------------------------- the floor's areas (polygons, wall centrelines)
 I = R - H
-area4 = [[-51.0, 25.58], [66.083, 25.58], *W((4480, 1490), (4650, 1520)), [R - 1.583, 20.35],
-         [R - 1.583, 40.53], [80.0, 48.5], [59.083, 56.583], [26.083, 65.083], [10.0, 67.583], [-51.0, 67.583]]
+area4 = [[-51.167, 25.58], [66.083, 25.58], *W((4480, 1490), (4650, 1520)), [R - 1.583, 20.35],
+         [R - 1.583, 40.53], [80.0, 48.5], [59.083, 56.583], [26.083, 65.083], [10.0, 67.583], [-51.167, 67.583]]
 crawl = [*W((2512, 1625)), [10.0, 93.92], [26.083, 94.083], *W((3912, 2174), (4100, 2200), (4300, 2205), (4450, 2210)),
          [R - 1.583, 78.7], [R - 1.583, R - 1.583], [-61.0, R - 1.583], [-61.0, 86.2]]
 # v2.1.16: Stair K-7 and its vestibule from A-B-19 rev. 12 (the user's sheet; plan at El 245'-0"), registered on 354 / 357 / 359 and
@@ -125,16 +125,19 @@ for p in piers:
 # A-K-21 note: "masonry piers where not dimensioned shall be equally spaced between structural columns").
 Ru = R - 1.583
 walls = [
-    dict(name='900 row', pts=[[-51.333, 25.58], [66.083, 25.58], [83.981, 23.569], [97.66, 21.35], [Ru, 20.33]], ext=[R, 19.92],
+    dict(name='900 row', pts=[[-51.5, 25.58], [66.083, 25.58], [83.981, 23.569], [97.66, 21.35], [Ru, 20.33]], ext=[R, 19.92],
          cols=['902', '903', '904', '905', '906', '907', '908'], piers=-1, src='A-P-87: the 900 row\'s wall (Area #4 / track 5), through 902 .. 908, angled from 908 to 236'),
-    dict(name='1200 row', pts=[[-51.333, 67.583], [10.0, 67.583], [26.083, 65.083], [59.083, 56.583], [80.0, 48.5], [Ru, 40.53]], ext=[R, 40.0],
+    dict(name='1200 row', pts=[[-51.5, 67.583], [10.0, 67.583], [26.083, 65.083], [59.083, 56.583], [80.0, 48.5], [Ru, 40.53]], ext=[R, 40.0],
          cols=['1202', '1203', '1204', '1205', '1206', '1207', '1208'], piers=1, src='A-P-87: the 1200 row\'s wall (Area #4 / tracks 3 and 4), through 1202 .. 1208 to 242'),
-    # v2.1.19 (the user): a pair of doors, the opening 5'-0" x 7'-0", leaves 1 3/4"; the pilasters A-P-87 draws (four, Area #4's side: two
-    # of them the door's jambs); and the concrete buffer wall base west of 1202 on the 1200 row's line (A-P-87, 3'-5" x 1'-4" scaled)
-    dict(name='Area #4 west', pts=[[-51.0, 25.913], [-51.0, 67.25]], cols=[], piers=-1, pier_at=[33.37, 43.72, 51.35, 60.35],
-         doors=[dict(c=47.54, w=5.0, h=7.0, leaves=2, src='A-P-87 / the user: the double doors into Area #4 from the west between the jamb pilasters, opening 5\'-0" x 7\'-0", leaves 1 3/4" (the user), swinging into Area #4')],
-         src='A-P-87: Area #4\'s west wall, 4\'-8" west of 902\'s centre'),
-    dict(name='Buffer at 1202', pts=[[-53.75, 67.583], [-51.333, 67.583]], t=16 / 12, top=249.5, cols=[], piers=0,
+    # v2.1.20 (the user): no door leaves, the opening only; the pilasters on the wall's outer (west) face.  A-P-87's strings: 902's
+    # centreline 4'-8" to the wall's east face, the wall 8" (its centre 5'-0" west of 902: v2.1.9 - 2.1.19 had 4'-10"); along it, the
+    # 900 row's centreline 8'-0", 9'-0", 8'-0", 9'-0", 8'-0" to the 1200 row's (42'-0") to the pilasters' centres, the two middle ones
+    # the opening's jambs (the opening centred between them, 5'-0" x 7'-0": the user).  The concrete buffer wall base west of 1202 on the
+    # 1200 row's line, from the wall's west face (A-P-87, 1'-4" thick, its west end scaled)
+    dict(name='Area #4 west', pts=[[-51.167, 25.917], [-51.167, 67.25]], cols=[], piers=1, pier_at=[33.583, 42.583, 50.583, 59.583],
+         doors=[dict(c=46.583, w=5.0, h=7.0, src='A-P-87 / the user: the opening into Area #4 from the west between the jamb pilasters, 5\'-0" x 7\'-0" (the user), centred between them')],
+         src='A-P-87: Area #4\'s west wall, 8", its east face 4\'-8" west of 902\'s centreline; pilasters on its west face at the string\'s stations'),
+    dict(name='Buffer at 1202', pts=[[-53.75, 67.583], [-51.5, 67.583]], t=16 / 12, top=249.5, cols=[], piers=0,
          src='A-P-87: the concrete buffer wall base west of 1202 on the 1200 row\'s line (the user), 3\'-5" x 1\'-4" scaled; to the walls\' concrete top El 249\'-6" ASSUMED'),
     dict(name='El 250 area', pts=[[-61.633, 85.97], [10.0, 93.92], [26.083, 94.083], [59.04, 90.68], [73.98, 87.68], [89.27, 82.77], [100.77, 79.17], [Ru, 78.75]], ext=[R, 78.27],
          cols=['1405', '1406', '1407'], piers=0, src='A-P-87: the El 250 area\'s concrete block wall ("Conc. bl. wall continues below El 250\'-0"", acoustical spray on its track side), from the corner by 1301 through 1405 .. 1407 to the 200 row'),

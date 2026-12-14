@@ -13,7 +13,6 @@
 // east-west (x) over L4 in z; the base plate on top; the plate's top at El 241'-0" (SA-1, typical grillage detail).  American
 // Standard I beams have their flanges' inside faces sloped 16 2/3 %: built exactly (each flange half one cut plate), fillets in 8
 // strips like the columns' (k - the flange's thickness at the web).
-import { swingDoor, type Door } from '../gen/door';
 import { yOf } from '../core/units';
 import { FACE, solidAABB, type World } from '../world/world';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
@@ -1034,7 +1033,7 @@ interface PathFloor {
   tracks: { id: string; pts: number[][]; third: number; branch_of?: string; src: string }[];
   zones: { name: string; kind: string; poly: number[][]; src: string }[];
   piers: { col: string; poly: number[][]; src: string }[];
-  walls: { name: string; pts: number[][]; ext?: number[]; t?: number; top?: number; pier_at?: number[]; cols: string[]; piers: number; doors?: { c: number; w: number; h: number; leaves?: number; src: string }[]; src: string }[];
+  walls: { name: string; pts: number[][]; ext?: number[]; t?: number; top?: number; pier_at?: number[]; cols: string[]; piers: number; doors?: { c: number; w: number; h: number; src: string }[]; src: string }[];
   /** v2.1.16: the vestibule in the corner by Stair K-7 (A-B-19): its floor beyond the upstand's face, where the upstand gives way */
   vest?: { floor: number[][]; clear: number[][]; src: string };
   wall: { t: number; conc_top: number; block_top: number; top: number; pier_w: number; pier_d: number; pier_sp: number; fp: number; base: number; src: string; src_col: string };
@@ -1115,8 +1114,6 @@ function wallEnd(sd: number): { n: P2; c0: number; t: number; zE: (x: number) =>
 const eastOfEnd = (W: NonNullable<ReturnType<typeof wallEnd>>): [P2, number] => [[-W.n[0], -W.n[1]], -W.c0];
 const westOfEnd = (W: NonNullable<ReturnType<typeof wallEnd>>): [P2, number] => [W.n, W.c0 - W.t / Math.hypot(W.n[0], W.n[1])];
 
-/** v2.1.19: the PATH side's door leaves (the site's usable doors) */
-export let PATH_DOORS: Door[] = [];
 
 let CORRIDORS: R4[] | null = null;
 function pathCorridors(): R4[] {
@@ -1263,7 +1260,6 @@ export function buildPathFloor(w0: World): { notes: string[] } {
   });
   // (v2.1.15, the user: once the wall turns to block it stays block to the slab's underside: no concrete cap)
   const layersAll = (e0: number): [number, number, string][] => [[e0, WL.conc_top, 'concrete'], [WL.conc_top, WL.top, 'cmu']];
-  PATH_DOORS = [];
   for (const wd of F.walls) {
     const tw = wd.t ?? WL.t;
     // (v2.1.19: a wall may stop lower: the buffer at 1202, concrete only)
@@ -1285,17 +1281,6 @@ export function buildPathFloor(w0: World): { notes: string[] } {
           if (e0 < d0) wallPieces.push({ poly: q, e0, e1: Math.min(e1, d0), what: m, name: `${wd.name}, under the opening (${d.src})` });
           if (e1 > d1) wallPieces.push({ poly: q, e0: Math.max(e0, d1), e1, what: m, name: `${wd.name}, over the opening (${d.src})` });
         }
-      }
-    }
-    // v2.1.19 (the user): door leaves, 1 3/4" hollow metal, hinged at the jambs, swinging to the wall's +x side (Area #4's), closed; E opens
-    for (const d of doors) if (d.leaves && P.length === 2) {
-      const xA = P[0][0], z0 = d.c - d.w / 2, z1 = d.c + d.w / 2, n = d.leaves, lw = d.w / n - 1 / 96, th = 1.75 / 12;
-      const [CXw, CZw] = colsB.centre as [number, number], W = (x: number, z: number): V3 => [CXw + z, yOf(FT), CZw - x];   // the frame turned a quarter
-      for (let k = 0; k < n; k++) {
-        const left = k === 0, hz = left ? z0 + 1 / 192 : z1 - 1 / 192;
-        // world: the wall's z runs along world +x, its +x side is world -z; a leaf from its hinge toward the latch, opening to world -z
-        PATH_DOORS.push(swingDoor(w0, { hinge: W(xA, hz), closedYaw: left ? Math.PI / 2 : -Math.PI / 2, swing: left ? 1 : -1, width: lw, height: d.h - 0.5 / 12 - 1 / 96,
-          thick: th, undercut: 0.5 / 12, mat: 'hm_door', src: `${F.source}: ${wd.name}: ${d.src}`, label: `${wd.name} door ${k + 1}` }));
       }
     }
     // over the grade beam's upstand (El 246) on to the perimeter column line
@@ -1321,7 +1306,7 @@ export function buildPathFloor(w0: World): { notes: string[] } {
           const a = P[i], b = P[i + 1], ln = sAt[i + 1] - sAt[i], f = (s0 - sAt[i]) / ln, T: P2 = [(b[0] - a[0]) / ln, (b[1] - a[1]) / ln], N: P2 = [-T[1], T[0]];
           const c: P2 = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], sd = wd.piers, hw = WL.pier_w / 2;
           const at = (u: number, v: number): P2 => [c[0] + T[0] * u + N[0] * v * sd, c[1] + T[1] * u + N[1] * v * sd];
-          const q: P2[] = sd > 0 ? [at(-hw, WL.t / 2), at(hw, WL.t / 2), at(hw, WL.t / 2 + WL.pier_d), at(-hw, WL.t / 2 + WL.pier_d)] : [at(-hw, WL.t / 2 + WL.pier_d), at(hw, WL.t / 2 + WL.pier_d), at(hw, WL.t / 2), at(-hw, WL.t / 2)];
+          const q: P2[] = sd > 0 ? [at(-hw, tw / 2), at(hw, tw / 2), at(hw, tw / 2 + WL.pier_d), at(-hw, tw / 2 + WL.pier_d)] : [at(-hw, tw / 2 + WL.pier_d), at(hw, tw / 2 + WL.pier_d), at(hw, tw / 2), at(-hw, tw / 2)];   // (v2.1.20: on the wall's own face, its thickness tw)
           wallFoot.push(q);
           for (const [e0, e1, m] of layers(ST)) wallPieces.push({ poly: q, e0, e1, what: m, name: `${wd.name}, a pier (pilaster) 1'-4" x 8"` });
         }

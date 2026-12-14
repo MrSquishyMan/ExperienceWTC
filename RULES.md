@@ -308,3 +308,7 @@ Tags:
     solids or the face's own layer as covering it.
 92. **A plate is whole unless the drawings splice it** (the user, v2.1.19): a member drawn as one plate is built as one solid (or
     one plate and the detail at its edge); never cut it into pieces whose ends show as splices to fit a detail.
+93. **Covered texels never show** (v2.1.20): the drawn lightmap is filtered over valid texels only; a texel inside what covers it
+    only fills the chart, and no fix may rely on its value reaching a visible surface.
+94. **Dimension strings over scaling** (the user, v2.1.20): where a sheet dimensions a wall, its pilasters or an opening, build from
+    the strings (and the wall's drawn thickness), not from positions scaled off the registered plan.

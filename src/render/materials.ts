@@ -8,7 +8,7 @@
 //   all × exposure.  Emissive faces (lamp lenses) show their own luminance, the same luminance the tracer emits from them.
 //   A world-space variation map breaks up the tiling of every texture (tone and roughness, over tens of feet).
 import * as THREE from 'three/webgpu';
-import { fwidth, smoothstep, floor, mod, texture, uv, attribute, vec3, vec4, float, uniform, Fn, mix, clamp, max, min, dot, normalize, modelWorldMatrix, equirectUV, positionWorldDirection, cameraPosition, positionWorld, pow, sub, abs, reflect, sqrt, exp2, cameraViewMatrix, vec2 } from 'three/tsl';
+import { fwidth, smoothstep, floor, mod, texture, uv, attribute, vec3, vec4, float, uniform, Fn, mix, clamp, max, min, dot, normalize, modelWorldMatrix, equirectUV, positionWorldDirection, cameraPosition, positionWorld, pow, sub, abs, reflect, sqrt, exp2, cameraViewMatrix, vec2, ivec2, int, textureLoad, textureSize } from 'three/tsl';
 import type { V3 } from '../core/math';
 import { macroTex, type TexOut } from './texgen';
 import { texGet, texPut, texKey } from './tex_cache';
@@ -129,8 +129,18 @@ export class MaterialLib {
     m.normalNode = normalize(cameraViewMatrix.mul(vec4(Nm, 0)).xyz);
     // the traced light
     m.emissiveNode = Fn(() => {
-      const E = texture(L, uv(1)).rgb;
-      const Dd = texture(D, uv(1));
+      // v2.1.20: the lightmap's bilinear filter by hand, over its valid texels only (alpha: 1 valid, 0 inside what covers it), so a
+      // covered texel's filled value never shows beside what covers it (the dark blotches between the ties: their texels under the ties
+      // took the darkest light within 3 texels and the filter spread it half a texel into each gap); all four covered: the plain filter
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const sz = vec2(textureSize(texture(L), int(0)) as any), pp = uv(1).mul(sz).sub(0.5), p0 = floor(pp), fr = pp.sub(p0);
+      const hi = ivec2(sz.sub(1)), at = (dx: number, dy: number) => (clamp as any)(ivec2(p0).add(ivec2(dx, dy)), ivec2(0, 0), hi);   // eslint-disable-line @typescript-eslint/no-explicit-any
+      const l00 = textureLoad(L, at(0, 0)), l10 = textureLoad(L, at(1, 0)), l01 = textureLoad(L, at(0, 1)), l11 = textureLoad(L, at(1, 1));
+      const w00 = sub(1, fr.x).mul(sub(1, fr.y)).mul(l00.a), w10 = fr.x.mul(sub(1, fr.y)).mul(l10.a);
+      const w01 = sub(1, fr.x).mul(fr.y).mul(l01.a), w11 = fr.x.mul(fr.y).mul(l11.a), wS = w00.add(w10).add(w01).add(w11);
+      const any = wS.greaterThan(1e-4);
+      const E = any.select(l00.rgb.mul(w00).add(l10.rgb.mul(w10)).add(l01.rgb.mul(w01)).add(l11.rgb.mul(w11)).div(max(wS, 1e-4)), texture(L, uv(1)).rgb);
+      const Dd = any.select(textureLoad(D, at(0, 0)).mul(w00).add(textureLoad(D, at(1, 0)).mul(w10)).add(textureLoad(D, at(0, 1)).mul(w01)).add(textureLoad(D, at(1, 1)).mul(w11)).div(max(wS, 1e-4)), texture(D, uv(1)));
       const dir = normalize(Dd.xyz.mul(2).sub(1));
       const resp = clamp(max(dot(Nm, dir), 0).div(max(dot(Ng, dir), 0.3)), 0, 1.8);
       const diffuse = alb.mul(E).mul(mix(float(1), resp, Dd.w)).mul(ao).mul(1 / Math.PI);
