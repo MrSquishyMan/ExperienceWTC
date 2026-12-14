@@ -64,6 +64,15 @@ They are filed in `refs/v215/`, outside the repo. The data is built by `tools/pl
   - **Transcription:** the full table is in `tools/plans/b6_columns.py`, read by eye from the scans (`refs/v215/a1q*.png`, `c_a1x-052.png`). Every "274 242" row checks against the B6 plan.
   - **Fy:** 36 for all of these pieces.
 - **3-AB2-22 (typical splice location):** 3'-0" above the reference floor, so El 277 above floor 274 and El 313 above Floor 1. Exception: 4" for columns 701, 708, 801 and 807 at floor 77.
+- **Core splice details** (Drawing Book 3, the user's scans, v2.2.4): every core splice at El 277 is a welded butt splice, finished to
+  bear: the upper piece's plates bevelled and groove-welded all round outside (weld #1), no splice plates or bolts on the sheets.
+  - 3-AB2-10, detail 301: weld #1 301A full penetration, B 5/8, C 11/16, D 3/4, E 13/16, F 7/8, G 15/16, H 1, J 1 1/16, K 1 1/8,
+    L 1 3/16, M 1 3/8; section K-K: D < 28" all four outer plates prepared, D >= 28" the PL2s (the long faces) only.
+  - 3-AB2-15, details 401 (A 1 1/16, B 1 3/16; type 400 on 400) and 402 (A 1 1/16, B 1 3/16, C / D 1 3/8; type 300 on 400, with a
+    1 1/2" plate 4'-0" inside, 3" and 6'-0" for 402D).  3-AB2-19: 501A / 502A, 1 3/16.  3-AB2-11 .. 14 (302 - 304), 2 .. 9 (100 / 200
+    types and 101 - 104, 202, 213 - 216A), 16 - 17 (403 - 405) are the other families (not used at El 277 in Tower A).
+  - Built: the weld's face, its size high from the splice line, 1/16" proud, on the faces the section prepares (36 columns at El 277).
+    The core schedule names no detail for the splices above Floor 1 (data/upper.json): none built there yet.
 - **3-A2-23 (reference floors):** floor 242 is El 242.00, 274 is El 274.00, and floor 1 is El 310.00.
 - **3-AB2-18 (type 567, used for 501, 508, 1001 and 1008):**
   - PL2 (t2) on both long sides, the full depth D.

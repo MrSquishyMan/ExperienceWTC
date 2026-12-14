@@ -156,8 +156,9 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
       if (n[0] * (r.a[0] + r.b[0]) + n[1] * (r.a[1] + r.b[1]) < 0) n = [-n[0], -n[1]];
       return { r, u, n };
     });
+    // 6-AB2-25 sections P02A - D: the web 3" off the column face, the toes out to the plaza side (v2.2.4; v2.2.1 had it turned round)
     const off = C.gap + C.bf, layers: [number, number, number, number, string][] = [   // [o0, o1 (offsets out from the face line), e0, e1, part]
-      [off - C.tw, off, C.top - C.d, C.top, 'web'], [C.gap, off - C.tw, C.top - C.tf, C.top, 'tf'], [C.gap, off - C.tw, C.top - C.d, C.top - C.d + C.tf, 'bf']];
+      [C.gap, C.gap + C.tw, C.top - C.d, C.top, 'web'], [C.gap + C.tw, off, C.top - C.tf, C.top, 'tf'], [C.gap + C.tw, off, C.top - C.d, C.top - C.d + C.tf, 'bf']];
     const meet = (g1: typeof geo[number], g2: typeof geo[number], P: [number, number], o: number): [number, number] => {
       // P + n1 o + u1 t = P + n2 o + u2 s  ->  u1 t - u2 s = (n2 - n1) o
       const rx = (g2.n[0] - g1.n[0]) * o, rz = (g2.n[1] - g1.n[1]) * o, det = g1.u[0] * -g2.u[1] - (-g2.u[0]) * g1.u[1];
@@ -206,6 +207,14 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
         const [lg1, fc] = parts(off);
         box(w, lg1[0], lg1[1], lg1[2], lg1[3], lg1[4], lg1[5], MAT, src + (off ? `; on the brace's face plate here (${(off * 12).toFixed(2)}" out)` : ''), `str:${lv}:chan:angle:${g.col}:leg`);
         box(w, fc[0], fc[1], fc[2], fc[3], fc[4], fc[5], MAT, src + (off ? `; on the brace's face plate here (${(off * 12).toFixed(2)}" out)` : ''), `str:${lv}:chan:angle:${g.col}:face`);
+        // 2 - 3/4" bolts through the long leg and the channel's flange (plan P02A: side by side along the wall), mid flange
+        const ob = face + C.gap + C.tw + (C.bf - C.tw) / 2;
+        // at the chain's open ends (359, 201) the channel starts on the column's centre line: both bolts on its side of it
+        for (const da of (g.col === '359' || g.col === '201') ? [1.5 * IN, 4.5 * IN] : [-1.5 * IN, 1.5 * IN]) {
+          const [bx, bz] = g.wall === 300 ? [g.x + da, ob] : [ob, g.z + da];
+          const c0 = dir > 0 ? e + t : e - t, c1 = dir > 0 ? e - C.tf : e + C.tf;
+          bolt(w, { ax: 1, p: [bx, bz], c0, c1, d: 0.75, flat: g.wall === 300 ? 'z' : 'x', g: '', src: `${src}: 3/4" A325 through the angle's leg and the channel's flange` }, MAT, `str:${lv}:chan:bolt`);
+        }
       }
       void u; void n;
     }

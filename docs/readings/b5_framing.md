@@ -89,7 +89,7 @@ hang from the SA-4 framing and come with it (B4); until then 5355 / 5359 hang on
 ## The 10C15.3 outside walls 300 / 200
 
 SA-3 "10[15.3 (+11'-0")" in the bays of walls 300 and 200 and across the SE corner.  6-AB2-25 (P02A - E): the channel "by others" on the
-plaza side of the columns, top El 253'-0", its toes 3" off the column's face, L8 x 4 x 7/16 top and bottom (P02B at the corners: L7 x 4
+plaza side of the columns, top El 253'-0", its web 3" off the column's face and the toes out to the plaza (v2.2.4; v2.2.1-3 had it turned round), L8 x 4 x 7/16 top and bottom (P02B at the corners: L7 x 4
 x 3/8, shim, slotted holes; P02C adds an L4 x 3 x 3/8 x 1'-0"), 2 - 3/4" bolts each flange.  Built as 20-ft pieces spliced on every
 second column (the labels stand once in two bays: ASSUMED), mitred round the SE corner.  Where a brace's face plate crosses a column at
 the angles' height the angles stand on it (the generator tests what stands).

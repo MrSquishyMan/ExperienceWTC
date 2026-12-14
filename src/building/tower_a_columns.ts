@@ -141,8 +141,15 @@ function allPieces(c: CoreSet['cols'][number], tower: string): CPiece[] {
   if (last && last.row === '3') { last.el1 = 347; return [...own, ...up.filter(p => p.row !== '31')]; }
   return [...own, ...up];
 }
+/** core splices' weld #1 (inches): 3-AB2-10 (301), 3-AB2-15 (401 / 402), 3-AB2-19 (501A / 502A); 301A is full penetration (its
+ *  face taken 1") */
+const SPLICE_WELD: Record<string, number> = { '301A': 1, '301B': 5 / 8, '301C': 11 / 16, '301D': 3 / 4, '301E': 13 / 16, '301F': 7 / 8, '301G': 15 / 16,
+  '301H': 1, '301J': 17 / 16, '301K': 9 / 8, '301L': 19 / 16, '301M': 11 / 8, '401A': 17 / 16, '401B': 19 / 16, '402A': 17 / 16, '402B': 19 / 16,
+  '402C': 11 / 8, '402D': 11 / 8, '501A': 19 / 16, '502A': 19 / 16 };
+const fmtWeld = (v: number) => { const n = Math.round(v * 16), whole = Math.floor(n / 16), r = n % 16; if (!r) return `${whole}"`; let a = r, b = 16; while (a % 2 === 0) { a /= 2; b /= 2; } return `${whole ? whole + ' ' : ''}${a}/${b}"`; };
 export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: string[]; cavities: Cavity[] } {
   const cavities: Cavity[] = [], Y = yOf, sw = set.swap;
+  let welds = 0;
   for (const c0 of set.cols) {
     const c = { ...c0, pieces: allPieces(c0, set.tower) };
     const tag = `${set.tag}:${c.id}`;
@@ -189,6 +196,20 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
           plate(w, B(-w1 / 2, -d, w1 / 2, -d + 1.5, e1 - IN, e1), `${s0}: splice El ${e1}, closing plate past PL1 (ASSUMED)`, `${tag}:cap`);
           plate(w, B(-w1 / 2, d - 1.5, w1 / 2, d, e1 - IN, e1), `${s0}: splice El ${e1}, closing plate past PL1 (ASSUMED)`, `${tag}:cap`);
         }
+        // the splice under this piece (3-AB2-10 / 15 / 19, the user's scans v2.2.3): finished to bear, the upper piece's plates bevelled
+        // and groove-welded all round outside (301: the PL2s only where D >= 28"); built as the weld's face, its size high on the line,
+        // 1/16" proud of the plate
+        const prev = c.pieces[c.pieces.indexOf(p) - 1], det = p.det ?? '', ws = SPLICE_WELD[det];
+        if (prev && !prev.shape && ws && e0 === p.el0 && !hide) {
+          const R = 1 / 16, wsrc = `${s0}: splice ${det} at El ${e0} (Drawing Book 3, ${det.startsWith('301') ? '3-AB2-10' : det.startsWith('40') ? '3-AB2-15' : '3-AB2-19'}): weld #1 ${fmtWeld(ws)}, bevel groove all round, its face ${R * 16}/16" proud`;
+          plate(w, B(-b - R, -d, -b, d, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
+          plate(w, B(b, -d, b + R, d, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
+          if (!(det.startsWith('301') && p.D! >= 28)) {
+            plate(w, B(-w1 / 2, -d + 1.5 - R, w1 / 2, -d + 1.5, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
+            plate(w, B(-w1 / 2, d - 1.5, w1 / 2, d - 1.5 + R, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
+          }
+          welds++;
+        }
         if (!hide) { const v = B(-b + t2, -zi, b - t2, zi, e0, e1); cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${c.id}${set.tower}: closed between its plates, the ground / truss and the cap` }); }
         cap = nextP ? null : B(-b, -d, b, d, e1, e1 + IN);
       }
@@ -206,7 +227,7 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
     }
     if (cap) plate(w, cap, `${set.src}: splice El ${top} (3'-0" over Floor 9), the column carries on: a 1" cap here ASSUMED`, `${tag}:cap`);
   }
-  return { notes: [`Tower ${set.tower}: ${set.cols.length} core columns plate by plate`], cavities };
+  return { notes: [`Tower ${set.tower}: ${set.cols.length} core columns plate by plate; ${welds} splices' welds`], cavities };
 }
 function wfColumnSet(w: World, wf: Record<string, WFDim>, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false) {
   if (wf === WF) return wfColumn(w, x, z, y0, y1, shape, depthAlong, src, tag, hide);

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.3 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.4, B5's concrete (§7)
+**Last version:** v2.2.4 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.5, B5's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -889,7 +889,7 @@ offsets on one beam = it slopes; connections built now (Book 6 details; standard
   1 x 0'-10" on 2" grout over the 14 x 14 piers (top El 242), 4 - 3/4" A307 anchor bolts at 6"; 20-A-73 PL 10 x 1/2 x 0'-10" on 2'-0"
   x 2'-0" piers to the rock. The B6 slab and the filter stone are cut round each pier's own size. Tower B's posts follow (Tower A's).
   20-A-2's 6" x-strong post (x -16.5, z 40.4) runs to B3: with B3.
-- **The 10C15.3 outside walls 300 / 200** (SA-3 +11'-0"; 6-AB2-25: by others, plaza side, top El 253'-0", toes 3" off the columns): one
+- **The 10C15.3 outside walls 300 / 200** (SA-3 +11'-0"; 6-AB2-25: by others, plaza side, top El 253'-0", web 3" off the columns, toes out (turned round v2.2.4)): one
   chain of 20-ft pieces, mitred across the SE chamfer between the corner columns' outer corners, on L8 x 4 x 7/16 angles top and bottom
   at every column (P02B L7 x 4 x 3/8 at 301 / 259); an angle stands on a brace's face plate where one crosses the column there.
 - **Not yet:** the 19-A-926 seats and 18C on the south wall (asked); 20-A-73's soffit clips (with the encasement).
@@ -925,6 +925,11 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
   5927 kept +8'-10" (the inset reads +8'-0", but at that height it has no web to frame into); 20-A-2 continuous 242 -> 274 (sleeve it
   in the B5 / B4 slabs); 105H, 106C, 343A, 283H, 220A and 6-AB1-1 read off the books (no longer ASSUMED); 19-A-926 runs the whole
   south wall, its stack asked before building (readings "Open").
+- **v2.2.4 (side track, the user):** a friend's model of the 501 / 508 / 1001 / 1008 grillages agrees with SA-151 as built (9 x
+  36WF182 under 8 x 36WF194, tie rods 3 rows x 4, 11" plate, 601A wings); ours stay encased (8-AB4 B-B). Core column splices: the user
+  sent Book 3's 3-AB2-2 .. 22; El 277's details (301C - L, 401B, 501A) are welded butt splices (no plates / bolts): the weld's face
+  built (`tower_a_columns.ts` SPLICE_WELD; readings columns_below_floor1.md). Perimeter splices (1-A2-21, El 287 / 318): with their
+  levels.
 
 ---
 
@@ -934,7 +939,7 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. **v2.2.4 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
+1. **v2.2.5 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
    encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
    20-A-73's soffit clips go with the encasement.
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
@@ -1053,3 +1058,6 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
 - **v2.2.3 (2026-12-14):** the user's answers: 1939 (the two short beams), 5905 at 433, 5906 at 421, 5927 kept +8'-10" (reason in the
   readings), 20-A-2 confirmed continuous; 105H, 106C, 343A, 283H, 220A (side seat), 6-AB1-1's top clip read off the books and built to
   their schedules; 19-A-926 read (whole south wall), its stack asked. Offline 20 / 20.
+- **v2.2.4 (2026-12-14):** core column splice welds at El 277 from Book 3 (3-AB2-10 / 15 / 19: weld #1 sizes; 301's D >= 28" rule);
+  grillages checked against the user's friend's model (they agree); the 10C15.3 turned round (6-AB2-25: web 3" off the columns, toes
+  out; the user caught it) and its angles' 2 - 3/4" bolts each flange built. Offline 20 / 20.

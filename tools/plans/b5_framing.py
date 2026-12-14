@@ -418,7 +418,7 @@ south = sorted((c for c in RVT['perimeter_columns'] if c['wall'] == 300), key=la
 east = sorted((c for c in RVT['perimeter_columns'] if c['wall'] == 200), key=lambda c: c['z'])
 chan = dict(shape='10C15.3', top=253.0, d=10.0 * IN, bf=2.6 * IN, tf=0.436 * IN, tw=0.24 * IN, gap=3 * IN,
             src='SA-3 rev 7 "10[15.3 (+11\'-0")" along walls 300 / 200 and the SE corner; 6-AB2-25 sections / plans P02A - E: the channel (by others) on the '
-                'plaza side of the columns, its toes 3" off the column face, top El 253\'-0", L8 x 4 x 7/16 top and bottom (P02A), 2 - 3/4" bolts each flange')
+                'plaza side of the columns, its web 3" off the column face and the toes out to the plaza, top El 253\'-0", L8 x 4 x 7/16 top and bottom (P02A), 2 - 3/4" bolts each flange')
 out_s = max(c['z'] + c['sz'] / 2 for c in south)        # the columns' outer faces
 out_e = max(c['x'] + c['sx'] / 2 for c in east)
 runs = []
