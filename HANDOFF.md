@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.2 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.3, B5's concrete (§7)
+**Last version:** v2.2.3 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.4, B5's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -921,6 +921,10 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 - **20-A-2** (Book 20 p5): the 6" x-strong post on PL 10 x 3/4 x 0'-10" (anchor bolts 3 1/2" each way; `foundations.py` PP2,
   `foundations.ts` per-post `bolt_off`) to PL 7 x 3/4 x 0'-7" under the S-2 member (taken 8" deep at (-5), asked).
 - **Checks:** offline 20 / 20 (no overlaps, no z-fights, no floating steel).
+- **v2.2.3 (the user's answers):** 1939 (the two short 12B16.5s by 601 / 901; 26.5K / 26.5K); 433's 8B13 = 5905; 421's = 5906;
+  5927 kept +8'-10" (the inset reads +8'-0", but at that height it has no web to frame into); 20-A-2 continuous 242 -> 274 (sleeve it
+  in the B5 / B4 slabs); 105H, 106C, 343A, 283H, 220A and 6-AB1-1 read off the books (no longer ASSUMED); 19-A-926 runs the whole
+  south wall, its stack asked before building (readings "Open").
 
 ---
 
@@ -930,13 +934,12 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. **v2.2.3 — B5 concrete** (SCA-2, the user sends the drawing and its data): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
+1. **v2.2.4 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
    encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
    20-A-73's soffit clips go with the encasement.
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
    concrete (SCA-3 / 4), then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
-3. **Asked (v2.2.1 / v2.2.2):** the two unnumbered 12B16.5s by 601 / 901; 433's 5903 vs 5905; 421's 5906 / 5908; 5927's offset;
-   19-A-926's extent; 20-A-2's S-2 member; 5910 / 5911 at 500; the sheets for 105H, 106C, 343A, 283H, 220A, 6-AB1-1
+3. **Asked:** 19-A-926's stack (20I + 3/8" + 18C is 2 1/4" short of El 256'-5"); 20-A-2's S-2 member (with B3); 5910 / 5911 at 500
    (docs/readings/b5_framing.md "Open").
 4. **Standing items carried from v2.1:** rendering plan (settle by variance, a-trous pass, cached light prep, contact shadows); the
    user's benchmark on the current build; browser QA (`python3 qa/run.py`, ~85 min; last 23/23 on v2.1.11: run it this conversation);
@@ -1047,3 +1050,6 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   WTCI-20 / 21 / 22 scans) or the standard framed connection by reaction: 1,133 plates / angle legs, ~1,500 bolts; 350's side angles
   and splices beside 806 / 707 (5859 / 5862 run on, flange cut at the column); the NE stair's three hangers at SA-3 / SA-4's
   dimensions up to SA-4's 5161 / 5168; 20-A-2's 6" x-strong post and its base. Offline 20 / 20.
+- **v2.2.3 (2026-12-14):** the user's answers: 1939 (the two short beams), 5905 at 433, 5906 at 421, 5927 kept +8'-10" (reason in the
+  readings), 20-A-2 confirmed continuous; 105H, 106C, 343A, 283H, 220A (side seat), 6-AB1-1's top clip read off the books and built to
+  their schedules; 19-A-926 read (whole south wall), its stack asked. Offline 20 / 20.

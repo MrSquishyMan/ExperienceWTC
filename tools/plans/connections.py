@@ -31,9 +31,10 @@ Sources (the user's Book 6, WTCI-000020 / 21 / 22-L; Book 20 WTCI-000040-L):
   kip reactions (Book 20 general note 5, 20-AB-0.1): standard AISC framed connections (the 1966 Manual's tables), at least two 3/4"
       A325 (friction): 2L4 x 3 1/2 x 5/16, two rows @ 3" (0'-5 1/2") where the beam takes them, three where it is deep enough and
       the reaction asks it
-Not read (their sheets not found in the scans at hand: ASSUMED from their families, flagged per part): 105H, 106C (stiffened seats like
-106D / F: P 5 x 1/2, Q 1/2, A 0'-10"), 343A (as 111A), 283H (as 283I), 220A (the side angle, as 350), 6-AB1-1's standard top clip
-(L4 x 3 1/2 x 5/16 x 0'-5 1/2" where a sheet names only "top clip L").
+Read after the user's v2.2.2 answers (the same books): 105A / H (6-AB2-7.3: seat L7 x 4 x 7/8 x 0'-6", top L4 x 4 x 5/16), 106C (6-AB2-8.3:
+seat L7 x 4 x 7/8 x 0'-6", top L4 x 4 x 5/16 x 0'-4"), 343A (6-AB1-150: seat PL 1/2 on PL 1/2 1'-0" deep, top L6 x 4 x 3/8 x 0'-6", 3 - 3/4"
+bottom), 283G / H (6-AB1-90.4 / 90.5: P 5 x 7/16, Q 3/4, A 0'-9", top L4 x 3 1/2 x 5/16 x 0'-5 1/2"), 220A (6-AB1-27 / 27.1: P, Q, R 3/8,
+PL S 3 x 5/16 x 0'-7", A 1'-0", 4 - 3/4" M), 6-AB1-1 (general notes: the standard top clip, 5/16" min., 3" min. on the column, 2 - 3/4").
 """
 import math
 
@@ -48,8 +49,9 @@ SEAT_L = {   # unstiffened seats: outstanding leg h, leg on the column v, t, len
     '111H': dict(h=8, v=4, t=1, L=None, top=(5, 3.5, 5 / 16, 5.5), nb=4, src='6-AB2-13.2 detail 111H: seat L8 x 4 x 1 (0\'-5" / 0\'-8" by the beam), top L5 x 3 1/2 x 5/16 x 0\'-5 1/2", 4 + 2 - 3/4" A325'),
     '260C': dict(h=8, v=6, t=1, L=6, top=(4, 3, 5 / 16, 5.5), nb=4, src='6-AB1-65.3 detail 260C: seat L8 x 6 x 1 x 0\'-6" (the 8" leg out), top L4 x 3 x 5/16 (its length ASSUMED 5 1/2"), 4 + 2 - 3/4" A325'),
     '283I': dict(h=7, v=4, t=3 / 8, L=6, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-90.6 detail 283I: seat L7 x 4 x 3/8 x 0\'-6", top L4 x 3 1/2 x 5/16 x 0\'-5 1/2", 4 + 2 - 3/4" A325'),
-    '283H': dict(h=7, v=4, t=3 / 8, L=6, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)'),
-    '753': dict(h=8, v=8, t=0.75, L=8, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0\'-8", 4 - 3/4"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0\'-5 1/2" ASSUMED'),
+    '105H': dict(h=7, v=4, t=7 / 8, L=6, top=(4, 4, 5 / 16, 5.5), nb=4, src='6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0\'-6" welded 1/2 to the column, 4 - 3/4" (3" / 3"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2"), 2 - 3/4"'),
+    '106C': dict(h=7, v=4, t=7 / 8, L=6, top=(4, 4, 5 / 16, 4), nb=4, src='6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0\'-6" welded 3/8 to the column, 4 - 3/4", top L4 x 4 x 5/16 x 0\'-4", 2 - 3/4"'),
+    '753': dict(h=8, v=8, t=0.75, L=8, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0\'-8", 4 - 3/4"; the top clip per 6-AB1-1 note 6 (5/16" min., leg on the column 3" min., 2 - 3/4", 1/4 weld): L4 x 3 1/2 x 5/16 x 0\'-5 1/2"'),
     '217A': dict(h=8, v=4, t=1, L=8, top=(4, 4, 0.25, 4), nb=4, src='6-AB1-24.1 detail 217A: seat L8 x 4 x 1 x 0\'-8", top L4 x 4 x 1/4 x 0\'-4", 4 + 2 - 3/4"'),
     '213B': dict(h=8, v=4, t=1, L=8, top=(4, 4, 0.25, 4), nb=4, src='6-AB1-20.2 detail 213B: seat L8 x 4 x 1 x 0\'-8", top L4 x 4 x 1/4 x 0\'-4", 4 - 3/4" A325'),
     '529A': dict(h=4, v=6, t=0.75, L=9, top=(4, 3.5, 5 / 16, 7.5), nb=2, src='6-AB2-174 detail 529A: seat L6 x 4 x 3/4 x 0\'-9" (the 6" leg on the column), top L4 x 3 1/2 x 5/16 x 0\'-7 1/2", 2 - 3/4" A325'),
@@ -57,13 +59,12 @@ SEAT_L = {   # unstiffened seats: outstanding leg h, leg on the column v, t, len
 }
 STIFF = {    # stiffened seats: stiffener P (out Pa, t tp), seat Q (across Qw (None: the flange + 1"), along Qa, t tq), height A under the beam
     '111A': dict(Pa=5, tp=5 / 8, Qw=7, Qa=6, tq=5 / 8, A=10, top=(4, 3, 5 / 16, 6), nb=4, src='6-AB2-13 / 13.1 detail 111A: PL P 5 x 5/8, PL Q 7 x 5/8 (its length along the beam ASSUMED 6"), B 0\'-10", top L4 x 3 x 5/16 x 0\'-6", 4 + 2 - 3/4" A325'),
-    '343A': dict(Pa=5, tp=5 / 8, Qw=7, Qa=6, tq=5 / 8, A=10, top=(4, 3, 5 / 16, 6), nb=4, src='detail 343A (its schedule not found: built as 111A, ASSUMED)'),
+    '343A': dict(Pa=4, tp=0.5, Qw=None, Qa=6, tq=0.5, A=12, top=(6, 4, 3 / 8, 6), nb=3, src='6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1\'-0" deep (4" out), 3 - 3/4" bottom, top L6 x 4 x 3/8 x 0\'-6", 2 - 3/4"; the beam\'s flange cut 5" by the column ("cut not chip")'),
+    '283H': dict(Pa=5, tp=7 / 16, Qw=None, Qa=6, tq=0.75, A=9, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0\'-9", 4 - 3/4" A325 @ 3", top L4 x 3 1/2 x 5/16 x 0\'-5 1/2"'),
     '260A': dict(Pa=5, tp=3 / 8, Qw=None, Qa=6, tq=3 / 8, A=12, top=(4, 3, 5 / 16, 5.5), nb=4, src='6-AB1-65 / 65.1 detail 260A: PL P 5 x 3/8, PL Q 3/8 (its plan size ASSUMED), A 1\'-0", top L4 x 3 x 5/16, 4 + 2 - 3/4"'),
     '260B': dict(Pa=5, tp=3 / 8, Qw=None, Qa=6, tq=3 / 8, A=9, top=(4, 3, 5 / 16, 5.5), nb=4, src='6-AB1-65 / 65.1 detail 260B: PL P 5 x 3/8, PL Q 3/8 (its plan size ASSUMED), A 0\'-9", top L4 x 3 x 5/16, 4 + 2 - 3/4"'),
     '353A': dict(Pa=5, tp=0.5, Qw=8, Qa=9, tq=3 / 8, A=13, top=(4, 4, 5 / 16, 4.5), nb=4, src='6-AB1-160 / 160.1 detail 353A: PL P 5 x 1/2, PL Q 8 x 3/8, A 1\'-1", B 9", top L4 x 4 x 5/16 x 0\'-4 1/2", 4 + 2 - 3/4" A325'),
     '756A': dict(Pa=5.5, tp=0.5, Qw=None, Qa=5.5, tq=0.5, A=10, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-254 detail 756A: PL P 1/2, PL Q 1/2, A 0\'-10", B 0\'-5 1/2", 4 - 3/4" (slotted in Q); top clip L ASSUMED L4 x 3 1/2 x 5/16 x 0\'-5 1/2"'),
-    '105H': dict(Pa=5, tp=0.5, Qw=None, Qa=6, tq=0.5, A=10, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0\'-10" ASSUMED as 106D / F)'),
-    '106C': dict(Pa=5, tp=0.5, Qw=None, Qa=6, tq=0.5, A=10, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0\'-10", ASSUMED)'),
     '528A': dict(Pa=6, tp=0.5, Qw=6, Qa=8, tq=0.5, A=9.5, top=(4, 3.5, 5 / 16, 6), nb=2, src='6-AB2-173 detail 528A: seat PL 6 x 1/2 x 0\'-8" on PL 6 x 1/2 x 0\'-9", top L4 x 3 1/2 x 5/16 x 0\'-6", 2 - 3/4" A325 (its PL 1/2 to the column\'s web, 3 - 7/8" @ 4": not built, ASKED)'),
     '238A': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238A: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
     '238B': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238B: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
@@ -75,7 +76,7 @@ SIDE = {     # the beam beside the column: the plate / angle on the web, welded 
     '524A': dict(t=0.5, n=3, p=4, d=0.75, src='6-AB2-169 detail 524A: PL 1/2 welded to the column, 3 - 3/4" A325 @ 4"'),
     '525A': dict(t=0.5, n=3, p=4, d=0.75, src='6-AB2-170 detail 525A: PL 1/2 welded to the column, 3 - 3/4" A325 @ 4"'),
     '528A': dict(t=0.5, n=3, p=4, d=0.875, src='6-AB2-173 detail 528A: PL 1/2 welded to the column, 3 - 7/8" A325 @ 4"'),
-    '220A': dict(t=0.5, n=3, p=3, d=0.75, src='detail 220A (6-AB1-27; its schedule not found: built as 350\'s side angle, ASSUMED)'),
+    '220A': dict(seat=True, tp=3 / 8, tq=3 / 8, A=12, bar=(3, 5 / 16, 7), src='6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1\'-0") welded to the column\'s end, 4 - 3/4" A325 (M) @ 3" through the bottom flange; on top PL S 3 x 5/16 x 0\'-7" welded to the column'),
 }
 SPLICE = {   # the web splice of two beams butting at a column's centre line beside it
     '350A': dict(t=3 / 8, n=3, p=3, d=0.75, src='6-AB1-157.2 / .3 detail 350A: web splice PL P 3/8, 3 - 3/4" A325 @ 3" each side (K)'),
@@ -171,9 +172,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
 
     def seat_bolts(fr, m, along_len, nb, c0, src, a0=0.0, s0=-99, s1=99):
         d, bf, tf, tw = dims(m); B = m['top'] - d * IN; g = gage(bf)
-        rws = [a0 + 3.0, a0 + 6.0] if (nb >= 4 and along_len >= 7) else [a0 + 2.5, a0 + 5.5] if nb >= 4 else [a0 + (2.5 if along_len >= 4 else along_len / 2 + 0.25)]
-        for a in rws:
+        rws = [a0 + 3.0, a0 + 6.0] if (nb >= 3 and along_len >= 7) else [a0 + 2.5, a0 + 5.5] if nb >= 3 else [a0 + (2.5 if along_len >= 4 else along_len / 2 + 0.25)]
+        for k, a in enumerate(rws):
             for sv in (-g / 2, g / 2):
+                if nb == 3 and k == 1 and sv < 0: continue
                 if s0 + 0.6 <= sv <= s1 - 0.6: fr.bolt(a, sv, None, 'e', c0, B + tf * IN, 0.75, src)
 
     def seat_angle(fr, m, sp, src, tag, wmax=(-99, 99)):
@@ -234,7 +236,24 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             for e in rows(n, p, em): fr.bolt(sp['a'] + 3 * c, 0, e, 's', -tw / 2, tw / 2 + sp['t'], sp['d'], src)
         return n
 
+    def side_seat(fr, m, end, sp, cid, src, tag, a_c):
+        """220A: the beam passing the column's face on a seat welded to it: PL Q under the bottom flange from the face across the
+        flange, PL P under it square to the face, 4 bolts @ 3" about a_c; PL S across the top flange to the face"""
+        d, bf, tf, tw = dims(m); T = m['top']; B = T - d * IN
+        c = CB[cid]; ctr = (c['x'], c['z'])[1 - fr.ax]; half = (c['sx'] if fr.ax == 1 else c['sz']) / 2
+        sdir = 1 if ctr > fr.lat else -1; gap = (abs(ctr - fr.lat) - half) / IN
+        q0, q1 = sorted([sdir * gap, -sdir * (bf / 2 + 0.75)])
+        fr.box(a_c - 3.5, a_c + 3.5, q0, q1, B - sp['tq'] * IN, B, src, tag + ':seatPL')
+        fr.box(a_c - sp['tp'] / 2, a_c + sp['tp'] / 2, q0, q1, B - sp['A'] * IN, B - sp['tq'] * IN, src, tag + ':stiffener')
+        g = gage(bf)
+        for da in (-1.5, 1.5):
+            for sv in (-g / 2, g / 2): fr.bolt(a_c + da, sv, None, 'e', B - sp['tq'] * IN, B + tf * IN, 0.75, src)
+        w_, t_, L_ = sp['bar']; b0, b1 = sorted([sdir * gap, sdir * gap - sdir * L_])
+        fr.box(a_c - w_ / 2, a_c + w_ / 2, b0, b1, T, T + t_ * IN, src, tag + ':bar')
+        return sdir
+
     def side(fr, m, end, sp, cid, src, tag, a_c):
+        if sp.get('seat'): return side_seat(fr, m, end, sp, cid, src, tag, a_c)
         """the beam beside column cid: on the web's column side, a leg on the web (4" along the beam, centred a_c in from the butt) and
         a leg from the web to the column's face (at a_c, cut to the gap)"""
         d, bf, tf, tw = dims(m); lo, hi = web_zone(m, end)

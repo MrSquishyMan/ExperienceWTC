@@ -128,8 +128,11 @@ legs and bolts (heavy hex head, heavy hex nut, 1/4" of shank past the nut; the s
 | 513A, 524A – 529A | 6-AB2-160, 169 – 174 (p169, 177 – 182) | 513A: PL 5/8, 2 - 7/8" @ 5"; 526A / 527A: PL 3/8 on the pipe, 7/8" @ 4"; 524A / 525A: PL 1/2, 3 - 3/4" @ 4"; 525A (c-c) 2L4 x 3 1/2 x 3/8; 528A: 2L4 x 3 1/2 x 5/16, seat PL 6 x 1/2 x 0'-8" on PL 6 x 1/2 x 0'-9", top L4 x 3 1/2 x 5/16 x 0'-6"; 529A: L6 x 4 x 3/4 x 0'-9" (8B: 5/8 x 0'-8"), top L4 x 3 1/2 x 5/16 x 0'-7 1/2" (0'-5") |
 | kip reactions | Book 20 note 5 (20-AB-0.1); the 1966 Manual | 2L4 x 3 1/2 x 5/16, two rows of 3/4" A325 @ 3" (0'-5 1/2"), three for the 14 – 18" WF girders' 26.5K ends |
 
-Built where its sheet was not found (ASSUMED from the family, each part's source says so): 105H, 106C (as 106D / F: P 5 x 1/2, Q 1/2,
-A 0'-10"), 343A (as 111A), 283H (as 283I), 220A (as 350's side angle), 6-AB1-1's standard top clip (L4 x 3 1/2 x 5/16 x 0'-5 1/2").
+Read after the user's v2.2.2 answers (the same books; the user sent 6-AB1-1): 105A / H (6-AB2-7.3, WTCI-22 p16: seat L7 x 4 x 7/8 x
+0'-6", top L4 x 4 x 5/16), 106C (6-AB2-8.3, p25: seat L7 x 4 x 7/8 x 0'-6", top L4 x 4 x 5/16 x 0'-4"), 343A (6-AB1-150, WTCI-21 p62:
+seat PL 1/2 on a 1'-0" PL 1/2, top L6 x 4 x 3/8 x 0'-6", 3 - 3/4" bottom), 283G / H (6-AB1-90.4 / 90.5, WTCI-20 p221 - 222: P 5 x 7/16,
+Q 3/4, A 0'-9", top L4 x 3 1/2 x 5/16 x 0'-5 1/2"), 220A (6-AB1-27.1, p78: P / Q / R 3/8, PL S 3 x 5/16 x 0'-7", A 1'-0", 4 - 3/4" M),
+6-AB1-1 (general notes; note 6, the standard top clip: 5/16" min., 3" min. up the column, 2 - 3/4", 1/4 weld).
 A seat on a face narrower than the seat (a beam mostly past the column's edge: 5893 at 706, 5894 at 803 / 804) slides along the face to
 stay on it; 17 bolts whose head or nut would stand in a plate or web beside them are left out (listed in the build's notes).
 
@@ -153,12 +156,20 @@ to weld the cap and before it is patched: they belong to the encasement (with B5
 
 ## Open (asked)
 
-1. The two short 12B16.5s by 601 / 901 (x -51.74, between 5885 and 5844): no legible number (a "19'-3"" string crosses them).
-2. 433's 8B13 reads 5903 (right support 525A, the 500 junction's) where the post line suggests 5905 (526A).
-3. 421's 8B13: 5906 or 5908 (a leader crosses the last digit).
-4. 5927's offset: the scan's label is smudged ("+8'-0"" or "+8'-10""); taken +8'-10" with the other three and the Revit.
-5. 19-A-926: where along the south wall the 20I seats and the 18C stand, and how far.
-6. 20-A-2: the size of the S-2 (El 274) member the post carries (the label reads like "8?23.0 (-5)"); taken 8" deep.
-7. 5910 (+7'-8") and 5911 (+8'-8") meet beside 500 on one line at different tops (their webs overlap 1.9"): how they pass (built
-   butting at 500's centre line, no splice); 5903 (8B13, 525A) frames in there just past 5910's end.
-8. The sheets not found for 105H, 106C, 343A, 283H, 220A's schedule and 6-AB1-1 (the standard top clip): built from their families.
+Answered (the user, v2.2.2 -> v2.2.3):
+- The two short 12B16.5s by 601 / 901 are **1939** (the user's crops of SA-3; 5-AB1: type 100, Fy 36, 26.5K / 26.5K).
+- 433's 8B13 is **5905** (753 / 526A).  421's is **5906** (no 5908 in that area: a reused number).
+- 5927: the part framing plan's inset (SA-3's right side, under the 19-A-908 tag) reads "(+8'-0")", the others "(+8'-10")". At +8'-0"
+  its top would stand only 2" over 5929 / 5931's bottoms, no web for its 26.5K / 26.5K: kept at +8'-10" (the "1" taken as faded).
+- 20-A-2's post is continuous from El 242 to S-2 (the user: the books and the framing sheets show it): it passes the B5 and B4 slabs
+  (sleeves / openings with those slabs).
+- 19-A-926: along the whole south wall (its tags on SA-3 point along wall 300 and round the SE corner).  The sheet (WTCI-38 p46):
+  on the existing top angle over the 10C (El 253'-0") a 20I field welded, its seat field cut at the angle (Detail A, 3/8" radius, 2 1/4");
+  a 3/8" PL added on it, 2 - 3/4" bolts (4" gage) to an 18C whose top is El 256'-5".  20" + 3/8" + 18" over the angle's 7/16" leaves
+  2 1/4" short of 256'-5": asked how the stack closes before building it.
+
+Open:
+1. 19-A-926's stack (above).
+2. 20-A-2: the size of the S-2 (El 274) member the post carries (the label reads like "8?23.0 (-5)"); taken 8" deep (with B3).
+3. 5910 (+7'-8") and 5911 (+8'-8") meet beside 500 on one line at different tops (their webs overlap 1.9"): both name 525A (the
+   junction's detail); built butting at 500's centre line, no splice.

@@ -4693,7 +4693,7 @@
    }
   },
   {
-   "no": null,
+   "no": 1939,
    "shape": "12B16.5",
    "a": [
     -51.7426,
@@ -4704,8 +4704,15 @@
     -25.5736
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam (number illegible) (12B16.5, +13'-2\" (note 1)); plan position: the user's Revit S-A-3",
-   "sched": null,
+   "src": "SA-3 rev 7 beam 1939 (12B16.5, +13'-2\" (note 1)); plan position: the user's Revit S-A-3",
+   "sched": {
+    "shape": "12B16.5",
+    "type": 100,
+    "fy": 36,
+    "left": "26.5K",
+    "right": "26.5K",
+    "remark": ""
+   },
    "ends": {
     "a": {
      "to": "beam",
@@ -4730,7 +4737,7 @@
    }
   },
   {
-   "no": null,
+   "no": 1939,
    "shape": "12B16.5",
    "a": [
     -51.7426,
@@ -4741,8 +4748,15 @@
     20.01
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam (number illegible) (12B16.5, +13'-2\" (note 1)); plan position: the user's Revit S-A-3",
-   "sched": null,
+   "src": "SA-3 rev 7 beam 1939 (12B16.5, +13'-2\" (note 1)); plan position: the user's Revit S-A-3",
+   "sched": {
+    "shape": "12B16.5",
+    "type": 100,
+    "fy": 36,
+    "left": "26.5K",
+    "right": "26.5K",
+    "remark": ""
+   },
    "ends": {
     "a": {
      "to": "beam",
@@ -5068,7 +5082,7 @@
    }
   },
   {
-   "no": 5903,
+   "no": 5905,
    "shape": "8B13",
    "a": [
     -102.4587,
@@ -5079,13 +5093,13 @@
     -10.0002
    ],
    "top": 249.1667,
-   "src": "SA-3 rev 7, the west strip (not in the user's Revit): 8B13 5903 from column 433 to the 14WF30 line, +7'-2\" (read 5903 on the scan; its 525A right support is the 500 junction's detail, a post here: ASKED)",
+   "src": "SA-3 rev 7, the west strip (not in the user's Revit): 8B13 5905 from column 433 to the 14WF30 line, +7'-2\" (5905: the user, v2.2.2; the scan's \"5903\" misread)",
    "sched": {
     "shape": "8B13",
     "type": 100,
     "fy": 36,
     "left": "753",
-    "right": "525A",
+    "right": "526A",
     "remark": ""
    },
    "ends": {
@@ -5219,7 +5233,7 @@
     30.0005
    ],
    "top": 249.1667,
-   "src": "SA-3 rev 7, the west strip (not in the user's Revit): 8B13 5906 from column 421 to the 14WF30 line, +7'-2\" (the last digit is under a 20-A-73 leader: read 5906, ASSUMED)",
+   "src": "SA-3 rev 7, the west strip (not in the user's Revit): 8B13 5906 from column 421 to the 14WF30 line, +7'-2\" (the last digit is under a 20-A-73 leader: 5906, the user v2.2.2: no 5908 runs here, a reused number)",
    "sched": {
     "shape": "8B13",
     "type": 100,
@@ -6173,7 +6187,7 @@
     8.8747
    ],
    "top": 250.8333,
-   "src": "SA-3 rev 7 part framing plan (+8'-10\"), 19-A-908: 12B16.5 5927 (its label reads +8'-10\" as the others, the Revit too), \"9'-1\"\" north of 5930 (ASSUMED reading of the string)",
+   "src": "SA-3 rev 7 part framing plan (+8'-10\"), 19-A-908: 12B16.5 5927; the inset's label reads \"(+8'-0\")\" with the \"1\" of \"10\" likely faded: at +8'-0\" its top would stand 2\" over 5929 / 5931's bottoms, no web to take its 26.5K / 26.5K (5-AB1) standard connections: +8'-10\" as the other three and the Revit; \"9'-1\"\" north of 5930 (ASSUMED reading of the string)",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -6430,9 +6444,9 @@
    },
    "top": 248.4584,
    "carries": [
-    5903
+    5905
    ],
-   "src": "20-A-73 (SA-3 / SA-2 cloud, revision 5): 3\" std pipe post under 8B13 5903 (+7'-2\"), \"199'-4\"\", on a 2'-0\" x 2'-0\" pier to rock"
+   "src": "20-A-73 (SA-3 / SA-2 cloud, revision 5): 3\" std pipe post under 8B13 5905 (+7'-2\"), \"199'-4\"\", on a 2'-0\" x 2'-0\" pier to rock"
   },
   {
    "x": -95.7503,
@@ -7536,33 +7550,48 @@
   },
   {
    "lo": [
-    4.74993,
-    254.2917,
-    -5.07322
+    4.62493,
+    254.13545,
+    -5.31197
    ],
    "hi": [
-    5.08327,
-    255.0417,
-    -5.03155
-   ],
-   "g": "m9a",
-   "src": "5892 (12B16.5) left end, Book 5 support 220A: detail 220A (6-AB1-27; its schedule not found: built as 350's side angle, ASSUMED)",
-   "tag": "conn:5892a:web"
-  },
-  {
-   "lo": [
-    4.89577,
-    254.2917,
-    -5.03155
-   ],
-   "hi": [
-    4.93743,
-    255.0417,
+    5.20827,
+    254.1667,
     -4.8333
    ],
    "g": "m9a",
-   "src": "5892 (12B16.5) left end, Book 5 support 220A: detail 220A (6-AB1-27; its schedule not found: built as 350's side angle, ASSUMED)",
-   "tag": "conn:5892a:out"
+   "src": "5892 (12B16.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1'-0\") welded to the column's end, 4 - 3/4\" A325 (M) @ 3\" through the bottom flange; on top PL S 3 x 5/16 x 0'-7\" welded to the column",
+   "tag": "conn:5892a:seatPL"
+  },
+  {
+   "lo": [
+    4.90097,
+    253.1667,
+    -5.31197
+   ],
+   "hi": [
+    4.93222,
+    254.13545,
+    -4.8333
+   ],
+   "g": "m9a",
+   "src": "5892 (12B16.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1'-0\") welded to the column's end, 4 - 3/4\" A325 (M) @ 3\" through the bottom flange; on top PL S 3 x 5/16 x 0'-7\" welded to the column",
+   "tag": "conn:5892a:stiffener"
+  },
+  {
+   "lo": [
+    4.7916,
+    255.1667,
+    -5.41663
+   ],
+   "hi": [
+    5.0416,
+    255.19274,
+    -4.8333
+   ],
+   "g": "m9a",
+   "src": "5892 (12B16.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1'-0\") welded to the column's end, 4 - 3/4\" A325 (M) @ 3\" through the bottom flange; on top PL S 3 x 5/16 x 0'-7\" welded to the column",
+   "tag": "conn:5892a:bar"
   },
   {
    "lo": [
@@ -11706,9 +11735,9 @@
   },
   {
    "lo": [
-    -4.45093,
-    254.12503,
-    -4.258
+    -4.4926,
+    254.09378,
+    -4.34133
    ],
    "hi": [
     -4.07847,
@@ -11716,29 +11745,29 @@
     -3.758
    ],
    "g": "m45a",
-   "src": "5850 (12B16.5) left end, Book 5 support 106C: detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0'-10\", ASSUMED)",
-   "tag": "conn:5850a:seatPL"
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\"",
+   "tag": "conn:5850a:seat"
   },
   {
    "lo": [
-    -4.28553,
-    253.33337,
-    -4.17467
+    -4.4926,
+    253.83337,
+    -3.83092
    ],
    "hi": [
-    -4.24387,
-    254.12503,
+    -4.07847,
+    254.09378,
     -3.758
    ],
    "g": "m45a",
-   "src": "5850 (12B16.5) left end, Book 5 support 106C: detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0'-10\", ASSUMED)",
-   "tag": "conn:5850a:stiffener"
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\"",
+   "tag": "conn:5850a:seat"
   },
   {
    "lo": [
-    -4.47177,
+    -4.40927,
     255.1667,
-    -4.04967
+    -4.09133
    ],
    "hi": [
     -4.07847,
@@ -11746,12 +11775,12 @@
     -3.758
    ],
    "g": "m45a",
-   "src": "5850 (12B16.5) left end, Book 5 support 106C: detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0'-10\", ASSUMED)",
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\"",
    "tag": "conn:5850a:top"
   },
   {
    "lo": [
-    -4.47177,
+    -4.40927,
     255.19274,
     -3.78404
    ],
@@ -11761,7 +11790,7 @@
     -3.758
    ],
    "g": "m45a",
-   "src": "5850 (12B16.5) left end, Book 5 support 106C: detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0'-10\", ASSUMED)",
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\"",
    "tag": "conn:5850a:top"
   },
   {
@@ -12486,37 +12515,37 @@
   },
   {
    "lo": [
-    -5.8595,
-    254.12503,
-    -3.95813
+    -5.94283,
+    254.09378,
+    -3.9998
    ],
    "hi": [
     -5.3595,
     254.1667,
-    -3.54147
+    -3.4998
    ],
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)",
-   "tag": "conn:5890b:seatPL"
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\"",
+   "tag": "conn:5890b:seat"
   },
   {
    "lo": [
-    -5.77617,
-    253.33337,
-    -3.77063
+    -5.43242,
+    253.83337,
+    -3.9998
    ],
    "hi": [
     -5.3595,
-    254.12503,
-    -3.72897
+    254.09378,
+    -3.4998
    ],
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)",
-   "tag": "conn:5890b:stiffener"
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\"",
+   "tag": "conn:5890b:seat"
   },
   {
    "lo": [
-    -5.65117,
+    -5.69283,
     255.1667,
     -3.97897
    ],
@@ -12526,7 +12555,7 @@
     -3.52063
    ],
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)",
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\"",
    "tag": "conn:5890b:top"
   },
   {
@@ -12541,7 +12570,7 @@
     -3.52063
    ],
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)",
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\"",
    "tag": "conn:5890b:top"
   },
   {
@@ -13597,31 +13626,31 @@
   {
    "lo": [
     15.1247,
-    253.79378,
+    253.8042,
     -6.32829
    ],
    "hi": [
     15.6247,
     253.84587,
-    -5.74496
+    -5.66246
    ],
    "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: detail 343A (its schedule not found: built as 111A, ASSUMED)",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")",
    "tag": "conn:5893a:seatPL"
   },
   {
    "lo": [
     15.1247,
-    253.01253,
-    -6.06267
+    252.84587,
+    -6.01621
    ],
    "hi": [
-    15.54137,
-    253.79378,
-    -6.01058
+    15.45803,
+    253.8042,
+    -5.97454
    ],
    "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: detail 343A (its schedule not found: built as 111A, ASSUMED)",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")",
    "tag": "conn:5893a:stiffener"
   },
   {
@@ -13631,27 +13660,27 @@
     -6.32829
    ],
    "hi": [
-    15.3747,
-    255.19274,
+    15.45803,
+    255.19795,
     -5.82829
    ],
    "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: detail 343A (its schedule not found: built as 111A, ASSUMED)",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")",
    "tag": "conn:5893a:top"
   },
   {
    "lo": [
     15.1247,
-    255.19274,
+    255.19795,
     -6.32829
    ],
    "hi": [
-    15.15074,
-    255.50003,
+    15.15595,
+    255.6667,
     -5.82829
    ],
    "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: detail 343A (its schedule not found: built as 111A, ASSUMED)",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")",
    "tag": "conn:5893a:top"
   },
   {
@@ -15216,33 +15245,33 @@
   },
   {
    "lo": [
-    65.841,
-    249.46378,
-    37.79167
+    65.77683,
+    249.43253,
+    37.875
    ],
    "hi": [
-    66.341,
+    66.40517,
     249.49503,
     38.375
    ],
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)",
-   "tag": "conn:5925a:seat"
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
+   "tag": "conn:5925a:seatPL"
   },
   {
    "lo": [
-    65.841,
-    249.1617,
-    38.34375
+    66.07277,
+    248.74503,
+    37.95833
    ],
    "hi": [
-    66.341,
-    249.46378,
+    66.10923,
+    249.43253,
     38.375
    ],
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)",
-   "tag": "conn:5925a:seat"
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
+   "tag": "conn:5925a:stiffener"
   },
   {
    "lo": [
@@ -15256,7 +15285,7 @@
     38.375
    ],
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)",
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5925a:top"
   },
   {
@@ -15271,7 +15300,7 @@
     38.375
    ],
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)",
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5925a:top"
   },
   {
@@ -20266,7 +20295,7 @@
     -101.79233
    ],
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5357b:seat"
   },
   {
@@ -20281,7 +20310,7 @@
     -102.3965
    ],
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5357b:seat"
   },
   {
@@ -20296,7 +20325,7 @@
     -102.16733
    ],
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5357b:top"
   },
   {
@@ -20311,7 +20340,7 @@
     -102.43296
    ],
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5357b:top"
   },
   {
@@ -20451,6 +20480,246 @@
   },
   {
    "lo": [
+    -52.08552,
+    254.43088,
+    -20.03574
+   ],
+   "hi": [
+    -51.75218,
+    254.88922,
+    -20.0097
+   ],
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939a:angle"
+  },
+  {
+   "lo": [
+    -51.77823,
+    254.43088,
+    -20.30137
+   ],
+   "hi": [
+    -51.75218,
+    254.88922,
+    -20.03574
+   ],
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939a:angle"
+  },
+  {
+   "lo": [
+    -51.73302,
+    254.43088,
+    -20.03574
+   ],
+   "hi": [
+    -51.39968,
+    254.88922,
+    -20.0097
+   ],
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939a:angle"
+  },
+  {
+   "lo": [
+    -51.73302,
+    254.43088,
+    -20.30137
+   ],
+   "hi": [
+    -51.70697,
+    254.88922,
+    -20.03574
+   ],
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939a:angle"
+  },
+  {
+   "lo": [
+    -52.08552,
+    254.43753,
+    -25.5736
+   ],
+   "hi": [
+    -51.75218,
+    254.89587,
+    -25.54756
+   ],
+   "g": "m125b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939b:angle"
+  },
+  {
+   "lo": [
+    -51.77823,
+    254.43753,
+    -25.54756
+   ],
+   "hi": [
+    -51.75218,
+    254.89587,
+    -25.28193
+   ],
+   "g": "m125b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939b:angle"
+  },
+  {
+   "lo": [
+    -51.73302,
+    254.43753,
+    -25.5736
+   ],
+   "hi": [
+    -51.39968,
+    254.89587,
+    -25.54756
+   ],
+   "g": "m125b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939b:angle"
+  },
+  {
+   "lo": [
+    -51.73302,
+    254.43753,
+    -25.54756
+   ],
+   "hi": [
+    -51.70697,
+    254.89587,
+    -25.28193
+   ],
+   "g": "m125b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939b:angle"
+  },
+  {
+   "lo": [
+    -52.08552,
+    254.43753,
+    25.54786
+   ],
+   "hi": [
+    -51.75218,
+    254.89587,
+    25.5739
+   ],
+   "g": "m126a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939a:angle"
+  },
+  {
+   "lo": [
+    -51.77823,
+    254.43753,
+    25.28223
+   ],
+   "hi": [
+    -51.75218,
+    254.89587,
+    25.54786
+   ],
+   "g": "m126a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939a:angle"
+  },
+  {
+   "lo": [
+    -51.73302,
+    254.43753,
+    25.54786
+   ],
+   "hi": [
+    -51.39968,
+    254.89587,
+    25.5739
+   ],
+   "g": "m126a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939a:angle"
+  },
+  {
+   "lo": [
+    -51.73302,
+    254.43753,
+    25.28223
+   ],
+   "hi": [
+    -51.70697,
+    254.89587,
+    25.54786
+   ],
+   "g": "m126a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939a:angle"
+  },
+  {
+   "lo": [
+    -52.08552,
+    254.43088,
+    20.01
+   ],
+   "hi": [
+    -51.75218,
+    254.88922,
+    20.03604
+   ],
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939b:angle"
+  },
+  {
+   "lo": [
+    -51.77823,
+    254.43088,
+    20.03604
+   ],
+   "hi": [
+    -51.75218,
+    254.88922,
+    20.30167
+   ],
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939b:angle"
+  },
+  {
+   "lo": [
+    -51.73302,
+    254.43088,
+    20.01
+   ],
+   "hi": [
+    -51.39968,
+    254.88922,
+    20.03604
+   ],
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939b:angle"
+  },
+  {
+   "lo": [
+    -51.73302,
+    254.43088,
+    20.03604
+   ],
+   "hi": [
+    -51.70697,
+    254.88922,
+    20.30167
+   ],
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "tag": "conn:1939b:angle"
+  },
+  {
+   "lo": [
     -102.4587,
     249.43753,
     -90.33363
@@ -20461,7 +20730,7 @@
     -89.66697
    ],
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5900a:seat"
   },
   {
@@ -20476,7 +20745,7 @@
     -89.66697
    ],
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5900a:seat"
   },
   {
@@ -20491,7 +20760,7 @@
     -89.77113
    ],
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5900a:top"
   },
   {
@@ -20506,7 +20775,7 @@
     -89.77113
    ],
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5900a:top"
   },
   {
@@ -20581,7 +20850,7 @@
     -79.66707
    ],
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5901a:seat"
   },
   {
@@ -20596,7 +20865,7 @@
     -79.66707
    ],
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5901a:seat"
   },
   {
@@ -20611,7 +20880,7 @@
     -79.77123
    ],
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5901a:top"
   },
   {
@@ -20626,7 +20895,7 @@
     -79.77123
    ],
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5901a:top"
   },
   {
@@ -20701,7 +20970,7 @@
     -69.66717
    ],
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:seat"
   },
   {
@@ -20716,7 +20985,7 @@
     -69.66717
    ],
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:seat"
   },
   {
@@ -20731,7 +21000,7 @@
     -69.77133
    ],
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:top"
   },
   {
@@ -20746,7 +21015,7 @@
     -69.77133
    ],
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:top"
   },
   {
@@ -20821,7 +21090,7 @@
     -59.66677
    ],
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5901a:seat"
   },
   {
@@ -20836,7 +21105,7 @@
     -59.66677
    ],
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5901a:seat"
   },
   {
@@ -20851,7 +21120,7 @@
     -59.77093
    ],
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5901a:top"
   },
   {
@@ -20866,7 +21135,7 @@
     -59.77093
    ],
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5901a:top"
   },
   {
@@ -20941,7 +21210,7 @@
     -49.66687
    ],
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:seat"
   },
   {
@@ -20956,7 +21225,7 @@
     -49.66687
    ],
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:seat"
   },
   {
@@ -20971,7 +21240,7 @@
     -49.77103
    ],
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:top"
   },
   {
@@ -20986,7 +21255,7 @@
     -49.77103
    ],
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:top"
   },
   {
@@ -21061,7 +21330,7 @@
     -39.66697
    ],
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5903a:seat"
   },
   {
@@ -21076,7 +21345,7 @@
     -39.66697
    ],
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5903a:seat"
   },
   {
@@ -21091,7 +21360,7 @@
     -39.77113
    ],
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5903a:top"
   },
   {
@@ -21106,7 +21375,7 @@
     -39.77113
    ],
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5903a:top"
   },
   {
@@ -21181,7 +21450,7 @@
     -29.66657
    ],
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:seat"
   },
   {
@@ -21196,7 +21465,7 @@
     -29.66657
    ],
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:seat"
   },
   {
@@ -21211,7 +21480,7 @@
     -29.77073
    ],
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:top"
   },
   {
@@ -21226,7 +21495,7 @@
     -29.77073
    ],
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5902a:top"
   },
   {
@@ -21301,7 +21570,7 @@
     -19.66667
    ],
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:seat"
   },
   {
@@ -21316,7 +21585,7 @@
     -19.66667
    ],
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:seat"
   },
   {
@@ -21331,7 +21600,7 @@
     -19.77083
    ],
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:top"
   },
   {
@@ -21346,7 +21615,7 @@
     -19.77083
    ],
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:top"
   },
   {
@@ -21376,8 +21645,8 @@
     -9.66687
    ],
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
-   "tag": "conn:5903a:seat"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
+   "tag": "conn:5905a:seat"
   },
   {
    "lo": [
@@ -21391,8 +21660,8 @@
     -9.66687
    ],
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
-   "tag": "conn:5903a:seat"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
+   "tag": "conn:5905a:seat"
   },
   {
    "lo": [
@@ -21406,8 +21675,8 @@
     -9.77103
    ],
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
-   "tag": "conn:5903a:top"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
+   "tag": "conn:5905a:top"
   },
   {
    "lo": [
@@ -21421,23 +21690,23 @@
     -9.77103
    ],
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
-   "tag": "conn:5903a:top"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
+   "tag": "conn:5905a:top"
   },
   {
    "lo": [
     -91.58363,
-    248.6042,
+    248.56253,
     -9.99062
    ],
    "hi": [
     -91.25002,
-    249.06253,
-    -9.94895
+    249.1042,
+    -9.95937
    ],
    "g": "m135b",
-   "src": "5903 (8B13) right end, Book 5 support 525A: 6-AB2-170 detail 525A at the pipe: PL 1/2, 2 - 3/4\" A325 (ASSUMED as section b-b)",
-   "tag": "conn:5903b:plate"
+   "src": "5905 (8B13) right end, Book 5 support 526A: 6-AB2-171 detail 526A: PL 3/8 welded 1/4 to the pipe both sides, 7/8\" A325 @ 4\"",
+   "tag": "conn:5905b:plate"
   },
   {
    "lo": [
@@ -21451,7 +21720,7 @@
     0.33363
    ],
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:seat"
   },
   {
@@ -21466,7 +21735,7 @@
     0.33363
    ],
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:seat"
   },
   {
@@ -21481,7 +21750,7 @@
     0.22947
    ],
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:top"
   },
   {
@@ -21496,7 +21765,7 @@
     0.22947
    ],
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:top"
   },
   {
@@ -21526,7 +21795,7 @@
     10.33293
    ],
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5905a:seat"
   },
   {
@@ -21541,7 +21810,7 @@
     10.33293
    ],
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5905a:seat"
   },
   {
@@ -21556,7 +21825,7 @@
     10.22877
    ],
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5905a:top"
   },
   {
@@ -21571,7 +21840,7 @@
     10.22877
    ],
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5905a:top"
   },
   {
@@ -21601,7 +21870,7 @@
     20.33333
    ],
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:seat"
   },
   {
@@ -21616,7 +21885,7 @@
     20.33333
    ],
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:seat"
   },
   {
@@ -21631,7 +21900,7 @@
     20.22917
    ],
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:top"
   },
   {
@@ -21646,7 +21915,7 @@
     20.22917
    ],
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5904a:top"
   },
   {
@@ -21676,7 +21945,7 @@
     30.33383
    ],
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5906a:seat"
   },
   {
@@ -21691,7 +21960,7 @@
     30.33383
    ],
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5906a:seat"
   },
   {
@@ -21706,7 +21975,7 @@
     30.22967
    ],
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5906a:top"
   },
   {
@@ -21721,7 +21990,7 @@
     30.22967
    ],
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5906a:top"
   },
   {
@@ -21796,7 +22065,7 @@
     40.33363
    ],
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5906a:seat"
   },
   {
@@ -21811,7 +22080,7 @@
     40.33363
    ],
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5906a:seat"
   },
   {
@@ -21826,7 +22095,7 @@
     40.22947
    ],
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5906a:top"
   },
   {
@@ -21841,7 +22110,7 @@
     40.22947
    ],
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5906a:top"
   },
   {
@@ -23131,7 +23400,7 @@
     -101.79233
    ],
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5898b:seat"
   },
   {
@@ -23146,7 +23415,7 @@
     -102.3965
    ],
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5898b:seat"
   },
   {
@@ -23161,7 +23430,7 @@
     -102.16733
    ],
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5898b:top"
   },
   {
@@ -23176,7 +23445,7 @@
     -102.43296
    ],
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED",
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\"",
    "tag": "conn:5898b:top"
   },
   {
@@ -24760,43 +25029,56 @@
    "src": "5889 (16WF36) right end, Book 5 support 111H: 6-AB2-13.2 detail 111H: seat L8 x 4 x 1 (0'-5\" / 0'-8\" by the beam), top L5 x 3 1/2 x 5/16 x 0'-5 1/2\", 4 + 2 - 3/4\" A325"
   },
   {
-   "ax": 2,
+   "ax": 1,
    "p": [
-    4.81243,
-    254.4167
+    4.7916,
+    -5.17655
    ],
-   "c0": -5.09238,
-   "c1": -5.03155,
+   "c0": 254.13545,
+   "c1": 254.18912,
    "d": 0.75,
-   "flat": "y",
+   "flat": "z",
    "g": "m9a",
-   "src": "5892 (12B16.5) left end, Book 5 support 220A: detail 220A (6-AB1-27; its schedule not found: built as 350's side angle, ASSUMED)"
+   "src": "5892 (12B16.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1'-0\") welded to the column's end, 4 - 3/4\" A325 (M) @ 3\" through the bottom flange; on top PL S 3 x 5/16 x 0'-7\" welded to the column"
   },
   {
-   "ax": 2,
+   "ax": 1,
    "p": [
-    4.81243,
-    254.6667
+    4.7916,
+    -4.98905
    ],
-   "c0": -5.09238,
-   "c1": -5.03155,
+   "c0": 254.13545,
+   "c1": 254.18912,
    "d": 0.75,
-   "flat": "y",
+   "flat": "z",
    "g": "m9a",
-   "src": "5892 (12B16.5) left end, Book 5 support 220A: detail 220A (6-AB1-27; its schedule not found: built as 350's side angle, ASSUMED)"
+   "src": "5892 (12B16.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1'-0\") welded to the column's end, 4 - 3/4\" A325 (M) @ 3\" through the bottom flange; on top PL S 3 x 5/16 x 0'-7\" welded to the column"
   },
   {
-   "ax": 2,
+   "ax": 1,
    "p": [
-    4.81243,
-    254.9167
+    5.0416,
+    -5.17655
    ],
-   "c0": -5.09238,
-   "c1": -5.03155,
+   "c0": 254.13545,
+   "c1": 254.18912,
    "d": 0.75,
-   "flat": "y",
+   "flat": "z",
    "g": "m9a",
-   "src": "5892 (12B16.5) left end, Book 5 support 220A: detail 220A (6-AB1-27; its schedule not found: built as 350's side angle, ASSUMED)"
+   "src": "5892 (12B16.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1'-0\") welded to the column's end, 4 - 3/4\" A325 (M) @ 3\" through the bottom flange; on top PL S 3 x 5/16 x 0'-7\" welded to the column"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.0416,
+    -4.98905
+   ],
+   "c0": 254.13545,
+   "c1": 254.18912,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m9a",
+   "src": "5892 (12B16.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1'-0\") welded to the column's end, 4 - 3/4\" A325 (M) @ 3\" through the bottom flange; on top PL S 3 x 5/16 x 0'-7\" welded to the column"
   },
   {
    "ax": 1,
@@ -29871,54 +30153,80 @@
   {
    "ax": 1,
    "p": [
-    -4.14885,
-    -3.96633
+    -4.33635,
+    -4.008
    ],
-   "c0": 254.12503,
+   "c0": 254.09378,
    "c1": 254.18912,
    "d": 0.75,
    "flat": "x",
    "g": "m45a",
-   "src": "5850 (12B16.5) left end, Book 5 support 106C: detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0'-10\", ASSUMED)"
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\""
   },
   {
    "ax": 1,
    "p": [
     -4.14885,
-    -4.21633
+    -4.008
    ],
-   "c0": 254.12503,
+   "c0": 254.09378,
    "c1": 254.18912,
    "d": 0.75,
    "flat": "x",
    "g": "m45a",
-   "src": "5850 (12B16.5) left end, Book 5 support 106C: detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0'-10\", ASSUMED)"
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\""
   },
   {
    "ax": 1,
    "p": [
     -4.33635,
-    -3.90383
+    -4.258
    ],
-   "c0": 255.19274,
-   "c1": 255.14428,
+   "c0": 254.09378,
+   "c1": 254.18912,
    "d": 0.75,
    "flat": "x",
    "g": "m45a",
-   "src": "5850 (12B16.5) left end, Book 5 support 106C: detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0'-10\", ASSUMED)"
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\""
   },
   {
    "ax": 1,
    "p": [
     -4.14885,
-    -3.90383
+    -4.258
+   ],
+   "c0": 254.09378,
+   "c1": 254.18912,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m45a",
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -4.33635,
+    -3.9455
    ],
    "c0": 255.19274,
    "c1": 255.14428,
    "d": 0.75,
    "flat": "x",
    "g": "m45a",
-   "src": "5850 (12B16.5) left end, Book 5 support 106C: detail 106C (6-AB2-8.1 lists A, B, D - G, not C: built as 106D / F, P 5 x 1/2, Q 1/2, A 0'-10\", ASSUMED)"
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -4.14885,
+    -3.9455
+   ],
+   "c0": 255.19274,
+   "c1": 255.14428,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m45a",
+   "src": "5850 (12B16.5) left end, Book 5 support 106C: 6-AB2-8.3 detail 106C: seat L7 x 4 x 7/8 x 0'-6\" welded 3/8 to the column, 4 - 3/4\", top L4 x 4 x 5/16 x 0'-4\", 2 - 3/4\""
   },
   {
    "ax": 1,
@@ -30859,59 +31167,59 @@
   {
    "ax": 1,
    "p": [
-    -5.56783,
+    -5.6095,
     -3.84355
    ],
-   "c0": 254.12503,
+   "c0": 254.09378,
    "c1": 254.18912,
    "d": 0.75,
    "flat": "z",
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)"
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\""
   },
   {
    "ax": 1,
    "p": [
-    -5.56783,
+    -5.6095,
     -3.65605
    ],
-   "c0": 254.12503,
+   "c0": 254.09378,
    "c1": 254.18912,
    "d": 0.75,
    "flat": "z",
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)"
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\""
   },
   {
    "ax": 1,
    "p": [
-    -5.81783,
+    -5.8595,
     -3.84355
    ],
-   "c0": 254.12503,
+   "c0": 254.09378,
    "c1": 254.18912,
    "d": 0.75,
    "flat": "z",
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)"
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\""
   },
   {
    "ax": 1,
    "p": [
-    -5.81783,
+    -5.8595,
     -3.65605
    ],
-   "c0": 254.12503,
+   "c0": 254.09378,
    "c1": 254.18912,
    "d": 0.75,
    "flat": "z",
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)"
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\""
   },
   {
    "ax": 1,
    "p": [
-    -5.50533,
+    -5.547,
     -3.84355
    ],
    "c0": 255.19274,
@@ -30919,12 +31227,12 @@
    "d": 0.75,
    "flat": "z",
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)"
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\""
   },
   {
    "ax": 1,
    "p": [
-    -5.50533,
+    -5.547,
     -3.65605
    ],
    "c0": 255.19274,
@@ -30932,7 +31240,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m51b",
-   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7 detail 105H (stiffened seat P / Q, top angle R; its schedule row not found: P 5 x 1/2, Q 1/2, A 0'-10\" ASSUMED as 106D / F)"
+   "src": "5890 (12B16.5) right end, Book 5 support 105H: 6-AB2-7.3 detail 105 A / H: seat L7 x 4 x 7/8 x 0'-6\" welded 1/2 to the column, 4 - 3/4\" (3\" / 3\"), top L4 x 4 x 5/16 (its length per 6-AB1-1, 5 1/2\"), 2 - 3/4\""
   },
   {
    "ax": 1,
@@ -34136,53 +34444,53 @@
    "ax": 1,
    "p": [
     65.94517,
-    38.125
+    38.16667
    ],
-   "c0": 249.46378,
+   "c0": 249.43253,
    "c1": 249.53362,
    "d": 0.75,
    "flat": "x",
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)"
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
    "p": [
     66.23683,
-    38.125
+    38.16667
    ],
-   "c0": 249.46378,
+   "c0": 249.43253,
    "c1": 249.53362,
    "d": 0.75,
    "flat": "x",
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)"
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
    "p": [
     65.94517,
-    37.875
+    37.91667
    ],
-   "c0": 249.46378,
+   "c0": 249.43253,
    "c1": 249.53362,
    "d": 0.75,
    "flat": "x",
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)"
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
    "p": [
     66.23683,
-    37.875
+    37.91667
    ],
-   "c0": 249.46378,
+   "c0": 249.43253,
    "c1": 249.53362,
    "d": 0.75,
    "flat": "x",
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)"
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -34195,7 +34503,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)"
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -34208,7 +34516,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m76a",
-   "src": "5925 (8WF28) left end, Book 5 support 283H: detail 283H (its sheet not found: built as 283I, 6-AB1-90.6, ASSUMED)"
+   "src": "5925 (8WF28) left end, Book 5 support 283H: 6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0'-9\", 4 - 3/4\" A325 @ 3\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -35101,11 +35409,11 @@
     254.5417
    ],
    "c0": 25.61914,
-   "c1": 25.57393,
+   "c1": 25.54786,
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) left end, Book 5 support 26.5K"
   },
   {
    "ax": 2,
@@ -35114,11 +35422,11 @@
     254.5417
    ],
    "c0": 25.61914,
-   "c1": 25.57393,
+   "c1": 25.54786,
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) left end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -35140,11 +35448,11 @@
     254.7917
    ],
    "c0": 25.61914,
-   "c1": 25.57393,
+   "c1": 25.54786,
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) left end, Book 5 support 26.5K"
   },
   {
    "ax": 2,
@@ -35153,11 +35461,11 @@
     254.7917
    ],
    "c0": 25.61914,
-   "c1": 25.57393,
+   "c1": 25.54786,
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) left end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -36453,11 +36761,11 @@
     254.5417
    ],
    "c0": -25.61884,
-   "c1": -25.57363,
+   "c1": -25.54756,
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 2,
@@ -36466,11 +36774,11 @@
     254.5417
    ],
    "c0": -25.61884,
-   "c1": -25.57363,
+   "c1": -25.54756,
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -36492,11 +36800,11 @@
     254.7917
    ],
    "c0": -25.61884,
-   "c1": -25.57363,
+   "c1": -25.54756,
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 2,
@@ -36505,11 +36813,11 @@
     254.7917
    ],
    "c0": -25.61884,
-   "c1": -25.57363,
+   "c1": -25.54756,
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -38459,7 +38767,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38472,7 +38780,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38485,7 +38793,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38498,7 +38806,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38511,7 +38819,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38524,7 +38832,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m121b",
-   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5357 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 0,
@@ -38839,6 +39147,214 @@
    "src": "5359 (12B19) right end, Book 5 support 508: 6-AB2-156 detail 508: the hanger's PL 3/4 on the top flange (the beam 4 3/4\" past the pipe), 4 - 7/8\" A325 3 1/2\" each way"
   },
   {
+   "ax": 0,
+   "p": [
+    254.53505,
+    -20.1972
+   ],
+   "c0": -51.77823,
+   "c1": -51.70697,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -51.96052,
+    254.53505
+   ],
+   "c0": -20.03574,
+   "c1": -19.99012,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -51.52468,
+    254.53505
+   ],
+   "c0": -20.03574,
+   "c1": -19.99012,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.78505,
+    -20.1972
+   ],
+   "c0": -51.77823,
+   "c1": -51.70697,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -51.96052,
+    254.78505
+   ],
+   "c0": -20.03574,
+   "c1": -19.99012,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -51.52468,
+    254.78505
+   ],
+   "c0": -20.03574,
+   "c1": -19.99012,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m125a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.5417,
+    -25.3861
+   ],
+   "c0": -51.77823,
+   "c1": -51.70697,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m125b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.7917,
+    -25.3861
+   ],
+   "c0": -51.77823,
+   "c1": -51.70697,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m125b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.5417,
+    25.3864
+   ],
+   "c0": -51.77823,
+   "c1": -51.70697,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m126a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.7917,
+    25.3864
+   ],
+   "c0": -51.77823,
+   "c1": -51.70697,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m126a",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.53505,
+    20.1975
+   ],
+   "c0": -51.77823,
+   "c1": -51.70697,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -51.96052,
+    254.53505
+   ],
+   "c0": 20.03604,
+   "c1": 19.99042,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -51.52468,
+    254.53505
+   ],
+   "c0": 20.03604,
+   "c1": 19.99042,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.78505,
+    20.1975
+   ],
+   "c0": -51.77823,
+   "c1": -51.70697,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -51.96052,
+    254.78505
+   ],
+   "c0": 20.03604,
+   "c1": 19.99042,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -51.52468,
+    254.78505
+   ],
+   "c0": 20.03604,
+   "c1": 19.99042,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m126b",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
    "ax": 1,
    "p": [
     -102.2087,
@@ -38849,7 +39365,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38862,7 +39378,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38875,7 +39391,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38888,7 +39404,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38901,7 +39417,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -38914,7 +39430,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m127a",
-   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5900 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -39005,7 +39521,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39018,7 +39534,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39031,7 +39547,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39044,7 +39560,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39057,7 +39573,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39070,7 +39586,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m128a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -39161,7 +39677,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39174,7 +39690,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39187,7 +39703,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39200,7 +39716,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39213,7 +39729,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39226,7 +39742,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m129a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -39317,7 +39833,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39330,7 +39846,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39343,7 +39859,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39356,7 +39872,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39369,7 +39885,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39382,7 +39898,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m130a",
-   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5901 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -39473,7 +39989,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39486,7 +40002,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39499,7 +40015,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39512,7 +40028,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39525,7 +40041,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39538,7 +40054,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m131a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -39629,7 +40145,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39642,7 +40158,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39655,7 +40171,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39668,7 +40184,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39681,7 +40197,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39694,7 +40210,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m132a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -39759,7 +40275,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39772,7 +40288,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39785,7 +40301,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39798,7 +40314,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39811,7 +40327,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39824,7 +40340,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m133a",
-   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5902 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -39915,7 +40431,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39928,7 +40444,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39941,7 +40457,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39954,7 +40470,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39967,7 +40483,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -39980,7 +40496,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m134a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -40019,7 +40535,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40032,7 +40548,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40045,7 +40561,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40058,7 +40574,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40071,7 +40587,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40084,33 +40600,33 @@
    "d": 0.75,
    "flat": "z",
    "g": "m135a",
-   "src": "5903 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
    "p": [
     -91.45863,
-    248.70837
+    248.6667
    ],
    "c0": -10.00978,
-   "c1": -9.94895,
-   "d": 0.75,
+   "c1": -9.95937,
+   "d": 0.875,
    "flat": "y",
    "g": "m135b",
-   "src": "5903 (8B13) right end, Book 5 support 525A: 6-AB2-170 detail 525A at the pipe: PL 1/2, 2 - 3/4\" A325 (ASSUMED as section b-b)"
+   "src": "5905 (8B13) right end, Book 5 support 526A: 6-AB2-171 detail 526A: PL 3/8 welded 1/4 to the pipe both sides, 7/8\" A325 @ 4\""
   },
   {
    "ax": 2,
    "p": [
     -91.45863,
-    248.95837
+    249.00003
    ],
    "c0": -10.00978,
-   "c1": -9.94895,
-   "d": 0.75,
+   "c1": -9.95937,
+   "d": 0.875,
    "flat": "y",
    "g": "m135b",
-   "src": "5903 (8B13) right end, Book 5 support 525A: 6-AB2-170 detail 525A at the pipe: PL 1/2, 2 - 3/4\" A325 (ASSUMED as section b-b)"
+   "src": "5905 (8B13) right end, Book 5 support 526A: 6-AB2-171 detail 526A: PL 3/8 welded 1/4 to the pipe both sides, 7/8\" A325 @ 4\""
   },
   {
    "ax": 1,
@@ -40123,7 +40639,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40136,7 +40652,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40149,7 +40665,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40162,7 +40678,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40175,7 +40691,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40188,7 +40704,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m136a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -40227,7 +40743,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40240,7 +40756,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40253,7 +40769,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40266,7 +40782,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40279,7 +40795,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40292,7 +40808,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m137a",
-   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5905 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -40331,7 +40847,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40344,7 +40860,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40357,7 +40873,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40370,7 +40886,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40383,7 +40899,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40396,7 +40912,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m138a",
-   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5904 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -40435,7 +40951,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40448,7 +40964,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40461,7 +40977,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40474,7 +40990,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40487,7 +41003,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40500,7 +41016,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m139a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -40591,7 +41107,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40604,7 +41120,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40617,7 +41133,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40630,7 +41146,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40643,7 +41159,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -40656,7 +41172,7 @@
    "d": 0.75,
    "flat": "z",
    "g": "m140a",
-   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5906 (8B13) left end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 2,
@@ -42463,7 +42979,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -42476,7 +42992,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -42489,7 +43005,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -42502,7 +43018,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -42515,7 +43031,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 1,
@@ -42528,7 +43044,7 @@
    "d": 0.75,
    "flat": "x",
    "g": "m160b",
-   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip (6-AB1-1, not read) L4 x 3 1/2 x 5/16 x 0'-5 1/2\" ASSUMED"
+   "src": "5898 (8B13) right end, Book 5 support 753: 6-AB1-251 detail 753: seat L8 x 8 x 3/4 x 0'-8\", 4 - 3/4\"; the top clip per 6-AB1-1 note 6 (5/16\" min., leg on the column 3\" min., 2 - 3/4\", 1/4 weld): L4 x 3 1/2 x 5/16 x 0'-5 1/2\""
   },
   {
    "ax": 0,
@@ -43624,7 +44140,7 @@
   }
  ],
  "notes": [
-  "17 bolts left out (their head or nut would stand in a plate or web beside them): 5850 (12B16.5) left end, Book 5 support 106C; 5860 (12B16.5) left end, Book 5 support 26.5K; 5878 (12B16.5) right end, Book 5 support 26.5K; 5891 (12B16.5) right end, Book 5 support 217A; 5894 (16B26) left end, Book 5 support 238A; 5907 (14WF30) left end, Book 5 support 528A; 5910 (14WF30) right end, Book 5 support 525A; 5919 (10WF25) left end, Book 5 support 260B; 5919 (10WF25) right end, Book 5 support 260B",
-  "connections: 105H x1, 106C x1, 111A x16, 111H x68, 17.4K x29, 170G x2, 213B x2, 217A x4, 220A x1, 238A x2, 238B x4, 26.5K x63, 260A x1, 260B x5, 260C x24, 27.0K x1, 283H x1, 283I x2, 283J x13, 343A x1, 350A x3, 350B x2, 353A x4, 457A x2, 503A x2, 503B x20, 504 x1, 507 x1, 508 x3, 513A x2, 524A x2, 525A x4, 526A x9, 527A x5, 528A x4, 529A x2, 753 x16, 755 x2, 756A x1; 1133 plates / angle legs, 1498 bolts"
+  "15 bolts left out (their head or nut would stand in a plate or web beside them): 5860 (12B16.5) left end, Book 5 support 26.5K; 5878 (12B16.5) right end, Book 5 support 26.5K; 5891 (12B16.5) right end, Book 5 support 217A; 5894 (16B26) left end, Book 5 support 238A; 5907 (14WF30) left end, Book 5 support 528A; 5910 (14WF30) right end, Book 5 support 525A; 5919 (10WF25) left end, Book 5 support 260B; 5919 (10WF25) right end, Book 5 support 260B",
+  "connections: 105H x1, 106C x1, 111A x16, 111H x68, 17.4K x29, 170G x2, 213B x2, 217A x4, 220A x1, 238A x2, 238B x4, 26.5K x67, 260A x1, 260B x5, 260C x24, 27.0K x1, 283H x1, 283I x2, 283J x13, 343A x1, 350A x3, 350B x2, 353A x4, 457A x2, 503A x2, 503B x20, 504 x1, 507 x1, 508 x3, 513A x2, 524A x2, 525A x3, 526A x10, 527A x5, 528A x4, 529A x2, 753 x16, 755 x2, 756A x1; 1150 plates / angle legs, 1517 bolts"
  ]
 }

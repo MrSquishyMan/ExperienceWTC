@@ -61,7 +61,7 @@ for no, s, l, r in [
     (5912, '14WF30', '524A', '756A'), (5913, '16WF45', '26.5K', '260A'), (5914, '18WF50', '503B', '26.5K'), (5915, '18WF50', '503B', '26.5K'),
     (5916, '16WF45', '528A', '111A'), (5917, '10WF33', '457A', '503B'), (5918, '10WF21', '17.4K', '17.4K'), (5919, '10WF25', '260B', '260B'),
     (5920, '12B22', '260C', '260C'), (5922, '12WF36', '111H', '111A'), (5923, '10WF21', '283J', '111H'), (5924, '10WF21', '111H', '283J'),
-    (5925, '8WF28', '283H', '111H'), (5927, '12B16.5', '26.5K', '26.5K'), (5929, '12B16.5', '503A', '283J'),
+    (1939, '12B16.5', '26.5K', '26.5K'), (5925, '8WF28', '283H', '111H'), (5927, '12B16.5', '26.5K', '26.5K'), (5929, '12B16.5', '503A', '283J'),
     (5332, '8B13', '17.4K', '17.4K'), (5355, '8B13', '508', '17.4K'), (5356, '12B14', '170G', '755'), (5357, '8B13', '17.4K', '753'),
     (5358, '8B13', '170G', '755'), (5359, '12B19', '508', '508')]:
     row(no, s, l, r)
@@ -183,8 +183,8 @@ CORE = [  # (x0, z0, x1, z1) as drawn in the Revit (2 decimals), number, offset
     # the NE stair (SA-3, all +10'-8"): to the north wall's columns, 5359 across their feet, 5355 to the west
     ((90.01, -101.71, 90.01, -94.63), 5358, 10 + 8 / 12), ((78.88, -101.71, 78.88, -94.5), 5357, 10 + 8 / 12), ((71.09, -101.71, 71.09, -94.5), 5356, 10 + 8 / 12),
     ((70.34, -97.67, 63.76, -97.67), 5355, 10 + 8 / 12), ((89.28, -93.75, 71.84, -93.75), 5359, 10 + 8 / 12),
-    # two short 12B16.5s by 601 / 901 with no legible number (ASKED)
-    ((-51.74, -24.83, -51.74, -20.75), None, None), ((-51.74, 24.83, -51.74, 20.75), None, None),
+    # the two short 12B16.5s by 601 / 901 between 5885 and 5844: 1939 (the user's crops of SA-3, v2.2.2; 5-AB1: 12B16.5, 26.5K / 26.5K)
+    ((-51.74, -24.83, -51.74, -20.75), 1939, None), ((-51.74, 24.83, -51.74, 20.75), 1939, None),
 ]
 
 members = []
@@ -209,12 +209,12 @@ POSTZ = [-20.0, -10.0, 0.0, 10.0, 20.0]   # the posts on it (S-A-1 / SA-2 550A)
 W400 = {c['id']: c for c in RVT['perimeter_columns'] if c['wall'] == 400}
 S_W = "SA-3 rev 7, the west strip (not in the user's Revit)"
 for cid, no, off in [('457', 5900, 8 + 2 / 12), ('454', 5901, 8 + 2 / 12), ('451', 5902, 8 + 2 / 12), ('448', 5901, 8 + 2 / 12), ('445', 5902, 8 + 2 / 12),
-                     ('442', 5903, 7 + 2 / 12), ('439', 5902, 7 + 2 / 12), ('436', 5904, 7 + 2 / 12), ('433', 5903, 7 + 2 / 12), ('430', 5904, 7 + 2 / 12),
+                     ('442', 5903, 7 + 2 / 12), ('439', 5902, 7 + 2 / 12), ('436', 5904, 7 + 2 / 12), ('433', 5905, 7 + 2 / 12), ('430', 5904, 7 + 2 / 12),
                      ('427', 5905, 7 + 2 / 12), ('424', 5904, 7 + 2 / 12), ('421', 5906, 7 + 2 / 12), ('418', 5906, 7 + 2 / 12)]:
     c = W400[cid]
     mem(no, (c['x'], c['z']), (LINE, c['z']), off, f'{S_W}: 8B13 {no} from column {cid} to the 14WF30 line, +{int(off)}\'-{round((off % 1) * 12)}"'
-        + (' (the last digit is under a 20-A-73 leader: read 5906, ASSUMED)' if cid == '421' else '')
-        + (' (read 5903 on the scan; its 525A right support is the 500 junction\'s detail, a post here: ASKED)' if cid == '433' else ''))
+        + (' (the last digit is under a 20-A-73 leader: 5906, the user v2.2.2: no 5908 runs here, a reused number)' if cid == '421' else '')
+        + (' (5905: the user, v2.2.2; the scan\'s "5903" misread)' if cid == '433' else ''))
 # the 14WF30 line: 5912 / 5911 (+8'-8") from 103 past 1100 to 500, 5910 (+7'-8") 500 -> the first post, 5907 (+7'-8") the last post -> 1000;
 # they run beside 1100 / 500 / 1000 (the line is 0.48' west of the columns' faces) and butt at the columns' centre lines
 C103 = CB['103']
@@ -245,7 +245,7 @@ C803 = CB['803']
 S_P = 'SA-3 rev 7 part framing plan (+8\'-10"), 19-A-908'
 mem(5929, (PX0, PZ1), (PX0, C803['z'] + C803['sz'] / 2), 8 + 10 / 12, f'{S_P}: 12B16.5 5929 from 803 south into 5930 over the post', fix='b')
 mem(5930, (PX0, PZ1), (PX1 + 2 * IN, PZ1), 8 + 10 / 12, f'{S_P}: 12B16.5 5930 on the posts (left end sits on its post); its right end at 5931 (detail 178A, with the connections)', fix='b')
-mem(5927, (PX0, PZ0), (PX1, PZ0), 8 + 10 / 12, f'{S_P}: 12B16.5 5927 (its label reads +8\'-10" as the others, the Revit too), "9\'-1"" north of 5930 (ASSUMED reading of the string)')
+mem(5927, (PX0, PZ0), (PX1, PZ0), 8 + 10 / 12, f'{S_P}: 12B16.5 5927; the inset\'s label reads "(+8\'-0")" with the "1" of "10" likely faded: at +8\'-0" its top would stand 2" over 5929 / 5931\'s bottoms, no web to take its 26.5K / 26.5K (5-AB1) standard connections: +8\'-10" as the other three and the Revit; "9\'-1"" north of 5930 (ASSUMED reading of the string)')
 mem(5931, (PX1, PZ1), (PX1, C803['z']), 8 + 10 / 12, f'{S_P}: 12B16.5 5931; 19-A-908: its north end cut and carried on the 6" block wall at the voided beam 166 / removed post C-7 (803\'s centre line)', fix='b')
 
 # ---------------------------------------------------------------- resolve the ends: carried to the column face or the girder's web (the user, v2.0.3 / v2.2)
@@ -398,7 +398,7 @@ post(66.4166, 17.5833, [5917], 3.5, '550A', CAP552, 'SA-3 "37\'-2" post"; SA-2 5
 post(80.5, 27.3749, [5868], 3.5, '550A', CAP552, 'SA-3 "23\'-1" post"; SA-2 550A: under 5868 (+8\'-2")')
 post(PX0, PZ1, [5930], 3.5, '550A', CAP552, 'SA-3 part plan; SA-2 550A (117\'-11 1/2", 85\'-7 1/2"): 5930\'s left end sits on it (remark 4)')
 post(103.583 - (107 + 10 / 12), PZ1, [5930], 3.5, '550A', CAP552, 'SA-2 550A "107\'-10"": under 5930 by its east end')
-for z, no in [(-10.0, 5903), (0.0, 5904), (10.0, 5905), (20.0, 5904), (30.0, 5906)]:
+for z, no in [(-10.0, 5905), (0.0, 5904), (10.0, 5905), (20.0, 5904), (30.0, 5906)]:
     post(X73, z, [no], 3.0, '20-A-73', CAP73, f'20-A-73 (SA-3 / SA-2 cloud, revision 5): 3" std pipe post under 8B13 {no} (+7\'-2"), "199\'-4"", on a 2\'-0" x 2\'-0" pier to rock')
 # 20-A-2 (Book 20, 7-17-68, revised to 11-20-68): a 6" x-strong pipe post at "120'-1"" / "63'-2 1/2"", PL 10 x 3/4 x 0'-10" at El 242.00
 # (anchor bolts 3 1/2" each way of the centre, sec. c-c), PL 7 x 3/4 x 0'-7" under the S-2 (El 274) member it carries at its "(-5)",
