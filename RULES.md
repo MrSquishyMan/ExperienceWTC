@@ -339,3 +339,5 @@ Tags:
     where two ends meet a girder back to back), its head and nut stand clear; a seat stays on the face it is welded to; an end's
     detail that names a column goes to that column. Where a sheet is missing, build the family's nearest scheduled size, say so in
     the part's source and ask.
+102. **Audit a level before its concrete** (v2.2.5): run `tools/plans/audit_b5.py` (or the level's own) and lay every member over the
+    registered framing scan; read the overlay tile by tile. A member off its scan line is wrong however well it connects.

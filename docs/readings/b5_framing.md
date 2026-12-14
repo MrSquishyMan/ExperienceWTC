@@ -154,6 +154,28 @@ come with B3.
 **20-A-73's "soffit clips"** (WTCI-000040-L p41): clips each side of the post under the beam, put in after the encasement is cut away
 to weld the cap and before it is patched: they belong to the encasement (with B5's concrete).
 
+## The audit before the concrete (v2.2.5)
+
+The user asked for every piece of steel and every connection checked again before B5's concrete. `tools/plans/audit_b5.py` runs the
+generator and checks each member against its Book 5 row (number, shape), each end against what it meets (web face, column face,
+girder extent, the depth the two webs share), each detail against the kind of support (column details at columns), that every end has
+hardware, every bolt's grip, collinear overlaps.  Then every member was laid over the SA-3 scan (registered at 101 / 159 / 359 / 301)
+and the overlay read tile by tile.
+- **5913** (16WF45 +9'-2") was on 500 / 501's centre line (z -40); the scan has it on "146'-0"" (z -42.417), the core's north face line
+  as 5880, from the 14WF30 5911 on the west line (26.5K) to 501 (260A).  Moved.  Everything else lies on its scan line.
+- **5929**'s north end (fixed at 803's face) had no connection: a fixed end now still names what it meets (283J at 803 built).
+- **Seats on flush faces** (5893 at 706, 343A; 5837 at 501 / 502 / 1001 / 1002, 238B; 5867 at 1009, 529A) had been held to the
+  face's width and lost their bolts; only a face recessed between plates (a box's PL1, a rolled column's web) holds a seat now, a flush
+  face lets it pass the column's corner as 343A / 238 draw it.
+- **170G** (6-AB2-73.2, read): PL P 3/8, 4 - 3/4" in two rows @ 3" (was ASSUMED 2 - 3/4").  **528A** at 1000: its PL 1/2 to the column,
+  3 - 7/8" @ 4" through the web, added.
+- Left as they are (the audit names them): 5851 / 5874's column details at beam ends (217A / 213B: they are the beams framing into the
+  seated one); 5930's right end (507, its post bolts); 5883 / 5842 meeting each other at 513A (asked below).
+
+**Erection lugs** (the user: present after they were cut off): on each PL2 face of every core column at its El 277 splice, a stub on
+the lower piece and one on the upper, square to the face: 3/4" x 1" proud x 8", 1/2" clear of the weld (ASSUMED: not on the drawings;
+the user's friend's model shows them).
+
 ## Open (asked)
 
 Answered (the user, v2.2.2 -> v2.2.3):
@@ -171,5 +193,8 @@ Answered (the user, v2.2.2 -> v2.2.3):
 Open:
 1. 19-A-926's stack (above).
 2. 20-A-2: the size of the S-2 (El 274) member the post carries (the label reads like "8?23.0 (-5)"); taken 8" deep (with B3).
+4. 513A (6-AB2-160): 5883 (10WF29) and 5842 (10WF21) meet at (88.88, -42.54), each drawn into the other; the sheet's plan shows a
+   PL 5/8 welded to one and bolted 2 - 7/8" @ 5" to the other's web: which carries which.
+5. The erection lugs' size (a photo of a splice would set it).
 3. 5910 (+7'-8") and 5911 (+8'-8") meet beside 500 on one line at different tops (their webs overlap 1.9"): both name 525A (the
    junction's detail); built butting at 500's centre line, no splice.

@@ -102,23 +102,26 @@ def col_face(cid, ax, sgn, lat, half, el):
     r = box(c); return r[ax] if sgn > 0 else r[2 + ax]
 
 def col_span(cid, ax, sgn, lat, half, el):
-    """the lateral extent (world, along the other axis) of the face col_face gives: a seat or angle on it stays inside"""
+    """the lateral extent (world, along the other axis) a seat or angle welded to the face col_face gives may take: a face recessed
+    between plates standing out past it (a box's PL1 between its PL2s, a rolled column's web between its flanges) holds it between
+    them; a flush face lets it run past the face's edge (343A / 238B: the seat under a beam passing the column's corner, v2.2.5)"""
+    WIDE = (-1e9, 1e9)
     c = CB[cid]; ctr = (c['x'], c['z'])
     if cid in CORE_P and 'B' in piece(CORE_P[cid], el):
-        p = piece(CORE_P[cid], el); B, D, T2 = p['B'] * IN, p['D'] * IN, p['T2'] * IN
-        if ax == 0: return (ctr[1] - D / 2, ctr[1] + D / 2)
+        p = piece(CORE_P[cid], el); B, T2 = p['B'] * IN, p['T2'] * IN
+        if ax == 0: return WIDE
         inside = abs(lat - ctr[0]) + half <= B / 2 - T2 + 1e-6
-        return (ctr[0] - (B / 2 - T2), ctr[0] + (B / 2 - T2)) if inside else (ctr[0] - B / 2, ctr[0] + B / 2)
+        return (ctr[0] - (B / 2 - T2), ctr[0] + (B / 2 - T2)) if inside else WIDE
     rolled = None
     if cid in CORE_P: rolled = (WF[piece(CORE_P[cid], el)['shape']], 0)
     elif cid in INT_P: rolled = (WF[piece(INT_P[cid], el)['shape']], 1 if INT_P[cid]['flangesAlong'] == 'x' else 0)
     if rolled:
-        w, dax = rolled; d, bf, tf, k = w['d'] * IN, w['bf'] * IN, w['tf'] * IN, w['k'] * IN
+        w, dax = rolled; d, tf, k = w['d'] * IN, w['tf'] * IN, w['k'] * IN
         o = ctr[1 - ax]
-        if ax == dax: return (o - bf / 2, o + bf / 2)
+        if ax == dax: return WIDE
         if abs(lat - o) + half <= d / 2 - tf + 1e-6: return (o - (d / 2 - k), o + (d / 2 - k))
-        return (o - d / 2, o + d / 2)
-    r = box(c); return (r[1 - ax], r[3 - ax])
+        return WIDE
+    return WIDE
 
 # ---------------------------------------------------------------- the Revit centre lines (S-A-3), registered as extract_b6b5.py does
 P5 = list(paths(to_svg(PDF, 5, '/tmp/wtc_svg_m5.svg')))
@@ -231,7 +234,10 @@ for z0, z1 in zip(POSTZ, POSTZ[1:]):
     mem(5909, (LINE, z1), (LINE, z0), TYP, f'{S_W}: 8B13 5909 (+13\'-2", no offset) between the posts, framing into the 18WF50s over the posts')
 for z, no in zip(POSTZ, [5914, 5915, 5914, 5915, 5914]):
     mem(no, (LINE, z), (CB['701']['x'], z), TYP, f'{S_W}: 18WF50 {no} from the post at ({LINE:.2f}, {z:.0f}) to the 16WF40 line (sits on the post, 503B)')
-mem(5913, (CB['500']['x'], -40.0), (CB['501']['x'], -40.0), 9 + 2 / 12, f'{S_W}: 16WF45 5913 (+9\'-2"), 500 to 501')
+# 5913 (v2.2.5, the audit's overlay on SA-3): on "146'-0"" (z -42.417), the core's north face line as 5880 beyond 501, from the 14WF30
+# 5911 on the west line (26.5K) to 501 (260A); v2.2.1 - 4 had it on 500 / 501's centre line z -40
+Z5913 = 103.583 - 146.0
+mem(5913, (LINE, Z5913), (CB['501']['x'], Z5913), 9 + 2 / 12, f'{S_W}: 16WF45 5913 (+9\'-2"), "146\'-0"", from the 14WF30 5911 to 501')
 mem(5916, (CB['1000']['x'], 40.0), (CB['1001']['x'], 40.0), 9 + 2 / 12, f'{S_W}: 16WF45 5916 (+9\'-2"), 1000 to 1001 (the Revit draws it)')
 C101 = CB['101']
 mem(5898, (C101['x'], -90.0), (C101['x'], C101['z']), 8 + 2 / 12, f'{S_W}: 8B13 5898 (+8\'-2"), from 101 south to 5900')
@@ -311,7 +317,13 @@ def onpost(m, end):
 for passno in (0, 1):
   for m in members:
     for end in ('a', 'b'):
-        if end in m['fix']: continue
+        if end in m['fix']:
+            # a fixed end stays where it is drawn, but what it meets is still named (5929 at 803, 283J; v2.2.5)
+            if not m['ends'].get(end):
+                h = hit(m, end)
+                if h and abs(h[0]) < 0.05 and h[1] in ('col', 'beam'):
+                    m['ends'][end] = dict(to=h[1], id=h[2] if h[1] == 'col' else h[2]['no'])
+            continue
         ps = onpost(m, end)
         if ps and ps[3] == m['no']:
             ax = axis(m); q = m['b' if end == 'a' else 'a']; sgn = 1 if m[end][ax] > q[ax] else -1

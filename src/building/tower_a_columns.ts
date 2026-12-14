@@ -208,6 +208,15 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
             plate(w, B(-w1 / 2, -d + 1.5 - R, w1 / 2, -d + 1.5, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
             plate(w, B(-w1 / 2, d - 1.5, w1 / 2, d - 1.5 + R, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
           }
+          // the erection lugs (the user, v2.2.5: present after they were cut off once the splice was welded): on each PL2 face, centred,
+          // a plate on the lower piece and one on the upper standing square to the face, cut back to a stub.  Their size is not on
+          // the drawings: 3/4" thick, 1" proud, 8" tall, 1/2" clear of the weld (ASSUMED, from the user's friend's model)
+          const LT = 0.75, LP = 1, LH = 8, lsrc = `${s0}: splice ${det} at El ${e0}: an erection lug's stub, cut off after the splice was welded (3/4" x 1" proud x 8": ASSUMED, not on the drawings)`;
+          for (const sx of [-1, 1]) {
+            const x0 = sx > 0 ? b : -b - LP, x1 = sx > 0 ? b + LP : -b;
+            plate(w, B(x0, -LT / 2, x1, LT / 2, e0 + (ws + 0.5) * IN, e0 + (ws + 0.5 + LH) * IN), lsrc, `${tag}:lug`);
+            plate(w, B(x0, -LT / 2, x1, LT / 2, e0 - (0.5 + LH) * IN, e0 - 0.5 * IN), lsrc, `${tag}:lug`);
+          }
           welds++;
         }
         if (!hide) { const v = B(-b + t2, -zi, b - t2, zi, e0, e1); cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${c.id}${set.tower}: closed between its plates, the ground / truss and the cap` }); }

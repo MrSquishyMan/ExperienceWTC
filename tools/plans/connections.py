@@ -65,7 +65,7 @@ STIFF = {    # stiffened seats: stiffener P (out Pa, t tp), seat Q (across Qw (N
     '260B': dict(Pa=5, tp=3 / 8, Qw=None, Qa=6, tq=3 / 8, A=9, top=(4, 3, 5 / 16, 5.5), nb=4, src='6-AB1-65 / 65.1 detail 260B: PL P 5 x 3/8, PL Q 3/8 (its plan size ASSUMED), A 0\'-9", top L4 x 3 x 5/16, 4 + 2 - 3/4"'),
     '353A': dict(Pa=5, tp=0.5, Qw=8, Qa=9, tq=3 / 8, A=13, top=(4, 4, 5 / 16, 4.5), nb=4, src='6-AB1-160 / 160.1 detail 353A: PL P 5 x 1/2, PL Q 8 x 3/8, A 1\'-1", B 9", top L4 x 4 x 5/16 x 0\'-4 1/2", 4 + 2 - 3/4" A325'),
     '756A': dict(Pa=5.5, tp=0.5, Qw=None, Qa=5.5, tq=0.5, A=10, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-254 detail 756A: PL P 1/2, PL Q 1/2, A 0\'-10", B 0\'-5 1/2", 4 - 3/4" (slotted in Q); top clip L ASSUMED L4 x 3 1/2 x 5/16 x 0\'-5 1/2"'),
-    '528A': dict(Pa=6, tp=0.5, Qw=6, Qa=8, tq=0.5, A=9.5, top=(4, 3.5, 5 / 16, 6), nb=2, src='6-AB2-173 detail 528A: seat PL 6 x 1/2 x 0\'-8" on PL 6 x 1/2 x 0\'-9", top L4 x 3 1/2 x 5/16 x 0\'-6", 2 - 3/4" A325 (its PL 1/2 to the column\'s web, 3 - 7/8" @ 4": not built, ASKED)'),
+    '528A': dict(Pa=6, tp=0.5, Qw=6, Qa=8, tq=0.5, A=9.5, top=(4, 3.5, 5 / 16, 6), nb=2, src='6-AB2-173 detail 528A: seat PL 6 x 1/2 x 0\'-8" on PL 6 x 1/2 x 0\'-9", top L4 x 3 1/2 x 5/16 x 0\'-6", 2 - 3/4" A325'),
     '238A': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238A: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
     '238B': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238B: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
 }
@@ -89,7 +89,8 @@ TAB = {      # a shear plate welded to the support, bolted through the web: t, b
     '527A': dict(t=3 / 8, n=2, p=4, d=0.875, a=2.5, src='6-AB2-172 detail 527A: PL 3/8 welded 1/4 to the pipe both sides, 7/8" A325 @ 4"'),
     '525A': dict(t=0.5, n=2, p=3, d=0.75, a=2.5, src='6-AB2-170 detail 525A at the pipe: PL 1/2, 2 - 3/4" A325 (ASSUMED as section b-b)'),
     '513A': dict(t=5 / 8, n=2, p=5, d=0.875, a=2.5, src='6-AB2-160 detail 513A: PL 5/8 welded 5/16 to the girder, 2 - 7/8" A325 @ 5"'),
-    '170G': dict(t=3 / 8, n=2, p=3, d=0.75, a=3.0, src='6-AB2-73 detail 170G: PL P welded 1/4 to the girder\'s web, bolts K @ 3" (its schedule not read: PL 3/8, 2 - 3/4" ASSUMED)'),
+    '170G': dict(t=3 / 8, n=2, p=3, d=0.75, a=1.75, cols=2, src='6-AB2-73 / 73.2 detail 170G: PL P 3/8 welded 1/4 to the girder\'s web, 4 - 3/4" bolts K @ 3" (two rows of two), the beam coped'),
+    '528A-col': dict(t=0.5, n=3, p=4, d=0.875, a=2.5, src='6-AB2-173 detail 528A: PL 1/2 welded to the column, 3 - 7/8" A325 @ 4" through the web'),
     '755': dict(t=7 / 8, n=2, p=3, d=1.0, a=1.75, cols=2, src='6-AB1-253 detail 755: PL P 7/8 welded to the column, 4 - 1" bolts 3" x 3" (slotted in P)'),
 }
 
@@ -329,7 +330,9 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 dd = det
                 if det == '529A' and m['shape'].startswith('8B'): dd = '529A/B'
                 if dd in SEAT_L: seat_angle(fr, m, SEAT_L[dd], f'{src0}: {SEAT_L[dd]["src"]}', tag, wmax)
-                elif dd in STIFF: stiff_seat(fr, m, STIFF[dd], f'{src0}: {STIFF[dd]["src"]}', tag, wmax)
+                elif dd in STIFF:
+                    stiff_seat(fr, m, STIFF[dd], f'{src0}: {STIFF[dd]["src"]}', tag, wmax)
+                    if dd == '528A': tab(fr, m, end, TAB['528A-col'], f'{src0}: {TAB["528A-col"]["src"]}', tag)
                 elif det == '283J':
                     L = {8: 6, 10: 7, 12: 9}.get(int(round(d)), 9); t = 1.0
                     lo, hi = web_zone(m, end); em = (lo + hi) / 2; e0, e1 = em - L / 2 * IN, em + L / 2 * IN
