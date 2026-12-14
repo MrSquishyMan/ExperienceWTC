@@ -1146,7 +1146,8 @@ function pathCorridors(): R4[] {
 
 /**
  * v2.1.16 (the user: the curbs between the tracks "surely did not extend that far past the column"): between two corridors on one
- * side the grade beam's upstand is only a block round each column (its base plate + 3"), the rest ballast over the grade beam.
+ * side the grade beam's upstand runs from the first column to the last (v2.1.17: unbroken between them), ending at the end columns'
+ * base plates + 3"; the rest ballast over the grade beam.
  * fill: those gaps less the blocks (ballast); blocks: the upstand kept.
  */
 let CURBS: { fill: R4[]; blocks: R4[] } | null = null;
@@ -1158,8 +1159,12 @@ function pathCurbs(): { fill: R4[]; blocks: R4[] } {
     for (let i = 0; i + 1 < C.length; i++) {
       const g: R4 = sd > 0 ? [Ru, C[i][3], O, C[i + 1][1]] : [-O, C[i][3], -Ru, C[i + 1][1]];
       if (g[3] <= g[1] + 1e-6) continue;
-      const bl = dataB.plates.filter(p => p.kind === 'exterior' && Math.abs(p.x - sd * R) < 2 && p.z > g[1] && p.z < g[3])
-        .map(p => [sd > 0 ? R - u : -R - u, Math.max(g[1], p.z - p.sz / 2 - 0.25), sd > 0 ? R + u : -R + u, Math.min(g[3], p.z + p.sz / 2 + 0.25)] as R4);
+      // v2.1.17 (the user): the curb runs on unbroken from the first column to the last of the set; only past the end ones is it cut
+      // back (to their base plates + 3"), the rest of the gap ballast
+      const ps = dataB.plates.filter(p => p.kind === 'exterior' && Math.abs(p.x - sd * R) < 2 && p.z > g[1] && p.z < g[3]);
+      if (!ps.length) { fill.push(g); continue; }
+      const b0 = Math.max(g[1], Math.min(...ps.map(p => p.z - p.sz / 2)) - 0.25), b1 = Math.min(g[3], Math.max(...ps.map(p => p.z + p.sz / 2)) + 0.25);
+      const bl: R4[] = [[sd > 0 ? R - u : -R - u, b0, sd > 0 ? R + u : -R + u, b1]];
       blocks.push(...bl); fill.push(...rectMinus(g, bl));
     }
   }

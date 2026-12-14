@@ -222,6 +222,9 @@ export class Menu {
     for (const [k, t, note] of rows) this.row(body, t, this.range(V[k], 0, 1, 0.05, v => `${Math.round(v * 100)}`, v => { V[k] = v; changed(); }), note);
   }
   private gameplay(body: HTMLElement) {
+    const S = settings;
+    // v2.1.17 (the user): walking speed, half the old walk (4.6 ft/s) to 80% of the run (11 ft/s); default the old walk + 15%
+    this.row(body, 'Walking speed', this.range(S.walkSpeed ?? 5.3, 2.3, 8.8, 0.1, v => `${v.toFixed(1)} ft/s · ${(v * 0.6818).toFixed(1)} mph`, v => { S.walkSpeed = v; changed(); }), 'running (Shift) stays 11 ft/s');
     const head = document.createElement('p'); head.style.color = '#8d897f';
     head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Only the structure is built so far: the other layers are empty until their parts arrive.';
     body.append(head);

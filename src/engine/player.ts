@@ -75,13 +75,14 @@ export class Player {
       const sp = sprint ? 90 : 22, up = (k.has('Space') ? 1 : 0) - (k.has('ControlLeft') || k.has('KeyC') ? 1 : 0);
       this.p[0] += (fx * f + rx * r) * sp * dt; this.p[2] += (fz * f + rz * r) * sp * dt; this.p[1] += up * sp * dt;
     } else {
-      const sp = crouching ? 2.2 : sprint ? 11 : 4.6;
+      const walk = Math.min(8.8, Math.max(2.3, settings.walkSpeed ?? 5.3));   // (v2.1.17: the Gameplay setting)
+      const sp = crouching ? 2.2 : sprint ? 11 : walk;
       const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, x0 = this.p[0], z0 = this.p[2];
       for (let i = 0; i < n; i++) this.step(h, (fx * f + rx * r) * sp, (fz * f + rz * r) * sp, k.has('Space'));
       // v2.1.16 (the user: very slight view bobbing, its intensity a setting): the head rises once a step (a step ~2 1/2 ft, half a
       // stride) and sways once a stride, with the speed over the ground actually covered; at 100% 0.08 ft up and down, 0.04 ft aside
       const v = dt > 0 ? Math.hypot(this.p[0] - x0, this.p[2] - z0) / dt : 0, onGround = Math.abs(this.vy) < 0.5;
-      this.bobA += ((onGround ? Math.min(1.3, v / 4.6) : 0) - this.bobA) * Math.min(1, dt * 8);
+      this.bobA += ((onGround ? Math.min(1.3, v / walk) : 0) - this.bobA) * Math.min(1, dt * 8);
       this.bobPh = (this.bobPh + v * dt * (Math.PI / 2.5)) % (Math.PI * 2);
     }
     const eye = this.god ? EYE : EYE_CROUCH + (EYE - EYE_CROUCH) * (this.h - HEIGHT_CROUCH) / (HEIGHT - HEIGHT_CROUCH);
