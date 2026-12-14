@@ -106,6 +106,51 @@ end; the user, v2.2: update the v2.1.2 bases, which had a 1'-2" plate flush with
 Transcribed in `tools/plans/b5_framing.py` (shape, type, Fy, left / right support, remark) for 5332, 5355 - 5359, 5834 - 5931.  All SA-3
 beams are type 100 (rolled), Fy 36; none of them carries studs.  Shapes on the plan and in the schedule agree for every number read.
 
+## Connections (v2.2.2)
+
+`tools/plans/connections.py` (called by `b5_framing.py`) builds, at every beam end, the detail its Book 5 row names, as plates, angle
+legs and bolts (heavy hex head, heavy hex nut, 1/4" of shank past the nut; the shank inside the grip is not built).  Sheets read
+(the user's Book 6 scans; page = PDF page):
+
+| detail | sheet (WTCI page) | what is built |
+|---|---|---|
+| 111A / H | 6-AB2-13, 13.1, 13.2 (WTCI-22 p32 – 34) | 111A: PL P 5 x 5/8 under PL Q 7 x 5/8, B 0'-10", top L4 x 3 x 5/16 x 0'-6"; 111H: seat L8 x 4 x 1 (0'-5" for 8B / 12B / 8WF17-20, 0'-8" for the WFs), top L5 x 3 1/2 x 5/16 x 0'-5 1/2"; 4 - 3/4" A325 in the seat, 2 in the top angle |
+| 260A / B / C | 6-AB1-65, 65.1, 65.3 (WTCI-20 p167 – 169) | A / B: P 5 x 3/8, Q 3/8, A 1'-0" / 0'-9", top L4 x 3 x 5/16; C: seat L8 x 6 x 1 x 0'-6" (8" out), top L4 x 3 x 5/16 |
+| 283I / J | 6-AB1-90.6 (WTCI-20 p223) | I: seat L7 x 4 x 3/8 x 0'-6", top L4 x 3 1/2 x 5/16 x 0'-5 1/2"; J: one L8 x 4 x 1 (0'-6" / 7" / 9" for 8 / 10 / 12") welded 5/8 to the column, 4 - 1 1/8" through the web |
+| 238A / B | 6-AB1-45, 45.1 (p123 – 124) | ST5WF27 under PL Q 3/8, A 0'-10", B 0'-6 1/2", top L5 x 3 x 5/16 |
+| 213B, 217A | 6-AB1-20.2, 24.1 (p64, p71) | the seated beam: L8 x 4 x 1 x 0'-8", top L4 x 4 x 1/4 x 0'-4"; the beam framing into it: 26.5K standard |
+| 350A / B | 6-AB1-157.1 – .3 (WTCI-21 p79 – 81) | the 12WF27s run on beside 806 / 707 to the columns' centre lines (their flange on the column's side cut 1/4" off the face, "cut not chip"), spliced to 5861 with PL P 3/8 (3 - 3/4" each side); each beam's L7 x 4 x 1/2 x 0'-9" welded to the column, 3 - 3/4" through its web; 5893 into 5862 on 2L4 x 3 1/2 x 5/16 x 0'-8 1/2" (R) |
+| 353A | 6-AB1-160, 160.1 (p86 – 87) | P 5 x 1/2, Q 8 x 3/8, A 1'-1", B 9", top L4 x 4 x 5/16 x 0'-4 1/2" |
+| 753, 755, 756A | 6-AB1-251, 253, 254 (p234, 236, 237) | 753: seat L8 x 8 x 3/4 x 0'-8"; 755: PL P 7/8 to the column, 4 - 1" (3" x 3"); 756A: P 1/2, Q 1/2, A 0'-10", B 0'-5 1/2" |
+| 170G | 6-AB2-73 (WTCI-22 p74) | a shear plate on the girder's web, bolts K @ 3" (schedule not read: PL 3/8, 2 - 3/4", ASSUMED) |
+| 457A | 6-AB2-108 (p117) | the 12WF27 on the 10WF33's end: 4 - 3/4" through both flanges, stiffeners 3/8 both sides of both webs; the 10WF33 runs on to the girder's far flange edge |
+| 503A / B, 504, 507, 508 | 6-AB2-153, 153.1, 155, 156 (p161 – 165) | the beam on the post's cap: 4 - 3/4" (552), 8" apart; the other beam on one L4 x 4 x 7/16 (503A: 3 - 1", 503B: 2 - 7/8" @ 3") through the deeper beam's web; 507: 4 - 3/4" through the plate, 3" each way; 508: the hanger's PL 3/4 on the top flange, 4 - 7/8" A325 3 1/2" each way, the beam 4 3/4" past the pipe |
+| 513A, 524A – 529A | 6-AB2-160, 169 – 174 (p169, 177 – 182) | 513A: PL 5/8, 2 - 7/8" @ 5"; 526A / 527A: PL 3/8 on the pipe, 7/8" @ 4"; 524A / 525A: PL 1/2, 3 - 3/4" @ 4"; 525A (c-c) 2L4 x 3 1/2 x 3/8; 528A: 2L4 x 3 1/2 x 5/16, seat PL 6 x 1/2 x 0'-8" on PL 6 x 1/2 x 0'-9", top L4 x 3 1/2 x 5/16 x 0'-6"; 529A: L6 x 4 x 3/4 x 0'-9" (8B: 5/8 x 0'-8"), top L4 x 3 1/2 x 5/16 x 0'-7 1/2" (0'-5") |
+| kip reactions | Book 20 note 5 (20-AB-0.1); the 1966 Manual | 2L4 x 3 1/2 x 5/16, two rows of 3/4" A325 @ 3" (0'-5 1/2"), three for the 14 – 18" WF girders' 26.5K ends |
+
+Built where its sheet was not found (ASSUMED from the family, each part's source says so): 105H, 106C (as 106D / F: P 5 x 1/2, Q 1/2,
+A 0'-10"), 343A (as 111A), 283H (as 283I), 220A (as 350's side angle), 6-AB1-1's standard top clip (L4 x 3 1/2 x 5/16 x 0'-5 1/2").
+A seat on a face narrower than the seat (a beam mostly past the column's edge: 5893 at 706, 5894 at 803 / 804) slides along the face to
+stay on it; 17 bolts whose head or nut would stand in a plate or web beside them are left out (listed in the build's notes).
+
+Two ends resolved anew: a column's detail on an end the plan's lines take to a girder goes to the column (5891 onto 704's flange, 213B;
+5891 / 5887 onto 705 / 605, 217A); a girder whose drawn end stops short of the beam's line no longer takes it where a column face lies
+just beyond (5834 / 5835 into 502 / 1002, 5856 into 804).
+
+**The NE stair's hangers** (SA-3 and SA-4 both dimension them): "32'-8"", "13'-5"", "39'-10"" west of the east reference line,
+"197'-4"" / "201'-3"" north of the south one (x 70.917 / 90.167 / 63.750; v2.2.1 had them on the Revit's 5356 / 5358 lines, 2" off).
+3 1/2" std pipe from 508's plate on 5359 / 5355 up to SA-4 (El 264, note 1: beams 15" below the reference floor): 12B16.5 5161 (Book
+5: type 700, supports 739 / 739) over the two west ones, 18WF55 5168 (the Revit S-A-4's line at x 90.169) over the east one; detail 551:
+PL 3/4 under the beam's bottom flange (12" along it, its width ASSUMED 6"); its 4 - 3/4" bolts come with B4's framing.
+
+**20-A-2** (Book 20, WTCI-000040-L p5): the 6" x-strong post at "120'-1"" / "63'-2 1/2"": PL 10 x 3/4 x 0'-10" at El 242.00 (anchor
+bolts 3 1/2" each way, sec. c-c), PL 7 x 3/4 x 0'-7" at its top under the S-2 (El 274) member the two 10WF21 (-5) frame into; 3/8 web
+stiffeners both sides in that member.  The member's size is not legible on the sheet: taken 8" deep at (-5) (ASKED); the stiffeners
+come with B3.
+
+**20-A-73's "soffit clips"** (WTCI-000040-L p41): clips each side of the post under the beam, put in after the encasement is cut away
+to weld the cap and before it is patched: they belong to the encasement (with B5's concrete).
+
 ## Open (asked)
 
 1. The two short 12B16.5s by 601 / 901 (x -51.74, between 5885 and 5844): no legible number (a "19'-3"" string crosses them).
@@ -113,3 +158,7 @@ beams are type 100 (rolled), Fy 36; none of them carries studs.  Shapes on the p
 3. 421's 8B13: 5906 or 5908 (a leader crosses the last digit).
 4. 5927's offset: the scan's label is smudged ("+8'-0"" or "+8'-10""); taken +8'-10" with the other three and the Revit.
 5. 19-A-926: where along the south wall the 20I seats and the 18C stand, and how far.
+6. 20-A-2: the size of the S-2 (El 274) member the post carries (the label reads like "8?23.0 (-5)"); taken 8" deep.
+7. 5910 (+7'-8") and 5911 (+8'-8") meet beside 500 on one line at different tops (their webs overlap 1.9"): how they pass (built
+   butting at 500's centre line, no splice); 5903 (8B13, 525A) frames in there just past 5910's end.
+8. The sheets not found for 105H, 106C, 343A, 283H, 220A's schedule and 6-AB1-1 (the standard top clip): built from their families.

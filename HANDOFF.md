@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.1 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.2, the B5 connections (§7)
+**Last version:** v2.2.2 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.3, B5's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -892,10 +892,35 @@ offsets on one beam = it slopes; connections built now (Book 6 details; standard
 - **The 10C15.3 outside walls 300 / 200** (SA-3 +11'-0"; 6-AB2-25: by others, plaza side, top El 253'-0", toes 3" off the columns): one
   chain of 20-ft pieces, mitred across the SE chamfer between the corner columns' outer corners, on L8 x 4 x 7/16 angles top and bottom
   at every column (P02B L7 x 4 x 3/8 at 301 / 259); an angle stands on a brace's face plate where one crosses the column there.
-- **Not yet (v2.2.2):** every connection (Book 6: 111H, 283J, 260C, 503B, 753, 525A …; standard framed connections by reaction), the
-  posts' cap bolts and soffit clips, the NE stair's hangers (with B4), the 19-A-926 seats and 18C on the south wall (asked).
-- **Checks:** offline 19 of 20: no floating steel fails for 5861 alone (it butts its neighbours beside 707 / 806 on detail 350's
-  seats, which come with the connections). Overlaps and z-fights clean.
+- **Not yet:** the 19-A-926 seats and 18C on the south wall (asked); 20-A-73's soffit clips (with the encasement).
+- **Checks (v2.2.1):** offline 19 of 20 (5861 floated until the 350 connections, v2.2.2).
+
+### 6ar. B5's connections, the NE stair's hangers, 20-A-2's post (v2.2.2)
+
+The user (v2.2.2): build the four things not yet built — the connections, 5861's detail-350 seats, the NE stair's hangers, 20-A-2's post —
+then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connections".**
+- **`tools/plans/connections.py`** (called by `b5_framing.py`): at every beam end the detail its Book 5 row names (Book 6 sheets read
+  off the scans: 111A / H, 213B, 217A, 238A / B, 260A / B / C, 283I / J, 350A / B, 353A, 457A, 503A / B, 504, 507, 508, 513A, 524A – 529A,
+  753, 755, 756A, 170G), or the standard framed connection for a kip reaction (2L4 x 3 1/2 x 5/16, 3/4" A325 @ 3", Book 20 note 5).
+  Recipes: seat angle + top angle, stiffened seat (stiffener / tee under a seat plate) + top angle, web angles (two, or one for 503),
+  shear plate (on a girder's web, a column, a pipe), the side angle and web splice for a beam beside a column (350), stiffener pairs
+  (457A), bearing bolts through a post's cap, the hanger's plate (508).  Output: axis-aligned parts and bolts in
+  `data/tower_a/b5_framing.json` (`conn_parts`, `bolts`, `hangers`); `framing.ts` builds them (tags `str:b5:conn:<no><end>:…`,
+  `str:b5:bolt:head|nut|end`, `str:b5:hanger:…`), moving an end's hardware with its beam where the beam stopped on a brace's plate.
+  Bolts: heavy hex head and nut (A325 sizes, 1966 Manual), 1/4" of shank past the nut; a bolt passing a second plate or web on its
+  line runs through it (a girder taking ends from both sides); bolts on one line within 1" are one; a bolt whose head or nut would
+  stand in something beside it is left out (17, listed in the notes).  Seats on a face narrower than the seat slide along it.
+  Not found / ASSUMED from their families: 105H, 106C, 343A, 283H, 220A, 6-AB1-1's top clip (asked).
+- **5861 / 350:** 5859 and 5862 (12WF27) now run on beside 806 / 707 to the columns' centre lines (their flange on the column's side
+  cut 1/4" off its face: `BeamEnd.cut` in `wideFlange`), spliced to 5861 (PL P 3/8); each beam's L7 x 4 x 1/2 welded to the column.
+- **Ends resolved anew:** a column's detail on an end the lines take to a girder goes to the column (5891 / 5887 onto 704 / 705 /
+  605); a girder whose drawn end stops short no longer takes an end that has a column face just beyond (5834 / 5835, 5856); 'under'
+  ends (457A) run on to the girder's far flange edge.
+- **Hangers:** at SA-3 / SA-4's dimensions (x 70.917 / 90.167 / 63.750; 2" off v2.2.1's), 3 1/2" std pipe from 508's PL 3/4 on 5359 /
+  5355 to detail 551's PL 3/4 under SA-4's 12B16.5 5161 / 18WF55 5168 (El 264 - 15"); their bolts up top with B4.
+- **20-A-2** (Book 20 p5): the 6" x-strong post on PL 10 x 3/4 x 0'-10" (anchor bolts 3 1/2" each way; `foundations.py` PP2,
+  `foundations.ts` per-post `bolt_off`) to PL 7 x 3/4 x 0'-7" under the S-2 member (taken 8" deep at (-5), asked).
+- **Checks:** offline 20 / 20 (no overlaps, no z-fights, no floating steel).
 
 ---
 
@@ -905,18 +930,15 @@ offsets on one beam = it slopes; connections built now (Book 6 details; standard
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. **v2.2.2 — B5's connections** (Book 6, WTCI-000020 .. 23-L): every support detail SA-3's beams name (111A / H, 283I / J, 260A / B /
-   C, 503A / B, 513A, 217A, 238A / B, 213B, 350A / B (seats beside 707 / 806: fixes 5861's floating), 353A, 457A, 524A – 529A, 753,
-   755, 756A, 106C, 105H (19-A-909), 170G, 504, 507 (178A), 508, 220A, 343A, 283H, 761A…) and the standard framed connections for the
-   reactions (17.4K, 26.5K, 27.0K: 1966 Manual tables, 3/4" A325, Book 20 general notes), the posts' cap bolts, 20-A-73's soffit clips.
-   Locate each detail's sheet: 6-AB1 (WTCI-20 / 21; 6-AB1-157 = WTCI-21 p78), 6-AB2 (WTCI-22; 6-AB2-13 = p32, 25 = p43, 197 = p192).
-2. **B5 concrete** (SCA-2, the user sends the drawing and its data): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
+1. **v2.2.3 — B5 concrete** (SCA-2, the user sends the drawing and its data): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
    encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
-3. **B4 framing (SA-4, beams 15" below El 264)** with the NE stair's hangers (3 1/2" pipe, detail 551) down to 5355 / 5359, then B4's
+   20-A-73's soffit clips go with the encasement.
+2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
    concrete (SCA-3 / 4), then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
-4. **Asked (v2.2.1):** the two unnumbered 12B16.5s by 601 / 901; 433's 5903 vs 5905; 421's 5906 / 5908; 5927's offset; 19-A-926's
-   extent (docs/readings/b5_framing.md "Open").
-5. **Standing items carried from v2.1:** rendering plan (settle by variance, a-trous pass, cached light prep, contact shadows); the
+3. **Asked (v2.2.1 / v2.2.2):** the two unnumbered 12B16.5s by 601 / 901; 433's 5903 vs 5905; 421's 5906 / 5908; 5927's offset;
+   19-A-926's extent; 20-A-2's S-2 member; 5910 / 5911 at 500; the sheets for 105H, 106C, 343A, 283H, 220A, 6-AB1-1
+   (docs/readings/b5_framing.md "Open").
+4. **Standing items carried from v2.1:** rendering plan (settle by variance, a-trous pass, cached light prep, contact shadows); the
    user's benchmark on the current build; browser QA (`python3 qa/run.py`, ~85 min; last 23/23 on v2.1.11: run it this conversation);
    the build size (20.9 MB); the slurry wall's raised parts; the cover photo.
 
@@ -1021,4 +1043,7 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   part plan (19-A-908), 19-A-909; ends carried to what they frame into (columns as built, girders' webs with copes, posts); 15 posts
   (550A, 20-A-73) and their bases updated; the 10C15.3 chain outside walls 300 / 200. `wideFlange` rewritten (per-flange ends,
   copes, fillets), `pipe`, `src/world/overlap.ts`. Offline 19/20 (5861 floats until its detail-350 seats, v2.2.2).
-
+- **v2.2.2 (2026-12-14):** B5's connections (`tools/plans/connections.py`): every Book 5 support from its Book 6 sheet (read off the
+  WTCI-20 / 21 / 22 scans) or the standard framed connection by reaction: 1,133 plates / angle legs, ~1,500 bolts; 350's side angles
+  and splices beside 806 / 707 (5859 / 5862 run on, flange cut at the column); the NE stair's three hangers at SA-3 / SA-4's
+  dimensions up to SA-4's 5161 / 5168; 20-A-2's 6" x-strong post and its base. Offline 20 / 20.

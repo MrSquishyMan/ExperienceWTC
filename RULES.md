@@ -335,3 +335,7 @@ Tags:
 100. **Connections are built** (the user, v2.2): every support Book 5 names, from its Book 6 detail (or the standard framed connection
     for a reaction in kips: the 1966 Manual, 3/4" A325, Book 20 general notes); studs where they could be seen with the architecture
     off. Revisions after fabrication (Book 19) and Book 20's details govern the members they name.
+101. **A connection's parts touch what they join and nothing else** (v2.2.2): a bolt passes every plate and web on its line (one bolt
+    where two ends meet a girder back to back), its head and nut stand clear; a seat stays on the face it is welded to; an end's
+    detail that names a column goes to that column. Where a sheet is missing, build the family's nearest scheduled size, say so in
+    the part's source and ask.

@@ -57,7 +57,10 @@ const at = (p: V3, B: [V3, V3, V3], dy: number, dz = 0): V3 => [p[0] + B[1][0] *
 
 /** what a rolled beam's end does (ft): how far each flange and the web stop short of the end point, and the web's cope where a
  *  flange is cut back (measured down from the beam's top / up from its bottom) */
-export interface BeamEnd { tf?: number; bf?: number; web?: number; copeTop?: number; copeBot?: number }
+export interface BeamEnd { tf?: number; bf?: number; web?: number; copeTop?: number; copeBot?: number;
+  /** both flanges cut on one side over `len` from the end (a beam passing beside a column: "cut not chip"): `side` the local z side
+   *  (+1 / -1), `keep` how much of the flange stays on that side, from the web's centre line */
+  cut?: { len: number; side: number; keep: number } }
 
 /**
  * Rolled beam between a and b (points on its TOP centre line), section `size` (or explicit dimensions), plate by plate: the two flanges,
@@ -71,13 +74,26 @@ export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; b
   const B = frameAlong([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
   const ea = o.ea ?? {}, eb = o.eb ?? {};
   const tA = ea.tf ?? 0, tB = eb.tf ?? 0, bA = ea.bf ?? 0, bB = eb.bf ?? 0, wA = ea.web ?? 0, wB = eb.web ?? 0;
-  const piece = (t0: number, t1: number, dy: number, hy: number, hz: number, part: string) => {
-    if (t1 - t0 < 1e-3 || hy < 1e-4) return;
+  const piece = (t0: number, t1: number, dy: number, hy: number, hz: number, part: string, dz = 0) => {
+    if (t1 - t0 < 1e-3 || hy < 1e-4 || hz < 1e-4) return;
     const m = (t0 + t1) / 2, c: V3 = [a[0] + B[0][0] * m, a[1] + B[0][1] * m, a[2] + B[0][2] * m];
-    plate(w, at(c, B, dy), B, [(t1 - t0) / 2, hy, hz], o.mat, o.src, o.tag + ':' + part, o.texel, o.hidden);
+    plate(w, at(c, B, dy, dz), B, [(t1 - t0) / 2, hy, hz], o.mat, o.src, o.tag + ':' + part, o.texel, o.hidden);
   };
-  piece(tA, L - tB, -s.tf / 2, s.tf / 2, s.bf / 2, 'tf');
-  piece(bA, L - bB, -s.d + s.tf / 2, s.tf / 2, s.bf / 2, 'bf');
+  // a flange, narrowed on one side where an end's `cut` asks it
+  const flange = (t0: number, t1: number, dy: number, part: string) => {
+    const zones: [number, number, { side: number; keep: number }][] = [];
+    if (ea.cut) zones.push([0, ea.cut.len, ea.cut]);
+    if (eb.cut) zones.push([L - eb.cut.len, L, eb.cut]);
+    const br = [...new Set([t0, t1, ...zones.flatMap(z => [z[0], z[1]])].filter(v => v >= t0 && v <= t1))].sort((p, q) => p - q);
+    for (let i = 0; i + 1 < br.length; i++) {
+      const m = (br[i] + br[i + 1]) / 2, z = zones.find(q => m > q[0] && m < q[1]);
+      if (!z) { piece(br[i], br[i + 1], dy, s.tf / 2, s.bf / 2, part); continue; }
+      const k = Math.min(z[2].keep, s.bf / 2), z0 = z[2].side > 0 ? -s.bf / 2 : -k, z1 = z[2].side > 0 ? k : s.bf / 2;
+      piece(br[i], br[i + 1], dy, s.tf / 2, (z1 - z0) / 2, part, (z0 + z1) / 2);
+    }
+  };
+  flange(tA, L - tB, -s.tf / 2, 'tf');
+  flange(bA, L - bB, -s.d + s.tf / 2, 'bf');
   // the web, cut at every place a flange starts or stops: in each stretch it runs between the flanges present there, or to the cope
   const cuts = [...new Set([wA, tA, bA, L - tB, L - bB, L - wB].map(v => Math.round(v * 1e6) / 1e6))].filter(v => v >= wA - 1e-9 && v <= L - wB + 1e-9).sort((p, q) => p - q);
   let full: [number, number] | null = null;

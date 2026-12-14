@@ -7,24 +7,48 @@ import type { V3 } from '../core/math';
 import { IN, yOf } from '../core/units';
 import { type World, solidAABB } from '../world/world';
 import { solidDepth } from '../world/overlap';
-import { wideFlange, pipe, type BeamEnd } from '../gen/steel';
+import { wideFlange, pipe, frameAlong, type BeamEnd } from '../gen/steel';
 import { polyPlate } from '../gen/plate';
 import b5 from '../../data/tower_a/b5_framing.json';
 
 const MAT = 'steel_primer';
-interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number }
+interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number; cut?: { len: number; side: number; ax: number; keep: number } }
 interface Member { no: number | null; shape: string; a: [number, number]; b: [number, number]; top: number; src: string;
   sched: { shape: string; type: number; fy: number; left: string; right: string; remark: string } | null; ends: Record<string, End> }
 interface Post { x: number; z: number; pipe: number; base: string; cap: { t: number; w: number; src: string }; top: number; carries: number[]; src: string }
 interface Level { level: string; shapes: Record<string, { d: number; bf: number; tf: number; tw: number }>; members: Member[]; posts: Post[];
   channel?: { shape: string; top: number; d: number; bf: number; tf: number; tw: number; gap: number; src: string };
   channel_runs?: { wall: number | string; a: [number, number]; b: [number, number] }[];
-  channel_angles?: { col: string; wall: number; x: number; z: number; width: number; kind: string }[]; notes: string[] }
+  channel_angles?: { col: string; wall: number; x: number; z: number; width: number; kind: string }[]; notes: string[];
+  conn_parts?: { lo: [number, number, number]; hi: [number, number, number]; g: string; src: string; tag: string }[];
+  bolts?: Bolt[];
+  hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[] }
+/** a bolt: its axis (0 x, 1 El, 2 z), the two other coordinates (x, El, z order), the head's / nut's bearing faces along it, d inches */
+interface Bolt { ax: number; p: [number, number]; c0: number; c1: number; d: number; flat: string; g: string; src: string }
 
 /** pipe sizes (1966 Manual, standard weight): nominal -> [outside diameter, wall] inches */
-const PIPE: Record<string, [number, number]> = { '3': [3.5, 0.216], '3.5': [4.0, 0.226] };
+const PIPE: Record<string, [number, number]> = { '3': [3.5, 0.216], '3.5': [4.0, 0.226], '6xs': [6.625, 0.432] };
 /** a post's base plate top (El): 550A PL 10 x 1 x 0'-10" on 2" grout on the pier (El 242), 20-A-73 PL 10 x 1/2 x 0'-10" */
-export const POST_BASE_TOP: Record<string, number> = { '550A': 242 + 3 * IN, '20-A-73': 242 + 2.5 * IN };
+export const POST_BASE_TOP: Record<string, number> = { '550A': 242 + 3 * IN, '20-A-73': 242 + 2.5 * IN, '20-A-2': 242 + 2.75 * IN };
+/** heavy hex structural bolts (A325, 1966 Manual): d -> across flats, head height, nut height (inches) */
+const HEX: Record<string, [number, number, number]> = { '0.75': [1.25, 15 / 32, 47 / 64], '0.875': [1.4375, 35 / 64, 55 / 64], '1': [1.625, 39 / 64, 63 / 64], '1.125': [1.8125, 11 / 16, 1 + 7 / 64] };
+const UNIT: Record<string, V3> = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+/** a bolt: the hex head on c0's face, the heavy hex nut on c1's, the shank's end 1/4" past the nut (the shank in the grip not built) */
+function bolt(w: World, b: Bolt, mat: string, tag: string) {
+  const [af, hh, nh] = HEX[String(b.d)].map(v => v * IN), dir = Math.sign(b.c1 - b.c0);
+  const A: V3 = b.ax === 0 ? [1, 0, 0] : b.ax === 1 ? [0, 1, 0] : [0, 0, 1], X = UNIT[b.flat];
+  const V: V3 = [A[1] * X[2] - A[2] * X[1], A[2] * X[0] - A[0] * X[2], A[0] * X[1] - A[1] * X[0]];
+  const P = (c: number): V3 => b.ax === 0 ? [c, yOf(b.p[0]), b.p[1]] : b.ax === 1 ? [b.p[0], yOf(c), b.p[1]] : [b.p[0], yOf(b.p[1]), c];
+  const ngon = (r: number, n: number, a0: number): [number, number][] => Array.from({ length: n }, (_, k) => [r * Math.cos(a0 + 2 * Math.PI * k / n), r * Math.sin(a0 + 2 * Math.PI * k / n)]);
+  const hex = ngon(af / Math.sqrt(3), 6, -Math.PI / 6), oct = ngon(b.d / 2 * IN / Math.cos(Math.PI / 8), 8, Math.PI / 8);
+  const seg = (c0: number, c1: number, poly: [number, number][], part: string) =>
+    polyPlate(w, P((c0 + c1) / 2), X, V, poly, Math.abs(c1 - c0), { mat, src: b.src, tag: `${tag}:${part}`, texel: 1 / 16 });
+  const dd = b.d === 0.75 ? '3/4' : b.d === 0.875 ? '7/8' : b.d === 1 ? '1' : '1 1/8';
+  void dd;
+  seg(b.c0 - dir * hh, b.c0, hex, 'head');
+  seg(b.c1, b.c1 + dir * nh, hex, 'nut');
+  seg(b.c1 + dir * nh, b.c1 + dir * (nh + 0.25 * IN), oct, 'end');
+}
 
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
@@ -43,12 +67,15 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
   const L = (which === 'B5' ? b5 : b5) as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
-  for (const m of L.members) {
+  const pull: Record<string, V3> = {};
+  for (const [mi, m] of L.members.entries()) {
     const s = L.shapes[m.shape];
     const sz = { d: s.d * IN, bf: s.bf * IN, tf: s.tf * IN, tw: s.tw * IN };
     const y = yOf(m.top);
     const a: V3 = [m.a[0], y, m.a[1]], b: V3 = [m.b[0], y, m.b[1]];
-    const endOf = (e?: End): BeamEnd => e ? { tf: e.tf ?? 0, bf: e.bf ?? 0, copeTop: e.cope_top, copeBot: e.cope_bot } : {};
+    const Bz = frameAlong([b[0] - a[0], 0, b[2] - a[2]])[2];
+    const endOf = (e?: End): BeamEnd => e ? { tf: e.tf ?? 0, bf: e.bf ?? 0, copeTop: e.cope_top, copeBot: e.cope_bot,
+      cut: e.cut ? { len: e.cut.len, keep: e.cut.keep, side: Math.sign((e.cut.ax === 0 ? Bz[0] : Bz[2]) * e.cut.side) } : undefined } : {};
     // an end on a perimeter column where a brace / strut plate crosses the face: pulled back off the plate (1/16" steps, at most 3")
     for (const [p, q] of [[a, b], [b, a]] as [V3, V3][]) {
       if (!m.ends[p === a ? 'a' : 'b'] || m.ends[p === a ? 'a' : 'b'].to !== 'col' || Math.max(Math.abs(p[0]), Math.abs(p[2])) < 100) continue;
@@ -58,7 +85,7 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
       for (let k = 0; k <= 48; k++) {
         const pc: V3 = [p[0] + u[0] * (k / 16 * IN + 0.25 * IN), y - sz.d / 2, p[2] + u[2] * (k / 16 * IN + 0.25 * IN)];
         if (!hitsAny(probe(pc, [0.25 * IN, sz.d / 2 - 1e-3, sz.bf / 2 - 1e-3], [u, [0, 1, 0], cr]), near)) {
-          if (k) { p[0] += u[0] * k / 16 * IN; p[2] += u[2] * k / 16 * IN; stopped++; }
+          if (k) { p[0] += u[0] * k / 16 * IN; p[2] += u[2] * k / 16 * IN; stopped++; pull[`m${mi}${p === a ? 'a' : 'b'}`] = [u[0] * k / 16 * IN, 0, u[2] * k / 16 * IN]; }
           break;
         }
       }
@@ -73,6 +100,47 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
     pipe(w, p.x, p.z, y0, y1, od / 2 * IN, t * IN, { mat: MAT, src: `${p.src}; ${p.pipe}" standard pipe (O.D. ${od}", wall ${t}"), base plate top El ${POST_BASE_TOP[p.base].toFixed(3)} to the cap at El ${p.top.toFixed(3)}`, tag: `str:${lv}:post:pipe` });
     const h = p.cap.w / 2;
     box(w, p.x - h, p.top, p.z - h, p.x + h, p.top + p.cap.t, p.z + h, MAT, `${p.src}; ${p.cap.src}`, `str:${lv}:post:cap`);
+  }
+  // ---------------------------------------------------------------- the connections (tools/plans/connections.py: Book 6 / Book 20)
+  // each end's plates, angles and bolts move with its beam where the beam stopped on a brace's plate, then on (1/16" steps) while a
+  // piece of them would still stand in one
+  if (L.conn_parts) {
+    const groups = new Map<string, { parts: NonNullable<Level['conn_parts']>; bolts: Bolt[] }>();
+    for (const p of L.conn_parts) { if (!groups.has(p.g)) groups.set(p.g, { parts: [], bolts: [] }); groups.get(p.g)!.parts.push(p); }
+    for (const b of L.bolts ?? []) { if (!groups.has(b.g)) groups.set(b.g, { parts: [], bolts: [] }); groups.get(b.g)!.bolts.push(b); }
+    let nParts = 0, nBolts = 0, moved = 0;
+    for (const [g, G] of groups) {
+      let d: V3 = pull[g] ?? [0, 0, 0];
+      const lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity];
+      for (const p of G.parts) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.lo[k]); hi[k] = Math.max(hi[k], p.hi[k]); }
+      if (G.parts.length && Math.max(Math.abs(lo[0]), Math.abs(hi[0]), Math.abs(lo[2]), Math.abs(hi[2])) > 99) {
+        const near = nearOf([lo[0] - 1, yOf(lo[1]) - 1, lo[2] - 1], [hi[0] + 1, yOf(hi[1]) + 1, hi[2] + 1]);
+        if (near.length) {
+          const mi = Number(g.slice(1, -1)), m = L.members[mi], e = g.slice(-1) as 'a' | 'b', q = e === 'a' ? m.b : m.a, pe = m[e];
+          const ul = Math.hypot(q[0] - pe[0], q[1] - pe[1]), u: V3 = [(q[0] - pe[0]) / ul, 0, (q[1] - pe[1]) / ul];
+          const hit = (dd: V3) => G.parts.some(p => hitsAny(probe([(p.lo[0] + p.hi[0]) / 2 + dd[0], (yOf(p.lo[1]) + yOf(p.hi[1])) / 2, (p.lo[2] + p.hi[2]) / 2 + dd[2]],
+            [(p.hi[0] - p.lo[0]) / 2 - 1e-3, (p.hi[1] - p.lo[1]) / 2 - 1e-3, (p.hi[2] - p.lo[2]) / 2 - 1e-3]), near));
+          for (let k = 0; k <= 48 && hit(d); k++) d = [d[0] + u[0] * IN / 16, 0, d[2] + u[2] * IN / 16];
+          if (d[0] || d[2]) moved++;
+        }
+      }
+      for (const p of G.parts) {
+        box(w, p.lo[0] + d[0], p.lo[1], p.lo[2] + d[2], p.hi[0] + d[0], p.hi[1], p.hi[2] + d[2], MAT, p.src + (d[0] || d[2] ? `; moved ${(Math.hypot(d[0], d[2]) * 12).toFixed(2)}" off the brace's plate with the beam` : ''), `str:${lv}:${p.tag}`);
+        nParts++;
+      }
+      for (const b of G.bolts) {
+        const bb: Bolt = { ...b, p: [...b.p] as [number, number] };
+        if (b.ax === 0) { bb.c0 += d[0]; bb.c1 += d[0]; bb.p[1] += d[2]; } else if (b.ax === 2) { bb.c0 += d[2]; bb.c1 += d[2]; bb.p[0] += d[0]; } else { bb.p[0] += d[0]; bb.p[1] += d[2]; }
+        bolt(w, bb, MAT, `str:${lv}:bolt`); nBolts++;
+      }
+    }
+    // the hangers (detail 551 / 508): the pipe from the PL on the beam below to the PL under the beam above
+    for (const h of L.hangers ?? []) {
+      pipe(w, h.x, h.z, yOf(h.e0), yOf(h.e1), h.od / 2 * IN, h.wall * IN, { mat: MAT, src: h.src, tag: `str:${lv}:hanger:pipe` });
+      const P = h.plate, ha = P.along / 2, hc = P.across / 2, [hx, hz] = P.run === 'x' ? [ha, hc] : [hc, ha];
+      box(w, h.x - hx, h.e1, h.z - hz, h.x + hx, h.e1 + P.t, h.z + hz, MAT, `${h.src}; the top PL`, `str:${lv}:hanger:plate`);
+    }
+    notes.push(`${L.level} connections: ${nParts} plates / angle legs, ${nBolts} bolts, ${(L.hangers ?? []).length} hangers; ${moved} ends' hardware moved off a brace's plate`);
   }
   // ---------------------------------------------------------------- the channels outside the wall and their angles (6-AB2-25)
   if (L.channel && L.channel_runs) {
@@ -143,6 +211,6 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
     }
     notes.push(`${L.level}: ${L.channel_runs.length} pieces of ${C.shape} outside walls 300 / 200 (by others) on ${(L.channel_angles ?? []).length} pairs of angles`);
   }
-  notes.push(`${L.level} framing: ${L.members.length} beams, ${L.posts.length} posts (SA-3; Book 5); connections to follow; ${stopped} beam ends stopped on a brace / strut plate, ${stood} angles on a brace's face plate`);
+  notes.push(`${L.level} framing: ${L.members.length} beams, ${L.posts.length} posts (SA-3; Book 5); ${stopped} beam ends stopped on a brace / strut plate, ${stood} angles on a brace's face plate`);
   return { notes };
 }

@@ -101,6 +101,25 @@ def col_face(cid, ax, sgn, lat, half, el):
         return ctr[ax] - sgn * bf / 2
     r = box(c); return r[ax] if sgn > 0 else r[2 + ax]
 
+def col_span(cid, ax, sgn, lat, half, el):
+    """the lateral extent (world, along the other axis) of the face col_face gives: a seat or angle on it stays inside"""
+    c = CB[cid]; ctr = (c['x'], c['z'])
+    if cid in CORE_P and 'B' in piece(CORE_P[cid], el):
+        p = piece(CORE_P[cid], el); B, D, T2 = p['B'] * IN, p['D'] * IN, p['T2'] * IN
+        if ax == 0: return (ctr[1] - D / 2, ctr[1] + D / 2)
+        inside = abs(lat - ctr[0]) + half <= B / 2 - T2 + 1e-6
+        return (ctr[0] - (B / 2 - T2), ctr[0] + (B / 2 - T2)) if inside else (ctr[0] - B / 2, ctr[0] + B / 2)
+    rolled = None
+    if cid in CORE_P: rolled = (WF[piece(CORE_P[cid], el)['shape']], 0)
+    elif cid in INT_P: rolled = (WF[piece(INT_P[cid], el)['shape']], 1 if INT_P[cid]['flangesAlong'] == 'x' else 0)
+    if rolled:
+        w, dax = rolled; d, bf, tf, k = w['d'] * IN, w['bf'] * IN, w['tf'] * IN, w['k'] * IN
+        o = ctr[1 - ax]
+        if ax == dax: return (o - bf / 2, o + bf / 2)
+        if abs(lat - o) + half <= d / 2 - tf + 1e-6: return (o - (d / 2 - k), o + (d / 2 - k))
+        return (o - d / 2, o + d / 2)
+    r = box(c); return (r[1 - ax], r[3 - ax])
+
 # ---------------------------------------------------------------- the Revit centre lines (S-A-3), registered as extract_b6b5.py does
 P5 = list(paths(to_svg(PDF, 5, '/tmp/wtc_svg_m5.svg')))
 F = dict(x0=1457.665, y0=1187.5375, k=9.0021389)   # the S-A-1 frame (the same view placement on every sheet of the set)
@@ -203,8 +222,10 @@ mem(5912, (LINE, CB['1100']['z']), (LINE, C103['z'] + C103['sz'] / 2), 8 + 8 / 1
     ends=dict(a=dict(to='beside', id='1100'), b=dict(to='col', id='103')))
 mem(5911, (LINE, CB['500']['z']), (LINE, CB['1100']['z']), 8 + 8 / 12, f'{S_W}: 14WF30 5911 (+8\'-8"), 1100 to 500', fix='ab',
     ends=dict(a=dict(to='beside', id='500'), b=dict(to='beside', id='1100')))
-mem(5910, (LINE, POSTZ[0]), (LINE, CB['500']['z']), 7 + 8 / 12, f'{S_W}: 14WF30 5910 (+7\'-8"), 500 to the post at -20', fix='b')
-mem(5907, (LINE, CB['1000']['z']), (LINE, POSTZ[-1]), 7 + 8 / 12, f'{S_W}: 14WF30 5907 (+7\'-8"), the post at +20 to 1000', fix='a')
+mem(5910, (LINE, POSTZ[0]), (LINE, CB['500']['z']), 7 + 8 / 12, f'{S_W}: 14WF30 5910 (+7\'-8"), 500 to the post at -20', fix='b',
+    ends=dict(b=dict(to='beside', id='500')))
+mem(5907, (LINE, CB['1000']['z']), (LINE, POSTZ[-1]), 7 + 8 / 12, f'{S_W}: 14WF30 5907 (+7\'-8"), the post at +20 to 1000', fix='a',
+    ends=dict(a=dict(to='beside', id='1000')))
 for z0, z1 in zip(POSTZ, POSTZ[1:]):
     mem(5908, (LINE, z1), (LINE, z0), 7 + 2 / 12, f'{S_W}: 8B13 5908 (+7\'-2") between the posts')
     mem(5909, (LINE, z1), (LINE, z0), TYP, f'{S_W}: 8B13 5909 (+13\'-2", no offset) between the posts, framing into the 18WF50s over the posts')
@@ -229,12 +250,12 @@ mem(5931, (PX1, PZ1), (PX1, C803['z']), 8 + 10 / 12, f'{S_P}: 12B16.5 5931; 19-A
 
 # ---------------------------------------------------------------- resolve the ends: carried to the column face or the girder's web (the user, v2.0.3 / v2.2)
 def axis(m): return 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1
-def hit(m, end):
+def hit(m, end, cols_only=False, side_gap=0.21):
     """the distance (ft) from the drawn end, outward, to the face it meets; (t, kind, what)"""
     ax = axis(m); p = m[end]; q = m['b' if end == 'a' else 'a']
     sgn = 1 if p[ax] > q[ax] else -1
     S = sh(m['shape']); lat = p[1 - ax]; bot = m['top'] - S['d']
-    best = None
+    best = None; weak = []
     for c in COLS:
         r = box(c)
         lo, hi = r[1 - ax], r[3 - ax]
@@ -242,13 +263,14 @@ def hit(m, end):
         if gap > 1e-3:
             # a line running beside the column, its flange within 2 1/2" of the face, its drawn end along the column: the beams on it
             # butt at the column's centre line (a side connection: 5911 / 5912 at 1100, 5861 / 5862 at 707, 5861 / 5859 at 806)
-            if gap < 0.21 and r[ax] - 1.0 < p[ax] < r[2 + ax] + 1.0:
+            if gap < side_gap and r[ax] - 1.0 < p[ax] < r[2 + ax] + 1.0:
                 t = ((c['x'], c['z'])[ax] - p[ax]) * sgn
                 if -1.5 < t < 3.0 and (best is None or t < best[0]): best = (t, 'beside', c['id'])
             continue
         face = col_face(c['id'], ax, sgn, lat, S['bf'] / 2, m['top'] - S['d'] / 2)
         t = (face - p[ax]) * sgn
         if -1.5 < t < 3.0 and (best is None or t < best[0]): best = (t, 'col', c['id'])
+    if cols_only: return best
     for g in members:
         if g is m or axis(g) == ax: continue
         G = sh(g['shape']); gl = g['a'][ax]
@@ -261,18 +283,28 @@ def hit(m, end):
             continue
         if g['top'] - G['d'] > m['top'] + 1e-3 or g['top'] < bot - 1e-3: continue   # no common depth: not a girder to this end
         t = (gl - sgn * G['tw'] / 2 - p[ax]) * sgn
+        if lat < lo - 0.01 or lat > hi + 0.01:
+            # past the girder's drawn end (a line stops short of what it meets): only if no column face lies just beyond it
+            if -1.5 < t < 3.0: weak.append((t, 'beam', g))
+            continue
         if -1.5 < t < 3.0 and (best is None or t < best[0]): best = (t, 'beam', g)
+    for w in weak:
+        if best is None or (w[0] < best[0] and not (best[1] == 'col' and best[0] - w[0] < 0.25)): best = w
     return best
 
 notes = []
+COLDET = {'111A', '111H', '260A', '260B', '260C', '283H', '283I', '283J', '213B', '217A', '238A', '238B', '343A', '353A', '529A', '753', '755', '756A', '105H', '106C'}
 # beams that sit on a post run over its cap plate to the cap's far edge (detail 552); the rest of a post's beams frame into them or the pipe
 R35, R3 = 2.0 * IN, 1.75 * IN            # 3 1/2" std pipe OD 4.000", 3" std OD 3.500" (1966 Manual)
 X73 = 103.583 - (199 + 4 / 12)            # 20-A-73's posts, "199'-4"" on SA-3's cloud
+HX = [103.583 - (32 + 8 / 12), 103.583 - (13 + 5 / 12), 103.583 - (39 + 10 / 12)]; HZ = [103.583 - (197 + 4 / 12), 103.583 - (201 + 3 / 12)]
+HANG = {(round(x, 4), round(z, 4)) for x, z in [(HX[0], HZ[0]), (HX[1], HZ[0]), (HX[2], HZ[1])]}
 POSTS = [(LINE, z, R35, no, 1.0) for z, no in zip(POSTZ, [5914, 5915, 5914, 5915, 5914])] + [
     (88.7501, -27.4168, R35, 5884, 1.0), (66.4166, -17.0835, R35, 5863, 1.0), (66.4166, 17.5833, R35, 5917, 1.0), (80.5, 27.3749, R35, 5868, 1.0),
     (PX0, PZ1, R35, 5930, 1.0), (103.583 - (107 + 10 / 12), PZ1, R35, None, 1.0),
-    # the NE stair's hangers (SA-3 circles; note 3: 3 1/2" std pipe; 5355 / 5359 "508"): built with the framing they hang from (B4)
-    (71.0906, -93.7497, R35, 5359, 1.0), (90.0076, -93.7497, R35, 5359, 1.0), (63.7573, -97.6663, R35, 5355, 1.0)] + [(X73, z, R3, None, 5 * IN) for z in (-10.0, 0.0, 10.0, 20.0, 30.0)]
+    # the NE stair's hangers (SA-3 / SA-4 circles, dimensioned on both: "32'-8"", "13'-5"", "39'-10"" west of the east reference line,
+    # "197'-4"" / "201'-3"" north of the south one; note 3: 3 1/2" std pipe; 5355 / 5359 "508": the beam runs 4 3/4" past the pipe)
+    (HX[0], HZ[0], R35, 5359, 9.5 * IN), (HX[1], HZ[0], R35, 5359, 9.5 * IN), (HX[2], HZ[1], R35, 5355, 9.5 * IN)] + [(X73, z, R3, None, 5 * IN) for z in (-10.0, 0.0, 10.0, 20.0, 30.0)]
 def onpost(m, end):
     for (x, z, r, no, cw) in POSTS:
         if abs(m[end][0] - x) < 1.6 and abs(m[end][1] - z) < 1.6 and abs(m[end][1 - axis(m)] - (x, z)[1 - axis(m)]) < 0.6: return (x, z, r, no, cw)
@@ -285,7 +317,12 @@ for passno in (0, 1):
             ax = axis(m); q = m['b' if end == 'a' else 'a']; sgn = 1 if m[end][ax] > q[ax] else -1
             m[end][ax] = round((ps[0], ps[1])[ax] + sgn * ps[4] / 2, 4); m['ends'][end] = dict(to='post', at=[ps[0], ps[1]]); continue
         h = hit(m, end)
-        if ps and ps[3] is not None:
+        det = (m['sched'] or {}).get('left' if end == 'a' else 'right')
+        if h and h[1] == 'beam' and det in COLDET:
+            # a column's detail on an end the lines take to a girder (5891 at 704, 213B; 5851 by 705 / 605, 217A): the column it names
+            hc = hit(m, end, cols_only=True, side_gap=0.0)
+            if hc and hc[0] < 2.0: h = hc
+        if ps and ps[3] is not None and (round(ps[0], 4), round(ps[1], 4)) not in HANG:
             pr = next(g for g in members if g['no'] == ps[3])
             ptop = pr['top'] - sh(pr['shape'])['d'] - 0.75 * IN
             low = m['top'] - sh(m['shape'])['d'] < ptop - 1e-3   # the pipe reaches this beam's depth: it frames into the pipe's side
@@ -318,6 +355,26 @@ for m in members:
         e['cope_top'] = round(max(0.0, top - (gt - G['tf'])) + (0.5 * IN if e['tf'] else 0), 4) if e['tf'] else 0.0
         e['cope_bot'] = round(max(0.0, (gb + G['tf']) - bot) + (0.5 * IN if e['bf'] else 0), 4) if e['bf'] else 0.0
 
+# 'under' ends (5863 / 5917 under the 12WF27s, detail 457A): the lower beam runs on under the girder to its flange's far edge
+for m in members:
+    for end in ('a', 'b'):
+        e = m['ends'].get(end)
+        if not e or e['to'] != 'under': continue
+        g = next(g for g in members if g['no'] == e['id'] and axis(g) != axis(m) and abs(g['a'][axis(m)] - m[end][axis(m)]) < 1.0)
+        ax = axis(m); q = m['b' if end == 'a' else 'a']; sgn = 1 if m[end][ax] > q[ax] else -1
+        m[end][ax] = round(g['a'][ax] + sgn * sh(g['shape'])['bf'] / 2, 4); e['girder'] = g['no']; e['at'] = g['a'][ax]
+# 350A / 350B (6-AB1-157.1 / .3): the 12WF27s 5859 / 5862 run on beside 806 / 707 to the columns' centre lines, where they are spliced
+# to 5861 (web PL P); their flange on the column's side is cut where it passes the column ("cut not chip"), 1/4" off its face
+for no, end, cid in [(5859, 'b', '806'), (5862, 'a', '707')]:
+    m = next(m for m in members if m['no'] == no); c = CB[cid]; ax = axis(m)
+    q = m['b' if end == 'a' else 'a']; sgn = 1 if m[end][ax] > q[ax] else -1
+    near = (c['x'], c['z'])[ax] - sgn * (c['sz'] if ax else c['sx']) / 2
+    m[end][ax] = round((c['x'], c['z'])[ax], 4)
+    lat = m[end][1 - ax]; face = (c['x'], c['z'])[1 - ax] - (c['sx'] if ax else c['sz']) / 2 * (1 if (c['x'], c['z'])[1 - ax] > lat else -1)
+    side = 1 if face > lat else -1
+    m['ends'][end] = dict(to='beside', id=cid, cut=dict(len=round(abs(m[end][ax] - near) + 0.25 * IN, 4), side=side, ax=1 - ax,
+                                                        keep=round(abs(face - lat) - 0.25 * IN, 4)))
+
 # ---------------------------------------------------------------- posts (S-A-1 / SA-2 550A, 3 1/2" standard pipe; 20-A-73 3")
 def under(x, z, nos):
     """the bottom of the lowest beam among `nos` whose line passes over (x, z) or ends on it"""
@@ -343,7 +400,15 @@ post(PX0, PZ1, [5930], 3.5, '550A', CAP552, 'SA-3 part plan; SA-2 550A (117\'-11
 post(103.583 - (107 + 10 / 12), PZ1, [5930], 3.5, '550A', CAP552, 'SA-2 550A "107\'-10"": under 5930 by its east end')
 for z, no in [(-10.0, 5903), (0.0, 5904), (10.0, 5905), (20.0, 5904), (30.0, 5906)]:
     post(X73, z, [no], 3.0, '20-A-73', CAP73, f'20-A-73 (SA-3 / SA-2 cloud, revision 5): 3" std pipe post under 8B13 {no} (+7\'-2"), "199\'-4"", on a 2\'-0" x 2\'-0" pier to rock')
+# 20-A-2 (Book 20, 7-17-68, revised to 11-20-68): a 6" x-strong pipe post at "120'-1"" / "63'-2 1/2"", PL 10 x 3/4 x 0'-10" at El 242.00
+# (anchor bolts 3 1/2" each way of the centre, sec. c-c), PL 7 x 3/4 x 0'-7" under the S-2 (El 274) member it carries at its "(-5)",
+# web stiffeners 3/8 both sides in it.  That member's size is not legible on 20-A-2 (the two 10WF21 (-5) frame into it; SA-5 not at
+# hand): its depth taken as 8" (ASSUMED, ASKED); the stiffeners come with B3's framing.
+S2_BOT = 274.0 - 5 * IN - 8 * IN
+posts.append(dict(x=-16.5, z=40.375, pipe='6xs', base='20-A-2', cap=dict(t=0.75 * IN, w=7 * IN, src='20-A-2 Det. A: PL 7 x 3/4 x 0\'-7" welded to the pipe under the S-2 member'),
+                  top=round(S2_BOT - 0.75 * IN, 4), carries=[], src='20-A-2 (Book 20): 6" x-strong pipe post at 120\'-1" / 63\'-2 1/2" from El 242 to S-2 (El 274); the member over it ASSUMED 8" deep at (-5): ASKED'))
 for p in posts:
+    if p['base'] not in ('550A',): continue
     if p['base'] == '550A' and not any(abs(p['x'] - q['x']) < 0.05 and abs(p['z'] - q['z']) < 0.05 for q in RVT['pipe_posts']): raise SystemExit(f'post {p} not on S-A-1')
 
 # ---------------------------------------------------------------- the 10C15.3 outside walls 300 / 200 (SA-3 "+11'-0"", 6-AB2-25: by others, top El 253'-0")
@@ -374,9 +439,26 @@ for c in south + east:
     angles.append(dict(col=c['id'], wall=c['wall'], x=c['x'], z=c['z'], width=(c['sx'] if c['wall'] == 300 else c['sz']),
                        kind='P02B' if c['id'] in ('301', '259') else 'P02C' if c['id'] == '201' else 'P02D' if c['id'] == '359' else 'P02A'))
 
+# ---------------------------------------------------------------- the connections (Book 6 / Book 20; tools/plans/connections.py)
+import connections
+KIN = {'16B26': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '12B16.5': 5 / 8, '12B14': 9 / 16, '10B15': 9 / 16, '8B13': 9 / 16, '8B15': 5 / 8,
+       '8WF17': 11 / 16, '8WF28': 0.84, '10WF21': 0.69, '10WF25': 0.81, '10WF29': 0.88, '10WF33': 0.94, '12WF27': 0.88, '12WF36': 1.0, '14WF30': 0.88,
+       '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06}      # = src/gen/steel.ts KIN
+conns = connections.build(members, posts, sh, axis, CB, col_face, extra=dict(k=KIN, x73=X73, span=col_span))
+# the hangers' tops (SA-4, framing plan Sub Level 3, El 264; note 1: beams at -15" below the reference floor line): under 12B16.5 5161
+# (5-AB1: type 700, supports 739 / 739) at the two west hangers, under 18WF55 5168 ("13'-5"", the Revit S-A-4's line) at the east one;
+# detail 551: PL 3/4 on the pipe's top, 4 - 3/4" bolts to the beam's bottom flange (with B4's framing)
+UP = {round(HX[0], 3): (262.75 - 12.0 * IN, 'x', '12B16.5 5161'), round(HX[1], 3): (262.75 - 18.12 * IN, 'z', '18WF55 5168'), round(HX[2], 3): (262.75 - 12.0 * IN, 'x', '12B16.5 5161')}
+for h in conns['pipes']:
+    bot, run, nm = UP[round(h['x'], 3)]
+    h.update(e1=round(bot - 0.75 * IN, 5), plate=dict(t=0.75 * IN, along=12 * IN, across=6 * IN, run=run), od=4.0, wall=0.226,
+             src=f'SA-3 / SA-4 note 3 hanger: 3 1/2" std pipe (O.D. 4.000", wall 0.226") from {h["carries"]}\'s PL 3/4 (508) up to {nm}\'s bottom flange (SA-4, El {bot:.3f}); '
+                 f'6-AB2-197 detail 551: PL 3/4 (12" along the beam; its width ASSUMED 6"), its 4 - 3/4" bolts with B4\'s framing')
+notes += conns['notes']
+
 out = dict(level='B5', name='Sub-Level 4 framing (El 253), SA-3 rev 7', ref=REF, typ=REF + TYP, shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items()},
            source='tools/plans/b5_framing.py (SA-3 rev 7; the user\'s Revit S-A-3; Book 5 5-AB1; Book 6 6-AB2-25 / 197; 19-A-908 / 909; 20-A-73)',
-           members=members, posts=posts, channel=chan, channel_runs=runs, channel_angles=angles, notes=notes)
+           members=members, posts=posts, conn_parts=conns['parts'], bolts=conns['bolts'], hangers=conns['pipes'], channel=chan, channel_runs=runs, channel_angles=angles, notes=notes)
 for m in out['members']: m.pop('fix', None)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b5_framing.json')
 json.dump(out, open(p, 'w'), indent=1)

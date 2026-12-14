@@ -333,6 +333,8 @@ PP = dict(pier=14 / 12, plate=10 / 12, plate_t=1 / 12, grout=2 / 12, top=242.0 +
           src='6-AB2-197 detail 550A')
 # 20-A-73 (revision 5 on SA-2 / SA-3): five 3" std pipe posts under the +7'-2" 8B13s at "199'-4"", each on a 2'-0" x 2'-0" pier to the rock,
 # PL 10 x 1/2 x 0'-10", 4 - 3/4" A307 anchor bolts (hex nut each end), 2" grout, El 242.00 the slab's top
+# 20-A-2 Det. A (Book 20): the 6" x-strong post's PL 10 x 3/4 x 0'-10" at El 242.00, its anchor bolts 3 1/2" each way of the centre (sec. c-c)
+PP2 = dict(x=-16.5001, z=40.375, plate_t=0.75 / 12, top=round(242.0 + 2 / 12 + 0.75 / 12, 4), bolt_off=3.5 / 12, src='20-A-2')
 PP73 = [dict(x=round(103.583 - (199 + 4 / 12), 4), z=z, pier=2.0, plate_t=0.5 / 12, top=round(242.0 + 2.5 / 12, 4), src='20-A-73') for z in (-10.0, 0.0, 10.0, 20.0, 30.0)]
 
 def main():
@@ -451,7 +453,7 @@ def main():
                frame='feet; origin tower centre = PA N4800.00 W10063.00; +x east, +z south; El feet', shapes=SHAPES,
                ref=REF, half=HALF, webs={c['id']: COLS['wf'][c['pieces'][0]['shape']]['tw'] for c in COLS['interior']}, chamfer=CHAMFER, excavation=239.0, pits=pits, strip=strip, plates=plates, grillages=grills, anchors=anchors,
                elevpit=ELEVPIT, condpits=CONDPITS, trenches=TRENCHES, trench=TRENCH, pp=PP,
-               pipeposts=[dict(x=q['x'], z=q['z']) for q in RVT['pipe_posts']] + PP73,
+               pipeposts=[dict(x=q['x'], z=q['z']) if abs(q['x'] + 16.5) > 0.05 or abs(q['z'] - 40.375) > 0.05 else PP2 for q in RVT['pipe_posts']] + PP73,
                rock=[dict(col=c, x=perim[c][0], z=perim[c][1], wall=int(c) // 100, off=o / 12, bars=b, hole=h / 12, L=L, beta=be,
                           src=f'R-73: rock anchors A / B for {c}: {b}, {h}" hole, {L}\' long, {be} deg from vertical, A / B {o}" each side of the column line (scaled)')
                      for c, o, b, h, L, be in ROCK])
