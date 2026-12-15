@@ -181,7 +181,7 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
       }
     });
     // L8 x 4 x 7/16 top and bottom (P02A, C, D; P02B: L7 x 4 x 3/8): the 4" leg on the column's face, the long leg under / over the flange
-    const s926: { x: number; face: number; top: number; off: number; half: number; end: boolean }[] = [];
+    const s926: { col: string; x: number; face: number; top: number; off: number; bolt: number; das: number[] }[] = [];
     for (const g of L.channel_angles ?? []) {
       const B7 = g.kind === 'P02B', lg = (B7 ? 7 : 8) * IN, sh = 4 * IN, t = (B7 ? 3 / 8 : 7 / 16) * IN;
       const n: [number, number] = g.wall === 300 ? [0, 1] : [1, 0], u: [number, number] = [n[1], n[0]];
@@ -205,7 +205,8 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
           if (!pr.some(p => hitsAny(p, near))) { off = o; break; }
         }
         if (off) stood++;
-        if (g.wall === 300 && dir > 0) s926.push({ x: g.x, face, top: e + t, off, half, end: g.col === '359' || g.col === '201' });
+        if (g.wall === 300 && dir > 0) s926.push({ col: g.col, x: g.x, face, top: e + t, off, bolt: face + C.gap + C.tw + (C.bf - C.tw) / 2,
+          das: (g.col === '359' || g.col === '201') ? [1.5 * IN, 4.5 * IN] : [-1.5 * IN, 1.5 * IN] });
         const [lg1, fc] = parts(off);
         box(w, lg1[0], lg1[1], lg1[2], lg1[3], lg1[4], lg1[5], MAT, src + (off ? `; on the brace's face plate here (${(off * 12).toFixed(2)}" out)` : ''), `str:${lv}:chan:angle:${g.col}:leg`);
         box(w, fc[0], fc[1], fc[2], fc[3], fc[4], fc[5], MAT, src + (off ? `; on the brace's face plate here (${(off * 12).toFixed(2)}" out)` : ''), `str:${lv}:chan:angle:${g.col}:face`);
@@ -221,42 +222,48 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
       void u; void n;
     }
     notes.push(`${L.level}: ${L.channel_runs.length} pieces of ${C.shape} outside walls 300 / 200 (by others) on ${(L.channel_angles ?? []).length} pairs of angles`);
-    // ---------------------------------------------------------------- 19-A-926 (Book 19, WTCI-000038 p46): along the south wall
-    // On each column's top angle (P02) a 20I seat, field cut 2 1/4" deep (Det. A); on the seats a 20I field welded, along the wall; a
-    // 3/8" PL added at each column; on it the 18C, its top El 256'-5", 2 - 3/4" bolts 4" apart.  The stack closes only with the seat's
-    // 2 1/4": the 20I lies along the wall on the seats (the user left the reading to us, v2.2.6: ASSUMED), its flange 1/2" off the column
-    // face (clear of the angle's leg); the 18C's web 2" off, toes out; the bolts on the 20I's outer flange half.  20I = S20 x 65.4,
-    // 18C = MC18 x 42.7 (1966 Manual).  Its run: the whole of wall 300, 359 to 301 (SA-3's 19-A-926 tags along it).
-    if (s926.length > 1) {
-      s926.sort((p, q) => p.x - q.x);
-      const O = Math.max(...s926.map(p => p.off)), F = s926[0].face + O, top = Math.max(...s926.map(p => p.top));
+    // ---------------------------------------------------------------- 19-A-926 (Book 19, WTCI-000038 p46): south wall, revised
+    // SA-3's five 19-A-926 tags point at columns 342, 330, 318, 312 and 301 (the user, v2.2.7: "they Tee off the perimeter columns, not
+    // run along it").  At each: a 20I teeing off outward (south) from the column, its bottom flange on the column's existing top angle
+    // (P02, El 253'-0" + 7/16"), field cut round the channel's two bolt heads (Det. A), field welded; a 3/8" PL added on it, then the
+    // 18C, 2 - 3/4" bolts 4" gage, 5" out from the column face.  The section draws the 18C in cross section (along the wall), web near the
+    // face (2" off it, clear of the braces' face plates), toes out: it runs along the wall over the tees, from 1'-0" west of 342 to 301.  What the 20Is carry outside the tower isn't
+    // drawn (no specs for outside the tower): each runs 2'-0" out from the column's face and stops (the user).  20I = S20 x 65.4,
+    // 18C = MC18 x 42.7 (1966 Manual).  20" + 3/8" + 18" over the angle is 2 3/16" short of the sheet's 256'-5": the 18C's top is left
+    // where the stack puts it (the shapes' depths are the Manual's).
+    const TEES = ['342', '330', '318', '312', '301'];
+    const tees = s926.filter(p => TEES.includes(p.col));
+    if (tees.length) {
+      tees.sort((p, q) => p.x - q.x);
+      const top = Math.max(...tees.map(p => p.top));
       const I = { d: 20 * IN, bf: 6.25 * IN, tf: 0.795 * IN, tw: 0.5 * IN }, M = { d: 18 * IN, bf: 3.95 * IN, tf: 0.625 * IN, tw: 0.45 * IN };
-      const sI0 = F + 0.5 * IN, sIw = sI0 + I.bf / 2, seatTop = top + 2.25 * IN, iTop = seatTop + I.d, pTop = iTop + 0.375 * IN, cTop = pTop + M.d;
-      const x0 = s926[0].x - 3 * IN, x1 = s926[s926.length - 1].x + 3 * IN;
-      const src = `19-A-926 (Book 19, rev. after fabrication): section at the south wall; the stack: top angle (El ${top.toFixed(3)}) + 2 1/4" field-cut 20I seat + 20I + 3/8" PL + 18C = El ${cTop.toFixed(3)} (sheet: 256'-5" = 256.417); the 20I along the wall, sizes 1966 Manual (S20 x 65.4, MC18 x 42.7): ASSUMED reading`;
+      const iTop = top + I.d, pTop = iTop + 0.375 * IN, cTop = pTop + M.d;
+      const src = `19-A-926 (Book 19, rev. after fabrication): section at the south wall, tees at columns ${TEES.join(', ')} (SA-3's tags); 20I on the top angle (El ${top.toFixed(3)}) + 3/8" PL + 18C = El ${cTop.toFixed(3)} (sheet: 256'-5"); sizes 1966 Manual (S20 x 65.4, MC18 x 42.7), the 20Is cut 2'-0" out (beyond: outside the tower, not drawn)`;
       const T = `str:${lv}:19a926`;
-      // the 20I: flanges and web
-      box(w, x0, seatTop, sI0, x1, seatTop + I.tf, sI0 + I.bf, MAT, `${src}: the 20I's bottom flange`, `${T}:20i`);
-      box(w, x0, iTop - I.tf, sI0, x1, iTop, sI0 + I.bf, MAT, `${src}: the 20I's top flange`, `${T}:20i`);
-      box(w, x0, seatTop + I.tf, sIw - I.tw / 2, x1, iTop - I.tf, sIw + I.tw / 2, MAT, `${src}: the 20I's web`, `${T}:20i`);
-      // the 18C: web 2" off the face (inside), toes out
-      const sC = F + 2 * IN;
+      // the 18C along the wall: web 2" off the faces (past the braces' face plates, which the angles also stand on), toes out
+      const F = Math.max(...s926.map(p => p.face + p.off));
+      const sC = F + 2 * IN, x0 = tees[0].x - 12 * IN, x1 = tees[tees.length - 1].x + 3 * IN;
       box(w, x0, pTop, sC, x1, cTop, sC + M.tw, MAT, `${src}: the 18C's web`, `${T}:18c`);
       box(w, x0, pTop, sC + M.tw, x1, pTop + M.tf, sC + M.bf, MAT, `${src}: the 18C's bottom flange`, `${T}:18c`);
       box(w, x0, cTop - M.tf, sC + M.tw, x1, cTop, sC + M.bf, MAT, `${src}: the 18C's top flange`, `${T}:18c`);
-      for (const p of s926) {
-        // the seat: a 2 1/4" piece of 20I, flange down on the angle, its web stub up to the 20I (6" along the wall: ASSUMED), on the
-        // angle beside the channel's two bolt heads (west of them; at 359 / 201, whose bolts sit east of the centre, on the centre)
-        const sx0 = p.end ? p.x - 3 * IN : Math.max(p.x - p.half + 0.25 * IN, p.x - 8.5 * IN), sx1 = sx0 + 6 * IN;
-        const sxw = p.end ? [sx0, p.x + 0.6 * IN] : [sx0, sx1];
-        box(w, sxw[0], top, sI0, sxw[1], top + I.tf, sI0 + I.bf, MAT, `${src}: Det. A, the field-cut 20I seat at this column`, `${T}:seat`);
-        box(w, sxw[0], top + I.tf, sIw - I.tw / 2, sxw[1], seatTop, sIw + I.tw / 2, MAT, `${src}: Det. A, the field-cut 20I seat at this column`, `${T}:seat`);
-        // the 3/8" PL (12" along: ASSUMED) and the 2 - 3/4" bolts, 4" apart along the wall, on the 20I's outer flange half
-        box(w, p.x - 6 * IN, iTop, sI0, p.x + 6 * IN, pTop, sI0 + I.bf, MAT, `${src}: the 3/8" PL added at this column`, `${T}:plate`);
+      for (const p of tees) {
+        const z0 = p.face + p.off + 0.5 * IN, z1 = p.face + 24 * IN;        // the 20I: clear of the angle's upstanding leg, 2'-0" out
+        const hx = I.bf / 2, ob = p.bolt, hr = 0.8 * IN;                    // the channel's bolt heads on the angle: field cut round them
+        // bottom flange: inner piece, the cut strip (between and beside the heads), outer piece
+        box(w, p.x - hx, top, z0, p.x + hx, top + I.tf, ob - hr, MAT, `${src}: the 20I's bottom flange`, `${T}:20i`);
+        const xs = [p.x - hx, ...p.das.flatMap(d => [p.x + d - hr, p.x + d + hr]), p.x + hx].sort((u, v) => u - v);
+        for (let k = 0; k < xs.length; k += 2) if (xs[k + 1] - xs[k] > 0.1 * IN)
+          box(w, xs[k], top, ob - hr, xs[k + 1], top + I.tf, ob + hr, MAT, `${src}: Det. A, the 20I's bottom flange field cut round the channel's bolt heads`, `${T}:20i`);
+        box(w, p.x - hx, top, ob + hr, p.x + hx, top + I.tf, z1, MAT, `${src}: the 20I's bottom flange`, `${T}:20i`);
+        box(w, p.x - I.tw / 2, top + I.tf, z0, p.x + I.tw / 2, iTop - I.tf, z1, MAT, `${src}: the 20I's web`, `${T}:20i`);
+        box(w, p.x - hx, iTop - I.tf, z0, p.x + hx, iTop, z1, MAT, `${src}: the 20I's top flange`, `${T}:20i`);
+        // the 3/8" PL on the 20I's flange under the 18C (8" along the wall, to 8" out: ASSUMED size)
+        box(w, p.x - 4 * IN, iTop, z0, p.x + 4 * IN, pTop, p.face + 8 * IN, MAT, `${src}: the 3/8" PL added`, `${T}:plate`);
+        // 2 - 3/4" bolts, 4" gage (either side of the 20I's web), 5" out from the column face: the 18C's flange, the PL, the 20I's flange
         for (const da of [-2 * IN, 2 * IN])
-          bolt(w, { ax: 1, p: [p.x + da, sI0 + 4.9 * IN], c0: pTop + M.tf, c1: iTop - I.tf, d: 0.75, flat: 'z', g: '', src: `${src}: 2 - 3/4" bolts (4" gage) through the 18C, the PL and the 20I` }, MAT, `${T}:bolt`);
+          bolt(w, { ax: 1, p: [p.x + da, Math.max(p.face + 5 * IN, sC + M.tw + 1.0 * IN)], c0: pTop + M.tf, c1: iTop - I.tf, d: 0.75, flat: 'z', g: '', src: `${src}: 2 - 3/4" bolts (4" gage), 5" from the column face` }, MAT, `${T}:bolt`);
       }
-      notes.push(`${L.level}: 19-A-926 along wall 300 on ${s926.length} columns, the 18C's top El ${cTop.toFixed(3)}`);
+      notes.push(`${L.level}: 19-A-926 tees at ${tees.map(p => p.col).join(', ')}, the 18C along the wall over them, its top El ${cTop.toFixed(3)}`);
     }
   }
   notes.push(`${L.level} framing: ${L.members.length} beams, ${L.posts.length} posts (SA-3; Book 5); ${stopped} beam ends stopped on a brace / strut plate, ${stood} angles on a brace's face plate`);

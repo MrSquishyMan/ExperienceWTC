@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.6 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.7, B5's concrete (§7)
+**Last version:** v2.2.7 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.8, B5's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -939,7 +939,7 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. **v2.2.7 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
+1. **v2.2.8 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
    encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
    20-A-73's soffit clips go with the encasement.
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
@@ -1072,3 +1072,6 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
 - **v2.2.6 (2026-12-14):** the three open B5 junctions settled by our best reading (the user didn't know): 513A is column 509 (5842 runs
   past it on a 5/8" plate welded to 509, 5883 into 5842's web); 19-A-926 built along wall 300 (20I on 2 1/4" field-cut seats, 3/8" PL,
   MC18 to El 256'-5"); 5910 runs 6" past 500 to take 5903, 5911 coped clear of it. Audit clean of them. Offline all ok.
+- **v2.2.7 (2026-12-14):** 19-A-926 corrected (the user): 20I tees off columns 342 / 330 / 318 / 312 / 301 (SA-3's tags), on the P02 top
+  angles, cut 2'-0" out (outside the tower: no specs); the 18C along the wall over them, bolted to each; plates and bolts only at the
+  tees. Offline all ok.

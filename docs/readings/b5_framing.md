@@ -195,11 +195,14 @@ Settled by our own reading (the user, v2.2.6: "I don't know the answer to any of
   (10WF21) runs south past 509's west flange tips and on 6" past 5883's line; at 509 a PL 5/8 welded 5/16 to the column's flange takes
   it, 2 - 7/8" A325 @ 5" through its web.  5883 (10WF29) frames into 5842's web on the standard connection the sheet also draws
   (17.4K: 2L4 x 3 1/2 x 5/16, 3/4" A325 @ 3").  So neither carries the other on a cantilever: 5842 sits on 509 and carries 5883.
-- **19-A-926**: built along the whole of wall 300 (359 to 301).  On each column's top angle (P02) a 20I seat field cut 2 1/4" deep
-  (Detail A, 6" long, beside the channel's two bolt heads); the 20I (S20 x 65.4) along the wall on the seats, its flange 1/2" off the
-  columns' faces; a 3/8" PL (12" long) at each column; the 18C (MC18 x 42.7), web 2" off the face, toes out, 2 - 3/4" bolts 4" apart
-  through it, the PL and the 20I's top flange.  The seat's 2 1/4" is what closes the stack: the 18C's top lands at El 256.417
-  (256'-5").  The 20I running along the wall, the seat's length, the plate's length and the bolts' place are ASSUMED.
+- **19-A-926** (corrected by the user, v2.2.7): the five tags on SA-3 point at columns **342, 330, 318, 312 and 301**, where I beams
+  tee off the perimeter columns outward to the plaza; they do not run along the wall (v2.2.6 had a 20I along the whole wall, wrong).
+  At each: a 20I (S20 x 65.4) on the column's existing P02 top angle, standing 1/2" off the column face (clear of the angle's
+  upstanding leg), its bottom flange field cut round the channel's two bolt heads (Det. A), 2'-0" out from the face and stopped there
+  (outside the tower: no specs; the user: "extend a beam out by like a foot or two and leave it"); a 3/8" PL on its top flange; the 18C
+  (MC18 x 42.7) drawn in cross section, so along the wall, web 2" off the faces (clear of the braces' face plates), toes out, from 1'-0"
+  west of 342 to 301, bolted to each tee with 2 - 3/4" bolts at 4" gage.  The stack (angle + 20" + 3/8" + 18") puts the 18C's top
+  2 3/16" under the sheet's 256'-5": left so (Manual depths).  The P02 angles stay at every column (SA-3 marks P02A / P02B "Typ.").
 - **5910 / 5911 at 500**: both name 525A and their tops differ 12", so no splice: each keeps its own 525A plate on 500.  5903 frames
   into the line exactly at 500's centre line, so 5910 (the lower) runs on 6" past it (5903's angles whole on its web); 5911's end
   there is coped 2 1/2" from its bottom and its bottom flange stops 6 1/2" short, clear of 5910's top.  ASSUMED.
