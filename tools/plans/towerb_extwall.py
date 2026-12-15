@@ -3,7 +3,7 @@
 
 Every member is set out in the wall's plane (s along the wall, El) from its workpoints; its face plates PL1 lie on the outside of
 the columns (the user: as Tower A's, one unit across the columns), its web PL2 only between the column faces (3" short of each,
-9 1/4" taper; F: two 4" stems, 4" taper; 1-B2-58 .. 68).  At each node the members are cut as the details show (1-B2-69 .. 99):
+9 1/4" taper; F: two 4" stems, 4" taper; 1-B2-58 .. 68; restored v2.2.9, the user).  At each node the members are cut as the details show (1-B2-69 .. 99):
   - a member that runs through the node cuts every member that ends there along its edge (strut through: 7 .. 10, 36 .. 38, 47, 49,
     58, 62; brace through: 13, 14, 52, 53);
   - between a strut and a brace both ending there, the strut holds and the brace stops on its edge at E, D, Floor 1 and the trusses'
@@ -329,29 +329,29 @@ def emit(W, mem):
         for (g0, g1, f0, f1) in segs:
             # v2.1.15 (the user): full depth to the column faces (the plans' 3" short and taper read as not meeting the columns)
             # (a sloping web's end is square to it: set back so its corner nearest the column lands on the face: (t/2) tan of its slope)
-            # v2.2.8 (the user: the typical plans' angled corners were removed and PL2 run to the columns, both towers): at a column
-            # face the end is cut plumb on the face (a sloping web's two corners both on it); elsewhere 1" short, square
-            g0b, g1b = g0 + (0 if f0 else 1 * IN), g1 - (0 if f1 else 1 * IN)
+            # the typical plans (1-B2-58 .. 68, as Tower A's 1-A2-46 .. 57; the user, v2.2.9): at a column face each web half / stem
+            # stands 3" (horizontally) off the face at its face plate, its corner cut back (webs 9 1/4" to the lap, F stems 4"); along a
+            # sloping member's axis those are / cos of its slope, the end square to it with its nearest corner 3" off.  Elsewhere 1" short.
+            cs = abs(m.d[0]) if abs(m.d[0]) > 1e-9 else 1.0
+            ge = 3 * IN / cs + m.t2 * IN / 2 * abs(m.d[1] / cs)
+            g0b, g1b = g0 + (ge if f0 else 1 * IN), g1 - (ge if f1 else 1 * IN)
             if g1b - g0b < 0.1: continue
-            k = m.d[1] / m.d[0] if abs(m.d[0]) > 1e-9 else 0.0     # along-axis shift of the plumb cut per unit of offset across it
-            def plumb(q):   # the end positions for a point q across the axis (Pv), plumb at the column faces
-                return (g0b + (q * k if f0 else 0), g1b + (q * k if f1 else 0))
-            def band(q0, q1, d0, d1, src_, tag_):
-                # in the wall's plane (along, across the axis), q0..q1 across; d0..d1 (ft) into the wall: a 'face' plate
-                a0, b0 = plumb(q0); a1, b1 = plumb(q1)
-                out.append({'k': 'face', 'w': W, 'O': list(m.A), 'a': list(m.d), 'poly': [[round(a0, 6), round(q0, 6)], [round(b0, 6), round(q0, 6)], [round(b1, 6), round(q1, 6)], [round(a1, 6), round(q1, 6)]],
-                            'd0': round(d0 * 12, 6), 'd1': round(d1 * 12, 6), 'src': src_, 'tag': tag_})
-            t2 = m.t2 * IN
-            if m.stem:   # F: two tees, 4" x 3/4" stems on the face plates (1-B2-63); no web; run to the column faces (v2.2.8)
+            def cut(lt):   # the corner cut at each column end, kept inside the piece
+                lt = min(lt / cs, max(0.0, (g1b - g0b) / 2 - 0.05))
+                return (lt if f0 else 0), (lt if f1 else 0)
+            if m.stem:   # F: two tees, 4" x 3/4" stems on the face plates, corners cut 4" (1-B2-63); no web
+                l0, l1 = cut(4 * IN)
                 for sg in (1, -1):
-                    d0, d1 = sorted((sg * F, sg * (F - 4 * IN)))
-                    band(-t2 / 2, t2 / 2, d0, d1, f'{m.src}; stem PL2 4" x {m.t2}" (two tees, no web: 1-B2-63), to the column faces', tag + ':stem')
+                    pl = [[g0b, sg * F], [g1b, sg * F], [g1b - l1, sg * (F - 4 * IN)], [g0b + l0, sg * (F - 4 * IN)]]
+                    out.append({'k': 'web', 'w': W, 'O': list(m.A), 'a': list(m.d), 'off': 0, 'poly': pl, 't': m.t2 * IN,
+                                'src': f'{m.src}; stem PL2 4" x {m.t2}" (two tees, no web: 1-B2-63), 3" off the column faces, corners cut 4"', 'tag': tag + ':stem'})
                 continue
             Wd = F + 2.5 * IN
-            for sg in (1, -1):   # the two halves lapped 2 1/2" past the centre, one on the other (section b-b / a-a), to the column faces
-                off = -sg * t2 / 2
-                d0, d1 = sorted((sg * F, sg * (F - Wd)))
-                band(off - t2 / 2, off + t2 / 2, d0, d1, f'{m.src}; web half PL2 {m.t2}" between the columns, lapped 2 1/2" past the centre, to the column faces', tag + ':web')
+            l0, l1 = cut(9.25 * IN)
+            for sg in (1, -1):   # the two halves lapped 2 1/2" past the centre, one on the other (section b-b / a-a)
+                pl = [[g0b, sg * F], [g1b, sg * F], [g1b - l1, sg * (F - Wd)], [g0b + l0, sg * (F - Wd)]]
+                out.append({'k': 'web', 'w': W, 'O': list(m.A), 'a': list(m.d), 'off': -sg * m.t2 * IN / 2, 'poly': pl, 't': m.t2 * IN,
+                            'src': f'{m.src}; web half PL2 {m.t2}" between the columns, lapped 2 1/2" past the centre, 3" off the column faces, corners cut 9 1/4"', 'tag': tag + ':web'})
     return out
 
 

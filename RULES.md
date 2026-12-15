@@ -344,6 +344,7 @@ Tags:
 103. **A tag stands only where its leader points** (v2.2.8, the user): a detail tag on a plan ("P02A 6-AB2-25 Typ.", "19-A-926")
     applies to the members or columns its leader lines touch; "Typ." means typical *to those points*, never "every similar place".
     Trace each leader to its end before building a detail, and build nothing at points no leader reaches.
-104. **Revisions over the typical plans** (v2.2.8): the struts' and braces' PL2 webs and stems run to the column faces in both towers
-    (the angled corners were removed in the field); a sloping web's end is cut plumb on the face. Check with
-    `tools/plans/strut_ends.ts` after any change to the exterior walls.
+104. **The typical plans' corners** (v2.2.9, the user): every strut / brace web half, F stem and spandrel PL2 flange, both towers,
+    stands 3" off the column face at its face plate with its corner cut back as the typical plans draw it (1-A2-46 / 48 / 50 / 53 /
+    55 / 57 and 1-B2-58 .. 68: webs 9 1/4" to the lap, F stems 4", spandrel flanges 5"); a sloping brace's end is square to it, its
+    nearest corner 3" off. v2.1.15 - v2.2.8 ran them square to the faces: wrong. Check with `tools/plans/strut_ends.ts` (OFF=3).

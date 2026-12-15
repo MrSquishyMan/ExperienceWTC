@@ -150,9 +150,9 @@ export function buildTowerA_extWall(w: World) {
       for (let i = 0; i + 1 < S_COL.length; i++) {
         const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2, L = s1 - s0;
         if (!tee) for (const sg of [-1, 1])   // section b-b: the web in two halves lapped 2 1/2" past the centre, one on the other
-          taper(P(s0, el + (sg > 0 ? -TW / 2 : TW / 2), 0), U3, [W.n[0], 0, W.n[1]], L, 0, 0, hd + 2.5 * IN, hd, sg, TW, `${SRC}: strut ${nm} web half 3/4" (PL2), lapped and bolted at the centre`, `strut:${W.id}:${nm}:web`);
+          taper(P(s0, el + (sg > 0 ? -TW / 2 : TW / 2), 0), U3, [W.n[0], 0, W.n[1]], L, 3 * IN, 9.25 * IN, hd + 2.5 * IN, hd, sg, TW, `${SRC}: strut ${nm} web half 3/4" (PL2), lapped and bolted at the centre; typical plan (1-A2-48 / 50 / 55): 3" off the column face at the face plate, its corner cut back 9 1/4" to the lap`, `strut:${W.id}:${nm}:web`);
         else for (const sg of [-1, 1])        // F: two tees, no web between them (1-A2-53 section b-b)
-          taper(P(s0, el, 0), U3, [W.n[0], 0, W.n[1]], L, 0, 0, 4 * IN, hd, sg, TW, `${SRC}: strut F stem 4" x 3/4" (PL2; no web: 1-A2-53)`, `strut:${W.id}:F:stem`);
+          taper(P(s0, el, 0), U3, [W.n[0], 0, W.n[1]], L, 3 * IN, 4 * IN, 4 * IN, hd, sg, TW, `${SRC}: strut F stem 4" x 3/4" (PL2; no web: 1-A2-53); typical plan: 3" off the column face, its corner cut back 4"`, `strut:${W.id}:F:stem`);
       }
     }
     // ---------------------------------------------------------------- SPANDREL C (Floor 1; 1-A2-45 / 46 / 67, SA-125)
@@ -207,13 +207,13 @@ export function buildTowerA_extWall(w: World) {
     for (let i = 0; i + 1 < S_COL.length; i++) {
       const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2;
       for (const el of [SP_TOP - 3 * IN - 1.375 * IN / 2, SP_BOT + 3 * IN + 1.375 * IN / 2]) for (const sg of [-1, 1])
-        taper(P(s0, el, 0), U3, [W.n[0], 0, W.n[1]], s1 - s0, 0, 0, 5 * IN, hd, sg, 1.375 * IN, `${SRC}: spandrel C flange PL2 5" x 1 3/8"`, `spandrel:${W.id}:C:fl`);
+        taper(P(s0, el, 0), U3, [W.n[0], 0, W.n[1]], s1 - s0, 3 * IN, 5 * IN, 5 * IN, hd, sg, 1.375 * IN, `${SRC}: spandrel C flange PL2 5" x 1 3/8"; typical plan (1-A2-46): 3" off the column face, its corner cut back 5"`, `spandrel:${W.id}:C:fl`);
     }
     // ---------------------------------------------------------------- BRACING (1-A2-11; type G 1-A2-56 / 57)
     // flanges PL1 1'-6" x 1 1/2" (the user) on the outside of the columns, workpoint to workpoint, their ends as the details cut them;
-    // the web in two 3/4" halves lapped 2 1/2" past the centre (section a-a), only between the columns.  v2.1.15 (the user): every
-    // web, stem and PL2 flange runs full depth to the column faces (the typical plans stop them 3" short with a 9 1/4" taper; that
-    // read as the members not meeting the columns)
+    // the web in two 3/4" halves lapped 2 1/2" past the centre (section a-a), only between the columns.  v2.2.9 (the user): every
+    // web, stem and PL2 flange as the typical plans draw it, 3" off the column faces with its corners cut back (webs 9 1/4", F stems 4",
+    // spandrel flanges 5"); v2.1.15 - v2.2.8 ran them square to the faces (wrong)
     const gaps = (a0: number, b0: number): [number, number][] => {
       const lo = Math.min(a0, b0), hi = Math.max(a0, b0), out: [number, number][] = [];
       let cur = lo;
@@ -237,18 +237,13 @@ export function buildTowerA_extWall(w: World) {
       for (const [ga, gb] of gaps(r.a[0], r.b[0])) {
         const [sa, sb] = r.b[0] > r.a[0] ? [ga, gb] : [gb, ga];
         const pa = P(sa, elAt(sa)), pb = P(sb, elAt(sb)), Lg = Math.hypot(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
-        // v2.2.8 (the user: the typical plans' angled corners were removed and the PL2 run to the columns, both towers): each web
-        // half's ends cut plumb on the column faces, drawn in the wall's plane (a band TW wide beside the brace's axis), its depth across
-        void Lg; void pb;
-        const z2: P2 = [Z[0] * U3[0] + Z[2] * U3[2], Z[1]];
-        for (const sg of [-1, 1]) {
-          const band: P2[] = [];
-          for (const [s, o] of [[sa, 0], [sb, 0], [sb, sg * TW], [sa, sg * TW]] as [number, number][]) {
-            const t = (s - r.a[0] - o * z2[0]) / r.d[0];
-            band.push([s, r.a[1] + t * r.d[1] + o * z2[1]]);
-          }
-          wallPlate(band, sg * (hd - 2.5 * IN) / 2, hd + 2.5 * IN, src + ' web half 3/4" (PL2), between the columns, its ends cut to the column faces (v2.2.8)', `brace:${W.id}:${r.name}:web`);
-        }
+        // the typical plan (1-A2-57, section a-a): each web half 3" (horizontally) off the column face at its face plate, its corner
+        // cut back 9 1/4" to the lap; along the brace's axis those are 3" / cos and 9 1/4" / cos of its slope, the end square to the brace
+        // with its nearest corner 3" off the face ((t/2) tan of the slope).  (v2.2.8 ran them to the faces: wrong, the user)
+        const cs = Math.abs(r.d[0]), gEnd = 3 * IN / cs + (TW / 2) * Math.abs(r.d[1] / r.d[0]), lt = Math.min(9.25 * IN / cs, Math.max(0, (Lg - 2 * gEnd) / 2 - 0.05));
+        if (Lg - 2 * gEnd < 0.1) continue;
+        for (const sg of [-1, 1]) taper([pa[0] + Z[0] * sg * TW / 2, pa[1] + Z[1] * sg * TW / 2, pa[2] + Z[2] * sg * TW / 2], ax, N3, Lg, gEnd, lt, hd + 2.5 * IN, hd, sg, TW,
+          src + ' web half 3/4" (PL2), between the columns; typical plan: 3" off the column faces, corners cut back 9 1/4"', `brace:${W.id}:${r.name}:web`);
       }
       nBrace++;
     }
