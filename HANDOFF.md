@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.12 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.13, the light measured on the user's GPU, or B5's concrete (§7)
+**Last version:** v2.2.13 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.14, B4's framing (SA-4) (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -940,9 +940,7 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. **B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
-   encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
-   20-A-73's soffit clips go with the encasement.
+1. ~~B5 concrete~~ done v2.2.13 (docs/readings/b5_concrete.md).
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
    concrete (SCA-3 / 4), then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
 3. **Open:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our reading in
@@ -1106,3 +1104,8 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   single-sample texels on the columns through the first sweep, longer than the rows it replaced, and each 48 ft block was one dispatch
   a frame).  Kept: the fixtures' exact direct light (only the shadows sampled).  Lesson (RULES 105): a light-engine change is judged
   on the user's GPU and in the site, not only in the lab on SwiftShader.
+- **v2.2.13 (2026-12-15), B5's concrete (SCA-2, the user's sheets):** SCA-2 registered on 83 columns (rms 2"); the plan drawn into a
+  1" raster of casing strips and columns, its bays read one by one off a contact sheet of the scan: 88 slab bays at six tops
+  (+13'-6" main, +12'-6", +11'-0", +10'-6", +8'-6", +7'-6": each its beams' top + 4"), 11 crossed bays open, every beam cased (2",
+  1'-0" min.) to the slab's underside or 2" over its steel; 20-A-73's soffit clips; sleeves round the hangers and 20-A-2's post.
+  `tools/plans/b5_concrete.py`, `src/building/concrete.ts`, docs/readings/b5_concrete.md.  Offline 19 / 19.

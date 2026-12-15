@@ -1,0 +1,53 @@
+// TOWER A — a framed level's concrete (v2.2.13, B5 first): the slab over the framing and the beams' casings, from the concrete
+// plan registered on the columns and read bay by bay (tools/plans/b5_concrete.py -> data/tower_a/b5_concrete.json).
+// The concrete is architectural (layer `arch:`): hiding it shows the steel, which stays built inside (embedded joints in the checks).
+//   slab: 4 1/2" (SCA-2 note 1), its top 4" over the tops of the beams that carry it (+13'-6" main; the plenum roofs +12'-6", +11'-0",
+//         +10'-6", +8'-6", +7'-6"), its underside 1/2" under them (RULES 62); cut round every column and the steel passing through it;
+//         the crossed bays left open
+//   casings (8-AB4-8.1 / 8.2): 2" round the steel, 1'-0" wide at least, up to the slab's underside, or 2" over the steel where the
+//         slab is not over it (or the beam does not carry it); each stops at the face of a deeper casing it meets at its height
+// 20-A-73's note on SCA-2: "remove concrete for welding 5 x 5 PLs to undersides of S beams, provide a soffit clip each side of PL and
+// restore concrete": the posts' cap plates sit in the casing's soffit with a clip each side (L 2 x 2 x 1/4 x 0'-5": ASSUMED, no size).
+import { yOf } from '../core/units';
+import type { World } from '../world/world';
+import b5 from '../../data/tower_a/b5_concrete.json';
+import b5f from '../../data/tower_a/b5_framing.json';
+
+interface Slab { x0: number; z0: number; x1: number; z1: number; top: number; t: number }
+interface Casing { x0: number; z0: number; x1: number; z1: number; bot: number; top: number; no: number; shape: string }
+interface Data { level: string; source: string; slabs: Slab[]; casings: Casing[]; bays: { opening: boolean; why: string; top: number }[] }
+const IN = 1 / 12, MATS = 'steel_primer';
+const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
+  w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
+
+export function buildConcrete(w: World, level: 'B5'): { notes: string[] } {
+  const D = (level === 'B5' ? b5 : b5) as unknown as Data, lv = level.toLowerCase();
+  const ft = (e: number) => { const r = e - 242, f = Math.floor(r + 1e-6); return `+${f}'-${Math.round((r - f) * 12)}"`; };
+  for (const s of D.slabs)
+    box(w, s.x0, s.top - s.t, s.z0, s.x1, s.top, s.z1, 'slab', `${D.source}: slab ${(s.t * 12).toFixed(1)}", top El ${s.top.toFixed(3)} (${ft(s.top)})`, `arch:${lv}:slab`);
+  for (const c of D.casings)
+    if (c.top - c.bot > 1e-3)
+      box(w, c.x0, c.bot, c.z0, c.x1, c.top, c.z1, 'concrete', `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
+  // 20-A-73's soffit clips
+  let clips = 0;
+  if (level === 'B5') for (const p of (b5f as unknown as { posts: { x: number; z: number; base: string; cap: { w: number }; carries: number[] }[]; members: { no: number; a: number[]; b: number[] }[] }).posts) {
+    if (p.base !== '20-A-73') continue;
+    const m = (b5f as unknown as { members: { no: number; a: number[]; b: number[] }[] }).members.find(q => q.no === p.carries[0] && Math.abs(q.a[1] - p.z) < 0.5);
+    const along = m && Math.abs(m.a[0] - m.b[0]) > Math.abs(m.a[1] - m.b[1]) ? 0 : 2;   // the beam's axis
+    const c = D.casings.find(k => k.no === p.carries[0] && p.x > k.x0 - 1e-3 && p.x < k.x1 + 1e-3 && p.z > k.z0 - 1e-3 && p.z < k.z1 + 1e-3);
+    if (!c) continue;
+    const e = c.bot, L = 5 * IN, t = 0.25 * IN, g = 2 * IN, off = p.cap.w / 2 + 0.5 * IN;
+    for (const sg of [-1, 1]) {
+      // an angle: its flat leg on the soffit (outward from the plate), its other leg down against the plate's side
+      const a0 = (along === 0 ? p.x : p.z) + sg * off, a1 = a0 + sg * g;
+      const [u0, u1] = [Math.min(a0, a1), Math.max(a0, a1)], [v0, v1] = [(along === 0 ? p.z : p.x) - L / 2, (along === 0 ? p.z : p.x) + L / 2];
+      const [w0, w1] = [Math.min(a0, a0 + sg * t), Math.max(a0, a0 + sg * t)];
+      const src = `20-A-73 (SCA-2 note): soffit clip each side of the post's PL 5 x 1/2 under ${p.carries[0]}, L 2 x 2 x 1/4 x 0'-5" (ASSUMED size)`;
+      if (along === 0) { box(w, u0, e - t, v0, u1, e, v1, MATS, src, `str:${lv}:clip`); box(w, w0, e - g, v0, w1, e - t, v1, MATS, src, `str:${lv}:clip`); }
+      else { box(w, v0, e - t, u0, v1, e, u1, MATS, src, `str:${lv}:clip`); box(w, v0, e - g, w0, v1, e - t, w1, MATS, src, `str:${lv}:clip`); }
+      clips++;
+    }
+  }
+  const lv2 = new Map<string, number>(); for (const b of D.bays) if (!b.opening) lv2.set(ft(b.top), (lv2.get(ft(b.top)) ?? 0) + 1);
+  return { notes: [`${level} concrete: ${D.slabs.length} slab pieces (bays by top: ${[...lv2].map(([k, n]) => `${k} ${n}`).join(', ')}), ${D.bays.filter(b => b.opening).length} openings, ${D.casings.length} casing pieces, ${clips} soffit clips`] };
+}
