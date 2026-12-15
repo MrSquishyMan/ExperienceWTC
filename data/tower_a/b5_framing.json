@@ -45638,7 +45638,7 @@
    "hang": true,
    "carries": 5355,
    "g": "m123a",
-   "e1": 261.6875,
+   "e1": 261.65625,
    "plate": {
     "t": 0.0625,
     "along": 1.0,
@@ -45647,7 +45647,7 @@
    },
    "od": 4.0,
    "wall": 0.226,
-   "src": "SA-3 / SA-4 note 3 hanger: 3 1/2\" std pipe (O.D. 4.000\", wall 0.226\") from 5355's PL 3/4 (508) up to 12B16.5 5161's bottom flange (SA-4, El 261.750); 6-AB2-197 detail 551: PL 3/4 (12\" along the beam; its width ASSUMED 6\"), its 4 - 3/4\" bolts with B4's framing"
+   "src": "SA-3 / SA-4 note 3 hanger: 3 1/2\" std pipe (O.D. 4.000\", wall 0.226\") from 5355's PL 3/4 (508) up to 12B16.5 5161's bottom flange (SA-4, El 261.719); 6-AB2-197 detail 551: PL 3/4 (12\" along the beam; its width ASSUMED 6\"), its 4 - 3/4\" bolts with B4's framing"
   },
   {
    "x": 70.91633333333334,
@@ -45656,7 +45656,7 @@
    "hang": true,
    "carries": 5359,
    "g": "m124a",
-   "e1": 261.6875,
+   "e1": 261.65625,
    "plate": {
     "t": 0.0625,
     "along": 1.0,
@@ -45665,7 +45665,7 @@
    },
    "od": 4.0,
    "wall": 0.226,
-   "src": "SA-3 / SA-4 note 3 hanger: 3 1/2\" std pipe (O.D. 4.000\", wall 0.226\") from 5359's PL 3/4 (508) up to 12B16.5 5161's bottom flange (SA-4, El 261.750); 6-AB2-197 detail 551: PL 3/4 (12\" along the beam; its width ASSUMED 6\"), its 4 - 3/4\" bolts with B4's framing"
+   "src": "SA-3 / SA-4 note 3 hanger: 3 1/2\" std pipe (O.D. 4.000\", wall 0.226\") from 5359's PL 3/4 (508) up to 12B16.5 5161's bottom flange (SA-4, El 261.719); 6-AB2-197 detail 551: PL 3/4 (12\" along the beam; its width ASSUMED 6\"), its 4 - 3/4\" bolts with B4's framing"
   },
   {
    "x": 90.16633333333333,
@@ -45674,7 +45674,7 @@
    "hang": true,
    "carries": 5359,
    "g": "m124b",
-   "e1": 261.1775,
+   "e1": 261.13583,
    "plate": {
     "t": 0.0625,
     "along": 1.0,
@@ -45683,7 +45683,7 @@
    },
    "od": 4.0,
    "wall": 0.226,
-   "src": "SA-3 / SA-4 note 3 hanger: 3 1/2\" std pipe (O.D. 4.000\", wall 0.226\") from 5359's PL 3/4 (508) up to 18WF55 5168's bottom flange (SA-4, El 261.240); 6-AB2-197 detail 551: PL 3/4 (12\" along the beam; its width ASSUMED 6\"), its 4 - 3/4\" bolts with B4's framing"
+   "src": "SA-3 / SA-4 note 3 hanger: 3 1/2\" std pipe (O.D. 4.000\", wall 0.226\") from 5359's PL 3/4 (508) up to 18WF55 5168's bottom flange (SA-4, El 261.198); 6-AB2-197 detail 551: PL 3/4 (12\" along the beam; its width ASSUMED 6\"), its 4 - 3/4\" bolts with B4's framing"
   }
  ],
  "channel": {

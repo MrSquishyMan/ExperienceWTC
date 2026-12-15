@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.16 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.17, B4's framing (SA-4) (§7)
+**Last version:** v2.2.17 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.18, B4's connections (round 2 of 3) (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -943,8 +943,14 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
 1. ~~B5 concrete~~ done v2.2.13, corrected v2.2.14 – v2.2.16 after the user's reviews (docs/readings/b5_concrete.md).  **ASKED, open:** the part
    plan's slab thickness (2 1/2" built: +9'-0" over +8'-10" steel) and its two pieces on block walls; 5355's line (SA-3's z -95.9 built,
    the "201'-3"" string says -97.67); the step walls' thickness (8"); the iron stairs' widths and make.
-2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
-   concrete (SCA-3 / 4), then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
+2. **B4 in three rounds (the user, v2.2.17):** ~~1. steel in place~~ v2.2.17 (docs/readings/b4_framing.md); **2. the connections**
+   (v2.2.18): Book 6 details 7xx named in each row (701 – 740, 705A, 711A, 713A, 719A, 733A/B, 734A/B, 735A/B; 487A under 3988), the
+   kip reactions as standard framed connections (44.2K, 35.3K, 30.0K, 26.5K, 17.4K), 19-AB-912's added angles on 3915 / 3977 / 3988,
+   19-A-900 (3990's end supports), type 700's PL 1 bolts (3/4" A325, 1.75 x the studs, 5-AB2-24), the hangers' top bolts (detail 551)
+   under 5161 / 5168; 3984 and 3911 at 1006 (both 719A); **3. the concrete** (v2.2.19): SCA-3 / SCA-4, Book 8, 15" slab unless noted,
+   the studs on the plates.  Then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
+   **ASKED (v2.2.17):** "(+4)" by the heavy core members (built El 264.333, 4" over the floor line); the NE stair's west hanger
+   (SA-4: z -97.67, SA-3: z -95.9); 3916 at "284'-0"" on 19-AB-912; the readings left with a doubt (b4_framing.md).
 3. **Open:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our reading in
    v2.2.6 (the user didn't know; docs/readings/b5_framing.md "Settled by our own reading"): change them if a photo or sheet says otherwise.
 4. **The light, toward "instant" (the user, v2.2.11: no baking):** after v2.2.11 take the user's benchmark (B) at the six stops and
@@ -1135,3 +1141,11 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   regenerated); the "STEP UP" steps removed (the note is the step itself); the concrete cast tight round 20-A-2's post and the
   hangers (square cut to the O.D., 96-facet collars) instead of 1'-0" sleeves; the step walls flush with the casings' faces on
   the lower side (one plane from the roof up to the floor over it); the stairs' yellow matte.  Offline 19 / 19.
+- **v2.2.17 (2026-12-15), B4 round 1 of 3, steel in place (SA-4 rev 6):** `tools/plans/b4_framing.py` → `data/tower_a/b4_framing.json`,
+  254 members: the 240 lines of the user's Revit S-A-4 with the number read off SA-4 at each (SA-4 registered on 111 columns by a
+  quadratic fit, rms 1.3"), every number with its Book 5 row (5-AB1-118 .. 121, 153 .. 161: type, Fy, shape, PL 1, supports, studs);
+  the 14 members the Revit leaves out placed from SA-4's dimension strings (the core's 30WF108s / 24WF68 / 18WF50 at "(+4)", the two
+  built-ups 3911 16 x 6 and 3983 18 x 4, four 12B16.5 5161s at the NE stair).  Top of steel El 262.75 (note 1); Book 5 type 700's
+  PL 1 laid on the top flange with its top there (233 beams; 5-AB2-24), stopped at a girder's plate, a column face and another
+  plate; copes cut across a girder's plate as well as its flanges.  `framing.ts` builds 'B4' and the type-300 built-ups (no fillets);
+  B5's hangers end under 5161 / 5168's bottom flanges (the plates' thickness lower).  Book 19's 19-AB-912 read.  Offline 19 / 19.

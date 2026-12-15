@@ -362,3 +362,10 @@ Tags:
     notched round it.
 108. **Stairs are built as fabricated** (v2.2.15, the user's reference photo): stringers, grating treads with nosings, handrails both
     sides, the clips, bolts and anchors that hold them; iron stairs painted safety yellow; a stair climbs square to the face it rises to.
+109. **A type-700 beam's plan elevation is its plate's top** (v2.2.17, Book 5 5-AB2-24): PL 1 rides the top flange and its top is the
+    "top of beam" on the framing plan, so the beam itself stands the plate's thickness lower; a beam framing into a type-700 girder is
+    coped across the girder's plate as well as its flanges, and the plate stops short of what its own width meets (a girder's plate,
+    a column face, another plate).
+110. **A Revit line gives the place, the scan gives the number, Book 5 gives the member** (v2.2.17): where the user's Revit and Book 5
+    disagree on a shape, Book 5 governs; members the Revit leaves out are placed from the sheet's dimension strings, never from the
+    scan's drawn position (the registration is good to about a foot, not an inch).

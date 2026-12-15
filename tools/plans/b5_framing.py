@@ -485,7 +485,9 @@ conns = connections.build(members, posts, sh, axis, CB, col_face, extra=dict(k=K
 # the hangers' tops (SA-4, framing plan Sub Level 3, El 264; note 1: beams at -15" below the reference floor line): under 12B16.5 5161
 # (5-AB1: type 700, supports 739 / 739) at the two west hangers, under 18WF55 5168 ("13'-5"", the Revit S-A-4's line) at the east one;
 # detail 551: PL 3/4 on the pipe's top, 4 - 3/4" bolts to the beam's bottom flange (with B4's framing)
-UP = {round(HX[0], 3): (262.75 - 12.0 * IN, 'x', '12B16.5 5161'), round(HX[1], 3): (262.75 - 18.12 * IN, 'z', '18WF55 5168'), round(HX[2], 3): (262.75 - 12.0 * IN, 'x', '12B16.5 5161')}
+# (v2.2.17, B4 framed: both are Book 5 type 700, the plan's top of steel the top of their PL 1 - 3/8 on 5161, 1/2 on 5168 - so the beams' own
+# bottoms are those plates lower; the west hanger's line is ASKED: SA-4 puts 5161 on "201'-3"" (z -97.67), SA-3 draws 5355 and the pipe on z -95.9)
+UP = {round(HX[0], 3): (262.75 - (0.375 + 12.0) * IN, 'x', '12B16.5 5161'), round(HX[1], 3): (262.75 - (0.5 + 18.12) * IN, 'z', '18WF55 5168'), round(HX[2], 3): (262.75 - (0.375 + 12.0) * IN, 'x', '12B16.5 5161')}
 for h in conns['pipes']:
     bot, run, nm = UP[round(h['x'], 3)]
     h.update(e1=round(bot - 0.75 * IN, 5), plate=dict(t=0.75 * IN, along=12 * IN, across=6 * IN, run=run), od=4.0, wall=0.226,

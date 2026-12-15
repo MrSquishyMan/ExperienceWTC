@@ -10,11 +10,14 @@ import { solidDepth } from '../world/overlap';
 import { wideFlange, pipe, frameAlong, type BeamEnd } from '../gen/steel';
 import { polyPlate } from '../gen/plate';
 import b5 from '../../data/tower_a/b5_framing.json';
+import b4 from '../../data/tower_a/b4_framing.json';
 
 const MAT = 'steel_primer';
 interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number; cut?: { len: number; side: number; ax: number; keep: number } }
 interface Member { no: number | null; shape: string; a: [number, number]; b: [number, number]; top: number; src: string;
-  sched: { shape: string; type: number; fy: number; left: string; right: string; remark: string } | null; ends: Record<string, End> }
+  sched: { shape: string; type: number; fy: number; left: string; right: string; remark: string } | null; ends: Record<string, End>;
+  /** Book 5 type 700 (5-AB2-24): PL 1 on the top flange, w / t (ft), its top (El), held back from each end where it butts a girder's plate */
+  pl?: { w: number; t: number; top: number; src: string; back_a?: number; back_b?: number } | null }
 interface Post { x: number; z: number; pipe: number; base: string; cap: { t: number; w: number; src: string }; top: number; carries: number[]; src: string }
 interface Level { level: string; shapes: Record<string, { d: number; bf: number; tf: number; tw: number }>; members: Member[]; posts: Post[];
   channel?: { shape: string; top: number; d: number; bf: number; tf: number; tw: number; gap: number; src: string };
@@ -58,13 +61,13 @@ type SolidT = World['solids'][number];
 const probe = (c: V3, h: V3, basis: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => ({ c, h, basis, cuts: [] } as unknown as SolidT);
 const hitsAny = (p: SolidT, near: SolidT[]) => near.some(s => solidDepth(p, s) > 1e-4);
 
-export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } {
+export function buildFraming(w: World, which: 'B5' | 'B4' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
   const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
-  const L = (which === 'B5' ? b5 : b5) as unknown as Level;
+  const L = (which === 'B5' ? b5 : b4) as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
   const pull: Record<string, V3> = {};
@@ -91,7 +94,16 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
       }
     }
     const sch = m.sched ? `Book 5: ${m.no} type ${m.sched.type}, Fy ${m.sched.fy}, ${m.sched.shape}, supports ${m.sched.left} / ${m.sched.right}${m.sched.remark ? '; ' + m.sched.remark : ''}` : 'no Book 5 row (number illegible: ASKED)';
-    wideFlange(w, a, b, m.shape, { mat: MAT, src: `${m.src}; ${sch}; top of steel El ${m.top.toFixed(3)}`, tag: `str:${lv}:beam:${m.no ?? 'x'}`, ea: endOf(m.ends.a), eb: endOf(m.ends.b) });
+    // the welded built-ups (Book 5 type 300, 5-AB2-6: 3911 16 x 6, 3983 18 x 4) from the level's table, no fillets; the rolled shapes from the Manual's
+    wideFlange(w, a, b, m.shape.startsWith('BU') ? sz : m.shape, { mat: MAT, src: `${m.src}; ${sch}; top of steel El ${m.top.toFixed(3)}`, tag: `str:${lv}:beam:${m.no ?? 'x'}`, ea: endOf(m.ends.a), eb: endOf(m.ends.b) });
+    if (m.pl) {
+      // PL 1 on the top flange (type 700), the length of the beam less where it butts a girder's plate; the beams run along x or z
+      const P = m.pl, ax = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? 0 : 2, sg = Math.sign((ax ? b[2] - a[2] : b[0] - a[0]));
+      const t0 = (ax ? a[2] : a[0]) + sg * (P.back_a ?? 0), t1 = (ax ? b[2] : b[0]) - sg * (P.back_b ?? 0), lat = ax ? a[0] : a[2];
+      const [lo, hi] = [Math.min(t0, t1), Math.max(t0, t1)];
+      if (ax) box(w, lat - P.w / 2, P.top - P.t, lo, lat + P.w / 2, P.top, hi, MAT, `${m.src}; ${P.src}`, `str:${lv}:beam:${m.no ?? 'x'}:pl1`);
+      else box(w, lo, P.top - P.t, lat - P.w / 2, hi, P.top, lat + P.w / 2, MAT, `${m.src}; ${P.src}`, `str:${lv}:beam:${m.no ?? 'x'}:pl1`);
+    }
   }
   // ---------------------------------------------------------------- posts: the pipe from its base plate to its cap, the cap under the beam
   for (const p of L.posts) {
