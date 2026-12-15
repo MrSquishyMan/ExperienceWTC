@@ -69,9 +69,7 @@ async function boot() {
   let requiredLimits: Record<string, number> | undefined;
   if (!forceGL && navigator.gpu) {
     const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-    if (ad) requiredLimits = { maxStorageBufferBindingSize: Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 30),
-      // v2.2.11: the light kernel's ninth storage buffer (the sweep's order, coarse to fine) where the adapter allows it
-      maxStorageBuffersPerShaderStage: Math.min(ad.limits.maxStorageBuffersPerShaderStage, 10) };
+    if (ad) requiredLimits = { maxStorageBufferBindingSize: Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 30) };
   }
   const renderer = new THREE.WebGPURenderer({ antialias: !settings.taa, trackTimestamp: true, forceWebGL: forceGL, powerPreference: 'high-performance', requiredLimits } as ConstructorParameters<typeof THREE.WebGPURenderer>[0]);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale); renderer.setSize(innerWidth, innerHeight);
@@ -413,7 +411,6 @@ function frame(app: App, dt: number) {
     input.endFrame(); void takePhoto(app); return;
   }
   syncSun(app);
-  light.focus = [app.cam.position.x, app.cam.position.y, app.cam.position.z];   // v2.2.11: the light traces what is near first
   if (app.state !== 'play') {   // the pause menu: the view holds; the light keeps settling
     light.update(); app.frames++;
     present(app, dt);

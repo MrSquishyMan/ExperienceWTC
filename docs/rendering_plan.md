@@ -86,3 +86,5 @@ estimator), sweeps coarse to fine (16 steps, 4 x 4 then 2 x 2 tiles filled from 
 the viewer first, a change clears the sums and restarts coarse.  GPU = CPU kernels agree (QA), the closed room's energy exact.
 Next, by the benchmark: frustum before distance, an edge-aware variance-guided denoiser for sky / bounce, settling on variance,
 and (if fixture switching must land in the very frame) fixtures drawn by the renderer with cached shadow maps (HANDOFF §7 item 4).
+v2.2.12: the coarse-to-fine, nearest-first order reverted (worse on the user's GPU: the first sweep's lattice); the exact fixture light
+kept.  The next attempt at "instant" starts from the user's measurements (B, time to settle), and is checked on site views first.

@@ -39,17 +39,13 @@ export function makeUni(ls: LightScene, frame: number, cap: number): Uni {
   };
 }
 
-/** v2.2.11: a sweep's sixteen steps, coarse to fine: step k traces only the chart texels whose (u mod 4, v mod 4) is STEPS[k] (and the
- *  probes at step 0); 255 traces every texel (validation, QA's debug passes, the CPU engine) */
-export const STEPS = 16, ALL = 255;
-export function uniBytes(u: Uni, offset: number, count: number, step = ALL): ArrayBuffer {
+export function uniBytes(u: Uni, offset: number, count: number): ArrayBuffer {
   const ab = new ArrayBuffer(192), U = new Uint32Array(ab), F = new Float32Array(ab);
   U.set([u.frame, offset, count, u.texCount, u.chartTex, u.nodeOff, u.primW, u.solidOff, u.faceOff, u.matOff, u.emOff, u.cellW,
     u.listW, u.skyOff, u.dynCount, u.stateW, u.gridDim[0], u.gridDim[1], u.gridDim[2], u.flags, u.probeDim[0], u.probeDim[1], u.probeDim[2], u.probeAtlasY,
     u.atlasW, u.atlasH, u.skyW, u.skyH], 0);
   F.set([...u.gridMin, u.gridCell, ...u.probeMin, u.probeSpacing, ...u.sunDir, u.sunCosHalf, ...u.sunE, u.cap, u.eps, 0, 0, 0], 28);
   U[45] = u.cutOff;   // l.y: the cut planes' offset (vec4), read as u32 bits
-  U[46] = step;       // l.z: the sweep's step (STEPS), read as u32 bits
   return ab;
 }
 

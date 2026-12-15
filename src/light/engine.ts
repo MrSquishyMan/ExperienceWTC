@@ -5,9 +5,9 @@
 // so the new light takes over within a few sweeps.
 import * as THREE from 'three/webgpu';
 import type { LightScene } from './prepare';
-import { dynFloats, writeDyn, makeUni, uniBytes, CapSchedule, STEPS } from './engine_shared';
+import { dynFloats, writeDyn, makeUni, uniBytes, CapSchedule } from './engine_shared';
 export { CAP_MAX } from './engine_shared';
-import { kernelWGSL } from './kernel.wgsl';
+import { KERNEL_WGSL } from './kernel.wgsl';
 import { CpuKernel, resolveCpu } from './kernel_cpu';
 import type { World, WorldEvent } from '../world/world';
 import workerSrc from 'worker:./cpu_worker.ts';
@@ -31,8 +31,6 @@ export interface LightEngine {
   readonly version: number;
   /** v2.0.27: GPU time to aim each batch at (ms): small while frames are drawn, larger when the view is still and nothing is */
   budgetMs: number;
-  /** v2.2.11: where the viewer stands (world): each step of a sweep traces the 48 ft blocks nearest it first */
-  focus?: [number, number, number];
   update(): void;
   /** QA: the current irradiance of every texel (rgb, valid) */
   readIrr(): Promise<Float32Array>;
@@ -53,9 +51,8 @@ export class GpuLight implements LightEngine {
   private texL: GPUTexture; private texD: GPUTexture;
   private pipes!: { trace: GPUComputePipeline; resolve: GPUComputePipeline; validate: GPUComputePipeline };
   private groups: GPUBindGroup[] = [];
-  private ordered = false; private stepStart: number[] = []; private blocks: StepBlocks[] = []; private queue: number[] = []; private qi = 0;
-  focus?: [number, number, number]; private frame = 0; private offset = 0; private step = 0; private caps: CapSchedule; private busy = false; private sweepCount = 0; private doneInSweep = 0;
-  private batch: number; private dyn: Float32Array; private dirtyDyn = false; private revalidate = false; private clearOwed = false;
+  private frame = 0; private offset = 0; private caps: CapSchedule; private busy = false; private sweepCount = 0; private doneInSweep = 0;
+  private batch: number; private dyn: Float32Array; private dirtyDyn = false; private revalidate = false;
   private unsub: () => void;
   private tLast = 0;
 
@@ -68,14 +65,7 @@ export class GpuLight implements LightEngine {
     mk('dyn', this.dyn.byteLength, S | D); dev.queue.writeBuffer(this.B.dyn, 0, bs(this.dyn));
     mk('texFace', T * 4, S | D | C); dev.queue.writeBuffer(this.B.texFace, 0, bs(ls.texFace));
     mk('texNb', T * 4, S);   // v2.1.16: each texel's unobstructed reach over its surface (written by validate)
-    // v2.2.11: the sweep's sixteen steps, coarse to fine (kernel: stepXY); with a ninth storage buffer the steps read their texels from
-    // this list (each dispatch only the step's texels), else every dispatch covers the whole range and the others return at once
-    this.ordered = dev.limits.maxStorageBuffersPerShaderStage >= 9;
-    if (this.ordered) {
-      const { order, start, blocks } = stepOrder(ls, world); this.stepStart = start; this.blocks = blocks;
-      mk('order', T * 4, S | D); dev.queue.writeBuffer(this.B.order, 0, bs(order));
-    } else this.stepStart = Array.from({ length: STEPS + 1 }, (_, k) => k * T);
-    mk('acc', T * 16, S | C | D); mk('dacc', T * 16, S | D); mk('iacc', T * 16, S | C | D); mk('irr', T * 16, S | C);   // (D: cleared on a change, v2.2.11)
+    mk('acc', T * 16, S | C); mk('dacc', T * 16, S); mk('iacc', T * 16, S | C); mk('irr', T * 16, S | C);
     for (const n of ['uT', 'uR', 'uV']) mk(n, 192, GPUBufferUsage.UNIFORM | D);
     const tu = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST;
     this.texL = dev.createTexture({ label: 'lightmap', size: [ls.atlas.w, ls.atlas.h], format: 'rgba16float', usage: tu });
@@ -84,14 +74,14 @@ export class GpuLight implements LightEngine {
     this.dirTex = wrapExternal(this.texD, ls.atlas.w, ls.atlas.h, THREE.UnsignedByteType);
     this.batch = Math.min(T, BATCH_START);
     this.caps = new CapSchedule(T);
-    this.stats = { backend: `GPU (WebGPU compute${this.ordered ? '' : ', unordered steps'})`, texels: T, sweeps: 0, spp: 0, batch: this.batch, ms: 0, atlas: `${ls.atlas.w}×${ls.atlas.h} @ ${(ls.atlas.texel * 12).toFixed(1)}"` };
+    this.stats = { backend: 'GPU (WebGPU compute)', texels: T, sweeps: 0, spp: 0, batch: this.batch, ms: 0, atlas: `${ls.atlas.w}×${ls.atlas.h} @ ${(ls.atlas.texel * 12).toFixed(1)}"` };
     this.unsub = this.listen(world);
   }
 
   async init(): Promise<void> {
     const dev = this.device;
     dev.pushErrorScope('validation');
-    const module = dev.createShaderModule({ label: 'light.kernel', code: kernelWGSL(this.ordered) });
+    const module = dev.createShaderModule({ label: 'light.kernel', code: KERNEL_WGSL });
     const info = await module.getCompilationInfo();
     const errs = info.messages.filter(m => m.type === 'error');
     if (errs.length) throw new Error('light kernel: ' + errs.map(m => `${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
@@ -109,7 +99,6 @@ export class GpuLight implements LightEngine {
         { binding: 8, visibility: vis, storageTexture: { access: 'write-only', format: 'rgba8unorm' } },
         { binding: 9, visibility: vis, buffer: { type: 'storage' } },
         { binding: 10, visibility: vis, buffer: { type: 'storage' } },
-        ...(this.ordered ? [{ binding: 11, visibility: vis, buffer: { type: 'read-only-storage' as const } }] : []),
       ],
     });
     const pl = dev.createPipelineLayout({ bindGroupLayouts: [layout] });
@@ -123,7 +112,6 @@ export class GpuLight implements LightEngine {
         { binding: 3, resource: { buffer: this.B.texFace } }, { binding: 4, resource: { buffer: this.B.acc } }, { binding: 5, resource: { buffer: this.B.dacc } },
         { binding: 6, resource: { buffer: this.B.irr } }, { binding: 7, resource: tv[0] }, { binding: 8, resource: tv[1] },
         { binding: 9, resource: { buffer: this.B.iacc } }, { binding: 10, resource: { buffer: this.B.texNb } },
-        ...(this.ordered ? [{ binding: 11, resource: { buffer: this.B.order } }] : []),
       ],
     }));
     // validate every texel once (in slices: a long single dispatch can trip a browser's GPU watchdog)
@@ -144,7 +132,7 @@ export class GpuLight implements LightEngine {
 
   private listen(world: World): () => void {
     const fn = (e: WorldEvent) => {
-      writeDyn(this.ls, world, this.dyn); this.dirtyDyn = true; this.caps.event(); this.clearOwed = true;
+      writeDyn(this.ls, world, this.dyn); this.dirtyDyn = true; this.caps.event();
       if (e.kind === 'solid') this.revalidate = true;
     };
     world.listeners.add(fn);
@@ -163,39 +151,13 @@ export class GpuLight implements LightEngine {
       this.revalidate = false;
       const [a, b] = this.ls.dynTex; if (b > a) this.runOnce(this.pipes.validate, 2, a, b - a);
     }
-    // v2.2.11: a change (a circuit, a door) clears every texel's sums and starts the sweep again at its coarse first step: the new
-    // light reaches every 4 x 4 tile within a sixteenth of a sweep (the tiles take it from their traced texel), then sharpens.  The
-    // drawn lightmap and the bounce's source (irr) keep the old light until each texel's new light lands (nothing goes black).
-    let clr = false;
-    if (this.clearOwed) { this.clearOwed = false; clr = true; this.offset = 0; this.step = 0; this.qi = 0; }
-    const step = this.step;
-    // ordered: the step's texels lie in 48 ft blocks; at the step's start its blocks are queued nearest the viewer first, and each batch
-    // takes the next stretch of the current block (a batch never crosses a block's end); unordered: the step's whole range in turn
-    let off: number, end: number;
-    if (this.ordered) {
-      const B = this.blocks[step];
-      if (this.qi === 0 && this.offset === 0) {
-        const f = this.focus ?? [0, 0, 0];
-        this.queue = B.ids.map((_, i) => i).sort((a, b) => d2(B.c, a, f) - d2(B.c, b, f));
-        this.offset = B.start[this.queue[0] ?? 0] ?? this.stepStart[step];
-      }
-      const bi = this.queue[this.qi]; end = bi === undefined ? this.stepStart[step + 1] : B.end[bi];
-      if (this.offset < (bi === undefined ? end : B.start[bi])) this.offset = B.start[bi];
-      off = this.offset;
-    } else {
-      end = this.stepStart[step + 1];
-      if (this.offset < this.stepStart[step]) this.offset = this.stepStart[step];
-      off = this.offset;
-    }
-    const count = Math.min(this.batch, end - off);
-    if (count <= 0) { this.advance(end); return; }
+    const count = Math.min(this.batch, T), off = this.offset;
     this.frame++;
     const used = this.caps.value;
     const u = makeUni(this.ls, this.frame, used);
-    dev.queue.writeBuffer(this.B.uT, 0, uniBytes(u, off, count, step));
-    dev.queue.writeBuffer(this.B.uR, 0, uniBytes(u, off, count, step));
+    dev.queue.writeBuffer(this.B.uT, 0, uniBytes(u, off, count));
+    dev.queue.writeBuffer(this.B.uR, 0, uniBytes(u, off, count));
     const enc = dev.createCommandEncoder();
-    if (clr) for (const b of ['acc', 'dacc', 'iacc']) enc.clearBuffer(this.B[b]);
     let pass = enc.beginComputePass(); pass.setPipeline(this.pipes.trace); pass.setBindGroup(0, this.groups[0]); dispatch(pass, count); pass.end();
     pass = enc.beginComputePass(); pass.setPipeline(this.pipes.resolve); pass.setBindGroup(0, this.groups[1]); dispatch(pass, count); pass.end();
     dev.queue.submit([enc.finish()]);
@@ -209,9 +171,8 @@ export class GpuLight implements LightEngine {
       if (ms < B * 0.66 && this.batch < T) this.batch = Math.min(T, Math.ceil(this.batch * 1.25));
       else if (ms > B * 1.6 && this.batch > 4096) this.batch = Math.floor(this.batch * 0.8);
       this.stats.batch = this.batch;
-      // (unordered: every step covers the whole range; the cap schedule counts traced texels, a sixteenth of the range per step)
-      this.offset = off + count; this.caps.batch(used, this.ordered ? count : count / STEPS);
-      if (this.offset >= end) this.advance(end);
+      this.offset = (off + count) % T; this.doneInSweep += count; this.caps.batch(used, count);
+      if (this.doneInSweep >= T) { this.doneInSweep = 0; this.sweepCount++; this.caps.sweep(); }
       this.stats.sweeps = this.sweepCount; this.stats.spp = Math.min(this.caps.value, this.sweepCount);
     });
     this.tLast = t0;
@@ -223,17 +184,9 @@ export class GpuLight implements LightEngine {
     const dev = this.device, e0 = this.ls.off.solid * 4, n = this.ls.counts.solids * 20;   // (typed array: offset and size in elements)
     dev.queue.writeBuffer(this.B.scene, e0 * 4, bs(this.ls.buf), e0, n);
     for (let a = 0; a < this.ls.counts.tex; a += 16384) { this.runOnce(this.pipes.validate, 2, a, Math.min(16384, this.ls.counts.tex - a)); await dev.queue.onSubmittedWorkDone(); }
-    this.caps.event(); this.sweepCount = 0; this.doneInSweep = 0; this.offset = 0; this.step = 0; this.qi = 0; this.ready = true;
+    this.caps.event(); this.sweepCount = 0; this.doneInSweep = 0; this.ready = true;
   }
 
-  /** the current block (ordered) or step (unordered) is done: on to the next block, step, or sweep */
-  private advance(end: number) {
-    if (this.ordered && ++this.qi < this.queue.length) { this.offset = this.blocks[this.step].start[this.queue[this.qi]]; return; }
-    this.qi = 0; this.step = (this.step + 1) % STEPS;
-    this.offset = this.ordered ? 0 : this.stepStart[this.step];   // (ordered: 0 = queue the new step's blocks)
-    if (this.step === 0) { this.sweepCount++; this.caps.sweep(); }
-    void end;
-  }
   /** QA: one trace pass over every texel at a given frame number, from zero, returning the raw sums (acc) */
   async debugTrace(frame: number, passes = 1): Promise<{ acc: Float32Array; iacc: Float32Array; irr: Float32Array }> {
     this.ready = false; while (this.busy) await new Promise(r => setTimeout(r, 10));
@@ -384,45 +337,4 @@ export class CpuLight implements LightEngine {
   }
   async readIrr(): Promise<Float32Array> { return this.K.irr.slice(); }
   dispose(): void { this.unsub(); for (const w of this.workers) w.terminate(); }
-}
-
-/** v2.2.11: a step's 48 ft blocks: each block's centre (x, y, z), its texels' range in the order list */
-interface StepBlocks { ids: number[]; c: Float32Array; start: number[]; end: number[] }
-const d2 = (c: Float32Array, i: number, f: [number, number, number]) => (c[i * 3] - f[0]) ** 2 + (c[i * 3 + 1] - f[1]) ** 2 + (c[i * 3 + 2] - f[2]) ** 2;
-const BLOCK = 48;
-
-/** v2.2.11: every texel's step (kernel: stepXY): a chart texel's (u mod 4, v mod 4), the probes at step 0; within a step the texels are
- *  grouped by the 48 ft block of their face's solid (the engine traces a step's blocks nearest the viewer first) */
-function stepOrder(ls: LightScene, world: World): { order: Uint32Array; start: number[]; blocks: StepBlocks[] } {
-  const T = ls.counts.tex, C = ls.counts.chartTex, X = [0, 2, 2, 0, 1, 3, 1, 3, 1, 3, 1, 3, 0, 2, 0, 2], Y = [0, 2, 0, 2, 1, 3, 3, 1, 0, 2, 2, 0, 1, 3, 3, 1];
-  const K = new Array(16); for (let k = 0; k < 16; k++) K[X[k] + 4 * Y[k]] = k;   // (X, Y: the kernel's stepXY)
-  const NS = world.solids.length, centre = (sid: number) => sid < NS ? world.solids[sid].c : ls.virt[sid - NS].c;
-  // each face record's block (by its chart's solid); blocks numbered as met
-  const bmap = new Map<string, number>(), bc: number[] = [], fblock = new Int32Array(ls.charts.length).fill(-1);
-  const blockOf = (c: number[]) => { const k = `${Math.floor(c[0] / BLOCK)},${Math.floor(c[1] / BLOCK)},${Math.floor(c[2] / BLOCK)}`; let b = bmap.get(k); if (b === undefined) { b = bc.length / 3; bmap.set(k, b); bc.push((Math.floor(c[0] / BLOCK) + 0.5) * BLOCK, (Math.floor(c[1] / BLOCK) + 0.5) * BLOCK, (Math.floor(c[2] / BLOCK) + 0.5) * BLOCK); } return b; };
-  const fb = ls.off.face * 4, buf = ls.buf;
-  const st = new Uint8Array(T), bl = new Uint32Array(T);
-  let probeBlock = -1;
-  for (let t = 0; t < T; t++) {
-    let k = 0, b: number;
-    if (t < C) {
-      const fid = ls.texFace[t] & 0x0fffffff, f = fb + fid * 4, w = buf[f + 1] & 0xffff, i = t - buf[f];
-      k = K[(i % w & 3) + 4 * (Math.floor(i / w) & 3)];
-      if (fblock[fid] < 0) fblock[fid] = blockOf(centre(ls.charts[fid].solid) as unknown as number[]);
-      b = fblock[fid];
-    } else { if (probeBlock < 0) probeBlock = blockOf([0, 0, 0]); b = probeBlock; }
-    st[t] = k; bl[t] = b;
-  }
-  const NB = bc.length / 3, cnt = new Uint32Array(STEPS * NB);
-  for (let t = 0; t < T; t++) cnt[st[t] * NB + bl[t]]++;
-  const pos = new Uint32Array(STEPS * NB); let acc = 0; const start = [0];
-  const blocks: StepBlocks[] = [];
-  for (let k = 0; k < STEPS; k++) {
-    const B: StepBlocks = { ids: [], c: new Float32Array(0), start: [], end: [] }, cs: number[] = [];
-    for (let b = 0; b < NB; b++) { const n = cnt[k * NB + b]; pos[k * NB + b] = acc; if (n) { B.ids.push(b); B.start.push(acc); B.end.push(acc + n); cs.push(bc[b * 3], bc[b * 3 + 1], bc[b * 3 + 2]); } acc += n; }
-    B.c = new Float32Array(cs); blocks.push(B); start.push(acc);
-  }
-  const order = new Uint32Array(T);
-  for (let t = 0; t < T; t++) order[pos[st[t] * NB + bl[t]]++] = t;
-  return { order, start, blocks };
 }

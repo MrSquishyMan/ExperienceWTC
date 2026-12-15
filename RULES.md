@@ -350,3 +350,6 @@ Tags:
     nearest corner 3" off. v2.1.15 - v2.2.8 ran them square to the faces: wrong. Check with `tools/plans/strut_ends.ts` (OFF=3).
     The lap carries its bolts (v2.2.10): 3/4" A325 in slots on the centre line, the first 1'-3 1/4" from each column face; struts
     5 equal spaces for 10'-0" columns, 3 for 6'-8"; braces 8 and 6 (`src/gen/bolt.ts` boltAlong for any axis).
+105. **Light-engine changes are proven in the site, then on the user's GPU** (v2.2.12): the lab on SwiftShader shows only that the
+    kernels agree. Render the site's views at the same sweep counts before and after (the first sweep as well as a settled one),
+    show them, and ask the user for the benchmark (B) before calling a change to how light fills in an improvement.
