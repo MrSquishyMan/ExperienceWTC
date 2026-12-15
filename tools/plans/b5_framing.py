@@ -140,6 +140,10 @@ def find(x0, z0, x1, z1):
 
 # Each Revit line with the number read off SA-3 at its place (docs/readings/b5_framing.md has the crops' reading); offsets read off the
 # original (the Revit labels carry few), feet above El 242 (None = note 1, +13'-2").
+# 5355 and its hanger (v2.2.14, the user: "make sure those are sitting IN THEIR PLACE"): SA-3 draws them 2'-1" north of 5359 (and SA-4
+# its hanger's dot ~2'-6" north), where the scan registered on 83 columns (rms 4 px) puts them at z -95.9; the "201'-3"" dimension (and
+# the Revit, which followed it) would put them 3'-11" north (z -97.67): taken as drawn
+Z5355 = -95.9
 CORE = [  # (x0, z0, x1, z1) as drawn in the Revit (2 decimals), number, offset
     ((-66.09, -28.42, -66.09, -37.62), 5834, None), ((-66.09, -7.04, -66.09, -23.33), 5871, None), ((-66.03, -2.46, -66.03, 3.38), 5872, None),
     ((-66.06, 7.71, -66.06, 23.33), 5870, None), ((-66.06, 28.42, -66.06, 37.63), 5835, None), ((-42.16, -5.08, -64.66, -5.08), 5889, None),
@@ -200,6 +204,7 @@ for (x0, z0, x1, z1), no, off in CORE:
     s = find(x0, z0, x1, z1)
     # orient a -> b by the schedule's convention: a = the LEFT end (the end nearer the sheet's left; on vertical lines the one nearer the bottom)
     a, b = (s[0], s[1]), (s[2], s[3])
+    if no == 5355: a, b = (a[0], Z5355), (b[0], Z5355)   # where SA-3 draws it (see Z5355)
     if abs(a[0] - b[0]) > abs(a[1] - b[1]): (a, b) = (a, b) if a[0] < b[0] else (b, a)
     else: (a, b) = (a, b) if a[1] > b[1] else (b, a)
     shape = None if no else '12B16.5'
@@ -308,7 +313,7 @@ COLDET = {'111A', '111H', '260A', '260B', '260C', '283H', '283I', '283J', '213B'
 # beams that sit on a post run over its cap plate to the cap's far edge (detail 552); the rest of a post's beams frame into them or the pipe
 R35, R3 = 2.0 * IN, 1.75 * IN            # 3 1/2" std pipe OD 4.000", 3" std OD 3.500" (1966 Manual)
 X73 = 103.583 - (199 + 4 / 12)            # 20-A-73's posts, "199'-4"" on SA-3's cloud
-HX = [103.583 - (32 + 8 / 12), 103.583 - (13 + 5 / 12), 103.583 - (39 + 10 / 12)]; HZ = [103.583 - (197 + 4 / 12), 103.583 - (201 + 3 / 12)]
+HX = [103.583 - (32 + 8 / 12), 103.583 - (13 + 5 / 12), 103.583 - (39 + 10 / 12)]; HZ = [103.583 - (197 + 4 / 12), Z5355]
 HANG = {(round(x, 4), round(z, 4)) for x, z in [(HX[0], HZ[0]), (HX[1], HZ[0]), (HX[2], HZ[1])]}
 POSTS = [(LINE, z, R35, no, 1.0) for z, no in zip(POSTZ, [5914, 5915, 5914, 5915, 5914])] + [
     (88.7501, -27.4168, R35, 5884, 1.0), (66.4166, -17.0835, R35, 5863, 1.0), (66.4166, 17.5833, R35, 5917, 1.0), (80.5, 27.3749, R35, 5868, 1.0),

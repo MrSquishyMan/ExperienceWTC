@@ -32,15 +32,54 @@ SH = L['shapes']
 COLS = RVT['perimeter_columns'] + RVT['core_columns'] + RVT['intermediate_columns']
 
 ms = L['members']
-xs = [v for m in ms for v in (m['a'][0], m['b'][0])]; zs = [v for m in ms for v in (m['a'][1], m['b'][1])]
-X0, Z0 = min(xs) - 3, min(zs) - 3
-NX, NZ = int((max(xs) + 3 - X0) / R) + 1, int((max(zs) + 3 - Z0) / R) + 1
-ix = lambda x: int(round((x - X0) / R)); iz = lambda z: int(round((z - Z0) / R))
-fx = lambda i: X0 + i * R; fz = lambda j: Z0 + j * R
-
 def casing(m):
     s = SH[m['shape']]
     return max((s['bf'] + 4) * IN, MINW), m['top'] - s['d'] * IN - COVER
+
+through = []                                 # vertical steel through the slab: the hangers (to B4) and 20-A-2's post (to S-2)
+for h in L.get('hangers', []):
+    if 'p' in h: through.append((h['p'][0], h['p'][1], 'hanger'))
+for p in L['posts']:
+    if p['top'] > 255.5: through.append((p['x'], p['z'], 'post ' + p['base']))
+FACE_IN = 103.583 - 2.25 / 2 - 1.5 * IN   # (the inner face of the wall's brace / strut plates, 1 1/2" inside the columns' faces)
+Z5355 = next(m['a'][1] for m in ms if m['no'] == 5355)   # (5355 on SA-3's line, v2.2.14: z -95.9)
+# the 2'-5" x 5'-0" holes the sheet dimensions (ASSUMED placed on the scan)
+HOLES = [(11.2, 2.2, 13.4, 8.8, 'a small crossed rectangle in the bay by 705 / 805, about 2\'-2" x 6\'-7" (read off the scan: ASSUMED size)')]
+# the part plan's slab (SCA-2 "PART PLAN, slab El (+9'-0")"), see below
+PART = dict(x0=-14.875, z0=6.5, x1=-3.0, z1=18.458, top=251.0, steel=242 + (8 * 12 + 10) / 12)
+WALL_T = 8 * IN                              # the step walls (below)
+
+# ---------------------------------------------------------------- the raster: 1" cells whose lines include every true face
+# (columns' and sleeves' faces, each casing strip's sides and ends, the step walls' faces on every beam line, the wall's inner plates,
+# the holes, the part slab): a piece's edge is then exactly the face it stops at, never a cell off it (the v2.2.13 slits and steps)
+xs = [v for m in ms for v in (m['a'][0], m['b'][0])]; zs = [v for m in ms for v in (m['a'][1], m['b'][1])]
+X0, Z0 = min(xs) - 3, min(zs) - 3
+X1, Z1 = max(xs) + 3, max(zs) + 3
+TX, TZ = [-FACE_IN, FACE_IN, 63.354], [-FACE_IN, FACE_IN, Z5355, -102.46]
+for c in COLS: TX += [c['x'] - c['sx'] / 2, c['x'] + c['sx'] / 2]; TZ += [c['z'] - c['sz'] / 2, c['z'] + c['sz'] / 2]
+for x, z, _ in through: TX += [x - 0.5, x + 0.5]; TZ += [z - 0.5, z + 0.5]
+for m in ms:
+    w, _ = casing(m)
+    (ax_, az_), (bx_, bz_) = m['a'], m['b']
+    if abs(bx_ - ax_) > abs(bz_ - az_): TZ += [az_ - w / 2, az_ + w / 2, az_ - WALL_T / 2, az_ + WALL_T / 2]; TX += [min(ax_, bx_) - w / 2, max(ax_, bx_) + w / 2]
+    else: TX += [ax_ - w / 2, ax_ + w / 2, ax_ - WALL_T / 2, ax_ + WALL_T / 2]; TZ += [min(az_, bz_) - w / 2, max(az_, bz_) + w / 2]
+for x0_, z0_, x1_, z1_, _ in HOLES: TX += [x0_, x1_]; TZ += [z0_, z1_]
+TX += [PART['x0'], PART['x1']]; TZ += [PART['z0'], PART['z1']]
+def grid(T, a, b):
+    T = sorted(v for v in T if a < v < b)
+    t2 = []
+    for v in T:                                  # (faces within 0.05" are one line)
+        if not t2 or v - t2[-1] > 0.05 * IN: t2.append(v)
+    u = np.arange(a, b + R / 2, R)
+    keep = [v for v in u if not t2 or np.min(np.abs(np.array(t2) - v)) > 0.5 * IN]
+    return np.array(sorted(keep + t2))
+GX, GZ = grid(TX, X0, X1), grid(TZ, Z0, Z1)
+NX, NZ = len(GX) - 1, len(GZ) - 1
+def ix(x): return int(np.abs(GX - x).argmin())
+def iz(z): return int(np.abs(GZ - z).argmin())
+def fx(i): return float(GX[min(max(i, 0), NX)])
+def fz(j): return float(GZ[min(max(j, 0), NZ)])
+CX, CZ = (GX[:-1] + GX[1:]) / 2, (GZ[:-1] + GZ[1:]) / 2   # cell centres
 
 # ---------------------------------------------------------------- walls: casings' strips (by depth, deepest first), columns, closures
 mem = np.full((NZ, NX), -1, np.int32)        # the member owning each strip cell (deepest first: girders' casings run through)
@@ -48,11 +87,6 @@ topmax = np.full((NZ, NX), -1e9)              # the highest beam top over each c
 colm = np.zeros((NZ, NX), bool)
 for c in COLS:
     colm[max(iz(c['z'] - c['sz'] / 2), 0):max(iz(c['z'] + c['sz'] / 2), 0), max(ix(c['x'] - c['sx'] / 2), 0):max(ix(c['x'] + c['sx'] / 2), 0)] = True
-through = []                                 # vertical steel through the slab: the hangers (to B4) and 20-A-2's post (to S-2)
-for h in L.get('hangers', []):
-    if 'p' in h: through.append((h['p'][0], h['p'][1], 'hanger'))
-for p in L['posts']:
-    if p['top'] > 255.5: through.append((p['x'], p['z'], 'post ' + p['base']))
 for x, z, what in through:   # a 1'-0" square sleeve round each (ASSUMED: no sleeve size on SCA-2)
     colm[iz(z - 0.5):iz(z + 0.5), ix(x - 0.5):ix(x + 0.5)] = True
 order = sorted(range(len(ms)), key=lambda i: -SH[ms[i]['shape']]['d'])
@@ -68,11 +102,10 @@ for i in order:
     topmax[sl] = np.maximum(topmax[sl], m['top'])
 wall = (mem >= 0) | colm
 # the walls' inner faces close the bays against the perimeter (wall 400 for the west strip, wall 100 for the NE stair)
-FACE_IN = 103.583 - 2.25 / 2 - 1.5 * IN   # (the inner face of the wall's brace / strut plates, 1 1/2" inside the columns' faces)
 closure = np.zeros_like(wall)
 closure[:, ix(-FACE_IN) - 1:ix(-FACE_IN) + 1] = True; closure[iz(-FACE_IN) - 1:iz(-FACE_IN) + 1, :] = True
 # the NE stair's west edge: the slab ("conc. el. (+11'-0")", 2 - #5 along it) ends on the line of 5355's west end (no beam there)
-closure[iz(-102.46):iz(-97.6), ix(63.354) - 1:ix(63.354) + 1] = True
+closure[iz(-102.46):iz(Z5355), ix(63.354) - 1:ix(63.354) + 1] = True
 wall |= closure
 
 # ---------------------------------------------------------------- the reading (SCA-2, bay by bay off a contact sheet of the registered scan)
@@ -85,6 +118,17 @@ OPEN_AT = [(-93.88, -96.42, 'NW corner bay by 101 (X; 2 - #5 round it)'), (84.46
 # beams that do not carry the slab over them: 5908 runs under 5909 on the 14WF30 line (+7'-2" under +13'-2"); the part framing by 803
 # (+8'-10": 5927, 5929, 5930, 5931) stands under the main slab, which the sheet runs across unchanged (#4 @ 12, no "slab el." note)
 NONCARRY = {5908, 5927, 5929, 5930, 5931}
+
+
+# bays the sheet gives no slab (the user's review of v2.2.13): the NW corner bay by 101, outside the corner's chamfer
+NOSLAB_AT = [(-99.6, -96.3, 'NW corner by 101: no slab (the user, v2.2.13 review: "an extra slab in the NW corner")')]
+# A-A-9 (rev. 9) "Roof over plenum, top of slab El (+12'-6")": the east wings' roofs run from 5840's line (x 39.0) to the 508 / 608 and
+# 908 / 1008 lines (x 66.1), over the +12'-2" framing; east of those lines the lower roofs (+10'-6" north, +8'-6" south).  Read relative
+# to the scan's own columns (A-A-9's fit is out 6 - 7 ft locally in the east): the contact rule below gives these without overrides.
+# The wings' bays next to 5840 (x 39.5 - 45.7) are framed on three sides at +13'-2" but lie inside the roofs' outlines (the west wall
+# dimensioned 64'-3" from the east reference line, on 5840's line; "STEP UP" at it): A-A-9 sets them, not their beams.
+LEVEL_AT = [(42.6, -34.0, 254.5, 'A-A-9: inside the north wing\'s roof over the plenum (+12\'-6"), its west wall on 5840\'s line'),
+            (42.2, 34.0, 254.5, 'A-A-9: inside the south wing\'s roof over the plenum (+12\'-6"), its west wall on 5840\'s line')]
 
 # ---------------------------------------------------------------- bays
 lab, nb = ndimage.label(~wall)
@@ -104,15 +148,14 @@ bays = []
 sl_all = ndimage.find_objects(lab)
 for k, s in enumerate(sl_all, start=1):
     if s is None: continue
-    area = (lab[s] == k).sum() * R * R
+    area = float(((lab[s] == k) * np.diff(GZ)[s[0]][:, None] * np.diff(GX)[s[1]][None, :]).sum())
     if area < 2: continue
     on_edge = s[0].start == 0 or s[1].start == 0 or s[0].stop == NZ or s[1].stop == NX
     bb = (s[0], s[1])
     s = (slice(max(s[0].start - 3, 0), min(s[0].stop + 3, NZ)), slice(max(s[1].start - 3, 0), min(s[1].stop + 3, NX)))
     m = lab[s] == k
-    # its edge: what the cells round it are
     d = ndimage.binary_dilation(m, iterations=2) & ~m
-    ring_mem = mem[s][d]; ring_cl = closure[s][d]; ring_col = colm[s][d]
+    ring_mem = mem[s][d]
     touching = sorted(set(int(v) for v in ring_mem[ring_mem >= 0]))
     frac = (ring_mem >= 0).sum() / max(d.sum(), 1)
     if on_edge or frac < 0.5 or area > 2500 or not touching: continue
@@ -120,31 +163,128 @@ for k, s in enumerate(sl_all, start=1):
     x0, x1, z0, z1 = fx(xs_.start), fx(xs_.stop), fz(zs_.start), fz(zs_.stop)
     _, hits = crossed(x0, z0, x1, z1)
     op = [w_ for (ox, oz, w_) in OPEN_AT if lab[iz(oz), ix(ox)] == k]
-    tops = [ms[i]['top'] for i in touching if ms[i]['no'] not in NONCARRY] or [ms[i]['top'] for i in touching]
-    bays.append(dict(k=k, bbox=[round(x0, 3), round(z0, 3), round(x1, 3), round(z1, 3)], area=round(area, 1), opening=bool(op), why=op[0] if op else '',
-                     xhits=[round(h, 2) for h in hits], top=round(min(tops) + OVER, 4), beams=[ms[i]['no'] for i in touching]))
+    no = [w_ for (ox, oz, w_) in NOSLAB_AT if lab[iz(oz), ix(ox)] == k]
+    # the level: the beams round it weighted by how much of its edge each carries (a beam touching it at a corner does not set it;
+    # v2.2.13 took the lowest and dropped two main-floor bays to a wing's +12'-6" and two wing bays to the roofs beyond them)
+    wt = {}
+    for v in ring_mem[ring_mem >= 0]:
+        if ms[int(v)]['no'] in NONCARRY: continue
+        t = round(ms[int(v)]['top'], 4); wt[t] = wt.get(t, 0) + 1
+    if not wt:
+        for v in ring_mem[ring_mem >= 0]: t = round(ms[int(v)]['top'], 4); wt[t] = wt.get(t, 0) + 1
+    top = max(wt, key=lambda t: (wt[t], -t)) + OVER   # (a tie: the lower)
+    ov = [(e, w_) for (ox, oz, e, w_) in LEVEL_AT if lab[iz(oz), ix(ox)] == k]
+    if ov: top = ov[0][0]
+    bays.append(dict(k=k, bbox=[round(x0, 3), round(z0, 3), round(x1, 3), round(z1, 3)], area=round(area, 1), opening=bool(op or no),
+                     why=(op or no)[0] if (op or no) else '', xhits=[round(h, 2) for h in hits], top=round(top, 4),
+                     beams=[ms[i]['no'] for i in touching], weights={str(round((t + OVER - 242) * 12, 1)): int(n) for t, n in sorted(wt.items())}))
 
-# ---------------------------------------------------------------- the 2'-5" x 5'-0" holes the sheet dimensions (ASSUMED placed on the scan)
-HOLES = [(11.2, 2.2, 13.4, 8.8, 'a small crossed rectangle in the bay by 705 / 805, about 2\'-2" x 6\'-7" (read off the scan: ASSUMED size)')]
+inside = np.zeros_like(wall); inside[iz(-FACE_IN):iz(FACE_IN), ix(-FACE_IN):ix(FACE_IN)] = True   # (to the wall's inner plates)
 
-# ---------------------------------------------------------------- slab masks by level; the strips under them take the higher
+# ---------------------------------------------------------------- the bays' slabs (each bay's own cells, and the closure line it meets)
+bayk = {b['k']: b for b in bays}
+NONE = -1.0                                         # a side with no slab (an opening, the office floor, outside)
 levels = sorted(set(b['top'] for b in bays if not b['opening']))
 lvmask = {t: np.zeros_like(wall) for t in levels}
 for b in bays:
-    if not b['opening']: lvmask[b['top']] |= lab == b['k']
-strip = mem >= 0
-reach = int(round(0.8 / R))                  # a strip is at most ~1'-6" wide: its cells lie within 0.8' of a bay's edge
-taken = np.zeros_like(wall)
-for t in sorted(levels, reverse=True):       # the higher slab first: where two meet over a beam, the higher rides over it
-    # only over beams under it (a beam whose top stands above this slab's underside keeps its casing's side to it: a lower roof
-    # stops against a higher beam's casing)
-    under = topmax <= t - T_SLAB + 0.5 * IN + 0.01   # (0.01 ft: the tops are rounded to 4 places)
-    grow = ndimage.binary_dilation(lvmask[t], iterations=reach, mask=(strip & ~taken & under) | lvmask[t])
-    add = grow & strip & ~taken
-    lvmask[t] |= add; taken |= add
+    if b['opening']: continue
+    m = lab == b['k']
+    lvmask[b['top']] |= m | (ndimage.binary_dilation(m, iterations=2) & closure)
+
+# ---------------------------------------------------------------- the strips: each beam line (its casings' strip) and what is either side
+# A strip is read along its axis: at each 1" position the nearest bay out from each of its edges (through no more than 1'-6" of other
+# walls) gives the slab on that side; positions with nothing either side (crossings, column faces) take their neighbours'.  What covers
+# the strip follows from the beams in it (RULES 62: a slab rides on a beam whose top is 4" under its top):
+#   one slab (or the same each side): over the strip if every beam in it is under the slab's underside (+1/2"), else it stops at it;
+#   two slabs (a step), the higher hi and the lower lo:
+#     hi over the strip if every beam is under it: the whole strip if a beam carries it, else to the step wall's far face;
+#     lo over the whole strip if a beam carries it; to the step wall's far face if every casing passes over or under it; else it
+#       stops at the strip (against a casing that stands through it: the casing's face is the step)
+#   the step wall (the user, v2.2.13 review: "the walls that fill the gap between the upper and lower parts of slab"): 8" block on the
+#   beam line, from lo's top to hi's underside, less the casings and slabs in that height (ASSUMED 8", A-A-9 draws them heavy)
+groups = []                                         # members on one line one over another (5908 under 5909) read as one strip
+rect = {}
+for i, m in enumerate(ms):
+    w, _ = casing(m)
+    (ax_, az_), (bx_, bz_) = m['a'], m['b']
+    hz = abs(bx_ - ax_) > abs(bz_ - az_)
+    if hz: x0, x1 = sorted((ax_, bx_)); rect[i] = (hz, az_, iz(az_ - w / 2), iz(az_ + w / 2), ix(x0 - w / 2), ix(x1 + w / 2))
+    else: z0, z1 = sorted((az_, bz_)); rect[i] = (hz, ax_, ix(ax_ - w / 2), ix(ax_ + w / 2), iz(z0 - w / 2), iz(z1 + w / 2))
+seen = set()
+for i in order:
+    if i in seen: continue
+    gi = [i]; seen.add(i)
+    hz, ln, a0, a1, s0, s1 = rect[i]
+    for j in order:
+        if j in seen: continue
+        hz2, ln2, b0, b1, t0, t1 = rect[j]
+        ov = min(s1, t1) - max(s0, t0)
+        if hz2 == hz and abs(ln2 - ln) < 2 * IN and ov > 0.5 * min(s1 - s0, t1 - t0): gi.append(j); seen.add(j)
+    groups.append(gi)
+
+TOL = 0.01
+def sidelook(hz, a0, a1, s, sgn):
+    """the slab on one side of a strip at position s (a cell index along it): its level, NONE, or None (walls all the way)"""
+    for d in range(1, 19):
+        c = a0 - d if sgn < 0 else a1 - 1 + d
+        j, i = (c, s) if hz else (s, c)
+        if not (0 <= j < NZ and 0 <= i < NX): return NONE
+        if wall[j, i] or closure[j, i]: continue
+        b = bayk.get(int(lab[j, i]))
+        return NONE if (b is None or b['opening']) else b['top']
+    return None
+step = np.full(wall.shape, np.nan); stepLo = np.full(wall.shape, np.nan)   # at the step walls' cells: hi, lo
+stepinfo = []
+for gi in groups:
+    hz, ln, _, _, _, _ = rect[gi[0]]
+    a0 = min(rect[i][2] for i in gi); a1 = max(rect[i][3] for i in gi)
+    s0 = min(rect[i][4] for i in gi); s1 = max(rect[i][5] for i in gi)
+    s0, s1 = max(s0, 0), min(s1, NX if hz else NZ)
+    sides = []
+    for s in range(s0, s1): sides.append([sidelook(hz, a0, a1, s, -1), sidelook(hz, a0, a1, s, +1)])
+    for k in (0, 1):                                 # fill the blind positions from the nearest seen
+        known = [n for n in range(len(sides)) if sides[n][k] is not None]
+        for n in range(len(sides)):
+            if sides[n][k] is None: sides[n][k] = sides[min(known, key=lambda q: abs(q - n))][k] if known else NONE
+    for n, s in enumerate(range(s0, s1)):
+        A, B = sides[n]
+        here = [i for i in gi if rect[i][4] <= s < rect[i][5]] or gi
+        tops = [ms[i]['top'] for i in here]
+        cells = (slice(a0, a1), s) if hz else (s, slice(a0, a1))
+        own = ~colm[cells] & inside[cells]          # (the crossings too: what stands through a slab is cut out of it below)
+        if not own.any(): continue
+        nn = (CZ[a0:a1] if hz else CX[a0:a1]) - ln   # each cell's offset from the line
+        under = lambda L: max(tops) <= L - T_SLAB + 0.5 * IN + TOL
+        carried = lambda L: any(abs(t - (L - OVER)) <= 1.0 * IN for t in tops)
+        S = sorted(set(v for v in (A, B) if v != NONE))
+        if len(S) == 1:
+            if under(S[0]): lvmask[S[0]][cells] |= own
+        elif len(S) == 2:
+            lo, hi = S; sh = -1 if A == hi else 1       # the side hi is on
+            if under(hi):
+                cov = np.ones_like(own) if carried(hi) else (nn * sh >= -WALL_T / 2 - 1e-6)
+                lvmask[hi][cells] |= own & cov
+            if carried(lo): lvmask[lo][cells] |= own
+            elif all(ms[i]['top'] - SH[ms[i]['shape']]['d'] * IN - COVER >= lo - 1e-6 or ms[i]['top'] + COVER <= lo - T_SLAB + 1e-6 for i in here):
+                lvmask[lo][cells] |= own & (nn * sh <= WALL_T / 2 + 1e-6)
+            if under(hi):
+                wc = own & (np.abs(nn) < WALL_T / 2)
+                step[cells] = np.where(wc, hi, step[cells]); stepLo[cells] = np.where(wc, lo, stepLo[cells])
+# a casing standing through a slab it does not carry (neither under it nor over it) keeps the slab off its strip: the slab stops at its face
+def rel(m, t):
+    _, bot = casing(m)
+    if abs(m['top'] - (t - OVER)) <= 1.0 * IN: return 'carry'
+    if m['top'] <= t - T_SLAB + 0.5 * IN + TOL: return 'under'
+    if bot >= t - TOL: return 'over'
+    return 'block'
+for t in levels:
+    for i, m in enumerate(ms):
+        if rel(m, t) != 'block': continue
+        hz, ln, a0, a1, s0, s1 = rect[i]
+        if hz: lvmask[t][max(a0, 0):a1, max(s0, 0):s1] = False
+        else: lvmask[t][max(s0, 0):s1, max(a0, 0):a1] = False
 for x0, z0, x1, z1, _ in HOLES:
     for t in levels: lvmask[t][iz(z0):iz(z1), ix(x0):ix(x1)] = False
-inside = np.zeros_like(wall); inside[iz(-FACE_IN):iz(FACE_IN), ix(-FACE_IN):ix(FACE_IN)] = True   # (to the wall's inner plates)
 for t in levels: lvmask[t] &= ~colm & inside
 
 def rects(mask):
@@ -166,43 +306,119 @@ for t in levels:
     for i0, j0, i1, j1 in rects(lvmask[t]):
         slabs.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), top=t, t=T_SLAB))
 
+# ---------------------------------------------------------------- the part plan's slab (SCA-2 "PART PLAN, slab El (+9'-0")")
+# Over the +8'-10" part framing by 803 (5927, 5929, 5930, 5931), under the main slab: the user (v2.2.13 review) "the top of the concrete
+# slab over that 8'-10 steel in the plenum is 9ft".  Its extent off the part plan's dimensions (from walls 200 / 300): 118'-5 1/2" ..
+# 106'-7" x 97'-1" .. 85'-1 1/2".  Its underside 1/2" under the steel's top (RULES 62), so 2 1/2" thick (the sheet's 4 1/2" cannot sit
+# at +9'-0" over +8'-10" steel: ASKED).  The part plan's other two pieces (on block walls) are not built: ASKED.
+PART['t'] = PART['top'] - (PART['steel'] - 0.5 * IN)
+pm = np.zeros_like(wall); pm[iz(PART['z0']):iz(PART['z1']), ix(PART['x0']):ix(PART['x1'])] = True
+pm &= ~colm
+for i, m in enumerate(ms):                          # any casing reaching below its top stands through it
+    if m['no'] in NONCARRY - {5908}: continue
+    w, bot = casing(m)
+    if bot < PART['top']:
+        hz, ln, a0, a1, s0, s1 = rect[i]
+        if hz: pm[a0:a1, s0:s1] = False
+        else: pm[s0:s1, a0:a1] = False
+for i0, j0, i1, j1 in rects(pm):
+    slabs.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), top=PART['top'], t=round(PART['t'], 4), part=True))
+
 # ---------------------------------------------------------------- casings: each member's own strip, cut in pieces where what is over it changes
-over = np.full(wall.shape, np.nan)
-for t in levels: over[lvmask[t]] = t - T_SLAB
+under_of = {t: lvmask[t] for t in levels}
 casings = []
-done = []                                      # (strip slice, mask, bot, top) of the casings built: deepest first
-def stripOf(m):
-    w, _ = casing(m)
-    (ax_, az_), (bx_, bz_) = m['a'], m['b']
-    x0, x1 = sorted((ax_, bx_)); z0, z1 = sorted((az_, bz_))
-    if abs(x1 - x0) > abs(z1 - z0): return (iz(z0 - w / 2), iz(z0 + w / 2), ix(x0 - w / 2), ix(x1 + w / 2))
-    return (iz(z0 - w / 2), iz(z1 + w / 2), ix(x0 - w / 2), ix(x0 + w / 2))
+done = []
+cas_cells = []                                      # (member, mask, ceil) for the walls' gaps
 for i in order:
     m = ms[i]; w, bot = casing(m)
-    j0, j1, i0_, i1_ = stripOf(m)
-    own = np.zeros_like(wall); own[j0:j1, i0_:i1_] = True; own &= ~colm & inside   # (stops at the wall's plates)
-    # a casing stops at the faces of the deeper casings it meets at its own height (one over another, as 5908 under 5909, both stay)
-    for (k0, k1, l0, l1, b2, t2) in done:
-        if b2 < m['top'] + 0.5 and t2 > bot: own[k0:k1, l0:l1] = False
+    hz, ln, a0, a1, s0, s1 = rect[i]
+    (j0, j1, i0_, i1_) = (a0, a1, s0, s1) if hz else (s0, s1, a0, a1)
+    j0, i0_ = max(j0, 0), max(i0_, 0)
+    SL = (slice(j0, j1), slice(i0_, i1_))
+    own = ~colm[SL] & inside[SL]
+    for (k0, k1, l0, l1, b2, t2) in done:            # a casing stops at the faces of the deeper casings it meets at its own height
+        if b2 < m['top'] + 0.5 and t2 > bot:
+            q0, q1, r0, r1 = max(k0, j0), min(k1, j1), max(l0, i0_), min(l1, i1_)
+            if q0 < q1 and r0 < r1: own[q0 - j0:q1 - j0, r0 - i0_:r1 - i0_] = False
     done.append((j0, j1, i0_, i1_, bot, m['top'] + COVER))
     if not own.any(): continue
-    # the strip's cells in pieces of one ceiling each: the slab's underside where the beam carries it (its top within 1" of it),
-    # else 2" over the steel (a beam under the slab but not carrying it, or nothing over it)
-    carries = ~np.isnan(over) & (np.abs(over - m['top']) < 1.0 * IN)
-    ceil = np.where(carries, over, m['top'] + COVER)
+    # the ceiling: the underside of a slab the beam carries, else 2" over the steel, never into a slab over it
+    ceil = np.full(own.shape, m['top'] + COVER)
+    for t in sorted(levels, reverse=True):
+        if abs(m['top'] - (t - OVER)) <= 1.0 * IN: ceil = np.where(lvmask[t][SL], t - T_SLAB, ceil)
+    for t in levels:
+        u = t - T_SLAB
+        if u >= m['top'] - TOL: ceil = np.where(lvmask[t][SL] & (ceil > u), u, ceil)
+    if m['top'] < PART['top']: ceil = np.where(pm[SL] & (ceil > PART['top'] - PART['t']), PART['top'] - PART['t'], ceil)
     ceil = np.where(own, np.round(ceil, 4), np.nan)
+    cas_cells.append((i, j0, i0_, own, ceil, bot))
     for c in sorted(set(ceil[own].tolist())):
-        for i0, j0, i1, j1 in rects(own & (ceil == c)):
-            casings.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), bot=round(bot, 4), top=c, no=m['no'], shape=m['shape']))
+        for i0, jj0, i1, jj1 in rects(own & (ceil == c)):
+            casings.append(dict(x0=round(fx(i0 + i0_), 4), z0=round(fz(jj0 + j0), 4), x1=round(fx(i1 + i0_), 4), z1=round(fz(jj1 + j0), 4), bot=round(bot, 4), top=c, no=m['no'], shape=m['shape']))
 
-out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\'), registered on 83 columns (rms 2.1 px = 2"); the B5 framing',
-           raster_in=R * 12, slabs=slabs, casings=casings, bays=bays, through=[dict(x=x, z=z, what=w_) for x, z, w_ in through], holes=HOLES)
+# ---------------------------------------------------------------- the step walls: the gap between lo's top and hi's underside, less what fills it
+walls = []
+key = np.full(wall.shape, -1, np.int32); keys = []
+wc = ~np.isnan(step) & ~colm & inside
+js, is_ = np.nonzero(wc)
+for j, i in zip(js.tolist(), is_.tolist()):
+    hi, lo = step[j, i], stepLo[j, i]
+    occ = []
+    for (mi, j0, i0_, own, ceil, bot) in cas_cells:
+        jj, ii = j - j0, i - i0_
+        if 0 <= jj < own.shape[0] and 0 <= ii < own.shape[1] and own[jj, ii]: occ.append((bot, ceil[jj, ii]))
+    for t in levels:
+        if lvmask[t][j, i]: occ.append((t - T_SLAB, t))
+    gaps = [(lo, hi - T_SLAB)]
+    for b0, b1 in sorted(occ):
+        nxt = []
+        for g0, g1 in gaps:
+            if b1 <= g0 + 1e-6 or b0 >= g1 - 1e-6: nxt.append((g0, g1)); continue
+            if b0 > g0 + 1e-6: nxt.append((g0, b0))
+            if b1 < g1 - 1e-6: nxt.append((b1, g1))
+        gaps = nxt
+    gaps = tuple((round(a, 4), round(b, 4)) for a, b in gaps if b - a > 0.5 * IN)
+    if not gaps: continue
+    if gaps not in keys: keys.append(gaps)
+    key[j, i] = keys.index(gaps)
+for n, gaps in enumerate(keys):
+    for i0, j0, i1, j1 in rects(key == n):
+        for b0, b1 in gaps:
+            walls.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), bot=b0, top=b1))
+
+# ---------------------------------------------------------------- the stairs to the lower roofs (A-A-9; the user: "the stairs to access them, but nothing more")
+# (each against the step wall's face: the upper slab ends there)
+# Iron stairs as A-A-9 draws them (boxes with their treads, "UP"), located on the scan relative to its own columns (its fit is out
+# 1 - 7 ft locally): each stands on its lower roof against the step wall and rises to the roof over the wall.  Their notes read
+# "_'-_" wide (iron) stair" (illegible): widths and runs as drawn, risers equal under 9" (ASSUMED); stringers 3/8" x 10" plates,
+# treads 1/4" plates 6" deep (ASSUMED: nothing of the stairs' make is drawn).
+STAIRS = [
+    dict(name='west strip by 445 / 442: iron stair up to the main floor over the 194\'-8" line', x0=-95.0, x1=-91.583, z0=-19.4, z1=-16.4,
+         axis='x', up=+1, bot=249.5, top=255.5),
+    dict(name='SE plenum roof by 908: iron stair from the +8\'-6" roof up to the +12\'-6" roof over the 908 line', x0=66.091 + WALL_T / 2, x1=69.4, z0=28.4, z1=31.4,
+         axis='x', up=-1, bot=250.5, top=254.5),
+    dict(name='NE plenum roof by 608: iron stair from the +10\'-6" roof up to the +12\'-6" roof over the 608 line (rising north: ASSUMED)',
+         x0=66.091 + WALL_T / 2, x1=66.091 + WALL_T / 2 + 1.5, z0=-31.5, z1=-28.4, axis='z', up=-1, bot=252.5, top=254.5),
+]
+# "STEP UP" (A-A-9, at 5840's line in both wings): from the +12'-6" roof to the main floor, 1'-0"; one 6" step against the casing's
+# face, 3'-0" wide, 1'-0" deep, at the note's arrow (ASSUMED: the sheet draws only the arrow)
+STEPS = [dict(name='NE wing "STEP UP" at 5840 (x 39.0)', x0=39.0076 + 0.5, x1=40.0076 + 0.5, z0=-33.6, z1=-30.6, bot=254.5, top=255.0),
+         dict(name='SE wing "STEP UP" at 5840 (x 39.0)', x0=39.0076 + 0.5, x1=40.0076 + 0.5, z0=30.6, z1=33.6, bot=254.5, top=255.0)]
+
+out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\'), registered on 83 columns (rms 2.1 px = 2"); A-A-9 rev. 9 (the roofs over the plenums, the stairs); the B5 framing',
+           raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, stairs=STAIRS, steps=STEPS, bays=bays,
+           through=[dict(x=x, z=z, what=w_) for x, z, w_ in through], holes=HOLES, part=PART)
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b5_concrete.json'), 'w'), indent=0)
-print(len(bays), 'bays', sum(b['opening'] for b in bays), 'openings', 'levels', levels, len(slabs), 'slab boxes', len(casings), 'casing boxes')
+print(len(bays), 'bays', sum(b['opening'] for b in bays), 'open / no slab', 'levels', levels, len(slabs), 'slab boxes', len(casings), 'casing boxes',
+      len(walls), 'wall boxes')
 for b in sorted(bays, key=lambda b: (b['bbox'][1], b['bbox'][0])):
-    print(('OPEN ' if b['opening'] else '     '), b['bbox'], b['area'], 'top', round((b['top'] - 242) * 12, 1), 'in', b['beams'][:6], b['why'])
+    print(('OPEN ' if b['opening'] else '     '), b['bbox'], b['area'], 'top', round((b['top'] - 242) * 12, 1), 'in', b['weights'], b['why'][:40])
 
 if '--debug' in sys.argv:
-    rng = np.random.RandomState(1); pal = rng.randint(60, 255, (nb + 1, 3)).astype(np.uint8); pal[0] = 0
-    img = pal[lab]; img[wall] = (0, 0, 0); img[colm] = (0, 0, 255)
-    cv2.imwrite('/home/claude/work/b5c_lab.png', img[::-1, :][::-1, :])
+    img = np.zeros(wall.shape + (3,), np.uint8)
+    cmap = {t: tuple(int(v) for v in np.array(cv2.applyColorMap(np.uint8([[int(40 + 200 * (t - 249) / 7)]]), cv2.COLORMAP_JET)[0, 0])) for t in levels}
+    for t in levels: img[lvmask[t]] = cmap[t]
+    img[pm] = (img[pm] * 0.5 + 60).astype(np.uint8)
+    img[key >= 0] = (255, 255, 255)
+    img[colm] = (0, 0, 255)
+    cv2.imwrite('/home/claude/work/b5c_lv.png', img)

@@ -85,6 +85,10 @@ verification sheets) and the number confirmed there.
 5356 (12B14), 5357, 5358 (8B13) from the north wall's columns 151, 154, 157 south to 5359 (12B19), which runs between two hangers
 (SA-3 circles, "508" both ends); 5355 (8B13) from a third hanger west to 5356.  Note 3: posts and hangers 3 1/2" std pipe.  The hangers
 hang from the SA-4 framing and come with it (B4); until then 5355 / 5359 hang on their beams.
+- **5355's line (v2.2.14, the user: "make sure those are sitting IN THEIR PLACE"):** SA-3 draws 5355 and its hanger 2'-1" north of
+  5359's line (z -95.9), and SA-4's hanger dot sits about 2'-6" north of it; built as SA-3 draws it.  The "201'-3"" string (and the
+  Revit) would put them on z -97.67, 1'-9" further north: that string is taken as reading to another point (ASKED).  The hanger
+  over it (B4, detail 551) must land on the same point.
 
 ## The 10C15.3 outside walls 300 / 200
 

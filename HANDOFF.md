@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.13 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.14, B4's framing (SA-4) (§7)
+**Last version:** v2.2.14 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.15, B4's framing (SA-4) (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -940,7 +940,9 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. ~~B5 concrete~~ done v2.2.13 (docs/readings/b5_concrete.md).
+1. ~~B5 concrete~~ done v2.2.13, corrected v2.2.14 after the user's review (docs/readings/b5_concrete.md).  **ASKED, open:** the part
+   plan's slab thickness (2 1/2" built: +9'-0" over +8'-10" steel) and its two pieces on block walls; 5355's line (SA-3's z -95.9 built,
+   the "201'-3"" string says -97.67); the step walls' thickness (8"); the iron stairs' widths and make.
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
    concrete (SCA-3 / 4), then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
 3. **Open:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our reading in
@@ -1109,3 +1111,14 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   (+13'-6" main, +12'-6", +11'-0", +10'-6", +8'-6", +7'-6": each its beams' top + 4"), 11 crossed bays open, every beam cased (2",
   1'-0" min.) to the slab's underside or 2" over its steel; 20-A-73's soffit clips; sleeves round the hangers and 20-A-2's post.
   `tools/plans/b5_concrete.py`, `src/building/concrete.ts`, docs/readings/b5_concrete.md.  Offline 19 / 19.
+- **v2.2.14 (2026-12-15), B5's concrete corrected (the user's review of v2.2.13; A-A-9 rev. 9 read):** the stair-stepped slab edges
+  and slits gone: the raster's lines now run through every true face (columns, sleeves, casing strips' sides and ends, the step walls'
+  faces), and the strips are read along their axis (the bays either side, what the beams in it carry) instead of grown diagonally into;
+  138 slab pieces, 317 casings (were 694 / 1406).  Bay levels by the beams along most of their edge: the two main-floor bays by
+  707 / 907 back to +13'-6", the two wing bays by 508 / 908 up to +12'-6"; A-A-9 keeps the wings' bays by 5840 at +12'-6" (its
+  roof outline, west wall 64'-3" from the east reference).  No slab in the NW corner by 101.  5355 and its hanger on SA-3's line
+  (z -95.9; b5_framing.py, the NE stair slab reaches it).  New: 8" block step walls on the 14WF30 line (z -20 .. 20, to 5909's and
+  5914 / 5915's casings), on 5924 (508 – 608) and 5925 (908 – 1008); A-A-9's three iron stairs (by 445, 608, 908) and the two
+  "STEP UP" steps at 5840; the part plan's slab at +9'-0" over the +8'-10" steel by 803 (2 1/2", ASKED), the part framing's casings
+  up to it.  Checked: no two concrete pieces overlap, none enters a column, no uncovered sliver in plan (1/4" grid), no steel through
+  a slab beyond 1/2", every stair lands on its roof.  Offline 19 / 19.
