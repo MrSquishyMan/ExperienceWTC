@@ -348,3 +348,5 @@ Tags:
     stands 3" off the column face at its face plate with its corner cut back as the typical plans draw it (1-A2-46 / 48 / 50 / 53 /
     55 / 57 and 1-B2-58 .. 68: webs 9 1/4" to the lap, F stems 4", spandrel flanges 5"); a sloping brace's end is square to it, its
     nearest corner 3" off. v2.1.15 - v2.2.8 ran them square to the faces: wrong. Check with `tools/plans/strut_ends.ts` (OFF=3).
+    The lap carries its bolts (v2.2.10): 3/4" A325 in slots on the centre line, the first 1'-3 1/4" from each column face; struts
+    5 equal spaces for 10'-0" columns, 3 for 6'-8"; braces 8 and 6 (`src/gen/bolt.ts` boltAlong for any axis).

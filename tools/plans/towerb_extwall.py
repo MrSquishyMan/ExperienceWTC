@@ -348,6 +348,15 @@ def emit(W, mem):
                 continue
             Wd = F + 2.5 * IN
             l0, l1 = cut(9.25 * IN)
+            # the lap's bolts (typical plans, as Tower A's): 3/4" A325 in slots on the centre line, the first 1'-3 1/4" (horizontally)
+            # from each column face; struts 5 equal spaces for 10'-0" columns, 3 for 6'-8"; braces (G) 8 and 6.  Between two column faces only.
+            if f0 and f1 and not m.name.startswith('T'):
+                n = (8 if (g1 - g0) * cs > 6.2 else 6) if m.name.startswith('G') else (5 if (g1 - g0) * cs > 6.2 else 3)
+                a0 = 15.25 * IN / cs; sp = (g1 - g0 - 2 * a0) / n
+                if sp > 1.5 * IN:
+                    for k in range(n + 1):
+                        out.append({'k': 'bolt', 'w': W, 'O': list(m.A), 'a': list(m.d), 't': round(g0 + a0 + k * sp, 6), 'g': m.t2 * IN, 'd': 0.75,
+                                    'src': f'{m.src}; web lap, 3/4" A325 in slotted holes (friction), {n} equal spaces (typical plan, as Tower A\'s)', 'tag': tag + ':bolt'})
             for sg in (1, -1):   # the two halves lapped 2 1/2" past the centre, one on the other (section b-b / a-a)
                 pl = [[g0b, sg * F], [g1b, sg * F], [g1b - l1, sg * (F - Wd)], [g0b + l0, sg * (F - Wd)]]
                 out.append({'k': 'web', 'w': W, 'O': list(m.A), 'a': list(m.d), 'off': -sg * m.t2 * IN / 2, 'poly': pl, 't': m.t2 * IN,

@@ -9,6 +9,7 @@ import type { World } from '../world/world';
 import { polyPlate, type P2 } from '../gen/plate';
 import { plateAlong } from '../gen/steel';
 import type { V3 } from '../core/math';
+import { boltAlong } from '../gen/bolt';
 import data from '../../data/tower_b/ext_wall.json';
 import cols from '../../data/tower_b/columns.json';
 
@@ -20,6 +21,7 @@ const colW = (i: number) => (i === 0 || i === 20 ? 1.5625 : 2.6667);
 
 interface Face { k: 'face'; w: number; O: number[]; a: number[]; poly: number[][]; d0: number; d1: number; src: string; tag: string }
 interface Web { k: 'web'; w: number; O: number[]; a: number[]; off: number; poly: number[][]; t: number; src: string; tag: string }
+interface BoltP { k: 'bolt'; w: number; O: number[]; a: number[]; t: number; g: number; d: number; src: string; tag: string }
 interface Span { k: 'span'; w: number; name: string; type: string; s0: number; s1: number; top: number; bot: number; t1: number; flange: number[]; pipes: number[][]; src: string; tag: string }
 
 export function buildTowerBExtWall(w: World): { notes: string[] } {
@@ -30,8 +32,8 @@ export function buildTowerBExtWall(w: World): { notes: string[] } {
     const dir = (as: number, ae: number): V3 => [as * f.u[0], ae, as * f.u[1]];
     return { f, at, dir, N: [f.n[0], 0, f.n[1]] as V3 };
   };
-  let nFace = 0, nWeb = 0;
-  for (const p of data.plates as (Face | Web | Span)[]) {
+  let nFace = 0, nWeb = 0, nBolt = 0;
+  for (const p of data.plates as (Face | Web | Span | BoltP)[]) {
     const { at, dir, N } = frame(p.w);
     if (p.k === 'face') {
       const X = dir(p.a[0], p.a[1]), V = dir(-p.a[1], p.a[0]);
@@ -40,10 +42,15 @@ export function buildTowerBExtWall(w: World): { notes: string[] } {
       const X = dir(p.a[0], p.a[1]), Pv = dir(-p.a[1], p.a[0]), o = at(p.O[0], p.O[1], 0);
       const O: V3 = [o[0] + Pv[0] * p.off, o[1] + Pv[1] * p.off, o[2] + Pv[2] * p.off];
       if (polyPlate(w, O, X, N, p.poly as P2[], p.t, { mat: MAT, src: `${SRC}: ${p.src}`, tag: p.tag })) nWeb++;
-    } else buildSpandrel(w, p, at, dir, N);
+    } else if (p.k === 'bolt') {
+      // through both web halves at the lap (they sit either side of the axis, t2 each): head on one face, nut on the other
+      const X = dir(p.a[0], p.a[1]), Pv = dir(-p.a[1], p.a[0]), o = at(p.O[0], p.O[1], 0);
+      const p0: V3 = [o[0] + X[0] * p.t + Pv[0] * p.g, o[1] + X[1] * p.t + Pv[1] * p.g, o[2] + X[2] * p.t + Pv[2] * p.g];
+      boltAlong(w, p0, [-Pv[0], -Pv[1], -Pv[2]], X, 2 * p.g, p.d, { mat: MAT, src: `${SRC}: ${p.src}`, tag: p.tag }); nBolt++;
+    } else buildSpandrel(w, p as Span, at, dir, N);
   }
   buildCorners(w);
-  return { notes: [`Tower B exterior wall: ${nFace} face plates, ${nWeb} webs / stems, the Floor 1 spandrels and corners (1-B2-9 .. 102)`, ...data.report] };
+  return { notes: [`Tower B exterior wall: ${nFace} face plates, ${nWeb} webs / stems, ${nBolt} lap bolts, the Floor 1 spandrels and corners (1-B2-9 .. 102)`, ...data.report] };
 }
 
 // ------------------------------------------------------------------ SPANDREL C (Floor 1; 1-B2-55 .. 57, 100 .. 102)

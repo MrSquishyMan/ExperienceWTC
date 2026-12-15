@@ -26,6 +26,7 @@ import { type World } from '../world/world';
 import { plateAlong } from '../gen/steel';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
 import type { V3 } from '../core/math';
+import { boltAlong } from '../gen/bolt';
 
 export const EXT = { baseEl: 240 + 8 / 12, topEl: 318, H: 241 + 4 / 12, X: 262 + 1 / 12, E: 282 + 8 / 12, D: 292 + 11.5 / 12 };
 const SRC = 'SA-125..128 + Drawing Book 1 (1-A2)';
@@ -149,6 +150,13 @@ export function buildTowerA_extWall(w: World) {
       });
       for (let i = 0; i + 1 < S_COL.length; i++) {
         const s0 = S_COL[i] + colW(i) / 2, s1 = S_COL[i + 1] - colW(i + 1) / 2, L = s1 - s0;
+        // the lap's bolts (section b-b, typical plan): 3/4" A325 in 1" x 1 3/4" slots (friction), on the strut's centre line, the first
+        // 3" past the corner cut (3" + 9 1/4" + 3" = 1'-3 1/4" from each column face), 5 equal spaces for 10'-0" columns, 3 for 6'-8"
+        if (!tee) {
+          const n = S_COL[i + 1] - S_COL[i] > 8 ? 5 : 3, a0 = 15.25 * IN, sp = (L - 2 * a0) / n;
+          for (let k = 0; k <= n; k++) boltAlong(w, P(s0 + a0 + k * sp, el + TW, 0), [0, -1, 0], U3, 2 * TW, 0.75,
+            { ...ST, src: `${SRC}: strut ${nm} web lap, 3/4" A325 in 1" x 1 3/4" slotted holes (friction), ${n} equal spaces (typical plan)`, tag: `strut:${W.id}:${nm}:bolt` });
+        }
         if (!tee) for (const sg of [-1, 1])   // section b-b: the web in two halves lapped 2 1/2" past the centre, one on the other
           taper(P(s0, el + (sg > 0 ? -TW / 2 : TW / 2), 0), U3, [W.n[0], 0, W.n[1]], L, 3 * IN, 9.25 * IN, hd + 2.5 * IN, hd, sg, TW, `${SRC}: strut ${nm} web half 3/4" (PL2), lapped and bolted at the centre; typical plan (1-A2-48 / 50 / 55): 3" off the column face at the face plate, its corner cut back 9 1/4" to the lap`, `strut:${W.id}:${nm}:web`);
         else for (const sg of [-1, 1])        // F: two tees, no web between them (1-A2-53 section b-b)
@@ -244,6 +252,16 @@ export function buildTowerA_extWall(w: World) {
         if (Lg - 2 * gEnd < 0.1) continue;
         for (const sg of [-1, 1]) taper([pa[0] + Z[0] * sg * TW / 2, pa[1] + Z[1] * sg * TW / 2, pa[2] + Z[2] * sg * TW / 2], ax, N3, Lg, gEnd, lt, hd + 2.5 * IN, hd, sg, TW,
           src + ' web half 3/4" (PL2), between the columns; typical plan: 3" off the column faces, corners cut back 9 1/4"', `brace:${W.id}:${r.name}:web`);
+        // the lap's bolts (1-A2-57 section a-a / typical plan): 3/4" A325 in slots, on the brace's centre line, the first 1'-3 1/4"
+        // (horizontally) from each column face, 8 equal spaces for 10'-0" columns, 6 for 6'-8"; square to the web, through both halves
+        {
+          const n = Math.abs(sb - sa) > 6.2 ? 8 : 6, a0 = 15.25 * IN / cs, sp = (Lg - 2 * a0) / n;
+          if (sp > 1.5 * IN) for (let k = 0; k <= n; k++) {
+            const t = a0 + k * sp;
+            boltAlong(w, [pa[0] + ax[0] * t + Z[0] * TW, pa[1] + ax[1] * t + Z[1] * TW, pa[2] + ax[2] * t + Z[2] * TW], [-Z[0], -Z[1], -Z[2]], ax, 2 * TW, 0.75,
+              { ...ST, src: `${src} web lap, 3/4" A325 in slotted holes (friction), ${n} equal spaces (typical plan)`, tag: `brace:${W.id}:${r.name}:bolt` });
+          }
+        }
       }
       nBrace++;
     }

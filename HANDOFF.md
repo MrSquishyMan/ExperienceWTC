@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.9 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.10, B5's concrete (§7)
+**Last version:** v2.2.10 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.11, B5's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -939,7 +939,7 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. **v2.2.10 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
+1. **v2.2.11 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
    encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
    20-A-73's soffit clips go with the encasement.
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
@@ -1086,3 +1086,7 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   3" off the column face at its face plate, the corner cut back 9 1/4" (webs, to the lap), 4" (F stems), 5" (spandrel flanges); braces
   square-ended, nearest corner 3" off.  strut_ends.ts (OFF=3): Tower A 1,920 strut / spandrel ends at 3" exactly, 800 brace ends
   2.7" - 3.3" (the square end's corners); Tower B the same but for the transfer-truss node ends on wall 100.  Offline all ok.
+- **v2.2.10 (2026-12-14):** the struts' and braces' lap bolts (the user: forgotten): 3/4" A325 through both web halves on the centre
+  line, the first 1'-3 1/4" from each column face (3" + 9 1/4" + 3"), struts D / E / H 5 equal spaces (10'-0" columns) or 3 (6'-8"),
+  braces G 8 or 6; both towers (Tower B 2,818; not on F's tees, the spandrels or Tower B's T members).  New src/gen/bolt.ts (a bolt
+  along any axis).  Offline all ok.
