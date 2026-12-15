@@ -44,18 +44,36 @@ def _band(m):
     (ax_, az_), (bx_, bz_) = m['a'], m['b']
     hz = abs(bx_ - ax_) > abs(bz_ - az_)
     return hz, (az_ if hz else ax_), w, sorted((ax_, bx_)) if hz else sorted((az_, bz_))
+# a casing's sides: w/2 each side of the beam's line, widened on a side where another beam ends on it with its steel (or its post's
+# cap plate) reaching that face, so its end has its 2" cover inside the band (v2.2.16, the user: on the 14WF30 line "the smaller one
+# that runs along the edge should just have a slightly wider encasement" over 5914 / 5915's ends, kept flush)
+BAND = []
+for m in ms:
+    hz, ln, w, (e0, e1) = _band(m)
+    blo, bhi = ln - w / 2, ln + w / 2
+    for o in ms:
+        if o is m: continue
+        hz2, ln2, w2, (f0, f1) = _band(o)
+        if hz2 == hz or not (e0 - IN <= ln2 <= e1 + IN): continue           # o must cross this beam's line within its length
+        if abs(f0 - ln) <= w / 2 + 0.5 * IN and f0 - COVER < blo: blo = f0 - COVER
+        if abs(f1 - ln) <= w / 2 + 0.5 * IN and f1 + COVER > bhi: bhi = f1 + COVER
+    BAND.append((blo, bhi))
+for k, m in enumerate(ms):
+    if BAND[k] != (_band(m)[1] - _band(m)[2] / 2, _band(m)[1] + _band(m)[2] / 2):
+        print('casing band widened:', m['no'], m['shape'], [round(v, 4) for v in BAND[k]], file=sys.stderr)
 SPAN = []
 for m in ms:
     hz, ln, w, (e0, e1) = _band(m)
     lo, hi = e0 - COVER, e1 + COVER
-    for o in ms:
+    for oi, o in enumerate(ms):
         if o is m: continue
         hz2, ln2, w2, (f0, f1) = _band(o)
         if hz2 == hz: continue
         if not (f0 - COVER - IN <= ln <= f1 + COVER + IN): continue     # the other runs past this one's line
+        b0, b1 = BAND[oi]
         for end, sgn in ((e0, -1), (e1, 1)):
-            if abs(end - ln2) <= w2 / 2 + 0.5 * IN:                      # the end on the other's strip: no further than its far face
-                face = ln2 + sgn * w2 / 2
+            if b0 - 0.5 * IN <= end <= b1 + 0.5 * IN:                   # the end on the other's strip: no further than its far face
+                face = b0 if sgn < 0 else b1
                 if sgn < 0: lo = max(lo, min(face, end))
                 else: hi = min(hi, max(face, end))
     SPAN.append((lo, hi))
@@ -63,8 +81,16 @@ for m in ms:
 through = []                                 # vertical steel through the slab: the hangers (to B4) and 20-A-2's post (to S-2)
 for h in L.get('hangers', []):
     if 'p' in h: through.append((h['p'][0], h['p'][1], 'hanger'))
+    elif 'x' in h: through.append((h['x'], h['z'], 'hanger'))
 for p in L['posts']:
     if p['top'] > 255.5: through.append((p['x'], p['z'], 'post ' + p['base']))
+# the concrete is cast tight round each pipe (the user, v2.2.15 review: "the concrete floor should surround it"): its square cut is the
+# pipe's outside diameter, the corners between it and the pipe filled by collars (concrete.ts)
+PIPE_OD = {'3': 3.5, '3.5': 4.0, '6xs': 6.625}
+OD = []
+for x_, z_, what in through:
+    if what == 'hanger': OD.append(next(h['od'] for h in L['hangers'] if abs(h.get('x', h.get('p', [0, 0])[0]) - x_) < 1e-6 and abs(h.get('z', h.get('p', [0, 0])[1]) - z_) < 1e-6) * IN)
+    else: OD.append(PIPE_OD[str(next(p['pipe'] for p in L['posts'] if abs(p['x'] - x_) < 1e-6 and abs(p['z'] - z_) < 1e-6))] * IN)
 FACE_IN = 103.583 - 2.25 / 2 - 1.5 * IN   # (the inner face of the wall's brace / strut plates, 1 1/2" inside the columns' faces)
 Z5355 = next(m['a'][1] for m in ms if m['no'] == 5355)   # (5355 on SA-3's line, v2.2.14: z -95.9)
 # the 2'-5" x 5'-0" holes the sheet dimensions (ASSUMED placed on the scan)
@@ -81,12 +107,12 @@ X0, Z0 = min(xs) - 3, min(zs) - 3
 X1, Z1 = max(xs) + 3, max(zs) + 3
 TX, TZ = [-FACE_IN, FACE_IN, 63.354], [-FACE_IN, FACE_IN, Z5355, -102.46]
 for c in COLS: TX += [c['x'] - c['sx'] / 2, c['x'] + c['sx'] / 2]; TZ += [c['z'] - c['sz'] / 2, c['z'] + c['sz'] / 2]
-for x, z, _ in through: TX += [x - 0.5, x + 0.5]; TZ += [z - 0.5, z + 0.5]
+for (x, z, _), d_ in zip(through, OD): TX += [x - d_ / 2, x + d_ / 2]; TZ += [z - d_ / 2, z + d_ / 2]
 for k, m in enumerate(ms):
     w, _ = casing(m)
     (ax_, az_), (bx_, bz_) = m['a'], m['b']
-    if abs(bx_ - ax_) > abs(bz_ - az_): TZ += [az_ - w / 2, az_ + w / 2, az_ - WALL_T / 2, az_ + WALL_T / 2]; TX += list(SPAN[k])
-    else: TX += [ax_ - w / 2, ax_ + w / 2, ax_ - WALL_T / 2, ax_ + WALL_T / 2]; TZ += list(SPAN[k])
+    if abs(bx_ - ax_) > abs(bz_ - az_): TZ += [*BAND[k], az_ - WALL_T / 2, az_ + WALL_T / 2]; TX += list(SPAN[k])
+    else: TX += [*BAND[k], ax_ - WALL_T / 2, ax_ + WALL_T / 2]; TZ += list(SPAN[k])
 for x0_, z0_, x1_, z1_, _ in HOLES: TX += [x0_, x1_]; TZ += [z0_, z1_]
 TX += [PART['x0'], PART['x1']]; TZ += [PART['z0'], PART['z1']]
 def grid(T, a, b):
@@ -111,15 +137,15 @@ topmax = np.full((NZ, NX), -1e9)              # the highest beam top over each c
 colm = np.zeros((NZ, NX), bool)
 for c in COLS:
     colm[max(iz(c['z'] - c['sz'] / 2), 0):max(iz(c['z'] + c['sz'] / 2), 0), max(ix(c['x'] - c['sx'] / 2), 0):max(ix(c['x'] + c['sx'] / 2), 0)] = True
-for x, z, what in through:   # a 1'-0" square sleeve round each (ASSUMED: no sleeve size on SCA-2)
-    colm[iz(z - 0.5):iz(z + 0.5), ix(x - 0.5):ix(x + 0.5)] = True
+for (x, z, what), d_ in zip(through, OD):   # cut square to the pipe's O.D.; collars fill its corners
+    colm[iz(z - d_ / 2):iz(z + d_ / 2), ix(x - d_ / 2):ix(x + d_ / 2)] = True
 order = sorted(range(len(ms)), key=lambda i: -SH[ms[i]['shape']]['d'])
 for i in order:
     m = ms[i]; w, _ = casing(m)
     (ax_, az_), (bx_, bz_) = m['a'], m['b']
     x0, x1 = sorted((ax_, bx_)); z0, z1 = sorted((az_, bz_))
-    if abs(x1 - x0) > abs(z1 - z0): x0, x1, z0, z1 = SPAN[i][0], SPAN[i][1], z0 - w / 2, z0 + w / 2
-    else: z0, z1, x0, x1 = SPAN[i][0], SPAN[i][1], x0 - w / 2, x0 + w / 2
+    if abs(x1 - x0) > abs(z1 - z0): x0, x1, z0, z1 = SPAN[i][0], SPAN[i][1], BAND[i][0], BAND[i][1]
+    else: z0, z1, x0, x1 = SPAN[i][0], SPAN[i][1], BAND[i][0], BAND[i][1]
     sl = (slice(iz(z0), iz(z1)), slice(ix(x0), ix(x1)))
     free = (mem[sl] < 0) & ~colm[sl]
     mem[sl][free] = i
@@ -232,8 +258,8 @@ for i, m in enumerate(ms):
     w, _ = casing(m)
     (ax_, az_), (bx_, bz_) = m['a'], m['b']
     hz = abs(bx_ - ax_) > abs(bz_ - az_)
-    if hz: rect[i] = (hz, az_, iz(az_ - w / 2), iz(az_ + w / 2), ix(SPAN[i][0]), ix(SPAN[i][1]))
-    else: rect[i] = (hz, ax_, ix(ax_ - w / 2), ix(ax_ + w / 2), iz(SPAN[i][0]), iz(SPAN[i][1]))
+    if hz: rect[i] = (hz, az_, iz(BAND[i][0]), iz(BAND[i][1]), ix(SPAN[i][0]), ix(SPAN[i][1]))
+    else: rect[i] = (hz, ax_, ix(BAND[i][0]), ix(BAND[i][1]), iz(SPAN[i][0]), iz(SPAN[i][1]))
 seen = set()
 for i in order:
     if i in seen: continue
@@ -286,13 +312,13 @@ for gi in groups:
         elif len(S) == 2:
             lo, hi = S; sh = -1 if A == hi else 1       # the side hi is on
             if under(hi):
-                cov = np.ones_like(own) if carried(hi) else (nn * sh >= -WALL_T / 2 - 1e-6)
+                cov = np.ones_like(own)   # (to the wall's face, which is the casing's on the lower side: v2.2.16)
                 lvmask[hi][cells] |= own & cov
             if carried(lo): lvmask[lo][cells] |= own
             elif all(ms[i]['top'] - SH[ms[i]['shape']]['d'] * IN - COVER >= lo - 1e-6 or ms[i]['top'] + COVER <= lo - T_SLAB + 1e-6 for i in here):
                 lvmask[lo][cells] |= own & (nn * sh <= WALL_T / 2 + 1e-6)
             if under(hi):
-                wc = own & (np.abs(nn) < WALL_T / 2)
+                wc = own & (nn * sh < WALL_T / 2)    # flush with the casing's face on the lower side (v2.2.16, the user: "keeping it flush")
                 step[cells] = np.where(wc, hi, step[cells]); stepLo[cells] = np.where(wc, lo, stepLo[cells])
 # a casing standing through a slab it does not carry (neither under it nor over it) keeps the slab off its strip: the slab stops at its face
 def rel(m, t):
@@ -460,21 +486,33 @@ for n, gaps in enumerate(keys):
 # after the user's reference (v2.2.14 review: an industrial steel stair, painted safety yellow): C8 channel stringers, bar-grating
 # treads with nosings, 1 1/2" pipe handrails both sides, clip angles anchored to the floor and to the wall face (ASSUMED).
 STAIRS = [
-    dict(name='west strip by 445 / 442: iron stair up to the main floor over the 194\'-8" line', x0=-95.0, x1=-91.583, z0=-19.4, z1=-16.4,
+    dict(name='west strip by 445 / 442: iron stair up to the main floor over the 194\'-8" line', x0=-95.0, x1=min(BAND[k][0] for k, m in enumerate(ms) if m['no'] == 5909), z0=-19.4, z1=-16.4,
          axis='x', up=+1, bot=249.5, top=255.5),
-    dict(name='SE plenum roof by 908: iron stair from the +8\'-6" roof up to the +12\'-6" roof over the 908 line', x0=66.091 + WALL_T / 2, x1=69.4, z0=28.4, z1=31.4,
+    dict(name='SE plenum roof by 908: iron stair from the +8\'-6" roof up to the +12\'-6" roof over the 908 line', x0=66.091 + 0.5, x1=69.4, z0=28.4, z1=31.4,
          axis='x', up=-1, bot=250.5, top=254.5),
     dict(name='NE plenum roof by 608: iron stair from the +10\'-6" roof up to the +12\'-6" roof over the 608 line (rising west, square to the wall: the user, v2.2.14 review)',
-         x0=66.091 + WALL_T / 2, x1=66.091 + WALL_T / 2 + 2.5, z0=-31.45, z1=-28.45, axis='x', up=-1, bot=252.5, top=254.5),
+         x0=66.091 + 0.5, x1=66.091 + 0.5 + 2.5, z0=-31.45, z1=-28.45, axis='x', up=-1, bot=252.5, top=254.5),
 ]
-# "STEP UP" (A-A-9, at 5840's line in both wings): from the +12'-6" roof to the main floor, 1'-0"; one 6" step against the casing's
-# face, 3'-0" wide, 1'-0" deep, at the note's arrow (ASSUMED: the sheet draws only the arrow)
-STEPS = [dict(name='NE wing "STEP UP" at 5840 (x 39.0)', x0=39.0076 + 0.5, x1=40.0076 + 0.5, z0=-33.6, z1=-30.6, bot=254.5, top=255.0),
-         dict(name='SE wing "STEP UP" at 5840 (x 39.0)', x0=39.0076 + 0.5, x1=40.0076 + 0.5, z0=30.6, z1=33.6, bot=254.5, top=255.0)]
+# "STEP UP" (A-A-9, at 5840's line): the step itself, the 1'-0" from the wings' +12'-6" roofs up to the main floor (the casing's face);
+# no extra step (the user, v2.2.15 review)
+STEPS = []
+
+# ---------------------------------------------------------------- collars round the pipes: the heights of the concrete beside each cut
+collars = []
+for (x, z, what), d_ in zip(through, OD):
+    r_ = d_ / 2; iv = []
+    for b in slabs + casings:
+        bot_, top_ = (b['top'] - b['t'], b['top']) if 't' in b else (b['bot'], b['top'])
+        if b['x0'] <= x + r_ + 1e-3 and b['x1'] >= x - r_ - 1e-3 and b['z0'] <= z + r_ + 1e-3 and b['z1'] >= z - r_ - 1e-3: iv.append((bot_, top_))
+    iv.sort(); merged = []
+    for a_, b_ in iv:
+        if merged and a_ <= merged[-1][1] + 1e-4: merged[-1][1] = max(merged[-1][1], b_)
+        else: merged.append([a_, b_])
+    collars.append(dict(x=x, z=z, what=what, od=round(d_, 5), heights=[[round(a_, 4), round(b_, 4)] for a_, b_ in merged]))
 
 out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\'), registered on 83 columns (rms 2.1 px = 2"); A-A-9 rev. 9 (the roofs over the plenums, the stairs); the B5 framing',
            raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, stairs=STAIRS, steps=STEPS, bays=bays,
-           through=[dict(x=x, z=z, what=w_) for x, z, w_ in through], holes=HOLES, part=PART)
+           through=[dict(x=x, z=z, what=w_, od=round(d_, 5)) for (x, z, w_), d_ in zip(through, OD)], collars=collars, holes=HOLES, part=PART)
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b5_concrete.json'), 'w'), indent=0)
 print(len(bays), 'bays', sum(b['opening'] for b in bays), 'open / no slab', 'levels', levels, len(slabs), 'slab boxes', len(casings), 'casing boxes',
       len(walls), 'wall boxes')

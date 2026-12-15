@@ -50,7 +50,7 @@ export const MATS: MatDef[] = [
   { id: 'plywood', kind: 'plywood', scale: 4, label: 'fir plywood' },
   { id: 'enamel', kind: 'enamel', scale: 2, label: 'white baked enamel (fixture housings)' },
   // v2.2.15: the iron stairs (the user: "typically painted yellow")
-  { id: 'safety_yellow', kind: 'enamel', scale: 2, tint: [1.0, 0.80, 0.10], rough: [0.45, 0.65], label: 'steel painted safety yellow (iron stairs)' },
+  { id: 'safety_yellow', kind: 'paint', scale: 2, ...MATTE, tint: [1.0, 0.80, 0.12], label: 'steel painted safety yellow, matte (iron stairs; the user, v2.2.16)' },
   { id: 'hm_door', kind: 'hm_door', scale: 4, label: 'hollow metal door, grey' },
   // v2.1.9: the PATH tracks under Tower B (the user's photos)
   // (v2.1.15, the user: a little darker and greyer than the filter stone, not black, not a true grey)

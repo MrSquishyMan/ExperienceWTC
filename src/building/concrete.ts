@@ -16,6 +16,7 @@ import type { World } from '../world/world';
 import b5 from '../../data/tower_a/b5_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair } from './iron_stair';
+import { polyPlate } from '../gen/plate';
 
 interface Slab { x0: number; z0: number; x1: number; z1: number; top: number; t: number }
 interface Casing { x0: number; z0: number; x1: number; z1: number; bot: number; top: number; no: number; shape: string }
@@ -23,7 +24,8 @@ interface Slab2 extends Slab { part?: boolean }
 interface Wall { x0: number; z0: number; x1: number; z1: number; bot: number; top: number }
 interface Stair { name: string; x0: number; x1: number; z0: number; z1: number; axis: 'x' | 'z'; up: number; bot: number; top: number }
 interface Step { name: string; x0: number; x1: number; z0: number; z1: number; bot: number; top: number }
-interface Data { level: string; source: string; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
+interface Collar { x: number; z: number; what: string; od: number; heights: [number, number][] }
+interface Data { level: string; source: string; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
 const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
@@ -46,6 +48,20 @@ export function buildConcrete(w: World, level: 'B5'): { notes: string[] } {
       box(w, c.x0, c.bot, c.z0, c.x1, c.top, c.z1, 'concrete', c.fill
         ? `${D.source}: the slab's edge and ${c.shape} ${c.no}'s casing filled out in front of the column (cast on the wall below: the user, v2.2.14 review), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min., to 2" past its end), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
+  // the concrete cast tight round the pipes through it (the user, v2.2.15 review: "the concrete floor should surround it"): each pipe's
+  // square cut (its O.D.) closed down to the pipe by a collar, 96 pieces on the pipe's own facets (a trapezoid each between the pipe's
+  // chord and the square's side), one per height band of concrete beside it
+  for (const c of D.collars ?? []) {
+    const R = c.od / 2, n = 96;
+    for (const [e0, e1] of c.heights)
+      for (let i = 0; i < n; i++) {
+        const a0 = 2 * Math.PI * i / n, a1 = 2 * Math.PI * (i + 1) / n;
+        const sq = (a: number): [number, number] => { const k = R / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); return [k * Math.cos(a), k * Math.sin(a)]; };
+        const q: [number, number][] = [[R * Math.cos(a0), R * Math.sin(a0)], sq(a0), sq(a1), [R * Math.cos(a1), R * Math.sin(a1)]];
+        polyPlate(w, [c.x, (yOf(e0) + yOf(e1)) / 2, c.z], [1, 0, 0], [0, 0, 1], q, e1 - e0, { mat: e1 - e0 < 0.4 ? 'slab' : 'concrete',
+          src: `${D.source}: the concrete closed round the ${c.what}'s pipe (O.D. ${(c.od * 12).toFixed(3)}"), El ${e0.toFixed(3)} - ${e1.toFixed(3)} (the user, v2.2.15 review)`, tag: `arch:${lv}:collar`, texel: 1 / 12 });
+      }
+  }
   // the iron stairs (A-A-9; their make after the user's reference photo, v2.2.15: src/building/iron_stair.ts)
   for (const k of D.stairs ?? []) buildIronStair(w, k, lv);
   // 20-A-73's soffit clips

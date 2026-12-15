@@ -1,4 +1,4 @@
-# B5 concrete (SCA-2 rev. 1, "Concrete plan sub-level #4, El. 253'"; A-A-9 rev. 9), v2.2.13 – v2.2.15
+# B5 concrete (SCA-2 rev. 1, "Concrete plan sub-level #4, El. 253'"; A-A-9 rev. 9), v2.2.13 – v2.2.16
 
 Registered on 83 of Tower A's columns (px = 12.4485 x + 3006.90, py = 12.4468 z + 1607.00; rms 2.1 px = 2"), with the B5 framing
 overlaid: the members fall on the sheet's beam lines throughout.  A-A-9 (architectural, rev. 9) registered on the columns too
@@ -33,8 +33,9 @@ guard rails round the roofs (not built: the user, "nothing more"); "STEP UP" at 
 - Not carrying: 5908 for the bays (under 5909 on the 14WF30 line: it carries the west strip's roof at the line) and the part framing
   by 803 (+8'-10"), which stands under the main slab.
 - Edges: the wall's inner plates (wall 400 for the west strip, wall 100 for the NE stair); the NE stair's west edge on the line of
-  5355's west end, to 5355 (now on SA-3's line, z -95.9).  Cut round every column, and a 1'-0" square sleeve (ASSUMED) round each
-  hanger to B4 and 20-A-2's post.
+  5355's west end, to 5355 (now on SA-3's line, z -95.9).  Cut round every column.  Round each hanger to B4 and 20-A-2's post the concrete is cast tight to the
+  pipe (the user, v2.2.15 review: "the concrete floor should surround it"; v2.2.13 – 15 left a 1'-0" square sleeve): a square cut to
+  the pipe's O.D., closed by a collar on the pipe's 96 facets.
 - **No slab:** the NW corner bay by 101 west of 5898 (the user, v2.2.13 review: "an extra slab in the NW corner").
 
 ## The part plan's slab (SCA-2 "PART PLAN, slab El (+9'-0")")
@@ -45,7 +46,8 @@ slab over that 8'-10 steel in the plenum is 9ft".  Extent off the part plan (fro
 z 10.958 .. 18.458; x 13.5 .. 21.5, z 18.458 .. 42.958), are not built: ASKED.  The part framing's casings rise to its underside.
 
 ## Step walls (the user, v2.2.13 review: "the walls that fill the gap between the upper and lower parts of slab")
-8" block (ASSUMED thickness: A-A-9 draws them heavy) on the beam line, from the lower slab's top to the upper's underside, less what
+Block (8" past the beam line on the upper side, ASSUMED: A-A-9 draws them heavy), its face on the lower side flush with the casing
+over it (v2.2.16, the user: "keeping it flush"; 12" – 14" thick in all), from the lower slab's top to the upper's underside, less what
 fills that height (casings, slabs):
 - the 14WF30 line (x -91.08), z -20 .. +20: the west strip's +7'-6" roof (on 5908) to 5909's casing (+12'-4"), and under 5914 / 5915's
   casings (+11'-6") where they cross;
@@ -59,13 +61,15 @@ Each stair as fabricated (`src/building/iron_stair.ts`, ASSUMED make: A-A-9 draw
 C8 x 11.5 channel stringers toes out (cut level on the floor, square at the face they climb to); bar-grating treads (1" x 3/16" bars
 at 1 3/16" between 1/4" carrier plates, 1/4" cross rods every 4", a 1 1/4" nosing angle); 1 1/2" std pipe handrails both sides, posts at
 each end on the top flanges, top rail 2'-10" and mid rail 1'-5" over the nosings; at the foot and the top a clip angle L3 x 3 x 1/4
-inside each stringer, one 3/4" bolt to the web and one 3/4" anchor into the slab / the wall.  The NE stair turned square to the wall
-(the user: it was running along it): 2'-6" run, 3'-0" wide, 3 risers of 8".
+inside each stringer, one 3/4" bolt to the web and one 3/4" anchor into the slab / the wall.  The NE stair rises east to west, square to the
+wall (the user; v2.2.15 changed the reading but its data was not regenerated, v2.2.16 does): 2'-6" run, 3'-0" wide, 3 risers of 8".
+Paint matte (the user, v2.2.16: "a matte, but bright yellow").
 
 - Where A-A-9 draws them (outline and treads, "UP"; the notes "_'-_" wide iron stair" illegible): by 445 / 442 from the west strip's
   +7'-6" roof up to the main floor over the 14WF30 line (3'-0" x 3'-5", 8 risers of 9"); by 908 from the +8'-6" roof up to the
   +12'-6" roof (3'-0" x 3'-0", 6 of 8"); by 608 from the +10'-6" roof up to the +12'-6" roof (3'-0" x 2'-6", 3 of 8").
-- "STEP UP" (both wings, at 5840): one 6" concrete step 3'-0" x 1'-0" against the casing's face at the note's arrow (ASSUMED).
+- "STEP UP" (both wings, at 5840): the note marks the step itself, the 1'-0" from the +12'-6" roof up to the main floor; the 6" step
+  built in v2.2.14 removed (the user, v2.2.15 review).
 
 ## Openings (the bays crossed corner to corner)
 NW corner bay by 101; the west strip bay under 5900 ("205'-8""); the west strip's two big bays by 501 ("146'-0"") and by 1000
@@ -79,7 +83,10 @@ steel (never into a slab over it); each stops at the face of a deeper casing it 
 theirs, one over the other), or, where the deeper one's soffit is higher than its own, runs on under it to that soffit (5917 under
 5840, 5911 under 5913).  **Ends (v2.2.15, the user):** 2" past the steel's end, never further (v2.2.13 / 14 ran them half the casing's
 width past, so beams looked lengthened: 5914 / 5915 stood 6" out of the 14WF30 line's wall); an end landing on another beam's strip
-stops flush with its far face.  A bare-steel audit (samples on every flange edge and soffit) finds no steel outside the concrete but
+stops flush with its far face.  **Sides (v2.2.16, the user):** where another beam's steel ends at a casing's face (5914 / 5915 on
+the 14WF30 line: their ends and the 550A posts' cap plates came out in 5909's face), that casing is widened on that side by the cover
+(5909: 2" to the west, x -91.750, kept flush its whole length; the same rule widens 5854, 5851, 5874, 5883, 5842, 5903 by 1 - 2").
+A bare-steel audit (samples on every flange edge and soffit) finds no steel outside the concrete but
 the west strip's and the NE stair's ends in the perimeter wall's plane (into the wall's columns, between its plates).
 
 ## The slab's edge across the columns' fronts (v2.2.15, the user: "they filled those in since the edge sat on the wall below")
@@ -90,5 +97,4 @@ and the few notches by 705 / 805 / 803 and 1000.  The wall under the edge is not
 the +12'-6" roof, as the framing gives.
 
 ## Open
-- The part slab's thickness and its two other pieces; the step walls' thickness; the iron stairs' widths and make (after the photo); the sleeve size
-  round the hangers and 20-A-2's post; the soffit clips' size; the small opening by 805.
+- The part slab's thickness and its two other pieces; the step walls' thickness; the iron stairs' widths and make (after the photo); the soffit clips' size; the small opening by 805.
