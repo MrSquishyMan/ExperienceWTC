@@ -369,3 +369,7 @@ Tags:
 110. **A Revit line gives the place, the scan gives the number, Book 5 gives the member** (v2.2.17): where the user's Revit and Book 5
     disagree on a shape, Book 5 governs; members the Revit leaves out are placed from the sheet's dimension strings, never from the
     scan's drawn position (the registration is good to about a foot, not an inch).
+111. **Every member's position comes from its dimension string** (v2.2.18, the user: "following the dimension lines and EXACT specs"):
+    each beam is placed from the ordinate string the sheet gives it (from the east / south reference lines), read beam by beam and
+    logged; a line with no string of its own lies on a column line whose string or schedule fixes it.  A Revit line, the scan's drawn
+    place or a registration is never the source of a position, only a guide to which line a string belongs to.

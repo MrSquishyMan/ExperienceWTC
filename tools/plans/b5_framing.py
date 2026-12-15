@@ -205,6 +205,9 @@ for (x0, z0, x1, z1), no, off in CORE:
     # orient a -> b by the schedule's convention: a = the LEFT end (the end nearer the sheet's left; on vertical lines the one nearer the bottom)
     a, b = (s[0], s[1]), (s[2], s[3])
     if no == 5355: a, b = (a[0], Z5355), (b[0], Z5355)   # where SA-3 draws it (see Z5355)
+    # v2.2.18, SA-3's strings read beam by beam (docs/readings/b5_strings.md): the north 5919's "146'-1 1/2"" (z -42.542, as 5883 beside
+    # it); the Revit line was 1" south of it
+    if no == 5919 and a[1] < 0: a, b = (a[0], 103.583 - (146 + 1.5 / 12)), (b[0], 103.583 - (146 + 1.5 / 12))
     if abs(a[0] - b[0]) > abs(a[1] - b[1]): (a, b) = (a, b) if a[0] < b[0] else (b, a)
     else: (a, b) = (a, b) if a[1] > b[1] else (b, a)
     shape = None if no else '12B16.5'

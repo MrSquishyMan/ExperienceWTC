@@ -452,7 +452,8 @@ CORE = [
 # to what it frames into; the ends are then carried to the faces as every other line's.
 def W(d): return REF_E - d
 UP4 = 4 * IN     # "(+4)": top of steel 4" above the reference floor line (as B5's "(-5)": 5" below it): El 264.333 (ASKED)
-X3915 = W(127 + 1.5 / 12); X3922 = W(108 + 5.5 / 12); X3985 = X3915; X3981 = W(108.0); X3984 = W(80 + 0.5 / 12); X3983 = W(89.5)
+X3915 = W(127 + 1.5 / 12); X3922 = W(108 + 5.5 / 12); X3985 = X3915; X3981 = W(108 + 5.5 / 12); X3984 = W(80 + 0.5 / 12); X3983 = W(89.5)
+# 3981: "108'-5 1/2"" (v2.2.18; v2.2.17 took "108'-0"", which is 1004's centre line)
 Z3916 = -(134 + 5.5 / 12 - REF_E); Z3977 = W(72 + 8.5 / 12)        # "134'-5 1/2"" (north, its string read upside down) / "72'-8 1/2""
 CF = lambda cid, s: CB[cid]['z'] + s * CB[cid]['sz'] / 2           # a core column's north (-1) / south (+1) face
 SCAN = [
@@ -465,8 +466,8 @@ SCAN = [
     (3981, (X3981, CF('1004', -1)), (X3981, CF('904', 1)), REF + UP4, '"108\'-0"", 30WF108 3981 (+4), 904 to 1004'),
     (3977, (X3985, Z3977), (X3981, Z3977), REF + UP4, '"72\'-8 1/2"", 30WF108 3977 (+4), 3985 to 3981'),
     (3984, (X3984, CF('1006', -1)), (X3984, CF('906', 1)), REF + UP4, '"80\'-0 1/2"", 24WF68 3984 (+4), 906 to 1006'),
-    (3911, (CB['1005']['x'], 38.38), (CB['1006']['x'], 38.38), TYP, '16 x 6 BU ("16X6 I") 3911, 1005 to 1006, on the 16WF36s\' line (the Revit\'s 3910 / 3925 at z 38.38)'),
-    (3983, (X3983, 38.38), (X3983, 24.088), TYP, '"89\'-6"", 18 x 4 BU ("18X4 I") 3983, from 3992 (18WF50) south to 3911'),
+    (3911, (CB['1005']['x'], W(65 + 6.5 / 12)), (CB['1006']['x'], W(65 + 6.5 / 12)), TYP, '16 x 6 BU ("16X6 I") 3911, 1005 to 1006, on the 16WF36s\' line "65\'-6 1/2""'),
+    (3983, (X3983, 38.0), (X3983, W(80 + 0.5 / 12)), TYP, '"89\'-6"", 18 x 4 BU ("18X4 I") 3983, from 3992 (18WF50) south to 3911'),
     (3988, (X3983, Z3977), (X3984, Z3977), REF + UP4, '"72\'-8 1/2"", 18WF50 3988 (+4), 3983 to 3984 (19-AB-912 its right support)'),
     # the NE stair (SA-4 "12B16.5 5161", the Revit's four labels without lines): north of 5265 / 5266 between the 16WF40s, the hangers under them
     (5161, (20.0, W(201 + 5 / 12)), (30.0, W(201 + 5 / 12)), TYP, '"201\'-5"", 12B16.5 5161 between 5262 (x 20) and 5263 (x 30)'),
@@ -498,10 +499,39 @@ for (x0, z0, x1, z1), no, shp in CORE:
     a, b = orient((s[0], s[1]), (s[2], s[3]))
     rv = '' if shp == B5[no]['shape'] else f'; the Revit labels it {shp}, Book 5 {B5[no]["shape"]} (Book 5 governs)'
     mem(no, a, b, TYP, f'SA-4 rev 6 beam {no} ({B5[no]["shape"]}, -15" note 1); plan position: the user\'s Revit S-A-4{rv}')
+# ---------------------------------------------------------------- SA-4's dimension strings (v2.2.18, the user: "following the dimension lines and
+# EXACT specs"): every string on the sheet read beam by beam (docs/readings/b4_strings.md); where a Revit line sits off its string the
+# line is moved to the string.  (no, axis of the coordinate the string gives, the Revit's value, the string, the string's value, where)
+S = lambda ft, inch: REF_E - (ft + inch / 12)
+STRINGS = [
+    (3936, 'x', 3.669, '100\'-4 1/2"', S(100, 4.5), None), (3982, 'x', 3.502, '100\'-4 1/2"', S(100, 4.5), None),
+    (3937, 'x', 13.711, '89\'-8 1/2"', S(89, 8.5), None), (3945, 'x', 14.419, '88\'-7"', S(88, 7), None),
+    (3943, 'x', -2.956, '106\'-10"', S(106, 10), None), (3990, 'x', 22.336, '77\'-8 1/2"', S(77, 8.5), None),
+    (3999, 'x', -51.331, '155\'-3"', S(155, 3), None), (3999, 'x', -51.901, '155\'-3"', S(155, 3), None),
+    (3979, 'x', -45.901, '149\'-6"', S(149, 6), None), (4011, 'x', 45.336, '58\'-2"', S(58, 2), None),
+    (3954, 'z', -24.078, '127\'-1 1/2"', S(127, 1.5), None), (3991, 'z', 24.088, '80\'-0 1/2"', S(80, 0.5), None),
+    (3992, 'z', 24.088, '80\'-0 1/2"', S(80, 0.5), None), (3950, 'z', 8.547, '96\'-2 1/2"', S(96, 2.5), None),
+    (3951, 'z', 8.547, '96\'-2 1/2"', S(96, 2.5), None), (3974, 'z', 11.713, '92\'-5 1/2"', S(92, 5.5), None),
+    (3998, 'z', 1.089, '101\'-8"', S(101, 8), None), (3947, 'z', -3.912, '107\'-5 1/2"', S(107, 5.5), None),
+    (3989, 'z', 34.088, '71\'-4"', S(71, 4), None),
+    (5257, 'z', 80.0, '23\'-9"', S(23, 9), lambda m: m['a'][0] < -90), (5253, 'z', 90.0, '13\'-5"', S(13, 5), lambda m: m['a'][0] < -90),
+] + [(no, 'z', -38.37, '141\'-7 1/2"', S(141, 7.5), None) for no in (3924, 3925, 3926, 3997, 3927, 3923, 3920)] \
+  + [(no, 'z', 38.38, '65\'-6 1/2"', S(65, 6.5), None) for no in (3924, 3925, 3926, 3995, 3910, 3920)]
+moved = []
+for no, ax, old, txt, val, cond in STRINGS:
+    k = 1 if ax == 'x' else 0                      # a line along z gives its x, and the reverse
+    hit_ = [m for m in members if m['no'] == no and abs(m['a'][1 - k] - m['b'][1 - k]) < 1e-6 and abs(m['a'][1 - k] - old) < 0.06 and (cond is None or cond(m))]
+    if not hit_: raise SystemExit(f'string {no} {ax} {old}: no line')
+    for m in hit_:
+        d = val - m['a'][1 - k]
+        m['a'][1 - k] = m['b'][1 - k] = round(val, 4)
+        m['src'] += f'; SA-4 string "{txt}" ({ax} {val:.3f}; the Revit line was {d * 12:+.1f}" off it, moved)'
+        moved.append((no, ax, round(old, 3), round(val, 3), round(d * 12, 1)))
 for no, a, b, top, s in SCAN:
     a, b = orient(a, b)
     mem(no, a, b, top, f'SA-4 rev 6 (not in the user\'s Revit: "ADD 30WF108 BEAMS / ADD OTHER BEAM TYPES"): {s}')
 def axis(m): return 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1
+REACH = 3.0
 def hit(m, end, cols_only=False, side_gap=0.21):
     """the distance (ft) from the drawn end, outward, to the face it meets; (t, kind, what)"""
     ax = axis(m); p = m[end]; q = m['b' if end == 'a' else 'a']
@@ -517,11 +547,11 @@ def hit(m, end, cols_only=False, side_gap=0.21):
             # butt at the column's centre line (a side connection: 5911 / 5912 at 1100, 5861 / 5862 at 707, 5861 / 5859 at 806)
             if gap < side_gap and r[ax] - 1.0 < p[ax] < r[2 + ax] + 1.0:
                 t = ((c['x'], c['z'])[ax] - p[ax]) * sgn
-                if -1.5 < t < 3.0 and (best is None or t < best[0]): best = (t, 'beside', c['id'])
+                if -1.5 < t < REACH and (best is None or t < best[0]): best = (t, 'beside', c['id'])
             continue
         face = col_face(c['id'], ax, sgn, lat, S['bf'] / 2, m['top'] - S['d'] / 2)
         t = (face - p[ax]) * sgn
-        if -1.5 < t < 3.0 and (best is None or t < best[0]): best = (t, 'col', c['id'])
+        if -1.5 < t < REACH and (best is None or t < best[0]): best = (t, 'col', c['id'])
     if cols_only: return best
     for g in members:
         if g is m or axis(g) == ax: continue
@@ -531,15 +561,15 @@ def hit(m, end, cols_only=False, side_gap=0.21):
         if abs(g['top'] - G['d'] - m['top']) < 0.02:
             # its top at the girder's underside (5863 / 5917, +12'-2", under the 12WF27s at +13'-2"): carried to the girder's centre line
             t = (gl - p[ax]) * sgn
-            if -1.5 < t < 3.0 and (best is None or t < best[0]): best = (t, 'under', g)
+            if -1.5 < t < REACH and (best is None or t < best[0]): best = (t, 'under', g)
             continue
         if g['top'] - G['d'] > m['top'] + 1e-3 or g['top'] < bot - 1e-3: continue   # no common depth: not a girder to this end
         t = (gl - sgn * G['tw'] / 2 - p[ax]) * sgn
         if lat < lo - 0.01 or lat > hi + 0.01:
             # past the girder's drawn end (a line stops short of what it meets): only if no column face lies just beyond it
-            if -1.5 < t < 3.0: weak.append((t, 'beam', g))
+            if -1.5 < t < REACH: weak.append((t, 'beam', g))
             continue
-        if -1.5 < t < 3.0 and (best is None or t < best[0]): best = (t, 'beam', g)
+        if -1.5 < t < REACH and (best is None or t < best[0]): best = (t, 'beam', g)
     for w in weak:
         if best is None or (w[0] < best[0] and not (best[1] == 'col' and best[0] - w[0] < 0.25)): best = w
     return best
@@ -565,6 +595,10 @@ for passno in (0, 1):
                 m['ends'][end] = dict(to='over', id=g['no'], gap=round(gap, 5), at=g['a'][ax]); continue
             h = hit(m, end)
             if h is None:
+                # moved to its string, a line may now pass beside a column a little wider than 2 1/2" (3954 / 3991 / 3992 by the 600 / 900
+                # rows, 2.8" off their faces) or reach the girder it frames into a little further on (3915 to 3954): looked for again
+                REACH = 4.0; h = hit(m, end, side_gap=0.35); REACH = 3.0
+            if h is None:
                 if passno: notes.append(f'{m["no"]} at {m[end]}: nothing met, left as drawn')
                 continue
             t, kind, what = h
@@ -572,6 +606,21 @@ for passno in (0, 1):
             ax = axis(m); q = m['b' if end == 'a' else 'a']; sgn = 1 if m[end][ax] > q[ax] else -1
             m[end][ax] = round(m[end][ax] + sgn * t, 4)
             m['ends'][end] = dict(to=kind, id=what if kind in ('col', 'beside') else what['no'])
+
+# two lines that frame into each other (moved to SA-4's strings, the 16WF36 rows now pass 4" off the 500 / 1000 rows' faces and the
+# verticals from the 600 / 900 rows end on them): the vertical frames into the row; the row runs on beside the column to its centre line
+for m in members:
+    if axis(m) != 0: continue
+    for end in ('a', 'b'):
+        e = m['ends'].get(end)
+        if not e or e['to'] != 'beam': continue
+        g = next((g for g in members if g['no'] == e['id'] and axis(g) == 1 and any(g['ends'].get(k, {}).get('to') == 'beam' and g['ends'][k]['id'] == m['no']
+                  and abs(g[k][1] - m['a'][1]) < 0.6 for k in ('a', 'b')) and abs(g['a'][0] - m[end][0]) < 1.0), None)
+        if not g: continue
+        REACH = 4.0; h = hit(m, end, cols_only=True, side_gap=0.35); REACH = 3.0
+        if not h: continue
+        q = m['b' if end == 'a' else 'a']; sgn = 1 if m[end][0] > q[0] else -1
+        m[end][0] = round(m[end][0] + sgn * h[0], 4); m['ends'][end] = dict(to=h[1], id=h[2])
 
 def girder_of(m, end):
     e = m['ends'][end]; ax = axis(m)
@@ -588,8 +637,8 @@ for m in members:
         # over the girder's own PL 1 (a beam without one, or with a thinner one, framing into a type-700 girder): the cope runs the plate's width
         tb = max(back, g['pl']['w'] / 2 - G['tw'] / 2) if g['pl'] and top > gt + 1e-4 else back
         e['girder_top'] = gt; e['girder_bot'] = gb
-        e['tf'] = round(tb, 4) if top > gt - G['tf'] - 1e-4 else 0.0
-        e['bf'] = round(back, 4) if bot < gb + G['tf'] + 1e-4 else 0.0
+        e['tf'] = round(tb, 4) if top > gt - G['tf'] - IN / 8 else 0.0     # within 1/8" of the girder's flange: coped
+        e['bf'] = round(back, 4) if bot < gb + G['tf'] + IN / 8 else 0.0
         e['cope_top'] = round(max(0.0, top - (gt - G['tf'])) + (0.5 * IN if e['tf'] else 0), 4) if e['tf'] else 0.0
         e['cope_bot'] = round(max(0.0, (gb + G['tf']) - bot) + (0.5 * IN if e['bf'] else 0), 4) if e['bf'] else 0.0
 # type 700's plate: the length of the beam, stopped at the girder's plate (or its top flange) where the beam frames into one at the
@@ -635,6 +684,34 @@ for _ in range(2):
                     edge = l2[ax] if sgn > 0 else h2[ax]
                     m['pl']['back_' + end] = round(max(m['pl']['back_' + end], (v - edge) * sgn + 0.25 * IN), 5)
 
+# the plate where it passes a column (the 16WF36 rows 4" off the 500 / 1000 rows' faces: the 9" plate's edge would stand 1/2" in the
+# column): cut in pieces, narrowed there to 1/4" off the face (PL 1 notched round the column)
+for m in members:
+    P = m['pl']
+    if not P: continue
+    ax = axis(m); lat = m['a'][1 - ax]; sg = 1 if m['b'][ax] > m['a'][ax] else -1
+    t0, t1 = sorted([m['a'][ax] + sg * P['back_a'], m['b'][ax] - sg * P['back_b']])
+    lo, hi = lat - P['w'] / 2, lat + P['w'] / 2
+    cuts = []
+    for c in COLS:
+        r = box(c); g = 0.25 * IN
+        if r[ax] - g >= t1 or r[2 + ax] + g <= t0: continue
+        if r[1 - ax] - g >= hi or r[3 - ax] + g <= lo: continue
+        if lat > r[3 - ax]: cuts.append((max(t0, r[ax] - g), min(t1, r[2 + ax] + g), 'lo', r[3 - ax] + g))
+        elif lat < r[1 - ax]: cuts.append((max(t0, r[ax] - g), min(t1, r[2 + ax] + g), 'hi', r[1 - ax] - g))
+    br = sorted({t0, t1, *[c[0] for c in cuts], *[c[1] for c in cuts]})
+    parts = []
+    for u0, u1 in zip(br, br[1:]):
+        if u1 - u0 < 1e-4: continue
+        a_, b_ = lo, hi
+        for c in cuts:
+            if c[0] - 1e-6 <= (u0 + u1) / 2 <= c[1] + 1e-6:
+                if c[2] == 'lo': a_ = max(a_, c[3])
+                else: b_ = min(b_, c[3])
+        p_ = [0, 0, 0, 0]; p_[ax], p_[2 + ax] = u0, u1; p_[1 - ax], p_[3 - ax] = a_, b_
+        parts.append([round(v, 5) for v in p_])
+    P['parts'] = parts
+
 # ---------------------------------------------------------------- what came of the readings: every number placed, every row used
 nos = sorted({m['no'] for m in members})
 unused = sorted(set(B5) - set(nos))
@@ -649,5 +726,6 @@ out = dict(level='B4', name='Sub-Level 3 framing (El 264), SA-4 rev 6', ref=REF,
 for m in out['members']: m.pop('fix', None)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b4_framing.json')
 json.dump(out, open(p, 'w'), indent=1)
+print('moved to their strings:', len(moved)); [print('  ', *mv) for mv in moved]
 print(len(members), 'members;', sum(1 for m in members if m['pl']), 'with PL 1')
 print('\n'.join(notes))

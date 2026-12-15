@@ -29,6 +29,11 @@ slab unless noted; SCA-3 / SCA-4, Book 8).  Generator: `tools/plans/b4_framing.p
 - 3988 (18WF50, +4) ends on top of 3983 (18 x 4 BU, typical): its bottom stands 1" over 3983's top (Book 5: left support 487A, a
   Book 6 detail for round 2); carried to 3983's far flange edge.
 
+## Positions (v2.2.18)
+
+Every position now comes from SA-4's dimension strings, read beam by beam: `b4_b5_strings.md` (33 Revit lines were off their
+strings, up to 3'-6 1/2"; moved).
+
 ## Every Revit line's number (read off SA-4 at its place)
 
 The reading tiles (crops of SA-4 with the Revit lines overlaid and their ids boxed) are kept in the working notes; the numbers, by
@@ -47,12 +52,12 @@ East-west strings are measured west of the east reference line (x = 103.583 - d)
 | 3922 | 30WF108 (+4) | "108'-5 1/2"" x -4.875 | 504 → 604 |
 | 3916 | 30WF108 (+4) | "134'-5 1/2"" z -30.875 | 3915 → 3922 |
 | 3985 | 30WF108 (+4) | "127'-1 1/2"" x -23.54 | 1003 → 903 (runs beside 903's east face to its centre line) |
-| 3981 | 30WF108 (+4) | "108'-0"" x -4.417 | 1004 → 904 |
+| 3981 | 30WF108 (+4) | "108'-5 1/2"" x -4.875 (v2.2.18) | 1004 → 904 |
 | 3977 | 30WF108 (+4) | "72'-8 1/2"" z 30.875 | 3985 → 3981 |
 | 3984 | 24WF68 (+4) | "80'-0 1/2"" x 23.54 | 906 → 3911 (by 1006; 3984 left and 3911 right both name 719A) |
 | 3988 | 18WF50 (+4) | "72'-8 1/2"" z 30.875 | on 3983 → 3984 |
 | 3983 | 18 x 4 BU | "89'-6"" x 14.083 | 3992 → 3911 |
-| 3911 | 16 x 6 BU | the 16WF36s' line z 38.38 | 1005 → 1006 |
+| 3911 | 16 x 6 BU | the 16WF36s' line "65'-6 1/2"" z 38.042 | 1005 → 1006 |
 | 5161 | 12B16.5 | "201'-5"" z -97.83 | 5262 (x 20) → 5263 (x 30) |
 | 5161 | 12B16.5 | "201'-3"" z -97.67 | 5262 (x 60) → 5263 (x 70), the "39'-10"" hanger (detail 551) |
 | 5161 | 12B16.5 | "197'-4"" z -93.75 | 5263 (x 70) → 5160, the "32'-8"" hanger |

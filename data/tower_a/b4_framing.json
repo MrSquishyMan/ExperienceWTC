@@ -145,7 +145,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5252) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 22 studs on the plate (with the concrete)",
     "back_a": 0.365,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -97.01836,
+      -102.43822,
+      -96.31003,
+      -97.0368
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5252 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -191,7 +199,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5261) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02088,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -90.39364,
+      -102.43822,
+      -89.60196,
+      -73.19828
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5261 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -231,7 +247,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5160) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -80.3726,
+      -102.43822,
+      -79.6226,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5160 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -277,7 +301,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5263) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -70.3728,
+      -102.43822,
+      -69.6228,
+      -73.21912
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5263 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -317,7 +349,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5262) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -60.3726,
+      -102.43822,
+      -59.6226,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5262 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -363,7 +403,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5263) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -50.3728,
+      -102.43822,
+      -49.6228,
+      -73.21912
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5263 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -403,7 +451,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5258) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -40.3725,
+      -102.43822,
+      -39.6225,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5258 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -449,7 +505,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5263) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -30.3728,
+      -102.43822,
+      -29.6228,
+      -73.21912
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5263 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -489,7 +553,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5262) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -20.3725,
+      -102.43822,
+      -19.6225,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5262 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -535,7 +607,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5263) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -10.3727,
+      -102.43822,
+      -9.6227,
+      -73.21912
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5263 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -575,7 +655,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5258) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      -0.3725,
+      -102.43822,
+      0.3775,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5258 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -621,7 +709,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5263) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      9.6273,
+      -102.43822,
+      10.3773,
+      -73.21912
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5263 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -661,7 +757,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5262) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      19.6275,
+      -102.43822,
+      20.3775,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5262 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -707,7 +811,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5263) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      29.6273,
+      -102.43822,
+      30.3773,
+      -73.21912
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5263 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -747,7 +859,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5258) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      39.6271,
+      -102.43822,
+      40.3771,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5258 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -793,7 +913,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5263) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      49.6273,
+      -102.43822,
+      50.3773,
+      -73.21912
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5263 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -833,7 +961,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5262) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      59.6271,
+      -102.43822,
+      60.3771,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5262 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -879,7 +1015,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5263) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      69.6274,
+      -102.43822,
+      70.3774,
+      -73.22453
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5263 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -919,7 +1063,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5160) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      78.9606,
+      -102.43822,
+      79.7106,
+      -72.99515
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5160 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -965,7 +1117,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5168) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 72 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      89.77316,
+      -102.43822,
+      90.56484,
+      -73.2087
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5168 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1005,7 +1165,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5167) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.365,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      96.31464,
+      -102.43822,
+      97.02296,
+      -90.3699
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5167 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1051,7 +1219,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5253) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      -97.01596,
+      -90.41451,
+      -96.30764
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5253 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1097,7 +1273,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5254) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 22 studs on the plate (with the concrete)",
     "back_a": 0.365,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      97.0438,
+      -97.01596,
+      102.43792,
+      -96.30764
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5254 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1143,7 +1327,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      -90.34906,
+      -90.41451,
+      -89.64074
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1189,7 +1381,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5256) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.40042,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      90.58562,
+      -90.34906,
+      102.43792,
+      -89.64074
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5256 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1235,7 +1435,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5257) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      -80.34926,
+      -90.41451,
+      -79.64093
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5257 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1281,7 +1489,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5177) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.40042,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      90.58562,
+      -80.34926,
+      102.43792,
+      -79.64093
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5177 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1327,7 +1543,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5281) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02086,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      -89.95904,
+      -72.97434,
+      -70.04873,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5281 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1367,7 +1591,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -69.95207,
+      -72.97434,
+      -50.04947,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1407,7 +1639,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -49.95113,
+      -72.97434,
+      -30.04937,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1447,7 +1687,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -29.95103,
+      -72.97434,
+      -10.04927,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1487,7 +1735,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -9.95093,
+      -72.97434,
+      9.95073,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1527,7 +1783,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      10.04907,
+      -72.97434,
+      29.95083,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1567,7 +1831,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      30.04917,
+      -72.97434,
+      49.95093,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1607,7 +1879,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02079
+    "back_b": 0.02079,
+    "parts": [
+     [
+      50.04927,
+      -72.97434,
+      69.95041,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1647,7 +1927,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5169) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02079,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      70.04999,
+      -72.97434,
+      89.95552,
+      -72.18267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5169 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1687,7 +1975,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5265) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.39933,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -80.39344,
+      -72.16185,
+      -79.60177,
+      -40.41173
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5265 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1739,7 +2035,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5267) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -60.3726,
+      -72.16185,
+      -59.6226,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5267 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1791,7 +2095,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5267) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -40.3725,
+      -72.16185,
+      -39.6225,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5267 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1843,7 +2155,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5267) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -20.3725,
+      -72.16185,
+      -19.6225,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5267 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1895,7 +2215,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5267) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -0.3725,
+      -72.16185,
+      0.3775,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5267 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1947,7 +2275,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5267) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      19.6275,
+      -72.16185,
+      20.3775,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5267 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -1999,7 +2335,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5267) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      39.6271,
+      -72.16185,
+      40.3771,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5267 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2051,7 +2395,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5267) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      59.6271,
+      -72.16185,
+      60.3771,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5267 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2103,7 +2455,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5265) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.45196,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      79.60636,
+      -72.16185,
+      80.39804,
+      -40.46386
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5265 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2155,7 +2515,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5266) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.39933,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      -70.39364,
+      -71.94828,
+      -69.60196,
+      -40.41173
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5266 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2201,7 +2569,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5268) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      -50.3728,
+      -71.94828,
+      -49.6228,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5268 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2247,7 +2623,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5268) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      -30.3728,
+      -71.94828,
+      -29.6228,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5268 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2293,7 +2677,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5268) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      -10.3727,
+      -71.94828,
+      -9.6227,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5268 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2339,7 +2731,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5268) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      9.6273,
+      -71.94828,
+      10.3773,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5268 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2385,7 +2785,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5268) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      29.6273,
+      -71.94828,
+      30.3773,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5268 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2431,7 +2839,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5268) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      49.6273,
+      -71.94828,
+      50.3773,
+      -43.49531
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5268 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2477,7 +2893,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5266) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.45196,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      69.60656,
+      -71.94287,
+      70.39823,
+      -40.46386
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5266 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2523,7 +2947,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      -70.34906,
+      -90.41451,
+      -69.64074
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2569,7 +3001,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5189) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      90.41911,
+      -70.34906,
+      102.43792,
+      -69.64074
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5189 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2615,7 +3055,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      -60.34927,
+      -90.41451,
+      -59.64093
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2661,7 +3109,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5189) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      90.41911,
+      -60.34927,
+      102.43792,
+      -59.64093
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5189 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2707,7 +3163,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      -50.34907,
+      -90.41451,
+      -49.64073
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2753,7 +3217,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5189) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      90.41911,
+      -50.34907,
+      102.43792,
+      -49.64073
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5189 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2799,7 +3271,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4001) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -64.8126,
+      -43.47443,
+      -46.6042,
+      -42.68277
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4001 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2839,7 +3319,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4002) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -44.7292,
+      -43.47443,
+      -25.6043,
+      -42.68277
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4002 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2879,7 +3367,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4003) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -23.7293,
+      -43.47443,
+      -5.521,
+      -42.68277
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4003 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2919,7 +3415,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4007) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 30 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.77083
+    "back_b": 0.77083,
+    "parts": [
+     [
+      -3.646,
+      -43.47443,
+      3.64572,
+      -42.68277
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4007 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2959,7 +3463,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4004) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.77083,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      5.18748,
+      -43.47443,
+      23.8124,
+      -42.68277
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4004 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -2999,7 +3511,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4005) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      25.6874,
+      -43.47443,
+      44.729,
+      -42.68277
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4005 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3039,7 +3559,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4006) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      46.604,
+      -43.47443,
+      64.8124,
+      -42.68277
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4006 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3079,7 +3607,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5264) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.365
+    "back_b": 0.365,
+    "parts": [
+     [
+      89.60656,
+      -69.6199,
+      90.39823,
+      -40.60937
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5264 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3125,7 +3661,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5264) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.365
+    "back_b": 0.365,
+    "parts": [
+     [
+      -90.39364,
+      -69.6199,
+      -89.60196,
+      -40.60437
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5264 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3161,7 +3705,7 @@
     -39.9951
    ],
    "b": [
-    -91.0512,
+    -90.018,
     -39.9951
    ],
    "top": 262.7083,
@@ -3171,7 +3715,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5259) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.37346
+    "back_b": 0.02083,
+    "parts": [
+     [
+      -102.43792,
+      -40.3701,
+      -90.03883,
+      -39.6201
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5259 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3188,14 +3740,8 @@
      "id": "442"
     },
     "b": {
-     "to": "beam",
-     "id": 5347,
-     "girder_top": 262.7083,
-     "girder_bot": 261.5416333333333,
-     "tf": 0.2693,
-     "bf": 0.2693,
-     "cope_top": 0.0794,
-     "cope_bot": 0.2336
+     "to": "col",
+     "id": "500"
     }
    }
   },
@@ -3217,7 +3763,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5269) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 82 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -89.96217,
+      -40.39093,
+      -66.6876,
+      -39.59927
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5269 (18WF60, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3257,7 +3811,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 10.75 x 0.5 (5-AB1 row 5270) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 82 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.02081
+    "back_b": 0.02081,
+    "parts": [
+     [
+      66.6874,
+      -40.44302,
+      89.95989,
+      -39.54718
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5270 (18WF64, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3297,7 +3859,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5260) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.02081,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      90.04031,
+      -40.3701,
+      102.43792,
+      -39.6201
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5260 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3337,7 +3907,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.75 x 0.5 (5-AB1 row 5347) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 44 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.38337
+    "back_b": 0.38337,
+    "parts": [
+     [
+      -91.40378,
+      -39.59923,
+      -90.67461,
+      -20.41181
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5347 (14WF34, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3375,16 +3953,16 @@
    "no": 3924,
    "shape": "16WF36",
    "a": [
-    -64.8334,
-    -38.3701
+    -65.7501,
+    -38.042
    ],
    "b": [
-    -46.5834,
-    -38.3701
+    -45.6667,
+    -38.042
    ],
    "top": 262.75,
    "pl": null,
-   "src": "SA-4 rev 6 beam 3924 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3924 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"141'-7 1/2\"\" (z -38.042; the Revit line was +3.9\" off it, moved)",
    "sched": {
     "type": 100,
     "fy": 36,
@@ -3395,11 +3973,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "501"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "502"
     }
    }
@@ -3408,12 +3986,12 @@
    "no": 3925,
    "shape": "16WF36",
    "a": [
-    -44.75,
-    -38.3701
+    -45.6517,
+    -38.042
    ],
    "b": [
-    -25.5835,
-    -38.3701
+    -24.6668,
+    -38.042
    ],
    "top": 262.7083,
    "pl": {
@@ -3421,10 +3999,24 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3925) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_a": 0.38337,
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -45.26833,
+      -38.35457,
+      -44.72922,
+      -37.667
+     ],
+     [
+      -44.72922,
+      -38.417,
+      -25.6043,
+      -37.667
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3925 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3925 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"141'-7 1/2\"\" (z -38.042; the Revit line was +3.9\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -3435,11 +4027,17 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "502"
+     "to": "beam",
+     "id": 3912,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "503"
     }
    }
@@ -3448,16 +4046,16 @@
    "no": 3926,
    "shape": "16WF36",
    "a": [
-    -23.5192,
-    -38.3701
+    -24.6668,
+    -38.042
    ],
    "b": [
-    -5.5002,
-    -38.3701
+    -4.5835,
+    -38.042
    ],
    "top": 262.75,
    "pl": null,
-   "src": "SA-4 rev 6 beam 3926 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3926 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"141'-7 1/2\"\" (z -38.042; the Revit line was +3.9\" off it, moved)",
    "sched": {
     "type": 100,
     "fy": 36,
@@ -3468,17 +4066,11 @@
    },
    "ends": {
     "a": {
-     "to": "beam",
-     "id": 3915,
-     "girder_top": 264.3333,
-     "girder_bot": 261.8483,
-     "tf": 0.0,
-     "bf": 0.414,
-     "cope_top": 0.0,
-     "cope_bot": 0.5241
+     "to": "beside",
+     "id": "503"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "504"
     }
    }
@@ -3487,12 +4079,12 @@
    "no": 3997,
    "shape": "16WF36",
    "a": [
-    -3.6668,
-    -38.3701
+    -4.5835,
+    -38.042
    ],
    "b": [
-    3.6666,
-    -38.3701
+    4.4166,
+    -38.042
    ],
    "top": 262.7083,
    "pl": {
@@ -3500,10 +4092,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3997) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 25 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.02083
+    "back_a": 0.9375,
+    "back_b": 0.77083,
+    "parts": [
+     [
+      -3.646,
+      -38.417,
+      3.64572,
+      -37.667
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3997 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3997 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"141'-7 1/2\"\" (z -38.042; the Revit line was +3.9\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -3514,11 +4114,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "504"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "505"
     }
    }
@@ -3527,12 +4127,12 @@
    "no": 3927,
    "shape": "16WF36",
    "a": [
-    5.1666,
-    -38.3701
+    4.4315,
+    -38.042
    ],
    "b": [
-    23.8332,
-    -38.3701
+    24.7499,
+    -38.042
    ],
    "top": 262.7083,
    "pl": {
@@ -3540,10 +4140,24 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3927) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.02083,
-    "back_b": 0.0208
+    "back_a": 0.38337,
+    "back_b": 0.9375,
+    "parts": [
+     [
+      4.81487,
+      -38.35457,
+      5.18748,
+      -37.667
+     ],
+     [
+      5.18748,
+      -38.417,
+      23.8124,
+      -37.667
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3927 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3927 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"141'-7 1/2\"\" (z -38.042; the Revit line was +3.9\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -3554,11 +4168,17 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "505"
+     "to": "beam",
+     "id": 3972,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "506"
     }
    }
@@ -3567,12 +4187,12 @@
    "no": 3923,
    "shape": "16WF36",
    "a": [
-    25.6666,
-    -38.3701
+    24.7648,
+    -38.042
    ],
    "b": [
-    44.7498,
-    -38.3701
+    45.6665,
+    -38.042
    ],
    "top": 262.7083,
    "pl": {
@@ -3580,10 +4200,24 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3923) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the None studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_a": 0.38337,
+    "back_b": 0.9375,
+    "parts": [
+     [
+      25.14817,
+      -38.35457,
+      25.68738,
+      -37.667
+     ],
+     [
+      25.68738,
+      -38.417,
+      44.729,
+      -37.667
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3923 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3923 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"141'-7 1/2\"\" (z -38.042; the Revit line was +3.9\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -3594,11 +4228,17 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "506"
+     "to": "beam",
+     "id": 4010,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "507"
     }
    }
@@ -3607,12 +4247,12 @@
    "no": 3920,
    "shape": "16WF36",
    "a": [
-    46.5832,
-    -38.3701
+    45.6817,
+    -38.042
    ],
    "b": [
-    64.8332,
-    -38.3701
+    65.7499,
+    -38.042
    ],
    "top": 262.7083,
    "pl": {
@@ -3620,10 +4260,24 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3920) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_a": 0.38337,
+    "back_b": 0.9375,
+    "parts": [
+     [
+      46.06507,
+      -38.35457,
+      46.60398,
+      -37.667
+     ],
+     [
+      46.60398,
+      -38.417,
+      64.8124,
+      -37.667
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3920 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3920 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"141'-7 1/2\"\" (z -38.042; the Revit line was +3.9\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -3634,11 +4288,17 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "507"
+     "to": "beam",
+     "id": 4010,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "508"
     }
    }
@@ -3652,7 +4312,7 @@
    ],
    "b": [
     -45.6642,
-    -38.5003
+    -38.0295
    ],
    "top": 262.7083,
    "pl": {
@@ -3661,7 +4321,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3912) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.0208
+    "back_b": 0.29962,
+    "parts": [
+     [
+      -46.0392,
+      -37.72988,
+      -45.2892,
+      -27.10433
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3912 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3678,8 +4346,14 @@
      "id": "602"
     },
     "b": {
-     "to": "col",
-     "id": "502"
+     "to": "beam",
+     "id": 3924,
+     "girder_top": 262.75,
+     "girder_bot": 261.4291666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0417,
+     "cope_bot": 0.119
     }
    }
   },
@@ -3692,7 +4366,7 @@
    ],
    "b": [
     4.419,
-    -38.5003
+    -38.0295
    ],
    "top": 262.7083,
    "pl": {
@@ -3701,7 +4375,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3972) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.0208
+    "back_b": 0.38337,
+    "parts": [
+     [
+      4.044,
+      -37.64613,
+      4.794,
+      -27.10433
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3972 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3718,8 +4400,14 @@
      "id": "605"
     },
     "b": {
-     "to": "col",
-     "id": "505"
+     "to": "beam",
+     "id": 3997,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     }
    }
   },
@@ -3732,7 +4420,7 @@
    ],
    "b": [
     24.7523,
-    -38.5003
+    -38.0295
    ],
    "top": 262.7083,
    "pl": {
@@ -3741,7 +4429,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 4010) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.0208
+    "back_b": 0.38337,
+    "parts": [
+     [
+      24.3773,
+      -37.64613,
+      25.1273,
+      -27.10433
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4010 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3758,8 +4454,14 @@
      "id": "606"
     },
     "b": {
-     "to": "col",
-     "id": "506"
+     "to": "beam",
+     "id": 3927,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     }
    }
   },
@@ -3772,7 +4474,7 @@
    ],
    "b": [
     45.6692,
-    -38.5003
+    -38.0295
    ],
    "top": 262.7083,
    "pl": {
@@ -3781,7 +4483,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 4010) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.0208
+    "back_b": 0.38337,
+    "parts": [
+     [
+      45.2942,
+      -37.64613,
+      46.0442,
+      -27.10433
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4010 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3798,8 +4508,14 @@
      "id": "607"
     },
     "b": {
-     "to": "col",
-     "id": "507"
+     "to": "beam",
+     "id": 3923,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     }
    }
   },
@@ -3821,7 +4537,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.37346
+    "back_b": 0.37346,
+    "parts": [
+     [
+      -102.43792,
+      -30.34906,
+      -91.42466,
+      -29.64074
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3867,7 +4591,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5280) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 72 studs on the plate (with the concrete)",
     "back_a": 0.38142,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      66.48162,
+      -30.39074,
+      102.43792,
+      -29.59906
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5280 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3904,7 +4636,7 @@
    ],
    "b": [
     -66.0808,
-    -38.3753
+    -38.0295
    ],
    "top": 262.75,
    "pl": null,
@@ -3923,8 +4655,14 @@
      "id": "601"
     },
     "b": {
-     "to": "col",
-     "id": "501"
+     "to": "beam",
+     "id": 3924,
+     "girder_top": 262.75,
+     "girder_bot": 261.4291666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0998
     }
    }
   },
@@ -3937,7 +4675,7 @@
    ],
    "b": [
     66.0858,
-    -38.3753
+    -38.0295
    ],
    "top": 262.7083,
    "pl": {
@@ -3946,7 +4684,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 4022) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 45 studs on the plate (with the concrete)",
     "back_a": 0.1458,
-    "back_b": 0.0208
+    "back_b": 0.38337,
+    "parts": [
+     [
+      65.7108,
+      -37.64613,
+      66.4608,
+      -27.6878
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4022 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -3963,8 +4709,14 @@
      "id": "608"
     },
     "b": {
-     "to": "col",
-     "id": "508"
+     "to": "beam",
+     "id": 3920,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0998
     }
    }
   },
@@ -3972,16 +4724,16 @@
    "no": 3999,
    "shape": "12WF27",
    "a": [
-    -51.3308,
+    -51.667,
     -25.5912
    ],
    "b": [
-    -51.3308,
-    -38.3576
+    -51.667,
+    -38.0295
    ],
    "top": 262.75,
    "pl": null,
-   "src": "SA-4 rev 6 beam 3999 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3999 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"155'-3\"\" (x -51.667; the Revit line was -4.0\" off it, moved)",
    "sched": {
     "type": 100,
     "fy": 36,
@@ -4064,7 +4816,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3953) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -45.4795,
+      -25.9534,
+      -25.8542,
+      -25.2034
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3953 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4104,7 +4864,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3929) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -3.64603,
+      -25.9534,
+      3.64583,
+      -25.2034
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3929 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4144,7 +4912,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3955) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      4.85417,
+      -25.9534,
+      24.479,
+      -25.2034
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3955 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4184,7 +4960,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3956) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      25.854,
+      -25.9534,
+      45.4793,
+      -25.2034
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3956 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4224,7 +5008,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3957) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      46.8543,
+      -25.9534,
+      65.47923,
+      -25.2034
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3957 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4250,12 +5042,12 @@
    "no": 3954,
    "shape": "18WF45",
    "a": [
-    -23.5192,
-    -24.0783
+    -25.1667,
+    -23.542
    ],
    "b": [
-    -4.8335,
-    -24.0783
+    -4.2502,
+    -23.542
    ],
    "top": 262.7083,
    "pl": {
@@ -4264,9 +5056,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3954) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.0,
-    "back_b": 0.02087
+    "back_b": 0.0,
+    "parts": [
+     [
+      -25.1667,
+      -23.93784,
+      -4.2502,
+      -23.14616
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3954 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3954 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"127'-1 1/2\"\" (z -23.542; the Revit line was +6.4\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -4277,17 +5077,11 @@
    },
    "ends": {
     "a": {
-     "to": "beam",
-     "id": 3915,
-     "girder_top": 264.3333,
-     "girder_bot": 261.8483,
-     "tf": 0.0,
-     "bf": 0.414,
-     "cope_top": 0.0,
-     "cope_bot": 0.7333
+     "to": "beside",
+     "id": "603"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "604"
     }
    }
@@ -4310,7 +5104,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4016) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 64 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -66.47664,
+      -24.0628,
+      -65.68496,
+      -6.3125
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4016 (18WF85, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4341,7 +5143,7 @@
    ],
    "b": [
     -4.2478,
-    -24.2085
+    -23.528
    ],
    "top": 262.7083,
    "pl": {
@@ -4350,7 +5152,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3934) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02083
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -4.6228,
+      -23.12529,
+      -3.8728,
+      -4.39587
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3934 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4367,8 +5177,14 @@
      "id": "704"
     },
     "b": {
-     "to": "col",
-     "id": "604"
+     "to": "beam",
+     "id": 3954,
+     "girder_top": 262.7083,
+     "girder_bot": 261.21996666666666,
+     "tf": 0.2976,
+     "bf": 0.0,
+     "cope_top": 0.0833,
+     "cope_bot": 0.0
     }
    }
   },
@@ -4376,12 +5192,12 @@
    "no": 3936,
    "shape": "16WF36",
    "a": [
-    3.6692,
-    -4.8334
+    3.208,
+    -3.6742
    ],
    "b": [
-    3.6692,
-    -24.0835
+    3.208,
+    -25.5659
    ],
    "top": 262.7083,
    "pl": {
@@ -4389,10 +5205,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3936) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.02083
+    "back_a": 0.38337,
+    "back_b": 0.38337,
+    "parts": [
+     [
+      2.833,
+      -25.18253,
+      3.583,
+      -4.05757
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3936 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3936 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"100'-4 1/2\"\" (x 3.208; the Revit line was -5.5\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 50,
@@ -4403,12 +5227,24 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "705"
+     "to": "beam",
+     "id": 3948,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
-     "to": "col",
-     "id": "605"
+     "to": "beam",
+     "id": 3929,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     }
    }
   },
@@ -4430,7 +5266,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4021) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.1458
+    "back_b": 0.1458,
+    "parts": [
+     [
+      65.68997,
+      -24.0628,
+      66.48164,
+      -6.3125
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4021 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4470,7 +5314,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5338) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.39475
+    "back_b": 0.39475,
+    "parts": [
+     [
+      -102.43792,
+      -20.39094,
+      -66.49745,
+      -19.59926
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5338 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4516,7 +5368,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5365) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.39475,
-    "back_b": 0.38142
+    "back_b": 0.38142,
+    "parts": [
+     [
+      -65.66415,
+      -20.3701,
+      -40.72662,
+      -19.6201
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5365 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4568,7 +5428,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5280) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 72 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      66.50251,
+      -20.39094,
+      102.43792,
+      -19.59926
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5280 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4614,7 +5482,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5279) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 80 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.39475
+    "back_b": 0.39475,
+    "parts": [
+     [
+      -102.43792,
+      -10.39063,
+      -66.49745,
+      -9.59896
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5279 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4660,7 +5536,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5280) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 72 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      66.50251,
+      -10.39063,
+      102.43792,
+      -9.59896
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5280 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4706,7 +5590,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3931) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.38142
+    "back_b": 0.38142,
+    "parts": [
+     [
+      -40.7058,
+      -25.18258,
+      -39.9558,
+      -6.22933
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3931 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4743,7 +5635,7 @@
    ],
    "b": [
     -13.956,
-    -24.0643
+    -23.528
    ],
    "top": 262.7083,
    "pl": {
@@ -4752,7 +5644,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3933) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -14.331,
+      -23.12529,
+      -13.581,
+      -6.2291
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3933 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4784,11 +5684,11 @@
    "no": 3937,
    "shape": "16WF36",
    "a": [
-    13.7106,
+    13.8747,
     -6.3335
    ],
    "b": [
-    13.7106,
+    13.8747,
     -25.5656
    ],
    "top": 262.7083,
@@ -4798,9 +5698,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3937) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.38304
+    "back_b": 0.38304,
+    "parts": [
+     [
+      13.4997,
+      -25.18256,
+      14.2497,
+      -6.35433
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3937 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3937 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"89'-8 1/2\"\" (x 13.875; the Revit line was +2.0\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 50,
@@ -4844,7 +5752,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3939) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.38304
+    "back_b": 0.38304,
+    "parts": [
+     [
+      39.9608,
+      -25.18256,
+      40.7108,
+      -6.22933
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3939 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4890,7 +5806,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3958) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -65.39607,
+      -5.47433,
+      -41.43767,
+      -4.68267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3958 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4930,7 +5854,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3959) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -39.22933,
+      -5.47433,
+      -14.6459,
+      -4.68267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3959 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -4970,7 +5902,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3960) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      15.14557,
+      -5.47433,
+      39.22913,
+      -4.68267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3960 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5010,7 +5950,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3961) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      41.43747,
+      -5.47433,
+      65.39587,
+      -4.68267
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3961 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5050,7 +5998,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 3949) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      5.14577,
+      -5.09936,
+      13.68723,
+      -4.39103
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3949 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5076,11 +6032,11 @@
    "no": 3990,
    "shape": "14WF30",
    "a": [
-    22.3357,
-    11.6987
+    25.8747,
+    11.1103
    ],
    "b": [
-    22.3357,
+    25.8747,
     -5.0645
    ],
    "top": 262.7083,
@@ -5090,9 +6046,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.75 x 0.5 (5-AB1 row 3990) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.38142,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      25.51011,
+      -4.66179,
+      26.23929,
+      10.72888
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3990 (14WF30, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3990 (14WF30, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"77'-8 1/2\"\" (x 25.875; the Revit line was +42.5\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -5129,11 +6093,11 @@
    "shape": "12WF27",
    "a": [
     -13.2917,
-    -3.9117
+    -3.8753
    ],
    "b": [
     -5.3595,
-    -3.9117
+    -3.8753
    ],
    "top": 262.7083,
    "pl": {
@@ -5142,9 +6106,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 3947) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.02084
+    "back_b": 0.02084,
+    "parts": [
+     [
+      -13.2709,
+      -4.22947,
+      -5.38034,
+      -3.52114
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3947 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3947 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"107'-5 1/2\"\" (z -3.875; the Revit line was +0.4\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -5168,7 +6140,7 @@
    "no": 3948,
    "shape": "16WF36",
    "a": [
-    -2.9456,
+    -3.7241,
     -3.6617
    ],
    "b": [
@@ -5181,8 +6153,16 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3948) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 25 studs on the plate (with the concrete)",
-    "back_a": 0.32292,
-    "back_b": 0.02087
+    "back_a": 0.02084,
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -3.70326,
+      -4.0367,
+      3.68743,
+      -3.2867
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3948 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5195,14 +6175,8 @@
    },
    "ends": {
     "a": {
-     "to": "beam",
-     "id": 3943,
-     "girder_top": 262.7083,
-     "girder_bot": 261.4008,
-     "tf": 0.2188,
-     "bf": 0.2188,
-     "cope_top": 0.0704,
-     "cope_bot": 0.0837
+     "to": "col",
+     "id": "704"
     },
     "b": {
      "to": "col",
@@ -5214,12 +6188,12 @@
    "no": 3945,
    "shape": "12WF27",
    "a": [
-    14.4188,
-    4.2499
+    14.9997,
+    4.1249
    ],
    "b": [
-    14.4188,
-    -3.9585
+    14.9997,
+    -3.8335
    ],
    "top": 262.7083,
    "pl": {
@@ -5228,9 +6202,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 3945) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      14.64554,
+      -3.81267,
+      15.35387,
+      4.1041
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3945 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3945 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"88'-7\"\" (x 15.000; the Revit line was +7.0\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -5254,11 +6236,11 @@
    "no": 3943,
    "shape": "16B26",
    "a": [
-    -2.956,
-    8.534
+    -3.2503,
+    7.3619
    ],
    "b": [
-    -2.956,
+    -3.2503,
     -3.6492
    ],
    "top": 262.7083,
@@ -5268,9 +6250,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 7.5 x 0.5 (5-AB1 row 3943) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 30 studs on the plate (with the concrete)",
     "back_a": 0.38304,
-    "back_b": 0.38337
+    "back_b": 0.38337,
+    "parts": [
+     [
+      -3.5628,
+      -3.26583,
+      -2.9378,
+      6.97886
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3943 (16B26, -15\" note 1); plan position: the user's Revit S-A-4; the Revit labels it None, Book 5 16B26 (Book 5 governs)",
+   "src": "SA-4 rev 6 beam 3943 (16B26, -15\" note 1); plan position: the user's Revit S-A-4; the Revit labels it None, Book 5 16B26 (Book 5 governs); SA-4 string \"106'-10\"\" (x -3.250; the Revit line was -3.5\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -5320,7 +6310,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 3942) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -14.31016,
+      -3.6041,
+      -13.60183,
+      4.2291
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3942 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5360,7 +6358,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4020) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 30 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      65.64826,
+      -3.1875,
+      66.43994,
+      4.1041
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4020 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5400,7 +6406,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 3944) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      4.06483,
+      -2.6042,
+      4.77316,
+      4.6041
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3944 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5440,7 +6454,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5085) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 80 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      -0.39093,
+      -66.45581,
+      0.40074
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5085 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5486,7 +6508,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5190) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 72 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      66.46081,
+      -0.39093,
+      102.43792,
+      0.40074
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5190 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5519,11 +6549,11 @@
    "shape": "12WF27",
    "a": [
     4.429,
-    1.0885
+    1.9163
    ],
    "b": [
-    14.4088,
-    1.0885
+    14.9897,
+    1.9163
    ],
    "top": 262.7083,
    "pl": {
@@ -5532,9 +6562,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 3998) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.365,
-    "back_b": 0.365
+    "back_b": 0.365,
+    "parts": [
+     [
+      4.794,
+      1.56213,
+      14.6247,
+      2.27046
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3998 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3998 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"101'-8\"\" (z 1.916; the Revit line was +9.9\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -5584,7 +6622,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4015) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 30 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -66.43494,
+      -3.1875,
+      -65.64326,
+      4.1041
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4015 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5624,7 +6670,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3941) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 26 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      -40.7058,
+      -3.93767,
+      -39.9558,
+      4.39577
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3941 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5664,7 +6718,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3946) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 25 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      39.9608,
+      -3.93767,
+      40.7108,
+      4.39577
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3946 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5704,7 +6766,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3958) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -65.39607,
+      5.15076,
+      -41.43767,
+      5.94243
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3958 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5744,7 +6814,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3973) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      -39.22933,
+      5.15076,
+      -14.64593,
+      5.94243
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3973 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5784,7 +6862,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3975) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      41.43747,
+      5.15076,
+      65.39587,
+      5.94243
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3975 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5824,7 +6910,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3963) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.38142,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      -40.7058,
+      6.68743,
+      -39.9558,
+      25.19248
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3963 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5870,7 +6964,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3970) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.38304,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      39.9608,
+      6.68743,
+      40.7108,
+      25.19246
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3970 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5903,11 +7005,11 @@
    "shape": "16WF36",
    "a": [
     4.419,
-    24.0835
+    23.5264
    ],
    "b": [
     4.419,
-    6.7083
+    7.3875
    ],
    "top": 262.7083,
    "pl": {
@@ -5915,8 +7017,16 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3967) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_a": 0.40175,
+    "back_b": 0.38304,
+    "parts": [
+     [
+      4.044,
+      7.77054,
+      4.794,
+      23.12465
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3967 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5929,12 +7039,24 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "905"
+     "to": "beam",
+     "id": 3992,
+     "girder_top": 262.7083,
+     "girder_bot": 261.2083,
+     "tf": 0.2976,
+     "bf": 0.0,
+     "cope_top": 0.0892,
+     "cope_bot": 0.0
     },
     "b": {
-     "to": "col",
-     "id": "804"
+     "to": "beam",
+     "id": 3950,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3749666666667,
+     "tf": 0.2789,
+     "bf": 0.2789,
+     "cope_top": 0.0836,
+     "cope_bot": 0.0711
     }
    }
   },
@@ -5943,11 +7065,11 @@
    "shape": "16WF36",
    "a": [
     -13.9976,
-    24.0742
+    23.5273
    ],
    "b": [
     -13.9976,
-    6.8333
+    7.3875
    ],
    "top": 262.7083,
    "pl": {
@@ -5956,7 +7078,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3965) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.0208
+    "back_b": 0.38304,
+    "parts": [
+     [
+      -14.3726,
+      7.77054,
+      -13.6226,
+      23.12459
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3965 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -5979,8 +7109,14 @@
      "cope_bot": 0.0
     },
     "b": {
-     "to": "col",
-     "id": "803"
+     "to": "beam",
+     "id": 3950,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3749666666667,
+     "tf": 0.2789,
+     "bf": 0.2789,
+     "cope_top": 0.0836,
+     "cope_bot": 0.0711
     }
    }
   },
@@ -5989,11 +7125,11 @@
    "shape": "16WF45",
    "a": [
     14.4188,
-    24.0733
+    23.5264
    ],
    "b": [
     14.4188,
-    6.8333
+    7.3872
    ],
    "top": 262.7083,
    "pl": {
@@ -6002,7 +7138,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3968) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.0208
+    "back_b": 0.38337,
+    "parts": [
+     [
+      14.0438,
+      7.77057,
+      14.7938,
+      23.12465
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3968 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6025,8 +7169,14 @@
      "cope_bot": 0.0
     },
     "b": {
-     "to": "col",
-     "id": "805"
+     "to": "beam",
+     "id": 3951,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0998
     }
    }
   },
@@ -6034,12 +7184,12 @@
    "no": 3950,
    "shape": "16WF40",
    "a": [
-    -13.9851,
-    8.5468
+    -14.0001,
+    7.3747
    ],
    "b": [
-    4.4065,
-    8.5468
+    4.4166,
+    7.3747
    ],
    "top": 262.7083,
    "pl": {
@@ -6047,10 +7197,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3950) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
-    "back_a": 0.38337,
-    "back_b": 0.38337
+    "back_a": 0.0,
+    "back_b": 0.0,
+    "parts": [
+     [
+      -14.0001,
+      6.9997,
+      4.4166,
+      7.7497
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3950 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3950 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"96'-2 1/2\"\" (z 7.375; the Revit line was -14.1\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 50,
@@ -6061,24 +7219,12 @@
    },
    "ends": {
     "a": {
-     "to": "beam",
-     "id": 3965,
-     "girder_top": 262.7083,
-     "girder_bot": 261.3874666666667,
-     "tf": 0.2788,
-     "bf": 0.2788,
-     "cope_top": 0.0773,
-     "cope_bot": 0.0898
+     "to": "beside",
+     "id": "803"
     },
     "b": {
-     "to": "beam",
-     "id": 3967,
-     "girder_top": 262.7083,
-     "girder_bot": 261.3874666666667,
-     "tf": 0.2788,
-     "bf": 0.2788,
-     "cope_top": 0.0773,
-     "cope_bot": 0.0898
+     "to": "beside",
+     "id": "804"
     }
    }
   },
@@ -6087,11 +7233,11 @@
    "shape": "16WF36",
    "a": [
     4.4315,
-    8.5468
+    7.3747
    ],
    "b": [
-    14.4044,
-    8.5468
+    14.4164,
+    7.3747
    ],
    "top": 262.7083,
    "pl": {
@@ -6100,9 +7246,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3951) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.38337,
-    "back_b": 0.38142
+    "back_b": 0.0,
+    "parts": [
+     [
+      4.81487,
+      6.9997,
+      14.4164,
+      7.7497
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3951 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3951 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"96'-2 1/2\"\" (z 7.375; the Revit line was -14.1\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -6123,14 +7277,8 @@
      "cope_bot": 0.0773
     },
     "b": {
-     "to": "beam",
-     "id": 3968,
-     "girder_top": 262.7083,
-     "girder_bot": 261.3649666666667,
-     "tf": 0.2789,
-     "bf": 0.2789,
-     "cope_top": 0.0886,
-     "cope_bot": 0.0661
+     "to": "beside",
+     "id": "805"
     }
    }
   },
@@ -6152,7 +7300,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5279) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 80 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.39475
+    "back_b": 0.39475,
+    "parts": [
+     [
+      -102.43792,
+      9.60886,
+      -66.49745,
+      10.40053
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5279 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6198,7 +7354,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5280) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 72 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      66.50251,
+      9.60886,
+      102.43792,
+      10.40053
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5280 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6231,11 +7395,11 @@
    "shape": "16WF45",
    "a": [
     14.4332,
-    11.7131
+    11.1247
    ],
    "b": [
     40.3214,
-    11.7131
+    11.1247
    ],
    "top": 262.7083,
    "pl": {
@@ -6244,9 +7408,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3974) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.38142,
-    "back_b": 0.38142
+    "back_b": 0.38142,
+    "parts": [
+     [
+      14.81462,
+      10.7497,
+      39.93998,
+      11.4997
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3974 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3974 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"92'-5 1/2\"\" (z 11.125; the Revit line was -7.1\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 50,
@@ -6296,7 +7468,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5338) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.39475
+    "back_b": 0.39475,
+    "parts": [
+     [
+      -102.43792,
+      19.60916,
+      -66.49745,
+      20.40084
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5338 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6342,7 +7522,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5365) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.39475,
-    "back_b": 0.38142
+    "back_b": 0.38142,
+    "parts": [
+     [
+      -65.66415,
+      19.63,
+      -40.72662,
+      20.38
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5365 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6394,7 +7582,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5280) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 72 studs on the plate (with the concrete)",
     "back_a": 0.40271,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      66.50251,
+      19.60916,
+      102.43792,
+      20.40084
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5280 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6440,7 +7636,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4014) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 64 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -66.47664,
+      6.9791,
+      -65.68496,
+      24.0627
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4014 (18WF85, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6480,7 +7684,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4019) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.1458,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      65.68997,
+      6.9791,
+      66.48164,
+      24.0627
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4019 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6506,12 +7718,12 @@
    "no": 3991,
    "shape": "18WF45",
    "a": [
-    -24.0001,
-    24.0882
+    -24.6668,
+    23.5413
    ],
    "b": [
-    -4.8335,
-    24.0882
+    -4.2502,
+    23.5413
    ],
    "top": 262.7083,
    "pl": {
@@ -6519,10 +7731,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3991) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.02087
+    "back_a": 0.0,
+    "back_b": 0.0,
+    "parts": [
+     [
+      -24.6668,
+      23.14546,
+      -4.2502,
+      23.93714
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3991 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3991 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"80'-0 1/2\"\" (z 23.541; the Revit line was -6.6\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -6533,11 +7753,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "903"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "904"
     }
    }
@@ -6546,12 +7766,12 @@
    "no": 3992,
    "shape": "18WF50",
    "a": [
-    4.8333,
-    24.0882
+    4.25,
+    23.5413
    ],
    "b": [
-    23.5001,
-    24.0882
+    24.1668,
+    23.5413
    ],
    "top": 262.7083,
    "pl": {
@@ -6559,10 +7779,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3992) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
-    "back_a": 0.02087,
-    "back_b": 0.0208
+    "back_a": 0.0,
+    "back_b": 0.0,
+    "parts": [
+     [
+      4.25,
+      23.14546,
+      24.1668,
+      23.93714
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3992 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3992 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"80'-0 1/2\"\" (z 23.541; the Revit line was -6.6\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -6573,11 +7801,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "905"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "906"
     }
    }
@@ -6633,7 +7861,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3913) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -45.4795,
+      25.2133,
+      -25.3543,
+      25.9633
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3913 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6673,7 +7909,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3996) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.56043
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -3.64603,
+      25.2133,
+      3.64583,
+      25.9633
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3996 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6713,7 +7957,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3993) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      24.8543,
+      25.2133,
+      44.4791,
+      25.9633
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3993 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6753,7 +8005,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3994) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      45.8541,
+      25.2133,
+      65.47923,
+      25.9633
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 3994 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6779,16 +8039,16 @@
    "no": 3999,
    "shape": "12WF27",
    "a": [
-    -51.9014,
-    38.3674
+    -51.667,
+    38.0288
    ],
    "b": [
-    -51.9014,
+    -51.667,
     25.6011
    ],
    "top": 262.75,
    "pl": null,
-   "src": "SA-4 rev 6 beam 3999 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3999 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"155'-3\"\" (x -51.667; the Revit line was +2.8\" off it, moved)",
    "sched": {
     "type": 100,
     "fy": 36,
@@ -6824,12 +8084,12 @@
    "no": 3982,
    "shape": "16WF36",
    "a": [
-    3.5021,
-    38.375
+    3.208,
+    38.0288
    ],
    "b": [
-    3.5021,
-    25.9169
+    3.208,
+    25.6008
    ],
    "top": 262.7083,
    "pl": {
@@ -6837,10 +8097,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3982) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_a": 0.38337,
+    "back_b": 0.38337,
+    "parts": [
+     [
+      2.833,
+      25.98417,
+      3.583,
+      37.64543
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3982 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3982 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"100'-4 1/2\"\" (x 3.208; the Revit line was -3.5\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -6851,12 +8119,24 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "1005"
+     "to": "beam",
+     "id": 3995,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
-     "to": "col",
-     "id": "905"
+     "to": "beam",
+     "id": 3996,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     }
    }
   },
@@ -6864,11 +8144,11 @@
    "no": 3979,
    "shape": "16WF36",
    "a": [
-    -45.9011,
-    38.5
+    -45.917,
+    38.0288
    ],
    "b": [
-    -45.9011,
+    -45.917,
     27.0834
    ],
    "top": 262.7083,
@@ -6877,10 +8157,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3979) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
-    "back_a": 0.1458,
-    "back_b": 0.02083
+    "back_a": 0.29962,
+    "back_b": 0.02083,
+    "parts": [
+     [
+      -46.292,
+      27.10423,
+      -45.542,
+      37.72918
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3979 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3979 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"149'-6\"\" (x -45.917; the Revit line was -0.2\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -6891,8 +8179,14 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "1002"
+     "to": "beam",
+     "id": 3924,
+     "girder_top": 262.75,
+     "girder_bot": 261.4291666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0417,
+     "cope_bot": 0.119
     },
     "b": {
      "to": "col",
@@ -6905,7 +8199,7 @@
    "shape": "16WF45",
    "a": [
     -66.0808,
-    38.375
+    38.0288
    ],
    "b": [
     -66.0808,
@@ -6924,8 +8218,14 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "1001"
+     "to": "beam",
+     "id": 3924,
+     "girder_top": 262.75,
+     "girder_bot": 261.4291666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0998
     },
     "b": {
      "to": "col",
@@ -6938,7 +8238,7 @@
    "shape": "16WF45",
    "a": [
     66.0858,
-    38.375
+    38.0288
    ],
    "b": [
     66.0858,
@@ -6950,8 +8250,16 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 4018) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 45 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.1458
+    "back_a": 0.38337,
+    "back_b": 0.1458,
+    "parts": [
+     [
+      65.7108,
+      27.6877,
+      66.4608,
+      37.64543
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4018 (16WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -6964,8 +8272,14 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "1008"
+     "to": "beam",
+     "id": 3920,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0998
     },
     "b": {
      "to": "col",
@@ -6991,7 +8305,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.37346
+    "back_b": 0.37346,
+    "parts": [
+     [
+      -102.43792,
+      29.65064,
+      -91.42466,
+      30.35896
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7037,7 +8359,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5280) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 72 studs on the plate (with the concrete)",
     "back_a": 0.38142,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      66.48162,
+      29.60896,
+      102.43792,
+      30.40064
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5280 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7069,16 +8399,16 @@
    "no": 3989,
    "shape": "12WF27",
    "a": [
-    3.5146,
-    34.088
+    3.2205,
+    32.2497
    ],
    "b": [
     14.0622,
-    34.088
+    32.2497
    ],
    "top": 262.75,
    "pl": null,
-   "src": "SA-4 rev 6 beam 3989 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3989 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"71'-4\"\" (z 32.250; the Revit line was -22.1\" off it, moved)",
    "sched": {
     "type": 100,
     "fy": 36,
@@ -7114,11 +8444,11 @@
    "no": 4011,
    "shape": "16WF36",
    "a": [
-    45.3355,
-    38.375
+    45.4163,
+    38.0288
    ],
    "b": [
-    45.3355,
+    45.4163,
     27.0834
    ],
    "top": 262.7083,
@@ -7127,10 +8457,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 4011) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.02083
+    "back_a": 0.38337,
+    "back_b": 0.02083,
+    "parts": [
+     [
+      45.0413,
+      27.10423,
+      45.7913,
+      37.64543
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 4011 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 4011 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"58'-2\"\" (x 45.416; the Revit line was +1.0\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -7141,8 +8479,14 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "1007"
+     "to": "beam",
+     "id": 3910,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
      "to": "col",
@@ -7154,16 +8498,16 @@
    "no": 3924,
    "shape": "16WF36",
    "a": [
-    -64.8334,
-    38.3799
+    -65.7501,
+    38.0413
    ],
    "b": [
-    -46.5834,
-    38.3799
+    -45.6667,
+    38.0413
    ],
    "top": 262.75,
    "pl": null,
-   "src": "SA-4 rev 6 beam 3924 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3924 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"65'-6 1/2\"\" (z 38.041; the Revit line was -4.1\" off it, moved)",
    "sched": {
     "type": 100,
     "fy": 36,
@@ -7174,11 +8518,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "1001"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "1002"
     }
    }
@@ -7187,12 +8531,12 @@
    "no": 3925,
    "shape": "16WF36",
    "a": [
-    -44.75,
-    38.3799
+    -45.6667,
+    38.0413
    ],
    "b": [
-    -25.6669,
-    38.3799
+    -24.7502,
+    38.0413
    ],
    "top": 262.7083,
    "pl": {
@@ -7200,10 +8544,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3925) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_a": 0.9375,
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -44.7292,
+      37.6663,
+      -25.6877,
+      38.4163
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3925 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3925 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"65'-6 1/2\"\" (z 38.041; the Revit line was -4.1\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -7214,11 +8566,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "1002"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "1003"
     }
    }
@@ -7227,16 +8579,16 @@
    "no": 3926,
    "shape": "16WF36",
    "a": [
-    -23.5192,
-    38.3799
+    -24.7502,
+    38.0413
    ],
    "b": [
-    -5.1668,
-    38.3799
+    -4.4168,
+    38.0413
    ],
    "top": 262.75,
    "pl": null,
-   "src": "SA-4 rev 6 beam 3926 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3926 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"65'-6 1/2\"\" (z 38.041; the Revit line was -4.1\" off it, moved)",
    "sched": {
     "type": 100,
     "fy": 36,
@@ -7247,17 +8599,11 @@
    },
    "ends": {
     "a": {
-     "to": "beam",
-     "id": 3985,
-     "girder_top": 264.3333,
-     "girder_bot": 261.8483,
-     "tf": 0.0,
-     "bf": 0.414,
-     "cope_top": 0.0,
-     "cope_bot": 0.5241
+     "to": "beside",
+     "id": "1003"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "1004"
     }
    }
@@ -7266,12 +8612,12 @@
    "no": 3995,
    "shape": "16WF36",
    "a": [
-    -3.6668,
-    38.3799
+    -4.4168,
+    38.0413
    ],
    "b": [
-    3.4896,
-    38.3799
+    4.5832,
+    38.0413
    ],
    "top": 262.7083,
    "pl": {
@@ -7279,10 +8625,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3995) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 25 studs on the plate (with the concrete)",
-    "back_a": 0.02083,
-    "back_b": 0.38337
+    "back_a": 0.77083,
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -3.64592,
+      37.6663,
+      3.6457,
+      38.4163
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3995 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3995 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"65'-6 1/2\"\" (z 38.041; the Revit line was -4.1\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -7293,18 +8647,12 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "1004"
     },
     "b": {
-     "to": "beam",
-     "id": 3982,
-     "girder_top": 262.7083,
-     "girder_bot": 261.3874666666667,
-     "tf": 0.2788,
-     "bf": 0.2788,
-     "cope_top": 0.0773,
-     "cope_bot": 0.0773
+     "to": "beside",
+     "id": "1005"
     }
    }
   },
@@ -7312,12 +8660,12 @@
    "no": 3910,
    "shape": "16WF36",
    "a": [
-    25.5833,
-    38.3799
+    24.6666,
+    38.0413
    ],
    "b": [
-    44.7498,
-    38.3799
+    45.6665,
+    38.0413
    ],
    "top": 262.7083,
    "pl": {
@@ -7325,10 +8673,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3910) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_a": 0.9375,
+    "back_b": 0.9375,
+    "parts": [
+     [
+      25.6041,
+      37.6663,
+      44.729,
+      38.4163
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3910 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3910 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"65'-6 1/2\"\" (z 38.041; the Revit line was -4.1\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -7339,11 +8695,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "1006"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "1007"
     }
    }
@@ -7352,12 +8708,12 @@
    "no": 3920,
    "shape": "16WF36",
    "a": [
-    46.5832,
-    38.3799
+    45.6665,
+    38.0413
    ],
    "b": [
-    64.8332,
-    38.3799
+    65.7499,
+    38.0413
    ],
    "top": 262.7083,
    "pl": {
@@ -7365,10 +8721,18 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3920) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.0208,
-    "back_b": 0.0208
+    "back_a": 0.9375,
+    "back_b": 0.9375,
+    "parts": [
+     [
+      46.604,
+      37.6663,
+      64.8124,
+      38.4163
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 3920 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 3920 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"65'-6 1/2\"\" (z 38.041; the Revit line was -4.1\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -7379,11 +8743,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "1007"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "1008"
     }
    }
@@ -7406,7 +8770,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.75 x 0.5 (5-AB1 row 5353) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 44 studs on the plate (with the concrete)",
     "back_a": 0.38337,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -91.40378,
+      20.42171,
+      -90.67461,
+      39.60913
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5353 (14WF34, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7448,7 +8820,7 @@
     40.005
    ],
    "b": [
-    -91.0512,
+    -90.0199,
     40.005
    ],
    "top": 262.7083,
@@ -7458,7 +8830,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5259) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.37346
+    "back_b": 0.02081,
+    "parts": [
+     [
+      -102.43792,
+      39.63,
+      -90.04071,
+      40.38
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5259 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7475,14 +8855,8 @@
      "id": "418"
     },
     "b": {
-     "to": "beam",
-     "id": 5353,
-     "girder_top": 262.7083,
-     "girder_bot": 261.5416333333333,
-     "tf": 0.2693,
-     "bf": 0.2693,
-     "cope_top": 0.0794,
-     "cope_bot": 0.2336
+     "to": "col",
+     "id": "1000"
     }
    }
   },
@@ -7504,7 +8878,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5269) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 82 studs on the plate (with the concrete)",
     "back_a": 0.02081,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -89.96029,
+      39.60917,
+      -66.6876,
+      40.40084
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5269 (18WF60, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7544,7 +8926,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5285) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 30 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.02086
+    "back_b": 0.02086,
+    "parts": [
+     [
+      66.6874,
+      39.60917,
+      79.95854,
+      40.40084
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5285 (18WF55, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7584,7 +8974,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5156) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02086,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      80.04146,
+      39.63,
+      102.43792,
+      40.38
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5156 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7624,7 +9022,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4001) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -64.8126,
+      42.69267,
+      -46.6042,
+      43.48434
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4001 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7664,7 +9070,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4002) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -44.7292,
+      42.69267,
+      -25.6877,
+      43.48434
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4002 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7704,7 +9118,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4003) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.77083
+    "back_b": 0.77083,
+    "parts": [
+     [
+      -23.8127,
+      42.69267,
+      -5.18768,
+      43.48434
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4003 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7744,7 +9166,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4007) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 30 studs on the plate (with the concrete)",
     "back_a": 0.77083,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      -3.64592,
+      42.69267,
+      3.6457,
+      43.48434
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4007 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7784,7 +9214,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4004) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      5.5207,
+      42.69267,
+      23.7291,
+      43.48434
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4004 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7824,7 +9262,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4005) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      25.6041,
+      42.69267,
+      44.729,
+      43.48434
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4005 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7864,7 +9310,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 4006) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.9375,
-    "back_b": 0.9375
+    "back_b": 0.9375,
+    "parts": [
+     [
+      46.604,
+      42.69267,
+      64.8124,
+      43.48434
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 4006 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7904,7 +9358,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      49.65064,
+      -90.41451,
+      50.35897
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7950,7 +9412,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.75 x 0.5 (5-AB1 row 5157) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.4505,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      80.4709,
+      49.64022,
+      102.43792,
+      50.36939
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5157 (14WF30, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -7996,7 +9466,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      59.65084,
+      -90.41451,
+      60.35917
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8042,7 +9520,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.75 x 0.5 (5-AB1 row 5157) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.4505,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      80.4709,
+      59.64042,
+      102.43792,
+      60.36959
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5157 (14WF30, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8088,7 +9574,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5255) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      69.65064,
+      -90.41451,
+      70.35896
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5255 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8134,7 +9628,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.75 x 0.5 (5-AB1 row 5157) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.4505,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      80.4709,
+      69.64021,
+      102.43792,
+      70.36939
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5157 (14WF30, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8180,7 +9682,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5278) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -50.3728,
+      43.50521,
+      -49.6228,
+      71.94798
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5278 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8226,7 +9736,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5278) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -30.3728,
+      43.50521,
+      -29.6228,
+      71.94798
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5278 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8272,7 +9790,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5278) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -10.3727,
+      43.50521,
+      -9.6227,
+      71.94798
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5278 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8318,7 +9844,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5278) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      9.6273,
+      43.50521,
+      10.3773,
+      71.94798
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5278 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8364,7 +9898,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5278) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      29.6273,
+      43.50521,
+      30.3773,
+      71.94798
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5278 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8410,7 +9952,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5278) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      49.6273,
+      43.50521,
+      50.3773,
+      71.94798
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5278 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8456,7 +10006,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 10.75 x 0.5 (5-AB1 row 5287) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 64 studs on the plate (with the concrete)",
     "back_a": 0.37417,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      79.55429,
+      40.61468,
+      80.45011,
+      69.61933
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5287 (18WF70, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8502,7 +10060,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5274) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.365,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -90.39364,
+      40.60927,
+      -89.60196,
+      69.6298
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5274 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8548,7 +10114,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5276) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02082,
-    "back_b": 0.39933
+    "back_b": 0.39933,
+    "parts": [
+     [
+      -70.39364,
+      40.42163,
+      -69.60196,
+      71.94798
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5276 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8594,7 +10168,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5276) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.0208,
-    "back_b": 0.40042
+    "back_b": 0.40042,
+    "parts": [
+     [
+      69.60656,
+      40.42172,
+      70.39823,
+      71.9584
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5276 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8640,7 +10222,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5275) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.39933
+    "back_b": 0.39933,
+    "parts": [
+     [
+      -80.39344,
+      40.42163,
+      -79.60177,
+      72.17175
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5275 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8692,7 +10282,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5277) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -60.3726,
+      43.50521,
+      -59.6226,
+      72.17175
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5277 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8744,7 +10342,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5277) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -40.3725,
+      43.50521,
+      -39.6225,
+      72.17175
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5277 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8796,7 +10402,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5277) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -20.3725,
+      43.50521,
+      -19.6225,
+      72.17175
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5277 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8848,7 +10462,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5277) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -0.3725,
+      43.50521,
+      0.3775,
+      72.17175
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5277 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8900,7 +10522,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5277) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      19.6275,
+      43.50521,
+      20.3775,
+      72.17175
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5277 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -8952,7 +10582,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5277) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      39.6271,
+      43.50521,
+      40.3771,
+      72.17175
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5277 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9004,7 +10642,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5277) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
     "back_a": 0.40175,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      59.6271,
+      43.50521,
+      60.3771,
+      72.17175
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5277 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9056,7 +10702,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5281) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -89.95592,
+      72.19256,
+      -70.04957,
+      72.98423
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5281 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9096,7 +10750,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -69.95123,
+      72.19256,
+      -50.04947,
+      72.98423
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9136,7 +10798,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -49.95113,
+      72.19256,
+      -30.04937,
+      72.98423
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9176,7 +10846,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -29.95103,
+      72.19256,
+      -10.04927,
+      72.98423
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9216,7 +10894,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      -9.95093,
+      72.19256,
+      9.95073,
+      72.98423
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9256,7 +10942,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      10.04907,
+      72.19256,
+      29.95083,
+      72.98423
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9296,7 +10990,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02087
+    "back_b": 0.02087,
+    "parts": [
+     [
+      30.04917,
+      72.19256,
+      49.95093,
+      72.98423
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9336,7 +11038,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5282) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 60 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      50.04927,
+      72.19256,
+      69.95562,
+      72.98423
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5282 (18WF50, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9376,7 +11086,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5087) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.02083
+    "back_b": 0.02083,
+    "parts": [
+     [
+      70.04478,
+      72.2134,
+      79.95167,
+      72.9634
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5087 (16WF36, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9403,11 +11121,11 @@
    "shape": "12WF27",
    "a": [
     -102.4587,
-    80.005
+    79.833
    ],
    "b": [
     -90.0118,
-    80.005
+    79.833
    ],
    "top": 262.7083,
    "pl": {
@@ -9416,9 +11134,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5257) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      79.47884,
+      -90.41451,
+      80.18716
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 5257 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 5257 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"23'-9\"\" (z 79.833; the Revit line was -2.1\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -9462,7 +11188,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.75 x 0.5 (5-AB1 row 5155) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.45196,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      80.47096,
+      79.64041,
+      102.43792,
+      80.36959
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5155 (14WF30, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9495,11 +11229,11 @@
    "shape": "12WF27",
    "a": [
     -102.4587,
-    90.0048
+    90.1663
    ],
    "b": [
     -90.0118,
-    90.0048
+    90.1663
    ],
    "top": 262.7083,
    "pl": {
@@ -9508,9 +11242,17 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5253) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      89.81214,
+      -90.41451,
+      90.52047
+     ]
+    ]
    },
-   "src": "SA-4 rev 6 beam 5253 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
+   "src": "SA-4 rev 6 beam 5253 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4; SA-4 string \"13'-5\"\" (z 90.166; the Revit line was +1.9\" off it, moved)",
    "sched": {
     "type": 700,
     "fy": 36,
@@ -9554,7 +11296,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.75 x 0.5 (5-AB1 row 5157) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.45196,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      80.47096,
+      89.64021,
+      102.43792,
+      90.36939
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5157 (14WF30, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9600,7 +11350,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5253) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02078,
-    "back_b": 0.40271
+    "back_b": 0.40271,
+    "parts": [
+     [
+      -102.43792,
+      96.31754,
+      -90.41451,
+      97.02586
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5253 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9646,7 +11404,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5123) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.365,
-    "back_b": 0.02078
+    "back_b": 0.02078,
+    "parts": [
+     [
+      90.3774,
+      96.31754,
+      102.43792,
+      97.02586
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5123 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9692,7 +11458,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5251) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 22 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.365
+    "back_b": 0.365,
+    "parts": [
+     [
+      -97.01836,
+      97.0467,
+      -96.31003,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5251 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9738,7 +11512,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5271) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      -90.39364,
+      73.2084,
+      -89.60196,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5271 (18WF45, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9778,7 +11560,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5272) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -80.3726,
+      73.00505,
+      -79.6226,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5272 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4; the Revit labels it 16WF36, Book 5 16WF40 (Book 5 governs)",
    "sched": {
@@ -9824,7 +11614,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5273) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      -70.3728,
+      73.21882,
+      -69.6228,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5273 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9864,7 +11662,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5272) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -60.3726,
+      73.00505,
+      -59.6226,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5272 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9910,7 +11716,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5273) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      -50.3728,
+      73.21882,
+      -49.6228,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5273 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9950,7 +11764,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5284) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -40.3725,
+      73.00505,
+      -39.6225,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5284 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -9996,7 +11818,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5273) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      -30.3728,
+      73.21882,
+      -29.6228,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5273 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10036,7 +11866,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5272) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -20.3725,
+      73.00505,
+      -19.6225,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5272 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10082,7 +11920,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5273) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      -10.3727,
+      73.21882,
+      -9.6227,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5273 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10122,7 +11968,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5284) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      -0.3725,
+      73.00505,
+      0.3775,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5284 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10168,7 +12022,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5273) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      9.6273,
+      73.21882,
+      10.3773,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5273 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10208,7 +12070,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5272) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      19.6275,
+      73.00505,
+      20.3775,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5272 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10254,7 +12124,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5273) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      29.6273,
+      73.21882,
+      30.3773,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5273 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10294,7 +12172,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5284) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      39.6271,
+      73.00505,
+      40.3771,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5284 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10340,7 +12226,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5273) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      49.6273,
+      73.21882,
+      50.3773,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5273 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10380,7 +12274,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5272) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.40175
+    "back_b": 0.40175,
+    "parts": [
+     [
+      59.6271,
+      73.00505,
+      60.3771,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5272 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10426,7 +12328,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 5273) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.0208
+    "back_b": 0.0208,
+    "parts": [
+     [
+      69.6274,
+      73.2084,
+      70.3774,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5273 (16WF40, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10466,7 +12376,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 10.75 x 0.5 (5-AB1 row 5283) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.02082
+    "back_b": 0.02082,
+    "parts": [
+     [
+      79.55429,
+      73.21882,
+      80.45011,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5283 (18WF64, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10506,7 +12424,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5114) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 36 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.37417
+    "back_b": 0.37417,
+    "parts": [
+     [
+      89.64823,
+      90.39027,
+      90.35656,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5114 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10552,7 +12478,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 8.5 x 0.5 (5-AB1 row 5251) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 22 studs on the plate (with the concrete)",
     "back_a": 0.02083,
-    "back_b": 0.365
+    "back_b": 0.365,
+    "parts": [
+     [
+      96.31464,
+      97.0467,
+      97.02296,
+      102.43767
+     ]
+    ]
    },
    "src": "SA-4 rev 6 beam 5251 (12WF27, -15\" note 1); plan position: the user's Revit S-A-4",
    "sched": {
@@ -10585,11 +12519,11 @@
    "shape": "30WF108",
    "a": [
     -23.542,
-    -24.0923
+    -23.556
    ],
    "b": [
     -23.542,
-    -38.3753
+    -38.0295
    ],
    "top": 264.3333,
    "pl": null,
@@ -10614,8 +12548,14 @@
      "cope_bot": 0.0
     },
     "b": {
-     "to": "col",
-     "id": "503"
+     "to": "beam",
+     "id": 3926,
+     "girder_top": 262.75,
+     "girder_bot": 261.4291666666667,
+     "tf": 0.2788,
+     "bf": 0.0,
+     "cope_top": 1.6606,
+     "cope_bot": 0.0
     }
    }
   },
@@ -10628,7 +12568,7 @@
    ],
    "b": [
     -4.8753,
-    -38.3753
+    -38.0295
    ],
    "top": 264.3333,
    "pl": null,
@@ -10647,8 +12587,14 @@
      "id": "604"
     },
     "b": {
-     "to": "col",
-     "id": "504"
+     "to": "beam",
+     "id": 3926,
+     "girder_top": 262.75,
+     "girder_bot": 261.4291666666667,
+     "tf": 0.2788,
+     "bf": 0.0,
+     "cope_top": 1.6606,
+     "cope_bot": 0.0
     }
    }
   },
@@ -10702,7 +12648,7 @@
    "shape": "30WF108",
    "a": [
     -23.542,
-    38.375
+    38.0288
    ],
    "b": [
     -23.542,
@@ -10721,8 +12667,14 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "1003"
+     "to": "beam",
+     "id": 3926,
+     "girder_top": 262.75,
+     "girder_bot": 261.4291666666667,
+     "tf": 0.2788,
+     "bf": 0.0,
+     "cope_top": 1.6606,
+     "cope_bot": 0.0
     },
     "b": {
      "to": "beside",
@@ -10734,11 +12686,11 @@
    "no": 3981,
    "shape": "30WF108",
    "a": [
-    -4.417,
-    38.5
+    -4.8753,
+    38.0288
    ],
    "b": [
-    -4.417,
+    -4.8753,
     27.0834
    ],
    "top": 264.3333,
@@ -10754,8 +12706,14 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "1004"
+     "to": "beam",
+     "id": 3926,
+     "girder_top": 262.75,
+     "girder_bot": 261.4291666666667,
+     "tf": 0.2788,
+     "bf": 0.0,
+     "cope_top": 1.6606,
+     "cope_bot": 0.0
     },
     "b": {
      "to": "col",
@@ -10771,7 +12729,7 @@
     30.8747
    ],
    "b": [
-    -4.4398,
+    -4.8981,
     30.8747
    ],
    "top": 264.3333,
@@ -10813,7 +12771,7 @@
    "shape": "24WF68",
    "a": [
     23.5413,
-    38.3592
+    38.0205
    ],
    "b": [
     23.5413,
@@ -10851,16 +12809,16 @@
    "no": 3911,
    "shape": "BU16x6",
    "a": [
-    5.4999,
-    38.38
+    4.5832,
+    38.0413
    ],
    "b": [
-    23.7499,
-    38.38
+    24.6666,
+    38.0413
    ],
    "top": 262.75,
    "pl": null,
-   "src": "SA-4 rev 6 (not in the user's Revit: \"ADD 30WF108 BEAMS / ADD OTHER BEAM TYPES\"): 16 x 6 BU (\"16X6 I\") 3911, 1005 to 1006, on the 16WF36s' line (the Revit's 3910 / 3925 at z 38.38)",
+   "src": "SA-4 rev 6 (not in the user's Revit: \"ADD 30WF108 BEAMS / ADD OTHER BEAM TYPES\"): 16 x 6 BU (\"16X6 I\") 3911, 1005 to 1006, on the 16WF36s' line \"65'-6 1/2\"\"",
    "sched": {
     "type": 300,
     "fy": 36,
@@ -10871,11 +12829,11 @@
    },
    "ends": {
     "a": {
-     "to": "col",
+     "to": "beside",
      "id": "1005"
     },
     "b": {
-     "to": "col",
+     "to": "beside",
      "id": "1006"
     }
    }
@@ -10885,11 +12843,11 @@
    "shape": "BU18x4",
    "a": [
     14.083,
-    38.3592
+    38.0205
    ],
    "b": [
     14.083,
-    24.1031
+    23.5562
    ],
    "top": 262.75,
    "pl": null,
@@ -10984,7 +12942,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 6 x 0.375 (5-AB1 row 5161) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 15 studs on the plate (with the concrete)",
     "back_a": 0.38304,
-    "back_b": 0.38304
+    "back_b": 0.38304,
+    "parts": [
+     [
+      20.39834,
+      -98.0837,
+      29.60646,
+      -97.5837
+     ]
+    ]
    },
    "src": "SA-4 rev 6 (not in the user's Revit: \"ADD 30WF108 BEAMS / ADD OTHER BEAM TYPES\"): \"201'-5\"\", 12B16.5 5161 between 5262 (x 20) and 5263 (x 30)",
    "sched": {
@@ -11036,7 +13002,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 6 x 0.375 (5-AB1 row 5161) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 15 studs on the plate (with the concrete)",
     "back_a": 0.38304,
-    "back_b": 0.38304
+    "back_b": 0.38304,
+    "parts": [
+     [
+      60.39794,
+      -97.917,
+      69.60656,
+      -97.417
+     ]
+    ]
    },
    "src": "SA-4 rev 6 (not in the user's Revit: \"ADD 30WF108 BEAMS / ADD OTHER BEAM TYPES\"): \"201'-3\"\", 12B16.5 5161 between 5262 (x 60) and 5263 (x 70), over the \"39'-10\"\" hanger",
    "sched": {
@@ -11088,7 +13062,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 6 x 0.375 (5-AB1 row 5161) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 15 studs on the plate (with the concrete)",
     "back_a": 0.38304,
-    "back_b": 0.38304
+    "back_b": 0.38304,
+    "parts": [
+     [
+      70.39824,
+      -94.0003,
+      78.93976,
+      -93.5003
+     ]
+    ]
    },
    "src": "SA-4 rev 6 (not in the user's Revit: \"ADD 30WF108 BEAMS / ADD OTHER BEAM TYPES\"): \"197'-4\"\", 12B16.5 5161 from 5263 (x 70) to 5160, over the \"32'-8\"\" hanger",
    "sched": {
@@ -11140,7 +13122,15 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 6 x 0.375 (5-AB1 row 5161) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 15 studs on the plate (with the concrete)",
     "back_a": 0.38304,
-    "back_b": 0.40042
+    "back_b": 0.40042,
+    "parts": [
+     [
+      79.73144,
+      -94.0003,
+      89.75228,
+      -93.5003
+     ]
+    ]
    },
    "src": "SA-4 rev 6 (not in the user's Revit: \"ADD 30WF108 BEAMS / ADD OTHER BEAM TYPES\"): \"197'-4\"\", 12B16.5 5161 from 5160 to 5168, the \"13'-5\"\" hanger under 5168",
    "sched": {

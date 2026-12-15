@@ -1,0 +1,102 @@
+# SA-4 strings: member index (b4_framing.json, v2.2.17) | no | axis | string | note
+88/153 | 3999 | x | 155'-3" | c4_00, dot on the north 3999 line (12WF27)
+- | 3912/502 | x | 149'-3" | c4_00, dot east of 502's line
+60 | 4002 | z | 146'-5 1/2" "to face"? | c4_00 rotated, between 3925 line and 4002 line: needs zoom
+240 | 3915 | x | 127'-1 1/2" | c4_01
+- | col 503 | x | 128'-3" | c4_01 (= 503's centre -24.667)
+63 | 4004 | z | 146'-8" | c4_02 rotated, dot on 4004 at x~9  (= -43.083; built -43.079 ok)
+77 | 3927 | z | 141'-7 1/2" | c4_02 rotated, arrow on 3927 (= -38.042; built -38.37: OFF 4")
+81? | 3972 | x | 99'-2" | c4_02 (= 4.417; built 4.419 ok)
+- | col 504 | x | 108'-2" | c4_02 (= -4.583, 504's centre)
+241 | 3922 | x | 108'-5 1/2" | c4_02 (= -4.875 ok)
+80? | 4010 | x | 78'-10" | c4_03 (= 24.75; built 24.752 ok)
+? | ? | x | 149'-9" | c4_10, dot at (-45.9,-22.0) under 602, on a short line down to the 16WF40 at z -20 (3952 / 5365?): CHECK
+104? | 3953 | z | 129'-2" | c4_10 rotated, dot on 3953 at x -31.7 (= -25.583 ok)
+- | col 603 | x | 128'-9" | c4_11 (= -25.167, 603's centre)
+95 | 3954 | z | 127'-1 1/2" | c4_11 rotated, arrow on 3954 at x~-10.8 (= -23.542; built -24.078: OFF 6.4")
+- | col 605 | x | 99'-4" | c4_12 (= 4.25)
+- | col 604 | x | 107'-10" | c4_12 (= -4.25)
+98 | 3936 | x | 100'-4 1/2" | c4_12, dot on 3936 at z~-11.5 (= 3.208; built 3.669: OFF 5.5")
+107 | 3937 | x | 89'-8 1/2" | c4_12, dot on 3937 (= 13.875; built 13.711: OFF 2")
+92 | 3955 | z | 129'-2" | c4_12 rotated (= -25.583 ok)
+- | col 606 | x | 78'-5" | c4_13 (= 25.167)
+- | col 702? | x | 143'-11" | c4_20 top (= -40.33)
+110? | 3959 | z | 108'-8 1/2"? | c4_20 rotated, dot on 3959 by 702 (= -5.125): zoom to confirm
+- | col 702 | z | 108'-8" | c4_20 (= -5.083, 702's centre) [replaces the 3959 guess above]
+- | col 703 | z | 108'-6" | c4_21 (= -4.917, 703's centre)
+106 | 3933 | x | 117'-6 1/2" | c4_21 top (= -13.958; built -13.956 ok)
+119 | 3942 | x | 117'-6 1/2" | c4_21 (= -13.958 ok)
+115 | 3947 | z | 107'-5 1/2" | c4_21 rotated, on 3947 (= -3.875; built -3.912: 0.45")
+- | ? | x | 108'-2" | c4_21 top right (= -4.583): 704's line? (704 x -4.5418): CHECK
+- | col 705 | x | 99'-2" | c4_22/z3, dot on the dashed centre line above 705 (= 4.417)  [3936 itself: 100'-4 1/2" = 3.208 confirmed on z3]
+- | col 704 | x | 108'-1 1/2" | z4 (= -4.542)
+118 | 3943 | x | 106'-10" | z4, dot on 3943 (= -3.25; built -2.956: OFF 3.5")
+116 | 3948 | z | 107'-6 1/2"? | z4 rotated, dot on 3948 (= -3.958; built -3.662: OFF 3.6"): confirm
+113 | 3949 | z | 108'-4" | z4 rotated (= -4.75 ok)
+124 | 3998 | z | 101'-8" | z4 rotated, dot on 3998 (= 1.917; built 1.089: OFF 10"; the scan's line agrees with the string)
+114 | 3990 | x | 77'-8 1/2" | c4_23, dot on 3990 (= 25.875; built 22.336: OFF 3'-6 1/2"; the scan draws it at ~25.4)
+- | col 707 | z | 108'-8" | c4_23 (= -5.083)
+- | col 707 | x | 63'-3" | c4_23 top (= 40.333)
+- | col 802 | z | 98'-0 1/2" | c4_30 (= 5.542)
+134 | 3965 | x | 117'-7" | c4_31 (= -14.0 ok)
+- | col 903 | x | 128'-3" | c4_31 (= -24.667)
+146 | 3991 | z | 80'-0 1/2" | z5 rotated, dot on 3991 (= 23.542; built 24.088: OFF 6.5")
+147 | 3992 | z | 80'-0 1/2" | z5 rotated, dot on 3992 (= 23.542; built 24.088: OFF 6.5")
+- | col 904 | x | 107'-10" | z5 (= -4.25)
+- | col 905 | x | 99'-4" | z5 (= 4.25)
+248 | 3983 | x | 89'-6" | z5 (= 14.083 ok)
+136,137 | 3950, 3951 | z | 96'-2 1/2" | z6 rotated, dot on 3951 at x~11.8 (= 7.375; built 8.547: OFF 1'-2"; the scan's line is at ~7.6)
+140 | 3974 | z | 92'-5 1/2" | z6 rotated, dot on 3974 at x~20 (= 11.125; built 11.713: OFF 7")
+- | col 804 | z | 97'-11" | z6 (= 5.667)
+155 | 3979 | x | 149'-6" | c4_40, dot on 3979 mid (= -45.917; built -45.901 ok); with 149'-4" (z~28.5) and 149'-3" (z~37.8, = 1002's centre) on the same line: CHECK zoom
+153 | 3999 (south) | x | 155'-3" | c4_40 (= -51.667; built -51.901: OFF 2.8")
+88 | 3999 (north) | x | 155'-3" | c4_00 (= -51.667; built -51.331: OFF 4")
+- | 3913 | z | 78'-0 1/2" | c4_40 rotated (= 25.542; built 25.588: 0.5")
+163 | 3925 (south) | z | 65'-6 1/2" | c4_40 rotated, dot on 3925 (= 38.042; built 38.38: OFF 4")
+244 | 3981 | x | 108'-5 1/2" | z7, dot on 3981 (= -4.875; built -4.417 from my "108'-0"" reading: OFF 5.5"; 108'-0" is 1004's centre -4.417)
+- | col 1004 | x | 108'-0" | z7 (= -4.417)
+- | col 905 | z | 78'-7" | z7 (= 25.0)
+243 | 3985 | x | 127'-1 1/2" | c4_41 ok
+245 | 3977 | z | 72'-8 1/2" | c4_41 ok
+- | col 1003 | x | 128'-4" CL col | c4_41 (= -24.75)
+154 | 3982 | x | 100'-4 1/2" | c4_42, dot on 3982 (= 3.208; built 3.502: OFF 3.5")
+- | col 1005 | x | 99'-0" | c4_42 (= 4.583)
+- | ? | x | 99'-4" | c4_42 (= 4.25, 905's centre line below 905)
+160 | 3989 | z | 71'-4" | c4_42 rotated, dot on 3989 (= 32.25; built 34.088: OFF 1'-10")
+249 | 3988 | z | 72'-8 1/2" | c4_42 ok
+247 | 3911 | z | (no string; drawn on the 16WF36 row line: 65'-6 1/2" = 38.042) | c4_42
+- | col 906 | x | 79'-5" | c4_43 (= 24.167)
+246 | 3984 | x | 80'-0 1/2" | c4_43 ok
+- | col 1006 | x | 78'-11" | c4_43 (= 24.667)
+151 | 3993 | z | 78'-0" | c4_43 rotated (= 25.583 ok)
+166 | 3910 | z | 65'-6 1/2" | c4_43 rotated (= 38.042; built 38.38: OFF 4")
+- | 4010 | x | 57'-11" | e4_0 (= 45.667 ok)
+- | 4022 | x | 37'-6" | e4_0 (= 66.083 ok)
+- | col 508 | x | 37'-10" CL col | e4_0 (= 65.75)
+- | X-X | x | 40'-6" | e4_0 (section X-X mark by 508)
+- | col 607 | x | 57'-5" | e4_1 (= 46.167)
+- | 4021 | x | 37'-6" | e4_1 (= 66.083 ok)
+- | col 708 | x | 37'-6 1/2" CL col | e4_1 (= 66.042)
+- | col 807 | z | 98'-0 1/2" | e4_2 (= 5.542)
+- | col 907 | x | 58'-5" | e4_3 (= 45.167)
+161 | 4011 | x | 58'-2" | e4_3 (= 45.417; built 45.336: 1"): dot side unclear
+- | col 1007 | x | 57'-11" | e4_3 (= 45.667)
+- | 4019 | x | 37'-6" | e4_3 ok
+- | col 908 | z | 77'-8 1/2" | e4_3 (= 25.875)
+- | col face row 1000 | z | 60'-10 1/2" Col. face | s4a rotated (= 42.708, the 1000 row's south faces)
+- | col face row 500 | z | 146'-5 1/2"(or 3 1/2") Col. face | c4_00 rotated (north faces at -42.708 = 146'-3 1/2"): reading likely 146'-3 1/2"
+175 | 4003 (south) | z | 60'-6" | s4a rotated (= 43.083 ok)
+- | 20-A-2 post | x | 120'-2" | s4a (= -16.583; B5 built at 120'-1" from 20-A-2 = -16.5): NOTE
+- | col 501 | x | 169'-4" | w4_0 (= -65.75)
+- | col 601 | x | 169'-8" | w4_0 (= -66.083)
+- | 4016 / col 701 | x | 169'-8", 169'-7 1/2" CL col | w4_1 (= -66.083 / -66.042)
+- | 4013 / col 901 / col 1001 | x | 169'-8", 164'-4"(=169'-4"?) | w4_3 (= -66.083 / -65.75)
+- | col 901 | z | 77'-8 1/2" | w4_3 (= 25.875)
+216 | 5257 (SW) | z | 23'-9" | k4_sw rotated (= 79.833; built 80.0 on 406's line: OFF 2"; the scan draws it north of the column line)
+215 | 5253 (SW) | z | 13'-5" | k4_sw rotated (= 90.167; built 90.0 on 403's line: OFF 2")
+19 | 5168 | x | 13'-5" | k4_ne (= 90.167 ok)
+18 | 5160 | x | 24'-3" | k4_ne (= 79.333 ok)
+251-253 | 5161 | x/z | 39'-10", 32'-8", 201'-3", 197'-4" (x2) | k4_ne ok as built
+117 | 3945 | x | 88'-7" | z8, dot on 3945's drawn line (= 15.0; built 14.419 on 706/805's line: OFF 7")
+116 | 3948 | z | 107'-3" (not 107'-6 1/2") | z9r (= -3.667, built -3.662 ok)
+# SA-4 summary of position changes: see b4 change list in positions table

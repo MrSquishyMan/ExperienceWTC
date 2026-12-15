@@ -17,7 +17,7 @@ interface End { to: string; id?: string | number; tf?: number; bf?: number; cope
 interface Member { no: number | null; shape: string; a: [number, number]; b: [number, number]; top: number; src: string;
   sched: { shape: string; type: number; fy: number; left: string; right: string; remark: string } | null; ends: Record<string, End>;
   /** Book 5 type 700 (5-AB2-24): PL 1 on the top flange, w / t (ft), its top (El), held back from each end where it butts a girder's plate */
-  pl?: { w: number; t: number; top: number; src: string; back_a?: number; back_b?: number } | null }
+  pl?: { w: number; t: number; top: number; src: string; back_a?: number; back_b?: number; parts?: [number, number, number, number][] } | null }
 interface Post { x: number; z: number; pipe: number; base: string; cap: { t: number; w: number; src: string }; top: number; carries: number[]; src: string }
 interface Level { level: string; shapes: Record<string, { d: number; bf: number; tf: number; tw: number }>; members: Member[]; posts: Post[];
   channel?: { shape: string; top: number; d: number; bf: number; tf: number; tw: number; gap: number; src: string };
@@ -101,7 +101,13 @@ export function buildFraming(w: World, which: 'B5' | 'B4' = 'B5'): { notes: stri
       const P = m.pl, ax = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? 0 : 2, sg = Math.sign((ax ? b[2] - a[2] : b[0] - a[0]));
       const t0 = (ax ? a[2] : a[0]) + sg * (P.back_a ?? 0), t1 = (ax ? b[2] : b[0]) - sg * (P.back_b ?? 0), lat = ax ? a[0] : a[2];
       const [lo, hi] = [Math.min(t0, t1), Math.max(t0, t1)];
-      if (ax) box(w, lat - P.w / 2, P.top - P.t, lo, lat + P.w / 2, P.top, hi, MAT, `${m.src}; ${P.src}`, `str:${lv}:beam:${m.no ?? 'x'}:pl1`);
+      // the notched pieces (cut round a column the plate passes), clipped to the beam's ends as pulled off a brace's plate above
+      if (P.parts) for (const q of P.parts) {
+        const r = [...q]; const i0 = ax ? 1 : 0, i1 = ax ? 3 : 2;
+        r[i0] = Math.max(r[i0], lo); r[i1] = Math.min(r[i1], hi);
+        if (r[i1] - r[i0] > 1e-4) box(w, r[0], P.top - P.t, r[1], r[2], P.top, r[3], MAT, `${m.src}; ${P.src}`, `str:${lv}:beam:${m.no ?? 'x'}:pl1`);
+      }
+      else if (ax) box(w, lat - P.w / 2, P.top - P.t, lo, lat + P.w / 2, P.top, hi, MAT, `${m.src}; ${P.src}`, `str:${lv}:beam:${m.no ?? 'x'}:pl1`);
       else box(w, lo, P.top - P.t, lat - P.w / 2, hi, P.top, lat + P.w / 2, MAT, `${m.src}; ${P.src}`, `str:${lv}:beam:${m.no ?? 'x'}:pl1`);
     }
   }
