@@ -537,7 +537,7 @@ def hit(m, end, cols_only=False, side_gap=0.21):
     ax = axis(m); p = m[end]; q = m['b' if end == 'a' else 'a']
     sgn = 1 if p[ax] > q[ax] else -1
     S = sh(m['shape']); lat = p[1 - ax]; bot = m['top'] - S['d']
-    best = None; weak = []
+    best = None; weak = []; last = []
     for c in COLS:
         r = box(c)
         lo, hi = r[1 - ax], r[3 - ax]
@@ -564,6 +564,14 @@ def hit(m, end, cols_only=False, side_gap=0.21):
             if -1.5 < t < REACH and (best is None or t < best[0]): best = (t, 'under', g)
             continue
         if g['top'] - G['d'] > m['top'] + 1e-3 or g['top'] < bot - 1e-3: continue   # no common depth: not a girder to this end
+        gend = [g[k] for k in ('a', 'b') if abs(g[k][1 - ax] - lat) < 0.6]
+        near_col = lambda q: any(box(c)[0] - 0.75 < q[0] < box(c)[2] + 0.75 and box(c)[1] - 0.75 < q[1] < box(c)[3] + 0.75 for c in COLS)
+        if gend and not near_col(gend[0]):
+            # it ends on this line itself (the 12WF27s from the wall columns end on the 18WF45s at x +-90, v2.2.19, the user): it frames
+            # into this beam, not the reverse; taken only if nothing else is met
+            t = (gl - sgn * G['tw'] / 2 - p[ax]) * sgn
+            if -1.5 < t < REACH: last.append((t, 'beam', g))
+            continue
         t = (gl - sgn * G['tw'] / 2 - p[ax]) * sgn
         if lat < lo - 0.01 or lat > hi + 0.01:
             # past the girder's drawn end (a line stops short of what it meets): only if no column face lies just beyond it
@@ -572,6 +580,7 @@ def hit(m, end, cols_only=False, side_gap=0.21):
         if -1.5 < t < REACH and (best is None or t < best[0]): best = (t, 'beam', g)
     for w in weak:
         if best is None or (w[0] < best[0] and not (best[1] == 'col' and best[0] - w[0] < 0.25)): best = w
+    if best is None and last: best = min(last, key=lambda w: w[0])
     return best
 
 # ---------------------------------------------------------------- resolve the ends: carried to the column face or the girder's web (as B5)

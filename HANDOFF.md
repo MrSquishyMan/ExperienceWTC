@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.18 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.19, B4's connections (round 2 of 3) (§7)
+**Last version:** v2.2.19 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.20, B4's connections (round 2 of 3) (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -949,8 +949,8 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
    19-A-900 (3990's end supports), type 700's PL 1 bolts (3/4" A325, 1.75 x the studs, 5-AB2-24), the hangers' top bolts (detail 551)
    under 5161 / 5168; 3984 and 3911 at 1006 (both 719A); **3. the concrete** (v2.2.19): SCA-3 / SCA-4, Book 8, 15" slab unless noted,
    the studs on the plates.  Then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
-   **ASKED (v2.2.18):** the skewed beams (a different string at each end; docs/readings/b4_b5_strings.md), column 706's "89'-0 1/2"",
-   the 20-A-2 post's "120'-2"".  **ASKED (v2.2.17):** "(+4)" by the heavy core members (built El 264.333, 4" over the floor line); the NE stair's west hanger
+   **Next (the user, v2.2.19):** go over every beam connection, B4 and B5, from the measurements and strings (Book 6 details, the
+   sheets), not from where the lines happen to end: "some are just hanging off columns or beams".  **ASKED (v2.2.17):** "(+4)" by the heavy core members (built El 264.333, 4" over the floor line); the NE stair's west hanger
    (SA-4: z -97.67, SA-3: z -95.9); 3916 at "284'-0"" on 19-AB-912; the readings left with a doubt (b4_framing.md).
 3. **Open:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our reading in
    v2.2.6 (the user didn't know; docs/readings/b5_framing.md "Settled by our own reading"): change them if a photo or sheet says otherwise.
@@ -1156,3 +1156,7 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   B4: 33 lines moved to their strings (3990 3'-6 1/2", 3989 1'-10", 3950 / 3951 1'-2", 3998 10", 3974 / 3945 7", 3954 / 3991 / 3992
   6 1/2", 3936 / 3981 5 1/2", the 16WF36 rows by the 500 / 1000 columns 4", ...); the joints follow (verticals onto the rows, rows
   beside the columns, plates notched round them).  B5: all strings agree but the north 5919 (1"), moved with its casing.  Offline 19 / 19.
+- **v2.2.19 (2026-12-15), the user's review of v2.2.18:** the four corner joints at 1100 / 1109 / 1200 / 1209: the girders from the
+  core (5264 x2, 5274, 5287) ran to the perimeter beam teeing in 2'-7" short of the column instead of to the column; now to the
+  column, the perimeter beam into the girder's web (RULES 112).  The "two strings" beams settled (one is a column's centre-line
+  string; the Revit place kept), the 20-A-2 post per its drawing book.  Offline 19 / 19.

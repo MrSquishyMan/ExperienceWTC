@@ -3598,7 +3598,7 @@
    ],
    "b": [
     90.0024,
-    -69.9849
+    -71.9795
    ],
    "top": 262.7083,
    "pl": {
@@ -3607,11 +3607,11 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5264) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.365,
+    "back_b": 0.0208,
     "parts": [
      [
       89.60656,
-      -69.6199,
+      -71.9587,
       90.39823,
       -40.60937
      ]
@@ -3632,14 +3632,8 @@
      "id": "509"
     },
     "b": {
-     "to": "beam",
-     "id": 5189,
-     "girder_top": 262.7083,
-     "girder_bot": 261.71163333333334,
-     "tf": 0.2608,
-     "bf": 0.2608,
-     "cope_top": 0.075,
-     "cope_bot": 0.5667
+     "to": "col",
+     "id": "1109"
     }
    }
   },
@@ -3652,7 +3646,7 @@
    ],
    "b": [
     -89.9978,
-    -69.9849
+    -71.9899
    ],
    "top": 262.7083,
    "pl": {
@@ -3661,11 +3655,11 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5264) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.02087,
-    "back_b": 0.365,
+    "back_b": 0.02078,
     "parts": [
      [
       -90.39364,
-      -69.6199,
+      -71.96912,
       -89.60196,
       -40.60437
      ]
@@ -3686,14 +3680,8 @@
      "id": "500"
     },
     "b": {
-     "to": "beam",
-     "id": 5255,
-     "girder_top": 262.7083,
-     "girder_bot": 261.71163333333334,
-     "tf": 0.2608,
-     "bf": 0.2608,
-     "cope_top": 0.075,
-     "cope_bot": 0.5667
+     "to": "col",
+     "id": "1100"
     }
    }
   },
@@ -9993,7 +9981,7 @@
    "shape": "18WF70",
    "a": [
     80.0022,
-    69.9935
+    71.9688
    ],
    "b": [
     80.0022,
@@ -10005,14 +9993,14 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 10.75 x 0.5 (5-AB1 row 5287) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 64 studs on the plate (with the concrete)",
-    "back_a": 0.37417,
+    "back_a": 0.02082,
     "back_b": 0.02078,
     "parts": [
      [
       79.55429,
       40.61468,
       80.45011,
-      69.61933
+      71.94798
      ]
     ]
    },
@@ -10027,14 +10015,8 @@
    },
    "ends": {
     "a": {
-     "to": "beam",
-     "id": 5157,
-     "girder_top": 262.7083,
-     "girder_bot": 261.5549666666667,
-     "tf": 0.2692,
-     "bf": 0.2692,
-     "cope_top": 0.0737,
-     "cope_bot": 0.4204
+     "to": "col",
+     "id": "1209"
     },
     "b": {
      "to": "col",
@@ -10047,7 +10029,7 @@
    "shape": "18WF45",
    "a": [
     -89.9978,
-    69.9948
+    71.9792
    ],
    "b": [
     -89.9978,
@@ -10059,14 +10041,14 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 5274) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
-    "back_a": 0.365,
+    "back_a": 0.0208,
     "back_b": 0.02087,
     "parts": [
      [
       -90.39364,
       40.60927,
       -89.60196,
-      69.6298
+      71.9584
      ]
     ]
    },
@@ -10081,14 +10063,8 @@
    },
    "ends": {
     "a": {
-     "to": "beam",
-     "id": 5255,
-     "girder_top": 262.7083,
-     "girder_bot": 261.71163333333334,
-     "tf": 0.2608,
-     "bf": 0.2608,
-     "cope_top": 0.075,
-     "cope_bot": 0.5667
+     "to": "col",
+     "id": "1200"
     },
     "b": {
      "to": "col",

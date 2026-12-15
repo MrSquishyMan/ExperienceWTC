@@ -373,3 +373,7 @@ Tags:
     each beam is placed from the ordinate string the sheet gives it (from the east / south reference lines), read beam by beam and
     logged; a line with no string of its own lies on a column line whose string or schedule fixes it.  A Revit line, the scan's drawn
     place or a registration is never the source of a position, only a guide to which line a string belongs to.
+112. **A girder is not framed into a beam that ends on it** (v2.2.19, the user's screenshot at 1100 / 1109 / 1200 / 1209): where a
+    beam from a perimeter column ends on a girder's line away from any column, it frames into the girder; the girder runs on to its
+    own support.  A beam end left hanging on a column side or in the air is never accepted: every end is checked against its sheet
+    and its Book 5 / Book 6 support.

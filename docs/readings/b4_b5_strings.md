@@ -48,13 +48,15 @@ v2.2.5) except **5919 (north)**: "146'-1 1/2"" (z -42.542, the same as 5883 besi
 and the bay slabs by it regenerated.  5895 / 5896 are drawn about 2 ft north of their "92'-2"" string on the scan: the string is
 right and is what was built.
 
-## For the user (ASKED)
+## Settled with the user (v2.2.19)
 
-1. **Beams with a string at each end that differ (slightly skewed lines)**: between two columns whose centres differ, SA-3 / SA-4 give
-   the beam a string at each end: 5835 (149'-4" / 149'-3"; 79'-5" / 78'-11"), 5839 (128'-3" / 128'-4"; 99'-4" / 99'-0"), 5923
-   (58'-5" / 57'-11"), 5925 (37'-6" / 37'-10"), 5834 (169'-4" / 169'-8"), 3979 on SA-4 (149'-4" / 149'-6" / 149'-3").  They run up to
-   6" out of square over 12 - 15 ft.  Built straight on one string (the beams and their connections are square to the plan today);
-   to build them skewed is a change to the framing, the connections and the concrete: asked.
-2. **Column 706**: both sheets dimension its centre line "89'-0 1/2"" (x 14.542); `columns.json` has 14.416 (89'-2").  Columns not
-   moved.
-3. **The 20-A-2 post**: SA-4 dimensions it "120'-2"" (x -16.583); 20-A-2 (built) says 120'-1".
+1. **No beam has two strings.** Where a beam between two columns seemed to carry one at each end (5835, 5839, 5923, 5925, 5834 on
+   SA-3; 3979 on SA-4), those are the columns' own centre-line strings (a column's string need not be its centre in our data); a
+   beam's string touches the beam itself.  Those beams keep the user's Revit place (unchanged); 3979 keeps "149'-6"" on its line.
+2. Column 706's "89'-0 1/2"": a column string, columns not moved.
+3. The 20-A-2 post: the drawing book (20-A-2, "120'-1"") governs; the post was moved after SA-4 was drawn.
+4. **The four corner joints (1100, 1109, 1200, 1209; the user's screenshot):** the 18WF45 / 18WF70 girders from the core toward the
+   corner columns (5264 x2, 5274, 5287) stopped on the 12WF27 / 14WF30 that comes in from the perimeter column 2'-7" short of the
+   column, a beam end in the air.  The girder runs on to its column (Book 5: 5264 / 5274 right support 732 / 728 at the column) and
+   the perimeter beam frames into the girder's web.  Rule: a line does not frame into a beam that itself ends on that line away
+   from a column (RULES 112).
