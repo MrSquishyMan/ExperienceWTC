@@ -353,3 +353,11 @@ Tags:
 105. **Light-engine changes are proven in the site, then on the user's GPU** (v2.2.12): the lab on SwiftShader shows only that the
     kernels agree. Render the site's views at the same sweep counts before and after (the first sweep as well as a settled one),
     show them, and ask the user for the benchmark (B) before calling a change to how light fills in an improvement.
+106. **Encasing never moves or lengthens the steel** (v2.2.15, the user): a casing runs 2" (its cover) past its steel's end and no
+    further; where that end lands on another beam's casing strip it stops flush with that strip's far face. A shallower casing meeting
+    a deeper one whose soffit is higher runs on under it to that soffit (no steel left bare). Check with a bare-steel audit.
+107. **A slab edge over a wall runs straight across the columns' fronts** (v2.2.15, the user): where an edge passes a column's face,
+    the slab and its edge casing are filled out in front of the column to the straight edge (it was cast on the wall below), never
+    notched round it.
+108. **Stairs are built as fabricated** (v2.2.15, the user's reference photo): stringers, grating treads with nosings, handrails both
+    sides, the clips, bolts and anchors that hold them; iron stairs painted safety yellow; a stair climbs square to the face it rises to.

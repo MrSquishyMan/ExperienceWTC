@@ -36,6 +36,30 @@ def casing(m):
     s = SH[m['shape']]
     return max((s['bf'] + 4) * IN, MINW), m['top'] - s['d'] * IN - COVER
 
+# a casing's ends (v2.2.15, the user: "encased beams ... extending past where they originally did"): 2" past the steel's end (the
+# cover), never w/2 as v2.2.13 / 14 ran them; and where the end lands on another beam's casing strip (5914 / 5915 on the 14WF30
+# line), flush with that strip's far face, not past it
+def _band(m):
+    w, _ = casing(m)
+    (ax_, az_), (bx_, bz_) = m['a'], m['b']
+    hz = abs(bx_ - ax_) > abs(bz_ - az_)
+    return hz, (az_ if hz else ax_), w, sorted((ax_, bx_)) if hz else sorted((az_, bz_))
+SPAN = []
+for m in ms:
+    hz, ln, w, (e0, e1) = _band(m)
+    lo, hi = e0 - COVER, e1 + COVER
+    for o in ms:
+        if o is m: continue
+        hz2, ln2, w2, (f0, f1) = _band(o)
+        if hz2 == hz: continue
+        if not (f0 - COVER - IN <= ln <= f1 + COVER + IN): continue     # the other runs past this one's line
+        for end, sgn in ((e0, -1), (e1, 1)):
+            if abs(end - ln2) <= w2 / 2 + 0.5 * IN:                      # the end on the other's strip: no further than its far face
+                face = ln2 + sgn * w2 / 2
+                if sgn < 0: lo = max(lo, min(face, end))
+                else: hi = min(hi, max(face, end))
+    SPAN.append((lo, hi))
+
 through = []                                 # vertical steel through the slab: the hangers (to B4) and 20-A-2's post (to S-2)
 for h in L.get('hangers', []):
     if 'p' in h: through.append((h['p'][0], h['p'][1], 'hanger'))
@@ -58,11 +82,11 @@ X1, Z1 = max(xs) + 3, max(zs) + 3
 TX, TZ = [-FACE_IN, FACE_IN, 63.354], [-FACE_IN, FACE_IN, Z5355, -102.46]
 for c in COLS: TX += [c['x'] - c['sx'] / 2, c['x'] + c['sx'] / 2]; TZ += [c['z'] - c['sz'] / 2, c['z'] + c['sz'] / 2]
 for x, z, _ in through: TX += [x - 0.5, x + 0.5]; TZ += [z - 0.5, z + 0.5]
-for m in ms:
+for k, m in enumerate(ms):
     w, _ = casing(m)
     (ax_, az_), (bx_, bz_) = m['a'], m['b']
-    if abs(bx_ - ax_) > abs(bz_ - az_): TZ += [az_ - w / 2, az_ + w / 2, az_ - WALL_T / 2, az_ + WALL_T / 2]; TX += [min(ax_, bx_) - w / 2, max(ax_, bx_) + w / 2]
-    else: TX += [ax_ - w / 2, ax_ + w / 2, ax_ - WALL_T / 2, ax_ + WALL_T / 2]; TZ += [min(az_, bz_) - w / 2, max(az_, bz_) + w / 2]
+    if abs(bx_ - ax_) > abs(bz_ - az_): TZ += [az_ - w / 2, az_ + w / 2, az_ - WALL_T / 2, az_ + WALL_T / 2]; TX += list(SPAN[k])
+    else: TX += [ax_ - w / 2, ax_ + w / 2, ax_ - WALL_T / 2, ax_ + WALL_T / 2]; TZ += list(SPAN[k])
 for x0_, z0_, x1_, z1_, _ in HOLES: TX += [x0_, x1_]; TZ += [z0_, z1_]
 TX += [PART['x0'], PART['x1']]; TZ += [PART['z0'], PART['z1']]
 def grid(T, a, b):
@@ -94,8 +118,8 @@ for i in order:
     m = ms[i]; w, _ = casing(m)
     (ax_, az_), (bx_, bz_) = m['a'], m['b']
     x0, x1 = sorted((ax_, bx_)); z0, z1 = sorted((az_, bz_))
-    if abs(x1 - x0) > abs(z1 - z0): x0, x1, z0, z1 = x0 - w / 2, x1 + w / 2, z0 - w / 2, z0 + w / 2
-    else: z0, z1, x0, x1 = z0 - w / 2, z1 + w / 2, x0 - w / 2, x0 + w / 2
+    if abs(x1 - x0) > abs(z1 - z0): x0, x1, z0, z1 = SPAN[i][0], SPAN[i][1], z0 - w / 2, z0 + w / 2
+    else: z0, z1, x0, x1 = SPAN[i][0], SPAN[i][1], x0 - w / 2, x0 + w / 2
     sl = (slice(iz(z0), iz(z1)), slice(ix(x0), ix(x1)))
     free = (mem[sl] < 0) & ~colm[sl]
     mem[sl][free] = i
@@ -208,8 +232,8 @@ for i, m in enumerate(ms):
     w, _ = casing(m)
     (ax_, az_), (bx_, bz_) = m['a'], m['b']
     hz = abs(bx_ - ax_) > abs(bz_ - az_)
-    if hz: x0, x1 = sorted((ax_, bx_)); rect[i] = (hz, az_, iz(az_ - w / 2), iz(az_ + w / 2), ix(x0 - w / 2), ix(x1 + w / 2))
-    else: z0, z1 = sorted((az_, bz_)); rect[i] = (hz, ax_, ix(ax_ - w / 2), ix(ax_ + w / 2), iz(z0 - w / 2), iz(z1 + w / 2))
+    if hz: rect[i] = (hz, az_, iz(az_ - w / 2), iz(az_ + w / 2), ix(SPAN[i][0]), ix(SPAN[i][1]))
+    else: rect[i] = (hz, ax_, ix(ax_ - w / 2), ix(ax_ + w / 2), iz(SPAN[i][0]), iz(SPAN[i][1]))
 seen = set()
 for i in order:
     if i in seen: continue
@@ -287,6 +311,28 @@ for x0, z0, x1, z1, _ in HOLES:
     for t in levels: lvmask[t][iz(z0):iz(z1), ix(x0):ix(x1)] = False
 for t in levels: lvmask[t] &= ~colm & inside
 
+# ---------------------------------------------------------------- the slab's edge across the columns' fronts (the user, v2.2.14 review)
+# Where a slab edge runs past a column's face (the main floor's edge over the plenum walls, row 500 / 1000, the west edge), the edge
+# was notched round each column; the slab and its edge casing are filled out in front of it to the straight edge, as they were cast on
+# the wall below ("they filled those in since the edge sat on the wall below"; the wall itself not built yet).  Found as the cells in
+# a column's 9" round that a straight run of the same slab closes over (a 4 ft run along x or z), the holes and openings excepted.
+near = ndimage.binary_dilation(colm, iterations=9) & ~colm & inside & (mem < 0) & ~closure
+hole = np.zeros_like(wall)
+for x0, z0, x1, z1, _ in HOLES: hole[iz(z0):iz(z1), ix(x0):ix(x1)] = True
+FILL = {}
+for t in levels:
+    M = lvmask[t] | colm
+    f = np.zeros_like(wall)
+    for st in (np.ones((1, 49), bool), np.ones((49, 1), bool)):
+        f |= ndimage.binary_closing(M, structure=st) & ~M
+    f &= near & ~hole
+    for t2 in levels:
+        if t2 != t: f &= ~lvmask[t2]
+    lf, nf_ = ndimage.label(f)
+    for k, sl in enumerate(ndimage.find_objects(lf), start=1):      # (slivers under 3/4" across are the grid's, not notches)
+        if min(fz(sl[0].stop) - fz(sl[0].start), fx(sl[1].stop) - fx(sl[1].start)) < 0.75 * IN: f[sl][lf[sl] == k] = False
+    if f.any(): FILL[t] = f; lvmask[t] |= f
+
 def rects(mask):
     """rectangles covering a raster mask: row runs merged down while identical"""
     out, open_ = [], {}
@@ -336,10 +382,13 @@ for i in order:
     j0, i0_ = max(j0, 0), max(i0_, 0)
     SL = (slice(j0, j1), slice(i0_, i1_))
     own = ~colm[SL] & inside[SL]
-    for (k0, k1, l0, l1, b2, t2) in done:            # a casing stops at the faces of the deeper casings it meets at its own height
-        if b2 < m['top'] + 0.5 and t2 > bot:
+    cap = np.full(own.shape, np.inf)
+    for (k0, k1, l0, l1, b2, t2) in done:            # a casing stops at the faces of the deeper casings it meets at its own height;
+        if b2 < m['top'] + 0.5 and t2 > bot:         # where the deeper one's soffit is higher than its own, it runs under it to that soffit
             q0, q1, r0, r1 = max(k0, j0), min(k1, j1), max(l0, i0_), min(l1, i1_)
-            if q0 < q1 and r0 < r1: own[q0 - j0:q1 - j0, r0 - i0_:r1 - i0_] = False
+            if q0 < q1 and r0 < r1:
+                if b2 <= bot + 1e-3: own[q0 - j0:q1 - j0, r0 - i0_:r1 - i0_] = False
+                else: cap[q0 - j0:q1 - j0, r0 - i0_:r1 - i0_] = np.minimum(cap[q0 - j0:q1 - j0, r0 - i0_:r1 - i0_], b2)
     done.append((j0, j1, i0_, i1_, bot, m['top'] + COVER))
     if not own.any(): continue
     # the ceiling: the underside of a slab the beam carries, else 2" over the steel, never into a slab over it
@@ -350,11 +399,28 @@ for i in order:
         u = t - T_SLAB
         if u >= m['top'] - TOL: ceil = np.where(lvmask[t][SL] & (ceil > u), u, ceil)
     if m['top'] < PART['top']: ceil = np.where(pm[SL] & (ceil > PART['top'] - PART['t']), PART['top'] - PART['t'], ceil)
+    ceil = np.minimum(ceil, cap)
     ceil = np.where(own, np.round(ceil, 4), np.nan)
     cas_cells.append((i, j0, i0_, own, ceil, bot))
     for c in sorted(set(ceil[own].tolist())):
         for i0, jj0, i1, jj1 in rects(own & (ceil == c)):
             casings.append(dict(x0=round(fx(i0 + i0_), 4), z0=round(fz(jj0 + j0), 4), x1=round(fx(i1 + i0_), 4), z1=round(fz(jj1 + j0), 4), bot=round(bot, 4), top=c, no=m['no'], shape=m['shape']))
+
+# the fill's depth: down to the soffit of the edge casing beside it (the casings it closes between), up to the slab
+for t, f in FILL.items():
+    lab_f, nf = ndimage.label(f)
+    for k in range(1, nf + 1):
+        cm = lab_f == k
+        ring = ndimage.binary_dilation(cm, iterations=2) & ~cm
+        bots = []
+        for (mi, j0, i0_, own, ceil, bot) in cas_cells:
+            sl = (slice(j0, j0 + own.shape[0]), slice(i0_, i0_ + own.shape[1]))
+            if (ring[sl] & own & (np.abs(ceil - (t - T_SLAB)) < 1e-3)).any(): bots.append((bot, ms[mi]))
+        if not bots: continue
+        b, m = min(bots, key=lambda q: q[0])
+        for i0, j0, i1, j1 in rects(cm):
+            casings.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), bot=round(b, 4), top=round(t - T_SLAB, 4),
+                                no=m['no'], shape=m['shape'], fill=True))
 
 # ---------------------------------------------------------------- the step walls: the gap between lo's top and hi's underside, less what fills it
 walls = []
@@ -390,15 +456,16 @@ for n, gaps in enumerate(keys):
 # (each against the step wall's face: the upper slab ends there)
 # Iron stairs as A-A-9 draws them (boxes with their treads, "UP"), located on the scan relative to its own columns (its fit is out
 # 1 - 7 ft locally): each stands on its lower roof against the step wall and rises to the roof over the wall.  Their notes read
-# "_'-_" wide (iron) stair" (illegible): widths and runs as drawn, risers equal under 9" (ASSUMED); stringers 3/8" x 10" plates,
-# treads 1/4" plates 6" deep (ASSUMED: nothing of the stairs' make is drawn).
+# "_'-_" wide (iron) stair" (illegible): widths and runs as drawn, risers equal under 9" (ASSUMED).  Their make (src/building/iron_stair.ts)
+# after the user's reference (v2.2.14 review: an industrial steel stair, painted safety yellow): C8 channel stringers, bar-grating
+# treads with nosings, 1 1/2" pipe handrails both sides, clip angles anchored to the floor and to the wall face (ASSUMED).
 STAIRS = [
     dict(name='west strip by 445 / 442: iron stair up to the main floor over the 194\'-8" line', x0=-95.0, x1=-91.583, z0=-19.4, z1=-16.4,
          axis='x', up=+1, bot=249.5, top=255.5),
     dict(name='SE plenum roof by 908: iron stair from the +8\'-6" roof up to the +12\'-6" roof over the 908 line', x0=66.091 + WALL_T / 2, x1=69.4, z0=28.4, z1=31.4,
          axis='x', up=-1, bot=250.5, top=254.5),
-    dict(name='NE plenum roof by 608: iron stair from the +10\'-6" roof up to the +12\'-6" roof over the 608 line (rising north: ASSUMED)',
-         x0=66.091 + WALL_T / 2, x1=66.091 + WALL_T / 2 + 1.5, z0=-31.5, z1=-28.4, axis='z', up=-1, bot=252.5, top=254.5),
+    dict(name='NE plenum roof by 608: iron stair from the +10\'-6" roof up to the +12\'-6" roof over the 608 line (rising west, square to the wall: the user, v2.2.14 review)',
+         x0=66.091 + WALL_T / 2, x1=66.091 + WALL_T / 2 + 2.5, z0=-31.45, z1=-28.45, axis='x', up=-1, bot=252.5, top=254.5),
 ]
 # "STEP UP" (A-A-9, at 5840's line in both wings): from the +12'-6" roof to the main floor, 1'-0"; one 6" step against the casing's
 # face, 3'-0" wide, 1'-0" deep, at the note's arrow (ASSUMED: the sheet draws only the arrow)

@@ -1,4 +1,4 @@
-# B5 concrete (SCA-2 rev. 1, "Concrete plan sub-level #4, El. 253'"; A-A-9 rev. 9), v2.2.13 – v2.2.14
+# B5 concrete (SCA-2 rev. 1, "Concrete plan sub-level #4, El. 253'"; A-A-9 rev. 9), v2.2.13 – v2.2.15
 
 Registered on 83 of Tower A's columns (px = 12.4485 x + 3006.90, py = 12.4468 z + 1607.00; rms 2.1 px = 2"), with the B5 framing
 overlaid: the members fall on the sheet's beam lines throughout.  A-A-9 (architectural, rev. 9) registered on the columns too
@@ -54,11 +54,17 @@ fills that height (casings, slabs):
 At 5840 (the wings' west side) and on the west strip's +8'-6" / +7'-6" step (5902) the casing of the beam carrying the higher slab is
 the step itself: no wall.
 
-## Stairs (the user: "the stairs to access them, but nothing more")
-- Iron stairs as A-A-9 draws them (outline and treads, "UP"; the notes "_'-_" wide iron stair" illegible): by 445 / 442 from the west
-  strip's +7'-6" roof up to the main floor over the 14WF30 line (3'-0" x 3'-5", 8 risers of 9"); by 908 from the +8'-6" roof up to the
-  +12'-6" roof (3'-0" x 2'-10", 6 of 8"); by 608 from the +10'-6" roof up to the +12'-6" roof (1'-6" x 3'-1", 3 of 8", rising north:
-  ASSUMED).  Stringers 3/8" x 10" plates, treads 1/4" plates 6" deep (ASSUMED make).
+## Stairs (the user: "the stairs to access them, but nothing more"; made up v2.2.15 after the user's reference photo)
+Each stair as fabricated (`src/building/iron_stair.ts`, ASSUMED make: A-A-9 draws outlines and treads only), painted safety yellow:
+C8 x 11.5 channel stringers toes out (cut level on the floor, square at the face they climb to); bar-grating treads (1" x 3/16" bars
+at 1 3/16" between 1/4" carrier plates, 1/4" cross rods every 4", a 1 1/4" nosing angle); 1 1/2" std pipe handrails both sides, posts at
+each end on the top flanges, top rail 2'-10" and mid rail 1'-5" over the nosings; at the foot and the top a clip angle L3 x 3 x 1/4
+inside each stringer, one 3/4" bolt to the web and one 3/4" anchor into the slab / the wall.  The NE stair turned square to the wall
+(the user: it was running along it): 2'-6" run, 3'-0" wide, 3 risers of 8".
+
+- Where A-A-9 draws them (outline and treads, "UP"; the notes "_'-_" wide iron stair" illegible): by 445 / 442 from the west strip's
+  +7'-6" roof up to the main floor over the 14WF30 line (3'-0" x 3'-5", 8 risers of 9"); by 908 from the +8'-6" roof up to the
+  +12'-6" roof (3'-0" x 3'-0", 6 of 8"); by 608 from the +10'-6" roof up to the +12'-6" roof (3'-0" x 2'-6", 3 of 8").
 - "STEP UP" (both wings, at 5840): one 6" concrete step 3'-0" x 1'-0" against the casing's face at the note's arrow (ASSUMED).
 
 ## Openings (the bays crossed corner to corner)
@@ -70,10 +76,19 @@ east bay.  Plus a small crossed rectangle in the bay by 705 / 805, about 2'-2" x
 ## Casings (8-AB4-8.1 / 8.2)
 2" round the steel, 1'-0" wide at least, from 2" under the beam up to the slab's underside where the beam carries it, else 2" over the
 steel (never into a slab over it); each stops at the face of a deeper casing it meets at its own height (5908 and 5909 both keep
-theirs, one over the other).  20-A-73's note: the posts' 5 x 5 cap plates sit in the soffit with a clip each side (L 2 x 2 x 1/4 x
+theirs, one over the other), or, where the deeper one's soffit is higher than its own, runs on under it to that soffit (5917 under
+5840, 5911 under 5913).  **Ends (v2.2.15, the user):** 2" past the steel's end, never further (v2.2.13 / 14 ran them half the casing's
+width past, so beams looked lengthened: 5914 / 5915 stood 6" out of the 14WF30 line's wall); an end landing on another beam's strip
+stops flush with its far face.  A bare-steel audit (samples on every flange edge and soffit) finds no steel outside the concrete but
+the west strip's and the NE stair's ends in the perimeter wall's plane (into the wall's columns, between its plates).
+
+## The slab's edge across the columns' fronts (v2.2.15, the user: "they filled those in since the edge sat on the wall below")
+Where a slab edge runs past a column's face it is filled out in front of the column to the straight edge, slab and edge casing (down
+to the casing's soffit beside it): the main floor's north and south edges (row 500 / 1000, 5881: in front of 502 – 506, 1002 – 1006),
+and the few notches by 705 / 805 / 803 and 1000.  The wall under the edge is not built yet (B6 architectural).  20-A-73's note: the posts' 5 x 5 cap plates sit in the soffit with a clip each side (L 2 x 2 x 1/4 x
 0'-5": ASSUMED).  The 12WF36 5922 (+13'-2") crossing the wings' roofs (x 39.5 – 45.5) stands through them: its casing shows 10" over
 the +12'-6" roof, as the framing gives.
 
 ## Open
-- The part slab's thickness and its two other pieces; the step walls' thickness; the iron stairs' widths and make; the sleeve size
+- The part slab's thickness and its two other pieces; the step walls' thickness; the iron stairs' widths and make (after the photo); the sleeve size
   round the hangers and 20-A-2's post; the soffit clips' size; the small opening by 805.

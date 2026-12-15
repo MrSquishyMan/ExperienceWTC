@@ -15,6 +15,7 @@ import { yOf } from '../core/units';
 import type { World } from '../world/world';
 import b5 from '../../data/tower_a/b5_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
+import { buildIronStair } from './iron_stair';
 
 interface Slab { x0: number; z0: number; x1: number; z1: number; top: number; t: number }
 interface Casing { x0: number; z0: number; x1: number; z1: number; bot: number; top: number; no: number; shape: string }
@@ -40,41 +41,13 @@ export function buildConcrete(w: World, level: 'B5'): { notes: string[] } {
     box(w, k.x0, k.bot, k.z0, k.x1, k.top, k.z1, 'cmu', `A-A-9 / SCA-2: wall between the slabs at ${ft(k.bot)} and the one over it, 8" block (ASSUMED), El ${k.bot.toFixed(3)} - ${k.top.toFixed(3)}`, `arch:${lv}:wall`);
   for (const k of D.steps ?? [])
     box(w, k.x0, k.bot, k.z0, k.x1, k.top, k.z1, 'concrete', `A-A-9 "STEP UP": ${k.name}, one 6" step, 3'-0" x 1'-0" (ASSUMED: the sheet draws only the note)`, `arch:${lv}:step`);
-  // the iron stairs (A-A-9): 3/8" x 10" plate stringers along the slope, cut to the floor and the face they rise to; 1/4" plate treads
-  // 6" deep at equal risers under 9" (ASSUMED make: the sheet draws the stairs' outlines and treads only)
-  for (const k of D.stairs ?? []) {
-    const H = k.top - k.bot, nR = Math.ceil(H / 0.75 - 1e-6), r = H / nR;
-    const ax = k.axis === 'x', L = ax ? k.x1 - k.x0 : k.z1 - k.z0, W0 = ax ? k.z0 : k.x0, W1 = ax ? k.z1 : k.x1;
-    const s0 = k.up > 0 ? (ax ? k.x0 : k.z0) : (ax ? k.x1 : k.z1), dir = k.up > 0 ? 1 : -1, g = L / nR;
-    const at = (sAlong: number, wv: number, y: number): [number, number, number] => ax ? [s0 + dir * sAlong, y, wv] : [wv, y, s0 + dir * sAlong];
-    const ST = 0.375 * IN, SD = 10 * IN, TT = 0.25 * IN, TD = 6 * IN;
-    const src = `A-A-9: ${k.name}; ${nR} risers of ${(r * 12).toFixed(2)}", 3/8" x 10" plate stringers, 1/4" plate treads 6" deep (ASSUMED make)`;
-    const th = Math.atan2(H, L), c = Math.cos(th), sn = Math.sin(th);
-    const u: [number, number, number] = ax ? [dir * c, sn, 0] : [0, sn, dir * c], v: [number, number, number] = ax ? [-dir * sn, c, 0] : [0, c, -dir * sn];
-    const wz: [number, number, number] = ax ? [0, 0, 1] : [1, 0, 0];
-    for (const wv of [W0 + ST / 2, W1 - ST / 2]) {
-      // the stringer: its top edge 1" over the treads' nosings, run 1'-0" past each end and cut to the floor (y >= bot), the face at
-      // the top (along <= L) and 2" behind the foot (along >= -2")
-      const Ls = Math.hypot(L, H) + 2, mid = at(L / 2, wv, yOf(k.bot + H / 2));
-      const cc: [number, number, number] = [mid[0] + v[0] * (IN - SD / 2), mid[1] + v[1] * (IN - SD / 2), mid[2] + v[2] * (IN - SD / 2)];
-      // world planes -> the solid's frame: n_w·p <= d_w  ->  (R^T n_w)·q <= d_w - n_w·c
-      const plane = (n: [number, number, number], d: number): [number, number, number, number] => {
-        const dt = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-        return [dt(n, u), dt(n, v), dt(n, wz), d - dt(n, cc)];
-      };
-      const ea: [number, number, number] = ax ? [dir, 0, 0] : [0, 0, dir];    // along the run, world
-      const cuts = [plane([0, -1, 0], -yOf(k.bot)), plane(ea, dir * s0 + L), plane([-ea[0], 0, -ea[2]], -(dir * s0) + 2 * IN)];
-      w.solid({ c: cc, h: [Ls / 2, SD / 2, ST / 2], axes: [u, v, wz], cuts, mat: MATS, src, tag: `arch:${lv}:stair` });
-    }
-    for (let i = 1; i < nR; i++) {
-      const sc = i * g, y = k.bot + i * r, a0 = sc - TD / 2, a1 = sc + TD / 2;
-      const p0 = at(a0, W0 + ST, 0), p1 = at(a1, W1 - ST, 0);
-      box(w, Math.min(p0[0], p1[0]), y - TT, Math.min(p0[2], p1[2]), Math.max(p0[0], p1[0]), y, Math.max(p0[2], p1[2]), MATS, src, `arch:${lv}:stair`);
-    }
-  }
-  for (const c of D.casings)
+  for (const c of D.casings as (Casing & { fill?: boolean })[])
     if (c.top - c.bot > 1e-3)
-      box(w, c.x0, c.bot, c.z0, c.x1, c.top, c.z1, 'concrete', `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
+      box(w, c.x0, c.bot, c.z0, c.x1, c.top, c.z1, 'concrete', c.fill
+        ? `${D.source}: the slab's edge and ${c.shape} ${c.no}'s casing filled out in front of the column (cast on the wall below: the user, v2.2.14 review), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
+        : `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min., to 2" past its end), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
+  // the iron stairs (A-A-9; their make after the user's reference photo, v2.2.15: src/building/iron_stair.ts)
+  for (const k of D.stairs ?? []) buildIronStair(w, k, lv);
   // 20-A-73's soffit clips
   let clips = 0;
   if (level === 'B5') for (const p of (b5f as unknown as { posts: { x: number; z: number; base: string; cap: { w: number }; carries: number[] }[]; members: { no: number; a: number[]; b: number[] }[] }).posts) {

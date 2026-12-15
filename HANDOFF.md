@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.14 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.15, B4's framing (SA-4) (§7)
+**Last version:** v2.2.15 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.16, B4's framing (SA-4) (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -940,7 +940,7 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. ~~B5 concrete~~ done v2.2.13, corrected v2.2.14 after the user's review (docs/readings/b5_concrete.md).  **ASKED, open:** the part
+1. ~~B5 concrete~~ done v2.2.13, corrected v2.2.14 and v2.2.15 after the user's reviews (docs/readings/b5_concrete.md).  **ASKED, open:** the part
    plan's slab thickness (2 1/2" built: +9'-0" over +8'-10" steel) and its two pieces on block walls; 5355's line (SA-3's z -95.9 built,
    the "201'-3"" string says -97.67); the step walls' thickness (8"); the iron stairs' widths and make.
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
@@ -1122,3 +1122,10 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   "STEP UP" steps at 5840; the part plan's slab at +9'-0" over the +8'-10" steel by 803 (2 1/2", ASKED), the part framing's casings
   up to it.  Checked: no two concrete pieces overlap, none enters a column, no uncovered sliver in plan (1/4" grid), no steel through
   a slab beyond 1/2", every stair lands on its roof.  Offline 19 / 19.
+- **v2.2.15 (2026-12-15), the user's review of v2.2.14:** (1) the iron stairs made up as fabricated after the user's reference photo,
+  painted safety yellow (`src/building/iron_stair.ts`, material `safety_yellow`): C8 stringers, bar-grating treads with nosings,
+  1 1/2" pipe handrails both sides, clip angles with bolts and anchors at foot and top; the NE stair turned square to its wall.
+  (2) Casings end 2" past their steel, flush with a strip they land on (they ran w/2 past, so beams looked lengthened, 5914 / 5915
+  stood out of the 14WF30 wall), and a shallower casing runs on under a deeper one with a higher soffit (bare steel under 5840 / 5913
+  closed); a bare-steel audit added to the checks run.  (3) The slab's edge filled out across the columns' fronts (row 500 / 1000 and
+  a few notches) down to the edge casing's soffit, ready for the wall below.  RULES 106 – 108.  Offline 19 / 19.
