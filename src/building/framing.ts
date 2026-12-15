@@ -19,7 +19,7 @@ interface Post { x: number; z: number; pipe: number; base: string; cap: { t: num
 interface Level { level: string; shapes: Record<string, { d: number; bf: number; tf: number; tw: number }>; members: Member[]; posts: Post[];
   channel?: { shape: string; top: number; d: number; bf: number; tf: number; tw: number; gap: number; src: string };
   channel_runs?: { wall: number | string; a: [number, number]; b: [number, number] }[];
-  channel_angles?: { col: string; wall: number; x: number; z: number; width: number; kind: string }[]; notes: string[];
+  channel_angles?: { col: string; wall: number; x: number; z: number; width: number; kind: string; by?: string }[]; notes: string[];
   conn_parts?: { lo: [number, number, number]; hi: [number, number, number]; g: string; src: string; tag: string }[];
   bolts?: Bolt[];
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[] }
@@ -187,7 +187,7 @@ export function buildFraming(w: World, which: 'B5' = 'B5'): { notes: string[] } 
       const n: [number, number] = g.wall === 300 ? [0, 1] : [1, 0], u: [number, number] = [n[1], n[0]];
       const face = (g.wall === 300 ? g.z : g.x) + 2.25 / 2;                  // the column's outer face (the Revit outline, 2'-2 15/16" deep)
       const half = g.width / 2 - 0.5 * IN;
-      const src = `6-AB2-25 ${g.kind} at column ${g.col}: ${B7 ? 'L7 x 4 x 3/8' : 'L8 x 4 x 7/16'} top and bottom, welded to the column, 2 - 3/4" bolts each flange (with the connections)`;
+      const src = `${g.by === '19-A-926' ? '19-A-926 "Exist. L" under the tee (as 6-AB2-25 P02A)' : `6-AB2-25 ${g.kind} (SA-3's tag points here; only at the tagged columns, the user v2.2.8)`} at column ${g.col}: ${B7 ? 'L7 x 4 x 3/8' : 'L8 x 4 x 7/16'} top and bottom, welded to the column, 2 - 3/4" bolts each flange (with the connections)`;
       for (const [e, dir] of [[C.top, 1], [C.top - C.d, -1]] as [number, number][]) {
         // the long leg: on the channel's top flange (top angle) / under its bottom flange; the short leg up / down the column face
         const s0 = face, s1 = face + lg;

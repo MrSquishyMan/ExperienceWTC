@@ -341,3 +341,9 @@ Tags:
     the part's source and ask.
 102. **Audit a level before its concrete** (v2.2.5): run `tools/plans/audit_b5.py` (or the level's own) and lay every member over the
     registered framing scan; read the overlay tile by tile. A member off its scan line is wrong however well it connects.
+103. **A tag stands only where its leader points** (v2.2.8, the user): a detail tag on a plan ("P02A 6-AB2-25 Typ.", "19-A-926")
+    applies to the members or columns its leader lines touch; "Typ." means typical *to those points*, never "every similar place".
+    Trace each leader to its end before building a detail, and build nothing at points no leader reaches.
+104. **Revisions over the typical plans** (v2.2.8): the struts' and braces' PL2 webs and stems run to the column faces in both towers
+    (the angled corners were removed in the field); a sloping web's end is cut plumb on the face. Check with
+    `tools/plans/strut_ends.ts` after any change to the exterior walls.

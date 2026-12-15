@@ -329,23 +329,29 @@ def emit(W, mem):
         for (g0, g1, f0, f1) in segs:
             # v2.1.15 (the user): full depth to the column faces (the plans' 3" short and taper read as not meeting the columns)
             # (a sloping web's end is square to it: set back so its corner nearest the column lands on the face: (t/2) tan of its slope)
-            ge = m.t2 * IN / 2 * abs(m.d[1] / m.d[0]) + 0.75 * IN if abs(m.d[0]) > 1e-9 else 0
-            g0b, g1b = g0 + (ge if f0 else 1 * IN), g1 - (ge if f1 else 1 * IN)
+            # v2.2.8 (the user: the typical plans' angled corners were removed and PL2 run to the columns, both towers): at a column
+            # face the end is cut plumb on the face (a sloping web's two corners both on it); elsewhere 1" short, square
+            g0b, g1b = g0 + (0 if f0 else 1 * IN), g1 - (0 if f1 else 1 * IN)
             if g1b - g0b < 0.1: continue
-            if m.stem:   # F: two tees, 4" x 3/4" stems on the face plates, 4" taper (1-B2-63); no web
-                lt = 4 * IN
+            k = m.d[1] / m.d[0] if abs(m.d[0]) > 1e-9 else 0.0     # along-axis shift of the plumb cut per unit of offset across it
+            def plumb(q):   # the end positions for a point q across the axis (Pv), plumb at the column faces
+                return (g0b + (q * k if f0 else 0), g1b + (q * k if f1 else 0))
+            def band(q0, q1, d0, d1, src_, tag_):
+                # in the wall's plane (along, across the axis), q0..q1 across; d0..d1 (ft) into the wall: a 'face' plate
+                a0, b0 = plumb(q0); a1, b1 = plumb(q1)
+                out.append({'k': 'face', 'w': W, 'O': list(m.A), 'a': list(m.d), 'poly': [[round(a0, 6), round(q0, 6)], [round(b0, 6), round(q0, 6)], [round(b1, 6), round(q1, 6)], [round(a1, 6), round(q1, 6)]],
+                            'd0': round(d0 * 12, 6), 'd1': round(d1 * 12, 6), 'src': src_, 'tag': tag_})
+            t2 = m.t2 * IN
+            if m.stem:   # F: two tees, 4" x 3/4" stems on the face plates (1-B2-63); no web; run to the column faces (v2.2.8)
                 for sg in (1, -1):
-                    l0, l1 = 0, 0
-                    pl = [[g0b, sg * F], [g1b, sg * F], [g1b - l1, sg * (F - 4 * IN)], [g0b + l0, sg * (F - 4 * IN)]]
-                    out.append({'k': 'web', 'w': W, 'O': list(m.A), 'a': list(m.d), 'off': 0, 'poly': pl, 't': m.t2 * IN,
-                                'src': f'{m.src}; stem PL2 4" x {m.t2}" (two tees, no web: 1-B2-63)', 'tag': tag + ':stem'})
+                    d0, d1 = sorted((sg * F, sg * (F - 4 * IN)))
+                    band(-t2 / 2, t2 / 2, d0, d1, f'{m.src}; stem PL2 4" x {m.t2}" (two tees, no web: 1-B2-63), to the column faces', tag + ':stem')
                 continue
-            lt, Wd = 9.25 * IN, F + 2.5 * IN
-            for sg in (1, -1):   # the two halves lapped 2 1/2" past the centre, one on the other (section b-b / a-a)
-                l0, l1 = 0, 0
-                pl = [[g0b, sg * F], [g1b, sg * F], [g1b - l1, sg * (F - Wd)], [g0b + l0, sg * (F - Wd)]]
-                out.append({'k': 'web', 'w': W, 'O': list(m.A), 'a': list(m.d), 'off': -sg * m.t2 * IN / 2, 'poly': pl, 't': m.t2 * IN,
-                            'src': f'{m.src}; web half PL2 {m.t2}" between the columns, lapped 2 1/2" past the centre', 'tag': tag + ':web'})
+            Wd = F + 2.5 * IN
+            for sg in (1, -1):   # the two halves lapped 2 1/2" past the centre, one on the other (section b-b / a-a), to the column faces
+                off = -sg * t2 / 2
+                d0, d1 = sorted((sg * F, sg * (F - Wd)))
+                band(off - t2 / 2, off + t2 / 2, d0, d1, f'{m.src}; web half PL2 {m.t2}" between the columns, lapped 2 1/2" past the centre, to the column faces', tag + ':web')
     return out
 
 

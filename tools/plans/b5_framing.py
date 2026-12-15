@@ -458,10 +458,18 @@ cs, ce = south[-1]['x'] + south[-1]['sx'] / 2, east[-1]['z'] + east[-1]['sz'] / 
 for a, b in pieces(south, 'x'): runs.append(dict(wall=300, a=[a, out_s], b=[cs if abs(b - south[-1]['x']) < 1e-6 else b, out_s]))
 for a, b in pieces(east, 'z'): runs.append(dict(wall=200, a=[out_e, a], b=[out_e, ce if abs(b - east[-1]['z']) < 1e-6 else b]))
 runs.append(dict(wall='SE', a=[cs, out_s], b=[out_e, ce]))
+# The angles only where SA-3's P02 tags point (the user, v2.2.8: "ONLY AT THE POINTS SHOWN", "Typ." to those points): wall 300 P02D at
+# 359, P02B at 315, P02A at 306, P02E at 301; wall 200 P02C at 201, P02A at 236, P02B at 251.  Under 19-A-926's tees (342, 330, 318, 312;
+# 301 has P02E) its section draws the "Exist. L" on the channel: the same L8 x 4 x 7/16 top and bottom (as P02A).
+P02 = {'359': 'P02D', '315': 'P02B', '306': 'P02A', '301': 'P02E', '201': 'P02C', '236': 'P02A', '251': 'P02B',
+       '342': 'P02A', '330': 'P02A', '318': 'P02A', '312': 'P02A'}
+P02_SRC = {'342': '19-A-926', '330': '19-A-926', '318': '19-A-926', '312': '19-A-926'}
 angles = []
 for c in south + east:
-    angles.append(dict(col=c['id'], wall=c['wall'], x=c['x'], z=c['z'], width=(c['sx'] if c['wall'] == 300 else c['sz']),
-                       kind='P02B' if c['id'] in ('301', '259') else 'P02C' if c['id'] == '201' else 'P02D' if c['id'] == '359' else 'P02A'))
+    if c['id'] not in P02: continue
+    angles.append(dict(col=c['id'], wall=c['wall'], x=c['x'], z=c['z'], width=(c['sx'] if c['wall'] == 300 else c['sz']), kind=P02[c['id']],
+                       by=P02_SRC.get(c['id'], 'SA-3 tag')))
+assert len(angles) == len(P02), sorted(set(P02) - {a['col'] for a in angles})
 
 # ---------------------------------------------------------------- the connections (Book 6 / Book 20; tools/plans/connections.py)
 import connections

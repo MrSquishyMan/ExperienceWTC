@@ -90,7 +90,10 @@ hang from the SA-4 framing and come with it (B4); until then 5355 / 5359 hang on
 
 SA-3 "10[15.3 (+11'-0")" in the bays of walls 300 and 200 and across the SE corner.  6-AB2-25 (P02A - E): the channel "by others" on the
 plaza side of the columns, top El 253'-0", its web 3" off the column's face and the toes out to the plaza (v2.2.4; v2.2.1-3 had it turned round), L8 x 4 x 7/16 top and bottom (P02B at the corners: L7 x 4
-x 3/8, shim, slotted holes; P02C adds an L4 x 3 x 3/8 x 1'-0"), 2 - 3/4" bolts each flange.  Built as 20-ft pieces spliced on every
+x 3/8, shim, slotted holes; P02C adds an L4 x 3 x 3/8 x 1'-0"), 2 - 3/4" bolts each flange.  **v2.2.8 (the user): the P02 angles stand only where SA-3's P02
+tags point ("Typ." is typical to those points): wall 300 P02D at 359, P02B at 315, P02A at 306, P02E at 301; wall 200 P02C at 201,
+P02A at 236, P02B at 251 (its leader runs toward 251 from the text beside 248 / 251).  19-A-926's section draws the "Exist. L" under each
+tee, so 342 / 330 / 318 / 312 keep a pair (L8 x 4 x 7/16, as P02A).**  (v2.1 - v2.2.7 had a pair at every column: wrong.)  Built as 20-ft pieces spliced on every
 second column (the labels stand once in two bays: ASSUMED), mitred round the SE corner.  Where a brace's face plate crosses a column at
 the angles' height the angles stand on it (the generator tests what stands).
 

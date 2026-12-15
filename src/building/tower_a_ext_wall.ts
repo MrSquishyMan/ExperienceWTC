@@ -237,10 +237,18 @@ export function buildTowerA_extWall(w: World) {
       for (const [ga, gb] of gaps(r.a[0], r.b[0])) {
         const [sa, sb] = r.b[0] > r.a[0] ? [ga, gb] : [gb, ga];
         const pa = P(sa, elAt(sa)), pb = P(sb, elAt(sb)), Lg = Math.hypot(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
-        // its end square to the brace: set back so the corner nearest the column lands on the column's face ((t/2) tan of its slope)
-        const gEnd = (TW / 2) * Math.abs(r.d[1] / r.d[0]) + 0.625 * IN;   // (+ 5/8": the columns' side plates stand up to 1/2" proud of their nominal width)
-        for (const sg of [-1, 1]) taper([pa[0] + Z[0] * sg * TW / 2, pa[1] + Z[1] * sg * TW / 2, pa[2] + Z[2] * sg * TW / 2], ax, N3, Lg, gEnd, 0, hd + 2.5 * IN, hd, sg, TW,
-          src + ' web half 3/4" (PL2), between the columns', `brace:${W.id}:${r.name}:web`);
+        // v2.2.8 (the user: the typical plans' angled corners were removed and the PL2 run to the columns, both towers): each web
+        // half's ends cut plumb on the column faces, drawn in the wall's plane (a band TW wide beside the brace's axis), its depth across
+        void Lg; void pb;
+        const z2: P2 = [Z[0] * U3[0] + Z[2] * U3[2], Z[1]];
+        for (const sg of [-1, 1]) {
+          const band: P2[] = [];
+          for (const [s, o] of [[sa, 0], [sb, 0], [sb, sg * TW], [sa, sg * TW]] as [number, number][]) {
+            const t = (s - r.a[0] - o * z2[0]) / r.d[0];
+            band.push([s, r.a[1] + t * r.d[1] + o * z2[1]]);
+          }
+          wallPlate(band, sg * (hd - 2.5 * IN) / 2, hd + 2.5 * IN, src + ' web half 3/4" (PL2), between the columns, its ends cut to the column faces (v2.2.8)', `brace:${W.id}:${r.name}:web`);
+        }
       }
       nBrace++;
     }
