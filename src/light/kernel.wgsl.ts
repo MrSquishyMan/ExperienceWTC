@@ -5,7 +5,9 @@
 //             times its albedo: bounce converges over the frames, as many bounces as the frames have run).
 //   resolve:  running mean -> irradiance; invalid texels (inside a solid) take their valid neighbours'; charts' gutters are filled.
 //   validate: marks texels whose centre lies inside another solid.
-export const KERNEL_WGSL = /* wgsl */ `
+/** v2.2.11: ordered = the sweep's steps read their texels from an order list (binding 11); else each step's dispatch covers every
+ *  texel and the others return at once (adapters with only 8 storage buffers per stage) */
+export const kernelWGSL = (ordered: boolean) => /* wgsl */ `
 struct Uni {
   a: vec4u,   // frame, offset, count, texCount
   b: vec4u,   // chartTexCount, nodeOff, primOff(words), solidOff
@@ -18,7 +20,7 @@ struct Uni {
   i: vec4f,   // probeMin.xyz, probeSpacing
   j: vec4f,   // sunDir.xyz, sunCosHalf
   k: vec4f,   // sunE.rgb, cap
-  l: vec4f,   // eps, cutOff (u32 bits), 0, 0
+  l: vec4f,   // eps, cutOff (u32 bits), the sweep's step (u32 bits; 255 every texel), 0
 };
 @group(0) @binding(0) var<uniform> U: Uni;
 @group(0) @binding(1) var<storage, read> scene: array<vec4u>;
@@ -33,6 +35,12 @@ struct Uni {
 // v2.1.16: per chart texel, how many texels its surface reaches unobstructed toward each side (+u, -u, +v, -v; 3 bits each, 0 .. 4):
 // the filter never takes light from beyond a wall standing on the surface (no light through walls)
 @group(0) @binding(10) var<storage, read_write> texNb: array<u32>;
+${ordered ? '@group(0) @binding(11) var<storage, read> order: array<u32>;\nconst ORDERED = true;' : 'const ORDERED = false;'}
+/** the texel this thread works on: in a step (ordered) the step's list, else the texel range itself */
+fn texAt(li: u32) -> u32 {
+  ${ordered ? 'if (stepOf() < 16u) { return order[U.a.y + li]; }' : ''}
+  return (U.a.y + li) % U.a.w;
+}
 
 const PI = 3.14159265358979;
 const INF = 1e30;
@@ -150,6 +158,23 @@ struct TX { p: vec3f, n: vec3f, ok: bool, coord: vec2u, cw: u32, ch: u32, iu: u3
 fn jx(c: u32) -> f32 { return array<f32, 8>(0.0, -0.35, 0.35, -0.35, 0.35, -0.45, 0.45, 0.0)[c]; }
 fn jy(c: u32) -> f32 { return array<f32, 8>(0.0, -0.35, -0.35, 0.35, 0.35, 0.0, 0.0, -0.45)[c]; }
 fn texel(t: u32) -> TX { return texelC(t, (texFace[t] >> 28u) & 7u); }
+// v2.2.11: a sweep runs coarse to fine in sixteen steps: step k traces the chart texels at (u mod 4, v mod 4) = STEP[k] (the probes at
+// step 0), so after the first step every 4 x 4 tile has a traced texel, which the resolve spreads over its tile's untraced texels
+// (1' at 3" texels), then 2 x 2, then every texel: the whole lightmap shows at once and sharpens, instead of being written row by row
+fn stepXY(k: u32) -> vec2u {
+  let X = array<u32, 16>(0u, 2u, 2u, 0u, 1u, 3u, 1u, 3u, 1u, 3u, 1u, 3u, 0u, 2u, 0u, 2u);
+  let Y = array<u32, 16>(0u, 2u, 0u, 2u, 1u, 3u, 3u, 1u, 0u, 2u, 2u, 0u, 1u, 3u, 3u, 1u);
+  return vec2u(X[k], Y[k]);
+}
+fn stepOf() -> u32 { return bitcast<u32>(U.l.z); }
+/** this texel is traced at the current step */
+fn inStep(t: u32) -> bool {
+  let k = stepOf(); if (k >= 16u || ORDERED) { return true; }
+  if (t >= U.b.x) { return k == 0u; }
+  let F = scene[U.c.x + (texFace[t] & 0x0fffffffu)];
+  let w = F.y & 0xffffu; let i = t - F.x;
+  return all(vec2u((i % w) & 3u, (i / w) & 3u) == stepXY(k));
+}
 fn texelC(t: u32, jc: u32) -> TX {
   if (t < U.b.x) {
     let tf = texFace[t]; let fid = tf & 0x0fffffffu;
@@ -290,7 +315,38 @@ fn pick(p: vec3f, n: vec3f, start: u32, cnt: u32, portals: bool) -> Pick {
   return r;
 }
 
-/** direct light: one sample from the fixtures that reach this cell, and one from its portals (glass) */
+// v2.2.11: the fixtures' unshadowed irradiance is exact (Lambert's polygon formula over each luminous rectangle, clipped to the
+// surface's hemisphere): only the shadows are sampled (the ratio estimator of Heitz et al. 2018).  Up to FIX_EACH fixtures in reach each
+// get their own shadow ray every visit (a lit or shadowed texel is exact from its first sample; noise only in the penumbrae); with more,
+// one fixture is drawn in proportion to its exact share.  The shadow ray aims at a uniform point of the rectangle (bias only inside a
+// penumbra, where the geometric term varies over the fixture; small for fixtures small against their distance).
+const FIX_EACH = 8u;
+const FIX_EXACT = 64u;
+/** the integral of cos(theta) over the solid angle of emitter ei seen from p (normal n): 0 behind it or below p's horizon */
+fn rectI(p: vec3f, n: vec3f, ei: u32) -> f32 {
+  let o = U.c.z + ei * 5u;
+  let c = sf(o).xyz; let a = sf(o + 1u).xyz; let b = sf(o + 2u).xyz; let en = sf(o + 3u).xyz;
+  if (dot(en, p - c) <= 0.0) { return 0.0; }
+  var V = array<vec3f, 4>(c - a - b - p, c + a - b - p, c + a + b - p, c - a + b - p);
+  var Q: array<vec3f, 6>; var m = 0u;
+  for (var i = 0u; i < 4u; i++) {   // clip to n . x >= 0 (Sutherland - Hodgman)
+    let A = V[i]; let B = V[(i + 1u) % 4u]; let da = dot(n, A); let db = dot(n, B);
+    if (da >= 0.0) { Q[m] = A; m++; }
+    if ((da >= 0.0) != (db >= 0.0)) { Q[m] = A + (B - A) * (da / (da - db)); m++; }
+  }
+  if (m < 3u) { return 0.0; }
+  var sum = 0.0;
+  for (var i = 0u; i < m; i++) {
+    let A = normalize(Q[i]); let B = normalize(Q[(i + 1u) % m]);
+    let cr = cross(A, B); let l = length(cr);
+    if (l > 1e-9) { sum += atan2(l, dot(A, B)) * dot(n, cr / l); }
+  }
+  return abs(sum) * 0.5;
+}
+fn emPoint(ei: u32) -> vec3f { let o = U.c.z + ei * 5u; return sf(o).xyz + sf(o + 1u).xyz * (2.0 * rnd() - 1.0) + sf(o + 2u).xyz * (2.0 * rnd() - 1.0); }
+fn emState(ei: u32) -> f32 { return dyn[(U.d.w + ei) >> 2u][(U.d.w + ei) & 3u]; }
+
+/** direct light: the fixtures that reach this cell (exact, shadows sampled), and one sample from its portals (glass) */
 fn direct(p: vec3f, n: vec3f) -> DS {
   var r = DS(vec3f(0.0), vec3f(0.0), 0.0);
   let gc = (p - U.h.xyz) / U.h.w;
@@ -298,10 +354,51 @@ fn direct(p: vec3f, n: vec3f) -> DS {
   let gi = vec3u(gc);
   let cb = U.c.w + (gi.x + U.e.x * (gi.y + U.e.y * gi.z)) * 4u;
   let q = p + n * U.l.x;
-  let A = pick(p, n, sw(cb), sw(cb + 1u), false);
-  if (A.ok) {
-    let E = A.f * A.k * shadow(q, A.d, A.dist - 2.0 * U.l.x);
-    let l = lumi(E); r.E += E; r.dir += A.d * l; r.w += l;
+  let s0 = sw(cb); let cnt = sw(cb + 1u);
+  if (cnt > 0u && cnt <= FIX_EXACT) {
+    // the exact unshadowed irradiance of every fixture in reach (luminance for the draw)
+    var tot = 0.0;
+    for (var k = 0u; k < cnt; k++) {
+      let ei = sw(U.d.x + s0 + k); let st = emState(ei); if (st <= 0.0) { continue; }
+      tot += st * sf(U.c.z + ei * 5u + 4u).w * rectI(p, n, ei);
+    }
+    if (tot > 0.0) {
+      if (cnt <= FIX_EACH) {
+        for (var k = 0u; k < cnt; k++) {
+          let ei = sw(U.d.x + s0 + k); let st = emState(ei); if (st <= 0.0) { continue; }
+          let I = rectI(p, n, ei); if (I <= 0.0) { continue; }
+          let y = emPoint(ei); let dv = y - p; let dist = length(dv); let wi = dv / dist;
+          let E = st * sf(U.c.z + ei * 5u + 4u).xyz * I * shadow(q, wi, dist - 2.0 * U.l.x);
+          let l = lumi(E); r.E += E; r.dir += wi * l; r.w += l;
+        }
+      } else {
+        // one fixture, drawn in proportion to its exact share; the estimate is the total times that fixture's visibility
+        let u = rnd() * tot; var acc0 = 0.0; var pickE = NOF; var Ip = 0.0;
+        for (var k = 0u; k < cnt; k++) {
+          let ei = sw(U.d.x + s0 + k); let st = emState(ei); if (st <= 0.0) { continue; }
+          let I = rectI(p, n, ei); let w = st * sf(U.c.z + ei * 5u + 4u).w * I;
+          if (w <= 0.0) { continue; }
+          acc0 += w; pickE = ei; Ip = I;
+          if (u < acc0) { break; }
+        }
+        if (pickE != NOF) {
+          var Erf = vec3f(0.0);   // the total in colour: each fixture's exact share
+          for (var k = 0u; k < cnt; k++) {
+            let ei = sw(U.d.x + s0 + k); let st = emState(ei); if (st <= 0.0) { continue; }
+            Erf += st * sf(U.c.z + ei * 5u + 4u).xyz * rectI(p, n, ei);
+          }
+          let y = emPoint(pickE); let dv = y - p; let dist = length(dv); let wi = dv / dist;
+          let E = Erf * shadow(q, wi, dist - 2.0 * U.l.x);
+          let l = lumi(E); r.E += E; r.dir += wi * l; r.w += l;
+        }
+      }
+    }
+  } else {
+    let A = pick(p, n, s0, cnt, false);
+    if (A.ok) {
+      let E = A.f * A.k * shadow(q, A.d, A.dist - 2.0 * U.l.x);
+      let l = lumi(E); r.E += E; r.dir += A.d * l; r.w += l;
+    }
   }
   let B = pick(p, n, sw(cb + 2u), sw(cb + 3u), true);
   if (B.ok) {
@@ -340,7 +437,8 @@ fn bounce(p: vec3f, n: vec3f) -> vec3f {
 fn trace(@builtin(global_invocation_id) gid: vec3u) {
   let li = gid.x + gid.y * 65535u * 64u;
   if (li >= U.a.z) { return; }
-  let t = (U.a.y + li) % U.a.w;
+  let t = texAt(li);
+  if (!inStep(t)) { return; }
   let tx = texel(t);
   if (!tx.ok) { return; }
   rs = hash(t * 9781u + U.a.x * 6271u + 1u);
@@ -369,7 +467,8 @@ fn meanS(t: u32) -> f32 { return iacc[t].w / max(acc[t].w, 1.0); }
 fn resolve(@builtin(global_invocation_id) gid: vec3u) {
   let li = gid.x + gid.y * 65535u * 64u;
   if (li >= U.a.z) { return; }
-  let t = (U.a.y + li) % U.a.w;
+  let t = texAt(li);
+  if (!inStep(t)) { return; }
   let tx = texel(t);
   var E = vec3f(0.0);
   var valid = 1.0;
@@ -389,7 +488,7 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
       let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
       if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
       let q = u32(i32(t) + dy * i32(tx.cw) + dx);
-      if ((texFace[q] >> 31u) != 0u) { continue; }
+      if ((texFace[q] >> 31u) != 0u || acc[q].w <= 0.0) { continue; }   // (v2.2.11: nor one not traced yet)
       let mi = meanI(q); let lq = lumi(mi);
       let w = exp(-f32(dx * dx + dy * dy) / s2) * exp(-abs(lq - lt) / (sg * max(max(lq, lt), 1e-3) + 1e-6));
       bi += mi * w; bw += w;
@@ -405,7 +504,7 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
       let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
       if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
       let q = u32(i32(t) + dy * i32(tx.cw) + dx);
-      if ((texFace[q] >> 31u) != 0u) { continue; }
+      if ((texFace[q] >> 31u) != 0u || acc[q].w <= 0.0) { continue; }
       mn = min(mn, lumi(meanD(q) + meanI(q)));
     } }
     var dn = vec3f(0.0); var dw = 0.0; var sn = 0.0;
@@ -413,7 +512,7 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
       let u = i32(tx.iu) + dx; let v = i32(tx.iv) + dy;
       if (u < 0 || v < 0 || u >= i32(tx.cw) || v >= i32(tx.ch)) { continue; }
       let q = u32(i32(t) + dy * i32(tx.cw) + dx);
-      if ((texFace[q] >> 31u) != 0u) { continue; }
+      if ((texFace[q] >> 31u) != 0u || acc[q].w <= 0.0) { continue; }
       let e = meanD(q) + meanI(q);
       if (lumi(e) > mn * 1.3 + 1e-4) { continue; }
       let w = exp(-f32(dx * dx + dy * dy) / 4.5);
@@ -424,6 +523,7 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
     if (tx.ok) { E = meanD(t) + meanI(t); S = meanS(t); } else { valid = 0.0; }
   }
   irr[t] = vec4f(E, valid);
+  let Ew = E;
   var da = dacc[t];
   if ((U.e.w & 8u) != 0u) {   // the drawn lightmap without the direct sun (bounce keeps it: irr above is whole)
     E = max(E - U.k.xyz * S, vec3f(0.0));   // (the sun's direction was never added to dacc: trace)
@@ -431,18 +531,36 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
   var dirv = vec4f(0.5, 0.5, 0.5, 0.0);
   if (da.w > 1e-9) { let m = da.xyz / da.w; let l = length(m); if (l > 1e-5) { dirv = vec4f(m / l * 0.5 + 0.5, l); } }
   let px = vec2i(tx.coord);
-  textureStore(outL, px, vec4f(E, valid)); textureStore(outD, px, dirv);
-  if (tx.chart) {
-    let lu = tx.iu == 0u; let hu = tx.iu == tx.cw - 1u; let lv = tx.iv == 0u; let hv = tx.iv == tx.ch - 1u;
-    if (lu) { textureStore(outL, px + vec2i(-1, 0), vec4f(E, valid)); textureStore(outD, px + vec2i(-1, 0), dirv); }
-    if (hu) { textureStore(outL, px + vec2i(1, 0), vec4f(E, valid)); textureStore(outD, px + vec2i(1, 0), dirv); }
-    if (lv) { textureStore(outL, px + vec2i(0, -1), vec4f(E, valid)); textureStore(outD, px + vec2i(0, -1), dirv); }
-    if (hv) { textureStore(outL, px + vec2i(0, 1), vec4f(E, valid)); textureStore(outD, px + vec2i(0, 1), dirv); }
-    if (lu && lv) { textureStore(outL, px + vec2i(-1, -1), vec4f(E, valid)); textureStore(outD, px + vec2i(-1, -1), dirv); }
-    if (hu && lv) { textureStore(outL, px + vec2i(1, -1), vec4f(E, valid)); textureStore(outD, px + vec2i(1, -1), dirv); }
-    if (lu && hv) { textureStore(outL, px + vec2i(-1, 1), vec4f(E, valid)); textureStore(outD, px + vec2i(-1, 1), dirv); }
-    if (hu && hv) { textureStore(outL, px + vec2i(1, 1), vec4f(E, valid)); textureStore(outD, px + vec2i(1, 1), dirv); }
+  if (!tx.chart) { textureStore(outL, px, vec4f(E, valid)); textureStore(outD, px, dirv); return; }
+  put(px, tx.iu, tx.iv, tx.cw, tx.ch, vec4f(E, valid), dirv);
+  // v2.2.11: at the sweep's coarse steps a traced texel stands for its tile until its neighbours are traced: its light goes to the
+  // tile's texels that have none yet (4 x 4 at the first step, 2 x 2 at the next three)
+  let k = stepOf();
+  if (k < 4u && tx.ok && acc[t].w > 0.0) {
+    let sz = select(2u, 4u, k == 0u);
+    let o = px - vec2i(i32(tx.iu), i32(tx.iv));
+    for (var v = tx.iv; v < min(tx.iv + sz, tx.ch); v++) { for (var u = tx.iu; u < min(tx.iu + sz, tx.cw); u++) {
+      if (u == tx.iu && v == tx.iv) { continue; }
+      let q = t + (v - tx.iv) * tx.cw + (u - tx.iu);
+      if ((texFace[q] >> 31u) != 0u || acc[q].w > 0.0) { continue; }
+      irr[q] = vec4f(Ew, 1.0);
+      put(o + vec2i(i32(u), i32(v)), u, v, tx.cw, tx.ch, vec4f(E, valid), dirv);
+    } }
   }
+}
+
+/** a chart texel's light and direction, with its chart's gutter beside it where it lies on the chart's edge */
+fn put(px: vec2i, iu: u32, iv: u32, cw: u32, ch: u32, L: vec4f, dirv: vec4f) {
+  textureStore(outL, px, L); textureStore(outD, px, dirv);
+  let lu = iu == 0u; let hu = iu == cw - 1u; let lv = iv == 0u; let hv = iv == ch - 1u;
+  if (lu) { textureStore(outL, px + vec2i(-1, 0), L); textureStore(outD, px + vec2i(-1, 0), dirv); }
+  if (hu) { textureStore(outL, px + vec2i(1, 0), L); textureStore(outD, px + vec2i(1, 0), dirv); }
+  if (lv) { textureStore(outL, px + vec2i(0, -1), L); textureStore(outD, px + vec2i(0, -1), dirv); }
+  if (hv) { textureStore(outL, px + vec2i(0, 1), L); textureStore(outD, px + vec2i(0, 1), dirv); }
+  if (lu && lv) { textureStore(outL, px + vec2i(-1, -1), L); textureStore(outD, px + vec2i(-1, -1), dirv); }
+  if (hu && lv) { textureStore(outL, px + vec2i(1, -1), L); textureStore(outD, px + vec2i(1, -1), dirv); }
+  if (lu && hv) { textureStore(outL, px + vec2i(-1, 1), L); textureStore(outD, px + vec2i(-1, 1), dirv); }
+  if (hu && hv) { textureStore(outL, px + vec2i(1, 1), L); textureStore(outD, px + vec2i(1, 1), dirv); }
 }
 
 fn inside(q: vec3f) -> bool {

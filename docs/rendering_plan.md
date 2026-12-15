@@ -79,3 +79,10 @@ Each step ends with: the benchmark on the same stops, before/after screenshots a
 2. **The single HTML file goes** when the work needs it (streaming, GPU-compressed textures, persistent caches): the build becomes a
    folder (index.html + assets) served from GitHub Pages (the user enables Pages on the repo, or it is set from here if allowed); a
    folder cannot load its assets from a downloaded file (file:// blocks them), so it is opened by its URL.
+
+## v2.2.11: the light toward "instant" (the user: no baking)
+Done: the fixtures' unshadowed direct light exact per texel (Lambert's polygon formula; shadows sampled, Heitz et al. 2018 ratio
+estimator), sweeps coarse to fine (16 steps, 4 x 4 then 2 x 2 tiles filled from their traced texel), each step's 48 ft blocks nearest
+the viewer first, a change clears the sums and restarts coarse.  GPU = CPU kernels agree (QA), the closed room's energy exact.
+Next, by the benchmark: frustum before distance, an edge-aware variance-guided denoiser for sky / bounce, settling on variance,
+and (if fixture switching must land in the very frame) fixtures drawn by the renderer with cached shadow maps (HANDOFF §7 item 4).

@@ -10,6 +10,8 @@ export interface Uni {
 
 const INF = 1e30, NOF = 0xffffffff, PI = Math.PI;
 
+/** v2.2.11 (as the GPU kernel): fixtures in reach that each get their own shadow ray / the most that are summed exactly */
+const FIX_EACH = 8, FIX_EXACT = 64;
 export class CpuKernel {
   rs = 0;
   readonly f: Float32Array;
@@ -276,6 +278,28 @@ export class CpuKernel {
     r.k = wsum / M / Math.max(r.fl, 1e-30);
     return r;
   }
+  /** the integral of cos(theta) over emitter ei's solid angle from p (normal n), clipped to p's hemisphere; 0 behind it (as the GPU's rectI) */
+  rectI(p: number[], n: number[], ei: number): number {
+    const f = this.f, b = (this.U.emOff + ei * 5) * 4;
+    const c = [f[b], f[b + 1], f[b + 2]], a = [f[b + 4], f[b + 5], f[b + 6]], bb = [f[b + 8], f[b + 9], f[b + 10]], en = [f[b + 12], f[b + 13], f[b + 14]];
+    if (en[0] * (p[0] - c[0]) + en[1] * (p[1] - c[1]) + en[2] * (p[2] - c[2]) <= 0) return 0;
+    const V = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [0, 1, 2].map(i => c[i] + s * a[i] + t * bb[i] - p[i]));
+    const Q: number[][] = [], dn = (v: number[]) => n[0] * v[0] + n[1] * v[1] + n[2] * v[2];
+    for (let i = 0; i < 4; i++) {
+      const A = V[i], B = V[(i + 1) % 4], da = dn(A), db = dn(B);
+      if (da >= 0) Q.push(A);
+      if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); Q.push([0, 1, 2].map(j => A[j] + (B[j] - A[j]) * t)); }
+    }
+    if (Q.length < 3) return 0;
+    let sum = 0;
+    for (let i = 0; i < Q.length; i++) {
+      const A = Q[i], B = Q[(i + 1) % Q.length], la = Math.hypot(A[0], A[1], A[2]), lb = Math.hypot(B[0], B[1], B[2]);
+      const ax = A[0] / la, ay = A[1] / la, az = A[2] / la, bx = B[0] / lb, by = B[1] / lb, bz = B[2] / lb;
+      const cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx, l = Math.hypot(cx, cy, cz);
+      if (l > 1e-9) sum += Math.atan2(l, ax * bx + ay * by + az * bz) * (n[0] * cx + n[1] * cy + n[2] * cz) / l;
+    }
+    return Math.abs(sum) * 0.5;
+  }
   /** direct light: one sample from the fixtures that reach this cell, one from its portals.  out: rgb, dir*lum, lum (accumulating) */
   direct(p: number[], n: number[], out: number[]) {
     const U = this.U, u = this.su;
@@ -283,11 +307,48 @@ export class CpuKernel {
     if (gx < 0 || gy < 0 || gz < 0 || gx >= U.gridDim[0] || gy >= U.gridDim[1] || gz >= U.gridDim[2]) return;
     const cb = U.cellW + (Math.floor(gx) + U.gridDim[0] * (Math.floor(gy) + U.gridDim[1] * Math.floor(gz))) * 4;
     const e = U.eps, T = this.T, qx = p[0] + n[0] * e, qy = p[1] + n[1] * e, qz = p[2] + n[2] * e;
-    const A = this.pick(p, n, u[cb], u[cb + 1], false);
-    if (A.ok) {
-      this.shadow(qx, qy, qz, A.dx, A.dy, A.dz, A.dist - 2 * e, T);
-      const E0 = A.f0 * A.k * T[0], E1 = A.f1 * A.k * T[1], E2 = A.f2 * A.k * T[2], L = 0.2126 * E0 + 0.7152 * E1 + 0.0722 * E2;
-      out[0] += E0; out[1] += E1; out[2] += E2; out[3] += A.dx * L; out[4] += A.dy * L; out[5] += A.dz * L; out[6] += L;
+    const s0 = u[cb], cnt = u[cb + 1], f = this.f;
+    if (cnt > 0 && cnt <= FIX_EXACT) {
+      // v2.2.11 (as the GPU kernel): every fixture's unshadowed irradiance exact, only its shadow sampled
+      const em = (k: number) => u[U.listW + s0 + k], st = (ei: number) => this.df[U.stateW + ei], eb = (ei: number) => (U.emOff + ei * 5) * 4;
+      let tot = 0;
+      for (let k = 0; k < cnt; k++) { const ei = em(k), s = st(ei); if (s <= 0) continue; tot += s * f[eb(ei) + 19] * this.rectI(p, n, ei); }
+      if (tot > 0) {
+        const one = (ei: number, Er: number, Eg: number, Eb: number) => {
+          const b = eb(ei), r1 = 2 * this.rnd() - 1, r2 = 2 * this.rnd() - 1;
+          const vx = f[b] + f[b + 4] * r1 + f[b + 8] * r2 - p[0], vy = f[b + 1] + f[b + 5] * r1 + f[b + 9] * r2 - p[1], vz = f[b + 2] + f[b + 6] * r1 + f[b + 10] * r2 - p[2];
+          const dist = Math.hypot(vx, vy, vz), wx = vx / dist, wy = vy / dist, wz = vz / dist;
+          this.shadow(qx, qy, qz, wx, wy, wz, dist - 2 * e, T);
+          const E0 = Er * T[0], E1 = Eg * T[1], E2 = Eb * T[2], L = 0.2126 * E0 + 0.7152 * E1 + 0.0722 * E2;
+          out[0] += E0; out[1] += E1; out[2] += E2; out[3] += wx * L; out[4] += wy * L; out[5] += wz * L; out[6] += L;
+        };
+        if (cnt <= FIX_EACH) {
+          for (let k = 0; k < cnt; k++) {
+            const ei = em(k), s = st(ei); if (s <= 0) continue;
+            const I = this.rectI(p, n, ei); if (I <= 0) continue;
+            const b = eb(ei); one(ei, s * f[b + 16] * I, s * f[b + 17] * I, s * f[b + 18] * I);
+          }
+        } else {
+          const r = this.rnd() * tot; let a0 = 0, pk = -1;
+          for (let k = 0; k < cnt; k++) {
+            const ei = em(k), s = st(ei); if (s <= 0) continue;
+            const w = s * f[eb(ei) + 19] * this.rectI(p, n, ei); if (w <= 0) continue;
+            a0 += w; pk = ei; if (r < a0) break;
+          }
+          if (pk >= 0) {
+            let Er = 0, Eg = 0, Eb = 0;
+            for (let k = 0; k < cnt; k++) { const ei = em(k), s = st(ei); if (s <= 0) continue; const I = s * this.rectI(p, n, ei), b = eb(ei); Er += f[b + 16] * I; Eg += f[b + 17] * I; Eb += f[b + 18] * I; }
+            one(pk, Er, Eg, Eb);
+          }
+        }
+      }
+    } else {
+      const A = this.pick(p, n, s0, cnt, false);
+      if (A.ok) {
+        this.shadow(qx, qy, qz, A.dx, A.dy, A.dz, A.dist - 2 * e, T);
+        const E0 = A.f0 * A.k * T[0], E1 = A.f1 * A.k * T[1], E2 = A.f2 * A.k * T[2], L = 0.2126 * E0 + 0.7152 * E1 + 0.0722 * E2;
+        out[0] += E0; out[1] += E1; out[2] += E2; out[3] += A.dx * L; out[4] += A.dy * L; out[5] += A.dz * L; out[6] += L;
+      }
     }
     const B = this.pick(p, n, u[cb + 2], u[cb + 3], true);
     if (B.ok) {

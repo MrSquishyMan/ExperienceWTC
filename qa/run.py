@@ -28,9 +28,11 @@ async def gpu_checks():
         await P.wait_ready()
         check('GPU: light engine runs on WebGPU compute', 'WebGPU' in (await P.js('() => __WTC.stats()'))['backend'])
         await P.js('() => { __WTC.setCircuit("LAB-A", false); __WTC.setCircuit("LAB-B", false); }')
-        await P.sweeps(6)
+        # v2.2.11: the light already bounced dies off over the sweeps (each a bounce): the offline check holds "exactly 0" from a cold
+        # start; here, after the switch, what remains of the room's ~20 fc must fall below 0.002 fc (0.01%) within 24 sweeps
+        await P.sweeps(24)
         a = await P.js('() => __WTC.irradianceAll()')
-        check('GPU: no light without a source (every circuit off, no sky): every texel 0', a['max'] == 0, f"max {a['max']}")
+        check('GPU: no light without a source (every circuit off, no sky): what had bounced dies away (< 0.002 fc after 24 sweeps)', a['max'] < 0.002, f"max {a['max']:.2e}")
         await P.js('() => __WTC.setCircuit("LAB-A", true)')
         await P.sweeps(48)
         ea, eb = lum(await irr(P, A_PT)), lum(await irr(P, B_FAR))

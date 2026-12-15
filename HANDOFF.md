@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.10 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.11, B5's concrete (§7)
+**Last version:** v2.2.11 (2026-12-14; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.12, the light's next steps or B5's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -67,11 +67,12 @@ legacy/                the old project, text only (read-only reference)
 ### The light engine (what to know before touching it)
 - **Sources:** only emitters (fixtures' luminous faces, in lumens, on circuits), the **sun** (NOAA position for 2001-09-11 08:00 EDT, clear-sky extinction) and the **sky** (Preetham, turbidity 2). Nothing else adds light: no ambient, no fill, no emissive "glow" except a lens showing the very luminance it emits.
 - **Where light is stored:** a lightmap atlas. Every built face of every opaque solid has a chart (default texel 3" on the GPU, 6" on the CPU; terrain coarser), plus a dominant-direction map that lets the normal maps respond to the traced light. Moving solids (doors) have charts too, re-traced where they stand.
-- **Per texel, per sweep:** one direct sample (resampled importance sampling over the emitters and **portals** that can reach its light-grid cell, then one shadow ray), one sun sample (shadow ray through the sun's disk), one bounce ray (cosine; reads the hit texel's last irradiance, so every sweep adds one more bounce).
+- **Per texel, per sweep:** the fixtures' direct light (v2.2.11: each fixture's **unshadowed irradiance exact** (Lambert's polygon formula over its rectangle, clipped to the surface's hemisphere), only the shadows sampled: up to 8 fixtures in reach one shadow ray each, more: one drawn by its exact share; over 64: the old RIS), one sample through the **portals**, one sun sample (shadow ray through the sun's disk), one bounce ray (cosine; reads the hit texel's last irradiance, so every sweep adds one more bounce).
+- **Sweep order (v2.2.11): coarse to fine, nearest first.** A sweep runs in 16 steps; step k traces the chart texels at (u mod 4, v mod 4) = `stepXY(k)` (probes at step 0), so after the first sixteenth of a sweep every 4 x 4 tile has a traced texel, which the resolve spreads over its tile's untraced texels (then 2 x 2 for steps 1 - 3): the lightmap appears whole at once and sharpens, instead of being written in rows. Within a step the texels are grouped by 48 ft block and the blocks are traced nearest the viewer first (`LightEngine.focus`). The steps read an order list (a ninth storage buffer, requested in main.ts); an adapter with only 8 falls back to whole-range dispatches where other steps' texels return at once ("unordered steps" in the HUD's backend).
 - **Portals:** every pane of glass is sampled like a light for whatever lies beyond it (sky, sunlit ground, a lit room); bounce rays that pass through glass add nothing (no double count).
 - **Plane groups (v2.1.15):** coplanar faces on a world axis that touch share one chart (a virtual box per group; members point at it): the floor or wall made of many pieces is lit, filtered and interpolated as one surface (§6an).
 - **Resolve:** direct light kept sharp; bounce light smoothed over its chart (5×5 Gaussian, wider while samples are few, edge-stopped) — it varies slowly and this removes its noise; texels inside other solids take a Gaussian-weighted fill from every valid texel within 3 (v2.1.15); chart gutters filled.
-- **Live changes** (`World.setCircuit`, `moveSolid`): every texel's history is dropped at its next visit, newest-sample-only for 6 sweeps while the bounce settles, then the window doubles each sweep to 2,048 samples (`CapSchedule`).
+- **Live changes** (`World.setCircuit`, `moveSolid`): (v2.2.11) every texel's sums are cleared at once and the sweep restarts at its coarse first step (the new light reaches every tile within a sixteenth of a sweep; the drawn lightmap and the bounce's source keep the old light until each texel's new light lands, so nothing goes black); newest-sample-only for 6 sweeps while the bounce settles, then the window doubles each sweep to 2,048 samples (`CapSchedule`).
 - **Units:** feet, lumens, foot-candles (irradiance), cd/ft² (radiance). Auto exposure (the eye adapting) meters the view.
 - **Checked:** a closed room receives its fixture's lumens (5,002 of 5,000); with ρ = .5 everywhere it receives Φ/(1−ρ) (9,803 of 10,000); every texel exactly 0 with no source; GPU = CPU within noise.
 - **Known limits (to do):** RIS draws candidates uniformly from a cell's list (fine for tens of fixtures in reach; a floor with hundreds wants per-cell weighted tables); one lens mesh per fixture (merge per circuit when floors fill up); glass is drawn as reflection + transparency without its tint on what is behind it; specular highlights are not traced (all surfaces so far are matte); beyond the model's terrain edge the sky's below-horizon colour shows as a flat grey band (the earth past the model) — to be replaced by distant ground when the site is built out.
@@ -939,14 +940,19 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 framing -> its concrete … to the 9th floor's slab; then Tower B. Every beam's shape checked in Book 5 and the 1966 Manual; elevations and
 numbers read with care; ask where a beam's type, purpose or elevation is uncertain.
 
-1. **v2.2.11 — B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
+1. **B5 concrete** (SCA-2, the user sends the drawing and its data; openings round 20-A-2's post): the main slab (+13'-6", 4 1/2"), the plenum roofs (4"), the
    encasements (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min.), openings.
    20-A-73's soffit clips go with the encasement.
 2. **B4 framing (SA-4, beams 15" below El 264)** with the hangers' top bolts (detail 551) under 5161 / 5168, then B4's
    concrete (SCA-3 / 4), then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
 3. **Open:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our reading in
    v2.2.6 (the user didn't know; docs/readings/b5_framing.md "Settled by our own reading"): change them if a photo or sheet says otherwise.
-4. **Standing items carried from v2.1:** rendering plan (settle by variance, a-trous pass, cached light prep, contact shadows); the
+4. **The light, toward "instant" (the user, v2.2.11: no baking):** after v2.2.11 take the user's benchmark (B) at the six stops and
+   time-to-settle; then, in order of what B shows: (a) blocks in the view's frustum before those behind (not only nearest); (b) the
+   sky / bounce term denoised edge-aware with its measured variance (a-trous in chart space) so the first sweeps read smooth;
+   (c) settle on measured variance, not a sweep count; (d) if switching fixtures must be exact in the very frame: the fixtures' direct
+   light drawn by the renderer (analytic, with cached shadow maps per fixture) and the tracer left with the bounce only.
+5. **Standing items carried from v2.1:** rendering plan (settle by variance, a-trous pass, cached light prep, contact shadows); the
    user's benchmark on the current build; browser QA (`python3 qa/run.py`, ~85 min; last 23/23 on v2.1.11: run it this conversation);
    the build size (20.9 MB); the slurry wall's raised parts; the cover photo.
 
@@ -1090,3 +1096,9 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   line, the first 1'-3 1/4" from each column face (3" + 9 1/4" + 3"), struts D / E / H 5 equal spaces (10'-0" columns) or 3 (6'-8"),
   braces G 8 or 6; both towers (Tower B 2,818; not on F's tees, the spandrels or Tower B's T members).  New src/gen/bolt.ts (a bolt
   along any axis).  Offline all ok.
+- **v2.2.11 (2026-12-14), the light made to answer at once (the user: "instantly responsive, no baking"):** fixtures' direct light
+  exact (only shadows sampled: a lit or shadowed texel is right from its first sample; the lab's speckle gone); sweeps coarse to fine
+  (16 steps, tiles filled from their traced texel) and nearest-first by 48 ft block; a change clears the sums and restarts coarse.
+  Offline 19 / 19 (the closed room now 5,000 lm of 5,000 exactly); browser GPU checks (SwiftShader) green; the "no light without a
+  source" GPU check now measures the bounced light dying away (< 0.002 fc after 24 sweeps; "exactly 0" stays the offline check).
+  Not measured on a real GPU here: the user's benchmark (B) before / after decides the next steps (HANDOFF §7 light queue).

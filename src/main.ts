@@ -69,7 +69,9 @@ async function boot() {
   let requiredLimits: Record<string, number> | undefined;
   if (!forceGL && navigator.gpu) {
     const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-    if (ad) requiredLimits = { maxStorageBufferBindingSize: Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 30) };
+    if (ad) requiredLimits = { maxStorageBufferBindingSize: Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 30), maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 30),
+      // v2.2.11: the light kernel's ninth storage buffer (the sweep's order, coarse to fine) where the adapter allows it
+      maxStorageBuffersPerShaderStage: Math.min(ad.limits.maxStorageBuffersPerShaderStage, 10) };
   }
   const renderer = new THREE.WebGPURenderer({ antialias: !settings.taa, trackTimestamp: true, forceWebGL: forceGL, powerPreference: 'high-performance', requiredLimits } as ConstructorParameters<typeof THREE.WebGPURenderer>[0]);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * settings.renderScale); renderer.setSize(innerWidth, innerHeight);
@@ -411,6 +413,7 @@ function frame(app: App, dt: number) {
     input.endFrame(); void takePhoto(app); return;
   }
   syncSun(app);
+  light.focus = [app.cam.position.x, app.cam.position.y, app.cam.position.z];   // v2.2.11: the light traces what is near first
   if (app.state !== 'play') {   // the pause menu: the view holds; the light keeps settling
     light.update(); app.frames++;
     present(app, dt);
@@ -702,6 +705,12 @@ function qaHook(app: App) {
       return sum / Math.max(1, n);
     },
     async irradianceAll() { const irr = await app.light!.readIrr(); let mx = 0, s = 0, n = 0; for (let i = 0; i < irr.length; i += 4) { const L = irr[i] * 0.2126 + irr[i + 1] * 0.7152 + irr[i + 2] * 0.0722; mx = Math.max(mx, L); s += L; n++; } return { max: mx, mean: s / n, n }; },
+    /** QA (v2.2.11): the brightest texels: index, irradiance (lum), sample count, chart or probe */
+    async irrTop(k = 8) {
+      const L = app.light as GpuLight, irr = await L.readRaw('irr'), acc = await L.readRaw('acc'), C = app.ls!.counts.chartTex, out: number[][] = [];
+      for (let i = 0; i < irr.length / 4; i++) { const v = irr[i * 4] * 0.2126 + irr[i * 4 + 1] * 0.7152 + irr[i * 4 + 2] * 0.0722; if (v > 0) out.push([i, v, acc[i * 4 + 3], i < C ? 1 : 0, irr[i * 4 + 3]]); }
+      out.sort((a, b) => b[1] - a[1]); return { n: out.length, top: out.slice(0, k) };
+    },
     solids: (tag: string) => app.world!.solids.filter(x => x.tag === tag).map(s => ({ id: s.id, c: s.c, h: s.h, yaw: s.yaw })),
     async load(name: 'lab' | 'site') { await loadScene(app, name); },
     snapshot: (w = 1280, h = 720) => snapshot(app, w, h),
