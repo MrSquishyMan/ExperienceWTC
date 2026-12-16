@@ -142,8 +142,10 @@ def find(x0, z0, x1, z1):
 # original (the Revit labels carry few), feet above El 242 (None = note 1, +13'-2").
 # 5355 and its hanger (v2.2.14, the user: "make sure those are sitting IN THEIR PLACE"): SA-3 draws them 2'-1" north of 5359 (and SA-4
 # its hanger's dot ~2'-6" north), where the scan registered on 83 columns (rms 4 px) puts them at z -95.9; the "201'-3"" dimension (and
-# the Revit, which followed it) would put them 3'-11" north (z -97.67): taken as drawn
-Z5355 = -95.9
+# the Revit, which followed it) would put them 3'-11" north (z -97.67): taken as drawn until v2.3.4
+# v2.3.4 (the user: "match the ordinate string on the most updated/revised plan we have for it"): SA-3 rev 7 and SA-4 rev 6 both carry
+# "201'-3"" (SA-4 for 5161 over the hanger): 5355, its hanger and 5161 on z = 103.583 - 201'-3" = -97.667
+Z5355 = 103.583 - (201 + 3 / 12)
 CORE = [  # (x0, z0, x1, z1) as drawn in the Revit (2 decimals), number, offset
     ((-66.09, -28.42, -66.09, -37.62), 5834, None), ((-66.09, -7.04, -66.09, -23.33), 5871, None), ((-66.03, -2.46, -66.03, 3.38), 5872, None),
     ((-66.06, 7.71, -66.06, 23.33), 5870, None), ((-66.06, 28.42, -66.06, 37.63), 5835, None), ((-42.16, -5.08, -64.66, -5.08), 5889, None),

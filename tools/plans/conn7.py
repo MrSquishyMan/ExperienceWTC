@@ -16,8 +16,10 @@ IN = 1 / 12
 F8 = lambda s: eval(s.replace(' ', '+')) if isinstance(s, str) else s
 
 # ---------------------------------------------------------------- the details (inches); P / Q / R = (width, thickness); K / L = (n, d)
-def S(kind, A=None, B=None, P=None, Q=None, R=None, K=None, L=None, name=''):
-    return dict(kind=kind, A=A, B=B, P=P, Q=Q, R=R, K=K, L=L, name=name)
+def S(kind, A=None, B=None, P=None, Q=None, R=None, K=None, L=None, name='', clip=None):
+    """clip: a 'z' section's own top clip (flat leg, up leg, t, length, bolts n, d, their offsets from the face, the gage line's side) in
+    place of 6-AB1-234's L 4 x 4 x 3/8; L = (0, d): no bolts through the seat"""
+    return dict(kind=kind, A=A, B=B, P=P, Q=Q, R=R, K=K, L=L, name=name, clip=clip)
 D7 = {
     '701': [S('fp', 28.25, 12, (8.25, .75), (8.75, 1), (8.75, 1), (9, 1.125), (9, 1.125), 'X-X'), S('fp', 13.75, 16, (8, .875), (8, 1), (8, 1), (8, 1), (8, 1), 'Y-Y'),
             S('fp', 28.25, 10, (8, .625), (8, .875), (8, .875), (6, 1), (6, 1), 'X1-X1'), S('fp', 27, 8, (6, .625), (6, .875), (6, .875), (6, 1.125), (6, 1.125), 'Y1-Y1')],
@@ -38,7 +40,11 @@ D7 = {
             # section c-c (the S beam, 3934): tapered PL 3/4 top and bottom (8" at the beam, 15" at the column; 0'-11 1/4" long) with
             # 4 - 1" A490 each, on PL 4 x 3/4 x 0'-8" at the face, stiffener PL 3/4 x 8" x 1'-0"
             S('fp', None, 12, (8, .75), (15, .75), (15, .75), (4, 1), (4, 1), 'c-c')],
-    '715': [S('z', 9.25, 12, (5.5, .5), (6.25, .5), L=(4, .75), name='Z-Z'), S('z', 20.75, 10, (6, .375), (6, .5), L=(2, 1), name='Z1-Z1')],
+    '715': [S('z', 9.25, 12, (5.5, .5), (6.25, .5), L=(4, .75), name='Z-Z'), S('z', 20.75, 10, (6, .375), (6, .5), L=(2, 1), name='Z1-Z1'),
+            # v2.3.4 (the user: "do what the plan says"): 3929 into the W face has no Z mark; section b-b draws its seat PL 7 x 1/2 on
+            # PL 7 x 1/2, 10" deep (3/8 welds), no bolts in it; the plan its top clip L 6 x 3 1/2 x 3/8 x 0'-6", 2 - 1" A325 along the
+            # beam 3" apart on one gage line 2" north of the web (scaled); A as Z-Z (the plan gives none)
+            S('z', 9.25, 10, (7, .5), (7, .5), L=(0, 1.0), name='b-b', clip=(6, 3.5, .375, 6, 2, 1.0, (2.0, 5.0), -2.0))],
     '716': [S('fp', 25.75, 12, (7, .625), (10.5, .625), (6.5, .625), None, (3, 1), 'X-X'), S('fp', 9.75, 12, (6, .625), (7, .75), (7, .75), (6, 1), (6, 1), 'Y-Y'),
             # section a-a (Tower A only): the 30WF108 from the S beside the column's corner: PL 3/4 seat (4 - 1" A490) on PL 1" stiffener
             # 1'-2" deep (4" + 6"), a top plate with shim welded 7/16 to the column
@@ -130,7 +136,7 @@ PICK = {
     # 714 (220): Y-Y the E beam, c-c the S beam
     (3929, '604'): 'Y-Y', (3934, '604'): 'c-c',
     # 715 (221): Z1-Z1 the beam into the end face, Z-Z the side beams
-    (3922, '604'): 'Z1-Z1', (3972, '605'): 'Z1-Z1', (3929, '605'): 'Z-Z', (3955, '605'): 'Z-Z',
+    (3922, '604'): 'Z1-Z1', (3972, '605'): 'Z1-Z1', (3929, '605'): 'b-b', (3955, '605'): 'Z-Z',
     # 716 (222): Y-Y the E beam, a-a (Tower A only) the 30WF108 from the S at the column's corner
     (3996, '904'): 'Y-Y', (3981, '904'): 'a-a',
     # 718 (224): Y-Y the E beam, a-a / b-b the S beam beside the column's W part
@@ -503,6 +509,7 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                     Pw, Pt = s['P']; Qw, Qt = s['Q']; Bd = s['B']; Ln = s['L'] or (4, .75)
                     nrow = max(1, math.ceil(Ln[0] / 2)); pit = 3.375 if Ln[1] >= 1.125 else 3.0
                     qlen = 2.0 + (nrow - 1) * pit + 1.5
+                    if not Ln[0]: qlen = max(qlen, Pw - gap)          # no bolts in it (715 b-b): the seat out over its stiffener
                     qw = max(Qw, bf); inner = BOXIN.get(e['id']) if ax == 1 else None
                     if inner: qw = min(qw, 2 * inner - 0.125)          # between the box's PL2s (an end along z on PL1)
                     ins = rec.get('inside')
@@ -521,7 +528,7 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                             if -gap < dd < qlen: qlen = dd - 0.25; notes.append(f'{m["no"]} {end}: seat stopped at {o["no"]}\'s web ({qlen:.2f}")')
                         fr.box(-gap, qlen, -qw / 2, qw / 2, Bt - Qt * IN, Bt, src, tag + ':Q')
                     fr.box(-gap, -gap + Pw, -Pt / 2, Pt / 2, Bt - Qt * IN - Bd * IN, Bt - Qt * IN, src, tag + ':P')
-                    for r in range(nrow):
+                    for r in range(nrow if Ln[0] else 0):
                         for sv in ((-g_ / 2, g_ / 2) if Ln[0] >= 2 * (r + 1) else (g_ / 2,)):
                             fr.vbolt(2.0 + r * pit, sv, Bt - Qt * IN, Bt + tf * IN, Ln[1], src)
                     if s['kind'] == 'fp' and s['R'] and s['K']:
@@ -535,6 +542,13 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                         for r in range(nk):
                             for sv in ((-g_ / 2, g_ / 2) if Kn[0] >= 2 * (r + 1) else (g_ / 2,)): fr.vbolt(2.0 + r * pk, sv, T + Rt * IN, T - tf * IN, Kn[1], src)
                         cuts[(i, end)] = rlen + 0.25
+                    elif s.get('clip'):
+                        fl, ul, ct, cln, cn, cd, offs, side = s['clip']
+                        cl = f'{src0}: {ref(det)} section {s["name"]}: top clip L {fl:g} x {ul:g} x {ct:g} x 0\'-{cln:g}", {cn} - {cd:g}" A325'
+                        fr.box(-gap, fl - gap, -cln / 2, cln / 2, T, T + ct * IN, cl, tag + ':clip')
+                        fr.box(-gap, ct - gap, -cln / 2, cln / 2, T + ct * IN, T + ul * IN, cl, tag + ':clip')
+                        for o_ in offs[:cn]: fr.vbolt(o_ - gap, side, T + ct * IN, T - tf * IN, cd, cl)
+                        cuts[(i, end)] = fl - gap + 0.25
                     else:
                         # the top clip L 4 x 4 x 3/8 x 0'-4" (6-AB1-234 Z-Z, min.): its horizontal leg on the flange, the other up the face
                         # (where the plan leaves the beam 6" off the face, 709, the clip's flat leg spans the gap onto the flange: "clip angle
@@ -668,6 +682,26 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                 pass   # the rows across the box columns: built by row() below
             else:
                 notes.append(f'{m["no"]} {end} ({e["to"]}, {det}): not built')
+    # 715 (6-AB1-221), v2.3.4 (the user: "do what the plan says"): 3936 passes beside 605's W face on its way into 3929's web (section
+    # b-b) and is held by the column too: section a-a's seat PL 8 1/2 x 1/2 (7" out from the face; 8 1/2" along the beam) on a PL 1/2
+    # stiffener 10" deep, 1" short of the seat's edge (3/8 welds), and the plan's top clip (L 6 x 3 1/2 x 3/8 x 0'-6" as the other clip
+    # on the sheet) with 2 - 1" A325 through the flange, 3" apart along the beam.  Both end at the column's S end (the plan).  The plan
+    # draws the clip's bolts over the web's line (scaled): they go on the flange's E half, 3" from the face, the nearest gage clear of it.
+    for i, m in enumerate(members):
+        if m['no'] != 3936: continue
+        d, bf, tf, tw = dims(m); T = m['top']; Bt = T - d * IN; pt = pl_t(m)
+        c5 = CB['605']; face = c5['x'] - c5['sx'] / 2      # 605's W face
+        zs = c5['z'] + c5['sz'] / 2 - 4.25 * IN             # the seat's and the clip's S ends on 605's S face
+        fr = Fr(0, 1, face, zs, f'm{i}b', parts, bolts)     # a: inches W from the face; s: inches along the beam (z)
+        src = f'{m["no"]} ({m["shape"]}) beside column 605, {ref("715")} section a-a / plan: seat PL 8 1/2 x 1/2 (7" out) on PL 1/2 x 10" stiffener (3/8 welds); top clip L 6 x 3 1/2 x 3/8 x 0\'-6", 2 - 1" A325'
+        tag = f'conn:{m["no"]}:605'
+        fr.box(0, 7, -4.25, 4.25, Bt - .5 * IN, Bt, src, tag + ':Q')
+        fr.box(0, 6, -.25, .25, Bt - .5 * IN - 10 * IN, Bt - .5 * IN, src, tag + ':P')
+        top = T + pt * IN; zc = 4.25 - 3.0                  # the clip's 6" along the beam, its S end on the seat's
+        fr.box(0, 6, zc - 3, zc + 3, top, top + .375 * IN, src, tag + ':clip')
+        fr.box(0, .375, zc - 3, zc + 3, top + .375 * IN, top + 3.5 * IN, src, tag + ':clip')
+        for sv in (zc - 1.5, zc + 1.5): fr.vbolt(3.0, sv, top + .375 * IN, T - tf * IN, 1.0, src)
+        notes.append('3936 beside 605: 715 section a-a seat and the plan\'s top clip (v2.3.4)')
     return parts, bolts, notes, cuts
 
 

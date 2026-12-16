@@ -24,10 +24,13 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
   channel_runs?: { wall: number | string; a: [number, number]; b: [number, number] }[];
   channel_angles?: { col: string; wall: number; x: number; z: number; width: number; kind: string; by?: string }[]; notes: string[];
   conn_parts?: { lo: [number, number, number]; hi: [number, number, number]; g: string; src: string; tag: string }[];
+  studs?: Stud[];
   bolts?: Bolt[];
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[] }
 /** a bolt: its axis (0 x, 1 El, 2 z), the two other coordinates (x, El, z order), the head's / nut's bearing faces along it, d inches */
 interface Bolt { ax: number; p: [number, number]; c0: number; c1: number; d: number; flat: string; g: string; src: string }
+/** a headed stud welded to the steel: the shank from c0 (the weld) to the head, the head at c1 (bolt-style axis and position) */
+interface Stud { ax: number; p: [number, number]; c0: number; c1: number; d: number; head: [number, number]; src: string }
 
 /** pipe sizes (1966 Manual, standard weight): nominal -> [outside diameter, wall] inches */
 const PIPE: Record<string, [number, number]> = { '3': [3.5, 0.216], '3.5': [4.0, 0.226], '6xs': [6.625, 0.432] };
@@ -51,6 +54,17 @@ function bolt(w: World, b: Bolt, mat: string, tag: string) {
   seg(b.c0 - dir * hh, b.c0, hex, 'head');
   seg(b.c1, b.c1 + dir * nh, hex, 'nut');
   seg(b.c1 + dir * nh, b.c1 + dir * (nh + 0.25 * IN), oct, 'end');
+}
+
+/** a headed stud: an octagonal shank d across, its head (diameter, thickness) at c1 (octagons: the plates take four slanted edges) */
+function stud(w: World, s: Stud, mat: string, tag: string) {
+  const A: V3 = s.ax === 0 ? [1, 0, 0] : s.ax === 1 ? [0, 1, 0] : [0, 0, 1], X = UNIT[s.ax === 1 ? 'x' : 'y'];
+  const V: V3 = [A[1] * X[2] - A[2] * X[1], A[2] * X[0] - A[0] * X[2], A[0] * X[1] - A[1] * X[0]];
+  const P = (c: number): V3 => s.ax === 0 ? [c, yOf(s.p[0]), s.p[1]] : s.ax === 1 ? [s.p[0], yOf(c), s.p[1]] : [s.p[0], yOf(s.p[1]), c];
+  const ngon = (r: number, n: number): [number, number][] => Array.from({ length: n }, (_, k) => [r * Math.cos(Math.PI / n + 2 * Math.PI * k / n), r * Math.sin(Math.PI / n + 2 * Math.PI * k / n)]);
+  const dir = Math.sign(s.c1 - s.c0), ht = s.head[1] * IN, hc = s.c1 - dir * ht;
+  polyPlate(w, P((s.c0 + hc) / 2), X, V, ngon(s.d / 2 * IN / Math.cos(Math.PI / 8), 8), Math.abs(hc - s.c0), { mat, src: s.src, tag: `${tag}:shank`, texel: 1 / 16 });
+  polyPlate(w, P((hc + s.c1) / 2), X, V, ngon(s.head[0] / 2 * IN / Math.cos(Math.PI / 8), 8), ht, { mat, src: s.src, tag: `${tag}:head`, texel: 1 / 16 });
 }
 
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
@@ -158,7 +172,9 @@ export function buildFraming(w: World, which: 'B5' | 'B4' = 'B5'): { notes: stri
       const P = h.plate, ha = P.along / 2, hc = P.across / 2, [hx, hz] = P.run === 'x' ? [ha, hc] : [hc, ha];
       box(w, h.x - hx, h.e1, h.z - hz, h.x + hx, h.e1 + P.t, h.z + hz, MAT, `${h.src}; the top PL`, `str:${lv}:hanger:plate`);
     }
-    notes.push(`${L.level} connections: ${nParts} plates / angle legs, ${nBolts} bolts, ${(L.hangers ?? []).length} hangers; ${moved} ends' hardware moved off a brace's plate`);
+    // the headed studs / shear anchors welded to the steel (B4: SA-4 section Z-Z on the (+4) members' webs)
+    for (const st of L.studs ?? []) stud(w, st, MAT, `str:${lv}:stud`);
+    notes.push(`${L.level} connections: ${nParts} plates / angle legs, ${nBolts} bolts, ${(L.studs ?? []).length} studs, ${(L.hangers ?? []).length} hangers; ${moved} ends' hardware moved off a brace's plate`);
   }
   // ---------------------------------------------------------------- the channels outside the wall and their angles (6-AB2-25)
   if (L.channel && L.channel_runs) {

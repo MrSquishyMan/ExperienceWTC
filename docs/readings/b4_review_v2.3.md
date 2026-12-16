@@ -93,3 +93,33 @@ Book 6 "Ref. centre line of column" vs the plans' "6"" gaps: A governs (it is th
   small ones at 805, 1003 / 1004, 1005 and 508 measured off the columns drawn beside them (SCA-3 sits 3" - 6" off the fit locally, so
   each is read relative to its column, not to the fit).  Checked by overlaying the built openings on both scans.
 - **Moved to v2.3.4 (steel)**: SA-4 Z-Z's headed anchors on the (+4) webs and Book 5's studs (both inside the slab).
+
+## Settled in v2.3.4 (built)
+
+- **715 at 605** (6-AB1-221, read again at 200 dpi in all its views): the plan frames 3936 (from the S) into 3929's web (section b-b's
+  L 3 x 3 x 3/8, 4 - 3/4" A325), as SA-4 and the model have it; v2.3.1 reported it backwards.  What the sheet adds: 3929's end at 605's
+  W face has no Z mark: b-b draws its seat PL 7 x 1/2 on a PL 7 x 1/2 stiffener 10" deep (3/8 welds), the plan its top clip
+  L 6 x 3 1/2 x 3/8 x 0'-6" with 2 - 1" A325 (3" apart along the beam, 2" N of the web).  3936 passes beside 605's W face and is held
+  by it: a-a's seat PL 8 1/2 x 1/2 (7" out) on a PL 1/2 stiffener 10" deep, and the plan's top clip with 2 - 1" A325 (drawn over the
+  web's line: placed on the flange's E half, 3" from the face), both ending at 605's S face.
+- **Z-Z anchors:** 198 of 3/4" x 7 5/16" headed shear anchors @ 12", one each side of the (+4) webs, 7 1/2" under the top of steel;
+  stations centred on each member (ASSUMED); 7 left out where a connection, a beam or a column stands.
+- **5355 / its hanger / 5161** on "201'-3"" (z -97.67), both plans' string (the user).
+
+## Read, not yet built: 719A at 1006 (6-AB1-225, the clouded revision of 10-7-68)
+
+- The plan is drawn turned 180 degrees (up = S, right = W): the box column above the row (3911 / 3910 along its N face), the beam from
+  below = 3984 (24WF68, (+4)) coming from the N into the row by 1006's W plate.
+- Section b-b (looking along x): 3984 in elevation over the row's cross-section (the BU 16 x 6 with PL 1/2 stiffeners), seated on
+  PL 9" / 7" x 5/8 x 1'-3" on the row's top; **L 4 x 3 1/2 x 7/16 x 1'-4" "Dtl 719A only"**, standing on that plate against 1006's N face
+  beside 3984's web, welded 3/8 with 2" returns top and bottom.
+- Plan: **L 3 x 3 x 3/8 x 0'-8" "Use in detail 719A only"** at the corner between 1006's W plate and 3984's end.
+- To do: place both against the model's 3984 end (z 37.98, coped 20 1/2" over the row) and the row's seat, and check how 3910's
+  remark 4 (719A at its left support, east of the column) is drawn: the sheet shows one 719A arrangement.
+
+## Not found yet: SA-4 section X-X's two beams by 508
+
+- Strings "41'-8"" / "40'-0"" (x 61.917 / 63.583), N-S between 4006 and 3920, each with an angle drawn on its W side; section X-X: two
+  small WF beams, L 5 x 3 x 3/8 between their top flanges, 5/16 welds 3" long; no size and no reference on SA-4 (the user has seen
+  similar details in the books).  Book 6's index (_Drawing Book Index) lists sheet numbers only; the next step is a page-by-page look
+  through 6-AB2 (WTCI-000022-L) for the same detail.

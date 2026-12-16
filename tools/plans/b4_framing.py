@@ -785,9 +785,48 @@ for m in members:
     for end in ('a', 'b'):
         if not m['ends'].get(end): notes.append(f'{m["no"]} end {end} at {m[end]}: free')
 
+# ---------------------------------------------------------------- SA-4 section Z-Z: the (+4) members' headed shear anchors
+# "3/4" dia x 7 5/16" headed shear anchors @ 12" o.c. (WTC 230.00)", 7 1/2" under the top of steel, drawn one each side of the web
+# (v2.3.4).  Stations 12" apart, centred on the member (6" in from its ends, ASSUMED); a station where a connection, a beam framing in
+# or an opening in the slab stands in the anchor's way is left out (counted in the notes).  Head 1 1/4" x 3/8" (the 3/4" stud's).
+STUDS = []
+OPN = json.load(open(os.path.join(ROOT, 'data', 'tower_a', 'b4_concrete.json')))['openings']
+SL, HD, HT = 7.3125, 1.25, .375
+for m in members:
+    if abs(m['top'] - (264 + 4 * IN)) > 1e-3: continue
+    S_ = sh(m['shape']); tw = S_['tw']; ax = axis(m); lat = m['a'][1 - ax]
+    a0, a1 = sorted([m['a'][ax], m['b'][ax]]); n = int((a1 - a0 - 1.0) // 1.0) + 1; mid = (a0 + a1) / 2
+    el = m['top'] - 7.5 * IN; kept = skipped = 0
+    for k in range(n):
+        st = mid + (k - (n - 1) / 2) * 1.0
+        for sd in (-1, 1):
+            c0, c1 = lat + sd * tw / 2, lat + sd * (tw / 2 + SL * IN)
+            lo = [0, el - HD / 2 * IN, 0]; hi = [0, el + HD / 2 * IN, 0]
+            ia, il = (0, 2) if ax == 0 else (2, 0)
+            lo[ia], hi[ia] = st - HD / 2 * IN, st + HD / 2 * IN; lo[il], hi[il] = min(c0, c1), max(c0, c1)
+            def hit(b0, b1): return all(b0[q] < hi[q] - 1e-4 and lo[q] < b1[q] - 1e-4 for q in (0, 1, 2))
+            bad = any(hit(p['lo'], p['hi']) for p in C_PARTS)
+            for o in members:
+                if bad: break
+                if o is m: continue
+                So = sh(o['shape']); oa = axis(o); ol = o['a'][1 - oa]; t0, t1 = sorted([o['a'][oa], o['b'][oa]])
+                b0 = [0, o['top'] - So['d'], 0]; b1 = [0, o['top'], 0]
+                ja, jl = (0, 2) if oa == 0 else (2, 0)
+                b0[ja], b1[ja] = t0, t1; b0[jl], b1[jl] = ol - So['bf'] / 2, ol + So['bf'] / 2
+                bad = hit(b0, b1)
+            bad = bad or any(o_['x0'] < hi[0] and lo[0] < o_['x1'] and o_['z0'] < hi[2] and lo[2] < o_['z1'] for o_ in OPN)
+            bad = bad or any(c['x'] - c['sx'] / 2 < hi[0] and lo[0] < c['x'] + c['sx'] / 2 and c['z'] - c['sz'] / 2 < hi[2] and lo[2] < c['z'] + c['sz'] / 2
+                             for c in CB.values() if 'sx' in c)
+            if bad: skipped += 1; continue
+            p_ = [st, el] if ax == 0 else [el, st]       # bolt-style: ax 2 (along z) p = [x, El]; ax 0 p = [El, z]
+            STUDS.append(dict(ax=2 if ax == 0 else 0, p=[round(v, 5) for v in ([st, el] if ax == 0 else [el, st])], c0=round(c0, 5), c1=round(c1, 5),
+                              d=.75, head=[HD, HT], src=f'{m["no"]} ({m["shape"]}, (+4)): SA-4 section Z-Z: 3/4" x 7 5/16" headed shear anchor @ 12" o.c. (WTC 230.00), 7 1/2" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)'))
+            kept += 1
+    notes.append(f'{m["no"]}: {kept} Z-Z anchors ({n} stations x 2), {skipped} left out where a connection, a beam, a column or an opening stands')
+
 out = dict(level='B4', name='Sub-Level 3 framing (El 264), SA-4 rev 6', ref=REF, typ=TYP, shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items()},
            source='tools/plans/b4_framing.py (SA-4 rev 6; the user\'s Revit S-A-4; Book 5 5-AB1 / 5-AB2-24; 19-AB-912)',
-           members=members, posts=[], conn_parts=C_PARTS, bolts=C_BOLTS, notes=notes)
+           members=members, posts=[], conn_parts=C_PARTS, bolts=C_BOLTS, studs=STUDS, notes=notes)
 for m in out['members']: m.pop('fix', None); m.pop('drawn', None)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b4_framing.json')
 json.dump(out, open(p, 'w'), indent=1)

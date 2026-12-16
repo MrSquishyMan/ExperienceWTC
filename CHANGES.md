@@ -6,6 +6,66 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.3 — 2026-12-16 (rounds v2.3.1 – v2.3.4) — B4 checked again: connections, concrete, framing items
+
+The fourth conversation.  A cleanup, in-depth review and correction run of B4's framing, connections and concrete (the user): every
+Book 6 sheet read again at 200 dpi, Book 8's sublevel-3 concrete sheets found and used for the first time, every slab opening read
+again to well under an inch.
+
+### Added
+
+- **Concrete (v2.3.2 / v2.3.3):** the slab's band over the perimeter wall to 1'-9" outside the column line (8-AB4-10.1 A-A), square
+  round the corners, filled under it between the F strut's face plates and over their tops; H-H down-stands under the eight (+4)
+  members; 6" curbs (El +0'-8") round both A/C plenums (G-G); the corridor's north end at El 264'-6" (a 6" topping to the wall);
+  three shafts that had been left out (east of 501, 502 and 1001).
+- **Steel (v2.3.4):** SA-4 section Z-Z's headed shear anchors on the (+4) members' webs (198, 3/4" x 7 5/16" @ 12", one each side);
+  715's seat and top clip holding 3936 beside 605, and 3929's own seat and clip there (section b-b).
+- **Tools:** `band_dump.ts` (each solid's exact footprint inside a horizontal band, for the concrete), `joint_dump.ts` +
+  `joint_sheet.py` (contact sheets of every joint; ARCH=1 draws the concrete), `steel_check.ts` (overlap and floating checks on the
+  site with every pair listed, 4 minutes); studs as a kind of steel in `framing.ts`.
+
+### Changed or corrected
+
+- **Connections (v2.3.1):** each column end's section now comes from its sheet's plan marks (`conn7.PICK`, every end listed; wrong
+  before at 704, 708, 709, 710, 711A, 722, 723, 702); 710's A; 709's 6" gap; 702 a-a's seat; 714 c-c, 716 a-a, 718 a-a / b-b, 724's
+  flange plates; the rows beside the box columns on their own sheets' plates; 19-AB-912's angles.
+- **Openings:** every wall opening from its string with its outer edge on B-B's line (1'-7" in); the small core openings measured
+  relative to the columns drawn beside them (SCA-3 sits 3" - 6" off its fit locally).
+- **The slab** is cut round each column's own footprint in the band (box columns whole, wide flanges round flanges and web) and cast
+  through the braces and corner channels; v2.2.21 cut whole diagonal boxes round the braces.
+- **5355, its hanger (B5) and 5161 (B4)** on the "201'-3"" string (z -97.67), not on SA-3's drawn line (the user, v2.3).
+- **715 / 605:** v2.3.1 told the user the sheet framed 3929 into 3936's web; read again in v2.3.4 it frames 3936 into 3929's web, as
+  SA-4 and the model have it: the difference was only the column supports above.
+
+### Decisions with the user
+
+- Build what the plans directly confirm with no doubt; ask otherwise.  No later SCA revision exists: the attached sheets are the newest.
+- Held with the architecture: walls, doors, ceilings, lights, railings.  Concrete tied to the structure (curbs, pads, ramps) is built
+  with it.
+- Tolerance: "3" is far too much. even 1" is too much": every edge from its string or measured as close as possible.
+- The ramp and the corridor's end are at El 264'-6"; the elevator lobby beyond the wall is subgrade, not the Tower A contract: skipped.
+- The band over the wall goes on round the corners, its edges meeting square.  Positions follow the newest plan's ordinate strings.
+
+### Handed on (HANDOFF §7)
+
+- 719A at 1006 (3910 / 3984 / 3911): the sheet's added angles read (docs/readings/b4_review_v2.3.md), not yet placed.
+- SA-4 section X-X's two small beams by 508 (x 61.917 / 63.583): no size anywhere found yet (Book 6's 6-AB2 index has no titles;
+  the next step is a page-by-page look through 6-AB2 for a similar detail).
+- Book 5's studs on the type 700 plates (11,292 on 232 beams, all inside the slab): asked whether to build them.
+
+### Open assumptions
+
+- H-H's 2" cover; the 264'-6" topping's 6" (M-M shows only the step); the Z-Z anchors' stations (centred, 12"); 715's clip bolts
+  moved off the web's line onto the flange; the plenum curbs on all four sides (notes on two, the curb's lines drawn on four).
+
+Checks: the offline suite (19) on every round; the browser QA on v2.3.4, all 42 checks ok (the site's reference views too slow
+to wait for here).
+
+Rounds: v2.3.1 connections sheet by sheet · v2.3.2 concrete from Book 8 · v2.3.3 corners square, lobby dropped · v2.3.4 715 at 605,
+Z-Z anchors, 5355 on its string, browser QA, handoff.
+
+---
+
 ## v2.2 — 2026-12-13 to 2026-12-15 (rounds v2.2.1 – v2.2.21) — Tower A's framing, B5 and B4
 
 The third conversation. It framed Tower A's B5 and B4 levels from SA-3 / SA-4 (Book 5 rows, Book 6 connections), cast B5's slab and

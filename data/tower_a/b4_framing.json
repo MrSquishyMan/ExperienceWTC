@@ -4816,12 +4816,12 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3929) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.5625,
-    "back_b": 0.27083,
+    "back_b": 0.33333,
     "parts": [
      [
       -2.8752,
       -25.9534,
-      3.20837,
+      3.14587,
       -25.2034
      ]
     ]
@@ -21497,23 +21497,23 @@
   },
   {
    "lo": [
-    2.93753,
+    3.08337,
     261.3458,
-    -25.86965
+    -25.87007
    ],
    "hi": [
     3.6667,
     261.38747,
-    -25.28715
+    -25.28673
    ],
    "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z-Z (P (5.5, 0.5), Q (6.25, 0.5), R None, B 12\", K None, L (4, 0.75))",
+   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b (P (7, 0.5), Q (7, 0.5), R None, B 10\", K None, L (0, 1.0))",
    "tag": "conn:3929b:Q"
   },
   {
    "lo": [
-    3.20837,
-    260.3458,
+    3.08337,
+    260.51247,
     -25.59923
    ],
    "hi": [
@@ -21522,37 +21522,37 @@
     -25.55757
    ],
    "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z-Z (P (5.5, 0.5), Q (6.25, 0.5), R None, B 12\", K None, L (4, 0.75))",
+   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b (P (7, 0.5), Q (7, 0.5), R None, B 10\", K None, L (0, 1.0))",
    "tag": "conn:3929b:P"
   },
   {
    "lo": [
-    3.2292,
+    3.1667,
     262.7083,
-    -25.74507
+    -25.8284
    ],
    "hi": [
     3.6667,
     262.73955,
-    -25.41173
+    -25.3284
    ],
    "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 (min. 0'-4\"), its flat leg 5.25\" across the 2.25\" gap",
+   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: top clip L 6 x 3.5 x 0.375 x 0'-6\", 2 - 1\" A325",
    "tag": "conn:3929b:clip"
   },
   {
    "lo": [
     3.63545,
     262.73955,
-    -25.74507
+    -25.8284
    ],
    "hi": [
     3.6667,
-    263.04163,
-    -25.41173
+    262.99997,
+    -25.3284
    ],
    "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 (min. 0'-4\"), its flat leg 5.25\" across the 2.25\" gap",
+   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: top clip L 6 x 3.5 x 0.375 x 0'-6\", 2 - 1\" A325",
    "tag": "conn:3929b:clip"
   },
   {
@@ -37904,6 +37904,66 @@
    "g": "m253b",
    "src": "5161 (12B16.5) right end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\"",
    "tag": "conn:5161b:angle"
+  },
+  {
+   "lo": [
+    3.08327,
+    261.3458,
+    -24.79198
+   ],
+   "hi": [
+    3.6666,
+    261.38747,
+    -24.08365
+   ],
+   "g": "m98b",
+   "src": "3936 (16WF36) beside column 605, 6-AB1-221 detail 715 section a-a / plan: seat PL 8 1/2 x 1/2 (7\" out) on PL 1/2 x 10\" stiffener (3/8 welds); top clip L 6 x 3 1/2 x 3/8 x 0'-6\", 2 - 1\" A325",
+   "tag": "conn:3936:605:Q"
+  },
+  {
+   "lo": [
+    3.1666,
+    260.51247,
+    -24.45865
+   ],
+   "hi": [
+    3.6666,
+    261.3458,
+    -24.41698
+   ],
+   "g": "m98b",
+   "src": "3936 (16WF36) beside column 605, 6-AB1-221 detail 715 section a-a / plan: seat PL 8 1/2 x 1/2 (7\" out) on PL 1/2 x 10\" stiffener (3/8 welds); top clip L 6 x 3 1/2 x 3/8 x 0'-6\", 2 - 1\" A325",
+   "tag": "conn:3936:605:P"
+  },
+  {
+   "lo": [
+    3.1666,
+    262.74997,
+    -24.58365
+   ],
+   "hi": [
+    3.6666,
+    262.78122,
+    -24.08365
+   ],
+   "g": "m98b",
+   "src": "3936 (16WF36) beside column 605, 6-AB1-221 detail 715 section a-a / plan: seat PL 8 1/2 x 1/2 (7\" out) on PL 1/2 x 10\" stiffener (3/8 welds); top clip L 6 x 3 1/2 x 3/8 x 0'-6\", 2 - 1\" A325",
+   "tag": "conn:3936:605:clip"
+  },
+  {
+   "lo": [
+    3.63535,
+    262.78122,
+    -24.58365
+   ],
+   "hi": [
+    3.6666,
+    263.04164,
+    -24.08365
+   ],
+   "g": "m98b",
+   "src": "3936 (16WF36) beside column 605, 6-AB1-221 detail 715 section a-a / plan: seat PL 8 1/2 x 1/2 (7\" out) on PL 1/2 x 10\" stiffener (3/8 welds); top clip L 6 x 3 1/2 x 3/8 x 0'-6\", 2 - 1\" A325",
+   "tag": "conn:3936:605:clip"
   },
   {
    "lo": [
@@ -58908,80 +58968,28 @@
   {
    "ax": 1,
    "p": [
-    3.31253,
+    3.50003,
     -25.74507
-   ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z-Z (P (5.5, 0.5), Q (6.25, 0.5), R None, B 12\", K None, L (4, 0.75))"
-  },
-  {
-   "ax": 1,
-   "p": [
-    3.31253,
-    -25.41173
-   ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z-Z (P (5.5, 0.5), Q (6.25, 0.5), R None, B 12\", K None, L (4, 0.75))"
-  },
-  {
-   "ax": 1,
-   "p": [
-    3.06253,
-    -25.74507
-   ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z-Z (P (5.5, 0.5), Q (6.25, 0.5), R None, B 12\", K None, L (4, 0.75))"
-  },
-  {
-   "ax": 1,
-   "p": [
-    3.06253,
-    -25.41173
-   ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z-Z (P (5.5, 0.5), Q (6.25, 0.5), R None, B 12\", K None, L (4, 0.75))"
-  },
-  {
-   "ax": 1,
-   "p": [
-    3.37503,
-    -25.7034
    ],
    "c0": 262.73955,
    "c1": 262.67263,
-   "d": 0.75,
+   "d": 1.0,
    "flat": "z",
    "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 (min. 0'-4\"), its flat leg 5.25\" across the 2.25\" gap"
+   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: top clip L 6 x 3.5 x 0.375 x 0'-6\", 2 - 1\" A325"
   },
   {
    "ax": 1,
    "p": [
-    3.37503,
-    -25.4534
+    3.25003,
+    -25.74507
    ],
    "c0": 262.73955,
    "c1": 262.67263,
-   "d": 0.75,
+   "d": 1.0,
    "flat": "z",
    "g": "m91b",
-   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 (min. 0'-4\"), its flat leg 5.25\" across the 2.25\" gap"
+   "src": "3929 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: top clip L 6 x 3.5 x 0.375 x 0'-6\", 2 - 1\" A325"
   },
   {
    "ax": 1,
@@ -83621,6 +83629,32 @@
   {
    "ax": 1,
    "p": [
+    3.4166,
+    -24.45865
+   ],
+   "c0": 262.78122,
+   "c1": 262.67263,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m98b",
+   "src": "3936 (16WF36) beside column 605, 6-AB1-221 detail 715 section a-a / plan: seat PL 8 1/2 x 1/2 (7\" out) on PL 1/2 x 10\" stiffener (3/8 welds); top clip L 6 x 3 1/2 x 3/8 x 0'-6\", 2 - 1\" A325"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.4166,
+    -24.20865
+   ],
+   "c0": 262.78122,
+   "c1": 262.67263,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m98b",
+   "src": "3936 (16WF36) beside column 605, 6-AB1-221 detail 715 section a-a / plan: seat PL 8 1/2 x 1/2 (7\" out) on PL 1/2 x 10\" stiffener (3/8 welds); top clip L 6 x 3 1/2 x 3/8 x 0'-6\", 2 - 1\" A325"
+  },
+  {
+   "ax": 1,
+   "p": [
     -65.58343,
     -43.24527
    ],
@@ -92771,6 +92805,2978 @@
    "src": "3911 at 1005 (Book 5 720): 6-AB1-226 detail 720: PL 7/8 top and bottom, 8 - 1 1/8\" A490 each flange, PL 4 x 7/8 x 1'-2\" on the box, PL 7 1/2 x 5/8 stiffeners 1'-0\""
   }
  ],
+ "studs": [
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -37.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -37.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -36.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -36.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -35.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -35.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -34.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -34.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -33.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -33.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -32.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -32.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -31.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -31.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -30.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -29.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -29.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -28.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -28.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -27.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -27.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -26.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -26.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -25.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -25.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -24.4657
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -24.4657
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3915 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -37.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -37.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -36.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -36.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -35.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -35.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -34.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -34.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -33.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -33.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -32.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -32.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -31.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -31.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -30.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -29.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -29.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -28.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -28.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -27.8232
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    -27.8232
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3922 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -22.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -22.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -21.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -21.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -20.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -20.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -18.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -18.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -17.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -17.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -16.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -16.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -15.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -15.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -14.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -14.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -13.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -13.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -12.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -12.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -11.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -11.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -10.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -10.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -9.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -9.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -8.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -8.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -7.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -7.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -6.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -6.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -5.70865,
+    263.7083
+   ],
+   "c0": -30.89813,
+   "c1": -31.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -5.70865,
+    263.7083
+   ],
+   "c0": -30.85247,
+   "c1": -30.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3916 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    26.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    27.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    27.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    28.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    28.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    29.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    29.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    30.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    30.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    31.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    32.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    32.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    33.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    33.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    34.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    34.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    35.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    35.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    36.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    36.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    37.28525
+   ],
+   "c0": -23.56483,
+   "c1": -24.17421,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    37.28525
+   ],
+   "c0": -23.51917,
+   "c1": -22.90979,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3985 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    27.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    27.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    28.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    28.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    29.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    29.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    30.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    31.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    31.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    32.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    32.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    33.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    33.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    34.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    34.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    35.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    35.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    36.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    36.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    37.72905
+   ],
+   "c0": -4.89813,
+   "c1": -5.50751,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    37.72905
+   ],
+   "c0": -4.85247,
+   "c1": -4.24309,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3981 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -22.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -22.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -21.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -21.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -20.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -20.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -18.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -18.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -17.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -17.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -16.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -16.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -15.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -15.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -14.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -14.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -13.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -13.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -12.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -12.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -11.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -11.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -10.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -10.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -9.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -9.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -8.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -8.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -7.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -7.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -6.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -6.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -5.70865,
+    263.7083
+   ],
+   "c0": 30.85187,
+   "c1": 30.24249,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -5.70865,
+    263.7083
+   ],
+   "c0": 30.89753,
+   "c1": 31.50691,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3977 (30WF108, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    28.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    28.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    29.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    29.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    30.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    30.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    31.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    32.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    32.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    33.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    33.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    34.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    34.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    35.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    35.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    36.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    36.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    37.05185
+   ],
+   "c0": 23.52397,
+   "c1": 22.91459,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    263.7083,
+    37.05185
+   ],
+   "c0": 23.55863,
+   "c1": 24.16801,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3984 (24WF68, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    15.55265,
+    263.7083
+   ],
+   "c0": 30.85978,
+   "c1": 30.25041,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    15.55265,
+    263.7083
+   ],
+   "c0": 30.88962,
+   "c1": 31.49899,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    16.55265,
+    263.7083
+   ],
+   "c0": 30.85978,
+   "c1": 30.25041,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    16.55265,
+    263.7083
+   ],
+   "c0": 30.88962,
+   "c1": 31.49899,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    17.55265,
+    263.7083
+   ],
+   "c0": 30.85978,
+   "c1": 30.25041,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    17.55265,
+    263.7083
+   ],
+   "c0": 30.88962,
+   "c1": 31.49899,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    18.55265,
+    263.7083
+   ],
+   "c0": 30.85978,
+   "c1": 30.25041,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    18.55265,
+    263.7083
+   ],
+   "c0": 30.88962,
+   "c1": 31.49899,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    19.55265,
+    263.7083
+   ],
+   "c0": 30.85978,
+   "c1": 30.25041,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    19.55265,
+    263.7083
+   ],
+   "c0": 30.88962,
+   "c1": 31.49899,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.55265,
+    263.7083
+   ],
+   "c0": 30.85978,
+   "c1": 30.25041,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.55265,
+    263.7083
+   ],
+   "c0": 30.88962,
+   "c1": 31.49899,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    21.55265,
+    263.7083
+   ],
+   "c0": 30.85978,
+   "c1": 30.25041,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    21.55265,
+    263.7083
+   ],
+   "c0": 30.88962,
+   "c1": 31.49899,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    22.55265,
+    263.7083
+   ],
+   "c0": 30.85978,
+   "c1": 30.25041,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    22.55265,
+    263.7083
+   ],
+   "c0": 30.88962,
+   "c1": 31.49899,
+   "d": 0.75,
+   "head": [
+    1.25,
+    0.375
+   ],
+   "src": "3988 (18WF50, (+4)): SA-4 section Z-Z: 3/4\" x 7 5/16\" headed shear anchor @ 12\" o.c. (WTC 230.00), 7 1/2\" under the top of steel, one each side of the web; stations centred on the member (ASSUMED)"
+  }
+ ],
  "notes": [
   "3912 at 602: 704 Y2-Y2 A 38.25\" does not fit the column (18.00\" to its face); end left 0.5\" off the face",
   "4017 at 601: 708 Y2-Y2 A 26.5\" does not fit the column (21.50\" to its face); end left 0.5\" off the face",
@@ -92782,6 +95788,15 @@
   "3967 a: seat stopped at 3992's web (5.58\")",
   "3915 left: no room for 19-AB-912's angles",
   "3915 right at 503: 19-AB-912 names this support, but detail 707 hangs the end from PL 1 1/4 and draws no schedule angles to add under: not built",
-  "Book 5 rows not on SA-4 at B4: []"
+  "3936 beside 605: 715 section a-a seat and the plan's top clip (v2.3.4)",
+  "Book 5 rows not on SA-4 at B4: []",
+  "3915: 27 Z-Z anchors (14 stations x 2), 1 left out where a connection, a beam, a column or an opening stands",
+  "3922: 21 Z-Z anchors (11 stations x 2), 1 left out where a connection, a beam, a column or an opening stands",
+  "3916: 36 Z-Z anchors (18 stations x 2), 0 left out where a connection, a beam, a column or an opening stands",
+  "3985: 22 Z-Z anchors (12 stations x 2), 2 left out where a connection, a beam, a column or an opening stands",
+  "3981: 21 Z-Z anchors (11 stations x 2), 1 left out where a connection, a beam, a column or an opening stands",
+  "3977: 36 Z-Z anchors (18 stations x 2), 0 left out where a connection, a beam, a column or an opening stands",
+  "3984: 19 Z-Z anchors (10 stations x 2), 1 left out where a connection, a beam, a column or an opening stands",
+  "3988: 16 Z-Z anchors (8 stations x 2), 0 left out where a connection, a beam, a column or an opening stands"
  ]
 }

@@ -4,8 +4,9 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 117 are the
-  latest, from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round what passes).
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 120 are the
+  latest, from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round what
+  passes, edges as close as the sheets allow, every view of a sheet read before it is reported).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
 - **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
 
@@ -396,7 +397,18 @@ Tags:
     each beam end's connection pieces must touch its column (for a column end) or its girder; a seat or plate that touches only its
     own beam is a hanging connection and is never shipped.  A beam whose line runs past a column to a girder frames into the girder's
     web; it is not stopped short on a seat beside the column.
-117. **Concrete is cut round what passes through it, read off the built site** (v2.2.21): the slab's holes for columns, braces and
-    struts come from the solids themselves (`tools/plans/dump_solids.ts`), its openings from the concrete plans' crossed boxes (edges
-    from their strings, else scaled and noted); every edge on a 1/16" grid so no sliver is left between two faces a hair apart.
+117. **Concrete is cut round what passes through it, read off the built site** (v2.2.21; v2.3.2): the slab's holes come from each
+    solid's own footprint inside the slab's band (`tools/plans/band_dump.ts`): a box column's whole outline (never concrete inside it),
+    a wide flange's flanges and web (concrete between them); steel the concrete is poured round (braces, corner channels, the (+4)
+    members, studs, connections) is cast in, listed in the checks' EMBED.  Every edge on a 1/16" grid, except where it meets a steel
+    face exactly (then the face's own value), so no sliver is left between two faces a hair apart.
+118. **An edge is as close as the sheets allow** (v2.3, the user: "3" is far too much. even 1" is too much"): an opening's edge from
+    its string; else from the beam flange or column face it is drawn on; else measured off the scan relative to the column or beam
+    drawn beside it (a scan's fit can be several inches off locally), never off the fit alone.  The method is noted per edge, and the
+    built openings are drawn over the scans to check them before a commit.
+119. **A sheet is read in all its views before it is reported** (v2.3.4): a detail's plan, its sections and its table are read
+    together at 200 dpi (which beam each section cuts, which way it looks) before telling the user what the sheet says; v2.3.1 reported
+    715's framing backwards from the plan alone.
+120. **Structure now, architecture later** (the user, v2.3): walls, doors, ceilings, lights and railings wait for the architecture;
+    concrete tied directly to the structure (curbs, pads, ramps, encasements, down-stands) is built with the structure.
 
