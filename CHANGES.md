@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.3 — 2026-12-16 (rounds v2.3.1 – v2.3.7) — B4 checked again and finished: connections, concrete, studs
+## v2.3 — 2026-12-16 (rounds v2.3.1 – v2.3.8) — B4 checked again and finished: connections, concrete, studs
 
 The fourth conversation.  A cleanup, in-depth review and correction run of B4's framing, connections and concrete (the user): every
 Book 6 sheet read again at 200 dpi, Book 8's sublevel-3 concrete sheets found and used for the first time, every slab opening read
@@ -52,7 +52,8 @@ again to well under an inch.
 
 ### Handed on (HANDOFF §7)
 
-- B4 finished, for the user's review.  Next: B3's structure (v2.4), then on up to the 9th floor (PROCESS §1).
+- B4 finished, for the user's review.  Next (v2.4): B6 and B5 checked again together, as B4 was; then B3 (v2.5) and on up to the
+  9th floor (PROCESS §1).
 - Skipped (the user): SA-4 section X-X's two small beams by 508 (no size found).
 
 ### Open assumptions
@@ -66,7 +67,7 @@ Checks: the offline suite (19) on every round; the browser QA on v2.3.4, all 42 
 to wait for here).
 
 Rounds: v2.3.1 connections sheet by sheet · v2.3.2 concrete from Book 8 · v2.3.3 corners square, lobby dropped · v2.3.4 715 at 605,
-Z-Z anchors, 5355 on its string, browser QA, handoff · v2.3.5 the order of work · v2.3.6 719 / 719A at 1006 · v2.3.7 Book 5's studs, 719A's L 3 x 3: B4 finished.
+Z-Z anchors, 5355 on its string, browser QA, handoff · v2.3.5 the order of work · v2.3.6 719 / 719A at 1006 · v2.3.7 Book 5's studs, 719A's L 3 x 3: B4 finished · v2.3.8 the queue: B6 / B5 checked again next.
 
 ---
 

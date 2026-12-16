@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.3.7 (2026-12-16; conversation v2.3 — B4 checked again and finished: framing, connections, concrete, studs)  ·  **Next:** v2.4 — B3's structure (framing and concrete; §7, the order: PROCESS §1)
+**Last version:** v2.3.7 (2026-12-16; conversation v2.3 — B4 checked again and finished: framing, connections, concrete, studs)  ·  **Next:** v2.4 — B6 and B5 checked again together, as B4 was in v2.3 (§7); then v2.5 — B3's structure (PROCESS §1)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -137,15 +137,24 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
-2. **The structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
-   concrete floor by floor, each 100% before the next: **B3 next (v2.4)** (S-A-5; 20-A-2's post; its connections, studs, concrete) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
+2. **v2.4 — B6 and B5 checked again, together** (the user, 2026-12-16: as B4 was in v2.3; one double-height level, PROCESS §1):
+   - **B6 (a lighter pass: foundations, little framing):** grillages and base plates under every column, piers and footings, the
+     elevator pit, pits and trenches, the B6 slab (edges, openings, thickness) against its sheets to well under 1" (RULES 118); the
+     posts' base plates on their piers.
+   - **B5 (the full pass):** connections sheet by sheet (`connections.py`, built from transcriptions in v2.2: each end's section from
+     the plan's marks at 200 dpi, every end touching its support, contact sheets of every joint, RULES 113 – 116, 119); every string
+     again; Book 5's studs and any special members; the concrete (slab, casings, step walls) against Book 8's sublevel-4 sheets
+     (8-AB4-8.x, never used; 8-AB4-8.4 = Book 8 FULL p338), openings to well under 1", cut round each solid's own footprint (117).
+   - The posts and hangers between B6 and B5; the browser QA; the conversation's handoff.
+3. **The structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
+   concrete floor by floor, each 100% before the next: **B3 next (v2.5)** (S-A-5; 20-A-2's post; its connections, studs, concrete) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
    Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
    a type, purpose or elevation is uncertain.
-3. **Then the architecture, B6 to the 9th floor**, floor by floor (held until then: walls, doors, ceilings, lights, railings;
+4. **Then the architecture, B6 to the 9th floor**, floor by floor (held until then: walls, doors, ceilings, lights, railings;
    concrete tied directly to the structure, such as curbs, pads, ramps, is built with the structure, RULES 120).
-4. **Then MEP, B6 to the 9th floor:** mechanical equipment system by system; plumbing lines (FSP, sprinkler, domestic water /
+5. **Then MEP, B6 to the 9th floor:** mechanical equipment system by system; plumbing lines (FSP, sprinkler, domestic water /
    sanitary); electrical equipment (panels, conduits, transformers, MCCs).  Each its own timeline and process when reached.
-5. **Then the next band** in the same order; Tower B after.
+6. **Then the next band** in the same order; Tower B after.
 
 ### Open questions (asked, not yet answered)
 
@@ -176,6 +185,9 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.3.8 (2026-12-16): the queue (the user).**  v2.4 checks B6 and B5 again together, as v2.3 did B4; B3 moves to v2.5.  No change
+  to the model.
 
 - **v2.3.7 (2026-12-16): B4 finished: Book 5's studs, 719A's L 3 x 3.**  The studs from 5-AB1 (count, 3/4" x 3"), 5-AB2-24 ("on PL 1
   only"), 5-AB3-2 (one row to 9" wide, two rows at W/4 over), 5-AB3-3 placement A (evenly between the connections, the end studs 3"
