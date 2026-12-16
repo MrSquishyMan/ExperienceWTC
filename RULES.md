@@ -377,3 +377,13 @@ Tags:
     beam from a perimeter column ends on a girder's line away from any column, it frames into the girder; the girder runs on to its
     own support.  A beam end left hanging on a column side or in the air is never accepted: every end is checked against its sheet
     and its Book 5 / Book 6 support.
+113. **A connection is the one its sheet draws for that beam** (v2.2.20, the user at 704): where a Book 6 sheet names several
+    sections, the section is the one drawn for the beam on the side it comes from (the plan's section marks), not the one whose A
+    happens to be nearest; a beam the plan runs to a girder's web is framed into that web (its flanges coped), never seated beside
+    a column instead.  Sheets are read at 200 dpi where a detail is unclear.
+114. **Two connections never collide:** beams from both sides of a girder share bolts where their outstanding legs lie back to back
+    (one bolt line, one 3" row grid, each beam its full count); a bolt is never placed in a web (an odd count puts the last bolt on
+    one gage line); a splice's bolts step clear of a web landing on them; plates stop clear of a neighbour's seat.
+115. **Every joint is looked at** before a commit that touches connections: contact sheets of every joint (from above, from below,
+    and a section past the web), plus the offline overlap / z-fight / floating checks.
+

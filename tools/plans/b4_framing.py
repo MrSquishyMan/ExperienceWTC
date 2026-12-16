@@ -556,7 +556,8 @@ def hit(m, end, cols_only=False, side_gap=0.21):
     for g in members:
         if g is m or axis(g) == ax: continue
         G = sh(g['shape']); gl = g['a'][ax]
-        lo, hi = sorted([g['a'][1 - ax], g['b'][1 - ax]])
+        # its extent: as drawn and as resolved so far together (the result must not depend on which end was resolved first)
+        lo, hi = min(g['a'][1 - ax], g['b'][1 - ax], *g['drawn'][1 - ax::2]), max(g['a'][1 - ax], g['b'][1 - ax], *g['drawn'][1 - ax::2])
         if lat < lo - 0.6 or lat > hi + 0.6: continue
         if abs(g['top'] - G['d'] - m['top']) < 0.02:
             # its top at the girder's underside (5863 / 5917, +12'-2", under the 12WF27s at +13'-2"): carried to the girder's centre line
@@ -564,9 +565,18 @@ def hit(m, end, cols_only=False, side_gap=0.21):
             if -1.5 < t < REACH and (best is None or t < best[0]): best = (t, 'under', g)
             continue
         if g['top'] - G['d'] > m['top'] + 1e-3 or g['top'] < bot - 1e-3: continue   # no common depth: not a girder to this end
-        gend = [g[k] for k in ('a', 'b') if abs(g[k][1 - ax] - lat) < 0.6]
-        near_col = lambda q: any(box(c)[0] - 0.75 < q[0] < box(c)[2] + 0.75 and box(c)[1] - 0.75 < q[1] < box(c)[3] + 0.75 for c in COLS)
-        if gend and not near_col(gend[0]):
+        gk = [k for k in ('a', 'b') if abs(g[k][1 - ax] - lat) < 0.6]
+        near_col = lambda q: any(box(c)[0] - 0.25 < q[0] < box(c)[2] + 0.25 and box(c)[1] - 0.25 < q[1] < box(c)[3] + 0.25 for c in COLS)
+        # it ends on this line: at a column (its end resolved onto one, or, before that, within 3" of one) it is a girder like any
+        # other (the 16WF36 rows' ends beside the 500 / 1000 columns); anywhere else it frames into this beam (3943 into 3948 by 704)
+        ge = g['ends'].get(gk[0]) if gk else None
+        # beside a column it is a girder only where another piece runs on collinear from the same point (a row spliced at the column:
+        # 3924 / 3925 at 502); a lone beam ending beside a column on this line frames into this beam (3936 into 3948 by 705)
+        cont = lambda q: any(h is not g and axis(h) == axis(g) and abs(h['a'][1 - axis(g)] - g['a'][1 - axis(g)]) < 0.05
+                             and min(abs(h['a'][axis(g)] - q[axis(g)]), abs(h['b'][axis(g)] - q[axis(g)])) < 0.3 for h in members)
+        at_col = ((ge['to'] in ('col', 'post', 'pipe', 'over') or (ge['to'] == 'beside' and cont(g[gk[0]]))) if ge
+                  else (near_col(g[gk[0]]) if gk else True))
+        if gk and not at_col:
             # it ends on this line itself (the 12WF27s from the wall columns end on the 18WF45s at x +-90, v2.2.19, the user): it frames
             # into this beam, not the reverse; taken only if nothing else is met
             t = (gl - sgn * G['tw'] / 2 - p[ax]) * sgn
@@ -581,8 +591,22 @@ def hit(m, end, cols_only=False, side_gap=0.21):
     for w in weak:
         if best is None or (w[0] < best[0] and not (best[1] == 'col' and best[0] - w[0] < 0.25)): best = w
     if best is None and last: best = min(last, key=lambda w: w[0])
+    if best and best[1] == 'beside':
+        # a girder crossing at the column, its flange over the butt line (3922 / 3981, the 30WF108s at 504 / 1004, detail 706): the row
+        # frames into the girder's web instead of passing beside the column into it
+        cx = (CB[best[2]]['x'], CB[best[2]]['z'])[ax]
+        for g in members:
+            if g is m or axis(g) == ax: continue
+            G = sh(g['shape']); gl = g['a'][ax]
+            lo_, hi_ = sorted([g['a'][1 - ax], g['b'][1 - ax]])
+            if not (lo_ - 0.1 <= lat <= hi_ + 0.1) or abs(gl - cx) > G['bf'] / 2 + IN: continue
+            if g['top'] - G['d'] > m['top'] + 1e-3 or g['top'] < bot - 1e-3: continue
+            if G['d'] < S['d'] + 2 * IN: continue          # only a deeper girder (the 30WF108s), not the verticals of the rows' own joints
+            t = (gl - sgn * G['tw'] / 2 - p[ax]) * sgn
+            if -1.5 < t < REACH: best = (t, 'beam', g)
     return best
 
+for m in members: m['drawn'] = [*m['a'], *m['b']]       # the lines as placed, before any end is carried
 # ---------------------------------------------------------------- resolve the ends: carried to the column face or the girder's web (as B5)
 notes = []
 def over(m, end):
@@ -631,6 +655,14 @@ for m in members:
         q = m['b' if end == 'a' else 'a']; sgn = 1 if m[end][0] > q[0] else -1
         m[end][0] = round(m[end][0] + sgn * h[0], 4); m['ends'][end] = dict(to=h[1], id=h[2])
 
+# ---------------------------------------------------------------- each end where its Book 6 detail puts it (v2.2.20: tools/plans/conn7.py)
+import conn7
+conn7.INT_FL.update({c['id']: c.get('flangesAlong') for c in COLJ['interior']})
+conn7.WFCOL.update(WF)
+for cid_, cp_ in CORE_P.items():
+    if 'B' in piece(cp_, 262.5): conn7.BOXIN[cid_] = piece(cp_, 262.5)['B'] / 2 - piece(cp_, 262.5)['T2']
+CINFO = conn7.place(members, sh, axis, CB, CORE_P, INT_P, notes)
+
 def girder_of(m, end):
     e = m['ends'][end]; ax = axis(m)
     return next(g for g in members if g['no'] == e['id'] and axis(g) != ax and abs(g['a'][ax] - m[end][ax]) < 1.0
@@ -671,6 +703,24 @@ for m in members:
                 f = col_face(e['id'], ax, sgn, lat, P['w'] / 2, m['top'] - sh(m['shape'])['d'] / 2)
                 back = max(back, (m[end][ax] - f) * sgn + 0.25 * IN)
         P['back_' + end] = round(back + (0.25 * IN if back and e and e['to'] == 'beam' else 0), 5)
+# the connections' own plates on the top flange (R, the clips, the row splices): PL 1 stops 1/4" short of them
+KIN = {'12B16.5': 5 / 8, '16B26': 13 / 16, '12WF27': 0.88, '14WF30': 0.88, '14WF34': 0.94, '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF45': 1.06,
+       '18WF50': 1.06, '18WF55': 1.13, '18WF60': 1.19, '18WF64': 1.19, '18WF70': 1.25, '18WF85': 1.38, '24WF68': 1.19, '30WF108': 1.56, '10WF21': 0.69}
+def by_girder(m, end):
+    e = m['ends'][end]
+    if e['to'] != 'beam': return None
+    g = girder_of(m, end); G = sh(g['shape']); k = KIN.get(g['shape'], 1.0) * IN
+    return dict(tw=G['tw'] / IN, lo=g['top'] - G['d'] + k, hi=g['top'] - k)
+C_PARTS, C_BOLTS, cnotes, CUTS = conn7.build(members, sh, axis, CB, KIN, CINFO, by_girder)
+cnotes += conn7.row(members, sh, axis, CB, C_PARTS, C_BOLTS)
+C_BOLTS = conn7.merge_bolts(C_BOLTS)
+notes += cnotes
+for (i, end), L_ in CUTS.items():
+    if members[i]['pl']: members[i]['pl']['back_' + end] = round(max(members[i]['pl']['back_' + end], L_ * IN), 5)
+for m in members:
+    for end, L_ in m.pop('_rowcut', {}).items():
+        if m['pl']: m['pl']['back_' + end] = round(max(m['pl']['back_' + end], L_ * IN), 5)
+
 # two plates on one level meet where one beam's end comes to another's side (3996 at 905 beside 3982's plate): the one whose end
 # reaches into the other stops 1/4" short of its edge
 def prect(m):
@@ -731,8 +781,8 @@ for m in members:
 
 out = dict(level='B4', name='Sub-Level 3 framing (El 264), SA-4 rev 6', ref=REF, typ=TYP, shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items()},
            source='tools/plans/b4_framing.py (SA-4 rev 6; the user\'s Revit S-A-4; Book 5 5-AB1 / 5-AB2-24; 19-AB-912)',
-           members=members, posts=[], notes=notes)
-for m in out['members']: m.pop('fix', None)
+           members=members, posts=[], conn_parts=C_PARTS, bolts=C_BOLTS, notes=notes)
+for m in out['members']: m.pop('fix', None); m.pop('drawn', None)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b4_framing.json')
 json.dump(out, open(p, 'w'), indent=1)
 print('moved to their strings:', len(moved)); [print('  ', *mv) for mv in moved]

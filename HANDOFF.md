@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.19 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.20, B4's connections (round 2 of 3) (§7)
+**Last version:** v2.2.20 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.21, B4's concrete (round 3 of 3) (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -934,6 +934,24 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 
 ---
 
+### 6as. B4's connections, every one from its Book 6 detail (v2.2.20)
+
+- **Where:** `tools/plans/conn7.py` (tables D7 / H7 / P733 / SP / WEB / KIP / INTO / ROW / AA / FORCE / BESIDE, `place()` moves each
+  end to where its detail puts it, `build()` makes the plates / angles / bolts, `row()` the splices beside the box columns,
+  `merge_bolts()` one bolt where two connections share a hole); called from `tools/plans/b4_framing.py`; readings in
+  `docs/readings/b6_7xx.md` (701 – 740, 487A, and what was settled from the sheets in v2.2.20).
+- **Rules learned:** the section a sheet draws for a beam is taken from the side the beam comes from where the A values alone pick
+  wrong (726, 727: `FORCE` / `AA`); beams from both sides of a girder a few inches apart share bolt lines and a 3" row grid (3983 /
+  3968 by 3992); an odd bolt count puts its last bolt on one gage line, never in a web; a row's splice bolts step clear of a beam
+  framing into the row; a lone row end beside a corner box starts its plates clear of the corner beam's seat (701 / 702).
+- **704 (727):** 3948 on the column's east flange by section a-a (seat PL 6 1/2 x 1/2 on PL 10 x 1/2, clip L 4 x 4 x 3/8, web angles
+  L 3 x 3 x 5/16 welded); 3943 runs its web (flanges coped) to 3948's web on one clip, as the plan draws it ("3943 connects to 3948");
+  3947 Y-Y; 3934 Y1-Y1 with Q / R run in between the flanges to the web.  **705 (726):** 3948 section a-a; 3944 Z-Z; 3949 Z1-Z1; 3936
+  beside on X-X.  **503 (707):** the 30WF108 3915, its web 2 1/2" past the box's wall, hangs from PL 1 1/4 on its top flange (8 - 1 1/8"
+  A490), the plate's tab welded to the box's side wall.
+- **Checks:** every B4 end has plates and bolts; offline 19 / 19 (no overlaps, no z-fights, nothing floating).  Contact sheets of all
+  299 B4 joints and 180 B5 joints (top, below, section) were looked at; B5's 5931 north end sits on the block wall by design (19-A-908).
+
 ## 7. Queue — conversation v2.2: Tower A's framing, level by level (then Tower B)
 
 **Order (the user, v2.2):** a level's framing -> its encasements and slab (SCA; concrete in the architectural layer) -> the next level's
@@ -949,8 +967,11 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
    19-A-900 (3990's end supports), type 700's PL 1 bolts (3/4" A325, 1.75 x the studs, 5-AB2-24), the hangers' top bolts (detail 551)
    under 5161 / 5168; 3984 and 3911 at 1006 (both 719A); **3. the concrete** (v2.2.19): SCA-3 / SCA-4, Book 8, 15" slab unless noted,
    the studs on the plates.  Then B3 (S-A-5; 20-A-2's post), B2, B1, Floor 1, Floors 2 – 9.
-   **Next (the user, v2.2.19):** go over every beam connection, B4 and B5, from the measurements and strings (Book 6 details, the
-   sheets), not from where the lines happen to end: "some are just hanging off columns or beams".  **ASKED (v2.2.17):** "(+4)" by the heavy core members (built El 264.333, 4" over the floor line); the NE stair's west hanger
+   ~~go over every beam connection, B4 and B5~~ done v2.2.20 (§6as; docs/readings/b6_7xx.md): every B4 end built from its Book 6
+   detail (tools/plans/conn7.py), 704 / 705 / 503 drawn from the sheets themselves, every joint looked at (top, below, section).
+   **To flag to the user (v2.2.20):** 727's 3943 clip (3 - 3/4" assumed, the plan too small to count); 3934 stopped 1/2" off 704's
+   flange tips (its 7" flange, 3 1/2" off centre, can't pass the fillets) with Q / R run in to the web; 707's PL 1 1/4 outline scaled
+   from the plan; the BESIDE seats' A values; 1/2" end gaps; shear plates 6" off.  **ASKED (v2.2.17):** "(+4)" by the heavy core members (built El 264.333, 4" over the floor line); the NE stair's west hanger
    (SA-4: z -97.67, SA-3: z -95.9); 3916 at "284'-0"" on 19-AB-912; the readings left with a doubt (b4_framing.md).
 3. **Open:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our reading in
    v2.2.6 (the user didn't know; docs/readings/b5_framing.md "Settled by our own reading"): change them if a photo or sheet says otherwise.
@@ -1160,3 +1181,7 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   core (5264 x2, 5274, 5287) ran to the perimeter beam teeing in 2'-7" short of the column instead of to the column; now to the
   column, the perimeter beam into the girder's web (RULES 112).  The "two strings" beams settled (one is a column's centre-line
   string; the Revit place kept), the 20-A-2 post per its drawing book.  Offline 19 / 19.
+- **v2.2.20 (2026-12-15), the user's review of v2.2.19 ("a 90deg turn on an i-beam ... 3948 reaches col 704 and 3943 connects to
+  3948"; check every connection B4 and B5 against the books):** B4's connections built from Book 6 (conn7.py, §6as); 704 / 705 / 503
+  redrawn from sheets 6-AB1-233 / 232 / 213 at 200 dpi; offset joints share bolts; no bolt in a web; 3915's end on 707's hanger plate.
+  All 299 B4 and 180 B5 joints looked at in contact sheets.  Offline 19 / 19.
