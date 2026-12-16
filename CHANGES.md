@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.3 — 2026-12-16 (rounds v2.3.1 – v2.3.4) — B4 checked again: connections, concrete, framing items
+## v2.3 — 2026-12-16 (rounds v2.3.1 – v2.3.7) — B4 checked again and finished: connections, concrete, studs
 
 The fourth conversation.  A cleanup, in-depth review and correction run of B4's framing, connections and concrete (the user): every
 Book 6 sheet read again at 200 dpi, Book 8's sublevel-3 concrete sheets found and used for the first time, every slab opening read
@@ -18,8 +18,10 @@ again to well under an inch.
   round the corners, filled under it between the F strut's face plates and over their tops; H-H down-stands under the eight (+4)
   members; 6" curbs (El +0'-8") round both A/C plenums (G-G); the corridor's north end at El 264'-6" (a 6" topping to the wall);
   three shafts that had been left out (east of 501, 502 and 1001).
-- **Steel (v2.3.4):** SA-4 section Z-Z's headed shear anchors on the (+4) members' webs (198, 3/4" x 7 5/16" @ 12", one each side);
-  715's seat and top clip holding 3936 beside 605, and 3929's own seat and clip there (section b-b).
+- **Steel (v2.3.4 – v2.3.7):** SA-4 section Z-Z's headed shear anchors on the (+4) members' webs (198, 3/4" x 7 5/16" @ 12", one each
+  side); 715's seat and top clip holding 3936 beside 605, and 3929's own seat and clip there (section b-b); 719 / 719A at 1006 (3984
+  over the row on b-b's plates, bottom coped; 719A's L 4 x 3 1/2 and L 3 x 3); **Book 5's studs** on PL 1 (11,630, 3/4" x 3", 5-AB3's
+  rows and placement A).
 - **Tools:** `band_dump.ts` (each solid's exact footprint inside a horizontal band, for the concrete), `joint_dump.ts` +
   `joint_sheet.py` (contact sheets of every joint; ARCH=1 draws the concrete), `steel_check.ts` (overlap and floating checks on the
   site with every pair listed, 4 minutes); studs as a kind of steel in `framing.ts`.
@@ -50,21 +52,21 @@ again to well under an inch.
 
 ### Handed on (HANDOFF §7)
 
-- 719A at 1006 (3910 / 3984 / 3911): the sheet's added angles read (docs/readings/b4_review_v2.3.md), not yet placed.
-- SA-4 section X-X's two small beams by 508 (x 61.917 / 63.583): no size anywhere found yet (Book 6's 6-AB2 index has no titles;
-  the next step is a page-by-page look through 6-AB2 for a similar detail).
-- Book 5's studs on the type 700 plates (11,292 on 232 beams, all inside the slab): asked whether to build them.
+- B4 finished, for the user's review.  Next: B3's structure (v2.4), then on up to the 9th floor (PROCESS §1).
+- Skipped (the user): SA-4 section X-X's two small beams by 508 (no size found).
 
 ### Open assumptions
 
 - H-H's 2" cover; the 264'-6" topping's 6" (M-M shows only the step); the Z-Z anchors' stations (centred, 12"); 715's clip bolts
-  moved off the web's line onto the flange; the plenum curbs on all four sides (notes on two, the curb's lines drawn on four).
+  moved off the web's line onto the flange; the plenum curbs on all four sides (notes on two, the curb's lines drawn on four); 719's
+  bolts (4 - 3/4"); 719A's L 3 x 3 as a top-flange clip; the studs' end clearance on plate-less beams (9").
+- Studs built after weighing them (about 10% more solids, 2.7 MB): the user chose them as part of a level finished 100%.
 
 Checks: the offline suite (19) on every round; the browser QA on v2.3.4, all 42 checks ok (the site's reference views too slow
 to wait for here).
 
 Rounds: v2.3.1 connections sheet by sheet · v2.3.2 concrete from Book 8 · v2.3.3 corners square, lobby dropped · v2.3.4 715 at 605,
-Z-Z anchors, 5355 on its string, browser QA, handoff · v2.3.5 the order of work.
+Z-Z anchors, 5355 on its string, browser QA, handoff · v2.3.5 the order of work · v2.3.6 719 / 719A at 1006 · v2.3.7 Book 5's studs, 719A's L 3 x 3: B4 finished.
 
 ---
 

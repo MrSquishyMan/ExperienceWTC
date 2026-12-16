@@ -835,6 +835,63 @@ for m in members:
             kept += 1
     notes.append(f'{m["no"]}: {kept} Z-Z anchors ({n} stations x 2), {skipped} left out where a connection, a beam, a column or an opening stands')
 
+# ---------------------------------------------------------------- Book 5's studs (v2.3.7, the user: "add the studs")
+# 5-AB1: the count and size per beam ("48 3/4X3": 3/4" dia x 3"); 5-AB2-24 (type 700): "All shear studs shall be installed on PL 1
+# only"; 5-AB3-2: one row on the centre line where the plate (or flange) is 9" wide or less, two rows at W/4 in from its edges where it
+# is wider, the pairs side by side; 5-AB3-3 placement A ("typical for all studs unless otherwise noted"): spaced evenly between the
+# connections, the end studs 3" past the end of the connection (here: 3" in from PL 1's ends, which stop clear of the connections;
+# 9" in from the beam's ends where a beam with studs has no PL 1, ASSUMED).  A stud that would stand in a connection piece, a column,
+# a crossing beam or an opening is left out (counted in the notes).  Head 1 1/4" x 3/8" (the 3/4" stud's).
+nb_studs = nb_skip = 0
+for m in members:
+    r = B5.get(m['no']); n = (r or {}).get('studs') or 0
+    if not n: continue
+    ax = axis(m); lat = m['a'][1 - ax]; sg = 1 if m['b'][ax] > m['a'][ax] else -1
+    P = m.get('pl')
+    if P:
+        t0, t1 = sorted([m['a'][ax] + sg * P['back_a'], m['b'][ax] - sg * P['back_b']]); base = P['top']
+        pieces = P.get('parts') or []
+        W = P['w']; e0, e1 = t0 + 3 * IN, t1 - 3 * IN
+        def width_at(t):
+            for q in pieces:
+                lo_, hi_ = (q[0], q[2]) if ax == 0 else (q[1], q[3])
+                if lo_ - 1e-6 <= t <= hi_ + 1e-6: return ((q[1], q[3]) if ax == 0 else (q[0], q[2]))
+            return None
+    else:
+        S_ = sh(m['shape']); t0, t1 = sorted([m['a'][ax], m['b'][ax]]); base = m['top']; W = S_['bf']; e0, e1 = t0 + 9 * IN, t1 - 9 * IN
+        width_at = lambda t: (lat - W / 2, lat + W / 2)
+    two = W > 9 * IN + 1e-6
+    k = (n + 1) // 2 if two else n                      # stations along the beam (an odd count: the last station one stud)
+    if e1 <= e0: continue
+    for i_ in range(k):
+        st = e0 + (e1 - e0) * (i_ / (k - 1) if k > 1 else 0.5)
+        wz = width_at(st)
+        if not wz: nb_skip += (2 if two else 1); continue
+        c = (wz[0] + wz[1]) / 2; wd = wz[1] - wz[0]
+        offs = [c - wd / 4, c + wd / 4] if (two and wd > 9 * IN + 1e-6) else [c]
+        if two and i_ == k - 1 and n % 2: offs = offs[:1]
+        for lt in offs:
+            x, z = (st, lt) if ax == 0 else (lt, st)
+            lo = [x - .625 * IN, base, z - .625 * IN]; hi = [x + .625 * IN, base + 3 * IN, z + .625 * IN]
+            def hit(b0, b1): return all(b0[q] < hi[q] - 1e-4 and lo[q] < b1[q] - 1e-4 for q in (0, 1, 2))
+            bad = any(hit(p['lo'], p['hi']) for p in C_PARTS)
+            bad = bad or any(c_['x'] - c_['sx'] / 2 < hi[0] and lo[0] < c_['x'] + c_['sx'] / 2 and c_['z'] - c_['sz'] / 2 < hi[2] and lo[2] < c_['z'] + c_['sz'] / 2 for c_ in CB.values() if 'sx' in c_)
+            bad = bad or any(o_['x0'] < hi[0] and lo[0] < o_['x1'] and o_['z0'] < hi[2] and lo[2] < o_['z1'] for o_ in OPN)
+            if not bad:
+                for o in members:
+                    if o is m: continue
+                    So = sh(o['shape']); oa = axis(o); ol = o['a'][1 - oa]; u0, u1 = sorted([o['a'][oa], o['b'][oa]])
+                    b0 = [0, o['top'] - So['d'], 0]; b1 = [0, max(o['top'], (o.get('pl') or {}).get('top', 0)), 0]
+                    ja, jl = (0, 2) if oa == 0 else (2, 0)
+                    b0[ja], b1[ja] = u0, u1; b0[jl], b1[jl] = ol - So['bf'] / 2, ol + So['bf'] / 2
+                    if hit(b0, b1): bad = True; break
+            if bad: nb_skip += 1; continue
+            STUDS.append(dict(ax=1, p=[round(x, 5), round(z, 5)], c0=round(base, 5), c1=round(base + 3 * IN, 5), d=.75, head=[1.25, .375],
+                              src=f'{m["no"]} ({m["shape"]}): Book 5 5-AB1 studs {n} - 3/4" x 3"' + (' on PL 1 (5-AB2-24: "on PL 1 only")' if P else ' on the top flange') +
+                                  f'; 5-AB3-2: {"two rows at W/4 from the edges" if two else "one row"}; 5-AB3-3 placement A (evenly between the connections)'))
+            nb_studs += 1
+notes.append(f'Book 5 studs: {nb_studs} built, {nb_skip} left out where a connection, column, beam or opening stands')
+
 out = dict(level='B4', name='Sub-Level 3 framing (El 264), SA-4 rev 6', ref=REF, typ=TYP, shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items()},
            source='tools/plans/b4_framing.py (SA-4 rev 6; the user\'s Revit S-A-4; Book 5 5-AB1 / 5-AB2-24; 19-AB-912)',
            members=members, posts=[], conn_parts=C_PARTS, bolts=C_BOLTS, studs=STUDS, notes=notes)

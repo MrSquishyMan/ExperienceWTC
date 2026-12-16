@@ -734,7 +734,14 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                           src=src + ' / 719A: L 4 x 3 1/2 x 7/16 x 1\'-4", its 4" leg welded 3/8 to 1006\'s W face (2" returns top and bottom)', tag=tag + ':719A'))
         parts.append(dict(lo=[round(xW - 3.5 * IN, 5), round(a0, 5), round(zend, 5)], hi=[round(xW - t, 5), round(a1, 5), round(zend + t, 5)], g=g,
                           src=src + ' / 719A: L 4 x 3 1/2 x 7/16 x 1\'-4", the 3 1/2" leg at the beam\'s end, the web welded to it (3/8)', tag=tag + ':719A'))
-        notes.append(f'{m["no"]} at {e["id"]}: 719 b-b seat plates and 719A\'s L 4 x 3 1/2 (v2.3.6); the plan\'s L 3 x 3 x 3/8 x 0\'-8" (719A only) held: no view gives its height')
+        # the plan's L 3 x 3 x 3/8 x 0'-8" ("Use in detail 719A only"), v2.3.7 (the user: "that sounds good"): a clip on 3984's top
+        # flange, its flat leg from 1006's W face 3" W across the web's line, its up leg welded to the column's W face; 8" along the
+        # beam, as the plan draws it (from 4 3/4" N of 1006's N face line to 3 1/4" S of it, scaled)
+        top = m['top']; tc = 3 / 8 * IN; za = c6['z'] - c6['sz'] / 2 - 4.75 * IN; zb = za + 8 * IN
+        csrc = src + ' / 719A: L 3 x 3 x 3/8 x 0\'-8" (plan: "Use in detail 719A only"), a clip on the top flange welded to 1006\'s W face (its height read so, v2.3.7)'
+        parts.append(dict(lo=[round(xW - 3 * IN, 5), round(top, 5), round(za, 5)], hi=[round(xW, 5), round(top + tc, 5), round(zb, 5)], g=g, src=csrc, tag=tag + ':719A'))
+        parts.append(dict(lo=[round(xW - tc, 5), round(top + tc, 5), round(za, 5)], hi=[round(xW, 5), round(top + 3 * IN, 5), round(zb, 5)], g=g, src=csrc, tag=tag + ':719A'))
+        notes.append(f'{m["no"]} at {e["id"]}: 719 b-b seat plates, 719A\'s L 4 x 3 1/2 and L 3 x 3 clip')
     return parts, bolts, notes, cuts
 
 

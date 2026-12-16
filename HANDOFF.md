@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.3.6 (2026-12-16; conversation v2.3 — B4 checked again and finished in this conversation: framing, connections, concrete)  ·  **Next:** v2.3.7 (SA-4 X-X's beams), then B3's structure (§7; the order: PROCESS §1)
+**Last version:** v2.3.7 (2026-12-16; conversation v2.3 — B4 checked again and finished: framing, connections, concrete, studs)  ·  **Next:** v2.4 — B3's structure (framing and concrete; §7, the order: PROCESS §1)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -121,7 +121,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4; left: 719A, X-X's beams, Book 5's studs (§7); **not yet reviewed** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Tower B | the foundations (v2.1, archive §6ad – §6ag); the PATH side: filter stone, ballast, tracks 3 / 4 / 5, piers, walls, Stair K-7 (v2.1.9 – v2.1.15); the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core, its trusses over the tube and the interior columns (§6l) | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
@@ -135,17 +135,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
-1. **Left from v2.3 (B4; `docs/readings/b4_review_v2.3.md`, its last three sections):**
-   - **719A at 1006** (v2.3.6, done but one piece): 3984 over the row on 719 b-b's plates, 719A's L 4 x 3 1/2 x 7/16 x 1'-4"; the
-     plan's L 3 x 3 x 3/8 x 0'-8" held (no view gives its height: asked).
-   - **SA-4 section X-X's two beams by 508** (x 61.917 / 63.583): find a similar detail in Book 6's 6-AB2 sheets (WTCI-000022-L) for
-     their size; build them and the L 5 x 3 x 3/8 between their top flanges.
-   - **Book 5's studs** on the type 700 plates (11,292 on 232 beams, inside the slab; ~22,600 solids, ~630k triangles, about a
-     third more solids on the site, seen only with the architectural layer off): Claude's advice, v2.3.5: not built until the
-     renderer instances repeated parts (their counts stay in each beam's data); the user has not decided.
-   - The user's review of B4 (connections, concrete) from the v2.3 builds.
+1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
+   by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
 2. **The structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
-   concrete floor by floor, each 100% before the next: B3 (S-A-5; 20-A-2's post) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
+   concrete floor by floor, each 100% before the next: **B3 next (v2.4)** (S-A-5; 20-A-2's post; its connections, studs, concrete) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
    Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
    a type, purpose or elevation is uncertain.
 3. **Then the architecture, B6 to the 9th floor**, floor by floor (held until then: walls, doors, ceilings, lights, railings;
@@ -158,8 +151,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 - **B5:** the part plan's slab thickness (2 1/2" built) and its two pieces on block walls; the step walls' thickness (8"); the iron
   stairs' widths and make.  (5355's line settled in v2.3.4: on the "201'-3"" string.)
-- **B4 framing:** SA-4 section X-X's beam sizes (searching); Book 5's studs (build them?).  Settled in v2.3: the NE stair's west hanger on
-  "201'-3"";
+- **B4 framing:** settled in v2.3: the NE stair's west hanger on "201'-3""; X-X's beams skipped; Book 5's studs built;
   "(+4)" is the top of steel 4" over the floor line (SA-4 section Z-Z); 3916 is at El 264 (Book 5 remark 7, SA-4's 19-AB-912 bubble).
 - **B4 connections:** 3915's two
   19-AB-912 supports (nothing to weld to on 3954; 707 draws no schedule angles).  727's 3943 clip and 707's PL 1 1/4 outline as v2.2.20.
@@ -185,11 +177,17 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
 
+- **v2.3.7 (2026-12-16): B4 finished: Book 5's studs, 719A's L 3 x 3.**  The studs from 5-AB1 (count, 3/4" x 3"), 5-AB2-24 ("on PL 1
+  only"), 5-AB3-2 (one row to 9" wide, two rows at W/4 over), 5-AB3-3 placement A (evenly between the connections, the end studs 3"
+  in from PL 1's ends; 9" from a plate-less beam's ends, ASSUMED): 11,630 built, 100 left out where something stands.  Site: 265,198
+  solids, of which 23,656 are stud and anchor pieces (about 10%); the build 24.2 -> 26.9 MB.  719A's L 3 x 3 x 3/8 x 0'-8" as a clip on
+  3984's top flange welded to 1006 (the user).  SA-4 X-X's two beams skipped (the user).  Next conversation: B3.
+
 - **v2.3.6 (2026-12-16): 719 / 719A at 1006** (the user: B4 is finished in this conversation).  6-AB1-225 section b-b read at
   200 dpi: 3984 (24WF68, (+4)) comes over the row with its bottom coped 10" (not framed into the row's web, top-coped 20 1/2", as
   v2.2.21 had it), its web on PL 9 x 5/8 on PL 9"/7" x 5/8 x 1'-3" (tapered clear of 1006's W face) on the row's top, bolted through
   to the row's flange (2 lines drawn; 4 - 3/4" A325 ASSUMED), its end welded to 719A's L 4 x 3 1/2 x 7/16 x 1'-4" on 1006's W face.
-  Tapered plates as `conn_parts.poly`.  The plan's L 3 x 3 x 3/8 x 0'-8" held (asked: no height).
+  Tapered plates as `conn_parts.poly`.  The plan's L 3 x 3 x 3/8 x 0'-8" added in v2.3.7.
 
 - **v2.3.5 (2026-12-16): the order of work (the user).**  Each discipline is carried up a band of floors before the next: structure
   B6 -> 9th floor, then architecture, then MEP (PROCESS §1, §7 here).  No change to the model.

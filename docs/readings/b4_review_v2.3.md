@@ -117,7 +117,7 @@ Book 6 "Ref. centre line of column" vs the plans' "6"" gaps: A governs (it is th
 - To do: place both against the model's 3984 end (z 37.98, coped 20 1/2" over the row) and the row's seat, and check how 3910's
   remark 4 (719A at its left support, east of the column) is drawn: the sheet shows one 719A arrangement.
 
-## Not found yet: SA-4 section X-X's two beams by 508
+## Skipped (the user, v2.3.7): SA-4 section X-X's two beams by 508
 
 - Strings "41'-8"" / "40'-0"" (x 61.917 / 63.583), N-S between 4006 and 3920, each with an angle drawn on its W side; section X-X: two
   small WF beams, L 5 x 3 x 3/8 between their top flanges, 5/16 welds 3" long; no size and no reference on SA-4 (the user has seen
@@ -138,3 +138,16 @@ Book 6 "Ref. centre line of column" vs the plans' "6"" gaps: A governs (it is th
   the column's W face 3 3/4" W past the web's line, so it cannot be at the web's height; the plan draws it solid (seen from above), so
   it may be a clip on 3984's top flange welded to the column, but no view gives its height: asked.
 - Assumed: the bolts' count and size (4 - 3/4" A325).
+
+## Settled in v2.3.7 (built)
+
+- **719A's L 3 x 3 x 3/8 x 0'-8"** (the user: "that sounds good"): a clip on 3984's top flange, its flat leg from 1006's W face 3" W,
+  its up leg welded to the column's W face, 8" along the beam as the plan draws it.
+- **Book 5's studs:** 5-AB1's count and size per beam ("NO. SIZE": 3/4 X 3); 5-AB2-24 beam type 700: "All shear studs shall be
+  installed on PL 1 only" (studs drawn two across the plate); 5-AB3-1 (index, notes: AISI C1015 / C1017 / C1020, ASTM A108; welded at
+  2000 A min.; 6-AB8 for the perimeter core beams); 5-AB3-2 typical details: one row for W <= 9", two rows at W/4 from the edges for
+  W > 9"; at a connection the first stud 3" max past its end; 5-AB3-3 placement A, "typical for all studs unless otherwise noted",
+  evenly between the connections' clearances.  Built: 11,630 (100 left out where a connection, column, crossing beam or opening
+  stands); a beam with studs and no PL 1 (3911's 48) carries them on its top flange, 9" in from its ends (ASSUMED).
+- Not built: 5-AB2-24's PL 1 bolts ("3/4" A325 in 1 1/4" holes ... number of bolts = 1.75 times number of studs"), about 20,000 under
+  the slab; their places are not drawn.
