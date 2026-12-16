@@ -23,7 +23,7 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
   channel?: { shape: string; top: number; d: number; bf: number; tf: number; tw: number; gap: number; src: string };
   channel_runs?: { wall: number | string; a: [number, number]; b: [number, number] }[];
   channel_angles?: { col: string; wall: number; x: number; z: number; width: number; kind: string; by?: string }[]; notes: string[];
-  conn_parts?: { lo: [number, number, number]; hi: [number, number, number]; g: string; src: string; tag: string }[];
+  conn_parts?: { lo: [number, number, number]; hi: [number, number, number]; g: string; src: string; tag: string; poly?: [number, number][] }[];
   studs?: Stud[];
   bolts?: Bolt[];
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[] }
@@ -157,7 +157,10 @@ export function buildFraming(w: World, which: 'B5' | 'B4' = 'B5'): { notes: stri
         }
       }
       for (const p of G.parts) {
-        box(w, p.lo[0] + d[0], p.lo[1], p.lo[2] + d[2], p.hi[0] + d[0], p.hi[1], p.hi[2] + d[2], MAT, p.src + (d[0] || d[2] ? `; moved ${(Math.hypot(d[0], d[2]) * 12).toFixed(2)}" off the brace's plate with the beam` : ''), `str:${lv}:${p.tag}`);
+        const mv = d[0] || d[2] ? `; moved ${(Math.hypot(d[0], d[2]) * 12).toFixed(2)}" off the brace's plate with the beam` : '';
+        // a flat plate of its own outline (a tapered plate: 719 b-b), laid level between lo[1] and hi[1]
+        if (p.poly) polyPlate(w, [d[0], (yOf(p.lo[1]) + yOf(p.hi[1])) / 2, d[2]], [1, 0, 0], [0, 0, 1], p.poly, p.hi[1] - p.lo[1], { mat: MAT, src: p.src + mv, tag: `str:${lv}:${p.tag}`, texel: 1 / 16 });
+        else box(w, p.lo[0] + d[0], p.lo[1], p.lo[2] + d[2], p.hi[0] + d[0], p.hi[1], p.hi[2] + d[2], MAT, p.src + mv, `str:${lv}:${p.tag}`);
         nParts++;
       }
       for (const b of G.bolts) {

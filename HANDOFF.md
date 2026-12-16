@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.3.4 (2026-12-16; conversation v2.3 — B4 checked again: framing, connections, concrete; handed off)  ·  **Next:** v2.4 — structure on up: B4's last items, then B3's framing and concrete (§7; the order: PROCESS §1)
+**Last version:** v2.3.6 (2026-12-16; conversation v2.3 — B4 checked again and finished in this conversation: framing, connections, concrete)  ·  **Next:** v2.3.7 (SA-4 X-X's beams), then B3's structure (§7; the order: PROCESS §1)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -136,8 +136,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
 1. **Left from v2.3 (B4; `docs/readings/b4_review_v2.3.md`, its last three sections):**
-   - **719A at 1006**: the sheet is read (L 4 x 3 1/2 x 7/16 x 1'-4" on 1006's N face beside 3984's web, L 3 x 3 x 3/8 x 0'-8" at the
-     corner by 1006's W plate); place them against the model's 3984 end and the row's seat, look at the joint, then build.
+   - **719A at 1006** (v2.3.6, done but one piece): 3984 over the row on 719 b-b's plates, 719A's L 4 x 3 1/2 x 7/16 x 1'-4"; the
+     plan's L 3 x 3 x 3/8 x 0'-8" held (no view gives its height: asked).
    - **SA-4 section X-X's two beams by 508** (x 61.917 / 63.583): find a similar detail in Book 6's 6-AB2 sheets (WTCI-000022-L) for
      their size; build them and the L 5 x 3 x 3/8 between their top flanges.
    - **Book 5's studs** on the type 700 plates (11,292 on 232 beams, inside the slab; ~22,600 solids, ~630k triangles, about a
@@ -184,6 +184,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.3.6 (2026-12-16): 719 / 719A at 1006** (the user: B4 is finished in this conversation).  6-AB1-225 section b-b read at
+  200 dpi: 3984 (24WF68, (+4)) comes over the row with its bottom coped 10" (not framed into the row's web, top-coped 20 1/2", as
+  v2.2.21 had it), its web on PL 9 x 5/8 on PL 9"/7" x 5/8 x 1'-3" (tapered clear of 1006's W face) on the row's top, bolted through
+  to the row's flange (2 lines drawn; 4 - 3/4" A325 ASSUMED), its end welded to 719A's L 4 x 3 1/2 x 7/16 x 1'-4" on 1006's W face.
+  Tapered plates as `conn_parts.poly`.  The plan's L 3 x 3 x 3/8 x 0'-8" held (asked: no height).
 
 - **v2.3.5 (2026-12-16): the order of work (the user).**  Each discipline is carried up a band of floors before the next: structure
   B6 -> 9th floor, then architecture, then MEP (PROCESS §1, §7 here).  No change to the model.

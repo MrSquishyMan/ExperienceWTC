@@ -717,6 +717,17 @@ def by_girder(m, end):
     if e['to'] != 'beam': return None
     g = girder_of(m, end); G = sh(g['shape']); k = KIN.get(g['shape'], 1.0) * IN
     return dict(tw=G['tw'] / IN, lo=g['top'] - G['d'] + k, hi=g['top'] - k)
+# 719 / 719A at 1006 (6-AB1-225 section b-b, read at 200 dpi in v2.3.6): 3984 (24WF68, (+4)) does not frame into the row's web: it
+# comes over the row, its bottom coped 10" back from its end, its web bearing on PL 9 x 5/8 on PL 9"/7" x 5/8 x 1'-3" on the row's
+# top; its end 1" off 1006's N face line, welded to 719A's L 4 x 3 1/2 x 7/16 x 1'-4" on 1006's W face (conn7.seat719)
+for m in members:
+    if m['no'] != 3984: continue
+    c6 = CB['1006']; zN = c6['z'] - c6['sz'] / 2                    # 1006's N face
+    S_ = sh(m['shape']); top = m['top']; bot = top - S_['d']
+    endz = zN - 1 * IN; seat_top = 262.75 + 2 * .625 * IN          # the two 5/8 plates on the row's top (El 262.750)
+    m['a'] = [m['a'][0], round(endz, 5)]
+    m['ends']['a'] = dict(to='seat719', id='1006', tf=0.0, bf=round(10 * IN, 5), cope_bot=round(seat_top - bot, 5), cope_top=None)
+    notes.append(f'3984 a at 1006: over the row, bottom coped 10" ({(seat_top - bot) * 12:.2f}" deep) on 719\'s plates (b-b), end at z {endz:.4f}')
 C_PARTS, C_BOLTS, cnotes, CUTS = conn7.build(members, sh, axis, CB, KIN, CINFO, by_girder)
 cnotes += conn7.row(members, sh, axis, CB, C_PARTS, C_BOLTS)
 C_BOLTS = conn7.merge_bolts(conn7.clear_webs(C_BOLTS, members, sh, axis))

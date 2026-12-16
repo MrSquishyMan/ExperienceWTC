@@ -678,6 +678,8 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                     ee = em + (r - (n - 1) / 2) * 3 * IN
                     fr.hbolt(2.25 - gap, ee, -tw / 2 - 5 / 16, tw / 2 + 5 / 16, .75, src)
                     for sd in (-1, 1): fr.abolt(-gap + 5 / 16, -gap - ptf, sd * 2.5, ee, .75, src)
+            elif e['to'] == 'seat719':
+                pass   # built below (719 / 719A b-b at 1006)
             elif e['to'] == 'beside':
                 pass   # the rows across the box columns: built by row() below
             else:
@@ -702,6 +704,37 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
         fr.box(0, .375, zc - 3, zc + 3, top + .375 * IN, top + 3.5 * IN, src, tag + ':clip')
         for sv in (zc - 1.5, zc + 1.5): fr.vbolt(3.0, sv, top + .375 * IN, T - tf * IN, 1.0, src)
         notes.append('3936 beside 605: 715 section a-a seat and the plan\'s top clip (v2.3.4)')
+    # 719 / 719A at 1006 (6-AB1-225 section b-b; v2.3.6): 3984 over the row (BU 16 x 6 3911 / 16WF36 3910 along 1006's N face), its
+    # bottom coped: PL 9 x 5/8 welded under the coped web (10", its end to the beam's end); PL 9"/7" x 5/8 x 1'-3" under it on the row's
+    # top (3/8 welds), tapered on its E edge to clear 1006's W face; the bolts through both plates and the row's top flange (two lines
+    # on the row's gage, drawn; 2 each, 3/4" A325 ASSUMED: count and size not given); 719A: L 4 x 3 1/2 x 7/16 x 1'-4", its 4" leg
+    # welded to 1006's W face (3/8, 2" returns top and bottom), its 3 1/2" leg at the beam's end, the web welded to it (3/8)
+    for i, m in enumerate(members):
+        e = m['ends'].get('a')
+        if not e or e.get('to') != 'seat719': continue
+        d, bf, tf, tw = dims(m); c6 = CB[e['id']]; xW = c6['x'] - c6['sx'] / 2; zend = m['a'][1]; xw = m['a'][0]
+        g = f'm{i}a'; src = f'{m["no"]} ({m["shape"]}) left end at {e["id"]}, Book 5 support 719 / remark 5 (719A): {ref("719")} section b-b'
+        tag = f'conn:{m["no"]}a'
+        # the row under it: 3911's top (El 262.750), its flange 6" on z 38.0413
+        rz = 38.0413; rt = 262.75
+        e1 = rt + .625 * IN; e2 = e1 + .625 * IN
+        z0 = zend - 10 * IN; z1 = z0 + 15 * IN; xe = 23.80                 # E edge 1/8" W of 3910 / 3911's a-a top plate (x 23.812)
+        xw0 = xe - 9 * IN
+        pts = [[xw0, z0], [xe, z0], [xe - 2 * IN, z1], [xw0, z1]]
+        parts.append(dict(lo=[round(xw0, 5), round(rt, 5), round(z0, 5)], hi=[round(xe, 5), round(e1, 5), round(z1, 5)], poly=[[round(a_, 5), round(b_, 5)] for a_, b_ in pts],
+                          g=g, src=src + ': PL 9"/7" x 5/8 x 1\'-3" on the row\'s top (3/8 welds), tapered clear of 1006\'s W face', tag=tag + ':seat'))
+        parts.append(dict(lo=[round(xw0, 5), round(e1, 5), round(z0, 5)], hi=[round(xe, 5), round(e2, 5), round(zend, 5)], g=g,
+                          src=src + ': PL 9 x 5/8 under the coped web, 10" (3/8 welds)', tag=tag + ':bearing'))
+        for zb in (rz - 1.75 * IN, rz + 1.75 * IN):
+            for xb in (xw - 1.5 * IN, xw + 1.5 * IN):
+                bolts.append(dict(ax=1, p=[round(xb, 5), round(zb, 5)], c0=round(e2, 5), c1=round(rt - 1.0 * IN, 5), d=.75, flat='z', g=g,
+                                  src=src + ': bolts through both plates and the row\'s top flange (two lines drawn on the row\'s gage; 2 - 3/4" A325 each ASSUMED)'))
+        t = 7 / 16 * IN; a0 = e1; a1 = e1 + 16 * IN
+        parts.append(dict(lo=[round(xW - t, 5), round(a0, 5), round(zend, 5)], hi=[round(xW, 5), round(a1, 5), round(zend + 4 * IN, 5)], g=g,
+                          src=src + ' / 719A: L 4 x 3 1/2 x 7/16 x 1\'-4", its 4" leg welded 3/8 to 1006\'s W face (2" returns top and bottom)', tag=tag + ':719A'))
+        parts.append(dict(lo=[round(xW - 3.5 * IN, 5), round(a0, 5), round(zend, 5)], hi=[round(xW - t, 5), round(a1, 5), round(zend + t, 5)], g=g,
+                          src=src + ' / 719A: L 4 x 3 1/2 x 7/16 x 1\'-4", the 3 1/2" leg at the beam\'s end, the web welded to it (3/8)', tag=tag + ':719A'))
+        notes.append(f'{m["no"]} at {e["id"]}: 719 b-b seat plates and 719A\'s L 4 x 3 1/2 (v2.3.6); the plan\'s L 3 x 3 x 3/8 x 0\'-8" (719A only) held: no view gives its height')
     return parts, bolts, notes, cuts
 
 

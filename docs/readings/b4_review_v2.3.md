@@ -106,7 +106,7 @@ Book 6 "Ref. centre line of column" vs the plans' "6"" gaps: A governs (it is th
   stations centred on each member (ASSUMED); 7 left out where a connection, a beam or a column stands.
 - **5355 / its hanger / 5161** on "201'-3"" (z -97.67), both plans' string (the user).
 
-## Read, not yet built: 719A at 1006 (6-AB1-225, the clouded revision of 10-7-68)
+## 719A at 1006 (6-AB1-225, the clouded revision of 10-7-68): built in v2.3.6 but the L 3 x 3 (below the first reading, the built one)
 
 - The plan is drawn turned 180 degrees (up = S, right = W): the box column above the row (3911 / 3910 along its N face), the beam from
   below = 3984 (24WF68, (+4)) coming from the N into the row by 1006's W plate.
@@ -123,3 +123,18 @@ Book 6 "Ref. centre line of column" vs the plans' "6"" gaps: A governs (it is th
   small WF beams, L 5 x 3 x 3/8 between their top flanges, 5/16 welds 3" long; no size and no reference on SA-4 (the user has seen
   similar details in the books).  Book 6's index (_Drawing Book Index) lists sheet numbers only; the next step is a page-by-page look
   through 6-AB2 (WTCI-000022-L) for the same detail.
+
+### Built in v2.3.6 (b-b read again at 200 dpi)
+
+- b-b looks E (N on the left): 3984 comes over the row (BU 16 x 6 with PL 1/2 stiffeners each side) with its **bottom coped**: the
+  full section stops 10" back from its end; its web bears on **PL 9 x 5/8** (the "10"" plate) on **PL 9"/7" x 5/8 x 1'-3"** on the
+  row's top flange, the bolts drawn through both plates and the flange in two lines.  Its end comes to 1" off 1006's N face line,
+  2 1/2" W of the column's W face (the plan agrees: the beam's E flange tip 1.9" over the column's W plate).
+- **719A's L 4 x 3 1/2 x 7/16 x 1'-4"** stands S of 3984's end on the plate: its 4" leg flat on 1006's W face (3/8 welds, 2" returns
+  top and bottom), its 3 1/2" leg across the beam's end, the web welded to it (the 3/8 weld at the end).  The earlier reading (on the
+  N face, beside the web) is replaced.
+- The lower plate's taper (9" to 7") is on its E edge, clearing 1006's W face; its E edge 1/8" W of 719 a-a's top plate.
+- **Held:** the plan's **L 3 x 3 x 3/8 x 0'-8" "Use in detail 719A only"**: in plan it runs 8" along z across 1006's N face line, from
+  the column's W face 3 3/4" W past the web's line, so it cannot be at the web's height; the plan draws it solid (seen from above), so
+  it may be a clip on 3984's top flange welded to the column, but no view gives its height: asked.
+- Assumed: the bolts' count and size (4 - 3/4" A325).
