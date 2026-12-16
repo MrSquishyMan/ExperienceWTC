@@ -3,6 +3,12 @@
 Read this file at the start of every round, and again before any new floor, system or fix.  
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
+**Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 117 are the
+  latest, from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round what passes).
+- **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
+- **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
+
 Tags:
 - **[T]** marks a rule the QA suite checks automatically (`python3 qa/run.py`: offline checks in `qa/checks.ts`, browser checks in `qa/run.py`). In v2 the [T] checks are rebuilt with the floors they apply to: a rule gets its automatic check in the round its first instance is built. A new rule that can be checked gets a line there in the same round.
 - Rules with no tag are checked by eye (screenshots) each round.
