@@ -1,6 +1,6 @@
 # WTC 1 rebuild — standing rules
 
-Read this file at the start of every round, and again before any new floor, system or fix.  
+Read the sections the reading guide below marks **Always** at the start of a conversation, and the others when the work reaches what they cover.  
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.

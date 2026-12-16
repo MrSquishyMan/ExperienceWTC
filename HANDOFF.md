@@ -10,7 +10,7 @@ Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything.
 
 The full process is in **`PROCESS.md`**: bottom-up, floor by floor, zone by zone; disciplines Structural → Architectural & Elevator → Mechanical & Plumbing → Electrical; one conversation = a major version (v2.0, v2.1 …), one round = a minor version (v2.0.1, v2.0.2 …), each round one commit, version in its title, pushed to `main`.
 
-**Keeping this file short** (v2.2, after the user's "why does this fill up so fast"): every new conversation reads this file in full, so it holds only the current state, the queue, the open questions and the log of the current conversation.  Round-by-round status sections (§6 letters) may be added during a conversation; at its end they and the log move word for word into `docs/history/` and `CHANGES.md` gets the conversation's summary.  Detailed readings belong in `docs/readings/`.
+**Keeping this file short** (v2.2, after the user's "why does this fill up so fast"): every new conversation reads this file in full (and only what `CLAUDE.md` lists), so it holds only the current state, the queue, the open questions and the log of the current conversation.  Round-by-round status sections (§6 letters) may be added during a conversation; at its end they and the log move word for word into `docs/history/` and `CHANGES.md` gets the conversation's summary.  Detailed readings belong in `docs/readings/`.
 
 **User starts a session:** new conversation → "v2.x, repo MrSquishyMan/ExperienceWTC" + the work load. If GitHub access fails, upload this file and `PROCESS.md` instead.
 
@@ -129,16 +129,15 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Systems | — | power, light, elevators, escalators, doors, alarm, sound, multiplayer |
 
 
-The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/history/handoff_v2.0-v2.2.md`**, word for word under the same letters; each conversation's summary, decisions and weak spots are in `CHANGES.md`.
+The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/history/handoff_v2.0-v2.2.md`**, word for word under the same letters; `CHANGES.md` is the user's summary of each conversation (not startup reading).
 
 ---
 
 ## 7. Queue (the user, 2026-12-15)
 
-1. **v2.3 — B4 checked again: its framing, connections and concrete.**  The user has not reviewed B4 yet.  Start with CHANGES.md
-   v2.2's "Weak spots": every section choice in `tools/plans/conn7.py` against its own Book 6 sheet at 200 dpi (pdftoppm -r 200,
+1. **v2.3 — B4 checked again: its framing, connections and concrete.**  The user has not reviewed B4 yet.  The weak spots, first: every section choice in `tools/plans/conn7.py` against its own Book 6 sheet at 200 dpi (pdftoppm -r 200,
    WTCI-000021-L pp178 – 229; so far only 704 / 705 / 503 / 605 / 803 / 905 were checked against their sheets' plans); the slab
-   openings scaled off SCA-4 (about half, +-3") and the boxes left out along its east and west walls.  Readings:
+   openings scaled off SCA-4 (about half, +-3") and the boxes left out along its east and west walls; the browser QA (`python3 qa/run.py`) and renders not run in v2.2.  Readings:
    `docs/readings/b4_framing.md`, `b4_b5_strings.md`, `b6_7xx.md`, `b4_concrete.md`; tools: `tools/plans/b4_framing.py`, `conn7.py`,
    `b4_concrete.py`, `dump_solids.ts`.  Look at every joint (RULES 115) and every end (116).
 2. **v2.4 — MEP for B5 / B6.**

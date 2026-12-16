@@ -56,7 +56,7 @@ changed or corrected, what was decided with the user, what is handed on, the ope
 **Version 2.0's first round, v2.0.1, is preparation:** the process (this file) and the project's infrastructure: the renderer, the traced light engine, the builders and the world the site sits in. **v2.0.2 is the first true release** (B6 / B5).
 
 ### Start of a session, in order
-1. **Claude:** attach / clone the repo, read `PROCESS.md`, `HANDOFF.md`, `RULES.md` in full.
+1. **Claude:** attach / clone the repo, read what `CLAUDE.md` lists (this file, `HANDOFF.md` in full, `RULES.md`'s always-sections); nothing else until a task needs it.
 2. **User:** explains the work load for the session.
 3. **Claude:** says what it already knows about those levels (from the repo, `legacy/`, earlier sessions) and lists what it thinks it will need (sheets, photos, details, schedules), discipline by discipline.
 4. **User:** attaches the references (drawings, photos, documents) based on that list, plus anything else.
