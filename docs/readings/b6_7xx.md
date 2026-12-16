@@ -1,6 +1,7 @@
 # Book 6, connection details 701 - 740 (6-AB1-207 .. 247, WTCI-000021-L pp. 178 - 229): the B4 supports
 
-Read sheet by sheet for B4's connections (v2.2.20).  Sections X-X / X1 / X2 / Y-Y / Y1 are drawn on 6-AB1-234 (p. 215).
+Read sheet by sheet for B4's connections (v2.2.20).  **v2.3.1:** read again at 200 dpi; which section each beam takes, the beside-the-column
+plates and the corrections are in `b4_review_v2.3.md` (it governs where the two differ).  Sections X-X / X1 / X2 / Y-Y / Y1 are drawn on 6-AB1-234 (p. 215).
 
 ## 701 (6-AB1-207, p178) and 702 (6-AB1-208, p179): the core box corner columns (501 / 508 / 1001 / 1008 type)
 - Box column face: PL 4 x 1 x 0'-9" top & bottom (horizontal, welded across the box at the beam's flanges); stiffener plates inside.

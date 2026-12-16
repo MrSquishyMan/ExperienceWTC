@@ -1,0 +1,86 @@
+// Quick steel check (v2.3): the overlap and floating-steel checks of qa/checks.ts on the site alone, overlaps only where a tag matches
+// RX (default ":b4:"), every pair printed.  usage: npx esbuild tools/plans/steel_check.ts --bundle --platform=node --format=esm
+// --outfile=/tmp/steel_check.mjs --loader:.json=json && RX=':b4:' node /tmp/steel_check.mjs
+import { buildSite } from '../../src/scenes/site';
+import { World, solidAABB } from '../../src/world/world';
+import { worldFaces, polyDepth, obbDepth } from '../../src/world/overlap';
+import { yOf } from '../../src/core/units';
+type SolidT = World['solids'][number];
+type V3 = [number, number, number];
+const RX = new RegExp(process.env.RX ?? ':b4:');
+const EMBED: [RegExp, RegExp, string][] = [
+  [/^arch:b5:/, /^(str:b5:|col:)/, 'the B5 framing cast in its slab and casings: top flanges 1/2" into the slab, the steel inside its casings, the connections, posts\' caps, hangers and 20-A-2\'s post through the slab (SCA-2, 8-AB4-8, v2.2.13)'],
+  [/^arch:b4:/, /^(str:b4:|str:b5:|col:)/, 'the B4 framing\'s connections and the heavy core members (+4) set up into its 15" slab; the slab cast tight to the columns (SCA-4 / SCA-3, v2.2.21)'],
+  [/^arch:b5:stair:rod/, /^arch:b5:stair:bar/, 'the grating\'s cross rods pressed into its bearing bars (v2.2.15)'],
+  [/^arch:b5:stair:(post|rail)/, /^arch:b5:stair:(post|rail)/, 'the handrails welded into their posts (v2.2.15)'],
+  [/^arch:b5:stair:anchor/, /^(arch:b5:|str:b5:)/, 'the stairs\' anchor bolts set in the slab and the wall (v2.2.15)'],
+  [/^stair:.*stringer/, /^(stair:|slab:|casing:|b6:)/, 'a stringer seated on the slab edge / framed into its landing (square-cut end)'],
+  [/^fdn:elevpit/, /^(col:|fdn:(plate|anchor))/, 'the elevator pit\'s floor cast round 703 / 704 / 803\'s base plates, its walls round their columns (8-AB4-4.1, v2.1.3)'],
+  [/^arch:fdn:/, /^(col:|towerB:(wall|corner)|fdn:(plate|grillage|anchor)|brace|strut|spandrel)/, 'foundation steel encased in its concrete (8-AB4-2.1 - 2.3, v2.1.2)'],
+  [/^arch:path:tie/, /^arch:path:slab:/, 'the PATH tracks\' ties set in their concrete slab (v2.1.9)'],
+  [/^arch:path:slab250/, /^(arch:path:wall|col:|towerB:(wall|corner)|fdn:)/, 'the El 250 slab borne on the walls, round the columns and the perimeter steel (v2.1.11)'],
+  [/^arch:path:wall/, /^(arch:path:wall|arch:fdn:(enc|pier|gradebeam)|col:|fdn:(plate|grillage|anchor)|towerB:(wall|corner))/, 'the PATH side\'s walls, their columns\' bases and fireproofing, round the steel (the posts\' base angles, the perimeter\'s girders at the top) and the encasements (v2.1.10)'],
+  [/^arch:path:(ballast|floor)/, /^col:/, 'the PATH side\'s fill and floor round the perimeter columns\' inner plates (v2.1.9)'],
+  [/^arch:path:ballast/, /^towerB:wall/, 'the braces\' feet (El 240\'-8") in the ballast between the tracks, where the curbs were cut back (v2.1.16)'],
+];
+const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
+const w = buildSite().world; const name = 'site';
+{
+  // overlaps: no two static occluders share volume (they may touch), except the listed embedded joints
+  let worst = 0, pair = '', n = 0;
+  const st = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
+  const bb = st.map(solidAABB), order = st.map((_, i) => i).sort((i, j) => bb[i].min[0] - bb[j].min[0]);
+  for (let oi = 0; oi < order.length; oi++) {
+    const i = order[oi], a = bb[i];
+    for (let oj = oi + 1; oj < order.length; oj++) {
+      const j = order[oj], b = bb[j];
+      if (b.min[0] >= a.max[0] - 1e-4) break;
+      if (!(Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-4 && Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]) > 1e-4)) continue;
+      if (embedded(st[i].tag, st[j].tag) || !(RX.test(st[i].tag) || RX.test(st[j].tag))) continue;
+      const dpt = st[i].cuts.length || st[j].cuts.length ? polyDepth(st[i], st[j]) : obbDepth(st[i], st[j]);
+      if (dpt > 1e-3) { n++; console.log('  overlap', st[i].tag, st[i].c.map(v => v.toFixed(1)).join(','), '|', st[j].tag, st[j].c.map(v => v.toFixed(1)).join(','), (dpt * 12).toFixed(2) + '"'); if (dpt > worst) { worst = dpt; pair = `${st[i].tag || st[i].id} / ${st[j].tag || st[j].id}`; } }
+    }
+  }
+  // v2.0.32: no floating steel.  Every steel piece must reach the ground (a solid whose bottom is at or under El 243: column bases,
+  // the slurry wall, the terrain) or a non-steel solid, through pieces that touch it (within 1/32").  A piece hanging in the air is a
+  // piece built in the wrong place.  (Only the site; contact by separating axes over every face normal and edge pair, full minimum.)
+  if (name === 'site') {
+    const TOL = 1 / 32 / 12, all = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
+    const bbs = all.map(solidAABB), par = all.map((_, i) => i);
+    const find = (i: number): number => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+    const uni = (i: number, j: number) => { const a = find(i), b = find(j); if (a !== b) par[a] = b; };
+    const isAxis = (s: SolidT) => !s.cuts.length && Math.abs(s.basis[0][0]) > 1 - 1e-9 && Math.abs(s.basis[1][1]) > 1 - 1e-9;
+    const contact = (a: SolidT, b: SolidT): boolean => {
+      if (isAxis(a) && isAxis(b)) return true;   // their boxes touch: the AABB test below was exact
+      const fa = worldFaces(a, false), fb = worldFaces(b, false);
+      const va = fa.flatMap(f => f.poly), vb = fb.flatMap(f => f.poly);
+      const ed = (fs: { poly: V3[] }[]) => { const d: V3[] = []; for (const f of fs) for (let i = 0; i < f.poly.length; i++) { const p0 = f.poly[i], q = f.poly[(i + 1) % f.poly.length], v: V3 = [q[0] - p0[0], q[1] - p0[1], q[2] - p0[2]], l = Math.hypot(...v); if (l > 1e-9) d.push([v[0] / l, v[1] / l, v[2] / l]); } return d; };
+      const axes: V3[] = [...fa.map(f => f.n), ...fb.map(f => f.n)];
+      for (const u of ed(fa)) for (const v of ed(fb)) { const c: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c); if (l > 1e-6) axes.push([c[0] / l, c[1] / l, c[2] / l]); }
+      for (const n of axes) {
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        for (const q of va) { const d = q[0] * n[0] + q[1] * n[1] + q[2] * n[2]; if (d < a0) a0 = d; if (d > a1) a1 = d; }
+        for (const q of vb) { const d = q[0] * n[0] + q[1] * n[1] + q[2] * n[2]; if (d < b0) b0 = d; if (d > b1) b1 = d; }
+        if (Math.min(a1, b1) - Math.max(a0, b0) < -TOL) return false;
+      }
+      return true;
+    };
+    const ord = all.map((_, i) => i).sort((i, j) => bbs[i].min[0] - bbs[j].min[0]);
+    for (let oi = 0; oi < ord.length; oi++) {
+      const i = ord[oi], a = bbs[i];
+      for (let oj = oi + 1; oj < ord.length; oj++) {
+        const j = ord[oj], b = bbs[j];
+        if (b.min[0] > a.max[0] + TOL) break;
+        if (b.min[1] > a.max[1] + TOL || a.min[1] > b.max[1] + TOL || b.min[2] > a.max[2] + TOL || a.min[2] > b.max[2] + TOL) continue;
+        if (find(i) === find(j)) continue;
+        if (contact(all[i], all[j])) uni(i, j);
+      }
+    }
+    const yBase = yOf(243), grounded = new Set<number>();
+    all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel')) grounded.add(find(i)); });
+    const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)));
+    for (const s of loose.slice(0, 120)) console.log('  floating', s.tag, s.c.map(v => v.toFixed(2)).join(','), s.src.slice(0, 140));
+    console.log(`floating: ${loose.length}`);
+  }
+  console.log(`overlaps: ${n}`);
+}

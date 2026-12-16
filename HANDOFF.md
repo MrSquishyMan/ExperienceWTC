@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.21 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** conversation v2.3: B4 checked again — framing, connections, concrete; then v2.4: MEP for B5 / B6 (§7)
+**Last version:** v2.3.1 (2026-12-16; conversation v2.3 — B4 checked again: framing, connections, concrete)  ·  **Next:** v2.3.2 (B4's concrete), v2.3.3 (framing items, browser QA, handoff); then v2.4: MEP for B5 / B6 (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -121,7 +121,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21, **not yet reviewed**) | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, **not yet reviewed** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Tower B | the foundations (v2.1, archive §6ad – §6ag); the PATH side: filter stone, ballast, tracks 3 / 4 / 5, piers, walls, Stair K-7 (v2.1.9 – v2.1.15); the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core, its trusses over the tube and the interior columns (§6l) | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
@@ -133,30 +133,39 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ---
 
-## 7. Queue (the user, 2026-12-15)
+## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
-1. **v2.3 — B4 checked again: its framing, connections and concrete.**  The user has not reviewed B4 yet.  The weak spots, first: every section choice in `tools/plans/conn7.py` against its own Book 6 sheet at 200 dpi (pdftoppm -r 200,
-   WTCI-000021-L pp178 – 229; so far only 704 / 705 / 503 / 605 / 803 / 905 were checked against their sheets' plans); the slab
-   openings scaled off SCA-4 (about half, +-3") and the boxes left out along its east and west walls; the browser QA (`python3 qa/run.py`) and renders not run in v2.2.  Readings:
-   `docs/readings/b4_framing.md`, `b4_b5_strings.md`, `b6_7xx.md`, `b4_concrete.md`; tools: `tools/plans/b4_framing.py`, `conn7.py`,
-   `b4_concrete.py`, `dump_solids.ts`.  Look at every joint (RULES 115) and every end (116).
+1. **v2.3 — B4 checked again** (`docs/readings/b4_review_v2.3.md` holds every finding).  Done: v2.3.1 connections.  Next:
+   - **v2.3.2, concrete** (the user, v2.3: build what the plans directly confirm, ask where in doubt):
+     Book 8's sublevel-3 sheets (8-AB4-9.1 – 10.9, Book8 FULL.pdf pp339 – 350, never used before): the slab across the exterior wall
+     to 1'-9" outside the column line with the down-stand band round the wall's steel (sections A – F, M on SCA-4) once every piece it
+     wraps is matched in the model; H-H at the (+4) core members (bottom flange encased, the slab round the top); SA-4 section Z-Z's
+     3/4" x 7 5/16" headed anchors @ 12" on the (+4) members' webs; Book 5's studs (counts per beam; arrangement from the typical stud
+     details); the 6" curbs (El +0'-8") round the openings SCA-4 draws (G-G); J-J strips; the corridor north of the core at El 264'-6"
+     from the ramp's top to the wall (the user: "the end of that hallway inside tower 1's footprint should also be that elevation",
+     the lobby raised for a curb up from the parking level); every opening edge from its string or measured at full resolution, well
+     under 1" (the user: 3" is far too much, 1" too much).  S / T / U / V (10.9) are cut on no plan we have: not built (no later SCA
+     revision exists, the user).
+   - **v2.3.3, framing**: the NE stair's west hanger on the ordinate string of the newest revision of SA-3 / SA-4 (the user); SA-4 section
+     X-X's two small beams at the strings "41'-8"" / "40'-0"" by 508 (the user's screenshot; sizes not given: search the books); 719A's
+     angles at 1006; the browser QA (`python3 qa/run.py`) and renders; the conversation's handoff.
 2. **v2.4 — MEP for B5 / B6.**
 3. **Then:** B3's framing (S-A-5; 20-A-2's post) and slab, B4's architecture / MEP, B2, B1, Floor 1, Floors 2 – 9; then Tower B.
    **Order (the user, v2.2):** a level's framing -> its encasements and slab -> the next level's framing -> its concrete ...; a level's
    architecture and MEP one level behind its structure (v2.2.21).  Every beam's shape from Book 5 and the 1966 Manual; every member
    placed from its sheet's dimension strings (RULES 111); ask where a type, purpose or elevation is uncertain.
+   **Held with the architecture** (the user, v2.3): walls, doors, ceilings, lights, railings.  Concrete tied directly to the structure
+   (curbs, pads, ramps) is built with the structure.
 
 ### Open questions (asked, not yet answered)
 
 - **B5:** the part plan's slab thickness (2 1/2" built) and its two pieces on block walls; 5355's line (SA-3's z -95.9 built, the
   "201'-3"" string says -97.67); the step walls' thickness (8"); the iron stairs' widths and make.
-- **B4 framing:** "(+4)" by the heavy core members (built El 264.333; A-A-11 shows it as the elevator pit's buffer steel: to confirm);
-  the NE stair's west hanger (SA-4: z -97.67, SA-3: z -95.9); 3916 at "284'-0"" on 19-AB-912; SA-4 section X-X's two small beams with an
-  L5x3x3/8 between them, west of 508 (no size given: not built).
-- **B4 connections (flagged v2.2.20):** 727's 3943 clip (3 - 3/4" assumed); 3934 stopped 1/2" off 704's flange tips; 707's PL 1 1/4
-  outline scaled from the plan; 717's reading; 1/2" end gaps; shear plates 6" off.
-- **B4 concrete:** the lobby beyond the ramp's top (El 264'-6"? left at the slab); SCA-4's 6" curbs (not built); the uncertain wall
-  openings.
+- **B4 framing:** the NE stair's west hanger (v2.3.3, per the newest revision's string); SA-4 section X-X's beam sizes.  Settled in v2.3:
+  "(+4)" is the top of steel 4" over the floor line (SA-4 section Z-Z); 3916 is at El 264 (Book 5 remark 7, SA-4's 19-AB-912 bubble).
+- **B4 connections:** 715 at 605 (the sheet reads as 3929 into 3936's web, SA-4 and the v2.2.21 rule as built); 3915's two
+  19-AB-912 supports (nothing to weld to on 3954; 707 draws no schedule angles).  727's 3943 clip and 707's PL 1 1/4 outline as v2.2.20.
+- **B4 concrete:** see the queue (v2.3.2).
 - **Others:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our own reading
   in v2.2.6 (docs/readings/b5_framing.md): change them if a photo or sheet says otherwise.
 
@@ -176,6 +185,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8.
+
+- **v2.3.1 (2026-12-16): B4's connections, sheet by sheet.**  Book 6 read again at 200 dpi against `conn7.py`: the section at each column
+  is now taken from the plan's marks (`PICK`, every end listed) instead of the nearest A (wrong at 704, 708, 709, 710, 711A, 722, 723,
+  702); 710 Z-Z's A 1'-3 3/4"; 709's beams 6" off the face, the clips spanning the gap; 702 a-a's seat for 4018 / 4022; 714 c-c, 716 a-a,
+  718 a-a / b-b, 724's flange plates; the rows beside the boxes on their own sheets' plates (24 ends were on 705's); 19-AB-912's angles.
+  Tools: `tools/plans/joint_dump.ts` + `joint_sheet.py` (contact sheets of every joint, RULES 115), `steel_check.ts` (the overlap and
+  floating checks on the site, every pair listed, in 4 minutes).  Book 8's sublevel-3 sheets found (for v2.3.2).
 
 - **v2.2.21 handoff (2026-12-15):** CHANGES.md's v2.2 section; this file cut from 153 KB to its current state, queue and open questions,
   the round-by-round sections and log moved word for word to `docs/history/`; a reading guide at the top of RULES.md.  The user set
