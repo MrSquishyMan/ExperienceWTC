@@ -20,9 +20,9 @@ import { buildIronStair } from './iron_stair';
 import { polyPlate } from '../gen/plate';
 
 interface Slab { x0: number; z0: number; x1: number; z1: number; top: number; t: number }
-interface Casing { x0: number; z0: number; x1: number; z1: number; bot: number; top: number; no: number; shape: string }
+interface Casing { x0: number; z0: number; x1: number; z1: number; bot: number; top: number; no: number; shape: string; cov?: number; edge?: boolean }
 interface Slab2 extends Slab { part?: boolean }
-interface Wall { x0: number; z0: number; x1: number; z1: number; bot: number; top: number }
+interface Wall { x0: number; z0: number; x1: number; z1: number; bot: number; top: number; layer?: 'cmu4' | 'insul' | 'cmu6'; part?: string }
 interface Stair { name: string; x0: number; x1: number; z0: number; z1: number; axis: 'x' | 'z'; up: number; bot: number; top: number }
 interface Step { name: string; x0: number; x1: number; z0: number; z1: number; bot: number; top: number }
 interface Collar { x: number; z: number; what: string; od: number; heights: [number, number][] }
@@ -48,7 +48,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
     box(w, s.x0, s.top - s.t, s.z0, s.x1, s.top, s.z1, 'slab', (s as Slab2 & { low?: boolean }).low
       ? `SCA-3: 13" slab, its top 2" under the floor's ("(-2)", "13" sl., #5 @ 11" T&B"), El ${s.top.toFixed(3)}`
       : level === 'B4' ? `${D.source}: slab 15", top El 264'-0", on the beams' tops (SA-4 note 1, RULES 62)` : s.part
-      ? `SCA-2 part plan: slab El (+9'-0") over the +8'-10" part framing by 803 (the user, v2.2.13 review), ${(s.t * 12).toFixed(1)}" (its underside 1/2" under the steel, RULES 62; the sheet's 4 1/2": ASKED)`
+      ? `SCA-2 part plan: slab El (+9'-0"), ${(s.t * 12).toFixed(1)}" (8-AB4-8.2 H-H; the user, v2.4: the +8'-10" part framing's tops 2 1/2" up into it), over the part framing by 803 and on the block walls of its two other pieces`
       : `${D.source}: slab ${(s.t * 12).toFixed(1)}", top El ${s.top.toFixed(3)} (${ft(s.top)})`, `arch:${lv}:slab`);
   // v2.3.2, B4: the slab inside the corner channels (polygons on the chamfer), the band's underside over the perimeter wall (8-AB4-10.1
   // A-A), H-H's down-stands under the (+4) members, the plenums' curbs (G-G) and the corridor's north end at El 264'-6" (each its source)
@@ -57,15 +57,22 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
   for (const b of D.boxes ?? []) box(w, b.x0, b.bot, b.z0, b.x1, b.top, b.z1, b.mat, b.src, `arch:${lv}:${b.tag}`);
   // the step walls between the upper and lower slabs (the user, v2.2.13 review): 8" block on the beam line, from the lower slab's top to
   // the upper's underside, less the casings in that height (ASSUMED 8": A-A-9 draws them heavy, no size)
-  for (const k of D.walls ?? [])
-    box(w, k.x0, k.bot, k.z0, k.x1, k.top, k.z1, 'cmu', `A-A-9 / SCA-2: wall between the slabs at ${ft(k.bot)} and the one over it, 8" block (ASSUMED), El ${k.bot.toFixed(3)} - ${k.top.toFixed(3)}`, `arch:${lv}:wall`);
+  // v2.4.4: 12" cavity walls (8-AB4-8.1 B-B; the user: "4" CMU, 2" rigid insul, 6" CMU"), the 4" wythe on the lower / inner side (ASSUMED)
+  const LAY = { cmu4: ['cmu', '4" CMU wythe'], insul: ['rigid_insul', '2" rigid insulation'], cmu6: ['cmu', '6" CMU wythe'] } as const;
+  for (const k of D.walls ?? []) {
+    const [mat, what] = LAY[k.layer ?? 'cmu6'];
+    box(w, k.x0, k.bot, k.z0, k.x1, k.top, k.z1, mat, k.part
+      ? `SCA-2 part plan ("For block wall see Arch. Dwgs."): ${k.part}, a 12" cavity wall: its ${what}, El ${k.bot.toFixed(3)} - ${k.top.toFixed(3)}`
+      : `8-AB4-8.1 B-B / A-A-9: the 12" cavity wall between the slab at ${ft(k.bot)} and the one over it: its ${what}, El ${k.bot.toFixed(3)} - ${k.top.toFixed(3)}`, `arch:${lv}:wall:${k.layer ?? 'cmu6'}`);
+  }
   for (const k of D.steps ?? [])
     box(w, k.x0, k.bot, k.z0, k.x1, k.top, k.z1, 'concrete', `A-A-9 "STEP UP": ${k.name}, one 6" step, 3'-0" x 1'-0" (ASSUMED: the sheet draws only the note)`, `arch:${lv}:step`);
   for (const c of D.casings as (Casing & { fill?: boolean })[])
     if (c.top - c.bot > 1e-3)
       box(w, c.x0, c.bot, c.z0, c.x1, c.top, c.z1, 'concrete', c.fill
         ? `${D.source}: the slab's edge and ${c.shape} ${c.no}'s casing filled out in front of the column (cast on the wall below: the user, v2.2.14 review), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
-        : `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min., to 2" past its end), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
+        : c.edge ? `${D.source}: casing of ${c.shape} ${c.no} on to the opening's edge (its dimension string, or 2" past the flange: RULES 118), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
+        : `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min., to 2" past its end; ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
   // the concrete cast tight round the pipes through it (the user, v2.2.15 review: "the concrete floor should surround it"): each pipe's
   // square cut (its O.D.) closed down to the pipe by a collar, 96 pieces on the pipe's own facets (a trapezoid each between the pipe's
   // chord and the square's side), one per height band of concrete beside it
@@ -93,7 +100,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
     // v2.4.2 (the user's review: "connectors not touching"): the clip stands against the cap plate's side and under the beam's bottom flange
     // (its up leg from the flange down 2", the casing's cover), its flat leg out along the soffit 1/16" inside the casing's underside;
     // v2.2.16 hung it 1/2" off the plate and below the soffit, touching nothing but the concrete
-    const e = c.bot + IN / 16, top = c.bot + 2 * IN, L = 5 * IN, t = 0.25 * IN, g = 2 * IN, off = p.cap.w / 2;
+    const e = c.bot + IN / 16, top = c.bot + (c.cov ?? 2 * IN), L = 5 * IN, t = 0.25 * IN, g = 2 * IN, off = p.cap.w / 2;
     for (const sg of [-1, 1]) {
       const a0 = (along === 0 ? p.x : p.z) + sg * off, a1 = a0 + sg * g;
       const [u0, u1] = [Math.min(a0, a1), Math.max(a0, a1)], [v0, v1] = [(along === 0 ? p.z : p.x) - L / 2, (along === 0 ? p.z : p.x) + L / 2];

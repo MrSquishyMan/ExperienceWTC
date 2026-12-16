@@ -416,3 +416,10 @@ Tags:
     stiffener or tee welded to a column stays within the column's outline across the beam, sliding along the face if the beam runs past
     the column's edge; only a plate resting on such a stiffener may bridge out under the beam.  A clip or angle built for a casing touches
     the steel it belongs to, so it never floats when the architecture is hidden.
+
+122. **Encasement covers the connections, and wraps the columns at them** (v2.4.4, the user: "fully wrap columns to make smooth
+    openings"; Book 8 8-AB3-2.4 detail Q, "conc. cover over steel members and conns 2" min."): every connection part and bolt has 2"
+    of concrete over it; at a column the casings meeting it become one wrap round the column's own section, one per height. The bottom
+    cover is 3" in Tower A's cores floor 9 and below (8-AB3-2.1 note 1). An opening's side runs straight: along a wrapped column it
+    is the wrap's face; a wrap in its corner notches it. Check with `tools/plans/bare_check.ts` (no bare samples but those the
+    sheets leave outside the concrete).

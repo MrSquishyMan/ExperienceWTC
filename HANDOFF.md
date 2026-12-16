@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.4.3 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel, the user's review fixes, the iron stairs)  ·  **Next:** v2.4.4 — B5's concrete (§7)
+**Last version:** v2.4.4 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel, the user's review fixes, the iron stairs, B5's concrete)  ·  **Next:** v2.4.5 — B6's foundations (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -147,7 +147,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      (8-AB4-8.x, never used; 8-AB4-8.4 = Book 8 FULL p338), openings to well under 1", cut round each solid's own footprint (117).
    - The posts and hangers between B6 and B5; the browser QA; the conversation's handoff.
    **v2.4's rounds (the user, 2026-12-16: "OK" to this order):** v2.4.1 B5 steel (done) -> v2.4.2 the user's two fixes from its review (done)
-   -> v2.4.3 the iron stairs (done) -> **v2.4.4 B5 concrete** -> v2.4.5 B6 foundations -> v2.4.6 B6 concrete -> v2.4.7 posts / hangers,
+   -> v2.4.3 the iron stairs (done) -> v2.4.4 B5 concrete (done) -> **v2.4.5 B6 foundations** -> v2.4.6 B6 concrete -> v2.4.7 posts / hangers,
    QA, handoff.
    **Read for v2.4.4 (not yet built), Book 8 FULL pp335 - 338:** 8-AB4-8.1 A-A (casing standing 1'-0" over a lower slab), B-B (the upper slab's
    edge over a 12" cavity wall, "optional bot. of conc."); 8.2 C-C / D-D (main +13'-6" to wing +12'-6": the casing is the step), E-E (the west
@@ -184,6 +184,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ### Open questions (asked, not yet answered)
 
+- **B5 concrete (v2.4.4):** (1) the cavity walls' wythes: built with the 4" CMU on the lower / plenum side and the 6" on the upper (the
+  part plan's walls: 4" inside); which way round?  (2) 8-AB3-2.4 details P / Q draw "Conc. F.P." up the columns (Tower A cores, floor 9
+  and below): v2.4.4 wraps each column only at its connections (detail Q's "2" min. over members and conns"); were the core columns
+  encased their full height at B6 / B5?  (3) P-P's band top: "El 250'-0" or 253'-0", see plan": built at 253'-0" (the NE stair's
+  +11'-0"); (4) 111H's and 350A's top angles turned short leg up (the 5" leg stood 1" out of the slab's top): fine?
+
 - **B5:** settled in v2.4 (above); still open: the iron stairs' widths and make (A-A-9's notes illegible).
 - **B4 framing:** settled in v2.3: the NE stair's west hanger on "201'-3""; X-X's beams skipped; Book 5's studs built;
   "(+4)" is the top of steel 4" over the floor line (SA-4 section Z-Z); 3916 is at El 264 (Book 5 remark 7, SA-4's 19-AB-912 bubble).
@@ -210,6 +216,26 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.4.4 (2026-12-16): B5's concrete, the full review (the user: "janky encasements, not matching the concrete plan ... some of it
+  should fully wrap columns to make smooth openings").**  Read this round: Book 8 8-AB3-2.1 – 2.4 ("Concrete fireproofing", pp205 – 208:
+  the bottom cover b = 3" in Tower A's cores floor 9 and below; detail Q "conc. cover over steel members and conns 2" min.") and
+  8-AB4-8.1 – 8.4 again in all their views, SCA-2's openings at 3x with their strings and the part plan.  Built
+  (`tools/plans/b5_concrete.py`, now fed by `band_dump.ts`; `docs/readings/b5_concrete.md` v2.4.4):
+  (1) the concrete cut round each column's own section (box columns' lips, wide flanges between the flanges), read off the built site,
+  and run to the wall columns' inner faces (the braces' plates cast in, EMBED); (2) every casing's bottom cover 3" in the core;
+  (3) **each column wrapped at its connections** (76 wraps, one per height: 2" round the column and every part and bolt, from 2" under the
+  lowest part to the slab), the wall columns' beam ends too; (4) **every opening's edges from SCA-2's strings** (601, 901, 501, 1000,
+  the stair by 704 / 705, 803: 15 strings) or 2" past the flange it is drawn on (RULES 118), the bay outside them cast as the casing on
+  that side, the cut only at the opening's own level; a wrap along most of a side moves it, one in a corner notches the opening (the
+  wrap up to the slab's top); (5) the part plan: 4 1/2" at +9'-0", H-H's thickened edge, its middle piece and the L on 12" cavity walls
+  (El 242'-0" up); (6) the step walls 12" cavity walls (4" CMU, 2" rigid insulation, 6" CMU; new material `rigid_insul`); (7) M-M across
+  wall 400 between 430 / 433, P-P between 154 / 157 (round G126A), R-R between 148 / 151 and 1'-7" in under the NE stair's slab;
+  (8) K-K / L-L: the 10C15.3's casing outside walls 300 / 200 and across the SE chamfer, thickened round the P02 angles.  Framing:
+  111H's and 350A's top angles turned short leg up (their 5" leg stood 1" out of the slab).  Bare-steel audit (new
+  `tools/plans/bare_check.ts`): 12,016 bare samples on B5's beams and connections -> 37 (the NE stair's 5358 / 5356 ends at 5359, and
+  19-A-926's 20Is outside the tower, not counted); steel_check ':b5:' 0 overlaps / 0 floating.  New tools: `bare_check.ts`,
+  `region_dump.ts` (faces in a box, for renders).
 
 - **v2.4.3 (2026-12-16): the iron stairs (the user's two notes).**  (1) The top rail turns into each post by a mitred, welded corner (both
   pipes trimmed on the plane bisecting the bend: no open pipe end), the mid rail welded into the posts.  (2) Every tread the full going,

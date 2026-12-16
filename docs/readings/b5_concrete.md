@@ -98,3 +98,58 @@ the +12'-6" roof, as the framing gives.
 
 ## Open
 - The part slab's thickness and its two other pieces; the step walls' thickness; the iron stairs' widths and make (after the photo); the soffit clips' size; the small opening by 805.
+
+## v2.4.4: the full review (the user: "janky encasements, not matching the concrete plan ... some of it should fully wrap columns to make smooth openings")
+
+### Read this round
+- **Book 8 8-AB3-2.1 – 2.4, "Concrete fireproofing"** (FULL pp205 – 208; found by OCR of the title blocks, SCA-2 cites "8-AB3-2"):
+  2.1 sections A-A – E-E and the table for the bottom cover b: line 500 / 1000 (16B or channel) 2 1/2", line 600 / 900 (16WF) 3",
+  beams connected to columns 3", others 2"; note 1 (circled): **"b = 3" in Tower A cores, floor 9 & below"** -> every core casing 3"
+  under the steel.  2.2 G-G – L-L (casings with slabs and pockets; J-J the slab's edge on a beam's casing, SCA-2's "J" at the NE stair:
+  as built).  2.3 M-M, N-N, X-X, Y-Y (box beams encased).  2.4 details P / Q: "Conc. F.P." up the columns, **"conc. cover over steel
+  members and conns 2" min."**, "break in surf. or soffit of conc. f.p. where req'd".
+- **8-AB4-8.1 – 8.4** read again in all views (HANDOFF §7): A-A, B-B ("12" cavity wall, see Archt. Dwgs."), C-C – G-G, **H-H** (the part
+  slab 4 1/2" at +9'-0", its north edge on "97'-1"" thickened 1'-0" for 1'-0" from 803's face and 6" in front of it, 1'-5 1/2" in all),
+  **K-K / L-L** (the 10C15.3 outside the columns, its casing 7 1/2" x 1'-2", top El 253'-2"), **M-M** (the slab across wall 400 to 1'-3"
+  past the reference line, between the columns; SCA-2's "M" at z -3.9, between 430 and 433), N-N (not located), **P-P / R-R** (11" bands
+  across wall 100; SCA-2's "R" between 148 / 151, "P" between 154 / 157), Q-Q (not located).
+- **SCA-2's part plan** at 3x: the three pieces' strings (above), the block walls drawn dashed 1'-0" inside the pieces' edges ("For block
+  wall see Arch. Dwgs."), 803 at the first piece's NW corner, H-H cut looking west at its north edge.
+- **The openings' strings** at 3x off the registered scan (each edge, x or z = 103.583 - d):
+  - by 601: W "169'-4"" (5834 on "169'-8""), N "141'-1"" (5837 on "141'-11""), S "129'-6 1/2"" (5885 on 129'-2"), E 4" off 5836 ("155'-4"").
+  - by 901: W "169'-4"", E "4"" off 5836.  The narrow bays by 601 / 901: no strings (the flange rule).
+  - west strip by 501: W "6"" off the 14WF30 line ("194'-8""), N "5 1/2"" off 5913 ("146'-0""; "6 1/2"" on its other side), S "8"" off 5914.
+  - west strip by 1000: W as by 501, N "8"" off 5914, S "5 1/2"" off 5916 ("63'-7"").
+  - the stair by 704 / 705: W "88'-1"" (5876 on "88'-7""), E "78'-2"" (5878 on "77'-10""), N "109'-8"", S "92'-7 1/2"".
+  - by 803: W "116'-9"" (2 1/2" off 803's face: the column wrapped), N "107'-0"", E "107'-3"" (4" off 5874 on "106'-11"").
+  - the NW corner bay, the NE stair's east bay, the west strip bay under 5900: no strings read (the flange rule; the wall's face).
+  The scan sits up to a foot off locally (the drawn lines), so the strings place the edges (drawn over the scan for the user in v2.4.4).
+
+### Built (tools/plans/b5_concrete.py; the inputs read off the built site with band_dump.ts)
+- **The columns' own sections** cut out of the concrete, not their outlines: a box column's plates and its inside, its web plates' lips
+  open to the concrete (804's 1 1/2" lips held 5856's seat bare); a wide flange's flanges and web.  The slab and casings run to the wall
+  columns' inner plates (102.458), the braces' plates 1 1/2" inside them cast in (checks' EMBED; 8-AB4-8.4's note on bars round the
+  diagonals); v2.2.13 – v2.4.3 stopped on the plates' line, the west strip's and the NE stair's beam ends bare between.
+- **Casings:** 2" round the steel, 1'-0" wide at least, 3" under it in the core (8-AB3-2.1 note 1), 2" elsewhere.
+- **Wraps (8-AB3-2.4 Q):** at every column with beams framing in (core, interior, the wall's), one wrap per height of its connections
+  (501: 5913's at +9'-2" and the core beams' at +13'-2" apart): 2" round the column's section and every part and bolt of those
+  connections, from 2" under the lowest part (never above the casings' soffits) up to the casings' ceilings (2" over the highest part
+  where no slab is over it, never into a slab), only where nothing else is cast.  76 wraps.
+- **Openings:** each to its strings, else 2" past the flange of the beam its side is drawn on (RULES 118; v2.2.13 – v2.4.3 took the 1'-0"
+  casings' faces, 2" - 10" off); the bay's cells outside the edges cast as that side's casing (its soffit and ceiling); the cut only at
+  the opening's own level (5913's +9'-4" casing under the 501 opening untouched).  A column's wrap along most of a side moves the side
+  to its face; in a corner it notches the opening, rising to the slab's top there.
+- **The part plan:** 4 1/2" at +9'-0" (the +8'-10" steel's tops 2 1/2" up into it), H-H's edge, the middle piece and the L on 12"
+  cavity walls (outer faces flush with the slab's edges, El 242'-0" up to the slab; the 4" wythe inside: ASSUMED, asked).
+- **Step walls:** 12" cavity walls (the user: "4" CMU, 2" rigid insul, 6" CMU"), flush with the casing's face on the lower side, the 4"
+  wythe there (ASSUMED, asked); material `rigid_insul` for the board (seen only at a wall's ends).
+- **Bands:** M-M (the +7'-6" slab across wall 400 between 430 and 433 to 1'-3" past the line); P-P (11", top El 253'-0", between 154 and
+  157 to the columns' outer faces, cut round G126A's web pieces; "El 250'-0" or 253'-0", see plan": 253'-0" ASSUMED); R-R (the same
+  between 148 and 151, and on 1'-7" into the tower under the NE stair's slab).
+- **K-K / L-L:** the channel's casing outside walls 300 / 200 (2" past its ends at 359 / 201), square across the SE chamfer, thickened
+  round each pair of P02 angles (their legs 2" over and under the casing; 2" over all of them).  19-A-926's 20Is bear on it (cast in).
+- **Framing:** 111H's top angle (L5 x 3 1/2) and 350A's angle S turned short leg up: their 5" leg up the column stood 1" out of the
+  slab's top (4" over the beams); 6-AB2-13.2's elevation draws it short.
+- **Audit:** `tools/plans/bare_check.ts` (samples on every steel face; covered = inside concrete or against other steel): v2.4.3 12,016
+  bare samples on B5's beams and connections, v2.4.4 37 (the NE stair's 5358 / 5356 ends at 5359's web, a hair; 19-A-926's 20Is outside
+  the tower, not counted).

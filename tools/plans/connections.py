@@ -170,6 +170,9 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         return s0, s1
     def top_angle(fr, m, spec, src, tag, wmax=(-99, 99)):
         v, h, t, L = spec; d, bf, tf, tw = dims(m); T = m['top']
+        # v2.4.4 (the bare-steel audit): the leg up the column stays under the slab's top, 4" over the beam (6-AB2-13.2's elevation draws
+        # it short, welded 1/4 to the column, the bolts in the leg on the flange): the shorter leg up, the longer on the flange
+        if v > 4 and h < v: v, h = h, v
         s0, s1 = span_of(L, wmax, 3.5)
         fr.box(0, h, s0, s1, T, T + t * IN, src, tag + ':top')
         fr.box(0, t, s0, s1, T + t * IN, T + v * IN, src, tag + ':top')
@@ -310,11 +313,12 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         fr.box(a_c - 0.25, a_c + 0.25, q0, q1, B - 12 * IN, B - 0.5 * IN, src, tag + ':stiffener')
         g = gage(bf)
         for da in (-1.5, 1.5): fr.bolt(a_c + da, -sdir * g / 2, None, 'e', B - 0.5 * IN, B + tf * IN, 0.75, src)
-        # angle S: 3 1/2" leg on the top flange from the face, 5" leg up the face
+        # angle S: (v2.4.4) its 5" leg on the top flange from the face, the 3 1/2" leg up the face: the sheet's 5" up the face would stand
+        # 1" out of the slab's top, 4" over the beam (the bare-steel audit; as 111H's top angle)
         t = 5 / 16; s_face = sdir * gap
-        h0, h1 = sorted([s_face, s_face - sdir * 3.5]); v0, v1 = sorted([s_face, s_face - sdir * t])
+        h0, h1 = sorted([s_face, s_face - sdir * 5.0]); v0, v1 = sorted([s_face, s_face - sdir * t])
         fr.box(a_c - 3, a_c + 3, h0, h1, T, T + t * IN, src, tag + ':top')
-        fr.box(a_c - 3, a_c + 3, v0, v1, T + t * IN, T + 5 * IN, src, tag + ':top')
+        fr.box(a_c - 3, a_c + 3, v0, v1, T + t * IN, T + 3.5 * IN, src, tag + ':top')
         sv = sdir * gage(bf) / 2             # the gage line on the column's side, between the web's fillet and the face
         for da in (-1.5, 1.5): fr.bolt(a_c + da, sv, None, 'e', T + t * IN, T - tf * IN, 0.75, src)
         # PL M in the web opposite the beam framing in (its far side), between the flanges, clipped at the fillets
