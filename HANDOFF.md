@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.4.6 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel, the user's review fixes, the iron stairs, B5's concrete, B6's footings, 706 / 805 moved, B6's concrete)  ·  **Next:** v2.4.7 — posts / hangers, QA, the conversation's handoff (§7)
+**Last version:** v2.4.7 (2026-12-16; conversation v2.4 — B6 and B5 checked again and finished, as B4 was in v2.3; handed off)  ·  **Next:** v2.5.1 — B3 (S-A-5), the next conversation (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -121,7 +121,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | (v2.4.1: B5's steel checked again: strings, Book 5, every connection sheet) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | (**v2.4: B6 and B5 checked again and finished, not yet reviewed:** B5's steel and connections, B5's concrete with its wraps, openings on their strings, cavity walls, bands and channel casing, B6's footings against SA-1, 706 / 805 on "89'-0 1/2"", the grillage encasements filled) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Tower B | the foundations (v2.1, archive §6ad – §6ag); the PATH side: filter stone, ballast, tracks 3 / 4 / 5, piers, walls, Stair K-7 (v2.1.9 – v2.1.15); the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core, its trusses over the tube and the interior columns (§6l) | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
@@ -137,7 +137,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
-2. **v2.4 — B6 and B5 checked again, together** (the user, 2026-12-16: as B4 was in v2.3; one double-height level, PROCESS §1):
+2. **v2.4 — B6 and B5 checked again, together (done, v2.4.1 – v2.4.7; finished, for the user's review)** (the user, 2026-12-16: as B4 was in v2.3; one double-height level, PROCESS §1):
    - **B6 (a lighter pass: foundations, little framing):** grillages and base plates under every column, piers and footings, the
      elevator pit, pits and trenches, the B6 slab (edges, openings, thickness) against its sheets to well under 1" (RULES 118); the
      posts' base plates on their piers.
@@ -147,9 +147,9 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      (8-AB4-8.x, never used; 8-AB4-8.4 = Book 8 FULL p338), openings to well under 1", cut round each solid's own footprint (117).
    - The posts and hangers between B6 and B5; the browser QA; the conversation's handoff.
    **v2.4's rounds (the user, 2026-12-16: "OK" to this order):** v2.4.1 B5 steel (done) -> v2.4.2 the user's two fixes from its review (done)
-   -> v2.4.3 the iron stairs (done) -> v2.4.4 B5 concrete (done) -> v2.4.5 B6 foundations (done) -> v2.4.6 706 / 805 and B6 concrete (done) -> **v2.4.7 posts / hangers**,
+   -> v2.4.3 the iron stairs (done) -> v2.4.4 B5 concrete (done) -> v2.4.5 B6 foundations (done) -> v2.4.6 706 / 805 and B6 concrete (done) -> v2.4.7 posts / hangers (done),
    QA, handoff.
-   **Read for v2.4.4 (not yet built), Book 8 FULL pp335 - 338:** 8-AB4-8.1 A-A (casing standing 1'-0" over a lower slab), B-B (the upper slab's
+   **Read for v2.4.4 (built in v2.4.4), Book 8 FULL pp335 - 338:** 8-AB4-8.1 A-A (casing standing 1'-0" over a lower slab), B-B (the upper slab's
    edge over a 12" cavity wall, "optional bot. of conc."); 8.2 C-C / D-D (main +13'-6" to wing +12'-6": the casing is the step), E-E (the west
    strip's +8'-6" / +7'-6" slab against a casing standing 4" over it), F-F (the 14WF30 line: the +13'-6" edge casing 1'-0" wide over the
    +7'-6" slab's edge casing, 6'-0" apart, nothing drawn between), G-G (+7'-6" to +8'-6" step, #3 each face: concrete), H-H (the part slab
@@ -177,7 +177,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      5921, 5933, 5800 - 5833, are not SA-3's): none to build.
    - **The iron stairs (yellow), the user:** (1) the rails enclosed: weld / cover the joints of the rails and their posts; (2) the steps
      even: the top step is cut off at different places on the three stairs.
-3. **The structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
+3. **Next: the structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
    concrete floor by floor, each 100% before the next: **B3 next (v2.5)** (S-A-5; 20-A-2's post; its connections, studs, concrete) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
    Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
    a type, purpose or elevation is uncertain.
@@ -216,7 +216,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ## 8. Log
 
-Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.4.7 (2026-12-16): the posts and hangers; QA; the conversation's handoff.**  The 17 posts between B6 and B5 drawn over SA-1 at
+  their (PP) marks: every one on its strings (194'-8" x 5; 14'-10" / 131'-0"; 37'-2" / 120'-8" and 86'-0"; 23'-1" / 76'-2 1/2";
+  117'-11 1/2" and 107'-10" / 85'-7 1/2"; 20-A-2's 120'-1" / 63'-2 1/2"); the five 20-A-73 posts on 199'-4" (Book 20, after SA-1: no
+  mark); each on its pipe-post plate and pier (6-AB2-197 550A), each touching its beam (steel_check 0 floating); the three hangers to B4
+  unchanged.  No change to the model.  Browser QA (`qa/run.py --quick`): all ok (19 offline, 18 in the browser, 734 s).  CHANGES.md's v2.4 section; v2.3.4 – v2.3.8's log moved to `docs/history/handoff_v2.3.md`.
 
 - **v2.4.6 (2026-12-16): columns 706 / 805 moved; B6's concrete.**  The user: "triple verify that center and then move if necessary".
   Four SHCR sheets string their centre line "89'-0 1/2"" (x 14.5416): SA-1 rev 5, SA-3 rev 7, SA-4 rev 6 (each read at 3x on its own
@@ -283,29 +289,3 @@ Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 �
   bolt left out: back-to-back framed connections share a bolt, a clashing bolt slides along its plate.  B5's concrete regenerated on the
   moved steel (its review is v2.4.2).  steel_check (':b5:') 0 overlaps / 0 floating; contact sheets of all 268 joints.  Readings:
   `docs/readings/b5_framing.md` §v2.4.1.
-
-- **v2.3.8 (2026-12-16): the queue (the user).**  v2.4 checks B6 and B5 again together, as v2.3 did B4; B3 moves to v2.5.  No change
-  to the model.
-
-- **v2.3.7 (2026-12-16): B4 finished: Book 5's studs, 719A's L 3 x 3.**  The studs from 5-AB1 (count, 3/4" x 3"), 5-AB2-24 ("on PL 1
-  only"), 5-AB3-2 (one row to 9" wide, two rows at W/4 over), 5-AB3-3 placement A (evenly between the connections, the end studs 3"
-  in from PL 1's ends; 9" from a plate-less beam's ends, ASSUMED): 11,630 built, 100 left out where something stands.  Site: 265,198
-  solids, of which 23,656 are stud and anchor pieces (about 10%); the build 24.2 -> 26.9 MB.  719A's L 3 x 3 x 3/8 x 0'-8" as a clip on
-  3984's top flange welded to 1006 (the user).  SA-4 X-X's two beams skipped (the user).  Next conversation: B3.
-
-- **v2.3.6 (2026-12-16): 719 / 719A at 1006** (the user: B4 is finished in this conversation).  6-AB1-225 section b-b read at
-  200 dpi: 3984 (24WF68, (+4)) comes over the row with its bottom coped 10" (not framed into the row's web, top-coped 20 1/2", as
-  v2.2.21 had it), its web on PL 9 x 5/8 on PL 9"/7" x 5/8 x 1'-3" (tapered clear of 1006's W face) on the row's top, bolted through
-  to the row's flange (2 lines drawn; 4 - 3/4" A325 ASSUMED), its end welded to 719A's L 4 x 3 1/2 x 7/16 x 1'-4" on 1006's W face.
-  Tapered plates as `conn_parts.poly`.  The plan's L 3 x 3 x 3/8 x 0'-8" added in v2.3.7.
-
-- **v2.3.5 (2026-12-16): the order of work (the user).**  Each discipline is carried up a band of floors before the next: structure
-  B6 -> 9th floor, then architecture, then MEP (PROCESS §1, §7 here).  No change to the model.
-
-- **v2.3.4 (2026-12-16): 715 at 605, Z-Z anchors, 5355 on its string; the conversation's handoff.**  715 read again in all its views:
-  3936 into 3929's web as built (v2.3.1 had reported it backwards); 3929's own seat and top clip at 605 (section b-b) and 3936's seat
-  and clip beside 605 (section a-a, the plan) added.  198 headed shear anchors on the (+4) members' webs (SA-4 Z-Z; studs are a kind
-  of steel in `framing.ts`).  5355, its hanger and 5161 on "201'-3"" (z -97.67; B5's slab edge, casing and collar follow).  719A and
-  X-X read but not built (§7).  CHANGES.md's v2.3 section; RULES 117 rewritten, 118 – 120 added.  **Browser QA (`qa/run.py`) on
-  v2.3.4: all 42 checks ok** (offline 19, build, GPU light engine, menus, rest / wake, photo, GPU = CPU kernel); the site's reference
-  views were still sweeping after 35 minutes (SwiftShader) and were not waited for.

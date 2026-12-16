@@ -6,6 +6,68 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.4 — 2026-12-16 (rounds v2.4.1 – v2.4.7) — B6 and B5 checked again and finished: steel, connections, concrete, footings
+
+The fifth conversation.  B6 and B5 (one double-height level) checked again as B4 was in v2.3 (the user): every string, Book 5 row and
+Book 6 sheet for B5's steel; B5's concrete rebuilt from Book 8 (sections at sub-level 4, and the "Concrete fireproofing" sheets found
+this time) with every opening on its strings; B6's footings against SA-1; columns 706 / 805 moved onto their strings.
+
+### Added
+
+- **B5 concrete (v2.4.4):** every column wrapped at its connections (76 wraps, one per height; 8-AB3-2.4 detail Q, 2" over members and
+  connections), the wall columns' beam ends too; the part plan's slab 4 1/2" at +9'-0" with H-H's thickened edge, and its middle piece
+  and L on 12" cavity walls; the step walls as 12" cavity walls (4" CMU, 2" rigid insulation, 6" CMU, the 6" the interior face); the
+  bands across the wall (M-M at 430 / 433, P-P at 154 / 157 round brace G126A, R-R at 148 / 151); the 10C15.3's casing outside walls
+  300 / 200 and across the SE chamfer (K-K / L-L), thickened round the P02 angles.  Material `rigid_insul`.
+- **Tools:** `bare_check.ts` (samples every steel face; bare = outside concrete and not against steel), `region_dump.ts` (faces in a
+  box) and a small z-buffer renderer for review views (outside the repo, tools of the session).
+
+### Changed or corrected
+
+- **B5 steel (v2.4.1 / v2.4.2):** every member on its string or its columns' centre line (largest move 1/4"); Book 6 read sheet by sheet
+  (111A, 111H's 14B seat, 260A / B's tapered Q, 220A, 350A, 755, the posts' caps); no bolt left out (shared back to back, or slid along
+  its plate).  The user's review: 20-A-73's soffit clips against the cap plate (they floated); 804's 238 tee on the column's face
+  (RULES 121, "what is welded to a face stands on that face").
+- **Iron stairs (v2.4.3):** rails mitred and welded into their posts, mid rail welded in; every tread the full going (the top one had
+  been cut short by a different amount on each stair).
+- **B5 concrete (v2.4.4), the user's "janky encasements":** cut round each column's own section and run to the wall columns' faces
+  (bare connections had sat in the lips and in a 1 1/2" slot at the wall); every core casing 3" under the steel (8-AB3-2.1 note 1);
+  every opening's edges from SCA-2's strings (15 strings: 601, 901, 501, 1000, the stair by 704 / 705, 803) or 2" past the flange,
+  2" - 10" from where the 1'-0" casings had put them; 111H's and 350A's top angles turned short leg up (they stood 1" out of the slab).
+  Bare samples on B5's beams and connections 12,016 -> 37.
+- **B6 (v2.4.5 / v2.4.6):** footing 607 7'-4" wide (SA-1; the Revit 7'-2"); **columns 706 / 805 moved 1 1/2" east to "89'-0 1/2""**
+  (SA-1, SA-3, SA-4 and SCA-1 agree; the Revit's 89'-2" the outlier), with their footings, plates, anchors, the beams on their line and
+  into their faces (B5 and B4), and the concrete; the grillage encasements filled between the beams (they had been hollow).
+
+### Decisions with the user
+
+- 4 1/2" part slab at +9'-0" with its two pieces on block walls; 12" cavity walls, the 6" CMU the interior face.
+- Band corners square, no micro gaps; the P-P band at El 253'-0"; the top angles short leg up.
+- **Every column wrapped in CMU: architectural** (the architecture pass; the structure wraps only the connections).
+- No rock drainage trenches (no purpose); equipment pads wait for the architecture.  No new sheets since v2.3.
+- Triple-verify a centre line before moving a column (706 / 805: four sheets).
+
+### Handed on (HANDOFF §7)
+
+- B6 and B5 finished, for the user's review.  Next (v2.5): B3 (S-A-5; 20-A-2's post; its connections, studs, concrete), then on up to
+  the 9th floor, structure first (PROCESS §1).
+- B5 has no studs (Book 5: none of its 100 members).
+
+### Open assumptions
+
+- The iron stairs' widths and make (A-A-9's notes illegible); the soffit clips' size; the part plan's walls' bottom El 242'-0" (the
+  B6 slab's top); interior footings 1101 - 1108 / 1201 - 1208 3'-8" deep (unreadable on SA-1; the Revit's); a wrap in an opening's
+  corner notches it, one along most of a side moves the side (the user's "smooth openings"); the bare grillage wedges under the I-beams'
+  sloped flanges (enclosed).
+
+Checks: the offline suite (19) on every round; steel_check ':b5:' / ':b4:' 0 overlaps / 0 floating after each change; bare-steel audits
+for B5 and B6; the browser QA on v2.4.7.
+
+Rounds: v2.4.1 B5 steel · v2.4.2 the user's two fixes · v2.4.3 iron stairs · v2.4.4 B5 concrete · v2.4.5 B6 footings, answers, studs ·
+v2.4.6 706 / 805 moved, grillage encasements · v2.4.7 posts and hangers, QA, handoff.
+
+---
+
 ## v2.3 — 2026-12-16 (rounds v2.3.1 – v2.3.8) — B4 checked again and finished: connections, concrete, studs
 
 The fourth conversation.  A cleanup, in-depth review and correction run of B4's framing, connections and concrete (the user): every
