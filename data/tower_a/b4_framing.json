@@ -4998,7 +4998,7 @@
     -23.542
    ],
    "b": [
-    -5.0627,
+    -4.302,
     -23.542
    ],
    "top": 262.7083,
@@ -5008,12 +5008,12 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3954) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
     "back_a": 0.8125,
-    "back_b": 0.0,
+    "back_b": 0.38337,
     "parts": [
      [
       -24.3542,
       -23.93784,
-      -5.0627,
+      -4.68537,
       -23.14616
      ]
     ]
@@ -5033,10 +5033,14 @@
      "id": "603"
     },
     "b": {
-     "to": "col",
-     "id": "604",
-     "beside": true,
-     "det": "714"
+     "to": "beam",
+     "id": 3934,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.2448
     }
    }
   },
@@ -5141,11 +5145,11 @@
    "shape": "16WF36",
    "a": [
     3.208,
-    -4.7292
+    -3.7159
    ],
    "b": [
     3.208,
-    -23.8543
+    -25.5242
    ],
    "top": 262.7083,
    "pl": {
@@ -5153,14 +5157,14 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3936) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 48 studs on the plate (with the concrete)",
-    "back_a": 0.0,
-    "back_b": 0.0,
+    "back_a": 0.38337,
+    "back_b": 0.38337,
     "parts": [
      [
       2.833,
-      -23.8543,
+      -25.14083,
       3.583,
-      -4.7292
+      -4.09927
      ]
     ]
    },
@@ -5175,16 +5179,24 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "705",
-     "beside": true,
-     "det": "726"
+     "to": "beam",
+     "id": 3948,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
-     "to": "col",
-     "id": "605",
-     "beside": true,
-     "det": "715"
+     "to": "beam",
+     "id": 3929,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     }
    }
   },
@@ -7100,11 +7112,11 @@
    "no": 3950,
    "shape": "16WF40",
    "a": [
-    -12.5209,
+    -13.9434,
     7.3747
    ],
    "b": [
-    3.2291,
+    4.3648,
     7.3747
    ],
    "top": 262.7083,
@@ -7113,13 +7125,13 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3950) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 52 studs on the plate (with the concrete)",
-    "back_a": 0.0,
-    "back_b": 0.0,
+    "back_a": 0.38337,
+    "back_b": 0.38337,
     "parts": [
      [
-      -12.5209,
+      -13.56003,
       6.9997,
-      3.2291,
+      3.98143,
       7.7497
      ]
     ]
@@ -7135,16 +7147,24 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "803",
-     "beside": true,
-     "det": "721"
+     "to": "beam",
+     "id": 3965,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0898
     },
     "b": {
-     "to": "col",
-     "id": "804",
-     "beside": true,
-     "det": "725"
+     "to": "beam",
+     "id": 3967,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0898
     }
    }
   },
@@ -7152,11 +7172,11 @@
    "no": 3951,
    "shape": "16WF36",
    "a": [
-    5.6041,
+    4.4732,
     7.3747
    ],
    "b": [
-    12.9372,
+    14.3627,
     7.3747
    ],
    "top": 262.7083,
@@ -7165,13 +7185,13 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3951) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
-    "back_a": 0.0,
-    "back_b": 0.0,
+    "back_a": 0.38337,
+    "back_b": 0.38142,
     "parts": [
      [
-      5.6041,
+      4.85657,
       6.9997,
-      12.9372,
+      13.98128,
       7.7497
      ]
     ]
@@ -7187,16 +7207,24 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "804",
-     "beside": true,
-     "det": "725"
+     "to": "beam",
+     "id": 3967,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     },
     "b": {
-     "to": "col",
-     "id": "805",
-     "beside": true,
-     "det": "724"
+     "to": "beam",
+     "id": 3968,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3649666666667,
+     "tf": 0.2789,
+     "bf": 0.2789,
+     "cope_top": 0.0886,
+     "cope_bot": 0.0661
     }
    }
   },
@@ -7684,7 +7712,7 @@
    "no": 3992,
    "shape": "18WF50",
    "a": [
-    4.8334,
+    4.4732,
     23.5413
    ],
    "b": [
@@ -7697,11 +7725,11 @@
     "t": 0.04167,
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9.5 x 0.5 (5-AB1 row 3992) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 58 studs on the plate (with the concrete)",
-    "back_a": 0.0,
+    "back_a": 0.38337,
     "back_b": 0.8125,
     "parts": [
      [
-      4.8334,
+      4.85657,
       23.14546,
       23.3543,
       23.93714
@@ -7719,10 +7747,14 @@
    },
    "ends": {
     "a": {
-     "to": "col",
-     "id": "905",
-     "beside": true,
-     "det": "717"
+     "to": "beam",
+     "id": 3967,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.2565
     },
     "b": {
      "to": "beside",
@@ -7829,12 +7861,12 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3996) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 24 studs on the plate (with the concrete)",
     "back_a": 0.8125,
-    "back_b": 0.81283,
+    "back_b": 0.3125,
     "parts": [
      [
       -2.6252,
       25.2133,
-      2.81217,
+      3.3125,
       25.9633
      ]
     ]
@@ -8009,7 +8041,7 @@
    ],
    "b": [
     3.208,
-    25.9169
+    25.6425
    ],
    "top": 262.7083,
    "pl": {
@@ -8018,11 +8050,11 @@
     "top": 262.75,
     "src": "5-AB2-24 beam type 700: PL 1 9 x 0.5 (5-AB1 row 3982) on the top flange, its top the top of beam on the framing plan (El 262.750); bolted to the flange, 3/4\" A325 in 1 1/4\" holes (with the connections), the 40 studs on the plate (with the concrete)",
     "back_a": 0.8125,
-    "back_b": 0.0,
+    "back_b": 0.38337,
     "parts": [
      [
       2.833,
-      25.9169,
+      26.02587,
       3.583,
       39.7292
      ]
@@ -8043,10 +8075,14 @@
      "id": "1005"
     },
     "b": {
-     "to": "col",
-     "id": "905",
-     "beside": true,
-     "det": "717"
+     "to": "beam",
+     "id": 3996,
+     "girder_top": 262.7083,
+     "girder_bot": 261.3874666666667,
+     "tf": 0.2788,
+     "bf": 0.2788,
+     "cope_top": 0.0773,
+     "cope_bot": 0.0773
     }
    }
   },
@@ -21806,63 +21842,33 @@
   },
   {
    "lo": [
-    -5.3127,
-    261.16788,
-    -24.08365
+    -4.28637,
+    261.68382,
+    -23.52804
    ],
    "hi": [
-    -4.5836,
-    261.21997,
-    -23.16796
+    -4.26033,
+    262.39215,
+    -23.27804
    ],
    "g": "m95b",
-   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (the beam beside the column, 2.8\" off its face; P (7, 0.625), Q (7, 0.625), B 10\", L 4 - 1\")",
-   "tag": "conn:3954b:Q"
+   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 detail 714 section c-c: 3/4\" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)",
+   "tag": "conn:3954b:angle"
   },
   {
    "lo": [
-    -4.97419,
-    260.33455,
-    -24.08365
+    -4.51033,
+    261.68382,
+    -23.52804
    ],
    "hi": [
-    -4.92211,
-    261.16788,
-    -23.78367
+    -4.28637,
+    262.39215,
+    -23.502
    ],
    "g": "m95b",
-   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (the beam beside the column, 2.8\" off its face; P (7, 0.625), Q (7, 0.625), B 10\", L 4 - 1\")",
-   "tag": "conn:3954b:P"
-  },
-  {
-   "lo": [
-    -5.5627,
-    261.16788,
-    -24.08365
-   ],
-   "hi": [
-    -5.3127,
-    261.21997,
-    -23.16796
-   ],
-   "g": "m95b",
-   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (the beam beside the column, 2.8\" off its face; P (7, 0.625), Q (7, 0.625), B 10\", L 4 - 1\")",
-   "tag": "conn:3954b:Q"
-  },
-  {
-   "lo": [
-    -5.00027,
-    262.74997,
-    -24.08365
-   ],
-   "hi": [
-    -4.66693,
-    262.78122,
-    -23.81188
-   ],
-   "g": "m95b",
-   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (the beam beside the column, 2.8\" off its face; P (7, 0.625), Q (7, 0.625), B 10\", L 4 - 1\"); top: PL across from the face (shim)",
-   "tag": "conn:3954b:R"
+   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 detail 714 section c-c: 3/4\" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)",
+   "tag": "conn:3954b:angle"
   },
   {
    "lo": [
@@ -22091,108 +22097,63 @@
   },
   {
    "lo": [
-    2.85425,
-    261.3458,
-    -5.2083
+    2.94554,
+    261.55882,
+    -3.71069
    ],
    "hi": [
-    3.7082,
-    261.38747,
-    -4.5833
+    3.19554,
+    262.51715,
+    -3.67423
    ],
    "g": "m98a",
-   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section X-X (the beam beside the column, 2.5\" off its face; P (7.5, 0.5), Q (7.5, 0.5), B 11\", L 3 - 1\")",
-   "tag": "conn:3936a:Q"
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325",
+   "tag": "conn:3936a:angle"
   },
   {
    "lo": [
-    3.44967,
-    260.42913,
-    -4.91663
+    3.15908,
+    261.55882,
+    -3.92423
    ],
    "hi": [
-    3.7082,
-    261.3458,
-    -4.87497
+    3.19554,
+    262.51715,
+    -3.71069
    ],
    "g": "m98a",
-   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section X-X (the beam beside the column, 2.5\" off its face; P (7.5, 0.5), Q (7.5, 0.5), B 11\", L 3 - 1\")",
-   "tag": "conn:3936a:P"
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325",
+   "tag": "conn:3936a:angle"
   },
   {
    "lo": [
-    2.85425,
-    261.3458,
-    -5.2292
+    2.94554,
+    261.55882,
+    -25.56587
    ],
    "hi": [
-    3.7082,
-    261.38747,
-    -5.2083
-   ],
-   "g": "m98a",
-   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section X-X (the beam beside the column, 2.5\" off its face; P (7.5, 0.5), Q (7.5, 0.5), B 11\", L 3 - 1\")",
-   "tag": "conn:3936a:Q"
-  },
-  {
-   "lo": [
-    3.45758,
-    262.74997,
-    -4.99997
-   ],
-   "hi": [
-    3.7082,
-    262.78122,
-    -4.66663
-   ],
-   "g": "m98a",
-   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section X-X (the beam beside the column, 2.5\" off its face; P (7.5, 0.5), Q (7.5, 0.5), B 11\", L 3 - 1\"); top: PL across from the face (shim)",
-   "tag": "conn:3936a:R"
-  },
-  {
-   "lo": [
-    2.85425,
-    261.3458,
-    -24.33362
-   ],
-   "hi": [
-    3.6666,
-    261.38747,
-    -23.6043
+    3.19554,
+    262.51715,
+    -25.53462
    ],
    "g": "m98b",
-   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z1-Z1 (the beam beside the column, 2.0\" off its face; P (6, 0.375), Q (6, 0.5), B 10\", L 2 - 1\")",
-   "tag": "conn:3936b:Q"
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325",
+   "tag": "conn:3936b:angle"
   },
   {
    "lo": [
-    3.44967,
-    260.51247,
-    -23.98458
+    3.16429,
+    261.55882,
+    -25.53462
    ],
    "hi": [
-    3.6666,
-    261.3458,
-    -23.95333
+    3.19554,
+    262.51715,
+    -25.31587
    ],
    "g": "m98b",
-   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z1-Z1 (the beam beside the column, 2.0\" off its face; P (6, 0.375), Q (6, 0.5), B 10\", L 2 - 1\")",
-   "tag": "conn:3936b:P"
-  },
-  {
-   "lo": [
-    3.45758,
-    262.74997,
-    -24.25028
-   ],
-   "hi": [
-    3.6666,
-    262.78122,
-    -23.91695
-   ],
-   "g": "m98b",
-   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z1-Z1 (the beam beside the column, 2.0\" off its face; P (6, 0.375), Q (6, 0.5), B 10\", L 2 - 1\"); top: PL across from the face (shim)",
-   "tag": "conn:3936b:R"
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325",
+   "tag": "conn:3936b:angle"
   },
   {
    "lo": [
@@ -26606,243 +26567,123 @@
   },
   {
    "lo": [
-    -13.62502,
-    261.3333,
-    6.95815
+    -13.98507,
+    261.68382,
+    7.38749
    ],
    "hi": [
-    -12.2709,
-    261.37497,
-    7.72887
+    -13.95382,
+    262.39215,
+    7.63749
    ],
    "g": "m136a",
-   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section Z-Z (the beam beside the column, 1.5\" off its face; P (4, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3950a:Q"
+   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4\" A325 each leg",
+   "tag": "conn:3950a:angle"
   },
   {
    "lo": [
-    -12.96879,
-    260.49997,
-    6.95815
+    -13.95382,
+    261.68382,
+    7.38749
    ],
    "hi": [
-    -12.92712,
-    261.3333,
-    7.13303
+    -13.73507,
+    262.39215,
+    7.41874
    ],
    "g": "m136a",
-   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section Z-Z (the beam beside the column, 1.5\" off its face; P (4, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3950a:P"
+   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4\" A325 each leg",
+   "tag": "conn:3950a:angle"
   },
   {
    "lo": [
-    -12.2709,
-    261.3333,
-    6.95815
+    4.38042,
+    261.68382,
+    7.38749
    ],
    "hi": [
-    -12.0209,
-    261.37497,
-    7.72887
-   ],
-   "g": "m136a",
-   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section Z-Z (the beam beside the column, 1.5\" off its face; P (4, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3950a:Q"
-  },
-  {
-   "lo": [
-    -13.54168,
-    262.74997,
-    6.95815
-   ],
-   "hi": [
-    -13.20835,
-    262.78122,
-    7.1247
-   ],
-   "g": "m136a",
-   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section Z-Z (the beam beside the column, 1.5\" off its face; P (4, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\"); top: PL across from the face (shim)",
-   "tag": "conn:3950a:R"
-  },
-  {
-   "lo": [
-    2.9791,
-    261.3333,
-    6.8332
-   ],
-   "hi": [
-    3.9582,
-    261.37497,
-    7.72887
+    4.40647,
+    262.39215,
+    7.63749
    ],
    "g": "m136b",
-   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3950b:Q"
+   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg",
+   "tag": "conn:3950b:angle"
   },
   {
    "lo": [
-    3.44782,
-    260.49997,
-    6.8332
+    4.15647,
+    261.68382,
+    7.38749
    ],
    "hi": [
-    3.48948,
-    261.3333,
-    7.13303
+    4.38042,
+    262.39215,
+    7.41353
    ],
    "g": "m136b",
-   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3950b:P"
+   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg",
+   "tag": "conn:3950b:angle"
   },
   {
    "lo": [
-    2.7291,
-    261.3333,
-    6.8332
+    4.43153,
+    261.68382,
+    7.38716
    ],
    "hi": [
-    2.9791,
-    261.37497,
-    7.72887
-   ],
-   "g": "m136b",
-   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3950b:Q"
-  },
-  {
-   "lo": [
-    3.54153,
-    262.74997,
-    6.8332
-   ],
-   "hi": [
-    3.87487,
-    262.78122,
-    7.1247
-   ],
-   "g": "m136b",
-   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\"); top: PL across from the face (shim)",
-   "tag": "conn:3950b:R"
-  },
-  {
-   "lo": [
-    4.875,
-    261.3458,
-    6.8332
-   ],
-   "hi": [
-    5.8541,
-    261.38747,
-    7.72845
+    4.45758,
+    262.39215,
+    7.63716
    ],
    "g": "m137a",
-   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3951a:Q"
+   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg",
+   "tag": "conn:3951a:angle"
   },
   {
    "lo": [
-    5.34372,
-    260.51247,
-    6.8332
+    4.45758,
+    261.68382,
+    7.38716
    ],
    "hi": [
-    5.38538,
-    261.3458,
-    7.13303
+    4.68153,
+    262.39215,
+    7.4132
    ],
    "g": "m137a",
-   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3951a:P"
+   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg",
+   "tag": "conn:3951a:angle"
   },
   {
    "lo": [
-    5.8541,
-    261.3458,
-    6.8332
+    14.36791,
+    261.67817,
+    7.38716
    ],
    "hi": [
-    6.1041,
-    261.38747,
-    7.72845
-   ],
-   "g": "m137a",
-   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")",
-   "tag": "conn:3951a:Q"
-  },
-  {
-   "lo": [
-    4.95833,
-    262.74997,
-    6.8332
-   ],
-   "hi": [
-    5.29167,
-    262.78122,
-    7.12512
-   ],
-   "g": "m137a",
-   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\"); top: PL across from the face (shim)",
-   "tag": "conn:3951a:R"
-  },
-  {
-   "lo": [
-    12.6872,
-    261.3458,
-    6.95815
-   ],
-   "hi": [
-    13.95797,
-    261.38747,
-    7.72845
+    14.40437,
+    262.3865,
+    7.67882
    ],
    "g": "m137b",
-   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section Z-Z (the beam beside the column, 1.5\" off its face; P (4.5, 0.5), Q (6.25, 0.5), B 8\", L 4 - 0.75\")",
-   "tag": "conn:3951b:Q"
+   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1\" A325 each leg",
+   "tag": "conn:3951b:angle"
   },
   {
    "lo": [
-    13.30175,
-    260.67913,
-    6.95815
+    14.1127,
+    261.67817,
+    7.38716
    ],
    "hi": [
-    13.34342,
-    261.3458,
-    7.13303
+    14.36791,
+    262.3865,
+    7.42362
    ],
    "g": "m137b",
-   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section Z-Z (the beam beside the column, 1.5\" off its face; P (4.5, 0.5), Q (6.25, 0.5), B 8\", L 4 - 0.75\")",
-   "tag": "conn:3951b:P"
-  },
-  {
-   "lo": [
-    12.4372,
-    261.3458,
-    6.95815
-   ],
-   "hi": [
-    12.6872,
-    261.38747,
-    7.72845
-   ],
-   "g": "m137b",
-   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section Z-Z (the beam beside the column, 1.5\" off its face; P (4.5, 0.5), Q (6.25, 0.5), B 8\", L 4 - 0.75\")",
-   "tag": "conn:3951b:Q"
-  },
-  {
-   "lo": [
-    13.5413,
-    262.74997,
-    6.95815
-   ],
-   "hi": [
-    13.87463,
-    262.78122,
-    7.12512
-   ],
-   "g": "m137b",
-   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section Z-Z (the beam beside the column, 1.5\" off its face; P (4.5, 0.5), Q (6.25, 0.5), B 8\", L 4 - 0.75\"); top: PL across from the face (shim)",
-   "tag": "conn:3951b:R"
+   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1\" A325 each leg",
+   "tag": "conn:3951b:angle"
   },
   {
    "lo": [
@@ -27791,48 +27632,33 @@
   },
   {
    "lo": [
-    4.83567,
-    261.16663,
-    23.1663
+    4.43153,
+    261.68382,
+    23.27638
    ],
    "hi": [
-    5.62733,
-    261.2083,
-    24.08355
+    4.46278,
+    262.39215,
+    23.52638
    ],
    "g": "m147a",
-   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.8\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")",
-   "tag": "conn:3992a:Q"
+   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325",
+   "tag": "conn:3992a:angle"
   },
   {
    "lo": [
-    5.21067,
-    259.99997,
-    23.78297
+    4.46278,
+    261.68382,
+    23.49513
    ],
    "hi": [
-    5.25233,
-    261.16663,
-    24.08355
+    4.68153,
+    262.39215,
+    23.52638
    ],
    "g": "m147a",
-   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.8\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")",
-   "tag": "conn:3992a:P"
-  },
-  {
-   "lo": [
-    4.919,
-    262.74997,
-    23.81213
-   ],
-   "hi": [
-    5.25233,
-    262.78122,
-    24.08355
-   ],
-   "g": "m147a",
-   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.8\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\"); top: PL across from the face (shim)",
-   "tag": "conn:3992a:R"
+   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325",
+   "tag": "conn:3992a:angle"
   },
   {
    "lo": [
@@ -28466,48 +28292,33 @@
   },
   {
    "lo": [
-    2.85425,
-    261.3458,
-    26.00497
+    2.94554,
+    261.68382,
+    25.60083
    ],
    "hi": [
-    3.6666,
-    261.38747,
-    26.79663
+    3.19554,
+    262.39215,
+    25.63208
    ],
    "g": "m154b",
-   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.0\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")",
-   "tag": "conn:3982b:Q"
+   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325",
+   "tag": "conn:3982b:angle"
   },
   {
    "lo": [
-    3.44967,
-    260.17913,
-    26.37997
+    3.16429,
+    261.68382,
+    25.63208
    ],
    "hi": [
-    3.6666,
-    261.3458,
-    26.42163
+    3.19554,
+    262.39215,
+    25.85083
    ],
    "g": "m154b",
-   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.0\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")",
-   "tag": "conn:3982b:P"
-  },
-  {
-   "lo": [
-    3.45758,
-    262.74997,
-    26.0883
-   ],
-   "hi": [
-    3.6666,
-    262.78122,
-    26.42163
-   ],
-   "g": "m154b",
-   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.0\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\"); top: PL across from the face (shim)",
-   "tag": "conn:3982b:R"
+   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325",
+   "tag": "conn:3982b:angle"
   },
   {
    "lo": [
@@ -59273,56 +59084,121 @@
    "src": "3957 (16WF40) right end, Book 5 support 709: 6-AB1-215 detail 709 / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 x 0'-4\" (min.)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    -5.1877,
-    -23.70867
+    -4.40617,
+    261.78798
    ],
-   "c0": 261.16788,
-   "c1": 261.26155,
-   "d": 1,
-   "flat": "z",
+   "c0": -23.55596,
+   "c1": -23.502,
+   "d": 0.75,
+   "flat": "y",
    "g": "m95b",
-   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (the beam beside the column, 2.8\" off its face; P (7, 0.625), Q (7, 0.625), B 10\", L 4 - 1\")"
+   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 detail 714 section c-c: 3/4\" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    -5.1877,
-    -23.37533
+    261.78498,
+    -23.34047
    ],
-   "c0": 261.16788,
-   "c1": 261.26155,
-   "d": 1,
-   "flat": "z",
-   "g": "m95b",
-   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (the beam beside the column, 2.8\" off its face; P (7, 0.625), Q (7, 0.625), B 10\", L 4 - 1\")"
+   "c0": -14.00492,
+   "c1": -13.90708,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m106b",
+   "src": "3933 (16WF36) right end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    -5.4377,
-    -23.70867
+    261.78798,
+    -23.36138
    ],
-   "c0": 261.16788,
-   "c1": 261.26155,
-   "d": 1,
-   "flat": "z",
+   "c0": -4.28637,
+   "c1": -4.23542,
+   "d": 0.75,
+   "flat": "y",
    "g": "m95b",
-   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (the beam beside the column, 2.8\" off its face; P (7, 0.625), Q (7, 0.625), B 10\", L 4 - 1\")"
+   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 detail 714 section c-c: 3/4\" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    -5.4377,
-    -23.37533
+    -4.40617,
+    262.03798
    ],
-   "c0": 261.16788,
-   "c1": 261.26155,
-   "d": 1,
-   "flat": "z",
+   "c0": -23.55596,
+   "c1": -23.502,
+   "d": 0.75,
+   "flat": "y",
    "g": "m95b",
-   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (the beam beside the column, 2.8\" off its face; P (7, 0.625), Q (7, 0.625), B 10\", L 4 - 1\")"
+   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 detail 714 section c-c: 3/4\" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.03498,
+    -23.34047
+   ],
+   "c0": -14.00492,
+   "c1": -13.90708,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m106b",
+   "src": "3933 (16WF36) right end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.03798,
+    -23.36138
+   ],
+   "c0": -4.28637,
+   "c1": -4.23542,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m95b",
+   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 detail 714 section c-c: 3/4\" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.40617,
+    262.28798
+   ],
+   "c0": -23.55596,
+   "c1": -23.502,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m95b",
+   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 detail 714 section c-c: 3/4\" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.28498,
+    -23.34047
+   ],
+   "c0": -14.00492,
+   "c1": -13.90708,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m106b",
+   "src": "3933 (16WF36) right end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.28798,
+    -23.36138
+   ],
+   "c0": -4.28637,
+   "c1": -4.23542,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m95b",
+   "src": "3954 (18WF45) right end, Book 5 support 714: 6-AB1-220 detail 714 section c-c: 3/4\" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)"
   },
   {
    "ax": 1,
@@ -59819,69 +59695,212 @@
    "src": "3934 (16WF36) right end, Book 5 support 714: 6-AB1-220 / 220.1 detail 714 section Y-Y (P (7, 0.625), Q (7, 0.625), R (7.875, 0.625), B 10\", K (4, 1), L (4, 1))"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    3.04133,
-    -4.8542
+    261.66298,
+    -3.82007
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 1,
-   "flat": "x",
+   "c0": 3.15908,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
    "g": "m98a",
-   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section X-X (the beam beside the column, 2.5\" off its face; P (7.5, 0.5), Q (7.5, 0.5), B 11\", L 3 - 1\")"
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    3.37467,
-    -4.8542
+    3.02888,
+    261.66298
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 1,
-   "flat": "x",
-   "g": "m98a",
-   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section X-X (the beam beside the column, 2.5\" off its face; P (7.5, 0.5), Q (7.5, 0.5), B 11\", L 3 - 1\")"
-  },
-  {
-   "ax": 1,
-   "p": [
-    3.37467,
-    -5.1042
-   ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 1,
-   "flat": "x",
-   "g": "m98a",
-   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section X-X (the beam beside the column, 2.5\" off its face; P (7.5, 0.5), Q (7.5, 0.5), B 11\", L 3 - 1\")"
-  },
-  {
-   "ax": 1,
-   "p": [
-    3.04133,
-    -23.7293
-   ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 1,
-   "flat": "x",
+   "c0": -25.53462,
+   "c1": -25.59078,
+   "d": 0.75,
+   "flat": "y",
    "g": "m98b",
-   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z1-Z1 (the beam beside the column, 2.0\" off its face; P (6, 0.375), Q (6, 0.5), B 10\", L 2 - 1\")"
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    3.37467,
-    -23.7293
+    3.02888,
+    261.66298
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 1,
-   "flat": "x",
+   "c0": -3.71069,
+   "c1": -3.64932,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98a",
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
+    261.91298,
+    -3.82007
+   ],
+   "c0": 3.15908,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98a",
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.02888,
+    261.91298
+   ],
+   "c0": -25.53462,
+   "c1": -25.59078,
+   "d": 0.75,
+   "flat": "y",
    "g": "m98b",
-   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section Z1-Z1 (the beam beside the column, 2.0\" off its face; P (6, 0.375), Q (6, 0.5), B 10\", L 2 - 1\")"
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.02888,
+    261.91298
+   ],
+   "c0": -3.71069,
+   "c1": -3.64932,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98a",
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.16298,
+    -3.82007
+   ],
+   "c0": 3.15908,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98a",
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.02888,
+    262.16298
+   ],
+   "c0": -25.53462,
+   "c1": -25.59078,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98b",
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.02888,
+    262.16298
+   ],
+   "c0": -3.71069,
+   "c1": -3.64932,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98a",
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.41298,
+    -3.82007
+   ],
+   "c0": 3.15908,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98a",
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.02888,
+    262.41298
+   ],
+   "c0": -25.53462,
+   "c1": -25.59078,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98b",
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.02888,
+    262.41298
+   ],
+   "c0": -3.71069,
+   "c1": -3.64932,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98a",
+   "src": "3936 (16WF36) left end, Book 5 support 726: 6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
+    261.66298,
+    -25.42003
+   ],
+   "c0": 3.16429,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98b",
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
+    261.91298,
+    -25.42003
+   ],
+   "c0": 3.16429,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98b",
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.16298,
+    -25.42003
+   ],
+   "c0": 3.16429,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98b",
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.41298,
+    -25.42003
+   ],
+   "c0": 3.16429,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m98b",
+   "src": "3936 (16WF36) right end, Book 5 support 715: 6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4\" A325"
   },
   {
    "ax": 1,
@@ -61717,19 +61736,6 @@
    "src": "3933 (16WF36) left end, Book 5 support 722: 6-AB1-228 detail 722 / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 x 0'-4\" (min.)"
   },
   {
-   "ax": 0,
-   "p": [
-    261.78498,
-    -23.34047
-   ],
-   "c0": -14.00492,
-   "c1": -13.90708,
-   "d": 1.0,
-   "flat": "y",
-   "g": "m106b",
-   "src": "3933 (16WF36) right end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
-  },
-  {
    "ax": 2,
    "p": [
     -14.17679,
@@ -61756,19 +61762,6 @@
    "src": "3933 (16WF36) right end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
   },
   {
-   "ax": 0,
-   "p": [
-    262.03498,
-    -23.34047
-   ],
-   "c0": -14.00492,
-   "c1": -13.90708,
-   "d": 1.0,
-   "flat": "y",
-   "g": "m106b",
-   "src": "3933 (16WF36) right end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
-  },
-  {
    "ax": 2,
    "p": [
     -14.17679,
@@ -61789,19 +61782,6 @@
    ],
    "c0": -23.49151,
    "c1": -23.55588,
-   "d": 1.0,
-   "flat": "y",
-   "g": "m106b",
-   "src": "3933 (16WF36) right end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
-  },
-  {
-   "ax": 0,
-   "p": [
-    262.28498,
-    -23.34047
-   ],
-   "c0": -14.00492,
-   "c1": -13.90708,
    "d": 1.0,
    "flat": "y",
    "g": "m106b",
@@ -66568,6 +66548,19 @@
   {
    "ax": 0,
    "p": [
+    261.78798,
+    23.35972
+   ],
+   "c0": 4.46278,
+   "c1": 4.40662,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m147a",
+   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
     261.78125,
     23.33887
    ],
@@ -66620,6 +66613,19 @@
   {
    "ax": 0,
    "p": [
+    262.03798,
+    23.35972
+   ],
+   "c0": 4.46278,
+   "c1": 4.40662,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m147a",
+   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
+  },
+  {
+   "ax": 0,
+   "p": [
     262.03125,
     23.33887
    ],
@@ -66668,6 +66674,19 @@
    "flat": "y",
    "g": "m134a",
    "src": "3965 (16WF36) left end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.28798,
+    23.35972
+   ],
+   "c0": 4.46278,
+   "c1": 4.40662,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m147a",
+   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
   },
   {
    "ax": 0,
@@ -66751,7 +66770,7 @@
    "ax": 1,
    "p": [
     -13.83093,
-    7.43747
+    7.46624
    ],
    "c0": 261.3458,
    "c1": 261.42313,
@@ -66785,6 +66804,19 @@
    "flat": "x",
    "g": "m134b",
    "src": "3965 (16WF36) right end, Book 5 support 721: 6-AB1-227 detail 721 / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 x 0'-4\" (min.)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    14.2377,
+    261.78233
+   ],
+   "c0": 7.36224,
+   "c1": 7.42362,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m137b",
+   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1\" A325 each leg"
   },
   {
    "ax": 2,
@@ -66828,6 +66860,19 @@
   {
    "ax": 2,
    "p": [
+    14.2377,
+    262.03233
+   ],
+   "c0": 7.36224,
+   "c1": 7.42362,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m137b",
+   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1\" A325 each leg"
+  },
+  {
+   "ax": 2,
+   "p": [
     14.23911,
     262.03125
    ],
@@ -66863,6 +66908,19 @@
    "flat": "y",
    "g": "m135a",
    "src": "3968 (16WF45) left end, Book 5 support 739: 6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7/16 x 0'-8 1/2\", bolts K 3 - 1\" (girder) / L 3 - 1\" (beam) @ 3\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    14.2377,
+    262.28233
+   ],
+   "c0": 7.36224,
+   "c1": 7.42362,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m137b",
+   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1\" A325 each leg"
   },
   {
    "ax": 2,
@@ -66933,7 +66991,7 @@
    "ax": 1,
    "p": [
     14.25213,
-    7.43747
+    7.46591
    ],
    "c0": 261.3233,
    "c1": 261.41188,
@@ -66982,212 +67040,277 @@
    "src": "3968 (16WF45) right end, Book 5 support 724: 6-AB1-230 detail 724 / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 x 0'-4\" (min.)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    -12.3959,
-    7.20803
+    -13.83923,
+    261.78798
    ],
-   "c0": 261.3333,
-   "c1": 261.41688,
+   "c0": 7.36191,
+   "c1": 7.41874,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
    "g": "m136a",
-   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section Z-Z (the beam beside the column, 1.5\" off its face; P (4, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    -12.3959,
-    7.54137
+    261.78798,
+    7.55416
    ],
-   "c0": 261.3333,
-   "c1": 261.41688,
+   "c0": -13.95382,
+   "c1": -14.00998,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
    "g": "m136a",
-   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section Z-Z (the beam beside the column, 1.5\" off its face; P (4, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    -12.1459,
-    7.20803
+    261.78798,
+    7.55416
    ],
-   "c0": 261.3333,
-   "c1": 261.41688,
+   "c0": 4.38042,
+   "c1": 4.45758,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
+   "g": "m136b",
+   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -13.83923,
+    262.03798
+   ],
+   "c0": 7.36191,
+   "c1": 7.41874,
+   "d": 0.75,
+   "flat": "y",
    "g": "m136a",
-   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section Z-Z (the beam beside the column, 1.5\" off its face; P (4, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    -12.1459,
-    7.54137
+    262.03798,
+    7.55416
    ],
-   "c0": 261.3333,
-   "c1": 261.41688,
+   "c0": -13.95382,
+   "c1": -14.00998,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
    "g": "m136a",
-   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section Z-Z (the beam beside the column, 1.5\" off its face; P (4, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    3.1041,
-    7.20803
+    262.03798,
+    7.55416
    ],
-   "c0": 261.3333,
-   "c1": 261.41688,
+   "c0": 4.38042,
+   "c1": 4.45758,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
    "g": "m136b",
-   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    3.1041,
-    7.54137
+    -13.83923,
+    262.28798
    ],
-   "c0": 261.3333,
-   "c1": 261.41688,
+   "c0": 7.36191,
+   "c1": 7.41874,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
+   "g": "m136a",
+   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4\" A325 each leg"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.28798,
+    7.55416
+   ],
+   "c0": -13.95382,
+   "c1": -14.00998,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m136a",
+   "src": "3950 (16WF40) left end, Book 5 support 721: 6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4\" A325 each leg"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.28798,
+    7.55416
+   ],
+   "c0": 4.38042,
+   "c1": 4.45758,
+   "d": 0.75,
+   "flat": "y",
    "g": "m136b",
-   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    2.8541,
-    7.20803
+    4.26063,
+    261.78798
    ],
-   "c0": 261.3333,
-   "c1": 261.41688,
+   "c0": 7.36191,
+   "c1": 7.41353,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
    "g": "m136b",
-   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    2.8541,
-    7.54137
+    4.26063,
+    262.03798
    ],
-   "c0": 261.3333,
-   "c1": 261.41688,
+   "c0": 7.36191,
+   "c1": 7.41353,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
    "g": "m136b",
-   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    5.7291,
-    7.20803
+    4.26063,
+    262.28798
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
+   "c0": 7.36191,
+   "c1": 7.41353,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
+   "g": "m136b",
+   "src": "3950 (16WF40) right end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.57737,
+    261.78798
+   ],
+   "c0": 7.36224,
+   "c1": 7.4132,
+   "d": 0.75,
+   "flat": "y",
    "g": "m137a",
-   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    5.7291,
-    7.54137
+    4.57737,
+    261.78798
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
+   "c0": 23.49513,
+   "c1": 23.55622,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
+   "g": "m147a",
+   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.57737,
+    262.03798
+   ],
+   "c0": 7.36224,
+   "c1": 7.4132,
+   "d": 0.75,
+   "flat": "y",
    "g": "m137a",
-   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    5.9791,
-    7.20803
+    4.57737,
+    262.03798
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
+   "c0": 23.49513,
+   "c1": 23.55622,
    "d": 0.75,
-   "flat": "z",
+   "flat": "y",
+   "g": "m147a",
+   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.57737,
+    262.28798
+   ],
+   "c0": 7.36224,
+   "c1": 7.4132,
+   "d": 0.75,
+   "flat": "y",
    "g": "m137a",
-   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    5.9791,
-    7.54137
+    4.57737,
+    262.28798
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
+   "c0": 23.49513,
+   "c1": 23.55622,
    "d": 0.75,
-   "flat": "z",
-   "g": "m137a",
-   "src": "3951 (16WF36) left end, Book 5 support 725: 6-AB1-231 detail 725 section Z-Z (the beam beside the column, 3.0\" off its face; P (5, 0.5), Q (6.25, 0.5), B 10\", L 4 - 0.75\")"
+   "flat": "y",
+   "g": "m147a",
+   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    12.8122,
-    7.20803
+    261.78233,
+    7.59549
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 0.75,
-   "flat": "z",
+   "c0": 14.36791,
+   "c1": 14.4332,
+   "d": 1.0,
+   "flat": "y",
    "g": "m137b",
-   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section Z-Z (the beam beside the column, 1.5\" off its face; P (4.5, 0.5), Q (6.25, 0.5), B 8\", L 4 - 0.75\")"
+   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    12.8122,
-    7.54137
+    262.03233,
+    7.59549
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 0.75,
-   "flat": "z",
+   "c0": 14.36791,
+   "c1": 14.4332,
+   "d": 1.0,
+   "flat": "y",
    "g": "m137b",
-   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section Z-Z (the beam beside the column, 1.5\" off its face; P (4.5, 0.5), Q (6.25, 0.5), B 8\", L 4 - 0.75\")"
+   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    12.5622,
-    7.20803
+    262.28233,
+    7.59549
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 0.75,
-   "flat": "z",
+   "c0": 14.36791,
+   "c1": 14.4332,
+   "d": 1.0,
+   "flat": "y",
    "g": "m137b",
-   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section Z-Z (the beam beside the column, 1.5\" off its face; P (4.5, 0.5), Q (6.25, 0.5), B 8\", L 4 - 0.75\")"
-  },
-  {
-   "ax": 1,
-   "p": [
-    12.5622,
-    7.54137
-   ],
-   "c0": 261.3458,
-   "c1": 261.42313,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m137b",
-   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section Z-Z (the beam beside the column, 1.5\" off its face; P (4.5, 0.5), Q (6.25, 0.5), B 8\", L 4 - 0.75\")"
+   "src": "3951 (16WF36) right end, Book 5 support 724: 6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1\" A325 each leg"
   },
   {
    "ax": 1,
@@ -68518,58 +68641,6 @@
   {
    "ax": 1,
    "p": [
-    5.1065,
-    23.37463
-   ],
-   "c0": 261.16663,
-   "c1": 261.2558,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m147a",
-   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.8\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")"
-  },
-  {
-   "ax": 1,
-   "p": [
-    5.1065,
-    23.70797
-   ],
-   "c0": 261.16663,
-   "c1": 261.2558,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m147a",
-   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.8\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")"
-  },
-  {
-   "ax": 1,
-   "p": [
-    5.3565,
-    23.37463
-   ],
-   "c0": 261.16663,
-   "c1": 261.2558,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m147a",
-   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.8\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")"
-  },
-  {
-   "ax": 1,
-   "p": [
-    5.3565,
-    23.70797
-   ],
-   "c0": 261.16663,
-   "c1": 261.2558,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m147a",
-   "src": "3992 (18WF50) left end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.8\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")"
-  },
-  {
-   "ax": 1,
-   "p": [
     -65.08363,
     25.42163
    ],
@@ -69233,7 +69304,7 @@
   {
    "ax": 1,
    "p": [
-    3.20833,
+    3.29921,
     25.75497
    ],
    "c0": 261.3458,
@@ -69738,56 +69809,121 @@
    "src": "3999 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (1966 Manual; Book 20 note 5): 2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\""
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    3.04133,
-    26.2758
+    261.78798,
+    25.74667
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
+   "c0": 3.16429,
+   "c1": 3.22046,
    "d": 0.75,
-   "flat": "x",
+   "flat": "y",
    "g": "m154b",
-   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.0\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")"
+   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    3.37467,
-    26.2758
+    3.02888,
+    261.78798
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
+   "c0": 25.63208,
+   "c1": 25.57592,
    "d": 0.75,
-   "flat": "x",
+   "flat": "y",
    "g": "m154b",
-   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.0\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")"
+   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    3.04133,
-    26.5258
+    3.00797,
+    261.78798
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
+   "c0": 37.99759,
+   "c1": 38.08501,
    "d": 0.75,
-   "flat": "x",
-   "g": "m154b",
-   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.0\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")"
+   "flat": "y",
+   "g": "m165b",
+   "src": "3995 (16WF36) right end, Book 5 support 720: 6-AB1-226 detail 720 section a-a: Ls 4 x 4 x 3/8, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    3.37467,
-    26.5258
+    262.03798,
+    25.74667
    ],
-   "c0": 261.3458,
-   "c1": 261.42313,
+   "c0": 3.16429,
+   "c1": 3.22046,
    "d": 0.75,
-   "flat": "x",
+   "flat": "y",
    "g": "m154b",
-   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 section a-a / c-c (the beam beside the column, 2.0\" off its face; P (6.5, 0.5), Q (9.5, 0.5), B 14\", L 4 - 0.75\")"
+   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.02888,
+    262.03798
+   ],
+   "c0": 25.63208,
+   "c1": 25.57592,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m154b",
+   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.00797,
+    262.03798
+   ],
+   "c0": 37.99759,
+   "c1": 38.08501,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m165b",
+   "src": "3995 (16WF36) right end, Book 5 support 720: 6-AB1-226 detail 720 section a-a: Ls 4 x 4 x 3/8, 3 - 3/4\" A325 each leg"
+  },
+  {
+   "ax": 0,
+   "p": [
+    262.28798,
+    25.74667
+   ],
+   "c0": 3.16429,
+   "c1": 3.22046,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m154b",
+   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.02888,
+    262.28798
+   ],
+   "c0": 25.63208,
+   "c1": 25.57592,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m154b",
+   "src": "3982 (16WF36) right end, Book 5 support 717: 6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4\" A325"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.00797,
+    262.28798
+   ],
+   "c0": 37.99759,
+   "c1": 38.08501,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m165b",
+   "src": "3995 (16WF36) right end, Book 5 support 720: 6-AB1-226 detail 720 section a-a: Ls 4 x 4 x 3/8, 3 - 3/4\" A325 each leg"
   },
   {
    "ax": 0,
@@ -71441,19 +71577,6 @@
    "src": "3926 (16WF36) right end, Book 5 support 706: 6-AB1-212 detail 706: PL 3/8 web plates, 8 - 3/4\" A325"
   },
   {
-   "ax": 2,
-   "p": [
-    3.00797,
-    261.78798
-   ],
-   "c0": 37.99759,
-   "c1": 38.08501,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m165b",
-   "src": "3995 (16WF36) right end, Book 5 support 720: 6-AB1-226 detail 720 section a-a: Ls 4 x 4 x 3/8, 3 - 3/4\" A325 each leg"
-  },
-  {
    "ax": 0,
    "p": [
     261.78798,
@@ -71467,19 +71590,6 @@
    "src": "3995 (16WF36) right end, Book 5 support 720: 6-AB1-226 detail 720 section a-a: Ls 4 x 4 x 3/8, 3 - 3/4\" A325 each leg"
   },
   {
-   "ax": 2,
-   "p": [
-    3.00797,
-    262.03798
-   ],
-   "c0": 37.99759,
-   "c1": 38.08501,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m165b",
-   "src": "3995 (16WF36) right end, Book 5 support 720: 6-AB1-226 detail 720 section a-a: Ls 4 x 4 x 3/8, 3 - 3/4\" A325 each leg"
-  },
-  {
    "ax": 0,
    "p": [
     262.03798,
@@ -71487,19 +71597,6 @@
    ],
    "c0": 3.16422,
    "c1": 3.22038,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m165b",
-   "src": "3995 (16WF36) right end, Book 5 support 720: 6-AB1-226 detail 720 section a-a: Ls 4 x 4 x 3/8, 3 - 3/4\" A325 each leg"
-  },
-  {
-   "ax": 2,
-   "p": [
-    3.00797,
-    262.28798
-   ],
-   "c0": 37.99759,
-   "c1": 38.08501,
    "d": 0.75,
    "flat": "y",
    "g": "m165b",

@@ -386,4 +386,11 @@ Tags:
     one gage line); a splice's bolts step clear of a web landing on them; plates stop clear of a neighbour's seat.
 115. **Every joint is looked at** before a commit that touches connections: contact sheets of every joint (from above, from below,
     and a section past the web), plus the offline overlap / z-fight / floating checks.
+116. **Every end touches what carries it** (v2.2.21, the user: "make sure each beam actually connects to something at both ends"):
+    each beam end's connection pieces must touch its column (for a column end) or its girder; a seat or plate that touches only its
+    own beam is a hanging connection and is never shipped.  A beam whose line runs past a column to a girder frames into the girder's
+    web; it is not stopped short on a seat beside the column.
+117. **Concrete is cut round what passes through it, read off the built site** (v2.2.21): the slab's holes for columns, braces and
+    struts come from the solids themselves (`tools/plans/dump_solids.ts`), its openings from the concrete plans' crossed boxes (edges
+    from their strings, else scaled and noted); every edge on a 1/16" grid so no sliver is left between two faces a hair apart.
 

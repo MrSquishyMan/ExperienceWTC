@@ -14,6 +14,7 @@
 import { yOf } from '../core/units';
 import type { World } from '../world/world';
 import b5 from '../../data/tower_a/b5_concrete.json';
+import b4 from '../../data/tower_a/b4_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair } from './iron_stair';
 import { polyPlate } from '../gen/plate';
@@ -25,16 +26,26 @@ interface Wall { x0: number; z0: number; x1: number; z1: number; bot: number; to
 interface Stair { name: string; x0: number; x1: number; z0: number; z1: number; axis: 'x' | 'z'; up: number; bot: number; top: number }
 interface Step { name: string; x0: number; x1: number; z0: number; z1: number; bot: number; top: number }
 interface Collar { x: number; z: number; what: string; od: number; heights: [number, number][] }
-interface Data { level: string; source: string; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
+interface Ramp { x0: number; x1: number; z_low: number; z_high: number; bot: number; rise: number; src: string }
+interface Data { level: string; source: string; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
 const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
 
-export function buildConcrete(w: World, level: 'B5'): { notes: string[] } {
-  const D = (level === 'B5' ? b5 : b5) as unknown as Data, lv = level.toLowerCase();
+export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] } {
+  const D = (level === 'B5' ? b5 : b4) as unknown as Data, lv = level.toLowerCase();
   const ft = (e: number) => { const r = e - 242, f = Math.floor(r + 1e-6); return `+${f}'-${Math.round((r - f) * 12)}"`; };
+  // v2.2.21, B4 (SCA-4 / SCA-3): the 15" slab, top El 264'-0", its underside on the beams' tops (RULES 62), no casings; SCA-3's 13" slab
+  // 2" down in the south core; A-A-10's ramp, 6" over 12'-0" across the corridor north of the core, a wedge on the slab
+  for (const r of D.ramps ?? []) {
+    const L = Math.abs(r.z_high - r.z_low), dir = Math.sign(r.z_high - r.z_low);
+    polyPlate(w, [(r.x0 + r.x1) / 2, yOf(r.bot), r.z_low], [0, 0, dir], [0, 1, 0], [[0, 0], [L, 0], [L, r.rise]], r.x1 - r.x0,
+      { mat: 'slab', src: r.src, tag: `arch:${lv}:ramp`, texel: 1 / 12 });
+  }
   for (const s of D.slabs)
-    box(w, s.x0, s.top - s.t, s.z0, s.x1, s.top, s.z1, 'slab', s.part
+    box(w, s.x0, s.top - s.t, s.z0, s.x1, s.top, s.z1, 'slab', (s as Slab2 & { low?: boolean }).low
+      ? `SCA-3: 13" slab, its top 2" under the floor's ("(-2)", "13" sl., #5 @ 11" T&B"), El ${s.top.toFixed(3)}`
+      : level === 'B4' ? `${D.source}: slab 15", top El 264'-0", on the beams' tops (SA-4 note 1, RULES 62)` : s.part
       ? `SCA-2 part plan: slab El (+9'-0") over the +8'-10" part framing by 803 (the user, v2.2.13 review), ${(s.t * 12).toFixed(1)}" (its underside 1/2" under the steel, RULES 62; the sheet's 4 1/2": ASKED)`
       : `${D.source}: slab ${(s.t * 12).toFixed(1)}", top El ${s.top.toFixed(3)} (${ft(s.top)})`, `arch:${lv}:slab`);
   // the step walls between the upper and lower slabs (the user, v2.2.13 review): 8" block on the beam line, from the lower slab's top to

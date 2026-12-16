@@ -64,6 +64,16 @@ WEB = {'739': (3, 7 / 16, 1.0, '6-AB1-246 detail 739: angles R 2 - 4 x 3 1/2 x 7
        '740': (4, 3 / 8, .875, '6-AB1-247 detail 740: angles R 4 - 4 x 3 1/2 x 3/8 x 0\'-11 1/2", bolts K 4 - 7/8" @ 3" each leg each angle')}
 BESIDE = {'726': ('X-X', None), '715': ('Z1-Z1', None), '721': ('Z-Z', None), '725': ('Z-Z', None), '724': ('Z-Z', None),
           '714': ('Y-Y', None), '717': ('a-a / c-c', None)}
+BESIDE = {}      # v2.2.21: no beam is seated beside a column instead of reaching its girder (the user at 704; sheets 715, 717, 721, 724 - 727)
+# the beams Book 5 gives a column's detail but SA-4 runs past the column to a girder's web: framed into that web (flanges coped) on
+# the angles the detail's own section draws (n rows, angle t, bolt, outstanding / web leg)
+BWEB = {'726': (4, 7 / 16, .75, 3.0, '6-AB1-232 detail 726 section a-a: web angles L 3 x 3 x 7/16, 4 - 3/4" A325'),
+        '715': (4, 3 / 8, .75, 3.0, '6-AB1-221 detail 715 section b-b: web angles L 3 x 3 x 3/8, 4 - 3/4" A325'),
+        '721': (3, 3 / 8, .75, 3.0, '6-AB1-227 detail 721 section a-a: web angles L 3 x 3 x 3/8, 3 - 3/4" A325 each leg'),
+        '725': (3, 5 / 16, .75, 3.0, '6-AB1-231 detail 725 section a-a: web angles L 3 x 3 x 5/16, 3 - 3/4" A325 each leg'),
+        '724': (3, 7 / 16, 1.0, 3.5, '6-AB1-230 detail 724 section a-a: web angles L 3 1/2 x 3 1/2 x 7/16, 3 - 1" A325 each leg'),
+        '717': (3, 3 / 8, .75, 3.0, '6-AB1-223 detail 717 sections b-b / c-c: web angles L 3 x 3 x 3/8, 3/4" A325'),
+        '714': (3, 5 / 16, .75, 3.0, '6-AB1-220 detail 714 section c-c: 3/4" A325 web bolts (L 3 x 3 x 5/16 ASSUMED)')}
 # a beam framing into a row / a 30WF's web at a box column's joint (705 b-b, 706, 707, 719, 720 sections: the beam's web on two angles,
 # 3 - 3/4" A325; the flange plates of those joints are drawn with the girders' splices)
 INTO = {'705': (3, 5 / 16, .75, '6-AB1-211 detail 705 section b-b: the beam framing into the row\'s web, 3 - 3/4" A325 (angles L 3 x 3 x 5/16)'),
@@ -195,7 +205,7 @@ def place(members, sh, axis, CB, CORE_P, INT_P, notes):
                     new = ctr - sg * A * IN
                     rec.update(moved=round((new - m[end][ax]) * sg / IN, 3), sec=sec, beside=c['id'], gap=0.0)
                     m[end][ax] = round(new, 4); m['ends'][end] = dict(to='col', id=c['id'], beside=True, det=det)
-            elif e['to'] == 'beam' and (det in WEB or det in KIP or det in INTO):
+            elif e['to'] == 'beam' and (det in WEB or det in KIP or det in INTO or det in BWEB):
                 m[end][ax] = round(m[end][ax] - sg * 0.5 * IN, 4); rec['gap'] = 0.5
             elif e['to'] == 'over' and det == '487A':
                 # 6-AB2-138: a 12WF27 post on the girder's line, its flanges square to this beam; the beam 1/2" off its flange
@@ -218,6 +228,7 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
     def angband(m, end, e, det):
         g = by_girder(m, end); T = m['top']
         if det in WEB: n, t, db, nm = WEB[det]
+        elif det in BWEB and e.get('to') == 'beam': n, t, db, _l, nm = BWEB[det]
         elif det in INTO: n, t, db, nm = INTO[det]
         else:
             n, t, db = KIP[det], 5 / 16, .75
@@ -233,7 +244,7 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
     for i, m in enumerate(members):
         for end, side in (('a', 'left'), ('b', 'right')):
             e = m['ends'].get(end); det = m['sched'][side]
-            if e and e['to'] == 'beam' and (det in WEB or det in KIP or det in INTO):
+            if e and e['to'] == 'beam' and (det in WEB or det in KIP or det in INTO or det in BWEB):
                 ax = axis(m); q = m['b' if end == 'a' else 'a']; sg = 1 if m[end][ax] > q[ax] else -1
                 ENDS.append((i, end, e['id'], sg, m[end][ax], m[end][1 - ax], angband(m, end, e, det)))
     for u in range(len(ENDS)):
@@ -443,7 +454,7 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                     fr.box(-gap, 6.0, tw / 2, tw / 2 + Pt, em - H_ / 2 * IN, em + H_ / 2 * IN, src, tag + ':P')
                     for a in (1.5, 4.5):
                         for r in range(nr): fr.hbolt(a, em + (r - (nr - 1) / 2) * 3 * IN, -tw / 2, tw / 2 + Pt, db, src)
-            elif e['to'] == 'beam' and (det in WEB or det in KIP or det in INTO):
+            elif e['to'] == 'beam' and (det in WEB or det in KIP or det in INTO or det in BWEB):
                 g, n, t, db, nm, lo, hi = angband(m, end, e, det)
                 L_ = (n - 1) * 3 + 2.5; em = EMF.get((i, end), (lo + hi) / 2)
                 jk = (e['id'], round(fr.lat, 1), round(fr.F + fr.sg * gap * IN, 1))
@@ -485,8 +496,17 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                 L_ = (n - 1) * 3 + 2.5; e0, e1 = em - L_ / 2 * IN, em + L_ / 2 * IN
                 src = f'{src0}: {nm}'
                 sides_ = (SINGLE[det],) if det in SINGLE else (-1, 1)
+                if det in BWEB:
+                    # the beam beside a column: its clip on the side away from the column (the column's own connection on the girder's
+                    # web takes the near side, as 727 / 726 draw it)
+                    cn = min(CB.values(), key=lambda c: abs((c['x'], c['z'])[ax] - fr.F) + abs((c['x'], c['z'])[1 - ax] - fr.lat))
+                    if abs((cn['x'], cn['z'])[ax] - fr.F) < 2.5 and abs((cn['x'], cn['z'])[1 - ax] - fr.lat) < 2.5:
+                        sides_ = (1 if fr.lat > (cn['x'], cn['z'])[1 - ax] else -1,)
                 if det in SINGLE: leg = {sd: min(leg[sd], 3.0) for sd in leg}       # L 3 x 3
                 wl = 3.0 if det in SINGLE else 3.5; ha = 1.75 if det in SINGLE else 2.25
+                if det in BWEB:
+                    wl = BWEB[det][3]; ha = 1.75 if wl <= 3 else 2.0
+                    leg = {sd: min(leg[sd], wl) for sd in leg}
                 for sd in sides_:
                     s_in = tw / 2
                     if sd > 0:
@@ -496,7 +516,7 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                 rows = []; bi_ = {-1: [], 1: []}
                 for r in range(n):
                     ee = em + (r - (n - 1) / 2) * 3 * IN; rows.append(ee)
-                    if det in SINGLE: fr.hbolt(ha - gap, ee, -tw / 2, tw / 2 + t, db, src) if SINGLE[det] > 0 else fr.hbolt(ha - gap, ee, -tw / 2 - t, tw / 2, db, src)
+                    if len(sides_) == 1: fr.hbolt(ha - gap, ee, -tw / 2, tw / 2 + t, db, src) if sides_[0] > 0 else fr.hbolt(ha - gap, ee, -tw / 2 - t, tw / 2, db, src)
                     else: fr.hbolt(2.25 - gap, ee, -tw / 2 - t, tw / 2 + t, db, src)
                     if g:
                         for sd in sides_:
@@ -648,6 +668,30 @@ def row(members, sh, axis, CB, parts, bolts):
                     if oo and oo.get('to') == 'beside' and oo.get('id') == e['id'] and abs(o[oe][ax] - m[end][ax]) < 1e-3 and abs(o[oe][1 - ax] - m[end][1 - ax]) < 0.05:
                         o.setdefault('_rowcut', {})[oe] = Lh + 0.25
     return notes
+
+
+def clear_webs(bolts, members, sh, axis):
+    """a seat's or a top plate's vertical bolt whose nut or head would land in the web of a beam framing in beside it (3950 into 3965
+    by 803, 3982 into 3996 by 905) moves along its own beam, clear of that web by the nut"""
+    def webs():
+        for o in members:
+            S = sh(o['shape']); a = axis(o); lo, hi = sorted([o['a'][a], o['b'][a]])
+            yield a, o['a'][1 - a], S['tw'] / 2, lo, hi, o['top'] - S['d'] + S['tf'], o['top'] - S['tf']
+    W = list(webs())
+    for b in bolts:
+        if b['ax'] != 1: continue
+        mi = int(b['g'][1:-1]); m = members[mi]; a = axis(m)
+        x, z = b['p']; r = 0.94 * b['d'] * IN; y0, y1 = sorted([b['c0'], b['c1']]); y0 -= b['d'] * IN; y1 += b['d'] * IN
+        for (wa, wl, wt, lo, hi, wb, wt_) in W:
+            if wa == a: continue
+            pos = (x, z)[1 - wa]; along = (x, z)[wa]
+            if not (lo - 0.01 <= along <= hi + 0.01) or y1 < wb or y0 > wt_: continue
+            dd = pos - wl
+            if abs(dd) < wt + r + 0.01:
+                need = (wt + r + 0.02) * (1 if dd >= 0 else -1) - dd       # move along this beam's axis = the web's lateral direction
+                if a == 1 - wa:
+                    p = list(b['p']); p[1 - wa] = round(p[1 - wa] + need, 5); b['p'] = p
+    return bolts
 
 
 def merge_bolts(bolts):

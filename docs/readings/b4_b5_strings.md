@@ -60,3 +60,18 @@ right and is what was built.
    column, a beam end in the air.  The girder runs on to its column (Book 5: 5264 / 5274 right support 732 / 728 at the column) and
    the perimeter beam frames into the girder's web.  Rule: a line does not frame into a beam that itself ends on that line away
    from a column (RULES 112).
+
+## v2.2.21: B4 read again, string by string, on SCA-3 (the core at 1/4", twice SA-4's scale)
+
+SCA-3 draws the core's beams and their strings at twice SA-4's size.  It was registered on the core columns and read tile by tile
+with the built members' lines and their strings over it (30 tiles); SA-4's core tiles again (42).  Every beam string agrees with what
+is built (3912 149'-3", 3999 155'-3", 4017 169'-8", 3931 / 3941 / 3963 143'-11", 3933 / 3942 117'-6 1/2", 3965 117'-7", 3934
+107'-10", 3936 / 3982 100'-4 1/2", 3937 89'-8 1/2", 3983 89'-6", 3945 88'-7", 3990 77'-8 1/2", 3984 80'-0 1/2", 4010 78'-10" /
+57'-11", 4011 58'-2", 4021 / 4022 37'-6"; the rows 146'-8" / 141'-7 1/2" / 65'-6 1/2" / 60'-6"; 3953 - 3957 129'-2", 3954 / 3991
+127'-1 1/2" / 80'-0 1/2", 3958 - 3961 108'-8", 3973 / 3975 98'-0 1/2", 3974 92'-5 1/2", 3950 / 3951 96'-2 1/2", 3947 107'-5 1/2",
+3977 / 3988 72'-8 1/2", 3989 71'-4", 3992 80'-0 1/2", 3913 / 3993 / 3994 78'-0").  The other strings are columns' centre lines or the
+openings' edges (used for the concrete, docs/readings/b4_concrete.md).
+
+Found and not built: SA-4's section X-X, two small beams with an L 5 x 3 x 3/8 between their top flanges, between 4006 and 3920
+west of 508 ("40'-0"" to the east one), framing the pipe shaft's narrow concrete strips (SCA-3's notes to the openings at col 508).
+SA-4 gives no size: **ASKED**.

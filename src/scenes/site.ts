@@ -66,7 +66,8 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   // Tower A's floor framing, level by level (v2.2): B5 (SA-3) so far (src/building/framing.ts, tools/plans/b5_framing.py)
   report.notes.push(...buildFraming(w, 'B5').notes);
   report.notes.push(...buildFraming(w, 'B4').notes);   // v2.2.17: B4's steel in place (SA-4 rev 6), connections next
-  report.notes.push(...buildConcrete(w, 'B5').notes);   // v2.2.13: B5's slab and casings (SCA-2)
+  report.notes.push(...buildConcrete(w, 'B5').notes);
+  report.notes.push(...buildConcrete(w, 'B4').notes);   // v2.2.21: B4's 15" slab and the corridor's ramp (SCA-4 / SCA-3, A-A-10)   // v2.2.13: B5's slab and casings (SCA-2)
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
   // Tower B's PATH side floor (v2.1.9): ballast, the concrete floors, the tracks (src/building/foundations.ts, tools/plans/path_b.py)

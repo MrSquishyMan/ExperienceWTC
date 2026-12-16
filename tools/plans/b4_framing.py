@@ -657,6 +657,12 @@ for m in members:
 
 # ---------------------------------------------------------------- each end where its Book 6 detail puts it (v2.2.20: tools/plans/conn7.py)
 import conn7
+# 3954 (18WF45, 127'-1 1/2") stops on 3934's web by column 604 (SCA-3 / SA-4: its line ends on 3934's; detail 714 section c-c's web bolts),
+# not short of the column's corner (v2.2.21)
+for m in members:
+    if m['no'] == 3954 and m['b'][0] > m['a'][0]:
+        g = next(o for o in members if o['no'] == 3934); m['b'][0] = round(g['a'][0] - sh(g['shape'])['tw'] / 2, 4)
+        m['ends']['b'] = dict(to='beam', id=3934)
 conn7.INT_FL.update({c['id']: c.get('flangesAlong') for c in COLJ['interior']})
 conn7.WFCOL.update(WF)
 for cid_, cp_ in CORE_P.items():
@@ -713,7 +719,7 @@ def by_girder(m, end):
     return dict(tw=G['tw'] / IN, lo=g['top'] - G['d'] + k, hi=g['top'] - k)
 C_PARTS, C_BOLTS, cnotes, CUTS = conn7.build(members, sh, axis, CB, KIN, CINFO, by_girder)
 cnotes += conn7.row(members, sh, axis, CB, C_PARTS, C_BOLTS)
-C_BOLTS = conn7.merge_bolts(C_BOLTS)
+C_BOLTS = conn7.merge_bolts(conn7.clear_webs(C_BOLTS, members, sh, axis))
 notes += cnotes
 for (i, end), L_ in CUTS.items():
     if members[i]['pl']: members[i]['pl']['back_' + end] = round(max(members[i]['pl']['back_' + end], L_ * IN), 5)

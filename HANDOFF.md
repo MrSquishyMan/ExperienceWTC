@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.20 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.21, B4's concrete (round 3 of 3) (§7)
+**Last version:** v2.2.21 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.22, the user's review of B4; then B5's architecture / MEP and B3's framing (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -952,6 +952,18 @@ then the framing questions.  **Readings: `docs/readings/b5_framing.md` "Connecti
 - **Checks:** every B4 end has plates and bolts; offline 19 / 19 (no overlaps, no z-fights, nothing floating).  Contact sheets of all
   299 B4 joints and 180 B5 joints (top, below, section) were looked at; B5's 5931 north end sits on the block wall by design (19-A-908).
 
+### 6at. B4 checked again; its core connections physically possible; its concrete (v2.2.21)
+
+- **Strings:** SCA-3 (the core at 1/4") registered and read tile by tile with the built lines over it; every beam string agrees
+  (docs/readings/b4_b5_strings.md, v2.2.21).  Found: SA-4's section X-X pair west of 508, unsized (ASKED, not built).
+- **Connections:** a beam whose line runs past a column to a girder is framed into that girder's web (flanges coped, the detail's own
+  web angles, `BWEB` in conn7.py), never left on a seat short of it: 3936 (both ends), 3950, 3951, 3982, 3954 (into 3934).  Its clip
+  goes on the side away from the column.  `clear_webs()` moves a seat's bolt out of a web framing in beside it.  Check script:
+  every end's connection must touch its column or another member (`/home/claude/work/phys/ends.py` style, documented in RULES 116).
+- **Concrete:** `tools/plans/b4_concrete.py` -> `data/tower_a/b4_concrete.json`: the 15" slab (top El 264'-0"), 47 openings from SCA-3
+  / SCA-4, the 13" slab 2" down in the south core, A-A-10's ramp (6" over 12'-0" in the corridor north of the core).  The slab is cut
+  round what passes through it, read off the built site (`tools/plans/dump_solids.ts`).  docs/readings/b4_concrete.md.
+
 ## 7. Queue — conversation v2.2: Tower A's framing, level by level (then Tower B)
 
 **Order (the user, v2.2):** a level's framing -> its encasements and slab (SCA; concrete in the architectural layer) -> the next level's
@@ -961,7 +973,9 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
 1. ~~B5 concrete~~ done v2.2.13, corrected v2.2.14 – v2.2.16 after the user's reviews (docs/readings/b5_concrete.md).  **ASKED, open:** the part
    plan's slab thickness (2 1/2" built: +9'-0" over +8'-10" steel) and its two pieces on block walls; 5355's line (SA-3's z -95.9 built,
    the "201'-3"" string says -97.67); the step walls' thickness (8"); the iron stairs' widths and make.
-2. **B4 in three rounds (the user, v2.2.17):** ~~1. steel in place~~ v2.2.17 (docs/readings/b4_framing.md); **2. the connections**
+2. **B4 done v2.2.21** (all three rounds; the user to review).  **Order from here (the user's question, v2.2.21; our answer):** each
+   level's architecture and MEP one level behind its structure (after the level above is framed and slabbed): B4 steel + slab ->
+   B5's architecture / MEP -> B3 steel + slab -> B4's architecture / MEP ...  **B4 (history):** ~~1. steel in place~~ v2.2.17 (docs/readings/b4_framing.md); **2. the connections**
    (v2.2.18): Book 6 details 7xx named in each row (701 – 740, 705A, 711A, 713A, 719A, 733A/B, 734A/B, 735A/B; 487A under 3988), the
    kip reactions as standard framed connections (44.2K, 35.3K, 30.0K, 26.5K, 17.4K), 19-AB-912's added angles on 3915 / 3977 / 3988,
    19-A-900 (3990's end supports), type 700's PL 1 bolts (3/4" A325, 1.75 x the studs, 5-AB2-24), the hangers' top bolts (detail 551)
@@ -1185,3 +1199,7 @@ numbers read with care; ask where a beam's type, purpose or elevation is uncerta
   3948"; check every connection B4 and B5 against the books):** B4's connections built from Book 6 (conn7.py, §6as); 704 / 705 / 503
   redrawn from sheets 6-AB1-233 / 232 / 213 at 200 dpi; offset joints share bolts; no bolt in a web; 3915's end on 707's hanger plate.
   All 299 B4 and 180 B5 joints looked at in contact sheets.  Offline 19 / 19.
+- **v2.2.21 (2026-12-15), the user's review of v2.2.20 ("the core areas are ... your weakest link"):** B4's strings read again on SCA-3
+  (all agree; SA-4's section X-X pair found, unsized); the core's beams beside columns framed into their girders' webs (3936, 3950,
+  3951, 3982, 3954 into 3934) instead of seats short of them; every end checked to touch its support; B4's concrete: the 15" slab,
+  47 openings, the 13" slab, A-A-10's ramp.  Offline 19 / 19.
