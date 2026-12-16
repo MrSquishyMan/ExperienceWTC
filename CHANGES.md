@@ -6,6 +6,43 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.2 — 2026-12-13 to 2026-12-15 (rounds v2.2.1 – v2.2.21) — Tower A's framing, B5 and B4
+
+The third conversation. It framed Tower A's B5 and B4 levels from SA-3 / SA-4 (Book 5 rows, Book 6 connections), cast B5's slab and
+casings and B4's slab, and was handed on when its own quality began to slip (the user, v2.2.21: *"You're beginning to taper off ...
+The github was supposed to counteract that problem"*): a conversation this long works from compressed summaries of its earlier
+rounds, so the next one starts fresh from these documents.
+
+### Where it stands at the end
+
+- **B5:** framing from SA-3 (every string read), posts, the NE stair's hangers, connections (tools/plans/connections.py); the slab,
+  the casings, step walls, iron stairs and "STEP UP" steps (b5_concrete.py).  Reviewed by the user through v2.2.16.
+- **B4:** framing from SA-4 (254 members, type-700 PL 1, the core's heavy "(+4)" members = the elevator pit's buffer steel); every
+  string read on SA-4 and again on SCA-3 (all agree); every connection from its Book 6 detail (tools/plans/conn7.py); 704 / 705 /
+  503 drawn from the sheets themselves; the beams beside core columns framed into their girders' webs (v2.2.21); every end checked
+  to touch its support.  Concrete: the 15" slab at El 264'-0", 47 openings, SCA-3's 13" slab, A-A-10's corridor ramp.  **Not yet
+  reviewed by the user.**
+
+### Decisions with the user
+
+- Every member placed from its sheet's dimension strings, beam by beam; never traced from the Revit or the scan (RULES 111).
+- No beam has two strings: one is a column's centre-line string (v2.2.19).  A girder is not framed into a beam that ends on it (112).
+- "3943 connects to 3948": a beam the plan runs past a column to a girder frames into the girder's web (113, 116).
+- B4 has no encasements: the 15" slab only, plus the ramp (v2.2.21).  The ramp: 6" over 12'-0" across the corridor north of the core.
+- Order from here: a level's architecture / MEP one level behind its structure (B5's after B4's slab; B4's after B3's).
+
+### Weak spots to look at first (honest list)
+
+- Book 6's "A" dimensions were read from transcriptions, not from every sheet at full resolution; only 704 (727), 705 (726), 503
+  (707), 605 (715), 803 (721) and 905 (717) were checked against their sheets' plans.  The rest of conn7.py's section choices should
+  be checked sheet by sheet at 200 dpi (pdftoppm -r 200, WTCI-000021-L pp178 - 229).
+- B4's concrete openings: about half scaled off the scans (+-3"); a few boxes along SCA-4's east and west walls left out as uncertain.
+- Unbuilt / ASKED: SA-4 section X-X's two small beams west of 508 (no size); the lobby beyond the ramp (El 264'-6"?); SCA-4's 6" curbs;
+  "(+4)" confirmed by A-A-11 as buffer steel but not by the user; 3916 "284'-0"" (19-AB-912); the NE west hanger's z.
+- The browser QA (qa/run.py) and renders were not run this conversation (a render run timed out at 30 min in this environment).
+
+---
+
 ## v2.1 — 2026-12-11 to 2026-12-13 (rounds v2.1.1 – v2.1.20) — the foundations
 
 The second conversation. It built both towers' foundations from the rock up, then Tower B's PATH side (the east half of its footprint,

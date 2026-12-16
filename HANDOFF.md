@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.2.21 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** v2.2.22, the user's review of B4; then B5's architecture / MEP and B3's framing (§7)
+**Last version:** v2.2.21 (2026-12-15; conversation v2.2 — Tower A's framing, level by level)  ·  **Next:** a new conversation, v2.3: the user's review of B4 (start with CHANGES.md v2.2's "weak spots"), then B5's architecture / MEP and B3's framing (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
