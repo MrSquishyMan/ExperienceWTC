@@ -263,3 +263,8 @@ jsheet2.py`, two views each) and the changed ones at three views (RULES 115).
 - **238A / 238B where the beam runs past the column's corner** (5894 at 803 / 804, its centre line on "96'-8"", 1" past 804's south face):
   6-AB1-45's plan reaches PL Q B = 0'-6 1/2" from the beam's centre line toward the column; the ST5WF27's flange is welded to the face, so
   it is slid along the face to stand on it, its stem under Q (RULES 121).  The other details' angles slide onto their faces the same way.
+
+## v2.4.5: studs (the user: "don't forget B5 studs")
+Book 5 read again for the studs columns: 5-AB1-160 (53xx: 5332 "-"), 161 (5355 - 5359 "-"), 175 (5800 - 5833: none on SA-3), 176 (5834
+- 5866 "-", bracketed), 177 (5867 - 5899 "-"; 5899's "3/4X3" with no count is not SA-3's), 178 (5900 - 5933 "-" but 5921 / 5933, not
+SA-3's), and 1939 (WTCI-16 p64, "-").  SA-3's notes say nothing of studs.  B5 has none to build.

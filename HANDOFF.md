@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.4.4 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel, the user's review fixes, the iron stairs, B5's concrete)  ·  **Next:** v2.4.5 — B6's foundations (§7)
+**Last version:** v2.4.5 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel, the user's review fixes, the iron stairs, B5's concrete, B6's footings)  ·  **Next:** v2.4.6 — B6's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -147,7 +147,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      (8-AB4-8.x, never used; 8-AB4-8.4 = Book 8 FULL p338), openings to well under 1", cut round each solid's own footprint (117).
    - The posts and hangers between B6 and B5; the browser QA; the conversation's handoff.
    **v2.4's rounds (the user, 2026-12-16: "OK" to this order):** v2.4.1 B5 steel (done) -> v2.4.2 the user's two fixes from its review (done)
-   -> v2.4.3 the iron stairs (done) -> v2.4.4 B5 concrete (done) -> **v2.4.5 B6 foundations** -> v2.4.6 B6 concrete -> v2.4.7 posts / hangers,
+   -> v2.4.3 the iron stairs (done) -> v2.4.4 B5 concrete (done) -> v2.4.5 B6 foundations (done) -> **v2.4.6 B6 concrete** -> v2.4.7 posts / hangers,
    QA, handoff.
    **Read for v2.4.4 (not yet built), Book 8 FULL pp335 - 338:** 8-AB4-8.1 A-A (casing standing 1'-0" over a lower slab), B-B (the upper slab's
    edge over a 12" cavity wall, "optional bot. of conc."); 8.2 C-C / D-D (main +13'-6" to wing +12'-6": the casing is the step), E-E (the west
@@ -170,13 +170,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - **The user's notice:** "janky encasements, not matching the concrete plan ... protruding beams after encased, some of it should fully
      wrap columns to make smooth openings": a full review of B5's concrete with v2.3's tools (band_dump, joint sheets with ARCH=1, the
      openings over the scan, RULES 117 / 118).
+   - **v2.4.4's questions, answered (the user, 2026-12-16):** the 6" CMU is the interior face (as built); "all columns are wrapped
+     in CMU - that's architectural" (the architecture pass; the structure keeps only the wraps at the connections); P-P's band at
+     El 253'-0" right; 111H's / 350A's top angles short leg up: fine.  "Don't forget B5 studs": Book 5 read again (5-AB1-160, 161,
+     175 - 178 and 1939's row on WTCI-16 p64): not one of B5's 100 members carries studs (the only stud entries on those pages, 5899,
+     5921, 5933, 5800 - 5833, are not SA-3's): none to build.
    - **The iron stairs (yellow), the user:** (1) the rails enclosed: weld / cover the joints of the rails and their posts; (2) the steps
      even: the top step is cut off at different places on the three stairs.
 3. **The structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
    concrete floor by floor, each 100% before the next: **B3 next (v2.5)** (S-A-5; 20-A-2's post; its connections, studs, concrete) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
    Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
    a type, purpose or elevation is uncertain.
-4. **Then the architecture, B6 to the 9th floor**, floor by floor (held until then: walls, doors, ceilings, lights, railings;
+4. **Then the architecture, B6 to the 9th floor**, floor by floor (held until then: walls, doors, ceilings, lights, railings; every
+   column wrapped in CMU, the user, v2.4.5;
    concrete tied directly to the structure, such as curbs, pads, ramps, is built with the structure, RULES 120).
 5. **Then MEP, B6 to the 9th floor:** mechanical equipment system by system; plumbing lines (FSP, sprinkler, domestic water /
    sanitary); electrical equipment (panels, conduits, transformers, MCCs).  Each its own timeline and process when reached.
@@ -184,11 +190,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ### Open questions (asked, not yet answered)
 
-- **B5 concrete (v2.4.4):** (1) the cavity walls' wythes: built with the 4" CMU on the lower / plenum side and the 6" on the upper (the
-  part plan's walls: 4" inside); which way round?  (2) 8-AB3-2.4 details P / Q draw "Conc. F.P." up the columns (Tower A cores, floor 9
-  and below): v2.4.4 wraps each column only at its connections (detail Q's "2" min. over members and conns"); were the core columns
-  encased their full height at B6 / B5?  (3) P-P's band top: "El 250'-0" or 253'-0", see plan": built at 253'-0" (the NE stair's
-  +11'-0"); (4) 111H's and 350A's top angles turned short leg up (the 5" leg stood 1" out of the slab's top): fine?
+- **Columns 706 / 805:** SA-1, SA-3 and SA-4 all string their centre line "89'-0 1/2"" (x 14.542); columns.json (the user's Revit) has
+  them on 89'-2" (x 14.416), 1 1/2" west.  Move the two columns (and re-seat their connections and footings)?
 
 - **B5:** settled in v2.4 (above); still open: the iron stairs' widths and make (A-A-9's notes illegible).
 - **B4 framing:** settled in v2.3: the NE stair's west hanger on "201'-3""; X-X's beams skipped; Book 5's studs built;
@@ -216,6 +219,16 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.4.5 (2026-12-16): B6's footings checked against SA-1; v2.4.4's answers; B5's studs.**  SA-1 registered on 66 columns
+  (rms 1.4"), every core and interior footing read at 3x with the built outline over it: the 39 core footings' sizes agree with their
+  strings but 607 (SA-1 "7'-4"" x "8'-9"", the Revit 7'-2" wide: widened, `SA1_SIZE` in foundations.py); each centred on its column
+  (the drawn columns and footings move together where the scan sits off); the columns on their strings to the inch (501 "169'-4"",
+  502 "149'-3"", 503 "128'-3"", 601 "169'-8"" / "129'-5 1/2"", 703 "117'-6 1/2"" ...), except 706 and 805's "89'-0 1/2"" (1 1/2" east;
+  also on SA-3 / SA-4: asked); 908 8'-0" x 8'-0" (its drawn outline is not to scale; 608's "9'-8"" the same).  The interior footings
+  (500 / 509 / 1000 / 1009 2'-11" x 3'-2", 1100 / 1109 / 1200 / 1209 3'-4" x 3'-6") agree; 1101 - 1108, 1201 - 1208 3'-6" wide, their
+  depth unreadable at the scan's resolution (the Revit's 3'-8" kept).  The user's answers to v2.4.4 recorded (§7); B5's studs: none in
+  Book 5 for any of its 100 members.
 
 - **v2.4.4 (2026-12-16): B5's concrete, the full review (the user: "janky encasements, not matching the concrete plan ... some of it
   should fully wrap columns to make smooth openings").**  Read this round: Book 8 8-AB3-2.1 – 2.4 ("Concrete fireproofing", pp205 – 208:

@@ -175,7 +175,8 @@ PARTWALL_BOT = 242.0
 HH_Z0, HH_Z2 = s_(97, 1), s_(97, 1) + 17.5 * IN
 HH_Z1 = COLBOX['803'][3]
 # the step walls (below): 12" cavity walls (8-AB4-8.1 B-B "12" cavity wall, see Archt. Dwgs."; the user, v2.4: "4" CMU, 2" rigid insul,
-# 6" CMU"), the 4" wythe on the lower (plenum) side, the 6" on the upper (ASSUMED: asked); layers from the lower side's face
+# 6" CMU"), the 4" wythe on the lower (plenum) side, the 6" on the upper (the user, v2.4.5: "the 6" CMU is typically the interior
+# face"); layers from the lower side's face
 WALL_T = 12 * IN
 CAV = (4 * IN, 6 * IN, 12 * IN)
 LAYERS = ((0, 4 * IN, 'cmu4'), (4 * IN, 6 * IN, 'insul'), (6 * IN, 12 * IN, 'cmu6'))

@@ -57,7 +57,8 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
   for (const b of D.boxes ?? []) box(w, b.x0, b.bot, b.z0, b.x1, b.top, b.z1, b.mat, b.src, `arch:${lv}:${b.tag}`);
   // the step walls between the upper and lower slabs (the user, v2.2.13 review): 8" block on the beam line, from the lower slab's top to
   // the upper's underside, less the casings in that height (ASSUMED 8": A-A-9 draws them heavy, no size)
-  // v2.4.4: 12" cavity walls (8-AB4-8.1 B-B; the user: "4" CMU, 2" rigid insul, 6" CMU"), the 4" wythe on the lower / inner side (ASSUMED)
+  // v2.4.4: 12" cavity walls (8-AB4-8.1 B-B; the user: "4" CMU, 2" rigid insul, 6" CMU"), the 6" wythe the interior face (the user, v2.4.5:
+  // "the 6" CMU is typically the interior face"): the upper (occupied) side of a step wall, the outside of the part plan's plenum walls
   const LAY = { cmu4: ['cmu', '4" CMU wythe'], insul: ['rigid_insul', '2" rigid insulation'], cmu6: ['cmu', '6" CMU wythe'] } as const;
   for (const k of D.walls ?? []) {
     const [mat, what] = LAY[k.layer ?? 'cmu6'];

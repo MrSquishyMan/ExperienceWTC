@@ -337,6 +337,11 @@ PP = dict(pier=14 / 12, plate=10 / 12, plate_t=1 / 12, grout=2 / 12, top=242.0 +
 PP2 = dict(x=-16.5001, z=40.375, plate_t=0.75 / 12, top=round(242.0 + 2 / 12 + 0.75 / 12, 4), bolt_off=3.5 / 12, src='20-A-2')
 PP73 = [dict(x=round(103.583 - (199 + 4 / 12), 4), z=z, pier=2.0, plate_t=0.5 / 12, top=round(242.0 + 2.5 / 12, 4), src='20-A-73') for z in (-10.0, 0.0, 10.0, 20.0, 30.0)]
 
+# v2.4.5 (B6 checked again): every core and interior footing read off SA-1 at 3x against the Revit tracing: the 39 core footings' sizes
+# agree with their strings but 607 ("7'-4"" wide, the Revit 7'-2"), each centred on its column, the columns on their strings
+# (501 "169'-4"", 502 "149'-3"" ... to the inch; 706 / 805's "89'-0 1/2"" is 1 1/2" east of their columns: asked).  (x, z) sizes, ft.
+SA1_SIZE = {'607': (7 + 4 / 12, 8 + 9 / 12)}
+
 def main():
     # every column, with its position (columns.json)
     pos = {}
@@ -352,7 +357,8 @@ def main():
         d = ((pos[best][0] - f['x']) ** 2 + (pos[best][1] - f['z']) ** 2) ** 0.5
         if d > 6: raise SystemExit(f'footing at {f["x"]:.1f}, {f["z"]:.1f}: no column within 6 ft ({best} {d:.1f})')
         if best in feet: raise SystemExit(f'two footings for {best}')
-        feet[best] = dict(x0=f['x'] - f['sx'] / 2, z0=f['z'] - f['sz'] / 2, x1=f['x'] + f['sx'] / 2, z1=f['z'] + f['sz'] / 2, top=round(f['top'] * 12) / 12)   # SA-1 gives El to 0.01: the whole inch it means
+        sx, sz = SA1_SIZE.get(best, (f['sx'], f['sz']))
+        feet[best] = dict(x0=f['x'] - sx / 2, z0=f['z'] - sz / 2, x1=f['x'] + sx / 2, z1=f['z'] + sz / 2, top=round(f['top'] * 12) / 12)   # SA-1 gives El to 0.01: the whole inch it means
     missing = [c for c, v in pos.items() if v[2] != 'perimeter' and c not in feet]
     if missing: raise SystemExit('no footing for ' + ', '.join(missing))
     joined = {c: g for g in JOINED for c in g}

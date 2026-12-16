@@ -313,3 +313,21 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   round the SE corner (the vestibule, "VEST El 245.0").
 - **Grillage 801 (SA-152 schedule):** E = 24I90 against H 3'-11 3/4" with T 7 3/4" (H - T = 3'-4" = 20 + 20) and the lower bolts /
   spacers 6'-9 1/2" / 0'-9 3/16" (708's, 20I85): read as 20I85.
+
+## v2.4.5: the footings against SA-1's strings
+SA-1 registered on 66 columns (register_auto.py, fit [12.4468, 2211.62, 12.4538, 1620.49], rms 1.4 px = 1.4"); each footing read at 3x
+with the built (Revit) outline drawn over it.  **Core (39):** sizes as their strings — 501 / 508 / 1001 / 1008 12'-2" x 16'-3", 502
+10'-10" x 13'-4", 503 10'-6" x 12'-11", 504 8'-4" x 10'-8", 505 8'-8" x 11'-7", 506 / 507 10'-7" x 13'-2", 601 7'-9" x 10'-4", 602
+7'-4" x 8'-8", 603 7'-0" x 8'-8", 604 6'-8" x 7'-10", 605 6'-6" x 8'-5", 606 7'-2" x 8'-10", **607 7'-4" x 8'-9" (the Revit 7'-2":
+corrected)**, 608 8'-0" x 9'-8", 701 8'-3" x 10'-0", 702 / 707 / 802 / 806 8'-3" x 9'-6", 703 6'-6" x 7'-10", 704 4'-10" x 4'-8", 705
+x 5'-7", 706 7'-1" x 8'-2", 708 8'-2" x 10'-4", 801 8'-2" x 10'-5", 803 6'-9" x 8'-3", 804 5'-9" x 6'-9", 805 6'-8" x 8'-1", 807 8'-3" x
+10'-2", 901 8'-0", 902 7'-3" x 8'-10", 903 7'-2", 904 5'-10" x 7'-8", 905 7'-0" x 7'-8", 906 7'-1" x 8'-8", 907 7'-6" x 9'-2", 908
+8'-0" x 8'-0", 1002 10'-7" x 13'-2", 1003 10'-11" x 14'-1".  Each centred on its column (no offset strings); the column strings to
+the inch: 501 169'-4", 502 149'-3", 503 128'-3", 504 108'-2", 505 99'-2", 506 78'-10", 507 57'-11", 508 37'-10", 601 / 901 169'-8",
+602 / 902 149'-9", 603 128'-9", 604 / 904 107'-10", 605 / 905 99'-4", 606 78'-5", 607 57'-5", 608 / 908 37'-6", 701 169'-7 1/2", 702
+143'-11", 703 117'-6 1/2", 705 99'-2", 707 63'-3", 708 37'-6 1/2", 803 117'-7", 906 79'-5", 907 58'-5", 1002 149'-3", 1003 128'-4";
+rows 144'-1 1/2" / 63'-0 1/2" (grillage centre lines), 129'-5 1/2", 108'-4", 108'-6", 108'-8", 107'-3", 98'-0 1/2", 77'-8 1/2".
+**706 and 805: "89'-0 1/2"" (x 14.542), the built columns on 89'-2" (x 14.416)** — also on SA-3 / SA-4 (b5_strings_log): asked.
+The drawn outlines are not to scale (608 drawn about 10'-4" deep for its "9'-8""; 908 drawn 10' for its "8'-0""): strings only.
+**Interior:** 500 / 509 / 1000 / 1009 2'-11" x 3'-2", 1100 / 1109 / 1200 / 1209 3'-4" x 3'-6", 1101 - 1108 / 1201 - 1208 3'-6" wide
+(their other dimension unreadable at the scan's resolution: the Revit's 3'-8" kept).
