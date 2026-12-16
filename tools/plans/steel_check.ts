@@ -10,7 +10,7 @@ type V3 = [number, number, number];
 const RX = new RegExp(process.env.RX ?? ':b4:');
 const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:b5:/, /^(str:b5:|col:)/, 'the B5 framing cast in its slab and casings: top flanges 1/2" into the slab, the steel inside its casings, the connections, posts\' caps, hangers and 20-A-2\'s post through the slab (SCA-2, 8-AB4-8, v2.2.13)'],
-  [/^arch:b4:/, /^(str:b4:|str:b5:|col:)/, 'the B4 framing\'s connections and the heavy core members (+4) set up into its 15" slab; the slab cast tight to the columns (SCA-4 / SCA-3, v2.2.21)'],
+  [/^arch:b4:/, /^(str:b4:|str:b5:|col:|brace:|strut:corner:)/, 'the B4 framing\'s connections and the heavy core members (+4) set up into its 15" slab, their bottom flanges in the H-H down-stands; the slab cast tight to the columns and through the perimeter braces and corner channels, the band over the wall (8-AB4-10.1 A-A) round the braces\' plates (SCA-4 / SCA-3, v2.2.21, v2.3.2)'],
   [/^arch:b5:stair:rod/, /^arch:b5:stair:bar/, 'the grating\'s cross rods pressed into its bearing bars (v2.2.15)'],
   [/^arch:b5:stair:(post|rail)/, /^arch:b5:stair:(post|rail)/, 'the handrails welded into their posts (v2.2.15)'],
   [/^arch:b5:stair:anchor/, /^(arch:b5:|str:b5:)/, 'the stairs\' anchor bolts set in the slab and the wall (v2.2.15)'],

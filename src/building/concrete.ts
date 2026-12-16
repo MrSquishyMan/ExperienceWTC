@@ -27,7 +27,9 @@ interface Stair { name: string; x0: number; x1: number; z0: number; z1: number; 
 interface Step { name: string; x0: number; x1: number; z0: number; z1: number; bot: number; top: number }
 interface Collar { x: number; z: number; what: string; od: number; heights: [number, number][] }
 interface Ramp { x0: number; x1: number; z_low: number; z_high: number; bot: number; rise: number; src: string }
-interface Data { level: string; source: string; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
+interface Poly { pts: [number, number][]; bot: number; top: number; tag: string; src: string }
+interface Box { x0: number; x1: number; z0: number; z1: number; bot: number; top: number; tag: string; mat: string; src: string }
+interface Data { level: string; source: string; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
 const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
@@ -48,6 +50,11 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
       : level === 'B4' ? `${D.source}: slab 15", top El 264'-0", on the beams' tops (SA-4 note 1, RULES 62)` : s.part
       ? `SCA-2 part plan: slab El (+9'-0") over the +8'-10" part framing by 803 (the user, v2.2.13 review), ${(s.t * 12).toFixed(1)}" (its underside 1/2" under the steel, RULES 62; the sheet's 4 1/2": ASKED)`
       : `${D.source}: slab ${(s.t * 12).toFixed(1)}", top El ${s.top.toFixed(3)} (${ft(s.top)})`, `arch:${lv}:slab`);
+  // v2.3.2, B4: the slab inside the corner channels (polygons on the chamfer), the band's underside over the perimeter wall (8-AB4-10.1
+  // A-A), H-H's down-stands under the (+4) members, the plenums' curbs (G-G) and the corridor's north end at El 264'-6" (each its source)
+  for (const p of D.polys ?? [])
+    polyPlate(w, [0, (yOf(p.bot) + yOf(p.top)) / 2, 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: 'slab', src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });
+  for (const b of D.boxes ?? []) box(w, b.x0, b.bot, b.z0, b.x1, b.top, b.z1, b.mat, b.src, `arch:${lv}:${b.tag}`);
   // the step walls between the upper and lower slabs (the user, v2.2.13 review): 8" block on the beam line, from the lower slab's top to
   // the upper's underside, less the casings in that height (ASSUMED 8": A-A-9 draws them heavy, no size)
   for (const k of D.walls ?? [])
@@ -96,5 +103,5 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
     }
   }
   const lv2 = new Map<string, number>(); for (const b of D.bays) if (!b.opening) lv2.set(ft(b.top), (lv2.get(ft(b.top)) ?? 0) + 1);
-  return { notes: [`${level} concrete: ${(D.walls ?? []).length} step-wall pieces, ${(D.stairs ?? []).length} iron stairs, ${(D.steps ?? []).length} steps, ${D.slabs.length} slab pieces (bays by top: ${[...lv2].map(([k, n]) => `${k} ${n}`).join(', ')}), ${D.bays.filter(b => b.opening).length} openings, ${D.casings.length} casing pieces, ${clips} soffit clips`] };
+  return { notes: [`${level} concrete: ${(D.walls ?? []).length} step-wall pieces, ${(D.stairs ?? []).length} iron stairs, ${(D.steps ?? []).length} steps, ${D.slabs.length} slab pieces, ${(D.polys ?? []).length} corner pieces, ${(D.boxes ?? []).length} band / down-stand / curb / topping pieces (bays by top: ${[...lv2].map(([k, n]) => `${k} ${n}`).join(', ')}), ${D.bays.filter(b => b.opening).length} openings, ${D.casings.length} casing pieces, ${clips} soffit clips`] };
 }

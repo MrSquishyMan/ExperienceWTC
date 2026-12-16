@@ -43,8 +43,8 @@ Book 6 "Ref. centre line of column" vs the plans' "6"" gaps: A governs (it is th
 - 8-AB4-10.1 .. 10.3, 10.6 (sections A - F, M, cut across the exterior wall on SCA-4): the slab runs across the wall to 1'-9" outside
   the exterior column reference line, with a down-stand band 1'-1 1/2" each side of the line round the perimeter steel (#4 @ 11
   stirrups); B-B / D-D: openings beside the wall ("width of opening varies, see plan"); C-C / E-E: the bottom bars hooked at the
-  tower's face; M-M: the elevator lobby on the outside of the wall 6" up (El 264'-6", "see JK dwg").  Built: slab stops at the braces'
-  inner face (102.333).
+  tower's face; M-M: the elevator lobby on the outside of the wall 6" up (El 264'-6", "see JK dwg").  Built until v2.3.2: slab stopped at
+  the braces' inner face (102.333).
 - 10.4: G-G slab edge at an opening with a curb "where shown in plan"; J-J a 15" concrete strip on a beam at openings; **H-H the beam
   through the slab** (the (+4) members, marked H on SCA-3): top flange above the slab, the bottom flange encased in a down-stand.
 - 10.9 (8-5-69): S-S / T-T / U-U / V-V, beams fully encased under the slab, two with pockets "see Arch. Dwgs" - not found on SCA-3 rev 1 /
@@ -67,3 +67,28 @@ Book 6 "Ref. centre line of column" vs the plans' "6"" gaps: A governs (it is th
   reading of where 3984 meets the box; left for v2.3.3.
 - 715 at 605: the sheet's plan reads as 3929 framing into 3936's web, SA-4 as 3936 stopping on 3929 (as built, the user's v2.2.21 rule).
   Left as built; listed for the user.
+
+## Settled in v2.3.2 (built: the concrete, `tools/plans/b4_concrete.py`)
+
+- **The band over the wall** (10.1 A-A, B-B): the slab runs on over the wall to 1'-9" outside the reference line (|x|, |z| = 105.333)
+  between the corner columns, cast through the braces' plates (the braces stay in it, as poured) and tight round the columns.  Under it,
+  between the F strut's face plates (inner faces 102.45875 / 104.70825), the concrete from the stems' top (El 262'-1 3/8") up, and over
+  the plates' tops (El 262'-7", 2" under the slab) from outer face to outer face.  A-A draws the plates' tops at the slab's underside: the
+  2" between is the strut as built (its own sheet), filled.  B-B: an opening's outer edge 1'-7" from the line (102.0).
+- **The corners**: the slab fills inside each corner channel (its back on the chamfer between 101's and 459's inner corners); the
+  channel's top flange, 1" up into the slab, cast in.  **Not built, asked:** whether the 1'-9" band goes on round the chamfer outside the
+  channel (no sheet we have draws the corner's outer edge).
+- **H-H** at all eight (+4) members (3915, 3916, 3922, 3977, 3981, 3984, 3985, 3988; "H" at each on SCA-3): the bottom flange encased
+  2" round (ASSUMED: 8-AB4-8.1 / 8.2's casing rule; H-H draws no figure), the down-stand stopping on the crossing member's.  The slab
+  stays round the web, the top flange 4" over the floor.
+- **G-G curbs**: SCA-4's "6" Curb El +0'-8"" notes point at both A/C plenums (north and west edges read; the curb's two lines 6" apart
+  drawn on all four sides): a 6" curb, top 8" over the floor, round each plenum, cast tight to the columns it meets.  No other curb
+  is noted on SCA-3 / SCA-4.
+- **The corridor's north end and the lobby at El 264'-6"** (the user; M-M): a 6" topping (ASSUMED: M-M shows only the step) on the
+  ramp's lines, from its top to the slab's edge, round column 130.  M-M's mark itself was not found on SCA-4.
+- **J-J**: the strips between openings (1003 / 1004's 8" strip) are the slab, full depth.
+- **The openings, read again**: every wall opening from its string (inner edge) and B-B (outer edge 102.0); three shafts that had been
+  left out (east of 501, 502 and 1001, SCA-3: "164'-8"", "144'-1"", "146'-2""); the plenums from "194'-2"" and their curb lines; the
+  small ones at 805, 1003 / 1004, 1005 and 508 measured off the columns drawn beside them (SCA-3 sits 3" - 6" off the fit locally, so
+  each is read relative to its column, not to the fit).  Checked by overlaying the built openings on both scans.
+- **Moved to v2.3.3 (steel)**: SA-4 Z-Z's headed anchors on the (+4) webs and Book 5's studs (both inside the slab).
