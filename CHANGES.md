@@ -45,6 +45,8 @@ again to well under an inch.
 - Tolerance: "3" is far too much. even 1" is too much": every edge from its string or measured as close as possible.
 - The ramp and the corridor's end are at El 264'-6"; the elevator lobby beyond the wall is subgrade, not the Tower A contract: skipped.
 - The band over the wall goes on round the corners, its edges meeting square.  Positions follow the newest plan's ordinate strings.
+- **The order of work (v2.3.5):** each discipline up a band of floors before the next: structure B6 -> 9th floor (columns done; framing
+  and concrete floor by floor), then architecture, then MEP (mechanical system by system; plumbing lines; electrical equipment).
 
 ### Handed on (HANDOFF §7)
 
@@ -62,7 +64,7 @@ Checks: the offline suite (19) on every round; the browser QA on v2.3.4, all 42 
 to wait for here).
 
 Rounds: v2.3.1 connections sheet by sheet · v2.3.2 concrete from Book 8 · v2.3.3 corners square, lobby dropped · v2.3.4 715 at 605,
-Z-Z anchors, 5355 on its string, browser QA, handoff.
+Z-Z anchors, 5355 on its string, browser QA, handoff · v2.3.5 the order of work.
 
 ---
 

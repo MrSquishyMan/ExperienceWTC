@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.3.4 (2026-12-16; conversation v2.3 — B4 checked again: framing, connections, concrete; handed off)  ·  **Next:** v2.4 — MEP for B5 / B6, after the three B4 items left from v2.3 (§7)
+**Last version:** v2.3.4 (2026-12-16; conversation v2.3 — B4 checked again: framing, connections, concrete; handed off)  ·  **Next:** v2.4 — structure on up: B4's last items, then B3's framing and concrete (§7; the order: PROCESS §1)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -140,16 +140,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      corner by 1006's W plate); place them against the model's 3984 end and the row's seat, look at the joint, then build.
    - **SA-4 section X-X's two beams by 508** (x 61.917 / 63.583): find a similar detail in Book 6's 6-AB2 sheets (WTCI-000022-L) for
      their size; build them and the L 5 x 3 x 3/8 between their top flanges.
-   - **Book 5's studs** on the type 700 plates (11,292 on 232 beams, inside the slab): asked whether to build them (and their
-     arrangement: the typical stud detail is not read yet).
+   - **Book 5's studs** on the type 700 plates (11,292 on 232 beams, inside the slab; ~22,600 solids, ~630k triangles, about a
+     third more solids on the site, seen only with the architectural layer off): Claude's advice, v2.3.5: not built until the
+     renderer instances repeated parts (their counts stay in each beam's data); the user has not decided.
    - The user's review of B4 (connections, concrete) from the v2.3 builds.
-2. **v2.4 — MEP for B5 / B6.**
-3. **Then:** B3's framing (S-A-5; 20-A-2's post) and slab, B4's architecture / MEP, B2, B1, Floor 1, Floors 2 – 9; then Tower B.
-   **Order (the user, v2.2):** a level's framing -> its encasements and slab -> the next level's framing -> its concrete ...; a level's
-   architecture and MEP one level behind its structure (v2.2.21).  Every beam's shape from Book 5 and the 1966 Manual; every member
-   placed from its sheet's dimension strings (RULES 111); ask where a type, purpose or elevation is uncertain.
-   **Held with the architecture** (the user, v2.3): walls, doors, ceilings, lights, railings.  Concrete tied directly to the structure
-   (curbs, pads, ramps) is built with the structure.
+2. **The structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
+   concrete floor by floor, each 100% before the next: B3 (S-A-5; 20-A-2's post) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
+   Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
+   a type, purpose or elevation is uncertain.
+3. **Then the architecture, B6 to the 9th floor**, floor by floor (held until then: walls, doors, ceilings, lights, railings;
+   concrete tied directly to the structure, such as curbs, pads, ramps, is built with the structure, RULES 120).
+4. **Then MEP, B6 to the 9th floor:** mechanical equipment system by system; plumbing lines (FSP, sprinkler, domestic water /
+   sanitary); electrical equipment (panels, conduits, transformers, MCCs).  Each its own timeline and process when reached.
+5. **Then the next band** in the same order; Tower B after.
 
 ### Open questions (asked, not yet answered)
 
@@ -181,6 +184,9 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.3.5 (2026-12-16): the order of work (the user).**  Each discipline is carried up a band of floors before the next: structure
+  B6 -> 9th floor, then architecture, then MEP (PROCESS §1, §7 here).  No change to the model.
 
 - **v2.3.4 (2026-12-16): 715 at 605, Z-Z anchors, 5355 on its string; the conversation's handoff.**  715 read again in all its views:
   3936 into 3929's web as built (v2.3.1 had reported it backwards); 3929's own seat and top clip at 605 (section b-b) and 3936's seat

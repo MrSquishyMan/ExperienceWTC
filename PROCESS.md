@@ -24,13 +24,26 @@ The model is built **from the lowest level upward**, starting at **B6 (Sub-Level
 
 (The 7th floor is listed in both zones. The user, v2.0.2: **the 7th & 8th floor mechanical level is mechanically separate from the lower zone, but architecturally and by elevator system it is part of the base of the building**: it is built with Sub-thru-7, and its mechanical systems are worked with Zone I.)
 
+**By discipline across a band of floors (the user, 2026-12-16; this replaces "a level's architecture and MEP one level behind its
+structure", v2.2.21).**  The disciplines are deep enough that switching between them is as costly as moving up a level, so each
+discipline is carried up a whole band of floors before the next starts.  The first band is **B6 to the 9th floor**:
+
+1. **Structural to the 9th floor:** the perimeter and core columns are built to that height; framing and concrete follow, floor by
+   floor (B4 -> B3 -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9), each floor 100% before the next.
+2. **Architectural to the 9th floor:** floor by floor, the same process as the structure.
+3. **MEP to the 9th floor:** mechanical equipment system by system; plumbing lines (FSP, sprinkler, domestic water / sanitary);
+   electrical equipment (panels, conduits, transformers, MCCs ...).  Each gets its own timeline and process when it is reached.
+
+Within a discipline the rules above hold (one floor at a time, the user's approval before moving up).  Each later band repeats the order.
+
 Floor elevations always come from the floor table (B6 El. 242, B5 253, B4 264, B3 274, B2 284, B1 294, concourse 310 …), never from an assumed module.
 
 Sub-level naming: **B2 = Sub-Level 1 (El. 284) … B6 = Sub-Level 5 (El. 242)**; B1 (El. 294) is the service level.
 
-## 2. Discipline order (on each floor)
+## 2. Discipline order
 
-Each floor is built in this order. A discipline starts on a floor only after the one before it is finished on that floor.
+The disciplines come in this order, each carried up the band before the next (§1).  A discipline starts on a floor only after the
+one before it is finished on that floor.
 
 1. **Structural** — *Framing, Concrete and Foundations* (the user, v2.0.2): foundations, dirtwork / excavation and rock, concrete (footings, slabs, walls, slurry / foundation walls, piers), structural steel (columns, grillages, beams, bracing).
 2. **Architectural & Elevator** — walls, doors, additional concrete pads (housekeeping pads), MEP fixtures and rough-ins *as objects only* (no control or function yet), stairs, louvers / windows, railings, elevators (hoistways, pits, entrances, cars), finishes, etc.
@@ -72,6 +85,6 @@ changed or corrected, what was decided with the user, what is handed on, the ope
 ## 4. What this process is meant to prevent
 
 Confusion, repeated / duplicate work, and cycles of corrections. In practice:
-- Nothing is built on a floor above an unfinished one; nothing in a later discipline is built over an unfinished earlier one.
+- Nothing is built on a floor above one unfinished in the same discipline; nothing in a later discipline is built over an unfinished earlier one.
 - References for a floor are gathered and questions answered **before** building, not discovered mid-way.
 - A thing built once (a stair, a door, an elevator entrance) is built by its shared generator and reused on every floor above (RULES 2, 4).
