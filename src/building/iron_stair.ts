@@ -5,9 +5,13 @@
 //   treads     bar grating 1" x 3/16" bearing bars at 1 3/16" (running across, between 1/4" end carrier plates on the stringers' webs),
 //              cross rods every 4" set 1/16" under the bars' tops, a 1 1/4" x 1 1/4" x 3/16" nosing angle at the front
 //   handrails  1 1/2" std pipe both sides: a post at each end on the stringer's top flange (its foot cut to the flange's slope), a top
-//              rail 2'-10" and a mid rail 1'-5" over the nosings, welded to the posts
+//              rail 2'-10" over the nosings turned into the posts by mitred, welded corners (no open pipe end: v2.4.3, the user: "the rails
+//              need to be enclosed, properly weld / cover the joints"), a mid rail 1'-5" over the nosings welded into the posts
+//   treads     v2.4.3 (the user: "the steps need to be even"): every tread the full going, the top one too (v2.2.15 cut the top tread short
+//              of the top clip angles, by a different amount on each stair)
 //   at the foot  a clip angle L3 x 3 x 1/4 x 0'-4" inside each stringer, one 3/4" bolt through the web, one 3/4" anchor into the slab
-//   at the top   a clip angle L3 x 3 x 1/4 x 0'-6" inside each stringer against the wall's face, one 3/4" bolt, one 3/4" anchor
+//   at the top   a clip angle L3 x 3 x 1/4 x 0'-4" on the outside of each stringer's web, between its flanges, its other leg on the wall's
+//              face; one 3/4" bolt, one 3/4" anchor (v2.4.3: moved off the treads' side so the top tread runs to the wall)
 // all painted safety yellow.
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
@@ -90,9 +94,9 @@ export function buildIronStair(w: World, k: IronStair, lv: string): number {
   }
   const webIn0 = W0 + (C8.bf), webIn1 = W1 - (C8.bf);              // the webs' inner faces
   // ---- treads: bar grating between carrier plates, a nosing angle at the front
-  const TD = Math.min(9.75 * IN, Math.max(6 * IN, g + IN)), CAR = 0.25 * IN, BAR_T = 3 / 16 * IN, BAR_D = IN, PITCH = 1.1875 * IN, NOS = 1.25 * IN;
+  const TD = g, CAR = 0.25 * IN, BAR_T = 3 / 16 * IN, BAR_D = IN, PITCH = 1.1875 * IN, NOS = 1.25 * IN;
   for (let i = 1; i < nR; i++) {
-    const sF = i * g, y = k.bot + i * r, sB = Math.min(sF + TD, L - 3.25 * IN);
+    const sF = i * g, y = k.bot + i * r, sB = sF + TD;               // every tread the same: the going, front to the next riser's line
     box(sF, sB, webIn0, webIn0 + CAR, y - 1.5 * IN, y, 'carrier plate 1/4" x 1 1/2"');
     box(sF, sB, webIn1 - CAR, webIn1, y - 1.5 * IN, y, 'carrier plate 1/4" x 1 1/2"');
     const t0 = webIn0 + CAR, t1 = webIn1 - CAR;
@@ -114,12 +118,13 @@ export function buildIronStair(w: World, k: IronStair, lv: string): number {
     const sm = (sf + sf1) / 2;
     bolt(P(sm, wi + inn * LT, k.bot + 1.75 * IN), mul(cw, -inn), e, LT + C8.tw, 'bolt 3/4" A325, clip angle to the stringer');
     bolt(P(sm, wi + inn * (LEG * 0.6), k.bot + LT), [0, -1, 0], e, LT + 4 * IN, 'anchor 3/4" into the slab');
-    // top: one leg against the web, one against the wall's face
-    const yc = k.top - 4 * IN;
-    box(L - LEG, L - LT, tl0, tl1, yc - 3 * IN, yc + 3 * IN, 'clip angle L3 x 3 x 1/4 x 0\'-6" at the top');
-    box(L - LT, L, tA, tB, yc - 3 * IN, yc + 3 * IN, 'clip angle L3 x 3 x 1/4 x 0\'-6" at the top');
-    bolt(P(L - 1.5 * IN, wi + inn * LT, yc), mul(cw, -inn), [0, 1, 0], LT + C8.tw, 'bolt 3/4" A325, clip angle to the stringer');
-    bolt(P(L - LT, wi + inn * (LEG * 0.6), yc), e, [0, 1, 0], LT + 4 * IN, 'anchor 3/4" into the wall');
+    // top: on the outside of the web, between the flanges: one leg against the web, one against the wall's face (out past the toes)
+    const yc = k.top - 4.5 * IN, out = side, wo = (side < 0 ? W0 : W1) + inn * (C8.bf - C8.tw);    // the web's outer face
+    const oA = Math.min(wo, wo + out * LEG), oB = Math.max(wo, wo + out * LEG), ol0 = Math.min(wo, wo + out * LT), ol1 = Math.max(wo, wo + out * LT);
+    box(L - 2 * IN, L - LT, ol0, ol1, yc - 2 * IN, yc + 2 * IN, 'clip angle L3 x 3 x 1/4 x 0\'-4" at the top');
+    box(L - LT, L, oA, oB, yc - 2 * IN, yc + 2 * IN, 'clip angle L3 x 3 x 1/4 x 0\'-4" at the top');
+    bolt(P(L - 1.0 * IN, wo + out * LT, yc), mul(cw, out * -1), [0, 1, 0], LT + C8.tw, 'bolt 3/4" A325, clip angle to the stringer');
+    bolt(P(L - LT, wo + out * (LEG * 0.6 + C8.tw), yc), e, [0, 1, 0], LT + 4 * IN, 'anchor 3/4" into the wall');
   }
   // ---- handrails: posts on the top flanges, top and mid rails
   const RO = 1.9 / 2 * IN, RT = 0.145 * IN, TOPR = 34 * IN, MIDR = 17 * IN;
@@ -127,12 +132,16 @@ export function buildIronStair(w: World, k: IronStair, lv: string): number {
   for (const side of [-1, 1]) {
     const edge = side < 0 ? W0 : W1, inn = -side, tp = edge + inn * (C8.bf / 2);
     const flTop = (s: number) => yTopEdge(s);                     // the top flange's top at run s
-    for (const s of sP) {
-      // the foot on the flange's slope: keep y >= flTop along the run
-      const foot: [V3, number] = [add([0, -1, 0], mul(e, tn)), -yOf(flTop(0)) + tn * dot(e, P(0, 0, 0))];
-      pipeAlong(w, P(s, tp, flTop(s) - 0.5), P(s, tp, nose(s) + TOPR), RO, RT, [foot], tg('post'), src('handrail post, 1 1/2" std pipe'));
-    }
-    for (const hR of [TOPR, MIDR]) pipeAlong(w, P(sP[0], tp, nose(sP[0]) + hR), P(sP[1], tp, nose(sP[1]) + hR), RO, RT, [], tg('rail'), src(`handrail, 1 1/2" std pipe, ${hR === TOPR ? 'top' : 'mid'} rail`));
+    // the top rail meets each post in a mitred corner (the cut plane bisecting the bend; both pipes trimmed on it, welded all round)
+    const J0 = P(sP[0], tp, nose(sP[0]) + TOPR), J1 = P(sP[1], tp, nose(sP[1]) + TOPR);
+    const dR = norm([J1[0] - J0[0], J1[1] - J0[1], J1[2] - J0[2]]), UP: V3 = [0, 1, 0];
+    const n0 = norm(add(UP, dR)), n1 = norm(add(dR, mul(UP, -1)));           // incoming + outgoing at each corner
+    const ext = 3 * RO;
+    const foot: [V3, number] = [add([0, -1, 0], mul(e, tn)), -yOf(flTop(0)) + tn * dot(e, P(0, 0, 0))];
+    pipeAlong(w, P(sP[0], tp, flTop(sP[0]) - 0.5), add(J0, mul(UP, ext)), RO, RT, [foot, [n0, dot(n0, J0)]], tg('post'), src('handrail post, 1 1/2" std pipe, mitred into the top rail'));
+    pipeAlong(w, P(sP[1], tp, flTop(sP[1]) - 0.5), add(J1, mul(UP, ext)), RO, RT, [foot, [mul(n1, -1), -dot(n1, J1)]], tg('post'), src('handrail post, 1 1/2" std pipe, mitred into the top rail'));
+    pipeAlong(w, add(J0, mul(dR, -ext)), add(J1, mul(dR, ext)), RO, RT, [[mul(n0, -1), -dot(n0, J0)], [n1, dot(n1, J1)]], tg('rail'), src('handrail, 1 1/2" std pipe, top rail, mitred into the posts'));
+    pipeAlong(w, P(sP[0], tp, nose(sP[0]) + MIDR), P(sP[1], tp, nose(sP[1]) + MIDR), RO, RT, [], tg('rail'), src('handrail, 1 1/2" std pipe, mid rail, welded into the posts'));
   }
   solids = w.solids.length - solids;
   return solids;

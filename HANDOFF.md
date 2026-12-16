@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.4.2 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel and the user's two review fixes)  ·  **Next:** v2.4.3 — B5's concrete and the iron stairs (§7)
+**Last version:** v2.4.3 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel, the user's review fixes, the iron stairs)  ·  **Next:** v2.4.4 — B5's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -147,7 +147,16 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      (8-AB4-8.x, never used; 8-AB4-8.4 = Book 8 FULL p338), openings to well under 1", cut round each solid's own footprint (117).
    - The posts and hangers between B6 and B5; the browser QA; the conversation's handoff.
    **v2.4's rounds (the user, 2026-12-16: "OK" to this order):** v2.4.1 B5 steel (done) -> v2.4.2 the user's two fixes from its review (done)
-   -> **v2.4.3 B5 concrete** -> v2.4.4 B6 foundations -> v2.4.5 B6 concrete -> v2.4.6 posts / hangers, QA, handoff.
+   -> v2.4.3 the iron stairs (done) -> **v2.4.4 B5 concrete** -> v2.4.5 B6 foundations -> v2.4.6 B6 concrete -> v2.4.7 posts / hangers,
+   QA, handoff.
+   **Read for v2.4.4 (not yet built), Book 8 FULL pp335 - 338:** 8-AB4-8.1 A-A (casing standing 1'-0" over a lower slab), B-B (the upper slab's
+   edge over a 12" cavity wall, "optional bot. of conc."); 8.2 C-C / D-D (main +13'-6" to wing +12'-6": the casing is the step), E-E (the west
+   strip's +8'-6" / +7'-6" slab against a casing standing 4" over it), F-F (the 14WF30 line: the +13'-6" edge casing 1'-0" wide over the
+   +7'-6" slab's edge casing, 6'-0" apart, nothing drawn between), G-G (+7'-6" to +8'-6" step, #3 each face: concrete), H-H (the part slab
+   4 1/2" at +9'-0", thickened edge 1'-0" x 1'-5 1/2" on 97'-1", 4" off 803); 8.3 K-K / L-L (the 10C15.3's casing 7 1/2" x 1'-2", top
+   El 253'-2", 1'-1 1/2" + 7 1/2" from the reference line), M-M (the slab over wall 400 to 1'-3" past the reference line, SCA-2 at 433), N-N
+   (a 1'-2" x 1'-6" trough: not located on SCA-2); 8.4 P-P / R-R (an 11" band across wall 100 at the NE stair, R at 151 with the slab, P at
+   157), Q-Q (not located).  SCA-2 also cites 8-AB3-2 ("J", the NE stair's opening): find it in Book 8.
    **The user's answers for v2.4 (2026-12-16):**
    - The part plan's slab by 803: **4 1/2" at +9'-0"** as 8-AB4-8.2 H-H draws it (the +8'-10" steel's tops 2 1/2" up into it, the sheet's
      numbers kept), with H-H's thickened edge (1'-0" deep, 1'-5 1/2" wide, on 97'-1", 4" off 803).  Its two pieces on block walls: **built**.
@@ -201,6 +210,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.4.3 (2026-12-16): the iron stairs (the user's two notes).**  (1) The top rail turns into each post by a mitred, welded corner (both
+  pipes trimmed on the plane bisecting the bend: no open pipe end), the mid rail welded into the posts.  (2) Every tread the full going,
+  the top one too; v2.2.15 had cut the top tread short of the top clip angles by a different amount on each stair (to under 2" on the
+  west strip's).  The top clip angles moved to the outside of each stringer's web, between its flanges, their other leg on the wall's
+  face.  steel_check ('stair') 0 / 0.
 
 - **v2.4.2 (2026-12-16): the user's review of v2.4.1, two spots.**  (1) 20-A-73's soffit clips (the five 3" posts on the west strip)
   hung 1/2" off the cap plate under the casing's soffit, touching nothing with the concrete hidden: each now stands against the plate's
