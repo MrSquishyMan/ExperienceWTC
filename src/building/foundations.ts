@@ -845,11 +845,26 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
       put(rectMinus(e.r, [fp]), e.bottom, p.top, o);
       if (U > p.top + 1e-6) put([e.r], p.top, U, o);
     } else {
-      const g = grills.get(e.col)!, up = SH[g.upper.shape];
-      const ePl = g.top - g.plate.t * IN, eUp = ePl - up.d * IN, gU = Math.max(U, g.top);
+      const g = grills.get(e.col)!, up = SH[g.upper.shape], lo = SH[g.lower.shape];
+      const ePl = g.top - g.plate.t * IN, eUp = ePl - up.d * IN, eLo = eUp - lo.d * IN, gU = Math.max(U, g.top);
       o.src = `8-AB4-2.1 section B-B: grillage encasement for ${e.col} (all round the beams, 6" beyond them, ${where})`;
-      put(rectMinus(e.r, [[g.x - g.lower.span / 2, g.z - g.lower.len / 2, g.x + g.lower.span / 2, g.z + g.lower.len / 2]]), e.bottom, eUp, o);
-      put(rectMinus(e.r, [[g.x - g.upper.len / 2, g.z - g.upper.span / 2, g.x + g.upper.len / 2, g.z + g.upper.span / 2]]), eUp, ePl, o);
+      // v2.4.6 (B6 checked again): the concrete fills between the beams of each tier, cut round each beam's own section (its flanges at
+      // their full width over their thickness and the fillets, its web between): v2.1.2 - v2.4.5 stopped at each tier's outline, every
+      // beam's inner faces bare in a void (the bare-steel audit).  The grout under the lower tier fills its outline.
+      const lowRect: R4 = [g.x - g.lower.span / 2, g.z - g.lower.len / 2, g.x + g.lower.span / 2, g.z + g.lower.len / 2];
+      if (eLo > e.bottom + 1e-6) put(rectMinus(e.r, [lowRect]), e.bottom, eLo, o);
+      const tier = (sh: Shape, n: number, span: number, along: 'x' | 'z', len: number, e0: number) => {
+        const pos: number[] = [];
+        for (let i = 0; i < n; i++) pos.push((along === 'z' ? g.x : g.z) - span / 2 + sh.bf * IN / 2 + (i * (span - sh.bf * IN)) / (n - 1));
+        const amid = (sh.tw / 2 + sh.bf / 2) / 2, t0 = (sh.kind === 'I' ? sh.tf + (amid - sh.tw / 2) / 6 : sh.tf) * IN;
+        const fz = t0 + Math.max(0, sh.k * IN - t0), d = sh.d * IN;
+        const holes = (wd: number): R4[] => pos.map(c => along === 'z' ? [c - wd / 2, g.z - len / 2, c + wd / 2, g.z + len / 2] as R4 : [g.x - len / 2, c - wd / 2, g.x + len / 2, c + wd / 2] as R4);
+        put(rectMinus(e.r, holes(sh.bf * IN)), e0, e0 + fz, o);
+        put(rectMinus(e.r, holes(sh.tw * IN)), e0 + fz, e0 + d - fz, o);
+        put(rectMinus(e.r, holes(sh.bf * IN)), e0 + d - fz, e0 + d, o);
+      };
+      tier(lo, g.lower.n, g.lower.span, 'z', g.lower.len, eLo);
+      tier(up, g.upper.n, g.upper.span, 'x', g.upper.len, eUp);
       put(rectMinus(e.r, [[g.x - g.plate.sx / 2, g.z - g.plate.sz / 2, g.x + g.plate.sx / 2, g.z + g.plate.sz / 2]]), ePl, g.top, o);
       if (gU > g.top + 1e-6) put([e.r], g.top, gU, o);
     }

@@ -331,3 +331,11 @@ rows 144'-1 1/2" / 63'-0 1/2" (grillage centre lines), 129'-5 1/2", 108'-4", 108
 The drawn outlines are not to scale (608 drawn about 10'-4" deep for its "9'-8""; 908 drawn 10' for its "8'-0""): strings only.
 **Interior:** 500 / 509 / 1000 / 1009 2'-11" x 3'-2", 1100 / 1109 / 1200 / 1209 3'-4" x 3'-6", 1101 - 1108 / 1201 - 1208 3'-6" wide
 (their other dimension unreadable at the scan's resolution: the Revit's 3'-8" kept).
+
+## v2.4.6: 706 / 805 moved; the grillage encasements filled
+- 706 / 805's centre line "89'-0 1/2"" (x 14.5416) on SA-1, SA-3, SA-4 and SCA-1 (four SHCR sheets); the Revit's "89'-2"" the outlier:
+  moved (b6b5_rvt.json 'corrections').  Footings, base plates, anchors and encasements follow the column.
+- 8-AB4-2.1 B-B "concrete all round the grillage beams": the encasement fills between the beams of each tier (flanges at full width
+  over their thickness and fillets, webs between), the grout filling the lower tier's outline under it.
+- SCA-1 registered (fit [12.3902, 3005.01, 12.4504, 1623.67], 49 columns, rms 1.7 px): the slab, the dashed encasement outlines, the
+  elevator pit (8-AB4-4A), the condensate pits and trenches agree with the build; the "PAD" by 707 / 806 waits for the architecture.

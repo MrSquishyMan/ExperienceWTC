@@ -5,7 +5,8 @@
   "core: 47 columns; every plate of the El 241 - 277 pieces (3-A1 rows \"274 242\") matches the B6 plan",
   "interior 1009: Book 6 gives 14WF103, the B6 plan draws 14.625\" x 14.5\" (Book 6 taken)",
   "interior 1201: Book 6 gives 14WF142, the B6 plan draws 14.625\" x 14.5\" (Book 6 taken)",
-  "interior 509: Book 6 gives 14WF95, the B6 plan draws 14.625\" x 14.25\" (Book 6 taken)"
+  "interior 509: Book 6 gives 14WF95, the B6 plan draws 14.625\" x 14.25\" (Book 6 taken)",
+  "v2.4.6: 706 and 805 on \"89'-0 1/2\"\" (SA-1 / SA-3 / SA-4), x 14.5416; the Revit's 14.4164 (89'-2\") moved (b6b5_rvt.json 'corrections')"
  ],
  "frame": "feet; origin tower centre = PA N4800.00 W10063.00; +x east, +z south",
  "wf": {
@@ -3017,7 +3018,7 @@
   },
   {
    "id": "706",
-   "x": 14.4164,
+   "x": 14.5416,
    "z": -5.0835,
    "pieces": [
     {
@@ -3261,7 +3262,7 @@
   },
   {
    "id": "805",
-   "x": 14.4164,
+   "x": 14.5416,
    "z": 5.5416,
    "pieces": [
     {

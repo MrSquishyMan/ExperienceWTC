@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.4.5 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel, the user's review fixes, the iron stairs, B5's concrete, B6's footings)  ·  **Next:** v2.4.6 — B6's concrete (§7)
+**Last version:** v2.4.6 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel, the user's review fixes, the iron stairs, B5's concrete, B6's footings, 706 / 805 moved, B6's concrete)  ·  **Next:** v2.4.7 — posts / hangers, QA, the conversation's handoff (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -147,7 +147,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      (8-AB4-8.x, never used; 8-AB4-8.4 = Book 8 FULL p338), openings to well under 1", cut round each solid's own footprint (117).
    - The posts and hangers between B6 and B5; the browser QA; the conversation's handoff.
    **v2.4's rounds (the user, 2026-12-16: "OK" to this order):** v2.4.1 B5 steel (done) -> v2.4.2 the user's two fixes from its review (done)
-   -> v2.4.3 the iron stairs (done) -> v2.4.4 B5 concrete (done) -> v2.4.5 B6 foundations (done) -> **v2.4.6 B6 concrete** -> v2.4.7 posts / hangers,
+   -> v2.4.3 the iron stairs (done) -> v2.4.4 B5 concrete (done) -> v2.4.5 B6 foundations (done) -> v2.4.6 706 / 805 and B6 concrete (done) -> **v2.4.7 posts / hangers**,
    QA, handoff.
    **Read for v2.4.4 (not yet built), Book 8 FULL pp335 - 338:** 8-AB4-8.1 A-A (casing standing 1'-0" over a lower slab), B-B (the upper slab's
    edge over a 12" cavity wall, "optional bot. of conc."); 8.2 C-C / D-D (main +13'-6" to wing +12'-6": the casing is the step), E-E (the west
@@ -190,8 +190,6 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ### Open questions (asked, not yet answered)
 
-- **Columns 706 / 805:** SA-1, SA-3 and SA-4 all string their centre line "89'-0 1/2"" (x 14.542); columns.json (the user's Revit) has
-  them on 89'-2" (x 14.416), 1 1/2" west.  Move the two columns (and re-seat their connections and footings)?
 
 - **B5:** settled in v2.4 (above); still open: the iron stairs' widths and make (A-A-9's notes illegible).
 - **B4 framing:** settled in v2.3: the NE stair's west hanger on "201'-3""; X-X's beams skipped; Book 5's studs built;
@@ -219,6 +217,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.4.6 (2026-12-16): columns 706 / 805 moved; B6's concrete.**  The user: "triple verify that center and then move if necessary".
+  Four SHCR sheets string their centre line "89'-0 1/2"" (x 14.5416): SA-1 rev 5, SA-3 rev 7, SA-4 rev 6 (each read at 3x on its own
+  registration, the leader on the column's centre line) and SCA-1 rev 2; only the user's Revit redraft writes "89'-2"" (x 14.4164).
+  Moved, 1 1/2" east (b6b5_rvt.json 'corrections', columns.json; the columns run unchanged to Floor 9): their footings, base plates,
+  anchors and encasements with them; the beams the Revit drew on their old centre line go with them (B5 5857, B4 3968: SA-3 / SA-4
+  draw them on it); the beams framing into their faces re-end on the new faces (B5 5892, 5893, 5895, 5896; B4 3949, 3951, 3960, 3974)
+  and their connections re-seat; B5 / B4 concrete regenerated.  steel_check ':b5:' and ':b4:' 0 overlaps / 0 floating.
+  **B6's concrete:** the grillage encasements (8-AB4-2.1 B-B, "all round the beams") now fill between each tier's beams, cut round each
+  beam's own section; v2.1.2 - v2.4.5 stopped at each tier's outline, every beam's inner faces bare in a void (B6 bare-steel samples in
+  Tower A 1.71 M -> 0.52 M, the rest the hairline wedges under the I-beams' sloped flanges, enclosed).  The B6 slab, its encasement
+  outlines, the elevator pit and the condensate pits drawn over SCA-1 (registered on 49 columns, rms 1.7"): as built.  The condensate
+  pits' concrete trenches (SCA-1, 8-AB4-3.2) stay; R-72's rock drainage trenches were never built (the user: not wanted).
 
 - **v2.4.5 (2026-12-16): B6's footings checked against SA-1; v2.4.4's answers; B5's studs.**  SA-1 registered on 66 columns
   (rms 1.4"), every core and interior footing read at 3x with the built outline over it: the 39 core footings' sizes agree with their

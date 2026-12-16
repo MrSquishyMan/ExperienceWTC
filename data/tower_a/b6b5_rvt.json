@@ -850,12 +850,13 @@
    "row": 700
   },
   {
-   "x": 14.4164,
+   "x": 14.5416,
    "z": -5.0835,
    "sx": 1.4168,
    "sz": 2.4998,
    "id": "706",
-   "row": 700
+   "row": 700,
+   "x_revit": 14.4164
   },
   {
    "x": 40.3333,
@@ -906,12 +907,13 @@
    "row": 800
   },
   {
-   "x": 14.4164,
+   "x": 14.5416,
    "z": 5.5416,
    "sx": 1.4168,
    "sz": 2.8331,
    "id": "805",
-   "row": 800
+   "row": 800,
+   "x_revit": 14.4164
   },
   {
    "x": 40.3333,
@@ -1941,12 +1943,13 @@
    "top_label_dist": 0.9238
   },
   {
-   "x": 14.4166,
+   "x": 14.5416,
    "z": -5.083,
    "sx": 7.0839,
    "sz": 8.167,
    "top": 240.08,
-   "top_label_dist": 0.8444
+   "top_label_dist": 0.8444,
+   "x_revit": 14.4166
   },
   {
    "x": 40.3333,
@@ -2029,12 +2032,13 @@
    "top_label_dist": 0.5411
   },
   {
-   "x": 14.4166,
+   "x": 14.5416,
    "z": 5.5418,
    "sx": 6.6662,
    "sz": 8.0837,
    "top": 240.08,
-   "top_label_dist": 0.3574
+   "top_label_dist": 0.3574,
+   "x_revit": 14.4166
   },
   {
    "x": 40.3333,
@@ -3695,5 +3699,8 @@
    "top_rel": null
   }
  ],
- "b5_note": "S-A-3 note 1: beams at +13'-2\" above reference El 242 except as noted (top_rel, feet above El 242)"
+ "b5_note": "S-A-3 note 1: beams at +13'-2\" above reference El 242 except as noted (top_rel, feet above El 242)",
+ "corrections": [
+  "v2.4.6 (the user: \"triple verify that center and then move if necessary\"): columns 706 and 805 and their footings moved from the Revit's x 14.4164 (89'-2\") to 14.5417, their centre line \"89'-0 1/2\"\" on SHCR's SA-1 rev 5, SA-3 rev 7 and SA-4 rev 6 (read at 3x on each, the leader on the column's centre line); the Revit's own \"89'-2\"\" is the outlier"
+ ]
 }

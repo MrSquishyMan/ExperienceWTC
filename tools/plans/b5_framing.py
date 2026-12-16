@@ -249,6 +249,7 @@ STRINGS = {  # member number -> [(axis of the value, string)]: the strings that 
 SNAPLOG = []
 _core_ids = [c['id'] for c in COLJ['core'] + COLJ['interior']]
 _cxyz = {c['id']: (c['x'], c['z']) for c in COLJ['core'] + COLJ['interior']}
+COLMOVED = {'706': 14.4164, '805': 14.4164}   # the Revit's x of the columns moved in v2.4.6
 def snap(m):
     ax = 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1; k = 1 - ax; lax = 'xz'[k]; lat = m['a'][k]
     best = None
@@ -260,6 +261,9 @@ def snap(m):
         for cid in _core_ids:
             v = round(_cxyz[cid][k], 4)
             if abs(v - lat) < 0.35 * IN and (best is None or abs(v - lat) < abs(best[0] - lat)): best = (v, f'column {cid}\'s centre line')
+            # v2.4.6: 706 / 805 moved to "89'-0 1/2"" (SA-1 / SA-3 / SA-4); a line the Revit drew on their old centre line goes with them
+            o_ = COLMOVED.get(cid)
+            if o_ is not None and k == 0 and abs(o_ - lat) < 0.35 * IN: best = (v, f'column {cid}\'s centre line ("89\'-0 1/2"", moved v2.4.6)')
     if best is None: SNAPLOG.append(f'{m["no"]} ({lax} {lat:.4f}): no string or column line within reach, the Revit\'s place kept'); return
     SNAPLOG.append(f'{m["no"]} {lax} {lat:.4f} -> {best[0]:.4f} ({(best[0] - lat) * 12:+.2f}"), {best[1]}')
     m['a'][k] = m['b'][k] = best[0]
