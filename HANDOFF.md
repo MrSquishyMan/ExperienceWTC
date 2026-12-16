@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.4.1 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel)  ·  **Next:** v2.4.2 — B5's concrete and the iron stairs (§7)
+**Last version:** v2.4.2 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel and the user's two review fixes)  ·  **Next:** v2.4.3 — B5's concrete and the iron stairs (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -146,8 +146,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      again; Book 5's studs and any special members; the concrete (slab, casings, step walls) against Book 8's sublevel-4 sheets
      (8-AB4-8.x, never used; 8-AB4-8.4 = Book 8 FULL p338), openings to well under 1", cut round each solid's own footprint (117).
    - The posts and hangers between B6 and B5; the browser QA; the conversation's handoff.
-   **v2.4's rounds (the user, 2026-12-16: "OK" to this order):** v2.4.1 B5 steel (done) -> **v2.4.2 B5 concrete** -> v2.4.3 B6 foundations
-   -> v2.4.4 B6 concrete -> v2.4.5 posts / hangers, QA, handoff.
+   **v2.4's rounds (the user, 2026-12-16: "OK" to this order):** v2.4.1 B5 steel (done) -> v2.4.2 the user's two fixes from its review (done)
+   -> **v2.4.3 B5 concrete** -> v2.4.4 B6 foundations -> v2.4.5 B6 concrete -> v2.4.6 posts / hangers, QA, handoff.
    **The user's answers for v2.4 (2026-12-16):**
    - The part plan's slab by 803: **4 1/2" at +9'-0"** as 8-AB4-8.2 H-H draws it (the +8'-10" steel's tops 2 1/2" up into it, the sheet's
      numbers kept), with H-H's thickened edge (1'-0" deep, 1'-5 1/2" wide, on 97'-1", 4" off 803).  Its two pieces on block walls: **built**.
@@ -201,6 +201,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.4.2 (2026-12-16): the user's review of v2.4.1, two spots.**  (1) 20-A-73's soffit clips (the five 3" posts on the west strip)
+  hung 1/2" off the cap plate under the casing's soffit, touching nothing with the concrete hidden: each now stands against the plate's
+  side and under the bottom flange (up leg the 2" cover, flat leg out along the soffit, inside the casing).  (2) 804 (and 803): 5894
+  (16B26, 238A) runs 1" past 804's corner, and the 238 tee (ST5WF27) had been centred on the beam, its flange 6" out in the air past the
+  column: now everything welded to a face stays on the face (`wface`, the column's outline): the tee's whole flange slides along the face,
+  its stem under Q; Q reaches 238's B (0'-6 1/2") from the beam's centre line toward the column, out past the far flange; seat and top
+  angles (111H, 283, 753 ...) slide onto their face likewise.  steel_check (':b5:') 0 / 0.
 
 - **v2.4.1 (2026-12-16): B5's steel checked again (strings, Book 5, every connection sheet).**  Every member on its string or its
   columns' centre line (`STRINGS`, largest move 0.25"; three of v2.2.18's logged strings were misreads, the built places right); Book 5's

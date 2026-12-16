@@ -90,15 +90,17 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
     const along = m && Math.abs(m.a[0] - m.b[0]) > Math.abs(m.a[1] - m.b[1]) ? 0 : 2;   // the beam's axis
     const c = D.casings.find(k => k.no === p.carries[0] && p.x > k.x0 - 1e-3 && p.x < k.x1 + 1e-3 && p.z > k.z0 - 1e-3 && p.z < k.z1 + 1e-3);
     if (!c) continue;
-    const e = c.bot, L = 5 * IN, t = 0.25 * IN, g = 2 * IN, off = p.cap.w / 2 + 0.5 * IN;
+    // v2.4.2 (the user's review: "connectors not touching"): the clip stands against the cap plate's side and under the beam's bottom flange
+    // (its up leg from the flange down 2", the casing's cover), its flat leg out along the soffit 1/16" inside the casing's underside;
+    // v2.2.16 hung it 1/2" off the plate and below the soffit, touching nothing but the concrete
+    const e = c.bot + IN / 16, top = c.bot + 2 * IN, L = 5 * IN, t = 0.25 * IN, g = 2 * IN, off = p.cap.w / 2;
     for (const sg of [-1, 1]) {
-      // an angle: its flat leg on the soffit (outward from the plate), its other leg down against the plate's side
       const a0 = (along === 0 ? p.x : p.z) + sg * off, a1 = a0 + sg * g;
       const [u0, u1] = [Math.min(a0, a1), Math.max(a0, a1)], [v0, v1] = [(along === 0 ? p.z : p.x) - L / 2, (along === 0 ? p.z : p.x) + L / 2];
       const [w0, w1] = [Math.min(a0, a0 + sg * t), Math.max(a0, a0 + sg * t)];
-      const src = `20-A-73 (SCA-2 note): soffit clip each side of the post's PL 5 x 1/2 under ${p.carries[0]}, L 2 x 2 x 1/4 x 0'-5" (ASSUMED size)`;
-      if (along === 0) { box(w, u0, e - t, v0, u1, e, v1, MATS, src, `str:${lv}:clip`); box(w, w0, e - g, v0, w1, e - t, v1, MATS, src, `str:${lv}:clip`); }
-      else { box(w, v0, e - t, u0, v1, e, u1, MATS, src, `str:${lv}:clip`); box(w, v0, e - g, w0, v1, e - t, w1, MATS, src, `str:${lv}:clip`); }
+      const src = `20-A-73 (SCA-2 note): soffit clip each side of the post's PL 5 x 1/2 under ${p.carries[0]}, against the plate's side and the flange, L 2 x 2 x 1/4 x 0'-5" (ASSUMED size: 20-A-73 gives none)`;
+      if (along === 0) { box(w, u0, e, v0, u1, e + t, v1, MATS, src, `str:${lv}:clip`); box(w, w0, e + t, v0, w1, top, v1, MATS, src, `str:${lv}:clip`); }
+      else { box(w, v0, e, u0, v1, e + t, u1, MATS, src, `str:${lv}:clip`); box(w, v0, e + t, w0, v1, top, w1, MATS, src, `str:${lv}:clip`); }
       clips++;
     }
   }

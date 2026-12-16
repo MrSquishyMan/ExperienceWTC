@@ -255,3 +255,11 @@ plate by the least that clears (5891 217A's seat bolt off 5851's web, 5892's off
 
 **Checks:** `tools/plans/steel_check.ts` (RX ':b5:'): 0 overlaps, 0 floating; contact sheets of all 268 B5 joints (`/home/claude/tools/
 jsheet2.py`, two views each) and the changed ones at three views (RULES 115).
+
+## v2.4.2: the user's review of v2.4.1
+
+- **20-A-73's soffit clips** ("after welding provide soffit clip each side of post before patching", WTCI-000040-L p41; no size given:
+  L 2 x 2 x 1/4 x 0'-5" ASSUMED): against the cap plate's side, the up leg from the soffit to the bottom flange, inside the casing.
+- **238A / 238B where the beam runs past the column's corner** (5894 at 803 / 804, its centre line on "96'-8"", 1" past 804's south face):
+  6-AB1-45's plan reaches PL Q B = 0'-6 1/2" from the beam's centre line toward the column; the ST5WF27's flange is welded to the face, so
+  it is slid along the face to stand on it, its stem under Q (RULES 121).  The other details' angles slide onto their faces the same way.

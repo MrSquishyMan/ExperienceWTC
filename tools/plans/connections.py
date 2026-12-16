@@ -66,8 +66,8 @@ STIFF = {    # stiffened seats: stiffener P (out Pa, t tp), seat Q (across Qw (N
     '353A': dict(Pa=5, tp=0.5, Qw=8, Qa=9, tq=3 / 8, A=13, top=(4, 4, 5 / 16, 4.5), nb=4, src='6-AB1-160 / 160.1 detail 353A: PL P 5 x 1/2, PL Q 8 x 3/8, A 1\'-1", B 9", top L4 x 4 x 5/16 x 0\'-4 1/2", 4 + 2 - 3/4" A325'),
     '756A': dict(Pa=5.5, tp=0.5, Qw=None, Qa=5.5, tq=0.5, A=10, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-254 detail 756A: PL P 1/2, PL Q 1/2, A 0\'-10", B 0\'-5 1/2", 4 - 3/4" (slotted in Q); top clip L ASSUMED L4 x 3 1/2 x 5/16 x 0\'-5 1/2"'),
     '528A': dict(Pa=6, tp=0.5, Qw=6, Qa=8, tq=0.5, A=9.5, top=(4, 3.5, 5 / 16, 6), nb=2, src='6-AB2-173 detail 528A: seat PL 6 x 1/2 x 0\'-8" on PL 6 x 1/2 x 0\'-9", top L4 x 3 1/2 x 5/16 x 0\'-6", 2 - 3/4" A325'),
-    '238A': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238A: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
-    '238B': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238B: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
+    '238A': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, B=6.5, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238A: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
+    '238B': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, B=6.5, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238B: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
 }
 KIPS = ('17.4K', '26.5K', '27.0K', '18.0K', '30K')
 SIDE = {     # the beam beside the column: the plate / angle on the web, welded to the column's face (t, bolts, pitch, d)
@@ -186,39 +186,57 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 if nb == 3 and k == 1 and sv < 0: continue
                 if s0 + 0.6 <= sv <= s1 - 0.6: fr.bolt(a, sv, None, 'e', c0, B + tf * IN, 0.75, src)
 
-    def seat_angle(fr, m, sp, src, tag, wmax=(-99, 99)):
+    def seat_angle(fr, m, sp, src, tag, wmax=(-99, 99), wface=None):
         d, bf, tf, tw = dims(m); B = m['top'] - d * IN
         L = sp['L'] or (5 if (m['shape'].startswith('8B') or m['shape'].startswith('12B') or m['shape'].startswith('14B') or m['shape'] in ('8WF17', '8WF20')) else 8)
         h, v, t = sp['h'], sp['v'], sp['t']
         if sp is SEAT_L['111H'] and m['shape'].startswith('14B'):
             v = 6; src = src.replace('seat L8 x 4 x 1', 'seat L8 x 6 x 1 x 0\'-5" for the 14B (the table\'s third column)')
-        s0, s1 = span_of(L, wmax, 3.5)
+        s0, s1 = span_of(L, wface or wmax, 3.5)        # v2.4.1: an angle welded to the face stays on the face (it slides to it)
         fr.box(0, h, s0, s1, B - t * IN, B, src, tag + ':seat')
         fr.box(0, t, s0, s1, B - v * IN, B - t * IN, src, tag + ':seat')
-        seat_bolts(fr, m, h, sp['nb'], B - t * IN, src, s0=s0, s1=s1)
-        top_angle(fr, m, sp['top'], src, tag, wmax)
+        seat_bolts(fr, m, h, sp['nb'], B - t * IN, src, s0=max(s0, -bf / 2), s1=min(s1, bf / 2))
+        top_angle(fr, m, sp['top'], src, tag, wface or wmax)
 
-    def stiff_seat(fr, m, sp, src, tag, wmax=(-99, 99), cside=0):
+    def stiff_seat(fr, m, sp, src, tag, wmax=(-99, 99), cside=0, wface=None):
         d, bf, tf, tw = dims(m); B = m['top'] - d * IN
         Qa, tq, A = sp['Qa'], sp['tq'], sp['A']
         Qw = sp['Qw']
         if Qw == 'edge': Qw = gage(bf) + 2.5          # C: "the minimum required for bolt edge distance" (111A)
         s0, s1 = span_of(Qw or bf + 1, wmax, 3.5); sc = (s0 + s1) / 2
-        if sp.get('C') and cside:
+        if 'tee' in sp and cside:
+            # 238A / 238B (6-AB1-45 plan): Q reaches B (0'-6 1/2") from the beam's centre line toward the column at the face, out to the
+            # far flange's edge; the tee under it is centred on the part of Q that lies against the face (v2.4.1)
+            far, near = -cside * (bf / 2 + 0.5), cside * sp['B']
+            s0, s1 = sorted([far, near]); fr.box(0, Qa, s0, s1, B - tq * IN, B, src, tag + ':seatPL')
+            wf_ = wface or wmax; o0, o1 = max(s0, wf_[0]), min(s1, wf_[1])
+            sc = (o0 + o1) / 2 if o1 > o0 else sc
+        elif sp.get('C') and cside:
             # 260A / 260B: Q tapered in plan, C past the beam's centre line toward the column at the face, the flange's edge past the bolts
             far, near = -cside * bf / 2, cside * sp['C']
             fr.poly([(0, far), (0, near), (Qa, cside * bf / 2), (Qa, far)], B - tq * IN, B, src, tag + ':seatPL')
             s0, s1 = sorted([far, cside * bf / 2]); sc = 0.0
         else:
             fr.box(0, Qa, s0, s1, B - tq * IN, B, src, tag + ':seatPL')
+        # v2.4.1 (the user's review at 804: "physically impossible"): what is welded to the face (the stiffener P, the tee's flange and stem)
+        # stands on the face; where the beam runs past the face's edge (5894 at 803 / 804, 238A: the beam's centre 1" past the column's
+        # corner) the stiffener moves in under the flange to the face and the tee's flange slides along the face, Q bridging out over them
+        wf = wface or wmax
+        st_w = sp['tee'][3] if 'tee' in sp else sp['tp']
+        sc_st = min(max(sc, wf[0] + st_w / 2), wf[1] - st_w / 2)
         if 'tee' in sp:
-            tbf, ttf, tdd, ttw = sp['tee']; t0, t1 = span_of(tbf, wmax, 3.5)
+            tbf, ttf, tdd, ttw = sp['tee']
+            t0, t1 = sc_st - tbf / 2, sc_st + tbf / 2           # the tee's whole flange, slid along the face to stay on it
+            if t1 > wf[1] or t0 < wf[0]:
+                sc_st = min(max(sc_st, wf[0] + tbf / 2), wf[1] - tbf / 2); t0, t1 = sc_st - tbf / 2, sc_st + tbf / 2
+            if t1 > wf[1]: t0, t1 = t0 - (t1 - wf[1]), wf[1]
+            if t0 < wf[0]: t0, t1 = wf[0], min(wf[1], wf[0] + tbf)
             fr.box(0, ttf, t0, t1, B - A * IN, B - tq * IN, src, tag + ':tee')
-            fr.box(ttf, min(tdd, Qa), sc - ttw / 2, sc + ttw / 2, B - A * IN, B - tq * IN, src, tag + ':tee')
+            fr.box(ttf, min(tdd, Qa), sc_st - ttw / 2, sc_st + ttw / 2, B - A * IN, B - tq * IN, src, tag + ':tee')
         else:
-            fr.box(0, sp['Pa'], sc - sp['tp'] / 2, sc + sp['tp'] / 2, B - A * IN, B - tq * IN, src, tag + ':stiffener')
+            fr.box(0, sp['Pa'], sc_st - sp['tp'] / 2, sc_st + sp['tp'] / 2, B - A * IN, B - tq * IN, src, tag + ':stiffener')
         seat_bolts(fr, m, Qa, sp['nb'], B - tq * IN, src, s0=s0, s1=s1)
-        top_angle(fr, m, sp['top'], src, tag, wmax)
+        top_angle(fr, m, sp['top'], src, tag, wf)
 
     def web_angles(fr, m, end, n, t, L_b, L_o, d_b, src, tag, gird=None, one=False, Lmax=None):
         """framed connection: two angles (or one) on the beam's web, their outstanding legs on the support's face (a = 0); bolts through
@@ -386,10 +404,13 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 wmax = ((lo_ - fr.lat) / IN + 1 / 16, (hi_ - fr.lat) / IN - 1 / 16)
                 dd = det
                 if det == '529A' and m['shape'].startswith('8B'): dd = '529A/B'
-                if dd in SEAT_L: seat_angle(fr, m, SEAT_L[dd], f'{src0}: {SEAT_L[dd]["src"]}', tag, wmax)
+                # the face's own extent across the beam (the column's outline), 1/4" in from its edges for the welds
+                c_ = CB[e['id']]; half_ = (c_['sz'] if fr.ax == 0 else c_['sx']) / 2; ctr_ = (c_['x'], c_['z'])[1 - fr.ax]
+                wface = (max(wmax[0], (ctr_ - half_ - fr.lat) / IN + 0.25), min(wmax[1], (ctr_ + half_ - fr.lat) / IN - 0.25))
+                if dd in SEAT_L: seat_angle(fr, m, SEAT_L[dd], f'{src0}: {SEAT_L[dd]["src"]}', tag, wmax, wface)
                 elif dd in STIFF:
                     c_ = CB[e['id']]; cside = 1 if (c_['x'], c_['z'])[1 - fr.ax] > fr.lat else -1
-                    stiff_seat(fr, m, STIFF[dd], f'{src0}: {STIFF[dd]["src"]}', tag, wmax, cside=cside)
+                    stiff_seat(fr, m, STIFF[dd], f'{src0}: {STIFF[dd]["src"]}', tag, wmax, cside=cside, wface=wface)
                     if dd == '528A': tab(fr, m, end, TAB['528A-col'], f'{src0}: {TAB["528A-col"]["src"]}', tag)
                 elif det == '283J':
                     L = {8: 6, 10: 7, 12: 9}.get(int(round(d)), 9); t = 1.0

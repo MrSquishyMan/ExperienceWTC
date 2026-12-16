@@ -412,3 +412,7 @@ Tags:
 120. **Structure now, architecture later** (the user, v2.3): walls, doors, ceilings, lights and railings wait for the architecture;
     concrete tied directly to the structure (curbs, pads, ramps, encasements, down-stands) is built with the structure.
 
+121. **What is welded to a face stands on that face** (v2.4.2, the user at 804: "physically impossible"): a seat angle, top clip,
+    stiffener or tee welded to a column stays within the column's outline across the beam, sliding along the face if the beam runs past
+    the column's edge; only a plate resting on such a stiffener may bridge out under the beam.  A clip or angle built for a casing touches
+    the steel it belongs to, so it never floats when the architecture is hidden.
