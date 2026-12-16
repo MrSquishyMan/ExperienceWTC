@@ -268,3 +268,16 @@ jsheet2.py`, two views each) and the changed ones at three views (RULES 115).
 Book 5 read again for the studs columns: 5-AB1-160 (53xx: 5332 "-"), 161 (5355 - 5359 "-"), 175 (5800 - 5833: none on SA-3), 176 (5834
 - 5866 "-", bracketed), 177 (5867 - 5899 "-"; 5899's "3/4X3" with no count is not SA-3's), 178 (5900 - 5933 "-" but 5921 / 5933, not
 SA-3's), and 1939 (WTCI-16 p64, "-").  SA-3's notes say nothing of studs.  B5 has none to build.
+
+## v2.4.8: the conversation's work checked again
+- **529A at 1009 (5867, 8B13):** 6-AB2-174's plan (150 dpi) draws the 8B on the column's flange face near its tip, the seat L6 x 4 x 5/8
+  x 0'-8" and its bolts centred on the beam, partly past the tip (section a-a: welded to the flange's face and end).  5867's centre line
+  ("22'-11"", x 80.666) lies 0.7" past 1009's flange tip (x 80.607): v2.4.1's "slide onto the face" had put the seat beside the beam and
+  dropped its 2 bolts (the audit's "E no bolts" 5867a).  Now centred on the beam: 2 seat bolts, 2 top-angle bolts.
+- **260C seats at a face's end** (6-AB1-65.3 plan: the seat whole and centred on the beam, its edge past the plate's end): 5880, 5881,
+  5882, 5920 (at 501 / 502 / 1001 / 1002's corners, the beam 1" inside the box's edge), 5864 and 5852 had their 6" seats clipped to
+  3 3/4" at the corner and half their bolts dropped.  A seat with half or more on the face now keeps its length (connections.seat_angle);
+  56 bolts restored.
+- The audit's remaining items as before: 5910 / 5911 at 500 (each its own 525A), 5851 / 5874's column details at beam ends, 5930's 507,
+  5909's back-to-back 503B angles (their bolts listed with the neighbour's end, through both).
+- Bolt grip (`tools/plans/bolt_grip.ts`): all 1,614 bolts' heads and nuts on steel, each grip through two pieces or more.

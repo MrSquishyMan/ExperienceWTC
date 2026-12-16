@@ -415,7 +415,10 @@ Tags:
 121. **What is welded to a face stands on that face** (v2.4.2, the user at 804: "physically impossible"): a seat angle, top clip,
     stiffener or tee welded to a column stays within the column's outline across the beam, sliding along the face if the beam runs past
     the column's edge; only a plate resting on such a stiffener may bridge out under the beam.  A clip or angle built for a casing touches
-    the steel it belongs to, so it never floats when the architecture is hidden.
+    the steel it belongs to, so it never floats when the architecture is hidden.  Exception, where the detail draws it so (v2.4.8:
+    6-AB1-65.3 260C, 6-AB2-174 529A): a seat under a beam at the face's end keeps its full length centred on the beam, past the corner,
+    with half or more of it welded on the face (529A's 8B: welded to the flange's face and its tip).  Every bolt clamps steel: its head
+    and nut on steel, its grip through two pieces (`tools/plans/bolt_grip.ts`).
 
 122. **Encasement covers the connections, and wraps the columns at them** (v2.4.4, the user: "fully wrap columns to make smooth
     openings"; Book 8 8-AB3-2.4 detail Q, "conc. cover over steel members and conns 2" min."): every connection part and bolt has 2"

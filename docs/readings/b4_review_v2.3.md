@@ -151,3 +151,10 @@ Book 6 "Ref. centre line of column" vs the plans' "6"" gaps: A governs (it is th
   stands); a beam with studs and no PL 1 (3911's 48) carries them on its top flange, 9" in from its ends (ASSUMED).
 - Not built: 5-AB2-24's PL 1 bolts ("3/4" A325 in 1 1/4" holes ... number of bolts = 1.75 times number of studs"), about 20,000 under
   the slab; their places are not drawn.
+
+## v2.4.8: 715 at 605 read again (300 dpi)
+- 6-AB1-221's plan draws 3929 (from the W) to 605's W face, its flanges dashed under the clip to the face; v2.3.4 had taken Z-Z's
+  A 0'-9 1/4" for b-b (the plan gives none), which stopped the beam 2 1/4" off the face and left the clip's outer bolt 1/4" past the
+  beam's end (the bolt grip check).  Now no A: the end 1/2" off the face (as every face connection without one).
+- The plan's dimensions by the clip read "3"" and "2 3/4"", i.e. bolts 2 3/4" and 5 3/4" from the face; with the clip's 6" leg on the
+  flange the outer bolt would stand 1/4" from the toe, and its head over PL 1's end.  Built at v2.3.4's 2" / 5"; ASKED (HANDOFF §7).

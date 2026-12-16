@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.4 — 2026-12-16 (rounds v2.4.1 – v2.4.7) — B6 and B5 checked again and finished: steel, connections, concrete, footings
+## v2.4 — 2026-12-16 (rounds v2.4.1 – v2.4.8) — B6 and B5 checked again and finished: steel, connections, concrete, footings
 
 The fifth conversation.  B6 and B5 (one double-height level) checked again as B4 was in v2.3 (the user): every string, Book 5 row and
 Book 6 sheet for B5's steel; B5's concrete rebuilt from Book 8 (sections at sub-level 4, and the "Concrete fireproofing" sheets found
@@ -20,7 +20,8 @@ this time) with every opening on its strings; B6's footings against SA-1; column
   bands across the wall (M-M at 430 / 433, P-P at 154 / 157 round brace G126A, R-R at 148 / 151); the 10C15.3's casing outside walls
   300 / 200 and across the SE chamfer (K-K / L-L), thickened round the P02 angles.  Material `rigid_insul`.
 - **Tools:** `bare_check.ts` (samples every steel face; bare = outside concrete and not against steel), `region_dump.ts` (faces in a
-  box) and a small z-buffer renderer for review views (outside the repo, tools of the session).
+  box), `bolt_grip.ts` (v2.4.8: every bolt's head and nut on steel, its grip through two pieces) and a small z-buffer renderer for
+  review views (outside the repo, tools of the session).
 
 ### Changed or corrected
 
@@ -39,6 +40,11 @@ this time) with every opening on its strings; B6's footings against SA-1; column
   (SA-1, SA-3, SA-4 and SCA-1 agree; the Revit's 89'-2" the outlier), with their footings, plates, anchors, the beams on their line and
   into their faces (B5 and B4), and the concrete; the grillage encasements filled between the beams (they had been hollow).
 
+- **The check of the whole conversation (v2.4.8, the user):** 5867's seat at 1009 (529A) centred on the beam past the flange's tip as
+  6-AB2-174 draws it (it had been slid onto the face and lost its bolts); 260C seats at a face's end kept whole and centred (6-AB1-65.3;
+  5880 - 5882, 5920, 5864, 5852 had 3 3/4" seats and half their bolts: 56 bolts restored); B4's 3929 runs to 605's face as 6-AB1-221's
+  plan draws it (an assumed A had stopped it 2 1/4" short, its clip's outer bolt off the beam).  RULES 121 gains the exception.
+
 ### Decisions with the user
 
 - 4 1/2" part slab at +9'-0" with its two pieces on block walls; 12" cavity walls, the 6" CMU the interior face.
@@ -55,16 +61,19 @@ this time) with every opening on its strings; B6's footings against SA-1; column
 
 ### Open assumptions
 
+- 715's clip bolts on 3929 (B4) at 2" / 5" from 605's face: the plan's "2 3/4"" / "3"" would put the outer one 1/4" from the 6" leg's
+  toe (asked).
 - The iron stairs' widths and make (A-A-9's notes illegible); the soffit clips' size; the part plan's walls' bottom El 242'-0" (the
   B6 slab's top); interior footings 1101 - 1108 / 1201 - 1208 3'-8" deep (unreadable on SA-1; the Revit's); a wrap in an opening's
   corner notches it, one along most of a side moves the side (the user's "smooth openings"); the bare grillage wedges under the I-beams'
   sloped flanges (enclosed).
 
 Checks: the offline suite (19) on every round; steel_check ':b5:' / ':b4:' 0 overlaps / 0 floating after each change; bare-steel audits
-for B5 and B6; the browser QA on v2.4.7.
+for B5 and B6; the browser QA on v2.4.7 and v2.4.8; v2.4.8 the whole conversation checked again (B5 audit, steel checks, bolt grip,
+bare steel, openings against their strings, footings over SA-1, 706 / 805 in every file, the stairs).
 
 Rounds: v2.4.1 B5 steel · v2.4.2 the user's two fixes · v2.4.3 iron stairs · v2.4.4 B5 concrete · v2.4.5 B6 footings, answers, studs ·
-v2.4.6 706 / 805 moved, grillage encasements · v2.4.7 posts and hangers, QA, handoff.
+v2.4.6 706 / 805 moved, grillage encasements · v2.4.7 posts and hangers, QA, handoff · v2.4.8 the extensive check: seats, bolts, 3929.
 
 ---
 

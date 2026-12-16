@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.4.7 (2026-12-16; conversation v2.4 — B6 and B5 checked again and finished, as B4 was in v2.3; handed off)  ·  **Next:** v2.5.1 — B3 (S-A-5), the next conversation (§7)
+**Last version:** v2.4.8 (2026-12-16; conversation v2.4 — B6 and B5 checked again and finished, as B4 was in v2.3; v2.4.8 the user's extensive check of the conversation's work; handed off)  ·  **Next:** v2.5.1 — B3 (S-A-5), the next conversation (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -190,6 +190,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ### Open questions (asked, not yet answered)
 
+- **715's top clip on 3929 (B4, 6-AB1-221 plan, v2.4.8):** the plan writes "3"" and "2 3/4"" by the clip's 2 - 1" bolts, read as 2 3/4" and
+  5 3/4" from 605's W face; but the clip is L 6 x 3 1/2 x 3/8 with its 6" leg on the flange, which would leave the outer bolt 1/4" from
+  the toe (a 1" bolt wants 1 1/4").  Built at 2" / 5" (v2.3.4's scaled reading) until the user reads the dimension.
+
 
 - **B5:** settled in v2.4 (above); still open: the iron stairs' widths and make (A-A-9's notes illegible).
 - **B4 framing:** settled in v2.3: the NE stair's west hanger on "201'-3""; X-X's beams skipped; Book 5's studs built;
@@ -217,6 +221,23 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.4.8 (2026-12-16): the conversation's work checked again (the user: "run an extensive check on everything from this
+  conversation").**  Re-run on the current data: B5's audit (`audit_b5.py`), steel_check ':b5:' / ':b4:', the bare-steel audits (B5,
+  B6), every opening edge against its SCA-2 string (15, all to 1/1000 ft), 706 / 805 in every file (columns, Revit corrections,
+  footing, plate, anchors, beams), every footing over SA-1 (centred, sized to its strings; 807 1" south so it meets 708 on SA-1's
+  shared line, the strings' 1/2"), the iron stairs' rises and goings, a new **bolt grip check** (`tools/plans/bolt_grip.ts`: each bolt's
+  head and nut on steel, its grip through two pieces, the build's moves off the braces' plates applied).  Found and fixed:
+  (1) **5867 at 1009 (529A)** had its seat slid back onto the column's face, the beam's bolts lost: 6-AB2-174's plan draws the 8B's seat
+  centred on the beam past the flange's tip (the beam's centre line 0.7" past it), now so, 2 + 2 bolts.  (2) **Seats cut short** where a
+  beam sits at a face's end (5880, 5881, 5882, 5920, 5864, 5852: a 6" 260C seat built 3 3/4", half its bolts): 6-AB1-65.3's plan draws
+  the seat whole, centred, past the corner; a seat with half or more on the face now keeps its length (`connections.seat_angle`), 56
+  bolts restored.  (3) **B4's 3929 at 605 (715 b-b)** stopped 2 1/4" off the face on an assumed A 9 1/4" (Z-Z's), its outer clip bolt off
+  the beam's end: the plan draws it to the face; no A, the end 1/2" off (asked: the clip's bolt dimension, §7).  B5 / B4 concrete
+  regenerated (17 wraps follow the seats).  Results: steel_check ':b5:' / ':b4:' 0 / 0; bolt grip B5 1,614 and B4 4,090 bolts all clamp
+  steel; B5 bare samples 23 (v2.4.4 37: the NE stair's ends at 5359), 19-A-926's outside; B6 Tower A 0.53 M (the flange-zone wedges by the
+  fillets and the stiffeners' edges, enclosed); the audit's remaining items the documented ones (5909's back-to-back angles share their
+  bolts).  Offline suite 19/19 ok; browser QA (`qa/run.py --quick`) all ok (18 in the browser, 828 s).
 
 - **v2.4.7 (2026-12-16): the posts and hangers; QA; the conversation's handoff.**  The 17 posts between B6 and B5 drawn over SA-1 at
   their (PP) marks: every one on its strings (194'-8" x 5; 14'-10" / 131'-0"; 37'-2" / 120'-8" and 86'-0"; 23'-1" / 76'-2 1/2";
@@ -265,7 +286,7 @@ Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 �
   111H's and 350A's top angles turned short leg up (their 5" leg stood 1" out of the slab).  Bare-steel audit (new
   `tools/plans/bare_check.ts`): 12,016 bare samples on B5's beams and connections -> 37 (the NE stair's 5358 / 5356 ends at 5359, and
   19-A-926's 20Is outside the tower, not counted); steel_check ':b5:' 0 overlaps / 0 floating.  New tools: `bare_check.ts`,
-  `region_dump.ts` (faces in a box, for renders).
+  `region_dump.ts` (faces in a box, for renders).  (v2.4.8: `bolt_grip.ts`, every bolt clamping steel.)
 
 - **v2.4.3 (2026-12-16): the iron stairs (the user's two notes).**  (1) The top rail turns into each post by a mitred, welded corner (both
   pipes trimmed on the plane bisecting the bend: no open pipe end), the mid rail welded into the posts.  (2) Every tread the full going,

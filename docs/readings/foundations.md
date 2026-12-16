@@ -339,3 +339,12 @@ The drawn outlines are not to scale (608 drawn about 10'-4" deep for its "9'-8""
   over their thickness and fillets, webs between), the grout filling the lower tier's outline under it.
 - SCA-1 registered (fit [12.3902, 3005.01, 12.4504, 1623.67], 49 columns, rms 1.7 px): the slab, the dashed encasement outlines, the
   elevator pit (8-AB4-4A), the condensate pits and trenches agree with the build; the "PAD" by 707 / 806 waits for the architecture.
+
+## v2.4.8: checked again
+- Every core and interior footing drawn over SA-1 (registered as v2.4.5): each on its drawn outline with the scan's local drift, sized
+  to its strings.  Every pit part, base plate, grillage and anchor group centred on its column to 0.1", but 807's footing: 1" south
+  (z 5.624, the column 5.542), where the Revit tracing put it so that it meets 708's on SA-1's one shared line (708 "10'-4"" and 807
+  "10'-2"" centred on their columns would leave 1/2" between them).  Kept: the shared line drawn.
+- 706 / 805 at x 14.5416 in every file: columns.json, b6b5_rvt.json (x_revit kept), their pit, base plates and anchors (centred).
+- B6 bare steel (Tower A): 0.53 M samples, all in the flange zones: the fillets' and the stiffeners' edges by the I-beams' sloped
+  flanges, enclosed in the encasement.

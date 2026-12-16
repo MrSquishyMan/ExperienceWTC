@@ -43,8 +43,10 @@ D7 = {
     '715': [S('z', 9.25, 12, (5.5, .5), (6.25, .5), L=(4, .75), name='Z-Z'), S('z', 20.75, 10, (6, .375), (6, .5), L=(2, 1), name='Z1-Z1'),
             # v2.3.4 (the user: "do what the plan says"): 3929 into the W face has no Z mark; section b-b draws its seat PL 7 x 1/2 on
             # PL 7 x 1/2, 10" deep (3/8 welds), no bolts in it; the plan its top clip L 6 x 3 1/2 x 3/8 x 0'-6", 2 - 1" A325 along the
-            # beam 3" apart on one gage line 2" north of the web (scaled); A as Z-Z (the plan gives none)
-            S('z', 9.25, 10, (7, .5), (7, .5), L=(0, 1.0), name='b-b', clip=(6, 3.5, .375, 6, 2, 1.0, (2.0, 5.0), -2.0))],
+            # beam 3" apart on one gage line 2" north of the web (scaled).  v2.4.8 (300 dpi): the plan draws the beam to the face (no
+            # A: the end 1/2" off it; A 9 1/4" had left the outer bolt off the beam's end).  The plan's "2 3/4"" / "3"" by the clip would
+            # put the outer bolt 1/4" from a 6" leg's toe: the bolts kept at 2" / 5" (scaled, v2.3.4) until the user reads it (ASKED)
+            S('z', None, 10, (7, .5), (7, .5), L=(0, 1.0), name='b-b', clip=(6, 3.5, .375, 6, 2, 1.0, (2.0, 5.0), -2.0))],
     '716': [S('fp', 25.75, 12, (7, .625), (10.5, .625), (6.5, .625), None, (3, 1), 'X-X'), S('fp', 9.75, 12, (6, .625), (7, .75), (7, .75), (6, 1), (6, 1), 'Y-Y'),
             # section a-a (Tower A only): the 30WF108 from the S beside the column's corner: PL 3/4 seat (4 - 1" A490) on PL 1" stiffener
             # 1'-2" deep (4" + 6"), a top plate with shim welded 7/16 to the column

@@ -196,6 +196,9 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         if sp is SEAT_L['111H'] and m['shape'].startswith('14B'):
             v = 6; src = src.replace('seat L8 x 4 x 1', 'seat L8 x 6 x 1 x 0\'-5" for the 14B (the table\'s third column)')
         s0, s1 = span_of(L, wface or wmax, 3.5)        # v2.4.1: an angle welded to the face stays on the face (it slides to it)
+        if wface and wmax[0] <= -L / 2 and L / 2 <= wmax[1] and min(L / 2, wface[1]) - max(-L / 2, wface[0]) >= L / 2:
+            s0, s1 = -L / 2, L / 2                      # v2.4.8: 260C / 529A draw the seat whole and centred on the beam where the beam sits at
+                                                        # the face's end, past the corner, half or more of it welded on the face
         fr.box(0, h, s0, s1, B - t * IN, B, src, tag + ':seat')
         fr.box(0, t, s0, s1, B - v * IN, B - t * IN, src, tag + ':seat')
         seat_bolts(fr, m, h, sp['nb'], B - t * IN, src, s0=max(s0, -bf / 2), s1=min(s1, bf / 2))
@@ -411,6 +414,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 # the face's own extent across the beam (the column's outline), 1/4" in from its edges for the welds
                 c_ = CB[e['id']]; half_ = (c_['sz'] if fr.ax == 0 else c_['sx']) / 2; ctr_ = (c_['x'], c_['z'])[1 - fr.ax]
                 wface = (max(wmax[0], (ctr_ - half_ - fr.lat) / IN + 0.25), min(wmax[1], (ctr_ + half_ - fr.lat) / IN - 0.25))
+                if dd == '529A/B' and not (wface[0] + 1 <= 0 <= wface[1] - 1):
+                    # v2.4.8: 6-AB2-174's plan draws the 8B's seat (and its 2 bolts) past the flange's tip, welded to the flange's face and
+                    # its end: the beam's centre line lies just past the tip (5867 at 1009, "22'-11"").  Centred on the beam, not slid onto the face.
+                    wface = None
                 if dd in SEAT_L: seat_angle(fr, m, SEAT_L[dd], f'{src0}: {SEAT_L[dd]["src"]}', tag, wmax, wface)
                 elif dd in STIFF:
                     c_ = CB[e['id']]; cside = 1 if (c_['x'], c_['z'])[1 - fr.ax] > fr.lat else -1
