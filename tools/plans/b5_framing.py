@@ -216,6 +216,56 @@ for (x0, z0, x1, z1), no, off in CORE:
     mem(no, a, b, off if off is not None else TYP, f'SA-3 rev 7 beam {no or "(number illegible)"} ({(B5[no]["shape"] if no else "12B16.5")}'
         f'{", +%d\'-%d\"" % (int(off), round((off % 1) * 12)) if off is not None else ", +13\'-2\" (note 1)"}); plan position: the user\'s Revit S-A-3', shape=shape)
 
+# ---------------------------------------------------------------- every line on its string (v2.4.1, RULES 111 / 118: "even 1" is too much")
+# The Revit lines above give each member's place to within a fraction of an inch; the place itself is the string's (the SA-3 strings read
+# beam by beam in v2.2.18, docs/readings/b5_strings_log.txt; 5847's "143'-11"" read in v2.4.1), or, for a line with no string of its own,
+# the centre line of the columns it runs between (columns.json, themselves on their strings).  Each line is set exactly; a residual over
+# 0.35" from its string is a move.  v2.4.1 read three of the log's strings again at 8 - 10x: 5849's is "135'-1"" (logged 135'-1 1/2"),
+# the south row's "78'-0"" (logged 78'-0 1/2"), 5890's "107'-4"" (19-A-909 dimensions it; logged 107'-4 1/2"): the Revit had all three.  Lines between two columns whose centres differ (5870 / 5835 on
+# 701 / 901, the v2.2.19 "columns' own strings" lines) keep the Revit's place: no string of their own.
+def ft_in(s):
+    import re
+    m_ = re.fullmatch(r"(\d+)'-(\d+)(?: (\d+)/(\d+))?\"", s); f_, i_, n_, d_ = m_.groups()
+    return int(f_) + (int(i_) + (int(n_) / int(d_) if n_ else 0)) / 12
+EREF = 103.583                                   # the east / south reference lines (x, z = 103.583 - string)
+STRINGS = {  # member number -> [(axis of the value, string)]: the strings that touch the member's own line (b5_strings_log.txt)
+    5836: [('x', "155'-4\"")], 5838: [('x', "138'-9\""), ('x', "118'-2\""), ('x', "89'-5\"")], 5840: [('x', "71'-9\""), ('x', "64'-7\"")],
+    5881: [('z', "146'-2 1/2\""), ('z', "60'-11 1/2\"")], 5880: [('z', "146'-2 1/2\""), ('z', "60'-11 1/2\"")], 5882: [('z', "146'-2 1/2\""), ('z', "60'-11 1/2\"")],
+    5920: [('z', "146'-2 1/2\""), ('z', "60'-11 1/2\"")], 5845: [('x', "149'-9\"")], 5834: [('x', "149'-9\"")], 5846: [('x', "149'-9\"")],
+    5886: [('z', "129'-2\""), ('z', "78'-0\"")], 5885: [('z', "129'-2\""), ('z', "78'-0\"")], 5887: [('z', "129'-2\"")], 5897: [('z', "78'-0\"")],
+    5922: [('z', "129'-2\""), ('z', "78'-0\"")], 5888: [('z', "129'-2\""), ('z', "78'-0\"")],
+    5849: [('x', "135'-1\""), ('x', "126'-3\""), ('x', "136'-1\""), ('x', "71'-9\"")], 5844: [('z', "123'-7\"")],
+    5851: [('x', "100'-4\"")], 5852: [('x', "89'-7\"")], 5862: [('x', "64'-7\"")], 5861: [('x', "64'-7\"")], 5859: [('x', "64'-7\"")],
+    5890: [('z', "107'-4\"")], 5891: [('z', "107'-3\"")], 5853: [('x', "117'-6 1/2\"")], 5876: [('x', "88'-7\"")], 5874: [('x', "106'-11\"")],
+    5878: [('x', "77'-10\"")], 5879: [('x', "71'-3\"")], 5893: [('z', "110'-1 1/2\"")], 5854: [('x', "117'-11 1/2\"")],
+    5896: [('z', "92'-2\"")], 5895: [('z', "92'-2\"")], 5894: [('z', "96'-8\"")], 5924: [('x', "57'-11\""), ('x', "37'-10\"")],
+    5918: [('x', "47'-10\"")], 5841: [('x', "26'-3\"")], 5842: [('x', "14'-8 1/2\"")], 5919: [('z', "146'-1 1/2\"")], 5883: [('z', "146'-1 1/2\"")],
+    5884: [('z', "130'-11\"")], 5863: [('z', "120'-8\"")], 5864: [('x', "37'-0\"")], 5866: [('x', "30'-1\"")], 5867: [('x', "22'-11\"")],
+    5868: [('z', "76'-2 1/2\"")], 5837: [('z', "141'-11\""), ('z', "65'-3\"")], 5843: [('x', "159'-9\"")], 5847: [('x', "143'-11\"")],
+    # v2.4.1, read on SA-3 for the lines the log had left on the Revit's place
+    5917: [('z', "86'-0\"")], 5919: [('z', "146'-1 1/2\""), ('z', "61'-0 1/2\"")], 1939: [('x', "155'-4\"")],
+    5356: [('x', "32'-6\"")], 5357: [('x', "24'-8 1/2\"")], 5358: [('x', "13'-7\"")], 5359: [('z', "197'-4\"")], 5355: [('z', "201'-3\"")],
+}
+SNAPLOG = []
+_core_ids = [c['id'] for c in COLJ['core'] + COLJ['interior']]
+_cxyz = {c['id']: (c['x'], c['z']) for c in COLJ['core'] + COLJ['interior']}
+def snap(m):
+    ax = 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1; k = 1 - ax; lax = 'xz'[k]; lat = m['a'][k]
+    best = None
+    for a_, s_ in STRINGS.get(m['no'], []):
+        if a_ != lax: continue
+        v = round(EREF - ft_in(s_), 4)
+        if abs(v - lat) < 0.75 * IN and (best is None or abs(v - lat) < abs(best[0] - lat)): best = (v, f'string "{s_}"')
+    if best is None:
+        for cid in _core_ids:
+            v = round(_cxyz[cid][k], 4)
+            if abs(v - lat) < 0.35 * IN and (best is None or abs(v - lat) < abs(best[0] - lat)): best = (v, f'column {cid}\'s centre line')
+    if best is None: SNAPLOG.append(f'{m["no"]} ({lax} {lat:.4f}): no string or column line within reach, the Revit\'s place kept'); return
+    SNAPLOG.append(f'{m["no"]} {lax} {lat:.4f} -> {best[0]:.4f} ({(best[0] - lat) * 12:+.2f}"), {best[1]}')
+    m['a'][k] = m['b'][k] = best[0]
+    m['src'] = m['src'].replace("plan position: the user's Revit S-A-3", f"plan position: {best[1]} (SA-3; the Revit's line {(best[0] - lat) * 12:+.2f}\")")
+for m in members: snap(m)
+
 # ---------------------------------------------------------------- the west strip (SA-3 only; the Revit does not draw it)
 LINE = 103.583 - (194 + 8 / 12)           # the 14WF30s' and the posts' line, "194'-8"" west of the east reference line
 POSTZ = [-20.0, -10.0, 0.0, 10.0, 20.0]   # the posts on it (S-A-1 / SA-2 550A)
@@ -441,6 +491,25 @@ for z, no in [(-10.0, 5905), (0.0, 5904), (10.0, 5905), (20.0, 5904), (30.0, 590
 S2_BOT = 274.0 - 5 * IN - 8 * IN
 posts.append(dict(x=-16.5, z=40.375, pipe='6xs', base='20-A-2', cap=dict(t=0.75 * IN, w=7 * IN, src='20-A-2 Det. A: PL 7 x 3/4 x 0\'-7" welded to the pipe under the S-2 member'),
                   top=round(S2_BOT - 0.75 * IN, 4), carries=[], src='20-A-2 (Book 20): 6" x-strong pipe post at 120\'-1" / 63\'-2 1/2" from El 242 to S-2 (El 274); the member over it ASSUMED 8" deep at (-5): ASKED'))
+# v2.4.1: the cap under the beam that sits on each 550A post is the plate its Book 5 detail names (6-AB2-153 503A / 503B, 504A; 6-AB2-155
+# 507), on 552's plan (12" along the beam): 503B PL 5/8, 503A / 504 / 507 PL 1/2 (v2.2 had 552's PL 3/4 under every one)
+def sitting_detail(px, pz):
+    best = None
+    for m in members:
+        for end in ('a', 'b'):
+            e = m['ends'].get(end) or {}
+            if e.get('to') == 'post' and abs(e['at'][0] - px) < 0.05 and abs(e['at'][1] - pz) < 0.05:
+                det = m['sched']['left' if end == 'a' else 'right']
+                if best is None or sh(m['shape'])['d'] > best[1]: best = (det, sh(m['shape'])['d'], m['no'])
+    return best
+for p in posts:
+    if p['base'] != '550A': continue
+    sd = sitting_detail(p['x'], p['z'])
+    det = sd[0] if sd else ('507' if any(m['sched'] and m['sched'].get('right') == '507' and abs(m['b'][0] - p['x']) < 2 and abs(m['b'][1] - p['z']) < 0.1 for m in members) else None)
+    tP = {'503A': 0.5, '503B': 0.625, '504': 0.5, '507': 0.5}.get(det)
+    if tP:
+        old_t = p['cap']['t']; p['cap'] = dict(t=round(tP * IN, 6), w=12 * IN, src=f'6-AB2-{"155 detail 507" if det == "507" else "153 detail " + det}: PL {"5/8" if tP > 0.6 else "1/2"} on the post under {sd[2] if sd else "the beam"} (552\'s 12" plan), 5/16 weld to the pipe')
+        p['top'] = round(p['top'] + old_t - p['cap']['t'], 4)
 for p in posts:
     if p['base'] not in ('550A',): continue
     if p['base'] == '550A' and not any(abs(p['x'] - q['x']) < 0.05 and abs(p['z'] - q['z']) < 0.05 for q in RVT['pipe_posts']): raise SystemExit(f'post {p} not on S-A-1')
@@ -508,5 +577,6 @@ p = os.path.join(ROOT, 'data', 'tower_a', 'b5_framing.json')
 json.dump(out, open(p, 'w'), indent=1)
 print(len(members), 'members', len(posts), 'posts', len(runs), 'channel pieces', len(angles), 'angle pairs')
 print('\n'.join(notes))
+print('\n'.join(SNAPLOG))
 nos = sorted({m['no'] for m in members if m['no']})
 print('numbers used', len(nos), 'not in Book 5:', [n for n in nos if n not in B5])

@@ -58,11 +58,11 @@ SEAT_L = {   # unstiffened seats: outstanding leg h, leg on the column v, t, len
     '529A/B': dict(h=4, v=6, t=5 / 8, L=8, top=(4, 3.5, 5 / 16, 5), nb=2, src='6-AB2-174 detail 529A (section b-b, the 8B): seat L6 x 4 x 5/8 x 0\'-8", top L4 x 3 1/2 x 5/16 x 0\'-5", 2 - 3/4" A325'),
 }
 STIFF = {    # stiffened seats: stiffener P (out Pa, t tp), seat Q (across Qw (None: the flange + 1"), along Qa, t tq), height A under the beam
-    '111A': dict(Pa=5, tp=5 / 8, Qw=7, Qa=6, tq=5 / 8, A=10, top=(4, 3, 5 / 16, 6), nb=4, src='6-AB2-13 / 13.1 detail 111A: PL P 5 x 5/8, PL Q 7 x 5/8 (its length along the beam ASSUMED 6"), B 0\'-10", top L4 x 3 x 5/16 x 0\'-6", 4 + 2 - 3/4" A325'),
+    '111A': dict(Pa=5, tp=5 / 8, Qw='edge', Qa=7, tq=5 / 8, A=10, top=(4, 3, 5 / 16, 6), nb=4, src='6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5" out, B 0\'-10" deep), PL Q 7 x 5/8 (7" out from the face; across, C "the minimum required for bolt edge distance": the gage + 2 x 1 1/4"), 4 - 3/4" A325 in two rows 3" apart, top clip S L4 x 3 x 5/16 x 0\'-6" with 2 - 3/4"'),
     '343A': dict(Pa=4, tp=0.5, Qw=None, Qa=6, tq=0.5, A=12, top=(6, 4, 3 / 8, 6), nb=3, src='6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1\'-0" deep (4" out), 3 - 3/4" bottom, top L6 x 4 x 3/8 x 0\'-6", 2 - 3/4"; the beam\'s flange cut 5" by the column ("cut not chip")'),
     '283H': dict(Pa=5, tp=7 / 16, Qw=None, Qa=6, tq=0.75, A=9, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-90.4 / 90.5 detail 283H: PL P 5 x 7/16, PL Q 3/4, A 0\'-9", 4 - 3/4" A325 @ 3", top L4 x 3 1/2 x 5/16 x 0\'-5 1/2"'),
-    '260A': dict(Pa=5, tp=3 / 8, Qw=None, Qa=6, tq=3 / 8, A=12, top=(4, 3, 5 / 16, 5.5), nb=4, src='6-AB1-65 / 65.1 detail 260A: PL P 5 x 3/8, PL Q 3/8 (its plan size ASSUMED), A 1\'-0", top L4 x 3 x 5/16, 4 + 2 - 3/4"'),
-    '260B': dict(Pa=5, tp=3 / 8, Qw=None, Qa=6, tq=3 / 8, A=9, top=(4, 3, 5 / 16, 5.5), nb=4, src='6-AB1-65 / 65.1 detail 260B: PL P 5 x 3/8, PL Q 3/8 (its plan size ASSUMED), A 0\'-9", top L4 x 3 x 5/16, 4 + 2 - 3/4"'),
+    '260A': dict(Pa=5, tp=3 / 8, Qw=None, Qa=7.5, tq=3 / 8, A=12, C=4, top=(4, 3, 5 / 16, 5.5), nb=4, src='6-AB1-65 / 65.1 detail 260A (v2.4.1, all views read): PL P 5 x 3/8 (A 1\'-0" deep), PL Q 3/8 tapered in plan from C 0\'-4" past the beam\'s centre line on the column\'s side at the face to the flange\'s edge past the bolts, 4 - 3/4" K @ 3" (the first row 3" off the face), top angle S L4 x 3 x 5/16 (its length per 6-AB1-1, 5 1/2") with 2 - 3/4"'),
+    '260B': dict(Pa=5, tp=3 / 8, Qw=None, Qa=7.5, tq=3 / 8, A=9, C=4, top=(4, 3, 5 / 16, 5.5), nb=4, src='6-AB1-65 / 65.1 detail 260B (v2.4.1, all views read): PL P 5 x 3/8 (A 0\'-9" deep), PL Q 3/8 tapered in plan from C 0\'-4" past the beam\'s centre line on the column\'s side at the face to the flange\'s edge past the bolts, 4 - 3/4" K @ 3" (the first row 3" off the face), top angle S L4 x 3 x 5/16 (its length per 6-AB1-1, 5 1/2") with 2 - 3/4"'),
     '353A': dict(Pa=5, tp=0.5, Qw=8, Qa=9, tq=3 / 8, A=13, top=(4, 4, 5 / 16, 4.5), nb=4, src='6-AB1-160 / 160.1 detail 353A: PL P 5 x 1/2, PL Q 8 x 3/8, A 1\'-1", B 9", top L4 x 4 x 5/16 x 0\'-4 1/2", 4 + 2 - 3/4" A325'),
     '756A': dict(Pa=5.5, tp=0.5, Qw=None, Qa=5.5, tq=0.5, A=10, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-254 detail 756A: PL P 1/2, PL Q 1/2, A 0\'-10", B 0\'-5 1/2", 4 - 3/4" (slotted in Q); top clip L ASSUMED L4 x 3 1/2 x 5/16 x 0\'-5 1/2"'),
     '528A': dict(Pa=6, tp=0.5, Qw=6, Qa=8, tq=0.5, A=9.5, top=(4, 3.5, 5 / 16, 6), nb=2, src='6-AB2-173 detail 528A: seat PL 6 x 1/2 x 0\'-8" on PL 6 x 1/2 x 0\'-9", top L4 x 3 1/2 x 5/16 x 0\'-6", 2 - 3/4" A325'),
@@ -77,7 +77,7 @@ SIDE = {     # the beam beside the column: the plate / angle on the web, welded 
     '525A': dict(t=0.5, n=3, p=4, d=0.75, src='6-AB2-170 detail 525A: PL 1/2 welded to the column, 3 - 3/4" A325 @ 4"'),
     '528A': dict(t=0.5, n=3, p=4, d=0.875, src='6-AB2-173 detail 528A: PL 1/2 welded to the column, 3 - 7/8" A325 @ 4"'),
     '513A': dict(t=5 / 8, n=2, p=5, d=0.875, src='6-AB2-160 detail 513A: PL 5/8 welded 5/16 to column 509\'s flange, 2 - 7/8" A325 @ 5" through the web (the reading ASSUMED, v2.2.6)'),
-    '220A': dict(seat=True, tp=3 / 8, tq=3 / 8, A=12, bar=(3, 5 / 16, 7), src='6-AB1-27 / 27.1 detail 220A: the beam on a seat PL Q 3/8 on PL P 3/8 (A 1\'-0") welded to the column\'s end, 4 - 3/4" A325 (M) @ 3" through the bottom flange; on top PL S 3 x 5/16 x 0\'-7" welded to the column'),
+    '220A': dict(seat=True, tp=3 / 8, tq=3 / 8, tr=3 / 8, A=12, bar=(3, 5 / 16, 7), src='6-AB1-27 / 27.1 detail 220A (v2.4.1, all views read): the beam passing the box\'s face on PL Q 3/8 the column\'s width along (plan b-b), PL P 3/8 stiffeners A 1\'-0" deep under each side plate, 4 - 3/4" A325 (M) @ 3" symmetrical on the centre line; PL R 3/8 on the top flange the column\'s width along, C.P. to the column, PL S 3 x 5/16 x 0\'-7" on it'),
 }
 SPLICE = {   # the web splice of two beams butting at a column's centre line beside it
     '350A': dict(t=3 / 8, n=3, p=3, d=0.75, src='6-AB1-157.2 / .3 detail 350A: web splice PL P 3/8, 3 - 3/4" A325 @ 3" each side (K)'),
@@ -92,7 +92,7 @@ TAB = {      # a shear plate welded to the support, bolted through the web: t, b
     '513A': dict(t=5 / 8, n=2, p=5, d=0.875, a=2.5, src='6-AB2-160 detail 513A: PL 5/8 welded 5/16 to the girder, 2 - 7/8" A325 @ 5"'),
     '170G': dict(t=3 / 8, n=2, p=3, d=0.75, a=1.75, cols=2, src='6-AB2-73 / 73.2 detail 170G: PL P 3/8 welded 1/4 to the girder\'s web, 4 - 3/4" bolts K @ 3" (two rows of two), the beam coped'),
     '528A-col': dict(t=0.5, n=3, p=4, d=0.875, a=2.5, src='6-AB2-173 detail 528A: PL 1/2 welded to the column, 3 - 7/8" A325 @ 4" through the web'),
-    '755': dict(t=7 / 8, n=2, p=3, d=1.0, a=1.75, cols=2, src='6-AB1-253 detail 755: PL P 7/8 welded to the column, 4 - 1" bolts 3" x 3" (slotted in P)'),
+    '755': dict(t=7 / 8, n=2, p=3, d=1.0, a=1.5, cols=2, src='6-AB1-253 detail 755 (v2.4.1): PL P 7/8 welded C.P. to the column, 6" out (1 1/2" + 3" + 1 1/2"), 4 - 1" bolts K 3" x 3" (slotted in P)'),
 }
 
 
@@ -114,6 +114,12 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             p, q = s.w(a0 * IN, s0 * IN), s.w(a1 * IN, s1 * IN)
             parts.append(dict(lo=[round(min(p[0], q[0]), 5), round(e0, 5), round(min(p[1], q[1]), 5)],
                               hi=[round(max(p[0], q[0]), 5), round(e1, 5), round(max(p[1], q[1]), 5)], g=s.g, src=src, tag=tag))
+        def poly(s, pts, e0, e1, src, tag):
+            """a flat plate of its own outline, pts (a, s) in inches, laid level between e0 and e1 (a tapered plate, 260A / 260B)"""
+            w_ = [s.w(a * IN, v * IN) for a, v in pts]
+            xs, zs = [q[0] for q in w_], [q[1] for q in w_]
+            parts.append(dict(lo=[round(min(xs), 5), round(e0, 5), round(min(zs), 5)], hi=[round(max(xs), 5), round(e1, 5), round(max(zs), 5)],
+                              poly=[[round(q[0], 5), round(q[1], 5)] for q in w_], g=s.g, src=src, tag=tag))
         def bolt(s, a, sv, e, along, c0, c1, d, src, flat=None):
             """a bolt at (a, s) inches / El e, its axis along 'a' | 's' | 'e'; c0 / c1: the head's / the nut's bearing faces in that
             coordinate (a, s: inches; e: El).  p: the two other world coordinates in axis order (x, El, z)"""
@@ -182,19 +188,29 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
 
     def seat_angle(fr, m, sp, src, tag, wmax=(-99, 99)):
         d, bf, tf, tw = dims(m); B = m['top'] - d * IN
-        L = sp['L'] or (5 if (m['shape'].startswith('8B') or m['shape'].startswith('12B') or m['shape'] in ('8WF17', '8WF20')) else 8)
+        L = sp['L'] or (5 if (m['shape'].startswith('8B') or m['shape'].startswith('12B') or m['shape'].startswith('14B') or m['shape'] in ('8WF17', '8WF20')) else 8)
         h, v, t = sp['h'], sp['v'], sp['t']
+        if sp is SEAT_L['111H'] and m['shape'].startswith('14B'):
+            v = 6; src = src.replace('seat L8 x 4 x 1', 'seat L8 x 6 x 1 x 0\'-5" for the 14B (the table\'s third column)')
         s0, s1 = span_of(L, wmax, 3.5)
         fr.box(0, h, s0, s1, B - t * IN, B, src, tag + ':seat')
         fr.box(0, t, s0, s1, B - v * IN, B - t * IN, src, tag + ':seat')
         seat_bolts(fr, m, h, sp['nb'], B - t * IN, src, s0=s0, s1=s1)
         top_angle(fr, m, sp['top'], src, tag, wmax)
 
-    def stiff_seat(fr, m, sp, src, tag, wmax=(-99, 99)):
+    def stiff_seat(fr, m, sp, src, tag, wmax=(-99, 99), cside=0):
         d, bf, tf, tw = dims(m); B = m['top'] - d * IN
         Qa, tq, A = sp['Qa'], sp['tq'], sp['A']
-        s0, s1 = span_of(sp['Qw'] or bf + 1, wmax, 3.5); sc = (s0 + s1) / 2
-        fr.box(0, Qa, s0, s1, B - tq * IN, B, src, tag + ':seatPL')
+        Qw = sp['Qw']
+        if Qw == 'edge': Qw = gage(bf) + 2.5          # C: "the minimum required for bolt edge distance" (111A)
+        s0, s1 = span_of(Qw or bf + 1, wmax, 3.5); sc = (s0 + s1) / 2
+        if sp.get('C') and cside:
+            # 260A / 260B: Q tapered in plan, C past the beam's centre line toward the column at the face, the flange's edge past the bolts
+            far, near = -cside * bf / 2, cside * sp['C']
+            fr.poly([(0, far), (0, near), (Qa, cside * bf / 2), (Qa, far)], B - tq * IN, B, src, tag + ':seatPL')
+            s0, s1 = sorted([far, cside * bf / 2]); sc = 0.0
+        else:
+            fr.box(0, Qa, s0, s1, B - tq * IN, B, src, tag + ':seatPL')
         if 'tee' in sp:
             tbf, ttf, tdd, ttw = sp['tee']; t0, t1 = span_of(tbf, wmax, 3.5)
             fr.box(0, ttf, t0, t1, B - A * IN, B - tq * IN, src, tag + ':tee')
@@ -239,19 +255,57 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         return n
 
     def side_seat(fr, m, end, sp, cid, src, tag, a_c):
-        """220A: the beam passing the column's face on a seat welded to it: PL Q under the bottom flange from the face across the
-        flange, PL P under it square to the face, 4 bolts @ 3" about a_c; PL S across the top flange to the face"""
+        """220A (6-AB1-27 / 27.1, v2.4.1 read in all its views): the beam passing the box column's face, its end at the column's centre
+        line.  Plan b-b: PL Q under the bottom flange the column's width along, from the face across the flange; a PL P stiffener
+        (A deep) under it at each of the box's side plates; bolts M through Q and the bottom flange @ 3" symmetrical on the centre line.
+        Section c-c / d-d: PL R on the top flange the column's width along, from the face across, C.P. to the column; PL S on R at the
+        centre line (3 x 5/16 x 0'-7")"""
         d, bf, tf, tw = dims(m); T = m['top']; B = T - d * IN
         c = CB[cid]; ctr = (c['x'], c['z'])[1 - fr.ax]; half = (c['sx'] if fr.ax == 1 else c['sz']) / 2
         sdir = 1 if ctr > fr.lat else -1; gap = (abs(ctr - fr.lat) - half) / IN
+        ca = (c['x'], c['z'])[fr.ax]; a_ctr = abs(ca - fr.F) / IN; hal = (c['sx'] if fr.ax == 0 else c['sz']) / 2 / IN
         q0, q1 = sorted([sdir * gap, -sdir * (bf / 2 + 0.75)])
-        fr.box(a_c - 3.5, a_c + 3.5, q0, q1, B - sp['tq'] * IN, B, src, tag + ':seatPL')
-        fr.box(a_c - sp['tp'] / 2, a_c + sp['tp'] / 2, q0, q1, B - sp['A'] * IN, B - sp['tq'] * IN, src, tag + ':stiffener')
+        a0, a1 = max(0.0, a_ctr - hal), a_ctr + hal
+        fr.box(a0, a1, q0, q1, B - sp['tq'] * IN, B, src, tag + ':seatPL')
+        for ap in (a0 + 1.0, a1 - 1.0):              # under the box's side plates (PL2 about 2" thick, their centres ~1" in)
+            fr.box(ap - sp['tp'] / 2, ap + sp['tp'] / 2, q0, q1, B - sp['A'] * IN, B - sp['tq'] * IN, src, tag + ':stiffener')
         g = gage(bf)
-        for da in (-1.5, 1.5):
-            for sv in (-g / 2, g / 2): fr.bolt(a_c + da, sv, None, 'e', B - sp['tq'] * IN, B + tf * IN, 0.75, src)
-        w_, t_, L_ = sp['bar']; b0, b1 = sorted([sdir * gap, sdir * gap - sdir * L_])
-        fr.box(a_c - w_ / 2, a_c + w_ / 2, b0, b1, T, T + t_ * IN, src, tag + ':bar')
+        for da in (-4.5, -1.5, 1.5, 4.5):
+            sv = -sdir * g / 2
+            if a0 + 1.0 < a_ctr + da < a1 - 1.0: fr.bolt(a_ctr + da, sv, None, 'e', B - sp['tq'] * IN, B + tf * IN, 0.75, src)
+        r0, r1 = sorted([sdir * gap, -sdir * (bf / 2 + 0.75)])
+        fr.box(a0, a1, r0, r1, T, T + sp['tr'] * IN, src, tag + ':topPL')
+        w_, t_, L_ = sp['bar']; b0, b1 = sorted([sdir * gap, sdir * gap - sdir * w_])
+        fr.box(a_ctr - L_ / 2, a_ctr + L_ / 2, b0, b1, T + sp['tr'] * IN, T + (sp['tr'] + t_) * IN, src, tag + ':bar')
+        return sdir
+
+    def seat350(fr, m, end, cid, src, tag, a_c, into, fside):
+        """350A (6-AB1-157.2 / .3, v2.4.1 read in all its views) on the beam that takes the beam framing in beside the column (section b-b's
+        left side): PL N 1/2 seat on PL O 1/2 (A 1'-0") welded to the column's face, bolts N 2 - 3/4"; angle S 5 x 3 1/2 x 5/16 x 0'-6" on the
+        top flange, its 5" leg on the face, 2 - 3/4"; PL M 1/2 in the web opposite the beam framing in (Detail 1, C.P. to the flanges).
+        The beam beyond the splice takes angle Q (the usual 350 angle)."""
+        d, bf, tf, tw = dims(m); T = m['top']; B = T - d * IN; k = K.get(m['shape'], tf + 0.5)
+        c = CB[cid]; ctr = (c['x'], c['z'])[1 - fr.ax]; half = (c['sx'] if fr.ax == 1 else c['sz']) / 2
+        sdir = 1 if ctr > fr.lat else -1; gap = (abs(ctr - fr.lat) - half) / IN
+        q0, q1 = sorted([sdir * gap, -sdir * (bf / 2 + 0.5)])
+        fr.box(a_c - 3, a_c + 3, q0, q1, B - 0.5 * IN, B, src, tag + ':seatPL')
+        fr.box(a_c - 0.25, a_c + 0.25, q0, q1, B - 12 * IN, B - 0.5 * IN, src, tag + ':stiffener')
+        g = gage(bf)
+        for da in (-1.5, 1.5): fr.bolt(a_c + da, -sdir * g / 2, None, 'e', B - 0.5 * IN, B + tf * IN, 0.75, src)
+        # angle S: 3 1/2" leg on the top flange from the face, 5" leg up the face
+        t = 5 / 16; s_face = sdir * gap
+        h0, h1 = sorted([s_face, s_face - sdir * 3.5]); v0, v1 = sorted([s_face, s_face - sdir * t])
+        fr.box(a_c - 3, a_c + 3, h0, h1, T, T + t * IN, src, tag + ':top')
+        fr.box(a_c - 3, a_c + 3, v0, v1, T + t * IN, T + 5 * IN, src, tag + ':top')
+        sv = sdir * gage(bf) / 2             # the gage line on the column's side, between the web's fillet and the face
+        for da in (-1.5, 1.5): fr.bolt(a_c + da, sv, None, 'e', T + t * IN, T - tf * IN, 0.75, src)
+        # PL M in the web opposite the beam framing in (its far side), between the flanges, clipped at the fillets
+        a_in = abs(into - fr.F) / IN; r = k - tf
+        far = -fside                          # the side away from the beam framing in
+        s0_, s1_ = sorted([far * (tw / 2 + r), far * bf / 2])
+        fr.box(a_in - 0.25, a_in + 0.25, s0_, s1_, B + tf * IN, T - tf * IN, src, tag + ':stiffenerM')
+        s0_, s1_ = sorted([far * tw / 2, far * (tw / 2 + r)])
+        fr.box(a_in - 0.25, a_in + 0.25, s0_, s1_, B + k * IN, T - k * IN, src, tag + ':stiffenerM')
         return sdir
 
     def side(fr, m, end, sp, cid, src, tag, a_c):
@@ -296,7 +350,9 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         """bolts through the cap / plate on the post and the bottom flange, `spacing` (inches) each way of the post's centre"""
         d, bf, tf, tw = dims(m); B = m['top'] - d * IN; g = gage(bf)
         ac = abs((at[0], at[1])[fr.ax] - fr.F) / IN
-        for da in ((-spacing, spacing) if n_side == 2 else (0,)):
+        # one pair (503A / 503B / 504: 2 - 3/4"): on the gage lines 4" from the post's centre toward the span, clear of the pipe (O.D. 4");
+        # 552's plan puts its bolts 4" each way of the centre
+        for da in ((-spacing, spacing) if n_side == 2 else (4.0,)):
             for sv in (-g / 2, g / 2): fr.bolt(ac + da, sv, None, 'e', B - cap_t * IN, B + tf * IN, 0.75, src)
 
     def stiffeners(fr, m, a, t, src, tag):
@@ -332,7 +388,8 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 if det == '529A' and m['shape'].startswith('8B'): dd = '529A/B'
                 if dd in SEAT_L: seat_angle(fr, m, SEAT_L[dd], f'{src0}: {SEAT_L[dd]["src"]}', tag, wmax)
                 elif dd in STIFF:
-                    stiff_seat(fr, m, STIFF[dd], f'{src0}: {STIFF[dd]["src"]}', tag, wmax)
+                    c_ = CB[e['id']]; cside = 1 if (c_['x'], c_['z'])[1 - fr.ax] > fr.lat else -1
+                    stiff_seat(fr, m, STIFF[dd], f'{src0}: {STIFF[dd]["src"]}', tag, wmax, cside=cside)
                     if dd == '528A': tab(fr, m, end, TAB['528A-col'], f'{src0}: {TAB["528A-col"]["src"]}', tag)
                 elif det == '283J':
                     L = {8: 6, 10: 7, 12: 9}.get(int(round(d)), 9); t = 1.0
@@ -374,7 +431,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             elif kind == 'post':
                 at = e['at']
                 if det in ('503A', '503B', '504'):
-                    post_bolts(fr, m, at, 0.75, 2, 4.0, f'{src0}: 6-AB2-197 detail 552 / 6-AB2-153 {det}: the beam on the post\'s cap PL 3/4, 4 - 3/4" A325 (8" apart along the beam)', tag)
+                    # v2.4.1: 6-AB2-153 (503A / 503B, section a-a; 504A, section b-b) govern the post the deeper beam sits on: PL P 1/2 (503A, 504)
+                    # or 5/8 (503B) on the pipe, 2 - 3/4" bolts through it and the bottom flange (v2.2: 552's PL 3/4 and 4 bolts)
+                    tP = {'503A': 0.5, '503B': 0.625, '504': 0.5}[det]
+                    post_bolts(fr, m, at, tP, 1, 0.0, f'{src0}: 6-AB2-153 / 153.1 detail {det}: the beam on the post\'s PL P {"5/8" if tP > 0.6 else "1/2"}, 2 - 3/4" A325 through it and the bottom flange (section {"b-b" if det == "504" else "a-a"})', tag)
                 elif det == '508':
                     T = m['top']; g = gage(bf); src = f'{src0}: 6-AB2-156 detail 508: the hanger\'s PL 3/4 on the top flange (the beam 4 3/4" past the pipe), 4 - 7/8" A325 3 1/2" each way'
                     ac = abs((at[0], at[1])[fr.ax] - fr.F) / IN
@@ -388,7 +448,18 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 c = CB[e['id']]; half_along = (c['sx'] if fr.ax == 0 else c['sz']) / 2 / IN
                 a_c = max(min(half_along / 2, half_along - 1.0), 6.0) if half_along > 7.5 else max(half_along - 1.0, 3.0)
                 a_c += e.get('past', 0.0)          # an end run on past the column's centre line (5910 at 500, v2.2.6)
-                sdir = side(fr, m, end, sp, e['id'], f'{src0}: {sp["src"]}', tag, a_c)
+                into = None
+                if det == '350A':
+                    for o in members:
+                        for oe in ('a', 'b'):
+                            oen = o['ends'].get(oe)
+                            if oen and oen.get('to') == 'beam' and oen.get('id') == m['no'] and abs(o[oe][fr.ax] - m[end][fr.ax]) < 2.5 \
+                                    and axis(o) != axis(m):
+                                into = o[oe][fr.ax]; oth = o['b' if oe == 'a' else 'a']; fside = 1 if oth[1 - fr.ax] > fr.lat else -1
+                if into is not None:
+                    sdir = seat350(fr, m, end, e['id'], f'{src0}: 6-AB1-157.2 / .3 detail 350A (section b-b, the beam taking 5893): PL N 1/2 seat on PL O 1/2, A 1\'-0", bolts N 2 - 3/4"; angle S 5 x 3 1/2 x 5/16 x 0\'-6", 2 - 3/4"; PL M 1/2 in the web (Detail 1)', tag, a_c, into, fside)
+                else:
+                    sdir = side(fr, m, end, sp, e['id'], f'{src0}: {sp["src"]}', tag, a_c)
                 # its partner butting at the same centre line: one splice
                 for j, o in enumerate(members):
                     if j == i or axis(o) != axis(m): continue
@@ -429,9 +500,28 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         for i, m in enumerate(members):
             if m.get('sched') and m['sched'].get('right') == '507' and p['carries'] == [m['no']] and abs(p['x'] - m['b'][0]) < 2 and abs(p['z'] - m['b'][1]) < 0.1:
                 fr = frame(i, 'b')
-                post_bolts(fr, m, (p['x'], p['z']), 0.75, 2, 3.0, f'{m["no"]} right end over its post: 6-AB2-155 detail 507, the beam on the post\'s plate, 4 - 3/4" A325', f'conn:{m["no"]}b')
+                post_bolts(fr, m, (p['x'], p['z']), 0.5, 2, 3.0, f'{m["no"]} right end over its post: 6-AB2-155 detail 507, the beam on the post\'s 1/2" plate, 4 - 3/4" A325 3" each way', f'conn:{m["no"]}b')
                 counts['507'] = counts.get('507', 0) + 1
 
+    # RULES 114 (v2.4.1): two beams framing into one girder's web from its two sides a few inches apart (5860 / 5878 into 5893) have
+    # their outstanding legs back to back over part of their width: where a bolt of one and a bolt of the other through the web lie
+    # within 2 1/2" of each other at one height, the two are one bolt through both legs, set between them.
+    def axis_lat(b): return 0 if b['ax'] == 2 else 1      # the index in p of the across-the-web coordinate (x for z bolts, z for x bolts)
+    used = set()
+    for i_, b1 in enumerate(bolts):
+        if i_ in used or b1['ax'] == 1: continue
+        for j_ in range(i_ + 1, len(bolts)):
+            b2 = bolts[j_]
+            if j_ in used or b2['ax'] != b1['ax'] or b2['g'] == b1['g'] or abs(b2['d'] - b1['d']) > 1e-6: continue
+            k_ = axis_lat(b1); o_ = 1 - k_
+            if abs(b1['p'][o_] - b2['p'][o_]) > 0.05 * IN or abs(b1['p'][k_] - b2['p'][k_]) > 2.5 * IN or abs(b1['p'][k_] - b2['p'][k_]) < 1.0 * IN: continue
+            lo1, hi1 = sorted((b1['c0'], b1['c1'])); lo2, hi2 = sorted((b2['c0'], b2['c1']))
+            if lo2 > hi1 + 0.6 * IN or lo1 > hi2 + 0.6 * IN: continue
+            mid = round((b1['p'][k_] + b2['p'][k_]) / 2, 5)
+            b1['p'][k_] = mid; b1['c0'], b1['c1'] = (min(lo1, lo2), max(hi1, hi2)) if b1['c0'] < b1['c1'] else (max(hi1, hi2), min(lo1, lo2))
+            b1['src'] += ' + ' + b2['src'].split(':')[0] + ' (one bolt through both legs, back to back, RULES 114)'
+            used.add(j_); break
+    bolts[:] = [b for i_, b in enumerate(bolts) if i_ not in used]
     # a bolt whose nut (or head) would stand in a plate or web on its line goes through it (a girder's web taking ends from both sides,
     # angles back to back): its grip runs on to that part's far face.  Then bolts on one line (1/8") whose grips meet are one bolt.
     obst = [(p['lo'], p['hi']) for p in parts]
@@ -483,14 +573,37 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         return out
     dropped = []
     keep = []
-    for q in merged:
-        bad = False
+    def clash(q):
         for lo3, hi3 in hw(q):
             for lo, hi in obst:
-                if all(lo3[k] < hi[k] - 2e-4 and hi3[k] > lo[k] + 2e-4 for k in range(3)): bad = True; break
-            if bad: break
+                if all(lo3[k] < hi[k] - 2e-4 and hi3[k] > lo[k] + 2e-4 for k in range(3)): return True
+        return False
+    def held(q):
+        """the bolt still passes through a plate or angle leg of its own connection"""
+        o = [i for i in range(3) if i != q['ax']]; v = [0, 0, 0]; v[o[0]], v[o[1]] = q['p']
+        for pt in parts:
+            if pt['g'] != q['g']: continue
+            if all(pt['lo'][k] + 0.5 * IN <= v[k] <= pt['hi'][k] - 0.5 * IN for k in o) and min(pt['hi'][q['ax']], q['hi']) > max(pt['lo'][q['ax']], q['lo']) - 1e-4: return True
+        return False
+    slid = []
+    for q in merged:
+        bad = clash(q)
+        if bad:
+            # v2.4.1 (RULES 114, a bolt never left out): slide it along its plate by up to 2 1/2", the least that clears what stands beside it
+            # (a framing beam's web over a seat, a neighbour's angle leg, a stiffener) and keeps it in its own plate
+            p0 = list(q['p']); fix = None
+            for step in range(1, 11):
+                for k in (0, 1):
+                    for sg in (1, -1):
+                        q['p'] = list(p0); q['p'][k] = round(p0[k] + sg * step * 0.25 * IN, 5)
+                        if not clash(q) and held(q): fix = (k, sg * step * 0.25); break
+                    if fix: break
+                if fix: break
+            if fix: bad = False; slid.append(f'{q["src"].split(":")[0]} ({fix[1]:+.2f}")'); q['src'] += f'; slid {fix[1]:+.2f}" along its plate clear of what stands beside it (v2.4.1)'
+            else: q['p'] = p0
         if bad: dropped.append(q['src'].split(':')[0])
         else: keep.append(q)
+    if slid: notes.append(f'{len(slid)} bolts slid along their plates clear of a web, leg or stiffener beside them: ' + '; '.join(slid)[:700])
     merged = keep
     if dropped: notes.append(f'{len(dropped)} bolts left out (their head or nut would stand in a plate or web beside them): ' + '; '.join(sorted(set(dropped)))[:600])
     out_b = []

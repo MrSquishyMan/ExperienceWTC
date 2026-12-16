@@ -217,3 +217,41 @@ Settled by our own reading (the user, v2.2.6: "I don't know the answer to any of
 Open:
 1. 20-A-2: the size of the S-2 (El 274) member the post carries (the label reads like "8?23.0 (-5)"); taken 8" deep (with B3).
 2. The erection lugs' size (a photo of a splice would set it).
+
+## v2.4.1 (conversation v2.4): B5's steel checked again, as B4 was in v2.3
+
+**Strings (RULES 111, 118).**  Every member now takes its line's place from its string (`STRINGS` in `tools/plans/b5_framing.py`) or,
+for a line with no string of its own, from the centre line of the columns it runs between; the Revit gave each to about 0.1".  Read again
+at 8 - 10x: three of v2.2.18's logged strings were misread there (the built place was right): 5849 by 1103's bay "135'-1"" (logged
+135'-1 1/2"), the south row 5885 / 5886 / 5897 / 5922 / 5888 "78'-0"" (logged 78'-0 1/2"), 5890 "107'-4"" (19-A-909 dimensions it; logged
+107'-4 1/2").  Read for the first time: 5847 "143'-11"", 5917 "86'-0"", 5919 (south) "61'-0 1/2"", 5837 (south) "65'-3"", 1939 "155'-4""
+(5836's line), the NE stair 5356 "32'-6"", 5357 "24'-8 1/2"", 5358 "13'-7"", 5359 "197'-4"", 5355 "201'-3"".  Largest move 0.25" (5870 /
+5835 onto 701's line).  Left on the Revit's place: 5844 (south, z 20.0002; no string found).
+
+**Book 5 (5-AB1-160, 161, 176 - 178, WTCI-000016-L pp165 - 166, 181 - 183, 200 dpi):** every row the generator uses agrees with its
+transcription (shape, type 100, Fy 36, both supports, remarks 19-A-909 / 178A / 19-A-908); no SA-3 beam carries studs or plates.  5877
+(12CH20.7) and 5899 / 5932 / 5933 are in the schedule but not on SA-3 (Tower B's).
+
+**Book 6, read again sheet by sheet at 200 dpi (all views):**
+
+| detail | sheet | read | changed |
+| --- | --- | --- | --- |
+| 111A | 6-AB2-13 / 13.1 | Q 7 x 5/8 is 7" out from the face; across, C "the minimum required for bolt edge distance" (section a-a) | Q 7" out (was 6", ASSUMED), its width the gage + 2 x 1 1/4" (was the flange + 1") |
+| 111H | 6-AB2-13.2 | the table: 8B / 8WF17-20 / 12B L8 x 4 x 1 x 0'-5"; 8WF24-28, 10 / 12 / 14WF, 16WF36-50 L8 x 4 x 1 x 0'-8"; **14B L8 x 6 x 1 x 0'-5"** | 5856's 14B22 ends: L8 x 6 x 0'-5" (were L8 x 4 x 0'-8") |
+| 105H, 106C | 6-AB2-7.3, 8.3 | as built | - |
+| 260A / B | 6-AB1-65, 65.1 | plan: PL Q tapered from C 0'-4" past the beam's centre line on the column's side at the face to the flange's edge past the bolts; bolts K @ 3", the first row 3" off the face | Q tapered (`poly`), 7 1/2" out |
+| 260C, 213B, 217A, 283H / I / J, 343A, 353A, 753, 756A, 170G, 457A, 507, 508, 513A, 524A - 529A | their sheets | as built | - |
+| 220A | 6-AB1-27, 27.1 | plan b-b: Q under the beam the column's width along, a P stiffener (A 1'-0") under each of the box's side plates, bolts M @ 3" symmetrical on the centre line; section c-c / d-d: **PL R 3/8** on the top flange the column's width along, C.P. to the column, PL S 3 x 5/16 x 0'-7" on it | 5892's end rebuilt so (v2.2 had a 7" seat, one stiffener, no R) |
+| 755 | 6-AB1-253 | PL P 7/8, 6" out (1 1/2" + 3" + 1 1/2"), 4 - 1" K 3" x 3" | bolt lines 1 1/2" / 4 1/2" off the face (were 1 3/4" / 4 3/4") |
+| 350A | 6-AB1-157.2 / .3 | section b-b: the beam taking 5893 (5862) has **PL N 1/2 seat on PL O 1/2 (A 1'-0") with 2 - 3/4" N**, **angle S 5 x 3 1/2 x 5/16 x 0'-6"** with 2 - 3/4", **PL M 1/2** in its web opposite 5893 (Detail 1); angle Q is the other beam's (5861) | 5862's end: N / O / S / M (v2.2 gave it 5861's angle Q) |
+| 503A / B, 504A | 6-AB2-153, 153.1 | section a-a: the deeper beam on the post's **PL P 1/2 (503A) / 5/8 (503B)**, **2 - 3/4"** bolts; 504A PL 1/2, 2 - 3/4" | the posts' caps (v2.2: 552's PL 3/4 and 4 bolts under every one); the pair 4" from the post's centre toward the span, clear of the pipe |
+| 552 | 6-AB2-197 (WTCI-22 p192) | PL 3/4, 12" along, 4 - 3/4" 8" apart: the plan the caps keep | - |
+| 238A / B | 6-AB1-45, 45.1 | R L5 x 3 x 5/16, ST5WF27, A 0'-10", B 0'-6 1/2" (the beam's centre line to the column's edge) | - |
+
+**No bolt left out (RULES 114).**  v2.2 dropped 9 bolts whose head or nut stood in a neighbour.  Now: two beams framing into one web from
+its two sides a few inches apart share one bolt through both legs (5860 / 5878 into 5893); a bolt that still clashes slides along its own
+plate by the least that clears (5891 217A's seat bolt off 5851's web, 5892's off 220A's stiffener, 5907 / 5910's beside plates off 5906 /
+5903's angles), listed in the build's notes.
+
+**Checks:** `tools/plans/steel_check.ts` (RX ':b5:'): 0 overlaps, 0 floating; contact sheets of all 268 B5 joints (`/home/claude/tools/
+jsheet2.py`, two views each) and the changed ones at three views (RULES 115).

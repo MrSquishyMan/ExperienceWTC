@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.3.7 (2026-12-16; conversation v2.3 — B4 checked again and finished: framing, connections, concrete, studs)  ·  **Next:** v2.4 — B6 and B5 checked again together, as B4 was in v2.3 (§7); then v2.5 — B3's structure (PROCESS §1)
+**Last version:** v2.4.1 (2026-12-16; conversation v2.4 — B6 and B5 checked again together, as B4 was in v2.3: B5's steel)  ·  **Next:** v2.4.2 — B5's concrete and the iron stairs (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -121,7 +121,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | (v2.4.1: B5's steel checked again: strings, Book 5, every connection sheet) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Tower B | the foundations (v2.1, archive §6ad – §6ag); the PATH side: filter stone, ballast, tracks 3 / 4 / 5, piers, walls, Stair K-7 (v2.1.9 – v2.1.15); the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core, its trusses over the tube and the interior columns (§6l) | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
@@ -146,6 +146,23 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      again; Book 5's studs and any special members; the concrete (slab, casings, step walls) against Book 8's sublevel-4 sheets
      (8-AB4-8.x, never used; 8-AB4-8.4 = Book 8 FULL p338), openings to well under 1", cut round each solid's own footprint (117).
    - The posts and hangers between B6 and B5; the browser QA; the conversation's handoff.
+   **v2.4's rounds (the user, 2026-12-16: "OK" to this order):** v2.4.1 B5 steel (done) -> **v2.4.2 B5 concrete** -> v2.4.3 B6 foundations
+   -> v2.4.4 B6 concrete -> v2.4.5 posts / hangers, QA, handoff.
+   **The user's answers for v2.4 (2026-12-16):**
+   - The part plan's slab by 803: **4 1/2" at +9'-0"** as 8-AB4-8.2 H-H draws it (the +8'-10" steel's tops 2 1/2" up into it, the sheet's
+     numbers kept), with H-H's thickened edge (1'-0" deep, 1'-5 1/2" wide, on 97'-1", 4" off 803).  Its two pieces on block walls: **built**.
+   - **The step walls (8-AB4-8.1 B-B "12" cavity wall"): 12" thick, 4" CMU, 2" rigid insulation, 6" CMU** (the part plan's block walls
+     the same family; ASK which way round the 4" and 6" face if a sheet does not say).
+   - **The band across the exterior wall** (8-AB4-8.3 M-M at wall 400, 8.4 P-P / R-R at the NE stair) and the **10C15.3 channels' casings**
+     (8.3 K-K / L-L, walls 200 / 300 and the SE corner, 7 1/2" x 1'-2", top El 253'-2"): built; corners as B4's band (square, "no weird
+     micro gaps").
+   - **No new sheets** since v2.3 (SA-151.2, F-K-28 / F-L-29 / F-X-30 - 32 still missing): the assumptions stay, labelled.
+   - **B6's rock drainage trenches: not wanted** (no purpose to the user); **equipment pads wait for the architecture.**
+   - **The user's notice:** "janky encasements, not matching the concrete plan ... protruding beams after encased, some of it should fully
+     wrap columns to make smooth openings": a full review of B5's concrete with v2.3's tools (band_dump, joint sheets with ARCH=1, the
+     openings over the scan, RULES 117 / 118).
+   - **The iron stairs (yellow), the user:** (1) the rails enclosed: weld / cover the joints of the rails and their posts; (2) the steps
+     even: the top step is cut off at different places on the three stairs.
 3. **The structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
    concrete floor by floor, each 100% before the next: **B3 next (v2.5)** (S-A-5; 20-A-2's post; its connections, studs, concrete) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
    Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
@@ -158,8 +175,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ### Open questions (asked, not yet answered)
 
-- **B5:** the part plan's slab thickness (2 1/2" built) and its two pieces on block walls; the step walls' thickness (8"); the iron
-  stairs' widths and make.  (5355's line settled in v2.3.4: on the "201'-3"" string.)
+- **B5:** settled in v2.4 (above); still open: the iron stairs' widths and make (A-A-9's notes illegible).
 - **B4 framing:** settled in v2.3: the NE stair's west hanger on "201'-3""; X-X's beams skipped; Book 5's studs built;
   "(+4)" is the top of steel 4" over the floor line (SA-4 section Z-Z); 3916 is at El 264 (Book 5 remark 7, SA-4's 19-AB-912 bubble).
 - **B4 connections:** 3915's two
@@ -185,6 +201,15 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.3 in `docs/history/handoff_v2.3.md`.
+
+- **v2.4.1 (2026-12-16): B5's steel checked again (strings, Book 5, every connection sheet).**  Every member on its string or its
+  columns' centre line (`STRINGS`, largest move 0.25"; three of v2.2.18's logged strings were misreads, the built places right); Book 5's
+  rows read again (all agree; no studs on SA-3); Book 6 read sheet by sheet at 200 dpi: 111A's Q 7" out and edge-distance wide, 111H's
+  14B seat L8 x 6 x 1 x 0'-5", 260A / B's tapered Q (`poly`), 220A rebuilt (Q and R the column's width, two stiffeners, S), 350A's seat N /
+  O, angle S and PL M on 5862, 755's bolt lines, the posts' caps from 503A / B / 504A / 507 (PL 1/2 / 5/8, 2 bolts) instead of 552's.  No
+  bolt left out: back-to-back framed connections share a bolt, a clashing bolt slides along its plate.  B5's concrete regenerated on the
+  moved steel (its review is v2.4.2).  steel_check (':b5:') 0 overlaps / 0 floating; contact sheets of all 268 joints.  Readings:
+  `docs/readings/b5_framing.md` §v2.4.1.
 
 - **v2.3.8 (2026-12-16): the queue (the user).**  v2.4 checks B6 and B5 again together, as v2.3 did B4; B3 moves to v2.5.  No change
   to the model.
