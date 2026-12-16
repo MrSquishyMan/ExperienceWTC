@@ -3,10 +3,19 @@
 "source": "SCA-4 rev 2 / SCA-3 rev 1 (concrete plan sub-level 3, El 264'): 15\" slab, f'c 4000 psi",
 "slabs": [
 {
-"x0": -97.4479,
-"x1": 97.4479,
+"x0": -105.3333,
+"x1": 105.3333,
 "z0": -105.3333,
 "z1": -104.7135,
+"top": 264.0,
+"t": 1.25,
+"low": false
+},
+{
+"x0": -105.3333,
+"x1": -97.4531,
+"z0": -104.7135,
+"z1": -102.4583,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -192,8 +201,17 @@
 "low": false
 },
 {
-"x0": -97.4479,
-"x1": 97.4479,
+"x0": 97.4531,
+"x1": 105.3333,
+"z0": -104.7135,
+"z1": -102.4583,
+"top": 264.0,
+"t": 1.25,
+"low": false
+},
+{
+"x0": -105.3333,
+"x1": 105.3333,
 "z0": -102.4583,
 "z1": -102.0,
 "top": 264.0,
@@ -255,7 +273,7 @@
 "low": false
 },
 {
-"x0": -97.4479,
+"x0": -105.3333,
 "x1": -59.5,
 "z0": -102.0,
 "z1": -98.3333,
@@ -300,7 +318,7 @@
 "low": false
 },
 {
-"x0": -97.4479,
+"x0": -105.3333,
 "x1": -19.5,
 "z0": -98.3333,
 "z1": -97.5,
@@ -327,19 +345,19 @@
 "low": false
 },
 {
-"x0": -97.4479,
+"x0": -105.3333,
 "x1": 20.5,
 "z0": -97.5,
-"z1": -97.4479,
+"z1": -97.4531,
 "top": 264.0,
 "t": 1.25,
 "low": false
 },
 {
 "x0": 89.9167,
-"x1": 97.4479,
+"x1": 105.3333,
 "z0": -102.0,
-"z1": -97.4479,
+"z1": -97.4531,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -347,7 +365,7 @@
 {
 "x0": -105.3333,
 "x1": -104.7135,
-"z0": -97.4479,
+"z0": -97.4531,
 "z1": -95.8854,
 "top": 264.0,
 "t": 1.25,
@@ -356,7 +374,7 @@
 {
 "x0": -102.4583,
 "x1": 20.5,
-"z0": -97.4479,
+"z0": -97.4531,
 "z1": -95.8854,
 "top": 264.0,
 "t": 1.25,
@@ -365,7 +383,7 @@
 {
 "x0": 89.9167,
 "x1": 102.4583,
-"z0": -97.4479,
+"z0": -97.4531,
 "z1": -95.8854,
 "top": 264.0,
 "t": 1.25,
@@ -374,7 +392,7 @@
 {
 "x0": 104.7135,
 "x1": 105.3333,
-"z0": -97.4479,
+"z0": -97.4531,
 "z1": -95.8854,
 "top": 264.0,
 "t": 1.25,
@@ -4164,7 +4182,7 @@
 "x0": -105.3333,
 "x1": -104.7135,
 "z0": 95.8854,
-"z1": 97.4479,
+"z1": 97.4531,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -4173,7 +4191,7 @@
 "x0": -102.4583,
 "x1": -49.5,
 "z0": 97.3333,
-"z1": 97.4479,
+"z1": 97.4531,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -4182,7 +4200,7 @@
 "x0": 89.5417,
 "x1": 102.4583,
 "z0": 97.3333,
-"z1": 97.4479,
+"z1": 97.4531,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -4191,7 +4209,7 @@
 "x0": 104.7135,
 "x1": 105.3333,
 "z0": 95.8854,
-"z1": 97.4479,
+"z1": 97.4531,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -4206,9 +4224,9 @@
 "low": false
 },
 {
-"x0": -97.4479,
+"x0": -105.3333,
 "x1": -49.5,
-"z0": 97.4479,
+"z0": 97.4531,
 "z1": 102.0,
 "top": 264.0,
 "t": 1.25,
@@ -4297,18 +4315,27 @@
 },
 {
 "x0": 89.5417,
-"x1": 97.4479,
-"z0": 97.4479,
+"x1": 105.3333,
+"z0": 97.4531,
 "z1": 102.0,
 "top": 264.0,
 "t": 1.25,
 "low": false
 },
 {
-"x0": -97.4479,
-"x1": 97.4479,
+"x0": -105.3333,
+"x1": 105.3333,
 "z0": 102.0,
 "z1": 102.4583,
+"top": 264.0,
+"t": 1.25,
+"low": false
+},
+{
+"x0": -105.3333,
+"x1": -97.4531,
+"z0": 102.4583,
+"z1": 104.7135,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -4494,8 +4521,17 @@
 "low": false
 },
 {
-"x0": -97.4479,
-"x1": 97.4479,
+"x0": 97.4531,
+"x1": 105.3333,
+"z0": 102.4583,
+"z1": 104.7135,
+"top": 264.0,
+"t": 1.25,
+"low": false
+},
+{
+"x0": -105.3333,
+"x1": 105.3333,
 "z0": 104.7135,
 "z1": 105.3333,
 "top": 264.0,
@@ -4503,88 +4539,7 @@
 "low": false
 }
 ],
-"polys": [
-{
-"pts": [
-[
--97.44791666666667,
--102.459
-],
-[
--97.44791666666667,
--97.44791666666667
-],
-[
--102.459,
--97.44791666666667
-]
-],
-"bot": 262.75,
-"top": 264.0,
-"tag": "slab",
-"src": "8-AB4-10.1 / SCA-4: the slab inside the corner channel (the chamfer between the corner columns' inner corners, 1-A2-43), the channel's top flange cast in"
-},
-{
-"pts": [
-[
--97.44791666666667,
-102.459
-],
-[
--97.44791666666667,
-97.44791666666667
-],
-[
--102.459,
-97.44791666666667
-]
-],
-"bot": 262.75,
-"top": 264.0,
-"tag": "slab",
-"src": "8-AB4-10.1 / SCA-4: the slab inside the corner channel (the chamfer between the corner columns' inner corners, 1-A2-43), the channel's top flange cast in"
-},
-{
-"pts": [
-[
-97.44791666666667,
--102.459
-],
-[
-97.44791666666667,
--97.44791666666667
-],
-[
-102.459,
--97.44791666666667
-]
-],
-"bot": 262.75,
-"top": 264.0,
-"tag": "slab",
-"src": "8-AB4-10.1 / SCA-4: the slab inside the corner channel (the chamfer between the corner columns' inner corners, 1-A2-43), the channel's top flange cast in"
-},
-{
-"pts": [
-[
-97.44791666666667,
-102.459
-],
-[
-97.44791666666667,
-97.44791666666667
-],
-[
-102.459,
-97.44791666666667
-]
-],
-"bot": 262.75,
-"top": 264.0,
-"tag": "slab",
-"src": "8-AB4-10.1 / SCA-4: the slab inside the corner channel (the chamfer between the corner columns' inner corners, 1-A2-43), the channel's top flange cast in"
-}
-],
+"polys": [],
 "boxes": [
 {
 "x0": -95.8854,
@@ -7647,46 +7602,13 @@
 {
 "x0": -3.21,
 "x1": 2.58,
-"z0": -105.3333,
-"z1": -104.7135,
-"bot": 264.0,
-"top": 264.5,
-"tag": "pad",
-"mat": "slab",
-"src": "the corridor north of the core at El 264'-6\", from the ramp's top to the slab's edge (the user, v2.3; 8-AB4-10.6 section M-M: the elevator lobby 6\" up over the wall), a 6\" topping (ASSUMED), its width the corridor's (A-A-10, scaled)"
-},
-{
-"x0": -3.21,
-"x1": -1.3333,
-"z0": -104.7135,
-"z1": -102.4583,
-"bot": 264.0,
-"top": 264.5,
-"tag": "pad",
-"mat": "slab",
-"src": "the corridor north of the core at El 264'-6\", from the ramp's top to the slab's edge (the user, v2.3; 8-AB4-10.6 section M-M: the elevator lobby 6\" up over the wall), a 6\" topping (ASSUMED), its width the corridor's (A-A-10, scaled)"
-},
-{
-"x0": 1.3333,
-"x1": 2.58,
-"z0": -104.7135,
-"z1": -102.4583,
-"bot": 264.0,
-"top": 264.5,
-"tag": "pad",
-"mat": "slab",
-"src": "the corridor north of the core at El 264'-6\", from the ramp's top to the slab's edge (the user, v2.3; 8-AB4-10.6 section M-M: the elevator lobby 6\" up over the wall), a 6\" topping (ASSUMED), its width the corridor's (A-A-10, scaled)"
-},
-{
-"x0": -3.21,
-"x1": 2.58,
-"z0": -102.4583,
+"z0": -102.0,
 "z1": -94.33,
 "bot": 264.0,
 "top": 264.5,
 "tag": "pad",
 "mat": "slab",
-"src": "the corridor north of the core at El 264'-6\", from the ramp's top to the slab's edge (the user, v2.3; 8-AB4-10.6 section M-M: the elevator lobby 6\" up over the wall), a 6\" topping (ASSUMED), its width the corridor's (A-A-10, scaled)"
+"src": "the corridor north of the core at El 264'-6\", from the ramp's top to the band over the wall, 1'-7\" in from the line (the user, v2.3: the hallway's end inside the tower; the elevator lobby beyond the wall is subgrade, not the Tower A contract: not built; 8-AB4-10.6 M-M draws its step about there), a 6\" topping (ASSUMED), its width the corridor's (A-A-10, scaled)"
 }
 ],
 "casings": [],

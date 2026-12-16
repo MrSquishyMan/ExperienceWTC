@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.3.2 (2026-12-16; conversation v2.3 — B4 checked again: framing, connections, concrete)  ·  **Next:** v2.3.3 (framing items, the studs and anchors, browser QA, handoff); then v2.4: MEP for B5 / B6 (§7)
+**Last version:** v2.3.3 (2026-12-16; conversation v2.3 — B4 checked again: framing, connections, concrete)  ·  **Next:** v2.3.4 (framing items, the studs and anchors, browser QA, handoff); then v2.4: MEP for B5 / B6 (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -138,7 +138,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 1. **v2.3 — B4 checked again** (`docs/readings/b4_review_v2.3.md` holds every finding).  Done: v2.3.1 connections.  Next:
    - Done: **v2.3.2, concrete** (the band over the wall and its fill, the corners, H-H, the plenums' curbs, the corridor's end at
      264'-6", every opening read again; see the readings' "Settled in v2.3.2").
-   - **v2.3.3, framing**: SA-4 section Z-Z's 3/4" x 7 5/16" headed anchors @ 12" on the (+4) members' webs and Book 5's studs on the
+   - **v2.3.4, framing**: SA-4 section Z-Z's 3/4" x 7 5/16" headed anchors @ 12" on the (+4) members' webs and Book 5's studs on the
      type 700 plates (counts per beam; the arrangement from the typical stud details, noted); the NE stair's west hanger on the ordinate string of the newest revision of SA-3 / SA-4 (the user); SA-4 section
      X-X's two small beams at the strings "41'-8"" / "40'-0"" by 508 (the user's screenshot; sizes not given: search the books); 719A's
      angles at 1006; the browser QA (`python3 qa/run.py`) and renders; the conversation's handoff.
@@ -154,12 +154,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 - **B5:** the part plan's slab thickness (2 1/2" built) and its two pieces on block walls; 5355's line (SA-3's z -95.9 built, the
   "201'-3"" string says -97.67); the step walls' thickness (8"); the iron stairs' widths and make.
-- **B4 framing:** the NE stair's west hanger (v2.3.3, per the newest revision's string); SA-4 section X-X's beam sizes.  Settled in v2.3:
+- **B4 framing:** the NE stair's west hanger (v2.3.4, per the newest revision's string); SA-4 section X-X's beam sizes.  Settled in v2.3:
   "(+4)" is the top of steel 4" over the floor line (SA-4 section Z-Z); 3916 is at El 264 (Book 5 remark 7, SA-4's 19-AB-912 bubble).
 - **B4 connections:** 715 at 605 (the sheet reads as 3929 into 3936's web, SA-4 and the v2.2.21 rule as built); 3915's two
   19-AB-912 supports (nothing to weld to on 3954; 707 draws no schedule angles).  727's 3943 clip and 707's PL 1 1/4 outline as v2.2.20.
-- **B4 concrete:** whether the 1'-9" band goes on round the corners outside the chamfer (no sheet draws the corner's outer edge; built
-  inside the corner channel only); M-M's mark on SCA-4 (not found: the 264'-6" topping is on the corridor's width).
+- **B4 concrete:** settled in v2.3.3 (the band square round the corners; the elevator lobby beyond the wall is subgrade, not the Tower A
+  contract: skipped).
 - **Others:** 20-A-2's S-2 member (with B3); the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our own reading
   in v2.2.6 (docs/readings/b5_framing.md): change them if a photo or sheet says otherwise.
 
@@ -180,10 +180,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8.
 
+- **v2.3.3 (2026-12-16): the user's answers on v2.3.2.**  The band over the wall now goes on round each corner, its edges meeting
+  square (it had stopped at the corner channel); the 264'-6" topping stops at the tower's side of the wall (the elevator lobby beyond is
+  subgrade, not the Tower A contract).
+
 - **v2.3.2 (2026-12-16): B4's concrete, from Book 8's sublevel-3 sections.**  The slab over the perimeter wall to 1'-9" outside the
-  reference line (10.1 A-A), filled between the F strut's face plates down to the stems and over their tops; the corners inside the
-  corner channels; H-H down-stands under the eight (+4) members; the plenums' 6" curbs (El +0'-8"); the corridor's north end and the
-  lobby over the wall at El 264'-6" (the user); every opening read again (three shafts east of 501 / 502 / 1001 had been left out; the
+  reference line (10.1 A-A), filled between the F strut's face plates down to the stems and over their tops, the corners inside the
+  corner channels (square round them since v2.3.3); H-H down-stands under the eight (+4) members; the plenums' 6" curbs (El +0'-8"); the corridor's north end and the lobby over the wall at
+  El 264'-6" (the lobby dropped in v2.3.3); every opening read again (three shafts east of 501 / 502 / 1001 had been left out; the
   wall openings from their strings, outer edges 1'-7" from the line, B-B).  The slab is now cut round each column's own footprint in
   the band (`tools/plans/band_dump.ts`, exact, not diagonal boxes) and cast through the braces and corner channels (embedded).
   `joint_sheet.py` ARCH=1 draws the concrete too.

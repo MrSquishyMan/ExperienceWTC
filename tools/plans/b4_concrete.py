@@ -2,17 +2,16 @@
 thickness = 15", stone concrete, f'c = 4000 psi"; the beams 15" under the reference floor line, SA-4 note 1, so the slab's underside is
 on their tops, RULES 62), the openings the sheets cross, SCA-3's 13" slab (-2) in the south core, A-A-10's ramp, and (v2.3.2):
   * the band over the perimeter wall (8-AB4-10.1 section A-A, El 264): the slab runs on over the wall to 1'-9" outside the exterior
-    column reference line (|x|, |z| = 105.333), between the corner columns; under it the concrete fills between the F strut's face
+    column reference line (|x|, |z| = 105.333), on round the corners; under it the concrete fills between the F strut's face
     plates (their inner faces) down to the strut's stems (A-A: the slab's underside steps down inside the plates to the stems), and over
     the plates' tops to the slab (the plates' tops are 2" under the slab's underside); where an opening adjoins, its outer edge is
     1'-7" in from the reference line (|x|, |z| = 102.0, section B-B)
-  * the corners: the slab inside each corner channel (the chamfer, from 101's inner corner to 459's), the channel cast in
   * section H-H (8-AB4-10.4; "H" at each (+4) member on SCA-3): the (+4) members' bottom flanges encased in a down-stand under the slab,
     2" round the flange (ASSUMED, the casing rule of 8-AB4-8.1 / 8.2: H-H draws it, no figure)
   * the 6" curbs, El +0'-8" (SCA-4 notes, section G-G), round the two A/C plenum openings
-  * the corridor north of the core at El 264'-6" from the ramp's top to the slab's edge (the user, v2.3: "the end of that hallway inside
-    tower 1s footprint *should* also be that elevation ... technically the elevator lobby is as well"; 8-AB4-10.6 section M-M: the
-    elevator lobby 6" up over the wall), a 6" topping on the slab, cut round column 130
+  * the corridor north of the core at El 264'-6" from the ramp's top to the band over the wall (the user, v2.3: "the end of that hallway
+    inside tower 1s footprint *should* also be that elevation"; the elevator lobby beyond is subgrade, not the Tower A contract: skipped,
+    the user, v2.3.3), a 6" topping on the slab
 Held with the architecture (the user, v2.3): walls, doors, ceilings, lights, railings.
 
 Sources (refs/v22 and the user's uploads; registered on the columns with tools/plans/register_auto.py):
@@ -173,12 +172,11 @@ def rects(region, holes, val=None):
         res.append((round(float(xs[i0]), 4), round(float(xs[i1]), 4), round(float(zs[j0]), 4), round(float(zs[j1]), 4), v))
     return res
 
-# ------------------------------------------------------------------ the slab: the square to the band's outer edge, less the corners
+# ------------------------------------------------------------------ the slab: the square to the band's outer edge, its corners square
+# (the user, v2.3.3: the band goes on round each corner, the two edges meeting at 90 degrees; the corner channel, its top flange 1" up
+# into the slab, and the braces cast in)
 E = q(OUT_E); C = q(CC)
 region = [(-E, E, -E, E, 1)]
-for sx in (-1, 1):
-    for sz in (-1, 1):
-        region.append((min(sx * E, sx * C), max(sx * E, sx * C), min(sz * E, sz * C), max(sz * E, sz * C), 0))
 region += [(*l[:4], 2) for l in LOW]
 COLS = blockers('slab')
 slab = rects(region, [o[:4] for o in OPEN] + [b[:4] for b in COLS])
@@ -187,14 +185,7 @@ for x0, x1, z0, z1, v in slab:
     top, t = (TOP, T) if v == 1 else (LOW[0][4], LOW[0][5])
     out_s.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, top=top, t=round(t, 5), low=v == 2))
 
-# the corners: inside each chamfer (the corner channel's back, from 101's inner corner to 459's, 1-A2-43), the full slab; the channel
-# (its top flange 1" up into the slab) cast in
 polys = []
-WI = 102.459
-for sx in (-1, 1):
-    for sz in (-1, 1):
-        pts = [[sx * C, sz * WI], [sx * C, sz * C], [sx * WI, sz * C]]
-        polys.append(dict(pts=pts, bot=BOT, top=TOP, tag='slab', src='8-AB4-10.1 / SCA-4: the slab inside the corner channel (the chamfer between the corner columns\' inner corners, 1-A2-43), the channel\'s top flange cast in'))
 
 # ------------------------------------------------------------------ the band's underside: the fill between the F strut's face plates, the cap over their tops
 FCOL = blockers('fill')
@@ -247,10 +238,10 @@ for o in OPEN:
                               src='SCA-4: "6" Curb El +0\'-8"" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)'))
 
 # ------------------------------------------------------------------ the corridor's north end and the lobby over the wall at El 264'-6"
-PAD = (RAMP['x0'], RAMP['x1'], -E, RAMP['z_high'])              # on the ramp's own lines
+PAD = (RAMP['x0'], RAMP['x1'], -q(BAND), RAMP['z_high'])        # on the ramp's own lines, to the tower's side of the wall
 for x0, x1, z0, z1, v in rects([(*PAD, 1)], [b[:4] for b in blockers('pad')]):
     boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=TOP, top=TOP + 0.5, tag='pad', mat='slab',
-                      src='the corridor north of the core at El 264\'-6", from the ramp\'s top to the slab\'s edge (the user, v2.3; 8-AB4-10.6 section M-M: the elevator lobby 6" up over the wall), a 6" topping (ASSUMED), its width the corridor\'s (A-A-10, scaled)'))
+                      src='the corridor north of the core at El 264\'-6", from the ramp\'s top to the band over the wall, 1\'-7" in from the line (the user, v2.3: the hallway\'s end inside the tower; the elevator lobby beyond the wall is subgrade, not the Tower A contract: not built; 8-AB4-10.6 M-M draws its step about there), a 6" topping (ASSUMED), its width the corridor\'s (A-A-10, scaled)'))
 
 out = dict(level='B4', source='SCA-4 rev 2 / SCA-3 rev 1 (concrete plan sub-level 3, El 264\'): 15" slab, f\'c 4000 psi',
            slabs=out_s, polys=polys, boxes=boxes, casings=[], walls=[], stairs=[], steps=[], bays=[], ramps=[RAMP],
