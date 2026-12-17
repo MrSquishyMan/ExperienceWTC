@@ -35,6 +35,7 @@ const MATL = new Map<string, MatLight>(MATS.map(m => [m.id, { albedo: m.glass ? 
 /** joints where one member is meant to sit inside another (hidden), each with its reason */
 const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:b5:/, /^(str:b5:|col:|brace:)/, 'the B5 framing cast in its slab and casings: top flanges 1/2" into the slab, the steel inside its casings, the connections, posts\' caps, hangers and 20-A-2\'s post through the slab (SCA-2, 8-AB4-8, v2.2.13)'],
+  [/^arch:b3:/, /^(str:b3:|str:b4:|col:|brace:|strut:corner:)/, 'the B3 framing cast in its slab, casings and the band over the wall: typical top flanges 1" into the slab, the (+4) members flush with its top (8-AB3-8), the connections inside the casings, the pipe framing at its shafts\' edges; the band cast round the braces (SCA-5 / SCA-6, 8-AB1-5, 8-AB4-11, v2.5.9)'],
   [/^arch:b4:/, /^(str:b4:|str:b5:|col:|brace:|strut:corner:)/, 'the B4 framing\'s connections and the heavy core members (+4) set up into its 15" slab, their bottom flanges in the H-H down-stands; the slab cast tight to the columns and through the perimeter braces and corner channels, the band over the wall (8-AB4-10.1 A-A) round the braces\' plates (SCA-4 / SCA-3, v2.2.21, v2.3.2)'],
   [/^arch:b5:stair:rod/, /^arch:b5:stair:bar/, 'the grating\'s cross rods pressed into its bearing bars (v2.2.15)'],
   [/^arch:b5:stair:(post|rail)/, /^arch:b5:stair:(post|rail)/, 'the handrails welded into their posts (v2.2.15)'],

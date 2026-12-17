@@ -15,6 +15,7 @@ import { yOf } from '../core/units';
 import type { World } from '../world/world';
 import b5 from '../../data/tower_a/b5_concrete.json';
 import b4 from '../../data/tower_a/b4_concrete.json';
+import b3 from '../../data/tower_a/b3_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair } from './iron_stair';
 import { polyPlate } from '../gen/plate';
@@ -26,7 +27,7 @@ interface Wall { x0: number; z0: number; x1: number; z1: number; bot: number; to
 interface Stair { name: string; x0: number; x1: number; z0: number; z1: number; axis: 'x' | 'z'; up: number; bot: number; top: number }
 interface Step { name: string; x0: number; x1: number; z0: number; z1: number; bot: number; top: number }
 interface Collar { x: number; z: number; what: string; od: number; heights: [number, number][] }
-interface Ramp { x0: number; x1: number; z_low: number; z_high: number; bot: number; rise: number; src: string }
+interface Ramp { x0: number; x1: number; z_low: number; z_high: number; bot: number; rise: number; src: string; axis?: 'x'; z0?: number; z1?: number; x_low?: number; x_high?: number }
 interface Poly { pts: [number, number][]; bot: number; top: number; tag: string; src: string }
 interface Box { x0: number; x1: number; z0: number; z1: number; bot: number; top: number; tag: string; mat: string; src: string }
 interface Data { level: string; source: string; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
@@ -34,12 +35,18 @@ const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
 
-export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] } {
-  const D = (level === 'B5' ? b5 : b4) as unknown as Data, lv = level.toLowerCase();
+export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3'): { notes: string[] } {
+  const D = (level === 'B5' ? b5 : level === 'B4' ? b4 : b3) as unknown as Data, lv = level.toLowerCase();
   const ft = (e: number) => { const r = e - 242, f = Math.floor(r + 1e-6); return `+${f}'-${Math.round((r - f) * 12)}"`; };
   // v2.2.21, B4 (SCA-4 / SCA-3): the 15" slab, top El 264'-0", its underside on the beams' tops (RULES 62), no casings; SCA-3's 13" slab
   // 2" down in the south core; A-A-10's ramp, 6" over 12'-0" across the corridor north of the core, a wedge on the slab
   for (const r of D.ramps ?? []) {
+    if (r.axis === 'x') {          // v2.5.9, B3: the passage's ramp, rising along x (from x_low to x_high)
+      const L = Math.abs(r.x_high! - r.x_low!), dir = Math.sign(r.x_high! - r.x_low!);
+      polyPlate(w, [r.x_low!, yOf(r.bot), (r.z0! + r.z1!) / 2], [dir, 0, 0], [0, 1, 0], [[0, 0], [L, 0], [L, r.rise]], r.z1! - r.z0!,
+        { mat: 'slab', src: r.src, tag: `arch:${lv}:ramp`, texel: 1 / 12 });
+      continue;
+    }
     const L = Math.abs(r.z_high - r.z_low), dir = Math.sign(r.z_high - r.z_low);
     polyPlate(w, [(r.x0 + r.x1) / 2, yOf(r.bot), r.z_low], [0, 0, dir], [0, 1, 0], [[0, 0], [L, 0], [L, r.rise]], r.x1 - r.x0,
       { mat: 'slab', src: r.src, tag: `arch:${lv}:ramp`, texel: 1 / 12 });
@@ -47,7 +54,8 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
   for (const s of D.slabs)
     box(w, s.x0, s.top - s.t, s.z0, s.x1, s.top, s.z1, 'slab', (s as Slab2 & { low?: boolean }).low
       ? `SCA-3: 13" slab, its top 2" under the floor's ("(-2)", "13" sl., #5 @ 11" T&B"), El ${s.top.toFixed(3)}`
-      : level === 'B4' ? `${D.source}: slab 15", top El 264'-0", on the beams' tops (SA-4 note 1, RULES 62)` : s.part
+      : level === 'B4' ? `${D.source}: slab 15", top El 264'-0", on the beams' tops (SA-4 note 1, RULES 62)`
+      : level === 'B3' ? `${D.source}: slab ${(s.t * 12).toFixed(1)}" as the sheet marks the bay (5" core, 4 1/2" floor unless noted: SCA-5 / SCA-6 note 1; 8" round the (+4) members, 8-AB3-8), top El 274'-0" (A-A-12 note 5)` : s.part
       ? `SCA-2 part plan: slab El (+9'-0"), ${(s.t * 12).toFixed(1)}" (8-AB4-8.2 H-H; the user, v2.4: the +8'-10" part framing's tops 2 1/2" up into it), over the part framing by 803 and on the block walls of its two other pieces`
       : `${D.source}: slab ${(s.t * 12).toFixed(1)}", top El ${s.top.toFixed(3)} (${ft(s.top)})`, `arch:${lv}:slab`);
   // v2.3.2, B4: the slab inside the corner channels (polygons on the chamfer), the band's underside over the perimeter wall (8-AB4-10.1
@@ -73,6 +81,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4'): { notes: string[] }
       box(w, c.x0, c.bot, c.z0, c.x1, c.top, c.z1, 'concrete', c.fill
         ? `${D.source}: the slab's edge and ${c.shape} ${c.no}'s casing filled out in front of the column (cast on the wall below: the user, v2.2.14 review), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : c.edge ? `${D.source}: casing of ${c.shape} ${c.no} on to the opening's edge (its dimension string, or 2" past the flange: RULES 118), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
+        : level === 'B3' ? `${D.source}: casing of ${c.shape} ${c.no ?? ''} (SCA-5 / SCA-6 note: "beams are encased unless otherwise shown", 8-AB1-5.1 Detail A: 2" round the steel, ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}, to the slab's underside), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min., to 2" past its end; ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
   // the concrete cast tight round the pipes through it (the user, v2.2.15 review: "the concrete floor should surround it"): each pipe's
   // square cut (its O.D.) closed down to the pipe by a collar, 96 pieces on the pipe's own facets (a trapezoid each between the pipe's
