@@ -33,7 +33,7 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
   studs?: Stud[];
   bolts?: Bolt[];
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[];
-  angles?: { x: number; z0: number; z1: number; top: number; leg: [number, number]; t: number; src: string }[] }
+  angles?: { x: number; side: number; flat: [number, number]; down: [number, number]; top: number; leg: [number, number]; t: number; src: string }[] }
 /** a bolt: its axis (0 x, 1 El, 2 z), the two other coordinates (x, El, z order), the head's / nut's bearing faces along it, d inches */
 interface Bolt { ax: number; p: [number, number]; c0: number; c1: number; d: number; flat: string; g: string; src: string }
 /** a headed stud welded to the steel: the shank from c0 (the weld) to the head, the head at c1 (bolt-style axis and position) */
@@ -174,12 +174,12 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' = 'B5'): { note
     const h = p.cap.w / 2;
     box(w, p.x - h, p.top, p.z - h, p.x + h, p.top + p.cap.t, p.z + h, MAT, `${p.src}; ${p.cap.src}`, `str:${lv}:post:cap`);
   }
-  // ---------------------------------------------------------------- loose angles across beams' tops (B3 SA-5 section Y-Y): the long leg flat on the
-  // flanges, the short leg up on its east edge (ASSUMED)
+  // ---------------------------------------------------------------- loose angles across beams' tops (B3 SA-5 section Y-Y): the 3" leg flat on the
+  // top flanges, the 5" leg down between the beams on the angle's `side`
   for (const g of L.angles ?? []) {
-    const [lg, sh] = g.leg, z0 = Math.min(g.z0, g.z1), z1 = Math.max(g.z0, g.z1);
-    box(w, g.x - lg / 2, g.top, z0, g.x + lg / 2, g.top + g.t, z1, MAT, g.src, `str:${lv}:angle:yy`);
-    box(w, g.x + lg / 2 - g.t, g.top + g.t, z0, g.x + lg / 2, g.top + sh, z1, MAT, g.src, `str:${lv}:angle:yy`);
+    const [lf, ld] = g.leg, xe = g.x + g.side * lf / 2;
+    box(w, g.x - lf / 2, g.top, g.flat[0], g.x + lf / 2, g.top + g.t, g.flat[1], MAT, g.src, `str:${lv}:angle:yy`);
+    box(w, Math.min(xe, xe - g.side * g.t), g.top + g.t - ld, g.down[0], Math.max(xe, xe - g.side * g.t), g.top, g.down[1], MAT, g.src, `str:${lv}:angle:yy`);
   }
   // ---------------------------------------------------------------- the connections (tools/plans/connections.py: Book 6 / Book 20)
   // each end's plates, angles and bolts move with its beam where the beam stopped on a brace's plate, then on (1/16" steps) while a

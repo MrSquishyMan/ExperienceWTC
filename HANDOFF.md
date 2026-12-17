@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.2 (2026-12-16; conversation v2.5 — B3's steel in place (v2.5.1); B5's column wraps and block walls taken out (v2.5.2))  ·  **Next:** the user's review of B3's steel, then v2.5.3 connections (§7)
+**Last version:** v2.5.3 (2026-12-16; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out)  ·  **Next:** v2.5.4 — B3's connections from Book 6 (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -121,7 +121,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | (**v2.4: B6 and B5 checked again and finished, not yet reviewed:** B5's steel and connections, B5's concrete (v2.5.2: its column wraps and the part plan's block walls taken out, RULES 122), openings on their strings, cavity walls, bands and channel casing, B6's footings against SA-1, 706 / 805 on "89'-0 1/2"", the grillage encasements filled) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed**; **B3 (v2.5)**: framing in place from SA-5's strings and Book 5 (v2.5.1, 335 members, 20-A-1 / 20-A-2 / Y-Y; `docs/readings/b3_framing.md`), connections / concrete / studs next | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | (**v2.4: B6 and B5 checked again and finished, not yet reviewed:** B5's steel and connections, B5's concrete (v2.5.2 / v2.5.3: its column wraps, the part plan's block walls, the channels' casing and the concrete in the columns' lips taken out, RULES 122), openings on their strings, cavity walls, bands and channel casing, B6's footings against SA-1, 706 / 805 on "89'-0 1/2"", the grillage encasements filled) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed**; **B3 (v2.5)**: framing in place from SA-5's strings and Book 5 (v2.5.1, 335 members, 20-A-1 / 20-A-2 / Y-Y; `docs/readings/b3_framing.md`), connections / concrete / studs next | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Tower B | the foundations (v2.1, archive §6ad – §6ag); the PATH side: filter stone, ballast, tracks 3 / 4 / 5, piers, walls, Stair K-7 (v2.1.9 – v2.1.15); the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core, its trusses over the tube and the interior columns (§6l) | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
@@ -236,6 +236,20 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.5.3 (2026-12-16): B3 review fixes; B5's channel casings and the concrete in the columns' lips taken out.**  The user, on v2.5.2:
+  screenshots of the core (Y-Y, 20-A-2, the pit band), "double check your dim strings and locations"; then "you've encased the [
+  channels around the outside of the tower. this was NOT on the SCA plans ... random bits of concrete on columns between 242 and 253".
+  (1) SA-5's core read again tile by tile at full resolution against the built members (overlay `/home/claude/work/tiles.py`); 20-A-2
+  read again on Book 20 p4 (its strings 64'-10" / 63'-2 1/4" / 61'-7" from the south line: as built; the N-S member's size still not
+  legible).  Fixed: **Y-Y** (the user's section): L 5 x 3 x 3/8 with the 3" leg flat across both top flanges and the 5" leg down between
+  the beams, cut short of the flanges (v2.5.1 had the 5" leg flat and the 3" up); **2690's pair at 702 / 802**: SA-5 draws the two
+  lines on the column's two faces, so the unlabelled west line is the mirror of "142'-8"" about 702's centre line (145'-2"), not 2'-0"
+  from it.  (2) **K-K / L-L's channel casing removed** (B5, outside walls 200 / 300 and the SE corner, with its thickenings round the
+  P02 angles): SCA-2 draws none.  (3) **No concrete inside an interior column's outline**: v2.4.4 cut the slab and casings round each
+  column's own plates, so concrete filled the boxes' lips and the wide flanges' sides (the "bits" at El 248 – 253); now each column's
+  whole outline is kept clear.  Left at the columns: 8-AB4-2.2's base casings at 501 / 508 / 1001 / 1008 (El 242'-0" – 245'-2").
+  steel_check ':b3:' 0 / 0; offline 19 / 19.
 
 - **v2.5.2 (2026-12-16): B5's column wraps and the part plan's block walls taken out** (the user, on v2.5.1's build: "I told you
   this was not a thing ... take all of these encased column things out and fix what you broke by adding it ... I told you no walls.

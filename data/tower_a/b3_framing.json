@@ -12585,15 +12585,15 @@
    "no": 2690,
    "shape": "12WF50",
    "a": [
-    -41.0837,
+    -41.5833,
     -3.8335
    ],
    "b": [
-    -41.0837,
+    -41.5833,
     4.2916
    ],
    "top": 274.0,
-   "src": "SA-5 rev 5 beam 2690 (12WF50, (+4)): no string legible: 2'-0\" west of \"142'-8\"\", ASSUMED (+4)",
+   "src": "SA-5 rev 5 beam 2690 (12WF50, (+4)): no string legible: the mirror of \"142'-8\"\" about 702's centre line (the plan draws the pair on its two faces), ASSUMED (+4)",
    "sched": {
     "type": 100,
     "fy": 36,
@@ -14514,27 +14514,41 @@
  "angles": [
   {
    "x": 61.9163,
-   "z0": -43.71196666666667,
-   "z1": -37.91703333333333,
+   "side": -1,
    "top": 273.6666666666667,
+   "flat": [
+    -43.75363333333333,
+    -37.875366666666665
+   ],
+   "down": [
+    -42.70530000000001,
+    -38.4587
+   ],
    "leg": [
-    0.41666666666666663,
-    0.25
+    0.25,
+    0.41666666666666663
    ],
    "t": 0.03125,
-   "src": "SA-5 section Y-Y: L 5 x 3 x 3/8, the 5\" leg on the tops of 2744 and 2663 at \"41'-8\"\", the 3\" leg up (its side not legible: ASSUMED, as it cannot stand down between the beams' flanges); 3/4\" bolts (with the connections)"
+   "src": "SA-5 section Y-Y: L 5 x 3 x 3/8 at \"41'-8\"\": the 3\" leg flat on the top flanges of 2744 and 2663 (out to their outer edges, 3/4\" bolts with the connections), the 5\" leg down between the beams, cut 1/2\" short of their flanges' tips; the 5\" leg on the angle's west side (ASSUMED)"
   },
   {
    "x": 63.583,
-   "z0": -43.71196666666667,
-   "z1": -37.91703333333333,
+   "side": 1,
    "top": 273.6666666666667,
+   "flat": [
+    -43.75363333333333,
+    -37.875366666666665
+   ],
+   "down": [
+    -42.70530000000001,
+    -38.4587
+   ],
    "leg": [
-    0.41666666666666663,
-    0.25
+    0.25,
+    0.41666666666666663
    ],
    "t": 0.03125,
-   "src": "SA-5 section Y-Y: L 5 x 3 x 3/8, the 5\" leg on the tops of 2744 and 2663 at \"40'-0\"\", the 3\" leg up (its side not legible: ASSUMED, as it cannot stand down between the beams' flanges); 3/4\" bolts (with the connections)"
+   "src": "SA-5 section Y-Y: L 5 x 3 x 3/8 at \"40'-0\"\": the 3\" leg flat on the top flanges of 2744 and 2663 (out to their outer edges, 3/4\" bolts with the connections), the 5\" leg down between the beams, cut 1/2\" short of their flanges' tips; the 5\" leg on the angle's east side (ASSUMED)"
   }
  ],
  "notes": [

@@ -426,4 +426,6 @@ Tags:
     (8-AB4-8.1 B-B), bands, curbs, ramps, down-stands and encasements a section draws.  Nothing wraps a column unless a sheet draws that
     column's encasement and its note can be named (8-AB4-2.2's casing round 501 at its base is one); the columns get CMU with the
     architecture.  Block walls a concrete plan only points to ("For block wall see Arch. Dwgs.") wait for the architecture.  An
-    opening's sides come from its strings or the beam rule (118), never moved to a column.
+    opening's sides come from its strings or the beam rule (118), never moved to a column.  A level's concrete comes from that level's
+    SC- plan: nothing is cased because another level or detail did it (v2.5.3: the channels outside the wall were cased from a Book 8
+    section SCA-2 does not call).  No concrete inside a column's outline (its lips, between its flanges).

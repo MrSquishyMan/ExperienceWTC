@@ -263,7 +263,7 @@ PIT = [  # (no, x, how): between the 700 row and the 800 beam line
 for no, x, how in PIT:
     m(no, G('R7'), G('R8'), x, how + (' (+4)' if no == 2691 else ''), top=(UP4 if no == 2691 else TYP), btype=(445 if no == 2691 else None))
 # beside 702 / 802 and 707 / 806, 2'-0" apart (the columns' faces): 12WF50 2690 (+4)
-for x, how in [(E(144, 8), 'no string legible: 2\'-0" west of "142\'-8"", ASSUMED'), (E(142, 8), '"142\'-8""')]:
+for x, how in [(round(2 * CB['702']['x'] - E(142, 8), 4), 'no string legible: the mirror of "142\'-8"" about 702\'s centre line (the plan draws the pair on its two faces), ASSUMED'), (E(142, 8), '"142\'-8""')]:
     m(2690, C('702'), C('802'), x, how + ' (+4)', top=UP4)
 for x, how in [(E(64, 3), '"64\'-3""'), (E(62, 3), 'no string legible: 2\'-0" east of "64\'-3"" (measured 62\'-1 1/2"), ASSUMED')]:
     m(2690, C('707'), C('806'), x, how + ' (+4)', top=UP4)
@@ -539,9 +539,15 @@ for d in members:
     out_m.append(o)
 # Y-Y: the two angles on the tops of 2744 and 2663
 g1 = next(d for d in members if d['no'] == 2744); g2 = next(d for d in members if d['no'] == 2663)
-angles = [dict(x=x, z0=g1['p']['a'][1] - sh('12WF79')['bf'] / 2 + 0.5 * IN, z1=g2['p']['a'][1] + sh('12WF27')['bf'] / 2 - 0.5 * IN, top=TYP,
-               leg=[5 * IN, 3 * IN], t=0.375 * IN, src=f'SA-5 section Y-Y: L 5 x 3 x 3/8, the 5" leg on the tops of 2744 and 2663 at "{t}", the 3" leg up (its side not legible: ASSUMED, as it cannot stand down between the beams\' flanges); 3/4" bolts (with the connections)')
-          for x, t in zip(YY, ['41\'-8"', '40\'-0"'])]
+# (v2.5.3, the user's Y-Y section: the 3" leg flat across both beams' top flanges, out to their outer flange edges, 3/4" bolts through
+# the flanges; the 5" leg down between the beams, cut short of the flanges' tips; each angle's 5" leg on its outer side: ASSUMED)
+z0g, z1g = g1['p']['a'][1], g2['p']['a'][1]
+bf1, bf2 = sh('12WF79')['bf'], sh('12WF27')['bf']
+angles = [dict(x=x, side=sd, top=TYP, flat=[z0g - bf1 / 2, z1g + bf2 / 2], down=[z0g + bf1 / 2 + 0.5 * IN, z1g - bf2 / 2 - 0.5 * IN],
+               leg=[3 * IN, 5 * IN], t=0.375 * IN,
+               src=f'SA-5 section Y-Y: L 5 x 3 x 3/8 at "{t}": the 3" leg flat on the top flanges of 2744 and 2663 (out to their outer edges, 3/4" bolts '
+                   f'with the connections), the 5" leg down between the beams, cut 1/2" short of their flanges\' tips; the 5" leg on the angle\'s {"west" if sd < 0 else "east"} side (ASSUMED)')
+          for x, t, sd in zip(YY, ['41\'-8"', '40\'-0"'], (-1, 1))]
 
 nos = sorted({d['no'] for d in members if d['no']})
 notes.append(f'B3 (SA-5 rev 5): {len(members)} members, {len(nos)} numbers; Book 5 rows not on SA-5: {sorted(set(B5) - set(nos))}')

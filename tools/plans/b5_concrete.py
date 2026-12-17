@@ -15,13 +15,13 @@ Openings are the bays the sheet crosses (an X corner to corner), and the 2'-5" x
 v2.4.4 (the B5 concrete review; the user: "janky encasements, not matching the concrete plan ... some of it should fully wrap columns
 to make smooth openings"), from Book 8's 8-AB3-2.1 - 2.4 ("Concrete fireproofing", read this round) and 8-AB4-8.1 - 8.4:
   * the casings' bottom cover 3" in the core (8-AB3-2.1 note 1: "b = 3" in Tower A cores, floor 9 & below"), 2" elsewhere;
-  * the concrete cut round each column's own section (the box columns' lips, the wide flanges' flanges and web) and the wall's
-    steel (its columns' inner plates, the braces' plates), not their outlines: no bare connection left in a lip;
+  * the concrete cut round the wall's steel (its columns' inner plates, the braces' plates); (v2.5.3: the interior columns' whole
+    outlines kept clear, no concrete in their lips);
   * each opening's edges from its dimension strings where SCA-2 gives them, else 2" past the flange of the beam it is drawn on
     (RULES 118);
   * the part plan's slab 4 1/2" with H-H's thickened edge, and its two pieces (their block walls wait for the architecture); the step walls 12" cavity walls
     (8-AB4-8.1 B-B; the user: 4" CMU, 2" rigid insulation, 6" CMU); the bands across the wall (M-M, P-P, R-R); the channels' casing
-    outside walls 200 / 300 (K-K / L-L).
+    outside walls 200 / 300 (K-K / L-L) -- taken out in v2.5.3 (not on SCA-2).
 v2.5.2 (the user, 2026-12-16: "take all of these encased column things out and fix what you broke by adding it ... I told you no walls"):
   no concrete round the columns (no sheet draws it: 8-AB3-2.4 detail Q covers members and connections, it does not wrap columns; the
   columns get CMU with the architecture); the openings' sides back on their strings / the beam rule; the part plan's block walls (SCA-2
@@ -264,7 +264,9 @@ mem = np.full((NZ, NX), -1, np.int32)        # the member owning each strip cell
 topmax = np.full((NZ, NX), -1e9)              # the highest beam top over each cell (strips one over another: 5909 over 5908)
 colm = np.zeros((NZ, NX), bool)
 # (the braces' plates and webs, 1 1/2" inside the columns' faces at some heights, are cast in: 8-AB4-8.4's note, EMBED in the checks)
-for r_ in [r for v in COLFP.values() for r in v] + [w_[:4] for w_ in WALLFP if w_[4].startswith('col:')]:
+# v2.5.3 (the user: "random bits of concrete on columns between 242 and 253"): an interior column keeps its whole outline clear (no
+# concrete in a box's lips or between a wide flange's flanges, as v2.4.4 cast it); the wall's columns as before
+for r_ in list(COLBOX.values()) + [w_[:4] for w_ in WALLFP if w_[4].startswith('col:')]:
     colm[max(iz(r_[2]), 0):max(iz(r_[3]), 0), max(ix(r_[0]), 0):max(ix(r_[1]), 0)] = True
 for (x, z, what), d_ in zip(through, OD):   # cut square to the pipe's O.D.; collars fill its corners
     colm[iz(z - d_ / 2):iz(z + d_ / 2), ix(x - d_ / 2):ix(x + d_ / 2)] = True
@@ -759,43 +761,9 @@ wallband(colface('148', 1), colface('151', 0), -OUTF, fz(iz(-FACE_IN)), 253.0 - 
 for r in free_pieces(cellmask(63.354, colface('151', 0), -FACE_IN, -(REF - 19 * IN)), 253.0 - 11 * IN, 253.0, cast()):
     addbox(r, 'band', 'concrete', '8-AB4-8.4 section R-R: the 11" band on 1\'-7" inside the reference line under the NE stair\'s 4 1/2" slab (from the slab\'s west edge, 5355\'s line)')
 
-# K-K / L-L (8-AB4-8.3): the 10C15.3's casing outside walls 300 / 200 and across the SE corner, 7 1/2" from the columns' outer faces,
-# 1'-2" deep, top El 253'-2"; to 2" past the channel's ends (on 359's and 201's centre lines); square across the corner's chamfer
-CH = L['channel_runs']; KT, KB, KW = 253 + 2 * IN, 253 + 2 * IN - 14 * IN, 7.5 * IN
-s300 = [r for r in CH if r['wall'] == 300]; s200 = [r for r in CH if r['wall'] == 200]; se = next(r for r in CH if r['wall'] == 'SE')
-zf, xf = s300[0]['a'][1], s200[0]['a'][0]                  # the columns' outer faces (the channel's runs: its back line)
-xa, xc = min(r['a'][0] for r in s300) - COVER, se['a'][0]; za, zc = min(r['a'][1] for r in s200) - COVER, se['b'][1]
+# K-K / L-L: the 10C15.3 channels outside walls 300 / 200 are NOT cased (v2.5.3, the user: "you've encased the [ channels around the
+# outside of the tower. this was NOT on the SCA plans"): SCA-2 draws no concrete there.
 polys = []
-addbox((xa, xc, zf, zf + KW, KB, KT), 'chcasing', 'concrete', '8-AB4-8.3 sections K-K / L-L: the 10C15.3\'s casing outside wall 300, 7 1/2" x 1\'-2", top El 253\'-2" (the channel and its angles cast in; 19-A-926\'s 20Is bear on it)')
-addbox((xf, xf + KW, za, zc, KB, KT), 'chcasing', 'concrete', '8-AB4-8.3 sections K-K / L-L: the 10C15.3\'s casing outside wall 200, 7 1/2" x 1\'-2", top El 253\'-2"')
-d_ = KW * 2 ** 0.5; s0_ = se['a'][0] + se['a'][1]
-xo = s0_ + d_ - (zf + KW)                                   # where the outer face of the chamfer meets the walls' outer lines
-# the P02 angles (their legs on the columns' faces 2" over and under the casing, their long legs 1/2" past its face): the casing
-# thickened round each pair, 2" over every part of it (8-AB3-2.4 detail Q's 2" over the connections)
-def box_minus(a, b):
-    if not all(a[2 * k] < b[2 * k + 1] - 1e-6 and b[2 * k] < a[2 * k + 1] - 1e-6 for k in range(3)): return [a]
-    out, cur = [], list(a)
-    for k in range(3):
-        lo_, hi_ = cur[2 * k], cur[2 * k + 1]
-        if b[2 * k] > lo_ + 1e-6: p_ = list(cur); p_[2 * k + 1] = b[2 * k]; out.append(tuple(p_)); cur[2 * k] = b[2 * k]
-        if b[2 * k + 1] < hi_ - 1e-6: p_ = list(cur); p_[2 * k] = b[2 * k + 1]; out.append(tuple(p_)); cur[2 * k + 1] = b[2 * k + 1]
-    return out
-CAS = [(xa, xc, zf, zf + KW, KB, KT), (xf, xf + KW, za, zc, KB, KT)]     # (x0, x1, z0, z1, bot, top)
-AG = defaultdict(lambda: [1e9, -1e9, 1e9, -1e9, 1e9, -1e9])
-for d in BANDQ['chang']:
-    f = AG[d['tag'].split(':')[4]]
-    f[0] = min(f[0], d['lo'][0]); f[1] = max(f[1], d['hi'][0]); f[2] = min(f[2], d['lo'][2]); f[3] = max(f[3], d['hi'][2]); f[4] = min(f[4], d['lo'][1] + 302); f[5] = max(f[5], d['hi'][1] + 302)   # (band_dump's y: El - 302)
-for cid, f in sorted(AG.items()):
-    on300 = f[2] > 104.0
-    if on300: cv = (max(f[0] - COVER, -200), min(f[1] + COVER, xc), zf, f[3] + COVER, f[4] - COVER, f[5] + COVER)
-    else: cv = (xf, f[1] + COVER, f[2] - COVER, min(f[3] + COVER, zc), f[4] - COVER, f[5] + COVER)
-    pieces = [cv]
-    for c_ in CAS: pieces = [q for p_ in pieces for q in box_minus(p_, c_)]
-    for q in pieces:
-        if min(q[1] - q[0], q[3] - q[2], q[5] - q[4]) > IN / 32:
-            addbox(q, 'chcasing', 'concrete', f'8-AB4-8.3 K-K / L-L and 8-AB3-2.4 detail Q: the channel\'s casing thickened round the P02 angles at {cid}, 2" over them')
-polys.append(dict(pts=[[se['a'][0], se['a'][1]], [se['b'][0], se['b'][1]], [xf + KW, se['b'][1]], [xf + KW, xo], [xo, zf + KW], [se['a'][0], zf + KW]],
-                  bot=round(KB, 4), top=round(KT, 4), tag='chcasing', src='8-AB4-8.3 sections K-K / L-L: the channel\'s casing across the SE corner\'s chamfer, square at both ends'))
 
 # ---------------------------------------------------------------- the stairs to the lower roofs (A-A-9; the user: "the stairs to access them, but nothing more")
 # (each against the step wall's face: the upper slab ends there)
