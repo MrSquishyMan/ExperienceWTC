@@ -114,7 +114,9 @@ export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; b
     if (h1 < t1 - 1e-6) webPiece(h1, t1, yt, yb);
   };
   // the web, cut at every place a flange starts or stops: in each stretch it runs between the flanges present there, or to the cope
-  const cuts = [...new Set([wA, tA, bA, L - tB, L - bB, L - wB].map(v => Math.round(v * 1e6) / 1e6))].filter(v => v >= wA - 1e-9 && v <= L - wB + 1e-9).sort((p, q) => p - q);
+  // (v2.5.11: each cut rounded, then held inside [wA, L - wB]: a skewed beam's length rounded up past L had dropped its last cut, and
+  //  with it the whole web, 2615 and 2655 at B3, the user: "the beams have no web")
+  const cuts = [...new Set([wA, tA, bA, L - tB, L - bB, L - wB].map(v => Math.min(L - wB, Math.max(wA, Math.round(v * 1e6) / 1e6))))].sort((p, q) => p - q);
   let full: [number, number] | null = null;
   for (let i = 0; i + 1 < cuts.length; i++) {
     const t0 = cuts[i], t1 = cuts[i + 1], m = (t0 + t1) / 2;

@@ -235,6 +235,14 @@ for o in OPEN:
     TX += [v for v in (o['W'], o['E']) if v is not None]; TZ += [v for v in (o['N'], o['S']) if v is not None]
 for zn in ZONES: TX += [zn[0], zn[1]]; TZ += [zn[2], zn[3]]
 for (x0, x1, z0, z1), _ in PADS: TX += [x0, x1]; TZ += [z0, z1]
+for m in ms:
+    if abs(m['top'] - TOP) < 1e-3:
+        hz, ln, w_, (e0, e1) = _band(m); bf = SH[m['shape']]['bf'] * IN
+        (TZ if hz else TX).extend([ln - bf / 2, ln + bf / 2]); (TX if hz else TZ).extend([e0, e1])
+# the clips' legs that stand up to the floor's top (101B / 102B "top" angles 4" over the beam): the concrete stops on their bottoms
+# round them, so their tops are the floor (v2.5.11: no two faces in one plane)
+FOOT = [(p['lo'][0], p['hi'][0], p['lo'][2], p['hi'][2], p['lo'][1]) for p in L['conn_parts'] if p['hi'][1] > TOP - 1e-4 and p['lo'][1] < TOP - 1e-4]
+for f_ in FOOT: TX += [f_[0], f_[1]]; TZ += [f_[2], f_[3]]
 CH = [i for i in UNCASED if ms[i]['shape'] in ('8CH8.5', '10WF21')]
 for i in CH:
     f0, f1 = steel_faces(ms[i]); (TZ if _band(ms[i])[0] else TX).extend([f0, f1])
@@ -384,10 +392,23 @@ def rects(mask):
     return out
 # the slab: every cell inside the band's edge but the columns and openings
 slabm = inside_b & ~colm & ~OPENM
+# v2.5.11: over a (+4) member's top flange the concrete stops on the flange's underside (the flange's top is the floor's: 8-AB3-8),
+# so the slab and the flange never share the top face (the user's view down the pit: the flange flickering through the slab's top)
+TOPC = np.full((NZ, NX), TOP)
+for i in PLUS4:
+    m = ms[i]; hz, ln, w_, (e0, e1) = _band(m); d, bf, tf, tw = dims(m)
+    mk = np.zeros((NZ, NX), bool)
+    if hz: mk[iz(ln - bf / 2):iz(ln + bf / 2), ix(e0):ix(e1)] = True
+    else: mk[iz(e0):iz(e1), ix(ln - bf / 2):ix(ln + bf / 2)] = True
+    TOPC = np.where(mk, np.minimum(TOPC, TOP - tf), TOPC)
+for (x0, x1, z0, z1, b0) in FOOT:
+    mk = np.zeros((NZ, NX), bool); mk[iz(z0):iz(z1), ix(x0):ix(x1)] = True
+    TOPC = np.where(mk, np.minimum(TOPC, round(b0, 5)), TOPC)
 slabs = []
 for t in sorted(set(T[slabm].tolist())):
-    for i0, j0, i1, j1 in rects(slabm & (T == t)):
-        slabs.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), top=TOP, t=round(t * IN, 5)))
+    for tc in sorted(set(TOPC[slabm & (T == t)].tolist())):
+        for i0, j0, i1, j1 in rects(slabm & (T == t) & (TOPC == tc)):
+            slabs.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), top=round(tc, 5), t=round(t * IN - (TOP - tc), 5)))
 # the band's thickness where a casing runs out under it to the wall's face (south: 18")
 TBD = np.where((CZZ > BANDE) & (np.abs(CXX) < CC), T_BAND_S, T_BAND)
 casings = []
@@ -428,7 +449,7 @@ def rects_v(region, holes):
     XA, XB = min(r[0] for r in region), max(r[1] for r in region); ZA, ZB = min(r[2] for r in region), max(r[3] for r in region)
     xs = np.array(sorted({round(v, 6) for v in xs if XA - 1e-9 <= v <= XB + 1e-9})); zs = np.array(sorted({round(v, 6) for v in zs if ZA - 1e-9 <= v <= ZB + 1e-9}))
     cx = (xs[:-1] + xs[1:]) / 2; cz = (zs[:-1] + zs[1:]) / 2
-    K = np.zeros((len(cz), len(cx)), np.int8)
+    K = np.zeros((len(cz), len(cx)), np.int32)
     def mark(x0, x1, z0, z1, v):
         K[np.searchsorted(cz, z0):np.searchsorted(cz, z1), np.searchsorted(cx, x0):np.searchsorted(cx, x1)] = v
     for r in region: mark(*r[:4], r[4])
@@ -440,11 +461,14 @@ def rects_v(region, holes):
     return res
 E = q(OUTE)
 region = [(-E, E, -E, E, 1), (-CC, CC, BANDE, E, 2), (-BANDE, BANDE, -BANDE, BANDE, 0)]
+FB = [f_ for f_ in FOOT if max(abs((f_[0] + f_[1]) / 2), abs((f_[2] + f_[3]) / 2)) > BANDE]
+for k, f_ in enumerate(FB): region.append((f_[0], f_[1], f_[2], f_[3], 10 + 2 * k + (1 if (f_[2] + f_[3]) / 2 > BANDE and abs((f_[0] + f_[1]) / 2) < CC else 0)))
 WB = blockers('wall') + blockers('cols')
 boxes = []
 for x0, x1, z0, z1, v in rects_v(region, [b[:4] for b in WB]):
-    t = T_BAND_S if v == 2 else T_BAND
-    boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=round(TOP - t * IN, 4), top=TOP, tag='band', mat='slab',
+    t = T_BAND_S if v == 2 or (v >= 10 and (v - 10) % 2) else T_BAND
+    tp = round(FB[(v - 10) // 2][4], 5) if v >= 10 else TOP
+    boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=round(TOP - t * IN, 4), top=tp, tag='band', mat='slab',
                       src='SCA-6 "G" "18" thick", "End of 40" x 18" conc. section" (8-AB4-11 G-G): the band along the south wall, 18", from 1\'-7" inside the reference line to 1\'-9" outside it, corner column to corner column' if v == 2 else
                       '8-AB4-11.1 - 11.3 (B-B, C-C, D-D, G-G at El 274): the band over the wall, 11", from 1\'-7" inside the exterior column reference line to 1\'-9" outside it, square round the corners (as B4), cut round the columns and the braces\' plates'))
 # the corridor's "(+6")" floors, on the slab (cut at the openings beside them)

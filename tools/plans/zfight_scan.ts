@@ -1,0 +1,42 @@
+// Coplanar overlapping faces between two families of solids (v2.5.11): the site check's z-fight test (qa/checks.ts) skips the embedded
+// joints (EMBED), but a steel face lying in a concrete face still flickers on screen.  Lists those pairs.
+// usage: npx esbuild tools/plans/zfight_scan.ts --bundle --platform=node --format=esm --outfile=/tmp/zfight_scan.mjs --loader:.json=json
+//        A='^arch:b3:' B='^(str:b3:|col:)' node /tmp/zfight_scan.mjs
+import { buildSite } from '../../src/scenes/site';
+import { clipPoly, polyArea } from '../../src/world/cutgeom';
+import { worldFaces } from '../../src/world/overlap';
+type V3 = [number, number, number];
+const w = buildSite().world;
+const RA = new RegExp(process.env.A ?? '^arch:b3:'), RB = new RegExp(process.env.B ?? '^(str:b3:|col:)');
+const faces = new Map<string, { tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean }[]>();
+for (const so of w.solids) {
+  const a = RA.test(so.tag), b = RB.test(so.tag);
+  if (!(a || b) || so.dynamic || !so.faces) continue;
+  for (const f of worldFaces(so, true)) {
+    const d = f.n[0] * f.poly[0][0] + f.n[1] * f.poly[0][1] + f.n[2] * f.poly[0][2];
+    const key = `${f.n.map(x => Math.round(x * 2000)).join(',')}|${Math.round(d * 200)}`;
+    if (!faces.has(key)) faces.set(key, []);
+    const xs = f.poly.map(p => p[0]), ys = f.poly.map(p => p[1]), zs = f.poly.map(p => p[2]);
+    faces.get(key)!.push({ tag: so.tag, n: f.n as V3, poly: f.poly as V3[], bb: [Math.min(...xs), Math.min(...ys), Math.min(...zs), Math.max(...xs), Math.max(...ys), Math.max(...zs)], a });
+  }
+}
+let n = 0;
+for (const list of faces.values()) {
+  const A = list.filter(f => f.a), Bs = list.filter(f => !f.a);
+  for (const p of A) for (const q of Bs) {
+    if (q.bb[0] > p.bb[3] + 1e-3 || p.bb[0] > q.bb[3] + 1e-3 || q.bb[1] > p.bb[4] + 1e-3 || p.bb[1] > q.bb[4] + 1e-3 || q.bb[2] > p.bb[5] + 1e-3 || p.bb[2] > q.bb[5] + 1e-3) continue;
+    let poly = p.poly;
+    for (let e = 0; e < q.poly.length && poly.length >= 3; e++) {
+      const P = q.poly[e], Q = q.poly[(e + 1) % q.poly.length], ed: V3 = [Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]];
+      const o: V3 = [ed[1] * q.n[2] - ed[2] * q.n[1], ed[2] * q.n[0] - ed[0] * q.n[2], ed[0] * q.n[1] - ed[1] * q.n[0]];
+      const l = Math.hypot(...o);
+      poly = clipPoly(poly, [o[0] / l, o[1] / l, o[2] / l, (o[0] * P[0] + o[1] * P[1] + o[2] * P[2]) / l - 5e-4]);
+    }
+    if (poly.length >= 3 && polyArea(poly) > 1e-5) {
+      n++;
+      const c = poly.reduce((s, v) => [s[0] + v[0] / poly.length, s[1] + v[1] / poly.length, s[2] + v[2] / poly.length], [0, 0, 0]);
+      console.log(`zfight ${p.tag} | ${q.tag} n ${q.n.map(v => v.toFixed(2)).join(',')} at ${c[0].toFixed(2)},${(c[1] + 302).toFixed(3)},${c[2].toFixed(2)} area ${(polyArea(poly) * 144).toFixed(1)} sq in`);
+    }
+  }
+}
+console.log('pairs:', n);

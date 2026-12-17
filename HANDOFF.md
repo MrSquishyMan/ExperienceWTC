@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.10 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6 – v2.5.8: every scheduled end; no studs on B3); **B3's concrete (v2.5.9, the user's answers v2.5.10; B4's south face at the refrigeration plant)**)  ·  **Next:** B4's (+6") rooms once SCA-4 / A-A-10 are attached again; the user's review of B3; then B2
+**Last version:** v2.5.11 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6 – v2.5.8); B3's concrete (v2.5.9, v2.5.10); **the webless skewed beams fixed, the concrete off the floor-top steel (v2.5.11)**)  ·  **Next:** **the full B3 review** (the user, v2.5.11: every beam, connection and concrete section looked at on its own, as B4's v2.3; §7 item 3); B4's (+6") rooms once SCA-4 / A-A-10 are attached again; then B2
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -244,6 +244,16 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.5.11 (2026-12-17): the user's review notes** ("between columns 902 and 1002 / 907 and 1007 the beams have no web"; "at col.905
+  the beam on the NE corner has poor connection to the tower").  Both were one bug in `wideFlange` (src/gen/steel.ts): the web's cut
+  list rounded the beam's length to 1e-6 and then dropped any cut past L, so a skewed beam whose length rounded up lost its whole web.
+  Three B3 members had it: 2615 (x2, 902 – 1002, 907 – 1007) and 2655 (the beam onto 2722 at 905's NE corner, whose 307A angles had
+  nothing to bolt to).  No B4 / B5 member was affected (checked).  Also from the user's view down the pit: the (+4) members' top flanges
+  and the 101B / 102B clips' legs that stand up to the floor's top shared the slab's top face (flicker); the slab and the band now stop on
+  their undersides round them (`tools/plans/b3_concrete.py` TOPC / FOOT).  New tools: `tools/plans/joint_render.py` (joint views with a
+  real depth buffer, labels per member: the review's eyes), `tools/plans/zfight_scan.ts` (steel faces lying in concrete faces, which
+  the site check's EMBED skips).
 
 - **v2.5.10 (2026-12-17): the user's answers on B3's concrete** (with M-R-3 rev 1 and an SCA-6 crop).  (1) The south band "whatever you
   see drawn": kept, 40" x 18".  (2) **B4's south face**: "half way between 345 and 342 is where the slab stops. everything east is the ref.

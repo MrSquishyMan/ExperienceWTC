@@ -55,7 +55,8 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3'): { notes: str
     box(w, s.x0, s.top - s.t, s.z0, s.x1, s.top, s.z1, 'slab', (s as Slab2 & { low?: boolean }).low
       ? `SCA-3: 13" slab, its top 2" under the floor's ("(-2)", "13" sl., #5 @ 11" T&B"), El ${s.top.toFixed(3)}`
       : level === 'B4' ? `${D.source}: slab 15", top El 264'-0", on the beams' tops (SA-4 note 1, RULES 62)`
-      : level === 'B3' ? `${D.source}: slab ${(s.t * 12).toFixed(1)}" as the sheet marks the bay (5" core, 4 1/2" floor unless noted: SCA-5 / SCA-6 note 1; 8" round the (+4) members, 8-AB3-8), top El 274'-0" (A-A-12 note 5)` : s.part
+      : level === 'B3' ? (s.top < 274 - 1e-4 ? `${D.source}: the slab under a (+4) member's top flange (the flange's top is the floor, 8-AB3-8), El ${(s.top - s.t).toFixed(3)} - ${s.top.toFixed(3)}`
+        : `${D.source}: slab ${(s.t * 12).toFixed(1)}" as the sheet marks the bay (5" core, 4 1/2" floor unless noted: SCA-5 / SCA-6 note 1; 8" round the (+4) members, 8-AB3-8), top El 274'-0" (A-A-12 note 5)`) : s.part
       ? `SCA-2 part plan: slab El (+9'-0"), ${(s.t * 12).toFixed(1)}" (8-AB4-8.2 H-H; the user, v2.4: the +8'-10" part framing's tops 2 1/2" up into it), over the part framing by 803 and on the block walls of its two other pieces`
       : `${D.source}: slab ${(s.t * 12).toFixed(1)}", top El ${s.top.toFixed(3)} (${ft(s.top)})`, `arch:${lv}:slab`);
   // v2.3.2, B4: the slab inside the corner channels (polygons on the chamfer), the band's underside over the perimeter wall (8-AB4-10.1
