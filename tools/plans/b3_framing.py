@@ -573,6 +573,14 @@ for d in members:
     if d.get('tag') == 'S2post':
         o['stiff'] = dict(at=round(40.3955, 4), t=0.375 * IN, clip=round(0.875 * IN - sh('8I23.0')['tf'] + IN / 16, 4),
                           src='20-A-2: 3/8" web stiffeners both sides over the post, between the flanges, out to their edges (clipped clear of the fillets)')
+    # v2.5.7: 364A / B (6-AB1-171, two beams butting beside a box column on a piece of 14WF61 welded to its face): each end stands 1/2"
+    # off the piece's web (3/8, centred on the column's centre line), not on the centre line
+    if sched:
+        for e_, k_ in (('a', 'left'), ('b', 'right')):
+            if o['ends'][e_].get('to') == 'beside' and sched[k_] in ('364A', '364B'):
+                ax_ = d['ax']; oth = o['b' if e_ == 'a' else 'a']; sg_ = 1 if oth[ax_] > o[e_][ax_] else -1
+                o[e_][ax_] = round(o[e_][ax_] + sg_ * (0.375 / 2 + 0.5) * IN, 4)
+                o['ends'][e_]['held'] = '1/2" off the 14WF61 piece\'s web (364A / B, ASSUMED clearance)'
     out_m.append(o)
 # Y-Y: the two angles on the tops of 2744 and 2663
 g1 = next(d for d in members if d['no'] == 2744); g2 = next(d for d in members if d['no'] == 2663)

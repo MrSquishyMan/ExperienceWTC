@@ -8400,7 +8400,7 @@
     -43.2503
    ],
    "b": [
-    -4.5835,
+    -4.6408,
     -43.2503
    ],
    "top": 273.6667,
@@ -8422,7 +8422,8 @@
     },
     "b": {
      "to": "beside",
-     "id": "504"
+     "id": "504",
+     "held": "1/2\" off the 14WF61 piece's web (364A / B, ASSUMED clearance)"
     }
    },
    "pl": null
@@ -8466,11 +8467,11 @@
    "no": 2554,
    "shape": "12WF45",
    "a": [
-    -4.5835,
+    -4.5262,
     -43.2503
    ],
    "b": [
-    4.4166,
+    4.3593,
     -43.2503
    ],
    "top": 273.6667,
@@ -8488,11 +8489,13 @@
    "ends": {
     "a": {
      "to": "beside",
-     "id": "504"
+     "id": "504",
+     "held": "1/2\" off the 14WF61 piece's web (364A / B, ASSUMED clearance)"
     },
     "b": {
      "to": "beside",
-     "id": "505"
+     "id": "505",
+     "held": "1/2\" off the 14WF61 piece's web (364A / B, ASSUMED clearance)"
     }
    },
    "pl": null
@@ -8501,7 +8504,7 @@
    "no": 2742,
    "shape": "12WF79",
    "a": [
-    4.4166,
+    4.4739,
     -43.2503
    ],
    "b": [
@@ -8523,7 +8526,8 @@
    "ends": {
     "a": {
      "to": "beside",
-     "id": "505"
+     "id": "505",
+     "held": "1/2\" off the 14WF61 piece's web (364A / B, ASSUMED clearance)"
     },
     "b": {
      "to": "beside",
@@ -8857,7 +8861,7 @@
     43.2497
    ],
    "b": [
-    -4.4168,
+    -4.4741,
     43.2497
    ],
    "top": 273.6667,
@@ -8879,7 +8883,8 @@
     },
     "b": {
      "to": "beside",
-     "id": "1004"
+     "id": "1004",
+     "held": "1/2\" off the 14WF61 piece's web (364A / B, ASSUMED clearance)"
     }
    },
    "pl": null
@@ -8923,11 +8928,11 @@
    "no": 2968,
    "shape": "12WF45",
    "a": [
-    -4.4168,
+    -4.3595,
     43.2497
    ],
    "b": [
-    4.5832,
+    4.5259,
     43.2497
    ],
    "top": 273.6667,
@@ -8945,11 +8950,13 @@
    "ends": {
     "a": {
      "to": "beside",
-     "id": "1004"
+     "id": "1004",
+     "held": "1/2\" off the 14WF61 piece's web (364A / B, ASSUMED clearance)"
     },
     "b": {
      "to": "beside",
-     "id": "1005"
+     "id": "1005",
+     "held": "1/2\" off the 14WF61 piece's web (364A / B, ASSUMED clearance)"
     }
    },
    "pl": null
@@ -8958,7 +8965,7 @@
    "no": 2748,
    "shape": "12WF79",
    "a": [
-    4.5832,
+    4.6405,
     43.2497
    ],
    "b": [
@@ -8980,7 +8987,8 @@
    "ends": {
     "a": {
      "to": "beside",
-     "id": "1005"
+     "id": "1005",
+     "held": "1/2\" off the 14WF61 piece's web (364A / B, ASSUMED clearance)"
     },
     "b": {
      "to": "beside",
@@ -35216,6 +35224,81 @@
   },
   {
    "lo": [
+    -66.66675,
+    272.5517,
+    -43.81613
+   ],
+   "hi": [
+    -64.83345,
+    272.63503,
+    -42.7086
+   ],
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2739a:seatPL"
+  },
+  {
+   "lo": [
+    -66.61467,
+    271.63503,
+    -43.81613
+   ],
+   "hi": [
+    -66.55217,
+    272.5517,
+    -42.7086
+   ],
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2739a:stiffener"
+  },
+  {
+   "lo": [
+    -64.94803,
+    271.63503,
+    -43.81613
+   ],
+   "hi": [
+    -64.88553,
+    272.5517,
+    -42.7086
+   ],
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2739a:stiffener"
+  },
+  {
+   "lo": [
+    -66.0001,
+    273.6667,
+    -43.04193
+   ],
+   "hi": [
+    -65.5001,
+    273.69274,
+    -42.7086
+   ],
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2739a:topL"
+  },
+  {
+   "lo": [
+    -66.0001,
+    273.69274,
+    -42.73464
+   ],
+   "hi": [
+    -65.5001,
+    273.9167,
+    -42.7086
+   ],
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2739a:topL"
+  },
+  {
+   "lo": [
     -46.58335,
     272.53087,
     -43.81613
@@ -35363,6 +35446,36 @@
    "g": "m185b",
    "src": "2739 / 2740 at 502: 6-AB2-92 (WTCI-22 p105) detail 445A: PL 7 x 1/2 x 0'-9\" each side of the web, 3 - 1\" bolts each side @ 3\"; PL 3 x 3/4 x 2'-2\" top and bottom on each gauge line (over the top flanges and 329A's PL R; the bottom ones inside, on the flanges, as 329A's Q and its stiffeners are under them: ASSUMED), 6 - 1 1/8\" bolts top and bottom each side of the butt (3 on each line, 2 1/2\" off the butt then @ 3\", ASSUMED)",
    "tag": "conn:2739b:flangePL"
+  },
+  {
+   "lo": [
+    -64.8334,
+    273.6667,
+    -38.41703
+   ],
+   "hi": [
+    -64.04173,
+    273.7292,
+    -37.87537
+   ],
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)",
+   "tag": "conn:2658a:topPL"
+  },
+  {
+   "lo": [
+    -64.8334,
+    272.60753,
+    -38.41703
+   ],
+   "hi": [
+    -64.04173,
+    272.67003,
+    -37.87537
+   ],
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)",
+   "tag": "conn:2658a:seatPL"
   },
   {
    "lo": [
@@ -35696,6 +35809,66 @@
   },
   {
    "lo": [
+    -4.59913,
+    272.56295,
+    -43.81613
+   ],
+   "hi": [
+    -4.56788,
+    273.6667,
+    -42.7086
+   ],
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2741b:stub"
+  },
+  {
+   "lo": [
+    -5.00017,
+    272.5092,
+    -43.81613
+   ],
+   "hi": [
+    -4.16684,
+    272.56295,
+    -42.7086
+   ],
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2741b:stub"
+  },
+  {
+   "lo": [
+    -4.63038,
+    272.7967,
+    -43.23072
+   ],
+   "hi": [
+    -4.59913,
+    273.50503,
+    -42.73072
+   ],
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2741b:angle"
+  },
+  {
+   "lo": [
+    -5.09913,
+    272.7967,
+    -43.23072
+   ],
+   "hi": [
+    -4.63038,
+    273.50503,
+    -43.19947
+   ],
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2741b:angle"
+  },
+  {
+   "lo": [
     -23.7501,
     272.6317,
     -38.13214
@@ -35798,6 +35971,126 @@
    "g": "m190b",
    "src": "2660 (16B31) right end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A (v2.4.1, all views read): the beam passing the box's face on PL Q 3/8 the column's width along (plan b-b), PL P 3/8 stiffeners A 1'-0\" deep under each side plate, 4 - 3/4\" A325 (M) @ 3\" symmetrical on the centre line; PL R 3/8 on the top flange the column's width along, C.P. to the column, PL S 3 x 5/16 x 0'-7\" on it",
    "tag": "conn:2660b:bar"
+  },
+  {
+   "lo": [
+    -4.56787,
+    272.81003,
+    -43.2363
+   ],
+   "hi": [
+    -4.53141,
+    273.51837,
+    -42.7363
+   ],
+   "g": "m191a",
+   "src": "2554 (12WF45) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2554a:angle"
+  },
+  {
+   "lo": [
+    -4.53141,
+    272.81003,
+    -43.2363
+   ],
+   "hi": [
+    -4.23453,
+    273.51837,
+    -43.19984
+   ],
+   "g": "m191a",
+   "src": "2554 (12WF45) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2554a:angle"
+  },
+  {
+   "lo": [
+    4.40097,
+    272.56295,
+    -43.64788
+   ],
+   "hi": [
+    4.43222,
+    273.6667,
+    -42.7086
+   ],
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2554b:stub"
+  },
+  {
+   "lo": [
+    3.99993,
+    272.5092,
+    -43.64788
+   ],
+   "hi": [
+    4.83326,
+    272.56295,
+    -42.7086
+   ],
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2554b:stub"
+  },
+  {
+   "lo": [
+    4.36972,
+    272.81003,
+    -43.2363
+   ],
+   "hi": [
+    4.40097,
+    273.51837,
+    -42.7363
+   ],
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2554b:angle"
+  },
+  {
+   "lo": [
+    3.90097,
+    272.81003,
+    -43.2363
+   ],
+   "hi": [
+    4.36972,
+    273.51837,
+    -43.20505
+   ],
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2554b:angle"
+  },
+  {
+   "lo": [
+    4.43223,
+    272.7967,
+    -43.23072
+   ],
+   "hi": [
+    4.46869,
+    273.50503,
+    -42.73072
+   ],
+   "g": "m192a",
+   "src": "2742 (12WF79) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2742a:angle"
+  },
+  {
+   "lo": [
+    4.46869,
+    272.7967,
+    -43.23072
+   ],
+   "hi": [
+    4.76557,
+    273.50503,
+    -43.19426
+   ],
+   "g": "m192a",
+   "src": "2742 (12WF79) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web",
+   "tag": "conn:2742a:angle"
   },
   {
    "lo": [
@@ -35948,6 +36241,51 @@
    "g": "m192b",
    "src": "2742 / 2743 at 506: 6-AB2-92 (WTCI-22 p105) detail 445A: PL 7 x 1/2 x 0'-9\" each side of the web, 3 - 1\" bolts each side @ 3\"; PL 3 x 3/4 x 2'-2\" top and bottom on each gauge line (over the top flanges and 329A's PL R; the bottom ones inside, on the flanges, as 329A's Q and its stiffeners are under them: ASSUMED), 6 - 1 1/8\" bolts top and bottom each side of the butt (3 on each line, 2 1/2\" off the butt then @ 3\", ASSUMED)",
    "tag": "conn:2742b:flangePL"
+  },
+  {
+   "lo": [
+    5.1666,
+    272.63878,
+    -38.4587
+   ],
+   "hi": [
+    5.74993,
+    272.67003,
+    -37.8337
+   ],
+   "g": "m193a",
+   "src": "2661 (12WF27) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2661a:seatPL"
+  },
+  {
+   "lo": [
+    5.1666,
+    271.67003,
+    -38.42748
+   ],
+   "hi": [
+    5.6666,
+    272.63878,
+    -38.39623
+   ],
+   "g": "m193a",
+   "src": "2661 (12WF27) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2661a:stiffener"
+  },
+  {
+   "lo": [
+    5.1666,
+    273.6667,
+    -38.4587
+   ],
+   "hi": [
+    5.74993,
+    273.69795,
+    -37.8337
+   ],
+   "g": "m193a",
+   "src": "2661 (12WF27) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2661a:topPL"
   },
   {
    "lo": [
@@ -36281,6 +36619,81 @@
   },
   {
    "lo": [
+    64.83325,
+    272.5517,
+    -43.81613
+   ],
+   "hi": [
+    66.66655,
+    272.63503,
+    -42.7086
+   ],
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2744b:seatPL"
+  },
+  {
+   "lo": [
+    66.55197,
+    271.63503,
+    -43.81613
+   ],
+   "hi": [
+    66.61447,
+    272.5517,
+    -42.7086
+   ],
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2744b:stiffener"
+  },
+  {
+   "lo": [
+    64.88533,
+    271.63503,
+    -43.81613
+   ],
+   "hi": [
+    64.94783,
+    272.5517,
+    -42.7086
+   ],
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2744b:stiffener"
+  },
+  {
+   "lo": [
+    65.4999,
+    273.6667,
+    -43.04193
+   ],
+   "hi": [
+    65.9999,
+    273.69274,
+    -42.7086
+   ],
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2744b:topL"
+  },
+  {
+   "lo": [
+    65.4999,
+    273.69274,
+    -42.73464
+   ],
+   "hi": [
+    65.9999,
+    273.9167,
+    -42.7086
+   ],
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2744b:topL"
+  },
+  {
+   "lo": [
     46.5832,
     272.79337,
     -38.48953
@@ -36338,6 +36751,111 @@
    "g": "m197a",
    "src": "2663 (12WF27) left end, Book 5 support 349A: 6-AB1-156 / 156.1 detail 349A (a beam butting beside the column): 2 angles T L4 x 4 x 3/8 x 0'-9\", L 3 - 3/4\" A325 through the web",
    "tag": "conn:2663a:angle"
+  },
+  {
+   "lo": [
+    64.04153,
+    273.6667,
+    -38.41703
+   ],
+   "hi": [
+    64.8332,
+    273.7292,
+    -37.87537
+   ],
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)",
+   "tag": "conn:2663b:topPL"
+  },
+  {
+   "lo": [
+    64.04153,
+    272.60753,
+    -38.41703
+   ],
+   "hi": [
+    64.8332,
+    272.67003,
+    -37.87537
+   ],
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)",
+   "tag": "conn:2663b:seatPL"
+  },
+  {
+   "lo": [
+    -66.66675,
+    272.5517,
+    42.7085
+   ],
+   "hi": [
+    -64.83345,
+    272.63503,
+    43.81553
+   ],
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2745a:seatPL"
+  },
+  {
+   "lo": [
+    -66.61467,
+    271.63503,
+    42.7085
+   ],
+   "hi": [
+    -66.55217,
+    272.5517,
+    43.81553
+   ],
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2745a:stiffener"
+  },
+  {
+   "lo": [
+    -64.94803,
+    271.63503,
+    42.7085
+   ],
+   "hi": [
+    -64.88553,
+    272.5517,
+    43.81553
+   ],
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2745a:stiffener"
+  },
+  {
+   "lo": [
+    -66.0001,
+    273.6667,
+    42.7085
+   ],
+   "hi": [
+    -65.5001,
+    273.69274,
+    43.04183
+   ],
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2745a:topL"
+  },
+  {
+   "lo": [
+    -66.0001,
+    273.69274,
+    42.7085
+   ],
+   "hi": [
+    -65.5001,
+    273.9167,
+    42.73454
+   ],
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2745a:topL"
   },
   {
    "lo": [
@@ -36488,6 +37006,36 @@
    "g": "m198b",
    "src": "2745 / 2746 at 1002: 6-AB2-92 (WTCI-22 p105) detail 445A: PL 7 x 1/2 x 0'-9\" each side of the web, 3 - 1\" bolts each side @ 3\"; PL 3 x 3/4 x 2'-2\" top and bottom on each gauge line (over the top flanges and 329A's PL R; the bottom ones inside, on the flanges, as 329A's Q and its stiffeners are under them: ASSUMED), 6 - 1 1/8\" bolts top and bottom each side of the butt (3 on each line, 2 1/2\" off the butt then @ 3\", ASSUMED)",
    "tag": "conn:2745b:flangePL"
+  },
+  {
+   "lo": [
+    -64.8334,
+    273.6667,
+    37.83297
+   ],
+   "hi": [
+    -64.04173,
+    273.7292,
+    38.37463
+   ],
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)",
+   "tag": "conn:2664a:topPL"
+  },
+  {
+   "lo": [
+    -64.8334,
+    272.60753,
+    37.83297
+   ],
+   "hi": [
+    -64.04173,
+    272.67003,
+    38.37463
+   ],
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)",
+   "tag": "conn:2664a:seatPL"
   },
   {
    "lo": [
@@ -36821,6 +37369,81 @@
   },
   {
    "lo": [
+    -4.43243,
+    272.56295,
+    42.7085
+   ],
+   "hi": [
+    -4.40118,
+    273.6667,
+    43.81553
+   ],
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2747b:stub"
+  },
+  {
+   "lo": [
+    -4.83347,
+    272.5092,
+    42.7085
+   ],
+   "hi": [
+    -4.00014,
+    272.56295,
+    43.81553
+   ],
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2747b:stub"
+  },
+  {
+   "lo": [
+    -4.46368,
+    272.7967,
+    42.73012
+   ],
+   "hi": [
+    -4.43243,
+    273.50503,
+    43.23012
+   ],
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2747b:angle"
+  },
+  {
+   "lo": [
+    -4.93243,
+    272.7967,
+    43.19887
+   ],
+   "hi": [
+    -4.46368,
+    273.50503,
+    43.23012
+   ],
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2747b:angle"
+  },
+  {
+   "lo": [
+    -4.8491,
+    273.6667,
+    42.78803
+   ],
+   "hi": [
+    -4.41681,
+    273.7292,
+    43.71137
+   ],
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2747b:topPL"
+  },
+  {
+   "lo": [
     -23.8335,
     272.6317,
     37.75641
@@ -36953,6 +37576,171 @@
    "g": "m203b",
    "src": "2666 (16B31) right end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A (v2.4.1, all views read): the beam passing the box's face on PL Q 3/8 the column's width along (plan b-b), PL P 3/8 stiffeners A 1'-0\" deep under each side plate, 4 - 3/4\" A325 (M) @ 3\" symmetrical on the centre line; PL R 3/8 on the top flange the column's width along, C.P. to the column, PL S 3 x 5/16 x 0'-7\" on it",
    "tag": "conn:2666b:bar"
+  },
+  {
+   "lo": [
+    -4.40117,
+    272.81003,
+    42.7357
+   ],
+   "hi": [
+    -4.36992,
+    273.51837,
+    43.2357
+   ],
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2968a:angle"
+  },
+  {
+   "lo": [
+    -4.36992,
+    272.81003,
+    43.20445
+   ],
+   "hi": [
+    -3.90117,
+    273.51837,
+    43.2357
+   ],
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2968a:angle"
+  },
+  {
+   "lo": [
+    -4.41679,
+    273.6667,
+    42.95628
+   ],
+   "hi": [
+    -3.9845,
+    273.7292,
+    43.54312
+   ],
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2968a:topPL"
+  },
+  {
+   "lo": [
+    4.56757,
+    272.56295,
+    42.7085
+   ],
+   "hi": [
+    4.59882,
+    273.6667,
+    43.64728
+   ],
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2968b:stub"
+  },
+  {
+   "lo": [
+    4.16653,
+    272.5092,
+    42.7085
+   ],
+   "hi": [
+    4.99986,
+    272.56295,
+    43.64728
+   ],
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2968b:stub"
+  },
+  {
+   "lo": [
+    4.53632,
+    272.81003,
+    42.7357
+   ],
+   "hi": [
+    4.56757,
+    273.51837,
+    43.2357
+   ],
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2968b:angle"
+  },
+  {
+   "lo": [
+    4.06757,
+    272.81003,
+    43.20445
+   ],
+   "hi": [
+    4.53632,
+    273.51837,
+    43.2357
+   ],
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2968b:angle"
+  },
+  {
+   "lo": [
+    4.1509,
+    273.6667,
+    42.95628
+   ],
+   "hi": [
+    4.58319,
+    273.7292,
+    43.54312
+   ],
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2968b:topPL"
+  },
+  {
+   "lo": [
+    4.59883,
+    272.7967,
+    42.73012
+   ],
+   "hi": [
+    4.63008,
+    273.50503,
+    43.23012
+   ],
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2748a:angle"
+  },
+  {
+   "lo": [
+    4.63008,
+    272.7967,
+    43.19887
+   ],
+   "hi": [
+    5.09883,
+    273.50503,
+    43.23012
+   ],
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2748a:angle"
+  },
+  {
+   "lo": [
+    4.58321,
+    273.6667,
+    42.78803
+   ],
+   "hi": [
+    5.0155,
+    273.7292,
+    43.71137
+   ],
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\"",
+   "tag": "conn:2748a:topPL"
   },
   {
    "lo": [
@@ -37103,6 +37891,51 @@
    "g": "m205b",
    "src": "2748 / 2749 at 1006: 6-AB2-92 (WTCI-22 p105) detail 445A: PL 7 x 1/2 x 0'-9\" each side of the web, 3 - 1\" bolts each side @ 3\"; PL 3 x 3/4 x 2'-2\" top and bottom on each gauge line (over the top flanges and 329A's PL R; the bottom ones inside, on the flanges, as 329A's Q and its stiffeners are under them: ASSUMED), 6 - 1 1/8\" bolts top and bottom each side of the butt (3 on each line, 2 1/2\" off the butt then @ 3\", ASSUMED)",
    "tag": "conn:2748b:flangePL"
+  },
+  {
+   "lo": [
+    5.4999,
+    272.30212,
+    37.7913
+   ],
+   "hi": [
+    6.08323,
+    272.33337,
+    38.4163
+   ],
+   "g": "m206a",
+   "src": "2667 (BU16x6.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2667a:seatPL"
+  },
+  {
+   "lo": [
+    5.4999,
+    271.33337,
+    38.39573
+   ],
+   "hi": [
+    5.9999,
+    272.30212,
+    38.42698
+   ],
+   "g": "m206a",
+   "src": "2667 (BU16x6.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2667a:stiffener"
+  },
+  {
+   "lo": [
+    5.4999,
+    273.6667,
+    37.7913
+   ],
+   "hi": [
+    6.08323,
+    273.69795,
+    38.4163
+   ],
+   "g": "m206a",
+   "src": "2667 (BU16x6.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2667a:topPL"
   },
   {
    "lo": [
@@ -37436,6 +38269,81 @@
   },
   {
    "lo": [
+    64.83325,
+    272.5517,
+    42.7085
+   ],
+   "hi": [
+    66.66655,
+    272.63503,
+    43.81553
+   ],
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2750b:seatPL"
+  },
+  {
+   "lo": [
+    66.55197,
+    271.63503,
+    42.7085
+   ],
+   "hi": [
+    66.61447,
+    272.5517,
+    43.81553
+   ],
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2750b:stiffener"
+  },
+  {
+   "lo": [
+    64.88533,
+    271.63503,
+    42.7085
+   ],
+   "hi": [
+    64.94783,
+    272.5517,
+    43.81553
+   ],
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2750b:stiffener"
+  },
+  {
+   "lo": [
+    65.4999,
+    273.6667,
+    42.7085
+   ],
+   "hi": [
+    65.9999,
+    273.69274,
+    43.04183
+   ],
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2750b:topL"
+  },
+  {
+   "lo": [
+    65.4999,
+    273.69274,
+    42.7085
+   ],
+   "hi": [
+    65.9999,
+    273.9167,
+    42.73454
+   ],
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)",
+   "tag": "conn:2750b:topL"
+  },
+  {
+   "lo": [
     46.5832,
     272.79337,
     37.76047
@@ -37493,6 +38401,36 @@
    "g": "m210a",
    "src": "2709 (12WF27) left end, Book 5 support 349A: 6-AB1-156 / 156.1 detail 349A (a beam butting beside the column): 2 angles T L4 x 4 x 3/8 x 0'-9\", L 3 - 3/4\" A325 through the web",
    "tag": "conn:2709a:angle"
+  },
+  {
+   "lo": [
+    64.04153,
+    273.6667,
+    37.83297
+   ],
+   "hi": [
+    64.8332,
+    273.7292,
+    38.37463
+   ],
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)",
+   "tag": "conn:2709b:topPL"
+  },
+  {
+   "lo": [
+    64.04153,
+    272.60753,
+    37.83297
+   ],
+   "hi": [
+    64.8332,
+    272.67003,
+    38.37463
+   ],
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)",
+   "tag": "conn:2709b:seatPL"
   },
   {
    "lo": [
@@ -37793,6 +38731,126 @@
    "g": "m213a",
    "src": "2733 (12WF50) left end, Book 5 support 353B: 6-AB1-160 / 160.1 detail 353B: P 5 x 5/8, Q 9 x 7/8, A 1'-1\", B 9\", top L4 x 4 x 5/16 x 0'-4 1/2\", L 4 - 1 1/8\" A325 + 2 - 3/4\"",
    "tag": "conn:2733a:top"
+  },
+  {
+   "lo": [
+    -66.17511,
+    272.58837,
+    -38.4901
+   ],
+   "hi": [
+    -65.41869,
+    272.65087,
+    -37.82343
+   ],
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange",
+   "tag": "conn:2733b:seatPL"
+  },
+  {
+   "lo": [
+    -66.17511,
+    271.65087,
+    -38.4901
+   ],
+   "hi": [
+    -66.13344,
+    272.58837,
+    -37.9901
+   ],
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange",
+   "tag": "conn:2733b:stiffener"
+  },
+  {
+   "lo": [
+    -65.46036,
+    271.65087,
+    -38.4901
+   ],
+   "hi": [
+    -65.41869,
+    272.58837,
+    -37.9901
+   ],
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange",
+   "tag": "conn:2733b:stiffener"
+  },
+  {
+   "lo": [
+    -66.17511,
+    273.6667,
+    -38.4901
+   ],
+   "hi": [
+    -65.41869,
+    273.7292,
+    -37.82343
+   ],
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange",
+   "tag": "conn:2733b:topPL"
+  },
+  {
+   "lo": [
+    -66.10971,
+    272.90878,
+    -38.50035
+   ],
+   "hi": [
+    -65.81804,
+    273.40878,
+    -38.4691
+   ],
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2733b:angle"
+  },
+  {
+   "lo": [
+    -65.84929,
+    272.90878,
+    -38.4691
+   ],
+   "hi": [
+    -65.81804,
+    273.40878,
+    -38.2401
+   ],
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2733b:angle"
+  },
+  {
+   "lo": [
+    -65.78144,
+    272.90878,
+    -38.50035
+   ],
+   "hi": [
+    -65.48977,
+    273.40878,
+    -38.4691
+   ],
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2733b:angle"
+  },
+  {
+   "lo": [
+    -65.78144,
+    272.90878,
+    -38.4691
+   ],
+   "hi": [
+    -65.75019,
+    273.40878,
+    -38.2401
+   ],
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2733b:angle"
   },
   {
    "lo": [
@@ -38156,6 +39214,126 @@
   },
   {
    "lo": [
+    -66.17511,
+    272.58837,
+    37.82313
+   ],
+   "hi": [
+    -65.41869,
+    272.65087,
+    38.4898
+   ],
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange",
+   "tag": "conn:2729a:seatPL"
+  },
+  {
+   "lo": [
+    -66.17511,
+    271.65087,
+    37.9898
+   ],
+   "hi": [
+    -66.13344,
+    272.58837,
+    38.4898
+   ],
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange",
+   "tag": "conn:2729a:stiffener"
+  },
+  {
+   "lo": [
+    -65.46036,
+    271.65087,
+    37.9898
+   ],
+   "hi": [
+    -65.41869,
+    272.58837,
+    38.4898
+   ],
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange",
+   "tag": "conn:2729a:stiffener"
+  },
+  {
+   "lo": [
+    -66.17511,
+    273.6667,
+    37.82313
+   ],
+   "hi": [
+    -65.41869,
+    273.7292,
+    38.4898
+   ],
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange",
+   "tag": "conn:2729a:topPL"
+  },
+  {
+   "lo": [
+    -66.10971,
+    272.90878,
+    38.4688
+   ],
+   "hi": [
+    -65.81804,
+    273.40878,
+    38.50005
+   ],
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2729a:angle"
+  },
+  {
+   "lo": [
+    -65.84929,
+    272.90878,
+    38.2398
+   ],
+   "hi": [
+    -65.81804,
+    273.40878,
+    38.4688
+   ],
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2729a:angle"
+  },
+  {
+   "lo": [
+    -65.78144,
+    272.90878,
+    38.4688
+   ],
+   "hi": [
+    -65.48977,
+    273.40878,
+    38.50005
+   ],
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2729a:angle"
+  },
+  {
+   "lo": [
+    -65.78144,
+    272.90878,
+    38.2398
+   ],
+   "hi": [
+    -65.75019,
+    273.40878,
+    38.4688
+   ],
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2729a:angle"
+  },
+  {
+   "lo": [
     -66.4177,
     272.57795,
     27.6771
@@ -38273,6 +39451,126 @@
    "g": "m218a",
    "src": "2738 (12WF50) left end, Book 5 support 353B: 6-AB1-160 / 160.1 detail 353B: P 5 x 5/8, Q 9 x 7/8, A 1'-1\", B 9\", top L4 x 4 x 5/16 x 0'-4 1/2\", L 4 - 1 1/8\" A325 + 2 - 3/4\"",
    "tag": "conn:2738a:top"
+  },
+  {
+   "lo": [
+    65.41809,
+    272.58837,
+    -38.4901
+   ],
+   "hi": [
+    66.17451,
+    272.65087,
+    -37.82343
+   ],
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange",
+   "tag": "conn:2738b:seatPL"
+  },
+  {
+   "lo": [
+    65.41809,
+    271.65087,
+    -38.4901
+   ],
+   "hi": [
+    65.45976,
+    272.58837,
+    -37.9901
+   ],
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange",
+   "tag": "conn:2738b:stiffener"
+  },
+  {
+   "lo": [
+    66.13284,
+    271.65087,
+    -38.4901
+   ],
+   "hi": [
+    66.17451,
+    272.58837,
+    -37.9901
+   ],
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange",
+   "tag": "conn:2738b:stiffener"
+  },
+  {
+   "lo": [
+    65.41809,
+    273.6667,
+    -38.4901
+   ],
+   "hi": [
+    66.17451,
+    273.7292,
+    -37.82343
+   ],
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange",
+   "tag": "conn:2738b:topPL"
+  },
+  {
+   "lo": [
+    65.48918,
+    272.80462,
+    -38.50035
+   ],
+   "hi": [
+    65.78084,
+    273.51295,
+    -38.4691
+   ],
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2738b:angle"
+  },
+  {
+   "lo": [
+    65.74959,
+    272.80462,
+    -38.4691
+   ],
+   "hi": [
+    65.78084,
+    273.51295,
+    -38.2401
+   ],
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2738b:angle"
+  },
+  {
+   "lo": [
+    65.81744,
+    272.80462,
+    -38.50035
+   ],
+   "hi": [
+    66.10911,
+    273.51295,
+    -38.4691
+   ],
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2738b:angle"
+  },
+  {
+   "lo": [
+    65.81744,
+    272.80462,
+    -38.4691
+   ],
+   "hi": [
+    65.84869,
+    273.51295,
+    -38.2401
+   ],
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2738b:angle"
   },
   {
    "lo": [
@@ -38633,6 +39931,126 @@
    "g": "m221b",
    "src": "2735 (12WF58) right end, Book 5 support 353G: 6-AB1-160 / 160.1 detail 353G: P 11 1/2 x 5/8, Q 8 x 3/8, A 1'-10\", B 11 1/2\", top L4 x 4 x 5/16 x 0'-4 1/2\", L 4 - 3/4\" A325 + 2 - 3/4\"",
    "tag": "conn:2735b:top"
+  },
+  {
+   "lo": [
+    65.41809,
+    272.58837,
+    37.82313
+   ],
+   "hi": [
+    66.17451,
+    272.65087,
+    38.4898
+   ],
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange",
+   "tag": "conn:2734a:seatPL"
+  },
+  {
+   "lo": [
+    65.41809,
+    271.65087,
+    37.9898
+   ],
+   "hi": [
+    65.45976,
+    272.58837,
+    38.4898
+   ],
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange",
+   "tag": "conn:2734a:stiffener"
+  },
+  {
+   "lo": [
+    66.13284,
+    271.65087,
+    37.9898
+   ],
+   "hi": [
+    66.17451,
+    272.58837,
+    38.4898
+   ],
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange",
+   "tag": "conn:2734a:stiffener"
+  },
+  {
+   "lo": [
+    65.41809,
+    273.6667,
+    37.82313
+   ],
+   "hi": [
+    66.17451,
+    273.7292,
+    38.4898
+   ],
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange",
+   "tag": "conn:2734a:topPL"
+  },
+  {
+   "lo": [
+    65.48918,
+    272.80462,
+    38.4688
+   ],
+   "hi": [
+    65.78084,
+    273.51295,
+    38.50005
+   ],
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2734a:angle"
+  },
+  {
+   "lo": [
+    65.74959,
+    272.80462,
+    38.2398
+   ],
+   "hi": [
+    65.78084,
+    273.51295,
+    38.4688
+   ],
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2734a:angle"
+  },
+  {
+   "lo": [
+    65.81744,
+    272.80462,
+    38.4688
+   ],
+   "hi": [
+    66.10911,
+    273.51295,
+    38.50005
+   ],
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2734a:angle"
+  },
+  {
+   "lo": [
+    65.81744,
+    272.80462,
+    38.2398
+   ],
+   "hi": [
+    65.84869,
+    273.51295,
+    38.4688
+   ],
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\"",
+   "tag": "conn:2734a:angle"
   },
   {
    "lo": [
@@ -39191,6 +40609,96 @@
   },
   {
    "lo": [
+    -3.66685,
+    272.60503,
+    -42.7086
+   ],
+   "hi": [
+    -2.66447,
+    272.6467,
+    -42.12527
+   ],
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates) (at 504)",
+   "tag": "conn:2683b:seatPL"
+  },
+  {
+   "lo": [
+    -3.66685,
+    271.81337,
+    -42.64089
+   ],
+   "hi": [
+    -2.72697,
+    272.60503,
+    -42.60964
+   ],
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates) (at 504)",
+   "tag": "conn:2683b:stiffener"
+  },
+  {
+   "lo": [
+    -3.66685,
+    273.6667,
+    -42.7086
+   ],
+   "hi": [
+    -3.16685,
+    273.69274,
+    -42.2086
+   ],
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2683b:topL"
+  },
+  {
+   "lo": [
+    -3.66685,
+    273.69274,
+    -42.7086
+   ],
+   "hi": [
+    -3.64081,
+    274.00003,
+    -42.2086
+   ],
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2683b:topL"
+  },
+  {
+   "lo": [
+    -3.66685,
+    273.6667,
+    -38.8754
+   ],
+   "hi": [
+    -3.16685,
+    273.69274,
+    -38.3754
+   ],
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2683b:topL"
+  },
+  {
+   "lo": [
+    -3.66685,
+    273.69274,
+    -38.8754
+   ],
+   "hi": [
+    -3.64081,
+    274.00003,
+    -38.3754
+   ],
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2683b:topL"
+  },
+  {
+   "lo": [
     2.86196,
     272.78918,
     -25.66655
@@ -39248,6 +40756,96 @@
    "g": "m228a",
    "src": "2684 (12WF36) left end, Book 5 support 222B: 6-AB1-29 / 29.1 detail 222B (section b-b): angles U 2L4 x 4 x 3/8 x 0'-9\", bolts N 3 - 7/8\" / O 3 - 3/4\" A325 @ 3\" (built 7/8\")",
    "tag": "conn:2684a:angle"
+  },
+  {
+   "lo": [
+    2.87217,
+    272.60503,
+    -42.7086
+   ],
+   "hi": [
+    3.66655,
+    272.6467,
+    -42.12527
+   ],
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates) (at 505)",
+   "tag": "conn:2684b:seatPL"
+  },
+  {
+   "lo": [
+    2.93467,
+    271.81337,
+    -42.64089
+   ],
+   "hi": [
+    3.66655,
+    272.60503,
+    -42.60964
+   ],
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates) (at 505)",
+   "tag": "conn:2684b:stiffener"
+  },
+  {
+   "lo": [
+    3.16655,
+    273.6667,
+    -42.7086
+   ],
+   "hi": [
+    3.66655,
+    273.69274,
+    -42.2086
+   ],
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2684b:topL"
+  },
+  {
+   "lo": [
+    3.64051,
+    273.69274,
+    -42.7086
+   ],
+   "hi": [
+    3.66655,
+    274.00003,
+    -42.2086
+   ],
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2684b:topL"
+  },
+  {
+   "lo": [
+    3.16655,
+    273.6667,
+    -38.8754
+   ],
+   "hi": [
+    3.66655,
+    273.69274,
+    -38.3754
+   ],
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2684b:topL"
+  },
+  {
+   "lo": [
+    3.64051,
+    273.69274,
+    -38.8754
+   ],
+   "hi": [
+    3.66655,
+    274.00003,
+    -38.3754
+   ],
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2684b:topL"
   },
   {
    "lo": [
@@ -41198,6 +42796,21 @@
    "g": "m247a",
    "src": "2753 (12WF36) left end, Book 5 support 283B: 6-AB1-90 / 90.5 detail 283B: P 7\" x 7/16, Q 7/16, R 7/16 (top), A 1'-6\", K 4 - 3/4\" A325 (2 each flange)",
    "tag": "conn:2753a:topPL"
+  },
+  {
+   "lo": [
+    -13.44599,
+    272.7999,
+    -23.3609
+   ],
+   "hi": [
+    -13.41474,
+    273.50823,
+    -22.77757
+   ],
+   "g": "m247b",
+   "src": "2753 (12WF36) right end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart",
+   "tag": "conn:2753b:plate"
   },
   {
    "lo": [
@@ -47561,6 +49174,21 @@
   },
   {
    "lo": [
+    -14.15204,
+    272.80462,
+    22.77697
+   ],
+   "hi": [
+    -14.12079,
+    273.51295,
+    23.3603
+   ],
+   "g": "m301a",
+   "src": "2726 (12WF58) left end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart",
+   "tag": "conn:2726a:plate"
+  },
+  {
+   "lo": [
     -14.62592,
     272.56212,
     6.9583
@@ -47651,14 +49279,14 @@
   },
   {
    "lo": [
-    3.90629,
+    3.90881,
     272.78378,
-    24.05196
+    24.05746
    ],
    "hi": [
-    4.23963,
+    4.24214,
     273.53378,
-    24.078
+    24.08351
    ],
    "g": "m302a",
    "src": "2655 (12WF50) left end, Book 5 support 307A: 6-AB1-114 / 114.1 detail 307A (section b-b): angles V 2L4 x 3 1/2 x 5/16 x 0'-9\" welded to the column, N 3 - 3/4\" A325",
@@ -47666,14 +49294,14 @@
   },
   {
    "lo": [
-    4.21359,
+    4.2161,
     272.78378,
     23.78633
    ],
    "hi": [
-    4.23963,
+    4.24214,
     273.53378,
-    24.05196
+    24.05746
    ],
    "g": "m302a",
    "src": "2655 (12WF50) left end, Book 5 support 307A: 6-AB1-114 / 114.1 detail 307A (section b-b): angles V 2L4 x 3 1/2 x 5/16 x 0'-9\" welded to the column, N 3 - 3/4\" A325",
@@ -47683,12 +49311,12 @@
    "lo": [
     4.27557,
     272.78378,
-    24.05196
+    24.05746
    ],
    "hi": [
     4.60891,
     273.53378,
-    24.078
+    24.08351
    ],
    "g": "m302a",
    "src": "2655 (12WF50) left end, Book 5 support 307A: 6-AB1-114 / 114.1 detail 307A (section b-b): angles V 2L4 x 3 1/2 x 5/16 x 0'-9\" welded to the column, N 3 - 3/4\" A325",
@@ -47703,7 +49331,7 @@
    "hi": [
     4.30161,
     273.53378,
-    24.05196
+    24.05746
    ],
    "g": "m302a",
    "src": "2655 (12WF50) left end, Book 5 support 307A: 6-AB1-114 / 114.1 detail 307A (section b-b): angles V 2L4 x 3 1/2 x 5/16 x 0'-9\" welded to the column, N 3 - 3/4\" A325",
@@ -49406,6 +51034,51 @@
   },
   {
    "lo": [
+    22.91677,
+    272.13545,
+    25.22883
+   ],
+   "hi": [
+    23.5001,
+    272.1667,
+    25.93717
+   ],
+   "g": "m318b",
+   "src": "2722 (18WF50) right end, Book 5 support 220B: 6-AB1-27 / 27.1 detail 220B on the face: P / Q / R 3/8, A 1'-7\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2722b:seatPL"
+  },
+  {
+   "lo": [
+    23.0001,
+    270.58337,
+    25.56737
+   ],
+   "hi": [
+    23.5001,
+    272.13545,
+    25.59862
+   ],
+   "g": "m318b",
+   "src": "2722 (18WF50) right end, Book 5 support 220B: 6-AB1-27 / 27.1 detail 220B on the face: P / Q / R 3/8, A 1'-7\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2722b:stiffener"
+  },
+  {
+   "lo": [
+    22.91677,
+    273.6667,
+    25.22883
+   ],
+   "hi": [
+    23.5001,
+    273.69795,
+    25.93717
+   ],
+   "g": "m318b",
+   "src": "2722 (18WF50) right end, Book 5 support 220B: 6-AB1-27 / 27.1 detail 220B on the face: P / Q / R 3/8, A 1'-7\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)",
+   "tag": "conn:2722b:topPL"
+  },
+  {
+   "lo": [
     24.8335,
     272.59878,
     25.24967
@@ -50093,6 +51766,306 @@
    "g": "m324b",
    "src": "93 (BX16x5.5) right end, Book 5 support 450: 6-AB2-101 detail 450: L6 x 3 1/2 x 3/8 each side (6\" leg welded to the box), 3 - 3/4\" A325 @ 5\" each side, 4 3/4\" off the beam's centre line (the angle 12 1/2\" long, ASSUMED)",
    "tag": "conn:93b:angle"
+  },
+  {
+   "lo": [
+    -3.66675,
+    272.60503,
+    42.12517
+   ],
+   "hi": [
+    -2.66447,
+    272.6467,
+    42.7085
+   ],
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates) (at 1004)",
+   "tag": "conn:2699a:seatPL"
+  },
+  {
+   "lo": [
+    -3.66675,
+    271.81337,
+    42.60954
+   ],
+   "hi": [
+    -2.72697,
+    272.60503,
+    42.64079
+   ],
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates) (at 1004)",
+   "tag": "conn:2699a:stiffener"
+  },
+  {
+   "lo": [
+    -3.66675,
+    273.6667,
+    42.2085
+   ],
+   "hi": [
+    -3.16675,
+    273.69274,
+    42.7085
+   ],
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2699a:topL"
+  },
+  {
+   "lo": [
+    -3.66675,
+    273.69274,
+    42.2085
+   ],
+   "hi": [
+    -3.64071,
+    274.00003,
+    42.7085
+   ],
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2699a:topL"
+  },
+  {
+   "lo": [
+    -3.66675,
+    273.6667,
+    38.3749
+   ],
+   "hi": [
+    -3.16675,
+    273.69274,
+    38.8749
+   ],
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2699a:topL"
+  },
+  {
+   "lo": [
+    -3.66675,
+    273.69274,
+    38.3749
+   ],
+   "hi": [
+    -3.64071,
+    274.00003,
+    38.8749
+   ],
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2699a:topL"
+  },
+  {
+   "lo": [
+    -3.6668,
+    272.61545,
+    25.26533
+   ],
+   "hi": [
+    -2.66447,
+    272.6467,
+    25.97367
+   ],
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\" (at 904)",
+   "tag": "conn:2699b:seatPL"
+  },
+  {
+   "lo": [
+    -3.6668,
+    271.6467,
+    25.87471
+   ],
+   "hi": [
+    -2.72697,
+    272.61545,
+    25.90596
+   ],
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\" (at 904)",
+   "tag": "conn:2699b:stiffener"
+  },
+  {
+   "lo": [
+    -3.6668,
+    273.6667,
+    25.26533
+   ],
+   "hi": [
+    -2.66447,
+    273.69795,
+    25.97367
+   ],
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\"",
+   "tag": "conn:2699b:topPL"
+  },
+  {
+   "lo": [
+    -2.98759,
+    273.01837,
+    25.0097
+   ],
+   "hi": [
+    -2.65426,
+    273.4767,
+    25.03574
+   ],
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\"; L4 x 4 x 5/16, 2 - 3/4\" (the minimum connection, on the side away from the column)",
+   "tag": "conn:2699b:angle"
+  },
+  {
+   "lo": [
+    -2.98759,
+    273.01837,
+    25.03574
+   ],
+   "hi": [
+    -2.96155,
+    273.4767,
+    25.34303
+   ],
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\"; L4 x 4 x 5/16, 2 - 3/4\" (the minimum connection, on the side away from the column)",
+   "tag": "conn:2699b:angle"
+  },
+  {
+   "lo": [
+    2.78888,
+    272.09462,
+    42.12517
+   ],
+   "hi": [
+    3.66655,
+    272.1467,
+    42.7085
+   ],
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates) (at 1005)",
+   "tag": "conn:2706a:seatPL"
+  },
+  {
+   "lo": [
+    2.85138,
+    271.1467,
+    42.59913
+   ],
+   "hi": [
+    3.66655,
+    272.09462,
+    42.65121
+   ],
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates) (at 1005)",
+   "tag": "conn:2706a:stiffener"
+  },
+  {
+   "lo": [
+    3.16655,
+    273.6667,
+    42.2085
+   ],
+   "hi": [
+    3.66655,
+    273.69274,
+    42.7085
+   ],
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2706a:topL"
+  },
+  {
+   "lo": [
+    3.64051,
+    273.69274,
+    42.2085
+   ],
+   "hi": [
+    3.66655,
+    274.00003,
+    42.7085
+   ],
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2706a:topL"
+  },
+  {
+   "lo": [
+    3.16655,
+    273.6667,
+    38.3749
+   ],
+   "hi": [
+    3.66655,
+    273.69274,
+    38.8749
+   ],
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2706a:topL"
+  },
+  {
+   "lo": [
+    3.64051,
+    273.69274,
+    38.3749
+   ],
+   "hi": [
+    3.66655,
+    274.00003,
+    38.8749
+   ],
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)",
+   "tag": "conn:2706a:topL"
+  },
+  {
+   "lo": [
+    2.78888,
+    272.11024,
+    25.04187
+   ],
+   "hi": [
+    3.6666,
+    272.1467,
+    25.7502
+   ],
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection) (at 905)",
+   "tag": "conn:2706b:seatPL"
+  },
+  {
+   "lo": [
+    2.85138,
+    270.98003,
+    25.64864
+   ],
+   "hi": [
+    3.6666,
+    272.11024,
+    25.6851
+   ],
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection) (at 905)",
+   "tag": "conn:2706b:stiffener"
+  },
+  {
+   "lo": [
+    2.78888,
+    273.6667,
+    25.04187
+   ],
+   "hi": [
+    3.6666,
+    273.70316,
+    25.7502
+   ],
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection)",
+   "tag": "conn:2706b:topPL"
   },
   {
    "lo": [
@@ -72880,6 +74853,110 @@
    "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
+   "ax": 1,
+   "p": [
+    -66.0001,
+    -43.47947
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -66.0001,
+    -43.02113
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.7501,
+    -43.47947
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.7501,
+    -43.02113
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.5001,
+    -43.47947
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.5001,
+    -43.02113
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.8751,
+    -42.89454
+   ],
+   "c0": 273.69274,
+   "c1": 273.60537,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.6251,
+    -42.89454
+   ],
+   "c0": 273.69274,
+   "c1": 273.60537,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m185a",
+   "src": "2739 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
    "ax": 2,
    "p": [
     -45.83337,
@@ -73268,6 +75345,162 @@
    "flat": "z",
    "g": "m185b",
    "src": "2739 / 2740 at 502: 6-AB2-92 (WTCI-22 p105) detail 445A: PL 7 x 1/2 x 0'-9\" each side of the web, 3 - 1\" bolts each side @ 3\"; PL 3 x 3/4 x 2'-2\" top and bottom on each gauge line (over the top flanges and 329A's PL R; the bottom ones inside, on the flanges, as 329A's Q and its stiffeners are under them: ASSUMED), 6 - 1 1/8\" bolts top and bottom each side of the butt (3 on each line, 2 1/2\" off the butt then @ 3\", ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.66673,
+    -38.29203
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.66673,
+    -38.29203
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.66673,
+    -38.00037
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.66673,
+    -38.00037
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.41673,
+    -38.29203
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.41673,
+    -38.29203
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.41673,
+    -38.00037
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.41673,
+    -38.00037
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.16673,
+    -38.29203
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.16673,
+    -38.29203
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.16673,
+    -38.00037
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.16673,
+    -38.00037
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m186a",
+   "src": "2658 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
   },
   {
    "ax": 2,
@@ -73775,6 +76008,162 @@
    "flat": "y",
    "g": "m188b",
    "src": "2659 (12WF27) right end, Book 5 support 348A: 6-AB1-155 / 155.1 detail 348A (a beam butting beside the column): 2 angles T L4 x 4 x 3/8 x 0'-9\", L 3 - 7/8\" A325 through the web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.78663,
+    272.90087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19947,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -5.03663,
+    272.90087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19947,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.90087,
+    -43.05363
+   ],
+   "c0": -4.63038,
+   "c1": -4.53141,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2554 (12WF45) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.90087,
+    -42.8453
+   ],
+   "c0": -4.63038,
+   "c1": -4.53141,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2554 (12WF45) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.78663,
+    273.15087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19947,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -5.03663,
+    273.15087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19947,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.15087,
+    -43.05363
+   ],
+   "c0": -4.63038,
+   "c1": -4.53141,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2554 (12WF45) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.15087,
+    -42.8453
+   ],
+   "c0": -4.63038,
+   "c1": -4.53141,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2554 (12WF45) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.78663,
+    273.40087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19947,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -5.03663,
+    273.40087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19947,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.40087,
+    -43.05363
+   ],
+   "c0": -4.63038,
+   "c1": -4.53141,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2554 (12WF45) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.40087,
+    -42.8453
+   ],
+   "c0": -4.63038,
+   "c1": -4.53141,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m189b",
+   "src": "2741 (12WF79) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2554 (12WF45) left end, Book 5 support 364A"
   },
   {
    "ax": 2,
@@ -73844,6 +76233,240 @@
   {
    "ax": 2,
    "p": [
+    -4.38037,
+    272.9142
+   ],
+   "c0": -43.2643,
+   "c1": -43.19984,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m191a",
+   "src": "2554 (12WF45) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.38037,
+    273.1642
+   ],
+   "c0": -43.2643,
+   "c1": -43.19984,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m191a",
+   "src": "2554 (12WF45) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.38037,
+    273.4142
+   ],
+   "c0": -43.2643,
+   "c1": -43.19984,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m191a",
+   "src": "2554 (12WF45) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.21347,
+    272.9142
+   ],
+   "c0": -43.2643,
+   "c1": -43.20505,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.96347,
+    272.9142
+   ],
+   "c0": -43.2643,
+   "c1": -43.20505,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.9142,
+    -43.05922
+   ],
+   "c0": 4.36972,
+   "c1": 4.46869,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2742 (12WF79) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.9142,
+    -42.85088
+   ],
+   "c0": 4.36972,
+   "c1": 4.46869,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2742 (12WF79) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.21347,
+    273.1642
+   ],
+   "c0": -43.2643,
+   "c1": -43.20505,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.96347,
+    273.1642
+   ],
+   "c0": -43.2643,
+   "c1": -43.20505,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.1642,
+    -43.05922
+   ],
+   "c0": 4.36972,
+   "c1": 4.46869,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2742 (12WF79) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.1642,
+    -42.85088
+   ],
+   "c0": 4.36972,
+   "c1": 4.46869,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2742 (12WF79) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.21347,
+    273.4142
+   ],
+   "c0": -43.2643,
+   "c1": -43.20505,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    3.96347,
+    273.4142
+   ],
+   "c0": -43.2643,
+   "c1": -43.20505,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.4142,
+    -43.05922
+   ],
+   "c0": 4.36972,
+   "c1": 4.46869,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2742 (12WF79) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.4142,
+    -42.85088
+   ],
+   "c0": 4.36972,
+   "c1": 4.46869,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m191b",
+   "src": "2554 (12WF45) right end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web + 2742 (12WF79) left end, Book 5 support 364A"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.61973,
+    272.90087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19426,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m192a",
+   "src": "2742 (12WF79) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.61973,
+    273.15087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19426,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m192a",
+   "src": "2742 (12WF79) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.61973,
+    273.40087
+   ],
+   "c0": -43.26988,
+   "c1": -43.19426,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m192a",
+   "src": "2742 (12WF79) left end, Book 5 support 364A: 6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0'-8 1/2\" (L 6 - 7/8\" in the web) / Q 6 x 4 x 7/16 x 0'-8 1/2\" (K 3 - 1\"), M 6 - 7/8\" through the piece's web"
+  },
+  {
+   "ax": 2,
+   "p": [
     24.58323,
     272.90628
    ],
@@ -74230,6 +76853,58 @@
    "flat": "z",
    "g": "m192b",
    "src": "2742 / 2743 at 506: 6-AB2-92 (WTCI-22 p105) detail 445A: PL 7 x 1/2 x 0'-9\" each side of the web, 3 - 1\" bolts each side @ 3\"; PL 3 x 3/4 x 2'-2\" top and bottom on each gauge line (over the top flanges and 329A's PL R; the bottom ones inside, on the flanges, as 329A's Q and its stiffeners are under them: ASSUMED), 6 - 1 1/8\" bolts top and bottom each side of the butt (3 on each line, 2 1/2\" off the butt then @ 3\", ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.4166,
+    -38.29203
+   ],
+   "c0": 272.63878,
+   "c1": 272.70337,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m193a",
+   "src": "2661 (12WF27) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.4166,
+    -38.00037
+   ],
+   "c0": 272.63878,
+   "c1": 272.70337,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m193a",
+   "src": "2661 (12WF27) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.6666,
+    -38.29203
+   ],
+   "c0": 272.63878,
+   "c1": 272.70337,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m193a",
+   "src": "2661 (12WF27) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.6666,
+    -38.00037
+   ],
+   "c0": 272.63878,
+   "c1": 272.70337,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m193a",
+   "src": "2661 (12WF27) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
   },
   {
    "ax": 2,
@@ -74739,6 +77414,110 @@
    "src": "2662 (12WF27) right end, Book 5 support 349A: 6-AB1-156 / 156.1 detail 349A (a beam butting beside the column): 2 angles T L4 x 4 x 3/8 x 0'-9\", L 3 - 3/4\" A325 through the web"
   },
   {
+   "ax": 1,
+   "p": [
+    65.9999,
+    -43.47947
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.9999,
+    -43.02113
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.7499,
+    -43.47947
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.7499,
+    -43.02113
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.4999,
+    -43.47947
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.4999,
+    -43.02113
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.8749,
+    -42.89454
+   ],
+   "c0": 273.69274,
+   "c1": 273.60537,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.6249,
+    -42.89454
+   ],
+   "c0": 273.69274,
+   "c1": 273.60537,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m196b",
+   "src": "2744 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
    "ax": 2,
    "p": [
     46.7707,
@@ -74778,6 +77557,266 @@
    "src": "2663 (12WF27) left end, Book 5 support 349A: 6-AB1-156 / 156.1 detail 349A (a beam butting beside the column): 2 angles T L4 x 4 x 3/8 x 0'-9\", L 3 - 3/4\" A325 through the web"
   },
   {
+   "ax": 1,
+   "p": [
+    64.66653,
+    -38.29203
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.66653,
+    -38.29203
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.66653,
+    -38.00037
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.66653,
+    -38.00037
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.41653,
+    -38.29203
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.41653,
+    -38.29203
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.41653,
+    -38.00037
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.41653,
+    -38.00037
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.16653,
+    -38.29203
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.16653,
+    -38.29203
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.16653,
+    -38.00037
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.16653,
+    -38.00037
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m197b",
+   "src": "2663 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -66.0001,
+    43.02053
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -66.0001,
+    43.47887
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.7501,
+    43.02053
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.7501,
+    43.47887
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.5001,
+    43.02053
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.5001,
+    43.47887
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.8751,
+    42.89444
+   ],
+   "c0": 273.69274,
+   "c1": 273.60537,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.6251,
+    42.89444
+   ],
+   "c0": 273.69274,
+   "c1": 273.60537,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m198a",
+   "src": "2745 (12WF79) left end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
    "ax": 2,
    "p": [
     -45.83337,
@@ -75166,6 +78205,162 @@
    "flat": "z",
    "g": "m198b",
    "src": "2745 / 2746 at 1002: 6-AB2-92 (WTCI-22 p105) detail 445A: PL 7 x 1/2 x 0'-9\" each side of the web, 3 - 1\" bolts each side @ 3\"; PL 3 x 3/4 x 2'-2\" top and bottom on each gauge line (over the top flanges and 329A's PL R; the bottom ones inside, on the flanges, as 329A's Q and its stiffeners are under them: ASSUMED), 6 - 1 1/8\" bolts top and bottom each side of the butt (3 on each line, 2 1/2\" off the butt then @ 3\", ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.66673,
+    37.95797
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.66673,
+    37.95797
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.66673,
+    38.24963
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.66673,
+    38.24963
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.41673,
+    37.95797
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.41673,
+    37.95797
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.41673,
+    38.24963
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.41673,
+    38.24963
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.16673,
+    37.95797
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.16673,
+    37.95797
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.16673,
+    38.24963
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -64.16673,
+    38.24963
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m199a",
+   "src": "2664 (12WF27) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
   },
   {
    "ax": 2,
@@ -75673,6 +78868,175 @@
    "flat": "y",
    "g": "m201b",
    "src": "2665 (12WF27) right end, Book 5 support 348A: 6-AB1-155 / 155.1 detail 348A (a beam butting beside the column): 2 angles T L4 x 4 x 3/8 x 0'-9\", L 3 - 7/8\" A325 through the web"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.61993,
+    272.90087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.86993,
+    272.90087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.90087,
+    43.05303
+   ],
+   "c0": -4.46368,
+   "c1": -4.36992,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2968 (12WF45) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.90087,
+    42.8447
+   ],
+   "c0": -4.46368,
+   "c1": -4.36992,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2968 (12WF45) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.61993,
+    273.15087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.86993,
+    273.15087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.15087,
+    43.05303
+   ],
+   "c0": -4.46368,
+   "c1": -4.36992,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2968 (12WF45) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.15087,
+    42.8447
+   ],
+   "c0": -4.46368,
+   "c1": -4.36992,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2968 (12WF45) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.61993,
+    273.40087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.86993,
+    273.40087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.40087,
+    43.05303
+   ],
+   "c0": -4.46368,
+   "c1": -4.36992,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2968 (12WF45) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.40087,
+    42.8447
+   ],
+   "c0": -4.46368,
+   "c1": -4.36992,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2968 (12WF45) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -4.6616,
+    43.02053
+   ],
+   "c0": 273.7292,
+   "c1": 273.60537,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m202b",
+   "src": "2747 (12WF79) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
   },
   {
    "ax": 2,
@@ -75742,6 +79106,357 @@
   {
    "ax": 2,
    "p": [
+    -4.21367,
+    272.9142
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    -3.96367,
+    272.9142
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.21367,
+    273.1642
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    -3.96367,
+    273.1642
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    -4.21367,
+    273.4142
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    -3.96367,
+    273.4142
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -4.172,
+    43.08303
+   ],
+   "c0": 273.7292,
+   "c1": 273.6187,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m204a",
+   "src": "2968 (12WF45) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.38007,
+    272.9142
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.13007,
+    272.9142
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.9142,
+    43.05862
+   ],
+   "c0": 4.53632,
+   "c1": 4.63008,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2748 (12WF79) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.9142,
+    42.85028
+   ],
+   "c0": 4.53632,
+   "c1": 4.63008,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2748 (12WF79) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.38007,
+    273.1642
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.13007,
+    273.1642
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.1642,
+    43.05862
+   ],
+   "c0": 4.53632,
+   "c1": 4.63008,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2748 (12WF79) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.1642,
+    42.85028
+   ],
+   "c0": 4.53632,
+   "c1": 4.63008,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2748 (12WF79) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.38007,
+    273.4142
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.13007,
+    273.4142
+   ],
+   "c0": 43.2637,
+   "c1": 43.20445,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.4142,
+    43.05862
+   ],
+   "c0": 4.53632,
+   "c1": 4.63008,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2748 (12WF79) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.4142,
+    42.85028
+   ],
+   "c0": 4.53632,
+   "c1": 4.63008,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\" + 2748 (12WF79) left end, Book 5 support 364B"
+  },
+  {
+   "ax": 1,
+   "p": [
+    4.3384,
+    43.08303
+   ],
+   "c0": 273.7292,
+   "c1": 273.6187,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m204b",
+   "src": "2968 (12WF45) right end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.78633,
+    272.90087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    5.03633,
+    272.90087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.78633,
+    273.15087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    5.03633,
+    273.15087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    4.78633,
+    273.40087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
+    5.03633,
+    273.40087
+   ],
+   "c0": 43.26928,
+   "c1": 43.19887,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    4.828,
+    43.02053
+   ],
+   "c0": 273.7292,
+   "c1": 273.60537,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m205a",
+   "src": "2748 (12WF79) left end, Book 5 support 364B: 6-AB1-171 / 171.1 detail 364B: Pc 14WF61 welded to the column, angles P / Q 6 x 6 x 3/8 x 0'-8 1/2\" (K / L 6 - 7/8\" in the webs), M 6 - 7/8\" through the piece's web, PL R 3/4 on the top flanges, N 2 - 7/8\""
+  },
+  {
+   "ax": 2,
+   "p": [
     24.49993,
     272.90628
    ],
@@ -76128,6 +79843,58 @@
    "flat": "z",
    "g": "m205b",
    "src": "2748 / 2749 at 1006: 6-AB2-92 (WTCI-22 p105) detail 445A: PL 7 x 1/2 x 0'-9\" each side of the web, 3 - 1\" bolts each side @ 3\"; PL 3 x 3/4 x 2'-2\" top and bottom on each gauge line (over the top flanges and 329A's PL R; the bottom ones inside, on the flanges, as 329A's Q and its stiffeners are under them: ASSUMED), 6 - 1 1/8\" bolts top and bottom each side of the butt (3 on each line, 2 1/2\" off the butt then @ 3\", ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.7499,
+    37.95797
+   ],
+   "c0": 272.30212,
+   "c1": 272.42712,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m206a",
+   "src": "2667 (BU16x6.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.7499,
+    38.24963
+   ],
+   "c0": 272.30212,
+   "c1": 272.42712,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m206a",
+   "src": "2667 (BU16x6.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.9999,
+    37.95797
+   ],
+   "c0": 272.30212,
+   "c1": 272.42712,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m206a",
+   "src": "2667 (BU16x6.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.9999,
+    38.24963
+   ],
+   "c0": 272.30212,
+   "c1": 272.42712,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m206a",
+   "src": "2667 (BU16x6.5) left end, Book 5 support 220A: 6-AB1-27 / 27.1 detail 220A on the face: P / Q / R 3/8, A 1'-0\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
   },
   {
    "ax": 2,
@@ -76637,6 +80404,110 @@
    "src": "2668 (12WF27) right end, Book 5 support 349A: 6-AB1-156 / 156.1 detail 349A (a beam butting beside the column): 2 angles T L4 x 4 x 3/8 x 0'-9\", L 3 - 3/4\" A325 through the web"
   },
   {
+   "ax": 1,
+   "p": [
+    65.9999,
+    43.02053
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.9999,
+    43.47887
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.7499,
+    43.02053
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.7499,
+    43.47887
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.4999,
+    43.02053
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.4999,
+    43.47887
+   ],
+   "c0": 272.5517,
+   "c1": 272.69637,
+   "d": 1.0,
+   "flat": "z",
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.8749,
+    42.89444
+   ],
+   "c0": 273.69274,
+   "c1": 273.60537,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.6249,
+    42.89444
+   ],
+   "c0": 273.69274,
+   "c1": 273.60537,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m209b",
+   "src": "2750 (12WF79) right end, Book 5 support 338C: 6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 \u2013 56) detail 338C: the beam passing the box's face to its far side, PL Q 1\" under the bottom flange the column's width along, PL P 3/4 stiffeners A 1'-0\" deep (under the side plates, as 220A), K 6 - 1\" A325 @ 3\" c-c symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4\" (its length not given: 0'-6\", ASSUMED; the bolts on the flange, 3\" from the beam's centre line as drawn where the leg reaches)"
+  },
+  {
    "ax": 2,
    "p": [
     46.7707,
@@ -76674,6 +80545,162 @@
    "flat": "y",
    "g": "m210a",
    "src": "2709 (12WF27) left end, Book 5 support 349A: 6-AB1-156 / 156.1 detail 349A (a beam butting beside the column): 2 angles T L4 x 4 x 3/8 x 0'-9\", L 3 - 3/4\" A325 through the web"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.66653,
+    37.95797
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.66653,
+    37.95797
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.66653,
+    38.24963
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.66653,
+    38.24963
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.41653,
+    37.95797
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.41653,
+    37.95797
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.41653,
+    38.24963
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.41653,
+    38.24963
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.16653,
+    37.95797
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.16653,
+    37.95797
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.16653,
+    38.24963
+   ],
+   "c0": 273.7292,
+   "c1": 273.63337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    64.16653,
+    38.24963
+   ],
+   "c0": 272.60753,
+   "c1": 272.70337,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m210b",
+   "src": "2709 (12WF27) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: PL Q 3/4 top and bottom, L 6 - 7/8\" @ 3\" c-c each flange (the plates the flange wide and 9 1/2\" along, their trapezoid out to the other beam not dimensioned: ASSUMED)"
   },
   {
    "ax": 2,
@@ -77042,6 +81069,136 @@
   {
    "ax": 1,
    "p": [
+    -65.96357,
+    -38.2401
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.63023,
+    -38.2401
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.96357,
+    -37.9901
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.63023,
+    -37.9901
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.96357,
+    -38.2401
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.63023,
+    -38.2401
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.96357,
+    -37.9901
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.63023,
+    -37.9901
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.03378,
+    -38.34427
+   ],
+   "c0": -65.84929,
+   "c1": -65.75019,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.28378,
+    -38.34427
+   ],
+   "c0": -65.84929,
+   "c1": -65.75019,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m213b",
+   "src": "2733 (12WF50) right end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
     -66.27117,
     -6.5417
    ],
@@ -77432,6 +81589,136 @@
   {
    "ax": 1,
    "p": [
+    -65.96357,
+    38.2398
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.63023,
+    38.2398
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.96357,
+    37.9898
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.63023,
+    37.9898
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.96357,
+    38.2398
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.63023,
+    38.2398
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.96357,
+    37.9898
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -65.63023,
+    37.9898
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 1.0,
+   "flat": "x",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 4 - 1\" A325 @ 3\" each flange"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.03378,
+    38.34397
+   ],
+   "c0": -65.84929,
+   "c1": -65.75019,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.28378,
+    38.34397
+   ],
+   "c0": -65.84929,
+   "c1": -65.75019,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m217a",
+   "src": "2729 (12WF50) left end, Book 5 support 334A: 6-AB1-141 / 141.1 detail 334A (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-6\" welded to the column, M 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
     -66.20937,
     27.9271
    ],
@@ -77532,6 +81819,84 @@
    "flat": "x",
    "g": "m218a",
    "src": "2738 (12WF50) left end, Book 5 support 353B: 6-AB1-160 / 160.1 detail 353B: P 5 x 5/8, Q 9 x 7/8, A 1'-1\", B 9\", top L4 x 4 x 5/16 x 0'-4 1/2\", L 4 - 1 1/8\" A325 + 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.62963,
+    -38.28177
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.96297,
+    -38.28177
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.62963,
+    -38.28177
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.96297,
+    -38.28177
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.03378,
+    -38.34427
+   ],
+   "c0": 65.74959,
+   "c1": 65.84869,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.28378,
+    -38.34427
+   ],
+   "c0": 65.74959,
+   "c1": 65.84869,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m218b",
+   "src": "2738 (12WF50) right end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\""
   },
   {
    "ax": 1,
@@ -77922,6 +82287,84 @@
    "flat": "x",
    "g": "m221b",
    "src": "2735 (12WF58) right end, Book 5 support 353G: 6-AB1-160 / 160.1 detail 353G: P 11 1/2 x 5/8, Q 8 x 3/8, A 1'-10\", B 11 1/2\", top L4 x 4 x 5/16 x 0'-4 1/2\", L 4 - 3/4\" A325 + 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.62963,
+    38.28147
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.96297,
+    38.28147
+   ],
+   "c0": 272.58837,
+   "c1": 272.70428,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.62963,
+    38.28147
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    65.96297,
+    38.28147
+   ],
+   "c0": 273.7292,
+   "c1": 273.61328,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B: P 6 x 1/2 (two), Q 3/4 top and bottom, A 1'-0\", B 0'-2\", K 2 - 3/4\" A325 each flange"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.03378,
+    38.34397
+   ],
+   "c0": 65.74959,
+   "c1": 65.84869,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.28378,
+    38.34397
+   ],
+   "c0": 65.74959,
+   "c1": 65.84869,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m222a",
+   "src": "2734 (12WF50) left end, Book 5 support 334B: 6-AB1-141 / 141.1 detail 334B (section a-a): angles R 2L3 1/2 x 3 x 3/8 x 0'-8 1/2\" welded to the column, M 2 - 3/4\""
   },
   {
    "ax": 1,
@@ -78769,6 +83212,84 @@
    "src": "2683 (12WF36) left end, Book 5 support 222A: 6-AB1-29 / 29.1 detail 222A (section b-b): angles U 2L4 x 4 x 7/16 x 0'-9\", bolts N / O 3 - 1\" A325 @ 3\" + 2754 (12WF79) right end, Book 5 support 222A"
   },
   {
+   "ax": 1,
+   "p": [
+    -3.14613,
+    -42.4586
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -2.85447,
+    -42.4586
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.14613,
+    -42.2086
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -2.85447,
+    -42.2086
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.22935,
+    -42.4586
+   ],
+   "c0": 273.69274,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.22935,
+    -38.6254
+   ],
+   "c0": 273.69274,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m227b",
+   "src": "2683 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
    "ax": 0,
    "p": [
     272.91418,
@@ -78884,6 +83405,84 @@
    "flat": "y",
    "g": "m228a",
    "src": "2684 (12WF36) left end, Book 5 support 222B: 6-AB1-29 / 29.1 detail 222B (section b-b): angles U 2L4 x 4 x 3/8 x 0'-9\", bolts N 3 - 7/8\" / O 3 - 3/4\" A325 @ 3\" (built 7/8\") + 2685 (12WF31) right end, Book 5 support 222B"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.06217,
+    -42.4586
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.35383,
+    -42.4586
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.06217,
+    -42.2086
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.35383,
+    -42.2086
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.37592,
+    -42.4586
+   ],
+   "c0": 273.69274,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.37592,
+    -38.6254
+   ],
+   "c0": 273.69274,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m228b",
+   "src": "2684 (12WF36) right end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
   },
   {
    "ax": 1,
@@ -81458,6 +86057,84 @@
    "flat": "x",
    "g": "m247a",
    "src": "2753 (12WF36) left end, Book 5 support 283B: 6-AB1-90 / 90.5 detail 283B: P 7\" x 7/16, Q 7/16, R 7/16 (top), A 1'-6\", K 4 - 3/4\" A325 (2 each flange)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.90407,
+    -23.15257
+   ],
+   "c0": -13.47141,
+   "c1": -13.41474,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m247b",
+   "src": "2753 (12WF36) right end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.15407,
+    -23.15257
+   ],
+   "c0": -13.47141,
+   "c1": -13.41474,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m247b",
+   "src": "2753 (12WF36) right end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.40407,
+    -23.15257
+   ],
+   "c0": -13.47141,
+   "c1": -13.41474,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m247b",
+   "src": "2753 (12WF36) right end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.90407,
+    -22.90257
+   ],
+   "c0": -13.47141,
+   "c1": -13.41474,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m247b",
+   "src": "2753 (12WF36) right end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.15407,
+    -22.90257
+   ],
+   "c0": -13.47141,
+   "c1": -13.41474,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m247b",
+   "src": "2753 (12WF36) right end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.40407,
+    -22.90257
+   ],
+   "c0": -13.47141,
+   "c1": -13.41474,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m247b",
+   "src": "2753 (12WF36) right end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
   },
   {
    "ax": 2,
@@ -90053,6 +94730,84 @@
    "src": "2725 (12WF79) right end, Book 5 support 287A: 6-AB1-94 / 94.1 detail 287A: P 7 1/2 x 15/16, Q 7 1/2 x 15/16, A 1'-3\", angle T L4 x 4 x 1/4 x 0'-8\", L 4 - 3/4\" A325 @ 3\" in the bottom flange"
   },
   {
+   "ax": 0,
+   "p": [
+    272.90878,
+    23.15197
+   ],
+   "c0": -14.18196,
+   "c1": -14.12079,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m301a",
+   "src": "2726 (12WF58) left end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.15878,
+    23.15197
+   ],
+   "c0": -14.18196,
+   "c1": -14.12079,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m301a",
+   "src": "2726 (12WF58) left end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.40878,
+    23.15197
+   ],
+   "c0": -14.18196,
+   "c1": -14.12079,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m301a",
+   "src": "2726 (12WF58) left end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    272.90878,
+    22.90197
+   ],
+   "c0": -14.18196,
+   "c1": -14.12079,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m301a",
+   "src": "2726 (12WF58) left end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.15878,
+    22.90197
+   ],
+   "c0": -14.18196,
+   "c1": -14.12079,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m301a",
+   "src": "2726 (12WF58) left end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.40878,
+    22.90197
+   ],
+   "c0": -14.18196,
+   "c1": -14.12079,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m301a",
+   "src": "2726 (12WF58) left end, Book 5 support 170A: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder's web, K 6 - 7/8\" A325 @ 3\" c-c in two lines 3\" apart"
+  },
+  {
    "ax": 1,
    "p": [
     -14.39617,
@@ -90214,7 +94969,7 @@
     272.90878,
     23.8905
    ],
-   "c0": 4.21359,
+   "c0": 4.2161,
    "c1": 4.30161,
    "d": 0.75,
    "flat": "y",
@@ -90227,7 +94982,7 @@
     273.15878,
     23.8905
    ],
-   "c0": 4.21359,
+   "c0": 4.2161,
    "c1": 4.30161,
    "d": 0.75,
    "flat": "y",
@@ -90240,7 +94995,7 @@
     273.40878,
     23.8905
    ],
-   "c0": 4.21359,
+   "c0": 4.2161,
    "c1": 4.30161,
    "d": 0.75,
    "flat": "y",
@@ -92382,6 +97137,58 @@
   {
    "ax": 1,
    "p": [
+    23.2501,
+    25.41633
+   ],
+   "c0": 272.13545,
+   "c1": 272.2142,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m318b",
+   "src": "2722 (18WF50) right end, Book 5 support 220B: 6-AB1-27 / 27.1 detail 220B on the face: P / Q / R 3/8, A 1'-7\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    23.2501,
+    25.74967
+   ],
+   "c0": 272.13545,
+   "c1": 272.2142,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m318b",
+   "src": "2722 (18WF50) right end, Book 5 support 220B: 6-AB1-27 / 27.1 detail 220B on the face: P / Q / R 3/8, A 1'-7\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    23.0001,
+    25.41633
+   ],
+   "c0": 272.13545,
+   "c1": 272.2142,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m318b",
+   "src": "2722 (18WF50) right end, Book 5 support 220B: 6-AB1-27 / 27.1 detail 220B on the face: P / Q / R 3/8, A 1'-7\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    23.0001,
+    25.74967
+   ],
+   "c0": 272.13545,
+   "c1": 272.2142,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m318b",
+   "src": "2722 (18WF50) right end, Book 5 support 220B: 6-AB1-27 / 27.1 detail 220B on the face: P / Q / R 3/8, A 1'-7\", M 4 - 3/4\" A325 (the plates 6\" / 7\" along, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
     25.0835,
     25.35383
    ],
@@ -93236,6 +98043,370 @@
    "flat": "y",
    "g": "m324b",
    "src": "93 (BX16x5.5) right end, Book 5 support 450: 6-AB2-101 detail 450: L6 x 3 1/2 x 3/8 each side (6\" leg welded to the box), 3 - 3/4\" A325 @ 5\" each side, 4 3/4\" off the beam's centre line (the angle 12 1/2\" long, ASSUMED)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.14613,
+    42.4585
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -2.85447,
+    42.4585
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.14613,
+    42.2085
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -2.85447,
+    42.2085
+   ],
+   "c0": 272.60503,
+   "c1": 272.6917,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.22925,
+    42.4585
+   ],
+   "c0": 273.69274,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.22925,
+    38.6249
+   ],
+   "c0": 273.69274,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m325a",
+   "src": "2699 (12WF36) left end, Book 5 support 370A: 6-AB1-177 / 177.1 detail 370A: R 1/2, S 3/8, A 0'-10\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.14613,
+    25.34303
+   ],
+   "c0": 272.61545,
+   "c1": 272.6917,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.14613,
+    25.34303
+   ],
+   "c0": 273.69795,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -2.85447,
+    25.34303
+   ],
+   "c0": 272.61545,
+   "c1": 272.6917,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -2.85447,
+    25.34303
+   ],
+   "c0": 273.69795,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.14613,
+    25.59303
+   ],
+   "c0": 272.61545,
+   "c1": 272.6917,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -3.14613,
+    25.59303
+   ],
+   "c0": 273.69795,
+   "c1": 273.6217,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\""
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.12253,
+    25.1972
+   ],
+   "c0": -3.01301,
+   "c1": -2.96155,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\"; L4 x 4 x 5/16, 2 - 3/4\" (the minimum connection, on the side away from the column)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -2.77926,
+    273.12253
+   ],
+   "c0": 25.03574,
+   "c1": 24.9897,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\"; L4 x 4 x 5/16, 2 - 3/4\" (the minimum connection, on the side away from the column)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    273.37253,
+    25.1972
+   ],
+   "c0": -3.01301,
+   "c1": -2.96155,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\"; L4 x 4 x 5/16, 2 - 3/4\" (the minimum connection, on the side away from the column)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -2.77926,
+    273.37253
+   ],
+   "c0": 25.03574,
+   "c1": 24.9897,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m325b",
+   "src": "2699 (12WF36) right end, Book 5 support 235A: 6-AB1-42 / 42.1 detail 235A: P / Q / R 3/8, B 1'-0\", K 6 - 3/4\"; L4 x 4 x 5/16, 2 - 3/4\" (the minimum connection, on the side away from the column)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    2.99963,
+    42.4585
+   ],
+   "c0": 272.09462,
+   "c1": 272.20462,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.33297,
+    42.4585
+   ],
+   "c0": 272.09462,
+   "c1": 272.20462,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    2.99963,
+    42.2085
+   ],
+   "c0": 272.09462,
+   "c1": 272.20462,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.33297,
+    42.2085
+   ],
+   "c0": 272.09462,
+   "c1": 272.20462,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.35501,
+    42.4585
+   ],
+   "c0": 273.69274,
+   "c1": 273.60878,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.35501,
+    38.6249
+   ],
+   "c0": 273.69274,
+   "c1": 273.60878,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m326a",
+   "src": "2706 (18WF60) left end, Book 5 support 370C: 6-AB1-177 / 177.1 detail 370C: R 5/8, S 5/8, A 1'-0\", angles P / Q 6 x 4 x 5/16 x 0'-6\", K 4 - 7/8\", L 2 - 3/4\" (the seat at the column's near side plate, P / Q at both side plates)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    2.99963,
+    25.33353
+   ],
+   "c0": 272.11024,
+   "c1": 272.20462,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    2.99963,
+    25.33353
+   ],
+   "c0": 273.70316,
+   "c1": 273.60878,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.33297,
+    25.33353
+   ],
+   "c0": 272.11024,
+   "c1": 272.20462,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.33297,
+    25.33353
+   ],
+   "c0": 273.70316,
+   "c1": 273.60878,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.33297,
+    25.58353
+   ],
+   "c0": 272.11024,
+   "c1": 272.20462,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    3.33297,
+    25.58353
+   ],
+   "c0": 273.70316,
+   "c1": 273.60878,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m326b",
+   "src": "2706 (18WF60) right end, Book 5 support 235B: 6-AB1-42 / 42.1 detail 235B: P / Q / R 7/16, B 1'-2\", K 6 - 3/4\" (its end free beside 905: no other member to take the minimum connection)"
   },
   {
    "ax": 2,
@@ -94708,45 +99879,14 @@
   }
  ],
  "notes": [
-  "2739 a (beside, 338C): no connection built",
-  "2658 a (col, 334A): no connection built",
-  "2741 b (beside, 364A): no connection built",
-  "2554 a (beside, 364A): no connection built",
-  "2554 b (beside, 364A): no connection built",
-  "2742 a (beside, 364A): no connection built",
-  "2661 a (col, 220A): no connection built",
-  "2744 b (beside, 338C): no connection built",
-  "2663 b (col, 334B): no connection built",
-  "2745 a (beside, 338C): no connection built",
-  "2664 a (col, 334A): no connection built",
-  "2747 b (beside, 364B): no connection built",
-  "2968 a (beside, 364B): no connection built",
-  "2968 b (beside, 364B): no connection built",
-  "2748 a (beside, 364B): no connection built",
-  "2667 a (col, 220A): no connection built",
-  "2750 b (beside, 338C): no connection built",
-  "2709 b (col, 334B): no connection built",
-  "2733 b (col, 334A): no connection built",
-  "2729 a (col, 334A): no connection built",
-  "2738 b (col, 334B): no connection built",
-  "2734 a (col, 334B): no connection built",
-  "2683 b (beam, 370A): no connection built",
-  "2684 b (beam, 370A): no connection built",
-  "2753 b (beam, 170A): no connection built",
-  "2726 a (beam, 170A): no connection built",
   "2689 a (beam, 310A): no connection built",
   "2721 b (beam, 310A): no connection built",
   "2707 a (col, 436A): no connection built",
   "2707 b (beam, 436A): no connection built",
-  "2722 b (col, 220B): no connection built",
-  "2699 a (beam, 370A): no connection built",
-  "2699 b (beam, 235A): no connection built",
-  "2706 a (beam, 370C): no connection built",
-  "2706 b (beside, 235B): no connection built",
   "7 bolts slid along their plates clear of a web, leg or stiffener beside them: 2660 (16B31) right end, Book 5 support 220A (-0.50\"); 2666 (16B31) right end, Book 5 support 220A (-0.50\"); 2619 (16WF45) left end, Book 5 support 220A (+0.50\"); 2616 (12WF27) right end, Book 5 support 111A (+1.00\"); 2691 (18WF45) left end, Book 5 support 472E (-0.75\"); 2691 (18WF45) left end, Book 5 support 472E (-0.75\"); 2721 (16WF45) left end, Book 5 support 220A (+0.50\")",
-  "connections: 101B x44, 102B x44, 111A x19, 111B x11, 111C x4, 111D x3, 111H x1, 17.4K x140, 17.7K x4, 170A x0, 208A x3, 220A x5, 220B x0, 222A x3, 222B x3, 235A x0, 235B x0, 26.5K x56, 260C x1, 283A x10, 283B x1, 283C x4, 283F x10, 283I x4, 287A x6, 287B x3, 287C x3, 287D x3, 29.7K x1, 307A x2, 31.9K x1, 310A x0, 329A x8, 334A x0, 334B x0, 338C x0, 348A x6, 348B x3, 349A x15, 353A x2, 353B x6, 353C x1, 353E x1, 353F x1, 353G x1, 357A x1, 364A x0, 364B x0, 370A x0, 370C x0, 436A x0, 445A x8, 450 x4, 47.1K x22, 472A x1, 472B x1, 472C x2, 472D x2, 472E x8, 472F x8, 54.1K x59, 60.0K x1, 70.0K x1, 750A x5, 750B x3, 751A x9, 751B x25, 752A x6, 752B x26, 753 x8, 761B x2; 2432 plates / angle legs, 3360 bolts",
+  "connections: 101B x44, 102B x44, 111A x19, 111B x11, 111C x4, 111D x3, 111H x1, 17.4K x140, 17.7K x4, 170A x2, 208A x3, 220A x7, 220B x1, 222A x3, 222B x3, 235A x1, 235B x1, 26.5K x56, 260C x1, 283A x10, 283B x1, 283C x4, 283F x10, 283I x4, 287A x6, 287B x3, 287C x3, 287D x3, 29.7K x1, 307A x2, 31.9K x1, 310A x0, 329A x8, 334A x4, 334B x4, 338C x4, 348A x6, 348B x3, 349A x15, 353A x2, 353B x6, 353C x1, 353E x1, 353F x1, 353G x1, 357A x1, 364A x4, 364B x4, 370A x3, 370C x1, 436A x0, 445A x8, 450 x4, 47.1K x22, 472A x1, 472B x1, 472C x2, 472D x2, 472E x8, 472F x8, 54.1K x59, 60.0K x1, 70.0K x1, 750A x5, 750B x3, 751A x9, 751B x25, 752A x6, 752B x26, 753 x8, 761B x2; 2563 plates / angle legs, 3606 bolts",
   "1 angle legs cut short clear of another connection's angle on the same web",
-  "connection details not yet read (ends left without hardware, next round): 338C (4); 334A (4); 364A (4); 334B (4); 364B (4); 370A (3); 220A (2); 170A (2); 310A (2); 436A (2); 220B (1); 235A (1); 370C (1); 235B (1)",
+  "connection details not yet read (ends left without hardware, next round): 310A (2); 436A (2)",
   "B3 (SA-5 rev 5): 335 members, 163 numbers; Book 5 rows not on SA-5: [2600, 2602, 2603, 2604, 2605, 2606, 2607, 2608, 2612, 2623, 2624, 2625, 2626, 2627, 2628, 2630, 2631, 2632, 2633, 2634, 2635, 2636, 2637, 2638, 2639, 2640, 2643, 2644, 2646, 2647, 2648, 2649, 2650, 2651, 2652, 2653, 2654, 2656, 2657, 2669, 2670, 2671, 2672, 2673, 2674, 2675, 2676, 2677, 2678, 2679, 2680, 2681, 2682, 2686, 2710, 2755, 2756, 2757, 2758, 2759, 2760, 2761, 2762, 2763, 2764, 2765, 2766, 5344]"
  ]
 }

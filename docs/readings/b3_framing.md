@@ -165,3 +165,43 @@ Read and built (sheet → PDF page in brackets):
 
 **Still to read (v2.5.7), 35 ends bare:** 338C, 334A / B, 364A / B (4 each), 370A (3), 220A on a face (2661 / 2667), 170A, 310A,
 436A (2 each), 220B, 235A / B, 370C (1 each).
+
+## v2.5.7: connections, third part; studs
+
+- **Studs: none on B3.**  Book 5's studs column is "-" on every one of SA-5's 163 numbered members (pp8, 82, 84 – 88, 95, 99, 165,
+  166, 173, 176, 177 read again on the images); on pp85 / 88 most of the core's rows have a revision cloud round the studs column,
+  still "-".  The only stud entries in the 2600 – 2766 range (2603 47, 2636 20, 2757 / 2758 12, 2761 / 2762 34, all 3/4 x 3) belong to
+  members not drawn on SA-5 rev 5.
+- **338C** (6-AB1-145 – 145.2, WTCI-21 p54 – 56), the outer core lines at the corner columns (2739 / 2744 / 2745 / 2750, their ends at the
+  column's far face): the beam passing the box's face on PL Q 1" the column's width along, PL P 3/4 stiffeners (A 1'-0") under the side
+  plates (as 220A), K 6 - 1" @ 3" symmetrical on the column's centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face,
+  2 - 3/4" (its length not given: 0'-6", ASSUMED).
+- **334A / B** (6-AB1-141 / 141.1, WTCI-21 p36 / 37), the corner columns 501 / 508 / 1001 / 1008: the north-south beam (2733, 2729, 2738,
+  2734, skewed) onto the face on PL Q 3/4 over two PL P 6 x 1/2 (A 1'-0"), PL Q 3/4 on top, K @ 3" each flange (334A 4 - 1", 334B 2 -
+  3/4"), angles R 2L3 1/2 x 3 x 3/8 (0'-6" / 0'-8 1/2") welded to the face, M 2 - 3/4"; the inner-line beam (2658, 2664, 2663, 2709) along
+  the face: PL Q 3/4 top and bottom, L 6 - 7/8" @ 3" each flange.  The plates are drawn as one trapezoid from one beam to the other
+  without dimensions: built per beam (Q 8" along the north-south beam, 9 1/2" along the other, ASSUMED).
+- **364A / B** (6-AB1-171 / 171.1, WTCI-21 p105 / 106), 2741 / 2554 / 2742 at 504 / 505 and 2747 / 2968 / 2748 at 1004 / 1005: a piece of
+  14WF61 welded to the column's face on its centre line, its top flange cut and chipped (built to the beams' top), the two beams' ends
+  1/2" off its web (ASSUMED clearance); angle P 6 x 6 x 3/8 x 0'-8 1/2" (two lines in the web) on the left beam, Q (364A: 6 x 4 x 7/16, one
+  line of 1"; 364B: as P) on the right, on the column's side; M 6 - 7/8" through both outstanding legs and the piece's web; 364B's PL R
+  3/4 over the butt (its size not given: the flange wide, 4 1/2" past the butt each side, ASSUMED), N 2 - 7/8".
+- **370A / C** (6-AB1-177 / 177.1, WTCI-21 p119 / 120), 2683 / 2684 / 2699 / 2706 passing the faces of 504 / 505 / 1004 / 1005 by their
+  ends: PL R (1/2, 5/8) under the bottom flange at the column's near side plate on PL S (3/8, 5/8; A 0'-10" / 1'-0"), K 4 - 7/8"; angles P
+  / Q 6 x 4 x 5/16 x 0'-6" on the top flange at the near and far side plates, welded to the face, L 2 - 3/4" (one each).  The seat 7"
+  along from the column's near face (not given, ASSUMED).
+- **235A / B** (6-AB1-42 / 42.1, WTCI-20 p110 – 112): 2699 by 904 (into 2707) and 2706 beside 905: PL Q on PL P (B 1'-0" / 1'-2"), PL R
+  on top, all 3/8 (A) / 7/16 (B), K 6 - 3/4" (3 each flange, 4" from the end @ 3"); 235A's minimum connection L4 x 4 x 5/16, 2 - 3/4" to
+  2707's web (on the side away from the column); 2706's end is free beside 905 (no member to take one).
+- **170A** (6-AB2-73 / 73.1, WTCI-22 p74 / 75), 2753 into 2619 and 2726 into 2721 (box beams 91 / 93 on the girders' other sides, on
+  450): PL P 3/8 welded to the girder's web, K 6 - 7/8" @ 3" c-c in two lines 3" apart.
+- **220A / B on a column's face** (2661 / 2667 at 505 / 1005: 6 1/2" wide, too wide to pass beside; 2722 at 906, centred on it): 220's
+  plates as section b-b draws them, PL Q 3/8 on PL P 3/8 (A 1'-0" / 1'-7"), PL R 3/8 on top shimmed, M 4 - 3/4" through Q; the plates 6"
+  / 7" along (ASSUMED).
+- Angle legs on a skewed web each stand clear of it over their length, and at a column's face they stand on the face (beyond the end
+  by the flange's half width times the skew, the end being held back so the flange's corner meets it).
+- **Not built (asked): 310A** (2689 into 2707, 2721 into 2689, by 904's north-east corner) and **436A** (2707 at 904 and at 2706).
+  6-AB1-117 draws 310A as a beam passing a column's face with another framing into it at the column's centre line, which is not how
+  SA-5 places 2689 / 2721 (2689 runs 8" off 904's east face, 2721 8 1/2" off its north face, meeting 15" off its centre line); 436A
+  (6-AB2-90 / 90.1, WTCI-22 p100 / 101) is a web splice (PL 5 1/2 x 3/8 x 0'-6" each side, 2 - 3/4" each side of the joint), and
+  neither of 2707's ends meets a member in line with it.
