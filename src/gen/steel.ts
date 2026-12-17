@@ -22,10 +22,11 @@ export const SHAPES: Record<string, [number, number, number, number]> = {
   '12WF65': [12.12, 12.0, 0.606, 0.39], '12WF72': [12.25, 12.04, 0.671, 0.43], '12WF79': [12.38, 12.08, 0.736, 0.47],
   '12WF85': [12.5, 12.105, 0.796, 0.495], '12WF92': [12.62, 12.155, 0.856, 0.545], '12WF99': [12.75, 12.192, 0.921, 0.582],
   '12WF106': [12.88, 12.22, 0.986, 0.61], '12WF31': [12.09, 6.525, 0.465, 0.265], '16B31': [15.84, 5.525, 0.44, 0.275],
-  '12WF53': [12.06, 9.995, 0.576, 0.345], '21WF55': [20.8, 8.215, 0.522, 0.375], '21WF62': [20.99, 8.24, 0.615, 0.4], '24WF68': [23.71, 8.961, 0.582, 0.416],
+  '12WF53': [12.06, 9.995, 0.576, 0.345], '12WF40': [11.94, 8.0, 0.516, 0.294], '10WF45': [10.12, 8.022, 0.618, 0.35], '8WF20': [8.14, 5.268, 0.378, 0.248],
+  '21WF55': [20.8, 8.215, 0.522, 0.375], '21WF62': [20.99, 8.24, 0.615, 0.4], '24WF68': [23.71, 8.961, 0.582, 0.416],
 };
 /** k (inches), to the web toe of the fillet: B shapes off the 1966 Manual's detailing table (p. 1-22); WF CATALOG */
-const KIN: Record<string, number> = {
+const KIN: Record<string, number> = { '12WF40': 1.0, '10WF45': 1.06, '8WF20': 0.69,
   '16B26': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '12B16.5': 5 / 8, '12B14': 9 / 16, '10B15': 9 / 16, '8B13': 9 / 16, '8B15': 5 / 8,
   '8WF17': 11 / 16, '8WF28': 0.84, '10WF21': 0.69, '10WF25': 0.81, '10WF29': 0.88, '10WF33': 0.94, '12WF27': 0.88, '12WF36': 1.0, '14WF30': 0.88,
   '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06,
@@ -68,7 +69,9 @@ export interface BeamEnd { tf?: number; bf?: number; web?: number; copeTop?: num
  * `eb` say (a coped end: the flanges stop at the girder's flange edge, the web runs on to the girder's web, coped clear of its flanges).
  */
 export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; bf: number; tf: number; tw: number; k?: number },
-  o: { mat: string; src: string; tag: string; ea?: BeamEnd; eb?: BeamEnd; texel?: number; hidden?: boolean; k?: number }) {
+  o: { mat: string; src: string; tag: string; ea?: BeamEnd; eb?: BeamEnd; texel?: number; hidden?: boolean; k?: number;
+    /** round holes through the web: centre `t` along from a, `y` local (down from the top, negative), radius `r` (ft) */
+    holes?: { t: number; y: number; r: number }[] }) {
   const s = typeof size === 'string' ? shapeFt(size) : size;
   const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const B = frameAlong([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
@@ -94,6 +97,22 @@ export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; b
   };
   flange(tA, L - tB, -s.tf / 2, 'tf');
   flange(bA, L - bB, -s.d + s.tf / 2, 'bf');
+  // a stretch of web; where a hole falls in it, the web round the hole in slices, each a trapezoid above and below the hole's chord
+  const holes = (o.holes ?? []).filter(h => h.r > 1e-4);
+  const webPiece = (t0: number, t1: number, yt: number, yb: number) => {
+    const hs = holes.filter(h => h.t + h.r > t0 + 1e-9 && h.t - h.r < t1 - 1e-9 && h.y + h.r < yt && h.y - h.r > yb);
+    if (!hs.length) { piece(t0, t1, (yt + yb) / 2, (yt - yb) / 2, s.tw / 2, 'web'); return; }
+    const h = hs[0], h0 = Math.max(t0, h.t - h.r), h1 = Math.min(t1, h.t + h.r);
+    if (h0 > t0 + 1e-6) webPiece(t0, h0, yt, yb);
+    const N = 8, ch = (t: number) => Math.sqrt(Math.max(0, h.r * h.r - (t - h.t) ** 2));
+    for (let i = 0; i < N; i++) {
+      const s0 = h0 + (h1 - h0) * i / N, s1 = h0 + (h1 - h0) * (i + 1) / N, c0 = ch(s0), c1 = ch(s1);
+      const up: P2[] = [[s0, yt], [s1, yt], [s1, h.y + c1], [s0, h.y + c0]], dn: P2[] = [[s0, h.y - c0], [s1, h.y - c1], [s1, yb], [s0, yb]];
+      for (const [q, part] of [[up, 'web'], [dn, 'web']] as [P2[], string][])
+        polyPlate(w, a, B[0], B[1], q, s.tw, { mat: o.mat, src: `${o.src}; the web round a ${(h.r * 24).toFixed(0)}" hole`, tag: o.tag + ':' + part, texel: o.texel ?? 1 / 4 });
+    }
+    if (h1 < t1 - 1e-6) webPiece(h1, t1, yt, yb);
+  };
   // the web, cut at every place a flange starts or stops: in each stretch it runs between the flanges present there, or to the cope
   const cuts = [...new Set([wA, tA, bA, L - tB, L - bB, L - wB].map(v => Math.round(v * 1e6) / 1e6))].filter(v => v >= wA - 1e-9 && v <= L - wB + 1e-9).sort((p, q) => p - q);
   let full: [number, number] | null = null;
@@ -102,7 +121,7 @@ export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; b
     const near = m < L / 2 ? ea : eb;
     const top = m > tA && m < L - tB, bot = m > bA && m < L - bB;
     const yt = top ? -s.tf : -Math.max(s.tf, near.copeTop ?? s.tf), yb = bot ? -s.d + s.tf : -s.d + Math.max(s.tf, near.copeBot ?? s.tf);
-    if (yt - yb > 1e-3) piece(t0, t1, (yt + yb) / 2, (yt - yb) / 2, s.tw / 2, 'web');
+    if (yt - yb > 1e-3) webPiece(t0, t1, yt, yb);
     if (top && bot && !o.hidden) full = full ? [Math.min(full[0], t0), Math.max(full[1], t1)] : [t0, t1];
   }
   // the fillets (only where the web runs full depth between both flanges)

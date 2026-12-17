@@ -334,7 +334,7 @@ PP = dict(pier=14 / 12, plate=10 / 12, plate_t=1 / 12, grout=2 / 12, top=242.0 +
 # 20-A-73 (revision 5 on SA-2 / SA-3): five 3" std pipe posts under the +7'-2" 8B13s at "199'-4"", each on a 2'-0" x 2'-0" pier to the rock,
 # PL 10 x 1/2 x 0'-10", 4 - 3/4" A307 anchor bolts (hex nut each end), 2" grout, El 242.00 the slab's top
 # 20-A-2 Det. A (Book 20): the 6" x-strong post's PL 10 x 3/4 x 0'-10" at El 242.00, its anchor bolts 3 1/2" each way of the centre (sec. c-c)
-PP2 = dict(x=-16.5001, z=40.375, plate_t=0.75 / 12, top=round(242.0 + 2 / 12 + 0.75 / 12, 4), bolt_off=3.5 / 12, src='20-A-2')
+PP2 = dict(x=-16.5001, z=40.3955, plate_t=0.75 / 12, top=round(242.0 + 2 / 12 + 0.75 / 12, 4), bolt_off=3.5 / 12, src='20-A-2')
 PP73 = [dict(x=round(103.583 - (199 + 4 / 12), 4), z=z, pier=2.0, plate_t=0.5 / 12, top=round(242.0 + 2.5 / 12, 4), src='20-A-73') for z in (-10.0, 0.0, 10.0, 20.0, 30.0)]
 
 # v2.4.5 (B6 checked again): every core and interior footing read off SA-1 at 3x against the Revit tracing: the 39 core footings' sizes

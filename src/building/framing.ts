@@ -7,17 +7,23 @@ import type { V3 } from '../core/math';
 import { IN, yOf } from '../core/units';
 import { type World, solidAABB } from '../world/world';
 import { solidDepth } from '../world/overlap';
-import { wideFlange, pipe, frameAlong, type BeamEnd } from '../gen/steel';
+import { wideFlange, pipe, frameAlong, SHAPES, type BeamEnd } from '../gen/steel';
 import { polyPlate } from '../gen/plate';
 import b5 from '../../data/tower_a/b5_framing.json';
 import b4 from '../../data/tower_a/b4_framing.json';
+import b3 from '../../data/tower_a/b3_framing.json';
 
 const MAT = 'steel_primer';
 interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number; cut?: { len: number; side: number; ax: number; keep: number } }
 interface Member { no: number | null; shape: string; a: [number, number]; b: [number, number]; top: number; src: string;
   sched: { shape: string; type: number; fy: number; left: string; right: string; remark: string } | null; ends: Record<string, End>;
   /** Book 5 type 700 (5-AB2-24): PL 1 on the top flange, w / t (ft), its top (El), held back from each end where it butts a girder's plate */
-  pl?: { w: number; t: number; top: number; src: string; back_a?: number; back_b?: number; parts?: [number, number, number, number][] } | null }
+  pl?: { w: number; t: number; top: number; src: string; back_a?: number; back_b?: number; parts?: [number, number, number, number][] } | null;
+  /** B3: a type 200 box (two PL2 sides, PL1 top and bottom between them), a channel (`back`: the side, +1 / -1 along the lateral axis, its
+   *  web's back faces), a type 400 cover plate under the bottom flange, type 467 web holes */
+  kind?: 'box' | 'chan'; back?: number;
+  box?: { recess_top: number; recess_bot: number; pl1: [number, number]; pl2: [number, number]; src: string; bplate?: { at: number; w: number; t: number; len: number; src: string } };
+  cover?: { w: number; t: number; len: number; src: string }; stiff?: { at: number; t: number; clip?: number; src: string }; holes?: { t: number; y: number; r: number }[]; holes_src?: string }
 interface Post { x: number; z: number; pipe: number; base: string; cap: { t: number; w: number; src: string }; top: number; carries: number[]; src: string }
 interface Level { level: string; shapes: Record<string, { d: number; bf: number; tf: number; tw: number }>; members: Member[]; posts: Post[];
   channel?: { shape: string; top: number; d: number; bf: number; tf: number; tw: number; gap: number; src: string };
@@ -26,7 +32,8 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
   conn_parts?: { lo: [number, number, number]; hi: [number, number, number]; g: string; src: string; tag: string; poly?: [number, number][] }[];
   studs?: Stud[];
   bolts?: Bolt[];
-  hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[] }
+  hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[];
+  angles?: { x: number; z0: number; z1: number; top: number; leg: [number, number]; t: number; src: string }[] }
 /** a bolt: its axis (0 x, 1 El, 2 z), the two other coordinates (x, El, z order), the head's / nut's bearing faces along it, d inches */
 interface Bolt { ax: number; p: [number, number]; c0: number; c1: number; d: number; flat: string; g: string; src: string }
 /** a headed stud welded to the steel: the shank from c0 (the weld) to the head, the head at c1 (bolt-style axis and position) */
@@ -75,13 +82,13 @@ type SolidT = World['solids'][number];
 const probe = (c: V3, h: V3, basis: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => ({ c, h, basis, cuts: [] } as unknown as SolidT);
 const hitsAny = (p: SolidT, near: SolidT[]) => near.some(s => solidDepth(p, s) > 1e-4);
 
-export function buildFraming(w: World, which: 'B5' | 'B4' = 'B5'): { notes: string[] } {
+export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
   const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
-  const L = (which === 'B5' ? b5 : b4) as unknown as Level;
+  const L = (which === 'B5' ? b5 : which === 'B4' ? b4 : b3) as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
   const pull: Record<string, V3> = {};
@@ -109,7 +116,41 @@ export function buildFraming(w: World, which: 'B5' | 'B4' = 'B5'): { notes: stri
     }
     const sch = m.sched ? `Book 5: ${m.no} type ${m.sched.type}, Fy ${m.sched.fy}, ${m.sched.shape}, supports ${m.sched.left} / ${m.sched.right}${m.sched.remark ? '; ' + m.sched.remark : ''}` : 'no Book 5 row (number illegible: ASKED)';
     // the welded built-ups (Book 5 type 300, 5-AB2-6: 3911 16 x 6, 3983 18 x 4) from the level's table, no fillets; the rolled shapes from the Manual's
-    wideFlange(w, a, b, m.shape.startsWith('BU') ? sz : m.shape, { mat: MAT, src: `${m.src}; ${sch}; top of steel El ${m.top.toFixed(3)}`, tag: `str:${lv}:beam:${m.no ?? 'x'}`, ea: endOf(m.ends.a), eb: endOf(m.ends.b) });
+    const T = `str:${lv}:beam:${m.no ?? 'x'}`, SRC = `${m.src}; ${sch}; top of steel El ${m.top.toFixed(3)}`;
+    // the members along x or z: their lateral axis and extent along their own
+    const ax = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? 0 : 2, lat = ax ? a[0] : a[2], t0 = Math.min(ax ? a[2] : a[0], ax ? b[2] : b[0]), t1 = Math.max(ax ? a[2] : a[0], ax ? b[2] : b[0]);
+    const slab = (l0: number, l1: number, e0: number, e1: number, src: string, tag: string, u0 = t0, u1 = t1) =>
+      ax ? box(w, l0, e0, u0, l1, e1, u1, MAT, src, tag) : box(w, u0, e0, l0, u1, e1, l1, MAT, src, tag);
+    if (m.kind === 'box' && m.box) {
+      // type 200 (5-AB2-2): the PL2 sides full depth, PL1 top and bottom between them, the top one 1/2" down, the bottom one 1 1/4" up
+      const X = m.box, hw = sz.bf / 2, t2 = X.pl2[1], t1p = X.pl1[1], bot = m.top - sz.d, src = `${SRC}; ${X.src}`;
+      slab(lat - hw, lat - hw + t2, bot, m.top, src, `${T}:pl2`); slab(lat + hw - t2, lat + hw, bot, m.top, src, `${T}:pl2`);
+      slab(lat - hw + t2, lat + hw - t2, m.top - X.recess_top - t1p, m.top - X.recess_top, src, `${T}:pl1`);
+      slab(lat - hw + t2, lat + hw - t2, bot + X.recess_bot, bot + X.recess_bot + t1p, src, `${T}:pl1`);
+      if (X.bplate) slab(lat - X.bplate.w / 2, lat + X.bplate.w / 2, m.top, m.top + X.bplate.t, `${SRC}; ${X.bplate.src}`, `${T}:bplate`, X.bplate.at - X.bplate.len / 2, X.bplate.at + X.bplate.len / 2);
+    } else if (m.kind === 'chan') {
+      // a channel: the web's back on the string's line side `back`, the flanges from it to the toes (no fillets)
+      const sg = m.back ?? 1, wb = lat + sg * sz.bf / 2, wi = wb - sg * sz.tw, toe = wb - sg * sz.bf, bot = m.top - sz.d;
+      slab(Math.min(wb, wi), Math.max(wb, wi), bot, m.top, SRC, `${T}:web`);
+      slab(Math.min(wi, toe), Math.max(wi, toe), m.top - sz.tf, m.top, SRC, `${T}:tf`);
+      slab(Math.min(wi, toe), Math.max(wi, toe), bot, bot + sz.tf, SRC, `${T}:bf`);
+    } else {
+      // the rolled shapes from the Manual's table (with their fillets); the welded built-ups (type 300) from the level's table, no fillets
+      const L0 = Math.hypot(b[0] - a[0], b[2] - a[2]);
+      wideFlange(w, a, b, m.shape.startsWith('BU') || !(m.shape in SHAPES) ? sz : m.shape, { mat: MAT, src: SRC + (m.holes_src ? `; ${m.holes_src}` : ''), tag: T, ea: endOf(m.ends.a), eb: endOf(m.ends.b),
+        holes: m.holes?.map(h => ({ t: h.t, y: h.y, r: h.r })).filter(h => h.t > h.r && h.t < L0 - h.r) });
+    }
+    if (m.stiff) {
+      // web stiffeners both sides over a post (20-A-2): between the flanges, out to the flanges' edges
+      const S2 = m.stiff, h = S2.t / 2;
+      const c = sz.tw / 2 + (S2.clip ?? 0);
+      for (const sg of [-1, 1]) slab(sg > 0 ? lat + c : lat - sz.bf / 2, sg > 0 ? lat + sz.bf / 2 : lat - c, m.top - sz.d + sz.tf, m.top - sz.tf, `${SRC}; ${S2.src}`, `${T}:stiff`, S2.at - h, S2.at + h);
+    }
+    if (m.cover) {
+      // type 400 (5-AB2-10): the cover plate under the bottom flange, centred on the beam's length (no dimension A)
+      const mid = (t0 + t1) / 2, bot = m.top - sz.d;
+      slab(lat - m.cover.w / 2, lat + m.cover.w / 2, bot - m.cover.t, bot, `${SRC}; ${m.cover.src}`, `${T}:cover`, mid - m.cover.len / 2, mid + m.cover.len / 2);
+    }
     if (m.pl) {
       // PL 1 on the top flange (type 700), the length of the beam less where it butts a girder's plate; the beams run along x or z
       const P = m.pl, ax = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]) ? 0 : 2, sg = Math.sign((ax ? b[2] - a[2] : b[0] - a[0]));
@@ -132,6 +173,13 @@ export function buildFraming(w: World, which: 'B5' | 'B4' = 'B5'): { notes: stri
     pipe(w, p.x, p.z, y0, y1, od / 2 * IN, t * IN, { mat: MAT, src: `${p.src}; ${p.pipe}" standard pipe (O.D. ${od}", wall ${t}"), base plate top El ${POST_BASE_TOP[p.base].toFixed(3)} to the cap at El ${p.top.toFixed(3)}`, tag: `str:${lv}:post:pipe` });
     const h = p.cap.w / 2;
     box(w, p.x - h, p.top, p.z - h, p.x + h, p.top + p.cap.t, p.z + h, MAT, `${p.src}; ${p.cap.src}`, `str:${lv}:post:cap`);
+  }
+  // ---------------------------------------------------------------- loose angles across beams' tops (B3 SA-5 section Y-Y): the long leg flat on the
+  // flanges, the short leg up on its east edge (ASSUMED)
+  for (const g of L.angles ?? []) {
+    const [lg, sh] = g.leg, z0 = Math.min(g.z0, g.z1), z1 = Math.max(g.z0, g.z1);
+    box(w, g.x - lg / 2, g.top, z0, g.x + lg / 2, g.top + g.t, z1, MAT, g.src, `str:${lv}:angle:yy`);
+    box(w, g.x + lg / 2 - g.t, g.top + g.t, z0, g.x + lg / 2, g.top + sh, z1, MAT, g.src, `str:${lv}:angle:yy`);
   }
   // ---------------------------------------------------------------- the connections (tools/plans/connections.py: Book 6 / Book 20)
   // each end's plates, angles and bolts move with its beam where the beam stopped on a brace's plate, then on (1/16" steps) while a

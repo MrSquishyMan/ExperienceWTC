@@ -6522,7 +6522,7 @@
   },
   {
    "x": -16.5,
-   "z": 40.375,
+   "z": 40.3955,
    "pipe": "6xs",
    "base": "20-A-2",
    "cap": {
@@ -6530,9 +6530,9 @@
     "w": 0.5833333333333333,
     "src": "20-A-2 Det. A: PL 7 x 3/4 x 0'-7\" welded to the pipe under the S-2 member"
    },
-   "top": 272.8542,
+   "top": 272.8425,
    "carries": [],
-   "src": "20-A-2 (Book 20): 6\" x-strong pipe post at 120'-1\" / 63'-2 1/2\" from El 242 to S-2 (El 274); the member over it ASSUMED 8\" deep at (-5): ASKED"
+   "src": "20-A-2 (Book 20): 6\" x-strong pipe post at 120'-1\" / 63'-2 1/4\" (v2.5.1: re-read on 20-A-2, was 63'-2 1/2\") from El 242 to S-2 (El 274); the member over it 8WF20 at (-5) (size not legible on 20-A-2: the user's best guess, v2.5)"
   }
  ],
  "conn_parts": [
