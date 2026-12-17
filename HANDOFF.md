@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.4 (2026-12-16; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections, first part (v2.5.4))  ·  **Next:** v2.5.5 — B3's remaining connection details (§7)
+**Last version:** v2.5.5 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections, first part (v2.5.4))  ·  **Next:** v2.5.6 — B3's remaining connection details (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -214,7 +214,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   19-AB-912 supports (nothing to weld to on 3954; 707 draws no schedule angles).  727's 3943 clip and 707's PL 1 1/4 outline as v2.2.20.
 - **B4 concrete:** settled in v2.3.3 (the band square round the corners; the elevator lobby beyond the wall is subgrade, not the Tower A
   contract: skipped).
-- **B3 (v2.5.1, for the user's review):** 20-A-2's member built 8WF20 (size not legible); 2629's number (not written); 2609 on
+- **B3 (v2.5.1, for the user's review):** 2629's number (not written); "118'-4""'s number (read "3084", no such row: built 2690); 2609 on
   "81'-7 1/2"" (no string); three pit members placed by symmetry and 2690's two unlabelled lines; Y-Y's 3" leg up; 3121's back north;
   5343's cover plate centred (no A).  `docs/readings/b3_framing.md` §Assumed.
 - **Others:** the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our own reading
@@ -237,6 +237,15 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
 
+- **v2.5.5 (2026-12-17): the user's two answers.**  (1) The 12WF50 (+4) between 703 and 704 (SA-5 "2893(+4)"; the user: "try
+  2695, 2893, 2895 — if none match, then just use what the sheet with the more updated revisions say"): Book 5's 2893 is a 16 x 8 BU,
+  2895 a 16WF58, **2695 the 12WF50** (p86, 111A / 357A): built as 2695 from 703's east face (111A) to 704's west face (357A, read on
+  6-AB1-164 / 164.1, WTCI-21 p93 / 94, added to `connections.py`).  Its string read again: **"108'-2 1/4""**, not "106'-2 1/4"" (the
+  scan's 8 / 6; 106'-2 1/4" put it off both its columns, 108'-2 1/4" is where SA-5 draws it).  (2) **20-A-2's member over the post:
+  8I23.0 (-5)** (the user's read of 20-A-2), 8.00 x 4.171 (Manual), 3/8 stiffeners over the post; B5's post top set back to the 8"
+  member (`b5_framing.py` S2_BOT) and B5 regenerated: it now carries v2.5.4's `connections.py` (13 of its 26.5K ends re-planned back
+  to back, the same details everywhere; 1,626 bolts).  steel_check ':b[35]:' 0 / 0; offline 19 / 19.
+
 - **v2.5.4 (2026-12-16): B3's connections, first part** (the user: "next up is connections").  `b3_framing.py` now calls
   `connections.build` (as B5) with Book 5's left / right ends (members turned so 'a' is the left end: west, or south).  Read and built:
   the kip reactions (the 1966 Manual's Table I: rows / bolt size per kips, `KIPN`), 101B / 101D / 102B (6-AB2-2.1 / 3.1: stiffened
@@ -244,7 +253,7 @@ Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 �
   283I, 353A, 753 as before.  About 490 of 658 ends built (1,824 plates and angle legs, 2,293 bolts); the other 40 detail families (about 170 ends) are listed in
   `docs/readings/b3_framing.md` §v2.5.4 and left bare until read (no stand-ins: v2.2's 220A fallback for an unread beside-the-column
   detail removed).  `connections.py` changes (they reach B5 only when it is regenerated: check it then): back-to-back framed
-  connections on one girder web share one row plan (their bolts merge); bolts through a skewed web take its skew; channels take one
+  connections on one girder web share one row plan (their bolts merge; B5 regenerated with it in v2.5.5); bolts through a skewed web take its skew; channels take one
   angle on their back and are coped like beams (framing.ts); the clash check sees the beams' flanges; seats shorter than two rows put
   them @ 3" centred; an angle leg crowding another connection's angle is cut short.  2609 put on 2687's line "81'-8"" (no string: ASSUMED).  No bolt left out.  steel_check ':b3:' 0 / 0; offline 19 / 19.
 

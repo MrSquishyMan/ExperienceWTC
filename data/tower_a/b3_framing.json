@@ -22,6 +22,12 @@
    "tf": 0.378,
    "tw": 0.248
   },
+  "8I23.0": {
+   "d": 8.0,
+   "bf": 4.171,
+   "tf": 0.426,
+   "tw": 0.441
+  },
   "10WF21": {
    "d": 9.9,
    "bf": 5.75,
@@ -11447,50 +11453,36 @@
    "pl": null
   },
   {
-   "no": 2690,
+   "no": 2695,
    "shape": "12WF50",
    "a": [
-    -13.4895,
-    -2.6045
+    -13.2917,
+    -4.6045
    ],
    "b": [
-    -3.0103,
-    -2.6045
+    -5.3595,
+    -4.6045
    ],
    "top": 274.0,
-   "src": "SA-5 rev 5 beam 2690 (12WF50, (+4)): \"106'-2 1/4\"\" (+4) (SA-5 \"12WF50 ... (+4)\"; it passes 1\" south of 704: framed into 2694 and 2696)",
+   "src": "SA-5 rev 5 beam 2695 (12WF50, (+4)): \"108'-2 1/4\"\" (+4): SA-5 writes \"2893(+4)\" (Book 5's 2893 is a 16 x 8 BU; the user, v2.5.5: 2695, the 12WF50 from 703 (111A) to 704 (357A)); its string read \"106'-2 1/4\"\" in v2.5.1 (the scan's 6 / 8): 108'-2 1/4\" is the line SA-5 draws across 703's south part to 704's north edge",
    "sched": {
     "type": 100,
     "fy": 36,
     "shape": "12WF50",
-    "left": "283F",
-    "right": "283F",
+    "left": "111A",
+    "right": "357A",
     "remark": "",
     "page": "p86 5-AB1-81",
     "studs": null
    },
    "ends": {
     "a": {
-     "to": "beam",
-     "id": 2694,
-     "gi": 294,
-     "girder_top": 273.6666666666667,
-     "girder_bot": 272.6408333333334,
-     "tf": 0.1623,
-     "bf": 0.0,
-     "cope_top": 0.4104,
-     "cope_bot": 0.0
+     "to": "col",
+     "id": "703"
     },
     "b": {
-     "to": "beam",
-     "id": 2696,
-     "gi": 295,
-     "girder_top": 273.6666666666667,
-     "girder_bot": 272.67,
-     "tf": 0.266,
-     "bf": 0.0,
-     "cope_top": 0.4083,
-     "cope_bot": 0.0
+     "to": "col",
+     "id": "704"
     }
    },
    "pl": null
@@ -14396,7 +14388,7 @@
   },
   {
    "no": null,
-   "shape": "8WF20",
+   "shape": "8I23.0",
    "a": [
     -16.5003,
     43.2301
@@ -14406,7 +14398,7 @@
     38.1153
    ],
    "top": 273.5833,
-   "src": "SA-5 rev 5 (no number) (8WF20): 20-A-2: the member over the 6\" post at \"120'-1\"\" (-5); its size not legible (read as 8WF20: ASSUMED); 20-AB-16 Det. B (30K) each end",
+   "src": "SA-5 rev 5 (no number) (8I23.0): 20-A-2: the member over the 6\" post at \"120'-1\"\": 8I23.0 (-5) (the user's read of 20-A-2, v2.5.5); 20-AB-16 Det. B (30K) each end",
    "sched": null,
    "ends": {
     "a": {
@@ -14437,7 +14429,7 @@
    "stiff": {
     "at": 40.3955,
     "t": 0.03125,
-    "clip": 0.0312,
+    "clip": 0.0426,
     "src": "20-A-2: 3/8\" web stiffeners both sides over the post, between the flanges, out to their edges (clipped clear of the fillets)"
    }
   },
@@ -14449,7 +14441,7 @@
     38.7497
    ],
    "b": [
-    -16.5106,
+    -16.5187,
     38.7497
    ],
    "top": 273.5833,
@@ -14465,11 +14457,11 @@
      "id": null,
      "gi": 332,
      "girder_top": 273.5833333333333,
-     "girder_bot": 272.905,
-     "tf": 0.2144,
-     "bf": 0.2144,
-     "cope_top": 0.0732,
-     "cope_bot": 0.2198
+     "girder_bot": 272.91666666666663,
+     "tf": 0.1606,
+     "bf": 0.1606,
+     "cope_top": 0.0772,
+     "cope_bot": 0.2355
     }
    },
    "pl": null,
@@ -14483,7 +14475,7 @@
     41.9997
    ],
    "b": [
-    -16.5106,
+    -16.5187,
     41.9997
    ],
    "top": 273.5833,
@@ -14499,11 +14491,11 @@
      "id": null,
      "gi": 332,
      "girder_top": 273.5833333333333,
-     "girder_bot": 272.905,
-     "tf": 0.2144,
-     "bf": 0.2144,
-     "cope_top": 0.0732,
-     "cope_bot": 0.2198
+     "girder_bot": 272.91666666666663,
+     "tf": 0.1606,
+     "bf": 0.1606,
+     "cope_top": 0.0772,
+     "cope_bot": 0.2355
     }
    },
    "pl": null,
@@ -38119,6 +38111,126 @@
   },
   {
    "lo": [
+    -13.2917,
+    272.93208,
+    -4.87533
+   ],
+   "hi": [
+    -12.70837,
+    272.98417,
+    -4.33367
+   ],
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\"",
+   "tag": "conn:2695a:seatPL"
+  },
+  {
+   "lo": [
+    -13.2917,
+    272.15083,
+    -4.63054
+   ],
+   "hi": [
+    -12.87503,
+    272.93208,
+    -4.57846
+   ],
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\"",
+   "tag": "conn:2695a:stiffener"
+  },
+  {
+   "lo": [
+    -13.2917,
+    274.0,
+    -4.8545
+   ],
+   "hi": [
+    -13.0417,
+    274.02604,
+    -4.3545
+   ],
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\"",
+   "tag": "conn:2695a:top"
+  },
+  {
+   "lo": [
+    -13.2917,
+    274.02604,
+    -4.8545
+   ],
+   "hi": [
+    -13.26566,
+    274.33333,
+    -4.3545
+   ],
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\"",
+   "tag": "conn:2695a:top"
+  },
+  {
+   "lo": [
+    -5.9845,
+    272.9425,
+    -4.917
+   ],
+   "hi": [
+    -5.3595,
+    272.98417,
+    -4.292
+   ],
+   "g": "m266b",
+   "src": "2695 (12WF50) right end, Book 5 support 357A: 6-AB1-164 / 164.1 detail 357A: P 7 1/2\" x 1/2\", Q 7 1/2\" x 1/2\", A 1'-0\", angle S L4 x 4 x 1/4 x 0'-6\" on the top flange, K 3 - 7/8\" A325 @ 3\" through Q and the bottom flange",
+   "tag": "conn:2695b:seatPL"
+  },
+  {
+   "lo": [
+    -5.9845,
+    271.98417,
+    -4.35427
+   ],
+   "hi": [
+    -5.3595,
+    272.9425,
+    -4.3126
+   ],
+   "g": "m266b",
+   "src": "2695 (12WF50) right end, Book 5 support 357A: 6-AB1-164 / 164.1 detail 357A: P 7 1/2\" x 1/2\", Q 7 1/2\" x 1/2\", A 1'-0\", angle S L4 x 4 x 1/4 x 0'-6\" on the top flange, K 3 - 7/8\" A325 @ 3\" through Q and the bottom flange",
+   "tag": "conn:2695b:stiffener"
+  },
+  {
+   "lo": [
+    -5.69283,
+    274.0,
+    -4.35427
+   ],
+   "hi": [
+    -5.3595,
+    274.02083,
+    -3.85427
+   ],
+   "g": "m266b",
+   "src": "2695 (12WF50) right end, Book 5 support 357A: 6-AB1-164 / 164.1 detail 357A: P 7 1/2\" x 1/2\", Q 7 1/2\" x 1/2\", A 1'-0\", angle S L4 x 4 x 1/4 x 0'-6\" on the top flange, K 3 - 7/8\" A325 @ 3\" through Q and the bottom flange",
+   "tag": "conn:2695b:top"
+  },
+  {
+   "lo": [
+    -5.38033,
+    274.02083,
+    -4.35427
+   ],
+   "hi": [
+    -5.3595,
+    274.33333,
+    -3.85427
+   ],
+   "g": "m266b",
+   "src": "2695 (12WF50) right end, Book 5 support 357A: 6-AB1-164 / 164.1 detail 357A: P 7 1/2\" x 1/2\", Q 7 1/2\" x 1/2\", A 1'-0\", angle S L4 x 4 x 1/4 x 0'-6\" on the top flange, K 3 - 7/8\" A325 @ 3\" through Q and the bottom flange",
+   "tag": "conn:2695b:top"
+  },
+  {
+   "lo": [
     -66.0687,
     272.80066,
     7.27178
@@ -41554,122 +41666,122 @@
   },
   {
    "lo": [
-    -16.84397,
-    273.01497,
+    -16.85201,
+    273.0208,
     43.20406
    ],
    "hi": [
-    -16.51063,
-    273.4733,
+    -16.51867,
+    273.47913,
     43.2301
    ],
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:Nonea:angle"
   },
   {
    "lo": [
-    -16.53667,
-    273.01497,
+    -16.54472,
+    273.0208,
     42.93843
    ],
    "hi": [
-    -16.51063,
-    273.4733,
+    -16.51867,
+    273.47913,
     43.20406
    ],
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:Nonea:angle"
   },
   {
    "lo": [
-    -16.48997,
-    273.01497,
+    -16.48193,
+    273.0208,
     43.20406
    ],
    "hi": [
-    -16.15663,
-    273.4733,
+    -16.14859,
+    273.47913,
     43.2301
    ],
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:Nonea:angle"
   },
   {
    "lo": [
-    -16.48997,
-    273.01497,
+    -16.48193,
+    273.0208,
     42.93843
    ],
    "hi": [
-    -16.46392,
-    273.4733,
+    -16.45588,
+    273.47913,
     43.20406
    ],
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:Nonea:angle"
   },
   {
    "lo": [
-    -16.84397,
-    273.01497,
+    -16.85201,
+    273.0208,
     38.1153
    ],
    "hi": [
-    -16.51063,
-    273.4733,
+    -16.51867,
+    273.47913,
     38.14134
    ],
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:Noneb:angle"
   },
   {
    "lo": [
-    -16.53667,
-    273.01497,
+    -16.54472,
+    273.0208,
     38.14134
    ],
    "hi": [
-    -16.51063,
-    273.4733,
+    -16.51867,
+    273.47913,
     38.40697
    ],
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:Noneb:angle"
   },
   {
    "lo": [
-    -16.48997,
-    273.01497,
+    -16.48193,
+    273.0208,
     38.1153
    ],
    "hi": [
-    -16.15663,
-    273.4733,
+    -16.14859,
+    273.47913,
     38.14134
    ],
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:Noneb:angle"
   },
   {
    "lo": [
-    -16.48997,
-    273.01497,
+    -16.48193,
+    273.0208,
     38.14134
    ],
    "hi": [
-    -16.46392,
-    273.4733,
+    -16.45588,
+    273.47913,
     38.40697
    ],
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:Noneb:angle"
   },
   {
@@ -41734,13 +41846,13 @@
   },
   {
    "lo": [
-    -16.53664,
-    273.01493,
+    -16.54474,
+    273.02078,
     38.41218
    ],
    "hi": [
-    -16.5106,
-    273.47327,
+    -16.5187,
+    273.47912,
     38.7397
    ],
    "g": "m333b",
@@ -41749,13 +41861,13 @@
   },
   {
    "lo": [
-    -16.80227,
-    273.01493,
+    -16.81037,
+    273.02078,
     38.71366
    ],
    "hi": [
-    -16.53664,
-    273.47327,
+    -16.54474,
+    273.47912,
     38.7397
    ],
    "g": "m333b",
@@ -41764,13 +41876,13 @@
   },
   {
    "lo": [
-    -16.53664,
-    273.01493,
+    -16.54474,
+    273.02078,
     38.7597
    ],
    "hi": [
-    -16.5106,
-    273.47327,
+    -16.5187,
+    273.47912,
     39.09303
    ],
    "g": "m333b",
@@ -41779,13 +41891,13 @@
   },
   {
    "lo": [
-    -16.80227,
-    273.01493,
+    -16.81037,
+    273.02078,
     38.7597
    ],
    "hi": [
-    -16.53664,
-    273.47327,
+    -16.54474,
+    273.47912,
     38.78574
    ],
    "g": "m333b",
@@ -41854,13 +41966,13 @@
   },
   {
    "lo": [
-    -16.53664,
-    273.01493,
+    -16.54474,
+    273.02078,
     41.65637
    ],
    "hi": [
-    -16.5106,
-    273.47327,
+    -16.5187,
+    273.47912,
     41.9897
    ],
    "g": "m334b",
@@ -41869,13 +41981,13 @@
   },
   {
    "lo": [
-    -16.80227,
-    273.01493,
+    -16.81037,
+    273.02078,
     41.96366
    ],
    "hi": [
-    -16.53664,
-    273.47327,
+    -16.54474,
+    273.47912,
     41.9897
    ],
    "g": "m334b",
@@ -41884,13 +41996,13 @@
   },
   {
    "lo": [
-    -16.53664,
-    273.01493,
+    -16.54474,
+    273.02078,
     42.0097
    ],
    "hi": [
-    -16.5106,
-    273.47327,
+    -16.5187,
+    273.47912,
     42.34303
    ],
    "g": "m334b",
@@ -41899,13 +42011,13 @@
   },
   {
    "lo": [
-    -16.80227,
-    273.01493,
+    -16.81037,
+    273.02078,
     42.0097
    ],
    "hi": [
-    -16.53664,
-    273.47327,
+    -16.54474,
+    273.47912,
     42.03574
    ],
    "g": "m334b",
@@ -67291,6 +67403,123 @@
    "src": "2616 (12WF27) right end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\""
   },
   {
+   "ax": 1,
+   "p": [
+    -13.0417,
+    -4.77117
+   ],
+   "c0": 272.93208,
+   "c1": 273.03758,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -13.0417,
+    -4.43783
+   ],
+   "c0": 272.93208,
+   "c1": 273.03758,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -12.7917,
+    -4.77117
+   ],
+   "c0": 272.93208,
+   "c1": 273.03758,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -12.7917,
+    -4.43783
+   ],
+   "c0": 272.93208,
+   "c1": 273.03758,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -13.15368,
+    -4.77117
+   ],
+   "c0": 274.02604,
+   "c1": 273.94658,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -13.15368,
+    -4.43783
+   ],
+   "c0": 274.02604,
+   "c1": 273.94658,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m266a",
+   "src": "2695 (12WF50) left end, Book 5 support 111A: 6-AB2-13 / 13.1 detail 111A (v2.4.1, read again at 200 dpi): PL P 5 x 5/8 (5\" out, B 0'-10\" deep), PL Q 7 x 5/8 (7\" out from the face; across, C \"the minimum required for bolt edge distance\": the gage + 2 x 1 1/4\"), 4 - 3/4\" A325 in two rows 3\" apart, top clip S L4 x 3 x 5/16 x 0'-6\" with 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    -5.6095,
+    -4.77117
+   ],
+   "c0": 272.9425,
+   "c1": 273.03758,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m266b",
+   "src": "2695 (12WF50) right end, Book 5 support 357A: 6-AB1-164 / 164.1 detail 357A: P 7 1/2\" x 1/2\", Q 7 1/2\" x 1/2\", A 1'-0\", angle S L4 x 4 x 1/4 x 0'-6\" on the top flange, K 3 - 7/8\" A325 @ 3\" through Q and the bottom flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -5.6095,
+    -4.43783
+   ],
+   "c0": 272.9425,
+   "c1": 273.03758,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m266b",
+   "src": "2695 (12WF50) right end, Book 5 support 357A: 6-AB1-164 / 164.1 detail 357A: P 7 1/2\" x 1/2\", Q 7 1/2\" x 1/2\", A 1'-0\", angle S L4 x 4 x 1/4 x 0'-6\" on the top flange, K 3 - 7/8\" A325 @ 3\" through Q and the bottom flange"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -5.8595,
+    -4.43783
+   ],
+   "c0": 272.9425,
+   "c1": 273.03758,
+   "d": 0.875,
+   "flat": "z",
+   "g": "m266b",
+   "src": "2695 (12WF50) right end, Book 5 support 357A: 6-AB1-164 / 164.1 detail 357A: P 7 1/2\" x 1/2\", Q 7 1/2\" x 1/2\", A 1'-0\", angle S L4 x 4 x 1/4 x 0'-6\" on the top flange, K 3 - 7/8\" A325 @ 3\" through Q and the bottom flange"
+  },
+  {
    "ax": 2,
    "p": [
     -65.8812,
@@ -71362,158 +71591,158 @@
   {
    "ax": 0,
    "p": [
-    273.11913,
+    273.12497,
     43.0426
    ],
-   "c0": -16.53667,
-   "c1": -16.46392,
+   "c0": -16.54472,
+   "c1": -16.45588,
    "d": 0.75,
    "flat": "y",
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
    "p": [
-    -16.71897,
-    273.11913
+    -16.72701,
+    273.12497
    ],
    "c0": 43.20406,
    "c1": 43.26928,
    "d": 0.75,
    "flat": "y",
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
    "p": [
-    -16.28163,
-    273.11913
+    -16.27359,
+    273.12497
    ],
    "c0": 43.20406,
    "c1": 43.26928,
    "d": 0.75,
    "flat": "y",
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 0,
    "p": [
-    273.36913,
+    273.37497,
     43.0426
    ],
-   "c0": -16.53667,
-   "c1": -16.46392,
+   "c0": -16.54472,
+   "c1": -16.45588,
    "d": 0.75,
    "flat": "y",
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
    "p": [
-    -16.71897,
-    273.36913
+    -16.72701,
+    273.37497
    ],
    "c0": 43.20406,
    "c1": 43.26928,
    "d": 0.75,
    "flat": "y",
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
    "p": [
-    -16.28163,
-    273.36913
+    -16.27359,
+    273.37497
    ],
    "c0": 43.20406,
    "c1": 43.26928,
    "d": 0.75,
    "flat": "y",
    "g": "m332a",
-   "src": "None (8WF20) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 0,
    "p": [
-    273.11913,
+    273.12497,
     38.3028
    ],
-   "c0": -16.53667,
-   "c1": -16.46392,
+   "c0": -16.54472,
+   "c1": -16.45588,
    "d": 0.75,
    "flat": "y",
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
    "p": [
-    -16.71897,
-    273.11913
+    -16.72701,
+    273.12497
    ],
    "c0": 38.14134,
    "c1": 38.09234,
    "d": 0.75,
    "flat": "y",
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
    "p": [
-    -16.28163,
-    273.11913
+    -16.27359,
+    273.12497
    ],
    "c0": 38.14134,
    "c1": 38.09234,
    "d": 0.75,
    "flat": "y",
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 0,
    "p": [
-    273.36913,
+    273.37497,
     38.3028
    ],
-   "c0": -16.53667,
-   "c1": -16.46392,
+   "c0": -16.54472,
+   "c1": -16.45588,
    "d": 0.75,
    "flat": "y",
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
    "p": [
-    -16.71897,
-    273.36913
+    -16.72701,
+    273.37497
    ],
    "c0": 38.14134,
    "c1": 38.09234,
    "d": 0.75,
    "flat": "y",
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
    "p": [
-    -16.28163,
-    273.36913
+    -16.27359,
+    273.37497
    ],
    "c0": 38.14134,
    "c1": 38.09234,
    "d": 0.75,
    "flat": "y",
    "g": "m332b",
-   "src": "None (8WF20) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "None (8I23.0) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 2,
@@ -71544,8 +71773,8 @@
   {
    "ax": 2,
    "p": [
-    -16.6981,
-    273.1191
+    -16.7062,
+    273.12495
    ],
    "c0": 38.71366,
    "c1": 38.78574,
@@ -71557,11 +71786,11 @@
   {
    "ax": 0,
    "p": [
-    273.1191,
+    273.12495,
     38.53137
    ],
-   "c0": -16.53664,
-   "c1": -16.48993,
+   "c0": -16.54474,
+   "c1": -16.48192,
    "d": 0.75,
    "flat": "y",
    "g": "m333b",
@@ -71570,11 +71799,11 @@
   {
    "ax": 0,
    "p": [
-    273.1191,
+    273.12495,
     38.96803
    ],
-   "c0": -16.53664,
-   "c1": -16.48993,
+   "c0": -16.54474,
+   "c1": -16.48192,
    "d": 0.75,
    "flat": "y",
    "g": "m333b",
@@ -71583,8 +71812,8 @@
   {
    "ax": 2,
    "p": [
-    -16.6981,
-    273.3691
+    -16.7062,
+    273.37495
    ],
    "c0": 38.71366,
    "c1": 38.78574,
@@ -71596,11 +71825,11 @@
   {
    "ax": 0,
    "p": [
-    273.3691,
+    273.37495,
     38.53137
    ],
-   "c0": -16.53664,
-   "c1": -16.48993,
+   "c0": -16.54474,
+   "c1": -16.48192,
    "d": 0.75,
    "flat": "y",
    "g": "m333b",
@@ -71609,11 +71838,11 @@
   {
    "ax": 0,
    "p": [
-    273.3691,
+    273.37495,
     38.96803
    ],
-   "c0": -16.53664,
-   "c1": -16.48993,
+   "c0": -16.54474,
+   "c1": -16.48192,
    "d": 0.75,
    "flat": "y",
    "g": "m333b",
@@ -71648,8 +71877,8 @@
   {
    "ax": 2,
    "p": [
-    -16.6981,
-    273.1191
+    -16.7062,
+    273.12495
    ],
    "c0": 41.96366,
    "c1": 42.03574,
@@ -71661,11 +71890,11 @@
   {
    "ax": 0,
    "p": [
-    273.1191,
+    273.12495,
     41.78137
    ],
-   "c0": -16.53664,
-   "c1": -16.48993,
+   "c0": -16.54474,
+   "c1": -16.48192,
    "d": 0.75,
    "flat": "y",
    "g": "m334b",
@@ -71674,11 +71903,11 @@
   {
    "ax": 0,
    "p": [
-    273.1191,
+    273.12495,
     42.21803
    ],
-   "c0": -16.53664,
-   "c1": -16.48993,
+   "c0": -16.54474,
+   "c1": -16.48192,
    "d": 0.75,
    "flat": "y",
    "g": "m334b",
@@ -71687,8 +71916,8 @@
   {
    "ax": 2,
    "p": [
-    -16.6981,
-    273.3691
+    -16.7062,
+    273.37495
    ],
    "c0": 41.96366,
    "c1": 42.03574,
@@ -71700,11 +71929,11 @@
   {
    "ax": 0,
    "p": [
-    273.3691,
+    273.37495,
     41.78137
    ],
-   "c0": -16.53664,
-   "c1": -16.48993,
+   "c0": -16.54474,
+   "c1": -16.48192,
    "d": 0.75,
    "flat": "y",
    "g": "m334b",
@@ -71713,11 +71942,11 @@
   {
    "ax": 0,
    "p": [
-    273.3691,
+    273.37495,
     42.21803
    ],
-   "c0": -16.53664,
-   "c1": -16.48993,
+   "c0": -16.54474,
+   "c1": -16.48192,
    "d": 0.75,
    "flat": "y",
    "g": "m334b",
@@ -71835,8 +72064,6 @@
   "2714 a (col, 111B): no connection built",
   "2714 b (col, 111B): no connection built",
   "2616 a (col, 208A): no connection built",
-  "2690 a (beam, 283F): no connection built",
-  "2690 b (beam, 283F): no connection built",
   "2715 b (beam, 287A): no connection built",
   "2716 a (beam, 287A): no connection built",
   "2716 b (beam, 287C): no connection built",
@@ -71911,9 +72138,9 @@
   "2615 a (col, 349A): no connection built",
   "2615 b (col, 283A): no connection built",
   "3 bolts slid along their plates clear of a web, leg or stiffener beside them: 2619 (16WF45) left end, Book 5 support 220A (+0.50\"); 2616 (12WF27) right end, Book 5 support 111A (+1.00\"); 2721 (16WF45) left end, Book 5 support 220A (+0.50\")",
-  "connections: 101B x44, 102B x44, 111A x18, 111B x0, 111C x0, 111D x0, 111H x1, 17.4K x140, 17.7K x4, 170A x0, 208A x0, 220A x2, 220B x0, 222A x0, 222B x0, 235A x0, 235B x0, 26.5K x56, 260C x1, 283A x0, 283B x0, 283C x0, 283F x0, 283I x4, 287A x0, 287B x0, 287C x0, 287D x0, 29.7K x1, 307A x0, 31.9K x1, 310A x0, 329A x0, 334A x0, 334B x0, 338C x0, 348A x0, 348B x0, 349A x0, 353A x2, 353B x0, 353C x0, 353E x0, 353F x0, 353G x0, 364A x0, 364B x0, 370A x0, 370C x0, 436A x0, 445A x0, 450 x0, 47.1K x22, 472A x0, 472B x0, 472C x0, 472D x0, 472E x0, 472F x0, 54.1K x59, 60.0K x1, 70.0K x1, 750A x5, 750B x3, 751A x9, 751B x25, 752A x6, 752B x26, 753 x8, 761B x2; 1824 plates / angle legs, 2293 bolts",
+  "connections: 101B x44, 102B x44, 111A x19, 111B x0, 111C x0, 111D x0, 111H x1, 17.4K x140, 17.7K x4, 170A x0, 208A x0, 220A x2, 220B x0, 222A x0, 222B x0, 235A x0, 235B x0, 26.5K x56, 260C x1, 283A x0, 283B x0, 283C x0, 283F x0, 283I x4, 287A x0, 287B x0, 287C x0, 287D x0, 29.7K x1, 307A x0, 31.9K x1, 310A x0, 329A x0, 334A x0, 334B x0, 338C x0, 348A x0, 348B x0, 349A x0, 353A x2, 353B x0, 353C x0, 353E x0, 353F x0, 353G x0, 357A x1, 364A x0, 364B x0, 370A x0, 370C x0, 436A x0, 445A x0, 450 x0, 47.1K x22, 472A x0, 472B x0, 472C x0, 472D x0, 472E x0, 472F x0, 54.1K x59, 60.0K x1, 70.0K x1, 750A x5, 750B x3, 751A x9, 751B x25, 752A x6, 752B x26, 753 x8, 761B x2; 1832 plates / angle legs, 2302 bolts",
   "1 angle legs cut short clear of another connection's angle on the same web",
-  "v2.5.4: connection details not yet read (ends left without hardware, next round): 349A (15); 283F (12); 111B (11); 283A (10); 329A (8); 445A (8); 472E (8); 472F (8); 348A (6); 353B (6); 287A (6); 220A (5); 338C (4); 334A (4); 364A (4); 334B (4); 364B (4); 283C (4); 450 (4); 111C (4); 348B (3); 222A (3); 370A (3); 222B (3); 111D (3); 208A (3); 287C (3); 287D (3); 287B (3); 170A (2); 307A (2); 310A (2); 436A (2); 472C (2); 472D (2); 353F (1); 353C (1); 353E (1); 353G (1); 283B (1); 472B (1); 472A (1); 220B (1); 235A (1); 370C (1); 235B (1)",
-  "B3 (SA-5 rev 5): 335 members, 162 numbers; Book 5 rows not on SA-5: [2600, 2602, 2603, 2604, 2605, 2606, 2607, 2608, 2612, 2623, 2624, 2625, 2626, 2627, 2628, 2630, 2631, 2632, 2633, 2634, 2635, 2636, 2637, 2638, 2639, 2640, 2643, 2644, 2646, 2647, 2648, 2649, 2650, 2651, 2652, 2653, 2654, 2656, 2657, 2669, 2670, 2671, 2672, 2673, 2674, 2675, 2676, 2677, 2678, 2679, 2680, 2681, 2682, 2686, 2695, 2710, 2755, 2756, 2757, 2758, 2759, 2760, 2761, 2762, 2763, 2764, 2765, 2766, 5344]"
+  "v2.5.4: connection details not yet read (ends left without hardware, next round): 349A (15); 111B (11); 283A (10); 283F (10); 329A (8); 445A (8); 472E (8); 472F (8); 348A (6); 353B (6); 287A (6); 220A (5); 338C (4); 334A (4); 364A (4); 334B (4); 364B (4); 283C (4); 450 (4); 111C (4); 348B (3); 222A (3); 370A (3); 222B (3); 111D (3); 208A (3); 287C (3); 287D (3); 287B (3); 170A (2); 307A (2); 310A (2); 436A (2); 472C (2); 472D (2); 353F (1); 353C (1); 353E (1); 353G (1); 283B (1); 472B (1); 472A (1); 220B (1); 235A (1); 370C (1); 235B (1)",
+  "B3 (SA-5 rev 5): 335 members, 163 numbers; Book 5 rows not on SA-5: [2600, 2602, 2603, 2604, 2605, 2606, 2607, 2608, 2612, 2623, 2624, 2625, 2626, 2627, 2628, 2630, 2631, 2632, 2633, 2634, 2635, 2636, 2637, 2638, 2639, 2640, 2643, 2644, 2646, 2647, 2648, 2649, 2650, 2651, 2652, 2653, 2654, 2656, 2657, 2669, 2670, 2671, 2672, 2673, 2674, 2675, 2676, 2677, 2678, 2679, 2680, 2681, 2682, 2686, 2710, 2755, 2756, 2757, 2758, 2759, 2760, 2761, 2762, 2763, 2764, 2765, 2766, 5344]"
  ]
 }

@@ -30,7 +30,7 @@ def S(ft, inch=0.0): return round(REF_E - (ft + inch / 12), 4)      # a north-so
 
 # ---------------------------------------------------------------- shapes (inches: d, bf, tf, tw), the 1966 Manual (= src/gen/steel.ts SHAPES)
 SH = {
-    '8B13': (8.0, 4.0, 0.254, 0.23), '8B15': (8.12, 4.015, 0.314, 0.245), '8WF20': (8.14, 5.268, 0.378, 0.248),
+    '8B13': (8.0, 4.0, 0.254, 0.23), '8B15': (8.12, 4.015, 0.314, 0.245), '8WF20': (8.14, 5.268, 0.378, 0.248), '8I23.0': (8.0, 4.171, 0.426, 0.441),
     '10WF21': (9.9, 5.75, 0.34, 0.24), '10WF25': (10.08, 5.76, 0.43, 0.252), '10WF45': (10.12, 8.022, 0.618, 0.35),
     '12B19': (12.16, 4.0, 0.35, 0.235), '12B22': (12.31, 4.03, 0.425, 0.26),
     '12WF27': (11.96, 6.5, 0.4, 0.24), '12WF31': (12.09, 6.525, 0.465, 0.265), '12WF36': (12.24, 6.56, 0.54, 0.305),
@@ -267,7 +267,8 @@ m(2711, C('701'), C('702'), Z7, '"108\'-8""', tag='R7a'); m(2712, C('702'), C('7
 m(2713, C('706'), C('707'), Z7, '"108\'-8""', tag='R7c'); m(2714, C('707'), C('708'), Z7, '"108\'-8""', tag='R7d')
 m(2645, C('705'), C('706'), S(108, 4), '"108\'-4""')
 m(2616, C('704'), C('705'), S(107, 3), '"107\'-3"" (704\'s row)')
-m(2690, G(2694), G(2696), S(106, 2.25), '"106\'-2 1/4"" (+4) (SA-5 "12WF50 ... (+4)"; it passes 1" south of 704: framed into 2694 and 2696)', top=UP4, ax=0)
+m(2695, C('703'), C('704'), S(108, 2.25), '"108\'-2 1/4"" (+4): SA-5 writes "2893(+4)" (Book 5\'s 2893 is a 16 x 8 BU; the user, v2.5.5: 2695, the 12WF50 '
+  'from 703 (111A) to 704 (357A)); its string read "106\'-2 1/4"" in v2.5.1 (the scan\'s 6 / 8): 108\'-2 1/4" is the line SA-5 draws across 703\'s south part to 704\'s north edge', top=UP4, ax=0)
 Z8 = S(95, 11.5)                                  # "95'-11 1/2"": 2715 .. 2718 beside the 800 columns
 # (beside the 800 columns, 8" off their faces: framed into the north-south members that run from those columns' faces)
 m(2715, G(2730), G(2725, E(143, 11)), Z8, '"95\'-11 1/2""', tag='R8a'); m(2716, G(2725, E(143, 11)), G(2726, E(117, 9)), Z8, '"95\'-11 1/2""', tag='R8b')
@@ -318,8 +319,8 @@ m(2731, G(2722), G(2667), E(89, 6), '"89\'-6"" (18 x 4 BU)', shape='BU18x4b')
 m(2550, C('906'), C('1006'), E(78, 10), '"78\'-10"" ("79\'-5"" / "78\'-11"" are 906 / 1006\'s centre lines)')
 m(2615, C('907'), C('1007'), (E(58, 5), E(57, 11)), '"58\'-5"" at 907 / "57\'-11"" at 1007 (two strings)')
 # 20-A-2 (Book 20, 7-17-68 .. 11-20-68; SA-5's cloud at 1003): the member over the post, "120'-1"", two 10WF21 (-5) into it
-m(None, G(2666), G('O1003'), E(120, 1), '20-A-2: the member over the 6" post at "120\'-1"" (-5); its size not legible (read as 8WF20: ASSUMED); '
-  '20-AB-16 Det. B (30K) each end', top=REF - 5 * IN, shape='8WF20', ref20='20-A-2', tag='S2post')
+m(None, G(2666), G('O1003'), E(120, 1), '20-A-2: the member over the 6" post at "120\'-1"": 8I23.0 (-5) (the user\'s read of 20-A-2, v2.5.5); '
+  '20-AB-16 Det. B (30K) each end', top=REF - 5 * IN, shape='8I23.0', ref20='20-A-2', tag='S2post')
 m(None, C('1003'), G('S2post'), S(64, 10), '20-A-2: 10WF21 (-5) "64\'-10"", 20-AB-16 Det. A (30K) at 1003, Det. B into the post\'s member', top=REF - 5 * IN, shape='10WF21', ref20='20-A-2')
 m(None, C('1003'), G('S2post'), S(61, 7), '20-A-2: 10WF21 (-5) "61\'-7"", 20-AB-16 Det. A (30K) at 1003, Det. B into the post\'s member', top=REF - 5 * IN, shape='10WF21', ref20='20-A-2')
 
@@ -562,7 +563,7 @@ for d in members:
         o['note445'] = '5-AB2-33 type 445: its end detail (the 10" deep end, 8 x 5/8 / 6 x 3/8 plates) comes with the connections (v2.5.3)'
     if d.get('ref20'): o['ref20'] = d['ref20']
     if d.get('tag') == 'S2post':
-        o['stiff'] = dict(at=round(40.3955, 4), t=0.375 * IN, clip=round(0.69 * IN - sh('8WF20')['tf'] + IN / 16, 4),
+        o['stiff'] = dict(at=round(40.3955, 4), t=0.375 * IN, clip=round(0.875 * IN - sh('8I23.0')['tf'] + IN / 16, 4),
                           src='20-A-2: 3/8" web stiffeners both sides over the post, between the flanges, out to their edges (clipped clear of the fillets)')
     out_m.append(o)
 # Y-Y: the two angles on the tops of 2744 and 2663
@@ -581,7 +582,7 @@ angles = [dict(x=x, side=sd, top=TYP, flat=[z0g - bf1 / 2, z1g + bf2 / 2], down=
 import connections
 KIN = {'16B26': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '12B16.5': 5 / 8, '12B14': 9 / 16, '10B15': 9 / 16, '8B13': 9 / 16, '8B15': 5 / 8,
        '8WF17': 11 / 16, '8WF28': 0.84, '10WF21': 0.69, '10WF25': 0.81, '10WF29': 0.88, '10WF33': 0.94, '12WF27': 0.88, '12WF36': 1.0, '14WF30': 0.88,
-       '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06, '12WF40': 1.0, '10WF45': 1.06, '8WF20': 0.69}      # = src/gen/steel.ts KIN
+       '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06, '12WF40': 1.0, '10WF45': 1.06, '8WF20': 0.69, '8I23.0': 0.875}      # = src/gen/steel.ts KIN
 def axis_(m): return 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1
 # the connection builder sees each member with its Book 5 row (20-A-1 / 20-A-2's: Book 20's 20-AB-16 Det. A / B by their kips: built
 # with the standard connection, v2.5.4); members without a row are left to it

@@ -492,9 +492,9 @@ for z, no in [(-10.0, 5905), (0.0, 5904), (10.0, 5905), (20.0, 5904), (30.0, 590
 # (anchor bolts 3 1/2" each way of the centre, sec. c-c), PL 7 x 3/4 x 0'-7" under the S-2 (El 274) member it carries at its "(-5)",
 # web stiffeners 3/8 both sides in it.  That member's size is not legible on 20-A-2 (the two 10WF21 (-5) frame into it; SA-5 not at
 # hand): its depth taken as 8" (ASSUMED, ASKED); the stiffeners come with B3's framing.
-S2_BOT = 274.0 - 5 * IN - 8.14 * IN       # v2.5.1: the member over the post built 8WF20 (8.14" deep) at (-5) on B3 (the user: best guess)
+S2_BOT = 274.0 - 5 * IN - 8.0 * IN        # v2.5.5: the member over the post is 8I23.0 (-5) (the user's read of 20-A-2), 8" deep
 posts.append(dict(x=-16.5, z=40.3955, pipe='6xs', base='20-A-2', cap=dict(t=0.75 * IN, w=7 * IN, src='20-A-2 Det. A: PL 7 x 3/4 x 0\'-7" welded to the pipe under the S-2 member'),
-                  top=round(S2_BOT - 0.75 * IN, 4), carries=[], src='20-A-2 (Book 20): 6" x-strong pipe post at 120\'-1" / 63\'-2 1/4" (v2.5.1: re-read on 20-A-2, was 63\'-2 1/2") from El 242 to S-2 (El 274); the member over it 8WF20 at (-5) (size not legible on 20-A-2: the user\'s best guess, v2.5)'))
+                  top=round(S2_BOT - 0.75 * IN, 4), carries=[], src='20-A-2 (Book 20): 6" x-strong pipe post at 120\'-1" / 63\'-2 1/4" (v2.5.1: re-read on 20-A-2, was 63\'-2 1/2") from El 242 to S-2 (El 274); the member over it 8I23.0 at (-5) (20-A-2, the user\'s read, v2.5.5)'))
 # v2.4.1: the cap under the beam that sits on each 550A post is the plate its Book 5 detail names (6-AB2-153 503A / 503B, 504A; 6-AB2-155
 # 507), on 552's plan (12" along the beam): 503B PL 5/8, 503A / 504 / 507 PL 1/2 (v2.2 had 552's PL 3/4 under every one)
 def sitting_detail(px, pz):

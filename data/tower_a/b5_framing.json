@@ -6530,9 +6530,9 @@
     "w": 0.5833333333333333,
     "src": "20-A-2 Det. A: PL 7 x 3/4 x 0'-7\" welded to the pipe under the S-2 member"
    },
-   "top": 272.8425,
+   "top": 272.8542,
    "carries": [],
-   "src": "20-A-2 (Book 20): 6\" x-strong pipe post at 120'-1\" / 63'-2 1/4\" (v2.5.1: re-read on 20-A-2, was 63'-2 1/2\") from El 242 to S-2 (El 274); the member over it 8WF20 at (-5) (size not legible on 20-A-2: the user's best guess, v2.5)"
+   "src": "20-A-2 (Book 20): 6\" x-strong pipe post at 120'-1\" / 63'-2 1/4\" (v2.5.1: re-read on 20-A-2, was 63'-2 1/2\") from El 242 to S-2 (El 274); the member over it 8I23.0 at (-5) (20-A-2, the user's read, v2.5.5)"
   }
  ],
  "conn_parts": [
@@ -10994,61 +10994,61 @@
   {
    "lo": [
     -14.71822,
-    254.36287,
+    254.42673,
     25.54566
    ],
    "hi": [
     -14.38488,
-    254.8212,
+    254.88506,
     25.5717
    ],
    "g": "m38a",
-   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5854a:angle"
   },
   {
    "lo": [
     -14.41092,
-    254.36287,
+    254.42673,
     25.28003
    ],
    "hi": [
     -14.38488,
-    254.8212,
+    254.88506,
     25.54566
    ],
    "g": "m38a",
-   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5854a:angle"
   },
   {
    "lo": [
     -14.36572,
-    254.36287,
+    254.42673,
     25.54566
    ],
    "hi": [
     -14.03238,
-    254.8212,
+    254.88506,
     25.5717
    ],
    "g": "m38a",
-   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5854a:angle"
   },
   {
    "lo": [
     -14.36572,
-    254.36287,
+    254.42673,
     25.28003
    ],
    "hi": [
     -14.33967,
-    254.8212,
+    254.88506,
     25.54566
    ],
    "g": "m38a",
-   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5854a:angle"
   },
   {
@@ -11084,61 +11084,61 @@
   {
    "lo": [
     -66.0708,
-    254.41771,
+    254.41535,
     -20.34342
    ],
    "hi": [
     -66.04476,
-    254.87605,
+    254.87368,
     -20.01009
    ],
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5844a:angle"
   },
   {
    "lo": [
     -66.04476,
-    254.41771,
+    254.41535,
     -20.03613
    ],
    "hi": [
     -65.77913,
-    254.87605,
+    254.87368,
     -20.01009
    ],
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5844a:angle"
   },
   {
    "lo": [
     -66.0708,
-    254.41771,
+    254.41535,
     -19.99051
    ],
    "hi": [
     -66.04476,
-    254.87605,
+    254.87368,
     -19.65717
    ],
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5844a:angle"
   },
   {
    "lo": [
     -66.04476,
-    254.41771,
+    254.41535,
     -19.99051
    ],
    "hi": [
     -65.77913,
-    254.87605,
+    254.87368,
     -19.96447
    ],
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5844a:angle"
   },
   {
@@ -11204,61 +11204,61 @@
   {
    "lo": [
     -66.0291,
-    254.41771,
+    254.41535,
     19.65707
    ],
    "hi": [
     -66.00306,
-    254.87605,
+    254.87368,
     19.99041
    ],
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5844a:angle"
   },
   {
    "lo": [
     -66.00306,
-    254.41771,
+    254.41535,
     19.96437
    ],
    "hi": [
     -65.73743,
-    254.87605,
+    254.87368,
     19.99041
    ],
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5844a:angle"
   },
   {
    "lo": [
     -66.0291,
-    254.41771,
+    254.41535,
     20.00999
    ],
    "hi": [
     -66.00306,
-    254.87605,
+    254.87368,
     20.34333
    ],
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5844a:angle"
   },
   {
    "lo": [
     -66.00306,
-    254.41771,
+    254.41535,
     20.00999
    ],
    "hi": [
     -65.73743,
-    254.87605,
+    254.87368,
     20.03603
    ],
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5844a:angle"
   },
   {
@@ -13004,61 +13004,61 @@
   {
    "lo": [
     14.19868,
-    254.36287,
+    254.42673,
     25.54566
    ],
    "hi": [
     14.53202,
-    254.8212,
+    254.88506,
     25.5717
    ],
    "g": "m55a",
-   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5857a:angle"
   },
   {
    "lo": [
     14.50598,
-    254.36287,
+    254.42673,
     25.28003
    ],
    "hi": [
     14.53202,
-    254.8212,
+    254.88506,
     25.54566
    ],
    "g": "m55a",
-   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5857a:angle"
   },
   {
    "lo": [
     14.55118,
-    254.36287,
+    254.42673,
     25.54566
    ],
    "hi": [
     14.88452,
-    254.8212,
+    254.88506,
     25.5717
    ],
    "g": "m55a",
-   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5857a:angle"
   },
   {
    "lo": [
     14.55118,
-    254.36287,
+    254.42673,
     25.28003
    ],
    "hi": [
     14.57723,
-    254.8212,
+    254.88506,
     25.54566
    ],
    "g": "m55a",
-   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5857a:angle"
   },
   {
@@ -13424,121 +13424,121 @@
   {
    "lo": [
     14.50596,
-    254.42878,
+    254.42441,
     11.07338
    ],
    "hi": [
     14.532,
-    254.88711,
+    254.88274,
     11.40672
    ],
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5895b:angle"
   },
   {
    "lo": [
     14.24033,
-    254.42878,
+    254.42441,
     11.38068
    ],
    "hi": [
     14.50596,
-    254.88711,
+    254.88274,
     11.40672
    ],
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5895b:angle"
   },
   {
    "lo": [
     14.50596,
-    254.42878,
+    254.42441,
     11.42588
    ],
    "hi": [
     14.532,
-    254.88711,
+    254.88274,
     11.75922
    ],
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5895b:angle"
   },
   {
    "lo": [
     14.24033,
-    254.42878,
+    254.42441,
     11.42588
    ],
    "hi": [
     14.50596,
-    254.88711,
+    254.88274,
     11.45192
    ],
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5895b:angle"
   },
   {
    "lo": [
     14.5512,
-    254.2365,
+    254.29941,
     11.07051
    ],
    "hi": [
     14.57724,
-    254.94483,
+    255.00774,
     11.40384
    ],
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5896a:angle"
   },
   {
    "lo": [
     14.57724,
-    254.2365,
+    254.29941,
     11.3778
    ],
    "hi": [
     14.84287,
-    254.94483,
+    255.00774,
     11.40384
    ],
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5896a:angle"
   },
   {
    "lo": [
     14.5512,
-    254.2365,
+    254.29941,
     11.42876
    ],
    "hi": [
     14.57724,
-    254.94483,
+    255.00774,
     11.76209
    ],
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5896a:angle"
   },
   {
    "lo": [
     14.57724,
-    254.2365,
+    254.29941,
     11.42876
    ],
    "hi": [
     14.84287,
-    254.94483,
+    255.00774,
     11.4548
    ],
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5896a:angle"
   },
   {
@@ -13889,61 +13889,61 @@
   {
    "lo": [
     38.65637,
-    254.43252,
+    254.50095,
     -25.571
    ],
    "hi": [
     38.9897,
-    254.89085,
+    254.95929,
     -25.54496
    ],
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5862b:angle"
   },
   {
    "lo": [
     38.96366,
-    254.43252,
+    254.50095,
     -25.54496
    ],
    "hi": [
     38.9897,
-    254.89085,
+    254.95929,
     -25.27933
    ],
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5862b:angle"
   },
   {
    "lo": [
     39.0097,
-    254.43252,
+    254.50095,
     -25.571
    ],
    "hi": [
     39.34303,
-    254.89085,
+    254.95929,
     -25.54496
    ],
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5862b:angle"
   },
   {
    "lo": [
     39.0097,
-    254.43252,
+    254.50095,
     -25.54496
    ],
    "hi": [
     39.03574,
-    254.89085,
+    254.95929,
     -25.27933
    ],
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5862b:angle"
   },
   {
@@ -14024,61 +14024,61 @@
   {
    "lo": [
     38.65637,
-    254.43252,
+    254.50095,
     25.54426
    ],
    "hi": [
     38.9897,
-    254.89085,
+    254.95929,
     25.5703
    ],
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5859a:angle"
   },
   {
    "lo": [
     38.96366,
-    254.43252,
+    254.50095,
     25.27863
    ],
    "hi": [
     38.9897,
-    254.89085,
+    254.95929,
     25.54426
    ],
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5859a:angle"
   },
   {
    "lo": [
     39.0097,
-    254.43252,
+    254.50095,
     25.54426
    ],
    "hi": [
     39.34303,
-    254.89085,
+    254.95929,
     25.5703
    ],
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5859a:angle"
   },
   {
    "lo": [
     39.0097,
-    254.43252,
+    254.50095,
     25.27863
    ],
    "hi": [
     39.03574,
-    254.89085,
+    254.95929,
     25.54426
    ],
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5859a:angle"
   },
   {
@@ -14123,7 +14123,7 @@
     -6.5545
    ],
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5849a:angle"
   },
   {
@@ -14138,7 +14138,7 @@
     -6.58054
    ],
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5849a:angle"
   },
   {
@@ -14153,7 +14153,7 @@
     -6.5545
    ],
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5849a:angle"
   },
   {
@@ -14168,67 +14168,67 @@
     -6.58054
    ],
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5849a:angle"
   },
   {
    "lo": [
     31.49008,
-    254.42753,
+    254.50095,
     -25.571
    ],
    "hi": [
     31.82342,
-    254.88587,
+    254.95929,
     -25.54496
    ],
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5849b:angle"
   },
   {
    "lo": [
     31.79737,
-    254.42753,
+    254.50095,
     -25.54496
    ],
    "hi": [
     31.82342,
-    254.88587,
+    254.95929,
     -25.27933
    ],
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5849b:angle"
   },
   {
    "lo": [
     31.84258,
-    254.42753,
+    254.50095,
     -25.571
    ],
    "hi": [
     32.17592,
-    254.88587,
+    254.95929,
     -25.54496
    ],
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5849b:angle"
   },
   {
    "lo": [
     31.84258,
-    254.42753,
+    254.50095,
     -25.54496
    ],
    "hi": [
     31.86862,
-    254.88587,
+    254.95929,
     -25.27933
    ],
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5849b:angle"
   },
   {
@@ -14243,7 +14243,7 @@
     -6.5545
    ],
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5860a:angle"
   },
   {
@@ -14258,7 +14258,7 @@
     -6.58054
    ],
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5860a:angle"
   },
   {
@@ -14273,7 +14273,7 @@
     -6.5545
    ],
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5860a:angle"
   },
   {
@@ -14288,7 +14288,7 @@
     -6.58054
    ],
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5860a:angle"
   },
   {
@@ -14543,7 +14543,7 @@
     -6.50346
    ],
    "g": "m68b",
-   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5878b:angle"
   },
   {
@@ -14558,7 +14558,7 @@
     -6.23783
    ],
    "g": "m68b",
-   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5878b:angle"
   },
   {
@@ -14573,7 +14573,7 @@
     -6.50346
    ],
    "g": "m68b",
-   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5878b:angle"
   },
   {
@@ -14588,67 +14588,67 @@
     -6.23783
    ],
    "g": "m68b",
-   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5878b:angle"
   },
   {
    "lo": [
     31.99008,
-    254.42441,
+    254.50514,
     11.37776
    ],
    "hi": [
     32.32342,
-    254.88274,
+    254.96347,
     11.4038
    ],
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5879a:angle"
   },
   {
    "lo": [
     32.29737,
-    254.42441,
+    254.50514,
     11.11213
    ],
    "hi": [
     32.32342,
-    254.88274,
+    254.96347,
     11.37776
    ],
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5879a:angle"
   },
   {
    "lo": [
     32.34258,
-    254.42441,
+    254.50514,
     11.37776
    ],
    "hi": [
     32.67592,
-    254.88274,
+    254.96347,
     11.4038
    ],
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5879a:angle"
   },
   {
    "lo": [
     32.34258,
-    254.42441,
+    254.50514,
     11.11213
    ],
    "hi": [
     32.36863,
-    254.88274,
+    254.96347,
     11.37776
    ],
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5879a:angle"
   },
   {
@@ -14663,7 +14663,7 @@
     -6.50346
    ],
    "g": "m69b",
-   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5879b:angle"
   },
   {
@@ -14678,7 +14678,7 @@
     -6.23783
    ],
    "g": "m69b",
-   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5879b:angle"
   },
   {
@@ -14693,7 +14693,7 @@
     -6.50346
    ],
    "g": "m69b",
-   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5879b:angle"
   },
   {
@@ -14708,7 +14708,7 @@
     -6.23783
    ],
    "g": "m69b",
-   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5879b:angle"
   },
   {
@@ -14723,7 +14723,7 @@
     25.5703
    ],
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -14738,7 +14738,7 @@
     25.54426
    ],
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -14753,7 +14753,7 @@
     25.5703
    ],
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -14768,7 +14768,7 @@
     25.54426
    ],
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -14783,7 +14783,7 @@
     11.45484
    ],
    "g": "m70b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -14798,7 +14798,7 @@
     11.72047
    ],
    "g": "m70b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -14813,7 +14813,7 @@
     11.45484
    ],
    "g": "m70b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -14828,7 +14828,7 @@
     11.72047
    ],
    "g": "m70b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -14984,61 +14984,61 @@
   {
    "lo": [
     13.65678,
-    254.36287,
+    254.42673,
     -25.5724
    ],
    "hi": [
     13.99012,
-    254.8212,
+    254.88506,
     -25.54636
    ],
    "g": "m72b",
-   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5852b:angle"
   },
   {
    "lo": [
     13.96408,
-    254.36287,
+    254.42673,
     -25.54636
    ],
    "hi": [
     13.99012,
-    254.8212,
+    254.88506,
     -25.28073
    ],
    "g": "m72b",
-   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5852b:angle"
   },
   {
    "lo": [
     14.00928,
-    254.36287,
+    254.42673,
     -25.5724
    ],
    "hi": [
     14.34262,
-    254.8212,
+    254.88506,
     -25.54636
    ],
    "g": "m72b",
-   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5852b:angle"
   },
   {
    "lo": [
     14.00928,
-    254.36287,
+    254.42673,
     -25.54636
    ],
    "hi": [
     14.03533,
-    254.8212,
+    254.88506,
     -25.28073
    ],
    "g": "m72b",
-   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5852b:angle"
   },
   {
@@ -16769,7 +16769,7 @@
     25.61864
    ],
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5836b:angle"
   },
   {
@@ -16784,7 +16784,7 @@
     25.88427
    ],
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5836b:angle"
   },
   {
@@ -16799,7 +16799,7 @@
     25.61864
    ],
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5836b:angle"
   },
   {
@@ -16814,7 +16814,7 @@
     25.88427
    ],
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5836b:angle"
   },
   {
@@ -17009,7 +17009,7 @@
     25.62024
    ],
    "g": "m89b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838b:angle"
   },
   {
@@ -17024,7 +17024,7 @@
     25.88587
    ],
    "g": "m89b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838b:angle"
   },
   {
@@ -17039,7 +17039,7 @@
     25.62024
    ],
    "g": "m89b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838b:angle"
   },
   {
@@ -17054,7 +17054,7 @@
     25.88587
    ],
    "g": "m89b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838b:angle"
   },
   {
@@ -17129,7 +17129,7 @@
     25.62024
    ],
    "g": "m90b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838b:angle"
   },
   {
@@ -17144,7 +17144,7 @@
     25.88587
    ],
    "g": "m90b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838b:angle"
   },
   {
@@ -17159,7 +17159,7 @@
     25.62024
    ],
    "g": "m90b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838b:angle"
   },
   {
@@ -17174,7 +17174,7 @@
     25.88587
    ],
    "g": "m90b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838b:angle"
   },
   {
@@ -17249,7 +17249,7 @@
     25.62174
    ],
    "g": "m91b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -17264,7 +17264,7 @@
     25.88737
    ],
    "g": "m91b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -17279,7 +17279,7 @@
     25.62174
    ],
    "g": "m91b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -17294,7 +17294,7 @@
     25.88737
    ],
    "g": "m91b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -17369,7 +17369,7 @@
     25.62174
    ],
    "g": "m92b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -17384,7 +17384,7 @@
     25.88737
    ],
    "g": "m92b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -17399,7 +17399,7 @@
     25.62174
    ],
    "g": "m92b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -17414,7 +17414,7 @@
     25.88737
    ],
    "g": "m92b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840b:angle"
   },
   {
@@ -18299,7 +18299,7 @@
     -25.5933
    ],
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5836a:angle"
   },
   {
@@ -18314,7 +18314,7 @@
     -25.61934
    ],
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5836a:angle"
   },
   {
@@ -18329,7 +18329,7 @@
     -25.5933
    ],
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5836a:angle"
   },
   {
@@ -18344,7 +18344,7 @@
     -25.61934
    ],
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5836a:angle"
   },
   {
@@ -19553,7 +19553,7 @@
     -25.595
    ],
    "g": "m111a",
-   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838a:angle"
   },
   {
@@ -19568,7 +19568,7 @@
     -25.62104
    ],
    "g": "m111a",
-   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838a:angle"
   },
   {
@@ -19583,7 +19583,7 @@
     -25.595
    ],
    "g": "m111a",
-   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838a:angle"
   },
   {
@@ -19598,7 +19598,7 @@
     -25.62104
    ],
    "g": "m111a",
-   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5838a:angle"
   },
   {
@@ -19673,7 +19673,7 @@
     -25.5964
    ],
    "g": "m112a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -19688,7 +19688,7 @@
     -25.62244
    ],
    "g": "m112a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -19703,7 +19703,7 @@
     -25.5964
    ],
    "g": "m112a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -19718,7 +19718,7 @@
     -25.62244
    ],
    "g": "m112a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -19793,7 +19793,7 @@
     -25.5964
    ],
    "g": "m113a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -19808,7 +19808,7 @@
     -25.62244
    ],
    "g": "m113a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -19823,7 +19823,7 @@
     -25.5964
    ],
    "g": "m113a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -19838,7 +19838,7 @@
     -25.62244
    ],
    "g": "m113a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5840a:angle"
   },
   {
@@ -20798,7 +20798,7 @@
     -25.54806
    ],
    "g": "m125b",
-   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:1939b:angle"
   },
   {
@@ -20813,7 +20813,7 @@
     -25.28243
    ],
    "g": "m125b",
-   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:1939b:angle"
   },
   {
@@ -20828,7 +20828,7 @@
     -25.54806
    ],
    "g": "m125b",
-   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:1939b:angle"
   },
   {
@@ -20843,7 +20843,7 @@
     -25.28243
    ],
    "g": "m125b",
-   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:1939b:angle"
   },
   {
@@ -20858,7 +20858,7 @@
     25.5734
    ],
    "g": "m126a",
-   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:1939a:angle"
   },
   {
@@ -20873,7 +20873,7 @@
     25.54736
    ],
    "g": "m126a",
-   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:1939a:angle"
   },
   {
@@ -20888,7 +20888,7 @@
     25.5734
    ],
    "g": "m126a",
-   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:1939a:angle"
   },
   {
@@ -20903,7 +20903,7 @@
     25.54736
    ],
    "g": "m126a",
-   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:1939a:angle"
   },
   {
@@ -23039,61 +23039,61 @@
   {
    "lo": [
     -66.12244,
-    254.14352,
+    254.29035,
     -20.34825
    ],
    "hi": [
     -66.0964,
-    254.85185,
+    254.99868,
     -20.01492
    ],
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5914b:angle"
   },
   {
    "lo": [
     -66.38807,
-    254.14352,
+    254.29035,
     -20.04096
    ],
    "hi": [
     -66.12244,
-    254.85185,
+    254.99868,
     -20.01492
    ],
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5914b:angle"
   },
   {
    "lo": [
     -66.12244,
-    254.14352,
+    254.29035,
     -19.98508
    ],
    "hi": [
     -66.0964,
-    254.85185,
+    254.99868,
     -19.65175
    ],
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5914b:angle"
   },
   {
    "lo": [
     -66.38807,
-    254.14352,
+    254.29035,
     -19.98508
    ],
    "hi": [
     -66.12244,
-    254.85185,
+    254.99868,
     -19.95904
    ],
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5914b:angle"
   },
   {
@@ -23279,61 +23279,61 @@
   {
    "lo": [
     -66.08074,
-    254.14352,
+    254.29035,
     19.65175
    ],
    "hi": [
     -66.0547,
-    254.85185,
+    254.99868,
     19.98508
    ],
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5914b:angle"
   },
   {
    "lo": [
     -66.34637,
-    254.14352,
+    254.29035,
     19.95904
    ],
    "hi": [
     -66.08074,
-    254.85185,
+    254.99868,
     19.98508
    ],
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5914b:angle"
   },
   {
    "lo": [
     -66.08074,
-    254.14352,
+    254.29035,
     20.01492
    ],
    "hi": [
     -66.0547,
-    254.85185,
+    254.99868,
     20.34825
    ],
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5914b:angle"
   },
   {
    "lo": [
     -66.34637,
-    254.14352,
+    254.29035,
     20.01492
    ],
    "hi": [
     -66.08074,
-    254.85185,
+    254.99868,
     20.04096
    ],
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5914b:angle"
   },
   {
@@ -23621,7 +23621,7 @@
     -90.0099
    ],
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5898a:angle"
   },
   {
@@ -23636,7 +23636,7 @@
     -90.03594
    ],
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5898a:angle"
   },
   {
@@ -23651,7 +23651,7 @@
     -90.0099
    ],
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5898a:angle"
   },
   {
@@ -23666,7 +23666,7 @@
     -90.03594
    ],
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5898a:angle"
   },
   {
@@ -23801,7 +23801,7 @@
     -89.96466
    ],
    "g": "m161b",
-   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5332b:angle"
   },
   {
@@ -23816,7 +23816,7 @@
     -89.69903
    ],
    "g": "m161b",
-   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5332b:angle"
   },
   {
@@ -23831,7 +23831,7 @@
     -89.96466
    ],
    "g": "m161b",
-   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5332b:angle"
   },
   {
@@ -23846,7 +23846,7 @@
     -89.69903
    ],
    "g": "m161b",
-   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
    "tag": "conn:5332b:angle"
   },
   {
@@ -25541,7 +25541,7 @@
     254.53089
    ],
    "c0": -25.54636,
-   "c1": -25.5949,
+   "c1": -25.59495,
    "d": 0.75,
    "flat": "y",
    "g": "m10b",
@@ -25554,7 +25554,7 @@
     254.53089
    ],
    "c0": -25.54636,
-   "c1": -25.5949,
+   "c1": -25.59495,
    "d": 0.75,
    "flat": "y",
    "g": "m10b",
@@ -25580,7 +25580,7 @@
     254.78089
    ],
    "c0": -25.54636,
-   "c1": -25.5949,
+   "c1": -25.59495,
    "d": 0.75,
    "flat": "y",
    "g": "m10b",
@@ -25593,7 +25593,7 @@
     254.78089
    ],
    "c0": -25.54636,
-   "c1": -25.5949,
+   "c1": -25.59495,
    "d": 0.75,
    "flat": "y",
    "g": "m10b",
@@ -25775,7 +25775,7 @@
     254.53089
    ],
    "c0": 25.54566,
-   "c1": 25.5942,
+   "c1": 25.59425,
    "d": 0.75,
    "flat": "y",
    "g": "m12a",
@@ -25788,7 +25788,7 @@
     254.53089
    ],
    "c0": 25.54566,
-   "c1": 25.5942,
+   "c1": 25.59425,
    "d": 0.75,
    "flat": "y",
    "g": "m12a",
@@ -25814,7 +25814,7 @@
     254.78089
    ],
    "c0": 25.54566,
-   "c1": 25.5942,
+   "c1": 25.59425,
    "d": 0.75,
    "flat": "y",
    "g": "m12a",
@@ -25827,7 +25827,7 @@
     254.78089
    ],
    "c0": 25.54566,
-   "c1": 25.5942,
+   "c1": 25.59425,
    "d": 0.75,
    "flat": "y",
    "g": "m12a",
@@ -27049,7 +27049,7 @@
     254.53089
    ],
    "c0": -25.54636,
-   "c1": -25.5949,
+   "c1": -25.59495,
    "d": 0.75,
    "flat": "y",
    "g": "m20b",
@@ -27062,7 +27062,7 @@
     254.53089
    ],
    "c0": -25.54636,
-   "c1": -25.5949,
+   "c1": -25.59495,
    "d": 0.75,
    "flat": "y",
    "g": "m20b",
@@ -27088,7 +27088,7 @@
     254.78089
    ],
    "c0": -25.54636,
-   "c1": -25.5949,
+   "c1": -25.59495,
    "d": 0.75,
    "flat": "y",
    "g": "m20b",
@@ -27101,7 +27101,7 @@
     254.78089
    ],
    "c0": -25.54636,
-   "c1": -25.5949,
+   "c1": -25.59495,
    "d": 0.75,
    "flat": "y",
    "g": "m20b",
@@ -27569,7 +27569,7 @@
     254.52857
    ],
    "c0": -5.12204,
-   "c1": -5.07108,
+   "c1": -5.07104,
    "d": 0.75,
    "flat": "y",
    "g": "m25a",
@@ -27582,7 +27582,7 @@
     254.52857
    ],
    "c0": -5.12204,
-   "c1": -5.07108,
+   "c1": -5.07104,
    "d": 0.75,
    "flat": "y",
    "g": "m25a",
@@ -27608,7 +27608,7 @@
     254.77857
    ],
    "c0": -5.12204,
-   "c1": -5.07108,
+   "c1": -5.07104,
    "d": 0.75,
    "flat": "y",
    "g": "m25a",
@@ -27621,7 +27621,7 @@
     254.77857
    ],
    "c0": -5.12204,
-   "c1": -5.07108,
+   "c1": -5.07104,
    "d": 0.75,
    "flat": "y",
    "g": "m25a",
@@ -27803,7 +27803,7 @@
     254.52857
    ],
    "c0": 5.58014,
-   "c1": 5.52918,
+   "c1": 5.52914,
    "d": 0.75,
    "flat": "y",
    "g": "m26b",
@@ -27816,7 +27816,7 @@
     254.52857
    ],
    "c0": 5.58014,
-   "c1": 5.52918,
+   "c1": 5.52914,
    "d": 0.75,
    "flat": "y",
    "g": "m26b",
@@ -27842,7 +27842,7 @@
     254.77857
    ],
    "c0": 5.58014,
-   "c1": 5.52918,
+   "c1": 5.52914,
    "d": 0.75,
    "flat": "y",
    "g": "m26b",
@@ -27855,7 +27855,7 @@
     254.77857
    ],
    "c0": 5.58014,
-   "c1": 5.52918,
+   "c1": 5.52914,
    "d": 0.75,
    "flat": "y",
    "g": "m26b",
@@ -29103,7 +29103,7 @@
     254.53089
    ],
    "c0": 25.54566,
-   "c1": 25.5942,
+   "c1": 25.59425,
    "d": 0.75,
    "flat": "y",
    "g": "m35a",
@@ -29116,7 +29116,7 @@
     254.53089
    ],
    "c0": 25.54566,
-   "c1": 25.5942,
+   "c1": 25.59425,
    "d": 0.75,
    "flat": "y",
    "g": "m35a",
@@ -29142,7 +29142,7 @@
     254.78089
    ],
    "c0": 25.54566,
-   "c1": 25.5942,
+   "c1": 25.59425,
    "d": 0.75,
    "flat": "y",
    "g": "m35a",
@@ -29155,7 +29155,7 @@
     254.78089
    ],
    "c0": 25.54566,
-   "c1": 25.5942,
+   "c1": 25.59425,
    "d": 0.75,
    "flat": "y",
    "g": "m35a",
@@ -29450,7 +29450,7 @@
   {
    "ax": 0,
    "p": [
-    254.46704,
+    254.53089,
     25.3842
    ],
    "c0": -14.41092,
@@ -29458,12 +29458,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m38a",
-   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.71704,
+    254.78089,
     25.3842
    ],
    "c0": -14.41092,
@@ -29471,7 +29471,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m38a",
-   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5854 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -29529,19 +29529,19 @@
    "ax": 2,
    "p": [
     -65.8833,
-    254.52188
+    254.51951
    ],
    "c0": -20.03613,
    "c1": -19.96447,
    "d": 0.75,
    "flat": "y",
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.52188,
+    254.51951,
     -20.21842
    ],
    "c0": -66.04476,
@@ -29549,12 +29549,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5914 (18WF50) right end, Book 5 support 26.5K"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.52188,
+    254.51951,
     -19.78217
    ],
    "c0": -66.04476,
@@ -29562,25 +29562,25 @@
    "d": 0.75,
    "flat": "y",
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5914 (18WF50) right end, Book 5 support 26.5K"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     -65.8833,
-    254.77188
+    254.76951
    ],
    "c0": -20.03613,
    "c1": -19.96447,
    "d": 0.75,
    "flat": "y",
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.77188,
+    254.76951,
     -20.21842
    ],
    "c0": -66.04476,
@@ -29588,12 +29588,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5914 (18WF50) right end, Book 5 support 26.5K"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.77188,
+    254.76951,
     -19.78217
    ],
    "c0": -66.04476,
@@ -29601,7 +29601,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m39a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5914 (18WF50) right end, Book 5 support 26.5K"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -29623,7 +29623,7 @@
     -20.21842
    ],
    "c0": -46.20264,
-   "c1": -46.15743,
+   "c1": -46.15742,
    "d": 0.75,
    "flat": "y",
    "g": "m39b",
@@ -29636,7 +29636,7 @@
     -19.78217
    ],
    "c0": -46.20264,
-   "c1": -46.15743,
+   "c1": -46.15742,
    "d": 0.75,
    "flat": "y",
    "g": "m39b",
@@ -29662,7 +29662,7 @@
     -20.21842
    ],
    "c0": -46.20264,
-   "c1": -46.15743,
+   "c1": -46.15742,
    "d": 0.75,
    "flat": "y",
    "g": "m39b",
@@ -29675,7 +29675,7 @@
     -19.78217
    ],
    "c0": -46.20264,
-   "c1": -46.15743,
+   "c1": -46.15742,
    "d": 0.75,
    "flat": "y",
    "g": "m39b",
@@ -29685,19 +29685,19 @@
    "ax": 2,
    "p": [
     -65.8416,
-    254.52188
+    254.51951
    ],
    "c0": 19.96437,
    "c1": 20.03603,
    "d": 0.75,
    "flat": "y",
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.52188,
+    254.51951,
     19.78207
    ],
    "c0": -66.00306,
@@ -29705,12 +29705,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5914 (18WF50) right end, Book 5 support 26.5K"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.52188,
+    254.51951,
     20.21833
    ],
    "c0": -66.00306,
@@ -29718,25 +29718,25 @@
    "d": 0.75,
    "flat": "y",
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5914 (18WF50) right end, Book 5 support 26.5K"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     -65.8416,
-    254.77188
+    254.76951
    ],
    "c0": 19.96437,
    "c1": 20.03603,
    "d": 0.75,
    "flat": "y",
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.77188,
+    254.76951,
     19.78207
    ],
    "c0": -66.00306,
@@ -29744,12 +29744,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5914 (18WF50) right end, Book 5 support 26.5K"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.77188,
+    254.76951,
     20.21833
    ],
    "c0": -66.00306,
@@ -29757,7 +29757,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m40a",
-   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5914 (18WF50) right end, Book 5 support 26.5K"
+   "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -29779,7 +29779,7 @@
     19.78207
    ],
    "c0": -46.20264,
-   "c1": -46.15743,
+   "c1": -46.15742,
    "d": 0.75,
    "flat": "y",
    "g": "m40b",
@@ -29792,7 +29792,7 @@
     20.21833
    ],
    "c0": -46.20264,
-   "c1": -46.15743,
+   "c1": -46.15742,
    "d": 0.75,
    "flat": "y",
    "g": "m40b",
@@ -29818,7 +29818,7 @@
     19.78207
    ],
    "c0": -46.20264,
-   "c1": -46.15743,
+   "c1": -46.15742,
    "d": 0.75,
    "flat": "y",
    "g": "m40b",
@@ -29831,7 +29831,7 @@
     20.21833
    ],
    "c0": -46.20264,
-   "c1": -46.15743,
+   "c1": -46.15742,
    "d": 0.75,
    "flat": "y",
    "g": "m40b",
@@ -29857,7 +29857,7 @@
     254.52857
    ],
    "c0": -5.12204,
-   "c1": -5.07108,
+   "c1": -5.07104,
    "d": 0.75,
    "flat": "y",
    "g": "m41a",
@@ -29870,7 +29870,7 @@
     254.52857
    ],
    "c0": -5.12204,
-   "c1": -5.07108,
+   "c1": -5.07104,
    "d": 0.75,
    "flat": "y",
    "g": "m41a",
@@ -29896,7 +29896,7 @@
     254.77857
    ],
    "c0": -5.12204,
-   "c1": -5.07108,
+   "c1": -5.07104,
    "d": 0.75,
    "flat": "y",
    "g": "m41a",
@@ -29909,7 +29909,7 @@
     254.77857
    ],
    "c0": -5.12204,
-   "c1": -5.07108,
+   "c1": -5.07104,
    "d": 0.75,
    "flat": "y",
    "g": "m41a",
@@ -29935,7 +29935,7 @@
     254.53505
    ],
    "c0": -19.96446,
-   "c1": -20.01008,
+   "c1": -20.01009,
    "d": 0.75,
    "flat": "y",
    "g": "m41b",
@@ -29948,7 +29948,7 @@
     254.53505
    ],
    "c0": -19.96446,
-   "c1": -20.01008,
+   "c1": -20.01009,
    "d": 0.75,
    "flat": "y",
    "g": "m41b",
@@ -29974,7 +29974,7 @@
     254.78505
    ],
    "c0": -19.96446,
-   "c1": -20.01008,
+   "c1": -20.01009,
    "d": 0.75,
    "flat": "y",
    "g": "m41b",
@@ -29987,7 +29987,7 @@
     254.78505
    ],
    "c0": -19.96446,
-   "c1": -20.01008,
+   "c1": -20.01009,
    "d": 0.75,
    "flat": "y",
    "g": "m41b",
@@ -30013,7 +30013,7 @@
     254.53505
    ],
    "c0": 19.96436,
-   "c1": 20.00998,
+   "c1": 20.00999,
    "d": 0.75,
    "flat": "y",
    "g": "m42a",
@@ -30026,7 +30026,7 @@
     254.53505
    ],
    "c0": 19.96436,
-   "c1": 20.00998,
+   "c1": 20.00999,
    "d": 0.75,
    "flat": "y",
    "g": "m42a",
@@ -30052,7 +30052,7 @@
     254.78505
    ],
    "c0": 19.96436,
-   "c1": 20.00998,
+   "c1": 20.00999,
    "d": 0.75,
    "flat": "y",
    "g": "m42a",
@@ -30065,7 +30065,7 @@
     254.78505
    ],
    "c0": 19.96436,
-   "c1": 20.00998,
+   "c1": 20.00999,
    "d": 0.75,
    "flat": "y",
    "g": "m42a",
@@ -30091,7 +30091,7 @@
     254.52857
    ],
    "c0": 5.58014,
-   "c1": 5.52918,
+   "c1": 5.52914,
    "d": 0.75,
    "flat": "y",
    "g": "m42b",
@@ -30104,7 +30104,7 @@
     254.52857
    ],
    "c0": 5.58014,
-   "c1": 5.52918,
+   "c1": 5.52914,
    "d": 0.75,
    "flat": "y",
    "g": "m42b",
@@ -30130,7 +30130,7 @@
     254.77857
    ],
    "c0": 5.58014,
-   "c1": 5.52918,
+   "c1": 5.52914,
    "d": 0.75,
    "flat": "y",
    "g": "m42b",
@@ -30143,7 +30143,7 @@
     254.77857
    ],
    "c0": 5.58014,
-   "c1": 5.52918,
+   "c1": 5.52914,
    "d": 0.75,
    "flat": "y",
    "g": "m42b",
@@ -31703,7 +31703,7 @@
     254.5417
    ],
    "c0": -3.70264,
-   "c1": -3.65743,
+   "c1": -3.65742,
    "d": 0.75,
    "flat": "y",
    "g": "m53a",
@@ -31716,7 +31716,7 @@
     254.5417
    ],
    "c0": -3.70264,
-   "c1": -3.65743,
+   "c1": -3.65742,
    "d": 0.75,
    "flat": "y",
    "g": "m53a",
@@ -31742,7 +31742,7 @@
     254.7917
    ],
    "c0": -3.70264,
-   "c1": -3.65743,
+   "c1": -3.65742,
    "d": 0.75,
    "flat": "y",
    "g": "m53a",
@@ -31755,7 +31755,7 @@
     254.7917
    ],
    "c0": -3.70264,
-   "c1": -3.65743,
+   "c1": -3.65742,
    "d": 0.75,
    "flat": "y",
    "g": "m53a",
@@ -31781,7 +31781,7 @@
     254.5417
    ],
    "c0": -25.54806,
-   "c1": -25.59327,
+   "c1": -25.59328,
    "d": 0.75,
    "flat": "y",
    "g": "m53b",
@@ -31794,7 +31794,7 @@
     254.5417
    ],
    "c0": -25.54806,
-   "c1": -25.59327,
+   "c1": -25.59328,
    "d": 0.75,
    "flat": "y",
    "g": "m53b",
@@ -31820,7 +31820,7 @@
     254.7917
    ],
    "c0": -25.54806,
-   "c1": -25.59327,
+   "c1": -25.59328,
    "d": 0.75,
    "flat": "y",
    "g": "m53b",
@@ -31833,7 +31833,7 @@
     254.7917
    ],
    "c0": -25.54806,
-   "c1": -25.59327,
+   "c1": -25.59328,
    "d": 0.75,
    "flat": "y",
    "g": "m53b",
@@ -31842,7 +31842,7 @@
   {
    "ax": 1,
    "p": [
-    -13.16677,
+    -13.22927,
     6.77047
    ],
    "c0": 253.82795,
@@ -31855,7 +31855,7 @@
   {
    "ax": 1,
    "p": [
-    -13.16677,
+    -13.22927,
     7.06213
    ],
    "c0": 253.82795,
@@ -31868,7 +31868,7 @@
   {
    "ax": 1,
    "p": [
-    -12.91677,
+    -12.97927,
     6.77047
    ],
    "c0": 253.82795,
@@ -31881,7 +31881,7 @@
   {
    "ax": 1,
    "p": [
-    -12.91677,
+    -12.97927,
     7.06213
    ],
    "c0": 253.82795,
@@ -31907,7 +31907,7 @@
   {
    "ax": 1,
    "p": [
-    3.49997,
+    3.56247,
     6.77047
    ],
    "c0": 253.82795,
@@ -31920,7 +31920,7 @@
   {
    "ax": 1,
    "p": [
-    3.49997,
+    3.56247,
     7.06213
    ],
    "c0": 253.82795,
@@ -31933,7 +31933,7 @@
   {
    "ax": 1,
    "p": [
-    3.24997,
+    3.31247,
     6.77047
    ],
    "c0": 253.82795,
@@ -31946,7 +31946,7 @@
   {
    "ax": 1,
    "p": [
-    3.24997,
+    3.31247,
     7.06213
    ],
    "c0": 253.82795,
@@ -31959,7 +31959,7 @@
   {
    "ax": 0,
    "p": [
-    254.46704,
+    254.53089,
     25.3842
    ],
    "c0": 14.50598,
@@ -31967,12 +31967,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m55a",
-   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.71704,
+    254.78089,
     25.3842
    ],
    "c0": 14.50598,
@@ -31980,7 +31980,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m55a",
-   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5857 (14B22) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 1,
@@ -32158,7 +32158,7 @@
     254.5417
    ],
    "c0": -3.63136,
-   "c1": -3.67657,
+   "c1": -3.67658,
    "d": 0.75,
    "flat": "y",
    "g": "m56b",
@@ -32171,7 +32171,7 @@
     254.5417
    ],
    "c0": -3.63136,
-   "c1": -3.67657,
+   "c1": -3.67658,
    "d": 0.75,
    "flat": "y",
    "g": "m56b",
@@ -32197,7 +32197,7 @@
     254.7917
    ],
    "c0": -3.63136,
-   "c1": -3.67657,
+   "c1": -3.67658,
    "d": 0.75,
    "flat": "y",
    "g": "m56b",
@@ -32210,7 +32210,7 @@
     254.7917
    ],
    "c0": -3.63136,
-   "c1": -3.67657,
+   "c1": -3.67658,
    "d": 0.75,
    "flat": "y",
    "g": "m56b",
@@ -32392,7 +32392,7 @@
     11.19838
    ],
    "c0": 4.28564,
-   "c1": 4.24043,
+   "c1": 4.24042,
    "d": 0.75,
    "flat": "y",
    "g": "m58a",
@@ -32405,7 +32405,7 @@
     11.63422
    ],
    "c0": 4.28564,
-   "c1": 4.24043,
+   "c1": 4.24042,
    "d": 0.75,
    "flat": "y",
    "g": "m58a",
@@ -32431,7 +32431,7 @@
     11.19838
    ],
    "c0": 4.28564,
-   "c1": 4.24043,
+   "c1": 4.24042,
    "d": 0.75,
    "flat": "y",
    "g": "m58a",
@@ -32444,7 +32444,7 @@
     11.63422
    ],
    "c0": 4.28564,
-   "c1": 4.24043,
+   "c1": 4.24042,
    "d": 0.75,
    "flat": "y",
    "g": "m58a",
@@ -32454,19 +32454,19 @@
    "ax": 2,
    "p": [
     14.3445,
-    254.53294
+    254.52857
    ],
    "c0": 11.38068,
    "c1": 11.45192,
    "d": 0.75,
    "flat": "y",
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.53294,
+    254.52857,
     11.19838
    ],
    "c0": 14.50596,
@@ -32474,12 +32474,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5896 (16WF36) left end, Book 5 support 26.5K"
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.53294,
+    254.52857,
     11.63422
    ],
    "c0": 14.50596,
@@ -32487,25 +32487,25 @@
    "d": 0.75,
    "flat": "y",
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5896 (16WF36) left end, Book 5 support 26.5K"
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     14.3445,
-    254.78294
+    254.77857
    ],
    "c0": 11.38068,
    "c1": 11.45192,
    "d": 0.75,
    "flat": "y",
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.78294,
+    254.77857,
     11.19838
    ],
    "c0": 14.50596,
@@ -32513,12 +32513,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5896 (16WF36) left end, Book 5 support 26.5K"
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.78294,
+    254.77857,
     11.63422
    ],
    "c0": 14.50596,
@@ -32526,72 +32526,124 @@
    "d": 0.75,
    "flat": "y",
    "g": "m58b",
-   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5896 (16WF36) left end, Book 5 support 26.5K"
+   "src": "5895 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     14.7387,
-    254.34067
+    254.40357
    ],
    "c0": 11.3778,
    "c1": 11.4548,
    "d": 0.75,
    "flat": "y",
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.34067,
+    254.3619,
     11.19551
    ],
    "c0": 14.57724,
-   "c1": 14.53203,
+   "c1": 14.53202,
    "d": 0.75,
    "flat": "y",
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid -0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 0,
    "p": [
-    254.34067,
+    254.3619,
     11.63709
    ],
    "c0": 14.57724,
-   "c1": 14.53203,
+   "c1": 14.53202,
    "d": 0.75,
    "flat": "y",
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid -0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 2,
    "p": [
     14.7387,
-    254.59067
+    254.65357
    ],
    "c0": 11.3778,
    "c1": 11.4548,
    "d": 0.75,
    "flat": "y",
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.65357,
+    11.19551
+   ],
+   "c0": 14.57724,
+   "c1": 14.50596,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m59a",
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.65357,
+    11.63709
+   ],
+   "c0": 14.57724,
+   "c1": 14.50596,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m59a",
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     14.7387,
-    254.84067
+    254.90357
    ],
    "c0": 11.3778,
    "c1": 11.4548,
    "d": 0.75,
    "flat": "y",
    "g": "m59a",
-   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.94524,
+    11.19551
+   ],
+   "c0": 14.57724,
+   "c1": 14.53202,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m59a",
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid +0.50\" along its plate clear of what stands beside it (v2.4.1)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.94524,
+    11.63709
+   ],
+   "c0": 14.57724,
+   "c1": 14.53202,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m59a",
+   "src": "5896 (16WF36) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid +0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 2,
@@ -32817,7 +32869,7 @@
   {
    "ax": 1,
    "p": [
-    15.45823,
+    15.3749,
     -6.70867
    ],
    "c0": 253.8042,
@@ -32830,7 +32882,7 @@
   {
    "ax": 1,
    "p": [
-    15.45823,
+    15.3749,
     -6.37533
    ],
    "c0": 253.8042,
@@ -32843,7 +32895,7 @@
   {
    "ax": 1,
    "p": [
-    15.70823,
+    15.6249,
     -6.37533
    ],
    "c0": 253.8042,
@@ -33103,7 +33155,7 @@
   {
    "ax": 0,
    "p": [
-    254.53668,
+    254.60512,
     -25.3835
    ],
    "c0": 38.96366,
@@ -33111,38 +33163,38 @@
    "d": 0.75,
    "flat": "y",
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     38.78137,
-    254.53668
+    254.60512
    ],
    "c0": -25.54496,
    "c1": -25.62244,
    "d": 0.75,
    "flat": "y",
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) left end, Book 5 support 17.4K"
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) left end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
    "p": [
     39.21803,
-    254.53668
+    254.60512
    ],
    "c0": -25.54496,
    "c1": -25.62244,
    "d": 0.75,
    "flat": "y",
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) left end, Book 5 support 17.4K"
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) left end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
    "p": [
-    254.78668,
+    254.85512,
     -25.3835
    ],
    "c0": 38.96366,
@@ -33150,33 +33202,33 @@
    "d": 0.75,
    "flat": "y",
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     38.78137,
-    254.78668
+    254.85512
    ],
    "c0": -25.54496,
    "c1": -25.62244,
    "d": 0.75,
    "flat": "y",
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) left end, Book 5 support 17.4K"
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) left end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
    "p": [
     39.21803,
-    254.78668
+    254.85512
    ],
    "c0": -25.54496,
    "c1": -25.62244,
    "d": 0.75,
    "flat": "y",
    "g": "m62b",
-   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) left end, Book 5 support 17.4K"
+   "src": "5862 (12WF27) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) left end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
@@ -33337,7 +33389,7 @@
   {
    "ax": 0,
    "p": [
-    254.53668,
+    254.60512,
     25.3828
    ],
    "c0": 38.96366,
@@ -33345,38 +33397,38 @@
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     38.78137,
-    254.53668
+    254.60512
    ],
    "c0": 25.54426,
    "c1": 25.62174,
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
    "p": [
     39.21803,
-    254.53668
+    254.60512
    ],
    "c0": 25.54426,
    "c1": 25.62174,
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
    "p": [
-    254.78668,
+    254.85512,
     25.3828
    ],
    "c0": 38.96366,
@@ -33384,33 +33436,33 @@
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     38.78137,
-    254.78668
+    254.85512
    ],
    "c0": 25.54426,
    "c1": 25.62174,
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
    "p": [
     39.21803,
-    254.78668
+    254.85512
    ],
    "c0": 25.54426,
    "c1": 25.62174,
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5859 (12WF27) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
@@ -33462,7 +33514,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -33471,11 +33523,11 @@
     254.52857
    ],
    "c0": -6.58054,
-   "c1": -6.52958,
+   "c1": -6.52954,
    "d": 0.75,
    "flat": "y",
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -33488,7 +33540,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5879 (12B16.5) right end, Book 5 support 26.5K"
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5879 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -33501,7 +33553,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -33510,11 +33562,11 @@
     254.77857
    ],
    "c0": -6.58054,
-   "c1": -6.52958,
+   "c1": -6.52954,
    "d": 0.75,
    "flat": "y",
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -33527,12 +33579,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m65a",
-   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5879 (12B16.5) right end, Book 5 support 26.5K"
+   "src": "5849 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5879 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
    "p": [
-    254.5317,
+    254.60512,
     -25.3835
    ],
    "c0": 31.79737,
@@ -33540,38 +33592,38 @@
    "d": 0.75,
    "flat": "y",
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     31.61508,
-    254.5317
+    254.60512
    ],
    "c0": -25.54496,
    "c1": -25.62244,
    "d": 0.75,
    "flat": "y",
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) left end, Book 5 support 17.4K"
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) left end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
    "p": [
     32.05092,
-    254.5317
+    254.60512
    ],
    "c0": -25.54496,
    "c1": -25.62244,
    "d": 0.75,
    "flat": "y",
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) left end, Book 5 support 17.4K"
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) left end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
    "p": [
-    254.7817,
+    254.85512,
     -25.3835
    ],
    "c0": 31.79737,
@@ -33579,33 +33631,33 @@
    "d": 0.75,
    "flat": "y",
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     31.61508,
-    254.7817
+    254.85512
    ],
    "c0": -25.54496,
    "c1": -25.62244,
    "d": 0.75,
    "flat": "y",
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) left end, Book 5 support 17.4K"
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) left end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
    "p": [
     32.05092,
-    254.7817
+    254.85512
    ],
    "c0": -25.54496,
    "c1": -25.62244,
    "d": 0.75,
    "flat": "y",
    "g": "m65b",
-   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) left end, Book 5 support 17.4K"
+   "src": "5849 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) left end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
@@ -33618,7 +33670,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -33627,11 +33679,11 @@
     254.52857
    ],
    "c0": -6.58054,
-   "c1": -6.52958,
+   "c1": -6.52954,
    "d": 0.75,
    "flat": "y",
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -33644,7 +33696,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5878 (12B16.5) right end, Book 5 support 26.5K (one bolt through both legs, back to back, RULES 114)"
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5878 (12B16.5) right end, Book 5 support 26.5K (one bolt through both legs, back to back, RULES 114)"
   },
   {
    "ax": 0,
@@ -33657,7 +33709,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -33666,11 +33718,11 @@
     254.77857
    ],
    "c0": -6.58054,
-   "c1": -6.52958,
+   "c1": -6.52954,
    "d": 0.75,
    "flat": "y",
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -33683,7 +33735,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m66a",
-   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5878 (12B16.5) right end, Book 5 support 26.5K (one bolt through both legs, back to back, RULES 114)"
+   "src": "5860 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5878 (12B16.5) right end, Book 5 support 26.5K (one bolt through both legs, back to back, RULES 114)"
   },
   {
    "ax": 1,
@@ -33861,7 +33913,7 @@
     254.52857
    ],
    "c0": 11.45484,
-   "c1": 11.40388,
+   "c1": 11.40384,
    "d": 0.75,
    "flat": "y",
    "g": "m67b",
@@ -33874,7 +33926,7 @@
     254.52857
    ],
    "c0": 11.45484,
-   "c1": 11.40388,
+   "c1": 11.40384,
    "d": 0.75,
    "flat": "y",
    "g": "m67b",
@@ -33900,7 +33952,7 @@
     254.77857
    ],
    "c0": 11.45484,
-   "c1": 11.40388,
+   "c1": 11.40384,
    "d": 0.75,
    "flat": "y",
    "g": "m67b",
@@ -33913,7 +33965,7 @@
     254.77857
    ],
    "c0": 11.45484,
-   "c1": 11.40388,
+   "c1": 11.40384,
    "d": 0.75,
    "flat": "y",
    "g": "m67b",
@@ -33939,7 +33991,7 @@
     254.52857
    ],
    "c0": 11.37776,
-   "c1": 11.42872,
+   "c1": 11.42876,
    "d": 0.75,
    "flat": "y",
    "g": "m68a",
@@ -33952,7 +34004,7 @@
     254.52857
    ],
    "c0": 11.37776,
-   "c1": 11.42872,
+   "c1": 11.42876,
    "d": 0.75,
    "flat": "y",
    "g": "m68a",
@@ -33978,7 +34030,7 @@
     254.77857
    ],
    "c0": 11.37776,
-   "c1": 11.42872,
+   "c1": 11.42876,
    "d": 0.75,
    "flat": "y",
    "g": "m68a",
@@ -33991,7 +34043,7 @@
     254.77857
    ],
    "c0": 11.37776,
-   "c1": 11.42872,
+   "c1": 11.42876,
    "d": 0.75,
    "flat": "y",
    "g": "m68a",
@@ -34008,7 +34060,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m68b",
-   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -34017,11 +34069,11 @@
     254.52857
    ],
    "c0": -6.50346,
-   "c1": -6.55442,
+   "c1": -6.55446,
    "d": 0.75,
    "flat": "y",
    "g": "m68b",
-   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -34034,7 +34086,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m68b",
-   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -34043,16 +34095,16 @@
     254.77857
    ],
    "c0": -6.50346,
-   "c1": -6.55442,
+   "c1": -6.55446,
    "d": 0.75,
    "flat": "y",
    "g": "m68b",
-   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5878 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.52857,
+    254.6093,
     11.2163
    ],
    "c0": 32.29737,
@@ -34060,38 +34112,38 @@
    "d": 0.75,
    "flat": "y",
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     32.11508,
-    254.52857
+    254.6093
    ],
    "c0": 11.37776,
    "c1": 11.45484,
    "d": 0.75,
    "flat": "y",
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
    "p": [
     32.55092,
-    254.52857
+    254.6093
    ],
    "c0": 11.37776,
-   "c1": 11.42872,
+   "c1": 11.42876,
    "d": 0.75,
    "flat": "y",
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.77857,
+    254.8593,
     11.2163
    ],
    "c0": 32.29737,
@@ -34099,33 +34151,33 @@
    "d": 0.75,
    "flat": "y",
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     32.11508,
-    254.77857
+    254.8593
    ],
    "c0": 11.37776,
    "c1": 11.45484,
    "d": 0.75,
    "flat": "y",
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
    "p": [
     32.55092,
-    254.77857
+    254.8593
    ],
    "c0": 11.37776,
-   "c1": 11.42872,
+   "c1": 11.42876,
    "d": 0.75,
    "flat": "y",
    "g": "m69a",
-   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5879 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -34138,7 +34190,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m69b",
-   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -34147,11 +34199,11 @@
     254.52857
    ],
    "c0": -6.50346,
-   "c1": -6.55442,
+   "c1": -6.55446,
    "d": 0.75,
    "flat": "y",
    "g": "m69b",
-   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -34164,7 +34216,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m69b",
-   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -34173,11 +34225,11 @@
     254.77857
    ],
    "c0": -6.50346,
-   "c1": -6.55442,
+   "c1": -6.55446,
    "d": 0.75,
    "flat": "y",
    "g": "m69b",
-   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5879 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -34190,7 +34242,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -34203,7 +34255,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
@@ -34216,7 +34268,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
@@ -34229,7 +34281,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -34242,7 +34294,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
@@ -34255,7 +34307,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m70a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5840 (10B15) right end, Book 5 support 17.4K"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5840 (10B15) right end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
@@ -34268,7 +34320,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m70b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -34277,11 +34329,11 @@
     254.6093
    ],
    "c0": 11.45484,
-   "c1": 11.40388,
+   "c1": 11.40384,
    "d": 0.75,
    "flat": "y",
    "g": "m70b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -34294,7 +34346,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m70b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -34303,11 +34355,11 @@
     254.8593
    ],
    "c0": 11.45484,
-   "c1": 11.40388,
+   "c1": 11.40384,
    "d": 0.75,
    "flat": "y",
    "g": "m70b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -34507,7 +34559,7 @@
   {
    "ax": 0,
    "p": [
-    254.46704,
+    254.53089,
     -25.3849
    ],
    "c0": 13.96408,
@@ -34515,12 +34567,12 @@
    "d": 0.75,
    "flat": "y",
    "g": "m72b",
-   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.71704,
+    254.78089,
     -25.3849
    ],
    "c0": 13.96408,
@@ -34528,7 +34580,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m72b",
-   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5852 (14B22) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 1,
@@ -34823,7 +34875,7 @@
     253.69264
    ],
    "c0": 17.63156,
-   "c1": 17.57093,
+   "c1": 17.57092,
    "d": 0.875,
    "flat": "y",
    "g": "m75b",
@@ -34836,7 +34888,7 @@
     253.94264
    ],
    "c0": 17.63156,
-   "c1": 17.57093,
+   "c1": 17.57092,
    "d": 0.875,
    "flat": "y",
    "g": "m75b",
@@ -34846,7 +34898,7 @@
    "ax": 1,
    "p": [
     65.93757,
-    38.16667
+    38.25
    ],
    "c0": 249.43253,
    "c1": 249.53362,
@@ -34859,7 +34911,7 @@
    "ax": 1,
    "p": [
     66.22923,
-    38.16667
+    38.25
    ],
    "c0": 249.43253,
    "c1": 249.53362,
@@ -34872,7 +34924,7 @@
    "ax": 1,
    "p": [
     65.93757,
-    37.91667
+    38.0
    ],
    "c0": 249.43253,
    "c1": 249.53362,
@@ -34885,7 +34937,7 @@
    "ax": 1,
    "p": [
     66.22923,
-    37.91667
+    38.0
    ],
    "c0": 249.43253,
    "c1": 249.53362,
@@ -35083,7 +35135,7 @@
     253.69264
    ],
    "c0": -17.13226,
-   "c1": -17.07163,
+   "c1": -17.07162,
    "d": 0.875,
    "flat": "y",
    "g": "m78a",
@@ -35096,7 +35148,7 @@
     253.94264
    ],
    "c0": -17.13226,
-   "c1": -17.07163,
+   "c1": -17.07162,
    "d": 0.875,
    "flat": "y",
    "g": "m78a",
@@ -36080,7 +36132,7 @@
   {
    "ax": 1,
    "p": [
-    -64.62507,
+    -64.68757,
     38.23925
    ],
    "c0": 254.13545,
@@ -36093,7 +36145,7 @@
   {
    "ax": 1,
    "p": [
-    -64.62507,
+    -64.68757,
     38.42675
    ],
    "c0": 254.13545,
@@ -36106,7 +36158,7 @@
   {
    "ax": 1,
    "p": [
-    -64.37507,
+    -64.43757,
     38.23925
    ],
    "c0": 254.13545,
@@ -36119,7 +36171,7 @@
   {
    "ax": 1,
    "p": [
-    -64.37507,
+    -64.43757,
     38.42675
    ],
    "c0": 254.13545,
@@ -36132,7 +36184,7 @@
   {
    "ax": 1,
    "p": [
-    -46.79173,
+    -46.72923,
     38.23925
    ],
    "c0": 254.13545,
@@ -36145,7 +36197,7 @@
   {
    "ax": 1,
    "p": [
-    -46.79173,
+    -46.72923,
     38.42675
    ],
    "c0": 254.13545,
@@ -36158,7 +36210,7 @@
   {
    "ax": 1,
    "p": [
-    -47.04173,
+    -46.97923,
     38.23925
    ],
    "c0": 254.13545,
@@ -36171,7 +36223,7 @@
   {
    "ax": 1,
    "p": [
-    -47.04173,
+    -46.97923,
     38.42675
    ],
    "c0": 254.13545,
@@ -36201,7 +36253,7 @@
     254.5417
    ],
    "c0": 38.29736,
-   "c1": 38.34257,
+   "c1": 38.34258,
    "d": 0.75,
    "flat": "y",
    "g": "m87a",
@@ -36214,7 +36266,7 @@
     254.5417
    ],
    "c0": 38.29736,
-   "c1": 38.34257,
+   "c1": 38.34258,
    "d": 0.75,
    "flat": "y",
    "g": "m87a",
@@ -36240,7 +36292,7 @@
     254.7917
    ],
    "c0": 38.29736,
-   "c1": 38.34257,
+   "c1": 38.34258,
    "d": 0.75,
    "flat": "y",
    "g": "m87a",
@@ -36253,7 +36305,7 @@
     254.7917
    ],
    "c0": 38.29736,
-   "c1": 38.34257,
+   "c1": 38.34258,
    "d": 0.75,
    "flat": "y",
    "g": "m87a",
@@ -36270,7 +36322,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -36283,7 +36335,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) left end, Book 5 support 26.5K"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 1939 (12B16.5) left end, Book 5 support 26.5K"
   },
   {
    "ax": 2,
@@ -36296,7 +36348,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) left end, Book 5 support 26.5K"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 1939 (12B16.5) left end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -36309,7 +36361,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -36322,7 +36374,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) left end, Book 5 support 26.5K"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 1939 (12B16.5) left end, Book 5 support 26.5K"
   },
   {
    "ax": 2,
@@ -36335,7 +36387,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m87b",
-   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) left end, Book 5 support 26.5K"
+   "src": "5836 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 1939 (12B16.5) left end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -36530,7 +36582,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m89b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -36543,7 +36595,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m89b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -36582,7 +36634,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m90b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -36595,7 +36647,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m90b",
-   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5838 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -36686,7 +36738,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m91b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -36699,7 +36751,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m91b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -36790,7 +36842,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m92b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -36803,7 +36855,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m92b",
-   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -37033,7 +37085,7 @@
     253.63628
    ],
    "c0": 25.62114,
-   "c1": 25.57093,
+   "c1": 25.57092,
    "d": 0.75,
    "flat": "y",
    "g": "m94b",
@@ -37046,7 +37098,7 @@
     253.63628
    ],
    "c0": 25.62114,
-   "c1": 25.57093,
+   "c1": 25.57092,
    "d": 0.75,
    "flat": "y",
    "g": "m94b",
@@ -37072,7 +37124,7 @@
     253.88628
    ],
    "c0": 25.62114,
-   "c1": 25.57093,
+   "c1": 25.57092,
    "d": 0.75,
    "flat": "y",
    "g": "m94b",
@@ -37085,7 +37137,7 @@
     253.88628
    ],
    "c0": 25.62114,
-   "c1": 25.57093,
+   "c1": 25.57092,
    "d": 0.75,
    "flat": "y",
    "g": "m94b",
@@ -37254,7 +37306,7 @@
     249.70837
    ],
    "c0": 27.42076,
-   "c1": 27.36513,
+   "c1": 27.36512,
    "d": 0.875,
    "flat": "y",
    "g": "m96b",
@@ -37267,7 +37319,7 @@
     249.95837
    ],
    "c0": 27.42076,
-   "c1": 27.36513,
+   "c1": 27.36512,
    "d": 0.875,
    "flat": "y",
    "g": "m96b",
@@ -37293,7 +37345,7 @@
     249.70837
    ],
    "c0": 39.96446,
-   "c1": 40.00967,
+   "c1": 40.00968,
    "d": 0.75,
    "flat": "y",
    "g": "m97a",
@@ -37306,7 +37358,7 @@
     249.70837
    ],
    "c0": 39.96446,
-   "c1": 40.00967,
+   "c1": 40.00968,
    "d": 0.75,
    "flat": "y",
    "g": "m97a",
@@ -37332,7 +37384,7 @@
     249.95837
    ],
    "c0": 39.96446,
-   "c1": 40.00967,
+   "c1": 40.00968,
    "d": 0.75,
    "flat": "y",
    "g": "m97a",
@@ -37345,7 +37397,7 @@
     249.95837
    ],
    "c0": 39.96446,
-   "c1": 40.00967,
+   "c1": 40.00968,
    "d": 0.75,
    "flat": "y",
    "g": "m97a",
@@ -37371,7 +37423,7 @@
     249.70837
    ],
    "c0": 27.41034,
-   "c1": 27.36513,
+   "c1": 27.36512,
    "d": 0.75,
    "flat": "y",
    "g": "m97b",
@@ -37384,7 +37436,7 @@
     249.70837
    ],
    "c0": 27.41034,
-   "c1": 27.36513,
+   "c1": 27.36512,
    "d": 0.75,
    "flat": "y",
    "g": "m97b",
@@ -37410,7 +37462,7 @@
     249.95837
    ],
    "c0": 27.41034,
-   "c1": 27.36513,
+   "c1": 27.36512,
    "d": 0.75,
    "flat": "y",
    "g": "m97b",
@@ -37423,7 +37475,7 @@
     249.95837
    ],
    "c0": 27.41034,
-   "c1": 27.36513,
+   "c1": 27.36512,
    "d": 0.75,
    "flat": "y",
    "g": "m97b",
@@ -37562,7 +37614,7 @@
   {
    "ax": 1,
    "p": [
-    -64.62507,
+    -64.68757,
     -38.42745
    ],
    "c0": 254.13545,
@@ -37575,7 +37627,7 @@
   {
    "ax": 1,
    "p": [
-    -64.62507,
+    -64.68757,
     -38.23995
    ],
    "c0": 254.13545,
@@ -37588,7 +37640,7 @@
   {
    "ax": 1,
    "p": [
-    -64.37507,
+    -64.43757,
     -38.42745
    ],
    "c0": 254.13545,
@@ -37601,7 +37653,7 @@
   {
    "ax": 1,
    "p": [
-    -64.37507,
+    -64.43757,
     -38.23995
    ],
    "c0": 254.13545,
@@ -37614,7 +37666,7 @@
   {
    "ax": 1,
    "p": [
-    -46.79173,
+    -46.72923,
     -38.42745
    ],
    "c0": 254.13545,
@@ -37627,7 +37679,7 @@
   {
    "ax": 1,
    "p": [
-    -46.79173,
+    -46.72923,
     -38.23995
    ],
    "c0": 254.13545,
@@ -37640,7 +37692,7 @@
   {
    "ax": 1,
    "p": [
-    -47.04173,
+    -46.97923,
     -38.42745
    ],
    "c0": 254.13545,
@@ -37653,7 +37705,7 @@
   {
    "ax": 1,
    "p": [
-    -47.04173,
+    -46.97923,
     -38.23995
    ],
    "c0": 254.13545,
@@ -37804,7 +37856,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -37817,7 +37869,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) right end, Book 5 support 26.5K"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 1939 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 2,
@@ -37830,7 +37882,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) right end, Book 5 support 26.5K"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 1939 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -37843,7 +37895,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -37856,7 +37908,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) right end, Book 5 support 26.5K"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 1939 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 2,
@@ -37869,7 +37921,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m101a",
-   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 1939 (12B16.5) right end, Book 5 support 26.5K"
+   "src": "5836 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 1939 (12B16.5) right end, Book 5 support 26.5K"
   },
   {
    "ax": 0,
@@ -37891,7 +37943,7 @@
     254.5417
    ],
    "c0": -38.29806,
-   "c1": -38.34327,
+   "c1": -38.34328,
    "d": 0.75,
    "flat": "y",
    "g": "m101b",
@@ -37904,7 +37956,7 @@
     254.5417
    ],
    "c0": -38.29806,
-   "c1": -38.34327,
+   "c1": -38.34328,
    "d": 0.75,
    "flat": "y",
    "g": "m101b",
@@ -37930,7 +37982,7 @@
     254.7917
    ],
    "c0": -38.29806,
-   "c1": -38.34327,
+   "c1": -38.34328,
    "d": 0.75,
    "flat": "y",
    "g": "m101b",
@@ -37943,7 +37995,7 @@
     254.7917
    ],
    "c0": -38.29806,
-   "c1": -38.34327,
+   "c1": -38.34328,
    "d": 0.75,
    "flat": "y",
    "g": "m101b",
@@ -38892,7 +38944,7 @@
     254.53089
    ],
    "c0": -25.62104,
-   "c1": -25.5725,
+   "c1": -25.57245,
    "d": 0.75,
    "flat": "y",
    "g": "m109a",
@@ -38905,7 +38957,7 @@
     254.53089
    ],
    "c0": -25.62104,
-   "c1": -25.5725,
+   "c1": -25.57245,
    "d": 0.75,
    "flat": "y",
    "g": "m109a",
@@ -38931,7 +38983,7 @@
     254.78089
    ],
    "c0": -25.62104,
-   "c1": -25.5725,
+   "c1": -25.57245,
    "d": 0.75,
    "flat": "y",
    "g": "m109a",
@@ -38944,7 +38996,7 @@
     254.78089
    ],
    "c0": -25.62104,
-   "c1": -25.5725,
+   "c1": -25.57245,
    "d": 0.75,
    "flat": "y",
    "g": "m109a",
@@ -39091,7 +39143,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m111a",
-   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -39104,7 +39156,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m111a",
-   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5838 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -39143,7 +39195,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m112a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -39156,7 +39208,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m112a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -39247,7 +39299,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m113a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -39260,7 +39312,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m113a",
-   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5840 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -39360,7 +39412,7 @@
     253.63628
    ],
    "c0": -25.62184,
-   "c1": -25.57163,
+   "c1": -25.57162,
    "d": 0.75,
    "flat": "y",
    "g": "m114a",
@@ -39373,7 +39425,7 @@
     253.63628
    ],
    "c0": -25.62184,
-   "c1": -25.57163,
+   "c1": -25.57162,
    "d": 0.75,
    "flat": "y",
    "g": "m114a",
@@ -39399,7 +39451,7 @@
     253.88628
    ],
    "c0": -25.62184,
-   "c1": -25.57163,
+   "c1": -25.57162,
    "d": 0.75,
    "flat": "y",
    "g": "m114a",
@@ -39412,7 +39464,7 @@
     253.88628
    ],
    "c0": -25.62184,
-   "c1": -25.57163,
+   "c1": -25.57162,
    "d": 0.75,
    "flat": "y",
    "g": "m114a",
@@ -40192,7 +40244,7 @@
     252.1964
    ],
    "c0": -93.78614,
-   "c1": -93.74052,
+   "c1": -93.74051,
    "d": 0.75,
    "flat": "y",
    "g": "m121a",
@@ -40205,7 +40257,7 @@
     252.1964
    ],
    "c0": -93.78614,
-   "c1": -93.74052,
+   "c1": -93.74051,
    "d": 0.75,
    "flat": "y",
    "g": "m121a",
@@ -40231,7 +40283,7 @@
     252.4464
    ],
    "c0": -93.78614,
-   "c1": -93.74052,
+   "c1": -93.74051,
    "d": 0.75,
    "flat": "y",
    "g": "m121a",
@@ -40244,7 +40296,7 @@
     252.4464
    ],
    "c0": -93.78614,
-   "c1": -93.74052,
+   "c1": -93.74051,
    "d": 0.75,
    "flat": "y",
    "g": "m121a",
@@ -40686,7 +40738,7 @@
     254.53505
    ],
    "c0": -20.03614,
-   "c1": -19.99052,
+   "c1": -19.99051,
    "d": 0.75,
    "flat": "y",
    "g": "m125a",
@@ -40699,7 +40751,7 @@
     254.53505
    ],
    "c0": -20.03614,
-   "c1": -19.99052,
+   "c1": -19.99051,
    "d": 0.75,
    "flat": "y",
    "g": "m125a",
@@ -40725,7 +40777,7 @@
     254.78505
    ],
    "c0": -20.03614,
-   "c1": -19.99052,
+   "c1": -19.99051,
    "d": 0.75,
    "flat": "y",
    "g": "m125a",
@@ -40738,7 +40790,7 @@
     254.78505
    ],
    "c0": -20.03614,
-   "c1": -19.99052,
+   "c1": -19.99051,
    "d": 0.75,
    "flat": "y",
    "g": "m125a",
@@ -40755,7 +40807,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m125b",
-   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -40768,7 +40820,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m125b",
-   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -40781,7 +40833,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m126a",
-   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -40794,7 +40846,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m126a",
-   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "1939 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -40816,7 +40868,7 @@
     254.53505
    ],
    "c0": 20.03604,
-   "c1": 19.99042,
+   "c1": 19.99041,
    "d": 0.75,
    "flat": "y",
    "g": "m126b",
@@ -40829,7 +40881,7 @@
     254.53505
    ],
    "c0": 20.03604,
-   "c1": 19.99042,
+   "c1": 19.99041,
    "d": 0.75,
    "flat": "y",
    "g": "m126b",
@@ -40855,7 +40907,7 @@
     254.78505
    ],
    "c0": 20.03604,
-   "c1": 19.99042,
+   "c1": 19.99041,
    "d": 0.75,
    "flat": "y",
    "g": "m126b",
@@ -40868,7 +40920,7 @@
     254.78505
    ],
    "c0": 20.03604,
-   "c1": 19.99042,
+   "c1": 19.99041,
    "d": 0.75,
    "flat": "y",
    "g": "m126b",
@@ -42893,7 +42945,7 @@
    "ax": 1,
    "p": [
     -91.22953,
-    -102.25067
+    -102.35483
    ],
    "c0": 249.4717,
    "c1": 249.54545,
@@ -42906,7 +42958,7 @@
    "ax": 1,
    "p": [
     -90.93787,
-    -102.25067
+    -102.35483
    ],
    "c0": 249.4717,
    "c1": 249.54545,
@@ -42919,7 +42971,7 @@
    "ax": 1,
    "p": [
     -91.22953,
-    -102.00067
+    -102.10483
    ],
    "c0": 249.4717,
    "c1": 249.54545,
@@ -42932,7 +42984,7 @@
    "ax": 1,
    "p": [
     -90.93787,
-    -102.00067
+    -102.10483
    ],
    "c0": 249.4717,
    "c1": 249.54545,
@@ -43530,66 +43582,118 @@
    "ax": 2,
    "p": [
     -66.2839,
-    254.24768
+    254.39451
    ],
    "c0": -20.04096,
    "c1": -19.95904,
    "d": 0.75,
    "flat": "y",
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.24768,
+    254.35284,
     -20.22325
    ],
    "c0": -66.12244,
-   "c1": -66.07082,
+   "c1": -66.07081,
    "d": 0.75,
    "flat": "y",
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid -0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 0,
    "p": [
-    254.24768,
+    254.35284,
     -19.77675
    ],
    "c0": -66.12244,
-   "c1": -66.07082,
+   "c1": -66.07081,
    "d": 0.75,
    "flat": "y",
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid -0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 2,
    "p": [
     -66.2839,
-    254.49768
+    254.64451
    ],
    "c0": -20.04096,
    "c1": -19.95904,
    "d": 0.75,
    "flat": "y",
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.64451,
+    -20.22325
+   ],
+   "c0": -66.12244,
+   "c1": -66.04476,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m153b",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.64451,
+    -19.77675
+   ],
+   "c0": -66.12244,
+   "c1": -66.04476,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m153b",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     -66.2839,
-    254.74768
+    254.89451
    ],
    "c0": -20.04096,
    "c1": -19.95904,
    "d": 0.75,
    "flat": "y",
    "g": "m153b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.93618,
+    -20.22325
+   ],
+   "c0": -66.12244,
+   "c1": -66.07081,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m153b",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid +0.50\" along its plate clear of what stands beside it (v2.4.1)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.93618,
+    -19.77675
+   ],
+   "c0": -66.12244,
+   "c1": -66.07081,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m153b",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid +0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 1,
@@ -43637,7 +43741,7 @@
     -10.22325
    ],
    "c0": -66.12244,
-   "c1": -66.07082,
+   "c1": -66.07081,
    "d": 0.75,
    "flat": "y",
    "g": "m154b",
@@ -43650,7 +43754,7 @@
     -9.77675
    ],
    "c0": -66.12244,
-   "c1": -66.07082,
+   "c1": -66.07081,
    "d": 0.75,
    "flat": "y",
    "g": "m154b",
@@ -43676,7 +43780,7 @@
     -10.22325
    ],
    "c0": -66.12244,
-   "c1": -66.07082,
+   "c1": -66.07081,
    "d": 0.75,
    "flat": "y",
    "g": "m154b",
@@ -43689,7 +43793,7 @@
     -9.77675
    ],
    "c0": -66.12244,
-   "c1": -66.07082,
+   "c1": -66.07081,
    "d": 0.75,
    "flat": "y",
    "g": "m154b",
@@ -43715,7 +43819,7 @@
     -10.22325
    ],
    "c0": -66.12244,
-   "c1": -66.07082,
+   "c1": -66.07081,
    "d": 0.75,
    "flat": "y",
    "g": "m154b",
@@ -43728,7 +43832,7 @@
     -9.77675
    ],
    "c0": -66.12244,
-   "c1": -66.07082,
+   "c1": -66.07081,
    "d": 0.75,
    "flat": "y",
    "g": "m154b",
@@ -43780,7 +43884,7 @@
     -0.22325
    ],
    "c0": -66.07924,
-   "c1": -66.0307,
+   "c1": -66.03065,
    "d": 0.75,
    "flat": "y",
    "g": "m155b",
@@ -43793,7 +43897,7 @@
     0.22325
    ],
    "c0": -66.07924,
-   "c1": -66.0307,
+   "c1": -66.03065,
    "d": 0.75,
    "flat": "y",
    "g": "m155b",
@@ -43819,7 +43923,7 @@
     -0.22325
    ],
    "c0": -66.07924,
-   "c1": -66.0307,
+   "c1": -66.03065,
    "d": 0.75,
    "flat": "y",
    "g": "m155b",
@@ -43832,7 +43936,7 @@
     0.22325
    ],
    "c0": -66.07924,
-   "c1": -66.0307,
+   "c1": -66.03065,
    "d": 0.75,
    "flat": "y",
    "g": "m155b",
@@ -43858,7 +43962,7 @@
     -0.22325
    ],
    "c0": -66.07924,
-   "c1": -66.0307,
+   "c1": -66.03065,
    "d": 0.75,
    "flat": "y",
    "g": "m155b",
@@ -43871,7 +43975,7 @@
     0.22325
    ],
    "c0": -66.07924,
-   "c1": -66.0307,
+   "c1": -66.03065,
    "d": 0.75,
    "flat": "y",
    "g": "m155b",
@@ -43923,7 +44027,7 @@
     9.77675
    ],
    "c0": -66.08074,
-   "c1": -66.02912,
+   "c1": -66.02911,
    "d": 0.75,
    "flat": "y",
    "g": "m156b",
@@ -43936,7 +44040,7 @@
     10.22325
    ],
    "c0": -66.08074,
-   "c1": -66.02912,
+   "c1": -66.02911,
    "d": 0.75,
    "flat": "y",
    "g": "m156b",
@@ -43962,7 +44066,7 @@
     9.77675
    ],
    "c0": -66.08074,
-   "c1": -66.02912,
+   "c1": -66.02911,
    "d": 0.75,
    "flat": "y",
    "g": "m156b",
@@ -43975,7 +44079,7 @@
     10.22325
    ],
    "c0": -66.08074,
-   "c1": -66.02912,
+   "c1": -66.02911,
    "d": 0.75,
    "flat": "y",
    "g": "m156b",
@@ -44001,7 +44105,7 @@
     9.77675
    ],
    "c0": -66.08074,
-   "c1": -66.02912,
+   "c1": -66.02911,
    "d": 0.75,
    "flat": "y",
    "g": "m156b",
@@ -44014,7 +44118,7 @@
     10.22325
    ],
    "c0": -66.08074,
-   "c1": -66.02912,
+   "c1": -66.02911,
    "d": 0.75,
    "flat": "y",
    "g": "m156b",
@@ -44050,66 +44154,118 @@
    "ax": 2,
    "p": [
     -66.2422,
-    254.24768
+    254.39451
    ],
    "c0": 19.95904,
    "c1": 20.04096,
    "d": 0.75,
    "flat": "y",
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
    "p": [
-    254.24768,
+    254.35284,
     19.77675
    ],
    "c0": -66.08074,
-   "c1": -66.02912,
+   "c1": -66.02911,
    "d": 0.75,
    "flat": "y",
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid -0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 0,
    "p": [
-    254.24768,
+    254.35284,
     20.22325
    ],
    "c0": -66.08074,
-   "c1": -66.02912,
+   "c1": -66.02911,
    "d": 0.75,
    "flat": "y",
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid -0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 2,
    "p": [
     -66.2422,
-    254.49768
+    254.64451
    ],
    "c0": 19.95904,
    "c1": 20.04096,
    "d": 0.75,
    "flat": "y",
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.64451,
+    19.77675
+   ],
+   "c0": -66.08074,
+   "c1": -66.00306,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m157b",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.64451,
+    20.22325
+   ],
+   "c0": -66.08074,
+   "c1": -66.00306,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m157b",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
    "p": [
     -66.2422,
-    254.74768
+    254.89451
    ],
    "c0": 19.95904,
    "c1": 20.04096,
    "d": 0.75,
    "flat": "y",
    "g": "m157b",
-   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.93618,
+    19.77675
+   ],
+   "c0": -66.08074,
+   "c1": -66.02911,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m157b",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid +0.50\" along its plate clear of what stands beside it (v2.4.1)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    254.93618,
+    20.22325
+   ],
+   "c0": -66.08074,
+   "c1": -66.02911,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m157b",
+   "src": "5914 (18WF50) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web); slid +0.50\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
    "ax": 2,
@@ -44131,7 +44287,7 @@
     -42.63975
    ],
    "c0": -91.04636,
-   "c1": -91.0949,
+   "c1": -91.09495,
    "d": 0.75,
    "flat": "y",
    "g": "m158a",
@@ -44144,7 +44300,7 @@
     -42.19425
    ],
    "c0": -91.04636,
-   "c1": -91.0949,
+   "c1": -91.09495,
    "d": 0.75,
    "flat": "y",
    "g": "m158a",
@@ -44170,7 +44326,7 @@
     -42.63975
    ],
    "c0": -91.04636,
-   "c1": -91.0949,
+   "c1": -91.09495,
    "d": 0.75,
    "flat": "y",
    "g": "m158a",
@@ -44183,7 +44339,7 @@
     -42.19425
    ],
    "c0": -91.04636,
-   "c1": -91.0949,
+   "c1": -91.09495,
    "d": 0.75,
    "flat": "y",
    "g": "m158a",
@@ -44447,7 +44603,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -44460,7 +44616,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5332 (8B13) right end, Book 5 support 17.4K"
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5332 (8B13) right end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
@@ -44473,7 +44629,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5332 (8B13) right end, Book 5 support 17.4K"
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5332 (8B13) right end, Book 5 support 17.4K"
   },
   {
    "ax": 0,
@@ -44486,7 +44642,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -44499,7 +44655,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5332 (8B13) right end, Book 5 support 17.4K"
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5332 (8B13) right end, Book 5 support 17.4K"
   },
   {
    "ax": 2,
@@ -44512,7 +44668,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m160a",
-   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) + 5332 (8B13) right end, Book 5 support 17.4K"
+   "src": "5898 (8B13) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web) + 5332 (8B13) right end, Book 5 support 17.4K"
   },
   {
    "ax": 1,
@@ -44612,7 +44768,7 @@
     249.70837
    ],
    "c0": -80.03604,
-   "c1": -79.99083,
+   "c1": -79.99082,
    "d": 0.75,
    "flat": "y",
    "g": "m161a",
@@ -44625,7 +44781,7 @@
     249.70837
    ],
    "c0": -80.03604,
-   "c1": -79.99083,
+   "c1": -79.99082,
    "d": 0.75,
    "flat": "y",
    "g": "m161a",
@@ -44651,7 +44807,7 @@
     249.95837
    ],
    "c0": -80.03604,
-   "c1": -79.99083,
+   "c1": -79.99082,
    "d": 0.75,
    "flat": "y",
    "g": "m161a",
@@ -44664,7 +44820,7 @@
     249.95837
    ],
    "c0": -80.03604,
-   "c1": -79.99083,
+   "c1": -79.99082,
    "d": 0.75,
    "flat": "y",
    "g": "m161a",
@@ -44681,7 +44837,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m161b",
-   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 0,
@@ -44694,7 +44850,7 @@
    "d": 0.75,
    "flat": "y",
    "g": "m161b",
-   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+   "src": "5332 (8B13) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
    "ax": 2,
@@ -44703,7 +44859,7 @@
     250.0833
    ],
    "c0": 17.91194,
-   "c1": 17.96757,
+   "c1": 17.96758,
    "d": 1.0,
    "flat": "y",
    "g": "m162a",
@@ -44716,7 +44872,7 @@
     250.3333
    ],
    "c0": 17.91194,
-   "c1": 17.96757,
+   "c1": 17.96758,
    "d": 1.0,
    "flat": "y",
    "g": "m162a",
@@ -44729,7 +44885,7 @@
     250.5833
    ],
    "c0": 17.91194,
-   "c1": 17.96757,
+   "c1": 17.96758,
    "d": 1.0,
    "flat": "y",
    "g": "m162a",
@@ -44833,7 +44989,7 @@
     8.65678
    ],
    "c0": -14.33966,
-   "c1": -14.38487,
+   "c1": -14.38488,
    "d": 0.75,
    "flat": "y",
    "g": "m164a",
@@ -44846,7 +45002,7 @@
     9.09262
    ],
    "c0": -14.33966,
-   "c1": -14.38487,
+   "c1": -14.38488,
    "d": 0.75,
    "flat": "y",
    "g": "m164a",
@@ -44872,7 +45028,7 @@
     8.65678
    ],
    "c0": -14.33966,
-   "c1": -14.38487,
+   "c1": -14.38488,
    "d": 0.75,
    "flat": "y",
    "g": "m164a",
@@ -44885,7 +45041,7 @@
     9.09262
    ],
    "c0": -14.33966,
-   "c1": -14.38487,
+   "c1": -14.38488,
    "d": 0.75,
    "flat": "y",
    "g": "m164a",
@@ -44911,7 +45067,7 @@
     8.65678
    ],
    "c0": -3.36934,
-   "c1": -3.32413,
+   "c1": -3.32412,
    "d": 0.75,
    "flat": "y",
    "g": "m164b",
@@ -44924,7 +45080,7 @@
     9.09262
    ],
    "c0": -3.36934,
-   "c1": -3.32413,
+   "c1": -3.32412,
    "d": 0.75,
    "flat": "y",
    "g": "m164b",
@@ -44950,7 +45106,7 @@
     8.65678
    ],
    "c0": -3.36934,
-   "c1": -3.32413,
+   "c1": -3.32412,
    "d": 0.75,
    "flat": "y",
    "g": "m164b",
@@ -44963,7 +45119,7 @@
     9.09262
    ],
    "c0": -3.36934,
-   "c1": -3.32413,
+   "c1": -3.32412,
    "d": 0.75,
    "flat": "y",
    "g": "m164b",
@@ -44989,7 +45145,7 @@
     250.2083
    ],
    "c0": 17.92236,
-   "c1": 17.96757,
+   "c1": 17.96758,
    "d": 0.75,
    "flat": "y",
    "g": "m165a",
@@ -45015,7 +45171,7 @@
     250.4583
    ],
    "c0": 17.92236,
-   "c1": 17.96757,
+   "c1": 17.96758,
    "d": 0.75,
    "flat": "y",
    "g": "m165a",
@@ -45475,7 +45631,7 @@
   }
  ],
  "notes": [
-  "6 bolts slid along their plates clear of a web, leg or stiffener beside them: 5892 (12B16.5) left end, Book 5 support 220A (+0.50\"); 5891 (12B16.5) right end, Book 5 support 217A (-0.50\"); 5910 (14WF30) right end, Book 5 support 525A (+0.25\"); 5910 (14WF30) right end, Book 5 support 525A (+0.25\"); 5907 (14WF30) left end, Book 5 support 528A (-2.50\"); 5907 (14WF30) left end, Book 5 support 528A (+0.75\")",
-  "connections: 105H x1, 106C x1, 111A x16, 111H x68, 17.4K x29, 170G x2, 213B x2, 217A x4, 220A x1, 238A x2, 238B x4, 26.5K x67, 260A x1, 260B x5, 260C x24, 27.0K x1, 283H x1, 283I x2, 283J x14, 343A x1, 350A x3, 350B x2, 353A x4, 457A x2, 503A x2, 503B x20, 504 x1, 507 x1, 508 x3, 513A x2, 524A x2, 525A x3, 526A x10, 527A x5, 528A x4, 529A x2, 753 x16, 755 x2, 756A x1; 1163 plates / angle legs, 1614 bolts"
+  "18 bolts slid along their plates clear of a web, leg or stiffener beside them: 5892 (12B16.5) left end, Book 5 support 220A (+0.50\"); 5891 (12B16.5) right end, Book 5 support 217A (-0.50\"); 5896 (16WF36) left end, Book 5 support 26.5K (-0.50\"); 5896 (16WF36) left end, Book 5 support 26.5K (-0.50\"); 5896 (16WF36) left end, Book 5 support 26.5K (+0.50\"); 5896 (16WF36) left end, Book 5 support 26.5K (+0.50\"); 5910 (14WF30) right end, Book 5 support 525A (+0.25\"); 5910 (14WF30) right end, Book 5 support 525A (+0.25\"); 5907 (14WF30) left end, Book 5 support 528A (-2.50\"); 5907 (14WF30) left end, Book 5 support 528A (+0.75\"); 5914 (18WF50) right end, Book 5 support 26.5K (-0.50\"); 5914 (18WF50) right end, Book 5 support 26.5K (-0.50\"); 5914 (18WF50) right end, Book 5 support",
+  "connections: 105H x1, 106C x1, 111A x16, 111H x68, 17.4K x29, 170G x2, 213B x2, 217A x4, 220A x1, 238A x2, 238B x4, 26.5K x67, 260A x1, 260B x5, 260C x24, 27.0K x1, 283H x1, 283I x2, 283J x14, 343A x1, 350A x3, 350B x2, 353A x4, 457A x2, 503A x2, 503B x20, 504 x1, 507 x1, 508 x3, 513A x2, 524A x2, 525A x3, 526A x10, 527A x5, 528A x4, 529A x2, 753 x16, 755 x2, 756A x1; 1163 plates / angle legs, 1626 bolts"
  ]
 }

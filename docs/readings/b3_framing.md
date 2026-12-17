@@ -52,8 +52,7 @@ Book 5 rows as read on the page images: `tools/plans/b3_book5.py`.  Page map of 
 - **20-A-1** (pipe shaft east of 503, Book 20 rev 10-9-68): three 8 x 1 7/8 [8.5 at (-6): N-S on "118'-5"" from 2741 to 2660; E-W on
   "145'-6"" and "142'-0"" from 503's E face to it.  Backs (flat sides) toward the shaft between them (the user: "the flat side is what's
   against whatever it's mounted to").
-- **20-A-2** (pipe shaft at 1003): the member over the post on "120'-1"" (-5) from 2666 to 2747, **8WF20 (ASSUMED: size not legible; the
-  user: best guess)**, 3/8" web stiffeners both sides over the post; two 10WF21 (-5) on "64'-10"" and "61'-7"" from 1003's E face into it.
+- **20-A-2** (pipe shaft at 1003): the member over the post on "120'-1"" (-5) from 2666 to 2747, **8I23.0 (v2.5.5, the user's read)**, 3/8" web stiffeners both sides over the post; two 10WF21 (-5) on "64'-10"" and "61'-7"" from 1003's E face into it.
   The post (B5 data) moved 1/4" north to "63'-2 1/4"" (read again on 20-A-2) and its cap set under the 8WF20's bottom flange.
 - **Y-Y**: L 5 x 3 x 3/8 on the tops of 2744 and 2663 at "41'-8"" and "40'-0""; the 3" leg up (ASSUMED: it cannot stand down between the
   beams' flanges); 3/4" bolts with the connections.
@@ -81,8 +80,7 @@ steel_check ':b3:' 0 overlaps / 0 floating; offline suite 19 / 19; the overlay o
   between the beams, cut 1/2" short of their flanges' tips; each angle's 5" leg on its outer side (ASSUMED).
 - **2690 at 702 / 802**: SA-5 draws the pair on the column's two faces (a rectangle the column's width between 702 and 802), so the
   unlabelled west line is the mirror of "142'-8"" about 702's centre line ("145'-2""), not 2'-0" west of it.
-- Unresolved, for the user: the 12WF50 (+4) at 703 – 704 (SA-5 writes "2693(+4)" under it; Book 5's 2693 is a 12B22; built as 2690,
-  "106'-2 1/4"" puts it 1" south of 704: framed into 2694 / 2696); "118'-4""'s number (read "3084"/"3086", no such B3 row: built 2690).
+- (v2.5.5, answered: the 12WF50 (+4) at 703 – 704 is 2695 on "108'-2 1/4"", 111A at 703, 357A at 704; see below.)  Still open: "118'-4""'s number (read "3084"/"3086", no such B3 row: built 2690).
 
 ## v2.5.4: connections, first part (Book 6, the 1966 Manual)
 
@@ -104,3 +102,13 @@ steel_check ':b3:' 0 overlaps / 0 floating; offline suite 19 / 19; the overlay o
 - **Not read yet (next round), ends left bare:** 349A (15), 283F (12), 111B (11), 283A (10), 329A (8), 445A (8), 472E / F (8 each),
   348A (6), 353B (6), 287A (6), 220A beside (5), 338C, 334A / B, 364A / B, 283C, 450, 111C (4 each), 348B, 222A / B, 370A, 111D, 208A,
   287B / C / D (3 each), 170A, 307A, 310A, 436A, 472C / D (2 each), 353C / E / F / G, 283B, 472A / B, 220B, 235A / B, 370C (1 each).
+
+## v2.5.5: the user's answers
+
+- **2695** (12WF50, Book 5 p86: 111A / 357A), the (+4) member from 703 to 704: SA-5 writes "2893(+4)" (Book 5's 2893 is a 16 x 8 BU, 2895 a
+  16WF58; the user: "try 2695, 2893, 2895"); its string is **"108'-2 1/4""** (read "106'-2 1/4"" before: the scan's 8 / 6), the line SA-5
+  draws across 703's south part to 704's north edge.  703's end: 111A (the core box column's seat); 704's: **357A** (6-AB1-164 / 164.1,
+  WTCI-21 p93 / 94: the beam into the column's flange face with its centre line off the column's, "cut not chip top & bottom flange if
+  beam interferes with column"; P 7 1/2 x 1/2, Q 7 1/2 x 1/2, A 1'-0", angle S L4 x 4 x 1/4 x 0'-6", K 3 - 7/8" A325).
+- **20-A-2's member over the post: 8I23.0 (-5)** (the user's read of the sheet): 8.00 x 4.171, tf 0.426, tw 0.441 (1966 Manual), k 7/8
+  (ASSUMED); B5's post now stops under an 8" member again.
