@@ -177,7 +177,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      5921, 5933, 5800 - 5833, are not SA-3's): none to build.
    - **The iron stairs (yellow), the user:** (1) the rails enclosed: weld / cover the joints of the rails and their posts; (2) the steps
      even: the top step is cut off at different places on the three stairs.
-3. **Next: the structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
+3. **Next: the structure up to the 9th floor** (after v2.5.1's push: remind the user of 715's clip question, open questions below) (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
    concrete floor by floor, each 100% before the next: **B3 next (v2.5)** (S-A-5; 20-A-2's post; its connections, studs, concrete) -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
    Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
    a type, purpose or elevation is uncertain.
@@ -190,6 +190,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ### Open questions (asked, not yet answered)
 
+- **REMIND THE USER after v2.5.1's push** (the user, 2026-12-16: "I cannot answer that question now, remind me when we start up again
+  after the first push"): in the message that reports v2.5.1, ask this one again, in full.
 - **715's top clip on 3929 (B4, 6-AB1-221 plan, v2.4.8):** the plan writes "3"" and "2 3/4"" by the clip's 2 - 1" bolts, read as 2 3/4" and
   5 3/4" from 605's W face; but the clip is L 6 x 3 1/2 x 3/8 with its 6" leg on the flange, which would leave the outer bolt 1/4" from
   the toe (a 1" bolt wants 1 1/4").  Built at 2" / 5" (v2.3.4's scaled reading) until the user reads the dimension.
