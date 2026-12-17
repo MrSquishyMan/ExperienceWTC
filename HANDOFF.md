@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.9 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6 – v2.5.8: every scheduled end; no studs on B3); **B3's concrete (v2.5.9)**)  ·  **Next:** the user's review of B3 (steel, connections, concrete) and the questions of v2.5.9 (§7); then B2
+**Last version:** v2.5.10 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6 – v2.5.8: every scheduled end; no studs on B3); **B3's concrete (v2.5.9, the user's answers v2.5.10; B4's south face at the refrigeration plant)**)  ·  **Next:** B4's (+6") rooms once SCA-4 / A-A-10 are attached again; the user's review of B3; then B2
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -214,13 +214,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   19-AB-912 supports (nothing to weld to on 3954; 707 draws no schedule angles).  727's 3943 clip and 707's PL 1 1/4 outline as v2.2.20.
 - **B4 concrete:** settled in v2.3.3 (the band square round the corners; the elevator lobby beyond the wall is subgrade, not the Tower A
   contract: skipped).
-- **B3 concrete (v2.5.9; `docs/readings/b3_concrete.md` §Read, assumed):** (1) the south band built as SCA-6 draws it, "40" x 18"",
-  to 1'-9" outside the line = 6 1/4" past the wall columns' outer plates (the user: no slab out on the south, "how far past, if at all"):
-  keep, or stop it on the plates?  (2) **B4's south face** (the user: "264 is similar though the RP switchgear level is on 264 for part
-  of the width"): B4's band still runs 1'-9" out along the whole south wall: which part of the width is the switchgear level?  (3) the
-  "(+6")" rooms north of the corridor's passage (closets on A-A-12): built with the structure or with the architecture?  (4) the shafts
-  by 601 / 901: the inner one from 2617 / 2719's centre line (SCA-5's "7""), half the flange bare, as drawn?  (5) the SE "6"" bays
-  (could be "8"").
+- **B3 concrete (answered v2.5.10):** the south band as drawn; B4's south face stops on the plates east of half way between 345 and 342
+  (the refrigeration plant, M-R-3); the (+6") rooms built at B3; the SE bays 8".  **Open:** B4's (+6") rooms ("same for b4"): SCA-4 /
+  A-A-10 are not in this workspace (v2.2's refs/v22 gone): attach them to place the rooms; the shafts by 601 / 901 to 2617 / 2719's
+  centre line as drawn (not yet confirmed).
 - **B3 connections (v2.5.8, answered):** 310A / 436A built after the user's reading (the 900 row: 2721 / 2707 / 2722 on one line,
   `docs/readings/b3_framing.md` §v2.5.8).  Still assumed: 2661 / 2667 (220A, too wide to pass beside 505 / 1005) built with 220's plates
   on the face; the two splices' places (8" past the north-south lines).  The other assumptions of v2.5.6 / v2.5.7 are listed in
@@ -247,6 +244,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.5.10 (2026-12-17): the user's answers on B3's concrete** (with M-R-3 rev 1 and an SCA-6 crop).  (1) The south band "whatever you
+  see drawn": kept, 40" x 18".  (2) **B4's south face**: "half way between 345 and 342 is where the slab stops. everything east is the ref.
+  plant" — east of x -45 B4's slab stops on the wall columns' outer plates (104.812), west of it the 1'-9" band stays (the RP switchgear
+  level, Power Centers 4 – 7 at El 264 on M-R-3).  (3) The "(+6")" rooms north of B3's passage built ("10'-5 1/2" (+6")", "10'-6" (+6")",
+  between the shafts, to the band); B4's asked for again (sheets not in hand).  (4) The SE bays at z 50 – 70: 8" (their marks the same
+  two-loop 8 as the 8" by the east wall; the "6"" marks belong to the F shaft's edges).  B4 regenerated identical before the change.
 
 - **v2.5.9 (2026-12-17): B3's concrete** (the user: "you may continue. remember the southern face of the tower doesn't have a slab
   extend out ... It does go in between the columns but i don't know how far past, if at all. 264 is similar though the RP switchgear

@@ -12,6 +12,8 @@ on their tops, RULES 62), the openings the sheets cross, SCA-3's 13" slab (-2) i
   * the corridor north of the core at El 264'-6" from the ramp's top to the band over the wall (the user, v2.3: "the end of that hallway
     inside tower 1s footprint *should* also be that elevation"; the elevator lobby beyond is subgrade, not the Tower A contract: skipped,
     the user, v2.3.3), a 6" topping on the slab
+  * v2.5.10: along the south wall east of x -45 (half way between 345 and 342) the slab stops on the columns' outer plates: the
+    refrigeration plant (M-R-3) stands there; west of it the RP switchgear level at El 264 (the user)
 Held with the architecture (the user, v2.3): walls, doors, ceilings, lights, railings.
 
 Sources (refs/v22 and the user's uploads; registered on the columns with tools/plans/register_auto.py):
@@ -178,6 +180,12 @@ def rects(region, holes, val=None):
 E = q(OUT_E); C = q(CC)
 region = [(-E, E, -E, E, 1)]
 region += [(*l[:4], 2) for l in LOW]
+# v2.5.10 (the user, with M-R-3 rev 1, the refrigeration plant's operating level plan): "half way between 345 and 342 is where the slab
+# stops.  everything east is the ref. plant" -- the plant, several floors tall, stands against the south wall east of x -45 (345 at
+# x -50, 342 at x -40); west of it the RP switchgear level (Power Centers 4 - 7, "Fin. Fl. El. 264'-0"") meets the slab.  East of the
+# midpoint the slab goes between the columns, its edge on their outer plates' faces, not the 1'-9" past the line.
+X_RP = -45.0
+region += [(q(X_RP), E, q(POUT), E, 0)]
 COLS = blockers('slab')
 slab = rects(region, [o[:4] for o in OPEN] + [b[:4] for b in COLS])
 out_s = []

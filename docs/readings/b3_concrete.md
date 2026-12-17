@@ -44,7 +44,19 @@ thickness.
   the "(+6")" floor from its top to the band; the passage east "(+6")" to "95'-4"", then its ramp down to "(+0)" at "73'-9"" (4'-6" wide
   from "193'-3"").
 
-## Read, assumed or to confirm (v2.5.9)
+## The user's answers (v2.5.10)
+
+1. The south band: "whatever you see drawn" — kept as SCA-6 draws it, 40" x 18" to 1'-9" outside the line.
+2. B4's south face: "half way between 345 and 342 is where the slab stops. everything east is the ref. plant" (with M-R-3 rev 1, the
+   refrigeration plant's operating level plan, El 257'-0": Power Centers 4 – 7 at "Fin. Fl. El. 264'-0"" west, the CHW pumps east).
+   345 is at x -50, 342 at x -40 (the south face numbered from 301 at x +96.667 westward, 3'-4" apart): east of x -45 B4's slab now stops
+   on the wall columns' outer plates (104.812); west of it the 1'-9" band stays (`tools/plans/b4_concrete.py`).
+3. The "(+6")" rooms north of the passage: "you can, thats fine. same for b4" — built at B3 (x -0'-8" to 20'-8", the shafts' casing faces,
+   from the passage's north side to the band).  B4's: SCA-4 / A-A-10 are not in this workspace; asked for again.
+4. The SE bays: "see SS. i see both in different places" — set beside the sheet's own marks, the bays at z 50 – 70 carry the same
+   two-loop "8" as the 8" by the east wall at z 46; the open-tailed "6" is only at the F shaft's edges.  Read 8" (they had been 6").
+
+## Read, assumed or to confirm (v2.5.9; 1, 2, 5's SE bays and 6's rooms answered above)
 
 1. **South face** (the user: no slab runs out past the south face, the refrigeration plant is several floors tall; "it does go in
    between the columns but I don't know how far past, if at all"): SCA-6 answers it with "End of 40" x 18" conc. section" — 40" = 1'-7"

@@ -27,3 +27,9 @@ Built by `tools/plans/b4_concrete.py` -> `data/tower_a/b4_concrete.json` -> `src
 architecture, per the user); the 6" curbs SCA-4 draws round the plenum openings ("6" curb El 10'-8"") are not built; the two
 unsized members of SA-4's section X-X (two small beams with an L 5 x 3 x 3/8 between them, between 4006 and 3920 west of 508, under
 the pipe shaft's narrow concrete strips) are not built: their size is not on SA-4.
+
+**v2.5.10 (the user, with M-R-3 rev 1, "Refrigeration plant operating level plan, El 257'-0""):** "half way between 345 and 342 is
+where the slab stops. everything east is the ref. plant."  The plant, several floors tall, stands against Tower A's south wall east of
+x -45 (345 at x -50, 342 at x -40); west of it the RP switchgear level (Power Centers 4 – 7, "Fin. Fl. El. 264'-0"").  East of x -45 the
+slab now stops on the wall columns' outer plates (104.812) instead of 1'-9" past the line; west of it unchanged.  The user also asked
+for the "(+6")" rooms by the corridor's north end ("same for b4"): SCA-4 / A-A-10 needed again to place them.

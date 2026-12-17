@@ -132,7 +132,7 @@ ZONES = [
     # the south-east
     (80, B, 40, 50, 5, 'SCA-6: "5"" (14 1/2" #4@12) south-east bay'),
     (95, B, 40, 50, 8, 'SCA-6: "8"" against the east wall'),
-    (80, B, 50, 70, 6, 'SCA-6: "6""'),
+    (80, B, 50, 70, 8, 'SCA-6: "8"" (v2.5.10: read against the sheet\'s own 6" and 8" marks, the user: "i see both in different places"; the "6"" marks are the F shaft\'s edges)'),
     (80, B, 70, 90, 12, 'SCA-6: "12""'),
     (80, 90, 90, B, 12, 'SCA-6: "12""'),
     (90, B, 90, B, 16, 'SCA-6: "16"" in the SE corner'),
@@ -218,7 +218,10 @@ RAMPS = [dict(x0=s_(106, 5), x1=s_(100, 5), z_low=s_(181, 5), z_high=s_(193, 5),
               src='SCA-6: "Ramp up" in the passage north of the core, 4\'-6" wide from "193\'-3"", from "(+0)" at "73\'-9"" to "(+6")" at "95\'-4""')]
 RAMPS[1]['z0'] = round(RAMPS[1]['z1'] - 4.5, 4)
 PADS = [((s_(106, 5), s_(100, 5), -BANDE, s_(193, 5)), 'SCA-6: the corridor\'s "(+6")" floor from the ramp\'s top to the band (as B4: the user, v2.3), a 6" topping'),
-        ((s_(100, 5), s_(95, 4), RAMPS[1]['z0'], RAMPS[1]['z1']), 'SCA-6: the passage\'s "(+6")" floor between the corridor and the ramp, a 6" topping')]
+        ((s_(100, 5), s_(95, 4), RAMPS[1]['z0'], RAMPS[1]['z1']), 'SCA-6: the passage\'s "(+6")" floor between the corridor and the ramp, a 6" topping'),
+        # v2.5.10 (the user: "you can, thats fine"): the two rooms north of the passage, SCA-6 "10'-5 1/2" (+6")" and "10'-6" (+6")"
+        # (closets on A-A-12), between the shafts by 104 / 105 (their casing faces) and from the passage's north side to the band
+        ((s_(106, 5), 20.667, -BANDE, RAMPS[1]['z0']), 'SCA-6: the rooms north of the passage, "10\'-5 1/2" (+6")" and "10\'-6" (+6")" (closets on A-A-12), a 6" topping (the user, v2.5.10)')]
 
 # ================================================================ the raster
 X0, Z0, X1, Z1 = -FACE_IN - 1, -FACE_IN - 1, FACE_IN + 1, FACE_IN + 1
@@ -445,8 +448,9 @@ for x0, x1, z0, z1, v in rects_v(region, [b[:4] for b in WB]):
                       src='SCA-6 "G" "18" thick", "End of 40" x 18" conc. section" (8-AB4-11 G-G): the band along the south wall, 18", from 1\'-7" inside the reference line to 1\'-9" outside it, corner column to corner column' if v == 2 else
                       '8-AB4-11.1 - 11.3 (B-B, C-C, D-D, G-G at El 274): the band over the wall, 11", from 1\'-7" inside the exterior column reference line to 1\'-9" outside it, square round the corners (as B4), cut round the columns and the braces\' plates'))
 # the corridor's "(+6")" floors, on the slab (cut at the openings beside them)
+padm = np.zeros((NZ, NX), bool)
 for (x0, x1, z0, z1), what in PADS:
-    mk = np.zeros((NZ, NX), bool); mk[iz(z0):iz(z1), ix(x0):ix(x1)] = True; mk &= slabm
+    mk = np.zeros((NZ, NX), bool); mk[iz(z0):iz(z1), ix(x0):ix(x1)] = True; mk &= slabm & ~padm; padm |= mk
     for i0, j0, i1, j1 in rects(mk):
         boxes.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), bot=TOP, top=TOP + 0.5, tag='pad', mat='slab', src=what))
 
