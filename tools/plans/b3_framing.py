@@ -303,25 +303,32 @@ m(2698, C('706'), C('805'), E(89, 7), '"89\'-7""'); m(2601, C('706'), C('805'), 
 m(2701, G(2697), G(2698), S(101, 7.5), '"101\'-7 1/2""')
 # 800 - 900
 m(2725, G(2720), C('802'), E(143, 11), '"143\'-11"" (802\'s centre line)'); m(2726, G(2721), C('803'), E(117, 9), '"117\'-9""')
-m(2655, C('804'), C('905'), (E(99, 2), E(99, 4)), '"99\'-2"" at 804 / "99\'-4" CL col" at 905 (two strings)')
+m(2655, C('804'), G(2722), (E(99, 2), E(99, 4)), '"99\'-2"" at 804 / "99\'-4" CL col" at 905 (two strings); v2.5.8: its south end on 2722 over 905 (SA-5 draws it down to the "80\'-2 1/2"" line, Book 5 307A: 6-AB1-114 plan, the beam framing onto the one passing the column)')
 m(2727, G(2722), C('805'), E(89, 0.5), '"89\'-0 1/2"" (805\'s centre line)'); m(2728, G(2723), C('806'), E(63, 3), '"63\'-3"" (806\'s centre line)')
 m(2704, G('R8a'), G(2719), E(162, 3.5), 'on 2548\'s line (no string)'); m(2704, G('R8a'), G(2719), E(153, 1), '"153\'-1""')
 m(2704, G('R8b'), G(2720), E(134, 11), '"134\'-11""'); m(2693, G('R8b'), G(2721), E(126, 11), '"126\'-11""')
-m(2689, G(2641, Z8), G(2707), E(106, 7), '"106\'-7""'); m(2703, G('R8e'), G(2722), E(84, 10), '"84\'-10""')
+m(2689, G(2641, Z8), G(2721), E(106, 7), '"106\'-7""'); m(2703, G('R8e'), G(2722), E(84, 10), '"84\'-10""')
 m(2704, G('R8e'), G(2723), E(71, 4), '"71\'-4""'); m(2704, G('R8f'), G(2724), E(54, 8), '"54\'-8""'); m(2704, G('R8f'), G(2724), E(46, 1), '"46\'-1""')
 # 900 row
 Z9 = S(78, 0)                                     # "78'-0"": 902 / 903, 906 / 907's row
 m(2719, C('901'), C('902'), Z9, '902\'s row ("77\'-8 1/2"" is 901\'s)'); m(2720, C('902'), C('903'), Z9, '"78\'-0""')
-m(2721, ('b', '903'), G(2689), S(80, 2.5), '"80\'-2 1/2"" (beside 903 / 904, 8 1/2" off their faces)', ax=0)
-m(2707, C('904'), G(2706), S(78, 7), '"78\'-7""'); m(2722, C('905'), C('906'), Z9, '906\'s row')
+# v2.5.8 (the user, on v2.5.7: "it has 2721 and 2722 at each end ... those two are mounted to the column and then their ends hold up
+# 2707"): SA-5 draws 2721, 2707 and 2722 on one line, "80'-2 1/2"", 8 1/2" north of 903 - 906's faces ("78'-7"" is 905's centre line, not
+# 2707's).  2721 passes 904 (310A) and runs on past 2689 / 2699's line to a break in the drawn line 8" east of it; 2722 passes 905 (307A)
+# and runs west past 2706's line; 2707 hangs between their ends on 436A web splices.  The breaks measured on the scan at about -2'-4" and
+# +3'-0" (+-4"); 2722's end set 8" west of 2706's line as 2721's is east of 2689's (ASSUMED: 3'-0" would put the splice on 2706's angle)
+X_E1, X_E2 = round(-3.0003 + 8 * IN, 4), round(3.1663 - 8 * IN, 4)
+m(2721, ('b', '903'), X(X_E1), S(80, 2.5), '"80\'-2 1/2"" (beside 903, past 904, to the splice 8" past 2689\'s line)', ax=0)
+m(2707, X(X_E1), X(X_E2), S(80, 2.5), '"80\'-2 1/2"" (2721 / 2722\'s line, between their ends: 436A splices)', ax=0)
+m(2722, X(X_E2), ('b', '906'), S(80, 2.5), '"80\'-2 1/2"" (from the splice 8" west of 2706\'s line, past 905, beside 906)', ax=0)
 m(2723, C('906'), C('907'), Z9, '"78\'-0""'); m(2724, C('907'), C('908'), Z9, '907\'s row ("77\'-8 1/2"" is 908\'s)')
 # 900 - 1000
 m(2548, G(2719), G(2664), E(162, 3.5), '"162\'-3 1/2""')
 m(2615, C('902'), C('1002'), (E(149, 9), E(149, 3)), '"149\'-9"" at 902 / "149\'-3"" at 1002 (two strings)')
 m(2705, C('903'), C('1003'), E(128, 4), '"128\'-4"" (1003\'s centre line; "128\'-3"" is 903\'s)')
 m(93, G(2721), G(2666), E(117, 9), '"117\'-9""', shape='BX16x5.5', bplate=S(72, 8.5))
-m(2699, G(2707), G('O1004'), E(106, 7), '"106\'-7"" ("108\'-0"" is 1004\'s centre line)')
-m(2706, ('b', '905'), G('O1004'), E(100, 5), '"100\'-5""')
+m(2699, G(2721), G('O1004'), E(106, 7), '"106\'-7"" ("108\'-0"" is 1004\'s centre line)')
+m(2706, G(2722), G('O1004'), E(100, 5), '"100\'-5"" (beside 905\'s west face to 2722, v2.5.8)')
 m(2736, G(2706), G(2731), S(76, 2.5), '"76\'-2 1/2"" (+4)', top=UP4); m(2692, G(2706), G(2731), S(72, 0.5), '"72\'-0 1/2"" (+4)', top=UP4)
 m(2731, G(2722), G(2667), E(89, 6), '"89\'-6"" (18 x 4 BU)', shape='BU18x4b')
 m(2550, C('906'), C('1006'), E(78, 10), '"78\'-10"" ("79\'-5"" / "78\'-11"" are 906 / 1006\'s centre lines)')
@@ -621,7 +628,7 @@ for i, q in enumerate(cm):
             if connections.SIDE.get(det, {}).get('splice_only'): continue      # the pair's one splice is built on its partner's end
             todo.setdefault(det, []).append(f'{q["no"]}{e}')
 notes += conns['notes']
-notes.append('connection details not yet read (ends left without hardware, next round): ' + '; '.join(f'{k} ({len(v)})' for k, v in sorted(todo.items(), key=lambda t: -len(t[1]))))
+notes.append(('connection details not yet read (ends left without hardware, next round): ' + '; '.join(f'{k} ({len(v)})' for k, v in sorted(todo.items(), key=lambda t: -len(t[1])))) if todo else 'every scheduled end has its connection (v2.5.8)')
 
 nos = sorted({d['no'] for d in members if d['no']})
 notes.append(f'B3 (SA-5 rev 5): {len(members)} members, {len(nos)} numbers; Book 5 rows not on SA-5: {sorted(set(B5) - set(nos))}')

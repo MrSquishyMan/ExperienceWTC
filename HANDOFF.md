@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.6 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6, v2.5.7: 654 of 658 ends; no studs on B3))  ·  **Next:** v2.5.8 — B3's concrete (§7); 310A / 436A when the user answers
+**Last version:** v2.5.6 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6 – v2.5.8: every scheduled end; no studs on B3; the 900 row re-read v2.5.8))  ·  **Next:** v2.5.9 — B3's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -214,11 +214,9 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   19-AB-912 supports (nothing to weld to on 3954; 707 draws no schedule angles).  727's 3943 clip and 707's PL 1 1/4 outline as v2.2.20.
 - **B4 concrete:** settled in v2.3.3 (the band square round the corners; the elevator lobby beyond the wall is subgrade, not the Tower A
   contract: skipped).
-- **B3 connections (v2.5.7, asked):** **310A** (2689 into 2707, 2721 into 2689, by 904's north-east corner) and **436A** (2707 at 904 and
-  at 2706) are left bare: 6-AB1-117 draws 310A as a beam passing a column's face with another framing into it at the column's centre line
-  (SA-5 has 2689 8" off 904's east face, 2721 8 1/2" off its north face, meeting 15" off its centre line); 436A is a web splice
-  (6-AB2-90 / 90.1) and neither of 2707's ends meets a member in line with it.  2661 / 2667 (220A, too wide to pass beside 505 / 1005)
-  and 2722 at 906 (220B) are built with 220's plates on the face (ASSUMED).  The other assumptions of v2.5.6 / v2.5.7 are listed in
+- **B3 connections (v2.5.8, answered):** 310A / 436A built after the user's reading (the 900 row: 2721 / 2707 / 2722 on one line,
+  `docs/readings/b3_framing.md` §v2.5.8).  Still assumed: 2661 / 2667 (220A, too wide to pass beside 505 / 1005) built with 220's plates
+  on the face; the two splices' places (8" past the north-south lines).  The other assumptions of v2.5.6 / v2.5.7 are listed in
   `docs/readings/b3_framing.md` §v2.5.6 / §v2.5.7.
 - **B3 (v2.5.1, for the user's review):** 2629's number (not written); "118'-4""'s number (read "3084", no such row: built 2690); 2609 on
   "81'-7 1/2"" (no string); three pit members placed by symmetry and 2690's two unlabelled lines; Y-Y's 3" leg up; 3121's back north;
@@ -242,6 +240,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.5.8 (2026-12-17): the 900 row re-read** (the user: "the drawing books ARE the visual of that connection ... replicate that";
+  "it has 2721 and 2722 at each end ... their ends hold up 2707").  2721, 2707 and 2722 moved onto SA-5's one line "80'-2 1/2"" (v2.5.1
+  had 2707 on 905's centre-line witness "78'-7"" and 2722 on 906's centre line); 2721 passes 904 on 310A, 2722 passes 905 on 307A and
+  906 on 220B, 2707 hangs between their ends on two 436A web splices; 2689 frames into 2721 (310A's angles and PL R), 2699 / 2706 end on
+  the line seated on 904 / 905 (235A / B) with the minimum angle, 2655 comes down onto 2722 over 905 (307A's angles); 2703, 2727, 2731
+  shorten to it.  Every scheduled end built.  B5 identical; steel_check ':b3:' 0 / 0.
 
 - **v2.5.7 (2026-12-17): B3's connections, third part; studs** (the user: "continue. does this level have studs?").  **No studs on B3:**
   Book 5's studs column is "-" on all 163 of SA-5's numbered members (read again on the page images; most of the core's rows clouded,

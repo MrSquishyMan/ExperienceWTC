@@ -205,3 +205,25 @@ Read and built (sheet → PDF page in brackets):
   SA-5 places 2689 / 2721 (2689 runs 8" off 904's east face, 2721 8 1/2" off its north face, meeting 15" off its centre line); 436A
   (6-AB2-90 / 90.1, WTCI-22 p100 / 101) is a web splice (PL 5 1/2 x 3/8 x 0'-6" each side, 2 - 3/4" each side of the joint), and
   neither of 2707's ends meets a member in line with it.
+
+## v2.5.8: the 900 row re-read (the user's review of v2.5.7)
+
+The user: "the drawing books ARE the visual of that connection ... replicate that" (310A) and, on 436A, "it has 2721 and 2722 at each
+end respectively ... those two are mounted to the column and then their ends hold up 2707", "the two (2699, 2706) are mounted to those
+columns and intersect at the beams on each side of 2707".  SA-5 read again by 904 / 905:
+- **2721, 2707 and 2722 are one line**, "80'-2 1/2"", 8 1/2" north of 903 – 906's faces (their labels straddle it).  "78'-7"" is 905's
+  centre line (its witness), not 2707's: v2.5.1 had put 2707 there, and 2722 on 906's centre line.
+- 2721 (16WF45) passes 903 (220A) and 904 (**310A**: PL S 12 1/2 x 3/4 x 1'-2" under it on two PL T 12 1/2 x 5/8, A 1'-0", 8" clear
+  between them (C), P 6 - 3/4" @ 3" on both gauge lines; PL P 8 x 3/4 x 1'-2" on its top flange at the face, shimmed) and runs on 8"
+  past 2689 / 2699's line to a break in the drawn line; 2722 (18WF50) passes 905 (**307A**: PL Q 3/4 on PL P 3/4, A 1'-0", PL R
+  5/16, K 4 - 3/4" symmetrical on the column's centre line) and 906 (**220B**, beside its centre line) and runs west 8" past 2706's
+  line; **2707** (10WF21) hangs between their ends on **436A** web splices (PL 5 1/2 x 3/8 x 0'-6" each side, 2 - 3/4" each side of the
+  joint).  The breaks measure about 8" east of 2689 / 2699 and 2" west of 2706 (+-4"): 2722's set 8" west to keep the splice off 2706's
+  angle (ASSUMED).
+- **2689** frames into 2721 (310A: angles V 2L4 x 3 1/2 x 5/16 x 0'-8 1/2", K / L 2 - 3/4"; PL R 1/2 over both top flanges, M / N 4 -
+  7/8"); **2699** and **2706** end on the line, seated on 904's / 905's faces (235A / 235B: Q / P / R, K 6 - 3/4") with the minimum
+  connection L4 x 4 x 5/16, 2 - 3/4" to 2721's / 2722's web (back to back with 2689's angles: one row plan); **2655** comes down onto 2722
+  over 905 (its Book 5 left end 307A: angles V 2L4 x 3 1/2 x 5/16 x 0'-9", N 3 - 3/4"), no longer onto 905's face; 2703, 2727, 2731 now
+  end on 2722 where SA-5 draws them.
+- 220B on 906 is now the beside seat it is drawn as (v2.5.7's "220B on the face" withdrawn).  Every scheduled end on B3 has its
+  connection.
