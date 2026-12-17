@@ -216,8 +216,16 @@ for row, zo, zi, nos_o, nos_i in [('50', ZN_O, ZN_I, [2739, 2740, 2741, 2554, 27
         a = ('b', ids[k]) if k else ('xo', ids[k])
         b = ('b', ids[k + 1]) if k < 6 else ('xo', ids[k + 1])
         m(nos_o[k], a, b, zo, f'the core\'s outer {"north" if row == "50" else "south"} line ("{"146\'-10" if row == "50" else "60\'-4"}"")', tag=f'O{ids[k]}')
-        if nos_i[k]: m(nos_i[k], C(ids[k]), C(ids[k + 1]), zi, f'the inner line ("{"141\'-8 3/4" if row == "50" else "65\'-5 3/4"}"")',
-                       shape=('BU16x6.5' if nos_i[k] == 2667 else None))
+        # v2.5.6: beside the gap at 504 (1004) the inner beam is Book 5's 220A there: the 16B31 passing the box column's face (its 5 1/2"
+        # flange's edge on the face), its end at the column's centre line (6-AB1-27, as at 603 / 903), not on the face.  At 505 (1005) the
+        # 220A beam is 6 1/2" wide (12WF27, 16 x 6 1/2 BU): beside the column its flange would cut 1/2" into it, so it stays on the face
+        # (left bare: 220A draws no end on a face; asked)
+        bes = lambda no: no in (2660, 2666)
+        # (the 16B31's flange is 5.525" (the Manual): on the string its edge is 1/64" into 504's / 1004's plate; moved 1/32" off the column,
+        # inside the string's precision)
+        if nos_i[k]: m(nos_i[k], ('b', ids[k]) if k and not nos_i[k - 1] and bes(nos_i[k]) else C(ids[k]),
+                       ('b', ids[k + 1]) if k < 6 and not nos_i[k + 1] and bes(nos_i[k]) else C(ids[k + 1]),
+                       zi + ((IN / 32 if row == '50' else -IN / 32) if bes(nos_i[k]) else 0.0), f'the inner line ("{"141\'-8 3/4" if row == "50" else "65\'-5 3/4"}"")', shape=('BU16x6.5' if nos_i[k] == 2667 else None))
 m(2702, G(2683), G(2684), ZN_I, 'the inner line ("141\'-8 3/4""), between 2683 and 2684')
 m(2702, G(2699), G(2706), ZS_I, 'the inner line ("65\'-5 3/4""), between 2699 and 2706')
 # the west and east lines (columns 501 .. 1001, 508 .. 1008)
@@ -601,9 +609,11 @@ for i, q in enumerate(cm):
     if not q['sched']: continue
     for e in ('a', 'b'):
         if f'm{i}{e}' not in built and q['ends'][e]['to'] != 'free':
-            det = q['sched']['left' if e == 'a' else 'right']; todo.setdefault(det, []).append(f'{q["no"]}{e}')
+            det = q['sched']['left' if e == 'a' else 'right']
+            if connections.SIDE.get(det, {}).get('splice_only'): continue      # the pair's one splice is built on its partner's end
+            todo.setdefault(det, []).append(f'{q["no"]}{e}')
 notes += conns['notes']
-notes.append('v2.5.4: connection details not yet read (ends left without hardware, next round): ' + '; '.join(f'{k} ({len(v)})' for k, v in sorted(todo.items(), key=lambda t: -len(t[1]))))
+notes.append('connection details not yet read (ends left without hardware, next round): ' + '; '.join(f'{k} ({len(v)})' for k, v in sorted(todo.items(), key=lambda t: -len(t[1]))))
 
 nos = sorted({d['no'] for d in members if d['no']})
 notes.append(f'B3 (SA-5 rev 5): {len(members)} members, {len(nos)} numbers; Book 5 rows not on SA-5: {sorted(set(B5) - set(nos))}')

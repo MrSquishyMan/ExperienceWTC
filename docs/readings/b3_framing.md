@@ -112,3 +112,56 @@ steel_check ':b3:' 0 overlaps / 0 floating; offline suite 19 / 19; the overlay o
   beam interferes with column"; P 7 1/2 x 1/2, Q 7 1/2 x 1/2, A 1'-0", angle S L4 x 4 x 1/4 x 0'-6", K 3 - 7/8" A325).
 - **20-A-2's member over the post: 8I23.0 (-5)** (the user's read of the sheet): 8.00 x 4.171, tf 0.426, tw 0.441 (1966 Manual), k 7/8
   (ASSUMED); B5's post now stops under an 8" member again.
+
+## v2.5.6: connections, second part
+
+Read and built (sheet → PDF page in brackets):
+
+- **111B / C / D** (6-AB2-13 / 13.1, WTCI-22 p32 / 33): 111B P 6 x 3/4, Q 7 x 3/4 (as wide as the bolts' edge distance needs), B 1'-2",
+  top clip L4 x 3 x 5/16 x 0'-6"; 111C P 6 x 5/8, Q 18 x 5/8, **PL R 18 x 5/8 on the top flange** (shimmed, in place of the clip), B 1'-0",
+  K 10 - 1 1/8" A325 (5 each flange @ 3"); 111D P 6 x 1, Q / R 24 x 1 1/2, B 1'-4", K 14 - 1 1/8" A490 (7 each flange).  Seats with 5 or
+  more bolts per flange take ceil(n / 2) rows @ 3" (the last row one bolt when n is odd).
+- **283A – F** (6-AB1-90 – 90.5, WTCI-20 p217 – 222): 283A P 5 x 7/16, Q / R 7/16, A 0'-9", 4 - 3/4" (2 each flange); 283B P 7 x 7/16, A
+  1'-6"; 283C P / Q 11 x 3/4, A 1'-4 1/2", K 6 - 1 1/8", angle S L4 x 3 1/2 x 5/16 x 0'-5 1/2"; 283D / E two P 4 1/2 x 7/16 under Q 1/2
+  (section b-b), R 1/2, A 1'-0", K 4 - 3/4" / L 4 - 1"; 283F two P 5 x 7/16, Q 11/16, A 0'-9", K / L 4 - 3/4", S as 283C.  Q's length is
+  not scheduled: 1" past P (as 283H, v2.2).
+- **353B / C / E / F / G** (6-AB1-160 / 160.1, WTCI-21 p86 / 87), built as 353A (P, Q, A, B, the top L4 x 4 x 5/16, L bolts).
+- **348A / B, 349A** (6-AB1-155 – 156.1, WTCI-21 p71 – 75): the beam framing into the box column (N-S) on P / Q (348A: P 7 x 3/4, Q 9 x
+  1/2, PL S 9 x 1/2 on top, K / M 6 - 1"; 348B / 349A: P / Q 8 x 3/4, angle U L4 x 4 x 5/16 x 0'-5", M 4 - 3/4" / 6 - 3/4"; A 1'-1"); the
+  beams along the column's face (E-W, the inner lines) on angles T 2L4 x 4 x 3/8 x 0'-9" with L 3 - 3/4" / 7/8" through the web.  PL R 2
+  1/2 x 7/8 at the column's lips is not built (its place is not drawn clearly).  **2660 at 503:** 20-A-1's channel runs alongside 3 1/4"
+  off, so only the angle on the far side is built (ASSUMED).
+- **329A** (6-AB1-136 / 136.1, WTCI-21 p30 / 31): the 220A kind of seat beside the box column, P 7/8, Q / R 1 1/4, A 1'-0"; its PL S
+  (3 x 5/16) is not built (no length; the 445A plates lie on R).
+- **445A** (6-AB2-92, WTCI-22 p105, read again): web PL 7 x 1/2 x 0'-9" each side, 3 - 1" each side of the butt @ 3"; **PL 3 x 3/4 x 2'-2"
+  top and bottom on each gauge line**, 6 - 1 1/8" each side of the butt (3 on each line @ 3", ASSUMED).  Every 445A butt is beside a
+  column where the other beam sits on 329A: the top plates lie over 329A's R (the other beam filled up to it), the bottom plates inside
+  on the flanges (329A's Q and its stiffeners are under them, ASSUMED), and their bolts pass through Q / R (329A's own 4 - 3/4" are those).
+- **472A – G** (6-AB2-123 / 123.1, WTCI-22 p132 / 133): 2L8 x 8 x 1/2 x 0'-6", bolts K 7/8" (472G 1"), two lines on each leg; 472F (2691's
+  type 445 end): 2L4 x 3 1/2 x 3/8 x 0'-5 1/2", 2 - 7/8" each leg.  The 1/2" top plate and 472F's 2 - 7/8" through the top not built
+  (their place not dimensioned).
+- **450** (6-AB2-101, WTCI-22 p106), box beams 91 / 93: L6 x 3 1/2 x 3/8 each side, the 6" leg welded to the box's side plate and reaching
+  past its end (the box stops at the girder's flange edges) to the girder's web, the 3 1/2" leg on the web, 3 - 3/4" A325 @ 5" each side,
+  4 3/4" off the beam's centre line; the angle 12 1/2" long (10" + 1 1/4" each end, ASSUMED).
+- **287A – D** (6-AB1-94 – 94.3, WTCI-20 p236 – 239), the core's 800 row: the girder's end on the column on Q / P (287A P / Q 7 1/2 x 15/16,
+  287B P 7 x 11/16, Q 8 x 3/4; A 1'-3") with angle T on top (287A / B) or PL R (287C 5/8, 287D 1/2), bolts L (bottom) and F (top); the two
+  beams beside the column into the girder's web on 4L-4 x 3 1/2 x 0'-8 1/2" (7/16; 287D 5/16) with K 3 - 1" (287D 3/4") @ 3", back to
+  back.  Q / R are drawn wider (out under the beams' flanges, bolts G / H there) without a dimensioned outline: built the girder's flange
+  wide, hung from the lowest of the three bottom flanges (fills not drawn); the web plates S (2 PL 1'-9" / 1'-6") not built.
+- **222A / B** (6-AB1-29 / 29.1, WTCI-20 p88 / 89), 2688 at 604 / 605: PL R on the top flange (13 1/2 / 14 1/2 x 5/8, A 1'-0 3/4" /
+  0'-9 3/4") across the beams beside, PL S under the bottom flange (6 1/2 / 7 x 5/8), PL T 15 x 1/2 a stiffener under S (D / E 10"; C 10"
+  read as its depth, S's length E + 1": ASSUMED), M 3 bolts (top), P / Q 4 - 1" (bottom); the beams on angles U 2L4 x 4 x 7/16 / 3/8 x
+  0'-9", N / O 3 bolts.
+- **208A** (6-AB1-13 / 13.1, WTCI-20 p48 / 47), 2616 at 704: P 7 x 1 1/4 (B 1'-4"), R 17 x 1 1/4 x 3'-4" across the top flanges of the
+  girder and the two beams (centred, ASSUMED), Q under the girder (built its flange wide: the beams' bottoms differ), M 4 - 1 1/8" each
+  flange; the beams on 2L3 1/2 x 3 1/2 x 3/8 x 0'-8 1/2", J 3 - 7/8".  Their flange bolts K / L through Q / R not built.
+- **307A** (6-AB1-114 / 114.1, WTCI-20 p275 / 276), 2655 / 2722 at 905: Q 3/4 on P 3/4 (A 1'-0"), PL R 5/16 on top welded to the column,
+  K 4 - 3/4" in the bottom flange; angles V 2L4 x 3 1/2 x 5/16 x 0'-9" on the column's face, N 3 - 3/4" through the web.  P / Q's plan
+  sizes not scheduled: 6" / 7" (ASSUMED).
+- **220A, 2660 / 2666 at 504 / 1004:** the 16B31 passes the box column's face (its 5 1/2" flange's edge on the face) to the column's centre
+  line, as 220A draws; 2619 passes 604 on its way to 2754: the seat on 604, its end bearing on 2754's web.  **2661 / 2667 at 505 / 1005**
+  are 6 1/2" wide: beside the column the flange would cut 1/2" into it, so they stay on its face, bare (asked).
+- Angle legs on a skewed web (2655) stand off by its run over their length.
+
+**Still to read (v2.5.7), 35 ends bare:** 338C, 334A / B, 364A / B (4 each), 370A (3), 220A on a face (2661 / 2667), 170A, 310A,
+436A (2 each), 220B, 235A / B, 370C (1 each).

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.5 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections, first part (v2.5.4))  ·  **Next:** v2.5.6 — B3's remaining connection details (§7)
+**Last version:** v2.5.6 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6: 623 of 658 ends))  ·  **Next:** v2.5.7 — B3's last 14 connection details (35 ends), then B3's concrete (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -178,7 +178,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - **The iron stairs (yellow), the user:** (1) the rails enclosed: weld / cover the joints of the rails and their posts; (2) the steps
      even: the top step is cut off at different places on the three stairs.
 3. **v2.5 — B3 (SA-5 rev 5), the user's order (2026-12-16, "order looks good"):** v2.5.1 steel from the strings and Book 5,
-   20-A-1 and 20-A-2 (**done**) -> v2.5.2 the user's review fixes (**first: B5's column wraps and block walls out, done**; B3's steel review pending) -> v2.5.3 every connection from Book 6 (index WTCI-20 pp9 – 12) and
+   20-A-1 and 20-A-2 (**done**) -> **connections v2.5.4 / v2.5.6 (623 of 658 ends; the last 35 in v2.5.7)** -> v2.5.2 the user's review fixes (**first: B5's column wraps and block walls out, done**; B3's steel review pending) -> v2.5.3 every connection from Book 6 (index WTCI-20 pp9 – 12) and
    20-AB-16 Det. A / B -> v2.5.4 concrete (SCA-5's 5" core, SCA-6's 4 1/2" floor and its 8" / 12" / 18" / 11" bays, Book 8 8-AB4-11.1 –
    11.5, the core pits' slabs 8-AB3-8, **no concrete round any column and no walls but the step walls** (RULES 122, v2.5.2), **the corridor's ramp again at its north end** (as B4's
    A-A-10), the curbs / sills SCA-6 sends to A-A-12) -> v2.5.5 studs (Book 5: none on SA-5's members so far), checks, handoff.
@@ -214,6 +214,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   19-AB-912 supports (nothing to weld to on 3954; 707 draws no schedule angles).  727's 3943 clip and 707's PL 1 1/4 outline as v2.2.20.
 - **B4 concrete:** settled in v2.3.3 (the band square round the corners; the elevator lobby beyond the wall is subgrade, not the Tower A
   contract: skipped).
+- **B3 connections (v2.5.6):** 2661 / 2667 at 505 / 1005 are Book 5's 220A (the beam passing the column's face), but they are 6 1/2"
+  wide: beside the column their flange would cut 1/2" into it, so they stay on its face, without hardware — what holds them?  The other
+  assumptions of v2.5.6 (445A's bottom plates inside the flanges, 287's seats the girder's width, 307A's plate sizes, 450's angle
+  length) are listed in `docs/readings/b3_framing.md` §v2.5.6.
 - **B3 (v2.5.1, for the user's review):** 2629's number (not written); "118'-4""'s number (read "3084", no such row: built 2690); 2609 on
   "81'-7 1/2"" (no string); three pit members placed by symmetry and 2690's two unlabelled lines; Y-Y's 3" leg up; 3121's back north;
   5343's cover plate centred (no A).  `docs/readings/b3_framing.md` §Assumed.
@@ -236,6 +240,17 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.5.6 (2026-12-17): B3's connections, second part** (the user: "did good: continue with 5.6").  Read and built (sheets and pages
+  in `docs/readings/b3_framing.md` §v2.5.6): 111B / C / D, 283A – F, 353B – G, 348A / B and 349A (seats for the beams into the box columns,
+  web angles for the beams along their faces), 329A, 445A (read again: 3" plates top and bottom on each gauge line), 472A – G, 450 (the box
+  beams' angles reach past their ends to the girder's web), 287A – D, 222A / B, 208A, 307A; 220A at 504 / 1004 (2660 / 2666 now pass the
+  column's face to its centre line, as 220A draws, 1/32" off the plate) and where 2619 passes 604.  623 of 658 ends built (2,432 plates and
+  angle legs, 3,357 bolts); 35 ends of 14 details left bare for v2.5.7 (338C, 334A / B, 364A / B, 370A / C, 170A, 310A, 436A, 220B,
+  235A / B, 220A on a face).  `connections.py`: seats with 5 + bolts a flange, twin stiffeners, top plates (also wide, across the beams
+  beside), seats hung from the lowest flange where beams frame in over them and their bolt rows clear of those beams; framed angles with
+  two bolt lines; one angle where a member runs alongside; a back-to-back neighbour's bolts (another detail) staggered or shared on its
+  line beside a 472; angle legs off a skewed web.  B5 regenerated with it: identical to v2.5.5.  steel_check ':b3:' 0 / 0; offline 19 / 19.
 
 - **v2.5.5 (2026-12-17): the user's two answers.**  (1) The 12WF50 (+4) between 703 and 704 (SA-5 "2893(+4)"; the user: "try
   2695, 2893, 2895 — if none match, then just use what the sheet with the more updated revisions say"): Book 5's 2893 is a 16 x 8 BU,
