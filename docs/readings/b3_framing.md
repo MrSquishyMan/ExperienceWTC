@@ -71,3 +71,36 @@ Book 5 rows as read on the page images: `tools/plans/b3_book5.py`.  Page map of 
 ## Checks (v2.5.1)
 
 steel_check ':b3:' 0 overlaps / 0 floating; offline suite 19 / 19; the overlay of every member on the registered SA-5 (by area).
+
+## v2.5.3: the user's review (screenshots of the core; "double check your dim strings and locations")
+
+- SA-5's core read again tile by tile at full resolution (the built members drawn on the registered scan; the drawn lines sit within the
+  registration's error, about 8", of their strings).  Book 20's 20-A-2 read again: its strings (64'-10", 63'-2 1/4", 61'-7" from the south
+  line) are as built; the plan is not to scale; the N-S member's size still not legible (built 8WF20, ASSUMED).
+- **Y-Y** (the user's section): L 5 x 3 x 3/8, the 3" leg flat on the top flanges of 2744 and 2663 (to their outer edges), the 5" leg down
+  between the beams, cut 1/2" short of their flanges' tips; each angle's 5" leg on its outer side (ASSUMED).
+- **2690 at 702 / 802**: SA-5 draws the pair on the column's two faces (a rectangle the column's width between 702 and 802), so the
+  unlabelled west line is the mirror of "142'-8"" about 702's centre line ("145'-2""), not 2'-0" west of it.
+- Unresolved, for the user: the 12WF50 (+4) at 703 – 704 (SA-5 writes "2693(+4)" under it; Book 5's 2693 is a 12B22; built as 2690,
+  "106'-2 1/4"" puts it 1" south of 704: framed into 2694 / 2696); "118'-4""'s number (read "3084"/"3086", no such B3 row: built 2690).
+
+## v2.5.4: connections, first part (Book 6, the 1966 Manual)
+
+- **Kip reactions** (Book 20 note 5: standard framed connections): the 1966 Manual's Table I (bolted framed beam connections):
+  26.5K = 2 rows of 3/4" A325 friction; 47.1K = 2 rows of 1"; 54.1K = 3 rows of 7/8"; 17.4K / 17.7K = the 2-row 3/4" connection held by
+  the web's bearing; 29.7K / 31.9K 3 rows 3/4"; 60.0K / 70.0K 3 rows 1".  2L4 x 3 1/2, t 5/16 (3/4"), 3/8 (7/8"), 7/16 (1") ASSUMED from
+  Table I-A.  Back to back on one girder web the two ends share their rows (one bolt through both, RULES 114).
+- **101B / 101D** (6-AB2-2.1, WTCI-22 p5, into a wide-flange column's web) and **102B** (6-AB2-3.1, p8, into its flange): stiffened
+  seat, PL 1/2 (10WF21-72, 12WF27-72) or 5/8 (10WF77-100, 12WF79-106), 4" out (101D 6"), A 0'-6" / 0'-9" / 0'-8" / 0'-10" / 1'-2" by the
+  beam (101D 1'-4"); the seat PL the same; 2 - 3/4" bolts top and bottom.
+- **750A / B** (6-AB1-248, WTCI-21 p230): P 1/2, Q 1/2, A 0'-10" / 1'-0", B 0'-6", K 4 - 3/4" / 7/8" (read as 2 in the seat, 3" off the
+  face, and 2 in the top clip); **751A / B** (6-AB1-249, p231): P / Q 1/2, A 0'-10" / 1'-0", B 0'-4 1/2", K 4 - 7/8" / 1 1/8" @ 3";
+  **752A / B** (6-AB1-250, p233): PL P 3/4 welded C.P. to the column, 4 - 1" / 6 - 1 1/8" in two lines 3" apart, slotted;
+  **761B** (6-AB1-257, p240): a piece of 12I50 welded to the column, 6 - 1 1/8" (built as its web; its flanges not built, ASSUMED).
+  The top clips L4 x 3 1/2 x 5/16 x 0'-5 1/2" (6-AB1-1, ASSUMED: the sheets draw "top clip L" without a size).
+- Channels (3121, 20-A-1's three): one angle on the flat back; coped where they meet a girder's flanges.  Box beams 91 / 93: 450 not read
+  yet (they stop at the girders' flange tips).
+- A beside-the-column detail not read yet is left without hardware (v2.2's 220A stand-in no longer used for unknown details).
+- **Not read yet (next round), ends left bare:** 349A (15), 283F (12), 111B (11), 283A (10), 329A (8), 445A (8), 472E / F (8 each),
+  348A (6), 353B (6), 287A (6), 220A beside (5), 338C, 334A / B, 364A / B, 283C, 450, 111C (4 each), 348B, 222A / B, 370A, 111D, 208A,
+  287B / C / D (3 each), 170A, 307A, 310A, 436A, 472C / D (2 each), 353C / E / F / G, 283B, 472A / B, 220B, 235A / B, 370C (1 each).

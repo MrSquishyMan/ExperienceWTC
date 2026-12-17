@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.3 (2026-12-16; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out)  ·  **Next:** v2.5.4 — B3's connections from Book 6 (§7)
+**Last version:** v2.5.4 (2026-12-16; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections, first part (v2.5.4))  ·  **Next:** v2.5.5 — B3's remaining connection details (§7)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -236,6 +236,17 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.5.4 (2026-12-16): B3's connections, first part** (the user: "next up is connections").  `b3_framing.py` now calls
+  `connections.build` (as B5) with Book 5's left / right ends (members turned so 'a' is the left end: west, or south).  Read and built:
+  the kip reactions (the 1966 Manual's Table I: rows / bolt size per kips, `KIPN`), 101B / 101D / 102B (6-AB2-2.1 / 3.1: stiffened
+  seats by the beam's size), 750A / B, 751A / B (6-AB1-248 / 249), 752A / B (6-AB1-250), 761B (6-AB1-257); 111A, 111H, 220A, 260C,
+  283I, 353A, 753 as before.  About 490 of 658 ends built (1,824 plates and angle legs, 2,293 bolts); the other 40 detail families (about 170 ends) are listed in
+  `docs/readings/b3_framing.md` §v2.5.4 and left bare until read (no stand-ins: v2.2's 220A fallback for an unread beside-the-column
+  detail removed).  `connections.py` changes (they reach B5 only when it is regenerated: check it then): back-to-back framed
+  connections on one girder web share one row plan (their bolts merge); bolts through a skewed web take its skew; channels take one
+  angle on their back and are coped like beams (framing.ts); the clash check sees the beams' flanges; seats shorter than two rows put
+  them @ 3" centred; an angle leg crowding another connection's angle is cut short.  2609 put on 2687's line "81'-8"" (no string: ASSUMED).  No bolt left out.  steel_check ':b3:' 0 / 0; offline 19 / 19.
 
 - **v2.5.3 (2026-12-16): B3 review fixes; B5's channel casings and the concrete in the columns' lips taken out.**  The user, on v2.5.2:
   screenshots of the core (Y-Y, 20-A-2, the pit band), "double check your dim strings and locations"; then "you've encased the [

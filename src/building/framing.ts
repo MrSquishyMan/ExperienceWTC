@@ -131,9 +131,18 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' = 'B5'): { note
     } else if (m.kind === 'chan') {
       // a channel: the web's back on the string's line side `back`, the flanges from it to the toes (no fillets)
       const sg = m.back ?? 1, wb = lat + sg * sz.bf / 2, wi = wb - sg * sz.tw, toe = wb - sg * sz.bf, bot = m.top - sz.d;
-      slab(Math.min(wb, wi), Math.max(wb, wi), bot, m.top, SRC, `${T}:web`);
-      slab(Math.min(wi, toe), Math.max(wi, toe), m.top - sz.tf, m.top, SRC, `${T}:tf`);
-      slab(Math.min(wi, toe), Math.max(wi, toe), bot, bot + sz.tf, SRC, `${T}:bf`);
+      // each end's flanges held back where they would meet a girder's flanges, the web coped clear of them (as wideFlange, v2.5.4)
+      const lowA = (ax ? a[2] : a[0]) <= (ax ? b[2] : b[0]), eLo = (lowA ? m.ends.a : m.ends.b) ?? {}, eHi = (lowA ? m.ends.b : m.ends.a) ?? {};
+      const W0 = Math.min(wb, wi), W1 = Math.max(wb, wi), F0 = Math.min(wi, toe), F1 = Math.max(wi, toe);
+      slab(F0, F1, m.top - sz.tf, m.top, SRC, `${T}:tf`, t0 + (eLo.tf ?? 0), t1 - (eHi.tf ?? 0));
+      slab(F0, F1, bot, bot + sz.tf, SRC, `${T}:bf`, t0 + (eLo.bf ?? 0), t1 - (eHi.bf ?? 0));
+      const wLo = Math.max(eLo.tf ?? 0, eLo.bf ?? 0), wHi = Math.max(eHi.tf ?? 0, eHi.bf ?? 0);
+      slab(W0, W1, bot, m.top, SRC, `${T}:web`, t0 + wLo, t1 - wHi);
+      for (const [e, u0, u1] of [[eLo, t0, t0 + wLo], [eHi, t1 - wHi, t1]] as [End, number, number][]) {
+        if (u1 - u0 < 1e-5) continue;
+        const yt = (e.tf ?? 0) > 0 ? m.top - Math.max(sz.tf, e.cope_top ?? 0) : m.top, yb = (e.bf ?? 0) > 0 ? bot + Math.max(sz.tf, e.cope_bot ?? 0) : bot;
+        if (yt - yb > 1e-3) slab(W0, W1, yb, yt, SRC, `${T}:web`, u0, u1);
+      }
     } else {
       // the rolled shapes from the Manual's table (with their fillets); the welded built-ups (type 300) from the level's table, no fillets
       const L0 = Math.hypot(b[0] - a[0], b[2] - a[2]);

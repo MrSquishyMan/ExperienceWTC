@@ -79,6 +79,26 @@ def col_face(cid, ax, sgn, lat, half, el):
         return ctr[ax] - sgn * bf / 2
     r = box(c); return r[ax] if sgn > 0 else r[2 + ax]
 
+def col_span(cid, ax, sgn, lat, half, el):
+    """the lateral extent a seat or angle welded to the face may take (as tools/plans/b4_framing.py)"""
+    WIDE = (-1e9, 1e9)
+    c = CB[cid]; ctr = (c['x'], c['z'])
+    if cid in CORE_P and 'B' in piece(CORE_P[cid], el):
+        p = piece(CORE_P[cid], el); B, T2 = p['B'] * IN, p['T2'] * IN
+        if ax == 0: return WIDE
+        inside = abs(lat - ctr[0]) + half <= B / 2 - T2 + 1e-6
+        return (ctr[0] - (B / 2 - T2), ctr[0] + (B / 2 - T2)) if inside else WIDE
+    rolled = None
+    if cid in CORE_P: rolled = (WF[piece(CORE_P[cid], el)['shape']], 0)
+    elif cid in INT_P: rolled = (WF[piece(INT_P[cid], el)['shape']], 1 if INT_P[cid]['flangesAlong'] == 'x' else 0)
+    if rolled:
+        w, dax = rolled; d, tf, k = w['d'] * IN, w['tf'] * IN, w['k'] * IN
+        o = ctr[1 - ax]
+        if ax == dax: return WIDE
+        if abs(lat - o) + half <= d / 2 - tf + 1e-6: return (o - (d / 2 - k), o + (d / 2 - k))
+        return WIDE
+    return WIDE
+
 # ---------------------------------------------------------------- the members, read off SA-5 (docs/readings/b3_framing.md)
 # Each: (number, end a, end b, top of steel, how its line was placed, options).  An end is ('c', column) -> the column's face (or its
 # centre line where the member passes beside it, 'b'), ('g', number[, which]) -> that member's web, or ('x', coordinate) as drawn.
@@ -238,7 +258,7 @@ m(2754, G(2688), G(2616), E(106, 7), 'on 2683\'s line "106\'-7"" (SA-5\'s "107\'
 m(2685, G(2688), G(2616), E(100, 4.5), '"100\'-4 1/2""')
 m(2629, G(2685), G(2613), S(127, 0.5), '"127\'-0 1/2"" (8B13; its number not written: Book 5\'s 8B13 2629, 17.4K / 17.4K, ASSUMED)')
 m(3121, G(2685), G(2613), S(116, 1.5), '"116\'-1 1/2"" (9[13.4)', shape='9CH13.4', back=-1)
-m(2613, G(2620), C('706'), E(89, 6.5), '"89\'-6 1/2""'); m(2609, G(2620), G(2713), E(81, 7.5), 'measured off 606\'s centre line (no string): ASSUMED "81\'-7 1/2""')
+m(2613, G(2620), C('706'), E(89, 6.5), '"89\'-6 1/2""'); m(2609, G(2620), G(2713), E(81, 8), 'no string: on 2687\'s line "81\'-8"" across 2713 (measured 81\'-7 1/2" off 606\'s centre line), ASSUMED')
 m(2609, G(2621), G(2713), E(73, 0), '"73\'-0""'); m(2610, G(2621), C('707'), E(63, 3), '"63\'-3"" (707\'s centre line)')
 m(2609, G(2622), G(2714), E(55, 0), '"55\'-0""'); m(2609, G(2622), G(2714), E(46, 1), '"46\'-1""')
 # 700 row, the elevator pits (+4), 800 beam line
@@ -478,8 +498,8 @@ for d in members:
             flanged = side == 0 or side == -sgn
             gt, gb = g['top'], g['top'] - G_['d']; top, bot = d['top'], d['top'] - S_['d']
             hits = flanged and (top > gt - G_['tf'] + 1e-4 or bot < gb + G_['tf'] - 1e-4)
-            if kind(d) != 'wf' and hits:
-                face = wc - sgn * (G_['bf'] - G_['tw'] / 2 if side else G_['bf'] / 2)     # a box / channel: to the flange's tip
+            if kind(d) == 'box' and hits:
+                face = wc - sgn * (G_['bf'] - G_['tw'] / 2 if side else G_['bf'] / 2)     # a box: to the flange's tip (a channel is coped, v2.5.4)
             gsk = abs(g['p0']['b'][1 - g['ax']] - g['p0']['a'][1 - g['ax']]) / max(1e-6, abs(g['p0']['b'][g['ax']] - g['p0']['a'][g['ax']]))
             p[ax] = round(face - sgn * (S_['bf'] / 2 * (skew + gsk)), 4); relat(d, p)
             E_[end] = dict(to='beam', id=g['no'], gi=g['i'], flanged=flanged, gskew=gsk, approach_flanges=G_['bf'] - G_['tw'] / 2 if side else G_['bf'] / 2)
@@ -495,7 +515,7 @@ for d in members:
         fl = e.pop('flanged'); out = e.pop('approach_flanges'); gsk = e.pop('gskew')
         back = max(0.0, out - G_['tw'] / 2) + (IN / 16 if fl else 0) + S_['bf'] * gsk
         e['girder_top'] = gt; e['girder_bot'] = gb
-        if kind(d) != 'wf' or not fl:
+        if kind(d) == 'box' or not fl:
             e['tf'] = e['bf'] = e['cope_top'] = e['cope_bot'] = 0.0; continue
         e['tf'] = round(back, 4) if top > gt - G_['tf'] - IN / 8 else 0.0
         e['bf'] = round(back, 4) if bot < gb + G_['tf'] + IN / 8 else 0.0
@@ -503,6 +523,14 @@ for d in members:
         e['cope_bot'] = round(max(0.0, (gb + G_['tf']) - bot) + (0.5 * IN if e['bf'] else 0), 4) if e['bf'] else 0.0
         if e['cope_top'] + e['cope_bot'] > S_['d'] - 2 * S_['tf']:
             notes.append(f'{d["no"]} end {end}: copes leave no web ({e["cope_top"] * 12:.2f}" + {e["cope_bot"] * 12:.2f}") on {g["no"]}')
+
+# ---------------------------------------------------------------- Book 5's left / right: an east-west member's left end west, a north-south
+# member's left end south (the plan's text read from below / from the right; as B5 / B4), so 'a' is the left end
+for d in members:
+    ax = d['ax']; A, B_ = d['p']['a'], d['p']['b']
+    if (ax == 0 and A[0] > B_[0]) or (ax == 1 and A[1] < B_[1]):
+        d['p']['a'], d['p']['b'] = B_, A; d['a'], d['b'] = d['b'], d['a']
+        d['ends']['a'], d['ends']['b'] = d['ends']['b'], d['ends']['a']
 
 # ---------------------------------------------------------------- output
 out_m = []
@@ -549,12 +577,39 @@ angles = [dict(x=x, side=sd, top=TYP, flat=[z0g - bf1 / 2, z1g + bf2 / 2], down=
                    f'with the connections), the 5" leg down between the beams, cut 1/2" short of their flanges\' tips; the 5" leg on the angle\'s {"west" if sd < 0 else "east"} side (ASSUMED)')
           for x, t, sd in zip(YY, ['41\'-8"', '40\'-0"'], (-1, 1))]
 
+# ---------------------------------------------------------------- the connections (Book 6 / Book 20; tools/plans/connections.py), v2.5.4
+import connections
+KIN = {'16B26': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '12B16.5': 5 / 8, '12B14': 9 / 16, '10B15': 9 / 16, '8B13': 9 / 16, '8B15': 5 / 8,
+       '8WF17': 11 / 16, '8WF28': 0.84, '10WF21': 0.69, '10WF25': 0.81, '10WF29': 0.88, '10WF33': 0.94, '12WF27': 0.88, '12WF36': 1.0, '14WF30': 0.88,
+       '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06, '12WF40': 1.0, '10WF45': 1.06, '8WF20': 0.69}      # = src/gen/steel.ts KIN
+def axis_(m): return 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1
+# the connection builder sees each member with its Book 5 row (20-A-1 / 20-A-2's: Book 20's 20-AB-16 Det. A / B by their kips: built
+# with the standard connection, v2.5.4); members without a row are left to it
+cm = []
+for o in out_m:
+    q = dict(o)
+    if not q['sched'] and q.get('ref20'):
+        k_ = '17.4K' if q['ref20'] == '20-A-1' else '26.5K'
+        q['sched'] = dict(type=100, fy=36, shape=q['shape'], left=k_, right=k_, remark='Book 20 20-AB-16 Det. A / B (standard connection, ASSUMED its kips)', page='', studs=None)
+    cm.append(q)
+conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span))
+built = {}
+for p_ in conns['parts']: built.setdefault(p_['g'], 0); built[p_['g']] += 1
+todo = {}
+for i, q in enumerate(cm):
+    if not q['sched']: continue
+    for e in ('a', 'b'):
+        if f'm{i}{e}' not in built and q['ends'][e]['to'] != 'free':
+            det = q['sched']['left' if e == 'a' else 'right']; todo.setdefault(det, []).append(f'{q["no"]}{e}')
+notes += conns['notes']
+notes.append('v2.5.4: connection details not yet read (ends left without hardware, next round): ' + '; '.join(f'{k} ({len(v)})' for k, v in sorted(todo.items(), key=lambda t: -len(t[1]))))
+
 nos = sorted({d['no'] for d in members if d['no']})
 notes.append(f'B3 (SA-5 rev 5): {len(members)} members, {len(nos)} numbers; Book 5 rows not on SA-5: {sorted(set(B5) - set(nos))}')
 out = dict(level='B3', name='Sub-Level 2 framing (El 274), SA-5 rev 5', ref=REF, typ=TYP,
            shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items()},
            source='tools/plans/b3_framing.py (SA-5 rev 5; Book 5 5-AB1 / 5-AB2; Book 20 20-A-1, 20-A-2)',
-           members=out_m, posts=[], angles=angles, notes=notes)
+           members=out_m, posts=[], angles=angles, conn_parts=conns['parts'], bolts=conns['bolts'], notes=notes)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b3_framing.json')
 json.dump(out, open(p, 'w'), indent=1)
 print(len(out_m), 'members;', len(nos), 'numbers'); [print(' ', n) for n in notes]
