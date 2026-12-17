@@ -17,13 +17,15 @@ to make smooth openings"), from Book 8's 8-AB3-2.1 - 2.4 ("Concrete fireproofing
   * the casings' bottom cover 3" in the core (8-AB3-2.1 note 1: "b = 3" in Tower A cores, floor 9 & below"), 2" elsewhere;
   * the concrete cut round each column's own section (the box columns' lips, the wide flanges' flanges and web) and the wall's
     steel (its columns' inner plates, the braces' plates), not their outlines: no bare connection left in a lip;
-  * each column wrapped where casings meet it (8-AB3-2.4 detail Q: "conc. cover over steel members and conns 2" min."): 2" round
-    the column and every connection part on it, from 2" under the lowest part up to the slab;
   * each opening's edges from its dimension strings where SCA-2 gives them, else 2" past the flange of the beam it is drawn on
-    (RULES 118), and straight past a column standing in it (on the wrap's face: the user's "smooth openings");
-  * the part plan's slab 4 1/2" with H-H's thickened edge, and its two pieces on 12" cavity walls; the step walls 12" cavity walls
+    (RULES 118);
+  * the part plan's slab 4 1/2" with H-H's thickened edge, and its two pieces (their block walls wait for the architecture); the step walls 12" cavity walls
     (8-AB4-8.1 B-B; the user: 4" CMU, 2" rigid insulation, 6" CMU); the bands across the wall (M-M, P-P, R-R); the channels' casing
     outside walls 200 / 300 (K-K / L-L).
+v2.5.2 (the user, 2026-12-16: "take all of these encased column things out and fix what you broke by adding it ... I told you no walls"):
+  no concrete round the columns (no sheet draws it: 8-AB3-2.4 detail Q covers members and connections, it does not wrap columns; the
+  columns get CMU with the architecture); the openings' sides back on their strings / the beam rule; the part plan's block walls (SCA-2
+  "For block wall see Arch. Dwgs.") taken out: architecture.  The step walls in the slab changes (8-AB4-8.1 B-B) stay.
 
 Method: the plan is drawn into a 1" raster: every beam's casing strip and every column (and the posts and hangers that pass through
 the slab) is a wall; the rest falls into bays (connected cells).  A bay with beams round at least half its edge is a slab bay; one the
@@ -158,17 +160,8 @@ PART = dict(x0=-14.875, z0=6.5, x1=-3.0, z1=18.458, top=251.0, steel=242 + (8 * 
 PARTS3 = [(s_(118, 5.5), s_(106, 7), s_(97, 1), s_(85, 1.5), "over the part framing by 803 (118'-5 1/2\" .. 106'-7\" x 97'-1\" .. 85'-1 1/2\")"),
           (s_(106, 7), s_(90, 1), s_(92, 7.5), s_(85, 1.5), "the middle piece, on block walls (106'-7\" .. 90'-1\" x 92'-7 1/2\" .. 85'-1 1/2\")"),
           (s_(90, 1), s_(82, 1), s_(92, 7.5), s_(60, 7.5), "the L's leg, on block walls (90'-1\" .. 82'-1\" x 92'-7 1/2\" .. 60'-7 1/2\")")]
-# its block walls (SCA-2: "For block wall see Arch. Dwgs.", drawn dashed 1'-0" inside the pieces' long edges; 12" cavity walls as the step
-# walls, the user), outer faces flush with the slab's edges, from the floor under (B6, El 242'-0") to the slab's underside; the 4" wythe
-# inside (ASSUMED, asked with the step walls).  (x0, x1, z0, z1, the inside face: 'x0' / 'x1' / 'z0' / 'z1', what)
-_m, _l = PARTS3[1], PARTS3[2]
-PARTWALLS = [(_m[0], _l[0], _m[2], _m[2] + 1.0, 'z1', "the middle piece's north wall"),
-             (_m[0], _l[0], _m[3] - 1.0, _m[3], 'z0', "the middle piece's south wall"),
-             (_l[0], _l[1], _l[2], _l[2] + 1.0, 'z1', "the L's north wall"),
-             (_l[1] - 1.0, _l[1], _l[2] + 1.0, _l[3], 'x0', "the L's east wall"),
-             (_l[0], _l[1] - 1.0, _l[3] - 1.0, _l[3], 'z0', "the L's south wall"),
-             (_l[0], _l[0] + 1.0, _m[3], _l[3] - 1.0, 'x1', "the L's west wall")]
-PARTWALL_BOT = 242.0
+# its block walls (SCA-2: "For block wall see Arch. Dwgs.", drawn dashed 1'-0" inside the pieces' long edges): architecture, not built
+# here (v2.5.2, the user: "I told you no walls"); the two pieces stand on them once the architecture builds them.
 # H-H (8-AB4-8.2): the slab's north edge on "97'-1"", thickened: 1'-0" deep for 1'-0" from 803's face (its south face) and 6" deep in
 # front of the column, 1'-5 1/2" in all (the sheet's "4"" from the column's face to the edge: the user's Revit puts 803's face 1 1/2"
 # further south, so the face is the built column's)
@@ -187,49 +180,10 @@ OPEN_AT = [(-93.88, -96.42, 'NW corner bay by 101 (X; 2 - #5 round it)'), (84.46
            (-58.92, -32.21, 'by 601 (X, "169\'-8"" / "141\'-1"")'), (-58.92, -22.75, 'by 601, the narrow bay under 5885 (X)'),
            (20.12, 2.46, 'the stair by 704 / 705 (X, 8-AB1-5)'), (-8.63, 1.62, 'by 803 (X)'), (-78.58, 30.04, 'west strip by 1000, between 5914 and 5916 (X, "194\'-8"")'),
            (-58.88, 22.83, 'by 901, the narrow bay over 5885 (X, "169\'-8"")'), (-58.88, 32.25, 'by 901 (X, "169\'-4"")')]
-# ---------------------------------------------------------------- v2.4.4: the columns' wraps (8-AB3-2.4 detail Q) and the openings' edges
-# A column is wrapped where beams frame into it: 2" round its own section and every part of every connection on it (seats, angles,
-# stiffeners, tees, bolts), from 2" under the lowest part (never higher than the casings meeting it) up to the slab.
-PARTS, BOLTS = L['conn_parts'], L['bolts']
-def bolt_box(b):
-    lo_, hi_ = min(b['c0'], b['c1']) - 0.11, max(b['c0'], b['c1']) + 0.13; r_ = 0.08
-    if b['ax'] == 1: return (b['p'][0] - r_, b['p'][0] + r_, b['p'][1] - r_, b['p'][1] + r_, lo_, hi_)
-    if b['ax'] == 0: return (lo_, hi_, b['p'][1] - r_, b['p'][1] + r_, b['p'][0] - r_, b['p'][0] + r_)
-    return (b['p'][0] - r_, b['p'][0] + r_, lo_, hi_, b['p'][1] - r_, b['p'][1] + r_)
-def rdist(a, b):                               # plan distance between two (x0, x1, z0, z1) rectangles (0 if they touch)
-    dx = max(a[0] - b[1], b[0] - a[1], 0); dz = max(a[2] - b[3], b[2] - a[3], 0); return max(dx, dz)
-WRAPS = []
-PERBOX = {}                                    # the wall's columns: their beams' end connections on the inner face wrapped too
-for w_ in WALLFP:
-    if not w_[4].startswith('col:perimeter:'): continue
-    cid = w_[4].split(':')[2]; b_ = PERBOX.get(cid, (1e9, -1e9, 1e9, -1e9))
-    PERBOX[cid] = (min(b_[0], w_[0]), max(b_[1], w_[1]), min(b_[2], w_[2]), max(b_[3], w_[3]))
-for cid, CB in sorted(COLBOX.items()) + sorted(PERBOX.items()):
-    G = sorted({p_['g'] for p_ in PARTS if p_['hi'][1] > 246 and rdist(CB, (p_['lo'][0], p_['hi'][0], p_['lo'][2], p_['hi'][2])) <= IN / 16})
-    if not G: continue
-    # one wrap for each height the connections are at (5913 at +9'-2" under 501's core beams at +13'-2": two wraps, not one block)
-    per = []
-    for g in G:
-        bx = [(p_['lo'][0], p_['hi'][0], p_['lo'][2], p_['hi'][2], p_['lo'][1], p_['hi'][1]) for p_ in PARTS if p_['g'] == g]
-        bx += [bolt_box(b) for b in BOLTS if b['g'] == g]
-        m = ms[int(g[1:-1])]
-        per.append(dict(g=[g], bx=bx, lo=min(b[4] for b in bx) - COVER, hi=m['top'] + COVER, beams=[m['no']], ptop=max(b[5] for b in bx) + COVER))
-    per.sort(key=lambda q: q['lo'])
-    cl = []
-    for q in per:
-        if cl and q['lo'] < cl[-1]['hi'] - 1e-6:
-            c = cl[-1]; c['g'] += q['g']; c['bx'] += q['bx']; c['hi'] = max(c['hi'], q['hi']); c['beams'] += q['beams']; c['ptop'] = max(c['ptop'], q['ptop'])
-        else: cl.append(dict(q))
-    for c in cl:
-        bx = c['bx']
-        WRAPS.append(dict(col=cid, x0=min([CB[0]] + [b[0] for b in bx]) - COVER, x1=max([CB[1]] + [b[1] for b in bx]) + COVER,
-                          z0=min([CB[2]] + [b[2] for b in bx]) - COVER, z1=max([CB[3]] + [b[3] for b in bx]) + COVER,
-                          low=c['lo'], top_est=c['hi'], ptop=c['ptop'], groups=c['g'], beams=sorted(set(c['beams'])), mi=sorted({int(g[1:-1]) for g in c['g']})))
-
+# ---------------------------------------------------------------- the openings' edges
 # The openings' edges (RULES 118): each side from its dimension string on SCA-2 where the sheet gives one (read v2.4.4 at 3x off the
 # registered scan; the scan's fit is a foot out locally, so the strings, not the drawn lines, place them), else 2" past the flange of
-# the beam the side is drawn on; a column standing in a side moves that side to its wrap's face, so the edge runs straight (the user:
-# "fully wrap columns to make smooth openings").  {side: (value, how)}; sides not given take the beam rule.
+# the beam the side is drawn on.  {side: (value, how)}; sides not given take the beam rule.
 OPEN_EDGES = {
     'by 601 (X': dict(W=(s_(169, 4), '"169\'-4""'), N=(s_(141, 1), '"141\'-1"" (5837 on "141\'-11"")'), S=(s_(129, 6.5), '"129\'-6 1/2""')),
     'by 901 (X': dict(W=(s_(169, 4), '"169\'-4""'), E=(s_(155, 8), '"4"" off 5836 ("155\'-4"")')),
@@ -265,24 +219,7 @@ for (ox, oz, why) in OPEN_AT:
         h = SH[m['shape']]['bf'] / 2 * IN + COVER
         ln_ = m['a'][0] if side in 'WE' else m['a'][1]
         R_[side] = (ln_ + h if side in 'WN' else ln_ - h, f'2" past {m["no"]}\'s flange ({m["shape"]})')
-    # a column's wrap standing into the opening at its level: that side on the wrap's face, straight
     sb = [side_beam(ox, oz, k) for k in 'WENS']; lvl_ = max([m['top'] for m in sb if m is not None] or [0])
-    for W_ in WRAPS:
-        if W_['top_est'] < lvl_ + COVER - IN: continue
-        r = [R_[k][0] for k in 'WENS']
-        x0r = r[0] if r[0] is not None else -1e9; x1r = r[1] if r[1] is not None else 1e9
-        z0r = r[2] if r[2] is not None else -1e9; z1r = r[3] if r[3] is not None else 1e9
-        if not (W_['x1'] > x0r + 1e-6 and W_['x0'] < x1r - 1e-6 and W_['z1'] > z0r + 1e-6 and W_['z0'] < z1r - 1e-6): continue
-        if abs(ox - (W_['x0'] + W_['x1']) / 2) > 30 or abs(oz - (W_['z0'] + W_['z1']) / 2) > 30: continue
-        pen = {'W': W_['x1'] - x0r, 'E': x1r - W_['x0'], 'N': W_['z1'] - z0r, 'S': z1r - W_['z0']}
-        side = min(pen, key=pen.get)
-        # along most of that side: the side moves to the wrap's face (straight); at a corner only: the wrap stands in the corner
-        # (the opening notched round the wrapped column, the slab over the wrap)
-        if side in 'WE': ln0, ln1, a, b = W_['z0'], W_['z1'], max(z0r, -200), min(z1r, 200)
-        else: ln0, ln1, a, b = W_['x0'], W_['x1'], max(x0r, -200), min(x1r, 200)
-        if (min(ln1, b) - max(ln0, a)) < 0.5 * (b - a): continue
-        val = {'W': W_['x1'], 'E': W_['x0'], 'N': W_['z1'], 'S': W_['z0']}[side]
-        R_[side] = (val, R_[side][1] + f'; on {W_["col"]}\'s wrap ({pen[side] * 12:.1f}" in)')
     OPENR.append(dict(at=(ox, oz), why=why, R=R_, lvl=lvl_))
 
 # ---------------------------------------------------------------- the raster: 1" cells whose lines include every true face
@@ -301,12 +238,10 @@ for k, m in enumerate(ms):
     if abs(bx_ - ax_) > abs(bz_ - az_): TZ += [*BAND[k], *lay]; TX += list(SPAN[k])
     else: TX += [*BAND[k], *lay]; TZ += list(SPAN[k])
 for x0_, z0_, x1_, z1_, _ in HOLES: TX += [x0_, x1_]; TZ += [z0_, z1_]
-for W_ in WRAPS: TX += [W_['x0'], W_['x1']]; TZ += [W_['z0'], W_['z1']]
 for o in OPENR:
     for k, (v, _) in o['R'].items():
         if v is not None: (TX if k in 'WE' else TZ).append(v)
 for P_ in PARTS3: TX += [P_[0], P_[1]]; TZ += [P_[2], P_[3]]
-for w_ in PARTWALLS: TX += [w_[0], w_[1]]; TZ += [w_[2], w_[3]]
 TZ += [HH_Z0, HH_Z1, HH_Z2, -(REF - 19 * IN)]
 def grid(T, a, b):
     T = sorted(v for v in T if a < v < b)
@@ -370,10 +305,14 @@ LEVEL_AT = [(42.6, -34.0, 254.5, 'A-A-9: inside the north wing\'s roof over the 
 
 # ---------------------------------------------------------------- bays
 lab, nb = ndimage.label(~wall)
-g = cv2.imread(SCAN, 0); ink = (g < 128).astype(np.uint8); ink = cv2.dilate(ink, np.ones((5, 5), np.uint8))
+g = cv2.imread(SCAN, 0) if os.path.exists(SCAN) else None
+ink = cv2.dilate((g < 128).astype(np.uint8), np.ones((5, 5), np.uint8)) if g is not None else None
+_OLDHITS = {tuple(b['bbox']): b['xhits'] for b in json.load(open(os.path.join(ROOT, 'data', 'tower_a', 'b5_concrete.json')))['bays']} if g is None else {}
 def px(x, z): return FIT[0] * x + FIT[1], FIT[2] * z + FIT[3]
 def crossed(x0, z0, x1, z1):
-    """the scan draws an X corner to corner over this rectangle"""
+    """the scan draws an X corner to corner over this rectangle (logged only; without the scan, the last run's reading)"""
+    if ink is None:
+        h = _OLDHITS.get((round(x0, 3), round(z0, 3), round(x1, 3), round(z1, 3)), [None, None]); return False, h
     hits = []
     for (ax_, az_, bx_, bz_) in ((x0, z0, x1, z1), (x0, z1, x1, z0)):
         n, k = 60, 0
@@ -414,7 +353,7 @@ for k, s in enumerate(sl_all, start=1):
     ov = [(e, w_) for (ox, oz, e, w_) in LEVEL_AT if lab[iz(oz), ix(ox)] == k]
     if ov: top = ov[0][0]
     bays.append(dict(k=k, bbox=[round(x0, 3), round(z0, 3), round(x1, 3), round(z1, 3)], area=round(area, 1), opening=bool(op or no),
-                     why=(op or no)[0] if (op or no) else '', xhits=[round(h, 2) for h in hits], top=round(top, 4),
+                     why=(op or no)[0] if (op or no) else '', xhits=[round(h, 2) if h is not None else None for h in hits], top=round(top, 4),
                      beams=[ms[i]['no'] for i in touching], weights={str(round((t + OVER - 242) * 12, 1)): int(n) for t, n in sorted(wt.items())}))
 
 inside = np.zeros_like(wall); inside[iz(-FACE_IN):iz(FACE_IN), ix(-FACE_IN):ix(FACE_IN)] = True   # (to the wall's inner plates)
@@ -570,7 +509,7 @@ def rects(mask):
 # ---------------------------------------------------------------- the part plan's slab (SCA-2 "PART PLAN, slab El (+9'-0")")
 # Over the +8'-10" part framing by 803 (5927, 5929, 5930, 5931), under the main slab: the user (v2.2.13 review) "the top of the concrete
 # slab over that 8'-10 steel in the plenum is 9ft"; v2.4.4 (the user): 4 1/2" as H-H draws it, the steel's tops 2 1/2" up into it, and its
-# two pieces on block walls (PARTS3 / PARTWALLS above)
+# two pieces (PARTS3 above; their block walls with the architecture)
 PART['t'] = T_SLAB
 pm = np.zeros_like(wall)
 for P_ in PARTS3: pm[iz(P_[2]):iz(P_[3]), ix(P_[0]):ix(P_[1])] = True
@@ -785,50 +724,6 @@ p0 = PARTS3[0]
 for (za, zb, dep, what) in ((HH_Z0, HH_Z1, 6 * IN, '6" deep in front of 803'), (HH_Z1, HH_Z2, 1.0, '1\'-0" deep')):
     for r in free_pieces(cellmask(p0[0], p0[1], za, zb) & pm, PART['top'] - dep, PART['top'] - T_SLAB, cast()):
         addbox(r, 'hh', 'concrete', f'8-AB4-8.2 section H-H: the part slab\'s edge on "97\'-1"" thickened, {what} (2 - #5 top, 3 - #5 bottom, #3 ties @ 8"), cut round 803 and the part framing')
-# the part plan's block walls under its two other pieces: 12" cavity walls, El 242'-0" to the slab's underside
-partwalls = []
-for (x0, x1, z0, z1, face, what) in PARTWALLS:
-    M = cellmask(x0, x1, z0, z1)
-    jj, ii = np.nonzero(M)
-    dist = {'x0': CX[ii] - x0, 'x1': x1 - CX[ii], 'z0': CZ[jj] - z0, 'z1': z1 - CZ[jj]}[face]   # from the inside face
-    for a_, b_, layer in LAYERS:
-        sel = (dist >= a_ - 1e-6) & (dist < b_ + 1e-6)
-        LM = np.zeros_like(wall); LM[jj[sel], ii[sel]] = True
-        for r in free_pieces(LM, PARTWALL_BOT, PART['top'] - T_SLAB, cast()):
-            walls.append(dict(x0=round(r[0], 4), z0=round(r[2], 4), x1=round(r[1], 4), z1=round(r[3], 4), bot=r[4], top=r[5], layer=layer, part=what))
-
-# the columns' wraps (8-AB3-2.4 detail Q): from 2" under the lowest connection part (and never above the casings' soffits meeting the
-# column) up to the highest ceiling of those casings by the column; only where nothing is cast already
-wraplog = []
-for W_ in WRAPS:
-    idx = W_['mi']
-    bots = [casing(ms[k])[1] for k in idx]
-    M = cellmask(W_['x0'], W_['x1'], W_['z0'], W_['z1'])
-    near = ndimage.binary_dilation(M, iterations=2)
-    tops = []
-    for k in idx:
-        for (_, j0, i0_, own, ceil, bot) in CASOF.get(k, []):
-            sl = (slice(j0, j0 + own.shape[0]), slice(i0_, i0_ + own.shape[1]))
-            v = ceil[near[sl] & own]; tops += v[~np.isnan(v)].tolist()
-    if not tops: tops = [ms[k]['top'] + COVER for k in idx]
-    wb = min([W_['low']] + bots); wt = max(tops) if tops else W_['top_est']
-    # 2" over the highest part (a top angle standing over a casing that does not carry a slab), never over a slab above the column
-    cap_ = [t for t in levels if (lvmask[t] & near).any() and t >= wt - 1e-6]
-    wt = max(wt, W_['ptop'])
-    if cap_: wt = min(wt, min(cap_))
-    n0 = len(boxes)
-    # in an opening's corner (at its level) the wrap rises to the slab's top, the slab cut out of the opening going on over it
-    for o in OPENR:
-        if 'Rm' not in o or W_['top_est'] < o['lvl'] + COVER - IN: continue
-        Mi = M & o['Rm']
-        if not Mi.any(): continue
-        M = M & ~Mi
-        for r in free_pieces(Mi, wb, o['lvl'] + OVER, cast()):
-            addbox(r, 'wrap', 'concrete', f'8-AB3-2.4 detail Q: column {W_["col"]} wrapped in the opening\'s corner ("{o["why"][:40]}"), up to the slab\'s top')
-    for r in free_pieces(M, wb, wt, cast()):
-        addbox(r, 'wrap', 'concrete', f'8-AB3-2.4 detail Q ("conc. cover over steel members and conns 2" min."): column {W_["col"]} wrapped 2" round its section and its connections ({", ".join(str(b) for b in W_["beams"])}), El {wb:.3f} - {wt:.3f}')
-    wraplog.append(dict(col=W_['col'], x0=round(W_['x0'], 4), x1=round(W_['x1'], 4), z0=round(W_['z0'], 4), z1=round(W_['z1'], 4), bot=round(wb, 4), top=round(wt, 4), pieces=len(boxes) - n0, beams=W_['beams']))
-
 # the bands across the wall (8-AB4-8.3 M-M, 8.4 P-P / R-R), between the wall's columns (their plates' faces), cut round the braces
 def colface(cid, k):
     v = [w_ for w_ in WALLFP if w_[4].startswith(f'col:perimeter:{cid}:')]
@@ -935,11 +830,11 @@ for (x, z, what), d_ in zip(through, OD):
     collars.append(dict(x=x, z=z, what=what, od=round(d_, 5), heights=[[round(a_, 4), round(b_, 4)] for a_, b_ in merged]))
 
 out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\'), registered on 83 columns (rms 2.1 px = 2"); A-A-9 rev. 9 (the roofs over the plenums, the stairs); the B5 framing',
-           raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, boxes=boxes, polys=polys, openings=openlog, wraps=wraplog, stairs=STAIRS, steps=STEPS, bays=bays,
+           raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, boxes=boxes, polys=polys, openings=openlog, stairs=STAIRS, steps=STEPS, bays=bays,
            through=[dict(x=x, z=z, what=w_, od=round(d_, 5)) for (x, z, w_), d_ in zip(through, OD)], collars=collars, holes=HOLES, part=PART)
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b5_concrete.json'), 'w'), indent=0)
 print(len(bays), 'bays', sum(b['opening'] for b in bays), 'open / no slab', 'levels', levels, len(slabs), 'slab boxes', len(casings), 'casing boxes',
-      len(walls), 'wall boxes', len(boxes), 'added boxes (H-H, wraps, bands, channel casing)', len(wraplog), 'wraps')
+      len(walls), 'wall boxes', len(boxes), 'added boxes (H-H, bands, channel casing)')
 for b in sorted(bays, key=lambda b: (b['bbox'][1], b['bbox'][0])):
     print(('OPEN ' if b['opening'] else '     '), b['bbox'], b['area'], 'top', round((b['top'] - 242) * 12, 1), 'in', b['weights'], b['why'][:40])
 

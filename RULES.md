@@ -420,9 +420,10 @@ Tags:
     with half or more of it welded on the face (529A's 8B: welded to the flange's face and its tip).  Every bolt clamps steel: its head
     and nut on steel, its grip through two pieces (`tools/plans/bolt_grip.ts`).
 
-122. **Encasement covers the connections, and wraps the columns at them** (v2.4.4, the user: "fully wrap columns to make smooth
-    openings"; Book 8 8-AB3-2.4 detail Q, "conc. cover over steel members and conns 2" min."): every connection part and bolt has 2"
-    of concrete over it; at a column the casings meeting it become one wrap round the column's own section, one per height. The bottom
-    cover is 3" in Tower A's cores floor 9 and below (8-AB3-2.1 note 1). An opening's side runs straight: along a wrapped column it
-    is the wrap's face; a wrap in its corner notches it. Check with `tools/plans/bare_check.ts` (no bare samples but those the
-    sheets leave outside the concrete).
+122. **No concrete round the columns; no walls with the structure** (v2.5.2, the user: "take all of these encased column things
+    out ... I told you no walls"; replaces v2.4.4's column wraps).  Concrete is built only where a sheet draws it: the slabs, the beams'
+    casings (2" cover, 3" bottom cover in Tower A's cores floor 9 and below, 8-AB3-2.1 note 1), the step walls in the slab changes
+    (8-AB4-8.1 B-B), bands, curbs, ramps, down-stands and encasements a section draws.  Nothing wraps a column unless a sheet draws that
+    column's encasement and its note can be named (8-AB4-2.2's casing round 501 at its base is one); the columns get CMU with the
+    architecture.  Block walls a concrete plan only points to ("For block wall see Arch. Dwgs.") wait for the architecture.  An
+    opening's sides come from its strings or the beam rule (118), never moved to a column.

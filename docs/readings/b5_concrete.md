@@ -153,3 +153,14 @@ the +12'-6" roof, as the framing gives.
 - **Audit:** `tools/plans/bare_check.ts` (samples on every steel face; covered = inside concrete or against other steel): v2.4.3 12,016
   bare samples on B5's beams and connections, v2.4.4 37 (the NE stair's 5358 / 5356 ends at 5359's web, a hair; 19-A-926's 20Is outside
   the tower, not counted).
+
+## v2.5.2: the column wraps and the part plan's block walls taken out (the user: "I told you this was not a thing ... I told you no walls")
+
+- v2.4.4's column wraps had no drawing behind them: 8-AB3-2.4 detail Q ("conc. cover over steel members and conns 2" min.") is the
+  cover on the members and their connections inside a casing; no Book 8 sheet or SCA-2 note encases a column at B5.  All 76 wraps
+  (874 pieces) removed, with the rule that moved an opening's side onto a wrap's face (no opening had moved: the sides are as before).
+  The columns get CMU with the architecture (the user, v2.4.5).
+- SCA-2's part plan says "For block wall see Arch. Dwgs.": the six 12" cavity walls under its middle piece and its L (El 242'-0" to the
+  pieces' underside) were architecture, not structure: removed.  The two slab pieces stay (SCA-2 draws them); they sit on those walls
+  once the architecture builds them.
+- Kept: the step walls in the slab changes (8-AB4-8.1 B-B, 48 pieces); every other piece regenerated unchanged but for fewer splits.
