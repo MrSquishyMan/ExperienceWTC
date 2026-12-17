@@ -184,7 +184,7 @@ SIDE = {     # the beam beside the column: the plate / angle on the web, welded 
     '513A': dict(t=5 / 8, n=2, p=5, d=0.875, src='6-AB2-160 detail 513A: PL 5/8 welded 5/16 to column 509\'s flange, 2 - 7/8" A325 @ 5" through the web (the reading ASSUMED, v2.2.6)'),
     '220B': dict(seat=True, tp=3 / 8, tq=3 / 8, tr=3 / 8, A=19, bar=(3, 5 / 16, 7), src='6-AB1-27 / 27.1 detail 220B: as 220A (P / Q / R 3/8, S 3 x 5/16 x 0\'-7", M 4 - 3/4" A325), A 1\'-7"'),
     '307A': dict(seat=True, tp=0.75, tq=0.75, tr=5 / 16, A=12, bar=None, src='6-AB1-114 / 114.1 (WTCI-20 p275 / 276) detail 307A: the beam passing the column\'s face, its end beyond ("end of beam where discontinuous"): PL Q 3/4 on PL P 3/4 (A 1\'-0"), PL R 5/16 on top, C.P. to the column, K 4 - 3/4" A325 @ 3" symmetrical on the column\'s centre line (Q / R the column\'s width along: their sizes not scheduled; angles V not built: the beam\'s end meets 2707\'s splice, not the face)'),
-    '310A': dict(src='6-AB1-117 / 117.1 (WTCI-20 p284 / 285) detail 310A: the beam passing the column\'s face on PL S 12 1/2 x 3/4 x 1\'-2" (C.P. to the column) over two PL T 12 1/2 x 5/8 (A 1\'-0", C 8" between them), P 6 - 3/4" A325 @ 3" in the bottom flange; PL P 8 x 3/4 x 1\'-2" (D 8") on the top flange at the face, shimmed; the beam framing in: angles V 2L4 x 3 1/2 x 5/16 x 0\'-8 1/2", K 2 - 3/4" (its web), L 2 - 3/4" (this web), PL R 1/2 over both top flanges, M 4 - 7/8" / N 4 - 7/8" (PL Q / U 4 x 1/2 x 0\'-8" not built: their place not clear)'),
+    '310A': dict(src='6-AB1-117 / 117.1 (WTCI-20 p284 / 285) detail 310A: the beam passing the column\'s face on PL S 12 1/2 x 3/4 x 1\'-2" (C.P. to the column) over two PL T 12 1/2 x 5/8 (A 1\'-0", C 8" between them), P 6 - 3/4" A325 @ 3" in the bottom flange; PL P 8 x 3/4 x 1\'-2" (D 8") on the top flange at the face, shimmed; the beam framing in: angles V 2L4 x 3 1/2 x 5/16 x 0\'-8 1/2", K 2 - 3/4" (its web), L 2 - 3/4" (this web), PL R 1/2 (the plan\'s trapezoid, from past the passing beam\'s web over this flange), M 4 - 7/8" @ 3" in one row on the passing beam\'s gauge line, N 4 - 7/8" in this flange (PL Q / U 4 x 1/2 x 0\'-8" not built: their place not clear)'),
     '338C': dict(seat=True, tp=0.75, tq=1.0, tr=0, A=12, bar=None, bolts2=((-3.0, 0.0, 3.0), 1.0), top_angle=(4, 3, 5 / 16, 6, 0.75, 2),
                  src='6-AB1-145 / 145.1 / 145.2 (WTCI-21 p54 – 56) detail 338C: the beam passing the box\'s face to its far side, PL Q 1" under the bottom flange the column\'s width along, PL P 3/4 stiffeners A 1\'-0" deep (under the side plates, as 220A), K 6 - 1" A325 @ 3" c-c symmetrical on the column\'s centre line (3 on each gauge line); on top L4 x 3 x 5/16 welded to the face, shimmed, 2 - 3/4" (its length not given: 0\'-6", ASSUMED; the bolts on the flange, 3" from the beam\'s centre line as drawn where the leg reaches)'),
     '364A': dict(stub=True, ang_of=None, src='6-AB1-171 / 171.1 detail 364A: Pc 14WF61 welded to the column, angle P 6 x 6 x 3/8 x 0\'-8 1/2" (L 6 - 7/8" in the web) / Q 6 x 4 x 7/16 x 0\'-8 1/2" (K 3 - 1"), M 6 - 7/8" through the piece\'s web'),
@@ -909,20 +909,22 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                     web_angles(fr, m, end, 3, 5 / 16, 3.5, 4, 0.75, f'{src0}: 6-AB1-114 / 114.1 detail 307A (section b-b): angles V 2L4 x 3 1/2 x 5/16 x 0\'-9", N 3 - 3/4" A325, onto the beam passing the column', tag, gird=gd, Lmax=9, plan=pl_)
                 elif det == '310A':
                     # v2.5.8: 6-AB1-117 / 117.1 (section a-a / b-b) 310A, the beam framing into the one passing the column (2689 into 2721):
-                    # angles V 2L4 x 3 1/2 x 5/16 x 0'-8 1/2", K 2 - 3/4" through this web, L 2 - 3/4" through the other's; PL R 1/2 over both
-                    # top flanges (drawn a trapezoid: built this flange wide), M 4 - 7/8" in the other's flange, N 4 - 7/8" in this one's
+                    # angles V 2L4 x 3 1/2 x 5/16 x 0'-8 1/2", K 2 - 3/4" through this web, L 2 - 3/4" through the other's; PL R 1/2, M / N
                     src = f'{src0}: {SIDE["310A"]["src"]}'
                     pl_ = PLANOF.get((i, end)); pl_ = pl_ if pl_ and pl_['k'] >= 2 else None
                     web_angles(fr, m, end, 2, 5 / 16, 3.5, 4, 0.75, src, tag, gird=gd, Lmax=8.5, plan=pl_)
                     if gd:
-                        gm = gd['m']; gdd, gbf, gtf, gtw = dims(gm); T = m['top']; g = gage(bf)
-                        a_far = -(gtw + gbf / 2 - gtw / 2)          # the other flange's far edge, beyond its web
-                        ft = (e.get('tf') or 0) / IN
-                        fr.box(a_far + 0.5, max(ft, 0) + 8.0, -bf / 2, bf / 2, T, T + 0.5 * IN, src, tag + ':topPL')
-                        for a_ in (a_far + 2.0, gbf / 2 - gtw / 2 - 1.5 if gbf / 2 - gtw / 2 - 1.5 > 1.2 else None):
-                            if a_ is None: continue
-                            for sv in (-g / 2, g / 2): fr.bolt(a_, sv, None, 'e', T + 0.5 * IN, T - gtf * IN, 0.875, src)
-                        for a_ in (ft + 2.5, ft + 5.5):
+                        # v2.5.12 (the B3 review, 2689 now on 904's centre line as 6-AB1-117 draws the beam framing in): PL R as the plan
+                        # draws it, a trapezoid from just past the passing beam's web (PL P, the passing beam's own plate, covers the column
+                        # side from the face to its web) over the framing beam's flange; M 4 - 7/8" @ 3" c-c in one row on the passing
+                        # beam's gauge line on this side, N 4 - 7/8" in this flange on its gauge lines (rows about 6 1/4" and 9 1/4" off the
+                        # passing beam's centre line, read off the plan at its scale)
+                        gm = gd['m']; gdd, gbf, gtf, gtw = dims(gm); T = m['top']; g = gage(bf); gg = gage(gbf)
+                        a_c = -gtw / 2                               # the passing beam's centre line
+                        r0, r1 = a_c + 0.75, a_c + 10.5
+                        fr.poly([(r0, -6.0), (r0, 6.0), (r1, bf / 2), (r1, -bf / 2)], T, T + 0.5 * IN, src, tag + ':topPL')
+                        for sv in (-4.5, -1.5, 1.5, 4.5): fr.bolt(a_c + gg / 2, sv, None, 'e', T + 0.5 * IN, T - gtf * IN, 0.875, src)
+                        for a_ in (a_c + 6.25, a_c + 9.25):
                             for sv in (-g / 2, g / 2): fr.bolt(a_, sv, None, 'e', T + 0.5 * IN, T - tf * IN, 0.875, src)
                 elif det == '170A':
                     # v2.5.7: 6-AB2-73 / 73.1 (WTCI-22 p74 / 75) 170A: PL P 3/8 welded (1/4) to the girder's web, on the beam's web, K 6 - 7/8"

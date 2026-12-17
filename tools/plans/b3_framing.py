@@ -117,7 +117,10 @@ NJ = {-90: (5695, '103'), -80: (5696, '106'), -70: (5697, '109'), -60: (5696, '1
 ICOL_N = {-90: '1100', -70: '1101', -50: '1102', -30: '1103', -10: '1104', 10: '1105', 30: '1106', 50: '1107', 70: '1108', 90: '1109'}
 ICOL_S = {-90: '1200', -70: '1201', -50: '1202', -30: '1203', -10: '1204', 10: '1205', 30: '1206', 50: '1207', 70: '1208', 80: '1209'}
 for x, (no, wc) in NJ.items():
-    s = f'"{103.583 - x - 0.0:.0f}\'-7"" ' if False else ''
+    if x == 80:
+        # v2.5.12 (the B3 review): SA-5 draws 5696 by the NE stair 8" west of 154's line, on its own string "24'-3"" (the stair's west
+        # side), not on the column's line as the rest of the row
+        m(no, C(wc), G('N1100', x), E(24, 3), '"24\'-3"" (the NE stair\'s west side; v2.5.12: had been on 154\'s line)'); continue
     m(no, C(wc), C(ICOL_N[x]) if x in ICOL_N else G('N1100', x), x, f'on column {wc}\'s line (its string)')
 m(5333, C('157'), C('1109'), E(13, 5), '"13\'-5"" (2" east of 157\'s centre line)')
 GN = [('1100', '1101', 5690)] + [(ICOL_N[x], ICOL_N[x + 20], 5703) for x in range(-70, 70, 20)] + [('1108', '1109', 5691)]
@@ -132,7 +135,7 @@ for z in (-90, -80):
 for x0, x1, z, txt in [(-50, -40, S(201, 7), '201\'-7"'), (-40, -30, S(202, 11), '202\'-11"'), (-20, -10, S(200, 9), '200\'-9"'),
                        (-10, 0, S(200, 3), '200\'-3"'), (20, 30, S(201, 5), '201\'-5"'), (20, 30, S(198, 5), '198\'-5"'), (40, 50, S(201, 11), '201\'-11"')]:
     m(5332, G(NJ[x0][0], x0), G(NJ[x1][0], x1), z, f'"{txt}"')
-m(5332, G(5696, 80), G(5333), S(197, 2), '"197\'-2""')
+m(5332, G(5696, E(24, 3)), G(5333), S(197, 2), '"197\'-2""')
 # north-east corner
 m(5340, C('159'), G(5679), E(6, 11), '"6\'-11"" (159\'s line)', shape=None)
 m(5678, G(5333), G(5340), S(199, 11), '"199\'-11""')
@@ -307,18 +310,18 @@ m(2655, C('804'), G(2722), (E(99, 2), E(99, 4)), '"99\'-2"" at 804 / "99\'-4" CL
 m(2727, G(2722), C('805'), E(89, 0.5), '"89\'-0 1/2"" (805\'s centre line)'); m(2728, G(2723), C('806'), E(63, 3), '"63\'-3"" (806\'s centre line)')
 m(2704, G('R8a'), G(2719), E(162, 3.5), 'on 2548\'s line (no string)'); m(2704, G('R8a'), G(2719), E(153, 1), '"153\'-1""')
 m(2704, G('R8b'), G(2720), E(134, 11), '"134\'-11""'); m(2693, G('R8b'), G(2721), E(126, 11), '"126\'-11""')
-m(2689, G(2641, Z8), G(2721), E(106, 7), '"106\'-7""'); m(2703, G('R8e'), G(2722), E(84, 10), '"84\'-10""')
+m(2689, G(2641, Z8), G(2721), -4.2505, '904\'s centre line (v2.5.12, the B3 review: SA-5 draws 2689 on it and SCA-5 cases it there; Book 5\'s 310A frames it into 2721 over 904; the "106\'-7"" witness on 2641 is 2696\'s line, north of the row)'); m(2703, G('R8e'), G(2722), 24.1665, '906\'s centre line (v2.5.12, the B3 review: SA-5 draws 2703 on it, onto 2722\'s end over 906, and SCA-5 cases it there; the "84\'-10"" tick under 2717 is not 2703\'s line)')
 m(2704, G('R8e'), G(2723), E(71, 4), '"71\'-4""'); m(2704, G('R8f'), G(2724), E(54, 8), '"54\'-8""'); m(2704, G('R8f'), G(2724), E(46, 1), '"46\'-1""')
 # 900 row
 Z9 = S(78, 0)                                     # "78'-0"": 902 / 903, 906 / 907's row
 m(2719, C('901'), C('902'), Z9, '902\'s row ("77\'-8 1/2"" is 901\'s)'); m(2720, C('902'), C('903'), Z9, '"78\'-0""')
 # v2.5.8 (the user, on v2.5.7: "it has 2721 and 2722 at each end ... those two are mounted to the column and then their ends hold up
 # 2707"): SA-5 draws 2721, 2707 and 2722 on one line, "80'-2 1/2"", 8 1/2" north of 903 - 906's faces ("78'-7"" is 905's centre line, not
-# 2707's).  2721 passes 904 (310A) and runs on past 2689 / 2699's line to a break in the drawn line 8" east of it; 2722 passes 905 (307A)
+# 2707's).  2721 passes 904 (310A, 2689 framing in over 904's centre line: v2.5.12) and runs on past 2699's line to a break in the drawn line 8" east of it; 2722 passes 905 (307A)
 # and runs west past 2706's line; 2707 hangs between their ends on 436A web splices.  The breaks measured on the scan at about -2'-4" and
-# +3'-0" (+-4"); 2722's end set 8" west of 2706's line as 2721's is east of 2689's (ASSUMED: 3'-0" would put the splice on 2706's angle)
+# +3'-0" (+-4"); 2722's end set 8" west of 2706's line as 2721's is east of 2699's (v2.5.8 had 2689 on that line too) (ASSUMED: 3'-0" would put the splice on 2706's angle)
 X_E1, X_E2 = round(-3.0003 + 8 * IN, 4), round(3.1663 - 8 * IN, 4)
-m(2721, ('b', '903'), X(X_E1), S(80, 2.5), '"80\'-2 1/2"" (beside 903, past 904, to the splice 8" past 2689\'s line)', ax=0)
+m(2721, ('b', '903'), X(X_E1), S(80, 2.5), '"80\'-2 1/2"" (beside 903, past 904, to the splice 8" past 2699\'s line)', ax=0)
 m(2707, X(X_E1), X(X_E2), S(80, 2.5), '"80\'-2 1/2"" (2721 / 2722\'s line, between their ends: 436A splices)', ax=0)
 m(2722, X(X_E2), ('b', '906'), S(80, 2.5), '"80\'-2 1/2"" (from the splice 8" west of 2706\'s line, past 905, beside 906)', ax=0)
 m(2723, C('906'), C('907'), Z9, '"78\'-0""'); m(2724, C('907'), C('908'), Z9, '907\'s row ("77\'-8 1/2"" is 908\'s)')

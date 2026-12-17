@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.11 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6 – v2.5.8); B3's concrete (v2.5.9, v2.5.10); **the webless skewed beams fixed, the concrete off the floor-top steel (v2.5.11)**)  ·  **Next:** **the full B3 review** (the user, v2.5.11: every beam, connection and concrete section looked at on its own, as B4's v2.3; §7 item 3); B4's (+6") rooms once SCA-4 / A-A-10 are attached again; then B2
+**Last version:** v2.5.12 (2026-12-17; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6 – v2.5.8); B3's concrete (v2.5.9, v2.5.10); the webless skewed beams fixed, the concrete off the floor-top steel (v2.5.11); **the B3 review, steel (v2.5.12)**)  ·  **Next:** **the B3 review's connections, then its concrete** (the user, v2.5.11: every beam, connection and concrete section looked at on its own, as B4's v2.3; `docs/readings/b3_review_v2.5.md`); B4's (+6") rooms once SCA-4 / A-A-10 are attached again; then B2
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -222,6 +222,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   `docs/readings/b3_framing.md` §v2.5.8).  Still assumed: 2661 / 2667 (220A, too wide to pass beside 505 / 1005) built with 220's plates
   on the face; the two splices' places (8" past the north-south lines).  The other assumptions of v2.5.6 / v2.5.7 are listed in
   `docs/readings/b3_framing.md` §v2.5.6 / §v2.5.7.
+- **B3 review (v2.5.12):** 2693 on its string "126'-11"" or the "124'-11"" witness about 1'-1" away (built on the string).
 - **B3 (v2.5.1, for the user's review):** 2629's number (not written); "118'-4""'s number (read "3084", no such row: built 2690); 2609 on
   "81'-7 1/2"" (no string); three pit members placed by symmetry and 2690's two unlabelled lines; Y-Y's 3" leg up; 3121's back north;
   5343's cover plate centred (no A).  `docs/readings/b3_framing.md` §Assumed.
@@ -244,6 +245,16 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`.
+
+- **v2.5.12 (2026-12-17): the B3 review, steel** (`docs/readings/b3_review_v2.5.md`).  Every member measured on SA-5 with a new local
+  registration (each column's drawn box matched to its centre, residuals spread over the four nearest): 333 of 335 found, 297 within
+  2", none beyond 6 1/2"; each one past 4" checked against its strings and neighbours (kept, table in the review).  Three members were
+  not where the sheets put them: **5696 at the NE stair** on "24'-3"" (8" west of 154's centre line, the stair's west side; the header
+  5332 with it), **2689 on 904's centre line** (SA-5's line, SCA-5's casing and Book 6's 310A all put it there; the "106'-7"" witness
+  is 2696's) and **2703 on 906's centre line** (SA-5, SCA-5).  **310A rebuilt to its plan** (6-AB1-117): with 2689 on the centre
+  line its plate R had landed on 2721's plate P; now P covers the column side to 2721's web and R is the plan's trapezoid beyond it,
+  M 4 - 7/8" @ 3" in one row on 2721's gauge line, N 4 - 7/8" in 2689's flange.  Book 5's shapes all match.  Checks: steel_check
+  `:b3:` 0 overlaps / 0 floating; offline 19/19.  Asked: 2693's line.
 
 - **v2.5.11 (2026-12-17): the user's review notes** ("between columns 902 and 1002 / 907 and 1007 the beams have no web"; "at col.905
   the beam on the NE corner has poor connection to the tower").  Both were one bug in `wideFlange` (src/gen/steel.ts): the web's cut
