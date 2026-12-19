@@ -13,6 +13,7 @@ import { buildSlurryWall, SLURRY } from '../building/slurry_wall';
 import { buildTowerA_extWall, EXT } from '../building/tower_a_ext_wall';
 import { buildPerimeterColumns, buildCoreColumns, buildInteriorColumns } from '../building/tower_a_columns';
 import { cullHidden } from '../world/cull';
+import { applyBaked, type BakedCull } from '../world/cull_baked';
 import { buildTowerBPerimeter } from '../building/tower_b_columns';
 import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
 import { buildTowerBCore } from '../building/tower_b_core';
@@ -32,7 +33,7 @@ export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
 export const SITE_EXTENT = { min: [-700, -700] as [number, number], max: [1100, 1100] as [number, number] };
 export function gradeEl(x: number): number { return 307 + Math.max(0, Math.min(1, (x + 300) / 1100)) * 16; }
 
-export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
+export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
   const w = new World('Site');
   // v2.1.2: a hidden layer is not built at all (not drawn, not traced, not walked on: the light and the body follow the menu's
   // layers); `layers` tells which layers the site has, built or not
@@ -78,9 +79,13 @@ export function buildSite(opts: { hide?: Set<Layer> } = {}): { world: World; rep
   // the columns' faces nobody can see (against another plate, the ground, a cap, or inside a closed box): not built (RULES 75)
   // (v2.1.5: the foundations without the columns' closed boxes: a box's cavity reaching down past its plate hid the grout's sides at
   // the corner columns 159 / 259)
+  // v2.6.2: worked out when the file was built (tools/bake_cull.ts); here only when that does not fit this site
+  if (applyBaked(w, opts.baked)) report.notes.push('hidden faces: as worked out when the file was built');
+  else {
   const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('str:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
   const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:') || s.tag.endsWith(':B4'));
   report.notes.push(`Towers A and B columns, trusses and foundations: ${cull.hidden + cullF.hidden} of ${cull.tested + cullF.tested} faces hidden (covered or inside a closed box)`);
+  }
   w.sky = makeSky();
   w.exposure = 0.002;
   w.spawn = { p: [-85, yOf(opts.hide?.has('architectural') ? 241.5 : 242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };

@@ -26,6 +26,9 @@ import { CachedCSMShadowNode } from './render/csm_cached';
 import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, type BenchRow } from './ui/diag';
 import { setSunDrawn } from './light/engine_shared';
 import { layerOf, type Layer } from './world/layers';
+import { buildDevMeshes, NoLight, DEV_SKY, DEV_KEY } from './render/dev_view';
+import { decodeBaked } from './world/cull_baked';
+import bakedCullTxt from 'baked:cull';
 
 const Q = new URLSearchParams(location.search);
 const loadEl = document.getElementById('load')!, barEl = loadEl.querySelector('i') as HTMLElement, msgEl = loadEl.querySelector('.s') as HTMLElement;
@@ -42,7 +45,7 @@ interface App {
   /** v2.0.23: Tab frees the mouse without pausing (the walk goes on; a click on the view takes the pointer back) */
   freeMouse: boolean;
   /** v2.0.24: the level to load when Explore is chosen; what the loaded one was built with; loading now */
-  want: 'lab' | 'site'; builtWith?: { lightTexel: number; texSize: number; layers: string }; layersPresent?: Set<Layer>; loading: boolean;
+  want: 'lab' | 'site'; builtWith?: { lightTexel: number; texSize: number; layers: string; dev: boolean }; /** v2.6.2: the loaded level is the dev view */ dev: boolean; layersPresent?: Set<Layer>; loading: boolean;
   /** v2.0.26: the temporal AA / upscaling pipeline (null: plain rendering); the render scale it was built at */
   post?: THREE.RenderPipeline; postScale?: number; taa?: boolean;
   /** v2.0.27: measurements (frame times, GPU time, counts) and the benchmark run, when one is going */
@@ -88,7 +91,7 @@ async function boot() {
     renderer, gpu, lib, scene, cam, input: new Input(renderer.domElement), doors: [], sceneName: '',
     offscreen: Q.has('offscreen'),
     autoExp: !Q.has('fixedexp') && settings.autoExposure, expBias: settings.exposureBias, expTarget: 0.05, state: 'play', orbit: 0, freeMouse: false, meterRT: new THREE.RenderTarget(48, 27, { type: THREE.HalfFloatType, depthBuffer: true }), metering: false, frames: 0, fps: 0,
-    want: Q.get('scene') === 'lab' ? 'lab' : 'site', loading: false, sunLum: 0, shadowsAt: -1, diag: new Diag(),
+    want: Q.get('scene') === 'lab' ? 'lab' : 'site', loading: false, dev: false, sunLum: 0, shadowsAt: -1, diag: new Diag(),
   };
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
   // v2.0.24: opening the page starts the engines only (renderer, input, menus); a level loads when it is chosen (Explore). QA runs
@@ -139,27 +142,38 @@ async function boot() {
   (window as unknown as { __WTC: unknown }).__WTC = qaHook(app);
 }
 
+/** the dev view asked for: the menu's setting, or ?dev */
+const devWanted = () => Q.has('dev') || settings.devMode;
 async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
-  app.loading = true; loadEl.style.display = 'flex';
+  app.loading = true; app.dev = devWanted(); const dev = app.dev;
+  app.renderer.toneMapping = dev ? THREE.NoToneMapping : THREE.AgXToneMapping; app.scene.background = dev ? new THREE.Color(DEV_SKY) : null;
+  app.cam.near = dev ? 0.25 : 0.1; app.cam.far = dev ? 8000 : 260000; app.cam.updateProjectionMatrix();   // (the live view's ground runs to the horizon) loadEl.style.display = 'flex';
   const was = keepView && app.player && app.sceneName === name ? { p: [...app.player.p] as V3, yaw: app.player.yaw, pitch: app.player.pitch, god: app.player.god } : null;
   if (app.light) app.light.dispose();
-  if (app.built) { app.scene.remove(app.built.group); app.built.group.traverse(o => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).geometry.dispose(); }); app.built = undefined; }
+  if (app.built) { app.scene.remove(app.built.group); app.built.group.traverse(o => { (o as THREE.Mesh).geometry?.dispose(); }); app.built = undefined; }
   if (app.sun) { app.sun.shadow?.dispose(); app.sun = undefined; }
   app.scene.clear(); app.scene.fogNode = null;
   app.lib.clearMaterials();
   const ms: Record<string, number> = {}; let tp = performance.now(); const lap = (k: string) => { const t = performance.now(); ms[k] = t - tp; tp = t; };
   // the surface textures: generated for this quality (kept while it stays the same)
   const texSize = Number(Q.get('tex') || (app.gpu ? settings.texSize : Math.min(1024, settings.texSize)));
-  const texNow = app.lib.size !== texSize;
+  const texNow = !dev && app.lib.size !== texSize;
   if (texNow) {
     say(0.02, 'generating surface textures');
     await app.lib.load(texSize, Math.max(1, (navigator.hardwareConcurrency || 2) - 1), (f, l) => say(0.02 + f * 0.5, `texture (${texSize} px): ${l}`));
   }
-  lap(!texNow ? 'textures (kept)' : app.lib.hits ? `textures (${app.lib.hits} cached)` : 'textures'); say(0.55, `building the world: ${name}`);
+  lap(dev ? 'textures (none)' : !texNow ? 'textures (kept)' : app.lib.hits ? `textures (${app.lib.hits} cached)` : 'textures'); say(0.55, `building the world: ${name}`);
   await new Promise(r => setTimeout(r, 0));
   let world: World; let doors: Door[] = [];
-  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite({ hide: new Set() }); /* v2.1.16: every layer built; a hidden one is switched off in place */ world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report)); }
+  if (name === 'lab') { const L = buildLab({ sky: !Q.has('nosky') }); world = L.world; doors = L.doors; } else { const S = buildSite({ hide: new Set(), baked: Q.has('nobake') ? null : await decodeBaked(bakedCullTxt) }); /* v2.1.16: every layer built; a hidden one is switched off in place */ world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report)); }
   app.world = world; app.doors = doors; app.sceneName = name; lap('world');
+  let light: LightEngine, built: Built;
+  if (dev) {
+    say(0.7, 'building the dev view');
+    await new Promise(r => setTimeout(r, 0));
+    light = app.light = new NoLight(); app.ls = undefined;
+    built = app.built = buildDevMeshes(world); app.scene.add(built.group); applyLayers(app); lap('geometry');
+  } else {
   say(0.62, 'preparing the light: charts, BVH, light grid');
   await new Promise(r => setTimeout(r, 0));
   const texel = Number(Q.get('texel') || (app.gpu ? settings.lightTexel : Math.max(0.5, settings.lightTexel)));
@@ -170,7 +184,6 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   // the direct sun: drawn by the renderer with shadow maps unless shadows are off (then the lightmap carries it, as before)
   setSunDrawn(sunDrawn(app));
   say(0.72, `starting the light engine (${app.gpu ? 'GPU compute' : 'processor threads'})`);
-  let light: LightEngine;
   if (app.gpu && !Q.has('cpulight')) {
     const dev = (app.renderer.backend as unknown as { device: GPUDevice }).device;
     const g = new GpuLight(dev, ls, world); await g.init(); light = g;
@@ -181,7 +194,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   app.lib.lightTex = light.lightTex; app.lib.dirTex = light.dirTex;
   app.lib.skyTex = world.sky ? skyTexture(world, app) : null;
   say(0.85, 'building geometry');
-  const built = buildMeshes(world, ls, app.lib);
+  built = buildMeshes(world, ls, app.lib);
   built.group.traverse(o => {
     const m = o as THREE.Mesh; if (!m.isMesh) return;
     const glass = /glass/.test(m.name), lens = m.name.startsWith('lens');
@@ -190,6 +203,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   app.built = built; app.scene.add(built.group); applyLayers(app); lap('geometry');
   if (world.sky) { const dome = new THREE.Mesh(new THREE.SphereGeometry(4000, 48, 24), app.lib.skyMaterial()); dome.name = 'sky'; dome.frustumCulled = false; dome.renderOrder = -1; app.scene.add(dome); }
   if (world.sky && name === 'site') { app.scene.add(farGround(app)); app.scene.fogNode = haze(app); }
+  }
   setupSun(app);
   world.listeners.add(e => {
     if (e.kind === 'emitter' || e.kind === 'circuit') for (const em of world.emitters) { const l = built.lenses.get(em.id); if (l) l.state.value = em.on ? 1 : 0; }
@@ -199,7 +213,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   app.player = new Player(world, app.cam);
   if (was) { app.player.p = was.p; app.player.yaw = was.yaw; app.player.pitch = was.pitch; app.player.god = was.god; }
   app.expTarget = world.exposure; app.lib.exposure.value = world.exposure;
-  app.builtWith = { lightTexel: settings.lightTexel, texSize: settings.texSize, layers: '' };
+  app.builtWith = { lightTexel: settings.lightTexel, texSize: settings.texSize, layers: '', dev };
   await softLayers(app);
   say(0.92, 'compiling shaders');
   app.player.update(0, app.input);
@@ -213,7 +227,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
 /** the shadow level in force: the settings', or ?shadows=N (QA renders on a software rasteriser) */
 const shadowLevel = () => (Q.has('shadows') ? Number(Q.get('shadows')) : settings.shadows);
 /** the sun is a light of its own when there is a sun, the level has a sky and shadows are on */
-function sunDrawn(app: App): boolean { return shadowLevel() > 0 && !Q.has('lmsun') && !!app.world?.sky; }
+function sunDrawn(app: App): boolean { return !app.dev && shadowLevel() > 0 && !Q.has('lmsun') && !!app.world?.sky; }
 
 /** the sun as a directional light with cascaded shadow maps, at the quality the settings ask for (rebuilt when they change) */
 function setupSun(app: App) {
@@ -259,6 +273,8 @@ function layersKey(app: App): string { return [...hiddenLayers()].filter(l => ap
 function pendingReload(app: App): string[] | null {
   if (!app.world || !app.builtWith) return null;
   const p: string[] = [];
+  if (app.builtWith.dev !== devWanted()) p.push(devWanted() ? 'dev view' : 'live view');
+  if (app.dev && devWanted()) return p;   // the light's and the textures' settings wait for the live view
   if (app.builtWith.lightTexel !== settings.lightTexel) p.push('light detail');
   if (app.builtWith.texSize !== settings.texSize) p.push('texture quality');
   // (v2.1.16: layers switch in place: no reload)
@@ -396,7 +412,7 @@ function applySettings(app: App) {
   // stops tracing against them and starts the light over; nothing rebuilt, no shaders compiled
   if (app.world && !app.loading && app.builtWith && app.builtWith.layers !== layersKey(app)) void softLayers(app);
   // the sun's shadows change live; switching them off or on moves the sun between the renderer and the lightmap: a level reload
-  if (app.world && !app.loading && shadowLevel() !== app.shadowsAt) {
+  if (app.world && !app.loading && !app.dev && shadowLevel() !== app.shadowsAt) {
     if ((shadowLevel() > 0) !== (app.shadowsAt > 0)) void reloadLevel(app);
     else { setupSun(app); void warmPipelines(app); }   // new cascades = new shaders: compile them all now (a lazy compile stalled frames for seconds, v2.0.27 benchmark)
   }
@@ -425,7 +441,7 @@ function frame(app: App, dt: number) {
     if (document.pointerLockElement) { app.freeMouse = true; document.exitPointerLock(); } else { app.freeMouse = false; input.lock(); }
   }
   if (k.has('KeyP') && !app.photo) { app.photo = { phase: 'wait', t0: performance.now() }; toast('photo: waiting for the light to settle (P again: take it now)', 0); }
-  if (k.has('KeyH')) help.style.display = help.style.display === 'block' ? 'none' : 'block';
+  if (k.has('KeyH')) { help.textContent = app.dev ? HELP + '\n\nDEV VIEW COLOURS\n' + DEV_KEY : HELP; help.style.display = help.style.display === 'block' ? 'none' : 'block'; }
   if (k.has('KeyT')) { input.endFrame(); void loadScene(app, app.sceneName === 'lab' ? 'site' : 'lab'); return; }
   if (k.has('BracketRight')) { settings.exposureBias += 0.5; changedSettings(); } if (k.has('BracketLeft')) { settings.exposureBias -= 0.5; changedSettings(); }
   if (k.has('KeyO')) { settings.autoExposure = !app.autoExp; changedSettings(); }
@@ -464,7 +480,7 @@ function present(app: App, dt: number) {
   if (busy) quietFrames = 0; else quietFrames++;
   if (quietFrames > (app.post ? 12 : 1) && !app.offscreen && !app.bench) { app.diag.skipped++; light.budgetMs = 14; return; }   // nothing drawn: the light may use the frame   // still: draw nothing (a few frames more first: the temporal AA settles)
   lastKey = key; lastLight = light.version;
-  if (app.autoExp && !app.metering && meterDue(app)) void meter(app);
+  if (app.autoExp && !app.dev && !app.metering && meterDue(app)) void meter(app);
   app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
   if (!app.offscreen) {
     app.renderer.info.autoReset = false; app.renderer.info.reset();   // count the whole frame: shadow maps, scene, temporal AA
@@ -637,25 +653,27 @@ function drawHud(app: App) {
   hud.textContent =
     `1 WTC · v${__VERSION__} · ${app.sceneName === 'lab' ? 'ENGINE TEST LAB (not part of the building)' : 'SITE'}\n` +
     `render  ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${app.fps.toFixed(0)} fps · ${app.built!.drawCalls} meshes, ${(app.built!.tris / 1000).toFixed(1)}k tris\n` +
-    `light   ${st.backend} · ${(st.texels / 1000).toFixed(0)}k texels ${st.atlas} · sweep ${st.sweeps} · ${st.asleep ? 'settled: resting' : `${st.ms.toFixed(1)} ms/batch`}${app.post ? ' · TAAU' : ''}\n` +
-    `        ${circ || 'no fixtures'}${app.world!.sky ? ' · sun + sky' : ''}\n` +
+    (app.dev ? `view    DEV: flat colours, no light or textures (main menu > Options > Gameplay)\n` : `light   ${st.backend} · ${(st.texels / 1000).toFixed(0)}k texels ${st.atlas} · sweep ${st.sweeps} · ${st.asleep ? 'settled: resting' : `${st.ms.toFixed(1)} ms/batch`}${app.post ? ' · TAAU' : ''}\n` +
+    `        ${circ || 'no fixtures'}${app.world!.sky ? ' · sun + sky' : ''}\n`) +
     `at      x ${p.x.toFixed(1)}  z ${p.z.toFixed(1)}  El ${fmtFt(el)}  (${floorName(fl)} level)${app.player!.god ? '  · GOD' : ''}\n` +
     `frame   ${diagLine(app)}\n` +
-    `exposure ${(Math.log2(app.lib.exposure.value as number)).toFixed(1)} EV${app.autoExp ? ' auto' : ' fixed'}${app.expBias ? ` ${app.expBias > 0 ? '+' : ''}${app.expBias}` : ''}  ·  H help`;
+    (app.dev ? 'H help and colour key' : `exposure ${(Math.log2(app.lib.exposure.value as number)).toFixed(1)} EV${app.autoExp ? ' auto' : ' fixed'}${app.expBias ? ` ${app.expBias > 0 ? '+' : ''}${app.expBias}` : ''}  ·  H help`);
 }
 
-help.textContent = [
+const HELP = [
   'click        look (pointer lock)', 'W A S D      walk     Shift sprint   Ctrl crouch   Space jump',
   'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors)',
   'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'B            benchmark (fixed camera stops; the report is copied)', 'P            photo: the view alone, 4K, saved as a PNG (waits for the light to settle)', 'H            this help',
 ].join('\n');
+help.textContent = HELP;
 
 /** QA: render the view into a target, through three's own output transform (AgX, sRGB), and return it as a PNG data URL.
  *  (Headless Chrome on a machine without a graphics card cannot present a WebGPU canvas; this checks the same pixels without it.) */
-let snapRT: THREE.RenderTarget | null = null, snapOut: THREE.RenderTarget | null = null, snapQuad: THREE.QuadMesh | null = null;
+let snapTM = -1 as THREE.ToneMapping, snapRT: THREE.RenderTarget | null = null, snapOut: THREE.RenderTarget | null = null, snapQuad: THREE.QuadMesh | null = null;
 async function snapshot(app: App, W: number, H: number): Promise<string> {
   const r = app.renderer;
-  if (!snapRT || snapRT.width !== W || snapRT.height !== H) {
+  if (!snapRT || snapRT.width !== W || snapRT.height !== H || snapTM !== r.toneMapping) {
+    snapTM = r.toneMapping;
     snapRT = new THREE.RenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
     snapOut = new THREE.RenderTarget(W, H, { type: THREE.UnsignedByteType });
     const m = new THREE.MeshBasicNodeMaterial(); m.colorNode = renderOutput(texture(snapRT.texture), app.renderer.toneMapping, app.renderer.outputColorSpace);
@@ -679,8 +697,10 @@ function qaHook(app: App) {
     get booted() { return true; },
     get loading() { return app.loading; },
     get scene() { return app.sceneName; },
+    get dev() { return app.dev; },
+    get loadMs() { return app.loadMs; },
     get gpu() { return app.gpu; },
-    stats: () => ({ sun: app.sun ? { I: app.sun.intensity, lum: app.sunLum, cast: app.sun.castShadow, map: app.sun.shadow.mapSize.x } : null, shadowsSetting: settings.shadows, ...app.light!.stats, draw: app.built!.drawCalls, tris: app.built!.tris, exposure: app.lib.exposure.value, fps: app.fps, texel: app.ls!.atlas.texel, solids: app.world!.solids.length, emitters: app.world!.emitters.length }),
+    stats: () => ({ sun: app.sun ? { I: app.sun.intensity, lum: app.sunLum, cast: app.sun.castShadow, map: app.sun.shadow.mapSize.x } : null, shadowsSetting: settings.shadows, ...app.light!.stats, draw: app.built!.drawCalls, tris: app.built!.tris, exposure: app.lib.exposure.value, fps: app.fps, texel: app.ls?.atlas.texel ?? 0, solids: app.world!.solids.length, emitters: app.world!.emitters.length }),
     sweeps: () => app.light!.sweeps(),
     setCircuit: (c: string, on: boolean) => app.world!.setCircuit(c, on),
     door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d); app.world!.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw); },

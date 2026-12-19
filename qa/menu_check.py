@@ -57,6 +57,27 @@ async def menu_checks(check):
         errs = [l for l in P.logs if 'error' in l.lower() and 'favicon' not in l.lower()]
         check('walk: frames drawn through the temporal AA without errors', not errs, '; '.join(errs)[:300])
         check('menu: no level is loaded until Explore; Explore loads it', loaded0 == '' and loaded1 == 'lab', f'{loaded0!r} -> {loaded1!r}')
+        # v2.6.2: the dev view: chosen on the main menu only, loaded by Explore, locked on the pause menu, left alone by Defaults
+        dv = '#menu [data-dev] button'
+        async def seg(): return await pg.eval_on_selector_all(dv, 'b => b.map(x => [x.className === "on", x.disabled])')
+        async def open_gameplay():
+            await pg.click('#menu nav button[data-m=options]'); await pg.click('#menu .tabs button[data-tab=gameplay]')
+        await pg.keyboard.press('Escape'); await asyncio.sleep(0.3); await open_gameplay(); lockedLive = await seg()
+        await pg.click('#menu [data-a=back]'); await pg.click('#menu nav button[data-m=main-menu]'); await open_gameplay()
+        free = await seg(); await pg.click(dv + ':nth-child(2)'); print('      ', await P.shot('menu_dev_toggle'))
+        label = await pg.text_content('#menu nav button[data-m=explore]')
+        await pg.click('#menu [data-a=back]'); await pg.click('#menu nav button[data-m=explore]'); await asyncio.sleep(1); await P.wait_ready()
+        dev1 = await P.js('() => [__WTC.dev, __WTC.menu().state]'); await asyncio.sleep(2); print('      ', await P.shot('dev_lab'))
+        await pg.keyboard.press('Escape'); await asyncio.sleep(0.3); await open_gameplay(); lockedDev = await seg()
+        await pg.click('#menu .tg[data-layer=mechanical]'); lay = (await P.js('() => __WTC.menu()'))['visible']['mechanical']; await pg.click('#menu .tg[data-layer=mechanical]')
+        lay2 = (await P.js('() => __WTC.menu()'))['visible']['mechanical']
+        await pg.click('#menu [data-a=reset]'); await pg.click('#menu .tabs button[data-tab=gameplay]'); afterDefaults = await seg()
+        await pg.click('#menu [data-a=back]'); await pg.click('#menu nav button[data-m=main-menu]'); await open_gameplay(); await pg.click(dv + ':nth-child(1)')
+        await pg.click('#menu [data-a=back]'); await pg.click('#menu nav button[data-m=explore]'); await asyncio.sleep(1); await P.wait_ready()
+        dev2 = await P.js('() => [__WTC.dev, __WTC.menu().state, __WTC.stats().backend]'); await asyncio.sleep(2); print('      ', await P.shot('dev_back_to_live'))
+        check('dev view: chosen on the main menu, opened by Explore, locked while paused (Defaults too), its layers still switch; back to live from the main menu',
+              all(d for _, d in lockedLive) and not any(d for _, d in free) and 'dev view' in label and dev1 == [True, 'play'] and lockedDev == [[False, True], [True, True]]
+              and lay != lay2 and afterDefaults == lockedDev and dev2[0] is False and dev2[1] == 'play' and 'CPU' in dev2[2], f'{lockedLive} {free} {label!r} {dev1} {lockedDev} {lay}/{lay2} {afterDefaults} {dev2}')
         errs = [l for l in P.logs if 'pageerror' in l]
         check('menu: no page errors', not errs, '; '.join(errs)[:300])
 

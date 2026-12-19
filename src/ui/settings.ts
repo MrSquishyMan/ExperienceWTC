@@ -24,6 +24,7 @@ export interface Settings {
   // controls
   sensitivity: number; invertY: boolean;
   // gameplay: layers shown, systems working
+  devMode: boolean;           // v2.6.2: the dev view (flat colours, no light) instead of the live one; chosen on the main menu only, used when the level loads
   visible: Record<Layer, boolean>;
   working: Record<System, boolean>;
 }
@@ -46,6 +47,7 @@ export const DEFAULTS: Settings = {
   preset: 'high', renderScale: 1, shadows: 3, lightTexel: 0.25, texSize: 2048, fpsCap: 60, lightSettle: 256, taa: true, detailDist: 400, fov: 62, viewBob: 0.5, walkSpeed: 5.3, fullscreen: false, autoExposure: true, exposureBias: 0, showInfo: true,
   vol: { master: 0.8, interface: 0.8, player: 0.8, environment: 0.8, building: 0.8, experience: 0.8 },
   sensitivity: 1, invertY: false,
+  devMode: false,
   visible: { structural: true, architectural: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
   working: { elevators: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
 };
@@ -78,5 +80,6 @@ export function changed() {
 }
 export function setVisible(l: Layer, on: boolean) { if (l === 'structural') return; settings.visible[l] = on; changed(); }
 export function setWorking(sys: System, on: boolean) { settings.working[sys] = on; if (on) settings.visible[layerOfSystem(sys)] = true; changed(); }
-export function resetSettings() { const d = JSON.parse(JSON.stringify(DEFAULTS)); Object.assign(settings, d); changed(); }
+/** (the dev view is no preference: Defaults leaves it as it is, so it cannot change during a walk) */
+export function resetSettings() { const d = JSON.parse(JSON.stringify(DEFAULTS)); d.devMode = settings.devMode; Object.assign(settings, d); changed(); }
 void LAYERS;

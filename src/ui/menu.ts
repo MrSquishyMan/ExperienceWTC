@@ -102,8 +102,11 @@ export class Menu {
   showMain() {
     this.mode = 'main'; this.root.className = 'on main'; this.closePanel();
     this.buttons([['Explore', () => this.h.explore()], ['Experience', () => this.experience()], ['Options', () => this.options()], ['Exit', () => this.exit()]]);
+    this.devTag();
     this.nav.querySelector<HTMLElement>('[data-m=experience]')!.classList.add('dim');   // nothing of September 11 is built yet
   }
+  /** Explore says so when it will open the dev view */
+  private devTag() { const b = this.nav.querySelector<HTMLElement>('[data-m=explore]'); if (b) b.textContent = settings.devMode ? 'Explore (dev view)' : 'Explore'; }
   private pausedAt = 0;
   showPause() {
     this.pausedAt = performance.now();
@@ -223,6 +226,11 @@ export class Menu {
   }
   private gameplay(body: HTMLElement) {
     const S = settings;
+    // v2.6.2 (the user): the dev view, chosen on the main menu only
+    const main = this.mode === 'main';
+    const dv = this.seg<boolean>([[false, 'Live', !main], [true, 'Dev view', !main]], S.devMode, v => { S.devMode = v; changed(); this.devTag(); }); dv.dataset.dev = '1';
+    this.row(body, 'View', dv, main ? 'Dev view: flat colours and drawn edges, no textures, light or shadows, so it loads much faster. For quick checks; the layers below still work. Used when you choose Explore'
+      : 'changes only from the main menu');
     // v2.1.17 (the user): walking speed, half the old walk (4.6 ft/s) to 80% of the run (11 ft/s); default the old walk + 15%
     this.row(body, 'Walking speed', this.range(S.walkSpeed ?? 5.3, 2.3, 8.8, 0.1, v => `${v.toFixed(1)} ft/s · ${(v * 0.6818).toFixed(1)} mph`, v => { S.walkSpeed = v; changed(); }), 'running (Shift) stays 11 ft/s');
     const head = document.createElement('p'); head.style.color = '#8d897f';

@@ -57,7 +57,7 @@ src/world/             world.ts (solids, emitters, live changes), cutgeom.ts (cu
 src/gen/               generators: fixture.ts, door.ts
 src/light/             prepare.ts (atlas, BVH, light grid, portals, packing), kernel.wgsl.ts (GPU), kernel_cpu.ts (CPU),
                        engine.ts (GpuLight / CpuLight), engine_shared.ts (uniforms, history schedule), cpu_worker.ts
-src/render/            mat_defs.ts (materials as data), texgen.ts + tex_worker.ts (procedural textures), materials.ts (TSL), mesher.ts
+src/render/            dev_view.ts (the dev view, v2.6.2), mat_defs.ts (materials as data), texgen.ts + tex_worker.ts (procedural textures), materials.ts (TSL), mesher.ts
 src/engine/            player.ts (walk / god, collisions, use), input.ts (keys, mouse, touch)
 src/ui/                menu.ts (main / pause menus, options), settings.ts (saved settings, the layer rules)
 src/scenes/            site.ts (the WTC site), lab.ts (ENGINE TEST LAB, not part of the building)
@@ -215,6 +215,17 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`.
+
+- **v2.6.2 (2026-12-19): the dev view** (the user: "what if we add a dev mode where there's no shading? ... simple colors and a universal
+  light level ... a toggle switch in the gameplay tab ... only from the menu").  Options > Gameplay > View: Live / Dev view, changeable
+  on the main menu only (`settings.devMode`; locked while paused, left alone by Defaults; `?dev` for QA).  `src/render/dev_view.ts`: every solid
+  in one flat colour by what it is (`devColor`; the key under H), a fixed tone by the way its face looks, steel edges in the shader, the
+  concrete's only where its boxes make a real corner (`boxEdges`: no lines between pieces of one slab); no textures, light prep, light
+  engine, sun or shadows (`NoLight` stands in).  The layers work as in the live view.  **Load time, both views:** the hidden-face pass was 47 of
+  the site's 60 s here; it is now worked out by the build (`tools/bake_cull.ts`, 20 KB in the file, kept in dist/ by a hash of its sources;
+  `src/world/cull_baked.ts` applies it when the solids' signature fits, else works it out as before).  The first build after a model change
+  takes a minute longer.  Here, without a graphics card: dev view 11 s; live 157 s (195 s in v2.6.1), same texels, triangles and meshes.
+  QA: `qa/menu_check.py` walks the toggle there and back.  To look at the model: `?scene=site&offscreen&dev` and `__WTC.snapshot()`.
 
 - **v2.6.1 (2026-12-18): B3 finished, B4's shafts** (the user: "FE50 opening on b4 isn't fully open yet"; "on b3 you made openings that
   weren't there for the diagonal bracing"; "most of the slab openings are not perfectly consistent across each level, and all beam
