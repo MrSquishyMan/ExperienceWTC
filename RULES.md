@@ -4,9 +4,11 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 120 are the
-  latest, from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round what
-  passes, edges as close as the sheets allow, every view of a sheet read before it is reported).
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 126 are the
+  latest.  110 – 120 from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round
+  what passes, edges as close as the sheets allow, every view of a sheet read before it is reported.  121 – 126 from B5 and B3: what is
+  welded to a face stands on it, no concrete round the columns and no walls, a Book 6 detail is the connection's picture, an offset
+  judged by its strings and neighbours, no steel face in a concrete face, every part of every member there).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
 - **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
 
@@ -429,3 +431,25 @@ Tags:
     opening's sides come from its strings or the beam rule (118), never moved to a column.  A level's concrete comes from that level's
     SC- plan: nothing is cased because another level or detail did it (v2.5.3: the channels outside the wall were cased from a Book 8
     section SCA-2 does not call).  No concrete inside a column's outline (its lips, between its flanges).
+
+123. **A Book 6 detail is the connection's picture** (v2.5.8, the user at 2707: "the drawing books ARE the visual of that connection, so
+    as long as you can understand what it's conveying then you should replicate that"): read what the detail conveys (which member
+    passes and which frames in, where each plate, angle and bolt row sits) and build that on the members as the plan places them, even
+    where the standard detail is drawn schematically or names its members only by role.  Where two members carry the same mark at one
+    joint (310A on 2721 and on 2689), it is one connection built from both sides to the detail's one drawing, each plate where its plan
+    draws it (v2.5.12: PL P on the passing beam from the column's face to its web, PL R beyond the web over the beam framing in).
+
+124. **A drawn offset is judged by its strings and its neighbours** (v2.5.12, the B3 review): every member is measured on the scan with
+    a local registration (each column's drawn box matched to its centre, `tools/plans/review_b3/`), which still reads +-3 – 5".  A flag
+    past about 3" is checked against the member's strings, its casing on the SC- plan and its detail; neighbours displaced the same way
+    mean the drawing is off, not the member.  A witness string belongs to the line its tick touches, which can be the next row's
+    (v2.5.12: "106'-7"" was 2696's, not 2689's).  A member moves only where its line, its casing and its detail agree on the new place.
+
+125. **No steel face lies in a concrete face** (v2.5.11, the user's view down B3's pit: flicker): where steel reaches a slab's top or a
+    band's face (a (+4) member's top flange, a clip's leg), the concrete stops on the steel's underside round it.
+    `tools/plans/zfight_scan.ts` lists the shared faces (the site check's EMBED skips them); run it after any concrete or steel change.
+
+126. **Every part of every member is there** (v2.5.11, the user: "between columns 902 and 1002 / 907 and 1007 the beams have no web"):
+    a change to a shape generator is checked on members of every kind, skewed ones included (a length rounded past the end dropped three
+    skewed beams' whole webs, and 2655's angles had nothing to bolt to).  The joint views a round looks at (115) are drawn with a real
+    depth buffer (`tools/plans/joint_render.py`; matplotlib's sort misdrew joints), from above, below and both sides.

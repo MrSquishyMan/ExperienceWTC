@@ -6,6 +6,103 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.5 — 2026-12-16 – 12-18 (rounds v2.5.1 – v2.5.13) — B3: steel, connections and concrete; the review begun
+
+The sixth conversation.  B3 (SA-5 rev 5, El 274) built in full: its steel, every connection and its concrete.  B3 was also the
+first level placed mostly from the original sheets (SA-5, SCA-5 / SCA-6, Book 5, Book 6, Book 8, Book 20) rather than the user's
+modernized drawings (B3 is the last level they cover).  B5's concrete was cut back to what its sheets draw, and B3's full review
+(the user, v2.5.11) was begun with the steel.
+
+### Added
+
+- **B3 steel (v2.5.1):** 335 members (162 numbers, 20 at "(+4)" = El 274) on their strings (`tools/plans/b3_framing.py`), with Book 20's
+  pieces (20-A-1's channels, 20-A-2's frame over the post: the 8I23.0 (-5), v2.5.5).  New kinds in `framing.ts`: type-200 box beams
+  with their top plates, channels, type 400's cover plate (5343), type 467's web holes, web stiffeners, Y-Y's two angles.  Shapes
+  12WF40, 10WF45, 8WF20.  **No studs** (Book 5: "-" on all 163 numbered members).
+- **B3 connections (v2.5.4 – v2.5.8):** every scheduled end of the 658, read from Book 6 sheet by sheet (the kip reactions from the 1966
+  Manual's Table I): 101B / D, 102B, 750 – 752, 761B, 111A – H, 283A – I, 353A – G, 348 / 349, 329A, 445A, 472A – G, 450, 287A – D,
+  222A / B, 208A, 307A, 338C, 334A / B, 364A / B, 370A / C, 235A / B, 170A, 220A / B, 357A, 310A and 436A (the 900 row, v2.5.8, after
+  the user's reading).  No bolt left out (back-to-back connections share their row; a clash slides a bolt along its plate).
+- **B3 concrete (v2.5.9, v2.5.10):** `tools/plans/b3_concrete.py`.
+  - The slab at El 274'-0": 5" in the core and 4 1/2" on the floor unless marked, 8" round the (+4) members and in the corridor,
+    SCA-6's zones on the beam lines.
+  - Every beam cased (2" cover, 3" under it in the core).
+  - The band: 11", and 18" along the south wall (SCA-6's "40" x 18"").
+  - 70 openings on their strings or the casing faces.
+  - The corridor's ramp and "(+6")" floor, the passage and its ramp, and the "(+6")" rooms north of the passage.
+- **Tools:**
+  - `tools/plans/joint_render.py`: joint views with a real depth buffer and each member labelled.
+  - `tools/plans/zfight_scan.ts`: steel faces lying in concrete faces.
+  - `tools/plans/review_b3/`: SA-5's local registration, each member measured on the scan, and scan crops with the built steel
+    drawn in.
+
+### Changed or corrected
+
+- **B5's concrete cut back to its sheets (v2.5.2, v2.5.3, the user):** the 76 column wraps, the part plan's block walls, K-K / L-L's
+  channel casings outside the wall, and the concrete inside the columns' lips taken out (RULES 122).  The step walls, the bands and
+  8-AB4-2.2's base casings stay.
+- **B3 steel, the user's review (v2.5.3, v2.5.5):** Y-Y's angles turned (3" leg flat across the flanges); 2690's pair at 702 / 802 on
+  the column's two faces; the (+4) 12WF50 between 703 and 704 is 2695, on "108'-2 1/4"" (the scan's 8 read as 6).
+- **The 900 row (v2.5.8):** 2721, 2707 and 2722 on one line, "80'-2 1/2"".  2721 passes 904 (310A) and 2722 passes 905 / 906.  2707
+  hangs between their ends on two 436A splices.
+- **B4's south face (v2.5.10):** east of half way between 345 and 342 the slab stops on the wall columns' plates (the refrigeration
+  plant); west of it the band stays (the RP switchgear level).
+- **The webless beams (v2.5.11, the user):** a rounding in `wideFlange` dropped the whole web of three skewed B3 beams (2615 x2, 2655).
+  Fixed; no B4 / B5 member was affected.  The slab and band now stop under the (+4) flanges and the clips' legs at the floor's top
+  (they had flickered).
+- **The review's steel (v2.5.12):** every member measured on SA-5.  Three moved: 5696 at the NE stair onto "24'-3"" (with the stair
+  header 5332), and 2689 and 2703 onto 904's and 906's centre lines.  310A was rebuilt to its plan: PL P on 2721 to its web, PL R's
+  trapezoid beyond it, M 4 - 7/8" in one row.
+
+### Decisions with the user
+
+- **No concrete round the columns and no walls with the structure,** except the step walls at slab changes.  CMU on every column
+  comes with the architecture, as does the plenums' parging.  **A level's concrete is only what its own SC- plan draws.**
+- **The Book 6 details are the connection's picture:** replicate what they convey on the members as placed (v2.5.8).
+- **Placement:**
+  - "(+4)" means top of steel at El 274: anything noted is changed from the typical elevation.
+  - A channel's flat side goes against what it is mounted to.
+  - Members by the pipe shafts with no detail: a best guess from the clearer copy.
+  - The subgrade members drawn for reference are ignored.
+- **B3's concrete (v2.5.10):**
+  - The south band as drawn.
+  - B4's south slab stops at the refrigeration plant (above).
+  - The (+6") rooms are built at B3, and at B4 too once its sheets are in hand.
+  - The SE bays are 8".
+- **Working from here on:** the user's modernized sheets end at B3; the work continues from the original sheets.  The user's part is
+  answering reading questions and looking over the joint views and scan overlays sent each round.  `release/WTC1.html` is committed
+  and sent in the chat every round.
+
+### Handed on (HANDOFF §7)
+
+- v2.6 starts with the rest of the B3 review:
+  - The connections: every joint rendered beside its Book 6 detail.
+  - Then the concrete: every bay, opening, casing, the band, ramps and pads against SCA-5 / SCA-6, from above and below.
+- Then B4's (+6") rooms (SCA-4 / A-A-10 to be attached again), then B2.
+
+### Open assumptions
+
+- 2693 on its string "126'-11"" or the "124'-11"" witness about 1'-1" away (asked; built on the string).
+- B3 (`docs/readings/b3_framing.md` §Assumed):
+  - 2629's number (not written) and "118'-4""'s number.
+  - 2609 on 2687's line "81'-8"" (no string).
+  - Three pit members placed by symmetry, and 2690's two unlabelled lines.
+  - 3121's back to the north; 5343's cover plate centred.
+  - 2661 / 2667's 220A plates on the face; the two splices 8" past the north–south lines.
+- The pipe shafts by 503 / 1003 (best guess); the shafts by 601 / 901 to 2617 / 2719's centre line (as drawn, not confirmed).
+- From v2.4: 715's clip bolts on 3929 (B4); the iron stairs' widths and make.
+
+Checks:
+- On every round: the offline suite (19); steel_check ':b3:' (with ':b4:' / ':b5:' where touched) 0 overlaps / 0 floating; the
+  joint views for each round's changes.
+- In v2.5.12: SA-5 measured member by member.
+
+Rounds: v2.5.1 B3 steel · v2.5.2 B5's wraps and walls out · v2.5.3 review fixes, channel casings out · v2.5.4 connections I ·
+v2.5.5 2695, 20-A-2 · v2.5.6 connections II · v2.5.7 connections III, no studs · v2.5.8 the 900 row · v2.5.9 B3 concrete ·
+v2.5.10 the user's answers · v2.5.11 webless beams, flicker · v2.5.12 review: steel · v2.5.13 handoff.
+
+---
+
 ## v2.4 — 2026-12-16 (rounds v2.4.1 – v2.4.8) — B6 and B5 checked again and finished: steel, connections, concrete, footings
 
 The fifth conversation.  B6 and B5 (one double-height level) checked again as B4 was in v2.3 (the user): every string, Book 5 row and
