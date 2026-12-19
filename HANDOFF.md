@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.6.3 (2026-12-19; conversation v2.6 — B3 / B4's review fixes finished (v2.6.1), the dev view (v2.6.2), **B2's steel in place (v2.6.3)**)  ·  **Next:** **v2.6.4 B2's connections** (may split), v2.6.5 B2's concrete and the nine elevator pits, v2.6.6 the review and the handoff (Handoff, Rules, Changelog)
+**Last version:** v2.6.4 (2026-12-19; conversation v2.6 — B3 / B4's review fixes finished (v2.6.1), the dev view (v2.6.2), B2's steel (v2.6.3), **B2's connections (v2.6.4)**)  ·  **Next:** **v2.6.5 B2's concrete** (SCA-7 / SCA-8) and the nine elevator pits, then v2.6.6 the review and the handoff (Handoff, Rules, Changelog)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -147,8 +147,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    "110", top at (-6); the 6" pipe post stops where it was built (S-2), but build B2's steel that is called for and shown (SCA-7: 20-A-1's channels
    at 503, 20-A-2's beams at 1003); SCA-8 is later than SA-6: 2602 (-3'-4") at 1001 stays; the nine elevator pits' concrete built
    with the structure (no block walls).
-   **Steel: done (v2.6.3, `docs/readings/b2_framing.md`).  Next: connections (v2.6.4): 325A, 326A, 312A, 323A, 283L / M / P, 265A, 350C, 370D,
-   19-AB-912, 19-A-903's V-V angles, Y-Y at 508, type 469's stiffeners, the splices; Book 6's page map in `docs/readings/b2_sources.md`.**
+   **Steel: done (v2.6.3); connections: done (v2.6.4, `docs/readings/b2_framing.md`).  Next: concrete (v2.6.5): SCA-7 the core, SCA-8 the floor, Book 8 8-AB4-12.x, the nine
+   pits (slabs on V-V's angles), the shafts' edges as B3 / B4 (RULES 128), casings whole (RULES 127).**
    The order as the user set it (2026-12-16, "order looks good"): v2.5.1 steel from the strings and Book 5,
    20-A-1 and 20-A-2 (**done**) -> **connections v2.5.4 / v2.5.6 – v2.5.8 (every end); studs: none (Book 5); concrete v2.5.9 (done)** -> v2.5.2 the user's review fixes (**first: B5's column wraps and block walls out, done**; B3's steel review pending) -> v2.5.3 every connection from Book 6 (index WTCI-20 pp9 – 12) and
    20-AB-16 Det. A / B -> v2.5.4 concrete (SCA-5's 5" core, SCA-6's 4 1/2" floor and its 8" / 12" / 18" / 11" bays, Book 8 8-AB4-11.1 –
@@ -203,6 +203,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 - **B2 steel (v2.6.3, for the user's review):** four members SA-6 draws 1' - 1'-9" off their own strings (597, 110, an 8B15, a 5332: built on
   the strings); "5645" on 327's line built as 5647; 2629 north of 2643 and 2602's line assumed; the dashed "178'-9"" by 1107 unexplained.
   `docs/readings/b2_framing.md`.
+- **B2 connections (v2.6.4, for the user's review):** 2602's hanger is detail 514, which Book 6 does not have (built as 510C); 111E's seat is scheduled only 4" wide
+  under a 12WF72; 3120 meets 372A's plate on 703.
 
 ### Standing items
 
@@ -221,6 +223,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`.
+
+- **v2.6.4 (2026-12-19): B2's connections** (the user: "keep'er goin buddy"; "don't forget to slightly shrink the small rectangular shaft on b5 next to the stair").
+  Every end from Book 6 (`tools/plans/conn_b2.py`, a hook of `connections.py`), V-V, Y-Y, type 469.  Found on the way and put right on B5 / B4 / B3: 283I's angle 7/8", 370's seat at
+  the column's other end, 5 1/2" top clips without bolts on wide flanges (296 bolts on B3), 16B26's depth.  The small shaft by 805 on one set of strings on B5 / B4 / B3 (2'-2" x 4'-4").
+  `steel_check.ts` by plan cells (its sweep had grown to minutes; RX=':b[2345]:' covers all four levels); Offline QA 19 / 19; 0 overlaps, 0 floating, 14,633 bolts 0 flagged (B5 - B2); browser QA not run.  `bolt_grip.ts` takes b2; `end_check.py` skips splices.  Regenerate with
+  `b5_framing.py` / `b4_framing.py` <TowerA_Structural_Modernized.pdf>, `b3_framing.py`, `b2_framing.py`.
 
 - **v2.6.3 (2026-12-19): B2's steel** (SA-6 rev 5; the user: "go").  322 members, 158 numbers, each on its string with Book 5's shape; the nine pits'
   30WF108s at (-2'-8"), their flanges cut where they pass the columns (325A); SCA-7's 20-A-1 channels and 20-A-2 beams; 2602 (SCA-8).  In

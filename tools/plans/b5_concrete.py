@@ -151,7 +151,10 @@ _fi = [min(abs(w_[0]), abs(w_[1])) for w_ in WALLFP if 'col:perimeter' in w_[4] 
 FACE_IN = min(_fi)
 Z5355 = next(m['a'][1] for m in ms if m['no'] == 5355)   # (5355 on SA-3's line, v2.2.14: z -95.9)
 # the 2'-5" x 5'-0" holes the sheet dimensions (ASSUMED placed on the scan)
-HOLES = [(11.2, 2.2, 13.4, 8.8, 'a small crossed rectangle in the bay by 705 / 805, about 2\'-2" x 6\'-7" (read off the scan: ASSUMED size)')]
+# v2.6.4 (the user: "shrink the small rectangular shaft on b5 next to the stair opening", with the plan's clip): its four strings, "92'-2"" / "90'-0""
+# (from the east line) and "101'-3 1/2"" / "96'-11 1/2"" (from the south line): 2'-2" x 4'-4" (6'-7" long before, read off the scan)
+HOLES = [(round(103.583 - (92 + 2 / 12), 4), round(103.583 - (101 + 3.5 / 12), 4), round(103.583 - 90, 4), round(103.583 - (96 + 11.5 / 12), 4),
+          'the small crossed shaft by 805, 2\'-2" x 4\'-4": "92\'-2"", "90\'-0"", "101\'-3 1/2"", "96\'-11 1/2"" (the user\'s clip, v2.6.4)')]
 # the part plan's slab (SCA-2 "PART PLAN, slab El (+9'-0")"), see below
 PART = dict(x0=-14.875, z0=6.5, x1=-3.0, z1=18.458, top=251.0, steel=242 + (8 * 12 + 10) / 12)
 # v2.4.4 (the user: "4 1/2" at +9'-0"", as 8-AB4-8.2 H-H draws it; "its two pieces on block walls: built"): the part plan's three pieces

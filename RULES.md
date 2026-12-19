@@ -469,3 +469,7 @@ Tags:
 129. **"(+4)" is 4" over the finished floor** (v2.6.1, the user: "yes 4" a.f.f."; 8-AB3-8.1 A-A, SA-4 Z-Z, 6-AB1's 472 series): the
     member's top stands 4" above the slab's top, its web through the slab.  A suffix is read from the floor line, not from the
     typical -4".
+130. **Every clip, seat and plate has its scheduled bolts** (v2.6.4: 145 top clips on B3 had none, skipped without a word because the beam's gage is wider than the clip):
+     a generator that cannot place a scheduled bolt moves it to where it fits or says so in its notes; it never drops it in silence.
+131. **Read a detail in all its views before building it** (v2.6.4: 370's seat had been built at the wrong end of the column, its elevation not read against its plan), and a
+     size that looks odd for its job (a 3/8" unstiffened seat) at 400 dpi.

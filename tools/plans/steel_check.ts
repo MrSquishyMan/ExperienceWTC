@@ -26,22 +26,37 @@ const EMBED: [RegExp, RegExp, string][] = [
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
 const w = buildSite().world; const name = 'site';
+/** every pair of boxes within tol of each other, by 6 ft cells in plan (v2.6.4: the sweep along x alone had grown to minutes) */
+type BB = { min: V3; max: V3 };
+function pairs(bb: BB[], tol: number, f: (i: number, j: number) => void) {
+  const C = 6, cells = new Map<string, number[]>(), big: number[] = [], c = (v: number) => Math.floor(v / C);
+  bb.forEach((b, i) => {
+    if ((b.max[0] - b.min[0]) * (b.max[2] - b.min[2]) > 60 * C * C) { big.push(i); return; }
+    for (let x = c(b.min[0] - tol); x <= c(b.max[0] + tol); x++) for (let z = c(b.min[2] - tol); z <= c(b.max[2] + tol); z++) { const k = x + ',' + z, l = cells.get(k); if (l) l.push(i); else cells.set(k, [i]); }
+  });
+  const near = (a: BB, b: BB) => a.min[0] <= b.max[0] + tol && b.min[0] <= a.max[0] + tol && a.min[1] <= b.max[1] + tol && b.min[1] <= a.max[1] + tol && a.min[2] <= b.max[2] + tol && b.min[2] <= a.max[2] + tol;
+  for (const [k, l] of cells) {
+    const [x, z] = k.split(',').map(Number); l.sort((i, j) => bb[i].min[1] - bb[j].min[1]);
+    for (let q = 0; q < l.length; q++) for (let r = q + 1; r < l.length; r++) {
+      const a = bb[l[q]], b = bb[l[r]]; if (b.min[1] > a.max[1] + tol) break;
+      if (near(a, b) && x === Math.max(c(a.min[0] - tol), c(b.min[0] - tol)) && z === Math.max(c(a.min[2] - tol), c(b.min[2] - tol))) f(l[q], l[r]);
+    }
+  }
+  const isBig = new Set(big);
+  for (const i of big) bb.forEach((b, j) => { if (j !== i && !(isBig.has(j) && j < i) && near(bb[i], b)) f(i, j); });
+}
 {
   // overlaps: no two static occluders share volume (they may touch), except the listed embedded joints
   let worst = 0, pair = '', n = 0;
   const st = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
-  const bb = st.map(solidAABB), order = st.map((_, i) => i).sort((i, j) => bb[i].min[0] - bb[j].min[0]);
-  for (let oi = 0; oi < order.length; oi++) {
-    const i = order[oi], a = bb[i];
-    for (let oj = oi + 1; oj < order.length; oj++) {
-      const j = order[oj], b = bb[j];
-      if (b.min[0] >= a.max[0] - 1e-4) break;
-      if (!(Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-4 && Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]) > 1e-4)) continue;
-      if (embedded(st[i].tag, st[j].tag) || !(RX.test(st[i].tag) || RX.test(st[j].tag))) continue;
-      const dpt = st[i].cuts.length || st[j].cuts.length ? polyDepth(st[i], st[j]) : obbDepth(st[i], st[j]);
-      if (dpt > 1e-3) { n++; console.log('  overlap', st[i].tag, st[i].c.map(v => v.toFixed(1)).join(','), '|', st[j].tag, st[j].c.map(v => v.toFixed(1)).join(','), (dpt * 12).toFixed(2) + '"'); if (dpt > worst) { worst = dpt; pair = `${st[i].tag || st[i].id} / ${st[j].tag || st[j].id}`; } }
-    }
-  }
+  const bb = st.map(solidAABB);
+  pairs(bb, 0, (i, j) => {
+    const a = bb[i], b = bb[j];
+    if (!(Math.min(a.max[0], b.max[0]) - Math.max(a.min[0], b.min[0]) > 1e-4 && Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-4 && Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]) > 1e-4)) return;
+    if (!(RX.test(st[i].tag) || RX.test(st[j].tag)) || embedded(st[i].tag, st[j].tag)) return;
+    const dpt = st[i].cuts.length || st[j].cuts.length ? polyDepth(st[i], st[j]) : obbDepth(st[i], st[j]);
+    if (dpt > 1e-3) { n++; console.log('  overlap', st[i].tag, st[i].c.map(v => v.toFixed(1)).join(','), '|', st[j].tag, st[j].c.map(v => v.toFixed(1)).join(','), (dpt * 12).toFixed(2) + '"'); }
+  });
   // v2.0.32: no floating steel.  Every steel piece must reach the ground (a solid whose bottom is at or under El 243: column bases,
   // the slurry wall, the terrain) or a non-steel solid, through pieces that touch it (within 1/32").  A piece hanging in the air is a
   // piece built in the wrong place.  (Only the site; contact by separating axes over every face normal and edge pair, full minimum.)
@@ -66,17 +81,7 @@ const w = buildSite().world; const name = 'site';
       }
       return true;
     };
-    const ord = all.map((_, i) => i).sort((i, j) => bbs[i].min[0] - bbs[j].min[0]);
-    for (let oi = 0; oi < ord.length; oi++) {
-      const i = ord[oi], a = bbs[i];
-      for (let oj = oi + 1; oj < ord.length; oj++) {
-        const j = ord[oj], b = bbs[j];
-        if (b.min[0] > a.max[0] + TOL) break;
-        if (b.min[1] > a.max[1] + TOL || a.min[1] > b.max[1] + TOL || b.min[2] > a.max[2] + TOL || a.min[2] > b.max[2] + TOL) continue;
-        if (find(i) === find(j)) continue;
-        if (contact(all[i], all[j])) uni(i, j);
-      }
-    }
+    pairs(bbs, TOL, (i, j) => { if (find(i) !== find(j) && contact(all[i], all[j])) uni(i, j); });
     const yBase = yOf(243), grounded = new Set<number>();
     all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel')) grounded.add(find(i)); });
     const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)));

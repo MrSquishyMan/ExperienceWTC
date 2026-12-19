@@ -53,3 +53,39 @@ member lands on column 1205 and 5645's north end is a beam-to-beam connection: b
 ## Not touching anything yet (v2.6.4 gives them their seats and hangers)
 
 3919 ×4 with their cross beams, 2628 / 3986.  `steel_check.ts` with RX ':b2:': overlaps 0.
+
+# B2's connections (v2.6.4)
+
+Every scheduled end has its Book 6 detail: `tools/plans/connections.py` (the details B5 - B3 already use, plus 283L, 756B, 757A / B, 758, 235E, 370D / F) and
+**`tools/plans/conn_b2.py`** (the details new on B2, read view by view; its docstring lists them, pages in `b2_sources.md`).  About 2,900 plates and angle legs, 4,867 bolts.
+
+## How the new ones were read
+
+- **The beams passing a column:** 205C / D / E at 502 / 503 / 506 / 507's kind (PL Q the column's width under the beam, a PL P under each side plate, bolts about the column's
+  centre line; the splice 401B / 445A stands 3'-0" on); 220E / F / H the same at a beam's end with one P, under the side plate at that end; 307E at 905; **310D at 904 / 906
+  from its alternate sheet** ("Use alt. for beam no. 857 col. 906 elev. 284' & beam no. 1811 col. 904"); 317A and 370D / F along the columns' sides; 350C two beams butting.
+- **The pits:** 325A (seat beside the column's corner, top angle up its side, a stiffener in the web), 326A (the pit beam on the column's end plate; the 12WF27 beside it on its own
+  small seat), 323A, 283P (8 - 1" in one line), 312A (the pit beam hung under the 16WF45 on a 3/8" plate and angles, held to the column by a piece of 27WF84), 44.2K (5 rows of 3/4")
+  with 19-AB-912's two angles under it on every 3916 / 597.
+- **The box beams:** 206A, 247E / F, 265A (one seat under the box and the 16B31 beside it), 372A.
+- **287F / 208E:** the plates drawn across the girder and the two beams are built with their outline (scaled) and every scheduled bolt.
+- **SA-6 V-V / 19-A-903:** L 3 x 2 x 5/16 both sides of every pit beam, 8" under its top, held clear of the connections; **Y-Y** by 508 ("41'-2"", "40'-0""); **type 469**: 3940's two
+  stiffeners with their tabs.
+
+## Assumed
+
+- **514** (2602's hanger) is not in Book 6: its index goes 513, 515.  Built as 510C, the nearest (a piece of 8B13 hung under the girder, one angle).
+- 220E's bolts (8 drawn, none scheduled): 3/4".  Outlines / lengths not dimensioned: scaled from the sheets and said so in each part's note.
+- 372A's PL Q stands where the plan brings 3120 to 703: 3120 ends on Q's face, 1 1/4" off the column.
+- 111E's seat is scheduled 0'-4" wide under a 12WF72: its 4 bolts at a 2 1/4" gage.
+- Y-Y: the angles' backs on the strings, one clip angle at each place (the sheet's "2 L").
+- Not built: the alternate 310's 5/16" web plates (no size given), V-V's 3/4" bar holes.
+
+## Put right on the finished levels
+
+- **283I's seat angle is 7/8"** (L7 x 4 x 7/8, read again at 400 dpi), built 3/8" before: B5 (5852, 5864), B3.
+- **370A / C's seat stands at the end of the column the beam comes from** (6-AB1-177's elevation), with a top angle (2 bolts) at both ends; it had been built at the beam's own end: B3.
+- **Top clips without bolts:** a 5 1/2" clip on a 10" or 12" flange had none (the beam's own gage is wider than the clip): 2 bolts each now (B3: 296 more bolts; B5: 9).
+- 16B26 is 15.65" deep (the 1966 Manual), not 15.69": B5, B4.
+- **The small shaft by 805** (the user's clip): "92'-2"", "90'-0"", "101'-3 1/2"", "96'-11 1/2"" = 2'-2" x 4'-4" on B5 (it was 6'-7" long); B4's, which its sheet only draws, on the same lines;
+  B3's south edge had been misread 97'-1 1/2" (v2.6.1): SCA-5 reads 96'-11 1/2" too.  The same four edges on all three levels (RULES 128).

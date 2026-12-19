@@ -76,7 +76,7 @@ OPEN = [
     # v2.6.1 (the user: "FE50 opening on b4 isn't fully open yet"): east to "107'-3"", past 704 (it had stopped at 704's face), as SCA-2's and SCA-5's
     (s(116, 9), s(107, 3), s(107, 0), s(97, 1), 'SCA-3 / A-A-11: FE 50\'s hoistway by 704 / 803, "116\'-9"" to "107\'-3"" (704 stands in its corner), "107\'-0"" to "97\'-1""; the 8" sill strip (-2") south of it'),
     (15.27, 25.6, s(108, 1.5), 10.83, 'SCA-3: the shaft between 3945 and 3990 (8-AB3-2), "108\'-1 1/2"" to 3974'),
-    (s(92, 2), s(90, 0), 2.5, 6.958, 'SCA-3: the small opening west of 805: measured off 805 drawn beside it (west, east 1 3/4" off 805\'s face; north 3 3/4" past 3998\'s flange); its south edge on 805\'s south face, as drawn'),
+    (s(92, 2), s(90, 0), round(103.583 - (101 + 3.5 / 12), 4), round(103.583 - (96 + 11.5 / 12), 4), 'SCA-3: the small opening west of 805, on B5\'s strings ("92\'-2"", "90\'-0"", "101\'-3 1/2"", "96\'-11 1/2"", the user\'s clip, v2.6.4; B3 has the same): SCA-3 gives none, drawn 2 1/2 - 4" further south'),
     # SCA-3, the south rows
     (-64.583, s(164, 8), *RS, 'SCA-3: the shaft east of 1001 (v2.3.2: it had been left out), 3" clear of 1001\'s face (measured off 1001 drawn beside it) to "164\'-8"", "65\'-1"" / "61\'-0""'),
     (-44.5, s(144, 1), *RS, 'SCA-3: the shaft east of 1002, to "144\'-1""'),

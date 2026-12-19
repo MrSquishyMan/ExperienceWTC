@@ -448,8 +448,10 @@ for d in members:
             p[ax] = round(r[ax] if sgn < 0 else r[2 + ax], 4); E_[end] = dict(to='beside', id=e[1], at='outer face')
         elif e[0] == 'g':
             g = target(d, end); G_ = sh(g['shape']); wc, side = web(g, lat)
+            if d['no'] == 2602 and d['mode'].get(end) == 'under':     # 514: to the web of the 8B13 piece hung under 2675 (conn_b2.py)
+                p[ax] = round(wc - sgn * 0.115 * IN, 4); E_[end] = dict(to='hung', id=g['no']); continue
             if d['mode'].get(end) == 'under':        # 312A: hung under the girder, to its far flange edge
-                p[ax] = round(wc + sgn * G_['bf'] / 2, 4); E_[end] = dict(to='under', id=g['no']); continue
+                p[ax] = round(wc + sgn * G_['bf'] / 2, 4); E_[end] = dict(to='hung', id=g['no']); continue
             if d['mode'].get(end) == 'side':         # 265A: 1/2" beside the box beam
                 p[ax] = round(wc - sgn * (G_['bf'] / 2 + 0.5 * IN), 4); E_[end] = dict(to='box', id=g['no']); continue
             face = wc - sgn * G_['tw'] / 2
@@ -460,10 +462,15 @@ for d in members:
             if kind(d) == 'box' and hits:
                 face = wc - sgn * (G_['bf'] - G_['tw'] / 2 if side else G_['bf'] / 2)     # a box: to the flange's tip (a channel is coped, v2.5.4)
             gsk = abs(g['p0']['b'][1 - g['ax']] - g['p0']['a'][1 - g['ax']]) / max(1e-6, abs(g['p0']['b'][g['ax']] - g['p0']['a'][g['ax']]))
-            p[ax] = round(face - sgn * (S_['bf'] / 2 * (skew + gsk)), 4); relat(d, p)
+            p[ax] = round(face - sgn * (max(S_['bf'] / 2, 4.6 * IN if gsk > 1e-4 else 0) * (skew + gsk)), 4); relat(d, p)
             E_[end] = dict(to='beam', id=g['no'], gi=g['i'], flanged=flanged, gskew=gsk, approach_flanges=G_['bf'] - G_['tw'] / 2 if side else G_['bf'] / 2)
         elif e[0] == 'x':
             E_[end] = dict(to='splice' if 'splice' in e[2] else 'free', what=e[2])
+# 3120 at 703: 372A's PL Q 1 1/4 (2631's end, on the column's side) stands where the sheet brings this 8B13 in: it ends and is seated on Q (ASSUMED)
+for d in members:
+    if d['no'] == 3120:
+        for end in ('a', 'b'):
+            if d['ends'][end].get('id') == '703': d['p'][end][0] = round(d['p'][end][0] + 1.25 * IN, 4)
 # copes where a beam meets a girder's flanges (as B4)
 for d in members:
     S_ = sh(d['shape']); top, bot = d['top'], d['top'] - S_['d']
@@ -536,12 +543,97 @@ for d in members:
                 o[e_][ax_] = round(o[e_][ax_] + sg_ * 0.25 * IN, 4); o['ends'][e_]['held'] = '1/4" off the column\'s centre line: the butt of 350C\'s two beams (ASSUMED gap)'
     out_m.append(o)
 
+# ---------------------------------------------------------------- the connections (Book 6 / Book 20; tools/plans/connections.py), v2.6.4
+import connections, conn_b2
+KIN = {'16B26': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '12B16.5': 5 / 8, '12B14': 9 / 16, '10B15': 9 / 16, '8B13': 9 / 16, '8B15': 5 / 8,
+       '8WF17': 11 / 16, '8WF28': 0.84, '10WF21': 0.69, '10WF25': 0.81, '10WF29': 0.88, '10WF33': 0.94, '12WF27': 0.88, '12WF36': 1.0, '14WF30': 0.88,
+       '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06, '12WF40': 1.0, '10WF45': 1.06, '8WF20': 0.69, '8I23.0': 0.875}      # = src/gen/steel.ts KIN
+def axis_(m): return 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1
+# the connection builder sees each member with its Book 5 row (20-A-1 / 20-A-2's: Book 20's 20-AB-16 Det. A / B by their kips: built
+# with the standard connection, v2.5.4); members without a row are left to it
+cm = []
+for o in out_m:
+    q = dict(o)
+    if not q['sched'] and q.get('ref20'):
+        k_ = '17.4K' if q['ref20'] == '20-A-1' else '26.5K'
+        q['sched'] = dict(type=100, fy=36, shape=q['shape'], left=k_, right=k_, remark='Book 20 20-AB-16 Det. A / B (standard connection, ASSUMED its kips)', page='', studs=None)
+    if q['no'] == 2602: q['sched'] = dict(q['sched'], left='514', right='17.4K')      # its south end is the hung one: Book 5's left / right the other way round (as v2.6.3)
+    cm.append(q)
+conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span, hook=conn_b2.make(dict(piece=lambda cid: piece(CORE_P[cid], 283.5) if cid in CORE_P and 'B' in piece(CORE_P[cid], 283.5) else {}))))
+built = {}
+for p_ in conns['parts']: built.setdefault(p_['g'], 0); built[p_['g']] += 1
+todo = {}
+for i, q in enumerate(cm):
+    if not q['sched']: continue
+    for e in ('a', 'b'):
+        if f'm{i}{e}' not in built and q['ends'][e]['to'] != 'free':
+            det = q['sched']['left' if e == 'a' else 'right']
+            if connections.SIDE.get(det, {}).get('splice_only'): continue      # the pair's one splice is built on its partner's end
+            todo.setdefault(det, []).append(f'{q["no"]}{e}')
+notes += conns['notes']
+notes.append(('connection details not yet read (ends left without hardware, next round): ' + '; '.join(f'{k} ({len(v)})' for k, v in sorted(todo.items(), key=lambda t: -len(t[1])))) if todo else 'every scheduled end has its connection (v2.5.8)')
+
+# ---------------------------------------------------------------- v2.6.4: section Y-Y by 508, type 469's stiffeners on 3940, section V-V's angles
+extra_p, extra_b = [], []
+def xbox(x0, x1, e0, e1, z0, z1, g, src): extra_p.append(dict(lo=[round(min(x0, x1), 5), round(e0, 5), round(min(z0, z1), 5)], hi=[round(max(x0, x1), 5), round(e1, 5), round(max(z0, z1), 5)], g=g, src=src, tag=g))
+def xbolt(ax, p_, c0, c1, g, src, flat, d=0.75): extra_b.append(dict(ax=ax, p=[round(v, 5) for v in p_], c0=round(c0, 5), c1=round(c1, 5), d=d, flat=flat, g=g, src=src))
+def by(no, f): return next(o for o in out_m if o['no'] == no and f(o))
+up = by(2680, lambda o: o['a'][1] < 0); dn = by(4881, lambda o: True)
+zu, zd, Tu, Td = up['a'][1], dn['a'][1], up['top'] - sh(up['shape'])['d'], dn['top']; Sd = sh(dn['shape'])
+for k, (x, t_) in enumerate(((E(41, 2), '41\'-2"'), (E(40, 0), '40\'-0"'))):
+    g = f'conn:yy{k}'; src = f'SA-6 section Y-Y at "{t_}" by 508: '
+    ze = zu + 3 / 16 * IN                                       # the hanger's near face; the angle 1/16" off it
+    s1 = src + 'L 5 x 3 x 3/8, its 3" leg on 4881\'s top flange (1 - 3/4"; the leg to the west as the plan draws it), its 5" leg down, coped at the flange; its back on the string (ASSUMED)'
+    xbox(x - 3 * IN, x, Td, Td + .375 * IN, zd, ze + IN / 16, g, s1); xbox(x - .375 * IN, x, Td - 4.625 * IN, Td, zd - Sd['bf'] / 2 - .5 * IN, ze + IN / 16, g, s1)
+    xbolt(1, (x - 1.75 * IN, zd - 1.75 * IN), Td + .375 * IN, Td - Sd['tf'], g, s1, 'x')
+    s2 = src + f'PL 4 x 3/8 hung from the web line of 2680 (welded 1/4 to its bottom flange)'
+    xbox(x - .75 * IN, x + 3.25 * IN, Td - 5 * IN, Tu, zu - 3 / 16 * IN, zu + 3 / 16 * IN, g, s2)
+    s3 = src + 'L 3 1/2 x 3 x 3/8 x 0\'-4" between the angle\'s 5" leg and the hanger, 1 - 3/4" each leg (the sheet\'s "2 L": one at each of the two places, ASSUMED)'
+    e0, e1 = Td - 4.375 * IN, Td - .375 * IN
+    xbox(x, x + .375 * IN, e0, e1, ze, ze + 3.5 * IN, g, s3); xbox(x + .375 * IN, x + 3 * IN, e0, e1, ze, ze + .375 * IN, g, s3)
+    xbolt(0, ((e0 + e1) / 2, ze + 2.25 * IN), x - .375 * IN, x + .375 * IN, g, s3, 'y'); xbolt(2, (x + 1.75 * IN, (e0 + e1) / 2), ze + .375 * IN, zu - 3 / 16 * IN, g, s3, 'y')
+o = by(3940, lambda o: True); S_ = sh('30WF108'); xw = o['a'][0]; T = o['top']; kf = (S_['tf'] + .5 * IN)
+for k, (st, t_) in enumerate(((S(139, 11.25), '139\'-11 1/4"'), (S(135, 5.25), '135\'-5 1/4"'))):
+    g = f'conn:469{k}'; src = f'3940, 5-AB2-40 type 469 (a revision after fabrication, Tower A): PL 3/4 x 8" deep on the east side at "{t_}", 1 1/2" past the flange, with a 3/4" x 3" tab at the flange\'s edge'
+    x0, xf, hw = xw + S_['tw'] / 2, xw + S_['bf'] / 2, .375 * IN
+    xbox(x0 + .5 * IN, xf, T - 8 * IN, T - S_['tf'], st - hw, st + hw, g, src); xbox(x0, x0 + .5 * IN, T - 8 * IN, T - kf, st - hw, st + hw, g, src)
+    xbox(xf, xf + 1.5 * IN, T - 8 * IN, T - .75 * IN, st - hw, st + hw, g, src); xbox(xf, xf + 1.5 * IN, T - .75 * IN, T, st - 1.5 * IN, st + 1.5 * IN, g, src)
+nvv = 0
+for i, o in enumerate(out_m):
+    if o['shape'] != '30WF108': continue
+    ax = axis_(o); u0, u1 = sorted((o['a'][ax], o['b'][ax])); lat = o['a'][1 - ax]; T = o['top']; e1, e0 = T - 8 * IN, T - 10 * IN
+    src = f'{o["no"]}: SA-6 section V-V (and 19-A-903): L 3 x 2 x 5/16 each side of the web, its 3" leg out 8" under the beam\'s top (for the pit\'s slab), held clear of the connections; the 3/4" holes @ 12" 5" under the top (for the slab\'s bars) not built'
+    for sd in (-1, 1):
+        l0, l1 = sorted((lat + sd * S_['tw'] / 2, lat + sd * (S_['tw'] / 2 + 3 * IN))); cut = []
+        for q in conns['parts'] + extra_p:
+            if q['lo'][1] < e1 + .25 * IN and q['hi'][1] > e0 - .25 * IN and q['lo'][2 - 2 * ax] < l1 - 1e-4 and q['hi'][2 - 2 * ax] > l0 + 1e-4: cut.append((q['lo'][2 * ax] - .5 * IN, q['hi'][2 * ax] + .5 * IN))
+        for b in conns['bolts']:
+            if b['ax'] == 2 * (1 - ax) and abs(b['p'][1 if ax == 0 else 0] - (e0 + e1) / 2) < 2 * IN and min(b['c0'], b['c1']) - IN < l1 and max(b['c0'], b['c1']) + IN > l0: v = b['p'][0 if ax == 0 else 1]; cut.append((v - 1.2 * IN, v + 1.2 * IN))
+        for j, q in enumerate(out_m):
+            if j == i: continue
+            Q = sh(q['shape']); qa = axis_(q); hq = Q['bf'] / 2 + .5 * IN
+            r_ = [0, 0, 0, 0]; r_[2 * qa], r_[2 * qa + 1] = sorted((q['a'][qa], q['b'][qa])); r_[2 - 2 * qa], r_[3 - 2 * qa] = q['a'][1 - qa] - hq, q['a'][1 - qa] + hq
+            if q['top'] > e0 and q['top'] - Q['d'] < e1 and r_[2 - 2 * ax] < l1 and r_[3 - 2 * ax] > l0: cut.append((r_[2 * ax], r_[2 * ax + 1]))
+        for c in COLS:
+            r_ = box(c)
+            if r_[1 - ax] < l1 + .25 * IN and r_[3 - ax] > l0 - .25 * IN: cut.append((r_[ax] - .5 * IN, r_[2 + ax] + .5 * IN))
+        pos = u0 + 1 * IN; seg = []
+        for c0, c1 in sorted(cut) + [(u1 - 1 * IN, 1e9)]:
+            c0 = min(c0, u1 - 1 * IN)                       # (cuts past this beam's end belong to the bays beyond)
+            if c0 - pos > .75: seg.append((pos, c0))
+            pos = max(pos, c1)
+        for s0_, s1_ in seg:
+            nvv += 1; w0, w1 = sorted((lat + sd * S_['tw'] / 2, lat + sd * (S_['tw'] / 2 + 5 / 16 * IN)))
+            for (a0, a1, b0, b1) in ((l0, l1, e1 - 5 / 16 * IN, e1), (w0, w1, e0, e1 - 5 / 16 * IN)):
+                if ax == 0: xbox(s0_, s1_, b0, b1, a0, a1, f'conn:vv{i}', src)
+                else: xbox(a0, a1, b0, b1, s0_, s1_, f'conn:vv{i}', src)
+notes.append(f'section V-V: {nvv} lengths of L 3 x 2 x 5/16; Y-Y: 2 hung angles; type 469: 2 stiffeners')
 nos = sorted({d['no'] for d in members if d['no']})
-notes.append(f'B2 (SA-6 rev 5): {len(members)} members, {len(nos)} numbers; connections next (v2.6.4)')
+notes.append(f'B2 (SA-6 rev 5): {len(members)} members, {len(nos)} numbers')
 out = dict(level='B2', name='Sub-Level 1 framing (El 284), SA-6 rev 5', ref=REF, typ=TYP,
            shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items()},
            source='tools/plans/b2_framing.py (SA-6 rev 5; SCA-8 rev 2 for 2602; Book 5 5-AB1; Book 20 20-A-1, 20-A-2)',
-           members=out_m, posts=[], angles=[], conn_parts=[], bolts=[], notes=notes)
+           members=out_m, posts=[], angles=[], conn_parts=conns['parts'] + extra_p, bolts=conns['bolts'] + extra_b, notes=notes)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b2_framing.json')
 json.dump(out, open(p, 'w'), indent=1)
 print(len(out_m), 'members;', len(nos), 'numbers'); [print(' ', n) for n in notes]

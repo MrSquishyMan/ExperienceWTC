@@ -30,7 +30,7 @@ def tris(items, hide=None, paint=None):
         for poly in it['polys']:
             q = np.array(poly, float)
             if len(q) < 3: continue
-            n = np.cross(q[1] - q[0], q[2] - q[0]); l = np.linalg.norm(n)
+            n = np.cross(q, np.roll(q, -1, 0)).sum(0); l = np.linalg.norm(n)      # (all its corners: a doubled first corner had dropped 1" bolt heads)
             if l < 1e-12: continue
             n /= l; key = (col, tuple(np.round(n, 3) + 0.0), round(float(n @ q[0]), 3)); k = ids.setdefault(key, len(ids))
             for i in range(1, len(q) - 1): P.append(np.concatenate([q[0], q[i], q[i + 1]])); C.append(col); I.append(k)
