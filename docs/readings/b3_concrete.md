@@ -79,6 +79,6 @@ thickness.
 ## v2.6.6 (the user's B2 review, where it reaches B3)
 
 - Box beams 91 and 93 across the open elevator shafts (16 / 17, 6 / 7) bare: RULES 132.
-- Curbs (A-A-13 "8" high conc. curb with 3'-0" high guard rail over"): 8" x 8" on the outer edges of the A/C plenum shafts west of the core, z -39.99 to -39.32 and 39.32 to 39.99, from
-  "187'-8"" to 501 / 1001; the rails wait (RULES 120).  A-A-12 notes other curbs (NW, SW, the west wall's shafts): not legible enough on the scan in hand.
-- The 16 / 17 shaft's grating floor (El 276'-0"), iron stair and rail: `data/tower_a/shaft_16_17.json`.
+- v2.6.7 (`docs/readings/b2_audit.md`): the two A.C. shafts east of the core at their drawn size; the shaft north of 5678 to "9'-8""; 903 - 904's north edge "79'-6 1/2""; sixteen casing faces out to their openings' edges;
+  the curbs from A-A-12 / A-A-13, 8" high and 6" wide, with unpainted 3'-0" rails.
+- The 16 / 17 shaft's grating floor (El 274'-0"), 60 deg iron stair and rail: `data/tower_a/shaft_16_17.json`.

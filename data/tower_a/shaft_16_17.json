@@ -1,23 +1,21 @@
 {
  "level": "B3",
- "source": "A-A-13 rev. (Sub-Level #2 core plan, El 274') and the El 264' core plan (A-A-11), the user's scans of v2.6.6",
+ "source": "A-A-13 (Sub-Level #2 core plan, El 274') and A-A-11 (the El 264' core plan), the user's scans of v2.6.6; the user's answers of v2.6.7",
  "readings": [
-  "A-A-13: the room over the pit, inside its walls: \"128'-0\"\" | 10'-0\" | 6\" \"117'-6\"\" | 10'-8\" | (106'-10\"), \"141'-7\"\" to \"127'-8\"\" (A-A-11).  Its block walls are not built (they come with the architecture)",
-  "A-A-13: \"Top of grating El. (+276'-0\")\" (smudged: 276'-6\" possible; 12'-0\" over the pit's floor, El 264'-0\")",
-  "A-A-13: three grating support beams, north - south, drawn 5\" - 6\" wide: the west one against the opening's west edge \"124'-0\"\", one over box beam 91 (\"117'-9\"\"), one scaled at 112'-3\".  No structural sheet or book gives them (SA-5, Book 5, 19, 20, 8-AB3-33): 8WF17 ASSUMED from the drawn width (5 1/4\")",
-  "A-A-11 / A-A-13: \"2'-0\" wide 70 deg iron stair up to grating\" / \"down to Elev. 264'-0\"\"; the opening \"124'-0\"\", 4'-8\" long, 2'-7\" wide (scaled); \"3'-0\" high guard rail\" on its south and east sides.  70 deg: the note's figure (the user read 60); at 60 deg a 12'-0\" climb runs 6'-11\", under the grating",
-  "Stair, rails: painted black (the user, v2.6.6)"
+  "Top of grating El 274'-0\" (the user, v2.6.7; the note on A-A-13 is smudged: v2.6.6 had read 276'-0\"), level with B3's floor, in the slab's opening",
+  "A-A-13 draws three lines of support, north - south: the one at \"117'-9\"\" is box beam 91 itself; the west one stands against the stair opening's west edge \"124'-0\"\"; the east one scaled at 112'-3\".  No structural sheet or book gives the two beams (SA-5, Books 5, 6, 19, 20; 8-AB3-33 \"Supports for grating\" is the machine rooms'): 8WF17 ASSUMED from the drawn width (5 1/4\"), their clips on the casings of 2660 and 2619, the ledger angles along the opening and the bars on 91 ASSUMED",
+  "\"2'-0\" wide iron stair up to grating\" / \"down to Elev. 264'-0\"\": 60 deg (the user, v2.6.7); the opening \"124'-0\"\", 4'-8\" long (7'-8\" of headroom at its east edge), its south edge scaled; \"3'-0\" high guard rail\" on its south and east sides",
+  "Stair, rails: painted black (the user, v2.6.6 / v2.6.7)"
  ],
- "room": { "x0": -24.4167, "x1": -3.25, "z0": -38.0, "z1": -24.0833 },
- "top": 276.0,
- "opening": { "x0": -20.4167, "x1": -15.75, "z0": -38.0, "z1": -35.4167 },
+ "shaft": { "x0": -24.3337, "x1": -3.667, "z0": -37.7087, "z1": -24.042 },
+ "top": 274.0,
+ "opening": { "x0": -20.4167, "x1": -15.75, "z0": -37.7087, "z1": -35.4167 },
  "beams": [
-  { "x": -20.6667, "shape": "8WF17", "what": "the west grating support beam, its east flange on the opening's west edge \"124'-0\"\"" },
-  { "x": -14.1667, "shape": "8WF17", "what": "the middle grating support beam, over box beam 91 (\"117'-9\"\")" },
+  { "x": -20.6667, "shape": "8WF17", "what": "the west grating support beam, its east flange by the opening's west edge \"124'-0\"\"" },
   { "x": -8.6667, "shape": "8WF17", "what": "the east grating support beam (scaled, 112'-3\")" }
  ],
- "beam_z": [-38.3333, -23.75],
+ "box": { "x": -14.1667, "webs": [-14.365, -13.969], "top": 273.6667, "plate": { "z0": -31.875, "z1": -29.875, "top": 273.6875 } },
  "grating": { "depth": 1.25, "thick": 0.1875, "pitch": 1.1875, "rods": 4.0 },
- "stair": { "name": "the 70 deg iron stair from the pit floor up to the grating", "z0": -37.6667, "z1": -35.6667, "bot": 264.0, "nR": 12, "angle": 70, "set": 1.625 },
- "guard": { "pts": [[-20.2, -35.23], [-15.563, -35.23], [-15.563, -37.75]], "h": 3.0 }
+ "stair": { "name": "the 60 deg iron stair from the pit floor up to the grating", "z0": -37.55, "z1": -35.55, "bot": 264.0, "nR": 12, "angle": 60, "set": 1.625, "tread": 7.0 },
+ "guard": { "pts": [[-20.2, -35.23], [-15.563, -35.23], [-15.563, -37.5]], "h": 3.0 }
 }

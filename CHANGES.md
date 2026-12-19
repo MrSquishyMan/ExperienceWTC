@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.6 — 2026-12-18 – 12-19 (rounds v2.6.1 – v2.6.6) — B3 finished; B2: steel, connections, concrete and the nine elevator pits
+## v2.6 — 2026-12-18 – 12-19 (rounds v2.6.1 – v2.6.7) — B3 finished; B2: steel, connections, concrete and the nine elevator pits
 
 The seventh conversation.  B3's review was closed, the dev view was added, and B2 (SA-6 rev 5, El 284) was built in full in the order the user set: steel, connections, concrete.
 
@@ -18,8 +18,8 @@ The seventh conversation.  B3's review was closed, the dev view was added, and B
 - **B2 concrete (v2.6.5):**
   - The slab bay by bay (4 1/2" to 18"), the corridor's steps, the pump room 2" down, 58 openings, casings, the band over the wall, both ramps and the (+6") floor.
   - The nine elevator pits: floors 3'-0" down, 8" walls, dividers, shafts, and a landing and concrete stair in each.
-- **The 16 / 17 shaft (v2.6.6):** the subway grating floor at El 276'-0" on its support beams, the iron stair up from the pit and the guard rail, painted black.
-- **Curbs (v2.6.6):** 8" x 8" at B2's NW and SW A.C. plenums and at B3's two plenum shafts west of the core.
+- **The 16 / 17 shaft (v2.6.6, v2.6.7):** the subway grating floor at El 274'-0" on its support beams, the 60° iron stair up from the pit and the guard rail, painted black (level and angle corrected in v2.6.7).
+- **Curbs and rails (v2.6.6, v2.6.7):** 8" curbs with 3'-0" unpainted guard rails at B2's NW and SW A.C. plenums and round B3's NW, SW and west plenum shafts.
 
 ### Changed or corrected
 
@@ -29,6 +29,9 @@ The seventh conversation.  B3's review was closed, the dev view was added, and B
 - FE 50 open whole on B4 and B3; the same shaft on the same strings on every level; three shafts B3 had left out (v2.6.1).
 - The small shaft by 805 on B5, B4 and B3 shrunk to its strings, 2'-2" x 4'-4" (v2.6.4).
 - On B5 – B3: 283I's angle 7/8", 370's seat at the column's other end, 296 missing top-clip bolts on B3 (v2.6.4).
+- The full check of B2 (v2.6.7) found and fixed:
+  - On B2: gaps in the casings over the pits' hung beams; the A.C. shaft by 1008, 2" too long.
+  - On B3: two A.C. shafts opened over their whole bays; two shaft edges misread; sixteen casing faces not flush with their openings.
 - The beams across the open elevator shafts bare on B2 and B3; the concrete wall between FE 49 and FE 50 out, the beam cased (v2.6.6).
 
 ### Decisions with the user
@@ -41,6 +44,7 @@ The seventh conversation.  B3's review was closed, the dev view was added, and B
 - Beams in open elevator shafts are bare, only along the opening.
 - Where the architectural plan shows a block wall, no concrete wall.
 - 1003's strip stays on its strings.
+- Railings at openings go in with the structure: yellow; black in elevator shafts; unpainted in the plenums.
 
 ### Handed on (HANDOFF §7)
 
@@ -48,12 +52,11 @@ The seventh conversation.  B3's review was closed, the dev view was added, and B
 
 ### Open assumptions
 
-- The 16 / 17 grating: its support beams' size and the third beam's line; its elevation (the note is smudged); the stair at 70 deg as the note reads (the user read 60).
+- The 16 / 17 grating: its two support beams' size and the east one's line.
 - The small A.C. shaft south of the NE stair: 1'-5" deep as its twin.  The NW corner's 6" strip: scaled.
-- A-A-12's other curbs on B3: not legible on the scan in hand.
 - B2's steel: four members on their strings though drawn 1' - 1'-9" off; 2629's and 2602's lines; 5645 built as 5647; the dashed "178'-9"".  Its connections: 514 built as 510C.
 
-Rounds: v2.6.1 B3 finished · v2.6.2 the dev view · v2.6.3 B2 steel · v2.6.4 B2 connections · v2.6.5 B2 concrete and pits · v2.6.6 the review, handoff.
+Rounds: v2.6.1 B3 finished · v2.6.2 the dev view · v2.6.3 B2 steel · v2.6.4 B2 connections · v2.6.5 B2 concrete and pits · v2.6.6 the review · v2.6.7 the level checked whole, handoff.
 
 ---
 

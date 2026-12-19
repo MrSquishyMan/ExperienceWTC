@@ -12,7 +12,7 @@ The readings, each with its source: docs/readings/b2_concrete.md.  In short:
   * the nine pits (8-AB4-12.2 / 12.3 / 12.7): the floor's top 3'-0" down, 4 1/2" thick, 8" walls from the upper beams' casings down to its
     underside, the 12WF27s cased under it, the 30WF108s bare (4" of them over it); a landing and a concrete stair into each;
   * v2.6.6 (the user): 3120 between FE 49 / FE 50's hoistways cased as the rest, 2" over it (no T-T wall: the arch. plan has a CMU wall there);
-    the beams across the open elevator shafts bare (91, 93, 2651 along FE 48's opening); the A.C. plenums' 8" curbs (A-A-14; their rails with the architecture);
+    the beams across the open elevator shafts bare (91, 93, 2651 along FE 48's opening); the A.C. plenums' 8" curbs and their guard rails (A-A-14);
   * the band over the wall 11" (8-AB4-12.4), stopping on the corner columns' chamfer at the NW, SW and SE corners, square in the NE (SCA-8).
 No concrete round the columns, no block walls (RULES 122)."""
 import json, os, sys
@@ -273,7 +273,7 @@ OPEN = [
     O(82.0, -92.7, 'SCA-8: the small A.C. shaft south of the NE stair, "22\'-11"", 3\'-0" wide, 1\'-5" deep as its twin', W=s_(22, 11), E=s_(19, 11), N=s_(197, 0), S=s_(197, 0) + 17 * IN),
     O(85.0, -98.0, 'SCA-8: the north-east stair, 8" either side from 5713 ("24\'-3"") and 5388 ("13\'-3""), to the band'),
     O(69.0, -25.6, 'SCA-8: the A.C. shaft east of 608, 2\'-3 1/2" to "33\'-5"", 3\'-1 1/2" north from "127\'-7 1/2""', E=s_(33, 5), N=_P6 - 3.125, S=_P6),
-    O(69.0, 37.0, 'SCA-8: the A.C. shaft by 1008, 8" off the core\'s line to 5" off 5332 ("32\'-1""), 4\'-0" north from 5344\'s casing', E=s_(32, 1) - 5 * IN, N=39.323 - 4.0),
+    O(69.0, 37.0, 'SCA-8: the A.C. shaft by 1008, 8" off the core\'s line to 5" off 5332 ("32\'-1""), 4\'-0" north from 5344\'s casing ("68\'-1"")', E=s_(32, 1) - 5 * IN, N=s_(68, 1)),
 ]
 # the wall shafts: each 5332 header frames one between it and the band (D-D: the band's inner edge 1'-7" in from the line)
 for m in ms:
@@ -364,6 +364,7 @@ STP = [(d['lo'][0], d['hi'][0], d['lo'][2], d['hi'][2]) for d in BANDQ['struts']
 STW = [(d['lo'], d['hi']) for d in BANDQ['struts'] if d['tag'].endswith(':web')]
 order = sorted(range(len(ms)), key=lambda i: (casing(ms[i])[1], i))          # the lowest soffit first: where two casings cross, the deeper shows
 for i in order:
+    if i in UNCASED: continue             # (audit, v2.6.7: an uncased member claims no strip: the pits' beams had cut gaps in the casings over them)
     m = ms[i]; hz = _band(m)[0]
     if hz: x0, x1, z0, z1 = SPAN[i][0], SPAN[i][1], BAND[i][0], BAND[i][1]
     else: z0, z1, x0, x1 = SPAN[i][0], SPAN[i][1], BAND[i][0], BAND[i][1]
@@ -725,7 +726,9 @@ cs = 'SCA-8 "Curb 8-AB1-8", A-A-14: "8" high conc. curb with 3\'-0" high guard r
 CURB = [(s_(184, 2), s_(183, 6), -94.167, -80.4062, cs + 'the NW plenum, "8"" between the shaft and "183\'-6"")'), (s_(183, 6), -70.5833, -94.167, -93.5003, cs + 'the NW plenum, along 5332)'),
         (-101.9997, -96.3337, 96.3337, 97.0003, cs + 'the SW corner, along 5637)'), (-97.0003, -96.3337, 97.0003, 101.9997, cs + 'the SW corner, along 5636)')]
 for x0, x1, z0, z1, src in CURB: pb(x0, x1, z0, z1, TOP, TOP + 8 * IN, 'curb', src)
-# (the "3'-0" high guard rail over" them waits for the architecture: RULES 120)
+gs = 'A-A-14: "3\'-0" high guard rail over" the curb (1 1/2" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)'
+GUARDS = [dict(pts=[[-80.25, -80.75], [-80.25, -93.8337], [-70.9, -93.8337]], base=round(TOP + 8 * IN, 4), h=3.0, mat='steel', src=gs),
+          dict(pts=[[-101.65, 96.6670], [-96.667, 96.6670], [-96.667, 101.65]], base=round(TOP + 8 * IN, 4), h=3.0, mat='steel', src=gs)]
 
 bays = []
 for k in range(1, nb + 1):
@@ -739,7 +742,7 @@ for k in range(1, nb + 1):
                      opening=op, why='', top=TOP, t=float(np.median(T[s][mk]))))
 
 out = dict(level='B2', source='SCA-7 rev. 2 / SCA-8 rev. 2 (Concrete plans sub-level 1, El 284\'), registered on the columns; 8-AB1-5, 8-AB3-4, 8-AB4-12',
-           raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, prisms=prisms, walls=[], stairs=[], steps=[], ramps=RAMPS, bays=bays, openings=openlog,
+           raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, prisms=prisms, guards=GUARDS, walls=[], stairs=[], steps=[], ramps=RAMPS, bays=bays, openings=openlog,
            zones=[dict(x0=z[0], x1=z[1], z0=z[2], z1=z[3], t=z[4], what=z[5]) for z in ZONES])
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b2_concrete.json'), 'w'), indent=0)
 from collections import Counter

@@ -4,13 +4,14 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 135 are the
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 136 are the
   latest.  110 – 120 from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round
   what passes, edges as close as the sheets allow, every view of a sheet read before it is reported.  121 – 126 from B5 and B3: what is
   welded to a face stands on it, no concrete round the columns and no walls, a Book 6 detail is the connection's picture, an offset
   judged by its strings and neighbours, no steel face in a concrete face, every part of every member there.  127 – 129: casings run whole, the same
-  shaft on every level, (+4) over the floor.  130 – 135: every scheduled bolt, every view of a detail,
-  beams in open elevator shafts bare, the arch. plan decides a wall, a walkable way is walked, a smudged string judged by its neighbours).
+  shaft on every level, (+4) over the floor.  130 – 136: every scheduled bolt, every view of a detail,
+  beams in open elevator shafts bare, the arch. plan decides a wall, a walkable way is walked, a smudged string judged by its neighbours,
+  a finished level checked whole).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
 - **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
 
@@ -413,7 +414,8 @@ Tags:
 119. **A sheet is read in all its views before it is reported** (v2.3.4): a detail's plan, its sections and its table are read
     together at 200 dpi (which beam each section cuts, which way it looks) before telling the user what the sheet says; v2.3.1 reported
     715's framing backwards from the plan alone.
-120. **Structure now, architecture later** (the user, v2.3): walls, doors, ceilings, lights and railings wait for the architecture;
+120. **Structure now, architecture later** (the user, v2.3): walls, doors, ceilings and lights wait for the architecture; railings at openings
+    go in with the structure (the user, v2.6.7: "not as intrusive as walls"): yellow as a rule, black in elevator shafts, unpainted inside the plenums;
     concrete tied directly to the structure (curbs, pads, ramps, encasements, down-stands) is built with the structure.
 
 121. **What is welded to a face stands on that face** (v2.4.2, the user at 804: "physically impossible"): a seat angle, top clip,
@@ -479,6 +481,8 @@ Tags:
 133. **Where a structural section and the architectural plan differ on a wall, the plan decides** (v2.6.6, the user at FE 49 / 50: T-T's concrete wall is a CMU wall on the plan): the beam
      there takes the typical casing and the wall waits for the architecture.
 134. **A way people walk is walked before it is delivered** (v2.6.6): every new stair, ladder, ramp and grating is climbed up and down by the player's own code; a stair steeper than the
-     body can step gets a `world.climbs` line.  What is for elevator shafts (stairs, rails) is painted black; the other iron stairs safety yellow.
-135. **A smudged string is judged by what it must touch** (v2.6.6: "197'-8"" south of a beam at "197'-4"" cannot be; a 60 deg stair does not fit a 4'-8" opening over 12'-0"): check its
+     body can step gets a `world.climbs` line.  `tools/plans/walk_check.ts`.  Colours: 120.
+135. **A smudged string is judged by what it must touch** (v2.6.6: "197'-8"" south of a beam at "197'-4"" cannot be; v2.6.7: "130'-9"" on three sheets settled a fourth); an opening over a steep stair needs only headroom, not the stair's whole run: check its
      direction (strings run from the east and south lines) and the geometry, and tell the user where the result differs from his reading.
+136. **A finished level is checked whole before it is handed on** (v2.6.7, `docs/readings/b2_audit.md` is the pattern): steel against its schedule and its sheet, every end and bolt, bare steel, the
+     concrete over both its sheets, the floor for holes, its shafts beside the level below (this found B3's two over-opened shafts), every way walked.

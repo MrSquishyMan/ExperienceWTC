@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.6.6 (2026-12-19; conversation v2.6 — B3 / B4's review fixes finished (v2.6.1), the dev view (v2.6.2), B2's steel (v2.6.3), its connections (v2.6.4), its concrete and the nine elevator pits (v2.6.5), **the user's B2 review and the handoff (v2.6.6)**)  ·  **Next:** v2.7: anything left of the B2 review, then **B1**, in the same order (steel, connections, concrete)
+**Last version:** v2.6.7 (2026-12-19; conversation v2.6 — B3 / B4's review fixes finished (v2.6.1), the dev view (v2.6.2), B2's steel (v2.6.3), its connections (v2.6.4), its concrete and the nine elevator pits (v2.6.5), the user's B2 review (v2.6.6), **B2 checked whole and the handoff (v2.6.7)**)  ·  **Next:** v2.7: anything left of the B2 review, then **B1**, in the same order (steel, connections, concrete)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -148,7 +148,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    at 503, 20-A-2's beams at 1003); SCA-8 is later than SA-6: 2602 (-3'-4") at 1001 stays; the nine elevator pits' concrete built
    with the structure (no block walls).
    **Steel: done (v2.6.3); connections: done (v2.6.4, `docs/readings/b2_framing.md`); concrete and the nine pits: done (v2.6.5, `docs/readings/b2_concrete.md`).
-   The user's review: done (v2.6.6).  Next: B1 (v2.7): ask the user for its sheets (framing SA-7, its concrete plans, the architectural plan); Book 8's sections for its level are in hand.**
+   The user's review: done (v2.6.6); the whole level checked (v2.6.7, `docs/readings/b2_audit.md`).  Next: B1 (v2.7): ask the user for its sheets (framing SA-7, its concrete plans, the architectural plan); Book 8's sections for its level are in hand.**
    The order as the user set it (2026-12-16, "order looks good"): v2.5.1 steel from the strings and Book 5,
    20-A-1 and 20-A-2 (**done**) -> **connections v2.5.4 / v2.5.6 – v2.5.8 (every end); studs: none (Book 5); concrete v2.5.9 (done)** -> v2.5.2 the user's review fixes (**first: B5's column wraps and block walls out, done**; B3's steel review pending) -> v2.5.3 every connection from Book 6 (index WTCI-20 pp9 – 12) and
    20-AB-16 Det. A / B -> v2.5.4 concrete (SCA-5's 5" core, SCA-6's 4 1/2" floor and its 8" / 12" / 18" / 11" bays, Book 8 8-AB4-11.1 –
@@ -205,9 +205,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   `docs/readings/b2_framing.md`.
 - **B2 connections (v2.6.4, for the user's review):** 2602's hanger is detail 514, which Book 6 does not have (built as 510C); 111E's seat is scheduled only 4" wide
   under a 12WF72; 3120 meets 372A's plate on 703.
-- **B2 / B3, after the review (v2.6.6):** the 16 / 17 grating's support beams (8WF17 from the drawn width; no book gives them), its elevation (276'-0", the note smudged) and the stair's
-  angle (70 deg read, the user said 60); the small A.C. shaft's south edge; the NW corner's 6" strip; A-A-12's other curbs on B3 (a clearer scan is needed).
-  `docs/readings/b2_concrete.md` §review.
+- **B2 / B3, left as assumed (v2.6.7):** `docs/readings/b2_audit.md` §Left as assumed (the 16 / 17 grating's beam size, the small A.C. shaft's south edge, the NW corner's 6" strip, four members on
+  their strings though drawn off).  No better scans of A-A-12 exist (the user); the one in hand reads.
 
 ### Standing items
 
@@ -227,10 +226,15 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`.
 
+- **v2.6.7 (2026-12-19): B2 checked whole** (the user: "run a comprehensive check and analyze the entire level").  `docs/readings/b2_audit.md`: what was checked, how, and what was found.  On B2: gaps in
+  the casings over the pits' hung beams (an uncased member no longer claims a strip), the A.C. shaft by 1008 2" long.  On B3: two A.C. shafts opened over whole bays, the shaft north of 5678 and 903 - 904's
+  north edge, sixteen casing faces brought flush to their openings, the curbs complete from A-A-12 (6" wide).  The user's notes: **the 16 / 17 grating at El 274'-0", the stair 60 deg**; railings at openings are
+  built now (yellow; black in elevator shafts; unpainted in the plenums).  New: `tools/plans/walk_check.ts` (every way of B2 walked by the player's code).  `qa/checks.ts` takes 8 min here.  Checks: 0 overlaps,
+  0 floating, bolts 0 flagged, offline QA 19 / 19; browser QA not run.
+
 - **v2.6.6 (2026-12-19): the user's B2 review, and the handoff.**  (1) The beams across the open elevator shafts bare: 91, 93, 2651 along FE 48's opening; B3's 91 / 93 too.  (2) 3120's
-  6" wall out, its casing in.  (3) The 16 / 17 shaft: grating floor at El 276'-0" on three beams, the 70 deg iron stair from the pit and the rail, painted black (`shaft_grating.ts`,
-  `guard_rail.ts`, `data/tower_a/shaft_16_17.json`; new material `black_paint`, shape of `iron_stair.ts` by options).  **The grating's beams and edges end in the air** where the shaft's
-  block walls will carry them.  (4) The A.C. plenums' 8" curbs (B2 NW / SW, B3 west of the core).  (5) `world.climbs`: a ship ladder the body climbs along its nosing line (player.ts).
+  6" wall out, its casing in.  (3) The 16 / 17 shaft: grating floor, the iron stair from the pit and the rail (El 276 and 70 deg, put right in v2.6.7), painted black (`shaft_grating.ts`,
+  `guard_rail.ts`, `data/tower_a/shaft_16_17.json`; new material `black_paint`, shape of `iron_stair.ts` by options).  (4) The A.C. plenums' 8" curbs (B2 NW / SW, B3 west of the core).  (5) `world.climbs`: a ship ladder the body climbs along its nosing line (player.ts).
   A generator slip found: an uncased strip wholly inside an opening was skipped before its own rule was read (93 had been bare by accident).  Checks: 0 overlaps, 0 floating; offline QA
   19 / 19; the stair walked up and down in a simulation; browser QA not run.  Live view loaded and looked at: light engine set-up 364 s here in software (v2.6.5: 326 s, the same way).
 

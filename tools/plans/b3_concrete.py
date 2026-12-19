@@ -209,6 +209,7 @@ ZONES = [
     # the east wall: "5"" from the core to the 5331 / 5333 line, "8"" between it and the wall ("14'-3"", its casing's face), north row "8""
     (66.041, B, -40, -30, 8, 'SCA-6: "8"" north-east row'),
     (66.041, 90, -30, 40, 5, 'SCA-6: "5"" between the core and the 12WF79 line'),
+    (66.041, 71.4, 30, 40, 8, 'SCA-6: "8"" north of the A.C. shaft by 1008, to 5332'),
     (90, B, -30, 10, 8, 'SCA-6: "8"" between the 12WF79 line ("14\'-3"") and the east wall'),
     (90, B, 10, 40, 5, 'SCA-6: "5""'),
     (90, B, s_(193, 5), -40, 8, 'SCA-6: "8"" along the east wall north of the core'),
@@ -251,7 +252,7 @@ OPEN = [
     O(15.4, -20.5, 'SCA-5: the narrow opening, "89\'-1"" to "87\'-4"", "126\'-8 1/2"" to "121\'-4 1/2""', W=s_(89, 1), E=s_(87, 4), N=s_(126, 8.5), S=s_(121, 4.5)),
     O(-8.0, 2.0, 'SCA-5: FE 50\'s hoistway ("Sim. to 8-AB3-8"), "116\'-9"" to "107\'-3"", "107\'-0"" to "97\'-1"", the 8" sill strip (-2") south of it', W=s_(116, 9), E=s_(107, 3), N=s_(107, 0), S=s_(97, 1)),
     O(12.5, 4.0, 'SCA-5: the opening west of 805 (8-AB3-53), "92\'-2"" to "90\'-0"", "101\'-3 1/2"" to "96\'-11 1/2"" (v2.6.4: misread 97\'-1 1/2" in v2.6.1; B5 and B4 have the same four)', W=s_(92, 2), E=s_(90, 0), N=s_(101, 3.5), S=s_(96, 11.5)),
-    O(-19.0, 31.0, 'SCA-5: the shaft between 903 and 904, "127\'-11"" to "107\'-3"", "79\'-1 1/2"" to "65\'-10 1/2""', W=s_(127, 11), E=s_(107, 3), N=s_(79, 1.5), S=s_(65, 10.5)),
+    O(-19.0, 31.0, 'SCA-5: the shaft between 903 and 904, "127\'-11"" to "107\'-3"", "79\'-6 1/2"" to "65\'-10 1/2""', W=s_(127, 11), E=s_(107, 3), N=s_(79, 6.5), S=s_(65, 10.5)),
     O(19.0, 31.0, 'SCA-5: the shaft by 906, "89\'-2"" (2731\'s casing) to "79\'-3"" (2550\'s), "79\'-6 1/2"" to 2667\'s casing', W=s_(89, 10), E=s_(79, 3), N=s_(79, 6.5)),
     O(9.0, 36.0, 'SCA-5: the opening south of the (+4) bays, "99\'-11"" to "89\'-10"", from "70\'-10 1/2"" to 2667\'s casing (5 1/4")', W=s_(99, 11), N=s_(70, 10.5), S=38.104 - 5.25 * IN),
     O(-24.0, 22.3, 'SCA-5: the opening north of 903, "128\'-8"" to 2693\'s casing, from "82\'-0 1/2""', W=s_(128, 8), E=s_(126, 5), N=s_(82, 0.5)),
@@ -274,10 +275,11 @@ OPEN = [
     O(-75.0, -25.0, 'SCA-6: the A/C plenum shaft west of the core'),
     O(-75.0, 25.0, 'SCA-6: the A/C plenum shaft west of the core'),
     O(-75.0, 35.0, 'SCA-6: the A/C plenum shaft west of the core'),
-    O(68.3, -25.0, 'SCA-6: the shaft east of the core ("2-#5"), to 5332'),
-    O(68.7, 35.0, 'SCA-6: the shaft east of the core, to 5332 ("32\'-2"")'),
+    # (v2.6.7, the audit: these two had been opened over their whole bays; SCA-6 crosses a small box in each, A-A-13's "A.C. shaft"; B2 the same)
+    O(68.7, -25.6, 'SCA-6 / A-A-13: the A.C. shaft east of 608 (8-AB1-7.1), 3" off 608 to 5332\'s casing, "130\'-9"" to "127\'-7 1/2"" (3\'-1 1/2", as B2)', W=CF('608', 'E'), N=s_(130, 9), S=s_(130, 9) + 3.125),
+    O(69.0, 37.0, 'SCA-6 / A-A-13: the A.C. shaft by 1008, "36\'-8"" to 4" off 5332 ("32\'-2""), "68\'-1"" to 5345\'s casing', W=s_(36, 8), N=s_(68, 1)),
     O(85.0, -98.0, 'SCA-6: the north-east stair, "24\'-3"" to the 12WF line, to the band (B-B / D-D)', W=s_(24, 3)),
-    O(93.3, -99.0, 'SCA-6: the shaft north of 5678'),
+    O(92.5, -99.0, 'SCA-6: the shaft north of 5678, 5698\'s casing to "9\'-8"" (v2.6.7: it had run on to the next beam)', E=s_(9, 8)),
     O(52.5, -92.5, 'SCA-6: the small opening, "52\'-5"" to "49\'-9"", "196\'-8"" to "195\'-3"" (SCA-8 the same)', W=s_(52, 5), E=s_(49, 9), N=s_(196, 8), S=s_(195, 3)),
     O(25.0, -96.3, 'SCA-6: the shaft between the two 5332 headers north of the corridor\'s passage (one box crossed over both)'),
 ]
@@ -291,6 +293,18 @@ for m in ms:
     if (abs(az_) if hz else abs(ax_)) < 94.5: continue      # (the 5332s at the shafts' rows, z +-80 / +-90, frame those shafts)
     OPEN.append(O(round(x, 3), round(z, 3), f'SCA-6: the shaft along the wall behind 8B13 5332 ({"z" if hz else "x"} {az_ if hz else ax_:g}), to the band', E=(s_(107, 3) if hz and -10 < x < 0 and z < 0 else None)))      # (SCA-6 "107'-3"": the shaft by the corridor stops at its west side)
 
+# v2.6.7: where an opening's string stands up to 3 1/2" off the casing of the beam beside it, that casing comes out to the string: one flush face from
+# the slab's top to the casing's soffit (the user, v2.6.1: "if something had to be slightly thicker to line up its okay"; as B2)
+NFL = 0
+for o in OPEN:
+    e = {k_: o[k_] for k_ in 'WENS'}; x_, z_ = o['at']
+    for k_, hz_, sg in (('W', False, 1), ('E', False, -1), ('N', True, 1), ('S', True, -1)):
+        if e[k_] is None: continue
+        for i, m in enumerate(ms):
+            if i in UNCASED or HZ[i] != hz_: continue
+            face = BAND[i][1] if sg > 0 else BAND[i][0]; c_ = x_ if hz_ else z_
+            if not (SPAN[i][0] - 0.1 < c_ < SPAN[i][1] + 0.1): continue
+            if 0.004 < (e[k_] - face) * sg <= LIM: BAND[i] = (BAND[i][0], e[k_]) if sg > 0 else (e[k_], BAND[i][1]); NFL += 1; print('casing out to the opening:', m['no'], k_, round((e[k_] - face) * sg * 12, 2), 'in')
 # the corridor's ramps and its "(+6")" floor (SCA-6, A-A-12); on the slab
 RAMPS = [dict(x0=s_(106, 5), x1=s_(100, 5), z_low=s_(181, 5), z_high=s_(193, 5), bot=TOP, rise=0.5,
               src='SCA-6 (A-A-12): "Ramp up" 6" over 12\'-0" from "(+0)" to "(+6")" at "193\'-5"", the corridor 6\'-0" wide to "100\'-5""'),
@@ -353,6 +367,7 @@ for r_ in list(COLBOX.values()) + [w_[:4] for w_ in WALLFP if w_[4].startswith('
     colm[max(iz(r_[2]), 0):max(iz(r_[3]), 0), max(ix(r_[0]), 0):max(ix(r_[1]), 0)] = True
 order = sorted(range(len(ms)), key=lambda i: (casing(ms[i])[1], i))          # the lowest soffit first: where two casings cross, the deeper shows
 for i in order:
+    if i in UNCASED: continue             # (audit, v2.6.7: an uncased member claims no strip: the pits' beams had cut gaps in the casings over them)
     m = ms[i]; hz = _band(m)[0]
     if hz: x0, x1, z0, z1 = SPAN[i][0], SPAN[i][1], BAND[i][0], BAND[i][1]
     else: z0, z1, x0, x1 = SPAN[i][0], SPAN[i][1], BAND[i][0], BAND[i][1]
@@ -593,11 +608,21 @@ for (x0, x1, z0, z1), what in PADS:
     for i0, j0, i1, j1 in rects(mk):
         boxes.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), bot=TOP, top=TOP + 0.5, tag='pad', mat='slab', src=what))
 
-# v2.6.6 (the user's answer, A-A-13): the curbs on the A/C plenum shafts' outer edges west of the core, from "187'-8"" to 501 / 1001
-cs = 'A-A-13: "8" high conc. curb with 3\'-0" high guard rail over", 8" wide, on the edge of the A/C plenum shaft west of the core'
-for z0, z1 in ((-39.9896, -39.3229), (39.3229, 39.9896)):
-    boxes.append(dict(x0=round(s_(187, 8), 4), x1=-66.667, z0=z0, z1=z1, bot=TOP, top=round(TOP + 8 * IN, 4), tag='curb', mat='concrete', src=cs))
-# (the rails over them wait for the architecture: RULES 120)
+# v2.6.6 / v2.6.7 (A-A-12, A-A-13): "8" high conc. curb with 3'-0" high guard rail over", 6" wide ("6"" beside "173'-9"" and "187'-8""), on the
+# edges of the A.C. shafts in the two transfer plenums: round the NW and SW rows (north, south and east sides; the west is the wall), and on the
+# west and outer sides of the two beside 501 / 1001 (their inner sides are the plenums' walls)
+cs = 'A-A-12 / A-A-13: "8" high conc. curb with 3\'-0" high guard rail over", 6" wide, on the edge of the A.C. shaft'
+def curb(x0, x1, z0, z1): boxes.append(dict(x0=round(x0, 4), x1=round(x1, 4), z0=round(z0, 4), z1=round(z1, 4), bot=TOP, top=round(TOP + 8 * IN, 4), tag='curb', mat='concrete', src=cs))
+CB6 = 0.5
+for zi, zo in ((-80.4062, -89.5938), (80.4062, 89.5938)):
+    sg = 1 if zi > 0 else -1; a_, b_ = sorted((zi - sg * CB6, zi)); c_, d_ = sorted((zo, zo + sg * CB6))
+    curb(-BANDE, -70.6771 + CB6, a_, b_); curb(-BANDE, -70.6771 + CB6, c_, d_); curb(-70.6771, -70.6771 + CB6, min(zi, zo), max(zi, zo))
+for sg in (-1, 1):
+    a_, b_ = sorted((sg * 39.3229, sg * (39.3229 + CB6))); curb(s_(187, 8), -66.667, a_, b_)
+    a_, b_ = sorted((sg * 20.6771, sg * 39.3229)); curb(s_(187, 8), -83.594, a_, b_)
+gs = 'A-A-12 / A-A-13: "3\'-0" high guard rail over" the curb (1 1/2" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)'
+GUARDS = [dict(pts=[[-101.65, sg * 89.8438], [-70.4271, sg * 89.8438], [-70.4271, sg * 80.1562], [-101.65, sg * 80.1562]], base=round(TOP + 8 * IN, 4), h=3.0, mat='steel', src=gs) for sg in (-1, 1)] + \
+         [dict(pts=[[-67.0, sg * 39.5729], [-83.8339, sg * 39.5729], [-83.8339, sg * 20.95]], base=round(TOP + 8 * IN, 4), h=3.0, mat='steel', src=gs) for sg in (-1, 1)]
 bays = []
 for k in range(1, nb + 1):
     s = OBJ[k - 1]
@@ -610,7 +635,7 @@ for k in range(1, nb + 1):
                      opening=op, why='', top=TOP, t=float(np.median(T[s][mk]))))
 
 out = dict(level='B3', source='SCA-5 rev. 2 / SCA-6 rev. 2 (Concrete plans sub-level #2, El 274\'), registered on the columns; 8-AB1-5, 8-AB3-8, 8-AB4-11',
-           raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=[], walls=[], stairs=[], steps=[], ramps=RAMPS, bays=bays, openings=openlog,
+           raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=[], guards=GUARDS, walls=[], stairs=[], steps=[], ramps=RAMPS, bays=bays, openings=openlog,
            zones=[dict(x0=z[0], x1=z[1], z0=z[2], z1=z[3], t=z[4], what=z[5]) for z in ZONES])
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b3_concrete.json'), 'w'), indent=0)
 from collections import Counter
