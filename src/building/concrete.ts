@@ -16,6 +16,7 @@ import type { World } from '../world/world';
 import b5 from '../../data/tower_a/b5_concrete.json';
 import b4 from '../../data/tower_a/b4_concrete.json';
 import b3 from '../../data/tower_a/b3_concrete.json';
+import b2 from '../../data/tower_a/b2_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair } from './iron_stair';
 import { polyPlate } from '../gen/plate';
@@ -30,13 +31,14 @@ interface Collar { x: number; z: number; what: string; od: number; heights: [num
 interface Ramp { x0: number; x1: number; z_low: number; z_high: number; bot: number; rise: number; src: string; axis?: 'x'; z0?: number; z1?: number; x_low?: number; x_high?: number }
 interface Poly { pts: [number, number][]; bot: number; top: number; tag: string; src: string }
 interface Box { x0: number; x1: number; z0: number; z1: number; bot: number; top: number; tag: string; mat: string; src: string }
-interface Data { level: string; source: string; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
+interface Prism { pts: [number, number][]; z0: number; z1: number; tag: string; mat: string; src: string }   // (x, El) outline, between two z's
+interface Data { level: string; source: string; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
 const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
 
-export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3'): { notes: string[] } {
-  const D = (level === 'B5' ? b5 : level === 'B4' ? b4 : b3) as unknown as Data, lv = level.toLowerCase();
+export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2'): { notes: string[] } {
+  const D = (level === 'B5' ? b5 : level === 'B4' ? b4 : level === 'B3' ? b3 : b2) as unknown as Data, lv = level.toLowerCase();
   const ft = (e: number) => { const r = e - 242, f = Math.floor(r + 1e-6); return `+${f}'-${Math.round((r - f) * 12)}"`; };
   // v2.2.21, B4 (SCA-4 / SCA-3): the 15" slab, top El 264'-0", its underside on the beams' tops (RULES 62), no casings; SCA-3's 13" slab
   // 2" down in the south core; A-A-10's ramp, 6" over 12'-0" across the corridor north of the core, a wedge on the slab
@@ -55,6 +57,8 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3'): { notes: str
     box(w, s.x0, s.top - s.t, s.z0, s.x1, s.top, s.z1, 'slab', (s as Slab2 & { low?: boolean }).low
       ? `SCA-3: 13" slab, its top 2" under the floor's ("(-2)", "13" sl., #5 @ 11" T&B"), El ${s.top.toFixed(3)}`
       : level === 'B4' ? `${D.source}: slab 15", top El 264'-0", on the beams' tops (SA-4 note 1, RULES 62)`
+      : level === 'B2' ? (s.top < 284 - 1e-4 ? `${D.source}: the slab lowered here (the pump room's "(-2)", 8-AB3-4, FE 50's 8" sill strip, or under a clip's leg that reaches the floor), El ${(s.top - s.t).toFixed(3)} - ${s.top.toFixed(3)}`
+        : `${D.source}: slab ${(s.t * 12).toFixed(1)}" as the sheet marks the bay, top El 284'-0" (8-AB4-12)`)
       : level === 'B3' ? (s.top < 274 - 1e-4 ? `${D.source}: the slab lowered here (FE 50's 8" sill strip "(-2)", or under a clip's leg that reaches the floor), El ${(s.top - s.t).toFixed(3)} - ${s.top.toFixed(3)}`
         : `${D.source}: slab ${(s.t * 12).toFixed(1)}" as the sheet marks the bay (5" core, 4 1/2" floor unless noted: SCA-5 / SCA-6 note 1; 8" in the bays of the (+4) members, whose tops stand 4" over the floor, 8-AB3-8), top El 274'-0" (A-A-12 note 5)`) : s.part
       ? `SCA-2 part plan: slab El (+9'-0"), ${(s.t * 12).toFixed(1)}" (8-AB4-8.2 H-H; the user, v2.4: the +8'-10" part framing's tops 2 1/2" up into it), over the part framing by 803 and on the block walls of its two other pieces`
@@ -63,6 +67,9 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3'): { notes: str
   // A-A), H-H's down-stands under the (+4) members, the plenums' curbs (G-G) and the corridor's north end at El 264'-6" (each its source)
   for (const p of D.polys ?? [])
     polyPlate(w, [0, (yOf(p.bot) + yOf(p.top)) / 2, 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: 'slab', src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });
+  // v2.6.5, B2: the elevator pits' stairs (8-AB4-12.2 D-D), outlines in the x - elevation plane
+  for (const p of D.prisms ?? [])
+    polyPlate(w, [0, yOf(0), (p.z0 + p.z1) / 2], [1, 0, 0], [0, 1, 0], p.pts, p.z1 - p.z0, { mat: p.mat, src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });
   for (const b of D.boxes ?? []) box(w, b.x0, b.bot, b.z0, b.x1, b.top, b.z1, b.mat, b.src, `arch:${lv}:${b.tag}`);
   // the step walls between the upper and lower slabs (the user, v2.2.13 review): 8" block on the beam line, from the lower slab's top to
   // the upper's underside, less the casings in that height (ASSUMED 8": A-A-9 draws them heavy, no size)
@@ -82,7 +89,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3'): { notes: str
       box(w, c.x0, c.bot, c.z0, c.x1, c.top, c.z1, 'concrete', c.fill
         ? `${D.source}: the slab's edge and ${c.shape} ${c.no}'s casing filled out in front of the column (cast on the wall below: the user, v2.2.14 review), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : c.edge ? `${D.source}: casing of ${c.shape} ${c.no} on to the opening's edge (its dimension string, or 2" past the flange: RULES 118), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
-        : level === 'B3' ? `${D.source}: casing of ${c.shape} ${c.no ?? ''} (SCA-5 / SCA-6 note: "beams are encased unless otherwise shown", 8-AB1-5.1 Detail A: 2" round the steel, ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}, to the slab's underside), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
+        : level === 'B3' || level === 'B2' ? `${D.source}: casing of ${c.shape} ${c.no ?? ''} (${level === 'B2' ? 'SCA-7 / SCA-8' : 'SCA-5 / SCA-6'} note: "beams are encased unless otherwise shown", 8-AB1-5.1 Detail A: 2" round the steel, ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}, to the slab's underside), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min., to 2" past its end; ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
   // the concrete cast tight round the pipes through it (the user, v2.2.15 review: "the concrete floor should surround it"): each pipe's
   // square cut (its O.D.) closed down to the pipe by a collar, 96 pieces on the pipe's own facets (a trapezoid each between the pipe's

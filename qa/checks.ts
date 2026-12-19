@@ -32,9 +32,29 @@ const MATL = new Map<string, MatLight>(MATS.map(m => [m.id, { albedo: m.glass ? 
   let mono = true; for (let i = 1; i < FLOORS.length; i++) if (FLOOR_EL[FLOORS[i]] <= FLOOR_EL[FLOORS[i - 1]]) mono = false;
   check('floor table rises floor by floor', mono);
 }
+/** every pair of boxes within tol of each other, by 6 ft cells in plan (v2.6.4: the sweep along x alone had grown to minutes) */
+type BB = { min: V3; max: V3 };
+function pairsNear(bb: BB[], tol: number, f: (i: number, j: number) => void) {
+  const C = 6, cells = new Map<string, number[]>(), big: number[] = [], c = (v: number) => Math.floor(v / C);
+  bb.forEach((b, i) => {
+    if ((b.max[0] - b.min[0]) * (b.max[2] - b.min[2]) > 60 * C * C) { big.push(i); return; }
+    for (let x = c(b.min[0] - tol); x <= c(b.max[0] + tol); x++) for (let z = c(b.min[2] - tol); z <= c(b.max[2] + tol); z++) { const k = x + ',' + z, l = cells.get(k); if (l) l.push(i); else cells.set(k, [i]); }
+  });
+  const near = (a: BB, b: BB) => a.min[0] <= b.max[0] + tol && b.min[0] <= a.max[0] + tol && a.min[1] <= b.max[1] + tol && b.min[1] <= a.max[1] + tol && a.min[2] <= b.max[2] + tol && b.min[2] <= a.max[2] + tol;
+  for (const [k, l] of cells) {
+    const [x, z] = k.split(',').map(Number); l.sort((i, j) => bb[i].min[1] - bb[j].min[1]);
+    for (let q = 0; q < l.length; q++) for (let r = q + 1; r < l.length; r++) {
+      const a = bb[l[q]], b = bb[l[r]]; if (b.min[1] > a.max[1] + tol) break;
+      if (near(a, b) && x === Math.max(c(a.min[0] - tol), c(b.min[0] - tol)) && z === Math.max(c(a.min[2] - tol), c(b.min[2] - tol))) f(l[q], l[r]);
+    }
+  }
+  const isBig = new Set(big);
+  for (const i of big) bb.forEach((b, j) => { if (j !== i && !(isBig.has(j) && j < i) && near(bb[i], b)) f(i, j); });
+}
 /** joints where one member is meant to sit inside another (hidden), each with its reason */
 const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:b5:/, /^(str:b5:|col:|brace:)/, 'the B5 framing cast in its slab and casings: top flanges 1/2" into the slab, the steel inside its casings, the connections, posts\' caps, hangers and 20-A-2\'s post through the slab (SCA-2, 8-AB4-8, v2.2.13)'],
+  [/^arch:b2:/, /^(str:b2:|str:b3:|col:|brace:|strut:)/, 'the B2 framing cast in its slab, casings and the band over the wall: typical top flanges 1/2" - 14" into the slab, the pits\' 30WF108s through their floors, 4" over them (8-AB4-12.2), the beams hung and passing through the pits\' walls, 3120 in its 6" wall (T-T), the pipe framing at its shafts\' edges; the band cast round the braces and the wall\'s struts (SCA-7 / SCA-8, 8-AB1-5, 8-AB4-12, v2.6.5)'],
   [/^arch:b3:/, /^(str:b3:|str:b4:|col:|brace:|strut:corner:)/, 'the B3 framing cast in its slab, casings and the band over the wall: typical top flanges 1" into the slab, the (+4) members through it, 4" over its top (8-AB3-8.1), the connections inside the casings, the pipe framing at its shafts\' edges; the band cast round the braces (SCA-5 / SCA-6, 8-AB1-5, 8-AB4-11, v2.5.9)'],
   [/^arch:b4:/, /^(str:b4:|str:b5:|col:|brace:|strut:corner:)/, 'the B4 framing\'s connections and the heavy core members (+4) set up into its 15" slab, their bottom flanges in the H-H down-stands; the slab cast tight to the columns and through the perimeter braces and corner channels, the band over the wall (8-AB4-10.1 A-A) round the braces\' plates (SCA-4 / SCA-3, v2.2.21, v2.3.2)'],
   [/^arch:b5:stair:rod/, /^arch:b5:stair:bar/, 'the grating\'s cross rods pressed into its bearing bars (v2.2.15)'],
@@ -56,17 +76,13 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
   let worst = 0, pair = '', n = 0;
   const st = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
   const bb = st.map(solidAABB), order = st.map((_, i) => i).sort((i, j) => bb[i].min[0] - bb[j].min[0]);
-  for (let oi = 0; oi < order.length; oi++) {
-    const i = order[oi], a = bb[i];
-    for (let oj = oi + 1; oj < order.length; oj++) {
-      const j = order[oj], b = bb[j];
-      if (b.min[0] >= a.max[0] - 1e-4) break;
-      if (!(Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-4 && Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]) > 1e-4)) continue;
-      if (embedded(st[i].tag, st[j].tag)) continue;
-      const dpt = st[i].cuts.length || st[j].cuts.length ? polyDepth(st[i], st[j]) : obbDepth(st[i], st[j]);
-      if (dpt > 1e-3) { n++; if ((globalThis as { OVL?: boolean }).OVL) console.log('  overlap', st[i].tag, st[i].c.map(v => v.toFixed(1)).join(','), '|', st[j].tag, st[j].c.map(v => v.toFixed(1)).join(','), (dpt * 12).toFixed(2) + '"'); if (dpt > worst) { worst = dpt; pair = `${st[i].tag || st[i].id} / ${st[j].tag || st[j].id}`; } }
-    }
-  }
+  pairsNear(bb, 0, (i, j) => {
+    const a = bb[i], b = bb[j];
+    if (!(Math.min(a.max[0], b.max[0]) - Math.max(a.min[0], b.min[0]) > 1e-4 && Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-4 && Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]) > 1e-4)) return;
+    if (embedded(st[i].tag, st[j].tag)) return;
+    const dpt = st[i].cuts.length || st[j].cuts.length ? polyDepth(st[i], st[j]) : obbDepth(st[i], st[j]);
+    if (dpt > 1e-3) { n++; if ((globalThis as { OVL?: boolean }).OVL) console.log('  overlap', st[i].tag, st[i].c.map(v => v.toFixed(1)).join(','), '|', st[j].tag, st[j].c.map(v => v.toFixed(1)).join(','), (dpt * 12).toFixed(2) + '"'); if (dpt > worst) { worst = dpt; pair = `${st[i].tag || st[i].id} / ${st[j].tag || st[j].id}`; } }
+  });
   check(`${name}: no two solids overlap (RULES 22, 24, 25)`, worst === 0, worst ? `${n} pairs, worst ${pair} ${(worst * 12).toFixed(2)}"` : '');
   // v2.0.32: no floating steel.  Every steel piece must reach the ground (a solid whose bottom is at or under El 243: column bases,
   // the slurry wall, the terrain) or a non-steel solid, through pieces that touch it (within 1/32").  A piece hanging in the air is a
@@ -92,17 +108,7 @@ for (const [name, w] of [['lab', buildLab({ sky: true }).world], ['site', buildS
       }
       return true;
     };
-    const ord = all.map((_, i) => i).sort((i, j) => bbs[i].min[0] - bbs[j].min[0]);
-    for (let oi = 0; oi < ord.length; oi++) {
-      const i = ord[oi], a = bbs[i];
-      for (let oj = oi + 1; oj < ord.length; oj++) {
-        const j = ord[oj], b = bbs[j];
-        if (b.min[0] > a.max[0] + TOL) break;
-        if (b.min[1] > a.max[1] + TOL || a.min[1] > b.max[1] + TOL || b.min[2] > a.max[2] + TOL || a.min[2] > b.max[2] + TOL) continue;
-        if (find(i) === find(j)) continue;
-        if (contact(all[i], all[j])) uni(i, j);
-      }
-    }
+    pairsNear(bbs, TOL, (i, j) => { if (find(i) !== find(j) && contact(all[i], all[j])) uni(i, j); });
     const yBase = yOf(243), grounded = new Set<number>();
     all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel')) grounded.add(find(i)); });
     const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)));
