@@ -57,3 +57,14 @@ clash check is clean again (`:b3:` 0 overlaps, 0 floating).
 ## Concrete
 
 (after the connections)
+
+
+## v2.6.1: connections and concrete
+
+- Connections: 654 scheduled ends, 70 details.  `tools/plans/end_check.py b3`: every end's parts touch the member and its support within
+  1/16"; twelve listed ends (364A / 364B / 445A beside 503 - 507, 1003 - 1007) are carried by plates on the neighbouring piece, as drawn.
+  `bolt_grip.ts` LEVEL=b3: 3,647 bolts, 0 flagged (its earlier b3 runs had read B5's data: the tool only knew b4 and b5).
+- Openings: every edge on SCA-3 / SCA-5 / SCA-7 side by side (`b3_concrete.py` OPEN names each string).
+- Casings: laid out by runs (RULES 127); looked at straight up, whole floor.
+- 2693: "126'-1"".  SCA-5 draws an opening each side of its 8" casing by 903 ("128'-8"" | 8" | 8"), which only fits that line.
+- Header 5332 by the corridor: "202'-3"" (SA-5, SCA-6), edge "202'-7"" as B4's.

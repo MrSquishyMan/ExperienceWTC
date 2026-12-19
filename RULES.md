@@ -4,11 +4,12 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 126 are the
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 129 are the
   latest.  110 – 120 from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round
   what passes, edges as close as the sheets allow, every view of a sheet read before it is reported.  121 – 126 from B5 and B3: what is
   welded to a face stands on it, no concrete round the columns and no walls, a Book 6 detail is the connection's picture, an offset
-  judged by its strings and neighbours, no steel face in a concrete face, every part of every member there).
+  judged by its strings and neighbours, no steel face in a concrete face, every part of every member there.  127 – 129: casings run whole, the same
+  shaft on every level, (+4) over the floor).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
 - **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
 
@@ -453,3 +454,18 @@ Tags:
     a change to a shape generator is checked on members of every kind, skewed ones included (a length rounded past the end dropped three
     skewed beams' whole webs, and 2655's angles had nothing to bolt to).  The joint views a round looks at (115) are drawn with a real
     depth buffer (`tools/plans/joint_render.py`; matplotlib's sort misdrew joints), from above, below and both sides.
+
+127. **Beam casings run whole** (v2.6.1, the user: "most stopping at centered points on joints or being limited to a finite dimension
+    around the beam which just isn't accurate. the ends were generally flush with one another, if something had to be slightly thicker
+    to line up its okay"): a run of members in line has one pair of faces and one soffit class (the wider's / the deeper's); a casing ends
+    on the far face of the casing it meets, on its partner's end, on a closed corner or on the column's face, never at a centre line or
+    2" past the steel.  Checked by looking straight up at the whole soffit (`tools/plans/view.py`).
+
+128. **The same shaft has the same edges on every level** (v2.6.1, the user: "most of the slab openings are not perfectly consistent
+    across each level"): an edge is read on every level's SC- sheet side by side and the one string is used on all of them; beside a core
+    column the edge stands 3" off its face (the sheets' "3"", 8-AB1-6 / 8-AB1-7).  No opening follows a diagonal brace: the braces are
+    cast into the band (the column only is cut round).
+
+129. **"(+4)" is 4" over the finished floor** (v2.6.1, the user: "yes 4" a.f.f."; 8-AB3-8.1 A-A, SA-4 Z-Z, 6-AB1's 472 series): the
+    member's top stands 4" above the slab's top, its web through the slab.  A suffix is read from the floor line, not from the
+    typical -4".

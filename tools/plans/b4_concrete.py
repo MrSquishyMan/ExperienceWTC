@@ -46,43 +46,46 @@ def s(ft, inch=0.0): return REF - (ft + inch / 12)
 
 QUERY = [[-106, -106, 106, 106, BOT, TOP, 'slab', '^col:'],
          [-106, -106, 106, 106, STEM, BOT, 'fill', '^col:'],
-         [-4, -106, 3, -94, TOP, TOP + 0.5, 'pad', '^col:']]
+         [-4, -106, 22, -94, TOP, TOP + 0.5, 'pad', '^col:']]
 if len(sys.argv) > 1 and sys.argv[1] == '--query':
     print(json.dumps(QUERY)); sys.exit(0)
 
 # ------------------------------------------------------------------ the openings (x0, x1, z0, z1, what)
+CW506, CW507, CW1004, CW1006, CW1007 = 23.5833, 44.5, -5.4167, 23.5, 44.5      # 3" off those columns' west faces
 RN, RS = (-42.583, -38.5), (38.5, 42.583)    # between the 18WF45 rows and the 16WF36 rows (SCA-3 strings "146'-1"" / "142'-1"", "61'-0"" / "65'-1"")
 OPEN = [
     # SCA-3, the north rows (A-A-11: the steam shaft at 503, the shafts by 506 / 507 / 508)
-    (-64.708, s(164, 8), *RN, 'SCA-3: the shaft east of 501 (v2.3.2: it had been left out), 1 1/2" clear of 501\'s face (measured off 501 drawn beside it) to "164\'-8"", "146\'-2""'),
-    (-44.75, s(144, 1), *RN, 'SCA-3: the shaft east of 502 (v2.3.2: it had been left out), 502\'s face to "144\'-1""'),
-    (-23.75, s(118, 3), *RN, 'SCA-3: the steam shaft by 503 ("For pipe supports see 20-AB-13"), 503\'s east face to "118\'-3""'),
-    (s(84, 10), 23.833, *RN, 'SCA-3: the shaft west of 506, "84\'-10"" to 506\'s west face'),
-    (s(65, 7), 44.75, *RN, 'SCA-3: the shaft west of 507, "65\'-7"" to 507\'s west face'),
-    # the openings at 508 (SCA-3's chain from 508's west face, 64.833: 11" | 10" | 7" | 7" | 1'-0" -> 63.917, 63.083, 62.5, 61.917, 60.917; z measured)
-    (60.917, 61.75, -41.74, -40.31, 'SCA-3: the openings at col 508, the chain "1\'-0" | 7" | 7" | 10" | 11"" from 508\'s west face (z measured)'),
-    (60.917, 61.75, -39.92, -38.96, 'SCA-3: the openings at col 508 (chain; z measured)'),
-    (62.5, 63.083, -41.74, -38.96, 'SCA-3: the openings at col 508 (chain; z measured)'),
-    (63.75, 64.5, -41.74, -38.96, 'SCA-3: the openings at col 508 (chain; z measured)'),
+    (-64.583, s(164, 8), *RN, 'SCA-3: the shaft east of 501, 3" off 501\'s face (8-AB1-6) to "164\'-8"", "146\'-2""'),
+    (-44.5, s(144, 1), *RN, 'SCA-3: the shaft east of 502 (v2.3.2: it had been left out), 3" off 502 to "144\'-1""'),
+    (-23.5, s(118, 3), *RN, 'SCA-3: the steam shaft by 503 ("For pipe supports see 20-AB-13"), 3" off 503\'s east face (8-AB1-6) to "118\'-3""'),
+    (s(84, 10), CW506, *RN, 'SCA-3: the shaft west of 506, "84\'-10"" to 3" off 506'),
+    (s(65, 7), CW507, *RN, 'SCA-3: the shaft west of 507, "65\'-7"" to 3" off 507'),
+    # the openings at 508, v2.6.1: the chain from 508's centre line "37'-10"": 11" | 3" | 10" | 7" | 7" | 6" | 1'-0" (SCA-7 writes it whole: "42'-6"",
+    # "41'-0""), "146'-2"" | 1'-10" | 8": the same on SCA-3, SCA-5 and SCA-7
+    (s(42, 6), s(41, 6), RN[0], RN[0] + 22 * IN, 'SCA-3: the openings at col 508 (the chain, "146\'-2"", 1\'-10")'),
+    (s(42, 6), s(41, 6), RN[0] + 30 * IN, RN[1], 'SCA-3: the openings at col 508 (the chain, 8" past the one north of it)'),
+    (s(41, 0), s(40, 5), *RN, 'SCA-3: the openings at col 508 (the chain, "41\'-0"", 7")'),
+    (s(39, 10), s(39, 0), *RN, 'SCA-3: the openings at col 508 (the chain, 10", 3" off 508)'),
     # SCA-3, the corners of the core (A-A-10: the A/C shafts)
     (s(169, 4), -51.92, s(141, 1), -26.08, 'SCA-3: the shaft between 3924 and 3952, "169\'-4"" (501\'s centre line) to 3999\'s flange, "141\'-1""'),
-    (s(169, 4), s(155, 8), s(128, 6), -20.307, 'SCA-3: the shaft between 3952 and 5365, to "155\'-8"", from "128\'-6"" to 5338\'s flange'),
-    (s(169, 4), s(155, 8), 20.307, -s(128, 6), 'SCA-3: the shaft between 5365 and 3952 (south), to "155\'-8"", 5338\'s flange (the mirror of the north one: the framing is)'),
+    (s(169, 4), s(155, 8), s(128, 6), -s(82, 11), 'SCA-3: the shaft between 3952 and 5365, to "155\'-8"", from "128\'-6"" to "124\'-3""'),
+    (s(169, 4), s(155, 8), s(82, 11), -s(128, 6), 'SCA-3: the shaft between 5365 and 3952 (south), to "155\'-8"", from "82\'-11""'),
     (s(169, 4), -51.92, 26.08, s(66, 1), 'SCA-3: the shaft between 3952 and 3924 (south), to "66\'-1""'),
     # SCA-3, the middle of the core
-    (14.17, s(87, 4), s(126, 8.5), s(121, 4.5), 'SCA-3: the opening east of 3937, "87\'-4"", "126\'-8 1/2"" / "121\'-4 1/2""'),
-    (s(116, 9), -5.36, -3.58, 7.08, 'SCA-3 / A-A-11: elevator FE #20\'s pit (zone III) by 704 / 803, "116\'-9"" to 704\'s face, 3947 to 3950'),
+    (s(89, 1), s(87, 4), s(126, 8.5), s(121, 4.5), 'SCA-3: the opening east of 3937, "89\'-1"" to "87\'-4"", "126\'-8 1/2"" / "121\'-4 1/2""'),
+    # v2.6.1 (the user: "FE50 opening on b4 isn't fully open yet"): east to "107'-3"", past 704 (it had stopped at 704's face), as SCA-2's and SCA-5's
+    (s(116, 9), s(107, 3), s(107, 0), s(97, 1), 'SCA-3 / A-A-11: FE 50\'s hoistway by 704 / 803, "116\'-9"" to "107\'-3"" (704 stands in its corner), "107\'-0"" to "97\'-1""; the 8" sill strip (-2") south of it'),
     (15.27, 25.6, s(108, 1.5), 10.83, 'SCA-3: the shaft between 3945 and 3990 (8-AB3-2), "108\'-1 1/2"" to 3974'),
-    (11.45, 13.56, 2.5, 6.958, 'SCA-3: the small opening west of 805: measured off 805 drawn beside it (west, east 1 3/4" off 805\'s face; north 3 3/4" past 3998\'s flange); its south edge on 805\'s south face, as drawn'),
+    (s(92, 2), s(90, 0), 2.5, 6.958, 'SCA-3: the small opening west of 805: measured off 805 drawn beside it (west, east 1 3/4" off 805\'s face; north 3 3/4" past 3998\'s flange); its south edge on 805\'s south face, as drawn'),
     # SCA-3, the south rows
     (-64.583, s(164, 8), *RS, 'SCA-3: the shaft east of 1001 (v2.3.2: it had been left out), 3" clear of 1001\'s face (measured off 1001 drawn beside it) to "164\'-8"", "65\'-1"" / "61\'-0""'),
-    (-44.75, s(144, 1), *RS, 'SCA-3: the shaft east of 1002, to "144\'-1""'),
-    (-23.27, -16.165, *RS, 'SCA-3: the shafts between 1003 and 1004, the west one: measured off 1003 drawn beside it (6 1/2" clear of its face), to the 8" strip ("8"", J-J)'),
-    (-15.498, -5.68, *RS, 'SCA-3: the shafts between 1003 and 1004, the east one: from the 8" strip to 6" clear of 1004\'s face (measured off 1004 drawn beside it)'),
-    (5.765, 6.765, 38.375, 42.708, 'SCA-3: the opening east of 1005, "1\'-0"" wide, 3" clear of 1005\'s face, its ends on 1005\'s faces as drawn (measured off 1005)'),
-    (s(89, 7), 23.17, *RS, 'SCA-3: the shaft under 3911, "89\'-7"" to 3984\'s flange ("3" x 15" typ." ledge, 8-AB1-6)'),
-    (s(63, 1), 44.75, *RS, 'SCA-3: the shaft west of 1007, "63\'-1"" to 1007\'s face'),
-    (s(42, 1), 64.833, *RS, 'SCA-3: the shaft west of 1008, "42\'-1"" to 1008\'s face'),
+    (-44.5, s(144, 1), *RS, 'SCA-3: the shaft east of 1002, to "144\'-1""'),
+    (-23.5833, -16.165, *RS, 'SCA-3: the shafts between 1003 and 1004, the west one: 3" off 1003 (8-AB1-6), to the 8" strip ("8"", J-J)'),
+    (-15.498, CW1004, *RS, 'SCA-3: the shafts between 1003 and 1004, the east one: from the 8" strip to 3" off 1004 (8-AB1-6)'),
+    (s(96, 10) - 1.0, s(96, 10), *RS, 'SCA-3: the opening east of 1005, "1\'-0"" wide to "96\'-10""'),
+    (s(89, 7), CW1006, *RS, 'SCA-3: the shaft under 3911, "89\'-7"" to 3" off 1006 ("3" x 15" typ.", 8-AB1-6)'),
+    (s(63, 1), CW1007, *RS, 'SCA-3: the shaft west of 1007, "63\'-1"" to 3" off 1007'),
+    (s(42, 6), 64.583, *RS, 'SCA-3: the shaft west of 1008, "42\'-6"" to 3" off 1008'),
     # SCA-4, the A/C transfer plenums (A-A-10) west of the core: west edge "194'-2"" (5347's centre line "194'-7 1/2""); north, east and
     # south measured (the curb's two lines, 6" apart, each side), corrected by the beams drawn beside them
     (s(194, 2), -66.99, -39.14, -20.45, 'SCA-4: the north-west A/C plenum opening, west "194\'-2""; north, east, south measured (6" curbs round it)'),
@@ -98,7 +101,7 @@ OPEN.append((20.5, 29.5, -BAND, s(201, 9), 'SCA-4: opening along the north wall,
 OPEN.append((20.5, 29.5, s(201, 1), s(198, 9), 'SCA-4: opening along the north wall, south of 5161, "201\'-1"" / "198\'-9""'))
 for x0, x1, zi, w in [(-49.5, -40.5, 97.333, '6\'-3"'), (-39.5, -30.5, 97.333, '6\'-3"'), (-9.5, -0.5, 97.333, '6\'-3"'), (0.5, 9.5, 97.333, '6\'-3"'),
                       (30.5, 39.5, 97.333, '6\'-3"'), (40.5, 49.5, 97.333, '6\'-3"'), (70.458, 79.458, 97.333, '6\'-3"'), (80.542, 89.542, 97.333, '6\'-3"'),
-                      (10.5, 19.5, 99.1, 'measured (the string illegible)'), (20.5, 29.5, 99.1, 'measured (the string illegible)')]:
+                      (10.5, 19.5, s(4, 3), '4\'-3"'), (20.5, 29.5, s(4, 3), '4\'-3"')]:
     OPEN.append((x0, x1, zi, BAND, f'SCA-4: opening along the south wall, inner edge {w} from the reference line'))
 for z0, z1, xi, w in [(-79.54, -70.46, 97.833, '5\'-9"'), (-69.54, -60.46, 97.833, '5\'-9"'), (-59.54, -50.46, 97.833, '5\'-9"'), (-39.54, -30.5, 100.0, '3\'-7"'),
                       (-29.5, -20.5, 98.333, '5\'-3"'), (-19.5, -10.5, 98.333, '5\'-3"'), (10.5, 19.5, 98.833, '4\'-9"'), (20.5, 29.5, 98.833, '4\'-9"'),
@@ -110,10 +113,12 @@ for z0, z1 in [(20.46, 29.54), (30.46, 39.54), (40.46, 49.54)]:
 for z0, z1 in [(55.5, 59.54), (60.46, 64.5)]:
     OPEN.append((-BAND, -100.0, z0, z1, 'SCA-4: opening along the west wall (measured: no string)'))
 # SCA-3's 13" slab, its top 2" down ("13" sl., #5 @ 11" T&B", "(-2)"), between "128'-8"" and 3965, "85'-6 3/8"" and 3991
-LOW = [(s(128, 8), -13.97, s(85, 6.375), 23.25, TOP - 2 * IN, 13 * IN, 'SCA-3: 13" slab, top 2" down ("(-2)"), "128\'-8"" to 3965, "85\'-6 3/8"" to 3991')]
+# FE 50's sill: an 8" strip across the hoistway's south side, its top 2" down ("(-2)")
+LOW = [(s(116, 9), s(107, 3), s(97, 1), s(97, 1) + 8 * IN, TOP - 2 * IN, 13 * IN, 'SCA-3: FE 50\'s sill strip, 8" wide, its top 2" down ("(-2)")'),
+       (s(128, 8), -13.97, s(85, 6.375), 23.25, TOP - 2 * IN, 13 * IN, 'SCA-3: 13" slab, top 2" down ("(-2)"), "128\'-8"" to 3965, "85\'-6 3/8"" to 3991')]
 # A-A-10: the ramp, 6" over 12'-0" between the corridor's 6" CMU walls, its top (El 264'-6") at the corridor's north end
-RAMP = dict(x0=-3.21, x1=2.58, z_low=-82.33, z_high=-94.33, bot=TOP, rise=0.5,
-            src='A-A-10 (the user, v2.2.21): concrete ramp 6" over 12\'-0", the corridor\'s width between its 6" CMU walls, up to El 264\'-6" at the north end (scaled off the registered sheet)')
+RAMP = dict(x0=s(106, 5), x1=s(100, 5), z_low=-82.33, z_high=-94.33, bot=TOP, rise=0.5,
+            src='A-A-10 (the user, v2.2.21): concrete ramp 6" over 12\'-0", the corridor\'s width ("106\'-5"", 6\'-0", "100\'-5"": as B3\'s, v2.6.1), up to El 264\'-6" at the north end (scaled off the registered sheet)')
 
 def q(v): return round(v * 192) / 192          # every edge on a 1/16" grid: no slivers between faces a hair apart
 def qo(lo, hi):                                  # a blocker's extent, rounded outward onto the grid
@@ -246,7 +251,9 @@ for o in OPEN:
                               src='SCA-4: "6" Curb El +0\'-8"" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)'))
 
 # ------------------------------------------------------------------ the corridor's north end and the lobby over the wall at El 264'-6"
-PAD = (RAMP['x0'], RAMP['x1'], -q(BAND), RAMP['z_high'])        # on the ramp's own lines, to the tower's side of the wall
+# v2.6.1 (A-A-10 in hand again; the user, v2.5.10: "same for b4"): the (+6") floor runs on east of the corridor as A-A-10 draws the room there: to
+# its east wall's face, 15'-9" past the corridor's (the string read "15'-9"", and so by scale), south to the wall on the ramp's top line
+PAD = (RAMP['x0'], round(RAMP['x1'] + 15.75, 4), -q(BAND), RAMP['z_high'])
 for x0, x1, z0, z1, v in rects([(*PAD, 1)], [b[:4] for b in blockers('pad')]):
     boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=TOP, top=TOP + 0.5, tag='pad', mat='slab',
                       src='the corridor north of the core at El 264\'-6", from the ramp\'s top to the band over the wall, 1\'-7" in from the line (the user, v2.3: the hallway\'s end inside the tower; the elevator lobby beyond the wall is subgrade, not the Tower A contract: not built; 8-AB4-10.6 M-M draws its step about there), a 6" topping (ASSUMED), its width the corridor\'s (A-A-10, scaled)'))

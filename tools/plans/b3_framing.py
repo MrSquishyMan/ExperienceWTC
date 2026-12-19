@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 REF = 274.0
 IN = 1 / 12
 TYP = REF - 4 * IN                     # note 1
-UP4 = REF                              # "(+4)": 4" over the typical -4" (the user, v2.5)
+UP4 = REF + 4 * IN                     # "(+4)": 4" OVER the reference floor line, El 274'-4" (v2.6.1, the user: "yes 4\" a.f.f."; SA-6 V-V, SA-4 Z-Z, 8-AB3-8.1 A-A, 472A - G)
 REF_E = 103.583
 def E(ft, inch=0.0): return round(REF_E - (ft + inch / 12), 4)      # an east-west string (measured west of the east line) -> x
 def S(ft, inch=0.0): return round(REF_E - (ft + inch / 12), 4)      # a north-south string (measured north of the south line) -> z
@@ -133,7 +133,7 @@ for z in (-90, -80):
     m(5332, G(5695), G(5696, -80), z, f'with 5674 / 5675 on {z:+g} (its row\'s string)'); m(5332, G(5696, -80), G(5697, -70), z, f'with 5674 / 5675 on {z:+g}')
 # the headers by the north wall (8B13 5332), each on its string
 for x0, x1, z, txt in [(-50, -40, S(201, 7), '201\'-7"'), (-40, -30, S(202, 11), '202\'-11"'), (-20, -10, S(200, 9), '200\'-9"'),
-                       (-10, 0, S(200, 3), '200\'-3"'), (20, 30, S(201, 5), '201\'-5"'), (20, 30, S(198, 5), '198\'-5"'), (40, 50, S(201, 11), '201\'-11"')]:
+                       (-10, 0, S(202, 3), '202\'-3"'), (20, 30, S(201, 5), '201\'-5"'), (20, 30, S(198, 5), '198\'-5"'), (40, 50, S(201, 11), '201\'-11"')]:
     m(5332, G(NJ[x0][0], x0), G(NJ[x1][0], x1), z, f'"{txt}"')
 m(5332, G(5696, E(24, 3)), G(5333), S(197, 2), '"197\'-2""')
 # north-east corner
@@ -309,7 +309,7 @@ m(2725, G(2720), C('802'), E(143, 11), '"143\'-11"" (802\'s centre line)'); m(27
 m(2655, C('804'), G(2722), (E(99, 2), E(99, 4)), '"99\'-2"" at 804 / "99\'-4" CL col" at 905 (two strings); v2.5.8: its south end on 2722 over 905 (SA-5 draws it down to the "80\'-2 1/2"" line, Book 5 307A: 6-AB1-114 plan, the beam framing onto the one passing the column)')
 m(2727, G(2722), C('805'), E(89, 0.5), '"89\'-0 1/2"" (805\'s centre line)'); m(2728, G(2723), C('806'), E(63, 3), '"63\'-3"" (806\'s centre line)')
 m(2704, G('R8a'), G(2719), E(162, 3.5), 'on 2548\'s line (no string)'); m(2704, G('R8a'), G(2719), E(153, 1), '"153\'-1""')
-m(2704, G('R8b'), G(2720), E(134, 11), '"134\'-11""'); m(2693, G('R8b'), G(2721), E(126, 11), '"126\'-11""')
+m(2704, G('R8b'), G(2720), E(134, 11), '"134\'-11""'); m(2693, G('R8b'), G(2721), E(126, 1), '"126\'-1"" (v2.6.1: read "126\'-11"" before; SCA-5 draws the two small openings by 903 each side of its 8" casing, "128\'-8"" | 8" | 8"; SA-6 has its own 2693 on "126\'-1"")')
 m(2689, G(2641, Z8), G(2721), -4.2505, '904\'s centre line (v2.5.12, the B3 review: SA-5 draws 2689 on it and SCA-5 cases it there; Book 5\'s 310A frames it into 2721 over 904; the "106\'-7"" witness on 2641 is 2696\'s line, north of the row)'); m(2703, G('R8e'), G(2722), 24.1665, '906\'s centre line (v2.5.12, the B3 review: SA-5 draws 2703 on it, onto 2722\'s end over 906, and SCA-5 cases it there; the "84\'-10"" tick under 2717 is not 2703\'s line)')
 m(2704, G('R8e'), G(2723), E(71, 4), '"71\'-4""'); m(2704, G('R8f'), G(2724), E(54, 8), '"54\'-8""'); m(2704, G('R8f'), G(2724), E(46, 1), '"46\'-1""')
 # 900 row
@@ -578,7 +578,7 @@ for d in members:
         o['holes_src'] = ('5-AB2-38 type 467 (a revision after fabrication): 5 - 6" dia. holes through the web, centred 6" down, 4 spaces @ 12" = 4\'-0", '
                           f'the last 9\'-3" from the right support\'s centre line (column {e[1]})')
     if btype == 445:
-        o['note445'] = '5-AB2-33 type 445: its end detail (the 10" deep end, 8 x 5/8 / 6 x 3/8 plates) comes with the connections (v2.5.3)'
+        o['note445'] = '5-AB2-33 type 445: its end detail (the 10" deep end, 8 x 5/8 / 6 x 3/8 plates) built with its 472E / 472F ends (v2.6.1)'
     if d.get('ref20'): o['ref20'] = d['ref20']
     if d.get('tag') == 'S2post':
         o['stiff'] = dict(at=round(40.3955, 4), t=0.375 * IN, clip=round(0.875 * IN - sh('8I23.0')['tf'] + IN / 16, 4),
@@ -603,6 +603,43 @@ angles = [dict(x=x, side=sd, top=TYP, flat=[z0g - bf1 / 2, z1g + bf2 / 2], down=
                src=f'SA-5 section Y-Y: L 5 x 3 x 3/8 at "{t}": the 3" leg flat on the top flanges of 2744 and 2663 (out to their outer edges, 3/4" bolts '
                    f'with the connections), the 5" leg down between the beams, cut 1/2" short of their flanges\' tips; the 5" leg on the angle\'s {"west" if sd < 0 else "east"} side (ASSUMED)')
           for x, t, sd in zip(YY, ['41\'-8"', '40\'-0"'], (-1, 1))]
+
+# ---------------------------------------------------------------- v2.6.1: the (+4) members' ends (6-AB2-123 472A - G; 5-AB2-33 type 445)
+# 472A - E, G: the beam stands over the girder's top ("(+4)" over the floor, the girder at -4"): its top flange and the web under it cut
+# away at the girder ("8"" 472A, "6"" 472C, 9" type 445's left end, off the girder's centre line), a 1/2" plate on the cut's edge, from the
+# girder's web to 6" past the cut, where it is slotted over the web (drawn as two halves), 1/8" under the girder's top flange.
+# 472F, type 445's right end: the top cut away 2'-6" back from the support, PL 8 x 5/8 its new top, 10" over the beam's bottom (which comes
+# to the typical beams' tops: the floor runs over it), from 6 1/2" off the support to 10" past the cut; PL 6 x 3/8 under the bottom flange.
+END472 = {'472A': 8.0, '472B': 8.0, '472C': 6.0, '472D': 6.0, '472E': 9.0}      # (B / D: not dimensioned, as their pair's A / C: ASSUMED)
+plates = []
+def slab_(ax, u0, u1, v0, v1, e0, e1, src, g):
+    lo, hi = [0, e0, 0], [0, e1, 0]; k, l = (0, 2) if ax == 0 else (2, 0)
+    lo[k], hi[k] = sorted((u0, u1)); lo[l], hi[l] = v0, v1
+    plates.append(dict(lo=[round(v, 4) for v in lo], hi=[round(v, 4) for v in hi], g=g, src=src, tag=g + ':endPL'))
+for i, o in enumerate(out_m):
+    if not o['sched']: continue
+    S_ = sh(o['shape']); ax = 0 if abs(o['b'][0] - o['a'][0]) > abs(o['b'][1] - o['a'][1]) else 1
+    for end in ('a', 'b'):
+        det = o['sched']['left' if end == 'a' else 'right']; e = o['ends'][end]
+        if e.get('to') != 'beam' or not (det in END472 or det == '472F'): continue
+        gm = members[e['gi']]; G_ = sh(gm['shape']); u = o[end][ax]; sg = 1 if o['b' if end == 'a' else 'a'][ax] > u else -1
+        lat = o[end][1 - ax]; cl = u - sg * G_['tw'] / 2; under = gm['top'] - G_['tf']; tag = f'conn:{o["no"]}{end}:{i}'
+        at = lambda inch: cl + sg * inch * IN
+        bot = o['top'] - S_['d']; hw = S_['tw'] / 2
+        if det == '472F':
+            ptop = bot + 10 * IN; wtop = under - 0.5 * IN; cut = 30.0
+            s8 = f'{o["no"]} ({o["shape"]}) right end, 5-AB2-33 type 445 / 6-AB2-123 472F: PL 8 x 5/8, its top 10" over the beam\'s bottom, from 6 1/2" off the support to 10" past the 2\'-6" cut (slotted over the web there)'
+            slab_(ax, at(6.5), at(cut), lat - 4 * IN, lat + 4 * IN, ptop - 0.625 * IN, ptop, s8, tag)
+            for sd in (-1, 1): slab_(ax, at(cut), at(cut + 10), min(lat + sd * hw, lat + sd * 4 * IN), max(lat + sd * hw, lat + sd * 4 * IN), ptop - 0.625 * IN, ptop, s8, tag)
+            slab_(ax, at(6.5), at(cut), lat - hw, lat + hw, wtop, ptop - 0.625 * IN, f'{o["no"]} right end, type 445: the web up to the PL 8 x 5/8', tag)
+            slab_(ax, at(6.5), at(cut + 10), lat - 3 * IN, lat + 3 * IN, bot - 0.375 * IN, bot, f'{o["no"]} right end, 5-AB2-33 type 445: PL 6 x 3/8 under the bottom flange', tag)
+        else:
+            cut = END472[det]; ptop = under - 0.125 * IN; wtop = ptop - 0.5 * IN
+            s2 = f'{o["no"]} ({o["shape"]}) {"left" if end == "a" else "right"} end, 6-AB2-123 {det}: the 1/2" PL on the cut web\'s edge, from the girder\'s web to 6" past the cut {cut:.0f}" off its centre line (slotted over the web there), 8" wide (scaled off section a-a: ASSUMED)'
+            slab_(ax, at(G_['tw'] / 2 / IN + 0.6), at(cut), lat - 4 * IN, lat + 4 * IN, wtop, ptop, s2, tag)
+            for sd in (-1, 1): slab_(ax, at(cut), at(cut + 6), min(lat + sd * hw, lat + sd * 4 * IN), max(lat + sd * hw, lat + sd * 4 * IN), wtop, ptop, s2, tag)
+        e['tf'] = round(abs(at(cut) - u), 4); e['cope_top'] = round(o['top'] - wtop, 4)
+        e['note'] = f'{det}: the top flange cut {cut:.0f}" off the girder\'s centre line' 
 
 # ---------------------------------------------------------------- the connections (Book 6 / Book 20; tools/plans/connections.py), v2.5.4
 import connections
@@ -638,7 +675,7 @@ notes.append(f'B3 (SA-5 rev 5): {len(members)} members, {len(nos)} numbers; Book
 out = dict(level='B3', name='Sub-Level 2 framing (El 274), SA-5 rev 5', ref=REF, typ=TYP,
            shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items()},
            source='tools/plans/b3_framing.py (SA-5 rev 5; Book 5 5-AB1 / 5-AB2; Book 20 20-A-1, 20-A-2)',
-           members=out_m, posts=[], angles=angles, conn_parts=conns['parts'], bolts=conns['bolts'], notes=notes)
+           members=out_m, posts=[], angles=angles, conn_parts=conns['parts'] + plates, bolts=conns['bolts'], notes=notes)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b3_framing.json')
 json.dump(out, open(p, 'w'), indent=1)
 print(len(out_m), 'members;', len(nos), 'numbers'); [print(' ', n) for n in notes]

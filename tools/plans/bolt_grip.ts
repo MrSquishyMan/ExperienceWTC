@@ -8,10 +8,11 @@ import { solidAABB, type Solid } from '../../src/world/world';
 import { yOf } from '../../src/core/units';
 import b5 from '../../data/tower_a/b5_framing.json';
 import b4 from '../../data/tower_a/b4_framing.json';
+import b3 from '../../data/tower_a/b3_framing.json';
 import fs from 'node:fs';
 type V3 = [number, number, number];
 const LEVEL = process.env.LEVEL ?? 'b5';
-const D = (LEVEL === 'b4' ? b4 : b5) as unknown as { bolts: { ax: number; p: number[]; c0: number; c1: number; d: number; src: string; g: string }[];
+const D = (LEVEL === 'b5' ? b5 : LEVEL === 'b4' ? b4 : LEVEL === 'b3' ? b3 : (() => { throw new Error(`no level ${LEVEL}`); })()) as unknown as { bolts: { ax: number; p: number[]; c0: number; c1: number; d: number; src: string; g: string }[];
   conn_parts: { lo: number[]; hi: number[]; g: string; tag: string; poly?: unknown }[] };
 const w = buildSite().world;
 // the build moves an end's hardware with its beam off a brace's plate (src/building/framing.ts): find each group's move from its parts

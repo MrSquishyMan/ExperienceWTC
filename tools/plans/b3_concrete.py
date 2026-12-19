@@ -14,8 +14,8 @@ outside the core see SCA-6.  SCA-6: 1. slab thickness 4 1/2" unless noted; 4. be
 beams' tops, SA-5 note 1), its thickness as the sheets mark it (below).
 Casings (8-AB1-5.1 Detail A, "At WF beam" / "At box beam" / "At channel"): 2" round the steel (sides and soffit, "typ. unless noted"),
 up to the slab's underside; the soffit 3" in the core (8-AB3-2.1 note 1: "b = 3" in Tower A cores, floor 9 & below", as B5).
-The (+4) members (El 274'-0", SA-5) are flush with the slab's top, the slab 8" round them (8-AB3-8.1 - 8.3, the elevator pit
-sections: A-A - D-D, F-F, G-G draw the slab 8" with the beam's top flange in its top, the bottom flange cased 2" under it): every bay
+The (+4) members (El 274'-4", v2.6.1) stand 4" over the slab, the slab 8" round them (8-AB3-8.1 - 8.3, the elevator pit
+sections A-A, B-B, F-F, G-G: the top flange over the slab, the bottom flange cased 2" under it): every bay
 of the core framed by a (+4) member is 8" (SCA-5's "8"" marks in those bays).
 No concrete round the columns, no walls (RULES 122: the columns get CMU, the walls come with the architecture); each piece stops on the
 column's outline.  Openings: the boxes the sheets cross corner to corner, each edge from its string where the sheet gives one, else the
@@ -53,7 +53,8 @@ CC = 97.448                                              # the corner columns' o
 CORE = (-66.9, -43.9, 66.9, 43.9)                        # SCA-5's extent: the core to its outer beams' casings
 
 QUERY = [[-106, -106, 106, 106, 270.5, 274.6, 'cols', '^col:(core|interior)'],
-         [-106, -106, 106, 106, 270.5, 274.6, 'wall', '^(col:perimeter|brace:)']]
+         [-106, -106, 106, 106, 270.5, 274.6, 'wall', '^(col:perimeter|brace:)'],
+         [-106, -106, 106, 106, 273.0, 274.6, 'clips', '^str:b3:conn:.*:top$']]
 if len(sys.argv) > 1 and sys.argv[1] == '--query':
     print(json.dumps(QUERY)); sys.exit(0)
 BANDQ = json.load(open(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else '/tmp/b3band2.json'))
@@ -81,9 +82,21 @@ def mid(m): return (m['a'][0] + m['b'][0]) / 2, (m['a'][1] + m['b'][1]) / 2
 def cover_b(m): return COVER_CORE if in_core(*mid(m)) else COVER
 def dims(m):
     s = SH[m['shape']]; return s['d'] * IN, s['bf'] * IN, s['tf'] * IN, s['tw'] * IN       # (the shapes in inches: feet here)
+# ---- v2.6.1, the casings as they were formed (the user: "you currently have most stopping at centered points on joints or being limited
+# to a finite dimension around the beam ... the ends were generally flush with one another, if something had to be slightly thicker to
+# line up its okay").  2" round the steel is the least; on top of it:
+#   soffits: the beams of one depth class (12", 10", 8" ...) on one soffit, the deepest steel's of the class
+#   sides:   the width to the next 1/4" over the widest of the class's flange; members in line across a column or a girder share their
+#            faces (the wider's, up to 3 1/2" thicker a side)
+#   ends:    onto a girder: on to the girder casing's far face (flush with it where this casing is the deeper); at a column with a member
+#            in line beyond it: the two meet; at a column with none: to the far face of the casing crossing there (a closed corner), else the
+#            column's face; a member ending beside a column: the column's far face
+CLASS_B = [272.15, 272.32, 272.59, 272.75, 272.92, 273.32]       # the classes' steel bottoms (18", 16", 12", 10", 8", the (+4) 12WF50s)
 def casing(m):
     d, bf, tf, tw = dims(m)
-    return bf + 2 * COVER, m['top'] - d - cover_b(m)
+    b = m['top'] - d; cb = max((c for c in CLASS_B if c <= b + 0.02), default=b)
+    bfw = 12.25 if bf * 12 > 11.9 else np.ceil(bf * 12 * 4 - 0.4) / 4
+    return bfw * IN + 2 * COVER, round(cb - cover_b(m), 4)
 def _band(m):
     w, _ = casing(m)
     (ax_, az_), (bx_, bz_) = m['a'], m['b']
@@ -97,10 +110,67 @@ for m in ms:
     hz, ln, w, _ = _band(m)
     skew = abs((m['b'][1] - m['a'][1]) if hz else (m['b'][0] - m['a'][0]))
     BAND.append((ln - w / 2 - skew / 2, ln + w / 2 + skew / 2))     # (a skewed member's strip covers its whole run)
-SPAN = []
-for m in ms:
-    hz, ln, w, (e0, e1) = _band(m)
-    SPAN.append((e0 - COVER, e1 + COVER))
+assert len(ms) == len(L['members'])                                 # (the ends' `gi` count the framing's own list)
+HZ = [_band(m)[0] for m in ms]; LN = [_band(m)[1] for m in ms]
+ENDS = []                                                           # (member, 0 low / 1 high end, its coordinate, what it meets, id / girder)
+for i, m in enumerate(ms):
+    if i in UNCASED: continue
+    k = 0 if HZ[i] else 1
+    lo = 'a' if m['a'][k] < m['b'][k] else 'b'
+    for side, en in ((0, lo), (1, 'b' if lo == 'a' else 'a')):
+        e = m['ends'][en]; ENDS.append((i, side, m[en][k], e.get('to'), e.get('gi') if e.get('to') == 'beam' else e.get('id')))
+def partner(i, side, c, to, id_):
+    """the member in line with this one beyond what its end meets (the same column, the same girder, or a butt splice)"""
+    best = None
+    for (j, sj, cj, tj, idj) in ENDS:
+        if j == i or HZ[j] != HZ[i] or sj == side or abs(LN[j] - LN[i]) > 0.5: continue
+        if to == 'beam' and tj == 'beam' and idj == id_: pass
+        elif to in ('col', 'beside') and tj in ('col', 'beside') and idj == id_: pass
+        elif to == 'free' and tj == 'free' and abs(cj - c) < 0.1: pass
+        else: continue
+        if best is None or abs(LN[j] - LN[i]) < abs(LN[best] - LN[i]): best = j
+    return best
+PART = {(i, sd_): partner(i, sd_, c, t, d) for i, sd_, c, t, d in ENDS}
+# the members in line: one pair of faces
+par = list(range(len(ms)))
+def root(i):
+    while par[i] != i: i = par[i]
+    return i
+for (i, sd_), j in PART.items():
+    if j is not None: par[root(i)] = root(j)
+runs = defaultdict(list)
+for i in range(len(ms)):
+    if i not in UNCASED: runs[root(i)].append(i)
+LIM = 3.5 * IN; NB = list(BAND)
+for r_, g in runs.items():
+    lo, hi = min(BAND[i][0] for i in g), max(BAND[i][1] for i in g)
+    for i in g:
+        # the run's faces, or (where they are more than 3 1/2" off this member's) those of the members within reach
+        l2 = min(BAND[j][0] for j in g if BAND[i][0] - BAND[j][0] <= LIM); h2 = max(BAND[j][1] for j in g if BAND[j][1] - BAND[i][1] <= LIM)
+        NB[i] = (min(l2, BAND[i][0]), max(h2, BAND[i][1]))
+BAND = NB
+SPAN = [None] * len(ms); ENDLOG = defaultdict(int)
+for i, m in enumerate(ms):
+    e0, e1 = _band(m)[3]; SPAN[i] = [e0 - COVER, e1 + COVER]
+for (i, sd_, c, to, id_) in ENDS:
+    sg = 1 if sd_ else -1; far = lambda j: BAND[j][1] if sd_ else BAND[j][0]
+    if to == 'beam': v = far(id_); ENDLOG['to the girder casing\'s far face'] += 1
+    elif to == 'free': v = c; ENDLOG['butt splice'] += 1
+    else:
+        C_ = COLBOX.get(str(id_)); k = 0 if HZ[i] else 2
+        wall_ = C_ is None
+        if wall_: v = c + sg * 1.0; ENDLOG['to the wall'] += 1            # (a wall column: on to the wall, under the band)
+        elif PART[(i, sd_)] is not None: v = (C_[k] + C_[k + 1]) / 2 + sg * IN; ENDLOG['meets the member in line'] += 1
+        else:
+            cross = [j for (j, sj, cj, tj, idj) in ENDS if HZ[j] != HZ[i] and tj in ('col', 'beside') and idj == id_]
+            # (those that reach this strip's side: their own end stands within 1'-6" of it)
+            cross = [j for j in cross if (far(j) - c) * sg > -1e-6 and min(SPAN[j][0], SPAN[j][1]) - 1.5 < BAND[i][1] and max(SPAN[j]) + 1.5 > BAND[i][0]]
+            if cross: v = max((far(j) for j in cross), key=lambda q: q * sg); ENDLOG['a closed corner'] += 1
+            elif to == 'beside': v = C_[k + 1] if sd_ else C_[k]; ENDLOG['the column\'s far face'] += 1
+            else: v = C_[k] if sd_ else C_[k + 1]; ENDLOG['the column\'s face'] += 1
+    SPAN[i][sd_] = max(v, c) if sd_ else min(v, c)
+SPAN = [tuple(v) for v in SPAN]
+print('casing ends:', dict(ENDLOG), '; runs of members in line:', sum(len(g) > 1 for g in runs.values()))
 def steel_faces(m):
     """the steel's own extent across its line (a channel: back to toes)"""
     hz, ln, w, _ = _band(m); d, bf, tf, tw = dims(m)
@@ -151,38 +221,48 @@ THICK_AT = [(9.0, -8.5, 8, 'SCA-5: "8" #5@10 T&B" north of 2645')]
 # ---------------------------------------------------------------- openings: a point inside, and the edges the strings give (None: the
 # bay's own edge, the casing face of the beam it is drawn on).  The wall shafts framed by the 5332 headers are added below.
 def O(x, z, what, W=None, E=None, N=None, S=None): return dict(at=(x, z), what=what, W=W, E=E, N=N, S=S)
+# v2.6.1 (the user: "most of the slab openings are not perfectly consistent across each level"): every edge read again on SCA-3 / SCA-5 /
+# SCA-7 side by side.  An edge with a string takes it; beside a core column the edge stands 3" off its face (the sheets' "3"" at every box
+# column's shaft, 8-AB1-6 / 8-AB1-7); else the casing's face.  The same string gives the same edge on every level.
+def CF(cid, side):
+    r = COLBOX[cid]; return round(r[1] + 0.25, 4) if side == 'E' else round(r[0] - 0.25, 4)
+_N, _S = s_(146, 2), s_(61, 0)
 OPEN = [
-    # SCA-5, the north rows (z: "146'-2"", the casings' faces)
-    O(-63.0, -40.5, 'SCA-5: the shaft east of 501, to "164\'-8"", "146\'-2""', E=s_(164, 8), N=s_(146, 2)),
-    O(-42.6, -40.5, 'SCA-5: the shaft east of 502, to "144\'-1"", "146\'-2"" / "141\'-8 3/4"" (5 1/4": the casing)', E=s_(144, 1), N=s_(146, 2)),
-    O(-6.1, -40.5, 'SCA-5: the narrow shaft by 504, "110\'-4"", 1\'-3" wide (its east side measured)', W=s_(110, 4), E=-5.5, N=s_(146, 2)),
-    O(21.0, -40.5, 'SCA-5: the shaft west of 506, "84\'-10"" to 506, "146\'-2""', W=s_(84, 10), N=s_(146, 2)),
-    # SCA-5, the openings at col 508: the chain "1'-0" | 6 1/2" | 7" | 7" | 10" | 11"" from "37'-10 3/4""; z measured
-    O(61.7, -41.3, 'SCA-5: the openings at col 508 (the chain; z measured)', W=61.23, E=62.23, N=-42.0, S=-40.5),
-    O(61.7, -39.2, 'SCA-5: the openings at col 508 (the chain; z measured)', W=61.23, E=62.23, N=-39.9),
-    O(63.0, -40.3, 'SCA-5: the openings at col 508 (the chain; z measured)', W=62.77, E=63.35, N=-42.0),
-    O(64.3, -40.3, 'SCA-5: the openings at col 508 (the chain; z measured)', W=63.94, E=64.77, N=-42.0),
-    # SCA-5, the corners of the core (the A/C shafts)
-    O(-62.0, -32.0, 'SCA-5: the shaft by 601, "169\'-2"" to "162\'-9"", "141\'-1"" to 2617\'s casing', W=s_(169, 2), E=s_(162, 9), N=s_(141, 1), S=-25.584 - (5.005 + 2) / 12),
-    O(-62.0, -23.0, 'SCA-5: the shaft south of it, "169\'-2"" to "162\'-9"", from 7" past the one over it (2617\'s centre line: the "7"" and the beam drawn there) to "124\'-3""', W=s_(169, 2), E=s_(162, 9), N=-25.584, S=s_(124, 3)),
-    O(-62.0, 23.0, 'SCA-5: the shaft by 901 (the north pair\'s mirror: to 2719\'s centre line; its north side measured)', W=s_(169, 2), E=s_(162, 9), N=20.3, S=25.583),
-    O(-62.0, 31.0, 'SCA-5: the shaft south of it, "169\'-2"" to "162\'-9"", from 2719\'s casing, 7" past the one over it', W=s_(169, 2), E=s_(162, 9), N=25.583 + (5.0 + 2) / 12),
+    # SCA-5, the north row
+    O(-63.0, -40.5, 'SCA-5: the shaft east of 501, 3" off 501 to "164\'-8"", "146\'-2""', W=CF('501', 'E'), E=s_(164, 8), N=_N),
+    O(-42.6, -40.5, 'SCA-5: the shaft east of 502, 3" off 502 to "144\'-1"", "146\'-2"" / 5 1/4" off 2659 (its casing)', W=CF('502', 'E'), E=s_(144, 1), N=_N),
+    O(-6.1, -40.5, 'SCA-5: the narrow shaft by 504, from "110\'-4"" to 3" off 504, "146\'-2""', W=s_(110, 4), E=CF('504', 'W'), N=_N),
+    O(21.0, -40.5, 'SCA-5: the shaft west of 506, "84\'-10"" to 3" off 506, "146\'-2""', W=s_(84, 10), E=CF('506', 'W'), N=_N),
+    O(41.0, -40.5, 'SCA-5: the shaft west of 507, "65\'-7"" to 3" off 507, "146\'-2"" / 5 1/4" off 2662 (v2.6.1: it had been left out)', W=s_(65, 7), E=CF('507', 'W'), N=_N),
+    # SCA-5, the openings at col 508: the chain from 508's centre line "37'-10"": 11" | 3" | 10" | 7" | 7" | 6" | 1'-0" (SCA-7 writes it whole:
+    # "42'-6"", "41'-0""), "146'-2"" | 1'-10" | 8"
+    O(61.6, -41.6, 'SCA-5: the openings at col 508 (the chain, "146\'-2"", 1\'-10")', W=s_(42, 6), E=s_(41, 6), N=_N, S=_N + 22 * IN),
+    O(61.6, -39.5, 'SCA-5: the openings at col 508 (the chain, 8" past the one north of it)', W=s_(42, 6), E=s_(41, 6), N=_N + 30 * IN),
+    O(62.9, -40.3, 'SCA-5: the openings at col 508 (the chain, "41\'-0"", 7")', W=s_(41, 0), E=s_(40, 5), N=_N),
+    O(64.1, -40.3, 'SCA-5: the openings at col 508 (the chain, 10", 3" off 508)', W=s_(39, 10), E=s_(39, 0), N=_N),
+    # SCA-5, the corners of the core (the A/C shafts): "7"" each side of 2617 / 2719's centre lines between the two of a pair
+    O(-62.0, -32.0, 'SCA-5: the shaft by 601, "169\'-2"" to "162\'-9"", "141\'-1"" to 7" off 2617\'s centre line', W=s_(169, 2), E=s_(162, 9), N=s_(141, 1), S=-25.584 - 7 * IN),
+    O(-62.0, -23.0, 'SCA-5: the shaft south of it, "169\'-2"" to "162\'-9"", 7" off 2617\'s centre line to "124\'-3""', W=s_(169, 2), E=s_(162, 9), N=-25.584 + 7 * IN, S=s_(124, 3)),
+    O(-62.0, 23.0, 'SCA-5: the shaft by 901, "169\'-2"" to "162\'-9"", "82\'-11"" to 7" off 2719\'s centre line', W=s_(169, 2), E=s_(162, 9), N=s_(82, 11), S=25.583 - 7 * IN),
+    O(-62.0, 31.0, 'SCA-5: the shaft south of it, "169\'-2"" to "162\'-9"", 7" off 2719\'s centre line to "66\'-1""', W=s_(169, 2), E=s_(162, 9), N=25.583 + 7 * IN, S=s_(66, 1)),
     # SCA-5, the middle of the core
-    O(-19.0, -30.0, 'SCA-5: the shaft between 3937 and 3999 ("8-AB1-6"), "127\'-11"" to "107\'-3"", "141\'-3 1/2"" to "127\'-7 1/2""', W=s_(127, 11), E=s_(107, 3), N=s_(141, 3.5), S=s_(127, 7.5)),
-    O(8.5, -17.5, 'SCA-5: the opening east of 3937, "99\'-11"" to "90\'-6"", from "126\'-8 1/2""', W=s_(99, 11), E=s_(90, 6), N=s_(126, 8.5)),
-    O(15.4, -20.5, 'SCA-5: the narrow opening, "89\'-1"" to "87\'-4"", "126\'-8 1/2"" (the line of the opening beside it) to "121\'-4 1/2""', W=s_(89, 1), E=s_(87, 4), N=s_(126, 8.5), S=s_(121, 4.5)),
-    O(-8.0, 2.0, 'SCA-5: the elevator pit (the shaft, "Sim. to 8-AB3-8"), "116\'-9"" to "107\'-3"", from "107\'-0""', W=s_(116, 9), E=s_(107, 3), N=s_(107, 0)),
-    O(-19.0, 31.0, 'SCA-5: the shaft between 3937 and 3999 (south), "127\'-11"" to "107\'-3"", "79\'-1 1/2"" to "65\'-10 1/2""', W=s_(127, 11), E=s_(107, 3), N=s_(79, 1.5), S=s_(65, 10.5)),
-    O(19.0, 31.0, 'SCA-5: the shaft by 906, "89\'-10"" to 906\'s west face, from "79\'-6 1/2""', W=s_(89, 10), E=23.5, N=s_(79, 6.5)),
-    O(9.0, 36.0, 'SCA-5: the opening south of the (+4) bays, "99\'-11"", past the 4 1/2" strip (its north side measured, its south 2667\'s casing)', W=s_(99, 11), N=34.2, S=38.104 - (3.25 + 2) / 12),
-    O(-24.6, 22.3, 'SCA-5: the small opening by 903 (measured: no string reaches it)', W=-25.5, E=-23.8, N=21.4, S=23.0),
-    # SCA-5, the south rows ("61'-0"": the casings' faces)
-    O(-62.7, 40.5, 'SCA-5: the shaft east of 1001, to "164\'-8"", "61\'-0""', E=s_(164, 8), S=s_(61, 0)),
-    O(-42.8, 40.5, 'SCA-5: the shaft east of 1002, to "144\'-1"", "61\'-0""', E=s_(144, 1), S=s_(61, 0)),
-    O(6.2, 40.5, 'SCA-5: the narrow opening east of 1005, 1\'-0" wide to "96\'-10""', W=s_(96, 10) - 1.0, E=s_(96, 10), S=s_(61, 0)),
-    O(19.0, 40.5, 'SCA-5: the shaft under 3911, "89\'-7"" to 1006, "61\'-0""', W=s_(89, 7), S=s_(61, 0)),
-    O(42.3, 40.5, 'SCA-5: the shaft west of 1007, "63\'-1"" to 1007, "61\'-0""', W=s_(63, 1), S=s_(61, 0)),
-    O(62.7, 40.5, 'SCA-5: the shaft west of 1008, to 1008, "61\'-0"" (its west side measured)', W=60.9, S=s_(61, 0)),
+    O(-19.0, -30.0, 'SCA-5: the shaft between 603 and 604 ("8-AB1-6"), "127\'-11"" to "107\'-3"", "141\'-3 1/2"" to "127\'-7 1/2""', W=s_(127, 11), E=s_(107, 3), N=s_(141, 3.5), S=s_(127, 7.5)),
+    O(8.5, -17.5, 'SCA-5: the opening east of 2685, "99\'-11"" to "90\'-6"", "126\'-8 1/2"" to "116\'-3 1/2"" (3121\'s casing)', W=s_(99, 11), E=s_(90, 6), N=s_(126, 8.5)),
+    O(15.4, -20.5, 'SCA-5: the narrow opening, "89\'-1"" to "87\'-4"", "126\'-8 1/2"" to "121\'-4 1/2""', W=s_(89, 1), E=s_(87, 4), N=s_(126, 8.5), S=s_(121, 4.5)),
+    O(-8.0, 2.0, 'SCA-5: FE 50\'s hoistway ("Sim. to 8-AB3-8"), "116\'-9"" to "107\'-3"", "107\'-0"" to "97\'-1"", the 8" sill strip (-2") south of it', W=s_(116, 9), E=s_(107, 3), N=s_(107, 0), S=s_(97, 1)),
+    O(12.5, 4.0, 'SCA-5: the opening west of 805 (8-AB3-53), "92\'-2"" to "90\'-0"", "101\'-3 1/2"" to "97\'-1 1/2"" (v2.6.1: it had been left out)', W=s_(92, 2), E=s_(90, 0), N=s_(101, 3.5), S=s_(97, 1.5)),
+    O(-19.0, 31.0, 'SCA-5: the shaft between 903 and 904, "127\'-11"" to "107\'-3"", "79\'-1 1/2"" to "65\'-10 1/2""', W=s_(127, 11), E=s_(107, 3), N=s_(79, 1.5), S=s_(65, 10.5)),
+    O(19.0, 31.0, 'SCA-5: the shaft by 906, "89\'-2"" (2731\'s casing) to "79\'-3"" (2550\'s), "79\'-6 1/2"" to 2667\'s casing', W=s_(89, 10), E=s_(79, 3), N=s_(79, 6.5)),
+    O(9.0, 36.0, 'SCA-5: the opening south of the (+4) bays, "99\'-11"" to "89\'-10"", from "70\'-10 1/2"" to 2667\'s casing (5 1/4")', W=s_(99, 11), N=s_(70, 10.5), S=38.104 - 5.25 * IN),
+    O(-24.0, 22.3, 'SCA-5: the opening north of 903, "128\'-8"" to 2693\'s casing, from "82\'-0 1/2""', W=s_(128, 8), E=s_(126, 5), N=s_(82, 0.5)),
+    O(-21.85, 22.3, 'SCA-5: the 8" opening east of 2693\'s casing, from "82\'-0 1/2"" (v2.6.1: it had been left out)', W=s_(125, 9), E=s_(125, 1), N=s_(82, 0.5)),
+    # SCA-5, the south row
+    O(-62.7, 40.5, 'SCA-5: the shaft east of 1001, 3" off 1001 to "164\'-8"", "61\'-0""', W=CF('1001', 'E'), E=s_(164, 8), S=_S),
+    O(-42.8, 40.5, 'SCA-5: the shaft east of 1002, 3" off 1002 to "144\'-1"", "61\'-0""', W=CF('1002', 'E'), E=s_(144, 1), S=_S),
+    O(6.2, 40.5, 'SCA-5: the narrow opening east of 1005, 1\'-0" wide to "96\'-10"", "61\'-0""', W=s_(96, 10) - 1.0, E=s_(96, 10), S=_S),
+    O(19.0, 40.5, 'SCA-5: the shaft west of 1006, "89\'-7"" to 3" off 1006, "61\'-0""', W=s_(89, 7), E=CF('1006', 'W'), S=_S),
+    O(42.3, 40.5, 'SCA-5: the shaft west of 1007, "63\'-1"" to 3" off 1007, "61\'-0""', W=s_(63, 1), E=CF('1007', 'W'), S=_S),
+    O(62.7, 40.5, 'SCA-5: the shaft west of 1008, "42\'-6"" to 3" off 1008, "61\'-0""', W=s_(42, 6), E=CF('1008', 'W'), S=_S),
     # SCA-6, the floor
     O(-96.0, -85.0, 'SCA-6: the NW shaft between 5674 and 5675 ("G")'),
     O(-85.0, -85.0, 'SCA-6: the shaft between 5674 and 5675'),
@@ -198,7 +278,7 @@ OPEN = [
     O(68.7, 35.0, 'SCA-6: the shaft east of the core, to 5332 ("32\'-2"")'),
     O(85.0, -98.0, 'SCA-6: the north-east stair, "24\'-3"" to the 12WF line, to the band (B-B / D-D)', W=s_(24, 3)),
     O(93.3, -99.0, 'SCA-6: the shaft north of 5678'),
-    O(52.5, -92.5, 'SCA-6: the small opening ("2-#5"), to "50\'-5""; its other sides measured', W=51.6, E=s_(50, 5), N=-93.2, S=-91.6),
+    O(52.5, -92.5, 'SCA-6: the small opening, "52\'-5"" to "49\'-9"", "196\'-8"" to "195\'-3"" (SCA-8 the same)', W=s_(52, 5), E=s_(49, 9), N=s_(196, 8), S=s_(195, 3)),
     O(25.0, -96.3, 'SCA-6: the shaft between the two 5332 headers north of the corridor\'s passage (one box crossed over both)'),
 ]
 # the wall shafts: each 5332 header frames one between it and the band (D-D: the band's inner edge 1'-7" in from the line)
@@ -209,7 +289,7 @@ for m in ms:
     if hz: x, z = (ax_ + bx_) / 2, (az_ + np.sign(az_) * BANDE) / 2
     else: x, z = (ax_ + np.sign(ax_) * BANDE) / 2, (az_ + bz_) / 2
     if (abs(az_) if hz else abs(ax_)) < 94.5: continue      # (the 5332s at the shafts' rows, z +-80 / +-90, frame those shafts)
-    OPEN.append(O(round(x, 3), round(z, 3), f'SCA-6: the shaft along the wall behind 8B13 5332 ({"z" if hz else "x"} {az_ if hz else ax_:g}), to the band'))
+    OPEN.append(O(round(x, 3), round(z, 3), f'SCA-6: the shaft along the wall behind 8B13 5332 ({"z" if hz else "x"} {az_ if hz else ax_:g}), to the band', E=(s_(107, 3) if hz and -10 < x < 0 and z < 0 else None)))      # (SCA-6 "107'-3"": the shaft by the corridor stops at its west side)
 
 # the corridor's ramps and its "(+6")" floor (SCA-6, A-A-12); on the slab
 RAMPS = [dict(x0=s_(106, 5), x1=s_(100, 5), z_low=s_(181, 5), z_high=s_(193, 5), bot=TOP, rise=0.5,
@@ -234,14 +314,19 @@ for k, m in enumerate(ms):
 for o in OPEN:
     TX += [v for v in (o['W'], o['E']) if v is not None]; TZ += [v for v in (o['N'], o['S']) if v is not None]
 for zn in ZONES: TX += [zn[0], zn[1]]; TZ += [zn[2], zn[3]]
+TX += [s_(116, 9), s_(107, 3), CF('503', 'E'), s_(118, 3), CF('1003', 'E'), CF('1004', 'W')]; TZ += [s_(97, 1), s_(97, 1) + 8 * IN, _N, _S]
 for (x0, x1, z0, z1), _ in PADS: TX += [x0, x1]; TZ += [z0, z1]
-for m in ms:
-    if abs(m['top'] - TOP) < 1e-3:
-        hz, ln, w_, (e0, e1) = _band(m); bf = SH[m['shape']]['bf'] * IN
-        (TZ if hz else TX).extend([ln - bf / 2, ln + bf / 2]); (TX if hz else TZ).extend([e0, e1])
 # the clips' legs that stand up to the floor's top (101B / 102B "top" angles 4" over the beam): the concrete stops on their bottoms
 # round them, so their tops are the floor (v2.5.11: no two faces in one plane)
 FOOT = [(p['lo'][0], p['hi'][0], p['lo'][2], p['hi'][2], p['lo'][1]) for p in L['conn_parts'] if p['hi'][1] > TOP - 1e-4 and p['lo'][1] < TOP - 1e-4]
+def built(f_):
+    """the same leg where the build stands it (v2.6.1: eight ends at the wall's corners move 1 1/2" in with their beam, off a brace's plate)"""
+    for d in BANDQ['clips']:
+        b_ = (d['lo'][0], d['hi'][0], d['lo'][2], d['hi'][2])
+        if all(abs((b_[k + 1] - b_[k]) - (f_[k + 1] - f_[k])) < 1e-3 for k in (0, 2)) and 1e-3 < abs(b_[0] - f_[0]) + abs(b_[2] - f_[2]) < 3.1 * IN and d['hi'][1] > -28.001:
+            return (*b_, f_[4])
+    return f_
+FOOT = [built(f_) for f_ in FOOT]
 for f_ in FOOT: TX += [f_[0], f_[1]]; TZ += [f_[2], f_[3]]
 CH = [i for i in UNCASED if ms[i]['shape'] in ('8CH8.5', '10WF21')]
 for i in CH:
@@ -266,7 +351,7 @@ mem = np.full((NZ, NX), -1, np.int32)
 colm = np.zeros((NZ, NX), bool)
 for r_ in list(COLBOX.values()) + [w_[:4] for w_ in WALLFP if w_[4].startswith('col:')]:
     colm[max(iz(r_[2]), 0):max(iz(r_[3]), 0), max(ix(r_[0]), 0):max(ix(r_[1]), 0)] = True
-order = sorted(range(len(ms)), key=lambda i: -dims(ms[i])[0])
+order = sorted(range(len(ms)), key=lambda i: (casing(ms[i])[1], i))          # the lowest soffit first: where two casings cross, the deeper shows
 for i in order:
     m = ms[i]; hz = _band(m)[0]
     if hz: x0, x1, z0, z1 = SPAN[i][0], SPAN[i][1], BAND[i][0], BAND[i][1]
@@ -274,6 +359,21 @@ for i in order:
     sl = (slice(iz(z0), iz(z1)), slice(ix(x0), ix(x1)))
     free = (mem[sl] < 0) & ~colm[sl]
     mem[sl][free] = i
+# a slot of 4" or less between a casing running past a column and the column's face is filled (it could not be formed)
+for (x0, x1, z0, z1) in COLBOX.values():
+    i0, i1, j0, j1 = ix(x0), ix(x1), iz(z0), iz(z1); gw = 4 * IN
+    for ax_, at_, dr in ((0, i0 - 1, -1), (0, i1, 1), (1, j0 - 1, -1), (1, j1, 1)):
+        for t_ in (range(j0, j1) if ax_ == 0 else range(i0, i1)):
+            q_, cells = at_, []
+            while 0 <= q_ < (NX if ax_ == 0 else NZ):
+                cen = CX[q_] if ax_ == 0 else CZ[q_]; face = (x0 if dr < 0 else x1) if ax_ == 0 else (z0 if dr < 0 else z1)
+                c_ = (t_, q_) if ax_ == 0 else (q_, t_)
+                if abs(cen - face) > gw or colm[c_]: break
+                if mem[c_] >= 0:
+                    if HZ[mem[c_]] == bool(ax_):
+                        for c2 in cells: mem[c2] = mem[c_]
+                    break
+                cells.append(c_); q_ += dr
 def sq(e):
     a = np.zeros((NZ, NX), bool); a[iz(-e):iz(e), ix(-e):ix(e)] = True; return a
 inside, inside_b = sq(FACE_IN), sq(BANDE)
@@ -333,17 +433,17 @@ for o in OPEN:
     openlog.append(dict(what=o['what'] + (' (' + '; '.join(snapped) + ')' if snapped else ''), x0=round(fx(xs.min()), 4), x1=round(fx(xs.max() + 1), 4),
                         z0=round(fz(ys.min()), 4), z1=round(fz(ys.max() + 1), 4), bay=[round(v, 3) for v in (bx0, bx1, bz0, bz1)],
                         strings={s: o[s] for s in 'WENS' if o[s] is not None}))
-# the two pipe shafts (their framing uncased): the steam shaft at 503 between the channels' backs, "118'-3""; the shaft by 1003 / 1004
-def chan_ext(sel):
-    f = [steel_faces(ms[i]) for i in UNCASED if sel(ms[i])]
-    return min(a for a, b in f), max(b for a, b in f)
-zc0, zc1 = chan_ext(lambda m: m['shape'] == '8CH8.5' and abs(m['a'][1] - m['b'][1]) < 0.01)
-zp0, zp1 = chan_ext(lambda m: m['shape'] == '10WF21')
-for (x0, x1, z0, z1, what) in [(-23.75, s_(118, 3), zc0, zc1, 'SCA-5: the steam shaft at 503 (pipe supports, 20-AB-13), 503\'s face to "118\'-3"", between the channels\' backs'),
-                                (-23.75, -5.5, zp0, zp1, 'SCA-5: the pipe shaft between 1003 and 1004, its 8I23.0 / 10WF21 framing inside it, 1003\'s face to 1004 (measured)')]:
+# the two pipe shafts: the sheet's whole crossed box, their framing (uncased) inside it (v2.6.1: they had stopped at the channels' backs)
+def casing_edge(no, side, x):
+    """the casing face of member `no` nearest x, on its north (-) or south (+) side"""
+    c = [i for i, m in enumerate(ms) if m['no'] == no and HZ[i] and min(m['a'][0], m['b'][0]) - 1 < x < max(m['a'][0], m['b'][0]) + 1]
+    return BAND[c[0]][0 if side < 0 else 1]
+for (x0, x1, z0, z1, what) in [(CF('503', 'E'), s_(118, 3), _N, casing_edge(2660, -1, -19.0), 'SCA-5: the steam shaft at 503 (pipe supports, 20-AB-13), 3" off 503 to "118\'-3"", "146\'-2"" to 4 3/4" off 2660\'s centre line; 20-A-1\'s channels in it'),
+                                (CF('1003', 'E'), CF('1004', 'W'), casing_edge(2666, 1, -15.0), _S, 'SCA-5: the pipe shaft between 1003 and 1004, 3" off each, from 2666\'s casing to "61\'-0"", its 8I23.0 / 10WF21 framing inside it')]:
     mk = np.zeros((NZ, NX), bool); mk[iz(z0):iz(z1), ix(x0):ix(x1)] = True; mk &= ~colm & inside_b
     OPENM |= mk
     openlog.append(dict(what=what, x0=round(x0, 4), x1=round(x1, 4), z0=round(z0, 4), z1=round(z1, 4), bay=None, strings={}))
+SILL = (s_(116, 9), s_(107, 3), s_(97, 1), s_(97, 1) + 8 * IN)      # FE 50's sill strip, 8" wide, its top 2" down ("(-2)")
 
 # ---------------------------------------------------------------- thickness (inches) per cell
 T = np.where(core_cell, T_CORE, T_FLOOR)
@@ -353,7 +453,7 @@ for n, (x0, x1, z0, z1, t, what) in enumerate(ZONES):
     mk &= core_cell if what.startswith('SCA-5') else ~core_cell          # (each sheet its own part: SCA-5 the core, SCA-6 the floor)
     T = np.where(mk, t, T); ZSRC[mk] = n
 # the core's bays framed by a (+4) member: 8" (8-AB3-8); the bays THICK_AT names
-PLUS4 = {i for i, m in enumerate(ms) if abs(m['top'] - TOP) < 1e-3}
+PLUS4 = {i for i, m in enumerate(ms) if abs(m['top'] - TOP - 4 * IN) < 1e-3}; assert len(PLUS4) == 20
 bayT = {}
 for k in range(1, nb + 1):
     s = OBJ[k - 1]
@@ -368,6 +468,26 @@ for (x, z, t, what) in THICK_AT:
     k = bay_at(x, z)
     if k: bayT[k] = (float(t), what)
 for k, (t, _) in bayT.items(): T[lab == k] = np.maximum(T[lab == k], t)
+# v2.6.1: where a thickness line falls just off a casing's face (the sheet draws the two as one line), the sliver between them, under 14"
+# wide, takes the rest of its bay's thickness: the step stands at the casing, as drawn
+nsl = 0
+for k in range(1, nb + 1):
+    s = OBJ[k - 1]
+    if s is None: continue
+    m_ = lab[s] == k; Tk = T[s]; vals = sorted(set(Tk[m_].tolist()))
+    if len(vals) < 2: continue
+    step_ = CXX[0, 1] - CXX[0, 0]; w_ = int(14 * IN / step_) | 1
+    keep = np.zeros(m_.shape, bool); thin = np.zeros(m_.shape, bool)
+    for t in vals:
+        r_ = np.pad(m_ & (Tk == t), w_)
+        cl_, n_ = ndimage.label(r_); e_ = ndimage.minimum_filter(r_.astype(np.uint8), size=w_)
+        big = set(np.unique(cl_[e_ > 0]).tolist()) - {0}
+        g_ = np.isin(cl_, list(big))[w_:-w_, w_:-w_]
+        keep |= g_; thin |= (m_ & (Tk == t)) & ~g_
+    if thin.any() and keep.any():
+        ii = ndimage.distance_transform_edt(~keep, return_distances=False, return_indices=True)
+        Tk[thin] = Tk[ii[0][thin], ii[1][thin]]; nsl += 1
+print('bays with a thickness sliver taken in:', nsl)
 # the strips (casings) under the slab: the thicker of the bays either side (the slab runs over the beam at the thicker bay's depth)
 bayc = (lab > 0) & ~OPENM
 Tb = np.where(bayc, T, 0.0)
@@ -392,15 +512,9 @@ def rects(mask):
     return out
 # the slab: every cell inside the band's edge but the columns and openings
 slabm = inside_b & ~colm & ~OPENM
-# v2.5.11: over a (+4) member's top flange the concrete stops on the flange's underside (the flange's top is the floor's: 8-AB3-8),
-# so the slab and the flange never share the top face (the user's view down the pit: the flange flickering through the slab's top)
+# v2.6.1: the (+4) members stand 4" over the slab (El 274'-4": the user; 8-AB3-8.1 A-A / B-B), their webs through it: the slab whole round them
 TOPC = np.full((NZ, NX), TOP)
-for i in PLUS4:
-    m = ms[i]; hz, ln, w_, (e0, e1) = _band(m); d, bf, tf, tw = dims(m)
-    mk = np.zeros((NZ, NX), bool)
-    if hz: mk[iz(ln - bf / 2):iz(ln + bf / 2), ix(e0):ix(e1)] = True
-    else: mk[iz(e0):iz(e1), ix(ln - bf / 2):ix(ln + bf / 2)] = True
-    TOPC = np.where(mk, np.minimum(TOPC, TOP - tf), TOPC)
+TOPC[iz(SILL[2]):iz(SILL[3]), ix(SILL[0]):ix(SILL[1])] = TOP - 2 * IN
 for (x0, x1, z0, z1, b0) in FOOT:
     mk = np.zeros((NZ, NX), bool); mk[iz(z0):iz(z1), ix(x0):ix(x1)] = True
     TOPC = np.where(mk, np.minimum(TOPC, round(b0, 5)), TOPC)
@@ -463,6 +577,7 @@ E = q(OUTE)
 region = [(-E, E, -E, E, 1), (-CC, CC, BANDE, E, 2), (-BANDE, BANDE, -BANDE, BANDE, 0)]
 FB = [f_ for f_ in FOOT if max(abs((f_[0] + f_[1]) / 2), abs((f_[2] + f_[3]) / 2)) > BANDE]
 for k, f_ in enumerate(FB): region.append((f_[0], f_[1], f_[2], f_[3], 10 + 2 * k + (1 if (f_[2] + f_[3]) / 2 > BANDE and abs((f_[0] + f_[1]) / 2) < CC else 0)))
+BANDQ['wall'] = [d for d in BANDQ['wall'] if d['tag'].startswith('col:')]      # v2.6.1 (the user: no openings round the diagonal bracing: "match b4"): the braces cast in
 WB = blockers('wall') + blockers('cols')
 boxes = []
 for x0, x1, z0, z1, v in rects_v(region, [b[:4] for b in WB]):
@@ -470,7 +585,7 @@ for x0, x1, z0, z1, v in rects_v(region, [b[:4] for b in WB]):
     tp = round(FB[(v - 10) // 2][4], 5) if v >= 10 else TOP
     boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=round(TOP - t * IN, 4), top=tp, tag='band', mat='slab',
                       src='SCA-6 "G" "18" thick", "End of 40" x 18" conc. section" (8-AB4-11 G-G): the band along the south wall, 18", from 1\'-7" inside the reference line to 1\'-9" outside it, corner column to corner column' if v == 2 else
-                      '8-AB4-11.1 - 11.3 (B-B, C-C, D-D, G-G at El 274): the band over the wall, 11", from 1\'-7" inside the exterior column reference line to 1\'-9" outside it, square round the corners (as B4), cut round the columns and the braces\' plates'))
+                      '8-AB4-11.1 - 11.3 (B-B, C-C, D-D, G-G at El 274): the band over the wall, 11", from 1\'-7" inside the exterior column reference line to 1\'-9" outside it, square round the corners (as B4), cast round the columns and the braces'))
 # the corridor's "(+6")" floors, on the slab (cut at the openings beside them)
 padm = np.zeros((NZ, NX), bool)
 for (x0, x1, z0, z1), what in PADS:

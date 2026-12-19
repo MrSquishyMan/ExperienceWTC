@@ -141,12 +141,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    `docs/history/handoff_v2.4.md`).  Since then (v2.5.2 / v2.5.3): B5's column wraps, block walls, the channels' casings and the concrete
    in the columns' lips taken out (RULES 122).
 3. **v2.5 — B3 (SA-5 rev 5): steel, connections and concrete built (v2.5.1 – v2.5.11); the review begun (v2.5.12).**
-   **First in v2.6, the rest of the B3 review** (the user, v2.5.11: "put eyes on each and every single beam, connection, and concrete
-   section independently"; `docs/readings/b3_review_v2.5.md`): steel done (v2.5.12); **connections next**: every joint rendered with
-   `tools/plans/joint_render.py` and laid beside its Book 6 detail (plan, sections and table, RULES 119), each end touching its support,
-   every bolt gripping steel (`bolt_grip.ts`); **then the concrete**: every bay's thickness, every opening's edges on their strings (over
-   SCA-5 / SCA-6 crops), every casing, the band, ramps and pads, from above and below, and `zfight_scan.ts`.  Then B4's (+6") rooms
-   (needs SCA-4 / A-A-10 attached again), then B2.
+   **The rest of the B3 review: done in v2.6.1** (`docs/readings/b3_review_v2.5.md` §v2.6.1), with B4's shafts and its (+6") floor.
+   **B2 now, in this order (the user, v2.6): steel -> connections -> concrete**, each checked before the next; sources and first
+   readings in `docs/readings/b2_sources.md`.  **The user's answers (v2.6.0):** (+4) = 4" above the finished floor; 8B13 at 1003 is
+   "110", top at (-6); the 6" pipe post stops where it was built (S-2), but build B2's steel that is called for and shown (SCA-7: 20-A-1's channels
+   at 503, 20-A-2's beams at 1003); SCA-8 is later than SA-6: 2602 (-3'-4") at 1001 stays; the nine elevator pits' concrete built
+   with the structure (no block walls).
    The order as the user set it (2026-12-16, "order looks good"): v2.5.1 steel from the strings and Book 5,
    20-A-1 and 20-A-2 (**done**) -> **connections v2.5.4 / v2.5.6 – v2.5.8 (every end); studs: none (Book 5); concrete v2.5.9 (done)** -> v2.5.2 the user's review fixes (**first: B5's column wraps and block walls out, done**; B3's steel review pending) -> v2.5.3 every connection from Book 6 (index WTCI-20 pp9 – 12) and
    20-AB-16 Det. A / B -> v2.5.4 concrete (SCA-5's 5" core, SCA-6's 4 1/2" floor and its 8" / 12" / 18" / 11" bays, Book 8 8-AB4-11.1 –
@@ -154,7 +154,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    A-A-10), the curbs / sills SCA-6 sends to A-A-12) -> v2.5.5 studs (Book 5: none on SA-5's members so far), checks, handoff.
    **The user's answers (2026-12-16):** (1) members with no detail by the pipe shafts: best guess, read whichever copy is clearer;
    (2) a channel's flat side goes against what it is mounted to, trust the Manual; (3) "(+4)" = top of steel at El 274 (the typical
-   -4" plus 4"); (4) 20-A-1 / Y-Y: other pipe shafts, do what we can; (5) **no concrete wraps the columns**: CMU on all columns
+   -4" plus 4": **corrected by the user in v2.6: 4" above the floor, El 274'-4"**); (4) 20-A-1 / Y-Y: other pipe shafts, do what we can; (5) **no concrete wraps the columns**: CMU on all columns
    (architecture); the plenums' insides are parged (with the architecture); (6) the subgrade members drawn for reference (Book 8
    8-AB4-11.6 / 11.7, Tower B, SCB-144, 1308 / 1407): ignored.  Defaults accepted: the core elevator pits' slabs now, their CMU walls with
    the architecture; curbs / sills SCA-6 sends to A-A-12 built as structure.
@@ -185,14 +185,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 - **B4 concrete:** settled in v2.3.3 (the band square round the corners; the elevator lobby beyond the wall is subgrade, not the Tower A
   contract: skipped).
 - **B3 concrete (answered v2.5.10):** the south band as drawn; B4's south face stops on the plates east of half way between 345 and 342
-  (the refrigeration plant, M-R-3); the (+6") rooms built at B3; the SE bays 8".  **Open:** B4's (+6") rooms ("same for b4"): SCA-4 /
-  A-A-10 are not in this workspace (v2.2's refs/v22 gone): attach them to place the rooms; the shafts by 601 / 901 to 2617 / 2719's
-  centre line as drawn (not yet confirmed).
+  (the refrigeration plant, M-R-3); the (+6") rooms built at B3; the SE bays 8".  B4's (+6") floor built in v2.6.1 (A-A-10); the 601 / 901 shafts stop 7" each side of 2617 / 2719's centre lines (SCA-5's chain "7" | 7"").
 - **B3 connections (v2.5.8, answered):** 310A / 436A built after the user's reading (the 900 row: 2721 / 2707 / 2722 on one line,
   `docs/readings/b3_framing.md` §v2.5.8).  Still assumed: 2661 / 2667 (220A, too wide to pass beside 505 / 1005) built with 220's plates
   on the face; the two splices' places (8" past the north-south lines).  The other assumptions of v2.5.6 / v2.5.7 are listed in
   `docs/readings/b3_framing.md` §v2.5.6 / §v2.5.7.
-- **B3 review (v2.5.12):** 2693 on its string "126'-11"" or the "124'-11"" witness about 1'-1" away (built on the string).
+- **B3 review:** 2693 settled in v2.6.1 on "126'-1"" (SCA-5's two openings stand each side of its 8" casing; SA-6 has the same string).
+  The deeper connection seats hang below the casings at columns and are left bare (no sheet cases them).
 - **B3 (v2.5.1, for the user's review):** 2629's number (not written); "118'-4""'s number (read "3084", no such row: built 2690); 2609 on
   "81'-7 1/2"" (no string); three pit members placed by symmetry and 2690's two unlabelled lines; Y-Y's 3" leg up; 3121's back north;
   5343's cover plate centred (no A).  `docs/readings/b3_framing.md` §Assumed.
@@ -216,6 +215,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`.
+
+- **v2.6.1 (2026-12-18): B3 finished, B4's shafts** (the user: "FE50 opening on b4 isn't fully open yet"; "on b3 you made openings that
+  weren't there for the diagonal bracing"; "most of the slab openings are not perfectly consistent across each level, and all beam
+  encasements need cleaning up"; "yes 4" a.f.f.").  (1) The twenty (+4) members raised 4" (El 274'-4"), their ends rebuilt as 472A - 472E
+  (the top flange cut back, its 1/2" plate under the girder's flange) and 472F (type 445's right end).  (2) B3's casings laid out again:
+  runs of members share faces and soffits, ends on the girder casing's far face, a partner, a closed corner or the column (RULES 127);
+  thickness slivers beside casings taken into their bay.  (3) The band cut round the columns only; the braces cast in.  (4) Every core
+  shaft read again on SCA-3 / SCA-5 / SCA-7 side by side and one string used on B4 and B3 (RULES 128): FE 50 whole from "116'-9"" to
+  "107'-3"" on both, with its 8" sill at (-2"); three shafts B3 had left out (507, 805, the 8" one at 903).  (5) The header by the corridor on
+  "202'-3"" (was misread 200'-3"), 2693 on "126'-1"".  (6) B4's (+6") floor widened to A-A-10's room.  (7) The connection review: all 654
+  scheduled ends touch what they hold and what holds them (`tools/plans/end_check.py`; 364 / 445 ends by plates on the neighbouring
+  piece), all 3,647 bolts grip (`bolt_grip.ts` now takes b3: until now it silently read B5's data for b3), each of the 70 details rendered
+  and looked at.  Checks: steel_check 0 / 0; no steel face shares B3's or B4's floor plane; offline QA 19 / 19.  New: `view.c` / `view.py`.
 
 - **v2.5.13 (2026-12-18): the conversation's handoff** (the user: "is the hand off and everything written").  `CHANGES.md` v2.5 written;
   `RULES.md` 123 – 126 (Book 6's details are the connection's picture; a drawn offset judged by its strings and neighbours; no steel face
