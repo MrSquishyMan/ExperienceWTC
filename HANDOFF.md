@@ -227,7 +227,7 @@ Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 �
 - **v2.6.4 (2026-12-19): B2's connections** (the user: "keep'er goin buddy"; "don't forget to slightly shrink the small rectangular shaft on b5 next to the stair").
   Every end from Book 6 (`tools/plans/conn_b2.py`, a hook of `connections.py`), V-V, Y-Y, type 469.  Found on the way and put right on B5 / B4 / B3: 283I's angle 7/8", 370's seat at
   the column's other end, 5 1/2" top clips without bolts on wide flanges (296 bolts on B3), 16B26's depth.  The small shaft by 805 on one set of strings on B5 / B4 / B3 (2'-2" x 4'-4").
-  `steel_check.ts` by plan cells (its sweep had grown to minutes; RX=':b[2345]:' covers all four levels); Offline QA 19 / 19; 0 overlaps, 0 floating, 14,633 bolts 0 flagged (B5 - B2); browser QA not run.  `bolt_grip.ts` takes b2; `end_check.py` skips splices.  Regenerate with
+  `steel_check.ts` by plan cells (its sweep had grown to minutes; RX=':b[2345]:' covers all four levels); Offline QA 19 / 19; 0 overlaps, 0 floating, 14,535 bolts 0 flagged (B5 - B2); browser QA not run.  `bolt_grip.ts` takes b2; `end_check.py` skips splices.  Regenerate with
   `b5_framing.py` / `b4_framing.py` <TowerA_Structural_Modernized.pdf>, `b3_framing.py`, `b2_framing.py`.
 
 - **v2.6.3 (2026-12-19): B2's steel** (SA-6 rev 5; the user: "go").  322 members, 158 numbers, each on its string with Book 5's shape; the nine pits'
