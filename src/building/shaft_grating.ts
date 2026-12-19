@@ -1,4 +1,4 @@
-// The 16 / 17 elevator shaft's grating floor at B3, El 274'-0" (v2.6.6; its level and the stair's 60 deg the user's, v2.6.7): its support beams, the bar
+// The 16 / 17 elevator shaft's grating floor at B3, El 274'-0" (v2.6.6; its level and the stair's 70 deg the note's and the user's, v2.6.8): its support beams, the bar
 // grating, the iron stair down to the pit and the guard rail round the stair's opening.  data/tower_a/shaft_16_17.json holds the layout and what of
 // it is read, scaled or ASSUMED.
 //   grating  1 1/4" x 3/16" bearing bars at 1 3/16", east - west, cross rods every 4", 3/16" bands at every cut end; a joint over box beam 91; cut 1/2"
@@ -79,9 +79,9 @@ export function buildShaftGrating(w: World): { notes: string[] } {
   const K = D.stair, s0 = shapeFt(D.beams[0].shape), face = O.x0, tip = D.beams[0].x + s0.bf / 2;
   box(tip, face, bt - s0.d, bt, R.z0 + 0.3 * IN, K.z1 + 2 * IN, 'steel_primer', S('header plate 3/8" x 8" welded to the west beam\'s flange tips for the stair\'s clip angles (ASSUMED)'), 'str:pit16:header');
   const run = (top - K.bot) / Math.tan(K.angle * Math.PI / 180) + K.set * IN;
-  buildIronStair(w, { name: `"2'-0" wide 60° iron stair up to grating", from El 264'-0"`, x0: face, x1: face + run, z0: K.z0, z1: K.z1, axis: 'x', up: -1, bot: K.bot, top }, 'pit16',
+  buildIronStair(w, { name: `"2'-0" wide 70° iron stair up to grating", from El 264'-0"`, x0: face, x1: face + run, z0: K.z0, z1: K.z1, axis: 'x', up: -1, bot: K.bot, top }, 'pit16',
     { mat: 'black_paint', sheet: 'A-A-11 / A-A-13', make: 'ASSUMED make, as B5\'s stairs; painted black, the user, v2.6.6', nR: K.nR, set: K.set * IN, tread: K.tread * IN, topGrip: face - tip });
   w.climbs.push({ x0: face - 1.2, x1: face + run + 1.2, z0: K.z0 + 0.2, z1: K.z1 - 0.2, axis: 0, a: [face + run, yOf(K.bot)], b: [face + K.set * IN, yOf(top)], tags: ['arch:pit16:', 'str:pit16:'], by: w.solids[w.solids.length - 1] });
   buildGuard(w, { pts: D.guard.pts as [number, number][], base: top, h: D.guard.h, mat: 'black_paint', src: S(`"3'-0" high guard rail" round the stair's opening (ASSUMED make; painted black, the user, v2.6.6)`) }, `${TAG}:guard`, false);
-  return { notes: [`16 / 17 shaft: the grating floor at El 274'-0" (${D.beams.length} beams, ${bars} bearing bars), the 60° iron stair and the guard rail (${w.solids.length - n0} solids)`] };
+  return { notes: [`16 / 17 shaft: the grating floor at El 274'-0" (${D.beams.length} beams, ${bars} bearing bars), the 70° iron stair and the guard rail (${w.solids.length - n0} solids)`] };
 }

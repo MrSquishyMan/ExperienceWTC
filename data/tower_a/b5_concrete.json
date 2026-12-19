@@ -1193,6 +1193,14 @@
 "top": 251.0,
 "t": 0.375,
 "part": true
+},
+{
+"x0": 66.083,
+"z0": 17.083,
+"x1": 66.583,
+"z1": 17.4284,
+"top": 254.5,
+"t": 0.1666
 }
 ],
 "casings": [
@@ -6200,37 +6208,584 @@
 ],
 "stairs": [
 {
-"name": "west strip by 445 / 442: iron stair up to the main floor over the 194'-8\" line",
-"x0": -95.0,
+"name": "\"3'-0\" wide 60 deg iron stair\" by 445 / 442, from the west strip's roof up to the main roof over the 194'-8\" line",
+"x0": -95.34988494847109,
 "x1": -91.75036666666666,
 "z0": -19.4,
 "z1": -16.4,
 "axis": "x",
 "up": 1,
 "bot": 249.5,
-"top": 255.5
+"top": 255.5,
+"nR": 7,
+"set": 0.13541666666666666,
+"tread": 0.5833333333333333,
+"angle": 60,
+"mat": "steel"
 },
 {
-"name": "SE plenum roof by 908: iron stair from the +8'-6\" roof up to the +12'-6\" roof over the 908 line",
+"name": "\"3'-0\" wide 60 deg iron stair\" by 908, from the +8'-6\" roof up to the +12'-6\" roof over the 908 line",
 "x0": 66.591,
-"x1": 69.4,
+"x1": 69.03581774342517,
 "z0": 28.4,
 "z1": 31.4,
 "axis": "x",
 "up": -1,
 "bot": 250.5,
-"top": 254.5
+"top": 254.5,
+"nR": 5,
+"set": 0.13541666666666666,
+"tread": 0.5833333333333333,
+"angle": 60,
+"mat": "steel"
 },
 {
-"name": "NE plenum roof by 608: iron stair from the +10'-6\" roof up to the +12'-6\" roof over the 608 line (rising west, square to the wall: the user, v2.2.14 review)",
+"name": "3'-0\" wide iron stair by 608, from the +10'-6\" roof up to the +12'-6\" roof over the 608 line (40 deg: the user, v2.6.8)",
 "x0": 66.591,
-"x1": 69.091,
+"x1": 68.97450718518841,
 "z0": -31.45,
 "z1": -28.45,
 "axis": "x",
 "up": -1,
 "bot": 252.5,
-"top": 254.5
+"top": 254.5,
+"nR": 3,
+"angle": 40,
+"mat": "steel"
+}
+],
+"guards": [
+{
+"pts": [
+[
+-64.75,
+-42.792
+],
+[
+-46.6667,
+-42.792
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+-44.6667,
+-42.792
+],
+[
+-25.6668,
+-42.792
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+-23.6668,
+-42.792
+],
+[
+-5.5835,
+-42.792
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+-3.5837,
+-42.792
+],
+[
+-1.45,
+-42.792
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+1.45,
+-42.792
+],
+[
+3.5832,
+-42.792
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+5.25,
+-42.792
+],
+[
+23.7499,
+-42.792
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+25.75,
+-42.792
+],
+[
+44.6665,
+-42.792
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)",
+"drops": [
+{
+"x0": 39.4997,
+"x1": 46,
+"z0": -44,
+"z1": -42,
+"base": 255.3334
+}
+]
+},
+{
+"pts": [
+[
+-64.75,
+42.7914
+],
+[
+-46.6667,
+42.7914
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+-44.6667,
+42.7914
+],
+[
+-25.7502,
+42.7914
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+-23.75,
+42.7914
+],
+[
+-5.25,
+42.7914
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+-3.5837,
+42.7914
+],
+[
+3.5832,
+42.7914
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+5.5832,
+42.7914
+],
+[
+23.6666,
+42.7914
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+25.6663,
+42.7914
+],
+[
+44.6665,
+42.7914
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)",
+"drops": [
+{
+"x0": 39.4997,
+"x1": 46,
+"z0": 42,
+"z1": 44,
+"base": 255.3334
+}
+]
+},
+{
+"pts": [
+[
+-91.4171,
+-16.1
+],
+[
+-91.4171,
+19.9
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+39.1664,
+-16.9167
+],
+[
+39.1664,
+-6.5837
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+39.1664,
+-3.5837
+],
+[
+39.1664,
+4.0416
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+39.1664,
+7.0414
+],
+[
+39.1664,
+17.4163
+]
+],
+"base": 255.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+46.6665,
+-42.7087
+],
+[
+64.7499,
+-42.7087
+]
+],
+"base": 254.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+46.6665,
+42.7087
+],
+[
+64.7499,
+42.7087
+]
+],
+"base": 254.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+39.8,
+-16.917
+],
+[
+66.7497,
+-16.917
+],
+[
+66.7497,
+-24.0
+]
+],
+"base": 254.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+66.2497,
+-38.125
+],
+[
+66.2497,
+-31.75
+]
+],
+"base": 254.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+39.8,
+17.4163
+],
+[
+66.2497,
+17.4163
+],
+[
+66.2497,
+23.8334
+]
+],
+"base": 254.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+66.2497,
+31.7
+],
+[
+66.2497,
+38.125
+]
+],
+"base": 254.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+66.9166,
+-42.8754
+],
+[
+89.0835,
+-42.8754
+],
+[
+89.0835,
+-27.167
+],
+[
+66.9166,
+-27.167
+]
+],
+"base": 252.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+66.9166,
+27.208
+],
+[
+80.833,
+27.208
+],
+[
+80.833,
+28.55
+]
+],
+"base": 250.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+80.833,
+31.45
+],
+[
+80.833,
+39.1564
+]
+],
+"base": 250.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+79.1427,
+40.1667
+],
+[
+66.9166,
+40.1667
+]
+],
+"base": 250.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+-90.917,
+-89.9
+],
+[
+-90.917,
+-43.1667
+]
+],
+"base": 250.8334,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+},
+{
+"pts": [
+[
+-102.2,
+40.1667
+],
+[
+-91.8,
+40.1667
+]
+],
+"base": 249.5,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+}
+],
+"ladders": [
+{
+"name": "from the main roof between 504 and 505",
+"axis": "z",
+"out": -1,
+"face": -43.1253,
+"at": 0.0,
+"bot": 242.0,
+"top": 255.5,
+"inset": 0.3333,
+"bracket": [
+254.05
+],
+"src": "A-A-9 \"iron gooseneck ladder down to El (242'-0\")\""
+},
+{
+"name": "from the +8'-6\" roof by 1009",
+"axis": "x",
+"out": 1,
+"face": 81.1663,
+"at": 30.0,
+"bot": 242.0,
+"top": 250.5,
+"inset": 0.3333,
+"bracket": [
+249.75
+],
+"src": "A-A-9 \"iron gooseneck ladder down to El (242'-0\")\""
 }
 ],
 "steps": [],

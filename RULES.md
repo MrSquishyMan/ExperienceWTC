@@ -4,12 +4,12 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 136 are the
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 137 are the
   latest.  110 – 120 from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round
   what passes, edges as close as the sheets allow, every view of a sheet read before it is reported.  121 – 126 from B5 and B3: what is
   welded to a face stands on it, no concrete round the columns and no walls, a Book 6 detail is the connection's picture, an offset
   judged by its strings and neighbours, no steel face in a concrete face, every part of every member there.  127 – 129: casings run whole, the same
-  shaft on every level, (+4) over the floor.  130 – 136: every scheduled bolt, every view of a detail,
+  shaft on every level, (+4) over the floor.  130 – 137: every scheduled bolt, every view of a detail,
   beams in open elevator shafts bare, the arch. plan decides a wall, a walkable way is walked, a smudged string judged by its neighbours,
   a finished level checked whole).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
@@ -373,7 +373,7 @@ Tags:
     the slab and its edge casing are filled out in front of the column to the straight edge (it was cast on the wall below), never
     notched round it.
 108. **Stairs are built as fabricated** (v2.2.15, the user's reference photo): stringers, grating treads with nosings, handrails both
-    sides, the clips, bolts and anchors that hold them; iron stairs painted safety yellow; a stair climbs square to the face it rises to.
+    sides, the clips, bolts and anchors that hold them; B5's iron stairs unpainted (the user, v2.6.8); a stair climbs square to the face it rises to.
 109. **A type-700 beam's plan elevation is its plate's top** (v2.2.17, Book 5 5-AB2-24): PL 1 rides the top flange and its top is the
     "top of beam" on the framing plan, so the beam itself stands the plate's thickness lower; a beam framing into a type-700 girder is
     coped across the girder's plate as well as its flanges, and the plate stops short of what its own width meets (a girder's plate,
@@ -415,7 +415,8 @@ Tags:
     together at 200 dpi (which beam each section cuts, which way it looks) before telling the user what the sheet says; v2.3.1 reported
     715's framing backwards from the plan alone.
 120. **Structure now, architecture later** (the user, v2.3): walls, doors, ceilings and lights wait for the architecture; railings at openings
-    go in with the structure (the user, v2.6.7: "not as intrusive as walls"): yellow as a rule, black in elevator shafts, unpainted inside the plenums;
+    go in with the structure (the user, v2.6.7: "not as intrusive as walls"): yellow as a rule, black in elevator shafts, unpainted inside the plenums and on B5's
+    plenum roofs; iron ladders black (v2.6.8); a rail stands only on the sides its sheet draws open (the others get block walls);
     concrete tied directly to the structure (curbs, pads, ramps, encasements, down-stands) is built with the structure.
 
 121. **What is welded to a face stands on that face** (v2.4.2, the user at 804: "physically impossible"): a seat angle, top clip,
@@ -486,3 +487,5 @@ Tags:
      direction (strings run from the east and south lines) and the geometry, and tell the user where the result differs from his reading.
 136. **A finished level is checked whole before it is handed on** (v2.6.7, `docs/readings/b2_audit.md` is the pattern): steel against its schedule and its sheet, every end and bolt, bare steel, the
      concrete over both its sheets, the floor for holes, its shafts beside the level below (this found B3's two over-opened shafts), every way walked.
+137. **An architectural sheet is measured near the spot** (v2.6.8): off two columns beside the thing, on the scan's own pixels (not a preview scaled down), since A-A sheets are out 1 - 7 ft as a whole.  A
+     number read for the user is checked so before it goes to him (v2.6.8: 2'-6" given for a stair drawn 1'-6 1/2").

@@ -141,7 +141,7 @@ export class Player {
       if (!c) return null;
       const t = Math.max(0, Math.min(1, (q[c.axis] - c.a[0]) / (c.b[0] - c.a[0]))), y = c.a[1] + (c.b[1] - c.a[1]) * t;
       return q[1] > y - STEP && q[1] < c.b[1] + 1 ? { c, y } : null; };
-    const slow = line(p) ? 0.4 : 1;
+    const at0 = line(p), slow = at0 ? at0.c.pace ?? 0.4 : 1;
     p[0] += vx * dt * slow; p[2] += vz * dt * slow;
     const R = this.r, on = line(p), past = (s: Solid) => !!on && on.c.tags.some(t => s.tag.startsWith(t));
     this.near(p[0], p[2], this.ns);
@@ -149,6 +149,7 @@ export class Player {
     for (let it = 0; it < 3; it++) for (const s of this.ns) {
       const bb = solidAABB(s);
       if (past(s)) continue;
+      if (on && bb.min[1] > p[1] + HEIGHT_CROUCH + R_CROUCH) continue;       // (v2.6.8: on a ladder the body ducks under what hangs over its head, 4007 over the north one)
       if (bb.max[1] <= p[1] + STEP || bb.min[1] >= p[1] + this.h + R) continue;
       if (bb.max[0] < p[0] - R || bb.min[0] > p[0] + R || bb.max[2] < p[2] - R || bb.min[2] > p[2] + R) continue;
       let worst = 0, wx = 0, wz = 0;

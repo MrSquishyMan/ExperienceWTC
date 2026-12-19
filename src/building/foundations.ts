@@ -13,6 +13,8 @@
 // east-west (x) over L4 in z; the base plate on top; the plate's top at El 241'-0" (SA-1, typical grillage detail).  American
 // Standard I beams have their flanges' inside faces sloped 16 2/3 %: built exactly (each flange half one cut plate), fillets in 8
 // strips like the columns' (k - the flange's thickness at the web).
+import { buildGuard } from './guard_rail';
+import { buildLadder } from './ladder';
 import { yOf } from '../core/units';
 import { FACE, solidAABB, type World } from '../world/world';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
@@ -557,6 +559,17 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
         box(w, q[0], c.floor_top, q[1], q[2], tf, q[3], { ...o, src: `${o.src}; the trench's opening, its sill at the trench's floor` });
       }
     });
+    // v2.6.8 (A-A-8): "8" high concrete curb with 3'-0" high guard rail over" round each pit, 6" wide, its inner face on the pit's; the rail on its middle,
+    // closed all round (the iron ladder hangs inside it); yellow, the typical (the user, v2.6.7).  Tower A's sheet: Tower B's (A-B-8) not in hand
+    if (TW === 'Tower A') for (const c of data.condpits) {
+      const In = q3(c.inner as R4), cw = 0.5, ct = FDN.slabTop + 8 / 12, src = 'A-A-8: "8" high concrete curb with 3\'-0" high guard rail over", 6" wide, round the condensate pump pit';
+      for (const r of rectMinus([In[0] - cw, In[1] - cw, In[2] + cw, In[3] + cw], [In])) box(w, r[0], FDN.slabTop, r[1], r[2], ct, r[3], { mat: CONC, tag: 'fdn:curb', texel: 1 / 2, src });
+      const a = In[0] - cw / 2, b = In[1] - cw / 2, p = In[2] + cw / 2, q = In[3] + cw / 2;
+      buildGuard(w, { pts: [[a, b], [p, b], [p, q], [a, q], [a, b]], base: ct, h: 3, mat: 'safety_yellow', src: `${src} (1 1/2" std pipe, ASSUMED make; painted yellow, the user, v2.6.7)` }, 'fdn:guard');
+      // the "iron ladder down to bottom of pit", on the north wall near its east end (its middle 10'-7" from the west wall, scaled), up to the curb's top
+      buildLadder(w, { name: 'down into the condensate pump pit', axis: 'z', out: 1, face: In[1], at: In[0] + 10 + 7 / 12, bot: c.floor_top, top: ct, bracket: [c.floor_top + 1.35, FDN.slabTop - 0.35], src: 'A-A-8 "iron ladder down to bottom of pit"' },
+        'fdn:ladder', ['fdn:curb', 'fdn:guard', 'fdn:condpit', 'fdn:slab']);
+    }
     for (const c of L.trench) {
       const e0 = tf - T.floor, e1 = c.v === 2 ? FDN.slabTop : tf;
       box(w, c.x0, e0, c.z0, c.x1, e1, c.z1, { mat: CONC, tag: 'fdn:trench', texel: 1 / 2,

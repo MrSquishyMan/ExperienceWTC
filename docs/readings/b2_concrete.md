@@ -45,7 +45,7 @@ Generator: `tools/plans/b2_concrete.py` (-> `data/tower_a/b2_concrete.json`, bui
    PE16"; "at FE48 only the portion of the beam that runs along the opening is exposed, the beams around the pipe shaft are still encased"): 91 (16 / 17), 93 (6 / 7) and 2651 north of
    2649's strip (48 / CE 5).  B3's 91 and 93, in the same two shafts, are bare as well.
 2. **FE 50 / 49:** no concrete wall; "on the arch plan it's just a CMU wall, so I would assume the beam encasement was typical".
-3. **The 16 / 17 shaft's grating, stair and supports** (A-A-13, A-A-11): `data/tower_a/shaft_16_17.json` lists what is read, scaled and assumed.  Top of grating El 274'-0", the stair 60 deg (the user, v2.6.7).  Searched
+3. **The 16 / 17 shaft's grating, stair and supports** (A-A-13, A-A-11): `data/tower_a/shaft_16_17.json` lists what is read, scaled and assumed.  Top of grating El 274'-0", the stair 70 deg (the note; the user, v2.6.8).  Searched
    and not found: the support beams' size (SA-5, Books 5, 6, 19, 20; 8-AB3-33 "Supports for grating" is the machine rooms').  8WF17 from the drawn width.
 4. **The small A.C. shaft by the NE stair** (the user: "southern edge is at 197'-8"?"): strings grow northward, the 8B15 is at "197'-4"" and the shaft south of it; the string reads
    "197'-0"", the beam's casing face: the shaft's NORTH edge.  Its south edge has no legible string: 1'-5" deep as its twin.

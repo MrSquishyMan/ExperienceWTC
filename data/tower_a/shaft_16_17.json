@@ -4,7 +4,7 @@
  "readings": [
   "Top of grating El 274'-0\" (the user, v2.6.7; the note on A-A-13 is smudged: v2.6.6 had read 276'-0\"), level with B3's floor, in the slab's opening",
   "A-A-13 draws three lines of support, north - south: the one at \"117'-9\"\" is box beam 91 itself; the west one stands against the stair opening's west edge \"124'-0\"\"; the east one scaled at 112'-3\".  No structural sheet or book gives the two beams (SA-5, Books 5, 6, 19, 20; 8-AB3-33 \"Supports for grating\" is the machine rooms'): 8WF17 ASSUMED from the drawn width (5 1/4\"), their clips on the casings of 2660 and 2619, the ledger angles along the opening and the bars on 91 ASSUMED",
-  "\"2'-0\" wide iron stair up to grating\" / \"down to Elev. 264'-0\"\": 60 deg (the user, v2.6.7); the opening \"124'-0\"\", 4'-8\" long (7'-8\" of headroom at its east edge), its south edge scaled; \"3'-0\" high guard rail\" on its south and east sides",
+  "\"2'-0\" wide iron stair up to grating\" / \"down to Elev. 264'-0\"\": 70 deg (the note; the user, v2.6.8); the opening \"124'-0\"\", 4'-8\" long (the stair runs 3'-9 1/2\", all within it), its south edge scaled; \"3'-0\" high guard rail\" on its south and east sides",
   "Stair, rails: painted black (the user, v2.6.6 / v2.6.7)"
  ],
  "shaft": { "x0": -24.3337, "x1": -3.667, "z0": -37.7087, "z1": -24.042 },
@@ -16,6 +16,6 @@
  ],
  "box": { "x": -14.1667, "webs": [-14.365, -13.969], "top": 273.6667, "plate": { "z0": -31.875, "z1": -29.875, "top": 273.6875 } },
  "grating": { "depth": 1.25, "thick": 0.1875, "pitch": 1.1875, "rods": 4.0 },
- "stair": { "name": "the 60 deg iron stair from the pit floor up to the grating", "z0": -37.55, "z1": -35.55, "bot": 264.0, "nR": 12, "angle": 60, "set": 1.625, "tread": 7.0 },
+ "stair": { "name": "the 70 deg iron stair from the pit floor up to the grating", "z0": -37.55, "z1": -35.55, "bot": 264.0, "nR": 12, "angle": 70, "set": 1.625, "tread": 5.25 },
  "guard": { "pts": [[-20.2, -35.23], [-15.563, -35.23], [-15.563, -37.5]], "h": 3.0 }
 }

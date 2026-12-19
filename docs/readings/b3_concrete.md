@@ -81,4 +81,4 @@ thickness.
 - Box beams 91 and 93 across the open elevator shafts (16 / 17, 6 / 7) bare: RULES 132.
 - v2.6.7 (`docs/readings/b2_audit.md`): the two A.C. shafts east of the core at their drawn size; the shaft north of 5678 to "9'-8""; 903 - 904's north edge "79'-6 1/2""; sixteen casing faces out to their openings' edges;
   the curbs from A-A-12 / A-A-13, 8" high and 6" wide, with unpainted 3'-0" rails.
-- The 16 / 17 shaft's grating floor (El 274'-0"), 60 deg iron stair and rail: `data/tower_a/shaft_16_17.json`.
+- The 16 / 17 shaft's grating floor (El 274'-0"), 70 deg iron stair and rail: `data/tower_a/shaft_16_17.json`.

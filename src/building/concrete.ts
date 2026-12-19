@@ -18,9 +18,10 @@ import b4 from '../../data/tower_a/b4_concrete.json';
 import b3 from '../../data/tower_a/b3_concrete.json';
 import b2 from '../../data/tower_a/b2_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
-import { buildIronStair } from './iron_stair';
+import { buildIronStair, type IronStair } from './iron_stair';
 import { polyPlate } from '../gen/plate';
 import { buildGuard, type Guard } from './guard_rail';
+import { buildLadder, type Ladder } from './ladder';
 
 interface Slab { x0: number; z0: number; x1: number; z1: number; top: number; t: number }
 interface Casing { x0: number; z0: number; x1: number; z1: number; bot: number; top: number; no: number; shape: string; cov?: number; edge?: boolean }
@@ -33,7 +34,7 @@ interface Ramp { x0: number; x1: number; z_low: number; z_high: number; bot: num
 interface Poly { pts: [number, number][]; bot: number; top: number; tag: string; src: string }
 interface Box { x0: number; x1: number; z0: number; z1: number; bot: number; top: number; tag: string; mat: string; src: string }
 interface Prism { pts: [number, number][]; z0: number; z1: number; tag: string; mat: string; src: string }   // (x, El) outline, between two z's
-interface Data { level: string; source: string; guards?: Guard[]; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
+interface Data { level: string; source: string; guards?: Guard[]; ladders?: Ladder[]; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
 const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
@@ -108,7 +109,15 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2'): { not
   }
   for (const g of D.guards ?? []) buildGuard(w, g, `arch:${lv}:guard`);      // v2.6.7: the guard rails over the plenums' curbs (A-A-12 - A-A-14)
   // the iron stairs (A-A-9; their make after the user's reference photo, v2.2.15: src/building/iron_stair.ts)
-  for (const k of D.stairs ?? []) buildIronStair(w, k, lv);
+  // (v2.6.8: their angles and unpainted steel the user's; a steep one is climbed along its nosing line, as the 16 / 17 shaft's)
+  for (const k of (D.stairs ?? []) as (IronStair & { nR?: number; set?: number; tread?: number; mat?: string })[]) {
+    buildIronStair(w, k, lv, { nR: k.nR, set: k.set, tread: k.tread, mat: k.mat, make: 'ASSUMED make, the user\'s reference photo; unpainted, the user, v2.6.8' });
+    if (k.axis === 'x' && (k.top - k.bot) / (k.x1 - k.x0) > 1.2) {
+      const face = k.up > 0 ? k.x1 : k.x0, toe = k.up > 0 ? k.x0 : k.x1, st = k.set ?? 0;
+      w.climbs.push({ x0: k.x0 - 1.2, x1: k.x1 + 1.2, z0: k.z0 + 0.2, z1: k.z1 - 0.2, axis: 0, a: [toe, yOf(k.bot)], b: [face - k.up * st, yOf(k.top)], tags: ['stair', 'wall', 'slab', 'casing'].map(t => `arch:${lv}:${t}`).concat(`str:${lv}:`), by: w.solids[w.solids.length - 1] });
+    }
+  }
+  for (const k of D.ladders ?? []) buildLadder(w, k, `arch:${lv}:ladder`, ['guard', 'wall', 'slab', 'casing'].map(t => `arch:${lv}:${t}`).concat(`str:${lv}:`));                 // A-A-9's gooseneck ladders (v2.6.8)
   // 20-A-73's soffit clips
   let clips = 0;
   if (level === 'B5') for (const p of (b5f as unknown as { posts: { x: number; z: number; base: string; cap: { w: number }; carries: number[] }[]; members: { no: number; a: number[]; b: number[] }[] }).posts) {

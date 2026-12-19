@@ -770,19 +770,55 @@ polys = []
 
 # ---------------------------------------------------------------- the stairs to the lower roofs (A-A-9; the user: "the stairs to access them, but nothing more")
 # (each against the step wall's face: the upper slab ends there)
-# Iron stairs as A-A-9 draws them (boxes with their treads, "UP"), located on the scan relative to its own columns (its fit is out
-# 1 - 7 ft locally): each stands on its lower roof against the step wall and rises to the roof over the wall.  Their notes read
-# "_'-_" wide (iron) stair" (illegible): widths and runs as drawn, risers equal under 9" (ASSUMED).  Their make (src/building/iron_stair.ts)
-# after the user's reference (v2.2.14 review: an industrial steel stair, painted safety yellow): C8 channel stringers, bar-grating
-# treads with nosings, 1 1/2" pipe handrails both sides, clip angles anchored to the floor and to the wall face (ASSUMED).
+# Iron stairs as A-A-9 draws them, each on its lower roof against the step wall, rising to the roof over the wall.  v2.6.8 (A-A-9 at full size, the
+# user): "3'-0" wide 60 deg iron stair" by 445 and 908, risers as drawn (7 and 5 lines: 10.3", 9.6"), treads 7" as the 16 / 17 shaft's; the short one by 608
+# 40 deg (the user: "might actually be 40"; its note's figure is smudged and its box scales 1'-6 1/2" long, not 2'-5"), 3 risers of 8".  Unpainted (the user).
+# Their make (src/building/iron_stair.ts) after the user's reference (v2.2.14 review).
+import math
+WF = min(BAND[k][0] for k, m in enumerate(ms) if m['no'] == 5909); SET = 1.625 * IN
+RUN = lambda H, deg: H / math.tan(math.radians(deg))
 STAIRS = [
-    dict(name='west strip by 445 / 442: iron stair up to the main floor over the 194\'-8" line', x0=-95.0, x1=min(BAND[k][0] for k, m in enumerate(ms) if m['no'] == 5909), z0=-19.4, z1=-16.4,
-         axis='x', up=+1, bot=249.5, top=255.5),
-    dict(name='SE plenum roof by 908: iron stair from the +8\'-6" roof up to the +12\'-6" roof over the 908 line', x0=66.091 + 0.5, x1=69.4, z0=28.4, z1=31.4,
-         axis='x', up=-1, bot=250.5, top=254.5),
-    dict(name='NE plenum roof by 608: iron stair from the +10\'-6" roof up to the +12\'-6" roof over the 608 line (rising west, square to the wall: the user, v2.2.14 review)',
-         x0=66.091 + 0.5, x1=66.091 + 0.5 + 2.5, z0=-31.45, z1=-28.45, axis='x', up=-1, bot=252.5, top=254.5),
+    dict(name='"3\'-0" wide 60 deg iron stair" by 445 / 442, from the west strip\'s roof up to the main roof over the 194\'-8" line', x0=WF - RUN(6, 60) - SET, x1=WF, z0=-19.4, z1=-16.4,
+         axis='x', up=+1, bot=249.5, top=255.5, nR=7, set=SET, tread=7 * IN, angle=60, mat='steel'),
+    dict(name='"3\'-0" wide 60 deg iron stair" by 908, from the +8\'-6" roof up to the +12\'-6" roof over the 908 line', x0=66.591, x1=66.591 + RUN(4, 60) + SET, z0=28.4, z1=31.4,
+         axis='x', up=-1, bot=250.5, top=254.5, nR=5, set=SET, tread=7 * IN, angle=60, mat='steel'),
+    dict(name='3\'-0" wide iron stair by 608, from the +10\'-6" roof up to the +12\'-6" roof over the 608 line (40 deg: the user, v2.6.8)',
+         x0=66.591, x1=66.591 + RUN(2, 40), z0=-31.45, z1=-28.45, axis='x', up=-1, bot=252.5, top=254.5, nR=3, angle=40, mat='steel'),
 ]
+# v2.6.8: the guard rails round the roofs (A-A-9 "3'-0" high guard rail", section A/9: its line "4"" typ. in from the edge), from column to column where
+# the columns stand in the edge, open at the stairs and at the two "iron gooseneck ladders" (between 504 and 505, and by 1009), none at the
+# 1'-0" steps between the main roof and its wings ("STEP UP") nor along the A.C. shafts (block walls).  Unpainted (the user).
+RE = 4 * IN                                                      # the rail in from the edge
+gs9 = 'A-A-9: "3\'-0" high guard rail" round the roofs over the plenum, 4" in from the edge (section A/9) (1 1/2" std pipe, ASSUMED make; unpainted, the user, v2.6.8)'
+GUARDS = []
+def rail(base, *pts, drops=None):
+    g = dict(pts=[[round(a, 4), round(b, 4)] for a, b in pts], base=round(base, 4), h=3.0, mat='steel', src=gs9)
+    if drops: g['drops'] = drops
+    GUARDS.append(g)
+ZN, ZS, ZW = 43.1253 - RE, 43.1247 - RE, 43.042 - RE             # the main roof's and its wings' north and south edges
+UP5920 = lambda a, b: [dict(x0=39.4997, x1=46, z0=a, z1=b, base=255.3334)]      # (5920's casing runs on over the wing to 507 / 1007, 2" under the main roof)
+for a, b in ((-64.75, -46.6667), (-44.6667, -25.6668), (-23.6668, -5.5835), (-3.5837, -1.45), (1.45, 3.5832), (5.25, 23.7499)): rail(255.5, (a, -ZN), (b, -ZN))
+rail(255.5, (25.75, -ZN), (44.6665, -ZN), drops=UP5920(-44, -42))
+for a, b in ((-64.75, -46.6667), (-44.6667, -25.7502), (-23.75, -5.25), (-3.5837, 3.5832), (5.5832, 23.6666)): rail(255.5, (a, ZS), (b, ZS))
+rail(255.5, (25.6663, ZS), (44.6665, ZS), drops=UP5920(42, 44))
+XW = -91.7504 + RE; rail(255.5, (XW, -16.1), (XW, 19.9))                        # the main roof's west edge, from the stair to the south A.C. shaft
+XE = 39.4997 - RE                                                               # its east edge, between the wings: 707 and 806 stand in it
+rail(255.5, (XE, -16.9167), (XE, -6.5837)); rail(255.5, (XE, -3.5837), (XE, 4.0416)); rail(255.5, (XE, 7.0414), (XE, 17.4163))
+# the wings (+12'-6")
+rail(254.5, (46.6665, -ZW), (64.7499, -ZW)); rail(254.5, (46.6665, ZW), (64.7499, ZW))
+rail(254.5, (39.8, -16.5837 - RE), (67.083 - RE, -16.5837 - RE), (67.083 - RE, -24.0)); rail(254.5, (66.583 - RE, -38.125), (66.583 - RE, -31.75))
+rail(254.5, (39.8, 17.083 + RE), (66.583 - RE, 17.083 + RE), (66.583 - RE, 23.8334)); rail(254.5, (66.583 - RE, 31.7), (66.583 - RE, 38.125))
+# the +10'-6" roof by 509 and the +8'-6" roof by 1009
+rail(252.5, (66.9166, -43.2087 + RE), (89.4168 - RE, -43.2087 + RE), (89.4168 - RE, -26.8337 - RE), (66.9166, -26.8337 - RE))
+rail(250.5, (66.9166, 26.8747 + RE), (81.1663 - RE, 26.8747 + RE), (81.1663 - RE, 28.55)); rail(250.5, (81.1663 - RE, 31.45), (81.1663 - RE, 39.1564)); rail(250.5, (79.1427, 40.5 - RE), (66.9166, 40.5 - RE))
+# the west strip: its east edge over the mechanical room north of the shaft (on 5911 / 5912's casing), and its south end
+rail(250.8334, (-90.5837 - RE, -89.9), (-90.5837 - RE, -43.1667)); rail(249.5, (-102.2, 40.5 - RE), (-91.8, 40.5 - RE))
+# the two "iron gooseneck ladders down to El (242'-0")" (src/building/ladder.ts), where A-A-9 draws them, against 5882's and 5867's casings
+sl = 'A-A-9 "iron gooseneck ladder down to El (242\'-0")"'
+LADDERS = [dict(name='from the main roof between 504 and 505', axis='z', out=-1, face=-43.1253, at=0.0, bot=242.0, top=255.5, inset=round(RE, 4), bracket=[254.05], src=sl),
+           dict(name='from the +8\'-6" roof by 1009', axis='x', out=1, face=81.1663, at=30.0, bot=242.0, top=250.5, inset=round(RE, 4), bracket=[249.75], src=sl)]
+# the south-east wing's corner: the slab on over 5917's casing (the corner the two edges make; the casing stands 2" lower)
+slabs.append(dict(x0=66.083, z0=17.083, x1=66.583, z1=17.4284, top=254.5, t=round(254.5 - 254.3334, 4)))
 # "STEP UP" (A-A-9, at 5840's line): the step itself, the 1'-0" from the wings' +12'-6" roofs up to the main floor (the casing's face);
 # no extra step (the user, v2.2.15 review)
 STEPS = []
@@ -801,7 +837,7 @@ for (x, z, what), d_ in zip(through, OD):
     collars.append(dict(x=x, z=z, what=what, od=round(d_, 5), heights=[[round(a_, 4), round(b_, 4)] for a_, b_ in merged]))
 
 out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\'), registered on 83 columns (rms 2.1 px = 2"); A-A-9 rev. 9 (the roofs over the plenums, the stairs); the B5 framing',
-           raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, boxes=boxes, polys=polys, openings=openlog, stairs=STAIRS, steps=STEPS, bays=bays,
+           raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, boxes=boxes, polys=polys, openings=openlog, stairs=STAIRS, guards=GUARDS, ladders=LADDERS, steps=STEPS, bays=bays,
            through=[dict(x=x, z=z, what=w_, od=round(d_, 5)) for (x, z, w_), d_ in zip(through, OD)], collars=collars, holes=HOLES, part=PART)
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b5_concrete.json'), 'w'), indent=0)
 print(len(bays), 'bays', sum(b['opening'] for b in bays), 'open / no slab', 'levels', levels, len(slabs), 'slab boxes', len(casings), 'casing boxes',

@@ -243,8 +243,8 @@ SB-L1, SCB-1, SCB-2 as missing public records.
 - **R-73 rock anchors:** per column A (outside) and B (inside) battered across the wall by β (0°, 12°, 18°, 30°), α 0°; cap El 238'-6";
   holes 6" / 8" grouted round 3 bars; lengths 20' – 51'. Offsets A / B from the column line read on the low-resolution plan (±1").
   Built hidden (in the rock).
-- **Not built:** the mechanical pads on the slab (SCA-1 note 6: schematic, from the mechanical shop drawings); the curbs at the pits
-  (architectural drawings); the elevator pit's sump; the porous-pipe drainage trenches in the rock (R-72; bottom El 239'-0", the grade).
+- **Not built:** the mechanical pads on the slab (SCA-1 note 6: schematic, from the mechanical shop drawings); the curbs at Tower B's pits
+  (Tower A's built in v2.6.8, A-A-8); the elevator pit's sump; the porous-pipe drainage trenches in the rock (R-72; bottom El 239'-0", the grade).
 
 ## v2.1.3: Tower B, part 1 (tools/plans/foundations_b.py → data/tower_b/foundations.json)
 

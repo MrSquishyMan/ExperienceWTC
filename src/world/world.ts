@@ -81,8 +81,8 @@ export class World {
   readonly solids: Solid[] = [];
   readonly emitters: Emitter[] = [];
   /** v2.6.6: steep stairs (ship ladders) the body climbs along their nosing line: inside the plan rectangle it stands on the line from `a` (the foot: x or z, y)
-   *  to `b` (the head), passing the solids whose tag starts with one of `tags` (a 70 deg stair's next treads are in the body's way) */
-  readonly climbs: { x0: number; x1: number; z0: number; z1: number; axis: 0 | 2; a: [number, number]; b: [number, number]; tags: string[]; by: Solid }[] = [];
+   *  to `b` (the head), passing the solids whose tag starts with one of `tags` (a 70 deg stair's next treads are in the body's way); `pace`: the share of the walking speed (0.4; a ladder's less, v2.6.8) */
+  readonly climbs: { x0: number; x1: number; z0: number; z1: number; axis: 0 | 2; a: [number, number]; b: [number, number]; tags: string[]; by: Solid; pace?: number }[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */

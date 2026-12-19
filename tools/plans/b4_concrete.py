@@ -250,6 +250,12 @@ for o in OPEN:
             boxes.append(dict(x0=r[0], x1=r[1], z0=r[2], z1=r[3], bot=TOP, top=TOP + 8 * IN, tag='curb', mat='concrete',
                               src='SCA-4: "6" Curb El +0\'-8"" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)'))
 
+# v2.6.8 (A-A-10): "8" high conc. curb with 3'-0" high guard rail over" on the two sides of each shaft open to the plenum (the NW one's north and west, the SW
+# one's west and south; the other sides are the plenum's block walls), between the walls and columns 500 / 1000, 501 / 1001.  Unpainted (the user, v2.6.7)
+gs = 'A-A-10: "8" high conc. curb with 3\'-0" high guard rail over" (1 1/2" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)'
+GUARDS = [dict(pts=p_, base=round(TOP + 8 * IN, 4), h=3.0, mat='steel', src=gs) for sg in (-1, 1)
+          for p_ in ([[-90.8333, sg * 20.7], [-90.8333, sg * 39.15]], [[-89.1, sg * 39.3906], [-66.95, sg * 39.3906]])]
+
 # ------------------------------------------------------------------ the corridor's north end and the lobby over the wall at El 264'-6"
 # v2.6.1 (A-A-10 in hand again; the user, v2.5.10: "same for b4"): the (+6") floor runs on east of the corridor as A-A-10 draws the room there: to
 # its east wall's face, 15'-9" past the corridor's (the string read "15'-9"", and so by scale), south to the wall on the ramp's top line
@@ -258,7 +264,7 @@ for x0, x1, z0, z1, v in rects([(*PAD, 1)], [b[:4] for b in blockers('pad')]):
     boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=TOP, top=TOP + 0.5, tag='pad', mat='slab',
                       src='the corridor north of the core at El 264\'-6", from the ramp\'s top to the band over the wall, 1\'-7" in from the line (the user, v2.3: the hallway\'s end inside the tower; the elevator lobby beyond the wall is subgrade, not the Tower A contract: not built; 8-AB4-10.6 M-M draws its step about there), a 6" topping (ASSUMED), its width the corridor\'s (A-A-10, scaled)'))
 
-out = dict(level='B4', source='SCA-4 rev 2 / SCA-3 rev 1 (concrete plan sub-level 3, El 264\'): 15" slab, f\'c 4000 psi',
+out = dict(guards=GUARDS, level='B4', source='SCA-4 rev 2 / SCA-3 rev 1 (concrete plan sub-level 3, El 264\'): 15" slab, f\'c 4000 psi',
            slabs=out_s, polys=polys, boxes=boxes, casings=[], walls=[], stairs=[], steps=[], bays=[], ramps=[RAMP],
            openings=[dict(x0=o[0], x1=o[1], z0=o[2], z1=o[3], what=o[4]) for o in OPEN], low=[dict(zip(('x0', 'x1', 'z0', 'z1', 'top', 't', 'what'), l)) for l in LOW])
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b4_concrete.json'), 'w'), indent=0)

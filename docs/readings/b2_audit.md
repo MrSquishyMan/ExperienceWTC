@@ -22,7 +22,7 @@
 5. **B3, sixteen casing faces** stood up to 3 1/4" back from the opening's edge over them: brought out flush (RULES 127).
 6. **B3's curbs** (A-A-12, read on the user's full-size scan of v2.6.6): 8" high, 6" wide, round the NW and SW rows of A.C. shafts (north, south, east) and on the west and outer sides of the two beside 501 / 1001;
    v2.6.6 had only the outer sides, 8" wide.
-7. **The 16 / 17 grating:** El 274'-0" and the stair at 60 deg (the user); the line at "117'-9"" is box beam 91 itself, not a third support beam.  The two beams now frame to the casings of 2660 / 2619, the grating's edges
+7. **The 16 / 17 grating:** El 274'-0" (the user; the stair's 60 deg went back to the note's 70 in v2.6.8); the line at "117'-9"" is box beam 91 itself, not a third support beam.  The two beams now frame to the casings of 2660 / 2619, the grating's edges
    on ledger angles: nothing ends in the air.
 
 ## Left as assumed

@@ -11,7 +11,7 @@ SCA-2: 1. Slab 4 1/2" except as shown.  3. Reference El 242'-0".  4. Slab El (+1
 The bays carry their reinforcing (#4 @ 12 bottom, #4 @ 8 T / #4 @ 12 T over the beams; 2 - #5 x 5'-0" at openings' corners: those
 "2-#5x5'-0"" notes are bars, not openings).
 A-A-9: "Roof over plenum, top of slab El (+12'-6")" over both east wings; the lower roofs beyond them; "Sections thru plenum"; 3'-6"
-guard rails round the roofs (not built: the user, "nothing more"); "STEP UP" at each wing's west wall; iron stairs by 445, 608, 908.
+guard rails round the roofs (built in v2.6.8: `rails_ladders.md`); "STEP UP" at each wing's west wall; iron stairs by 445, 608, 908.
 
 ## How the slab is read (v2.2.14)
 - The plan is drawn into a raster whose lines include every true face (columns' and sleeves' faces, every casing strip's sides and
@@ -57,7 +57,7 @@ At 5840 (the wings' west side) and on the west strip's +8'-6" / +7'-6" step (590
 the step itself: no wall.
 
 ## Stairs (the user: "the stairs to access them, but nothing more"; made up v2.2.15 after the user's reference photo)
-Each stair as fabricated (`src/building/iron_stair.ts`, ASSUMED make: A-A-9 draws outlines and treads only), painted safety yellow:
+Each stair as fabricated (`src/building/iron_stair.ts`, ASSUMED make: A-A-9 draws outlines and treads only); v2.6.8: 60 / 60 / 40 deg, unpainted, `rails_ladders.md` (the sizes and paint below are v2.2's):
 C8 x 11.5 channel stringers toes out (cut level on the floor, square at the face they climb to); bar-grating treads (1" x 3/16" bars
 at 1 3/16" between 1/4" carrier plates, 1/4" cross rods every 4", a 1 1/4" nosing angle); 1 1/2" std pipe handrails both sides, posts at
 each end on the top flanges, top rail 2'-10" and mid rail 1'-5" over the nosings; at the foot and the top a clip angle L3 x 3 x 1/4

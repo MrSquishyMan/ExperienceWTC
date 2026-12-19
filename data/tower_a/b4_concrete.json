@@ -1,4 +1,70 @@
 {
+"guards": [
+{
+"pts": [
+[
+-90.8333,
+-20.7
+],
+[
+-90.8333,
+-39.15
+]
+],
+"base": 264.6667,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-10: \"8\" high conc. curb with 3'-0\" high guard rail over\" (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"
+},
+{
+"pts": [
+[
+-89.1,
+-39.3906
+],
+[
+-66.95,
+-39.3906
+]
+],
+"base": 264.6667,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-10: \"8\" high conc. curb with 3'-0\" high guard rail over\" (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"
+},
+{
+"pts": [
+[
+-90.8333,
+20.7
+],
+[
+-90.8333,
+39.15
+]
+],
+"base": 264.6667,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-10: \"8\" high conc. curb with 3'-0\" high guard rail over\" (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"
+},
+{
+"pts": [
+[
+-89.1,
+39.3906
+],
+[
+-66.95,
+39.3906
+]
+],
+"base": 264.6667,
+"h": 3.0,
+"mat": "steel",
+"src": "A-A-10: \"8\" high conc. curb with 3'-0\" high guard rail over\" (1 1/2\" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)"
+}
+],
 "level": "B4",
 "source": "SCA-4 rev 2 / SCA-3 rev 1 (concrete plan sub-level 3, El 264'): 15\" slab, f'c 4000 psi",
 "slabs": [
