@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.5.13 (2026-12-18, the conversation's handoff; conversation v2.5 — B3's steel (v2.5.1, fixed v2.5.3 / v2.5.5); B5's column wraps, block walls (v2.5.2), channel casings and column-lip concrete (v2.5.3) taken out; B3's connections (v2.5.4, v2.5.6 – v2.5.8); B3's concrete (v2.5.9, v2.5.10); the webless skewed beams fixed, the concrete off the floor-top steel (v2.5.11); the B3 review, steel (v2.5.12); **handed off (v2.5.13)**)  ·  **Next (v2.6):** **the B3 review's connections, then its concrete** (the user, v2.5.11: every beam, connection and concrete section looked at on its own, as B4's v2.3; `docs/readings/b3_review_v2.5.md`); B4's (+6") rooms once SCA-4 / A-A-10 are attached again; then B2
+**Last version:** v2.6.3 (2026-12-19; conversation v2.6 — B3 / B4's review fixes finished (v2.6.1), the dev view (v2.6.2), **B2's steel in place (v2.6.3)**)  ·  **Next:** **v2.6.4 B2's connections** (may split), v2.6.5 B2's concrete and the nine elevator pits, v2.6.6 the review and the handoff (Handoff, Rules, Changelog)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -121,7 +121,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | built (not part of the building) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | (**v2.4: B6 and B5 checked again and finished, not yet reviewed:** B5's steel and connections, B5's concrete (v2.5.2 / v2.5.3: its column wraps, the part plan's block walls, the channels' casing and the concrete in the columns' lips taken out, RULES 122), openings on their strings, cavity walls, bands and channel casing, B6's footings against SA-1, 706 / 805 on "89'-0 1/2"", the grillage encasements filled) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed**; **B3 (v2.5)**: framing in place from SA-5's strings and Book 5 (v2.5.1, 335 members, 20-A-1 / 20-A-2 / Y-Y; `docs/readings/b3_framing.md`), every connection (v2.5.4 – v2.5.8), no studs (Book 5), the concrete (v2.5.9: slab by SCA-5 / SCA-6's marks, casings, the band, 70 openings, the corridor's ramps; `docs/readings/b3_concrete.md`), the user's answers (v2.5.10: the (+6") rooms, the SE bays 8"; B4's south slab stops at the refrigeration plant), the webless skewed beams and the slab's flicker on the floor-top steel fixed (v2.5.11); **the review (`docs/readings/b3_review_v2.5.md`): steel done (v2.5.12: 5696 at the NE stair, 2689 / 2703 on 904 / 906's centre lines, 310A to its plan), connections and concrete next** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | (**v2.4: B6 and B5 checked again and finished, not yet reviewed:** B5's steel and connections, B5's concrete (v2.5.2 / v2.5.3: its column wraps, the part plan's block walls, the channels' casing and the concrete in the columns' lips taken out, RULES 122), openings on their strings, cavity walls, bands and channel casing, B6's footings against SA-1, 706 / 805 on "89'-0 1/2"", the grillage encasements filled) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed**; **B3 (v2.5)**: framing in place from SA-5's strings and Book 5 (v2.5.1, 335 members, 20-A-1 / 20-A-2 / Y-Y; `docs/readings/b3_framing.md`), every connection (v2.5.4 – v2.5.8), no studs (Book 5), the concrete (v2.5.9: slab by SCA-5 / SCA-6's marks, casings, the band, 70 openings, the corridor's ramps; `docs/readings/b3_concrete.md`), the user's answers (v2.5.10: the (+6") rooms, the SE bays 8"; B4's south slab stops at the refrigeration plant), the webless skewed beams and the slab's flicker on the floor-top steel fixed (v2.5.11); **the review (`docs/readings/b3_review_v2.5.md`): steel done (v2.5.12: 5696 at the NE stair, 2689 / 2703 on 904 / 906's centre lines, 310A to its plan), finished in v2.6.1**; **B2 (v2.6)**: framing in place (v2.6.3, 322 members; `docs/readings/b2_framing.md`), connections and concrete next | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Tower B | the foundations (v2.1, archive §6ad – §6ag); the PATH side: filter stone, ballast, tracks 3 / 4 / 5, piers, walls, Stair K-7 (v2.1.9 – v2.1.15); the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core, its trusses over the tube and the interior columns (§6l) | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
@@ -147,6 +147,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    "110", top at (-6); the 6" pipe post stops where it was built (S-2), but build B2's steel that is called for and shown (SCA-7: 20-A-1's channels
    at 503, 20-A-2's beams at 1003); SCA-8 is later than SA-6: 2602 (-3'-4") at 1001 stays; the nine elevator pits' concrete built
    with the structure (no block walls).
+   **Steel: done (v2.6.3, `docs/readings/b2_framing.md`).  Next: connections (v2.6.4): 325A, 326A, 312A, 323A, 283L / M / P, 265A, 350C, 370D,
+   19-AB-912, 19-A-903's V-V angles, Y-Y at 508, type 469's stiffeners, the splices; Book 6's page map in `docs/readings/b2_sources.md`.**
    The order as the user set it (2026-12-16, "order looks good"): v2.5.1 steel from the strings and Book 5,
    20-A-1 and 20-A-2 (**done**) -> **connections v2.5.4 / v2.5.6 – v2.5.8 (every end); studs: none (Book 5); concrete v2.5.9 (done)** -> v2.5.2 the user's review fixes (**first: B5's column wraps and block walls out, done**; B3's steel review pending) -> v2.5.3 every connection from Book 6 (index WTCI-20 pp9 – 12) and
    20-AB-16 Det. A / B -> v2.5.4 concrete (SCA-5's 5" core, SCA-6's 4 1/2" floor and its 8" / 12" / 18" / 11" bays, Book 8 8-AB4-11.1 –
@@ -198,6 +200,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 - **Others:** the erection lugs' size.  513A, 19-A-926 and 5910 / 5911 were settled by our own reading
   in v2.2.6 (docs/readings/b5_framing.md): change them if a photo or sheet says otherwise.
 
+- **B2 steel (v2.6.3, for the user's review):** four members SA-6 draws 1' - 1'-9" off their own strings (597, 110, an 8B15, a 5332: built on
+  the strings); "5645" on 327's line built as 5647; 2629 north of 2643 and 2602's line assumed; the dashed "178'-9"" by 1107 unexplained.
+  `docs/readings/b2_framing.md`.
+
 ### Standing items
 
 4. **The light, toward "instant" (the user, v2.2.11: no baking):** after v2.2.11 take the user's benchmark (B) at the six stops and
@@ -215,6 +221,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`.
+
+- **v2.6.3 (2026-12-19): B2's steel** (SA-6 rev 5; the user: "go").  322 members, 158 numbers, each on its string with Book 5's shape; the nine pits'
+  30WF108s at (-2'-8"), their flanges cut where they pass the columns (325A); SCA-7's 20-A-1 channels and 20-A-2 beams; 2602 (SCA-8).  In
+  `b2_framing.py` the ends 'pass' (325A), 'under' (312A), 'side' (265A) and splices are new.  Each member measured against its drawn line; no
+  overlaps.  3919 ×4, 2628, 3986 and what they carry touch nothing until v2.6.4.  **No B2 clips, bolts or seats yet.**  Offline QA 18 of 19: "no floating steel" fails
+  on those pieces (157) and is left failing on purpose: v2.6.4's seats and hangers must clear it.  Browser QA not run.
 
 - **v2.6.2 (2026-12-19): the dev view** (the user: "what if we add a dev mode where there's no shading? ... simple colors and a universal
   light level ... a toggle switch in the gameplay tab ... only from the menu").  Options > Gameplay > View: Live / Dev view, changeable

@@ -12,6 +12,7 @@ import { polyPlate } from '../gen/plate';
 import b5 from '../../data/tower_a/b5_framing.json';
 import b4 from '../../data/tower_a/b4_framing.json';
 import b3 from '../../data/tower_a/b3_framing.json';
+import b2 from '../../data/tower_a/b2_framing.json';
 
 const MAT = 'steel_primer';
 interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number; cut?: { len: number; side: number; ax: number; keep: number } }
@@ -82,13 +83,13 @@ type SolidT = World['solids'][number];
 const probe = (c: V3, h: V3, basis: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => ({ c, h, basis, cuts: [] } as unknown as SolidT);
 const hitsAny = (p: SolidT, near: SolidT[]) => near.some(s => solidDepth(p, s) > 1e-4);
 
-export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' = 'B5'): { notes: string[] } {
+export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
   const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
-  const L = (which === 'B5' ? b5 : which === 'B4' ? b4 : b3) as unknown as Level;
+  const L = (which === 'B5' ? b5 : which === 'B4' ? b4 : which === 'B3' ? b3 : b2) as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
   const pull: Record<string, V3> = {};

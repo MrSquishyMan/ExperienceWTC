@@ -68,6 +68,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null } 
   report.notes.push(...buildFraming(w, 'B5').notes);
   report.notes.push(...buildFraming(w, 'B4').notes);   // v2.2.17: B4's steel in place (SA-4 rev 6), connections next
   report.notes.push(...buildFraming(w, 'B3').notes);   // v2.5.1: B3's steel in place (SA-5 rev 5), connections in v2.5.3
+  report.notes.push(...buildFraming(w, 'B2').notes);   // v2.6.3: B2's steel in place (SA-6 rev 5), connections in v2.6.4
   report.notes.push(...buildConcrete(w, 'B5').notes);
   report.notes.push(...buildConcrete(w, 'B4').notes);   // v2.2.21: B4's 15" slab and the corridor's ramp (SCA-4 / SCA-3, A-A-10)   // v2.2.13: B5's slab and casings (SCA-2)
   report.notes.push(...buildConcrete(w, 'B3').notes);   // v2.5.9: B3's slab, casings, band and the corridor's ramps (SCA-5 / SCA-6)

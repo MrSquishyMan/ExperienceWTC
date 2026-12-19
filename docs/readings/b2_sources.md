@@ -32,3 +32,10 @@ reading, v2.5); V-V, SA-4 Z-Z and 8-AB3-8.1 A-A all say 274'-4".  ASKED.
 - Pipe shafts: the 6" post stops where it was built; build the steel called for and shown (20-A-1's channels at 503, 20-A-2's beams at 1003).
 - The nine elevator pits' concrete goes in with the structure; no block walls.
 - Order: steel, connections, concrete.
+
+## Book 6 page map for B2's connections (PDF pages, found v2.6.3)
+
+**WTCI-20** (index pp9 – 12): 205A – F p33 – 35; 217 p70 on; 220A – C p77, 220's schedule p78, 220D – F p79, 220G / H p80, 220J / M / N p81; 235 p110 / 111;
+247 p139 / 140; 265A / B p175; 283C / L p218, schedules p222 / p224, 283I – N p223, 283P / U p225; 310 p284 – 288 (p287 is the **alternate 310**: "Use alt. for beam
+no. 857 col 906 elev. 284 & beam no. 1811 col. 904 elev. 284"); 312A p292, schedule p293.
+**WTCI-21:** 323A p22; 325A p26; 326A p27; 334 p36 / 37; 335 p39 – 41; 350C p78, schedule p80; 364 p105; 370 p119, schedule p120 / 121; 445 about p222 / 268; the 750s from p231.
