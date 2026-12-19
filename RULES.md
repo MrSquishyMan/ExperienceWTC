@@ -39,13 +39,14 @@ Tags:
    - Don't build faces nobody can see.
    - Share geometries and materials.
    - Keep draw calls and file size in mind.
+   - do not sacrifice quality for performance, but optimize to boost quality. 
 
 ### Verifying
 7. **Check before delivering.**
    - Run `python3 qa/run.py` (offline checks, browser checks, reference views). Every line must read `ok`.
    - Look at screenshots of everything changed, taken from several angles and close up, not only the one expected view.
    - Look for problems rather than for confirmation.
-8. **Share screenshots as the work goes**, not only at the end.
+8. **Share screenshots as the work goes**, not only at the end- Routine progress shots help identify bugs, visual disconnects, and errors before they are even committed.
 
 ### Instructions and questions
 9. **Read precise instructions back.** When the user gives exact geometry, restate it in a line or two before building it. Don't fill gaps with "typical" construction where the user has said something specific.
@@ -59,12 +60,12 @@ Tags:
 ## B. Sources
 
 14. **The user's drawings and answers come first.** Measure from them; don't eyeball.
-15. **Where plans disagree, the plan dated closest to 9/11/2001 wins.**
-    - Plans beat photos for structure.
-    - A photo that post-dates the plan wins for finishes.
-16. **Tower B sheets are usable for Tower A** when they are the better copy. Ignore Tower B's labels and orientation (for example, A-AB-227's bank labels).
-17. **Electrical and structural sheets need extra care.** Read them twice.
-18. **The user's "Minecraft" builds show location and premise only, not exact geometry or finishes.**
+15. **Where plans disagree, the plan (and its revisions) dated closest to 9/11/2001 wins.**
+    - Photos generally will override a plan, provided its not something from a completely different time period or project. For example a photo from the construction wouldn't override a plan from a renovation project in 2000, BUT a photo from 1970 during construction WOULD override a plan from 1969 during construction of the same area/location.  
+    - A photo that post-dates the plan wins for finishes (same applies regarding relation of references and project times).
+16. **Tower B sheets are usable for Tower A** when they are the better copy. Ignore Tower B's labels and orientation (for example, A-AB-227's bank labels) When using Tower B drawings in place of Tower A's, always verify against the elements of Tower A's plans that are readable.
+17. **Most sheets, especially lower quality scans, need extra care and attention** Read them twice, and where you find confusion, try different variations until something works and has the highest probability of being the case.
+18. **The user's "Minecraft" builds show location and premise only, not exact geometry or finishes. Minecraft is a 1m^3 voxel sandbox game. So angles will appear as staggered when in reality they are flat lines. Some corners will be accurate, others maybe not in that regard.**
 19. **Floor elevations come from the floor table** (`data/floors.ts`, from the user's `wtc_floors.xlsx` via legacy `EL_A`). Never assume a 12' module.
 
 ## C. Geometry and visual quality
@@ -96,7 +97,7 @@ Tags:
     - Everything beyond the glass line is outdoors: daylight only, never a room's light.
     - Light is real (the user, 2026-11-14): traced from every fixture and from the windows against the actual solids -- walls, partitions, furniture, columns, shut doors throw shadows; an open door lets light through; bounce fills the room. No zone guessing, no lit-ceiling or glow tricks, nothing baked into the vertices.
     - Glass is glass: tinted, reflecting the sky (Fresnel), letting part of the light through; from outside the tower reads solid, never see-through.
-    - The crown's ribs are strips of cladding (2 1/4" aluminium bars on the face), never surfaces (the user, 2026-11-14: "they are strips of cladding not surfaces on the facade"). The 108 / 110 spandrels stay where they are; only the gap behind each rib past the band's edge (between the rib and its odd column) is filled, with spandrel panel in the spandrel's own plane -- the band does not rise, the arches stay open (the user: "it fills the gaps ONLY behind the gaps").
+    - The crown's ribs are strips of cladding (2 1/4" aluminum bars on the face), never surfaces (the user, 2026-11-14: "they are strips of cladding not surfaces on the facade"). The 108 / 110 spandrels stay where they are; only the gap behind each rib past the band's edge (between the rib and its odd column) is filled, with spandrel panel in the spandrel's own plane -- the band does not rise, the arches stay open (the user: "it fills the gaps ONLY behind the gaps").
     - Read every label and dimension on a detail before building it: each leader names a part and where it stops (the user, 2026-11-14: "read the information pointing to the drawn specs"). What a plan shows crossing a line crosses it; nothing else does.
     - A dimension is read with its witness lines: where it starts and which way it runs (2026-11-15: the 7th floor column's 4'-4" runs DOWN from the top of the stool to the bottom of the window washer track, not up from the floor; the user: "they don't suddenly stop angling and go straight, they begin to angle sharper").
     - The base (floors 1-9): inside, every face of the perimeter -- trees, bowties, corners -- is Carrara marble (the user, 2026-11-15); the lobby's glass is clearer than the tower's, with a green hue; plaza edges carry black railings, never raised walls. The plaza level (the balcony) is carpeted; the local elevator lobbies' floors match the 78th floor sky lobby's; every other lobby floor is Sardinian gray granite except the marble borders that remained -- not all did, and most differ from the 1967 plans: a border is built only where a 2001 photograph or the user shows it, never from A-AB-251 alone; the one carpet is the concourse level's (the core's width, out to just under the balcony's front edge) (the user, 2026-11-15).
@@ -114,16 +115,16 @@ Tags:
     - The base's perimeter wall inside is FLAT (A-AB-257); a column is cased (A-AB-310's concave-sided casing) only where it stands beside an opening.
     - PHASE 3 (the user, 2026-11-15 19:32 / 20:49): a running car's lobby doors stand on ITS hoistway's line (the upper floors' plans govern where the lobby's dimension string differs); a car may have a REAR entrance (the shuttles, CE 17, CE 6 at the lobby) -- buttons, lanterns and tests count both. Fireman keys at the lobby only on the local banks' stations (the rest is in the FCC).
     - The 2nd floor core (A-A-22) is NOT marble: 82's finishes (painted walls, cove base, vinyl tile, 2 x 4 lay-in ceilings, tile toilets); only the two exit doors onto the balcony are marble-clad (TA-AB-MD-1). Its lights and the lobby's are on circuits with a working panel each (LP-2C / LP-1C in Elec. Cl. 'C').
-    - The fire command centre: SIZES from the WTC-861.089 sheets, what is SEEN (colours, cabinet faces, the console's face) from the 2001 photographs; loose things in the photographs (hoses, hats, papers on desks) are not built; pinned sheets are plain stand-ins. Its elevator panel reads the model's cars live.
-    - (round 068) A car's line is its DRAWN car / door centre (the lobby's dimension string A-AB-251, which agrees with A-B-137's car boxes), not its hoistway's centre: the shuttles' cars sit off-centre in their shafts toward the pair's shared wall (side counterweights). Every entrance of a car on every floor stands on that one line (qa: all entrances on their cars).
+    - The fire command center: SIZES from the WTC-861.089 sheets, what is SEEN (colors, cabinet faces, the console's face) from the 2001 photographs; loose things in the photographs (hoses, hats, papers on desks) are not built; pinned sheets are plain stand-ins. Its elevator panel reads the model's cars live.
+    - (round 068) A car's line is its DRAWN car / door center (the lobby's dimension string A-AB-251, which agrees with A-B-137's car boxes), not its hoistway's center: the shuttles' cars sit off-centre in their shafts toward the pair's shared wall (side counterweights). Every entrance of a car on every floor stands on that one line (qa: all entrances on their cars).
     - (round 068) Z-fighting is checked TWICE: qa/t_zfight.js (the builder's face log, now the base's storeys too, with each face's source line under window.__SRC) and qa/t_zgpu.js (the screen: every mesh drawn with its own id and depth, then peeled -- run it with REAL=1, the real three.js r128 the user supplied, for what the browser actually shows). Two surfaces never share a plane; a face that would (a slab edge on a wall face, a lining in a cut, a casing inside a casing) is tucked 1/4" inside the solid it meets or not built.
     - (round 068a) A car with doors at both ends is as long as from its front door line to its rear door line, and every one of its entrances closes on its car (no gap between cab doors and hoistway doors) -- checked by qa: the door line of each entrance against the car's face.
     - (round 068a) Every recessed elevator entrance is built ONE way: its frame face 2" back from the wall, the wall above it recessed 2" over exactly the frame's width up to the ceiling, the returns running up with it -- no soffit, no ledge.
-    - (round 068a) The base's walls line up storey to storey: the concourse level's perimeter wall has its lobby face on the plaza casings' face (DG - 1'-1 7/16"); what is placed from that face (the fire command centre, the visitor desk's step, the barrier, the ring rib and outer ring of lights) moves with it.
+    - (round 068a) The base's walls line up story to story: the concourse level's perimeter wall has its lobby face on the plaza casings' face (DG - 1'-1 7/16"); what is placed from that face (the fire command centre, the visitor desk's step, the barrier, the ring rib and outer ring of lights) moves with it.
     - (round 069) Whatever the base's view rule draws, it draws every band under floor 10 too -- a moving part tagged to a band (escalator steps) must be visible from the floors it serves; a test checks it from the floor.
     - (round 069) A scan is measured at its own scale, taken from two structural points on the sheet (columns), never from a scale assumed earlier; the scale and the points are written in the code's comment.
     - (round 069a) The lobby's corners (A-AB-267 B): marble on the diagonal from window jamb to window jamb, the corner columns behind it; never a flat casing between the last window and the diagonal.
-    - (round 070) The fire command centre: P1's chain of dimensions places everything (from the corner diagonal's line and the north wall); the fire alarm cabinets are four groups -- WTC 1 PRIMARY (the model's head end), CONCOURSE / SUB-GRADE / WTC 2 BACK-UP (not wired: their buildings are not in the model); the elevator readouts and the cars' keys belong to the STARTER console's south run (zone I banks + the shuttles only), never to the fire command console.
+    - (round 070) The fire command center: P1's chain of dimensions places everything (from the corner diagonal's line and the north wall); the fire alarm cabinets are four groups -- WTC 1 PRIMARY (the model's head end), CONCOURSE / SUB-GRADE / WTC 2 BACK-UP (not wired: their buildings are not in the model); the elevator readouts and the cars' keys belong to the STARTER console's south run (zone I banks + the shuttles only), never to the fire command console.
     - (round 070) A panel is read from the photographs module by module before it is built (what each window is labelled, how many cars, what sits under it); what cannot be read is built blank and asked, not invented.
     - (round 070a) ONE fire alarm system: what any panel does (the fire command station's switches, a regional panel's keys, an NCC's function keys) shows at every other panel in reach of it; nothing is a local picture.
     - (round 070a) A control is solid, labelled and behind what really covers it (a cabinet's door, a keyboard's slide); a car the model cannot run still reads and answers at the starter's console (readout-only).
