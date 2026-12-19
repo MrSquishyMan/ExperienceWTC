@@ -11,7 +11,8 @@ The readings, each with its source: docs/readings/b2_concrete.md.  In short:
   * the pump room's "(-2)" area in the north-east (8-AB3-4: the slab whole 2" down, its underside too, the high side thickened 1'-6" wide);
   * the nine pits (8-AB4-12.2 / 12.3 / 12.7): the floor's top 3'-0" down, 4 1/2" thick, 8" walls from the upper beams' casings down to its
     underside, the 12WF27s cased under it, the 30WF108s bare (4" of them over it); a landing and a concrete stair into each;
-  * the 6" wall round 3120 between FE 50's two pits, 1'-4" over the floor (8-AB4-12.7 T-T; SCA-7 "107'-6"", "107'-0"");
+  * v2.6.6 (the user): 3120 between FE 49 / FE 50's hoistways cased as the rest, 2" over it (no T-T wall: the arch. plan has a CMU wall there);
+    the beams across the open elevator shafts bare (91, 93, 2651 along FE 48's opening); the A.C. plenums' 8" curbs (A-A-14; their rails with the architecture);
   * the band over the wall 11" (8-AB4-12.4), stopping on the corner columns' chamfer at the NW, SW and SE corners, square in the NE (SCA-8).
 No concrete round the columns, no block walls (RULES 122)."""
 import json, os, sys
@@ -60,9 +61,9 @@ FACE_IN = min(_fi)                                       # the wall columns' inn
 
 ms = [m for m in L['members'] if m['shape'] in SH]
 # not cased with the slab: the pipe framing inside the two pipe shafts (20-A-1's channels at 503, 20-A-2's 10WF21s at 1003: SCA-7 draws the
-# shafts' crossed boxes round it); the pits' steel (below El 282: its own casings with the pits); 3120, inside the 6" wall (T-T)
+# shafts' crossed boxes round it); the pits' steel (below El 282: its own casings with the pits); (v2.6.6: 3120 is cased)
 def _m(m): return (m['a'][0] + m['b'][0]) / 2, (m['a'][1] + m['b'][1]) / 2
-UNCASED = {i for i, m in enumerate(ms) if (m['no'] is None and abs(_m(m)[0]) < 30 and abs(_m(m)[1]) > 37) or m['top'] < 282 or m['no'] == 3120}
+UNCASED = {i for i, m in enumerate(ms) if (m['no'] is None and abs(_m(m)[0]) < 30 and abs(_m(m)[1]) > 37) or m['top'] < 282}
 def in_core(x, z): return CORE[0] <= x <= CORE[2] and CORE[1] <= z <= CORE[3]
 def mid(m): return (m['a'][0] + m['b'][0]) / 2, (m['a'][1] + m['b'][1]) / 2
 def cover_b(m): return COVER_CORE if in_core(*mid(m)) else COVER
@@ -81,6 +82,7 @@ CLASS_B = [282.32, 282.52, 282.57, 282.84, 282.91, 282.99]       # the classes' 
 def casing(m):
     d, bf, tf, tw = dims(m)
     b = m['top'] - d; cb = max((c for c in CLASS_B if c <= b + 0.02), default=b)
+    if m['no'] == 3120: return 8 * IN, round(b - COVER_CORE, 4)          # (at (-7), alone between two hoistways: 2" round it, 3" under)
     bfw = 12.25 if bf * 12 > 11.9 else np.ceil(bf * 12 * 4 - 0.4) / 4
     return bfw * IN + 2 * COVER, round(cb - cover_b(m), 4)
 def _band(m):
@@ -110,7 +112,7 @@ for i, m in enumerate(ms):
     if not hz and abs(abs(ln) - 67.208) < 0.02: lo, hi = (lo, _W) if ln < 0 else (_E, hi)
     if not hz and abs(abs(ln) - 3.208) < 0.02: lo, hi = (s_(107, 3), hi) if ln < 0 else (lo, s_(99, 11))
     if m['no'] == 2612: hi = s_(116, 8)                      # (8-AB4-12.1 A-A: the metal edge at "116'-8"")
-    if m['no'] == 2630: lo, hi = ln - 4 * IN, ln + 4 * IN
+    if m['no'] in (2630, 3120): lo, hi = ln - 4 * IN, ln + 4 * IN
     if m['no'] in BOXF: lo, hi = BOXF[m['no']]
     BAND[i] = (lo, hi)
 assert len(ms) == len(L['members'])                                 # (the ends' `gi` count the framing's own list)
@@ -152,6 +154,8 @@ for r_, g in runs.items():
         l2 = min(BAND[j][0] for j in g if BAND[i][0] - BAND[j][0] <= LIM); h2 = max(BAND[j][1] for j in g if BAND[j][1] - BAND[i][1] <= LIM)
         NB[i] = (min(l2, BAND[i][0]), max(h2, BAND[i][1]))
 BAND = NB
+for i, m in enumerate(ms):
+    if m['no'] == 3120: BAND[i] = (LN[i] - 4 * IN, LN[i] + 4 * IN)          # (between the two hoistways: its own 8", v2.6.6)
 SPAN = [None] * len(ms); ENDLOG = defaultdict(int)
 for i, m in enumerate(ms):
     e0, e1 = _band(m)[3]; SPAN[i] = [e0 - COVER, e1 + COVER]
@@ -235,8 +239,8 @@ OPEN = [
     O(-19.0, -30.0, 'SCA-7: the shaft between 603 and 604, "127\'-11"" to "107\'-3"", "141\'-3 1/2"" to "127\'-7 1/2"" (box beam 91 across it)', W=s_(127, 11), E=s_(107, 3), N=s_(141, 3.5), S=_P6),
     # SCA-7, the 600 - 700 bays
     O(-56.0, -22.0, 'SCA-7: the shaft beside 4897, 4\'-0" x 2\'-0" from "162\'-0""', W=s_(162, 0), E=s_(158, 0), S=-23.115 + 2.0),
-    O(-8.0, -9.0, 'SCA-7: FE 50\'s north hoistway, "116\'-8"" to "107\'-3"", "116\'-2"" to the wall at 3120', W=s_(116, 8), E=s_(107, 3), N=s_(116, 2), S=-3.667),
-    O(-8.0, 2.0, 'SCA-7: FE 50\'s south hoistway, "116\'-9"" to "107\'-3"", the wall at 3120 to "97\'-1"" (the 8" sill strip (-2") south of it)', W=s_(116, 9), E=s_(107, 3), N=-3.667, S=s_(97, 1)),
+    O(-8.0, -9.0, 'SCA-7: FE 50\'s north hoistway, "116\'-8"" to "107\'-3"", "116\'-2"" to 3120\'s casing', W=s_(116, 8), E=s_(107, 3), N=s_(116, 2)),
+    O(-8.0, 2.0, 'SCA-7: FE 50\'s south hoistway, "116\'-9"" to "107\'-3"", 3120\'s casing to "97\'-1"" (the 8" sill strip (-2") south of it)', W=s_(116, 9), E=s_(107, 3), S=s_(97, 1)),
     O(8.5, -17.5, 'SCA-7: the opening "99\'-11"" to "90\'-0"", "126\'-8 1/2"" to "116\'-3 1/2"" (3121\'s casing)', W=s_(99, 11), E=s_(90, 0), N=s_(126, 8.5), S=s_(116, 3.5)),
     O(15.4, -20.5, 'SCA-7: the narrow opening, "89\'-1"" to "87\'-4"", "126\'-8 1/2"" to "121\'-4 1/2""', W=s_(89, 1), E=s_(87, 4), N=s_(126, 8.5), S=s_(121, 4.5)),
     # SCA-7, the 700 - 800 bays: the local elevators' hoistways, "106'-3"" to "96'-7 1/2""
@@ -266,7 +270,7 @@ OPEN = [
     O(-93.5, 99.5, 'SCA-8: the SW shaft south of 5637, to the band'), O(-85.0, 91.0, 'SCA-8: the SW shaft between 5647 and 5646, 5332 to the band'),
     O(-75.0, 91.0, 'SCA-8: the SW shaft between 5646 and 5647, 5332 to the band'),
     O(52.8, -92.4, 'SCA-8: the small A.C. shaft, "52\'-5"" to "49\'-9"", "196\'-8"" to "195\'-3""', W=s_(52, 5), E=s_(49, 9), N=s_(196, 8), S=s_(195, 3)),
-    O(82.0, -92.7, 'SCA-8: the small A.C. shaft south of the NE stair, "22\'-11"", 3\'-0" wide, 1\'-5" deep as its twin', W=s_(22, 11), E=s_(19, 11), S=-93.406 + 17 * IN),
+    O(82.0, -92.7, 'SCA-8: the small A.C. shaft south of the NE stair, "22\'-11"", 3\'-0" wide, 1\'-5" deep as its twin', W=s_(22, 11), E=s_(19, 11), N=s_(197, 0), S=s_(197, 0) + 17 * IN),
     O(85.0, -98.0, 'SCA-8: the north-east stair, 8" either side from 5713 ("24\'-3"") and 5388 ("13\'-3""), to the band'),
     O(69.0, -25.6, 'SCA-8: the A.C. shaft east of 608, 2\'-3 1/2" to "33\'-5"", 3\'-1 1/2" north from "127\'-7 1/2""', E=s_(33, 5), N=_P6 - 3.125, S=_P6),
     O(69.0, 37.0, 'SCA-8: the A.C. shaft by 1008, 8" off the core\'s line to 5" off 5332 ("32\'-1""), 4\'-0" north from 5344\'s casing', E=s_(32, 1) - 5 * IN, N=39.323 - 4.0),
@@ -456,6 +460,11 @@ for (x0, x1, z0, z1) in PITS:
 # SCA-8: the north-west corner's crossed triangle (between 5636, 5637 and the chamfer): its whole bay open, the 6" strip on the chamfer below
 _k = bay_at(-97.4, -97.4); OPENM |= lab == _k
 openlog.append(dict(what='SCA-8: the triangular shaft in the north-west corner, between 5636, 5637 and the strip on the chamfer', x0=-BANDE, x1=round(bbox(_k)[1], 4), z0=-BANDE, z1=round(bbox(_k)[3], 4), bay=None, strings={}))
+# v2.6.6 (the user): 3120 stands cased between FE 49 / FE 50's hoistways, no slab on it; 2651 bare along FE 48's opening (cased again by the
+# pipe shaft south of 2649's strip)
+i3120, i2651 = (next(i for i, m in enumerate(ms) if m['no'] == n) for n in (3120, 2651))
+OPENM |= (mem == i3120) & (CXX > s_(116, 9)) & ~colm
+OPENM |= (mem == i2651) & (CZZ > _P9) & (CZZ < s_(71, 1.5) - 4 * IN) & ~colm
 SILL = (s_(116, 9), s_(107, 3), s_(97, 1), s_(97, 1) + 8 * IN)      # FE 50's sill strip, 8" wide, its top 2" down ("(-2)")
 
 # ---------------------------------------------------------------- thickness (inches) per cell
@@ -533,11 +542,12 @@ STM = np.zeros((NZ, NX), bool)
 for (x0, x1, z0, z1) in STP:
     if min(abs(x0), abs(x1)) < 102.5 and abs(x1 - x0) < 1 or min(abs(z0), abs(z1)) < 102.5 and abs(z1 - z0) < 1: STM[iz(max(z0, Z0)):iz(min(z1, Z1)), ix(max(x0, X0)):ix(min(x1, X1))] = True
 casings = []
-KEEP = {i for i, m in enumerate(ms) if m['no'] in (91, 93, 2651)}   # the beams across the three big shafts: cased, 2" over the steel
+KEEP = {i3120}                                             # cased in an opening, to 2" over the steel; 91 / 93 / 2651 cross open elevator shafts: bare (the user, v2.6.6)
 for i in order:
     if i in UNCASED: continue
     m = ms[i]; _, bot = casing(m)
     cm = (mem == i) & inside & ~colm & ~OPENM & ~STM
+    if i in KEEP: cm = (mem == i) & inside & ~colm
     if not cm.any(): continue
     ceil = np.round(np.where(inside_b, TOP - T * IN, TOP - TBD * IN), 4)
     if i in KEEP: ceil = np.where(OPENM, round(m['top'] + COVER, 4), ceil); cm = (mem == i) & inside & ~colm
@@ -708,8 +718,14 @@ for cid, sg, rw in STAIR:
             um = ed[4] - nose * (t_ - SB1) / (t_ - PF)
             pr([(us(t_), t_), (ed[4], t_), (um, SB1), (U1, SB1)], z0, z1); pr([(U1, SB1), (um, SB1), (ed[4] - nose, PF), (U1, PF)], z0, z1)
     pr([(41 * IN, PF), (U1, PF), (U1, SB1), (U0, SB0), (41 * IN, SB0)], cz0, cz1)
-# the 6" wall round 3120 between FE 50's two pits (8-AB4-12.7 T-T): from the hoistways' west edges to 704's flange
-for x_, z0_, z1_ in ((s_(116, 8), s_(107, 6), -3.667), (s_(116, 9), -3.667, s_(107, 0))): pb(x_, COLBOX['704'][0], z0_, z1_, TOP - 32 * IN, TOP + 16 * IN, 'pit:wall', '8-AB4-12.7 T-T, SCA-7 "107\'-6"" / "107\'-0"": the 6" wall round 8B13 3120 between FE 50\'s two hoistways, 1\'-4" over El 284 to 2\'-8" under it')
+# the A.C. transfer plenums' curbs (SCA-8 "Curb 8-AB1-8"; A-A-14 "8" high conc. curb with 3'-0" high guard rail over"), v2.6.6: 8" x 8" on the beams'
+# casing strips along the shafts' edges.  NW: "184'-2"" - "183'-6"", on north along 5634's shaft and east along 5332 to the wall; SW: the corner
+# floor's two edges, along 5637 and 5636
+cs = 'SCA-8 "Curb 8-AB1-8", A-A-14: "8" high conc. curb with 3\'-0" high guard rail over", 8" wide ('
+CURB = [(s_(184, 2), s_(183, 6), -94.167, -80.4062, cs + 'the NW plenum, "8"" between the shaft and "183\'-6"")'), (s_(183, 6), -70.5833, -94.167, -93.5003, cs + 'the NW plenum, along 5332)'),
+        (-101.9997, -96.3337, 96.3337, 97.0003, cs + 'the SW corner, along 5637)'), (-97.0003, -96.3337, 97.0003, 101.9997, cs + 'the SW corner, along 5636)')]
+for x0, x1, z0, z1, src in CURB: pb(x0, x1, z0, z1, TOP, TOP + 8 * IN, 'curb', src)
+# (the "3'-0" high guard rail over" them waits for the architecture: RULES 120)
 
 bays = []
 for k in range(1, nb + 1):

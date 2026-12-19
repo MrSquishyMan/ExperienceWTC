@@ -526,7 +526,7 @@ for t in sorted(set(T[slabm].tolist())):
 # the band's thickness where a casing runs out under it to the wall's face (south: 18")
 TBD = np.where((CZZ > BANDE) & (np.abs(CXX) < CC), T_BAND_S, T_BAND)
 casings = []
-KEEP = {i for i, m in enumerate(ms) if m['shape'].startswith('BX')}   # the box beams across the two big shafts: cased, 2" over the steel
+KEEP = set()   # v2.6.6 (the user): the box beams 91 / 93 across the open elevator shafts (16 / 17, 6 / 7) are bare, as at B2
 for i in order:
     if i in UNCASED: continue
     m = ms[i]; _, bot = casing(m)
@@ -593,6 +593,11 @@ for (x0, x1, z0, z1), what in PADS:
     for i0, j0, i1, j1 in rects(mk):
         boxes.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), bot=TOP, top=TOP + 0.5, tag='pad', mat='slab', src=what))
 
+# v2.6.6 (the user's answer, A-A-13): the curbs on the A/C plenum shafts' outer edges west of the core, from "187'-8"" to 501 / 1001
+cs = 'A-A-13: "8" high conc. curb with 3\'-0" high guard rail over", 8" wide, on the edge of the A/C plenum shaft west of the core'
+for z0, z1 in ((-39.9896, -39.3229), (39.3229, 39.9896)):
+    boxes.append(dict(x0=round(s_(187, 8), 4), x1=-66.667, z0=z0, z1=z1, bot=TOP, top=round(TOP + 8 * IN, 4), tag='curb', mat='concrete', src=cs))
+# (the rails over them wait for the architecture: RULES 120)
 bays = []
 for k in range(1, nb + 1):
     s = OBJ[k - 1]

@@ -135,12 +135,20 @@ export class Player {
    * the solids give the highest top within step height (ground) and the lowest bottom above the head (ceiling).
    */
   private step(dt: number, vx: number, vz: number, jump: boolean) {
-    const p = this.p; p[0] += vx * dt; p[2] += vz * dt;
-    const R = this.r;
+    const p = this.p;
+    // v2.6.6: on a ship ladder (world.climbs): slower, along its nosing line, past the ladder's own pieces
+    const line = (q: V3) => { const c = this.world.climbs.find(k => q[0] > k.x0 && q[0] < k.x1 && q[2] > k.z0 && q[2] < k.z1 && !(this.skipFn && this.skipFn(k.by)));
+      if (!c) return null;
+      const t = Math.max(0, Math.min(1, (q[c.axis] - c.a[0]) / (c.b[0] - c.a[0]))), y = c.a[1] + (c.b[1] - c.a[1]) * t;
+      return q[1] > y - STEP && q[1] < c.b[1] + 1 ? { c, y } : null; };
+    const slow = line(p) ? 0.4 : 1;
+    p[0] += vx * dt * slow; p[2] += vz * dt * slow;
+    const R = this.r, on = line(p), past = (s: Solid) => !!on && on.c.tags.some(t => s.tag.startsWith(t));
     this.near(p[0], p[2], this.ns);
     const n: V3 = [0, 0, 0];
     for (let it = 0; it < 3; it++) for (const s of this.ns) {
       const bb = solidAABB(s);
+      if (past(s)) continue;
       if (bb.max[1] <= p[1] + STEP || bb.min[1] >= p[1] + this.h + R) continue;
       if (bb.max[0] < p[0] - R || bb.min[0] > p[0] + R || bb.max[2] < p[2] - R || bb.min[2] > p[2] + R) continue;
       let worst = 0, wx = 0, wz = 0;
@@ -156,8 +164,9 @@ export class Player {
     }
     // vertical
     this.vy -= G * dt; if (jump && this.grounded) this.vy = 12;
-    let ny = p[1] + this.vy * dt, ground = -Infinity, ceil = Infinity;
+    let ny = p[1] + this.vy * dt, ground = on ? on.y : -Infinity, ceil = Infinity;
     for (const s of this.ns) {
+      if (past(s)) continue;
       const bb = solidAABB(s);
       if (bb.max[0] < p[0] - R || bb.min[0] > p[0] + R || bb.max[2] < p[2] - R || bb.min[2] > p[2] + R) continue;
       if (bb.min[1] > p[1] + HEIGHT + 2 && bb.min[1] > ny + HEIGHT + 2) continue;

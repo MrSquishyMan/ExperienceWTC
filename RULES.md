@@ -4,12 +4,13 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 129 are the
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 135 are the
   latest.  110 – 120 from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round
   what passes, edges as close as the sheets allow, every view of a sheet read before it is reported.  121 – 126 from B5 and B3: what is
   welded to a face stands on it, no concrete round the columns and no walls, a Book 6 detail is the connection's picture, an offset
   judged by its strings and neighbours, no steel face in a concrete face, every part of every member there.  127 – 129: casings run whole, the same
-  shaft on every level, (+4) over the floor).
+  shaft on every level, (+4) over the floor.  130 – 135: every scheduled bolt, every view of a detail,
+  beams in open elevator shafts bare, the arch. plan decides a wall, a walkable way is walked, a smudged string judged by its neighbours).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
 - **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
 
@@ -473,3 +474,11 @@ Tags:
      a generator that cannot place a scheduled bolt moves it to where it fits or says so in its notes; it never drops it in silence.
 131. **Read a detail in all its views before building it** (v2.6.4: 370's seat had been built at the wrong end of the column, its elevation not read against its plan), and a
      size that looks odd for its job (a 3/8" unstiffened seat) at 400 dpi.
+132. **A beam across an open elevator shaft is bare** (v2.6.6, the user, on 6 / 7, 16 / 17, FE 48 / CE 5), on every level the shaft passes; only the length along the opening: round a pipe or
+     A.C. shaft, or with slab on it, it keeps its casing.
+133. **Where a structural section and the architectural plan differ on a wall, the plan decides** (v2.6.6, the user at FE 49 / 50: T-T's concrete wall is a CMU wall on the plan): the beam
+     there takes the typical casing and the wall waits for the architecture.
+134. **A way people walk is walked before it is delivered** (v2.6.6): every new stair, ladder, ramp and grating is climbed up and down by the player's own code; a stair steeper than the
+     body can step gets a `world.climbs` line.  What is for elevator shafts (stairs, rails) is painted black; the other iron stairs safety yellow.
+135. **A smudged string is judged by what it must touch** (v2.6.6: "197'-8"" south of a beam at "197'-4"" cannot be; a 60 deg stair does not fit a 4'-8" opening over 12'-0"): check its
+     direction (strings run from the east and south lines) and the geometry, and tell the user where the result differs from his reading.

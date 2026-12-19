@@ -19,7 +19,7 @@ export const DEV_KEY = 'columns, braces, wall steel: blue-gray  ·  beams, posts
 
 const MAT: Record<string, number> = {
   concrete: 0xa9a598, slab: 0xc9c7be, slab_trowel: 0xc9c7be, concrete_rough: 0xb3a78e, cmu: 0xc08a68, slurry: 0xb79f78, rock: 0x77746e, fill: 0x8f7a5c,
-  filter_stone: 0x9d9a90, ballast: 0x86868a, steel_primer: 0xb5523f, steel: 0x8b8f96, rail: 0x7a4a33, timber: 0x5d4a3a, safety_yellow: 0xe3b320, rigid_insul: 0xa9c6de,
+  filter_stone: 0x9d9a90, ballast: 0x86868a, steel_primer: 0xb5523f, steel: 0x8b8f96, rail: 0x7a4a33, timber: 0x5d4a3a, safety_yellow: 0xe3b320, black_paint: 0x2f3236, rigid_insul: 0xa9c6de,
   paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, porcelain: 0x8a6f58, glass: 0x9fc4d4,
 };
 export function devColor(s: { tag: string; mat: string }): number {
@@ -61,7 +61,7 @@ class Grow {   // typed arrays that double: a whole site's vertices without a pl
  */
 interface Box { min: V3; max: V3 }
 function plainBox(s: Solid): Box | null {
-  if (s.dynamic || s.glass || !s.occluder || s.cuts.length || /^steel/.test(s.mat) || s.tag.startsWith('arch:b5:stair') || s.tag.startsWith('arch:path:rail')) return null;
+  if (s.dynamic || s.glass || !s.occluder || s.cuts.length || /^steel/.test(s.mat) || /^arch:(b\d|pit16):(stair|guard|grating)/.test(s.tag) || s.tag.startsWith('arch:path:rail')) return null;
   for (const b of s.basis) if (Math.max(Math.abs(b[0]), Math.abs(b[1]), Math.abs(b[2])) < 1 - 1e-9) return null;
   return solidAABB(s);
 }

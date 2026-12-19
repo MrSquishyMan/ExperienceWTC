@@ -7107,17 +7107,6 @@
 "cov": 0.25
 },
 {
-"x0": -14.5628,
-"z0": -37.7087,
-"x1": -13.7712,
-"z1": -24.042,
-"bot": 272.07,
-"top": 273.8334,
-"no": 91,
-"shape": "BX16x5.5",
-"cov": 0.25
-},
-{
 "x0": -3.7505,
 "z0": -24.042,
 "x1": -3.6774,
@@ -7234,17 +7223,6 @@
 "z1": 24.458,
 "bot": 272.07,
 "top": 273.5833,
-"no": 93,
-"shape": "BX16x5.5",
-"cov": 0.25
-},
-{
-"x0": -14.7503,
-"z0": 24.458,
-"x1": -13.5837,
-"z1": 37.6663,
-"bot": 272.07,
-"top": 273.8334,
 "no": 93,
 "shape": "BX16x5.5",
 "cov": 0.25
@@ -20307,6 +20285,28 @@
 "tag": "pad",
 "mat": "slab",
 "src": "SCA-6: the rooms north of the passage, \"10'-5 1/2\" (+6\")\" and \"10'-6\" (+6\")\" (closets on A-A-12), a 6\" topping (the user, v2.5.10)"
+},
+{
+"x0": -84.0837,
+"x1": -66.667,
+"z0": -39.9896,
+"z1": -39.3229,
+"bot": 274.0,
+"top": 274.6667,
+"tag": "curb",
+"mat": "concrete",
+"src": "A-A-13: \"8\" high conc. curb with 3'-0\" high guard rail over\", 8\" wide, on the edge of the A/C plenum shaft west of the core"
+},
+{
+"x0": -84.0837,
+"x1": -66.667,
+"z0": 39.3229,
+"z1": 39.9896,
+"bot": 274.0,
+"top": 274.6667,
+"tag": "curb",
+"mat": "concrete",
+"src": "A-A-13: \"8\" high conc. curb with 3'-0\" high guard rail over\", 8\" wide, on the edge of the A/C plenum shaft west of the core"
 }
 ],
 "polys": [],

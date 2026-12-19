@@ -75,3 +75,10 @@ thickness.
    strip "4 1/2" slab" south of the (+4) bays left at the core's 5".
 7. Steel left bare in shafts: the channels at 503, the pipe frame by 1003, the "yy" angles across the openings at 508.
 8. "1'-4" slab see SCK-57" (the SW corner) — SCK-57 not in hand; built 16" / 18" as the bays are marked.
+
+## v2.6.6 (the user's B2 review, where it reaches B3)
+
+- Box beams 91 and 93 across the open elevator shafts (16 / 17, 6 / 7) bare: RULES 132.
+- Curbs (A-A-13 "8" high conc. curb with 3'-0" high guard rail over"): 8" x 8" on the outer edges of the A/C plenum shafts west of the core, z -39.99 to -39.32 and 39.32 to 39.99, from
+  "187'-8"" to 501 / 1001; the rails wait (RULES 120).  A-A-12 notes other curbs (NW, SW, the west wall's shafts): not legible enough on the scan in hand.
+- The 16 / 17 shaft's grating floor (El 276'-0"), iron stair and rail: `data/tower_a/shaft_16_17.json`.

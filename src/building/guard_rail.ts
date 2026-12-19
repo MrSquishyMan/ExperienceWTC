@@ -1,0 +1,47 @@
+// A pipe guard rail along a line of points (v2.6.6: A-A-13's "3'-0" high guard rail" round the 16 / 17 shaft's stair opening; the A.C. plenums'
+// curbs take theirs, A-A-13 / A-A-14, with the architecture: RULES 120).  The sheets give its line and height only; its make is ASSUMED, the iron stairs'
+// (iron_stair.ts): 1 1/2" std pipe, posts at the ends, the corners and at most 5'-0" apart, a top and a mid rail, every bend a mitred, welded
+// corner; each post on a 3/8" x 4" x 4" base plate, on concrete with two 5/8" anchors.
+import { yOf } from '../core/units';
+import type { V3 } from '../core/math';
+import type { World } from '../world/world';
+import { boltAlong } from '../gen/bolt';
+import { pipeAlong } from './iron_stair';
+
+export interface Guard { pts: [number, number][]; base: number; h: number; mat: string; src: string }
+const IN = 1 / 12, RO = 0.95 * IN, RT = 0.145 * IN, BP = 0.375 * IN;
+
+export function buildGuard(w: World, g: Guard, tag: string, anchors = true) {
+  const n = g.pts.length, at = (i: number, e: number): V3 => [g.pts[i][0], yOf(e), g.pts[i][1]];
+  const dir = (i: number): V3 => { const a = g.pts[i], b = g.pts[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / l, 0, (b[1] - a[1]) / l]; };
+  const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const off = (p: V3, d: V3, k: number): V3 => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
+  const bis = (a: V3, b: V3): V3 => { const s: V3 = [a[0] + b[0], a[1] + b[1], a[2] + b[2]], l = Math.hypot(...s); return [s[0] / l, s[1] / l, s[2] / l]; };
+  const top = g.base + g.h - RO, mid = g.base + g.h / 2, foot = g.base + BP, UP: V3 = [0, 1, 0], ext = 3 * RO;
+  const pipe = (a: V3, b: V3, ends: [V3, number][], part: string, what: string) => pipeAlong(w, a, b, RO, RT, ends, `${tag}:${part}`, `${g.src}: ${what}`, 96, g.mat);
+  const post = (x: number, z: number, d: V3, corner?: V3) => {
+    const J: V3 = [x, yOf(top), z];
+    // an end post turns into the top rail (mitred); the others run up into it (welded)
+    pipe([x, yOf(foot), z], corner ? off(J, UP, ext) : J, corner ? [[corner, dot(corner, J)]] : [], 'post', 'post');
+    w.solid({ c: [x, yOf(g.base + BP / 2), z], h: [2 * IN, BP / 2, 2 * IN], mat: g.mat, src: `${g.src}: base plate 3/8" x 4" x 4"`, tag: `${tag}:plate`, texel: 1 / 8 });
+    if (anchors) for (const k of [-1.35 * IN, 1.35 * IN]) boltAlong(w, [x + d[0] * k + d[2] * k, yOf(foot), z + d[2] * k + d[0] * k], [0, -1, 0], d, BP + 3 * IN, 0.625, { mat: g.mat, src: `${g.src}: anchor 5/8"`, tag: `${tag}:anchor` });
+  };
+  for (let i = 0; i < n - 1; i++) {
+    const d = dir(i), L = Math.hypot(g.pts[i + 1][0] - g.pts[i][0], g.pts[i + 1][1] - g.pts[i][1]), last = i === n - 2;
+    for (const [e, part] of [[top, 'top rail'], [mid, 'mid rail']] as [number, string][]) {
+      const A = at(i, e), B = at(i + 1, e), ends: [V3, number][] = [];
+      // the start: the end post's corner (top rail), or the mitre with the run before; the mid rail dies into the end posts
+      const n0 = i > 0 ? bis(dir(i - 1), d) : e === top ? bis(UP, d) : null, n1 = !last ? bis(d, dir(i + 1)) : e === top ? bis(d, [0, -1, 0]) : null;
+      if (n0) ends.push([[-n0[0], -n0[1], -n0[2]], -dot(n0, A)]);
+      if (n1) ends.push([n1, dot(n1, B)]);
+      pipe(n0 ? off(A, d, -ext) : A, n1 ? off(B, d, ext) : B, ends, 'rail', part);
+    }
+    const m = Math.max(1, Math.ceil(L / 5 - 1e-6));
+    for (let k = i ? 0 : 0; k <= m; k++) {
+      if (k === m && !last) continue;                                 // (the corner's post comes with the next run)
+      const x = g.pts[i][0] + d[0] * L * k / m, z = g.pts[i][1] + d[2] * L * k / m;
+      const c = i === 0 && k === 0 ? bis(UP, d) : last && k === m ? bis([0, 1, 0], [-d[0], 0, -d[2]]) : undefined;
+      post(x, z, d, c);
+    }
+  }
+}

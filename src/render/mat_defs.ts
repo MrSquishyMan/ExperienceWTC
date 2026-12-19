@@ -51,6 +51,7 @@ export const MATS: MatDef[] = [
   { id: 'enamel', kind: 'enamel', scale: 2, label: 'white baked enamel (fixture housings)' },
   // v2.2.15: the iron stairs (the user: "typically painted yellow")
   { id: 'safety_yellow', kind: 'paint', scale: 2, ...MATTE, tint: [1.0, 0.80, 0.12], label: 'steel painted safety yellow, matte (iron stairs; the user, v2.2.16)' },
+  { id: 'black_paint', kind: 'paint', scale: 2, ...MATTE, tint: [0.055, 0.055, 0.06], label: 'steel painted black, matte (iron stairs and rails in the elevator shafts; the user, v2.6.6)' },
   { id: 'hm_door', kind: 'hm_door', scale: 4, label: 'hollow metal door, grey' },
   // v2.4.4: the cavity walls' insulation (8-AB4-8.1 B-B "12" cavity wall"; the user: "4" CMU, 2" rigid insul, 6" CMU"): seen only at a wall's ends
   { id: 'rigid_insul', kind: 'paint', scale: 2, ...MATTE, tint: [0.72, 0.82, 0.92], label: 'rigid insulation board, 2" (extruded polystyrene, pale blue)' },
