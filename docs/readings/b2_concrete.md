@@ -54,3 +54,8 @@ Generator: `tools/plans/b2_concrete.py` (-> `data/tower_a/b2_concrete.json`, bui
 6. **1003's strip:** left on its strings.
 7. **The NW corner's strip:** 8-AB3-6.1 - 6.4 (WTCI-1063-L p20 - 23) are the local elevator machine rooms (floors 18 and up); the bubble is more likely 8-AB1-6, "typical at corner".  The
    nearest drawn corner is 8-AB3-47.8's Detail Plan R (Floor 2).  Neither sizes this strip: 6" as scaled.
+
+
+## v2.6.9: tops at the floor, joints closed (the user)
+3120 between the two hoistways is cased up to El 284 (5" lower before).  FE 50's 8" sill strip stays at "(-2")" (SCA-7), as on B3 and B4.  Top clips as B3's.
+The pieces are in `tools/plans/joints.py` with the reason for each; found with `joint_check.py` (looking up) and `outline_check.py` (looking down).

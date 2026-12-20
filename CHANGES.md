@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.6 — 2026-12-18 – 12-19 (rounds v2.6.1 – v2.6.8) — B3 finished; B2: steel, connections, concrete and the nine elevator pits
+## v2.6 — 2026-12-18 – 12-19 (rounds v2.6.1 – v2.6.9) — B3 finished; B2: steel, connections, concrete and the nine elevator pits
 
 The seventh conversation.  B3's review was closed, the dev view was added, and B2 (SA-6 rev 5, El 284) was built in full in the order the user set: steel, connections, concrete.
 
@@ -23,6 +23,10 @@ The seventh conversation.  B3's review was closed, the dev view was added, and B
   - B6: an 8" curb with a yellow 3'-0" rail round both condensate pits, and a black iron ladder into each.
   - B5: the unpainted 3'-0" rail round all the plenum roofs; two black gooseneck ladders up from B6 (centre north, south-east); the iron stairs by 445 and 908 at 60°, by 608 at 40°, all 3'-0" wide and unpainted.
   - B4: unpainted rails on the A.C. shafts' curbs.
+- **Trench covers (v2.6.9):** checkered steel plates over all the condensate trenches, flush with the floor, on the angles and T supports of A-AB-238.
+- **Ladders you use (v2.6.9):** E or a click takes hold, W up, S down, off at either end; about 3 seconds for the B6 – B5 ladder.
+- **Metal step sounds (v2.6.9):** ladders, iron stairs, grating, checkered plates and bare steel.  Volume under Options > Audio > Player.
+- **The exterior wall's welds (v2.6.9):** every joint below the trees as Drawing Book 1 schedules it, the column splices at El 287 and 318, and the corner channels' returns on the columns.
 - **Curbs and rails (v2.6.6, v2.6.7):** 8" curbs with 3'-0" unpainted guard rails at B2's NW and SW A.C. plenums and round B3's NW, SW and west plenum shafts.
 
 ### Changed or corrected
@@ -38,6 +42,16 @@ The seventh conversation.  B3's review was closed, the dev view was added, and B
   - On B3: two A.C. shafts opened over their whole bays; two shaft edges misread; sixteen casing faces not flush with their openings.
 - The beams across the open elevator shafts bare on B2 and B3; the concrete wall between FE 49 and FE 50 out, the beam cased (v2.6.6).
 
+- The last fixes (v2.6.9):
+  - B6: one finish floor over everything; the encasements, the pits' and trenches' walls, the posts' piers and the grade beam stop under it.
+  - B6: the pit rails open at the ladders; the curb stops at the trench.
+  - B5 – B2: casing tops at the floor round and across the openings; 32 gaps, stubs and nibs at their joints closed.
+  - B5 – B2: no steel clips showing in the floors.
+  - B4: the plenum shafts' curbs only on the two railed sides.
+  - B3: the south edge stops at the columns, clear of the refrigeration plant.
+  - The east wall's braces at column 224, and which brace runs through at each X on walls 200 – 400: as their own schedules.
+  - The corner channels' flanges turned outward, as drawn.
+
 ### Decisions with the user
 
 - "(+4)" is 4" above the finished floor.
@@ -49,20 +63,24 @@ The seventh conversation.  B3's review was closed, the dev view was added, and B
 - Where the architectural plan shows a block wall, no concrete wall.
 - 1003's strip stays on its strings.
 - Railings at openings go in with the structure: yellow; black in elevator shafts; unpainted in the plenums and on B5's roofs.  Ladders black.
+- The tops of encased beams are at the finish floor; foundation concrete stops under the B6 slab.
+- The 274 slab stops at the south wall's steel; 284 stays as it is.
 - The 16 / 17 shaft's stair is 70°; B5's long iron stairs 60° and 3'-0" wide, the short one 40°.
 
 ### Handed on (HANDOFF §7)
 
-- v2.7: what is left of the B2 review, then B1 in the same order.  Its sheets are needed.
+- v2.7: B1's structure (SA-7, SCA-9, SCA-10, A-A-15, A-A-16, all on the user's computer), with the iron stair up from B2's pump room.
 
 ### Open assumptions
 
 - The 16 / 17 grating: its two support beams' size and the east one's line.
+- The trench covers: 1/4" plate and the T's size, scaled (the sheet gives no figure).  The wall's E and H struts: their end fillets as D's.
+- Left off the floor's level: FE 50's 8" sill strips ("(-2")" on the sheets); B5's 5913 / 5916 ("(+9'-4")" on SCA-2); the west strip's edge beams, whose steel stands 2" over that roof.
 - The make of the rails and ladders; the short B5 stair's angle (the note is smudged, the drawing looks steeper than 40°).
 - The small A.C. shaft south of the NE stair: 1'-5" deep as its twin.  The NW corner's 6" strip: scaled.
 - B2's steel: four members on their strings though drawn 1' - 1'-9" off; 2629's and 2602's lines; 5645 built as 5647; the dashed "178'-9"".  Its connections: 514 built as 510C.
 
-Rounds: v2.6.1 B3 finished · v2.6.2 the dev view · v2.6.3 B2 steel · v2.6.4 B2 connections · v2.6.5 B2 concrete and pits · v2.6.6 the review · v2.6.7 the level checked whole · v2.6.8 rails, curbs, stairs and ladders B6 – B2, handoff.
+Rounds: v2.6.1 B3 finished · v2.6.2 the dev view · v2.6.3 B2 steel · v2.6.4 B2 connections · v2.6.5 B2 concrete and pits · v2.6.6 the review · v2.6.7 the level checked whole · v2.6.8 rails, curbs, stairs and ladders B6 – B2 · v2.6.9 the last fixes, handoff.
 
 ---
 

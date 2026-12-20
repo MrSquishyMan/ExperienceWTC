@@ -218,9 +218,9 @@ export class Menu {
     this.row(body, 'Info overlay', this.seg([[true, 'Shown'], [false, 'Hidden']], S.showInfo, v => ch(s => { s.showInfo = v; }, false)), 'renderer, light, position and elevation, top left');
   }
   private audio(body: HTMLElement) {
-    const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'Only the interface has sounds so far: the other levels are kept for when theirs arrive.'; body.append(n);
+    const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'The interface and the steps on metal (ladders, iron stairs, grating, plates) have sounds so far: the other levels are kept for when theirs arrive.'; body.append(n);
     const V = settings.vol;
-    const rows: [keyof typeof V, string, string][] = [['master', 'Master', ''], ['interface', 'Interface', 'menu clicks'], ['player', 'Player', 'steps, jumping, landing'], ['environment', 'Environment', 'wind, the plaza fountain, traffic'],
+    const rows: [keyof typeof V, string, string][] = [['master', 'Master', ''], ['interface', 'Interface', 'menu clicks'], ['player', 'Player', 'steps on metal, ladders, landing'], ['environment', 'Environment', 'wind, the plaza fountain, traffic'],
       ['building', 'Building', 'doors, alarms, panels, machinery'], ['experience', 'Experience', 'aircraft and the Experience mode\'s other sounds']];
     for (const [k, t, note] of rows) this.row(body, t, this.range(V[k], 0, 1, 0.05, v => `${Math.round(v * 100)}`, v => { V[k] = v; changed(); }), note);
   }

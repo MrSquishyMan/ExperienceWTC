@@ -151,16 +151,26 @@ Lengths are workpoint to workpoint; s is measured from column 103 = 0, with 101 
 - **17 – 20 (the X's at F):** −80 (detail 17) falling G101A + G118A run through; −40 (19) rising G119A + G104A; 0 (20) falling G105A + G122A; +40 (19) rising G123A + G108A; +80 (18) rising G125A + G110A. The continuous diagonal's two arms are mitred at the workpoint; the other arms are cut by its edges; the F struts end between the arm edges.
 - **21 / 22 (corner H):** G117A / G126A cut horizontally at the finish line El 240'-8" and vertically 7" in from the corner-side face; the H strut ends at the arm's lower edge.
 - **23 (H V's at 112, 124, 136, 148; pairs G118/G119, G120/G121, G122/G123, G124/G125):** the arms butt on the column ℄ and are cut at El 240'-8"; the H struts end at the arms' outer edges.
-- Gussets, splice plates and bolts on these sheets: not built yet.
+- (v2.6.9: there are no gussets or splice plates on these sheets; see "The joints' welds".)
 
 ## Corners
-- **Section C-C (1-A2-43, El ~264 – 274):** a member runs across the chamfer from the inner corner of one corner column to the inner corner of the other: x01 and the previous wall's x59, 6'-11" each way from the column reference lines. 3/8" welds. Sizes per the elevations: 12C20.7 at H; 18C42.7 at F / E / D. The web is on that line, the flanges turned in.
-- **Section B-B (1-A2-42, Floor 1):** a 1" plate with ¾" plates 1" in from its top and bottom edges, turned in, drawn as a 4" band. 5/16 welds, full penetration at the columns. Depth "see elev. SA-125, 126, 127 & 128" (re-read v2.0.14, each sheet's ends at Floor 1, the top 9" under the floor like the spandrel):
+- **Section C-C (1-A2-43, El ~264 – 274):** a member runs across the chamfer from the inner corner of one corner column to the inner corner of the other: x01 and the previous wall's x59, 6'-11" each way from the column reference lines. 3/8" welds. Sizes per the elevations: 12C20.7 at H; 18C42.7 at F / E / D. The web's back is on that line, the flanges turned **out** to the corner (read again v2.6.9; built turned in until then), and the channel returns 2'-3" along each column's side, mitred and butt-welded; 3/8" fillets.
+- **Section B-B (1-A2-42, Floor 1):** a 1" plate with ¾" plates 1" in from its top and bottom edges, turned out to the corner (v2.6.9), 4" over plate and band. 5/16 welds, full penetration at the columns. Depth "see elev. SA-125, 126, 127 & 128" (re-read v2.0.14, each sheet's ends at Floor 1, the top 9" under the floor like the spandrel):
   - NW (SA-125 left, SA-128 right): the full 5'-0".
   - NE (SA-125 right, SA-126 left, in a revision cloud on 126, dimensioned 1'-0"): 1'-0".
   - SE (SA-126 right, SA-127 left): the full 5'-0".
   - SW (SA-127 right, SA-128 left): the full 5'-0".
 
 ## Not modelled yet
-- Splice plates and bolts (bolt counts are in the schedules); the gussets of details 1-A2-60 .. 66 (the cuts are built); fireproofing.
+- Fireproofing.  The plaza-face seats (P01 - P42, 1-AB3-50 .. 66): they carry the sub-grade floors outside the tower.
 - The El 318 – 363 column pieces, and the spandrels at Floor 2 and El 350 (A-A, 1-A2-41, 58, 59).
+
+## The joints' welds (v2.6.9; 1-A2-2 .. 5, 10 .. 17, 34 .. 37, 42 .. 57, 60 .. 67)
+- **Nothing at the joints is bolted** but the web laps of struts and braces (3/4" A325, built since v2.1).  Details 1 - 23: the face plates (PL1) fillet-welded to the columns, "Weld No. 1", interrupted at corners; plates butted to
+  each other with full-penetration double-bevel welds; braces' arms to the plates' edges the same.
+- **Weld No. 1** per member and column: transcribed in `tower_a_ext_wall.ts` (`WELD1`, `WELD_G`, `WELD_LOW`), 1-A2-10 / 11 (wall 100), 12 / 13 (200), 14 / 15 (300), 16 / 17 (400).  1-A2-67 note 1: the spandrel's bottom weld at most 15/16".
+- **PL2 to PL1** (typical plans): 5/16" both sides, 5/8" at the ends: 24" long on D41 and G, 12" on C41 and F; E and H not read, taken as D's (ASSUMED).
+- **Column splices:** finished to bear, groove-welded.  El 287 (1-A2-34, 35), PL1 / PL2: 101 1" / 7/16"; 201 1 1/8 / 3/4; 202 1 1/4 / 3/4; 203 1 3/8 / 3/4; 204 1 3/8 / 1; 205 1 1/2 / 1; 206 1 5/8 / 1 1/8; 208 1 3/4 / 1 1/4.  El 318 (36, 37): PL1 full
+  penetration, PL2: 501 7/16; 701 3/4; 702 1; 703 1 1/8; 704 1 1/4.  By column type: 1001 / 1002 101, 2004 / 2005 201, 2006 202, 2007 / 2008 203, 2009 204, 2010 / 2011 205, 2013 206, 2016 - 2019 208.
+- **Wall 200** (1-A2-13, SA-126): G204A 218 (F) - 224 (E), G205A 221 (D) - 224 - 230 (F), G213A 224 (E) - 227 (D); the rest as wall 100.  Continuous diagonal at the X's, details at 06, 18, 30, 42, 54: wall 100 17 19 20 19 18; 200 17 19 19 19 18;
+  300 and 400 17 20 20 20 18.

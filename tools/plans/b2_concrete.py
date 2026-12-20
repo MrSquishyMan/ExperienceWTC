@@ -326,7 +326,7 @@ for (x0, x1, z0, z1), _ in PADS: TX += [x0, x1]; TZ += [z0, z1]
 TX += [-102.3335, 102.3335]; TZ += [-102.3335, 102.3335]
 # the clips' legs that stand up to the floor's top (101B / 102B "top" angles 4" over the beam): the concrete stops on their bottoms
 # round them, so their tops are the floor (v2.5.11: no two faces in one plane)
-FOOT = [(p['lo'][0], p['hi'][0], p['lo'][2], p['hi'][2], p['lo'][1]) for p in L['conn_parts'] if p['hi'][1] > TOP - 1e-4 and p['lo'][1] < TOP - 1e-4]
+FOOT = [(p['lo'][0], p['hi'][0], p['lo'][2], p['hi'][2], p['lo'][1]) for p in L['conn_parts'] if p['hi'][1] > TOP + 2e-3 and p['lo'][1] < TOP - 1e-4]      # (v2.6.9: what ends level with the floor is 1/8" under it, framing.ts: the slab runs over it)
 def built(f_):
     """the same leg where the build stands it (v2.6.1: eight ends at the wall's corners move 1 1/2" in with their beam, off a brace's plate)"""
     for d in BANDQ['clips']:
@@ -543,7 +543,7 @@ STM = np.zeros((NZ, NX), bool)
 for (x0, x1, z0, z1) in STP:
     if min(abs(x0), abs(x1)) < 102.5 and abs(x1 - x0) < 1 or min(abs(z0), abs(z1)) < 102.5 and abs(z1 - z0) < 1: STM[iz(max(z0, Z0)):iz(min(z1, Z1)), ix(max(x0, X0)):ix(min(x1, X1))] = True
 casings = []
-KEEP = {i3120}                                             # cased in an opening, to 2" over the steel; 91 / 93 / 2651 cross open elevator shafts: bare (the user, v2.6.6)
+KEEP = {i3120}                                             # cased in an opening, up to the floor's level; 91 / 93 / 2651 cross open elevator shafts: bare (the user, v2.6.6)
 for i in order:
     if i in UNCASED: continue
     m = ms[i]; _, bot = casing(m)
@@ -551,7 +551,8 @@ for i in order:
     if i in KEEP: cm = (mem == i) & inside & ~colm
     if not cm.any(): continue
     ceil = np.round(np.where(inside_b, TOP - T * IN, TOP - TBD * IN), 4)
-    if i in KEEP: ceil = np.where(OPENM, round(m['top'] + COVER, 4), ceil); cm = (mem == i) & inside & ~colm
+    if i in KEEP: ceil = np.where(OPENM, TOP, ceil);   # (v2.6.9, the user: to the finish floor's level; 2" over the steel before)
+    if i in KEEP: cm = (mem == i) & inside & ~colm
     for c in sorted(set(ceil[cm].tolist())):
         if c - bot < 1e-3: continue
         for i0, j0, i1, j1 in rects(cm & (np.abs(ceil - c) < 1e-6)):
@@ -744,6 +745,7 @@ for k in range(1, nb + 1):
 out = dict(level='B2', source='SCA-7 rev. 2 / SCA-8 rev. 2 (Concrete plans sub-level 1, El 284\'), registered on the columns; 8-AB1-5, 8-AB3-4, 8-AB4-12',
            raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, prisms=prisms, guards=GUARDS, walls=[], stairs=[], steps=[], ramps=RAMPS, bays=bays, openings=openlog,
            zones=[dict(x0=z[0], x1=z[1], z0=z[2], z1=z[3], t=z[4], what=z[5]) for z in ZONES])
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'b2')     # v2.6.9
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b2_concrete.json'), 'w'), indent=0)
 from collections import Counter
 print(len(bays), 'bays,', len(openlog), 'openings,', len(slabs), 'slab pieces', dict(Counter(round(s['t'] * 12, 1) for s in slabs)), ';', len(casings), 'casing pieces;',

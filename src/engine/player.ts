@@ -12,6 +12,11 @@ const R = 0.9, HEIGHT = 5.9, EYE = 5.4, EYE_CROUCH = 3.4, STEP = 1.25, G = 32.17
 const HEIGHT_CROUCH = 3.85;
 /** v2.1.15: the body narrows crouched (shoulders drawn in): 1'-6" across, so a 2'-0" opening is passed with room */
 const R_CROUCH = 0.75;
+/** v2.6.9, on a ladder: climbing speeds (ft/s) and how near the body must be to take hold (ft, level; from the line of the rungs) */
+const CLIMB = 5.2, CLIMB_FAST = 8.5, REACH = 4.5;
+/** what the feet are on, for its sound */
+export type Underfoot = 'grate' | 'stair' | 'plate' | 'steel' | 'rung';
+const METAL = new Set(['steel', 'steel_primer', 'safety_yellow', 'black_paint', 'checker_plate', 'rail']);
 /** the feet: the centre and two rings of 8 (0.4 and 0.8 ft out) */
 const FOOT: [number, number][] = [[0, 0], ...[0.4, 0.8].flatMap(r => Array.from({ length: 8 }, (_, i) => [r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4)] as [number, number]))];
 
@@ -19,6 +24,12 @@ export class Player {
   p: V3 = [0, 0, 0]; vy = 0; yaw = 0; pitch = 0; god = false; grounded = false; crouch = 0;
   /** the body's height now (it follows the crouch); the free height over the feet at the last step */
   private h = HEIGHT; private r = R; private headroom = Infinity; private bobA = 0; private bobPh = 0;
+  /** v2.6.9: the ladder in hand; `mv`: a short move on to it, or off it at an end */
+  ladder: World['ladders'][number] | null = null;
+  private mv: { from: V3; to: V3; t: number; T: number; off: boolean } | null = null;
+  /** a step's sound (main.ts gives it to the sound maker): what is underfoot, how hard (0 .. 1.5) */
+  onStep: ((on: Underfoot, gain: number) => void) | null = null;
+  private walked = 0; private under: Solid | null = null; private onLine: Solid | null = null; private fell = 0;
   private grid = new Map<number, number[]>(); private cell = 16;
   constructor(private world: World, readonly cam: THREE.PerspectiveCamera) {
     const s = world.spawn; this.p = [s.p[0], s.p[1] - EYE, s.p[2]]; this.yaw = s.yaw; this.pitch = s.pitch;
@@ -58,7 +69,7 @@ export class Player {
     const sens = 0.0022 * settings.sensitivity, inv = settings.invertY ? -1 : 1;
     this.yaw -= inp.lookDX * sens; this.pitch = Math.max(-1.55, Math.min(1.55, this.pitch - inv * inp.lookDY * sens));
     const k = inp.keys;
-    if (inp.pressed.has('KeyG')) { this.god = !this.god; this.vy = 0; }
+    if (inp.pressed.has('KeyG')) { this.god = !this.god; this.vy = 0; this.ladder = null; this.mv = null; }
     let f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - inp.moveY;
     let r = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + inp.moveX;
     const l = Math.hypot(f, r); if (l > 1) { f /= l; r /= l; }
@@ -66,6 +77,7 @@ export class Player {
     const fx = -sy, fz = -cy, rx = cy, rz = -sy;   // yaw 0 looks north (-z)
     const sprint = k.has('ShiftLeft') || k.has('ShiftRight');
     // under something lower than standing height the body stays crouched
+    if (!this.god && (this.ladder || this.mv)) { this.climb(dt, f, sprint, k.has('Space') && inp.pressed.has('Space')); this.place(0, 0); return; }
     const crouching = !this.god && (k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyC') || this.headroom < HEIGHT);
     this.crouch += ((crouching ? 1 : 0) - this.crouch) * Math.min(1, dt * 10);
     if (crouching && this.crouch > 0.999) this.crouch = 1;
@@ -77,19 +89,95 @@ export class Player {
     } else {
       const walk = Math.min(8.8, Math.max(2.3, settings.walkSpeed ?? 5.3));   // (v2.1.17: the Gameplay setting)
       const sp = crouching ? 2.2 : sprint ? 11 : walk;
-      const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, x0 = this.p[0], z0 = this.p[2];
+      const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n, x0 = this.p[0], y0 = this.p[1], z0 = this.p[2];
       for (let i = 0; i < n; i++) this.step(h, (fx * f + rx * r) * sp, (fz * f + rz * r) * sp, k.has('Space'));
       // v2.1.16 (the user: very slight view bobbing, its intensity a setting): the head rises once a step (a step ~2 1/2 ft, half a
       // stride) and sways once a stride, with the speed over the ground actually covered; at 100% 0.08 ft up and down, 0.04 ft aside
+      this.steps(Math.hypot(this.p[0] - x0, this.p[2] - z0), this.p[1] - y0, sp);
       const v = dt > 0 ? Math.hypot(this.p[0] - x0, this.p[2] - z0) / dt : 0, onGround = Math.abs(this.vy) < 0.5;
       this.bobA += ((onGround ? Math.min(1.3, v / walk) : 0) - this.bobA) * Math.min(1, dt * 8);
       this.bobPh = (this.bobPh + v * dt * (Math.PI / 2.5)) % (Math.PI * 2);
     }
+    this.place(sy, cy);
+  }
+
+  /** the camera at the eyes, with the walk's bob */
+  private place(_sy: number, _cy: number) {
+    const rx = Math.cos(this.yaw), rz = -Math.sin(this.yaw);
     const eye = this.god ? EYE : EYE_CROUCH + (EYE - EYE_CROUCH) * (this.h - HEIGHT_CROUCH) / (HEIGHT - HEIGHT_CROUCH);
     const I = this.god ? 0 : (settings.viewBob ?? 0.5) * this.bobA;
     const by = -0.08 * I * (0.5 - 0.5 * Math.cos(2 * this.bobPh)), bx = 0.04 * I * Math.sin(this.bobPh);
     this.cam.position.set(this.p[0] + rx * bx, this.p[1] + eye + by, this.p[2] + rz * bx);
     this.cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+  }
+
+  // ------------------------------------------------------------------------------------------------ ladders (v2.6.9)
+  /** the ladder within reach that the view is turned to (or at arm's length, whichever way it looks) */
+  ladderAt(): World['ladders'][number] | null {
+    if (this.god || this.ladder || this.mv) return null;
+    const p = this.p, vx = -Math.sin(this.yaw), vz = -Math.cos(this.yaw);
+    let best: World['ladders'][number] | null = null, bd = REACH;
+    for (const l of this.world.ladders) {
+      if (p[1] < l.bot - 1.5 || p[1] > l.top + 1.5 || (this.skipFn && this.skipFn(l.by))) continue;
+      const cx = l.x + l.nx * 1.15, cz = l.z + l.nz * 1.15, dx = cx - p[0], dz = cz - p[2], d = Math.hypot(dx, dz);   // to the rungs
+      if (d < bd && (d < 1.2 || (dx * vx + dz * vz) / d > 0.35)) { bd = d; best = l; }
+    }
+    return best;
+  }
+  /** take hold of the ladder in reach, or let go of the one in hand; true when either happened */
+  useLadder(): boolean {
+    if (this.ladder) { this.ladder = null; this.mv = null; this.vy = 0; this.walked = 0; return true; }
+    const l = this.ladderAt(); if (!l) return false;
+    const y = Math.max(l.bot + 0.3, Math.min(l.top - 1, this.p[1])), from: V3 = [...this.p], to: V3 = [l.x, y, l.z];
+    this.ladder = l; this.vy = 0; this.walked = 0;
+    this.mv = { from, to, t: 0, T: 0.28, off: false };
+    return true;
+  }
+  /** on the ladder: straight up with W, straight down with S; off at the end it is going to */
+  private climb(dt: number, f: number, fast: boolean, drop: boolean) {
+    const m = this.mv;
+    if (m) {
+      m.t = Math.min(m.T, m.t + dt); const u = m.t / m.T, s = u * u * (3 - 2 * u);
+      for (const a of [0, 1, 2]) this.p[a] = m.from[a] + (m.to[a] - m.from[a]) * s;
+      if (m.off) this.p[1] += 0.35 * Math.sin(Math.PI * u);                  // the hop
+      if (u >= 1) { this.mv = null; if (m.off) { this.vy = 0; this.fell = 0; this.duck(); } else this.onStep?.('rung', 0.8); }
+      return;
+    }
+    const l = this.ladder!;
+    if (drop) { this.ladder = null; this.vy = 0; return; }
+    this.crouch += (0 - this.crouch) * Math.min(1, dt * 10); this.h = HEIGHT + (HEIGHT_CROUCH - HEIGHT) * this.crouch;
+    const y0 = this.p[1], dy = (f > 0.15 ? f : f < -0.15 ? f : 0) * (fast ? CLIMB_FAST : CLIMB) * dt;
+    this.p[0] = l.x; this.p[2] = l.z; this.p[1] = y0 + dy; this.bobA = 0;
+    // a hand's width of sway from side to side, a rung of each foot in turn, and its sound every other rung
+    this.walked += Math.abs(dy); const every = 2 * l.rung;
+    if (this.walked >= every) { this.walked -= every; this.onStep?.('rung', fast ? 1.1 : 0.9); }
+    const end = this.p[1] >= l.top ? l.head : this.p[1] <= l.bot ? l.foot : null;
+    if (end) {
+      const y = this.p[1] >= l.top ? l.top : l.bot; this.p[1] = y;
+      this.ladder = null; this.mv = { from: [...this.p], to: [end[0], y, end[1]], t: 0, T: 0.3, off: true };
+    }
+  }
+  /** off a ladder under something low: the body is crouched from the start */
+  private duck() {
+    const p = this.p; let ceil = Infinity; this.near(p[0], p[2], this.ns);
+    for (const s of this.ns) for (const [ox, oz] of FOOT) { const sp = this.span(s, p[0] + ox, p[2] + oz); if (sp && sp[0] > p[1] + HEIGHT_CROUCH - 0.5 && sp[0] < ceil) ceil = sp[0]; }
+    this.headroom = ceil - p[1]; if (this.headroom < HEIGHT) { this.crouch = 1; this.h = HEIGHT_CROUCH; }
+  }
+  /** the feet's sound: one every stride on metal, one a landing (d: ground covered, dy: rise) */
+  private steps(d: number, dy: number, sp: number) {
+    if (!this.grounded) { this.fell = Math.max(this.fell, -this.vy); return; }
+    const on = this.surface();
+    if (this.fell > 4) { if (on) this.onStep?.(on, Math.min(1.5, 0.6 + this.fell / 20)); this.walked = 0; }
+    this.fell = 0;
+    // a step: 2 1/2 ft at a walk, longer at a run; on stairs two risers' climb
+    const stairs = Math.abs(dy) > 0.25 * d; this.walked += stairs ? Math.hypot(d, dy) : d;
+    const every = stairs ? 1.55 : sp > 8.9 ? 3.6 : sp < 2.3 ? 1.7 : 2.5;
+    if (this.walked >= every) { this.walked %= every; if (on) this.onStep?.(on, sp < 2.3 ? 0.45 : sp > 8.9 ? 1.15 : 0.85); }
+  }
+  private surface(): Underfoot | null {
+    const s = this.onLine ?? this.under; if (!s || !METAL.has(s.mat)) return null;
+    if (this.onLine) return 'stair';
+    return /:grat/.test(s.tag) ? 'grate' : /stair|ladder/.test(s.tag) ? 'stair' : s.mat === 'checker_plate' ? 'plate' : 'steel';
   }
 
   private ns: Solid[] = [];
@@ -165,7 +253,7 @@ export class Player {
     }
     // vertical
     this.vy -= G * dt; if (jump && this.grounded) this.vy = 12;
-    let ny = p[1] + this.vy * dt, ground = on ? on.y : -Infinity, ceil = Infinity;
+    let ny = p[1] + this.vy * dt, ground = on ? on.y : -Infinity, ceil = Infinity, under: Solid | null = null;
     for (const s of this.ns) {
       if (past(s)) continue;
       const bb = solidAABB(s);
@@ -174,7 +262,7 @@ export class Player {
       for (const [ox, oz] of FOOT) {
         const sp = this.span(s, p[0] + ox, p[2] + oz); if (!sp) continue;
         const [bot, top] = sp;
-        if (top <= p[1] + STEP + 1e-4 && top > ground) ground = top;
+        if (top <= p[1] + STEP + 1e-4 && top > ground) { ground = top; under = s; }
         if (bot >= p[1] + this.h - 1e-4 && bot < ceil) ceil = bot;
       }
     }
@@ -183,7 +271,7 @@ export class Player {
     else this.grounded = false;
     if (ny + this.h > ceil) { ny = ceil - this.h; this.vy = Math.min(0, this.vy); }
     if (ground > -Infinity && ground > p[1] && ground <= p[1] + STEP) ny = Math.max(ny, ground);   // step up
-    p[1] = ny;
+    p[1] = ny; if (this.grounded) { this.under = under; this.onLine = on && !under ? on.c.by : null; }
     this.headroom = ceil - ny;
   }
 

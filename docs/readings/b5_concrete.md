@@ -164,3 +164,8 @@ the +12'-6" roof, as the framing gives.
   pieces' underside) were architecture, not structure: removed.  The two slab pieces stay (SCA-2 draws them); they sit on those walls
   once the architecture builds them.
 - Kept: the step walls in the slab changes (8-AB4-8.1 B-B, 48 pieces); every other piece regenerated unchanged but for fewer splits.
+
+
+## v2.6.9: tops at the floor, joints closed (the user)
+Casings with no slab over them are cast up to their own roof's level (255.5, 254.5, 252.5, 253.0), not 2" over the steel.  Off it still: 5913 / 5916 at "(+9'-4")" (SCA-2) and the west strip's edge beams 5907 / 5910 - 5912, whose steel stands 2" over the strip's roof.
+The pieces are in `tools/plans/joints.py` with the reason for each; found with `joint_check.py` (looking up) and `outline_check.py` (looking down).

@@ -18,4 +18,12 @@ A-A-8 - A-A-14 measure 11.7 px/ft on the 4872 px scan: measure near the spot, of
 - **ASSUMED:** the makes (rail: 1 1/2" std pipe; ladders: `src/building/ladder.ts`); the goosenecks' height, 3'-6"; the ladders' brackets between the floor and the roof beam wait for the block wall they fix to.
 - **Headroom at the north ladder:** B4's 4007 runs over the roof's edge, 5'-9" over it: the body ducks (`player.ts`).
 - **Not built, seen on the sheets:** the 8" curbs under the plenum doors (with the block walls); A-A-14's "2'-6" wide 60 deg iron stair" from B2's pump room up through a "well opening above", by 1109: **with B1**.
-- **Seen, not touched:** 68 of B5's connection angles end level with the slab's top (about 1 1/4" square each, they can flicker): from v2.4, for the next pass over B5.
+- B5's 68 connection angles level with the slab's top: 1/8" under it since v2.6.9.
+
+## A-AB-238 rev 9, the condensate pits' trenches (v2.6.9)
+- **Plan of condensate pit, El 242'-0":** the curb 6" x 8" round the pit, "END OF CURB" on the trench's edge angle both sides; the rail's line goes on across the trench; the cover runs through to the pit's edge.
+- **N:** 3" x 2" x 1/4" continuous edge angle (2" flush in the floor, 3" down the trench's face), anchor straps 2'-0" o.c. (cast in, not built); checkered steel plate, 1/4" by scale; 1 1/2" x 1 1/2" x 1/4" continuous angle under its edge, neoprene
+  gasket between (3/16" by scale); "T" supports 4'-0" o.c. (about 2" x 1 1/2" x 1/4" by scale).  **N1:** two 1 1/2" angles back to back where the branch meets the trench.  **N2:** the 1 1/2" angle along the plate's end at the pit.
+- The sheet is marked for both towers (Contract 310 Tower "A", 311-05 Tower "B"): the covers are built in both.
+- **SCA-4 again:** its "6" Curb El +0'-8"" notes point at the NW plenum shaft's north and west sides and the SW one's south and west: curbs there only (RULES 140).
+

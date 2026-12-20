@@ -7513,7 +7513,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -89.9792,
@@ -7524,7 +7524,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -91.0833,
@@ -7535,7 +7535,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -89.3958,
@@ -7546,7 +7546,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -91.0833,
@@ -7557,18 +7557,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -91.0833,
-"x1": -66.4896,
-"z0": -20.4479,
-"z1": -19.9479,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -91.0833,
@@ -7579,62 +7568,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -66.9896,
-"x1": -66.6719,
-"z0": -39.1406,
-"z1": -38.375,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -66.9896,
-"x1": -66.4896,
-"z0": -38.375,
-"z1": -27.6719,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -66.9896,
-"x1": -66.6719,
-"z0": -27.6719,
-"z1": -24.0833,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -66.9896,
-"x1": -66.4896,
-"z0": -24.0833,
-"z1": -20.4479,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -91.0833,
-"x1": -66.4896,
-"z0": 19.9479,
-"z1": 20.4479,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -91.0833,
@@ -7645,7 +7579,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -91.0833,
@@ -7656,7 +7590,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -89.3906,
@@ -7667,7 +7601,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -91.0833,
@@ -7678,7 +7612,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -89.9792,
@@ -7689,7 +7623,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -91.0833,
@@ -7700,51 +7634,7 @@
 "top": 264.6666666666667,
 "tag": "curb",
 "mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -66.9896,
-"x1": -66.4896,
-"z0": 20.4479,
-"z1": 24.0833,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -66.9896,
-"x1": -66.6719,
-"z0": 24.0833,
-"z1": 27.6719,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -66.9896,
-"x1": -66.4896,
-"z0": 27.6719,
-"z1": 38.375,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
-},
-{
-"x0": -66.9896,
-"x1": -66.6719,
-"z0": 38.375,
-"z1": 39.1406,
-"bot": 264.0,
-"top": 264.6666666666667,
-"tag": "curb",
-"mat": "concrete",
-"src": "SCA-4: \"6\" Curb El +0'-8\"\" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
+"src": "SCA-4: \"6\" Curb El +0'-8\"\" on the A/C plenum opening's north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)"
 },
 {
 "x0": -2.8337,

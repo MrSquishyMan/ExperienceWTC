@@ -4,14 +4,15 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 137 are the
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 142 are the
   latest.  110 – 120 from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round
   what passes, edges as close as the sheets allow, every view of a sheet read before it is reported.  121 – 126 from B5 and B3: what is
   welded to a face stands on it, no concrete round the columns and no walls, a Book 6 detail is the connection's picture, an offset
   judged by its strings and neighbours, no steel face in a concrete face, every part of every member there.  127 – 129: casings run whole, the same
   shaft on every level, (+4) over the floor.  130 – 137: every scheduled bolt, every view of a detail,
   beams in open elevator shafts bare, the arch. plan decides a wall, a walkable way is walked, a smudged string judged by its neighbours,
-  a finished level checked whole).
+  a finished level checked whole.  138 – 142: one finish floor, casings to the floor and joined clean, curbs where the note points,
+  ladders taken with E, a wall's joints by its own schedule).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
 - **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
 
@@ -490,3 +491,14 @@ Tags:
      concrete over both its sheets, the floor for holes, its shafts beside the level below (this found B3's two over-opened shafts), every way walked.
 137. **An architectural sheet is measured near the spot** (v2.6.8): off two columns beside the thing, on the scan's own pixels (not a preview scaled down), since A-A sheets are out 1 - 7 ft as a whole.  A
      number read for the user is checked so before it goes to him (v2.6.8: 2'-6" given for a stair drawn 1'-6 1/2").
+138. **The finish floor is one surface** (v2.6.9, the user: "the finish floor should be consistent everywhere"): nothing structural comes up to it: footing encasements, pit and trench walls, piers and
+     grade beams stop under the slab, which runs over them to the real openings' faces.  A clip or plate ending level with the floor stops 1/8" under it.  (Tower B's PATH side, El 245, stays as built.)
+139. **A casing's top is the finish floor's level, and its joints are clean** (v2.6.9, the user: "they reach the ends of one another, corners aren't all jagged with random cuts and divits"): round and across an opening a
+     casing comes up to the floor, not to 2" over its steel, unless the sheet writes another elevation; casings run on to each other; an opening is a plain rectangle.  After any concrete change:
+     `top_map.ts`, then `outline_check.py` (looking down) and `joint_check.py` (looking up); what they find goes in `tools/plans/joints.py`.
+140. **A curb goes only where its note's leader points** (v2.6.9, the user, at B4's plenum shafts: the line 6" off the beam on the other sides was the slab's edge), and stops where a trench or a ladder's way crosses it; the rail goes
+     on over a trench and opens at a ladder.
+141. **A ladder is taken, not walked into** (v2.6.9, the user): `world.ladders`: E or a click, W / S straight up and down, off at the end it is going to.  Steep stairs stay `world.climbs`.  Metal underfoot sounds (`Player.surface`): a new
+     metal floor's material goes in its `METAL` list.
+142. **Walls drawn "alike" are read one by one** (v2.6.9: wall 200's braces and the X's of walls 200 - 400 had been copied from wall 100 since v2.0): each wall, tower and level by its own schedule and elevation; "ASSUMED as" is a
+     debt to pay when the sheet is in hand.

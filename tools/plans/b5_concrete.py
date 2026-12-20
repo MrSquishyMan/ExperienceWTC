@@ -621,13 +621,34 @@ for t in levels:
 for i0, j0, i1, j1 in rects(pm):
     slabs.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), top=PART['top'], t=round(PART['t'], 4), part=True))
 casings = []
+# v2.6.9 (the user: "the top of all encased beams should be flush with the finish floor level"): where no slab lies over a casing (round and across the
+# openings, past a roof's edge) it is cast up to its own roof's top, not to the slab's underside or 2" over the steel.  Two kinds stay off a roof's level:
+# 5913 / 5916 (SCA-2 writes their "el. (+9'-4")"), and the west strip's edge beams, whose steel stands 2" over the strip's roof (+8'-8" / +7'-8" by
+# SA-3 beside roofs at +8'-6" / +7'-6": 2" of cover over them, a low upstand)
+COVERED = np.zeros_like(wall)
+for t in levels: COVERED |= lvmask[t]
+COVERED |= pm
+def flush(m, c, covered):
+    if covered: return c
+    for t in levels:
+        if abs(c - (t - T_SLAB)) < 2e-3: return t                                            # cast to a slab's underside that does not come this far
+        if abs(c - (m['top'] + COVER)) < 2e-3 and abs(m['top'] + OVER - t) < 2e-3: return t   # 2" over the steel, its roof 4" over it
+    return c
+raised = 0
 for (i, j0, i0_, own, ceil, bot) in cas_cells:
+    m = ms[i]
+    bare = own & ~COVERED[j0:j0 + own.shape[0], i0_:i0_ + own.shape[1]]
+    for c in sorted(set(ceil[bare].tolist())):
+        f = round(flush(m, c, False), 4)
+        if f != c: raised += int((bare & (ceil == c)).sum()); ceil[bare & (ceil == c)] = f
     m = ms[i]
     for c in sorted(set(ceil[own].tolist())):
         for i0, jj0, i1, jj1 in rects(own & (ceil == c)):
             casings.append(dict(x0=round(fx(i0 + i0_), 4), z0=round(fz(jj0 + j0), 4), x1=round(fx(i1 + i0_), 4), z1=round(fz(jj1 + j0), 4), bot=round(bot, 4), top=c,
                                 no=m['no'], shape=m['shape'], cov=round(cover_b(m), 4)))
-for (cm, bot, c, mb) in openfill:
+print('casings raised to the roof beside them:', raised, 'cells')
+for (cm, bot, c0_, mb) in openfill:
+  for cm, c in ((cm & COVERED, c0_), (cm & ~COVERED, flush(mb, c0_, False))):
     for i0, j0, i1, j1 in rects(cm):
         casings.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), bot=round(bot, 4), top=round(c, 4),
                             no=mb['no'], shape=mb['shape'], cov=round(cover_b(mb), 4), edge=True))
@@ -796,18 +817,17 @@ def rail(base, *pts, drops=None):
     if drops: g['drops'] = drops
     GUARDS.append(g)
 ZN, ZS, ZW = 43.1253 - RE, 43.1247 - RE, 43.042 - RE             # the main roof's and its wings' north and south edges
-UP5920 = lambda a, b: [dict(x0=39.4997, x1=46, z0=a, z1=b, base=255.3334)]      # (5920's casing runs on over the wing to 507 / 1007, 2" under the main roof)
 for a, b in ((-64.75, -46.6667), (-44.6667, -25.6668), (-23.6668, -5.5835), (-3.5837, -1.45), (1.45, 3.5832), (5.25, 23.7499)): rail(255.5, (a, -ZN), (b, -ZN))
-rail(255.5, (25.75, -ZN), (44.6665, -ZN), drops=UP5920(-44, -42))
+rail(255.5, (25.75, -ZN), (44.6665, -ZN))
 for a, b in ((-64.75, -46.6667), (-44.6667, -25.7502), (-23.75, -5.25), (-3.5837, 3.5832), (5.5832, 23.6666)): rail(255.5, (a, ZS), (b, ZS))
-rail(255.5, (25.6663, ZS), (44.6665, ZS), drops=UP5920(42, 44))
+rail(255.5, (25.6663, ZS), (44.6665, ZS))                            # (over the wing on 5920's casing, level with the main roof since v2.6.9)
 XW = -91.7504 + RE; rail(255.5, (XW, -16.1), (XW, 19.9))                        # the main roof's west edge, from the stair to the south A.C. shaft
 XE = 39.4997 - RE                                                               # its east edge, between the wings: 707 and 806 stand in it
 rail(255.5, (XE, -16.9167), (XE, -6.5837)); rail(255.5, (XE, -3.5837), (XE, 4.0416)); rail(255.5, (XE, 7.0414), (XE, 17.4163))
 # the wings (+12'-6")
 rail(254.5, (46.6665, -ZW), (64.7499, -ZW)); rail(254.5, (46.6665, ZW), (64.7499, ZW))
 rail(254.5, (39.8, -16.5837 - RE), (67.083 - RE, -16.5837 - RE), (67.083 - RE, -24.0)); rail(254.5, (66.583 - RE, -38.125), (66.583 - RE, -31.75))
-rail(254.5, (39.8, 17.083 + RE), (66.583 - RE, 17.083 + RE), (66.583 - RE, 23.8334)); rail(254.5, (66.583 - RE, 31.7), (66.583 - RE, 38.125))
+rail(254.5, (39.8, 17.083 + RE), (67.083 - RE, 17.083 + RE), (67.083 - RE, 23.8334)); rail(254.5, (66.583 - RE, 31.7), (66.583 - RE, 38.125))
 # the +10'-6" roof by 509 and the +8'-6" roof by 1009
 rail(252.5, (66.9166, -43.2087 + RE), (89.4168 - RE, -43.2087 + RE), (89.4168 - RE, -26.8337 - RE), (66.9166, -26.8337 - RE))
 rail(250.5, (66.9166, 26.8747 + RE), (81.1663 - RE, 26.8747 + RE), (81.1663 - RE, 28.55)); rail(250.5, (81.1663 - RE, 31.45), (81.1663 - RE, 39.1564)); rail(250.5, (79.1427, 40.5 - RE), (66.9166, 40.5 - RE))
@@ -817,8 +837,6 @@ rail(250.8334, (-90.5837 - RE, -89.9), (-90.5837 - RE, -43.1667)); rail(249.5, (
 sl = 'A-A-9 "iron gooseneck ladder down to El (242\'-0")"'
 LADDERS = [dict(name='from the main roof between 504 and 505', axis='z', out=-1, face=-43.1253, at=0.0, bot=242.0, top=255.5, inset=round(RE, 4), bracket=[254.05], src=sl),
            dict(name='from the +8\'-6" roof by 1009', axis='x', out=1, face=81.1663, at=30.0, bot=242.0, top=250.5, inset=round(RE, 4), bracket=[249.75], src=sl)]
-# the south-east wing's corner: the slab on over 5917's casing (the corner the two edges make; the casing stands 2" lower)
-slabs.append(dict(x0=66.083, z0=17.083, x1=66.583, z1=17.4284, top=254.5, t=round(254.5 - 254.3334, 4)))
 # "STEP UP" (A-A-9, at 5840's line): the step itself, the 1'-0" from the wings' +12'-6" roofs up to the main floor (the casing's face);
 # no extra step (the user, v2.2.15 review)
 STEPS = []
@@ -839,6 +857,7 @@ for (x, z, what), d_ in zip(through, OD):
 out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\'), registered on 83 columns (rms 2.1 px = 2"); A-A-9 rev. 9 (the roofs over the plenums, the stairs); the B5 framing',
            raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, boxes=boxes, polys=polys, openings=openlog, stairs=STAIRS, guards=GUARDS, ladders=LADDERS, steps=STEPS, bays=bays,
            through=[dict(x=x, z=z, what=w_, od=round(d_, 5)) for (x, z, w_), d_ in zip(through, OD)], collars=collars, holes=HOLES, part=PART)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'b5')     # v2.6.9
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b5_concrete.json'), 'w'), indent=0)
 print(len(bays), 'bays', sum(b['opening'] for b in bays), 'open / no slab', 'levels', levels, len(slabs), 'slab boxes', len(casings), 'casing boxes',
       len(walls), 'wall boxes', len(boxes), 'added boxes (H-H, bands, channel casing)')

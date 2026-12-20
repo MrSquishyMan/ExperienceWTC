@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.6.8 (2026-12-19; conversation v2.6 — B3 / B4's review fixes finished (v2.6.1), the dev view (v2.6.2), B2's steel (v2.6.3), its connections (v2.6.4), its concrete and the nine elevator pits (v2.6.5), the user's B2 review (v2.6.6), B2 checked whole (v2.6.7), **the rails, curbs, stairs and ladders of B6 - B2 and the handoff (v2.6.8)**)  ·  **Next:** v2.7: anything left of the B2 review, then **B1**, in the same order (steel, connections, concrete)
+**Last version:** v2.6.9 (2026-12-19; conversation v2.6, closed: B3 / B4's review finished, the dev view, **B2 complete** (steel, connections, concrete, the nine pits, checked whole), the rails, curbs, stairs and ladders of B6 - B2, the last fixes)  ·  **Next:** v2.7: **B1 structure** (El 294), in the same order: steel, connections, concrete, check
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -148,7 +148,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    at 503, 20-A-2's beams at 1003); SCA-8 is later than SA-6: 2602 (-3'-4") at 1001 stays; the nine elevator pits' concrete built
    with the structure (no block walls).
    **Steel: done (v2.6.3); connections: done (v2.6.4, `docs/readings/b2_framing.md`); concrete and the nine pits: done (v2.6.5, `docs/readings/b2_concrete.md`).
-   The user's review: done (v2.6.6); the whole level checked (v2.6.7, `docs/readings/b2_audit.md`).  Next: B1 (v2.7): ask the user for its sheets (framing SA-7, its concrete plans, the architectural plan A-A-15: rev 12 is in hand from this conversation, ask again if it is gone); the iron stair up from B2's pump room goes in with it (`docs/readings/rails_ladders.md`); Book 8's sections for its level are in hand.**
+   The user's review: done (v2.6.6); the whole level checked (v2.6.7, `docs/readings/b2_audit.md`).  Next: B1 (v2.7).  Its sheets are on the user's computer, folder "2 - Tower A" > WTC 1 - Structural / Architectural and "14 - Structural Drawing Books" (connected read-only in v2.6; ask to connect them again): framing SA-7 rev 5, concrete SCA-9 rev 3 and SCA-10 rev 3, arch. A-A-15 and A-A-16; Book 8's sections for the level are in hand.  The 2'-6" wide 60 deg iron stair up from B2's pump room by 1109 goes in with it (`docs/readings/rails_ladders.md`).**
    The order as the user set it (2026-12-16, "order looks good"): v2.5.1 steel from the strings and Book 5,
    20-A-1 and 20-A-2 (**done**) -> **connections v2.5.4 / v2.5.6 – v2.5.8 (every end); studs: none (Book 5); concrete v2.5.9 (done)** -> v2.5.2 the user's review fixes (**first: B5's column wraps and block walls out, done**; B3's steel review pending) -> v2.5.3 every connection from Book 6 (index WTCI-20 pp9 – 12) and
    20-AB-16 Det. A / B -> v2.5.4 concrete (SCA-5's 5" core, SCA-6's 4 1/2" floor and its 8" / 12" / 18" / 11" bays, Book 8 8-AB4-11.1 –
@@ -224,191 +224,18 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
-`docs/history/handoff_v2.4.md`.
+`docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
-- **v2.6.8 (2026-12-19): the rails, curbs, stairs and ladders of B6 - B2** (the user, on new full-size sheets): `docs/readings/rails_ladders.md`.  B6: curb, yellow rail and black ladder at both
-  condensate pits.  B5: the unpainted rail round every plenum roof, two black gooseneck ladders, the stairs at 60 / 60 / 40 deg, 3'-0" wide, unpainted.  B4: rails on the A.C. shafts' curbs.  The 16 / 17
-  shaft's stair back at 70 deg (the user).  New: `src/building/ladder.ts`, `guard_rail.ts` takes closed loops and lower floors, `world.climbs` a `pace`; `walk_check.ts` walks all of them (ONLY=regex).
-  Checks: 0 overlaps, 0 floating, offline QA 19 / 19; browser QA not run.
+- **v2.6.9 (2026-12-19): the conversation's last fixes** (the user's eight items, then the casings).
+  (1) **Condensate pits** (A-AB-238): the rail open 2'-4" at the ladder; the curb stops each side of the trench, the rail goes on over it.  (2) **Trench covers**: 1/4" checkered plate flush in the floor
+  (new material `checker_plate`), edge angles L3x2x1/4, L1 1/2 under the edges on gaskets, "T"s 4'-0" o.c., both towers (`trenchCovers` in foundations.ts).  (3) **Ladders**: E or a click takes hold
+  (`world.ladders`, `Player.useLadder` / `climb`), W / S straight up and down at 5.2 ft/s (Shift 8.5), off at either end, E or Space lets go; a prompt under the view.  (4) **Sounds** on ladders, iron
+  stairs, grating, checkered plate and bare steel (`src/ui/sound.ts` `footstep`, made in code; Options > Audio > Player); concrete is silent still.  (5) **B4's plenum curbs** only on the two outer sides of each shaft (SCA-4's notes).
+  (6) **B6's finish floor is one slab** over encasements, pit and trench walls, the elevator pit's walls, the pipe posts' piers and the grade beam; they all end at El 241'-6".  (7) **B3's south band** stops on the
+  columns' outer faces.  (8) **The exterior wall below the trees**: every weld of Book 1 (Weld No. 1 per column off 1-A2-10 - 17, butt seams, webs' fillets, the splices at El 287 and 318 with lugs), about 14,000 solids;
+  only the web laps are bolted.  Found on the way: **wall 200's braces differ at 224** (G204A / G205A / G213A, SA-126) and each wall's X's run their own way; **the corner channels' flanges turn out**, with a return along
+  each column (1-A2-42 / 43): both had been wrong.  (9) **Casings B5 - B2**: tops at the floor round and across every opening, 32 joints closed (`tools/plans/joints.py`); clips that ended level with the
+  floor (about 410 on B3 / B2, 68 on B5) now 1/8" under it, the slab whole over them.  New checks: `top_map.ts` + `outline_check.py` (looking down), `joint_check.py` (looking up).
+  Checks: 0 overlaps, 0 floating, every way walks (ladders taken in the real page too), offline QA 19 / 19.  Browser QA not run; the lit view no longer loads in this workspace (8 GB: v2.6.8 runs out the same way; the light map grew 3%): look at lit things on the user's screenshots or in `?dev`.
 
-- **v2.6.7 (2026-12-19): B2 checked whole** (the user: "run a comprehensive check and analyze the entire level").  `docs/readings/b2_audit.md`: what was checked, how, and what was found.  On B2: gaps in
-  the casings over the pits' hung beams (an uncased member no longer claims a strip), the A.C. shaft by 1008 2" long.  On B3: two A.C. shafts opened over whole bays, the shaft north of 5678 and 903 - 904's
-  north edge, sixteen casing faces brought flush to their openings, the curbs complete from A-A-12 (6" wide).  The user's notes: **the 16 / 17 grating at El 274'-0"** (its stair 60 deg, taken back in v2.6.8); railings at openings are
-  built now (yellow; black in elevator shafts; unpainted in the plenums).  New: `tools/plans/walk_check.ts` (every way of B2 walked by the player's code).  `qa/checks.ts` takes 8 min here.  Checks: 0 overlaps,
-  0 floating, bolts 0 flagged, offline QA 19 / 19; browser QA not run.
-
-- **v2.6.6 (2026-12-19): the user's B2 review, and the handoff.**  (1) The beams across the open elevator shafts bare: 91, 93, 2651 along FE 48's opening; B3's 91 / 93 too.  (2) 3120's
-  6" wall out, its casing in.  (3) The 16 / 17 shaft: grating floor, the iron stair from the pit and the rail (El 276, put right in v2.6.7), painted black (`shaft_grating.ts`,
-  `guard_rail.ts`, `data/tower_a/shaft_16_17.json`; new material `black_paint`, shape of `iron_stair.ts` by options).  (4) The A.C. plenums' 8" curbs (B2 NW / SW, B3 west of the core).  (5) `world.climbs`: a ship ladder the body climbs along its nosing line (player.ts).
-  A generator slip found: an uncased strip wholly inside an opening was skipped before its own rule was read (93 had been bare by accident).  Checks: 0 overlaps, 0 floating; offline QA
-  19 / 19; the stair walked up and down in a simulation; browser QA not run.  Live view loaded and looked at: light engine set-up 364 s here in software (v2.6.5: 326 s, the same way).
-
-- **v2.6.5 (2026-12-19): B2's concrete and the nine elevator pits** (SCA-7 / SCA-8, Book 8 8-AB4-12.1 - 12.7; the user: "you may continue").  `tools/plans/b2_concrete.py` (B3's
-  method): the slab bay by bay, the corridor's 18 / 16 / 12 / 8 / 6" steps, the pump room 2" down, 58 openings, casings, the band seated on the wall's struts with their trough filled, the
-  two ramps and the "(+6")" floor; the pits' floors, 8" walls, dividers, landings and stairs; the 6" wall round 3120.  `concrete.ts`: `prisms` (outlines in the x - elevation plane).
-  `qa/checks.ts` pairs solids by plan cells, as steel_check.  Checks: 0 overlaps, 0 floating, no two concrete faces in one plane; offline QA 19 / 19; browser QA not run (dev-view pictures
-  looked at).  Regenerate: band_dump (the query is in the script's header), then the script.  `polyPlate` takes convex outlines only: split the others.
-
-- **v2.6.4 (2026-12-19): B2's connections** (the user: "keep'er goin buddy"; "don't forget to slightly shrink the small rectangular shaft on b5 next to the stair").
-  Every end from Book 6 (`tools/plans/conn_b2.py`, a hook of `connections.py`), V-V, Y-Y, type 469.  Found on the way and put right on B5 / B4 / B3: 283I's angle 7/8", 370's seat at
-  the column's other end, 5 1/2" top clips without bolts on wide flanges (296 bolts on B3), 16B26's depth.  The small shaft by 805 on one set of strings on B5 / B4 / B3 (2'-2" x 4'-4").
-  `steel_check.ts` by plan cells (its sweep had grown to minutes; RX=':b[2345]:' covers all four levels); Offline QA 19 / 19; 0 overlaps, 0 floating, 14,535 bolts 0 flagged (B5 - B2); browser QA not run.  `bolt_grip.ts` takes b2; `end_check.py` skips splices.  Regenerate with
-  `b5_framing.py` / `b4_framing.py` <TowerA_Structural_Modernized.pdf>, `b3_framing.py`, `b2_framing.py`.
-
-- **v2.6.3 (2026-12-19): B2's steel** (SA-6 rev 5; the user: "go").  322 members, 158 numbers, each on its string with Book 5's shape; the nine pits'
-  30WF108s at (-2'-8"), their flanges cut where they pass the columns (325A); SCA-7's 20-A-1 channels and 20-A-2 beams; 2602 (SCA-8).  In
-  `b2_framing.py` the ends 'pass' (325A), 'under' (312A), 'side' (265A) and splices are new.  Each member measured against its drawn line; no
-  overlaps.  3919 ×4, 2628, 3986 and what they carry touch nothing until v2.6.4.  **No B2 clips, bolts or seats yet.**  Offline QA 18 of 19: "no floating steel" fails
-  on those pieces (157) and is left failing on purpose: v2.6.4's seats and hangers must clear it.  Browser QA not run.
-
-- **v2.6.2 (2026-12-19): the dev view** (the user: "what if we add a dev mode where there's no shading? ... simple colors and a universal
-  light level ... a toggle switch in the gameplay tab ... only from the menu").  Options > Gameplay > View: Live / Dev view, changeable
-  on the main menu only (`settings.devMode`; locked while paused, left alone by Defaults; `?dev` for QA).  `src/render/dev_view.ts`: every solid
-  in one flat colour by what it is (`devColor`; the key under H), a fixed tone by the way its face looks, steel edges in the shader, the
-  concrete's only where its boxes make a real corner (`boxEdges`: no lines between pieces of one slab); no textures, light prep, light
-  engine, sun or shadows (`NoLight` stands in).  The layers work as in the live view.  **Load time, both views:** the hidden-face pass was 47 of
-  the site's 60 s here; it is now worked out by the build (`tools/bake_cull.ts`, 20 KB in the file, kept in dist/ by a hash of its sources;
-  `src/world/cull_baked.ts` applies it when the solids' signature fits, else works it out as before).  The first build after a model change
-  takes a minute longer.  Here, without a graphics card: dev view 11 s; live 157 s (195 s in v2.6.1), same texels, triangles and meshes.
-  QA: `qa/menu_check.py` walks the toggle there and back.  To look at the model: `?scene=site&offscreen&dev` and `__WTC.snapshot()`.
-
-- **v2.6.1 (2026-12-18): B3 finished, B4's shafts** (the user: "FE50 opening on b4 isn't fully open yet"; "on b3 you made openings that
-  weren't there for the diagonal bracing"; "most of the slab openings are not perfectly consistent across each level, and all beam
-  encasements need cleaning up"; "yes 4" a.f.f.").  (1) The twenty (+4) members raised 4" (El 274'-4"), their ends rebuilt as 472A - 472E
-  (the top flange cut back, its 1/2" plate under the girder's flange) and 472F (type 445's right end).  (2) B3's casings laid out again:
-  runs of members share faces and soffits, ends on the girder casing's far face, a partner, a closed corner or the column (RULES 127);
-  thickness slivers beside casings taken into their bay.  (3) The band cut round the columns only; the braces cast in.  (4) Every core
-  shaft read again on SCA-3 / SCA-5 / SCA-7 side by side and one string used on B4 and B3 (RULES 128): FE 50 whole from "116'-9"" to
-  "107'-3"" on both, with its 8" sill at (-2"); three shafts B3 had left out (507, 805, the 8" one at 903).  (5) The header by the corridor on
-  "202'-3"" (was misread 200'-3"), 2693 on "126'-1"".  (6) B4's (+6") floor widened to A-A-10's room.  (7) The connection review: all 654
-  scheduled ends touch what they hold and what holds them (`tools/plans/end_check.py`; 364 / 445 ends by plates on the neighbouring
-  piece), all 3,647 bolts grip (`bolt_grip.ts` now takes b3: until now it silently read B5's data for b3), each of the 70 details rendered
-  and looked at.  Checks: steel_check 0 / 0; no steel face shares B3's or B4's floor plane; offline QA 19 / 19.  New: `view.c` / `view.py`.
-
-- **v2.5.13 (2026-12-18): the conversation's handoff** (the user: "is the hand off and everything written").  `CHANGES.md` v2.5 written;
-  `RULES.md` 123 – 126 (Book 6's details are the connection's picture; a drawn offset judged by its strings and neighbours; no steel face
-  in a concrete face; every part of every member there) and the reading guide's J range; this file: §7 item 3 now starts v2.6 with the
-  rest of the B3 review, v2.4's log and queue item moved word for word to `docs/history/handoff_v2.4.md`.  The review's SA-5 tools kept
-  in `tools/plans/review_b3/` (v2.5.12).  No model change; build and offline checks as v2.5.12.
-
-- **v2.5.12 (2026-12-17): the B3 review, steel** (`docs/readings/b3_review_v2.5.md`).  Every member measured on SA-5 with a new local
-  registration (each column's drawn box matched to its centre, residuals spread over the four nearest): 333 of 335 found, 297 within
-  2", none beyond 6 1/2"; each one past 4" checked against its strings and neighbours (kept, table in the review).  Three members were
-  not where the sheets put them: **5696 at the NE stair** on "24'-3"" (8" west of 154's centre line, the stair's west side; the header
-  5332 with it), **2689 on 904's centre line** (SA-5's line, SCA-5's casing and Book 6's 310A all put it there; the "106'-7"" witness
-  is 2696's) and **2703 on 906's centre line** (SA-5, SCA-5).  **310A rebuilt to its plan** (6-AB1-117): with 2689 on the centre
-  line its plate R had landed on 2721's plate P; now P covers the column side to 2721's web and R is the plan's trapezoid beyond it,
-  M 4 - 7/8" @ 3" in one row on 2721's gauge line, N 4 - 7/8" in 2689's flange.  Book 5's shapes all match.  Checks: steel_check
-  `:b3:` 0 overlaps / 0 floating; offline 19/19.  Asked: 2693's line.
-
-- **v2.5.11 (2026-12-17): the user's review notes** ("between columns 902 and 1002 / 907 and 1007 the beams have no web"; "at col.905
-  the beam on the NE corner has poor connection to the tower").  Both were one bug in `wideFlange` (src/gen/steel.ts): the web's cut
-  list rounded the beam's length to 1e-6 and then dropped any cut past L, so a skewed beam whose length rounded up lost its whole web.
-  Three B3 members had it: 2615 (x2, 902 – 1002, 907 – 1007) and 2655 (the beam onto 2722 at 905's NE corner, whose 307A angles had
-  nothing to bolt to).  No B4 / B5 member was affected (checked).  Also from the user's view down the pit: the (+4) members' top flanges
-  and the 101B / 102B clips' legs that stand up to the floor's top shared the slab's top face (flicker); the slab and the band now stop on
-  their undersides round them (`tools/plans/b3_concrete.py` TOPC / FOOT).  New tools: `tools/plans/joint_render.py` (joint views with a
-  real depth buffer, labels per member: the review's eyes), `tools/plans/zfight_scan.ts` (steel faces lying in concrete faces, which
-  the site check's EMBED skips).
-
-- **v2.5.10 (2026-12-17): the user's answers on B3's concrete** (with M-R-3 rev 1 and an SCA-6 crop).  (1) The south band "whatever you
-  see drawn": kept, 40" x 18".  (2) **B4's south face**: "half way between 345 and 342 is where the slab stops. everything east is the ref.
-  plant" — east of x -45 B4's slab stops on the wall columns' outer plates (104.812), west of it the 1'-9" band stays (the RP switchgear
-  level, Power Centers 4 – 7 at El 264 on M-R-3).  (3) The "(+6")" rooms north of B3's passage built ("10'-5 1/2" (+6")", "10'-6" (+6")",
-  between the shafts, to the band); B4's asked for again (sheets not in hand).  (4) The SE bays at z 50 – 70: 8" (their marks the same
-  two-loop 8 as the 8" by the east wall; the "6"" marks belong to the F shaft's edges).  B4 regenerated identical before the change.
-
-- **v2.5.9 (2026-12-17): B3's concrete** (the user: "you may continue. remember the southern face of the tower doesn't have a slab
-  extend out ... It does go in between the columns but i don't know how far past, if at all. 264 is similar though the RP switchgear
-  level is on 264 for part of the width").  Read: SCA-5 / SCA-6 bay by bay over gridded, framed crops; Book 8 8-AB3-8.1 – 8.3 (the
-  pit sections: 8" round the (+4) members), 8-AB4-11.1 – 11.3 (the band), 8-AB1-5.1.  Built (`tools/plans/b3_concrete.py`, `docs/readings/b3_concrete.md`):
-  the slab at El 274'-0" (5" core / 4 1/2" floor unless marked; 8" round the (+4) members and in the core's corridor; SCA-6's 5" / 6" /
-  8" / 12" / 16" / 18" zones on the beam lines), every beam cased (2", 3" under it in the core) to the slab's underside, the band 11"
-  (18" along the south wall, SCA-6's "40" x 18"") from 1'-7" inside to 1'-9" outside the line, 70 openings on their strings or the
-  casing face, the corridor's ramp and "(+6")" floor, the passage and its ramp (SCA-6 "Ramp up", "73'-9"").  No concrete round any
-  column, no walls (RULES 122).  Questions in §7 (the south band's last 6 1/4", B4's south face, the (+6") rooms).  steel_check ':b3:'
-  0 / 0; offline 19 / 19 (B3's EMBED added to qa/checks.ts and steel_check).
-
-- **v2.5.8 (2026-12-17): the 900 row re-read** (the user: "the drawing books ARE the visual of that connection ... replicate that";
-  "it has 2721 and 2722 at each end ... their ends hold up 2707").  2721, 2707 and 2722 moved onto SA-5's one line "80'-2 1/2"" (v2.5.1
-  had 2707 on 905's centre-line witness "78'-7"" and 2722 on 906's centre line); 2721 passes 904 on 310A, 2722 passes 905 on 307A and
-  906 on 220B, 2707 hangs between their ends on two 436A web splices; 2689 frames into 2721 (310A's angles and PL R), 2699 / 2706 end on
-  the line seated on 904 / 905 (235A / B) with the minimum angle, 2655 comes down onto 2722 over 905 (307A's angles); 2703, 2727, 2731
-  shorten to it.  Every scheduled end built.  B5 identical; steel_check ':b3:' 0 / 0.
-
-- **v2.5.7 (2026-12-17): B3's connections, third part; studs** (the user: "continue. does this level have studs?").  **No studs on B3:**
-  Book 5's studs column is "-" on all 163 of SA-5's numbered members (read again on the page images; most of the core's rows clouded,
-  still "-"); the six stud entries in the 2600 – 2766 range are members not on SA-5.  Read and built: 338C (the outer lines at the
-  corner columns), 334A / B (the corner columns: the north-south beams' seats, top plates and angles, the inner beams' flange plates),
-  364A / B (the 14WF61 piece on 504 / 505 / 1004 / 1005's faces, the beams' ends held 1/2" off its web), 370A / C (2683 / 2684 / 2699 /
-  2706 seated on the column they pass), 235A / B, 170A, 220A / B on a column's face (2661 / 2667 / 2722).  654 of 658 ends (2,563 plates
-  and angle legs, 3,606 bolts); 310A / 436A asked (§7 open questions).  Angle legs on skewed webs now stand clear over their length and on
-  the column's face.  B5 regenerated: identical to v2.5.5.  steel_check ':b3:' 0 / 0; offline 19 / 19.
-
-- **v2.5.6 (2026-12-17): B3's connections, second part** (the user: "did good: continue with 5.6").  Read and built (sheets and pages
-  in `docs/readings/b3_framing.md` §v2.5.6): 111B / C / D, 283A – F, 353B – G, 348A / B and 349A (seats for the beams into the box columns,
-  web angles for the beams along their faces), 329A, 445A (read again: 3" plates top and bottom on each gauge line), 472A – G, 450 (the box
-  beams' angles reach past their ends to the girder's web), 287A – D, 222A / B, 208A, 307A; 220A at 504 / 1004 (2660 / 2666 now pass the
-  column's face to its centre line, as 220A draws, 1/32" off the plate) and where 2619 passes 604.  623 of 658 ends built (2,432 plates and
-  angle legs, 3,357 bolts); 35 ends of 14 details left bare for v2.5.7 (338C, 334A / B, 364A / B, 370A / C, 170A, 310A, 436A, 220B,
-  235A / B, 220A on a face).  `connections.py`: seats with 5 + bolts a flange, twin stiffeners, top plates (also wide, across the beams
-  beside), seats hung from the lowest flange where beams frame in over them and their bolt rows clear of those beams; framed angles with
-  two bolt lines; one angle where a member runs alongside; a back-to-back neighbour's bolts (another detail) staggered or shared on its
-  line beside a 472; angle legs off a skewed web.  B5 regenerated with it: identical to v2.5.5.  steel_check ':b3:' 0 / 0; offline 19 / 19.
-
-- **v2.5.5 (2026-12-17): the user's two answers.**  (1) The 12WF50 (+4) between 703 and 704 (SA-5 "2893(+4)"; the user: "try
-  2695, 2893, 2895 — if none match, then just use what the sheet with the more updated revisions say"): Book 5's 2893 is a 16 x 8 BU,
-  2895 a 16WF58, **2695 the 12WF50** (p86, 111A / 357A): built as 2695 from 703's east face (111A) to 704's west face (357A, read on
-  6-AB1-164 / 164.1, WTCI-21 p93 / 94, added to `connections.py`).  Its string read again: **"108'-2 1/4""**, not "106'-2 1/4"" (the
-  scan's 8 / 6; 106'-2 1/4" put it off both its columns, 108'-2 1/4" is where SA-5 draws it).  (2) **20-A-2's member over the post:
-  8I23.0 (-5)** (the user's read of 20-A-2), 8.00 x 4.171 (Manual), 3/8 stiffeners over the post; B5's post top set back to the 8"
-  member (`b5_framing.py` S2_BOT) and B5 regenerated: it now carries v2.5.4's `connections.py` (13 of its 26.5K ends re-planned back
-  to back, the same details everywhere; 1,626 bolts).  steel_check ':b[35]:' 0 / 0; offline 19 / 19.
-
-- **v2.5.4 (2026-12-16): B3's connections, first part** (the user: "next up is connections").  `b3_framing.py` now calls
-  `connections.build` (as B5) with Book 5's left / right ends (members turned so 'a' is the left end: west, or south).  Read and built:
-  the kip reactions (the 1966 Manual's Table I: rows / bolt size per kips, `KIPN`), 101B / 101D / 102B (6-AB2-2.1 / 3.1: stiffened
-  seats by the beam's size), 750A / B, 751A / B (6-AB1-248 / 249), 752A / B (6-AB1-250), 761B (6-AB1-257); 111A, 111H, 220A, 260C,
-  283I, 353A, 753 as before.  About 490 of 658 ends built (1,824 plates and angle legs, 2,293 bolts); the other 40 detail families (about 170 ends) are listed in
-  `docs/readings/b3_framing.md` §v2.5.4 and left bare until read (no stand-ins: v2.2's 220A fallback for an unread beside-the-column
-  detail removed).  `connections.py` changes (they reach B5 only when it is regenerated: check it then): back-to-back framed
-  connections on one girder web share one row plan (their bolts merge; B5 regenerated with it in v2.5.5); bolts through a skewed web take its skew; channels take one
-  angle on their back and are coped like beams (framing.ts); the clash check sees the beams' flanges; seats shorter than two rows put
-  them @ 3" centred; an angle leg crowding another connection's angle is cut short.  2609 put on 2687's line "81'-8"" (no string: ASSUMED).  No bolt left out.  steel_check ':b3:' 0 / 0; offline 19 / 19.
-
-- **v2.5.3 (2026-12-16): B3 review fixes; B5's channel casings and the concrete in the columns' lips taken out.**  The user, on v2.5.2:
-  screenshots of the core (Y-Y, 20-A-2, the pit band), "double check your dim strings and locations"; then "you've encased the [
-  channels around the outside of the tower. this was NOT on the SCA plans ... random bits of concrete on columns between 242 and 253".
-  (1) SA-5's core read again tile by tile at full resolution against the built members (overlay `/home/claude/work/tiles.py`); 20-A-2
-  read again on Book 20 p4 (its strings 64'-10" / 63'-2 1/4" / 61'-7" from the south line: as built; the N-S member's size still not
-  legible).  Fixed: **Y-Y** (the user's section): L 5 x 3 x 3/8 with the 3" leg flat across both top flanges and the 5" leg down between
-  the beams, cut short of the flanges (v2.5.1 had the 5" leg flat and the 3" up); **2690's pair at 702 / 802**: SA-5 draws the two
-  lines on the column's two faces, so the unlabelled west line is the mirror of "142'-8"" about 702's centre line (145'-2"), not 2'-0"
-  from it.  (2) **K-K / L-L's channel casing removed** (B5, outside walls 200 / 300 and the SE corner, with its thickenings round the
-  P02 angles): SCA-2 draws none.  (3) **No concrete inside an interior column's outline**: v2.4.4 cut the slab and casings round each
-  column's own plates, so concrete filled the boxes' lips and the wide flanges' sides (the "bits" at El 248 – 253); now each column's
-  whole outline is kept clear.  Left at the columns: 8-AB4-2.2's base casings at 501 / 508 / 1001 / 1008 (El 242'-0" – 245'-2").
-  steel_check ':b3:' 0 / 0; offline 19 / 19.
-
-- **v2.5.2 (2026-12-16): B5's column wraps and the part plan's block walls taken out** (the user, on v2.5.1's build: "I told you
-  this was not a thing ... take all of these encased column things out and fix what you broke by adding it ... I told you no walls.
-  you were only supposed to do that at the little short walls in the slab changes"; unless a drawing and note say so).  No sheet draws
-  them: v2.4.4 had read 8-AB3-2.4 detail Q ("conc. cover over steel members and conns 2" min.") as wrapping the columns, and SCA-2's
-  "For block wall see Arch. Dwgs." as walls to build.  `b5_concrete.py`: the 76 wraps (874 pieces) and their opening rule gone, the
-  part plan's six block walls (25 pieces, El 242'-0" up to the +9'-0" pieces) gone; the 48 step-wall pieces (8-AB4-8.1 B-B) kept; the
-  slab and casings regenerated without the wraps' grid lines (no gaps left where wraps stood: they were only ever added in free space;
-  the openings' sides unchanged).  The two part-plan slab pieces stay (SCA-2 draws them) with nothing under them until the
-  architecture's walls.  Kept, because a sheet draws each: 8-AB4-2.2's casings round 501 / 508 / 1001 / 1008 at the base (El 242'-0" –
-  245'-2"), 8-AB4-4.1 / 8-AB1-6's casings round 703 / 803 in the elevator pit's wall, 8-AB4-2.1's base plate / grillage encasements,
-  8-AB4-10.4 H-H's down-stand under 3915.  RULES 122 rewritten.  `b5_concrete.py` runs without the SCA-2 scan (it only logged each
-  bay's X; the last run's reading kept).  Offline suite 19 / 19.
-
-- **v2.5.1 (2026-12-16): B3's steel in place (SA-5 rev 5, Book 5, Book 20).**  `tools/plans/b3_framing.py` (new) places 335 members
-  (162 numbers, 20 at "(+4)" = El 274) on their strings: SA-5 registered on 108 columns (quadratic fit + local correction) only to tie
-  each string to its line.  Two-string members built skewed centre to centre.  New kinds in `framing.ts`: type 200 boxes 91 / 93 with
-  their top plates, channels (20-A-1's three 8[8.5 at (-6), 3121 9[13.4), type 400's cover plate (5343), type 467's web holes (5335,
-  5339 at 245, 5705 at 239: `wideFlange` takes `holes`), web stiffeners (20-A-2), Y-Y's two angles.  Ends: girders' flanges held back
-  clear of rolled columns' fillets (37 ends); a box / channel stops at a girder's flange tip.  20-A-2: the member over the post 8WF20
-  (ASSUMED), the post moved 1/4" north to "63'-2 1/4"" (`b5_framing.py`, `foundations.py`).  Shapes added: 12WF40, 10WF45, 8WF20.
-  steel_check ':b3:' 0 overlaps / 0 floating; offline suite 19 / 19; browser QA (quick) all 18 ok.  Readings: `docs/readings/b3_framing.md`; sources
-  `docs/readings/b3_sources.md`.
+(v2.6.1 - v2.6.8: `docs/history/handoff_v2.6.md`; v2.5: `docs/history/handoff_v2.5.md`.)

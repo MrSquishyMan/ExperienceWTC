@@ -240,15 +240,19 @@ for d in ds:
     boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=round(d['bot'], 4), top=BOT, tag='downstand', mat='concrete',
                       src=f'8-AB4-10.4 section H-H ("H" at the (+4) members on SCA-3): {d["shape"]} {d["no"]}\'s bottom flange encased under the slab, 2" round it (ASSUMED, the casing rule of 8-AB4-8.1 / 8.2)'))
 
-# ------------------------------------------------------------------ G-G: the 6" curbs, El +0'-8", round the plenum openings
+# ------------------------------------------------------------------ G-G: the 6" curbs, El +0'-8", on the plenum openings' outer sides
 CW = 6 * IN
 for o in OPEN:
     if 'plenum' not in o[4]: continue
     x0, x1, z0, z1 = o[:4]
-    for c in [(x0 - CW, x1 + CW, z0 - CW, z0), (x0 - CW, x1 + CW, z1, z1 + CW), (x0 - CW, x0, z0, z1), (x1, x1 + CW, z0, z1)]:
+    # v2.6.9 (the user asked; SCA-4 read again): its two "6" Curb El +0'-8"" notes point at the sides away from the core only, the NW opening's
+    # north and west and the SW opening's south and west, the sides A-A-10 gives the curb and rail; the other sides' second line is the
+    # slab's edge, 6" off the beam.  (v2.3 - v2.6.8 ran the curb round all four)
+    out = (z0 - CW, z0) if z0 < 0 else (z1, z1 + CW)
+    for c in [(x0 - CW, x1 + CW, *out), (x0 - CW, x0, z0, z1)]:      # (its east end under the rail's end post, where the plenum's wall will stand)
         for r in rects([(q(c[0]), q(c[1]), q(c[2]), q(c[3]), 1)], [b[:4] for b in COLS]):      # cast tight to the columns it meets
             boxes.append(dict(x0=r[0], x1=r[1], z0=r[2], z1=r[3], bot=TOP, top=TOP + 8 * IN, tag='curb', mat='concrete',
-                              src='SCA-4: "6" Curb El +0\'-8"" round the A/C plenum opening (8-AB4-10.4 section G-G: on the slab, flush with its edge)'))
+                              src='SCA-4: "6" Curb El +0\'-8"" on the A/C plenum opening\'s north / south and west sides (8-AB4-10.4 section G-G: on the slab, flush with its edge)'))
 
 # v2.6.8 (A-A-10): "8" high conc. curb with 3'-0" high guard rail over" on the two sides of each shaft open to the plenum (the NW one's north and west, the SW
 # one's west and south; the other sides are the plenum's block walls), between the walls and columns 500 / 1000, 501 / 1001.  Unpainted (the user, v2.6.7)

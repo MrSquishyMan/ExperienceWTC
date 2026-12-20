@@ -9,8 +9,8 @@ import { boltAlong } from '../gen/bolt';
 import { pipeAlong } from './iron_stair';
 
 // A line that ends where it starts is a closed loop, mitred at every corner.  `drops`: floors standing lower under part of the line (the posts go down to them,
-// the rails stay level).
-export interface Guard { pts: [number, number][]; base: number; h: number; mat: string; src: string; drops?: { x0: number; x1: number; z0: number; z1: number; base: number }[] }
+// the rails stay level).  `posts`: the posts between a run's ends where they are not to be spaced evenly (ft along that run: none over a gap in its curb).
+export interface Guard { pts: [number, number][]; base: number; h: number; mat: string; src: string; drops?: { x0: number; x1: number; z0: number; z1: number; base: number }[]; posts?: Record<number, number[]> }
 const IN = 1 / 12, RO = 0.95 * IN, RT = 0.145 * IN, BP = 0.375 * IN;
 
 export function buildGuard(w: World, g: Guard, tag: string, anchors = true) {
@@ -39,10 +39,10 @@ export function buildGuard(w: World, g: Guard, tag: string, anchors = true) {
       if (n1) ends.push([n1, dot(n1, B)]);
       pipe(n0 ? off(A, d, -ext) : A, n1 ? off(B, d, ext) : B, ends, 'rail', part);
     }
-    const m = Math.max(1, Math.ceil(L / 5 - 1e-6));
+    const own = g.posts?.[i], m = own ? own.length + 1 : Math.max(1, Math.ceil(L / 5 - 1e-6));
     for (let k = i ? 0 : 0; k <= m; k++) {
       if (k === m && (!last || loop)) continue;                                 // (the corner's post comes with the next run)
-      const x = g.pts[i][0] + d[0] * L * k / m, z = g.pts[i][1] + d[2] * L * k / m;
+      const s = own && k > 0 && k < m ? own[k - 1] : L * k / m, x = g.pts[i][0] + d[0] * s, z = g.pts[i][1] + d[2] * s;
       const c = loop ? undefined : i === 0 && k === 0 ? bis(UP, d) : last && k === m ? bis([0, 1, 0], [-d[0], 0, -d[2]]) : undefined;
       post(x, z, d, c);
     }

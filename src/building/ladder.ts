@@ -21,8 +21,8 @@ export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: numb
 const IN = 1 / 12;
 export const LADDER_CC = 21.5 * IN;
 
-/** tags: the ladder's own, and what the body passes on it besides */
-export function buildLadder(w: World, k: Ladder, own: string, past: string[]) {
+/** own: the ladder's tag */
+export function buildLadder(w: World, k: Ladder, own: string) {
   const mat = 'black_paint', D = 2.5 * IN, T = 0.375 * IN, OFF = 7 * IN, RISE = 42 * IN, ax = k.axis === 'x';
   const e: V3 = ax ? [k.out, 0, 0] : [0, 0, k.out], c: V3 = ax ? [0, 0, 1] : [1, 0, 0], UP: V3 = [0, 1, 0];
   /** s: off the wall's face (+ out); t: along the wall from the ladder's middle; y: El */
@@ -63,10 +63,9 @@ export function buildLadder(w: World, k: Ladder, own: string, past: string[]) {
   const n = Math.ceil(k.top - k.bot - 1e-6), r = (k.top - k.bot) / n, rr = 0.375 * IN, L = LADDER_CC - T;
   for (let i = 1; i <= n; i++)
     pipeAlong(w, P(OFF, -L / 2, k.bot + i * r), P(OFF, L / 2, k.bot + i * r), rr, rr, [], tag('rung'), src(`rung 3/4" round, ${(r * 12).toFixed(2)}" apart`), 24, mat);
-  // the way up for the body: from the floor in front of the ladder to the roof between the goosenecks (the pits': over the curb, past its rail)
-  const f = k.face, cl = { along: [k.at - 0.8, k.at + 0.8], across: [f - k.out * (neck ? 2 : 1.6), f + k.out * 3.2].sort((p, q) => p - q) }, a: [number, number] = [f + k.out * 2.2, yOf(k.bot)], b: [number, number] = [f + k.out * 0.1, yOf(k.top)];
-  const [x, z] = ax ? [cl.across, cl.along] : [cl.along, cl.across];
-  w.climbs.push({ x0: x[0], x1: x[1], z0: z[0], z1: z[1], axis: ax ? 0 : 2, a, b, pace: 0.11, by: w.solids[w.solids.length - 1],
-    tags: [own, ...past] });
+  // for the body (v2.6.9, the user: E or a click takes hold, W up, S down, off at either end): in front of the bars; off at the foot 2'-4" from the wall, at
+  // the top behind the goosenecks (the pits': behind the curb, through the rail's opening)
+  const hang = P(OFF + 1.15, 0, k.bot), foot = P(2.35, 0, k.bot), head = P(neck ? -(inset + 1.5) : -1.65, 0, k.top);
+  w.ladders.push({ name: k.name, x: hang[0], z: hang[2], nx: -e[0], nz: -e[2], bot: yOf(k.bot), top: yOf(k.top), foot: [foot[0], foot[2]], head: [head[0], head[2]], rung: r, by: w.solids[w.solids.length - 1] });
   return w.solids.length - n0;
 }

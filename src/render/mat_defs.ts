@@ -52,6 +52,8 @@ export const MATS: MatDef[] = [
   // v2.2.15: the iron stairs (the user: "typically painted yellow")
   { id: 'safety_yellow', kind: 'paint', scale: 2, ...MATTE, tint: [1.0, 0.80, 0.12], label: 'steel painted safety yellow, matte (iron stairs; the user, v2.2.16)' },
   { id: 'black_paint', kind: 'paint', scale: 2, ...MATTE, tint: [0.055, 0.055, 0.06], label: 'steel painted black, matte (iron stairs and rails in the elevator shafts; the user, v2.6.6)' },
+  // v2.6.9: the condensate trenches' covers (A-AB-238 "checkered stl. pl."; the user: "diamond plated steel sheets")
+  { id: 'checker_plate', kind: 'checker_plate', scale: 1, rough: [0.42, 0.8], spec: 0.8, bump: 1.3, label: 'checkered (diamond) steel floor plate, worn' },
   { id: 'hm_door', kind: 'hm_door', scale: 4, label: 'hollow metal door, grey' },
   // v2.4.4: the cavity walls' insulation (8-AB4-8.1 B-B "12" cavity wall"; the user: "4" CMU, 2" rigid insul, 6" CMU"): seen only at a wall's ends
   { id: 'rigid_insul', kind: 'paint', scale: 2, ...MATTE, tint: [0.72, 0.82, 0.92], label: 'rigid insulation board, 2" (extruded polystyrene, pale blue)' },

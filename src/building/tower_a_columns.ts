@@ -99,6 +99,30 @@ export function buildPerimeterColumns(w: World): { notes: string[]; cavities: Ca
       plate(w, box(hw - t1, hw, dIn + t2, dOut - t2, e0, e1), `${src}; PL1 ${t1}" side`, `${tag}:pl1`);
     };
     const [lo, up] = c.pieces;
+    // the field splices (1-A2-34 .. 37; the detail numbers of 1-A2-2 .. 5 go by the columns' types), v2.6.9: finished to bear, the upper
+    // piece bevelled and groove-welded all round; built as the core's, the weld's face 1/16" proud, its size high on the line.  [PL1, PL2]
+    const SP287: Record<string, [string, number, number]> = { 1001: ['101', 1, 7 / 16], 1002: ['101', 1, 7 / 16], 2004: ['201', 9 / 8, 3 / 4], 2005: ['201', 9 / 8, 3 / 4], 2006: ['202', 5 / 4, 3 / 4],
+      2007: ['203', 11 / 8, 3 / 4], 2008: ['203', 11 / 8, 3 / 4], 2009: ['204', 11 / 8, 1], 2010: ['205', 3 / 2, 1], 2011: ['205', 3 / 2, 1], 2013: ['206', 13 / 8, 9 / 8],
+      2016: ['208', 7 / 4, 5 / 4], 2017: ['208', 7 / 4, 5 / 4], 2018: ['208', 7 / 4, 5 / 4], 2019: ['208', 7 / 4, 5 / 4] };
+    const SP318 = (t: string): [string, number] => t.startsWith('8') ? ['501', 7 / 16] : +t <= 2008 ? ['701', 3 / 4] : +t <= 2011 ? ['702', 1] : +t <= 2015 ? ['703', 9 / 8] : ['704', 5 / 4];
+    const splice = (det: string, sheet: string, e: number, w3: number, w4: number, fp: boolean, d0: number, d1: number) => {
+      const R = 1 / 16, wsrc = `${SRC_P}: column ${c.id}A, splice ${det} at El ${e} (${sheet}): bevel groove weld, ${fp ? 'full penetration' : w3 + '"'} on PL1, ${w4}" on PL2, its face 1/16" proud`;
+      const lsrc = `${SRC_P}: column ${c.id}A, splice ${det} at El ${e}: an erection lug's stub, cut off after the splice was welded (3/4" x 1" proud x 8": ASSUMED, as the core columns')`;
+      for (const sd of [-1, 1]) {
+        plate(w, box(sd > 0 ? HW : -HW - R, sd > 0 ? HW + R : -HW, d0, d1, e, e + w3 * IN), wsrc, `${tag}:weld`);
+        const f = sd > 0 ? d1 : d0;
+        plate(w, box(-HW, HW, Math.min(f, f + sd * R), Math.max(f, f + sd * R), e, e + w4 * IN), wsrc, `${tag}:weld`);
+        // the erection lugs' stubs, as the core columns' (the user, v2.2.5): on the PL2 faces, centred (their size ASSUMED)
+        for (const [a, b] of [[(w4 + 0.5) * IN, (w4 + 8.5) * IN], [-8.5 * IN, -0.5 * IN]])
+          plate(w, box(-0.375, 0.375, Math.min(f, f + sd), Math.max(f, f + sd), e + a, e + b), lsrc, `${tag}:lug`);
+      }
+    };
+    {
+      const sp = SP287[lo.type]; if (!sp) throw new Error(`column ${c.id}A type ${lo.type}: no splice detail`);
+      splice(sp[0], sp[0] === '101' ? '1-A2-34' : '1-A2-35', lo.el1, sp[1], sp[2], false, -HD, HD);
+      const [d, w4] = SP318(up.type), n = up.type.startsWith('8');
+      splice(d, n ? '1-A2-36' : '1-A2-37', up.el1, n ? up.t1a! : up.t1, w4, true, -HD, n ? 7 : HD);
+    }
     boxCol(lo, lo.el0, lo.el1, HW, -HD, HD, lo.t1, lo.t2, 'lower piece,');
     if (!up.type.startsWith('8')) {
       boxCol(up, up.el0, up.el1, HW, -HD, HD, up.t1, up.t2, 'upper piece,');

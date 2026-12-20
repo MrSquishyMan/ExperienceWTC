@@ -82,3 +82,8 @@ thickness.
 - v2.6.7 (`docs/readings/b2_audit.md`): the two A.C. shafts east of the core at their drawn size; the shaft north of 5678 to "9'-8""; 903 - 904's north edge "79'-6 1/2""; sixteen casing faces out to their openings' edges;
   the curbs from A-A-12 / A-A-13, 8" high and 6" wide, with unpainted 3'-0" rails.
 - The 16 / 17 shaft's grating floor (El 274'-0"), 70 deg iron stair and rail: `data/tower_a/shaft_16_17.json`.
+
+
+## v2.6.9: tops at the floor, joints closed (the user)
+The south band stops on the columns' outer faces (z 104.708) along the whole wall: the refrigeration plant is beyond.  Top clips level with the floor are 1/8" under it, the slab whole over them.
+The pieces are in `tools/plans/joints.py` with the reason for each; found with `joint_check.py` (looking up) and `outline_check.py` (looking down).

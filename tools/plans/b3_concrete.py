@@ -332,7 +332,7 @@ TX += [s_(116, 9), s_(107, 3), CF('503', 'E'), s_(118, 3), CF('1003', 'E'), CF('
 for (x0, x1, z0, z1), _ in PADS: TX += [x0, x1]; TZ += [z0, z1]
 # the clips' legs that stand up to the floor's top (101B / 102B "top" angles 4" over the beam): the concrete stops on their bottoms
 # round them, so their tops are the floor (v2.5.11: no two faces in one plane)
-FOOT = [(p['lo'][0], p['hi'][0], p['lo'][2], p['hi'][2], p['lo'][1]) for p in L['conn_parts'] if p['hi'][1] > TOP - 1e-4 and p['lo'][1] < TOP - 1e-4]
+FOOT = [(p['lo'][0], p['hi'][0], p['lo'][2], p['hi'][2], p['lo'][1]) for p in L['conn_parts'] if p['hi'][1] > TOP + 2e-3 and p['lo'][1] < TOP - 1e-4]      # (v2.6.9: what ends level with the floor is 1/8" under it, framing.ts: the slab runs over it)
 def built(f_):
     """the same leg where the build stands it (v2.6.1: eight ends at the wall's corners move 1 1/2" in with their beam, off a brace's plate)"""
     for d in BANDQ['clips']:
@@ -592,6 +592,10 @@ E = q(OUTE)
 region = [(-E, E, -E, E, 1), (-CC, CC, BANDE, E, 2), (-BANDE, BANDE, -BANDE, BANDE, 0)]
 FB = [f_ for f_ in FOOT if max(abs((f_[0] + f_[1]) / 2), abs((f_[2] + f_[3]) / 2)) > BANDE]
 for k, f_ in enumerate(FB): region.append((f_[0], f_[1], f_[2], f_[3], 10 + 2 * k + (1 if (f_[2] + f_[3]) / 2 > BANDE and abs((f_[0] + f_[1]) / 2) < CC else 0)))
+# v2.6.9 (the user): "at the south wall of the facade, the 274 slab should stop at the steel and not extend into the refrigeration plant":
+# along the whole south wall the band ends on the columns' outer faces, not the 1'-9" past the line (B4's east of x -45 likewise)
+COLF = q(REF + 13.5 * IN)
+region.append((-E, E, COLF, E, 0))
 BANDQ['wall'] = [d for d in BANDQ['wall'] if d['tag'].startswith('col:')]      # v2.6.1 (the user: no openings round the diagonal bracing: "match b4"): the braces cast in
 WB = blockers('wall') + blockers('cols')
 boxes = []
@@ -599,7 +603,7 @@ for x0, x1, z0, z1, v in rects_v(region, [b[:4] for b in WB]):
     t = T_BAND_S if v == 2 or (v >= 10 and (v - 10) % 2) else T_BAND
     tp = round(FB[(v - 10) // 2][4], 5) if v >= 10 else TOP
     boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=round(TOP - t * IN, 4), top=tp, tag='band', mat='slab',
-                      src='SCA-6 "G" "18" thick", "End of 40" x 18" conc. section" (8-AB4-11 G-G): the band along the south wall, 18", from 1\'-7" inside the reference line to 1\'-9" outside it, corner column to corner column' if v == 2 else
+                      src='SCA-6 "G" "18" thick", "End of 40" x 18" conc. section" (8-AB4-11 G-G): the band along the south wall, 18", from 1\'-7" inside the reference line to the columns\' outer faces (the refrigeration plant stands beyond: the user, v2.6.9), corner column to corner column' if v == 2 else
                       '8-AB4-11.1 - 11.3 (B-B, C-C, D-D, G-G at El 274): the band over the wall, 11", from 1\'-7" inside the exterior column reference line to 1\'-9" outside it, square round the corners (as B4), cast round the columns and the braces'))
 # the corridor's "(+6")" floors, on the slab (cut at the openings beside them)
 padm = np.zeros((NZ, NX), bool)
@@ -637,6 +641,7 @@ for k in range(1, nb + 1):
 out = dict(level='B3', source='SCA-5 rev. 2 / SCA-6 rev. 2 (Concrete plans sub-level #2, El 274\'), registered on the columns; 8-AB1-5, 8-AB3-8, 8-AB4-11',
            raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=[], guards=GUARDS, walls=[], stairs=[], steps=[], ramps=RAMPS, bays=bays, openings=openlog,
            zones=[dict(x0=z[0], x1=z[1], z0=z[2], z1=z[3], t=z[4], what=z[5]) for z in ZONES])
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'b3')     # v2.6.9
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b3_concrete.json'), 'w'), indent=0)
 from collections import Counter
 print(len(bays), 'bays,', len(openlog), 'openings,', len(slabs), 'slab pieces', dict(Counter(round(s['t'] * 12, 1) for s in slabs)), ';', len(casings), 'casing pieces;',

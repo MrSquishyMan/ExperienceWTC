@@ -3,7 +3,7 @@
 //   normal  rgb = tangent-space normal, a = roughness (perceptual, 0 mirror .. 1 matte)
 // Every texture tiles seamlessly (periodic noise) and covers a known real size (MatDef.scale, feet), so its features are at true scale.
 export interface TexOut { name: string; size: number; albedo: Uint8Array; normal: Uint8Array; avgLinear: [number, number, number] }
-export type TexKind = 'concrete_cip' | 'concrete_slab' | 'cmu' | 'paint' | 'steel_primer' | 'steel_mill' | 'rock_schist' | 'soil_fill' | 'plywood' | 'enamel' | 'hm_door';
+export type TexKind = 'concrete_cip' | 'concrete_slab' | 'cmu' | 'paint' | 'steel_primer' | 'steel_mill' | 'rock_schist' | 'soil_fill' | 'plywood' | 'enamel' | 'hm_door' | 'checker_plate';
 
 // ------------------------------------------------------------ periodic gradient noise
 class Noise {
@@ -183,6 +183,17 @@ export function generate(kind: TexKind, N: number, seed: number): TexOut {
         o[0] = lerp(L * 0.95, 0.17, rust * 0.6); o[1] = lerp(L * 1.0, 0.075, rust * 0.6); o[2] = lerp(L * 1.1, 0.04, rust * 0.6);
         o[3] = 0.4 * s + 0.3 * rust + 0.25 * flake; o[4] = lerp(0.45 + 0.1 * s, 0.85, rust);
       }, 1.2, 0.6);
+    case 'checker_plate': // rolled floor plate, raised lugs 1 1/8" long at +-45 deg, alternating, 1 1/2" apart each way: tile 1 ft
+      return bake(kind, N, (u, v, o) => {
+        const K = 8, x = u * K, y = v * K, i = Math.floor(x), j = Math.floor(y), dx = x - i - 0.5, dy = y - j - 0.5, sg = (i + j) & 1 ? 1 : -1;
+        const a = (dx + sg * dy) * 0.7071, b = (-sg * dx + dy) * 0.7071;           // along and across the lug (cells of 1 1/2")
+        const e = Math.abs(a) / 0.40, hw = 0.125 * Math.sqrt(Math.max(0, 1 - e * e)), lug = e < 1 ? smooth(hw + 0.035, hw - 0.045, Math.abs(b)) : 0;
+        const s = A.fbm(u, v, 10, 4), rust = smooth(0.3, 0.8, B.fbm(u, v, 5, 4)) * (1 - 0.8 * lug), wear = lug * (0.75 + 0.25 * C.fbm(u, v, 20, 2));
+        const dirt = smooth(0.1, 0.5, D.fbm(u, v, 7, 3)) * (1 - lug);
+        let L = 0.115 + 0.02 * s; L = lerp(L, 0.27, wear * 0.8); L *= 1 - 0.25 * dirt;
+        o[0] = lerp(L, 0.13, rust * 0.35); o[1] = lerp(L, 0.08, rust * 0.35); o[2] = lerp(L * 1.02, 0.055, rust * 0.35);
+        o[3] = 3.2 * lug + 0.08 * s; o[4] = lerp(0.72 + 0.1 * dirt, 0.3, wear);
+      }, 1.6, 0.18);
     case 'rock_schist': // Manhattan schist: dark grey, foliated (bands dipping), quartz lenses, mica glints. tile 12 ft
       return bake(kind, N, (u, v, o) => {
         const warp = A.fbm(u, v, 2, 4) * 0.35;

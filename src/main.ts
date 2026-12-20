@@ -21,6 +21,7 @@ import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
 import type { V3 } from './core/math';
 import { Menu } from './ui/menu';
+import { footstep } from './ui/sound';
 import { settings, onSettings, changed as changedSettings, SHADOWS } from './ui/settings';
 import { CachedCSMShadowNode } from './render/csm_cached';
 import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, type BenchRow } from './ui/diag';
@@ -210,7 +211,7 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
     if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); }
   });
   setDetailDist(app);
-  app.player = new Player(world, app.cam);
+  app.player = new Player(world, app.cam); app.player.onStep = footstep;
   if (was) { app.player.p = was.p; app.player.yaw = was.yaw; app.player.pitch = was.pitch; app.player.god = was.god; }
   app.expTarget = world.exposure; app.lib.exposure.value = world.exposure;
   app.builtWith = { lightTexel: settings.lightTexel, texSize: settings.texSize, layers: '', dev };
@@ -291,7 +292,7 @@ async function reloadLevel(app: App) {
 async function explore(app: App) {
   if (app.loading) return;
   if (!app.world || app.sceneName !== app.want || (pendingReload(app) ?? []).length) { app.menu?.hide(); await loadScene(app, app.want); }
-  else app.player = new Player(app.world, app.cam);
+  else { app.player = new Player(app.world, app.cam); app.player.onStep = footstep; }
   play(app);
 }
 
@@ -420,14 +421,14 @@ function applySettings(app: App) {
 function frame(app: App, dt: number) {
   if (app.loading) return;   // the loading screen is up
   // v2.0.25: the main menu is a still picture of the site; nothing 3D is drawn behind it (the loaded level waits, its light too)
-  if (app.state === 'menu') { app.input.endFrame(); return; }
+  if (app.state === 'menu') { hint(''); app.input.endFrame(); return; }
   const { input, player, light, world } = app; if (!player || !light || !world) return;
   if (app.photo?.phase === 'shoot') { input.endFrame(); return; }   // the photo is being taken: everything holds
   if (app.photo && (light.stats.asleep || (app.state === 'play' && input.pressed.has('KeyP')) || performance.now() - app.photo.t0 > PHOTO_WAIT_MS)) {
     input.endFrame(); void takePhoto(app); return;
   }
   syncSun(app);
-  if (app.state !== 'play') {   // the pause menu: the view holds; the light keeps settling
+  if (app.state !== 'play') { hint('');   // the pause menu: the view holds; the light keeps settling
     light.update(); app.frames++;
     present(app, dt);
     input.endFrame(); return;
@@ -450,9 +451,11 @@ function frame(app: App, dt: number) {
   if (k.has('KeyE') || k.has('Use')) {
     const hit = player.pick(); const d = hit && app.doors.find(x => x.leaf.id === hit.solid.id);
     if (d) d.target = d.target > 0.5 ? 0 : 1;
+    else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
   if (k.has('KeyB') && app.diag) { if (app.bench) benchEnd(app); else benchStart(app); }
   if (app.bench) benchStep(app, dt); else player.update(dt, input);
+  hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : '');
   for (const d of app.doors) if (d.open !== d.target) {
     d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 0.9);
     placeDoor(d); world.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw);
@@ -582,6 +585,12 @@ toastEl.style.cssText = 'position:fixed;left:50%;bottom:8%;transform:translateX(
 document.body.appendChild(toastEl);
 let toastTimer = 0;
 function toast(s: string, ms = 3500) { toastEl.textContent = s; toastEl.style.display = 'block'; clearTimeout(toastTimer); if (ms) toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, ms) as unknown as number; }
+// v2.6.9: what E would do here, under the middle of the view (the ladders)
+const hintEl = document.createElement('div');
+hintEl.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);padding:6px 12px;background:rgba(10,12,15,.6);color:#e8e4d8;font:13px/1.3 system-ui,sans-serif;border-radius:5px;z-index:30;display:none;pointer-events:none;white-space:pre';
+document.body.appendChild(hintEl);
+let hintNow = '';
+function hint(s: string) { if (s === hintNow) return; hintNow = s; hintEl.textContent = s; hintEl.style.display = s ? 'block' : 'none'; }
 async function takePhoto(app: App) {
   app.photo = { phase: 'shoot', t0: performance.now() };
   const [W, H] = photoSize(app.renderer, Number(Q.get('photo')) || 3840), n = Math.max(1, Math.min(256, Number(Q.get('photosamples')) || 32));
@@ -662,7 +671,7 @@ function drawHud(app: App) {
 
 const HELP = [
   'click        look (pointer lock)', 'W A S D      walk     Shift sprint   Ctrl crouch   Space jump',
-  'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors)',
+  'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors, ladders: W up, S down)',
   'L / K        lab circuits LAB-A / LAB-B', 'T            switch lab <-> site', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu', '[ ]          exposure bias   O auto exposure on/off', 'B            benchmark (fixed camera stops; the report is copied)', 'P            photo: the view alone, 4K, saved as a PNG (waits for the light to settle)', 'H            this help',
 ].join('\n');
 help.textContent = HELP;

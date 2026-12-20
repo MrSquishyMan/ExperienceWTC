@@ -196,7 +196,11 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' = 'B5'):
   // piece of them would still stand in one
   if (L.conn_parts) {
     const groups = new Map<string, { parts: NonNullable<Level['conn_parts']>; bolts: Bolt[] }>();
-    for (const p of L.conn_parts) { if (!groups.has(p.g)) groups.set(p.g, { parts: [], bolts: [] }); groups.get(p.g)!.parts.push(p); }
+    // v2.6.9 (the user: "the finish floor should be consistent everywhere"): a top clip whose upright leg ends level with the floor stops 1/8" under it, so the
+    // slab runs over it whole (about 410 clips on B3 and B2 showed as thin steel lines in the floor; B5's flickered through the roofs)
+    const FLOORS: Record<string, number[]> = { b5: [249.5, 250.5, 252.5, 253, 254.5, 255.5], b4: [264], b3: [274], b2: [284] };
+    const clear = (p: NonNullable<Level['conn_parts']>[number]) => /top[LR]?$/.test(p.tag) && (FLOORS[lv] ?? []).some(e => Math.abs(e - p.hi[1]) < 2e-3) ? { ...p, hi: [p.hi[0], p.hi[1] - 1 / 96, p.hi[2]] as [number, number, number] } : p;
+    for (const p of L.conn_parts.map(clear)) { if (!groups.has(p.g)) groups.set(p.g, { parts: [], bolts: [] }); groups.get(p.g)!.parts.push(p); }
     for (const b of L.bolts ?? []) { if (!groups.has(b.g)) groups.set(b.g, { parts: [], bolts: [] }); groups.get(b.g)!.bolts.push(b); }
     let nParts = 0, nBolts = 0, moved = 0;
     for (const [g, G] of groups) {

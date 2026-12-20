@@ -117,7 +117,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2'): { not
       w.climbs.push({ x0: k.x0 - 1.2, x1: k.x1 + 1.2, z0: k.z0 + 0.2, z1: k.z1 - 0.2, axis: 0, a: [toe, yOf(k.bot)], b: [face - k.up * st, yOf(k.top)], tags: ['stair', 'wall', 'slab', 'casing'].map(t => `arch:${lv}:${t}`).concat(`str:${lv}:`), by: w.solids[w.solids.length - 1] });
     }
   }
-  for (const k of D.ladders ?? []) buildLadder(w, k, `arch:${lv}:ladder`, ['guard', 'wall', 'slab', 'casing'].map(t => `arch:${lv}:${t}`).concat(`str:${lv}:`));                 // A-A-9's gooseneck ladders (v2.6.8)
+  for (const k of D.ladders ?? []) buildLadder(w, k, `arch:${lv}:ladder`);                 // A-A-9's gooseneck ladders (v2.6.8)
   // 20-A-73's soffit clips
   let clips = 0;
   if (level === 'B5') for (const p of (b5f as unknown as { posts: { x: number; z: number; base: string; cap: { w: number }; carries: number[] }[]; members: { no: number; a: number[]; b: number[] }[] }).posts) {

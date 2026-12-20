@@ -348,3 +348,9 @@ The drawn outlines are not to scale (608 drawn about 10'-4" deep for its "9'-8""
 - 706 / 805 at x 14.5416 in every file: columns.json, b6b5_rvt.json (x_revit kept), their pit, base plates and anchors (centred).
 - B6 bare steel (Tower A): 0.53 M samples, all in the flange zones: the fillets' and the stiffeners' edges by the I-beams' sloped
   flanges, enclosed in the encasement.
+
+## The finish floor over it all (v2.6.9, the user)
+8-AB4-2.1 seats the 6" slab round each encasement's top; built so until v2.6.8.  The user: "the finish floor should be consistent everywhere.  the tops of the foundation encasements should stop under the traditional floor slab".  Now the encasements, the
+condensate pits' and trenches' walls, the elevator pit's walls and casings, the pipe posts' 14 x 14 piers and the grade beam (Tower A's all round, Tower B's west of the pilaster wall) end at El 241'-6", and the slab, El 242'-0", runs over them to the real openings.
+Tower B's PATH side (El 245) and its FE 50 pit's own slab are unchanged.
+
