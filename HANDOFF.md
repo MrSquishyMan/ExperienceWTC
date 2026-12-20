@@ -35,6 +35,14 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
     and takes its pictures with `__WTC.snapshot()`: the view rendered into a target and passed through three's own output transform (AgX, sRGB).
     The real canvas is checked through the WebGL2 path (`?gl`), which presents normally.
   - real speed can only be measured on the user's computer: the HUD shows fps, the light engine's ms per batch and its sweeps.
+- **Running on the user's own computer (v2.7 on, for the rendering work):** Ryzen 9 7900X (12 cores), 96 GB DDR5-6000, RTX 5080 (16 GB), Windows (2026-12-19).  A local session there has the real graphics
+  card, so the lit view, the benchmark (B) and the pictures can be taken by Claude.  **This card is far above most: a fps that is fine here says little about weaker machines; judge by milliseconds and by memory too.**
+  - First time: Git, Node 22+, Python 3.12+ and Chrome; then `npm ci`, `python -m pip install playwright numpy scipy opencv-python pillow`, `npm run build`.  It is `python` there, not `python3` (so `python qa/run.py`, not `npm run qa`).
+    Set `PYTHONUTF8=1` (our files are UTF-8).
+  - `qa/harness.py` finds Chrome and uses the real card on Windows by itself (GPU=0 goes back to software).  **Made portable in v2.6.9 from Linux, never yet run on Windows: check `npm run build`, then `python qa/run.py --quick`, first.**
+    Whether headless Chrome presents the WebGPU canvas there is not known; `?offscreen` works either way.
+  - The generators and checks in `tools/plans/` write to `/tmp`, some read `/home/claude/...`, and a few need gcc and poppler (`view.py`, the PDF readers): leave them for the structure rounds, in the cloud workspace or WSL.
+  - The same rules hold: one commit a round, pushed to `main`; the source drawings' folders are only read.  Pull before starting, and never work in both places at once.
 - **Not chosen, and why:** Unreal/Unity (desktop editors Claude can't drive); Godot and Rust/Bevy (lose the link, headless self-checks and fast iteration, for no visible gain).
 
 ---
@@ -136,7 +144,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
 0. **v2.7 first: optimization, lighting fixes, engine updates** (the user, 2026-12-19: "2.7 will need to be some optimization work and lighting fixes / engine updates"); B1 after it.  Ask him at the start which lighting
-   faults he sees (screenshots) and for his benchmark (B, the six stops) on v2.6.9, his RAM and graphics card.  Read `docs/rendering_standard.md`, `docs/rendering_plan.md` and Standing items 4 and 5 below.  Measured in v2.6.9:
+   faults he sees (screenshots) and for his benchmark (B, the six stops) on v2.6.9.  His computer: §2 (96 GB, RTX 5080); **run v2.7 there, in a local session** (recommended to him 2026-12-19).  Read `docs/rendering_standard.md`, `docs/rendering_plan.md` and Standing items 4 and 5 below.  Measured in v2.6.9:
    - **Memory while the light is prepared.**  The lit view no longer loads in the workspace (8 GB, software rendering): v2.6.8 and v2.6.9 both crash (v2.6.6 still loaded).  `prepareLight` alone, in node: 4.3 - 4.4 GB resident after a
      run at texel 1, 5.4 - 5.7 GB after a second at texel 2 (both runs in one process); world 373,159 solids, 0.77 GB of heap.
    - **The charts are mostly small faces.**  3.12 million chart records, 3.98 million texels (v2.6.8: 3.03 and 3.87 million).  With the atlas capped (2048 wide) the texel grew 1.3x a try to over 20 ft and still did not shrink it: the least

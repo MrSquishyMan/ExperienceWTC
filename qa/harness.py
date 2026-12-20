@@ -1,14 +1,21 @@
 """QA harness: serves dist/ over http (WebGPU needs a secure context), opens the build in headless Chrome
-(WebGPU in software via SwiftShader -- this machine has no graphics card), and gives tests the page and its __WTC hook."""
-import asyncio, contextlib, functools, http.server, os, socketserver, threading, time
+(on Linux, the cloud workspace: WebGPU in software via SwiftShader, no graphics card there; on Windows, the user's computer: the real
+graphics card; GPU=0 / GPU=1 overrides), and gives tests the page and its __WTC hook."""
+import asyncio, contextlib, functools, http.server, os, socketserver, sys, threading, time
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
 OUT = os.path.join(ROOT, 'qa', 'out')
-CHROME = os.environ.get('CHROME', '/usr/bin/google-chrome')
-ARGS = ['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=swiftshader', '--use-webgpu-adapter=swiftshader',
-        '--ignore-gpu-blocklist', '--headless=new']
+def _chrome():
+    if os.environ.get('CHROME'): return os.environ['CHROME']
+    if sys.platform != 'win32': return '/usr/bin/google-chrome'
+    at = [os.path.join(os.environ[v], 'Google', 'Chrome', 'Application', 'chrome.exe') for v in ('ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA') if os.environ.get(v)]
+    return next((p for p in at if os.path.exists(p)), at[0])
+CHROME = _chrome()
+GPU = os.environ.get('GPU', '1' if sys.platform == 'win32' else '0') == '1'
+ARGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--headless=new'] + (
+    ['--force-high-performance-gpu'] if GPU else ['--enable-features=Vulkan', '--use-angle=swiftshader', '--use-webgpu-adapter=swiftshader'])
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
