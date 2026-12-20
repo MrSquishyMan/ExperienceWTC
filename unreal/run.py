@@ -1,0 +1,72 @@
+"""v2.7.4, the Unreal trial: one command for each step, from the repository's root.
+
+    python unreal/run.py export        the world model -> unreal/import/site.glb + site.json (tools/unreal/export.mjs, about 1 min)
+    python unreal/run.py build         Unreal imports them into /Game/Maps/Site (unreal/scripts/build_site.py, about 2 min; the editor
+                                       opens and closes by itself)
+    python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
+                                       unreal/import/shots/game, numbers in unreal/import/bench_game.txt   [--editor] [--warm S]
+    python unreal/run.py all           export, build, bench
+    python unreal/run.py open          the editor, on the site (to look around: right mouse + WASD in the viewport; Alt+P plays)
+    python unreal/run.py play          the game window (mouse and WASD fly; Esc quits)
+
+Unreal is found from UE_ROOT, else the registry (HKCU\\SOFTWARE\\Epic Games\\Unreal Engine\\Builds, the version the .uproject names).
+Nothing Unreal writes is committed (.gitignore): the project is rebuilt from the world model with these steps.
+"""
+import json, os, subprocess, sys, time
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+PROJ = os.path.join(ROOT, 'unreal', 'WTC1', 'WTC1.uproject')
+IMPORT = os.path.join(ROOT, 'unreal', 'import')
+
+def engine():
+    if os.environ.get('UE_ROOT'): return os.environ['UE_ROOT']
+    ver = json.load(open(PROJ, encoding='utf-8'))['EngineAssociation']
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'SOFTWARE\Epic Games\Unreal Engine\Builds') as k: return winreg.QueryValueEx(k, ver)[0]
+    except OSError: pass
+    for base in (os.path.expanduser(r'~\Epic Games'), r'C:\Program Files\Epic Games'):
+        p = os.path.join(base, f'UE_{ver}')
+        if os.path.isdir(p): return p
+    sys.exit(f'Unreal {ver} not found: set UE_ROOT to its folder')
+
+def editor(args, env=None, wait=True):
+    exe = os.path.join(engine(), 'Engine', 'Binaries', 'Win64', 'UnrealEditor.exe')
+    e = dict(os.environ, **(env or {}))
+    t = time.time(); print('>', os.path.basename(exe), ' '.join(args), flush=True)
+    if not wait: subprocess.Popen([exe, PROJ, *args], env=e); return
+    r = subprocess.run([exe, PROJ, *args], env=e)
+    print(f'  exit {r.returncode} after {time.time() - t:.0f} s')
+    return r.returncode
+
+def export():
+    subprocess.run(['node', os.path.join(ROOT, 'tools', 'unreal', 'export.mjs')], check=True, cwd=ROOT)
+
+def build():
+    editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})
+    print(open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read())
+
+def bench(mode='game', warm=60):
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'bench.py', 'WTC_QUIT': '1', 'WTC_WARM': str(warm)}
+    editor(['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash'] if mode == 'game' else ['-nosplash'], env)
+    d = json.load(open(os.path.join(IMPORT, f'bench_{mode}.json'), encoding='utf-8'))
+    f = lambda v: f'{v:6.2f}' if isinstance(v, (int, float)) and v == v else '     -'
+    lines = [f"Unreal {os.path.basename(engine())} · {mode} · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm {d['warm_s']:.0f} s · " +
+             f"field of view {d['hfov']:.1f} deg horizontal (the viewer's 62 vertical)", '',
+             f"{'stop':42s} {'phase':7s} {'fps':>6s} {'p50':>5s} {'p95':>5s} {'p99':>5s} {'max':>6s} | ms per frame: {'frame':>6s} {'game':>6s} {'render':>6s} {'rhi':>6s} {'gpu':>6s}"]
+    for r in d['rows']:
+        lines.append(f"{r['stop'][:42]:42s} {r['phase']:7s} {r['fps']:6.1f} {r['p50']:5.1f} {r['p95']:5.1f} {r['p99']:5.1f} {r['max']:6.1f} |               "
+                     f"{f(r.get('FrameTime'))} {f(r.get('GameThreadTime'))} {f(r.get('RenderThreadTime'))} {f(r.get('RHIThreadTime'))} {f(r.get('GPUTime'))}")
+    txt = '\n'.join(lines) + '\n'; open(os.path.join(IMPORT, f'bench_{mode}.txt'), 'w', encoding='utf-8').write(txt); print(txt)
+
+if __name__ == '__main__':
+    a = sys.argv[1:] or ['help']
+    warm = float(a[a.index('--warm') + 1]) if '--warm' in a else 60
+    mode = 'editor' if '--editor' in a else 'game'
+    if a[0] == 'export': export()
+    elif a[0] == 'build': build()
+    elif a[0] == 'bench': bench(mode, warm)
+    elif a[0] == 'all': export(); build(); bench(mode, warm)
+    elif a[0] == 'open': editor([], wait=False)
+    elif a[0] == 'play': editor(['-game', '-windowed', '-ResX=1600', '-ResY=900'], wait=False)
+    else: print(__doc__)

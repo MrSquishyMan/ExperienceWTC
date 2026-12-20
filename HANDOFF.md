@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.3 (2026-12-19; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 the engine measures itself, v2.7.2 the light fills in and settles, v2.7.3 the browser build becomes the plain-colour viewer, the engine goes to an Unreal trial)  ·  **Next:** v2.7.4: the Unreal trial (the user installs Unreal Engine 5.7 first; §7 item 0); **B1 structure** (El 294) after v2.7
+**Last version:** v2.7.4 (2026-12-19; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 the engine measures itself, v2.7.2 the light fills in and settles, v2.7.3 the browser build becomes the plain-colour viewer, the engine goes to an Unreal trial, v2.7.4 the trial: the site in Unreal 5.9, real-time light at 183 – 199 fps)  ·  **Next:** the user decides on Unreal (§7 item 0); if yes, v2.7.5 on (textures, fixtures, walking); **B1 structure** (El 294) after v2.7
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -55,6 +55,14 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
   - The same rules hold: one commit a round, pushed to `main`; the source drawings' folders are only read.  Pull before starting, and never work in both places at once.
 - **Not chosen in 2026-11, and why:** Unreal/Unity (desktop editors Claude can't drive); Godot and Rust/Bevy (lose the link, headless self-checks and fast iteration, for no visible gain).
   **Reopened 2026-12-19 (v2.7):** working on the user's own computer, and the user's goal of a modern engine's real-time light at 120 fps, put Unreal on trial (§7 item 0).
+- **The Unreal trial (v2.7.4):** Unreal Engine **5.9** (the user installed it, `C:\Users\<user>\Epic Games\UE_5.9`, registered as "5.9" under `HKCU\SOFTWARE\Epic Games\Unreal Engine\Builds`;
+  no Visual Studio: none needed so far, everything is Python).  `unreal/README.md` is the whole of it; in short, from the repository's root:
+  `python unreal/run.py all` (= `export`: the world model -> `unreal/import/site.glb` + `site.json`, ~1 min; `build`: the editor imports it and saves `/Game/Maps/Site`, ~2 min;
+  `bench`: the six stops in the game window at 1600 x 900, ~2 min); `open` (the editor), `play` (the game window).  Only text is committed (`unreal/WTC1/WTC1.uproject`, `Config/`, the
+  scripts); `unreal/import/` and everything Unreal writes is ignored and rebuilt by those steps.  The editor's and the game's windows open on the desktop while the steps run, and close by
+  themselves.  Found in 5.9: `-ExecutePythonScript` closes the editor when its script returns (the build uses it); `-run=pythonscript` has no world to place actors in; anything that
+  runs over frames goes through `unreal/scripts/startup/init_unreal.py` on `UE_PYTHONPATH` with `WTC_RUN=<script>` (it works in `-game` too: Python is there wherever content is not
+  cooked); `AutomationLibrary.take_high_res_screenshot` is the editor's (the game uses `HighResShot`).
 
 ---
 
@@ -80,7 +88,10 @@ src/engine/            player.ts (walk / god, collisions, use), input.ts (keys, 
 src/ui/                menu.ts (main / pause menus, options: layers, audio, controls), settings.ts (saved settings, the layer rules), diag.ts, sound.ts
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
-tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs
+tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal)
+unreal/                v2.7.4, the Unreal trial (unreal/README.md): run.py (export / build / bench / open / play), WTC1/ (the project: .uproject and
+                       Config/ only), scripts/ (build_site.py, bench.py, sheet.py, startup/init_unreal.py); import/ and the project's generated
+                       folders not committed
 legacy/                the old project, text only (read-only reference)
 ```
 
@@ -154,11 +165,18 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    three.js's per-draw overhead), but the rest of v2.7's plan was building Unreal's own systems by hand (Lumen, Nanite, virtual shadow maps, MegaLights, streaming).  Unity was weighed
    (lighter, text assets, a browser build) and set aside: its real-time GI (6.7 LTS) was ten days old, HDRP no longer gets features, nothing like Nanite.
    - **v2.7.3 (done):** the browser build is the plain-colour viewer (the user's plan for working away from the desktop: `PROCESS.md` §3a); the full lit build is at the tag `v2.7.2`.
-   - **v2.7.4: the Unreal trial.**  First the user installs the Epic Games Launcher and Unreal Engine 5.7 and signs in to Epic (Visual Studio 2022 with the C++ game workload only
-     if C++ turns out to be needed: say so first).  Then: the world model exported (geometry by layer and material, the fixtures as lights with their lumens, the sun for 2001-09-11
-     08:00), imported by script into an Unreal project generated from text (no hand-edited binary assets in git, so the cloud never meets them), Lumen + Nanite + hardware ray
-     tracing on; the six benchmark stops; pictures and numbers beside v2.7.2's (`docs/bench/v2.7.2_rtx5080*.txt`); and how far Claude can drive it without the editor.  The user decides on it.
-   - Then (if Unreal): the fixtures as real lights (MegaLights), shadows and detail, memory and presets, 120 fps checked at every stop.  B1 after v2.7.
+   - **v2.7.4: the Unreal trial (done; the user decides).**  Unreal 5.9 (not 5.7: what the user installed).  The site exported from the world model (4.00 M triangles, 498 meshes by
+     layer, material and block; 19 materials as flat PBR colours, the scans' mean colour), imported, Nanite on every mesh (3.81 M Nanite triangles), the sun for 2001-09-11 08:00 (59,151 lux,
+     az 97.7°, el 15.7°), sky atmosphere, a real-time sky light, height fog; Lumen with hardware ray tracing, virtual shadow maps, MegaLights on; no baked light anywhere.  **Driven
+     entirely by scripts, no hand work in the editor** (`unreal/README.md`).  The benchmark in the game window at 1600 x 900 (`docs/bench/v2.7.4_unreal_rtx5080.txt`): **183 – 199 fps
+     at every stop and between them, p99 7.4 – 8.2 ms, worst frame 11.7 ms** (four runs: 166 – 207 fps, p99 never above 9.0 ms; one frame of 30 ms once, during a sun sweep); the sun turning 60° over 6 s (the light changing every frame): 187 fps, p99 8.0 ms, the same as still;
+     a picture 0.25 s after turning the sun 40° shows the shadows already moved.  GPU 2.8 – 3.2 ms a frame; the limit is the render thread (~5.3 ms, the editor's Development build
+     run with `-game`; a packaged build is lighter).  Memory (that same uncooked build): 4.1 GB in use, 7.7 GB committed, 3.6 GB of GPU memory (v2.7.2's browser: 4.8 GB heap, 2.4 GB GPU;
+     the v2.7.3 viewer 1.2 GB / 0.27 GB).  Before / after pictures of the six stops (viewer, v2.7.2 traced after 400 s, Unreal) sent to the user, not committed (`unreal/scripts/sheet.py`
+     remakes them).  Seen, not yet fixed: beyond the site Unreal's planet shows as a blue "sea" at the horizon (nothing around the site is modelled); the steel's shaded sides read dark;
+     the fixtures: the site has none built yet (the export carries them when it has).
+   - Then (if Unreal): the scans as world-aligned textures; the fixtures as RectLights in lumens (MegaLights); the player (walking, stairs, ladders, doors, from `src/engine/player.ts`),
+     the menus and layers; the surroundings at the horizon; a packaged build, its memory and presets, 120 fps checked at every stop.  B1 after v2.7.
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
@@ -236,8 +254,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ### Standing items
 
 4. **The light, toward "instant"** (the user, v2.2.11: no baking): v2.7.2 settled the traced light (settle measured, batches by GPU time); v2.7.3 took it out of the
-   browser build.  Real-time light is the Unreal trial's (§7 item 0).
-5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.7.3.
+   browser build.  v2.7.4: in Unreal the light is real time (Lumen, no baking), the sun moving every frame at 187 fps (§7 item 0).
+5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.7.4.
 
 ---
 
@@ -246,6 +264,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.4 (2026-12-19): the Unreal trial** (the user: "Unreal is installed").  Unreal 5.9.  `tools/unreal/export.ts` (the world model -> `site.glb`, metres, glTF axes, by layer,
+  material and 96 ft block like the viewer, plus three axis probes; `site.json`: materials, fixtures, sun, spawn, stops); `unreal/WTC1` (the project as text: DX12 SM6, Lumen with hardware
+  ray tracing, Nanite, virtual shadow maps, MegaLights, no static lighting, TSR); `unreal/scripts/build_site.py` (import, Nanite, complex collision, the axes read from the probes, sun / sky /
+  fog / player start, saved); `bench.py` (the six stops measured, then a pass for pictures; the sun turning; frame, thread and GPU times from the CSV profiler, matched to the phases by time);
+  `startup/init_unreal.py` (runs a script over frames: `-ExecutePythonScript` closes the editor when it returns); `run.py`; `sheet.py`; `unreal/README.md`.  Results in §7 item 0: 183 – 199 fps
+  at every stop, p99 <= 8.2 ms; the sun moving every frame at 187 fps; GPU ~3 ms.  Found on the way: the editor's viewport is held near 115 fps by the editor's own work (game thread
+  ~8.8 ms; its GPU 3.6 – 4.0 ms), so the benchmark runs the game window; a picture stalls a frame (125 ms), so pictures come after the measured pass.  The viewer unchanged (version only).
+  Checks: offline 10 / 10; browser QA 15 / 15; the Unreal benchmark (`docs/bench/v2.7.4_unreal_rtx5080.txt`).
 - **v2.7.3 (2026-12-19): the browser build becomes the plain-colour viewer; the engine goes to an Unreal trial** (the user: v2.7's goal is a modern engine's real-time light at
   120 fps, §7 item 0; "Start v2.7.3").  Tag `v2.7.2` pushed first (the full lit build).  Removed: `src/light/`, the materials, textures, scans loader, lit mesher, the sun's cascades,
   TAA, exposure, the lab, `qa/compare.py`, the light checks.  The menu: Options = Layers / Audio / Controls (with the display rows); Explore opens the plain-colour view; the loading

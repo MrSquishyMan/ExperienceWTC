@@ -100,3 +100,13 @@ page's memory.  The plan to fix it in the browser (batched and GPU-driven drawin
 hand-built copy of what Unreal Engine 5 ships (Lumen, Nanite, virtual shadow maps, MegaLights, World Partition).  So: **v2.7.3** turned the browser build into the plain-colour viewer
 (for checking the structure from anywhere; the lit renderer at the tag `v2.7.2`), and **v2.7.4 is the Unreal trial**: the world model exported and imported by script, the six
 stops measured and pictured beside v2.7.2.  If the user takes Unreal, this plan's steps 3 - 8 are redone there, against the same standard and the same benchmark discipline.
+
+## v2.7.4 (2026-12-19): the Unreal trial, measured
+Unreal Engine 5.9 on the RTX 5080, the site from the world model with nothing done by hand (`unreal/README.md`): 4.00 M triangles, Nanite on all of them; the sun of
+2001-09-11 08:00 in lux, sky atmosphere, a real-time sky light, fog; Lumen with hardware ray tracing, virtual shadow maps; no baked light.  The six stops in the game window at
+1600 x 900 (`docs/bench/v2.7.4_unreal_rtx5080.txt`): 183 - 199 fps, p99 7.4 - 8.2 ms; the sun turning every frame for 6 s: 187 fps, p99 8.0 ms; the shadows moved within 0.25 s of
+turning the sun 40 deg.  The GPU needs ~3 ms of each frame; the limit is the render thread of the editor's build run as a game (~5.3 ms).  Memory in that uncooked build: 4.1 GB in
+use, 3.6 GB on the GPU.  Against this standard: the sun, sky and shadows are physical and immediate (the user's "instant"); what is not there yet is the surfaces (flat colours,
+the scans not applied), the fixtures, the surroundings at the horizon (Unreal's planet shows as a blue "sea" past the site), and the steel's shaded sides read dark (to be checked
+against photographs, with the exposure).  If the user takes Unreal, steps 3 - 8 continue there: materials from the scans (world-aligned, their measured albedo), fixtures as
+RectLights in lumens, then the presets and memory with a packaged build, each measured before and after.
