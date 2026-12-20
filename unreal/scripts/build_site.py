@@ -233,7 +233,8 @@ def lights():
     fc = f.get_component_by_class(unreal.ExponentialHeightFogComponent)
     fc.set_editor_property('fog_density', 0.002)   # light: a visual range of tens of miles ("severe clear"), as v2.0.41's haze
     sp = info['spawn']; p = ue(sp['eye'])
-    ps = eas.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(p.x, p.y, p.z - 60), rot_from(ue_dir(sp['forward'])))
+    # v2.7.6: the walking body's centre, 2.45 ft under its eyes (eyes 5.4 ft over the feet, the body 5.9 ft tall)
+    ps = eas.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(p.x, p.y, p.z - (5.4 - 5.9 / 2) * 30.48), rot_from(ue_dir(sp['forward'])))
     ps.set_actor_label('Player start (the viewer\'s spawn, B6)')
     log('spawn', p)
 step('sun, sky, fog, player start', lights)

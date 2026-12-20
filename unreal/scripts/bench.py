@@ -38,10 +38,13 @@ if GAME:
     world = unreal.find_object(None, '/Game/Maps/Site.Site')
     pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
     log('game: pawn', pawn.get_class().get_name() if pawn else None)
-    if pawn: pawn.set_actor_enable_collision(False)
-    def set_cam(p, r):
-        if pawn: pawn.set_actor_location(unreal.Vector(*p), False, True)
-        pc.set_control_rotation(r)
+    if pawn and hasattr(pawn, 'set_eye_at'):   # v2.7.6: the walking body (C++ WTCCharacter): flying, its eyes put at the point
+        def set_cam(p, r): pawn.set_eye_at(unreal.Vector(*p), r)
+    else:   # Unreal's DefaultPawn: its eye at its centre
+        if pawn: pawn.set_actor_enable_collision(False)
+        def set_cam(p, r):
+            if pawn: pawn.set_actor_location(unreal.Vector(*p), False, True)
+            pc.set_control_rotation(r)
     con = lambda c: unreal.SystemLibrary.execute_console_command(world, c)
     con(f'fov {HFOV:.2f}')
     suns = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight)
