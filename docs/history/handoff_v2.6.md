@@ -1,4 +1,16 @@
-# HANDOFF's log of conversation v2.6 (rounds v2.6.1 - v2.6.8), word for word; v2.6.9 is in HANDOFF §8
+# HANDOFF's log of conversation v2.6 (rounds v2.6.1 - v2.6.9), word for word
+
+- **v2.6.9 (2026-12-19): the conversation's last fixes** (the user's eight items, then the casings).
+  (1) **Condensate pits** (A-AB-238): the rail open 2'-4" at the ladder; the curb stops each side of the trench, the rail goes on over it.  (2) **Trench covers**: 1/4" checkered plate flush in the floor
+  (new material `checker_plate`), edge angles L3x2x1/4, L1 1/2 under the edges on gaskets, "T"s 4'-0" o.c., both towers (`trenchCovers` in foundations.ts).  (3) **Ladders**: E or a click takes hold
+  (`world.ladders`, `Player.useLadder` / `climb`), W / S straight up and down at 5.2 ft/s (Shift 8.5), off at either end, E or Space lets go; a prompt under the view.  (4) **Sounds** on ladders, iron
+  stairs, grating, checkered plate and bare steel (`src/ui/sound.ts` `footstep`, made in code; Options > Audio > Player); concrete is silent still.  (5) **B4's plenum curbs** only on the two outer sides of each shaft (SCA-4's notes).
+  (6) **B6's finish floor is one slab** over encasements, pit and trench walls, the elevator pit's walls, the pipe posts' piers and the grade beam; they all end at El 241'-6".  (7) **B3's south band** stops on the
+  columns' outer faces.  (8) **The exterior wall below the trees**: every weld of Book 1 (Weld No. 1 per column off 1-A2-10 - 17, butt seams, webs' fillets, the splices at El 287 and 318 with lugs), about 14,000 solids;
+  only the web laps are bolted.  Found on the way: **wall 200's braces differ at 224** (G204A / G205A / G213A, SA-126) and each wall's X's run their own way; **the corner channels' flanges turn out**, with a return along
+  each column (1-A2-42 / 43): both had been wrong.  (9) **Casings B5 - B2**: tops at the floor round and across every opening, 32 joints closed (`tools/plans/joints.py`); clips that ended level with the
+  floor (about 410 on B3 / B2, 68 on B5) now 1/8" under it, the slab whole over them.  New checks: `top_map.ts` + `outline_check.py` (looking down), `joint_check.py` (looking up).
+  Checks: 0 overlaps, 0 floating, every way walks (ladders taken in the real page too), offline QA 19 / 19.  Browser QA not run; the lit view no longer loads in this workspace (8 GB: v2.6.8 runs out the same way; the light map grew 3%): look at lit things on the user's screenshots or in `?dev`.
 
 - **v2.6.8 (2026-12-19): the rails, curbs, stairs and ladders of B6 - B2** (the user, on new full-size sheets): `docs/readings/rails_ladders.md`.  B6: curb, yellow rail and black ladder at both
   condensate pits.  B5: the unpainted rail round every plenum roof, two black gooseneck ladders, the stairs at 60 / 60 / 40 deg, 3'-0" wide, unpainted.  B4: rails on the A.C. shafts' curbs.  The 16 / 17

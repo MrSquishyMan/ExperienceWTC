@@ -1,0 +1,2108 @@
+{
+ "runs": {
+  "Shipping, Epic (the default)": {
+   "mode": "bench",
+   "config": "Shipping",
+   "version": "++UE5+Release-5.9-CL-61469031",
+   "first_frame_s": 2.17,
+   "warm_s": 60,
+   "settings_file_exists": true,
+   "scalability": {
+    "Resolution": 100,
+    "ViewDistance": 3,
+    "AntiAliasing": 3,
+    "Shadow": 3,
+    "GlobalIllumination": 3,
+    "Reflection": 3,
+    "PostProcess": 3,
+    "Texture": 3,
+    "Effects": 3,
+    "Shading": 3
+   },
+   "atlas": 5120,
+   "screen_percentage": 100,
+   "memory_end": {
+    "working_set_mb": 1818.4,
+    "peak_working_set_mb": 1904.9,
+    "committed_mb": 5656.5,
+    "peak_committed_mb": 6057.3
+   },
+   "rows": [
+    {
+     "stop": "aerial, both towers",
+     "phase": "still",
+     "frames": 1032,
+     "fps": 275.0,
+     "p50": 3.63,
+     "p95": 4.0,
+     "p99": 4.61,
+     "max": 10.06,
+     "FrameTime": 3.64,
+     "GameThreadTime": 0.43,
+     "RenderThreadTime": 2.05,
+     "RHIThreadTime": 2.01,
+     "GPUTime": 3.13
+    },
+    {
+     "stop": "-> pit edge, looking at the towers",
+     "phase": "moving",
+     "frames": 790,
+     "fps": 286.8,
+     "p50": 3.46,
+     "p95": 4.05,
+     "p99": 4.5,
+     "max": 5.37,
+     "FrameTime": 3.49,
+     "GameThreadTime": 0.43,
+     "RenderThreadTime": 2.06,
+     "RHIThreadTime": 2.15,
+     "GPUTime": 2.97
+    },
+    {
+     "stop": "pit edge, looking at the towers",
+     "phase": "still",
+     "frames": 1174,
+     "fps": 312.8,
+     "p50": 3.16,
+     "p95": 3.72,
+     "p99": 3.97,
+     "max": 4.74,
+     "FrameTime": 3.2,
+     "GameThreadTime": 0.38,
+     "RenderThreadTime": 1.97,
+     "RHIThreadTime": 2.15,
+     "GPUTime": 2.69
+    },
+    {
+     "stop": "-> El 350 spandrels, outside",
+     "phase": "moving",
+     "frames": 804,
+     "fps": 292.2,
+     "p50": 3.38,
+     "p95": 3.91,
+     "p99": 4.33,
+     "max": 19.92,
+     "FrameTime": 3.42,
+     "GameThreadTime": 0.41,
+     "RenderThreadTime": 2.08,
+     "RHIThreadTime": 2.23,
+     "GPUTime": 2.87
+    },
+    {
+     "stop": "El 350 spandrels, outside",
+     "phase": "still",
+     "frames": 1115,
+     "fps": 297.2,
+     "p50": 3.36,
+     "p95": 3.85,
+     "p99": 4.17,
+     "max": 4.93,
+     "FrameTime": 3.36,
+     "GameThreadTime": 0.39,
+     "RenderThreadTime": 2.02,
+     "RHIThreadTime": 2.02,
+     "GPUTime": 2.88
+    },
+    {
+     "stop": "-> Floor 9 band, inside",
+     "phase": "moving",
+     "frames": 854,
+     "fps": 310.2,
+     "p50": 3.19,
+     "p95": 3.76,
+     "p99": 4.05,
+     "max": 4.87,
+     "FrameTime": 3.22,
+     "GameThreadTime": 0.42,
+     "RenderThreadTime": 2.06,
+     "RHIThreadTime": 2.11,
+     "GPUTime": 2.73
+    },
+    {
+     "stop": "Floor 9 band, inside",
+     "phase": "still",
+     "frames": 1200,
+     "fps": 319.7,
+     "p50": 3.11,
+     "p95": 3.54,
+     "p99": 3.83,
+     "max": 4.3,
+     "FrameTime": 3.13,
+     "GameThreadTime": 0.39,
+     "RenderThreadTime": 1.99,
+     "RHIThreadTime": 2.08,
+     "GPUTime": 2.59
+    },
+    {
+     "stop": "-> pit floor among the columns",
+     "phase": "moving",
+     "frames": 876,
+     "fps": 318.4,
+     "p50": 3.12,
+     "p95": 3.57,
+     "p99": 3.82,
+     "max": 4.96,
+     "FrameTime": 3.14,
+     "GameThreadTime": 0.42,
+     "RenderThreadTime": 2.0,
+     "RHIThreadTime": 2.09,
+     "GPUTime": 2.59
+    },
+    {
+     "stop": "pit floor among the columns",
+     "phase": "still",
+     "frames": 1179,
+     "fps": 314.3,
+     "p50": 3.16,
+     "p95": 3.65,
+     "p99": 4.01,
+     "max": 4.71,
+     "FrameTime": 3.18,
+     "GameThreadTime": 0.4,
+     "RenderThreadTime": 2.09,
+     "RHIThreadTime": 2.11,
+     "GPUTime": 2.69
+    },
+    {
+     "stop": "-> corner chamfer, outside",
+     "phase": "moving",
+     "frames": 806,
+     "fps": 292.7,
+     "p50": 3.44,
+     "p95": 3.82,
+     "p99": 4.07,
+     "max": 4.74,
+     "FrameTime": 3.42,
+     "GameThreadTime": 0.44,
+     "RenderThreadTime": 2.06,
+     "RHIThreadTime": 2.04,
+     "GPUTime": 2.92
+    },
+    {
+     "stop": "corner chamfer, outside",
+     "phase": "still",
+     "frames": 1085,
+     "fps": 289.1,
+     "p50": 3.46,
+     "p95": 3.83,
+     "p99": 4.31,
+     "max": 4.95,
+     "FrameTime": 3.46,
+     "GameThreadTime": 0.42,
+     "RenderThreadTime": 1.94,
+     "RHIThreadTime": 1.94,
+     "GPUTime": 2.96
+    },
+    {
+     "stop": "-> aerial, both towers",
+     "phase": "moving",
+     "frames": 775,
+     "fps": 281.5,
+     "p50": 3.57,
+     "p95": 4.02,
+     "p99": 4.52,
+     "max": 5.31,
+     "FrameTime": 3.55,
+     "GameThreadTime": 0.43,
+     "RenderThreadTime": 2.0,
+     "RHIThreadTime": 2.12,
+     "GPUTime": 3.05
+    },
+    {
+     "stop": "pit edge, the sun turning 60 deg in 6 s",
+     "phase": "sweep",
+     "frames": 1594,
+     "fps": 277.0,
+     "p50": 3.61,
+     "p95": 3.95,
+     "p99": 4.26,
+     "max": 5.28,
+     "FrameTime": 3.61,
+     "GameThreadTime": 0.42,
+     "RenderThreadTime": 1.94,
+     "RHIThreadTime": 1.95,
+     "GPUTime": 3.13
+    }
+   ],
+   "memory": [
+    {
+     "stop": "spawn (B6, the walk's start)",
+     "at": 1797799577.526,
+     "working_set_mb": 1771.4,
+     "peak_working_set_mb": 1804.8,
+     "committed_mb": 5584.0,
+     "peak_committed_mb": 6057.3
+    },
+    {
+     "stop": "aerial",
+     "at": 1797799629.094,
+     "working_set_mb": 1806.5,
+     "peak_working_set_mb": 1844.6,
+     "committed_mb": 5622.2,
+     "peak_committed_mb": 6057.3
+    },
+    {
+     "stop": "pit edge",
+     "at": 1797799632.099,
+     "working_set_mb": 1809.1,
+     "peak_working_set_mb": 1844.6,
+     "committed_mb": 5620.9,
+     "peak_committed_mb": 6057.3
+    },
+    {
+     "stop": "El 350 spandrels",
+     "at": 1797799635.104,
+     "working_set_mb": 1816.4,
+     "peak_working_set_mb": 1904.9,
+     "committed_mb": 5689.9,
+     "peak_committed_mb": 6057.3
+    },
+    {
+     "stop": "Floor 9 band",
+     "at": 1797799638.108,
+     "working_set_mb": 1810.1,
+     "peak_working_set_mb": 1904.9,
+     "committed_mb": 5648.0,
+     "peak_committed_mb": 6057.3
+    },
+    {
+     "stop": "pit floor among the columns",
+     "at": 1797799641.116,
+     "working_set_mb": 1820.7,
+     "peak_working_set_mb": 1904.9,
+     "committed_mb": 5627.6,
+     "peak_committed_mb": 6057.3
+    },
+    {
+     "stop": "corner chamfer",
+     "at": 1797799644.12,
+     "working_set_mb": 1819.4,
+     "peak_working_set_mb": 1904.9,
+     "committed_mb": 5625.8,
+     "peak_committed_mb": 6057.3
+    }
+   ],
+   "notes": [],
+   "shots": [
+    "0_spawn_B6",
+    "1_aerial",
+    "2_pit_edge",
+    "3_El_350_spandrels",
+    "4_Floor_9_band",
+    "5_pit_floor_among_the_columns",
+    "6_corner_chamfer",
+    "7_sun_turned_40deg_0.25s_later"
+   ],
+   "run_s": 131.6,
+   "gpu_peak_mb": 3817.1,
+   "lumen": {
+    "spawn (B6, the walk's start)": {
+     "working_set_mb": 1771.4,
+     "gpu_dedicated_mb": 3781.1
+    },
+    "aerial": {
+     "working_set_mb": 1806.5,
+     "gpu_dedicated_mb": 3782.0
+    },
+    "pit edge": {
+     "working_set_mb": 1809.1,
+     "gpu_dedicated_mb": 3750.0
+    },
+    "El 350 spandrels": {
+     "working_set_mb": 1816.4,
+     "gpu_dedicated_mb": 3782.0
+    },
+    "Floor 9 band": {
+     "working_set_mb": 1810.1,
+     "gpu_dedicated_mb": 3750.0
+    },
+    "pit floor among the columns": {
+     "working_set_mb": 1820.7,
+     "gpu_dedicated_mb": 3750.0
+    },
+    "corner chamfer": {
+     "working_set_mb": 1819.4,
+     "gpu_dedicated_mb": 3750.0
+    }
+   },
+   "cvars": "",
+   "options": ""
+  },
+  "Development, Epic": {
+   "mode": "bench",
+   "config": "Development",
+   "version": "++UE5+Release-5.9-CL-61469031",
+   "first_frame_s": 3.42,
+   "warm_s": 60,
+   "settings_file_exists": true,
+   "scalability": {
+    "Resolution": 100,
+    "ViewDistance": 3,
+    "AntiAliasing": 3,
+    "Shadow": 3,
+    "GlobalIllumination": 3,
+    "Reflection": 3,
+    "PostProcess": 3,
+    "Texture": 3,
+    "Effects": 3,
+    "Shading": 3
+   },
+   "atlas": 5120,
+   "screen_percentage": 100,
+   "memory_end": {
+    "working_set_mb": 1795.2,
+    "peak_working_set_mb": 2177.0,
+    "committed_mb": 5516.7,
+    "peak_committed_mb": 6156.5
+   },
+   "rows": [
+    {
+     "stop": "aerial, both towers",
+     "phase": "still",
+     "frames": 938,
+     "fps": 249.7,
+     "p50": 3.91,
+     "p95": 4.86,
+     "p99": 5.59,
+     "max": 8.59,
+     "FrameTime": 4.0,
+     "GameThreadTime": 0.9,
+     "RenderThreadTime": 4.0,
+     "RHIThreadTime": 2.53,
+     "GPUTime": 3.27
+    },
+    {
+     "stop": "-> pit edge, looking at the towers",
+     "phase": "moving",
+     "frames": 696,
+     "fps": 252.6,
+     "p50": 3.87,
+     "p95": 4.59,
+     "p99": 5.51,
+     "max": 7.18,
+     "FrameTime": 3.96,
+     "GameThreadTime": 0.94,
+     "RenderThreadTime": 3.95,
+     "RHIThreadTime": 2.45,
+     "GPUTime": 3.15
+    },
+    {
+     "stop": "pit edge, looking at the towers",
+     "phase": "still",
+     "frames": 960,
+     "fps": 255.8,
+     "p50": 3.8,
+     "p95": 4.76,
+     "p99": 5.49,
+     "max": 6.21,
+     "FrameTime": 3.91,
+     "GameThreadTime": 0.9,
+     "RenderThreadTime": 3.9,
+     "RHIThreadTime": 2.24,
+     "GPUTime": 2.91
+    },
+    {
+     "stop": "-> El 350 spandrels, outside",
+     "phase": "moving",
+     "frames": 690,
+     "fps": 250.3,
+     "p50": 3.91,
+     "p95": 4.56,
+     "p99": 5.32,
+     "max": 12.94,
+     "FrameTime": 4.0,
+     "GameThreadTime": 0.96,
+     "RenderThreadTime": 3.99,
+     "RHIThreadTime": 2.45,
+     "GPUTime": 3.09
+    },
+    {
+     "stop": "El 350 spandrels, outside",
+     "phase": "still",
+     "frames": 951,
+     "fps": 253.2,
+     "p50": 3.81,
+     "p95": 5.02,
+     "p99": 5.68,
+     "max": 6.3,
+     "FrameTime": 3.95,
+     "GameThreadTime": 0.88,
+     "RenderThreadTime": 3.94,
+     "RHIThreadTime": 2.38,
+     "GPUTime": 3.05
+    },
+    {
+     "stop": "-> Floor 9 band, inside",
+     "phase": "moving",
+     "frames": 707,
+     "fps": 256.8,
+     "p50": 3.84,
+     "p95": 4.44,
+     "p99": 5.06,
+     "max": 5.74,
+     "FrameTime": 3.89,
+     "GameThreadTime": 0.99,
+     "RenderThreadTime": 3.89,
+     "RHIThreadTime": 2.35,
+     "GPUTime": 2.98
+    },
+    {
+     "stop": "Floor 9 band, inside",
+     "phase": "still",
+     "frames": 957,
+     "fps": 255.1,
+     "p50": 3.82,
+     "p95": 4.74,
+     "p99": 5.72,
+     "max": 6.38,
+     "FrameTime": 3.92,
+     "GameThreadTime": 0.94,
+     "RenderThreadTime": 3.91,
+     "RHIThreadTime": 2.24,
+     "GPUTime": 2.83
+    },
+    {
+     "stop": "-> pit floor among the columns",
+     "phase": "moving",
+     "frames": 688,
+     "fps": 250.0,
+     "p50": 3.92,
+     "p95": 4.73,
+     "p99": 5.4,
+     "max": 6.18,
+     "FrameTime": 4.0,
+     "GameThreadTime": 1.01,
+     "RenderThreadTime": 3.99,
+     "RHIThreadTime": 2.46,
+     "GPUTime": 2.85
+    },
+    {
+     "stop": "pit floor among the columns",
+     "phase": "still",
+     "frames": 937,
+     "fps": 249.7,
+     "p50": 3.9,
+     "p95": 4.83,
+     "p99": 5.57,
+     "max": 6.21,
+     "FrameTime": 4.01,
+     "GameThreadTime": 0.95,
+     "RenderThreadTime": 4.0,
+     "RHIThreadTime": 2.48,
+     "GPUTime": 2.95
+    },
+    {
+     "stop": "-> corner chamfer, outside",
+     "phase": "moving",
+     "frames": 671,
+     "fps": 243.8,
+     "p50": 3.96,
+     "p95": 5.08,
+     "p99": 5.78,
+     "max": 6.0,
+     "FrameTime": 4.1,
+     "GameThreadTime": 1.01,
+     "RenderThreadTime": 4.09,
+     "RHIThreadTime": 2.57,
+     "GPUTime": 3.14
+    },
+    {
+     "stop": "corner chamfer, outside",
+     "phase": "still",
+     "frames": 934,
+     "fps": 248.7,
+     "p50": 3.94,
+     "p95": 4.76,
+     "p99": 5.42,
+     "max": 6.57,
+     "FrameTime": 4.02,
+     "GameThreadTime": 0.93,
+     "RenderThreadTime": 4.01,
+     "RHIThreadTime": 2.58,
+     "GPUTime": 3.12
+    },
+    {
+     "stop": "-> aerial, both towers",
+     "phase": "moving",
+     "frames": 659,
+     "fps": 239.4,
+     "p50": 4.04,
+     "p95": 5.25,
+     "p99": 6.13,
+     "max": 7.0,
+     "FrameTime": 4.18,
+     "GameThreadTime": 0.97,
+     "RenderThreadTime": 4.17,
+     "RHIThreadTime": 2.64,
+     "GPUTime": 3.25
+    },
+    {
+     "stop": "pit edge, the sun turning 60 deg in 6 s",
+     "phase": "sweep",
+     "frames": 1422,
+     "fps": 247.0,
+     "p50": 3.95,
+     "p95": 4.83,
+     "p99": 5.54,
+     "max": 7.0,
+     "FrameTime": 4.05,
+     "GameThreadTime": 0.92,
+     "RenderThreadTime": 4.04,
+     "RHIThreadTime": 2.69,
+     "GPUTime": 3.23
+    }
+   ],
+   "memory": [
+    {
+     "stop": "spawn (B6, the walk's start)",
+     "at": 1797799711.562,
+     "working_set_mb": 1770.4,
+     "peak_working_set_mb": 2177.0,
+     "committed_mb": 5524.7,
+     "peak_committed_mb": 6156.5
+    },
+    {
+     "stop": "aerial",
+     "at": 1797799763.146,
+     "working_set_mb": 1777.6,
+     "peak_working_set_mb": 2177.0,
+     "committed_mb": 5500.4,
+     "peak_committed_mb": 6156.5
+    },
+    {
+     "stop": "pit edge",
+     "at": 1797799766.152,
+     "working_set_mb": 1796.5,
+     "peak_working_set_mb": 2177.0,
+     "committed_mb": 5550.9,
+     "peak_committed_mb": 6156.5
+    },
+    {
+     "stop": "El 350 spandrels",
+     "at": 1797799769.162,
+     "working_set_mb": 1802.8,
+     "peak_working_set_mb": 2177.0,
+     "committed_mb": 5615.2,
+     "peak_committed_mb": 6156.5
+    },
+    {
+     "stop": "Floor 9 band",
+     "at": 1797799772.169,
+     "working_set_mb": 1803.8,
+     "peak_working_set_mb": 2177.0,
+     "committed_mb": 5525.4,
+     "peak_committed_mb": 6156.5
+    },
+    {
+     "stop": "pit floor among the columns",
+     "at": 1797799775.171,
+     "working_set_mb": 1803.8,
+     "peak_working_set_mb": 2177.0,
+     "committed_mb": 5525.3,
+     "peak_committed_mb": 6156.5
+    },
+    {
+     "stop": "corner chamfer",
+     "at": 1797799778.177,
+     "working_set_mb": 1793.9,
+     "peak_working_set_mb": 2177.0,
+     "committed_mb": 5515.5,
+     "peak_committed_mb": 6156.5
+    }
+   ],
+   "notes": [],
+   "shots": [
+    "0_spawn_B6",
+    "1_aerial",
+    "2_pit_edge",
+    "3_El_350_spandrels",
+    "4_Floor_9_band",
+    "5_pit_floor_among_the_columns",
+    "6_corner_chamfer",
+    "7_sun_turned_40deg_0.25s_later"
+   ],
+   "run_s": 133.7,
+   "gpu_peak_mb": 3778.8,
+   "lumen": {
+    "spawn (B6, the walk's start)": {
+     "working_set_mb": 1770.4,
+     "gpu_dedicated_mb": 3778.7,
+     "physical_mtexels": 16.479,
+     "usage_pct": 65.918,
+     "virtual_mtexels": 16.246,
+     "dropped_res_levels": 0
+    },
+    "aerial": {
+     "working_set_mb": 1777.6,
+     "gpu_dedicated_mb": 3746.8,
+     "physical_mtexels": 1.138,
+     "usage_pct": 4.554,
+     "virtual_mtexels": 1.127,
+     "dropped_res_levels": 0
+    },
+    "pit edge": {
+     "working_set_mb": 1796.5,
+     "gpu_dedicated_mb": 3746.8,
+     "physical_mtexels": 1.617,
+     "usage_pct": 6.467,
+     "virtual_mtexels": 1.597,
+     "dropped_res_levels": 0
+    },
+    "El 350 spandrels": {
+     "working_set_mb": 1802.8,
+     "gpu_dedicated_mb": 3746.9,
+     "physical_mtexels": 3.365,
+     "usage_pct": 13.458,
+     "virtual_mtexels": 3.337,
+     "dropped_res_levels": 0
+    },
+    "Floor 9 band": {
+     "working_set_mb": 1803.8,
+     "gpu_dedicated_mb": 3746.9,
+     "physical_mtexels": 3.028,
+     "usage_pct": 12.111,
+     "virtual_mtexels": 3.003,
+     "dropped_res_levels": 0
+    },
+    "pit floor among the columns": {
+     "working_set_mb": 1803.8,
+     "gpu_dedicated_mb": 3746.9,
+     "physical_mtexels": 4.185,
+     "usage_pct": 16.741,
+     "virtual_mtexels": 4.149,
+     "dropped_res_levels": 0
+    },
+    "corner chamfer": {
+     "working_set_mb": 1793.9,
+     "gpu_dedicated_mb": 3746.9,
+     "physical_mtexels": 2.753,
+     "usage_pct": 11.011,
+     "virtual_mtexels": 2.725,
+     "dropped_res_levels": 0
+    }
+   },
+   "cvars": "",
+   "options": ""
+  },
+  "the editor's build (-game), Epic": {
+   "mode": "bench",
+   "config": "Editor",
+   "version": "++UE5+Release-5.9-CL-61469031",
+   "first_frame_s": 12.84,
+   "warm_s": 60,
+   "settings_file_exists": true,
+   "scalability": {
+    "Resolution": 100,
+    "ViewDistance": 3,
+    "AntiAliasing": 3,
+    "Shadow": 3,
+    "GlobalIllumination": 3,
+    "Reflection": 3,
+    "PostProcess": 3,
+    "Texture": 3,
+    "Effects": 3,
+    "Shading": 3
+   },
+   "atlas": 5120,
+   "screen_percentage": 100,
+   "memory_end": {
+    "working_set_mb": 4124.8,
+    "peak_working_set_mb": 4151.8,
+    "committed_mb": 8118.9,
+    "peak_committed_mb": 8528.9
+   },
+   "rows": [
+    {
+     "stop": "aerial, both towers",
+     "phase": "still",
+     "frames": 913,
+     "fps": 243.3,
+     "p50": 4.01,
+     "p95": 4.75,
+     "p99": 5.58,
+     "max": 23.65,
+     "FrameTime": 4.11,
+     "GameThreadTime": 1.21,
+     "RenderThreadTime": 4.08,
+     "RHIThreadTime": 2.4,
+     "GPUTime": 3.26
+    },
+    {
+     "stop": "-> pit edge, looking at the towers",
+     "phase": "moving",
+     "frames": 645,
+     "fps": 234.4,
+     "p50": 4.14,
+     "p95": 5.3,
+     "p99": 6.04,
+     "max": 6.58,
+     "FrameTime": 4.27,
+     "GameThreadTime": 1.29,
+     "RenderThreadTime": 4.25,
+     "RHIThreadTime": 2.26,
+     "GPUTime": 3.17
+    },
+    {
+     "stop": "pit edge, looking at the towers",
+     "phase": "still",
+     "frames": 897,
+     "fps": 239.0,
+     "p50": 4.11,
+     "p95": 4.9,
+     "p99": 5.64,
+     "max": 6.28,
+     "FrameTime": 4.18,
+     "GameThreadTime": 1.21,
+     "RenderThreadTime": 4.17,
+     "RHIThreadTime": 2.16,
+     "GPUTime": 2.92
+    },
+    {
+     "stop": "-> El 350 spandrels, outside",
+     "phase": "moving",
+     "frames": 627,
+     "fps": 227.6,
+     "p50": 4.22,
+     "p95": 5.28,
+     "p99": 6.66,
+     "max": 20.43,
+     "FrameTime": 4.39,
+     "GameThreadTime": 1.36,
+     "RenderThreadTime": 4.38,
+     "RHIThreadTime": 2.43,
+     "GPUTime": 3.1
+    },
+    {
+     "stop": "El 350 spandrels, outside",
+     "phase": "still",
+     "frames": 903,
+     "fps": 240.6,
+     "p50": 4.07,
+     "p95": 4.93,
+     "p99": 5.41,
+     "max": 6.13,
+     "FrameTime": 4.16,
+     "GameThreadTime": 1.22,
+     "RenderThreadTime": 4.15,
+     "RHIThreadTime": 2.27,
+     "GPUTime": 3.06
+    },
+    {
+     "stop": "-> Floor 9 band, inside",
+     "phase": "moving",
+     "frames": 660,
+     "fps": 239.6,
+     "p50": 4.1,
+     "p95": 4.83,
+     "p99": 5.64,
+     "max": 6.06,
+     "FrameTime": 4.17,
+     "GameThreadTime": 1.28,
+     "RenderThreadTime": 4.16,
+     "RHIThreadTime": 2.22,
+     "GPUTime": 2.98
+    },
+    {
+     "stop": "Floor 9 band, inside",
+     "phase": "still",
+     "frames": 898,
+     "fps": 239.3,
+     "p50": 4.09,
+     "p95": 4.99,
+     "p99": 5.66,
+     "max": 6.19,
+     "FrameTime": 4.18,
+     "GameThreadTime": 1.17,
+     "RenderThreadTime": 4.17,
+     "RHIThreadTime": 2.17,
+     "GPUTime": 2.83
+    },
+    {
+     "stop": "-> pit floor among the columns",
+     "phase": "moving",
+     "frames": 666,
+     "fps": 241.7,
+     "p50": 4.08,
+     "p95": 4.69,
+     "p99": 5.28,
+     "max": 5.83,
+     "FrameTime": 4.14,
+     "GameThreadTime": 1.26,
+     "RenderThreadTime": 4.13,
+     "RHIThreadTime": 2.27,
+     "GPUTime": 2.84
+    },
+    {
+     "stop": "pit floor among the columns",
+     "phase": "still",
+     "frames": 900,
+     "fps": 239.7,
+     "p50": 4.06,
+     "p95": 4.97,
+     "p99": 5.55,
+     "max": 6.38,
+     "FrameTime": 4.17,
+     "GameThreadTime": 1.17,
+     "RenderThreadTime": 4.16,
+     "RHIThreadTime": 2.21,
+     "GPUTime": 2.93
+    },
+    {
+     "stop": "-> corner chamfer, outside",
+     "phase": "moving",
+     "frames": 667,
+     "fps": 242.3,
+     "p50": 4.07,
+     "p95": 4.69,
+     "p99": 5.23,
+     "max": 6.74,
+     "FrameTime": 4.13,
+     "GameThreadTime": 1.27,
+     "RenderThreadTime": 4.12,
+     "RHIThreadTime": 2.25,
+     "GPUTime": 3.12
+    },
+    {
+     "stop": "corner chamfer, outside",
+     "phase": "still",
+     "frames": 908,
+     "fps": 242.0,
+     "p50": 4.02,
+     "p95": 4.87,
+     "p99": 5.58,
+     "max": 6.27,
+     "FrameTime": 4.13,
+     "GameThreadTime": 1.19,
+     "RenderThreadTime": 4.12,
+     "RHIThreadTime": 2.25,
+     "GPUTime": 3.1
+    },
+    {
+     "stop": "-> aerial, both towers",
+     "phase": "moving",
+     "frames": 658,
+     "fps": 238.9,
+     "p50": 4.1,
+     "p95": 4.94,
+     "p99": 5.66,
+     "max": 6.82,
+     "FrameTime": 4.19,
+     "GameThreadTime": 1.31,
+     "RenderThreadTime": 4.17,
+     "RHIThreadTime": 2.36,
+     "GPUTime": 3.23
+    },
+    {
+     "stop": "pit edge, the sun turning 60 deg in 6 s",
+     "phase": "sweep",
+     "frames": 1383,
+     "fps": 240.3,
+     "p50": 4.08,
+     "p95": 4.97,
+     "p99": 5.62,
+     "max": 6.78,
+     "FrameTime": 4.16,
+     "GameThreadTime": 1.22,
+     "RenderThreadTime": 4.15,
+     "RHIThreadTime": 2.29,
+     "GPUTime": 3.21
+    }
+   ],
+   "memory": [
+    {
+     "stop": "spawn (B6, the walk's start)",
+     "at": 1797799853.759,
+     "working_set_mb": 4051.8,
+     "peak_working_set_mb": 4052.3,
+     "committed_mb": 8059.1,
+     "peak_committed_mb": 8528.9
+    },
+    {
+     "stop": "aerial",
+     "at": 1797799905.351,
+     "working_set_mb": 4097.0,
+     "peak_working_set_mb": 4138.6,
+     "committed_mb": 8133.2,
+     "peak_committed_mb": 8528.9
+    },
+    {
+     "stop": "pit edge",
+     "at": 1797799908.356,
+     "working_set_mb": 4104.8,
+     "peak_working_set_mb": 4138.6,
+     "committed_mb": 8139.2,
+     "peak_committed_mb": 8528.9
+    },
+    {
+     "stop": "El 350 spandrels",
+     "at": 1797799911.361,
+     "working_set_mb": 4120.1,
+     "peak_working_set_mb": 4151.8,
+     "committed_mb": 8185.1,
+     "peak_committed_mb": 8528.9
+    },
+    {
+     "stop": "Floor 9 band",
+     "at": 1797799914.368,
+     "working_set_mb": 4123.8,
+     "peak_working_set_mb": 4151.8,
+     "committed_mb": 8152.8,
+     "peak_committed_mb": 8528.9
+    },
+    {
+     "stop": "pit floor among the columns",
+     "at": 1797799917.372,
+     "working_set_mb": 4123.8,
+     "peak_working_set_mb": 4151.8,
+     "committed_mb": 8119.5,
+     "peak_committed_mb": 8528.9
+    },
+    {
+     "stop": "corner chamfer",
+     "at": 1797799920.38,
+     "working_set_mb": 4124.8,
+     "peak_working_set_mb": 4151.8,
+     "committed_mb": 8119.5,
+     "peak_committed_mb": 8528.9
+    }
+   ],
+   "notes": [],
+   "shots": [
+    "0_spawn_B6",
+    "1_aerial",
+    "2_pit_edge",
+    "3_El_350_spandrels",
+    "4_Floor_9_band",
+    "5_pit_floor_among_the_columns",
+    "6_corner_chamfer",
+    "7_sun_turned_40deg_0.25s_later"
+   ],
+   "run_s": 142.6,
+   "gpu_peak_mb": 4100.2,
+   "lumen": {
+    "spawn (B6, the walk's start)": {
+     "working_set_mb": 4051.8,
+     "gpu_dedicated_mb": 3897.5,
+     "physical_mtexels": 16.479,
+     "usage_pct": 65.918,
+     "virtual_mtexels": 16.246,
+     "dropped_res_levels": 0
+    },
+    "aerial": {
+     "working_set_mb": 4097.0,
+     "gpu_dedicated_mb": 3933.5,
+     "physical_mtexels": 1.138,
+     "usage_pct": 4.554,
+     "virtual_mtexels": 1.127,
+     "dropped_res_levels": 0
+    },
+    "pit edge": {
+     "working_set_mb": 4104.8,
+     "gpu_dedicated_mb": 3901.8,
+     "physical_mtexels": 1.617,
+     "usage_pct": 6.467,
+     "virtual_mtexels": 1.597,
+     "dropped_res_levels": 0
+    },
+    "El 350 spandrels": {
+     "working_set_mb": 4120.1,
+     "gpu_dedicated_mb": 3933.8,
+     "physical_mtexels": 3.365,
+     "usage_pct": 13.458,
+     "virtual_mtexels": 3.337,
+     "dropped_res_levels": 0
+    },
+    "Floor 9 band": {
+     "working_set_mb": 4123.8,
+     "gpu_dedicated_mb": 3901.8,
+     "physical_mtexels": 3.028,
+     "usage_pct": 12.111,
+     "virtual_mtexels": 3.003,
+     "dropped_res_levels": 0
+    },
+    "pit floor among the columns": {
+     "working_set_mb": 4123.8,
+     "gpu_dedicated_mb": 3901.8,
+     "physical_mtexels": 4.185,
+     "usage_pct": 16.741,
+     "virtual_mtexels": 4.149,
+     "dropped_res_levels": 0
+    },
+    "corner chamfer": {
+     "working_set_mb": 4124.8,
+     "gpu_dedicated_mb": 3901.8,
+     "physical_mtexels": 2.753,
+     "usage_pct": 11.011,
+     "virtual_mtexels": 2.725,
+     "dropped_res_levels": 0
+    }
+   },
+   "cvars": "",
+   "options": ""
+  },
+  "Shipping, High": {
+   "mode": "bench",
+   "config": "Shipping",
+   "version": "++UE5+Release-5.9-CL-61469031",
+   "first_frame_s": 1.94,
+   "warm_s": 60,
+   "settings_file_exists": true,
+   "scalability": {
+    "Resolution": 87,
+    "ViewDistance": 2,
+    "AntiAliasing": 2,
+    "Shadow": 2,
+    "GlobalIllumination": 2,
+    "Reflection": 2,
+    "PostProcess": 2,
+    "Texture": 2,
+    "Effects": 2,
+    "Shading": 2
+   },
+   "atlas": 4096,
+   "screen_percentage": 87,
+   "memory_end": {
+    "working_set_mb": 1561.0,
+    "peak_working_set_mb": 1731.6,
+    "committed_mb": 4454.6,
+    "peak_committed_mb": 5759.8
+   },
+   "rows": [
+    {
+     "stop": "aerial, both towers",
+     "phase": "still",
+     "frames": 1408,
+     "fps": 375.3,
+     "p50": 2.65,
+     "p95": 3.13,
+     "p99": 3.48,
+     "max": 5.94,
+     "FrameTime": 2.66,
+     "GameThreadTime": 0.34,
+     "RenderThreadTime": 1.89,
+     "RHIThreadTime": 1.72,
+     "GPUTime": 2.04
+    },
+    {
+     "stop": "-> pit edge, looking at the towers",
+     "phase": "moving",
+     "frames": 1039,
+     "fps": 377.4,
+     "p50": 2.63,
+     "p95": 3.11,
+     "p99": 3.46,
+     "max": 4.66,
+     "FrameTime": 2.65,
+     "GameThreadTime": 0.36,
+     "RenderThreadTime": 1.94,
+     "RHIThreadTime": 1.7,
+     "GPUTime": 1.99
+    },
+    {
+     "stop": "pit edge, looking at the towers",
+     "phase": "still",
+     "frames": 1439,
+     "fps": 383.6,
+     "p50": 2.58,
+     "p95": 3.07,
+     "p99": 3.34,
+     "max": 4.5,
+     "FrameTime": 2.61,
+     "GameThreadTime": 0.34,
+     "RenderThreadTime": 1.87,
+     "RHIThreadTime": 1.61,
+     "GPUTime": 1.89
+    },
+    {
+     "stop": "-> El 350 spandrels, outside",
+     "phase": "moving",
+     "frames": 1004,
+     "fps": 364.8,
+     "p50": 2.71,
+     "p95": 3.22,
+     "p99": 3.53,
+     "max": 11.14,
+     "FrameTime": 2.74,
+     "GameThreadTime": 0.36,
+     "RenderThreadTime": 1.91,
+     "RHIThreadTime": 1.7,
+     "GPUTime": 1.98
+    },
+    {
+     "stop": "El 350 spandrels, outside",
+     "phase": "still",
+     "frames": 1465,
+     "fps": 390.2,
+     "p50": 2.55,
+     "p95": 2.99,
+     "p99": 3.22,
+     "max": 4.56,
+     "FrameTime": 2.56,
+     "GameThreadTime": 0.36,
+     "RenderThreadTime": 1.89,
+     "RHIThreadTime": 1.62,
+     "GPUTime": 1.95
+    },
+    {
+     "stop": "-> Floor 9 band, inside",
+     "phase": "moving",
+     "frames": 1033,
+     "fps": 375.3,
+     "p50": 2.65,
+     "p95": 3.12,
+     "p99": 3.52,
+     "max": 4.93,
+     "FrameTime": 2.66,
+     "GameThreadTime": 0.4,
+     "RenderThreadTime": 1.91,
+     "RHIThreadTime": 1.69,
+     "GPUTime": 1.88
+    },
+    {
+     "stop": "Floor 9 band, inside",
+     "phase": "still",
+     "frames": 1436,
+     "fps": 382.7,
+     "p50": 2.59,
+     "p95": 3.05,
+     "p99": 3.3,
+     "max": 3.81,
+     "FrameTime": 2.61,
+     "GameThreadTime": 0.38,
+     "RenderThreadTime": 1.86,
+     "RHIThreadTime": 1.59,
+     "GPUTime": 1.81
+    },
+    {
+     "stop": "-> pit floor among the columns",
+     "phase": "moving",
+     "frames": 1053,
+     "fps": 382.4,
+     "p50": 2.59,
+     "p95": 3.08,
+     "p99": 3.39,
+     "max": 4.44,
+     "FrameTime": 2.62,
+     "GameThreadTime": 0.41,
+     "RenderThreadTime": 1.89,
+     "RHIThreadTime": 1.62,
+     "GPUTime": 1.83
+    },
+    {
+     "stop": "pit floor among the columns",
+     "phase": "still",
+     "frames": 1442,
+     "fps": 384.2,
+     "p50": 2.59,
+     "p95": 3.06,
+     "p99": 3.33,
+     "max": 4.67,
+     "FrameTime": 2.6,
+     "GameThreadTime": 0.38,
+     "RenderThreadTime": 1.91,
+     "RHIThreadTime": 1.67,
+     "GPUTime": 1.9
+    },
+    {
+     "stop": "-> corner chamfer, outside",
+     "phase": "moving",
+     "frames": 1032,
+     "fps": 374.8,
+     "p50": 2.66,
+     "p95": 3.09,
+     "p99": 3.37,
+     "max": 4.05,
+     "FrameTime": 2.67,
+     "GameThreadTime": 0.4,
+     "RenderThreadTime": 1.91,
+     "RHIThreadTime": 1.68,
+     "GPUTime": 1.98
+    },
+    {
+     "stop": "corner chamfer, outside",
+     "phase": "still",
+     "frames": 1416,
+     "fps": 377.1,
+     "p50": 2.64,
+     "p95": 3.09,
+     "p99": 3.38,
+     "max": 4.1,
+     "FrameTime": 2.65,
+     "GameThreadTime": 0.37,
+     "RenderThreadTime": 1.85,
+     "RHIThreadTime": 1.66,
+     "GPUTime": 2.0
+    },
+    {
+     "stop": "-> aerial, both towers",
+     "phase": "moving",
+     "frames": 966,
+     "fps": 351.2,
+     "p50": 2.83,
+     "p95": 3.31,
+     "p99": 3.85,
+     "max": 5.14,
+     "FrameTime": 2.85,
+     "GameThreadTime": 0.42,
+     "RenderThreadTime": 1.95,
+     "RHIThreadTime": 1.87,
+     "GPUTime": 2.06
+    },
+    {
+     "stop": "pit edge, the sun turning 60 deg in 6 s",
+     "phase": "sweep",
+     "frames": 2072,
+     "fps": 360.2,
+     "p50": 2.77,
+     "p95": 3.19,
+     "p99": 3.49,
+     "max": 4.22,
+     "FrameTime": 2.78,
+     "GameThreadTime": 0.36,
+     "RenderThreadTime": 1.96,
+     "RHIThreadTime": 1.82,
+     "GPUTime": 2.02
+    }
+   ],
+   "memory": [
+    {
+     "stop": "spawn (B6, the walk's start)",
+     "at": 1797800248.97,
+     "working_set_mb": 1515.0,
+     "peak_working_set_mb": 1731.6,
+     "committed_mb": 4405.1,
+     "peak_committed_mb": 5759.8
+    },
+    {
+     "stop": "aerial",
+     "at": 1797800300.524,
+     "working_set_mb": 1537.3,
+     "peak_working_set_mb": 1731.6,
+     "committed_mb": 4460.6,
+     "peak_committed_mb": 5759.8
+    },
+    {
+     "stop": "pit edge",
+     "at": 1797800303.53,
+     "working_set_mb": 1539.8,
+     "peak_working_set_mb": 1731.6,
+     "committed_mb": 4463.4,
+     "peak_committed_mb": 5759.8
+    },
+    {
+     "stop": "El 350 spandrels",
+     "at": 1797800306.535,
+     "working_set_mb": 1557.5,
+     "peak_working_set_mb": 1731.6,
+     "committed_mb": 4546.8,
+     "peak_committed_mb": 5759.8
+    },
+    {
+     "stop": "Floor 9 band",
+     "at": 1797800309.536,
+     "working_set_mb": 1562.6,
+     "peak_working_set_mb": 1731.6,
+     "committed_mb": 4487.8,
+     "peak_committed_mb": 5759.8
+    },
+    {
+     "stop": "pit floor among the columns",
+     "at": 1797800312.541,
+     "working_set_mb": 1557.8,
+     "peak_working_set_mb": 1731.6,
+     "committed_mb": 4451.7,
+     "peak_committed_mb": 5759.8
+    },
+    {
+     "stop": "corner chamfer",
+     "at": 1797800315.548,
+     "working_set_mb": 1558.3,
+     "peak_working_set_mb": 1731.6,
+     "committed_mb": 4456.3,
+     "peak_committed_mb": 5759.8
+    }
+   ],
+   "notes": [
+    "option preset=2: 1"
+   ],
+   "shots": [
+    "0_spawn_B6",
+    "1_aerial",
+    "2_pit_edge",
+    "3_El_350_spandrels",
+    "4_Floor_9_band",
+    "5_pit_floor_among_the_columns",
+    "6_corner_chamfer",
+    "7_sun_turned_40deg_0.25s_later"
+   ],
+   "run_s": 131.6,
+   "gpu_peak_mb": 2910.7,
+   "lumen": {
+    "spawn (B6, the walk's start)": {
+     "working_set_mb": 1515.0,
+     "gpu_dedicated_mb": 2878.6
+    },
+    "aerial": {
+     "working_set_mb": 1537.3,
+     "gpu_dedicated_mb": 2910.6
+    },
+    "pit edge": {
+     "working_set_mb": 1539.8,
+     "gpu_dedicated_mb": 2878.6
+    },
+    "El 350 spandrels": {
+     "working_set_mb": 1557.5,
+     "gpu_dedicated_mb": 2910.7
+    },
+    "Floor 9 band": {
+     "working_set_mb": 1562.6,
+     "gpu_dedicated_mb": 2878.7
+    },
+    "pit floor among the columns": {
+     "working_set_mb": 1557.8,
+     "gpu_dedicated_mb": 2878.7
+    },
+    "corner chamfer": {
+     "working_set_mb": 1558.3,
+     "gpu_dedicated_mb": 2878.7
+    }
+   },
+   "cvars": "",
+   "options": "preset=2"
+  },
+  "Shipping, Medium": {
+   "mode": "bench",
+   "config": "Shipping",
+   "version": "++UE5+Release-5.9-CL-61469031",
+   "first_frame_s": 1.94,
+   "warm_s": 60,
+   "settings_file_exists": true,
+   "scalability": {
+    "Resolution": 71,
+    "ViewDistance": 1,
+    "AntiAliasing": 1,
+    "Shadow": 1,
+    "GlobalIllumination": 1,
+    "Reflection": 1,
+    "PostProcess": 1,
+    "Texture": 1,
+    "Effects": 1,
+    "Shading": 1
+   },
+   "atlas": 2048,
+   "screen_percentage": 71,
+   "memory_end": {
+    "working_set_mb": 1490.9,
+    "peak_working_set_mb": 1726.4,
+    "committed_mb": 3856.9,
+    "peak_committed_mb": 5168.6
+   },
+   "rows": [
+    {
+     "stop": "aerial, both towers",
+     "phase": "still",
+     "frames": 1638,
+     "fps": 436.4,
+     "p50": 2.28,
+     "p95": 2.69,
+     "p99": 2.94,
+     "max": 9.02,
+     "FrameTime": 2.29,
+     "GameThreadTime": 0.32,
+     "RenderThreadTime": 1.61,
+     "RHIThreadTime": 1.47,
+     "GPUTime": 1.38
+    },
+    {
+     "stop": "-> pit edge, looking at the towers",
+     "phase": "moving",
+     "frames": 1204,
+     "fps": 437.8,
+     "p50": 2.26,
+     "p95": 2.69,
+     "p99": 2.95,
+     "max": 4.22,
+     "FrameTime": 2.28,
+     "GameThreadTime": 0.35,
+     "RenderThreadTime": 1.64,
+     "RHIThreadTime": 1.44,
+     "GPUTime": 1.39
+    },
+    {
+     "stop": "pit edge, looking at the towers",
+     "phase": "still",
+     "frames": 1656,
+     "fps": 441.3,
+     "p50": 2.24,
+     "p95": 2.66,
+     "p99": 2.88,
+     "max": 4.25,
+     "FrameTime": 2.27,
+     "GameThreadTime": 0.35,
+     "RenderThreadTime": 1.64,
+     "RHIThreadTime": 1.43,
+     "GPUTime": 1.39
+    },
+    {
+     "stop": "-> El 350 spandrels, outside",
+     "phase": "moving",
+     "frames": 1172,
+     "fps": 425.9,
+     "p50": 2.32,
+     "p95": 2.75,
+     "p99": 3.04,
+     "max": 4.65,
+     "FrameTime": 2.35,
+     "GameThreadTime": 0.38,
+     "RenderThreadTime": 1.67,
+     "RHIThreadTime": 1.51,
+     "GPUTime": 1.4
+    },
+    {
+     "stop": "El 350 spandrels, outside",
+     "phase": "still",
+     "frames": 1675,
+     "fps": 446.3,
+     "p50": 2.21,
+     "p95": 2.64,
+     "p99": 2.86,
+     "max": 4.13,
+     "FrameTime": 2.24,
+     "GameThreadTime": 0.35,
+     "RenderThreadTime": 1.61,
+     "RHIThreadTime": 1.42,
+     "GPUTime": 1.38
+    },
+    {
+     "stop": "-> Floor 9 band, inside",
+     "phase": "moving",
+     "frames": 1175,
+     "fps": 426.9,
+     "p50": 2.33,
+     "p95": 2.75,
+     "p99": 2.92,
+     "max": 4.42,
+     "FrameTime": 2.34,
+     "GameThreadTime": 0.37,
+     "RenderThreadTime": 1.64,
+     "RHIThreadTime": 1.49,
+     "GPUTime": 1.33
+    },
+    {
+     "stop": "Floor 9 band, inside",
+     "phase": "still",
+     "frames": 1669,
+     "fps": 444.7,
+     "p50": 2.22,
+     "p95": 2.64,
+     "p99": 2.9,
+     "max": 3.95,
+     "FrameTime": 2.25,
+     "GameThreadTime": 0.35,
+     "RenderThreadTime": 1.63,
+     "RHIThreadTime": 1.41,
+     "GPUTime": 1.28
+    },
+    {
+     "stop": "-> pit floor among the columns",
+     "phase": "moving",
+     "frames": 1194,
+     "fps": 433.8,
+     "p50": 2.29,
+     "p95": 2.69,
+     "p99": 2.92,
+     "max": 4.17,
+     "FrameTime": 2.31,
+     "GameThreadTime": 0.37,
+     "RenderThreadTime": 1.62,
+     "RHIThreadTime": 1.5,
+     "GPUTime": 1.29
+    },
+    {
+     "stop": "pit floor among the columns",
+     "phase": "still",
+     "frames": 1629,
+     "fps": 434.3,
+     "p50": 2.29,
+     "p95": 2.68,
+     "p99": 2.95,
+     "max": 4.43,
+     "FrameTime": 2.3,
+     "GameThreadTime": 0.34,
+     "RenderThreadTime": 1.62,
+     "RHIThreadTime": 1.48,
+     "GPUTime": 1.34
+    },
+    {
+     "stop": "-> corner chamfer, outside",
+     "phase": "moving",
+     "frames": 1197,
+     "fps": 435.0,
+     "p50": 2.27,
+     "p95": 2.72,
+     "p99": 2.99,
+     "max": 4.29,
+     "FrameTime": 2.3,
+     "GameThreadTime": 0.34,
+     "RenderThreadTime": 1.65,
+     "RHIThreadTime": 1.43,
+     "GPUTime": 1.36
+    },
+    {
+     "stop": "corner chamfer, outside",
+     "phase": "still",
+     "frames": 1626,
+     "fps": 433.4,
+     "p50": 2.28,
+     "p95": 2.69,
+     "p99": 2.95,
+     "max": 4.34,
+     "FrameTime": 2.31,
+     "GameThreadTime": 0.32,
+     "RenderThreadTime": 1.62,
+     "RHIThreadTime": 1.48,
+     "GPUTime": 1.39
+    },
+    {
+     "stop": "-> aerial, both towers",
+     "phase": "moving",
+     "frames": 1182,
+     "fps": 429.3,
+     "p50": 2.31,
+     "p95": 2.7,
+     "p99": 2.99,
+     "max": 4.49,
+     "FrameTime": 2.33,
+     "GameThreadTime": 0.34,
+     "RenderThreadTime": 1.65,
+     "RHIThreadTime": 1.5,
+     "GPUTime": 1.4
+    },
+    {
+     "stop": "pit edge, the sun turning 60 deg in 6 s",
+     "phase": "sweep",
+     "frames": 2535,
+     "fps": 440.6,
+     "p50": 2.24,
+     "p95": 2.71,
+     "p99": 3.04,
+     "max": 4.5,
+     "FrameTime": 2.27,
+     "GameThreadTime": 0.33,
+     "RenderThreadTime": 1.65,
+     "RHIThreadTime": 1.41,
+     "GPUTime": 1.5
+    }
+   ],
+   "memory": [
+    {
+     "stop": "spawn (B6, the walk's start)",
+     "at": 1797800117.256,
+     "working_set_mb": 1499.6,
+     "peak_working_set_mb": 1726.4,
+     "committed_mb": 3865.9,
+     "peak_committed_mb": 5168.6
+    },
+    {
+     "stop": "aerial",
+     "at": 1797800168.806,
+     "working_set_mb": 1517.3,
+     "peak_working_set_mb": 1726.4,
+     "committed_mb": 3885.6,
+     "peak_committed_mb": 5168.6
+    },
+    {
+     "stop": "pit edge",
+     "at": 1797800171.809,
+     "working_set_mb": 1520.6,
+     "peak_working_set_mb": 1726.4,
+     "committed_mb": 3920.6,
+     "peak_committed_mb": 5168.6
+    },
+    {
+     "stop": "El 350 spandrels",
+     "at": 1797800174.813,
+     "working_set_mb": 1519.5,
+     "peak_working_set_mb": 1726.4,
+     "committed_mb": 3983.7,
+     "peak_committed_mb": 5168.6
+    },
+    {
+     "stop": "Floor 9 band",
+     "at": 1797800177.815,
+     "working_set_mb": 1521.0,
+     "peak_working_set_mb": 1726.4,
+     "committed_mb": 3921.2,
+     "peak_committed_mb": 5168.6
+    },
+    {
+     "stop": "pit floor among the columns",
+     "at": 1797800180.817,
+     "working_set_mb": 1493.0,
+     "peak_working_set_mb": 1726.4,
+     "committed_mb": 3860.6,
+     "peak_committed_mb": 5168.6
+    },
+    {
+     "stop": "corner chamfer",
+     "at": 1797800183.821,
+     "working_set_mb": 1491.9,
+     "peak_working_set_mb": 1726.4,
+     "committed_mb": 3859.4,
+     "peak_committed_mb": 5168.6
+    }
+   ],
+   "notes": [
+    "option preset=1: 1"
+   ],
+   "shots": [
+    "0_spawn_B6",
+    "1_aerial",
+    "2_pit_edge",
+    "3_El_350_spandrels",
+    "4_Floor_9_band",
+    "5_pit_floor_among_the_columns",
+    "6_corner_chamfer",
+    "7_sun_turned_40deg_0.25s_later"
+   ],
+   "run_s": 131.6,
+   "gpu_peak_mb": 2374.5,
+   "lumen": {
+    "spawn (B6, the walk's start)": {
+     "working_set_mb": 1499.6,
+     "gpu_dedicated_mb": 2342.1
+    },
+    "aerial": {
+     "working_set_mb": 1517.3,
+     "gpu_dedicated_mb": 2342.5
+    },
+    "pit edge": {
+     "working_set_mb": 1520.6,
+     "gpu_dedicated_mb": 2342.5
+    },
+    "El 350 spandrels": {
+     "working_set_mb": 1519.5,
+     "gpu_dedicated_mb": 2374.5
+    },
+    "Floor 9 band": {
+     "working_set_mb": 1521.0,
+     "gpu_dedicated_mb": 2342.5
+    },
+    "pit floor among the columns": {
+     "working_set_mb": 1493.0,
+     "gpu_dedicated_mb": 2342.5
+    },
+    "corner chamfer": {
+     "working_set_mb": 1491.9,
+     "gpu_dedicated_mb": 2342.5
+    }
+   },
+   "cvars": "",
+   "options": "preset=1"
+  },
+  "Shipping, Low": {
+   "mode": "bench",
+   "config": "Shipping",
+   "version": "++UE5+Release-5.9-CL-61469031",
+   "first_frame_s": 1.91,
+   "warm_s": 60,
+   "settings_file_exists": true,
+   "scalability": {
+    "Resolution": 50,
+    "ViewDistance": 0,
+    "AntiAliasing": 0,
+    "Shadow": 0,
+    "GlobalIllumination": 0,
+    "Reflection": 0,
+    "PostProcess": 0,
+    "Texture": 0,
+    "Effects": 0,
+    "Shading": 0
+   },
+   "atlas": 2048,
+   "screen_percentage": 50,
+   "memory_end": {
+    "working_set_mb": 1683.0,
+    "peak_working_set_mb": 1712.2,
+    "committed_mb": 3779.7,
+    "peak_committed_mb": 5036.1
+   },
+   "rows": [
+    {
+     "stop": "aerial, both towers",
+     "phase": "still",
+     "frames": 1690,
+     "fps": 450.2,
+     "p50": 2.19,
+     "p95": 2.63,
+     "p99": 2.88,
+     "max": 7.78,
+     "FrameTime": 2.22,
+     "GameThreadTime": 0.32,
+     "RenderThreadTime": 1.67,
+     "RHIThreadTime": 1.4,
+     "GPUTime": 1.19
+    },
+    {
+     "stop": "-> pit edge, looking at the towers",
+     "phase": "moving",
+     "frames": 1195,
+     "fps": 434.1,
+     "p50": 2.29,
+     "p95": 2.68,
+     "p99": 2.93,
+     "max": 5.47,
+     "FrameTime": 2.3,
+     "GameThreadTime": 0.34,
+     "RenderThreadTime": 1.63,
+     "RHIThreadTime": 1.44,
+     "GPUTime": 1.21
+    },
+    {
+     "stop": "pit edge, looking at the towers",
+     "phase": "still",
+     "frames": 1664,
+     "fps": 443.4,
+     "p50": 2.24,
+     "p95": 2.64,
+     "p99": 2.88,
+     "max": 3.99,
+     "FrameTime": 2.26,
+     "GameThreadTime": 0.33,
+     "RenderThreadTime": 1.63,
+     "RHIThreadTime": 1.41,
+     "GPUTime": 1.17
+    },
+    {
+     "stop": "-> El 350 spandrels, outside",
+     "phase": "moving",
+     "frames": 1205,
+     "fps": 437.5,
+     "p50": 2.26,
+     "p95": 2.73,
+     "p99": 3.03,
+     "max": 4.53,
+     "FrameTime": 2.29,
+     "GameThreadTime": 0.36,
+     "RenderThreadTime": 1.69,
+     "RHIThreadTime": 1.46,
+     "GPUTime": 1.19
+    },
+    {
+     "stop": "El 350 spandrels, outside",
+     "phase": "still",
+     "frames": 1677,
+     "fps": 447.0,
+     "p50": 2.22,
+     "p95": 2.62,
+     "p99": 2.89,
+     "max": 3.94,
+     "FrameTime": 2.24,
+     "GameThreadTime": 0.33,
+     "RenderThreadTime": 1.63,
+     "RHIThreadTime": 1.41,
+     "GPUTime": 1.2
+    },
+    {
+     "stop": "-> Floor 9 band, inside",
+     "phase": "moving",
+     "frames": 1190,
+     "fps": 432.2,
+     "p50": 2.3,
+     "p95": 2.69,
+     "p99": 3.05,
+     "max": 3.8,
+     "FrameTime": 2.31,
+     "GameThreadTime": 0.35,
+     "RenderThreadTime": 1.62,
+     "RHIThreadTime": 1.47,
+     "GPUTime": 1.12
+    },
+    {
+     "stop": "Floor 9 band, inside",
+     "phase": "still",
+     "frames": 1647,
+     "fps": 439.1,
+     "p50": 2.26,
+     "p95": 2.65,
+     "p99": 2.92,
+     "max": 4.09,
+     "FrameTime": 2.28,
+     "GameThreadTime": 0.32,
+     "RenderThreadTime": 1.61,
+     "RHIThreadTime": 1.45,
+     "GPUTime": 1.07
+    },
+    {
+     "stop": "-> pit floor among the columns",
+     "phase": "moving",
+     "frames": 1178,
+     "fps": 428.2,
+     "p50": 2.32,
+     "p95": 2.75,
+     "p99": 3.0,
+     "max": 4.09,
+     "FrameTime": 2.34,
+     "GameThreadTime": 0.35,
+     "RenderThreadTime": 1.66,
+     "RHIThreadTime": 1.5,
+     "GPUTime": 1.09
+    },
+    {
+     "stop": "pit floor among the columns",
+     "phase": "still",
+     "frames": 1667,
+     "fps": 444.3,
+     "p50": 2.23,
+     "p95": 2.62,
+     "p99": 2.91,
+     "max": 3.94,
+     "FrameTime": 2.25,
+     "GameThreadTime": 0.33,
+     "RenderThreadTime": 1.65,
+     "RHIThreadTime": 1.41,
+     "GPUTime": 1.15
+    },
+    {
+     "stop": "-> corner chamfer, outside",
+     "phase": "moving",
+     "frames": 1215,
+     "fps": 441.2,
+     "p50": 2.25,
+     "p95": 2.63,
+     "p99": 2.89,
+     "max": 4.03,
+     "FrameTime": 2.27,
+     "GameThreadTime": 0.34,
+     "RenderThreadTime": 1.6,
+     "RHIThreadTime": 1.43,
+     "GPUTime": 1.17
+    },
+    {
+     "stop": "corner chamfer, outside",
+     "phase": "still",
+     "frames": 1652,
+     "fps": 440.0,
+     "p50": 2.25,
+     "p95": 2.63,
+     "p99": 2.93,
+     "max": 4.1,
+     "FrameTime": 2.27,
+     "GameThreadTime": 0.31,
+     "RenderThreadTime": 1.62,
+     "RHIThreadTime": 1.45,
+     "GPUTime": 1.18
+    },
+    {
+     "stop": "-> aerial, both towers",
+     "phase": "moving",
+     "frames": 1191,
+     "fps": 432.9,
+     "p50": 2.3,
+     "p95": 2.72,
+     "p99": 2.95,
+     "max": 3.65,
+     "FrameTime": 2.31,
+     "GameThreadTime": 0.34,
+     "RenderThreadTime": 1.71,
+     "RHIThreadTime": 1.45,
+     "GPUTime": 1.2
+    },
+    {
+     "stop": "pit edge, the sun turning 60 deg in 6 s",
+     "phase": "sweep",
+     "frames": 2561,
+     "fps": 445.1,
+     "p50": 2.22,
+     "p95": 2.62,
+     "p99": 2.96,
+     "max": 4.04,
+     "FrameTime": 2.25,
+     "GameThreadTime": 0.32,
+     "RenderThreadTime": 1.62,
+     "RHIThreadTime": 1.41,
+     "GPUTime": 1.27
+    }
+   ],
+   "memory": [
+    {
+     "stop": "spawn (B6, the walk's start)",
+     "at": 1797799985.522,
+     "working_set_mb": 1655.6,
+     "peak_working_set_mb": 1678.6,
+     "committed_mb": 3750.2,
+     "peak_committed_mb": 5036.1
+    },
+    {
+     "stop": "aerial",
+     "at": 1797800037.074,
+     "working_set_mb": 1662.4,
+     "peak_working_set_mb": 1712.2,
+     "committed_mb": 3758.8,
+     "peak_committed_mb": 5036.1
+    },
+    {
+     "stop": "pit edge",
+     "at": 1797800040.076,
+     "working_set_mb": 1686.7,
+     "peak_working_set_mb": 1712.2,
+     "committed_mb": 3783.2,
+     "peak_committed_mb": 5036.1
+    },
+    {
+     "stop": "El 350 spandrels",
+     "at": 1797800043.077,
+     "working_set_mb": 1684.3,
+     "peak_working_set_mb": 1712.2,
+     "committed_mb": 3780.2,
+     "peak_committed_mb": 5036.1
+    },
+    {
+     "stop": "Floor 9 band",
+     "at": 1797800046.083,
+     "working_set_mb": 1684.6,
+     "peak_working_set_mb": 1712.2,
+     "committed_mb": 3780.4,
+     "peak_committed_mb": 5036.1
+    },
+    {
+     "stop": "pit floor among the columns",
+     "at": 1797800049.086,
+     "working_set_mb": 1684.8,
+     "peak_working_set_mb": 1712.2,
+     "committed_mb": 3781.3,
+     "peak_committed_mb": 5036.1
+    },
+    {
+     "stop": "corner chamfer",
+     "at": 1797800052.09,
+     "working_set_mb": 1679.0,
+     "peak_working_set_mb": 1712.2,
+     "committed_mb": 3775.2,
+     "peak_committed_mb": 5036.1
+    }
+   ],
+   "notes": [
+    "option preset=0: 1"
+   ],
+   "shots": [
+    "0_spawn_B6",
+    "1_aerial",
+    "2_pit_edge",
+    "3_El_350_spandrels",
+    "4_Floor_9_band",
+    "5_pit_floor_among_the_columns",
+    "6_corner_chamfer",
+    "7_sun_turned_40deg_0.25s_later"
+   ],
+   "run_s": 131.6,
+   "gpu_peak_mb": 2063.5,
+   "lumen": {
+    "spawn (B6, the walk's start)": {
+     "working_set_mb": 1655.6,
+     "gpu_dedicated_mb": 2063.5
+    },
+    "aerial": {
+     "working_set_mb": 1662.4,
+     "gpu_dedicated_mb": 2063.5
+    },
+    "pit edge": {
+     "working_set_mb": 1686.7,
+     "gpu_dedicated_mb": 2063.5
+    },
+    "El 350 spandrels": {
+     "working_set_mb": 1684.3,
+     "gpu_dedicated_mb": 2063.5
+    },
+    "Floor 9 band": {
+     "working_set_mb": 1684.6,
+     "gpu_dedicated_mb": 2063.5
+    },
+    "pit floor among the columns": {
+     "working_set_mb": 1684.8,
+     "gpu_dedicated_mb": 2063.5
+    },
+    "corner chamfer": {
+     "working_set_mb": 1679.0,
+     "gpu_dedicated_mb": 2063.5
+    }
+   },
+   "cvars": "",
+   "options": "preset=0"
+  }
+ },
+ "smoke_shipping": {
+  "mode": "smoke",
+  "config": "Shipping",
+  "version": "++UE5+Release-5.9-CL-61469031",
+  "first_frame_s": 2.24,
+  "warm_s": 60,
+  "settings_file_exists": true,
+  "scalability": {
+   "Resolution": 100,
+   "ViewDistance": 3,
+   "AntiAliasing": 3,
+   "Shadow": 3,
+   "GlobalIllumination": 3,
+   "Reflection": 3,
+   "PostProcess": 3,
+   "Texture": 3,
+   "Effects": 3,
+   "Shading": 3
+  },
+  "atlas": 5120,
+  "screen_percentage": 100,
+  "pieces": {
+   "structural": 352,
+   "architectural": 143,
+   "surroundings": 1
+  },
+  "ways": [
+   4,
+   3,
+   9
+  ],
+  "sounds": 22,
+  "stops_actor": true,
+  "sound_classes": 5,
+  "memory_end": {
+   "working_set_mb": 1435.5,
+   "peak_working_set_mb": 1608.1,
+   "committed_mb": 5281.8,
+   "peak_committed_mb": 5644.6
+  },
+  "rows": [],
+  "memory": [],
+  "notes": [
+   "menu state at the start: menu",
+   "walk from X=-2590.800 Y=2682.240 Z=-1736.734",
+   "walk to X=-2258.332 Y=2332.440 Z=-1736.734 at 60.0 fps; steps heard: ''",
+   "plain view asked: 1",
+   "plain view on: 1; pieces in the plain colour 496 of 496"
+  ],
+  "shots": [
+   "smoke_1_menu",
+   "smoke_2_walk",
+   "smoke_3_plain"
+  ],
+  "run_s": 22.7,
+  "gpu_peak_mb": 3770.7,
+  "lumen": {},
+  "cvars": "",
+  "options": ""
+ },
+ "package": {
+  "Shipping": {
+   "config": "Shipping",
+   "seconds": 28,
+   "mb": 646.9,
+   "cooked": true
+  },
+  "Development": {
+   "config": "Development",
+   "seconds": 92,
+   "mb": 1256.8,
+   "cooked": true
+  }
+ }
+}

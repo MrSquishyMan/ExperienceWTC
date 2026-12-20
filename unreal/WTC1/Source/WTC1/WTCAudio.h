@@ -44,6 +44,9 @@ public:
 	bool PlayStepTake(const FString& Kind, int32 Take, float Gain);
 	/** the steps played since the last call, by sound ("rung 6, stair 11"; for the scripts) */
 	FString TakeStepCounts();
+	/** v2.7.11: the sounds loaded (the interface's, the feet's) and the classes: what a packaged game found cooked */
+	int32 CountSounds() const { return Waves.Num() + StepWaves.Num(); }
+	int32 CountClasses() const { return Classes.Num(); }
 
 private:
 	FSlateSound Tick, Click;

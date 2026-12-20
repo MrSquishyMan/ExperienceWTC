@@ -2,8 +2,10 @@
 actor, AWTCWays (Source/WTC1/WTCWays.h), from site.json's `ways` (tools/unreal/export.ts: the viewer's world.ladders and world.climbs, and the
 boxes round the gratings' and the stairs' pieces; Unreal's centimetres and axes).  Run by build_site.py after the import, or alone (python
 unreal/run.py ways: a minute; after an export, when only the ways changed).  Writes its log to unreal/import/build_ways_log.txt.
+v2.7.11: also the benchmark's six stops and the walk's spawn (site.json `stops`, `spawn`: the viewer's, in glTF metres) as one actor, AWTCStops
+(Source/WTC1/WTCBench.h), for the standalone game's own benchmark (-wtcbench): placed as bench.py places its camera.
 """
-import json, os, time, traceback
+import json, math, os, time, traceback
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +25,12 @@ def struct(cls, **values):
     return s
 v2 = lambda p: unreal.Vector2D(float(p[0]), float(p[1]))
 v3 = lambda p: unreal.Vector(float(p[0]), float(p[1]), float(p[2]))
+M = json.load(open(os.path.join(IMPORT, 'axis_map.json'), encoding='utf-8'))['axis_map']
+def ue(v): return [sum(v[i] * M[i][j] for i in range(3)) for j in range(3)]
+def rot(fwd):   # as bench.py: the forward vector (glTF) -> Unreal's rotation
+    f = ue(fwd); n = math.sqrt(sum(x * x for x in f)); f = [x / n for x in f]
+    return unreal.Rotator(roll=0.0, pitch=math.degrees(math.asin(max(-1, min(1, f[2])))), yaw=math.degrees(math.atan2(f[1], f[0])))
+def stop(name, s): return struct(unreal.WTCStop, name=name, eye=v3(ue(s['eye'])), look=rot(s['forward']))
 
 def build():
     world = ues.get_editor_world()
@@ -41,6 +49,17 @@ def build():
     log(f'old ways removed {len(old)}; placed: {got[0]} ladders, {got[1]} steep stairs, {got[2]} boxes round gratings and stairs')
     for l in a.get_editor_property('ladders'): log('  ladder', l.get_editor_property('name'), round(l.get_editor_property('bottom')), '->', round(l.get_editor_property('top')), 'cm')
     if got != [len(ways['ladders']), len(ways['climbs']), len(ways['surfaces'])]: raise RuntimeError(f'placed {got}, site.json has more')
+    # v2.7.11: the benchmark's stops and the spawn
+    info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))
+    olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]
+    for o in olds: eas.destroy_actor(o)
+    st = eas.spawn_actor_from_class(unreal.WTCStops, unreal.Vector(0, 0, 0))
+    st.set_actor_label('Stops (the benchmark\'s, and the spawn)')
+    st.set_editor_property('spawn', stop('spawn', info['spawn']))
+    st.set_editor_property('stops', [stop(s['name'], s) for s in info['stops']])
+    n = len(st.get_editor_property('stops')); log(f'old stops removed {len(olds)}; placed: {n} stops and the spawn')
+    for s in st.get_editor_property('stops'): log('  stop', s.get_editor_property('name'), [round(x) for x in (s.get_editor_property('eye').x, s.get_editor_property('eye').y, s.get_editor_property('eye').z)])
+    if n != len(info['stops']): raise RuntimeError(f'placed {n} stops, site.json has {len(info["stops"])}')
     les.save_current_level()
     log('saved')
 

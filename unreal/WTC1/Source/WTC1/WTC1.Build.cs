@@ -11,5 +11,7 @@ public class WTC1 : ModuleRules
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "EngineSettings" });
 		// v2.7.8: the GPU's frame time for the info overlay
 		PrivateDependencyModuleNames.Add("RHI");
+		// v2.7.11: the game, render and RHI threads' time per frame for the standalone game's own benchmark (WTCBench)
+		PrivateDependencyModuleNames.Add("RenderCore");
 	}
 }

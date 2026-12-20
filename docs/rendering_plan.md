@@ -140,3 +140,12 @@ The round added the walk's interactions (ladders, steep stairs, doors, footsteps
 the walk test's pictures: a black-painted ladder in direct light reads pale grey against a shaded ceiling; its material is right (base 0.039, rough 0.85), so it is
 the light, not a fault; worth a look with the user when the light is reviewed (HANDOFF §7: which lighting faults the user sees).
 
+## v2.7.11 (2026-12-20): the packaged game measured; v2.7's goal met
+Nothing drawn changed.  The standalone (packaged, Shipping) game with its own benchmark, the same plan as before, at 1600 x 900
+(`docs/bench/v2.7.11_standalone_rtx5080.txt`): at Epic 275 – 320 fps, the worst 1% of frames under 4.6 ms, GPU 2.6 – 3.1 ms, the render thread 2.0 ms (the
+editor's build: 4.1 ms, which held every earlier benchmark to about 230 – 250 fps); 1.8 GB of RAM (the editor's build 4.1), 3.8 GB of GPU memory.  The frame is
+now set by the GPU, so the presets change it: High 351 – 390 fps (2.9 GB of GPU memory), Medium 426 – 446 (2.3), Low 428 – 450 (2.1; Low and Medium meet at the
+frame's fixed cost).  The sun turning every frame: 277 fps.  The rendering standard's 120 fps at High is met with room at every stop and in every move.  The
+same pictures as the editor's build: the packaged game draws the same.  Open for the light (HANDOFF §7 item 0): the fixtures as lights in lumens, the user's own
+list of lighting faults, the lowest machine.
+

@@ -6,6 +6,68 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.7 — 2026-12-19 – 12-20 (rounds v2.7.1 – v2.7.11) — the engine: Unreal Engine 5, real-time light, the game rebuilt in it
+
+The eighth conversation, on the user's computer (RTX 5080).  The user asked for a modern engine's look and feel, light that updates in real time, and 120 fps as the
+baseline.  The browser engine was measured and its light settled first.  Then the browser build became the plain-colour viewer, and the game moved to Unreal Engine
+5.9: generated from the world model by scripts, with everything the viewer had rebuilt in it, and packaged as a standalone game.
+
+### Added
+
+- **The browser engine measured (v2.7.1):** the light's GPU passes timed, the frame's CPU split, the memory; in the HUD and the benchmark (`qa/bench.py`, `docs/bench/`).
+- **The traced light settles (v2.7.2):** its batches sized by their GPU time; the first sweep 124 s -> about 2 s, settled in 44 s.  The last lit browser build is the tag `v2.7.2`.
+- **The Unreal trial (v2.7.4):** the site exported from the world model (4.00 M triangles, by layer, material and block) and imported by script; Nanite; the sun for
+  2001-09-11 08:00 and the sky; Lumen with hardware ray tracing and virtual shadow maps; nothing baked.  183 – 199 fps at every stop, with the sun moving every frame.
+- **The scans in Unreal (v2.7.5):** 11 of 20 materials, each texture running along its member; the ground out to the horizon.
+- **The player walks in Unreal (v2.7.6):** the viewer's body in C++, every number measured against the viewer's (walk, run, crouch, jump, steps, eyes, flying).
+- **The menus over a live panorama (v2.7.7):** the main menu, the pause menu, Tab, Exit; behind the main menu the camera circles the site live (the browser had to freeze it).
+- **Options kept between sessions (v2.7.8):** Graphics (presets Low – Epic, and each group on its own) and Controls (frame-rate limit, window, field of view, bobbing, the
+  info overlay, walking speed, the mouse); the info overlay over the walk.
+- **Layers, Audio and the plain-colour view in Unreal (v2.7.9);** the menu's sounds.
+- **Ladders, steep stairs, doors and footsteps in Unreal (v2.7.10):** the viewer's walk complete; a line under the view says what E does.
+- **The standalone game (v2.7.11):** packaged, 647 MB (`unreal/build/Shipping/Windows/WTC1.exe`, made by `python unreal/run.py package`), with its own benchmark.  At
+  Epic: 275 – 320 fps, 1.8 GB of RAM, 3.8 GB of GPU memory, the menu up 2.2 s after the start.  High 351 – 390 fps, Medium 426 – 446, Low 428 – 450.
+- **One command per step** (`python unreal/run.py`): compile, export, build, walk, menu, bench, package, standalone, play (`unreal/README.md`).
+
+### Changed or corrected
+
+- **The browser build is the plain-colour viewer (v2.7.3):** the file 32.0 -> 14.1 MB, loading about 27 s -> 7 s, memory 4.8 -> 1.2 GB, every stop at the display's rate.
+  Its loading screen shows again while the site loads (a comment had swallowed it).
+- The terrain's 10 ft steps drew lines under the low sun: in Unreal its surface lies on the continuous grade (v2.7.5).
+- In the packaged game the render thread's time is halved against the editor's build (4.1 -> 2.0 ms a frame) and the RAM is 1.8 GB against 4.1 (v2.7.11).
+- Low keeps Lumen and the shadows (Unreal's own Low turns them off); Lumen's atlas sized per preset, so nothing is dropped at Epic (v2.7.8).
+- Every sound has two channels: Unreal had played the menu's one-channel sounds 6 dB too quiet against the feet (v2.7.10).
+
+### Decisions with the user
+
+- v2.7's goal (2026-12-19): a modern engine's look and feel, real-time light, 120 fps as the baseline at High on the RTX 5080 (the lower presets 60 on the MacBook).
+  Photographs are the yardstick for the look, the games for how it responds and runs.
+- **Unreal Engine 5.9 is the engine** ("Move to Unreal"), after a trial; Unity was weighed and set aside.  The game's code is C++.
+- Where the work happens (PROCESS §3a): at the desktop; away through Remote Control; away with the desktop off, in a cloud conversation (the structure and the viewer, not Unreal).
+- RULES 143: no file of the user's is opened except under `Dropbox/WTC/`.
+- The rest of v2.7 brought the Unreal side up to the viewer (menus, interactions, the live panorama); v2.8 picks up with B1.
+
+### Handed on (HANDOFF §7)
+
+- **v2.8: B1's structure** (SA-7, SCA-9, SCA-10, A-A-15, A-A-16), with the iron stair up from B2's pump room.  Unreal takes it from the world model (`run.py export`, `build`).
+- In Unreal, when their time comes: the fixtures as lights in lumens; the doors with the architecture; textures for the nine flat materials; the surroundings; the
+  packaged game's icon and an installer.
+- Unanswered: which lighting faults the user sees; the lowest machine to plan for.  The user has not yet tried the game by hand.
+
+### Open assumptions
+
+- Nine materials are flat colours (paint, mill-scale steel, enamel, plywood, checker plate, the doors); a faint cross-hatch remains on the soil under the low sun.
+- The ground beyond the site is plain; the city is not modelled.
+- The presets' Lumen atlas: 2048 at half density (Low, Medium), 4096 at 80% (High: 92.7% full at the B6 spawn, nothing dropped), 5120 (Epic).
+- A black ladder in direct light reads pale grey: the light, not its material.  The head of the 16 / 17 shaft's stair steps down 13 cm, as in the viewer.
+- The walk test's door is the engine's cube (no door is on the site yet).
+
+Rounds: v2.7.1 the engine measures itself · v2.7.2 the light settles · v2.7.3 the browser build becomes the plain-colour viewer · v2.7.4 the Unreal trial · v2.7.5 Unreal
+is the engine; the scans · v2.7.6 the player walks · v2.7.7 the menus over a live panorama · v2.7.8 Options · v2.7.9 Layers, Audio, the plain-colour view · v2.7.10
+ladders, steep stairs, doors, footsteps · v2.7.11 the standalone game, measured
+
+---
+
 ## v2.6 — 2026-12-18 – 12-19 (rounds v2.6.1 – v2.6.9) — B3 finished; B2: steel, connections, concrete and the nine elevator pits
 
 The seventh conversation.  B3's review was closed, the dev view was added, and B2 (SA-6 rev 5, El 284) was built in full in the order the user set: steel, connections, concrete.

@@ -6,6 +6,7 @@ __pycache__/
 __pycache__/
 # v2.7.4: the Unreal trial: only the project's text (uproject, Config/) and the scripts are kept; everything Unreal generates is not
 unreal/import/
+unreal/build/
 unreal/WTC1/Content/
 unreal/WTC1/Saved/
 unreal/WTC1/Intermediate/

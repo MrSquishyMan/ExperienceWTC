@@ -17,6 +17,12 @@
     python unreal/run.py walk          the walk test in the game window (unreal/scripts/walk.py): the walking body driven by a script,
                                        measured against the viewer's numbers; unreal/import/walk_log.txt and walk.json
     python unreal/run.py all           compile, export, build, bench
+    python unreal/run.py package       v2.7.11: the standalone game (Unreal's BuildCookRun: the code built for the game alone, the site cooked):
+                                       unreal/build/Shipping/Windows, the folder a player is given (WTC1.exe; 650 MB; 2 - 5 min)  [--development]
+    python unreal/run.py standalone    v2.7.11: the packaged game started by itself, its own benchmark in it (Source/WTC1/WTCBench, as bench.py),
+                                       its RAM and GPU memory; unreal/build/runs/bench_<config>[tag]/ (bench.txt, the pictures)   [--development]
+                                       [--editor: the same in the editor's build] [--smoke: the menu, Explore, a walk, the plain view and what
+                                       was cooked] [--warm S] [--options "preset=2"] [--cvars ...] [--tag NAME]
     python unreal/run.py open          the editor, on the site (to look around: right mouse + WASD in the viewport; Alt+P plays)
     python unreal/run.py play          the game window on the main menu: Explore walks as in the viewer (WASD, mouse, Shift runs, Space
                                        jumps, Ctrl or C crouches, G flies; Tab frees the mouse; Esc pauses); Options are kept between
@@ -26,13 +32,16 @@ The scripted runs (menu, walk, bench) start from the default settings, as a new 
 while they run and put back after (v2.7.8).
 
 Unreal is found from UE_ROOT, else the registry (HKCU\\SOFTWARE\\Epic Games\\Unreal Engine\\Builds, the version the .uproject names).
-Nothing Unreal writes is committed (.gitignore): the project is rebuilt from the world model with these steps.
+Nothing Unreal writes is committed (.gitignore): the project is rebuilt from the world model with these steps.  The packaged game and its runs are in
+unreal/build (not committed either); the packaged game run by a player keeps its settings in %LOCALAPPDATA%\\WTC1 (Unreal's place for an installed game),
+the scripted runs in unreal/build/user.
 """
-import contextlib, json, os, subprocess, sys, time
+import contextlib, csv, datetime, json, os, re, shutil, subprocess, sys, time
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 PROJ = os.path.join(ROOT, 'unreal', 'WTC1', 'WTC1.uproject')
 IMPORT = os.path.join(ROOT, 'unreal', 'import')
+BUILD = os.path.join(ROOT, 'unreal', 'build')   # v2.7.11: the standalone builds and what they write (not committed)
 # v2.7.8: the player's settings (Options), as the game window run from the editor's build keeps them
 SETTINGS = os.path.join(ROOT, 'unreal', 'WTC1', 'Saved', 'Config', 'WindowsEditor', 'GameUserSettings.ini')
 KEPT, NONE = SETTINGS + '.player', SETTINGS + '.none'
@@ -91,6 +100,26 @@ def compile_code():
     print(f'  exit {r.returncode} after {time.time() - t:.0f} s')
     if r.returncode: sys.exit('the game code did not compile (Visual Studio: unreal/README.md)')
 
+def folder_mb(d):
+    return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(d) for f in fs) / 2**20
+
+def package(config='Shipping', cook=True):
+    """v2.7.11: the standalone game (Unreal's BuildCookRun): the game code built for it alone (no editor), the site and what the code
+    loads by name cooked, put in IoStore containers and copied to unreal/build/<config>/Windows: the folder a player is given (WTC1.exe)"""
+    uat = os.path.join(engine(), 'Engine', 'Binaries', 'DotNET', 'AutomationTool', 'AutomationTool.exe')   # (RunUAT.bat stumbles on the "(x86)" in the path)
+    out = os.path.join(BUILD, config); os.makedirs(BUILD, exist_ok=True)
+    args = [uat, 'BuildCookRun', f'-project={PROJ}', '-noP4', '-platform=Win64', f'-clientconfig={config}', '-build', '-stage', '-pak', '-iostore',
+            '-compressed', '-archive', f'-archivedirectory={out}', '-unattended', '-utf8output', '-nocompileeditor', '-cook' if cook else '-skipcook']
+    if config == 'Shipping': args.append('-nodebuginfo')   # the player's folder without the debugger's symbol file (240 MB)
+    logf = os.path.join(BUILD, f'package_{config}.log'); t = time.time(); print('> AutomationTool BuildCookRun', config, '->', out, flush=True)
+    with open(logf, 'w', encoding='utf-8', errors='replace') as f: r = subprocess.run(args, stdout=f, stderr=subprocess.STDOUT)
+    took = time.time() - t; game = os.path.join(out, 'Windows')
+    print(f'  exit {r.returncode} after {took:.0f} s; log {logf}')
+    if r.returncode: sys.exit('the package failed: see its log')
+    size = folder_mb(game) if os.path.isdir(game) else 0
+    print(f'  {game}: {size:.0f} MB')
+    json.dump({'config': config, 'seconds': round(took), 'mb': round(size, 1), 'cooked': cook}, open(os.path.join(BUILD, f'package_{config}.json'), 'w'))
+
 def export():
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'unreal', 'export.mjs')], check=True, cwd=ROOT)
     textures()
@@ -139,9 +168,14 @@ def bench(mode='game', warm=60, cvars='', options=''):
            'WTC_OPTIONS': options}
     with defaults(): editor(GAME if mode == 'game' else ['-nosplash'], env)
     d = json.load(open(os.path.join(IMPORT, f'bench_{mode}.json'), encoding='utf-8'))
+    txt = table(d, f"Unreal {os.path.basename(engine())} · {mode} · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm {d['warm_s']:.0f} s · " +
+                f"field of view {d['hfov']:.1f} deg horizontal (the viewer's 62 vertical)")
+    open(os.path.join(IMPORT, f'bench_{mode}.txt'), 'w', encoding='utf-8').write(txt); print(txt)
+
+def table(d, head):
+    """the benchmark's table: a row per phase, then the preset, Lumen's atlas and the GPU's memory at each stop"""
     f = lambda v: f'{v:6.2f}' if isinstance(v, (int, float)) and v == v else '     -'
-    lines = [f"Unreal {os.path.basename(engine())} · {mode} · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm {d['warm_s']:.0f} s · " +
-             f"field of view {d['hfov']:.1f} deg horizontal (the viewer's 62 vertical)", '',
+    lines = [head, '',
              f"{'stop':42s} {'phase':7s} {'fps':>6s} {'p50':>5s} {'p95':>5s} {'p99':>5s} {'max':>6s} | ms per frame: {'frame':>6s} {'game':>6s} {'render':>6s} {'rhi':>6s} {'gpu':>6s}"]
     for r in d['rows']:
         lines.append(f"{r['stop'][:42]:42s} {r['phase']:7s} {r['fps']:6.1f} {r['p50']:5.1f} {r['p95']:5.1f} {r['p99']:5.1f} {r['max']:6.1f} |               "
@@ -154,8 +188,72 @@ def bench(mode='game', warm=60, cvars='', options=''):
         for k, v in (d.get('lumen') or {}).items():
             g = lambda n, fmt: (fmt.format(v[n]) if v.get(n) is not None else '-')
             lines.append(f"{k[:42]:42s} {g('usage_pct', '{:.1f}%'):>10s} {g('physical_mtexels', '{:.2f}'):>8s} {g('virtual_mtexels', '{:.2f}'):>8s} "
-                         f"{g('dropped_res_levels', '{}'):>8s} {g('gpu_dedicated_mb', '{:.0f}'):>8s}")
-    txt = '\n'.join(lines) + '\n'; open(os.path.join(IMPORT, f'bench_{mode}.txt'), 'w', encoding='utf-8').write(txt); print(txt)
+                         f"{g('dropped_res_levels', '{}'):>8s} {g('gpu_dedicated_mb', '{:.0f}'):>8s}" +
+                         (f" {g('working_set_mb', '{:.0f}'):>8s}" if any('working_set_mb' in x for x in d['lumen'].values()) else ''))
+        if any('working_set_mb' in x for x in d['lumen'].values()): lines[lines.index(next(l for l in lines if l.startswith('stop') and 'atlas used' in l))] += f" {'RAM MB':>8s}"
+    return '\n'.join(lines) + '\n'
+
+def game_exe(config):
+    d = os.path.join(BUILD, config, 'Windows', 'WTC1', 'Binaries', 'Win64')
+    return os.path.join(d, 'WTC1.exe' if config == 'Development' else f'WTC1-Win64-{config}.exe')
+
+def standalone(config='Shipping', what='bench', warm=60, options='', cvars='', tag=''):
+    """v2.7.11: the packaged game (unreal/build/<config>) run by itself, its own benchmark or smoke check in it (Source/WTC1/WTCBench: a
+    packaged game has no Python); config 'Editor': the same code in the editor's build (-game), for the comparison.  The game saves (its
+    settings, its log) under unreal/build/user/<config>, emptied first: each run is a new player's first run, and nothing is written in the
+    user's own folders (a packaged game's own place is %LOCALAPPDATA%\\WTC1).  Its GPU memory is read from outside (Windows' counter, every
+    second); its RAM it reads itself.  Writes unreal/build/runs/<what>_<config><tag>/ (bench.json or smoke.json, the pictures, gpumem.csv)."""
+    out = os.path.join(BUILD, 'runs', f'{what}_{config}{tag}'); user = os.path.join(BUILD, 'user', config)
+    for d in (out, user): shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(out)
+    args = ['-windowed', '-ResX=1600', '-ResY=900', '-nosplash', f'-wtc{what}', f'-wtcout={out}', f'-wtcwarm={warm:g}', f'-userdir={user}']
+    if options: args.append(f'-wtcoptions={options}')
+    if cvars: args.append(f'-wtcexec={cvars}')
+    exe = os.path.join(engine(), 'Engine', 'Binaries', 'Win64', 'UnrealEditor.exe') if config == 'Editor' else game_exe(config)
+    cmd = [exe, PROJ, '-game', *args] if config == 'Editor' else [exe, *args]
+    if not os.path.exists(exe): sys.exit(f'{exe} is missing: python unreal/run.py package')
+    t = time.time(); print('>', os.path.basename(exe), ' '.join(args), flush=True)
+    game = subprocess.Popen(cmd); mem = os.path.join(out, 'gpumem.csv'); tp = None
+    while game.poll() is None:
+        if tp is None and time.time() - t > 12:   # (the counter's instance is there once the game has its graphics device)
+            tp = subprocess.Popen(['typeperf', f'\\GPU Process Memory(pid_{game.pid}_*)\\Dedicated Usage', '-si', '1', '-o', mem, '-y'],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
+        time.sleep(0.5)
+        if time.time() - t > 1800: game.kill(); sys.exit('the game ran 30 min: stopped')
+    if tp: tp.terminate(); tp.wait(10)
+    took = time.time() - t; print(f'  exit {game.returncode} after {took:.0f} s')
+    fn = os.path.join(out, f'{what}.json')
+    if not os.path.exists(fn): sys.exit(f'{fn} was not written: see {user}')
+    d = json.load(open(fn, encoding='utf-8')); d['run_s'] = round(took, 1); d['command'] = ' '.join(args).replace(ROOT, '<repo>')
+    # the GPU's memory at each reading: the counter's sample nearest the time the game wrote
+    samples = []
+    try:
+        rows = list(csv.reader(open(mem, encoding='utf-8', errors='replace')))
+        for r in rows[1:]:
+            try: samples.append((datetime.datetime.strptime(r[0], '%m/%d/%Y %H:%M:%S.%f').timestamp(), sum(float(x) for x in r[1:] if x.strip()) / 2**20))
+            except ValueError: pass
+    except OSError as e: print('  gpu memory:', e)
+    d['gpu_peak_mb'] = round(max((v for _, v in samples), default=0), 1)
+    log = os.path.join(user, 'Saved', 'Logs', 'WTC1.log'); text = open(log, encoding='utf-8', errors='replace').read() if os.path.exists(log) else ''
+    lumen = {}
+    for m in d.get('memory', []):
+        x = lumen.setdefault(m['stop'], {}); x['working_set_mb'] = m['working_set_mb']
+        near = min(samples, key=lambda s: abs(s[0] - m['at']), default=None)
+        if near and abs(near[0] - m['at']) < 2.5: x['gpu_dedicated_mb'] = round(near[1], 1)
+    for part in text.split('WTC_LUMEN ')[1:]:
+        stop = part.split('\n', 1)[0].strip(); x = lumen.setdefault(stop, {})
+        a = re.search(r'Physical texels: ([\d.]+)M, usage: ([\d.]+)%', part); v = re.search(r'Virtual texels: ([\d.]+)M', part); r = re.search(r'Dropped res levels: (\d+)', part)
+        if a: x['physical_mtexels'], x['usage_pct'] = float(a.group(1)), float(a.group(2))
+        if v: x['virtual_mtexels'] = float(v.group(1))
+        if r: x['dropped_res_levels'] = int(r.group(1))
+    d['lumen'] = lumen; d['cvars'] = cvars; d['options'] = options
+    json.dump(d, open(fn, 'w', encoding='utf-8'), indent=1)
+    if what == 'bench':
+        txt = table(d, f"Unreal {os.path.basename(engine())} · {config} ({'the editor' if config == 'Editor' else 'packaged'}) · 1600x900 · warm {d['warm_s']:.0f} s · " +
+                    f"the first frame {d['first_frame_s']:.1f} s after the start · peak RAM {d['memory_end']['peak_working_set_mb']:.0f} MB, GPU {d['gpu_peak_mb']:.0f} MB")
+        open(os.path.join(out, 'bench.txt'), 'w', encoding='utf-8').write(txt); print(txt)
+    else: print(json.dumps({k: v for k, v in d.items() if k not in ('phases',)}, indent=1))
+    return d
 
 if __name__ == '__main__':
     a = sys.argv[1:] or ['help']
@@ -167,7 +265,11 @@ if __name__ == '__main__':
     elif a[0] == 'export': export()
     elif a[0] == 'build': build()
     elif a[0] in ('plain', 'audio', 'ways'): build_one(a[0])
+    elif a[0] == 'package': package('Development' if '--development' in a else 'Shipping', '--skipcook' not in a)
     elif a[0] == 'bench': bench(mode, warm, cvars, options)
+    elif a[0] == 'standalone':   # v2.7.11: [--development | --editor] [--smoke] [--warm S] [--options ...] [--cvars ...] [--tag NAME]
+        standalone('Development' if '--development' in a else 'Editor' if '--editor' in a else 'Shipping', 'smoke' if '--smoke' in a else 'bench',
+                   warm, options, cvars, a[a.index('--tag') + 1] if '--tag' in a else '')
     elif a[0] == 'all': compile_code(); export(); build(); bench(mode, warm)
     elif a[0] == 'open': editor([], wait=False)
     elif a[0] == 'play': put_back_settings(); editor(['-game'], wait=False)   # v2.7.8: the window as the player's settings keep it
