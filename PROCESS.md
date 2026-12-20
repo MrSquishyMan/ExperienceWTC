@@ -75,6 +75,12 @@ changed or corrected, what was decided with the user, what is handed on, the ope
 3. **Away, the desktop off:** a cloud conversation in Claude (as before v2.7) works on what is text: the structure (readings, generators, the world model), the browser viewer, the
    docs and their checks; it pushes to `main`.  It cannot run Unreal: Unreal work waits in HANDOFF's queue for the desktop.  Back at the desktop, a new conversation pulls everything and
    goes on.
+- **The sources** (drawings, photos, reports; only read, never changed) are in the user's Dropbox under `/WTC` (`2 - Drawings`, `3 - Photos & Videos`, `4 - Reports & Articles`, …).
+  At the desktop they are read from the synced folder (`D:\Users\<user>\Dropbox\WTC`).  In the cloud the Dropbox connector reaches `/WTC` (checked 2026-12-19, once the user
+  connected the account that holds it): folders list and files are found by name, and text files and PDFs up to 5 MB open as text.  It cannot show Claude a scanned sheet (the
+  drawings are TIFF pictures: no text, and its preview is shown to the user only), and larger files give only a link.  So in the cloud the drawings are read from what the
+  repo already holds (`docs/readings/`, HANDOFF), or from a sheet the user attaches to the chat; new readings of the sheets wait for the desktop.
+  The connector's permission covers the whole Dropbox account, not one folder: RULES 143 holds it to `/WTC`, only read (nothing moved, written or deleted).
 - **One place at a time.**  A round on the desktop is committed and pushed before the user leaves; a cloud conversation pulls at its start and pushes at its end; the desktop pulls
   before starting.  Never a cloud conversation while a desktop round is in flight (through Remote Control too): the two would collide.
 - **Versions stay in order:** each new conversation, wherever it runs, takes the next major version (the cloud's v2.8, then the desktop's v2.9 …); a conversation is not continued after

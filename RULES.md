@@ -57,6 +57,16 @@ Tags:
 ### Delivering and safety
 12. **Delivery each round** (`PROCESS.md` §3): update `HANDOFF.md`; one commit with the attribution lines, titled with the round's version (v2.x.y) and pushed to `main`; send the build and the screenshots.
 13. **Privacy:** the user's email address is private and is never put into anything external.
+143. **No file of the user's is opened except under `Dropbox/WTC/`. Absolute, no exceptions** (2026-12-19, the user: "you absolutely unequivocally may not
+    open any file other then dropbox/wtc/").  It holds in every place the work happens (desktop, Remote Control, cloud) and through every tool (file reading,
+    the shell, the Dropbox connector, the browser, scripts):
+    - **In Dropbox:** only `/WTC` and what is inside it, only read: no other folder or file is opened, listed or searched, through the connector or on the disk
+      (a search is scoped to `/WTC`), and nothing anywhere in Dropbox is moved, written, shared or deleted.
+    - **On the computer:** only the project itself (this repository) and `D:\Users\<user>\Dropbox\WTC`.  The programs the work runs (Unreal Engine, Visual
+      Studio and its compilers, Python, Node, the browser QA drives) are run, and only their own install folders are looked in, to see how they work.  Nothing
+      else is opened or listed: no Documents, Desktop, Downloads or Pictures, no other drive, folder or repository, no other program's own files or settings
+      (on 2026-12-19 the Dropbox app's account file was read to see which account syncs: never again), no browser data, no mail.
+    - **If a task seems to need anything outside,** it stops and asks the user, naming the exact file and why; it does not look first.
 
 ## B. Sources
 
