@@ -133,3 +133,10 @@ The browser viewer's plain-colour view (flat colours by what each piece is, outl
 and holds the exposure; no light is computed meanwhile (sun, sky light, sky, fog and Lumen off).  At Epic, 1600 x 900: 335 – 420 fps, GPU 1.2 – 1.4 ms, 2.8 GB (lit:
 218 – 242 fps, 2.8 – 3.5 ms, 3.9 GB); the colours on the meshes cost nothing measurable in the lit view (rebuilt without them: the same).  The lit frame measured ~0.15 ms
 of CPU more than in v2.7.8's runs with or without this round's changes: the machine's state between sessions (`docs/bench/v2.7.9_cpu_check_rtx5080.txt`).
+
+## v2.7.10 (2026-12-20): nothing drawn changed; the benchmark again
+The round added the walk's interactions (ladders, steep stairs, doors, footsteps); nothing drawn changed.  At Epic, 1600 x 900: 227 – 251 fps, GPU 2.8 – 3.4 ms,
+3.9 GB (`docs/bench/v2.7.10_unreal_rtx5080.txt`): v2.7.8's numbers again, which bears out v2.7.9's finding that its ~4% lower frame was the machine's state.  Seen in
+the walk test's pictures: a black-painted ladder in direct light reads pale grey against a shaded ceiling; its material is right (base 0.039, rough 0.85), so it is
+the light, not a fault; worth a look with the user when the light is reviewed (HANDOFF §7: which lighting faults the user sees).
+

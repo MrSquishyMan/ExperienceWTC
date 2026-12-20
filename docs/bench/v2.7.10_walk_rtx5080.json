@@ -1,0 +1,373 @@
+{
+ "expected": {
+  "walk_cms": 161.54399999999998,
+  "run_cms": 335.28000000000003,
+  "crouch_cms": 67.05600000000001,
+  "jump_rise_cm": 68.25529469387756,
+  "eye_cm": 164.592,
+  "eye_crouch_cm": 103.632,
+  "fly_up_cms": 670.5600000000001,
+  "step_cm": 38.1,
+  "radius_cm": 27.432000000000002
+ },
+ "spawn": [
+  -2590.8,
+  2682.2400000000002,
+  -1736.7340728607178
+ ],
+ "land_feet": -1826.6500732269287,
+ "land_mode": "MOVE_WALKING: 1>",
+ "land_eye": 162.4420166015625,
+ "eye_over_floor_cm": 164.5919952392578,
+ "floor": -1826.6500732269287,
+ "walk_cms": 161.5,
+ "step_up_cm": 32.150073226928725,
+ "stopped_at": 772.6,
+ "gap_to_block_cm": 27.399999999999977,
+ "speed_at_block": 0.0,
+ "jump_from": -1826.6501687858286,
+ "jump_rise_cm": 68.15016878582855,
+ "on_block_cm": 47.1500041588281,
+ "run_cms": 335.3,
+ "crouch_cms": 67.1,
+ "crouch_half_cm": 58.67399597167969,
+ "eye_crouch_cm": 103.45203399658203,
+ "crouch_radius_cm": 22.860000610351562,
+ "eye_stand_again_cm": 164.58946228027344,
+ "fly_from": -1826.6490470503165,
+ "fly_up_cms": 670.6,
+ "fly_top": -1211.543478304442,
+ "fall_landed_mode": "MOVE_WALKING: 1>",
+ "fall_feet": -1251.9584682422844,
+ "frames_walking": {
+  "n": 3371,
+  "fps": 224.6,
+  "p50": 4.49,
+  "p99": 5.8,
+  "max": 7.75
+ },
+ "ways": {
+  "lane_steps": {},
+  "ladder2_go_hint": "E   climb the ladder",
+  "ladder2_leg1": {
+   "hint_before": "E   climb the ladder",
+   "used": true,
+   "hold": "ladder 2",
+   "from": -1826.6501089738063,
+   "t0": 53.93014160171151,
+   "seen_on": true,
+   "up": true,
+   "let_go": 3.095,
+   "v": 158.5,
+   "dxy": 0.0,
+   "dz": 2.0000527783113284,
+   "steps": {
+    "rung": 7
+   }
+  },
+  "ladder2_leg2": {
+   "hint_before": "E   climb the ladder",
+   "used": true,
+   "hold": "ladder 2",
+   "from": -1415.3199472216886,
+   "t0": 58.73026030138135,
+   "seen_on": true,
+   "up": false,
+   "let_go": 2.996,
+   "v": 158.5,
+   "dxy": 0.0,
+   "dz": 1.9999502392488466,
+   "steps": {
+    "rung": 7
+   }
+  },
+  "ladder0_go_hint": "E   climb the ladder",
+  "ladder0_leg1": {
+   "hint_before": "E   climb the ladder",
+   "used": true,
+   "hold": "ladder 0",
+   "from": -1826.6501120602918,
+   "t0": 64.12964640185237,
+   "seen_on": true,
+   "up": false,
+   "let_go": 1.605,
+   "v": 158.5,
+   "dxy": 0.0,
+   "dz": 2.0000185986241377,
+   "steps": {
+    "rung": 3
+   }
+  },
+  "ladder0_leg2": {
+   "hint_before": "E   climb the ladder",
+   "used": true,
+   "hold": "ladder 0",
+   "from": -1996.979981401376,
+   "t0": 67.53516940027475,
+   "seen_on": true,
+   "up": true,
+   "let_go": 1.735,
+   "v": 158.5,
+   "dxy": 0.0,
+   "dz": -18.170128343514534,
+   "steps": {
+    "rung": 4
+   }
+  },
+  "stair0_up": {
+   "from": -1600.199951171875,
+   "t0": 71.53884319961071,
+   "seen_on": true,
+   "let_go": 2.657,
+   "v": 64.6,
+   "dz": 2.0000537109374363,
+   "steps": {
+    "stair": 5
+   },
+   "frames_on": 639
+  },
+  "stair0_on": {
+   "steps": {}
+  },
+  "stair0_down": {
+   "from": -1417.3199462890625,
+   "t0": 77.7771262973547,
+   "seen_on": true,
+   "let_go": 2.632,
+   "v": 64.6,
+   "dz": 2.0000488281250455,
+   "steps": {
+    "stair": 5
+   },
+   "frames_on": 652
+  },
+  "stair1_up": {
+   "from": -1569.719970703125,
+   "t0": 83.81093599647284,
+   "seen_on": true,
+   "let_go": 2.15,
+   "v": 64.6,
+   "dz": 1.9999511718749545,
+   "steps": {
+    "stair": 3
+   },
+   "frames_on": 451
+  },
+  "stair1_on": {
+   "steps": {}
+  },
+  "stair1_down": {
+   "from": -1447.800048828125,
+   "t0": 89.50151639804244,
+   "seen_on": true,
+   "let_go": 2.087,
+   "v": 64.6,
+   "dz": 2.4846512985229765,
+   "steps": {
+    "stair": 3
+   },
+   "frames_on": 530
+  },
+  "stair2_up": {
+   "from": -1158.239990234375,
+   "t0": 94.98910309746861,
+   "seen_on": true,
+   "let_go": 2.777,
+   "v": 64.6,
+   "dz": -12.734630907228393,
+   "steps": {
+    "grate": 1,
+    "stair": 7
+   },
+   "frames_on": 685
+  },
+  "stair2_on": {
+   "steps": {
+    "steel": 1
+   }
+  },
+  "stair2_down": {
+   "from": -853.4400024414062,
+   "t0": 101.31132289767265,
+   "seen_on": true,
+   "let_go": 2.716,
+   "v": 64.6,
+   "dz": 2.000009765625009,
+   "steps": {
+    "stair": 7
+   },
+   "frames_on": 668
+  },
+  "door_face": 150.0,
+  "door_stopped": 122.54877371647763,
+  "door_hint": "E   open the door",
+  "door_used": true,
+  "hidden_ladder": "architectural"
+ },
+ "checks": [
+  [
+   "the lane (concrete, the test boxes): no step sounds",
+   true
+  ],
+  [
+   "ladder 2 (from the main roof between 504 and 505): offered from its foot",
+   true
+  ],
+  [
+   "ladder 2 up: E takes hold (the hint 'E   climb the ladder')",
+   true
+  ],
+  [
+   "ladder 2 up: climbed at 158.5 cm/s (5.2 ft/s = 158.5)",
+   true
+  ],
+  [
+   "ladder 2 up: off at its top on the step-off point",
+   true
+  ],
+  [
+   "ladder 2 up: a rung's sound every other rung",
+   true
+  ],
+  [
+   "ladder 2 down: E takes hold (the hint 'E   climb the ladder')",
+   true
+  ],
+  [
+   "ladder 2 down: climbed at 158.5 cm/s (5.2 ft/s = 158.5)",
+   true
+  ],
+  [
+   "ladder 2 down: off at its foot on the step-off point",
+   true
+  ],
+  [
+   "ladder 2 down: a rung's sound every other rung",
+   true
+  ],
+  [
+   "ladder 0 (down into the condensate pump pit): offered from its head",
+   true
+  ],
+  [
+   "ladder 0 down: E takes hold (the hint 'E   climb the ladder')",
+   true
+  ],
+  [
+   "ladder 0 down: climbed at 158.5 cm/s (5.2 ft/s = 158.5)",
+   true
+  ],
+  [
+   "ladder 0 down: off at its foot on the step-off point",
+   true
+  ],
+  [
+   "ladder 0 down: a rung's sound every other rung",
+   true
+  ],
+  [
+   "ladder 0 up: E takes hold (the hint 'E   climb the ladder')",
+   true
+  ],
+  [
+   "ladder 0 up: climbed at 158.5 cm/s (5.2 ft/s = 158.5)",
+   true
+  ],
+  [
+   "ladder 0 up: off at its top on the step-off point",
+   true
+  ],
+  [
+   "ladder 0 up: a rung's sound every other rung",
+   true
+  ],
+  [
+   "stair 0 up: on its line at 64.6 cm/s (0.4 x 5.3 ft/s = 64.6)",
+   true
+  ],
+  [
+   "stair 0 up: off on the floor at its head",
+   true
+  ],
+  [
+   "stair 0 up: its steps sound 'stair'",
+   true
+  ],
+  [
+   "stair 0 down: on its line at 64.6 cm/s (0.4 x 5.3 ft/s = 64.6)",
+   true
+  ],
+  [
+   "stair 0 down: off on the floor at its foot",
+   true
+  ],
+  [
+   "stair 0 down: its steps sound 'stair'",
+   true
+  ],
+  [
+   "stair 1 up: on its line at 64.6 cm/s (0.4 x 5.3 ft/s = 64.6)",
+   true
+  ],
+  [
+   "stair 1 up: off on the floor at its head",
+   true
+  ],
+  [
+   "stair 1 up: its steps sound 'stair'",
+   true
+  ],
+  [
+   "stair 1 down: on its line at 64.6 cm/s (0.4 x 5.3 ft/s = 64.6)",
+   true
+  ],
+  [
+   "stair 1 down: off on the floor at its foot",
+   true
+  ],
+  [
+   "stair 1 down: its steps sound 'stair'",
+   true
+  ],
+  [
+   "stair 2 up: on its line at 64.6 cm/s (0.4 x 5.3 ft/s = 64.6)",
+   true
+  ],
+  [
+   "stair 2 up: off on the floor at its head",
+   true
+  ],
+  [
+   "stair 2 up: its steps sound 'stair'",
+   true
+  ],
+  [
+   "stair 2 down: on its line at 64.6 cm/s (0.4 x 5.3 ft/s = 64.6)",
+   true
+  ],
+  [
+   "stair 2 down: off on the floor at its foot",
+   true
+  ],
+  [
+   "stair 2 down: its steps sound 'stair'",
+   true
+  ],
+  [
+   "door: closed, it stops the body",
+   true
+  ],
+  [
+   "door: E looking at it opens it",
+   true
+  ],
+  [
+   "door: open, the body walks through",
+   true
+  ],
+  [
+   "hidden: the architectural layer hidden, its ladder neither offered nor taken",
+   true
+  ]
+ ]
+}

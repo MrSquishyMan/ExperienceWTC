@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.9 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**, v2.7.8 **Options: Graphics and Controls, kept between sessions**, v2.7.9 **Layers, Audio, the plain-colour view, the menu's sounds**)  ·  **Next (the user, 2026-12-20: "rest of 2.7 getting the unreal engine side back up to snuff with the menus, player interactions, etc."; "2.8 will pick right back up with B1"):** v2.7.10 ladders, steep stairs, doors, footsteps; v2.7.11 a standalone build, presets measured, the v2.7 wrap-up.  **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
+**Last version:** v2.7.10 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**, v2.7.8 **Options: Graphics and Controls, kept between sessions**, v2.7.9 **Layers, Audio, the plain-colour view, the menu's sounds**, v2.7.10 **ladders, steep stairs, doors, footsteps**: the viewer's walk is all in Unreal)  ·  **Next (the user, 2026-12-20: "rest of 2.7 getting the unreal engine side back up to snuff with the menus, player interactions, etc."; "2.8 will pick right back up with B1"):** v2.7.11 a standalone build, presets measured, the v2.7 wrap-up.  **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -88,10 +88,10 @@ src/engine/            player.ts (walk / god, collisions, use), input.ts (keys, 
 src/ui/                menu.ts (main / pause menus, options: layers, audio, controls), settings.ts (saved settings, the layer rules), diag.ts, sound.ts (plays them), synth.ts (the sounds, made in code; shared with the Unreal export, v2.7.9)
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
-tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal), unreal/sounds.ts (v2.7.9: the sounds -> WAV)
-unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / plain / audio / walk / menu / bench / open / play), WTC1/
+tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal), unreal/sounds.ts (v2.7.9: the sounds -> WAV; v2.7.10 the feet's)
+unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / plain / audio / ways / walk / menu / bench / open / play), WTC1/
                        (the project: .uproject, Config/ (v2.7.8: DefaultGameUserSettings.ini, DefaultScalability.ini), Source/ (the game code:
-                       WTCCharacter the walking body v2.7.6, WTCPlayerController and WTCMenu the menus v2.7.7, WTCSettings the Options v2.7.8, WTCSite and WTCAudio the layers, the plain view and the sounds v2.7.9)), scripts/ (build_site.py, build_plain.py, build_audio.py, bench.py, walk.py, menu.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
+                       WTCCharacter the walking body v2.7.6, WTCPlayerController and WTCMenu the menus v2.7.7, WTCSettings the Options v2.7.8, WTCSite and WTCAudio the layers, the plain view and the sounds v2.7.9, WTCWays and WTCDoor the ladders, steep stairs and doors v2.7.10)), scripts/ (build_site.py, build_plain.py, build_audio.py, build_ways.py, bench.py, walk.py, menu.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
 legacy/                the old project, text only (read-only reference)
 ```
 
@@ -239,8 +239,29 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      Walk test unchanged.  Found on the way: a post-process material before the tone curve gets the scene's colours with the exposure taken off and has it put back
      on what it returns (`MaterialTemplate.ush`): taking it off twice made the view follow the exposure (black for seconds after the sunlit view).  Left: the ground
      beyond the site has no plain colour of its own (grey at the horizon); the Unreal build took 340 s once for Nanite with the colours (cached after: 80 s).
-   - Next: v2.7.10 ladders and steep stairs
-     (`world.ladders`, `world.climbs`: E, W / S up and down), doors, footsteps; v2.7.11 a standalone build, its memory and the presets measured; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
+   - **v2.7.10 (done): ladders, steep stairs, doors, footsteps: the viewer's walk is all in Unreal.**  E (or a click) uses what is in reach, as the viewer's
+     (`src/engine/player.ts`, `src/main.ts`): a door looked at within 7 ft opens or closes (`WTCDoor`: one leaf, a quarter turn in 1.1 s; no door is on the
+     site yet, the walk test puts up one); a ladder within 4.5 ft and turned to is taken hold of, climbed with W / S at 5.2 ft/s (8.5 with Shift), left at
+     either end with a short move and a hop to its step-off point, or let go with E (Space drops); a steep stair (60 – 70°) is climbed on its nosing line at
+     0.4 of the pace, past its own pieces, between its stringers, off on the floor at either end.  On those the body is moved by our code (movement mode
+     Custom), not Unreal's.  A line under the middle of the view says what E does ("E   climb the ladder", "W up · S down · E let go", "E   open the door").
+     The ladders and steep stairs come from the viewer's world (`world.ladders`, `world.climbs`) through the export (`site.json` `ways`, in Unreal's cm) into
+     one actor in the map (`WTCWays`, `unreal/scripts/build_ways.py`, `run.py ways`): 4 ladders, 3 steep stairs.  **The feet sound on metal**, as the
+     viewer's: a step every stride, one on landing, a rung every other rung; grate, stair, plate, steel, rung, four takes each with the basement's echo baked
+     in (`tools/unreal/sounds.ts`; the echo and the surface rule moved into `src/ui/synth.ts`, shared with the viewer); which sound by the floor's material
+     and the 9 boxes round the gratings and stairs; concrete silent; on the Player volume.  **Found and fixed:** Unreal plays a mono sound at half level in
+     each ear (the browser at full level in both): the menu's tick and click were 6 dB under the feet against the viewer's balance; every sound is now two
+     equal channels (the recordings: click 0.708, step 0.719 of their waves).  `run.py audio` alone failed after v2.7.9 (a deleted asset stays in memory
+     for the session; one made again under its name fails): it now keeps and sets the assets it finds.  Checks: walk test **41 / 41** for the ways
+     (`docs/bench/v2.7.10_walk_rtx5080.txt`): the test door stops the body 27.4 cm from its face (its radius), E opens it, the body walks through; two ladders
+     each way, 158.5 cm/s, off on the step-off point, 7 rungs' sounds for 7 pairs; the three steep stairs each way at 64.6 cm/s, off on the floor; none on
+     concrete; the architectural layer hidden, its ladder not offered; the v2.7.6 numbers unchanged; walking 225 fps.  Menu test **73 / 73**
+     (`v2.7.10_menu_rtx5080.txt`): a recorded step at Player 50 half of 100, at Master 0 silent; the click and the step at the same output gain.  Benchmark
+     at Epic (`v2.7.10_unreal_rtx5080.txt`): 227 – 251 fps, GPU 2.8 – 3.4 ms, 3.9 GB: v2.7.8's again (v2.7.9's dip was the machine's state, as isolated).
+     Found on the way: the 16 / 17 shaft's 70° stair arrives at the grating's edge; beyond its line's end the body steps down 13 cm on to the steel by the
+     opening (the viewer's the same).  A black ladder in the sun reads pale grey in the lit view: its material is right (0.039, rough 0.85), the light is
+     direct on it against a shaded ceiling.
+   - Next: v2.7.11 a standalone build, its memory and the presets measured; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
@@ -328,6 +349,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.10 (2026-12-20): ladders, steep stairs, doors, footsteps** (the user: "yep").  `unreal/WTC1/Source/WTC1`: `WTCWays`, `WTCDoor` (new), `WTCCharacter`
+  (E, ladders, steep stairs, the feet's sounds, the hint; for the scripts `Use`, `GetHint`, `GetHold`, `GetUnderfoot`, `TakeStepCounts`, `CountWays`,
+  `PlaceTestDoor`), `WTCAudio` (the steps, `PlayStepTake`), `WTCPlayerController` (`GetHintText`, `PlayStepSound`), `WTCMenu` (the hint line; E in the
+  Controls' keys).  `src/ui/synth.ts` (the surface rule, the echo, the step mix; `player.ts` and `sound.ts` use them, the viewer unchanged);
+  `tools/unreal/export.ts` (`ways`), `tools/unreal/sounds.ts` (the steps; every sound two equal channels); `unreal/scripts/build_ways.py` (new),
+  `build_audio.py` (the steps; keeps its assets), `build_site.py`, `run.py ways`; `walk.py` (the ways' 41 checks), `menu.py` (the steps recorded, the
+  balance).  Checks: compiled clean; walk 41 / 41 and unchanged; menu 73 / 73; the benchmark; browser QA.
 - **v2.7.9 (2026-12-20): Layers, Audio, the plain-colour view, the menu's sounds** (the user: "you may begin").  `unreal/WTC1/Source/WTC1`: `WTCSite`, `WTCAudio`
   (new world subsystems), `WTCSettings` (view, layers, volumes), `WTCMenu` (Layers and Audio tabs, the View row, the switches, the sounds; the sliders' bars brighter),
   `WTCPlayerController` (`ApplyToWorld`; for the scripts `CountSitePieces`, `IsPlainView`, `GetViewSwapMs`, `GetLookedAt`, `PlayInterfaceSound`, `GetPlayedVolume`);

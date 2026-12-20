@@ -71,6 +71,8 @@ public:
 	/** the info overlay's lines (version, frame rate, position and elevation), shown top left in the walk when Info overlay is on */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetInfoText() const { return InfoText; }
+	/** v2.7.10: what E does here (the walking body's; empty on the menus) */
+	FString GetHintText() const;
 
 	/** v2.7.9, for the scripts: the site's pieces of a layer ("" for all; WTCSite::Count): What 0 all, 1 shown, 2 stopping the body, 3 in the plain colour */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
@@ -85,6 +87,10 @@ public:
 	/** the interface's sounds as a button plays them: 0 the tick, 1 the click */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void PlayInterfaceSound(int32 Which);
+
+	/** v2.7.10: one take of a step's sound (grate, stair, plate, steel, rung; take 1 - 4) exactly, at Gain x Master x Player (for the scripts) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool PlayStepSound(const FString& Kind, int32 Take, float Gain);
 
 	/** the volume a category's sounds play at now (Master x the category: "master", "interface", ...) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")

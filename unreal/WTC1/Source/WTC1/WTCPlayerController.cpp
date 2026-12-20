@@ -300,6 +300,13 @@ void AWTCPlayerController::PlayInterfaceSound(int32 Which)
 	if (const UWTCAudio* Audio = GetWorld()->GetSubsystem<UWTCAudio>()) Audio->PlayInterface(Which);
 }
 
+bool AWTCPlayerController::PlayStepSound(const FString& Kind, int32 Take, float Gain)
+{
+	UWorld* W = GetWorld();
+	UWTCAudio* A = W ? W->GetSubsystem<UWTCAudio>() : nullptr;
+	return A && A->PlayStepTake(Kind, Take, Gain);
+}
+
 float AWTCPlayerController::GetPlayedVolume(const FString& Category) const
 {
 	const UWTCAudio* Audio = GetWorld()->GetSubsystem<UWTCAudio>();
@@ -322,6 +329,12 @@ FSlateSound AWTCPlayerController::GetMenuSound(bool bClick) const
 {
 	const UWTCAudio* Audio = GetWorld() ? GetWorld()->GetSubsystem<UWTCAudio>() : nullptr;
 	return Audio ? (bClick ? Audio->GetClick() : Audio->GetTick()) : FSlateSound();
+}
+
+FString AWTCPlayerController::GetHintText() const
+{
+	const AWTCCharacter* C = State == EState::Play ? Cast<AWTCCharacter>(GetPawn()) : nullptr;
+	return C ? C->GetHint() : FString();
 }
 
 bool AWTCPlayerController::IsInfoShown() const

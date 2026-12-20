@@ -5,9 +5,10 @@
     python unreal/run.py export        the world model -> unreal/import/site.glb + site.json (tools/unreal/export.mjs, about 1 min); the
                                        scans -> unreal/import/textures (PNG); v2.7.9: the sounds -> unreal/import/sounds (WAV)
     python unreal/run.py build         Unreal imports them into /Game/Maps/Site (unreal/scripts/build_site.py, about 2 min; the editor
-                                       opens and closes by itself); then the plain-colour view's materials and the sounds (v2.7.9)
+                                       opens and closes by itself); then the plain-colour view's materials and the sounds (v2.7.9), the ways (v2.7.10)
     python unreal/run.py plain         the plain-colour view's materials alone (unreal/scripts/build_plain.py, v2.7.9)
     python unreal/run.py audio         the sounds and their volumes alone (unreal/scripts/build_audio.py, v2.7.9)
+    python unreal/run.py ways          the ladders, steep stairs and sounding metal put in the map alone (unreal/scripts/build_ways.py, v2.7.10)
     python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
                                        unreal/import/shots/game, numbers in unreal/import/bench_game.txt   [--editor] [--warm S]
                                        [--cvars "scalability 2; r.LumenScene.SurfaceCache.AtlasSize 6144"] [--options "view=1"]
@@ -108,10 +109,11 @@ def textures():
 def build():
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})
     print(open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read())
-    for f in ('build_plain_log.txt', 'build_audio_log.txt'): print(open(os.path.join(IMPORT, f), encoding='utf-8').read())
+    for f in ('build_plain_log.txt', 'build_audio_log.txt', 'build_ways_log.txt'): print(open(os.path.join(IMPORT, f), encoding='utf-8').read())
 
 def build_one(name):
-    """v2.7.9: one of the build's later steps alone (plain: the plain-colour view's materials; audio: the sounds), the site not imported again"""
+    """v2.7.9: one of the build's later steps alone (plain: the plain-colour view's materials; audio: the sounds; v2.7.10 ways: the ladders, steep
+    stairs and sounding metal put in the map), the site not imported again"""
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", f"build_{name}.py")}', '-nosplash', '-unattended'])
     print(open(os.path.join(IMPORT, f'build_{name}_log.txt'), encoding='utf-8').read())
 
@@ -164,7 +166,7 @@ if __name__ == '__main__':
     if a[0] == 'compile': compile_code()
     elif a[0] == 'export': export()
     elif a[0] == 'build': build()
-    elif a[0] in ('plain', 'audio'): build_one(a[0])
+    elif a[0] in ('plain', 'audio', 'ways'): build_one(a[0])
     elif a[0] == 'bench': bench(mode, warm, cvars, options)
     elif a[0] == 'all': compile_code(); export(); build(); bench(mode, warm)
     elif a[0] == 'open': editor([], wait=False)

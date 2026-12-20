@@ -6,6 +6,8 @@ import type { World, Solid } from '../world/world';
 import { solidAABB, toLocal, dirToWorld } from '../world/world';
 import type { Input } from './input';
 import type { V3 } from '../core/math';
+import { METAL, underfootOf, type Underfoot } from '../ui/synth';
+export type { Underfoot };
 
 const R = 0.9, HEIGHT = 5.9, EYE = 5.4, EYE_CROUCH = 3.4, STEP = 1.25, G = 32.17;
 /** v2.1.9: crouched, the body is 3'-10" tall (through a 2'-0" x 4'-0" opening crouched only) */
@@ -14,9 +16,6 @@ const HEIGHT_CROUCH = 3.85;
 const R_CROUCH = 0.75;
 /** v2.6.9, on a ladder: climbing speeds (ft/s) and how near the body must be to take hold (ft, level; from the line of the rungs) */
 const CLIMB = 5.2, CLIMB_FAST = 8.5, REACH = 4.5;
-/** what the feet are on, for its sound */
-export type Underfoot = 'grate' | 'stair' | 'plate' | 'steel' | 'rung';
-const METAL = new Set(['steel', 'steel_primer', 'safety_yellow', 'black_paint', 'checker_plate', 'rail']);
 /** the feet: the centre and two rings of 8 (0.4 and 0.8 ft out) */
 const FOOT: [number, number][] = [[0, 0], ...[0.4, 0.8].flatMap(r => Array.from({ length: 8 }, (_, i) => [r * Math.cos(i * Math.PI / 4), r * Math.sin(i * Math.PI / 4)] as [number, number]))];
 
@@ -177,7 +176,7 @@ export class Player {
   private surface(): Underfoot | null {
     const s = this.onLine ?? this.under; if (!s || !METAL.has(s.mat)) return null;
     if (this.onLine) return 'stair';
-    return /:grat/.test(s.tag) ? 'grate' : /stair|ladder/.test(s.tag) ? 'stair' : s.mat === 'checker_plate' ? 'plate' : 'steel';
+    return underfootOf(s);
   }
 
   private ns: Solid[] = [];

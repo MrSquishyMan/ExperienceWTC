@@ -4,7 +4,9 @@
 // turned into Unreal's centimetres here.  Keys and the mouse are read each frame, as the viewer does: no input assets.
 // v2.7.7: the keys and the mouse only while walking (not on the menus; the mouse not while freed by Tab); Esc is the pause menu's.
 // v2.7.8: walking speed, mouse sensitivity, invert look, view bobbing and the field of view are the player's settings (WTCSettings).
-// Not yet here (next rounds): ladders and steep stairs, doors (E), the layers, footsteps.
+// v2.7.10: E (or a click) uses what is in reach: a door looked at opens or closes; a ladder is taken hold of, climbed with W and S (Shift faster),
+// left at either end or let go with E (Space drops); a steep stair is climbed along its nosing line at 0.4 of the pace, past its own pieces (the
+// viewer's world.ladders and world.climbs, here AWTCWays); the feet sound on metal (gratings, stairs, plates, steel, rungs), as the viewer's.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -12,6 +14,8 @@
 #include "WTCCharacter.generated.h"
 
 class UCameraComponent;
+class AWTCDoor;
+class AWTCWays;
 
 UCLASS()
 class WTC1_API AWTCCharacter : public ACharacter
@@ -59,6 +63,35 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	float GetEyesFov() const;
 
+	/** v2.7.10, E: a door looked at within 7 ft opens or closes; else the ladder in reach is taken hold of, or the one in hand let go.  True when
+	 *  something happened (a click does the same, but does not let go) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool Use() { return UseAs(true); }
+
+	/** what E does here, for the line under the middle of the view (the viewer's); empty when nothing */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString GetHint() const { return Hint; }
+
+	/** what the body is on (for the scripts): "ladder <i>", "ladder off" (stepping off), "stair <i>", or empty */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString GetHold() const;
+
+	/** the sound under the feet now: grate, stair, plate, steel, rung; empty where silent (for the scripts) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString GetUnderfoot() const;
+
+	/** the steps heard since the last call, by sound ("rung 6, stair 11"; for the scripts) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString TakeStepCounts();
+
+	/** how many the map has: 0 ladders, 1 steep stairs, 2 boxes round gratings and stairs (-1: no ways in the map) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	int32 CountWays(int32 What) const;
+
+	/** the walk test's door: a leaf Width x Height (cm, 1 3/4" thick), its hinge at a floor point, closed along DoorYaw, opening to its left */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	AActor* PlaceTestDoor(FVector Hinge, float DoorYaw, float Width, float Height);
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
@@ -79,4 +112,35 @@ private:
 	float EyeOverFeet = 0.f;
 	/** the walk's bob: its amount (0 .. 1.3) and phase */
 	float BobA = 0.f, BobPh = 0.f;
+
+	// v2.7.10: the ladders and steep stairs (the map's AWTCWays), E, the feet's sounds
+	UPROPERTY()
+	TObjectPtr<AWTCWays> Ways;
+	/** the ladder in hand, the steep stair the body is on (-1: none) */
+	int32 LadderIdx = -1, ClimbIdx = -1;
+	/** a short move on to a ladder, or off it at an end (with a hop) */
+	struct FMove { FVector From = FVector::ZeroVector, To = FVector::ZeroVector; float T = 0.f, Dur = 0.3f; bool bOff = false; };
+	TOptional<FMove> Mv;
+	FString Hint;
+	bool bSpaceWas = false;
+	/** the feet's sounds: the way walked since the last step (ft), the fastest fall since the feet left the ground (ft/s), where the feet were */
+	float Walked = 0.f, Fell = 0.f;
+	FVector LastFeet = FVector::ZeroVector;
+	bool bHaveLast = false;
+
+	bool UseAs(bool bKeyE);
+	FVector Feet() const;
+	void SetFeet(const FVector& P);
+	bool LayerShown(const FString& Layer) const;
+	int32 LadderInReach() const;
+	AWTCDoor* DoorInView() const;
+	void TickLadder(float Dt, float F, bool bFast, bool bDrop);
+	bool TickClimb(float Dt, const FVector& In, float Speed);
+	int32 ClimbAt(const FVector& P) const;
+	/** off a ladder or a steep stair: walking (on a floor; crouched where there is no room to stand) or falling */
+	void LetGo(bool bWalk);
+	bool RoomToStand(const FVector& P) const;
+	void Steps(float Speed);
+	void Sound(const TCHAR* Kind, float Gain);
+	void ForgetHolds();
 };

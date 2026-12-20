@@ -12,12 +12,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildSite, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
-import { dirToWorld, FACE_UV, type Solid } from '../../src/world/world';
+import { dirToWorld, FACE_UV, solidAABB, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
 import { meshFacePoly } from '../../src/render/face_poly';
 import { layerOf } from '../../src/world/layers';
 import { devColor, devTone, srgbToLinear, DEV_SKY } from '../../src/render/plain_colour';
 import { BENCH_STOPS } from '../../src/ui/diag';
+import { underfootOf } from '../../src/ui/synth';
 import type { V3 } from '../../src/core/math';
 
 const FT = 0.3048, BLOCK = 96;
@@ -198,6 +199,37 @@ const glb = path.join(out, 'site.glb'), fd = fs.openSync(glb, 'w');
 for (const b of [head, jh, js, jsPad, bh, ...chunks]) fs.writeSync(fd, b);
 fs.closeSync(fd);
 
+// ---- v2.7.10: the ways the body climbs (the viewer's world.ladders and world.climbs, src/engine/player.ts) and where the metal underfoot is a grating or a
+// stair (its sound; the rest of the metal is told in Unreal by its mesh's material): for the walking body in Unreal, put in the map as one AWTCWays actor by
+// unreal/scripts/build_ways.py.  Unlike the rest of the JSON, in Unreal's own centimetres and axes (X = x, Y = z, Z = y; the model's feet x 30.48)
+const CM = 30.48;
+function ways() {
+  const ladders = w.ladders.map(l => ({ name: l.name, layer: layerOf(l.by.tag), hang: [l.x * CM, l.z * CM], wall: [l.nx, l.nz], bottom: l.bot * CM, top: l.top * CM,
+    foot: [l.foot[0] * CM, l.foot[1] * CM], head: [l.head[0] * CM, l.head[1] * CM], rung: l.rung * CM }));
+  const climbs = w.climbs.map(c => ({ layer: layerOf(c.by.tag), min: [c.x0 * CM, c.z0 * CM], max: [c.x1 * CM, c.z1 * CM], axis: c.axis === 0 ? 0 : 1,
+    a: [c.a[0] * CM, c.a[1] * CM], b: [c.b[0] * CM, c.b[1] * CM], pace: c.pace ?? 0.4 }));
+  // the gratings' and the stairs' (and ladders') solids, those within 6" of each other in one box
+  const items: { kind: string; layer: string; min: V3; max: V3 }[] = [];
+  for (const so of w.solids) {
+    if (!so.collide || so.dynamic) continue;
+    const k = underfootOf(so); if (k !== 'grate' && k !== 'stair') continue;
+    const b = solidAABB(so); items.push({ kind: k, layer: layerOf(so.tag), min: [...b.min] as V3, max: [...b.max] as V3 });
+  }
+  items.sort((p, q) => p.min[0] - q.min[0]);
+  const up = items.map((_, i) => i), root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i]))), G = 0.5;
+  for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length && items[j].min[0] <= items[i].max[0] + G; j++) {
+    const p = items[i], q = items[j];
+    if (p.kind === q.kind && [1, 2].every(a => q.min[a] <= p.max[a] + G && p.min[a] <= q.max[a] + G)) up[root(j)] = root(i);
+  }
+  const boxes = new Map<number, { kind: string; layer: string; min: V3; max: V3; n: number }>();
+  items.forEach((it, i) => { const r = root(i), b = boxes.get(r);
+    if (!b) boxes.set(r, { ...it, min: [...it.min] as V3, max: [...it.max] as V3, n: 1 });
+    else { for (const a of [0, 1, 2]) { b.min[a] = Math.min(b.min[a], it.min[a]); b.max[a] = Math.max(b.max[a], it.max[a]); } b.n++; } });
+  const ue = (v: V3) => [v[0] * CM, v[2] * CM, v[1] * CM];
+  const surfaces = [...boxes.values()].map(b => ({ kind: b.kind, layer: b.layer, min: ue(b.min), max: ue(b.max), solids: b.n }));
+  return { units: 'Unreal cm and axes', ladders, climbs, surfaces };
+}
+
 // ---- the JSON: what is not geometry
 const m3 = (v: V3): V3 => [v[0] * FT, v[1] * FT, v[2] * FT];
 const sky = w.sky!, lumOf = (c: V3) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], sunLum = lumOf(sky.sunE);
@@ -213,8 +245,11 @@ const info = {
   // v2.7.9: the plain-colour view's colours (sRGB, before each face's tone): its sky, and each material's (steel's own colours by what a piece
   // is are on its vertices); the menu test reads a plain face's colour off a picture against these
   plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, devColor({ tag: '', mat: m })])) },
+  ways: ways(),
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));
 console.log(`terrain on the continuous grade: ${smoothed} solids`);
+console.log(`ways: ${info.ways.ladders.length} ladders, ${info.ways.climbs.length} steep stairs, ${info.ways.surfaces.length} gratings and stairs that sound (` +
+  ['grate', 'stair'].map(k => `${k} ${info.ways.surfaces.filter(b => b.kind === k).length}`).join(', ') + ')');
 console.log(`wrote ${glb}: ${json.meshes.length} meshes, ${(tris / 1e6).toFixed(2)} M triangles, ${(total / 1048576).toFixed(0)} MB; materials ${mats.length - 1}` +
   `${unknown.size ? ` (no PBR values for: ${[...unknown].join(', ')})` : ''}; ${w.emitters.length} fixtures; ${((Date.now() - t0) / 1000).toFixed(1)} s`);

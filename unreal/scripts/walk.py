@@ -10,6 +10,14 @@ window, measured against the viewer's numbers (src/engine/player.ts):
 The test step and block are put on a clear, level stretch of floor found by tracing round the spawn.  The frame times of the whole walk
 are kept (the walking body's collisions against the site's 4 M triangles).  A picture from the standing eyes at the spawn and one
 crouched.  Writes unreal/import/walk.json and walk_log.txt; the pictures to unreal/import/shots/walk/.
+v2.7.10, E and the ways (the viewer's src/engine/player.ts), each checked ok / FAIL:
+  door    a test door across the lane stops the body; E (looking at it) opens it a quarter turn in 1.1 s; the body walks through
+  ladder  two of the site's (from site.json's ways): one up from its foot and down again, one down from its head and up again; E takes
+          hold (the hint first), W / S climb at 5.2 ft/s, off at each end on the step-off point, a rung's sound every other rung
+  stair   each steep stair, up from its foot and down from its head: on its nosing line at 0.4 of the walking pace, off on the floor at the
+          other end; the steps sound 'stair' on it, 'grate' on the 16 / 17 shaft's grating; on concrete none (the lane's walk)
+  hidden  with the architectural layer hidden, its ladder is not offered nor taken
+Pictures (with the interface): the ladder's hint, on the ladder, on a steep stair, through the open door.
 Run through the launcher: python unreal/run.py walk
 """
 import glob, json, math, os, shutil, time
@@ -109,9 +117,37 @@ plan = [('land', 25.0), ('walk', 8.0), ('jump', 1.0), ('settle', 0.6), ('turn', 
         ('stand', 1.0), ('fly', 1.0), ('fall', 4.0), ('shot_stand', 2.5), ('shot_crouch', 2.5)]
 asked = []
 
+# ---- v2.7.10: E and the ways
+WAYS = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['ways']
+CLIMB, PACE_WALK, STEP_CM = 5.2 * FT, 5.3 * FT, 1.25 * FT
+checks = []
+def check(what, ok, detail=''):
+    checks.append((what, bool(ok))); log(('ok   ' if ok else 'FAIL ') + what + (f'   ({detail})' if detail else ''))
+def shot(name): con('shot showui'); asked.append(name); log('picture', name)
+def yaw_to(a, b): return math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+def half_stand(): return 5.9 * FT / 2
+def put(xy, z, yaw, pitch=-8.0):
+    """the body standing at a point (its feet at z), looking along yaw"""
+    pawn.drive(0.0, 0.0, False, False, False)
+    pawn.respawn(unreal.Vector(xy[0], xy[1], z + half_stand() + 3), unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
+def counts():
+    c = pawn.take_step_counts(); return dict((k, int(n)) for k, n in (x.rsplit(' ', 1) for x in c.split(', ') if x)) if c else {}
+def rungs(l): return (l['hang'][0] + l['wall'][0] * 1.15 * FT, l['hang'][1] + l['wall'][1] * 1.15 * FT)
+LADDER_TESTS = [(i, start) for i, start in ((2, 'foot'), (0, 'head')) if i < len(WAYS['ladders'])]
+for i, start in LADDER_TESTS:
+    l = WAYS['ladders'][i]; t = (l['top'] - l['bottom']) / CLIMB + 1.6
+    plan += [(f'ladder{i}_go', 1.2), (f'ladder{i}_leg1', t), (f'ladder{i}_turn', 0.6), (f'ladder{i}_leg2', t)]
+for k, c in enumerate(WAYS['climbs']):
+    ln = abs(c['max'][c['axis']] - c['min'][c['axis']]); t = ln / (0.4 * PACE_WALK) + 2.0
+    plan += [(f'stair{k}_go', 1.2), (f'stair{k}_up', t), (f'stair{k}_on', 0.8), (f'stair{k}_turn', 0.6), (f'stair{k}_down', t)]
+plan += [('door_go', 1.0), ('door_walk', 2.5), ('door_use', 1.5), ('door_through', 3.0), ('hidden', 1.5)]
+W = {}   # the ways' results
+
 def begin(name):
     log('--', name)
+    if name.startswith(('ladder', 'stair', 'door', 'hidden')): return begin_way(name)
     if name == 'walk':
+        counts()
         if setup_lane():
             R['floor'] = lane['floor']; pawn.drive(1.0, 0.0, False, False, False)
         else: pawn.drive(1.0, 0.0, False, False, False)
@@ -133,12 +169,14 @@ def begin(name):
     elif name == 'shot_crouch': pawn.drive(0.0, 0.0, False, False, True)
 
 def during(name, t, dur):
+    if name.startswith(('ladder', 'stair', 'door')): return during_way(name, t, dur)
     if name == 'jump' and t >= 0.15 and not st.get('jump_let_go'): st['jump_let_go'] = True; pawn.drive(1.0, 0.0, False, False, False)   # Space let go: one jump
     if name == 'shot_stand' and t >= 2.0 and 'shot_stand' not in asked: con('HighResShot 1'); asked.append('shot_stand')
     if name == 'shot_crouch' and t >= 2.0 and 'shot_crouch' not in asked: con('HighResShot 1'); asked.append('shot_crouch')
 
 def end(name):
     S = [s for s in st['samples'] if s['phase'] == name]
+    if name.startswith(('ladder', 'stair', 'door', 'hidden')): return end_way(name, S)
     if name == 'land':
         R['spawn'] = loc(); R['land_feet'] = feet(); R['land_mode'] = mode()
         R['land_eye'] = eye_over_feet(); R['eye_over_floor_cm'] = eye_over_floor()
@@ -153,6 +191,7 @@ def end(name):
             R['speed_at_block'] = S[-1]['speed']
             log(f"walk {R['walk_cms']:.1f} cm/s; on the 30 cm step: feet up {R['step_up_cm']} cm; stopped at {R['stopped_at']:.1f} cm along, "
                 f"{R['gap_to_block_cm']:.1f} cm from the 45 cm block's face, speed {R['speed_at_block']:.1f}")
+        c = counts(); W['lane_steps'] = c; check('the lane (concrete, the test boxes): no step sounds', not c, c or 'none')
     elif name == 'jump':
         R['jump_rise_cm'] = max(s['feet'] for s in S) - R['jump_from']
         log(f"jump: up {R['jump_rise_cm']:.1f} cm")
@@ -176,6 +215,118 @@ def end(name):
         R['fall_landed_mode'] = mode(); R['fall_feet'] = feet()
         log(f"flight left {R['fly_top'] - R['fly_from']:.0f} cm up: fell {R['fly_top'] - R['fall_feet']:.0f} cm and landed (mode {mode()}); "
             f"{R['fall_feet'] - R['fly_from']:.0f} cm over where it took off (on whatever it flew up through)")
+
+def begin_way(name):
+    sample_hold.clear()
+    if name.startswith('ladder'):
+        i = int(name[6:].split('_')[0]); l = WAYS['ladders'][i]; start = dict(LADDER_TESTS)[i]; leg = name.split('_')[1]
+        first, other = (l['foot'], l['head']) if start == 'foot' else (l['head'], l['foot'])
+        z_first, z_other = (l['bottom'], l['top']) if start == 'foot' else (l['top'], l['bottom'])
+        if leg == 'go': put(first, z_first, yaw_to(first, rungs(l)))
+        elif leg == 'turn': pawn.drive(0.0, 0.0, False, False, False); pawn.set_look(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=yaw_to(other, rungs(l))))
+        else:
+            W[name] = {'hint_before': pawn.get_hint(), 'used': pawn.use(), 'hold': pawn.get_hold(), 'from': feet(), 't0': st['t'], 'seen_on': True}
+            up = (leg == 'leg1') == (start == 'foot')
+            pawn.drive(1.0 if up else -1.0, 0.0, False, False, False); W[name]['up'] = up
+    elif name.startswith('stair'):
+        k = int(name[5:].split('_')[0]); c = WAYS['climbs'][k]; leg = name.split('_')[1]; ax = c['axis']
+        s_ = 1 if c['b'][0] > c['a'][0] else -1; mid = (c['min'][1 - ax] + c['max'][1 - ax]) / 2
+        yaw_up = (0.0 if s_ > 0 else 180.0) if ax == 0 else (90.0 if s_ > 0 else -90.0)
+        if leg == 'go':
+            # the floors round its ends (traced down at its middle, from beyond each end to its first tread / last nosing)
+            for end, e0, z0, sg in (('foot', c['a'][0], c['a'][1], -s_), ('head', c['b'][0], c['b'][1], s_)):
+                got = []
+                for off in (90, 60, 37, 20, 0):
+                    al = e0 + sg * off; xy = (al, mid) if ax == 0 else (mid, al)
+                    h = trace((xy[0], xy[1], z0 + 100), (xy[0], xy[1], z0 - 600)); got.append(f'{off}: {h[1][2] - z0:+.0f}' if h else f'{off}: none')
+                log(f'stair {k}: the floor beyond its {end} (cm out: the floor over the line\'s end):', ', '.join(got))
+            # on its line, inside its area at its foot (0.9 ft before the first tread)
+            along = c['a'][0] - s_ * 0.9 * FT; xy = (along, mid) if ax == 0 else (mid, along)
+            put(xy, c['a'][1], yaw_up)
+        elif leg in ('up', 'down', 'on'): counts(); pawn.drive(1.0, 0.0, False, False, False); W[name] = {'from': feet(), 't0': st['t'], 'seen_on': leg != 'on' and bool(pawn.get_hold())}
+        elif leg == 'turn':
+            # back on its line at its head (0.9 ft beyond its last nosing), facing down
+            along = c['b'][0] + s_ * 0.9 * FT; xy = (along, mid) if ax == 0 else (mid, along)
+            put(xy, c['b'][1], yaw_up + 180)
+    elif name == 'door_go':
+        if not lane: return
+        d = lane['d']; right = (-d[1], d[0]); A = 150.0; w_ = 3 * FT
+        hinge = (lane['x'] + d[0] * A + right[0] * w_ / 2, lane['y'] + d[1] * A + right[1] * w_ / 2, lane['floor'])
+        W['door'] = pawn.place_test_door(unreal.Vector(*hinge), lane['yaw'] - 90, w_, 7 * FT)
+        put((lane['x'], lane['y']), lane['floor'], lane['yaw'], -4.0); W['door_face'] = A
+    elif name == 'door_walk': pawn.drive(1.0, 0.0, False, False, False)
+    elif name == 'door_use':
+        pawn.drive(0.0, 0.0, False, False, False); W['door_hint'] = pawn.get_hint(); W['door_used'] = pawn.use()
+    elif name == 'door_through': pawn.drive(1.0, 0.0, False, False, False)
+    elif name == 'hidden':
+        pc.set_option('show.architectural', 0)
+        l = WAYS['ladders'][2] if len(WAYS['ladders']) > 2 else WAYS['ladders'][0]; put(l['foot'], l['bottom'], yaw_to(l['foot'], rungs(l))); W['hidden_ladder'] = l['layer']
+
+sample_hold = []
+def during_way(name, t, dur):
+    h = pawn.get_hold(); sample_hold.append((round(t, 3), h, round(feet(), 1), round(hspeed(), 1), round(pawn.get_velocity().z, 1)))
+    # off a ladder (or a steep stair) at its end, the key let go, as a player would (else it walks on)
+    if name.startswith(('ladder', 'stair')) and name.endswith(('_leg1', '_leg2', '_up', '_down')):
+        r = W.setdefault(name, {})
+        if h: r['seen_on'] = True
+        elif r.get('seen_on') and not r.get('let_go'): r['let_go'] = round(t, 3); pawn.drive(0.0, 0.0, False, False, False)
+    if name.startswith('ladder') and name.endswith('_go') and t >= 0.9 and name + '_hint' not in W:
+        W[name + '_hint'] = pawn.get_hint()
+        if name.startswith('ladder2'): shot('ladder_hint')
+    if name.startswith('ladder') and name.endswith('_leg1') and name.startswith('ladder2') and 'ladder_on' not in asked and h.startswith('ladder ') and feet() > WAYS['ladders'][2]['bottom'] + 180:
+        w_ = WAYS['ladders'][2]['wall']; pawn.set_look(unreal.Rotator(roll=0.0, pitch=25.0, yaw=math.degrees(math.atan2(w_[1], w_[0])))); shot('ladder_on')
+    if name.startswith('stair') and name.endswith('_up') and 'stair_on' not in asked and h.startswith('stair ') and t > 1.2: shot('stair_on')
+    if name == 'door_through' and t >= 0.2 and 'door_open' not in asked: shot('door_open')
+
+def end_way(name, S):
+    H = list(sample_hold)
+    if name.startswith('ladder'):
+        i = int(name[6:].split('_')[0]); l = WAYS['ladders'][i]; leg = name.split('_')[1]
+        if leg == 'go':
+            check(f'ladder {i} ({l["name"]}): offered from its {dict(LADDER_TESTS)[i]}', W[name + '_hint'] == 'E   climb the ladder', repr(W[name + '_hint']))
+            return
+        if leg == 'turn': return
+        r = W[name]; up = r['up']; end_xy = l['head'] if up else l['foot']; end_z = l['top'] if up else l['bottom']
+        on = [x for x in H if x[1] == f'ladder {i}']; off_at = next((x[0] for x in H if on and x[0] > on[-1][0] and x[1] == ''), None)
+        speeds = sorted(abs(x[4]) for x in on[len(on) // 4: -len(on) // 4 or None])
+        v = speeds[len(speeds) // 2] if speeds else 0
+        p = loc(); dxy = math.hypot(p[0] - end_xy[0], p[1] - end_xy[1]); dz = feet() - end_z
+        n = counts(); expect = abs(end_z - r['from']) / (2 * l['rung'])
+        what = f'ladder {i} {"up" if up else "down"}'
+        check(f'{what}: E takes hold (the hint {r["hint_before"]!r})', r['used'] and r['hold'] == f'ladder {i}' and r['hint_before'] == 'E   climb the ladder', r['hold'])
+        check(f'{what}: climbed at {v:.1f} cm/s (5.2 ft/s = {CLIMB:.1f})', abs(v - CLIMB) < 3, f'{len(on)} frames on it')
+        # (off at the step-off point at the end's height; where that is over a lower floor, as behind a pit's curb, the body drops on to it)
+        check(f'{what}: off at its {"top" if up else "foot"} on the step-off point', off_at is not None and dxy < 15 and -35 < dz < 8 and pawn.get_hold() == '',
+              f'{dxy:.1f} cm from it, feet {dz:+.1f} cm, mode {mode()}, off {off_at} s into the leg')
+        check(f'{what}: a rung\'s sound every other rung', abs(n.get('rung', 0) - (expect + 1)) <= 1.5, f'{n} for {expect:.1f} pairs of rungs + taking hold')
+        W[name].update(v=v, dxy=dxy, dz=dz, steps=n)
+    elif name.startswith('stair'):
+        k = int(name[5:].split('_')[0]); c = WAYS['climbs'][k]; leg = name.split('_')[1]
+        if leg in ('go', 'turn'): return
+        n = counts()
+        if leg == 'on': W[name] = {'steps': n}; log(f'stair {k}: on beyond its head {n}'); return
+        on = [x for x in H if x[1] == f'stair {k}']
+        hs = sorted(x[3] for x in on[len(on) // 4: -len(on) // 4 or None]); v = hs[len(hs) // 2] if hs else 0
+        end_z = c['b'][1] if leg == 'up' else c['a'][1]; dz = feet() - end_z
+        what = f'stair {k} {leg}'
+        check(f'{what}: on its line at {v:.1f} cm/s (0.4 x 5.3 ft/s = {0.4 * PACE_WALK:.1f})', on and abs(v - 0.4 * PACE_WALK) < 4, f'{len(on)} frames on it')
+        # (the floor there at the line's height; where it is lower by less than a step, the body steps down on to it, as the viewer's)
+        check(f'{what}: off on the floor at its {"head" if leg == "up" else "foot"}', on and pawn.get_hold() == '' and -STEP_CM < dz < 6 and mode().startswith('MOVE_WALKING'),
+              f'feet {dz:+.1f} cm from the line\'s end, mode {mode()}')
+        check(f'{what}: its steps sound \'stair\'', n.get('stair', 0) >= 2, n)
+        W[name].update({'v': v, 'dz': dz, 'steps': n, 'frames_on': len(on)})
+    elif name == 'door_walk':
+        a = along(); W['door_stopped'] = a
+        check('door: closed, it stops the body', W.get('door') and abs((W['door_face'] - a) - 0.9 * FT) < 6, f'stopped {W["door_face"] - a:.1f} cm from its face (the body\'s radius {0.9 * FT:.1f})')
+    elif name == 'door_use':
+        o = W['door'].get_open() if W.get('door') else 0
+        check('door: E looking at it opens it', W.get('door_used') and W.get('door_hint') == 'E   open the door' and o > 0.99, f'hint {W.get("door_hint")!r}, open {o:.2f} after 1.5 s')
+    elif name == 'door_through':
+        a = along() if lane else 0; check('door: open, the body walks through', lane and a > W.get('door_face', 0) + 100, f'{a - W.get("door_face", 0):.0f} cm past it')
+    elif name == 'hidden':
+        h = pawn.get_hint(); u = pawn.use()
+        check(f'hidden: the architectural layer hidden, its ladder neither offered nor taken', h == '' and not u and pawn.get_hold() == '', f'hint {h!r}, use {u}')
+        pc.set_option('show.architectural', 1)
 
 def collect():
     got = sorted([f for f in glob.glob(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'Screenshots', '**', '*.png'), recursive=True)
@@ -205,6 +356,9 @@ def finish():
         n[0] += 1
         if n[0] < 90: return
         unreal.unregister_slate_post_tick_callback(h2[0]); collect()
+        bad = [w for w, ok in checks if not ok]
+        log(f'ways: {len(checks) - len(bad)} of {len(checks)} ok' + (f'; FAILED: {bad}' if bad else ''))
+        R['ways'] = {k: v for k, v in W.items() if k != 'door'}; R['checks'] = checks
         json.dump({'results': R, 'samples': st['samples'][::4]}, open(os.path.join(IMPORT, 'walk.json'), 'w', encoding='utf-8'), indent=1, default=str)
         log('done'); LOG.close()
         if os.environ.get('WTC_QUIT') == '1': con('quit')

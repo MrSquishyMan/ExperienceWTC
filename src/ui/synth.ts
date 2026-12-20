@@ -1,6 +1,15 @@
 // The sounds, made in code (v2.0.40 the interface's, v2.6.9 the feet on metal); v2.7.9: out of sound.ts, which plays them in the browser,
 // so that the Unreal export (tools/unreal/sounds.ts) writes the same sounds as wave files for Unreal.  Nothing here needs a browser.
-import type { Underfoot } from '../engine/player';
+
+/** what the feet are on, for its sound (v2.6.9; here from player.ts since v2.7.10, with the rule below, for the Unreal export) */
+export type Underfoot = 'grate' | 'stair' | 'plate' | 'steel' | 'rung';
+/** the materials that sound underfoot: metal; concrete and the rest are silent */
+export const METAL = new Set(['steel', 'steel_primer', 'safety_yellow', 'black_paint', 'checker_plate', 'rail']);
+/** the sound of a solid underfoot: a grating's bars, a stair's or a ladder's pieces, a checkered plate, other steel; null where silent */
+export function underfootOf(s: { tag: string; mat: string }): Underfoot | null {
+  if (!METAL.has(s.mat)) return null;
+  return /:grat/.test(s.tag) ? 'grate' : /stair|ladder/.test(s.tag) ? 'stair' : s.mat === 'checker_plate' ? 'plate' : 'steel';
+}
 
 /** a transient: noise through a resonance at f (Hz, quality q), decaying with time constant tau (s), plus a sine body at fb (level body);
  *  dur seconds at the rate sr, its peak 1 */
@@ -65,3 +74,19 @@ export function metalStep(kind: Underfoot, sr: number, seed: number): Float32Arr
   let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < n; i++) d[i] = Math.tanh(1.5 * d[i] / pk) / Math.tanh(1.5) * Math.min(1, (n - i) / (0.02 * sr));
   return d;
 }
+
+/** the feet's sounds get a little of a concrete basement's echo (v2.6.9; out of sound.ts in v2.7.10, so that the Unreal export bakes the same echo into
+ *  its takes): 0.9 s of dull noise dying away, starting 12 ms late, one for each ear, each of unit energy */
+export function roomIR(sr: number): [Float32Array, Float32Array] {
+  const n = Math.ceil(0.9 * sr), out: Float32Array[] = []; let s = 99;
+  for (let ch = 0; ch < 2; ch++) {
+    const d = new Float32Array(n); let y = 0, e2 = 0;
+    for (let i = Math.round(0.012 * sr); i < n; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; y += 0.35 * ((s / 2147483648 - 1) - y); d[i] = y * Math.exp(-i / sr / 0.16); e2 += d[i] * d[i]; }
+    const g = 1 / Math.sqrt(e2); for (let i = 0; i < n; i++) d[i] *= g;
+    out.push(d);
+  }
+  return [out[0], out[1]];
+}
+/** a step's mix: its take at `level` x its gain x Master x Player (x 0.85 - 1.15, at 0.94 - 1.06 of its pitch, never the same take twice running),
+ *  and `wet` of that into the echo; four takes of each sound */
+export const STEP_MIX = { level: 0.34, wet: 0.22, takes: 4, seed: (kind: Underfoot, k: number) => k * 31 + kind.length };

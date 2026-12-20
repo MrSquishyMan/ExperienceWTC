@@ -6,12 +6,17 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
+#include "WTCAudio.h"
+#include "WTCDoor.h"
 #include "WTCPlayerController.h"
 #include "WTCSettings.h"
+#include "WTCWays.h"
 
 namespace WTCBody
 {
@@ -25,6 +30,9 @@ namespace WTCBody
 	constexpr float LOOK = 0.0022f;                    // radians a mouse count, at sensitivity 1
 	constexpr float PITCH_MAX = 88.8f;                 // degrees (the viewer's 1.55 rad)
 	constexpr float HFOV_16_9 = 93.8f;                 // the viewer's 62 degrees vertical, at 16:9
+	constexpr float CLIMB = 5.2f, CLIMB_FAST = 8.5f;   // v2.7.10: up and down a ladder (Shift the faster)
+	constexpr float REACH = 4.5f;                      // a ladder is taken from this near (level, to its rungs)
+	constexpr float DOOR_REACH = 7.f;                  // a door is used from this near (along the view)
 }
 using namespace WTCBody;
 
@@ -68,6 +76,9 @@ void AWTCCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	ApplySettings();
+	// v2.7.10: the ladders and steep stairs (unreal/scripts/build_ways.py)
+	for (TActorIterator<AWTCWays> It(GetWorld()); It; ++It) { Ways = *It; break; }
+	if (!Ways) UE_LOG(LogTemp, Warning, TEXT("WTC: no ladders or steep stairs in the map (python unreal/run.py ways)"));
 }
 
 void AWTCCharacter::ApplySettings()
@@ -94,6 +105,7 @@ void AWTCCharacter::OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAd
 
 void AWTCCharacter::SetGod(bool bOn)
 {
+	ForgetHolds();   // the viewer's: G lets go of a ladder
 	bGod = bOn;
 	UCharacterMovementComponent* M = GetCharacterMovement();
 	M->Velocity = FVector::ZeroVector;   // as the viewer: switching flight on or off stops the body where it is
@@ -113,6 +125,7 @@ void AWTCCharacter::SetGod(bool bOn)
 void AWTCCharacter::SetEyeAt(FVector Eye, FRotator Look)
 {
 	if (!bGod) SetGod(true);
+	ForgetHolds();
 	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 	EyeOverFeet = EYE * FT; BobA = 0.f;
 	SetActorLocation(Eye - FVector(0.f, 0.f, EyeOverFeet - Half), false, nullptr, ETeleportType::TeleportPhysics);
@@ -139,6 +152,7 @@ AActor* AWTCCharacter::PlaceTestBox(FVector Base, FVector Size, float BoxYaw)
 void AWTCCharacter::Respawn(FVector Location, FRotator Look)
 {
 	if (bGod) SetGod(false);
+	ForgetHolds();
 	if (bIsCrouched) UnCrouch();
 	SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
 	GetCharacterMovement()->Velocity = FVector::ZeroVector;
@@ -176,6 +190,9 @@ void AWTCCharacter::Tick(float Dt)
 	auto Down = [PC, bKeys](const FKey& K) { return bKeys && PC->IsInputKeyDown(K); };
 	const bool bMouse = bKeys && !(WPC && WPC->IsMouseFree());
 	if (bKeys && Pressed(EKeys::G)) SetGod(!bGod);
+	// v2.7.10: E uses what is in reach (a click too, but a click does not let go of a ladder)
+	if (bKeys && Pressed(EKeys::E)) UseAs(true);
+	else if (bMouse && Pressed(EKeys::LeftMouseButton)) UseAs(false);
 
 	// looking: the viewer's 0.0022 rad a count, pitch within +-88.8 degrees
 	if (!bLookInit) { const FRotator C = PC->GetControlRotation(); Yaw = static_cast<float>(C.Yaw); Pitch = static_cast<float>(FRotator::NormalizeAxis(C.Pitch)); bLookInit = true; }
@@ -206,15 +223,33 @@ void AWTCCharacter::Tick(float Dt)
 		M->MaxFlySpeed = (bShift ? FLY_FAST : FLY) * FT;
 		AddMovementInput(In + FVector(0.f, 0.f, Up));
 	}
+	else if (LadderIdx >= 0 || Mv.IsSet())
+	{
+		// on a ladder: W up, S down (Shift faster); Space drops
+		TickLadder(Dt, F, bShift, bSpace && !bSpaceWas);
+	}
 	else
 	{
 		// Ctrl or C crouches; under anything lower than standing height the body stays crouched (Unreal stands only where there is room)
 		if (bCtrl && !bIsCrouched) Crouch();
 		else if (!bCtrl && bIsCrouched) UnCrouch();
 		M->MaxWalkSpeed = (bShift ? RUN : Walk) * FT;
-		if (bSpace) Jump(); else StopJumping();
-		AddMovementInput(In);
+		const float Speed = bIsCrouched ? CROUCH : bShift ? RUN : Walk;
+		// on a steep stair the body is moved along its nosing line; elsewhere Unreal walks it
+		if (!TickClimb(Dt, In, Speed))
+		{
+			if (bSpace) Jump(); else StopJumping();
+			AddMovementInput(In);
+		}
+		Steps(Speed);
 	}
+	bSpaceWas = bSpace;
+	// what E does here (the viewer's line under the middle of the view)
+	if (bGod) Hint.Reset();
+	else if (LadderIdx >= 0) Hint = TEXT("W up   \u00B7   S down   \u00B7   E let go");
+	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
+	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
+	else Hint.Reset();
 
 	// the eyes: 5.4 ft over the feet (3.4 crouched), eased as the body crouches and stands; and the walk's bob, as the viewer's (v2.1.16):
 	// the head rises once a step (about 2 1/2 ft) and sways once a stride; at 100%, 0.08 ft up and down and 0.04 ft aside
@@ -223,11 +258,274 @@ void AWTCCharacter::Tick(float Dt)
 	EyeOverFeet = EyeOverFeet <= 0.f ? Target : FMath::FInterpTo(EyeOverFeet, Target, Dt, 10.f);
 	const FVector V = GetVelocity();
 	const float Vg = static_cast<float>(FVector(V.X, V.Y, 0.0).Size()) / FT;
-	BobA += ((M->IsMovingOnGround() && !bGod ? FMath::Min(1.3f, Vg / Walk) : 0.f) - BobA) * FMath::Min(1.f, Dt * 8.f);
+	BobA += (((M->IsMovingOnGround() || ClimbIdx >= 0) && !bGod ? FMath::Min(1.3f, Vg / Walk) : 0.f) - BobA) * FMath::Min(1.f, Dt * 8.f);
 	BobPh = FMath::Fmod(BobPh + Vg * Dt * (UE_PI / 2.5f), 2.f * UE_PI);
 	const float I = bGod ? 0.f : S.ViewBob * BobA;
 	const float By = -0.08f * I * (0.5f - 0.5f * FMath::Cos(2.f * BobPh)), Bx = 0.04f * I * FMath::Sin(BobPh);
 	// Unreal keeps a walking body 1.9 - 2.4 cm over the floor: the eyes are put over the floor itself, as the viewer's
 	const float Gap = M->IsMovingOnGround() ? M->CurrentFloor.GetDistanceToFloor() : 0.f;
 	Eyes->SetRelativeLocation(FVector(0.f, Bx * FT, EyeOverFeet - Half - Gap + By * FT));
+}
+
+// ------------------------------------------------------------------------------------------------ v2.7.10: E, ladders, steep stairs, the feet's sounds
+
+FVector AWTCCharacter::Feet() const
+{
+	return GetActorLocation() - FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight());
+}
+
+void AWTCCharacter::SetFeet(const FVector& P)
+{
+	SetActorLocation(P + FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight()), false, nullptr, ETeleportType::None);
+}
+
+bool AWTCCharacter::LayerShown(const FString& Layer) const
+{
+	return UWTCSettings::Read().IsLayerShown(Layer);
+}
+
+void AWTCCharacter::ForgetHolds()
+{
+	LadderIdx = -1; ClimbIdx = -1; Mv.Reset();
+	Walked = 0.f; Fell = 0.f; bHaveLast = false;
+}
+
+bool AWTCCharacter::UseAs(bool bKeyE)
+{
+	// the viewer's order: a door looked at; else the ladder (E lets go of the one in hand; a click only takes hold)
+	if (LadderIdx < 0 && !Mv.IsSet())
+		if (AWTCDoor* D = DoorInView()) { D->Toggle(); return true; }
+	if (bGod) return false;
+	UCharacterMovementComponent* M = GetCharacterMovement();
+	if (LadderIdx >= 0)
+	{
+		if (!bKeyE) return false;
+		LetGo(false); M->Velocity = FVector::ZeroVector; Walked = 0.f;
+		return true;
+	}
+	const int32 I = LadderInReach();
+	if (I < 0) return false;
+	const FWTCLadder& L = Ways->Ladders[I];
+	const FVector P = Feet();
+	if (bIsCrouched) UnCrouch();
+	LadderIdx = I; Walked = 0.f; Fell = 0.f;
+	Mv = FMove{ P, FVector(L.Hang.X, L.Hang.Y, FMath::Clamp(static_cast<float>(P.Z), L.Bottom + 0.3f * FT, L.Top - 1.f * FT)), 0.f, 0.28f, false };
+	M->SetMovementMode(MOVE_Custom, 1);   // moved here, not by Unreal
+	M->Velocity = FVector::ZeroVector;
+	return true;
+}
+
+int32 AWTCCharacter::LadderInReach() const
+{
+	if (bGod || LadderIdx >= 0 || Mv.IsSet() || !Ways) return -1;
+	// the ladder within reach that the view is turned to (or at arm's length, whichever way it looks)
+	const FVector P = Feet();
+	const double Yr = FMath::DegreesToRadians(static_cast<double>(Yaw));
+	const FVector2D V(FMath::Cos(Yr), FMath::Sin(Yr));
+	int32 Best = -1; double Bd = REACH * FT;
+	for (int32 I = 0; I < Ways->Ladders.Num(); ++I)
+	{
+		const FWTCLadder& L = Ways->Ladders[I];
+		if (P.Z < L.Bottom - 1.5f * FT || P.Z > L.Top + 1.5f * FT || !LayerShown(L.Layer)) continue;
+		const FVector2D D = L.Hang + L.Wall * (1.15 * FT) - FVector2D(P.X, P.Y);   // to the rungs
+		const double Dd = D.Size();
+		if (Dd < Bd && (Dd < 1.2 * FT || FVector2D::DotProduct(D, V) / FMath::Max(Dd, 1e-3) > 0.35)) { Bd = Dd; Best = I; }
+	}
+	return Best;
+}
+
+AWTCDoor* AWTCCharacter::DoorInView() const
+{
+	const UWorld* W = GetWorld();
+	if (!W || !Eyes) return nullptr;
+	const FVector A = Eyes->GetComponentLocation(), B = A + Eyes->GetForwardVector() * (DOOR_REACH * FT);
+	FHitResult H;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCUse), false, this);
+	return W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q) ? Cast<AWTCDoor>(H.GetActor()) : nullptr;
+}
+
+void AWTCCharacter::TickLadder(float Dt, float F, bool bFast, bool bDrop)
+{
+	UCharacterMovementComponent* M = GetCharacterMovement();
+	if (Mv.IsSet())
+	{
+		// on to the ladder, or off it at an end with a little hop
+		FMove& V = Mv.GetValue();
+		V.T = FMath::Min(V.Dur, V.T + Dt);
+		const float U = V.T / V.Dur, S = U * U * (3.f - 2.f * U);
+		FVector P = FMath::Lerp(V.From, V.To, S);
+		if (V.bOff) P.Z += 0.35f * FT * FMath::Sin(UE_PI * U);
+		const FVector Was = Feet();
+		SetFeet(P); M->Velocity = Dt > 0.f ? (P - Was) / Dt : FVector::ZeroVector;
+		if (U >= 1.f)
+		{
+			const bool bOff = V.bOff;
+			Mv.Reset();
+			if (bOff) { LetGo(true); Fell = 0.f; }
+			else Sound(TEXT("rung"), 0.8f);
+		}
+		return;
+	}
+	if (!Ways || !Ways->Ladders.IsValidIndex(LadderIdx)) { LetGo(false); return; }
+	if (bDrop) { LetGo(false); M->Velocity = FVector::ZeroVector; return; }
+	const FWTCLadder& L = Ways->Ladders[LadderIdx];
+	// straight up with W, straight down with S; a rung of each foot in turn, and its sound every other rung
+	const float Dy = (FMath::Abs(F) > 0.15f ? F : 0.f) * (bFast ? CLIMB_FAST : CLIMB) * FT * Dt;
+	FVector P(L.Hang.X, L.Hang.Y, Feet().Z + Dy);
+	Walked += FMath::Abs(Dy) / FT;
+	const float Every = 2.f * L.Rung / FT;
+	if (Walked >= Every) { Walked -= Every; Sound(TEXT("rung"), bFast ? 1.1f : 0.9f); }
+	const FVector2D* End = P.Z >= L.Top ? &L.Head : P.Z <= L.Bottom ? &L.Foot : nullptr;
+	if (End)
+	{
+		// off at the end it is going to: on the roof behind the goosenecks, or on the floor at its foot
+		P.Z = P.Z >= L.Top ? L.Top : L.Bottom;
+		LadderIdx = -1;
+		Mv = FMove{ P, FVector(End->X, End->Y, P.Z), 0.f, 0.3f, true };
+	}
+	SetFeet(P);
+	M->Velocity = FVector(0.f, 0.f, Dt > 0.f ? Dy / Dt : 0.f);
+}
+
+int32 AWTCCharacter::ClimbAt(const FVector& P) const
+{
+	if (!Ways) return -1;
+	for (int32 I = 0; I < Ways->Climbs.Num(); ++I)
+	{
+		const FWTCClimb& C = Ways->Climbs[I];
+		if (P.X <= C.Min.X || P.X >= C.Max.X || P.Y <= C.Min.Y || P.Y >= C.Max.Y || !LayerShown(C.Layer)) continue;
+		// the viewer's: the feet over the line, or under it by less than a step, and not over its head by a foot or more
+		const float Z = AWTCWays::LineZ(C, FVector2D(P.X, P.Y));
+		if (P.Z > Z - STEP * FT && P.Z < C.B.Y + FT) return I;
+	}
+	return -1;
+}
+
+bool AWTCCharacter::TickClimb(float Dt, const FVector& In, float Speed)
+{
+	UCharacterMovementComponent* M = GetCharacterMovement();
+	const FVector P = Feet();
+	if (ClimbIdx < 0)
+	{
+		if (!Ways || !(M->IsMovingOnGround() || M->IsFalling())) return false;
+		ClimbIdx = ClimbAt(P);
+		if (ClimbIdx < 0) return false;
+		M->SetMovementMode(MOVE_Custom, 2);   // moved here along the line, past the stair's own pieces (the next treads are in the body's way)
+	}
+	const FWTCClimb& C = Ways->Climbs[ClimbIdx];
+	if (!LayerShown(C.Layer)) { LetGo(false); return true; }
+	// the viewer's: slower (the pace's share of the walking speed, over the ground); level along the axis, the feet on the nosing line
+	FVector2D Q = FVector2D(P.X, P.Y) + FVector2D(In.X, In.Y) * (Speed * FT * C.Pace * Dt);
+	const bool bX = C.Axis == 0;
+	double& Along = bX ? Q.X : Q.Y;
+	double& Across = bX ? Q.Y : Q.X;
+	const double ALo = bX ? C.Min.X : C.Min.Y, AHi = bX ? C.Max.X : C.Max.Y, CLo = bX ? C.Min.Y : C.Min.X, CHi = bX ? C.Max.Y : C.Max.X;
+	const double Run = C.B.X - C.A.X, T = FMath::Abs(Run) < 1e-3 ? 1.0 : (Along - C.A.X) / Run;
+	bool bOff = Along <= ALo || Along >= AHi;   // off at either end, on the floor there
+	if (Across <= CLo || Across >= CHi)
+	{
+		if (T <= 0.0 || T >= 1.0) bOff = true;   // off to the side, where the line is the floor (beyond the treads)
+		else Across = FMath::Clamp(Across, CLo + 0.1, CHi - 0.1);   // between the stringers
+	}
+	const FVector N(Q.X, Q.Y, AWTCWays::LineZ(C, Q));
+	SetFeet(N);
+	M->Velocity = Dt > 0.f ? (N - P) / Dt : FVector::ZeroVector;
+	if (bOff) LetGo(true);
+	return true;
+}
+
+void AWTCCharacter::LetGo(bool bWalk)
+{
+	LadderIdx = -1; ClimbIdx = -1; Mv.Reset();
+	UCharacterMovementComponent* M = GetCharacterMovement();
+	if (!bWalk) { M->SetMovementMode(MOVE_Falling); return; }
+	SetFeet(Feet() + FVector(0.f, 0.f, 2.f));   // (Unreal keeps a walking body about 2 cm over the floor)
+	M->SetMovementMode(MOVE_Walking);
+	M->Velocity.Z = 0.f;
+	if (!RoomToStand(Feet())) Crouch();   // off under something low: crouched from the start (the viewer's duck)
+}
+
+bool AWTCCharacter::RoomToStand(const FVector& P) const
+{
+	const UWorld* W = GetWorld();
+	if (!W) return true;
+	const float Half = HEIGHT * FT / 2.f;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCRoom), false, this);
+	return !W->OverlapBlockingTestByChannel(P + FVector(0.f, 0.f, Half + 4.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(R * FT - 2.f, Half - 2.f), Q);
+}
+
+void AWTCCharacter::Steps(float Speed)
+{
+	// the viewer's: a step's sound every stride on metal (about 2 1/2 ft at a walk, longer at a run, shorter crouched; on stairs two risers' climb),
+	// and one on landing from a fall
+	const UCharacterMovementComponent* M = GetCharacterMovement();
+	const FVector P = Feet();
+	if (!bHaveLast) { LastFeet = P; bHaveLast = true; return; }
+	const FVector D = P - LastFeet;
+	LastFeet = P;
+	if (!(M->IsMovingOnGround() || ClimbIdx >= 0)) { Fell = FMath::Max(Fell, -static_cast<float>(M->Velocity.Z) / FT); return; }
+	const FString On = GetUnderfoot();
+	if (Fell > 4.f) { if (!On.IsEmpty()) Sound(*On, FMath::Min(1.5f, 0.6f + Fell / 20.f)); Walked = 0.f; }
+	Fell = 0.f;
+	const float Dh = static_cast<float>(FVector2D(D.X, D.Y).Size()) / FT, Dv = static_cast<float>(D.Z) / FT;
+	if (Dh > 10.f) return;   // moved by a script, not walked
+	const bool bStairs = FMath::Abs(Dv) > 0.25f * Dh;
+	Walked += bStairs ? FMath::Sqrt(Dh * Dh + Dv * Dv) : Dh;
+	const float Every = bStairs ? 1.55f : Speed > 8.9f ? 3.6f : Speed < 2.3f ? 1.7f : 2.5f;
+	if (Walked >= Every)
+	{
+		Walked = FMath::Fmod(Walked, Every);
+		if (!On.IsEmpty()) Sound(*On, Speed < 2.3f ? 0.45f : Speed > 8.9f ? 1.15f : 0.85f);
+	}
+}
+
+void AWTCCharacter::Sound(const TCHAR* Kind, float Gain)
+{
+	if (UWorld* W = GetWorld())
+		if (UWTCAudio* A = W->GetSubsystem<UWTCAudio>()) A->PlayStep(Kind, Gain);
+}
+
+FString AWTCCharacter::GetUnderfoot() const
+{
+	if (LadderIdx >= 0) return TEXT("rung");
+	if (ClimbIdx >= 0) return TEXT("stair");
+	const UCharacterMovementComponent* M = GetCharacterMovement();
+	if (!M->IsMovingOnGround()) return FString();
+	const FHitResult& H = M->CurrentFloor.HitResult;
+	const UStaticMeshComponent* C = Cast<UStaticMeshComponent>(H.GetComponent());
+	const UStaticMesh* SM = C ? C->GetStaticMesh() : nullptr;
+	const FString Mat = SM ? AWTCWays::MaterialOfMesh(SM->GetName()) : FString();
+	return Mat.IsEmpty() ? FString() : AWTCWays::UnderfootAt(Ways, H.ImpactPoint, Mat);
+}
+
+FString AWTCCharacter::GetHold() const
+{
+	if (LadderIdx >= 0) return FString::Printf(TEXT("ladder %d"), LadderIdx);
+	if (Mv.IsSet()) return TEXT("ladder off");
+	if (ClimbIdx >= 0) return FString::Printf(TEXT("stair %d"), ClimbIdx);
+	return FString();
+}
+
+FString AWTCCharacter::TakeStepCounts()
+{
+	UWorld* W = GetWorld();
+	UWTCAudio* A = W ? W->GetSubsystem<UWTCAudio>() : nullptr;
+	return A ? A->TakeStepCounts() : FString();
+}
+
+int32 AWTCCharacter::CountWays(int32 What) const
+{
+	if (!Ways) return -1;
+	return What == 0 ? Ways->Ladders.Num() : What == 1 ? Ways->Climbs.Num() : Ways->Surfaces.Num();
+}
+
+AActor* AWTCCharacter::PlaceTestDoor(FVector Hinge, float DoorYaw, float Width, float Height)
+{
+	UWorld* W = GetWorld();
+	if (!W) return nullptr;
+	FActorSpawnParameters SP;
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	AWTCDoor* D = W->SpawnActor<AWTCDoor>(AWTCDoor::StaticClass(), FTransform(Hinge), SP);
+	if (D) D->Setup(Hinge, DoorYaw, 1, Width, Height, 1.75f * 2.54f);   // a hollow metal door's 1 3/4"
+	return D;
 }

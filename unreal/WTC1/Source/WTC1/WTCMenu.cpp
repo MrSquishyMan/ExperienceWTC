@@ -118,6 +118,23 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 			]
 		]
 
+		// v2.7.10: what E does here, under the middle of the view (src/main.ts hint): its top at 58% of the height
+		+ SOverlay::Slot()
+		[
+			SNew(SVerticalBox).Visibility(EVisibility::HitTestInvisible)
+			+ SVerticalBox::Slot().FillHeight(0.58f) [ SNullWidget::NullWidget ]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+			[
+				SNew(SBorder).Visibility_Lambda([this] { const AWTCPlayerController* O = Owner.Get(); return O && Mode == EMode::Off && !O->GetHintText().IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+				.BorderImage(White()).BorderBackgroundColor(Hex(10, 12, 15, 0.6f)).Padding(FMargin(12.f, 6.f))
+				[
+					SNew(STextBlock).Font(Font(TEXT("Regular"), 13.f)).ColorAndOpacity(TextC())
+					.Text_Lambda([this] { const AWTCPlayerController* O = Owner.Get(); return FText::FromString(O ? O->GetHintText() : FString()); })
+				]
+			]
+			+ SVerticalBox::Slot().FillHeight(0.42f) [ SNullWidget::NullWidget ]
+		]
+
 		+ SOverlay::Slot()
 		[
 		SNew(SOverlay)
@@ -552,7 +569,9 @@ TSharedRef<SWidget> SWTCMenu::ControlsRows()
 		"           (click or Tab again to look)\n"
 		"W A S D    walk    Shift run    Space jump\n"
 		"Ctrl, C    crouch\n"
-		"G          fly (Space up, Ctrl down, Shift fast)"))));
+		"G          fly (Space up, Ctrl down, Shift fast)\n"
+		"E, click   use: doors, ladders (W up, S down,\n"
+		"           E let go)"))));
 	return V;
 }
 

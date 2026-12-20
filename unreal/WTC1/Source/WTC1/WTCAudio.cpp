@@ -15,6 +15,9 @@ namespace
 {
 	// the Audio tab's categories (the viewer's src/ui/settings.ts vol), each a sound class (unreal/scripts/build_audio.py)
 	const TCHAR* CATEGORIES[] = { TEXT("interface"), TEXT("player"), TEXT("environment"), TEXT("building"), TEXT("experience") };
+	// the feet on metal (src/ui/synth.ts STEP_MIX): the sounds, four takes of each
+	const TCHAR* STEP_KINDS[] = { TEXT("grate"), TEXT("stair"), TEXT("plate"), TEXT("steel"), TEXT("rung") };
+	constexpr int32 STEP_TAKES = 4;
 }
 
 bool UWTCAudio::ShouldCreateSubsystem(UObject* Outer) const
@@ -38,8 +41,17 @@ void UWTCAudio::OnWorldBeginPlay(UWorld& InWorld)
 	};
 	Load(TEXT("/Game/Audio/S_UI_Tick.S_UI_Tick"), Tick);
 	Load(TEXT("/Game/Audio/S_UI_Click.S_UI_Click"), Click);
-	if (!Mix || Classes.Num() != static_cast<int32>(UE_ARRAY_COUNT(CATEGORIES)) || Waves.Num() != 2)
-		UE_LOG(LogWTCAudio, Warning, TEXT("the sounds are missing or incomplete (python unreal/run.py audio): %d classes, %d sounds, mix %d"), Classes.Num(), Waves.Num(), Mix ? 1 : 0);
+	for (const TCHAR* K : STEP_KINDS)
+	{
+		TArray<TObjectPtr<USoundWave>>& Takes = Steps.FindOrAdd(K);
+		for (int32 I = 1; I <= STEP_TAKES; ++I)
+		{
+			const FString Name = FString::Printf(TEXT("S_Step_%s_%d"), K, I);
+			if (USoundWave* W = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Audio/Steps/%s.%s"), *Name, *Name))) { Takes.Add(W); StepWaves.Add(W); }
+		}
+	}
+	if (!Mix || Classes.Num() != static_cast<int32>(UE_ARRAY_COUNT(CATEGORIES)) || Waves.Num() != 2 || StepWaves.Num() != static_cast<int32>(UE_ARRAY_COUNT(STEP_KINDS)) * STEP_TAKES)
+		UE_LOG(LogWTCAudio, Warning, TEXT("the sounds are missing or incomplete (python unreal/run.py audio): %d classes, %d sounds, %d steps, mix %d"), Classes.Num(), Waves.Num(), StepWaves.Num(), Mix ? 1 : 0);
 	if (Mix) UGameplayStatics::PushSoundMixModifier(&InWorld, Mix);
 	Apply(UWTCSettings::Read());
 }
@@ -75,4 +87,35 @@ float UWTCAudio::GetPlayedVolume(const FString& Category) const
 	if (Category == TEXT("master")) return Master;
 	const float* V = Applied.Find(Category);
 	return V ? Master * *V : -1.f;
+}
+
+bool UWTCAudio::PlayStep(const FString& Kind, float Gain)
+{
+	const TArray<TObjectPtr<USoundWave>>* Takes = Steps.Find(Kind);
+	UWorld* W = GetWorld();
+	if (!Takes || Takes->Num() == 0 || !W) return false;
+	// the viewer's: the next take but one of the others, never the same twice running (one count for all the sounds, as the viewer's)
+	LastTake = (LastTake + 1 + FMath::RandRange(0, 2)) % STEP_TAKES;
+	USoundWave* Take = (*Takes)[LastTake % Takes->Num()];
+	UGameplayStatics::PlaySound2D(W, Take, Gain * FMath::FRandRange(0.85f, 1.15f), FMath::FRandRange(0.94f, 1.06f));
+	++StepCounts.FindOrAdd(Kind);
+	return true;
+}
+
+FString UWTCAudio::TakeStepCounts()
+{
+	FString S;
+	for (const TCHAR* K : STEP_KINDS)
+		if (const int32* N = StepCounts.Find(K); N && *N) S += FString::Printf(TEXT("%s%s %d"), S.IsEmpty() ? TEXT("") : TEXT(", "), K, *N);
+	StepCounts.Reset();
+	return S;
+}
+
+bool UWTCAudio::PlayStepTake(const FString& Kind, int32 Take, float Gain)
+{
+	const TArray<TObjectPtr<USoundWave>>* Takes = Steps.Find(Kind);
+	UWorld* W = GetWorld();
+	if (!Takes || !Takes->IsValidIndex(Take - 1) || !W) return false;
+	UGameplayStatics::PlaySound2D(W, (*Takes)[Take - 1], Gain, 1.f);
+	return true;
 }

@@ -4,7 +4,7 @@
 // page's first click or key press, so the hover ticks before that are silent.
 import { settings } from './settings';
 import type { Underfoot } from '../engine/player';
-import { UI_SOUNDS, metalStep } from './synth';   // v2.7.9: the sounds themselves (shared with the Unreal export)
+import { UI_SOUNDS, metalStep, roomIR, STEP_MIX } from './synth';   // v2.7.9: the sounds themselves (shared with the Unreal export)
 
 let ctx: AudioContext | null = null;
 let tick: AudioBuffer | null = null, click: AudioBuffer | null = null;
@@ -38,18 +38,17 @@ export const uiSound = {
 // ------------------------------------------------------------------------------------------------ the feet on metal (v2.6.9: the takes made in synth.ts)
 const takes: Partial<Record<Underfoot, AudioBuffer[]>> = {};
 let echo: ConvolverNode | null = null, lastTake = 0;
-function room(c: AudioContext): ConvolverNode {   // a concrete basement: 0.9 s, dull, starting 12 ms late
+function room(c: AudioContext): ConvolverNode {   // a concrete basement (synth.ts)
   if (echo) return echo;
-  const sr = c.sampleRate, n = Math.ceil(0.9 * sr), b = c.createBuffer(2, n, sr); let s = 99;
-  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0, e2 = 0; for (let i = Math.round(0.012 * sr); i < n; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; y += 0.35 * ((s / 2147483648 - 1) - y); d[i] = y * Math.exp(-i / sr / 0.16); e2 += d[i] * d[i]; } const g = 1 / Math.sqrt(e2); for (let i = 0; i < n; i++) d[i] *= g; }
+  const [L, R] = roomIR(c.sampleRate), b = c.createBuffer(2, L.length, c.sampleRate); b.getChannelData(0).set(L); b.getChannelData(1).set(R);
   echo = c.createConvolver(); echo.normalize = false; echo.buffer = b; echo.connect(c.destination); return echo;
 }
 export function footstep(kind: Underfoot, gain: number) {
   const c = ensure(); if (!c || c.state !== 'running') return;
-  const v = settings.vol.master * settings.vol.player * gain * 0.34; if (v <= 0) return;
-  const T = takes[kind] ??= [1, 2, 3, 4].map(k => { const f = metalStep(kind, c.sampleRate, k * 31 + kind.length), b = c.createBuffer(1, f.length, c.sampleRate); b.getChannelData(0).set(f); return b; });
+  const v = settings.vol.master * settings.vol.player * gain * STEP_MIX.level; if (v <= 0) return;
+  const T = takes[kind] ??= Array.from({ length: STEP_MIX.takes }, (_, i) => i + 1).map(k => { const f = metalStep(kind, c.sampleRate, STEP_MIX.seed(kind, k)), b = c.createBuffer(1, f.length, c.sampleRate); b.getChannelData(0).set(f); return b; });
   lastTake = (lastTake + 1 + Math.floor(Math.random() * 3)) % 4;   // never the same take twice running
   const src = c.createBufferSource(), g = c.createGain(), wet = c.createGain(); src.buffer = T[lastTake]; src.playbackRate.value = 0.94 + 0.12 * Math.random();
-  g.gain.value = v * (0.85 + 0.3 * Math.random()); wet.gain.value = 0.22;
+  g.gain.value = v * (0.85 + 0.3 * Math.random()); wet.gain.value = STEP_MIX.wet;
   src.connect(g); g.connect(c.destination); g.connect(wet).connect(room(c)); src.start();
 }
