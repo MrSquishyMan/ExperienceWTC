@@ -1,6 +1,7 @@
 """v2.7.4, the Unreal trial: one command for each step, from the repository's root.
 
-    python unreal/run.py export        the world model -> unreal/import/site.glb + site.json (tools/unreal/export.mjs, about 1 min)
+    python unreal/run.py export        the world model -> unreal/import/site.glb + site.json (tools/unreal/export.mjs, about 1 min); the
+                                       scans -> unreal/import/textures (PNG)
     python unreal/run.py build         Unreal imports them into /Game/Maps/Site (unreal/scripts/build_site.py, about 2 min; the editor
                                        opens and closes by itself)
     python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
@@ -41,6 +42,18 @@ def editor(args, env=None, wait=True):
 
 def export():
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'unreal', 'export.mjs')], check=True, cwd=ROOT)
+    textures()
+
+def textures():
+    """v2.7.5: the scans (assets/scans/*.webp) as PNG for Unreal's importer, unchanged (rows as stored: see build_site.py)."""
+    from PIL import Image
+    src, dst = os.path.join(ROOT, 'assets', 'scans'), os.path.join(IMPORT, 'textures'); os.makedirs(dst, exist_ok=True); n = 0
+    for f in sorted(os.listdir(src)):
+        if not f.endswith('.webp'): continue
+        out = os.path.join(dst, 'T_' + f[:-5] + '.png')
+        if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(os.path.join(src, f)): continue
+        Image.open(os.path.join(src, f)).save(out); n += 1
+    print(f'textures: {n} converted into {dst}')
 
 def build():
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})

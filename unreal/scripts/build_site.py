@@ -6,7 +6,8 @@
 editor when done.)
 
 Imports the meshes (Interchange glTF), turns Nanite on and complex collision for walking, reads how Unreal mapped glTF's axes from the
-three axis probes, then places the sun (2001-09-11 08:00 EDT, its illuminance in lux), the sky atmosphere, a real-time sky light, height
+three axis probes; v2.7.5: imports the scans (unreal/import/textures, from assets/scans) and gives each scanned material its scan (one
+material, M_Scan, an instance per material: the repeat's real size, relief, roughness range, specular, tint); then places the sun (2001-09-11 08:00 EDT, its illuminance in lux), the sky atmosphere, a real-time sky light, height
 fog and the player start at the viewer's spawn; saves the level.  Nothing is placed by hand: run it again after a new export.
 Writes its log to unreal/import/build_log.txt.
 """
@@ -22,7 +23,8 @@ def log(*a):
     unreal.log(s); LOG.write(s + '\n'); LOG.flush()
 
 info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))
-MAP, MESHES = '/Game/Maps/Site', '/Game/Site'
+MAP, MESHES, TEXTURES, MATERIALS = '/Game/Maps/Site', '/Game/Site', '/Game/Textures', '/Game/Materials'
+mel = unreal.MaterialEditingLibrary
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -41,7 +43,8 @@ def new_level():
         for a in eas.get_all_level_actors(): eas.destroy_actor(a); n += 1
         log('level', MAP, 'loaded', ok, '- actors removed', n)
     else: log('new level', MAP, les.new_level(MAP))
-    if eal.does_directory_exist(MESHES): log('old meshes deleted', eal.delete_directory(MESHES))
+    for d in (MESHES, MATERIALS, TEXTURES):
+        if eal.does_directory_exist(d): log('old', d, 'deleted', eal.delete_directory(d))
 step('new level', new_level)
 
 def import_glb():
@@ -78,14 +81,127 @@ def ue_dir(v):
     u = ue(v); n = math.sqrt(u.x * u.x + u.y * u.y + u.z * u.z) or 1.0
     return unreal.Vector(u.x / n, u.y / n, u.z / n)
 
+# ---------------------------------------------------------------- v2.7.5: the scans, and a material for each scanned material
+def import_textures():
+    folder = os.path.join(IMPORT, 'textures'); tasks = []
+    for f in sorted(os.listdir(folder)):
+        if not f.endswith('.png'): continue
+        t = unreal.AssetImportTask(); t.filename = os.path.join(folder, f); t.destination_path = TEXTURES
+        t.automated = True; t.replace_existing = True; t.save = False; tasks.append(t)
+    tools.import_asset_tasks(tasks)
+    T = {}
+    for t in tasks:
+        name = os.path.basename(t.filename)[2:-4]   # T_<scan>_<a|n|d>.png -> <scan>_<a|n|d>
+        tex = eal.load_asset(f'{TEXTURES}/T_{name}')
+        kind = name[-1]
+        if kind == 'n':   # OpenGL normals stored bottom-up: as Unreal reads them (top-down), the DirectX convention: no flip
+            tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP)
+            tex.set_editor_property('srgb', False); tex.set_editor_property('flip_green_channel', False)
+        elif kind == 'd':   # R ambient occlusion, G roughness: data, not colour
+            tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_MASKS); tex.set_editor_property('srgb', False)
+        else: tex.set_editor_property('srgb', True)
+        T[name] = tex
+    log('textures', len(T), sorted(T))
+    return T
+T = step('import the scans', import_textures)
+
+def scan_material():
+    m = tools.create_asset('M_Scan', MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
+    X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y)
+    def param(cls, name, value, x, y):
+        e = X(cls, x, y); e.set_editor_property('parameter_name', name); e.set_editor_property('default_value', value); return e
+    link = mel.connect_material_expressions
+    tc = X(unreal.MaterialExpressionTextureCoordinate, -2400, 0)
+    tile = param(unreal.MaterialExpressionScalarParameter, 'TileMetres', 1.0, -2400, 150)
+    uv = X(unreal.MaterialExpressionDivide, -2200, 0); link(tc, '', uv, 'A'); link(tile, '', uv, 'B')   # metres -> repeats
+    def custom(code, out_type, inputs, x, y):
+        e = X(unreal.MaterialExpressionCustom, x, y); e.set_editor_property('code', code); e.set_editor_property('output_type', out_type)
+        ins = []
+        for n, _ in inputs:
+            ci = unreal.CustomInput(); ci.set_editor_property('input_name', n); ins.append(ci)
+        e.set_editor_property('inputs', ins)
+        for n, (src, out) in inputs: link(src, out, e, n)
+        return e
+    # v2.7.5: a second layer of the same scan, turned 37 degrees and shifted, blended in soft patches a few metres across, so that a short
+    # repeat (1 - 2.5 m) never lines up into a grid (it did under the low sun)
+    uv2 = custom('float c = 0.7986, s = 0.6018; return float2(UV.x * c - UV.y * s, UV.x * s + UV.y * c) + float2(0.371, 0.613);',
+                 unreal.CustomMaterialOutputType.CMOT_FLOAT2, [('UV', (uv, ''))], -2000, 300)
+    def tex(name, sampler, default, at, x, y, mip=None):
+        e = X(unreal.MaterialExpressionTextureSampleParameter2D, x, y)
+        e.set_editor_property('parameter_name', name); e.set_editor_property('texture', default); e.set_editor_property('sampler_type', sampler)
+        if mip is not None: e.set_editor_property('mip_value_mode', unreal.TextureMipValueMode.TMVM_MIP_LEVEL); e.set_editor_property('const_mip_value', mip)
+        link(at, '', e, 'UVs'); return e
+    COL, NRM, MSK = (unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL, unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    a1, a2 = tex('Albedo', COL, T['concrete_a'], uv, -1600, -500), tex('Albedo', COL, T['concrete_a'], uv2, -1600, -300)
+    n1, n2 = tex('Normal', NRM, T['concrete_n'], uv, -1600, 0), tex('Normal', NRM, T['concrete_n'], uv2, -1600, 200)
+    d1, d2 = tex('AORough', MSK, T['concrete_d'], uv, -1600, 500), tex('AORough', MSK, T['concrete_d'], uv2, -1600, 700)
+    # the scan at 7.31 and 31.7 repeats, and its mean (smallest mip): the patches' mask, and a large-scale brightening and darkening
+    def scaled(k, x, y):
+        c = X(unreal.MaterialExpressionConstant, x - 400, y + 60); c.set_editor_property('r', k)
+        d = X(unreal.MaterialExpressionDivide, x - 200, y); link(uv, '', d, 'A'); link(c, '', d, 'B'); return d
+    b1 = tex('Albedo', COL, T['concrete_a'], scaled(7.31, -1600, -1000), -1600, -1000)
+    b2 = tex('Albedo', COL, T['concrete_a'], scaled(31.7, -1600, -1250), -1600, -1250)
+    mean = tex('Albedo', COL, T['concrete_a'], uv, -1600, -1500, mip=14)
+    var = param(unreal.MaterialExpressionScalarParameter, 'Variation', 1.0, -1300, -800)
+    mask = custom('float3 w = float3(0.2126, 0.7152, 0.0722); return saturate((dot(Big, w) / max(dot(Mean, w), 0.01) - 1.0) * 3.0 + 0.5) * Strength;',
+                  unreal.CustomMaterialOutputType.CMOT_FLOAT1, [('Big', (b2, 'RGB')), ('Mean', (mean, 'RGB')), ('Strength', (var, ''))], -1100, -900)
+    ms = param(unreal.MaterialExpressionScalarParameter, 'MacroStrength', 0.5, -1300, -1100)
+    macro = custom('float3 r = 0.5 * (B1 + B2) / max(Mean, 0.01); return lerp(float3(1, 1, 1), r, Strength);',
+                   unreal.CustomMaterialOutputType.CMOT_FLOAT3, [('B1', (b1, 'RGB')), ('B2', (b2, 'RGB')), ('Mean', (mean, 'RGB')), ('Strength', (ms, ''))], -1100, -1150)
+    def blend(p1, out1, p2, out2, x, y):
+        e = X(unreal.MaterialExpressionLinearInterpolate, x, y); link(p1, out1, e, 'A'); link(p2, out2, e, 'B'); link(mask, '', e, 'Alpha'); return e
+    alb, nrm, ard = blend(a1, 'RGB', a2, 'RGB', -900, -400), blend(n1, 'RGB', n2, 'RGB', -900, 100), blend(d1, 'RGB', d2, 'RGB', -900, 600)
+    tint = param(unreal.MaterialExpressionVectorParameter, 'Tint', unreal.LinearColor(1, 1, 1, 1), -900, -650)
+    bump = param(unreal.MaterialExpressionScalarParameter, 'Bump', 1.0, -900, 300)
+    base = custom('return Albedo * Tint.rgb * Macro;', unreal.CustomMaterialOutputType.CMOT_FLOAT3,
+                  [('Albedo', (alb, '')), ('Tint', (tint, '')), ('Macro', (macro, ''))], -600, -450)
+    # the normal map's relief: its x and y scaled by Bump (v2.7.2's `bump`)
+    nn = custom('return normalize(float3(N.xy * Bump, N.z));', unreal.CustomMaterialOutputType.CMOT_FLOAT3, [('N', (nrm, '')), ('Bump', (bump, ''))], -600, 100)
+    # roughness: the scan's own (G) remapped into [RoughLo, RoughHi]; ambient occlusion (R) for the indirect light
+    lo = param(unreal.MaterialExpressionScalarParameter, 'RoughLo', 0.0, -900, 800); hi = param(unreal.MaterialExpressionScalarParameter, 'RoughHi', 1.0, -900, 900)
+    rough = custom('return lerp(Lo, Hi, D.g);', unreal.CustomMaterialOutputType.CMOT_FLOAT1, [('D', (ard, '')), ('Lo', (lo, '')), ('Hi', (hi, ''))], -600, 600)
+    ao = custom('return D.r;', unreal.CustomMaterialOutputType.CMOT_FLOAT1, [('D', (ard, ''))], -600, 750)
+    spec = param(unreal.MaterialExpressionScalarParameter, 'Specular', 0.5, -600, 900)
+    P = unreal.MaterialProperty
+    mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(nn, '', P.MP_NORMAL)
+    mel.connect_material_property(rough, '', P.MP_ROUGHNESS); mel.connect_material_property(ao, '', P.MP_AMBIENT_OCCLUSION)
+    mel.connect_material_property(spec, '', P.MP_SPECULAR)
+    mel.recompile_material(m)
+    n = mel.get_num_material_expressions(m) if hasattr(mel, 'get_num_material_expressions') else '?'
+    log('M_Scan built:', n, 'expressions')
+    mis = {}
+    for name, d in info['materials'].items():
+        sc = d.get('scanned')
+        if not sc: continue
+        mi = tools.create_asset(f'MI_{name}', MATERIALS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        mel.set_material_instance_parent(mi, m)
+        for k, suffix in (('Albedo', 'a'), ('Normal', 'n'), ('AORough', 'd')):
+            mel.set_material_instance_texture_parameter_value(mi, k, T[f"{sc['scan']}_{suffix}"])
+        lo_hi = sc.get('rough') or [0.0, 1.0]
+        for k, v in (('TileMetres', sc['tile']), ('Bump', sc.get('bump', 1.0)), ('RoughLo', lo_hi[0]), ('RoughHi', lo_hi[1]), ('Specular', 0.5 * sc.get('spec', 1.0))):
+            mel.set_material_instance_scalar_parameter_value(mi, k, float(v))
+        t = sc.get('tint') or [1, 1, 1]
+        mel.set_material_instance_vector_parameter_value(mi, 'Tint', unreal.LinearColor(t[0], t[1], t[2], 1))
+        mis[name] = mi
+    log('material instances', len(mis), sorted(mis))
+    return mis
+MIS = step('the scanned materials', scan_material)
+
 # ---------------------------------------------------------------- Nanite, collision, actors
 sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 def setup_meshes():
-    n = nan = tris = 0; t = time.time()
+    n = nan = tris = nmat = 0; t = time.time()
     with unreal.ScopedSlowTask(len(meshes), 'Nanite and collision') as task:
         for name, m in sorted(meshes.items()):
             task.enter_progress_frame(1)
             if 'axisprobe' in name.lower(): continue
+            # v2.7.5: texture coordinates are metres from the world's origin (to ~400 m): kept at full precision; tangents for the normal maps
+            bs = sms.get_lod_build_settings(m, 0)
+            bs.set_editor_property('use_full_precision_u_vs', True); bs.set_editor_property('recompute_normals', False)
+            bs.set_editor_property('recompute_tangents', True); bs.set_editor_property('use_mikk_t_space', True)
+            sms.set_lod_build_settings(m, 0, bs)
+            mat = name.split('__')[1]
+            if mat in MIS: m.set_material(0, MIS[mat]); nmat += 1
             ns = sms.get_nanite_settings(m)
             if not ns.get_editor_property('enabled'):
                 ns.set_editor_property('enabled', True); sms.set_nanite_settings(m, ns, True)
@@ -94,7 +210,7 @@ def setup_meshes():
             a = eas.spawn_actor_from_object(m, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
             if a is None: raise RuntimeError('no editor world to place actors in (run in the editor, not as a commandlet)')
             a.set_actor_label(name); a.set_folder_path('Site/' + name.split('__')[0]); n += 1
-    log('actors placed', n, f'- Nanite on {nan} meshes, {tris / 1e6:.2f} M Nanite triangles ({time.time() - t:.0f} s)')
+    log('actors placed', n, f'- Nanite on {nan} meshes, {tris / 1e6:.2f} M Nanite triangles; {nmat} meshes given a scanned material ({time.time() - t:.0f} s)')
 step('Nanite, collision, actors', setup_meshes)
 
 # ---------------------------------------------------------------- sun, sky, fog, exposure, player start

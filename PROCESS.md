@@ -68,7 +68,7 @@ changed or corrected, what was decided with the user, what is handed on, the ope
 
 ### 3a. Where the work happens (the user, 2026-12-19, v2.7.3)
 
-1. **At the desktop:** a local Claude Code session on the user's computer (the repository, the graphics card and, from the Unreal trial on, Unreal Engine are there).  What v2.7 does.
+1. **At the desktop:** a local Claude Code session on the user's computer (the repository, the graphics card and Unreal Engine, **the engine since v2.7.5** (the user, 2026-12-19), are there).  What v2.7 does.
 2. **Away, the desktop on:** the same local session, driven from a phone or laptop through Remote Control (Settings → Code → "Connect new sessions to Remote Control"; the computer
    set not to sleep when plugged in).  Claude sends pictures of the work into the chat.  To check something live, the user opens the **browser build** (`release/WTC1.html` from
    GitHub): the plain-colour viewer, kept up to date every round: Explore with the discipline layers, audio and controls, no graphics; for checking geometry.
@@ -80,6 +80,8 @@ changed or corrected, what was decided with the user, what is handed on, the ope
 - **Versions stay in order:** each new conversation, wherever it runs, takes the next major version (the cloud's v2.8, then the desktop's v2.9 …); a conversation is not continued after
   another has worked in between.
 - **Nothing hand-made in Unreal goes into git:** the Unreal project is generated from the world model and scripts, so git holds only text and every place can work on it.
+  Gameplay (walking, doors, ladders, menus) goes into Unreal as C++, which is text too (Blueprints are binary and hand-made); a cloud conversation can write it but not
+  compile it, so it is compiled and checked at the desktop.
 
 **Version 2.0's first round, v2.0.1, is preparation:** the process (this file) and the project's infrastructure: the renderer, the traced light engine, the builders and the world the site sits in. **v2.0.2 is the first true release** (B6 / B5).
 

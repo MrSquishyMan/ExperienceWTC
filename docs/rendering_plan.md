@@ -110,3 +110,10 @@ use, 3.6 GB on the GPU.  Against this standard: the sun, sky and shadows are phy
 the scans not applied), the fixtures, the surroundings at the horizon (Unreal's planet shows as a blue "sea" past the site), and the steel's shaded sides read dark (to be checked
 against photographs, with the exposure).  If the user takes Unreal, steps 3 - 8 continue there: materials from the scans (world-aligned, their measured albedo), fixtures as
 RectLights in lumens, then the presets and memory with a packaged build, each measured before and after.
+
+## v2.7.5 (2026-12-19): Unreal is the engine; the scans
+The user chose Unreal ("Move to Unreal").  The scans are on every scanned material with their real repeat sizes, measured albedo, relief and roughness (v2.7.2's values),
+at no measurable cost (GPU +0.1 ms; 178 - 199 fps; memory unchanged).  Two faults the light showed at once: a 1.3 m repeat reads as a grid under a low sun (now: a turned
+second layer blended in patches, and large-scale variation), and the terrain's 0.145 ft steps every 10 ft each cast a shadow line (now: the surface on the continuous
+grade in the export).  Next by this plan: the materials still flat (paint, mill scale, enamel, plywood, checker plate, doors) from v2.7.2's generators or scans; the
+exposure and the steel's shaded sides against photographs; fixtures as RectLights when the site has them; presets and memory with a packaged build.

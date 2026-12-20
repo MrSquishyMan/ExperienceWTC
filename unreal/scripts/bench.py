@@ -100,6 +100,11 @@ def tick(dt):
     st = state; st['frames'] += 1
     if st['i'] >= len(plan): return
     kind, name, dur = plan[st['i']]
+    if kind == 'warm' and not st.get('warm_flushed'):   # v2.7.5: new materials' shaders compile first, so the warm-up is spent settling
+        t = time.time(); st['warm_flushed'] = True
+        try: unreal.AutomationLibrary.finish_loading_before_screenshot()
+        except Exception as e: log('finish loading', e)
+        log(f'shaders and streaming before the warm-up ({time.time() - t:.1f} s)')
     if kind != 'warm' and not st['csv']:
         # what is still compiling or streaming finishes before anything is measured (a first run compiles thousands of shaders)
         t = time.time()
@@ -134,12 +139,15 @@ def finish():
         files = sorted(glob.glob(os.path.join(unreal.Paths.project_saved_dir(), 'Profiling', 'CSV', '*.csv')), key=os.path.getmtime)
         if files:
             with open(files[-1], newline='', encoding='utf-8', errors='replace') as f:
-                rows = [r for r in csv.DictReader(f)]
+                def num(v):
+                    try: float(v); return True
+                    except (TypeError, ValueError): return False
+                rows = [r for r in csv.DictReader(f) if num(r.get('FrameTime'))]   # (the file ends with its header again and metadata)
             cols = [c for c in (rows[0].keys() if rows else []) if c in ('FrameTime', 'GameThreadTime', 'RenderThreadTime', 'RHIThreadTime', 'GPUTime')]
             log('csv', os.path.basename(files[-1]), len(rows), 'rows; columns', cols)
             # each phase's rows by time: the profile's frames summed (its rows need not be one per tick of this script)
-            cum, t = [], 0.0
-            for x in rows:
+            cum, t = [0.0], 0.0   # (the first row's frame began before the profile did: its time is not counted)
+            for x in rows[1:]:
                 try: t += float(x.get('FrameTime') or 0) / 1000
                 except ValueError: pass
                 cum.append(t)

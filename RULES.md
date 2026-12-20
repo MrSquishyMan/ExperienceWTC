@@ -367,7 +367,7 @@ Tags:
 105. **Light-engine changes are proven in the site, then on the user's GPU** (v2.2.12): the lab on SwiftShader shows only that the
     kernels agree. Render the site's views at the same sweep counts before and after (the first sweep as well as a settled one),
     show them, and ask the user for the benchmark (B) before calling a change to how light fills in an improvement.  (v2.7.3: the browser build has no light engine; the same
-    standard holds for the lighting in the Unreal trial: the same site views before and after, at the same moments, and the benchmark before calling it better.)
+    standard holds for the lighting in Unreal, the engine since v2.7.5: the same site views before and after, at the same moments, and the benchmark before calling it better.)
 106. **Encasing never moves or lengthens the steel** (v2.2.15, the user): a casing runs 2" (its cover) past its steel's end and no
     further; where that end lands on another beam's casing strip it stops flush with that strip's far face. A shallower casing meeting
     a deeper one whose soffit is higher runs on under it to that soffit; a casing another beam ends at is widened on that side by the

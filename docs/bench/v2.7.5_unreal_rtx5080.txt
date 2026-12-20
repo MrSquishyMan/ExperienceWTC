@@ -1,0 +1,26 @@
+Unreal UE_5.9 · game · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm 60 s · field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    183.5   5.3   6.9   7.9    9.3 |                 5.44   1.95   5.43   3.02   3.29
+-> pit edge, looking at the towers         moving   191.1   5.1   6.7   7.6   11.1 |                 5.23   2.01   5.21   2.85   3.25
+pit edge, looking at the towers            still    192.4   5.1   6.5   7.6    9.1 |                 5.20   1.92   5.19   2.84   3.01
+-> El 350 spandrels, outside               moving   177.7   5.4   7.4   8.8   14.7 |                 5.63   2.05   5.62   3.15   3.25
+El 350 spandrels, outside                  still    192.1   5.1   6.6   7.6    8.3 |                 5.20   1.93   5.20   2.92   3.25
+-> Floor 9 band, inside                    moving   186.6   5.3   6.7   7.3    8.2 |                 5.36   2.02   5.35   2.98   3.18
+Floor 9 band, inside                       still    187.5   5.2   6.9   7.9    8.9 |                 5.33   1.96   5.32   2.90   3.00
+-> pit floor among the columns             moving   191.2   5.1   6.6   7.8    9.0 |                 5.23   2.00   5.22   2.97   3.02
+pit floor among the columns                still    196.2   5.0   6.5   7.7   10.1 |                 5.10   1.82   5.09   2.83   3.09
+-> corner chamfer, outside                 moving   193.7   5.1   6.1   7.0    8.1 |                 5.17   1.92   5.15   2.85   3.18
+corner chamfer, outside                    still    198.9   4.9   6.2   7.2    7.8 |                 5.03   1.75   5.02   2.68   3.08
+-> aerial, both towers                     moving   197.2   5.0   6.2   7.3    8.2 |                 5.07   1.86   5.06   2.81   3.27
+pit edge, the sun turning 60 deg in 6 s    sweep    193.9   5.1   6.4   7.4    9.5 |                 5.16   1.83   5.15   2.81   3.13
+
+v2.7.5: the scans on every scanned material (442 of 496 meshes; unreal/scripts/build_site.py M_Scan: albedo, normal, AO + roughness, each
+read twice (the second layer turned 37 deg, blended in soft patches) plus three reads for the large-scale variation), texture coordinates
+at full precision, the terrain's surface on the continuous grade, the ground beyond the site to 60 km (ASSUMED).  Before (v2.7.4, flat
+colours, docs/bench/v2.7.4_unreal_rtx5080.txt): 183 - 199 fps, GPU 2.8 - 3.2 ms; four runs 166 - 207 fps.  After: 178 - 199 fps, p99 7.0 -
+8.8 ms, GPU 3.0 - 3.3 ms (about 0.1 ms more).  Two earlier runs this round, the material without its second layer: 167 - 224 fps.
+
+Memory, the game open at the spawn for 75 s (the editor's build run with -game, content not cooked): 3.9 GB working set, 7.6 GB committed,
+3.6 GB dedicated GPU memory (v2.7.4: 4.1 / 7.7 / 3.6 GB): the textures stream, and cost next to nothing here.
+Remade with: python unreal/run.py all

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.4 (2026-12-19; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 the engine measures itself, v2.7.2 the light fills in and settles, v2.7.3 the browser build becomes the plain-colour viewer, the engine goes to an Unreal trial, v2.7.4 the trial: the site in Unreal 5.9, real-time light at 183 – 199 fps)  ·  **Next:** the user decides on Unreal (§7 item 0); if yes, v2.7.5 on (textures, fixtures, walking); **B1 structure** (El 294) after v2.7
+**Last version:** v2.7.5 (2026-12-19; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 the engine measures itself, v2.7.2 the light fills in and settles, v2.7.3 the browser build becomes the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"): the scans, the ground to the horizon)  ·  **Next:** v2.7.6: walking in C++ once the user has Visual Studio (`unreal/README.md`), else a packaged build and the presets first; **B1 structure** (El 294) after v2.7
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -32,7 +32,7 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 - **Language:** TypeScript, strict (`npm run check`).
 - **The browser build is the plain-colour viewer (v2.7.3, the user):** three.js r187 `WebGPURenderer`, falling back to WebGL2 by itself; every solid in a flat colour by what it is,
   its edges drawn; the layers switch in place; walk, ladders, sounds.  No light, textures or shadows: the lit renderer (traced light engine, materials, sun shadows, TAA, exposure) is at
-  the tag `v2.7.2`; the look moves to the **Unreal trial** (§7 item 0).  `assets/scans` (the Poly Haven scans) stay as source assets.
+  the tag `v2.7.2`; the look is **Unreal's** (the engine since v2.7.5, §7 item 0).  `assets/scans` (the Poly Haven scans) stay as source assets.
 - **Build:** esbuild → **one self-contained HTML file** (`npm run build` → `dist/wtc_v<version>.html` and `release/WTC1.html`, 14.1 MB with the cover; the site's hidden faces are worked
   out at build time, `tools/bake_cull.ts`, about a minute when the world changed).
 - **QA:** `python3 qa/run.py` (Playwright + headless Chrome; WebGPU in software via SwiftShader). Claude's machine has no graphics card:
@@ -55,7 +55,7 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
   - The same rules hold: one commit a round, pushed to `main`; the source drawings' folders are only read.  Pull before starting, and never work in both places at once.
 - **Not chosen in 2026-11, and why:** Unreal/Unity (desktop editors Claude can't drive); Godot and Rust/Bevy (lose the link, headless self-checks and fast iteration, for no visible gain).
   **Reopened 2026-12-19 (v2.7):** working on the user's own computer, and the user's goal of a modern engine's real-time light at 120 fps, put Unreal on trial (§7 item 0).
-- **The Unreal trial (v2.7.4):** Unreal Engine **5.9** (the user installed it, `C:\Users\<user>\Epic Games\UE_5.9`, registered as "5.9" under `HKCU\SOFTWARE\Epic Games\Unreal Engine\Builds`;
+- **Unreal Engine, the engine (the trial v2.7.4; the user's choice 2026-12-19, "Move to Unreal"):** Unreal Engine **5.9** (the user installed it, `C:\Users\<user>\Epic Games\UE_5.9`, registered as "5.9" under `HKCU\SOFTWARE\Epic Games\Unreal Engine\Builds`;
   no Visual Studio: none needed so far, everything is Python).  `unreal/README.md` is the whole of it; in short, from the repository's root:
   `python unreal/run.py all` (= `export`: the world model -> `unreal/import/site.glb` + `site.json`, ~1 min; `build`: the editor imports it and saves `/Game/Maps/Site`, ~2 min;
   `bench`: the six stops in the game window at 1600 x 900, ~2 min); `open` (the editor), `play` (the game window).  Only text is committed (`unreal/WTC1/WTC1.uproject`, `Config/`, the
@@ -89,7 +89,7 @@ src/ui/                menu.ts (main / pause menus, options: layers, audio, cont
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
 tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal)
-unreal/                v2.7.4, the Unreal trial (unreal/README.md): run.py (export / build / bench / open / play), WTC1/ (the project: .uproject and
+unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (export / build / bench / open / play), WTC1/ (the project: .uproject and
                        Config/ only), scripts/ (build_site.py, bench.py, sheet.py, startup/init_unreal.py); import/ and the project's generated
                        folders not committed
 legacy/                the old project, text only (read-only reference)
@@ -99,7 +99,7 @@ legacy/                the old project, text only (read-only reference)
 The browser build has no light engine: every solid is drawn in a flat colour by what it is (`src/render/dev_view.ts`), for checking the structure.
 The traced engine (v2.0.1 – v2.7.2: lightmap atlas, GPU / CPU kernels, the settle) is at the tag `v2.7.2`; its notes and v2.7's measurements of it are in
 `docs/history/light_engine_v2.0-v2.7.2.md`.  The world model still holds what lighting needs (emitters in lumens on circuits, the sun and sky for 2001-09-11 08:00, glass):
-the Unreal trial (§7 item 0) reads it from there.
+Unreal (§7 item 0) reads it from there (`tools/unreal/export.ts`).
 
 ---
 
@@ -139,7 +139,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Area | New build | Legacy had |
 |---|---|---|
 | Process (`PROCESS.md`) | set v2.0.1 | — |
-| Foundation (renderer, light engine, builders, world, QA) | **built v2.0.1** — see §3; v2.7.3: the browser build is the plain-colour viewer, the lit renderer at the tag `v2.7.2`, the engine on trial in Unreal | WebGL r128, light by layers |
+| Foundation (renderer, light engine, builders, world, QA) | **built v2.0.1** — see §3; v2.7.3: the browser build is the plain-colour viewer, the lit renderer at the tag `v2.7.2`; the engine is Unreal 5.9 (v2.7.4 trial, v2.7.5 on) | WebGL r128, light by layers |
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | removed v2.7.3 (at the tag `v2.7.2`) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
@@ -161,7 +161,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    shaders, Satisfactory, Ark), light and shadows that update in real time like real life (waiting ~45 s for the traced light to fill in was "just so disconnecting"), culling and
    occlusion where needed, high-poly geometry and smooth textures, **120 fps as the baseline**, and hardware and memory kept to what each quality preset needs.  Agreed with the user:
    photographs stay the yardstick for how it looks, the games for how it responds and runs; 120 fps is the target on their RTX 5080 at High, the lower presets 60 on the MacBook.
-   **The engine moves to Unreal Engine 5 (5.7), on a trial first.**  WebGPU was not yet the limit (v2.7.1 – v2.7.2: the GPU idled 90% of each frame; the cost was our lightmap and
+   **The engine moved to Unreal Engine 5 (5.9), after a trial (v2.7.4); the user chose it on 2026-12-19 ("Move to Unreal").**  WebGPU was not yet the limit (v2.7.1 – v2.7.2: the GPU idled 90% of each frame; the cost was our lightmap and
    three.js's per-draw overhead), but the rest of v2.7's plan was building Unreal's own systems by hand (Lumen, Nanite, virtual shadow maps, MegaLights, streaming).  Unity was weighed
    (lighter, text assets, a browser build) and set aside: its real-time GI (6.7 LTS) was ten days old, HDRP no longer gets features, nothing like Nanite.
    - **v2.7.3 (done):** the browser build is the plain-colour viewer (the user's plan for working away from the desktop: `PROCESS.md` §3a); the full lit build is at the tag `v2.7.2`.
@@ -175,8 +175,18 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      the v2.7.3 viewer 1.2 GB / 0.27 GB).  Before / after pictures of the six stops (viewer, v2.7.2 traced after 400 s, Unreal) sent to the user, not committed (`unreal/scripts/sheet.py`
      remakes them).  Seen, not yet fixed: beyond the site Unreal's planet shows as a blue "sea" at the horizon (nothing around the site is modelled); the steel's shaded sides read dark;
      the fixtures: the site has none built yet (the export carries them when it has).
-   - Then (if Unreal): the scans as world-aligned textures; the fixtures as RectLights in lumens (MegaLights); the player (walking, stairs, ladders, doors, from `src/engine/player.ts`),
-     the menus and layers; the surroundings at the horizon; a packaged build, its memory and presets, 120 fps checked at every stop.  B1 after v2.7.
+   - **The user chose Unreal (2026-12-19, "Move to Unreal").**
+   - **v2.7.5 (done): the scans, the ground to the horizon.**  Texture coordinates exported (metres along each face's own axes: a member's texture runs along it, a slab's blocks line
+     up), full precision in Unreal; `M_Scan` and an instance per scanned material (11 of 20; 442 of 496 meshes; v2.7.2's repeat sizes, relief, roughness ranges, specular, tints); each scan
+     read twice, the second layer turned 37° and blended in soft patches, plus large-scale variation, because a 1.3 m repeat read as a grid under the low sun.  The terrain's surface laid on
+     the continuous grade in the export (its 10 ft cells step 0.145 ft, and each step's shadow drew a line every 3 m; the world model keeps its cells).  The ground beyond the site out to
+     60 km (ASSUMED plain ground: the blue "sea" is gone).  Measured (`docs/bench/v2.7.5_unreal_rtx5080.txt`): 178 – 199 fps, p99 7.0 – 8.8 ms, GPU 3.0 – 3.3 ms (+0.1 ms); memory unchanged
+     (3.9 GB in use, 3.6 GB GPU).  Left: a faint cross-hatch on the soil at grazing light; the 9 materials without scans stay flat (v2.7.2's generated textures are at its tag).
+   - **Gameplay needs C++** (walking, doors, ladders, menus, layers): text in git like the rest; Blueprints are binary and hand-made.  It needs Visual Studio on the desktop: VS 2026
+     (18.0+) with the MSVC 14.50 LTSC toolset added by hand (14.51, VS 2026 18.10's default, is banned by Unreal 5.9 for a miscompile), or VS 2022 17.14 (MSVC 14.44.35211+); workloads
+     Game development with C++, Desktop development with C++, .NET desktop; Windows 11 SDK 10.0.26100 (`unreal/README.md`).  **Asked of the user in v2.7.5.**
+   - Next: v2.7.6 walking in C++ (from `src/engine/player.ts`: the body, stairs, ladders, doors), then the menus and layers; without Visual Studio yet, a packaged build (possible
+     with no C++ of our own), its memory and the presets first; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
@@ -254,8 +264,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ### Standing items
 
 4. **The light, toward "instant"** (the user, v2.2.11: no baking): v2.7.2 settled the traced light (settle measured, batches by GPU time); v2.7.3 took it out of the
-   browser build.  v2.7.4: in Unreal the light is real time (Lumen, no baking), the sun moving every frame at 187 fps (§7 item 0).
-5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.7.4.
+   browser build.  v2.7.4: in Unreal the light is real time (Lumen, no baking), the sun moving every frame at 187 fps (§7 item 0); v2.7.5: Unreal is the engine.  Browser QA 15 / 15 on v2.7.5.
+5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.7.5.
 
 ---
 
@@ -264,6 +274,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.5 (2026-12-19): Unreal is the engine; the scans, the ground to the horizon** (the user: "Move to Unreal").  `tools/unreal/export.ts`: texture coordinates (32-byte
+  vertices), the scan table (`SCANS`, from v2.7.2's mat_defs), the terrain's surface on the continuous grade (1,242 solids), the ground ring to 60 km.  `unreal/run.py export` converts
+  the scans to PNG.  `build_site.py`: the scans imported (normals as stored: OpenGL bottom-up rows = Unreal's convention), `M_Scan` (33 nodes, custom HLSL for the turned layer, the
+  patches' mask, the variation, the relief) and its instances, full-precision UVs and MikkTSpace tangents.  `bench.py`: shaders compiled before the warm-up; the profile's first row
+  and its trailing header skipped (a 22 s compile had shifted the phases' matching).  The engine decision in PROCESS §3a (gameplay in C++), RULES 105, CLAUDE.md, this file, the
+  memory.  Found on the way: the soil's 1.3 m repeat and the terrain's 10 ft steps drew grids under the low sun (fixed as above; a faint cross-hatch remains).
+  Checks: browser QA 15 / 15 (viewer unchanged but the version); Unreal: build clean (no material errors), the benchmark (`docs/bench/v2.7.5_unreal_rtx5080.txt`), memory sampled.
 - **v2.7.4 (2026-12-19): the Unreal trial** (the user: "Unreal is installed").  Unreal 5.9.  `tools/unreal/export.ts` (the world model -> `site.glb`, metres, glTF axes, by layer,
   material and 96 ft block like the viewer, plus three axis probes; `site.json`: materials, fixtures, sun, spawn, stops); `unreal/WTC1` (the project as text: DX12 SM6, Lumen with hardware
   ray tracing, Nanite, virtual shadow maps, MegaLights, no static lighting, TSR); `unreal/scripts/build_site.py` (import, Nanite, complex collision, the axes read from the probes, sun / sky /
