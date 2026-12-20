@@ -1,0 +1,20 @@
+v2.7.8: the Graphics presets and Lumen's surface cache atlas, RTX 5080, game window 1600 x 900 (Unreal 5.9, the editor's build in -game)
+Each run: the benchmark (unreal/scripts/bench.py): six stops held 4 s and moved 3 s between, the sun turned 60 deg in 6 s; frame rate over
+all of it; GPU time from Unreal's CSV profiler; at each stop and at the walk's spawn (B6, among the columns), Lumen's atlas in use and the
+resolution levels it dropped for want of room (r.LumenScene.DumpStats), and the game's dedicated GPU memory (Windows' counter).
+A preset sets its own resolution (Low 50%, Medium 71%, High 87%, Epic 100%); Epic's runs are at 100% as every benchmark since v2.7.4.
+Config/DefaultScalability.ini: Low keeps Lumen (as Medium) and the shadows (hard-edged), which Unreal's Low turns off.
+
+run                                            fps    p99 ms     GPU ms      GPU MB  spawn: atlas  dropped  stops: atlas
+Low (atlas 2048, half density)            254-290   4.7-6.0  1.28-1.50   2131-2136          56.7%        0  17.1-55.3%
+Medium (atlas 2048, half density)         249-283   4.8-6.3  1.52-1.75   2421-2490          56.7%        0  17.1-55.3%
+High, Unreal's atlas 3584                 228-249   5.3-6.4  2.03-2.41   2777-2911          99.8%      225   9.2-34.1%
+High, 3584 at 80% density (tried)         230-251   5.2-6.0  2.03-2.39   2783-2847          99.2%      111   7.5-26.1%
+High, 4096 at 80% density (v2.7.8)        231-252   5.3-6.0  2.03-2.39   2972-3010          92.7%        0   5.8-20.0%
+Epic, Unreal's atlas 4096 (before)        222-248   5.2-6.9  2.79-3.39   3632-3674          99.0%       26   7.1-26.2%
+Epic, atlas 5120 (v2.7.8)                 223-250   5.2-6.6  2.82-3.42   3877-3942          66.8%        0   4.6-16.8%
+Epic, atlas 6144 (tried)                  222-247   5.4-6.8  2.91-3.56   4232-4305          46.4%        0   3.2-11.6%
+
+The frame at 1600 x 900 is held by the CPU (the render thread, about 4 ms, the editor's build): the presets change the GPU's time and
+memory more than the frame rate here.  The spawn's view wants 16.7 M texels at Epic and High's density; Low and Medium, at half the
+density, 2.3 M.

@@ -10,8 +10,11 @@ is measured.)
 
 WTC_WARM (s, default 60): held at the spawn first while shaders finish compiling and Lumen settles.  Writes unreal/import/bench_<mode>.json,
 bench_log.txt and shots/<mode>/<stop>.png.
+v2.7.8: WTC_CVARS: console commands (';' between them) given before the warm-up (a preset: 'scalability 2'; Lumen's atlas:
+'r.LumenScene.SurfaceCache.AtlasSize 6144').  In the picture pass (not timed) each stop also has Lumen's surface cache read
+(r.LumenScene.DumpStats: the atlas in use, the resolution levels dropped for want of room) and the game's GPU memory (Windows' counter).
 """
-import csv, glob, json, math, os, shutil, time
+import csv, glob, json, math, os, re, shutil, subprocess, time
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,8 +64,16 @@ else:
 SUN = suns[0] if suns else None; SUN_ROT = SUN.get_actor_rotation() if SUN else None
 def turn_sun(deg):   # the sun turned about the vertical by deg (its height kept): the real-time light's test
     if SUN: SUN.set_actor_rotation(unreal.Rotator(roll=SUN_ROT.roll, pitch=SUN_ROT.pitch, yaw=SUN_ROT.yaw + deg), False)
-for c in ('t.MaxFPS 0', 'r.VSync 0', 'r.ScreenPercentage 100'): con(c)
-log(f'{MODE}; horizontal field of view {HFOV:.1f} deg')
+PRESET = 'scalability' in os.environ.get('WTC_CVARS', '')
+for c in ('t.MaxFPS 0', 'r.VSync 0') + (() if PRESET else ('r.ScreenPercentage 100',)): con(c)   # (a preset sets its own resolution)
+for c in [c.strip() for c in os.environ.get('WTC_CVARS', '').split(';') if c.strip()]: con(c); log('console:', c)
+cv = lambda n: unreal.SystemLibrary.get_console_variable_int_value(n)
+GROUPS = {g: cv('sg.' + g + 'Quality') for g in ('Resolution', 'ViewDistance', 'AntiAliasing', 'Shadow', 'GlobalIllumination', 'Reflection', 'PostProcess', 'Texture', 'Effects', 'Shading')}
+ATLAS = cv('r.LumenScene.SurfaceCache.AtlasSize')
+log(f'{MODE}; horizontal field of view {HFOV:.1f} deg; scalability', GROUPS, '; Lumen atlas', ATLAS)
+LOGFILE = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_log_dir()), 'WTC1.log')
+LOG_AT = os.path.getsize(LOGFILE) if os.path.exists(LOGFILE) else 0
+PID = os.getpid(); MEM = []   # (stop, typeperf's process, its file)
 
 def lerp(a, b, t): return [a[i] + (b[i] - a[i]) * t for i in range(3)]
 # measured first (no pictures: taking one stalls a frame), then a second pass for the pictures
@@ -119,6 +130,16 @@ def tick(dt):
         con('csvprofile start'); st['csv'] = True; st['csv_t0'] = st['phase_t0'] = time.time(); log('csv profile started')
     st['t'] += dt
     if kind in ('still', 'moving', 'sweep') and st['t'] > 0.25: st['dts'].append(dt)   # (the first quarter second of a phase: the move's first frames)
+    if ((kind == 'shot' and st['t'] >= SHOT_AT - 0.5) or (kind == 'warm' and st['t'] >= dur - 1.5)) and not st.get('read'):
+        # v2.7.8: Lumen's atlas and the GPU's memory at the stop (and at the spawn, on B6, where the walk starts)
+        stop = 'spawn (B6, the walk\'s start)' if kind == 'warm' else name.split(',')[0]; unreal.log(f'WTC_LUMEN {stop}'); con('r.LumenScene.DumpStats 1')
+        out = os.path.join(IMPORT, f"gpumem_{max(0, st['i'] - N_MEASURED + 1)}.csv")
+        try: MEM.append((stop, subprocess.Popen(['typeperf', f'\\GPU Process Memory(pid_{PID}_*)\\Dedicated Usage', '-sc', '1', '-o', out, '-y'],
+                                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000), out))
+        except Exception as e: log('gpu memory', e)
+        st['read'] = True
+    if kind == 'warm' and GAME and not st['shot'] and st['t'] >= dur - 0.5:   # v2.7.8: the spawn too (B6 among the columns: where the walk starts)
+        fn = os.path.join(SHOTS, '0_spawn_B6.png'); log('picture', os.path.basename(fn), picture(fn)); st['shot'] = True
     if kind == 'shot' and not st['shot'] and st['t'] >= SHOT_AT:
         fn = os.path.join(SHOTS, f"{st['i'] - N_MEASURED + 1}_{name.split(',')[0].replace(' ', '_')}.png")
         log('picture', os.path.basename(fn), picture(fn)); st['shot'] = True
@@ -130,7 +151,7 @@ def tick(dt):
             d = st['dts']; st['rows'].append({'stop': name, 'phase': kind, 'frames': len(d), 't0': st['phase_t0'] - st['csv_t0'] + 0.25, 't1': now - st['csv_t0'],
                 'fps': len(d) / max(1e-6, sum(d)), 'p50': 1000 * pct(d, 0.5), 'p95': 1000 * pct(d, 0.95), 'p99': 1000 * pct(d, 0.99), 'max': 1000 * max(d) if d else float('nan')})
             r = st['rows'][-1]; log(f"{kind:6s} {name:40s} {r['fps']:6.1f} fps  p50 {r['p50']:.1f} ms  p95 {r['p95']:.1f} ms")
-        st['i'] += 1; st['t'] = 0.0; st['dts'] = []; st['shot'] = False; st['phase_t0'] = now
+        st['i'] += 1; st['t'] = 0.0; st['dts'] = []; st['shot'] = False; st['read'] = False; st['phase_t0'] = now
         if st['i'] == N_MEASURED: con('csvprofile stop'); log('csv profile stopped' + ('; pictures' if GAME else ''))
         if st['i'] >= len(plan): finish(); return
     place(st['i'], st['t'])
@@ -162,13 +183,36 @@ def finish():
                     v = [float(x[c]) for x in seg if x.get(c) not in (None, '')]
                     r[c] = sum(v) / len(v) if v else None
         if asked: collect()
-        json.dump({'mode': MODE, 'rows': state['rows'], 'warm_s': WARM, 'hfov': HFOV, 'axis_map': M, 'csv': files[-1] if files else None},
+        lumen = lumen_and_memory()
+        json.dump({'mode': MODE, 'rows': state['rows'], 'warm_s': WARM, 'hfov': HFOV, 'axis_map': M, 'csv': files[-1] if files else None,
+                   'scalability': GROUPS, 'atlas': ATLAS, 'cvars': os.environ.get('WTC_CVARS', ''), 'lumen': lumen},
                   open(os.path.join(IMPORT, f'bench_{MODE}.json'), 'w'), indent=1)
         log('done')
         if os.environ.get('WTC_QUIT') == '1':
             if GAME: con('quit')
             else: unreal.SystemLibrary.quit_editor()
     h2 = [unreal.register_slate_post_tick_callback(later)]
+
+def lumen_and_memory():
+    """v2.7.8: each stop's Lumen surface cache (from the log: r.LumenScene.DumpStats) and the game's dedicated GPU memory (typeperf)"""
+    out = {}
+    try:
+        with open(LOGFILE, encoding='utf-8', errors='replace') as f: f.seek(LOG_AT); text = f.read()
+        for part in text.split('WTC_LUMEN ')[1:]:
+            stop = part.split('\n', 1)[0].strip()
+            m = re.search(r'Physical texels: ([\d.]+)M, usage: ([\d.]+)%', part); d = re.search(r'Dropped res levels: (\d+)', part)
+            v = re.search(r'Virtual texels: ([\d.]+)M', part)
+            out[stop] = {'physical_mtexels': float(m.group(1)) if m else None, 'usage_pct': float(m.group(2)) if m else None,
+                         'virtual_mtexels': float(v.group(1)) if v else None, 'dropped_res_levels': int(d.group(1)) if d else None}
+    except Exception as e: log('lumen stats', e)
+    for stop, proc, fn in MEM:
+        try:
+            proc.wait(timeout=10)
+            rows = list(csv.reader(open(fn, encoding='utf-8', errors='replace')))
+            out.setdefault(stop, {})['gpu_dedicated_mb'] = round(sum(float(x) for x in rows[-1][1:] if x.strip()) / 2**20, 1); os.remove(fn)
+        except Exception as e: log('gpu memory', stop, e)
+    for k, v in out.items(): log('lumen', k, v)
+    return out
 
 log('plan', len(plan), 'phases; warm', WARM, 's')
 handle = unreal.register_slate_post_tick_callback(tick)

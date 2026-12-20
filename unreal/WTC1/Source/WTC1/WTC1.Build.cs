@@ -9,5 +9,7 @@ public class WTC1 : ModuleRules
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore" });
 		// v2.7.7: the menus (Slate, in C++) and the project's version (EngineSettings)
 		PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore", "EngineSettings" });
+		// v2.7.8: the GPU's frame time for the info overlay
+		PrivateDependencyModuleNames.Add("RHI");
 	}
 }

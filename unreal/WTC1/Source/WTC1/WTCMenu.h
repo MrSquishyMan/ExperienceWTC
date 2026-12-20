@@ -1,7 +1,10 @@
 // v2.7.7: the main menu and the pause menu, from the browser viewer's (src/ui/menu.ts, v2.0.22 on): the title over a column of buttons on
 // the left (Explore, Experience, Options, Exit; paused: Resume, Options, Main menu), a panel beside them, a shade that darkens the left of the
 // view (the whole view when paused), the version and the credits at the bottom.  Slate in C++ (text in git): no widget assets.
-// The settings themselves (Options) come over in v2.7.8 / v2.7.9; the panel shows the keys meanwhile.
+// v2.7.8: Options has its tabs, as the viewer's: Graphics (a preset, the resolution and Unreal's quality groups) and Controls (the
+// frame-rate limit, the window, field of view, view bobbing, the info overlay, walking speed, the mouse, the keys), each row a choice of
+// buttons or a slider, kept between sessions (WTCSettings); Layers and Audio come in v2.7.9.  The info overlay is drawn here too: top
+// left over the walk.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -25,6 +28,9 @@ public:
 	void SetMode(EMode InMode) { Mode = InMode; Panel = EPanel::None; }
 	EMode GetMode() const { return Mode; }
 	void OpenPanel(EPanel InPanel) { Panel = InPanel; }
+	/** Options' tab: 0 Graphics, 1 Controls */
+	void SetOptionsTab(int32 Tab) { OptionsTab = FMath::Clamp(Tab, 0, 1); }
+	int32 GetOptionsTab() const { return OptionsTab; }
 	void ClosePanel() { Panel = EPanel::None; }
 	EPanel GetPanel() const { return Panel; }
 
@@ -37,9 +43,24 @@ private:
 	FString Version;
 	EMode Mode = EMode::Off;
 	EPanel Panel = EPanel::None;
+	int32 OptionsTab = 0;
+
+	struct FChoice { float Value; FText Label; bool bState = false; };   // bState: shown when it holds, not chosen (a preset's "Custom")
 
 	TSharedRef<SWidget> NavButton(const FText& Label, TFunction<void()> OnClick, bool bInMain, bool bInPause, bool bDim = false);
 	TSharedRef<SWidget> PanelPage(const FText& Title, TArray<TSharedRef<SWidget>> Body);
 	TSharedRef<SWidget> Para(const FText& Text, bool bNote = false);
 	TSharedRef<SWidget> BackButton();
+	TSharedRef<SWidget> FootButton(const FText& Label, TFunction<void()> OnClick);
+
+	// Options
+	TSharedRef<SWidget> OptionsPage();
+	TSharedRef<SWidget> GraphicsRows();
+	TSharedRef<SWidget> ControlsRows();
+	TSharedRef<SWidget> TabButton(const FText& Label, int32 Index);
+	TSharedRef<SWidget> Row(const FText& Label, TSharedRef<SWidget> Control, const FText& Note = FText::GetEmpty());
+	TSharedRef<SWidget> Seg(const FString& Option, const TArray<FChoice>& Choices);
+	TSharedRef<SWidget> Levels(const FString& Option);   // Low, Medium, High, Epic
+	TSharedRef<SWidget> Range(const FString& Option, float Min, float Max, float Step, TFunction<FString(float)> Fmt);
+	float Get(const FString& Option) const;
 };

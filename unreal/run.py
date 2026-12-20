@@ -8,6 +8,7 @@
                                        opens and closes by itself)
     python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
                                        unreal/import/shots/game, numbers in unreal/import/bench_game.txt   [--editor] [--warm S]
+                                       [--cvars "scalability 2; r.LumenScene.SurfaceCache.AtlasSize 6144"]
     python unreal/run.py menu          the menu test in the game window (unreal/scripts/menu.py, v2.7.7): the menus' states by the
                                        buttons' own calls, the live panorama measured; unreal/import/menu_log.txt and menu.json
     python unreal/run.py walk          the walk test in the game window (unreal/scripts/walk.py): the walking body driven by a script,
@@ -15,16 +16,42 @@
     python unreal/run.py all           compile, export, build, bench
     python unreal/run.py open          the editor, on the site (to look around: right mouse + WASD in the viewport; Alt+P plays)
     python unreal/run.py play          the game window on the main menu: Explore walks as in the viewer (WASD, mouse, Shift runs, Space
-                                       jumps, Ctrl or C crouches, G flies; Tab frees the mouse; Esc pauses)
+                                       jumps, Ctrl or C crouches, G flies; Tab frees the mouse; Esc pauses); Options are kept between
+                                       sessions (v2.7.8: unreal/WTC1/Saved/Config/WindowsEditor/GameUserSettings.ini)
+
+The scripted runs (menu, walk, bench) start from the default settings, as a new player's first run: the player's settings file is set aside
+while they run and put back after (v2.7.8).
 
 Unreal is found from UE_ROOT, else the registry (HKCU\\SOFTWARE\\Epic Games\\Unreal Engine\\Builds, the version the .uproject names).
 Nothing Unreal writes is committed (.gitignore): the project is rebuilt from the world model with these steps.
 """
-import json, os, subprocess, sys, time
+import contextlib, json, os, subprocess, sys, time
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 PROJ = os.path.join(ROOT, 'unreal', 'WTC1', 'WTC1.uproject')
 IMPORT = os.path.join(ROOT, 'unreal', 'import')
+# v2.7.8: the player's settings (Options), as the game window run from the editor's build keeps them
+SETTINGS = os.path.join(ROOT, 'unreal', 'WTC1', 'Saved', 'Config', 'WindowsEditor', 'GameUserSettings.ini')
+KEPT, NONE = SETTINGS + '.player', SETTINGS + '.none'
+
+def put_back_settings():
+    """the player's settings file back in its place (also after a scripted run that was stopped before it could do it)"""
+    if os.path.exists(KEPT):
+        if os.path.exists(SETTINGS): os.remove(SETTINGS)
+        os.replace(KEPT, SETTINGS)
+    elif os.path.exists(NONE):
+        if os.path.exists(SETTINGS): os.remove(SETTINGS)
+        os.remove(NONE)
+
+@contextlib.contextmanager
+def defaults():
+    """v2.7.8: a scripted run (the tests, the benchmark) starts from the defaults, as a new player's first run, and what it changes is not
+    the player's: their settings file is set aside and put back after"""
+    put_back_settings()
+    if os.path.exists(SETTINGS): os.replace(SETTINGS, KEPT)
+    else: os.makedirs(os.path.dirname(SETTINGS), exist_ok=True); open(NONE, 'w').close()
+    try: yield
+    finally: put_back_settings()
 
 def engine():
     if os.environ.get('UE_ROOT'): return os.environ['UE_ROOT']
@@ -80,21 +107,26 @@ def build():
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})
     print(open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read())
 
+GAME = ['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash']
+
 def menu():
-    """v2.7.7: the menu test (scripts/menu.py): the main menu over the live panorama, the panels, Explore, pause, Tab, Exit"""
+    """v2.7.7: the menu test (scripts/menu.py): the main menu over the live panorama, the panels, Explore, pause, Tab, Exit.
+    v2.7.8: the Options too, and a second start of the game that finds what the first one chose (kept between sessions)"""
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'menu.py'}
-    editor(['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash'], env)
+    with defaults():
+        editor(GAME, dict(env, WTC_PART='1'))
+        editor(GAME, dict(env, WTC_PART='2'))
     print(open(os.path.join(IMPORT, 'menu_log.txt'), encoding='utf-8').read())
 
 def walk():
     """v2.7.6: the walk test (scripts/walk.py): the walking body driven by a script, measured against the viewer's numbers"""
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'walk.py', 'WTC_QUIT': '1'}
-    editor(['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash'], env)
+    with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'walk_log.txt'), encoding='utf-8').read())
 
-def bench(mode='game', warm=60):
-    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'bench.py', 'WTC_QUIT': '1', 'WTC_WARM': str(warm)}
-    editor(['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash'] if mode == 'game' else ['-nosplash'], env)
+def bench(mode='game', warm=60, cvars=''):
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'bench.py', 'WTC_QUIT': '1', 'WTC_WARM': str(warm), 'WTC_CVARS': cvars}
+    with defaults(): editor(GAME if mode == 'game' else ['-nosplash'], env)
     d = json.load(open(os.path.join(IMPORT, f'bench_{mode}.json'), encoding='utf-8'))
     f = lambda v: f'{v:6.2f}' if isinstance(v, (int, float)) and v == v else '     -'
     lines = [f"Unreal {os.path.basename(engine())} · {mode} · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm {d['warm_s']:.0f} s · " +
@@ -103,19 +135,29 @@ def bench(mode='game', warm=60):
     for r in d['rows']:
         lines.append(f"{r['stop'][:42]:42s} {r['phase']:7s} {r['fps']:6.1f} {r['p50']:5.1f} {r['p95']:5.1f} {r['p99']:5.1f} {r['max']:6.1f} |               "
                      f"{f(r.get('FrameTime'))} {f(r.get('GameThreadTime'))} {f(r.get('RenderThreadTime'))} {f(r.get('RHIThreadTime'))} {f(r.get('GPUTime'))}")
+    # v2.7.8: the preset and Lumen's surface cache at each stop (the picture pass), the game's dedicated GPU memory there
+    if d.get('scalability'):
+        lines += ['', 'scalability ' + ' '.join(f'{k} {v}' for k, v in d['scalability'].items()) + f" · Lumen atlas {d.get('atlas')}" +
+                  (f" · console: {d['cvars']}" if d.get('cvars') else ''), '',
+                  f"{'stop':42s} {'atlas used':>10s} {'Mtexels':>8s} {'virtual':>8s} {'dropped':>8s} {'GPU MB':>8s}"]
+        for k, v in (d.get('lumen') or {}).items():
+            g = lambda n, fmt: (fmt.format(v[n]) if v.get(n) is not None else '-')
+            lines.append(f"{k[:42]:42s} {g('usage_pct', '{:.1f}%'):>10s} {g('physical_mtexels', '{:.2f}'):>8s} {g('virtual_mtexels', '{:.2f}'):>8s} "
+                         f"{g('dropped_res_levels', '{}'):>8s} {g('gpu_dedicated_mb', '{:.0f}'):>8s}")
     txt = '\n'.join(lines) + '\n'; open(os.path.join(IMPORT, f'bench_{mode}.txt'), 'w', encoding='utf-8').write(txt); print(txt)
 
 if __name__ == '__main__':
     a = sys.argv[1:] or ['help']
     warm = float(a[a.index('--warm') + 1]) if '--warm' in a else 60
+    cvars = a[a.index('--cvars') + 1] if '--cvars' in a else ''   # v2.7.8: console settings for the benchmark (';' between them)
     mode = 'editor' if '--editor' in a else 'game'
     if a[0] == 'compile': compile_code()
     elif a[0] == 'export': export()
     elif a[0] == 'build': build()
-    elif a[0] == 'bench': bench(mode, warm)
+    elif a[0] == 'bench': bench(mode, warm, cvars)
     elif a[0] == 'all': compile_code(); export(); build(); bench(mode, warm)
     elif a[0] == 'open': editor([], wait=False)
-    elif a[0] == 'play': editor(['-game', '-windowed', '-ResX=1600', '-ResY=900'], wait=False)
+    elif a[0] == 'play': put_back_settings(); editor(['-game'], wait=False)   # v2.7.8: the window as the player's settings keep it
     elif a[0] == 'walk': walk()
     elif a[0] == 'menu': menu()
     else: print(__doc__)

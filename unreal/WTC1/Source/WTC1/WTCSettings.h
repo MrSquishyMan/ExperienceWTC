@@ -1,0 +1,82 @@
+// v2.7.8: the player's settings, kept between sessions.  Unreal's own user settings carry the window, the frame-rate limit, vertical sync
+// and the scalability groups (the Graphics tab); the viewer's (src/ui/settings.ts) are added to them: field of view, view bobbing, the info
+// overlay, walking speed, mouse sensitivity, invert look (the Controls tab).  All of it is one file, Saved/Config/<platform>/
+// GameUserSettings.ini, written at each change.  The Options panel and the scripts change them by name (SetOption): the same calls, so the
+// menu test runs the panel's own code.  The project's defaults: Config/DefaultGameUserSettings.ini and SetToDefaults below.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameUserSettings.h"
+#include "WTCSettings.generated.h"
+
+UCLASS(config = GameUserSettings, configdonotcheckdefaults)
+class WTC1_API UWTCSettings : public UGameUserSettings
+{
+	GENERATED_BODY()
+
+public:
+	UWTCSettings(const FObjectInitializer& ObjectInitializer);
+
+	/** the engine's user settings (Config/DefaultEngine.ini: GameUserSettingsClassName), or null before the engine has them */
+	static UWTCSettings* Get();
+	/** the settings to read: the engine's, else the defaults */
+	static const UWTCSettings& Read();
+
+	/** an option by name, applied at once and (bSave) written to the file; false for a name it does not know.
+	 *  Controls: "fps" (30, 60, 120; 0 none; -1 the display's own rate, vertical sync), "display" (0 windowed, 1 fullscreen), "fov" (45 .. 95,
+	 *  degrees vertical), "bob" (0 .. 1), "info" (0, 1), "walk" (2.3 .. 8.8 ft/s), "sensitivity" (0.2 .. 3), "invert" (0, 1).
+	 *  Graphics: "preset" (0 Low .. 3 Epic; -1 when the groups differ: custom), "resolution" (25 .. 100 %), and the groups, each 0 .. 3:
+	 *  "gi", "reflections", "shadows", "textures", "distance", "aa", "effects", "post" */
+	bool SetOption(const FString& Name, float Value, bool bSave = true);
+	float GetOption(const FString& Name) const;
+	/** the panel's Defaults: everything but the window back to the project's defaults, applied and written */
+	void ResetOptions();
+	/** written to the file (after a slider's drag) */
+	void Save() { SaveSettings(); }
+	/** the first run with these settings: the defaults are applied once the game has started (the controller's BeginPlay) */
+	void OnGameStarted();
+
+	/** the cameras' horizontal field of view at 16:9 for a vertical one (Config: AspectRatio_MaintainYFOV keeps the vertical on any shape) */
+	static float HorizontalFov(float VerticalDeg);
+	/** a preset's resolution: Unreal's (BaseScalability.ini PerfIndexValues_ResolutionQuality: a quarter, half, three quarters, all the pixels) */
+	static float PresetResolution(int32 Level);
+
+	virtual void SetToDefaults() override;
+	virtual void LoadSettings(bool bForceReload = false) override;
+	virtual void SaveSettings() override;
+
+	// ------------------------------------------------------------------ the viewer's (src/ui/settings.ts DEFAULTS)
+	/** degrees, vertical (62) */
+	UPROPERTY(config)
+	float FieldOfView;
+
+	/** the walk's bob, 0 (off) .. 1 (0.5) */
+	UPROPERTY(config)
+	float ViewBob;
+
+	/** the info overlay, top left (shown) */
+	UPROPERTY(config)
+	bool bShowInfo;
+
+	/** ft/s walking, 2.3 .. 8.8 (5.3); running stays 11 */
+	UPROPERTY(config)
+	float WalkSpeed;
+
+	/** 1 = 0.0022 rad a mouse count, 0.2 .. 3 */
+	UPROPERTY(config)
+	float MouseSensitivity;
+
+	UPROPERTY(config)
+	bool bInvertLook;
+
+	/** 0: no file written by these settings yet (none, or one Unreal wrote before v2.7.8): the project's defaults are set on loading; 1 once written */
+	UPROPERTY(config)
+	int32 WTCVersion;
+
+private:
+	bool bFirstRun = false;
+	void SetViewerDefaults();
+	void Clamp();
+	int32* Group(const FString& Name);
+	const int32* Group(const FString& Name) const { return const_cast<UWTCSettings*>(this)->Group(Name); }
+};

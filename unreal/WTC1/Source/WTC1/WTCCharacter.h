@@ -3,6 +3,7 @@
 // lower than standing height), running, jumping; G flies (god mode: free flight, no collisions).  Its numbers are the viewer's, in feet,
 // turned into Unreal's centimetres here.  Keys and the mouse are read each frame, as the viewer does: no input assets.
 // v2.7.7: the keys and the mouse only while walking (not on the menus; the mouse not while freed by Tab); Esc is the pause menu's.
+// v2.7.8: walking speed, mouse sensitivity, invert look, view bobbing and the field of view are the player's settings (WTCSettings).
 // Not yet here (next rounds): ladders and steep stairs, doors (E), the layers, footsteps.
 #pragma once
 
@@ -51,22 +52,15 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetLook(FRotator Look);
 
-	/** walking speed, ft/s (the viewer's Controls setting: 2.3 .. 8.8, default 5.3) */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
-	float WalkFtPerS = 5.3f;
+	/** the settings that act at once (the field of view), when one changes; the others are read each frame */
+	void ApplySettings();
 
-	/** mouse sensitivity (the viewer's: 1 = 0.0022 rad a count) and invert look */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
-	float Sensitivity = 1.f;
-
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
-	bool bInvertY = false;
-
-	/** view bobbing, 0 .. 1 (the viewer's setting, default 50%) */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
-	float ViewBob = 0.5f;
+	/** the eyes' field of view now, degrees horizontal at 16:9 (for the scripts) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float GetEyesFov() const;
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	/** crouched, the body is narrower too (the viewer's 0.75 ft against 0.9 ft): through gaps it could not pass standing */
 	virtual void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;

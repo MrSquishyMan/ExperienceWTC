@@ -1,0 +1,345 @@
+{
+ "checks": [
+  {
+   "part": 1,
+   "check": "the game opens on the main menu",
+   "ok": true,
+   "got": "menu"
+  },
+  {
+   "part": 1,
+   "check": "behind it, the circling camera",
+   "ok": true,
+   "got": "CameraActor"
+  },
+  {
+   "part": 1,
+   "check": "the mouse is shown on the menu",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "part": 1,
+   "check": "a first run: the default settings (Epic at 100%, 60 fps, 62 deg ...)",
+   "ok": true,
+   "got": "all as expected"
+  },
+  {
+   "part": 1,
+   "check": "Epic in the renderer: Lumen on, at 100%, the frame-rate limit 60",
+   "ok": true,
+   "got": "{'sg.GlobalIlluminationQuality': 3, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 100.0, 'r.LumenScene.SurfaceCache.AtlasSize': 5120, 't.MaxFPS': 60.0}"
+  },
+  {
+   "part": 1,
+   "check": "the camera turns about once in five minutes (0.021 rad/s)",
+   "ok": true,
+   "got": "0.0210 rad/s"
+  },
+  {
+   "part": 1,
+   "check": "560 ft out, 150 ft up",
+   "ok": true,
+   "got": "560.0 ft, 150.0 ft"
+  },
+  {
+   "part": 1,
+   "check": "Frame rate limit 60: 60 fps",
+   "ok": true,
+   "got": "60.0"
+  },
+  {
+   "part": 1,
+   "check": "Frame rate limit 120: 120 fps",
+   "ok": true,
+   "got": "120.0"
+  },
+  {
+   "part": 1,
+   "check": "the experience panel opens",
+   "ok": true,
+   "got": "menu/experience"
+  },
+  {
+   "part": 1,
+   "check": "the options/graphics panel opens",
+   "ok": true,
+   "got": "menu/options/graphics"
+  },
+  {
+   "part": 1,
+   "check": "the options/controls panel opens",
+   "ok": true,
+   "got": "menu/options/controls"
+  },
+  {
+   "part": 1,
+   "check": "the credits panel opens",
+   "ok": true,
+   "got": "menu/credits"
+  },
+  {
+   "part": 1,
+   "check": "Back closes it",
+   "ok": true,
+   "got": "menu"
+  },
+  {
+   "part": 1,
+   "check": "preset Low: the groups at 0, 50%, Lumen and the shadows kept",
+   "ok": true,
+   "got": "{'sg.GlobalIlluminationQuality': 0, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 2, 'r.ScreenPercentage': 50.0, 'r.LumenScene.SurfaceCache.AtlasSize': 2048, 't.MaxFPS': 0.0}"
+  },
+  {
+   "part": 1,
+   "check": "preset Medium: the groups at 1, 71%, Lumen and the shadows kept",
+   "ok": true,
+   "got": "{'sg.GlobalIlluminationQuality': 1, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 3, 'r.ScreenPercentage': 71.0, 'r.LumenScene.SurfaceCache.AtlasSize': 2048, 't.MaxFPS': 0.0}"
+  },
+  {
+   "part": 1,
+   "check": "preset High: the groups at 2, 87%, Lumen and the shadows kept",
+   "ok": true,
+   "got": "{'sg.GlobalIlluminationQuality': 2, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 87.0, 'r.LumenScene.SurfaceCache.AtlasSize': 4096, 't.MaxFPS': 0.0}"
+  },
+  {
+   "part": 1,
+   "check": "preset Epic: the groups at 3, 100%, Lumen and the shadows kept",
+   "ok": true,
+   "got": "{'sg.GlobalIlluminationQuality': 3, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 100.0, 'r.LumenScene.SurfaceCache.AtlasSize': 5120, 't.MaxFPS': 0.0}"
+  },
+  {
+   "part": 1,
+   "check": "one group changed: the preset reads Custom",
+   "ok": true,
+   "got": "-1.0"
+  },
+  {
+   "part": 1,
+   "check": "Epic chosen again: every group back",
+   "ok": true,
+   "got": "preset 3.0, shadows 3.0"
+  },
+  {
+   "part": 1,
+   "check": "Explore: into the walk",
+   "ok": true,
+   "got": "play"
+  },
+  {
+   "part": 1,
+   "check": "the view is the body's eyes",
+   "ok": true,
+   "got": "WTCCharacter"
+  },
+  {
+   "part": 1,
+   "check": "the mouse is held (no cursor)",
+   "ok": true,
+   "got": "False"
+  },
+  {
+   "part": 1,
+   "check": "the walk starts at the spawn",
+   "ok": true,
+   "got": "0.0 cm from the player start"
+  },
+  {
+   "part": 1,
+   "check": "Field of view 75 deg: the eyes at 75 vertical",
+   "ok": true,
+   "got": "107.51 deg horizontal (75 vertical: 107.51)"
+  },
+  {
+   "part": 1,
+   "check": "Walking speed 7.0 ft/s: the body walks at 7.0",
+   "ok": true,
+   "got": "7.00 ft/s"
+  },
+  {
+   "part": 1,
+   "check": "the info overlay: version, frame rate, elevation",
+   "ok": true,
+   "got": "1 WTC \u00b7 v2.7.8 \u00b7 SITE \u00b7 Unreal Engine 5.9 | render  Epic \u00b7 1600x900 at 100% \u00b7 252 fps (no limit) \u00b7 frame 4.0 ms \u00b7 GPU 3.2 ms | at      x -85.0  z 88.0  El 242'-0\"  (B6 (Sub-Level 5) level)"
+  },
+  {
+   "part": 1,
+   "check": "Esc: the pause menu",
+   "ok": true,
+   "got": "pause"
+  },
+  {
+   "part": 1,
+   "check": "the walk is frozen (the game paused)",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "part": 1,
+   "check": "the mouse is shown",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "part": 1,
+   "check": "on the pause menu, the field of view changes at once",
+   "ok": true,
+   "got": "102.45"
+  },
+  {
+   "part": 1,
+   "check": "Resume: back into the walk",
+   "ok": true,
+   "got": "play, paused False"
+  },
+  {
+   "part": 1,
+   "check": "Tab: the mouse freed, still walking",
+   "ok": true,
+   "got": "play/free, cursor True"
+  },
+  {
+   "part": 1,
+   "check": "Tab again: the mouse taken back",
+   "ok": true,
+   "got": "play, cursor False"
+  },
+  {
+   "part": 1,
+   "check": "Main menu (from the pause menu): back to the menu, the game running",
+   "ok": true,
+   "got": "menu, paused False"
+  },
+  {
+   "part": 1,
+   "check": "behind it, the circling camera again",
+   "ok": true,
+   "got": "CameraActor"
+  },
+  {
+   "part": 1,
+   "check": "part 1 leaves its choices (High, 120 fps, 75 deg, 7.0 ft/s, inverted ...)",
+   "ok": true,
+   "got": "all as expected"
+  },
+  {
+   "part": 1,
+   "check": "every picture taken",
+   "ok": true,
+   "got": "7 of 7"
+  },
+  {
+   "part": 2,
+   "check": "a second start: the main menu",
+   "ok": true,
+   "got": "menu"
+  },
+  {
+   "part": 2,
+   "check": "the choices of the first start are kept",
+   "ok": true,
+   "got": "all as expected"
+  },
+  {
+   "part": 2,
+   "check": "High in the renderer at the start: the groups at 2, 87%, the limit 120",
+   "ok": true,
+   "got": "{'sg.GlobalIlluminationQuality': 2, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 87.0, 'r.LumenScene.SurfaceCache.AtlasSize': 4096, 't.MaxFPS': 120.0}"
+  },
+  {
+   "part": 2,
+   "check": "the eyes at the kept 75 deg",
+   "ok": true,
+   "got": "107.51"
+  },
+  {
+   "part": 2,
+   "check": "the body at the kept 7.0 ft/s",
+   "ok": true,
+   "got": "7.00"
+  },
+  {
+   "part": 2,
+   "check": "Defaults: every setting back to its default",
+   "ok": true,
+   "got": "all as expected"
+  },
+  {
+   "part": 2,
+   "check": "Epic in the renderer again, the limit 60",
+   "ok": true,
+   "got": "{'sg.GlobalIlluminationQuality': 3, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 100.0, 'r.LumenScene.SurfaceCache.AtlasSize': 5120, 't.MaxFPS': 60.0}"
+  }
+ ],
+ "renderer_epic": {
+  "sg.GlobalIlluminationQuality": 3,
+  "r.Lumen.DiffuseIndirect.Allow": 1,
+  "r.ShadowQuality": 5,
+  "r.ScreenPercentage": 100.0,
+  "r.LumenScene.SurfaceCache.AtlasSize": 5120,
+  "t.MaxFPS": 0.0
+ },
+ "orbit_rad_per_s": 0.021002817972369893,
+ "frames_fps60": {
+  "n": 210,
+  "fps": 60.0,
+  "p50": 16.67,
+  "p99": 16.99,
+  "max": 17.06
+ },
+ "frames_fps120": {
+  "n": 421,
+  "fps": 120.0,
+  "p50": 8.33,
+  "p99": 8.68,
+  "max": 8.74
+ },
+ "renderer_low": {
+  "sg.GlobalIlluminationQuality": 0,
+  "r.Lumen.DiffuseIndirect.Allow": 1,
+  "r.ShadowQuality": 2,
+  "r.ScreenPercentage": 50.0,
+  "r.LumenScene.SurfaceCache.AtlasSize": 2048,
+  "t.MaxFPS": 0.0
+ },
+ "renderer_medium": {
+  "sg.GlobalIlluminationQuality": 1,
+  "r.Lumen.DiffuseIndirect.Allow": 1,
+  "r.ShadowQuality": 3,
+  "r.ScreenPercentage": 71.0,
+  "r.LumenScene.SurfaceCache.AtlasSize": 2048,
+  "t.MaxFPS": 0.0
+ },
+ "renderer_high": {
+  "sg.GlobalIlluminationQuality": 2,
+  "r.Lumen.DiffuseIndirect.Allow": 1,
+  "r.ShadowQuality": 5,
+  "r.ScreenPercentage": 87.0,
+  "r.LumenScene.SurfaceCache.AtlasSize": 4096,
+  "t.MaxFPS": 120.0
+ },
+ "info_text": "1 WTC \u00b7 v2.7.8 \u00b7 SITE \u00b7 Unreal Engine 5.9\nrender  Epic \u00b7 1600x900 at 100% \u00b7 252 fps (no limit) \u00b7 frame 4.0 ms \u00b7 GPU 3.2 ms\nat      x -85.0  z 88.0  El 242'-0\"  (B6 (Sub-Level 5) level)",
+ "frames_measure": {
+  "n": 3681,
+  "fps": 253.8,
+  "p50": 3.89,
+  "p99": 5.37,
+  "max": 6.26
+ },
+ "frames_walk": {
+  "n": 1118,
+  "fps": 248.3,
+  "p50": 3.97,
+  "p99": 5.52,
+  "max": 6.58
+ },
+ "all_ok": true,
+ "renderer_high_kept": {
+  "sg.GlobalIlluminationQuality": 2,
+  "r.Lumen.DiffuseIndirect.Allow": 1,
+  "r.ShadowQuality": 5,
+  "r.ScreenPercentage": 87.0,
+  "r.LumenScene.SurfaceCache.AtlasSize": 4096,
+  "t.MaxFPS": 120.0
+ }
+}

@@ -2,6 +2,7 @@
 // walk, the pause menu over the frozen walk; Tab frees the mouse without pausing (v2.0.23).  Behind the main menu the camera circles the
 // site, live (v2.0.22's panorama: once in about five minutes, 560 ft out and 150 ft up, looking in between the towers; the browser had to
 // make it a still in v2.0.25, Unreal's real-time light draws it as it turns).
+// v2.7.8: the Options (WTCSettings, kept between sessions) set by name, the panel's buttons and the scripts alike; the info overlay's text.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -39,17 +40,39 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetMouseFree(bool bFree);
 
-	/** a menu panel: "experience", "options", "credits", or "" to close it (the buttons do this; the scripts too) */
+	/** a menu panel: "experience", "options" (or "options/graphics", "options/controls": at that tab), "credits", or "" to close it
+	 *  (the buttons do this; the scripts too) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void OpenMenuPanel(const FString& Which);
 
-	/** "menu", "play" or "pause", then "/free" while the mouse is freed and "/<panel>" while one is open (for the scripts) */
+	/** "menu", "play" or "pause", then "/free" while the mouse is freed and "/<panel>" while one is open ("/options/<tab>") (for the scripts) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetMenuState() const;
 
 	/** the menu's Exit: the game closes */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void ExitGame();
+
+	/** an option (WTCSettings::SetOption: its names and values), applied at once and written to the settings file: what the Options panel's
+	 *  buttons do; false for a name it does not know */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool SetOption(const FString& Name, float Value);
+
+	/** an option's value (-2 for a name it does not know) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float GetOption(const FString& Name) const;
+
+	/** the Options panel's Defaults */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void ResetOptions();
+
+	/** the info overlay's lines (version, frame rate, position and elevation), shown top left in the walk when Info overlay is on */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString GetInfoText() const { return InfoText; }
+
+	/** the menu's sliders: applied while dragged, written to the file when let go */
+	void SetOptionLive(const FString& Name, float Value, bool bSave);
+	bool IsInfoShown() const;
 
 	bool IsWalking() const { return State == EState::Play; }
 	bool IsMouseFree() const { return bMouseFree; }
@@ -65,6 +88,12 @@ private:
 	bool bMouseFree = false;
 	double ResumedAt = -1.0;
 	float Orbit = 0.f;
+	/** the info overlay: its text, rebuilt five times a second, and the frame times it shows (averaged over that fifth of a second) */
+	FString InfoText;
+	double InfoAt = 0.0, InfoSum = 0.0;
+	int32 InfoFrames = 0;
+	void UpdateInfo(float DeltaTime);
+	void ApplyToBody();
 
 	UPROPERTY()
 	TObjectPtr<ACameraActor> OrbitCam;

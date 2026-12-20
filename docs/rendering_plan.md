@@ -117,3 +117,12 @@ at no measurable cost (GPU +0.1 ms; 178 - 199 fps; memory unchanged).  Two fault
 second layer blended in patches, and large-scale variation), and the terrain's 0.145 ft steps every 10 ft each cast a shadow line (now: the surface on the continuous
 grade in the export).  Next by this plan: the materials still flat (paint, mill scale, enamel, plywood, checker plate, doors) from v2.7.2's generators or scans; the
 exposure and the steel's shaded sides against photographs; fixtures as RectLights when the site has them; presets and memory with a packaged build.
+
+## v2.7.8 (2026-12-20): the presets, and Lumen's surface cache measured
+The Graphics settings are Unreal's quality groups, with the standard's §9 applied where Unreal's own Low breaks it: Low turned off the bounced light (the sky's light at 80%
+everywhere instead, so the basements lit as if open) and every shadow; here Low keeps both (`unreal/WTC1/Config/DefaultScalability.ini`), and the presets' pictures at the
+benchmark's stops show the same place at each level.  Lumen's surface cache (the store of lit surfaces it traces against) was measured at every stop and at the walk's spawn:
+the spawn on B6 among the columns wants 16.7 M texels, more than Epic's 4096 atlas holds (26 resolution levels dropped) or High's 3584 (225); Epic now has 5120 (+235 MB, no
+measurable time), High 4096 at 80% density; Low and Medium hold it at half density.  Presets at 1600 x 900 (`docs/bench/v2.7.8_presets_rtx5080.txt`): GPU 1.3 – 1.5 ms and
+2.1 GB at Low to 2.8 – 3.4 ms and 3.9 GB at Epic; the frame there is the render thread's (~4 ms in the editor's build), so the presets' frame rates differ less than their GPU
+times.  Default frame-rate limit 60 (§8).  Next by this plan: the presets on a lower machine and in a packaged build (v2.7.11), the materials still flat, the fixtures.

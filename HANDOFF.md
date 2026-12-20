@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.7 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**)  ·  **Next (the user, 2026-12-20: "rest of 2.7 getting the unreal engine side back up to snuff with the menus, player interactions, etc."; "2.8 will pick right back up with B1"):** v2.7.8 Options: Controls and Graphics (presets; Lumen's surface cache measured), kept between sessions; v2.7.9 Layers, the plain-colour view, Audio and menu sounds; v2.7.10 ladders, steep stairs, doors, footsteps; v2.7.11 a standalone build, presets measured, the v2.7 wrap-up.  **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
+**Last version:** v2.7.8 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**, v2.7.8 **Options: Graphics and Controls, kept between sessions**)  ·  **Next (the user, 2026-12-20: "rest of 2.7 getting the unreal engine side back up to snuff with the menus, player interactions, etc."; "2.8 will pick right back up with B1"):** v2.7.9 Layers, the plain-colour view, Audio and menu sounds; v2.7.10 ladders, steep stairs, doors, footsteps; v2.7.11 a standalone build, presets measured, the v2.7 wrap-up.  **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -90,8 +90,8 @@ src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at 
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
 tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal)
 unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / walk / menu / bench / open / play), WTC1/
-                       (the project: .uproject, Config/, Source/ (the game code: WTCCharacter the walking body v2.7.6, WTCPlayerController
-                       and WTCMenu the menus v2.7.7)), scripts/ (build_site.py, bench.py, walk.py, menu.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
+                       (the project: .uproject, Config/ (v2.7.8: DefaultGameUserSettings.ini, DefaultScalability.ini), Source/ (the game code:
+                       WTCCharacter the walking body v2.7.6, WTCPlayerController and WTCMenu the menus v2.7.7, WTCSettings the Options v2.7.8)), scripts/ (build_site.py, bench.py, walk.py, menu.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
 legacy/                the old project, text only (read-only reference)
 ```
 
@@ -204,8 +204,22 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      Benchmark (`docs/bench/v2.7.7_unreal_rtx5080.txt`): 240 – 252 fps, p99 5.2 – 6.0 ms, GPU 2.8 – 3.2 ms; the walk test unchanged.  Found: Lumen's surface cache
      "oversubscribed by 4.30%" on B6 among the columns (shown on screen by the development build): a larger atlas costs graphics memory: measured with the Graphics settings
      (v2.7.8).  Options shows the keys until the settings come over.
-   - Next: v2.7.8 Options: Controls (frame-rate limit, display, field of view, view bob, info overlay, walking speed, mouse sensitivity, invert look, keys) and Graphics (presets;
-     Lumen's surface cache), kept between sessions; v2.7.9 Layers (Visible / Working), the plain-colour view, Audio and menu sounds; v2.7.10 ladders and steep stairs
+   - **v2.7.8 (done): Options, kept between sessions.**  `WTCSettings` (Unreal's user settings with the viewer's added: one file, `Saved/Config/<platform>/GameUserSettings.ini`,
+     written at each change; set by name, `SetOption`, by the panel and the scripts alike) and the Options panel in `WTCMenu`: **Graphics** (a preset Low / Medium / High / Epic,
+     Custom when the groups differ; resolution 50 / 71 / 87 / 100%; indirect light, reflections, shadows, textures, view distance, anti-aliasing, effects, post-processing, each
+     Low – Epic) and **Controls** (frame-rate limit 30 / 60 / 120 / Display / None, windowed or borderless fullscreen, field of view, view bobbing, the info overlay, walking speed,
+     mouse sensitivity, invert look, the keys); Defaults and Back.  The info overlay top left over the walk (version, preset, frame and GPU times, x / z, elevation and level).
+     Defaults: Epic at 100%, 60 fps (the standard's §8), windowed 1600 x 900, 62°, 5.3 ft/s.  `Config/DefaultScalability.ini`: Low keeps Lumen (as Medium) and the shadows
+     (hard-edged), which Unreal's Low turns off (the standard's §9: lower settings reduce precision, not what the place looks like; the presets' pictures show the same place).
+     **Lumen's surface cache measured** (`docs/bench/v2.7.8_presets_rtx5080.txt`; the bench now reads it at every stop and at the walk's spawn, with the GPU's memory): the
+     warning came from the spawn on B6 among the columns (16.7 M texels wanted; Epic's 4096 atlas full, 26 resolution levels dropped; High's 3584, 225); everywhere else 7 – 26%.
+     Now Epic 5120 (67% at the spawn, +235 MB, no measurable time; 6144 was +600 MB) and High 4096 at 80% texel density (93%: the tightest, to watch as B1 and the tower add to
+     that view); Low and Medium unchanged (57%).  Presets at 1600 x 900 (CPU-bound there: the render thread ~4 ms): Low 254 – 290 fps, GPU 1.3 – 1.5 ms, 2.1 GB; Medium 249 – 283,
+     1.5 – 1.8 ms, 2.4 GB; High 231 – 252, 2.0 – 2.4 ms, 3.0 GB; Epic 223 – 250, 2.8 – 3.4 ms, 3.9 GB.  `run.py`: the scripted runs start from the defaults, the player's file set
+     aside and put back; `play` opens in the player's own window.  Menu test 45 / 45 (`docs/bench/v2.7.8_menu_rtx5080.txt`: the limits measured at 60.0 and 120.0 fps; a second
+     start finds the first one's choices); walk test unchanged.  Found on the way: Unreal calls the settings' defaults before loading them, so a "first run" marker set there
+     hid every first run (the marker is now set when they are written).
+   - Next: v2.7.9 Layers (Visible / Working), the plain-colour view, Audio and menu sounds; v2.7.10 ladders and steep stairs
      (`world.ladders`, `world.climbs`: E, W / S up and down), doors, footsteps; v2.7.11 a standalone build, its memory and the presets measured; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
@@ -294,6 +308,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.8 (2026-12-20): Options, kept between sessions** (the user: "Start v2.7.8").  `unreal/WTC1/Source/WTC1`: `WTCSettings` (new), the Options panel and the info overlay in
+  `WTCMenu`, the options API in `WTCPlayerController` (`SetOption`, `GetOption`, `ResetOptions`, `GetInfoText`), the body reads its settings (`ApplySettings`, `GetEyesFov`);
+  `WTC1.Build.cs` (RHI); `Config`: `GameUserSettingsClassName`, `DefaultGameUserSettings.ini`, `DefaultScalability.ini` (Low's light and shadows, the atlas sizes); `run.py`
+  (`defaults()`: the player's settings set aside in scripted runs; `menu` in two starts; `bench --cvars`; `play` without a forced window); `bench.py` (Lumen's atlas and GPU
+  memory per stop and at the spawn, its picture); `menu.py` (Options, two parts); `sheet.py` (any numbered pictures).  Checks: compiled clean; menu test 45 / 45; walk test
+  unchanged; the benchmark before and after, and at each preset; browser QA (viewer unchanged but the version).
 - **v2.7.7 (2026-12-20): the menus over a live panorama** (the user: "Start v2.7.7"; the plan for the rest of v2.7 and v2.8 is theirs, §7 item 0).
   `unreal/WTC1/Source/WTC1`: `WTCPlayerController`, `WTCMenu` (Slate), the game mode's controller, the body's keys gated, `Respawn`; `WTC1.Build.cs` (Slate, SlateCore,
   EngineSettings); `run.py compile` writes the version into `DefaultGame.ini`, `run.py menu`, `scripts/menu.py`; `bench.py` / `walk.py` choose Explore first and free the mouse.
