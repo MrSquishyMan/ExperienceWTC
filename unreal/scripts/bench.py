@@ -39,6 +39,7 @@ if GAME:
     pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
     log('game: pawn', pawn.get_class().get_name() if pawn else None)
     if pawn and hasattr(pawn, 'set_eye_at'):   # v2.7.6: the walking body (C++ WTCCharacter): flying, its eyes put at the point
+        pawn.drive(0.0, 0.0, False, False, False)   # the keys and the mouse left out while the benchmark runs
         def set_cam(p, r): pawn.set_eye_at(unreal.Vector(*p), r)
     else:   # Unreal's DefaultPawn: its eye at its centre
         if pawn: pawn.set_actor_enable_collision(False)

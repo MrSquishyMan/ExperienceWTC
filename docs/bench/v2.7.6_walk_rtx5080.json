@@ -1,0 +1,49 @@
+{
+ "expected": {
+  "walk_cms": 161.54399999999998,
+  "run_cms": 335.28000000000003,
+  "crouch_cms": 67.05600000000001,
+  "jump_rise_cm": 68.25529469387756,
+  "eye_cm": 164.592,
+  "eye_crouch_cm": 103.632,
+  "fly_up_cms": 670.5600000000001,
+  "step_cm": 38.1,
+  "radius_cm": 27.432000000000002
+ },
+ "spawn": [
+  -2590.8,
+  2682.2400000000002,
+  -1736.7340728607178
+ ],
+ "land_feet": -1826.6500732269287,
+ "land_mode": "MOVE_WALKING: 1>",
+ "land_eye": 162.4420166015625,
+ "eye_over_floor_cm": 164.5919952392578,
+ "floor": -1826.6500732269287,
+ "walk_cms": 161.5,
+ "step_up_cm": 32.050073226928816,
+ "stopped_at": 772.5,
+ "gap_to_block_cm": 27.5,
+ "speed_at_block": 0.0,
+ "jump_from": -1826.6500758096663,
+ "jump_rise_cm": 68.1500758096663,
+ "on_block_cm": 47.15000291916817,
+ "run_cms": 335.3,
+ "crouch_cms": 67.1,
+ "crouch_half_cm": 58.67399597167969,
+ "eye_crouch_cm": 103.45596313476562,
+ "crouch_radius_cm": 22.860000610351562,
+ "eye_stand_again_cm": 164.5894317626953,
+ "fly_from": -1826.64915836202,
+ "fly_up_cms": 670.6,
+ "fly_top": -1212.3174527513138,
+ "fall_landed_mode": "MOVE_WALKING: 1>",
+ "fall_feet": -1284.9667883098575,
+ "frames_walking": {
+  "n": 3302,
+  "fps": 220.0,
+  "p50": 4.57,
+  "p99": 5.97,
+  "max": 11.34
+ }
+}

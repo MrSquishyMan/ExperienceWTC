@@ -1,0 +1,31 @@
+[    0.0s] pawn WTCCharacter
+[    0.0s] mouse module 'unreal' has no attribute 'WidgetBlueprintLibrary'
+[    0.0s] plan ['land', 'walk', 'jump', 'settle', 'turn', 'run', 'stop', 'crouch', 'stand', 'fly', 'fall', 'shot_stand', 'shot_crouch']
+[    0.0s] -- land
+[   25.0s] landed: feet z -1826.7 cm, mode MOVE_WALKING: 1>, eyes 162.4 cm over the capsule's bottom, 164.6 over the floor
+[   25.0s] -- walk
+[   25.0s] lane: yaw 0 deg, the floor level within 0.0 cm over 11 m
+[   25.0s] test box (200, 300, 30) placed
+[   25.0s] test box (200, 300, 45) placed
+[   33.0s] walk 161.5 cm/s; on the 30 cm step: feet up 32.050073226928816 cm; stopped at 772.5 cm along, 27.5 cm from the 45 cm block's face, speed 0.0
+[   33.0s] -- jump
+[   34.0s] jump: up 68.2 cm
+[   34.0s] -- settle
+[   34.6s] after the jump, the feet 47.2 cm over the floor (the block is 45)
+[   34.6s] -- turn
+[   34.9s] -- run
+[   37.9s] run 335.3 cm/s
+[   37.9s] -- stop
+[   38.7s] -- crouch
+[   41.7s] crouch 67.1 cm/s, half height 58.67, radius 22.86, eyes 103.5 cm over the floor
+[   41.7s] -- stand
+[   42.7s] stood: eyes 164.6 cm over the floor, radius 27.43
+[   42.7s] -- fly
+[   43.7s] fly up 670.6 cm/s, mode MOVE_FLYING: 5>
+[   43.7s] -- fall
+[   47.7s] flight left 614 cm up: fell 73 cm and landed (mode MOVE_WALKING: 1>); 542 cm over where it took off (on whatever it flew up through)
+[   47.7s] -- shot_stand
+[   50.6s] -- shot_crouch
+[   53.2s] frames while walking {'n': 3302, 'fps': 220.0, 'p50': 4.57, 'p99': 5.97, 'max': 11.34}
+[   53.6s] pictures 2 of 2
+[   53.6s] done

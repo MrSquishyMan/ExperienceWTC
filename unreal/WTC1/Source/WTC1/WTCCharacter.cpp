@@ -3,8 +3,12 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
 #include "Kismet/KismetSystemLibrary.h"
 
@@ -13,7 +17,7 @@ namespace WTCBody
 	// src/engine/player.ts, in feet and seconds
 	constexpr float FT = 30.48f;                       // cm
 	constexpr float R = 0.9f, HEIGHT = 5.9f, EYE = 5.4f;
-	constexpr float HEIGHT_CROUCH = 3.85f, EYE_CROUCH = 3.4f;
+	constexpr float HEIGHT_CROUCH = 3.85f, EYE_CROUCH = 3.4f, R_CROUCH = 0.75f;
 	constexpr float STEP = 1.25f;                      // steps up anything this high or lower
 	constexpr float RUN = 11.f, CROUCH = 2.2f, JUMP = 12.f;
 	constexpr float FLY = 22.f, FLY_FAST = 90.f;       // god mode
@@ -59,10 +63,23 @@ AWTCCharacter::AWTCCharacter()
 	M->BrakingDecelerationFlying = 8000.f;
 }
 
+void AWTCCharacter::OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust)
+{
+	Super::OnStartCrouch(HalfHeightAdjust, ScaledHalfHeightAdjust);
+	GetCapsuleComponent()->SetCapsuleRadius(R_CROUCH * FT);
+}
+
+void AWTCCharacter::OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust)
+{
+	Super::OnEndCrouch(HalfHeightAdjust, ScaledHalfHeightAdjust);
+	GetCapsuleComponent()->SetCapsuleRadius(R * FT);
+}
+
 void AWTCCharacter::SetGod(bool bOn)
 {
 	bGod = bOn;
 	UCharacterMovementComponent* M = GetCharacterMovement();
+	M->Velocity = FVector::ZeroVector;   // as the viewer: switching flight on or off stops the body where it is
 	if (bGod)
 	{
 		if (bIsCrouched) UnCrouch();
@@ -88,6 +105,34 @@ void AWTCCharacter::SetEyeAt(FVector Eye, FRotator Look)
 	Eyes->SetRelativeLocation(FVector(0.f, 0.f, EyeOverFeet - Half));
 }
 
+AActor* AWTCCharacter::PlaceTestBox(FVector Base, FVector Size, float BoxYaw)
+{
+	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+	UWorld* W = GetWorld();
+	if (!Cube || !W) return nullptr;
+	const FTransform T(FRotator(0.f, BoxYaw, 0.f), Base + FVector(0.f, 0.f, Size.Z / 2.f), Size / 100.f);
+	AStaticMeshActor* A = W->SpawnActorDeferred<AStaticMeshActor>(AStaticMeshActor::StaticClass(), T, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (!A) return nullptr;
+	A->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+	A->GetStaticMeshComponent()->SetStaticMesh(Cube);
+	A->FinishSpawning(T);
+	return A;
+}
+
+void AWTCCharacter::SetLook(FRotator Look)
+{
+	Yaw = static_cast<float>(FRotator::NormalizeAxis(Look.Yaw)); Pitch = FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(Look.Pitch)), -PITCH_MAX, PITCH_MAX);
+	bLookInit = true;
+	if (AController* C = GetController()) C->SetControlRotation(FRotator(Pitch, Yaw, 0.f));
+}
+
+void AWTCCharacter::Drive(float Forward, float Right, bool bRun, bool bJump, bool bCrouch)
+{
+	bDriven = true;
+	DForward = FMath::Clamp(Forward, -1.f, 1.f); DRight = FMath::Clamp(Right, -1.f, 1.f);
+	bDRun = bRun; bDJump = bJump; bDCrouch = bCrouch;
+}
+
 void AWTCCharacter::Tick(float Dt)
 {
 	Super::Tick(Dt);
@@ -96,23 +141,26 @@ void AWTCCharacter::Tick(float Dt)
 	auto Down = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
 	auto Pressed = [PC](const FKey& K) { return PC->WasInputKeyJustPressed(K); };
 
-	// Esc leaves (until the menus come over from the viewer)
-	if (Pressed(EKeys::Escape)) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
-	if (Pressed(EKeys::G)) SetGod(!bGod);
+	// Esc leaves (until the menus come over from the viewer); G flies.  While a script drives the body, the keys and the mouse are left out
+	if (!bDriven && Pressed(EKeys::Escape)) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
+	if (!bDriven && Pressed(EKeys::G)) SetGod(!bGod);
 
 	// looking: the viewer's 0.0022 rad a count, pitch within +-88.8 degrees
 	if (!bLookInit) { const FRotator C = PC->GetControlRotation(); Yaw = static_cast<float>(C.Yaw); Pitch = static_cast<float>(FRotator::NormalizeAxis(C.Pitch)); bLookInit = true; }
-	float Dx = 0.f, Dy = 0.f;
-	PC->GetInputMouseDelta(Dx, Dy);
+	// the mouse's own counts this frame (GetInputMouseDelta would bring the project's axis sensitivity, a scaling by the field of view and smoothing)
+	const float Dx = (PC->PlayerInput && !bDriven) ? PC->PlayerInput->GetRawKeyValue(EKeys::MouseX) : 0.f;
+	const float Dy = (PC->PlayerInput && !bDriven) ? PC->PlayerInput->GetRawKeyValue(EKeys::MouseY) : 0.f;
 	const float K = FMath::RadiansToDegrees(LOOK) * Sensitivity;
 	Yaw = static_cast<float>(FRotator::NormalizeAxis(static_cast<double>(Yaw + Dx * K)));
 	Pitch = FMath::Clamp(Pitch + (bInvertY ? -1.f : 1.f) * Dy * K, -PITCH_MAX, PITCH_MAX);
 	PC->SetControlRotation(FRotator(Pitch, Yaw, 0.f));
 
-	// moving: W A S D (or the arrows) along the view's heading; Shift runs
-	const float F = (Down(EKeys::W) || Down(EKeys::Up) ? 1.f : 0.f) - (Down(EKeys::S) || Down(EKeys::Down) ? 1.f : 0.f);
-	const float Rt = (Down(EKeys::D) || Down(EKeys::Right) ? 1.f : 0.f) - (Down(EKeys::A) || Down(EKeys::Left) ? 1.f : 0.f);
-	const bool bShift = Down(EKeys::LeftShift) || Down(EKeys::RightShift);
+	// moving: W A S D (or the arrows) along the view's heading; Shift runs, Space jumps (up when flying), Ctrl or C crouches (down when flying)
+	const bool bCtrl = bDriven ? bDCrouch : (Down(EKeys::LeftControl) || Down(EKeys::RightControl) || Down(EKeys::C));
+	const bool bSpace = bDriven ? bDJump : Down(EKeys::SpaceBar);
+	const bool bShift = bDriven ? bDRun : (Down(EKeys::LeftShift) || Down(EKeys::RightShift));
+	const float F = bDriven ? DForward : (Down(EKeys::W) || Down(EKeys::Up) ? 1.f : 0.f) - (Down(EKeys::S) || Down(EKeys::Down) ? 1.f : 0.f);
+	const float Rt = bDriven ? DRight : (Down(EKeys::D) || Down(EKeys::Right) ? 1.f : 0.f) - (Down(EKeys::A) || Down(EKeys::Left) ? 1.f : 0.f);
 	const FRotationMatrix Heading(FRotator(0.f, Yaw, 0.f));
 	FVector In = Heading.GetUnitAxis(EAxis::X) * F + Heading.GetUnitAxis(EAxis::Y) * Rt;
 	if (In.SizeSquared() > 1.f) In.Normalize();
@@ -121,18 +169,17 @@ void AWTCCharacter::Tick(float Dt)
 	if (bGod)
 	{
 		// flying: Space up, Ctrl or C down
-		const float Up = (Down(EKeys::SpaceBar) ? 1.f : 0.f) - (Down(EKeys::LeftControl) || Down(EKeys::RightControl) || Down(EKeys::C) ? 1.f : 0.f);
+		const float Up = (bSpace ? 1.f : 0.f) - (bCtrl ? 1.f : 0.f);
 		M->MaxFlySpeed = (bShift ? FLY_FAST : FLY) * FT;
 		AddMovementInput(In + FVector(0.f, 0.f, Up));
 	}
 	else
 	{
 		// Ctrl or C crouches; under anything lower than standing height the body stays crouched (Unreal stands only where there is room)
-		const bool bWantCrouch = Down(EKeys::LeftControl) || Down(EKeys::RightControl) || Down(EKeys::C);
-		if (bWantCrouch && !bIsCrouched) Crouch();
-		else if (!bWantCrouch && bIsCrouched) UnCrouch();
+		if (bCtrl && !bIsCrouched) Crouch();
+		else if (!bCtrl && bIsCrouched) UnCrouch();
 		M->MaxWalkSpeed = (bShift ? RUN : Walk) * FT;
-		if (Down(EKeys::SpaceBar)) Jump(); else StopJumping();
+		if (bSpace) Jump(); else StopJumping();
 		AddMovementInput(In);
 	}
 
@@ -147,5 +194,7 @@ void AWTCCharacter::Tick(float Dt)
 	BobPh = FMath::Fmod(BobPh + Vg * Dt * (UE_PI / 2.5f), 2.f * UE_PI);
 	const float I = bGod ? 0.f : ViewBob * BobA;
 	const float By = -0.08f * I * (0.5f - 0.5f * FMath::Cos(2.f * BobPh)), Bx = 0.04f * I * FMath::Sin(BobPh);
-	Eyes->SetRelativeLocation(FVector(0.f, Bx * FT, EyeOverFeet - Half + By * FT));
+	// Unreal keeps a walking body 1.9 - 2.4 cm over the floor: the eyes are put over the floor itself, as the viewer's
+	const float Gap = M->IsMovingOnGround() ? M->CurrentFloor.GetDistanceToFloor() : 0.f;
+	Eyes->SetRelativeLocation(FVector(0.f, Bx * FT, EyeOverFeet - Half - Gap + By * FT));
 }

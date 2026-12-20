@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.5 (2026-12-19; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 the engine measures itself, v2.7.2 the light fills in and settles, v2.7.3 the browser build becomes the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"): the scans, the ground to the horizon)  ·  **Next:** v2.7.6: walking in C++ (`unreal/README.md`).  **In progress** (2026-12-19, committed before a restart): Visual Studio Community 2026 is installed (MSVC 14.50.35717 and 14.52.37025: check them against the engine's `Engine/Config/Windows/Windows_SDK.json` before compiling); the C++ is written and not yet compiled: `unreal/WTC1/Source/` (targets, module, `WTCGameMode`, `WTCCharacter`: the viewer's body in cm, keys and mouse read each frame, G flies, `SetEyeAt` for the benchmark), not yet in `WTC1.uproject` (no "Modules" entry, so the project stays content-only until it compiles); `bench.py` uses `set_eye_at` when the pawn has it; `build_site.py` puts the PlayerStart at the body's centre (eye − 2.45 ft, not yet rebuilt).  To do: add the module to the uproject and `GlobalDefaultGameMode=/Script/WTC1.WTCGameMode` to DefaultEngine.ini, compile, walk it, bench, pictures, QA, HANDOFF; **B1 structure** (El 294) after v2.7
+**Last version:** v2.7.6 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 the engine measures itself, v2.7.2 the light fills in and settles, v2.7.3 the browser build becomes the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"): the scans, the ground to the horizon, v2.7.6 **the player walks** (C++, the viewer's body))  ·  **Next:** v2.7.7: ladders, steep stairs and doors in C++ (from `src/engine/player.ts` and `world.ladders` / `world.climbs`), then the menus and layers; a packaged build and the presets; **B1 structure** (El 294) after v2.7
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -56,10 +56,10 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 - **Not chosen in 2026-11, and why:** Unreal/Unity (desktop editors Claude can't drive); Godot and Rust/Bevy (lose the link, headless self-checks and fast iteration, for no visible gain).
   **Reopened 2026-12-19 (v2.7):** working on the user's own computer, and the user's goal of a modern engine's real-time light at 120 fps, put Unreal on trial (§7 item 0).
 - **Unreal Engine, the engine (the trial v2.7.4; the user's choice 2026-12-19, "Move to Unreal"):** Unreal Engine **5.9** (the user installed it, `C:\Users\<user>\Epic Games\UE_5.9`, registered as "5.9" under `HKCU\SOFTWARE\Epic Games\Unreal Engine\Builds`;
-  no Visual Studio: none needed so far, everything is Python).  `unreal/README.md` is the whole of it; in short, from the repository's root:
-  `python unreal/run.py all` (= `export`: the world model -> `unreal/import/site.glb` + `site.json`, ~1 min; `build`: the editor imports it and saves `/Game/Maps/Site`, ~2 min;
-  `bench`: the six stops in the game window at 1600 x 900, ~2 min); `open` (the editor), `play` (the game window).  Only text is committed (`unreal/WTC1/WTC1.uproject`, `Config/`, the
-  scripts); `unreal/import/` and everything Unreal writes is ignored and rebuilt by those steps.  The editor's and the game's windows open on the desktop while the steps run, and close by
+  Visual Studio Community 2026 since v2.7.6, for the game code in C++).  `unreal/README.md` is the whole of it; in short, from the repository's root:
+  `python unreal/run.py all` (= `compile`: the game code, ~1 min; `export`: the world model -> `unreal/import/site.glb` + `site.json`, ~1 min; `build`: the editor imports it and saves `/Game/Maps/Site`, ~2 min;
+  `bench`: the six stops in the game window at 1600 x 900, ~2 min); `walk` (the walk test), `open` (the editor), `play` (the game window, walking).  Only text is committed
+  (`unreal/WTC1/WTC1.uproject`, `Config/`, `Source/`, the scripts); `unreal/import/` and everything Unreal writes is ignored and rebuilt by those steps.  The editor's and the game's windows open on the desktop while the steps run, and close by
   themselves.  Found in 5.9: `-ExecutePythonScript` closes the editor when its script returns (the build uses it); `-run=pythonscript` has no world to place actors in; anything that
   runs over frames goes through `unreal/scripts/startup/init_unreal.py` on `UE_PYTHONPATH` with `WTC_RUN=<script>` (it works in `-game` too: Python is there wherever content is not
   cooked); `AutomationLibrary.take_high_res_screenshot` is the editor's (the game uses `HighResShot`).
@@ -89,9 +89,9 @@ src/ui/                menu.ts (main / pause menus, options: layers, audio, cont
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
 tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal)
-unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (export / build / bench / open / play), WTC1/ (the project: .uproject and
-                       Config/ only), scripts/ (build_site.py, bench.py, sheet.py, startup/init_unreal.py); import/ and the project's generated
-                       folders not committed
+unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / walk / bench / open / play), WTC1/ (the
+                       project: .uproject, Config/, Source/ (v2.7.6: the game code, WTCCharacter the walking body)), scripts/ (build_site.py,
+                       bench.py, walk.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
 legacy/                the old project, text only (read-only reference)
 ```
 
@@ -182,11 +182,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      the continuous grade in the export (its 10 ft cells step 0.145 ft, and each step's shadow drew a line every 3 m; the world model keeps its cells).  The ground beyond the site out to
      60 km (ASSUMED plain ground: the blue "sea" is gone).  Measured (`docs/bench/v2.7.5_unreal_rtx5080.txt`): 178 – 199 fps, p99 7.0 – 8.8 ms, GPU 3.0 – 3.3 ms (+0.1 ms); memory unchanged
      (3.9 GB in use, 3.6 GB GPU).  Left: a faint cross-hatch on the soil at grazing light; the 9 materials without scans stay flat (v2.7.2's generated textures are at its tag).
-   - **Gameplay needs C++** (walking, doors, ladders, menus, layers): text in git like the rest; Blueprints are binary and hand-made.  It needs Visual Studio on the desktop: VS 2026
-     (18.0+) with the MSVC 14.50 LTSC toolset added by hand (14.51, VS 2026 18.10's default, is banned by Unreal 5.9 for a miscompile), or VS 2022 17.14 (MSVC 14.44.35211+); workloads
-     Game development with C++, Desktop development with C++, .NET desktop; Windows 11 SDK 10.0.26100 (`unreal/README.md`).  **Asked of the user in v2.7.5.**
-   - Next: v2.7.6 walking in C++ (from `src/engine/player.ts`: the body, stairs, ladders, doors), then the menus and layers; without Visual Studio yet, a packaged build (possible
-     with no C++ of our own), its memory and the presets first; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
+   - **v2.7.6 (done): the player walks.**  Visual Studio Community 2026 installed by the user (MSVC 14.50.35741 in the 14.50.35717 folder: past Unreal's banned 14.50.0 – 35722; 14.52 also
+     there).  `unreal/WTC1/Source/WTC1`: `WTCGameMode` (the default game mode) and `WTCCharacter`, the viewer's body (`src/engine/player.ts`) in centimetres: capsule 0.9 ft radius
+     (0.75 crouched) and 5.9 ft tall (3.85 crouched), the eyes 5.4 ft over the floor (3.4 crouched; Unreal's 2 cm floor gap taken out), steps 1'-3", walk 5.3 ft/s, Shift 11, crouched
+     2.2, jump 12 ft/s, the mouse's raw counts at 0.0022 rad, the view bob, G flies 22 / 90 ft/s without collisions (switching stops the body), Esc quits; the keys read each frame, no
+     input assets; the vertical 62° kept on any window shape.  Hooks for the scripts: `SetEyeAt`, `Drive` (the keys' part; the keys and mouse left out meanwhile), `SetLook`,
+     `SetGod`, `PlaceTestBox`.  `run.py compile` and `walk` (the walk test, `scripts/walk.py`).  **Walk test** (`docs/bench/v2.7.6_walk_rtx5080.txt`), every number the viewer's:
+     eyes 164.6 cm over the floor (5.4 ft), walk 161.5 cm/s, up a 30 cm step, stopped 27.4 cm from a 45 cm block's face, jump 68.2 cm and onto the block, run 335.3, crouch 67.1 cm/s
+     with the eyes 103.5 cm and the radius 22.86, fly 670.6 cm/s; 220 fps while walking (p99 6.0 ms, max 11.3).  **Benchmark** (`docs/bench/v2.7.6_unreal_rtx5080.txt`, the body
+     holding the camera): 193 – 249 fps, p99 5.2 – 7.4 ms, GPU 2.8 – 3.2 ms.  Found: v2.7.4 – v2.7.5's pictures (Unreal's stand-in DefaultPawn) showed the stops wider and from
+     further back than the browser viewer; the body's camera matches the viewer's framing (checked at the pit edge against v2.7.2's picture), so v2.7.5's frame rates were from
+     slightly different views and are not compared with these.  Not tried by hand yet: walking it with the keyboard and mouse (`python unreal/run.py play`) is the user's.
+   - Next: v2.7.7 ladders and steep stairs (`world.ladders`, `world.climbs`: E, W / S up and down) and doors, then footsteps, the menus and layers (with the body's walking-speed,
+     sensitivity and view-bob settings); a packaged build, its memory and the presets; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
@@ -274,6 +282,13 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.6 (2026-12-20): the player walks** (the user installed Visual Studio: "I'll install it").  `unreal/WTC1/Source` (targets, module, `WTCGameMode`, `WTCCharacter`; in
+  `WTC1.uproject` and `GlobalDefaultGameMode`; `AspectRatio_MaintainYFOV`), `run.py compile` / `walk`, `scripts/walk.py`, `bench.py` (the body holds the camera, keys left out),
+  `build_site.py` (the player start at the body's centre).  Also this round: RULES 143 (pushed ahead: no file of the user's opened except under `Dropbox/WTC/`), PROCESS §3a (the
+  sources from the cloud: the Dropbox connector reaches `/WTC`, not the scanned sheets' pictures), Remote Control on for this conversation.  Found on the way: Unreal's mouse value is
+  scaled by the project's axis sensitivity, the field of view and smoothing (the raw counts are used); a walking body floats 2 cm over the floor (taken out of the eyes); v2.7.4 –
+  v2.7.5's benchmark pictures were wider than the viewer's.  Checks: compiled clean (no warnings from the project's code); the walk test, every number the viewer's; the benchmark;
+  browser QA (viewer unchanged but the version).
 - **v2.7.5 (2026-12-19): Unreal is the engine; the scans, the ground to the horizon** (the user: "Move to Unreal").  `tools/unreal/export.ts`: texture coordinates (32-byte
   vertices), the scan table (`SCANS`, from v2.7.2's mat_defs), the terrain's surface on the continuous grade (1,242 solids), the ground ring to 60 km.  `unreal/run.py export` converts
   the scans to PNG.  `build_site.py`: the scans imported (normals as stored: OpenGL bottom-up rows = Unreal's convention), `M_Scan` (33 nodes, custom HLSL for the turned layer, the

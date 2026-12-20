@@ -1,14 +1,19 @@
 """v2.7.4, the Unreal trial: one command for each step, from the repository's root.
 
+    python unreal/run.py compile       the game code (WTC1/Source: the walking body ...) with Unreal's build tool and Visual Studio's
+                                       compiler (v2.7.6, about 1 min; first, and after any change to Source/)
     python unreal/run.py export        the world model -> unreal/import/site.glb + site.json (tools/unreal/export.mjs, about 1 min); the
                                        scans -> unreal/import/textures (PNG)
     python unreal/run.py build         Unreal imports them into /Game/Maps/Site (unreal/scripts/build_site.py, about 2 min; the editor
                                        opens and closes by itself)
     python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
                                        unreal/import/shots/game, numbers in unreal/import/bench_game.txt   [--editor] [--warm S]
-    python unreal/run.py all           export, build, bench
+    python unreal/run.py walk          the walk test in the game window (unreal/scripts/walk.py): the walking body driven by a script,
+                                       measured against the viewer's numbers; unreal/import/walk_log.txt and walk.json
+    python unreal/run.py all           compile, export, build, bench
     python unreal/run.py open          the editor, on the site (to look around: right mouse + WASD in the viewport; Alt+P plays)
-    python unreal/run.py play          the game window (mouse and WASD fly; Esc quits)
+    python unreal/run.py play          the game window: walk as in the viewer (WASD, mouse, Shift runs, Space jumps, Ctrl or C
+                                       crouches, G flies; Esc quits)
 
 Unreal is found from UE_ROOT, else the registry (HKCU\\SOFTWARE\\Epic Games\\Unreal Engine\\Builds, the version the .uproject names).
 Nothing Unreal writes is committed (.gitignore): the project is rebuilt from the world model with these steps.
@@ -40,6 +45,14 @@ def editor(args, env=None, wait=True):
     print(f'  exit {r.returncode} after {time.time() - t:.0f} s')
     return r.returncode
 
+def compile_code():
+    """v2.7.6: the game module (WTC1/Source) for the editor, which the game window and the scripts run in"""
+    ubt = os.path.join(engine(), 'Engine', 'Binaries', 'DotNET', 'UnrealBuildTool', 'UnrealBuildTool.exe')
+    t = time.time(); print('> UnrealBuildTool WTC1Editor Win64 Development', flush=True)
+    r = subprocess.run([ubt, 'WTC1Editor', 'Win64', 'Development', f'-Project={PROJ}', '-WaitMutex'])
+    print(f'  exit {r.returncode} after {time.time() - t:.0f} s')
+    if r.returncode: sys.exit('the game code did not compile (Visual Studio: unreal/README.md)')
+
 def export():
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'unreal', 'export.mjs')], check=True, cwd=ROOT)
     textures()
@@ -59,6 +72,12 @@ def build():
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})
     print(open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read())
 
+def walk():
+    """v2.7.6: the walk test (scripts/walk.py): the walking body driven by a script, measured against the viewer's numbers"""
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'walk.py', 'WTC_QUIT': '1'}
+    editor(['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash'], env)
+    print(open(os.path.join(IMPORT, 'walk_log.txt'), encoding='utf-8').read())
+
 def bench(mode='game', warm=60):
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'bench.py', 'WTC_QUIT': '1', 'WTC_WARM': str(warm)}
     editor(['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash'] if mode == 'game' else ['-nosplash'], env)
@@ -76,10 +95,12 @@ if __name__ == '__main__':
     a = sys.argv[1:] or ['help']
     warm = float(a[a.index('--warm') + 1]) if '--warm' in a else 60
     mode = 'editor' if '--editor' in a else 'game'
-    if a[0] == 'export': export()
+    if a[0] == 'compile': compile_code()
+    elif a[0] == 'export': export()
     elif a[0] == 'build': build()
     elif a[0] == 'bench': bench(mode, warm)
-    elif a[0] == 'all': export(); build(); bench(mode, warm)
+    elif a[0] == 'all': compile_code(); export(); build(); bench(mode, warm)
     elif a[0] == 'open': editor([], wait=False)
     elif a[0] == 'play': editor(['-game', '-windowed', '-ResX=1600', '-ResY=900'], wait=False)
+    elif a[0] == 'walk': walk()
     else: print(__doc__)

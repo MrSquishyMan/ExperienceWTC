@@ -2,7 +2,14 @@
 	"FileVersion": 3,
 	"EngineAssociation": "5.9",
 	"Category": "",
-	"Description": "1 WTC - the Unreal trial (v2.7.4). Generated from the world model: nothing in Content/ is hand-made or committed; see unreal/README.md.",
+	"Description": "1 WTC - Unreal is the engine (v2.7.5). The site is generated from the world model (nothing in Content/ is hand-made or committed); the game code is Source/WTC1. See unreal/README.md.",
+	"Modules": [
+		{
+			"Name": "WTC1",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
 	"Plugins": [
 		{ "Name": "PythonScriptPlugin", "Enabled": true },
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },

@@ -30,6 +30,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetEyeAt(FVector Eye, FRotator Look);
 
+	/** the walk test (unreal/scripts/walk.py): the keys' part played by a script until StopDriving: Forward and Right -1 .. 1 (W/S, D/A),
+	 *  Run (Shift), Jump (Space; up when flying), Crouch (Ctrl or C; down when flying) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void Drive(float Forward, float Right, bool bRun, bool bJump, bool bCrouch);
+
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void StopDriving() { bDriven = false; }
+
+	/** the walk test's step and block: the engine's cube, Size (along, across, height) cm, its bottom's centre at Base */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	AActor* PlaceTestBox(FVector Base, FVector Size, float BoxYaw);
+
+	/** the view turned to a rotation (the mouse's part, for the scripts) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void SetLook(FRotator Look);
+
 	/** walking speed, ft/s (the viewer's Controls setting: 2.3 .. 8.8, default 5.3) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	float WalkFtPerS = 5.3f;
@@ -47,12 +63,17 @@ public:
 
 protected:
 	virtual void Tick(float DeltaSeconds) override;
+	/** crouched, the body is narrower too (the viewer's 0.75 ft against 0.9 ft): through gaps it could not pass standing */
+	virtual void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
+	virtual void OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
 
 private:
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
 	TObjectPtr<UCameraComponent> Eyes;
 
 	bool bGod = false;
+	bool bDriven = false, bDRun = false, bDJump = false, bDCrouch = false;
+	float DForward = 0.f, DRight = 0.f;
 	bool bLookInit = false;
 	float Yaw = 0.f, Pitch = 0.f;
 	/** the eyes over the feet (cm), eased as the body crouches and stands */
