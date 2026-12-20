@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.6.9 (2026-12-19; conversation v2.6, closed: B3 / B4's review finished, the dev view, **B2 complete** (steel, connections, concrete, the nine pits, checked whole), the rails, curbs, stairs and ladders of B6 - B2, the last fixes)  ·  **Next:** v2.7: **optimization, lighting fixes and engine updates** (the user, 2026-12-19; §7 item 0), then **B1 structure** (El 294): steel, connections, concrete, check
+**Last version:** v2.7.1 (2026-12-19; conversation v2.7, on the user's computer: **optimization, lighting fixes and engine updates**, §7 item 0; v2.7.1 = the engine measures itself)  ·  **Next:** v2.7.2: the light's batches sized by their real GPU time (and the stale bounce after a change), then the atlas, the draw calls (§7 item 0); **B1 structure** (El 294) after v2.7
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -39,8 +39,11 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
   card, so the lit view, the benchmark (B) and the pictures can be taken by Claude.  **This card is far above most: a fps that is fine here says little about weaker machines; judge by milliseconds and by memory too.**
   - First time: Git, Node 22+, Python 3.12+ and Chrome; then `npm ci`, `python -m pip install playwright numpy scipy opencv-python pillow`, `npm run build`.  It is `python` there, not `python3` (so `python qa/run.py`, not `npm run qa`).
     Set `PYTHONUTF8=1` (our files are UTF-8).
-  - `qa/harness.py` finds Chrome and uses the real card on Windows by itself (GPU=0 goes back to software).  **Made portable in v2.6.9 from Linux, never yet run on Windows: check `npm run build`, then `python qa/run.py --quick`, first.**
-    Whether headless Chrome presents the WebGPU canvas there is not known; `?offscreen` works either way.
+  - `qa/harness.py` finds Chrome and uses the real card on Windows by itself (GPU=0 goes back to software).  **Set up and run there in v2.7.1:** Python 3.12.10 installed per user
+    (winget; `C:\Users\<user>\AppData\Local\Programs\Python\Python312\python.exe`, on PATH in new shells), the pip packages in; build 41 s cold, offline checks 19 / 19, quick QA 226 s.
+  - **The benchmark on the real card:** `python qa/bench.py <label>` (v2.7.1): a visible Chrome window, the site at default settings, 20 s held still, the six stops; writes
+    `docs/bench/v<version>_<label>.txt / .json`.  The Claude app's built-in browser runs WebGPU on the card too (`.claude/launch.json` serves `dist/` with `tools/serve.mjs` on port
+    8137): numbers only while its pane is on screen (hidden, it runs as a background page at 30 fps or less).
   - The generators and checks in `tools/plans/` write to `/tmp`, some read `/home/claude/...`, and a few need gcc and poppler (`view.py`, the PDF readers): leave them for the structure rounds, in the cloud workspace or WSL.
   - The same rules hold: one commit a round, pushed to `main`; the source drawings' folders are only read.  Pull before starting, and never work in both places at once.
 - **Not chosen, and why:** Unreal/Unity (desktop editors Claude can't drive); Godot and Rust/Bevy (lose the link, headless self-checks and fast iteration, for no visible gain).
@@ -152,6 +155,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - `cullHidden` (site.ts) covers col, str, fdn, arch:fdn, arch:path only: not strut, brace, spandrel, nor arch:b2 - b5.  The weld beads' two legs are already left out (v2.6.9, not measured after).
    - Biggest families of solids: grillages 68 K, B4 steel 45 K, Tower B's columns 33 K, the upper wall 28 K, B5 concrete 27 K.
    - Not seen lit by anyone yet: the checkered plates, the welds, B6's one floor.
+   **v2.7 so far** (baseline `docs/bench/v2.6.9_rtx5080.txt`, measured `docs/bench/v2.7.1_rtx5080.txt`; the user's answers to v2.7's questions 1 - 3 (which lighting faults, "engine
+   updates" = three.js and / or ours, the lowest machine to plan for) still to come):
+   - **The light never settles at the site.**  A batch of 3,435 texels takes 0.3 - 0.95 ms of GPU time, but the batch is sized on its latency (submit -> done, which waits on the
+     frames: 9 - 100 ms), so it sits at its floor and lands only every frame or less: 0.02 - 0.4 M texels/s, no sweep of the 7.29 M texels in a minute.  Sized on the GPU time
+     (v2.7.2) it can trace ~10 M texels/s on this card.
+   - **The atlas is 18.8", not the 3" asked**: 7.29 M texels in a 4096 x 7292 atlas (about a quarter used; small faces' minimum size + gutter).  Light memory on the GPU 973 MB.
+   - **The frame is the CPU's drawing**: about 16 us a draw call in the big views (aerial: 21 ms of 23 ms); the exposure meter's own render of the scene costs 7 - 9.5 ms a frame while moving; the
+     render's GPU time is 0.3 - 1.5 ms.
+   - **Memory**: JS heap 0.9 GB after the world, 2.5 - 3.5 GB after light prep, 4.6 - 4.8 GB after geometry; GPU: light 973 MB, geometry 635 MB, textures 790 MB.
+   - **QA**: one browser check is unreliable on the real card: after every circuit is switched off the brightest texel keeps 0.0045 fc after 24 sweeps on v2.6.9 (limit 0.002),
+     0.0001 fc on v2.7.1 (nothing traced differently: it depends on how the batches fall against a sweep).  Cause, seen in the lab in the built-in browser: when the lab fits one
+     batch there is one bounce a sweep; after a change the long average starts after 6 newest-only sweeps while the bounce is still dying, and that
+     stale light fades only as 1 / samples (0.0085 fc at 13, 0.0022 at 119).  To fix with the batches (v2.7.2): the window opens when the light has stopped changing, not after 6.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
 2. **v2.4 — B6 and B5 checked again: done** (v2.4.1 – v2.4.8; `CHANGES.md` v2.4; its queue and the user's answers word for word in
@@ -243,6 +259,11 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.1 (2026-12-19): the engine measures itself** (rendering standard §10; the user's computer, RTX 5080).  The light's trace and resolve passes timed on the GPU (timestamp
+  queries, `GpuLight.ts`); `LightRate` (texels / s, the last sweep's length, the first sweep's time); the frame's CPU split into draw / light / walk / meter (`Diag.time`, `Diag.part`); a
+  memory line (JS heap after each loading step, the GPU's light / geometry / texture bytes); all of it in the HUD and the benchmark (new columns; light and memory in its header);
+  `qa/bench.py` (the benchmark in a visible Chrome window, reports to `docs/bench/`), `tools/serve.mjs` + `.claude/launch.json`.  Nothing drawn or traced changed.  Checks: offline
+  19 / 19; quick QA 19 / 19 on the card (233 s; v2.6.9's run had failed the residual-light check: unreliable, §7 item 0); the benchmark run on the card.
 - **v2.6.9 (2026-12-19): the conversation's last fixes** (the user's eight items, then the casings).
   (1) **Condensate pits** (A-AB-238): the rail open 2'-4" at the ladder; the curb stops each side of the trench, the rail goes on over it.  (2) **Trench covers**: 1/4" checkered plate flush in the floor
   (new material `checker_plate`), edge angles L3x2x1/4, L1 1/2 under the edges on gaskets, "T"s 4'-0" o.c., both towers (`trenchCovers` in foundations.ts).  (3) **Ladders**: E or a click takes hold

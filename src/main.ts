@@ -24,7 +24,7 @@ import { Menu } from './ui/menu';
 import { footstep } from './ui/sound';
 import { settings, onSettings, changed as changedSettings, SHADOWS } from './ui/settings';
 import { CachedCSMShadowNode } from './render/csm_cached';
-import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, type BenchRow } from './ui/diag';
+import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, newParts, PARTS, type BenchRow, type Parts } from './ui/diag';
 import { setSunDrawn } from './light/engine_shared';
 import { layerOf, type Layer } from './world/layers';
 import { buildDevMeshes, NoLight, DEV_SKY, DEV_KEY } from './render/dev_view';
@@ -50,8 +50,12 @@ interface App {
   /** v2.0.26: the temporal AA / upscaling pipeline (null: plain rendering); the render scale it was built at */
   post?: THREE.RenderPipeline; postScale?: number; taa?: boolean;
   /** v2.0.27: measurements (frame times, GPU time, counts) and the benchmark run, when one is going */
-  diag: Diag; bench?: { i: number; t: number; ts?: number; rows: BenchRow[]; phase: 'still' | 'moving'; cpu: Series; iv: Series; gpu: number[]; drawn: number; loops: number; t0: number };
+  diag: Diag; bench?: { i: number; t: number; ts?: number; rows: BenchRow[]; phase: 'still' | 'moving'; cpu: Series; iv: Series; gpu: number[]; drawn: number; loops: number; t0: number;
+    /** v2.7.1: the CPU's parts, the light's GPU time per batch (sampled per frame), the texels traced when the phase began */
+    parts: Parts; lgpu: number[]; traced0: number; sweeps0: number };
   loadMs?: Record<string, number>; settleT0?: number;
+  /** v2.7.1: the JS heap (MB) after each loading step; the drawn geometry's and the surface textures' memory (bytes) */
+  loadHeap?: Record<string, number>; geoBytes?: number; texBytes?: number;
   /** v2.0.38: the raw screenshot (P): waiting for the light to settle, or being taken (the walk holds) */
   photo?: { phase: 'wait' | 'shoot'; t0: number };
   /** the sun as a light (drawn with shadow maps): its irradiance per unit exposure (luminance) and colour */
@@ -137,7 +141,7 @@ async function boot() {
     fpsN++; if (now - fpsT > 500) { app.fps = (fpsN * 1000) / (now - fpsT); fpsT = now; fpsN = 0; }
     app.diag.loops++;
     frame(app, dt);
-    app.diag.cpu.add(performance.now() - now); app.bench?.cpu.add(performance.now() - now);
+    app.diag.cpu.add(performance.now() - now); app.bench?.cpu.add(performance.now() - now); app.diag.commit(app.bench?.parts);
     diagTick(app);
   });
   (window as unknown as { __WTC: unknown }).__WTC = qaHook(app);
@@ -155,7 +159,11 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   if (app.sun) { app.sun.shadow?.dispose(); app.sun = undefined; }
   app.scene.clear(); app.scene.fogNode = null;
   app.lib.clearMaterials();
-  const ms: Record<string, number> = {}; let tp = performance.now(); const lap = (k: string) => { const t = performance.now(); ms[k] = t - tp; tp = t; };
+  const ms: Record<string, number> = {}, heap: Record<string, number> = {}; let tp = performance.now();
+  const lap = (k: string) => {
+    const t = performance.now(); ms[k] = t - tp; tp = t;
+    const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory; if (m) heap[k.split(' ')[0]] = m.usedJSHeapSize / 1048576;   // v2.7.1
+  };
   // the surface textures: generated for this quality (kept while it stays the same)
   const texSize = Number(Q.get('tex') || (app.gpu ? settings.texSize : Math.min(1024, settings.texSize)));
   const texNow = !dev && app.lib.size !== texSize;
@@ -220,9 +228,21 @@ async function loadScene(app: App, name: 'lab' | 'site', keepView = false) {
   app.player.update(0, app.input);
   syncSun(app);
   await warmPipelines(app);
-  lap('shaders'); app.loadMs = ms; app.settleT0 = performance.now(); say(0.97, 'first light');
+  lap('shaders'); app.loadMs = ms; app.loadHeap = heap; app.settleT0 = performance.now(); say(0.97, 'first light');
+  app.geoBytes = geometryBytes(built.group); app.texBytes = app.lib.textureBytes();
   light.update();
   loadEl.style.display = 'none'; app.loading = false;
+}
+
+/** v2.7.1: the vertex and index data of the drawn geometry (each geometry once), bytes */
+function geometryBytes(g: THREE.Object3D): number {
+  const seen = new Set<THREE.BufferGeometry>(); let n = 0;
+  g.traverse(o => {
+    const geo = (o as THREE.Mesh).geometry; if (!geo || seen.has(geo)) return; seen.add(geo);
+    for (const a of Object.values(geo.attributes)) n += (a as THREE.BufferAttribute).array.byteLength;
+    if (geo.index) n += geo.index.array.byteLength;
+  });
+  return n;
 }
 
 /** the shadow level in force: the settings', or ?shadows=N (QA renders on a software rasteriser) */
@@ -429,7 +449,7 @@ function frame(app: App, dt: number) {
   }
   syncSun(app);
   if (app.state !== 'play') { hint('');   // the pause menu: the view holds; the light keeps settling
-    light.update(); app.frames++;
+    app.diag.time('light', () => light.update()); app.frames++;
     present(app, dt);
     input.endFrame(); return;
   }
@@ -454,13 +474,15 @@ function frame(app: App, dt: number) {
     else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
   if (k.has('KeyB') && app.diag) { if (app.bench) benchEnd(app); else benchStart(app); }
-  if (app.bench) benchStep(app, dt); else player.update(dt, input);
-  hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : '');
-  for (const d of app.doors) if (d.open !== d.target) {
-    d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 0.9);
-    placeDoor(d); world.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw);
-  }
-  light.update();
+  app.diag.time('walk', () => {
+    if (app.bench) benchStep(app, dt); else player.update(dt, input);
+    hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : '');
+    for (const d of app.doors) if (d.open !== d.target) {
+      d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 0.9);
+      placeDoor(d); world.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw);
+    }
+  });
+  app.diag.time('light', () => light.update());
   app.frames++;
   present(app, dt);
   input.endFrame();
@@ -483,12 +505,12 @@ function present(app: App, dt: number) {
   if (busy) quietFrames = 0; else quietFrames++;
   if (quietFrames > (app.post ? 12 : 1) && !app.offscreen && !app.bench) { app.diag.skipped++; light.budgetMs = 14; return; }   // nothing drawn: the light may use the frame   // still: draw nothing (a few frames more first: the temporal AA settles)
   lastKey = key; lastLight = light.version;
-  if (app.autoExp && !app.dev && !app.metering && meterDue(app)) void meter(app);
+  if (app.autoExp && !app.dev && !app.metering && meterDue(app)) app.diag.time('meter', () => void meter(app));   // (its render is synchronous; the read back is not)
   app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
   if (!app.offscreen) {
     app.renderer.info.autoReset = false; app.renderer.info.reset();   // count the whole frame: shadow maps, scene, temporal AA
     app.light!.budgetMs = 6;
-    draw(app);
+    app.diag.time('draw', () => draw(app));
     const t = performance.now(), inf = app.renderer.info.render;
     app.diag.presented(t, inf.drawCalls, inf.triangles);
     if (app.bench) { if (app.bench.t0) app.bench.iv.add(t - app.bench.t0); app.bench.t0 = t; app.bench.drawn++; }
@@ -501,9 +523,13 @@ function diagLine(app: App): string {
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   return `${f(d.drawnFps, 0)} drawn/s (loop ${f(d.loopFps, 0)}, ${f(d.skippedPct, 0)}% idle) · ${f(d.interval.pct(0.5))}/${f(d.interval.pct(0.95))}/${f(d.interval.pct(0.99))} ms p50/95/99 · ` +
     `GPU ${d.gpuMs === null ? 'n/a' : f(d.gpuMs, 2) + ' ms'} · CPU ${f(d.cpu.pct(0.5), 2)} ms · ${d.calls} calls ${(d.tris / 1000).toFixed(0)}k tris · ` +
-    `${app.built?.drawCalls ?? 0} meshes · shadow cascades ${f(d.cascadesPerSec, 1)}/s${mem ? ` · heap ${(mem.usedJSHeapSize / 1048576).toFixed(0)} MB` : ''}\n        ` +
-    `load ${app.loadMs ? Object.entries(app.loadMs).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join(' · ') : '-'}  ·  B benchmark`;
+    `${app.built?.drawCalls ?? 0} meshes · shadow cascades ${f(d.cascadesPerSec, 1)}/s\n        ` +
+    `CPU means: draw ${f(d.part.draw.mean(), 2)} · light ${f(d.part.light.mean(), 2)} · walk ${f(d.part.walk.mean(), 2)} · meter ${f(d.part.meter.mean(), 2)} ms (all ${f(d.cpu.mean(), 2)})\n        ` +
+    `load ${app.loadMs ? Object.entries(app.loadMs).map(([k, v]) => `${k} ${(v / 1000).toFixed(1)}s`).join(' · ') : '-'}  ·  B benchmark\n` +
+    `memory  ${mem ? `JS heap ${(mem.usedJSHeapSize / 1048576).toFixed(0)} MB` : 'JS heap n/a'} · GPU: light ${mb(app.light?.stats.gpuBytes)}, geometry ${mb(app.geoBytes)}, textures ${mb(app.texBytes)}` +
+    (app.loadHeap ? `  (heap after ${Object.entries(app.loadHeap).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')} MB)` : '');
 }
+const mb = (b?: number) => (b === undefined ? '-' : `${(b / 1048576).toFixed(0)} MB`);
 /** twice a second: GPU time from the timestamp queries (when the device has them), the cascades redrawn, the rates */
 let gpuAt = 0, gpuDrawn = 0, gpuBusy = false;
 function diagTick(app: App) {
@@ -521,7 +547,9 @@ function diagTick(app: App) {
 /** the benchmark: hold each stop still, then move to the next; each phase measured (B starts it, Esc ends it) */
 function benchStart(app: App) {
   if (!app.player || app.sceneName !== 'site') return;
-  app.bench = { i: 0, t: 0, rows: [], phase: 'still', cpu: new Series(100000), iv: new Series(100000), gpu: [], drawn: 0, loops: 0, t0: 0 };
+  const st = app.light!.stats;
+  app.bench = { i: 0, t: 0, rows: [], phase: 'still', cpu: new Series(100000), iv: new Series(100000), gpu: [], drawn: 0, loops: 0, t0: 0,
+    parts: newParts(100000), lgpu: [], traced0: st.traced, sweeps0: st.sweeps };
 }
 function benchStep(app: App, dt: number) {
   void dt; const b = app.bench!, now = performance.now(); if (!b.ts) b.ts = now; b.t = (now - b.ts) / 1000; b.loops++;   // real time (v2.0.28)
@@ -533,10 +561,13 @@ function benchStep(app: App, dt: number) {
     let dy = N[2] - S[2]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw = S[2] + dy * e; pitch = S[3] + (N[3] - S[3]) * e;
   }
   app.cam.position.set(pos[0], pos[1], pos[2]); app.cam.rotation.set(pitch, yaw, 0, 'YXZ'); app.cam.updateMatrixWorld();
+  const st = app.light!.stats; if (st.gpuMs !== null && !st.asleep) b.lgpu.push(st.gpuMs);
   if (b.t >= (b.phase === 'still' ? BENCH_HOLD : BENCH_MOVE)) {
-    const g = b.gpu.length ? b.gpu.reduce((a, c) => a + c, 0) / b.gpu.length : null, inf = { calls: app.diag.calls, triangles: app.diag.tris };
-    b.rows.push({ stop: b.phase === 'still' ? S[0] : `-> ${N[0]}`, phase: b.phase, fps: b.drawn / b.t, p50: b.iv.pct(0.5), p95: b.iv.pct(0.95), p99: b.iv.pct(0.99), max: b.iv.max(), gpu: g, cpu: b.cpu.mean(), calls: inf.calls, tris: inf.triangles, drawnPct: b.loops ? (100 * b.drawn) / b.loops : 0 });
+    const mean = (a: number[]) => (a.length ? a.reduce((x, c) => x + c, 0) / a.length : null), inf = { calls: app.diag.calls, triangles: app.diag.tris };
+    b.rows.push({ stop: b.phase === 'still' ? S[0] : `-> ${N[0]}`, phase: b.phase, fps: b.drawn / b.t, p50: b.iv.pct(0.5), p95: b.iv.pct(0.95), p99: b.iv.pct(0.99), max: b.iv.max(), gpu: mean(b.gpu), cpu: b.cpu.mean(), calls: inf.calls, tris: inf.triangles, drawnPct: b.loops ? (100 * b.drawn) / b.loops : 0,
+      draw: b.parts.draw.mean(), light: b.parts.light.mean(), meter: b.parts.meter.mean(), lgpu: mean(b.lgpu), mtex: (st.traced - b.traced0) / 1e6 / b.t });
     b.cpu.clear(); b.iv.clear(); b.gpu = []; b.drawn = 0; b.loops = 0; b.t = 0; b.t0 = 0; b.ts = 0;
+    for (const k of PARTS) b.parts[k].clear(); b.lgpu = []; b.traced0 = st.traced;
     if (b.phase === 'still') b.phase = 'moving';
     else { b.phase = 'still'; b.i++; if (b.i >= BENCH_STOPS.length) benchEnd(app); }
   }
@@ -544,13 +575,26 @@ function benchStep(app: App, dt: number) {
 function benchEnd(app: App) {
   const b = app.bench; app.bench = undefined; if (!b || !b.rows.length) return;
   const head = `1 WTC v${__VERSION__} benchmark · ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${innerWidth}x${innerHeight} @${devicePixelRatio} · preset ${settings.preset} (scale ${settings.renderScale}, shadows ${settings.shadows}, light ${settings.lightTexel} ft, tex ${settings.texSize}, cap ${settings.fpsCap || 'display'}, TAA ${settings.taa ? 'on' : 'off'})` +
-    (app.loadMs ? `\nload ms: ${Object.entries(app.loadMs).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')}` : '');
+    (app.loadMs ? `\nload ms: ${Object.entries(app.loadMs).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')}` : '') + benchLight(app, b) + benchMemory(app);
   const txt = benchText(b.rows, head);
   console.log(txt); console.log(JSON.stringify({ head, rows: b.rows }));
   benchEl.textContent = txt + '\n\n(copied to the clipboard when allowed; also in the console as JSON) — click to close';
   benchEl.style.display = 'block';
   void navigator.clipboard?.writeText(txt).catch(() => undefined);
-  (window as unknown as { __WTC_BENCH?: unknown }).__WTC_BENCH = { head, rows: b.rows };
+  (window as unknown as { __WTC_BENCH?: unknown }).__WTC_BENCH = { head, rows: b.rows, text: txt };
+}
+/** v2.7.1: the benchmark's header lines for the light (its size and how far it got) and the memory */
+function benchLight(app: App, b: NonNullable<App['bench']>): string {
+  const st = app.light!.stats, f = (x: number | null, d = 2) => (x === null ? 'n/a' : x.toFixed(d));
+  return `\nlight: ${st.backend} · ${st.texels} texels · atlas ${st.atlas} · sweeps ${b.sweeps0} -> ${st.sweeps} during the run` +
+    ` (first sweep done ${st.firstSweepSec ? st.firstSweepSec.toFixed(1) + ' s' : 'not yet'} after the start; last sweep ${st.sweepSec ? st.sweepSec.toFixed(1) + ' s' : '-'})` +
+    ` · batch ${st.batch} texels: GPU ${f(st.gpuMs)} ms (trace ${f(st.traceMs)}, resolve ${f(st.resolveMs)}), latency ${st.ms.toFixed(1)} ms${st.asleep ? ' · settled' : ''}`;
+}
+function benchMemory(app: App): string {
+  const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+  return `\nmemory: JS heap ${m ? (m.usedJSHeapSize / 1048576).toFixed(0) + ' MB' : 'n/a'}` +
+    (app.loadHeap ? ` (after ${Object.entries(app.loadHeap).map(([k, v]) => `${k} ${v.toFixed(0)}`).join(' · ')} MB)` : '') +
+    ` · GPU: light ${mb(app.light?.stats.gpuBytes)}, geometry ${mb(app.geoBytes)}, textures ${mb(app.texBytes)}`;
 }
 const benchEl = document.createElement('pre');
 benchEl.style.cssText = 'position:fixed;left:2%;top:6%;right:2%;max-height:86%;overflow:auto;margin:0;padding:14px;background:rgba(10,12,15,.92);color:#cfe3c0;font:12px/1.35 ui-monospace,monospace;z-index:30;display:none;white-space:pre';
@@ -662,7 +706,10 @@ function drawHud(app: App) {
   hud.textContent =
     `1 WTC · v${__VERSION__} · ${app.sceneName === 'lab' ? 'ENGINE TEST LAB (not part of the building)' : 'SITE'}\n` +
     `render  ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${app.fps.toFixed(0)} fps · ${app.built!.drawCalls} meshes, ${(app.built!.tris / 1000).toFixed(1)}k tris\n` +
-    (app.dev ? `view    DEV: flat colours, no light or textures (main menu > Options > Gameplay)\n` : `light   ${st.backend} · ${(st.texels / 1000).toFixed(0)}k texels ${st.atlas} · sweep ${st.sweeps} · ${st.asleep ? 'settled: resting' : `${st.ms.toFixed(1)} ms/batch`}${app.post ? ' · TAAU' : ''}\n` +
+    (app.dev ? `view    DEV: flat colours, no light or textures (main menu > Options > Gameplay)\n` : `light   ${st.backend} · ${(st.texels / 1000).toFixed(0)}k texels ${st.atlas} · sweep ${st.sweeps}` +
+    `${st.firstSweepSec ? ` (the last took ${st.sweepSec.toFixed(1)} s; the first was done ${st.firstSweepSec.toFixed(1)} s after the start)` : ''}${app.post ? ' · TAAU' : ''}\n` +
+    `        ${st.asleep ? 'settled: resting' : `${(st.perSec / 1e6).toFixed(2)} M texels/s · batch ${(st.batch / 1000).toFixed(1)}k texels: ` +
+      `${st.gpuMs !== null ? `GPU ${st.gpuMs.toFixed(2)} ms (trace ${st.traceMs!.toFixed(2)} · resolve ${st.resolveMs!.toFixed(2)}) · ` : ''}${st.gpuMs !== null ? 'latency' : 'took'} ${st.ms.toFixed(1)} ms`}\n` +
     `        ${circ || 'no fixtures'}${app.world!.sky ? ' · sun + sky' : ''}\n`) +
     `at      x ${p.x.toFixed(1)}  z ${p.z.toFixed(1)}  El ${fmtFt(el)}  (${floorName(fl)} level)${app.player!.god ? '  · GOD' : ''}\n` +
     `frame   ${diagLine(app)}\n` +
@@ -708,6 +755,9 @@ function qaHook(app: App) {
     get scene() { return app.sceneName; },
     get dev() { return app.dev; },
     get loadMs() { return app.loadMs; },
+    /** v2.7.1: start the benchmark (B) from a script (qa/bench.py); its report is __WTC_BENCH when done */
+    bench: () => { app.state = 'play'; app.menu?.hide(); benchStart(app); return !!app.bench; },
+    get benching() { return !!app.bench; },
     get gpu() { return app.gpu; },
     stats: () => ({ sun: app.sun ? { I: app.sun.intensity, lum: app.sunLum, cast: app.sun.castShadow, map: app.sun.shadow.mapSize.x } : null, shadowsSetting: settings.shadows, ...app.light!.stats, draw: app.built!.drawCalls, tris: app.built!.tris, exposure: app.lib.exposure.value, fps: app.fps, texel: app.ls?.atlas.texel ?? 0, solids: app.world!.solids.length, emitters: app.world!.emitters.length }),
     sweeps: () => app.light!.sweeps(),

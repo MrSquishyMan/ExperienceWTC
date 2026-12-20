@@ -5,7 +5,7 @@
 // so the new light takes over within a few sweeps.
 import * as THREE from 'three/webgpu';
 import type { LightScene } from './prepare';
-import { dynFloats, writeDyn, makeUni, uniBytes, CapSchedule } from './engine_shared';
+import { dynFloats, writeDyn, makeUni, uniBytes, CapSchedule, LightRate } from './engine_shared';
 export { CAP_MAX } from './engine_shared';
 import { KERNEL_WGSL } from './kernel.wgsl';
 import { CpuKernel, resolveCpu } from './kernel_cpu';
@@ -16,7 +16,13 @@ import { startWorker, type WorkerLike } from '../core/worker';
 /** first GPU batch (texels); then sized to ~6 ms of GPU time */
 const BATCH_START = 16384;
 
-export interface LightStats { backend: string; texels: number; sweeps: number; spp: number; batch: number; ms: number; atlas: string; asleep?: boolean }
+/** `ms`: a batch's time from submitting it to its results landing (GPU: the latency, which includes waiting on the frames drawn
+ *  meanwhile; CPU: the workers' time).  v2.7.1: the GPU time of a batch's trace and resolve passes, from timestamp queries (null where
+ *  the device has none); the rate (texels / s), the last sweep's length, the first sweep's time after a start; the light's GPU memory */
+export interface LightStats {
+  backend: string; texels: number; sweeps: number; spp: number; batch: number; ms: number; atlas: string; asleep?: boolean;
+  gpuMs: number | null; traceMs: number | null; resolveMs: number | null; traced: number; perSec: number; sweepSec: number; firstSweepSec: number; gpuBytes: number;
+}
 /** v2.0.26: sweeps of the long average after which the light engine stops tracing until something changes (a door, a circuit, a
  *  setting); set from the settings ('Light settling'). 0: never sleeps (QA's GPU = CPU and over-time checks keep it going) */
 export let SETTLE_SWEEPS = 256;
@@ -55,6 +61,9 @@ export class GpuLight implements LightEngine {
   private batch: number; private dyn: Float32Array; private dirtyDyn = false; private revalidate = false;
   private unsub: () => void;
   private tLast = 0;
+  /** v2.7.1: timestamp queries round the trace and resolve passes (where the device has them): the batches' real GPU time */
+  private ts: { qs: GPUQuerySet; res: GPUBuffer; read: GPUBuffer } | null = null;
+  private rate = new LightRate();
 
   constructor(private device: GPUDevice, readonly ls: LightScene, private world: World) {
     const T = ls.counts.tex, dev = device;
@@ -74,7 +83,14 @@ export class GpuLight implements LightEngine {
     this.dirTex = wrapExternal(this.texD, ls.atlas.w, ls.atlas.h, THREE.UnsignedByteType);
     this.batch = Math.min(T, BATCH_START);
     this.caps = new CapSchedule(T);
-    this.stats = { backend: 'GPU (WebGPU compute)', texels: T, sweeps: 0, spp: 0, batch: this.batch, ms: 0, atlas: `${ls.atlas.w}×${ls.atlas.h} @ ${(ls.atlas.texel * 12).toFixed(1)}"` };
+    if (dev.features.has('timestamp-query')) this.ts = {
+      qs: dev.createQuerySet({ label: 'light.time', type: 'timestamp', count: 4 }),
+      res: dev.createBuffer({ label: 'light.timeResolve', size: 32, usage: GPUBufferUsage.QUERY_RESOLVE | C }),
+      read: dev.createBuffer({ label: 'light.timeRead', size: 32, usage: GPUBufferUsage.MAP_READ | D }),
+    };
+    const gpuBytes = Object.values(this.B).reduce((s, b) => s + b.size, 0) + ls.atlas.w * ls.atlas.h * (8 + 4);
+    this.stats = { backend: 'GPU (WebGPU compute)', texels: T, sweeps: 0, spp: 0, batch: this.batch, ms: 0, atlas: `${ls.atlas.w}×${ls.atlas.h} @ ${(ls.atlas.texel * 12).toFixed(1)}"`,
+      gpuMs: null, traceMs: null, resolveMs: null, traced: 0, perSec: 0, sweepSec: 0, firstSweepSec: 0, gpuBytes };
     this.unsub = this.listen(world);
   }
 
@@ -119,7 +135,7 @@ export class GpuLight implements LightEngine {
     const err = await dev.popErrorScope();
     if (err) throw new Error('light engine: ' + err.message);
     await dev.queue.onSubmittedWorkDone();
-    this.ready = true;
+    this.ready = true; this.rate.start(performance.now());
   }
 
   private runOnce(p: GPUComputePipeline, g: number, offset: number, count: number, cap = this.caps.value) {
@@ -157,23 +173,40 @@ export class GpuLight implements LightEngine {
     const u = makeUni(this.ls, this.frame, used);
     dev.queue.writeBuffer(this.B.uT, 0, uniBytes(u, off, count));
     dev.queue.writeBuffer(this.B.uR, 0, uniBytes(u, off, count));
-    const enc = dev.createCommandEncoder();
-    let pass = enc.beginComputePass(); pass.setPipeline(this.pipes.trace); pass.setBindGroup(0, this.groups[0]); dispatch(pass, count); pass.end();
-    pass = enc.beginComputePass(); pass.setPipeline(this.pipes.resolve); pass.setBindGroup(0, this.groups[1]); dispatch(pass, count); pass.end();
+    const enc = dev.createCommandEncoder(), ts = this.ts;
+    const tw = (i: number): GPUComputePassDescriptor | undefined => ts ? { timestampWrites: { querySet: ts.qs, beginningOfPassWriteIndex: i, endOfPassWriteIndex: i + 1 } } : undefined;
+    let pass = enc.beginComputePass(tw(0)); pass.setPipeline(this.pipes.trace); pass.setBindGroup(0, this.groups[0]); dispatch(pass, count); pass.end();
+    pass = enc.beginComputePass(tw(2)); pass.setPipeline(this.pipes.resolve); pass.setBindGroup(0, this.groups[1]); dispatch(pass, count); pass.end();
+    if (ts) { enc.resolveQuerySet(ts.qs, 0, 4, ts.res, 0); enc.copyBufferToBuffer(ts.res, 0, ts.read, 0, 32); }
     dev.queue.submit([enc.finish()]);
     this.busy = true;
     const t0 = performance.now();
-    dev.queue.onSubmittedWorkDone().then(() => {
-      this.busy = false; this.version++;
-      const ms = performance.now() - t0; this.stats.ms = this.stats.ms * 0.8 + ms * 0.2;
-      // keep each batch near its budget of GPU time (6 ms beside a drawn frame, 14 ms when nothing is drawn)
-      const B = this.budgetMs;
-      if (ms < B * 0.66 && this.batch < T) this.batch = Math.min(T, Math.ceil(this.batch * 1.25));
-      else if (ms > B * 1.6 && this.batch > 4096) this.batch = Math.floor(this.batch * 0.8);
-      this.stats.batch = this.batch;
-      this.offset = (off + count) % T; this.doneInSweep += count; this.caps.batch(used, count);
-      if (this.doneInSweep >= T) { this.doneInSweep = 0; this.sweepCount++; this.caps.sweep(); }
-      this.stats.sweeps = this.sweepCount; this.stats.spp = Math.min(this.caps.value, this.sweepCount);
+    dev.queue.onSubmittedWorkDone().then(async () => {
+      try {
+        this.version++;
+        const now = performance.now(), ms = now - t0; this.stats.ms = this.stats.ms * 0.8 + ms * 0.2;
+        // keep each batch near its budget of GPU time (6 ms beside a drawn frame, 14 ms when nothing is drawn).  (v2.7.1: `ms` is the
+        // latency, not the GPU time: measured below, for the batch sizing to use in v2.7.2)
+        const B = this.budgetMs;
+        if (ms < B * 0.66 && this.batch < T) this.batch = Math.min(T, Math.ceil(this.batch * 1.25));
+        else if (ms > B * 1.6 && this.batch > 4096) this.batch = Math.floor(this.batch * 0.8);
+        this.stats.batch = this.batch;
+        this.offset = (off + count) % T; this.doneInSweep += count; this.caps.batch(used, count);
+        this.rate.traced(count, now);
+        if (this.doneInSweep >= T) { this.doneInSweep = 0; this.sweepCount++; this.caps.sweep(); this.rate.sweep(now); }
+        this.stats.sweeps = this.sweepCount; this.stats.spp = Math.min(this.caps.value, this.sweepCount);
+        Object.assign(this.stats, { traced: this.rate.total, perSec: this.rate.perSec, sweepSec: this.rate.sweepSec, firstSweepSec: this.rate.firstSweepSec });
+        if (ts) {
+          await ts.read.mapAsync(GPUMapMode.READ);
+          const q = new BigUint64Array(ts.read.getMappedRange().slice(0)); ts.read.unmap();
+          const tr = Number(q[1] - q[0]) / 1e6, rs = Number(q[3] - q[2]) / 1e6;
+          if (q[1] >= q[0] && q[3] >= q[2] && tr < 1e4 && rs < 1e4) {
+            const ema = (a: number | null, x: number) => (a === null ? x : a * 0.8 + x * 0.2);
+            this.stats.traceMs = ema(this.stats.traceMs, tr); this.stats.resolveMs = ema(this.stats.resolveMs, rs);
+            this.stats.gpuMs = this.stats.traceMs + this.stats.resolveMs!;
+          }
+        }
+      } finally { this.busy = false; }
     });
     this.tLast = t0;
   }
@@ -184,7 +217,7 @@ export class GpuLight implements LightEngine {
     const dev = this.device, e0 = this.ls.off.solid * 4, n = this.ls.counts.solids * 20;   // (typed array: offset and size in elements)
     dev.queue.writeBuffer(this.B.scene, e0 * 4, bs(this.ls.buf), e0, n);
     for (let a = 0; a < this.ls.counts.tex; a += 16384) { this.runOnce(this.pipes.validate, 2, a, Math.min(16384, this.ls.counts.tex - a)); await dev.queue.onSubmittedWorkDone(); }
-    this.caps.event(); this.sweepCount = 0; this.doneInSweep = 0; this.ready = true;
+    this.caps.event(); this.sweepCount = 0; this.doneInSweep = 0; this.ready = true; this.rate.start(performance.now());
   }
 
   /** QA: one trace pass over every texel at a given frame number, from zero, returning the raw sums (acc) */
@@ -216,7 +249,10 @@ export class GpuLight implements LightEngine {
     await rb.mapAsync(GPUMapMode.READ); const out = new Float32Array(rb.getMappedRange().slice(0)); rb.unmap(); rb.destroy();
     return out;
   }
-  dispose(): void { this.unsub(); for (const b of Object.values(this.B)) b.destroy(); this.texL.destroy(); this.texD.destroy(); }
+  dispose(): void {
+    this.unsub(); for (const b of Object.values(this.B)) b.destroy(); this.texL.destroy(); this.texD.destroy();
+    if (this.ts) { this.ts.qs.destroy(); this.ts.res.destroy(); this.ts.read.destroy(); }
+  }
 }
 
 const bs = (a: ArrayBufferView) => a as unknown as ArrayBufferView<ArrayBuffer>;
@@ -255,7 +291,7 @@ export class CpuLight implements LightEngine {
   private K: CpuKernel;
   private outL: Float32Array; private outD: Uint8Array; private half: Uint16Array;
   private dyn: Float32Array; private caps: CapSchedule; private capUsed = 0; private frame = 0; private pending = 0; private sweepCount = 0; private unsub: () => void;
-  private lastUpload = 0; private moved = false;
+  private lastUpload = 0; private moved = false; private rate = new LightRate();
 
   constructor(readonly ls: LightScene, private world: World, nThreads: number) {
     const T = ls.counts.tex, W = ls.atlas.w, H = ls.atlas.h;
@@ -268,7 +304,8 @@ export class CpuLight implements LightEngine {
     this.caps = new CapSchedule(T);
     const n = Math.max(1, nThreads), step = Math.ceil(T / n);
     for (let i = 0; i < n; i++) this.ranges.push([i * step, Math.min(T, (i + 1) * step)]);
-    this.stats = { backend: `CPU (${n} worker thread${n > 1 ? 's' : ''})`, texels: T, sweeps: 0, spp: 0, batch: T, ms: 0, atlas: `${W}×${H} @ ${(ls.atlas.texel * 12).toFixed(1)}"` };
+    this.stats = { backend: `CPU (${n} worker thread${n > 1 ? 's' : ''})`, texels: T, sweeps: 0, spp: 0, batch: T, ms: 0, atlas: `${W}×${H} @ ${(ls.atlas.texel * 12).toFixed(1)}"`,
+      gpuMs: null, traceMs: null, resolveMs: null, traced: 0, perSec: 0, sweepSec: 0, firstSweepSec: 0, gpuBytes: W * H * (8 + 4) };
     this.unsub = (() => {
       const fn = (e: WorldEvent) => { writeDyn(ls, world, this.dyn); this.caps.event(); if (e.kind === 'solid') this.moved = true; };
       world.listeners.add(fn); return () => world.listeners.delete(fn);
@@ -288,7 +325,7 @@ export class CpuLight implements LightEngine {
       w.postMessage({ kind: 'texFace', texFace: this.K.texFace });
       w.onmessage = (m: MessageEvent) => this.onResult(m.data);
     }
-    this.ready = true;
+    this.ready = true; this.rate.start(performance.now());
   }
 
   private onResult(d: { t0: number; t1: number; acc: Float32Array; dacc: Float32Array; iacc: Float32Array; ms: number }) {
@@ -299,6 +336,8 @@ export class CpuLight implements LightEngine {
       this.caps.batch(this.capUsed, this.ls.counts.tex); this.sweepCount++; this.caps.sweep();
       this.stats.sweeps = this.sweepCount; this.stats.spp = Math.min(this.caps.value, this.sweepCount);
       const now = performance.now();
+      this.rate.traced(this.ls.counts.tex, now); this.rate.sweep(now);
+      Object.assign(this.stats, { traced: this.rate.total, perSec: this.rate.perSec, sweepSec: this.rate.sweepSec, firstSweepSec: this.rate.firstSweepSec });
       if (now - this.lastUpload > 250 || this.sweepCount < 8) { this.upload(); this.lastUpload = now; this.uploadOwed = false; } else this.uploadOwed = true;
     }
   }
@@ -333,7 +372,7 @@ export class CpuLight implements LightEngine {
     res.forEach((f, i) => { this.K.texFace.set(f.flags, this.ranges[i][0]); this.K.texNb.set(f.nb, this.ranges[i][0]); });
     for (const w of this.workers) { w.postMessage({ kind: 'texFace', texFace: this.K.texFace }); w.onmessage = (m: MessageEvent) => this.onResult(m.data); }
     for (const a of [this.K.acc, this.K.dacc, this.K.iacc, this.K.irr]) a.fill(0);
-    this.caps.event(); this.sweepCount = 0; this.ready = true;
+    this.caps.event(); this.sweepCount = 0; this.ready = true; this.rate.start(performance.now());
   }
   async readIrr(): Promise<Float32Array> { return this.K.irr.slice(); }
   dispose(): void { this.unsub(); for (const w of this.workers) w.terminate(); }

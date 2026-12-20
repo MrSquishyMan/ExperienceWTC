@@ -35,6 +35,13 @@ export class MaterialLib {
   /** textures read from the browser's cache at the last load (the rest were generated) */
   hits = 0;
   constructor() { this.macro = mkTex(macroTex(256, 4242), 256, false); }
+  /** v2.7.1: the surface textures' GPU memory, bytes (RGBA8, a full mip chain: 4/3 of the top level); the sky's (RGBA16F) included */
+  textureBytes(): number {
+    const px = (t: THREE.Texture | null) => { const im = t?.image as { width?: number; height?: number } | undefined; return im?.width && im.height ? im.width * im.height : 0; };
+    let n = px(this.macro) * 4;
+    for (const t of this.tex.values()) n += (px(t.a) + px(t.n)) * 4;
+    return Math.round(n * 4 / 3 + px(this.skyTex) * 8 * 4 / 3);
+  }
 
   /** generate every material's textures in worker threads */
   async load(size: number, threads: number, progress: (f: number, label: string) => void): Promise<void> {

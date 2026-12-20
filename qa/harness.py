@@ -51,10 +51,13 @@ class Page:
         await self.page.screenshot(path=p); return p
 
 @contextlib.asynccontextmanager
-async def open_build(query='', size=(1280, 720)):
+async def open_build(query='', size=(1280, 720), headless=True):
+    """headless=False (v2.7.1, qa/bench.py): a visible window with a real, presented canvas; not throttled when other windows cover it"""
+    args = ARGS if headless else [a for a in ARGS if not a.startswith('--headless')] + [
+        '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']
     with serve() as base:
         async with async_playwright() as pw:
-            b = await pw.chromium.launch(executable_path=CHROME, headless=True, args=ARGS)
+            b = await pw.chromium.launch(executable_path=CHROME, headless=headless, args=args)
             ctx = await b.new_context(viewport={'width': size[0], 'height': size[1]})
             page = await ctx.new_page(); logs = []
             page.on('console', lambda m: logs.append(f'[{m.type}] {m.text}'))

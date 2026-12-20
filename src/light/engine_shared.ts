@@ -51,6 +51,30 @@ export function uniBytes(u: Uni, offset: number, count: number): ArrayBuffer {
 
 
 /**
+ * v2.7.1: how fast the light fills in, measured: texels traced (in all, and per second over the last 2 s), how long the last full
+ * sweep took, and how long after the engine started (or the light started over) the first sweep was done.  Times in ms from
+ * performance.now(); results in seconds.
+ */
+export class LightRate {
+  private t0 = 0; private sweepT0 = 0; private win: [number, number][] = [];
+  /** texels traced since the engine started */
+  total = 0;
+  perSec = 0; sweepSec = 0; firstSweepSec = 0;
+  start(now: number) { this.t0 = this.sweepT0 = now; this.win = []; this.perSec = this.sweepSec = this.firstSweepSec = 0; }
+  traced(count: number, now: number) {
+    this.total += count; this.win.push([now, count]);
+    while (this.win.length > 2 && now - this.win[1][0] > 2000) this.win.shift();
+    // the first entry's batch ran before the window opened: count the texels after it over the time since it
+    const span = now - this.win[0][0];
+    if (span > 0) this.perSec = (this.win.reduce((s, w) => s + w[1], 0) - this.win[0][1]) / (span / 1000);
+  }
+  sweep(now: number) {
+    this.sweepSec = (now - this.sweepT0) / 1000; this.sweepT0 = now;
+    if (!this.firstSweepSec) this.firstSweepSec = (now - this.t0) / 1000;
+  }
+}
+
+/**
  * How long a texel's running mean remembers.  After a change every texel's history is dropped at its next visit (cap 0), so the
  * new direct light shows at once; for 6 more sweeps each texel keeps only its newest sample, so the bounce (one more bounce per
  * sweep) settles on the new light instead of averaging in the old; then the window doubles every sweep up to CAP_MAX.

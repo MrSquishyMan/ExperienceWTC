@@ -21,8 +21,22 @@ export interface DiagSnapshot {
   geometries: number; textures: number; heapMB: number | null; light: string; cascadesPerSec: number; skippedPct: number;
 }
 
+/** v2.7.1: the parts of a frame's CPU time: drawing (the renderer's calls, shadow cascades and temporal AA included), the light engine's
+ *  update (its dispatch, not the GPU's work), the walk (player, doors) and the exposure meter's own render of the scene; the rest of the
+ *  frame (the HUD, the loop) is what the total leaves */
+export const PARTS = ['draw', 'light', 'walk', 'meter'] as const;
+export type Part = typeof PARTS[number];
+export type Parts = Record<Part, Series>;
+export const newParts = (n = 600): Parts => ({ draw: new Series(n), light: new Series(n), walk: new Series(n), meter: new Series(n) });
+
 export class Diag {
   readonly cpu = new Series(); readonly interval = new Series(); gpuMs: number | null = null;
+  readonly part = newParts();
+  /** this frame's parts, added to by the code that runs them, committed once per frame */
+  readonly cur: Record<Part, number> = { draw: 0, light: 0, walk: 0, meter: 0 };
+  /** time a part of the frame */
+  time<T>(p: Part, fn: () => T): T { const t = performance.now(); try { return fn(); } finally { this.cur[p] += performance.now() - t; } }
+  commit(also?: Parts) { for (const p of PARTS) { this.part[p].add(this.cur[p]); also?.[p].add(this.cur[p]); this.cur[p] = 0; } }
   drawn = 0; drawnTotal = 0; loops = 0; skipped = 0; cascades = 0; private t0 = performance.now(); private lastDraw = 0;
   drawnFps = 0; loopFps = 0; cascadesPerSec = 0; skippedPct = 0; calls = 0; tris = 0;
   private gpuSum = 0; private gpuFrames = 0;
@@ -60,10 +74,17 @@ export const BENCH_STOPS: [string, [number, number, number], number, number][] =
 });
 export const BENCH_HOLD = 4, BENCH_MOVE = 3;   // seconds held still (measured as stationary) and moving to the next stop
 
-export interface BenchRow { stop: string; phase: 'still' | 'moving'; fps: number; p50: number; p95: number; p99: number; max: number; gpu: number | null; cpu: number; calls: number; tris: number; drawnPct: number }
+/** a phase's row.  v2.7.1: the CPU's parts (means per frame: drawing, the light's update, the exposure meter), the light's GPU time per
+ *  batch (timestamp queries; null without them) and the texels it traced per second over the phase */
+export interface BenchRow {
+  stop: string; phase: 'still' | 'moving'; fps: number; p50: number; p95: number; p99: number; max: number; gpu: number | null; cpu: number; calls: number; tris: number; drawnPct: number;
+  draw: number; light: number; meter: number; lgpu: number | null; mtex: number;
+}
 export function benchText(rows: BenchRow[], head: string): string {
   const f = (x: number | null, d = 1) => (x === null || !isFinite(x) ? '  -  ' : x.toFixed(d).padStart(6));
-  const lines = [head, 'stop                                   phase    fps   p50ms  p95ms  p99ms  maxms  gpu ms cpu ms   calls    ktris drawn%'];
-  for (const r of rows) lines.push(`${r.stop.padEnd(38).slice(0, 38)} ${r.phase.padEnd(7)}${f(r.fps, 0)} ${f(r.p50)} ${f(r.p95)} ${f(r.p99)} ${f(r.max)} ${f(r.gpu, 2)} ${f(r.cpu, 2)} ${String(r.calls).padStart(7)} ${f(r.tris / 1000, 0)}  ${f(r.drawnPct, 0)}`);
+  const lines = [head,
+    '                                                                         frame CPU ms (mean)                         light',
+    'stop                                   phase    fps   p50ms  p95ms  p99ms  maxms  gpu ms   all   draw  light  meter   calls    ktris drawn% gpu ms  Mtex/s'];
+  for (const r of rows) lines.push(`${r.stop.padEnd(38).slice(0, 38)} ${r.phase.padEnd(7)}${f(r.fps, 0)} ${f(r.p50)} ${f(r.p95)} ${f(r.p99)} ${f(r.max)} ${f(r.gpu, 2)} ${f(r.cpu, 2)}${f(r.draw, 2)}${f(r.light, 2)}${f(r.meter, 2)} ${String(r.calls).padStart(7)} ${f(r.tris / 1000, 0)}  ${f(r.drawnPct, 0)} ${f(r.lgpu, 2)} ${f(r.mtex, 2)}`);
   return lines.join('\n');
 }

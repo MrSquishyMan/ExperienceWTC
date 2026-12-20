@@ -1,0 +1,19 @@
+1 WTC v2.7.1 benchmark · WebGPU · 1600x900 @1 · preset high (scale 1, shadows 3, light 0.25 ft, tex 2048, cap 60, TAA on)
+load ms: textures 3216 · world 3457 · light prep 10694 · light engine 2430 · geometry 5176 · shaders 1724
+light: GPU (WebGPU compute) · 7290760 texels · atlas 4096×7292 @ 18.8" · sweeps 0 -> 0 during the run (first sweep done not yet after the start; last sweep -) · batch 3435 texels: GPU 0.58 ms (trace 0.57, resolve 0.02), latency 100.5 ms
+memory: JS heap 3211 MB (after textures 663 · world 912 · light 2480 · geometry 4751 · shaders 4831 MB) · GPU: light 973 MB, geometry 635 MB, textures 790 MB
+                                                                         frame CPU ms (mean)                         light
+stop                                   phase    fps   p50ms  p95ms  p99ms  maxms  gpu ms   all   draw  light  meter   calls    ktris drawn% gpu ms  Mtex/s
+aerial, both towers                    still      43   20.8   42.3   44.5   47.7   1.04  23.15 21.15  0.01  1.88    1315   1793      99   0.36   0.03
+-> pit edge, looking at the towers     moving     19   58.0   78.3   80.0   80.0   1.46  51.80 42.02  0.01  9.55    1273   1610     100   0.37   0.02
+pit edge, looking at the towers        still      46   20.2   39.0   40.0   43.1   0.59  21.79 19.97  0.01  1.72    1273   1610     100   0.34   0.04
+-> El 350 spandrels, outside           moving     23   52.4   65.8   76.2   76.2   1.32  44.01 36.40  0.02  7.37     423   1353     100   0.58   0.02
+El 350 spandrels, outside              still      60   18.1   20.8   25.3   25.3   0.47   8.89  8.22  0.05  0.51     421   1352     100   0.42   0.15
+-> Floor 9 band, inside                moving     55   18.2   34.7   43.3   45.2   0.76  14.82 13.47  0.02  1.22     140     37     100   0.02   0.08
+Floor 9 band, inside                   still      60   18.1   19.5   21.4   23.0   0.26   4.55  4.13  0.07  0.25     140     37     100   0.62   0.43
+-> pit floor among the columns         moving     43   21.4   38.5   41.8   42.1   0.86  20.61 18.20  0.03  2.26     458   1572     100   0.76   0.09
+pit floor among the columns            still      60   18.1   20.6   26.2   26.4   0.46   9.24  8.58  0.05  0.53     457   1572     100   0.62   0.15
+-> corner chamfer, outside             moving     32   27.5   57.4   64.3   64.3   1.24  30.15 26.59  0.02  3.42    1088   2192     100   0.52   0.04
+corner chamfer, outside                still      54   17.2   34.6   36.5   37.2   1.09  18.28 16.99  0.01  1.20    1088   2192     100   0.95   0.05
+-> aerial, both towers                 moving     20   54.6   68.2   69.6   69.6   1.50  50.17 41.26  0.01  8.63    2735   3762     100   0.82   0.02
+machine: Windows-11-10.0.26300-SP0, 24 threads, adapter nvidia blackwell; window 1600x900; held still 20 s before the run

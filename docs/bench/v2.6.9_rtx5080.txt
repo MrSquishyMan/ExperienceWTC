@@ -1,0 +1,21 @@
+Baseline for v2.7 (taken 2026-12-19 by Claude on the user's computer: Ryzen 9 7900X, RTX 5080, Windows 11; the Claude app's
+built-in browser, Chrome 156, WebGPU on the Blackwell adapter; the pane on screen; page served from dist/ over localhost).
+Site loaded with ?nomenu, default settings (preset high).  Light engine: 7,290,760 texels, atlas 4096 x 7292 @ 18.8" (the setting
+asks 3": the atlas cap forced it 6.3x coarser); batch stuck at 3,435 texels, "15 - 19 ms/batch" (submit -> work done, i.e. latency,
+not GPU time); about 75 s after load still sweep 0; 23 sweeps a few minutes later, then none in 10 s.  JS heap 4.7 GB after load.
+
+1 WTC v2.6.9 benchmark · WebGPU · 1179x1295 @1 · preset high (scale 1, shadows 3, light 0.25 ft, tex 2048, cap 60, TAA on)
+load ms: textures 3223 · world 3545 · light prep 10751 · light engine 2998 · geometry 4903 · shaders 7861
+stop                                   phase    fps   p50ms  p95ms  p99ms  maxms  gpu ms cpu ms   calls    ktris drawn%
+aerial, both towers                    still      37   18.5   37.8   44.9  597.7   0.79  23.01    1283   1787      99
+-> pit edge, looking at the towers     moving     24   43.0   60.0   64.7   64.7   1.06  41.24    1037   1447     100
+pit edge, looking at the towers        still      49   17.0   34.4  146.0  195.7   0.74  20.29    1037   1447     100
+-> El 350 spandrels, outside           moving     23   49.2   65.9   74.9   74.9   1.10  43.17     246    739     100
+El 350 spandrels, outside              still      60   18.2   20.3   23.7   24.8   0.39   5.87     246    739     100
+-> Floor 9 band, inside                moving     58   15.5   36.3   48.1   48.5   0.48  12.41     109     29     100
+Floor 9 band, inside                   still      60   18.2   19.7   21.1   21.8   0.29   3.43     109     29     100
+-> pit floor among the columns         moving     51   18.3   37.6   48.3   48.6   0.80  15.52     274   1051     100
+pit floor among the columns            still      60   18.1   20.0   22.8   22.8   0.41   5.01     274   1051     100
+-> corner chamfer, outside             moving     41   22.1   47.3   55.1   55.8   0.93  22.13    1012   2099     100
+corner chamfer, outside                still      60   14.8   28.7   36.3   40.1   0.66  15.49    1012   2099     100
+-> aerial, both towers                 moving     25   41.4   53.5   69.9   69.9   1.44  39.48    1284   1787     100
