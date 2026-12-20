@@ -438,6 +438,8 @@ function applySettings(app: App) {
     else { setupSun(app); void warmPipelines(app); }   // new cascades = new shaders: compile them all now (a lazy compile stalled frames for seconds, v2.0.27 benchmark)
   }
 }
+/** QA (v2.7.2, qa/compare.py): the light engine held (no batches sent) while views are taken at one sweep count */
+let lightHold = false;
 function frame(app: App, dt: number) {
   if (app.loading) return;   // the loading screen is up
   // v2.0.25: the main menu is a still picture of the site; nothing 3D is drawn behind it (the loaded level waits, its light too)
@@ -449,8 +451,9 @@ function frame(app: App, dt: number) {
   }
   syncSun(app);
   if (app.state !== 'play') { hint('');   // the pause menu: the view holds; the light keeps settling
-    app.diag.time('light', () => light.update()); app.frames++;
+    app.frames++;
     present(app, dt);
+    app.diag.time('light', () => { if (!lightHold) light.update(); });   // (after the frame: see below)
     input.endFrame(); return;
   }
   const k = input.pressed;
@@ -482,9 +485,11 @@ function frame(app: App, dt: number) {
       placeDoor(d); world.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw);
     }
   });
-  app.diag.time('light', () => light.update());
   app.frames++;
   present(app, dt);
+  // v2.7.2: the light's batch goes to the GPU after the frame's own drawing, so the frame is not queued behind it (sent before, a batch
+  // of the light's budget delayed every frame by its length: the aerial stop's drawing took 24 ms of CPU instead of 17 while the light worked)
+  app.diag.time('light', () => { if (!lightHold) light.update(); });
   input.endFrame();
   if (app.frames % 6 === 0 && settings.showInfo) drawHud(app);
 }
@@ -503,13 +508,13 @@ function present(app: App, dt: number) {
   const adapting = Math.abs(target / cur - 1) > 0.002;
   const busy = key !== lastKey || light.version !== lastLight || adapting;
   if (busy) quietFrames = 0; else quietFrames++;
-  if (quietFrames > (app.post ? 12 : 1) && !app.offscreen && !app.bench) { app.diag.skipped++; light.budgetMs = 14; return; }   // nothing drawn: the light may use the frame   // still: draw nothing (a few frames more first: the temporal AA settles)
+  if (quietFrames > (app.post ? 12 : 1) && !app.offscreen && !app.bench) { app.diag.skipped++; light.budgetMs = lightBudget(app, false); return; }   // nothing drawn: the light may use the frame   // still: draw nothing (a few frames more first: the temporal AA settles)
   lastKey = key; lastLight = light.version;
   if (app.autoExp && !app.dev && !app.metering && meterDue(app)) app.diag.time('meter', () => void meter(app));   // (its render is synchronous; the read back is not)
   app.lib.exposure.value = cur * Math.pow(target / cur, Math.min(1, dt * 2.5));
   if (!app.offscreen) {
     app.renderer.info.autoReset = false; app.renderer.info.reset();   // count the whole frame: shadow maps, scene, temporal AA
-    app.light!.budgetMs = 6;
+    app.light!.budgetMs = lightBudget(app, true);
     app.diag.time('draw', () => draw(app));
     const t = performance.now(), inf = app.renderer.info.render;
     app.diag.presented(t, inf.drawCalls, inf.triangles);
@@ -517,6 +522,14 @@ function present(app: App, dt: number) {
   }
 }
 
+/** v2.7.2: the light's GPU time a frame (ms).  While frames are drawn: what is left of the frame interval the cap aims at (three
+ *  quarters of it, for headroom) after the render's own GPU time (timestamps; 4 ms where there are none), 1 - 8 ms; with nothing drawn,
+ *  14 ms.  (v2.0.27 - v2.7.1: 6 and 14, but measured on the latency, so the batches sat at their floor.) */
+function lightBudget(app: App, drawn: boolean): number {
+  if (!drawn) return 14;
+  const cap = Q.has('fps') ? Number(Q.get('fps')) : settings.fpsCap, frameMs = 1000 / (cap > 0 ? cap : 60);
+  return Math.max(1, Math.min(8, 0.75 * frameMs - (app.diag.gpuMs ?? 4)));
+}
 function diagLine(app: App): string {
   const d = app.diag, f = (x: number, k = 1) => (isFinite(x) ? x.toFixed(k) : '-');
   if (app.light?.stats.asleep && app.settleT0 && app.loadMs && app.loadMs.settle === undefined) app.loadMs.settle = performance.now() - app.settleT0;
@@ -588,7 +601,7 @@ function benchLight(app: App, b: NonNullable<App['bench']>): string {
   const st = app.light!.stats, f = (x: number | null, d = 2) => (x === null ? 'n/a' : x.toFixed(d));
   return `\nlight: ${st.backend} · ${st.texels} texels · atlas ${st.atlas} · sweeps ${b.sweeps0} -> ${st.sweeps} during the run` +
     ` (first sweep done ${st.firstSweepSec ? st.firstSweepSec.toFixed(1) + ' s' : 'not yet'} after the start; last sweep ${st.sweepSec ? st.sweepSec.toFixed(1) + ' s' : '-'})` +
-    ` · batch ${st.batch} texels: GPU ${f(st.gpuMs)} ms (trace ${f(st.traceMs)}, resolve ${f(st.resolveMs)}), latency ${st.ms.toFixed(1)} ms${st.asleep ? ' · settled' : ''}`;
+    ` · batch ${st.batch} texels: GPU ${f(st.gpuMs)} ms (trace ${f(st.traceMs)}, resolve ${f(st.resolveMs)}), latency ${st.ms.toFixed(1)} ms · ${st.asleep ? 'settled' : st.phase}`;
 }
 function benchMemory(app: App): string {
   const m = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
@@ -706,7 +719,7 @@ function drawHud(app: App) {
   hud.textContent =
     `1 WTC · v${__VERSION__} · ${app.sceneName === 'lab' ? 'ENGINE TEST LAB (not part of the building)' : 'SITE'}\n` +
     `render  ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${app.fps.toFixed(0)} fps · ${app.built!.drawCalls} meshes, ${(app.built!.tris / 1000).toFixed(1)}k tris\n` +
-    (app.dev ? `view    DEV: flat colours, no light or textures (main menu > Options > Gameplay)\n` : `light   ${st.backend} · ${(st.texels / 1000).toFixed(0)}k texels ${st.atlas} · sweep ${st.sweeps}` +
+    (app.dev ? `view    DEV: flat colours, no light or textures (main menu > Options > Gameplay)\n` : `light   ${st.backend} · ${(st.texels / 1000).toFixed(0)}k texels ${st.atlas} · sweep ${st.sweeps}${st.phase ? ` · ${st.phase}` : ''}${isFinite(st.change) ? ` (changed ${(st.change * 100).toFixed(2)}%)` : ''}` +
     `${st.firstSweepSec ? ` (the last took ${st.sweepSec.toFixed(1)} s; the first was done ${st.firstSweepSec.toFixed(1)} s after the start)` : ''}${app.post ? ' · TAAU' : ''}\n` +
     `        ${st.asleep ? 'settled: resting' : `${(st.perSec / 1e6).toFixed(2)} M texels/s · batch ${(st.batch / 1000).toFixed(1)}k texels: ` +
       `${st.gpuMs !== null ? `GPU ${st.gpuMs.toFixed(2)} ms (trace ${st.traceMs!.toFixed(2)} · resolve ${st.resolveMs!.toFixed(2)}) · ` : ''}${st.gpuMs !== null ? 'latency' : 'took'} ${st.ms.toFixed(1)} ms`}\n` +
@@ -758,6 +771,7 @@ function qaHook(app: App) {
     /** v2.7.1: start the benchmark (B) from a script (qa/bench.py); its report is __WTC_BENCH when done */
     bench: () => { app.state = 'play'; app.menu?.hide(); benchStart(app); return !!app.bench; },
     get benching() { return !!app.bench; },
+    hold: (on: boolean) => { lightHold = on; },
     get gpu() { return app.gpu; },
     stats: () => ({ sun: app.sun ? { I: app.sun.intensity, lum: app.sunLum, cast: app.sun.castShadow, map: app.sun.shadow.mapSize.x } : null, shadowsSetting: settings.shadows, ...app.light!.stats, draw: app.built!.drawCalls, tris: app.built!.tris, exposure: app.lib.exposure.value, fps: app.fps, texel: app.ls?.atlas.texel ?? 0, solids: app.world!.solids.length, emitters: app.world!.emitters.length }),
     sweeps: () => app.light!.sweeps(),

@@ -180,7 +180,7 @@ export function buildDevMeshes(world: World): Built {
 export class NoLight implements LightEngine {
   readonly lightTex = new THREE.Texture(); readonly dirTex = this.lightTex;
   readonly stats: LightStats = { backend: 'none (dev view)', texels: 0, sweeps: 0, spp: 0, batch: 0, ms: 0, atlas: '-', asleep: true,
-    gpuMs: null, traceMs: null, resolveMs: null, traced: 0, perSec: 0, sweepSec: 0, firstSweepSec: 0, gpuBytes: 0 };
+    gpuMs: null, traceMs: null, resolveMs: null, traced: 0, perSec: 0, sweepSec: 0, firstSweepSec: 0, gpuBytes: 0, phase: '', change: NaN };
   readonly ready = true; readonly version = 0; budgetMs = 0;
   update() { /* nothing */ }
   readIrr() { return Promise.resolve(new Float32Array(0)); }

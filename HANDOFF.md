@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.1 (2026-12-19; conversation v2.7, on the user's computer: **optimization, lighting fixes and engine updates**, §7 item 0; v2.7.1 = the engine measures itself)  ·  **Next:** v2.7.2: the light's batches sized by their real GPU time (and the stale bounce after a change), then the atlas, the draw calls (§7 item 0); **B1 structure** (El 294) after v2.7
+**Last version:** v2.7.2 (2026-12-19; conversation v2.7, on the user's computer: **optimization, lighting fixes and engine updates**, §7 item 0; v2.7.1 the engine measures itself, v2.7.2 the light fills in and settles)  ·  **Next:** v2.7.3: the atlas (the 3" asked, not 18.8"), then the draw calls and the exposure meter (§7 item 0); **B1 structure** (El 294) after v2.7
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -44,6 +44,9 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
   - **The benchmark on the real card:** `python qa/bench.py <label>` (v2.7.1): a visible Chrome window, the site at default settings, 20 s held still, the six stops; writes
     `docs/bench/v<version>_<label>.txt / .json`.  The Claude app's built-in browser runs WebGPU on the card too (`.claude/launch.json` serves `dist/` with `tools/serve.mjs` on port
     8137): numbers only while its pane is on screen (hidden, it runs as a background page at 30 fps or less).
+  - **Light before / after (RULES 105):** `python qa/compare.py before.html index.html` (v2.7.2): two builds in `dist/` (copy the last release there as `before.html` before building),
+    each in a visible window with its frames drawn, four site views at the same moments of the light (first sweep, 20 s, 60 s, 16 sweeps into the average), one exposure per view;
+    sheets in `qa/out/compare/`.  Offscreen (nothing drawn) is no test of how fast the light fills in: v2.7.1 ran as fast as v2.7.2 there.
   - The generators and checks in `tools/plans/` write to `/tmp`, some read `/home/claude/...`, and a few need gcc and poppler (`view.py`, the PDF readers): leave them for the structure rounds, in the cloud workspace or WSL.
   - The same rules hold: one commit a round, pushed to `main`; the source drawings' folders are only read.  Pull before starting, and never work in both places at once.
 - **Not chosen, and why:** Unreal/Unity (desktop editors Claude can't drive); Godot and Rust/Bevy (lose the link, headless self-checks and fast iteration, for no visible gain).
@@ -85,7 +88,11 @@ legacy/                the old project, text only (read-only reference)
 - **Portals:** every pane of glass is sampled like a light for whatever lies beyond it (sky, sunlit ground, a lit room); bounce rays that pass through glass add nothing (no double count).
 - **Plane groups (v2.1.15):** coplanar faces on a world axis that touch share one chart (a virtual box per group; members point at it): the floor or wall made of many pieces is lit, filtered and interpolated as one surface (§6an).
 - **Resolve:** direct light kept sharp; bounce light smoothed over its chart (5×5 Gaussian, wider while samples are few, edge-stopped) — it varies slowly and this removes its noise; texels inside other solids take a Gaussian-weighted fill from every valid texel within 3 (v2.1.15); chart gutters filled.
-- **Live changes** (`World.setCircuit`, `moveSolid`): every texel's history is dropped at its next visit, newest-sample-only for 6 sweeps while the bounce settles, then the window doubles each sweep to 2,048 samples (`CapSchedule`).
+- **Live changes** (`World.setCircuit`, `moveSolid`): every texel's history is dropped at its next visit, newest-sample-only while the bounce settles, then the window doubles each sweep to 2,048 samples (`CapSchedule`).
+  v2.7.2: "settled" is measured: the resolve sums each texel's signed relative change since its last sweep (per 64-texel block, kept in `irr`'s tail); the long average opens when the mean
+  is under 0.2% a sweep or turns sign (only noise left), 2 - 48 sweeps (it had been a fixed 6: the dying bounce then faded only as 1 / samples).
+- **Batches** (v2.7.2): sized by their GPU time (timestamp queries) to the light's budget a frame (`lightBudget`: 3/4 of the cap's frame interval less the render's GPU time, 1 - 8 ms;
+  14 ms when nothing is drawn); 3 in flight, none waiting on the frames; sent after the frame's drawing, never before it.
 - **Units:** feet, lumens, foot-candles (irradiance), cd/ft² (radiance). Auto exposure (the eye adapting) meters the view.
 - **Checked:** a closed room receives its fixture's lumens (5,002 of 5,000); with ρ = .5 everywhere it receives Φ/(1−ρ) (9,803 of 10,000); every texel exactly 0 with no source; GPU = CPU within noise.
 - **Known limits (to do):** RIS draws candidates uniformly from a cell's list (fine for tens of fixtures in reach; a floor with hundreds wants per-cell weighted tables); one lens mesh per fixture (merge per circuit when floors fill up); glass is drawn as reflection + transparency without its tint on what is behind it; specular highlights are not traced (all surfaces so far are matte); beyond the model's terrain edge the sky's below-horizon colour shows as a flat grey band (the earth past the model) — to be replaced by distant ground when the site is built out.
@@ -155,19 +162,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - `cullHidden` (site.ts) covers col, str, fdn, arch:fdn, arch:path only: not strut, brace, spandrel, nor arch:b2 - b5.  The weld beads' two legs are already left out (v2.6.9, not measured after).
    - Biggest families of solids: grillages 68 K, B4 steel 45 K, Tower B's columns 33 K, the upper wall 28 K, B5 concrete 27 K.
    - Not seen lit by anyone yet: the checkered plates, the welds, B6's one floor.
-   **v2.7 so far** (baseline `docs/bench/v2.6.9_rtx5080.txt`, measured `docs/bench/v2.7.1_rtx5080.txt`; the user's answers to v2.7's questions 1 - 3 (which lighting faults, "engine
-   updates" = three.js and / or ours, the lowest machine to plan for) still to come):
-   - **The light never settles at the site.**  A batch of 3,435 texels takes 0.3 - 0.95 ms of GPU time, but the batch is sized on its latency (submit -> done, which waits on the
-     frames: 9 - 100 ms), so it sits at its floor and lands only every frame or less: 0.02 - 0.4 M texels/s, no sweep of the 7.29 M texels in a minute.  Sized on the GPU time
-     (v2.7.2) it can trace ~10 M texels/s on this card.
+   **v2.7 so far** (baseline `docs/bench/v2.6.9_rtx5080.txt`, then `v2.7.1_rtx5080.txt`, `v2.7.2_rtx5080.txt` (the light working) and `v2.7.2_rtx5080_settled.txt` (resting); the user's
+   answers to v2.7's questions 1 - 3 (which lighting faults, "engine updates" = three.js and / or ours, the lowest machine to plan for) still to come):
+   - **The light settles now (v2.7.2).**  Until v2.7.1 a batch was sized on its latency (submit -> done, waiting on the frames: 9 - 100 ms) for 0.3 - 0.95 ms of GPU time, so it sat at
+     its floor (3,435 texels): 0.02 - 0.4 M texels/s, the first sweep of the site's 7.29 M texels after 124 s, never settled.  v2.7.2: 10 - 53 M texels/s with frames drawn (94 M offscreen),
+     the first sweep within ~2 s of the level being ready, **settled (asleep) 44 s after loading**.  While it works it costs some frames on the heaviest stops (aerial held: 41 fps, 48
+     settled; v2.7.1 43).  What it shows settled is the next fault: the B6 floor and the slab over it in soft blotches (the 18.8" atlas, below; then the noise: denoise, Standing item 4).
    - **The atlas is 18.8", not the 3" asked**: 7.29 M texels in a 4096 x 7292 atlas (about a quarter used; small faces' minimum size + gutter).  Light memory on the GPU 973 MB.
    - **The frame is the CPU's drawing**: about 16 us a draw call in the big views (aerial: 21 ms of 23 ms); the exposure meter's own render of the scene costs 7 - 9.5 ms a frame while moving; the
      render's GPU time is 0.3 - 1.5 ms.
    - **Memory**: JS heap 0.9 GB after the world, 2.5 - 3.5 GB after light prep, 4.6 - 4.8 GB after geometry; GPU: light 973 MB, geometry 635 MB, textures 790 MB.
-   - **QA**: one browser check is unreliable on the real card: after every circuit is switched off the brightest texel keeps 0.0045 fc after 24 sweeps on v2.6.9 (limit 0.002),
-     0.0001 fc on v2.7.1 (nothing traced differently: it depends on how the batches fall against a sweep).  Cause, seen in the lab in the built-in browser: when the lab fits one
-     batch there is one bounce a sweep; after a change the long average starts after 6 newest-only sweeps while the bounce is still dying, and that
-     stale light fades only as 1 / samples (0.0085 fc at 13, 0.0022 at 119).  To fix with the batches (v2.7.2): the window opens when the light has stopped changing, not after 6.
+   - **QA**: the residual-light check (every circuit off: what had bounced dies away) had been unreliable on the real card (0.0045 fc on v2.6.9, 0.0001 on v2.7.1, limit 0.002): with
+     one bounce a sweep the long average opened after a fixed 6 sweeps while the bounce was still dying.  v2.7.2 (settled measured): 0.0000012 fc.
+   - **Also seen (for the lighting rounds):** a view in the core under B5's slab (`qa/compare.py` core_from_sw) reads as a bright white veil over everything at the eye's exposure.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
 2. **v2.4 — B6 and B5 checked again: done** (v2.4.1 – v2.4.8; `CHANGES.md` v2.4; its queue and the user's answers word for word in
@@ -259,6 +266,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.2 (2026-12-19): the light fills in and settles** (the user: "go on with v2.7.2").  `GpuLight`: batches sized by their measured GPU time to `lightBudget`, 3 in flight (slots with
+  their own timestamp queries), never past the atlas's end; sent after the frame's drawing.  `CapSchedule`: the long average opens on the measured change (the resolve's per-block sums of each
+  texel's relative change, `resolveTexel` + a workgroup reduction; `resolveCpu` the same), not after 6 sweeps; its phase and change in the HUD.  QA: `__WTC.hold` (the light held while
+  views are taken), `qa/compare.py` (before / after, drawn frames), `open_build(page=)`.  Measured: first sweep 124 s -> ~2 s after ready, settled in 44 s (never before); 10 - 53 M
+  texels/s; the residual-light check 0.0000012 fc.  A bug of the round's own, found before delivery: a 9th storage buffer passed WebGPU's default 8 (the block sums went into `irr`'s tail).
+  Checks: offline 19 / 19; quick QA 19 / 19 on the card; the benchmark with the light working and settled; the before / after sheets (`qa/out/compare/`, not committed).
 - **v2.7.1 (2026-12-19): the engine measures itself** (rendering standard §10; the user's computer, RTX 5080).  The light's trace and resolve passes timed on the GPU (timestamp
   queries, `GpuLight.ts`); `LightRate` (texels / s, the last sweep's length, the first sweep's time); the frame's CPU split into draw / light / walk / meter (`Diag.time`, `Diag.part`); a
   memory line (JS heap after each loading step, the GPU's light / geometry / texture bytes); all of it in the HUD and the benchmark (new columns; light and memory in its header);

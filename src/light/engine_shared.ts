@@ -28,14 +28,15 @@ export function setFlagMask(m: number) { FLAG_MASK = m; }
 export let SUN_DRAWN = true;
 export function setSunDrawn(on: boolean) { SUN_DRAWN = on; }
 
-export function makeUni(ls: LightScene, frame: number, cap: number): Uni {
+/** `delta` (v2.7.2): the irradiance (luminance) below which a texel's change between sweeps counts as none (CapSchedule.delta) */
+export function makeUni(ls: LightScene, frame: number, cap: number, delta = 0): Uni {
   return {
     frame, texCount: ls.counts.tex, chartTex: ls.counts.chartTex,
     nodeOff: ls.off.node, primW: ls.off.prim * 4, solidOff: ls.off.solid, faceOff: ls.off.face, matOff: ls.off.mat, emOff: ls.off.em,
     cellW: ls.off.cellW, listW: ls.off.listW, skyOff: ls.off.sky, dynCount: ls.counts.dyn, stateW: MAX_DYN * DYN_STRIDE,
     gridDim: [...ls.grid.dim], flags: (((ls.sky.sunOn ? 1 : 0) | (ls.sky.on ? 2 : 0) | 4) & FLAG_MASK) | (SUN_DRAWN && ls.sky.sunOn ? 8 : 0), probeDim: [...ls.probe.dim], probeAtlasY: ls.probe.atlasY,
     atlasW: ls.atlas.w, atlasH: ls.atlas.h, skyW: ls.sky.w, skyH: ls.sky.h, gridMin: [...ls.grid.min], gridCell: ls.grid.cell,
-    probeMin: [...ls.probe.min], probeSpacing: ls.probe.spacing, sunDir: [...ls.sky.dir], sunCosHalf: ls.sky.cosHalf, sunE: [...ls.sky.E], cap, eps: EPS, cutOff: ls.off.cut,
+    probeMin: [...ls.probe.min], probeSpacing: ls.probe.spacing, sunDir: [...ls.sky.dir], sunCosHalf: ls.sky.cosHalf, sunE: [...ls.sky.E], cap, eps: EPS, cutOff: ls.off.cut, delta,
   };
 }
 
@@ -46,6 +47,7 @@ export function uniBytes(u: Uni, offset: number, count: number): ArrayBuffer {
     u.atlasW, u.atlasH, u.skyW, u.skyH], 0);
   F.set([...u.gridMin, u.gridCell, ...u.probeMin, u.probeSpacing, ...u.sunDir, u.sunCosHalf, ...u.sunE, u.cap, u.eps, 0, 0, 0], 28);
   U[45] = u.cutOff;   // l.y: the cut planes' offset (vec4), read as u32 bits
+  F[46] = u.delta;    // l.z (v2.7.2)
   return ab;
 }
 
@@ -76,21 +78,49 @@ export class LightRate {
 
 /**
  * How long a texel's running mean remembers.  After a change every texel's history is dropped at its next visit (cap 0), so the
- * new direct light shows at once; for 6 more sweeps each texel keeps only its newest sample, so the bounce (one more bounce per
- * sweep) settles on the new light instead of averaging in the old; then the window doubles every sweep up to CAP_MAX.
+ * new direct light shows at once; then each texel keeps only its newest sample while the bounce (one more bounce per sweep) settles
+ * on the new light; then the window doubles every sweep up to CAP_MAX.
+ *
+ * v2.7.2: the bounce is settled when the light has stopped changing, measured, not after a fixed 6 sweeps.  The resolve sums, over
+ * every valid texel, its signed relative change since the last sweep, (L - L') / (max(L, L') + delta), delta a thousandth of the
+ * light's level (so a texel going dark stops counting once it is darker than that).  While the bounce settles the mean change keeps
+ * one sign (rising after a light comes on, falling after one goes off); it is settled when the mean is under SETTLE_EPS, or when it
+ * turns sign (only the samples' noise is left).  6 sweeps had been too few where one bounce lands a sweep (a small level traced in one
+ * batch, and v2.7.2's larger batches): the decaying bounce entered the long average and faded only as 1 / samples (v2.7.1's QA).
  */
 export const CAP_MAX = 2048;
+export const SETTLE_EPS = 2e-3, MIN_SETTLE = 2, MAX_SETTLE = 48;
 export class CapSchedule {
-  private resetLeft = 0; private since = 0; private T: number;
-  /** starts as after a change: the first sweeps settle the bounce before the long average begins (no start-up bias) */
+  private resetLeft = 0; private T: number; private settling = 0; private avg = 0; private lastChange = 0;
+  /** bumped at every change: a batch traced before it does not count toward the first sweep after it */
+  epoch = 0;
+  /** the light's mean level (luminance of the resolved irradiance over the valid texels) after the last sweep, and before the last change */
+  level = 0; private levelRef = 0;
+  /** the last sweep's mean relative change (for the HUD) */
+  change = NaN;
+  /** starts as after a change: the bounce settles before the long average begins (no start-up bias) */
   constructor(texels: number) { this.T = texels; this.event(); }
-  get value(): number { return this.resetLeft > 0 || this.since < 6 ? 0 : Math.min(CAP_MAX, 2 ** (this.since - 5)); }
+  get value(): number { return this.resetLeft > 0 || this.avg === 0 ? 0 : Math.min(CAP_MAX, 2 ** this.avg); }
+  /** the irradiance below which a texel's change counts as none: a thousandth of the light's level, now or before the last change */
+  get delta(): number { return 1e-3 * Math.max(this.level, this.levelRef) + 1e-9; }
   /** a change happened */
-  event() { this.resetLeft = this.T; this.since = 0; }
-  /** a batch of `count` texels, traced with cap `used`, finished */
-  batch(used: number, count: number) { if (used === 0 && this.resetLeft > 0) this.resetLeft -= count; }
-  /** a full sweep finished */
-  sweep() { if (this.resetLeft <= 0) this.since++; }
+  event() { this.resetLeft = this.T; this.settling = 0; this.avg = 0; this.lastChange = 0; this.levelRef = this.level; this.epoch++; }
+  /** a batch of `count` texels, traced with cap `used` after change `epoch`, finished */
+  batch(used: number, count: number, epoch = this.epoch) { if (epoch === this.epoch && used === 0 && this.resetLeft > 0) this.resetLeft -= count; }
+  /** a full sweep finished: its mean relative change and the light's mean level, as the resolve measured them */
+  sweep(change: number, level: number) {
+    this.level = level; this.change = change;
+    if (this.resetLeft > 0) return;
+    if (this.avg > 0) { this.avg++; return; }
+    this.settling++;
+    const still = Math.abs(change) < SETTLE_EPS || (this.settling > MIN_SETTLE && Math.sign(change) !== Math.sign(this.lastChange));
+    this.lastChange = change;
+    if ((this.settling >= MIN_SETTLE && still) || this.settling >= MAX_SETTLE) this.avg = 1;
+  }
   /** v2.0.26: the light has settled: `n` sweeps of the long average since the last change (then the engine sleeps until the next) */
-  settled(n: number): boolean { return this.resetLeft <= 0 && this.since >= 6 + n; }
+  settled(n: number): boolean { return this.resetLeft <= 0 && this.avg > n; }
+  /** where the light stands, for the HUD */
+  get phase(): string {
+    return this.resetLeft > 0 ? 'first sweep after a change' : this.avg === 0 ? `bounce settling, sweep ${this.settling}` : `averaging, sweep ${this.avg}`;
+  }
 }

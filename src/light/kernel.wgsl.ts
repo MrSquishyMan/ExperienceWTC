@@ -437,11 +437,26 @@ fn meanI(t: u32) -> vec3f { return iacc[t].rgb / max(acc[t].w, 1.0); }
 fn meanS(t: u32) -> f32 { return iacc[t].w / max(acc[t].w, 1.0); }
 
 // Resolve: direct light as traced (sharp shadows), bounce light smoothed over its chart (it varies slowly; this removes its noise).
+// v2.7.2: each workgroup also sums, over its 64 texels, how much their light changed since their last resolve (resolveTexel's
+// return): block sums the engine adds up once a sweep is done, to tell when the bounce has settled (CapSchedule).  Batches start on
+// a multiple of 64 texels, so a workgroup is one block.
+var<workgroup> red: array<vec4f, 64>;
 @compute @workgroup_size(64)
-fn resolve(@builtin(global_invocation_id) gid: vec3u) {
+fn resolve(@builtin(global_invocation_id) gid: vec3u, @builtin(local_invocation_index) lx: u32, @builtin(workgroup_id) wid: vec3u) {
   let li = gid.x + gid.y * 65535u * 64u;
-  if (li >= U.a.z) { return; }
-  let t = (U.a.y + li) % U.a.w;
+  var r = vec4f(0.0);
+  if (li < U.a.z) { r = resolveTexel((U.a.y + li) % U.a.w); }
+  red[lx] = r;
+  workgroupBarrier();
+  for (var s = 32u; s > 0u; s >>= 1u) {
+    if (lx < s) { red[lx] += red[lx + s]; }
+    workgroupBarrier();
+  }
+  // (the block sums live past the texels' irradiance, in irr's tail: a ninth storage buffer would pass the default limit of 8)
+  if (lx == 0u) { let b = U.a.w + U.a.y / 64u + wid.x + wid.y * 65535u; if (b < arrayLength(&irr)) { irr[b] = red[0]; } }
+}
+/** one texel's resolve; returns (its relative change since its last resolve, its luminance, valid, 0) */
+fn resolveTexel(t: u32) -> vec4f {
   let tx = texel(t);
   var E = vec3f(0.0);
   var valid = 1.0;
@@ -495,6 +510,8 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
   } else {
     if (tx.ok) { E = meanD(t) + meanI(t); S = meanS(t); } else { valid = 0.0; }
   }
+  let prevI = irr[t]; let Ln = lumi(E) * valid; let Lo = lumi(prevI.rgb) * prevI.w;
+  let chg = vec4f((Ln - Lo) / (max(Ln, Lo) + U.l.z) * valid, Ln, valid, 0.0);
   irr[t] = vec4f(E, valid);
   var da = dacc[t];
   if ((U.e.w & 8u) != 0u) {   // the drawn lightmap without the direct sun (bounce keeps it: irr above is whole)
@@ -515,6 +532,7 @@ fn resolve(@builtin(global_invocation_id) gid: vec3u) {
     if (lu && hv) { textureStore(outL, px + vec2i(-1, 1), vec4f(E, valid)); textureStore(outD, px + vec2i(-1, 1), dirv); }
     if (hu && hv) { textureStore(outL, px + vec2i(1, 1), vec4f(E, valid)); textureStore(outD, px + vec2i(1, 1), dirv); }
   }
+  return chg;
 }
 
 fn inside(q: vec3f) -> bool {

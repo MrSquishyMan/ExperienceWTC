@@ -6,6 +6,8 @@ export interface Uni {
   dynCount: number; stateW: number; gridDim: number[]; flags: number; probeDim: number[]; probeAtlasY: number;
   atlasW: number; atlasH: number; skyW: number; skyH: number; gridMin: number[]; gridCell: number; probeMin: number[]; probeSpacing: number;
   sunDir: number[]; sunCosHalf: number; sunE: number[]; cap: number; eps: number; cutOff: number;
+  /** v2.7.2: the irradiance below which a texel's change between sweeps counts as none (the resolve's measure of change) */
+  delta: number;
 }
 
 const INF = 1e30, NOF = 0xffffffff, PI = Math.PI;
@@ -453,7 +455,9 @@ export class CpuKernel {
 }
 
 /** Resolve on the processor: irradiance, dilation of invalid texels, gutters. Writes rgba into outL (f32) and outD (u8). */
-export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Array, outD: Uint8Array): void {
+/** `meas` (v2.7.2), if given, gathers [sum of each valid texel's relative change since its last resolve, sum of luminance, valid texels]
+ *  (as the GPU resolve's block sums; CapSchedule.sweep) */
+export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Array, outD: Uint8Array, meas?: Float64Array): void {
   const U = K.U, acc = K.acc, ia = K.iacc, dacc = K.dacc, irr = K.irr, tf = K.texFace, W = U.atlasW;
   const E = [0, 0, 0];
   for (let t = t0; t < t1; t++) {
@@ -498,7 +502,12 @@ export function resolveCpu(K: CpuKernel, t0: number, t1: number, outL: Float32Ar
       const b = t * 4, n = Math.max(acc[b + 3], 1);
       E[0] = acc[b] / n + ia[b] / n; E[1] = acc[b + 1] / n + ia[b + 1] / n; E[2] = acc[b + 2] / n + ia[b + 2] / n; S = ia[b + 3] / n;
     }
-    const b = t * 4; irr[b] = E[0]; irr[b + 1] = E[1]; irr[b + 2] = E[2]; irr[b + 3] = valid;
+    const b = t * 4;
+    if (meas) {   // v2.7.2: how much this texel's light changed since its last resolve (as the GPU's resolveTexel)
+      const Ln = (0.2126 * E[0] + 0.7152 * E[1] + 0.0722 * E[2]) * valid, Lo = (0.2126 * irr[b] + 0.7152 * irr[b + 1] + 0.0722 * irr[b + 2]) * irr[b + 3];
+      meas[0] += (Ln - Lo) / (Math.max(Ln, Lo) + U.delta) * valid; meas[1] += Ln; meas[2] += valid;
+    }
+    irr[b] = E[0]; irr[b + 1] = E[1]; irr[b + 2] = E[2]; irr[b + 3] = valid;
     let dx0 = dacc[b], dy0 = dacc[b + 1], dz0 = dacc[b + 2], dw0 = dacc[b + 3];
     if (U.flags & 8) {   // the drawn lightmap without the direct sun (bounce keeps it: irr above is whole)
       for (let i = 0; i < 3; i++) E[i] = Math.max(E[i] - U.sunE[i] * S, 0);   // (the sun's direction never went into dacc: trace)

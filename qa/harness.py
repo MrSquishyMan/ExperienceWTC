@@ -51,18 +51,20 @@ class Page:
         await self.page.screenshot(path=p); return p
 
 @contextlib.asynccontextmanager
-async def open_build(query='', size=(1280, 720), headless=True):
-    """headless=False (v2.7.1, qa/bench.py): a visible window with a real, presented canvas; not throttled when other windows cover it"""
+async def open_build(query='', size=(1280, 720), headless=True, page='index.html'):
+    """headless=False (v2.7.1, qa/bench.py): a visible window with a real, presented canvas; not throttled when other windows cover it.
+    page (v2.7.2, qa/compare.py): another build in dist/ (an earlier version kept beside the new one)"""
     args = ARGS if headless else [a for a in ARGS if not a.startswith('--headless')] + [
         '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']
     with serve() as base:
+        pagename = page
         async with async_playwright() as pw:
             b = await pw.chromium.launch(executable_path=CHROME, headless=headless, args=args)
             ctx = await b.new_context(viewport={'width': size[0], 'height': size[1]})
             page = await ctx.new_page(); logs = []
             page.on('console', lambda m: logs.append(f'[{m.type}] {m.text}'))
             page.on('pageerror', lambda e: logs.append(f'[pageerror] {e}'))
-            await page.goto(f'{base}/index.html{query}')
+            await page.goto(f'{base}/{pagename}{query}')
             try: yield Page(page, logs)
             finally: await b.close()
 
