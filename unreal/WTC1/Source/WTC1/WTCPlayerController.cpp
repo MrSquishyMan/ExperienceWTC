@@ -1,11 +1,15 @@
 #include "WTCPlayerController.h"
 
+#include "WTCAudio.h"
 #include "WTCCharacter.h"
 #include "WTCMenu.h"
 #include "WTCSettings.h"
+#include "WTCSite.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "DynamicRHI.h"
 #include "Engine/GameViewportClient.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -98,6 +102,7 @@ void AWTCPlayerController::BeginPlay()
 	}
 	PlaceOrbitCam();
 	if (UWTCSettings* S = UWTCSettings::Get()) S->OnGameStarted();   // a first run: the project's defaults applied and written
+	ApplyToWorld();   // v2.7.9: the kept layers, view and volumes, from the start
 	if (UGameViewportClient* VC = GetWorld()->GetGameViewport())
 	{
 		SAssignNew(Menu, SWTCMenu).Owner(this).Version(GetDefault<UGeneralProjectSettings>()->ProjectVersion);
@@ -207,7 +212,7 @@ void AWTCPlayerController::OpenMenuPanel(const FString& Which)
 {
 	if (!Menu.IsValid()) return;
 	FString W = Which.ToLower(), Panel, Tab;
-	if (W.Split(TEXT("/"), &Panel, &Tab)) { W = Panel; Menu->SetOptionsTab(Tab == TEXT("controls") ? 1 : 0); }   // "options/controls": at a tab
+	if (W.Split(TEXT("/"), &Panel, &Tab)) { W = Panel; Menu->SetOptionsTab(SWTCMenu::TabIndex(Tab)); }   // "options/controls": at a tab
 	Menu->OpenPanel(W == TEXT("experience") ? SWTCMenu::EPanel::Experience : W == TEXT("options") ? SWTCMenu::EPanel::Options
 		: W == TEXT("credits") ? SWTCMenu::EPanel::Credits : SWTCMenu::EPanel::None);
 }
@@ -221,7 +226,7 @@ FString AWTCPlayerController::GetMenuState() const
 		switch (Menu->GetPanel())
 		{
 		case SWTCMenu::EPanel::Experience: S += TEXT("/experience"); break;
-		case SWTCMenu::EPanel::Options: S += Menu->GetOptionsTab() == 1 ? TEXT("/options/controls") : TEXT("/options/graphics"); break;
+		case SWTCMenu::EPanel::Options: S += TEXT("/options/") + SWTCMenu::TabName(Menu->GetOptionsTab()); break;
 		case SWTCMenu::EPanel::Credits: S += TEXT("/credits"); break;
 		default: break;
 		}
@@ -238,7 +243,7 @@ bool AWTCPlayerController::SetOption(const FString& Name, float Value)
 {
 	UWTCSettings* S = UWTCSettings::Get();
 	if (!S || !S->SetOption(Name, Value, true)) return false;
-	ApplyToBody();
+	ApplyToWorld();
 	return true;
 }
 
@@ -247,7 +252,7 @@ void AWTCPlayerController::SetOptionLive(const FString& Name, float Value, bool 
 	if (UWTCSettings* S = UWTCSettings::Get())
 	{
 		S->SetOption(Name, Value, bSave);
-		ApplyToBody();
+		ApplyToWorld();
 	}
 }
 
@@ -260,13 +265,63 @@ float AWTCPlayerController::GetOption(const FString& Name) const
 void AWTCPlayerController::ResetOptions()
 {
 	if (UWTCSettings* S = UWTCSettings::Get()) S->ResetOptions();
-	ApplyToBody();
+	ApplyToWorld();
 }
 
-void AWTCPlayerController::ApplyToBody()
+void AWTCPlayerController::ApplyToWorld()
 {
 	// the field of view at once, also on the pause menu (the body does not tick while the game is paused)
 	if (AWTCCharacter* C = Cast<AWTCCharacter>(GetPawn())) C->ApplySettings();
+	const UWTCSettings& S = UWTCSettings::Read();
+	if (UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>()) Site->Apply(S);
+	if (UWTCAudio* Audio = GetWorld()->GetSubsystem<UWTCAudio>()) Audio->Apply(S);
+}
+
+int32 AWTCPlayerController::CountSitePieces(const FString& Layer, int32 What) const
+{
+	const UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>();
+	return Site ? Site->Count(Layer, What) : -1;
+}
+
+bool AWTCPlayerController::IsPlainView() const
+{
+	const UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>();
+	return Site && Site->IsPlain();
+}
+
+float AWTCPlayerController::GetViewSwapMs() const
+{
+	const UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>();
+	return Site ? static_cast<float>(Site->GetLastSwapSeconds() * 1000.0) : -1.f;
+}
+
+void AWTCPlayerController::PlayInterfaceSound(int32 Which)
+{
+	if (const UWTCAudio* Audio = GetWorld()->GetSubsystem<UWTCAudio>()) Audio->PlayInterface(Which);
+}
+
+float AWTCPlayerController::GetPlayedVolume(const FString& Category) const
+{
+	const UWTCAudio* Audio = GetWorld()->GetSubsystem<UWTCAudio>();
+	return Audio ? Audio->GetPlayedVolume(Category.ToLower()) : -1.f;
+}
+
+FString AWTCPlayerController::GetLookedAt() const
+{
+	if (!PlayerCameraManager) return FString();
+	const FVector From = PlayerCameraManager->GetCameraLocation(), To = From + PlayerCameraManager->GetCameraRotation().Vector() * 100000.f;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCLookedAt), true, GetPawn());
+	FHitResult H;
+	if (!GetWorld()->LineTraceSingleByChannel(H, From, To, ECC_Visibility, Q)) return FString();
+	const UStaticMeshComponent* C = Cast<UStaticMeshComponent>(H.GetComponent());
+	const FString Name = C && C->GetStaticMesh() ? C->GetStaticMesh()->GetName() : (H.GetComponent() ? H.GetComponent()->GetName() : FString(TEXT("?")));
+	return FString::Printf(TEXT("%s %.4f %.4f %.4f %.1f"), *Name, H.ImpactNormal.X, H.ImpactNormal.Y, H.ImpactNormal.Z, H.Distance);
+}
+
+FSlateSound AWTCPlayerController::GetMenuSound(bool bClick) const
+{
+	const UWTCAudio* Audio = GetWorld() ? GetWorld()->GetSubsystem<UWTCAudio>() : nullptr;
+	return Audio ? (bClick ? Audio->GetClick() : Audio->GetTick()) : FSlateSound();
 }
 
 bool AWTCPlayerController::IsInfoShown() const

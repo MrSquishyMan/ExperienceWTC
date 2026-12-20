@@ -1,0 +1,13 @@
+v2.7.9: the lit frame at Epic, 1600 x 900, RTX 5080 (the benchmark's six stops held still; the editor's build in -game).
+v2.7.9's first run read ~4% under v2.7.8's.  Isolated: the new code switched off, and the site rebuilt without the vertex colours
+(v2.7.8's meshes, from Unreal's cache): the same.  Neither costs anything measurable: the difference from v2.7.8's numbers is the
+machine's state between the two sessions (the CPU's part of the frame, ~0.15 ms), not this round's changes.  GPU time and memory unchanged.
+
+run                                                              fps (stills)  render ms  game ms      GPU ms
+v2.7.8 (its final Epic run, docs/bench/v2.7.8_unreal_rtx5080.txt)  241.5 - 249.9       4.03     1.35  2.82 - 3.08
+v2.7.9, the vertex colours (run 1)                              237.7 - 240.0       4.18     1.45  2.83 - 3.12
+v2.7.9, the vertex colours (run 2)                              237.1 - 241.2       4.17     1.45  2.83 - 3.12
+v2.7.9, WTCSite and WTCAudio switched off                       231.1 - 240.3       4.20     1.47  2.83 - 3.11
+v2.7.9 code, the site without the colours (v2.7.8's meshes)     238.1 - 242.3       4.15     1.44  2.84 - 3.12
+
+(the stills other than the aerial one, whose render thread the CSV profiler does not separate; averages of the render and game threads)

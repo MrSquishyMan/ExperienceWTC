@@ -3,12 +3,14 @@
     python unreal/run.py compile       the game code (WTC1/Source: the walking body ...) with Unreal's build tool and Visual Studio's
                                        compiler (v2.7.6, about 1 min; first, and after any change to Source/)
     python unreal/run.py export        the world model -> unreal/import/site.glb + site.json (tools/unreal/export.mjs, about 1 min); the
-                                       scans -> unreal/import/textures (PNG)
+                                       scans -> unreal/import/textures (PNG); v2.7.9: the sounds -> unreal/import/sounds (WAV)
     python unreal/run.py build         Unreal imports them into /Game/Maps/Site (unreal/scripts/build_site.py, about 2 min; the editor
-                                       opens and closes by itself)
+                                       opens and closes by itself); then the plain-colour view's materials and the sounds (v2.7.9)
+    python unreal/run.py plain         the plain-colour view's materials alone (unreal/scripts/build_plain.py, v2.7.9)
+    python unreal/run.py audio         the sounds and their volumes alone (unreal/scripts/build_audio.py, v2.7.9)
     python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
                                        unreal/import/shots/game, numbers in unreal/import/bench_game.txt   [--editor] [--warm S]
-                                       [--cvars "scalability 2; r.LumenScene.SurfaceCache.AtlasSize 6144"]
+                                       [--cvars "scalability 2; r.LumenScene.SurfaceCache.AtlasSize 6144"] [--options "view=1"]
     python unreal/run.py menu          the menu test in the game window (unreal/scripts/menu.py, v2.7.7): the menus' states by the
                                        buttons' own calls, the live panorama measured; unreal/import/menu_log.txt and menu.json
     python unreal/run.py walk          the walk test in the game window (unreal/scripts/walk.py): the walking body driven by a script,
@@ -106,6 +108,12 @@ def textures():
 def build():
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})
     print(open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read())
+    for f in ('build_plain_log.txt', 'build_audio_log.txt'): print(open(os.path.join(IMPORT, f), encoding='utf-8').read())
+
+def build_one(name):
+    """v2.7.9: one of the build's later steps alone (plain: the plain-colour view's materials; audio: the sounds), the site not imported again"""
+    editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", f"build_{name}.py")}', '-nosplash', '-unattended'])
+    print(open(os.path.join(IMPORT, f'build_{name}_log.txt'), encoding='utf-8').read())
 
 GAME = ['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash']
 
@@ -115,7 +123,7 @@ def menu():
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'menu.py'}
     with defaults():
         editor(GAME, dict(env, WTC_PART='1'))
-        editor(GAME, dict(env, WTC_PART='2'))
+        editor(GAME + ['-DeterministicAudio'], dict(env, WTC_PART='2'))   # v2.7.9: its sounds recorded (see menu.py)
     print(open(os.path.join(IMPORT, 'menu_log.txt'), encoding='utf-8').read())
 
 def walk():
@@ -124,8 +132,9 @@ def walk():
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'walk_log.txt'), encoding='utf-8').read())
 
-def bench(mode='game', warm=60, cvars=''):
-    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'bench.py', 'WTC_QUIT': '1', 'WTC_WARM': str(warm), 'WTC_CVARS': cvars}
+def bench(mode='game', warm=60, cvars='', options=''):
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'bench.py', 'WTC_QUIT': '1', 'WTC_WARM': str(warm), 'WTC_CVARS': cvars,
+           'WTC_OPTIONS': options}
     with defaults(): editor(GAME if mode == 'game' else ['-nosplash'], env)
     d = json.load(open(os.path.join(IMPORT, f'bench_{mode}.json'), encoding='utf-8'))
     f = lambda v: f'{v:6.2f}' if isinstance(v, (int, float)) and v == v else '     -'
@@ -138,7 +147,7 @@ def bench(mode='game', warm=60, cvars=''):
     # v2.7.8: the preset and Lumen's surface cache at each stop (the picture pass), the game's dedicated GPU memory there
     if d.get('scalability'):
         lines += ['', 'scalability ' + ' '.join(f'{k} {v}' for k, v in d['scalability'].items()) + f" · Lumen atlas {d.get('atlas')}" +
-                  (f" · console: {d['cvars']}" if d.get('cvars') else ''), '',
+                  (f" · console: {d['cvars']}" if d.get('cvars') else '') + (f" · options: {d['options']}" if d.get('options') else ''), '',
                   f"{'stop':42s} {'atlas used':>10s} {'Mtexels':>8s} {'virtual':>8s} {'dropped':>8s} {'GPU MB':>8s}"]
         for k, v in (d.get('lumen') or {}).items():
             g = lambda n, fmt: (fmt.format(v[n]) if v.get(n) is not None else '-')
@@ -150,11 +159,13 @@ if __name__ == '__main__':
     a = sys.argv[1:] or ['help']
     warm = float(a[a.index('--warm') + 1]) if '--warm' in a else 60
     cvars = a[a.index('--cvars') + 1] if '--cvars' in a else ''   # v2.7.8: console settings for the benchmark (';' between them)
+    options = a[a.index('--options') + 1] if '--options' in a else ''   # v2.7.9: the game's options ('view=1': the plain-colour view)
     mode = 'editor' if '--editor' in a else 'game'
     if a[0] == 'compile': compile_code()
     elif a[0] == 'export': export()
     elif a[0] == 'build': build()
-    elif a[0] == 'bench': bench(mode, warm, cvars)
+    elif a[0] in ('plain', 'audio'): build_one(a[0])
+    elif a[0] == 'bench': bench(mode, warm, cvars, options)
     elif a[0] == 'all': compile_code(); export(); build(); bench(mode, warm)
     elif a[0] == 'open': editor([], wait=False)
     elif a[0] == 'play': put_back_settings(); editor(['-game'], wait=False)   # v2.7.8: the window as the player's settings keep it

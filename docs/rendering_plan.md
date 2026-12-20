@@ -126,3 +126,10 @@ the spawn on B6 among the columns wants 16.7 M texels, more than Epic's 4096 atl
 measurable time), High 4096 at 80% density; Low and Medium hold it at half density.  Presets at 1600 x 900 (`docs/bench/v2.7.8_presets_rtx5080.txt`): GPU 1.3 – 1.5 ms and
 2.1 GB at Low to 2.8 – 3.4 ms and 3.9 GB at Epic; the frame there is the render thread's (~4 ms in the editor's build), so the presets' frame rates differ less than their GPU
 times.  Default frame-rate limit 60 (§8).  Next by this plan: the presets on a lower machine and in a packaged build (v2.7.11), the materials still flat, the fixtures.
+
+## v2.7.9 (2026-12-20): the plain-colour view in Unreal, measured
+The browser viewer's plain-colour view (flat colours by what each piece is, outlines drawn, no light) is a View setting in Unreal: the colours come with the meshes
+(each vertex carries its face's plain colour from the export), the view swaps every piece's material for an unlit one, draws the outlines in post-processing before TSR
+and holds the exposure; no light is computed meanwhile (sun, sky light, sky, fog and Lumen off).  At Epic, 1600 x 900: 335 – 420 fps, GPU 1.2 – 1.4 ms, 2.8 GB (lit:
+218 – 242 fps, 2.8 – 3.5 ms, 3.9 GB); the colours on the meshes cost nothing measurable in the lit view (rebuilt without them: the same).  The lit frame measured ~0.15 ms
+of CPU more than in v2.7.8's runs with or without this round's changes: the machine's state between sessions (`docs/bench/v2.7.9_cpu_check_rtx5080.txt`).

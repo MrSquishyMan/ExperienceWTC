@@ -1,0 +1,100 @@
+[1:   0.0s] part 1 : 51 steps; warm 30.0 s
+[1:   0.0s] ok   the game opens on the main menu menu
+[1:   0.0s] ok   behind it, the circling camera CameraActor
+[1:   0.0s] ok   the mouse is shown on the menu True
+[1:   0.0s] ok   a first run: the default settings (Epic at 100%, 60 fps, 62 deg, lit, every layer, volumes 80 ...) all as expected
+[1:   0.0s] ok   the site's pieces found by their layers, all shown and stopping the body {'': 496, 'structural': 352, 'architectural': 143, 'mechanical': 0, 'plumbing': 0, 'electrical': 0, 'firealarm': 0, 'surroundings': 1}
+[1:   0.0s] ok   lit: no piece in the plain colour, the sun shown plain 0, sun True
+[1:   0.0s] ok   the sounds at Master 80 x their category's 80 {'master': 0.8, 'interface': 0.64, 'player': 0.64}
+[1:   0.0s] ok   Epic in the renderer: Lumen on, at 100%, the frame-rate limit 60 {'sg.GlobalIlluminationQuality': 3, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 100.0, 'r.LumenScene.SurfaceCache.AtlasSize': 5120, 't.MaxFPS': 60.0}
+[1:  46.0s] ok   the camera turns about once in five minutes (0.021 rad/s) 0.0210 rad/s
+[1:  46.0s] ok   560 ft out, 150 ft up 560.0 ft, 150.0 ft
+[1:  46.0s] frame-rate limit 60
+[1:  51.1s] ok   Frame rate limit 60: 60 fps 60.0
+[1:  51.2s] frame-rate limit 120
+[1:  56.2s] ok   Frame rate limit 120: 120 fps 120.0
+[1:  56.3s] frame-rate limit 0
+[1:  56.8s] picture 1_main_menu
+[1:  59.2s] ok   the experience panel opens menu/experience
+[1:  59.7s] picture 2_experience
+[1:  61.2s] ok   the options/graphics panel opens menu/options/graphics
+[1:  61.7s] picture 3_options_graphics
+[1:  63.2s] ok   the options/layers panel opens menu/options/layers
+[1:  63.7s] picture 4_options_layers
+[1:  65.2s] ok   the options/audio panel opens menu/options/audio
+[1:  65.7s] picture 5_options_audio
+[1:  67.2s] ok   the options/controls panel opens menu/options/controls
+[1:  67.8s] picture 6_options_controls
+[1:  69.3s] ok   the credits panel opens menu/credits
+[1:  69.8s] picture 7_credits
+[1:  71.3s] ok   Back closes it menu
+[1:  72.3s] ok   preset Low: the groups at 0, 50%, Lumen and the shadows kept {'sg.GlobalIlluminationQuality': 0, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 2, 'r.ScreenPercentage': 50.0, 'r.LumenScene.SurfaceCache.AtlasSize': 2048, 't.MaxFPS': 0.0}
+[1:  75.3s] ok   preset Medium: the groups at 1, 71%, Lumen and the shadows kept {'sg.GlobalIlluminationQuality': 1, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 3, 'r.ScreenPercentage': 71.0, 'r.LumenScene.SurfaceCache.AtlasSize': 2048, 't.MaxFPS': 0.0}
+[1:  78.3s] ok   preset High: the groups at 2, 87%, Lumen and the shadows kept {'sg.GlobalIlluminationQuality': 2, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 87.0, 'r.LumenScene.SurfaceCache.AtlasSize': 4096, 't.MaxFPS': 0.0}
+[1:  81.3s] ok   preset Epic: the groups at 3, 100%, Lumen and the shadows kept {'sg.GlobalIlluminationQuality': 3, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 100.0, 'r.LumenScene.SurfaceCache.AtlasSize': 5120, 't.MaxFPS': 0.0}
+[1:  84.3s] ok   one group changed: the preset reads Custom -1.0
+[1:  84.3s] ok   Epic chosen again: every group back preset 3.0, shadows 3.0
+[1:  85.3s] ok   Architectural hidden: its pieces neither drawn nor stopping the body shown 0, stopping 0 of 143
+[1:  85.3s] ok   the structure stays 352 of 352
+[1:  85.3s] ok   a layer hidden switches its system off (the elevators) 0.0
+[1:  85.3s] ok   a system switched on shows its layer again show 1.0, shown 143 of 143
+[1:  85.3s] ok   the structure cannot be hidden 1.0
+[1:  85.3s] ok   Mechanical: hiding it stops it working, working shows it working after hiding 0.0, shown after working 1.0
+[1:  86.3s] ok   Explore: into the walk play
+[1:  86.3s] ok   the view is the body's eyes WTCCharacter
+[1:  86.3s] ok   the mouse is held (no cursor) False
+[1:  86.3s] ok   the walk starts at the spawn 0.0 cm from the player start
+[1:  86.3s] ok   Field of view 75 deg: the eyes at 75 vertical 107.51 deg horizontal (75 vertical: 107.51)
+[1:  95.3s] ok   Walking speed 7.0 ft/s: the body walks at 7.0 7.00 ft/s
+[1:  95.3s] ok   the info overlay: version, frame rate, elevation 1 WTC · v2.7.9 · SITE · Unreal Engine 5.9 | render  Epic · 1600x900 at 100% · 244 fps (no limit) · frame 4.1 ms · GPU 3.1 ms | at      x -85.0  z 88.0  El 242'-0"  (B6 (Sub-Level 5) level)
+[1:  95.8s] picture 8_walk_info_overlay
+[1:  97.2s] ok   Plain colour (in the walk): every piece in its plain colour, the light off 496 of 496; sun shown False; the swap 2.5 ms
+[1:  97.7s] picture 9_plain_walk
+[1: 105.2s] picture 10_plain_floor
+[1: 107.8s] ok   Lit again (in the walk): every piece's own material, the sun back 0 in the plain colour; sun shown True; the swap 2.4 ms
+[1: 108.8s] ok   Esc: the pause menu pause
+[1: 108.8s] ok   the walk is frozen (the game paused) True
+[1: 108.8s] ok   the mouse is shown True
+[1: 109.8s] ok   on the pause menu, the field of view changes at once 102.45
+[1: 110.3s] picture 11_pause
+[1: 112.3s] ok   Resume: back into the walk play, paused False
+[1: 113.3s] ok   Tab: the mouse freed, still walking play/free, cursor True
+[1: 113.3s] ok   Tab again: the mouse taken back play, cursor False
+[1: 114.3s] ok   Main menu (from the pause menu): back to the menu, the game running menu, paused False
+[1: 114.3s] ok   behind it, the circling camera again CameraActor
+[1: 116.3s] ok   Plain colour (on the main menu): every piece in its plain colour, the light off 496 of 496; sun shown False; the swap 2.3 ms
+[1: 116.8s] picture 12_plain_panorama
+[1: 119.8s] ok   Lit again (on the main menu): every piece's own material, the sun back 0 in the plain colour; sun shown True; the swap 2.4 ms
+[1: 120.9s] ok   part 1 leaves its choices (High, 120 fps, 75 deg, 7.0 ft/s, inverted ...) all as expected
+[1: 121.9s] frames measure {'n': 3519, 'fps': 242.6, 'p50': 4.04, 'p99': 5.85, 'max': 6.76}
+[1: 121.9s] frames walk {'n': 1096, 'fps': 243.4, 'p50': 4.06, 'p99': 5.78, 'max': 6.64}
+[1: 121.9s] frames walk_plain {'n': 1486, 'fps': 424.3, 'p50': 2.34, 'p99': 3.41, 'max': 4.82}
+[1: 122.4s] ok   every picture taken 12 of 12
+[1: 123.2s] ok   10_plain_floor: slab_trowel (architectural__slab_trowel__-1_-1_0), its face toned 1.00 in its plain colour (200, 199, 190) (want (201, 199, 190))
+[1: 124.1s] ok   12_plain_panorama: the sky in its plain colour (214, 224, 233) (want (214, 224, 234))
+[1: 124.1s] ALL OK (55 checks so far); Exit next: the game should close itself
+[2:   0.0s] part 2 : 25 steps; warm 30.0 s
+[2:   0.0s] ok   a second start: the main menu menu
+[2:   0.0s] ok   the choices of the first start are kept all as expected
+[2:   0.0s] ok   the kept view from the start: every piece in the plain colour 496 of 496
+[2:   0.0s] ok   the kept layers from the start: architectural hidden, its elevators off shown 0, elevators 0.0
+[2:   0.0s] ok   the kept volumes from the start: the interface at 60 x 50 0.3
+[2:   0.0s] ok   High in the renderer at the start: the groups at 2, 87%, the limit 120 {'sg.GlobalIlluminationQuality': 2, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 87.0, 'r.LumenScene.SurfaceCache.AtlasSize': 4096, 't.MaxFPS': 120.0}
+[2:   5.0s] picture 13_plain_kept
+[2:   8.7s] sound click_kept played 
+[2:   9.9s] sound click_interface_100 played 
+[2:  11.1s] sound click_master_0 played 
+[2:  12.3s] sound click_100 played 
+[2:  13.6s] sound click_paused played paused
+[2:  14.8s] sound tick_100 played 
+[2:  16.8s] ok   the eyes at the kept 75 deg 107.51
+[2:  18.8s] ok   the body at the kept 7.0 ft/s 7.00
+[2:  19.8s] ok   Defaults: every setting back to its default all as expected
+[2:  19.8s] ok   Defaults: lit, every layer shown, the sounds at 80 x 80 plain False, shown 496 of 496, interface 0.640
+[2:  19.8s] ok   Epic in the renderer again, the limit 60 {'sg.GlobalIlluminationQuality': 3, 'r.Lumen.DiffuseIndirect.Allow': 1, 'r.ShadowQuality': 5, 'r.ScreenPercentage': 100.0, 'r.LumenScene.SurfaceCache.AtlasSize': 5120, 't.MaxFPS': 60.0}
+[2:  21.8s] ok   every picture taken 1 of 1
+[2:  22.9s] ok   13_plain_kept: the sky (the kept plain view) in its plain colour (214, 224, 233) (want (214, 224, 234))
+[2:  23.0s] ok   every sound recorded {'click_kept': 0.0477, 'click_interface_100': 0.0955, 'click_master_0': 0.0, 'click_100': 0.1592, 'click_paused': 0.1592, 'tick_100': 0.0633}
+[2:  23.0s] ok   a click at full volume plays peak 0.1592, the output's gain 0.354
+[2:  23.0s] ok   each sound at the wave's peak x Master x Interface (kept 60 x 50, 60 x 100, Master 0, 100 x 100, paused, the tick) {'click_kept': '0.135 (want 0.135)', 'click_interface_100': '0.27 (want 0.270)', 'click_master_0': '0.0 (want 0.000)', 'click_100': '0.45 (want 0.450)', 'click_paused': '0.45 (want 0.450)', 'tick_100': '0.179 (want 0.180)'}
+[2:  23.0s] ALL OK (71 checks so far); Exit next: the game should close itself

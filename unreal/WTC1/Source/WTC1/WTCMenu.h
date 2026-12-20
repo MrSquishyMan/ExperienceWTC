@@ -3,11 +3,14 @@
 // view (the whole view when paused), the version and the credits at the bottom.  Slate in C++ (text in git): no widget assets.
 // v2.7.8: Options has its tabs, as the viewer's: Graphics (a preset, the resolution and Unreal's quality groups) and Controls (the
 // frame-rate limit, the window, field of view, view bobbing, the info overlay, walking speed, the mouse, the keys), each row a choice of
-// buttons or a slider, kept between sessions (WTCSettings); Layers and Audio come in v2.7.9.  The info overlay is drawn here too: top
-// left over the walk.
+// buttons or a slider, kept between sessions (WTCSettings).  The info overlay is drawn here too: top left over the walk.
+// v2.7.9: the viewer's other tabs: Layers (each layer shown or hidden, each building system working or not, as the viewer's table with its
+// switches) and Audio (Master and the five categories); Graphics' first row is the view (lit, or the plain colours).  The interface's
+// sounds, as the viewer's: a tick when the pointer comes onto a button or switch, a click when one is chosen (Slate's button sounds).
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Sound/SlateSound.h"
 #include "Widgets/SCompoundWidget.h"
 
 class AWTCPlayerController;
@@ -28,9 +31,12 @@ public:
 	void SetMode(EMode InMode) { Mode = InMode; Panel = EPanel::None; }
 	EMode GetMode() const { return Mode; }
 	void OpenPanel(EPanel InPanel) { Panel = InPanel; }
-	/** Options' tab: 0 Graphics, 1 Controls */
-	void SetOptionsTab(int32 Tab) { OptionsTab = FMath::Clamp(Tab, 0, 1); }
+	/** Options' tab: 0 Graphics, 1 Layers, 2 Audio, 3 Controls */
+	void SetOptionsTab(int32 Tab) { OptionsTab = FMath::Clamp(Tab, 0, 3); }
 	int32 GetOptionsTab() const { return OptionsTab; }
+	/** a tab's index by its name ("graphics", "layers", "audio", "controls"; else Graphics), and its name */
+	static int32 TabIndex(const FString& Name);
+	static FString TabName(int32 Index);
 	void ClosePanel() { Panel = EPanel::None; }
 	EPanel GetPanel() const { return Panel; }
 
@@ -56,11 +62,20 @@ private:
 	// Options
 	TSharedRef<SWidget> OptionsPage();
 	TSharedRef<SWidget> GraphicsRows();
+	TSharedRef<SWidget> LayersRows();
+	TSharedRef<SWidget> AudioRows();
 	TSharedRef<SWidget> ControlsRows();
 	TSharedRef<SWidget> TabButton(const FText& Label, int32 Index);
 	TSharedRef<SWidget> Row(const FText& Label, TSharedRef<SWidget> Control, const FText& Note = FText::GetEmpty());
 	TSharedRef<SWidget> Seg(const FString& Option, const TArray<FChoice>& Choices);
 	TSharedRef<SWidget> Levels(const FString& Option);   // Low, Medium, High, Epic
 	TSharedRef<SWidget> Range(const FString& Option, float Min, float Max, float Step, TFunction<FString(float)> Fmt);
+	/** the viewer's switch (.tg): an option 0 or 1; a disabled one shows its state and cannot change (Structural, always shown) */
+	TSharedRef<SWidget> Toggle(const FString& Option, bool bEnabled = true);
 	float Get(const FString& Option) const;
+
+	/** the interface's sounds (the owner's: WTCAudio), given to every button: Hover the tick, Click the click */
+	FSlateSound Tick, Click;
+	TOptional<FSlateSound> Hover(bool bOn = true) const { return bOn ? TOptional<FSlateSound>(Tick) : TOptional<FSlateSound>(FSlateSound()); }
+	TOptional<FSlateSound> Chosen(bool bOn = true) const { return bOn ? TOptional<FSlateSound>(Click) : TOptional<FSlateSound>(FSlateSound()); }
 };

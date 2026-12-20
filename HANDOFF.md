@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.8 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**, v2.7.8 **Options: Graphics and Controls, kept between sessions**)  ·  **Next (the user, 2026-12-20: "rest of 2.7 getting the unreal engine side back up to snuff with the menus, player interactions, etc."; "2.8 will pick right back up with B1"):** v2.7.9 Layers, the plain-colour view, Audio and menu sounds; v2.7.10 ladders, steep stairs, doors, footsteps; v2.7.11 a standalone build, presets measured, the v2.7 wrap-up.  **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
+**Last version:** v2.7.9 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**, v2.7.8 **Options: Graphics and Controls, kept between sessions**, v2.7.9 **Layers, Audio, the plain-colour view, the menu's sounds**)  ·  **Next (the user, 2026-12-20: "rest of 2.7 getting the unreal engine side back up to snuff with the menus, player interactions, etc."; "2.8 will pick right back up with B1"):** v2.7.10 ladders, steep stairs, doors, footsteps; v2.7.11 a standalone build, presets measured, the v2.7 wrap-up.  **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -82,16 +82,16 @@ src/core/              units (y = El - 302, feet-inches), small vector maths, co
 src/world/             world.ts (solids, emitters, live changes), cutgeom.ts (cut solids), cull.ts (hidden faces), terrain.ts (strata +
                        excavations), sky.ts (sun + sky)
 src/gen/               generators: fixture.ts, door.ts
-src/render/            dev_view.ts (the plain-colour view: meshes by layer and block, edges), face_poly.ts (a face's polygon), photo.ts (P)
+src/render/            dev_view.ts (the plain-colour view: meshes by layer and block, edges), plain_colour.ts (its colours, shared with the Unreal export, v2.7.9), face_poly.ts (a face's polygon), photo.ts (P)
                        (v2.7.3: src/light/, materials, textures, the lit mesher and the sun's cascades are at the tag v2.7.2)
 src/engine/            player.ts (walk / god, collisions, use), input.ts (keys, mouse, touch)
-src/ui/                menu.ts (main / pause menus, options: layers, audio, controls), settings.ts (saved settings, the layer rules), diag.ts, sound.ts
+src/ui/                menu.ts (main / pause menus, options: layers, audio, controls), settings.ts (saved settings, the layer rules), diag.ts, sound.ts (plays them), synth.ts (the sounds, made in code; shared with the Unreal export, v2.7.9)
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
-tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal)
-unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / walk / menu / bench / open / play), WTC1/
+tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal), unreal/sounds.ts (v2.7.9: the sounds -> WAV)
+unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / plain / audio / walk / menu / bench / open / play), WTC1/
                        (the project: .uproject, Config/ (v2.7.8: DefaultGameUserSettings.ini, DefaultScalability.ini), Source/ (the game code:
-                       WTCCharacter the walking body v2.7.6, WTCPlayerController and WTCMenu the menus v2.7.7, WTCSettings the Options v2.7.8)), scripts/ (build_site.py, bench.py, walk.py, menu.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
+                       WTCCharacter the walking body v2.7.6, WTCPlayerController and WTCMenu the menus v2.7.7, WTCSettings the Options v2.7.8, WTCSite and WTCAudio the layers, the plain view and the sounds v2.7.9)), scripts/ (build_site.py, build_plain.py, build_audio.py, bench.py, walk.py, menu.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
 legacy/                the old project, text only (read-only reference)
 ```
 
@@ -219,7 +219,27 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      aside and put back; `play` opens in the player's own window.  Menu test 45 / 45 (`docs/bench/v2.7.8_menu_rtx5080.txt`: the limits measured at 60.0 and 120.0 fps; a second
      start finds the first one's choices); walk test unchanged.  Found on the way: Unreal calls the settings' defaults before loading them, so a "first run" marker set there
      hid every first run (the marker is now set when they are written).
-   - Next: v2.7.9 Layers (Visible / Working), the plain-colour view, Audio and menu sounds; v2.7.10 ladders and steep stairs
+   - **v2.7.9 (done): Layers, Audio, the plain-colour view, the menu's sounds.**  Options has all the viewer's tabs: Graphics (its first row the View: lit, or the
+     plain colours), **Layers** (the viewer's table: a switch for each layer shown, one for each building system working; a system can be shown without working,
+     never work unseen; Structural always shown; a hidden layer's pieces neither drawn nor stopping the body, as the viewer), **Audio** (Master and Interface,
+     Player, Environment, Building, Experience, 80 each), Controls; all kept between sessions (`WTCSettings`).  `WTCSite` finds the site's pieces by their meshes'
+     names (352 structural, 143 architectural, the ground beyond); `WTCAudio` sets the volumes (Master the device's own, each category a sound class in one sound
+     mix).  **The plain-colour view in Unreal** (the browser viewer's, for checking the structure): the export gives every vertex its face's plain colour
+     (`src/render/plain_colour.ts`, now shared by the viewer and the export: the piece's colour by what it is, toned by the way the face looks); in the view every
+     piece's material is swapped for `M_Plain` (unlit, those colours), a post-process volume over everything draws the outlines and creases (`PP_PlainEdges`,
+     before TSR: where the depth jumps or the colour changes, fading out far off) and the sky flat, and shows the colours as they are (`PP_PlainOut`, in place of the
+     tone curve; the exposure held); the sun, sky light, sky and fog are off and Lumen with them.  The swap takes 2 – 6 ms.  **The menu's sounds**: the viewer's
+     tick and click (made in code, `src/ui/synth.ts`, written as wave files by `tools/unreal/sounds.ts`, imported by `build_audio.py`) on every button, switch and
+     slider, as Slate's own button sounds (they play on the pause menu too).  Measured: the plain view **335 – 420 fps, GPU 1.2 – 1.4 ms, 2.8 GB** at Epic
+     (`docs/bench/v2.7.9_plain_rtx5080.txt`; lit 218 – 242 fps, GPU 2.8 – 3.5 ms, 3.9 GB: `v2.7.9_unreal_rtx5080.txt`).  The lit frame read ~4% under v2.7.8's
+     (~0.15 ms of CPU); with the new code switched off, and with the site rebuilt without the colours (v2.7.8's meshes), the same: the machine's state between the
+     sessions, not this round (`v2.7.9_cpu_check_rtx5080.txt`).  Menu test **71 / 71** (`v2.7.9_menu_rtx5080.txt`): the layers' rule and their pieces; the plain
+     colours read off pictures (a floor (200, 199, 190) for (201, 199, 190), the sky (214, 224, 233) for (214, 224, 234)); the kept view, layers and volumes from a
+     second start; the sounds recorded from the audio device's output (`-DeterministicAudio`): each at its wave's peak x Master x Interface to 0.005, also paused.
+     Walk test unchanged.  Found on the way: a post-process material before the tone curve gets the scene's colours with the exposure taken off and has it put back
+     on what it returns (`MaterialTemplate.ush`): taking it off twice made the view follow the exposure (black for seconds after the sunlit view).  Left: the ground
+     beyond the site has no plain colour of its own (grey at the horizon); the Unreal build took 340 s once for Nanite with the colours (cached after: 80 s).
+   - Next: v2.7.10 ladders and steep stairs
      (`world.ladders`, `world.climbs`: E, W / S up and down), doors, footsteps; v2.7.11 a standalone build, its memory and the presets measured; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
@@ -308,6 +328,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.9 (2026-12-20): Layers, Audio, the plain-colour view, the menu's sounds** (the user: "you may begin").  `unreal/WTC1/Source/WTC1`: `WTCSite`, `WTCAudio`
+  (new world subsystems), `WTCSettings` (view, layers, volumes), `WTCMenu` (Layers and Audio tabs, the View row, the switches, the sounds; the sliders' bars brighter),
+  `WTCPlayerController` (`ApplyToWorld`; for the scripts `CountSitePieces`, `IsPlainView`, `GetViewSwapMs`, `GetLookedAt`, `PlayInterfaceSound`, `GetPlayedVolume`);
+  `Config/DefaultGame.ini` (/Game/Plain and /Game/Audio cooked, for v2.7.11).  `src/render/plain_colour.ts` and `src/ui/synth.ts` (out of `dev_view.ts` and `sound.ts`,
+  shared with the export; the viewer unchanged); `tools/unreal/export.ts` (COLOR_0; the plain colours in `site.json`), `tools/unreal/sounds.ts`, `export.mjs`;
+  `unreal/scripts/build_plain.py`, `build_audio.py` (run by `build_site.py`; `run.py plain`, `run.py audio`); `bench.py` / `run.py bench --options`; `menu.py`
+  (layers, plain view with picture colours, sounds recorded; part 2 with `-DeterministicAudio`).  Checks: compiled clean; menu test 71 / 71; walk test unchanged; the
+  benchmark lit (twice) and plain, the CPU difference isolated; browser QA.
 - **v2.7.8 (2026-12-20): Options, kept between sessions** (the user: "Start v2.7.8").  `unreal/WTC1/Source/WTC1`: `WTCSettings` (new), the Options panel and the info overlay in
   `WTCMenu`, the options API in `WTCPlayerController` (`SetOption`, `GetOption`, `ResetOptions`, `GetInfoText`), the body reads its settings (`ApplySettings`, `GetEyesFov`);
   `WTC1.Build.cs` (RHI); `Config`: `GameUserSettingsClassName`, `DefaultGameUserSettings.ini`, `DefaultScalability.ini` (Low's light and shadows, the atlas sizes); `run.py`

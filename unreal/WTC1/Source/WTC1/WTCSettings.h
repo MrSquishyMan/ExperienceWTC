@@ -3,6 +3,7 @@
 // overlay, walking speed, mouse sensitivity, invert look (the Controls tab).  All of it is one file, Saved/Config/<platform>/
 // GameUserSettings.ini, written at each change.  The Options panel and the scripts change them by name (SetOption): the same calls, so the
 // menu test runs the panel's own code.  The project's defaults: Config/DefaultGameUserSettings.ini and SetToDefaults below.
+// v2.7.9: the plain-colour view (Graphics), the layers shown and the systems working (Layers), the volumes (Audio), as the viewer's.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -26,7 +27,11 @@ public:
 	 *  Controls: "fps" (30, 60, 120; 0 none; -1 the display's own rate, vertical sync), "display" (0 windowed, 1 fullscreen), "fov" (45 .. 95,
 	 *  degrees vertical), "bob" (0 .. 1), "info" (0, 1), "walk" (2.3 .. 8.8 ft/s), "sensitivity" (0.2 .. 3), "invert" (0, 1).
 	 *  Graphics: "preset" (0 Low .. 3 Epic; -1 when the groups differ: custom), "resolution" (25 .. 100 %), and the groups, each 0 .. 3:
-	 *  "gi", "reflections", "shadows", "textures", "distance", "aa", "effects", "post" */
+	 *  "gi", "reflections", "shadows", "textures", "distance", "aa", "effects", "post"; "view" (0 lit, 1 the plain colours).
+	 *  Layers: "show.<layer>" (0, 1: architectural, mechanical, plumbing, electrical, firealarm; structural is always shown) and
+	 *  "work.<system>" (0, 1: elevators, mechanical, plumbing, electrical, firealarm).  A system can be shown without working, never work
+	 *  unseen: switching one on shows its layer, hiding a layer switches its systems off.
+	 *  Audio: "vol.<category>" (0 .. 1: master, interface, player, environment, building, experience) */
 	bool SetOption(const FString& Name, float Value, bool bSave = true);
 	float GetOption(const FString& Name) const;
 	/** the panel's Defaults: everything but the window back to the project's defaults, applied and written */
@@ -69,6 +74,38 @@ public:
 	UPROPERTY(config)
 	bool bInvertLook;
 
+	// ------------------------------------------------------------------ v2.7.9: the view, the layers, the volumes (the viewer's, src/ui/settings.ts)
+	/** the plain-colour view: every piece in a flat colour by what it is, its edges drawn, no light (for checking the structure) */
+	UPROPERTY(config)
+	bool bPlainColour;
+
+	/** the layers shown (structural always is; src/world/layers.ts) */
+	UPROPERTY(config) bool bShowArchitectural;
+	UPROPERTY(config) bool bShowMechanical;
+	UPROPERTY(config) bool bShowPlumbing;
+	UPROPERTY(config) bool bShowElectrical;
+	UPROPERTY(config) bool bShowFireAlarm;
+
+	/** the building systems working (none is built yet: kept for when they are) */
+	UPROPERTY(config) bool bWorkElevators;
+	UPROPERTY(config) bool bWorkMechanical;
+	UPROPERTY(config) bool bWorkPlumbing;
+	UPROPERTY(config) bool bWorkElectrical;
+	UPROPERTY(config) bool bWorkFireAlarm;
+
+	/** the volumes, 0 .. 1 (0.8 each): Master times each category */
+	UPROPERTY(config) float VolumeMaster;
+	UPROPERTY(config) float VolumeInterface;
+	UPROPERTY(config) float VolumePlayer;
+	UPROPERTY(config) float VolumeEnvironment;
+	UPROPERTY(config) float VolumeBuilding;
+	UPROPERTY(config) float VolumeExperience;
+
+	/** whether a layer's pieces are shown ("structural", "architectural", ...; the site's own export names: anything else is the structure's) */
+	bool IsLayerShown(const FString& Layer) const;
+	/** a category's volume ("master", "interface", ...), 0 .. 1 */
+	float GetVolume(const FString& Category) const;
+
 	/** 0: no file written by these settings yet (none, or one Unreal wrote before v2.7.8): the project's defaults are set on loading; 1 once written */
 	UPROPERTY(config)
 	int32 WTCVersion;
@@ -79,4 +116,10 @@ private:
 	void Clamp();
 	int32* Group(const FString& Name);
 	const int32* Group(const FString& Name) const { return const_cast<UWTCSettings*>(this)->Group(Name); }
+	bool* Shown(const FString& Layer);
+	bool* Working(const FString& System);
+	float* Volume(const FString& Category);
+	const float* Volume(const FString& Category) const { return const_cast<UWTCSettings*>(this)->Volume(Category); }
+	/** the viewer's rule (src/ui/settings.ts enforce): a system works only while its layer is shown */
+	void Enforce();
 };

@@ -3,10 +3,12 @@
 // site, live (v2.0.22's panorama: once in about five minutes, 560 ft out and 150 ft up, looking in between the towers; the browser had to
 // make it a still in v2.0.25, Unreal's real-time light draws it as it turns).
 // v2.7.8: the Options (WTCSettings, kept between sessions) set by name, the panel's buttons and the scripts alike; the info overlay's text.
+// v2.7.9: the Options reach the site (WTCSite: the layers, the plain-colour view) and the sounds (WTCAudio) too; the menu's sounds.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "GameFramework/PlayerController.h"
+#include "Sound/SlateSound.h"
 #include "WTCPlayerController.generated.h"
 
 class ACameraActor;
@@ -40,7 +42,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetMouseFree(bool bFree);
 
-	/** a menu panel: "experience", "options" (or "options/graphics", "options/controls": at that tab), "credits", or "" to close it
+	/** a menu panel: "experience", "options" (or "options/<tab>": graphics, layers, audio, controls), "credits", or "" to close it
 	 *  (the buttons do this; the scripts too) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void OpenMenuPanel(const FString& Which);
@@ -70,6 +72,31 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetInfoText() const { return InfoText; }
 
+	/** v2.7.9, for the scripts: the site's pieces of a layer ("" for all; WTCSite::Count): What 0 all, 1 shown, 2 stopping the body, 3 in the plain colour */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	int32 CountSitePieces(const FString& Layer, int32 What) const;
+
+	/** whether the plain-colour view is on, and the milliseconds its last change took */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool IsPlainView() const;
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float GetViewSwapMs() const;
+
+	/** the interface's sounds as a button plays them: 0 the tick, 1 the click */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void PlayInterfaceSound(int32 Which);
+
+	/** the volume a category's sounds play at now (Master x the category: "master", "interface", ...) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float GetPlayedVolume(const FString& Category) const;
+
+	/** what the view's centre falls on, for the scripts: "<the piece's mesh name> <the face's normal x y z> <distance, cm>", or "" (nothing within 1 km) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString GetLookedAt() const;
+
+	/** the menu's sounds (WTCAudio): the tick when the pointer comes onto a button, the click when one is chosen */
+	FSlateSound GetMenuSound(bool bClick) const;
+
 	/** the menu's sliders: applied while dragged, written to the file when let go */
 	void SetOptionLive(const FString& Name, float Value, bool bSave);
 	bool IsInfoShown() const;
@@ -93,7 +120,8 @@ private:
 	double InfoAt = 0.0, InfoSum = 0.0;
 	int32 InfoFrames = 0;
 	void UpdateInfo(float DeltaTime);
-	void ApplyToBody();
+	/** the settings reach the body (the field of view, at once also when paused), the site (layers, the view) and the sounds */
+	void ApplyToWorld();
 
 	UPROPERTY()
 	TObjectPtr<ACameraActor> OrbitCam;

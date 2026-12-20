@@ -1,0 +1,27 @@
+Unreal UE_5.9 · game · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm 60 s · field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    334.6   3.0   3.6   4.0    5.2 |                 2.99   1.23   0.00   0.18   1.41
+-> pit edge, looking at the towers         moving   335.7   3.0   3.6   4.1    5.0 |                 2.98   1.46   0.02   0.19   1.40
+pit edge, looking at the towers            still    408.9   2.4   3.3   3.7    4.1 |                 2.45   1.15   2.44   1.54   1.28
+-> El 350 spandrels, outside               moving   402.6   2.5   3.2   3.6    4.4 |                 2.48   1.21   2.47   1.60   1.31
+El 350 spandrels, outside                  still    409.9   2.4   3.3   3.7    5.0 |                 2.44   1.13   2.43   1.55   1.30
+-> Floor 9 band, inside                    moving   413.6   2.3   3.2   3.7    5.1 |                 2.42   1.16   2.41   1.54   1.27
+Floor 9 band, inside                       still    411.3   2.4   3.1   3.5    4.9 |                 2.43   1.10   2.42   1.55   1.23
+-> pit floor among the columns             moving   403.6   2.4   3.4   3.9    5.8 |                 2.48   1.20   2.47   1.57   1.23
+pit floor among the columns                still    420.4   2.3   3.1   3.6    5.0 |                 2.38   1.15   2.37   1.52   1.27
+-> corner chamfer, outside                 moving   407.1   2.4   3.3   3.8    5.4 |                 2.46   1.16   2.45   1.57   1.32
+corner chamfer, outside                    still    398.1   2.5   3.4   3.8    5.1 |                 2.51   1.12   2.50   1.60   1.33
+-> aerial, both towers                     moving   418.1   2.4   3.0   3.4    4.1 |                 2.39   1.17   2.38   1.53   1.34
+pit edge, the sun turning 60 deg in 6 s    sweep    408.1   2.4   3.4   3.8    4.7 |                 2.45   1.16   2.44   1.54   1.28
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 · Lumen atlas 5120 · options: view=1
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB
+spawn (B6, the walk's start)                     5.8%     1.45     1.43        0     2814
+aerial                                           5.8%     1.45     1.43        0     2786
+pit edge                                         5.8%     1.45     1.43        0     2786
+El 350 spandrels                                 5.8%     1.45     1.43        0     2787
+Floor 9 band                                     5.8%     1.45     1.43        0     2787
+pit floor among the columns                      5.8%     1.45     1.43        0     2787
+corner chamfer                                   5.8%     1.45     1.43        0     2787

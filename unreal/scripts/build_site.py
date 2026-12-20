@@ -9,6 +9,7 @@ Imports the meshes (Interchange glTF), turns Nanite on and complex collision for
 three axis probes; v2.7.5: imports the scans (unreal/import/textures, from assets/scans) and gives each scanned material its scan (one
 material, M_Scan, an instance per material: the repeat's real size, relief, roughness range, specular, tint); then places the sun (2001-09-11 08:00 EDT, its illuminance in lux), the sky atmosphere, a real-time sky light, height
 fog and the player start at the viewer's spawn; saves the level.  Nothing is placed by hand: run it again after a new export.
+v2.7.9: then the plain-colour view's materials (build_plain.py) and the sounds (build_audio.py).
 Writes its log to unreal/import/build_log.txt.
 """
 import json, math, os, time, traceback
@@ -245,5 +246,9 @@ def save():
     log('saved')
 step('save', save)
 json.dump({'axis_map': M, 'meshes': len(meshes)}, open(os.path.join(IMPORT, 'axis_map.json'), 'w'))
+# v2.7.9: the plain-colour view's materials and the sounds, in the same session (each also runs alone: run.py plain, run.py audio)
+for extra in ('build_plain.py', 'build_audio.py'):
+    log('--', extra); path = os.path.join(HERE, extra)
+    exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), {'__file__': path, '__name__': '__wtc__'})
 log('done')
 if os.environ.get('WTC_QUIT') == '1': unreal.SystemLibrary.quit_editor()

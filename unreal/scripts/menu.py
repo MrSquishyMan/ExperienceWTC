@@ -7,9 +7,14 @@ v2.7.8: the Options (WTCSettings), by the panel's own calls (set_option): a firs
 measured; the presets reaching the renderer (Low keeps Lumen and the shadows: Config/DefaultScalability.ini); the field of view and the
 walking speed reaching the body; the info overlay.  Part 1 leaves choices that are not the defaults; part 2, a second start of the game
 (WTC_PART=2), must find them, then sets the defaults back (the panel's Defaults).
+v2.7.9: the Layers (a hidden layer neither drawn nor stopping the body; the viewer's rule between shown and working), the plain-colour view
+(every piece's material, the light off; the colours read off pictures: a face's against the export's colours, the sky's), and the sounds:
+the volumes the audio device is given, and what it plays, recorded from its output (part 2, run with -DeterministicAudio: the audio rendered
+a fixed amount per frame, nothing to the speakers, the window's focus not muting it), a click and a tick at several volumes, and on the pause
+menu.
 Run through the launcher: python unreal/run.py menu   (it sets the player's own settings aside meanwhile)
 """
-import glob, json, math, os, shutil, time
+import glob, json, math, os, shutil, struct, time, zlib
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -45,7 +50,50 @@ def shot(name): con('shot showui'); asked.append(name); log('picture', name)
 
 DEFAULTS = {'preset': 3, 'resolution': 100, 'fps': 60, 'display': 0, 'fov': 62, 'bob': 0.5, 'info': 1, 'walk': 5.3, 'sensitivity': 1, 'invert': 0,
             'gi': 3, 'reflections': 3, 'shadows': 3, 'textures': 3, 'distance': 3, 'aa': 3, 'effects': 3, 'post': 3}
-CHOSEN = {'preset': 2, 'fps': 120, 'fov': 75, 'bob': 0.25, 'info': 0, 'walk': 7.0, 'sensitivity': 1.5, 'invert': 1}   # part 1's, found by part 2
+LAYERS = ['structural', 'architectural', 'mechanical', 'plumbing', 'electrical', 'firealarm']
+SYSTEMS = ['elevators', 'mechanical', 'plumbing', 'electrical', 'firealarm']
+CATEGORIES = ['master', 'interface', 'player', 'environment', 'building', 'experience']
+DEFAULTS.update({'view': 0, **{f'show.{l}': 1 for l in LAYERS}, **{f'work.{w}': 1 for w in SYSTEMS}, **{f'vol.{c}': 0.8 for c in CATEGORIES}})
+CHOSEN = {'preset': 2, 'fps': 120, 'fov': 75, 'bob': 0.25, 'info': 0, 'walk': 7.0, 'sensitivity': 1.5, 'invert': 1,   # part 1's, found by part 2
+          'view': 1, 'show.architectural': 0, 'vol.master': 0.6, 'vol.interface': 0.5}
+
+# ---- v2.7.9: the site's pieces (WTCSite), the plain colours (the export's, site.json), pictures read back
+INFO = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))
+PLAIN = INFO.get('plain', {})
+def pieces(layer='', what=0): return pc.count_site_pieces(layer, what)   # what: 0 all, 1 shown, 2 stopping the body, 3 in the plain colour
+def sun_shown():
+    s = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight)
+    return s[0].light_component.is_visible() if s else None
+def rgb(h): return ((h >> 16) & 255, (h >> 8) & 255, h & 255)
+def tone(n):   # src/render/plain_colour.ts devTone; Unreal's X, Y, Z are the world model's x, z, y
+    return min(1.0, 0.8 + 0.2 * max(0.0, n[2]) - 0.18 * max(0.0, -n[2]) + 0.08 * abs(n[0]))
+def read_png(path):
+    """a PNG's pixels (8-bit RGB or RGBA, not interlaced: what Unreal's screenshots are) as (width, height, rows of bytes, bytes a pixel)"""
+    d = open(path, 'rb').read(); i = 8; idat = b''; w = h = bpp = 0
+    while i < len(d):
+        n, kind = struct.unpack('>I4s', d[i:i + 8]); body = d[i + 8:i + 8 + n]; i += 12 + n
+        if kind == b'IHDR': w, h, depth, ctype = struct.unpack('>IIBB', body[:10]); bpp = {2: 3, 6: 4}[ctype]
+        elif kind == b'IDAT': idat += body
+    raw = zlib.decompress(idat); stride = w * bpp; rows = []; prev = bytearray(stride); p = 0
+    for _ in range(h):
+        f = raw[p]; line = bytearray(raw[p + 1:p + 1 + stride]); p += 1 + stride
+        for x in range(stride):
+            a = line[x - bpp] if x >= bpp else 0; b = prev[x]; c = prev[x - bpp] if x >= bpp else 0
+            if f == 1: line[x] = (line[x] + a) & 255
+            elif f == 2: line[x] = (line[x] + b) & 255
+            elif f == 3: line[x] = (line[x] + (a + b) // 2) & 255
+            elif f == 4:
+                pa, pb, pc_ = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc_ else b if pb <= pc_ else c)) & 255
+        rows.append(line); prev = line
+    return w, h, rows, bpp
+def colour_at(path, fx, fy, r=4):
+    """the median colour of the (2r+1)^2 pixels round a point of a picture (fractions of its width and height)"""
+    w, h, rows, bpp = read_png(path); cx, cy = int(fx * w), int(fy * h)
+    px = [rows[y][x * bpp:x * bpp + 3] for y in range(cy - r, cy + r + 1) for x in range(cx - r, cx + r + 1)]
+    return tuple(sorted(p[k] for p in px)[len(px) // 2] for k in range(3))
+pixels = []   # (picture, x, y, the colour wanted, what it is): read once the pictures are collected
+def near(a, b, tol=4): return all(abs(x - y) <= tol for x, y in zip(a, b))
 def same(want):
     got = {k: opt(k) for k in want}
     return all(abs(got[k] - v) < 0.01 for k, v in want.items()), {k: v for k, v in got.items() if abs(v - want[k]) >= 0.01} or 'all as expected'
@@ -61,7 +109,13 @@ def start():
     check('the game opens on the main menu', state() == 'menu', state())
     check('behind it, the circling camera', view() == 'CameraActor', view())
     check('the mouse is shown on the menu', cursor(), cursor())
-    ok, got = same(DEFAULTS); check('a first run: the default settings (Epic at 100%, 60 fps, 62 deg ...)', ok, got)
+    ok, got = same(DEFAULTS); check('a first run: the default settings (Epic at 100%, 60 fps, 62 deg, lit, every layer, volumes 80 ...)', ok, got)
+    R['pieces'] = {l: pieces(l) for l in ['', *LAYERS, 'surroundings']}
+    n = pieces(); check('the site\'s pieces found by their layers, all shown and stopping the body', n > 400 and pieces('', 1) == n and pieces('', 2) == n and
+                        R['pieces']['structural'] + R['pieces']['architectural'] + R['pieces']['surroundings'] == n, R['pieces'])
+    check('lit: no piece in the plain colour, the sun shown', not pc.is_plain_view() and pieces('', 3) == 0 and sun_shown(), f'plain {pieces("", 3)}, sun {sun_shown()}')
+    vols = {c: round(pc.get_played_volume(c), 3) for c in ('master', 'interface', 'player')}
+    check('the sounds at Master 80 x their category\'s 80', abs(vols['master'] - 0.8) < 1e-3 and abs(vols['interface'] - 0.64) < 1e-3 and abs(vols['player'] - 0.64) < 1e-3, vols)
     r = renderer(3); R['renderer_epic'] = r
     check('Epic in the renderer: Lumen on, at 100%, the frame-rate limit 60', r['r.Lumen.DiffuseIndirect.Allow'] == 1 and r['r.ScreenPercentage'] == 100 and r['t.MaxFPS'] == 60, r)
     pc.set_option('fps', 0)   # the panorama measured without a limit (as the benchmark)
@@ -108,7 +162,7 @@ def walking():
     mws = pawn.get_movement_component().max_walk_speed / 30.48
     check('Walking speed 7.0 ft/s: the body walks at 7.0', abs(mws - 7.0) < 0.01, f'{mws:.2f} ft/s')
     t = pc.get_info_text(); R['info_text'] = t
-    check('the info overlay: version, frame rate, elevation', 'v2.7.8' in t and 'fps' in t and 'El ' in t and 'B6' in t, t.replace('\n', ' | '))
+    check('the info overlay: version, frame rate, elevation', 'v2.7.9' in t and 'fps' in t and 'El ' in t and 'B6' in t, t.replace('\n', ' | '))
 def pause():
     pawn.stop_driving(); pc.pause_walk()
     check('Esc: the pause menu', state() == 'pause', state())
@@ -127,6 +181,44 @@ def main_menu():
     pc.pause_walk(); pc.show_main_menu()
     check('Main menu (from the pause menu): back to the menu, the game running', state() == 'menu' and not paused(), f'{state()}, paused {paused()}')
     check('behind it, the circling camera again', view() == 'CameraActor', view())
+def layers():
+    n_arch, n_str = pieces('architectural'), pieces('structural')
+    pc.set_option('show.architectural', 0)
+    check('Architectural hidden: its pieces neither drawn nor stopping the body', pieces('architectural', 1) == 0 and pieces('architectural', 2) == 0,
+          f"shown {pieces('architectural', 1)}, stopping {pieces('architectural', 2)} of {n_arch}")
+    check('the structure stays', pieces('structural', 1) == n_str and pieces('structural', 2) == n_str, f"{pieces('structural', 1)} of {n_str}")
+    check('a layer hidden switches its system off (the elevators)', opt('work.elevators') == 0, opt('work.elevators'))
+    pc.set_option('work.elevators', 1)
+    check('a system switched on shows its layer again', opt('show.architectural') == 1 and pieces('architectural', 1) == n_arch and pieces('architectural', 2) == n_arch,
+          f"show {opt('show.architectural')}, shown {pieces('architectural', 1)} of {n_arch}")
+    pc.set_option('show.structural', 0)
+    check('the structure cannot be hidden', opt('show.structural') == 1 and pieces('structural', 1) == n_str, opt('show.structural'))
+    pc.set_option('show.mechanical', 0); a = opt('work.mechanical'); pc.set_option('work.mechanical', 1); b = opt('show.mechanical')
+    check('Mechanical: hiding it stops it working, working shows it', a == 0 and b == 1, f'working after hiding {a}, shown after working {b}')
+def plain(on, where):
+    def f():
+        pc.set_option('view', 1 if on else 0); n = pieces(); k = pieces('', 3)
+        if on: check(f'Plain colour ({where}): every piece in its plain colour, the light off', pc.is_plain_view() and k == n and sun_shown() is False,
+                     f'{k} of {n}; sun shown {sun_shown()}; the swap {pc.get_view_swap_ms():.1f} ms')
+        else: check(f'Lit again ({where}): every piece\'s own material, the sun back', not pc.is_plain_view() and k == 0 and sun_shown(),
+                    f'{k} in the plain colour; sun shown {sun_shown()}; the swap {pc.get_view_swap_ms():.1f} ms')
+        R.setdefault('swap_ms', []).append(round(pc.get_view_swap_ms(), 1))
+    return f
+def look_down():
+    pawn.set_look(unreal.Rotator(roll=0.0, pitch=-55.0, yaw=pc.get_control_rotation().yaw))
+def plain_face():
+    """what the view's centre falls on, and the colour it must show there (the export's: its material's, toned by the face's direction)"""
+    at = pc.get_looked_at().split(); R['plain_face'] = at
+    if len(at) < 5: check('the view\'s centre falls on a piece', False, at); return
+    mat = at[0].split('__')[1] if '__' in at[0] else None; n = [float(x) for x in at[1:4]]
+    col = PLAIN.get('materials', {}).get(mat)
+    if col is None or mat.startswith('steel'): check('the view\'s centre falls on a piece of one colour', False, at); return
+    t = tone(n); want = tuple(min(255, int(c * t)) for c in rgb(col))
+    pixels.append(('10_plain_floor', 0.5, 0.5, want, f'{mat} ({at[0]}), its face toned {t:.2f}'))
+    shot('10_plain_floor')
+def look_back():
+    starts = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.PlayerStart)
+    if starts: pawn.set_look(starts[0].get_actor_rotation())
 def leave_choices():
     for k, v in CHOSEN.items(): pc.set_option(k, v)
     ok, got = same(CHOSEN); check('part 1 leaves its choices (High, 120 fps, 75 deg, 7.0 ft/s, inverted ...)', ok, got)
@@ -139,16 +231,26 @@ if PART == 1:
             (2.0, lambda: shot('1_main_menu')),
             (0.5, lambda: open_panel('experience')), (1.5, lambda: shot('2_experience')),
             (0.5, lambda: open_panel('options/graphics')), (1.5, lambda: shot('3_options_graphics')),
-            (0.5, lambda: open_panel('options/controls')), (1.5, lambda: shot('4_options_controls')),
-            (0.5, lambda: open_panel('credits')), (1.5, lambda: shot('5_credits')), (1.0, close_panel),
-            (3.0, preset(0, 'Low')), (3.0, preset(1, 'Medium')), (3.0, preset(2, 'High')), (3.0, preset(3, 'Epic')), (1.0, custom),
-            (4.0, explore), ('walk', 5.0), (0.5, walking), (1.0, lambda: shot('6_walk_info_overlay')),
-            (1.0, pause), (0.5, pause_fov), (2.0, lambda: shot('7_pause')), (1.0, resume), (1.0, free), (2.0, main_menu), (1.0, leave_choices)]
+            (0.5, lambda: open_panel('options/layers')), (1.5, lambda: shot('4_options_layers')),
+            (0.5, lambda: open_panel('options/audio')), (1.5, lambda: shot('5_options_audio')),
+            (0.5, lambda: open_panel('options/controls')), (1.5, lambda: shot('6_options_controls')),
+            (0.5, lambda: open_panel('credits')), (1.5, lambda: shot('7_credits')), (1.0, close_panel),
+            (3.0, preset(0, 'Low')), (3.0, preset(1, 'Medium')), (3.0, preset(2, 'High')), (3.0, preset(3, 'Epic')), (1.0, custom), (1.0, layers),
+            (4.0, explore), ('walk', 5.0), (0.5, walking), (1.0, lambda: shot('8_walk_info_overlay')),
+            (0.5, plain(True, 'in the walk')), (3.0, lambda: shot('9_plain_walk')), ('walk_plain', 4.0), (0.5, look_down), (2.0, plain_face),
+            (0.5, look_back), (1.0, plain(False, 'in the walk')),
+            (1.0, pause), (0.5, pause_fov), (2.0, lambda: shot('11_pause')), (1.0, resume), (1.0, free), (2.0, main_menu),
+            (0.5, plain(True, 'on the main menu')), (3.0, lambda: (shot('12_plain_panorama'), pixels.append(('12_plain_panorama', 0.86, 0.06, rgb(PLAIN.get('sky', 0)), 'the sky')))),
+            (1.0, plain(False, 'on the main menu')), (1.0, leave_choices)]
 
 # ------------------------------------------------------------------------------------------------ part 2: a second start of the game
 def found():
     check('a second start: the main menu', state() == 'menu', state())
     ok, got = same(CHOSEN); check('the choices of the first start are kept', ok, got)
+    check('the kept view from the start: every piece in the plain colour', pc.is_plain_view() and pieces('', 3) == pieces() and sun_shown() is False, f'{pieces("", 3)} of {pieces()}')
+    check('the kept layers from the start: architectural hidden, its elevators off', pieces('architectural', 1) == 0 and pieces('architectural', 2) == 0 and opt('work.elevators') == 0,
+          f"shown {pieces('architectural', 1)}, elevators {opt('work.elevators')}")
+    v = round(pc.get_played_volume('interface'), 3); check('the kept volumes from the start: the interface at 60 x 50', abs(v - 0.3) < 1e-3, v)
     r = renderer(2); R['renderer_high_kept'] = r
     check('High in the renderer at the start: the groups at 2, 87%, the limit 120', r['sg.GlobalIlluminationQuality'] == 2 and r['r.ScreenPercentage'] == 87 and r['t.MaxFPS'] == 120, r)
 def found_walk():
@@ -161,10 +263,59 @@ def found_walk2():
 def defaults():
     pc.reset_options()
     ok, got = same({k: v for k, v in DEFAULTS.items() if k != 'display'}); check('Defaults: every setting back to its default', ok, got)
+    check('Defaults: lit, every layer shown, the sounds at 80 x 80', not pc.is_plain_view() and pieces('', 1) == pieces() and abs(pc.get_played_volume('interface') - 0.64) < 1e-3,
+          f"plain {pc.is_plain_view()}, shown {pieces('', 1)} of {pieces()}, interface {pc.get_played_volume('interface'):.3f}")
     r = renderer(3); check('Epic in the renderer again, the limit 60', r['sg.GlobalIlluminationQuality'] == 3 and r['r.ScreenPercentage'] == 100 and r['t.MaxFPS'] == 60, r)
 
+# ---- v2.7.9: the sounds, recorded from the audio device's output: each played alone into its own recording (Saved/BouncedWavFiles)
+BOUNCED = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BouncedWavFiles')
+SOUNDS = [   # (name, Master, Interface, 0 the tick / 1 the click, paused, the level it should peak at: the wave's own peak x Master x Interface)
+    ('click_kept', None, None, 1, False, 0.45 * 0.6 * 0.5), ('click_interface_100', 0.6, 1.0, 1, False, 0.45 * 0.6),
+    ('click_master_0', 0.0, 1.0, 1, False, 0.0), ('click_100', 1.0, 1.0, 1, False, 0.45), ('click_paused', 1.0, 1.0, 1, True, 0.45),
+    ('tick_100', 1.0, 1.0, 0, False, 0.18)]
+def sound(i, part):
+    name, m, v, which, paused_, _ = SOUNDS[i]
+    def f():
+        try:
+            if part == 0:
+                if m is not None: pc.set_option('vol.master', m); pc.set_option('vol.interface', v)
+                if paused_: unreal.GameplayStatics.set_game_paused(world, True)
+                unreal.AudioMixerLibrary.start_recording_output(world, 2.0)
+            elif part == 1: pc.play_interface_sound(which); log('sound', name, 'played', 'paused' if paused() else '')
+            else:
+                unreal.AudioMixerLibrary.stop_recording_output(world, unreal.AudioRecordingExportType.WAV_FILE, f'wtc_{name}', '')
+                if paused_: unreal.GameplayStatics.set_game_paused(world, False)
+        except Exception as e: log('sound', name, part, 'error:', repr(e))
+    return f
+def wav_peak(path):
+    """a wave file's peak (0 .. 1), 16-bit or 32-bit float"""
+    d = open(path, 'rb').read(); i = 12; fmt = bits = None; peak = 0.0
+    while i + 8 <= len(d):
+        kind, n = d[i:i + 4], struct.unpack('<I', d[i + 4:i + 8])[0]; body = d[i + 8:i + 8 + n]; i += 8 + n + (n & 1)
+        if kind == b'fmt ': fmt, bits = struct.unpack('<H', body[:2])[0], struct.unpack('<H', body[14:16])[0]
+        elif kind == b'data':
+            if fmt == 3 and bits == 32: v = struct.unpack(f'<{len(body) // 4}f', body[:len(body) // 4 * 4]); peak = max((abs(x) for x in v), default=0.0)
+            elif bits == 16: v = struct.unpack(f'<{len(body) // 2}h', body[:len(body) // 2 * 2]); peak = max((abs(x) for x in v), default=0) / 32768
+    return peak
+def sound_checks():
+    peaks = {}
+    for name, *_ in SOUNDS:
+        f = os.path.join(BOUNCED, f'wtc_{name}.wav'); peaks[name] = round(wav_peak(f), 4) if os.path.exists(f) and os.path.getmtime(f) >= T0 else None
+    R['sound_peaks'] = peaks; want = {s[0]: s[5] for s in SOUNDS}
+    check('every sound recorded', all(v is not None for v in peaks.values()), peaks)
+    if any(v is None for v in peaks.values()): return
+    k = peaks['click_100'] / 0.45 if peaks['click_100'] else 0   # what the output does to a sound at full volume (a mono sound's two channels)
+    R['sound_output_gain'] = round(k, 3)
+    check('a click at full volume plays', peaks['click_100'] > 0.05, f"peak {peaks['click_100']}, the output's gain {k:.3f}")
+    rel = {n: round(p / k, 3) if k else None for n, p in peaks.items()}
+    ok = all(abs(rel[n] - want[n]) <= 0.02 + 0.05 * want[n] for n in rel)
+    check('each sound at the wave\'s peak x Master x Interface (kept 60 x 50, 60 x 100, Master 0, 100 x 100, paused, the tick)', ok,
+          {n: f'{rel[n]} (want {want[n]:.3f})' for n in rel})
+
 if PART == 2:
-    plan = [(5.0, found), (2.0, found_walk), (1.0, found_walk2), (1.0, defaults)]
+    plan = [(5.0, found), (2.0, lambda: shot('13_plain_kept')), (1.0, lambda: pixels.append(('13_plain_kept', 0.86, 0.06, rgb(PLAIN.get('sky', 0)), 'the sky (the kept plain view)')))]
+    for i in range(len(SOUNDS)): plan += [(0.3, sound(i, 0)), (0.6, sound(i, 1)), (0.3, sound(i, 2))]
+    plan += [(1.0, lambda: (pc.set_option('vol.master', 0.6), pc.set_option('vol.interface', 0.5))), (2.0, found_walk), (1.0, found_walk2), (1.0, defaults)]
 
 def tick(dt):
     if st['i'] < 0 or st['t'] >= st['dur']:
@@ -195,11 +346,17 @@ def collect():
 def finish():
     unreal.unregister_slate_post_tick_callback(handle)
     for k, fr in st['frames'].items():
-        if fr and k in ('measure', 'walk'): R['frames_' + k] = stats(fr); log('frames', k, R['frames_' + k])
+        if fr and k in ('measure', 'walk', 'walk_plain'): R['frames_' + k] = stats(fr); log('frames', k, R['frames_' + k])
     def later(dt, n=[0]):
         n[0] += 1
         if n[0] < 60: return
         unreal.unregister_slate_post_tick_callback(h2[0]); collect()
+        for name, fx, fy, want, what in pixels:   # v2.7.9: the plain view's colours, read off its pictures
+            f = os.path.join(SHOTS, name + '.png')
+            got = colour_at(f, fx, fy) if os.path.exists(f) else None
+            R.setdefault('pixels', []).append({'picture': name, 'what': what, 'want': want, 'got': got})
+            check(f'{name}: {what} in its plain colour', got is not None and near(got, want), f'{got} (want {want})')
+        if PART == 2: sound_checks()
         R['all_ok'] = all(c['ok'] for c in R['checks'])
         json.dump(R, open(os.path.join(IMPORT, 'menu.json'), 'w', encoding='utf-8'), indent=1, default=str)
         log('ALL OK' if R['all_ok'] else 'SOME FAILED', f"({len(R['checks'])} checks so far); Exit next: the game should close itself")

@@ -13,6 +13,8 @@ bench_log.txt and shots/<mode>/<stop>.png.
 v2.7.8: WTC_CVARS: console commands (';' between them) given before the warm-up (a preset: 'scalability 2'; Lumen's atlas:
 'r.LumenScene.SurfaceCache.AtlasSize 6144').  In the picture pass (not timed) each stop also has Lumen's surface cache read
 (r.LumenScene.DumpStats: the atlas in use, the resolution levels dropped for want of room) and the game's GPU memory (Windows' counter).
+v2.7.9: WTC_OPTIONS: the game's own options, as the Options panel sets them (';' between them: 'view=1' the plain-colour view,
+'show.architectural=0' ...), given before the warm-up.
 """
 import csv, glob, json, math, os, re, shutil, subprocess, time
 import unreal
@@ -67,6 +69,9 @@ def turn_sun(deg):   # the sun turned about the vertical by deg (its height kept
 PRESET = 'scalability' in os.environ.get('WTC_CVARS', '')
 for c in ('t.MaxFPS 0', 'r.VSync 0') + (() if PRESET else ('r.ScreenPercentage 100',)): con(c)   # (a preset sets its own resolution)
 for c in [c.strip() for c in os.environ.get('WTC_CVARS', '').split(';') if c.strip()]: con(c); log('console:', c)
+OPTIONS = os.environ.get('WTC_OPTIONS', '')
+for o in [o.strip() for o in OPTIONS.split(';') if o.strip()]:
+    n, v = o.split('='); ok = GAME and hasattr(pc, 'set_option') and pc.set_option(n.strip(), float(v)); log('option:', o, ok)
 cv = lambda n: unreal.SystemLibrary.get_console_variable_int_value(n)
 GROUPS = {g: cv('sg.' + g + 'Quality') for g in ('Resolution', 'ViewDistance', 'AntiAliasing', 'Shadow', 'GlobalIllumination', 'Reflection', 'PostProcess', 'Texture', 'Effects', 'Shading')}
 ATLAS = cv('r.LumenScene.SurfaceCache.AtlasSize')
@@ -185,7 +190,7 @@ def finish():
         if asked: collect()
         lumen = lumen_and_memory()
         json.dump({'mode': MODE, 'rows': state['rows'], 'warm_s': WARM, 'hfov': HFOV, 'axis_map': M, 'csv': files[-1] if files else None,
-                   'scalability': GROUPS, 'atlas': ATLAS, 'cvars': os.environ.get('WTC_CVARS', ''), 'lumen': lumen},
+                   'scalability': GROUPS, 'atlas': ATLAS, 'cvars': os.environ.get('WTC_CVARS', ''), 'options': OPTIONS, 'lumen': lumen},
                   open(os.path.join(IMPORT, f'bench_{MODE}.json'), 'w'), indent=1)
         log('done')
         if os.environ.get('WTC_QUIT') == '1':

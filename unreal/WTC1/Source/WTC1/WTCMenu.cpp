@@ -3,6 +3,7 @@
 #include "WTCPlayerController.h"
 #include "WTCSettings.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
@@ -45,6 +46,11 @@ namespace
 	const FSlateBrush* SegOff() { static const FSlateRoundedBoxBrush B(FLinearColor::Transparent, 3.f, FLinearColor(1.f, 1.f, 1.f, 0.16f), 1.f); return &B; }
 	const FSlateBrush* SegOn() { static const FSlateRoundedBoxBrush B(FLinearColor(FColor(0xc9, 0xb9, 0x8f)), 3.f, FLinearColor(FColor(0xc9, 0xb9, 0x8f)), 1.f); return &B; }
 	TSharedRef<SWidget> Line(float Alpha) { return SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(White()).ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, Alpha))]; }
+	// v2.7.9: the viewer's switch (.tg): 34 x 18 px, round; dark grey off, gold on; its knob 14 px, light off, dark on
+	const FSlateBrush* TgOff() { static const FSlateRoundedBoxBrush B(FLinearColor(FColor(0x3a, 0x3b, 0x40)), 9.f); return &B; }
+	const FSlateBrush* TgOn() { static const FSlateRoundedBoxBrush B(FLinearColor(FColor(0xc9, 0xb9, 0x8f)), 9.f); return &B; }
+	const FSlateBrush* KnobOff() { static const FSlateRoundedBoxBrush B(FLinearColor(FColor(0xdd, 0xdd, 0xdd)), 7.f); return &B; }
+	const FSlateBrush* KnobOn() { static const FSlateRoundedBoxBrush B(FLinearColor(FColor(0x11, 0x11, 0x11)), 7.f); return &B; }
 
 	/** the shade behind the menu: the left of the view darkened, fading out by 560 px (the whole view at 55% when paused) */
 	class SWTCShade : public SLeafWidget
@@ -82,6 +88,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 {
 	Owner = InArgs._Owner;
 	Version = InArgs._Version;
+	if (const AWTCPlayerController* O = Owner.Get()) { Tick = O->GetMenuSound(false); Click = O->GetMenuSound(true); }
 
 	// the buttons: those of the main menu and those of the pause menu in one column, each shown in its own
 	TSharedRef<SVerticalBox> Nav = SNew(SVerticalBox);
@@ -156,7 +163,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 					[
 						PanelPage(INVTEXT("EXPERIENCE"), {
 							Para(INVTEXT("The Experience mode is not built yet: none of its September 11 features exist. It will be a level of its own, loaded when chosen, as Explore is.")),
-							Para(INVTEXT("Its sounds will have their own volume under Options, Audio."), true) })
+							Para(INVTEXT("Its sounds already have their own volume under Options, Audio."), true) })
 					]
 					+ SWidgetSwitcher::Slot()
 					[
@@ -182,7 +189,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 22.f, 16.f)
 		[
-			SNew(SButton).Visibility_Lambda(Main).IsFocusable(false)
+			SNew(SButton).Visibility_Lambda(Main).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
 			.ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(FMargin(0.f))
 			.OnClicked_Lambda([this] { OpenPanel(EPanel::Credits); return FReply::Handled(); })
 			[
@@ -202,6 +209,7 @@ TSharedRef<SWidget> SWTCMenu::NavButton(const FText& Label, TFunction<void()> On
 		.ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
 		.ContentPadding(FMargin(0.f))
 		.IsFocusable(false)
+		.HoveredSoundOverride(Hover(!bDim)).ClickedSoundOverride(Chosen())   // (no tick for a dim one, as the viewer)
 		.OnClicked_Lambda([OnClick] { OnClick(); return FReply::Handled(); })
 		.Visibility_Lambda([this, bInMain, bInPause] { return (Mode == EMode::Main && bInMain) || (Mode == EMode::Pause && bInPause) ? EVisibility::Visible : EVisibility::Collapsed; })
 		[
@@ -245,7 +253,7 @@ TSharedRef<SWidget> SWTCMenu::FootButton(const FText& Label, TFunction<void()> O
 	TSharedRef<TWeakPtr<SButton>> Self = MakeShared<TWeakPtr<SButton>>();
 	auto Hovered = [Self] { const TSharedPtr<SButton> B = Self->Pin(); return B.IsValid() && B->IsHovered(); };
 	TSharedRef<SButton> B = SNew(SButton)
-		.ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false)
+		.ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
 		.OnClicked_Lambda([OnClick] { OnClick(); return FReply::Handled(); })
 		[
 			SNew(SBorder).BorderImage(White()).Padding(FMargin(14.f, 7.f))
@@ -275,7 +283,9 @@ TSharedRef<SWidget> SWTCMenu::OptionsPage()
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()[TabButton(INVTEXT("Graphics"), 0)]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(2.f, 0.f, 0.f, 0.f)[TabButton(INVTEXT("Controls"), 1)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(2.f, 0.f, 0.f, 0.f)[TabButton(INVTEXT("Layers"), 1)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(2.f, 0.f, 0.f, 0.f)[TabButton(INVTEXT("Audio"), 2)]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(2.f, 0.f, 0.f, 0.f)[TabButton(INVTEXT("Controls"), 3)]
 		]
 		+ SVerticalBox::Slot().AutoHeight()[Line(0.1f)]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 0.f)
@@ -287,6 +297,8 @@ TSharedRef<SWidget> SWTCMenu::OptionsPage()
 				[
 					SNew(SWidgetSwitcher).WidgetIndex_Lambda([this] { return OptionsTab; })
 					+ SWidgetSwitcher::Slot()[GraphicsRows()]
+					+ SWidgetSwitcher::Slot()[LayersRows()]
+					+ SWidgetSwitcher::Slot()[AudioRows()]
 					+ SWidgetSwitcher::Slot()[ControlsRows()]
 				]
 			]
@@ -303,7 +315,7 @@ TSharedRef<SWidget> SWTCMenu::OptionsPage()
 TSharedRef<SWidget> SWTCMenu::TabButton(const FText& Label, int32 Index)
 {
 	auto On = [this, Index] { return OptionsTab == Index; };
-	return SNew(SButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false)
+	return SNew(SButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
 		.OnClicked_Lambda([this, Index] { OptionsTab = Index; return FReply::Handled(); })
 		[
 			SNew(SVerticalBox)
@@ -346,6 +358,7 @@ TSharedRef<SWidget> SWTCMenu::Seg(const FString& Option, const TArray<FChoice>& 
 		const float V = C.Value;
 		auto On = [this, Option, V] { return FMath::IsNearlyEqual(Get(Option), V, 0.01f); };
 		TSharedRef<SButton> B = SNew(SButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false)
+			.HoveredSoundOverride(Hover(!C.bState)).ClickedSoundOverride(Chosen(!C.bState))
 			.Cursor(C.bState ? EMouseCursor::Default : EMouseCursor::Hand)
 			.OnClicked_Lambda([this, Option, V, bState = C.bState] { if (AWTCPlayerController* O = Owner.Get(); O && !bState) O->SetOption(Option, V); return FReply::Handled(); })
 			[
@@ -374,9 +387,10 @@ TSharedRef<SWidget> SWTCMenu::Range(const FString& Option, float Min, float Max,
 		+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 		[
 			SNew(SSlider).MinValue(Min).MaxValue(Max).StepSize(Step).MouseUsesStep(true).IsFocusable(false)
-			.SliderBarColor(FLinearColor(1.f, 1.f, 1.f, 0.25f)).SliderHandleColor(Gold())
+			.SliderBarColor(FLinearColor(1.f, 1.f, 1.f, 0.45f))   // (v2.7.9: from 0.25, which was hard to see).SliderHandleColor(Gold())
 			.Value_Lambda([this, Option] { return Get(Option); })
 			.OnValueChanged_Lambda([this, Option](float V) { if (AWTCPlayerController* O = Owner.Get()) O->SetOptionLive(Option, V, false); })
+			.OnMouseCaptureBegin_Lambda([this] { if (FSlateApplication::IsInitialized()) FSlateApplication::Get().PlaySound(Click); })
 			.OnMouseCaptureEnd_Lambda([] { if (UWTCSettings* S = UWTCSettings::Get()) S->Save(); })
 		]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)
@@ -395,6 +409,9 @@ TSharedRef<SWidget> SWTCMenu::GraphicsRows()
 	// §9 (docs/rendering_standard.md): lower settings reduce precision, sampling and distant detail, not what the place looks like
 	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 	auto Add = [&V](TSharedRef<SWidget> W) { V->AddSlot().AutoHeight()[W]; };
+	// v2.7.9: the view (the browser viewer's, src/render/dev_view.ts)
+	Add(Row(INVTEXT("View"), Seg(TEXT("view"), { { 0.f, INVTEXT("Lit") }, { 1.f, INVTEXT("Plain colour") } }),
+		INVTEXT("Lit: the real light, the sun of 8:00 on 11 September 2001 bounced by Lumen. Plain colour: every piece in one flat colour by what it is, its outlines drawn, no light: for checking the structure (the browser viewer's view; the settings below do not change it).")));
 	Add(Row(INVTEXT("Quality preset"), Seg(TEXT("preset"), { { 0.f, INVTEXT("Low") }, { 1.f, INVTEXT("Medium") }, { 2.f, INVTEXT("High") }, { 3.f, INVTEXT("Epic") }, { -1.f, INVTEXT("Custom"), true } }),
 		INVTEXT("sets everything below. Every preset keeps the real-time light and the shadows: the lower ones trace them coarser and draw fewer pixels. Epic is what the benchmark measures.")));
 	Add(Row(INVTEXT("Resolution"), Seg(TEXT("resolution"), { { 50.f, INVTEXT("50%") }, { 71.f, INVTEXT("71%") }, { 87.f, INVTEXT("87%") }, { 100.f, INVTEXT("100%") } }),
@@ -411,6 +428,103 @@ TSharedRef<SWidget> SWTCMenu::GraphicsRows()
 	Add(Row(INVTEXT("Effects"), Levels(TEXT("effects")), INVTEXT("the sky, the fog and the air's haze: fewer samples at the lower levels.")));
 	Add(Row(INVTEXT("Post-processing"), Levels(TEXT("post")), INVTEXT("the exposure's meter, the glow around bright light, the tone curve's precision.")));
 	return V;
+}
+
+TSharedRef<SWidget> SWTCMenu::Toggle(const FString& Option, bool bEnabled)
+{
+	auto On = [this, Option] { return Get(Option) >= 0.5f; };
+	TSharedRef<SButton> B = SNew(SButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false)
+		.HoveredSoundOverride(Hover(bEnabled)).ClickedSoundOverride(Chosen(bEnabled))
+		.Cursor(bEnabled ? EMouseCursor::Hand : EMouseCursor::Default)
+		.OnClicked_Lambda([this, Option, On, bEnabled] { if (AWTCPlayerController* O = Owner.Get(); O && bEnabled) O->SetOption(Option, On() ? 0.f : 1.f); return FReply::Handled(); })
+		[
+			SNew(SBox).WidthOverride(34.f).HeightOverride(18.f)
+			[
+				SNew(SBorder).Padding(FMargin(0.f)).BorderBackgroundColor(FLinearColor::White)
+				.BorderImage_Lambda([On] { return On() ? TgOn() : TgOff(); })
+				[
+					SNew(SBox).HAlign(HAlign_Left).VAlign(VAlign_Center).Padding_Lambda([On] { return FMargin(On() ? 18.f : 2.f, 0.f, 0.f, 0.f); })
+					[
+						SNew(SBox).WidthOverride(14.f).HeightOverride(14.f)[SNew(SImage).Image_Lambda([On] { return On() ? KnobOn() : KnobOff(); })]
+					]
+				]
+			]
+		];
+	if (!bEnabled) B->SetRenderOpacity(0.35f);
+	return B;
+}
+
+TSharedRef<SWidget> SWTCMenu::LayersRows()
+{
+	// the viewer's Layers tab (src/ui/menu.ts layers(), src/world/layers.ts): a table, each layer's name and what it holds, a switch for
+	// whether it is shown, and one for whether its building system works
+	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure, and of the architectural layer the stairs, ladders, guards and ramps, the beams' casings, the foundations' covers and the PATH tube's box and track; the other layers are empty until their parts arrive, and no system works yet (the switches are kept for when they do). A hidden layer's pieces no longer stop you."), true)];
+	auto Head = [](const FText& T, bool bCentre)
+	{
+		return SNew(STextBlock).Text(T).Font(Font(TEXT("Regular"), 11.f, 120)).ColorAndOpacity(SmallC()).Justification(bCentre ? ETextJustify::Center : ETextJustify::Left);
+	};
+	V->AddSlot().AutoHeight().Padding(0.f, 4.f, 0.f, 8.f)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.f).Padding(6.f, 0.f)[Head(INVTEXT("LAYER"), false)]
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(96.f)[Head(INVTEXT("VISIBLE"), true)]]
+		+ SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(96.f)[Head(INVTEXT("WORKING"), true)]]
+	];
+	auto Dash = []() -> TSharedRef<SWidget> { return SNew(STextBlock).Text(INVTEXT("\u2014")).Font(Font(TEXT("Regular"), 11.5f)).ColorAndOpacity(NoteC()); };
+	auto Add = [&V, &Dash](const FText& Name, TAttribute<FText> Note, TSharedPtr<SWidget> Vis, TSharedPtr<SWidget> Work)
+	{
+		V->AddSlot().AutoHeight()[Line(0.06f)];
+		V->AddSlot().AutoHeight().Padding(0.f, 8.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).Padding(6.f, 0.f)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(Name).Font(Font(TEXT("Regular"), 13.f)).ColorAndOpacity(NavC())]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 2.f, 0.f, 0.f)[SNew(STextBlock).Text(Note).AutoWrapText(true).Font(Font(TEXT("Regular"), 11.5f)).ColorAndOpacity(NoteC())]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[SNew(SBox).WidthOverride(96.f).HAlign(HAlign_Center)[Vis.IsValid() ? Vis.ToSharedRef() : Dash()]]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[SNew(SBox).WidthOverride(96.f).HAlign(HAlign_Center)[Work.IsValid() ? Work.ToSharedRef() : Dash()]]
+		];
+	};
+	Add(INVTEXT("Structural"), INVTEXT("columns, trees, spandrels, trusses, slurry wall: always on"), Toggle(TEXT("show.structural"), false), nullptr);
+	Add(INVTEXT("Architectural"), INVTEXT("walls, finishes, doors, lighting fixtures, elevator cars and doors"), Toggle(TEXT("show.architectural")), nullptr);
+	Add(INVTEXT("    \u21B3 Elevators"), TAttribute<FText>::CreateLambda([this] { return Get(TEXT("show.architectural")) >= 0.5f ? INVTEXT("shown with the architectural layer") : INVTEXT("shown with the architectural layer (hidden)"); }),
+		nullptr, Toggle(TEXT("work.elevators")));
+	Add(INVTEXT("Mechanical"), INVTEXT("fans, chillers, ducts, chilled water and steam units and piping"), Toggle(TEXT("show.mechanical")), Toggle(TEXT("work.mechanical")));
+	Add(INVTEXT("Plumbing"), INVTEXT("fixtures, domestic water and sanitary piping, sprinkler / standpipe risers, pumps"), Toggle(TEXT("show.plumbing")), Toggle(TEXT("work.plumbing")));
+	Add(INVTEXT("Electrical"), INVTEXT("panels, conduit, MCCs, switchgear, pull boxes"), Toggle(TEXT("show.electrical")), Toggle(TEXT("work.electrical")));
+	Add(INVTEXT("Fire alarm"), INVTEXT("FA panels and devices"), Toggle(TEXT("show.firealarm")), Toggle(TEXT("work.firealarm")));
+	return V;
+}
+
+TSharedRef<SWidget> SWTCMenu::AudioRows()
+{
+	// the viewer's Audio tab (src/ui/menu.ts audio()): Master times each category
+	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+	auto Add = [&V](TSharedRef<SWidget> W) { V->AddSlot().AutoHeight()[W]; };
+	Add(Para(INVTEXT("Only the interface has sounds so far (the steps on metal come next); the other levels are kept for when theirs arrive."), true));
+	auto Pct = [](float X) { return FString::Printf(TEXT("%.0f"), X * 100.f); };
+	Add(Row(INVTEXT("Master"), Range(TEXT("vol.master"), 0.f, 1.f, 0.05f, Pct)));
+	Add(Row(INVTEXT("Interface"), Range(TEXT("vol.interface"), 0.f, 1.f, 0.05f, Pct), INVTEXT("menu clicks")));
+	Add(Row(INVTEXT("Player"), Range(TEXT("vol.player"), 0.f, 1.f, 0.05f, Pct), INVTEXT("steps on metal, ladders, landing")));
+	Add(Row(INVTEXT("Environment"), Range(TEXT("vol.environment"), 0.f, 1.f, 0.05f, Pct), INVTEXT("wind, the plaza fountain, traffic")));
+	Add(Row(INVTEXT("Building"), Range(TEXT("vol.building"), 0.f, 1.f, 0.05f, Pct), INVTEXT("doors, alarms, panels, machinery")));
+	Add(Row(INVTEXT("Experience"), Range(TEXT("vol.experience"), 0.f, 1.f, 0.05f, Pct), INVTEXT("aircraft and the Experience mode's other sounds")));
+	return V;
+}
+
+int32 SWTCMenu::TabIndex(const FString& Name)
+{
+	for (int32 I = 0; I < 4; ++I) if (Name.Equals(TabName(I), ESearchCase::IgnoreCase)) return I;
+	return 0;
+}
+
+FString SWTCMenu::TabName(int32 Index)
+{
+	static const TCHAR* N[4] = { TEXT("graphics"), TEXT("layers"), TEXT("audio"), TEXT("controls") };
+	return N[FMath::Clamp(Index, 0, 3)];
 }
 
 TSharedRef<SWidget> SWTCMenu::ControlsRows()

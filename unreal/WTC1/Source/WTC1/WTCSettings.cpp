@@ -17,6 +17,9 @@ namespace
 	// the window the game has opened in since v2.7.4; fullscreen is borderless, at the screen's own resolution
 	const FIntPoint WINDOW(1600, 900);
 	constexpr int32 EPIC = 3;
+	constexpr float VOLUME = 0.8f;
+	// v2.7.9: which layer each system's visibility follows (src/world/layers.ts layerOfSystem: the elevators are architectural)
+	FString LayerOfSystem(const FString& System) { return System == TEXT("elevators") ? FString(TEXT("architectural")) : System; }
 }
 
 UWTCSettings::UWTCSettings(const FObjectInitializer& ObjectInitializer)
@@ -51,6 +54,10 @@ float UWTCSettings::PresetResolution(int32 Level)
 void UWTCSettings::SetViewerDefaults()
 {
 	FieldOfView = FOV; ViewBob = BOB; bShowInfo = true; WalkSpeed = WALK; MouseSensitivity = SENS; bInvertLook = false;
+	bPlainColour = false;
+	bShowArchitectural = bShowMechanical = bShowPlumbing = bShowElectrical = bShowFireAlarm = true;
+	bWorkElevators = bWorkMechanical = bWorkPlumbing = bWorkElectrical = bWorkFireAlarm = true;
+	VolumeMaster = VolumeInterface = VolumePlayer = VolumeEnvironment = VolumeBuilding = VolumeExperience = VOLUME;
 }
 
 void UWTCSettings::SetToDefaults()
@@ -104,6 +111,58 @@ void UWTCSettings::Clamp()
 	ViewBob = FMath::Clamp(ViewBob, 0.f, 1.f);
 	WalkSpeed = FMath::Clamp(WalkSpeed, WALK_MIN, WALK_MAX);
 	MouseSensitivity = FMath::Clamp(MouseSensitivity, SENS_MIN, SENS_MAX);
+	for (const TCHAR* C : { TEXT("master"), TEXT("interface"), TEXT("player"), TEXT("environment"), TEXT("building"), TEXT("experience") })
+		if (float* V = Volume(C)) *V = FMath::Clamp(*V, 0.f, 1.f);
+	Enforce();
+}
+
+bool* UWTCSettings::Shown(const FString& Layer)
+{
+	if (Layer == TEXT("architectural")) return &bShowArchitectural;
+	if (Layer == TEXT("mechanical")) return &bShowMechanical;
+	if (Layer == TEXT("plumbing")) return &bShowPlumbing;
+	if (Layer == TEXT("electrical")) return &bShowElectrical;
+	if (Layer == TEXT("firealarm")) return &bShowFireAlarm;
+	return nullptr;   // structural (and the surroundings): always shown
+}
+
+bool* UWTCSettings::Working(const FString& System)
+{
+	if (System == TEXT("elevators")) return &bWorkElevators;
+	if (System == TEXT("mechanical")) return &bWorkMechanical;
+	if (System == TEXT("plumbing")) return &bWorkPlumbing;
+	if (System == TEXT("electrical")) return &bWorkElectrical;
+	if (System == TEXT("firealarm")) return &bWorkFireAlarm;
+	return nullptr;
+}
+
+float* UWTCSettings::Volume(const FString& Category)
+{
+	if (Category == TEXT("master")) return &VolumeMaster;
+	if (Category == TEXT("interface")) return &VolumeInterface;
+	if (Category == TEXT("player")) return &VolumePlayer;
+	if (Category == TEXT("environment")) return &VolumeEnvironment;
+	if (Category == TEXT("building")) return &VolumeBuilding;
+	if (Category == TEXT("experience")) return &VolumeExperience;
+	return nullptr;
+}
+
+void UWTCSettings::Enforce()
+{
+	for (const TCHAR* Sys : { TEXT("elevators"), TEXT("mechanical"), TEXT("plumbing"), TEXT("electrical"), TEXT("firealarm") })
+		if (!IsLayerShown(LayerOfSystem(Sys))) *Working(Sys) = false;
+}
+
+bool UWTCSettings::IsLayerShown(const FString& Layer) const
+{
+	const bool* B = const_cast<UWTCSettings*>(this)->Shown(Layer);
+	return !B || *B;
+}
+
+float UWTCSettings::GetVolume(const FString& Category) const
+{
+	const float* V = Volume(Category);
+	return V ? *V : 0.f;
 }
 
 int32* UWTCSettings::Group(const FString& Name)
@@ -132,6 +191,10 @@ float UWTCSettings::GetOption(const FString& InName) const
 	if (Name == TEXT("sensitivity")) return MouseSensitivity;
 	if (Name == TEXT("invert")) return bInvertLook ? 1.f : 0.f;
 	if (Name == TEXT("resolution")) return ScalabilityQuality.ResolutionQuality;
+	if (Name == TEXT("view")) return bPlainColour ? 1.f : 0.f;
+	if (Name.StartsWith(TEXT("show."))) { const FString L = Name.Mid(5); return L == TEXT("structural") ? 1.f : const_cast<UWTCSettings*>(this)->Shown(L) ? (IsLayerShown(L) ? 1.f : 0.f) : -2.f; }
+	if (Name.StartsWith(TEXT("work."))) { const bool* W = const_cast<UWTCSettings*>(this)->Working(Name.Mid(5)); return W ? (*W ? 1.f : 0.f) : -2.f; }
+	if (Name.StartsWith(TEXT("vol."))) { const float* V = Volume(Name.Mid(4)); return V ? *V : -2.f; }
 	if (Name == TEXT("preset"))
 	{
 		// a preset while every group shown in the panel is at one level and the resolution is that level's (else custom, -1)
@@ -176,6 +239,24 @@ bool UWTCSettings::SetOption(const FString& InName, float Value, bool bSave)
 		Apply = EApply::Rendering;
 	}
 	else if (Name == TEXT("resolution")) { SetResolutionScaleValueEx(FMath::Clamp(Value, 25.f, 100.f)); Apply = EApply::Rendering; }
+	else if (Name == TEXT("view")) bPlainColour = Value >= 0.5f;
+	else if (Name.StartsWith(TEXT("show.")))
+	{
+		// hiding a layer switches its systems off (Enforce, in Clamp below); structural cannot be hidden
+		const FString L = Name.Mid(5);
+		if (L == TEXT("structural")) return true;
+		bool* B = Shown(L); if (!B) return false;
+		*B = Value >= 0.5f;
+	}
+	else if (Name.StartsWith(TEXT("work.")))
+	{
+		// a system switched on shows its layer
+		const FString Sys = Name.Mid(5);
+		bool* W = Working(Sys); if (!W) return false;
+		*W = Value >= 0.5f;
+		if (*W) if (bool* B = Shown(LayerOfSystem(Sys))) *B = true;
+	}
+	else if (Name.StartsWith(TEXT("vol."))) { float* V = Volume(Name.Mid(4)); if (!V) return false; *V = Value; }
 	else if (int32* G = Group(Name)) { *G = FMath::Clamp(FMath::RoundToInt(Value), 0, 3); Apply = EApply::Rendering; }
 	else return false;
 
