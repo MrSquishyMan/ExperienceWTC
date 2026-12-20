@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.6.9 (2026-12-19; conversation v2.6, closed: B3 / B4's review finished, the dev view, **B2 complete** (steel, connections, concrete, the nine pits, checked whole), the rails, curbs, stairs and ladders of B6 - B2, the last fixes)  ·  **Next:** v2.7: **B1 structure** (El 294), in the same order: steel, connections, concrete, check
+**Last version:** v2.6.9 (2026-12-19; conversation v2.6, closed: B3 / B4's review finished, the dev view, **B2 complete** (steel, connections, concrete, the nine pits, checked whole), the rails, curbs, stairs and ladders of B6 - B2, the last fixes)  ·  **Next:** v2.7: **optimization, lighting fixes and engine updates** (the user, 2026-12-19; §7 item 0), then **B1 structure** (El 294): steel, connections, concrete, check
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -135,6 +135,15 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
+0. **v2.7 first: optimization, lighting fixes, engine updates** (the user, 2026-12-19: "2.7 will need to be some optimization work and lighting fixes / engine updates"); B1 after it.  Ask him at the start which lighting
+   faults he sees (screenshots) and for his benchmark (B, the six stops) on v2.6.9, his RAM and graphics card.  Read `docs/rendering_standard.md`, `docs/rendering_plan.md` and Standing items 4 and 5 below.  Measured in v2.6.9:
+   - **Memory while the light is prepared.**  The lit view no longer loads in the workspace (8 GB, software rendering): v2.6.8 and v2.6.9 both crash (v2.6.6 still loaded).  `prepareLight` alone, in node: 4.3 - 4.4 GB resident after a
+     run at texel 1, 5.4 - 5.7 GB after a second at texel 2 (both runs in one process); world 373,159 solids, 0.77 GB of heap.
+   - **The charts are mostly small faces.**  3.12 million chart records, 3.98 million texels (v2.6.8: 3.03 and 3.87 million).  With the atlas capped (2048 wide) the texel grew 1.3x a try to over 20 ft and still did not shrink it: the least
+     size of a chart and its 1-texel gutter set the height, not the texel.  So: fewer faces charted (bolts, welds, fillets, grillage webs: share a chart, sample probes, or cull), and no chart record for faces not built.
+   - `cullHidden` (site.ts) covers col, str, fdn, arch:fdn, arch:path only: not strut, brace, spandrel, nor arch:b2 - b5.  The weld beads' two legs are already left out (v2.6.9, not measured after).
+   - Biggest families of solids: grillages 68 K, B4 steel 45 K, Tower B's columns 33 K, the upper wall 28 K, B5 concrete 27 K.
+   - Not seen lit by anyone yet: the checkered plates, the welds, B6's one floor.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
 2. **v2.4 — B6 and B5 checked again: done** (v2.4.1 – v2.4.8; `CHANGES.md` v2.4; its queue and the user's answers word for word in

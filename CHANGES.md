@@ -69,7 +69,8 @@ The seventh conversation.  B3's review was closed, the dev view was added, and B
 
 ### Handed on (HANDOFF §7)
 
-- v2.7: B1's structure (SA-7, SCA-9, SCA-10, A-A-15, A-A-16, all on the user's computer), with the iron stair up from B2's pump room.
+- v2.7: optimization, lighting fixes and engine updates first (the user); the model has outgrown 8 GB while its light is prepared.
+- Then B1's structure (SA-7, SCA-9, SCA-10, A-A-15, A-A-16, all on the user's computer), with the iron stair up from B2's pump room.
 
 ### Open assumptions
 
