@@ -40,12 +40,6 @@ class Page:
             if err: raise RuntimeError('page error: ' + '\n'.join(err[:5]))
             await asyncio.sleep(0.5)
         raise TimeoutError('not ready; log:\n' + '\n'.join(self.logs[-20:]))
-    async def sweeps(self, n, timeout=600):
-        s0 = await self.js('() => __WTC.sweeps()'); t0 = time.time()
-        while time.time() - t0 < timeout:
-            if await self.js('() => __WTC.sweeps()') >= s0 + n: return
-            await asyncio.sleep(0.25)
-        raise TimeoutError(f'light did not complete {n} sweeps')
     async def shot(self, name):
         os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, name + '.png')
         await self.page.screenshot(path=p); return p
@@ -53,7 +47,7 @@ class Page:
 @contextlib.asynccontextmanager
 async def open_build(query='', size=(1280, 720), headless=True, page='index.html'):
     """headless=False (v2.7.1, qa/bench.py): a visible window with a real, presented canvas; not throttled when other windows cover it.
-    page (v2.7.2, qa/compare.py): another build in dist/ (an earlier version kept beside the new one)"""
+    page (v2.7.2): another build in dist/ (an earlier version kept beside the new one, to compare)"""
     args = ARGS if headless else [a for a in ARGS if not a.startswith('--headless')] + [
         '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']
     with serve() as base:

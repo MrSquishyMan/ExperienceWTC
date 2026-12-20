@@ -4,8 +4,9 @@
 
 Builds nothing: run `npm run build` first.  Opens dist/ in a visible Chrome window (a real, presented canvas: the frame times are the
 ones a person sees; the window is not throttled when other windows cover it), loads the site with the default settings (a fresh
-profile: nothing saved from earlier runs), holds the spawn view still for --warm seconds (default 20) while the light starts, runs the
-six stops and writes the report to docs/bench/v<version>_<label>.txt and .json.  Compare runs on the same machine and window size only.
+profile: nothing saved from earlier runs), holds the spawn view still for --warm seconds (default 5; it was 20 while the light engine
+started, until v2.7.2), runs the six stops and writes the report to docs/bench/v<version>_<label>.txt and .json.  Compare runs on the same
+machine and window size only.  (v2.7.3: the plain-colour viewer's figures; the lit renderer's are in the reports up to v2.7.2.)
 """
 import asyncio, json, os, platform, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +18,7 @@ def arg(name, default):
 async def main():
     rest = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and not sys.argv[i - 1].startswith('--')]
     label = rest[0] if rest else 'bench'
-    warm, size, query = float(arg('--warm', 20)), [int(v) for v in arg('--size', '1600x900').split('x')], arg('--query', '')
+    warm, size, query = float(arg('--warm', 5)), [int(v) for v in arg('--size', '1600x900').split('x')], arg('--query', '')
     version = json.load(open(os.path.join(ROOT, 'package.json'), encoding='utf-8'))['version']
     async with open_build('?nomenu' + query, size=(size[0], size[1]), headless=False) as P:
         t0 = time.time()

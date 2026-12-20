@@ -2,7 +2,7 @@
 // the mesher (no three.js) so the offline checks test the very function the mesher uses.
 import type { Solid } from '../world/world';
 import type { CutFace } from '../world/cutgeom';
-import { FACE_UV } from '../light/prepare';
+import { FACE_UV } from '../world/world';
 import type { V3 } from '../core/math';
 
 /** cf: the solid's cut faces (prepare's cutFaces entry), null for a solid without cuts */

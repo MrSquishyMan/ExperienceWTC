@@ -58,13 +58,28 @@ one before it is finished on that floor.
 At the start, the user states the work load for the session (which zone, which levels, which disciplines).
 
 **Each round inside a conversation = a minor version: v2.0.1, v2.0.2, v2.0.3, …**
-Every round ends in one commit pushed to `main`, its message beginning with the version: `v2.x.y – <title>`. (Git tags can't be pushed from Claude's session; the commit title is the version marker. The user can tag releases on GitHub if wanted.)
+Every round ends in one commit pushed to `main`, its message beginning with the version: `v2.x.y – <title>`. (The commit title is the version marker. Tags can be pushed from a session on the user's computer: `v2.7.2` marks the last browser build with the lit renderer.)
 
 **Sources:** the originals govern over anything redrawn today (the user, v2.0.2: "technically you should follow the originals before something made today"); the user's Revit sheets are trusted but cross-checked, and differences are listed for the user.
 
 **End of a conversation:** the last round writes the conversation's section at the top of `CHANGES.md`: what was added, what was
 changed or corrected, what was decided with the user, what is handed on, the open assumptions, and a one-line list of the rounds
 (the user, v2.0.31). The queue in `HANDOFF.md` §7 is left as the next conversation's starting list.
+
+### 3a. Where the work happens (the user, 2026-12-19, v2.7.3)
+
+1. **At the desktop:** a local Claude Code session on the user's computer (the repository, the graphics card and, from the Unreal trial on, Unreal Engine are there).  What v2.7 does.
+2. **Away, the desktop on:** the same local session, driven from a phone or laptop through Remote Control (Settings → Code → "Connect new sessions to Remote Control"; the computer
+   set not to sleep when plugged in).  Claude sends pictures of the work into the chat.  To check something live, the user opens the **browser build** (`release/WTC1.html` from
+   GitHub): the plain-colour viewer, kept up to date every round: Explore with the discipline layers, audio and controls, no graphics; for checking geometry.
+3. **Away, the desktop off:** a cloud conversation in Claude (as before v2.7) works on what is text: the structure (readings, generators, the world model), the browser viewer, the
+   docs and their checks; it pushes to `main`.  It cannot run Unreal: Unreal work waits in HANDOFF's queue for the desktop.  Back at the desktop, a new conversation pulls everything and
+   goes on.
+- **One place at a time.**  A round on the desktop is committed and pushed before the user leaves; a cloud conversation pulls at its start and pushes at its end; the desktop pulls
+  before starting.  Never a cloud conversation while a desktop round is in flight (through Remote Control too): the two would collide.
+- **Versions stay in order:** each new conversation, wherever it runs, takes the next major version (the cloud's v2.8, then the desktop's v2.9 …); a conversation is not continued after
+  another has worked in between.
+- **Nothing hand-made in Unreal goes into git:** the Unreal project is generated from the world model and scripts, so git holds only text and every place can work on it.
 
 **Version 2.0's first round, v2.0.1, is preparation:** the process (this file) and the project's infrastructure: the renderer, the traced light engine, the builders and the world the site sits in. **v2.0.2 is the first true release** (B6 / B5).
 

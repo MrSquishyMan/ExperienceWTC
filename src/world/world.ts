@@ -6,6 +6,8 @@ import { MAX_CUTS, type Plane } from './cutgeom';
 
 /** Faces of a box, in the order the light engine and the mesher use: +x, -x, +y, -y, +z, -z. */
 export const FACE = { PX: 1, NX: 2, PY: 4, NY: 8, PZ: 16, NZ: 32, ALL: 63, SIDES: 1 | 2 | 16 | 32 } as const;
+/** a box face's two in-plane axes, by its axis (x, y, z): [u, v] (v2.7.3: from the light engine's prepare.ts, which went with the lit view) */
+export const FACE_UV: readonly (readonly [number, number])[] = [[2, 1], [0, 2], [0, 1]];
 /** the bit of a solid's face k in its faces mask (k 0..5 the box faces, 6 + j cut j) */
 export const faceBit = (k: number) => 1 << k;
 

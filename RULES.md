@@ -247,7 +247,7 @@ Tags:
 
 49. **Light has three sources only:** emitters (a fixture's luminous face, in lumens, on its circuit), the sun, and the sky through openings and glass. No material, shader or setting adds light (no ambient, no fill, no glow); a lens shows the luminance it emits and nothing more. Until Electrical gives circuits their switching, fixtures are simply on.
 50. **Everything built is a solid or an emitter in the world model, with its source.** The same entry is what is drawn, what light is traced against and what stops the player. A solid's faces that cannot be seen are not built.
-51. **The ENGINE TEST LAB is not the building.** It proves and calibrates the engine; nothing in it is evidence for anything at the WTC.
+51. **The ENGINE TEST LAB is not the building.** It proves and calibrates the engine; nothing in it is evidence for anything at the WTC.  (v2.7.3: the lab went with the traced light engine; both are at the tag `v2.7.2`.)
 52. **QA pictures of the WebGPU path are taken offscreen** (`?offscreen`, `__WTC.snapshot()`): headless Chrome on Claude's machine cannot present a WebGPU canvas. The WebGL2 path is checked on the real canvas.
 
 
@@ -366,7 +366,8 @@ Tags:
     5 equal spaces for 10'-0" columns, 3 for 6'-8"; braces 8 and 6 (`src/gen/bolt.ts` boltAlong for any axis).
 105. **Light-engine changes are proven in the site, then on the user's GPU** (v2.2.12): the lab on SwiftShader shows only that the
     kernels agree. Render the site's views at the same sweep counts before and after (the first sweep as well as a settled one),
-    show them, and ask the user for the benchmark (B) before calling a change to how light fills in an improvement.
+    show them, and ask the user for the benchmark (B) before calling a change to how light fills in an improvement.  (v2.7.3: the browser build has no light engine; the same
+    standard holds for the lighting in the Unreal trial: the same site views before and after, at the same moments, and the benchmark before calling it better.)
 106. **Encasing never moves or lengthens the steel** (v2.2.15, the user): a casing runs 2" (its cover) past its steel's end and no
     further; where that end lands on another beam's casing strip it stops flush with that strip's far face. A shallower casing meeting
     a deeper one whose soffit is higher runs on under it to that soffit; a casing another beam ends at is widened on that side by the

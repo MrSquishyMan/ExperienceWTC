@@ -1,5 +1,4 @@
-// Builds the whole project into ONE self-contained HTML file: dist/wtc_v<version>.html
-// Workers are bundled separately and inlined as strings (imported as "worker:./file.ts").
+// Builds the whole project into ONE self-contained HTML file: dist/wtc_v<version>.html (v2.7.3: the plain-colour viewer)
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,24 +7,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 import crypto from 'node:crypto';
-/** the texture generator's own version: textures cached in the browser are reused while texgen.ts and its noise stay the same */
-// v2.0.37: the scanned materials (assets/scans, made by tools/materials/scan_import.py) and their loader are part of it
-const scanDir = path.join(root, 'assets', 'scans');
-const texFiles = ['src/render/texgen.ts', 'src/render/noise.ts', 'src/render/scans.ts'].filter(f => fs.existsSync(path.join(root, f))).map(f => path.join(root, f))
-  .concat(fs.existsSync(scanDir) ? fs.readdirSync(scanDir).sort().map(f => path.join(scanDir, f)) : []);
-const texgenHash = crypto.createHash('sha1').update(Buffer.concat(texFiles.map(f => fs.readFileSync(f)))).digest('hex').slice(0, 12);
 const dev = process.argv.includes('--dev');
-
-const workerPlugin = {
-  name: 'worker-inline',
-  setup(b) {
-    b.onResolve({ filter: /^worker:/ }, a => ({ path: path.resolve(a.resolveDir, a.path.slice(7)), namespace: 'worker' }));
-    b.onLoad({ filter: /.*/, namespace: 'worker' }, async a => {
-      const r = await esbuild.build({ entryPoints: [a.path], bundle: true, write: false, format: 'iife', target: 'es2022', minify: !dev });
-      return { contents: `export default ${JSON.stringify(r.outputFiles[0].text)};`, loader: 'js', watchFiles: [a.path] };
-    });
-  },
-};
+// (v2.7.3: the browser build is the plain-colour viewer: no texture generator, no workers; the lit renderer is at the tag v2.7.2)
 
 // v2.6.2: the site's hidden faces (src/world/cull_baked.ts): most of the load's time in the page, the same on every load; worked out here,
 // kept in dist/ under a hash of everything it comes from (src/ without the interface and the renderer, data/)
@@ -53,7 +36,7 @@ const cullPlugin = { name: 'baked-cull', setup(b) {
 const t0 = Date.now();
 const r = await esbuild.build({
   entryPoints: [path.join(root, 'src/main.ts')], bundle: true, write: false, format: 'esm', target: 'es2022',
-  minify: !dev, sourcemap: false, plugins: [workerPlugin, cullPlugin], loader: { '.webp': 'dataurl' }, define: { __VERSION__: JSON.stringify(pkg.version), __TEXGEN__: JSON.stringify(texgenHash) }, logLevel: 'warning',
+  minify: !dev, sourcemap: false, plugins: [cullPlugin], loader: { '.webp': 'dataurl' }, define: { __VERSION__: JSON.stringify(pkg.version) }, logLevel: 'warning',
 });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8')

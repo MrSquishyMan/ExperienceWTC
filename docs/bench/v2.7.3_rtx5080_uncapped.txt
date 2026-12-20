@@ -1,0 +1,18 @@
+1 WTC v2.7.3 benchmark (plain-colour viewer) · WebGPU · 1600x900 @1 · cap 60
+load ms: world 4450 · geometry 2582 · shaders 306
+memory: JS heap 1233 MB (after world 296 · geometry 1175 · shaders 1197 MB) · GPU: geometry 267 MB
+                                                                         frame CPU ms (mean)
+stop                                   phase    fps   p50ms  p95ms  p99ms  maxms  gpu ms   all   draw   walk   calls    ktris drawn%
+aerial, both towers                    still     165    6.1    6.9    7.2    8.8   0.24   2.73  2.65  0.01     484   1836     100
+-> pit edge, looking at the towers     moving    165    6.0    6.9    7.6    8.1   0.23   2.30  2.19  0.01     395   1610     100
+pit edge, looking at the towers        still     165    6.0    6.9    7.3    7.7   0.20   2.00  1.91  0.01     395   1610     100
+-> El 350 spandrels, outside           moving    165    6.1    6.8    7.2    7.5   0.18   1.69  1.59  0.01     253   1946     100
+El 350 spandrels, outside              still     165    6.1    6.8    7.2    7.5   0.20   1.95  1.85  0.01     253   1946     100
+-> Floor 9 band, inside                moving    161    6.1    6.7    7.8   36.4   0.09   1.51  1.42  0.01     142     81     100
+Floor 9 band, inside                   still     160    6.1    7.0   12.2   36.7   0.05   1.31  1.21  0.01     142     81     100
+-> pit floor among the columns         moving    165    6.0    6.8    7.0    7.3   0.12   1.10  1.02  0.01     284   2215     100
+pit floor among the columns            still     164    6.0    6.8    7.1   44.7   0.20   1.74  1.66  0.01     284   2215     100
+-> corner chamfer, outside             moving    165    6.1    7.0    7.5    7.7   0.24   2.07  1.98  0.01     420   2694     100
+corner chamfer, outside                still     163    6.0    7.3   11.3   13.1   0.28   2.31  2.23  0.01     420   2694     100
+-> aerial, both towers                 moving    165    6.0    7.3    7.9    8.2   0.20   1.73  1.63  0.01     484   1836     100
+machine: Windows-11-10.0.26300-SP0, 24 threads, adapter nvidia blackwell; window 1600x900; held still 5 s before the run

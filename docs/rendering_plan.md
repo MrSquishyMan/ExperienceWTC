@@ -88,3 +88,15 @@ Next, by the benchmark: frustum before distance, an edge-aware variance-guided d
 and (if fixture switching must land in the very frame) fixtures drawn by the renderer with cached shadow maps (HANDOFF §7 item 4).
 v2.2.12: the coarse-to-fine, nearest-first order reverted (worse on the user's GPU: the first sweep's lattice); the exact fixture light
 kept.  The next attempt at "instant" starts from the user's measurements (B, time to settle), and is checked on site views first.
+
+## v2.7 (2026-12-19): the user's goals, and the engine moves to an Unreal trial
+The user's goal for v2.7: the look and feel of a modern engine ("as if I were running Unreal engine": Minecraft with shaders, Satisfactory, Ark, named as examples of a
+quality bar, not as the look), light and shadows that update in real time like real life (the traced light's ~45 s to fill in was "just so disconnecting"), culling and occlusion,
+high-poly geometry and smooth textures, **120 fps as the baseline**, and hardware and memory kept to what each preset needs.  Agreed: real photographs stay the yardstick for how it
+looks (this standard), the games for how it responds and runs; 120 fps on the user's RTX 5080 at High, the lower presets 60 on the MacBook.
+Measured first (v2.7.1 – v2.7.2, `docs/bench/`): the GPU idled 90% of each frame; the frame was the CPU's draw calls (about 16 us each through three.js) and a 7 - 9 ms exposure
+meter; the traced light, once made to fill in (v2.7.2: first sweep 124 s -> 2 s, settled in 44 s), showed the 18.8" atlas's blotches; light preparation and geometry held 4.8 GB of the
+page's memory.  The plan to fix it in the browser (batched and GPU-driven drawing, fixtures as real-time lights with cached shadow maps, probe GI replacing the lightmap) was a
+hand-built copy of what Unreal Engine 5 ships (Lumen, Nanite, virtual shadow maps, MegaLights, World Partition).  So: **v2.7.3** turned the browser build into the plain-colour viewer
+(for checking the structure from anywhere; the lit renderer at the tag `v2.7.2`), and **v2.7.4 is the Unreal trial**: the world model exported and imported by script, the six
+stops measured and pictured beside v2.7.2.  If the user takes Unreal, this plan's steps 3 - 8 are redone there, against the same standard and the same benchmark discipline.

@@ -1,6 +1,7 @@
 # Start here
 **Read at the start of a conversation, and only this:** `PROCESS.md` (how the work is ordered and versioned), `HANDOFF.md` in full (protocol, stack, architecture, status, queue, open questions), and `RULES.md` sections A, B, H, I and J (its reading guide says when C – G apply).  Everything else is opened only when a task needs it: `docs/history/` (round-by-round history), `docs/readings/` (per-level readings), `legacy/`.  `CHANGES.md` is the user's reference: written at each handoff, not read at startup.
-Build `npm run build` (writes `dist/` and the playable `release/WTC1.html`, which is committed every round: the user downloads it from GitHub; artifacts are no longer used, the project outgrew them); check `python3 qa/run.py` (see HANDOFF §2 for why WebGPU QA runs offscreen).
+Build `npm run build` (writes `dist/` and `release/WTC1.html`, which is committed every round: the user downloads it from GitHub; artifacts are no longer used, the project outgrew them).  Since v2.7.3 the browser build is the plain-colour viewer (the lit renderer is at the tag `v2.7.2`; the engine is on trial in Unreal, HANDOFF §7 item 0).  Check `python3 qa/run.py` (see HANDOFF §2 for why WebGPU QA runs offscreen).
+Where the work happens (desktop, desktop through Remote Control, cloud with the desktop off) and its rules: `PROCESS.md` §3a.
 `legacy/` is the old project (text only): a read-only reference, never imported or built.
 A conversation is a major version (v2.0, v2.1 …), each round in it a minor version (v2.0.1 …): one commit per round, version in its title, pushed to `main`; update HANDOFF.md at the end of every round.
 The user's email address is private and is never put into anything external (RULES 13).

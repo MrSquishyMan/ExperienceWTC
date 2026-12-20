@@ -1,18 +1,15 @@
-// The main menu, the pause menu and the options (v2.0.22).  Plain DOM over the 3D view: while the main menu shows, the camera
-// circles the site (main.ts).  Title over a column of buttons on the left: Explore, Experience, Options, Exit.
+// The main menu, the pause menu and the options (v2.0.22).  Plain DOM over the 3D view.  Title over a column of buttons on the left:
+// Explore, Experience, Options, Exit.  v2.7.3 (the plain-colour viewer): Options are the layers, audio and controls (with the display);
+// the graphics tab went with the lit renderer (tag v2.7.2).
 import { MENU_STILL } from './menu_still';
 import { uiSound } from './sound';
-import { settings, changed, setVisible, setWorking, resetSettings, applyPreset, type Settings, type Preset } from './settings';
+import { settings, changed, setVisible, setWorking, resetSettings, type Settings } from './settings';
 import { LAYERS, ELEVATORS, layerOfSystem } from '../world/layers';
 
 export interface MenuHandlers {
   explore(): void;          // start walking the site from the spawn
   resume(): void;           // back into the walk (pause menu)
   mainMenu(): void;         // leave the walk for the main menu
-  reloadWorld(): void;      // reload the level in place (Apply: textures and the traced light rebuilt; the page stays)
-  /** the settings that need a level reload differ from those the loaded level was built with (null: no level loaded) */
-  pending(): string[] | null;
-  gpu: boolean;
 }
 
 const CSS = `
@@ -46,8 +43,8 @@ const CSS = `
 #menu .seg button.on{background:#c9b98f;color:#111;border-color:#c9b98f}
 #menu .seg button:disabled{opacity:.35;cursor:default}
 #menu input[type=range]{width:100%;accent-color:#c9b98f}
-#menu .rng{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center}
-#menu .rng span{font:12px ui-monospace,Menlo,monospace;color:#bdb8ac;text-align:right}
+#menu .rng{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+#menu .rng span{font:12px ui-monospace,Menlo,monospace;color:#bdb8ac;text-align:right;min-width:44px;white-space:nowrap}
 #menu table{width:100%;border-collapse:collapse;font-size:13px}
 #menu th{font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#a9a497;text-align:center;padding:4px 6px 8px}
 #menu th:first-child{text-align:left}
@@ -66,13 +63,13 @@ const CSS = `
 #menu .ver{position:absolute;left:22px;bottom:16px;font-size:11px;color:#9d998f;letter-spacing:.06em}
 `;
 
-type Tab = 'graphics' | 'audio' | 'gameplay' | 'controls';
+type Tab = 'layers' | 'audio' | 'controls';
 
 export class Menu {
   readonly root: HTMLElement;
   private nav: HTMLElement; private panel: HTMLElement;
   mode: 'main' | 'pause' | 'off' = 'off';
-  private tab: Tab = 'graphics';
+  private tab: Tab = 'layers';
 
   constructor(private h: MenuHandlers) {
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -84,7 +81,7 @@ export class Menu {
     cr.onclick = e => { e.preventDefault(); this.credits(); }; this.root.appendChild(cr);   // v2.0.25: a still of the site, not the live view
     document.body.appendChild(this.root);
     this.nav = this.root.querySelector('nav')!; this.panel = this.root.querySelector('.panel')!;
-    document.addEventListener('fullscreenchange', () => { const f = !!document.fullscreenElement; if (f !== settings.fullscreen) { settings.fullscreen = f; changed(); if (this.panel.classList.contains('on') && this.tab === 'graphics') this.options(); } });
+    document.addEventListener('fullscreenchange', () => { const f = !!document.fullscreenElement; if (f !== settings.fullscreen) { settings.fullscreen = f; changed(); if (this.panel.classList.contains('on') && this.tab === 'controls') this.options(); } });
     // v2.0.40: interface sounds: a tick when the pointer comes onto a button, a click when one is chosen
     const target = (e: Event) => (e.target as HTMLElement | null)?.closest?.('button, .btn, .tg, .seg button, input[type=range], a') as HTMLElement | null;
     let over: HTMLElement | null = null;
@@ -102,11 +99,8 @@ export class Menu {
   showMain() {
     this.mode = 'main'; this.root.className = 'on main'; this.closePanel();
     this.buttons([['Explore', () => this.h.explore()], ['Experience', () => this.experience()], ['Options', () => this.options()], ['Exit', () => this.exit()]]);
-    this.devTag();
     this.nav.querySelector<HTMLElement>('[data-m=experience]')!.classList.add('dim');   // nothing of September 11 is built yet
   }
-  /** Explore says so when it will open the dev view */
-  private devTag() { const b = this.nav.querySelector<HTMLElement>('[data-m=explore]'); if (b) b.textContent = settings.devMode ? 'Explore (dev view)' : 'Explore'; }
   private pausedAt = 0;
   showPause() {
     this.pausedAt = performance.now();
@@ -128,8 +122,7 @@ export class Menu {
   private credits() {
     this.openPanel(`<h2>Credits</h2>
 <p><b>1 World Trade Center</b> — a walkable reconstruction modelled plate by plate from the original construction drawings (the drawing books in the project's references).</p>
-<p><b>Rendering</b>: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT licence), WebGPU; the light engine, sky and materials are this project's own.</p>
-<p><b>Materials</b>: scanned surfaces from <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (Powered by Poly Haven), CC0 (public domain): the steel's paint (Green Metal Rust by Rob Tuytel, recoloured to the red-oxide primer), the bedrock (Rock Face 04 by Dimitrios Savva), the fill (Brown Mud Dry by Rob Tuytel), the filter stone and the track ballast (Gravel Floor 02 by Jenelle van Heerden and Dimitrios Savva), the slurry wall (Concrete Wall 006 by Charlotte Baglioni and Dario Barresi), the rough concrete: footings, encasements (Rough Concrete by Dimitrios Savva), the smooth concrete: slabs and walls (Brushed Concrete by Dimitrios Savva and Dario Barresi), and the concrete block walls (Concrete Block Wall by Charlotte Baglioni). The other surfaces are generated here.</p>
+<p><b>Rendering</b>: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT licence), WebGPU or WebGL2. This browser build is the plain-colour viewer: every piece in a flat colour by what it is, for checking the structure.</p>
 <p style="color:#8d897f">Version ${__VERSION__}.</p>
 <div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
     this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
@@ -144,14 +137,14 @@ export class Menu {
   // ------------------------------------------------------------------ options
   options(tab: Tab = this.tab) {
     this.tab = tab;
-    const tabs: [Tab, string][] = [['graphics', 'Graphics'], ['audio', 'Audio'], ['gameplay', 'Gameplay'], ['controls', 'Controls']];
+    const tabs: [Tab, string][] = [['layers', 'Layers'], ['audio', 'Audio'], ['controls', 'Controls']];
     this.openPanel(`<div class="tabs">${tabs.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div><div class="body"></div>
       <div class="foot"><button class="btn" data-a="reset">Defaults</button><button class="btn" data-a="back">Back</button></div>`);
     for (const b of Array.from(this.panel.querySelectorAll<HTMLElement>('[data-tab]'))) b.onclick = () => this.options(b.dataset.tab as Tab);
     this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
     this.panel.querySelector<HTMLElement>('[data-a=reset]')!.onclick = () => { resetSettings(); this.options(); };
     const body = this.panel.querySelector<HTMLElement>('.body')!;
-    ({ graphics: () => this.graphics(body), audio: () => this.audio(body), gameplay: () => this.gameplay(body), controls: () => this.controls(body) })[tab]();
+    ({ layers: () => this.layers(body), audio: () => this.audio(body), controls: () => this.controls(body) })[tab]();
   }
 
   private row(body: HTMLElement, label: string, ctl: HTMLElement, note = '') {
@@ -181,42 +174,6 @@ export class Menu {
     b.onclick = () => set(!b.classList.contains('on')); return b;
   }
 
-  private graphics(body: HTMLElement) {
-    const S = settings, redraw = () => this.options('graphics');
-    const ch = (f: (s: Settings) => void, custom = true) => { f(S); if (custom) S.preset = 'custom'; changed(); redraw(); };
-    this.row(body, 'Quality preset', this.seg<Preset>([['battery', 'Battery'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['ultra', 'Ultra', !this.h.gpu], ['custom', 'Custom', true]], S.preset,
-      v => { if (v !== 'custom') { applyPreset(v); redraw(); } }), 'sets everything below but display and field of view. Battery: High\'s look for a laptop on battery (30 fps, 75% upscaled). Ultra needs WebGPU');
-    this.row(body, 'Frame rate limit', this.seg([[30, '30'], [60, '60'], [120, '120'], [0, 'Display']], S.fpsCap, v => ch(s => { s.fpsCap = v; })),
-      'frames a second at most (live). A still view draws nothing at all: the GPU rests until something moves or changes');
-    this.row(body, 'Temporal AA', this.seg([[true, 'On'], [false, 'Off']], S.taa, v => ch(s => { s.taa = v; })),
-      'smooths the edges of thin plates over several frames and rebuilds full resolution from the resolution below (live)');
-    this.row(body, 'Display', this.seg([[false, 'Windowed'], [true, 'Fullscreen']], S.fullscreen, v => {
-      if (v && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
-      if (!v && document.fullscreenElement) void document.exitFullscreen?.();
-      ch(s => { s.fullscreen = v; }, false);
-    }));
-    this.row(body, 'Resolution', this.seg([[0.5, '50%'], [0.67, '67%'], [0.75, '75%'], [1, '100%']], S.renderScale, v => ch(s => { s.renderScale = v; })), 'the scene\'s resolution, of the screen\'s own (live); with temporal AA it is upscaled to full');
-    this.row(body, 'Field of view', this.range(S.fov, 45, 95, 1, v => `${v}°`, v => { S.fov = v; changed(); }));
-    this.row(body, 'View bobbing', this.range(S.viewBob ?? 0.5, 0, 1, 0.05, v => (v === 0 ? 'off' : `${Math.round(v * 100)}%`), v => { S.viewBob = v; changed(); }), 'the head\'s rise and sway as you walk');
-    this.row(body, 'Sun shadows', this.seg([[0, 'Off'], [1, 'Low'], [2, 'Medium'], [3, 'High'], [4, 'Ultra']], S.shadows, v => ch(s => { s.shadows = v; })),
-      'the sun\'s direct light drawn with cascaded shadow maps: 1024 px x 2, 2048 x 3, 2048 x 4, 4096 x 4 (live). Off: the sun as the traced light has it, at its detail');
-    this.row(body, 'Light detail', this.seg([[1, 'Low'], [0.5, 'Medium'], [0.25, 'High', !this.h.gpu], [0.125, 'Ultra', !this.h.gpu]], S.lightTexel, v => ch(s => { s.lightTexel = v; })),
-      'the traced light (fixtures, sky, every bounce): a sample every 1 ft, 6", 3", 1 1/2". Applies with Apply. Higher takes longer to settle.' + (this.h.gpu ? '' : ' Without WebGPU the light runs on the processor: Medium at most.'));
-    this.row(body, 'Texture quality', this.seg([[1024, 'Medium'], [2048, 'High'], [4096, 'Ultra']], S.texSize, v => ch(s => { s.texSize = v; })),
-      'surface textures (colour, relief, roughness, cavity) generated at 1024, 2048 or 4096 px a tile. Applies with Apply; Ultra takes a while to generate');
-    this.row(body, 'Small plates', this.seg([[150, '150 ft'], [250, '250 ft'], [400, '400 ft'], [0, 'Always']], S.detailDist, v => ch(s => { s.detailDist = v; })),
-      'plates under 1 1/2 ft (stiffeners, splice plates, small pieces) drawn within this distance; beyond it they are under a pixel (live)');
-    this.row(body, 'Light settling', this.seg([[64, 'Fast'], [128, 'Medium'], [256, 'Fine'], [1024, 'Finest'], [0, 'Never stop']], S.lightSettle, v => ch(s => { s.lightSettle = v; })),
-      'how long the traced light refines before the engine stops and the GPU rests (it wakes when a door, a lamp or a setting changes). Finer: less grain, longer at work');
-    const pend = this.h.pending();
-    const ap = document.createElement('div');
-    const b = document.createElement('button'); b.className = 'btn'; b.dataset.a = 'apply'; b.textContent = pend && pend.length ? 'Apply: reload the level' : 'Reload the level';
-    b.disabled = pend === null; b.onclick = () => this.h.reloadWorld(); ap.append(b);
-    this.row(body, 'Apply', ap, pend === null ? 'no level is loaded: these are used when one loads' : pend.length ? `changed: ${pend.join(', ')}. The level reloads where you are; the page stays` : 'the level is up to date');
-    this.row(body, 'Exposure', this.seg([[true, 'Auto'], [false, 'Fixed']], S.autoExposure, v => ch(s => { s.autoExposure = v; }, false)), 'auto: the eye adapting to the light');
-    this.row(body, 'Exposure bias', this.range(S.exposureBias, -3, 3, 0.5, v => `${v > 0 ? '+' : ''}${v} EV`, v => { S.exposureBias = v; changed(); }));
-    this.row(body, 'Info overlay', this.seg([[true, 'Shown'], [false, 'Hidden']], S.showInfo, v => ch(s => { s.showInfo = v; }, false)), 'renderer, light, position and elevation, top left');
-  }
   private audio(body: HTMLElement) {
     const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'The interface and the steps on metal (ladders, iron stairs, grating, plates) have sounds so far: the other levels are kept for when theirs arrive.'; body.append(n);
     const V = settings.vol;
@@ -224,20 +181,12 @@ export class Menu {
       ['building', 'Building', 'doors, alarms, panels, machinery'], ['experience', 'Experience', 'aircraft and the Experience mode\'s other sounds']];
     for (const [k, t, note] of rows) this.row(body, t, this.range(V[k], 0, 1, 0.05, v => `${Math.round(v * 100)}`, v => { V[k] = v; changed(); }), note);
   }
-  private gameplay(body: HTMLElement) {
-    const S = settings;
-    // v2.6.2 (the user): the dev view, chosen on the main menu only
-    const main = this.mode === 'main';
-    const dv = this.seg<boolean>([[false, 'Live', !main], [true, 'Dev view', !main]], S.devMode, v => { S.devMode = v; changed(); this.devTag(); }); dv.dataset.dev = '1';
-    this.row(body, 'View', dv, main ? 'Dev view: flat colours and drawn edges, no textures, light or shadows, so it loads much faster. For quick checks; the layers below still work. Used when you choose Explore'
-      : 'changes only from the main menu');
-    // v2.1.17 (the user): walking speed, half the old walk (4.6 ft/s) to 80% of the run (11 ft/s); default the old walk + 15%
-    this.row(body, 'Walking speed', this.range(S.walkSpeed ?? 5.3, 2.3, 8.8, 0.1, v => `${v.toFixed(1)} ft/s · ${(v * 0.6818).toFixed(1)} mph`, v => { S.walkSpeed = v; changed(); }), 'running (Shift) stays 11 ft/s');
+  private layers(body: HTMLElement) {
     const head = document.createElement('p'); head.style.color = '#8d897f';
     head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Only the structure is built so far: the other layers are empty until their parts arrive.';
     body.append(head);
     const t = document.createElement('table'); t.innerHTML = '<tr><th>Layer</th><th>Visible</th><th>Working</th></tr>'; body.append(t);
-    const redraw = () => this.options('gameplay');
+    const redraw = () => this.options('layers');
     const add = (name: string, note: string, vis: HTMLElement | null, work: HTMLElement | null) => {
       const tr = document.createElement('tr');
       const a = document.createElement('td'); a.innerHTML = `${name}<small>${note}</small>`;
@@ -257,12 +206,24 @@ export class Menu {
     }
   }
   private controls(body: HTMLElement) {
-    const S = settings;
+    const S = settings, ch = (f: (s: Settings) => void) => { f(S); changed(); this.options('controls'); };
+    this.row(body, 'Frame rate limit', this.seg([[30, '30'], [60, '60'], [120, '120'], [0, 'Display']], S.fpsCap, v => ch(s => { s.fpsCap = v; })),
+      'frames a second at most. A still view draws nothing at all: the GPU rests until something moves or changes');
+    this.row(body, 'Display', this.seg([[false, 'Windowed'], [true, 'Fullscreen']], S.fullscreen, v => {
+      if (v && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
+      if (!v && document.fullscreenElement) void document.exitFullscreen?.();
+      ch(s => { s.fullscreen = v; });
+    }));
+    this.row(body, 'Field of view', this.range(S.fov, 45, 95, 1, v => `${v}°`, v => { S.fov = v; changed(); }));
+    this.row(body, 'View bobbing', this.range(S.viewBob ?? 0.5, 0, 1, 0.05, v => (v === 0 ? 'off' : `${Math.round(v * 100)}%`), v => { S.viewBob = v; changed(); }), 'the head\'s rise and sway as you walk');
+    this.row(body, 'Info overlay', this.seg([[true, 'Shown'], [false, 'Hidden']], S.showInfo, v => ch(s => { s.showInfo = v; })), 'version, position and elevation, frame rate, top left');
+    // v2.1.17 (the user): walking speed, half the old walk (4.6 ft/s) to 80% of the run (11 ft/s); default the old walk + 15%
+    this.row(body, 'Walking speed', this.range(S.walkSpeed ?? 5.3, 2.3, 8.8, 0.1, v => `${v.toFixed(1)} ft/s · ${(v * 0.6818).toFixed(1)} mph`, v => { S.walkSpeed = v; changed(); }), 'running (Shift) stays 11 ft/s');
     this.row(body, 'Mouse sensitivity', this.range(S.sensitivity, 0.2, 3, 0.05, v => v.toFixed(2), v => { S.sensitivity = v; changed(); }));
     this.row(body, 'Invert look', this.seg([[false, 'Normal'], [true, 'Inverted']], S.invertY, v => { S.invertY = v; changed(); }));
     const k = document.createElement('div'); k.className = 'keys';
     k.textContent = ['click        look (pointer lock)     Esc  pause', 'Tab          free the mouse without pausing (click or Tab again to look)', 'W A S D      walk   Shift sprint   Ctrl crouch   Space jump', 'G            fly (Space up, Ctrl down, Shift fast)',
-      'E / click    use (doors)', '[ ]          exposure bias          O  auto exposure', 'P            photo: the view alone at 4K, saved as a PNG (waits for the light to settle; P again: now)', 'H            key help               T  engine test lab'].join('\n');
+      'E / click    use (doors, ladders: W up, S down, E let go)', 'P            photo: the view alone at 4K, saved as a PNG', 'H            key help and the colour key', 'B            benchmark (fixed camera stops)'].join('\n');
     this.row(body, 'Keys', k);
   }
 }

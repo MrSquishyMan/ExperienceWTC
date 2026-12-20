@@ -1,17 +1,26 @@
-// The dev view (v2.6.2, the user: "a dev mode where there's no shading ... everything exists and it just simple colors and a universal
-// light level", for quick checks).  Every solid the live level has, in one flat colour by what it is, with its edges drawn; no textures, no
-// traced light, no sun, no shadows.  The only tone is fixed by the way a face looks (top lightest, underside darkest), so shapes read.
+// The plain-colour view (v2.6.2 as the "dev view", the user: "a dev mode where there's no shading ... everything exists and it just simple
+// colors and a universal light level", for quick checks).  Every solid, in one flat colour by what it is, with its edges drawn; no textures,
+// no traced light, no sun, no shadows.  The only tone is fixed by the way a face looks (top lightest, underside darkest), so shapes read.
+// v2.7.3: the browser build's only view (the user: the browser version is the "true-color easy viewing mode" for checking geometry; the lit
+// renderer moves to the Unreal trial and stays at the tag v2.7.2).
 import * as THREE from 'three/webgpu';
 import { attribute, cameraPosition, positionLocal, float, fwidth, floor, min, mod, mix, pow, smoothstep, sub, clamp, vec3 } from 'three/tsl';
 import type { World, Solid } from '../world/world';
-import { dirToWorld, solidAABB } from '../world/world';
+import { dirToWorld, solidAABB, FACE_UV } from '../world/world';
 import { solidFace } from '../world/cutgeom';
 import { meshFacePoly } from './face_poly';
-import { FACE_UV } from '../light/prepare';
 import { layerOf } from '../world/layers';
-import { placeMesh, DETAIL, type Built } from './mesher';
-import type { LightEngine, LightStats } from '../light/engine';
 import type { V3 } from '../core/math';
+
+/** what was built for a level: the group of meshes, the moving solids' meshes by solid id, the draw calls and triangles */
+export interface Built { group: THREE.Group; dynamic: Map<number, THREE.Mesh>; drawCalls: number; tris: number }
+/** ft: a solid smaller than this across is a small plate, drawn only within the detail distance */
+export const DETAIL = 1.5;
+/** put a moving solid's mesh where its solid is (position + full orientation) */
+export function placeMesh(m: THREE.Object3D, s: Solid): void {
+  const B = s.basis, M = new THREE.Matrix4().makeBasis(new THREE.Vector3(...B[0]), new THREE.Vector3(...B[1]), new THREE.Vector3(...B[2]));
+  m.position.set(...s.c); m.quaternion.setFromRotationMatrix(M);
+}
 
 export const DEV_SKY = 0xd6e0ea;
 /** what the colours mean (the help, H) */
@@ -173,18 +182,5 @@ export function buildDevMeshes(world: World): Built {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(E, 3)); g.computeBoundingSphere();
     const l = new THREE.LineSegments(g, lm); l.name = 'dev:edges'; l.userData.layer = key.split('|')[0]; group.add(l);
   }
-  return { group, dynamic, lenses: new Map(), drawCalls: group.children.length, tris };
-}
-
-/** the light engine's place in the dev view: nothing to trace, always at rest */
-export class NoLight implements LightEngine {
-  readonly lightTex = new THREE.Texture(); readonly dirTex = this.lightTex;
-  readonly stats: LightStats = { backend: 'none (dev view)', texels: 0, sweeps: 0, spp: 0, batch: 0, ms: 0, atlas: '-', asleep: true,
-    gpuMs: null, traceMs: null, resolveMs: null, traced: 0, perSec: 0, sweepSec: 0, firstSweepSec: 0, gpuBytes: 0, phase: '', change: NaN };
-  readonly ready = true; readonly version = 0; budgetMs = 0;
-  update() { /* nothing */ }
-  readIrr() { return Promise.resolve(new Float32Array(0)); }
-  sweeps() { return 0; }
-  setHidden() { return Promise.resolve(); }
-  dispose() { this.lightTex.dispose(); }
+  return { group, dynamic, drawCalls: group.children.length, tris };
 }
