@@ -10,7 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
-#include "Kismet/KismetSystemLibrary.h"
+#include "WTCPlayerController.h"
 
 namespace WTCBody
 {
@@ -119,6 +119,17 @@ AActor* AWTCCharacter::PlaceTestBox(FVector Base, FVector Size, float BoxYaw)
 	return A;
 }
 
+void AWTCCharacter::Respawn(FVector Location, FRotator Look)
+{
+	if (bGod) SetGod(false);
+	if (bIsCrouched) UnCrouch();
+	SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
+	GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+	EyeOverFeet = EYE * FT; BobA = 0.f; BobPh = 0.f;
+	SetLook(Look);
+}
+
 void AWTCCharacter::SetLook(FRotator Look)
 {
 	Yaw = static_cast<float>(FRotator::NormalizeAxis(Look.Yaw)); Pitch = FMath::Clamp(static_cast<float>(FRotator::NormalizeAxis(Look.Pitch)), -PITCH_MAX, PITCH_MAX);
@@ -138,18 +149,22 @@ void AWTCCharacter::Tick(float Dt)
 	Super::Tick(Dt);
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (!PC) return;
-	auto Down = [PC](const FKey& K) { return PC->IsInputKeyDown(K); };
+
 	auto Pressed = [PC](const FKey& K) { return PC->WasInputKeyJustPressed(K); };
 
-	// Esc leaves (until the menus come over from the viewer); G flies.  While a script drives the body, the keys and the mouse are left out
-	if (!bDriven && Pressed(EKeys::Escape)) { UKismetSystemLibrary::QuitGame(this, PC, EQuitPreference::Quit, false); return; }
-	if (!bDriven && Pressed(EKeys::G)) SetGod(!bGod);
+	// the keys only while walking (v2.7.7: not on the menus), the mouse only while it is held (not freed by Tab); while a script drives the
+	// body, both are left out.  G flies.  (Esc is the pause menu's: WTCPlayerController.)
+	const AWTCPlayerController* WPC = Cast<AWTCPlayerController>(PC);
+	const bool bKeys = !bDriven && (!WPC || WPC->IsWalking());
+	auto Down = [PC, bKeys](const FKey& K) { return bKeys && PC->IsInputKeyDown(K); };
+	const bool bMouse = bKeys && !(WPC && WPC->IsMouseFree());
+	if (bKeys && Pressed(EKeys::G)) SetGod(!bGod);
 
 	// looking: the viewer's 0.0022 rad a count, pitch within +-88.8 degrees
 	if (!bLookInit) { const FRotator C = PC->GetControlRotation(); Yaw = static_cast<float>(C.Yaw); Pitch = static_cast<float>(FRotator::NormalizeAxis(C.Pitch)); bLookInit = true; }
 	// the mouse's own counts this frame (GetInputMouseDelta would bring the project's axis sensitivity, a scaling by the field of view and smoothing)
-	const float Dx = (PC->PlayerInput && !bDriven) ? PC->PlayerInput->GetRawKeyValue(EKeys::MouseX) : 0.f;
-	const float Dy = (PC->PlayerInput && !bDriven) ? PC->PlayerInput->GetRawKeyValue(EKeys::MouseY) : 0.f;
+	const float Dx = (PC->PlayerInput && bMouse) ? PC->PlayerInput->GetRawKeyValue(EKeys::MouseX) : 0.f;
+	const float Dy = (PC->PlayerInput && bMouse) ? PC->PlayerInput->GetRawKeyValue(EKeys::MouseY) : 0.f;
 	const float K = FMath::RadiansToDegrees(LOOK) * Sensitivity;
 	Yaw = static_cast<float>(FRotator::NormalizeAxis(static_cast<double>(Yaw + Dx * K)));
 	Pitch = FMath::Clamp(Pitch + (bInvertY ? -1.f : 1.f) * Dy * K, -PITCH_MAX, PITCH_MAX);

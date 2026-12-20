@@ -8,12 +8,14 @@
                                        opens and closes by itself)
     python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
                                        unreal/import/shots/game, numbers in unreal/import/bench_game.txt   [--editor] [--warm S]
+    python unreal/run.py menu          the menu test in the game window (unreal/scripts/menu.py, v2.7.7): the menus' states by the
+                                       buttons' own calls, the live panorama measured; unreal/import/menu_log.txt and menu.json
     python unreal/run.py walk          the walk test in the game window (unreal/scripts/walk.py): the walking body driven by a script,
                                        measured against the viewer's numbers; unreal/import/walk_log.txt and walk.json
     python unreal/run.py all           compile, export, build, bench
     python unreal/run.py open          the editor, on the site (to look around: right mouse + WASD in the viewport; Alt+P plays)
-    python unreal/run.py play          the game window: walk as in the viewer (WASD, mouse, Shift runs, Space jumps, Ctrl or C
-                                       crouches, G flies; Esc quits)
+    python unreal/run.py play          the game window on the main menu: Explore walks as in the viewer (WASD, mouse, Shift runs, Space
+                                       jumps, Ctrl or C crouches, G flies; Tab frees the mouse; Esc pauses)
 
 Unreal is found from UE_ROOT, else the registry (HKCU\\SOFTWARE\\Epic Games\\Unreal Engine\\Builds, the version the .uproject names).
 Nothing Unreal writes is committed (.gitignore): the project is rebuilt from the world model with these steps.
@@ -47,6 +49,12 @@ def editor(args, env=None, wait=True):
 
 def compile_code():
     """v2.7.6: the game module (WTC1/Source) for the editor, which the game window and the scripts run in"""
+    # v2.7.7: the version the menu shows, from package.json (the one version of the project), into Config/DefaultGame.ini
+    ver = json.load(open(os.path.join(ROOT, 'package.json'), encoding='utf-8'))['version']
+    ini = os.path.join(ROOT, 'unreal', 'WTC1', 'Config', 'DefaultGame.ini'); lines = open(ini, encoding='utf-8').read().splitlines()
+    lines = [l for l in lines if not l.startswith('ProjectVersion=')]
+    lines.insert(lines.index('[/Script/EngineSettings.GeneralProjectSettings]') + 1, f'ProjectVersion={ver}')
+    open(ini, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n'); print('version', ver)
     ubt = os.path.join(engine(), 'Engine', 'Binaries', 'DotNET', 'UnrealBuildTool', 'UnrealBuildTool.exe')
     t = time.time(); print('> UnrealBuildTool WTC1Editor Win64 Development', flush=True)
     r = subprocess.run([ubt, 'WTC1Editor', 'Win64', 'Development', f'-Project={PROJ}', '-WaitMutex'])
@@ -71,6 +79,12 @@ def textures():
 def build():
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})
     print(open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read())
+
+def menu():
+    """v2.7.7: the menu test (scripts/menu.py): the main menu over the live panorama, the panels, Explore, pause, Tab, Exit"""
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'menu.py'}
+    editor(['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash'], env)
+    print(open(os.path.join(IMPORT, 'menu_log.txt'), encoding='utf-8').read())
 
 def walk():
     """v2.7.6: the walk test (scripts/walk.py): the walking body driven by a script, measured against the viewer's numbers"""
@@ -103,4 +117,5 @@ if __name__ == '__main__':
     elif a[0] == 'open': editor([], wait=False)
     elif a[0] == 'play': editor(['-game', '-windowed', '-ResX=1600', '-ResY=900'], wait=False)
     elif a[0] == 'walk': walk()
+    elif a[0] == 'menu': menu()
     else: print(__doc__)

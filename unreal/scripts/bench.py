@@ -37,6 +37,7 @@ stops = [(s['name'], ue(s['eye']), s['forward']) for s in info['stops']]
 if GAME:
     world = unreal.find_object(None, '/Game/Maps/Site.Site')
     pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
+    if hasattr(pc, 'explore'): pc.explore(); pc.set_mouse_free(True)   # v2.7.7: past the main menu, into the walk; the mouse not held
     log('game: pawn', pawn.get_class().get_name() if pawn else None)
     if pawn and hasattr(pawn, 'set_eye_at'):   # v2.7.6: the walking body (C++ WTCCharacter): flying, its eyes put at the point
         pawn.drive(0.0, 0.0, False, False, False)   # the keys and the mouse left out while the benchmark runs

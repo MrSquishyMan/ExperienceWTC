@@ -13,10 +13,11 @@ which runs, in order:
 | `compile` | v2.7.6: the game code, `WTC1/Source`, with Unreal's build tool (the editor's module: the game window and the scripts run in the editor's build).  First, and after any change to `Source/`; the editor will not start unattended while the module is out of date | ~1 min (2 s when nothing changed) |
 | `export` | `tools/unreal/export.ts` builds the site from the world model and writes `unreal/import/site.glb` (every built face, metres, one mesh per layer, material and 96 ft block, as the viewer groups them) and `site.json` (materials, fixtures, the sun for 2001-09-11 08:00 EDT, the spawn, the benchmark's six stops); v2.7.5: texture coordinates (metres along each face's own axes), the terrain's surface on the continuous grade, the ground beyond the site to 60 km, and the scans (`assets/scans`) as PNG in `unreal/import/textures` | ~1 min |
 | `build` | `scripts/build_site.py`, inside the editor: imports the GLB (Interchange glTF), turns Nanite on and per-triangle collision for walking, reads Unreal's axes from three probe cubes, v2.7.5: imports the scans and builds `M_Scan` (each scan read twice, the second layer turned and blended in patches so a short repeat never lines up; large-scale variation) with an instance per scanned material, places the sun (its illuminance in lux), sky atmosphere, real-time sky light, height fog and the player start, saves `/Game/Maps/Site` | ~2 min (10 the first time: the meshes' builds are cached after) |
+| `menu` | v2.7.7: `scripts/menu.py` in the game window: the main menu over the live panorama, measured (frame times, how fast and how far out the camera circles), then every state the buttons and keys lead to, by their own calls (the panels, Explore, the pause menu, Resume, Tab's free mouse, Main menu, Exit last: the game closes itself); 22 checks, pictures with the menus on them; `unreal/import/menu_log.txt`, `menu.json` | ~1.5 min |
 | `walk` | v2.7.6: `scripts/walk.py` in the game window: the walking body driven by a script (`Drive`) in place of the keys, over a 30 cm test step into a 45 cm test block on a clear stretch of the B6 floor, then a jump onto it, a run, a crouch, a flight, measured against the viewer's numbers; `unreal/import/walk_log.txt`, `walk.json`, two pictures | ~1 min |
 | `bench` | `scripts/bench.py` in the game window, 1600 x 900: the browser benchmark's six stops, held 4 s and moved 3 s between, then the sun turned 60° over 6 s at the pit edge (the light changing every frame), all measured; then a second pass for the pictures (a picture stalls a frame), and one 0.25 s after turning the sun 40°; frame, thread and GPU times from Unreal's CSV profiler.  `--editor` measures the editor's viewport instead (numbers only; the editor's own work holds it at about 120 fps) | ~2 min |
 
-`python unreal/run.py open` opens the editor on the site; `play` opens the game window, the walking body at the spawn (v2.7.6: tested by the walk script; by hand, the user's to try).
+`python unreal/run.py open` opens the editor on the site; `play` opens the game window on the main menu (v2.7.7; Explore walks from the spawn).  Tested by the menu and walk scripts; by hand, the user's to try.
 
 ## How the scripts are run (found in v2.7.4)
 
@@ -33,12 +34,22 @@ which runs, in order:
 
 Walking, doors, ladders, the menus and the layers are game code.  In Unreal that is C++ (text, in git, like the rest) or Blueprints
 (binary and made by hand in the editor: not used here).  `WTC1/Source/WTC1`:
-* `WTCGameMode`: the player is the walking body (`Config/DefaultEngine.ini`: `GlobalDefaultGameMode`).
+* `WTCGameMode`: the player is the walking body (`Config/DefaultEngine.ini`: `GlobalDefaultGameMode`), its controller `WTCPlayerController`.
+* `WTCPlayerController` (v2.7.7): the viewer's states (`src/main.ts`): the main menu, the walk, the pause menu over the frozen walk (Esc; Esc
+  again or Resume goes back); Tab frees the mouse without pausing (Tab again or a click takes it back); Explore starts a walk at the spawn.
+  Behind the main menu the camera circles the site live (v2.0.22's panorama: 560 ft out, 150 ft up, looking in at ft 108, 30, 168 between
+  the towers, once in about five minutes; the browser froze it into a still in v2.0.25).  For the scripts: `Explore`, `PauseWalk`, `Resume`,
+  `SetMouseFree`, `ShowMainMenu`, `OpenMenuPanel`, `GetMenuState`, `ExitGame` (the buttons call the same).
+* `WTCMenu` (v2.7.7): the menus in Slate, from the viewer's (`src/ui/menu.ts`): the title over Explore, Experience (dim: not built),
+  Options, Exit; paused, Resume, Options, Main menu; the panel beside them (Experience, Options, Credits); the viewer's colours, sizes and
+  letter spacing; the version from `package.json` (`run.py compile` writes it into `Config/DefaultGame.ini`).  Options shows the keys until
+  the settings come over (v2.7.8: Controls and Graphics; v2.7.9: Layers and Audio).
 * `WTCCharacter`: the viewer's body (`src/engine/player.ts`), its numbers in feet turned into centimetres: 0.9 ft radius (0.75 crouched),
   5.9 ft tall (3.85 crouched), the eyes 5.4 ft over the floor (3.4 crouched; Unreal's 2 cm floor gap taken out), steps up 1'-3",
   walk 5.3 ft/s (2.3 - 8.8), Shift runs 11, crouched 2.2, stays crouched under anything lower than standing; Space jumps 12 ft/s
   (again on landing while held, as the viewer); the mouse 0.0022 rad a count (its raw counts: no smoothing or scaling by Unreal);
-  the view bob; G flies 22 ft/s (90 with Shift), no collisions, Space up, Ctrl or C down, switching stops the body; Esc quits.
+  the view bob; G flies 22 ft/s (90 with Shift), no collisions, Space up, Ctrl or C down, switching stops the body.  The keys only while
+  walking, the mouse only while held (v2.7.7).
   The keys and the mouse are read each frame, as the viewer does: no input assets.  The view keeps the viewer's 62° vertical on any
   window shape (`AspectRatio_MaintainYFOV`).  For the scripts: `SetEyeAt` (the benchmark), `Drive` / `StopDriving` (the keys' part:
   the keys and the mouse are left out meanwhile), `SetLook`, `SetGod`, `PlaceTestBox` (the walk test's step and block).
@@ -55,8 +66,10 @@ components), Desktop development with C++, .NET desktop development; the Windows
   flat colours; v2.7.2's generated textures for them are at the tag `v2.7.2` (`src/render/texgen.ts`).  A faint cross-hatch is left
   on the soil under the low sun.
 * The fixtures (`site.json` has them; the site has none built yet): RectLights in lumens, MegaLights on in the project.
-* The player walks (v2.7.6); still to come from the viewer: ladders and steep stairs (E), doors, footstep sounds, the menus and the
-  layers, the walking-speed / sensitivity / view-bob settings (the body has them as properties; no menu sets them yet).
+* The player walks (v2.7.6) and the menus are there (v2.7.7); still to come from the viewer: the settings (v2.7.8: Controls, Graphics;
+  v2.7.9: Layers, Audio, the plain-colour view, menu sounds), ladders, steep stairs, doors and footsteps (v2.7.10).
+* Lumen's surface cache is a little too small for the B6 floor among its columns ("oversubscribed by 4.30%", printed on the screen by
+  the development build): a larger atlas costs graphics memory, so it is measured with the Graphics settings (v2.7.8).
 * A packaged (cooked) build: the benchmark runs the editor's build in `-game`, which carries the editor's memory.  (A project with no C++
   of its own can be packaged without Visual Studio; with Visual Studio installed, this one can be packaged now.)
 * The surroundings: the ground beyond the site is a plain ASSUMED ground; the city is not modelled.

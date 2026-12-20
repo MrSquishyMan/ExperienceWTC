@@ -30,11 +30,9 @@ log('pawn', pawn.get_class().get_name() if pawn else None)
 if not pawn or not hasattr(pawn, 'drive'):
     log('not the walking body: the module is not loaded'); con('quit'); raise SystemExit
 con('t.MaxFPS 0'); con('r.VSync 0')
+if hasattr(pc, 'explore'): pc.explore()   # v2.7.7: past the main menu, into the walk from the spawn
 pawn.drive(0.0, 0.0, False, False, False)   # from the start: the keys and the mouse left out while the test runs
-try:   # and the mouse not held by the window
-    pc.set_editor_property('show_mouse_cursor', True)
-    unreal.WidgetBlueprintLibrary.set_input_mode_game_and_ui(pc, None, unreal.MouseLockMode.DO_NOT_LOCK, False)
-except Exception as e: log('mouse', e)
+if hasattr(pc, 'set_mouse_free'): pc.set_mouse_free(True)   # and the mouse not held by the window (Tab's)
 cap = pawn.get_editor_property('capsule_component')
 move = pawn.get_movement_component()
 def half(): return cap.get_scaled_capsule_half_height()

@@ -1,0 +1,16 @@
+Unreal UE_5.9 · game · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm 60 s · field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    249.9   3.9   4.7   5.5   26.5 |                 3.98   1.25   3.97   2.33   3.18
+-> pit edge, looking at the towers         moving   242.5   4.1   5.0   5.4    6.0 |                 4.13   1.36   4.12   2.23   3.09
+pit edge, looking at the towers            still    248.5   4.0   4.8   5.2    6.2 |                 4.02   1.27   4.01   2.13   2.86
+-> El 350 spandrels, outside               moving   240.4   4.1   5.2   6.0   16.0 |                 4.16   1.37   4.15   2.34   3.03
+El 350 spandrels, outside                  still    249.0   4.0   4.9   5.4    5.9 |                 4.02   1.31   4.00   2.26   3.00
+-> Floor 9 band, inside                    moving   246.0   4.0   5.0   5.7    6.2 |                 4.06   1.39   4.05   2.17   2.93
+Floor 9 band, inside                       still    250.6   4.0   4.8   5.4    6.2 |                 3.99   1.29   3.97   2.14   2.79
+-> pit floor among the columns             moving   248.3   4.0   4.8   5.4    6.2 |                 4.03   1.37   4.01   2.21   2.78
+pit floor among the columns                still    252.0   3.9   4.7   5.4    6.0 |                 3.97   1.25   3.95   2.17   2.88
+-> corner chamfer, outside                 moving   248.6   4.0   4.7   5.3    6.0 |                 4.02   1.33   4.01   2.24   3.06
+corner chamfer, outside                    still    241.0   4.1   5.2   5.9    7.0 |                 4.15   1.36   4.14   2.27   3.07
+-> aerial, both towers                     moving   248.5   4.0   5.0   5.4    5.9 |                 4.02   1.40   4.00   2.32   3.15
+pit edge, the sun turning 60 deg in 6 s    sweep    246.4   4.0   5.1   5.8    6.7 |                 4.06   1.35   4.05   2.29   3.15

@@ -2,7 +2,8 @@
 // solid, stepping up onto anything 1'-3" or lower (stairs, curbs), falling under gravity, crouching (and kept crouched under anything
 // lower than standing height), running, jumping; G flies (god mode: free flight, no collisions).  Its numbers are the viewer's, in feet,
 // turned into Unreal's centimetres here.  Keys and the mouse are read each frame, as the viewer does: no input assets.
-// Not yet here (next rounds): ladders and steep stairs, doors (E), the menus and the layers, footsteps.
+// v2.7.7: the keys and the mouse only while walking (not on the menus; the mouse not while freed by Tab); Esc is the pause menu's.
+// Not yet here (next rounds): ladders and steep stairs, doors (E), the layers, footsteps.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -41,6 +42,10 @@ public:
 	/** the walk test's step and block: the engine's cube, Size (along, across, height) cm, its bottom's centre at Base */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	AActor* PlaceTestBox(FVector Base, FVector Size, float BoxYaw);
+
+	/** a new walk (the menu's Explore): standing at a point, looking along a rotation, walking (not flying) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void Respawn(FVector Location, FRotator Look);
 
 	/** the view turned to a rotation (the mouse's part, for the scripts) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")

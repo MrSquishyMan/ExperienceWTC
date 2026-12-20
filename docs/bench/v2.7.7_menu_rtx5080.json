@@ -1,0 +1,130 @@
+{
+ "checks": [
+  {
+   "check": "the game opens on the main menu",
+   "ok": true,
+   "got": "menu"
+  },
+  {
+   "check": "behind it, the circling camera",
+   "ok": true,
+   "got": "CameraActor"
+  },
+  {
+   "check": "the mouse is shown on the menu",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "check": "the camera turns about once in five minutes (0.021 rad/s)",
+   "ok": true,
+   "got": "0.0210 rad/s"
+  },
+  {
+   "check": "560 ft out, 150 ft up",
+   "ok": true,
+   "got": "560.0 ft, 150.0 ft"
+  },
+  {
+   "check": "the experience panel opens",
+   "ok": true,
+   "got": "menu/experience"
+  },
+  {
+   "check": "the options panel opens",
+   "ok": true,
+   "got": "menu/options"
+  },
+  {
+   "check": "the credits panel opens",
+   "ok": true,
+   "got": "menu/credits"
+  },
+  {
+   "check": "Back closes it",
+   "ok": true,
+   "got": "menu"
+  },
+  {
+   "check": "Explore: into the walk",
+   "ok": true,
+   "got": "play"
+  },
+  {
+   "check": "the view is the body's eyes",
+   "ok": true,
+   "got": "WTCCharacter"
+  },
+  {
+   "check": "the mouse is held (no cursor)",
+   "ok": true,
+   "got": "False"
+  },
+  {
+   "check": "the walk starts at the spawn",
+   "ok": true,
+   "got": "0.0 cm from the player start"
+  },
+  {
+   "check": "Esc: the pause menu",
+   "ok": true,
+   "got": "pause"
+  },
+  {
+   "check": "the walk is frozen (the game paused)",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "check": "the mouse is shown",
+   "ok": true,
+   "got": "True"
+  },
+  {
+   "check": "Resume: back into the walk",
+   "ok": true,
+   "got": "play, paused False"
+  },
+  {
+   "check": "Tab: the mouse freed, still walking",
+   "ok": true,
+   "got": "play/free, cursor True"
+  },
+  {
+   "check": "Tab again: the mouse taken back",
+   "ok": true,
+   "got": "play, cursor False"
+  },
+  {
+   "check": "Main menu (from the pause menu): back to the menu, the game running",
+   "ok": true,
+   "got": "menu, paused False"
+  },
+  {
+   "check": "behind it, the circling camera again",
+   "ok": true,
+   "got": "CameraActor"
+  },
+  {
+   "check": "every picture taken",
+   "ok": true,
+   "got": "5 of 5"
+  }
+ ],
+ "orbit_rad_per_s": 0.021004744946230103,
+ "frames_measure": {
+  "n": 3420,
+  "fps": 228.0,
+  "p50": 4.3,
+  "p99": 6.27,
+  "max": 7.14
+ },
+ "frames_walk": {
+  "n": 1209,
+  "fps": 241.7,
+  "p50": 4.06,
+  "p99": 5.6,
+  "max": 25.4
+ },
+ "all_ok": true
+}

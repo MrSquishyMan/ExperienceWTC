@@ -1,0 +1,31 @@
+[    0.0s] plan 18 steps; warm 30.0 s
+[    0.0s] ok   the game opens on the main menu menu
+[    0.0s] ok   behind it, the circling camera CameraActor
+[    0.0s] ok   the mouse is shown on the menu True
+[   46.0s] ok   the camera turns about once in five minutes (0.021 rad/s) 0.0210 rad/s
+[   46.0s] ok   560 ft out, 150 ft up 560.0 ft, 150.0 ft
+[   46.0s] picture 1_main_menu
+[   48.3s] ok   the experience panel opens menu/experience
+[   48.9s] picture 2_experience
+[   50.4s] ok   the options panel opens menu/options
+[   50.9s] picture 3_options
+[   52.4s] ok   the credits panel opens menu/credits
+[   52.9s] picture 4_credits
+[   54.4s] ok   Back closes it menu
+[   55.4s] ok   Explore: into the walk play
+[   55.4s] ok   the view is the body's eyes WTCCharacter
+[   55.4s] ok   the mouse is held (no cursor) False
+[   55.4s] ok   the walk starts at the spawn 0.0 cm from the player start
+[   64.4s] ok   Esc: the pause menu pause
+[   64.4s] ok   the walk is frozen (the game paused) True
+[   64.4s] ok   the mouse is shown True
+[   65.4s] picture 5_pause
+[   67.5s] ok   Resume: back into the walk play, paused False
+[   68.5s] ok   Tab: the mouse freed, still walking play/free, cursor True
+[   68.5s] ok   Tab again: the mouse taken back play, cursor False
+[   69.5s] ok   Main menu (from the pause menu): back to the menu, the game running menu, paused False
+[   69.5s] ok   behind it, the circling camera again CameraActor
+[   71.5s] frames measure {'n': 3420, 'fps': 228.0, 'p50': 4.3, 'p99': 6.27, 'max': 7.14}
+[   71.5s] frames walk {'n': 1209, 'fps': 241.7, 'p50': 4.06, 'p99': 5.6, 'max': 25.4}
+[   71.8s] ok   every picture taken 5 of 5
+[   71.8s] ALL OK (22 checks); Exit next: the game should close itself

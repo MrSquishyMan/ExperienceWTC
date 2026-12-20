@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.6 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 the engine measures itself, v2.7.2 the light fills in and settles, v2.7.3 the browser build becomes the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"): the scans, the ground to the horizon, v2.7.6 **the player walks** (C++, the viewer's body))  ·  **Next:** v2.7.7: ladders, steep stairs and doors in C++ (from `src/engine/player.ts` and `world.ladders` / `world.climbs`), then the menus and layers; a packaged build and the presets; **B1 structure** (El 294) after v2.7
+**Last version:** v2.7.7 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**)  ·  **Next (the user, 2026-12-20: "rest of 2.7 getting the unreal engine side back up to snuff with the menus, player interactions, etc."; "2.8 will pick right back up with B1"):** v2.7.8 Options: Controls and Graphics (presets; Lumen's surface cache measured), kept between sessions; v2.7.9 Layers, the plain-colour view, Audio and menu sounds; v2.7.10 ladders, steep stairs, doors, footsteps; v2.7.11 a standalone build, presets measured, the v2.7 wrap-up.  **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -58,7 +58,7 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 - **Unreal Engine, the engine (the trial v2.7.4; the user's choice 2026-12-19, "Move to Unreal"):** Unreal Engine **5.9** (the user installed it, `C:\Users\<user>\Epic Games\UE_5.9`, registered as "5.9" under `HKCU\SOFTWARE\Epic Games\Unreal Engine\Builds`;
   Visual Studio Community 2026 since v2.7.6, for the game code in C++).  `unreal/README.md` is the whole of it; in short, from the repository's root:
   `python unreal/run.py all` (= `compile`: the game code, ~1 min; `export`: the world model -> `unreal/import/site.glb` + `site.json`, ~1 min; `build`: the editor imports it and saves `/Game/Maps/Site`, ~2 min;
-  `bench`: the six stops in the game window at 1600 x 900, ~2 min); `walk` (the walk test), `open` (the editor), `play` (the game window, walking).  Only text is committed
+  `bench`: the six stops in the game window at 1600 x 900, ~2 min); `walk` and `menu` (the walk and menu tests), `open` (the editor), `play` (the game window: the menu, then walking).  Only text is committed
   (`unreal/WTC1/WTC1.uproject`, `Config/`, `Source/`, the scripts); `unreal/import/` and everything Unreal writes is ignored and rebuilt by those steps.  The editor's and the game's windows open on the desktop while the steps run, and close by
   themselves.  Found in 5.9: `-ExecutePythonScript` closes the editor when its script returns (the build uses it); `-run=pythonscript` has no world to place actors in; anything that
   runs over frames goes through `unreal/scripts/startup/init_unreal.py` on `UE_PYTHONPATH` with `WTC_RUN=<script>` (it works in `-game` too: Python is there wherever content is not
@@ -89,9 +89,9 @@ src/ui/                menu.ts (main / pause menus, options: layers, audio, cont
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
 tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal)
-unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / walk / bench / open / play), WTC1/ (the
-                       project: .uproject, Config/, Source/ (v2.7.6: the game code, WTCCharacter the walking body)), scripts/ (build_site.py,
-                       bench.py, walk.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
+unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / walk / menu / bench / open / play), WTC1/
+                       (the project: .uproject, Config/, Source/ (the game code: WTCCharacter the walking body v2.7.6, WTCPlayerController
+                       and WTCMenu the menus v2.7.7)), scripts/ (build_site.py, bench.py, walk.py, menu.py, sheet.py, startup/init_unreal.py); import/ and the project's generated folders not committed
 legacy/                the old project, text only (read-only reference)
 ```
 
@@ -193,8 +193,20 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
      holding the camera): 193 – 249 fps, p99 5.2 – 7.4 ms, GPU 2.8 – 3.2 ms.  Found: v2.7.4 – v2.7.5's pictures (Unreal's stand-in DefaultPawn) showed the stops wider and from
      further back than the browser viewer; the body's camera matches the viewer's framing (checked at the pit edge against v2.7.2's picture), so v2.7.5's frame rates were from
      slightly different views and are not compared with these.  Not tried by hand yet: walking it with the keyboard and mouse (`python unreal/run.py play`) is the user's.
-   - Next: v2.7.7 ladders and steep stairs (`world.ladders`, `world.climbs`: E, W / S up and down) and doors, then footsteps, the menus and layers (with the body's walking-speed,
-     sensitivity and view-bob settings); a packaged build, its memory and the presets; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
+   - **The rest of v2.7 (the user, 2026-12-20):** "rest of 2.7 getting the unreal engine side back up to snuff with the menus, player interactions, etc. (maybe you can bring back
+     the live panorama for the menu now)"; "2.8 will pick right back up with B1" (in Claude Code at the desktop, steered through Remote Control when away: the sheets are read from
+     disk, and the Dropbox connector cannot show their pictures).
+   - **v2.7.7 (done): the menus over a live panorama.**  `WTCPlayerController` (the viewer's states: main menu, walk, pause menu over the frozen walk; Esc; Tab frees the mouse,
+     Tab or a click takes it back; Explore starts at the spawn) and `WTCMenu` (Slate in C++, the viewer's layout, colours and type: the title over Explore, Experience (dim),
+     Options, Exit; paused Resume, Options, Main menu; the panels; the credits; the version from `package.json`).  Behind the main menu the camera circles the site live, as
+     v2.0.22's panorama (560 ft out, 150 ft up, once in about five minutes; v2.0.25 had to freeze it in the browser).  The body takes keys only while walking.  `run.py menu`
+     (`scripts/menu.py`): 22 checks through every state by the buttons' own calls, Exit last (the game closes itself): all ok; the panorama 228 fps (p99 6.3 ms), the walk 242.
+     Benchmark (`docs/bench/v2.7.7_unreal_rtx5080.txt`): 240 – 252 fps, p99 5.2 – 6.0 ms, GPU 2.8 – 3.2 ms; the walk test unchanged.  Found: Lumen's surface cache
+     "oversubscribed by 4.30%" on B6 among the columns (shown on screen by the development build): a larger atlas costs graphics memory: measured with the Graphics settings
+     (v2.7.8).  Options shows the keys until the settings come over.
+   - Next: v2.7.8 Options: Controls (frame-rate limit, display, field of view, view bob, info overlay, walking speed, mouse sensitivity, invert look, keys) and Graphics (presets;
+     Lumen's surface cache), kept between sessions; v2.7.9 Layers (Visible / Working), the plain-colour view, Audio and menu sounds; v2.7.10 ladders and steep stairs
+     (`world.ladders`, `world.climbs`: E, W / S up and down), doors, footsteps; v2.7.11 a standalone build, its memory and the presets measured; the fixtures as RectLights in lumens (MegaLights) when the site has fixtures; 120 fps checked at every stop.  B1 after v2.7.
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
@@ -282,6 +294,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6.1 – v2.6.8 in `handoff_v2.5.md` / `handoff_v2.6.md` there.
 
+- **v2.7.7 (2026-12-20): the menus over a live panorama** (the user: "Start v2.7.7"; the plan for the rest of v2.7 and v2.8 is theirs, §7 item 0).
+  `unreal/WTC1/Source/WTC1`: `WTCPlayerController`, `WTCMenu` (Slate), the game mode's controller, the body's keys gated, `Respawn`; `WTC1.Build.cs` (Slate, SlateCore,
+  EngineSettings); `run.py compile` writes the version into `DefaultGame.ini`, `run.py menu`, `scripts/menu.py`; `bench.py` / `walk.py` choose Explore first and free the mouse.
+  Checks: compiled clean; the menu test 22 / 22; the walk test unchanged; the benchmark; browser QA (viewer unchanged but the version).
 - **v2.7.6 (2026-12-20): the player walks** (the user installed Visual Studio: "I'll install it").  `unreal/WTC1/Source` (targets, module, `WTCGameMode`, `WTCCharacter`; in
   `WTC1.uproject` and `GlobalDefaultGameMode`; `AspectRatio_MaintainYFOV`), `run.py compile` / `walk`, `scripts/walk.py`, `bench.py` (the body holds the camera, keys left out),
   `build_site.py` (the player start at the body's centre).  Also this round: RULES 143 (pushed ahead: no file of the user's opened except under `Dropbox/WTC/`), PROCESS §3a (the
