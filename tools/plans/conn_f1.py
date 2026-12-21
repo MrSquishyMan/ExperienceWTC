@@ -22,7 +22,7 @@ def FR(v):
 
 # the reactions SA-8's rows name that no level had: Table I-A's friction values (3/4" A325 13.25 k a bolt in two shears, 7/8" 18.0 k); 44.2K as B2 took it
 KIPN = {'53.0K': (4, .75, 5 / 16), '44.2K': (5, .75, 5 / 16), '48.0K': (4, .875, 3 / 8), '48.1K': (4, .875, 3 / 8), '55K': (3, .875, 3 / 8)}
-connections.KIPN.update(KIPN); connections.PLANX.update({'218A': (2, .75), '368A': (3, .75), '515A': (2, .75), '515B': (2, .75), '515C': (2, .75), '515D': (2, .75)}); connections.KIPS = connections.KIPS + tuple(k for k in KIPN if k not in connections.KIPS)
+connections.KIPN.update(KIPN); connections.PLANX.update({'335A': (2, .75), '235E': (2, .75), '218A': (2, .75), '368A': (3, .75), '515A': (2, .75), '515B': (2, .75), '515C': (2, .75), '515D': (2, .75)}); connections.KIPS = connections.KIPS + tuple(k for k in KIPN if k not in connections.KIPS)
 
 conn_b2.PASS.update({
     '220D': dict(tp=3 / 8, tq=.75, A=12, kb=((-4.5, -1.5, 1.5, 4.5), 'both', .75), tr=.75, kt=((-4.5, -1.5, 1.5, 4.5), 'both', .75),
@@ -180,7 +180,7 @@ def make(extra):
             cid = e['id'] if kind == 'beside' else passes(); n2 = types.SimpleNamespace(**vars(n)); pc = pc_of(cid); n2.passed_column = lambda *_: pc
             old = conn_b2.PASS[dt]
             if kind == 'beside' and e.get('at') == 'outer face' and e.get('held'):      # PL P in from the column's side plate's middle, clear of the 24I's bottom flange
-                P_ = dict(old, pe=1.57 + old['tp'] / 2); ox, ln, db_ = P_['kb']; P_['kb'] = (tuple(max(v, -4.2) for v in ox), ln, db_); P_['src'] = old['src'] + '; PL P moved in clear of the 24I\'s flange (ASSUMED)'; conn_b2.PASS[dt] = P_
+                P_ = dict(old, pe=1.57 + old['tp'] / 2); ox, ln, db_ = P_['kb']; P_['kb'] = (tuple(max(v, 3.25 - (c_['sx'] / 2 / IN)) for v in ox), ln, db_); P_['src'] = old['src'] + '; PL P moved in clear of the 24I\'s flange (ASSUMED)'; conn_b2.PASS[dt] = P_
             try: b1(n2, i, m, end, dt, dict(e, to='splice'), fr, tag, src0)
             finally: conn_b2.PASS[dt] = old
             if kind == 'free' and m['no'] in (4956, 4216):             # 521: the L 4 x 4 hanger on the web
@@ -197,7 +197,7 @@ def make(extra):
             cid, gap, sd, alo, ahi = pc_of(e['id']); o = -sd * g / 2; s0, s1 = sorted((sd * gap, -sd * (bf / 2 + .5)))
             src = S(f'6-AB1-5 / 5.1 detail 202B at {cid}: PL Q 3/4 on PL P 5/8 (A 1\'-4", 4 1/2" from the end), PL R 3/4 on top (shimmed), C.P. to the column, L 4 - 3/4" top and bottom, 2 1/2" each way of P and @ 3"')
             fr.box(0, 14.5, s0, s1, B - .75 * IN, B, src, tag + ':seatPL'); fr.box(0, 14.5, s0, s1, T, T + .75 * IN, src, tag + ':topPL'); fr.box(4.5 - .3125, 4.5 + .3125, s0, s1, B - 16 * IN, B - .75 * IN, src, tag + ':stiffener')
-            bolts((2, 7, 10, 13), (o,), False, .75, .75, src); bolts((2, 7, 10, 13), (o,), True, .75, .75, src); return True
+            bolts((2, 7, 10, 13), (o,), False, .75, .75, src); bolts((2, 7, 10, 13), (o,), True, 1. if cid in ('501', '1001') else .75, .75, src); return True          # (at 501 and 1001 through the 1/4" shear plate too)
         if det in ('234A', '234C') and kind == 'beside':
             cid, gap, sd, alo, ahi = pc_of(e['id']); o = -sd * g / 2; s0, s1 = sorted((sd * gap, -sd * (bf / 2 + .5))); q = -sd; em = (T + B) / 2; c0 = -.25; key = ('butt', cid, m['top'])
             hw = 2 if det == '234A' else 3; hh, tr = (6, 3 / 8) if det == '234A' else (10, 3 / 8)
@@ -207,7 +207,7 @@ def make(extra):
                 fr.box(ahi - 14.5, ahi, s0, s1, B - 1 * IN, B, src, tag + ':seatPL'); fr.box(ahi - 4.5 - .4375, ahi - 4.5 + .4375, s0, s1, B - 10 * IN, B - 1 * IN, src, tag + ':stiffener')
                 bolts([ahi - v for v in (2, 7, 10, 13)], (o,), False, 1., 1.125, src)
                 h0, h1 = sorted((sd * gap, sd * (gap - 6))); v0, v1 = sorted((sd * gap, sd * (gap - 5 / 16))); fr.box(ahi - 7.6, ahi - .1, h0, h1, T, T + 5 / 16 * IN, src, tag + ':topL'); fr.box(ahi - 7.6, ahi - .1, v0, v1, T + 5 / 16 * IN, T + 4 * IN, src, tag + ':topL')
-                bolts((ahi - 1.35, ahi - 6.35) if cid != '701' else (ahi - 2.5, ahi - 6.35), (o,), True, 5 / 16, .75, src)          # (at 701 5328's web comes in at the first one's place)
+                bolts((ahi - 1.35, ahi - 6.35) if cid != '701' else (ahi - 3.9, ahi - 6.7), (o,), True, 1. if cid in ('601', '701') else 5 / 16, .75, src)          # (at 601 and 701 through the 1/4" shear plate over it)          # (at 701 5328's web comes in at the first one's place)
             else:
                 A = 14 if r907 else 10
                 src = S(f'6-AB1-41.3 detail 234C at {cid}: PL 7/8 top and bottom across the butt, C.P. to the column, 7 - 1" @ 3" each beam top and bottom, on PL 7/8 (A {"1\'-2" if A == 14 else "0\'-10"}", 4 1/2" from the column\'s end); PL 6 x 3/8 x 1\'-8" on the webs')
@@ -285,7 +285,7 @@ def make(extra):
         if det == '368A' and kind == 'col':
             # the cross beams' line and the plates level under them all
             cr = [(o, oe) for o in n.members for oe in 'ab' if o['ends'][oe].get('to') == 'beam' and o['ends'][oe].get('id') == m['no'] and (o['sched'] or {}).get('left' if oe == 'a' else 'right') == '368A']
-            ac = abs(cr[0][0][cr[0][1]][fr.ax] - fr.F) / IN; bc = max(dims(o)[1] for o, _ in cr); hs = bf / 2 + 10.2
+            ac = abs(cr[0][0][cr[0][1]][fr.ax] - fr.F) / IN; bc = max(dims(o)[1] for o, _ in cr); hs = bf / 2 + 10.6
             src = S('6-AB1-175 / 175.1 detail 368A: PL Q 5/8 under this beam and the two framing in, on PL P 8 1/2 x 5/8 (A 1\'-2"), PL R 5/16 over them (shimmed), C.P. to the column, M 6 - 7/8" each flange')
             for e0, e1, tg in ((B - .625 * IN, B, ':seatPL'), (T, T + 5 / 16 * IN, ':topPL')):
                 a0, a1 = max(ac - bc / 2 - .2, 1.), ac + bc / 2 + .2; fr.poly([(0, -4.5), (0, 4.5), (a0, hs), (a0, -hs)], e0, e1, src, tag + tg); fr.box(a0, a1, -hs, hs, e0, e1, src, tag + tg); fr.box(a1, ac + 9, -bf / 2 - .2, bf / 2 + .2, e0, e1, src, tag + tg)
@@ -490,8 +490,8 @@ def make(extra):
                 L = abs(hx[0] - fr.F) / IN
                 if det == '518': q = 1; w0 = ls; fr.box(-L + .25, -.425, w0, w0 + .27, em - 3.5 * IN, em + 3.5 * IN, src, tag + ':piece'); a_ = -L + 2.0 + .25; [fr.bolt(a_, 0, el, 's', w0 + .27, w0 - .375, .75, src) for el in rows(2, 3, em)]
                 else:
-                    w0 = ls + .375; fr.box(-3.9, -.425, w0, w0 + .27, em - 3.5 * IN, em + 3.5 * IN, src, tag + ':piece')
-                    for el in rows(2, 3, em): fr.bolt(-2.2, 0, el, 's', w0 + .27, ls - (.375 if fr.sg < 0 else 0), .75, src)          # (on the east side through the hanger's leg too)
+                    w0 = ls + .375; fr.box(-4.5, -.425, w0, w0 + .27, em - 3.5 * IN, em + 3.5 * IN, src, tag + ':piece')
+                    for el in rows(2, 3, em): fr.bolt(-L + 2., 0, el, 's', w0 + .27, ls - (.375 if fr.sg < 0 else 0), .75, src)          # (on the east side through the hanger's leg too)
                     kk = ('520', 1)
                     if kk not in done: done.add(kk); c_ = -L; fr.box(-L - 4.6, -L + 4.6, ls, ls + .375, em - 3.5 * IN, em + 3.5 * IN, src, tag + ':PL')
                 return True

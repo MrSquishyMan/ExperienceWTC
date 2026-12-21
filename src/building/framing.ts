@@ -37,6 +37,8 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
     /** v2.8.2: a plate standing up, `poly` its outline as [world x or z, El], thick across the world axis `up` (0 x, 2 z) between lo and hi */
     up?: 0 | 2 }[];
   studs?: Stud[];
+  /** v2.9.2: Book 5's studs beam by beam: the flange's El, the shank's diameter and the height (inches), the points (x, z) */
+  stud_rows?: { top: number; d: number; h: number; pts: [number, number][]; src: string }[];
   bolts?: Bolt[];
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[];
   angles?: { x: number; side: number; flat: [number, number]; down: [number, number]; top: number; leg: [number, number]; t: number; src: string }[] }
@@ -252,7 +254,9 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' |
     }
     // the headed studs / shear anchors welded to the steel (B4: SA-4 section Z-Z on the (+4) members' webs)
     for (const st of L.studs ?? []) stud(w, st, MAT, `str:${lv}:stud`);
-    notes.push(`${L.level} connections: ${nParts} plates / angle legs, ${nBolts} bolts, ${(L.studs ?? []).length} studs, ${(L.hangers ?? []).length} hangers; ${moved} ends' hardware moved off a brace's plate`);
+    let nStuds = (L.studs ?? []).length;
+    for (const r of L.stud_rows ?? []) for (const p of r.pts) { nStuds++; stud(w, { ax: 1, p, c0: r.top, c1: r.top + r.h * IN, d: r.d, head: r.d < 0.7 ? [1, 0.3125] : [1.25, 0.375], src: r.src }, MAT, `str:${lv}:stud`); }
+    notes.push(`${L.level} connections: ${nParts} plates / angle legs, ${nBolts} bolts, ${nStuds} studs, ${(L.hangers ?? []).length} hangers; ${moved} ends' hardware moved off a brace's plate`);
   }
   // ---------------------------------------------------------------- the channels outside the wall and their angles (6-AB2-25)
   if (L.channel && L.channel_runs) {

@@ -60,7 +60,41 @@ def connect(out, hang):
     r['notes'].append(f'{len(fl)} fills under a shallower beam on a shared seat or splice plate')
     return r['parts'] + fl, r['bolts'], r['notes']
 
-def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, hang=()):
+def studs(out, parts, notes):
+    """Book 5's studs (5-AB1's count; 5-AB3-2: one row on the centre line of a flange 9" wide or less, two at a quarter of a wider one; 5-AB3-3 placement A: evenly between the
+    connections, the end ones 3" past a connection's end); none where a plate, a column or a crossing beam stands.  Written a beam a row: src, El of the flange, the points"""
+    rows, n, skip = [], 0, 0
+    for i, m in enumerate(out):
+        k = (m.get('sched') or {}).get('studs') or 0
+        if not k: continue
+        ax = 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1; lat = m['a'][1 - ax]; T = m['top']; S_ = sh(m['shape']); W = S_['bf']; sg = 1 if m['b'][ax] > m['a'][ax] else -1; en = []
+        for e, s in (('a', sg), ('b', -sg)):
+            u = max([(m['ends'][e].get('tf') or 0) + 3 * IN, 6 * IN] + [max((p['lo'][2 * ax] - m[e][ax]) * s, (p['hi'][2 * ax] - m[e][ax]) * s) + 3 * IN for p in parts if p['g'] == f'm{i}{e}' and p['hi'][1] > T + 1e-4]); en.append(m[e][ax] + s * u)
+        t0, t1 = sorted(en); two = W > 9 * IN + 1e-6; kk = (k + 1) // 2 if two else k; note = ''
+        if m['sched']['type'] == 404:                       # 5-AB2-13: from 7'-9" off the centre of 702 / 707, over 10'-9"
+            c = min((CB[q]['x'] for q in ('702', '707')), key=lambda x: min(abs(m['a'][0] - x), abs(m['b'][0] - x))); d = 1 if (m['a'][0] + m['b'][0]) / 2 > c else -1; t0, t1 = sorted((c + d * 7.75, c + d * 18.5)); note = '; type 404 (5-AB2-13): the first 7\'-9" from the column\'s centre, over 10\'-9"'
+        near = [p for p in parts if p['hi'][1] > T + 1e-4 and p['lo'][1] < T + 3 * IN and p['hi'][2 * (1 - ax)] > lat - W and p['lo'][2 * (1 - ax)] < lat + W]
+        cross = [o for o in out if o is not m and T - 1e-4 < o['top'] and o['top'] - sh(o['shape'])['d'] < T + 3 * IN]
+        pts = []
+        for j in range(kk):
+            t = t0 + (t1 - t0) * (j / (kk - 1) if kk > 1 else .5)
+            for o_ in ((-W / 4, W / 4) if two and not (j == kk - 1 and k % 2) else (-W / 4,) if two else (0.,)):
+                p = [0, 0]; p[ax], p[1 - ax] = t, lat + o_; r = .7 * IN; bad = any(q['lo'][0] < p[0] + r and q['hi'][0] > p[0] - r and q['lo'][2] < p[1] + r and q['hi'][2] > p[1] - r for q in near)
+                bad = bad or any(abs(c['x'] - p[0]) < c['sx'] / 2 + r and abs(c['z'] - p[1]) < c['sz'] / 2 + r for c in CB.values())
+                for o in cross:
+                    if bad: break
+                    b_ = sh(o['shape'])['bf'] / 2 + r; x0, x1 = sorted((o['a'][0], o['b'][0])); z0, z1 = sorted((o['a'][1], o['b'][1]))
+                    if o['top'] < T + 1e-3: continue                # (level with this one: its flange stops at this one's)
+                    if x1 - x0 > z1 - z0: bad = x0 - r < p[0] < x1 + r and abs(p[1] - z0) < b_
+                    else: bad = z0 - r < p[1] < z1 + r and abs(p[0] - x0) < b_
+                if bad: skip += 1
+                else: pts.append([round(p[0], 4), round(p[1], 4)])
+        n += len(pts)
+        q = B5[m['no']].get('stud') or (.75, 3); rows.append(dict(top=T, d=q[0], h=q[1], pts=pts, src=f'{m["no"]} ({m["shape"]}): Book 5 5-AB1 studs {k} - {"5/8" if q[0] < .7 else "3/4"}" x {q[1]}" on the top flange; 5-AB3-2: {"two rows at a quarter of the flange" if two else "one row"}; 5-AB3-3 placement A (evenly between the connections){note}'))
+    if n: notes.append(f'Book 5 studs: {n} built on {len(rows)} beams, {skip} left out where a connection, column or beam stands')
+    return rows
+
+def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, hang=(), after=None):
     """place the members, give the boxes their plates, write the level"""
     members, n0 = P.place(plan.M, SH, B5); notes = n0 + (notes or []); parts = parts if parts is not None else []
     def part(lo, hi, g, src): parts.append(dict(lo=[round(min(a, b), 5) for a, b in zip(lo, hi)], hi=[round(max(a, b), 5) for a, b in zip(lo, hi)], g=g, src=src, tag=g.split('@')[0]))
@@ -106,13 +140,15 @@ def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, 
             if d.get('cutback') and o['ends'][e_]['to'] == 'free': o['ends'][e_].update(tf=d['cutback'], bf=d['cutback'], cope_top=0.0, cope_bot=0.0)
         out.append(o)
     if hook: hook(out, part, parts, notes)
-    bolts = []
+    bolts, rows_ = [], []
     if 'noconn' not in sys.argv:
         cp, bolts, cn = connect(out, list(hang)); parts += cp; notes += cn
+        if after: after(out, part, parts, bolts, notes)
+        rows_ = studs(out, parts, notes)
     nos = sorted({d['no'] for d in members if d['no']})
     notes.append(f'{level} ({sheet}): {len(members)} members, {len(nos)} numbers')
     J = dict(level=level, name=name, ref=REF, typ=plan.typ, shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items() if any(o['shape'] == k for o in out)},
-             source=source, members=out, posts=[], angles=[], conn_parts=parts, bolts=bolts, notes=notes)
+             source=source, members=out, posts=[], angles=[], conn_parts=parts, bolts=bolts, stud_rows=rows_, notes=notes)
     json.dump(J, open(os.path.join(os.environ.get('OUT') or os.path.join(ROOT, 'data', 'tower_a'), level.lower() + '_framing.json'), 'w', newline='\n'), indent=1)
     print(len(out), 'members;', len(nos), 'numbers;', len(parts), 'parts'); [print(' ', n) for n in notes]
     return J

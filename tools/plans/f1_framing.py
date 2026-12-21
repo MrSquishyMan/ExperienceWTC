@@ -172,6 +172,48 @@ def anchor(out, part, parts, notes):
                 o['ends'][e].update(bf=round(r, 4), cope_bot=round(max(q['top'], AN - 7 * IN + tf - .25 * IN if o[e][1] < ZC else 0) - (AN - 12 * IN) + .5 * IN, 4), what=f'its lower corner cut over {q["no"]} (20-AB-16 note 2: "Cope beam flanges where required"; the cut ASSUMED)')
     notes.append('the pipe anchor (20-AB-4): 2 15[40.0, 2 12[25.0')
 
+def shear_plates(out, part, parts, bolts, notes):
+    """SA-8's "1/4" PL" notes: 6-AB7-5 at 601, 6-AB7-6 at 701, 6-AB7-9 at 501 and 1001: a 1/4" plate over the west beams' top flanges between the "172'-10"" line and the
+    core's, bolted through fills to each flange, a 3/8" strip welded C.P. to the column, L 3 x 3 x 3/8 under its free edges.  It lies 3/4" up: over 515's and 202B's plates"""
+    T = TYP; P0, P1 = T + .75 * IN, T + 1. * IN; xW = E(170, 5); xf = CB['601']['x'] - CB['601']['sx'] / 2; n0 = len(bolts)
+    tfl = lambda no: sh(next(o for o in out if o['no'] == no)['shape'])['tf']
+    def bl(x, z, db, tf_, g, src): bolts.append(dict(ax=1, p=[round(x, 5), round(z, 5)], c0=round(P1, 5), c1=round(T - tf_, 5), d=db, flat='x', g=g, src=src))
+    def ell(x0, x1, z, s, g, src):                                   # the angle under the plate, its back s (+-1) toward the free edge
+        part((x0, P0 - .375 * IN, z), (x1, P0, z - s * 3 * IN), g, src + '; L 3 x 3 x 3/8 under the edge, welded 5/16'); part((x0, P0 - 3 * IN, z), (x1, P0 - .375 * IN, z - s * .375 * IN), g, src)
+    for cid, z5, det, wno, nw in (('601', S(126, 11), '6-AB7-5', 5387, 11), ('701', S(106, 11), '6-AB7-6', 5386, 7)):
+        c = CB[cid]; zN, zS = c['z'] - c['sz'] / 2, c['z'] + c['sz'] / 2; g = f'shear:{cid}'; src = f'SA-8 "1/4\" PL {det}" at {cid}: the shear plate 1/4" between the "172\'-10"" line, 5328 and the core\'s line'
+        x0, x1, z1 = XB + 1 * IN, xf - 1 * IN, z5 - 1.3 * IN; part((x0, P0, zN), (x1, P1, z1), g, src)
+        wb = sh('8WF58')['bf'] / 2; z515 = z5 - 13.2 * IN
+        part((x0, T, zN), (XB + wb, P0, z515), g, src + '; fill 3/4"'); part((XB + 4.05 * IN, T, z5 - sh('21WF62')['bf'] / 2), (xW - 4.2 * IN, P0, z1), g, src + '; fill 3/4"')
+        zz0, zz1 = zN + 7.75 * IN, zS - 7.75 * IN; part((xW - 3.5 * IN, T, zz0), (xf, T + .375 * IN, zz1), g, src + '; PL 3/8 on the core line\'s flange, C.P. to the column'); part((xW - 3.5 * IN, T + .375 * IN, zz0), (x1, P0, zz1), g, src + '; fill 3/8"')
+        for za, zb in ((zN + .1 * IN, zN + 7.6 * IN), (zS - 7.6 * IN, min(zS - .1 * IN, z1))): part((xW - 3.5 * IN, T + 5 / 16 * IN, za), (x1, P0, zb), g, src + '; fill 7/16" on 234A\'s angle')
+        ell(XB + wb + .2 * IN, xW - 4.3 * IN, zN + .5 * IN, -1, g, src)
+        for j in range(nw): bl(XB + 2.75 * IN, zN + (1.5 + 3 * j) * IN, .75, tfl(wno), g, src + f'; {nw} - 3/4" @ 3" to the "172\'-10"" line')
+        xa, xb = XB + 5.6 * IN, xW - 5.2 * IN
+        for j in range(7): bl(xa + (xb - xa) * j / 6, z5 - 2.75 * IN, .75, tfl(5328), g, src + '; 8 - 3/4" to 5328 (the first one 515\'s own bolt)')
+        for j in range(8): bl(xW - 2 * IN, zz0 + 1.2 * IN + (zz1 - zz0 - 2.4 * IN) * j / 7, .75, tfl(1838), g, src + '; 8 - 3/4" to the core\'s line')
+        if cid == '601':
+            part((xW - 3.5 * IN, T, zS + .3 * IN), (x1, P0, z1), g, src + '; fill 3/4"')
+            for j in range(2): bl(xW - 2 * IN, zS + (1.6 + 2.9 * j) * IN, .75, tfl(1838), g, src + '; 2 - 3/4" south of the column')
+    for b in bolts[:n0]:                                           # 515's own top bolts under the plate's edge pass through it
+        if b['ax'] == 1 and abs(b['c0'] - P0) < 1e-3 and any(XB + 1.6 * IN < b['p'][0] < xf - 1.6 * IN and CB[c]['z'] - CB[c]['sz'] / 2 < b['p'][1] < z5 - 1.9 * IN for c, z5 in (('601', S(126, 11)), ('701', S(106, 11)))): b['c0'] = round(P1, 5)
+    for cid, zr, q, nn, nl in (('501', -40.0, -1, 5309, 5390), ('1001', 40.0, 1, 5308, 5960)):          # q: the outer side
+        c = CB[cid]; zo, zi = c['z'] + q * c['sz'] / 2, c['z'] - q * c['sz'] / 2; g = f'shear:{cid}'; src = f'SA-8 "1/4\" PL 6-AB7-9" at {cid}: the shear plate 1/4" between {nn}, {nl}, the {"500" if q < 0 else "1000"} row and the core\'s line'
+        x1 = xf - 1 * IN; zk = zr + q * 4.7 * IN
+        P_ = [[-70.0, zo], [x1, zo], [x1, zi], [XB, zi], [-70.0, zk]]; P_ = [[round(a, 5), round(b, 5)] for a, b in P_]
+        for quad in (P_[:2] + [[P_[1][0], P_[4][1]], P_[4]], [P_[4], [P_[1][0], P_[4][1]], P_[2], P_[3]]):
+            xs, zs = [v[0] for v in quad], [v[1] for v in quad]; parts.append(dict(lo=[min(xs), round(P0, 5), min(zs)], hi=[max(xs), round(P1, 5), max(zs)], g=g, src=src, tag=g.split(':')[0], poly=quad))
+        w5, w6, w3 = sh('21WF62')['bf'] / 2, sh('24WF68')['bf'] / 2, sh('8WF58')['bf'] / 2; far = zr + q * (w6 + .2 * IN); nr = zr - q * (w6 + .2 * IN)
+        part((-70.0, T, zo), (-70 + w5, P0, far), g, src + '; fill 3/4"'); part((-69.95, T, zr - w6), (xW - 3.6 * IN, P0, zr + w6), g, src + '; fill 3/4"'); part((XB + .6 * IN, T, nr), (XB + w3, P0, zi), g, src + '; fill 3/4"')
+        part((xf - 3 * IN, T + .375 * IN, zo - q * 14.7 * IN), (xf, P0, zi), g, src + '; PL 3/8, 3" wide, welded C.P. to the column, under the plate\'s edge')
+        ell(-70 + w5 + .2 * IN, xW - 4.3 * IN, zo - q * .5 * IN, q, g, src); ell(-70 + w5 + .2 * IN, xW - 4.3 * IN, zo - q * 14.5 * IN, q, g, src); ell(XB + w3 + .2 * IN, xW - 4.3 * IN, zi + q * .5 * IN, -q, g, src)
+        for j in range(9): bl(-70 + 2.75 * IN, zo - q * (1.5 + 2.9 * j) * IN, 1., tfl(nn), g, src + f'; 9 - 1" to {nn}')
+        for j in range(10):
+            xj = -69.6 + 2.25 * j / 9; xj = xj if abs(xj - XB) > 2.4 * IN else XB + (2.4 if xj > XB else -2.4) * IN          # (clear of the web coming in on the "172'-10"" line)
+            for s in (-1, 1): bl(xj, zr + s * 2.75 * IN, 1., tfl(5324), g, src + '; 20 - 1" to 5324')
+        for j in range(5): bl(XB + 2.75 * IN, nr - q * (1.6 + 2.75 * j) * IN, 1., tfl(nl), g, src + f'; 5 - 1" to {nl}')
+    notes.append(f'the four 1/4" shear plates of the west side (6-AB7-5, 6, 9), {len(bolts) - n0} bolts')
+
 def details(out):
     """ends the details cut: 434's foot off to 659's level over 368A's plates"""
     for o in out:
@@ -190,10 +232,12 @@ def clear_lines(out, part, parts, notes):
             for l in ln:
                 f = abs(l['a'][0]) - sh(l['shape'])['bf'] / 2 - .5 * IN; z0, z1 = sorted((l['a'][1], l['b'][1]))
                 if x * l['a'][0] > 0 and abs(x) > f and z0 - .3 < z < z1 + .3:
-                    o[e][0] = round(f * (1 if x > 0 else -1), 4); o['ends'][e]['held'] = f'1/2" off {l["no"]}\'s flange (ASSUMED clearance)'; n += 1; break
+                    o[e][0] = round(f * (1 if x > 0 else -1), 4); dl = abs(x - o[e][0]); o['ends'][e]['held'] = f'1/2" off {l["no"]}\'s flange (ASSUMED clearance)'; n += 1
+                    if o['ends'][e].get('cut'): o['ends'][e]['cut']['len'] = round(o['ends'][e]['cut']['len'] - dl, 4)
+                    break
     anchor(out, part, parts, notes); details(out)
     notes.append(f'{n} ends beside the corner columns stopped 1/2" off the west / east lines\' flanges')
 
 if __name__ == '__main__':
-    finish(pl, 'F1', 'Floor 1 framing (El 310, the concourse), SA-8 rev 4', 'SA-8 rev 4', 'tools/plans/f1_framing.py (SA-8 rev 4; Book 5 5-AB1; Book 6; Book 19 19-A-905 / 906 / 907; Book 20 20-AB-4)', hook=clear_lines,
+    finish(pl, 'F1', 'Floor 1 framing (El 310, the concourse), SA-8 rev 4', 'SA-8 rev 4', 'tools/plans/f1_framing.py (SA-8 rev 4; Book 5 5-AB1; Book 6; Book 19 19-A-905 / 906 / 907; Book 20 20-AB-4)', hook=clear_lines, after=shear_plates,
            notes=['no web opening is scheduled or drawn on Floor 1 (Book 5 types 100, 200 - 207, 404, 600)'])

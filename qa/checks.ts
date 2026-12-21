@@ -115,9 +115,7 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? {} : {
     pairsNear(bbs, TOL, (i, j) => { if (find(i) !== find(j) && contact(all[i], all[j])) uni(i, j); });
     const yBase = yOf(243), grounded = new Set<number>();
     all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel')) grounded.add(find(i)); });
-    // v2.9.1 ONLY: Floor 1's and the intermediate level's beams that stand on their columns' seats wait for the seats (v2.9.2 takes this line out)
-    const waiting = /^str:f1i?:(beam|plate|hanger|diag788)/;
-    const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)) && !waiting.test(s.tag));
+    const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)));
     if ((globalThis as { OVL?: boolean }).OVL) for (const s of loose.slice(0, 80)) console.log('  floating', s.tag, s.c.map(v => v.toFixed(2)).join(','), s.src.slice(0, 140));
     check('site: no floating steel (every piece reaches the ground through pieces it touches)', loose.length === 0, loose.length ? `${loose.length} pieces, e.g. ${loose[0].tag}` : '');
   }

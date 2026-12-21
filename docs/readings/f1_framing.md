@@ -71,3 +71,17 @@ x = 103.583 − E-string, z = 103.583 − S-string.  SA-8 typical (-10 1/2"), SA
 - The 500, 600, 700, 800 and 900 lines' ends beside the corner columns stop 1/2" off the 24Is' flanges ("170'-5"", "36'-9"" put those 1 1/2" inside the columns' faces, tops level).
 - The pipe anchor (20-AB-4) at (-2"): the 15[40s cut to 7" deep over the inner line (Det. A); the 12[25s stand 3 1/2" lower than 720's and 630's tops, so their lower corners are cut over them (20-AB-16 note 2; the cut ASSUMED).
 - The hung south edge of the intermediate level: L 3 1/2 x 3 1/2 x 3/8 from the 4941s and 4949 up to Floor 2's 18WF60 line, which SA-10 draws right over them (El 332 - 6 1/2" - 18 1/4" = 329.94); Floor 2 itself is not built.
+
+## The connections (v2.9.2)
+
+`tools/plans/conn_f1.py` over `conn_b1.py`, `conn_b2.py` and `connections.py`; the details as read: `f1_details.md`.  Every scheduled end is built; what the sheets do not give:
+
+- **Reactions without a detail** (53.0K, 44.2K, 48.0K, 48.1K, 55K): the 1966 Manual's friction values: 4 or 5 rows of 3/4", 4 rows of 7/8".
+- **No sheet in Book 6** for 765 (the corner columns) and 769: as 770A.  111W's bolts (its schedule's copy is illegible): 4 - 3/4".  The top clips beside a web (101C, 102C, 767, 770): L4 x 3 1/2 x 5/16 x 0'-5 1/2" (6-AB1-1's least).
+- **1/2" and 1/4" clearances** at butts (234, 364) and off a flange; 220's and 205's PL P moved in at the corner columns, clear of the 24Is; 434's foot cut to 659's level over 368A's plates; 453A's beams 1/2" off 247C / F's side plates.
+- 20-AB-4 Det. A's seat angle: its leg down the column left off (335A's plate stands there).  268A: 4940's angle on the column's side left off (1 3/4" of room).
+- 515 at the two 5959s: a piece of 12I50 under the shallower 8WF58, its flange as wide as the plate.
+- 406's top plate: a 1/4" strip (the sheet gives the joint to a shear plate SA-8 does not call for here).
+- **The four 1/4" shear plates** of the west side (6-AB7-5 at 601, 6-AB7-6 at 701, 6-AB7-9 at 501 and 1001) lie 3/4" up on fills, over 515's and 202B's own plates; the bolts' rows evenly over the counts given.
+- **Studs:** Book 5's counts, 5-AB3-2's rows, 5-AB3-3's placement A; none under a plate, a column or a beam that crosses.
+- Not built: the holes' slots; shims without a size; the erection lugs' sizes (as on every level).
