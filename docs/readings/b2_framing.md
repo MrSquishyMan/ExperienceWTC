@@ -95,3 +95,9 @@ Every scheduled end has its Book 6 detail: `tools/plans/connections.py` (the det
 Two girders of one number stand on one line (5669, 5375, 5654): `connections.py` took the first, so the bolts of the ends on the second were judged "past the girder's end" and left out (found on B1, v2.8.5).
 The end's own girder now, on every level.  **26 ends of 54.1K** (5934, 5659, 5713, 5664, 5662, 5651, 5645, 5646) got their 7/8" bolts: 84 at 13 places, most of them through the legs of two ends back to back.
 Nothing else of B2 moved.  Every set drawn and looked at from both sides; `bolt_check.ts` has nothing to say of the 84.
+
+## B1's finer rules on this level (v2.8.8)
+
+- The 1966 Manual's least edge distances: 372 bolts moved, none lost; `bolt_check.ts` tells 2 near an edge (332 before), the top clip 217A.  39 fills; 445A as drawn (`b1_framing.md`).
+- **Steel and concrete in one face (58 pairs in the open, now none), `tools/plans/casing_ends.py`:** 4887, 4892, 2669 and 2674 at the core's corners run on under the line that passes, as B1's four; the ends of the box beams 2627 and 2682, of 4889, 2672 and 2634
+  and the pit's casing 4879 2" over the steel; the two casings of the box beams 1/4" wider past their plates; two slivers 1/100" wide in the pits' floor at 505 / 605 taken out.

@@ -290,3 +290,14 @@ Four of the 60 (5852 / 5838, 2" apart) stand 0.53" from a leg's edge, as 107 old
 - **283J was right as it stood** (its listed leg is welded to the column).  5931's one leg reaches past 5930's end: no bolt there.
 - Made without the Revit sheet the generator reads first (it needs poppler's `pdftocairo`, not on the desktop): the connection step alone was run on the committed members; the old rule gave the committed parts and
   bolts back exactly, then the new rule wrote these.
+
+## The beams beside a column, read again, and B1's finer rules (v2.8.8)
+
+- **350A / B** (6-AB1-157.1 / .2 / .3): Q / R are L 7 x 4 x 1/2 x 0'-9" with the heel at the column's edge: the 7" leg across the end of the column's side plate, welded 3/8", the 4" leg on the web away from the column, 3 - 3/4" @ 3".  They had been built as a T
+  in front of the column's face.
+- **513A, 524A, 525A, 528A** (6-AB2-160, 169, 170, 173): the plate lies on the outer face of the column's flange, welded 5/16", and a second plate 1/2" stands across its end on the beam's web, bolted in **two** lines 2 1/4" each side of the first: 4, 6, 6
+  and 6 bolts (one line was built).  The end plate's width, 7 1/2", is scaled.  524A and 525A draw no splice between the two beams at a column: the one between 5911 and 5912 is taken out.
+- **508** (6-AB2-156): PL 3/4 as wide as the beam, the bolts on the beam's own gauge (they stood 1/2" further out, on the edge of 5355's and 5359's 4" flanges).
+- 41 other bolts moved off their edges, none lost; 64 are told near one (107 before): 260C's 24 (the 4" flange's own gauge), 26.5K's 16 on narrow laps, 508's.
+- 33 pairs of steel and concrete faces in the open, now none: 5914's ends 2" covered, the casings over the posts' 12" caps 1/4" wider a side along their run.
+- `python tools/plans/b5_joints.py` makes this level's connections again on the committed members, without the Revit sheet.

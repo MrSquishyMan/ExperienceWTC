@@ -28,6 +28,19 @@ def color_of(tag, pal):
         r_, g_, b_ = colorsys.hsv_to_rgb(h, 0.5, 0.92); pal[key] = (int(b_ * 255), int(g_ * 255), int(r_ * 255))
     return pal[key]
 
+def crop(P, lo, hi):
+    """the face P inside the box lo..hi, cut on the box's planes (v2.8.8: its corners were moved onto the box, which turned a long skewed web out of its plane)"""
+    if (P >= lo).all() and (P <= hi).all(): return P
+    for k in range(3):
+        for s, v in ((1, lo[k]), (-1, hi[k])):
+            q = []
+            for i in range(len(P)):
+                a, b = P[i], P[(i + 1) % len(P)]; da, db = s * (a[k] - v), s * (b[k] - v)
+                if da >= 0: q.append(a)
+                if (da < 0) != (db < 0): q.append(a + (b - a) * (da / (da - db)))
+            P = np.array(q)
+            if len(P) < 3: return P
+    return P
 def render(items, c, R, el, az, pal, labels=True):
     f, r, u = basis(el, az)
     dist = R * 5.0
@@ -43,7 +56,8 @@ def render(items, c, R, el, az, pal, labels=True):
             P = np.array(poly, float)
             if len(P) < 3: continue
             if (P.max(0) < lo).any() or (P.min(0) > hi).any(): continue
-            P = np.clip(P, lo, hi)
+            P = crop(P, lo, hi)
+            if len(P) < 3: continue
             n = np.cross(P[1:-1] - P[0], P[2:] - P[0]).sum(0); nl = np.linalg.norm(n)          # (over the whole outline: a cut face may begin with a doubled point)
             if nl < 1e-12: continue
             n /= nl

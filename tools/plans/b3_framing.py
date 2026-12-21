@@ -216,9 +216,14 @@ for row, zo, zi, nos_o, nos_i in [('50', ZN_O, ZN_I, [2739, 2740, 2741, 2554, 27
                                   ('100', ZS_O, ZS_I, [2745, 2746, 2747, 2968, 2748, 2749, 2750], [2664, 2665, 2666, None, 2667, 2668, 2709])]:
     ids = [f'50{k}' if row == '50' else f'100{k}' for k in CORE_ROW]
     for k in range(7):
-        a = ('b', ids[k]) if k else ('xo', ids[k])
-        b = ('b', ids[k + 1]) if k < 6 else ('xo', ids[k + 1])
-        m(nos_o[k], a, b, zo, f'the core\'s outer {"north" if row == "50" else "south"} line ("{"146\'-10" if row == "50" else "60\'-4"}"")', tag=f'O{ids[k]}')
+        # v2.8.8 (the user: the splices "were actually merged when they should match the beams above them"): the 12WF79s run on past 502 / 503 / 506 / 507 (1002 / 1003 /
+        # 1006 / 1007) on their 329A seats and are spliced to the 12WF65s 3'-0" beyond, in the 12WF65's bay (445A): SA-5's breaks, "3'-0" Typ." at 1007 (measured on
+        # 7 of the 8, +-1/2"); as B2 and B1 above.  They had met at the columns' centres
+        spl_ = {1: ids[1], 2: ids[2], 5: ids[5], 6: ids[6]}          # the joint k: between nos_o[k - 1] and nos_o[k]
+        at_ = lambda q: X(CB[spl_[q]]['x'] + (3.0 if q in (1, 5) else -3.0))
+        a = at_(k) if k in spl_ else ('b', ids[k]) if k else ('xo', ids[k])
+        b = at_(k + 1) if k + 1 in spl_ else ('b', ids[k + 1]) if k < 6 else ('xo', ids[k + 1])
+        m(nos_o[k], a, b, zo, f'the core\'s outer {"north" if row == "50" else "south"} line ("{"146\'-10" if row == "50" else "60\'-4"}"")', tag=f'O{ids[k]}', ax=0)
         # v2.5.6: beside the gap at 504 (1004) the inner beam is Book 5's 220A there: the 16B31 passing the box column's face (its 5 1/2"
         # flange's edge on the face), its end at the column's centre line (6-AB1-27, as at 603 / 903), not on the face.  At 505 (1005) the
         # 220A beam is 6 1/2" wide (12WF27, 16 x 6 1/2 BU): beside the column its flange would cut 1/2" into it, so it stays on the face
@@ -657,6 +662,7 @@ for o in out_m:
         q['sched'] = dict(type=100, fy=36, shape=q['shape'], left=k_, right=k_, remark='Book 20 20-AB-16 Det. A / B (standard connection, ASSUMED its kips)', page='', studs=None)
     cm.append(q)
 conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span))
+_fl = connections.fills(out_m, conns['parts'], conns['bolts'], sh, axis_); conns['parts'] += _fl; conns['notes'].append(f'{len(_fl)} fills between a plate and the shallower of two beams (v2.8.8)')
 built = {}
 for p_ in conns['parts']: built.setdefault(p_['g'], 0); built[p_['g']] += 1
 todo = {}

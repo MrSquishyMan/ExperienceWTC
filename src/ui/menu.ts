@@ -208,7 +208,7 @@ export class Menu {
   private controls(body: HTMLElement) {
     const S = settings, ch = (f: (s: Settings) => void) => { f(S); changed(); this.options('controls'); };
     this.row(body, 'Frame rate limit', this.seg([[30, '30'], [60, '60'], [120, '120'], [0, 'Display']], S.fpsCap, v => ch(s => { s.fpsCap = v; })),
-      'frames a second at most. A still view draws nothing at all: the GPU rests until something moves or changes');
+      'frames a second at most. A still view is drawn only four times a second: the GPU rests until something moves or changes');
     this.row(body, 'Display', this.seg([[false, 'Windowed'], [true, 'Fullscreen']], S.fullscreen, v => {
       if (v && !document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => undefined);
       if (!v && document.fullscreenElement) void document.exitFullscreen?.();

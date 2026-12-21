@@ -234,3 +234,14 @@ As B2 (`b2_framing.md` §v2.8.7): **18 ends of 54.1K and 6 of 47.1K** (5696 / 57
 - **349A was right as it stood:** the listed legs are the ones welded to the column's lips; so are 334A / B's and 348A / B's.  2703's one leg over 2722 reaches past that girder's end: no bolt there.
 - Left as reviewed, told by `bolt_check.ts` of the older bolts: 5580's 47.1K on the skewed 2729 stands 1/4" off its web (16 bolts); the seats 208A / 222A / 222B / 287B / 287C are 3/16" - 7/16" under the
   shallower beam without a fill (B1 has fills there, v2.8.5); 341 bolts nearer an edge than the 1966 Manual's least (B1's rule, `FINE`, is on for B1 only).
+
+## The outer lines' splices, and B1's finer rules on this level (v2.8.8)
+
+- **The splices 445A on "146'-10"" and "60'-4"" stand 3'-0" from the columns, in the 12WF65's bay** (the user: they "were actually merged when they should match the beams above them").  SA-5 breaks the line there: measured at 502, 503, 506, 507, 1003, 1006,
+  1007, each 3'-0" within 1/2", and written "3'-0" Typ." at 1007.  2739 ends at -42.667 (it was -45.667, 502's centre), 2740 runs from there to -27.667, and so on round: B2's and B1's own points.
+  2740, 2743, 2746 and 2749 are 15'-0" long (21'-0" before).
+- **329A** (6-AB1-136): the beam *passes* the column (it is drawn running on both ways).  Its own bolts K, 4 - 3/4" @ 3" in **each** flange on the gauge line away from the column, and PL S 3 x 5/16 on R (7" long, as 220A's: ASSUMED), are built now;
+  before, the splice's bolts had stood for them.  So v2.5.6's "every 445A butt is beside a column where the other beam sits on 329A" is withdrawn.
+- **Skewed webs:** 5580 on 2729 / 2733 and 5705 on 2734 / 2738: the outstanding legs lie on the girder's web (up to 1/4" off it before); 334A / B's angles on 2729, 2733, 2734, 2738 and 307A's on 2655 along their beam's.
+- The 1966 Manual's least edges: 351 bolts moved, none lost; 21 told near an edge (341 before): 370A .66", 283F, 283I, as their details give them.  21 fills (208A, 222A, 222B, 287B, 287C and the splices).
+- 82 pairs of steel and concrete faces in the open, now none: beams' ends in their casing's end (2739 / 2744 / 2745 / 2750 at the corners, 2690, 2601, 2694, 2698, 2645, 2695, 2721, 2722), and the casings of 5673 / 5349 / 5677 1/4" wider past their seats.

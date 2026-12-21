@@ -65,6 +65,12 @@ async def menu_checks(check):
         check('menu: Esc on the pause menu goes back into the walk', r['state'] == 'play' and r['mode'] == 'off', f'{r["state"]}/{r["mode"]}')
         await P.js('() => __WTC.view([-85, -54.6, 88], -0.76, -0.05)')
         await asyncio.sleep(3); print('      ', await P.shot('walk_b6'))
+        # v2.8.8 (the user: the view froze when they stood still and stayed frozen while they walked, until a click): still, then W with no click
+        await pg.bring_to_front(); d0 = await P.js('() => __WTC.drawn'); await asyncio.sleep(2)
+        d1 = await P.js('() => __WTC.drawn'); await pg.keyboard.down('w'); await asyncio.sleep(2); d2 = await P.js('() => __WTC.drawn'); await pg.keyboard.up('w')
+        await asyncio.sleep(1); d3 = await P.js('() => __WTC.drawn'); await asyncio.sleep(2); d4 = await P.js('() => __WTC.drawn')
+        still, moving, after = (d1 - d0) / 2, (d2 - d1) / 2, (d4 - d3) / 2
+        check('walk: the view stays live standing still, and follows a step with no click', still >= 1 and moving > 2 * max(still, after) and after >= 1, f'frames a second: still {still:.1f}, walking {moving:.1f}, still again {after:.1f}')
         errs = [l for l in P.logs if ('error' in l.lower() or 'pageerror' in l) and 'favicon' not in l.lower()]
         check('walk: frames drawn without errors; no page errors', not errs, '; '.join(errs)[:300])
 

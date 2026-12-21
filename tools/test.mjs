@@ -1,13 +1,23 @@
-// Offline checks: type check, then qa/checks.ts bundled and run in Node.
+// Offline checks: type check, then qa/checks.ts bundled and run in Node; its sections side by side, one process each (v2.8.8: 4 minutes one after another).
 import * as esbuild from 'esbuild';
-import { execSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-execSync('npx tsc -p tsconfig.json', { cwd: root, stdio: 'inherit' });
-console.log('ok    type check (strict)');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), t0 = Date.now();
+const SECTIONS = ['overlap:0/3', 'overlap:1/3', 'overlap:2/3', 'float', 'walk', 'faces', 'zfight', 'data'], NAMES = 12;   // (every check once: a section that says nothing is a failure)
+const run = (cmd, args, env = {}) => new Promise(res => execFile(cmd, args, { cwd: root, env: { ...process.env, ...env }, maxBuffer: 1 << 28 }, (e, out, err) => res({ code: e ? e.code ?? 1 : 0, out, err, s: (Date.now() - t0) / 1000 })));
 const out = path.join(root, 'qa', 'out', 'checks.mjs'); fs.mkdirSync(path.dirname(out), { recursive: true });
-await esbuild.build({ entryPoints: [path.join(root, 'qa/checks.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning' });
-if (process.env.OVL) globalThis.OVL = true;
-await import(pathToFileURL(out).href);
+await esbuild.build({ entryPoints: [path.join(root, 'qa/checks.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning', ...(process.env.OVL ? { banner: { js: 'globalThis.OVL = true;' } } : {}) });
+const [ty, ...rs] = await Promise.all([run(process.execPath, [path.join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.json']), ...SECTIONS.map(s => run(process.execPath, [out], { SEC: s }))]);
+console.log(`${ty.code ? 'FAIL' : 'ok  '}  type check (strict)${ty.code ? '\n' + ty.out : ''}`);
+let bad = ty.code ? 1 : 0, n = 0;
+rs.forEach((r, i) => {
+  const lines = r.out.split('\n').filter(l => l && !/^all \d+ offline|^\d+ FAILED/.test(l)), told = lines.filter(l => /^(ok|FAIL) /.test(l));
+  n += told.length; bad += told.filter(l => l.startsWith('FAIL')).length;
+  if (lines.length) console.log(lines.join('\n'));
+  if (!told.length || (r.code && !told.some(l => l.startsWith('FAIL')))) { bad++; console.log(`FAIL  section ${SECTIONS[i]} did not finish (exit ${r.code}): ${r.err.slice(-400)}`); }
+});
+if (n !== NAMES) { bad++; console.log(`FAIL  ${n} checks told their result, ${NAMES} expected`); }
+console.log(bad ? `\n${bad} FAILED` : `\nall ${n} offline checks ok`, `(sections: ${rs.map((r, i) => `${SECTIONS[i]} ${r.s.toFixed(0)} s`).join(', ')})`);
+process.exitCode = bad ? 1 : 0;

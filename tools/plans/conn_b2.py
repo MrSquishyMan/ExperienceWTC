@@ -136,7 +136,7 @@ def make(extra):
                     key = (min(i, j), round(m[end][fr.ax], 2))
                     if key in spl_done: return True
                     spl_done.add(key); h = f'{m["no"]} / {o["no"]}: '
-                    if det == '445A': n.splice(fr, m, end, o, oe, dict(n.SPLICE['445A'], g8=5.25), 1, h + n.SPLICE['445A']['src'], tag)
+                    if det == '445A': n.splice(fr, m, end, o, oe, dict(n.SPLICE['445A'], g8=5.0), 1, h + n.SPLICE['445A']['src'], tag)
                     elif det == '435A': n.splice(fr, m, end, o, oe, dict(t=3 / 8, n=3, p=3, d=.75, both=True, L=6., H=9., ab=1.75), 1, h + '6-AB2-90 / 90.1 detail 435A: PL P 6 x 3/8 x 0\'-9" each side of the web, K 3 - 3/4" A325 @ 3" each side of the joint, 1 3/4" off it', tag)
                     else:
                         src = h + '6-AB2-81 detail 401B: PL P 1/2 each side of the web, K 6 - 7/8" in 2 rows @ 3" each side; PL Q 1/2 on both flanges (shimmed), L 6 - 7/8" @ 3" each side, 5" across the joint'

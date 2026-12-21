@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.8.7 (2026-12-21; conversation v2.8, on the user's computer: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; then (v2.8.7) the missing bolts of B2, B3 and B5 and the FE 50 pit's access opening; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; the next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
+**Last version:** v2.8.8 (2026-12-21; conversation v2.8, on the user's computer: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; then (v2.8.7) the missing bolts of B2, B3 and B5 and the FE 50 pit's access opening; then (v2.8.8, "Yes, fix them") B1's finer rules on those levels, B3's outer-line splices 3'-0" past the columns, and the browser view that froze; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; the next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -40,7 +40,7 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
     and takes its pictures with `__WTC.snapshot()`: the view rendered into a target and passed through three's own output transform (AgX, sRGB).
     The real canvas is checked through the WebGL2 path (`?gl`), which presents normally.
   - real speed can only be measured on the user's computer: the HUD shows fps, the frame's CPU and GPU time, the load times and memory.
-  - v2.7.3: 15 checks (offline 10, the viewer, the menus) and 14 site views; 4 – 5 minutes on the user's card.  The light engine's checks are at the tag `v2.7.2`.
+  - v2.8.8: the offline checks run side by side (`tools/test.mjs`: 8 sections, 2 minutes instead of 4 1/2); the menus' run also stands still and walks again (the frozen view).  v2.7.3: 15 checks (offline 10, the viewer, the menus) and 14 site views; 4 – 5 minutes on the user's card.  The light engine's checks are at the tag `v2.7.2`.
 - **Running on the user's own computer (v2.7 on, for the rendering work):** Ryzen 9 7900X (12 cores), 96 GB DDR5-6000, RTX 5080 (16 GB), Windows (2026-12-19).  A local session there has the real graphics
   card, so the lit view, the benchmark (B) and the pictures can be taken by Claude.  **This card is far above most: a fps that is fine here says little about weaker machines; judge by milliseconds and by memory too.**
   - First time: Git, Node 22+, Python 3.12+ and Chrome; then `npm ci`, `python -m pip install playwright numpy scipy opencv-python pillow`, `npm run build`.  It is `python` there, not `python3` (so `python qa/run.py`, not `npm run qa`).
@@ -88,7 +88,7 @@ src/engine/            player.ts (walk / god, collisions, use), input.ts (keys, 
 src/ui/                menu.ts (main / pause menus, options: layers, audio, controls), settings.ts (saved settings, the layer rules), diag.ts, sound.ts (plays them), synth.ts (the sounds, made in code; shared with the Unreal export, v2.7.9)
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
-tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal), unreal/sounds.ts (v2.7.9: the menus' two sounds -> WAV)
+tools/                 build.mjs, test.mjs (v2.8.8: the offline checks, 8 sections side by side), bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal), unreal/sounds.ts (v2.7.9: the menus' two sounds -> WAV)
 unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / plain / audio / ways / walk / menu / bench / package / standalone / open / play), WTC1/
                        (the project: .uproject, Config/ (v2.7.8: DefaultGameUserSettings.ini, DefaultScalability.ini), Source/ (the game code:
                        WTCCharacter the walking body v2.7.6, WTCPlayerController and WTCMenu the menus v2.7.7, WTCSettings the Options v2.7.8, WTCSite and WTCAudio the layers, the plain view and the sounds v2.7.9, WTCWays and WTCDoor the ladders, steep stairs and doors v2.7.10, WTCBench the packaged game's own benchmark v2.7.11, WTCCover the trench covers v2.7.13)), scripts/ (build_site.py, build_plain.py, build_audio.py, build_ways.py, bench.py, walk.py, menu.py, look.py, meter.ps1, sheet.py, startup/init_unreal.py); import/, build/ (v2.7.11: the packaged game and its runs) and the project's generated folders not committed
@@ -202,7 +202,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
    - **v2.8, B1's structure: done** (v2.8.1 – v2.8.6, 2026-12-21; `CHANGES.md` v2.8, the rounds in `docs/history/handoff_v2.8.md`): 321 members, 2,630 connection parts and 4,706 bolts, the concrete, the pump platform,
      the rails; every joint and casing looked at alone.  Generators `tools/plans/b1_framing.py`, `conn_b1.py`, `b1_concrete.py`, `src/building/pump_platform.ts`; readings `docs/readings/b1_sources.md`, `b1_framing.md`,
-     `b1_concrete.md`.  **Next: the user's review of B1; then, on their word, the concourse / Floor 1 (El 310)**, in the same six rounds (PROCESS §3).  B2's, B3's and B5's missing bolts: done, v2.8.7.
+     `b1_concrete.md`.  **Next: the user's review of B1; then, on their word, the concourse / Floor 1 (El 310)**, in the same six rounds (PROCESS §3).  B2's, B3's and B5's missing bolts: done, v2.8.7; their older bolts, fills, skewed legs and shared faces by B1's rules, and B3's splices: done, v2.8.8.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
 2. **v2.4 — B6 and B5 checked again: done** (v2.4.1 – v2.4.8; `CHANGES.md` v2.4; its queue and the user's answers word for word in
@@ -271,10 +271,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   bare slab of the pump room, whose filler is not built.  `docs/readings/b1_framing.md`.
 - **B1's joints (v2.8.5, for the user's review), assumed:** twelve fills under a shallower beam on a shared seat or splice plate (Book 6 shows shims without a size); 331A's three bolts side by side at 703.
   `docs/readings/b1_framing.md`.
-- **B2, B3, B5: older bolts, for a round of its own if the user wants it (v2.8.7, found, not touched):** the missing bolts are in (every level's end takes its own girder now); `bolt_check.ts` still tells, of the bolts
-  placed before v2.8: 332 / 341 / 107 (B2 / B3 / B5) nearer an edge than the 1966 Manual's least, B3's 5580 on the skewed 2729 1/4" off its web (16), B3's seats 208A / 222A / 222B / 287B / 287C 3/16" - 7/16" under the shallower
-  beam without a fill.  The cures are B1's (`FINE` in `connections.py`, the fills in `b1_framing.py`), on for B1 only, the levels below being as reviewed.  B2 also has about 20 small places where steel and concrete share a
-  face in the open (`VIS=18 zfight_scan.ts`; the largest at 505 / 605 in the pits' floor).
+- **B3's 445A splices (v2.8.8): where the user's words and SA-5 part.**  The user: the middle beam's connections "should match the beams above them", "slightly wider than the span between the columns".  SA-5's breaks stand 3'-0"
+  from the columns **in the 12WF65's own bay** (measured on 7 of the 8; "3'-0" Typ." at 1007), as B2's and B1's do: the middle beam is 6'-0" shorter than the columns' spacing, not longer.  Built as the sheet and the floors above; told to the user.
+- **Bolts left as their details give them (v2.8.8):** B5's 260C (24, 4" flange's own gage), 26.5K on 5914 / 5896 / 5860 / 5878 (16), 508 (4" flanges of 5355 / 5359, .91"); B3's 370A (.66"), 283F, 283I; B1's 254B / C and the few of
+  v2.8.5.  445A / 435A / 436A web plates: the thinner web 1/8" off its plate on one side.
 - **The iron stair by 1109 is not built** (the user, v2.8.2: "the little stair down to the pump room on b1/b2 was removed. ignore that opening"): not the stair of A-A-14 / A-A-16, nor its well "183'-2"" to
   "176'-2"" in B1's slab, nor the curbs round it; the slab runs through.
 - **B1 steel (v2.8, told to the user, not answered):** the 5332s by 201 - 212 on SA-7's 6'-3" (SCA-10: 6'-1"); 5633 (359, 301) has no row in Book 5: as 5634; 3163 as Book 5's 12WF58 (SA-7: 12WF53);
@@ -294,7 +294,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 4. **The light, toward "instant"** (the user, v2.2.11: no baking): v2.7.2 settled the traced light (settle measured, batches by GPU time); v2.7.3 took it out of the
    browser build.  v2.7.4: in Unreal the light is real time (Lumen, no baking), the sun moving every frame at 187 fps (§7 item 0); v2.7.5: Unreal is the engine; v2.7.11: in the packaged game the sun turning every frame at 277 fps (Epic).
-5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.8.7.
+5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 16 checks all ok on v2.8.8.
 
 ---
 
@@ -303,6 +303,18 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.8 in `handoff_v2.5.md` … `handoff_v2.8.md` there (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.8.8 (2026-12-21): B1's finer rules on B2, B3 and B5; B3's splices past the columns; the view that froze (the user: "Yes, fix them", and two notes on the way).**
+  **Bolts:** the 1966 Manual's edges (`FINE`) are the default on every level: 372 / 351 / 41 bolts moved on B2 / B3 / B5, none lost; nearer an edge than the least: 332 → 2, 341 → 21, 107 → 64 (those by their details).  **Fills**
+  (`connections.fills`, shared; also on top flanges and under splice strips): 39 on B2, 21 on B3, 63 on B1.  **Skewed webs:** 5580 / 5705 on 2729 / 2733 / 2734 / 2738: the legs bent to the girder's web; 334A / B's bent to their own beam's.
+  **B5 from its sheets again:** 350A / B are 7 x 4 angles with the 7" leg across the column plate's edge; 524A, 525A, 528A and 513A a plate on the column's flange with a plate across its end and **two** bolt lines 2 1/4" each side (one
+  was built); 524A / 525A draw no splice between the beams (one was built, taken out); 508's bolts on the beam's own gage.  `tools/plans/b5_joints.py` makes B5's joints again without the Revit sheet.
+  **Shared faces:** `tools/plans/casing_ends.py` (its spots in `data/tower_a/casing_ends.json`; the last step of the concrete generators): a casing runs on over a beam's end lying in its own end face, or 1/4" wider past a seat as wide as itself;
+  `VIS=18 zfight_scan.ts`: 3 / 58 / 82 / 33 pairs → 0 on B1 / B2 / B3 / B5.  **B3's outer lines:** the 12WF79s run on past 502 / 503 / 506 / 507 (1002 …) on 329A's seats, with 329A's own 8 bolts and bar, and meet the 12WF65s 3'-0" beyond (445A), as
+  above; they had met at the columns' centres.  445A's bottom plates under the bottom flanges, as 6-AB2-92 draws them, on B1, B2 and B3 (they lay inside).  **The browser view** went on walking behind a still picture until a
+  click: three.js brings the camera's matrix up to date only while drawing, and a view at rest compared that matrix; it is made every frame now, and a still view is drawn four times a second.
+  `qa/run.py` 16 of 16 (224 s, was 343: `tools/test.mjs` runs its sections side by side); `end_check.py` reads B5 too now (329 ends, all on their supports); overlaps 0, floating 0.  Unreal rebuilt, walk 62 of 62, menu 71 of 71, six pictures
+  looked at, the game packaged again (740 MB; it starts, its sounds as they should be).  **The benchmark's "after" does not count:** another game was on the card (10 - 15 %), every stop 6 - 12 % down (`docs/bench/v2.8.8_unreal_rtx5080.txt`): **to be repeated first thing in the next round, with nothing else
+  on the card** (the user, 2026-12-21: "even if I have something open, you're free to use available resources. if I need to pause for something I can": builds and test windows run with their game open; for the benchmark, ask for the pause).
 - **v2.8.7 (2026-12-21): the missing bolts of B2, B3 and B5; the FE 50 pit's access opening (the user).**  `connections.py`'s `girder_of` takes the girder each end stands on, where two of one number share a line, on every
   level (`FINE['own']` gone; B5's ends carry no `gi`: the one whose span holds the end): **216 bolts for 67 framed ends at 38 places** (B2 84 / 26 ends, B3 72 / 24, B5 60 / 17), no other bolt or plate moved, B1 unchanged; every
   place drawn and looked at from both sides; `bolt_check.ts`: nothing of B2's and B3's new bolts, four of B5's 0.53" from a leg's edge.  349A, 283J and the rest listed in v2.8.5 were right.  B5 made by its connection step alone on the

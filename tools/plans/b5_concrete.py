@@ -858,6 +858,7 @@ out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\
            raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, boxes=boxes, polys=polys, openings=openlog, stairs=STAIRS, guards=GUARDS, ladders=LADDERS, steps=STEPS, bays=bays,
            through=[dict(x=x, z=z, what=w_, od=round(d_, 5)) for (x, z, w_), d_ in zip(through, OD)], collars=collars, holes=HOLES, part=PART)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'b5')     # v2.6.9
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'plans')); import casing_ends; casing_ends.apply('b5', out, L['members'])          # (v2.8.8)
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b5_concrete.json'), 'w'), indent=0)
 print(len(bays), 'bays', sum(b['opening'] for b in bays), 'open / no slab', 'levels', levels, len(slabs), 'slab boxes', len(casings), 'casing boxes',
       len(walls), 'wall boxes', len(boxes), 'added boxes (H-H, bands, channel casing)')

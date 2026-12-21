@@ -642,6 +642,7 @@ out = dict(level='B3', source='SCA-5 rev. 2 / SCA-6 rev. 2 (Concrete plans sub-l
            raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=[], guards=GUARDS, walls=[], stairs=[], steps=[], ramps=RAMPS, bays=bays, openings=openlog,
            zones=[dict(x0=z[0], x1=z[1], z0=z[2], z1=z[3], t=z[4], what=z[5]) for z in ZONES])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'b3')     # v2.6.9
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'plans')); import casing_ends; casing_ends.apply('b3', out, L['members'])          # (v2.8.8)
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b3_concrete.json'), 'w'), indent=0)
 from collections import Counter
 print(len(bays), 'bays,', len(openlog), 'openings,', len(slabs), 'slab pieces', dict(Counter(round(s['t'] * 12, 1) for s in slabs)), ';', len(casings), 'casing pieces;',

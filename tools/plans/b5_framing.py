@@ -560,6 +560,7 @@ KIN = {'16B26': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '12
        '8WF17': 11 / 16, '8WF28': 0.84, '10WF21': 0.69, '10WF25': 0.81, '10WF29': 0.88, '10WF33': 0.94, '12WF27': 0.88, '12WF36': 1.0, '14WF30': 0.88,
        '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06}      # = src/gen/steel.ts KIN
 conns = connections.build(members, posts, sh, axis, CB, col_face, extra=dict(k=KIN, x73=X73, span=col_span))
+_fl = connections.fills(members, conns['parts'], conns['bolts'], sh, axis); conns['parts'] += _fl; conns['notes'].append(f'{len(_fl)} fills between a plate and the shallower of two beams (v2.8.8)')
 # the hangers' tops (SA-4, framing plan Sub Level 3, El 264; note 1: beams at -15" below the reference floor line): under 12B16.5 5161
 # (5-AB1: type 700, supports 739 / 739) at the two west hangers, under 18WF55 5168 ("13'-5"", the Revit S-A-4's line) at the east one;
 # detail 551: PL 3/4 on the pipe's top, 4 - 3/4" bolts to the beam's bottom flange (with B4's framing)

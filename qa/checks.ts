@@ -17,9 +17,12 @@ type SolidT = World['solids'][number];
 type V3 = [number, number, number];
 const results: { name: string; ok: boolean; info: string }[] = [];
 function check(name: string, ok: boolean, info = '') { results.push({ name, ok, info }); }
+// v2.8.8: tools/test.mjs runs the sections side by side, one process each (SEC='overlap:1/3'); without SEC all of them run here
+const [SEC, PART = '0/1'] = ((globalThis as unknown as { process?: { env: Record<string, string | undefined> } }).process?.env.SEC ?? 'all').split(':');
+const [PI, PN] = PART.split('/').map(Number), on = (k: string) => SEC === 'all' || SEC === k;   // (the hidden faces, most of the site's building time, only where the drawn faces are looked at)
 
 // ------------------------------------------------------------- data
-{
+if (on('data')) {
   check('floor table: B6 El 242, B5 El 253, 82 El 1312 (legacy datum)', FLOOR_EL[-6] === 242 && FLOOR_EL[-5] === 253 && FLOOR_EL[82] === 1312, `${FLOOR_EL[-6]} ${FLOOR_EL[-5]} ${FLOOR_EL[82]}`);
   let mono = true; for (let i = 1; i < FLOORS.length; i++) if (FLOOR_EL[FLOORS[i]] <= FLOOR_EL[FLOORS[i - 1]]) mono = false;
   check('floor table rises floor by floor', mono);
@@ -66,36 +69,41 @@ const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:path:ballast/, /^towerB:wall/, 'the braces\' feet (El 240\'-8") in the ballast between the tracks, where the curbs were cut back (v2.1.16)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
-for (const [name, w] of [['site', buildSite().world]] as [string, World][]) {
-  check(`${name}: every solid and emitter names its source`, w.solids.every(s => s.src.length > 0) && w.emitters.every(e => e.src.length > 0 && e.circuit.length > 0));
+for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? {} : { faces: false }).world]] as [string, World][]) {
+  if (on('data')) check(`${name}: every solid and emitter names its source`, w.solids.every(s => s.src.length > 0) && w.emitters.every(e => e.src.length > 0 && e.circuit.length > 0));
   // overlaps: no two static occluders share volume (they may touch), except the listed embedded joints
+  if (on('overlap')) {
   let worst = 0, pair = '', n = 0;
   const st = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
   const bb = st.map(solidAABB), order = st.map((_, i) => i).sort((i, j) => bb[i].min[0] - bb[j].min[0]);
   pairsNear(bb, 0, (i, j) => {
+    if ((i + j) % PN !== PI) return;
     const a = bb[i], b = bb[j];
     if (!(Math.min(a.max[0], b.max[0]) - Math.max(a.min[0], b.min[0]) > 1e-4 && Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-4 && Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]) > 1e-4)) return;
     if (embedded(st[i].tag, st[j].tag)) return;
     const dpt = st[i].cuts.length || st[j].cuts.length ? polyDepth(st[i], st[j]) : obbDepth(st[i], st[j]);
     if (dpt > 1e-3) { n++; if ((globalThis as { OVL?: boolean }).OVL) console.log('  overlap', st[i].tag, st[i].c.map(v => v.toFixed(1)).join(','), '|', st[j].tag, st[j].c.map(v => v.toFixed(1)).join(','), (dpt * 12).toFixed(2) + '"'); if (dpt > worst) { worst = dpt; pair = `${st[i].tag || st[i].id} / ${st[j].tag || st[j].id}`; } }
   });
-  check(`${name}: no two solids overlap (RULES 22, 24, 25)`, worst === 0, worst ? `${n} pairs, worst ${pair} ${(worst * 12).toFixed(2)}"` : '');
+  check(`${name}: no two solids overlap (RULES 22, 24, 25)${PN > 1 ? `, part ${PI + 1} of ${PN}` : ''}`, worst === 0, worst ? `${n} pairs, worst ${pair} ${(worst * 12).toFixed(2)}"` : '');
+  }
   // v2.0.32: no floating steel.  Every steel piece must reach the ground (a solid whose bottom is at or under El 243: column bases,
   // the slurry wall, the terrain) or a non-steel solid, through pieces that touch it (within 1/32").  A piece hanging in the air is a
   // piece built in the wrong place.  (Only the site; contact by separating axes over every face normal and edge pair, full minimum.)
-  if (name === 'site') {
+  if (name === 'site' && on('float')) {
     const TOL = 1 / 32 / 12, all = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
     const bbs = all.map(solidAABB), par = all.map((_, i) => i);
     const find = (i: number): number => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
     const uni = (i: number, j: number) => { const a = find(i), b = find(j); if (a !== b) par[a] = b; };
     const isAxis = (s: SolidT) => !s.cuts.length && Math.abs(s.basis[0][0]) > 1 - 1e-9 && Math.abs(s.basis[1][1]) > 1 - 1e-9;
+    const ed = (fs: { poly: V3[] }[]) => { const d: V3[] = []; for (const f of fs) for (let i = 0; i < f.poly.length; i++) { const p0 = f.poly[i], q = f.poly[(i + 1) % f.poly.length], v: V3 = [q[0] - p0[0], q[1] - p0[1], q[2] - p0[2]], l = Math.hypot(...v); if (l > 1e-9) d.push([v[0] / l, v[1] / l, v[2] / l]); } return d; };
+    // (v2.8.8: each piece's normals, edges and corners worked out once, not for every pair it stands in)
+    const shapes = new Map<SolidT, { n: V3[]; e: V3[]; v: V3[] }>();
+    const shape = (s: SolidT) => { let q = shapes.get(s); if (!q) { const f = worldFaces(s, false); q = { n: f.map(x => x.n as V3), e: ed(f as { poly: V3[] }[]), v: f.flatMap(x => x.poly as V3[]) }; shapes.set(s, q); } return q; };
     const contact = (a: SolidT, b: SolidT): boolean => {
       if (isAxis(a) && isAxis(b)) return true;   // their boxes touch: the AABB test below was exact
-      const fa = worldFaces(a, false), fb = worldFaces(b, false);
-      const va = fa.flatMap(f => f.poly), vb = fb.flatMap(f => f.poly);
-      const ed = (fs: { poly: V3[] }[]) => { const d: V3[] = []; for (const f of fs) for (let i = 0; i < f.poly.length; i++) { const p0 = f.poly[i], q = f.poly[(i + 1) % f.poly.length], v: V3 = [q[0] - p0[0], q[1] - p0[1], q[2] - p0[2]], l = Math.hypot(...v); if (l > 1e-9) d.push([v[0] / l, v[1] / l, v[2] / l]); } return d; };
-      const axes: V3[] = [...fa.map(f => f.n), ...fb.map(f => f.n)];
-      for (const u of ed(fa)) for (const v of ed(fb)) { const c: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c); if (l > 1e-6) axes.push([c[0] / l, c[1] / l, c[2] / l]); }
+      const A = shape(a), B = shape(b), va = A.v, vb = B.v;
+      const axes: V3[] = [...A.n, ...B.n];
+      for (const u of A.e) for (const v of B.e) { const c: V3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...c); if (l > 1e-6) axes.push([c[0] / l, c[1] / l, c[2] / l]); }
       for (const n of axes) {
         let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
         for (const q of va) { const d = q[0] * n[0] + q[1] * n[1] + q[2] * n[2]; if (d < a0) a0 = d; if (d > a1) a1 = d; }
@@ -114,7 +122,7 @@ for (const [name, w] of [['site', buildSite().world]] as [string, World][]) {
   // v2.0.40: nothing is walk-through (the user: the player fell through struts, braces and the slurry wall's top).  (1) Dropped onto
   // the top of a sample of solids, the body lands on it or is pushed off it by something beside it, never sinks through untouched;
   // (2) walked into a sample of the pieces standing on the bathtub floor from four sides, it never comes out the other side.
-  if (name === 'site') {
+  if (name === 'site' && on('walk')) {
     const cam = { position: { set() { /* */ } }, rotation: { set() { /* */ } } } as unknown as THREE.PerspectiveCamera;
     const inp = { keys: new Set<string>(), pressed: new Set<string>(), lookDX: 0, lookDY: 0, moveX: 0, moveY: 0 } as unknown as Input;
     const pl = new Player(w, cam) as unknown as { p: V3; vy: number; yaw: number; god: boolean; update(dt: number, i: Input): void; span(s: SolidT, x: number, z: number): [number, number] | null };
@@ -146,7 +154,7 @@ for (const [name, w] of [['site', buildSite().world]] as [string, World][]) {
   }
   // what the mesher draws is the solid's own faces: no face of a cut solid drawn where the cuts leave nothing (v2.0.20: full uncut box
   // faces were drawn there, stray strips and hairlines), and every drawn polygon lies on its solid
-  {
+  if (on('faces')) {
     let bad = 0, first = '';
     for (const so of w.solids) {
       const cf = so.cuts.length ? Array.from({ length: 6 + so.cuts.length }, (_, k) => solidFace(so.h as V3, so.cuts as Plane[], k)) : null;
@@ -160,7 +168,7 @@ for (const [name, w] of [['site', buildSite().world]] as [string, World][]) {
     check(`${name}: the mesher draws each solid's own faces only (no uncut box face where the cuts leave none)`, bad === 0, bad ? `${bad} faces, first ${first}` : '');
   }
   // z-fighting: two built faces of different solids in one plane, facing the same way, sharing area (every solid, cut or leaning)
-  {
+  if (on('zfight')) {
     const faces = new Map<string, { id: number; tag: string; n: V3; poly: V3[]; bb: number[] }[]>();
     for (const so of w.solids) {
       if (so.dynamic || !(so.occluder || so.glass) || !so.faces) continue;
@@ -198,7 +206,7 @@ for (const [name, w] of [['site', buildSite().world]] as [string, World][]) {
   }
 }
 // ------------------------------------------------------------- sun
-{
+if (on('data')) {
   const { az, el } = solarPosition(SITE.utc, SITE.lat, SITE.lon);
   // NOAA for New York, 2001-09-11 08:00 EDT: about az 96°, el 15° (sunrise was 6:33 EDT)
   check('sun at 8:00 AM EDT, Sept 11 2001: low in the east', az > 85 && az < 105 && el > 8 && el < 20, `az ${az.toFixed(1)}° el ${el.toFixed(1)}°`);

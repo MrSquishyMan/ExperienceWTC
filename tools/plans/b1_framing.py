@@ -287,7 +287,6 @@ KIN = {'16B31': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '8B
 def axis_(q): return 0 if abs(q['b'][0] - q['a'][0]) > abs(q['b'][1] - q['a'][1]) else 1
 DET20 = {'18CH42.7': dict(left='20A', right='20B'), '18I54.7': dict(left='20B', right='20B')}      # 20-AB-3: "20-AB-16 Dtl. A (35K)" at 503, "Dtl. B (35K)" at the other ends
 cm = [dict(o, sched=o['sched'] or (DET20.get(o['shape']) if o['no'] is None else None)) for o in out_m]
-connections.FINE.update(end=1.0, toe=1.0, g364=2.5, skew=True)          # (v2.8.5)
 conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span, lap=True, hook=conn_b1.make(dict(piece=lambda cid: piece(CORE_P[cid], 293.5) if is_box(cid, 293.5) else {}))))
 notes += conns['notes']
 # 20-AB-3 Det. C: 3131's end at 504 reinforced: L 6 x 4 x 3/8 x 1'-0" between the flanges at the column's edge, its 4" leg on the web, its 6" leg on to the column's side
@@ -297,33 +296,7 @@ part((x - t_, em - .5, zw - .5), (x, em + .5, zw), 'conn:detC', src); part((x - 
 # SA-7 "For Sect. V see SA-6": the shelf angles on the (+4) beams
 vv = conn_b1.shelf_angles([o for o in out_m if o['shape'].startswith('18WF')], out_m, conns['parts'] + parts, conns['bolts'], sh, axis_, [box(c) for c in COLS])
 parts += vv; notes.append(f'section V-V (SA-6): {len(vv) // 2} lengths of L 3 x 2 x 5/16 on the (+4) beams; 20-AB-3 Det. C at 504')
-# v2.8.5: a seat or a flange splice level under the deeper of two beams leaves the shallower one's flange over 1/16" off it: a fill between them, as wide as they lap
-_fl = []
-for m in out_m:
-    if m.get('kind') == 'box' or m['shape'].startswith('BX'): continue
-    S_ = sh(m['shape']); ax_ = axis_(m); lat_ = m['a'][1 - ax_]; u0, u1 = sorted((m['a'][ax_], m['b'][ax_])); B_ = m['top'] - S_['d']
-    if abs(m['b'][1 - ax_] - lat_) > .01: continue
-    ea_, eb_ = (m['ends'].get('a') or {}), (m['ends'].get('b') or {}); lo_, hi_ = (ea_, eb_) if m['a'][ax_] <= m['b'][ax_] else (eb_, ea_)
-    u0 += lo_.get('bf') or 0; u1 -= hi_.get('bf') or 0          # (its bottom flange as it is cut back at its ends)
-    f0, f1 = (lat_ - S_['bf'] / 2, lat_ + S_['bf'] / 2) if S_.get('kind') != 'chan' else (lat_, lat_)
-    _fl.append((m, B_, (u0, u1, f0, f1) if ax_ == 0 else (f0, f1, u0, u1)))
-_n, _seen = 0, {}
-for p in conns['parts']:
-    if p['tag'].endswith((':seatPL', ':flangePL')): _seen.setdefault((p['g'], p['hi'][1]), []).append(p)
-for (g_, e_), ps in _seen.items():
-    own = [b for b in conns['bolts'] if b['ax'] == 1 and min(b['c0'], b['c1']) < e_ + .001 and max(b['c0'], b['c1']) > e_ + .003 and any(p['lo'][0] < b['p'][0] < p['hi'][0] and p['lo'][2] < b['p'][1] < p['hi'][2] for p in ps)]
-    for m, B_, r in _fl:
-        gap = B_ - e_; laps = []
-        if not IN / 16 < gap < 1.5 * IN: continue
-        for p in ps:
-            x0, x1, z0, z1 = max(r[0], p['lo'][0]), min(r[1], p['hi'][0]), max(r[2], p['lo'][2]), min(r[3], p['hi'][2])
-            if x1 - x0 > .1 * IN and z1 - z0 > .1 * IN: laps.append((x0, z0, x1, z1))
-        if not laps: continue
-        x0, z0, x1, z1 = (f([v[k] for v in laps]) for k, f in enumerate((min, min, max, max)))          # (a seat built in pieces: one fill over them)
-        if any(q['tag'].endswith(':fill') and abs(q['lo'][1] - e_) < .1 * IN and min(q['hi'][0], x1) - max(q['lo'][0], x0) > 1e-3 and min(q['hi'][2], z1) - max(q['lo'][2], z0) > 1e-3 for q in conns['parts']): continue          # (its detail lays its own)
-        if not any(x0 < b['p'][0] < x1 and z0 < b['p'][1] < z1 for b in own): continue
-        parts.append(dict(lo=[round(x0, 5), round(e_, 5), round(z0, 5)], hi=[round(x1, 5), round(B_, 5), round(z1, 5)], g=g_, tag=ps[0]['tag'].rsplit(':', 1)[0] + ':fill',
-                          src=ps[0]['src'] + f"; a fill {gap / IN:.2f}\" under {m['no']}'s flange (the plate stands level under the deeper beam beside it; ASSUMED)")); _n += 1
+_fl = connections.fills(out_m, conns['parts'], conns['bolts'], sh, axis_); parts += _fl; _n = len(_fl)          # (v2.8.5; shared since v2.8.8)
 notes.append(f'{_n} fills under a shallower beam on a shared seat or splice plate (v2.8.5)')
 nos = sorted({d['no'] for d in members if d['no']})
 notes.append(f'B1 (SA-7 rev 5): {len(members)} members, {len(nos)} numbers')

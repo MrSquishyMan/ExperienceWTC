@@ -560,6 +560,7 @@ for o in out_m:
     if q['no'] == 2602: q['sched'] = dict(q['sched'], left='514', right='17.4K')      # its south end is the hung one: Book 5's left / right the other way round (as v2.6.3)
     cm.append(q)
 conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span, hook=conn_b2.make(dict(piece=lambda cid: piece(CORE_P[cid], 283.5) if cid in CORE_P and 'B' in piece(CORE_P[cid], 283.5) else {}))))
+_fl = connections.fills(out_m, conns['parts'], conns['bolts'], sh, axis_); conns['parts'] += _fl; conns['notes'].append(f'{len(_fl)} fills between a plate and the shallower of two beams (v2.8.8)')
 built = {}
 for p_ in conns['parts']: built.setdefault(p_['g'], 0); built[p_['g']] += 1
 todo = {}

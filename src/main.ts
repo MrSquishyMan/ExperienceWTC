@@ -251,19 +251,25 @@ function frame(app: App, dt: number) {
 
 /**
  * Draw the frame, but only when something on screen can have changed (v2.0.26): the view moved, a door moved, or a setting changed.
- * A still view draws nothing: the last frame stays on the screen and the GPU rests.
+ * A still view rests: the last frame stays on the screen, drawn afresh four times a second during the walk (nothing under the pause menu).
+ * v2.8.8 (the user: "if I go still, the entire thing freezes ... i have to left click once for it to wake back up"): three brings the camera's
+ * matrix up to date only while it draws, so a view that rested never saw itself move; the matrix is made here, every frame.
  */
-let lastKey = '', quietFrames = 0;
+let lastKey = '', quietFrames = 0, drawnAt = 0;
+const STILL_BEAT = 250;   // ms
+let drawnFrames = 0;      // (QA: the frames put on the screen)
 function present(app: App) {
+  app.cam.updateMatrixWorld();
   const m = app.cam.matrixWorld.elements, P = app.cam.projectionMatrix.elements;
   updateDetail(app);
   const key = `${m.map(x => x.toFixed(4)).join(',')}|${P[0].toFixed(4)},${P[5].toFixed(4)}|${app.doors.map(d => d.open.toFixed(3)).join(',')}|${settingsStamp}`;
   if (key !== lastKey) quietFrames = 0; else quietFrames++;
-  if (quietFrames > 1 && !app.offscreen && !app.bench) { app.diag.skipped++; return; }
-  lastKey = key;
+  const beat = app.state === 'play' && performance.now() - drawnAt > STILL_BEAT;
+  if (quietFrames > 1 && !beat && !app.offscreen && !app.bench) { app.diag.skipped++; return; }
+  lastKey = key; drawnAt = performance.now();
   if (app.offscreen) return;   // QA: pictures through snapshot() only
   app.renderer.info.autoReset = false; app.renderer.info.reset();
-  app.diag.time('draw', () => app.renderer.render(app.scene, app.cam));
+  app.diag.time('draw', () => app.renderer.render(app.scene, app.cam)); drawnFrames++;
   const t = performance.now(), inf = app.renderer.info.render;
   app.diag.presented(t, inf.drawCalls, inf.triangles);
   if (app.bench) { if (app.bench.t0) app.bench.iv.add(t - app.bench.t0); app.bench.t0 = t; app.bench.drawn++; }
@@ -443,6 +449,7 @@ function qaHook(app: App) {
     bench: () => { app.state = 'play'; app.menu?.hide(); benchStart(app); return !!app.bench; },
     get benching() { return !!app.bench; },
     get gpu() { return app.gpu; },
+    get drawn() { return drawnFrames; },
     stats: () => {
       let shown = 0; app.built?.group.traverse(o => { if (o !== app.built!.group && o.visible && o.userData.layer) shown++; });
       return { backend: app.gpu ? 'WebGPU' : 'WebGL2', draw: app.built!.drawCalls, shown, tris: app.built!.tris, fps: app.fps, solids: app.world!.solids.length, emitters: app.world!.emitters.length, geoBytes: app.geoBytes ?? 0 };

@@ -117,3 +117,10 @@ every leg without a bolt).  Found and put right:
 
 A-A-16's "3'-0" high guard rail over" the 8" curbs: the north-west and south-west A.C. shafts, along the wall and down their east side, on the curbs' middle; 1 1/2" pipe as on B2 - B6, unpainted in the plenums.
 The SE shaft's curb has no rail on the sheet.  The third one, round the iron stair by 1109, went with the stair (the user, v2.8.2).
+
+# Splice 445A and the shared fills (v2.8.8)
+
+- **445A** (6-AB2-92 read again): PL 3 x 3/4 x 2'-2" "top & bottom" are drawn over the top flanges and **under** the bottom ones; the bottom ones had been laid inside (a guess from B3, whose splices were taken as standing on a seat).
+  All 16 of B1's (and B2's 16, B3's 8) are as drawn now, the shallower beam filled to them.  On a 12WF50 the plates stand on the flange's own 5" gauge.
+- The fills are one shared step (`connections.fills`): also between a plate and the lower of two top flanges.  63 on B1.  3142's 217A top clip has its two bolts (it had none).
+- The one place where a casing ended on its steel's end (3134 at 805) is closed, 2" over it (`tools/plans/casing_ends.py`).
