@@ -18,6 +18,9 @@ v2.7.10, E and the ways (the viewer's src/engine/player.ts), each checked ok / F
           other end; the steps sound 'stair' on it, 'grate' on the 16 / 17 shaft's grating; on concrete none (the lane's walk)
   hidden  with the architectural layer hidden, its ladder is not offered nor taken
 Pictures (with the interface): the ladder's hint, on the ladder, on a steep stair, through the open door.
+v2.7.12, the 16 / 17 shaft's grating (the user: on it the body slid one way and fell through; up its stair it fell through at once):
+  grate   standing on its bars at three spots, 2 s each: still, the feet on the bars' top; walking 2 s across it: on top all the way, its
+          steps sounding 'grate'; and beyond each steep stair's head the body stays on the floor there (the grating, for the shaft's stair)
 Run through the launcher: python unreal/run.py walk
 """
 import glob, json, math, os, shutil, time
@@ -141,10 +144,45 @@ for k, c in enumerate(WAYS['climbs']):
     ln = abs(c['max'][c['axis']] - c['min'][c['axis']]); t = ln / (0.4 * PACE_WALK) + 2.0
     plan += [(f'stair{k}_go', 1.2), (f'stair{k}_up', t), (f'stair{k}_on', 0.8), (f'stair{k}_turn', 0.6), (f'stair{k}_down', t)]
 plan += [('door_go', 1.0), ('door_walk', 2.5), ('door_use', 1.5), ('door_through', 3.0), ('hidden', 1.5)]
+GRATE = next((g for g in WAYS['surfaces'] if g['kind'] == 'grate'), None)
+if GRATE: plan += [('grate_find', 0.1), ('grate_stand0', 2.0), ('grate_stand1', 2.0), ('grate_stand2', 2.0), ('grate_walk', 2.3)]
 W = {}   # the ways' results
+
+def sphere_down(x, y, z0, z1, r=15.0):
+    """where a ball of radius r let down from z0 to z1 first touches (its contact's height, cm), or None"""
+    h = unreal.SystemLibrary.sphere_trace_single(world, unreal.Vector(x, y, z0), unreal.Vector(x, y, z1), r, unreal.TraceTypeQuery.TRACE_TYPE_QUERY1,
+                                                 False, [pawn], unreal.DrawDebugTrace.NONE, True)
+    if isinstance(h, tuple): h = h[1] if h[0] else None
+    t = h.to_tuple() if h else None
+    return t[5].z if t and t[0] else None
+
+def grate_spots():
+    """spots on the grating 2 ft apart where a ball (15 cm) lets down on to the bars' top within 2 cm, there and 1 ft round; three apart, and a
+    run of five along x for the walk"""
+    top = GRATE['max'][2]; ok = set(); step = 2 * FT
+    nx = int((GRATE['max'][0] - GRATE['min'][0] - 2 * FT) // step); ny = int((GRATE['max'][1] - GRATE['min'][1] - 2 * FT) // step)
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            x, y = GRATE['min'][0] + FT + i * step, GRATE['min'][1] + FT + j * step
+            if all((z := sphere_down(x + dx, y + dy, top + 100, top - 100)) is not None and abs(z - top) < 2 for dx, dy in ((0, 0), (FT, 0), (-FT, 0), (0, FT), (0, -FT))):
+                ok.add((i, j))
+    pts = sorted(ok); spread = [pts[0], pts[len(pts) // 2], pts[-1]] if pts else []
+    run = next((p for p in pts if all((p[0] + k, p[1]) in ok for k in range(1, 5))), None)
+    W['grate_spots'] = {'top': top, 'of': (nx + 1) * (ny + 1), 'ok': len(pts)}
+    xy = lambda p: (GRATE['min'][0] + FT + p[0] * step, GRATE['min'][1] + FT + p[1] * step)
+    return top, [xy(p) for p in spread], (xy(run) if run else None)
 
 def begin(name):
     log('--', name)
+    if name.startswith('grate'):
+        if name == 'grate_find':
+            W['grate'] = grate_spots(); log('grating: top', round(W['grate'][0], 1), 'spots', W['grate_spots'], 'walk from', W['grate'][2])
+        elif name.startswith('grate_stand'):
+            top, spots, _ = W['grate']; i = int(name[-1])
+            if i < len(spots): put(spots[i], top, 0.0); W[name] = {'at': spots[i]}
+        elif name == 'grate_walk' and W['grate'][2]:
+            counts(); put(W['grate'][2], W['grate'][0], 0.0); W[name] = {'at': W['grate'][2]}
+        return
     if name.startswith(('ladder', 'stair', 'door', 'hidden')): return begin_way(name)
     if name == 'walk':
         counts()
@@ -169,6 +207,7 @@ def begin(name):
     elif name == 'shot_crouch': pawn.drive(0.0, 0.0, False, False, True)
 
 def during(name, t, dur):
+    if name == 'grate_walk' and t >= 0.3 and not st.get('grate_go'): st['grate_go'] = True; pawn.drive(1.0, 0.0, False, False, False)
     if name.startswith(('ladder', 'stair', 'door')): return during_way(name, t, dur)
     if name == 'jump' and t >= 0.15 and not st.get('jump_let_go'): st['jump_let_go'] = True; pawn.drive(1.0, 0.0, False, False, False)   # Space let go: one jump
     if name == 'shot_stand' and t >= 2.0 and 'shot_stand' not in asked: con('HighResShot 1'); asked.append('shot_stand')
@@ -176,6 +215,7 @@ def during(name, t, dur):
 
 def end(name):
     S = [s for s in st['samples'] if s['phase'] == name]
+    if name.startswith('grate'): return end_grate(name, S)
     if name.startswith(('ladder', 'stair', 'door', 'hidden')): return end_way(name, S)
     if name == 'land':
         R['spawn'] = loc(); R['land_feet'] = feet(); R['land_mode'] = mode()
@@ -304,7 +344,11 @@ def end_way(name, S):
         k = int(name[5:].split('_')[0]); c = WAYS['climbs'][k]; leg = name.split('_')[1]
         if leg in ('go', 'turn'): return
         n = counts()
-        if leg == 'on': W[name] = {'steps': n}; log(f'stair {k}: on beyond its head {n}'); return
+        if leg == 'on':
+            W[name] = {'steps': n}; dz = feet() - c['b'][1]; log(f'stair {k}: on beyond its head {n}')
+            # v2.7.12: and still up there (up the shaft's stair the body fell through the grating at once, the user)
+            check(f'stair {k}: beyond its head the body stays on the floor there', -STEP_CM < dz < 6 and mode().startswith('MOVE_WALKING'), f'feet {dz:+.1f} cm, mode {mode()}')
+            return
         on = [x for x in H if x[1] == f'stair {k}']
         hs = sorted(x[3] for x in on[len(on) // 4: -len(on) // 4 or None]); v = hs[len(hs) // 2] if hs else 0
         end_z = c['b'][1] if leg == 'up' else c['a'][1]; dz = feet() - end_z
@@ -327,6 +371,25 @@ def end_way(name, S):
         h = pawn.get_hint(); u = pawn.use()
         check(f'hidden: the architectural layer hidden, its ladder neither offered nor taken', h == '' and not u and pawn.get_hold() == '', f'hint {h!r}, use {u}')
         pc.set_option('show.architectural', 1)
+
+def end_grate(name, S):
+    top = W['grate'][0]
+    if name == 'grate_find':
+        check('grating: spots to stand on found (a ball let down lands on the bars\' top)', len(W['grate'][1]) == 3 and W['grate'][2], W['grate_spots']); return
+    r = W.get(name)
+    if not r: check(f'{name}: (no spot)', False); return
+    p = loc(); drift = math.hypot(p[0] - r['at'][0], p[1] - r['at'][1]); dz = feet() - top
+    if name.startswith('grate_stand'):
+        late = [s for s in S if s['t'] - S[0]['t'] >= 1.0]; v = max((s['speed'] for s in late), default=0)
+        check(f'grating: stands still on its bars ({name[-1]})', abs(dz) < 3 and drift < 5 and v < 1 and mode().startswith('MOVE_WALKING'),
+              f'feet {dz:+.1f} cm from the bars\' top, moved {drift:.1f} cm, speed {v:.1f} in its last second, mode {mode()}')
+    else:
+        pawn.drive(0.0, 0.0, False, False, False); st.pop('grate_go', None)
+        go = [s for s in S if s['t'] - S[0]['t'] >= 0.6]; lo = min((s['feet'] for s in go), default=0) - top; hi = max((s['feet'] for s in go), default=0) - top
+        v = sorted(s['speed'] for s in go)[len(go) // 2] if go else 0; n = counts()
+        check('grating: walks across it on its bars', -3 < lo and hi < 3 and abs(v - PACE_WALK) < 8 and mode().startswith('MOVE_WALKING'),
+              f'feet {lo:+.1f} .. {hi:+.1f} cm from the top, {v:.1f} cm/s, {drift:.0f} cm walked, mode {mode()}')
+        check('grating: its steps sound \'grate\'', n.get('grate', 0) >= 2, n)
 
 def collect():
     got = sorted([f for f in glob.glob(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'Screenshots', '**', '*.png'), recursive=True)

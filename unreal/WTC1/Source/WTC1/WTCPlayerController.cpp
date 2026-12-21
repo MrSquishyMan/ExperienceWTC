@@ -283,6 +283,12 @@ int32 AWTCPlayerController::CountSitePieces(const FString& Layer, int32 What) co
 	return Site ? Site->Count(Layer, What) : -1;
 }
 
+FVector2D AWTCPlayerController::GetExposure() const
+{
+	const UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>();
+	return Site ? Site->GetExposure() : FVector2D::ZeroVector;
+}
+
 bool AWTCPlayerController::IsPlainView() const
 {
 	const UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>();

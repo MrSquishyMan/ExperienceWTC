@@ -230,6 +230,8 @@ SB-L1, SCB-1, SCB-2 as missing public records.
 
 - **Plan frame of Book 8 and SCA-1:** dimensions are measured west from the east column line (H) and north from the south one (V):
   x = 103.7 − H, z = 103.7 − V (703's casing 116'-8½" … 118'-5½" puts it at x −13.96, as columns.json).
+- v2.7.12: the B6 slab runs over this pit's walls and 703's / 803's casings to the inside faces (as v2.6.9 meant it: the data named no kind for Tower A's
+  pit and the slab took Tower B's rule, stopping at the outer faces: 6" ledges, 703 in a hole, the 4" x 4" corner's two pieces standing alone, seen by the user).
 - **8-AB4-4.1 elevator pit (703 / 704 / 803):** inside faces 116'-9" W, 107'-3" E, 106'-4" N, 97'-1" S; 8" walls; floor top El 227'-0",
   bottom El 225'-5½" (on the footing, 225'-5"); walls to the slab; sump 1'-6" dia. to El 225'-10" (not built: a hole in the floor);
   the outside foundation walls and waterproofing "by others" (the R-72 pit's edge). Built: the floor cast round the three base plates,

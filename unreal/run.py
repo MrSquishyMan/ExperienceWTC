@@ -16,6 +16,9 @@
                                        buttons' own calls, the live panorama measured; unreal/import/menu_log.txt and menu.json
     python unreal/run.py walk          the walk test in the game window (unreal/scripts/walk.py): the walking body driven by a script,
                                        measured against the viewer's numbers; unreal/import/walk_log.txt and walk.json
+    python unreal/run.py look <views.json> [--tag NAME]
+                                       v2.7.12: pictures from given points in the game window, the eye's exposure at each, and traces down
+                                       through the collision (unreal/scripts/look.py): unreal/import/look[_tag].json, shots/look[_tag]/
     python unreal/run.py all           compile, export, build, bench
     python unreal/run.py package       v2.7.11: the standalone game (Unreal's BuildCookRun: the code built for the game alone, the site cooked):
                                        unreal/build/Shipping/Windows, the folder a player is given (WTC1.exe; 650 MB; 2 - 5 min)  [--development]
@@ -163,6 +166,12 @@ def walk():
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'walk_log.txt'), encoding='utf-8').read())
 
+def look(spec, tag=''):
+    """v2.7.12: pictures from given points with the exposure there, and traces down through the collision (scripts/look.py)"""
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'look.py', 'WTC_QUIT': '1', 'WTC_LOOK': os.path.abspath(spec), 'WTC_TAG': tag}
+    with defaults(): editor(GAME, env)
+    print(open(os.path.join(IMPORT, 'look_log.txt'), encoding='utf-8').read())
+
 def bench(mode='game', warm=60, cvars='', options=''):
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'bench.py', 'WTC_QUIT': '1', 'WTC_WARM': str(warm), 'WTC_CVARS': cvars,
            'WTC_OPTIONS': options}
@@ -274,5 +283,6 @@ if __name__ == '__main__':
     elif a[0] == 'open': editor([], wait=False)
     elif a[0] == 'play': put_back_settings(); editor(['-game'], wait=False)   # v2.7.8: the window as the player's settings keep it
     elif a[0] == 'walk': walk()
+    elif a[0] == 'look': look(a[1], a[a.index('--tag') + 1] if '--tag' in a else '')
     elif a[0] == 'menu': menu()
     else: print(__doc__)

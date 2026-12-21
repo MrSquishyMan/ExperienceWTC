@@ -6810,8 +6810,20 @@
 {
 "pts": [
 [
+-102.2,
+-80.0
+],
+[
+-96.5,
+-80.0
+],
+[
+-96.5,
+-90.17
+],
+[
 -90.917,
--89.9
+-90.17
 ],
 [
 -90.917,
@@ -6821,7 +6833,16 @@
 "base": 250.8334,
 "h": 3.0,
 "mat": "steel",
-"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8)"
+"drops": [
+{
+"x0": -103.0,
+"x1": -91.58,
+"z0": -91.0,
+"z1": -49.5,
+"base": 250.5
+}
+],
+"src": "A-A-9: \"3'-0\" high guard rail\" round the roofs over the plenum, 4\" in from the edge (section A/9) (1 1/2\" std pipe, ASSUMED make; unpainted, the user, v2.6.8); v2.7.12 (the user: \"the western side of the FAI plenum is missing some of its railing around the end\"): carried round the west strip's north end as A-A-9 draws it, across the end, down the notch's edge and back to the west wall (4\" - 6\" in from the traced edges), its posts there on the slab at El 250.5"
 },
 {
 "pts": [

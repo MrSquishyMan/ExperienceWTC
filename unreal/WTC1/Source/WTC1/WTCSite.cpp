@@ -14,10 +14,41 @@
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Materials/MaterialInterface.h"
+#include "SceneView.h"
+#include "SceneViewExtension.h"
+#include <atomic>
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTCSite, Log, All);
+
+/** v2.7.12: reads the game view's eye adaptation as each frame is set up (the exposure it ended the frame before on, and the scene's average
+ *  luminance it adapts to), for the scripts that measure the exposure (unreal/scripts/look.py); scene captures (no viewport) are left alone */
+/** v2.7.12: the lit view's air and eye (see WTCSite.h), as console variables so that they can be measured at other values */
+static TAutoConsoleVariable<float> CVarFogStart(TEXT("wtc.FogStartM"), 100.f,
+	TEXT("metres from the eye before the morning haze (the height fog) begins (v2.7.12: Unreal lights its fog with the whole sky, unshaded, so a ")
+	TEXT("closed pit glowed blue; within 100 m outdoors the haze is too thin to see)"));
+static TAutoConsoleVariable<float> CVarMinEV(TEXT("wtc.ExposureMinEV100"), 0.f,
+	TEXT("the darkest the eye adapts to, EV100 (v2.7.12: the pupil and the eye's quick adaptation, seconds; the dark adaptation of minutes is not ")
+	TEXT("modelled): a space darker than this is seen dark"));
+static TWeakObjectPtr<UWTCSite> GSite;
+
+class FWTCExposureWatch final : public FSceneViewExtensionBase
+{
+public:
+	FWTCExposureWatch(const FAutoRegister& R) : FSceneViewExtensionBase(R) {}
+	virtual void SetupViewFamily(FSceneViewFamily&) override {}
+	virtual void SetupView(FSceneViewFamily&, FSceneView& View) override
+	{
+		const float E = View.GetLastEyeAdaptationExposure();
+		if (E > 0.f) { Exposure = E; Luminance = View.GetLastAverageSceneLuminance(); }
+	}
+	virtual void BeginRenderViewFamily(FSceneViewFamily&) override {}
+	std::atomic<float> Exposure{ 0.f }, Luminance{ 0.f };
+protected:
+	virtual bool IsActiveThisFrame_Internal(const FSceneViewExtensionContext& Context) const override { return Context.Viewport != nullptr; }
+};
 
 bool UWTCSite::ShouldCreateSubsystem(UObject* Outer) const
 {
@@ -42,6 +73,7 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 	FString Summary;
 	for (const TPair<FString, int32>& P : PerLayer) Summary += FString::Printf(TEXT(" %s %d"), *P.Key, P.Value);
 	UE_LOG(LogWTCSite, Display, TEXT("the site: %d pieces:%s"), Pieces.Num(), *Summary);
+	Watch = FSceneViewExtensions::NewExtension<FWTCExposureWatch>();
 
 	// the light the plain-colour view turns off
 	for (TActorIterator<AActor> It(&InWorld); It; ++It)
@@ -51,6 +83,24 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 		else if (AExponentialHeightFog* F = Cast<AExponentialHeightFog>(*It)) Light.Add(F->GetComponent());
 		else if (USkyAtmosphereComponent* A = It->FindComponentByClass<USkyAtmosphereComponent>()) Light.Add(A);
 	}
+
+	// v2.7.12: the lit view's eye (a post-process volume over everything, under the plain view's) and the haze's start
+	{
+		FActorSpawnParameters LP;
+		LP.ObjectFlags |= RF_Transient;
+		LitPost = InWorld.SpawnActor<APostProcessVolume>(LP);
+		if (LitPost) { LitPost->bUnbound = true; LitPost->Priority = 0.f; }
+	}
+	GSite = this;
+	static bool bHooked = false;
+	if (!bHooked)
+	{
+		bHooked = true;
+		const FConsoleVariableDelegate Again = FConsoleVariableDelegate::CreateLambda([](IConsoleVariable*) { if (UWTCSite* S = GSite.Get()) S->ApplyAirAndEye(); });
+		CVarFogStart.AsVariable()->SetOnChangedCallback(Again);
+		CVarMinEV.AsVariable()->SetOnChangedCallback(Again);
+	}
+	ApplyAirAndEye();
 
 	// the plain-colour view's materials (unreal/scripts/build_plain.py), and the post-processing that carries two of them, off until asked for
 	Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Plain/M_Plain.M_Plain"));
@@ -113,6 +163,30 @@ void UWTCSite::SetPlain(bool bPlain)
 	if (PlainPost) PlainPost->bEnabled = bPlain;
 	LastSwap = FPlatformTime::Seconds() - T;
 	UE_LOG(LogWTCSite, Display, TEXT("the %s view (%d pieces, %.1f ms)"), bPlain ? TEXT("plain-colour") : TEXT("lit"), Pieces.Num(), LastSwap * 1000.0);
+}
+
+void UWTCSite::ApplyAirAndEye()
+{
+	for (const TWeakObjectPtr<USceneComponent>& L : Light)
+		if (UExponentialHeightFogComponent* F = Cast<UExponentialHeightFogComponent>(L.Get())) F->SetStartDistance(CVarFogStart.GetValueOnGameThread() * 100.f);
+	if (LitPost)
+	{
+		FPostProcessSettings& P = LitPost->Settings;
+		P.bOverride_AutoExposureMinBrightness = true; P.AutoExposureMinBrightness = CVarMinEV.GetValueOnGameThread();
+	}
+	UE_LOG(LogWTCSite, Display, TEXT("the haze from %.0f m, the eye down to EV100 %.1f"), CVarFogStart.GetValueOnGameThread(), CVarMinEV.GetValueOnGameThread());
+}
+
+FVector2D UWTCSite::GetExposure() const
+{
+	const float E = Watch ? Watch->Exposure.load() : 0.f;
+	return E > 0.f ? FVector2D(FMath::Log2(1.f / E), Watch->Luminance.load()) : FVector2D::ZeroVector;
+}
+
+void UWTCSite::Deinitialize()
+{
+	Watch.Reset();
+	Super::Deinitialize();
 }
 
 int32 UWTCSite::Count(const FString& Layer, int32 What) const

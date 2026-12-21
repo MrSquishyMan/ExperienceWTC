@@ -1,0 +1,115 @@
+"""v2.7.12: pictures from given points in the game window, each with the eye's exposure there (how far Unreal's eye adaptation went), and
+what the walking body stands on there (traces down through the collision).  For looking at a fault the user found, before and after its fix.
+
+    python unreal/run.py look <views.json> [--tag NAME]
+
+views.json:
+  {"views":  [{"name": "pit", "eye": [x, El, z], "at": [x, El, z], "settle": 10, "cvars": ["showflag.fog 0"]}, ...],
+                                                                                            the model's feet (x east, z south, El as the
+                                                                                            overlay shows it): the eye, and a point it looks
+                                                                                            at; console commands given as it is placed
+   "traces": [{"name": "grating", "x": [x0, x1], "z": [z0, z1], "step": 0.05, "from": El, "to": El}, ...],
+                                                                                            straight down on a grid (ft), as the body's
+                                                                                            collision has the site (its simple collision)
+   "meshes": true}                                                                          each piece's triangles: Nanite's and the
+                                                                                            fallback's (what collision and ray tracing use)
+Each view is held `settle` seconds (default 8: the eye adapts at 1 - 3 EV a second) and the exposure read over its last half second.
+Writes unreal/import/look[_tag].json and look_log.txt; the pictures to unreal/import/shots/look[_tag]/<name>.png.
+"""
+import glob, json, math, os, shutil, time
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+IMPORT = os.path.normpath(os.path.join(HERE, '..', 'import'))
+TAG = os.environ.get('WTC_TAG', '')
+SHOTS = os.path.join(IMPORT, 'shots', 'look' + (f'_{TAG}' if TAG else '')); os.makedirs(SHOTS, exist_ok=True)
+SPEC = json.load(open(os.environ['WTC_LOOK'], encoding='utf-8'))
+FT = 30.48
+LOG = open(os.path.join(IMPORT, 'look_log.txt'), 'w', encoding='utf-8'); T0 = time.time()
+def log(*a):
+    s = f'[{time.time() - T0:7.1f}s] ' + ' '.join(str(x) for x in a); unreal.log(s); LOG.write(s + '\n'); LOG.flush()
+
+def ue(p):   # the model's feet (x, El, z) -> Unreal cm (X = x, Y = z, Z = El - 302)
+    return [p[0] * FT, p[2] * FT, (p[1] - 302) * FT]
+def rot_to(a, b):
+    d = [b[i] - a[i] for i in range(3)]
+    return unreal.Rotator(roll=0.0, pitch=math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), yaw=math.degrees(math.atan2(d[1], d[0])))
+
+world = unreal.find_object(None, '/Game/Maps/Site.Site')
+pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
+con = lambda c: unreal.SystemLibrary.execute_console_command(world, c)
+pc.explore(); pc.set_mouse_free(True); pawn.drive(0.0, 0.0, False, False, False)
+con('t.MaxFPS 0'); con('r.VSync 0')
+R = {'tag': TAG, 'views': [], 'traces': [], 'meshes': None}
+
+# ---- the traces: what the body's collision has under each point
+def trace(t):
+    xs = [t['x'][0] + i * t['step'] for i in range(int(round((t['x'][1] - t['x'][0]) / t['step'])) + 1)]
+    zs = [t['z'][0] + i * t['step'] for i in range(int(round((t['z'][1] - t['z'][0]) / t['step'])) + 1)]
+    els, slanted, miss, comps = [], 0, 0, {}
+    for x in xs:
+        for z in zs:
+            a, b = ue([x, t['from'], z]), ue([x, t['to'], z])
+            r = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(*a), unreal.Vector(*b), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pawn],
+                                                       unreal.DrawDebugTrace.NONE, True)
+            hit = r[1] if isinstance(r, tuple) else r
+            tt = hit.to_tuple() if hit is not None else None
+            if not tt or not tt[0]: miss += 1; continue
+            p, n, comp = tt[5], tt[7], tt[10]
+            els.append(p.z / FT + 302)
+            if n.z < math.cos(math.radians(5)): slanted += 1
+            name = comp.get_owner().get_actor_label() if comp else '?'
+            comps[name] = comps.get(name, 0) + 1
+    n = len(xs) * len(zs)
+    s = sorted(els); q = lambda f: s[min(len(s) - 1, int(f * len(s)))] if s else None
+    out = {'name': t['name'], 'points': n, 'missed': miss, 'slanted_over_5deg': slanted, 'el_min': s[0] if s else None, 'el_p05': q(0.05),
+           'el_p50': q(0.5), 'el_max': s[-1] if s else None, 'by': dict(sorted(comps.items(), key=lambda kv: -kv[1])[:6])}
+    log('trace', json.dumps(out)); return out
+for t in SPEC.get('traces', []): R['traces'].append(trace(t))
+
+if SPEC.get('meshes'):
+    rows = []
+    for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.StaticMeshActor):
+        m = a.static_mesh_component.static_mesh
+        if not m: continue
+        row = {'mesh': m.get_name(), 'fallback': m.get_num_triangles(0)}
+        try: row['nanite'] = m.get_num_nanite_triangles()
+        except Exception: pass
+        rows.append(row)
+    fb = sum(r['fallback'] for r in rows); nn = sum(r.get('nanite', 0) for r in rows)
+    R['meshes'] = {'pieces': len(rows), 'fallback_triangles': fb, 'nanite_triangles': nn or None,
+                   'smallest_share': sorted(rows, key=lambda r: r['fallback'] / max(1, r.get('nanite', r['fallback'])))[:8]}
+    log('meshes', json.dumps(R['meshes']))
+
+# ---- the views, one after another over the frames
+SCREENS = unreal.Paths.convert_relative_path_to_full(unreal.Paths.screen_shot_dir())
+views = SPEC.get('views', []); asked = []
+st = {'i': 0, 't': 0.0, 'ev': [], 'placed': False, 'shot': False}
+def tick(dt):
+    if st['i'] >= len(views):
+        if st['t'] < 3.0: st['t'] += dt; return   # (the last picture written)
+        unreal.unregister_slate_post_tick_callback(H); finish(); return
+    v = views[st['i']]
+    if not st['placed']:
+        for c in v.get('cvars', []): con(c)
+        a, b = ue(v['eye']), ue(v['at']); pawn.set_eye_at(unreal.Vector(*a), rot_to(a, b)); st.update(placed=True, t=0.0, ev=[], shot=False)
+        try: unreal.AutomationLibrary.finish_loading_before_screenshot()
+        except Exception: pass
+        return
+    st['t'] += dt; settle = v.get('settle', 8.0)
+    if st['t'] >= settle - 0.5: e = pc.get_exposure(); st['ev'].append((e.x, e.y))
+    if st['t'] >= settle and not st['shot']:
+        con('HighResShot 1'); asked.append(os.path.join(SHOTS, v['name'] + '.png')); st['shot'] = True
+        ev = sum(e[0] for e in st['ev']) / max(1, len(st['ev'])); lum = sum(e[1] for e in st['ev']) / max(1, len(st['ev']))
+        R['views'].append({'name': v['name'], 'eye': v['eye'], 'at': v['at'], 'cvars': v.get('cvars', []), 'ev100': round(ev, 2), 'luminance': round(lum, 4)})
+        log(f"view {v['name']}: EV100 {ev:.2f}, the scene's average {lum:.4g} cd/m2")
+    if st['shot'] and st['t'] >= settle + 1.0: st.update(i=st['i'] + 1, placed=False, t=0.0)
+
+def finish():
+    got = sorted((f for f in glob.glob(os.path.join(SCREENS, '**', '*.png'), recursive=True) if os.path.getmtime(f) >= T0), key=os.path.getmtime)
+    for src, dst in zip(got, asked): shutil.move(src, dst)
+    log(f'pictures: {len(asked)} asked, {len(got)} found')
+    json.dump(R, open(os.path.join(IMPORT, f"look{'_' + TAG if TAG else ''}.json"), 'w', encoding='utf-8'), indent=1)
+    log('done'); LOG.close()
+    if os.environ.get('WTC_QUIT') == '1': con('quit')
+H = unreal.register_slate_post_tick_callback(tick)

@@ -1027,7 +1027,9 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
   const C: R4[] = T ? [...chan, ...(data.condpits ?? []).map((c, k) => q3(c.side === 'S' ? [c.trench_x - hi, pits[k][3], c.trench_x + hi, pits[k][3] + c.wall + 0.5] : [c.trench_x - hi, pits[k][1] - c.wall - 0.5, c.trench_x + hi, pits[k][1]]))] : [];
   const AE = 2 * IN, AT = 0.25 * IN;                               // the edge angle's leg on the floor and its thickness
   const grow = (r: R4, d: number): R4 => [r[0] - d, r[1] - d, r[2] + d, r[3] + d];
-  const pitOpen: R4[] = ep2?.kind === 'A' && ep2.notch ? rectMinus(elevIn, [q3(ep2.notch as R4)]) : ep2 ? [elevBox, ...Object.values(ep2.casings ?? {}).map(r => q3(r as R4))] : [];
+  // (v2.7.12: Tower A's pit is any but 'B', as everywhere else here; its data names no kind, so 'A' here was never met and the slab stopped at
+  // the walls' outer faces and round 703's and 803's casings: the walls' tops 6" ledges, 703 in a 6" hole, the corner's two pieces standing alone)
+  const pitOpen: R4[] = ep2 && ep2.kind !== 'B' && ep2.notch ? rectMinus(elevIn, [q3(ep2.notch as R4)]) : ep2 ? [elevBox, ...Object.values(ep2.casings ?? {}).map(r => q3(r as R4))] : [];
   const holes: R4[] = [...pitOpen, ...pits, ...C.map(r => grow(r, AE))];
   const dom: R4 = tower === 'A' ? [-(R + GB), -(R + GB), R + GB, R + GB] : inner;
   // (split at Tower A's foundation wall box round the elevator pit: inside it the slab's underside is seen, v2.1.9)
@@ -1038,10 +1040,10 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
   });
   const so: Opts = { mat: SLAB, tag: 'arch:fdn:slab', texel: 1, faces: FACE.ALL & ~FACE.NY,
     src: `SCA-1: the B6 slab on grade, 6" on the filter stone, top El 242'-0" (note 1), steel trowel finish, over the encasements, the pits' and trenches' walls and the grade beam (the user, v2.6.9); the elevator pit, the condensate pits and the trenches open${tower === 'B' ? '; west of the pilaster wall' : ''}` };
-  if (tower === 'A' && ep2?.chamfer && ep2.casings?.['703']) {   // the pit's inside NW corner, 4" x 4" (detail A), carried up in the slab
-    const c = ep2.chamfer, c703 = q3(ep2.casings['703'] as R4);
-    let pl = clip2([[elevIn[0], elevIn[1]], [elevIn[0] + c, elevIn[1]], [elevIn[0], elevIn[1] + c]], [0, -1], -c703[3]); if (pl.length >= 3) prism(w, pl, under, top, so);
-    pl = clip2(clip2([[elevIn[0], elevIn[1]], [elevIn[0] + c, elevIn[1]], [elevIn[0], elevIn[1] + c]], [-1, 0], -c703[2]), [0, 1], c703[3]); if (pl.length >= 3) prism(w, pl, under, top, so);
+  if (tower === 'A' && ep2?.chamfer) {   // the pit's inside NW corner, 4" x 4" (detail A), carried up in the slab: whole (v2.7.12: the slab runs
+    // over 703's casing, so no longer cut round it, as the wall's chamfer below is)
+    const c = ep2.chamfer;
+    prism(w, [[elevIn[0], elevIn[1]], [elevIn[0] + c, elevIn[1]], [elevIn[0], elevIn[1] + c]], under, top, so);
   }
   if (C.length) trenchCovers(w, C, pits, AE, AT, so, notes, TW);
   let ns = 0;

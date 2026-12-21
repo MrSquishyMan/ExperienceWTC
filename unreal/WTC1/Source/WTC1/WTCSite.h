@@ -35,8 +35,19 @@ public:
 	bool IsPlain() const { return bPlainNow; }
 	/** the seconds the last change of view took (every piece's material swapped) */
 	double GetLastSwapSeconds() const { return LastSwap; }
+	/** v2.7.12: the game view's exposure now: X EV100 (log2 of the white point's luminance), Y the scene's average luminance (cd/m2) */
+	FVector2D GetExposure() const;
+
+	virtual void Deinitialize() override;
+
+	/** v2.7.12: the lit view's air and eye, from wtc.FogStartM and wtc.ExposureMinEV100: the morning haze (the height fog) begins 100 m from
+	 *  the eye (Unreal lights the fog with the whole sky, unshaded: in a closed pit it glowed blue, 30 - 90 times the pit's own light, and
+	 *  added 40% to B6's), and the eye adapts down to EV100 0 and no further (the pupil and its quick adaptation: a darker space is seen dark) */
+	void ApplyAirAndEye();
 
 private:
+	TSharedPtr<class FWTCExposureWatch, ESPMode::ThreadSafe> Watch;
+
 	struct FPiece { TWeakObjectPtr<AStaticMeshActor> Actor; FString Layer; };
 	TArray<FPiece> Pieces;
 
@@ -45,6 +56,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<APostProcessVolume> PlainPost;
+
+	UPROPERTY()
+	TObjectPtr<APostProcessVolume> LitPost;
 
 	/** the sun, the sky light, the sky and the fog: off in the plain-colour view */
 	TArray<TWeakObjectPtr<USceneComponent>> Light;

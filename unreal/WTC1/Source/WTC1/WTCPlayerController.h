@@ -100,6 +100,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetLookedAt() const;
 
+	/** v2.7.12: the eye's adaptation now (Unreal's auto exposure, read off the game's view): X the exposure as EV100 (log2 of the white
+	 *  point's luminance), Y the scene's average luminance it adapts to (cd/m2); 0, 0 before the first frame */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FVector2D GetExposure() const;
+
 	/** the menu's sounds (WTCAudio): the tick when the pointer comes onto a button, the click when one is chosen */
 	FSlateSound GetMenuSound(bool bClick) const;
 
