@@ -465,7 +465,7 @@ Tags:
 
 125. **No steel face lies in a concrete face** (v2.5.11, the user's view down B3's pit: flicker): where steel reaches a slab's top or a
     band's face (a (+4) member's top flange, a clip's leg), the concrete stops on the steel's underside round it.
-    `tools/plans/zfight_scan.ts` lists the shared faces (the site check's EMBED skips them); run it after any concrete or steel change.
+    `tools/plans/zfight_scan.ts` lists the shared faces (the site check's EMBED skips them; `VIS=18`: only those that can be seen, v2.8.6); run it after any concrete or steel change.
 
 126. **Every part of every member is there** (v2.5.11, the user: "between columns 902 and 1002 / 907 and 1007 the beams have no web"):
     a change to a shape generator is checked on members of every kind, skewed ones included (a length rounded past the end dropped three

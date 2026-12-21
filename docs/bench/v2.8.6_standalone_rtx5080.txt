@@ -1,0 +1,59 @@
+The packaged (Shipping) game at Epic, 1600 x 900, RTX 5080: v2.7.15's package (before B1) and v2.8.6's (B1's structure whole), one after the other in one sitting (2026-12-21, the card idle beforehand).
+
+BEFORE (v2.7.15, no B1)
+Unreal UE_5.9 · Shipping (packaged) · 1600x900 · warm 60 s · the first frame 2.4 s after the start · peak RAM 2842 MB, GPU 4223 MB
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    275.1   3.6   3.9   4.5    8.4 |                 3.64   0.38   1.90   1.77   3.15
+-> pit edge, looking at the towers         moving   286.4   3.5   4.0   4.5    5.3 |                 3.49   0.39   1.95   1.96   3.00
+pit edge, looking at the towers            still    311.2   3.2   3.7   4.2    4.9 |                 3.21   0.36   1.94   2.02   2.72
+-> El 350 spandrels, outside               moving   293.3   3.4   4.0   4.4    5.0 |                 3.41   0.38   1.96   2.16   2.90
+El 350 spandrels, outside                  still    294.9   3.4   3.8   4.3    5.2 |                 3.39   0.37   1.87   1.90   2.90
+-> Floor 9 band, inside                    moving   307.7   3.2   3.7   3.9    4.6 |                 3.25   0.38   1.99   1.98   2.76
+Floor 9 band, inside                       still    324.9   3.0   3.6   3.8    5.0 |                 3.08   0.35   2.02   2.05   2.59
+-> pit floor among the columns             moving   322.4   3.1   3.6   3.9    4.5 |                 3.10   0.37   1.95   2.06   2.58
+pit floor among the columns                still    311.2   3.2   3.7   4.0    4.4 |                 3.21   0.39   1.94   2.04   2.72
+-> corner chamfer, outside                 moving   292.3   3.5   3.9   4.3    4.9 |                 3.42   0.41   1.96   1.99   2.93
+corner chamfer, outside                    still    288.7   3.5   3.8   4.4    5.2 |                 3.46   0.38   1.88   1.83   2.97
+-> aerial, both towers                     moving   278.1   3.6   3.9   4.5    5.2 |                 3.60   0.42   1.93   1.86   3.09
+pit edge, the sun turning 60 deg in 6 s    sweep    275.7   3.6   3.9   4.3    5.0 |                 3.63   0.40   1.87   1.88   3.15
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 · Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB   RAM MB
+spawn (B6, the walk's start)                        -        -        -        -     4183     2019
+aerial                                              -        -        -        -     4219     2047
+pit edge                                            -        -        -        -     4159     2047
+El 350 spandrels                                    -        -        -        -     4187     2064
+Floor 9 band                                        -        -        -        -     4159     2059
+pit floor among the columns                         -        -        -        -     4155     2064
+corner chamfer                                      -        -        -        -     4187     2062
+
+AFTER (v2.8.6, B1 whole)
+Unreal UE_5.9 · Shipping (packaged) · 1600x900 · warm 60 s · the first frame 2.6 s after the start · peak RAM 2761 MB, GPU 4250 MB
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    275.8   3.6   4.0   4.4    9.1 |                 3.63   0.38   1.90   1.80   3.15
+-> pit edge, looking at the towers         moving   287.1   3.5   4.0   4.4    5.1 |                 3.48   0.39   1.95   1.98   2.99
+pit edge, looking at the towers            still    307.1   3.2   3.8   4.3    5.2 |                 3.26   0.38   2.01   2.05   2.74
+-> El 350 spandrels, outside               moving   285.5   3.5   3.9   4.9   16.0 |                 3.50   0.40   2.00   2.02   2.95
+El 350 spandrels, outside                  still    295.7   3.4   3.8   4.3    5.1 |                 3.38   0.37   1.90   1.88   2.90
+-> Floor 9 band, inside                    moving   309.5   3.2   3.7   4.1    5.6 |                 3.23   0.37   1.99   2.12   2.75
+Floor 9 band, inside                       still    325.4   3.0   3.5   3.9    4.7 |                 3.07   0.34   1.99   2.07   2.59
+-> pit floor among the columns             moving   323.0   3.1   3.5   3.9    4.7 |                 3.10   0.37   2.03   2.09   2.59
+pit floor among the columns                still    311.5   3.2   3.6   4.0    5.1 |                 3.21   0.38   1.99   2.01   2.73
+-> corner chamfer, outside                 moving   291.1   3.4   3.8   4.3    5.0 |                 3.44   0.41   1.93   1.92   2.95
+corner chamfer, outside                    still    290.5   3.4   3.9   4.6    5.4 |                 3.44   0.39   1.88   1.99   2.96
+-> aerial, both towers                     moving   280.2   3.6   4.0   4.6    5.7 |                 3.57   0.42   1.93   1.98   3.08
+pit edge, the sun turning 60 deg in 6 s    sweep    274.5   3.6   3.9   4.5    5.5 |                 3.64   0.40   1.91   1.84   3.17
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 · Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB   RAM MB
+spawn (B6, the walk's start)                        -        -        -        -     4214     2050
+aerial                                              -        -        -        -     4217     2088
+pit edge                                            -        -        -        -     4185     2090
+El 350 spandrels                                    -        -        -        -     4221     2106
+Floor 9 band                                        -        -        -        -     4217     2094
+pit floor among the columns                         -        -        -        -     4185     2099
+corner chamfer                                      -        -        -        -     4185     2096

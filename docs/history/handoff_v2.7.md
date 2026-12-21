@@ -1,4 +1,4 @@
-# HANDOFF's §7 item 0 and log of conversation v2.7 (rounds v2.7.1 - v2.7.10), word for word; v2.7.11 is in HANDOFF §8
+# HANDOFF's §7 item 0 and log of conversation v2.7 (rounds v2.7.1 - v2.7.15), word for word
 
 ## §7 item 0, as it stood after v2.7.10
 
@@ -176,3 +176,56 @@
   memory line (JS heap after each loading step, the GPU's light / geometry / texture bytes); all of it in the HUD and the benchmark (new columns; light and memory in its header);
   `qa/bench.py` (the benchmark in a visible Chrome window, reports to `docs/bench/`), `tools/serve.mjs` + `.claude/launch.json`.  Nothing drawn or traced changed.  Checks: offline
   19 / 19; quick QA 19 / 19 on the card (233 s; v2.6.9's run had failed the residual-light check: unreliable, §7 item 0); the benchmark run on the card.
+
+## §8, the log of v2.7.11 - v2.7.15
+
+- **v2.7.15 (2026-12-20): the menus' sounds alone.**  The user, having heard v2.7.14: "the sounds are all terrible lol... you can scrap player sounds for now, just leave the gui
+  stuff."  Out: the steps, jumps and landings on every ground, the ladders' rungs, the trench covers, the wind, streets, birds and echo (228 of 230 files; `WTCAmbience`, `foley.ts`),
+  and the viewer's metal steps (v2.6.9), the same takes.  Kept: the menus' tick and click, the volumes for sounds to come, what the feet are on (`GetUnderfoot`, which the walk test reads
+  now in place of the steps heard).  `build_audio.py` now removes a dropped
+  sound's file itself (Unreal's `delete_asset` said yes and left it on disk, to be cooked).  Checks: the speakers' 2 / 2 in the packaged game (the click -10 dB, the tick -17; the menu, B6, walking,
+  sprinting, a jump: digital silence), walk 62 / 62, menu 71 / 71, browser QA 15 / 15; 721 MB; **257 – 303 fps** at Epic, v2.7.13's code the same evening 258 – 304
+  (`docs/bench/v2.7.15_standalone_rtx5080.txt`: 9% under v2.7.13's own record, the desktop's doing; compare runs of one sitting).
+- **v2.7.14 (2026-12-20): the user's walk, part 3: the sound (all but the menus' out in v2.7.15).**  *The silent menu:* `run.py sound` (new: the packaged game plays every sound in turn, `-wtcsound` in `WTCBench`, and
+  Windows' own level meter of its audio session is read from outside, `scripts/meter.ps1`) found the sounds coming out when called and nothing when the pointer itself moved on to a
+  button and pressed it: Unreal 5.9's `SButton` applies its style again at the end of its construction and the sounds given to it go; `SVoicedButton` (`WTCMenu.cpp`) sets them after.
+  The tick and the click also louder (peaks 0.18 -> 0.32, 0.45 -> 0.68).  *The sounds* (`tools/unreal/foley.ts`, `sounds.ts`; 230 files listed in `sounds.json`, which
+  `build_audio.py` now reads; `node tools/unreal/export.mjs sounds` makes them alone, 7 s): concrete, stone, gravel, soil, wood, tile, and the metal's five (`metalStep`, its walk
+  the viewer's own takes, unchanged), each walking (4 takes), running (4), crouched (3), jumping (2), landing (2), left foot and right in turn; matched by loudness as the ear weighs it
+  (A-weighted, the loudest 1/8 s: concrete -29 dBA, tile -27.5, gravel -26.5, soil -33, the grating -20; running +5, crouched -8, the jump -3, a landing +8.5); the echo apart from
+  the step (a fixed one was baked in, outdoors too); a cover lifted, set down, back on its gaskets.  *The atmosphere* (`WTCAmbience`, new): the wind (47 s), the streets (61 s) and a
+  closed space's air (37 s) as loops without a seam, car horns, a truck, a ship on the river, sparrows and gulls now and then from their own directions; 48 rays from the ears, 4 a
+  frame, tell how open the place is (1.00 over the site, 0.05 on B6, 0.00 in the foundation pit), which sets how loud and bright the outside is and how much echo a step has: no
+  marking by hand, the levels to come are heard at once.  `wtc.Atmosphere 0` turns it off.  Checks: the walk test 70 / 70, menu 73 / 73, the speakers' check 6 / 6 in the packaged game (peaks at 80 x 80: the click -10 dB, the tick -17, concrete -15, sprinting -11, the air -24 at the menu, -30 on B6),
+  browser QA 15 / 15; the packaged game 729 MB (721).  Its benchmark was not clean (another game on the card); v2.7.15's is
+  (`docs/bench/v2.7.14_standalone_rtx5080.txt`).
+- **v2.7.13 (2026-12-20): the user's walk, part 2: the trench covers.**  `tools/unreal/export.ts`: each of the 66 cover plates (tag `arch:fdn:cover:plate`) a mesh by itself, centred
+  on the plate (`architectural__checker_plate__cover_NN`; `site.json` `covers`), so the layers, the plain view and the steps' sound take it as any other piece; `build_site.py`
+  places them as `AWTCCover` (new: `WTCCover.h/.cpp`): looked at within 7 ft, E or a click lifts it (1.5 s: up 1.1 ft, across, down); its place is found then: beside the
+  trench, the side away from the body first, a level floor under nine points of it, the way over and the place clear of every post, curb, other cover and the body; refused with
+  the reason under the crosshair (stood on; the body in the opening; no clear floor).  `WTCCharacter`: the body stands on an edge only with its middle within 0.4 ft of it
+  (`PerchRadiusThreshold`; Unreal's default held it by its rim, so it walked across the open trench, 1'-11" clear, as if it were shut).  `DefaultEngine.ini`: the ray-tracing
+  geometry pool 800 MB (Unreal's 400 warned on screen in the developer builds since the exact meshes; no difference in five benchmark runs).  Checks: the walk test 62 / 62 (new: every
+  cover has a place; lifted, open, walked into, not shut over the body, jumped out of, put back exactly, not lifted from under the body, walked across; all 66 aside at once),
+  menu 73 / 73, browser QA 15 / 15, the packaged game 274 – 335 fps at Epic at 1600 x 900 (as v2.7.12 within the runs' noise), 164 – 204 fps maximised at 2560 x 1417
+  (`docs/bench/v2.7.13_standalone_rtx5080.txt`).
+- **v2.7.12 (2026-12-20): the user's walk, part 1: the grating, the pits, the railing.**  The user walked the packaged game and sent six things to do before B1 (their words in §7
+  item 0) and five pictures.  *The grating:* `scripts/build_site.py`: Nanite's fallback mesh exact (`fallback_relative_error` 0); before, traces under the grating found no floor at
+  81% of 10,201 points and every hit tilted; now each hit on a bar level at El 274.0 (80% fall between the bars, as they should).  The build 2 – 8 min (the first with the exact
+  meshes 8, the engine's cache after).  *The pits:* the new `look` command (`scripts/look.py`; `GetExposure` on the controller, read off the view by a scene view
+  extension in `WTCSite`): the pit measured 0.03 – 0.09 cd/m2 with the fog, 0.001 – 0.005 without it, B6 7.0 and 4.2: the haze is given a start 100 m from the eye and the eye a
+  floor, EV100 0 (`WTCSite::ApplyAirAndEye`); the levels, the grating and outdoors above the floor, unchanged.  *The model (both towers' builders, the browser viewer too):*
+  `foundations.ts` the B6 slab over Tower A's pit walls and 703's casing to the inside faces, the 4" x 4" corner whole in it; `data/tower_a/b5_concrete.json` the west strip's rail
+  round its north end (A-A-9 at 11.7 px/ft: across the end, the notch, back to the west wall; posts on the slab at El 250.5).  Checks: the walk test 50 / 50 (new: standing still
+  on the bars at three spots, walking across them, beyond each steep stair's head), the menu test 73 / 73, browser QA 15 / 15, the packaged game's smoke check and benchmark:
+  279 – 327 fps at Epic (v2.7.11: 275 – 320), GPU 2.6 – 3.1 ms, GPU memory 4.11 – 4.14 GB (3.75 – 3.78), RAM 2.00 – 2.06 GB, peak 2.7 (1.77 – 1.82, 1.9), 721 MB on disk (647)
+  (`docs/bench/v2.7.12_standalone_rtx5080.txt`).
+- **v2.7.11 (2026-12-20): the standalone game, measured; v2.7 closed** (the user: "go ahead").  `unreal/WTC1/Source/WTC1`: `WTCBench` (new: the packaged game's own
+  benchmark and smoke check, `-wtcbench` / `-wtcsmoke`; `AWTCStops`, the stops in the map), `WTCAudio` (`CountSounds`, `CountClasses`), `WTC1.Build.cs` (RenderCore);
+  `unreal/run.py` (`package`: BuildCookRun, Shipping without its symbol file, or `--development`; `standalone`: the packaged game or the editor's build run with its own
+  benchmark, GPU memory from Windows' counter, the same table as `bench`); `scripts/build_ways.py` (the stops and the spawn as `AWTCStops`); `unreal/README.md`;
+  `.gitignore` (`unreal/build/`).  `docs/bench/v2.7.11_standalone_rtx5080.txt` / `.json`.  The wrap-up: `CHANGES.md` v2.7; §7 item 0 and v2.7.1 – v2.7.10's log moved word for
+  word to `docs/history/handoff_v2.7.md`, v2.6.9's to `handoff_v2.6.md`.  Found on the way: the editor's build in `-game` carries 2.3 GB of RAM and 2 ms of render
+  thread a frame that the packaged Shipping game does not (the packaged Development build keeps the render thread's cost: Unreal's checks and stats); the in-game
+  benchmark in the editor's build gives bench.py's numbers (229 – 238 fps, the atlas 65.9% at the spawn), so the two agree.  Checks: compiled clean; the Shipping smoke
+  check (the menu, Explore, a walk, the plain view; 496 pieces, the ways, 22 sounds cooked); six benchmark runs; the walk test 41 / 41 and the menu test 73 / 73 (the editor's build, after the change); browser QA.

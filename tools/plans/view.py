@@ -2,13 +2,13 @@
   dump(box, rx, skip) -> faces of the built site in a box (tools/plans/region_dump.ts; y = El - 302)
   shot(faces, eye, target, out, fov, size, hide)        eye / target in model feet, with y given as an ELEVATION (El)
 Lines are drawn where one solid's plane meets another's (coplanar faces of one material join without a line, as in the model)."""
-import json, os, subprocess, re, struct
+import json, os, subprocess, re, shutil, struct, sys, tempfile
 import numpy as np, cv2
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); TMP = '/tmp'
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); TMP = '/tmp' if sys.platform != 'win32' else tempfile.gettempdir().replace('\\', '/')      # (Windows has no /tmp, v2.8.6)
 def build():
     subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-o', f'{TMP}/view', f'{ROOT}/tools/plans/view.c', '-lm'], check=True)
 def bundle():
-    subprocess.run(['npx', 'esbuild', 'tools/plans/region_dump.ts', '--bundle', '--platform=node', '--format=esm', f'--outfile={TMP}/region_dump.mjs', '--loader:.json=json', '--log-level=error'], cwd=ROOT, check=True)
+    subprocess.run([shutil.which('npx') or 'npx', 'esbuild', 'tools/plans/region_dump.ts', '--bundle', '--platform=node', '--format=esm', f'--outfile={TMP}/region_dump.mjs', '--loader:.json=json', '--log-level=error'], cwd=ROOT, check=True)
 def dump(box, rx='.', skip=None, out=f'{TMP}/region.json'):
     x0, e0, z0, x1, e1, z1 = box
     env = dict(os.environ, BOX=json.dumps([x0, e0 - 302, z0, x1, e1 - 302, z1]), RX=rx, OUT=out, NODE_OPTIONS='--max-old-space-size=8000')

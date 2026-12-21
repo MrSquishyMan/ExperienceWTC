@@ -30,6 +30,8 @@ Each casing looked at from below and from above on sheets coloured by elevation 
 - a run of beams spliced end to end takes one pair of faces and one soffit, the wider's and the deeper's (up to 2" apart): the core's four long lines had 1" side steps at 3126, 3160, 3163 and 3166, 2" at 3112
   and 3157, soffit steps of 1.3" at 3136 / 3122, 3164 / 2986 / 3165 and 3141 / 3110;
 - where a deep casing meets a shallower one at a column (5828 / 5218 at 1008), the deep one runs past the column to the shallow casings' far face, not to its middle;
+- (v2.8.6) the same at the core's four corners, where 3139, 2560 (24I79.9), 3147 and 2541 (16WF45) end beside 601, 608, 901 and 908 under the line that passes the column: their casing ran only to the
+  steel's own end, which lay open in its end face; it runs on to that line's far face;
 - 4864's soffit across the corridor whole; the slab closed over the pipe shaft beam's end at the north-east corner column; the pump room's sunk edge on 5716's casing face (a 2" lip of 1 1/2" stood beside it).
 
 Right as they stand: the lines at x -10 (12WF53 both, a class 1.3" shallower than their neighbours); the narrow slots beside 601 and 608 (detail 359A's 3/8" plates stand through the slab and fill them).

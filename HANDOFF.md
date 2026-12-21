@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.8.5 (2026-12-21; conversation v2.8, on the user's computer: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): v2.8.1 raw steel (321 members, their openings), v2.8.2 connections (every end from Book 6: 2,618 parts, 4,635 bolts), v2.8.3 concrete (the slab, conduit banks, casings, band, curbs), v2.8.4 platforms, railings, gratings (no iron stair by 1109: the user, v2.8.2), **v2.8.5** every joint and every casing checked one by one (now 2,630 parts, 4,706 bolts), v2.8.6 the full QA.  The user (v2.8): go from round to round without asking, unless there is a real question.  Before it: conversation v2.7, the engine (Unreal 5.9), §7 item 0 and `CHANGES.md` v2.7)
+**Last version:** v2.8.6 (2026-12-21; conversation v2.8, on the user's computer, closed: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; the next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -143,7 +143,7 @@ The old build stays published at https://claude.ai/artifact/U9pc1iW5cwwV7dTEkCP6
 | Site world | terrain sloping El 307 → 323 west to east; the slurry wall from the user's 242.dxf and the bathtub dug to El 241 inside it; Tower A and Tower B as columns (§6a, §6g); rock top ASSUMED El 252 | — |
 | Engine test lab | removed v2.7.3 (at the tag `v2.7.2`) | — |
 | Terrain | blocks split where their sides are hidden (no lightmap below the neighbours' surface); charts at least 2 texels across | — |
-| Tower A | (**v2.4: B6 and B5 checked again and finished, not yet reviewed:** B5's steel and connections, B5's concrete (v2.5.2 / v2.5.3: its column wraps, the part plan's block walls, the channels' casing and the concrete in the columns' lips taken out, RULES 122), openings on their strings, cavity walls, bands and channel casing, B6's footings against SA-1, 706 / 805 on "89'-0 1/2"", the grillage encasements filled) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed**; **B3 (v2.5)**: framing in place from SA-5's strings and Book 5 (v2.5.1, 335 members, 20-A-1 / 20-A-2 / Y-Y; `docs/readings/b3_framing.md`), every connection (v2.5.4 – v2.5.8), no studs (Book 5), the concrete (v2.5.9: slab by SCA-5 / SCA-6's marks, casings, the band, 70 openings, the corridor's ramps; `docs/readings/b3_concrete.md`), the user's answers (v2.5.10: the (+6") rooms, the SE bays 8"; B4's south slab stops at the refrigeration plant), the webless skewed beams and the slab's flicker on the floor-top steel fixed (v2.5.11); **the review (`docs/readings/b3_review_v2.5.md`): steel done (v2.5.12: 5696 at the NE stair, 2689 / 2703 on 904 / 906's centre lines, 310A to its plan), finished in v2.6.1**; **B2 (v2.6)**: framing (v2.6.3, 322 members; `docs/readings/b2_framing.md`), connections, concrete, gratings, stairs, railings (v2.6.4 – v2.6.9; `CHANGES.md` v2.6); **B1 (v2.8)**: the steel in place with its openings (v2.8.1, 321 members) and every connection (v2.8.2; `docs/readings/b1_framing.md`), the concrete (v2.8.3; `docs/readings/b1_concrete.md`), the pump platform, railings and gratings (v2.8.4), **v2.8.5** every joint and casing one by one; next v2.8.6, the full QA | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
+| Tower A | (**v2.4: B6 and B5 checked again and finished, not yet reviewed:** B5's steel and connections, B5's concrete (v2.5.2 / v2.5.3: its column wraps, the part plan's block walls, the channels' casing and the concrete in the columns' lips taken out, RULES 122), openings on their strings, cavity walls, bands and channel casing, B6's footings against SA-1, 706 / 805 on "89'-0 1/2"", the grillage encasements filled) the foundations from the rock up, the elevator pit, pits and trenches, the B6 slab (v2.1, archive §6ab – §6ah); the exterior wall below the trees and every column below Floor 1 (§6h, §6i); **B5**: framing (SA-3), posts, hangers, connections, slab, casings, step walls, iron stairs (v2.2.1 – v2.2.16, reviewed by the user); **B4**: framing (SA-4), every connection from Book 6, the 15" slab and the ramp (v2.2.17 – v2.2.21); v2.3: checked again sheet by sheet (`docs/readings/b4_review_v2.3.md`), connections corrected in v2.3.1, the concrete in v2.3.2 / v2.3.3 (the band over the wall, square at the corners, H-H, curbs, the corridor at 264'-6", every opening read again), 715 at 605 and SA-4 Z-Z's anchors in v2.3.4, 719 / 719A at 1006 in v2.3.6, Book 5's studs (11,630) in v2.3.7; X-X's two beams skipped (the user); **finished, not yet reviewed**; **B3 (v2.5)**: framing in place from SA-5's strings and Book 5 (v2.5.1, 335 members, 20-A-1 / 20-A-2 / Y-Y; `docs/readings/b3_framing.md`), every connection (v2.5.4 – v2.5.8), no studs (Book 5), the concrete (v2.5.9: slab by SCA-5 / SCA-6's marks, casings, the band, 70 openings, the corridor's ramps; `docs/readings/b3_concrete.md`), the user's answers (v2.5.10: the (+6") rooms, the SE bays 8"; B4's south slab stops at the refrigeration plant), the webless skewed beams and the slab's flicker on the floor-top steel fixed (v2.5.11); **the review (`docs/readings/b3_review_v2.5.md`): steel done (v2.5.12: 5696 at the NE stair, 2689 / 2703 on 904 / 906's centre lines, 310A to its plan), finished in v2.6.1**; **B2 (v2.6)**: framing (v2.6.3, 322 members; `docs/readings/b2_framing.md`), connections, concrete, gratings, stairs, railings (v2.6.4 – v2.6.9; `CHANGES.md` v2.6); **B1 (v2.8)**: the steel in place with its openings (v2.8.1, 321 members) and every connection (v2.8.2; `docs/readings/b1_framing.md`), the concrete (v2.8.3; `docs/readings/b1_concrete.md`), the pump platform, railings and gratings (v2.8.4), every joint and casing one by one (v2.8.5), the full QA (v2.8.6): **built, not yet reviewed** | not built (FE 50 / J1–J3 serve it; ERPC-SL5A named) |
 | Tower B | the foundations (v2.1, archive §6ad – §6ag); the PATH side: filter stone, ballast, tracks 3 / 4 / 5, piers, walls, Stair K-7 (v2.1.9 – v2.1.15); the 84 perimeter columns below Floor 1 and the whole exterior wall below the trees (struts, bracing, PATH trusses, Floor 1 spandrels, corners), plate by plate (§6j, §6k); core, its trusses over the tube and the interior columns (§6l) | — |
 | Structure (110 floors) | — | shell + facade |
 | Floors 77–83 | — | 82/78 hero, others core + tenant layouts |
@@ -200,13 +200,9 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    spawn (watched; nothing dropped); the packaged game's own icon, an installer, the unused plugins left out (34 MB).  A black ladder in direct light reads pale grey:
    the light, not its material.  The user tried the game by hand after v2.7.11 (the six items above).
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
-   - **v2.8, B1's structure, under way** (the user, 2026-12-20: "2.8 will pick right back up with B1"), in the user's six rounds (PROCESS §3).  Sources, page maps, open readings:
-     `docs/readings/b1_sources.md`; the steel: `docs/readings/b1_framing.md`.
-     1. **v2.8.1 raw steel: done** (321 members, 195 numbers; `tools/plans/b1_framing.py` on the shared engine `tools/plans/place.py`; the holes and slots of types 415, 416, 417, 470).
-     2. **v2.8.2 connections: done** (`tools/plans/conn_b1.py` on `connections.py` / `conn_b2.py`; 81 kinds of joints looked at one by one; section V-V's angles on the (+4) beams, 20-AB-3's Det. C).
-     3. **v2.8.3 concrete: done** (`tools/plans/b1_concrete.py`; `docs/readings/b1_concrete.md`, with its assumed readings).  4. **v2.8.4: done** (`src/building/pump_platform.ts`): the pump platform (6-AB2-30 / 31, 19-A-911, with its three 8WF31 at -1'-6"),
-        railings, gratings.  5. **v2.8.5: done**: every joint, then every casing, one by one (`tools/plans/bolt_check.ts`, `leg_check.py`).
-     6. **v2.8.6: next**: the full QA.  Then `CHANGES.md` v2.8 and the log to `docs/history/`.
+   - **v2.8, B1's structure: done** (v2.8.1 – v2.8.6, 2026-12-21; `CHANGES.md` v2.8, the rounds in `docs/history/handoff_v2.8.md`): 321 members, 2,630 connection parts and 4,706 bolts, the concrete, the pump platform,
+     the rails; every joint and casing looked at alone.  Generators `tools/plans/b1_framing.py`, `conn_b1.py`, `b1_concrete.py`, `src/building/pump_platform.ts`; readings `docs/readings/b1_sources.md`, `b1_framing.md`,
+     `b1_concrete.md`.  **Next: the user's review of B1; then, on their word, the concourse / Floor 1 (El 310)**, in the same six rounds (PROCESS §3).  Before it, a short round of its own: B2's and B3's missing bolts (open questions).
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
 2. **v2.4 — B6 and B5 checked again: done** (v2.4.1 – v2.4.8; `CHANGES.md` v2.4; its queue and the user's answers word for word in
@@ -233,7 +229,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    8-AB4-11.6 / 11.7, Tower B, SCB-144, 1308 / 1407): ignored.  Defaults accepted: the core elevator pits' slabs now, their CMU walls with
    the architecture; curbs / sills SCA-6 sends to A-A-12 built as structure.
 4. **Next: the structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
-   concrete floor by floor, each 100% before the next: **B3 (v2.5, above)** -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9.
+   concrete floor by floor, each 100% before the next: B3 (v2.5), B2 (v2.6), B1 (v2.8): built -> **concourse / Floor 1** -> ... -> 9.
    Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
    a type, purpose or elevation is uncertain.
 5. **Then the architecture, B6 to the 9th floor**, floor by floor (held until then: walls, doors, ceilings, lights, railings; every
@@ -276,7 +272,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 - **B1's joints (v2.8.5, for the user's review), assumed:** twelve fills under a shallower beam on a shared seat or splice plate (Book 6 shows shims without a size); 331A's three bolts side by side at 703.
   `docs/readings/b1_framing.md`.
 - **B2 and B3 have B1's bolt fault (v2.8.5, found, not touched):** framed ends on the second of two girders of one number on one line have no bolts through its web: `python tools/plans/leg_check.py b2` (b3) lists
-  them; the cure is `FINE['own']` in `connections.py`, on for B1 only.
+  them; the cure is `FINE['own']` in `connections.py`, on for B1 only.  26 ends of 54.1K on B2; 18 of 54.1K and 6 of 47.1K on B3; to look at: 349A on B3, 26.5K and 283J on B5.  B2 also has about 20 small places where steel and
+  concrete share a face in the open (`VIS=18 zfight_scan.ts`; the largest at 505 / 605 in the pits' floor).
 - **The iron stair by 1109 is not built** (the user, v2.8.2: "the little stair down to the pump room on b1/b2 was removed. ignore that opening"): not the stair of A-A-14 / A-A-16, nor its well "183'-2"" to
   "176'-2"" in B1's slab, nor the curbs round it; the slab runs through.
 - **B1 steel (v2.8, told to the user, not answered):** the 5332s by 201 - 212 on SA-7's 6'-3" (SCA-10: 6'-1"); 5633 (359, 301) has no row in Book 5: as 5634; 3163 as Book 5's 12WF58 (SA-7: 12WF53);
@@ -296,87 +293,17 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 4. **The light, toward "instant"** (the user, v2.2.11: no baking): v2.7.2 settled the traced light (settle measured, batches by GPU time); v2.7.3 took it out of the
    browser build.  v2.7.4: in Unreal the light is real time (Lumen, no baking), the sun moving every frame at 187 fps (§7 item 0); v2.7.5: Unreal is the engine; v2.7.11: in the packaged game the sun turning every frame at 277 fps (Epic).
-5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.7.15.
+5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.8.6.
 
 ---
 
 ## 8. Log
 
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
-`docs/history/handoff_v2.4.md`; v2.5 and v2.6 in `handoff_v2.5.md` / `handoff_v2.6.md` there; v2.7.1 – v2.7.10 (and v2.7's §7 item 0 as it stood) in `handoff_v2.7.md`.
+`docs/history/handoff_v2.4.md`; v2.5 – v2.8 in `handoff_v2.5.md` … `handoff_v2.8.md` there (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
-- **v2.8.5 (2026-12-21): every joint of B1, then every casing, one by one.**  All 642 ends looked at alone from above and below; every bolt measured (`tools/plans/bolt_check.ts`) and every leg without a bolt
-  listed (`tools/plans/leg_check.py`).  **Put right:** 23 framed ends without their bolts through the girder (two girders of one number on one line: the generator took the wrong one), bolts 1" from the
-  edges where the detail leaves the choice (a few it fixes stand .63" - .81" off), 5557's skewed angles, twelve fills under shallower beams (ASSUMED); 2,630 parts, 4,706 bolts, none on nothing, none through fewer than two plies.  **Casings:** each spliced run one pair of faces and one
-  soffit, corners closed at the columns, the slab whole at the north-east corner.  Overlaps 0, floating 0.  `docs/readings/b1_framing.md`, `b1_concrete.md`.  `qa/run.py` passed; Unreal rebuilt, walk 62 of 62,
-  menu 71 of 71, ten pictures looked at.  Benchmark in one sitting: stops 223.8 / 244.7 / 246.7 / 242.4 / 241.6 / 243.3 fps before, 223.9 / 246.9 / 246.6 / 246.4 / 238.9 / 244.0 after
-  (`docs/bench/v2.8.5_unreal_rtx5080.txt`).
-- **v2.8.4 (2026-12-21): the pump platform, railings and gratings** (6-AB2-30 / 31, 19-A-911, A-A-16; `src/building/pump_platform.ts`, `docs/readings/b1_framing.md`).  Three 8WF31 hung under the floor's
-  beams, six spring isolators on them, the 7'-0" x 18'-0" frame (8WF31, 8[11.5) with its pump seats, 34 planks of Grip Strut; the 3'-0" rails on the NW and SW shafts' curbs.  3102's casing stopped at the
-  box beam's casing (it ran 1' into a hoistway).  Overlaps 0, floating 0.  `qa/run.py` passed; Unreal rebuilt, walk 62 of 62, menu 71 of 71, ten pictures looked at.  Benchmark in one sitting: stops
-  217.1 / 244.6 / 247.2 / 246.3 / 243.0 / 245.8 fps before, 223.8 / 244.7 / 246.7 / 242.4 / 241.6 / 243.3 after (`docs/bench/v2.8.4_unreal_rtx5080.txt`).
-- **v2.8.3 (2026-12-21): B1's concrete** (SCA-9 / SCA-10 rev 3, 8-AB4-13, A-A-16; `tools/plans/b1_concrete.py`, `docs/readings/b1_concrete.md`).  The slab at El 294, 35,472 sq ft: 4 1/2", 6" by the core,
-  the 14 1/2" conduit banks with their two diagonals and their drop into the east wall, the pump room and the core's toilets 2" down, 64 openings on their strings, the casings, the band over the wall, the curbs.
-  Not built: the well of the removed iron stair by 1109 and its curbs (the user).  Overlaps 0, floating 0; 14 casing joints closed (`joints.py`).  `qa/run.py` passed; Unreal rebuilt, walk 62 of 62,
-  menu 71 of 71, ten pictures looked at.  Benchmark in one sitting: stops 219.0 / 239.7 / 245.3 / 242.8 / 239.6 / 243.6 fps before, 217.1 / 244.6 / 247.2 / 246.3 / 243.0 / 245.8 after
-  (`docs/bench/v2.8.3_unreal_rtx5080.txt`).
-- **v2.8.2 (2026-12-21): B1's connections.**  Every end of the 321 members from Book 6 (`tools/plans/conn_b1.py`, on `connections.py` and `conn_b2.py`): **2,618 parts, 4,635 bolts** (the welds named in each part's note, no bead modelled); section V-V's
-  angles along the (+4) beams (SA-6), 20-AB-3's Det. C at 504.  81 kinds of joints looked at one by one; overlaps 0, floating 0; B2, B3 and B5 unchanged.  `qa/run.py` passed; Unreal rebuilt, walk 62 of 62, menu 71 of 71,
-  seven pictures looked at.  Benchmark in one sitting: stops 219.4 / 239.4 / 235.5 / 239.2 / 239.2 / 239.0 fps before, 219.0 / 239.7 / 245.3 / 242.8 / 239.6 / 243.6 after
-  (`docs/bench/v2.8.2_unreal_rtx5080.txt`).  The user, during the round: the iron stair by 1109 was removed; neither it nor its opening is built (open questions).
-- **v2.8.1 (2026-12-21): B1's raw steel.**  SA-7 rev 5 read tile by tile, every member on its strings, shapes from Book 5: **321 members, 195 numbers** (`tools/plans/b1_framing.py`,
-  `b1_book5.py`; the placing itself is now a shared engine, `place.py`, for the levels above).  The openings in the webs (types 415, 416, 417 round, 470 slots), covers 400, plates 201 / 204, brackets 208;
-  20-AB-3's pipe shaft between 503 and 504.  Checked: Book 5's support kinds against every placed end (no mismatch), SA-7 laid over the model (120 columns registered; all but 17 members within 0.4 ft,
-  those read again), overlaps 0, floating 0.  `qa/run.py` 15 of 15; Unreal rebuilt (415 s: B1's new meshes), walk 62 of 62, menu 71 of 71.  Benchmark in one sitting: stops 224.7 / 240.0 / 237.6 / 241.2 /
-  238.4 / 238.2 fps before, 225.1 / 247.8 / 248.0 / 247.0 / 246.7 / 244.6 after: no cost (`docs/bench/v2.8.1_unreal_rtx5080.txt`).  Only 3136's four ends have their hardware (nothing else holds them).
-- **v2.7.15 (2026-12-20): the menus' sounds alone.**  The user, having heard v2.7.14: "the sounds are all terrible lol... you can scrap player sounds for now, just leave the gui
-  stuff."  Out: the steps, jumps and landings on every ground, the ladders' rungs, the trench covers, the wind, streets, birds and echo (228 of 230 files; `WTCAmbience`, `foley.ts`),
-  and the viewer's metal steps (v2.6.9), the same takes.  Kept: the menus' tick and click, the volumes for sounds to come, what the feet are on (`GetUnderfoot`, which the walk test reads
-  now in place of the steps heard).  `build_audio.py` now removes a dropped
-  sound's file itself (Unreal's `delete_asset` said yes and left it on disk, to be cooked).  Checks: the speakers' 2 / 2 in the packaged game (the click -10 dB, the tick -17; the menu, B6, walking,
-  sprinting, a jump: digital silence), walk 62 / 62, menu 71 / 71, browser QA 15 / 15; 721 MB; **257 – 303 fps** at Epic, v2.7.13's code the same evening 258 – 304
-  (`docs/bench/v2.7.15_standalone_rtx5080.txt`: 9% under v2.7.13's own record, the desktop's doing; compare runs of one sitting).
-- **v2.7.14 (2026-12-20): the user's walk, part 3: the sound (all but the menus' out in v2.7.15).**  *The silent menu:* `run.py sound` (new: the packaged game plays every sound in turn, `-wtcsound` in `WTCBench`, and
-  Windows' own level meter of its audio session is read from outside, `scripts/meter.ps1`) found the sounds coming out when called and nothing when the pointer itself moved on to a
-  button and pressed it: Unreal 5.9's `SButton` applies its style again at the end of its construction and the sounds given to it go; `SVoicedButton` (`WTCMenu.cpp`) sets them after.
-  The tick and the click also louder (peaks 0.18 -> 0.32, 0.45 -> 0.68).  *The sounds* (`tools/unreal/foley.ts`, `sounds.ts`; 230 files listed in `sounds.json`, which
-  `build_audio.py` now reads; `node tools/unreal/export.mjs sounds` makes them alone, 7 s): concrete, stone, gravel, soil, wood, tile, and the metal's five (`metalStep`, its walk
-  the viewer's own takes, unchanged), each walking (4 takes), running (4), crouched (3), jumping (2), landing (2), left foot and right in turn; matched by loudness as the ear weighs it
-  (A-weighted, the loudest 1/8 s: concrete -29 dBA, tile -27.5, gravel -26.5, soil -33, the grating -20; running +5, crouched -8, the jump -3, a landing +8.5); the echo apart from
-  the step (a fixed one was baked in, outdoors too); a cover lifted, set down, back on its gaskets.  *The atmosphere* (`WTCAmbience`, new): the wind (47 s), the streets (61 s) and a
-  closed space's air (37 s) as loops without a seam, car horns, a truck, a ship on the river, sparrows and gulls now and then from their own directions; 48 rays from the ears, 4 a
-  frame, tell how open the place is (1.00 over the site, 0.05 on B6, 0.00 in the foundation pit), which sets how loud and bright the outside is and how much echo a step has: no
-  marking by hand, the levels to come are heard at once.  `wtc.Atmosphere 0` turns it off.  Checks: the walk test 70 / 70, menu 73 / 73, the speakers' check 6 / 6 in the packaged game (peaks at 80 x 80: the click -10 dB, the tick -17, concrete -15, sprinting -11, the air -24 at the menu, -30 on B6),
-  browser QA 15 / 15; the packaged game 729 MB (721).  Its benchmark was not clean (another game on the card); v2.7.15's is
-  (`docs/bench/v2.7.14_standalone_rtx5080.txt`).
-- **v2.7.13 (2026-12-20): the user's walk, part 2: the trench covers.**  `tools/unreal/export.ts`: each of the 66 cover plates (tag `arch:fdn:cover:plate`) a mesh by itself, centred
-  on the plate (`architectural__checker_plate__cover_NN`; `site.json` `covers`), so the layers, the plain view and the steps' sound take it as any other piece; `build_site.py`
-  places them as `AWTCCover` (new: `WTCCover.h/.cpp`): looked at within 7 ft, E or a click lifts it (1.5 s: up 1.1 ft, across, down); its place is found then: beside the
-  trench, the side away from the body first, a level floor under nine points of it, the way over and the place clear of every post, curb, other cover and the body; refused with
-  the reason under the crosshair (stood on; the body in the opening; no clear floor).  `WTCCharacter`: the body stands on an edge only with its middle within 0.4 ft of it
-  (`PerchRadiusThreshold`; Unreal's default held it by its rim, so it walked across the open trench, 1'-11" clear, as if it were shut).  `DefaultEngine.ini`: the ray-tracing
-  geometry pool 800 MB (Unreal's 400 warned on screen in the developer builds since the exact meshes; no difference in five benchmark runs).  Checks: the walk test 62 / 62 (new: every
-  cover has a place; lifted, open, walked into, not shut over the body, jumped out of, put back exactly, not lifted from under the body, walked across; all 66 aside at once),
-  menu 73 / 73, browser QA 15 / 15, the packaged game 274 – 335 fps at Epic at 1600 x 900 (as v2.7.12 within the runs' noise), 164 – 204 fps maximised at 2560 x 1417
-  (`docs/bench/v2.7.13_standalone_rtx5080.txt`).
-- **v2.7.12 (2026-12-20): the user's walk, part 1: the grating, the pits, the railing.**  The user walked the packaged game and sent six things to do before B1 (their words in §7
-  item 0) and five pictures.  *The grating:* `scripts/build_site.py`: Nanite's fallback mesh exact (`fallback_relative_error` 0); before, traces under the grating found no floor at
-  81% of 10,201 points and every hit tilted; now each hit on a bar level at El 274.0 (80% fall between the bars, as they should).  The build 2 – 8 min (the first with the exact
-  meshes 8, the engine's cache after).  *The pits:* the new `look` command (`scripts/look.py`; `GetExposure` on the controller, read off the view by a scene view
-  extension in `WTCSite`): the pit measured 0.03 – 0.09 cd/m2 with the fog, 0.001 – 0.005 without it, B6 7.0 and 4.2: the haze is given a start 100 m from the eye and the eye a
-  floor, EV100 0 (`WTCSite::ApplyAirAndEye`); the levels, the grating and outdoors above the floor, unchanged.  *The model (both towers' builders, the browser viewer too):*
-  `foundations.ts` the B6 slab over Tower A's pit walls and 703's casing to the inside faces, the 4" x 4" corner whole in it; `data/tower_a/b5_concrete.json` the west strip's rail
-  round its north end (A-A-9 at 11.7 px/ft: across the end, the notch, back to the west wall; posts on the slab at El 250.5).  Checks: the walk test 50 / 50 (new: standing still
-  on the bars at three spots, walking across them, beyond each steep stair's head), the menu test 73 / 73, browser QA 15 / 15, the packaged game's smoke check and benchmark:
-  279 – 327 fps at Epic (v2.7.11: 275 – 320), GPU 2.6 – 3.1 ms, GPU memory 4.11 – 4.14 GB (3.75 – 3.78), RAM 2.00 – 2.06 GB, peak 2.7 (1.77 – 1.82, 1.9), 721 MB on disk (647)
-  (`docs/bench/v2.7.12_standalone_rtx5080.txt`).
-- **v2.7.11 (2026-12-20): the standalone game, measured; v2.7 closed** (the user: "go ahead").  `unreal/WTC1/Source/WTC1`: `WTCBench` (new: the packaged game's own
-  benchmark and smoke check, `-wtcbench` / `-wtcsmoke`; `AWTCStops`, the stops in the map), `WTCAudio` (`CountSounds`, `CountClasses`), `WTC1.Build.cs` (RenderCore);
-  `unreal/run.py` (`package`: BuildCookRun, Shipping without its symbol file, or `--development`; `standalone`: the packaged game or the editor's build run with its own
-  benchmark, GPU memory from Windows' counter, the same table as `bench`); `scripts/build_ways.py` (the stops and the spawn as `AWTCStops`); `unreal/README.md`;
-  `.gitignore` (`unreal/build/`).  `docs/bench/v2.7.11_standalone_rtx5080.txt` / `.json`.  The wrap-up: `CHANGES.md` v2.7; §7 item 0 and v2.7.1 – v2.7.10's log moved word for
-  word to `docs/history/handoff_v2.7.md`, v2.6.9's to `handoff_v2.6.md`.  Found on the way: the editor's build in `-game` carries 2.3 GB of RAM and 2 ms of render
-  thread a frame that the packaged Shipping game does not (the packaged Development build keeps the render thread's cost: Unreal's checks and stats); the in-game
-  benchmark in the editor's build gives bench.py's numbers (229 – 238 fps, the atlas 65.9% at the spawn), so the two agree.  Checks: compiled clean; the Shipping smoke
-  check (the menu, Explore, a walk, the plain view; 496 pieces, the ways, 22 sounds cooked); six benchmark runs; the walk test 41 / 41 and the menu test 73 / 73 (the editor's build, after the change); browser QA.
-
+- **v2.8.6 (2026-12-21): the full QA of B1, and v2.8's close.**  Every check run on the whole level: `end_check.py` (584 scheduled ends: all on their supports; 18 listed, un-numbered members and details whose support it
+  cannot name), `leg_check.py`, `bolt_check.ts`, overlaps 0, floating 0, bare steel by raster (only what is meant to be bare), `zfight_scan.ts`, which now lists only shared faces that can be seen (`VIS=18`): the casings
+  of 3139, 2560, 3147 and 2541 ended in one plane with their steel at the core's corners; they run on under the crossing casing to its far face.  `end_check.py` and `view.py` run on Windows now.  `qa/run.py` 15 of 15;
+  Unreal rebuilt, walk 62 of 62, menu 71 of 71, ten pictures looked at, the game packaged again, its sounds as they should be.  Benchmarks, each in one sitting: the editor's build 223.9 / 246.9 / 246.6 / 246.4 / 238.9 / 244.0 fps before, 223.6 / 247.4 / 248.5 / 245.6 / 241.2 / 244.5 after (`docs/bench/v2.8.6_unreal_rtx5080.txt`); the packaged game, all of B1 against v2.7.15's package:
+  275 – 325 fps before, 274 – 325 after, peak RAM 2842 -> 2761 MB, GPU memory 4223 -> 4250 MB, 739 MB on disk (`docs/bench/v2.8.6_standalone_rtx5080.txt`).

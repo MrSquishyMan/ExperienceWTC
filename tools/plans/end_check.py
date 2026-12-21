@@ -7,7 +7,7 @@ import numpy as np
 lv = sys.argv[1]; ROOT = V.ROOT
 L = json.load(open(f'{ROOT}/data/tower_a/{lv}_framing.json')); ref = L['ref']
 V.bundle()
-I = V.dump((-107, ref - 4, -107, 107, ref + 2, 107), f'^(str:{lv}|col:|strut|brace|spandrel)', None, f'/tmp/ends_{lv}.json')
+I = V.dump((-107, ref - 4, -107, 107, ref + 2, 107), f'^(str:{lv}|col:|strut|brace|spandrel)', None, f'{V.TMP}/ends_{lv}.json')
 B = [(it['tag'], np.array([p for q in it['polys'] for p in q])) for it in I if it['polys']]
 B = [(t, p.min(0), p.max(0)) for t, p in B]
 par = [(t, a, b) for t, a, b in B if ':conn:' in t]

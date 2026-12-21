@@ -6,6 +6,60 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.8 — 2026-12-20 – 12-21 (rounds v2.8.1 – v2.8.6) — B1's structure
+
+The ninth conversation, on the user's computer.  B1 (the service level, El 294'-0") was built in full from SA-7 rev 5, SCA-9 / SCA-10 rev 3, A-A-15 – A-A-18 and
+the structural books, in the six rounds the user set and made the template of every structural floor.
+
+### Added
+
+- **B1 raw steel (v2.8.1):** 321 members, 195 numbers, each on its string, shapes from Book 5; the round holes and slots in the webs (types 415, 416, 417, 470) and
+  their reinforcing plates; 20-AB-3's pipe shaft supports.
+- **B1 connections (v2.8.2, v2.8.5):** all 642 ends from Book 6: 2,630 plates and angle legs, 4,706 bolts; section V-V's angles on the (+4) beams.
+- **B1 concrete (v2.8.3):**
+  - The slab, 35,472 sq ft: 4 1/2", 6" by the core, the 14 1/2" conduit banks with their two diagonals and their drop into the east wall.
+  - The pump room and the core's toilets 2" down, 64 openings on their strings, the beams' casings, the band over the wall, the curbs of the shafts and doors.
+- **The pump platform (v2.8.4):** 7'-0" x 18'-0", hung under the floor on six spring isolators, its pump seats and 34 planks of Grip Strut (6-AB2-30 / 31, 19-A-911).
+- **B1's railings (v2.8.4):** 3'-0" on the curbs of the north-west and south-west A.C. shafts.
+- **Checks (v2.8.5, v2.8.6):** `tools/plans/bolt_check.ts` (what each bolt's head and nut stand on, its plies, its edges) and `tools/plans/leg_check.py` (every leg without a bolt);
+  `zfight_scan.ts` lists only the shared faces that can be seen; `end_check.py` runs on Windows.
+- The placing of a level's members is a shared engine now (`tools/plans/place.py`), for the floors above.
+
+### Changed or corrected
+
+- **23 framed ends of B1 had no bolts through the girder (v2.8.5):** two girders of one number stand on one line, and the generator took the wrong one.  Found by looking at
+  every end alone.
+- **Four deep girders at the core's corners (v2.8.6)** showed their steel in their casing's end face: the casing runs on under the crossing line to its outer face.
+- **B1's casings run smooth (v2.8.5):** each spliced run has one pair of faces and one soffit (side steps of 1" – 2" and soffit steps of 1.3" were there), the corners closed.
+- 5557's angles bent along its skewed web; twelve fills under shallower beams on shared seats and splices.
+- 3102's casing stopped at the box beam's (it ran 1' into a hoistway, v2.8.4).
+
+### Decisions with the user
+
+- **The six rounds of a structural floor** (PROCESS §3): raw steel; connections; concrete; platforms, railings and gratings; every joint and every casing checked one by one;
+  the final full QA.  "if more runs are necessary they can fit in-between".
+- From round to round without asking, unless there is a real question.  The next floor still waits for the user's word.
+- **The iron stair from B1 down to B2's pump room was removed: not built, and its opening ignored** (the slab runs through; no curbs or rail round it).
+
+### Handed on (HANDOFF §7)
+
+- **The user's review of B1.**  Then the next floor of PROCESS §1's order.
+- **B2 and B3 have the same missing bolts:** 26 framed ends on B2 (54.1K), 24 on B3 (54.1K, 47.1K) and some to look at on B3 and B5 (349A, 26.5K, 283J).  B2 also has about 20 small places where steel and concrete share a face.  Not touched in v2.8.
+- Left from v2.7: Unreal's fixtures, doors and flat materials when their time comes; which lighting faults the user sees; the lowest machine to plan for.
+
+### Open assumptions
+
+- 20-AB-3's "18 I 23.0" is no size in the Manual: built as 18 I 54.7.
+- The (+4) beams stand bare under a 4 1/2" slab; the SE shaft's curb is 8" high (its figure is smudged); the corner strips 6" wide and the 4" curb by 1103 are scaled.
+- The pump platform: the isolators' make, the fills under them, the grating's openings over the seats, its planks' widths.  It stands 2" over the bare slab beside it, whose filler
+  is not built.
+- The twelve fills (Book 6 shows shims without a size); 331A's three bolts side by side at 703.
+
+Rounds: v2.8.1 raw steel · v2.8.2 connections · v2.8.3 concrete · v2.8.4 the pump platform, railings and gratings · v2.8.5 every joint and every casing, one by one ·
+v2.8.6 the full QA, and the conversation's close
+
+---
+
 ## v2.7 — 2026-12-19 – 12-20 (rounds v2.7.1 – v2.7.15) — the engine: Unreal Engine 5, real-time light, the game rebuilt in it
 
 The eighth conversation, on the user's computer (RTX 5080).  The user asked for a modern engine's look and feel, light that updates in real time, and 120 fps as the

@@ -187,7 +187,12 @@ for (i, sd_, c, to, id_) in ENDS:
             # (those that reach this strip's side: their own end stands within 1'-6" of it)
             cross = [j for j in cross if (far(j) - c) * sg > -1e-6 and min(SPAN[j][0], SPAN[j][1]) - 1.5 < BAND[i][1] and max(SPAN[j]) + 1.5 > BAND[i][0]]
             if cross: v = max((far(j) for j in cross), key=lambda q: q * sg); ENDLOG['a closed corner'] += 1
-            elif to == 'beside': v = C_[k + 1] if sd_ else C_[k]; ENDLOG['the column\'s far face'] += 1
+            elif to == 'beside':
+                # (v2.8.6: a deeper beam ending beside the column its steel lower than the casing of a line that passes it, 3139 / 2560 / 3147 / 2541 at the core's corners: on to that line's far
+                # face; its steel's end lay open in the casing's end face, RULES 125)
+                over = [j for j in range(len(ms)) if j not in UNCASED and HZ[j] != HZ[i] and BOT[j] > ms[i]['top'] - dims(ms[i])[0] + 1e-3 and BAND[j][0] < c + sg * IN < BAND[j][1] and _band(ms[j])[3][0] < LN[i] < _band(ms[j])[3][1]]
+                if over: v = max((far(j) for j in over), key=lambda q: q * sg); ENDLOG['under the line that passes the column'] += 1; print('  passes under:', ms[i]['no'], 'to', round(v, 3), [ms[j]['no'] for j in over])
+                else: v = C_[k + 1] if sd_ else C_[k]; ENDLOG['the column\'s far face'] += 1
             else: v = C_[k] if sd_ else C_[k + 1]; ENDLOG['the column\'s face'] += 1
     SPAN[i][sd_] = max(v, c) if sd_ else min(v, c)
 SPAN = [tuple(v) for v in SPAN]

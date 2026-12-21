@@ -5,8 +5,14 @@
 import { buildSite } from '../../src/scenes/site';
 import { clipPoly, polyArea } from '../../src/world/cutgeom';
 import { worldFaces } from '../../src/world/overlap';
+import { insideSolid } from '../../src/world/cull';
+import { solidAABB } from '../../src/world/world';
 type V3 = [number, number, number];
+// VIS=18 (v2.8.6): only the pairs that can be seen: from a point of the shared face some line of sight within 75 degrees of its normal is free for that many inches
+// (a face pressed on a third piece, or in a column's hollow, never shows).
+const VIS = Number(process.env.VIS ?? 0);
 const w = buildSite().world;
+const YR = (JSON.parse(process.env.EL ?? '[-9999,9999]') as number[]).map(e => e - 302);   // (EL='[288,296]': the elevations VIS looks at)
 const RA = new RegExp(process.env.A ?? '^arch:b3:'), RB = new RegExp(process.env.B ?? '^(str:b3:|col:)');
 const faces = new Map<string, { tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean }[]>();
 for (const so of w.solids) {
@@ -21,6 +27,25 @@ for (const so of w.solids) {
   }
 }
 let n = 0;
+const grid = new Map<string, any[]>(), cell = (x: number, z: number) => `${Math.floor(x / 2)},${Math.floor(z / 2)}`;
+if (VIS) for (const so of w.solids) {
+  if (so.dynamic) continue; const b = solidAABB(so); if (b.max[0] - b.min[0] > 400 || b.max[1] < YR[0] || b.min[1] > YR[1]) continue;
+  for (let x = Math.floor(b.min[0] / 2); x <= Math.floor(b.max[0] / 2); x++) for (let z = Math.floor(b.min[2] / 2); z <= Math.floor(b.max[2] / 2); z++) { const k = `${x},${z}`; if (!grid.has(k)) grid.set(k, []); grid.get(k)!.push(so); }
+}
+const open = (poly: V3[], nn: V3) => {
+  const c = poly.reduce((s, v) => [s[0] + v[0] / poly.length, s[1] + v[1] / poly.length, s[2] + v[2] / poly.length], [0, 0, 0]);
+  return [c, ...poly.map(v => v.map((q, k) => q * 0.85 + c[k] * 0.15))].some(v => {
+    const hit = (d: V3, l: number) => { const p = v.map((q, k) => q + d[k] * l) as V3; return (grid.get(cell(p[0], p[2])) ?? []).some(so => insideSolid(so, p, 0)); };
+    if (hit(nn, 1 / 192)) return false;
+    const u: V3 = Math.abs(nn[1]) < 0.9 ? [nn[2], 0, -nn[0]] : [1, 0, 0], t: V3 = [nn[1] * u[2] - nn[2] * u[1], nn[2] * u[0] - nn[0] * u[2], nn[0] * u[1] - nn[1] * u[0]];
+    for (const tilt of [0, 25, 50, 75]) for (let a = 0; a < (tilt ? 12 : 1); a++) {
+      const ct = Math.cos(tilt * Math.PI / 180), st = Math.sin(tilt * Math.PI / 180), ca = Math.cos(a * Math.PI / 6) * st, sa = Math.sin(a * Math.PI / 6) * st, d = nn.map((q, k) => q * ct + u[k] * ca + t[k] * sa) as V3;
+      let ok = true; for (let l = 1 / 64; l < VIS / 12 && ok; l += l < 0.25 ? 1 / 48 : 1 / 16) ok = !hit(d, l);
+      if (ok) return true;
+    }
+    return false;
+  });
+};
 for (const list of faces.values()) {
   const A = list.filter(f => f.a), Bs = list.filter(f => !f.a);
   for (const p of A) for (const q of Bs) {
@@ -32,7 +57,7 @@ for (const list of faces.values()) {
       const l = Math.hypot(...o);
       poly = clipPoly(poly, [o[0] / l, o[1] / l, o[2] / l, (o[0] * P[0] + o[1] * P[1] + o[2] * P[2]) / l - 5e-4]);
     }
-    if (poly.length >= 3 && polyArea(poly) > 1e-5) {
+    if (poly.length >= 3 && polyArea(poly) > 1e-5 && (!VIS || open(poly, q.n))) {
       n++;
       const c = poly.reduce((s, v) => [s[0] + v[0] / poly.length, s[1] + v[1] / poly.length, s[2] + v[2] / poly.length], [0, 0, 0]);
       console.log(`zfight ${p.tag} | ${q.tag} n ${q.n.map(v => v.toFixed(2)).join(',')} at ${c[0].toFixed(2)},${(c[1] + 302).toFixed(3)},${c[2].toFixed(2)} area ${(polyArea(poly) * 144).toFixed(1)} sq in`);
