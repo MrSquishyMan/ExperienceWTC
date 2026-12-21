@@ -19435,14 +19435,14 @@
   },
   {
    "lo": [
-    90.0933,
+    90.02271,
     292.99728,
-    -54.31583
+    -54.33704
    ],
    "hi": [
-    90.11934,
+    90.04875,
     293.45562,
-    -53.9825
+    -54.00371
    ],
    "g": "m49a",
    "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -19450,14 +19450,47 @@
   },
   {
    "lo": [
-    90.11934,
+    90.04875,
     292.99728,
-    -54.00854
+    -54.02319
    ],
    "hi": [
-    90.38497,
+    90.31437,
     293.45562,
-    -53.9825
+    -53.91782
+   ],
+   "poly": [
+    [
+     90.04875,
+     -53.99604
+    ],
+    [
+     90.31437,
+     -53.91782
+    ],
+    [
+     90.31437,
+     -53.94497
+    ],
+    [
+     90.04875,
+     -54.02319
+    ]
+   ],
+   "g": "m49a",
+   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5); bent to the skew, the leg along the web",
+   "tag": "conn:5557a:angle"
+  },
+  {
+   "lo": [
+    90.02271,
+    292.99728,
+    -53.97519
+   ],
+   "hi": [
+    90.04875,
+    293.45562,
+    -53.64186
    ],
    "g": "m49a",
    "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -19465,61 +19498,64 @@
   },
   {
    "lo": [
-    90.0933,
+    90.04875,
     292.99728,
-    -53.87661
+    -53.97519
    ],
    "hi": [
-    90.11934,
+    90.31437,
     293.45562,
-    -53.54328
+    -53.86983
+   ],
+   "poly": [
+    [
+     90.04875,
+     -53.97519
+    ],
+    [
+     90.31437,
+     -53.89698
+    ],
+    [
+     90.31437,
+     -53.86983
+    ],
+    [
+     90.04875,
+     -53.94805
+    ]
    ],
    "g": "m49a",
-   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
-   "tag": "conn:5557a:angle"
-  },
-  {
-   "lo": [
-    90.11934,
-    292.99728,
-    -53.87661
-   ],
-   "hi": [
-    90.38497,
-    293.45562,
-    -53.85057
-   ],
-   "g": "m49a",
-   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5); bent to the skew, the leg along the web",
    "tag": "conn:5557a:angle"
   },
   {
    "lo": [
     101.8856,
     293.02503,
-    -50.49003
+    -50.48961
    ],
    "hi": [
     102.3856,
     293.48337,
-    -50.2803
+    -50.27722
    ],
    "poly": [
     [
      102.3856,
-     -50.3428
+     -50.34238
     ],
     [
      101.8856,
-     -50.49003
+     -50.48961
     ],
     [
      101.8856,
-     -50.42753
+     -50.42446
     ],
     [
      102.3856,
-     -50.2803
+     -50.27722
     ]
    ],
    "g": "m49b",
@@ -47000,7 +47036,7 @@
   },
   {
    "lo": [
-    13.79153,
+    13.70699,
     292.51087,
     -3.8335
    ],
@@ -54944,6 +54980,186 @@
    "g": "conn:vv238",
    "src": "2572: SA-6 section V-V (SA-7 sends there): L 3 x 2 x 5/16 each side of the web, its 3\" leg out 8\" under the beam's top, for the slab, held clear of the connections; the 3/4\" holes @ 12\" 5\" under the top (for the slab's bars) not built",
    "tag": "conn:vv238"
+  },
+  {
+   "lo": [
+    -3.47953,
+    292.65337,
+    -5.02117
+   ],
+   "hi": [
+    -2.93787,
+    292.67003,
+    -3.943
+   ],
+   "g": "m259a",
+   "tag": "conn:3142a:fill",
+   "src": "3142 (12WF27) left end, Book 5 support 208E: 6-AB1-13.2 / 13.1 detail 208E: P 6 x 5/8 (B 1'-0\"), Q / R 3/4 across the girder and both beams (top shimmed; their outline scaled), N 4 - 1\", M 2 - 1\" in the girder's flanges, K / L 8 - 1\" @ 3\" in each beam's; a fill 0.20\" under 3122's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    -3.7493,
+    292.65337,
+    -3.93783
+   ],
+   "hi": [
+    -2.93787,
+    292.67003,
+    -3.39617
+   ],
+   "g": "m259a",
+   "tag": "conn:3142a:fill",
+   "src": "3142 (12WF27) left end, Book 5 support 208E: 6-AB1-13.2 / 13.1 detail 208E: P 6 x 5/8 (B 1'-0\"), Q / R 3/4 across the girder and both beams (top shimmed; their outline scaled), N 4 - 1\", M 2 - 1\" in the girder's flanges, K / L 8 - 1\" @ 3\" in each beam's; a fill 0.20\" under 3142's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    -40.60703,
+    292.63503,
+    6.6666
+   ],
+   "hi": [
+    -40.06037,
+    292.6467,
+    8.12803
+   ],
+   "g": "m289b",
+   "tag": "conn:4899b:fill",
+   "src": "4899 (12WF36) right end, Book 5 support 287F: 6-AB1-94.2 / 94.3 detail 287F: P 6 x 3/4 (A 1'-4\"), Q 3/4 under the girder and both beams (an outline from the column's width out along the beams, scaled), R 3/4 on the girder (top, shimmed), F / L 4 - 1\" and J 2 - 1\" in the girder's flanges, G / H 4 - 7/8\" in each beam's bottom flange; a fill 0.14\" under 4899's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    -13.7218,
+    292.63503,
+    7.35137
+   ],
+   "hi": [
+    -13.10197,
+    292.6467,
+    7.89803
+   ],
+   "g": "m290b",
+   "tag": "conn:4900b:fill",
+   "src": "4900 (12WF36) right end, Book 5 support 287F: 6-AB1-94.2 / 94.3 detail 287F: P 6 x 3/4 (A 1'-4\"), Q 3/4 under the girder and both beams (an outline from the column's width out along the beams, scaled), R 3/4 on the girder (top, shimmed), F / L 4 - 1\" and J 2 - 1\" in the girder's flanges, G / H 4 - 7/8\" in each beam's bottom flange; a fill 0.14\" under 3115's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    -14.27363,
+    292.63503,
+    6.8333
+   ],
+   "hi": [
+    -13.72697,
+    292.6467,
+    8.12803
+   ],
+   "g": "m290b",
+   "tag": "conn:4900b:fill",
+   "src": "4900 (12WF36) right end, Book 5 support 287F: 6-AB1-94.2 / 94.3 detail 287F: P 6 x 3/4 (A 1'-4\"), Q 3/4 under the girder and both beams (an outline from the column's width out along the beams, scaled), R 3/4 on the girder (top, shimmed), F / L 4 - 1\" and J 2 - 1\" in the girder's flanges, G / H 4 - 7/8\" in each beam's bottom flange; a fill 0.14\" under 4900's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    13.64297,
+    292.63503,
+    7.35387
+   ],
+   "hi": [
+    14.2628,
+    292.67003,
+    7.89553
+   ],
+   "g": "m293b",
+   "tag": "conn:4903b:fill",
+   "src": "4903 (12WF36) right end, Book 5 support 287F: 6-AB1-94.2 / 94.3 detail 287F: P 6 x 3/4 (A 1'-4\"), Q 3/4 under the girder and both beams (an outline from the column's width out along the beams, scaled), R 3/4 on the girder (top, shimmed), F / L 4 - 1\" and J 2 - 1\" in the girder's flanges, G / H 4 - 7/8\" in each beam's bottom flange; a fill 0.42\" under 3116's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    14.26797,
+    292.63503,
+    6.8333
+   ],
+   "hi": [
+    14.81463,
+    292.6467,
+    8.12803
+   ],
+   "g": "m293b",
+   "tag": "conn:4903b:fill",
+   "src": "4903 (12WF36) right end, Book 5 support 287F: 6-AB1-94.2 / 94.3 detail 287F: P 6 x 3/4 (A 1'-4\"), Q 3/4 under the girder and both beams (an outline from the column's width out along the beams, scaled), R 3/4 on the girder (top, shimmed), F / L 4 - 1\" and J 2 - 1\" in the girder's flanges, G / H 4 - 7/8\" in each beam's bottom flange; a fill 0.14\" under 4903's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    40.05967,
+    292.63503,
+    6.6666
+   ],
+   "hi": [
+    40.60633,
+    292.6467,
+    8.12803
+   ],
+   "g": "m295b",
+   "tag": "conn:4905b:fill",
+   "src": "4905 (12WF36) right end, Book 5 support 287F: 6-AB1-94.2 / 94.3 detail 287F: P 6 x 3/4 (A 1'-4\"), Q 3/4 under the girder and both beams (an outline from the column's width out along the beams, scaled), R 3/4 on the girder (top, shimmed), F / L 4 - 1\" and J 2 - 1\" in the girder's flanges, G / H 4 - 7/8\" in each beam's bottom flange; a fill 0.14\" under 4905's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    -43.167,
+    292.32337,
+    23.29133
+   ],
+   "hi": [
+    -42.33367,
+    292.33337,
+    23.87467
+   ],
+   "g": "m297a",
+   "tag": "conn:3148a:fill",
+   "src": "3148 / 3147: 6-AB2-81 detail 401B: PL P 1/2 each side of the web, K 6 - 7/8\" in 2 rows @ 3\" each side; PL Q 1/2 on both flanges (shimmed), L 6 - 7/8\" @ 3\" each side, 5\" across the joint; a fill 0.12\" under 3148's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    -28.50013,
+    292.32337,
+    23.29133
+   ],
+   "hi": [
+    -27.6668,
+    292.33337,
+    23.87467
+   ],
+   "g": "m297b",
+   "tag": "conn:3148b:fill",
+   "src": "3148 / 3149: 6-AB2-81 detail 401B: PL P 1/2 each side of the web, K 6 - 7/8\" in 2 rows @ 3\" each side; PL Q 1/2 on both flanges (shimmed), L 6 - 7/8\" @ 3\" each side, 5\" across the joint; a fill 0.12\" under 3148's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    27.1668,
+    292.32337,
+    23.29133
+   ],
+   "hi": [
+    28.00013,
+    292.33337,
+    23.87467
+   ],
+   "g": "m301a",
+   "tag": "conn:3175a:fill",
+   "src": "3175 / 3150: 6-AB2-81 detail 401B: PL P 1/2 each side of the web, K 6 - 7/8\" in 2 rows @ 3\" each side; PL Q 1/2 on both flanges (shimmed), L 6 - 7/8\" @ 3\" each side, 5\" across the joint; a fill 0.12\" under 3175's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
+  },
+  {
+   "lo": [
+    41.33327,
+    292.32337,
+    23.29133
+   ],
+   "hi": [
+    42.1666,
+    292.33337,
+    23.87467
+   ],
+   "g": "m301b",
+   "tag": "conn:3175b:fill",
+   "src": "3175 / 2541: 6-AB2-81 detail 401B: PL P 1/2 each side of the web, K 6 - 7/8\" in 2 rows @ 3\" each side; PL Q 1/2 on both flanges (shimmed), L 6 - 7/8\" @ 3\" each side, 5\" across the joint; a fill 0.12\" under 3175's flange (the plate stands level under the deeper beam beside it; ASSUMED)"
   }
  ],
  "bolts": [
@@ -54976,7 +55192,7 @@
   {
    "ax": 1,
    "p": [
-    -90.17083,
+    -90.14583,
     -73.30493
    ],
    "c0": 293.69274,
@@ -54989,7 +55205,7 @@
   {
    "ax": 1,
    "p": [
-    -89.82917,
+    -89.85417,
     -73.30493
    ],
    "c0": 293.69274,
@@ -55301,7 +55517,7 @@
   {
    "ax": 1,
    "p": [
-    -70.17083,
+    -70.14583,
     -73.31533
    ],
    "c0": 293.69274,
@@ -55314,7 +55530,7 @@
   {
    "ax": 1,
    "p": [
-    -69.82917,
+    -69.85417,
     -73.31533
    ],
    "c0": 293.69274,
@@ -55416,6 +55632,32 @@
    "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -60.22792,
+    292.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77208,
+    292.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15482,
@@ -55429,6 +55671,32 @@
    "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -60.22792,
+    293.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77208,
+    293.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40482,
@@ -55440,6 +55708,32 @@
    "flat": "y",
    "g": "m3a",
    "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -60.22792,
+    293.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77208,
+    293.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -55548,7 +55842,7 @@
   {
    "ax": 1,
    "p": [
-    -50.17083,
+    -50.14583,
     -73.31533
    ],
    "c0": 293.69274,
@@ -55561,7 +55855,7 @@
   {
    "ax": 1,
    "p": [
-    -49.82917,
+    -49.85417,
     -73.31533
    ],
    "c0": 293.69274,
@@ -55873,7 +56167,7 @@
   {
    "ax": 1,
    "p": [
-    -30.17083,
+    -30.14583,
     -73.31533
    ],
    "c0": 293.69274,
@@ -55886,7 +56180,7 @@
   {
    "ax": 1,
    "p": [
-    -29.82917,
+    -29.85417,
     -73.31533
    ],
    "c0": 293.69274,
@@ -55988,6 +56282,32 @@
    "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -20.22271,
+    292.90503
+   ],
+   "c0": -72.63555,
+   "c1": -72.53185,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77729,
+    292.90503
+   ],
+   "c0": -72.63555,
+   "c1": -72.53185,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15503,
@@ -56001,6 +56321,32 @@
    "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -20.22271,
+    293.15503
+   ],
+   "c0": -72.63555,
+   "c1": -72.53185,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77729,
+    293.15503
+   ],
+   "c0": -72.63555,
+   "c1": -72.53185,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40503,
@@ -56012,6 +56358,32 @@
    "flat": "y",
    "g": "m7a",
    "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -20.22271,
+    293.40503
+   ],
+   "c0": -72.63555,
+   "c1": -72.53185,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77729,
+    293.40503
+   ],
+   "c0": -72.63555,
+   "c1": -72.53185,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5630 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5789 (12WF50) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -56120,7 +56492,7 @@
   {
    "ax": 1,
    "p": [
-    -10.17083,
+    -10.14583,
     -73.31533
    ],
    "c0": 293.69274,
@@ -56133,7 +56505,7 @@
   {
    "ax": 1,
    "p": [
-    -9.82917,
+    -9.85417,
     -73.31533
    ],
    "c0": 293.69274,
@@ -56445,7 +56817,7 @@
   {
    "ax": 1,
    "p": [
-    9.82917,
+    9.85417,
     -73.31533
    ],
    "c0": 293.69274,
@@ -56458,7 +56830,7 @@
   {
    "ax": 1,
    "p": [
-    10.17083,
+    10.14583,
     -73.31533
    ],
    "c0": 293.69274,
@@ -56770,7 +57142,7 @@
   {
    "ax": 1,
    "p": [
-    29.82917,
+    29.85417,
     -73.31533
    ],
    "c0": 293.69274,
@@ -56783,7 +57155,7 @@
   {
    "ax": 1,
    "p": [
-    30.17083,
+    30.14583,
     -73.31533
    ],
    "c0": 293.69274,
@@ -56885,6 +57257,32 @@
    "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    39.77729,
+    292.90253
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22271,
+    292.90253
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15253,
@@ -56898,6 +57296,32 @@
    "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    39.77729,
+    293.15253
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22271,
+    293.15253
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40253,
@@ -56909,6 +57333,32 @@
    "flat": "y",
    "g": "m13a",
    "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    39.77729,
+    293.40253
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22271,
+    293.40253
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5625 (12WF53) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
   },
   {
    "ax": 0,
@@ -57017,7 +57467,7 @@
   {
    "ax": 1,
    "p": [
-    49.82917,
+    49.85417,
     -73.31533
    ],
    "c0": 293.69274,
@@ -57030,7 +57480,7 @@
   {
    "ax": 1,
    "p": [
-    50.17083,
+    50.14583,
     -73.31533
    ],
    "c0": 293.69274,
@@ -57132,6 +57582,32 @@
    "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    59.77208,
+    292.89587
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m15a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22792,
+    292.89587
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m15a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
    "ax": 0,
    "p": [
     293.14587,
@@ -57145,6 +57621,32 @@
    "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    59.77208,
+    293.14587
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m15a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22792,
+    293.14587
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m15a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
    "ax": 0,
    "p": [
     293.39587,
@@ -57156,6 +57658,32 @@
    "flat": "y",
    "g": "m15a",
    "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    59.77208,
+    293.39587
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m15a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22792,
+    293.39587
+   ],
+   "c0": -72.63765,
+   "c1": -72.52454,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m15a",
+   "src": "5629 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5786 (12WF85) right end, Book 5 support 70.7K"
   },
   {
    "ax": 0,
@@ -57264,7 +57792,7 @@
   {
    "ax": 1,
    "p": [
-    69.82917,
+    69.85417,
     -73.31533
    ],
    "c0": 293.69274,
@@ -57277,7 +57805,7 @@
   {
    "ax": 1,
    "p": [
-    70.17083,
+    70.14583,
     -73.31533
    ],
    "c0": 293.69274,
@@ -57550,7 +58078,7 @@
   {
    "ax": 1,
    "p": [
-    89.99547,
+    90.02047,
     -73.30913
    ],
    "c0": 293.69274,
@@ -57563,7 +58091,7 @@
   {
    "ax": 1,
    "p": [
-    90.33713,
+    90.31213,
     -73.30913
    ],
    "c0": 293.69274,
@@ -57681,7 +58209,7 @@
    "ax": 1,
    "p": [
     -89.84057,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -57694,7 +58222,7 @@
    "ax": 1,
    "p": [
     -89.84057,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -57733,7 +58261,7 @@
    "ax": 1,
    "p": [
     -70.16363,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -57746,7 +58274,7 @@
    "ax": 1,
    "p": [
     -70.16363,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -57785,7 +58313,7 @@
    "ax": 1,
    "p": [
     -69.83717,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -57798,7 +58326,7 @@
    "ax": 1,
    "p": [
     -69.83717,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -57837,7 +58365,7 @@
    "ax": 1,
    "p": [
     -50.16353,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -57850,7 +58378,7 @@
    "ax": 1,
    "p": [
     -50.16353,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -57889,7 +58417,7 @@
    "ax": 1,
    "p": [
     -49.83707,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -57902,7 +58430,7 @@
    "ax": 1,
    "p": [
     -49.83707,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -57941,7 +58469,7 @@
    "ax": 1,
    "p": [
     -30.16343,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -57954,7 +58482,7 @@
    "ax": 1,
    "p": [
     -30.16343,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -57993,7 +58521,7 @@
    "ax": 1,
    "p": [
     -29.83697,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -58006,7 +58534,7 @@
    "ax": 1,
    "p": [
     -29.83697,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -58045,7 +58573,7 @@
    "ax": 1,
    "p": [
     -10.16333,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -58058,7 +58586,7 @@
    "ax": 1,
    "p": [
     -10.16333,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -58097,7 +58625,7 @@
    "ax": 1,
    "p": [
     -9.83687,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.58995,
@@ -58110,7 +58638,7 @@
    "ax": 1,
    "p": [
     -9.83687,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.58995,
@@ -58149,7 +58677,7 @@
    "ax": 1,
    "p": [
     9.83667,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.58995,
@@ -58162,7 +58690,7 @@
    "ax": 1,
    "p": [
     9.83667,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.58995,
@@ -58201,7 +58729,7 @@
    "ax": 1,
    "p": [
     10.16313,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58214,7 +58742,7 @@
    "ax": 1,
    "p": [
     10.16313,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58253,7 +58781,7 @@
    "ax": 1,
    "p": [
     29.83677,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58266,7 +58794,7 @@
    "ax": 1,
    "p": [
     29.83677,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58305,7 +58833,7 @@
    "ax": 1,
    "p": [
     30.16323,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58318,7 +58846,7 @@
    "ax": 1,
    "p": [
     30.16323,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58357,7 +58885,7 @@
    "ax": 1,
    "p": [
     49.83687,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58370,7 +58898,7 @@
    "ax": 1,
    "p": [
     49.83687,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58409,7 +58937,7 @@
    "ax": 1,
    "p": [
     50.16333,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58422,7 +58950,7 @@
    "ax": 1,
    "p": [
     50.16333,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58461,7 +58989,7 @@
    "ax": 1,
    "p": [
     69.83657,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58474,7 +59002,7 @@
    "ax": 1,
    "p": [
     69.83657,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.59537,
@@ -58513,7 +59041,7 @@
    "ax": 1,
    "p": [
     70.16383,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -58526,7 +59054,7 @@
    "ax": 1,
    "p": [
     70.16383,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -58565,7 +59093,7 @@
    "ax": 1,
    "p": [
     89.83857,
-    -72.75453
+    -72.72953
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -58578,7 +59106,7 @@
    "ax": 1,
    "p": [
     89.83857,
-    -72.41287
+    -72.43787
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -61136,25 +61664,12 @@
    "src": "5558 (10WF21) right end, Book 5 support 761A: 6-AB1-257 detail 761A: a piece of 12I50 welded 5/16 to the column, K 4 - 1\" through its web (slotted); built as its web (0.687\"), the piece's flanges not built (ASSUMED, as 761B)"
   },
   {
-   "ax": 2,
-   "p": [
-    90.2808,
-    293.10145
-   ],
-   "c0": -54.00854,
-   "c1": -53.85057,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m49a",
-   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
-  },
-  {
    "ax": 0,
    "p": [
     293.10145,
-    -54.19083
+    -54.21162
    ],
-   "c0": 90.11934,
+   "c0": 90.04875,
    "c1": 89.97729,
    "d": 0.75,
    "flat": "y",
@@ -61165,35 +61680,9 @@
    "ax": 0,
    "p": [
     293.10145,
-    -53.75417
+    -53.77495
    ],
-   "c0": 90.11934,
-   "c1": 89.97729,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m49a",
-   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    90.2808,
-    293.35145
-   ],
-   "c0": -54.00854,
-   "c1": -53.85057,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m49a",
-   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    293.35145,
-    -54.19083
-   ],
-   "c0": 90.11934,
+   "c0": 90.04875,
    "c1": 89.97729,
    "d": 0.75,
    "flat": "y",
@@ -61204,9 +61693,9 @@
    "ax": 0,
    "p": [
     293.35145,
-    -53.75417
+    -54.21162
    ],
-   "c0": 90.11934,
+   "c0": 90.04875,
    "c1": 89.97729,
    "d": 0.75,
    "flat": "y",
@@ -61214,56 +61703,17 @@
    "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 2,
+   "ax": 0,
    "p": [
-    102.2606,
-    293.1292
+    293.35145,
+    -53.77495
    ],
-   "c0": -50.42415,
-   "c1": -50.29257,
-   "d": 1.0,
+   "c0": 90.04875,
+   "c1": 89.97729,
+   "d": 0.75,
    "flat": "y",
-   "g": "m49b",
-   "src": "5557 (10WF21) right end, Book 5 support 760A: 6-AB1-250 detail 760A: PL P 3/4 welded C.P. to the column, K 4 - 1\" (two lines 3\" apart, 1 1/2\" off the face), slotted holes in P; the beam is skewed: the plate along its web"
-  },
-  {
-   "ax": 2,
-   "p": [
-    102.2606,
-    293.3792
-   ],
-   "c0": -50.42415,
-   "c1": -50.29257,
-   "d": 1.0,
-   "flat": "y",
-   "g": "m49b",
-   "src": "5557 (10WF21) right end, Book 5 support 760A: 6-AB1-250 detail 760A: PL P 3/4 welded C.P. to the column, K 4 - 1\" (two lines 3\" apart, 1 1/2\" off the face), slotted holes in P; the beam is skewed: the plate along its web"
-  },
-  {
-   "ax": 2,
-   "p": [
-    102.0106,
-    293.1292
-   ],
-   "c0": -50.49776,
-   "c1": -50.36619,
-   "d": 1.0,
-   "flat": "y",
-   "g": "m49b",
-   "src": "5557 (10WF21) right end, Book 5 support 760A: 6-AB1-250 detail 760A: PL P 3/4 welded C.P. to the column, K 4 - 1\" (two lines 3\" apart, 1 1/2\" off the face), slotted holes in P; the beam is skewed: the plate along its web"
-  },
-  {
-   "ax": 2,
-   "p": [
-    102.0106,
-    293.3792
-   ],
-   "c0": -50.49776,
-   "c1": -50.36619,
-   "d": 1.0,
-   "flat": "y",
-   "g": "m49b",
-   "src": "5557 (10WF21) right end, Book 5 support 760A: 6-AB1-250 detail 760A: PL P 3/4 welded C.P. to the column, K 4 - 1\" (two lines 3\" apart, 1 1/2\" off the face), slotted holes in P; the beam is skewed: the plate along its web"
+   "g": "m49a",
+   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
    "ax": 1,
@@ -61866,7 +62316,7 @@
   {
    "ax": 1,
    "p": [
-    -90.17083,
+    -90.14583,
     -40.71603
    ],
    "c0": 293.69274,
@@ -61879,7 +62329,7 @@
   {
    "ax": 1,
    "p": [
-    -89.82917,
+    -89.85417,
     -40.71603
    ],
    "c0": 293.69274,
@@ -61918,7 +62368,7 @@
   {
    "ax": 1,
    "p": [
-    -90.17083,
+    -90.14583,
     -71.86247
    ],
    "c0": 293.69274,
@@ -61931,7 +62381,7 @@
   {
    "ax": 1,
    "p": [
-    -89.82917,
+    -89.85417,
     -71.86247
    ],
    "c0": 293.69274,
@@ -62243,7 +62693,7 @@
   {
    "ax": 1,
    "p": [
-    -70.17083,
+    -70.14583,
     -71.85207
    ],
    "c0": 293.69274,
@@ -62256,7 +62706,7 @@
   {
    "ax": 1,
    "p": [
-    -69.82917,
+    -69.85417,
     -71.85207
    ],
    "c0": 293.69274,
@@ -62568,7 +63018,7 @@
   {
    "ax": 1,
    "p": [
-    -50.16667,
+    -50.14583,
     -71.85207
    ],
    "c0": 293.69274,
@@ -62581,7 +63031,7 @@
   {
    "ax": 1,
    "p": [
-    -49.83333,
+    -49.85417,
     -71.85207
    ],
    "c0": 293.69274,
@@ -62893,7 +63343,7 @@
   {
    "ax": 1,
    "p": [
-    -30.16667,
+    -30.14583,
     -71.85207
    ],
    "c0": 293.69274,
@@ -62906,7 +63356,7 @@
   {
    "ax": 1,
    "p": [
-    -29.83333,
+    -29.85417,
     -71.85207
    ],
    "c0": 293.69274,
@@ -63218,7 +63668,7 @@
   {
    "ax": 1,
    "p": [
-    -10.17083,
+    -10.14583,
     -71.85207
    ],
    "c0": 293.69274,
@@ -63231,7 +63681,7 @@
   {
    "ax": 1,
    "p": [
-    -9.82917,
+    -9.85417,
     -71.85207
    ],
    "c0": 293.69274,
@@ -63543,7 +63993,7 @@
   {
    "ax": 1,
    "p": [
-    9.82917,
+    9.85417,
     -71.85207
    ],
    "c0": 293.69274,
@@ -63556,7 +64006,7 @@
   {
    "ax": 1,
    "p": [
-    10.17083,
+    10.14583,
     -71.85207
    ],
    "c0": 293.69274,
@@ -63868,7 +64318,7 @@
   {
    "ax": 1,
    "p": [
-    29.82917,
+    29.85417,
     -71.85207
    ],
    "c0": 293.69274,
@@ -63881,7 +64331,7 @@
   {
    "ax": 1,
    "p": [
-    30.17083,
+    30.14583,
     -71.85207
    ],
    "c0": 293.69274,
@@ -64193,7 +64643,7 @@
   {
    "ax": 1,
    "p": [
-    49.82917,
+    49.85417,
     -71.85207
    ],
    "c0": 293.69274,
@@ -64206,7 +64656,7 @@
   {
    "ax": 1,
    "p": [
-    50.17083,
+    50.14583,
     -71.85207
    ],
    "c0": 293.69274,
@@ -64518,7 +64968,7 @@
   {
    "ax": 1,
    "p": [
-    69.82917,
+    69.85417,
     -71.85207
    ],
    "c0": 293.69274,
@@ -64531,7 +64981,7 @@
   {
    "ax": 1,
    "p": [
-    70.17083,
+    70.14583,
     -71.85207
    ],
    "c0": 293.69274,
@@ -64804,7 +65254,7 @@
   {
    "ax": 1,
    "p": [
-    89.82917,
+    89.85417,
     -40.71603
    ],
    "c0": 293.69274,
@@ -64817,7 +65267,7 @@
   {
    "ax": 1,
    "p": [
-    90.17083,
+    90.14583,
     -40.71603
    ],
    "c0": 293.69274,
@@ -64856,7 +65306,7 @@
   {
    "ax": 1,
    "p": [
-    89.82917,
+    89.85417,
     -71.85827
    ],
    "c0": 293.69274,
@@ -64869,7 +65319,7 @@
   {
    "ax": 1,
    "p": [
-    90.17083,
+    90.14583,
     -71.85827
    ],
    "c0": 293.69274,
@@ -64909,7 +65359,7 @@
    "ax": 1,
    "p": [
     -89.84187,
-    -40.17083
+    -40.14583
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -64922,7 +65372,7 @@
    "ax": 1,
    "p": [
     -89.84187,
-    -39.82917
+    -39.85417
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -65117,7 +65567,7 @@
    "ax": 1,
    "p": [
     89.84147,
-    -40.17083
+    -40.14583
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -65130,7 +65580,7 @@
    "ax": 1,
    "p": [
     89.84147,
-    -39.82917
+    -39.85417
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -68107,7 +68557,7 @@
    "ax": 1,
    "p": [
     80.15993,
-    39.82917
+    39.85417
    ],
    "c0": 293.60934,
    "c1": 293.50013,
@@ -68120,7 +68570,7 @@
    "ax": 1,
    "p": [
     80.15993,
-    40.17083
+    40.14583
    ],
    "c0": 293.60934,
    "c1": 293.50013,
@@ -68822,7 +69272,7 @@
    "ax": 1,
    "p": [
     79.84007,
-    39.83333
+    39.85417
    ],
    "c0": 293.69274,
    "c1": 293.6187,
@@ -68835,7 +69285,7 @@
    "ax": 1,
    "p": [
     79.84007,
-    40.16667
+    40.14583
    ],
    "c0": 293.69274,
    "c1": 293.6187,
@@ -69251,7 +69701,7 @@
    "ax": 1,
    "p": [
     -89.84187,
-    39.82917
+    39.85417
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -69264,7 +69714,7 @@
    "ax": 1,
    "p": [
     -89.84187,
-    40.17083
+    40.14583
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -69417,6 +69867,32 @@
    "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
+   "ax": 0,
+   "p": [
+    293.10915,
+    49.78167
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m106b",
+   "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.10915,
+    50.21833
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m106b",
+   "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
    "ax": 2,
    "p": [
     -90.2054,
@@ -69424,6 +69900,32 @@
    ],
    "c0": 49.96396,
    "c1": 50.03604,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m106b",
+   "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.35915,
+    49.78167
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m106b",
+   "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.35915,
+    50.21833
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
    "d": 0.75,
    "flat": "y",
    "g": "m106b",
@@ -69495,6 +69997,32 @@
    "src": "5603 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
+   "ax": 0,
+   "p": [
+    293.10915,
+    59.78167
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m107b",
+   "src": "5603 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.10915,
+    60.21833
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m107b",
+   "src": "5603 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
    "ax": 2,
    "p": [
     -90.2054,
@@ -69502,6 +70030,32 @@
    ],
    "c0": 59.96396,
    "c1": 60.03604,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m107b",
+   "src": "5603 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.35915,
+    59.78167
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m107b",
+   "src": "5603 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.35915,
+    60.21833
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
    "d": 0.75,
    "flat": "y",
    "g": "m107b",
@@ -69573,6 +70127,32 @@
    "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
+   "ax": 0,
+   "p": [
+    293.10915,
+    69.78167
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m108b",
+   "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.10915,
+    70.21833
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m108b",
+   "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
    "ax": 2,
    "p": [
     -90.2054,
@@ -69580,6 +70160,32 @@
    ],
    "c0": 69.96396,
    "c1": 70.03604,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m108b",
+   "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.35915,
+    69.78167
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m108b",
+   "src": "5602 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
+  },
+  {
+   "ax": 0,
+   "p": [
+    293.35915,
+    70.21833
+   ],
+   "c0": -90.04394,
+   "c1": -89.98207,
    "d": 0.75,
    "flat": "y",
    "g": "m108b",
@@ -69614,7 +70220,7 @@
   {
    "ax": 1,
    "p": [
-    -90.17083,
+    -90.14583,
     71.85797
    ],
    "c0": 293.69274,
@@ -69627,7 +70233,7 @@
   {
    "ax": 1,
    "p": [
-    -89.82917,
+    -89.85417,
     71.85797
    ],
    "c0": 293.69274,
@@ -69666,7 +70272,7 @@
   {
    "ax": 1,
    "p": [
-    -90.17083,
+    -90.14583,
     40.71593
    ],
    "c0": 293.69274,
@@ -69679,7 +70285,7 @@
   {
    "ax": 1,
    "p": [
-    -89.82917,
+    -89.85417,
     40.71593
    ],
    "c0": 293.69274,
@@ -69952,7 +70558,7 @@
   {
    "ax": 1,
    "p": [
-    -70.17083,
+    -70.14583,
     71.85177
    ],
    "c0": 293.69274,
@@ -69965,7 +70571,7 @@
   {
    "ax": 1,
    "p": [
-    -69.82917,
+    -69.85417,
     71.85177
    ],
    "c0": 293.69274,
@@ -70106,6 +70712,32 @@
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -60.22379,
+    292.90628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5617 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77621,
+    292.90628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5617 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15628,
@@ -70119,6 +70751,32 @@
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -60.22379,
+    293.15628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5617 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77621,
+    293.15628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5617 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40628,
@@ -70130,6 +70788,32 @@
    "flat": "y",
    "g": "m112a",
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -60.22379,
+    293.40628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5617 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77621,
+    293.40628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5617 (12WF65) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -70277,7 +70961,7 @@
   {
    "ax": 1,
    "p": [
-    -50.16667,
+    -50.14583,
     71.85177
    ],
    "c0": 293.69274,
@@ -70290,7 +70974,7 @@
   {
    "ax": 1,
    "p": [
-    -49.83333,
+    -49.85417,
     71.85177
    ],
    "c0": 293.69274,
@@ -70431,6 +71115,32 @@
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -40.22379,
+    292.90628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5618 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77621,
+    292.90628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5618 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15628,
@@ -70444,6 +71154,32 @@
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -40.22379,
+    293.15628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5618 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77621,
+    293.15628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5618 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40628,
@@ -70455,6 +71191,32 @@
    "flat": "y",
    "g": "m114a",
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -40.22379,
+    293.40628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5618 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77621,
+    293.40628
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5618 (12WF65) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -70602,7 +71364,7 @@
   {
    "ax": 1,
    "p": [
-    -30.16667,
+    -30.14583,
     71.85177
    ],
    "c0": 293.69274,
@@ -70615,7 +71377,7 @@
   {
    "ax": 1,
    "p": [
-    -29.83333,
+    -29.85417,
     71.85177
    ],
    "c0": 293.69274,
@@ -70756,6 +71518,32 @@
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -20.22379,
+    292.90753
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m116a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77621,
+    292.90753
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m116a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15753,
@@ -70769,6 +71557,32 @@
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -20.22379,
+    293.15753
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m116a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77621,
+    293.15753
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m116a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40753,
@@ -70780,6 +71594,32 @@
    "flat": "y",
    "g": "m116a",
    "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -20.22379,
+    293.40753
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m116a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77621,
+    293.40753
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m116a",
+   "src": "5831 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -70927,7 +71767,7 @@
   {
    "ax": 1,
    "p": [
-    -10.16667,
+    -10.14583,
     71.85177
    ],
    "c0": 293.69274,
@@ -70940,7 +71780,7 @@
   {
    "ax": 1,
    "p": [
-    -9.83333,
+    -9.85417,
     71.85177
    ],
    "c0": 293.69274,
@@ -71330,7 +72170,7 @@
   {
    "ax": 1,
    "p": [
-    9.82917,
+    9.85417,
     71.85177
    ],
    "c0": 293.69274,
@@ -71343,7 +72183,7 @@
   {
    "ax": 1,
    "p": [
-    10.17083,
+    10.14583,
     71.85177
    ],
    "c0": 293.69274,
@@ -71484,6 +72324,32 @@
    "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    19.77542,
+    292.90503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m120a",
+   "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22458,
+    292.90503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m120a",
+   "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15503,
@@ -71497,6 +72363,32 @@
    "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    19.77542,
+    293.15503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m120a",
+   "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22458,
+    293.15503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m120a",
+   "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40503,
@@ -71508,6 +72400,32 @@
    "flat": "y",
    "g": "m120a",
    "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    19.77542,
+    293.40503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m120a",
+   "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22458,
+    293.40503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m120a",
+   "src": "5827 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5619 (12WF53) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -71655,7 +72573,7 @@
   {
    "ax": 1,
    "p": [
-    29.82917,
+    29.85417,
     71.85177
    ],
    "c0": 293.69274,
@@ -71668,7 +72586,7 @@
   {
    "ax": 1,
    "p": [
-    30.17083,
+    30.14583,
     71.85177
    ],
    "c0": 293.69274,
@@ -71809,6 +72727,32 @@
    "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    39.77542,
+    292.90503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m122a",
+   "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5613 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22458,
+    292.90503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m122a",
+   "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5613 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15503,
@@ -71822,6 +72766,32 @@
    "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    39.77542,
+    293.15503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m122a",
+   "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5613 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22458,
+    293.15503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m122a",
+   "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5613 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40503,
@@ -71833,6 +72803,32 @@
    "flat": "y",
    "g": "m122a",
    "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    39.77542,
+    293.40503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m122a",
+   "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5613 (12WF53) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22458,
+    293.40503
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m122a",
+   "src": "7269 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5613 (12WF53) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -71980,7 +72976,7 @@
   {
    "ax": 1,
    "p": [
-    49.82917,
+    49.85417,
     71.85177
    ],
    "c0": 293.69274,
@@ -71993,7 +72989,7 @@
   {
    "ax": 1,
    "p": [
-    50.17083,
+    50.14583,
     71.85177
    ],
    "c0": 293.69274,
@@ -72134,6 +73130,32 @@
    "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    59.77542,
+    292.90378
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m124a",
+   "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5606 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22458,
+    292.90378
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m124a",
+   "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5606 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.15378,
@@ -72147,6 +73169,32 @@
    "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    59.77542,
+    293.15378
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m124a",
+   "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5606 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22458,
+    293.15378
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m124a",
+   "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5606 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     293.40378,
@@ -72158,6 +73206,32 @@
    "flat": "y",
    "g": "m124a",
    "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    59.77542,
+    293.40378
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m124a",
+   "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5606 (12WF65) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22458,
+    293.40378
+   ],
+   "c0": 72.53115,
+   "c1": 72.63485,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m124a",
+   "src": "7271 (12WF65) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5606 (12WF65) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -72305,7 +73379,7 @@
   {
    "ax": 1,
    "p": [
-    69.82917,
+    69.85417,
     71.85797
    ],
    "c0": 293.69274,
@@ -72318,7 +73392,7 @@
   {
    "ax": 1,
    "p": [
-    70.17083,
+    70.14583,
     71.85797
    ],
    "c0": 293.69274,
@@ -72474,7 +73548,7 @@
   {
    "ax": 1,
    "p": [
-    79.82917,
+    79.85417,
     71.85797
    ],
    "c0": 293.69274,
@@ -72487,7 +73561,7 @@
   {
    "ax": 1,
    "p": [
-    80.17083,
+    80.14583,
     71.85797
    ],
    "c0": 293.69274,
@@ -72526,7 +73600,7 @@
   {
    "ax": 1,
    "p": [
-    79.82917,
+    79.85417,
     40.72133
    ],
    "c0": 293.69274,
@@ -72539,7 +73613,7 @@
   {
    "ax": 1,
    "p": [
-    80.17083,
+    80.14583,
     40.72133
    ],
    "c0": 293.69274,
@@ -72579,7 +73653,7 @@
    "ax": 1,
    "p": [
     -89.83897,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72592,7 +73666,7 @@
    "ax": 1,
    "p": [
     -89.83897,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72631,7 +73705,7 @@
    "ax": 1,
    "p": [
     -70.16363,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72644,7 +73718,7 @@
    "ax": 1,
    "p": [
     -70.16363,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72683,7 +73757,7 @@
    "ax": 1,
    "p": [
     -69.83717,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72696,7 +73770,7 @@
    "ax": 1,
    "p": [
     -69.83717,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72735,7 +73809,7 @@
    "ax": 1,
    "p": [
     -50.16353,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72748,7 +73822,7 @@
    "ax": 1,
    "p": [
     -50.16353,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72787,7 +73861,7 @@
    "ax": 1,
    "p": [
     -49.83707,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72800,7 +73874,7 @@
    "ax": 1,
    "p": [
     -49.83707,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72839,7 +73913,7 @@
    "ax": 1,
    "p": [
     -30.16343,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72852,7 +73926,7 @@
    "ax": 1,
    "p": [
     -30.16343,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72891,7 +73965,7 @@
    "ax": 1,
    "p": [
     -29.83697,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72904,7 +73978,7 @@
    "ax": 1,
    "p": [
     -29.83697,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72943,7 +74017,7 @@
    "ax": 1,
    "p": [
     -10.16333,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72956,7 +74030,7 @@
    "ax": 1,
    "p": [
     -10.16333,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -72995,7 +74069,7 @@
    "ax": 1,
    "p": [
     -9.83687,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73008,7 +74082,7 @@
    "ax": 1,
    "p": [
     -9.83687,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73047,7 +74121,7 @@
    "ax": 1,
    "p": [
     9.83667,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73060,7 +74134,7 @@
    "ax": 1,
    "p": [
     9.83667,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73099,7 +74173,7 @@
    "ax": 1,
    "p": [
     10.16313,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73112,7 +74186,7 @@
    "ax": 1,
    "p": [
     10.16313,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73151,7 +74225,7 @@
    "ax": 1,
    "p": [
     29.83677,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73164,7 +74238,7 @@
    "ax": 1,
    "p": [
     29.83677,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73203,7 +74277,7 @@
    "ax": 1,
    "p": [
     30.16323,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73216,7 +74290,7 @@
    "ax": 1,
    "p": [
     30.16323,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73255,7 +74329,7 @@
    "ax": 1,
    "p": [
     49.83687,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73268,7 +74342,7 @@
    "ax": 1,
    "p": [
     49.83687,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73307,7 +74381,7 @@
    "ax": 1,
    "p": [
     50.16333,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73320,7 +74394,7 @@
    "ax": 1,
    "p": [
     50.16333,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73359,7 +74433,7 @@
    "ax": 1,
    "p": [
     69.83867,
-    72.41217
+    72.43717
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73372,7 +74446,7 @@
    "ax": 1,
    "p": [
     69.83867,
-    72.75383
+    72.72883
    ],
    "c0": 293.69274,
    "c1": 293.60037,
@@ -73592,7 +74666,7 @@
   {
    "ax": 1,
    "p": [
-    -90.17083,
+    -90.14583,
     73.30883
    ],
    "c0": 293.69274,
@@ -73605,7 +74679,7 @@
   {
    "ax": 1,
    "p": [
-    -89.82917,
+    -89.85417,
     73.30883
    ],
    "c0": 293.69274,
@@ -73839,7 +74913,7 @@
   {
    "ax": 1,
    "p": [
-    -70.17083,
+    -70.14583,
     73.31503
    ],
    "c0": 293.69274,
@@ -73852,7 +74926,7 @@
   {
    "ax": 1,
    "p": [
-    -69.82917,
+    -69.85417,
     73.31503
    ],
    "c0": 293.69274,
@@ -74086,7 +75160,7 @@
   {
    "ax": 1,
    "p": [
-    -50.17083,
+    -50.14583,
     73.31503
    ],
    "c0": 293.69274,
@@ -74099,7 +75173,7 @@
   {
    "ax": 1,
    "p": [
-    -49.82917,
+    -49.85417,
     73.31503
    ],
    "c0": 293.69274,
@@ -74333,7 +75407,7 @@
   {
    "ax": 1,
    "p": [
-    -30.17083,
+    -30.14583,
     73.31503
    ],
    "c0": 293.69274,
@@ -74346,7 +75420,7 @@
   {
    "ax": 1,
    "p": [
-    -29.82917,
+    -29.85417,
     73.31503
    ],
    "c0": 293.69274,
@@ -74580,7 +75654,7 @@
   {
    "ax": 1,
    "p": [
-    -10.17083,
+    -10.14583,
     73.31503
    ],
    "c0": 293.69274,
@@ -74593,7 +75667,7 @@
   {
    "ax": 1,
    "p": [
-    -9.82917,
+    -9.85417,
     73.31503
    ],
    "c0": 293.69274,
@@ -74827,7 +75901,7 @@
   {
    "ax": 1,
    "p": [
-    9.82917,
+    9.85417,
     73.31503
    ],
    "c0": 293.69274,
@@ -74840,7 +75914,7 @@
   {
    "ax": 1,
    "p": [
-    10.17083,
+    10.14583,
     73.31503
    ],
    "c0": 293.69274,
@@ -75074,7 +76148,7 @@
   {
    "ax": 1,
    "p": [
-    29.82917,
+    29.85417,
     73.31503
    ],
    "c0": 293.69274,
@@ -75087,7 +76161,7 @@
   {
    "ax": 1,
    "p": [
-    30.17083,
+    30.14583,
     73.31503
    ],
    "c0": 293.69274,
@@ -75321,7 +76395,7 @@
   {
    "ax": 1,
    "p": [
-    49.82917,
+    49.85417,
     73.31503
    ],
    "c0": 293.69274,
@@ -75334,7 +76408,7 @@
   {
    "ax": 1,
    "p": [
-    50.17083,
+    50.14583,
     73.31503
    ],
    "c0": 293.69274,
@@ -75568,7 +76642,7 @@
   {
    "ax": 1,
    "p": [
-    69.82917,
+    69.85417,
     73.30883
    ],
    "c0": 293.69274,
@@ -75581,7 +76655,7 @@
   {
    "ax": 1,
    "p": [
-    70.17083,
+    70.14583,
     73.30883
    ],
    "c0": 293.69274,
@@ -75698,7 +76772,7 @@
   {
    "ax": 1,
    "p": [
-    79.82917,
+    79.85417,
     73.30883
    ],
    "c0": 293.69274,
@@ -75711,7 +76785,7 @@
   {
    "ax": 1,
    "p": [
-    80.17083,
+    80.14583,
     73.30883
    ],
    "c0": 293.69274,
@@ -77467,7 +78541,7 @@
    "ax": 1,
    "p": [
     -45.5417,
-    -43.0211
+    -43.00027
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -77480,7 +78554,7 @@
    "ax": 1,
    "p": [
     -45.7917,
-    -43.0211
+    -43.00027
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -78351,7 +79425,7 @@
    "ax": 1,
    "p": [
     -24.7918,
-    -43.0211
+    -43.00027
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -78364,7 +79438,7 @@
    "ax": 1,
    "p": [
     -24.5418,
-    -43.0211
+    -43.00027
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -78389,7 +79463,7 @@
   {
    "ax": 2,
    "p": [
-    -5.03663,
+    -4.99497,
     292.90087
    ],
    "c0": -43.26988,
@@ -78441,7 +79515,7 @@
   {
    "ax": 2,
    "p": [
-    -5.03663,
+    -4.99497,
     293.15087
    ],
    "c0": -43.26988,
@@ -78493,7 +79567,7 @@
   {
    "ax": 2,
    "p": [
-    -5.03663,
+    -4.99497,
     293.40087
    ],
    "c0": -43.26988,
@@ -78558,7 +79632,7 @@
   {
    "ax": 2,
    "p": [
-    -4.13037,
+    -4.17203,
     292.91295
    ],
    "c0": -43.26134,
@@ -78584,7 +79658,7 @@
   {
    "ax": 2,
    "p": [
-    -4.13037,
+    -4.17203,
     293.16295
    ],
    "c0": -43.26134,
@@ -78610,7 +79684,7 @@
   {
    "ax": 2,
    "p": [
-    -4.13037,
+    -4.17203,
     293.41295
    ],
    "c0": -43.26134,
@@ -78649,7 +79723,7 @@
   {
    "ax": 2,
    "p": [
-    3.96347,
+    4.00513,
     292.91295
    ],
    "c0": -43.26134,
@@ -78701,7 +79775,7 @@
   {
    "ax": 2,
    "p": [
-    3.96347,
+    4.00513,
     293.16295
    ],
    "c0": -43.26134,
@@ -78753,7 +79827,7 @@
   {
    "ax": 2,
    "p": [
-    3.96347,
+    4.00513,
     293.41295
    ],
    "c0": -43.26134,
@@ -78818,7 +79892,7 @@
   {
    "ax": 2,
    "p": [
-    4.86973,
+    4.82807,
     292.90087
    ],
    "c0": -43.26988,
@@ -78844,7 +79918,7 @@
   {
    "ax": 2,
    "p": [
-    4.86973,
+    4.82807,
     293.15087
    ],
    "c0": -43.26988,
@@ -78870,7 +79944,7 @@
   {
    "ax": 2,
    "p": [
-    4.86973,
+    4.82807,
     293.40087
    ],
    "c0": -43.26988,
@@ -78949,7 +80023,7 @@
    "ax": 1,
    "p": [
     24.8749,
-    -43.0211
+    -43.00027
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -78962,7 +80036,7 @@
    "ax": 1,
    "p": [
     24.6249,
-    -43.0211
+    -43.00027
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -79833,7 +80907,7 @@
    "ax": 1,
    "p": [
     45.5415,
-    -43.0211
+    -43.00027
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -79846,7 +80920,7 @@
    "ax": 1,
    "p": [
     45.7915,
-    -43.0211
+    -43.00027
    ],
    "c0": 293.69274,
    "c1": 293.60537,
@@ -80041,7 +81115,7 @@
    "ax": 1,
    "p": [
     -45.5417,
-    43.02053
+    43.00017
    ],
    "c0": 293.69274,
    "c1": 293.6162,
@@ -80054,7 +81128,7 @@
    "ax": 1,
    "p": [
     -45.7917,
-    43.02053
+    43.00017
    ],
    "c0": 293.69274,
    "c1": 293.6162,
@@ -80899,7 +81973,7 @@
    "ax": 1,
    "p": [
     -24.8752,
-    43.02053
+    43.00017
    ],
    "c0": 293.69274,
    "c1": 293.6162,
@@ -80912,7 +81986,7 @@
    "ax": 1,
    "p": [
     -24.6252,
-    43.02053
+    43.00017
    ],
    "c0": 293.69274,
    "c1": 293.6162,
@@ -80937,7 +82011,7 @@
   {
    "ax": 2,
    "p": [
-    -4.86993,
+    -4.82827,
     292.9117
    ],
    "c0": 43.26595,
@@ -80989,7 +82063,7 @@
   {
    "ax": 2,
    "p": [
-    -4.86993,
+    -4.82827,
     293.1617
    ],
    "c0": 43.26595,
@@ -81041,7 +82115,7 @@
   {
    "ax": 2,
    "p": [
-    -4.86993,
+    -4.82827,
     293.4117
    ],
    "c0": 43.26595,
@@ -81106,7 +82180,7 @@
   {
    "ax": 2,
    "p": [
-    -3.96367,
+    -4.00533,
     292.9142
    ],
    "c0": 43.2637,
@@ -81132,7 +82206,7 @@
   {
    "ax": 2,
    "p": [
-    -3.96367,
+    -4.00533,
     293.1642
    ],
    "c0": 43.2637,
@@ -81158,7 +82232,7 @@
   {
    "ax": 2,
    "p": [
-    -3.96367,
+    -4.00533,
     293.4142
    ],
    "c0": 43.2637,
@@ -81197,7 +82271,7 @@
   {
    "ax": 2,
    "p": [
-    4.13007,
+    4.17173,
     292.9142
    ],
    "c0": 43.2637,
@@ -81249,7 +82323,7 @@
   {
    "ax": 2,
    "p": [
-    4.13007,
+    4.17173,
     293.1642
    ],
    "c0": 43.2637,
@@ -81301,7 +82375,7 @@
   {
    "ax": 2,
    "p": [
-    4.13007,
+    4.17173,
     293.4142
    ],
    "c0": 43.2637,
@@ -81366,7 +82440,7 @@
   {
    "ax": 2,
    "p": [
-    5.03633,
+    4.99467,
     292.90628
    ],
    "c0": 43.26762,
@@ -81392,7 +82466,7 @@
   {
    "ax": 2,
    "p": [
-    5.03633,
+    4.99467,
     293.15628
    ],
    "c0": 43.26762,
@@ -81418,7 +82492,7 @@
   {
    "ax": 2,
    "p": [
-    5.03633,
+    4.99467,
     293.40628
    ],
    "c0": 43.26762,
@@ -81523,7 +82597,7 @@
    "ax": 1,
    "p": [
     24.7916,
-    43.02053
+    43.00017
    ],
    "c0": 293.69274,
    "c1": 293.61078,
@@ -81536,7 +82610,7 @@
    "ax": 1,
    "p": [
     24.5416,
-    43.02053
+    43.00017
    ],
    "c0": 293.69274,
    "c1": 293.61078,
@@ -82381,7 +83455,7 @@
    "ax": 1,
    "p": [
     45.5415,
-    43.02053
+    43.00017
    ],
    "c0": 293.69274,
    "c1": 293.6162,
@@ -82394,7 +83468,7 @@
    "ax": 1,
    "p": [
     45.7915,
-    43.02053
+    43.00017
    ],
    "c0": 293.69274,
    "c1": 293.6162,
@@ -82523,7 +83597,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     -24.3336
    ],
    "c0": 293.69274,
@@ -82536,7 +83610,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     -24.5836
    ],
    "c0": 293.69274,
@@ -82601,7 +83675,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     -27.167
    ],
    "c0": 293.69274,
@@ -82614,7 +83688,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     -27.417
    ],
    "c0": 293.69274,
@@ -82731,7 +83805,7 @@
   {
    "ax": 1,
    "p": [
-    -66.92662,
+    -66.92647,
     -42.5836
    ],
    "c0": 293.69274,
@@ -82744,7 +83818,7 @@
   {
    "ax": 1,
    "p": [
-    -66.92662,
+    -66.92647,
     -42.3336
    ],
    "c0": 293.69274,
@@ -82757,7 +83831,7 @@
   {
    "ax": 1,
    "p": [
-    -66.92662,
+    -66.92647,
     -38.7504
    ],
    "c0": 293.69274,
@@ -82770,7 +83844,7 @@
   {
    "ax": 1,
    "p": [
-    -66.92662,
+    -66.92647,
     -38.5004
    ],
    "c0": 293.69274,
@@ -83615,7 +84689,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     6.70815
    ],
    "c0": 293.69274,
@@ -83628,7 +84702,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     6.45815
    ],
    "c0": 293.69274,
@@ -83693,7 +84767,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     4.62505
    ],
    "c0": 293.69274,
@@ -83706,7 +84780,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     4.37505
    ],
    "c0": 293.69274,
@@ -83771,7 +84845,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     -6.04175
    ],
    "c0": 293.69274,
@@ -83784,7 +84858,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     -5.79175
    ],
    "c0": 293.69274,
@@ -83849,7 +84923,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     -3.70825
    ],
    "c0": 293.69274,
@@ -83862,7 +84936,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     -3.45825
    ],
    "c0": 293.69274,
@@ -84759,7 +85833,7 @@
   {
    "ax": 1,
    "p": [
-    -66.92662,
+    -66.92647,
     42.5835
    ],
    "c0": 293.69274,
@@ -84772,7 +85846,7 @@
   {
    "ax": 1,
    "p": [
-    -66.92662,
+    -66.92647,
     42.3335
    ],
    "c0": 293.69274,
@@ -84785,7 +85859,7 @@
   {
    "ax": 1,
    "p": [
-    -66.92662,
+    -66.92647,
     38.7499
    ],
    "c0": 293.69274,
@@ -84798,7 +85872,7 @@
   {
    "ax": 1,
    "p": [
-    -66.92662,
+    -66.92647,
     38.4999
    ],
    "c0": 293.69274,
@@ -84863,7 +85937,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     24.3335
    ],
    "c0": 293.69274,
@@ -84876,7 +85950,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     24.5835
    ],
    "c0": 293.69274,
@@ -84941,7 +86015,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     27.1669
    ],
    "c0": 293.69274,
@@ -84954,7 +86028,7 @@
   {
    "ax": 1,
    "p": [
-    -66.88641,
+    -66.87599,
     27.4169
    ],
    "c0": 293.69274,
@@ -85019,7 +86093,7 @@
   {
    "ax": 1,
    "p": [
-    66.85313,
+    66.84272,
     -24.3336
    ],
    "c0": 293.69274,
@@ -85032,7 +86106,7 @@
   {
    "ax": 1,
    "p": [
-    66.85313,
+    66.84272,
     -24.5836
    ],
    "c0": 293.69274,
@@ -85097,7 +86171,7 @@
   {
    "ax": 1,
    "p": [
-    66.85313,
+    66.84272,
     -27.167
    ],
    "c0": 293.69274,
@@ -85110,7 +86184,7 @@
   {
    "ax": 1,
    "p": [
-    66.85313,
+    66.84272,
     -27.417
    ],
    "c0": 293.69274,
@@ -86111,7 +87185,7 @@
   {
    "ax": 1,
    "p": [
-    66.85311,
+    66.84269,
     6.70815
    ],
    "c0": 293.69274,
@@ -86124,7 +87198,7 @@
   {
    "ax": 1,
    "p": [
-    66.85311,
+    66.84269,
     6.45815
    ],
    "c0": 293.69274,
@@ -86189,7 +87263,7 @@
   {
    "ax": 1,
    "p": [
-    66.85311,
+    66.84269,
     4.62505
    ],
    "c0": 293.69274,
@@ -86202,7 +87276,7 @@
   {
    "ax": 1,
    "p": [
-    66.85311,
+    66.84269,
     4.37505
    ],
    "c0": 293.69274,
@@ -86267,7 +87341,7 @@
   {
    "ax": 1,
    "p": [
-    66.85311,
+    66.84269,
     -6.04175
    ],
    "c0": 293.69274,
@@ -86280,7 +87354,7 @@
   {
    "ax": 1,
    "p": [
-    66.85311,
+    66.84269,
     -5.79175
    ],
    "c0": 293.69274,
@@ -86345,7 +87419,7 @@
   {
    "ax": 1,
    "p": [
-    66.85311,
+    66.84269,
     -3.70825
    ],
    "c0": 293.69274,
@@ -86358,7 +87432,7 @@
   {
    "ax": 1,
    "p": [
-    66.85311,
+    66.84269,
     -3.45825
    ],
    "c0": 293.69274,
@@ -87541,7 +88615,7 @@
   {
    "ax": 1,
    "p": [
-    66.85254,
+    66.84212,
     24.3335
    ],
    "c0": 293.69274,
@@ -87554,7 +88628,7 @@
   {
    "ax": 1,
    "p": [
-    66.85254,
+    66.84212,
     24.5835
    ],
    "c0": 293.69274,
@@ -87619,7 +88693,7 @@
   {
    "ax": 1,
    "p": [
-    66.85254,
+    66.84212,
     27.1669
    ],
    "c0": 293.69274,
@@ -87632,7 +88706,7 @@
   {
    "ax": 1,
    "p": [
-    66.85254,
+    66.84212,
     27.4169
    ],
    "c0": 293.69274,
@@ -88517,7 +89591,7 @@
    "ax": 1,
    "p": [
     -4.4585,
-    -38.25033
+    -38.2504
    ],
    "c0": 293.69274,
    "c1": 293.63003,
@@ -88530,7 +89604,7 @@
    "ax": 1,
    "p": [
     -4.7085,
-    -38.25033
+    -38.2504
    ],
    "c0": 293.69274,
    "c1": 293.63003,
@@ -88582,7 +89656,7 @@
    "ax": 1,
    "p": [
     4.2916,
-    -38.25033
+    -38.2504
    ],
    "c0": 293.69274,
    "c1": 293.63003,
@@ -88595,7 +89669,7 @@
    "ax": 1,
    "p": [
     4.5416,
-    -38.25033
+    -38.2504
    ],
    "c0": 293.69274,
    "c1": 293.63003,
@@ -90311,7 +91385,7 @@
    "ax": 1,
    "p": [
     -4.2918,
-    38.24963
+    38.2499
    ],
    "c0": 293.69274,
    "c1": 293.63003,
@@ -90324,7 +91398,7 @@
    "ax": 1,
    "p": [
     -4.5418,
-    38.24963
+    38.2499
    ],
    "c0": 293.69274,
    "c1": 293.63003,
@@ -90376,7 +91450,7 @@
    "ax": 1,
    "p": [
     4.4582,
-    38.24963
+    38.2499
    ],
    "c0": 293.69274,
    "c1": 293.63003,
@@ -90389,7 +91463,7 @@
    "ax": 1,
    "p": [
     4.7082,
-    38.24963
+    38.2499
    ],
    "c0": 293.69274,
    "c1": 293.63003,
@@ -93340,7 +94414,7 @@
    "ax": 1,
    "p": [
     -46.042,
-    -23.77115
+    -23.79198
    ],
    "c0": 293.69274,
    "c1": 293.59412,
@@ -93353,7 +94427,7 @@
    "ax": 1,
    "p": [
     -46.292,
-    -23.77115
+    -23.79198
    ],
    "c0": 293.69274,
    "c1": 293.59412,
@@ -94068,7 +95142,7 @@
    "ax": 1,
    "p": [
     -25.2917,
-    -23.77115
+    -23.79198
    ],
    "c0": 293.69274,
    "c1": 293.59412,
@@ -94081,7 +95155,7 @@
    "ax": 1,
    "p": [
     -25.0417,
-    -23.77115
+    -23.79198
    ],
    "c0": 293.69274,
    "c1": 293.59412,
@@ -94588,7 +95662,7 @@
    "ax": 1,
    "p": [
     25.2915,
-    -23.77115
+    -23.79198
    ],
    "c0": 293.69274,
    "c1": 293.59412,
@@ -94601,7 +95675,7 @@
    "ax": 1,
    "p": [
     25.0415,
-    -23.77115
+    -23.79198
    ],
    "c0": 293.69274,
    "c1": 293.59412,
@@ -95316,7 +96390,7 @@
    "ax": 1,
    "p": [
     46.0418,
-    -23.77115
+    -23.79198
    ],
    "c0": 293.69274,
    "c1": 293.59412,
@@ -95329,7 +96403,7 @@
    "ax": 1,
    "p": [
     46.2918,
-    -23.77115
+    -23.79198
    ],
    "c0": 293.69274,
    "c1": 293.59412,
@@ -95705,7 +96779,7 @@
   {
    "ax": 1,
    "p": [
-    -65.88849,
+    -65.86349,
     -23.8961
    ],
    "c0": 294.36455,
@@ -95848,7 +96922,7 @@
   {
    "ax": 1,
    "p": [
-    65.88779,
+    65.86279,
     -23.8961
    ],
    "c0": 294.36455,
@@ -98656,7 +99730,7 @@
   {
    "ax": 1,
    "p": [
-    -41.02891,
+    -41.05391,
     -6.47933
    ],
    "c0": 294.35934,
@@ -98903,7 +99977,7 @@
   {
    "ax": 1,
    "p": [
-    -39.47543,
+    -39.46293,
     -6.47933
    ],
    "c0": 294.35934,
@@ -99150,7 +100224,7 @@
   {
    "ax": 1,
    "p": [
-    -14.35857,
+    -14.37107,
     -6.47913
    ],
    "c0": 294.35934,
@@ -99267,7 +100341,7 @@
   {
    "ax": 2,
    "p": [
-    -14.64616,
+    -14.63835,
     293.36212
    ],
    "c0": -23.52123,
@@ -99618,7 +100692,7 @@
   {
    "ax": 1,
    "p": [
-    39.63779,
+    39.61279,
     -6.47933
    ],
    "c0": 294.35934,
@@ -99865,7 +100939,7 @@
   {
    "ax": 1,
    "p": [
-    41.19127,
+    41.20377,
     -6.47933
    ],
    "c0": 294.35934,
@@ -102296,7 +103370,7 @@
   {
    "ax": 1,
    "p": [
-    14.12647,
+    14.11397,
     -6.47933
    ],
    "c0": 293.69274,
@@ -102440,7 +103514,7 @@
    "ax": 1,
    "p": [
     -65.14607,
-    -3.50262
+    -3.49012
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -102817,7 +103891,7 @@
    "ax": 1,
    "p": [
     15.0,
-    -3.64766
+    -3.65808
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -102830,7 +103904,7 @@
    "ax": 1,
    "p": [
     15.25,
-    -3.64766
+    -3.65808
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -103051,7 +104125,7 @@
    "ax": 1,
    "p": [
     65.14587,
-    -3.50262
+    -3.49012
    ],
    "c0": 293.69274,
    "c1": 293.57453,
@@ -103895,32 +104969,6 @@
   {
    "ax": 1,
    "p": [
-    3.5208,
-    -3.77533
-   ],
-   "c0": 293.68753,
-   "c1": 293.63337,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m259b",
-   "src": "3142 (12WF27) right end, Book 5 support 217A: 6-AB1-24.1 detail 217A: seat L8 x 4 x 1 x 0'-8\", top L4 x 4 x 1/4 x 0'-4\", 4 + 2 - 3/4\"; a fill under this beam (the beam framing in over the seat is deeper)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    3.5208,
-    -3.55867
-   ],
-   "c0": 293.68753,
-   "c1": 293.63337,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m259b",
-   "src": "3142 (12WF27) right end, Book 5 support 217A: 6-AB1-24.1 detail 217A: seat L8 x 4 x 1 x 0'-8\", top L4 x 4 x 1/4 x 0'-4\", 4 + 2 - 3/4\"; a fill under this beam (the beam framing in over the seat is deeper)"
-  },
-  {
-   "ax": 1,
-   "p": [
     5.3749,
     -4.84405
    ],
@@ -104090,7 +105138,7 @@
   {
    "ax": 2,
    "p": [
-    -58.53238,
+    -58.51114,
     293.1803
    ],
    "c0": 7.57906,
@@ -104129,7 +105177,7 @@
   {
    "ax": 2,
    "p": [
-    -58.53238,
+    -58.51114,
     293.4303
    ],
    "c0": 7.57906,
@@ -104194,7 +105242,7 @@
   {
    "ax": 2,
    "p": [
-    -47.94908,
+    -47.98946,
     293.1803
    ],
    "c0": 7.57906,
@@ -104233,7 +105281,7 @@
   {
    "ax": 2,
    "p": [
-    -47.94908,
+    -47.98946,
     293.4303
    ],
    "c0": 7.57906,
@@ -104805,7 +105853,7 @@
   {
    "ax": 2,
    "p": [
-    58.53178,
+    58.51054,
     293.1803
    ],
    "c0": 7.57906,
@@ -104844,7 +105892,7 @@
   {
    "ax": 2,
    "p": [
-    58.53178,
+    58.51054,
     293.4303
    ],
    "c0": 7.57906,
@@ -105378,7 +106426,7 @@
    "ax": 1,
    "p": [
     13.85387,
-    -3.62517
+    -3.66683
    ],
    "c0": 292.51087,
    "c1": 292.69795,
@@ -105391,7 +106439,7 @@
    "ax": 1,
    "p": [
     14.14553,
-    -3.62517
+    -3.66683
    ],
    "c0": 292.51087,
    "c1": 292.69795,
@@ -105404,7 +106452,7 @@
    "ax": 1,
    "p": [
     13.85387,
-    -3.37517
+    -3.4585
    ],
    "c0": 292.51087,
    "c1": 292.69795,
@@ -105417,10 +106465,10 @@
    "ax": 1,
    "p": [
     14.14553,
-    -3.37517
+    -3.4585
    ],
    "c0": 292.51087,
-   "c1": 293.71878,
+   "c1": 292.69795,
    "d": 0.875,
    "flat": "x",
    "g": "m274b",
@@ -105430,7 +106478,7 @@
    "ax": 1,
    "p": [
     13.85387,
-    -3.62517
+    -3.66683
    ],
    "c0": 293.71878,
    "c1": 293.62795,
@@ -105443,7 +106491,7 @@
    "ax": 1,
    "p": [
     14.14553,
-    -3.62517
+    -3.66683
    ],
    "c0": 293.71878,
    "c1": 293.62795,
@@ -105456,7 +106504,20 @@
    "ax": 1,
    "p": [
     13.85387,
-    -3.37517
+    -3.4585
+   ],
+   "c0": 293.71878,
+   "c1": 293.62795,
+   "d": 0.875,
+   "flat": "x",
+   "g": "m274b",
+   "src": "3134 (12WF31) right end, Book 5 support 337A: 6-AB1-144 detail 337A: PL 3/4 seat across the column's width under this beam and the 12WF120 beside it (11\" out, scaled) on stiffeners 5/8\" and 1\", 1'-2\" deep; PL 5/8 on top (shimmed), 4 - 7/8\" each flange, 2 1/2\" off the face and 3\" on"
+  },
+  {
+   "ax": 1,
+   "p": [
+    14.14553,
+    -3.4585
    ],
    "c0": 293.71878,
    "c1": 293.62795,
@@ -105664,7 +106725,7 @@
    "ax": 1,
    "p": [
     -66.1669,
-    7.35398
+    7.33315
    ],
    "c0": 293.69795,
    "c1": 293.60537,
@@ -105677,7 +106738,7 @@
    "ax": 1,
    "p": [
     -65.9169,
-    7.35398
+    7.33315
    ],
    "c0": 293.69795,
    "c1": 293.60537,
@@ -106509,7 +107570,7 @@
    "ax": 1,
    "p": [
     66.1667,
-    7.35398
+    7.33315
    ],
    "c0": 293.69795,
    "c1": 293.60537,
@@ -106522,7 +107583,7 @@
    "ax": 1,
    "p": [
     65.9167,
-    7.35398
+    7.33315
    ],
    "c0": 293.69795,
    "c1": 293.60537,
@@ -109759,7 +110820,7 @@
    "ax": 1,
    "p": [
     -46.042,
-    23.77105
+    23.79188
    ],
    "c0": 293.69274,
    "c1": 293.61978,
@@ -109772,7 +110833,7 @@
    "ax": 1,
    "p": [
     -46.292,
-    23.77105
+    23.79188
    ],
    "c0": 293.69274,
    "c1": 293.61978,
@@ -110799,7 +111860,7 @@
    "ax": 1,
    "p": [
     -24.7918,
-    23.77105
+    23.79188
    ],
    "c0": 293.69274,
    "c1": 293.61978,
@@ -110812,7 +111873,7 @@
    "ax": 1,
    "p": [
     -24.5418,
-    23.77105
+    23.79188
    ],
    "c0": 293.69274,
    "c1": 293.61978,
@@ -112619,7 +113680,7 @@
    "ax": 1,
    "p": [
     45.0416,
-    23.77105
+    23.79188
    ],
    "c0": 293.69274,
    "c1": 293.61978,
@@ -112632,7 +113693,7 @@
    "ax": 1,
    "p": [
     45.2916,
-    23.77105
+    23.79188
    ],
    "c0": 293.69274,
    "c1": 293.61978,
@@ -115201,14 +116262,118 @@
    "flat": "y",
    "g": "m320b",
    "src": "None (18CH42.7) right end, Book 5 support 20B: 20-AB-16 Det. B, 35K: 2 angles, each side of the web, welded to the support, the standard bolted connection (2L4 x 3 1/2 x 3/8 x 0'-5 1/2\", 2 - 7/8\" @ 3\": the 1966 Manual, ASSUMED)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    90.21021,
+    293.10145
+   ],
+   "c0": -53.97412,
+   "c1": -53.90203,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m49a",
+   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "rot": [
+    -53.93807,
+    0.286375
+   ]
+  },
+  {
+   "ax": 2,
+   "p": [
+    90.21021,
+    293.35145
+   ],
+   "c0": -53.97412,
+   "c1": -53.90203,
+   "d": 0.75,
+   "flat": "y",
+   "g": "m49a",
+   "src": "5557 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
+   "rot": [
+    -53.93807,
+    0.286375
+   ]
+  },
+  {
+   "ax": 2,
+   "p": [
+    102.2606,
+    293.1292
+   ],
+   "c0": -50.39961,
+   "c1": -50.31711,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m49b",
+   "src": "5557 (10WF21) right end, Book 5 support 760A: 6-AB1-250 detail 760A: PL P 3/4 welded C.P. to the column, K 4 - 1\" (two lines 3\" apart, 1 1/2\" off the face), slotted holes in P; the beam is skewed: the plate along its web",
+   "rot": [
+    -50.38961,
+    0.286375
+   ]
+  },
+  {
+   "ax": 2,
+   "p": [
+    102.2606,
+    293.3792
+   ],
+   "c0": -50.39961,
+   "c1": -50.31711,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m49b",
+   "src": "5557 (10WF21) right end, Book 5 support 760A: 6-AB1-250 detail 760A: PL P 3/4 welded C.P. to the column, K 4 - 1\" (two lines 3\" apart, 1 1/2\" off the face), slotted holes in P; the beam is skewed: the plate along its web",
+   "rot": [
+    -50.38961,
+    0.286375
+   ]
+  },
+  {
+   "ax": 2,
+   "p": [
+    102.0106,
+    293.1292
+   ],
+   "c0": -50.47323,
+   "c1": -50.39073,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m49b",
+   "src": "5557 (10WF21) right end, Book 5 support 760A: 6-AB1-250 detail 760A: PL P 3/4 welded C.P. to the column, K 4 - 1\" (two lines 3\" apart, 1 1/2\" off the face), slotted holes in P; the beam is skewed: the plate along its web",
+   "rot": [
+    -50.46323,
+    0.286375
+   ]
+  },
+  {
+   "ax": 2,
+   "p": [
+    102.0106,
+    293.3792
+   ],
+   "c0": -50.47323,
+   "c1": -50.39073,
+   "d": 1.0,
+   "flat": "y",
+   "g": "m49b",
+   "src": "5557 (10WF21) right end, Book 5 support 760A: 6-AB1-250 detail 760A: PL P 3/4 welded C.P. to the column, K 4 - 1\" (two lines 3\" apart, 1 1/2\" off the face), slotted holes in P; the beam is skewed: the plate along its web",
+   "rot": [
+    -50.46323,
+    0.286375
+   ]
   }
  ],
  "notes": [
   "3120: its line runs through column 704",
   "3142: its line runs through column 704",
+  "7 bolts through the angles of two ends moved on the lap of their legs, 1\" from its edges or on its middle (v2.8.5)",
   "17 bolts slid along their plates clear of a web, leg or stiffener beside them: 91 (BX16x5.5) left end, Book 5 support 450 (-2.00\"); 91 (BX16x5.5) left end, Book 5 support 450 (+0.25\"); 91 (BX16x5.5) left end, Book 5 support 450 (-0.50\"); 2566 (18WF70) right end, Book 5 support 472G (+0.50\"); 2566 (18WF70) right end, Book 5 support 472G (+0.50\"); 2570 (18WF64) right end, Book 5 support 472G (-0.50\"); 2570 (18WF64) right end, Book 5 support 472G (-0.50\"); 2568 (18WF64) right end, Book 5 support 472G (-0.50\"); 2568 (18WF64) right end, Book 5 support 472G (-1.00\"); 3104 (12WF120) right end, Book 5 support 238A (+0.25\"); 3104 (12WF120) right end, Book 5 support 238A (+0.25\"); 3142 (12WF27) right end, Book 5 support 217A (+1.00\"); 3150 (16WF45) left end, Book 5 support 307D ",
-  "connections: 101B x42, 101D x3, 102B x44, 105C x1, 111H x3, 111N x1, 17.4K x95, 170A x1, 170C x1, 172A x4, 205A x4, 205B x8, 205D x3, 206A x4, 206B x3, 208E x3, 20A x2, 20B x4, 217A x2, 220E x4, 220F x2, 220G x4, 220H x8, 235E x2, 238A x1, 238C x1, 247C x1, 247F x2, 254B x12, 254C x12, 26.5K x45, 260C x1, 283B x3, 283C x5, 283I x2, 283M x1, 287B x3, 287F x12, 294A x6, 307D x2, 310C x4, 317A x8, 331A x2, 337A x2, 350C x4, 359A x4, 364B x8, 370D x4, 370F x3, 370G x1, 372B x1, 401B x4, 409A x4, 435A x2, 445A x16, 450 x20, 464 x2, 47.1K x19, 472G x14, 472L x8, 54.1K x54, 70.0K x1, 70.7K x16, 759 x7, 760A x17, 760B x43, 761A x4, 761B x12, 771B x1; 2529 plates / angle legs, 4635 bolts",
+  "connections: 101B x42, 101D x3, 102B x44, 105C x1, 111H x3, 111N x1, 17.4K x95, 170A x1, 170C x1, 172A x4, 205A x4, 205B x8, 205D x3, 206A x4, 206B x3, 208E x3, 20A x2, 20B x4, 217A x2, 220E x4, 220F x2, 220G x4, 220H x8, 235E x2, 238A x1, 238C x1, 247C x1, 247F x2, 254B x12, 254C x12, 26.5K x45, 260C x1, 283B x3, 283C x5, 283I x2, 283M x1, 287B x3, 287F x12, 294A x6, 307D x2, 310C x4, 317A x8, 331A x2, 337A x2, 350C x4, 359A x4, 364B x8, 370D x4, 370F x3, 370G x1, 372B x1, 401B x4, 409A x4, 435A x2, 445A x16, 450 x20, 464 x2, 47.1K x19, 472G x14, 472L x8, 54.1K x54, 70.0K x1, 70.7K x16, 759 x7, 760A x17, 760B x43, 761A x4, 761B x12, 771B x1; 2529 plates / angle legs, 4706 bolts",
   "section V-V (SA-6): 32 lengths of L 3 x 2 x 5/16 on the (+4) beams; 20-AB-3 Det. C at 504",
+  "12 fills under a shallower beam on a shared seat or splice plate (v2.8.5)",
   "B1 (SA-7 rev 5): 321 members, 195 numbers"
  ]
 }

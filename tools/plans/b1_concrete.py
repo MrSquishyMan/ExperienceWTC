@@ -135,7 +135,7 @@ def partner(i, side, c, to, id_):
         if j == i or HZ[j] != HZ[i] or sj == side or abs(LN[j] - LN[i]) > 0.5: continue
         if to == 'beam' and tj == 'beam' and idj == id_: pass
         elif to in ('col', 'beside') and tj in ('col', 'beside') and idj == id_: pass
-        elif to == 'free' and tj == 'free' and abs(cj - c) < 0.1: pass
+        elif to in ('free', 'splice') and tj == to and abs(cj - c) < 0.1: pass          # (v2.8.5: the splices too; their casings had kept each its own faces)
         else: continue
         if best is None or abs(LN[j] - LN[i]) < abs(LN[best] - LN[i]): best = j
     return best
@@ -150,9 +150,11 @@ for (i, sd_), j in PART.items():
 runs = defaultdict(list)
 for i in range(len(ms)):
     if i not in UNCASED: runs[root(i)].append(i)
-LIM = 3.5 * IN; NB = list(BAND)
+LIM = 3.5 * IN; NB = list(BAND); BOT = {i: casing(ms[i])[1] for i in range(len(ms)) if i not in UNCASED}
 for r_, g in runs.items():
     lo, hi = min(BAND[i][0] for i in g), max(BAND[i][1] for i in g)
+    # (v2.8.5) ... and one soffit, the deeper's, where they are 2" apart or less (RULES 127)
+    for i in g: BOT[i] = min(casing(ms[j])[1] for j in g if 0 <= casing(ms[i])[1] - casing(ms[j])[1] <= 2.01 * IN)
     for i in g:
         # the run's faces, or (where they are more than 3 1/2" off this member's) those of the members within reach
         l2 = min(BAND[j][0] for j in g if BAND[i][0] - BAND[j][0] <= LIM); h2 = max(BAND[j][1] for j in g if BAND[j][1] - BAND[i][1] <= LIM)
@@ -166,7 +168,7 @@ for i, m in enumerate(ms):
 for (i, sd_, c, to, id_) in ENDS:
     sg = 1 if sd_ else -1; far = lambda j: BAND[j][1] if sd_ else BAND[j][0]
     if to == 'beam': v = far(id_); ENDLOG['to the girder casing\'s far face'] += 1
-    elif to == 'free': v = c; ENDLOG['butt splice'] += 1
+    elif to in ('free', 'splice'): v = c; ENDLOG['butt splice'] += 1
     elif to == 'box' and not any(t == 'box' and d == id_ and s != sd_ and abs(q - c) < 1 for _, s, q, t, d in ENDS):
         # (v2.8.4: 3102 on the box beam 3110 by 703, nothing in line beyond it: on to its casing's far face, FE 50's hoistway's edge; it ran 4" into the shaft)
         v = far(min((j for j, q in enumerate(ms) if q['no'] == id_), key=lambda j: abs(LN[j] - c))); ENDLOG["to the box beam casing's far face"] += 1
@@ -174,6 +176,11 @@ for (i, sd_, c, to, id_) in ENDS:
         C_ = COLBOX.get(str(id_)); k = 0 if HZ[i] else 2
         wall_ = C_ is None
         if wall_: v = c + sg * 1.0; ENDLOG['to the wall'] += 1            # (a wall column: on to the wall, under the band)
+        elif PART[(i, sd_)] is not None and BOT[i] < BOT[PART[(i, sd_)]] - 1e-3:
+            # (v2.8.5: the deeper of the two in line runs on to the far face of the shallower casings crossing at the column, else to the column's far face: its step
+            # stood on the column's centre line)
+            cross = [far(j) for (j, sj, cj, tj, idj) in ENDS if HZ[j] != HZ[i] and tj in ('col', 'beside') and idj == id_ and BOT[j] > BOT[i] + 1e-3]
+            v = max(cross, key=lambda q: q * sg) if cross else C_[k + 1] if sd_ else C_[k]; ENDLOG['the deeper in line, past the column'] += 1
         elif PART[(i, sd_)] is not None: v = (C_[k] + C_[k + 1]) / 2 + sg * IN; ENDLOG['meets the member in line'] += 1
         else:
             cross = [j for (j, sj, cj, tj, idj) in ENDS if HZ[j] != HZ[i] and tj in ('col', 'beside') and idj == id_]
@@ -196,8 +203,9 @@ B = BANDE
 ZP, YP = s_(157, 4.5), s_(161, 9.5)
 # the "(-2)" areas (8-AB3-4: whole, 2" down): the pump room ("44'-1"", "200'-7"", "32'-6"", "197'-8"", "157'-4 1/2""; round the opening by 148 along "161'-9 1/2"" and
 # "38'-4""), east of the stair up to the shafts' edge ("201'-8"") and to "5'-9"", less the (0) floor by the door east of "6'-7""; the core's toilet rooms
+W16 = next(BAND[i][0] for i, m in enumerate(ms) if m['no'] == 5716)         # (v2.8.5: the stair shaft's east edge stands on 5716's casing; the sunk floor beyond it from there, not 2" on)
 DEP = [(s_(44, 1), s_(38, 4), s_(200, 7), YP), (s_(38, 4), s_(32, 6), s_(200, 7), ZP), (s_(32, 6), s_(14, 1), s_(197, 8), ZP),
-       (s_(14, 1), s_(6, 7), s_(201, 8), ZP), (s_(6, 7), s_(5, 9), s_(201, 8), s_(162, 6)),
+       (W16, s_(6, 7), s_(201, 8), ZP), (s_(6, 7), s_(5, 9), s_(201, 8), s_(162, 6)),
        (s_(81, 6), s_(71, 3), _P6, s_(111, 11)), (s_(55, 3), s_(45, 0), _P6, s_(111, 11))]
 H_ = 'SCA-10 "(-2)", 8-AB3-4: the slab 4 1/2", 2" down, and the 1\'-6" beside it as deep'
 G_ = 'SCA-10: "14 1/2"", the conduit bank (8-AB4-13.%s)'
@@ -212,7 +220,7 @@ ZONES = [
     (s_(44, 1) - 1.5, s_(32, 6) + 1.5, s_(200, 7) - 1.5, ZP, 6.5, H_),
     (s_(32, 6), s_(23, 7), s_(197, 8) - 1.5, ZP, 6.5, H_),
     (s_(23, 7), s_(5, 9), s_(197, 8), ZP, 6.5, H_),
-    (s_(14, 1), s_(5, 9), s_(201, 8), ZP, 6.5, H_),
+    (W16, s_(5, 9), s_(201, 8), ZP, 6.5, H_),
     (10, 20, s_(158, 2), -40, BANK, G_ % '4 K-K'),
     (20, s_(6, 7), ZP, -40, BANK, G_ % '3 F-F, G-G'),
     (s_(6, 7), B, s_(160, 11), -40, BANK, G_ % '7 R-R'),
@@ -356,7 +364,7 @@ for r_ in list(COLBOX.values()) + [w_[:4] for w_ in WALLFP if w_[4].startswith('
 # the wall's struts D at this level (El 292'-11 1/2"): the casings stop on their tower-side face plates
 STP = [(d['lo'][0], d['hi'][0], d['lo'][2], d['hi'][2]) for d in BANDQ['struts'] if d['tag'].endswith(':pl')]
 STW = [(d['lo'], d['hi']) for d in BANDQ['struts'] if d['tag'].endswith(':web')]
-order = sorted(range(len(ms)), key=lambda i: (casing(ms[i])[1], i))          # the lowest soffit first: where two casings cross, the deeper shows
+order = sorted(range(len(ms)), key=lambda i: (BOT.get(i, casing(ms[i])[1]), i))          # the lowest soffit first: where two casings cross, the deeper shows
 for i in order:
     if i in UNCASED: continue             # (audit, v2.6.7: an uncased member claims no strip: the pits' beams had cut gaps in the casings over them)
     m = ms[i]; hz = _band(m)[0]
@@ -535,7 +543,7 @@ casings = []
 KEEP = {i3120}                                             # cased in an opening, up to the floor's level (the user, v2.6.6 / v2.6.9)
 for i in order:
     if i in UNCASED: continue
-    m = ms[i]; _, bot = casing(m)
+    m = ms[i]; bot = BOT[i]
     cm = (mem == i) & inside & ~colm & ~OPENM & ~STM
     if i in KEEP: cm = (mem == i) & inside & ~colm
     if not cm.any(): continue
@@ -637,6 +645,8 @@ def side(no, x=None, z=None, hi=True):
     """a face of the casing of member `no` nearest the point"""
     c = [i for i, m in enumerate(ms) if m['no'] == no and i not in UNCASED]
     i = min(c, key=lambda i: abs(_m(ms[i])[0] - (x if x is not None else _m(ms[i])[0])) + abs(_m(ms[i])[1] - (z if z is not None else _m(ms[i])[1]))); return BAND[i][1 if hi else 0]
+# v2.8.5: 20-AB-3's 18I54.7 ends on 260's corner column north of the column's own side: the slab over its casing's end there
+i = next(i for i, m in enumerate(ms) if m['no'] is None and m['b'][0] > 102 and m['b'][1] < -97); pb(BANDE, FACE_IN, BAND[i][0], -97.448, TOP - T_LIP * IN, TOP, 'band', 'the slab over the end of the pipe shaft beam at the north-east corner column (20-AB-3), to the column face')
 PI_, PO_ = 102.3335, 104.8335                              # the struts' face plates' outer faces, tower and plaza side
 PB_ = min(d['lo'][1] for d in BANDQ['struts'] if d['tag'].endswith(':pl')) + 302           # their bottoms (El 292'-2 1/2")
 X5, X2, UD = s_(5, 0), s_(2, 4), TOP - 28 * IN             # R-R: 2'-8" of slope to 2'-4" inside the reference line, the underside 2'-4" down

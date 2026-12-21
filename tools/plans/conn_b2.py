@@ -14,6 +14,7 @@ Read on the page images (WTCI-20 / 21 / 22, pages in docs/readings/b2_sources.md
   206A, 247E / F, 265A, 372A (6-AB1-11, 53, 70, 179)  the box beams' ends
   401B (6-AB2-81), 435A (6-AB2-90)  splices"""
 import math
+import connections
 IN = 1 / 12
 
 PASS = {     # tq / tp: PL Q, PL P; A; kb / kt: (offsets about the column's centre line, lines, d) bottom / top; tr: PL R; ang: top angle (on the flange, up, t, length)
@@ -84,7 +85,7 @@ def make(extra):
                 Lh, Lv, t, L = sp['ang']; rc = 1.5 if fr.ax == 0 and p.get('W1', 0) > L else 0.0; g0 = gap + rc
                 h0, h1 = sorted([sd * g0, sd * (g0 - Lh)]); v0, v1 = sorted([sd * g0, sd * (g0 - t)])
                 fr.box(ac - L / 2, ac + L / 2, h0, h1, T, T + t * IN, src, tag + ':topL'); fr.box(ac - L / 2, ac + L / 2, v0, v1, T + t * IN, T + Lv * IN, src, tag + ':topL')
-                lo, hi = max(g0 - Lh + 0.75, tw / 2 + 0.95), min(g0 - t - 0.9, bf / 2 - 0.75)
+                lo, hi = max(g0 - Lh + connections.FINE['toe'], tw / 2 + 0.95), min(g0 - t - 0.9, bf / 2 - 0.75)
                 sb = min(max(g / 2, lo), max(lo, hi)); bolts([ac + v for v in o], (sd * sb,), True, t, db, src)
             if sp.get('S'):
                 w = p.get('W1', 8) / 2 - 1; q0, q1 = sorted([sd * (gap + 1.5), sd * (gap - 3)])

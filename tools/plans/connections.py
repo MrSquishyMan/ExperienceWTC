@@ -229,8 +229,12 @@ TAB = {      # a shear plate welded to the support, bolted through the web: t, b
 }
 
 
+# v2.8.5 (the bolt check, tools/plans/bolt_check.ts): how near a bolt may stand to its angle's end and toe (inches), 364B's second line from its first, and a
+# skewed beam's angles bent to lie along its web, their bolts square to it.  B1 on (tools/plans/b1_framing.py sets them); the levels below as they were reviewed
+FINE = dict(end=.7, toe=.75, g364=3.0, skew=False, own=False)
 def build(members, posts, sh, axis, CB, col_face, extra=None):
     parts, bolts, pipes, notes = [], [], [], []
+    skewb = []                      # bolts square to a skewed web: set for it, outside the passes for the square ones
     by_no = {}
     for i, m in enumerate(members): by_no.setdefault(m['no'], []).append(i)
 
@@ -253,6 +257,12 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             xs, zs = [q[0] for q in w_], [q[1] for q in w_]
             parts.append(dict(lo=[round(min(xs), 5), round(e0, 5), round(min(zs), 5)], hi=[round(max(xs), 5), round(e1, 5), round(max(zs), 5)],
                               poly=[[round(q[0], 5), round(q[1], 5)] for q in w_], g=s.g, src=src, tag=tag))
+        def skew_bolt(s, a, ls, e, c0, c1, d, src):
+            """a bolt square to a skewed web: the web's middle runs s = ls * a; c0 / c1 the head's / nut's faces off it, square to it (inches).  Kept as the bolt square to
+            the frame through that point with `rot` = [the point along its axis, the turn about the vertical, radians]"""
+            x, z = s.w(a * IN, ls * a * IN); ax = 2 if s.ax == 0 else 0; c = z if ax == 2 else x; sl = -ls * s.sg          # (the web's slope, across / along, in the world)
+            skewb.append(dict(ax=ax, p=[round(x, 5), round(e, 5)] if ax == 2 else [round(e, 5), round(z, 5)], c0=round(c + c0 * IN, 5), c1=round(c + c1 * IN, 5), d=d, flat='y', g=s.g, src=src,
+                              rot=[round(c, 5), round(math.atan(sl), 6)]))
         def bolt(s, a, sv, e, along, c0, c1, d, src, flat=None):
             """a bolt at (a, s) inches / El e, its axis along 'a' | 's' | 'e'; c0 / c1: the head's / the nut's bearing faces in that
             coordinate (a, s: inches; e: El).  p: the two other world coordinates in axis order (x, El, z)"""
@@ -311,10 +321,12 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         fr.box(0, t, s0, s1, T + t * IN, T + v * IN, src, tag + ':top')
         g = gage(bf)
         ss = (-g / 2, g / 2)
-        if not all(s0 + 0.6 <= sv <= s1 - 0.6 and abs(sv) <= bf / 2 - 0.5 for sv in ss):
+        fe = FINE['end']
+        if not all(s0 + fe - 0.1 <= sv <= s1 - fe + 0.1 and abs(sv) <= bf / 2 - 0.5 for sv in ss):
             # v2.6.4: a clip shorter than the flange's own gage (5 1/2" on a 10" or 12" flange), or slid along the face past the beam's
             # centre, had been left with one bolt or none: its 2 bolts go where the clip lies on the flange, clear of the web and the clip's ends
-            lo_, hi_, wc = max(s0 + 0.7, -bf / 2 + 0.7), min(s1 - 0.7, bf / 2 - 0.7), tw / 2 + max(0.9, K.get(m['shape'], tf + 0.5) - tf + 0.65)
+            wc = tw / 2 + max(0.9, K.get(m['shape'], tf + 0.5) - tf + 0.65); fb = fe if bf / 2 - fe >= wc else 0.7
+            lo_, hi_, wc = max(s0 + fe, -bf / 2 + fb), min(s1 - fe, bf / 2 - fb), tw / 2 + max(0.9, K.get(m['shape'], tf + 0.5) - tf + 0.65)
             neg, pos = (lo_, min(hi_, -wc)), (max(lo_, wc), hi_)
             if neg[1] >= neg[0] and pos[1] >= pos[0]: ss = (-min(g / 2, -neg[0]), min(g / 2, pos[1]))
             else:
@@ -448,6 +460,20 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         oth_ = m['b' if end == 'a' else 'a']
         ls_ = (-fr.sg * (oth_[1 - fr.ax] - m[end][1 - fr.ax]) / (oth_[fr.ax] - m[end][fr.ax])) if abs(oth_[fr.ax] - m[end][fr.ax]) > 1e-6 else 0.0
         af_ = -(bf / 2 * abs(ls_) + 1 / 32) if (gird is None and abs(ls_) > 1e-4 and (m['ends'].get(end) or {}).get('to') == 'col') else 0.0
+        if FINE['skew'] and gird and abs(ls_) > 1e-4 and not chan and not one:
+            # (v2.8.5) the two angles bent to the skew: the leg on the web lies along it, the outstanding leg on the girder; the web's bolts square to the web
+            # (the end stands off the girder by its flange's half width times the skew: the angles start on the girder's web, af_ back from it)
+            gm = gird['m']; gax = axis(gm); gl = gm['a'][1 - gax] + (fr.lat - gm['a'][gax]) * gird.get('slope', 0.0)
+            af_ = min(0.0, fr.sg * (fr.F - (gl - fr.sg * gird['tw'] / 2 * IN)) / IN); k_ = math.hypot(1, ls_); h_ = tw / 2 * k_; a1 = af_ + t; a2 = af_ + L_b      # (the web's faces: s = ls * a +- h_)
+            for sd in (-1, 1):
+                q0 = sd * h_ + ls_ * a1; q1 = sd * h_ + ls_ * a2; tk = sd * t * k_
+                in_ = sd * h_ + sd * max(sd * ls_ * af_, sd * ls_ * a1); s0, s1 = sorted((in_, in_ + sd * L_o))
+                fr.box(af_, a1, s0, s1, e0, e1, src, tag + ':angle')
+                fr.poly([(a1, q0), (a2, q1), (a2, q1 + tk), (a1, q0 + tk)], e0, e1, src + '; bent to the skew, the leg along the web', tag + ':angle'); parts[-1]['skewed'] = 1
+            for e in rows(n, 3, em):
+                fr.skew_bolt(af_ + min(L_b - 1.25, 2.25), ls_, e, -tw / 2 - t, tw / 2 + t, d_b, src)
+                for sd in (-1, 1): fr.bolt(af_, sd * (tw / 2 + min(2.5, L_o - 1.25)) + ls_ * af_, e, 'a', a1, af_ - gird['tw'], d_b, src)
+            return n
         for sd in sides:
             s_in = tw / 2 + max(0.0, sd * ls_) * L_b; s_out = s_in + t
             if sd > 0: fr.box(af_, af_ + t, s_in, s_in + L_o, e0, e1, src, tag + ':angle'); fr.box(af_ + t, L_b, s_in, s_out, e0, e1, src, tag + ':angle')
@@ -516,7 +542,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         fr.box(-cl_ + t, -cl_ + Lb, bi0, bi1, e0, e1, src, tag + ':angle')
         for e_ in rows(3, 3, em):
             for k_ in range(n_web):
-                fr.bolt(-cl_ + 2.25 + 3.0 * k_, 0, e_, 's', -sdir * tw / 2, sdir * (tw / 2 + t), db, src)
+                fr.bolt(-cl_ + 2.25 + FINE['g364'] * k_, 0, e_, 's', -sdir * tw / 2, sdir * (tw / 2 + t), db, src)
             # bolts M (6 - 7/8"): through this leg, the piece's web and the other beam's leg (one bolt, merged with the other end's)
             for sv in (tw / 2 + t + 1.75, tw / 2 + t + 4.25):
                 if sv + 1.0 <= tw / 2 + Lo: fr.bolt(-cl_, sdir * sv, e_, 'a', -cl_ + t, -cl_ - tws, 0.875, src)
@@ -534,9 +560,9 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         h0, h1 = sorted([sdir * gap, sdir * (gap - Lh)]); v0, v1 = sorted([sdir * gap, sdir * (gap - t)])
         fr.box(a_c - L / 2, a_c + L / 2, h0, h1, T, T + t * IN, src, tag + ':topL')
         fr.box(a_c - L / 2, a_c + L / 2, v0, v1, T + t * IN, T + Lv * IN, src, tag + ':topL')
-        lo_, hi_ = max(gap - Lh + 0.75, 1.5), min(gap - t - 0.9, bf / 2 - 0.75)       # on the flange, clear of the toe and the web's fillet
+        lo_, hi_ = max(gap - Lh + FINE['toe'], 1.5), min(gap - t - 0.9, bf / 2 - 0.75)       # on the flange, clear of the toe and the web's fillet
         sb = s_bolt if s_bolt is not None else (lo_ + hi_) / 2
-        sb = min(max(sb, lo_), max(lo_, hi_))
+        sb = min(max(sb, lo_), max(lo_, hi_)) if lo_ <= hi_ or FINE['toe'] < 1 else (gap - Lh + bf / 2) / 2          # (v2.8.5: as far from the leg's toe as from the flange's edge)
         for k_ in range(nb):
             fr.bolt(a_c + (k_ - (nb - 1) / 2) * 3.0, sdir * sb, None, 'e', T + t * IN, T - tf * IN, db, src)
 
@@ -784,7 +810,8 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         cand = [members[j] for j in by_no.get(e['id'], []) if axis(members[j]) != axis(m)]
         ax = axis(m)
         cand.sort(key=lambda g: abs(g['a'][ax] - m[end][ax]))
-        g = cand[0]; d, bf, tf, tw = dims(g); T = g['top']; k = K.get(g['shape'], tf + 0.5)
+        # (v2.8.5) two girders of one number on one line (5621 x4, 5794 x2): the one this end stands on, not the first (its bolts were taken as past the girder's end)
+        g = members[e['gi']] if FINE['own'] and e.get('gi') is not None else cand[0]; d, bf, tf, tw = dims(g); T = g['top']; k = K.get(g['shape'], tf + 0.5)
         gax = axis(g); dl = g['b'][gax] - g['a'][gax]
         slope = (g['b'][1 - gax] - g['a'][1 - gax]) / dl if abs(dl) > 1e-6 else 0.0
         return dict(m=g, tw=tw, lo=T - d * IN + k * IN, hi=T - k * IN, span=sorted([g['a'][1 - ax], g['b'][1 - ax]]), slope=slope)
@@ -1217,9 +1244,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 break
         else: merged.append(dict(b, lo=lo, hi=hi, head_lo=head_lo))
     # a head or nut that would still stand in a plate or a beam beside its line (not one it passes through): that bolt is left out
+    CORNER = [1.05]                 # (how far a head reaches, of half its width across flats; its corners 1.155)
     def hw(q):
         o = [i for i in range(3) if i != q['ax']]; v = [0, 0, 0]; v[o[0]], v[o[1]] = q['p']
-        af, hh, nh = (x * IN for x in HEX[q['d']]); r = af / 2 * 1.05
+        af, hh, nh = (x * IN for x in HEX[q['d']]); r = af / 2 * CORNER[0]
         c0, c1 = (q['lo'], q['hi']) if q['head_lo'] else (q['hi'], q['lo']); dr = 1 if c1 > c0 else -1
         out = []
         for a, b2 in ((c0 - dr * hh, c0), (c1, c1 + dr * (nh + 0.25 * IN))):
@@ -1279,6 +1307,25 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             else: q['p'] = p0
         if bad: dropped.append(q['src'].split(':')[0])
         else: keep.append(q)
+    if FINE['toe'] >= 1:
+        # v2.8.5: a bolt through the legs of two ends' angles, back to back on a girder's web, stands 1" from the nearest edge of either where their lap is
+        # wide enough, in the middle of the lap where it is not
+        CORNER[0] = 1.16; moved = 0; legs2 = [p_ for p_ in parts if p_['tag'].endswith(':angle')]
+        for q in keep:
+            if q['ax'] == 1: continue
+            o_ = 2 - q['ax']; k_ = 0 if q['ax'] == 2 else 1; c = q['p'][k_]; h = q['p'][1 - k_]
+            on = [p_ for p_ in legs2 if p_['hi'][q['ax']] - p_['lo'][q['ax']] < 1.1 * IN and p_['lo'][o_] < c < p_['hi'][o_] and p_['lo'][1] < h < p_['hi'][1] and p_['lo'][q['ax']] < q['hi'] + 1e-3 and p_['hi'][q['ax']] > q['lo'] - 1e-3]
+            if len({p_['g'] for p_ in on}) < 2: continue
+            l0, l1 = max(p_['lo'][o_] for p_ in on), min(p_['hi'][o_] for p_ in on)
+            if min(c - l0, l1 - c) > .95 * IN: continue
+            to = min(max(c, l0 + IN), l1 - IN) if l1 - l0 >= 2 * IN else (l0 + l1) / 2; best = c
+            for f_ in range(1, 17):
+                q['p'][k_] = round(c + (to - c) * f_ / 16, 5)
+                if clash(q): break
+                best = q['p'][k_]
+            q['p'][k_] = best; moved += abs(best - c) > 1e-6
+        CORNER[0] = 1.05
+        if moved: notes.append(f'{moved} bolts through the angles of two ends moved on the lap of their legs, 1" from its edges or on its middle (v2.8.5)')
     if slid: notes.append(f'{len(slid)} bolts slid along their plates clear of a web, leg or stiffener beside them: ' + '; '.join(slid)[:700])
     merged = keep
     if dropped: notes.append(f'{len(dropped)} bolts left out (their head or nut would stand in a plate or web beside them): ' + '; '.join(sorted(set(dropped)))[:600])
@@ -1286,6 +1333,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
     for q in merged:
         c0, c1 = (q['lo'], q['hi']) if q['head_lo'] else (q['hi'], q['lo'])
         out_b.append(dict(ax=q['ax'], p=q['p'], c0=round(c0, 5), c1=round(c1, 5), d=q['d'], flat=q['flat'], g=q['g'], src=q['src']))
+    out_b += skewb
     notes.append('connections: ' + ', '.join(f'{k} x{v}' for k, v in sorted(counts.items())) + f'; {len(parts)} plates / angle legs, {len(out_b)} bolts')
     # v2.5.4: two connections' angles crowding one web (an end framing in a few inches from another member's own end connection, 20-A-2):
     # the later angle's leg trimmed back 1/16" clear of the earlier one along the leg's length (the angle cut short, as fitted in the shop)

@@ -59,7 +59,7 @@ The sheet was registered on 120 columns (quadratic, rms 0.12 ft) and every membe
 # B1's connections (v2.8.2)
 
 Every one of the 642 ends has its Book 6 detail: `tools/plans/connections.py`, `conn_b2.py` and, for the ones new on B1, **`tools/plans/conn_b1.py`** (its docstring lists them with their
-sheets; pages in `b1_sources.md`).  About 2,600 plates and angle legs, 4,635 bolts.  The welds are named in each part's note (no weld bead is modelled inside the floors, as on B5 - B2).
+sheets; pages in `b1_sources.md`).  2,630 plates and angle legs, 4,706 bolts (after v2.8.5's check, below; the pump platform has 60 of its own).  The welds are named in each part's note (no weld bead is modelled inside the floors, as on B5 - B2).
 
 ## How the new ones were read
 
@@ -86,6 +86,19 @@ sheets; pages in `b1_sources.md`).  About 2,600 plates and angle legs, 4,635 bol
 - 3120 at 703: its line runs 2" inside the column's corner: seat and top plate moved in along the face to stay on it.  464 (3135) as 450.  247F on 3105's 12" box: the plate from the seat to 1/8"
   under the floor.
 - Not built: V-V's 3/4" holes for the slab's bars.
+
+## Every joint checked one by one (v2.8.5)
+
+All 642 ends looked at alone, from above and from below, and every bolt measured (`tools/plans/bolt_check.ts`: what its head and nut stand on, its plies, its edges; `tools/plans/leg_check.py`:
+every leg without a bolt).  Found and put right:
+
+- **23 framed ends had no bolts through the girder** (17.4K, 54.1K, 70.7K on 5621, 5824, 5794 ...): two girders of one number stand on one line and the generator measured the end against the first,
+  "past the girder's end".  Each end now takes the girder it stands on (`FINE['own']`, on B1).  B2 (about 26 ends) and B3 (about 20) have the same fault, not touched here.
+- 1" and 7/8" bolts at least 1" from an edge where the drawing leaves them the choice; a bolt shared by two ends' legs in the middle of their lap; 364B's second line 2 1/2" on.
+- 5557's angles and plate bent along its skewed web, their bolts square to it (they stood across it).
+- 337A: 3134's bolts 2 1/2" apart, clear of the 12WF120's web.
+- **Fills (ASSUMED, twelve):** where a shallower beam shares a seat or a splice plate with a deeper one, the gap is closed by a fill as wide as its flange; Book 6 shows shims there without a size.
+- Left, as the details give them: 1/16" a side at the 445A / 435A web plates; 208E .72", 26.5K at 3141 .72", 359A .78", 111N .81" to an edge; one 1" bolt of 2568's 472G .63" from the 450's leg.
 
 # B1's pump platform (v2.8.4)
 

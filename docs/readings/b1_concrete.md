@@ -23,6 +23,17 @@ Drawn over the scans with `--check DIR` (`chk_core.png`, `chk_floor.png`): every
 - **The curbs** (A-A-16, SCA-10): 8" high: the NW and SW A.C. shafts, along the wall (5 1/2", the lip to the columns' faces) and on their east side (8" wide, "174'-2"" to
   "173'-6"", as B2's), the SE shaft's west and south sides (6" wide), and the pump room's door by 215 (8" wide, up to El (+8")); 4" in the electric sub-station's west doorway.  The rails over them: v2.8.4.
 
+## Every casing checked one by one (v2.8.5)
+
+Each casing looked at from below and from above on sheets coloured by elevation (every step over 3/16" drawn as a line).  Put right, by RULES 127 ("beam casings run whole"):
+
+- a run of beams spliced end to end takes one pair of faces and one soffit, the wider's and the deeper's (up to 2" apart): the core's four long lines had 1" side steps at 3126, 3160, 3163 and 3166, 2" at 3112
+  and 3157, soffit steps of 1.3" at 3136 / 3122, 3164 / 2986 / 3165 and 3141 / 3110;
+- where a deep casing meets a shallower one at a column (5828 / 5218 at 1008), the deep one runs past the column to the shallow casings' far face, not to its middle;
+- 4864's soffit across the corridor whole; the slab closed over the pipe shaft beam's end at the north-east corner column; the pump room's sunk edge on 5716's casing face (a 2" lip of 1 1/2" stood beside it).
+
+Right as they stand: the lines at x -10 (12WF53 both, a class 1.3" shallower than their neighbours); the narrow slots beside 601 and 608 (detail 359A's 3/8" plates stand through the slab and fill them).
+
 ## Not built, on purpose
 
 - **The iron stair by 1109**, from B1 down to B2's pump room (A-A-14, A-A-16), its well "183'-2"" to "176'-2"" and the two curbs round it: the stair was removed (the user, v2.8.2: "ignore that

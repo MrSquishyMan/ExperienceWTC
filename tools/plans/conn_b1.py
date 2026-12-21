@@ -144,11 +144,12 @@ def make(extra):
         if det == '337A' and kind == 'col':
             cid = e['id']; c = C[cid]; p = piece(cid); low = framing_low(cid); x0, x1 = (c['x'] - c['sx'] / 2 - fr.lat) / IN, (c['x'] + c['sx'] / 2 - fr.lat) / IN
             src = S('6-AB1-144 detail 337A: PL 3/4 seat across the column\'s width under this beam and the 12WF120 beside it (11" out, scaled) on stiffeners 5/8" and 1", 1\'-2" deep; PL 5/8 on top (shimmed), 4 - 7/8" each flange, 2 1/2" off the face and 3" on')
-            fr.box(0, 11, x0 - .5, x1 + 1, low - .75 * IN, low, src, tag + ':seatPL')
+            fr.box(0, 11, min(x0 - .5, -bf / 2 - .25), x1 + 1, low - .75 * IN, low, src, tag + ':seatPL')
             if B - low > 1e-4: fr.box(0, 11, -bf / 2, bf / 2, low, B, src + f'; a fill {(B - low) / IN:.2f}" under this beam (the 12WF120 is deeper)', tag + ':fill')
             for s, t in ((x0 + p['T2'] - 1, .625), (x1 - 1.5, 1.)): fr.box(0, 10.5, s - t / 2, s + t / 2, low - 14.75 * IN, low - .75 * IN, src, tag + ':stiffener')
             fr.box(0, 6.75, -bf / 2, bf / 2, T, T + .625 * IN, src, tag + ':topPL')
-            bolts((2.5, 5.5), (-g / 2, g / 2), False, .75, .875, src, low); bolts((2.5, 5.5), (-g / 2, g / 2), True, .625, .875, src)
+            # (v2.8.5: 2 1/2" apart, their second pair short of the 12WF120's web, 5 3/4" out)
+            bolts((2., 4.5), (-g / 2, g / 2), False, .75, .875, src, low); bolts((2., 4.5), (-g / 2, g / 2), True, .625, .875, src)
             return True
         if det == '337A' and kind == 'beam':
             gm = n.girder_of(m, end)['m']; cid = next(gm['ends'][k]['id'] for k in 'ab' if (gm['sched'] or {}).get('left' if k == 'a' else 'right') == '337A'); c = C[cid]
@@ -245,11 +246,11 @@ def make(extra):
                    '761A': '6-AB1-257 detail 761A: a piece of 12I50 welded 5/16 to the column, K 4 - 1" through its web (slotted); built as its web (0.687"), the piece\'s flanges not built (ASSUMED, as 761B)'}[det]
             o = m['b' if end == 'a' else 'a']; ls = -fr.sg * (o[1 - fr.ax] - m[end][1 - fr.ax]) / (o[fr.ax] - m[end][fr.ax])
             if abs(ls) < 1e-4: n.tab(fr, m, end, sp, S(txt), tag); return True
-            # 5557 at 215, skewed: the plate lies along the web, the bolts square to the face with bevelled washers (their grip takes the skew)
-            nr = sp['n']; H = (nr - 1) * sp['p'] + 2.5; em = sum(n.web_zone(m, end)) / 2; t = sp['t']; a1 = sp['a'] + 4.5; src = S(txt + '; the beam is skewed: the plate along its web'); w = abs(ls) * 1.
-            fr.poly([(0, tw / 2), (a1, tw / 2 + ls * a1), (a1, tw / 2 + t + ls * a1), (0, tw / 2 + t)], em - H / 2 * IN, em + H / 2 * IN, src, tag + ':plate'); n.parts[-1]['skewed'] = 1
+            # 5557 at 215, skewed: the plate lies along the web, the bolts square to it
+            nr = sp['n']; H = (nr - 1) * sp['p'] + 2.5; em = sum(n.web_zone(m, end)) / 2; t = sp['t']; a1 = sp['a'] + 4.5; src = S(txt + '; the beam is skewed: the plate along its web')
+            k_ = (1 + ls * ls) ** .5; fr.poly([(0, tw / 2 * k_), (a1, tw / 2 * k_ + ls * a1), (a1, (tw / 2 + t) * k_ + ls * a1), (0, (tw / 2 + t) * k_)], em - H / 2 * IN, em + H / 2 * IN, src, tag + ':plate'); n.parts[-1]['skewed'] = 1
             for a in (sp['a'], sp['a'] + 3):
-                for el in rows(nr, sp['p'], em): fr.bolt(a, ls * a, el, 's', -tw / 2 + ls * a - w, tw / 2 + t + ls * a + w, sp['d'], src)
+                for el in rows(nr, sp['p'], em): fr.skew_bolt(a, ls, el, -tw / 2, tw / 2 + t, sp['d'], src)          # (v2.8.5: square to the web)
             return True
         if det == '771B' and kind == 'col':
             c = C[e['id']]; q = 1 if (c['x'], c['z'])[1 - fr.ax] > fr.lat else -1; em = sum(n.web_zone(m, end)) / 2

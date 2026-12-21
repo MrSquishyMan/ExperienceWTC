@@ -39,7 +39,7 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[];
   angles?: { x: number; side: number; flat: [number, number]; down: [number, number]; top: number; leg: [number, number]; t: number; src: string }[] }
 /** a bolt: its axis (0 x, 1 El, 2 z), the two other coordinates (x, El, z order), the head's / nut's bearing faces along it, d inches */
-interface Bolt { ax: number; p: [number, number]; c0: number; c1: number; d: number; flat: string; g: string; src: string }
+interface Bolt { ax: number; p: [number, number]; c0: number; c1: number; d: number; flat: string; g: string; src: string; /** v2.8.5: turned about the vertical at this point of its axis (a skewed web) */ rot?: [number, number] }
 /** a headed stud welded to the steel: the shank from c0 (the weld) to the head, the head at c1 (bolt-style axis and position) */
 interface Stud { ax: number; p: [number, number]; c0: number; c1: number; d: number; head: [number, number]; src: string }
 
@@ -53,9 +53,11 @@ const UNIT: Record<string, V3> = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 /** a bolt: the hex head on c0's face, the heavy hex nut on c1's, the shank's end 1/4" past the nut (the shank in the grip not built) */
 function bolt(w: World, b: Bolt, mat: string, tag: string) {
   const [af, hh, nh] = HEX[String(b.d)].map(v => v * IN), dir = Math.sign(b.c1 - b.c0);
-  const A: V3 = b.ax === 0 ? [1, 0, 0] : b.ax === 1 ? [0, 1, 0] : [0, 0, 1], X = UNIT[b.flat];
+  const [rc, rt] = b.rot ?? [0, 0], cs = Math.cos(rt), sn = Math.sin(rt);
+  const A: V3 = b.rot ? (b.ax === 0 ? [cs, 0, -sn] : [-sn, 0, cs]) : b.ax === 0 ? [1, 0, 0] : b.ax === 1 ? [0, 1, 0] : [0, 0, 1], X = UNIT[b.flat];
   const V: V3 = [A[1] * X[2] - A[2] * X[1], A[2] * X[0] - A[0] * X[2], A[0] * X[1] - A[1] * X[0]];
-  const P = (c: number): V3 => b.ax === 0 ? [c, yOf(b.p[0]), b.p[1]] : b.ax === 1 ? [b.p[0], yOf(c), b.p[1]] : [b.p[0], yOf(b.p[1]), c];
+  const P = (c: number): V3 => b.rot ? (b.ax === 0 ? [rc + A[0] * (c - rc), yOf(b.p[0]), b.p[1] + A[2] * (c - rc)] : [b.p[0] + A[0] * (c - rc), yOf(b.p[1]), rc + A[2] * (c - rc)])
+    : b.ax === 0 ? [c, yOf(b.p[0]), b.p[1]] : b.ax === 1 ? [b.p[0], yOf(c), b.p[1]] : [b.p[0], yOf(b.p[1]), c];
   const ngon = (r: number, n: number, a0: number): [number, number][] => Array.from({ length: n }, (_, k) => [r * Math.cos(a0 + 2 * Math.PI * k / n), r * Math.sin(a0 + 2 * Math.PI * k / n)]);
   const hex = ngon(af / Math.sqrt(3), 6, -Math.PI / 6), oct = ngon(b.d / 2 * IN / Math.cos(Math.PI / 8), 8, Math.PI / 8);
   const seg = (c0: number, c1: number, poly: [number, number][], part: string) =>
@@ -233,6 +235,7 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' =
       for (const b of G.bolts) {
         const bb: Bolt = { ...b, p: [...b.p] as [number, number] };
         if (b.ax === 0) { bb.c0 += d[0]; bb.c1 += d[0]; bb.p[1] += d[2]; } else if (b.ax === 2) { bb.c0 += d[2]; bb.c1 += d[2]; bb.p[0] += d[0]; } else { bb.p[0] += d[0]; bb.p[1] += d[2]; }
+        if (b.rot) bb.rot = [b.rot[0] + d[b.ax], b.rot[1]];
         bolt(w, bb, MAT, `str:${lv}:bolt`); nBolts++;
       }
     }
