@@ -157,3 +157,18 @@ list of lighting faults, the lowest machine.
 - The eye adapts no darker than EV100 0 (`wtc.ExposureMinEV100`): the pupil and the fast adaptation of seconds; dark adaptation (minutes) is not modelled.  Every level
   built so far sits above it (0.75 – 6.9); only the closed pits lie below.
 - Nanite's fallback meshes exact (3.83 M triangles): what Lumen's hardware rays hit is the steel itself.  +360 MB of GPU memory, +230 MB of RAM, no frame time.
+
+## v2.8.9: the time of day (measured)
+
+- **The clock** (`WTCClock`): the sun by NOAA's formula, as the viewer has it (within 0.0005 deg at ten hours); 11 September 2001: up at 6:35, 53.6 deg at 12:50, down at 7:10 PM EDT.
+- **The sun's strength and colour.**  Unreal's sky atmosphere takes the sun as it is *outside* the air and dims and reddens it itself.  Since v2.7.5 it had been given the light at the ground at 8:00
+  (59,151 lux: the air taken off twice), and in pale blue instead of pale orange (`unreal.Color` takes blue first): 205 227 255.  Now 127,500 lux at 5,800 K at every hour.  At 8:00 the pit
+  edge's average went from 370 to 906 cd/m2 (the exposure follows), the sunlit ground a little warmer.
+- **Ozone.**  Unreal's own absorbs red as it is at 680 nm; a screen's red is about 612 nm, by the peak (602 nm): its dusk was violet and pink.  With the measured absorption at 612 / 549 / 464 nm
+  (4.5 / 3.3 / 0.35 x 10^-21 cm2, the same 320 Dobson units) it is blue.
+- **The night** (ASSUMED, `wtc.NightGlow` 0.06 cd/m2 at the horizon, a third overhead; `wtc.NightCity` 8: what the city around, not built, adds): the city's glow in the air, as the fog's
+  second layer (it halves every 10 km up).  The site's average at 11 PM 0.027 cd/m2, a hundred-thousandth of noon's 3,530.  No moon, stars or lamps: closed spaces are black.
+- **The eye by night:** 1.5 stops dimmer than its adaptation alone (`wtc.DuskEV`; dim light is seen as dim), reaching 1.5 stops further down (`wtc.NightAdaptEV`); both come on from sunset to 8 deg under.
+- **Turning the time:** Lumen keeps lit surfaces for seconds; after a jump from day to night the day's light, a hundred thousand times the night's, stayed in patches for over 10 s.  While the time is
+  turned and 3 s after, all of it is renewed every frame (`r.LumenScene.Lighting.ForceLightingUpdate`) and the exposure is put in place at once; on the pause menu the renderer is told the view may
+  change (paused, it keeps nothing it gathers).  3 s after a jump from noon to 11 PM the light is within 0.1% of its value at 12 s.

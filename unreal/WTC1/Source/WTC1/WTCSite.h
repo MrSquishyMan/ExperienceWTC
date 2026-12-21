@@ -45,6 +45,13 @@ public:
 	 *  added 40% to B6's), and the eye adapts down to EV100 0 and no further (the pupil and its quick adaptation: a darker space is seen dark) */
 	void ApplyAirAndEye();
 
+	/** v2.8.9: while the time of day is turned (WTCClock): the eye adapts at once, not at its 1 - 3 stops a second, and Lumen renews all its
+	 *  stored light every frame (else the day's stays on surfaces for many seconds into a night a hundred thousand times darker) */
+	void SetTurning(bool bOn);
+	/** v2.8.9: the eye after sunset, 0 by day to 1 by night: dim light is seen as dim (wtc.DuskEV), one who is out in the dark adapts further than
+	 *  one who comes in from the sun (wtc.NightAdaptEV), and deep blues stay blue (Unreal's tone curve turns them violet unless told) */
+	void SetDusk(float Dusk);
+
 private:
 	TSharedPtr<class FWTCExposureWatch, ESPMode::ThreadSafe> Watch;
 
@@ -63,6 +70,7 @@ private:
 	/** the sun, the sky light, the sky and the fog: off in the plain-colour view */
 	TArray<TWeakObjectPtr<USceneComponent>> Light;
 
+	float DuskNow = 0.f;
 	bool bPlainNow = false;
 	double LastSwap = 0.0;
 	void SetPlain(bool bPlain);

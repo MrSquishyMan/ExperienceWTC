@@ -101,6 +101,22 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FVector2D GetExposure() const;
 
+	/** v2.8.9: the time of day (WTCClock), seconds after midnight, in steps of 10 s; the clock's text ("8:00:00 AM"); the sun's bearing from true
+	 *  north and height, degrees */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void SetTimeOfDay(int32 Seconds);
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	int32 GetTimeOfDay() const;
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString GetClockText() const;
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FVector2D GetSunAngles() const;
+
+	/** for the scripts: the pointer on the clock, as a hand has it ("hover", "press", "drag" by so many counts of the mouse, "wheel" by so many
+	 *  notches, "release", "leave"); what came of it: "hovered 1 held 1 focus viewport" */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString PointAtClock(const FString& Kind, float Amount);
+
 	/** the menu's sounds (WTCAudio): the tick when the pointer comes onto a button, the click when one is chosen */
 	FSlateSound GetMenuSound(bool bClick) const;
 

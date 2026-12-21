@@ -1,8 +1,11 @@
 #include "WTCMenu.h"
 
 #include "WTCPlayerController.h"
+#include "WTCClock.h"
 #include "WTCSettings.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
@@ -18,7 +21,10 @@
 #include "Widgets/SLeafWidget.h"
 #include "Widgets/SNullWidget.h"
 #include "Widgets/SOverlay.h"
+#include "Widgets/SViewport.h"
 #include "Widgets/Text/STextBlock.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogWTCMenu, Log, All);
 
 namespace
 {
@@ -92,6 +98,105 @@ namespace
 	};
 }
 
+/** v2.8.9: the clock: the time of day as text, itself the slider: dragged right for later, left for earlier, 10 s for each count of the mouse (times
+ *  the mouse sensitivity, as looking round); the wheel over it, 10 s a notch.  The pointer is taken in while it is dragged, so that no edge of the
+ *  screen stops it, and stands on the clock again after. */
+class SWTCClock : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SWTCClock) {}
+		SLATE_ARGUMENT(TWeakObjectPtr<AWTCPlayerController>, Owner)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs)
+	{
+		Owner = InArgs._Owner;
+		ChildSlot
+		[
+			SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(10, 10, 12, 0.62f)).Padding(FMargin(10.f, 6.f))
+			[
+				SNew(STextBlock).Font(Font(TEXT("Mono"), 18.f))
+				.ColorAndOpacity_Lambda([this] { return FSlateColor(bHeld || IsHovered() ? Gold() : TextC()); })
+				.Text_Lambda([this] { const AWTCPlayerController* O = Owner.Get(); return FText::FromString(O ? O->GetClockText() : FString()); })
+			]
+		];
+	}
+
+	virtual FReply OnMouseButtonDown(const FGeometry&, const FPointerEvent& E) override
+	{
+		if (E.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Unhandled();
+		bHeld = true; Rest = 0.f; Grabbed = E.GetScreenSpacePosition();
+		if (const AWTCPlayerController* O = Owner.Get()) From = O->GetClockText();
+		return Keep(FReply::Handled().CaptureMouse(SharedThis(this)).UseHighPrecisionMouseMovement(SharedThis(this)).PreventThrottling());
+	}
+	virtual FReply OnMouseMove(const FGeometry&, const FPointerEvent& E) override
+	{
+		if (!bHeld || !HasMouseCapture()) return FReply::Unhandled();
+		Rest += static_cast<float>(E.GetCursorDelta().X) * UWTCSettings::Read().MouseSensitivity;
+		const int32 Steps = FMath::TruncToInt(Rest);
+		Rest -= Steps;
+		Turn(Steps);
+		return FReply::Handled();
+	}
+	virtual FReply OnMouseButtonUp(const FGeometry&, const FPointerEvent& E) override
+	{
+		if (!bHeld || E.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Unhandled();
+		bHeld = false;
+		if (const AWTCPlayerController* O = Owner.Get()) UE_LOG(LogWTCMenu, Display, TEXT("the clock dragged from %s to %s"), *From, *O->GetClockText());
+		return Keep(FReply::Handled().ReleaseMouseCapture().SetMousePos(Grabbed.IntPoint()));
+	}
+	virtual void OnMouseCaptureLost(const FCaptureLostEvent&) override { bHeld = false; }
+	virtual FReply OnMouseWheel(const FGeometry&, const FPointerEvent& E) override
+	{
+		Turn(FMath::RoundToInt(E.GetWheelDelta()));
+		return FReply::Handled();
+	}
+	virtual FCursorReply OnCursorQuery(const FGeometry&, const FPointerEvent&) const override
+	{
+		return FCursorReply::Cursor(bHeld ? EMouseCursor::None : EMouseCursor::ResizeLeftRight);
+	}
+
+private:
+	TWeakObjectPtr<AWTCPlayerController> Owner;
+	bool bHeld = false;
+	float Rest = 0.f;
+	FString From;
+	FVector2D Grabbed = FVector2D::ZeroVector;
+
+	void Turn(int32 Steps)
+	{
+		if (AWTCPlayerController* O = Owner.Get(); O && Steps) O->SetTimeOfDay(O->GetTimeOfDay() + Steps * UWTCClock::STEP);
+	}
+	/** in the walk the keys stay the view's (Slate would give them to the menu under the pointer: no walking, no Tab, no Esc until a click) */
+	FReply Keep(FReply R) const
+	{
+		const AWTCPlayerController* O = Owner.Get();
+		const TSharedPtr<SViewport> V = O && O->IsWalking() && GEngine && GEngine->GameViewport ? GEngine->GameViewport->GetGameViewportWidget() : nullptr;
+		return V.IsValid() ? R.SetUserFocus(V.ToSharedRef(), EFocusCause::Mouse) : R;
+	}
+};
+
+FString SWTCMenu::PointAtClock(const FString& Kind, float Amount)
+{
+	if (!Clock.IsValid() || !FSlateApplication::IsInitialized()) return FString();
+	FSlateApplication& A = FSlateApplication::Get();
+	const FGeometry& G = Clock->GetTickSpaceGeometry();
+	const FVector2D At(G.LocalToAbsolute(G.GetLocalSize() * 0.5f)), Off = At + FVector2D(500.0, 300.0);
+	const TSet<FKey> None, Down({ EKeys::LeftMouseButton });
+	const FModifierKeysState K;
+	A.ProcessApplicationActivationEvent(true);   // (as WTCBench's: in the background nothing holds a press)
+	if (Kind == TEXT("hover")) A.ProcessMouseMoveEvent(FPointerEvent(0u, At, Off, None, EKeys::Invalid, 0.f, K));
+	else if (Kind == TEXT("press")) { A.ProcessMouseMoveEvent(FPointerEvent(0u, At, At, None, EKeys::Invalid, 0.f, K)); A.ProcessMouseButtonDownEvent(nullptr, FPointerEvent(0u, At, At, Down, EKeys::LeftMouseButton, 0.f, K)); }
+	else if (Kind == TEXT("drag")) A.ProcessMouseMoveEvent(FPointerEvent(0u, 0u, At, At, FVector2D(Amount, 0.0), Down, K));
+	else if (Kind == TEXT("release")) A.ProcessMouseButtonUpEvent(FPointerEvent(0u, At, At, None, EKeys::LeftMouseButton, 0.f, K));
+	else if (Kind == TEXT("wheel")) A.ProcessMouseWheelOrGestureEvent(FPointerEvent(0u, At, At, None, EKeys::MouseWheelAxis, Amount, K), nullptr);
+	else if (Kind == TEXT("leave")) A.ProcessMouseMoveEvent(FPointerEvent(0u, Off, At, None, EKeys::Invalid, 0.f, K));
+	const TSharedPtr<SWidget> F = A.GetUserFocusedWidget(0);
+	const TSharedPtr<SViewport> V = GEngine && GEngine->GameViewport ? GEngine->GameViewport->GetGameViewportWidget() : nullptr;
+	return FString::Printf(TEXT("hovered %d held %d focus %s"), Clock->IsHovered() ? 1 : 0, Clock->HasMouseCapture() ? 1 : 0,
+		!F.IsValid() ? TEXT("none") : F == V ? TEXT("viewport") : F.Get() == this ? TEXT("menu") : *F->GetTypeAsString());
+}
+
 void SWTCMenu::Construct(const FArguments& InArgs)
 {
 	Owner = InArgs._Owner;
@@ -114,17 +219,6 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 	[
 		SNew(SOverlay)
 		.Visibility(EVisibility::SelfHitTestInvisible)
-
-		// v2.7.8: the info overlay, top left over the walk (src/index.html #hud): version, frame rate, position and elevation
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(10.f)
-		[
-			SNew(SBorder).Visibility_Lambda([this] { const AWTCPlayerController* O = Owner.Get(); return O && Mode == EMode::Off && O->IsInfoShown() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-			.BorderImage(White()).BorderBackgroundColor(Hex(10, 10, 12, 0.62f)).Padding(FMargin(10.f, 8.f))
-			[
-				SNew(STextBlock).Font(Font(TEXT("Mono"), 12.f)).ColorAndOpacity(TextC()).LineHeightPercentage(1.15f)
-				.Text_Lambda([this] { const AWTCPlayerController* O = Owner.Get(); return FText::FromString(O ? O->GetInfoText() : FString()); })
-			]
-		]
 
 		// v2.7.10: what E does here, under the middle of the view (src/main.ts hint): its top at 58% of the height
 		+ SOverlay::Slot()
@@ -198,7 +292,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 					[
 						PanelPage(INVTEXT("CREDITS"), {
 							Para(INVTEXT("1 World Trade Center: a walkable reconstruction, modelled plate by plate from the original construction drawings (the drawing books in the project's references).")),
-							Para(INVTEXT("Rendering: Unreal Engine 5.9 (Epic Games), real-time light with Lumen, Nanite geometry and virtual shadow maps. The sun stands where it stood on 11 September 2001 at 8:00 in the morning.")),
+							Para(INVTEXT("Rendering: Unreal Engine 5.9 (Epic Games), real-time light with Lumen, Nanite geometry and virtual shadow maps. The sun stands where it stood on 11 September 2001 at the hour the clock shows, 8:00 in the morning at the start.")),
 							Para(FText::FromString(FString::Printf(TEXT("Version %s."), *Version)), true) })
 					]
 				]
@@ -221,6 +315,26 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 				SNew(STextBlock).Text(INVTEXT("Credits")).Font(Font(TEXT("Regular"), 13.f, 40)).ColorAndOpacity(Hex(0xc9, 0xc4, 0xb8, 0.75f))
 			]
 		]
+		]
+
+		// v2.8.9: the clock, top left over everything (the walk, the menus); v2.7.8: the info overlay under it over the walk (src/index.html #hud):
+		// version, frame rate, position and elevation
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(10.f)
+		[
+			SNew(SVerticalBox).Visibility(EVisibility::SelfHitTestInvisible)
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)
+			[
+				SAssignNew(Clock, SWTCClock).Owner(Owner)
+			]
+			+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 6.f, 0.f, 0.f)
+			[
+				SNew(SBorder).Visibility_Lambda([this] { const AWTCPlayerController* O = Owner.Get(); return O && Mode == EMode::Off && O->IsInfoShown() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+				.BorderImage(White()).BorderBackgroundColor(Hex(10, 10, 12, 0.62f)).Padding(FMargin(10.f, 8.f))
+				[
+					SNew(STextBlock).Font(Font(TEXT("Mono"), 12.f)).ColorAndOpacity(TextC()).LineHeightPercentage(1.15f)
+					.Text_Lambda([this] { const AWTCPlayerController* O = Owner.Get(); return FText::FromString(O ? O->GetInfoText() : FString()); })
+				]
+			]
 		]
 	];
 }
@@ -436,7 +550,7 @@ TSharedRef<SWidget> SWTCMenu::GraphicsRows()
 	auto Add = [&V](TSharedRef<SWidget> W) { V->AddSlot().AutoHeight()[W]; };
 	// v2.7.9: the view (the browser viewer's, src/render/dev_view.ts)
 	Add(Row(INVTEXT("View"), Seg(TEXT("view"), { { 0.f, INVTEXT("Lit") }, { 1.f, INVTEXT("Plain colour") } }),
-		INVTEXT("Lit: the real light, the sun of 8:00 on 11 September 2001 bounced by Lumen. Plain colour: every piece in one flat colour by what it is, its outlines drawn, no light: for checking the structure (the browser viewer's view; the settings below do not change it).")));
+		INVTEXT("Lit: the real light, the sun of 11 September 2001 at the hour the clock shows, bounced by Lumen. Plain colour: every piece in one flat colour by what it is, its outlines drawn, no light: for checking the structure (the browser viewer's view; the settings below do not change it).")));
 	Add(Row(INVTEXT("Quality preset"), Seg(TEXT("preset"), { { 0.f, INVTEXT("Low") }, { 1.f, INVTEXT("Medium") }, { 2.f, INVTEXT("High") }, { 3.f, INVTEXT("Epic") }, { -1.f, INVTEXT("Custom"), true } }),
 		INVTEXT("sets everything below. Every preset keeps the real-time light and the shadows: the lower ones trace them coarser and draw fewer pixels. Epic is what the benchmark measures.")));
 	Add(Row(INVTEXT("Resolution"), Seg(TEXT("resolution"), { { 50.f, INVTEXT("50%") }, { 71.f, INVTEXT("71%") }, { 87.f, INVTEXT("87%") }, { 100.f, INVTEXT("100%") } }),
@@ -575,6 +689,8 @@ TSharedRef<SWidget> SWTCMenu::ControlsRows()
 		"click      look            Esc  pause\n"
 		"Tab        free the mouse without pausing\n"
 		"           (click or Tab again to look)\n"
+		"           then drag the clock, top left, for\n"
+		"           the time of day (the wheel: 10 s)\n"
 		"W A S D    walk    Shift run    Space jump\n"
 		"Ctrl, C    crouch\n"
 		"G          fly (Space up, Ctrl down, Shift fast)\n"

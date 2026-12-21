@@ -7,6 +7,7 @@
 // v2.7.9: the viewer's other tabs: Layers (each layer shown or hidden, each building system working or not, as the viewer's table with its
 // switches) and Audio (Master and the five categories); Graphics' first row is the view (lit, or the plain colours).  The interface's
 // sounds, as the viewer's: a tick when the pointer comes onto a button or switch, a click when one is chosen (Slate's button sounds).
+// v2.8.9: the clock, top left over the walk and the menus: the time of day, dragged left and right as a slider (SWTCClock, WTCClock).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -40,6 +41,9 @@ public:
 	void ClosePanel() { Panel = EPanel::None; }
 	EPanel GetPanel() const { return Panel; }
 
+	/** v2.8.9, for the scripts: the pointer on the clock (AWTCPlayerController::PointAtClock) */
+	FString PointAtClock(const FString& Kind, float Amount);
+
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 	/** Esc: closes an open panel; on the pause menu itself, back into the walk (as the viewer, v2.0.40) */
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
@@ -50,6 +54,7 @@ private:
 	EMode Mode = EMode::Off;
 	EPanel Panel = EPanel::None;
 	int32 OptionsTab = 0;
+	TSharedPtr<class SWTCClock> Clock;
 
 	struct FChoice { float Value; FText Label; bool bState = false; };   // bState: shown when it holds, not chosen (a preset's "Custom")
 

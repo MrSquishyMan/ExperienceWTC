@@ -4,10 +4,11 @@ what the walking body stands on there (traces down through the collision).  For 
     python unreal/run.py look <views.json> [--tag NAME]
 
 views.json:
-  {"views":  [{"name": "pit", "eye": [x, El, z], "at": [x, El, z], "settle": 10, "cvars": ["showflag.fog 0"]}, ...],
+  {"views":  [{"name": "pit", "eye": [x, El, z], "at": [x, El, z], "settle": 10, "cvars": ["showflag.fog 0"], "time": "21:30"}, ...],
                                                                                             the model's feet (x east, z south, El as the
                                                                                             overlay shows it): the eye, and a point it looks
-                                                                                            at; console commands given as it is placed
+                                                                                            at; console commands given as it is placed; "time": the
+                                                                                            clock put at that hour (it stays for the next views)
    "traces": [{"name": "grating", "x": [x0, x1], "z": [z0, z1], "step": 0.05, "from": El, "to": El}, ...],
                                                                                             straight down on a grid (ft), as the body's
                                                                                             collision has the site (its simple collision)
@@ -92,6 +93,7 @@ def tick(dt):
     v = views[st['i']]
     if not st['placed']:
         for c in v.get('cvars', []): con(c)
+        if 'time' in v: h, m, *s = [int(x) for x in v['time'].split(':')]; pc.set_time_of_day(h * 3600 + m * 60 + (s[0] if s else 0))   # v2.8.9: the clock
         a, b = ue(v['eye']), ue(v['at']); pawn.set_eye_at(unreal.Vector(*a), rot_to(a, b)); st.update(placed=True, t=0.0, ev=[], shot=False)
         try: unreal.AutomationLibrary.finish_loading_before_screenshot()
         except Exception: pass
@@ -101,8 +103,8 @@ def tick(dt):
     if st['t'] >= settle and not st['shot']:
         con('HighResShot 1'); asked.append(os.path.join(SHOTS, v['name'] + '.png')); st['shot'] = True
         ev = sum(e[0] for e in st['ev']) / max(1, len(st['ev'])); lum = sum(e[1] for e in st['ev']) / max(1, len(st['ev']))
-        R['views'].append({'name': v['name'], 'eye': v['eye'], 'at': v['at'], 'cvars': v.get('cvars', []), 'ev100': round(ev, 2), 'luminance': round(lum, 4)})
-        log(f"view {v['name']}: EV100 {ev:.2f}, the scene's average {lum:.4g} cd/m2")
+        R['views'].append({'name': v['name'], 'eye': v['eye'], 'at': v['at'], 'cvars': v.get('cvars', []), 'clock': pc.get_clock_text(), 'sun': [round(pc.get_sun_angles().x, 2), round(pc.get_sun_angles().y, 2)], 'ev100': round(ev, 2), 'luminance': round(lum, 4)})
+        log(f"view {v['name']}: {pc.get_clock_text()}, EV100 {ev:.2f}, the scene's average {lum:.4g} cd/m2")
     if st['shot'] and st['t'] >= settle + 1.0: st.update(i=st['i'] + 1, placed=False, t=0.0)
 
 def finish():

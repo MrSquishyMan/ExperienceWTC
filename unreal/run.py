@@ -17,6 +17,8 @@
                                        buttons' own calls, the live panorama measured; unreal/import/menu_log.txt and menu.json
     python unreal/run.py walk          the walk test in the game window (unreal/scripts/walk.py): the walking body driven by a script,
                                        measured against the viewer's numbers; unreal/import/walk_log.txt and walk.json
+    python unreal/run.py clock         v2.8.9: the clock's test in the game window (unreal/scripts/clock.py): the time of day dragged by a pointer
+                                       on the menus and in the walk, the sun's place, the night; unreal/import/clock_log.txt and clock.json
     python unreal/run.py look <views.json> [--tag NAME]
                                        v2.7.12: pictures from given points in the game window, the eye's exposure at each, and traces down
                                        through the collision (unreal/scripts/look.py): unreal/import/look[_tag].json, shots/look[_tag]/
@@ -32,7 +34,7 @@
                                        jumps, Ctrl or C crouches, G flies; Tab frees the mouse; Esc pauses); Options are kept between
                                        sessions (v2.7.8: unreal/WTC1/Saved/Config/WindowsEditor/GameUserSettings.ini)
 
-The scripted runs (menu, walk, bench) start from the default settings, as a new player's first run: the player's settings file is set aside
+The scripted runs (menu, walk, clock, bench) start from the default settings, as a new player's first run: the player's settings file is set aside
 while they run and put back after (v2.7.8).
 
 Unreal is found from UE_ROOT, else the registry (HKCU\\SOFTWARE\\Epic Games\\Unreal Engine\\Builds, the version the .uproject names).
@@ -166,6 +168,12 @@ def walk():
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'walk.py', 'WTC_QUIT': '1'}
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'walk_log.txt'), encoding='utf-8').read())
+
+def clock():
+    """v2.8.9: the clock's test (scripts/clock.py): the time of day dragged by a pointer on the menus and in the walk, the sun, the night"""
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'clock.py'}
+    with defaults(): editor(GAME, env)
+    print(open(os.path.join(IMPORT, 'clock_log.txt'), encoding='utf-8').read())
 
 def look(spec, tag=''):
     """v2.7.12: pictures from given points with the exposure there, and traces down through the collision (scripts/look.py)"""
@@ -324,6 +332,7 @@ if __name__ == '__main__':
     elif a[0] == 'open': editor([], wait=False)
     elif a[0] == 'play': put_back_settings(); editor(['-game'], wait=False)   # v2.7.8: the window as the player's settings keep it
     elif a[0] == 'walk': walk()
+    elif a[0] == 'clock': clock()
     elif a[0] == 'look': look(a[1], a[a.index('--tag') + 1] if '--tag' in a else '')
     elif a[0] == 'menu': menu()
     else: print(__doc__)

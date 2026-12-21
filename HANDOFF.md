@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.8.8 (2026-12-21; conversation v2.8, on the user's computer: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; then (v2.8.7) the missing bolts of B2, B3 and B5 and the FE 50 pit's access opening; then (v2.8.8, "Yes, fix them") B1's finer rules on those levels, B3's outer-line splices 3'-0" past the columns, and the browser view that froze; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; **B1 is reviewed: good (2026-12-21); the concourse is conversation v2.9.**  The next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
+**Last version:** v2.8.9 (2026-12-21; conversation v2.8, on the user's computer: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; then (v2.8.7) the missing bolts of B2, B3 and B5 and the FE 50 pit's access opening; then (v2.8.8, "Yes, fix them") B1's finer rules on those levels, B3's outer-line splices 3'-0" past the columns, and the browser view that froze; then (v2.8.9) the clock in the Unreal game, the time of day dragged; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; **B1 is reviewed: good (2026-12-21); the concourse is conversation v2.9.**  The next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -168,7 +168,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    no baked light.  The game code is C++ (`unreal/WTC1/Source/WTC1`): the viewer's walking body, the menus over a live panorama, all the viewer's Options (Graphics presets,
    Layers, Audio, Controls, the plain-colour view) kept between sessions, ladders, steep stairs, doors (none on the site yet); the menus have sounds, nothing else has (v2.7.15).  Tests: `run.py walk` (the body
    against the viewer's numbers, the ways, the grating, the trench covers: 62 checks), `run.py menu` (71), `run.py sound` (what the speakers are given, Windows' own meter: the menus' sounds, silence elsewhere), `run.py bench` (the editor's build), `run.py standalone` (the packaged game);
-   `run.py look <views.json>` pictures from given points with the eye's exposure there (v2.7.12).
+   `run.py look <views.json>` pictures from given points with the eye's exposure there (v2.7.12; a view can have its "time", v2.8.9), `run.py clock` the clock (v2.8.9: 32 checks).
    **The packaged game (v2.7.11):** `run.py package` -> `unreal/build/Shipping/Windows/WTC1.exe`, 647 MB.  At Epic, 1600 x 900: **275 – 320 fps**, the worst 1% of frames
    under 4.6 ms; GPU 2.6 – 3.1 ms a frame, which now sets the pace (the render thread 2.0 ms, the editor's build 4.1); **1.8 GB of RAM** (the editor's build 4.1), 3.8 GB of
    GPU memory; the menu up 2.2 s after the start.  High 351 – 390 fps and 2.9 GB of GPU memory, Medium 426 – 446 and 2.3, Low 428 – 450 and 2.1
@@ -270,6 +270,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   and the place of the 4" curb by 1103, both scaled.  `docs/readings/b1_concrete.md`.
 - **B1's pump platform (v2.8.4; reviewed), assumed:** the isolators' make and shape, the fills under them, the grating's openings over the pump seats, the planks' widths; the frame stands 2" over the
   bare slab of the pump room, whose filler is not built.  `docs/readings/b1_framing.md`.
+- **The night (v2.8.9), assumed:** the city's glow (0.06 cd/m2 at the horizon, a third overhead, warm), eight times its light on the site for the city around that is not built; no moon, stars or lamps.
 - **B1's joints (v2.8.5; reviewed), assumed:** twelve fills under a shallower beam on a shared seat or splice plate (Book 6 shows shims without a size); 331A's three bolts side by side at 703.
   `docs/readings/b1_framing.md`.
 - **B3's 445A splices (v2.8.8): where the user's words and SA-5 part.**  The user: the middle beam's connections "should match the beams above them", "slightly wider than the span between the columns".  SA-5's breaks stand 3'-0"
@@ -304,6 +305,16 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.8 in `handoff_v2.5.md` … `handoff_v2.8.md` there (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.8.9 (2026-12-21): the clock in the Unreal game (the user: "a clock (time of day) in the top left corner ... click and drag it like a slider ... scroll time in 10sec increments ... that way I can see day and night").**
+  `SWTCClock` (`WTCMenu.cpp`) over the walk and the menus, the info overlay under it: the text is the slider, 10 s for each count of the mouse x the mouse sensitivity, the pointer taken in while it is dragged (no edge of the screen stops
+  it), the wheel 10 s a notch, round at midnight; in the walk the mouse is freed first (Tab) and the keys stay the view's.  `WTCClock`: the sun by NOAA's formula (the viewer's), the dusk by Unreal's air, the night by the city's glow.  It starts
+  at 8:00 and does not run by itself.  **Found on the way:** the sun was pale blue since v2.7.5 (`unreal.Color` takes blue first) and dimmed twice: it has the real sun's light outside the air now, 8:00 a little warmer; Unreal's ozone made
+  the dusk violet; Lumen kept the day's light on surfaces into the night, and all of it on the pause menu.  Measured: `docs/rendering_plan.md` v2.8.9.  `build_site.py` is corrected too, the map not built again (the clock sets the sun).
+  The browser viewer has no clock: it draws no light (v2.7.3).  The game logs each drag ("the clock dragged from ... to ...").
+  Checked: `run.py clock` 32 of 32 (a pointer on the clock at the main menu, in the walk and on the pause menu; the sun; the night), walk 62 of 62, menu 71 of 71, `qa/run.py` 16 of 16; pictures at 30 hours of the day looked at; the plain-colour
+  view the same by night; the game packaged again (740 MB; its own start-up check drags the clock to 11 at night; its sounds as they should be).  Benchmark in one sitting: stops 219.4 / 242.5 / 237.1 / 234.0 / 236.0 / 237.0 fps before,
+  236.4 / 246.7 / 244.0 / 245.1 / 237.7 / 243.8 after: no cost; the whole day turned in 10 s 198 fps (`docs/bench/v2.8.9_unreal_rtx5080.txt`).  Inside the building the night is black: no lamps yet (B6's start is).  A hand at the desk reaches the
+  test windows (the clock dragged, Explore pressed: the log shows it): run a failed test again when the desk is idle (`unreal/scripts/when_idle.ps1 -Need 40 -Max 600`).
 - **v2.8.8 (2026-12-21): B1's finer rules on B2, B3 and B5; B3's splices past the columns; the view that froze (the user: "Yes, fix them", and two notes on the way).**
   **Bolts:** the 1966 Manual's edges (`FINE`) are the default on every level: 372 / 351 / 41 bolts moved on B2 / B3 / B5, none lost; nearer an edge than the least: 332 → 2, 341 → 21, 107 → 64 (those by their details).  **Fills**
   (`connections.fills`, shared; also on top flanges and under splice strips): 39 on B2, 21 on B3, 63 on B1.  **Skewed webs:** 5580 / 5705 on 2729 / 2733 / 2734 / 2738: the legs bent to the girder's web; 334A / B's bent to their own beam's.

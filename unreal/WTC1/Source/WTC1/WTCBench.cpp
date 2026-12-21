@@ -99,6 +99,8 @@ bool UWTCBench::Start()
 		Plan.Add({ TEXT("menu"), TEXT("the main menu"), 8.f });
 		Plan.Add({ TEXT("explore"), TEXT("Explore"), 4.f });
 		Plan.Add({ TEXT("walk"), TEXT("a walk"), 3.f });
+		Plan.Add({ TEXT("night"), TEXT("the clock dragged to 11 at night"), 4.f });   // v2.8.9
+		Plan.Add({ TEXT("morning"), TEXT("and back to 8 in the morning"), 1.f });
 		Plan.Add({ TEXT("plain"), TEXT("the plain-colour view"), 3.f });
 		Plan.Add({ TEXT("lit"), TEXT("lit again"), 1.f });
 		return true;
@@ -207,6 +209,14 @@ void UWTCBench::Begin(FPhase& P)
 		else if (P.Kind == TEXT("walk") && Body.IsValid()) { Body->Drive(1.f, 0.f, false, false, false); Notes.Add(FString::Printf(TEXT("walk from %s"), *Body->GetActorLocation().ToString())); }
 		else if (P.Kind == TEXT("plain")) Notes.Add(FString::Printf(TEXT("plain view asked: %d"), C->SetOption(TEXT("view"), 1.f) ? 1 : 0));
 		else if (P.Kind == TEXT("lit")) C->SetOption(TEXT("view"), 0.f);
+		else if (P.Kind == TEXT("night"))
+		{
+			const FString Was = C->GetClockText(), Held = C->PointAtClock(TEXT("press"), 0.f);
+			C->PointAtClock(TEXT("drag"), 15.f * 360.f);
+			const FString Let = C->PointAtClock(TEXT("release"), 0.f); C->PointAtClock(TEXT("leave"), 0.f);
+			Notes.Add(FString::Printf(TEXT("the clock dragged 15 hours on: from %s to %s (%s; let go: %s; %s)"), *Was, *C->GetClockText(), *Held, *Let, *C->GetMenuState()));
+		}
+		else if (P.Kind == TEXT("morning")) C->SetTimeOfDay(8 * 3600);
 		return;
 	}
 	if (P.Kind == TEXT("shot") || P.Kind == TEXT("still") || P.Kind == TEXT("warm")) TurnSun(0.f);
@@ -221,6 +231,11 @@ void UWTCBench::During(FPhase& P)
 		if (P.Kind == TEXT("menu") && T >= 6.f && !bShot) Shot(TEXT("smoke_1_menu"), true);
 		if (P.Kind == TEXT("explore") && T >= 3.f && !bShot) Shot(TEXT("smoke_2_walk"), true);
 		if (P.Kind == TEXT("plain") && T >= 2.5f && !bShot) Shot(TEXT("smoke_3_plain"), true);
+		if (P.Kind == TEXT("night") && T >= 3.f && !bShot)
+		{
+			Shot(TEXT("smoke_4_night"), true);
+			if (PC.IsValid()) { const FVector2D E = PC->GetExposure(); Notes.Add(FString::Printf(TEXT("night: the site's average %.4f cd/m2, exposure EV100 %.2f"), E.Y, E.X)); }
+		}
 		if (P.Kind == TEXT("walk") && T > SKIP) Dt.Add(FApp::GetDeltaTime() * 1000.f);
 		return;
 	}

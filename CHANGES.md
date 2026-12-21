@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.8 — 2026-12-20 – 12-21 (rounds v2.8.1 – v2.8.8) — B1's structure
+## v2.8 — 2026-12-20 – 12-21 (rounds v2.8.1 – v2.8.9) — B1's structure
 
 The ninth conversation, on the user's computer.  B1 (the service level, El 294'-0") was built in full from SA-7 rev 5, SCA-9 / SCA-10 rev 3, A-A-15 – A-A-18 and
 the structural books, in the six rounds the user set and made the template of every structural floor.
@@ -23,6 +23,8 @@ the structural books, in the six rounds the user set and made the template of ev
 - **B1's railings (v2.8.4):** 3'-0" on the curbs of the north-west and south-west A.C. shafts.
 - **Checks (v2.8.5, v2.8.6):** `tools/plans/bolt_check.ts` (what each bolt's head and nut stand on, its plies, its edges) and `tools/plans/leg_check.py` (every leg without a bolt);
   `zfight_scan.ts` lists only the shared faces that can be seen; `end_check.py` runs on Windows.
+- **A clock, top left in the Unreal game (v2.8.9, the user):** the time of day on 11 September 2001, 8:00:00 AM at the start.  Drag the text left or right for the time, in steps of 10 seconds (Tab frees
+  the mouse in the walk; also on the main and pause menus); the wheel over it turns it one step at a time.  The sun, the shadows, dusk and night follow at once; the time stays where it is put.
 - The placing of a level's members is a shared engine now (`tools/plans/place.py`), for the floors above.
 
 ### Changed or corrected
@@ -40,6 +42,7 @@ the structural books, in the six rounds the user set and made the template of ev
   3'-0" beyond, as SA-5 draws them and as on B2 and B1 above.
 - **Splice 445A's bottom plates (v2.8.8)** are under the bottom flanges on B1, B2 and B3, as the sheet draws them (they lay inside).
 - **The browser view froze when you stood still (v2.8.8, the user)** and stayed frozen while you walked, until a click.  It follows at once now.
+- **The sun's colour in the Unreal game (v2.8.9):** it had been a pale blue since v2.7.5 (a colour given in the wrong order) and dimmed by the air twice.  It is the real sun now: at 8:00 the sunlight is a little warmer.
 - **The elevator pit's access opening (v2.8.7, the user):** in the west wall of the pit for 703 / 704 / 803, 3'-0" wide x 4'-0" high, centred on the N/S dimension 103'-0" (it was 2'-0" wide, assumed).
 - **Four deep girders at the core's corners (v2.8.6)** showed their steel in their casing's end face: the casing runs on under the crossing line to its outer face.
 - **B1's casings run smooth (v2.8.5):** each spliced run has one pair of faces and one soffit (side steps of 1" – 2" and soffit steps of 1.3" were there), the corners closed.
@@ -56,6 +59,7 @@ the structural books, in the six rounds the user set and made the template of ev
 ### Handed on (HANDOFF §7)
 
 - B1 is reviewed (the user, 2026-12-21: "B1 is good, concourse will be in 2.9").  Next, v2.9: the concourse / Floor 1 (El 310).
+- The night (v2.8.9) has the city's glow and nothing else: no moon, stars or lamps, so it is black inside the building.
 - Left from v2.7: Unreal's fixtures, doors and flat materials when their time comes; which lighting faults the user sees; the lowest machine to plan for.
 
 ### Open assumptions

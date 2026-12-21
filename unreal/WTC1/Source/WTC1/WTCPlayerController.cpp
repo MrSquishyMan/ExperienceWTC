@@ -2,6 +2,7 @@
 
 #include "WTCAudio.h"
 #include "WTCCharacter.h"
+#include "WTCClock.h"
 #include "WTCMenu.h"
 #include "WTCSettings.h"
 #include "WTCSite.h"
@@ -328,6 +329,34 @@ FSlateSound AWTCPlayerController::GetMenuSound(bool bClick) const
 {
 	const UWTCAudio* Audio = GetWorld() ? GetWorld()->GetSubsystem<UWTCAudio>() : nullptr;
 	return Audio ? (bClick ? Audio->GetClick() : Audio->GetTick()) : FSlateSound();
+}
+
+void AWTCPlayerController::SetTimeOfDay(int32 Seconds)
+{
+	if (UWTCClock* C = GetWorld()->GetSubsystem<UWTCClock>()) C->SetTime(Seconds);
+}
+
+int32 AWTCPlayerController::GetTimeOfDay() const
+{
+	const UWTCClock* C = GetWorld()->GetSubsystem<UWTCClock>();
+	return C ? C->GetTime() : -1;
+}
+
+FString AWTCPlayerController::GetClockText() const
+{
+	const UWTCClock* C = GetWorld() ? GetWorld()->GetSubsystem<UWTCClock>() : nullptr;
+	return C ? C->GetText() : FString();
+}
+
+FVector2D AWTCPlayerController::GetSunAngles() const
+{
+	const UWTCClock* C = GetWorld()->GetSubsystem<UWTCClock>();
+	return C ? C->GetSun() : FVector2D::ZeroVector;
+}
+
+FString AWTCPlayerController::PointAtClock(const FString& Kind, float Amount)
+{
+	return Menu.IsValid() ? Menu->PointAtClock(Kind, Amount) : FString();
 }
 
 FString AWTCPlayerController::GetHintText() const

@@ -32,6 +32,11 @@ static TAutoConsoleVariable<float> CVarFogStart(TEXT("wtc.FogStartM"), 100.f,
 static TAutoConsoleVariable<float> CVarMinEV(TEXT("wtc.ExposureMinEV100"), 0.f,
 	TEXT("the darkest the eye adapts to, EV100 (v2.7.12: the pupil and the eye's quick adaptation, seconds; the dark adaptation of minutes is not ")
 	TEXT("modelled): a space darker than this is seen dark"));
+static TAutoConsoleVariable<float> CVarDuskEV(TEXT("wtc.DuskEV"), 1.5f,
+	TEXT("how many stops dimmer the view is by night than the eye's adaptation alone would make it, coming on through the dusk (v2.8.9: in dim light ")
+	TEXT("things look dim, though the eye has adapted)"));
+static TAutoConsoleVariable<float> CVarNightAdapt(TEXT("wtc.NightAdaptEV"), 1.5f,
+	TEXT("how many stops further than wtc.ExposureMinEV100 the eye adapts by night (v2.8.9: out in the dark for a while)"));
 static TWeakObjectPtr<UWTCSite> GSite;
 
 class FWTCExposureWatch final : public FSceneViewExtensionBase
@@ -99,6 +104,8 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 		const FConsoleVariableDelegate Again = FConsoleVariableDelegate::CreateLambda([](IConsoleVariable*) { if (UWTCSite* S = GSite.Get()) S->ApplyAirAndEye(); });
 		CVarFogStart.AsVariable()->SetOnChangedCallback(Again);
 		CVarMinEV.AsVariable()->SetOnChangedCallback(Again);
+		CVarDuskEV.AsVariable()->SetOnChangedCallback(Again);
+		CVarNightAdapt.AsVariable()->SetOnChangedCallback(Again);
 	}
 	ApplyAirAndEye();
 
@@ -172,9 +179,36 @@ void UWTCSite::ApplyAirAndEye()
 	if (LitPost)
 	{
 		FPostProcessSettings& P = LitPost->Settings;
-		P.bOverride_AutoExposureMinBrightness = true; P.AutoExposureMinBrightness = CVarMinEV.GetValueOnGameThread();
+		P.bOverride_AutoExposureMinBrightness = true; P.AutoExposureMinBrightness = CVarMinEV.GetValueOnGameThread() - CVarNightAdapt.GetValueOnGameThread() * DuskNow;
+		static const IConsoleVariable* Bias = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DefaultFeature.AutoExposure.Bias"));   // (what the day has)
+		P.bOverride_AutoExposureBias = DuskNow > 0.f; P.AutoExposureBias = (Bias ? Bias->GetFloat() : 1.f) - CVarDuskEV.GetValueOnGameThread() * DuskNow;
+		P.bOverride_BlueCorrection = DuskNow > 0.f; P.BlueCorrection = FMath::Lerp(0.6f, 1.f, DuskNow);   // (0.6: Unreal's own)
 	}
-	UE_LOG(LogWTCSite, Display, TEXT("the haze from %.0f m, the eye down to EV100 %.1f"), CVarFogStart.GetValueOnGameThread(), CVarMinEV.GetValueOnGameThread());
+	UE_LOG(LogWTCSite, Verbose, TEXT("the haze from %.0f m, the eye down to EV100 %.1f"), CVarFogStart.GetValueOnGameThread(), CVarMinEV.GetValueOnGameThread());
+}
+
+void UWTCSite::SetTurning(bool bOn)
+{
+	if (!LitPost) return;
+	FPostProcessSettings& P = LitPost->Settings;
+	// (a speed under nothing: Unreal puts the exposure where it belongs at once, also while the game is paused)
+	P.bOverride_AutoExposureSpeedUp = P.bOverride_AutoExposureSpeedDown = bOn;
+	P.AutoExposureSpeedUp = P.AutoExposureSpeedDown = -1.f;
+	P.bOverride_LumenFinalGatherLightingUpdateSpeed = bOn;
+	P.LumenFinalGatherLightingUpdateSpeed = 4.f;   // (the most it takes)
+	// (on the pause menu the renderer keeps none of the light it gathers over frames, as nothing is to change: a night there kept the day's; told that
+	// this view may change, it does)
+	if (UWorld* W = GetWorld()) W->bIsCameraMoveableWhenPaused = bOn;
+	for (const TCHAR* N : { TEXT("r.LumenScene.Lighting.ForceLightingUpdate"), TEXT("r.Lumen.RadianceCache.ForceFullUpdate") })
+		if (IConsoleVariable* V = IConsoleManager::Get().FindConsoleVariable(N)) V->Set(bOn ? 1 : 0, ECVF_SetByCode);
+}
+
+void UWTCSite::SetDusk(float Dusk)
+{
+	Dusk = FMath::Clamp(Dusk, 0.f, 1.f);
+	if (Dusk == DuskNow) return;
+	DuskNow = Dusk;
+	ApplyAirAndEye();
 }
 
 FVector2D UWTCSite::GetExposure() const

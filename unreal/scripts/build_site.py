@@ -233,7 +233,10 @@ def lights():
     d = eas.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 50000), rot_from(unreal.Vector(-to_sun.x, -to_sun.y, -to_sun.z)))
     d.set_actor_label('Sun 2001-09-11 08:00 EDT'); lc = d.get_component_by_class(unreal.DirectionalLightComponent)
     lc.set_editor_property('intensity', float(sun['illuminanceLux']))
-    c = sun['color']; lc.set_editor_property('light_color', unreal.Color(*(int(max(0, min(255, round(255 * (x / max(c)) ** (1 / 2.2))))) for x in c), 255))
+    # (v2.8.9: by name: unreal.Color takes blue, green, red in that order, and the sun was a pale blue, 205 227 255, instead of 255 227 205.  In the game
+    #  WTCClock gives it the sun's own light outside the air; this is what the editor's view shows)
+    c = sun['color']; r8, g8, b8 = (int(max(0, min(255, round(255 * (x / max(c)) ** (1 / 2.2))))) for x in c)
+    lc.set_editor_property('light_color', unreal.Color(r=r8, g=g8, b=b8, a=255))
     lc.set_editor_property('atmosphere_sun_light', True); lc.set_editor_property('mobility', unreal.ComponentMobility.MOVABLE)
     lc.set_editor_property('light_source_angle', 0.533)   # the sun's disc: soft shadow edges (virtual shadow maps)
     log(f"sun: {sun['label']}; {sun['illuminanceLux']:.0f} lux; forward ({-to_sun.x:.3f}, {-to_sun.y:.3f}, {-to_sun.z:.3f})")
