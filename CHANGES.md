@@ -6,11 +6,12 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.7 — 2026-12-19 – 12-20 (rounds v2.7.1 – v2.7.11) — the engine: Unreal Engine 5, real-time light, the game rebuilt in it
+## v2.7 — 2026-12-19 – 12-20 (rounds v2.7.1 – v2.7.14) — the engine: Unreal Engine 5, real-time light, the game rebuilt in it
 
 The eighth conversation, on the user's computer (RTX 5080).  The user asked for a modern engine's look and feel, light that updates in real time, and 120 fps as the
 baseline.  The browser engine was measured and its light settled first.  Then the browser build became the plain-colour viewer, and the game moved to Unreal Engine
-5.9: generated from the world model by scripts, with everything the viewer had rebuilt in it, and packaged as a standalone game.
+5.9: generated from the world model by scripts, with everything the viewer had rebuilt in it, and packaged as a standalone game.  The user then walked it and sent six
+things to do before B1 (v2.7.12 – v2.7.14).
 
 ### Added
 
@@ -27,7 +28,12 @@ baseline.  The browser engine was measured and its light settled first.  Then th
 - **Ladders, steep stairs, doors and footsteps in Unreal (v2.7.10):** the viewer's walk complete; a line under the view says what E does.
 - **The standalone game (v2.7.11):** packaged, 647 MB (`unreal/build/Shipping/Windows/WTC1.exe`, made by `python unreal/run.py package`), with its own benchmark.  At
   Epic: 275 – 320 fps, 1.8 GB of RAM, 3.8 GB of GPU memory, the menu up 2.2 s after the start.  High 351 – 390 fps, Medium 426 – 446, Low 428 – 450.
-- **One command per step** (`python unreal/run.py`): compile, export, build, walk, menu, bench, package, standalone, play (`unreal/README.md`).
+- **The trench covers (v2.7.13):** look at any of the 66 checkered plates and press E or click: it is lifted, carried over and laid on the clear floor beside the trench; again
+  puts it back.  The open trench can be dropped into and jumped out of.
+- **The sound (v2.7.14), all made in code:** steps on concrete, stone, gravel, soil, wood, tile, grating, stairs, plates, steel and rungs, each its own walking, sprinting,
+  crouched, jumping and landing; the wind, the city around, car horns, a truck, a ship on the river, sparrows and gulls; how much of the outside is heard, and how much
+  echo a step has, by how open the place is (measured from the ears, so new levels are heard at once); the covers lifted and set down.
+- **One command per step** (`python unreal/run.py`): compile, export, build, walk, menu, look, sound, bench, package, standalone, play (`unreal/README.md`).
 
 ### Changed or corrected
 
@@ -37,6 +43,13 @@ baseline.  The browser engine was measured and its light settled first.  Then th
 - In the packaged game the render thread's time is halved against the editor's build (4.1 -> 2.0 ms a frame) and the RAM is 1.8 GB against 4.1 (v2.7.11).
 - Low keeps Lumen and the shadows (Unreal's own Low turns them off); Lumen's atlas sized per preset, so nothing is dropped at Epic (v2.7.8).
 - Every sound has two channels: Unreal had played the menu's one-channel sounds 6 dB too quiet against the feet (v2.7.10).
+- **The subway grating is solid (v2.7.12):** Unreal's walking surface came from a reduced copy of the steel (about 1% of its triangles): holes and slopes.  Exact now; it costs
+  360 MB of GPU memory and 230 MB of RAM.
+- **Dark spaces are dark (v2.7.12):** the morning haze was lit by the whole sky even inside a closed pit (30 – 90 times the pit's own light, B6 40% too bright).  It begins
+  100 m from the eye now, and the eye no longer adapts to near darkness in a second.
+- **The FE50 pit (v2.7.12):** the B6 slab runs over the pit's walls to their inside faces (it stopped 6" short of them, which left the stray piece at the corner).
+- **The FAI plenum's west strip (v2.7.12):** its railing carried round the north end, as A-A-9 draws it.
+- **The menu's sounds were silent (v2.7.14):** since v2.7.9 no button of the menus had played its tick or click (Unreal's button dropped them).  Fixed and louder.
 
 ### Decisions with the user
 
@@ -52,7 +65,8 @@ baseline.  The browser engine was measured and its light settled first.  Then th
 - **v2.8: B1's structure** (SA-7, SCA-9, SCA-10, A-A-15, A-A-16), with the iron stair up from B2's pump room.  Unreal takes it from the world model (`run.py export`, `build`).
 - In Unreal, when their time comes: the fixtures as lights in lumens; the doors with the architecture; textures for the nine flat materials; the surroundings; the
   packaged game's icon and an installer.
-- Unanswered: which lighting faults the user sees; the lowest machine to plan for.  The user has not yet tried the game by hand.
+- Unanswered: which other lighting faults the user sees; the lowest machine to plan for.
+- The atmosphere leaves out sirens and aircraft on purpose (the site stands on the morning of September 11, 2001); the user's to change.
 
 ### Open assumptions
 
@@ -64,7 +78,8 @@ baseline.  The browser engine was measured and its light settled first.  Then th
 
 Rounds: v2.7.1 the engine measures itself · v2.7.2 the light settles · v2.7.3 the browser build becomes the plain-colour viewer · v2.7.4 the Unreal trial · v2.7.5 Unreal
 is the engine; the scans · v2.7.6 the player walks · v2.7.7 the menus over a live panorama · v2.7.8 Options · v2.7.9 Layers, Audio, the plain-colour view · v2.7.10
-ladders, steep stairs, doors, footsteps · v2.7.11 the standalone game, measured
+ladders, steep stairs, doors, footsteps · v2.7.11 the standalone game, measured · v2.7.12 the user's walk: the grating, the pits, the railing · v2.7.13 the trench covers ·
+v2.7.14 the sound
 
 ---
 

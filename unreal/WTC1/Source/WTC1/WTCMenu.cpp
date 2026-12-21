@@ -82,6 +82,14 @@ namespace
 	private:
 		TAttribute<bool> Full;
 	};
+
+	/** v2.7.14: a button that keeps the sounds it is given: Unreal 5.9's own applies its style once more at the end of its construction, the style's
+	 *  sounds (none) with it, so every button of the menus was silent */
+	class SVoicedButton : public SButton
+	{
+	public:
+		void Construct(const FArguments& A) { SButton::Construct(A); SetHoveredSound(A._HoveredSoundOverride); SetClickedSound(A._ClickedSoundOverride); }
+	};
 }
 
 void SWTCMenu::Construct(const FArguments& InArgs)
@@ -206,7 +214,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 		]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.f, 0.f, 22.f, 16.f)
 		[
-			SNew(SButton).Visibility_Lambda(Main).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
+			SNew(SVoicedButton).Visibility_Lambda(Main).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
 			.ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder")).ContentPadding(FMargin(0.f))
 			.OnClicked_Lambda([this] { OpenPanel(EPanel::Credits); return FReply::Handled(); })
 			[
@@ -222,7 +230,7 @@ TSharedRef<SWidget> SWTCMenu::NavButton(const FText& Label, TFunction<void()> On
 	// the viewer's: upper case, a gold line on the left and the label moved in when the pointer is on it
 	TSharedRef<TWeakPtr<SButton>> Self = MakeShared<TWeakPtr<SButton>>();
 	auto Hovered = [Self] { const TSharedPtr<SButton> B = Self->Pin(); return B.IsValid() && B->IsHovered(); };
-	TSharedRef<SButton> B = SNew(SButton)
+	TSharedRef<SButton> B = SNew(SVoicedButton)
 		.ButtonStyle(&FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"))
 		.ContentPadding(FMargin(0.f))
 		.IsFocusable(false)
@@ -269,7 +277,7 @@ TSharedRef<SWidget> SWTCMenu::FootButton(const FText& Label, TFunction<void()> O
 {
 	TSharedRef<TWeakPtr<SButton>> Self = MakeShared<TWeakPtr<SButton>>();
 	auto Hovered = [Self] { const TSharedPtr<SButton> B = Self->Pin(); return B.IsValid() && B->IsHovered(); };
-	TSharedRef<SButton> B = SNew(SButton)
+	TSharedRef<SButton> B = SNew(SVoicedButton)
 		.ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
 		.OnClicked_Lambda([OnClick] { OnClick(); return FReply::Handled(); })
 		[
@@ -332,7 +340,7 @@ TSharedRef<SWidget> SWTCMenu::OptionsPage()
 TSharedRef<SWidget> SWTCMenu::TabButton(const FText& Label, int32 Index)
 {
 	auto On = [this, Index] { return OptionsTab == Index; };
-	return SNew(SButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
+	return SNew(SVoicedButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
 		.OnClicked_Lambda([this, Index] { OptionsTab = Index; return FReply::Handled(); })
 		[
 			SNew(SVerticalBox)
@@ -374,7 +382,7 @@ TSharedRef<SWidget> SWTCMenu::Seg(const FString& Option, const TArray<FChoice>& 
 	{
 		const float V = C.Value;
 		auto On = [this, Option, V] { return FMath::IsNearlyEqual(Get(Option), V, 0.01f); };
-		TSharedRef<SButton> B = SNew(SButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false)
+		TSharedRef<SButton> B = SNew(SVoicedButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false)
 			.HoveredSoundOverride(Hover(!C.bState)).ClickedSoundOverride(Chosen(!C.bState))
 			.Cursor(C.bState ? EMouseCursor::Default : EMouseCursor::Hand)
 			.OnClicked_Lambda([this, Option, V, bState = C.bState] { if (AWTCPlayerController* O = Owner.Get(); O && !bState) O->SetOption(Option, V); return FReply::Handled(); })
@@ -450,7 +458,7 @@ TSharedRef<SWidget> SWTCMenu::GraphicsRows()
 TSharedRef<SWidget> SWTCMenu::Toggle(const FString& Option, bool bEnabled)
 {
 	auto On = [this, Option] { return Get(Option) >= 0.5f; };
-	TSharedRef<SButton> B = SNew(SButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false)
+	TSharedRef<SButton> B = SNew(SVoicedButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false)
 		.HoveredSoundOverride(Hover(bEnabled)).ClickedSoundOverride(Chosen(bEnabled))
 		.Cursor(bEnabled ? EMouseCursor::Hand : EMouseCursor::Default)
 		.OnClicked_Lambda([this, Option, On, bEnabled] { if (AWTCPlayerController* O = Owner.Get(); O && bEnabled) O->SetOption(Option, On() ? 0.f : 1.f); return FReply::Handled(); })
@@ -521,13 +529,13 @@ TSharedRef<SWidget> SWTCMenu::AudioRows()
 	// the viewer's Audio tab (src/ui/menu.ts audio()): Master times each category
 	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 	auto Add = [&V](TSharedRef<SWidget> W) { V->AddSlot().AutoHeight()[W]; };
-	Add(Para(INVTEXT("Only the interface has sounds so far (the steps on metal come next); the other levels are kept for when theirs arrive."), true));
+	Add(Para(INVTEXT("Every sound is made in code. The alarms, machinery and the Experience mode's sounds come with their parts; their levels are kept for them."), true));
 	auto Pct = [](float X) { return FString::Printf(TEXT("%.0f"), X * 100.f); };
 	Add(Row(INVTEXT("Master"), Range(TEXT("vol.master"), 0.f, 1.f, 0.05f, Pct)));
 	Add(Row(INVTEXT("Interface"), Range(TEXT("vol.interface"), 0.f, 1.f, 0.05f, Pct), INVTEXT("menu clicks")));
-	Add(Row(INVTEXT("Player"), Range(TEXT("vol.player"), 0.f, 1.f, 0.05f, Pct), INVTEXT("steps on metal, ladders, landing")));
-	Add(Row(INVTEXT("Environment"), Range(TEXT("vol.environment"), 0.f, 1.f, 0.05f, Pct), INVTEXT("wind, the plaza fountain, traffic")));
-	Add(Row(INVTEXT("Building"), Range(TEXT("vol.building"), 0.f, 1.f, 0.05f, Pct), INVTEXT("doors, alarms, panels, machinery")));
+	Add(Row(INVTEXT("Player"), Range(TEXT("vol.player"), 0.f, 1.f, 0.05f, Pct), INVTEXT("steps on every ground, ladders, jumping, landing")));
+	Add(Row(INVTEXT("Environment"), Range(TEXT("vol.environment"), 0.f, 1.f, 0.05f, Pct), INVTEXT("the wind, the city around, the river, birds")));
+	Add(Row(INVTEXT("Building"), Range(TEXT("vol.building"), 0.f, 1.f, 0.05f, Pct), INVTEXT("the trench covers; later doors, alarms, machinery")));
 	Add(Row(INVTEXT("Experience"), Range(TEXT("vol.experience"), 0.f, 1.f, 0.05f, Pct), INVTEXT("aircraft and the Experience mode's other sounds")));
 	return V;
 }

@@ -77,7 +77,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetHold() const;
 
-	/** the sound under the feet now: grate, stair, plate, steel, rung; empty where silent (for the scripts) */
+	/** the sound under the feet now: grate, stair, plate, steel, rung, concrete, stone, gravel, soil, wood, tile; empty where silent (for the scripts) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetUnderfoot() const;
 
@@ -99,6 +99,8 @@ protected:
 	/** crouched, the body is narrower too (the viewer's 0.75 ft against 0.9 ft): through gaps it could not pass standing */
 	virtual void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
 	virtual void OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
+	/** v2.7.14: the push off the toes, heard */
+	virtual void OnJumped_Implementation() override;
 
 private:
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
@@ -144,6 +146,8 @@ private:
 	void LetGo(bool bWalk);
 	bool RoomToStand(const FVector& P) const;
 	void Steps(float Speed);
-	void Sound(const TCHAR* Kind, float Gain);
+	void Sound(const FString& Kind, const TCHAR* Gait, float Gain);
+	/** what the feet were on last (a jump's push is heard once they have left it) */
+	FString LastOn;
 	void ForgetHolds();
 };

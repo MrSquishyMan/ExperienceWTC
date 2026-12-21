@@ -269,10 +269,12 @@ def defaults():
 
 # ---- v2.7.9: the sounds, recorded from the audio device's output: each played alone into its own recording (Saved/BouncedWavFiles)
 BOUNCED = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'BouncedWavFiles')
+WAVES = {e['name']: e['peak'] for e in json.load(open(os.path.join(IMPORT, 'sounds', 'sounds.json'), encoding='utf-8'))}   # v2.7.14: each wave's own peak
+CK, TK = WAVES['S_UI_Click'], WAVES['S_UI_Tick']
 SOUNDS = [   # (name, Master, Interface, 0 the tick / 1 the click, paused, the level it should peak at: the wave's own peak x Master x Interface)
-    ('click_kept', None, None, 1, False, 0.45 * 0.6 * 0.5), ('click_interface_100', 0.6, 1.0, 1, False, 0.45 * 0.6),
-    ('click_master_0', 0.0, 1.0, 1, False, 0.0), ('click_100', 1.0, 1.0, 1, False, 0.45), ('click_paused', 1.0, 1.0, 1, True, 0.45),
-    ('tick_100', 1.0, 1.0, 0, False, 0.18)]
+    ('click_kept', None, None, 1, False, CK * 0.6 * 0.5), ('click_interface_100', 0.6, 1.0, 1, False, CK * 0.6),
+    ('click_master_0', 0.0, 1.0, 1, False, 0.0), ('click_100', 1.0, 1.0, 1, False, CK), ('click_paused', 1.0, 1.0, 1, True, CK),
+    ('tick_100', 1.0, 1.0, 0, False, TK)]
 # v2.7.10: a step's sound (the stair's first take, exactly) through the Player volume: 100, 50, and Master 0; (name, Master, Player)
 STEPS = [('step_player_100', 1.0, 1.0), ('step_player_50', 1.0, 0.5), ('step_master_0', 0.0, 1.0)]
 def sound(i, part):
@@ -306,14 +308,14 @@ def wav_peak(path):
     return peak
 def sound_checks():
     global STEP_WAV_PEAK
-    STEP_WAV_PEAK = wav_peak(os.path.join(IMPORT, 'sounds', 'step_stair_1.wav'))
+    STEP_WAV_PEAK = wav_peak(os.path.join(IMPORT, 'sounds', 'step_stair_walk_1.wav'))
     peaks = {}
     for name, *_ in SOUNDS:
         f = os.path.join(BOUNCED, f'wtc_{name}.wav'); peaks[name] = round(wav_peak(f), 4) if os.path.exists(f) and os.path.getmtime(f) >= T0 else None
     R['sound_peaks'] = peaks; want = {s[0]: s[5] for s in SOUNDS}
     check('every sound recorded', all(v is not None for v in peaks.values()), peaks)
     if any(v is None for v in peaks.values()): return
-    k = peaks['click_100'] / 0.45 if peaks['click_100'] else 0   # what the output does to a sound at full volume
+    k = peaks['click_100'] / CK if peaks['click_100'] else 0   # what the output does to a sound at full volume
     R['sound_output_gain'] = round(k, 3)
     check('a click at full volume plays', peaks['click_100'] > 0.05, f"peak {peaks['click_100']}, the output's gain {k:.3f}")
     rel = {n: round(p / k, 3) if k else None for n, p in peaks.items()}
@@ -334,7 +336,9 @@ def sound_checks():
 
 if PART == 2:
     plan = [(5.0, found), (2.0, lambda: shot('13_plain_kept')), (1.0, lambda: pixels.append(('13_plain_kept', 0.86, 0.06, rgb(PLAIN.get('sky', 0)), 'the sky (the kept plain view)')))]
+    plan += [(0.6, lambda: con('wtc.Atmosphere 0'))]   # v2.7.14: only the sound under test in the recording
     for i in range(len(SOUNDS) + len(STEPS)): plan += [(0.3, sound(i, 0)), (0.6, sound(i, 1)), (0.3, sound(i, 2))]
+    plan += [(0.1, lambda: con('wtc.Atmosphere 1'))]
     plan += [(1.0, lambda: (pc.set_option('vol.master', 0.6), pc.set_option('vol.interface', 0.5), pc.set_option('vol.player', 0.8))), (2.0, found_walk), (1.0, found_walk2), (1.0, defaults)]
 
 def tick(dt):

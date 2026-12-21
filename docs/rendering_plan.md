@@ -149,3 +149,11 @@ frame's fixed cost).  The sun turning every frame: 277 fps.  The rendering stand
 same pictures as the editor's build: the packaged game draws the same.  Open for the light (HANDOFF §7 item 0): the fixtures as lights in lumens, the user's own
 list of lighting faults, the lowest machine.
 
+## v2.7.12: the fog in closed spaces, the eye, the exact fallback meshes (measured)
+
+- Unreal lights the exponential height fog with the whole sky, unshaded.  In the foundation pit off FE50 the scene's average luminance was 0.03 – 0.09 cd/m2 with it and
+  0.001 – 0.005 without; at the B6 spawn 7.0 – 7.2 and 4.2.  The fog begins 100 m from the eye now (`wtc.FogStartM`): in that length the morning's air (a visual range of
+  tens of miles) is too thin to see.  When haze inside a space is wanted, volumetric fog (shadowed) is the way, not this.
+- The eye adapts no darker than EV100 0 (`wtc.ExposureMinEV100`): the pupil and the fast adaptation of seconds; dark adaptation (minutes) is not modelled.  Every level
+  built so far sits above it (0.75 – 6.9); only the closed pits lie below.
+- Nanite's fallback meshes exact (3.83 M triangles): what Lumen's hardware rays hit is the steel itself.  +360 MB of GPU memory, +230 MB of RAM, no frame time.

@@ -39,7 +39,7 @@ Nothing Unreal writes is committed (.gitignore): the project is rebuilt from the
 unreal/build (not committed either); the packaged game run by a player keeps its settings in %LOCALAPPDATA%\\WTC1 (Unreal's place for an installed game),
 the scripted runs in unreal/build/user.
 """
-import contextlib, csv, datetime, json, os, re, shutil, subprocess, sys, time
+import contextlib, csv, datetime, json, math, os, re, shutil, subprocess, sys, time
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 PROJ = os.path.join(ROOT, 'unreal', 'WTC1', 'WTC1.uproject')
@@ -264,6 +264,48 @@ def standalone(config='Shipping', what='bench', warm=60, options='', cvars='', t
     else: print(json.dumps({k: v for k, v in d.items() if k not in ('phases',)}, indent=1))
     return d
 
+def sound(config='Shipping', options='', tag=''):
+    """v2.7.14: what the speakers are given: the packaged game plays every sound, one after another with silence between (-wtcsound,
+    Source/WTC1/WTCBench), while Windows' own level meter of its audio session is read from outside (scripts/meter.ps1).  (Unreal mutes a game
+    whose window has not the focus; this check turns that off for itself, so it need not take the focus.)  Writes unreal/build/runs/sound_<config><tag>/ (sound.json, meter.json);
+    prints each sound's loudest level (dB under full scale) against the quiet before it."""
+    out = os.path.join(BUILD, 'runs', f'sound_{config}{tag}'); user = os.path.join(BUILD, 'user', config)
+    for d in (out, user): shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(out)
+    exe = os.path.join(engine(), 'Engine', 'Binaries', 'Win64', 'UnrealEditor.exe') if config == 'Editor' else game_exe(config)
+    args = ['-windowed', '-ResX=1280', '-ResY=720', '-nosplash', '-wtcsound', f'-wtcout={out}', f'-userdir={user}'] + ([f'-wtcoptions={options}'] if options else [])
+    game = subprocess.Popen([exe, PROJ, '-game', *args] if config == 'Editor' else [exe, *args])
+    meter = subprocess.Popen(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', os.path.join(ROOT, 'unreal', 'scripts', 'meter.ps1'), '-Name',
+                              'UnrealEditor' if config == 'Editor' else 'WTC1', '-Seconds', '240', '-Out', os.path.join(out, 'meter.json')], stdout=subprocess.DEVNULL)
+    t = time.time()
+    while game.poll() is None:
+        time.sleep(0.5)
+        if time.time() - t > 600: game.kill(); sys.exit('the game ran 10 min: stopped')
+    try: meter.wait(260)
+    except subprocess.TimeoutExpired: meter.kill()
+    d = json.load(open(os.path.join(out, 'sound.json'), encoding='utf-8')); m = json.load(open(os.path.join(out, 'meter.json'), encoding='utf-8'))
+    if 'error' in m: sys.exit(f'the meter: {m}')
+    db = lambda v: f'{20 * math.log10(v):6.1f} dB' if v > 1e-6 else '  silent'
+    print(f"the output device at {m['device_volume'] * 100:.0f}%{', MUTED' if m['device_muted'] else ''}; the game in Windows' volume mixer at {m['session_volume'] * 100:.0f}%{', MUTED' if m['session_muted'] else ''}")
+    for r in d['rows']:
+        L = [v for x, v in m['levels'] if r['at'] <= m['utc0'] + x < r['until']]; r['peak'] = max(L, default=0); r['mean'] = sum(L) / max(1, len(L))
+        print(f"  {r['kind']:9s} {r['name']:38s} peak {db(r['peak'])}  mean {db(r['mean'])}" + ('' if r['app_volume'] > 0 else '   (muted: the window had no focus)'))
+    for n in d.get('notes', []): print('  note:', n)
+    # what must hold (dB between one row and another)
+    P = {f"{r['kind']} {r['name']}": 20 * math.log10(max(r['peak'], 1e-6)) for r in d['rows']}; M = {f"{r['kind']} {r['name']}": 20 * math.log10(max(r['mean'], 1e-6)) for r in d['rows']}; checks = []
+    def check(what, ok, detail): checks.append(bool(ok)); print('  ok  ' if ok else '  FAIL', what, f'({detail})')
+    near = lambda a, b: abs(P[a] - P[b]) < 2
+    check("the pointer on to a menu button plays the tick, a press the click", near('hover the pointer on to a menu button', 'ui tick') and near('press a menu button pressed', 'ui click') and P['ui tick'] > -30,
+          f"{P['hover the pointer on to a menu button']:.1f} / {P['ui tick']:.1f}, {P['press a menu button pressed']:.1f} / {P['ui click']:.1f} dB")
+    S = [k for k in P if k.startswith(('step ', 'far '))]; check(f'every ground, gait and far-off sound comes out ({len(S)})', all(P[k] > -50 for k in S), 'the quietest ' + min(S, key=P.get) + f' {min(P[k] for k in S):.1f} dB')
+    check('running louder than walking, a landing more, crouched less', P['step concrete_land'] > P['step concrete_run'] > P['step concrete'] > P['step concrete_soft'], ', '.join(f"{k[14:] or 'walk'} {P[k]:.1f}" for k in P if k.startswith('step concrete')))
+    air = [k for k in M if k.startswith('air ')]; check('the atmosphere heard at the menu and on B6, quieter there', M[air[0]] > -60 and M[air[1]] > -70 and M[air[0]] > M[air[1]], f'{M[air[0]]:.1f}, {M[air[1]]:.1f} dB mean')
+    check('none of it when turned off', P['silence the atmosphere off'] < P[air[0]] , f"{M['silence the atmosphere off']:.1f} dB mean")
+    check('the steps on B6 stand clear of its air', P['walk walking on B6'] > P[air[1]] + 6 and P['run sprinting back'] > P['walk walking on B6'], f"walking {P['walk walking on B6']:.1f}, sprinting {P['run sprinting back']:.1f}, the air {P[air[1]]:.1f} dB")
+    if any('buttons found' in n for n in d.get('notes', [])): print('  DISTURBED: someone used the window meanwhile (its menu was gone): run it again'); checks.append(False)
+    print(f'  {sum(checks)} of {len(checks)} ok'); d['checks'] = [sum(checks), len(checks)]
+    json.dump(d, open(os.path.join(out, 'sound.json'), 'w', encoding='utf-8'), indent=1); return d
+
 if __name__ == '__main__':
     a = sys.argv[1:] or ['help']
     warm = float(a[a.index('--warm') + 1]) if '--warm' in a else 60
@@ -279,6 +321,7 @@ if __name__ == '__main__':
     elif a[0] == 'standalone':   # v2.7.11: [--development | --editor] [--smoke] [--warm S] [--options ...] [--cvars ...] [--tag NAME]
         standalone('Development' if '--development' in a else 'Editor' if '--editor' in a else 'Shipping', 'smoke' if '--smoke' in a else 'bench',
                    warm, options, cvars, a[a.index('--tag') + 1] if '--tag' in a else '')
+    elif a[0] == 'sound': sound('Development' if '--development' in a else 'Editor' if '--editor' in a else 'Shipping', options, a[a.index('--tag') + 1] if '--tag' in a else '')
     elif a[0] == 'all': compile_code(); export(); build(); bench(mode, warm)
     elif a[0] == 'open': editor([], wait=False)
     elif a[0] == 'play': put_back_settings(); editor(['-game'], wait=False)   # v2.7.8: the window as the player's settings keep it

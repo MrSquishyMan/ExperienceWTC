@@ -1,0 +1,86 @@
+v2.7.14, the packaged (Shipping) game at Epic, 1600 x 900, RTX 5080, Ryzen 9 7900X.
+
+NOT a clean run: another game was running on the same graphics card meanwhile (68% of it), so the frame rates below are not v2.7.14's; to be taken again with the
+desktop quiet.  What changed since v2.7.13 is sound: nothing for the graphics card; on the processor 4 rays a frame from the ears and the audio's own threads.
+v2.7.13's clean run: docs/bench/v2.7.13_standalone_rtx5080.txt (274 - 335 fps).
+
+Unreal UE_5.9 · Shipping (packaged) · 1600x900 · warm 60 s · the first frame 3.0 s after the start · peak RAM 2820 MB, GPU 4222 MB
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    128.2   8.0   9.7  10.5   11.1 |                 7.80   0.66   2.44   2.33   6.07
+-> pit edge, looking at the towers         moving   141.7   7.4   9.7  10.3   10.6 |                 7.06   0.69   2.55   2.52   5.31
+pit edge, looking at the towers            still    161.1   6.5   8.7   9.6   11.0 |                 6.21   0.63   2.40   2.36   4.69
+-> El 350 spandrels, outside               moving   211.8   4.1   8.3   9.5   15.1 |                 4.72   0.62   2.38   2.53   3.75
+El 350 spandrels, outside                  still    228.7   3.8   7.8   8.8    9.7 |                 4.37   0.49   2.18   2.28   3.59
+-> Floor 9 band, inside                    moving   234.2   3.7   7.6   8.4    9.9 |                 4.27   0.51   2.20   2.27   3.49
+Floor 9 band, inside                       still    242.5   3.7   7.2   8.2    9.1 |                 4.12   0.48   2.10   2.32   3.28
+-> pit floor among the columns             moving   236.8   3.8   7.2   8.5    9.2 |                 4.22   0.56   2.20   2.43   3.29
+pit floor among the columns                still    236.8   3.8   7.2   8.2    8.9 |                 4.22   0.55   2.26   2.37   3.34
+-> corner chamfer, outside                 moving   225.9   3.8   8.0   9.0    9.4 |                 4.43   0.56   2.23   2.25   3.68
+corner chamfer, outside                    still    218.5   3.9   8.3   9.4   10.2 |                 4.58   0.53   2.19   2.29   3.85
+-> aerial, both towers                     moving   211.4   4.0   8.4   9.6   10.6 |                 4.73   0.55   2.17   2.26   4.00
+pit edge, the sun turning 60 deg in 6 s    sweep    147.0   7.0   9.6  10.4   12.3 |                 6.80   0.67   2.42   2.35   5.29
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 · Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB   RAM MB
+spawn (B6, the walk's start)                        -        -        -        -     4218     2161
+aerial                                              -        -        -        -     4222     2182
+pit edge                                            -        -        -        -     4158     2183
+El 350 spandrels                                    -        -        -        -     4190     2198
+Floor 9 band                                        -        -        -        -     4158     2183
+pit floor among the columns                         -        -        -        -     4158     2195
+corner chamfer                                      -        -        -        -     4190     2191
+
+
+What the speakers are given (python unreal/run.py sound; Windows' level meter of the packaged game; Master 80 x each category 80):
+
+the output device at 30%; the game in Windows' volume mixer at 100%
+  air       the main menu, high over the site      peak  -22.3 dB  mean  -25.1 dB
+  silence   the atmosphere off                     peak  -25.1 dB  mean  -50.0 dB
+  ui        tick                                   peak  -16.8 dB  mean  -32.9 dB
+  ui        click                                  peak  -10.2 dB  mean  -26.0 dB
+  hover     the pointer on to a menu button        peak  -16.8 dB  mean  -34.9 dB
+  press     a menu button pressed                  peak  -10.2 dB  mean  -27.5 dB
+  far       horn                                   peak  -35.2 dB  mean  -53.0 dB
+  far       sparrow                                peak  -16.8 dB  mean  -43.6 dB
+  far       gull                                   peak  -40.9 dB  mean  -51.3 dB
+  far       truck                                  peak  -16.8 dB  mean  -30.0 dB
+  far       ship                                   peak  -31.9 dB  mean  -40.4 dB
+  explore   Explore                                peak -100.0 dB  mean -104.8 dB
+  step      concrete                               peak  -15.4 dB  mean  -29.1 dB
+  step      stone                                  peak  -16.3 dB  mean  -31.2 dB
+  step      gravel                                 peak  -18.9 dB  mean  -31.5 dB
+  step      soil                                   peak  -17.8 dB  mean  -31.9 dB
+  step      wood                                   peak  -14.1 dB  mean  -27.8 dB
+  step      tile                                   peak  -14.2 dB  mean  -29.2 dB
+  step      grate                                  peak  -14.9 dB  mean  -27.7 dB
+  step      stair                                  peak  -15.4 dB  mean  -25.5 dB
+  step      plate                                  peak  -15.2 dB  mean  -25.8 dB
+  step      steel                                  peak  -15.4 dB  mean  -28.9 dB
+  step      rung                                   peak  -14.6 dB  mean  -25.8 dB
+  step      concrete_run                           peak  -11.1 dB  mean  -28.3 dB
+  step      concrete_soft                          peak  -28.6 dB  mean  -42.0 dB
+  step      concrete_jump                          peak  -21.5 dB  mean  -37.0 dB
+  step      concrete_land                          peak  -10.8 dB  mean  -27.7 dB
+  step      grate_run                              peak  -13.9 dB  mean  -27.4 dB
+  step      grate_land                             peak  -12.2 dB  mean  -25.5 dB
+  air       B6, standing                           peak  -31.0 dB  mean  -32.9 dB
+  walk      walking on B6                          peak  -15.1 dB  mean  -23.6 dB
+  run       sprinting back                         peak  -10.7 dB  mean  -16.1 dB
+  jump      a jump on the spot                     peak  -11.5 dB  mean  -21.6 dB
+  note: the main menu, high over the site: open 1.00, echo 0.00, walls 60 m, wind 1.13, city 0.91, room 0.00, muffled above 20000 Hz, far off: none
+  note: hover: the menu's sounds: tick S_UI_Tick, click S_UI_Click; the button 'SVoicedButton []'
+  note: press: the menu's sounds: tick S_UI_Tick, click S_UI_Click; the button 'SVoicedButton []'
+  note: the menu after the press: menu/options/graphics (5 buttons; the pointer on it 1, held 1; under it: SVoicedButton []; the app active 1)
+  note: B6, standing: open 0.05, echo 0.87, walls 14 m, wind 0.24, city 0.32, room 0.96, muffled above 1769 Hz, far off: horn 1, sparrow 2, gull 1, truck 1, ship 1
+  note: walking on B6: heard 'concrete 6'
+  note: sprinting back: heard 'run concrete 4'
+  note: a jump on the spot: heard 'concrete 1, jump concrete 1, land concrete 1'
+  ok   the pointer on to a menu button plays the tick, a press the click (-16.8 / -16.8, -10.2 / -10.2 dB)
+  ok   every ground, gait and far-off sound comes out (22) (the quietest far gull -40.9 dB)
+  ok   running louder than walking, a landing more, crouched less (walk -15.4, run -11.1, soft -28.6, jump -21.5, land -10.8)
+  ok   the atmosphere heard at the menu and on B6, quieter there (-25.1, -32.9 dB mean)
+  ok   none of it when turned off (-50.0 dB mean)
+  ok   the steps on B6 stand clear of its air (walking -15.1, sprinting -10.7, the air -31.0 dB)
+  6 of 6 ok

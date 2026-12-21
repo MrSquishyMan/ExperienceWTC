@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.7.13 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**, v2.7.8 **Options: Graphics and Controls, kept between sessions**, v2.7.9 **Layers, Audio, the plain-colour view, the menu's sounds**, v2.7.10 **ladders, steep stairs, doors, footsteps**, v2.7.11 **the standalone game, measured** (v2.7 closed there, `CHANGES.md`; opened again for the user's walk of it), v2.7.12 **the user's walk, part 1**: the grating solid, dark spaces dark, the FE50 corner's stray piece out, the FAI strip's railing round its end, v2.7.13 **part 2**: the trench covers lifted aside with a click)  ·  **Next (the user, 2026-12-20: "need to be done before B1"):** **v2.7.14 the sound design** (§7 item 0), then **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
+**Last version:** v2.7.14 (2026-12-20; conversation v2.7, on the user's computer: **the engine**, §7 item 0; v2.7.1 – v2.7.3 the browser engine measured, settled and made the plain-colour viewer, v2.7.4 the Unreal trial, v2.7.5 **Unreal is the engine** (the user: "Move to Unreal"), v2.7.6 the player walks, v2.7.7 **the menus over a live panorama**, v2.7.8 **Options: Graphics and Controls, kept between sessions**, v2.7.9 **Layers, Audio, the plain-colour view, the menu's sounds**, v2.7.10 **ladders, steep stairs, doors, footsteps**, v2.7.11 **the standalone game, measured** (v2.7 closed there, `CHANGES.md`; opened again for the user's walk of it), v2.7.12 **the user's walk, part 1**: the grating solid, dark spaces dark, the FE50 corner's stray piece out, the FAI strip's railing round its end, v2.7.13 **part 2**: the trench covers lifted aside with a click, v2.7.14 **part 3**: the sound design, the menu's sounds heard at last)  ·  **Next (the user's six items before B1 are done; "2.8 will pick right back up with B1"):** **v2.8: B1 structure** (El 294), in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -88,10 +88,10 @@ src/engine/            player.ts (walk / god, collisions, use), input.ts (keys, 
 src/ui/                menu.ts (main / pause menus, options: layers, audio, controls), settings.ts (saved settings, the layer rules), diag.ts, sound.ts (plays them), synth.ts (the sounds, made in code; shared with the Unreal export, v2.7.9)
 src/scenes/            site.ts (the WTC site)  (lab.ts, the ENGINE TEST LAB, at the tag v2.7.2)
 qa/                    checks.ts (offline), harness.py, run.py + menu_check.py (browser), bench.py (benchmark), out/ (pictures, not committed)
-tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal), unreal/sounds.ts (v2.7.9: the sounds -> WAV; v2.7.10 the feet's)
+tools/                 build.mjs, test.mjs, bake_cull.ts, serve.mjs; unreal/export.ts + export.mjs (v2.7.4: the world model -> GLB + JSON for Unreal), unreal/sounds.ts (v2.7.9: the sounds -> WAV; v2.7.10 the feet's), unreal/foley.ts (v2.7.14: the sound design: the feet on every ground, the covers, the atmosphere)
 unreal/                the engine (v2.7.4 on; unreal/README.md): run.py (compile / export / build / plain / audio / ways / walk / menu / bench / package / standalone / open / play), WTC1/
                        (the project: .uproject, Config/ (v2.7.8: DefaultGameUserSettings.ini, DefaultScalability.ini), Source/ (the game code:
-                       WTCCharacter the walking body v2.7.6, WTCPlayerController and WTCMenu the menus v2.7.7, WTCSettings the Options v2.7.8, WTCSite and WTCAudio the layers, the plain view and the sounds v2.7.9, WTCWays and WTCDoor the ladders, steep stairs and doors v2.7.10, WTCBench the packaged game's own benchmark v2.7.11, WTCCover the trench covers v2.7.13)), scripts/ (build_site.py, build_plain.py, build_audio.py, build_ways.py, bench.py, walk.py, menu.py, look.py, sheet.py, startup/init_unreal.py); import/, build/ (v2.7.11: the packaged game and its runs) and the project's generated folders not committed
+                       WTCCharacter the walking body v2.7.6, WTCPlayerController and WTCMenu the menus v2.7.7, WTCSettings the Options v2.7.8, WTCSite and WTCAudio the layers, the plain view and the sounds v2.7.9, WTCWays and WTCDoor the ladders, steep stairs and doors v2.7.10, WTCBench the packaged game's own benchmark v2.7.11, WTCCover the trench covers v2.7.13, WTCAmbience the atmosphere and the echo v2.7.14)), scripts/ (build_site.py, build_plain.py, build_audio.py, build_ways.py, bench.py, walk.py, menu.py, look.py, meter.ps1, sheet.py, startup/init_unreal.py); import/, build/ (v2.7.11: the packaged game and its runs) and the project's generated folders not committed
 legacy/                the old project, text only (read-only reference)
 ```
 
@@ -167,7 +167,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    (Nanite; the scans on 11 of 20 materials; the ground to the horizon), the sun for 2001-09-11 08:00 and the sky, Lumen with hardware ray tracing, virtual shadow maps,
    no baked light.  The game code is C++ (`unreal/WTC1/Source/WTC1`): the viewer's walking body, the menus over a live panorama, all the viewer's Options (Graphics presets,
    Layers, Audio, Controls, the plain-colour view) kept between sessions, ladders, steep stairs, doors (none on the site yet) and footsteps.  Tests: `run.py walk` (the body
-   against the viewer's numbers, the ways, the grating, the trench covers: 62 checks), `run.py menu` (73), `run.py bench` (the editor's build), `run.py standalone` (the packaged game);
+   against the viewer's numbers, the ways, the grating, the trench covers, the steps' sounds, the air: 70 checks), `run.py menu` (73), `run.py sound` (what the speakers are given, Windows' own meter), `run.py bench` (the editor's build), `run.py standalone` (the packaged game);
    `run.py look <views.json>` pictures from given points with the eye's exposure there (v2.7.12).
    **The packaged game (v2.7.11):** `run.py package` -> `unreal/build/Shipping/Windows/WTC1.exe`, 647 MB.  At Epic, 1600 x 900: **275 – 320 fps**, the worst 1% of frames
    under 4.6 ms; GPU 2.6 – 3.1 ms a frame, which now sets the pace (the render thread 2.0 ms, the editor's build 4.1); **1.8 GB of RAM** (the editor's build 4.1), 3.8 GB of
@@ -175,7 +175,9 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    (`docs/bench/v2.7.11_standalone_rtx5080.txt`).  120 fps is met with room at every stop, in every move and at every preset.
    **The user's walk (v2.7.12; "everything looks good. I have a few odds and ends things that either didn't translate over OR they just need to be done before B1"):**
    1. **Sound:** "the game is missing sound design. There needs to be outside atmosphere, steps on varying materials like concrete, tile, metal, etc. Jumping / landing,
-      sprinting vs walking, etc. I'm unable to hear any of the GUI sounds." – **next, v2.7.14** (first: whether the interface's sounds come out of the packaged game).
+      sprinting vs walking, etc. I'm unable to hear any of the GUI sounds." – **done, v2.7.14**: the menu's buttons had been silent since v2.7.9 (Unreal 5.9's button drops the
+      sounds it is given; the tests had only ever played them by call); eleven grounds, each with its own walk, run, crouch, jump and landing; the wind, the streets and things
+      far off, as much of them as the place lets in; the echo by the place; the trench covers.  All made in code (`tools/unreal/foley.ts`, `WTCAmbience`).
    2. **The subway grating** ("I am forced to slide in one direction and then either reach a beam or fall through") – **done, v2.7.12**: Unreal's collision, and what Lumen's
       rays hit, came from Nanite's fallback mesh, reduced to about 1% of the steel's triangles; it is exact now (3.83 M triangles, +360 MB of GPU memory, +230 MB of RAM).
    3. **The FE50 pit's stray piece "at the little chamfered corner"** – **done**: Tower A's pit data names no kind, so the B6 slab took Tower B's rule and stopped at the outer
@@ -188,11 +190,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    6. **"the western side of the FAI plenum is missing some of its railing around the end"** – **done**: the FAI plenum (fresh air intake; A-A-9 names it along the tower's west
       side) is the double-height B6 / B5 space, the B5 slab its roof (the user, v2.7.12); the west strip's rail carried round its north end, across it, down the notch and back
       to the wall, as A-A-9 draws it.
+   **Tests on the user's desktop (v2.7.14):** they may be at it: a test window in the background is muted by Unreal and its buttons cannot hold a press (the sound check
+   works round both), the user may click or play in it (the check says DISTURBED), and another game on the card makes a benchmark worthless (`nvidia-smi` first).
    **Left for when its time comes:** the fixtures as RectLights in lumens (MegaLights on) once the site has fixtures; the doors once the architecture has them (`WTCDoor`
    is ready); textures for the 9 flat materials (paint, mill-scale steel, enamel, plywood, checker plate, the doors; v2.7.2's generated ones at the tag); a faint
    cross-hatch on the soil under the low sun; the surroundings (the ground beyond the site is plain, the city not modelled); High's Lumen atlas 92.7% full at the B6
    spawn (watched; nothing dropped); the packaged game's own icon, an installer, the unused plugins left out (34 MB).  A black ladder in direct light reads pale grey:
-   the light, not its material.  The user has not yet tried the game by hand.
+   the light, not its material.  The user tried the game by hand after v2.7.11 (the six items above).  The atmosphere has no sirens and no aircraft on purpose (the site
+   stands on the morning of September 11, 2001): tell the user, theirs to change.
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
    - **Next: v2.8, B1's structure** (the user, 2026-12-20: "2.8 will pick right back up with B1"): SA-7, SCA-9, SCA-10, A-A-15, A-A-16, with the iron stair up from B2's
      pump room; in Claude Code on the desktop (the sheets are read from disk; PROCESS §3a).  Unreal takes B1 from the world model with `python unreal/run.py export` and
@@ -274,7 +279,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 4. **The light, toward "instant"** (the user, v2.2.11: no baking): v2.7.2 settled the traced light (settle measured, batches by GPU time); v2.7.3 took it out of the
    browser build.  v2.7.4: in Unreal the light is real time (Lumen, no baking), the sun moving every frame at 187 fps (§7 item 0); v2.7.5: Unreal is the engine; v2.7.11: in the packaged game the sun turning every frame at 277 fps (Epic).
-5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.7.13.
+5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.7.14.
 
 ---
 
@@ -283,6 +288,20 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 and v2.6 in `handoff_v2.5.md` / `handoff_v2.6.md` there; v2.7.1 – v2.7.10 (and v2.7's §7 item 0 as it stood) in `handoff_v2.7.md`.
 
+- **v2.7.14 (2026-12-20): the user's walk, part 3: the sound.**  *The silent menu:* `run.py sound` (new: the packaged game plays every sound in turn, `-wtcsound` in `WTCBench`, and
+  Windows' own level meter of its audio session is read from outside, `scripts/meter.ps1`) found the sounds coming out when called and nothing when the pointer itself moved on to a
+  button and pressed it: Unreal 5.9's `SButton` applies its style again at the end of its construction and the sounds given to it go; `SVoicedButton` (`WTCMenu.cpp`) sets them after.
+  The tick and the click also louder (peaks 0.18 -> 0.32, 0.45 -> 0.68).  *The sounds* (`tools/unreal/foley.ts`, `sounds.ts`; 230 files listed in `sounds.json`, which
+  `build_audio.py` now reads; `node tools/unreal/export.mjs sounds` makes them alone, 7 s): concrete, stone, gravel, soil, wood, tile, and the metal's five (`metalStep`, its walk
+  the viewer's own takes, unchanged), each walking (4 takes), running (4), crouched (3), jumping (2), landing (2), left foot and right in turn; matched by loudness as the ear weighs it
+  (A-weighted, the loudest 1/8 s: concrete -29 dBA, tile -27.5, gravel -26.5, soil -33, the grating -20; running +5, crouched -8, the jump -3, a landing +8.5); the echo apart from
+  the step (a fixed one was baked in, outdoors too); a cover lifted, set down, back on its gaskets.  *The atmosphere* (`WTCAmbience`, new): the wind (47 s), the streets (61 s) and a
+  closed space's air (37 s) as loops without a seam, car horns, a truck, a ship on the river, sparrows and gulls now and then from their own directions; 48 rays from the ears, 4 a
+  frame, tell how open the place is (1.00 over the site, 0.05 on B6, 0.00 in the foundation pit), which sets how loud and bright the outside is and how much echo a step has: no
+  marking by hand, the levels to come are heard at once.  `wtc.Atmosphere 0` turns it off.  Checks: the walk test 70 / 70, menu 73 / 73, the speakers' check 6 / 6 in the packaged game (peaks at 80 x 80: the click -10 dB, the tick -17, concrete -15, sprinting -11, the air -24 at the menu, -30 on B6),
+  browser QA 15 / 15; the packaged game 729 MB (721).  **Not measured cleanly:** the benchmark ran while the user played another game on the same card (128 – 242 fps;
+  the game thread at most 0.17 ms more a frame): take it again on a quiet desktop (`python unreal/run.py standalone`) before measuring anything in v2.8
+  (`docs/bench/v2.7.14_standalone_rtx5080.txt`).
 - **v2.7.13 (2026-12-20): the user's walk, part 2: the trench covers.**  `tools/unreal/export.ts`: each of the 66 cover plates (tag `arch:fdn:cover:plate`) a mesh by itself, centred
   on the plate (`architectural__checker_plate__cover_NN`; `site.json` `covers`), so the layers, the plain view and the steps' sound take it as any other piece; `build_site.py`
   places them as `AWTCCover` (new: `WTCCover.h/.cpp`): looked at within 7 ft, E or a click lifts it (1.5 s: up 1.1 ft, across, down); its place is found then: beside the

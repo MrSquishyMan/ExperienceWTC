@@ -1,5 +1,6 @@
 #include "WTCPlayerController.h"
 
+#include "WTCAmbience.h"
 #include "WTCAudio.h"
 #include "WTCCharacter.h"
 #include "WTCMenu.h"
@@ -310,7 +311,21 @@ bool AWTCPlayerController::PlayStepSound(const FString& Kind, int32 Take, float 
 {
 	UWorld* W = GetWorld();
 	UWTCAudio* A = W ? W->GetSubsystem<UWTCAudio>() : nullptr;
-	return A && A->PlayStepTake(Kind, Take, Gain);
+	FString Ground = Kind, Gait = TEXT("walk");
+	Kind.Split(TEXT("_"), &Ground, &Gait);   // ("concrete_run")
+	return A && A->PlayStepTake(Ground, Gait, Take, Gain);
+}
+
+FString AWTCPlayerController::GetAtmosphere() const
+{
+	const UWTCAmbience* A = GetWorld()->GetSubsystem<UWTCAmbience>();
+	return A ? A->Describe() : FString();
+}
+
+bool AWTCPlayerController::PlayFarSound(const FString& What)
+{
+	UWTCAmbience* A = GetWorld()->GetSubsystem<UWTCAmbience>();
+	return A && A->PlayFar(What);
 }
 
 float AWTCPlayerController::GetPlayedVolume(const FString& Category) const

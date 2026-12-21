@@ -24,6 +24,8 @@ v2.7.12, the 16 / 17 shaft's grating (the user: on it the body slid one way and 
 v2.7.13, the trenches' cover plates (WTCCover): every one there, with a clear place to be set down; one looked at (the hint), lifted with E, set
           down flat on the floor beside the trench; the body walks into the open trench, is told to step out before the cover goes back, jumps
           out; the cover put back exactly, the body stood on it told to step off, and walked across it; then all of them set aside at once
+v2.7.14, the sound: the steps' kind on concrete and each gait's own (walk, run, crouched, the jump's push, a landing); how open the air is high
+          over the site, on B6 and in the pit, as the atmosphere measures it
 Run through the launcher: python unreal/run.py walk
 """
 import glob, json, math, os, shutil, time
@@ -179,6 +181,21 @@ def grate_spots():
     xy = lambda p: (GRATE['min'][0] + FT + p[0] * step, GRATE['min'][1] + FT + p[1] * step)
     return top, [xy(p) for p in spread], (xy(run) if run else None)
 
+# v2.7.14: how open the air is, as the atmosphere measures it from the ears (WTCAmbience): put there with the eyes (flying), a second for it to settle
+AIR = [('high over the site', (30.0, 480.0, 420.0), 0.80, 1.01), ('on the B6 floor, under the slabs', None, 0.0, 0.60), ('in the foundation pit off FE50', (-16.8, 232.4, -7.7), 0.0, 0.05)]
+plan += [(f'air{i}', 1.2) for i in range(len(AIR))]
+def air():
+    t = pc.get_atmosphere(); return t, dict((w.split(' ')[0], float(w.split(' ')[1])) for w in t.split(', ')[:6])
+def begin_air(i):
+    name, p, _, _ = AIR[i]
+    e = unreal.Vector(p[0] * FT, p[2] * FT, (p[1] - 302) * FT) if p else unreal.Vector(R['spawn'][0], R['spawn'][1], R['land_feet'] + 5.4 * FT)
+    pawn.set_eye_at(e, unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
+def end_air(i):
+    name, p, lo, hi = AIR[i]; t, a = air(); W[f'air{i}'] = a
+    check(f'the air {name}: open between {lo:.2f} and {min(hi, 1):.2f}', lo <= a['open'] <= hi, t)
+    if i == len(AIR) - 1: check('the outside quieter and the echo greater the more closed in', W['air0']['city'] > W['air1']['city'] > W['air2']['city'] and W['air0']['echo'] < W['air1']['echo'] and W['air2']['echo'] > 0.2,
+                                ' / '.join(f"city {W[f'air{k}']['city']:.2f} echo {W[f'air{k}']['echo']:.2f}" for k in range(len(AIR))))
+
 def xyz(v): return (v.x, v.y, v.z)
 def look_at(p):
     """the view turned from the standing eyes to a point"""
@@ -250,6 +267,7 @@ def end_cover(name, S):
 def begin(name):
     log('--', name)
     if name.startswith('cover'): return begin_cover(name)
+    if name.startswith('air'): return begin_air(int(name[3:]))
     if name.startswith('grate'):
         if name == 'grate_find':
             W['grate'] = grate_spots(); log('grating: top', round(W['grate'][0], 1), 'spots', W['grate_spots'], 'walk from', W['grate'][2])
@@ -284,6 +302,7 @@ def begin(name):
 
 def during(name, t, dur):
     if name.startswith('cover'): return during_cover(name, t)
+    if name.startswith('air'): return
     if name == 'grate_walk' and t >= 0.3 and not st.get('grate_go'): st['grate_go'] = True; pawn.drive(1.0, 0.0, False, False, False)
     if name.startswith(('ladder', 'stair', 'door')): return during_way(name, t, dur)
     if name == 'jump' and t >= 0.15 and not st.get('jump_let_go'): st['jump_let_go'] = True; pawn.drive(1.0, 0.0, False, False, False)   # Space let go: one jump
@@ -294,6 +313,7 @@ def end(name):
     S = [s for s in st['samples'] if s['phase'] == name]
     if name.startswith('grate'): return end_grate(name, S)
     if name.startswith('cover'): return end_cover(name, S)
+    if name.startswith('air'): return end_air(int(name[3:]))
     if name.startswith(('ladder', 'stair', 'door', 'hidden')): return end_way(name, S)
     if name == 'land':
         R['spawn'] = loc(); R['land_feet'] = feet(); R['land_mode'] = mode()
@@ -309,21 +329,24 @@ def end(name):
             R['speed_at_block'] = S[-1]['speed']
             log(f"walk {R['walk_cms']:.1f} cm/s; on the 30 cm step: feet up {R['step_up_cm']} cm; stopped at {R['stopped_at']:.1f} cm along, "
                 f"{R['gap_to_block_cm']:.1f} cm from the 45 cm block's face, speed {R['speed_at_block']:.1f}")
-        c = counts(); W['lane_steps'] = c; check('the lane (concrete, the test boxes): no step sounds', not c, c or 'none')
+        c = counts(); W['lane_steps'] = c; check('the lane: its steps sound \'concrete\', the test boxes nothing (v2.7.14)', c.get('concrete', 0) >= 4 and set(c) == {'concrete'}, c or 'none')
     elif name == 'jump':
         R['jump_rise_cm'] = max(s['feet'] for s in S) - R['jump_from']
         log(f"jump: up {R['jump_rise_cm']:.1f} cm")
+        c = counts(); check('a jump: its push off heard', c.get('jump concrete', 0) == 1, c or 'none')
     elif name == 'settle':
         R['on_block_cm'] = feet() - R.get('floor', R['land_feet'])
         log(f"after the jump, the feet {R['on_block_cm']:.1f} cm over the floor (the block is 45)")
     elif name == 'run':
         steady = [s['speed'] for s in S if 0.6 <= s['t'] - S[0]['t']]
         R['run_cms'] = sum(steady) / max(1, len(steady)); log(f"run {R['run_cms']:.1f} cm/s")
+        c = counts(); check('running: its own steps, not the walk\'s', c.get('run concrete', 0) >= 4 and not c.get('concrete', 0) > 2, c or 'none')
     elif name == 'crouch':
         steady = [s for s in S if 0.6 <= s['t'] - S[0]['t']]
         R['crouch_cms'] = sum(s['speed'] for s in steady) / max(1, len(steady)); R['crouch_half_cm'] = half(); R['eye_crouch_cm'] = eye_over_floor()
         R['crouch_radius_cm'] = cap.get_scaled_capsule_radius()
         log(f"crouch {R['crouch_cms']:.1f} cm/s, half height {half():.2f}, radius {R['crouch_radius_cm']:.2f}, eyes {R['eye_crouch_cm']:.1f} cm over the floor")
+        c = counts(); check('crouched: its own steps', c.get('soft concrete', 0) >= 2, c or 'none')
     elif name == 'stand':
         R['eye_stand_again_cm'] = eye_over_floor(); log(f"stood: eyes {R['eye_stand_again_cm']:.1f} cm over the floor, radius {cap.get_scaled_capsule_radius():.2f}")
     elif name == 'fly':
@@ -333,6 +356,7 @@ def end(name):
         R['fall_landed_mode'] = mode(); R['fall_feet'] = feet()
         log(f"flight left {R['fly_top'] - R['fly_from']:.0f} cm up: fell {R['fly_top'] - R['fall_feet']:.0f} cm and landed (mode {mode()}); "
             f"{R['fall_feet'] - R['fly_from']:.0f} cm over where it took off (on whatever it flew up through)")
+        c = counts(); check('a fall: its landing heard', any(k.startswith('land ') for k in c), c or 'none')
 
 def begin_way(name):
     sample_hold.clear()

@@ -29,7 +29,18 @@ FString AWTCWays::UnderfootAt(const AWTCWays* Ways, const FVector& P, const FStr
 {
 	bool bMetal = false;
 	for (const TCHAR* M : METAL) if (Material == M) { bMetal = true; break; }
-	if (!bMetal) return FString();
+	if (!bMetal)
+	{
+		// v2.7.14: the site's other materials (tools/unreal/export.ts PBR), by what the shoe meets; painted and rendered walls' tops are concrete
+		if (Material.IsEmpty()) return FString();
+		if (Material == TEXT("rock")) return TEXT("stone");
+		if (Material == TEXT("filter_stone") || Material == TEXT("ballast")) return TEXT("gravel");
+		if (Material == TEXT("fill") || Material == TEXT("ground") || Material == TEXT("rigid_insul")) return TEXT("soil");
+		if (Material == TEXT("timber") || Material == TEXT("plywood")) return TEXT("wood");
+		if (Material == TEXT("porcelain") || Material == TEXT("glass")) return TEXT("tile");
+		if (Material == TEXT("hm_door") || Material == TEXT("enamel")) return TEXT("steel");
+		return TEXT("concrete");
+	}
 	if (Ways) for (const TCHAR* Kind : { TEXT("grate"), TEXT("stair") })   // the viewer's order: a grating first
 		for (const FWTCSurface& S : Ways->Surfaces)
 			if (S.Kind == Kind && P.X >= S.Min.X - NEAR && P.X <= S.Max.X + NEAR && P.Y >= S.Min.Y - NEAR && P.Y <= S.Max.Y + NEAR && P.Z >= S.Min.Z - NEAR && P.Z <= S.Max.Z + NEAR)

@@ -13,5 +13,7 @@ public class WTC1 : ModuleRules
 		PrivateDependencyModuleNames.Add("RHI");
 		// v2.7.11: the game, render and RHI threads' time per frame for the standalone game's own benchmark (WTCBench)
 		PrivateDependencyModuleNames.Add("RenderCore");
+		// v2.7.14: whether the game has the focus (without it Unreal mutes it: WTCBench's sound check)
+		PrivateDependencyModuleNames.Add("ApplicationCore");
 	}
 }

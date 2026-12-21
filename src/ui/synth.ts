@@ -53,14 +53,23 @@ const VOICES: Record<Underfoot, Voice> = {
   // a rung between its side bars
   rung: { modes: [[188, 0.5, 0.11], [524, 0.95, 0.17], [1012, 0.75, 0.15], [1655, 0.5, 0.11], [2480, 0.3, 0.07], [3870, 0.16, 0.04]], knock: [140, 0.7, 0.016], rattle: 0.22, dur: 0.65 },
 };
+/** how the foot comes down (v2.7.14, for Unreal: each its own takes, not one take played louder): its strikes [seconds, force] (the walk's heel, then
+ *  the ball of the foot), how much of the loose parts' rattle, how bright (the modes' share by pitch: 1 as they are, less duller), the length's share */
+export type Gait = 'walk' | 'run' | 'soft' | 'jump' | 'land';
+const METAL_GAITS: Record<Exclude<Gait, 'walk'>, { strikes: [number, number][]; rattle: number; bright: number; dur: number }> = {
+  run: { strikes: [[0, 1.2], [0.031, 0.8]], rattle: 1.35, bright: 1.15, dur: 1 },                    // flat and hard, the heel and the ball nearly together
+  soft: { strikes: [[0, 0.5], [0.11, 0.42]], rattle: 0, bright: 0.5, dur: 0.8 },                      // crouched: put down, not dropped
+  jump: { strikes: [[0, 0.55], [0.065, 0.75]], rattle: 0.6, bright: 0.8, dur: 0.9 },                  // the crouch into it, the push off the toes
+  land: { strikes: [[0, 1.6], [0.021, 1.35], [0.12, 0.35]], rattle: 1.9, bright: 1.1, dur: 1.35 },    // both feet, everything loose in it jumping
+};
 /** one take, at the rate sr (seed: its own small differences in pitch and level); exported for the sound check */
-export function metalStep(kind: Underfoot, sr: number, seed: number): Float32Array {
-  const V = VOICES[kind], n = Math.ceil(V.dur * sr), d = new Float32Array(n);
+export function metalStep(kind: Underfoot, sr: number, seed: number, gait: Gait = 'walk'): Float32Array {
+  const V = VOICES[kind], G = gait === 'walk' ? null : METAL_GAITS[gait], n = Math.ceil(V.dur * (G?.dur ?? 1) * sr), d = new Float32Array(n), bright = G?.bright ?? 1;
   let s = (seed * 2654435761) >>> 0 || 1; const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
   const strike = (t0: number, g: number, lift: number) => {
     const i0 = Math.round(t0 * sr);
     for (const [f0, a0, tau0] of V.modes) {
-      const f = f0 * lift * (0.985 + 0.03 * rnd()), a = a0 * g * (0.65 + 0.6 * rnd()), tau = tau0 * (0.85 + 0.3 * rnd()), ph = 2 * Math.PI * rnd(), w = 2 * Math.PI * f / sr;
+      const f = f0 * lift * (0.985 + 0.03 * rnd()), a = a0 * g * (0.65 + 0.6 * rnd()) * (G ? bright ** Math.log2(f0 / 300) : 1), tau = tau0 * (0.85 + 0.3 * rnd()), ph = 2 * Math.PI * rnd(), w = 2 * Math.PI * f / sr;
       const beat = 1 + 0.004 * (rnd() - 0.5), w2 = w * beat;   // each mode in two nearly equal halves: a plate is never quite symmetrical
       for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / tau); if (e < 1e-4) break; d[i] += a * e * Math.min(1, t * 2500) * 0.5 * (Math.sin(w * (i - i0) + ph) + Math.sin(w2 * (i - i0) + ph)); }
     }
@@ -68,9 +77,13 @@ export function metalStep(kind: Underfoot, sr: number, seed: number): Float32Arr
     const [kf, ka, kt] = V.knock; let y = 0;
     for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / kt); if (e < 1e-4) break; y += 0.28 * ((rnd() * 2 - 1) - y); d[i] += g * e * Math.min(1, t * 1500) * (ka * Math.sin(2 * Math.PI * kf * t) + 0.9 * y); }
   };
-  strike(0, 1, 1);                                                                        // the heel
-  strike(0.055 + 0.03 * rnd(), 0.38 + 0.15 * rnd(), 1.0);                                 // the ball of the foot
-  if (V.rattle) { strike(0.024 + 0.02 * rnd(), V.rattle * 0.6, 1.19); strike(0.085 + 0.04 * rnd(), V.rattle * (0.35 + 0.3 * rnd()), 1.27); }   // loose parts
+  if (G) for (const [t0, g] of G.strikes) strike(t0 * (0.85 + 0.3 * rnd()), g * (0.9 + 0.2 * rnd()), 1);
+  else {
+    strike(0, 1, 1);                                                                        // the heel
+    strike(0.055 + 0.03 * rnd(), 0.38 + 0.15 * rnd(), 1.0);                                 // the ball of the foot
+  }
+  const rattle = V.rattle * (G?.rattle ?? 1);
+  if (rattle) { strike(0.024 + 0.02 * rnd(), rattle * 0.6, 1.19); strike(0.085 + 0.04 * rnd(), rattle * (0.35 + 0.3 * rnd()), 1.27); if (gait === 'land') strike(0.15 + 0.05 * rnd(), rattle * 0.25, 1.22); }   // loose parts
   let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < n; i++) d[i] = Math.tanh(1.5 * d[i] / pk) / Math.tanh(1.5) * Math.min(1, (n - i) / (0.02 * sr));
   return d;
 }

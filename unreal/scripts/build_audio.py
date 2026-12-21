@@ -1,15 +1,16 @@
 """v2.7.9: the sounds and their volumes (/Game/Audio), built inside Unreal.  Run by build_site.py after the import, or alone
 (python unreal/run.py audio: a minute).
 
-  S_UI_Tick, S_UI_Click   the viewer's interface sounds (src/ui/synth.ts; wave files from tools/unreal/sounds.ts, unreal/import/sounds)
-  Steps/S_Step_<kind>_<n> v2.7.10: the feet on metal, four takes each of grate, stair, plate, steel, rung (their echo baked in), class SC_Player
+  S_*                     every sound in unreal/import/sounds/sounds.json (made in code: tools/unreal/sounds.ts; v2.7.14 the sound design of
+                          tools/unreal/foley.ts): the interface's (/Game/Audio), the feet's and their echoes (Steps/), the trench covers'
+                          (Building/), the atmosphere's loops and far-off things (Ambience/)
   SC_Interface, SC_Player, SC_Environment, SC_Building, SC_Experience
                           one sound class for each of the Audio tab's categories (the viewer's src/ui/settings.ts vol), under SC_Master;
                           every sound belongs to one.  The game sets their volumes through SM_Options (a sound mix, pushed once); the
                           Master slider is the audio device's own volume
 Writes its log to unreal/import/build_audio_log.txt.
 """
-import os, time, traceback
+import json, os, time, traceback
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,9 +23,8 @@ AUDIO = '/Game/Audio'
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 eal = unreal.EditorAssetLibrary
 CATEGORIES = ['Interface', 'Player', 'Environment', 'Building', 'Experience']
-SOUNDS = {'ui_tick.wav': ('S_UI_Tick', 'Interface', AUDIO), 'ui_click.wav': ('S_UI_Click', 'Interface', AUDIO)}
-for kind in ('grate', 'stair', 'plate', 'steel', 'rung'):   # v2.7.10
-    for n in range(1, 5): SOUNDS[f'step_{kind}_{n}.wav'] = (f'S_Step_{kind}_{n}', 'Player', AUDIO + '/Steps')
+# v2.7.14: the list tools/unreal/sounds.ts writes with the files: each one's name here, its folder, its category, whether it loops
+SOUNDS = json.load(open(os.path.join(IMPORT, 'sounds', 'sounds.json'), encoding='utf-8'))
 
 def fresh(name, cls, factory):
     """the asset, made if missing (v2.7.10: kept and set again if there: deleted assets stay in memory for the session, and one made again under
@@ -48,19 +48,26 @@ def build():
     master.set_editor_property('child_classes', list(classes.values()))
     log('sound classes: SC_Master over', ', '.join(f'SC_{c}' for c in CATEGORIES))
     mix = fresh('SM_Options', unreal.SoundMix, unreal.SoundMixFactory()); log('sound mix SM_Options')
+    # what an older list left behind goes (none is made again under its name in this session)
+    keep = {f"{AUDIO}{e['folder']}/{e['name']}" for e in SOUNDS}
+    old = [p.split('.')[0] for p in eal.list_assets(AUDIO, recursive=True, include_folder=False)]
+    gone = [p for p in old if p.split('/')[-1].startswith('S_') and p not in keep and eal.delete_asset(p)]
+    if gone: log(f'{len(gone)} sounds no longer in the list deleted: {gone[0]} ..')
     folder = os.path.join(IMPORT, 'sounds'); tasks = []
-    for f, (name, _, where) in SOUNDS.items():
-        t = unreal.AssetImportTask(); t.filename = os.path.join(folder, f); t.destination_path = where; t.destination_name = name
+    for e in SOUNDS:
+        t = unreal.AssetImportTask(); t.filename = os.path.join(folder, e['file']); t.destination_path = AUDIO + e['folder']; t.destination_name = e['name']
         t.automated = True; t.replace_existing = True; t.save = False; tasks.append(t)
     tools.import_asset_tasks(tasks)
-    saved = [master, mix, *classes.values()]
-    for f, (name, cat, where) in SOUNDS.items():
-        w = eal.load_asset(f'{where}/{name}')
-        if not isinstance(w, unreal.SoundWave): raise RuntimeError(f'{f} did not import as a sound wave: {w}')
-        w.set_editor_property('sound_class_object', classes[cat]); saved.append(w)
-        if not name.startswith('S_Step_') or name.endswith('_1'):
-            log(f'{name}: {w.get_editor_property("duration") * 1000:.0f} ms, {w.get_editor_property("num_channels")} channel(s), class SC_{cat}')
-    log(f'{len(SOUNDS)} sounds')
+    saved = [master, mix, *classes.values()]; count = {}
+    for e in SOUNDS:
+        w = eal.load_asset(f"{AUDIO}{e['folder']}/{e['name']}")
+        if not isinstance(w, unreal.SoundWave): raise RuntimeError(f"{e['file']} did not import as a sound wave: {w}")
+        w.set_editor_property('sound_class_object', classes[e['category']])
+        w.set_editor_property('looping', bool(e['loop']))
+        if e['loop']: w.set_editor_property('virtualization_mode', unreal.VirtualizationMode.PLAY_WHEN_SILENT)   # (a loop turned down to nothing goes on)
+        saved.append(w); count[e['category']] = count.get(e['category'], 0) + 1
+        if e['loop'] or abs(w.get_editor_property('duration') - e['seconds']) > 0.02: log(f"{e['name']}: {w.get_editor_property('duration'):.2f} s ({e['seconds']:.2f} in the list), {w.get_editor_property('num_channels')} channel(s), class SC_{e['category']}")
+    log(f'{len(SOUNDS)} sounds: ' + ', '.join(f'{n} {c}' for c, n in count.items()))
     for a in saved: eal.save_loaded_asset(a)
     log('saved')
 

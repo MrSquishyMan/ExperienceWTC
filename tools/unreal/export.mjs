@@ -7,7 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const tmp = path.join(root, 'unreal', 'import', 'export.mjs'); fs.mkdirSync(path.dirname(tmp), { recursive: true });
-for (const entry of ['export', 'sounds']) {
+const only = process.argv[2];   // v2.7.14: 'sounds' (or 'export'): that part alone
+for (const entry of ['export', 'sounds'].filter(e => !only || e === only)) {
   await esbuild.build({ entryPoints: [path.join(root, `tools/unreal/${entry}.ts`)], bundle: true, platform: 'node', format: 'esm', outfile: tmp, logLevel: 'warning' });
   execFileSync('node', ['--max-old-space-size=8192', tmp, path.join(root, 'unreal', 'import')], { stdio: 'inherit', cwd: root });
   fs.unlinkSync(tmp);

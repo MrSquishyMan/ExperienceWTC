@@ -6,6 +6,8 @@
 //               at each stop; then a picture of each stop and of the sun turned 40 deg.  Writes <out>/bench.json and the pictures.
 //   -wtcsmoke   the main menu up, Explore, a walk, the plain-colour view: pictures with the interface, and what the cooked game has
 //               (the site's pieces, the ways, the sounds, the plain view's materials; where it saves).  Writes <out>/smoke.json.
+//   -wtcsound   v2.7.14: every sound, one after another, with the time of each, for Windows' level meter of this process (scripts/meter.ps1, read by
+//               run.py sound): what the speakers are given.  Writes <out>/sound.json.
 //   -wtcout=<folder> (default Saved/WTCBench)  -wtcwarm=<s> (60)  -wtcoptions="preset=3;fps=0" (the game's options)
 //   -wtcexec="r.VSync 0;..." (console)  -wtcnoshots
 // The process quits when done.  Its GPU memory is read from outside (Windows' counter) by run.py, against the phases' times written here.
@@ -67,7 +69,7 @@ private:
 	TArray<FPhase> Plan;
 	int32 I = -1;
 	float T = 0.f;
-	bool bStarted = false, bSmoke = false, bShots = true, bShot = false, bRead = false;
+	bool bStarted = false, bSmoke = false, bSound = false, bShots = true, bShot = false, bRead = false;
 	FString Out;
 	float Warm = 60.f;
 	double FirstFrame = -1.0;
@@ -88,5 +90,9 @@ private:
 	void TurnSun(float Deg);
 	void Shot(const FString& Name, bool bUI);
 	FString Memory() const;
+	void PlanSound();
+	void BeginSound(FPhase& P);
+	void DuringSound(FPhase& P);
+	void EndSound(FPhase& P);
 	void Finish();
 };

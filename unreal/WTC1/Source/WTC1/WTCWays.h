@@ -117,8 +117,8 @@ public:
 	/** the feet's height on a steep stair's nosing line at a point (the line's own height beyond its ends) */
 	static float LineZ(const FWTCClimb& C, const FVector2D& P);
 
-	/** the sound underfoot at a point of a piece of this material (the viewer's: metal only, a grating's bars, a stair's or a ladder's pieces, a
-	 *  checkered plate, other steel); empty where silent */
+	/** the sound underfoot at a point of a piece of this material: metal as the viewer tells it (a grating's bars, a stair's or a ladder's pieces, a
+	 *  checkered plate, other steel); v2.7.14 the rest too: concrete, stone, gravel, soil, wood, tile; empty where silent (nothing of the site's) */
 	static FString UnderfootAt(const AWTCWays* Ways, const FVector& P, const FString& Material);
 
 	/** the material part of a site mesh's name (<layer>__<material>__<block>); empty for anything else */
