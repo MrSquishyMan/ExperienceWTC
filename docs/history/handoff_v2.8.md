@@ -1,4 +1,4 @@
-# HANDOFF's §7 entry and log of conversation v2.8 (rounds v2.8.1 - v2.8.5), word for word; v2.8.6 is in HANDOFF §8
+# HANDOFF's §7 entry and log of conversation v2.8 (rounds v2.8.1 - v2.8.7), word for word; v2.8.8, the last, is in HANDOFF §8
 
 ## §7, B1's structure, as it stood after v2.8.5
 
@@ -12,6 +12,19 @@
 
 ## §8, the log of v2.8.1 - v2.8.5
 
+- **v2.8.7 (2026-12-21): the missing bolts of B2, B3 and B5; the FE 50 pit's access opening (the user).**  `connections.py`'s `girder_of` takes the girder each end stands on, where two of one number share a line, on every
+  level (`FINE['own']` gone; B5's ends carry no `gi`: the one whose span holds the end): **216 bolts for 67 framed ends at 38 places** (B2 84 / 26 ends, B3 72 / 24, B5 60 / 17), no other bolt or plate moved, B1 unchanged; every
+  place drawn and looked at from both sides; `bolt_check.ts`: nothing of B2's and B3's new bolts, four of B5's 0.53" from a leg's edge.  349A, 283J and the rest listed in v2.8.5 were right.  B5 made by its connection step alone on the
+  committed members (no `pdftocairo` here for its Revit sheet; the old rule gave the committed data back exactly first).  The access opening in the west wall of the elevator pit for 703 / 704 / 803: 3'-0" x 4'-0", centred on
+  103'-0" (was 2'-0", ASSUMED, on 103'-3 1/4").  The user asked what the two boxes on the shaft beams of CE6 / PE7 are: type 208's brackets on 3135 and 3138 (5-AB2-2.1, "Bracket Support Detail", "Type 208 Location"): right.
+  `qa/run.py` 15 of 15; Unreal rebuilt, walk 62 of 62, menu 71 of 71, six pictures looked at (the opening from both sides; the joints stand inside the beams' casings: seen with the concrete layer off), the game packaged again (739 MB; it starts, its sounds as they
+  should be).  Benchmark: stops 223.5 / 247.1 / 246.5 / 245.1 / 243.6 / 245.4 fps before, 224.1 / 244.6 / 245.0 / 244.1 / 240.4 / 244.9 after: no cost (`docs/bench/v2.8.7_unreal_rtx5080.txt`).  A window of the user's over the game's locks it to 60 fps: run the
+  benchmark when nobody is at the desktop.
+- **v2.8.6 (2026-12-21): the full QA of B1, and v2.8's close.**  Every check run on the whole level: `end_check.py` (584 scheduled ends: all on their supports; 18 listed, un-numbered members and details whose support it
+  cannot name), `leg_check.py`, `bolt_check.ts`, overlaps 0, floating 0, bare steel by raster (only what is meant to be bare), `zfight_scan.ts`, which now lists only shared faces that can be seen (`VIS=18`): the casings
+  of 3139, 2560, 3147 and 2541 ended in one plane with their steel at the core's corners; they run on under the crossing casing to its far face.  `end_check.py` and `view.py` run on Windows now.  `qa/run.py` 15 of 15;
+  Unreal rebuilt, walk 62 of 62, menu 71 of 71, ten pictures looked at, the game packaged again, its sounds as they should be.  Benchmarks, each in one sitting: the editor's build 223.9 / 246.9 / 246.6 / 246.4 / 238.9 / 244.0 fps before, 223.6 / 247.4 / 248.5 / 245.6 / 241.2 / 244.5 after (`docs/bench/v2.8.6_unreal_rtx5080.txt`); the packaged game, all of B1 against v2.7.15's package:
+  275 – 325 fps before, 274 – 325 after, peak RAM 2842 -> 2761 MB, GPU memory 4223 -> 4250 MB, 739 MB on disk (`docs/bench/v2.8.6_standalone_rtx5080.txt`).
 - **v2.8.5 (2026-12-21): every joint of B1, then every casing, one by one.**  All 642 ends looked at alone from above and below; every bolt measured (`tools/plans/bolt_check.ts`) and every leg without a bolt
   listed (`tools/plans/leg_check.py`).  **Put right:** 23 framed ends without their bolts through the girder (two girders of one number on one line: the generator took the wrong one), bolts 1" from the
   edges where the detail leaves the choice (a few it fixes stand .63" - .81" off), 5557's skewed angles, twelve fills under shallower beams (ASSUMED); 2,630 parts, 4,706 bolts, none on nothing, none through fewer than two plies.  **Casings:** each spliced run one pair of faces and one

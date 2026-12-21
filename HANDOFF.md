@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.8.8 (2026-12-21; conversation v2.8, on the user's computer: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; then (v2.8.7) the missing bolts of B2, B3 and B5 and the FE 50 pit's access opening; then (v2.8.8, "Yes, fix them") B1's finer rules on those levels, B3's outer-line splices 3'-0" past the columns, and the browser view that froze; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; the next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
+**Last version:** v2.8.8 (2026-12-21; conversation v2.8, on the user's computer: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; then (v2.8.7) the missing bolts of B2, B3 and B5 and the FE 50 pit's access opening; then (v2.8.8, "Yes, fix them") B1's finer rules on those levels, B3's outer-line splices 3'-0" past the columns, and the browser view that froze; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; **B1 is reviewed: good (2026-12-21); the concourse is conversation v2.9.**  The next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -200,9 +200,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    spawn (watched; nothing dropped); the packaged game's own icon, an installer, the unused plugins left out (34 MB).  A black ladder in direct light reads pale grey:
    the light, not its material.  The user tried the game by hand after v2.7.11 (the six items above).
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
-   - **v2.8, B1's structure: done** (v2.8.1 – v2.8.6, 2026-12-21; `CHANGES.md` v2.8, the rounds in `docs/history/handoff_v2.8.md`): 321 members, 2,630 connection parts and 4,706 bolts, the concrete, the pump platform,
+   - **v2.8, B1's structure: done** (v2.8.1 – v2.8.8, 2026-12-21; `CHANGES.md` v2.8, the rounds in `docs/history/handoff_v2.8.md`): 321 members, 2,652 connection parts and 4,708 bolts, the concrete, the pump platform,
      the rails; every joint and casing looked at alone.  Generators `tools/plans/b1_framing.py`, `conn_b1.py`, `b1_concrete.py`, `src/building/pump_platform.ts`; readings `docs/readings/b1_sources.md`, `b1_framing.md`,
-     `b1_concrete.md`.  **Next: the user's review of B1; then, on their word, the concourse / Floor 1 (El 310)**, in the same six rounds (PROCESS §3).  B2's, B3's and B5's missing bolts: done, v2.8.7; their older bolts, fills, skewed legs and shared faces by B1's rules, and B3's splices: done, v2.8.8.
+     `b1_concrete.md`.  **The user, 2026-12-21: "B1 is good, concourse will be in 2.9."  Next, conversation v2.9: the concourse / Floor 1 (El 310)**, in the same six rounds (PROCESS §3); what B1 - B5 taught is in
+     the shared rules now (`connections.py`'s edges and fills, `casing_ends.py`, `place.py`), and an outer line's 445A splices stand where the sheet breaks the line (3'-0" past the columns), not at a column.  B2's, B3's and B5's missing bolts: done, v2.8.7; their older bolts, fills, skewed legs and shared faces by B1's rules, and B3's splices: done, v2.8.8.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
 2. **v2.4 — B6 and B5 checked again: done** (v2.4.1 – v2.4.8; `CHANGES.md` v2.4; its queue and the user's answers word for word in
@@ -229,7 +230,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    8-AB4-11.6 / 11.7, Tower B, SCB-144, 1308 / 1407): ignored.  Defaults accepted: the core elevator pits' slabs now, their CMU walls with
    the architecture; curbs / sills SCA-6 sends to A-A-12 built as structure.
 4. **Next: the structure up to the 9th floor** (the user, 2026-12-16; PROCESS §1): the columns are built to that height; framing and
-   concrete floor by floor, each 100% before the next: B3 (v2.5), B2 (v2.6), B1 (v2.8): built -> **concourse / Floor 1** -> ... -> 9.
+   concrete floor by floor, each 100% before the next: B3 (v2.5), B2 (v2.6), B1 (v2.8): built -> **concourse / Floor 1 (v2.9)** -> ... -> 9.
    Every beam's shape from Book 5 and the 1966 Manual; every member placed from its sheet's dimension strings (RULES 111); ask where
    a type, purpose or elevation is uncertain.
 5. **Then the architecture, B6 to the 9th floor**, floor by floor (held until then: walls, doors, ceilings, lights, railings; every
@@ -265,11 +266,11 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 - **B3 (v2.5.1, for the user's review):** 2629's number (not written); "118'-4""'s number (read "3084", no such row: built 2690); 2609 on
   "81'-7 1/2"" (no string); three pit members placed by symmetry and 2690's two unlabelled lines; Y-Y's 3" leg up; 3121's back north;
   5343's cover plate centred (no A).  `docs/readings/b3_framing.md` §Assumed.
-- **B1 concrete (v2.8.3, for the user's review):** the (+4) beams bare under a 4 1/2" slab (SCA-9 draws no casing along them); the SE shaft's curb 8" high (its figure is smudged); the corner strips 6" wide
+- **B1 concrete (v2.8.3; B1 reviewed, good; what stays assumed):** the (+4) beams bare under a 4 1/2" slab (SCA-9 draws no casing along them); the SE shaft's curb 8" high (its figure is smudged); the corner strips 6" wide
   and the place of the 4" curb by 1103, both scaled.  `docs/readings/b1_concrete.md`.
-- **B1's pump platform (v2.8.4, for the user's review), assumed:** the isolators' make and shape, the fills under them, the grating's openings over the pump seats, the planks' widths; the frame stands 2" over the
+- **B1's pump platform (v2.8.4; reviewed), assumed:** the isolators' make and shape, the fills under them, the grating's openings over the pump seats, the planks' widths; the frame stands 2" over the
   bare slab of the pump room, whose filler is not built.  `docs/readings/b1_framing.md`.
-- **B1's joints (v2.8.5, for the user's review), assumed:** twelve fills under a shallower beam on a shared seat or splice plate (Book 6 shows shims without a size); 331A's three bolts side by side at 703.
+- **B1's joints (v2.8.5; reviewed), assumed:** twelve fills under a shallower beam on a shared seat or splice plate (Book 6 shows shims without a size); 331A's three bolts side by side at 703.
   `docs/readings/b1_framing.md`.
 - **B3's 445A splices (v2.8.8): where the user's words and SA-5 part.**  The user: the middle beam's connections "should match the beams above them", "slightly wider than the span between the columns".  SA-5's breaks stand 3'-0"
   from the columns **in the 12WF65's own bay** (measured on 7 of the 8; "3'-0" Typ." at 1007), as B2's and B1's do: the middle beam is 6'-0" shorter than the columns' spacing, not longer.  Built as the sheet and the floors above; told to the user.
@@ -316,16 +317,3 @@ Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 �
   looked at, the game packaged again (740 MB; it starts, its sounds as they should be).  Benchmark: stops 220.9 / 240.1 / 241.2 / 238.3 / 237.7 / 240.6 fps before, 222.6 / 239.0 / 241.2 / 242.4 / 239.3 / 240.1 after: no cost
   (`docs/bench/v2.8.8_unreal_rtx5080.txt`; a first "after" with another game on the card was 6 - 12 % down and is not kept: check the card's load before a run).  The user, 2026-12-21: "even if I have something open, you're free to use available
   resources. if I need to pause for something I can": builds and test windows run with their game open; for the benchmark, ask for the pause.
-- **v2.8.7 (2026-12-21): the missing bolts of B2, B3 and B5; the FE 50 pit's access opening (the user).**  `connections.py`'s `girder_of` takes the girder each end stands on, where two of one number share a line, on every
-  level (`FINE['own']` gone; B5's ends carry no `gi`: the one whose span holds the end): **216 bolts for 67 framed ends at 38 places** (B2 84 / 26 ends, B3 72 / 24, B5 60 / 17), no other bolt or plate moved, B1 unchanged; every
-  place drawn and looked at from both sides; `bolt_check.ts`: nothing of B2's and B3's new bolts, four of B5's 0.53" from a leg's edge.  349A, 283J and the rest listed in v2.8.5 were right.  B5 made by its connection step alone on the
-  committed members (no `pdftocairo` here for its Revit sheet; the old rule gave the committed data back exactly first).  The access opening in the west wall of the elevator pit for 703 / 704 / 803: 3'-0" x 4'-0", centred on
-  103'-0" (was 2'-0", ASSUMED, on 103'-3 1/4").  The user asked what the two boxes on the shaft beams of CE6 / PE7 are: type 208's brackets on 3135 and 3138 (5-AB2-2.1, "Bracket Support Detail", "Type 208 Location"): right.
-  `qa/run.py` 15 of 15; Unreal rebuilt, walk 62 of 62, menu 71 of 71, six pictures looked at (the opening from both sides; the joints stand inside the beams' casings: seen with the concrete layer off), the game packaged again (739 MB; it starts, its sounds as they
-  should be).  Benchmark: stops 223.5 / 247.1 / 246.5 / 245.1 / 243.6 / 245.4 fps before, 224.1 / 244.6 / 245.0 / 244.1 / 240.4 / 244.9 after: no cost (`docs/bench/v2.8.7_unreal_rtx5080.txt`).  A window of the user's over the game's locks it to 60 fps: run the
-  benchmark when nobody is at the desktop.
-- **v2.8.6 (2026-12-21): the full QA of B1, and v2.8's close.**  Every check run on the whole level: `end_check.py` (584 scheduled ends: all on their supports; 18 listed, un-numbered members and details whose support it
-  cannot name), `leg_check.py`, `bolt_check.ts`, overlaps 0, floating 0, bare steel by raster (only what is meant to be bare), `zfight_scan.ts`, which now lists only shared faces that can be seen (`VIS=18`): the casings
-  of 3139, 2560, 3147 and 2541 ended in one plane with their steel at the core's corners; they run on under the crossing casing to its far face.  `end_check.py` and `view.py` run on Windows now.  `qa/run.py` 15 of 15;
-  Unreal rebuilt, walk 62 of 62, menu 71 of 71, ten pictures looked at, the game packaged again, its sounds as they should be.  Benchmarks, each in one sitting: the editor's build 223.9 / 246.9 / 246.6 / 246.4 / 238.9 / 244.0 fps before, 223.6 / 247.4 / 248.5 / 245.6 / 241.2 / 244.5 after (`docs/bench/v2.8.6_unreal_rtx5080.txt`); the packaged game, all of B1 against v2.7.15's package:
-  275 – 325 fps before, 274 – 325 after, peak RAM 2842 -> 2761 MB, GPU memory 4223 -> 4250 MB, 739 MB on disk (`docs/bench/v2.8.6_standalone_rtx5080.txt`).

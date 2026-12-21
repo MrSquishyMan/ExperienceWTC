@@ -55,7 +55,7 @@ the structural books, in the six rounds the user set and made the template of ev
 
 ### Handed on (HANDOFF §7)
 
-- **The user's review of B1.**  Then the next floor of PROCESS §1's order.
+- B1 is reviewed (the user, 2026-12-21: "B1 is good, concourse will be in 2.9").  Next, v2.9: the concourse / Floor 1 (El 310).
 - Left from v2.7: Unreal's fixtures, doors and flat materials when their time comes; which lighting faults the user sees; the lowest machine to plan for.
 
 ### Open assumptions

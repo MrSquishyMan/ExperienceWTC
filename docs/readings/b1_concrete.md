@@ -44,7 +44,7 @@ Right as they stand: the lines at x -10 (12WF53 both, a class 1.3" shallower tha
   them; section V-V (SA-6) is the one of B2's pits, the 4 1/2" slab on its angles.
 - Fireproofing on the columns, block walls (RULES 122); the machines' pads (SCA-9 note 7).
 
-## Read or assumed, for the user's review
+## Read or assumed (B1 reviewed by the user, good, 2026-12-21)
 
 1. The (+4) beams bare under a 4 1/2" slab (above).  8-AB4-13.8's T-T / U-U, an 8" slab round them, is cut on neither of Tower A's sheets.
 2. The curb round the SE shaft (between 254 and 257): the figure before "HIGH CONC. CURB" is smudged; 8" as the others.
