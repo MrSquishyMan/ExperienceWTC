@@ -67,7 +67,7 @@ def make(extra):
             if not pc: n.notes.append(f'{m["no"]} {end}: {det} finds no column beside it'); return False
             cid, gap, sd, alo, ahi = pc; p = piece(cid); src = f'{src} (at {cid})'
             alo = max(alo, 0.0); ac = (alo + ahi) / 2 if not sp.get('one') else ahi - (C[cid]['sx'] if fr.ax == 0 else C[cid]['sz']) / 2 / IN
-            t2 = (p.get('T2') or 2.0) / 2 if fr.ax == 0 else (1.5 + (p.get('T1') or 2.0) / 2)
+            t2 = sp['pe'] if 'pe' in sp else (p.get('T2') or 2.0) / 2 if fr.ax == 0 else (1.5 + (p.get('T1') or 2.0) / 2)
             s0, s1 = sorted([sd * gap, -sd * (bf / 2 + 0.75)])
             fr.box(alo, ahi, s0, s1, B - sp['tq'] * IN, B, src, tag + ':seatPL')
             w0, w1 = (s0, s1) if not sp.get('Pw') else sorted([sd * gap, sd * (gap - sp['Pw'])])
@@ -249,33 +249,36 @@ def make(extra):
             fr.box(-recess(e['id'], 3.5 if C[e['id']]['x'] < fr.lat else -3.5), 10.5, -3.5, 3.5, T, T + .75 * IN, src, tag + ':topPL'); bolts((2.5, 5.5, 8.5), (-g / 2, g / 2), True, .75, .875, src)
             return True
         # ---------------------------------------------------------------- the box beams
-        if det in ('247E', '247F', '206A', '265A', '372A') and kind == 'col':
+        if det in ('247C', '247E', '247F', '206A', '206B', '265A', '372A', '372B') and kind == 'col':
             cid = e['id']; c = C[cid]; p = piece(cid); h = bf / 2; off = (fr.lat - c['x']) / IN; em = (T + B) / 2
             if det[:3] == '247':
-                t, A, Bx, L = (.75, 12, 11, 8) if det == '247E' else (.625, 16, 6, 6)
-                src = S(f'6-AB1-53 / 53.1 detail {det}: PL {"3/4" if det == "247E" else "5/8"} x {A}" deep each side of the beam, {Bx}" out from the column, C.P. to it; angle S 5 x 3 x 5/16 x 0\'-{L}" under it; 2 - 3/4" erection bolts')
-                for q in (-1, 1): s0, s1 = sorted([q * h, q * (h + t)]); fr.box(-recess(cid, q * (h + t)), Bx, s0, s1, em - A / 2 * IN, em + A / 2 * IN, src, tag + ':sidePL')
+                t, A, Bx, L = {'247C': (.75, 18, 11, 8), '247E': (.75, 12, 11, 8), '247F': (.625, 16, 6, 6)}[det]
+                src = S(f'6-AB1-53 / 53.1 detail {det}: PL {"5/8" if det == "247F" else "3/4"} x {A}" deep each side of the beam, {Bx}" out from the column, C.P. to it; angle S 5 x 3 x 5/16 x 0\'-{L}" under it; 2 - 3/4" erection bolts')
+                # (v2.8.2: 247C's 1'-6" from 1" over the box's bottom to 3" over its top; 247F's 1'-4" on 3105's 12" box from the seat to 1/8" under the floor, ASSUMED)
+                e0_, e1_ = (B + 1 * IN, B + 19 * IN) if det == '247C' else (B, min(B + A * IN, T + 3.875 * IN)) if A > d + .1 else (em - A / 2 * IN, em + A / 2 * IN)
+                for q in (-1, 1): s0, s1 = sorted([q * h, q * (h + t)]); fr.box(-recess(cid, q * (h + t)), Bx, s0, s1, e0_, e1_, src, tag + ':sidePL')
                 Ls, up = (3, 5, 5 / 16), t
             elif det == '265A':
                 t, A, Bx, L = 3 / 8, 12, 6, 0; up = t
                 src = S('6-AB1-70 detail 265A (the box beam): 2 PL 6 x 3/8 x 1\'-0" on its sides, C.P. / 3/8 to the column; PL 5/16 seat under it and the beam beside it, on PL 5/16 stiffeners 0\'-10" deep')
                 for q in (-1, 1): s0, s1 = sorted([q * h, q * (h + t)]); fr.box(-recess(cid, q * (h + t)), Bx, s0, s1, em - 6 * IN, em + 6 * IN, src, tag + ':sidePL')
                 return True          # (the seat is built with the beam beside it)
-            elif det == '206A':
+            elif det[:3] == '206':
                 # P on the side outside the column, over a fill on its side plate; Q on the other, between the side plates; A 8" out on the beam
-                o = 1 if off > 0 else -1; out = o * h; fill = abs(o * p['B'] / 2 - (off + out)); src = S(f'6-AB1-11 / 11.1 detail 206A: PL P 14 x 3/4 x 1\'-7" along the beam\'s outer side and the column\'s (a fill {fill:.2g}" on it), PL Q 14 x 3/4 inside, C.P. to the column; 8" out on the beam; L7 x 4 x 1/2 under it; 2 - 3/4" erection bolts')
-                s0, s1 = sorted([out, out + o * .75]); fr.box(-11, 8, s0, s1, em - 7 * IN, em + 7 * IN, src, tag + ':sidePL')
-                if fill > .05: s0, s1 = sorted([out, out - o * fill]); fr.box(-12, -recess(cid, 99), s0, s1, em - 8 * IN, em + 8 * IN, src, tag + ':fill')
-                s0, s1 = sorted([-out, -out - o * .75]); fr.box(-recess(cid, -out - o * .75), 8, s0, s1, em - 7 * IN, em + 7 * IN, src, tag + ':sidePL')
-                Ls, L, up = (4, 7, .5), bf + 2.5, .75
+                tq, on, back = (.75, 8, 11) if det == '206A' else (1., 10, 14)          # (206B, v2.8.2: P 14 x 1 x 2'-0", Q 14 x 1, A 0'-10")
+                o = 1 if off > 0 else -1; out = o * h; fill = abs(o * p['B'] / 2 - (off + out)); src = S(f'6-AB1-11 / 11.1 detail {det}: PL P 14 x {"3/4 x 1" if det == "206A" else "1 x 2"}\'-{"7" if det == "206A" else "0"}" along the beam\'s outer side and the column\'s (a fill {fill:.2g}" on it), PL Q 14 x {"3/4" if det == "206A" else "1"} inside, C.P. to the column; {on}" out on the beam; L7 x 4 x 1/2 under it; 2 - 3/4" erection bolts')
+                s0, s1 = sorted([out, out + o * tq]); fr.box(-back, on, s0, s1, em - 7 * IN, em + 7 * IN, src, tag + ':sidePL')
+                if fill > .05: s0, s1 = sorted([out, out - o * fill]); fr.box(-back - 1, -recess(cid, 99), s0, s1, em - 8 * IN, em + 8 * IN, src, tag + ':fill')
+                s0, s1 = sorted([-out, -out - o * tq]); fr.box(-recess(cid, -out - o * tq), on, s0, s1, em - 7 * IN, em + 7 * IN, src, tag + ':sidePL')
+                Ls, L, up = (4, 7, .5), bf + 2.5, tq
             else:
-                o = 1 if off > 0 else -1; out = o * h; t_ = abs(o * p['B'] / 2 - (off + out))
-                src = S(f'6-AB1-179 / 179.1 detail 372A: PL P 6 x 1/2 on the beam\'s outer side (flush with the column\'s), PL Q 6 x 1 1/4 over it and the column\'s side (3" on each), PL R 7 1/2 x 1/2 inside, C.P. to the column; angle S 4 x 4 x 5/16 across the column under it; 2 - 3/4" erection bolts')
-                s0, s1 = sorted([out, out + o * .5]); fr.box(max(0, -recess(cid, 99)), 6, s0, s1, em - 7 * IN, em + 7 * IN, src, tag + ':P')
+                o = 1 if off > 0 else -1; out = o * h; t_ = abs(o * p['B'] / 2 - (off + out)); hp = d / 2 - 1          # (the plates 1" short of the box top and bottom: 14" on a 16" box, 10" on 3110's 12")
+                src = S(f'6-AB1-179 / 179.1 detail {det}: PL P 6 x 1/2 on the beam\'s outer side (flush with the column\'s), PL Q 6 x 1 1/4 over it and the column\'s side (3" on each), PL R 7 1/2 x 1/2 inside, C.P. to the column; angle S 4 x 4 x 5/16 across the column under it; 2 - 3/4" erection bolts')
+                s0, s1 = sorted([out, out + o * .5]); fr.box(max(0, -recess(cid, 99)), 6, s0, s1, em - hp * IN, em + hp * IN, src, tag + ':P')
                 side_ = o * p['B'] / 2 - off; q0 = o * max(abs(out) + .5, abs(side_)); lp = -recess(cid, 99)
-                s0, s1 = sorted([q0, q0 + o * 1.25]); fr.box(lp - 3, lp + 3, s0, s1, em - 7 * IN, em + 7 * IN, src, tag + ':Q')
-                if abs(q0) - abs(side_) > .05: s0, s1 = sorted([side_, q0]); fr.box(lp - 3.5, lp, s0, s1, em - 7 * IN, em + 7 * IN, src + f'; a fill {abs(q0) - abs(side_):.2g}" under Q on the column', tag + ':fill')
-                rc = recess(cid, -out - o * .5); s0, s1 = sorted([-out, -out - o * .5]); fr.box(-rc, 7.5 - rc, s0, s1, em - 7 * IN, em + 7 * IN, src, tag + ':R')
+                s0, s1 = sorted([q0, q0 + o * 1.25]); fr.box(lp - 3, lp + 3, s0, s1, em - hp * IN, em + hp * IN, src, tag + ':Q')
+                if abs(q0) - abs(side_) > .05: s0, s1 = sorted([side_, q0]); fr.box(lp - 3.5, lp, s0, s1, em - hp * IN, em + hp * IN, src + f'; a fill {abs(q0) - abs(side_):.2g}" under Q on the column', tag + ':fill')
+                rc = recess(cid, -out - o * .5); s0, s1 = sorted([-out, -out - o * .5]); fr.box(-rc, 7.5 - rc, s0, s1, em - hp * IN, em + hp * IN, src, tag + ':R')
                 fr.box(lp, lp + 4, -p['B'] / 2 - off, p['B'] / 2 - off, B - 5 / 16 * IN, B, src, tag + ':S'); fr.box(lp, lp + 5 / 16, -p['B'] / 2 - off, p['B'] / 2 - off, B - 4 * IN, B - 5 / 16 * IN, src, tag + ':S')
                 for el in (T - 4 * IN, B + 4 * IN): fr.bolt(4.5, 0, el, 's', -h - .5, h + .5, .75, src)
                 return True
@@ -333,6 +336,7 @@ def make(extra):
             for o, oe in fr_in:
                 od, obf, otf, otw = dims(o); q = 1 if o['b' if oe == 'a' else 'a'][1 - fr.ax] > fr.lat else -1; og = gage(obf); oB, oT = o['top'] - od * IN, o['top']
                 nrow, db, s00 = (2, .875, bf / 2 + 2.75) if det == '287F' else (4, 1., bf / 2 + 2.5)
+                if db == 1. and og < 2.6: og = 2.6          # (v2.8.2: 1" bolts on 3109's 4" flange, clear of the web's fillet)
                 for k in range(nrow):
                     for v in (-og / 2, og / 2):
                         fr.bolt(al + v, q * (s00 + 3 * k), None, 'e', low - sp['tq'] * IN, oB + otf * IN, db, src)

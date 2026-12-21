@@ -128,7 +128,7 @@ for x, txt, cn, cs, nos, tag in ((E(170, 9.5), '170\'-9 1/2"', '501', '1001', (3
 # column's centre line, the box between them (254B / C)
 ZN, ZS = S(141, 8.25), S(65, 5.75)
 for row, z, txt, nos, det in (('50', ZN, '141\'-8 1/4"', (3129, 3130, 3131, 3132, 3168, 3169), '254C'), ('100', ZS, '65\'-5 3/4"', (3170, 3171, 3172, 3146, 3173, 3174), '254B')):
-    c = lambda k: row + str(k); n9 = lambda k: ('b', c(k), 9 * IN)
+    c = lambda k: row + str(k); n9 = lambda k: ('b', c(k), 6 * IN, 3 * IN)          # 254's section a-a: the web cut back 9" off the centre line, the flanges run on to 6" (5" inside a 22" column's edge)
     for no, a, b in zip(nos, (('xo', c(1)), n9(2), n9(3), ('xo', c(5)), n9(6), n9(7)), (n9(2), n9(3), ('xo', c(4)), n9(6), n9(7), ('xo', c(8)))):
         m(no, a, b, z, f'"{txt}", beside the columns\' ends; 9" clear of the centre lines where a box comes to the column ({det})', tag=f'I{row}', axis=0)
 XW, XE = E(106, 9.5), E(100, 4.5)
@@ -273,19 +273,33 @@ zN, zS = S(145, 6) - 3.95 * IN, S(142, 10) + 3.95 * IN
 for k in range(1, 4):
     x = x0 + (x1 - x0) * k / 4; src = '20-AB-3 Det. B / sec. d-d: L 3 x 2 x 5/16 across under the two channels, welded, its 3" leg down; the three the plan draws, evenly spaced (at most 5\'-0")'
     part((x - 1 * IN, eb - 5 / 16 * IN, zN), (x + 1 * IN, eb, zS), 'plate:20AB3', src); part((x - 1 * IN, eb - 3 * IN, zN), (x - 11 / 16 * IN, eb - 5 / 16 * IN, zS), 'plate:20AB3', src)
-# v2.8.1: the four ends that alone hold 3136 and the 4862 between them (370D's brackets on 504 / 505, 350C's at 604 / 605); every other end next round
-import connections, conn_b2
-from place import CORE_P, piece, is_box, col_face, col_span
-KIN = {'16B31': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '8B13': 9 / 16, '8B15': 5 / 8, '8WF17': 11 / 16, '10WF21': 0.69, '10WF25': 0.81, '12WF27': 0.88, '12WF36': 1.0, '16WF40': 1.0, '16WF45': 1.06}
+# 472L as 19-A-910 (a revision after fabrication) cut it: the beam's upper part off 9" from the girder's web line (scaled), a piece of 8WF31 in its place;
+# 19-A-901: 2559's left end, its flanges cut to 3/4" off the web for 1'-6" on the side the sheet draws below (the south, ASSUMED)
+for o in out_m:
+    for e_, k_ in (('a', 'left'), ('b', 'right')):
+        if (o['sched'] or {}).get(k_) == '472L': o['ends'][e_]['tf'] = round((9 - sh(next(q for q in out_m if q['no'] == o['ends'][e_]['id'])['shape'])['tw'] / IN / 2) * IN, 4)
+    if o['no'] == 2559: o['ends']['a']['cut'] = dict(len=1.5, side=1, ax=1, keep=.75 * IN, at='19-A-901')
+# v2.8.2: every end's plates, angles and bolts as Book 6 details it (connections.py, with conn_b2's and conn_b1's own details)
+import connections, conn_b1
+from place import CORE_P, COLS, box, piece, is_box, col_face, col_span
+KIN = {'16B31': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '8B13': 9 / 16, '8B15': 5 / 8, '8WF17': 11 / 16, '10WF21': 0.69, '10WF25': 0.81, '12WF27': 0.88, '12WF36': 1.0, '16WF40': 1.0, '16WF45': 1.06,
+       '24I79.9': 1.625, '18I54.7': 1.375}
 def axis_(q): return 0 if abs(q['b'][0] - q['a'][0]) > abs(q['b'][1] - q['a'][1]) else 1
-FIRST = {3136}
-cm = [dict(o, sched=o['sched'] if o['no'] in FIRST else None) for o in out_m]
-conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span, hook=conn_b2.make(dict(piece=lambda cid: piece(CORE_P[cid], 293.5) if is_box(cid, 293.5) else {}))))
+DET20 = {'18CH42.7': dict(left='20A', right='20B'), '18I54.7': dict(left='20B', right='20B')}      # 20-AB-3: "20-AB-16 Dtl. A (35K)" at 503, "Dtl. B (35K)" at the other ends
+cm = [dict(o, sched=o['sched'] or (DET20.get(o['shape']) if o['no'] is None else None)) for o in out_m]
+conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span, lap=True, hook=conn_b1.make(dict(piece=lambda cid: piece(CORE_P[cid], 293.5) if is_box(cid, 293.5) else {}))))
 notes += conns['notes']
+# 20-AB-3 Det. C: 3131's end at 504 reinforced: L 6 x 4 x 3/8 x 1'-0" between the flanges at the column's edge, its 4" leg on the web, its 6" leg on to the column's side
+o = next(q for q in out_m if q['no'] == 3131); S_ = sh('16B31'); c = CB['504']; x = c['x'] - c['sx'] / 2; zw = o['b'][1] - S_['tw'] / 2; em = o['top'] - S_['d'] / 2; t_ = .375 * IN
+src = '3131 at 504: 20-AB-3 Det. C / sec. e-e "Reinforce support": L 6 x 4 x 3/8 x 1\'-0" welded 1/4 to the web and 5/16 to the column\'s side'
+part((x - t_, em - .5, zw - .5), (x, em + .5, zw), 'conn:detC', src); part((x - 4 * IN, em - .5, zw - t_), (x - t_, em + .5, zw), 'conn:detC', src)
+# SA-7 "For Sect. V see SA-6": the shelf angles on the (+4) beams
+vv = conn_b1.shelf_angles([o for o in out_m if o['shape'].startswith('18WF')], out_m, conns['parts'] + parts, conns['bolts'], sh, axis_, [box(c) for c in COLS])
+parts += vv; notes.append(f'section V-V (SA-6): {len(vv) // 2} lengths of L 3 x 2 x 5/16 on the (+4) beams; 20-AB-3 Det. C at 504')
 nos = sorted({d['no'] for d in members if d['no']})
-notes.append(f'B1 (SA-7 rev 5): {len(members)} members, {len(nos)} numbers; the connections in v2.8.2')
+notes.append(f'B1 (SA-7 rev 5): {len(members)} members, {len(nos)} numbers')
 out = dict(level='B1', name='Service Level framing (El 294), SA-7 rev 5', ref=REF, typ=TYP, shapes={k: dict(zip(('d', 'bf', 'tf', 'tw'), v)) for k, v in SH.items()},
            source='tools/plans/b1_framing.py (SA-7 rev 5; Book 5 5-AB1; Book 20 20-AB-3)', members=out_m, posts=[], angles=[], conn_parts=conns['parts'] + parts, bolts=conns['bolts'], notes=notes)
 if __name__ == '__main__':
-    json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b1_framing.json'), 'w'), indent=1)
+    json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b1_framing.json'), 'w', newline='\n'), indent=1)
     print(len(out_m), 'members;', len(nos), 'numbers'); [print(' ', n) for n in notes]

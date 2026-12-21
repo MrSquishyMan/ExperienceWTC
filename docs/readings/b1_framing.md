@@ -1,4 +1,4 @@
-# B1 framing (Service Level, El 294) — readings (v2.8.1)
+# B1 framing (Service Level, El 294) — readings (v2.8.1, connections v2.8.2)
 
 Generator `tools/plans/b1_framing.py` → `data/tower_a/b1_framing.json` (built by `src/building/framing.ts`, `buildFraming(w, 'B1')`).  Book 5 rows: `tools/plans/b1_book5.py`.
 The engine that turns a line and its two ends into a placed member is now its own file, **`tools/plans/place.py`** (it was copied from level to level): the levels above use it.
@@ -9,9 +9,10 @@ Sources, page maps and the open readings: `docs/readings/b1_sources.md`.
 - **SA-7 rev 5**: numbers, sizes, strings; x = 103.583 − E-string, z = 103.583 − S-string.  Typical top of steel **El 293'-8"**; "(+4)" El 294'-4"; "(-5)", "(-6)", "(-7)".
 - Shapes from Book 5 (RULES 110).  Book 5's left end is the west one, or the south one.  Every end was compared with its row: a "K" connection lands on a beam, 101 / 102 / 759 - 761 on a
   column, a splice on a splice: no mismatch in 321 members.
-- Ends new on B1: **254B / C** (the two beams beside a column stop 9" each side of its centre line, the box beam between them); **359A** (2561, 2575: cut to stand on the 24I79.9's top
+- Ends new on B1: **254B / C** (the two beams beside a column: webs cut back 9" each side of its centre line, flanges run on to 6", the box beam between them); **359A** (2561, 2575: cut to stand on the 24I79.9's top
   flange); **294A / 331A** (the 700 line stops beside the box beams); the flanges **cut back 1/4" clear** of 702, 703, 706 and 707 where the 700 line runs past them (6-AB1-27.3: "cut top &
-  bottom flange where required to clear column"); 472G / L (the (+4) beams coped under their girder's top flange).
+  bottom flange where required to clear column"); 472G / L (the (+4) beams coped under their girder's top flange; the L ends' upper part 9" off the girder's web line,
+  a piece of 8WF31 in its place, 19-A-910); 2559's left end: its flanges cut to 3/4" off the web for 1'-6" (19-A-901).
 
 ## Members (321; 195 numbers)
 
@@ -54,5 +55,34 @@ The sheet was registered on 120 columns (quadratic, rms 0.12 ft) and every membe
 
 - 4901 and 4904 on 904's and 906's centre lines (no string), as drawn.  3138 on "128'-3"", 903's line (1003's own is "128'-4"").
 - Type 470's two angles: the 6" leg level on the slots' top edge.  20-AB-3's three bracing angles evenly spaced (the sheet: at most 5'-0", clear of the piping).
-- 5634's south end is scheduled 54.1K, more than an 8B13's web takes: its hardware is settled with the connections (v2.8.2).
-- **3136 ×2** and the 4862 between them touch nothing but their connections: their four (370D at 504 / 505, 350C at 604 / 605) are built with the steel.
+
+# B1's connections (v2.8.2)
+
+Every one of the 642 ends has its Book 6 detail: `tools/plans/connections.py`, `conn_b2.py` and, for the ones new on B1, **`tools/plans/conn_b1.py`** (its docstring lists them with their
+sheets; pages in `b1_sources.md`).  About 2,600 plates and angle legs, 4,635 bolts.  The welds are named in each part's note (no weld bead is modelled inside the floors, as on B5 - B2).
+
+## How the new ones were read
+
+- **254B / C** (6-AB1-59 / 59.1): PL Q 1/2 across both 16B31s top and bottom, the box beam between them on the same plates, PL S in the column's recess, PL R beside the box, PL P under
+  the column's side plates.  Section a-a: only the webs are cut back 9"; the flanges reach 6".
+- **The 700 line at 702, 703, 706 and 707** (294A, 331A, 337A): one seat across the column's end under the box or the 12WF31 and the 12WF120 beside it, a fill under the shallower one,
+  stiffeners under the column's side plates.  At 703 the column's face is 1 3/4" off 3102's line: its three bolts on that side stand beside the others (ASSUMED).
+- **359A**: 3139 and 2560 on their seats at the column's side; 2561 / 2575 (18WF) cut to stand on their top flange.
+- **205A / B, 220G, 307D, 310C**: B2's "beam passing the column" with their own sizes.  **370G**: 370F with a plate on top.
+- **409A** (the 24I79.9's splices): 24 bolts, as 19-A-901 draws them.  **472G / L**: 2L 8 x 8 x 1/2, 1" bolts; L with a 1/2" plate on the cut's edge and the 8WF31 piece (19-A-910).
+- **The wall's ends** 759, 760A / B, 761A / B, 771B: plates and angles welded to the column or the spandrel; 5557 skewed: its plate lies along its web.
+- **20-AB-16 Det. A / B** (35K): the pipe shaft's three members; **20-AB-3 Det. C** "Reinforce support": L 6 x 4 x 3/8 x 1'-0" on 3131's web at 504's side.
+- **SA-6 V-V** (SA-7 sends there): L 3 x 2 x 5/16 each side of the (+4) beams' webs, 8" under their top, held clear of the connections (32 lengths).
+
+## Bolts shared by two connections
+
+- Where a 472G and a 450 come to one 24I79.9's web from its two sides closer than their bolts' heads allow, the two bolts are one 1" bolt through both legs (RULES 114); the same for
+  3141's 26.5K beside the box beam 91.  17 bolts slid 1/4" to 2" along their own plate, clear of what stands beside them; none left out.
+
+## Assumed in the connections
+
+- 220G's top angle 6" long; 370G's 5 1/2"; Det. A / B's angle sizes ("standard AISC connections"); the lengths not dimensioned are scaled and say so in the part's note.
+- 5634's south end is scheduled 54.1K, more than an 8B13's web takes: built with two of its three rows of 7/8" (the angles 0'-5 1/2" long).
+- 3120 at 703: its line runs 2" inside the column's corner: seat and top plate moved in along the face to stay on it.  464 (3135) as 450.  247F on 3105's 12" box: the plate from the seat to 1/8"
+  under the floor.
+- Not built: V-V's 3/4" holes for the slab's bars.

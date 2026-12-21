@@ -4,7 +4,7 @@
 reference floor line except as noted (top of steel El 293'-8"); note 2: Drawing Book 5.  "For Sect. V see SA-6" (the L 3 x 2 x 5/16 on the (+4) beams).
 "(+4)" = 4" ABOVE the finished floor = El 294'-4" (RULES 129); "(-5)", "(-6)", "(-7)" inches below the floor line; "(-1'-6)" the pump platform's 8WF31s.
 **SCA-9 rev 3** (core), **SCA-10 rev 3** (floor): the concrete (v2.8.3).  **A-A-16 rev 24, A-A-17 rev 20, A-A-18 rev 11**: the architectural plans; **A-A-14** (the iron stair up from
-B2's pump room); A-A-15 a cross-check only.
+B2's pump room: removed, not built, its well not left open: the user, v2.8.2); A-A-15 a cross-check only.
 
 ## Page maps (each checked on the sheet number in the page's corner)
 

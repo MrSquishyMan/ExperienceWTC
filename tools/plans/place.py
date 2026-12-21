@@ -194,6 +194,7 @@ def place(M, SH, B5):
                 gap = e[2] if len(e) > 2 else 0
                 p[ax] = round(p[ax] - sgn * gap, 4); E_[end] = dict(to='beside', id=e[1])
                 if gap: E_[end]['held'] = f'{gap * 12:.0f}" short of the column\'s centre line'
+                if len(e) > 3: E_[end].update(web=e[3], held=f'its flanges {gap * 12:.0f}", its web {(gap + e[3]) * 12:.0f}" short of the column\'s centre line')
             elif e[0] == 'xo':
                 r = box(CB[e[1]]); p[ax] = round(r[ax] if sgn < 0 else r[2 + ax], 4); E_[end] = dict(to='beside', id=e[1], at='outer face')
             elif e[0] == 'g':

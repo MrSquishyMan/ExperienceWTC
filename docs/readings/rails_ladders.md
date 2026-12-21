@@ -20,7 +20,7 @@ A-A-8 - A-A-14 measure 11.7 px/ft on the 4872 px scan: measure near the spot, of
 - **The 16 / 17 shaft's stair:** 70 deg, the note's figure (the user, v2.6.8, taking back his 60 of v2.6.7); 12 risers of 10", treads 5 1/4" (ASSUMED).
 - **ASSUMED:** the makes (rail: 1 1/2" std pipe; ladders: `src/building/ladder.ts`); the goosenecks' height, 3'-6"; the ladders' brackets between the floor and the roof beam wait for the block wall they fix to.
 - **Headroom at the north ladder:** B4's 4007 runs over the roof's edge, 5'-9" over it: the body ducks (`player.ts`).
-- **Not built, seen on the sheets:** the 8" curbs under the plenum doors (with the block walls); A-A-14's "2'-6" wide 60 deg iron stair" from B2's pump room up through a "well opening above", by 1109: **with B1**.
+- **Not built, seen on the sheets:** the 8" curbs under the plenum doors (with the block walls); A-A-14's "2'-6" wide 60 deg iron stair" from B2's pump room up through a "well opening above", by 1109: **removed, never built** (the user, v2.8.2), the well left out of B1's slab too.
 - B5's 68 connection angles level with the slab's top: 1/8" under it since v2.6.9.
 
 ## A-AB-238 rev 9, the condensate pits' trenches (v2.6.9)

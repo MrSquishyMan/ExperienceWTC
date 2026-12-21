@@ -16,7 +16,7 @@ import b2 from '../../data/tower_a/b2_framing.json';
 import b1 from '../../data/tower_a/b1_framing.json';
 
 const MAT = 'steel_primer';
-interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number; cut?: { len: number; side: number; ax: number; keep: number } }
+interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number; web?: number; cut?: { len: number; side: number; ax: number; keep: number } }
 interface Member { no: number | null; shape: string; a: [number, number]; b: [number, number]; top: number; src: string;
   sched: { shape: string; type: number; fy: number; left: string; right: string; remark: string } | null; ends: Record<string, End>;
   /** Book 5 type 700 (5-AB2-24): PL 1 on the top flange, w / t (ft), its top (El), held back from each end where it butts a girder's plate */
@@ -31,7 +31,9 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
   channel?: { shape: string; top: number; d: number; bf: number; tf: number; tw: number; gap: number; src: string };
   channel_runs?: { wall: number | string; a: [number, number]; b: [number, number] }[];
   channel_angles?: { col: string; wall: number; x: number; z: number; width: number; kind: string; by?: string }[]; notes: string[];
-  conn_parts?: { lo: [number, number, number]; hi: [number, number, number]; g: string; src: string; tag: string; poly?: [number, number][] }[];
+  conn_parts?: { lo: [number, number, number]; hi: [number, number, number]; g: string; src: string; tag: string; poly?: [number, number][];
+    /** v2.8.2: a plate standing up, `poly` its outline as [world x or z, El], thick across the world axis `up` (0 x, 2 z) between lo and hi */
+    up?: 0 | 2 }[];
   studs?: Stud[];
   bolts?: Bolt[];
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[];
@@ -100,7 +102,7 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' =
     const y = yOf(m.top);
     const a: V3 = [m.a[0], y, m.a[1]], b: V3 = [m.b[0], y, m.b[1]];
     const Bz = frameAlong([b[0] - a[0], 0, b[2] - a[2]])[2];
-    const endOf = (e?: End): BeamEnd => e ? { tf: e.tf ?? 0, bf: e.bf ?? 0, copeTop: e.cope_top, copeBot: e.cope_bot,
+    const endOf = (e?: End): BeamEnd => e ? { tf: e.tf ?? 0, bf: e.bf ?? 0, web: e.web, copeTop: e.cope_top, copeBot: e.cope_bot,
       cut: e.cut ? { len: e.cut.len, keep: e.cut.keep, side: Math.sign((e.cut.ax === 0 ? Bz[0] : Bz[2]) * e.cut.side) } : undefined } : {};
     // an end on a perimeter column where a brace / strut plate crosses the face: pulled back off the plate (1/16" steps, at most 3")
     for (const [p, q] of [[a, b], [b, a]] as [V3, V3][]) {
@@ -222,7 +224,9 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' =
       for (const p of G.parts) {
         const mv = d[0] || d[2] ? `; moved ${(Math.hypot(d[0], d[2]) * 12).toFixed(2)}" off the brace's plate with the beam` : '';
         // a flat plate of its own outline (a tapered plate: 719 b-b), laid level between lo[1] and hi[1]
-        if (p.poly) polyPlate(w, [d[0], (yOf(p.lo[1]) + yOf(p.hi[1])) / 2, d[2]], [1, 0, 0], [0, 0, 1], p.poly, p.hi[1] - p.lo[1], { mat: MAT, src: p.src + mv, tag: `str:${lv}:${p.tag}`, texel: 1 / 16 });
+        if (p.poly && p.up !== undefined) polyPlate(w, [p.up === 0 ? (p.lo[0] + p.hi[0]) / 2 + d[0] : d[0], 0, p.up === 2 ? (p.lo[2] + p.hi[2]) / 2 + d[2] : d[2]], p.up === 0 ? [0, 0, 1] : [1, 0, 0], [0, 1, 0],
+          p.poly.map(([u, e]) => [u, yOf(e)] as [number, number]), p.hi[p.up] - p.lo[p.up], { mat: MAT, src: p.src + mv, tag: `str:${lv}:${p.tag}`, texel: 1 / 16 });
+        else if (p.poly) polyPlate(w, [d[0], (yOf(p.lo[1]) + yOf(p.hi[1])) / 2, d[2]], [1, 0, 0], [0, 0, 1], p.poly, p.hi[1] - p.lo[1], { mat: MAT, src: p.src + mv, tag: `str:${lv}:${p.tag}`, texel: 1 / 16 });
         else box(w, p.lo[0] + d[0], p.lo[1], p.lo[2] + d[2], p.hi[0] + d[0], p.hi[1], p.hi[2] + d[2], MAT, p.src + mv, `str:${lv}:${p.tag}`);
         nParts++;
       }

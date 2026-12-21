@@ -133,16 +133,18 @@ STIFF = {    # stiffened seats: stiffener P (out Pa, t tp), seat Q (across Qw (N
     '283L': dict(Pa=6.5, tp=9 / 16, Qw=None, Qa=7.5, tq=9 / 16, A=12, top=(4, 3.5, 5 / 16, 5.5), nb=4, src='6-AB1-90.1 / 90.7 detail 283L: PL P 6 1/2 x 9/16, PL Q 9/16, A 1\'-0", K 4 - 3/4" @ 3" in the bottom flange, top L4 x 3 1/2 x 5/16 x 0\'-5 1/2", 2 - 3/4"'),
     '528A': dict(Pa=6, tp=0.5, Qw=6, Qa=8, tq=0.5, A=9.5, top=(4, 3.5, 5 / 16, 6), nb=2, src='6-AB2-173 detail 528A: seat PL 6 x 1/2 x 0\'-8" on PL 6 x 1/2 x 0\'-9", top L4 x 3 1/2 x 5/16 x 0\'-6", 2 - 3/4" A325'),
     '238A': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, B=6.5, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238A: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
+    # v2.8.2 (B1): 238C, no dimension B (Q the flange wide); Q's length out as the tee's stem (ASSUMED)
+    '238C': dict(tee=(12.32, 1.106, 6.56, .71), Qw=None, Qa=7.5, tq=1., A=16, B=6.66, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238C: ST6WF60 under PL Q 1, A 1\'-4", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
     '238B': dict(tee=(10.03, 0.615, 5.0, 0.37), Qw=None, Qa=6.5, tq=3 / 8, A=10, B=6.5, top=(5, 3, 5 / 16, 5.5), nb=4, src='6-AB1-45 / 45.1 detail 238B: ST5WF27 under PL Q 3/8, A 0\'-10", B 0\'-6 1/2", top L5 x 3 x 5/16 (length ASSUMED 5 1/2"), 4 + 2 - 3/4"'),
 }
-KIPS = ('17.4K', '26.5K', '27.0K', '18.0K', '30K', '17.7K', '29.7K', '31.9K', '47.1K', '54.1K', '60.0K', '70.0K', '28.4K', '28.9K')
+KIPS = ('17.4K', '26.5K', '27.0K', '18.0K', '30K', '17.7K', '29.7K', '31.9K', '47.1K', '54.1K', '60.0K', '70.0K', '70.7K', '28.4K', '28.9K')
 # v2.5.4 (B3): the kip reactions as the 1966 Manual's Table I (framed beam connections, bolted) gives them: rows of bolts, bolt
 # diameter, angle thickness.  26.5K = 2 rows 3/4" A325 friction (13.25 k a bolt in double shear), 47.1K = 2 rows 1", 54.1K = 3 rows
 # 7/8"; 17.4K / 17.7K the 2-row 3/4" connection held by the web's bearing (72.8 k/in x 0.24"); 29.7K / 31.9K 3 rows 3/4" (bearing on the
 # web); 60.0K / 70.0K 3 rows 1" (70.7 k); the angle 5/16 for 3/4" bolts, 3/8 for 7/8", 7/16 for 1" (Table I-A's t, ASSUMED)
 KIPN = {'17.4K': (2, 0.75, 5 / 16), '26.5K': (2, 0.75, 5 / 16), '27.0K': (2, 0.75, 5 / 16), '18.0K': (2, 0.75, 5 / 16), '30K': (2, 0.75, 5 / 16),
         '17.7K': (2, 0.75, 5 / 16), '29.7K': (3, 0.75, 5 / 16), '31.9K': (3, 0.75, 5 / 16), '47.1K': (2, 1.0, 7 / 16), '54.1K': (3, 0.875, 3 / 8),
-        '60.0K': (3, 1.0, 7 / 16), '70.0K': (3, 1.0, 7 / 16), '28.4K': (2, 0.875, 3 / 8), '28.9K': (2, 0.875, 3 / 8)}
+        '60.0K': (3, 1.0, 7 / 16), '70.0K': (3, 1.0, 7 / 16), '70.7K': (3, 1.0, 7 / 16), '28.4K': (2, 0.875, 3 / 8), '28.9K': (2, 0.875, 3 / 8)}
 def kip_name(det):
     n, db, t = KIPN[det]; ds = {0.75: '3/4', 0.875: '7/8', 1.0: '1'}[db]; ts = {5 / 16: '5/16', 3 / 8: '3/8', 7 / 16: '7/16'}[t]
     return f'the standard framed connection for {det} (the 1966 Manual\'s Table I: {n} rows of {ds}" A325 @ 3", 2L4 x 3 1/2 x {ts}; Book 20 note 5)'
@@ -152,8 +154,8 @@ def kip_name(det):
 # v2.5.6: 6-AB2-123 / 123.1 (WTCI-22 p132 / 133) 472A – G: 2L8 x 8 x 1/2 x 0'-6" on the web, bolts K all rows (A – E 7/8", G 1"), two lines on
 # each 8" leg; 472F (the type 445 end of 2691, 5-AB2-33): 2L4 x 3 1/2 x 3/8 x 0'-5 1/2", 2 - 7/8" each leg; the 1/2" PL on top and 472F's
 # 2 - 7/8" through the top not built (their place not dimensioned)
-BIG472 = {k: (2, 0.5, 8, 8, 1.0 if k == '472G' else 0.875, 6, 2, f'6-AB2-123 detail {k}: 2L8 x 8 x 1/2 x 0\'-6", bolts K {"1" if k == "472G" else "7/8"}" all rows (2 lines on each leg)')
-          for k in ('472A', '472B', '472C', '472D', '472E', '472G')}
+BIG472 = {k: (2, 0.5, 8, 8, 1.0 if k in ('472G', '472L') else 0.875, 6, 2, f'6-AB2-123{".1" if k == "472L" else ""} detail {k}: 2L8 x 8 x 1/2 x 0\'-6", bolts K {"1" if k in ("472G", "472L") else "7/8"}" all rows (2 lines on each leg)')
+          for k in ('472A', '472B', '472C', '472D', '472E', '472G', '472L')}
 BIG472['472F'] = (2, 3 / 8, 4, 3.5, 0.875, 5.5, 1, '6-AB2-123 detail 472F: 2L4 x 3 1/2 x 3/8 x 0\'-5 1/2" (the beam\'s type 445 end, Book 5), 2 - 7/8" each leg')
 ANG287 = {'287A': (3, 1.0, 7 / 16), '287B': (3, 1.0, 7 / 16), '287C': (3, 1.0, 7 / 16), '287D': (3, 0.75, 5 / 16),
           '287F': (3, 0.75, 5 / 16), '208E': (3, 0.75, 5 / 16), '222A': (3, 1.0, 7 / 16), '222B': (3, 0.875, 3 / 8), '208A': (3, 0.875, 3 / 8)}
@@ -831,7 +833,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
     done_splices = set()
     import types
     hook = extra.get('hook')                 # v2.6.4: a level's own details (tools/plans/conn_b2.py)
-    ns = types.SimpleNamespace(**{k_: v_ for k_, v_ in list(locals().items()) if not k_.startswith('_')}, gage=gage, SPLICE=SPLICE, SEAT_L=SEAT_L, TXT370=TXT370, IN=IN) if hook else None
+    ns = types.SimpleNamespace(**{k_: v_ for k_, v_ in list(locals().items()) if not k_.startswith('_')}, gage=gage, SPLICE=SPLICE, SEAT_L=SEAT_L, TXT370=TXT370, TAB=TAB, IN=IN) if hook else None
     counts = {}
     for i, m in enumerate(members):
         if not m.get('sched') or not m.get('shape'): continue
@@ -969,7 +971,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                         half_ = (c_['sx'] if fr.ax == 1 else c_['sz']) / 2; hal_ = (c_['sx'] if fr.ax == 0 else c_['sz']) / 2
                         if abs(ca_ - pa_) < 3.0 and 0 <= abs(cl_ - fr.lat) - half_ < 1.0 and (best is None or abs(ca_ - pa_) < best[0]): best = (abs(ca_ - pa_), cid_)
                     if best: side(fr, m, end, SIDE['220A'], best[1], f'{src0}: {SIDE["220A"]["src"]} (at {best[1]}, the column the beam passes)', tag, 0.0)
-                elif det == '450':
+                elif det in ('450', '464'):
                     # v2.5.6: 6-AB2-101 (WTCI-22 p106) detail 450, the box beam's ends: L6 x 3 1/2 x 3/8 each side, the 6" leg welded on the
                     # box's side plate, the 3 1/2" leg on the girder's web; 3 - 3/4" A325 @ 5" each side, 4 3/4" each side of the beam's
                     # centre line.  The angle's length not scheduled: 10" + 1 1/4" each end (ASSUMED)
@@ -977,7 +979,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                     lo, hi = B + 0.5 * IN, T - 0.5 * IN
                     if gd: lo, hi = max(lo, gd['lo']), min(hi, gd['hi'])
                     L = min(L, (hi - lo) / IN); em = (lo + hi) / 2; e0, e1 = em - L / 2 * IN, em + L / 2 * IN
-                    src = f'{src0}: 6-AB2-101 detail 450: L6 x 3 1/2 x 3/8 each side (6" leg welded to the box), 3 - 3/4" A325 @ 5" each side, 4 3/4" off the beam\'s centre line (the angle 12 1/2" long, ASSUMED)'
+                    src = f'{src0}: 6-AB2-101 detail 450: L6 x 3 1/2 x 3/8 each side (6" leg welded to the box), 3 - 3/4" A325 @ 5" each side, 4 3/4" off the beam\'s centre line (the angle 12 1/2" long, ASSUMED)' + (' (detail 464 has no sheet in Book 6: built as 450, ASSUMED)' if det == '464' else '')
                     # the box stops short of the girder's web (it is not coped: at the flanges' edges); the 6" legs reach past its end to
                     # the web, the 3 1/2" legs on the web
                     a_w = 0.0
@@ -1129,6 +1131,35 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
     # within 2 1/2" of each other at one height, the two are one bolt through both legs, set between them.
     def axis_lat(b): return 0 if b['ax'] == 2 else 1      # the index in p of the across-the-web coordinate (x for z bolts, z for x bolts)
     used = set()
+    # v2.8.2: a 472G's 1" bolts and a 450's 3/4" ones from the two sides of one 24I's web, closer than their heads allow: one 1" bolt, on the 450's
+    # line (its leg is 3 1/2" wide, the 472's 8") at the 472's height (its angle is 6" high, the 450's 12 1/2")
+    for i_, b1 in enumerate(bolts):
+        if b1['ax'] == 1 or 'detail 472G' not in b1['src']: continue
+        k_ = axis_lat(b1); near = [(j_, b2) for j_, b2 in enumerate(bolts) if j_ not in used and b2['ax'] == b1['ax'] and 'detail 450' in b2['src'] and abs(b2['c0'] - b1['c0']) < 4 * IN
+                                   and ((b1['p'][0] - b2['p'][0]) ** 2 + (b1['p'][1] - b2['p'][1]) ** 2) ** .5 < 2.4 * IN]
+        if not near: continue
+        j_, b2 = min(near, key=lambda q: abs(q[1]['p'][0] - b1['p'][0]) + abs(q[1]['p'][1] - b1['p'][1])); used.add(j_); b1['p'][k_] = b2['p'][k_]
+        lo1, hi1 = sorted((b1['c0'], b1['c1'])); lo2, hi2 = sorted((b2['c0'], b2['c1']))
+        b1['c0'], b1['c1'] = (min(lo1, lo2), max(hi1, hi2)) if b1['c0'] < b1['c1'] else (max(hi1, hi2), min(lo1, lo2))
+        b1['src'] += ' + ' + b2['src'].split(':')[0] + ' (one bolt through both legs, back to back, RULES 114)'
+    # ... and a 26.5K's 3/4" ones whose 4" leg laps a 450's (3141 beside 91 on 3151): on one line in the middle of the lap, through both legs
+    legs = {}
+    for p in parts:
+        if p['tag'].endswith(':angle') and ('detail 450' in p['src'] or 'support 26.5K' in p['src']):
+            for ax_ in (0, 2):
+                if p['hi'][ax_] - p['lo'][ax_] < .7 * IN: legs.setdefault(ax_, []).append(p)
+    for ax_, L_ in legs.items() if (extra or {}).get('lap') else ():          # (B1 on: B2's one such place, 2612 into 4889, keeps its slid bolts)
+        o = 2 - ax_
+        for p in L_:
+            for q in L_:
+                if 'support 26.5K' not in p['src'] or 'detail 450' not in q['src'] or abs(p['lo'][ax_] - q['lo'][ax_]) > 2 * IN or min(p['hi'][1], q['hi'][1]) - max(p['lo'][1], q['lo'][1]) < IN: continue
+                l0, l1 = max(p['lo'][o], q['lo'][o]), min(p['hi'][o], q['hi'][o])
+                if l1 - l0 < IN: continue
+                ins = lambda b, r: b['ax'] == ax_ and b['g'] == r['g'] and r['lo'][o] < b['p'][0 if ax_ == 2 else 1] < r['hi'][o] and r['lo'][1] < b['p'][1 if ax_ == 2 else 0] < r['hi'][1] and min(abs(b['c0'] - r['lo'][ax_]), abs(b['c0'] - r['hi'][ax_])) < .1 * IN
+                k_, h_ = (0, 1) if ax_ == 2 else (1, 0); mine = [b for b in bolts if ins(b, p)]
+                for b in mine: b['p'][k_] = round((l0 + l1) / 2, 5); b['src'] += '; on the middle of its leg\'s lap with the 450\'s behind the web, through both'
+                for j_, b2 in enumerate(bolts):
+                    if j_ not in used and ins(b2, q) and any(abs(b2['p'][h_] - b['p'][h_]) < 2 * IN for b in mine): used.add(j_)
     for i_, b1 in enumerate(bolts):
         if i_ in used or b1['ax'] == 1: continue
         for j_ in range(i_ + 1, len(bolts)):
@@ -1138,6 +1169,8 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             if abs(b1['p'][o_] - b2['p'][o_]) > 0.05 * IN or abs(b1['p'][k_] - b2['p'][k_]) > 2.5 * IN or abs(b1['p'][k_] - b2['p'][k_]) < 1.0 * IN: continue
             lo1, hi1 = sorted((b1['c0'], b1['c1'])); lo2, hi2 = sorted((b2['c0'], b2['c1']))
             if lo2 > hi1 + 0.6 * IN or lo1 > hi2 + 0.6 * IN: continue
+            # (v2.8.2: not where either already has its own partner on the same line: 364B's two rows 2 1/2" apart)
+            if any(b3['ax'] == b1['ax'] and b3['g'] != q_['g'] and abs(b3['p'][o_] - q_['p'][o_]) < .05 * IN and abs(b3['p'][k_] - q_['p'][k_]) < .2 * IN and abs(b3['c0'] - q_['c0']) < 4 * IN for q_ in (b1, b2) for b3 in bolts): continue
             mid = round((b1['p'][k_] + b2['p'][k_]) / 2, 5)
             b1['p'][k_] = mid; b1['c0'], b1['c1'] = (min(lo1, lo2), max(hi1, hi2)) if b1['c0'] < b1['c1'] else (max(hi1, hi2), min(lo1, lo2))
             b1['src'] += ' + ' + b2['src'].split(':')[0] + ' (one bolt through both legs, back to back, RULES 114)'
@@ -1145,7 +1178,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
     bolts[:] = [b for i_, b in enumerate(bolts) if i_ not in used]
     # a bolt whose nut (or head) would stand in a plate or web on its line goes through it (a girder's web taking ends from both sides,
     # angles back to back): its grip runs on to that part's far face.  Then bolts on one line (1/8") whose grips meet are one bolt.
-    obst = [(p['lo'], p['hi']) for p in parts]
+    obst = [(p['lo'], p['hi']) for p in parts if not p.pop('skewed', 0)]          # (a skewed plate's box is not its shape: its own bolts are set for it)
     for m in members:
         if not m.get('shape'): continue
         d, bf, tf, tw = dims(m); ax = axis(m); T = m['top']

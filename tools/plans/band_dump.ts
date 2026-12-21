@@ -9,7 +9,7 @@ import { solidFaces, clipPoly } from '../../src/world/cutgeom';
 import { yOf } from '../../src/core/units';
 import fs from 'node:fs';
 type V3 = [number, number, number];
-const w = buildSite().world;
+const w = buildSite({ faces: false }).world;
 const Q = JSON.parse(process.env.Q!) as [number, number, number, number, number, number, string, string][];
 const out: Record<string, { tag: string; lo: number[]; hi: number[] }[]> = {};
 for (const [x0, z0, x1, z1, e0, e1, name, rx] of Q) {
