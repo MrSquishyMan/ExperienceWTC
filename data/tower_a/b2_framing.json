@@ -59427,6 +59427,32 @@
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -60.22329,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77671,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -59440,6 +59466,32 @@
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -60.22329,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77671,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -59451,6 +59503,32 @@
    "flat": "y",
    "g": "m3a",
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -60.22329,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77671,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m3a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -59674,6 +59752,32 @@
    "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -40.22329,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m5a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77671,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m5a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -59687,6 +59791,32 @@
    "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -40.22329,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m5a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77671,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m5a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -59698,6 +59828,32 @@
    "flat": "y",
    "g": "m5a",
    "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -40.22329,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m5a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77671,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m5a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
   },
   {
    "ax": 1,
@@ -59921,6 +60077,32 @@
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -20.22329,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77671,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -59934,6 +60116,32 @@
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -20.22329,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77671,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -59945,6 +60153,32 @@
    "flat": "y",
    "g": "m7a",
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -20.22329,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77671,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m7a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -60493,6 +60727,32 @@
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    19.77671,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m11a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22329,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m11a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -60506,6 +60766,32 @@
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    19.77671,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m11a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22329,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m11a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -60517,6 +60803,32 @@
    "flat": "y",
    "g": "m11a",
    "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    19.77671,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m11a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22329,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m11a",
+   "src": "5934 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -60740,6 +61052,32 @@
    "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    39.77671,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22329,
+    282.90482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -60753,6 +61091,32 @@
    "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    39.77671,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22329,
+    283.15482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -60764,6 +61128,32 @@
    "flat": "y",
    "g": "m13a",
    "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    39.77671,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22329,
+    283.40482
+   ],
+   "c0": -72.63455,
+   "c1": -72.53285,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m13a",
+   "src": "5659 (12WF58) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5664 (12WF50) right end, Book 5 support 54.1K"
   },
   {
    "ax": 1,
@@ -61312,6 +61702,32 @@
    "src": "5713 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
   },
   {
+   "ax": 2,
+   "p": [
+    79.10508,
+    282.90087
+   ],
+   "c0": -72.63455,
+   "c1": -72.56412,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m17a",
+   "src": "5713 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    79.56092,
+    282.90087
+   ],
+   "c0": -72.63455,
+   "c1": -72.56412,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m17a",
+   "src": "5713 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
    "ax": 0,
    "p": [
     283.15087,
@@ -61325,6 +61741,32 @@
    "src": "5713 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
   },
   {
+   "ax": 2,
+   "p": [
+    79.10508,
+    283.15087
+   ],
+   "c0": -72.63455,
+   "c1": -72.56412,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m17a",
+   "src": "5713 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    79.56092,
+    283.15087
+   ],
+   "c0": -72.63455,
+   "c1": -72.56412,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m17a",
+   "src": "5713 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
    "ax": 0,
    "p": [
     283.40087,
@@ -61332,6 +61774,32 @@
    ],
    "c0": 79.28217,
    "c1": 79.38383,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m17a",
+   "src": "5713 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    79.10508,
+    283.40087
+   ],
+   "c0": -72.63455,
+   "c1": -72.56412,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m17a",
+   "src": "5713 (12WF79) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    79.56092,
+    283.40087
+   ],
+   "c0": -72.63455,
+   "c1": -72.56412,
    "d": 0.875,
    "flat": "y",
    "g": "m17a",
@@ -69476,6 +69944,32 @@
    "src": "5662 (12WF58) right end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
   },
   {
+   "ax": 2,
+   "p": [
+    79.77671,
+    282.90482
+   ],
+   "c0": -72.53285,
+   "c1": -72.60328,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m74b",
+   "src": "5662 (12WF58) right end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    80.22329,
+    282.90482
+   ],
+   "c0": -72.53285,
+   "c1": -72.60328,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m74b",
+   "src": "5662 (12WF58) right end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -69489,6 +69983,32 @@
    "src": "5662 (12WF58) right end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
   },
   {
+   "ax": 2,
+   "p": [
+    79.77671,
+    283.15482
+   ],
+   "c0": -72.53285,
+   "c1": -72.60328,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m74b",
+   "src": "5662 (12WF58) right end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    80.22329,
+    283.15482
+   ],
+   "c0": -72.53285,
+   "c1": -72.60328,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m74b",
+   "src": "5662 (12WF58) right end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -69496,6 +70016,32 @@
    ],
    "c0": 79.95379,
    "c1": 80.04621,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m74b",
+   "src": "5662 (12WF58) right end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    79.77671,
+    283.40482
+   ],
+   "c0": -72.53285,
+   "c1": -72.60328,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m74b",
+   "src": "5662 (12WF58) right end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    80.22329,
+    283.40482
+   ],
+   "c0": -72.53285,
+   "c1": -72.60328,
    "d": 0.875,
    "flat": "y",
    "g": "m74b",
@@ -74104,6 +74650,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -60.22379,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m102a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77621,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m102a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -74117,6 +74689,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -60.22379,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m102a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77621,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m102a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -74128,6 +74726,32 @@
    "flat": "y",
    "g": "m102a",
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -60.22379,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m102a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -59.77621,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m102a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -74429,6 +75053,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -40.22379,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m104a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77621,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m104a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -74442,6 +75092,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -40.22379,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m104a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77621,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m104a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -74453,6 +75129,32 @@
    "flat": "y",
    "g": "m104a",
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -40.22379,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m104a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -39.77621,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m104a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -74754,6 +75456,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -20.22379,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m106a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77621,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m106a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -74767,6 +75495,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -20.22379,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m106a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77621,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m106a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -74778,6 +75532,32 @@
    "flat": "y",
    "g": "m106a",
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -20.22379,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m106a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -19.77621,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m106a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -75079,6 +75859,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -0.22379,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m108a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    0.22379,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m108a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -75092,6 +75898,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    -0.22379,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m108a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    0.22379,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m108a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -75103,6 +75935,32 @@
    "flat": "y",
    "g": "m108a",
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    -0.22379,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m108a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    0.22379,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m108a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -75404,6 +76262,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    19.77621,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m110a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22379,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m110a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -75417,6 +76301,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    19.77621,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m110a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22379,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m110a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -75428,6 +76338,32 @@
    "flat": "y",
    "g": "m110a",
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    19.77621,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m110a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    20.22379,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m110a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -75729,6 +76665,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    39.77621,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22379,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -75742,6 +76704,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    39.77621,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22379,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -75753,6 +76741,32 @@
    "flat": "y",
    "g": "m112a",
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    39.77621,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    40.22379,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m112a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5646 (12WF58) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -76054,6 +77068,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    59.77621,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22379,
+    282.90482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.15482,
@@ -76067,6 +77107,32 @@
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
   },
   {
+   "ax": 2,
+   "p": [
+    59.77621,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22379,
+    283.15482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
    "ax": 0,
    "p": [
     283.40482,
@@ -76078,6 +77144,32 @@
    "flat": "y",
    "g": "m114a",
    "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web)"
+  },
+  {
+   "ax": 2,
+   "p": [
+    59.77621,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
+  },
+  {
+   "ax": 2,
+   "p": [
+    60.22379,
+    283.40482
+   ],
+   "c0": 72.53215,
+   "c1": 72.63385,
+   "d": 0.875,
+   "flat": "y",
+   "g": "m114a",
+   "src": "5651 (12WF50) left end, Book 5 support 54.1K: the standard framed connection for 54.1K (the 1966 Manual's Table I: 3 rows of 7/8\" A325 @ 3\", 2L4 x 3 1/2 x 3/8; Book 20 note 5) (rows matched to the beam back to back on this web) + 5645 (12WF58) right end, Book 5 support 54.1K"
   },
   {
    "ax": 0,
@@ -122232,7 +123324,7 @@
  ],
  "notes": [
   "9 bolts slid along their plates clear of a web, leg or stiffener beside them: 91 (BX16x5.5) left end, Book 5 support 450 (-0.75\"); 4892 (16WF45) right end, Book 5 support 220F (-0.25\"); 4892 (16WF45) right end, Book 5 support 220F (-0.25\"); 2672 (16WF45) left end, Book 5 support 307E (-0.50\"); 2612 (12WF31) right end, Book 5 support 26.5K (+0.75\"); 2612 (12WF31) right end, Book 5 support 26.5K (+0.75\"); 2710 (12WF27) right end, Book 5 support 217A (+1.00\"); 2650 (12WF36) right end, Book 5 support 235E (+0.25\"); 2650 (12WF36) right end, Book 5 support 235E (+0.25\")",
-  "connections: 101B x42, 101D x2, 102B x44, 105C x1, 111A x3, 111C x2, 111E x5, 111H x3, 111N x1, 17.4K x105, 170A x1, 172A x4, 205C x6, 205D x1, 205E x8, 206A x2, 208E x3, 217A x2, 220E x3, 220F x2, 220H x10, 235B x1, 235E x1, 247E x3, 247F x2, 26.5K x55, 260C x1, 265A x6, 28.4K x1, 28.9K x1, 283L x10, 283M x4, 283P x1, 287B x3, 287D x3, 287F x9, 307E x2, 310D x4, 312A x7, 317A x8, 323A x2, 325A x26, 326A x8, 350C x4, 364B x8, 370D x4, 370F x4, 372A x2, 401B x8, 435A x2, 44.2K x18, 445A x16, 450 x4, 514 x1, 54.1K x81, 756A x15, 756B x44, 757A x3, 757B x13, 758 x9; 2753 plates / angle legs, 4861 bolts",
+  "connections: 101B x42, 101D x2, 102B x44, 105C x1, 111A x3, 111C x2, 111E x5, 111H x3, 111N x1, 17.4K x105, 170A x1, 172A x4, 205C x6, 205D x1, 205E x8, 206A x2, 208E x3, 217A x2, 220E x3, 220F x2, 220H x10, 235B x1, 235E x1, 247E x3, 247F x2, 26.5K x55, 260C x1, 265A x6, 28.4K x1, 28.9K x1, 283L x10, 283M x4, 283P x1, 287B x3, 287D x3, 287F x9, 307E x2, 310D x4, 312A x7, 317A x8, 323A x2, 325A x26, 326A x8, 350C x4, 364B x8, 370D x4, 370F x4, 372A x2, 401B x8, 435A x2, 44.2K x18, 445A x16, 450 x4, 514 x1, 54.1K x81, 756A x15, 756B x44, 757A x3, 757B x13, 758 x9; 2753 plates / angle legs, 4945 bolts",
   "1 angle legs cut short clear of another connection's angle on the same web",
   "every scheduled end has its connection (v2.5.8)",
   "section V-V: 105 lengths of L 3 x 2 x 5/16; Y-Y: 2 hung angles; type 469: 2 stiffeners",

@@ -677,5 +677,5 @@ out = dict(level='B3', name='Sub-Level 2 framing (El 274), SA-5 rev 5', ref=REF,
            source='tools/plans/b3_framing.py (SA-5 rev 5; Book 5 5-AB1 / 5-AB2; Book 20 20-A-1, 20-A-2)',
            members=out_m, posts=[], angles=angles, conn_parts=conns['parts'] + plates, bolts=conns['bolts'], notes=notes)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b3_framing.json')
-json.dump(out, open(p, 'w'), indent=1)
+json.dump(out, open(p, 'w', newline='\n'), indent=1)
 print(len(out_m), 'members;', len(nos), 'numbers'); [print(' ', n) for n in notes]

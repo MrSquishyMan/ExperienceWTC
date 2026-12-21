@@ -89,3 +89,9 @@ Every scheduled end has its Book 6 detail: `tools/plans/connections.py` (the det
 - 16B26 is 15.65" deep (the 1966 Manual), not 15.69": B5, B4.
 - **The small shaft by 805** (the user's clip): "92'-2"", "90'-0"", "101'-3 1/2"", "96'-11 1/2"" = 2'-2" x 4'-4" on B5 (it was 6'-7" long); B4's, which its sheet only draws, on the same lines;
   B3's south edge had been misread 97'-1 1/2" (v2.6.1): SCA-5 reads 96'-11 1/2" too.  The same four edges on all three levels (RULES 128).
+
+## The girder an end stands on (v2.8.7)
+
+Two girders of one number stand on one line (5669, 5375, 5654): `connections.py` took the first, so the bolts of the ends on the second were judged "past the girder's end" and left out (found on B1, v2.8.5).
+The end's own girder now, on every level.  **26 ends of 54.1K** (5934, 5659, 5713, 5664, 5662, 5651, 5645, 5646) got their 7/8" bolts: 84 at 13 places, most of them through the legs of two ends back to back.
+Nothing else of B2 moved.  Every set drawn and looked at from both sides; `bolt_check.ts` has nothing to say of the 84.

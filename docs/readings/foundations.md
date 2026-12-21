@@ -236,6 +236,7 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   bottom El 225'-5½" (on the footing, 225'-5"); walls to the slab; sump 1'-6" dia. to El 225'-10" (not built: a hole in the floor);
   the outside foundation walls and waterproofing "by others" (the R-72 pit's edge). Built: the floor cast round the three base plates,
   the walls round the columns where the plan draws them engaged; the rest of the R-72 pit backfilled under the stone (ASSUMED).
+  **Its access opening in the west wall: 3'-0" wide, 4'-0" high, centred on the N/S dimension 103'-0" (the user, v2.8.7)**; to then 2'-0" wide (ASSUMED), centred between 703's and 803's casings (103'-3 1/4").
 - **8-AB4-3.1 / 3.2 condensate pits:** inside 12'-9" × 8'-10", walls and floor 1'-0" min., floor 5'-7" below the slab (El 236'-5");
   the trench enters through a 2'-2" opening 3'-11" from the west face. Trenches (C-C): 2'-2" inside, 2'-1" deep, 6" walls and floor
   on the filter stone. Positions scaled from SCA-1 (registered on the corner columns, 12.45 px/ft on the 6082 px scan; agrees with

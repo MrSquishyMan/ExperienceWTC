@@ -281,3 +281,12 @@ SA-3's), and 1939 (WTCI-16 p64, "-").  SA-3's notes say nothing of studs.  B5 ha
 - The audit's remaining items as before: 5910 / 5911 at 500 (each its own 525A), 5851 / 5874's column details at beam ends, 5930's 507,
   5909's back-to-back 503B angles (their bolts listed with the neighbour's end, through both).
 - Bolt grip (`tools/plans/bolt_grip.ts`): all 1,614 bolts' heads and nuts on steel, each grip through two pieces or more.
+
+## The girder an end stands on (v2.8.7)
+
+As B2 (`b2_framing.md` §v2.8.7): **17 ends of 26.5K** on the second of two girders of one number on one line (5889, 5886, 5881) had no bolts through its web: 5849, 5853, 5847, 5854, 5857, 5852, 5838.  60 bolts at 13 places;
+nothing else moved.  5854 and 5838 meet 5886 from its two sides 2 1/2" apart, each one's bolt line in the other's web: one bolt through both legs, half way (RULES 114; the reach is 2 3/4" for that case).
+Four of the 60 (5852 / 5838, 2" apart) stand 0.53" from a leg's edge, as 107 older bolts of this level do.
+- **283J was right as it stood** (its listed leg is welded to the column).  5931's one leg reaches past 5930's end: no bolt there.
+- Made without the Revit sheet the generator reads first (it needs poppler's `pdftocairo`, not on the desktop): the connection step alone was run on the committed members; the old rule gave the committed parts and
+  bolts back exactly, then the new rule wrote these.

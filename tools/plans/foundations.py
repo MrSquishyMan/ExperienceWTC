@@ -285,12 +285,12 @@ ELEVPIT = dict(inner=[ex0, ez0, ex1, ez1], wall=8 / 12, walls=dict(N=fi("1'-2\""
                # detail A: 703's and 803's casings in the west wall (W.W.F. all round, 8-AB1-6), the wall 8" between them; the north
                # wall from 703's casing (116'-8 1/2"); the inside NW corner 4" x 4" (its "4"" dimensions); the beam pockets 5'-6" to
                # 109'-9" (arch B: centre 112'-6"), 7 1/2" deep (scaled), 1'-6" high (arch B); the access opening in the west wall ("see
-               # Arch."; arch A: 4'-0" high; 2'-0" wide ASSUMED, the user), centred between the casings, its sill the floor
+               # Arch."; arch A: 4'-0" high), 3'-0" wide, centred on 103'-0" (the user, v2.8.7; to then 2'-0" ASSUMED, centred between the casings), its sill the floor
                casings={'703': [*HV("118'-5 1/2", "110'-2"), *HV("116'-8 1/2", "106'-10")], '803': [*HV("118'-5 1/2", "99'-8 1/2"), *HV("116'-8 1/2", "96'-1")]},
                chamfer=fi("0'-4\""),
                pockets=[dict(r=[HV("115'-3", "0'-0")[0], ez0 - fi("0'-7 1/2\""), HV("109'-9", "0'-0")[0], ez0], top=227.0 + 1.5),
                         dict(r=[HV("115'-3", "0'-0")[0], ez1, HV("109'-9", "0'-0")[0], ez1 + fi("0'-7 1/2\"")], top=227.0 + 1.5)],
-               access=dict(zc=(HV("0'-0", "106'-10")[1] + HV("0'-0", "99'-8 1/2")[1]) / 2, w=2.0, h=4.0),
+               access=dict(zc=HV("0'-0", "103'-0")[1], w=3.0, h=4.0),
                src='8-AB4-4.1 detail A and section C-C, 8-AB4-4.3 sections D-D .. H-H: the elevator pit, Tower A (703 / 704 / 803)')
 
 # 8-AB4-3.1 / 3.2: the condensate pits: inside 12'-9" x 8'-10", walls 1'-0" (min.), floor 1'-0" (min.), 5'-7" deep from the slab's top
@@ -463,7 +463,7 @@ def main():
                rock=[dict(col=c, x=perim[c][0], z=perim[c][1], wall=int(c) // 100, off=o / 12, bars=b, hole=h / 12, L=L, beta=be,
                           src=f'R-73: rock anchors A / B for {c}: {b}, {h}" hole, {L}\' long, {be} deg from vertical, A / B {o}" each side of the column line (scaled)')
                      for c, o, b, h, L, be in ROCK])
-    json.dump(out, open(os.path.join(ROOT, 'data/tower_a/foundations.json'), 'w'), indent=1)
+    json.dump(out, open(os.path.join(ROOT, 'data/tower_a/foundations.json'), 'w', newline='\n'), indent=1)
     # checks
     for g in grills:
         if abs(g['H'] - g['H_built']) > 1.2 / 12: print(f"  grillage {g['col']}: H {g['H'] * 12:.2f}\" vs d + d + T {g['H_built'] * 12:.2f}\"")

@@ -44,7 +44,7 @@ def render(items, c, R, el, az, pal, labels=True):
             if len(P) < 3: continue
             if (P.max(0) < lo).any() or (P.min(0) > hi).any(): continue
             P = np.clip(P, lo, hi)
-            n = np.cross(P[1] - P[0], P[2] - P[0]); nl = np.linalg.norm(n)
+            n = np.cross(P[1:-1] - P[0], P[2:] - P[0]).sum(0); nl = np.linalg.norm(n)          # (over the whole outline: a cut face may begin with a doubled point)
             if nl < 1e-12: continue
             n /= nl
             shade = 0.45 + 0.55 * abs(float(n @ L))

@@ -578,7 +578,7 @@ out = dict(level='B5', name='Sub-Level 4 framing (El 253), SA-3 rev 7', ref=REF,
            members=members, posts=posts, conn_parts=conns['parts'], bolts=conns['bolts'], hangers=conns['pipes'], channel=chan, channel_runs=runs, channel_angles=angles, notes=notes)
 for m in out['members']: m.pop('fix', None)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b5_framing.json')
-json.dump(out, open(p, 'w'), indent=1)
+json.dump(out, open(p, 'w', newline='\n'), indent=1)
 print(len(members), 'members', len(posts), 'posts', len(runs), 'channel pieces', len(angles), 'angle pairs')
 print('\n'.join(notes))
 print('\n'.join(SNAPLOG))

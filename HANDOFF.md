@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (private; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.8.6 (2026-12-21; conversation v2.8, on the user's computer, closed: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; the next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
+**Last version:** v2.8.7 (2026-12-21; conversation v2.8, on the user's computer: **B1's structure**, El 294, in the user's six rounds (PROCESS §3, the template of every structural floor): raw steel, connections, concrete, platforms / railings / gratings, every joint and casing one by one, the full QA; then (v2.8.7) the missing bolts of B2, B3 and B5 and the FE 50 pit's access opening; `CHANGES.md` v2.8.  Not built: the iron stair by 1109 (the user).  The user (v2.8): go from round to round without asking, unless there is a real question; the next floor waits for their review.  Before it: v2.7, the engine (Unreal 5.9), §7 item 0)
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -202,7 +202,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - Still unanswered from v2.7's start: which lighting faults the user sees; the lowest machine to plan for (the M5 Pro MacBook of `docs/rendering_standard.md`?).
    - **v2.8, B1's structure: done** (v2.8.1 – v2.8.6, 2026-12-21; `CHANGES.md` v2.8, the rounds in `docs/history/handoff_v2.8.md`): 321 members, 2,630 connection parts and 4,706 bolts, the concrete, the pump platform,
      the rails; every joint and casing looked at alone.  Generators `tools/plans/b1_framing.py`, `conn_b1.py`, `b1_concrete.py`, `src/building/pump_platform.ts`; readings `docs/readings/b1_sources.md`, `b1_framing.md`,
-     `b1_concrete.md`.  **Next: the user's review of B1; then, on their word, the concourse / Floor 1 (El 310)**, in the same six rounds (PROCESS §3).  Before it, a short round of its own: B2's and B3's missing bolts (open questions).
+     `b1_concrete.md`.  **Next: the user's review of B1; then, on their word, the concourse / Floor 1 (El 310)**, in the same six rounds (PROCESS §3).  B2's, B3's and B5's missing bolts: done, v2.8.7.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
    by 508 (no size found; `docs/readings/b4_review_v2.3.md`).
 2. **v2.4 — B6 and B5 checked again: done** (v2.4.1 – v2.4.8; `CHANGES.md` v2.4; its queue and the user's answers word for word in
@@ -271,9 +271,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   bare slab of the pump room, whose filler is not built.  `docs/readings/b1_framing.md`.
 - **B1's joints (v2.8.5, for the user's review), assumed:** twelve fills under a shallower beam on a shared seat or splice plate (Book 6 shows shims without a size); 331A's three bolts side by side at 703.
   `docs/readings/b1_framing.md`.
-- **B2 and B3 have B1's bolt fault (v2.8.5, found, not touched):** framed ends on the second of two girders of one number on one line have no bolts through its web: `python tools/plans/leg_check.py b2` (b3) lists
-  them; the cure is `FINE['own']` in `connections.py`, on for B1 only.  26 ends of 54.1K on B2; 18 of 54.1K and 6 of 47.1K on B3; to look at: 349A on B3, 26.5K and 283J on B5.  B2 also has about 20 small places where steel and
-  concrete share a face in the open (`VIS=18 zfight_scan.ts`; the largest at 505 / 605 in the pits' floor).
+- **B2, B3, B5: older bolts, for a round of its own if the user wants it (v2.8.7, found, not touched):** the missing bolts are in (every level's end takes its own girder now); `bolt_check.ts` still tells, of the bolts
+  placed before v2.8: 332 / 341 / 107 (B2 / B3 / B5) nearer an edge than the 1966 Manual's least, B3's 5580 on the skewed 2729 1/4" off its web (16), B3's seats 208A / 222A / 222B / 287B / 287C 3/16" - 7/16" under the shallower
+  beam without a fill.  The cures are B1's (`FINE` in `connections.py`, the fills in `b1_framing.py`), on for B1 only, the levels below being as reviewed.  B2 also has about 20 small places where steel and concrete share a
+  face in the open (`VIS=18 zfight_scan.ts`; the largest at 505 / 605 in the pits' floor).
 - **The iron stair by 1109 is not built** (the user, v2.8.2: "the little stair down to the pump room on b1/b2 was removed. ignore that opening"): not the stair of A-A-14 / A-A-16, nor its well "183'-2"" to
   "176'-2"" in B1's slab, nor the curbs round it; the slab runs through.
 - **B1 steel (v2.8, told to the user, not answered):** the 5332s by 201 - 212 on SA-7's 6'-3" (SCA-10: 6'-1"); 5633 (359, 301) has no row in Book 5: as 5634; 3163 as Book 5's 12WF58 (SA-7: 12WF53);
@@ -293,7 +294,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 4. **The light, toward "instant"** (the user, v2.2.11: no baking): v2.7.2 settled the traced light (settle measured, batches by GPU time); v2.7.3 took it out of the
    browser build.  v2.7.4: in Unreal the light is real time (Lumen, no baking), the sun moving every frame at 187 fps (§7 item 0); v2.7.5: Unreal is the engine; v2.7.11: in the packaged game the sun turning every frame at 277 fps (Epic).
-5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.8.6.
+5. **Standing items carried from v2.1:** the slurry wall's raised parts; the cover photo (the menu's still is a v2.x lit render).  Browser QA: `python qa/run.py`, 15 checks all ok on v2.8.7.
 
 ---
 
@@ -302,6 +303,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.8 in `handoff_v2.5.md` … `handoff_v2.8.md` there (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.8.7 (2026-12-21): the missing bolts of B2, B3 and B5; the FE 50 pit's access opening (the user).**  `connections.py`'s `girder_of` takes the girder each end stands on, where two of one number share a line, on every
+  level (`FINE['own']` gone; B5's ends carry no `gi`: the one whose span holds the end): **216 bolts for 67 framed ends at 38 places** (B2 84 / 26 ends, B3 72 / 24, B5 60 / 17), no other bolt or plate moved, B1 unchanged; every
+  place drawn and looked at from both sides; `bolt_check.ts`: nothing of B2's and B3's new bolts, four of B5's 0.53" from a leg's edge.  349A, 283J and the rest listed in v2.8.5 were right.  B5 made by its connection step alone on the
+  committed members (no `pdftocairo` here for its Revit sheet; the old rule gave the committed data back exactly first).  The access opening in the west wall of the elevator pit for 703 / 704 / 803: 3'-0" x 4'-0", centred on
+  103'-0" (was 2'-0", ASSUMED, on 103'-3 1/4").  The user asked what the two boxes on the shaft beams of CE6 / PE7 are: type 208's brackets on 3135 and 3138 (5-AB2-2.1, "Bracket Support Detail", "Type 208 Location"): right.
+  `qa/run.py` 15 of 15; Unreal rebuilt, walk 62 of 62, menu 71 of 71, six pictures looked at (the opening from both sides; the joints stand inside the beams' casings: seen with the concrete layer off), the game packaged again (739 MB; it starts, its sounds as they
+  should be).  Benchmark: stops 223.5 / 247.1 / 246.5 / 245.1 / 243.6 / 245.4 fps before, 224.1 / 244.6 / 245.0 / 244.1 / 240.4 / 244.9 after: no cost (`docs/bench/v2.8.7_unreal_rtx5080.txt`).  A window of the user's over the game's locks it to 60 fps: run the
+  benchmark when nobody is at the desktop.
 - **v2.8.6 (2026-12-21): the full QA of B1, and v2.8's close.**  Every check run on the whole level: `end_check.py` (584 scheduled ends: all on their supports; 18 listed, un-numbered members and details whose support it
   cannot name), `leg_check.py`, `bolt_check.ts`, overlaps 0, floating 0, bare steel by raster (only what is meant to be bare), `zfight_scan.ts`, which now lists only shared faces that can be seen (`VIS=18`): the casings
   of 3139, 2560, 3147 and 2541 ended in one plane with their steel at the core's corners; they run on under the crossing casing to its far face.  `end_check.py` and `view.py` run on Windows now.  `qa/run.py` 15 of 15;

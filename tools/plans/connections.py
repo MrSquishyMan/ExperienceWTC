@@ -231,7 +231,7 @@ TAB = {      # a shear plate welded to the support, bolted through the web: t, b
 
 # v2.8.5 (the bolt check, tools/plans/bolt_check.ts): how near a bolt may stand to its angle's end and toe (inches), 364B's second line from its first, and a
 # skewed beam's angles bent to lie along its web, their bolts square to it.  B1 on (tools/plans/b1_framing.py sets them); the levels below as they were reviewed
-FINE = dict(end=.7, toe=.75, g364=3.0, skew=False, own=False)
+FINE = dict(end=.7, toe=.75, g364=3.0, skew=False)
 def build(members, posts, sh, axis, CB, col_face, extra=None):
     parts, bolts, pipes, notes = [], [], [], []
     skewb = []                      # bolts square to a skewed web: set for it, outside the passes for the square ones
@@ -809,9 +809,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         e = m['ends'][end]
         cand = [members[j] for j in by_no.get(e['id'], []) if axis(members[j]) != axis(m)]
         ax = axis(m)
-        cand.sort(key=lambda g: abs(g['a'][ax] - m[end][ax]))
-        # (v2.8.5) two girders of one number on one line (5621 x4, 5794 x2): the one this end stands on, not the first (its bolts were taken as past the girder's end)
-        g = members[e['gi']] if FINE['own'] and e.get('gi') is not None else cand[0]; d, bf, tf, tw = dims(g); T = g['top']; k = K.get(g['shape'], tf + 0.5)
+        # (v2.8.5 on B1, v2.8.7 everywhere) two girders of one number on one line (5621 x4, 5889 x2): the one this end stands on, not the first (its bolts were taken as past the girder's end)
+        off = lambda g: max(min(g['a'][1 - ax], g['b'][1 - ax]) - m[end][1 - ax], m[end][1 - ax] - max(g['a'][1 - ax], g['b'][1 - ax]), 0.0)
+        cand.sort(key=lambda g: (round(abs(g['a'][ax] - m[end][ax]), 1), off(g)))
+        g = members[e['gi']] if e.get('gi') is not None else cand[0]; d, bf, tf, tw = dims(g); T = g['top']; k = K.get(g['shape'], tf + 0.5)
         gax = axis(g); dl = g['b'][gax] - g['a'][gax]
         slope = (g['b'][1 - gax] - g['a'][1 - gax]) / dl if abs(dl) > 1e-6 else 0.0
         return dict(m=g, tw=tw, lo=T - d * IN + k * IN, hi=T - k * IN, span=sorted([g['a'][1 - ax], g['b'][1 - ax]]), slope=slope)
@@ -1155,8 +1156,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
 
     # RULES 114 (v2.4.1): two beams framing into one girder's web from its two sides a few inches apart (5860 / 5878 into 5893) have
     # their outstanding legs back to back over part of their width: where a bolt of one and a bolt of the other through the web lie
-    # within 2 1/2" of each other at one height, the two are one bolt through both legs, set between them.
+    # within 2 1/2" of each other at one height, the two are one bolt through both legs, set between them (v2.8.7: 2 3/4" where each stands on the other beam's web and could only be left out: 5854 / 5838 on B5's 5886).
     def axis_lat(b): return 0 if b['ax'] == 2 else 1      # the index in p of the across-the-web coordinate (x for z bolts, z for x bolts)
+    def in_web(b, q, k):
+        g = str(q['g']); return g[1:-1].isdigit() and g[-1] in 'ab' and abs(b['p'][k] - members[int(g[1:-1])][g[-1]][k]) < 1.2 * IN
     used = set()
     # v2.8.2: a 472G's 1" bolts and a 450's 3/4" ones from the two sides of one 24I's web, closer than their heads allow: one 1" bolt, on the 450's
     # line (its leg is 3 1/2" wide, the 472's 8") at the 472's height (its angle is 6" high, the 450's 12 1/2")
@@ -1193,7 +1196,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             b2 = bolts[j_]
             if j_ in used or b2['ax'] != b1['ax'] or b2['g'] == b1['g'] or abs(b2['d'] - b1['d']) > 1e-6: continue
             k_ = axis_lat(b1); o_ = 1 - k_
-            if abs(b1['p'][o_] - b2['p'][o_]) > 0.05 * IN or abs(b1['p'][k_] - b2['p'][k_]) > 2.5 * IN or abs(b1['p'][k_] - b2['p'][k_]) < 1.0 * IN: continue
+            if abs(b1['p'][o_] - b2['p'][o_]) > 0.05 * IN or abs(b1['p'][k_] - b2['p'][k_]) > (2.75 if in_web(b1, b2, k_) and in_web(b2, b1, k_) else 2.5) * IN or abs(b1['p'][k_] - b2['p'][k_]) < 1.0 * IN: continue
             lo1, hi1 = sorted((b1['c0'], b1['c1'])); lo2, hi2 = sorted((b2['c0'], b2['c1']))
             if lo2 > hi1 + 0.6 * IN or lo1 > hi2 + 0.6 * IN: continue
             # (v2.8.2: not where either already has its own partner on the same line: 364B's two rows 2 1/2" apart)

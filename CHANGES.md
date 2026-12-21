@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.8 — 2026-12-20 – 12-21 (rounds v2.8.1 – v2.8.6) — B1's structure
+## v2.8 — 2026-12-20 – 12-21 (rounds v2.8.1 – v2.8.7) — B1's structure
 
 The ninth conversation, on the user's computer.  B1 (the service level, El 294'-0") was built in full from SA-7 rev 5, SCA-9 / SCA-10 rev 3, A-A-15 – A-A-18 and
 the structural books, in the six rounds the user set and made the template of every structural floor.
@@ -29,6 +29,8 @@ the structural books, in the six rounds the user set and made the template of ev
 
 - **23 framed ends of B1 had no bolts through the girder (v2.8.5):** two girders of one number stand on one line, and the generator took the wrong one.  Found by looking at
   every end alone.
+- **B2, B3 and B5 had the same fault (v2.8.7):** 216 bolts added at 67 beam ends (26 on B2, 24 on B3, 17 on B5), each place looked at from both sides.  The rule is right for every level now.
+- **The elevator pit's access opening (v2.8.7, the user):** in the west wall of the pit for 703 / 704 / 803, 3'-0" wide x 4'-0" high, centred on the N/S dimension 103'-0" (it was 2'-0" wide, assumed).
 - **Four deep girders at the core's corners (v2.8.6)** showed their steel in their casing's end face: the casing runs on under the crossing line to its outer face.
 - **B1's casings run smooth (v2.8.5):** each spliced run has one pair of faces and one soffit (side steps of 1" – 2" and soffit steps of 1.3" were there), the corners closed.
 - 5557's angles bent along its skewed web; twelve fills under shallower beams on shared seats and splices.
@@ -44,7 +46,8 @@ the structural books, in the six rounds the user set and made the template of ev
 ### Handed on (HANDOFF §7)
 
 - **The user's review of B1.**  Then the next floor of PROCESS §1's order.
-- **B2 and B3 have the same missing bolts:** 26 framed ends on B2 (54.1K), 24 on B3 (54.1K, 47.1K) and some to look at on B3 and B5 (349A, 26.5K, 283J).  B2 also has about 20 small places where steel and concrete share a face.  Not touched in v2.8.
+- **B2, B3 and B5 by B1's finer bolt rules:** some 780 older bolts stand nearer an edge than the 1966 Manual allows, a few seats on B3 want fills under their shallower beam, and B3's 5580 stands 1/4" off a skewed web.  B2 also has about 20 small
+  places where steel and concrete share a face.  Not touched in v2.8.
 - Left from v2.7: Unreal's fixtures, doors and flat materials when their time comes; which lighting faults the user sees; the lowest machine to plan for.
 
 ### Open assumptions
@@ -56,7 +59,7 @@ the structural books, in the six rounds the user set and made the template of ev
 - The twelve fills (Book 6 shows shims without a size); 331A's three bolts side by side at 703.
 
 Rounds: v2.8.1 raw steel · v2.8.2 connections · v2.8.3 concrete · v2.8.4 the pump platform, railings and gratings · v2.8.5 every joint and every casing, one by one ·
-v2.8.6 the full QA, and the conversation's close
+v2.8.6 the full QA · v2.8.7 the missing bolts of B2, B3 and B5, and the elevator pit's access opening
 
 ---
 

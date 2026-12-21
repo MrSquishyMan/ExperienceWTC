@@ -287,7 +287,7 @@ KIN = {'16B31': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '8B
 def axis_(q): return 0 if abs(q['b'][0] - q['a'][0]) > abs(q['b'][1] - q['a'][1]) else 1
 DET20 = {'18CH42.7': dict(left='20A', right='20B'), '18I54.7': dict(left='20B', right='20B')}      # 20-AB-3: "20-AB-16 Dtl. A (35K)" at 503, "Dtl. B (35K)" at the other ends
 cm = [dict(o, sched=o['sched'] or (DET20.get(o['shape']) if o['no'] is None else None)) for o in out_m]
-connections.FINE.update(end=1.0, toe=1.0, g364=2.5, skew=True, own=True)          # (v2.8.5)
+connections.FINE.update(end=1.0, toe=1.0, g364=2.5, skew=True)          # (v2.8.5)
 conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span, lap=True, hook=conn_b1.make(dict(piece=lambda cid: piece(CORE_P[cid], 293.5) if is_box(cid, 293.5) else {}))))
 notes += conns['notes']
 # 20-AB-3 Det. C: 3131's end at 504 reinforced: L 6 x 4 x 3/8 x 1'-0" between the flanges at the column's edge, its 4" leg on the web, its 6" leg on to the column's side

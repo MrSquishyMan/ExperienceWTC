@@ -227,3 +227,10 @@ columns and intersect at the beams on each side of 2707".  SA-5 read again by 90
   end on 2722 where SA-5 draws them.
 - 220B on 906 is now the beside seat it is drawn as (v2.5.7's "220B on the face" withdrawn).  Every scheduled end on B3 has its
   connection.
+
+## The girder an end stands on (v2.8.7)
+
+As B2 (`b2_framing.md` §v2.8.7): **18 ends of 54.1K and 6 of 47.1K** (5696 / 5701 and 5688 / 5683, back to back) got their 7/8" bolts: 72 at 12 places.  Nothing else of B3 moved; all looked at, nothing told by `bolt_check.ts`.
+- **349A was right as it stood:** the listed legs are the ones welded to the column's lips; so are 334A / B's and 348A / B's.  2703's one leg over 2722 reaches past that girder's end: no bolt there.
+- Left as reviewed, told by `bolt_check.ts` of the older bolts: 5580's 47.1K on the skewed 2729 stands 1/4" off its web (16 bolts); the seats 208A / 222A / 222B / 287B / 287C are 3/16" - 7/16" under the
+  shallower beam without a fill (B1 has fills there, v2.8.5); 341 bolts nearer an edge than the 1966 Manual's least (B1's rule, `FINE`, is on for B1 only).

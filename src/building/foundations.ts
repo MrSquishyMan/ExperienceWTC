@@ -455,13 +455,13 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     wallA([notch[0], zN, B[2], notch[3]], 'the north wall stepped in to 106\'-4" round 704 (from 109\'-3")');
     wallA([In[2], notch[3], B[2], In[3]], 'the east wall, 107\'-3" to 106\'-7"');
     wallA([cw, In[3], B[2], B[3]], 'the south wall, 97\'-1" to 96\'-1", from 803\'s casing');
-    // the west wall and its access opening (2'-0" x 4'-0", its sill the pit's floor: into the space round the pit)
+    // the west wall and its access opening (3'-0" x 4'-0", centred on 103'-0": the user, v2.8.7; its sill the pit's floor: into the space round the pit)
     const Wr: R4 = [In[0] - ewl.W, c703[3], In[0], c803[1]], ac = EP2.access;
     if (ac) {
       const a0 = ac.zc - ac.w / 2, a1 = ac.zc + ac.w / 2, sw = 'the west wall, 116\'-9" to 117\'-5", between the casings';
       box(w, Wr[0], ep.floor_top, Wr[1], Wr[2], epT, a0, { ...ow, src: `${ow.src}; ${sw}` });
       box(w, Wr[0], ep.floor_top, a1, Wr[2], epT, Wr[3], { ...ow, src: `${ow.src}; ${sw}` });
-      box(w, Wr[0], ep.floor_top + ac.h, a0, Wr[2], epT, a1, { ...ow, src: `${ow.src}; ${sw}; over the access opening (detail A "Access opng see Arch."; arch section A: 4'-0" high; 2'-0" wide ASSUMED)` });
+      box(w, Wr[0], ep.floor_top + ac.h, a0, Wr[2], epT, a1, { ...ow, src: `${ow.src}; ${sw}; over the access opening (detail A "Access opng see Arch."; arch section A: 4'-0" high; 3'-0" wide, centred on 103'-0": the user, v2.8.7)` });
     } else wallA(Wr, 'the west wall');
     // the inside NW corner, 4" x 4" (detail A), round 703's casing
     if (EP2.chamfer) {

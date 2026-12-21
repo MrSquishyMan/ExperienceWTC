@@ -93,7 +93,7 @@ All 642 ends looked at alone, from above and from below, and every bolt measured
 every leg without a bolt).  Found and put right:
 
 - **23 framed ends had no bolts through the girder** (17.4K, 54.1K, 70.7K on 5621, 5824, 5794 ...): two girders of one number stand on one line and the generator measured the end against the first,
-  "past the girder's end".  Each end now takes the girder it stands on (`FINE['own']`, on B1).  B2 (about 26 ends) and B3 (about 20) have the same fault, not touched here.
+  "past the girder's end".  Each end now takes the girder it stands on.  B2 (26 ends), B3 (24) and B5 (17) had the same fault, cured in v2.8.7.
 - 1" and 7/8" bolts at least 1" from an edge where the drawing leaves them the choice; a bolt shared by two ends' legs in the middle of their lap; 364B's second line 2 1/2" on.
 - 5557's angles and plate bent along its skewed web, their bolts square to it (they stood across it).
 - 337A: 3134's bolts 2 1/2" apart, clear of the 12WF120's web.
