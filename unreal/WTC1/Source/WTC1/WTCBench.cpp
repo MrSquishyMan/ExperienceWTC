@@ -1,6 +1,5 @@
 #include "WTCBench.h"
 
-#include "WTCAmbience.h"
 #include "WTCAudio.h"
 #include "WTCCharacter.h"
 #include "WTCPlayerController.h"
@@ -205,7 +204,7 @@ void UWTCBench::Begin(FPhase& P)
 			Body = Cast<AWTCCharacter>(C->GetPawn());
 			if (Body.IsValid()) Body->Drive(0.f, 0.f, false, false, false);
 		}
-		else if (P.Kind == TEXT("walk") && Body.IsValid()) { Body->TakeStepCounts(); Body->Drive(1.f, 0.f, false, false, false); Notes.Add(FString::Printf(TEXT("walk from %s"), *Body->GetActorLocation().ToString())); }
+		else if (P.Kind == TEXT("walk") && Body.IsValid()) { Body->Drive(1.f, 0.f, false, false, false); Notes.Add(FString::Printf(TEXT("walk from %s"), *Body->GetActorLocation().ToString())); }
 		else if (P.Kind == TEXT("plain")) Notes.Add(FString::Printf(TEXT("plain view asked: %d"), C->SetOption(TEXT("view"), 1.f) ? 1 : 0));
 		else if (P.Kind == TEXT("lit")) C->SetOption(TEXT("view"), 0.f);
 		return;
@@ -262,7 +261,7 @@ void UWTCBench::End(FPhase& P)
 		{
 			Body->Drive(0.f, 0.f, false, false, false);
 			double S = 0.0; for (float X : Dt) S += X;
-			Notes.Add(FString::Printf(TEXT("walk to %s at %.1f fps; steps heard: '%s'"), *Body->GetActorLocation().ToString(), Dt.IsEmpty() ? 0.0 : Dt.Num() / (S / 1000.0), *Body->TakeStepCounts()));
+			Notes.Add(FString::Printf(TEXT("walk to %s at %.1f fps, on %s"), *Body->GetActorLocation().ToString(), Dt.IsEmpty() ? 0.0 : Dt.Num() / (S / 1000.0), *Body->GetUnderfoot()));
 		}
 		if (P.Kind == TEXT("plain") && PC.IsValid())
 			Notes.Add(FString::Printf(TEXT("plain view on: %d; pieces in the plain colour %d of %d"), PC->IsPlainView() ? 1 : 0, PC->CountSitePieces(TEXT(""), 3), PC->CountSitePieces(TEXT(""), 0)));
@@ -284,19 +283,13 @@ void UWTCBench::End(FPhase& P)
 void UWTCBench::PlanSound()
 {
 	auto Add = [this](const TCHAR* Kind, const TCHAR* Name, float Dur) { Plan.Add({ Kind, Name, Dur }); };
-	// the atmosphere first, at the menu over the site, then none of it (wtc.Atmosphere 0) while the single sounds are measured
-	Add(TEXT("air"), TEXT("the main menu, high over the site"), 8.f);
-	Add(TEXT("silence"), TEXT("the atmosphere off"), 3.f);
+	// v2.7.15: the menus' two sounds, and nothing else, at the menu or on the walk
+	Add(TEXT("quiet"), TEXT("the main menu"), 3.f);
 	Add(TEXT("ui"), TEXT("tick"), 0.8f); Add(TEXT("ui"), TEXT("click"), 0.8f);
 	Add(TEXT("hover"), TEXT("the pointer on to a menu button"), 0.8f); Add(TEXT("press"), TEXT("a menu button pressed"), 0.8f);
 	if (FParse::Param(FCommandLine::Get(), TEXT("wtcpress"))) { for (int32 K = 0; K < 14; ++K) { Add(TEXT("hover"), TEXT("the pointer on to a menu button"), 0.6f); Add(TEXT("press"), TEXT("a menu button pressed"), 0.6f); } return; }   // (only the button, over and over)
-	// what is far off, out in the open (the menu is)
-	for (const TCHAR* K : { TEXT("horn"), TEXT("sparrow"), TEXT("gull"), TEXT("truck"), TEXT("ship") }) Add(TEXT("far"), K, FCString::Strcmp(K, TEXT("truck")) == 0 || FCString::Strcmp(K, TEXT("ship")) == 0 ? 8.f : 3.5f);
 	Add(TEXT("explore"), TEXT("Explore"), 3.f);
-	for (const TCHAR* K : { TEXT("concrete"), TEXT("stone"), TEXT("gravel"), TEXT("soil"), TEXT("wood"), TEXT("tile"), TEXT("grate"), TEXT("stair"), TEXT("plate"), TEXT("steel"), TEXT("rung") }) Add(TEXT("step"), K, 1.f);
-	for (const TCHAR* K : { TEXT("concrete_run"), TEXT("concrete_soft"), TEXT("concrete_jump"), TEXT("concrete_land"), TEXT("grate_run"), TEXT("grate_land") }) Add(TEXT("step"), K, 1.2f);
-	// and the body's own, as they are heard, on B6 with the air round it: walking, running, a jump
-	Add(TEXT("air"), TEXT("B6, standing"), 5.f);
+	Add(TEXT("quiet"), TEXT("B6, standing"), 3.f);
 	Add(TEXT("walk"), TEXT("walking on B6"), 3.f); Add(TEXT("run"), TEXT("sprinting back"), 1.5f); Add(TEXT("jump"), TEXT("a jump on the spot"), 1.6f);
 }
 
@@ -344,14 +337,9 @@ void UWTCBench::BeginSound(FPhase& P)
 		Body = Cast<AWTCCharacter>(C->GetPawn());
 		if (Body.IsValid()) Body->Drive(0.f, 0.f, false, false, false);
 	}
-	else if (P.Kind == TEXT("step")) C->PlayStepSound(P.Name, 1, 1.f);
-	else if (P.Kind == TEXT("far")) { GEngine->Exec(GetWorld(), TEXT("wtc.Atmosphere 1")); C->PlayFarSound(P.Name); GEngine->Exec(GetWorld(), TEXT("wtc.Atmosphere 0")); }
-	else if (P.Kind == TEXT("silence")) GEngine->Exec(GetWorld(), TEXT("wtc.Atmosphere 0"));
-	else if (P.Kind == TEXT("air")) GEngine->Exec(GetWorld(), TEXT("wtc.Atmosphere 1"));
-	else if (Body.IsValid())
+	else if (Body.IsValid() && P.Kind != TEXT("quiet"))
 	{
 		if (P.Kind == TEXT("run")) Body->SetLook(FRotator(0.f, Body->GetActorRotation().Yaw + 180.f, 0.f));
-		Body->TakeStepCounts();
 		Body->Drive(P.Kind == TEXT("jump") ? 0.f : 1.f, 0.f, P.Kind == TEXT("run"), P.Kind == TEXT("jump"), false);
 	}
 }
@@ -366,9 +354,8 @@ void UWTCBench::EndSound(FPhase& P)
 	if ((P.Kind == TEXT("walk") || P.Kind == TEXT("run") || P.Kind == TEXT("jump")) && Body.IsValid())
 	{
 		Body->Drive(0.f, 0.f, false, false, false);
-		Notes.Add(FString::Printf(TEXT("%s: heard '%s'"), *P.Name, *Body->TakeStepCounts()));
+		Notes.Add(FString::Printf(TEXT("%s: to %s, on %s"), *P.Name, *Body->GetActorLocation().ToString(), *Body->GetUnderfoot()));
 	}
-	if (P.Kind == TEXT("air") && PC.IsValid()) Notes.Add(FString::Printf(TEXT("%s: %s"), *P.Name, *PC->GetAtmosphere()));
 	// (a game without the focus is muted by Unreal: whether this one had it)
 	Rows.Add(FString::Printf(TEXT("{\"kind\": %s, \"name\": %s, \"at\": %.3f, \"until\": %.3f, \"focus\": %s, \"app_volume\": %.2f}"),
 		*Q(P.Kind), *Q(P.Name), P.At, P.Until, FPlatformApplicationMisc::IsThisApplicationForeground() ? TEXT("true") : TEXT("false"), FApp::GetVolumeMultiplier()));
@@ -389,12 +376,11 @@ void UWTCBench::Finish()
 	if (bSmoke && PC.IsValid())
 	{
 		AWTCPlayerController* C = PC.Get();
-		const UWTCAmbience* Air = GetWorld()->GetSubsystem<UWTCAmbience>();
 		UWTCAudio* A = W ? W->GetSubsystem<UWTCAudio>() : nullptr;
 		J += FString::Printf(TEXT(" \"pieces\": {\"structural\": %d, \"architectural\": %d, \"surroundings\": %d}, \"ways\": [%d, %d, %d], \"sounds\": %d, \"stops_actor\": %s,\n"),
 			C->CountSitePieces(TEXT("structural"), 0), C->CountSitePieces(TEXT("architectural"), 0), C->CountSitePieces(TEXT("surroundings"), 0),
 			Body.IsValid() ? Body->CountWays(0) : -1, Body.IsValid() ? Body->CountWays(1) : -1, Body.IsValid() ? Body->CountWays(2) : -1,
-			(A ? A->CountSounds() : -1) + (Air ? Air->CountSounds() : 0), Stops.IsValid() ? TEXT("true") : TEXT("false"));
+			A ? A->CountSounds() : -1, Stops.IsValid() ? TEXT("true") : TEXT("false"));
 		J += FString::Printf(TEXT(" \"sound_classes\": %d,\n"), A ? A->CountClasses() : -1);
 	}
 	J += TEXT(" \"memory_end\": {") + Memory() + TEXT("},\n");

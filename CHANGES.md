@@ -6,12 +6,12 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.7 — 2026-12-19 – 12-20 (rounds v2.7.1 – v2.7.14) — the engine: Unreal Engine 5, real-time light, the game rebuilt in it
+## v2.7 — 2026-12-19 – 12-20 (rounds v2.7.1 – v2.7.15) — the engine: Unreal Engine 5, real-time light, the game rebuilt in it
 
 The eighth conversation, on the user's computer (RTX 5080).  The user asked for a modern engine's look and feel, light that updates in real time, and 120 fps as the
 baseline.  The browser engine was measured and its light settled first.  Then the browser build became the plain-colour viewer, and the game moved to Unreal Engine
 5.9: generated from the world model by scripts, with everything the viewer had rebuilt in it, and packaged as a standalone game.  The user then walked it and sent six
-things to do before B1 (v2.7.12 – v2.7.14).
+things to do before B1 (v2.7.12 – v2.7.15).
 
 ### Added
 
@@ -25,14 +25,11 @@ things to do before B1 (v2.7.12 – v2.7.14).
 - **Options kept between sessions (v2.7.8):** Graphics (presets Low – Epic, and each group on its own) and Controls (frame-rate limit, window, field of view, bobbing, the
   info overlay, walking speed, the mouse); the info overlay over the walk.
 - **Layers, Audio and the plain-colour view in Unreal (v2.7.9);** the menu's sounds.
-- **Ladders, steep stairs, doors and footsteps in Unreal (v2.7.10):** the viewer's walk complete; a line under the view says what E does.
+- **Ladders, steep stairs and doors in Unreal (v2.7.10):** the viewer's walk complete; a line under the view says what E does.
 - **The standalone game (v2.7.11):** packaged, 647 MB (`unreal/build/Shipping/Windows/WTC1.exe`, made by `python unreal/run.py package`), with its own benchmark.  At
   Epic: 275 – 320 fps, 1.8 GB of RAM, 3.8 GB of GPU memory, the menu up 2.2 s after the start.  High 351 – 390 fps, Medium 426 – 446, Low 428 – 450.
 - **The trench covers (v2.7.13):** look at any of the 66 checkered plates and press E or click: it is lifted, carried over and laid on the clear floor beside the trench; again
   puts it back.  The open trench can be dropped into and jumped out of.
-- **The sound (v2.7.14), all made in code:** steps on concrete, stone, gravel, soil, wood, tile, grating, stairs, plates, steel and rungs, each its own walking, sprinting,
-  crouched, jumping and landing; the wind, the city around, car horns, a truck, a ship on the river, sparrows and gulls; how much of the outside is heard, and how much
-  echo a step has, by how open the place is (measured from the ears, so new levels are heard at once); the covers lifted and set down.
 - **One command per step** (`python unreal/run.py`): compile, export, build, walk, menu, look, sound, bench, package, standalone, play (`unreal/README.md`).
 
 ### Changed or corrected
@@ -50,6 +47,8 @@ things to do before B1 (v2.7.12 – v2.7.14).
 - **The FE50 pit (v2.7.12):** the B6 slab runs over the pit's walls to their inside faces (it stopped 6" short of them, which left the stray piece at the corner).
 - **The FAI plenum's west strip (v2.7.12):** its railing carried round the north end, as A-A-9 draws it.
 - **The menu's sounds were silent (v2.7.14):** since v2.7.9 no button of the menus had played its tick or click (Unreal's button dropped them).  Fixed and louder.
+- **Only the menus have sounds (v2.7.15):** steps, jumps, landings, the trench covers and an outside atmosphere were made in code in v2.7.14, and taken out again: they sounded
+  wrong.  The browser viewer's metal steps (v2.6.9) went with them.
 
 ### Decisions with the user
 
@@ -58,6 +57,7 @@ things to do before B1 (v2.7.12 – v2.7.14).
 - **Unreal Engine 5.9 is the engine** ("Move to Unreal"), after a trial; Unity was weighed and set aside.  The game's code is C++.
 - Where the work happens (PROCESS §3a): at the desktop; away through Remote Control; away with the desktop off, in a cloud conversation (the structure and the viewer, not Unreal).
 - RULES 143: no file of the user's is opened except under `Dropbox/WTC/`.
+- No sounds made by formula (v2.7.15): "you can scrap player sounds for now, just leave the gui stuff."
 - The rest of v2.7 brought the Unreal side up to the viewer (menus, interactions, the live panorama); v2.8 picks up with B1.
 
 ### Handed on (HANDOFF §7)
@@ -66,7 +66,7 @@ things to do before B1 (v2.7.12 – v2.7.14).
 - In Unreal, when their time comes: the fixtures as lights in lumens; the doors with the architecture; textures for the nine flat materials; the surroundings; the
   packaged game's icon and an installer.
 - Unanswered: which other lighting faults the user sees; the lowest machine to plan for.
-- The atmosphere leaves out sirens and aircraft on purpose (the site stands on the morning of September 11, 2001); the user's to change.
+- Sounds beyond the menus': recorded ones, when the user wants them, chosen by their ear.
 
 ### Open assumptions
 
@@ -79,7 +79,7 @@ things to do before B1 (v2.7.12 – v2.7.14).
 Rounds: v2.7.1 the engine measures itself · v2.7.2 the light settles · v2.7.3 the browser build becomes the plain-colour viewer · v2.7.4 the Unreal trial · v2.7.5 Unreal
 is the engine; the scans · v2.7.6 the player walks · v2.7.7 the menus over a live panorama · v2.7.8 Options · v2.7.9 Layers, Audio, the plain-colour view · v2.7.10
 ladders, steep stairs, doors, footsteps · v2.7.11 the standalone game, measured · v2.7.12 the user's walk: the grating, the pits, the railing · v2.7.13 the trench covers ·
-v2.7.14 the sound
+v2.7.14 the sound · v2.7.15 the menus' sounds alone
 
 ---
 

@@ -8,6 +8,7 @@
                                        opens and closes by itself); then the plain-colour view's materials and the sounds (v2.7.9), the ways (v2.7.10)
     python unreal/run.py plain         the plain-colour view's materials alone (unreal/scripts/build_plain.py, v2.7.9)
     python unreal/run.py audio         the sounds and their volumes alone (unreal/scripts/build_audio.py, v2.7.9)
+    python unreal/run.py sound [--editor]   what the speakers are given: the menus' sounds and nothing else, by Windows' own level meter (v2.7.14)
     python unreal/run.py ways          the ladders, steep stairs and sounding metal put in the map alone (unreal/scripts/build_ways.py, v2.7.10)
     python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
                                        unreal/import/shots/game, numbers in unreal/import/bench_game.txt   [--editor] [--warm S]
@@ -265,10 +266,10 @@ def standalone(config='Shipping', what='bench', warm=60, options='', cvars='', t
     return d
 
 def sound(config='Shipping', options='', tag=''):
-    """v2.7.14: what the speakers are given: the packaged game plays every sound, one after another with silence between (-wtcsound,
+    """v2.7.14: what the speakers are given: the packaged game plays the menus' two sounds, by call and with a real pointer, then walks, sprints and jumps on B6 (-wtcsound,
     Source/WTC1/WTCBench), while Windows' own level meter of its audio session is read from outside (scripts/meter.ps1).  (Unreal mutes a game
     whose window has not the focus; this check turns that off for itself, so it need not take the focus.)  Writes unreal/build/runs/sound_<config><tag>/ (sound.json, meter.json);
-    prints each sound's loudest level (dB under full scale) against the quiet before it."""
+    prints each one's loudest level (dB under full scale).  v2.7.15: the menus sound, nothing else does."""
     out = os.path.join(BUILD, 'runs', f'sound_{config}{tag}'); user = os.path.join(BUILD, 'user', config)
     for d in (out, user): shutil.rmtree(d, ignore_errors=True)
     os.makedirs(out)
@@ -297,11 +298,8 @@ def sound(config='Shipping', options='', tag=''):
     near = lambda a, b: abs(P[a] - P[b]) < 2
     check("the pointer on to a menu button plays the tick, a press the click", near('hover the pointer on to a menu button', 'ui tick') and near('press a menu button pressed', 'ui click') and P['ui tick'] > -30,
           f"{P['hover the pointer on to a menu button']:.1f} / {P['ui tick']:.1f}, {P['press a menu button pressed']:.1f} / {P['ui click']:.1f} dB")
-    S = [k for k in P if k.startswith(('step ', 'far '))]; check(f'every ground, gait and far-off sound comes out ({len(S)})', all(P[k] > -50 for k in S), 'the quietest ' + min(S, key=P.get) + f' {min(P[k] for k in S):.1f} dB')
-    check('running louder than walking, a landing more, crouched less', P['step concrete_land'] > P['step concrete_run'] > P['step concrete'] > P['step concrete_soft'], ', '.join(f"{k[14:] or 'walk'} {P[k]:.1f}" for k in P if k.startswith('step concrete')))
-    air = [k for k in M if k.startswith('air ')]; check('the atmosphere heard at the menu and on B6, quieter there', M[air[0]] > -60 and M[air[1]] > -70 and M[air[0]] > M[air[1]], f'{M[air[0]]:.1f}, {M[air[1]]:.1f} dB mean')
-    check('none of it when turned off', P['silence the atmosphere off'] < P[air[0]] , f"{M['silence the atmosphere off']:.1f} dB mean")
-    check('the steps on B6 stand clear of its air', P['walk walking on B6'] > P[air[1]] + 6 and P['run sprinting back'] > P['walk walking on B6'], f"walking {P['walk walking on B6']:.1f}, sprinting {P['run sprinting back']:.1f}, the air {P[air[1]]:.1f} dB")
+    S = [k for k in P if k.split(' ')[0] in ('quiet', 'walk', 'run', 'jump')]; loud = max(S, key=P.get)
+    check(f'silence everywhere else ({len(S)}: the menu, B6, walking, sprinting, a jump)', all(P[k] < -80 for k in S), f'the loudest {loud} {P[loud]:.1f} dB')
     if any('buttons found' in n for n in d.get('notes', [])): print('  DISTURBED: someone used the window meanwhile (its menu was gone): run it again'); checks.append(False)
     print(f'  {sum(checks)} of {len(checks)} ok'); d['checks'] = [sum(checks), len(checks)]
     json.dump(d, open(os.path.join(out, 'sound.json'), 'w', encoding='utf-8'), indent=1); return d

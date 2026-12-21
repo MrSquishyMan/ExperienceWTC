@@ -1,7 +1,5 @@
 #include "WTCCover.h"
 
-#include "WTCAudio.h"
-
 #include "Components/StaticMeshComponent.h"
 #include "Engine/OverlapResult.h"
 #include "Engine/StaticMesh.h"
@@ -66,7 +64,6 @@ bool AWTCCover::Use(const AActor* Body, const FVector& Feet, float Radius, bool 
 	// carried, it passes the body (it does not push it); set down, it is solid again
 	GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	SetActorTickEnabled(true);
-	bDownHeard = false;
 	return true;
 }
 
@@ -79,7 +76,7 @@ void AWTCCover::Tick(float Dt)
 bool AWTCCover::Lift(bool bAtOnce)
 {
 	if (!Use(nullptr, FVector::ZeroVector, 0.f, true)) return false;
-	if (bAtOnce) { bDownHeard = true; Set(1.f); } else Hear(TEXT("lift"));
+	if (bAtOnce) Set(1.f);
 	return true;
 }
 
@@ -94,18 +91,11 @@ void AWTCCover::Set(float InT)
 	P.Z += LIFT * Up;
 	const FQuat Q(FVector(-D.Y, D.X, 0.0), FMath::DegreesToRadians(TILT * Up));
 	SetActorLocationAndRotation(T >= 1.f ? To : P, T >= 1.f ? FQuat::Identity : Q);
-	if (T >= 0.965f && !bDownHeard) { bDownHeard = true; Hear(bAside ? TEXT("set") : TEXT("home")); }   // (its first edge touches a little before it lies flat)
 	if (T >= 1.f)
 	{
 		GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
 		SetActorTickEnabled(false);
 	}
-}
-
-void AWTCCover::Hear(const TCHAR* What) const
-{
-	if (const UWorld* W = GetWorld())
-		if (UWTCAudio* A = W->GetSubsystem<UWTCAudio>()) A->PlayCover(What, GetActorLocation());
 }
 
 FVector AWTCCover::FindPlace() const

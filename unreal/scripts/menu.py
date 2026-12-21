@@ -275,27 +275,20 @@ SOUNDS = [   # (name, Master, Interface, 0 the tick / 1 the click, paused, the l
     ('click_kept', None, None, 1, False, CK * 0.6 * 0.5), ('click_interface_100', 0.6, 1.0, 1, False, CK * 0.6),
     ('click_master_0', 0.0, 1.0, 1, False, 0.0), ('click_100', 1.0, 1.0, 1, False, CK), ('click_paused', 1.0, 1.0, 1, True, CK),
     ('tick_100', 1.0, 1.0, 0, False, TK)]
-# v2.7.10: a step's sound (the stair's first take, exactly) through the Player volume: 100, 50, and Master 0; (name, Master, Player)
-STEPS = [('step_player_100', 1.0, 1.0), ('step_player_50', 1.0, 0.5), ('step_master_0', 0.0, 1.0)]
 def sound(i, part):
-    if i >= len(SOUNDS):
-        name, m, p = STEPS[i - len(SOUNDS)]; which, paused_ = None, False
-    else: name, m, v, which, paused_, _ = SOUNDS[i]
+    name, m, v, which, paused_, _ = SOUNDS[i]
     def f():
         try:
             if part == 0:
-                if which is None: pc.set_option('vol.master', m); pc.set_option('vol.player', p)
-                elif m is not None: pc.set_option('vol.master', m); pc.set_option('vol.interface', v)
+                if m is not None: pc.set_option('vol.master', m); pc.set_option('vol.interface', v)
                 if paused_: unreal.GameplayStatics.set_game_paused(world, True)
                 unreal.AudioMixerLibrary.start_recording_output(world, 2.0)
-            elif part == 1 and which is None: log('sound', name, 'played', pc.play_step_sound('stair', 1, 1.0))
             elif part == 1: pc.play_interface_sound(which); log('sound', name, 'played', 'paused' if paused() else '')
             else:
                 unreal.AudioMixerLibrary.stop_recording_output(world, unreal.AudioRecordingExportType.WAV_FILE, f'wtc_{name}', '')
                 if paused_: unreal.GameplayStatics.set_game_paused(world, False)
         except Exception as e: log('sound', name, part, 'error:', repr(e))
     return f
-STEP_WAV_PEAK = 0.0   # the stair's first take's own peak (unreal/import/sounds), read below
 def wav_peak(path):
     """a wave file's peak (0 .. 1), 16-bit or 32-bit float"""
     d = open(path, 'rb').read(); i = 12; fmt = bits = None; peak = 0.0
@@ -307,8 +300,6 @@ def wav_peak(path):
             elif bits == 16: v = struct.unpack(f'<{len(body) // 2}h', body[:len(body) // 2 * 2]); peak = max((abs(x) for x in v), default=0) / 32768
     return peak
 def sound_checks():
-    global STEP_WAV_PEAK
-    STEP_WAV_PEAK = wav_peak(os.path.join(IMPORT, 'sounds', 'step_stair_walk_1.wav'))
     peaks = {}
     for name, *_ in SOUNDS:
         f = os.path.join(BOUNCED, f'wtc_{name}.wav'); peaks[name] = round(wav_peak(f), 4) if os.path.exists(f) and os.path.getmtime(f) >= T0 else None
@@ -322,23 +313,10 @@ def sound_checks():
     ok = all(abs(rel[n] - want[n]) <= 0.02 + 0.05 * want[n] for n in rel)
     check('each sound at the wave\'s peak x Master x Interface (kept 60 x 50, 60 x 100, Master 0, 100 x 100, paused, the tick)', ok,
           {n: f'{rel[n]} (want {want[n]:.3f})' for n in rel})
-    # v2.7.10: the feet's sounds go through the Player volume (and Master)
-    sp = {}
-    for name, *_ in STEPS:
-        f = os.path.join(BOUNCED, f'wtc_{name}.wav'); sp[name] = round(wav_peak(f), 4) if os.path.exists(f) and os.path.getmtime(f) >= T0 else None
-    R['step_peaks'] = sp
-    full, half_, off = sp['step_player_100'], sp['step_player_50'], sp['step_master_0']
-    check('a step\'s sound at Player 100 plays, at 50 half as loud, at Master 0 not at all', full and full > 0.02 and half_ is not None and abs(half_ / full - 0.5) < 0.03 and off == 0,
-          f'{sp}; the output\'s gain on it {full / STEP_WAV_PEAK if full else 0:.3f} (its wave peaks at {STEP_WAV_PEAK:.3f})')
-    # the viewer's balance between them: the same gain from wave to output for both (v2.7.10: the interface's sounds were mono, half as loud)
-    ks = full / STEP_WAV_PEAK if full and STEP_WAV_PEAK else 0
-    check('the interface\'s and the feet\'s sounds at the viewer\'s balance (the output\'s gain the same on both)', k and ks and abs(k / ks - 1) < 0.03, f'click {k:.3f}, step {ks:.3f}')
 
 if PART == 2:
     plan = [(5.0, found), (2.0, lambda: shot('13_plain_kept')), (1.0, lambda: pixels.append(('13_plain_kept', 0.86, 0.06, rgb(PLAIN.get('sky', 0)), 'the sky (the kept plain view)')))]
-    plan += [(0.6, lambda: con('wtc.Atmosphere 0'))]   # v2.7.14: only the sound under test in the recording
-    for i in range(len(SOUNDS) + len(STEPS)): plan += [(0.3, sound(i, 0)), (0.6, sound(i, 1)), (0.3, sound(i, 2))]
-    plan += [(0.1, lambda: con('wtc.Atmosphere 1'))]
+    for i in range(len(SOUNDS)): plan += [(0.3, sound(i, 0)), (0.6, sound(i, 1)), (0.3, sound(i, 2))]
     plan += [(1.0, lambda: (pc.set_option('vol.master', 0.6), pc.set_option('vol.interface', 0.5), pc.set_option('vol.player', 0.8))), (2.0, found_walk), (1.0, found_walk2), (1.0, defaults)]
 
 def tick(dt):

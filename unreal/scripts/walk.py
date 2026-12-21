@@ -13,19 +13,18 @@ crouched.  Writes unreal/import/walk.json and walk_log.txt; the pictures to unre
 v2.7.10, E and the ways (the viewer's src/engine/player.ts), each checked ok / FAIL:
   door    a test door across the lane stops the body; E (looking at it) opens it a quarter turn in 1.1 s; the body walks through
   ladder  two of the site's (from site.json's ways): one up from its foot and down again, one down from its head and up again; E takes
-          hold (the hint first), W / S climb at 5.2 ft/s, off at each end on the step-off point, a rung's sound every other rung
+          hold (the hint first), W / S climb at 5.2 ft/s, off at each end on the step-off point
   stair   each steep stair, up from its foot and down from its head: on its nosing line at 0.4 of the walking pace, off on the floor at the
-          other end; the steps sound 'stair' on it, 'grate' on the 16 / 17 shaft's grating; on concrete none (the lane's walk)
+          other end; the body told to be on a 'stair' there
   hidden  with the architectural layer hidden, its ladder is not offered nor taken
 Pictures (with the interface): the ladder's hint, on the ladder, on a steep stair, through the open door.
 v2.7.12, the 16 / 17 shaft's grating (the user: on it the body slid one way and fell through; up its stair it fell through at once):
-  grate   standing on its bars at three spots, 2 s each: still, the feet on the bars' top; walking 2 s across it: on top all the way, its
-          steps sounding 'grate'; and beyond each steep stair's head the body stays on the floor there (the grating, for the shaft's stair)
+  grate   standing on its bars at three spots, 2 s each: still, the feet on the bars' top; walking 2 s across it: on top all the way, on
+          'grate'; and beyond each steep stair's head the body stays on the floor there (the grating, for the shaft's stair)
 v2.7.13, the trenches' cover plates (WTCCover): every one there, with a clear place to be set down; one looked at (the hint), lifted with E, set
           down flat on the floor beside the trench; the body walks into the open trench, is told to step out before the cover goes back, jumps
           out; the cover put back exactly, the body stood on it told to step off, and walked across it; then all of them set aside at once
-v2.7.14, the sound: the steps' kind on concrete and each gait's own (walk, run, crouched, the jump's push, a landing); how open the air is high
-          over the site, on B6 and in the pit, as the atmosphere measures it
+v2.7.15, the walk is silent again: what the feet are on is read from the body itself (get_underfoot), not from the steps' sounds
 Run through the launcher: python unreal/run.py walk
 """
 import glob, json, math, os, shutil, time
@@ -138,8 +137,9 @@ def put(xy, z, yaw, pitch=-8.0):
     """the body standing at a point (its feet at z), looking along yaw"""
     pawn.drive(0.0, 0.0, False, False, False)
     pawn.respawn(unreal.Vector(xy[0], xy[1], z + half_stand() + 3), unreal.Rotator(roll=0.0, pitch=pitch, yaw=yaw))
+under = {}   # what the feet were on since last asked: frames by kind (get_underfoot, every frame)
 def counts():
-    c = pawn.take_step_counts(); return dict((k, int(n)) for k, n in (x.rsplit(' ', 1) for x in c.split(', ') if x)) if c else {}
+    c = dict(under); under.clear(); return c
 def rungs(l): return (l['hang'][0] + l['wall'][0] * 1.15 * FT, l['hang'][1] + l['wall'][1] * 1.15 * FT)
 LADDER_TESTS = [(i, start) for i, start in ((2, 'foot'), (0, 'head')) if i < len(WAYS['ladders'])]
 for i, start in LADDER_TESTS:
@@ -180,21 +180,6 @@ def grate_spots():
     W['grate_spots'] = {'top': top, 'of': (nx + 1) * (ny + 1), 'ok': len(pts)}
     xy = lambda p: (GRATE['min'][0] + FT + p[0] * step, GRATE['min'][1] + FT + p[1] * step)
     return top, [xy(p) for p in spread], (xy(run) if run else None)
-
-# v2.7.14: how open the air is, as the atmosphere measures it from the ears (WTCAmbience): put there with the eyes (flying), a second for it to settle
-AIR = [('high over the site', (30.0, 480.0, 420.0), 0.80, 1.01), ('on the B6 floor, under the slabs', None, 0.0, 0.60), ('in the foundation pit off FE50', (-16.8, 232.4, -7.7), 0.0, 0.05)]
-plan += [(f'air{i}', 1.2) for i in range(len(AIR))]
-def air():
-    t = pc.get_atmosphere(); return t, dict((w.split(' ')[0], float(w.split(' ')[1])) for w in t.split(', ')[:6])
-def begin_air(i):
-    name, p, _, _ = AIR[i]
-    e = unreal.Vector(p[0] * FT, p[2] * FT, (p[1] - 302) * FT) if p else unreal.Vector(R['spawn'][0], R['spawn'][1], R['land_feet'] + 5.4 * FT)
-    pawn.set_eye_at(e, unreal.Rotator(roll=0.0, pitch=0.0, yaw=0.0))
-def end_air(i):
-    name, p, lo, hi = AIR[i]; t, a = air(); W[f'air{i}'] = a
-    check(f'the air {name}: open between {lo:.2f} and {min(hi, 1):.2f}', lo <= a['open'] <= hi, t)
-    if i == len(AIR) - 1: check('the outside quieter and the echo greater the more closed in', W['air0']['city'] > W['air1']['city'] > W['air2']['city'] and W['air0']['echo'] < W['air1']['echo'] and W['air2']['echo'] > 0.2,
-                                ' / '.join(f"city {W[f'air{k}']['city']:.2f} echo {W[f'air{k}']['echo']:.2f}" for k in range(len(AIR))))
 
 def xyz(v): return (v.x, v.y, v.z)
 def look_at(p):
@@ -259,7 +244,7 @@ def end_cover(name, S):
         h = pawn.get_hint(); u = pawn.use(); check('cover: not lifted from under the body', h == 'step off the cover to lift it' and not u and not it.is_aside(), f'{h!r}, use {u}')
     elif name == 'cover_walk':
         pawn.drive(0.0, 0.0, False, False, False); f = [s['feet'] - top for s in S]; n = counts()
-        check('cover: walked across, level and solid, its steps sound \'plate\'', -1 < min(f) and max(f) < 4 and n.get('plate', 0) >= 1, f'feet {min(f):+.1f} .. {max(f):+.1f} cm, {n}')
+        check('cover: walked across, level and solid, the feet on \'plate\'', -1 < min(f) and max(f) < 4 and n.get('plate', 0) >= 5, f'feet {min(f):+.1f} .. {max(f):+.1f} cm, {n}')
     elif name == 'cover_all': check('covers: all set aside at once, none on another', all(C['lifted']), f'{sum(C["lifted"])} of {len(C["lifted"])}, {C["all_ms"]:.0f} ms; not: {[[round(x / FT, 1) for x in xyz(a.get_home())] for a, l in zip(C["all"], C["lifted"]) if not l]}')
     elif name == 'cover_allback':
         off = max(math.dist(xyz(a.get_actor_location()), xyz(a.get_home())) for a in C['all']); check('covers: all put back', all(C['backed']) and off < 0.01 and not any(a.is_aside() for a in C['all']), f'at most {off:.4f} cm off')
@@ -267,7 +252,6 @@ def end_cover(name, S):
 def begin(name):
     log('--', name)
     if name.startswith('cover'): return begin_cover(name)
-    if name.startswith('air'): return begin_air(int(name[3:]))
     if name.startswith('grate'):
         if name == 'grate_find':
             W['grate'] = grate_spots(); log('grating: top', round(W['grate'][0], 1), 'spots', W['grate_spots'], 'walk from', W['grate'][2])
@@ -302,7 +286,6 @@ def begin(name):
 
 def during(name, t, dur):
     if name.startswith('cover'): return during_cover(name, t)
-    if name.startswith('air'): return
     if name == 'grate_walk' and t >= 0.3 and not st.get('grate_go'): st['grate_go'] = True; pawn.drive(1.0, 0.0, False, False, False)
     if name.startswith(('ladder', 'stair', 'door')): return during_way(name, t, dur)
     if name == 'jump' and t >= 0.15 and not st.get('jump_let_go'): st['jump_let_go'] = True; pawn.drive(1.0, 0.0, False, False, False)   # Space let go: one jump
@@ -313,7 +296,6 @@ def end(name):
     S = [s for s in st['samples'] if s['phase'] == name]
     if name.startswith('grate'): return end_grate(name, S)
     if name.startswith('cover'): return end_cover(name, S)
-    if name.startswith('air'): return end_air(int(name[3:]))
     if name.startswith(('ladder', 'stair', 'door', 'hidden')): return end_way(name, S)
     if name == 'land':
         R['spawn'] = loc(); R['land_feet'] = feet(); R['land_mode'] = mode()
@@ -329,24 +311,21 @@ def end(name):
             R['speed_at_block'] = S[-1]['speed']
             log(f"walk {R['walk_cms']:.1f} cm/s; on the 30 cm step: feet up {R['step_up_cm']} cm; stopped at {R['stopped_at']:.1f} cm along, "
                 f"{R['gap_to_block_cm']:.1f} cm from the 45 cm block's face, speed {R['speed_at_block']:.1f}")
-        c = counts(); W['lane_steps'] = c; check('the lane: its steps sound \'concrete\', the test boxes nothing (v2.7.14)', c.get('concrete', 0) >= 4 and set(c) == {'concrete'}, c or 'none')
+        c = counts(); check('the lane: the feet on \'concrete\', the test boxes nothing', c.get('concrete', 0) >= 20 and set(c) == {'concrete'}, c or 'none')
     elif name == 'jump':
         R['jump_rise_cm'] = max(s['feet'] for s in S) - R['jump_from']
         log(f"jump: up {R['jump_rise_cm']:.1f} cm")
-        c = counts(); check('a jump: its push off heard', c.get('jump concrete', 0) == 1, c or 'none')
     elif name == 'settle':
         R['on_block_cm'] = feet() - R.get('floor', R['land_feet'])
         log(f"after the jump, the feet {R['on_block_cm']:.1f} cm over the floor (the block is 45)")
     elif name == 'run':
         steady = [s['speed'] for s in S if 0.6 <= s['t'] - S[0]['t']]
         R['run_cms'] = sum(steady) / max(1, len(steady)); log(f"run {R['run_cms']:.1f} cm/s")
-        c = counts(); check('running: its own steps, not the walk\'s', c.get('run concrete', 0) >= 4 and not c.get('concrete', 0) > 2, c or 'none')
     elif name == 'crouch':
         steady = [s for s in S if 0.6 <= s['t'] - S[0]['t']]
         R['crouch_cms'] = sum(s['speed'] for s in steady) / max(1, len(steady)); R['crouch_half_cm'] = half(); R['eye_crouch_cm'] = eye_over_floor()
         R['crouch_radius_cm'] = cap.get_scaled_capsule_radius()
         log(f"crouch {R['crouch_cms']:.1f} cm/s, half height {half():.2f}, radius {R['crouch_radius_cm']:.2f}, eyes {R['eye_crouch_cm']:.1f} cm over the floor")
-        c = counts(); check('crouched: its own steps', c.get('soft concrete', 0) >= 2, c or 'none')
     elif name == 'stand':
         R['eye_stand_again_cm'] = eye_over_floor(); log(f"stood: eyes {R['eye_stand_again_cm']:.1f} cm over the floor, radius {cap.get_scaled_capsule_radius():.2f}")
     elif name == 'fly':
@@ -356,7 +335,6 @@ def end(name):
         R['fall_landed_mode'] = mode(); R['fall_feet'] = feet()
         log(f"flight left {R['fly_top'] - R['fly_from']:.0f} cm up: fell {R['fly_top'] - R['fall_feet']:.0f} cm and landed (mode {mode()}); "
             f"{R['fall_feet'] - R['fly_from']:.0f} cm over where it took off (on whatever it flew up through)")
-        c = counts(); check('a fall: its landing heard', any(k.startswith('land ') for k in c), c or 'none')
 
 def begin_way(name):
     sample_hold.clear()
@@ -433,21 +411,21 @@ def end_way(name, S):
         speeds = sorted(abs(x[4]) for x in on[len(on) // 4: -len(on) // 4 or None])
         v = speeds[len(speeds) // 2] if speeds else 0
         p = loc(); dxy = math.hypot(p[0] - end_xy[0], p[1] - end_xy[1]); dz = feet() - end_z
-        n = counts(); expect = abs(end_z - r['from']) / (2 * l['rung'])
+        n = counts()
         what = f'ladder {i} {"up" if up else "down"}'
         check(f'{what}: E takes hold (the hint {r["hint_before"]!r})', r['used'] and r['hold'] == f'ladder {i}' and r['hint_before'] == 'E   climb the ladder', r['hold'])
         check(f'{what}: climbed at {v:.1f} cm/s (5.2 ft/s = {CLIMB:.1f})', abs(v - CLIMB) < 3, f'{len(on)} frames on it')
         # (off at the step-off point at the end's height; where that is over a lower floor, as behind a pit's curb, the body drops on to it)
         check(f'{what}: off at its {"top" if up else "foot"} on the step-off point', off_at is not None and dxy < 15 and -35 < dz < 8 and pawn.get_hold() == '',
               f'{dxy:.1f} cm from it, feet {dz:+.1f} cm, mode {mode()}, off {off_at} s into the leg')
-        check(f'{what}: a rung\'s sound every other rung', abs(n.get('rung', 0) - (expect + 1)) <= 1.5, f'{n} for {expect:.1f} pairs of rungs + taking hold')
-        W[name].update(v=v, dxy=dxy, dz=dz, steps=n)
+        check(f'{what}: the feet on its rungs', n.get('rung', 0) >= 20, n)
+        W[name].update(v=v, dxy=dxy, dz=dz, under=n)
     elif name.startswith('stair'):
         k = int(name[5:].split('_')[0]); c = WAYS['climbs'][k]; leg = name.split('_')[1]
         if leg in ('go', 'turn'): return
         n = counts()
         if leg == 'on':
-            W[name] = {'steps': n}; dz = feet() - c['b'][1]; log(f'stair {k}: on beyond its head {n}')
+            W[name] = {'under': n}; dz = feet() - c['b'][1]; log(f'stair {k}: on beyond its head {n}')
             # v2.7.12: and still up there (up the shaft's stair the body fell through the grating at once, the user)
             check(f'stair {k}: beyond its head the body stays on the floor there', -STEP_CM < dz < 6 and mode().startswith('MOVE_WALKING'), f'feet {dz:+.1f} cm, mode {mode()}')
             return
@@ -459,8 +437,8 @@ def end_way(name, S):
         # (the floor there at the line's height; where it is lower by less than a step, the body steps down on to it, as the viewer's)
         check(f'{what}: off on the floor at its {"head" if leg == "up" else "foot"}', on and pawn.get_hold() == '' and -STEP_CM < dz < 6 and mode().startswith('MOVE_WALKING'),
               f'feet {dz:+.1f} cm from the line\'s end, mode {mode()}')
-        check(f'{what}: its steps sound \'stair\'', n.get('stair', 0) >= 2, n)
-        W[name].update({'v': v, 'dz': dz, 'steps': n, 'frames_on': len(on)})
+        check(f'{what}: the feet on \'stair\'', n.get('stair', 0) >= 20, n)
+        W[name].update({'v': v, 'dz': dz, 'under': n, 'frames_on': len(on)})
     elif name == 'door_walk':
         a = along(); W['door_stopped'] = a
         check('door: closed, it stops the body', W.get('door') and abs((W['door_face'] - a) - 0.9 * FT) < 6, f'stopped {W["door_face"] - a:.1f} cm from its face (the body\'s radius {0.9 * FT:.1f})')
@@ -491,7 +469,7 @@ def end_grate(name, S):
         v = sorted(s['speed'] for s in go)[len(go) // 2] if go else 0; n = counts()
         check('grating: walks across it on its bars', -3 < lo and hi < 3 and abs(v - PACE_WALK) < 8 and mode().startswith('MOVE_WALKING'),
               f'feet {lo:+.1f} .. {hi:+.1f} cm from the top, {v:.1f} cm/s, {drift:.0f} cm walked, mode {mode()}')
-        check('grating: its steps sound \'grate\'', n.get('grate', 0) >= 2, n)
+        check('grating: the feet on \'grate\'', n.get('grate', 0) >= 20, n)
 
 def collect():
     got = sorted([f for f in glob.glob(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_saved_dir()), 'Screenshots', '**', '*.png'), recursive=True)
@@ -505,6 +483,7 @@ def tick(dt):
     if 'p0' not in st: st['p0'] = st['t']; begin(name)
     st['t'] += dt; t = st['t'] - st['p0']
     sample(name); during(name, t, dur)
+    if on := str(pawn.get_underfoot()): under[on] = under.get(on, 0) + 1
     if t >= dur:
         end(name); st['i'] += 1; st.pop('p0')
         if st['i'] >= len(plan): finish()

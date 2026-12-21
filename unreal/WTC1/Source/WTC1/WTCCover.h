@@ -3,7 +3,7 @@
 // site by itself (tools/unreal/export.ts `covers`; its mesh centred on it), placed by unreal/scripts/build_site.py; the layers and the plain-colour
 // view treat it as any other piece (WTCSite, by its mesh's name).
 // Where it is set down is found when it is lifted: beside the trench, flat on the floor, clear of everything standing or lying there (columns, curbs,
-// other covers, the body), the side away from the body first.  What lies in the trench stays.  v2.7.14: heard as it is lifted and as it lands.
+// other covers, the body), the side away from the body first.  What lies in the trench stays.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -66,11 +66,9 @@ private:
 	FVector Home = FVector::ZeroVector, Half = FVector::ZeroVector, From = FVector::ZeroVector, To = FVector::ZeroVector;
 	/** 0 .. 1 along the move */
 	float T = 1.f;
-	bool bAside = false, bDownHeard = true;
+	bool bAside = false;
 
 	void Set(float InT);
-	/** v2.7.14: lifted, set down on the floor, or home on its gaskets, heard where it is */
-	void Hear(const TCHAR* What) const;
 	bool FindSpot(const AActor* Body, const FVector& Feet, FVector& At) const;
 	bool Fits(const FVector2D& P, const AActor* Body, float& FloorZ) const;
 	/** the body's middle over (or within Grow of) the plate's outline at a point */

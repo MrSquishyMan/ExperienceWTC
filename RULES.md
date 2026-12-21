@@ -509,7 +509,7 @@ Tags:
      `top_map.ts`, then `outline_check.py` (looking down) and `joint_check.py` (looking up); what they find goes in `tools/plans/joints.py`.
 140. **A curb goes only where its note's leader points** (v2.6.9, the user, at B4's plenum shafts: the line 6" off the beam on the other sides was the slab's edge), and stops where a trench or a ladder's way crosses it; the rail goes
      on over a trench and opens at a ladder.
-141. **A ladder is taken, not walked into** (v2.6.9, the user): `world.ladders`: E or a click, W / S straight up and down, off at the end it is going to.  Steep stairs stay `world.climbs`.  Metal underfoot sounds (`Player.surface`): a new
-     metal floor's material goes in its `METAL` list.
+141. **A ladder is taken, not walked into** (v2.6.9, the user): `world.ladders`: E or a click, W / S straight up and down, off at the end it is going to.  Steep stairs stay `world.climbs`.  What the feet are on (`Player.surface`): a new
+     metal floor's material goes in the `METAL` list (silent since v2.7.15).
 142. **Walls drawn "alike" are read one by one** (v2.6.9: wall 200's braces and the X's of walls 200 - 400 had been copied from wall 100 since v2.0): each wall, tower and level by its own schedule and elevation; "ASSUMED as" is a
      debt to pay when the sheet is in hand.

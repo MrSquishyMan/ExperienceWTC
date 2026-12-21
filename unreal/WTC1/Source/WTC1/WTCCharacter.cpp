@@ -12,7 +12,6 @@
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
-#include "WTCAudio.h"
 #include "WTCCover.h"
 #include "WTCDoor.h"
 #include "WTCPlayerController.h"
@@ -246,7 +245,6 @@ void AWTCCharacter::Tick(float Dt)
 			if (bSpace) Jump(); else StopJumping();
 			AddMovementInput(In);
 		}
-		Steps(Speed);
 	}
 	bSpaceWas = bSpace;
 	// what E does here (the viewer's line under the middle of the view)
@@ -303,7 +301,6 @@ bool AWTCCharacter::LayerShown(const FString& Layer) const
 void AWTCCharacter::ForgetHolds()
 {
 	LadderIdx = -1; ClimbIdx = -1; Mv.Reset();
-	Walked = 0.f; Fell = 0.f; bHaveLast = false;
 }
 
 bool AWTCCharacter::UseAs(bool bKeyE)
@@ -320,7 +317,7 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 	if (LadderIdx >= 0)
 	{
 		if (!bKeyE) return false;
-		LetGo(false); M->Velocity = FVector::ZeroVector; Walked = 0.f;
+		LetGo(false); M->Velocity = FVector::ZeroVector;
 		return true;
 	}
 	const int32 I = LadderInReach();
@@ -328,7 +325,7 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 	const FWTCLadder& L = Ways->Ladders[I];
 	const FVector P = Feet();
 	if (bIsCrouched) UnCrouch();
-	LadderIdx = I; Walked = 0.f; Fell = 0.f;
+	LadderIdx = I;
 	Mv = FMove{ P, FVector(L.Hang.X, L.Hang.Y, FMath::Clamp(static_cast<float>(P.Z), L.Bottom + 0.3f * FT, L.Top - 1.f * FT)), 0.f, 0.28f, false };
 	M->SetMovementMode(MOVE_Custom, 1);   // moved here, not by Unreal
 	M->Velocity = FVector::ZeroVector;
@@ -385,20 +382,16 @@ void AWTCCharacter::TickLadder(float Dt, float F, bool bFast, bool bDrop)
 		{
 			const bool bOff = V.bOff;
 			Mv.Reset();
-			if (bOff) { LetGo(true); Fell = 0.f; }
-			else Sound(TEXT("rung"), TEXT("walk"), 0.8f);
+			if (bOff) LetGo(true);
 		}
 		return;
 	}
 	if (!Ways || !Ways->Ladders.IsValidIndex(LadderIdx)) { LetGo(false); return; }
 	if (bDrop) { LetGo(false); M->Velocity = FVector::ZeroVector; return; }
 	const FWTCLadder& L = Ways->Ladders[LadderIdx];
-	// straight up with W, straight down with S; a rung of each foot in turn, and its sound every other rung
+	// straight up with W, straight down with S
 	const float Dy = (FMath::Abs(F) > 0.15f ? F : 0.f) * (bFast ? CLIMB_FAST : CLIMB) * FT * Dt;
 	FVector P(L.Hang.X, L.Hang.Y, Feet().Z + Dy);
-	Walked += FMath::Abs(Dy) / FT;
-	const float Every = 2.f * L.Rung / FT;
-	if (Walked >= Every) { Walked -= Every; Sound(TEXT("rung"), TEXT("walk"), bFast ? 1.1f : 0.9f); }
 	const FVector2D* End = P.Z >= L.Top ? &L.Head : P.Z <= L.Bottom ? &L.Foot : nullptr;
 	if (End)
 	{
@@ -478,50 +471,6 @@ bool AWTCCharacter::RoomToStand(const FVector& P) const
 	return !W->OverlapBlockingTestByChannel(P + FVector(0.f, 0.f, Half + 4.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(R * FT - 2.f, Half - 2.f), Q);
 }
 
-void AWTCCharacter::Steps(float Speed)
-{
-	// a step's sound every stride (the viewer's: about 2 1/2 ft at a walk, longer at a run, shorter crouched; on stairs two risers' climb), and one on
-	// landing from a fall; v2.7.14: on every ground, each gait its own takes, not one take played louder
-	const UCharacterMovementComponent* M = GetCharacterMovement();
-	const FVector P = Feet();
-	if (!bHaveLast) { LastFeet = P; bHaveLast = true; return; }
-	const FVector D = P - LastFeet;
-	LastFeet = P;
-	if (!(M->IsMovingOnGround() || ClimbIdx >= 0)) { Fell = FMath::Max(Fell, -static_cast<float>(M->Velocity.Z) / FT); return; }
-	const FString On = GetUnderfoot();
-	if (!On.IsEmpty()) LastOn = On;
-	// (7 ft/s: a drop of 9"; less is a step down.  A jump lands at 12)
-	if (Fell > 7.f) { Sound(On, TEXT("land"), FMath::Clamp(0.45f + Fell / 33.f, 0.6f, 1.45f)); Walked = 0.f; }
-	else if (Fell > 4.f) { Sound(On, TEXT("walk"), 1.1f); Walked = 0.f; }
-	Fell = 0.f;
-	const float Dh = static_cast<float>(FVector2D(D.X, D.Y).Size()) / FT, Dv = static_cast<float>(D.Z) / FT;
-	if (Dh > 10.f) return;   // moved by a script, not walked
-	const bool bStairs = FMath::Abs(Dv) > 0.25f * Dh;
-	Walked += bStairs ? FMath::Sqrt(Dh * Dh + Dv * Dv) : Dh;
-	const float Every = bStairs ? 1.55f : Speed > 8.9f ? 3.6f : Speed < 2.3f ? 1.7f : 2.5f;
-	if (Walked >= Every)
-	{
-		Walked = FMath::Fmod(Walked, Every);
-		if (bIsCrouched) Sound(On, TEXT("soft"), 1.f);
-		else if (Speed > 8.9f) Sound(On, TEXT("run"), 1.f);
-		else Sound(On, TEXT("walk"), FMath::Clamp(0.62f + 0.07f * Speed, 0.65f, 1.2f));   // (the walk's 5.3 ft/s: 1)
-	}
-}
-
-void AWTCCharacter::Sound(const FString& Kind, const TCHAR* Gait, float Gain)
-{
-	if (Kind.IsEmpty()) return;
-	if (UWorld* W = GetWorld())
-		if (UWTCAudio* A = W->GetSubsystem<UWTCAudio>()) A->PlayStep(Kind, Gait, Gain);
-}
-
-void AWTCCharacter::OnJumped_Implementation()
-{
-	Super::OnJumped_Implementation();
-	Sound(LastOn, TEXT("jump"), 1.f);
-	Walked = 0.f;
-}
-
 FString AWTCCharacter::GetUnderfoot() const
 {
 	if (LadderIdx >= 0) return TEXT("rung");
@@ -541,13 +490,6 @@ FString AWTCCharacter::GetHold() const
 	if (Mv.IsSet()) return TEXT("ladder off");
 	if (ClimbIdx >= 0) return FString::Printf(TEXT("stair %d"), ClimbIdx);
 	return FString();
-}
-
-FString AWTCCharacter::TakeStepCounts()
-{
-	UWorld* W = GetWorld();
-	UWTCAudio* A = W ? W->GetSubsystem<UWTCAudio>() : nullptr;
-	return A ? A->TakeStepCounts() : FString();
 }
 
 int32 AWTCCharacter::CountWays(int32 What) const

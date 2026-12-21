@@ -27,7 +27,7 @@ export class Player {
   ladder: World['ladders'][number] | null = null;
   private mv: { from: V3; to: V3; t: number; T: number; off: boolean } | null = null;
   /** a step's sound (main.ts gives it to the sound maker): what is underfoot, how hard (0 .. 1.5) */
-  onStep: ((on: Underfoot, gain: number) => void) | null = null;
+  onStep: ((on: Underfoot, gain: number) => void) | null = null;   // (nothing listens since v2.7.15: the steps are silent until recorded ones come)
   private walked = 0; private under: Solid | null = null; private onLine: Solid | null = null; private fell = 0;
   private grid = new Map<number, number[]>(); private cell = 16;
   constructor(private world: World, readonly cam: THREE.PerspectiveCamera) {

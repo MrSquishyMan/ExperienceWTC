@@ -77,13 +77,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetHold() const;
 
-	/** the sound under the feet now: grate, stair, plate, steel, rung, concrete, stone, gravel, soil, wood, tile; empty where silent (for the scripts) */
+	/** what the feet are on now: grate, stair, plate, steel, rung, concrete, stone, gravel, soil, wood, tile; empty in the air (for the scripts) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetUnderfoot() const;
-
-	/** the steps heard since the last call, by sound ("rung 6, stair 11"; for the scripts) */
-	UFUNCTION(BlueprintCallable, Category = "WTC")
-	FString TakeStepCounts();
 
 	/** how many the map has: 0 ladders, 1 steep stairs, 2 boxes round gratings and stairs (-1: no ways in the map) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
@@ -99,8 +95,6 @@ protected:
 	/** crouched, the body is narrower too (the viewer's 0.75 ft against 0.9 ft): through gaps it could not pass standing */
 	virtual void OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
 	virtual void OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust) override;
-	/** v2.7.14: the push off the toes, heard */
-	virtual void OnJumped_Implementation() override;
 
 private:
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
@@ -119,6 +113,7 @@ private:
 	// v2.7.10: the ladders and steep stairs (the map's AWTCWays), E, the feet's sounds
 	UPROPERTY()
 	TObjectPtr<AWTCWays> Ways;
+
 	/** the ladder in hand, the steep stair the body is on (-1: none) */
 	int32 LadderIdx = -1, ClimbIdx = -1;
 	/** a short move on to a ladder, or off it at an end (with a hop) */
@@ -126,10 +121,6 @@ private:
 	TOptional<FMove> Mv;
 	FString Hint;
 	bool bSpaceWas = false;
-	/** the feet's sounds: the way walked since the last step (ft), the fastest fall since the feet left the ground (ft/s), where the feet were */
-	float Walked = 0.f, Fell = 0.f;
-	FVector LastFeet = FVector::ZeroVector;
-	bool bHaveLast = false;
 
 	bool UseAs(bool bKeyE);
 	FVector Feet() const;
@@ -145,9 +136,5 @@ private:
 	/** off a ladder or a steep stair: walking (on a floor; crouched where there is no room to stand) or falling */
 	void LetGo(bool bWalk);
 	bool RoomToStand(const FVector& P) const;
-	void Steps(float Speed);
-	void Sound(const FString& Kind, const TCHAR* Gait, float Gain);
-	/** what the feet were on last (a jump's push is heard once they have left it) */
-	FString LastOn;
 	void ForgetHolds();
 };

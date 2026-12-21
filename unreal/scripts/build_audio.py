@@ -1,9 +1,8 @@
 """v2.7.9: the sounds and their volumes (/Game/Audio), built inside Unreal.  Run by build_site.py after the import, or alone
 (python unreal/run.py audio: a minute).
 
-  S_*                     every sound in unreal/import/sounds/sounds.json (made in code: tools/unreal/sounds.ts; v2.7.14 the sound design of
-                          tools/unreal/foley.ts): the interface's (/Game/Audio), the feet's and their echoes (Steps/), the trench covers'
-                          (Building/), the atmosphere's loops and far-off things (Ambience/)
+  S_*                     every sound in unreal/import/sounds/sounds.json (made in code: tools/unreal/sounds.ts); since v2.7.15 the
+                          interface's two only; one no longer in the list is deleted here
   SC_Interface, SC_Player, SC_Environment, SC_Building, SC_Experience
                           one sound class for each of the Audio tab's categories (the viewer's src/ui/settings.ts vol), under SC_Master;
                           every sound belongs to one.  The game sets their volumes through SM_Options (a sound mix, pushed once); the
@@ -48,11 +47,15 @@ def build():
     master.set_editor_property('child_classes', list(classes.values()))
     log('sound classes: SC_Master over', ', '.join(f'SC_{c}' for c in CATEGORIES))
     mix = fresh('SM_Options', unreal.SoundMix, unreal.SoundMixFactory()); log('sound mix SM_Options')
-    # what an older list left behind goes (none is made again under its name in this session)
-    keep = {f"{AUDIO}{e['folder']}/{e['name']}" for e in SOUNDS}
-    old = [p.split('.')[0] for p in eal.list_assets(AUDIO, recursive=True, include_folder=False)]
-    gone = [p for p in old if p.split('/')[-1].startswith('S_') and p not in keep and eal.delete_asset(p)]
-    if gone: log(f'{len(gone)} sounds no longer in the list deleted: {gone[0]} ..')
+    # what an older list left behind goes: its files, S_* under Content/Audio only (v2.7.15: Unreal's own delete_asset said yes and left them on disk, to be
+    # cooked into the game)
+    keep = {f"{e['folder']}/{e['name']}" for e in SOUNDS}; gone = 0
+    top = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), 'Audio')
+    for d, _, files in os.walk(top):
+        at = os.path.relpath(d, top).replace(os.sep, '/'); at = '' if at == '.' else '/' + at
+        for f in files:
+            if f.startswith('S_') and f.endswith('.uasset') and f"{at}/{f[:-7]}" not in keep: os.remove(os.path.join(d, f)); gone += 1
+    if gone: log(f'{gone} sounds no longer in the list deleted')
     folder = os.path.join(IMPORT, 'sounds'); tasks = []
     for e in SOUNDS:
         t = unreal.AssetImportTask(); t.filename = os.path.join(folder, e['file']); t.destination_path = AUDIO + e['folder']; t.destination_name = e['name']

@@ -529,13 +529,13 @@ TSharedRef<SWidget> SWTCMenu::AudioRows()
 	// the viewer's Audio tab (src/ui/menu.ts audio()): Master times each category
 	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 	auto Add = [&V](TSharedRef<SWidget> W) { V->AddSlot().AutoHeight()[W]; };
-	Add(Para(INVTEXT("Every sound is made in code. The alarms, machinery and the Experience mode's sounds come with their parts; their levels are kept for them."), true));
+	Add(Para(INVTEXT("Only the menus have sounds for now. The other levels are kept for when theirs arrive."), true));
 	auto Pct = [](float X) { return FString::Printf(TEXT("%.0f"), X * 100.f); };
 	Add(Row(INVTEXT("Master"), Range(TEXT("vol.master"), 0.f, 1.f, 0.05f, Pct)));
 	Add(Row(INVTEXT("Interface"), Range(TEXT("vol.interface"), 0.f, 1.f, 0.05f, Pct), INVTEXT("menu clicks")));
-	Add(Row(INVTEXT("Player"), Range(TEXT("vol.player"), 0.f, 1.f, 0.05f, Pct), INVTEXT("steps on every ground, ladders, jumping, landing")));
-	Add(Row(INVTEXT("Environment"), Range(TEXT("vol.environment"), 0.f, 1.f, 0.05f, Pct), INVTEXT("the wind, the city around, the river, birds")));
-	Add(Row(INVTEXT("Building"), Range(TEXT("vol.building"), 0.f, 1.f, 0.05f, Pct), INVTEXT("the trench covers; later doors, alarms, machinery")));
+	Add(Row(INVTEXT("Player"), Range(TEXT("vol.player"), 0.f, 1.f, 0.05f, Pct), INVTEXT("steps, ladders, landing")));
+	Add(Row(INVTEXT("Environment"), Range(TEXT("vol.environment"), 0.f, 1.f, 0.05f, Pct), INVTEXT("wind, the plaza fountain, traffic")));
+	Add(Row(INVTEXT("Building"), Range(TEXT("vol.building"), 0.f, 1.f, 0.05f, Pct), INVTEXT("doors, alarms, panels, machinery")));
 	Add(Row(INVTEXT("Experience"), Range(TEXT("vol.experience"), 0.f, 1.f, 0.05f, Pct), INVTEXT("aircraft and the Experience mode's other sounds")));
 	return V;
 }

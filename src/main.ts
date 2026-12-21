@@ -14,7 +14,6 @@ import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
 import type { V3 } from './core/math';
 import { Menu } from './ui/menu';
-import { footstep } from './ui/sound';
 import { settings, onSettings } from './ui/settings';
 import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, newParts, PARTS, type BenchRow, type Parts } from './ui/diag';
 import { layerOf, type Layer } from './world/layers';
@@ -125,7 +124,7 @@ async function loadScene(app: App, keepView = false) {
   const built = app.built = buildDevMeshes(world); app.scene.add(built.group); applyLayers(app); lap('geometry');
   world.listeners.add(e => { if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); } });
   detailAt = null;
-  app.player = new Player(world, app.cam); app.player.onStep = footstep;
+  app.player = new Player(world, app.cam);
   if (was) { app.player.p = was.p; app.player.yaw = was.yaw; app.player.pitch = was.pitch; app.player.god = was.god; }
   app.layersNow = undefined; softLayers(app);
   say(0.92, 'compiling shaders');
@@ -165,7 +164,7 @@ function softLayers(app: App) {
 async function explore(app: App) {
   if (app.loading) return;
   if (!app.world) { app.menu?.hide(); await loadScene(app); }
-  else { app.player = new Player(app.world, app.cam); app.player.onStep = footstep; }
+  else { app.player = new Player(app.world, app.cam); }
   play(app);
 }
 

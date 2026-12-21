@@ -88,18 +88,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void PlayInterfaceSound(int32 Which);
 
-	/** v2.7.10: one take of a step's sound (grate, stair, plate, steel, rung; take 1 - 4) exactly, at Gain x Master x Player (for the scripts) */
-	UFUNCTION(BlueprintCallable, Category = "WTC")
-	bool PlayStepSound(const FString& Kind, int32 Take, float Gain);
-
-	/** v2.7.14: what the atmosphere is where the eyes are (WTCAmbience::Describe; for the scripts) */
-	UFUNCTION(BlueprintCallable, Category = "WTC")
-	FString GetAtmosphere() const;
-
-	/** a thing far off heard now: horn, truck, ship, sparrow, gull (for the scripts) */
-	UFUNCTION(BlueprintCallable, Category = "WTC")
-	bool PlayFarSound(const FString& What);
-
 	/** the volume a category's sounds play at now (Master x the category: "master", "interface", ...) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	float GetPlayedVolume(const FString& Category) const;
