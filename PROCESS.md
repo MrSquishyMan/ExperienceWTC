@@ -60,6 +60,18 @@ At the start, the user states the work load for the session (which zone, which l
 **Each round inside a conversation = a minor version: v2.0.1, v2.0.2, v2.0.3, …**
 Every round ends in one commit pushed to `main`, its message beginning with the version: `v2.x.y – <title>`. (The commit title is the version marker. Tags can be pushed from a session on the user's computer: `v2.7.2` marks the last browser build with the lit renderer.)
 
+**From one round to the next without asking (the user, v2.8):** "unless you have questions or actually need something answered, you may skip my approval for moving on between minor versions
+inside conversations."  Each round is still finished whole (built, checked, committed, pushed, delivered) before the next starts; only a real question stops the work.  Moving up to the next
+floor still waits for the user's approval (§1).
+
+**The rounds of a structural floor (the user, v2.8: "This will serve as our general template for structural floor rounds.  (if more runs are necessary they can fit in-between)"):**
+1. **Raw steel:** the beams in place, steel posts, beam openings, etc.
+2. **Connections:** steel joints, plates, welds, bolts, etc.
+3. **Concrete:** the main slab, openings, encasements, concrete walls, etc.
+4. **Platforms, railings and gratings** (an iron stair of the floor's structure with them).
+5. **Comprehensive check of ALL steel joints**, each one individually, and then of the concrete encasements, each one individually for the smoothness and alignment of its edges where that applies.
+6. **The final full QA run**, and the other last needs.
+
 **Sources:** the originals govern over anything redrawn today (the user, v2.0.2: "technically you should follow the originals before something made today"); the user's Revit sheets are trusted but cross-checked, and differences are listed for the user.
 
 **End of a conversation:** the last round writes the conversation's section at the top of `CHANGES.md`: what was added, what was

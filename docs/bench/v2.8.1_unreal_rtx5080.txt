@@ -1,0 +1,59 @@
+v2.8.1: B1's steel in place (321 members, their openings), measured before and after in one sitting (2026-12-21, RTX 5080, the editor's build in the game window, Epic, the card idle beforehand).
+
+BEFORE (v2.7.15)
+Unreal UE_5.9 · game · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm 60 s · field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    224.7   4.4   5.4   6.1   13.8 |                 4.45   1.61   0.00   0.12   3.50
+-> pit edge, looking at the towers         moving   220.6   4.4   5.9   6.6   16.2 |                 4.53   1.89   0.11   0.16   3.38
+pit edge, looking at the towers            still    240.0   4.1   5.1   5.6    6.3 |                 4.17   1.46   4.14   2.21   3.07
+-> El 350 spandrels, outside               moving   229.8   4.2   5.6   6.6   20.0 |                 4.35   1.56   4.34   2.49   3.29
+El 350 spandrels, outside                  still    237.6   4.1   5.1   6.0    6.6 |                 4.21   1.42   4.20   2.37   3.23
+-> Floor 9 band, inside                    moving   238.5   4.1   5.0   5.5    6.9 |                 4.19   1.49   4.19   2.28   3.16
+Floor 9 band, inside                       still    241.2   4.1   4.9   5.7    6.8 |                 4.15   1.39   4.14   2.20   2.98
+-> pit floor among the columns             moving   241.3   4.1   5.0   5.5    7.5 |                 4.15   1.52   4.14   2.31   2.99
+pit floor among the columns                still    238.4   4.1   5.4   6.3    7.1 |                 4.19   1.44   4.19   2.32   3.09
+-> corner chamfer, outside                 moving   239.4   4.1   5.1   5.6    6.6 |                 4.18   1.52   4.17   2.32   3.28
+corner chamfer, outside                    still    238.2   4.1   5.4   6.1    6.7 |                 4.20   1.44   4.19   2.33   3.31
+-> aerial, both towers                     moving   238.3   4.1   5.0   5.6    7.2 |                 4.20   1.49   4.19   2.43   3.41
+pit edge, the sun turning 60 deg in 6 s    sweep    236.8   4.1   5.1   5.8    6.9 |                 4.22   1.45   4.21   2.39   3.41
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 · Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB
+spawn (B6, the walk's start)                    65.4%    16.36    16.13        0     4332
+aerial                                           4.5%     1.14     1.12        0     4309
+pit edge                                         6.5%     1.62     1.60        0     4373
+El 350 spandrels                                13.5%     3.37     3.34        0     4310
+Floor 9 band                                    12.1%     3.03     3.01        0     4310
+pit floor among the columns                     16.7%     4.18     4.14        0     4310
+corner chamfer                                  10.9%     2.72     2.69        0     4310
+
+AFTER (v2.8.1)
+Unreal UE_5.9 · game · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm 60 s · field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    225.1   4.4   5.5   6.2   13.5 |                 4.44   1.48   0.00   0.12   3.47
+-> pit edge, looking at the towers         moving   220.0   4.4   5.9   6.8   15.2 |                 4.55   1.74   0.11   0.15   3.35
+pit edge, looking at the towers            still    247.8   4.0   4.9   5.5    6.2 |                 4.04   1.32   4.02   2.17   2.94
+-> El 350 spandrels, outside               moving   234.5   4.1   5.5   6.5   12.6 |                 4.27   1.45   4.26   2.42   3.12
+El 350 spandrels, outside                  still    248.0   4.0   5.0   5.4    6.4 |                 4.03   1.33   4.02   2.23   3.08
+-> Floor 9 band, inside                    moving   245.9   4.0   4.9   5.4    5.8 |                 4.07   1.36   4.06   2.18   3.00
+Floor 9 band, inside                       still    247.0   4.0   4.8   5.5    6.1 |                 4.05   1.29   4.04   2.18   2.86
+-> pit floor among the columns             moving   245.4   4.0   4.8   5.2    6.7 |                 4.07   1.37   4.06   2.25   2.87
+pit floor among the columns                still    246.7   4.0   4.9   5.5    6.0 |                 4.05   1.29   4.05   2.18   2.95
+-> corner chamfer, outside                 moving   246.5   4.0   5.1   5.8    6.5 |                 4.06   1.44   4.05   2.26   3.14
+corner chamfer, outside                    still    244.6   4.0   5.2   5.8    6.8 |                 4.09   1.34   4.08   2.25   3.13
+-> aerial, both towers                     moving   244.0   4.0   5.1   5.8    6.6 |                 4.10   1.47   4.09   2.35   3.25
+pit edge, the sun turning 60 deg in 6 s    sweep    243.3   4.0   4.9   5.9    6.4 |                 4.11   1.32   4.09   2.33   3.23
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 · Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB
+spawn (B6, the walk's start)                    65.6%    16.40    16.16        0     4300
+aerial                                           4.6%     1.14     1.13        0     4308
+pit edge                                         6.5%     1.62     1.60        0     4373
+El 350 spandrels                                13.5%     3.38     3.35        0     4309
+Floor 9 band                                    12.1%     3.04     3.01        0     4309
+pit floor among the columns                     16.7%     4.18     4.14        0     4309
+corner chamfer                                  10.9%     2.73     2.70        0     4341
