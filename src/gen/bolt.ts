@@ -6,7 +6,7 @@ import { polyPlate } from './plate';
 
 const IN = 1 / 12;
 /** d (in) -> across flats, head height, nut height (inches) */
-const HEX: Record<string, [number, number, number]> = { '0.625': [1.0625, 25 / 64, 39 / 64], '0.75': [1.25, 15 / 32, 47 / 64], '0.875': [1.4375, 35 / 64, 55 / 64], '1': [1.625, 39 / 64, 63 / 64] };
+const HEX: Record<string, [number, number, number]> = { '0.375': [0.5625, 0.25, 21 / 64], '0.625': [1.0625, 25 / 64, 39 / 64], '0.75': [1.25, 15 / 32, 47 / 64], '0.875': [1.4375, 35 / 64, 55 / 64], '1': [1.625, 39 / 64, 63 / 64] };
 
 /**
  * p0: the point on the bolt's axis at the head's bearing face (world, ft); A: unit axis from head to nut; X: a unit vector square to A

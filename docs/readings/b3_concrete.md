@@ -37,7 +37,7 @@ thickness.
   the wall columns and the braces' plates (the band dump, RULES 117).
 - **70 openings** (list with each edge's source in the JSON's `openings`): the core's shafts on their strings ("164'-8"", "146'-2"",
   "61'-0"" (the casings' faces), "169'-2"" / "162'-9"", "127'-11"" / "107'-3"", "141'-3 1/2"" / "127'-7 1/2"", "79'-1 1/2"" / "65'-10 1/2"",
-  "99'-11"" / "90'-6"" / "126'-8 1/2"", "89'-1"" / "87'-4"" / "121'-4 1/2"", "116'-9"" / "107'-0"" (the elevator pit), "84'-10"", "89'-7"",
+  "99'-11"" / "90'-0"" / "126'-8 1/2"" / "116'-3 1/2"" (read "90'-6"", without the last, until v2.9.4: Stair No. 3 found it), "89'-1"" / "87'-4"" / "121'-4 1/2"", "116'-9"" / "107'-0"" (the elevator pit), "84'-10"", "89'-7"",
   "63'-1"", "96'-10"", the chain at 508); the floor's shafts: the NW / SW triples, the four A/C plenum shafts west of the core, the two
   east of it, the NE stair, and every shaft behind a 5332 header along the walls, to the band's inner edge (D-D).
 - **The corridor** (SCA-6 / A-A-12): the ramp "Ramp up" 6" over 12'-0" ("(+0)" to "(+6")" at "193'-5"", 6'-0" wide to "100'-5"");

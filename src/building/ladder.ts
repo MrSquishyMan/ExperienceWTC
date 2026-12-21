@@ -8,6 +8,8 @@
 //   fixings    a clip angle L3 x 3 x 1/4 at each foot, on the floor and on the roof; near the top a bent bar 2" x 3/8" from each side bar to the roof
 //              beam's casing.  The brackets between wait for the block wall they fix to (the architecture)
 //   plain      the side bars end at `top` (the pits': the curb's top), a bent bar to the pit's wall near the top and the bottom
+//   v2.9.4     `hold`: a ladder that ends at a slab's edge (A-A-20's in the steam shaft): the bars' backs against the edge, a clip angle outside each bar on to it;
+//              `cc`, `off`: its own width and stand-off; `reach`: the feet's highest El where nothing is there to step off on to (the body stops and climbs down)
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
@@ -17,13 +19,13 @@ import { pipeAlong } from './iron_stair';
 
 /** axis: the way the ladder stands off the wall (x or z), out: its sign; face: the roof's edge; at: the ladder's middle along the wall */
 /** inset: the gooseneck's return in from the edge (none: a plain ladder); bracket: the bent bars' elevations */
-export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string }
+export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number }
 const IN = 1 / 12;
 export const LADDER_CC = 21.5 * IN;
 
 /** own: the ladder's tag */
 export function buildLadder(w: World, k: Ladder, own: string) {
-  const mat = 'black_paint', D = 2.5 * IN, T = 0.375 * IN, OFF = 7 * IN, RISE = 42 * IN, ax = k.axis === 'x';
+  const mat = 'black_paint', D = 2.5 * IN, T = 0.375 * IN, OFF = k.off ?? 7 * IN, CC = k.cc ?? LADDER_CC, RISE = 42 * IN, ax = k.axis === 'x';
   const e: V3 = ax ? [k.out, 0, 0] : [0, 0, k.out], c: V3 = ax ? [0, 0, 1] : [1, 0, 0], UP: V3 = [0, 1, 0];
   /** s: off the wall's face (+ out); t: along the wall from the ladder's middle; y: El */
   const P = (s: number, t: number, y: number): V3 => ax ? [k.face + k.out * s, yOf(y), k.at + t] : [k.at + t, yOf(y), k.face + k.out * s];
@@ -35,7 +37,7 @@ export function buildLadder(w: World, k: Ladder, own: string) {
   const bolt = (p: V3, A: V3, X: V3, grip: number, part: string, what: string) => boltAlong(w, p, A, X, grip, 0.625, { mat, src: src(what), tag: tag(part) });
   const neck = k.inset !== undefined, inset = k.inset ?? 0, R = (OFF + inset) / 2, sc = OFF - R, yc = neck ? k.top + RISE - R - D / 2 : k.top, N = 48, LT = 0.25 * IN, LG = 3 * IN, LW = D;
   for (const sg of [-1, 1]) {
-    const t0 = sg * LADDER_CC / 2, ta = t0 - T / 2, tb = t0 + T / 2;
+    const t0 = sg * CC / 2, ta = t0 - T / 2, tb = t0 + T / 2;
     box(OFF - D / 2, OFF + D / 2, ta, tb, k.bot, yc, 'bar', 'side bar 2 1/2" x 3/8"');
     if (neck) box(-inset - D / 2, -inset + D / 2, ta, tb, k.top, yc, 'bar', 'the gooseneck\'s return, 2 1/2" x 3/8"');
     if (neck) for (let i = 0; i < N; i++) {                                   // the half circle, bent on its edge
@@ -51,6 +53,12 @@ export function buildLadder(w: World, k: Ladder, own: string) {
       bolt(P(s, o(LT), y + 1.85 * IN), [c[0] * -sg, 0, c[2] * -sg], UP, LT + T, 'bolt', 'bolt 5/8", the clip angle to the side bar');
       bolt(P(s, o(1.85 * IN), y + LT), [0, -1, 0], e, LT + 2 * IN, 'anchor', `anchor 5/8" into the ${where}`);
     }
+    if (k.hold !== undefined) {                                                 // the clip angle on to the slab's edge at the bars' backs
+      const sb = OFF - D / 2, ho = 'clip angle L3 x 2 1/2 x 1/4 x 0\'-2 1/2" at the slab\'s edge', y0 = k.hold - LW / 2, y1 = k.hold + LW / 2;
+      box(sb, sb + D, o(0), o(LT), y0, y1, 'clip', ho); box(sb, sb + LT, o(LT), o(LG), y0, y1, 'clip', ho);
+      bolt(P(sb + 1.5 * IN, o(LT), k.hold), [c[0] * -sg, 0, c[2] * -sg], UP, LT + T, 'bolt', 'bolt 5/8", the clip angle to the side bar');
+      bolt(P(sb + LT, o(1.85 * IN), k.hold), [-e[0], 0, -e[2]], UP, LT + 2 * IN, 'anchor', 'anchor 5/8" into the slab\'s edge');
+    }
     // the bent bars back to the roof beam's casing or the pit's wall
     const BT = 0.375 * IN, on = neck ? 'casing' : 'wall';
     for (const yb of k.bracket) {
@@ -60,12 +68,13 @@ export function buildLadder(w: World, k: Ladder, own: string) {
     bolt(P(BT, o(2.2 * IN), yb), [-e[0], 0, -e[2]], UP, BT + 1.25 * IN, 'anchor', `anchor 5/8" into the ${on}`);
     }
   }
-  const n = Math.ceil(k.top - k.bot - 1e-6), r = (k.top - k.bot) / n, rr = 0.375 * IN, L = LADDER_CC - T;
+  const n = Math.ceil(k.top - k.bot - 1e-6), r = (k.top - k.bot) / n, rr = 0.375 * IN, L = CC - T;
   for (let i = 1; i <= n; i++)
     pipeAlong(w, P(OFF, -L / 2, k.bot + i * r), P(OFF, L / 2, k.bot + i * r), rr, rr, [], tag('rung'), src(`rung 3/4" round, ${(r * 12).toFixed(2)}" apart`), 24, mat);
   // for the body (v2.6.9, the user: E or a click takes hold, W up, S down, off at either end): in front of the bars; off at the foot 2'-4" from the wall, at
   // the top behind the goosenecks (the pits': behind the curb, through the rail's opening)
-  const hang = P(OFF + 1.15, 0, k.bot), foot = P(2.35, 0, k.bot), head = P(neck ? -(inset + 1.5) : -1.65, 0, k.top);
-  w.ladders.push({ name: k.name, x: hang[0], z: hang[2], nx: -e[0], nz: -e[2], bot: yOf(k.bot), top: yOf(k.top), foot: [foot[0], foot[2]], head: [head[0], head[2]], rung: r, by: w.solids[w.solids.length - 1] });
+  // (v2.9.4: nothing to step off on to at the top: the head is the hang itself, and the body stops there)
+  const hang = P(OFF + 1.15, 0, k.bot), foot = P(2.35, 0, k.bot), head = k.reach !== undefined ? hang : P(neck ? -(inset + 1.5) : -1.65, 0, k.top);
+  w.ladders.push({ name: k.name, x: hang[0], z: hang[2], nx: -e[0], nz: -e[2], bot: yOf(k.bot), top: yOf(k.reach ?? k.top), foot: [foot[0], foot[2]], head: [head[0], head[2]], rung: r, by: w.solids[w.solids.length - 1] });
   return w.solids.length - n0;
 }

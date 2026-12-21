@@ -392,7 +392,10 @@ void AWTCCharacter::TickLadder(float Dt, float F, bool bFast, bool bDrop)
 	// straight up with W, straight down with S
 	const float Dy = (FMath::Abs(F) > 0.15f ? F : 0.f) * (bFast ? CLIMB_FAST : CLIMB) * FT * Dt;
 	FVector P(L.Hang.X, L.Hang.Y, Feet().Z + Dy);
-	const FVector2D* End = P.Z >= L.Top ? &L.Head : P.Z <= L.Bottom ? &L.Foot : nullptr;
+	// v2.9.4: a ladder with nothing to step off on to at its top (its head is the ladder itself): the body stops there
+	const bool bDeadEnd = P.Z >= L.Top && L.Head.Equals(L.Hang, 0.1);
+	if (bDeadEnd) P.Z = L.Top;
+	const FVector2D* End = bDeadEnd ? nullptr : P.Z >= L.Top ? &L.Head : P.Z <= L.Bottom ? &L.Foot : nullptr;
 	if (End)
 	{
 		// off at the end it is going to: on the roof behind the goosenecks, or on the floor at its foot

@@ -150,6 +150,7 @@ export class Player {
     // a hand's width of sway from side to side, a rung of each foot in turn, and its sound every other rung
     this.walked += Math.abs(dy); const every = 2 * l.rung;
     if (this.walked >= every) { this.walked -= every; this.onStep?.('rung', fast ? 1.1 : 0.9); }
+    if (this.p[1] >= l.top && l.head[0] === l.x && l.head[1] === l.z) { this.p[1] = l.top; return; }   // v2.9.4: nothing to step off on to up there
     const end = this.p[1] >= l.top ? l.head : this.p[1] <= l.bot ? l.foot : null;
     if (end) {
       const y = this.p[1] >= l.top ? l.top : l.bot; this.p[1] = y;

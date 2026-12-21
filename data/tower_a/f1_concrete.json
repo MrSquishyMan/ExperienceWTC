@@ -13889,7 +13889,41 @@
 "src": "8-AB4-14.4 G-G: the slab's edge at the opening along the west wall, sloped back 2\" under its top"
 }
 ],
-"guards": [],
+"guards": [
+{
+"pts": [
+[
+-3.1878,
+-34.4378
+],
+[
+3.1872,
+-34.4378
+]
+],
+"base": 309.8333333333333,
+"h": 3.0,
+"mat": "safety_yellow",
+"src": "A-A-20 rev 14: \"3'-0\" high guard rail\" south of the steam shaft's opening (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
+}
+],
+"ladders": [
+{
+"name": "up the steam shaft",
+"axis": "x",
+"out": 1,
+"face": -3.5003,
+"at": -33.292,
+"bot": 309.8333333333333,
+"top": 324.5,
+"off": 0.6041666666666666,
+"cc": 1.25,
+"hold": 324.25,
+"reach": 321.0,
+"bracket": [],
+"src": "A-A-20 rev 14: \"iron ladder\" on the steam shaft's west wall"
+}
+],
 "walls": [],
 "stairs": [],
 "steps": [],
