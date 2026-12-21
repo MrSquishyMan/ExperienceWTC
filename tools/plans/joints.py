@@ -52,6 +52,7 @@ OPS = {
   ('soffit', 3108, 3.97, 4.86, -5.09, -4.83, 292.74),
   # 3110's strip along 803's east face, on to the row (between FE 50's hoistway and the column)
   ('fill', 3110, -13.3751, -13.0837, 5.6249, 6.9476, 292.43, 293.625),
+  ('soffit', 4864, -1.55, 1.55, 23.1, 24.05, 292.07),                               # one straight soffit across the corridor (3149, 4864, 3150), as B2's
   # the two dividers meet the columns and the row, full width of the column
   ('fill', 4899, -41.4168, -40.667, 6.7916, 6.9476, 292.32, 294.0), ('fill', 4899, -40.0003, -39.2502, 6.7916, 6.9476, 292.32, 294.0),
   ('fill', 4905, 39.25, 39.9997, 6.7916, 6.9476, 292.32, 294.0), ('fill', 4905, 40.6663, 41.4166, 6.7916, 6.9476, 292.32, 294.0),

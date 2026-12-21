@@ -167,6 +167,9 @@ for (i, sd_, c, to, id_) in ENDS:
     sg = 1 if sd_ else -1; far = lambda j: BAND[j][1] if sd_ else BAND[j][0]
     if to == 'beam': v = far(id_); ENDLOG['to the girder casing\'s far face'] += 1
     elif to == 'free': v = c; ENDLOG['butt splice'] += 1
+    elif to == 'box' and not any(t == 'box' and d == id_ and s != sd_ and abs(q - c) < 1 for _, s, q, t, d in ENDS):
+        # (v2.8.4: 3102 on the box beam 3110 by 703, nothing in line beyond it: on to its casing's far face, FE 50's hoistway's edge; it ran 4" into the shaft)
+        v = far(min((j for j, q in enumerate(ms) if q['no'] == id_), key=lambda j: abs(LN[j] - c))); ENDLOG["to the box beam casing's far face"] += 1
     else:
         C_ = COLBOX.get(str(id_)); k = 0 if HZ[i] else 2
         wall_ = C_ is None
@@ -670,6 +673,12 @@ curb(s_(8, 9), s_(8, 3), 80.5, 90.0, 'A-A-16: the 6" conc. curb round the A.C. s
 curb(s_(8, 3), BANDE, 89.5, 90.0, 'A-A-16: the 6" conc. curb round the A.C. shaft between 254 and 257, south side (its height smudged: 8" as the others, ASSUMED)')
 pb(s_(154, 7), s_(154, 1), s_(182, 4), s_(179, 6), TOP, TOP + 4 * IN, 'curb', 'A-A-16: "4" high conc. curb" in the electric sub-station\'s west doorway by 1103, 6" wide, the doorway\'s length (scaled)')
 
+# the rails over the plenum shafts' curbs (v2.8.4), on the curbs' middle, as B2's: "3'-0" high guard rail over"
+gs = 'A-A-16: "3\'-0" high guard rail over" the curb (1 1/2" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)'
+_g = lambda *pts: dict(pts=[[round(x, 4), round(z, 4)] for x, z in pts], base=round(TOP + 8 * IN, 4), h=3.0, mat='steel', src=gs)
+_zc, _xn, _xs = (BANDE + FACE_IN) / 2, s_(173, 10), XS + 4 * IN; _e = 2.5 * IN
+GUARDS = [_g((XW + _e, -_zc), (_xn, -_zc), (_xn, side(5332, -75, -90, True) - _e)), _g((XW + _e, _zc), (_xs, _zc), (_xs, side(5332, -75, 90, False) + _e))]
+
 bays = []
 for k in range(1, nb + 1):
     s = OBJ[k - 1]
@@ -682,7 +691,7 @@ for k in range(1, nb + 1):
                      opening=op, why='', top=TOP, t=float(np.median(T[s][mk]))))
 
 out = dict(level='B1', source='SCA-9 rev. 3 / SCA-10 rev. 3 (Concrete plans service level, El 294\'), registered on the columns; 8-AB1-5, 8-AB3-4, 8-AB4-13',
-           raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, prisms=prisms, guards=[], walls=[], stairs=[], steps=[], ramps=[], bays=bays, openings=openlog,
+           raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, prisms=prisms, guards=GUARDS, walls=[], stairs=[], steps=[], ramps=[], bays=bays, openings=openlog,
            zones=[dict(x0=z[0], x1=z[1], z0=z[2], z1=z[3], t=z[4], what=z[5]) for z in ZONES])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'b1')
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b1_concrete.json'), 'w', newline='\n'), indent=0)

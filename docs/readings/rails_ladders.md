@@ -12,6 +12,7 @@ A-A-8 - A-A-14 measure 11.7 px/ft on the 4872 px scan: measure near the spot, of
 | B5 | A-A-9 | iron stairs 3'-0" wide: by 445 and 908 60 deg, 7 and 5 risers (the lines drawn); by 608 40 deg, 3 risers |
 | B4 | A-A-10 | 3'-0" rail on SCA-4's curbs, on the two sides open to the plenum: the NW shaft's north and west, the SW one's south and west (the rest are block walls).  Unpainted |
 | B3, B2 | A-A-12, A-A-14 | nothing more than v2.6.7's |
+| B1 | A-A-16 | v2.8.4: 3'-0" rail over the 8" curbs of the NW and SW A.C. shafts, along the wall and on their east side.  Unpainted (`b1_framing.md`) |
 
 - **The FAI plenum** (the user, v2.7.12): fresh air intake; the double-height B6 / B5 space inside the tower's footprint, "the B5 slab ... technically just the roof over that
   plenum"; the openings from B1 down feed it.  A-A-9 prints "F.A.I. PLENUM" along the tower's west side.

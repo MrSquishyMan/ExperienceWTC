@@ -86,3 +86,21 @@ sheets; pages in `b1_sources.md`).  About 2,600 plates and angle legs, 4,635 bol
 - 3120 at 703: its line runs 2" inside the column's corner: seat and top plate moved in along the face to stay on it.  464 (3135) as 450.  247F on 3105's 12" box: the plate from the seat to 1/8"
   under the floor.
 - Not built: V-V's 3/4" holes for the slab's bars.
+
+# B1's pump platform (v2.8.4)
+
+`src/building/pump_platform.ts`, from **6-AB2-30** (plan) and **6-AB2-31** (sections A-A, B-B), the user's two sheets, and **19-A-911** (Book 19, a revision after fabrication, 8-15-68).
+
+- 7'-0" x 18'-0" in SCA-10's opening (1" clear all round), "41'-6"" - "34'-6"", "196'-8"" - "178'-8"".  Three 8WF31 on "196'-4"", "187'-8"", "179'-0""; 8[11.5 along both sides, and two 1'-0" each side of the
+  pumps' line, 4'-0" from "41'-6"".  Ends: one L 3 1/2 x 3 x 5/16 with 2 - 7/8" bolts at the side channels, L 3 x 3 x 5/16 x 0'-6" both sides of the inner channels' webs, welded.
+- It rests on isolators on three hung 8WF31, tops 1'-6" under El 294' (SA-7's "(-1'-6)"), each on 4 - 7/8" bolts under 5629's and 5628's bottom flanges; 3/8" stiffeners 8" in from the platform's edges.
+- Pump seats L 6 x 4 x 3/8, four pumps from 1'-6" at 5'-0".  19-A-911, "revise both ends as shown": at the first and the last pump 6 1/2" + 6 1/2", the outer seat a 7/16" plate welded to the end 8WF31.
+- Grating: "1 1/2" Grip Strut grating, 14 ga. galv.", its top El 294'-0".  The pump room's slab beside it is "(-2)", so it stands 2" over the bare slab (A-A-16: a membrane and filler bring the finish
+  floor up to it; not built, as on B2).
+- **ASSUMED:** the isolators' make ("see Plumbing Dwgs.": only their 1'-5" outline is drawn): two housed springs between two plates; the fills between the hung beams and the flanges (drawn dashed, no size);
+  the grating's openings over the seats ("see approved pump shop dwgs.") and its planks' widths, about 9 1/2".  The pumps are not built.
+
+# B1's railings (v2.8.4)
+
+A-A-16's "3'-0" high guard rail over" the 8" curbs: the north-west and south-west A.C. shafts, along the wall and down their east side, on the curbs' middle; 1 1/2" pipe as on B2 - B6, unpainted in the plenums.
+The SE shaft's curb has no rail on the sheet.  The third one, round the iron stair by 1109, went with the stair (the user, v2.8.2).
