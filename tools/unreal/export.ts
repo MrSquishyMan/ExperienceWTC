@@ -6,6 +6,7 @@
 //                            ground beyond the site out to 60 km (the planet's surface showed as a blue "sea" at the horizon).  v2.7.9: each
 //                            vertex's colour (COLOR_0) is its face's colour in the plain-colour view (src/render/plain_colour.ts: the piece's
 //                            colour by what it is, toned by the way the face looks), for Unreal's plain-colour view
+//                            v2.7.13: each trench cover plate a mesh by itself, centred on it (site.json `covers`: where it goes): lifted aside in the game
 //   unreal/import/site.json  the materials (flat PBR values), the fixtures (rectangles in lumens), the sun for 2001-09-11 08:00 EDT, the
 //                            spawn and the benchmark's six stops, all in the same metres and axes
 // Nothing here is hand-placed: everything comes from the world model (src/), as the browser viewer's meshes do.
@@ -81,6 +82,11 @@ class Grow {
     const k = this.nv++; for (let a = 0; a < 3; a++) { this.p[k * 3 + a] = P[a]; this.n[k * 3 + a] = N[a]; if (P[a] < this.min[a]) this.min[a] = P[a]; if (P[a] > this.max[a]) this.max[a] = P[a]; }
     return k;
   }
+  /** its points measured from another origin */
+about(o: V3) {
+    this.min = [Infinity, Infinity, Infinity]; this.max = [-Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < this.nv; k++) for (let a = 0; a < 3; a++) { const v = (this.p[k * 3 + a] -= o[a], this.p[k * 3 + a]); if (v < this.min[a]) this.min[a] = v; if (v > this.max[a]) this.max[a] = v; }
+  }
   tri(a: number, b: number, c: number) { this.i = this.grow(this.i, this.ni + 3); this.i[this.ni++] = a; this.i[this.ni++] = b; this.i[this.ni++] = c; }
 }
 
@@ -120,9 +126,16 @@ const t0 = Date.now();
 const S = buildSite(), w = S.world;
 console.log(`site built: ${w.solids.length} solids, ${w.emitters.length} emitters (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 const groups = new Map<string, Grow>(), unknown = new Set<string>();
+// v2.7.13: the trenches' cover plates, lifted aside in Unreal (WTCCover): each a mesh by itself, centred on the plate, and where it goes
+const covers: { mesh: string; c: V3 }[] = [];
 for (const s of w.solids) {
   if (!s.faces) continue;
   if (!PBR[s.mat]) unknown.add(s.mat);
+  if (s.tag === 'arch:fdn:cover:plate') {
+    const B = new Grow(), mesh = `${layerOf(s.tag)}__${s.mat}__cover_${String(covers.length).padStart(2, '0')}`, c: V3 = [s.c[0] * FT, s.c[1] * FT, s.c[2] * FT];
+    addSolid(B, s); B.about(c); groups.set(mesh, B); covers.push({ mesh, c });
+    continue;
+  }
   const key = `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / BLOCK)}_${Math.floor(s.c[1] / BLOCK)}_${Math.floor(s.c[2] / BLOCK)}`;
   let B = groups.get(key); if (!B) groups.set(key, (B = new Grow()));
   addSolid(B, s);
@@ -246,9 +259,11 @@ const info = {
   // is are on its vertices); the menu test reads a plain face's colour off a picture against these
   plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, devColor({ tag: '', mat: m })])) },
   ways: ways(),
+  covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));
 console.log(`terrain on the continuous grade: ${smoothed} solids`);
+console.log(`trench covers, each by itself: ${covers.length}`);
 console.log(`ways: ${info.ways.ladders.length} ladders, ${info.ways.climbs.length} steep stairs, ${info.ways.surfaces.length} gratings and stairs that sound (` +
   ['grate', 'stair'].map(k => `${k} ${info.ways.surfaces.filter(b => b.kind === k).length}`).join(', ') + ')');
 console.log(`wrote ${glb}: ${json.meshes.length} meshes, ${(tris / 1e6).toFixed(2)} M triangles, ${(total / 1048576).toFixed(0)} MB; materials ${mats.length - 1}` +

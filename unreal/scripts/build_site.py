@@ -190,8 +190,9 @@ MIS = step('the scanned materials', scan_material)
 
 # ---------------------------------------------------------------- Nanite, collision, actors
 sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+COVERS = {c['mesh']: c['c'] for c in info.get('covers', [])}
 def setup_meshes():
-    n = nan = tris = nmat = fb = 0; t = time.time()
+    n = nan = tris = nmat = fb = ncov = 0; t = time.time()
     with unreal.ScopedSlowTask(len(meshes), 'Nanite and collision') as task:
         for name, m in sorted(meshes.items()):
             task.enter_progress_frame(1)
@@ -205,7 +206,7 @@ def setup_meshes():
             if mat in MIS: m.set_material(0, MIS[mat]); nmat += 1
             # v2.7.12: Nanite's fallback mesh exact (Unreal's default keeps about 1% of the steel's triangles): it is what the body walks on
             # (complex collision) and what Lumen's rays hit; reduced, the grating's bars were holes and slopes (81% of points under it found
-            # nothing, every hit tilted: the body slid and fell through), and walls and slabs let the sky's light through
+            # nothing, every hit tilted: the body slid and fell through)
             ns = sms.get_nanite_settings(m)
             ns.set_editor_property('enabled', True)
             ns.set_editor_property('fallback_target', unreal.NaniteFallbackTarget.RELATIVE_ERROR)
@@ -213,10 +214,15 @@ def setup_meshes():
             sms.set_nanite_settings(m, ns, True)
             if m.has_valid_nanite_data(): nan += 1; tris += m.get_num_nanite_triangles(); fb += m.get_num_triangles(0)
             sms.set_collision_complexity(m, unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
-            a = eas.spawn_actor_from_object(m, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
+            if name in COVERS:   # v2.7.13: a trench's cover plate, lifted aside in the game (Source/WTC1/WTCCover.h): its mesh is centred on it
+                a = eas.spawn_actor_from_class(unreal.WTCCover, ue(COVERS[name]))
+                if a: a.static_mesh_component.set_static_mesh(m); ncov += 1
+            else: a = eas.spawn_actor_from_object(m, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
             if a is None: raise RuntimeError('no editor world to place actors in (run in the editor, not as a commandlet)')
             a.set_actor_label(name); a.set_folder_path('Site/' + name.split('__')[0]); n += 1
     log('actors placed', n, f'- Nanite on {nan} meshes, {tris / 1e6:.2f} M Nanite triangles, {fb / 1e6:.2f} M in the fallback meshes (collision, ray tracing); {nmat} meshes given a scanned material ({time.time() - t:.0f} s)')
+    log('trench covers placed', ncov, 'of', len(COVERS))
+    if ncov != len(COVERS): raise RuntimeError(f'{ncov} covers placed, site.json has {len(COVERS)}')
 step('Nanite, collision, actors', setup_meshes)
 
 # ---------------------------------------------------------------- sun, sky, fog, exposure, player start

@@ -21,6 +21,9 @@ Pictures (with the interface): the ladder's hint, on the ladder, on a steep stai
 v2.7.12, the 16 / 17 shaft's grating (the user: on it the body slid one way and fell through; up its stair it fell through at once):
   grate   standing on its bars at three spots, 2 s each: still, the feet on the bars' top; walking 2 s across it: on top all the way, its
           steps sounding 'grate'; and beyond each steep stair's head the body stays on the floor there (the grating, for the shaft's stair)
+v2.7.13, the trenches' cover plates (WTCCover): every one there, with a clear place to be set down; one looked at (the hint), lifted with E, set
+          down flat on the floor beside the trench; the body walks into the open trench, is told to step out before the cover goes back, jumps
+          out; the cover put back exactly, the body stood on it told to step off, and walked across it; then all of them set aside at once
 Run through the launcher: python unreal/run.py walk
 """
 import glob, json, math, os, shutil, time
@@ -147,6 +150,10 @@ plan += [('door_go', 1.0), ('door_walk', 2.5), ('door_use', 1.5), ('door_through
 GRATE = next((g for g in WAYS['surfaces'] if g['kind'] == 'grate'), None)
 if GRATE: plan += [('grate_find', 0.1), ('grate_stand0', 2.0), ('grate_stand1', 2.0), ('grate_stand2', 2.0), ('grate_walk', 2.3)]
 W = {}   # the ways' results
+SITE = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))
+if SITE.get('covers'):
+    plan += [('cover_find', 0.1), ('cover_look', 1.0), ('cover_lift', 2.0), ('cover_seen', 0.5), ('cover_drop', 2.5), ('cover_in', 0.6), ('cover_out', 1.6), ('cover_close', 0.6),
+             ('cover_back', 2.0), ('cover_on', 0.8), ('cover_walk', 1.4), ('cover_all', 1.5), ('cover_allback', 0.3)]
 
 def sphere_down(x, y, z0, z1, r=15.0):
     """where a ball of radius r let down from z0 to z1 first touches (its contact's height, cm), or None"""
@@ -172,8 +179,77 @@ def grate_spots():
     xy = lambda p: (GRATE['min'][0] + FT + p[0] * step, GRATE['min'][1] + FT + p[1] * step)
     return top, [xy(p) for p in spread], (xy(run) if run else None)
 
+def xyz(v): return (v.x, v.y, v.z)
+def look_at(p):
+    """the view turned from the standing eyes to a point"""
+    e = pawn.get_component_by_class(unreal.CameraComponent).get_world_location(); d = (p[0] - e.x, p[1] - e.y, p[2] - e.z)
+    pawn.set_look(unreal.Rotator(roll=0.0, pitch=math.degrees(math.atan2(d[2], math.hypot(d[0], d[1]))), yaw=math.degrees(math.atan2(d[1], d[0]))))
+    return math.sqrt(sum(x * x for x in d))
+C = {}   # the cover tried
+def begin_cover(name):
+    if name == 'cover_find':
+        A = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCCover); t = time.time(); places = [a.find_place() for a in A]; ms = (time.time() - t) * 1000
+        C['all'] = list(A); none = [xyz(a.get_home()) for a, p in zip(A, places) if xyz(p) == (0.0, 0.0, 0.0)]
+        check('covers: every trench plate there, each with a clear place to be set down', len(A) == len(SITE['covers']) and not none,
+              f'{len(A)} of {len(SITE["covers"])}, without a place {len(none)} {[[round(x / FT, 1) for x in n] for n in none[:4]]}; {ms / max(1, len(A)):.2f} ms each')
+        # one with its trench along x, near the middle of the south run, plates on both sides of it
+        pick = sorted((a for a in A if a.get_actor_bounds(False)[1].x > 55 and a.get_actor_bounds(False)[1].y < 40), key=lambda a: math.hypot(a.get_home().x + 35 * FT, a.get_home().y - 77.2 * FT))[0]
+        h = xyz(pick.get_home()); p = xyz(pick.find_place()); side = 1 if p[1] > h[1] else -1
+        C.update(it=pick, home=h, top=h[2] + pick.get_actor_bounds(False)[1].z, stand=(h[0], h[1] - side * 2.2 * FT), side=side)
+        log('cover tried at (ft)', [round(x / FT, 2) for x in h], 'its place', [round(x / FT, 2) for x in p])
+    elif name == 'cover_look': put(C['stand'], C['top'], 90.0 * C['side'])
+    elif name == 'cover_lift': C['hint'] = pawn.get_hint(); C['used'] = pawn.use()
+    elif name == 'cover_seen': look_at(xyz(C['it'].get_actor_location()))
+    elif name == 'cover_drop':
+        pawn.set_look(unreal.Rotator(roll=0.0, pitch=-30.0, yaw=90.0 * C['side'])); pawn.drive(1.0, 0.0, False, False, False)
+    elif name == 'cover_in': p = xyz(C['it'].get_actor_location()); look_at((p[0], p[1] - C['side'] * 20, p[2]))
+    elif name == 'cover_out': pawn.set_look(unreal.Rotator(roll=0.0, pitch=-20.0, yaw=-90.0 * C['side']))
+    elif name == 'cover_close': put(C['stand'], C['top'], 90.0 * C['side'])
+    elif name == 'cover_back': C['hint_back'] = pawn.get_hint(); C['used_back'] = pawn.use()
+    elif name == 'cover_on': put(C['home'], C['top'], 0.0, -88.0)
+    elif name == 'cover_walk': counts(); pawn.set_look(unreal.Rotator(roll=0.0, pitch=-20.0, yaw=0.0)); pawn.drive(1.0, 0.0, False, False, False)
+    elif name == 'cover_all':
+        put(C['stand'], C['top'], 90.0 * C['side']); t = time.time(); C['lifted'] = [a.lift(True) for a in C['all']]; C['all_ms'] = (time.time() - t) * 1000
+        pawn.set_look(unreal.Rotator(roll=0.0, pitch=-22.0, yaw=30.0 * C['side']))
+    elif name == 'cover_allback': C['backed'] = [a.lift(True) for a, l in zip(C['all'], C['lifted']) if l]
+
+def during_cover(name, t):
+    if name == 'cover_look' and t >= 0.3 and not C.get('looked'): C['looked'] = True; C['far'] = look_at((C['home'][0], C['home'][1], C['top']))
+    if name == 'cover_look' and t >= 0.6 and 'cover_hint' not in asked: shot('cover_hint')
+    if name == 'cover_lift' and t >= 0.65 and 'cover_lift' not in asked: C['mid'] = xyz(C['it'].get_actor_location()); shot('cover_lift')
+    if name == 'cover_drop' and feet() < C['top'] - 40: pawn.drive(0.0, 0.0, False, False, False)
+    if name == 'cover_in' and t >= 0.3 and 'cover_in' not in asked: shot('cover_in')
+    if name == 'cover_out' and t >= 0.2 and not C.get('jumped'): C['jumped'] = True; pawn.drive(1.0, 0.0, False, True, False)
+    if name == 'cover_out' and t >= 1.1: pawn.drive(0.0, 0.0, False, False, False)
+    if name == 'cover_close' and t >= 0.3 and not C.get('looked2'): C['looked2'] = True; p = xyz(C['it'].get_actor_location()); look_at((p[0], p[1] - C['side'] * 20, p[2]))
+    if name == 'cover_all' and t >= 1.0 and 'cover_all' not in asked: shot('cover_all')
+
+def end_cover(name, S):
+    it, top = C['it'], C['top']; p = xyz(it.get_actor_location()); z = pawn and feet() - top
+    if name == 'cover_look': check('cover: looked at within 7 ft, it is offered', pawn.get_hint() == 'E   lift the cover aside', f'{pawn.get_hint()!r} from {C["far"] / FT:.1f} ft')
+    elif name == 'cover_lift':
+        d = (p[0] - C['home'][0], p[1] - C['home'][1], p[2] - C['home'][2]); r = it.get_actor_rotation(); o = sphere_down(C['home'][0], C['home'][1], top + 50, top - 120)
+        check('cover: E lifts it, carried over and set down flat on the floor beside the trench', C['used'] and it.is_aside() and not it.is_on_its_way() and
+              max(abs(r.pitch), abs(r.roll), abs(r.yaw)) < 0.01 and math.hypot(d[0], d[1]) > 60 and 0 < d[2] < 2, f'moved {d[0] / FT:+.2f}, {d[1] / FT:+.2f} ft, {d[2]:+.2f} cm; at 0.65 s {C["mid"][2] - C["home"][2]:+.0f} cm up')
+        check('cover: the trench open under it', o is not None and abs((top - o) - 25 * 2.54) < 1.0, f'{(top - o) / 2.54 if o is not None else None} in deep (2\'-1")')
+    elif name == 'cover_drop': check('cover: the body walks into the open trench and stands on its floor', abs(z + 63.5) < 4 and mode().startswith('MOVE_WALKING'), f'feet {z:+.1f} cm, {(loc()[1] - C["home"][1]) * C["side"]:+.0f} cm from its middle, mode {mode()}')
+    elif name == 'cover_in':
+        h = pawn.get_hint(); u = pawn.use(); check('cover: not put back over the body in the trench', h == 'step out of the trench to put the cover back' and not u and it.is_aside(), f'{h!r}, use {u}')
+    elif name == 'cover_out': check('cover: a jump out of the trench', abs(z) < 4 and mode().startswith('MOVE_WALKING'), f'feet {z:+.1f} cm, mode {mode()}')
+    elif name == 'cover_back':
+        e = math.dist(p, C['home']); check('cover: put back exactly where it lay', C['hint_back'] == 'E   put the cover back' and C['used_back'] and not it.is_aside() and e < 0.01, f'{C["hint_back"]!r}, {e:.4f} cm off')
+    elif name == 'cover_on':
+        h = pawn.get_hint(); u = pawn.use(); check('cover: not lifted from under the body', h == 'step off the cover to lift it' and not u and not it.is_aside(), f'{h!r}, use {u}')
+    elif name == 'cover_walk':
+        pawn.drive(0.0, 0.0, False, False, False); f = [s['feet'] - top for s in S]; n = counts()
+        check('cover: walked across, level and solid, its steps sound \'plate\'', -1 < min(f) and max(f) < 4 and n.get('plate', 0) >= 1, f'feet {min(f):+.1f} .. {max(f):+.1f} cm, {n}')
+    elif name == 'cover_all': check('covers: all set aside at once, none on another', all(C['lifted']), f'{sum(C["lifted"])} of {len(C["lifted"])}, {C["all_ms"]:.0f} ms; not: {[[round(x / FT, 1) for x in xyz(a.get_home())] for a, l in zip(C["all"], C["lifted"]) if not l]}')
+    elif name == 'cover_allback':
+        off = max(math.dist(xyz(a.get_actor_location()), xyz(a.get_home())) for a in C['all']); check('covers: all put back', all(C['backed']) and off < 0.01 and not any(a.is_aside() for a in C['all']), f'at most {off:.4f} cm off')
+
 def begin(name):
     log('--', name)
+    if name.startswith('cover'): return begin_cover(name)
     if name.startswith('grate'):
         if name == 'grate_find':
             W['grate'] = grate_spots(); log('grating: top', round(W['grate'][0], 1), 'spots', W['grate_spots'], 'walk from', W['grate'][2])
@@ -207,6 +283,7 @@ def begin(name):
     elif name == 'shot_crouch': pawn.drive(0.0, 0.0, False, False, True)
 
 def during(name, t, dur):
+    if name.startswith('cover'): return during_cover(name, t)
     if name == 'grate_walk' and t >= 0.3 and not st.get('grate_go'): st['grate_go'] = True; pawn.drive(1.0, 0.0, False, False, False)
     if name.startswith(('ladder', 'stair', 'door')): return during_way(name, t, dur)
     if name == 'jump' and t >= 0.15 and not st.get('jump_let_go'): st['jump_let_go'] = True; pawn.drive(1.0, 0.0, False, False, False)   # Space let go: one jump
@@ -216,6 +293,7 @@ def during(name, t, dur):
 def end(name):
     S = [s for s in st['samples'] if s['phase'] == name]
     if name.startswith('grate'): return end_grate(name, S)
+    if name.startswith('cover'): return end_cover(name, S)
     if name.startswith(('ladder', 'stair', 'door', 'hidden')): return end_way(name, S)
     if name == 'land':
         R['spawn'] = loc(); R['land_feet'] = feet(); R['land_mode'] = mode()

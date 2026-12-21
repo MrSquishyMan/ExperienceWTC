@@ -14,6 +14,7 @@
 #include "WTCCharacter.generated.h"
 
 class UCameraComponent;
+class AWTCCover;
 class AWTCDoor;
 class AWTCWays;
 
@@ -63,7 +64,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	float GetEyesFov() const;
 
-	/** v2.7.10, E: a door looked at within 7 ft opens or closes; else the ladder in reach is taken hold of, or the one in hand let go.  True when
+	/** v2.7.10, E: a door looked at within 7 ft opens or closes; v2.7.13, a trench's cover plate is lifted aside or put back; else the ladder in reach is taken hold of, or the one in hand let go.  True when
 	 *  something happened (a click does the same, but does not let go) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool Use() { return UseAs(true); }
@@ -134,6 +135,8 @@ private:
 	bool LayerShown(const FString& Layer) const;
 	int32 LadderInReach() const;
 	AWTCDoor* DoorInView() const;
+	AWTCCover* CoverInView() const;
+	AActor* InView() const;
 	void TickLadder(float Dt, float F, bool bFast, bool bDrop);
 	bool TickClimb(float Dt, const FVector& In, float Speed);
 	int32 ClimbAt(const FVector& P) const;

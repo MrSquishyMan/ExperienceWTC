@@ -13,6 +13,7 @@
 #include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
 #include "WTCAudio.h"
+#include "WTCCover.h"
 #include "WTCDoor.h"
 #include "WTCPlayerController.h"
 #include "WTCSettings.h"
@@ -60,6 +61,10 @@ AWTCCharacter::AWTCCharacter()
 	M->JumpZVelocity = JUMP * FT;                      // 12 ft/s: a 2'-3" jump
 	M->MaxStepHeight = STEP * FT;
 	M->SetCrouchedHalfHeight(HEIGHT_CROUCH * FT / 2.f);
+	// v2.7.13: the body stands on an edge only with its middle within 0.4 ft of it (Unreal lets it hang by its rim, 0.9 ft out: it walked across a
+	// trench 1'-11" clear as if the cover were on), and a floor lower than a step does not hold it there
+	M->PerchRadiusThreshold = (R - 0.4f) * FT;
+	M->PerchAdditionalHeight = 0.f;
 	M->GetNavAgentPropertiesRef().bCanCrouch = true;
 	M->bCanWalkOffLedgesWhenCrouching = true;
 	M->GravityScale = 1.f;                             // 980 cm/s2 = 32.15 ft/s2 (the viewer's 32.17)
@@ -249,6 +254,17 @@ void AWTCCharacter::Tick(float Dt)
 	else if (LadderIdx >= 0) Hint = TEXT("W up   \u00B7   S down   \u00B7   E let go");
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
 	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
+	else if (const AWTCCover* C = CoverInView())
+	{
+		switch (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), false))
+		{
+		case EWTCCoverUse::Ready: Hint = C->IsAside() ? TEXT("E   put the cover back") : TEXT("E   lift the cover aside"); break;
+		case EWTCCoverUse::StoodOn: Hint = TEXT("step off the cover to lift it"); break;
+		case EWTCCoverUse::InTheWay: Hint = TEXT("step out of the trench to put the cover back"); break;
+		case EWTCCoverUse::NoRoom: Hint = TEXT("no clear floor beside it for the cover"); break;
+		default: Hint.Reset(); break;
+		}
+	}
 	else Hint.Reset();
 
 	// the eyes: 5.4 ft over the feet (3.4 crouched), eased as the body crouches and stands; and the walk's bob, as the viewer's (v2.1.16):
@@ -293,8 +309,12 @@ void AWTCCharacter::ForgetHolds()
 bool AWTCCharacter::UseAs(bool bKeyE)
 {
 	// the viewer's order: a door looked at; else the ladder (E lets go of the one in hand; a click only takes hold)
+	// (v2.7.13: or a trench's cover plate looked at: lifted aside, or put back)
 	if (LadderIdx < 0 && !Mv.IsSet())
+	{
 		if (AWTCDoor* D = DoorInView()) { D->Toggle(); return true; }
+		if (AWTCCover* C = CoverInView()) if (C->Use(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), bGod)) return true;
+	}
 	if (bGod) return false;
 	UCharacterMovementComponent* M = GetCharacterMovement();
 	if (LadderIdx >= 0)
@@ -334,15 +354,19 @@ int32 AWTCCharacter::LadderInReach() const
 	return Best;
 }
 
-AWTCDoor* AWTCCharacter::DoorInView() const
+AActor* AWTCCharacter::InView() const
 {
 	const UWorld* W = GetWorld();
 	if (!W || !Eyes) return nullptr;
 	const FVector A = Eyes->GetComponentLocation(), B = A + Eyes->GetForwardVector() * (DOOR_REACH * FT);
 	FHitResult H;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCUse), false, this);
-	return W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q) ? Cast<AWTCDoor>(H.GetActor()) : nullptr;
+	return W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q) ? H.GetActor() : nullptr;
 }
+
+AWTCDoor* AWTCCharacter::DoorInView() const { return Cast<AWTCDoor>(InView()); }
+
+AWTCCover* AWTCCharacter::CoverInView() const { return Cast<AWTCCover>(InView()); }
 
 void AWTCCharacter::TickLadder(float Dt, float F, bool bFast, bool bDrop)
 {
