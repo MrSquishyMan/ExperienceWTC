@@ -57,3 +57,12 @@ appr. shop dwgs." is not built (no place given).
 - **(+14'-6")**: 8" strips on 4936 / 4218 ("107'-3"", "99'-11""), 4113 / 4954, the 8B13s at "138'-1 1/2"", "73'-0 1/2"", 4217; 8 1/2" on 4938 / 4227 ("170'-1 1/2"", "36'-..""); a 6" slab from "132'-6"" to 4961, its opening "102'-1"", "129'-2"" - "127'-7 1/2"".
 - On the (+18'-6") lines a casing 6 1/2" wide on the shaft's side ("141'-3 1/2"", "65'-10 1/2"").
 - No concrete on the edge channels, the 6 x 4 tubes, 4940, 4952, the box beams across the shafts.
+
+## Settled while building (v2.9.3)
+
+- **Assumed or scaled:** the opening at 804's south end (5" off the column); the F-F lip's ends (4'-10" past 112, at 342); the curbs J-J stop at the plate's flange level (the plaza slab beyond is another contract's); FE-50's south curb at
+  "97'-1""; the dividers 625, 672 and 646 cased to 2" over the steel; the concrete on the "(+18'-6")" lines stops 2" over the steel; the edge of the curved openings is square (its bevel is not dimensioned).
+- **Drawn otherwise than its string:** the north marble backing "47'-10 1/2"" is drawn about 1'-0" off it: the string is taken (RULES 111).
+- **Moved 1/8":** three concrete edges that would have lain in a steel face (RULES 125).
+- **Not built, and why:** the west band's 2'-7" plaza part (another contract's), the pit's access opening (on shop drawings only), Floor 2's 8" x 1'-7" piers over the marble backings (Floor 2's round).
+- **Left for the casing check (v2.9.5):** gaps in the casing lines at interior columns, 803's 3" strip, 1008, the nibs at 701 / 708; six pairs of coplanar faces of 0.4 - 2.7 sq in.

@@ -78,6 +78,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildConcrete(w, 'B3').notes);   // v2.5.9: B3's slab, casings, band and the corridor's ramps (SCA-5 / SCA-6)
   report.notes.push(...buildConcrete(w, 'B2').notes);   // v2.6.5: B2's slab, casings, band, the nine elevator pits and the ramps (SCA-7 / SCA-8, 8-AB4-12)
   report.notes.push(...buildConcrete(w, 'B1').notes);   // v2.8.3: B1's slab, casings, conduit banks, band and curbs (SCA-9 / SCA-10, 8-AB4-13, A-A-16)
+  report.notes.push(...buildConcrete(w, 'F1').notes, ...buildConcrete(w, 'F1I').notes);   // v2.9.3: Floor 1's slab, casings, walls and band (SCA-11 / 12, 8-AB4-14), the intermediate level's (SCA-13)
   report.notes.push(...buildPumpPlatform(w).notes);   // v2.8.4: the pump platform in B1's pump room (6-AB2-30 / 31, 19-A-911)
   report.notes.push(...buildShaftGrating(w).notes);   // v2.6.6: the 16 / 17 shaft's grating floor, iron stair and rail (A-A-13)
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above

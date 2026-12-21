@@ -11,7 +11,7 @@ for (let q = 0; q + 3 < args.length; q += 4) {
   const [lv, e0s, e1s, out] = args.slice(q, q + 4), y0 = +e0s - 302, y1 = +e1s - 302;
   const con = new Int16Array(N * N).fill(-1), stl = new Int16Array(N * N).fill(-1);
   for (const s of w.solids) {
-    const a = s.tag.startsWith(`arch:${lv}:`) && (!process.env.TAG || new RegExp(process.env.TAG).test(s.tag)) && !/guard|stair|ladder|collar/.test(s.tag), c = !a && (process.env.COL ? /^col:/ : /^(str:b\d|col:|strut|brace|arch:b\d:(slab|band|pad))/).test(s.tag) && !/bolt|stud|anchor/.test(s.tag);
+    const a = s.tag.startsWith(`arch:${lv}:`) && (!process.env.TAG || new RegExp(process.env.TAG).test(s.tag)) && !/guard|stair|ladder|collar/.test(s.tag), c = !a && (process.env.COL ? /^col:/ : /^(str:(b\d|f1i?):|col:|strut|brace|arch:(b\d|f1):(slab|band|pad))/).test(s.tag) && !/bolt|stud|anchor/.test(s.tag);
     if (!a && !c) continue;
     const b = solidAABB(s); if (b.max[1] < y0 || b.min[1] > y1) continue;
     const box = !s.cuts.length && [0, 1, 2].every(k => s.basis[k].some(v => Math.abs(Math.abs(v) - 1) < 1e-9)), R = a ? con : stl;

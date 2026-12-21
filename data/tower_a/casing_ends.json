@@ -136,5 +136,28 @@
 {"k": 1, "s": -1, "p": -80.33, "c": [-102.13, 249.469, -80.33], "of": "arch:b5:casing | str:b5:conn:5901a:seat"},
 {"k": 0, "s": -1, "p": -91.58, "c": [-91.58, 255.146, -20.23], "of": "arch:b5:slab | str:b5:beam:5914:tf"},
 {"k": 0, "s": -1, "p": -91.58, "c": [-91.58, 255.146, 20.23], "of": "arch:b5:slab | str:b5:beam:5914:tf"}
+],
+"f1": [
+{"k": 1, "s": 1, "p": 4.12, "c": [14.0, 307.835, 4.12], "of": "arch:f1:casing | str:f1:beam:658:bf"},
+{"k": 1, "s": 1, "p": 4.12, "c": [14.0, 307.784, 4.12], "of": "arch:f1:casing | str:f1:conn:658a:seat"},
+{"k": 1, "s": 1, "p": 4.12, "c": [14.0, 307.631, 4.12], "of": "arch:f1:casing | str:f1:conn:658a:seat"}
+],
+"f1i": [
+{"k": 1, "s": 1, "p": 4.12, "c": [-13.5, 323.989, 4.12], "of": "arch:f1i:casing | str:f1i:beam:4948:tf"},
+{"k": 1, "s": 1, "p": 4.12, "c": [-13.5, 323.344, 4.12], "of": "arch:f1i:casing | str:f1i:beam:4948:bf"},
+{"k": 1, "s": 1, "p": 4.12, "c": [-13.5, 323.297, 4.12], "of": "arch:f1i:casing | str:f1i:conn:4948a:seat"},
+{"k": 1, "s": 1, "p": 4.12, "c": [-13.5, 323.172, 4.12], "of": "arch:f1i:casing | str:f1i:conn:4948a:seat"},
+{"k": 1, "s": 1, "p": 4.12, "c": [14.0, 323.297, 4.12], "of": "arch:f1i:casing | str:f1i:conn:4951a:seat"},
+{"k": 1, "s": 1, "p": 4.12, "c": [14.0, 323.172, 4.12], "of": "arch:f1i:casing | str:f1i:conn:4951a:seat"},
+{"k": 1, "s": -1, "p": -3.83, "c": [14.0, 323.297, -3.83], "of": "arch:f1i:casing | str:f1i:conn:4951b:seat"},
+{"k": 1, "s": -1, "p": -3.83, "c": [14.0, 323.172, -3.83], "of": "arch:f1i:casing | str:f1i:conn:4951b:seat"},
+{"k": 1, "s": 1, "p": -6.33, "c": [-13.46, 321.983, -6.33], "of": "arch:f1i:casing | str:f1i:beam:4943:tf"},
+{"k": 1, "s": 1, "p": -6.33, "c": [-13.46, 320.86, -6.33], "of": "arch:f1i:casing | str:f1i:beam:4943:bf"},
+{"k": 1, "s": 1, "p": -6.33, "c": [-13.46, 320.806, -6.33], "of": "arch:f1i:casing | str:f1i:conn:4943a:seat"},
+{"k": 1, "s": 1, "p": -6.33, "c": [-13.46, 320.681, -6.33], "of": "arch:f1i:casing | str:f1i:conn:4943a:seat"},
+{"k": 1, "s": 1, "p": -6.33, "c": [14.0, 323.983, -6.33], "of": "arch:f1i:casing | str:f1i:beam:4946:tf"},
+{"k": 1, "s": 1, "p": -6.33, "c": [14.0, 322.86, -6.33], "of": "arch:f1i:casing | str:f1i:beam:4946:bf"},
+{"k": 1, "s": 1, "p": -6.33, "c": [14.0, 322.806, -6.33], "of": "arch:f1i:casing | str:f1i:conn:4946a:seat"},
+{"k": 1, "s": 1, "p": -6.33, "c": [14.0, 322.681, -6.33], "of": "arch:f1i:casing | str:f1i:conn:4946a:seat"}
 ]
 }
