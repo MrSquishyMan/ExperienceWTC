@@ -4,7 +4,7 @@
 import { writeFileSync } from 'fs';
 import { buildSite } from '../../src/scenes/site';
 import { solidAABB, toLocal } from '../../src/world/world';
-const w = buildSite().world, N = 2544, X0 = -106;
+const w = buildSite({ faces: false }).world, N = 2544, X0 = -106;
 const LOW = !!process.env.LOW;
 const args = process.argv.slice(2);
 for (let q = 0; q + 3 < args.length; q += 4) {

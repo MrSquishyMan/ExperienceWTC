@@ -70,11 +70,12 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildFraming(w, 'B4').notes);   // v2.2.17: B4's steel in place (SA-4 rev 6), connections next
   report.notes.push(...buildFraming(w, 'B3').notes);   // v2.5.1: B3's steel in place (SA-5 rev 5), connections in v2.5.3
   report.notes.push(...buildFraming(w, 'B2').notes);   // v2.6.3: B2's steel in place (SA-6 rev 5), connections in v2.6.4
-  report.notes.push(...buildFraming(w, 'B1').notes);   // v2.8.1: B1's steel in place (SA-7 rev 5), connections next
+  report.notes.push(...buildFraming(w, 'B1').notes);   // v2.8.1: B1's steel in place (SA-7 rev 5), connections in v2.8.2
   report.notes.push(...buildConcrete(w, 'B5').notes);
   report.notes.push(...buildConcrete(w, 'B4').notes);   // v2.2.21: B4's 15" slab and the corridor's ramp (SCA-4 / SCA-3, A-A-10)   // v2.2.13: B5's slab and casings (SCA-2)
   report.notes.push(...buildConcrete(w, 'B3').notes);   // v2.5.9: B3's slab, casings, band and the corridor's ramps (SCA-5 / SCA-6)
   report.notes.push(...buildConcrete(w, 'B2').notes);   // v2.6.5: B2's slab, casings, band, the nine elevator pits and the ramps (SCA-7 / SCA-8, 8-AB4-12)
+  report.notes.push(...buildConcrete(w, 'B1').notes);   // v2.8.3: B1's slab, casings, conduit banks, band and curbs (SCA-9 / SCA-10, 8-AB4-13, A-A-16)
   report.notes.push(...buildShaftGrating(w).notes);   // v2.6.6: the 16 / 17 shaft's grating floor, iron stair and rail (A-A-13)
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
