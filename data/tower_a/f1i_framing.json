@@ -1,0 +1,8223 @@
+{
+ "level": "F1I",
+ "name": "The intermediate level (El 324), SA-9 rev 6",
+ "ref": 310.0,
+ "typ": 324.0,
+ "shapes": {
+  "8B13": {
+   "d": 8.0,
+   "bf": 4.0,
+   "tf": 0.254,
+   "tw": 0.23
+  },
+  "12B16.5": {
+   "d": 12.0,
+   "bf": 4.0,
+   "tf": 0.269,
+   "tw": 0.23
+  },
+  "12WF31": {
+   "d": 12.09,
+   "bf": 6.525,
+   "tf": 0.465,
+   "tw": 0.265
+  },
+  "14B22": {
+   "d": 13.72,
+   "bf": 5.0,
+   "tf": 0.335,
+   "tw": 0.23
+  },
+  "14B26": {
+   "d": 13.89,
+   "bf": 5.025,
+   "tf": 0.418,
+   "tw": 0.255
+  },
+  "16B26": {
+   "d": 15.65,
+   "bf": 5.5,
+   "tf": 0.345,
+   "tw": 0.25
+  },
+  "16B31": {
+   "d": 15.84,
+   "bf": 5.525,
+   "tf": 0.44,
+   "tw": 0.275
+  },
+  "5CH6.7": {
+   "d": 5.0,
+   "bf": 1.75,
+   "tf": 0.32,
+   "tw": 0.19
+  },
+  "6CH12": {
+   "d": 6.0,
+   "bf": 2.497,
+   "tf": 0.375,
+   "tw": 0.31
+  },
+  "6CH15.1": {
+   "d": 6.0,
+   "bf": 2.941,
+   "tf": 0.475,
+   "tw": 0.316
+  },
+  "7CH17.6": {
+   "d": 7.0,
+   "bf": 3.0,
+   "tf": 0.475,
+   "tw": 0.375
+  },
+  "9CH13.4": {
+   "d": 9.0,
+   "bf": 2.43,
+   "tf": 0.413,
+   "tw": 0.23
+  },
+  "12CH20.7": {
+   "d": 12.0,
+   "bf": 2.942,
+   "tf": 0.501,
+   "tw": 0.28
+  },
+  "15CH33.9": {
+   "d": 15.0,
+   "bf": 3.4,
+   "tf": 0.65,
+   "tw": 0.4
+  },
+  "BX16x5.5": {
+   "d": 16.0,
+   "bf": 5.5,
+   "tf": 0.25,
+   "tw": 0.75
+  },
+  "BX16x5.5t": {
+   "d": 16.0,
+   "bf": 5.5,
+   "tf": 0.375,
+   "tw": 0.75
+  },
+  "BX16x4": {
+   "d": 16.0,
+   "bf": 4.0,
+   "tf": 0.75,
+   "tw": 0.75
+  },
+  "BX6x4": {
+   "d": 6.0,
+   "bf": 4.0,
+   "tf": 0.25,
+   "tw": 0.25
+  }
+ },
+ "source": "tools/plans/f1i_framing.py (SA-9 rev 6; Book 5 5-AB1; Book 6)",
+ "members": [
+  {
+   "no": 4956,
+   "shape": "16B31",
+   "a": [
+    -68.9587,
+    -38.1045
+   ],
+   "b": [
+    -46.1667,
+    -38.1045
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4956 (16B31): \"141'-8 1/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "205I",
+    "right": "396A",
+    "remark": "detail 521 left end of beam",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "its end on the edge channels' line",
+     "bf": 0.375,
+     "cope_bot": 0.041666666666666664
+    },
+    "b": {
+     "to": "beside",
+     "id": "502",
+     "held": "6\" short of the column's centre line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4957,
+   "shape": "16B31",
+   "a": [
+    -45.1667,
+    -38.1045
+   ],
+   "b": [
+    -25.1668,
+    -38.1045
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4957 (16B31): \"141'-8 1/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "396A",
+    "right": "396A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "502",
+     "held": "6\" short of the column's centre line"
+    },
+    "b": {
+     "to": "beside",
+     "id": "503",
+     "held": "6\" short of the column's centre line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4214,
+   "shape": "16B31",
+   "a": [
+    -24.1668,
+    -38.1045
+   ],
+   "b": [
+    -3.6669,
+    -38.1045
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4214 (16B31): \"141'-8 1/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "396A",
+    "right": "220G",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "503",
+     "held": "6\" short of the column's centre line"
+    },
+    "b": {
+     "to": "beside",
+     "id": "504",
+     "at": "outer face"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4215,
+   "shape": "16B31",
+   "a": [
+    3.6665,
+    -38.1045
+   ],
+   "b": [
+    24.2499,
+    -38.1045
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4215 (16B31): \"141'-8 1/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "220G",
+    "right": "396A",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "505",
+     "at": "outer face"
+    },
+    "b": {
+     "to": "beside",
+     "id": "506",
+     "held": "6\" short of the column's centre line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4957,
+   "shape": "16B31",
+   "a": [
+    25.2499,
+    -38.1045
+   ],
+   "b": [
+    45.1665,
+    -38.1045
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4957 (16B31): \"141'-8 1/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "396A",
+    "right": "396A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "506",
+     "held": "6\" short of the column's centre line"
+    },
+    "b": {
+     "to": "beside",
+     "id": "507",
+     "held": "6\" short of the column's centre line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4216,
+   "shape": "16B31",
+   "a": [
+    46.1665,
+    -38.1045
+   ],
+   "b": [
+    68.958,
+    -38.1045
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4216 (16B31): \"141'-8 1/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "396A",
+    "right": "205I",
+    "remark": "detail 521 right end of beam",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "507",
+     "held": "6\" short of the column's centre line"
+    },
+    "b": {
+     "to": "free",
+     "what": "its end on the edge channels' line",
+     "bf": 0.375,
+     "cope_bot": 0.041666666666666664
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4956,
+   "shape": "16B31",
+   "a": [
+    -68.9587,
+    38.1038
+   ],
+   "b": [
+    -46.1667,
+    38.1038
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4956 (16B31): \"65'-5 3/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "205I",
+    "right": "396A",
+    "remark": "detail 521 left end of beam",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "its end on the edge channels' line",
+     "bf": 0.375,
+     "cope_bot": 0.041666666666666664
+    },
+    "b": {
+     "to": "beside",
+     "id": "1002",
+     "held": "6\" short of the column's centre line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4114,
+   "shape": "16B31",
+   "a": [
+    -45.1667,
+    38.1038
+   ],
+   "b": [
+    -25.2502,
+    38.1038
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4114 (16B31): \"65'-5 3/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "396A",
+    "right": "396A",
+    "remark": "",
+    "page": "5-AB1 p129",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "1002",
+     "held": "6\" short of the column's centre line"
+    },
+    "b": {
+     "to": "beside",
+     "id": "1003",
+     "held": "6\" short of the column's centre line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4131,
+   "shape": "16B31",
+   "a": [
+    -24.2502,
+    38.1038
+   ],
+   "b": [
+    -3.6668,
+    38.1038
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4131 (16B31): \"65'-5 3/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "396A",
+    "right": "220G",
+    "remark": "",
+    "page": "5-AB1 p129",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "1003",
+     "held": "6\" short of the column's centre line"
+    },
+    "b": {
+     "to": "beside",
+     "id": "1004",
+     "at": "outer face"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4215,
+   "shape": "16B31",
+   "a": [
+    3.6665,
+    38.1038
+   ],
+   "b": [
+    24.1666,
+    38.1038
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4215 (16B31): \"65'-5 3/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "220G",
+    "right": "396A",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "1005",
+     "at": "outer face"
+    },
+    "b": {
+     "to": "beside",
+     "id": "1006",
+     "held": "6\" short of the column's centre line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4957,
+   "shape": "16B31",
+   "a": [
+    25.1666,
+    38.1038
+   ],
+   "b": [
+    45.1665,
+    38.1038
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4957 (16B31): \"65'-5 3/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "396A",
+    "right": "396A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "1006",
+     "held": "6\" short of the column's centre line"
+    },
+    "b": {
+     "to": "beside",
+     "id": "1007",
+     "held": "6\" short of the column's centre line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4216,
+   "shape": "16B31",
+   "a": [
+    46.1665,
+    38.1038
+   ],
+   "b": [
+    68.958,
+    38.1038
+   ],
+   "top": 328.5,
+   "src": "SA-9 rev 6 beam 4216 (16B31): \"65'-5 3/4\"\" \"(+18'-6\")\", beside the columns' ends",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "396A",
+    "right": "205I",
+    "remark": "detail 521 right end of beam",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "1007",
+     "held": "6\" short of the column's centre line"
+    },
+    "b": {
+     "to": "free",
+     "what": "its end on the edge channels' line",
+     "bf": 0.375,
+     "cope_bot": 0.041666666666666664
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4958,
+   "shape": "16B31",
+   "a": [
+    -68.9587,
+    -23.6253
+   ],
+   "b": [
+    -46.2243,
+    -23.6253
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4958 (16B31): \"127'-2 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "205I",
+    "right": "364C",
+    "remark": "detail 522 left end of beam",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "its end on the edge channels' line"
+    },
+    "b": {
+     "to": "beside",
+     "id": "602",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4959,
+   "shape": "16B31",
+   "a": [
+    -46.1097,
+    -23.6253
+   ],
+   "b": [
+    -25.224,
+    -23.6253
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4959 (16B31): \"127'-2 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364C",
+    "right": "364C",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "602",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "603",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4960,
+   "shape": "16B31",
+   "a": [
+    -25.1094,
+    -23.6253
+   ],
+   "b": [
+    -4.3023,
+    -23.6253
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4960 (16B31): \"127'-2 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364C",
+    "right": "364D",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "603",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "604",
+     "held": "1/2\" off the 16B26 piece's web (364D, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4961,
+   "shape": "8B13",
+   "a": [
+    -4.1981,
+    -23.6253
+   ],
+   "b": [
+    4.1979,
+    -23.6253
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4961 (8B13): \"127'-2 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "364D",
+    "right": "364D",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "604",
+     "held": "1/2\" off the 16B26 piece's web (364D, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "605",
+     "held": "1/2\" off the 16B26 piece's web (364D, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4962,
+   "shape": "16B31",
+   "a": [
+    4.3021,
+    -23.6253
+   ],
+   "b": [
+    25.1092,
+    -23.6253
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4962 (16B31): \"127'-2 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364D",
+    "right": "364C",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "605",
+     "held": "1/2\" off the 16B26 piece's web (364D, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "606",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4963,
+   "shape": "16B31",
+   "a": [
+    25.2238,
+    -23.6253
+   ],
+   "b": [
+    46.1095,
+    -23.6253
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4963 (16B31): \"127'-2 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364C",
+    "right": "364C",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "606",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "607",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4964,
+   "shape": "16B31",
+   "a": [
+    46.2241,
+    -23.6253
+   ],
+   "b": [
+    68.958,
+    -23.6253
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4964 (16B31): \"127'-2 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364C",
+    "right": "205I",
+    "remark": "detail 522 right end of beam",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "607",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "free",
+     "what": "its end on the edge channels' line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4972,
+   "shape": "16B31",
+   "a": [
+    -68.9587,
+    23.6663
+   ],
+   "b": [
+    -46.2243,
+    23.6663
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4972 (16B31): \"79'-11\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "205I",
+    "right": "364C",
+    "remark": "detail 521 left end of beam",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "its end on the edge channels' line"
+    },
+    "b": {
+     "to": "beside",
+     "id": "902",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4973,
+   "shape": "16B31",
+   "a": [
+    -46.1097,
+    23.6663
+   ],
+   "b": [
+    -24.7241,
+    23.6663
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4973 (16B31): \"79'-11\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364C",
+    "right": "364C",
+    "remark": "",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "902",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "903",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4219,
+   "shape": "16B31",
+   "a": [
+    -24.6095,
+    23.6663
+   ],
+   "b": [
+    -4.3023,
+    23.6663
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4219 (16B31): \"79'-11\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364C",
+    "right": "364D",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "903",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "904",
+     "held": "1/2\" off the 16B26 piece's web (364D, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4974,
+   "shape": "8B13",
+   "a": [
+    -4.1981,
+    23.6663
+   ],
+   "b": [
+    4.1979,
+    23.6663
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4974 (8B13): \"79'-11\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "364D",
+    "right": "364D",
+    "remark": "",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "904",
+     "held": "1/2\" off the 16B26 piece's web (364D, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "905",
+     "held": "1/2\" off the 16B26 piece's web (364D, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4221,
+   "shape": "16B31",
+   "a": [
+    4.3021,
+    23.6663
+   ],
+   "b": [
+    24.1095,
+    23.6663
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4221 (16B31): \"79'-11\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364D",
+    "right": "364C",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "905",
+     "held": "1/2\" off the 16B26 piece's web (364D, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "906",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4973,
+   "shape": "16B31",
+   "a": [
+    24.2241,
+    23.6663
+   ],
+   "b": [
+    45.1093,
+    23.6663
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4973 (16B31): \"79'-11\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364C",
+    "right": "364C",
+    "remark": "",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "906",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "beside",
+     "id": "907",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4228,
+   "shape": "16B31",
+   "a": [
+    45.2239,
+    23.6663
+   ],
+   "b": [
+    68.958,
+    23.6663
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4228 (16B31): \"79'-11\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B31",
+    "left": "364C",
+    "right": "205I",
+    "remark": "detail 521 right end of beam",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "907",
+     "held": "1/2\" off the 14WF61 piece's web (364C, ASSUMED clearance)"
+    },
+    "b": {
+     "to": "free",
+     "what": "its end on the edge channels' line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4744,
+   "shape": "BX16x5.5t",
+   "a": [
+    -56.167,
+    -23.8555
+   ],
+   "b": [
+    -56.167,
+    -37.8726
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4744 (box 16x5.5): \"159'-9\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "450",
+    "right": "483",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4958,
+     "gi": 12,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4744,
+   "shape": "BX16x5.5t",
+   "a": [
+    -35.167,
+    -23.8555
+   ],
+   "b": [
+    -35.167,
+    -37.8726
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4744 (box 16x5.5): \"138'-9\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "450",
+    "right": "483",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4959,
+     "gi": 13,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4744,
+   "shape": "BX16x5.5t",
+   "a": [
+    -14.167,
+    -23.8555
+   ],
+   "b": [
+    -14.167,
+    -37.8726
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4744 (box 16x5.5): \"117'-9\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "450",
+    "right": "483",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4960,
+     "gi": 14,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4744,
+   "shape": "BX16x5.5t",
+   "a": [
+    14.1663,
+    -23.8555
+   ],
+   "b": [
+    14.1663,
+    -37.8726
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4744 (box 16x5.5): \"89'-5\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "450",
+    "right": "483",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4962,
+     "gi": 16,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4744,
+   "shape": "BX16x5.5t",
+   "a": [
+    35.1663,
+    -23.8555
+   ],
+   "b": [
+    35.1663,
+    -37.8726
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4744 (box 16x5.5): \"68'-5\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "450",
+    "right": "483",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4963,
+     "gi": 17,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4744,
+   "shape": "BX16x5.5t",
+   "a": [
+    56.1663,
+    -23.8555
+   ],
+   "b": [
+    56.1663,
+    -37.8726
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4744 (box 16x5.5): \"47'-5\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "450",
+    "right": "483",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4964,
+     "gi": 18,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4935,
+   "shape": "BX16x5.5",
+   "a": [
+    -45.667,
+    -27.0835
+   ],
+   "b": [
+    -45.667,
+    -38.5003
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4935 (box 16x5.5): \"149'-3\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "206A",
+    "right": "247G",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "602"
+    },
+    "b": {
+     "to": "col",
+     "id": "502"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4935,
+   "shape": "BX16x5.5",
+   "a": [
+    -24.667,
+    -27.0835
+   ],
+   "b": [
+    -24.667,
+    -38.5003
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4935 (box 16x5.5): \"128'-3\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "206A",
+    "right": "247G",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "603"
+    },
+    "b": {
+     "to": "col",
+     "id": "503"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4935,
+   "shape": "BX16x5.5",
+   "a": [
+    24.6663,
+    -27.0835
+   ],
+   "b": [
+    24.6663,
+    -38.5003
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4935 (box 16x5.5): \"78'-11\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "206A",
+    "right": "247G",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "606"
+    },
+    "b": {
+     "to": "col",
+     "id": "506"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4935,
+   "shape": "BX16x5.5",
+   "a": [
+    45.6663,
+    -27.0835
+   ],
+   "b": [
+    45.6663,
+    -38.5003
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4935 (box 16x5.5): \"57'-11\"\"",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "206A",
+    "right": "247G",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "607"
+    },
+    "b": {
+     "to": "col",
+     "id": "507"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4938,
+   "shape": "BX16x5.5",
+   "a": [
+    -66.8962,
+    -24.1669
+   ],
+   "b": [
+    -66.8962,
+    -38.3337
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4938 (box 16x5.5): \"170'-5 3/4\"\", 501's corner to beside 601",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "328A",
+    "right": "397A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "beside 601, 1\" short of its far end (328A)"
+    },
+    "b": {
+     "to": "free",
+     "what": "at 501's corner, 1/2\" off (397A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4938,
+   "shape": "BX16x5.5",
+   "a": [
+    66.8955,
+    -24.1669
+   ],
+   "b": [
+    66.8955,
+    -38.3337
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4938 (box 16x5.5): \"36'-8 1/4\"\", 508's corner to beside 608",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "328A",
+    "right": "397A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "beside 608, 1\" short of its far end (328A)"
+    },
+    "b": {
+     "to": "free",
+     "what": "at 508's corner, 1/2\" off (397A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4936,
+   "shape": "BX16x5.5",
+   "a": [
+    -3.3337,
+    -24.167
+   ],
+   "b": [
+    -3.3337,
+    -39.9171
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4936 (box 16x5.5): \"106'-11\"\", beside 504 and 604",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "328A",
+    "right": "225A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "beside 604, 1\" short of its far end (328A)"
+    },
+    "b": {
+     "to": "free",
+     "what": "beside 504, 1'-6 1/2\" past its near end (225A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4218,
+   "shape": "BX16x5.5",
+   "a": [
+    3.333,
+    -24.167
+   ],
+   "b": [
+    3.333,
+    -39.9171
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4218 (box 16x5.5): \"100'-3\"\", beside 505 and 605",
+   "sched": {
+    "type": 204,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "328A",
+    "right": "225A",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "beside 605, 1\" short of its far end (328A)"
+    },
+    "b": {
+     "to": "free",
+     "what": "beside 505, 1'-6 1/2\" past its near end (225A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 204: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": -30.8753,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 204: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"134'-5 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4937,
+   "shape": "6CH12",
+   "a": [
+    -68.8547,
+    -23.6368
+   ],
+   "b": [
+    -68.8547,
+    -38.093
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4937 (6[12): \"172'-6 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "6CH12",
+    "left": "522",
+    "right": "521",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4958,
+     "gi": 12,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the L 4 x 4 hanger (521)",
+     "tf": 0.375,
+     "cope_top": 0.041666666666666664
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": 4223,
+   "shape": "7CH17.6",
+   "a": [
+    -68.8337,
+    38.0923
+   ],
+   "b": [
+    -68.8337,
+    23.6778
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4223 (7[17.6): \"172'-6 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "7CH17.6",
+    "left": "521",
+    "right": "521",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the L 4 x 4 hanger (521)",
+     "tf": 0.375,
+     "cope_top": 0.041666666666666664
+    },
+    "b": {
+     "to": "beam",
+     "id": 4972,
+     "gi": 19,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": 4937,
+   "shape": "6CH12",
+   "a": [
+    68.854,
+    -23.6368
+   ],
+   "b": [
+    68.854,
+    -38.093
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4937 (6[12): \"34'-7 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "6CH12",
+    "left": "522",
+    "right": "521",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4964,
+     "gi": 18,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the L 4 x 4 hanger (521)",
+     "tf": 0.375,
+     "cope_top": 0.041666666666666664
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": 4223,
+   "shape": "7CH17.6",
+   "a": [
+    68.833,
+    38.0923
+   ],
+   "b": [
+    68.833,
+    23.6778
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4223 (7[17.6): \"34'-7 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "7CH17.6",
+    "left": "521",
+    "right": "521",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the L 4 x 4 hanger (521)",
+     "tf": 0.375,
+     "cope_top": 0.041666666666666664
+    },
+    "b": {
+     "to": "beam",
+     "id": 4228,
+     "gi": 25,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": 4217,
+   "shape": "8B13",
+   "a": [
+    -3.6668,
+    -40.2503
+   ],
+   "b": [
+    3.6666,
+    -40.2503
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4217 (8B13): \"143'-10\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "111H",
+    "right": "111H",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "504"
+    },
+    "b": {
+     "to": "col",
+     "id": "505"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4217,
+   "shape": "8B13",
+   "a": [
+    -3.6668,
+    40.2497
+   ],
+   "b": [
+    3.6665,
+    40.2497
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4217 (8B13): \"63'-4\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "111H",
+    "right": "111H",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "1004"
+    },
+    "b": {
+     "to": "col",
+     "id": "1005"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": null,
+   "shape": "8B13",
+   "a": [
+    -3.1045,
+    -34.542
+   ],
+   "b": [
+    3.1038,
+    -34.542
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 (no number) (8B13): \"138'-1 1/2\"\", 8B13, no number, \"Std. conn. 17.4K ea. end\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "17.4K",
+    "right": "17.4K",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4936,
+     "gi": 38,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4218,
+     "gi": 39,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": null,
+   "shape": "8B13",
+   "a": [
+    -3.1045,
+    -28.5837
+   ],
+   "b": [
+    3.1038,
+    -28.5837
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 (no number) (8B13): \"132'-2\"\", 8B13, no number, \"Std. conn. 17.4K ea. end\", \"Add beam\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "17.4K",
+    "right": "17.4K",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4936,
+     "gi": 38,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4218,
+     "gi": 39,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": null,
+   "shape": "6CH12",
+   "a": [
+    -3.6668,
+    -42.5213
+   ],
+   "b": [
+    3.6666,
+    -42.5213
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (6[12): \"146'-2 1/2\"\", 6[12, no number, \"(+9'-4\")\" (clear on SCA-13; 788's level), detail 363 (6-AB1-170)",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "6CH12",
+    "left": "363B",
+    "right": "363B",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "504"
+    },
+    "b": {
+     "to": "col",
+     "id": "505"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": null,
+   "shape": "6CH12",
+   "a": [
+    -3.6668,
+    42.5207
+   ],
+   "b": [
+    3.6665,
+    42.5207
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (6[12): \"60'-11 1/2\"\", 6[12, no number, \"(+9'-4\")\" (clear on SCA-13; 788's level), detail 363 (6-AB1-170)",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "6CH12",
+    "left": "363B",
+    "right": "363B",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "1004"
+    },
+    "b": {
+     "to": "col",
+     "id": "1005"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": null,
+   "shape": "16B26",
+   "a": [
+    -68.9587,
+    -4.75
+   ],
+   "b": [
+    -66.6669,
+    -4.75
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 (no number) (16B26): 701's line, a piece of 16B26 off the column to the edge line (268A, 6-AB1-73; SA-9 also writes \"Detail 791, 6-AB1-302\" here)",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B26",
+    "left": "268A",
+    "right": "268A",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "its end on the edge channels' line"
+    },
+    "b": {
+     "to": "col",
+     "id": "701"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": null,
+   "shape": "16B26",
+   "a": [
+    66.6667,
+    -4.75
+   ],
+   "b": [
+    68.958,
+    -4.75
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 (no number) (16B26): 708's line, a piece of 16B26 off the column to the edge line (268A, 6-AB1-73; SA-9 also writes \"Detail 791, 6-AB1-302\" here)",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "16B26",
+    "left": "268A",
+    "right": "268A",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "708"
+    },
+    "b": {
+     "to": "free",
+     "what": "its end on the edge channels' line"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4969,
+   "shape": "BX6x4",
+   "a": [
+    -68.9587,
+    7.208
+   ],
+   "b": [
+    -59.0628,
+    7.208
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4969 (6 x 4 x 1/4 tube): \"96'-4 1/2\"\", the hung south edge",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "519",
+    "right": "518",
+    "remark": "standard structural tubing 6 x 4 x 1/4; detail 389 center support of beam",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "its end on the edge channels' line"
+    },
+    "b": {
+     "to": "free",
+     "what": "4 3/4\" from the hanger at \"162'-3\"\" (518)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4965,
+   "shape": "BX6x4",
+   "a": [
+    -47.8545,
+    7.208
+   ],
+   "b": [
+    -32.8128,
+    7.208
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4965 (6 x 4 x 1/4 tube): \"96'-4 1/2\"\", the hung south edge",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "518",
+    "right": "518",
+    "remark": "standard structural tubing 6 x 4 x 1/4; detail 389 intermediate support of beam",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "4 3/4\" from the hanger at \"151'-10\"\" (518)"
+    },
+    "b": {
+     "to": "free",
+     "what": "4 3/4\" from the hanger at \"136'-0\"\" (518)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4971,
+   "shape": "BX6x4",
+   "a": [
+    -21.0212,
+    7.208
+   ],
+   "b": [
+    -3.9586,
+    7.208
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4971 (6 x 4 x 1/4 tube): \"96'-4 1/2\"\", the hung south edge",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "518",
+    "right": "520",
+    "remark": "standard structural tubing 6 x 4 x 1/4; detail 389 center support of beam",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "4 3/4\" from the hanger at \"125'-0\"\" (518)"
+    },
+    "b": {
+     "to": "free",
+     "what": "at 4949's hanger (520)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4278,
+   "shape": "BX6x4",
+   "a": [
+    -3.042,
+    7.208
+   ],
+   "b": [
+    21.6039,
+    7.208
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4278 (6 x 4 x 1/4 tube): \"96'-4 1/2\"\", the hung south edge",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "520",
+    "right": "518",
+    "remark": "standard structural tubing 6 x 4 x 1/4; detail 389 for both intermediate supports",
+    "page": "5-AB1 p134",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "at 4949's hanger (520)"
+    },
+    "b": {
+     "to": "free",
+     "what": "4 3/4\" from the hanger at \"81'-7\"\" (518)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4965,
+   "shape": "BX6x4",
+   "a": [
+    32.8121,
+    7.208
+   ],
+   "b": [
+    47.8539,
+    7.208
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4965 (6 x 4 x 1/4 tube): \"96'-4 1/2\"\", the hung south edge",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "518",
+    "right": "518",
+    "remark": "standard structural tubing 6 x 4 x 1/4; detail 389 intermediate support of beam",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "4 3/4\" from the hanger at \"71'-2\"\" (518)"
+    },
+    "b": {
+     "to": "free",
+     "what": "4 3/4\" from the hanger at \"55'-4\"\" (518)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4699,
+   "shape": "BX6x4",
+   "a": [
+    59.0621,
+    7.208
+   ],
+   "b": [
+    68.958,
+    7.208
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4699 (6 x 4 x 1/4 tube): \"96'-4 1/2\"\", the hung south edge",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "518",
+    "right": "519",
+    "remark": "standard structural tubing 6 x 4 x 1/4; detail 389 intermediate support of beam",
+    "page": "5-AB1 p146",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "4 3/4\" from the hanger at \"44'-11\"\" (518)"
+    },
+    "b": {
+     "to": "free",
+     "what": "its end on the edge channels' line"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4939,
+   "shape": "15CH33.9",
+   "a": [
+    -68.817,
+    -4.7604
+   ],
+   "b": [
+    -68.817,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4939 (15[33.9): \"172'-6 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "15CH33.9",
+    "left": "268A",
+    "right": "522",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": null,
+     "gi": 50,
+     "girder_top": 324.0,
+     "girder_bot": 322.6958333333333,
+     "tf": 0.224,
+     "bf": 0.04583333333333334,
+     "cope_top": 0.0704,
+     "cope_bot": 0.04583333333333334
+    },
+    "b": {
+     "to": "beam",
+     "id": 4958,
+     "gi": 12,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": 4953,
+   "shape": "6CH15.1",
+   "a": [
+    -68.8362,
+    6.9997
+   ],
+   "b": [
+    -68.8362,
+    -4.7396
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4953 (6[15.1): \"172'-6 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "6CH15.1",
+    "left": "519",
+    "right": "268A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "box",
+     "id": 4969,
+     "bi": 52
+    },
+    "b": {
+     "to": "beam",
+     "id": null,
+     "gi": 50,
+     "girder_top": 324.0,
+     "girder_bot": 322.6958333333333,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0704,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": 4939,
+   "shape": "15CH33.9",
+   "a": [
+    68.8163,
+    -4.7604
+   ],
+   "b": [
+    68.8163,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4939 (15[33.9): \"34'-7 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "15CH33.9",
+    "left": "268A",
+    "right": "522",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": null,
+     "gi": 51,
+     "girder_top": 324.0,
+     "girder_bot": 322.6958333333333,
+     "tf": 0.224,
+     "bf": 0.04583333333333334,
+     "cope_top": 0.0704,
+     "cope_bot": 0.04583333333333334
+    },
+    "b": {
+     "to": "beam",
+     "id": 4964,
+     "gi": 18,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": 4953,
+   "shape": "6CH15.1",
+   "a": [
+    68.8355,
+    6.9997
+   ],
+   "b": [
+    68.8355,
+    -4.7396
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4953 (6[15.1): \"34'-7 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "6CH15.1",
+    "left": "519",
+    "right": "268A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "box",
+     "id": 4699,
+     "bi": 57
+    },
+    "b": {
+     "to": "beam",
+     "id": null,
+     "gi": 51,
+     "girder_top": 324.0,
+     "girder_bot": 322.6958333333333,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0704,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": 4940,
+   "shape": "12WF31",
+   "a": [
+    -66.8545,
+    -4.7604
+   ],
+   "b": [
+    -66.8545,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4940 (12WF31): \"170'-5 1/4\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "268A",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": null,
+     "gi": 50,
+     "girder_top": 324.0,
+     "girder_bot": 322.6958333333333,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0704,
+     "cope_bot": 0.0,
+     "cut": {
+      "len": 1.573,
+      "side": 1,
+      "ax": 0,
+      "keep": 0.1669,
+      "at": "701"
+     }
+    },
+    "b": {
+     "to": "beam",
+     "id": 4958,
+     "gi": 12,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4952,
+   "shape": "5CH6.7",
+   "a": [
+    -66.8024,
+    6.9997
+   ],
+   "b": [
+    -66.8024,
+    -4.7396
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4952 (5[6.7): \"170'-5 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "5CH6.7",
+    "left": "496",
+    "right": "268A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "box",
+     "id": 4969,
+     "bi": 52
+    },
+    "b": {
+     "to": "beam",
+     "id": null,
+     "gi": 50,
+     "girder_top": 324.0,
+     "girder_bot": 322.6958333333333,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0704,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": 4940,
+   "shape": "12WF31",
+   "a": [
+    66.8538,
+    -4.7604
+   ],
+   "b": [
+    66.8538,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4940 (12WF31): \"36'-8 3/4\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "268A",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": null,
+     "gi": 51,
+     "girder_top": 324.0,
+     "girder_bot": 322.6958333333333,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0704,
+     "cope_bot": 0.0,
+     "cut": {
+      "len": 1.573,
+      "side": -1,
+      "ax": 0,
+      "keep": 0.1664,
+      "at": "708"
+     }
+    },
+    "b": {
+     "to": "beam",
+     "id": 4964,
+     "gi": 18,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4952,
+   "shape": "5CH6.7",
+   "a": [
+    66.8018,
+    6.9997
+   ],
+   "b": [
+    66.8018,
+    -4.7396
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4952 (5[6.7): \"36'-8 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "5CH6.7",
+    "left": "496",
+    "right": "268A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "box",
+     "id": 4699,
+     "bi": 57
+    },
+    "b": {
+     "to": "beam",
+     "id": null,
+     "gi": 51,
+     "girder_top": 324.0,
+     "girder_bot": 322.6958333333333,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0704,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": 4941,
+   "shape": "12WF31",
+   "a": [
+    -58.667,
+    7.208
+   ],
+   "b": [
+    -58.667,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4941 (12WF31): \"162'-3\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "518",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (518)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4958,
+     "gi": 12,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4941,
+   "shape": "12WF31",
+   "a": [
+    -48.2503,
+    7.208
+   ],
+   "b": [
+    -48.2503,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4941 (12WF31): \"151'-10\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "518",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (518)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4958,
+     "gi": 12,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4941,
+   "shape": "12WF31",
+   "a": [
+    -32.417,
+    7.208
+   ],
+   "b": [
+    -32.417,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4941 (12WF31): \"136'-0\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "518",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (518)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4959,
+     "gi": 13,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4941,
+   "shape": "12WF31",
+   "a": [
+    -21.417,
+    7.208
+   ],
+   "b": [
+    -21.417,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4941 (12WF31): \"125'-0\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "518",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (518)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4960,
+     "gi": 14,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4941,
+   "shape": "12WF31",
+   "a": [
+    21.9997,
+    7.208
+   ],
+   "b": [
+    21.9997,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4941 (12WF31): \"81'-7\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "518",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (518)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4962,
+     "gi": 16,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4941,
+   "shape": "12WF31",
+   "a": [
+    32.4163,
+    7.208
+   ],
+   "b": [
+    32.4163,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4941 (12WF31): \"71'-2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "518",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (518)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4963,
+     "gi": 17,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4941,
+   "shape": "12WF31",
+   "a": [
+    48.2497,
+    7.208
+   ],
+   "b": [
+    48.2497,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4941 (12WF31): \"55'-4\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "518",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (518)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4964,
+     "gi": 18,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4941,
+   "shape": "12WF31",
+   "a": [
+    58.6663,
+    7.208
+   ],
+   "b": [
+    58.6663,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4941 (12WF31): \"44'-11\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12WF31",
+    "left": "518",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (518)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4964,
+     "gi": 18,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4942,
+   "shape": "12B16.5",
+   "a": [
+    -40.3337,
+    -6.2085
+   ],
+   "b": [
+    -40.3337,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4942 (12B16.5): 702's line (\"143'-11\"\")",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12B16.5",
+    "left": "111H",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "702"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4959,
+     "gi": 13,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4942,
+   "shape": "12B16.5",
+   "a": [
+    40.333,
+    -6.2085
+   ],
+   "b": [
+    40.333,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4942 (12B16.5): 707's line (\"63'-3\"\")",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12B16.5",
+    "left": "111H",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "707"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4963,
+     "gi": 17,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4943,
+   "shape": "14B26",
+   "a": [
+    -13.4587,
+    -6.3333
+   ],
+   "b": [
+    -13.4587,
+    -23.8555
+   ],
+   "top": 322.0,
+   "src": "SA-9 rev 6 beam 4943 (14B26): \"117'-0 1/2\"\" \"(+12'-0\")\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "14B26",
+    "left": "283I",
+    "right": "497",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "703"
+    },
+    "b": {
+     "to": "free",
+     "what": "under 4960, between two pieces of 18[42.7 (497)",
+     "tf": 0.5166666666666666,
+     "cope_top": 0.08333333333333333
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4944,
+   "shape": "14B26",
+   "a": [
+    -3.292,
+    -4.4167
+   ],
+   "b": [
+    -3.292,
+    -24.042
+   ],
+   "top": 322.0,
+   "src": "SA-9 rev 6 beam 4944 (14B26): \"106'-10 1/2\"\" \"(+12'-0\")\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "14B26",
+    "left": "214B",
+    "right": "283X",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on a piece of 12[25 off 704 (214B)"
+    },
+    "b": {
+     "to": "free",
+     "what": "on a piece of 12[50 off 604 (283X)"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4945,
+   "shape": "14B26",
+   "a": [
+    3.333,
+    -2.5001
+   ],
+   "b": [
+    3.333,
+    -23.6157
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4945 (14B26): \"100'-3\"\", beside 705 (370D)",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "14B26",
+    "left": "370D",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beside",
+     "id": "705",
+     "at": "outer face"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4961,
+     "gi": 15,
+     "girder_top": 324.0,
+     "girder_bot": 323.3333333333333,
+     "tf": 0.1623,
+     "bf": 0.1623,
+     "cope_top": 0.0628,
+     "cope_bot": 0.5537
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4946,
+   "shape": "14B26",
+   "a": [
+    13.9997,
+    -6.3335
+   ],
+   "b": [
+    13.9997,
+    -23.6138
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4946 (14B26): \"89'-7\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "14B26",
+    "left": "283I",
+    "right": "170C",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "706"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4962,
+     "gi": 16,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4966,
+   "shape": "12B16.5",
+   "a": [
+    -13.4481,
+    -12.9587
+   ],
+   "b": [
+    -3.3026,
+    -12.9587
+   ],
+   "top": 322.0,
+   "src": "SA-9 rev 6 beam 4966 (12B16.5): \"116'-6 1/2\"\" \"(+12'-0\")\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12B16.5",
+    "left": "17.4K",
+    "right": "17.4K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4943,
+     "gi": 76,
+     "girder_top": 322.0,
+     "girder_bot": 320.8425,
+     "tf": 0.204,
+     "bf": 0.0,
+     "cope_top": 0.0765,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4944,
+     "gi": 77,
+     "girder_top": 322.0,
+     "girder_bot": 320.8425,
+     "tf": 0.204,
+     "bf": 0.0,
+     "cope_top": 0.0765,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 68,
+   "shape": "BX6x4",
+   "a": [
+    -66.8435,
+    -13.3337
+   ],
+   "b": [
+    -58.678,
+    -13.3337
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 68 (6 x 4 x 1/4 tube): \"116'-11\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "451",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p8",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4940,
+     "gi": 62,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 66,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 66,
+   "shape": "BX6x4",
+   "a": [
+    -48.2393,
+    -13.3337
+   ],
+   "b": [
+    -40.3433,
+    -13.3337
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 66 (6 x 4 x 1/4 tube): \"116'-11\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "451",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p7",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 67,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4942,
+     "gi": 74,
+     "girder_top": 324.0,
+     "girder_bot": 323.0,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 66,
+   "shape": "BX6x4",
+   "a": [
+    -40.3241,
+    -13.3337
+   ],
+   "b": [
+    -32.428,
+    -13.3337
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 66 (6 x 4 x 1/4 tube): \"116'-11\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "451",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p7",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4942,
+     "gi": 74,
+     "girder_top": 324.0,
+     "girder_bot": 323.0,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 68,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4276,
+   "shape": "BX6x4",
+   "a": [
+    -21.406,
+    -13.3337
+   ],
+   "b": [
+    -13.4983,
+    -13.3337
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 4276 (6 x 4 x 1/4 tube): \"116'-11\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "498",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p134",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 69,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the piece of 12B14 standing on 4943 (498)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 66,
+   "shape": "BX6x4",
+   "a": [
+    14.0103,
+    -13.3337
+   ],
+   "b": [
+    21.9887,
+    -13.3337
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 66 (6 x 4 x 1/4 tube): \"116'-11\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "451",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p7",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4946,
+     "gi": 79,
+     "girder_top": 324.0,
+     "girder_bot": 322.8425,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 70,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 66,
+   "shape": "BX6x4",
+   "a": [
+    32.4273,
+    -13.3337
+   ],
+   "b": [
+    40.3234,
+    -13.3337
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 66 (6 x 4 x 1/4 tube): \"116'-11\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "451",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p7",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 71,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4942,
+     "gi": 75,
+     "girder_top": 324.0,
+     "girder_bot": 323.0,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4279,
+   "shape": "BX6x4",
+   "a": [
+    40.5361,
+    -13.3337
+   ],
+   "b": [
+    47.9414,
+    -13.3337
+   ],
+   "top": 323.0,
+   "src": "SA-9 rev 6 beam 4279 (6 x 4 x 1/4 tube): \"116'-11\"\" \"(+13'-0\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "499",
+    "right": "499",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p134",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the L 8 x 4 x 7/16 under the beam's flange (499)"
+    },
+    "b": {
+     "to": "free",
+     "what": "on the L 8 x 4 x 7/16 under the beam's flange (499)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4279,
+   "shape": "BX6x4",
+   "a": [
+    58.9746,
+    -13.3337
+   ],
+   "b": [
+    66.5455,
+    -13.3337
+   ],
+   "top": 323.0,
+   "src": "SA-9 rev 6 beam 4279 (6 x 4 x 1/4 tube): \"116'-11\"\" \"(+13'-0\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "499",
+    "right": "499",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p134",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the L 8 x 4 x 7/16 under the beam's flange (499)"
+    },
+    "b": {
+     "to": "free",
+     "what": "on the L 8 x 4 x 7/16 under the beam's flange (499)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4405,
+   "shape": "BX6x4",
+   "a": [
+    -65.3546,
+    -3.1253
+   ],
+   "b": [
+    -58.678,
+    -3.1253
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 4405 (6 x 4 x 1/4 tube): \"106'-8 1/2\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "387A",
+    "right": "451",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p138",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the PL 6 x 3/8 on 701's side (387A)"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 66,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4274,
+   "shape": "BX6x4",
+   "a": [
+    -48.2393,
+    -3.1253
+   ],
+   "b": [
+    -40.5004,
+    -3.1253
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 4274 (6 x 4 x 1/4 tube): \"106'-8 1/2\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "384A",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p134",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 67,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4947,
+     "gi": 99,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4275,
+   "shape": "BX6x4",
+   "a": [
+    -40.167,
+    -3.1253
+   ],
+   "b": [
+    -32.428,
+    -3.1253
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 4275 (6 x 4 x 1/4 tube): \"106'-8 1/2\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "384A",
+    "right": "451",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p134",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4947,
+     "gi": 99,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 68,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4277,
+   "shape": "BX6x4",
+   "a": [
+    -21.406,
+    -3.1253
+   ],
+   "b": [
+    -13.5412,
+    -3.1253
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 4277 (6 x 4 x 1/4 tube): \"106'-8 1/2\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "386A",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p134",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 69,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4948,
+     "gi": 101,
+     "girder_top": 324.0,
+     "girder_bot": 323.3333333333333,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 66,
+   "shape": "BX6x4",
+   "a": [
+    14.0093,
+    -3.1253
+   ],
+   "b": [
+    21.9887,
+    -3.1253
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 66 (6 x 4 x 1/4 tube): \"106'-8 1/2\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "451",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p7",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4951,
+     "gi": 104,
+     "girder_top": 324.0,
+     "girder_bot": 323.3333333333333,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 70,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4674,
+   "shape": "BX6x4",
+   "a": [
+    32.4273,
+    -3.1253
+   ],
+   "b": [
+    40.1663,
+    -3.1253
+   ],
+   "top": 323.9167,
+   "src": "SA-9 rev 6 beam 4674 (6 x 4 x 1/4 tube): \"106'-8 1/2\"\" \"(+13'-11\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "451",
+    "right": "384B",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p146",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4941,
+     "gi": 71,
+     "girder_top": 324.0,
+     "girder_bot": 322.9925,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4781,
+     "gi": 100,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4689,
+   "shape": "BX6x4",
+   "a": [
+    40.4997,
+    -3.1253
+   ],
+   "b": [
+    47.9414,
+    -3.1253
+   ],
+   "top": 323.0,
+   "src": "SA-9 rev 6 beam 4689 (6 x 4 x 1/4 tube): \"106'-8 1/2\"\" \"(+13'-0\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "384B",
+    "right": "499",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p146",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4781,
+     "gi": 100,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "on the L 8 x 4 x 7/16 under the beam's flange (499)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4280,
+   "shape": "BX6x4",
+   "a": [
+    58.9746,
+    -3.1253
+   ],
+   "b": [
+    65.3544,
+    -3.1253
+   ],
+   "top": 323.0,
+   "src": "SA-9 rev 6 beam 4280 (6 x 4 x 1/4 tube): \"106'-8 1/2\"\" \"(+13'-0\")\"",
+   "sched": {
+    "type": 600,
+    "fy": 36,
+    "shape": "6BX15.4",
+    "left": "499",
+    "right": "387A",
+    "remark": "standard structural tubing 6 x 4 x 1/4",
+    "page": "5-AB1 p134",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the L 8 x 4 x 7/16 under the beam's flange (499)"
+    },
+    "b": {
+     "to": "free",
+     "what": "on the PL 6 x 3/8 on 708's side (387A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0,
+    "recess_bot": 0,
+    "pl1": [
+     0.29166666666666663,
+     0.020833333333333332
+    ],
+    "pl2": [
+     0.5,
+     0.020833333333333332
+    ],
+    "src": "5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)"
+   }
+  },
+  {
+   "no": 4967,
+   "shape": "8B13",
+   "a": [
+    -13.2917,
+    -3.667
+   ],
+   "b": [
+    -5.3343,
+    -3.667
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4967 (8B13): 704 / 705's row, \"107'-3\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "111H",
+    "right": "105H",
+    "remark": "",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "703"
+    },
+    "b": {
+     "to": "col",
+     "id": "704"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4968,
+   "shape": "5CH6.7",
+   "a": [
+    5.1249,
+    -4.4691
+   ],
+   "b": [
+    13.8333,
+    -4.4691
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4968 (5[6.7): \"108'-1 1/2\"\" (5[6.7)",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "5CH6.7",
+    "left": "363B",
+    "right": "363B",
+    "remark": "",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "705"
+    },
+    "b": {
+     "to": "col",
+     "id": "706"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": 4947,
+   "shape": "BX16x4",
+   "a": [
+    -40.3337,
+    4.4166
+   ],
+   "b": [
+    -40.3337,
+    -3.9585
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4947 (box 16x4): 702 / 802's centre line (\"143'-11\"\")",
+   "sched": {
+    "type": 200,
+    "fy": 36,
+    "shape": "16X4 BX",
+    "left": "247H",
+    "right": "384A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "802"
+    },
+    "b": {
+     "to": "col",
+     "id": "702"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.20833333333333331,
+     0.0625
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 200: PL2 16 x 0.75 sides, PL1 2.5 x 0.75 between them, 1/2\" down from the top, 1 1/4\" up from the bottom"
+   }
+  },
+  {
+   "no": 4781,
+   "shape": "BX16x4",
+   "a": [
+    40.333,
+    4.4166
+   ],
+   "b": [
+    40.333,
+    -3.9585
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4781 (box 16x4): 707 / 806's centre line (\"63'-3\"\")",
+   "sched": {
+    "type": 200,
+    "fy": 36,
+    "shape": "16X4 BX",
+    "left": "247H",
+    "right": "384B",
+    "remark": "",
+    "page": "5-AB1 p149",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "806"
+    },
+    "b": {
+     "to": "col",
+     "id": "707"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.20833333333333331,
+     0.0625
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 200: PL2 16 x 0.75 sides, PL1 2.5 x 0.75 between them, 1/2\" down from the top, 1 1/4\" up from the bottom"
+   }
+  },
+  {
+   "no": 4948,
+   "shape": "8B13",
+   "a": [
+    -13.5003,
+    4.1249
+   ],
+   "b": [
+    -13.5003,
+    -3.4999
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4948 (8B13): \"117'-1\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "283I",
+    "right": "386A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "803"
+    },
+    "b": {
+     "to": "col",
+     "id": "703"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4949,
+   "shape": "12CH20.7",
+   "a": [
+    -3.3777,
+    7.208
+   ],
+   "b": [
+    -3.3777,
+    -4.375
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4949 (12[20.7): \"107'-1\"\" (12[20.7), its back to 704",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12CH20.7",
+    "left": "520",
+    "right": "332A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger L 3 1/2 x 3 1/2 x 3/8 (520)",
+     "tf": 0.375,
+     "bf": 0.375,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "free",
+     "what": "beside 704, to its flange's far tip (332A)"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": 4950,
+   "shape": "8B13",
+   "a": [
+    4.1247,
+    4.4999
+   ],
+   "b": [
+    4.1247,
+    -2.625
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4950 (8B13): \"99'-5 1/2\"\" (drawn east of 705's line; SCA-13 repeats the string, its slab edge at 98'-10 1/2\")",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "111W",
+    "right": "111W",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "804"
+    },
+    "b": {
+     "to": "col",
+     "id": "705"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4951,
+   "shape": "8B13",
+   "a": [
+    13.9997,
+    4.1249
+   ],
+   "b": [
+    13.9997,
+    -3.8335
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4951 (8B13): \"89'-7\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "283I",
+    "right": "283I",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "805"
+    },
+    "b": {
+     "to": "col",
+     "id": "706"
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 1936,
+   "shape": "8B13",
+   "a": [
+    4.1343,
+    1.9997
+   ],
+   "b": [
+    13.9901,
+    1.9997
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 1936 (8B13): \"101'-7\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "17.4K",
+    "right": "17.4K",
+    "remark": "",
+    "page": "5-AB1 p64",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4950,
+     "gi": 103,
+     "girder_top": 324.0,
+     "girder_bot": 323.3333333333333,
+     "tf": 0.1623,
+     "bf": 0.1623,
+     "cope_top": 0.0628,
+     "cope_bot": 0.0628
+    },
+    "b": {
+     "to": "beam",
+     "id": 4951,
+     "gi": 104,
+     "girder_top": 324.0,
+     "girder_bot": 323.3333333333333,
+     "tf": 0.1623,
+     "bf": 0.1623,
+     "cope_top": 0.0628,
+     "cope_bot": 0.0628
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4764,
+   "shape": "BX16x5.5t",
+   "a": [
+    -56.167,
+    37.8719
+   ],
+   "b": [
+    -56.167,
+    23.8965
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4764 (box 16x5.5): \"159'-9\"\"",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "483",
+    "right": "450",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4972,
+     "gi": 19,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4764,
+   "shape": "BX16x5.5t",
+   "a": [
+    -35.167,
+    37.8719
+   ],
+   "b": [
+    -35.167,
+    23.8965
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4764 (box 16x5.5): \"138'-9\"\"",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "483",
+    "right": "450",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4973,
+     "gi": 20,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4764,
+   "shape": "BX16x5.5t",
+   "a": [
+    35.1663,
+    37.8719
+   ],
+   "b": [
+    35.1663,
+    23.8965
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4764 (box 16x5.5): \"68'-5\"\"",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "483",
+    "right": "450",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4973,
+     "gi": 24,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4764,
+   "shape": "BX16x5.5t",
+   "a": [
+    56.1663,
+    37.8719
+   ],
+   "b": [
+    56.1663,
+    23.8965
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4764 (box 16x5.5): \"47'-5\"\"",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "483",
+    "right": "450",
+    "remark": "",
+    "page": "5-AB1 p148",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4228,
+     "gi": 25,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.03125
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.375 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4934,
+   "shape": "BX16x5.5",
+   "a": [
+    -14.167,
+    37.8719
+   ],
+   "b": [
+    -14.167,
+    23.8965
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4934 (box 16x5.5): \"117'-9\"\"",
+   "sched": {
+    "type": 202,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "483",
+    "right": "450",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger piece's back (483)"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4219,
+     "gi": 21,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 202: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 202: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4111,
+   "shape": "BX16x5.5",
+   "a": [
+    -45.667,
+    38.5
+   ],
+   "b": [
+    -45.667,
+    27.0834
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4111 (box 16x5.5): \"149'-3\"\"",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "247G",
+    "right": "206A",
+    "remark": "",
+    "page": "5-AB1 p129",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "1002"
+    },
+    "b": {
+     "to": "col",
+     "id": "902"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4112,
+   "shape": "BX16x5.5",
+   "a": [
+    -24.667,
+    38.5
+   ],
+   "b": [
+    -24.667,
+    26.9584
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4112 (box 16x5.5): \"128'-3\"\"",
+   "sched": {
+    "type": 202,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "247G",
+    "right": "247G",
+    "remark": "",
+    "page": "5-AB1 p129",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "1003"
+    },
+    "b": {
+     "to": "col",
+     "id": "903"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 202: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 202: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4111,
+   "shape": "BX16x5.5",
+   "a": [
+    24.6663,
+    38.5
+   ],
+   "b": [
+    24.6663,
+    27.0834
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4111 (box 16x5.5): \"78'-11\"\"",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "247G",
+    "right": "206A",
+    "remark": "",
+    "page": "5-AB1 p129",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "1006"
+    },
+    "b": {
+     "to": "col",
+     "id": "906"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4111,
+   "shape": "BX16x5.5",
+   "a": [
+    45.6663,
+    38.5
+   ],
+   "b": [
+    45.6663,
+    27.0834
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4111 (box 16x5.5): \"57'-11\"\"",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "247G",
+    "right": "206A",
+    "remark": "",
+    "page": "5-AB1 p129",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "1007"
+    },
+    "b": {
+     "to": "col",
+     "id": "907"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4227,
+   "shape": "BX16x5.5",
+   "a": [
+    -66.8962,
+    38.3332
+   ],
+   "b": [
+    -66.8962,
+    24.1668
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4227 (box 16x5.5): \"170'-5 3/4\"\", beside 901 to 1001's corner",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "397A",
+    "right": "328A",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "at 1001's corner, 1/2\" off (397A)"
+    },
+    "b": {
+     "to": "free",
+     "what": "beside 901, 1\" short of its far end (328A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4227,
+   "shape": "BX16x5.5",
+   "a": [
+    66.8955,
+    38.3332
+   ],
+   "b": [
+    66.8955,
+    24.1668
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4227 (box 16x5.5): \"36'-8 1/4\"\", beside 908 to 1008's corner",
+   "sched": {
+    "type": 201,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "397A",
+    "right": "328A",
+    "remark": "",
+    "page": "5-AB1 p132",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "at 1008's corner, 1/2\" off (397A)"
+    },
+    "b": {
+     "to": "free",
+     "what": "beside 908, 1\" short of its far end (328A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 201: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 201: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4113,
+   "shape": "BX16x5.5",
+   "a": [
+    -3.3337,
+    39.9166
+   ],
+   "b": [
+    -3.3337,
+    24.1669
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4113 (box 16x5.5): \"106'-11\"\", beside 904 and 1004",
+   "sched": {
+    "type": 202,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "225A",
+    "right": "328A",
+    "remark": "",
+    "page": "5-AB1 p129",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "beside 1004, 1'-6 1/2\" past its near end (225A)"
+    },
+    "b": {
+     "to": "free",
+     "what": "beside 904, 1\" short of its far end (328A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 202: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom",
+    "bplate": {
+     "at": 30.8747,
+     "w": 0.3958333333333333,
+     "t": 0.020833333333333332,
+     "len": 2.0,
+     "src": "5-AB2-2.1 type 202: PL 4 3/4 x 1/4 x 2'-0\" on top, centred on \"72'-8 1/2\"\""
+    }
+   }
+  },
+  {
+   "no": 4954,
+   "shape": "BX16x5.5",
+   "a": [
+    3.333,
+    39.9166
+   ],
+   "b": [
+    3.333,
+    24.1669
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4954 (box 16x5.5): \"100'-3\"\", beside 905 and 1005",
+   "sched": {
+    "type": 200,
+    "fy": 36,
+    "shape": "16X5-1/2BX",
+    "left": "225A",
+    "right": "328A",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "beside 1005, 1'-6 1/2\" past its near end (225A)"
+    },
+    "b": {
+     "to": "free",
+     "what": "beside 905, 1\" short of its far end (328A)"
+    }
+   },
+   "pl": null,
+   "kind": "box",
+   "box": {
+    "recess_top": 0.041666666666666664,
+    "recess_bot": 0.10416666666666666,
+    "pl1": [
+     0.3333333333333333,
+     0.020833333333333332
+    ],
+    "pl2": [
+     1.3333333333333333,
+     0.0625
+    ],
+    "src": "5-AB2-2 type 200: PL2 16 x 0.75 sides, PL1 4 x 0.25 between them, 1/2\" down from the top, 1 1/4\" up from the bottom"
+   }
+  },
+  {
+   "no": 4955,
+   "shape": "14B22",
+   "a": [
+    14.083,
+    37.8719
+   ],
+   "b": [
+    14.083,
+    23.6778
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4955 (14B22): \"89'-6\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "14B22",
+    "left": "494A",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p154",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "on the hanger piece's back (494A)"
+    },
+    "b": {
+     "to": "beam",
+     "id": 4221,
+     "gi": 23,
+     "girder_top": 324.0,
+     "girder_bot": 322.68,
+     "tf": 0.224,
+     "bf": 0.0,
+     "cope_top": 0.0783,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 2948,
+   "shape": "8B13",
+   "a": [
+    -3.1045,
+    30.5413
+   ],
+   "b": [
+    3.1038,
+    30.5413
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 2948 (8B13): \"73'-0 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "8B13",
+    "left": "17.4K",
+    "right": "17.4K",
+    "remark": "",
+    "page": "5-AB1 p94",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": 4113,
+     "gi": 117,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    },
+    "b": {
+     "to": "beam",
+     "id": 4954,
+     "gi": 118,
+     "girder_top": 324.0,
+     "girder_bot": 322.6666666666667,
+     "tf": 0.0,
+     "bf": 0.0,
+     "cope_top": 0.0,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": 4975,
+   "shape": "12B16.5",
+   "a": [
+    3.6538,
+    32.458
+   ],
+   "b": [
+    14.0734,
+    32.458
+   ],
+   "top": 324.0,
+   "src": "SA-9 rev 6 beam 4975 (12B16.5): \"71'-1 1/2\"\"",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "12B16.5",
+    "left": "481",
+    "right": "26.5K",
+    "remark": "",
+    "page": "5-AB1 p155",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "box",
+     "id": 4954,
+     "bi": 118
+    },
+    "b": {
+     "to": "beam",
+     "id": 4955,
+     "gi": 119,
+     "girder_top": 324.0,
+     "girder_bot": 322.8566666666667,
+     "tf": 0.204,
+     "bf": 0.0,
+     "cope_top": 0.0696,
+     "cope_bot": 0.0
+    }
+   },
+   "pl": null
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    -68.4587,
+    -42.6908
+   ],
+   "b": [
+    -66.6668,
+    -42.6908
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): \"146'-4 1/2\"\" at 501: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "the frame's outer corner"
+    },
+    "b": {
+     "to": "col",
+     "id": "501"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    -68.3575,
+    -38.2087
+   ],
+   "b": [
+    -68.3575,
+    -42.7729
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): \"172'-0 1/2\"\" at 501: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "2\" past the column's inner end"
+    },
+    "b": {
+     "to": "beam",
+     "id": null,
+     "gi": 122,
+     "girder_top": 319.3333333333333,
+     "girder_bot": 318.5833333333333,
+     "tf": 0.1885,
+     "bf": 0.1885,
+     "cope_top": 0.0761,
+     "cope_bot": 0.0761
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    -68.4396,
+    -38.56
+   ],
+   "b": [
+    -66.6668,
+    -38.56
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): 1\" inside 501's inner end: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": null,
+     "gi": 123,
+     "girder_top": 319.3333333333333,
+     "girder_bot": 318.5833333333333,
+     "tf": 0.1885,
+     "bf": 0.1885,
+     "cope_top": 0.0761,
+     "cope_bot": 0.0761
+    },
+    "b": {
+     "to": "col",
+     "id": "501"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    66.6666,
+    -42.6908
+   ],
+   "b": [
+    68.458,
+    -42.6908
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): \"146'-4 1/2\"\" at 508: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "508"
+    },
+    "b": {
+     "to": "free",
+     "what": "the frame's outer corner"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    68.3568,
+    -38.2087
+   ],
+   "b": [
+    68.3568,
+    -42.7729
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): \"35'-1 1/2\"\" at 508: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "2\" past the column's inner end"
+    },
+    "b": {
+     "to": "beam",
+     "id": null,
+     "gi": 125,
+     "girder_top": 319.3333333333333,
+     "girder_bot": 318.5833333333333,
+     "tf": 0.1885,
+     "bf": 0.1885,
+     "cope_top": 0.0761,
+     "cope_bot": 0.0761
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    66.6666,
+    -38.56
+   ],
+   "b": [
+    68.4389,
+    -38.56
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): 1\" inside 508's inner end: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "508"
+    },
+    "b": {
+     "to": "beam",
+     "id": null,
+     "gi": 126,
+     "girder_top": 319.3333333333333,
+     "girder_bot": 318.5833333333333,
+     "tf": 0.1885,
+     "bf": 0.1885,
+     "cope_top": 0.0761,
+     "cope_bot": 0.0761
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    -68.4587,
+    42.69
+   ],
+   "b": [
+    -66.6668,
+    42.69
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): \"60'-9 1/2\"\" at 1001: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "free",
+     "what": "the frame's outer corner"
+    },
+    "b": {
+     "to": "col",
+     "id": "1001"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    -68.3575,
+    42.7721
+   ],
+   "b": [
+    -68.3575,
+    38.2082
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): \"172'-0 1/2\"\" at 1001: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": null,
+     "gi": 128,
+     "girder_top": 319.3333333333333,
+     "girder_bot": 318.5833333333333,
+     "tf": 0.1885,
+     "bf": 0.1885,
+     "cope_top": 0.0761,
+     "cope_bot": 0.0761
+    },
+    "b": {
+     "to": "free",
+     "what": "2\" past the column's inner end"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    -68.4396,
+    38.5594
+   ],
+   "b": [
+    -66.6668,
+    38.5594
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): 1\" inside 1001's inner end: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": null,
+     "gi": 129,
+     "girder_top": 319.3333333333333,
+     "girder_bot": 318.5833333333333,
+     "tf": 0.1885,
+     "bf": 0.1885,
+     "cope_top": 0.0761,
+     "cope_bot": 0.0761
+    },
+    "b": {
+     "to": "col",
+     "id": "1001"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    66.6666,
+    42.69
+   ],
+   "b": [
+    68.458,
+    42.69
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): \"60'-9 1/2\"\" at 1008: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "1008"
+    },
+    "b": {
+     "to": "free",
+     "what": "the frame's outer corner"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    68.3568,
+    42.7721
+   ],
+   "b": [
+    68.3568,
+    38.2082
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): \"35'-1 1/2\"\" at 1008: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "beam",
+     "id": null,
+     "gi": 131,
+     "girder_top": 319.3333333333333,
+     "girder_bot": 318.5833333333333,
+     "tf": 0.1885,
+     "bf": 0.1885,
+     "cope_top": 0.0761,
+     "cope_bot": 0.0761
+    },
+    "b": {
+     "to": "free",
+     "what": "2\" past the column's inner end"
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": 1
+  },
+  {
+   "no": null,
+   "shape": "9CH13.4",
+   "a": [
+    66.6666,
+    38.5594
+   ],
+   "b": [
+    68.4389,
+    38.5594
+   ],
+   "top": 319.3333,
+   "src": "SA-9 rev 6 (no number) (9[13.4): 1\" inside 1008's inner end: detail 788 (6-AB1-301), 9[13.4 at 9'-4\" above Floor 1",
+   "sched": {
+    "type": 100,
+    "fy": 36,
+    "shape": "9CH13.4",
+    "left": "788",
+    "right": "788",
+    "remark": "on SA-9 itself",
+    "page": "SA-9 rev 6",
+    "studs": null
+   },
+   "ends": {
+    "a": {
+     "to": "col",
+     "id": "1008"
+    },
+    "b": {
+     "to": "beam",
+     "id": null,
+     "gi": 132,
+     "girder_top": 319.3333333333333,
+     "girder_bot": 318.5833333333333,
+     "tf": 0.1885,
+     "bf": 0.1885,
+     "cope_top": 0.0761,
+     "cope_bot": 0.0761
+    }
+   },
+   "pl": null,
+   "kind": "chan",
+   "back": -1
+  }
+ ],
+ "posts": [],
+ "angles": [],
+ "conn_parts": [
+  {
+   "lo": [
+    -14.36492,
+    322.64583,
+    29.8747
+   ],
+   "hi": [
+    -13.96908,
+    322.66667,
+    31.8747
+   ],
+   "g": "plate:202@4934@-14.17",
+   "src": "4934: 5-AB2-2.1 type 202: PL 4 3/4 x 1/4 x 2'-0\" under the box too, centred on \"72'-8 1/2\"\"",
+   "tag": "plate:202"
+  },
+  {
+   "lo": [
+    -24.86492,
+    322.64583,
+    29.8747
+   ],
+   "hi": [
+    -24.46908,
+    322.66667,
+    31.8747
+   ],
+   "g": "plate:202@4112@-24.67",
+   "src": "4112: 5-AB2-2.1 type 202: PL 4 3/4 x 1/4 x 2'-0\" under the box too, centred on \"72'-8 1/2\"\"",
+   "tag": "plate:202"
+  },
+  {
+   "lo": [
+    -3.53162,
+    322.64583,
+    29.8747
+   ],
+   "hi": [
+    -3.13578,
+    322.66667,
+    31.8747
+   ],
+   "g": "plate:202@4113@-3.33",
+   "src": "4113: 5-AB2-2.1 type 202: PL 4 3/4 x 1/4 x 2'-0\" under the box too, centred on \"72'-8 1/2\"\"",
+   "tag": "plate:202"
+  },
+  {
+   "lo": [
+    -58.96971,
+    323.03417,
+    7.17675
+   ],
+   "hi": [
+    -58.67804,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@162.3",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -58.70929,
+    323.03417,
+    6.91633
+   ],
+   "hi": [
+    -58.67804,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@162.3",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -48.23926,
+    323.03417,
+    7.17675
+   ],
+   "hi": [
+    -47.94759,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@151.10",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -48.23926,
+    323.03417,
+    6.91633
+   ],
+   "hi": [
+    -48.20801,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@151.10",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -32.71971,
+    323.03417,
+    7.17675
+   ],
+   "hi": [
+    -32.42804,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@136.0",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -32.45929,
+    323.03417,
+    6.91633
+   ],
+   "hi": [
+    -32.42804,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@136.0",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -21.40596,
+    323.03417,
+    7.17675
+   ],
+   "hi": [
+    -21.11429,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@125.0",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -21.40596,
+    323.03417,
+    6.91633
+   ],
+   "hi": [
+    -21.37471,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@125.0",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    21.69699,
+    323.03417,
+    7.17675
+   ],
+   "hi": [
+    21.98866,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@81.7",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    21.95741,
+    323.03417,
+    6.91633
+   ],
+   "hi": [
+    21.98866,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@81.7",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    32.42734,
+    323.03417,
+    7.17675
+   ],
+   "hi": [
+    32.71901,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@71.2",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    32.42734,
+    323.03417,
+    6.91633
+   ],
+   "hi": [
+    32.45859,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@71.2",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    47.94699,
+    323.03417,
+    7.17675
+   ],
+   "hi": [
+    48.23866,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@55.4",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    48.20741,
+    323.03417,
+    6.91633
+   ],
+   "hi": [
+    48.23866,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@55.4",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    58.67734,
+    323.03417,
+    7.17675
+   ],
+   "hi": [
+    58.96901,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@44.11",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    58.67734,
+    323.03417,
+    6.91633
+   ],
+   "hi": [
+    58.70859,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@44.11",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (518, 6-AB2-165): from the hung beam's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -3.47697,
+    323.04583,
+    7.17675
+   ],
+   "hi": [
+    -3.1853,
+    329.93833,
+    7.208
+   ],
+   "g": "hanger@107.1",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (520, 6-AB2-167): from the hung channel's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -3.47697,
+    323.04583,
+    6.91633
+   ],
+   "hi": [
+    -3.44572,
+    329.93833,
+    7.17675
+   ],
+   "g": "hanger@107.1",
+   "src": "SA-9 \"L 3 1/2 x 3 1/2 x 3/8 hangers typ.\" (520, 6-AB2-167): from the hung channel's end up to Floor 2's 18WF60 (SA-10; El 329.94, Floor 2 not built yet)",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -68.93287,
+    323.53125,
+    -38.09304
+   ],
+   "hi": [
+    -68.59953,
+    327.91667,
+    -38.067
+   ],
+   "g": "hanger@-38.-69",
+   "src": "521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4\" bolts at 3\" in the beam's web, the channel's end welded to it",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -68.93287,
+    323.53125,
+    -38.067
+   ],
+   "hi": [
+    -68.90682,
+    327.91667,
+    -37.75971
+   ],
+   "g": "hanger@-38.-69",
+   "src": "521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4\" bolts at 3\" in the beam's web, the channel's end welded to it",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    68.59883,
+    323.53125,
+    -38.09304
+   ],
+   "hi": [
+    68.93217,
+    327.91667,
+    -38.067
+   ],
+   "g": "hanger@-38.69",
+   "src": "521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4\" bolts at 3\" in the beam's web, the channel's end welded to it",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    68.90612,
+    323.53125,
+    -38.067
+   ],
+   "hi": [
+    68.93217,
+    327.91667,
+    -37.75971
+   ],
+   "g": "hanger@-38.69",
+   "src": "521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4\" bolts at 3\" in the beam's web, the channel's end welded to it",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -68.92745,
+    323.45625,
+    38.0663
+   ],
+   "hi": [
+    -68.59412,
+    327.91667,
+    38.09234
+   ],
+   "g": "hanger@38.-69",
+   "src": "521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4\" bolts at 3\" in the beam's web, the channel's end welded to it",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -68.92745,
+    323.45625,
+    37.75901
+   ],
+   "hi": [
+    -68.90141,
+    327.91667,
+    38.0663
+   ],
+   "g": "hanger@38.-69",
+   "src": "521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4\" bolts at 3\" in the beam's web, the channel's end welded to it",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    68.59342,
+    323.45625,
+    38.0663
+   ],
+   "hi": [
+    68.92675,
+    327.91667,
+    38.09234
+   ],
+   "g": "hanger@38.69",
+   "src": "521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4\" bolts at 3\" in the beam's web, the channel's end welded to it",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    68.90071,
+    323.45625,
+    37.75901
+   ],
+   "hi": [
+    68.92675,
+    327.91667,
+    38.0663
+   ],
+   "g": "hanger@38.69",
+   "src": "521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4\" bolts at 3\" in the beam's web, the channel's end welded to it",
+   "tag": "hanger"
+  },
+  {
+   "lo": [
+    -67.04175,
+    317.08333,
+    -42.30495
+   ],
+   "hi": [
+    -66.66675,
+    317.58333,
+    -42.27891
+   ],
+   "g": "diag788@501outer",
+   "src": "detail 788 (6-AB1-301) at 501: PL 4 1/2 x 5/16 x 0'-6\" on the column, C.P.",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    -68.43953,
+    318.61775,
+    -42.30495
+   ],
+   "hi": [
+    -68.02287,
+    319.29892,
+    -42.27891
+   ],
+   "g": "diag788@501outer",
+   "src": "detail 788 (6-AB1-301) at 501: PL 5 x 5/16 in the channel",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.15724,
+    -42.32579
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    -42.30495
+   ],
+   "g": "diag788@501outer",
+   "src": "detail 788 (6-AB1-301) at 501: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     318.9239
+    ],
+    [
+     -66.70842,
+     317.15724
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.48671,
+    -42.47162
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    -42.32579
+   ],
+   "g": "diag788@501outer",
+   "src": "detail 788 (6-AB1-301) at 501: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     319.25338
+    ],
+    [
+     -66.70842,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.15724,
+    -42.27891
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    -42.25808
+   ],
+   "g": "diag788@501outer",
+   "src": "detail 788 (6-AB1-301) at 501: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     318.9239
+    ],
+    [
+     -66.70842,
+     317.15724
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.48671,
+    -42.25808
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    -42.11225
+   ],
+   "g": "diag788@501outer",
+   "src": "detail 788 (6-AB1-301) at 501: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     319.25338
+    ],
+    [
+     -66.70842,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -67.04175,
+    317.08333,
+    -39.18842
+   ],
+   "hi": [
+    -66.66675,
+    317.58333,
+    -39.16238
+   ],
+   "g": "diag788@501inner",
+   "src": "detail 788 (6-AB1-301) at 501: PL 4 1/2 x 5/16 x 0'-6\" on the column, C.P.",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    -68.43953,
+    318.61775,
+    -39.18842
+   ],
+   "hi": [
+    -68.02287,
+    319.29892,
+    -39.16238
+   ],
+   "g": "diag788@501inner",
+   "src": "detail 788 (6-AB1-301) at 501: PL 5 x 5/16 in the channel",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.15724,
+    -39.20925
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    -39.18842
+   ],
+   "g": "diag788@501inner",
+   "src": "detail 788 (6-AB1-301) at 501: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     318.9239
+    ],
+    [
+     -66.70842,
+     317.15724
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.48671,
+    -39.35509
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    -39.20925
+   ],
+   "g": "diag788@501inner",
+   "src": "detail 788 (6-AB1-301) at 501: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     319.25338
+    ],
+    [
+     -66.70842,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.15724,
+    -39.16238
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    -39.14155
+   ],
+   "g": "diag788@501inner",
+   "src": "detail 788 (6-AB1-301) at 501: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     318.9239
+    ],
+    [
+     -66.70842,
+     317.15724
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.48671,
+    -39.14155
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    -38.99571
+   ],
+   "g": "diag788@501inner",
+   "src": "detail 788 (6-AB1-301) at 501: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     319.25338
+    ],
+    [
+     -66.70842,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.66655,
+    317.08333,
+    -42.30495
+   ],
+   "hi": [
+    67.04155,
+    317.58333,
+    -42.27891
+   ],
+   "g": "diag788@508outer",
+   "src": "detail 788 (6-AB1-301) at 508: PL 4 1/2 x 5/16 x 0'-6\" on the column, C.P.",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    68.02217,
+    318.61775,
+    -42.30495
+   ],
+   "hi": [
+    68.43883,
+    319.29892,
+    -42.27891
+   ],
+   "g": "diag788@508outer",
+   "src": "detail 788 (6-AB1-301) at 508: PL 5 x 5/16 in the channel",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    66.70822,
+    317.15718,
+    -42.32579
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    -42.30495
+   ],
+   "g": "diag788@508outer",
+   "src": "detail 788 (6-AB1-301) at 508: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     318.92385
+    ],
+    [
+     66.70822,
+     317.15718
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.48671,
+    -42.47162
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    -42.32579
+   ],
+   "g": "diag788@508outer",
+   "src": "detail 788 (6-AB1-301) at 508: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     319.25338
+    ],
+    [
+     66.70822,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.15718,
+    -42.27891
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    -42.25808
+   ],
+   "g": "diag788@508outer",
+   "src": "detail 788 (6-AB1-301) at 508: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     318.92385
+    ],
+    [
+     66.70822,
+     317.15718
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.48671,
+    -42.25808
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    -42.11225
+   ],
+   "g": "diag788@508outer",
+   "src": "detail 788 (6-AB1-301) at 508: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     319.25338
+    ],
+    [
+     66.70822,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.66655,
+    317.08333,
+    -39.18842
+   ],
+   "hi": [
+    67.04155,
+    317.58333,
+    -39.16238
+   ],
+   "g": "diag788@508inner",
+   "src": "detail 788 (6-AB1-301) at 508: PL 4 1/2 x 5/16 x 0'-6\" on the column, C.P.",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    68.02217,
+    318.61775,
+    -39.18842
+   ],
+   "hi": [
+    68.43883,
+    319.29892,
+    -39.16238
+   ],
+   "g": "diag788@508inner",
+   "src": "detail 788 (6-AB1-301) at 508: PL 5 x 5/16 in the channel",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    66.70822,
+    317.15718,
+    -39.20925
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    -39.18842
+   ],
+   "g": "diag788@508inner",
+   "src": "detail 788 (6-AB1-301) at 508: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     318.92385
+    ],
+    [
+     66.70822,
+     317.15718
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.48671,
+    -39.35509
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    -39.20925
+   ],
+   "g": "diag788@508inner",
+   "src": "detail 788 (6-AB1-301) at 508: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     319.25338
+    ],
+    [
+     66.70822,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.15718,
+    -39.16238
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    -39.14155
+   ],
+   "g": "diag788@508inner",
+   "src": "detail 788 (6-AB1-301) at 508: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     318.92385
+    ],
+    [
+     66.70822,
+     317.15718
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.48671,
+    -39.14155
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    -38.99571
+   ],
+   "g": "diag788@508inner",
+   "src": "detail 788 (6-AB1-301) at 508: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     319.25338
+    ],
+    [
+     66.70822,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -67.04175,
+    317.08333,
+    42.27881
+   ],
+   "hi": [
+    -66.66675,
+    317.58333,
+    42.30485
+   ],
+   "g": "diag788@1001outer",
+   "src": "detail 788 (6-AB1-301) at 1001: PL 4 1/2 x 5/16 x 0'-6\" on the column, C.P.",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    -68.43953,
+    318.61775,
+    42.27881
+   ],
+   "hi": [
+    -68.02287,
+    319.29892,
+    42.30485
+   ],
+   "g": "diag788@1001outer",
+   "src": "detail 788 (6-AB1-301) at 1001: PL 5 x 5/16 in the channel",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.15724,
+    42.25798
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    42.27881
+   ],
+   "g": "diag788@1001outer",
+   "src": "detail 788 (6-AB1-301) at 1001: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     318.9239
+    ],
+    [
+     -66.70842,
+     317.15724
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.48671,
+    42.11215
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    42.25798
+   ],
+   "g": "diag788@1001outer",
+   "src": "detail 788 (6-AB1-301) at 1001: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     319.25338
+    ],
+    [
+     -66.70842,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.15724,
+    42.30485
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    42.32569
+   ],
+   "g": "diag788@1001outer",
+   "src": "detail 788 (6-AB1-301) at 1001: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     318.9239
+    ],
+    [
+     -66.70842,
+     317.15724
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.48671,
+    42.32569
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    42.47152
+   ],
+   "g": "diag788@1001outer",
+   "src": "detail 788 (6-AB1-301) at 1001: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     319.25338
+    ],
+    [
+     -66.70842,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -67.04175,
+    317.08333,
+    39.16188
+   ],
+   "hi": [
+    -66.66675,
+    317.58333,
+    39.18792
+   ],
+   "g": "diag788@1001inner",
+   "src": "detail 788 (6-AB1-301) at 1001: PL 4 1/2 x 5/16 x 0'-6\" on the column, C.P.",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    -68.43953,
+    318.61775,
+    39.16188
+   ],
+   "hi": [
+    -68.02287,
+    319.29892,
+    39.18792
+   ],
+   "g": "diag788@1001inner",
+   "src": "detail 788 (6-AB1-301) at 1001: PL 5 x 5/16 in the channel",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.15724,
+    39.14105
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    39.16188
+   ],
+   "g": "diag788@1001inner",
+   "src": "detail 788 (6-AB1-301) at 1001: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     318.9239
+    ],
+    [
+     -66.70842,
+     317.15724
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.48671,
+    38.99521
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    39.14105
+   ],
+   "g": "diag788@1001inner",
+   "src": "detail 788 (6-AB1-301) at 1001: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     319.25338
+    ],
+    [
+     -66.70842,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.15724,
+    39.18792
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    39.20875
+   ],
+   "g": "diag788@1001inner",
+   "src": "detail 788 (6-AB1-301) at 1001: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     318.9239
+    ],
+    [
+     -66.70842,
+     317.15724
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    -68.4187,
+    317.48671,
+    39.20875
+   ],
+   "hi": [
+    -66.70842,
+    319.28333,
+    39.35459
+   ],
+   "g": "diag788@1001inner",
+   "src": "detail 788 (6-AB1-301) at 1001: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     -66.70842,
+     317.51667
+    ],
+    [
+     -68.4187,
+     319.28333
+    ],
+    [
+     -68.4187,
+     319.25338
+    ],
+    [
+     -66.70842,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.66655,
+    317.08333,
+    42.27881
+   ],
+   "hi": [
+    67.04155,
+    317.58333,
+    42.30485
+   ],
+   "g": "diag788@1008outer",
+   "src": "detail 788 (6-AB1-301) at 1008: PL 4 1/2 x 5/16 x 0'-6\" on the column, C.P.",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    68.02217,
+    318.61775,
+    42.27881
+   ],
+   "hi": [
+    68.43883,
+    319.29892,
+    42.30485
+   ],
+   "g": "diag788@1008outer",
+   "src": "detail 788 (6-AB1-301) at 1008: PL 5 x 5/16 in the channel",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    66.70822,
+    317.15718,
+    42.25798
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    42.27881
+   ],
+   "g": "diag788@1008outer",
+   "src": "detail 788 (6-AB1-301) at 1008: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     318.92385
+    ],
+    [
+     66.70822,
+     317.15718
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.48671,
+    42.11215
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    42.25798
+   ],
+   "g": "diag788@1008outer",
+   "src": "detail 788 (6-AB1-301) at 1008: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     319.25338
+    ],
+    [
+     66.70822,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.15718,
+    42.30485
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    42.32569
+   ],
+   "g": "diag788@1008outer",
+   "src": "detail 788 (6-AB1-301) at 1008: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     318.92385
+    ],
+    [
+     66.70822,
+     317.15718
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.48671,
+    42.32569
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    42.47152
+   ],
+   "g": "diag788@1008outer",
+   "src": "detail 788 (6-AB1-301) at 1008: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     319.25338
+    ],
+    [
+     66.70822,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.66655,
+    317.08333,
+    39.16188
+   ],
+   "hi": [
+    67.04155,
+    317.58333,
+    39.18792
+   ],
+   "g": "diag788@1008inner",
+   "src": "detail 788 (6-AB1-301) at 1008: PL 4 1/2 x 5/16 x 0'-6\" on the column, C.P.",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    68.02217,
+    318.61775,
+    39.16188
+   ],
+   "hi": [
+    68.43883,
+    319.29892,
+    39.18792
+   ],
+   "g": "diag788@1008inner",
+   "src": "detail 788 (6-AB1-301) at 1008: PL 5 x 5/16 in the channel",
+   "tag": "diag788"
+  },
+  {
+   "lo": [
+    66.70822,
+    317.15718,
+    39.14105
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    39.16188
+   ],
+   "g": "diag788@1008inner",
+   "src": "detail 788 (6-AB1-301) at 1008: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     318.92385
+    ],
+    [
+     66.70822,
+     317.15718
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.48671,
+    38.99521
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    39.14105
+   ],
+   "g": "diag788@1008inner",
+   "src": "detail 788 (6-AB1-301) at 1008: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     319.25338
+    ],
+    [
+     66.70822,
+     317.48671
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.15718,
+    39.18792
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    39.20875
+   ],
+   "g": "diag788@1008inner",
+   "src": "detail 788 (6-AB1-301) at 1008: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     318.92385
+    ],
+    [
+     66.70822,
+     317.15718
+    ]
+   ],
+   "up": 2
+  },
+  {
+   "lo": [
+    66.70822,
+    317.48671,
+    39.20875
+   ],
+   "hi": [
+    68.418,
+    319.28333,
+    39.35459
+   ],
+   "g": "diag788@1008inner",
+   "src": "detail 788 (6-AB1-301) at 1008: 2 L 3 x 2 x 1/4, 2-3/4\" bolts each end",
+   "tag": "diag788",
+   "poly": [
+    [
+     66.70822,
+     317.51667
+    ],
+    [
+     68.418,
+     319.28333
+    ],
+    [
+     68.418,
+     319.25338
+    ],
+    [
+     66.70822,
+     317.48671
+    ]
+   ],
+   "up": 2
+  }
+ ],
+ "bolts": [],
+ "notes": [
+  "4967: its line runs through column 704",
+  "CHECK 4944 (\"106'-10 1/2\"\" \"(+12'-0\")\") end b: Book 5 has 283X, placed on free ",
+  "13 hanger angles; 8 pairs of 788's diagonals",
+  "F1I (SA-9 rev 6): 134 members, 74 numbers"
+ ]
+}

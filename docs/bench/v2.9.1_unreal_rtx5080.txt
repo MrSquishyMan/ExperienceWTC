@@ -1,0 +1,62 @@
+v2.9.1: Floor 1's raw steel (438 members), measured before and after in one sitting (2026-12-21, RTX 5080, the editor's build in the game window, Epic, nothing else on the card: 0 % before each run;
+a first "after" with checks running on the processor was 10 % down and is not kept).
+
+BEFORE (v2.8.9)
+Unreal UE_5.9 � game � 1600x900 � Lumen (hardware ray tracing), Nanite, virtual shadow maps � warm 60 s � field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    231.5   4.2   5.3   6.0    8.1 |                 4.32   1.57   0.00   0.11   3.36
+-> pit edge, looking at the towers         moving   229.5   4.2   5.5   6.2   14.2 |                 4.36   1.82   0.09   0.14   3.24
+pit edge, looking at the towers            still    242.3   4.1   4.9   5.3    6.3 |                 4.12   1.43   4.10   2.12   2.98
+-> El 350 spandrels, outside               moving   237.9   4.1   5.0   5.7   15.4 |                 4.21   1.50   4.19   2.29   3.15
+El 350 spandrels, outside                  still    245.2   4.0   4.8   5.6    6.3 |                 4.08   1.34   4.07   2.25   3.11
+-> Floor 9 band, inside                    moving   244.1   4.1   4.7   5.0    6.0 |                 4.10   1.44   4.09   2.20   3.03
+Floor 9 band, inside                       still    243.4   4.0   4.9   5.5    5.9 |                 4.11   1.37   4.09   2.10   2.88
+-> pit floor among the columns             moving   246.9   4.0   4.8   5.3    6.1 |                 4.05   1.51   4.04   2.19   2.88
+pit floor among the columns                still    244.9   4.0   5.0   5.8    6.7 |                 4.08   1.43   4.07   2.21   2.97
+-> corner chamfer, outside                 moving   244.5   4.0   5.1   5.6    6.0 |                 4.09   1.54   4.08   2.22   3.17
+corner chamfer, outside                    still    244.4   4.0   4.9   5.5    6.1 |                 4.09   1.38   4.08   2.16   3.17
+-> aerial, both towers                     moving   242.9   4.0   4.9   5.7    6.2 |                 4.12   1.47   4.11   2.31   3.29
+pit edge, the sun turning 60 deg in 6 s    sweep    243.4   4.0   5.0   5.6    6.6 |                 4.11   1.41   4.09   2.26   3.28
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 � Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB
+spawn (B6, the walk's start)                    62.6%    15.66    15.44        0     4365
+aerial                                           4.6%     1.14     1.13        0     4342
+pit edge                                         6.5%     1.62     1.60        0     4407
+El 350 spandrels                                14.5%     3.62     3.58        0     4343
+Floor 9 band                                    12.3%     3.07     3.05        0     4343
+pit floor among the columns                     17.4%     4.35     4.31        0     4343
+corner chamfer                                  11.2%     2.79     2.77        0     4375
+
+
+AFTER (v2.9.1)
+Unreal UE_5.9 � game � 1600x900 � Lumen (hardware ray tracing), Nanite, virtual shadow maps � warm 60 s � field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    222.2   4.4   5.5   6.2   10.8 |                 4.50   1.61   0.00   0.12   3.47
+-> pit edge, looking at the towers         moving   217.7   4.5   6.0   6.9   14.4 |                 4.59   1.94   0.11   0.16   3.36
+pit edge, looking at the towers            still    240.0   4.1   4.9   5.5    7.1 |                 4.17   1.47   4.15   2.20   2.94
+-> El 350 spandrels, outside               moving   229.6   4.2   5.6   6.9   15.5 |                 4.36   1.58   4.35   2.47   3.11
+El 350 spandrels, outside                  still    241.2   4.1   4.9   5.5    6.5 |                 4.14   1.41   4.13   2.26   3.06
+-> Floor 9 band, inside                    moving   235.1   4.2   5.0   5.7    6.4 |                 4.25   1.50   4.24   2.23   2.97
+Floor 9 band, inside                       still    238.5   4.1   5.1   5.8    6.4 |                 4.19   1.41   4.18   2.25   2.81
+-> pit floor among the columns             moving   238.4   4.2   5.0   5.6    6.6 |                 4.19   1.55   4.18   2.34   2.83
+pit floor among the columns                still    237.6   4.1   5.2   5.9    6.7 |                 4.21   1.43   4.20   2.24   2.94
+-> corner chamfer, outside                 moving   237.5   4.2   5.1   5.7    6.3 |                 4.21   1.55   4.20   2.28   3.13
+corner chamfer, outside                    still    237.6   4.1   5.2   6.2    6.8 |                 4.21   1.43   4.19   2.29   3.12
+-> aerial, both towers                     moving   232.9   4.2   5.1   6.0   15.2 |                 4.29   1.53   4.28   2.43   3.24
+pit edge, the sun turning 60 deg in 6 s    sweep    237.0   4.2   5.0   6.0    6.6 |                 4.22   1.46   4.20   2.34   3.24
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 � Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB
+spawn (B6, the walk's start)                    64.7%    16.17    15.95        0     4330
+aerial                                           4.6%     1.15     1.14        0     4313
+pit edge                                         6.5%     1.63     1.61        0     4377
+El 350 spandrels                                17.3%     4.33     4.29        0     4314
+Floor 9 band                                    22.8%     5.70     5.64        0     4314
+pit floor among the columns                     18.7%     4.67     4.64        0     4314
+corner chamfer                                  14.0%     3.50     3.46        0     4346
+

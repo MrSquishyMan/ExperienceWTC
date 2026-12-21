@@ -85,7 +85,7 @@ CORE = {
  '1007': {'274': ('354', 22, 52, '4-7/8', '12-1/4', '4-7/8', None, None, '602A'), '1': ('354', 22, 52, '4-5/8', '12-3/4', '4-5/8', None, None, '301L')},
  '1008': {'274': ('567', 22, 52, '5', '12', '5', '2-7/8', 39, '601A'), '1': ('567', 22, 52, '5', '12', '5', '3-1/4', 39, '501A')},
 }
-# ------------------------------------------------------------------ interior columns to Floor 1: Drawing Book 6, 6-A6-2 .. 4 (lower El 241 - 277, upper 277 - 310)
+# ------------------------------------------------------------------ interior columns to Floor 1: Drawing Book 6, 6-A6-2 .. 4 (lower El 241 - 277, upper 277 - 309'-1 1/2": 6-AB2-2.2 / 3.2 draw the column's top level with the beams' (v2.9.1; 310 before, ASSUMED))
 INTERIOR = {
  '500': ('14WF87', '14WF43'), '509': ('14WF95', '14WF43'), '1000': ('14WF95', '14WF43'), '1009': ('14WF103', '14WF48'),
  '1100': ('14WF103', '14WF48'), '1101': ('14WF136', '14WF68'), '1102': ('14WF142', '14WF68'), '1103': ('14WF142', '14WF68'),
@@ -220,7 +220,7 @@ for ic in rvt['intermediate_columns']:
     drawn = (round(c['w'], 3), round(c['h'], 3))
     if abs(c['w'] - bf) > 0.07 or abs(c['h'] - d) > 0.07: notes.append(f'interior {cid}: Book 6 gives {lo}, the B6 plan draws {drawn[0]}" x {drawn[1]}" (Book 6 taken)')
     interior.append({'id': cid, 'x': ic['x'], 'z': ic['z'], 'flangesAlong': 'x',
-                     'pieces': [{'el0': 241, 'el1': 277, 'shape': lo}, {'el0': 277, 'el1': 310, 'shape': up}]})
+                     'pieces': [{'el0': 241, 'el1': 277, 'shape': lo}, {'el0': 277, 'el1': 309.125, 'shape': up}]})
 json.dump({'source': __doc__.split('\n')[0], 'notes': notes, 'frame': rvt['frame'],
            'wf': {k: {'d': v[0], 'bf': v[1], 'tf': v[2], 'tw': v[3], 'k': v[4], 'src': WF_SRC[k]} for k, v in WF.items()},
            'perimeter': perimeter, 'core': core, 'interior': interior}, open(out_path, 'w'), indent=1)

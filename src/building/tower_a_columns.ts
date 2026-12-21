@@ -17,7 +17,7 @@
 //     Base detail 601A (501, 508, 1001, 1008): 3" wing plates on line with the PL2s (their outer faces 1" in), 1'-0" past each end,
 //     3'-0" high then tapered over 1'-0" to the column's end at 4'-0".
 //   INTERIOR COLUMNS TO FLOOR 1 (Drawing Book 6, 6-A6-2 .. 4): 500, 509, 1000, 1009, 1100 .. 1109, 1200 .. 1209, rolled 14WF in two
-//     pieces El 241 - 277 - 310 (Floor 1), flanges along x (the B6 plan); AISC 1966 dimensions, fillets at k - tf.
+//     pieces El 241 - 277 - 309'-1 1/2" (the top of Floor 1's steel, v2.9.1), flanges along x (the B6 plan); AISC 1966 dimensions, fillets at k - tf.
 // Each plate is built whole; then src/world/cull.ts turns off every face that lies against another plate, the ground, a cap, or
 // looks into a sealed box (the cavities listed here), so only what can be seen is drawn and lit.
 import { yOf } from '../core/units';
@@ -275,7 +275,7 @@ export function buildInteriorColumns(w: World, set: InteriorSet = A_INT): { note
   const Y = yOf;
   for (const c of set.cols)
     for (const p of c.pieces)
-      wfColumnSet(w, set.wf, c.x, c.z, Y(p.el0), Y(p.el1), p.shape, set.depthAlong, `${set.src}, column ${c.id}${set.tower}, El ${p.el0} - ${p.el1}` + (p.el1 === 310 ? ' (its top at the Floor 1 reference line ASSUMED)' : ''), `${set.tag}:${c.id}`);
+      wfColumnSet(w, set.wf, c.x, c.z, Y(p.el0), Y(p.el1), p.shape, set.depthAlong, `${set.src}, column ${c.id}${set.tower}, El ${p.el0} - ${p.el1}` + (p.el1 === 309.125 ? ' (its top level with Floor 1\'s beams\', El 309\'-1 1/2": details 101C / 102C, 6-AB2-2.2 / 3.2)' : ''), `${set.tag}:${c.id}`);
   return { notes: [`Tower ${set.tower}: ${set.cols.length} interior columns to Floor 1 (Drawing Book 6)`] };
 }
 void FACE;

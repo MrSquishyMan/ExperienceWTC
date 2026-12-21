@@ -14,6 +14,8 @@ import b4 from '../../data/tower_a/b4_framing.json';
 import b3 from '../../data/tower_a/b3_framing.json';
 import b2 from '../../data/tower_a/b2_framing.json';
 import b1 from '../../data/tower_a/b1_framing.json';
+import f1 from '../../data/tower_a/f1_framing.json';
+import f1i from '../../data/tower_a/f1i_framing.json';
 
 const MAT = 'steel_primer';
 interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number; web?: number; cut?: { len: number; side: number; ax: number; keep: number } }
@@ -88,13 +90,13 @@ type SolidT = World['solids'][number];
 const probe = (c: V3, h: V3, basis: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => ({ c, h, basis, cuts: [] } as unknown as SolidT);
 const hitsAny = (p: SolidT, near: SolidT[]) => near.some(s => solidDepth(p, s) > 1e-4);
 
-export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' = 'B5'): { notes: string[] } {
+export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
   const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
-  const L = (which === 'B5' ? b5 : which === 'B4' ? b4 : which === 'B3' ? b3 : which === 'B2' ? b2 : b1) as unknown as Level;
+  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i }[which] as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
   const pull: Record<string, V3> = {};
@@ -144,10 +146,13 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' =
       slab(F0, F1, bot, bot + sz.tf, SRC, `${T}:bf`, t0 + (eLo.bf ?? 0), t1 - (eHi.bf ?? 0));
       const wLo = Math.max(eLo.tf ?? 0, eLo.bf ?? 0), wHi = Math.max(eHi.tf ?? 0, eHi.bf ?? 0);
       slab(W0, W1, bot, m.top, SRC, `${T}:web`, t0 + wLo, t1 - wHi);
-      for (const [e, u0, u1] of [[eLo, t0, t0 + wLo], [eHi, t1 - wHi, t1]] as [End, number, number][]) {
-        if (u1 - u0 < 1e-5) continue;
-        const yt = (e.tf ?? 0) > 0 ? m.top - Math.max(sz.tf, e.cope_top ?? 0) : m.top, yb = (e.bf ?? 0) > 0 ? bot + Math.max(sz.tf, e.cope_bot ?? 0) : bot;
-        if (yt - yb > 1e-3) slab(W0, W1, yb, yt, SRC, `${T}:web`, u0, u1);
+      for (const [e, dir] of [[eLo, 1], [eHi, -1]] as [End, number][]) {
+        // in two stretches where the two flanges stop at different places (v2.9.1)
+        const cs = [0, ...new Set([e.tf ?? 0, e.bf ?? 0].filter(v => v > 1e-5))].sort((p, q) => p - q);
+        for (let i = 0; i + 1 < cs.length; i++) {
+          const yt = (e.tf ?? 0) > cs[i] + 1e-6 ? m.top - Math.max(sz.tf, e.cope_top ?? 0) : m.top, yb = (e.bf ?? 0) > cs[i] + 1e-6 ? bot + Math.max(sz.tf, e.cope_bot ?? 0) : bot;
+          if (yt - yb > 1e-3) slab(W0, W1, yb, yt, SRC, `${T}:web`, dir > 0 ? t0 + cs[i] : t1 - cs[i + 1], dir > 0 ? t0 + cs[i + 1] : t1 - cs[i]);
+        }
       }
     } else {
       // the rolled shapes from the Manual's table (with their fillets); the welded built-ups (type 300) from the level's table, no fillets
@@ -203,7 +208,7 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' =
     const groups = new Map<string, { parts: NonNullable<Level['conn_parts']>; bolts: Bolt[] }>();
     // v2.6.9 (the user: "the finish floor should be consistent everywhere"): a top clip whose upright leg ends level with the floor stops 1/8" under it, so the
     // slab runs over it whole (about 410 clips on B3 and B2 showed as thin steel lines in the floor; B5's flickered through the roofs)
-    const FLOORS: Record<string, number[]> = { b5: [249.5, 250.5, 252.5, 253, 254.5, 255.5], b4: [264], b3: [274], b2: [284], b1: [294] };
+    const FLOORS: Record<string, number[]> = { b5: [249.5, 250.5, 252.5, 253, 254.5, 255.5], b4: [264], b3: [274], b2: [284], b1: [294], f1: [309.5] };
     const clear = (p: NonNullable<Level['conn_parts']>[number]) => /top[LR]?$/.test(p.tag) && (FLOORS[lv] ?? []).some(e => Math.abs(e - p.hi[1]) < 2e-3) ? { ...p, hi: [p.hi[0], p.hi[1] - 1 / 96, p.hi[2]] as [number, number, number] } : p;
     for (const p of L.conn_parts.map(clear)) { if (!groups.has(p.g)) groups.set(p.g, { parts: [], bolts: [] }); groups.get(p.g)!.parts.push(p); }
     for (const b of L.bolts ?? []) { if (!groups.has(b.g)) groups.set(b.g, { parts: [], bolts: [] }); groups.get(b.g)!.bolts.push(b); }
