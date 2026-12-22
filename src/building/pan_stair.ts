@@ -23,7 +23,7 @@ const C10 = { d: 10 * IN, bf: 1.5 * IN, tf: 0.28 * IN, tw: 0.17 * IN }, C6 = { d
 const UP = 1.5 * IN, TT = 1.5 * IN, PL = 0.125 * IN, NOS = 0.875 * IN, FILL = 2.5 * IN, NW = 4 * IN;       // stringer over nosing, tread, plate, riser's face behind the nosing, platform fill, newel
 const RO = 0.83 * IN, RT = 0.14 * IN, CH = { w: 1 * IN, h: 0.5 * IN, t: 0.125 * IN }, BAL = 0.5 * IN, RAILC = 0.85 * IN;   // 1 1/4" std pipe; the channel; the baluster; the rail's middle off the well's edge
 
-interface Flight { id: string; dir: 1 | -1; u1: number; n: number; bot: number; r: number; g: number; wallT: number; gapT: number; foot: 'edge' | 'floor' | 'plat' | 'strip'; head: 'edge' | 'plat' | 'strip'; edge?: number; slab?: number; footPlat?: string; headPlat?: string; rail: boolean; what: string }
+interface Flight { id: string; dir: 1 | -1; u1: number; n: number; bot: number; r: number; g: number; wallT: number; gapT: number; foot: 'edge' | 'floor' | 'plat' | 'strip'; head: 'edge' | 'plat' | 'strip'; edge?: number; slab?: number; footPlat?: string; headPlat?: string; rail: boolean; plain?: boolean; what: string }
 interface Platform { id: string; kind: 'full' | 'strip'; el: number; a: number; into: 1 | -1; end: number; t0: number; t1: number; rear: 'wall' | 'guard' | 'slab'; arrT?: number; side?: boolean; fill?: number; railTo?: number; what: string }
 interface Newel { u: number; dir: 1 | -1; t: number; lo: number; hi: number; stands: boolean }
 interface EdgeGuard { u: number; dir: 1 | -1; t0: number; t1: number; el: number; h: number; what: string }
@@ -125,8 +125,8 @@ function one(w: World, S: Stair) {
     const wh = `${f.what}: ${f.n} risers of ${(f.r * 12).toFixed(2)}", ${f.n - 1} treads of 9 1/2"`, sr = (p: string) => src(wh, p);
     const sT = sr('cement tread 1 1/2"'), sP = sr('steel sub-tread and riser, 1/8"'), sB = sr('angle bracket L1 1/2 x 1 1/2 x 3/16 (size scaled)'), sBo = sr('bolt 3/8", the bracket to the stringer');
     const plate = (i: number) => i === f.n && f.head === 'edge' ? N(i) + d * Math.min(NOS, (f.edge! - N(i)) * d - PL) : N(i) + d * NOS, AL = 1.5 * IN, AT = 0.1875 * IN;
-    const round = f.foot === 'floor', R = 7 * IN;
-    const eFoot = f.foot === 'edge' ? f.edge! : f.foot === 'floor' ? N(2) : f.u1 - d * IN, eHead = f.head === 'edge' ? f.edge! : N(f.n) + d * 2 * IN;
+    const round = f.foot === 'floor' && !f.plain, R = 7 * IN;     // (plain: the first tread square, the newel at its own nosing: Stair 2 at Floor 2, A-A-22)
+    const eFoot = f.foot === 'edge' ? f.edge! : f.foot === 'floor' ? N(round ? 2 : 1) : f.u1 - d * IN, eHead = f.head === 'edge' ? f.edge! : N(f.n) + d * 2 * IN;
     const behind = (u: number) => [[eFoot, d], [eHead, -d]].some(([e, k]) => (u - e) * k > -0.5 * IN && (u - e) * k < NW + 0.5 * IN);     // (where a newel stands against the web)
     // ---- treads and risers
     for (let i = 1; i <= f.n; i++) {
@@ -181,9 +181,11 @@ function one(w: World, S: Stair) {
     // ---- the stringers
     const th = unit([d * f.g, f.r]), fl = { p: [f.u1, f.bot + f.r + UP] as Pt, d: th };
     const pf = f.footPlat ? plats.get(f.footPlat)! : null, ph = f.headPlat ? plats.get(f.headPlat)! : null, lvl = (p: Platform, dir: number) => ({ p: [p.a, p.el + UP] as Pt, d: [dir, 0] as Pt });
+    // (v2.11.4: a strip no longer than a tread, Stair 3 at Floor 2: the stringers go up from the slab's edge itself)
+    const bare = pf?.kind === 'strip' && (f.u1 - d * f.g - pf.end) * d < NW;
     const lo = (u: number): Cut => ({ n: [-d, 0], p: [u, 0] }), hi = (u: number): Cut => ({ n: [d, 0], p: [u, 0] }), ss = sr('stringer, 10" channel 8.4 lb (size scaled)');
     {
-      const parts = [...(pf ? [lvl(pf, d)] : []), fl, ...(ph ? [lvl(ph, d)] : [])];
+      const parts = [...(pf && !bare ? [lvl(pf, d)] : []), fl, ...(ph ? [lvl(ph, d)] : [])];
       const e0: Cut[] = pf ? [lo(pf.end)] : f.foot === 'floor' ? [lo(plate(1)), { n: [0, -1], p: [0, f.bot] }] : [lo(eFoot)], e1: Cut[] = [hi(ph ? ph.end : eHead)];
       stringer(parts, a, -s, [e0, e1], [e0, e1], ss);
     }
@@ -203,12 +205,12 @@ function one(w: World, S: Stair) {
     if (f.foot === 'edge') clip(eFoot, d, f.bot - 1.7 * IN, f.bot + 5 * IN, [f.bot - IN]);
     if (f.head === 'edge') clip(eHead, -d, el(f.n) - 8 * IN, el(f.n) - 0.5 * IN, [el(f.n) - 6 * IN, el(f.n) - 2.5 * IN]);
     {
-      const strip0 = pf && pf.kind === 'strip' ? pf : null, strip1 = ph && ph.kind === 'strip' ? ph : null, parts = [...(strip0 ? [lvl(strip0, d)] : []), fl, ...(strip1 ? [lvl(strip1, d)] : [])];
+      const strip0 = pf && pf.kind === 'strip' ? pf : null, strip1 = ph && ph.kind === 'strip' ? ph : null, parts = [...(strip0 && !bare ? [lvl(strip0, d)] : []), fl, ...(strip1 ? [lvl(strip1, d)] : [])];
       const n0 = strip0 ? strip0.end + d * NW : eFoot + d * NW, n1 = strip1 ? strip1.end : eHead - d * NW;
-      const flg0: Cut[] = [lo(n0)], flg1: Cut[] = [hi(n1)];
-      stringer(parts, b, s, [[lo(strip0 ? strip0.end : eFoot)], [hi(strip1 ? strip1.end : eHead)]], [flg0, flg1], ss);
+      const flr: Cut[] = f.foot === 'floor' && !round ? [{ n: [0, -1], p: [0, f.bot] }] : [], flg0: Cut[] = [lo(n0), ...flr], flg1: Cut[] = [hi(n1)];
+      stringer(parts, b, s, [[lo(strip0 ? strip0.end : eFoot), ...flr], [hi(strip1 ? strip1.end : eHead)]], [flg0, flg1], ss);
       if (f.rail) {
-        const top = [...(strip0 ? [{ p: [strip0.a, strip0.el + 36 * IN] as Pt, d: [d, 0] as Pt }] : []), { p: [f.u1, f.bot + f.r + 34 * IN] as Pt, d: th }];
+        const top = [...(strip0 && !bare ? [{ p: [strip0.a, strip0.el + 36 * IN] as Pt, d: [d, 0] as Pt }] : []), { p: [f.u1, f.bot + f.r + 34 * IN] as Pt, d: th }];
         balustrade(parts, top, n0, n1, f.gapT + s * RAILC, wh);
       }
     }

@@ -33,7 +33,7 @@ A-A-19, A-A-20 and A-A-20a searched for platforms, railings, ladders and grating
 - **J-4, El 294 up:** ten risers of 6 3/4", nine treads (7'-1 1/2"), E 23'-6" - 16'-4 1/2", to a passage at El 300'-9", 15'-0" long, to E 1'-4 1/2": A-A-18's plan at El 294 and section A-A.  The passage: a 4" concrete slab, its front
   channel, a stringer on each side, the "3'-0" high guard rail" on the stair's side up to the partition at E 13'-7" (its member sizes as the platforms': ASSUMED).
   **Not built: its last flight,** 16 risers from E 1'-4 1/2" out of the tower to E -10'-6", El 310: it lands on the concourse outside the tower, which is not in the model.  The passage ends in the air there.
-- **Stairs No. 1 and 2** start at Floor 2 and go up: with Floor 3.
+- **Stairs No. 1 and 2** start at Floor 2 and go up: v2.11.4, below.
 - **The ledges on the wall under the plaza's stairs** (Book 8, 8-AB3-47.2 - 47.4; `tools/plans/f2_ledge.py`): north wall 103 - 124, south wall 357 - 336 the other hand.  A 6" slab bent along the stair, 5" under the line of its stone stringer at the
   landings (315'-4 1/2", 320'-10 1/2", 326'-4 1/2") and 6" square under it on the flights (5 1/2 : 12, 12'-0" long, from 11 5/8" before the low column to 1'-0 3/8" past the high one); 2'-9 1/2" out, its foot cut off 3" x 3"; between the columns in to
   5 1/2" (F-F, with an upstand 11" x 1'-0"), 2 1/2" (E-E), the spandrel (D-D, a 5" upstand); its level end "(-6 1/2)" beside 124 / 336 (detail plan C).  It hangs on angles and channels on the columns, drawn dashed without sizes: L4 x 3 x 1/2 x 0'-6"
@@ -44,3 +44,23 @@ A-A-19, A-A-20 and A-A-20a searched for platforms, railings, ladders and grating
 - **Not built yet:** the balcony's railing (A-AB-252: plan, section, post; more on A-AB-235), the escalators (A-AB-264) and the revolving doors (sheet not looked up yet; A-AB-270 likely): all in the folder.  A-A-21's note reads A-AB-250 - 270 (its digits are smeared; v2.10 misread them as 750 - 770, numbers that do not exist).  The doors and finishes wait for the architecture; the railing is the user's to decide (v2.10.7).
    A-A-22's core plan was searched for
   ladders, gratings and further guard rails: none at this floor.
+
+## Floor 2 up to Floor 6: Stairs No. 1, 2 and 3 (v2.11.4)
+Sheets: A-A-22 rev 18, A-A-24 rev 15, A-A-26 rev 14, A-A-28 rev 13, A-A-30 rev 17; the make as below, A-AB-204 / 205.  Generator: `up()` in `tools/plans/stairs.py`, one call a storey; every run is closed against the sheets' strings.
+- **Risers:** Floor 2 - 3, 12'-0": 19 of 7.58"; Floors 3 - 4, 4 - 5, 5 - 6, 11'-6": 18 of 7.67", 9 + 9 (eight treads, 6'-4").  All treads 9 1/2".  The platforms' elevations follow from the count (not printed).
+- **Wells of No. 1 and 2:** S 88'-4 1/2" - 84'-7" and 84'-3" - 80'-5 1/2", 4" between; up on the south side, back on the north side.  **No. 3:** the wells as below Floor 2; up on the east side going south, back on the west side.
+
+| stair | storey | first flight | platform | second flight |
+|---|---|---|---|---|
+| 1 | 2 - 3 | 10 risers from E 43'-1" printed, its first tread rounded | E 50'-2 1/2" - 54'-1" | 9 to Floor 3's edge E 43'-9 1/2" |
+| 1 | 3 - 6 | 9 from the edge E 43'-9 1/2" | the same | 9 |
+| 2 | 2 - 3 | **7** risers from E 159'-4", no rounded tread drawn | E 154'-7" - 150'-8 1/2" | **12** to Floor 3's edge E 163'-4 1/2" |
+| 2 | 3 - 6 | 9 from the edge E 163'-4 1/2" | E 156'-11 1/2" - 153'-1" | 9 |
+| 3 | 2 - 3 | 10 from S 120'-4", before it the strip "stair constr." from Floor 2's edge S 121'-2 1/2" | S 113'-2 1/2" - 108'-5 1/2" | 9 to Floor 3's edge S 119'-7 1/2" |
+| 3 | 3 - 6 | 9 from the edge S 119'-7 1/2" | the same | 9 |
+
+- Stair 3's platforms: the sheets' line is S 108'-4"; column 705's plates stand to 108'-5", so they end at 108'-5 1/2", as the platform under Floor 2 does.
+- The strip at Floor 2 is 9 1/2" long, a tread: the flight's stringers go up from the slab's edge itself, the strip's pan between them (ASSUMED; no detail of it).
+- A nosing printed at a start stands 1" on in the model, the convention of all flights here (a platform's line is its leaving flight's first nosing, the arriving one 1" before it).
+- **No ladder, no grating and no further guard rail** is drawn on Floors 3, 4, 5 and 6: the four core plans were gone through quarter by quarter.
+- **With Floor 7, not now:** the flights Floor 6 - 7 (19 risers); the 20" iron stairs to the catwalk from Floor 6's two stair vestibules (A-A-30's notes): the catwalk hangs from Floor 7 (A-AB-271 / 272).  Until then the three stairs end at Floor 6 with the well open.

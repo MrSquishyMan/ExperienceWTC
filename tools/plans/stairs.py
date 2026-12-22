@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v2.9.4: Stair No. 3 from the First Floor to B6 and stair J-4 from B1 to B6 -> data/tower_a/stairs.json (built by src/building/pan_stair.ts).
+"""v2.9.4: Stair No. 3 from the First Floor to B6 and stair J-4 from B1 to B6; v2.11.4: Stairs No. 1, 2 and 3 from Floor 2 up to Floor 6 -> data/tower_a/stairs.json (built by src/building/pan_stair.ts).
 The strings are the sheets' (docs/readings/stairs.md): Stair 3 on A-A-20, 17, 15, 13, 11, stair J-4 on A-A-18 (its plans and Section A-A); the make A-AB-204 / 205.
 Along a stair every line is a nosing: a platform's printed line is its departing flight's first nosing, the arriving one stands 1" before it; at a slab's edge
 the flight up starts at the edge and the flight down's top nosing stands 1" past it (this is how the printed runs and the slabs' edges, 1" apart, both hold)."""
@@ -20,7 +20,7 @@ def close(a, b, what, tol=0.012):
     assert abs(a - b) < tol, f'{what}: {a:.4f} against {b:.4f} ({(a - b) * 12:+.2f}")'
 
 # ---------------------------------------------------------------- Stair No. 3, the upper well: El 310 -> 264 (axis z; the W flight goes up north)
-s3 = dict(id='3', name='Stair No. 3', sheet="A-A-20 / 17 / 15 / 13 / 11", axis='z', flights=[], platforms=[], newels=[], guards=[])
+s3 = dict(id='3', name='Stair No. 3', sheet="A-A-30 / 28 / 26 / 24 / 22 / 20 / 17 / 15 / 13 / 11", axis='z', flights=[], platforms=[], newels=[], guards=[])
 Ww, Wg, Eg, Ew = E("99'-11"), E("95'-1 1/2"), E("94'-9 1/2"), E("90'-0") - 0.3 * IN; close(Eg - Wg, 4 * IN, 'the well'); mid = (Wg + Eg) / 2
 NL, NW_, FL = S("121'-11"), S("126'-8 1/2"), S("116'-4 1/2")     # the north platform's line, the north wall, the floors' line
 EDGE = FL + IN                                                     # the slabs' edge (116'-3 1/2", SCA-5 .. 9); the east side 1/4" in: El 294's slab stands so far past 90'-0"
@@ -67,6 +67,31 @@ s3['platforms'] += [dict(id='310N', kind='full', el=round(e4, 5), a=A, into=-1, 
     dict(id='310S', kind='full', el=round(e5, 5), a=SB, into=1, end=SBE, t0=Ww, t1=Ew, rear='wall', what=f'the south platform, El {e5:.2f}')]
 for u, d, e in [(NL - IN, 1, e4), (SB + 2 * IN, -1, e5), (F2E, 1, 332)]: newel(s3, u, d, mid, round(e, 5), HI_DN if e == 332 else HI)
 
+# v2.11.4: Floor 2 up to Floor 6, the three stairs of the core (A-A-22 rev 18, A-A-24 rev 15, -26 rev 14, -28 rev 13, -30 rev 17); up from Floor 6 with Floor 7
+EL = {2: 332, 3: 344, 4: 355.5, 5: 367, 6: 378.5}
+def up(st, n, i, arrive, into, end, edge, lanes, n1, n2, foot='edge', **k):
+    """floor i up to i + 1: the first flight (n1 risers) to the platform whose arriving nosing is `arrive`, the second (n2) back to the slab's edge; lanes: the first flight's wall and well, the well's middle, the second's well and wall"""
+    b, t = EL[i], EL[i + 1]; m = round(b + (t - b) * n1 / (n1 + n2), 5); w1, g1, md, g2, w2 = lanes; pid = f'{b:g}P'; line = arrive + into * IN; u1 = arrive - into * (n1 - 1) * G
+    if foot == 'edge': close(u1, edge, f'{n}, Floor {i}: the first flight starts at the slab\'s edge')
+    close(line - into * (n2 - 1) * G - into * IN, edge, f'{n}, Floor {i}: the second flight ends 1" before the slab\'s edge')
+    st['flights'].append(flight(f'{b:g}a', f'Floor {i} up to the platform', into, u1, n1, b, m, w1, g1, foot, 'plat', headPlat=pid, **({'edge': edge} if foot == 'edge' else {}), **k))
+    st['flights'].append(flight(f'{b:g}b', f'the platform up to Floor {i + 1}', -into, line, n2, m, t, w2, g2, 'plat', 'edge', footPlat=pid, edge=edge))
+    st['platforms'].append(dict(id=pid, kind='full', el=m, a=arrive, into=into, end=end, t0=w1, t1=w2, rear='wall', what=f'the platform at El {m:.2f}'))
+    newel(st, line + into * IN, -into, md, m); newel(st, edge, into, md, t, HI_DN if t == EL[6] else HI)
+    return u1
+AS, SEND, F3E = S("113'-3 1/2"), SBE, S("119'-7 1/2")            # (the platforms' end: the sheets' line is 108'-4", but 705's steel stands to 108'-5": as the platform under Floor 2, 108'-5 1/2")
+L3 = (Ew, Eg, mid, Wg, Ww)
+u = up(s3, 'Stair 3', 2, AS, 1, SEND, F3E, L3, 10, 9, 'strip', footPlat='332X'); close(u + IN, S("120'-4"), 'Stair 3, Floor 2: "stair const." before the slab')
+s3['platforms'].append(dict(id='332X', kind='strip', el=332, a=u + IN, into=-1, end=F2E, t0=Eg, t1=Ew, rear='slab', what='"stair const." before the slab at El 332'))
+for i in (3, 4, 5): up(s3, 'Stair 3', i, AS, 1, SEND, F3E, L3, 9, 9)
+Nl, Ngw, Sgw, Sl = S("88'-4 1/2"), S("84'-7"), S("84'-3"), S("80'-5 1/2"); close(Sgw - Ngw, 4 * IN, 'the well of stairs 1 and 2'); L12 = (Sl, Sgw, (Ngw + Sgw) / 2, Ngw, Nl)
+def stair(n): return dict(id=n, name=f'Stair No. {n}', sheet='A-A-22 / 24 / 26 / 28 / 30', axis='x', flights=[], platforms=[], newels=[], guards=[])
+s1, s2 = stair('1'), stair('2')
+u = up(s1, 'Stair 1', 2, E("50'-1 1/2"), -1, E("54'-1"), E("43'-9 1/2"), L12, 10, 9, 'floor'); close(u, E("43'-0"), 'Stair 1, Floor 2: the first nosing (printed 43\'-1", 1" on as at every start)'); newel(s1, u - G, -1, L12[2], 332, 54 * IN, True)
+u = up(s2, 'Stair 2', 2, E("154'-8"), 1, E("150'-8 1/2"), E("163'-4 1/2"), L12, 7, 12, 'floor', plain=True); close(u, E("159'-5"), 'Stair 2, Floor 2: the first nosing (printed 159\'-4")'); newel(s2, u, 1, L12[2], 332, HI, True)
+for i in (3, 4, 5):
+    up(s1, 'Stair 1', i, E("50'-1 1/2"), -1, E("54'-1"), E("43'-9 1/2"), L12, 9, 9); up(s2, 'Stair 2', i, E("157'-0 1/2"), 1, E("153'-1"), E("163'-4 1/2"), L12, 9, 9)
+
 # ---------------------------------------------------------------- Stair No. 3, the lower well: El 264 -> 242 (35 risers: 14 + 10 + 11)
 s3b = dict(id='3L', name='Stair No. 3, El 264 to 242', sheet='A-A-11', axis='z', flights=[], platforms=[], newels=[], guards=[])
 Ww, Wg, Eg, Ew = E("88'-1"), E("83'-3 1/2"), E("82'-11 1/2"), E("78'-2"); close(Eg - Wg, 4 * IN, 'the lower well'); mid = (Wg + Eg) / 2
@@ -109,5 +134,5 @@ newel(j4, A3 + 2 * IN, -1, mid, 300.75)
 def rnd(o):
     return round(o, 5) if isinstance(o, float) else [rnd(q) for q in o] if isinstance(o, list) else {k: rnd(v) for k, v in o.items()} if isinstance(o, dict) else o
 out = os.path.join(HERE, '..', '..', 'data', 'tower_a', 'stairs.json')
-json.dump(dict(_source='tools/plans/stairs.py: A-A-11, 13, 15, 17, 18, 20; A-AB-204, 205', stairs=rnd([s3, s3b, j4])), open(out, 'w', newline='\n'), indent=1)
-print('stairs.json:', [(s['name'], len(s['flights']), sum(f['n'] for f in s['flights'])) for s in (s3, s3b, j4)])
+json.dump(dict(_source='tools/plans/stairs.py: A-A-11, 13, 15, 17, 18, 20, 22, 24, 26, 28, 30; A-AB-204, 205', stairs=rnd([s3, s3b, j4, s1, s2])), open(out, 'w', newline='\n'), indent=1)
+print('stairs.json:', [(s['name'], len(s['flights']), sum(f['n'] for f in s['flights'])) for s in (s3, s3b, j4, s1, s2)])

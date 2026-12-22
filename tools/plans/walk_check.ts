@@ -2,9 +2,10 @@
 // room's step) and the 16 / 17 shaft's iron stair, up and down.  A walk passes when the body ends at the height expected without a jump over 1'-3".
 // usage: npx esbuild tools/plans/walk_check.ts --bundle --platform=node --format=esm --outfile=/tmp/walk_check.mjs --loader:.json=json && node /tmp/walk_check.mjs
 import { buildSite } from '../../src/scenes/site';
+import { lightWorld } from './light_world';
 import { Player } from '../../src/engine/player';
 import ST from '../../data/tower_a/stairs.json';
-const w = buildSite().world;
+const w = process.env.LEVELS ? lightWorld(process.env.LEVELS, true) : buildSite().world;      // (v2.11.4: LEVELS=F2,F3 with STAIRS=1: those levels alone, in seconds; choose the ways with ONLY)
 const cam = { position: { set() { /* */ } }, rotation: { set() { /* */ } } } as never;
 const inp = { keys: new Set<string>(), pressed: new Set<string>(), lookDX: 0, lookDY: 0, moveX: 0, moveY: 0 };
 const pl = new Player(w, cam) as unknown as { p: number[]; yaw: number; vy: number; god: boolean; update(dt: number, i: unknown): void };

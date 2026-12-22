@@ -74,7 +74,7 @@ function pairs(bb: BB[], tol: number, f: (i: number, j: number) => void) {
     const own = process.env.FAST ? all.map(s => RX.test(s.tag)) : null;
     pairs(bbs, TOL, (i, j) => { if (own && !own[i] && !own[j]) return; if (find(i) !== find(j) && contact(all[i], all[j])) uni(i, j); });
     const yBase = yOf(243), grounded = new Set<number>();
-    all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel') || (own && !own[i]) || process.env.ONLY && !/^str:/.test(s.tag)) grounded.add(find(i)); });
+    all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel') || (own && !own[i]) || process.env.ONLY && !/^(str:|arch:stair:)/.test(s.tag)) grounded.add(find(i)); });
     const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)));
     for (const s of loose.slice(0, +(process.env.MAX ?? 120))) console.log('  floating', s.tag, s.c.map(v => v.toFixed(2)).join(','), s.src.slice(0, 140));
     console.log(`floating: ${loose.length}`);

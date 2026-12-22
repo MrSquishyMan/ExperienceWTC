@@ -163,9 +163,12 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { bake
   }
   // z-fighting: two built faces of different solids in one plane, facing the same way, sharing area (every solid, cut or leaning)
   if (on('zfight')) {
+    // (v2.11.4: in parts, slabs of the site from west to east with as many solids each: two faces that share area share a slab, a solid that reaches into two is looked at in both)
+    const mid = PN > 1 ? w.solids.map(s => s.c[0]).sort((a, b) => a - b) : [], X0 = PI ? mid[Math.floor(mid.length * PI / PN)] : -Infinity, X1 = PI < PN - 1 ? mid[Math.floor(mid.length * (PI + 1) / PN)] : Infinity;
     const faces = new Map<string, { id: number; tag: string; n: V3; poly: V3[]; bb: number[] }[]>();
     for (const so of w.solids) {
       if (so.dynamic || !(so.occluder || so.glass) || !so.faces) continue;
+      if (PN > 1) { const b = solidAABB(so); if (b.max[0] < X0 - 0.01 || b.min[0] > X1 + 0.01) continue; }
       for (const f of worldFaces(so, true)) {
         const d = f.n[0] * f.poly[0][0] + f.n[1] * f.poly[0][1] + f.n[2] * f.poly[0][2];
         const key = `${f.n.map(x => Math.round(x * 2000)).join(',')}|${Math.round(d * 200)}`;
@@ -180,8 +183,8 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { bake
       list.sort((p, q) => p.bb[0] - q.bb[0]);
       for (let i = 0; i < list.length; i++) for (let j2 = i + 1; j2 < list.length; j2++) {
         const p = list[i], q = list[j2]; if (q.bb[0] > p.bb[3] + 1e-3) break;
-        if (p.id === q.id || embedded(p.tag, q.tag)) continue;
-        if (q.bb[1] > p.bb[4] + 1e-3 || p.bb[1] > q.bb[4] + 1e-3 || q.bb[2] > p.bb[5] + 1e-3 || p.bb[2] > q.bb[5] + 1e-3) continue;
+        if (p.id === q.id) continue;
+        if (q.bb[1] > p.bb[4] + 1e-3 || p.bb[1] > q.bb[4] + 1e-3 || q.bb[2] > p.bb[5] + 1e-3 || p.bb[2] > q.bb[5] + 1e-3 || embedded(p.tag, q.tag)) continue;
         // clip p by q's edges (q is convex, counter-clockwise about n): the shared area
         let poly = p.poly;
         for (let e = 0; e < q.poly.length && poly.length >= 3; e++) {
@@ -196,7 +199,7 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { bake
         }
       }
     }
-    check(`${name}: no z-fighting (no two built faces coplanar, same facing, overlapping) (RULES 22)`, n === 0, n ? `${n} pairs, e.g. ${first}` : '');
+    check(`${name}: no z-fighting (no two built faces coplanar, same facing, overlapping) (RULES 22)${PN > 1 ? `, part ${PI + 1} of ${PN}` : ''}`, n === 0, n ? `${n} pairs, e.g. ${first}` : '');
   }
 }
 // ------------------------------------------------------------- sun
