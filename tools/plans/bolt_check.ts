@@ -1,12 +1,13 @@
 // Every bolt of a level, one by one (v2.8.5): the line from its head to its nut through the built steel.  Told: a gap between the plies (over 1/16" in all), a head or a nut
 // bearing on nothing, a bolt through fewer than two plies, a ply's edge nearer the bolt's axis than 1.12 of its diameter (1966 Manual: 1", 1 1/8", 1 1/4" at a rolled edge for 3/4", 7/8", 1").
-// RX picks the bolts (default "^str:b1:"); PART=0/4 takes every fourth (four at once); MAX: the most lines told of each kind (40).
+// RX picks the bolts (default "^str:b1:"); PART=0/4 takes every fourth (four at once); MAX: the most lines told of each kind (40); ONLY=F3,F4: the columns and those levels alone (v2.11.5).
 // usage: npx esbuild tools/plans/bolt_check.ts --bundle --platform=node --format=esm --outfile=bolt_check.mjs --loader:.json=json && node bolt_check.mjs
 import { buildSite } from '../../src/scenes/site';
+import { lightWorld } from './light_world';
 import { solidAABB, type Solid } from '../../src/world/world';
 import { insideSolid } from '../../src/world/cull';
 type V3 = [number, number, number];
-const RX = new RegExp(process.env.RX ?? '^str:b1:'), IN = 1 / 12, w = buildSite({ faces: false }).world, S = w.solids;
+const RX = new RegExp(process.env.RX ?? '^str:b1:'), IN = 1 / 12, w = process.env.ONLY ? lightWorld(process.env.ONLY) : buildSite({ faces: false }).world, S = w.solids;
 const isBolt = (s: Solid) => /:(head|nut|end)$/.test(s.tag) && /bolt|anchor/.test(s.tag);
 const steel = S.filter(s => !isBolt(s) && /^(str|col|strut|brace|spandrel|corner)/.test(s.tag)), G = new Map<string, Solid[]>(), key = (x: number, z: number) => `${Math.floor(x / 2)},${Math.floor(z / 2)}`;
 for (const s of steel) { const b = solidAABB(s); for (let x = Math.floor(b.min[0] / 2); x <= Math.floor(b.max[0] / 2); x++) for (let z = Math.floor(b.min[2] / 2); z <= Math.floor(b.max[2] / 2); z++) { const k = `${x},${z}`; if (!G.has(k)) G.set(k, []); G.get(k)!.push(s); } }

@@ -10,7 +10,7 @@ import { solidFaces, clipPoly } from '../../src/world/cutgeom';
 import { yOf } from '../../src/core/units';
 import fs from 'node:fs';
 type V3 = [number, number, number];
-const w = process.env.ONLY ? lightWorld(process.env.ONLY) : buildSite({ faces: false }).world;   // (v2.11.3: ONLY=F3,F4: the columns and those levels' steel alone, a few seconds)
+const w = process.env.ONLY ? lightWorld(process.env.ONLY, !!process.env.CONC) : buildSite({ faces: false }).world;   // (v2.11.3: ONLY=F3,F4: the columns and those levels' steel alone, a few seconds; CONC=1: their concrete too)
 const Q = JSON.parse(process.env.Q!) as [number, number, number, number, number, number, string, string][];
 const out: Record<string, { tag: string; lo: number[]; hi: number[] }[]> = {};
 for (const [x0, z0, x1, z1, e0, e1, name, rx] of Q) {

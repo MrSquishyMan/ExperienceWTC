@@ -327,15 +327,16 @@ class Joints:
             more = w[5] if len(w) > 5 else {}; leg = more.get('leg', 3.5) * IN; ax_ = lambda p_, q_: p_[0] * q_[0] + p_[1] * q_[1]; al = lambda p_: ax_(p_, a.u) - ax_(a.wp, a.u); opp = [b_ for b_ in s.webb if b_['th'] == thru.no and math.dist(b_['wp'], a.wp) < 1.]
             ys = [hm + (i - (n - 1) / 2) * p for i in range(n)]
             if more.get('ps'): q = [sum(more['ps'][:i]) for i in range(n)]; ys = [hm + (v_ - q[-1] / 2) * IN for v_ in q]
-            if s.tub: ys = [s.tub + v_ * IN for v_ in (-8.5, -5.5, -1.5, 1.5)]; hm = (ys[0] + ys[-1]) / 2
+            if s.tub: ys = [s.tub + v_ * IN for v_ in ((-7.5, -4.5, -1.5, 1.5) if s.code == '803B' else (-8.5, -5.5, -1.5, 1.5))]; hm = (ys[0] + ys[-1]) / 2
             if opp and len(opp[0]['ys']) == n: ys = opp[0]['ys']; hm = (ys[0] + ys[-1]) / 2
             w4 = w[4] if k == 'L' else (n - 1) * 3 + 2.5; y0, y1 = hm - w4 / 2 * IN, hm + w4 / 2 * IN; X = s.cutto(a.strip(-1.2, a.sw, -tw / 2, tw / 2), h0, h1, a.at(a.sw - .01), only=lambda nm: 'bolt' not in nm); f0 = min(map(al, X)); tt = thru.tw
             if k == 'L' and not getattr(a, 'core', None):
                 fw = max(q for q in map(al, X) if q < f0 + .08) + .5 * IN
                 if a.sw - fw > .1 * IN: s.flat(a.strip(fw, a.sw, -tw / 2, tw / 2), max(lo0, lo + .25 * IN), min(hi0, hi - .25 * IN), 'web', f'{a.no}\'s web, coped to 1/2" off the through beam\'s')
             sides = (1, -1) if k == 'L' else (1 if ax_(thru.u, a.n) * ax_(thru.u, a.u) < 0 else -1,); what = (f'2 L 4 x {leg / IN:g} x {t / IN:g}, ' + (f'{n} - {d:g}" in its web, welded to the through beam\'s' if more.get('weld') else f'{n} - {d:g}" ea. leg')) if k == 'L' else f'bent PL {t / IN:g}"'
+            st_ = -.4 * tt if k == 'L' and abs(ax_(a.u, thru.u)) < .02 else -1.2                       # (v2.11.5: a square end's angles are not cut by the heavier web on the girder's other side: 1941's, 1980's)
             for sd in sides:
-                L1 = s.cutto(a.strip(-1.2, a.sw + 4, *sorted((sd * tw / 2, sd * (tw / 2 + t)))), y0, y1, a.at(a.sw + .02, sd * (tw / 2 + t / 2)), only=lambda nm: 'bolt' not in nm); f1 = max(q for q in map(al, L1) if q < a.sw + .3); ln = 4 * IN if k == 'L' else a.sw + (3 if w[4] else 3.5) * IN - f1
+                L1 = s.cutto(a.strip(st_, a.sw + 4, *sorted((sd * tw / 2, sd * (tw / 2 + t)))), y0, y1, a.at(a.sw + .02, sd * (tw / 2 + t / 2)), only=lambda nm: 'bolt' not in nm); f1 = max(q for q in map(al, L1) if q < a.sw + .3); ln = 4 * IN if k == 'L' else a.sw + (3 if w[4] else 3.5) * IN - f1
                 L1 = clip(L1, (-a.u[0], -a.u[1]), -(ax_(a.wp, a.u) + f1 + ln))
                 # the leg on the through beam's web: along it, its bolts those of a leg on the other side where there is one, else where a head and a nut have room
                 v = thru.u if ax_(thru.u, a.n) * sd > 0 else (-thru.u[0], -thru.u[1]); nn = (-v[1], v[0]); nn = nn if ax_(nn, a.u) > 0 else (-nn[0], -nn[1])
@@ -386,7 +387,7 @@ class Joints:
         zt = max([a.T for a in ta if a not in oa] + ([thru.T] if thru else [])) if ta else max(a.T for a in arms); zb = min(a.B for a in ba) if low and ba else thru.B if thru else min(a.B for a in arms); zb = min([zb] + [a.B for a in arms if zb - 1.5 * IN < a.B] + ([thru.B] if thru and zb - 1.5 * IN < thru.B else []))
         zt0, tt0 = zt, tt
         s.tub = None
-        for p, sg, ym in TUBES if code in ('803D', '803E') else ():
+        for p, sg, ym in TUBES if code in ('803B', '803D', '803E') else ():
             if math.dist(p, wp) > .5: continue
             s.tub = ym; s.flat(F.box4(min(p[0], p[0] + sg * .375 * IN), p[1] - 4.75 * IN, max(p[0], p[0] + sg * .375 * IN), p[1] + 4.75 * IN), ym - 3.5 * IN, ym + 3.5 * IN, 'endplate', 'the 6 x 4 tube\'s end, PL 7 x 3/8 x 0\'-9 1/2" welded round it')
             for q in (1, -1): s.webb.append(dict(th=thru.no, wp=wp, v=(0., float(q)), at=[q * p[1] + 3.25 * IN], nn=(float(sg), 0.), c0=sg * p[0], t=.375 * IN, tt=thru.tw, d=.75, ys=[ym - 1.5 * IN, ym + 1.5 * IN], why='the tube\'s end plate to the web, 2 - 3/4" ea. side', code=s.code, src=s.src))

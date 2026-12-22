@@ -211,6 +211,8 @@ def floor(n):
             between(m, 0, *zi, a, b, el(-2), cv=3.25, holes=HB)      # (1/4" more under it: the joints' gussets end 3" under the steel, their bolts 1/8" lower)
         zz = (s_(142, 2.5), s_(141, 3.5)) if s < 0 else (s_(66, 2), s_(65, 3)); m = next(m for m in ms if m['no'] in (2913, 2948) and abs(m['a'][1] - s * 38.02) < .2)
         case(m, WEBW, WEBE, *zz, UND)                      # the middle bay's beam at the shaft's line, under the slab, 11" (the dashed line)
+        if s < 0:                                          # ... and on past the webs to 504 and 505, the 3 1/2" it is wider there than the channels' casing (v2.11.5; at 1004 / 1005 the two are flush)
+            case(m, COL['504'][1], WEBW, zz[0], z2[0], UND); case(m, WEBE, COL['505'][0], zz[0], z2[0], UND)
     m = next(m for m in ms if m['shape'] == '8B13' and abs(m['a'][1] + 34.542) < .02)       # the 8B13 on "138'-1 1/2"" between the two openings (8-AB1-5.1 detail A): 2" all round
     for a, b, t in ((WEBW, s_(106, 6), UND), (s_(106, 6), s_(100, 8), el(-2)), (s_(100, 8), WEBE, UND)): case(m, a, b, s_(138, 5.5), s_(137, 9.5), t, 2)
     # ---------------------------------------------------------------- 8-AB3-48 A-A: the slab's outer edge between 504 / 505 and 1004 / 1005, 10" wide round 2951

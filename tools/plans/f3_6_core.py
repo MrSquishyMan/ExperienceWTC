@@ -63,13 +63,17 @@ def node806(s, d, wp, as_, th):
     for ph in (1, 2): s.web(a, ('sp', 8, .75, .3125, .3125, 4), th.B + th.tf, th.T - th.tf, th, ph)
     s.src = src; f.flat(-.15625, .15625, gw / 2, gb / 2, T - (gd - gt) * IN, T - gt * IN, 'stiffener', 'stiffener PL 5/16" on the girder\'s other side')
     ax = f.ac(o['a'][0], 0)[0]; r = ax - 1.75 if A else ax + 1.75; d2, b2, t2, w2 = shape(s, o); d1, b1, t1, w1 = shape(s, m); dg = next((q for q in as_ if q.no == 1730), None)
-    PS = [[(-6.95, -13.85), (3.5, -13.85), (3.5, -3.7), (-6.95, -3.7)], [(-6.95, -3.7), (.7, -3.7), (.7, 2.6), (-6.95, 2.6)], [(-6.95, 2.6), (.7, 2.6), (4.5, 6.), (4.5, 14.5), (-6.95, 14.5)]] if A else [[(1.1, -2.9), (6.6, -2.9), (6.6, 3.9), (1.1, 3.9)], [(1.1, 3.9), (6.6, 3.9), (6.6, 15.25), (-2.3, 15.25), (-2.3, 5.2)]]     # (one plate, laid in its convex parts)
+    PS = [[(-6.95, -13.85), (3.5, -13.85), (3.5, -3.7), (-6.95, -3.7)], [(-6.95, -3.7), (.7, -3.7), (.7, 2.6), (-6.95, 2.6)], [(-6.95, 2.6), (.7, 2.6), (4.5, 6.), (4.5, 14.5), (-6.95, 14.5)]] if A else [[(1.1, -2.9), (6.6, -2.9), (6.6, 2.1), (1.1, 2.1)], [(1.1, 2.1), (6.6, 2.1), (6.6, 15.25), (-2.3, 15.25), (-2.3, 4.5)]]     # (one plate, laid in its convex parts)
     if dg:                                                                                          # the diagonal's flanges run on to the beam's and the girder's edges, cut along them as drawn
         s1 = min((x - wp[0]) * dg.u[0] + (z - wp[1]) * dg.u[1] for x, z in dg.top)
         for y0, y1 in ((dg.T - dg.tf, dg.T), (dg.B, dg.B + dg.tf)): s.flat(F.clip(F.clip(dg.strip(0, s1, -dg.bf / 2, dg.bf / 2), (-1., 0.), -(wp[0] - 3.7 * IN)), (0., 1.), wp[1] + 3.75 * IN), y0, y1, 'flange', '1730\'s flange, cut along 1731\'s')
     cs = (5.7, 8.3, 10.7, 13.05) if A else (5.1, 7.8, 10.9, 13.9); D = .75 if A else 1.; ga = [(-5.35, q) for q in (-1.95, 1.95)] + [(-2.25, q) for q in (-1.95, 1.95)] if A else [(q, k) for q in (2.6, 5.1) for k in (-1.9, 1.9)]
     if gd - d2 > .06: f.flat(max(-6.9 if A else -2.2, ax - b2 / 2), min(4.4 if A else 6.5, ax + b2 / 2), 4., 14.4 if A else 15.1, B, T - d2 * IN, 'filler', f'filler PL {gd - d2:.2f}" under 2923')
     if A and gd - d1 > .06: f.flat(-b1 / 2, 3.45, -13.8, -4., B, T - d1 * IN, 'filler', f'filler PL {gd - d1:.2f}" under 1731')
+    if dg and dg.B - B > .06 * IN:                                                                   # (v2.11.5)
+        P = dg.strip(-1., 1.6, -dg.bf / 2, dg.bf / 2)
+        for n_, d_ in (((-1., 0.), -(wp[0] - 3.7 * IN)), ((1., 0.), wp[0] - 6.9 * IN), ((0., 1.), wp[1] + 3.75 * IN), ((0., -1.), -(wp[1] + 13.8 * IN))): P = F.clip(P, n_, d_)
+        s.flat(P, B, dg.B, 'filler', f'filler PL {(dg.B - B) / IN:.2f}" under 1730')
     for y0, y1, dn in ((T, T + .5 * IN, True), (B - .5 * IN, B, False)):
         for P in PS: s.flat([f.p(*q) for q in P], y0, y1, 'gusset', f'PL 1/2" {"over" if dn else "under"} the girder, the beams{" and the diagonal" if A else ""}' + (', cut at the column\'s joint' if A else ''))
         y = y1 if dn else y0; g = lambda dp, tf: (.5 + tf + (0 if dn else gd - dp)) * IN

@@ -101,7 +101,7 @@ def make(extra):
 
         def girder_face():
             gd = n.girder_of(m, end); gm = gd['m']; gl = gm['a'][1 - n.axis(gm)] + (gm.get('back', 1) * (dims(gm)[1] / 2 - dims(gm)[3] / 2) * IN if gm.get('kind') == 'chan' else 0)
-            hw = dims(gm)[1] if gm.get('kind') == 'box' else gd['tw']
+            hw = dims(gm)[1] - 2 * ((gm.get('box') or {}).get('inset') or 0) / IN if gm.get('kind') == 'box' else gd['tw']          # (v2.11.5: a box's web, set in from its flanges' edges)
             return min(0., fr.sg * (fr.F - (gl - fr.sg * hw / 2 * IN)) / IN), gd
 
         def splice(key):
