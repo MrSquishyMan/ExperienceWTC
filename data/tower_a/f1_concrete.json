@@ -9272,10 +9272,10 @@
 "z0": -104.8755,
 "z1": -104.7088,
 "bot": 309.5,
-"top": 314.4583,
+"top": 311.9583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 106 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 106 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -81.5,
@@ -9283,10 +9283,10 @@
 "z0": -102.4588,
 "z1": -102.2921,
 "bot": 309.5,
-"top": 314.4583,
+"top": 312.6148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 106 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 106 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -81.5,
@@ -9294,10 +9294,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 314.4583,
+"top": 312.6148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 106 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 106 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -78.6667,
@@ -9305,10 +9305,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 314.4583,
+"top": 313.9134,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 106 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 106 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -71.5,
@@ -9316,21 +9316,32 @@
 "z0": -104.8755,
 "z1": -104.7088,
 "bot": 309.5,
-"top": 314.4583,
+"top": 313.125,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 109 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 109 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -71.5,
-"x1": -68.5,
+"x1": -70.5687,
 "z0": -102.4588,
 "z1": -102.2921,
 "bot": 309.5,
 "top": 314.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 109 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 109 cased in concrete, 2\" round the steel, up to the ledge"
+},
+{
+"x0": -70.5687,
+"x1": -68.5,
+"z0": -102.4588,
+"z1": -102.2921,
+"bot": 309.5,
+"top": 313.9583,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 109 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -71.5,
@@ -9341,7 +9352,7 @@
 "top": 314.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 109 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 109 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -68.6667,
@@ -9349,10 +9360,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 314.4583,
+"top": 314.8301,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 109 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 109 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -61.5,
@@ -9360,10 +9371,10 @@
 "z0": -104.8755,
 "z1": -104.7088,
 "bot": 309.5,
-"top": 319.9583,
+"top": 317.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 112 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 112 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -61.5,
@@ -9371,10 +9382,10 @@
 "z0": -102.4588,
 "z1": -102.2921,
 "bot": 309.5,
-"top": 319.9583,
+"top": 318.1148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 112 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 112 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -61.5,
@@ -9382,10 +9393,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 319.9583,
+"top": 318.1148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 112 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 112 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -58.6667,
@@ -9393,10 +9404,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 319.9583,
+"top": 319.4134,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 112 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 112 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -51.5,
@@ -9404,21 +9415,32 @@
 "z0": -104.8755,
 "z1": -104.7088,
 "bot": 309.5,
-"top": 319.9583,
+"top": 318.625,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 115 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 115 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -51.5,
-"x1": -48.5,
+"x1": -50.5687,
 "z0": -102.4588,
 "z1": -102.2921,
 "bot": 309.5,
 "top": 319.9583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 115 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 115 cased in concrete, 2\" round the steel, up to the ledge"
+},
+{
+"x0": -50.5687,
+"x1": -48.5,
+"z0": -102.4588,
+"z1": -102.2921,
+"bot": 309.5,
+"top": 319.4583,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 115 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -51.5,
@@ -9429,7 +9451,7 @@
 "top": 319.9583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 115 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 115 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -48.6667,
@@ -9437,10 +9459,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 319.9583,
+"top": 320.3301,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 115 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 115 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -41.5,
@@ -9448,10 +9470,10 @@
 "z0": -104.8755,
 "z1": -104.7088,
 "bot": 309.5,
-"top": 325.4583,
+"top": 322.9583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 118 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 118 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -41.5,
@@ -9459,10 +9481,10 @@
 "z0": -102.4588,
 "z1": -102.2921,
 "bot": 309.5,
-"top": 325.4583,
+"top": 323.6148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 118 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 118 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -41.5,
@@ -9470,10 +9492,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 325.4583,
+"top": 323.6148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 118 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 118 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -38.6667,
@@ -9481,10 +9503,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 325.4583,
+"top": 324.9134,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 118 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 118 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -31.5,
@@ -9492,21 +9514,32 @@
 "z0": -104.8755,
 "z1": -104.7088,
 "bot": 309.5,
-"top": 325.4583,
+"top": 324.125,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 121 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 121 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -31.5,
-"x1": -28.5,
+"x1": -30.5687,
 "z0": -102.4588,
 "z1": -102.2921,
 "bot": 309.5,
 "top": 325.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 121 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 121 cased in concrete, 2\" round the steel, up to the ledge"
+},
+{
+"x0": -30.5687,
+"x1": -28.5,
+"z0": -102.4588,
+"z1": -102.2921,
+"bot": 309.5,
+"top": 324.9583,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 121 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -31.5,
@@ -9517,7 +9550,7 @@
 "top": 325.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 121 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 121 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -28.6667,
@@ -9525,10 +9558,10 @@
 "z0": -104.7088,
 "z1": -102.4588,
 "bot": 309.5,
-"top": 325.4583,
+"top": 325.8301,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 121 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 121 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -21.5,
@@ -11600,14 +11633,25 @@
 },
 {
 "x0": -31.5,
-"x1": -28.5,
+"x1": -30.5687,
 "z0": 102.2921,
 "z1": 102.4588,
 "bot": 309.5,
 "top": 325.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 339 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 339 cased in concrete, 2\" round the steel, up to the ledge"
+},
+{
+"x0": -30.5687,
+"x1": -28.5,
+"z0": 102.2921,
+"z1": 102.4588,
+"bot": 309.5,
+"top": 324.9583,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 339 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -31.5,
@@ -11615,10 +11659,10 @@
 "z0": 104.7088,
 "z1": 104.8755,
 "bot": 309.5,
-"top": 325.4583,
+"top": 324.125,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 339 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 339 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -31.5,
@@ -11629,7 +11673,7 @@
 "top": 325.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 339 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 339 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -28.6667,
@@ -11637,10 +11681,10 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 325.4583,
+"top": 325.8301,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 339 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 339 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -41.5,
@@ -11648,10 +11692,10 @@
 "z0": 102.2921,
 "z1": 102.4588,
 "bot": 309.5,
-"top": 325.4583,
+"top": 323.6148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 342 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 342 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -41.5,
@@ -11659,10 +11703,10 @@
 "z0": 104.7088,
 "z1": 104.8755,
 "bot": 309.5,
-"top": 325.4583,
+"top": 322.9583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 342 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 342 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -41.5,
@@ -11670,10 +11714,10 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 325.4583,
+"top": 323.6148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 342 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 342 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -38.6667,
@@ -11681,21 +11725,32 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 325.4583,
+"top": 324.9134,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 342 cased in concrete, 2\" round the steel, to El 325'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 342 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -51.5,
-"x1": -48.5,
+"x1": -50.5687,
 "z0": 102.2921,
 "z1": 102.4588,
 "bot": 309.5,
 "top": 319.9583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 345 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 345 cased in concrete, 2\" round the steel, up to the ledge"
+},
+{
+"x0": -50.5687,
+"x1": -48.5,
+"z0": 102.2921,
+"z1": 102.4588,
+"bot": 309.5,
+"top": 319.4583,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 345 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -51.5,
@@ -11703,10 +11758,10 @@
 "z0": 104.7088,
 "z1": 104.8755,
 "bot": 309.5,
-"top": 319.9583,
+"top": 318.625,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 345 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 345 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -51.5,
@@ -11717,7 +11772,7 @@
 "top": 319.9583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 345 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 345 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -48.6667,
@@ -11725,10 +11780,10 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 319.9583,
+"top": 320.3301,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 345 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 345 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -61.5,
@@ -11736,10 +11791,10 @@
 "z0": 102.2921,
 "z1": 102.4588,
 "bot": 309.5,
-"top": 319.9583,
+"top": 318.1148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 348 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 348 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -61.5,
@@ -11747,10 +11802,10 @@
 "z0": 104.7088,
 "z1": 104.8755,
 "bot": 309.5,
-"top": 319.9583,
+"top": 317.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 348 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 348 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -61.5,
@@ -11758,10 +11813,10 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 319.9583,
+"top": 318.1148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 348 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 348 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -58.6667,
@@ -11769,21 +11824,32 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 319.9583,
+"top": 319.4134,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 348 cased in concrete, 2\" round the steel, to El 319'-11.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 348 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -71.5,
-"x1": -68.5,
+"x1": -70.5687,
 "z0": 102.2921,
 "z1": 102.4588,
 "bot": 309.5,
 "top": 314.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 351 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 351 cased in concrete, 2\" round the steel, up to the ledge"
+},
+{
+"x0": -70.5687,
+"x1": -68.5,
+"z0": 102.2921,
+"z1": 102.4588,
+"bot": 309.5,
+"top": 313.9583,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 351 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -71.5,
@@ -11791,10 +11857,10 @@
 "z0": 104.7088,
 "z1": 104.8755,
 "bot": 309.5,
-"top": 314.4583,
+"top": 313.125,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 351 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 351 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -71.5,
@@ -11805,7 +11871,7 @@
 "top": 314.4583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 351 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 351 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -68.6667,
@@ -11813,10 +11879,10 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 314.4583,
+"top": 314.8301,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 351 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 351 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -81.5,
@@ -11824,10 +11890,10 @@
 "z0": 102.2921,
 "z1": 102.4588,
 "bot": 309.5,
-"top": 314.4583,
+"top": 312.6148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 354 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 354 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -81.5,
@@ -11835,10 +11901,10 @@
 "z0": 104.7088,
 "z1": 104.8755,
 "bot": 309.5,
-"top": 314.4583,
+"top": 311.9583,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 354 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 354 cased in concrete, 2\" round the steel, this face to the top of the stair's seat (scaled)"
 },
 {
 "x0": -81.5,
@@ -11846,10 +11912,10 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 314.4583,
+"top": 312.6148,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 354 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 354 cased in concrete, 2\" round the steel, up to the ledge"
 },
 {
 "x0": -78.6667,
@@ -11857,10 +11923,10 @@
 "z0": 102.4588,
 "z1": 104.7088,
 "bot": 309.5,
-"top": 314.4583,
+"top": 313.9134,
 "tag": "colcase",
 "mat": "concrete",
-"src": "SCA-12 note 6, 8-AB1-6 detail B: column 354 cased in concrete, 2\" round the steel, to El 314'-5.5\" (8-AB3-47.3 G-G: under the stair along the wall)"
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 354 cased in concrete, 2\" round the steel, up to the ledge"
 }
 ],
 "polys": [
@@ -15895,6 +15961,1106 @@
 "top": 310.5,
 "tag": "curb",
 "src": "8-AB4-14.5 J-J, SCA-12 \"Curb El (+6)\": the curb 10\" wide, its top 6\" over El 310, on the plate's plaza-side flange (down to the plaza's own slab, not built)"
+}
+],
+"rakes": [
+{
+"x": -80.0,
+"el": 313.80231,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -102.4588,
+"z1": -102.2921,
+"cuts": [
+[
+-81.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-78.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+312.6148,
+0.0,
+-1.0
+],
+[
+0.0,
+314.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 106 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -81.41665,
+"el": 313.15301,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-81.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-81.3333,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+312.6148,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 106 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -78.58335,
+"el": 314.45161,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-78.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-78.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+313.9134,
+0.0,
+-1.0
+],
+[
+0.0,
+314.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 106 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -69.53435,
+"el": 314.9324,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -102.4588,
+"z1": -102.2921,
+"cuts": [
+[
+-70.5687,
+0.0,
+-1.0,
+0.0
+],
+[
+-68.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+313.9583,
+0.0,
+-1.0
+],
+[
+0.0,
+314.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 109 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -68.58335,
+"el": 315.36828,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-68.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-68.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+314.8301,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 109 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -60.0,
+"el": 319.30231,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -102.4588,
+"z1": -102.2921,
+"cuts": [
+[
+-61.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-58.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+318.1148,
+0.0,
+-1.0
+],
+[
+0.0,
+319.95833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 112 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -61.41665,
+"el": 318.65301,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-61.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-61.3333,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+318.1148,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 112 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -58.58335,
+"el": 319.95161,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-58.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-58.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+319.4134,
+0.0,
+-1.0
+],
+[
+0.0,
+319.95833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 112 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -49.53435,
+"el": 320.4324,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -102.4588,
+"z1": -102.2921,
+"cuts": [
+[
+-50.5687,
+0.0,
+-1.0,
+0.0
+],
+[
+-48.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+319.4583,
+0.0,
+-1.0
+],
+[
+0.0,
+319.95833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 115 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -48.58335,
+"el": 320.86828,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-48.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-48.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+320.3301,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 115 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -40.0,
+"el": 324.80231,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -102.4588,
+"z1": -102.2921,
+"cuts": [
+[
+-41.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-38.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+323.6148,
+0.0,
+-1.0
+],
+[
+0.0,
+325.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 118 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -41.41665,
+"el": 324.15301,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-41.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-41.3333,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+323.6148,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 118 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -38.58335,
+"el": 325.45161,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-38.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-38.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+324.9134,
+0.0,
+-1.0
+],
+[
+0.0,
+325.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 118 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -29.53435,
+"el": 325.9324,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -102.4588,
+"z1": -102.2921,
+"cuts": [
+[
+-30.5687,
+0.0,
+-1.0,
+0.0
+],
+[
+-28.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+324.9583,
+0.0,
+-1.0
+],
+[
+0.0,
+325.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 121 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -28.58335,
+"el": 326.36828,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": -104.7088,
+"z1": -102.4588,
+"cuts": [
+[
+-28.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-28.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+325.8301,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 121 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -29.53435,
+"el": 325.9324,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.2921,
+"z1": 102.4588,
+"cuts": [
+[
+-30.5687,
+0.0,
+-1.0,
+0.0
+],
+[
+-28.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+324.9583,
+0.0,
+-1.0
+],
+[
+0.0,
+325.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 339 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -28.58335,
+"el": 326.36828,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-28.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-28.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+325.8301,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 339 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -40.0,
+"el": 324.80231,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.2921,
+"z1": 102.4588,
+"cuts": [
+[
+-41.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-38.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+323.6148,
+0.0,
+-1.0
+],
+[
+0.0,
+325.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 342 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -41.41665,
+"el": 324.15301,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-41.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-41.3333,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+323.6148,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 342 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -38.58335,
+"el": 325.45161,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-38.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-38.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+324.9134,
+0.0,
+-1.0
+],
+[
+0.0,
+325.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 342 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -49.53435,
+"el": 320.4324,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.2921,
+"z1": 102.4588,
+"cuts": [
+[
+-50.5687,
+0.0,
+-1.0,
+0.0
+],
+[
+-48.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+319.4583,
+0.0,
+-1.0
+],
+[
+0.0,
+319.95833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 345 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -48.58335,
+"el": 320.86828,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-48.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-48.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+320.3301,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 345 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -60.0,
+"el": 319.30231,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.2921,
+"z1": 102.4588,
+"cuts": [
+[
+-61.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-58.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+318.1148,
+0.0,
+-1.0
+],
+[
+0.0,
+319.95833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 348 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -61.41665,
+"el": 318.65301,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-61.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-61.3333,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+318.1148,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 348 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -58.58335,
+"el": 319.95161,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-58.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-58.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+319.4134,
+0.0,
+-1.0
+],
+[
+0.0,
+319.95833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 348 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -69.53435,
+"el": 314.9324,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.2921,
+"z1": 102.4588,
+"cuts": [
+[
+-70.5687,
+0.0,
+-1.0,
+0.0
+],
+[
+-68.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+313.9583,
+0.0,
+-1.0
+],
+[
+0.0,
+314.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 351 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -68.58335,
+"el": 315.36828,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-68.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-68.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+314.8301,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 351 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -80.0,
+"el": 313.80231,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.2921,
+"z1": 102.4588,
+"cuts": [
+[
+-81.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-78.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+312.6148,
+0.0,
+-1.0
+],
+[
+0.0,
+314.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 354 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -81.41665,
+"el": 313.15301,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-81.5,
+0.0,
+-1.0,
+0.0
+],
+[
+-81.3333,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+312.6148,
+0.0,
+-1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 354 cased in concrete, 2\" round the steel, up to the ledge's soffit"
+},
+{
+"x": -78.58335,
+"el": 314.45161,
+"slope": 0.458333,
+"half": 2.0,
+"t": 2.0,
+"z0": 102.4588,
+"z1": 104.7088,
+"cuts": [
+[
+-78.6667,
+0.0,
+-1.0,
+0.0
+],
+[
+-78.5,
+0.0,
+1.0,
+0.0
+],
+[
+0.0,
+313.9134,
+0.0,
+-1.0
+],
+[
+0.0,
+314.45833,
+0.0,
+1.0
+]
+],
+"cham": 0,
+"tag": "colcase",
+"mat": "concrete",
+"src": "SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column 354 cased in concrete, 2\" round the steel, up to the ledge's soffit"
 }
 ],
 "prisms": [

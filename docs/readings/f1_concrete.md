@@ -36,8 +36,8 @@ Sheets: **SCA-11 rev 3** (the core), **SCA-12 rev 4** (the floor), **SCA-13 rev 
 - C-C (8-AB4-14.2): the slab over the spandrel, solid between its plates down to their inner flanges, to the outer plate (0" beyond "where not otherwise shown").  G-G (the west): the band to the tower side plate only; its 2'-7" plaza part is "See
   Below Grade Dwgs" (another contract, not built).  F-F (from 101 to 4'-10" past 112, from 359 to 342): 6" beyond, 8" deep.
 - J-J: a curb 10" wide on the plaza side of the 101 / 459 and 359 / 401 chamfers, and between 101 and 103, 359 and 357 (from the column line out), its top 6" over El 310.
-- **SCA-12 note 6: columns 106 thru 354 cased in concrete** (8-AB1-6 B; 8-AB3-47.3: 1'-4" each side of the column's centre), to El 327'-0" for 124 thru 336; the others to the seat of the stair along the wall (its landings at
-  315'-4 1/2", 320'-10 1/2" and 326'-4 1/2", the seat 11" under them): 106 / 109 and 354 / 351 to El 314'-5 1/2", 112 / 115 and 348 / 345 to 319'-11 1/2", 118 / 121 and 342 / 339 to 325'-5 1/2".  (RULES 122: a column is cased where a sheet
+- **SCA-12 note 6: columns 106 thru 354 cased in concrete** (8-AB1-6 B; 8-AB3-47.3: 1'-4" each side of the column's centre), to El 327'-0" for 124 thru 336; the others end under the ledge of the stair along the wall, their outer face at the stair's seat (its landings at 315'-4 1/2", 320'-10 1/2" and 326'-4 1/2"; scaled 2'-6" and 1'-4" under the landing's soffit:
+  `f2_ledge.py`, `stairs.md` v2.10.4; until then all level, 11" under the landing).  (RULES 122: a column is cased where a sheet
   names it: this one does.)
 
 ## The escalator pit

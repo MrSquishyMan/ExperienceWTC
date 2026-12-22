@@ -49,7 +49,7 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
 /** a bolt: its axis (0 x, 1 El, 2 z), the two other coordinates (x, El, z order), the head's / nut's bearing faces along it, d inches */
 interface Bolt { ax: number; p: [number, number]; c0: number; c1: number; d: number; flat: string; g: string; src: string; /** v2.8.5: turned about the vertical at this point of its axis (a skewed web) */ rot?: [number, number] }
 /** a headed stud welded to the steel: the shank from c0 (the weld) to the head, the head at c1 (bolt-style axis and position) */
-interface Stud { ax: number; p: [number, number]; c0: number; c1: number; d: number; head: [number, number]; src: string }
+export interface Stud { ax: number; p: [number, number]; c0: number; c1: number; d: number; head: [number, number]; src: string }
 
 /** pipe sizes (1966 Manual, standard weight): nominal -> [outside diameter, wall] inches */
 const PIPE: Record<string, [number, number]> = { '3': [3.5, 0.216], '3.5': [4.0, 0.226], '6xs': [6.625, 0.432] };
@@ -78,7 +78,7 @@ function bolt(w: World, b: Bolt, mat: string, tag: string) {
 }
 
 /** a headed stud: an octagonal shank d across, its head (diameter, thickness) at c1 (octagons: the plates take four slanted edges) */
-function stud(w: World, s: Stud, mat: string, tag: string) {
+export function stud(w: World, s: Stud, mat: string, tag: string) {
   const A: V3 = s.ax === 0 ? [1, 0, 0] : s.ax === 1 ? [0, 1, 0] : [0, 0, 1], X = UNIT[s.ax === 1 ? 'x' : 'y'];
   const V: V3 = [A[1] * X[2] - A[2] * X[1], A[2] * X[0] - A[0] * X[2], A[0] * X[1] - A[1] * X[0]];
   const P = (c: number): V3 => s.ax === 0 ? [c, yOf(s.p[0]), s.p[1]] : s.ax === 1 ? [s.p[0], yOf(c), s.p[1]] : [s.p[0], yOf(s.p[1]), c];

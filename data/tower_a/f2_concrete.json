@@ -2814,7 +2814,7 @@
 {
 "x0": -3.667,
 "z0": -42.7087,
-"x1": 3.6665,
+"x1": 3.6663,
 "z1": -37.7087,
 "top": 332.0,
 "t": 0.58333,
@@ -2913,7 +2913,7 @@
 {
 "x0": -3.667,
 "z0": -27.0835,
-"x1": 3.6665,
+"x1": 3.6663,
 "z1": -25.5837,
 "top": 332.0,
 "t": 0.58333,
@@ -2958,7 +2958,7 @@
 {
 "x0": 2.9163,
 "z0": -25.5837,
-"x1": 3.6665,
+"x1": 3.6663,
 "z1": -24.0837,
 "top": 332.0,
 "t": 0.58333,
@@ -3210,7 +3210,7 @@
 {
 "x0": -13.8337,
 "z0": -17.6253,
-"x1": 3.833,
+"x1": 3.6663,
 "z1": -12.5837,
 "top": 332.0,
 "t": 0.58333,
@@ -3363,8 +3363,8 @@
 {
 "x0": -3.8337,
 "z0": -12.5837,
-"x1": 3.833,
-"z1": -4.8337,
+"x1": 3.6663,
+"z1": -4.9163,
 "top": 332.0,
 "t": 0.58333,
 "src": "SCA-14 \"(+-0)\": the core's slab, 7\", its top El 332'-0\""
@@ -3380,7 +3380,7 @@
 },
 {
 "x0": -3.8337,
-"z0": -4.8337,
+"z0": -4.9163,
 "x1": 3.7083,
 "z1": -4.3682,
 "top": 332.0,
@@ -4209,7 +4209,7 @@
 {
 "x0": -3.667,
 "z0": 24.083,
-"x1": 3.6665,
+"x1": 3.6663,
 "z1": 25.9169,
 "top": 332.0,
 "t": 0.58333,
@@ -4371,7 +4371,7 @@
 {
 "x0": -3.667,
 "z0": 37.708,
-"x1": 3.6665,
+"x1": 3.6663,
 "z1": 42.708,
 "top": 332.0,
 "t": 0.58333,
@@ -5703,7 +5703,7 @@
 "src": "8-AB3-47.1 B-B: the concrete over the exterior spandrel, \"(-4)\" to 8\" outside the line, round the flange"
 },
 {
-"x0": -18.6667,
+"x0": -14.6667,
 "x1": -11.3333,
 "z0": -104.0417,
 "z1": -103.6667,
@@ -6495,7 +6495,7 @@
 "src": "8-AB3-47.1 B-B: the concrete over the exterior spandrel, \"(-4)\" to 8\" outside the line, round the flange"
 },
 {
-"x0": -18.6667,
+"x0": -14.6667,
 "x1": -11.3333,
 "z0": 103.6667,
 "z1": 104.0417,
@@ -25702,7 +25702,35 @@
 {
 "pts": [
 [
--20.0,
+-16.1667,
+-106.3747
+],
+[
+-14.6667,
+-106.3747
+],
+[
+-14.6667,
+-104.2497
+],
+[
+-16.1667,
+-104.2497
+]
+],
+"bot": 330.95833,
+"plane": [
+0.0,
+0.0294118,
+334.6703376
+],
+"tag": "band",
+"src": "8-AB3-47.2 detail plan C: the lip out to 2'-9 1/2\", pitched from \"(-4 3/4)\" to \"(-5 1/2)\""
+},
+{
+"pts": [
+[
+-14.6667,
 -104.833
 ],
 [
@@ -25714,7 +25742,7 @@
 -104.7088
 ],
 [
--20.0,
+-14.6667,
 -104.7088
 ]
 ],
@@ -25730,7 +25758,7 @@
 {
 "pts": [
 [
--18.6667,
+-14.6667,
 -104.7088
 ],
 [
@@ -25742,7 +25770,7 @@
 -104.2497
 ],
 [
--18.6667,
+-14.6667,
 -104.2497
 ]
 ],
@@ -26066,7 +26094,7 @@
 {
 "pts": [
 [
--20.0,
+-14.6667,
 -106.3747
 ],
 [
@@ -26078,7 +26106,7 @@
 -104.833
 ],
 [
--20.0,
+-14.6667,
 -104.833
 ]
 ],
@@ -26094,7 +26122,35 @@
 {
 "pts": [
 [
--20.0,
+-16.1667,
+104.2497
+],
+[
+-14.6667,
+104.2497
+],
+[
+-14.6667,
+106.3747
+],
+[
+-16.1667,
+106.3747
+]
+],
+"bot": 330.95833,
+"plane": [
+0.0,
+-0.0294118,
+334.6703376
+],
+"tag": "band",
+"src": "8-AB3-47.2 detail plan C: the lip out to 2'-9 1/2\", pitched from \"(-4 3/4)\" to \"(-5 1/2)\""
+},
+{
+"pts": [
+[
+-14.6667,
 104.7088
 ],
 [
@@ -26106,7 +26162,7 @@
 104.833
 ],
 [
--20.0,
+-14.6667,
 104.833
 ]
 ],
@@ -26122,7 +26178,7 @@
 {
 "pts": [
 [
--18.6667,
+-14.6667,
 104.2497
 ],
 [
@@ -26134,7 +26190,7 @@
 104.7088
 ],
 [
--18.6667,
+-14.6667,
 104.7088
 ]
 ],
@@ -26458,7 +26514,7 @@
 {
 "pts": [
 [
--20.0,
+-14.6667,
 104.833
 ],
 [
@@ -26470,7 +26526,7 @@
 106.3747
 ],
 [
--20.0,
+-14.6667,
 106.3747
 ]
 ],
@@ -27940,6 +27996,3706 @@
 "src": "SCA-15, 8-AB3-47.8 detail R / 47.9 detail U: the lip round the corner, to \"El (-5 1/2)\" at its edge"
 }
 ],
+"rakes": [
+{
+"x": -83.45101,
+"el": 312.77062,
+"slope": 0.458333,
+"half": 6.37071,
+"t": 0.5,
+"z0": -106.375,
+"z1": -104.7088,
+"cuts": [
+[
+-88.33333,
+0.0,
+-1.0,
+0.0
+],
+[
+-78.67781,
+314.95833,
+0.977,
+0.21323
+]
+],
+"cham": -1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the flight up to the stringer's El 315.375"
+},
+{
+"x": -84.83333,
+"el": 312.13705,
+"slope": 0.458333,
+"half": 4.85011,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.125,
+"cuts": [
+[
+-88.33333,
+0.0,
+-1.0,
+0.0
+],
+[
+-81.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (F-F), the flight up to the stringer's El 315.375"
+},
+{
+"x": -84.83333,
+"el": 313.23708,
+"slope": 0.458333,
+"half": 4.85011,
+"t": 1.0,
+"z0": -104.0417,
+"z1": -103.125,
+"cuts": [
+[
+-88.33333,
+0.0,
+-1.0,
+0.0
+],
+[
+-81.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (103 - 124): the upstand, 1'-0\" (F-F), the flight up to the stringer's El 315.375"
+},
+{
+"x": -78.61767,
+"el": 314.98589,
+"slope": 0.458333,
+"half": 1.05389,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.125,
+"cuts": [
+[
+-78.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-78.67781,
+314.95833,
+0.977,
+0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (F-F), the flight up to the stringer's El 315.375"
+},
+{
+"x": -74.62324,
+"el": 314.95833,
+"slope": 0.0,
+"half": 5.05456,
+"t": 0.5,
+"z0": -106.375,
+"z1": -104.7088,
+"cuts": [
+[
+-78.67781,
+314.95833,
+-0.977,
+-0.21323
+],
+[
+-70.67781,
+314.95833,
+0.977,
+0.21323
+]
+],
+"cham": -1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the landing at the stringer's El 315.375"
+},
+{
+"x": -75.0,
+"el": 314.95833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.125,
+"cuts": [
+[
+-78.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-71.33333,
+0.0,
+1.0,
+0.0
+],
+[
+-78.67781,
+314.95833,
+-0.977,
+-0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (F-F), the landing at the stringer's El 315.375"
+},
+{
+"x": -75.0,
+"el": 315.95833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 1.0,
+"z0": -104.0417,
+"z1": -103.125,
+"cuts": [
+[
+-78.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-71.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (103 - 124): the upstand, 1'-0\" (F-F), the landing at the stringer's El 315.375"
+},
+{
+"x": -64.62324,
+"el": 317.73334,
+"slope": 0.458333,
+"half": 7.66021,
+"t": 0.5,
+"z0": -106.375,
+"z1": -104.7088,
+"cuts": [
+[
+-70.67781,
+314.95833,
+-0.977,
+-0.21323
+],
+[
+-58.67781,
+320.45833,
+0.977,
+0.21323
+]
+],
+"cham": -1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the flight up to the stringer's El 320.875"
+},
+{
+"x": -65.0,
+"el": 317.56066,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.125,
+"cuts": [
+[
+-68.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-61.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (F-F), the flight up to the stringer's El 320.875"
+},
+{
+"x": -65.0,
+"el": 318.66069,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 1.0,
+"z0": -104.0417,
+"z1": -103.125,
+"cuts": [
+[
+-68.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-61.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (103 - 124): the upstand, 1'-0\" (F-F), the flight up to the stringer's El 320.875"
+},
+{
+"x": -58.61767,
+"el": 320.48589,
+"slope": 0.458333,
+"half": 1.05389,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.125,
+"cuts": [
+[
+-58.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-58.67781,
+320.45833,
+0.977,
+0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (F-F), the flight up to the stringer's El 320.875"
+},
+{
+"x": -54.62324,
+"el": 320.45833,
+"slope": 0.0,
+"half": 5.05456,
+"t": 0.5,
+"z0": -106.375,
+"z1": -104.7088,
+"cuts": [
+[
+-58.67781,
+320.45833,
+-0.977,
+-0.21323
+],
+[
+-50.67781,
+320.45833,
+0.977,
+0.21323
+]
+],
+"cham": -1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the landing at the stringer's El 320.875"
+},
+{
+"x": -55.0,
+"el": 320.45833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.125,
+"cuts": [
+[
+-58.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-51.33333,
+0.0,
+1.0,
+0.0
+],
+[
+-58.67781,
+320.45833,
+-0.977,
+-0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (F-F), the landing at the stringer's El 320.875"
+},
+{
+"x": -55.0,
+"el": 321.45833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 1.0,
+"z0": -104.0417,
+"z1": -103.125,
+"cuts": [
+[
+-58.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-51.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (103 - 124): the upstand, 1'-0\" (F-F), the landing at the stringer's El 320.875"
+},
+{
+"x": -44.62324,
+"el": 323.23334,
+"slope": 0.458333,
+"half": 7.66021,
+"t": 0.5,
+"z0": -106.375,
+"z1": -104.7088,
+"cuts": [
+[
+-50.67781,
+320.45833,
+-0.977,
+-0.21323
+],
+[
+-38.67781,
+325.95833,
+0.977,
+0.21323
+]
+],
+"cham": -1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the flight up to the stringer's El 326.375"
+},
+{
+"x": -45.0,
+"el": 323.06066,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.125,
+"cuts": [
+[
+-48.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-41.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (F-F), the flight up to the stringer's El 326.375"
+},
+{
+"x": -45.0,
+"el": 324.16069,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 1.0,
+"z0": -104.0417,
+"z1": -103.125,
+"cuts": [
+[
+-48.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-41.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (103 - 124): the upstand, 1'-0\" (F-F), the flight up to the stringer's El 326.375"
+},
+{
+"x": -38.61767,
+"el": 325.98589,
+"slope": 0.458333,
+"half": 1.05389,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.375,
+"cuts": [
+[
+-38.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-38.67781,
+325.95833,
+0.977,
+0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (E-E), the flight up to the stringer's El 326.375"
+},
+{
+"x": -34.62324,
+"el": 325.95833,
+"slope": 0.0,
+"half": 5.05456,
+"t": 0.5,
+"z0": -106.375,
+"z1": -104.7088,
+"cuts": [
+[
+-38.67781,
+325.95833,
+-0.977,
+-0.21323
+],
+[
+-30.67781,
+325.95833,
+0.977,
+0.21323
+]
+],
+"cham": -1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the landing at the stringer's El 326.375"
+},
+{
+"x": -35.0,
+"el": 325.95833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.375,
+"cuts": [
+[
+-38.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-31.33333,
+0.0,
+1.0,
+0.0
+],
+[
+-38.67781,
+325.95833,
+-0.977,
+-0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (E-E), the landing at the stringer's El 326.375"
+},
+{
+"x": -24.62324,
+"el": 328.73334,
+"slope": 0.458333,
+"half": 7.66021,
+"t": 0.5,
+"z0": -106.375,
+"z1": -104.7088,
+"cuts": [
+[
+-30.67781,
+325.95833,
+-0.977,
+-0.21323
+],
+[
+-18.67781,
+331.45833,
+0.977,
+0.21323
+]
+],
+"cham": -1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the flight up to the stringer's El 331.875"
+},
+{
+"x": -25.0,
+"el": 328.56066,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -103.6667,
+"cuts": [
+[
+-28.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-21.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" slab between the columns (8-AB3-47.2 D-D), the flight up to the stringer's El 331.875"
+},
+{
+"x": -25.0,
+"el": 329.66069,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 1.0,
+"z0": -104.0834,
+"z1": -103.6667,
+"cuts": [
+[
+-28.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-21.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (103 - 124): the upstand, 1'-0\" (8-AB3-47.2 D-D), the flight up to the stringer's El 331.875"
+},
+{
+"x": -18.61767,
+"el": 331.48589,
+"slope": 0.458333,
+"half": 1.05389,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -104.25,
+"cuts": [
+[
+-18.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-18.67781,
+331.45833,
+0.977,
+0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.2 detail plan C: its level end at the floor, \"(-6 1/2)\", the flight up to the stringer's El 331.875"
+},
+{
+"x": -17.42224,
+"el": 331.45833,
+"slope": 0.0,
+"half": 2.25557,
+"t": 0.5,
+"z0": -106.375,
+"z1": -104.7088,
+"cuts": [
+[
+-16.16667,
+0.0,
+1.0,
+0.0
+],
+[
+-18.67781,
+331.45833,
+-0.977,
+-0.21323
+]
+],
+"cham": -1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (103 - 124): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the landing at the stringer's El 331.875"
+},
+{
+"x": -17.41667,
+"el": 331.45833,
+"slope": 0.0,
+"half": 2.25,
+"t": 0.5,
+"z0": -104.7088,
+"z1": -104.25,
+"cuts": [
+[
+-18.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-16.16667,
+0.0,
+1.0,
+0.0
+],
+[
+-18.67781,
+331.45833,
+-0.977,
+-0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.2 detail plan C: its level end at the floor, \"(-6 1/2)\", the landing at the stringer's El 331.875"
+},
+{
+"x": -83.45101,
+"el": 312.77062,
+"slope": 0.458333,
+"half": 6.37071,
+"t": 0.5,
+"z0": 104.7088,
+"z1": 106.375,
+"cuts": [
+[
+-88.33333,
+0.0,
+-1.0,
+0.0
+],
+[
+-78.67781,
+314.95833,
+0.977,
+0.21323
+]
+],
+"cham": 1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the flight up to the stringer's El 315.375"
+},
+{
+"x": -84.83333,
+"el": 312.13705,
+"slope": 0.458333,
+"half": 4.85011,
+"t": 0.5,
+"z0": 103.125,
+"z1": 104.7088,
+"cuts": [
+[
+-88.33333,
+0.0,
+-1.0,
+0.0
+],
+[
+-81.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (F-F), the flight up to the stringer's El 315.375"
+},
+{
+"x": -84.83333,
+"el": 313.23708,
+"slope": 0.458333,
+"half": 4.85011,
+"t": 1.0,
+"z0": 103.125,
+"z1": 104.0417,
+"cuts": [
+[
+-88.33333,
+0.0,
+-1.0,
+0.0
+],
+[
+-81.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (357 - 336): the upstand, 1'-0\" (F-F), the flight up to the stringer's El 315.375"
+},
+{
+"x": -78.61767,
+"el": 314.98589,
+"slope": 0.458333,
+"half": 1.05389,
+"t": 0.5,
+"z0": 103.125,
+"z1": 104.7088,
+"cuts": [
+[
+-78.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-78.67781,
+314.95833,
+0.977,
+0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (F-F), the flight up to the stringer's El 315.375"
+},
+{
+"x": -74.62324,
+"el": 314.95833,
+"slope": 0.0,
+"half": 5.05456,
+"t": 0.5,
+"z0": 104.7088,
+"z1": 106.375,
+"cuts": [
+[
+-78.67781,
+314.95833,
+-0.977,
+-0.21323
+],
+[
+-70.67781,
+314.95833,
+0.977,
+0.21323
+]
+],
+"cham": 1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the landing at the stringer's El 315.375"
+},
+{
+"x": -75.0,
+"el": 314.95833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 0.5,
+"z0": 103.125,
+"z1": 104.7088,
+"cuts": [
+[
+-78.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-71.33333,
+0.0,
+1.0,
+0.0
+],
+[
+-78.67781,
+314.95833,
+-0.977,
+-0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (F-F), the landing at the stringer's El 315.375"
+},
+{
+"x": -75.0,
+"el": 315.95833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 1.0,
+"z0": 103.125,
+"z1": 104.0417,
+"cuts": [
+[
+-78.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-71.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (357 - 336): the upstand, 1'-0\" (F-F), the landing at the stringer's El 315.375"
+},
+{
+"x": -64.62324,
+"el": 317.73334,
+"slope": 0.458333,
+"half": 7.66021,
+"t": 0.5,
+"z0": 104.7088,
+"z1": 106.375,
+"cuts": [
+[
+-70.67781,
+314.95833,
+-0.977,
+-0.21323
+],
+[
+-58.67781,
+320.45833,
+0.977,
+0.21323
+]
+],
+"cham": 1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the flight up to the stringer's El 320.875"
+},
+{
+"x": -65.0,
+"el": 317.56066,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 0.5,
+"z0": 103.125,
+"z1": 104.7088,
+"cuts": [
+[
+-68.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-61.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (F-F), the flight up to the stringer's El 320.875"
+},
+{
+"x": -65.0,
+"el": 318.66069,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 1.0,
+"z0": 103.125,
+"z1": 104.0417,
+"cuts": [
+[
+-68.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-61.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (357 - 336): the upstand, 1'-0\" (F-F), the flight up to the stringer's El 320.875"
+},
+{
+"x": -58.61767,
+"el": 320.48589,
+"slope": 0.458333,
+"half": 1.05389,
+"t": 0.5,
+"z0": 103.125,
+"z1": 104.7088,
+"cuts": [
+[
+-58.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-58.67781,
+320.45833,
+0.977,
+0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (F-F), the flight up to the stringer's El 320.875"
+},
+{
+"x": -54.62324,
+"el": 320.45833,
+"slope": 0.0,
+"half": 5.05456,
+"t": 0.5,
+"z0": 104.7088,
+"z1": 106.375,
+"cuts": [
+[
+-58.67781,
+320.45833,
+-0.977,
+-0.21323
+],
+[
+-50.67781,
+320.45833,
+0.977,
+0.21323
+]
+],
+"cham": 1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the landing at the stringer's El 320.875"
+},
+{
+"x": -55.0,
+"el": 320.45833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 0.5,
+"z0": 103.125,
+"z1": 104.7088,
+"cuts": [
+[
+-58.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-51.33333,
+0.0,
+1.0,
+0.0
+],
+[
+-58.67781,
+320.45833,
+-0.977,
+-0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (F-F), the landing at the stringer's El 320.875"
+},
+{
+"x": -55.0,
+"el": 321.45833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 1.0,
+"z0": 103.125,
+"z1": 104.0417,
+"cuts": [
+[
+-58.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-51.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (357 - 336): the upstand, 1'-0\" (F-F), the landing at the stringer's El 320.875"
+},
+{
+"x": -44.62324,
+"el": 323.23334,
+"slope": 0.458333,
+"half": 7.66021,
+"t": 0.5,
+"z0": 104.7088,
+"z1": 106.375,
+"cuts": [
+[
+-50.67781,
+320.45833,
+-0.977,
+-0.21323
+],
+[
+-38.67781,
+325.95833,
+0.977,
+0.21323
+]
+],
+"cham": 1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the flight up to the stringer's El 326.375"
+},
+{
+"x": -45.0,
+"el": 323.06066,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 0.5,
+"z0": 103.125,
+"z1": 104.7088,
+"cuts": [
+[
+-48.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-41.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (F-F), the flight up to the stringer's El 326.375"
+},
+{
+"x": -45.0,
+"el": 324.16069,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 1.0,
+"z0": 103.125,
+"z1": 104.0417,
+"cuts": [
+[
+-48.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-41.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (357 - 336): the upstand, 1'-0\" (F-F), the flight up to the stringer's El 326.375"
+},
+{
+"x": -38.61767,
+"el": 325.98589,
+"slope": 0.458333,
+"half": 1.05389,
+"t": 0.5,
+"z0": 103.375,
+"z1": 104.7088,
+"cuts": [
+[
+-38.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-38.67781,
+325.95833,
+0.977,
+0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (E-E), the flight up to the stringer's El 326.375"
+},
+{
+"x": -34.62324,
+"el": 325.95833,
+"slope": 0.0,
+"half": 5.05456,
+"t": 0.5,
+"z0": 104.7088,
+"z1": 106.375,
+"cuts": [
+[
+-38.67781,
+325.95833,
+-0.977,
+-0.21323
+],
+[
+-30.67781,
+325.95833,
+0.977,
+0.21323
+]
+],
+"cham": 1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the landing at the stringer's El 326.375"
+},
+{
+"x": -35.0,
+"el": 325.95833,
+"slope": 0.0,
+"half": 4.66667,
+"t": 0.5,
+"z0": 103.375,
+"z1": 104.7088,
+"cuts": [
+[
+-38.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-31.33333,
+0.0,
+1.0,
+0.0
+],
+[
+-38.67781,
+325.95833,
+-0.977,
+-0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (E-E), the landing at the stringer's El 326.375"
+},
+{
+"x": -24.62324,
+"el": 328.73334,
+"slope": 0.458333,
+"half": 7.66021,
+"t": 0.5,
+"z0": 104.7088,
+"z1": 106.375,
+"cuts": [
+[
+-30.67781,
+325.95833,
+-0.977,
+-0.21323
+],
+[
+-18.67781,
+331.45833,
+0.977,
+0.21323
+]
+],
+"cham": 1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the flight up to the stringer's El 331.875"
+},
+{
+"x": -25.0,
+"el": 328.56066,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 0.5,
+"z0": 103.6667,
+"z1": 104.7088,
+"cuts": [
+[
+-28.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-21.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" slab between the columns (8-AB3-47.2 D-D), the flight up to the stringer's El 331.875"
+},
+{
+"x": -25.0,
+"el": 329.66069,
+"slope": 0.458333,
+"half": 5.03345,
+"t": 1.0,
+"z0": 103.6667,
+"z1": 104.0834,
+"cuts": [
+[
+-28.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-21.33333,
+0.0,
+1.0,
+0.0
+]
+],
+"cham": 0,
+"tag": "ledgecurb",
+"src": "8-AB3-47.3 G-G (357 - 336): the upstand, 1'-0\" (8-AB3-47.2 D-D), the flight up to the stringer's El 331.875"
+},
+{
+"x": -18.61767,
+"el": 331.48589,
+"slope": 0.458333,
+"half": 1.05389,
+"t": 0.5,
+"z0": 104.25,
+"z1": 104.7088,
+"cuts": [
+[
+-18.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-18.67781,
+331.45833,
+0.977,
+0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.2 detail plan C: its level end at the floor, \"(-6 1/2)\", the flight up to the stringer's El 331.875"
+},
+{
+"x": -17.42224,
+"el": 331.45833,
+"slope": 0.0,
+"half": 2.25557,
+"t": 0.5,
+"z0": 104.7088,
+"z1": 106.375,
+"cuts": [
+[
+-16.16667,
+0.0,
+1.0,
+0.0
+],
+[
+-18.67781,
+331.45833,
+-0.977,
+-0.21323
+]
+],
+"cham": 1,
+"tag": "ledge",
+"src": "8-AB3-47.3 G-G (357 - 336): 6\" ledge past the columns, 2'-9 1/2\" out, its edge's foot cut off 3\" x 3\", the landing at the stringer's El 331.875"
+},
+{
+"x": -17.41667,
+"el": 331.45833,
+"slope": 0.0,
+"half": 2.25,
+"t": 0.5,
+"z0": 104.25,
+"z1": 104.7088,
+"cuts": [
+[
+-18.66667,
+0.0,
+-1.0,
+0.0
+],
+[
+-16.16667,
+0.0,
+1.0,
+0.0
+],
+[
+-18.67781,
+331.45833,
+-0.977,
+-0.21323
+]
+],
+"cham": 0,
+"tag": "ledge",
+"src": "8-AB3-47.2 detail plan C: its level end at the floor, \"(-6 1/2)\", the landing at the stringer's El 331.875"
+},
+{
+"x": -80.95833,
+"el": 313.75267,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -80.95833,
+"el": 313.43183,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -79.04167,
+"el": 314.63114,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -79.04167,
+"el": 314.3103,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -81.341,
+"el": 313.54537,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -81.407,
+"el": 313.54537,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -81.407,
+"el": 313.2367,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -78.659,
+"el": 314.8125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -78.593,
+"el": 314.8125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -78.593,
+"el": 314.50383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -70.95833,
+"el": 314.8125,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -70.95833,
+"el": 314.52083,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -69.04167,
+"el": 315.54781,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -69.04167,
+"el": 315.22697,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -71.341,
+"el": 314.8125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -71.407,
+"el": 314.8125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -71.407,
+"el": 314.50383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -68.659,
+"el": 315.74476,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -68.593,
+"el": 315.74476,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -68.593,
+"el": 315.43609,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -60.95833,
+"el": 319.25267,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -60.95833,
+"el": 318.93183,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -59.04167,
+"el": 320.13114,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -59.04167,
+"el": 319.8103,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -61.341,
+"el": 319.04537,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -61.407,
+"el": 319.04537,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -61.407,
+"el": 318.7367,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -58.659,
+"el": 320.3125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -58.593,
+"el": 320.3125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -58.593,
+"el": 320.00383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -50.95833,
+"el": 320.3125,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -50.95833,
+"el": 320.02083,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -49.04167,
+"el": 321.04781,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -49.04167,
+"el": 320.72697,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -51.341,
+"el": 320.3125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -51.407,
+"el": 320.3125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -51.407,
+"el": 320.00383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -48.659,
+"el": 321.24476,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -48.593,
+"el": 321.24476,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -48.593,
+"el": 320.93609,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -40.95833,
+"el": 324.75267,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -40.95833,
+"el": 324.43183,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -39.04167,
+"el": 325.63114,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -39.04167,
+"el": 325.3103,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -41.341,
+"el": 324.54537,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -41.407,
+"el": 324.54537,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -41.407,
+"el": 324.2367,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -38.659,
+"el": 325.8125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -38.593,
+"el": 325.8125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -38.593,
+"el": 325.50383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -103.9167,
+"z1": -103.4167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -30.95833,
+"el": 325.8125,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -30.95833,
+"el": 325.52083,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -29.04167,
+"el": 326.54781,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -29.04167,
+"el": 326.22697,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -31.341,
+"el": 325.8125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -31.407,
+"el": 325.8125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -31.407,
+"el": 325.50383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -28.659,
+"el": 326.74476,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -28.593,
+"el": 326.74476,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -28.593,
+"el": 326.43609,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -20.95833,
+"el": 330.25267,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -20.95833,
+"el": 329.93183,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -19.04167,
+"el": 331.13114,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": -104.7505,
+"z1": -104.7088,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -19.04167,
+"el": 330.8103,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": -104.9588,
+"z1": -104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -21.341,
+"el": 330.04537,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -21.407,
+"el": 330.04537,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -21.407,
+"el": 329.7367,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": -104.25,
+"z1": -103.75,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -80.95833,
+"el": 313.75267,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -80.95833,
+"el": 313.43183,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -79.04167,
+"el": 314.63114,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -79.04167,
+"el": 314.3103,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -81.341,
+"el": 313.54537,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -81.407,
+"el": 313.54537,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -81.407,
+"el": 313.2367,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -78.659,
+"el": 314.8125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -78.593,
+"el": 314.8125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -78.593,
+"el": 314.50383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -70.95833,
+"el": 314.8125,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -70.95833,
+"el": 314.52083,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -69.04167,
+"el": 315.54781,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -69.04167,
+"el": 315.22697,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -71.341,
+"el": 314.8125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -71.407,
+"el": 314.8125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -71.407,
+"el": 314.50383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -68.659,
+"el": 315.74476,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -68.593,
+"el": 315.74476,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -68.593,
+"el": 315.43609,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -60.95833,
+"el": 319.25267,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -60.95833,
+"el": 318.93183,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -59.04167,
+"el": 320.13114,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -59.04167,
+"el": 319.8103,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -61.341,
+"el": 319.04537,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -61.407,
+"el": 319.04537,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -61.407,
+"el": 318.7367,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -58.659,
+"el": 320.3125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -58.593,
+"el": 320.3125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -58.593,
+"el": 320.00383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -50.95833,
+"el": 320.3125,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -50.95833,
+"el": 320.02083,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -49.04167,
+"el": 321.04781,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -49.04167,
+"el": 320.72697,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -51.341,
+"el": 320.3125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -51.407,
+"el": 320.3125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -51.407,
+"el": 320.00383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -48.659,
+"el": 321.24476,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -48.593,
+"el": 321.24476,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -48.593,
+"el": 320.93609,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -40.95833,
+"el": 324.75267,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -40.95833,
+"el": 324.43183,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -39.04167,
+"el": 325.63114,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -39.04167,
+"el": 325.3103,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -41.341,
+"el": 324.54537,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -41.407,
+"el": 324.54537,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -41.407,
+"el": 324.2367,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -38.659,
+"el": 325.8125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -38.593,
+"el": 325.8125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -38.593,
+"el": 325.50383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.4167,
+"z1": 103.9167,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -30.95833,
+"el": 325.8125,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -30.95833,
+"el": 325.52083,
+"slope": 0.0,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -29.04167,
+"el": 326.54781,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -29.04167,
+"el": 326.22697,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -31.341,
+"el": 325.8125,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -31.407,
+"el": 325.8125,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -31.407,
+"el": 325.50383,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -28.659,
+"el": 326.74476,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -28.593,
+"el": 326.74476,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -28.593,
+"el": 326.43609,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -20.95833,
+"el": 330.25267,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -20.95833,
+"el": 329.93183,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -19.04167,
+"el": 331.13114,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.33333,
+"z0": 104.7088,
+"z1": 104.7505,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -19.04167,
+"el": 330.8103,
+"slope": 0.458333,
+"half": 0.25,
+"t": 0.04167,
+"z0": 104.7505,
+"z1": 104.9588,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H, 47.3 F-F: angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"x": -21.341,
+"el": 330.04537,
+"slope": 0,
+"half": 0.00767,
+"t": 0.33333,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -21.407,
+"el": 330.04537,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+},
+{
+"x": -21.407,
+"el": 329.7367,
+"slope": 0,
+"half": 0.05833,
+"t": 0.02467,
+"z0": 103.75,
+"z1": 104.25,
+"cuts": [],
+"cham": 0,
+"tag": "ledge:seat",
+"mat": "steel_primer",
+"src": "8-AB3-47.4 detail H: 4\" channel 5.4 lb, 0'-6\" long, on the column's side, in the ledge (size and length scaled / ASSUMED)"
+}
+],
+"studs": [
+{
+"ax": 2,
+"p": [
+-80.9583,
+313.606
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-79.0417,
+314.4845
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-70.9583,
+314.6792
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-69.0417,
+315.4011
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-60.9583,
+319.106
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-59.0417,
+319.9845
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-50.9583,
+320.1792
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-49.0417,
+320.9011
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-40.9583,
+324.606
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-39.0417,
+325.4845
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-30.9583,
+325.6792
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-29.0417,
+326.4011
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-20.9583,
+330.106
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-19.0417,
+330.9845
+],
+"c0": -104.7505,
+"c1": -105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-80.9583,
+313.606
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-79.0417,
+314.4845
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-70.9583,
+314.6792
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-69.0417,
+315.4011
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-60.9583,
+319.106
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-59.0417,
+319.9845
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-50.9583,
+320.1792
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-49.0417,
+320.9011
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-40.9583,
+324.606
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-39.0417,
+325.4845
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-30.9583,
+325.6792
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-29.0417,
+326.4011
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-20.9583,
+330.106
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+},
+{
+"ax": 2,
+"p": [
+-19.0417,
+330.9845
+],
+"c0": 104.7505,
+"c1": 105.1671,
+"d": 0.75,
+"head": [
+1.25,
+0.375
+],
+"src": "8-AB3-47.4 detail H, 47.3 F-F: 3/4\" x 5\" stud in the angle L4 x 3 x 1/2 x 0'-6\" on the column's face, the ledge cast round it (size scaled)"
+}
+],
 "prisms": [],
 "guards": [],
 "ladders": [],
@@ -28041,8 +31797,8 @@
 "z1": 6.4997
 },
 {
-"what": "SCA-14: Stair 3's opening, \"99'-9\"\" - \"90'-0\"\", \"121'-2 1/2\"\" - \"108'-2 1/2\"\"",
-"x0": 3.833,
+"what": "SCA-14: Stair 3's opening (its west edge as on the First Floor and as the stair's wall on A-A-22), \"99'-11\"\" - \"90'-0\"\", \"121'-2 1/2\"\" - \"108'-2 1/2\"\"",
+"x0": 3.6663,
 "x1": 13.583,
 "z0": -17.6253,
 "z1": -4.6253

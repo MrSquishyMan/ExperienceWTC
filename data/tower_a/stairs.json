@@ -176,6 +176,57 @@
      "rail": false,
      "footPlat": "294M",
      "headPlat": "310X"
+    },
+    {
+     "id": "310a",
+     "what": "the First Floor up to the platform on the north side",
+     "dir": -1,
+     "u1": -9.54167,
+     "n": 12,
+     "bot": 310,
+     "r": 0.62857,
+     "g": 0.79167,
+     "wallT": 3.66667,
+     "gapT": 8.45833,
+     "foot": "edge",
+     "head": "plat",
+     "rail": false,
+     "headPlat": "310N",
+     "edge": -9.54167
+    },
+    {
+     "id": "310b",
+     "what": "the north platform up to the platform on the south side",
+     "dir": 1,
+     "u1": -18.33333,
+     "n": 12,
+     "bot": 317.54286,
+     "r": 0.62857,
+     "g": 0.79167,
+     "wallT": 13.55833,
+     "gapT": 8.79167,
+     "foot": "plat",
+     "head": "plat",
+     "rail": true,
+     "footPlat": "310N",
+     "headPlat": "310S"
+    },
+    {
+     "id": "310c",
+     "what": "the south platform up to the Second Floor",
+     "dir": -1,
+     "u1": -9.54167,
+     "n": 11,
+     "bot": 325.08571,
+     "r": 0.62857,
+     "g": 0.79167,
+     "wallT": 3.66667,
+     "gapT": 8.45833,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "310S",
+     "edge": -17.625
     }
    ],
    "platforms": [
@@ -274,6 +325,30 @@
      "t1": 13.55833,
      "rear": "slab",
      "what": "\"Stair 3 constr.\" before the slab at El 310"
+    },
+    {
+     "id": "310N",
+     "kind": "full",
+     "el": 317.54286,
+     "a": -18.25,
+     "into": -1,
+     "end": -23.125,
+     "t0": 3.66667,
+     "t1": 13.55833,
+     "rear": "wall",
+     "what": "the north platform, El 317.54"
+    },
+    {
+     "id": "310S",
+     "kind": "full",
+     "el": 325.08571,
+     "a": -9.625,
+     "into": 1,
+     "end": -4.875,
+     "t0": 3.66667,
+     "t1": 13.55833,
+     "rear": "wall",
+     "what": "the south platform, El 325.09"
     }
    ],
    "newels": [
@@ -355,6 +430,30 @@
      "t": 8.625,
      "lo": 305.46667,
      "hi": 310.63333,
+     "stands": false
+    },
+    {
+     "u": -18.41667,
+     "dir": 1,
+     "t": 8.625,
+     "lo": 316.20953,
+     "hi": 321.37619,
+     "stands": false
+    },
+    {
+     "u": -9.45833,
+     "dir": -1,
+     "t": 8.625,
+     "lo": 323.75238,
+     "hi": 328.91904,
+     "stands": false
+    },
+    {
+     "u": -17.625,
+     "dir": 1,
+     "t": 8.625,
+     "lo": 330.66667,
+     "hi": 335.20833,
      "stands": false
     }
    ],
@@ -665,6 +764,23 @@
      "rail": true,
      "footPlat": "284E",
      "edge": 80.01042
+    },
+    {
+     "id": "294a",
+     "what": "El 294 up to the passage at El 300'-9\"",
+     "dir": 1,
+     "u1": 80.0,
+     "n": 10,
+     "bot": 294,
+     "r": 0.675,
+     "g": 0.79167,
+     "wallT": -102.0,
+     "gapT": -98.20833,
+     "foot": "edge",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "294E",
+     "edge": 80.01042
     }
    ],
    "platforms": [
@@ -727,6 +843,21 @@
      "t1": -94.08333,
      "rear": "wall",
      "what": "the platform at El 289.00"
+    },
+    {
+     "id": "294E",
+     "kind": "full",
+     "el": 300.75,
+     "a": 87.125,
+     "into": 1,
+     "end": 102.20833,
+     "t0": -102.0,
+     "t1": -98.20833,
+     "rear": "wall",
+     "side": true,
+     "fill": 0.33333,
+     "railTo": 90.0,
+     "what": "the passage at El 300'-9\", 15'-0\" long"
     }
    ],
    "newels": [
@@ -816,6 +947,14 @@
      "t": -98.04167,
      "lo": 292.66667,
      "hi": 297.83333,
+     "stands": false
+    },
+    {
+     "u": 87.29167,
+     "dir": -1,
+     "t": -98.04167,
+     "lo": 299.41667,
+     "hi": 304.58333,
      "stands": false
     }
    ],

@@ -24,6 +24,7 @@ import f1i from '../../data/tower_a/f1i_concrete.json';
 import f2 from '../../data/tower_a/f2_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair, type IronStair } from './iron_stair';
+import { stud, type Stud } from './framing';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
 import { buildGuard, type Guard } from './guard_rail';
 import { buildLadder, type Ladder } from './ladder';
@@ -40,7 +41,8 @@ interface Poly { pts: [number, number][]; bot: number; top: number; tag: string;
 interface Box { x0: number; x1: number; z0: number; z1: number; bot: number; top: number; tag: string; mat: string; src: string }
 interface Prism { pts: [number, number][]; z0: number; z1: number; tag: string; mat: string; src: string }   // (x, El) outline, between two z's
 interface Slope { pts: P2[]; bot: number; plane: [number, number, number]; tag: string; src: string }   // a convex plan outline, its top the plane El = c + a x + b z ([a, b, c])
-interface Data { level: string; source: string; slopes?: Slope[]; guards?: Guard[]; ladders?: Ladder[]; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
+interface Rake { x: number; el: number; slope: number; half: number; t: number; z0: number; z1: number; cuts: [number, number, number, number][]; cham: number; tag: string; mat?: string; src: string }   // v2.10.4: a bar up along the wall, its top through (x, el)
+interface Data { level: string; source: string; slopes?: Slope[]; rakes?: Rake[]; studs?: Stud[]; guards?: Guard[]; ladders?: Ladder[]; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
 const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
@@ -143,6 +145,15 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
     });
     w.solid({ c, h: [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2], cuts, mat: 'slab', src: p.src, tag: `arch:${lv}:${p.tag}` });
   }
+  // v2.10.4, Floor 2: the ledges along the wall under the plaza's stairs (8-AB3-47.2 - 47.4; tools/plans/f2_ledge.py)
+  for (const r of D.rakes ?? []) {
+    const l = Math.hypot(1, r.slope), X: [number, number, number] = [1 / l, r.slope / l, 0], Y: [number, number, number] = [-r.slope / l, 1 / l, 0], Z: [number, number, number] = [0, 0, 1];
+    const c: [number, number, number] = [r.x - Y[0] * r.t / 2, yOf(r.el) - Y[1] * r.t / 2, (r.z0 + r.z1) / 2], hz = (r.z1 - r.z0) / 2;
+    const cuts: [number, number, number, number][] = r.cuts.map(([px, pe, nx, ny]) => [nx * X[0] + ny * X[1], nx * Y[0] + ny * Y[1], 0, nx * (px - c[0]) + ny * ((pe ? yOf(pe) : c[1]) - c[1])]);
+    if (r.cham) cuts.push([0, -Math.SQRT1_2, r.cham * Math.SQRT1_2, (r.t / 2 + hz - 3 * IN) * Math.SQRT1_2]);
+    w.solid({ c, h: [r.half, r.t / 2, hz], axes: [X, Y, Z], cuts, mat: r.mat ?? 'slab', src: r.src, tag: `${r.mat === 'steel_primer' ? 'str' : 'arch'}:${lv}:${r.tag}` });
+  }
+  for (const s of D.studs ?? []) stud(w, s, 'steel_primer', `str:${lv}:ledge:stud`);
   // v2.6.5, B2: the elevator pits' stairs (8-AB4-12.2 D-D), outlines in the x - elevation plane
   for (const p of D.prisms ?? [])
     polyPlate(w, [0, yOf(0), (p.z0 + p.z1) / 2], [1, 0, 0], [0, 1, 0], p.pts, p.z1 - p.z0, { mat: p.mat, src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });

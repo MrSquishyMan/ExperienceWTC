@@ -15,7 +15,7 @@ Generator `tools/plans/stairs.py` -> `data/tower_a/stairs.json` (every string cl
 - **Landings:** the arriving nosing stands 1" before the departing one's; the up flight starts at the slab's edge, the down nosing is 1" past it.
 - **ASSUMED / scaled:** stringers 10[8.4, brackets, pan ribs, clips and anchors, corner angles; steel in shop primer; 25 risers between 294 and 310 by geometry; the notch in the slab for the nosing piece is not cut.
 - **Not built:** the wall handrails and the block partitions, with the architecture (they also carry the platforms, A-A-18: no hangers in the cellar); the top flight to El 310 has no rail on the well side (a partition stands
-  there on A-A-20); Stair 3's flight up from Floor 1 and J-4's up from El 294: not in this round, so those halves of the openings stay open.
+  there on A-A-20); Stair 3's flight up from Floor 1 and J-4's up from El 294 came with v2.10.4 (below).
 - **B3 corrected:** its Stair 3 opening had been read E 90'-6"; SCA-5 has 90'-0" (and S 116'-3 1/2").  `b3_concrete.json` corrected by hand (the generator's inputs are not on this computer), the string corrected in `b3_concrete.py`.
 
 ## Floor 1's rail and ladder (A-A-20, the steam shaft between 504 / 604 and 505 / 605)
@@ -24,3 +24,20 @@ A-A-19, A-A-20 and A-A-20a searched for platforms, railings, ladders and grating
   so that every plate and anchor is on concrete.
 - **"Iron ladder":** on the west wall, 1'-3" wide (scaled), middle at S 136'-10 1/2", black.  Its foot is on the floor at El 309'-10".  **ASSUMED: its top,** level with the intermediate level's narrow slab, El 324'-6", held to that slab's
   edge: neither A-A-20a nor the second floor's A-A-22 draws it, and no note says what it serves.  Nothing is up there to step off on to, so the body stops at El 321 and climbs down again.  Its brackets to the wall wait for the wall.
+
+## Up to the Plaza Level (v2.10.4)
+- **Stair No. 3, El 310 - 332:** 35 risers of 7.54", 12 + 12 + 11 (A-A-20 rev 14, its "UP 3. R" half legible; A-A-20a rev 9 at the intermediate level, A-A-22 rev 18).  The first flight starts at Floor 1's edge, S 113'-1 1/2", and goes up north on the west
+  side to a platform at El 317.54 (the north wall S 126'-8 1/2"); the second south on the east side to a platform at El 325.09, S 113'-2 1/2" - 108'-5 1/2"; the third north to Floor 2's edge, S 121'-2 1/2" (A-A-22: nosing 121'-1 1/2",
+  ten treads 7'-11").  The count and its split follow from the height and the eleven, eleven and ten treads drawn; the platforms' elevations are not printed (ASSUMED from it).  The first flight has no rail on the well side, as below it.
+  Floor 2's opening: its west edge E 99'-11", as Floor 1's and as the stair's wall (SCA-14 gives that edge no string; v2.10.3 had 99'-9").
+- **J-4, El 294 up:** ten risers of 6 3/4", nine treads (7'-1 1/2"), E 23'-6" - 16'-4 1/2", to a passage at El 300'-9", 15'-0" long, to E 1'-4 1/2": A-A-18's plan at El 294 and section A-A.  The passage: a 4" concrete slab, its front
+  channel, a stringer on each side, the "3'-0" high guard rail" on the stair's side up to the partition at E 13'-7" (its member sizes as the platforms': ASSUMED).
+  **Not built: its last flight,** 16 risers from E 1'-4 1/2" out of the tower to E -10'-6", El 310: it lands on the concourse outside the tower, which is not in the model.  The passage ends in the air there.
+- **Stairs No. 1 and 2** start at Floor 2 and go up: with Floor 3.
+- **The ledges on the wall under the plaza's stairs** (Book 8, 8-AB3-47.2 - 47.4; `tools/plans/f2_ledge.py`): north wall 103 - 124, south wall 357 - 336 the other hand.  A 6" slab bent along the stair, 5" under the line of its stone stringer at the
+  landings (315'-4 1/2", 320'-10 1/2", 326'-4 1/2") and 6" square under it on the flights (5 1/2 : 12, 12'-0" long, from 11 5/8" before the low column to 1'-0 3/8" past the high one); 2'-9 1/2" out, its foot cut off 3" x 3"; between the columns in to
+  5 1/2" (F-F, with an upstand 11" x 1'-0"), 2 1/2" (E-E), the spandrel (D-D, a 5" upstand); its level end "(-6 1/2)" beside 124 / 336 (detail plan C).  It hangs on angles and channels on the columns, drawn dashed without sizes: L4 x 3 x 1/2 x 0'-6"
+  with a stud, 4" channels (scaled).  The columns' casings end under it; on the outer face at the seat of the stair itself, scaled 2'-6" and 1'-4" under the landing's soffit (v2.9.3 had them all level, 11" under the landing).
+  **The stairs themselves are not built:** "for plans, dimensions and details see Plaza contract drawings" (A-A-21).
+- **Not drawn on the sheets at hand:** the balcony's railing, the escalators and the revolving doors: A-A-21 sends to A-AB-750 - 770, which are not in the folder (A-AB-201 - 324 are).  Nothing is invented for them.  A-A-22's core plan was searched for
+  ladders, gratings and further guard rails: none at this floor.

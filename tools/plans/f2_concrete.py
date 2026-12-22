@@ -8,6 +8,7 @@ usage: python tools/plans/f2_concrete.py f2band.json   -> data/tower_a/f2_concre
 import json, math, os, sys
 from collections import Counter, defaultdict
 import numpy as np
+import f2_ledge
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 IN = 1 / 12; REF = 103.583; R = IN; REF2 = 2 ** .5
@@ -43,7 +44,7 @@ for w, e in (((169, 11), (107, 5)), ((99, 9), (37, 3))):
 for w, e, t in (((169, 11), (162, 8), ''), ((151, 5), (136, 5), ', the divider at "143\'-7"" cased'), ((124, 7), (117, 5), ''), ((89, 2), (82, 0), ''), ((70, 9), (55, 9), ', the divider at "62\'-11"" cased'), ((44, 6), (37, 3), '')):
     OS(w, e, (126, 8.5), (96, 7.5), 'the local elevators\' hoistway' + t)
 OS((116, 8), (107, 5), (116, 2), (107, 1), 'FE 50\'s hoistway, its north part'); OS((117, 5), (107, 5), (107, 1), (99, 5.5), 'FE 50\'s hoistway, the divider beside it cased'); OS((116, 9), (107, 5), (99, 5.5), (97, 1), 'FE 50\'s hoistway, its south part')
-OS((99, 9), (90, 0), (121, 2.5), (108, 2.5), 'Stair 3\'s opening'); OS((106, 6), (100, 8), (141, 3.5), (138, 5.5), 'the opening between 504 and 505'); OS((102, 1), (100, 8), (129, 2), (127, 7.5), 'the opening by 605')
+OS((99, 11), (90, 0), (121, 2.5), (108, 2.5), 'Stair 3\'s opening (its west edge as on the First Floor and as the stair\'s wall on A-A-22)'); OS((106, 6), (100, 8), (141, 3.5), (138, 5.5), 'the opening between 504 and 505'); OS((102, 1), (100, 8), (129, 2), (127, 7.5), 'the opening by 605')
 OS((106, 6), (100, 8), (70, 8), (65, 10.5), 'the opening between 1004 and 1005'); OS((100, 5), (99, 9), (101, 5), (99, 6), 'the opening by 804 (8-AB3-54)'); OS((92, 2), (90, 0), (101, 3.5), (96, 11.5), 'the shaft by 805 (8-AB3-53)')
 OS((161, 7.5), (153, 9.5), (118, 3), (115, 8), 'the A.C. shaft'); OS((53, 4.5), (45, 6.5), (118, 3), (115, 8), 'the A.C. shaft'); OS((128, 9), (125, 6), (126, 8.5), (125, .5), 'the opening by 603')
 OS((54, 7), (52, 9), (126, 8.5), (125, 10.5), 'the opening by 607 (its E strings scaled, ASSUMED)'); OS((149, 3.5), (146, 1.5), (88, 4.5), (80, 5.5), 'the shaft by 902'); OS((70, 9.5), (63, 8.5), (82, 11.5), (80, 5.5), 'the opening by 907')
@@ -305,6 +306,8 @@ for w, rr in RUN.items():
         along(w, u0, u1, V11, FI, el(-8), el(-4), 'band', b1 + '"(-4)" from 11" inside the column line, 4" thick to the flange'); along(w, u0, u1, FI, WI, 331.5, el(-4), 'band', b1 + '"(-4)", on its top flange')
         along(w, u0, u1, WI, WO, 331.5, el(-4), 'band', b1 + '"(-4)", on its top flange'); along(w, u0, u1, WO, V8, el(-12), el(-4), 'band', b1 + '"(-4)" to 8" outside the line, round the flange')
         t = f'the lip out to {"3" if w == "E" else "2"}\'-{"3 1/2" if w == "E" else "9 1/2"}", pitched from "(-4 3/4)" to "(-5 1/2)"'
+        if u0 == -20.0:                                    # beside 124 / 336 the ledge's level end (f2_ledge.py), then 1'-6" with the soffit "(-1'-0 1/2")" (8-AB3-47.2 detail plan C)
+            q0, q1 = round(f2_ledge.END, 4), round(f2_ledge.END + 18 * IN, 4); lip(w, q0, q1, V8, c, el(-12.5), pl, '8-AB3-47.2 detail plan C: ' + t); u0 = q1
         lip(w, u0, u1, V8, V15, el(-12), pl, b1 + t); lip(w, u0, u1, V15, c, el(-10.5), pl, b1 + t)
         along(w, u0, u1, WO, V45, 327.1667, el(-12), 'bandweb', b1 + '4 1/2" on the web\'s outside down to its bottom flange', 'concrete')
 pl = tilt('E', WO, el(-4.5), CE, el(-5.5))
@@ -428,7 +431,7 @@ for cid, s in (('505', 1), ('1004', -1)):                  # (505: on its east s
 print('in the plan:', len(OPEN), 'openings')
 
 op = [dict(what=o[-1], x0=o[0], x1=o[1], z0=o[2], z1=o[3]) for o in OPEN]
-out = dict(level='F2', source='SCA-14 rev 2 / SCA-15 rev 3 (Concrete plans floor 2, El 332\'); 8-AB3-2, 3, 17, 18, 47', raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=slopes, prisms=[], guards=[], ladders=[],
+out = dict(level='F2', source='SCA-14 rev 2 / SCA-15 rev 3 (Concrete plans floor 2, El 332\'); 8-AB3-2, 3, 17, 18, 47', raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=slopes, rakes=f2_ledge.rakes() + f2_ledge.seats()[0], studs=f2_ledge.seats()[1], prisms=[], guards=[], ladders=[],
            walls=[], stairs=[], steps=[], ramps=[], bays=[], openings=op, zones=[])
 json.dump(out, open(os.environ.get('OUT') or os.path.join(ROOT, 'data', 'tower_a', 'f2_concrete.json'), 'w', newline='\n'), indent=0)
 print(len(slabs), 'slab pieces', dict(Counter(round(s['top'], 3) for s in slabs)), ';', len(casings), 'casing pieces;', dict(Counter(b['tag'] for b in boxes)), 'boxes;', dict(Counter(p['tag'] for p in polys)), 'polygons;', len(slopes), 'sloped')

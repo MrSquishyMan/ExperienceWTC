@@ -17,10 +17,11 @@ Built by `tools/plans/f2_concrete.py` → `data/tower_a/f2_concrete.json` → `s
 - Express shafts: "169'-11"" – "107'-5"" and "99'-9"" – "37'-3"", by "141'-3 1/2"" – "127'-7 1/2"" and "79'-6 1/2"" – "65'-10 1/2"".
 - **Between the express shafts and the 500 / 1000 lines there is no slab** (17.1 – 17.3): only the 6 1/2" concrete behind the channels, El 328'-10" to 331'-7 1/2" (2" over the channel).
 - Hoistways, "126'-8 1/2"" – "96'-7 1/2"": 169'-11" – 162'-8"; 151'-5" – 136'-5" (8" divider, its east edge 143'-7"); 124'-7" – 117'-5"; 89'-2" – 82'-0"; 70'-9" – 55'-9" (divider at 62'-11"); 44'-6" – 37'-3".
-- FE 50: 116'-8" – 107'-5", "116'-2"" – "97'-1"".  705 / 706: 99'-9" – 90'-0", "121'-2 1/2"" – "108'-2 1/2"".  805: 92'-2" – 90'-0", "101'-3 1/2"" – "96'-11 1/2"", curbs 4" x 4" on three sides (8-AB3-53).
+- FE 50: 116'-8" – 107'-5", "116'-2"" – "97'-1"".  705 / 706 (Stair 3): 99'-11" – 90'-0" (the west edge has no string here: as Floor 1's and the stair's wall; v2.10.3 had 99'-9"), "121'-2 1/2"" – "108'-2 1/2"".  805: 92'-2" – 90'-0", "101'-3 1/2"" – "96'-11 1/2"", curbs 4" x 4" on three sides (8-AB3-53).
 - 504 / 505: 106'-6" – 100'-8", "141'-3 1/2"" – "138'-5 1/2""; by 605: 102'-1" – 100'-8", "129'-2"" – "127'-7 1/2""; 1004 / 1005: 106'-6" – 100'-8", "70'-8"" – "65'-10 1/2"".
 - Air shafts 161'-7 1/2" – 153'-9 1/2" and 53'-4 1/2" – 45'-6 1/2", "118'-3"" – "115'-8""; the small ones by 607, 804, 902, 1863, 1931 as in the script.  Four sleeves east of 1890, 1'-9" long, 5 1/2" apart from "98'-6 1/2"".
 - **The west and east end walls, L-L (47.5):** from the shaft out an 11" strip on the beam, a 1'-4" slot, 4 1/2" at (±0), 1'-3 1/2" at (−2 1/2), an 8" slot; the slots' lengths from the plan.
+- **The ledges under the plaza's stairs** (47.2 - 47.4), their level ends beside 124 and 336 at (-6 1/2), 1'-6" deep: `f2_ledge.py`, read in `stairs.md` (v2.10.4).
 - **Q-Q (47.7):** at 504 – 505 and 1004 – 1005 an upstand 10" wide, 11" over El 332, round the raised beam.
 
 ## Casings (3" under the steel in the core, 8-AB3-2.1 note 1)

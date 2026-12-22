@@ -56,6 +56,17 @@ s3['platforms'] += [dict(id='294N', kind='full', el=round(e1, 5), a=A, into=-1, 
 newel(s3, EDGE, -1, mid, 294, HI_DN)
 for u, d, e in [(NL - IN, 1, e1), (SA + 2 * IN, -1, e2), (NL - IN, 1, e3)]: newel(s3, u, d, mid, round(e, 5))
 
+# v2.10.4: El 310 -> 332, 35 risers, 12 + 12 + 11 (A-A-20 "UP 35 R", A-A-20a, A-A-22): the first flight starts at the First Floor's edge and goes up north on the west side
+r = 22 / 35; e4, e5 = 310 + 12 * r, 310 + 24 * r; F1E, SB, SBE, F2E = S("113'-1 1/2"), S("113'-2 1/2"), S("108'-5 1/2"), S("121'-2 1/2")
+close(F1E - 11 * G, A, 'eleven treads up to the first platform over El 310'); close(NL + 11 * G, SB, 'eleven treads up to the south platform over El 310')
+s3['flights'].append(flight('310a', 'the First Floor up to the platform on the north side', -1, F1E, 12, 310, e4, Ww, Wg, 'edge', 'plat', rail=False, headPlat='310N', edge=F1E))
+s3['flights'].append(flight('310b', 'the north platform up to the platform on the south side', 1, NL, 12, e4, e5, Ew, Eg, 'plat', 'plat', footPlat='310N', headPlat='310S'))
+D4 = SB + IN; close(D4 - 10 * G - IN, F2E, 'ten treads up to the second floor (its top nosing 2" before the slab)', 0.09)
+s3['flights'].append(flight('310c', 'the south platform up to the Second Floor', -1, D4, 11, e5, 332, Ww, Wg, 'plat', 'edge', footPlat='310S', edge=F2E))
+s3['platforms'] += [dict(id='310N', kind='full', el=round(e4, 5), a=A, into=-1, end=NW_, t0=Ww, t1=Ew, rear='wall', what=f'the north platform, El {e4:.2f}'),
+    dict(id='310S', kind='full', el=round(e5, 5), a=SB, into=1, end=SBE, t0=Ww, t1=Ew, rear='wall', what=f'the south platform, El {e5:.2f}')]
+for u, d, e in [(NL - IN, 1, e4), (SB + 2 * IN, -1, e5), (F2E, 1, 332)]: newel(s3, u, d, mid, round(e, 5), HI_DN if e == 332 else HI)
+
 # ---------------------------------------------------------------- Stair No. 3, the lower well: El 264 -> 242 (35 risers: 14 + 10 + 11)
 s3b = dict(id='3L', name='Stair No. 3, El 264 to 242', sheet='A-A-11', axis='z', flights=[], platforms=[], newels=[], guards=[])
 Ww, Wg, Eg, Ew = E("88'-1"), E("83'-3 1/2"), E("82'-11 1/2"), E("78'-2"); close(Eg - Wg, 4 * IN, 'the lower well'); mid = (Wg + Eg) / 2
@@ -89,6 +100,11 @@ for b, t, up, dn in [(242, 253, 8, 9), (253, 264, 9, 8), (264, 274, 8, 8), (274,
     if b == 242: newel(j4, u1 + G, 1, mid, b, 54 * IN, True)
     else: newel(j4, edge[b], 1, mid, b)
 newel(j4, edge[294], 1, mid, 294)
+# v2.10.4: El 294 up to the passage at El 300'-9", 10 risers (A-A-18's plan at El 294 and Section A-A); the passage runs east to E 1'-4 1/2", past the corner column 201
+QL, QE, r = E("16'-4 1/2"), E("1'-4 1/2"), 6.75 / 10; A3 = QL - IN; close(A3 - 9 * G, edge[294], 'J-4 294: the run up to the passage')
+j4['flights'].append(flight('294a', 'El 294 up to the passage at El 300\'-9"', 1, A3 - 9 * G, 10, 294, 300.75, Nw, Ng, 'edge', 'plat', headPlat='294E', edge=edge[294]))
+j4['platforms'].append(dict(id='294E', kind='full', el=300.75, a=A3, into=1, end=QE, t0=Nw, t1=Ng, rear='wall', side=True, fill=round(4 * IN, 5), railTo=round(E("13'-7"), 5), what='the passage at El 300\'-9", 15\'-0" long'))
+newel(j4, A3 + 2 * IN, -1, mid, 300.75)
 
 def rnd(o):
     return round(o, 5) if isinstance(o, float) else [rnd(q) for q in o] if isinstance(o, list) else {k: rnd(v) for k, v in o.items()} if isinstance(o, dict) else o

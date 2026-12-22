@@ -24,7 +24,7 @@ const UP = 1.5 * IN, TT = 1.5 * IN, PL = 0.125 * IN, NOS = 0.875 * IN, FILL = 2.
 const RO = 0.83 * IN, RT = 0.14 * IN, CH = { w: 1 * IN, h: 0.5 * IN, t: 0.125 * IN }, BAL = 0.5 * IN, RAILC = 0.85 * IN;   // 1 1/4" std pipe; the channel; the baluster; the rail's middle off the well's edge
 
 interface Flight { id: string; dir: 1 | -1; u1: number; n: number; bot: number; r: number; g: number; wallT: number; gapT: number; foot: 'edge' | 'floor' | 'plat' | 'strip'; head: 'edge' | 'plat' | 'strip'; edge?: number; slab?: number; footPlat?: string; headPlat?: string; rail: boolean; what: string }
-interface Platform { id: string; kind: 'full' | 'strip'; el: number; a: number; into: 1 | -1; end: number; t0: number; t1: number; rear: 'wall' | 'guard' | 'slab'; arrT?: number; what: string }
+interface Platform { id: string; kind: 'full' | 'strip'; el: number; a: number; into: 1 | -1; end: number; t0: number; t1: number; rear: 'wall' | 'guard' | 'slab'; arrT?: number; side?: boolean; fill?: number; railTo?: number; what: string }
 interface Newel { u: number; dir: 1 | -1; t: number; lo: number; hi: number; stands: boolean }
 interface EdgeGuard { u: number; dir: 1 | -1; t0: number; t1: number; el: number; h: number; what: string }
 interface Stair { id: string; name: string; sheet: string; axis: 'x' | 'z'; flights: Flight[]; platforms: Platform[]; newels: Newel[]; guards: EdgeGuard[] }
@@ -216,34 +216,38 @@ function one(w: World, S: Stair) {
 
   // ---- the platforms
   for (const p of S.platforms) {
+    const F = p.fill ?? FILL;
     const i = p.into, C = p.a + i * 2 * IN, P = p.el, wh = p.what, sr = (q: string) => src(wh, q);
-    const sC = sr('2 1/2" concrete fill'), sPan = sr('ribbed steel pan (1/8", ribs 1/4" x 3" at 1\'-0" ASSUMED)'), s6 = sr('6" channel 8.2 lb'), s10 = sr('platform stringer, 10" channel 8.4 lb (size scaled)');
+    const sC = sr(p.fill ? `${Math.round(p.fill * 12)}" conc. slab` : '2 1/2" concrete fill'), sPan = sr('ribbed steel pan (1/8", ribs 1/4" x 3" at 1\'-0" ASSUMED)'), s6 = sr('6" channel 8.2 lb'), s10 = sr('platform stringer, 10" channel 8.4 lb (size scaled)');
     const full = p.kind === 'full', back = p.rear === 'slab' ? p.end : p.end - i * C10.bf;
     const fs = S.flights.filter(f => f.footPlat === p.id || f.headPlat === p.id);
     // the stringers' webs along the sides
     const lo = Math.min(p.t0, p.t1), hi = Math.max(p.t0, p.t1);
     const i0 = full || fs[0].wallT === lo ? lo + C10.bf : lo + C10.tw, i1 = full || fs[0].wallT === hi ? hi - C10.bf : hi - C10.tw;
-    box(C, back, P - FILL, P, i0, i1, CO, sC, 'platform');
-    box(C, back, P - FILL - PL, P - FILL, i0, i1, ST, sPan, 'pan');
+    // (v2.10.4, a 4" slab: held by its front channel, the channel's top under the nosing; A-A-18 section A-A)
+    const q0 = p.fill ? C + i * C6.bf : C;
+    if (p.fill) { box(C, q0, P - TT, P, i0, i1, CO, sC, 'platform'); box(C, q0, P - TT - PL, P - TT, i0, i1, ST, sPan, 'pan'); }
+    box(q0, back, P - F, P, i0, i1, CO, sC, 'platform');
+    box(q0, back, P - F - PL, P - F, i0, i1, ST, sPan, 'pan');
     for (const f of fs) {
       const s = Math.sign(f.gapT - f.wallT), a = f.wallT + s * C10.bf, b = f.gapT - s * C10.tw, pc = (u0: number, u1: number, e0: number, e1: number, m: string, sm: string, tg: string) => box(p.a + i * u0, p.a + i * u1, e0, e1, a, b, m, sm, tg);
       if (f.headPlat === p.id) {
         // the arriving flight's side: the nosing 1" before the riser
         pc(0, PL, P - TT - PL, P, ST, sPan, 'pan'); pc(PL, IN, P - TT, P, CO, sC, 'platform'); pc(PL, IN, P - TT - PL, P - TT, ST, sPan, 'pan');
-        pc(IN, 2 * IN, P - FILL, P, CO, sC, 'platform'); pc(IN, 2 * IN, P - FILL - PL, P - FILL, ST, sPan, 'pan');
-      } else { pc(0, PL, P - FILL - PL, P, ST, sPan, 'pan'); pc(PL, 2 * IN, P - FILL, P, CO, sC, 'platform'); pc(PL, 2 * IN, P - FILL - PL, P - FILL, ST, sPan, 'pan'); }
+        pc(IN, 2 * IN, P - F, P, CO, sC, 'platform'); pc(IN, 2 * IN, P - F - PL, P - F, ST, sPan, 'pan');
+      } else { pc(0, PL, P - F - PL, P, ST, sPan, 'pan'); pc(PL, 2 * IN, P - F, P, CO, sC, 'platform'); pc(PL, 2 * IN, P - F - PL, P - F, ST, sPan, 'pan'); }
     }
     // the front channel, toes into the platform; the ribs; the rear stringer
-    const y6 = P - FILL - PL;
+    const y6 = P - (p.fill ? TT : F) - PL;
     box(C, C + i * C6.tw, y6 - C6.d, y6, i0, i1, ST, s6, 'channel');
     for (const [e0, e1] of [[y6 - C6.tf, y6], [y6 - C6.d, y6 - C6.d + C6.tf]]) box(C + i * C6.tw, C + i * C6.bf, e0, e1, i0, i1, ST, s6, 'channel');
-    const nr = Math.max(2, Math.round((i1 - i0) / 1)); for (let k = 1; k < nr; k++) { const t = i0 + (i1 - i0) * k / nr; box(C + i * C6.bf, back, y6 - 3 * IN, y6, t - IN / 8, t + IN / 8, ST, sPan, 'rib'); }
+    const nr = p.fill ? 0 : Math.max(2, Math.round((i1 - i0) / 1)); for (let k = 1; k < nr; k++) { const t = i0 + (i1 - i0) * k / nr; box(C + i * C6.bf, back, y6 - 3 * IN, y6, t - IN / 8, t + IN / 8, ST, sPan, 'rib'); }
     const LT = 0.25 * IN, sL = sr('clip angle L3 x 3 x 1/4 x 0\'-4", the channel to the stringer (ASSUMED)'), sb = sr('bolt 5/8"');
     // the corner angles: `u` the channel's face, `k` the way into the platform, the side stringer's web at t0
     const corner = (u: number, k: number, grip: number) => {
       for (const [t, q] of [[i0, 1], [i1, -1]] as [number, number][]) {
         // (under a flight going up from here the side stringer's lower edge rises: a short angle, one bolt a leg)
-        const dep = k === i && fs.some(f => f.footPlat === p.id && Math.abs(t - f.wallT) < 2 * IN), e0 = y6 - (dep ? 2.3 : 5) * IN, e1 = y6 - (dep ? 0.4 : 1) * IN;
+        const dep = k === i && fs.some(f => f.footPlat === p.id && Math.abs(t - f.wallT) < 2 * IN) || !!p.fill, yt = p.fill ? P - F - PL : y6, e0 = yt - (dep ? 2.3 : 5) * IN, e1 = yt - (dep ? 0.4 : 1) * IN;
         box(u, u + k * 3 * IN, e0, e1, t, t + q * LT, ST, sL, 'clip'); box(u, u + k * LT, e0, e1, t + q * LT, t + q * 3 * IN, ST, sL, 'clip');
         for (const e of dep ? [(e0 + e1) / 2] : [e0 + IN, e1 - IN]) {
           bolt(W(u + k * LT, e, t + q * 1.9 * IN), V([-k, 0]), T, LT + grip, 0.625, sb);
@@ -257,6 +261,9 @@ function one(w: World, S: Stair) {
       for (const [e0, e1] of [[P + UP - C10.tf, P + UP], [P + UP - C10.d, P + UP - C10.d + C10.tf]]) box(back + i * C10.tw, p.end, e0, e1, i0, i1, ST, `${s10}, flange`, 'stringer');
       corner(back, -i, C10.tw);
     }
+    // (v2.10.4: a passage with one flight only: its other side's stringer)
+    if (p.side) stringer([{ p: [p.a, P + UP], d: [i, 0] }], p.t1 - Math.sign(p.t1 - p.t0) * C10.bf, Math.sign(p.t1 - p.t0), [[{ n: [-i, 0], p: [p.a + i * 2 * IN, 0] }], [{ n: [i, 0], p: [p.end, 0] }]], [[{ n: [-i, 0], p: [p.a + i * 2 * IN, 0] }], [{ n: [i, 0], p: [p.end, 0] }]], s10);
+    if (p.side && p.railTo !== undefined) balustrade([{ p: [p.a, P + UP], d: [i, 0] }], [{ p: [p.a, P + 36 * IN], d: [i, 0] }], p.a + i * 2 * IN, p.railTo, p.t1 + Math.sign(p.t1 - p.t0) * RAILC, `${wh}: "3'-0" high guard rail"`);
     if (p.rear === 'guard') level(p.end - i * RAILC, i0, i1, P + UP, P + 36 * IN, `${wh}: "3'-0" high guard rail on platform stringer"`);
   }
   /** a level balustrade across the stair, at u, from t0 to t1, its channel on `base` (El), the rail's top at `top` (El) */

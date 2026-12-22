@@ -473,13 +473,19 @@ for cid, s in (('505', 1), ('1004', -1)):                  # (505: on its east s
 # ================================================================ the wall columns' casings (SCA-12 note 6, 8-AB1-6 B)
 SEAT = {106: 314 + 5.5 * IN, 109: 314 + 5.5 * IN, 112: 319 + 11.5 * IN, 115: 319 + 11.5 * IN, 118: 325 + 5.5 * IN, 121: 325 + 5.5 * IN}
 SEAT.update({460 - k: v for k, v in SEAT.items()})         # 354 / 351, 348 / 345, 342 / 339
+import f2_ledge; RAKES = []                                # v2.10.4: their casings end under the ledge they carry (f2_ledge.py)
 nc = 0
 for cid, b1 in sorted(UP.items(), key=lambda q: int(q[0])):
     n = int(cid)
     if not 106 <= n <= 354: continue
     b2 = UP2.get(cid, b1); assert max(abs(p - q) for p, q in zip(b1, b2)) < .02, cid
     h = SEAT.get(n, 327.0); x0, x1, z0, z1 = b1; nc += 1
-    pb(x0 - COVER, x1 + COVER, z0 - COVER, z1 + COVER, TOP, h, 'colcase', f'SCA-12 note 6, 8-AB1-6 detail B: column {cid} cased in concrete, 2" round the steel, to El {int(h)}\'-{round((h - int(h)) * 12, 1):g}"' + (' (8-AB3-47.3 G-G: under the stair along the wall)' if n in SEAT else ''), 'concrete', [(x0, x1, z0, z1)])
+    if n in SEAT:
+        q = len(boxes); wh = f'SCA-12 note 6, 8-AB1-6 detail B, 8-AB3-47.3 G-G: column {cid} cased in concrete, 2" round the steel'; pb(x0 - COVER, x1 + COVER, z0 - COVER, z1 + COVER, TOP, h, 'colcase', wh, 'concrete', [(x0, x1, z0, z1)])
+        P = [(b['x0'], b['x1'], b['z0'], b['z1']) for b in boxes[q:]]; del boxes[q:]; bx, rk = f2_ledge.casing(round(((x0 + x1) / 2 + 90) / 10), P, TOP, COVER, wh); RAKES += rk
+        for b in bx: pb(*b[:6], 'colcase', b[6])
+        continue
+    pb(x0 - COVER, x1 + COVER, z0 - COVER, z1 + COVER, TOP, h, 'colcase', f'SCA-12 note 6, 8-AB1-6 detail B: column {cid} cased in concrete, 2" round the steel, to El {int(h)}\'-{round((h - int(h)) * 12, 1):g}"', 'concrete', [(x0, x1, z0, z1)])
 print('wall columns cased:', nc)
 
 # ================================================================ the steam shaft's rail and ladder (A-A-20 rev 14, v2.9.4)
@@ -494,7 +500,7 @@ GUARDS = [dict(pts=[[s_(106, 9.25), s_(138, .25)], [s_(100, 4.75), s_(138, .25)]
 LADDERS = [dict(name="up the steam shaft", axis='x', out=1, face=s_(107, 1), at=s_(136, 10.5), bot=FL2, top=324.5, off=7.25 * IN, cc=15 * IN, hold=324.25, reach=321.0, bracket=[], src=A20 + ': "iron ladder" on the steam shaft\'s west wall')]
 
 op = [dict(what=o[-1], x0=o[0], x1=o[1], z0=o[2], z1=o[3]) for o in OPEN + ARC]
-out = dict(level='F1', source='SCA-11 rev 3 / SCA-12 rev 4 (Concrete plans floor 1, El 310\'); 8-AB1-5 / 6, 8-AB3-2, 8-AB4-14', raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, prisms=prisms, guards=GUARDS, ladders=LADDERS, walls=[], stairs=[], steps=[],
+out = dict(level='F1', source='SCA-11 rev 3 / SCA-12 rev 4 (Concrete plans floor 1, El 310\'); 8-AB1-5 / 6, 8-AB3-2, 8-AB4-14', raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, rakes=RAKES, prisms=prisms, guards=GUARDS, ladders=LADDERS, walls=[], stairs=[], steps=[],
            ramps=[], bays=[], openings=op, zones=[])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'f1')
 import casing_ends; casing_ends.apply('f1', out, ms)
