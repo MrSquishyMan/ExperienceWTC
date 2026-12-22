@@ -12,7 +12,7 @@
 // 20-A-73's note on SCA-2: "remove concrete for welding 5 x 5 PLs to undersides of S beams, provide a soffit clip each side of PL and
 // restore concrete": the posts' cap plates sit in the casing's soffit with a clip each side (L 2 x 2 x 1/4 x 0'-5": ASSUMED, no size).
 import { yOf } from '../core/units';
-import type { World } from '../world/world';
+import { type World, solidAABB } from '../world/world';
 import b5 from '../../data/tower_a/b5_concrete.json';
 import b4 from '../../data/tower_a/b4_concrete.json';
 import b3 from '../../data/tower_a/b3_concrete.json';
@@ -22,7 +22,7 @@ import f1 from '../../data/tower_a/f1_concrete.json';
 import f1i from '../../data/tower_a/f1i_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair, type IronStair } from './iron_stair';
-import { polyPlate } from '../gen/plate';
+import { polyPlate, clip2, type P2 } from '../gen/plate';
 import { buildGuard, type Guard } from './guard_rail';
 import { buildLadder, type Ladder } from './ladder';
 
@@ -58,8 +58,52 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
     polyPlate(w, [(r.x0 + r.x1) / 2, yOf(r.bot), r.z_low], [0, 0, dir], [0, 1, 0], [[0, 0], [L, 0], [L, r.rise]], r.x1 - r.x0,
       { mat: 'slab', src: r.src, tag: `arch:${lv}:ramp`, texel: 1 / 12 });
   }
+  // v2.10.0 (the user: "the z-fighting between the tops of the concourse framing members and the concourse floor slab"): the steel's top stands 1/2" up in the slab, so
+  // where a bare beam's top flange is about 1/2" thick its underside and the soffit lay in one plane.  The slab is cast against the flange's edges and on its top
+  // (the forms butt the flange): its lowest layer, up to the flange's top, is left out over the flange.  Floor 1 and up: the bare beams only (a cased beam's
+  // flange is out of sight in its casing).  Found and checked with zfight_scan.ts GAP=0.06; B1 - B6 are left as they were.
+  const cased = (x: number, z: number) => D.casings.some(k => x > k.x0 - 1e-3 && x < k.x1 + 1e-3 && z > k.z0 - 1e-3 && z < k.z1 + 1e-3);
+  const fl: { q: P2[]; b: number; t: number; lo: number[]; hi: number[] }[] = [];
+  if (/^f/.test(lv)) for (const s of w.solids) if (s.tag.startsWith(`str:${lv}:beam:`) && /:(tf|pl1)$/.test(s.tag)) {
+    const b = solidAABB(s), [X, , Z] = s.basis, [hx, , hz] = s.h;
+    if (s.cuts.length || Math.abs(s.basis[1][1]) < 0.999) continue;
+    const at = (p: number, r: number): P2 => [s.c[0] + X[0] * p + Z[0] * r, s.c[2] + X[2] * p + Z[2] * r];
+    if ([-0.95, -0.5, 0, 0.5, 0.95].every(k => cased(...at(k * hx, 0)))) continue;
+    fl.push({ q: [at(-hx, -hz), at(hx, -hz), at(hx, hz), at(-hx, hz)], b: b.min[1], t: b.max[1], lo: [b.min[0], b.min[2]], hi: [b.max[0], b.max[2]] });
+  }
+  let cast = 0;
+  /** a slab piece (its convex outline, El bot - top), less the flanges whose underside is within 0.1" of its soffit */
+  const slabPiece = (pts: P2[], bot: number, top: number, src: string, tag: string) => {
+    const y = yOf(bot), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const put = (P: P2[], e0: number, e1: number) => {
+      const px = P.map(p => p[0]), pz = P.map(p => p[1]), a = [Math.min(...px), Math.max(...px), Math.min(...pz), Math.max(...pz)], area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, rect = area > (a[1] - a[0]) * (a[3] - a[2]) - 1e-6;
+      if (a[1] - a[0] < 1e-3 || a[3] - a[2] < 1e-3) return;
+      if (rect) box(w, a[0], e0, a[2], a[1], e1, a[3], 'slab', src, tag);
+      else polyPlate(w, [0, (yOf(e0) + yOf(e1)) / 2, 0], [1, 0, 0], [0, 0, 1], P, e1 - e0, { mat: 'slab', src, tag, texel: 1 / 12 });
+    };
+    const hit = fl.filter(f => Math.abs(f.b - y) < 0.1 * IN && f.t > y + 1e-3 && f.t < yOf(top) - 1e-3 && f.lo[0] < x1 - 1e-4 && f.hi[0] > x0 + 1e-4 && f.lo[1] < z1 - 1e-4 && f.hi[1] > z0 + 1e-4);
+    if (!hit.length) return put(pts, bot, top);
+    const yt = Math.min(...hit.map(f => f.t)), split = bot + (yt - y);
+    let P: P2[][] = [pts]; cast++;
+    for (const f of hit) {
+      if (f.t > yt + 1e-3) continue;
+      const next: P2[][] = [];
+      for (let A of P) {
+        const parts: P2[][] = [];
+        for (let i = 0; i < 4 && A.length >= 3; i++) {
+          const a = f.q[i], b = f.q[(i + 1) % 4], c = f.q[(i + 2) % 4]; let n: P2 = [b[1] - a[1], a[0] - b[0]]; const l = Math.hypot(...n); n = [n[0] / l, n[1] / l];
+          if (n[0] * (c[0] - a[0]) + n[1] * (c[1] - a[1]) > 0) n = [-n[0], -n[1]];         // outward
+          const d = n[0] * a[0] + n[1] * a[1], out = clip2(A, [-n[0], -n[1]], -d); A = clip2(A, n, d);
+          if (out.length >= 3 && Math.max(...out.map(p => n[0] * p[0] + n[1] * p[1])) > d + 1e-4) parts.push(out);
+        }
+        next.push(...parts);
+      }
+      P = next;
+    }
+    put(pts, split, top); for (const q of P) put(q, bot, split);
+  };
   for (const s of D.slabs)
-    box(w, s.x0, s.top - s.t, s.z0, s.x1, s.top, s.z1, 'slab', (s as Slab2 & { low?: boolean }).low
+    slabPiece([[s.x0, s.z0], [s.x1, s.z0], [s.x1, s.z1], [s.x0, s.z1]], s.top - s.t, s.top, (s as Slab2 & { low?: boolean }).low
       ? `SCA-3: 13" slab, its top 2" under the floor's ("(-2)", "13" sl., #5 @ 11" T&B"), El ${s.top.toFixed(3)}`
       : (s as Slab2 & { src?: string }).src ? `${(s as Slab2 & { src?: string }).src} (El ${(s.top - s.t).toFixed(3)} - ${s.top.toFixed(3)})`
       : level === 'F1' ? `${D.source}: slab 5", top El 309'-6" ("(-6")", note 1)${s.top < 309.5 - 1e-4 ? ', lower here under a part that stands up through it' : ''}`
@@ -75,7 +119,8 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
   // v2.3.2, B4: the slab inside the corner channels (polygons on the chamfer), the band's underside over the perimeter wall (8-AB4-10.1
   // A-A), H-H's down-stands under the (+4) members, the plenums' curbs (G-G) and the corridor's north end at El 264'-6" (each its source)
   for (const p of D.polys ?? [])
-    polyPlate(w, [0, (yOf(p.bot) + yOf(p.top)) / 2, 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: 'slab', src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });
+    if (p.tag === 'slab') slabPiece(p.pts, p.bot, p.top, p.src, `arch:${lv}:slab`);
+    else polyPlate(w, [0, (yOf(p.bot) + yOf(p.top)) / 2, 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: 'slab', src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });
   // v2.6.5, B2: the elevator pits' stairs (8-AB4-12.2 D-D), outlines in the x - elevation plane
   for (const p of D.prisms ?? [])
     polyPlate(w, [0, yOf(0), (p.z0 + p.z1) / 2], [1, 0, 0], [0, 1, 0], p.pts, p.z1 - p.z0, { mat: p.mat, src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });
@@ -149,5 +194,5 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
     }
   }
   const lv2 = new Map<string, number>(); for (const b of D.bays) if (!b.opening) lv2.set(ft(b.top), (lv2.get(ft(b.top)) ?? 0) + 1);
-  return { notes: [`${level} concrete: ${(D.walls ?? []).length} step-wall pieces, ${(D.stairs ?? []).length} iron stairs, ${(D.steps ?? []).length} steps, ${D.slabs.length} slab pieces, ${(D.polys ?? []).length} corner pieces, ${(D.boxes ?? []).length} band / down-stand / curb / topping pieces (bays by top: ${[...lv2].map(([k, n]) => `${k} ${n}`).join(', ')}), ${D.bays.filter(b => b.opening).length} openings, ${D.casings.length} casing pieces, ${clips} soffit clips`] };
+  return { notes: [`${level} concrete: ${(D.walls ?? []).length} step-wall pieces, ${(D.stairs ?? []).length} iron stairs, ${(D.steps ?? []).length} steps, ${D.slabs.length} slab pieces, ${(D.polys ?? []).length} corner pieces, ${(D.boxes ?? []).length} band / down-stand / curb / topping pieces (bays by top: ${[...lv2].map(([k, n]) => `${k} ${n}`).join(', ')}), ${D.bays.filter(b => b.opening).length} openings, ${D.casings.length} casing pieces, ${clips} soffit clips, ${cast} slab pieces cast round the flanges in their soffit`] };
 }

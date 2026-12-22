@@ -11,10 +11,13 @@ type V3 = [number, number, number];
 // VIS=18 (v2.8.6): only the pairs that can be seen: from a point of the shared face some line of sight within 75 degrees of its normal is free for that many inches
 // (a face pressed on a third piece, or in a column's hollow, never shows).
 const VIS = Number(process.env.VIS ?? 0);
+// GAP=0.06 (v2.10.0): also the pairs that are not in one plane but only this many inches apart: at a distance the depth buffer cannot tell them apart either (Floor 1's
+// 21WF55s: the flange's underside 0.022" under the slab's soffit).  VIS then looks from the outer of the two faces.
+const GAP = Number(process.env.GAP ?? 0) / 12;
 const w = buildSite().world;
 const YR = (JSON.parse(process.env.EL ?? '[-9999,9999]') as number[]).map(e => e - 302);   // (EL='[288,296]': the elevations VIS looks at)
 const RA = new RegExp(process.env.A ?? '^arch:b3:'), RB = new RegExp(process.env.B ?? '^(str:b3:|col:)');
-const faces = new Map<string, { tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean }[]>();
+const faces = new Map<string, { tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean; d: number }[]>();
 for (const so of w.solids) {
   const a = RA.test(so.tag), b = RB.test(so.tag);
   if (!(a || b) || so.dynamic || !so.faces) continue;
@@ -23,7 +26,7 @@ for (const so of w.solids) {
     const key = `${f.n.map(x => Math.round(x * 2000)).join(',')}|${Math.round(d * 200)}`;
     if (!faces.has(key)) faces.set(key, []);
     const xs = f.poly.map(p => p[0]), ys = f.poly.map(p => p[1]), zs = f.poly.map(p => p[2]);
-    faces.get(key)!.push({ tag: so.tag, n: f.n as V3, poly: f.poly as V3[], bb: [Math.min(...xs), Math.min(...ys), Math.min(...zs), Math.max(...xs), Math.max(...ys), Math.max(...zs)], a });
+    faces.get(key)!.push({ tag: so.tag, n: f.n as V3, poly: f.poly as V3[], bb: [Math.min(...xs), Math.min(...ys), Math.min(...zs), Math.max(...xs), Math.max(...ys), Math.max(...zs)], a, d });
   }
 }
 let n = 0;
@@ -46,10 +49,17 @@ const open = (poly: V3[], nn: V3) => {
     return false;
   });
 };
-for (const list of faces.values()) {
-  const A = list.filter(f => f.a), Bs = list.filter(f => !f.a);
+type F = { tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean; d: number };
+const groups: { A: F[]; Bs: F[] }[] = [];
+if (!GAP) for (const list of faces.values()) groups.push({ A: list.filter(f => f.a), Bs: list.filter(f => !f.a) });
+else {
+  const by = new Map<string, F[]>(); for (const [k, l] of faces) { const n = k.split('|')[0]; by.set(n, (by.get(n) ?? []).concat(l)); }
+  for (const l of by.values()) { const Bs = l.filter(f => !f.a).sort((p, q) => p.d - q.d); for (const p of l) if (p.a) { let i = 0, j = Bs.length; while (i < j) { const m = (i + j) >> 1; if (Bs[m].d < p.d - GAP) i = m + 1; else j = m; } const B: F[] = []; for (; i < Bs.length && Bs[i].d <= p.d + GAP; i++) B.push(Bs[i]); if (B.length) groups.push({ A: [p], Bs: B }); } }
+}
+const tol = Math.max(1e-3, GAP + 1e-4);
+for (const { A, Bs } of groups) {
   for (const p of A) for (const q of Bs) {
-    if (q.bb[0] > p.bb[3] + 1e-3 || p.bb[0] > q.bb[3] + 1e-3 || q.bb[1] > p.bb[4] + 1e-3 || p.bb[1] > q.bb[4] + 1e-3 || q.bb[2] > p.bb[5] + 1e-3 || p.bb[2] > q.bb[5] + 1e-3) continue;
+    if (q.bb[0] > p.bb[3] + tol || p.bb[0] > q.bb[3] + tol || q.bb[1] > p.bb[4] + tol || p.bb[1] > q.bb[4] + tol || q.bb[2] > p.bb[5] + tol || p.bb[2] > q.bb[5] + tol) continue;
     let poly = p.poly;
     for (let e = 0; e < q.poly.length && poly.length >= 3; e++) {
       const P = q.poly[e], Q = q.poly[(e + 1) % q.poly.length], ed: V3 = [Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]];
@@ -57,10 +67,10 @@ for (const list of faces.values()) {
       const l = Math.hypot(...o);
       poly = clipPoly(poly, [o[0] / l, o[1] / l, o[2] / l, (o[0] * P[0] + o[1] * P[1] + o[2] * P[2]) / l - 5e-4]);
     }
-    if (poly.length >= 3 && polyArea(poly) > 1e-5 && (!VIS || open(poly, q.n))) {
+    if (poly.length >= 3 && polyArea(poly) > 1e-5 && (!VIS || open(poly.map(v => v.map((c, k) => c + q.n[k] * Math.max(0, q.d - p.d)) as V3), q.n))) {
       n++;
       const c = poly.reduce((s, v) => [s[0] + v[0] / poly.length, s[1] + v[1] / poly.length, s[2] + v[2] / poly.length], [0, 0, 0]);
-      console.log(`zfight ${p.tag} | ${q.tag} n ${q.n.map(v => v.toFixed(2)).join(',')} at ${c[0].toFixed(2)},${(c[1] + 302).toFixed(3)},${c[2].toFixed(2)} area ${(polyArea(poly) * 144).toFixed(1)} sq in`);
+      console.log(`zfight ${p.tag} | ${q.tag} n ${q.n.map(v => v.toFixed(2)).join(',')} at ${c[0].toFixed(2)},${(c[1] + 302).toFixed(3)},${c[2].toFixed(2)} area ${(polyArea(poly) * 144).toFixed(1)} sq in${GAP ? ` gap ${((q.d - p.d) * 12).toFixed(3)}"` : ''}`);
     }
   }
 }
