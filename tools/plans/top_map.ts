@@ -3,15 +3,16 @@
 // LOW=1: looking straight up instead, the lowest undersides; TAG=regex: only that concrete; COL=1: the .stl raster the columns only.  usage: node /tmp/top_map.mjs b2 279 284.7 /tmp/top_b2   (writes .con and .stl, 2544 x 2544 from x = z = -106)
 import { writeFileSync } from 'fs';
 import { buildSite } from '../../src/scenes/site';
+import { lightWorld } from './light_world';
 import { solidAABB, toLocal } from '../../src/world/world';
-const w = buildSite({ faces: false }).world, N = 2544, X0 = -106;
+const w = process.env.ONLY ? lightWorld(process.env.ONLY, true) : buildSite({ faces: false }).world, N = 2544, X0 = -106;
 const LOW = !!process.env.LOW;
 const args = process.argv.slice(2);
 for (let q = 0; q + 3 < args.length; q += 4) {
   const [lv, e0s, e1s, out] = args.slice(q, q + 4), y0 = +e0s - 302, y1 = +e1s - 302;
   const con = new Int16Array(N * N).fill(-1), stl = new Int16Array(N * N).fill(-1);
   for (const s of w.solids) {
-    const a = s.tag.startsWith(`arch:${lv}:`) && (!process.env.TAG || new RegExp(process.env.TAG).test(s.tag)) && !/guard|stair|ladder|collar/.test(s.tag), c = !a && (process.env.COL ? /^col:/ : /^(str:(b\d|f1i?|f2):|col:|strut|brace|arch:(b\d|f1):(slab|band|pad))/).test(s.tag) && !/bolt|stud|anchor/.test(s.tag);
+    const a = s.tag.startsWith(`arch:${lv}:`) && (!process.env.TAG || new RegExp(process.env.TAG).test(s.tag)) && !/guard|stair|ladder|collar/.test(s.tag), c = !a && (process.env.COL ? /^col:/ : /^(str:(b\d|f1i?|f[2-6]):|col:|strut|brace|arch:(b\d|f1):(slab|band|pad))/).test(s.tag) && !/bolt|stud|anchor/.test(s.tag);
     if (!a && !c) continue;
     const b = solidAABB(s); if (b.max[1] < y0 || b.min[1] > y1) continue;
     const box = !s.cuts.length && [0, 1, 2].every(k => s.basis[k].some(v => Math.abs(Math.abs(v) - 1) < 1e-9)), R = a ? con : stl;

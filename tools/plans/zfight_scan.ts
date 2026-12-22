@@ -3,6 +3,7 @@
 // usage: npx esbuild tools/plans/zfight_scan.ts --bundle --platform=node --format=esm --outfile=/tmp/zfight_scan.mjs --loader:.json=json
 //        A='^arch:b3:' B='^(str:b3:|col:)' node /tmp/zfight_scan.mjs
 import { buildSite } from '../../src/scenes/site';
+import { lightWorld } from './light_world';
 import { clipPoly, polyArea } from '../../src/world/cutgeom';
 import { worldFaces } from '../../src/world/overlap';
 import { insideSolid } from '../../src/world/cull';
@@ -14,7 +15,7 @@ const VIS = Number(process.env.VIS ?? 0);
 // GAP=0.06 (v2.10.0): also the pairs that are not in one plane but only this many inches apart: at a distance the depth buffer cannot tell them apart either (Floor 1's
 // 21WF55s: the flange's underside 0.022" under the slab's soffit).  VIS then looks from the outer of the two faces.
 const GAP = Number(process.env.GAP ?? 0) / 12;
-const w = buildSite().world;
+const w = process.env.ONLY ? lightWorld(process.env.ONLY, true) : buildSite().world;   // (v2.11.3: ONLY=F2,F3: the columns and those levels alone, steel and concrete)
 const YR = (JSON.parse(process.env.EL ?? '[-9999,9999]') as number[]).map(e => e - 302);   // (EL='[288,296]': the elevations VIS looks at)
 const RA = new RegExp(process.env.A ?? '^arch:b3:'), RB = new RegExp(process.env.B ?? '^(str:b3:|col:)');
 const faces = new Map<string, { tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean; d: number }[]>();

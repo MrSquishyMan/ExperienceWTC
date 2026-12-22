@@ -202,4 +202,5 @@ if __name__ == '__main__':
     O.add(J)
     import f2_trusses; f2_trusses.add(J, FL) if FL in (4, 6) else None
     if 'noconn' not in sys.argv: import f3_6_joints; f3_6_joints.add(J, FL)
+    if os.path.exists(os.path.join(ROOT, 'data', 'tower_a', f'f{FL}_concrete.json')): import stud_check; stud_check.take_out(J, f'f{FL}'); stud_check.shorten(J, f'f{FL}')
     O.write(J)

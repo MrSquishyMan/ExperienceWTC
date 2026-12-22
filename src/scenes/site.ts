@@ -36,7 +36,7 @@ export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
 export const SITE_EXTENT = { min: [-700, -700] as [number, number], max: [1100, 1100] as [number, number] };
 export function gradeEl(x: number): number { return 307 + Math.max(0, Math.min(1, (x + 300) / 1100)) * 16; }
 
-export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; faces?: false } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
+export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; faces?: false; cullPart?: [number, number] } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
   const w = new World('Site');
   // v2.1.2: a hidden layer is not built at all (not drawn, not traced, not walked on: the light and the body follow the menu's
   // layers); `layers` tells which layers the site has, built or not
@@ -83,6 +83,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildConcrete(w, 'B1').notes);   // v2.8.3: B1's slab, casings, conduit banks, band and curbs (SCA-9 / SCA-10, 8-AB4-13, A-A-16)
   report.notes.push(...buildConcrete(w, 'F1').notes, ...buildConcrete(w, 'F1I').notes);   // v2.9.3: Floor 1's slab, casings, walls and band (SCA-11 / 12, 8-AB4-14), the intermediate level's (SCA-13)
   report.notes.push(...buildConcrete(w, 'F2').notes);   // v2.10.3: Floor 2's slab, casings, lip, curbs and the shafts' walls up to Floor 3 (SCA-14 / 15, 8-AB3-47)
+  for (const f of ['F3', 'F4', 'F5', 'F6'] as const) report.notes.push(...buildConcrete(w, f).notes);   // v2.11.3: Floors 3 - 6's slab and casings in the core, the shafts' piers and conduit casings up to El 381'-0" (SCA-16, 8-AB3-48)
   report.notes.push(...buildPumpPlatform(w).notes);   // v2.8.4: the pump platform in B1's pump room (6-AB2-30 / 31, 19-A-911)
   report.notes.push(...buildPanStairs(w).notes);   // v2.9.4: Stair No. 3 from the First Floor to B6 and stair J-4 from B1 to B6 (A-A-11 .. 20, A-AB-204 / 205)
   report.notes.push(...buildShaftGrating(w).notes);   // v2.6.6: the 16 / 17 shaft's grating floor, iron stair and rail (A-A-13)
@@ -99,8 +100,8 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   if (opts.faces === false) report.notes.push('hidden faces: not worked out');
   else if (applyBaked(w, opts.baked)) report.notes.push('hidden faces: as worked out when the file was built');
   else {
-  const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('str:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities]);
-  const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:') || s.tag.endsWith(':B4'));
+  const cull = cullHidden(w, s => s.tag.startsWith('col:') || s.tag.startsWith('str:'), [...per.cavities, ...core.cavities, ...perB.cavities, ...coreB.cavities, ...upA.cavities, ...upB.cavities], { part: opts.cullPart });
+  const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:') || s.tag.endsWith(':B4'), [], { part: opts.cullPart });
   report.notes.push(`Towers A and B columns, trusses and foundations: ${cull.hidden + cullF.hidden} of ${cull.tested + cullF.tested} faces hidden (covered or inside a closed box)`);
   }
   w.sky = makeSky();

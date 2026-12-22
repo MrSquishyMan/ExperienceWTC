@@ -6,31 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-import crypto from 'node:crypto';
 const dev = process.argv.includes('--dev');
 // (v2.7.3: the browser build is the plain-colour viewer: no texture generator, no workers; the lit renderer is at the tag v2.7.2)
 
-// v2.6.2: the site's hidden faces (src/world/cull_baked.ts): most of the load's time in the page, the same on every load; worked out here,
-// kept in dist/ under a hash of everything it comes from (src/ without the interface and the renderer, data/)
-import { execFileSync } from 'node:child_process';
-async function bakedCull() {
-  const files = [], walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(p); } };
-  for (const d of ['src/building', 'src/core', 'src/gen', 'src/scenes', 'src/world', 'data']) walk(path.join(root, d));
-  files.push(path.join(root, 'tools/bake_cull.ts'));
-  const h = crypto.createHash('sha1'); for (const f of files) { h.update(path.relative(root, f)); h.update(fs.readFileSync(f)); }
-  const dir = path.join(root, 'dist'), out = path.join(dir, `cull_${h.digest('hex').slice(0, 16)}.txt`);
-  if (!fs.existsSync(out)) {
-    fs.mkdirSync(dir, { recursive: true }); const t = Date.now(), mjs = path.join(dir, 'bake_cull.mjs');
-    for (const f of fs.readdirSync(dir)) if (/^cull_.*\.txt$/.test(f)) fs.unlinkSync(path.join(dir, f));
-    await esbuild.build({ entryPoints: [path.join(root, 'tools/bake_cull.ts')], bundle: true, platform: 'node', format: 'esm', outfile: mjs, logLevel: 'warning' });
-    execFileSync('node', ['--max-old-space-size=6144', mjs, out], { stdio: 'inherit' }); fs.unlinkSync(mjs);
-    console.log(`hidden faces worked out  ${(fs.statSync(out).size / 1024).toFixed(0)} KB  ${Date.now() - t} ms`);
-  }
-  return fs.readFileSync(out, 'utf8');
-}
+import { bakedCullFile } from './baked_cull.mjs';
 const cullPlugin = { name: 'baked-cull', setup(b) {
   b.onResolve({ filter: /^baked:cull$/ }, a => ({ path: a.path, namespace: 'baked' }));
-  b.onLoad({ filter: /.*/, namespace: 'baked' }, async () => ({ contents: `export default ${JSON.stringify(await bakedCull())};`, loader: 'js' }));
+  b.onLoad({ filter: /.*/, namespace: 'baked' }, async () => ({ contents: `export default ${JSON.stringify(fs.readFileSync(await bakedCullFile(), 'utf8'))};`, loader: 'js' }));
 } };
 
 const t0 = Date.now();

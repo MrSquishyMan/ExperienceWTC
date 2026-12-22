@@ -43,7 +43,7 @@ function aaBox(s: Solid): { min: V3; max: V3 } | null {
   return solidAABB(s);
 }
 
-export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Cavity[] = [], o: { step?: number; eps?: number } = {}): { tested: number; hidden: number } {
+export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Cavity[] = [], o: { step?: number; eps?: number; part?: [number, number] } = {}): { tested: number; hidden: number } {
   const step = o.step ?? 1 / 12, eps = o.eps ?? 2e-4;
   // everything that can cover a face: static, opaque solids; indexed on a 2-ft plan grid
   const occ = w.solids.filter(s => !s.dynamic && s.occluder && !s.glass);
@@ -95,7 +95,10 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
   const toWorld = (s: Solid, l: V3): V3 => [s.c[0] + s.basis[0][0] * l[0] + s.basis[1][0] * l[1] + s.basis[2][0] * l[2],
     s.c[1] + s.basis[0][1] * l[0] + s.basis[1][1] * l[1] + s.basis[2][1] * l[2], s.c[2] + s.basis[0][2] * l[0] + s.basis[1][2] * l[1] + s.basis[2][2] * l[2]];
   let tested = 0, hidden = 0;
-  for (const s of w.solids) {
+  // (v2.11.3: `part` [i, n]: only every n-th solid's faces, for tools/baked_cull.mjs, which works the site out in n processes: a face's answer
+  // comes from the solids round it alone, never from another face's)
+  for (let si = o.part?.[0] ?? 0, dn = o.part?.[1] ?? 1; si < w.solids.length; si += dn) {
+    const s = w.solids[si];
     if (!select(s) || s.dynamic) continue;
     const sAA = aaBox(s);
     for (let k = 0; k < 6 + s.cuts.length; k++) {

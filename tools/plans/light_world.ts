@@ -6,7 +6,7 @@ import { buildUpperWall } from '../../src/building/upper_wall';
 import { buildFraming } from '../../src/building/framing';
 import { buildConcrete } from '../../src/building/concrete';
 export function lightWorld(levels: string, concrete = false): World {
-  const w = new World('Steel'), ls = levels.split(',') as 'F2'[];
+  const w = new World('Steel'), ls = levels.split(',') as ('F2' | 'F3' | 'F4' | 'F5' | 'F6')[];
   w.skip = (tag: string) => !/^(col|str|arch)/.test(tag);
   buildCoreColumns(w); buildUpperWall(w, 'A');
   for (const l of ls) buildFraming(w, l);

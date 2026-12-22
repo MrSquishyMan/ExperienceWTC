@@ -65,7 +65,7 @@ def anchors(lv, conc):
         if not any(q[0] <= x <= q[1] and q[2] <= z <= q[3] and q[4] <= y <= q[5](x, z) and (not q[6] or inside(q[6], x, z)) for q in G[int(x // 4), int(z // 4)]): bare[s['src'].split(' ')[0], s['ax'], round(y, 2)] += 1
     return len(S), bare
 if __name__ == '__main__':
-    for lv, conc in (('f1', ['f1_concrete.json']), ('f2', ['f2_concrete.json'])):
+    for lv, conc in (('f1', ['f1_concrete.json']), ('f2', ['f2_concrete.json']), *((f'f{n}', [f'f{n}_concrete.json']) for n in (3, 4, 5, 6))):
         L, n, bare, out = look(lv, conc); by = Counter(r['src'].split(':')[0] for r, _ in bare)
         print(f'{lv}: {n} studs; {len(bare)} with no concrete round them {dict(by.most_common(12))}; heads out of the concrete: {sum(out.values())}, by inches {dict(Counter({}) + sum((Counter({k[1]: v}) for k, v in out.items()), Counter()))}')
         for r, p in bare[:0 if not '-v' in sys.argv else 60]: print('   ', r['src'][:22], [round(v, 2) for v in p])

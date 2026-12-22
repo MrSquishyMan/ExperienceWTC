@@ -22,6 +22,10 @@ import b1 from '../../data/tower_a/b1_concrete.json';
 import f1 from '../../data/tower_a/f1_concrete.json';
 import f1i from '../../data/tower_a/f1i_concrete.json';
 import f2 from '../../data/tower_a/f2_concrete.json';
+import f3 from '../../data/tower_a/f3_concrete.json';
+import f4 from '../../data/tower_a/f4_concrete.json';
+import f5 from '../../data/tower_a/f5_concrete.json';
+import f6 from '../../data/tower_a/f6_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair, type IronStair } from './iron_stair';
 import { stud, type Stud } from './framing';
@@ -47,8 +51,8 @@ const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
 
-export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2'): { notes: string[] } {
-  const D = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2 }[level] as unknown as Data, lv = level.toLowerCase();
+export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6'): { notes: string[] } {
+  const D = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6 }[level] as unknown as Data, lv = level.toLowerCase();
   const ft = (e: number) => { const r = e - 242, f = Math.floor(r + 1e-6); return `+${f}'-${Math.round((r - f) * 12)}"`; };
   // v2.2.21, B4 (SCA-4 / SCA-3): the 15" slab, top El 264'-0", its underside on the beams' tops (RULES 62), no casings; SCA-3's 13" slab
   // 2" down in the south core; A-A-10's ramp, 6" over 12'-0" across the corridor north of the core, a wedge on the slab
@@ -70,7 +74,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
   const cased = (x: number, z: number) => D.casings.some(k => x > k.x0 - 1e-3 && x < k.x1 + 1e-3 && z > k.z0 - 1e-3 && z < k.z1 + 1e-3);
   const fl: { q: P2[]; m: P2; b: number; t: number; lo: number[]; hi: number[] }[] = [];
   // (v2.10.3: a flange with mitred or cut ends too, by its footprint; on Floor 2 also the joints' plates whose underside lies in the soffit's plane)
-  if (/^f/.test(lv)) for (const s of w.solids) if (s.tag.startsWith(`str:${lv}:beam:`) && /:(tf|pl1)$/.test(s.tag) || lv === 'f2' && /^str:f2:conn:.*:(stub|ledge|topPL)$/.test(s.tag)) {
+  if (/^f/.test(lv)) for (const s of w.solids) if (s.tag.startsWith(`str:${lv}:beam:`) && /:(tf|pl1)$/.test(s.tag) || /^f[2-6]$/.test(lv) && s.tag.startsWith(`str:${lv}:conn:`) && /:(stub|ledge|topPL)$/.test(s.tag)) {
     const down = [0, 1, 2].find(k => Math.abs(s.basis[k][1]) > 0.999); if (down === undefined) continue;
     const face = solidFaces(s.h, s.cuts).find(f => f && f.n[0] * s.basis[0][1] + f.n[1] * s.basis[1][1] + f.n[2] * s.basis[2][1] < -0.999); if (!face) continue;
     const q = face.poly.map((p): P2 => [s.c[0] + s.basis[0][0] * p[0] + s.basis[1][0] * p[1] + s.basis[2][0] * p[2], s.c[2] + s.basis[0][2] * p[0] + s.basis[1][2] * p[1] + s.basis[2][2] * p[2]]);
@@ -178,7 +182,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
         : c.edge ? `${D.source}: casing of ${c.shape} ${c.no} on to the opening's edge (its dimension string, or 2" past the flange: RULES 118), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : level === 'F1' ? `${D.source}: casing of ${c.shape} ${c.no} (${(c.no ?? 0) < 5000 ? 'SCA-11 note 6, 8-AB3-2' : 'the dashed pair on SCA-12, 8-AB1-5'}: 2" round the steel, ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : level === 'B3' || level === 'B2' || level === 'B1' ? `${D.source}: casing of ${c.shape} ${c.no ?? ''} (${level === 'B1' ? 'SCA-9 / SCA-10' : level === 'B2' ? 'SCA-7 / SCA-8' : 'SCA-5 / SCA-6'} note: "beams are encased unless otherwise shown", 8-AB1-5.1 Detail A: 2" round the steel, ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}, to the slab's underside), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
-        : `${D.source}: casing of ${c.shape} ${c.no} (${level === 'F2' ? '8-AB3-2.1 / 2.2' : '8-AB4-8.1 / 8.2'}: 2" round the steel, 1'-0" min., to 2" past its end; ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
+        : `${D.source}: casing of ${c.shape} ${c.no} (${/^F[2-6]$/.test(level) ? '8-AB3-2.1 / 2.2' : '8-AB4-8.1 / 8.2'}: 2" round the steel, 1'-0" min., to 2" past its end; ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
   // the concrete cast tight round the pipes through it (the user, v2.2.15 review: "the concrete floor should surround it"): each pipe's
   // square cut (its O.D.) closed down to the pipe by a collar, 96 pieces on the pipe's own facets (a trapezoid each between the pipe's
   // chord and the square's side), one per height band of concrete beside it

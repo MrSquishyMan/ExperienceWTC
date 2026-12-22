@@ -1,8 +1,7 @@
-// Run by tools/build.mjs: the site built in full, its hidden faces worked out, the masks written for the page (src/world/cull_baked.ts).
+// Run by tools/baked_cull.mjs: the site built in full, one part of its hidden faces worked out (PART "i/n"), the masks written raw after the site's signature.
 import { buildSite } from '../src/scenes/site';
 import { solidsSig } from '../src/world/cull_baked';
-import zlib from 'node:zlib';
 import fs from 'node:fs';
-const w = buildSite().world, f = new Uint16Array(w.solids.length);
-w.solids.forEach((s, i) => { f[i] = s.faces; });
-fs.writeFileSync(process.argv[2], solidsSig(w) + '|' + zlib.deflateRawSync(Buffer.from(f.buffer), { level: 9 }).toString('base64'));
+const [i, n] = (process.env.PART ?? '0/1').split('/').map(Number), w = buildSite({ cullPart: [i, n] }).world, f = new Uint16Array(w.solids.length);
+w.solids.forEach((s, k) => { f[k] = s.faces; });
+fs.writeFileSync(process.argv[2], Buffer.concat([Buffer.from(solidsSig(w).padEnd(64)), Buffer.from(f.buffer)]));

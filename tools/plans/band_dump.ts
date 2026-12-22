@@ -4,12 +4,13 @@
 // usage: npx esbuild tools/plans/band_dump.ts --bundle --platform=node --format=esm --outfile=/tmp/band_dump.mjs --loader:.json=json
 //        Q='[[x0, z0, x1, z1, el0, el1, "name", "tagregex"], ...]' OUT=/tmp/band.json node /tmp/band_dump.mjs
 import { buildSite } from '../../src/scenes/site';
+import { lightWorld } from './light_world';
 import { solidAABB } from '../../src/world/world';
 import { solidFaces, clipPoly } from '../../src/world/cutgeom';
 import { yOf } from '../../src/core/units';
 import fs from 'node:fs';
 type V3 = [number, number, number];
-const w = buildSite({ faces: false }).world;
+const w = process.env.ONLY ? lightWorld(process.env.ONLY) : buildSite({ faces: false }).world;   // (v2.11.3: ONLY=F3,F4: the columns and those levels' steel alone, a few seconds)
 const Q = JSON.parse(process.env.Q!) as [number, number, number, number, number, number, string, string][];
 const out: Record<string, { tag: string; lo: number[]; hi: number[] }[]> = {};
 for (const [x0, z0, x1, z1, e0, e1, name, rx] of Q) {
