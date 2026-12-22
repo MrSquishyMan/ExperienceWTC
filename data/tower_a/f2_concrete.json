@@ -5140,6 +5140,17 @@
 "cov": 0.25
 },
 {
+"x0": -13.2917,
+"z0": -4.0003,
+"x1": -13.0837,
+"z1": -3.5003,
+"bot": 330.5,
+"top": 331.41667,
+"no": 1906,
+"shape": "8B13",
+"cov": 0.25
+},
+{
 "x0": -13.0837,
 "z0": -4.0003,
 "x1": -5.3343,
@@ -21472,6 +21483,30 @@
 "top": 331.0,
 "tag": "casing",
 "src": "SCA-15, 8-AB3-47.7 N-N, 8-AB1-5: casing of 18WF45 7160, 2\" round the steel, from its column to 9'-6\" inside the wall"
+},
+{
+"pts": [
+[
+94.083,
+-10.3333
+],
+[
+100.583,
+-10.3333
+],
+[
+100.583,
+-10.0854
+],
+[
+94.083,
+-10.0854
+]
+],
+"bot": 331.25,
+"top": 331.41667,
+"tag": "casing",
+"src": "ASSUMED: the groove between the doors' floor and the casing beside it, filled"
 },
 {
 "pts": [

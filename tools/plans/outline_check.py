@@ -6,7 +6,7 @@ import os, sys, numpy as np
 from scipy import ndimage
 N, X0 = 2544, -106
 TMP = os.environ.get('TOPMAP', '/tmp')                     # (v2.8.3: where top_map wrote its rasters)
-BAND = {'f1': (304, 309.5), 'b1': (288, 294.0), 'b2': (278, 284.0), 'b3': (269, 274.0), 'b4': (259, 264.0), 'b5': (246, None)}
+BAND = {'f2': (328.5, 331.7917), 'f1': (304, 309.5), 'b1': (288, 294.0), 'b2': (278, 284.0), 'b3': (269, 274.0), 'b4': (259, 264.0), 'b5': (246, None)}
 def load(lv):
     y0, f = BAND[lv]; c = np.fromfile(f'{TMP}/top_{lv}.con', np.int16).reshape(N, N).astype(float); s = np.fromfile(f'{TMP}/top_{lv}.stl', np.int16).reshape(N, N)
     return np.where(c < 0, np.nan, c / 192 + y0), s >= 0, f

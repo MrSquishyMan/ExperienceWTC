@@ -5,7 +5,7 @@ import { buildSite } from '../../src/scenes/site';
 import { solidAABB } from '../../src/world/world';
 import { solidFaces } from '../../src/world/cutgeom';
 import fs from 'node:fs';
-const w = buildSite().world;
+const w = buildSite({ faces: false }).world;
 const J = JSON.parse(process.env.J!) as [number, number, number, number, string][];
 const out: Record<string, { c: number[]; r: number; items: { tag: string; polys: number[][][] }[] }> = {};
 for (const [x, y, z, r, name] of J) {

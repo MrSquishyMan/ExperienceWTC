@@ -46,6 +46,7 @@ def seat(s, det, wp, as_, col):
         pl = bx(gx + side * 7.05 * IN, gx + side * hw, z0, z1); g = meet_(a.strip(a.sw, 4.2, -a.bf / 2, a.bf / 2), pl); gap = G.T - a.T
         if gap > .03 * IN: s.flat(g, a.T, G.T, 'filler', f'filler PL {gap / IN:g}" over {a.no}')
         for i in (0, 1):
+            g = meet_(a.top if i == 0 else a.bot, pl)                                                # (the flange as it is cut beside the girder's)
             y0, y1 = (G.T, G.T + tp) if i == 0 else (a.B - tp, a.B); w0, w1 = (y1, y1 + .25 * IN) if i == 0 else (y0 - .25 * IN, y0)
             s.flat(bx(gx + side * (0 if i == 0 else G.tw / 2), gx + side * hw, z0, z1), y0, y1, 'gusset', f'PL 1/2" {"over" if i == 0 else "under"} {a.no}, welded to the girder, slotted 1 1/2"')
             ok = fit(s, a, g, (a.T - a.tf - 1.35 * IN, a.T - a.tf) if i == 0 else (a.B + a.tb, a.B + a.tb + 1.35 * IN), (w0, w1 + .7 * IN) if i == 0 else (w0 - .7 * IN, w1))

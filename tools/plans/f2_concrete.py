@@ -362,6 +362,7 @@ for x, (w, e), c7, c8, nb in ((s_(143, 11), ((144, 3), (143, 7)), '702', '802', 
 divider(1866, s_(117, .5), s_(117, 5), s_(116, 8), Z6[1], '703', UND); divider(1876, s_(117, 1), s_(117, 5), s_(116, 9), '703', '803', dd(1876))
 m = find(1869); case(1869, m['shape'], s_(100, 5), s_(89, 7), s_(122, 1), s_(121, 2.5), bot3(m), UND)
 m = find(1906); z_ = m['a'][1]                             # (from the slab beside 703, and from the divider south of it)
+case(1906, m['shape'], COL['703'][1], s_(116, 8), z_ - 4 * IN, s_(107, 1), bot3(m), UND)          # (to 703's face, under the slab beside it; v2.10.5)
 for x0, za, zb in ((s_(116, 8), z_ - 4 * IN, s_(107, 1)), (s_(116, 9), s_(107, 1), z_ + 4 * IN)): case(1906, m['shape'], x0, COL['704'][0], za, zb, bot3(m), m['top'] + 2 * IN)
 # the beams of the doors' floor (8-AB3-47.7 N-N "conc. f.p. to beam, see 8-AB1-5"): 2" round the steel, from the columns to 9'-6" inside
 def soffit(x, z):
@@ -378,6 +379,14 @@ for no in (7147, 7162, 7149, 7158, 7148, 7160):
             for za, zb in ((-40, -D1), (-D1, -D2), (-D2, D2), (D2, D1), (D1, 40)):
                 q = clip(clip(clip(clip(p, 1, 0, xb), -1, 0, -xa), 0, 1, zb), 0, -1, -za)
                 if len(q) >= 3 and area(q) > 2e-4: poly(q, bo, soffit((xa + xb) / 2, (za + zb) / 2), f'SCA-15, 8-AB3-47.7 N-N, 8-AB1-5: casing of {k["shape"]} {no}, 2" round the steel, from its column to 9\'-6" inside the wall', 'casing')
+
+# the groove of 3" or less left beside a casing by the edge of the doors' thicker floor is cast with it (ASSUMED: it could not be formed; v2.10.5)
+for P in done:
+    za, zb = min(q[1] for q in P), max(q[1] for q in P)
+    if sum(abs(q[1] - za) < 2e-3 for q in P) < 2: continue                          # (a skew beam: a wedge, not a groove)
+    for e in (D1, D2, -D1, -D2):
+        for g0, g1 in ((zb, e), (e, za)):
+            if 0 < g1 - g0 < 3 * IN: poly([(X96, g0), (X30, g0), (X30, g1), (X96, g1)], el(-9), UND, 'ASSUMED: the groove between the doors\' floor and the casing beside it, filled', 'casing'); print('groove filled at S', round(g0, 3), round(g1, 3))
 
 # ================================================================ the curved openings round the revolving doors: cut out of the doors' floor
 # 8" wide, their outer radius 3'-6 1/2", about a point 3'-11 1/2" inside the column line, midway between the columns ("118'-7"", "88'-7"")
