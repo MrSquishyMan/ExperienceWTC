@@ -34,3 +34,12 @@ plates to 12" from each splice's centre.  D = B with PL 8 x 5/16 inside.  C = 14
 Column reinforcement (6-AB5-87 - 94) is inside the columns: not seen.
 
 **What stands in this round (2.10):** the first tier, Floor 2 to 3, with its upper gussets and brackets at Floor 3; Floor 3's own beams wait for their floor.
+
+## Built in v2.10.2: the joints, as the sheets show them enlarged
+- **The bracket's flanges past the kink are PL 3/4" lying outside the brace's flanges** (not the cut 14WF's own), welded at the kink to the 1/2" end plate; they lap the brace 10 3/4" past the splice, 6 - 1 1/8" ea. flange (3", 6", 9"),
+  and the bracket's web there is PL 3/8" (811C, 813B, D, 885A, 881A, 810A, B, 812A).  The web's splice: PL 3/8" ea. side, 12 - 1 1/8" (3 rows @ 3 1/2").
+- **885A / 881A** hold the brace as 813B; on the column 3 - 1" (885A) or 3 - 1 1/8" (881A) a side in the bracket's web, its top PL 1 1/4" with 10 - 1 1/8" (885A) or 7/8" with 8 - 1" (881A).  One inner bolt of 885A stands 0.8" off
+  the sheet's place, clear of the angle's leg (ASSUMED).
+- **815B:** its bolts are at 1'-8", 1'-11", 2'-2", 2'-5" from the work point in four rows; the plate between the two gussets runs with them.  **818A:** the brace's 16 stand in the same four upright lines as the box's.
+- **817A:** PL 1 1/2", from 1'-10" under to 1'-8" over the work point.
+- **Left for Floor 3:** the bolts of its own girders in 810A, B, 812A, 814A, 817A, with the angles and plates that hold only them.

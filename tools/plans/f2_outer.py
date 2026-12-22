@@ -199,7 +199,9 @@ def fixed(J):
         s_ = J['shapes'][o['shape']]; d, bf, tf, tw = (s_[k] * IN for k in ('d', 'bf', 'tf', 'tw')); T = o['top']; ax = 0 if abs(o['b'][0] - o['a'][0]) > abs(o['b'][1] - o['a'][1]) else 1; sg = 1 if o['b'][ax] > o['a'][ax] else -1; c_ = o['a'][1 - ax]
         def q(e0_, e1_, h, ka, kb):
             t0, t1 = sorted((o['a'][ax] + sg * ka, o['b'][ax] - sg * kb)); return (box4(t0, c_ - h, t1, c_ + h) if ax == 0 else box4(c_ - h, t0, c_ + h, t1), e0_, e1_, f'core {o["no"]}')
-        if o.get('kind') in ('box', 'chan'): F.append(q(T - d, T, bf / 2, 0, 0)); continue
+        if o.get('kind') == 'box': F.append(q(T - d, T, bf / 2, 0, 0)); continue
+        if o.get('kind') == 'chan':                                                                 # the web on its back's side, the flanges to the toes
+            k = c_; c_ += o.get('back', 1) * (bf - tw) / 2; F.append(q(T - d + tf, T - tf, tw / 2, 0, 0)); c_ = k; F += [q(T - tf, T, bf / 2, 0, 0), q(T - d, T - d + tf, bf / 2, 0, 0)]; continue
         ea, eb = o['ends']['a'], o['ends']['b']
         F += [q(T - tf, T, bf / 2, ea.get('tf') or 0, eb.get('tf') or 0), q(T - d, T - d + tf, bf / 2, ea.get('bf') or 0, eb.get('bf') or 0), q(T - d + tf, T - tf, tw / 2, ea.get('web') or 0, eb.get('web') or 0)]
     return F
@@ -225,6 +227,16 @@ def clip(P, n, c):
         if da >= 0: out.append(a)
         if da * db < 0: q = da / (da - db); out.append((a[0] + (b_[0] - a[0]) * q, a[1] + (b_[1] - a[1]) * q))
     return out
+
+# ends that stop at a ledge welded to the exterior column (Book 6 6-AB5-41 - 68): (which ends, the ledge's reach from the column's centre, in)
+LED = {'843A': ('*', 18.5), '848A': ('sq', 18.5), '850A': ('*', 15.25), **{'851' + c: ('*', 18.5) for c in 'ABCDEF'}, '852A': ('sq', 21.5), '852B': ('sq', 18.5), '854A': ('sq', 18.5), '855A': ('sq', 18.5), '858A': ('18WF85', 18.5), '870A': ('*', 18.5)}
+def ledge(m, e, det, col):
+    """the ledge as something in the way: the column's outline carried in to its edge"""
+    if det not in LED or not col or col not in cols: return None
+    k, q = LED[det]; q *= IN; u = m['u']
+    if k == 'sq' and min(abs(u[0]), abs(u[1])) > .01 or k[0] == '1' and m['shape'] != k or k[0] == '2' and m['shape'] != k: return None
+    x, z = cols[col]; r = colrect(col); w = 3.
+    return {'1': box4(x - w, z, x + w, z + q), '3': box4(x - w, z - q, x + w, z), '2': box4(x - q, z - w, x, z + w), '4': box4(x, z - w, x + q, z + w)}[col[0]]
 
 def solve(J):
     """each end's cut: the web and 1/2" of flange each side of its centre stop square, 1/2" clear of what stands there; a flange's corner still in the way is cut along its neighbour (as the 800 details draw it: 842A,
@@ -263,6 +275,8 @@ def solve(J):
             for f in F:
                 x0, z0, x1, z1 = bb(f[0])
                 if math.hypot(max(x0 - p[0], 0, p[0] - x1), max(z0 - p[1], 0, p[1] - z1)) < 7: polys.append((*f[:3], cp and f[3] == 'col ' + str(m['c' + e]), f[3]))
+            led = ledge(m, e, B5[m['no']]['left' if e == 'a' else 'right'], m['c' + e] or m.get('col_' + e))
+            if led: polys.append((led, m['top'] - 4, m['top'] + 1, False, 'ledge'))
             for k in M:
                 if k is m: continue
                 s, r_ = rel(p, k)
@@ -311,7 +325,7 @@ def flange(m, P, e0_, e1_, part):
     return P
 
 def add(J):
-    log = solve(J); json_ = dict(beams=[], plates=[], flats=[], bolts=[])
+    log = solve(J); import f2_joints; log += f2_joints.setback(J); json_ = dict(beams=[], plates=[], flats=[], bolts=[])
     for m in M:
         L, u = unit(m); r = B5[m['no']]; t = r['type']; s0, s1 = m['da'], L - m['db']; P = lambda s: [round(m['a'][0] + u[0] * s, 4), round(m['a'][1] + u[1] * s, 4)]
         shown = {310: '48 x 14 BU', 311: '48 x 14 BU', 312: '42 x 14 BU', 313: '42 x 14 BU', 307: '32 x 14 BU'}.get(t) or m['shape']; src = f'SA-10 rev 5 beam {m["no"]} ({shown}): {m["src"]}'
@@ -338,8 +352,20 @@ def add(J):
     print(len(M), 'members;', len(json_['plates']), 'plates;', len(json_['flats']), 'flat ones'); [print('  ', x) for x in log]
     lim = sorted(((round(m['d' + e] * 12, 1), m['no'], e, B5[m['no']]['left'], B5[m['no']]['right']) for m in M for e in 'ab' if not m['h' + e]), reverse=True)[:24]; print('  the longest cuts (in):', lim)
 
+def few(js):
+    """an outline with more than four slanted edges in two pieces (src/world/cutgeom.ts takes four)"""
+    def sl(P): x0, z0, x1, z1 = bb(P); return sum(not any(abs(a[k] - v) < 2e-5 and abs(b_[k] - v) < 2e-5 for k, v in ((0, x0), (0, x1), (1, z0), (1, z1))) for a, b_ in zip(P, P[1:] + P[:1]) if math.dist(a, b_) > 2e-5)
+    out = []
+    for f in js['flats']:
+        x0, z0, x1, z1 = bb(f['pts']); sn = lambda v, lo, hi: lo if abs(v - lo) < 4e-5 else hi if abs(v - hi) < 4e-5 else v; P = [(sn(a, x0, x1), sn(b_, z0, z1)) for a, b_ in f['pts']]; f = {**f, 'pts': [list(q) for q in P]}
+        if sl(P) <= 4: out.append(f); continue
+        x0, _, x1, _ = bb(P); k = min((x0 + (x1 - x0) * t / 40 for t in range(2, 39)), key=lambda k: max(sl(clip(P, (1., 0.), k)), sl(clip(P, (-1., 0.), -k))))
+        out += [{**f, 'pts': [[round(a, 5), round(b_, 5)] for a, b_ in Q]} for Q in (clip(P, (1., 0.), k), clip(P, (-1., 0.), -k))]
+    js['flats'] = out
 def write(J):
-    json.dump(J, open(os.path.join(os.environ.get('OUT') or os.path.join(ROOT, 'data', 'tower_a'), 'f2_framing.json'), 'w', newline='\n'), indent=1)
+    few(J['skew']); rec = lambda q: '\n' + ',\n'.join('  ' + json.dumps(r) for r in q) + '\n ' if q else ''       # one record a line: the file stays short enough to compare
+    body = ',\n'.join(f' {json.dumps(k)}: ' + ('{\n' + ',\n'.join(f'  {json.dumps(k2)}: [{rec(v2)}]' for k2, v2 in v.items()) + '\n }' if k == 'skew' else f'[{rec(v)}]' if isinstance(v, list) else json.dumps(v)) for k, v in J.items())
+    with open(os.path.join(os.environ.get('OUT') or os.path.join(ROOT, 'data', 'tower_a'), 'f2_framing.json'), 'w', newline='\n') as f: f.write('{\n' + body + '\n}\n')
 def local_clip(P, s, e):
     """an outline in a member's own line, the part before (e = a) or after s"""
     return clip(P, (-1., 0.) if e == 'a' else (1., 0.), -s if e == 'a' else s)

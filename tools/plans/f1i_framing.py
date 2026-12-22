@@ -127,13 +127,14 @@ def hangers(out, part, parts, notes):
             if o['no'] == 4943 and q['to'] == 'free': q.update(tf=6.2 * IN, cope_top=1.0 * IN)
             if o['no'] == 4277 and q.get('id') == 4948: o[e][0] = round(o[e][0] - .375 * IN, 4)          # (386A: a plate on the tube's end)
             if o['no'] == 4939 and q['to'] == 'beam' and q['id'] is None: q.update(bf=.55 * IN, cope_bot=.55 * IN)
-    F2 = 332 - 6.5 * IN - 18.24 * IN; n = 0; tw = SH['12WF31'][3] / 2 * IN
-    src = 'SA-9 "L 3 1/2 x 3 1/2 x 3/8 hangers typ." (518, 6-AB2-165): from the hung beam\'s end up to Floor 2\'s 18WF60 (SA-10; El 329.94, Floor 2 not built yet)'
+    F2 = {**{k: 329.855 - 1.25 * IN for k in ((162, 3), (136, 0), (71, 2), (44, 11))}, **{k: 329.8758 - 1.25 * IN for k in ((151, 10), (125, 0), (81, 7), (55, 4))}, (107, 1): 329.907 - 1.25 * IN}; n = 0      # under Floor 2's joints' lower plates (800B, 802B, 805B: v2.10.2)
+    tw = SH['12WF31'][3] / 2 * IN
+    src = 'SA-9 "L 3 1/2 x 3 1/2 x 3/8 hangers typ." (518, 6-AB2-165): from the hung beam\'s end up to the bracket under Floor 2\'s joint (6-AB1-306.1, -308.1, -311.1: details 800B, 802B, 805B)'
     ends = {(162, 3): -1, (151, 10): 1, (136, 0): -1, (125, 0): 1, (81, 7): -1, (71, 2): 1, (55, 4): -1, (44, 11): 1}      # the side its tube comes from
     for (f, i), s in ends.items():                          # one leg on the beam's web, the other along the tube, its corner on the web's face
         x = E(f, i) + s * tw; b = TYP - SH['12WF31'][0] * IN
-        ang(x, ZE, s, -1, 3.5 * IN, .375 * IN, b + .5 * IN, F2, f'{g0}@{f}.{i}', src); n += 1
-    x = E(107, 1) + SH['12CH20.7'][3] * IN; ang(x, ZE, 1, -1, 3.5 * IN, .375 * IN, TYP - 12 * IN + .55 * IN, F2, f'{g0}@107.1', src.replace('518, 6-AB2-165', '520, 6-AB2-167').replace('beam\'s', 'channel\'s')); n += 1
+        ang(x, ZE, s, -1, 3.5 * IN, .375 * IN, b + .5 * IN, F2[f, i], f'{g0}@{f}.{i}', src); n += 1
+    x = E(107, 1) + SH['12CH20.7'][3] * IN; ang(x, ZE, 1, -1, 3.5 * IN, .375 * IN, TYP - 12 * IN + .55 * IN, F2[107, 1], f'{g0}@107.1', src.replace('518, 6-AB2-165', '520, 6-AB2-167').replace('beam\'s', 'channel\'s')); n += 1
     # 521: from the (+18'-6") beams' webs down to the edge channels' ends; on the 900 line the channel meets the beam at its own level
     s521 = '521 (6-AB2-168): L 4 x 4 x 5/16, 2-3/4" bolts at 3" in the beam\'s web, the channel\'s end welded to it'
     for z, s, no, low in ((ZN, 1, '6CH12', TYP - 6 * IN), (ZS, -1, '7CH17.6', TYP - 7 * IN)):

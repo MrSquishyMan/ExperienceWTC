@@ -57,7 +57,7 @@ bx = lambda c, sd: cut(cx(c) + sd * (CB[c]['sx'] / 2 + .75 * IN), f'3/4" off {c}
 for r, z, tz, nos in (('50', Z5, '"143\'-7""', (1909, 1910, 1911, 1912, 1913, 1914)), ('100', Z10, '"63\'-7""', (1915, 1916, 1917, 1918, 1919, 1920))):
     c = lambda k: r + str(k)
     for no, k in zip(nos, (1, 2, 3, 5, 6, 7)):
-        L_, R_ = B5[no]['left'], B5[no]['right']; f = lambda k_, sd, d: bx(c(k_), sd) if d in ('380B', '818A') else sp(c(k_), sd, D8 if d == '815B' else D3, d)
+        L_, R_ = B5[no]['left'], B5[no]['right']; f = lambda k_, sd, d: bx(c(k_), sd) if d == '818A' else cut(cx(c(k_)) + sd * 19 * IN, f'1\'-7" from {c(k_)}\'s centre, between its two plates (380B)') if d == '380B' else sp(c(k_), sd, D8 if d == '815B' else D3, d)
         m(no, f(k, 1, L_), f(k + 1, -1, R_), z, tz, axis=0, tag=f'T{r}{k}')
 m(3000, C('504'), C('505'), Z5, '"143\'-7"", between 504 and 505'); m(3013, C('1004'), C('1005'), Z10, '"63\'-7"", between 1004 and 1005')
 over = lambda c, sd: cut(cx(c) - sd * (P.piece(CORE_P[c], TYP - .5)['B'] / 2 - P.piece(CORE_P[c], TYP - .5)['T2'] - 1) * IN, f'past {c}\'s centre, 1" inside its far plate (376A)')
@@ -105,7 +105,7 @@ def line(tag, z, txt, cs, nos, mid, dets):
     v = [cx(cs[0]) + 3, cx(cs[1]) - 50 * IN, mid, cx(cs[2]) + 50 * IN, cx(cs[3]) - 3]; w = [f'{cs[0]} + 3\'-0"', f'{cs[1]} - 4\'-2"', 'the middle', f'{cs[2]} + 4\'-2"', f'{cs[3]} - 3\'-0"']
     e = lambda i, s: cut(v[i] + s * q8, f'the splice at {w[i]} ({dets[i]})')
     for i, no in enumerate(nos): m(no, EW if i == 0 else e(i - 1, 1), EE if i == 5 else e(i, -1), z, txt, tag=tag + 'abcdef'[i], axis=0)
-line('L6', Z6, t6, ('602', '603', '606', '607'), (1921, 1922, 1923, 1924, 1925, 1926), E(104, 0), ('205H, 401C', '811C, 401C', '408A', '811C, 401C', '205H, 401C'))
+line('L6', Z6, t6, ('602', '603', '606', '607'), (1921, 1922, 1923, 1924, 1925, 1926), E(104, 0), ('205H, 408A', '811C, 401C', '408A', '811C, 401C', '205H, 408A'))
 line('L9', Z9, t9, ('902', '903', '906', '907'), (1927, 1928, 1929, 1930, 1931, 1932), E(103, 7), ('205H, 414B', '813B, 414B', '414B', '813D, 414B', '205H, 414B'))
 # --- 600 - 700 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 X1 = lambda no, f, i, a=L6, b=L7: m(no, a, b, E(f, i), f'"{f}\'-{i:g}""')
@@ -144,4 +144,6 @@ def hook(out, part, parts, notes):
 if __name__ == '__main__':
     J = finish(pl, 'F2', 'Floor 2, the Plaza Level (El 332), SA-10 rev 5', 'SA-10 rev 5', 'tools/plans/f2_framing.py + f2_outer.py (SA-10 rev 5; Book 5 5-AB1, 5-AB2; Book 6)', hook=hook)
     if os.path.exists(os.path.join(ROOT, 'tools', 'plans', 'f2_outer.py')) and 'core' not in sys.argv:
-        import f2_outer, f2_trusses; f2_outer.add(J); f2_trusses.add(J); f2_outer.write(J)
+        import f2_outer, f2_trusses; f2_outer.add(J); f2_trusses.add(J)
+        if 'noconn' not in sys.argv: import f2_core, f2_joints; f2_core.before(J); f2_joints.add(J)
+        f2_outer.write(J)

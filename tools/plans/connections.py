@@ -1065,7 +1065,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                     a_w = 0.0
                     if gd:
                         gm = gd['m']; gax = axis(gm); gl = gm['a'][1 - gax] + (fr.lat - gm['a'][gax]) * gd.get('slope', 0.0)
-                        a_w = min(0.0, fr.sg * (fr.F - (gl - fr.sg * gd['tw'] / 2 * IN)) / IN)
+                        a_w = 0.0 if gm.get('back') else min(0.0, fr.sg * (fr.F - (gl - fr.sg * gd['tw'] / 2 * IN)) / IN)      # (a channel's back is where the box ends: v2.10.2)
                     tab(fr, m, end, dict(n=3, p=3, t=3 / 8, d=0.875, a=a_w + 2.5, cols=2), f'{src0}: 6-AB2-73 / 73.1 detail 170A: PL P 3/8 welded to the girder\'s web, K 6 - 7/8" A325 @ 3" c-c in two lines 3" apart', tag, a_from=a_w)
                 elif det == '220A' and SIDE.get('220A'):
                     # v2.5.6: 2619's right end (Book 5 220A): the beam passes 604's face on its way to 2754's web; the seat on the
@@ -1090,7 +1090,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                     a_w = 0.0
                     if gd:
                         gm = gd['m']; gax = axis(gm); gl = gm['a'][1 - gax] + (fr.lat - gm['a'][gax]) * gd.get('slope', 0.0)
-                        a_w = min(0.0, fr.sg * (fr.F - (gl - fr.sg * gd['tw'] / 2 * IN)) / IN)
+                        a_w = 0.0 if gm.get('back') else min(0.0, fr.sg * (fr.F - (gl - fr.sg * gd['tw'] / 2 * IN)) / IN)      # (a channel's back is where the box ends: v2.10.2)
                     for sd in (-1, 1):
                         s0_, s1_ = sorted([sd * bf / 2, sd * (bf / 2 + 3.5)]); w0_, w1_ = sorted([sd * bf / 2, sd * (bf / 2 + t)])
                         fr.box(a_w, a_w + t, s0_, s1_, e0, e1, src, tag + ':angle'); fr.box(a_w + t, a_w + 6, w0_, w1_, e0, e1, src, tag + ':angle')

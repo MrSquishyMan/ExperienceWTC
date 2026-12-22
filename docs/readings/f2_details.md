@@ -116,8 +116,27 @@ TIFF pages: 208G drawing 49, schedule 51; 294C 251; 247F's section 145; 337 345 
 | 376A | the channels' ends at 501, 504 ... | 1" inboard of the far plate; PL 5/8" T & B C.P., 6 - 3/4" ea. fl.; stiffener PL 5/8" x 1'-2" tapered to 1", web stiffener 3/8" |
 | 377B | 504, 505, 1004, 1005 ("cope flange at floor 2") | 16WF96 (3000 / 3013) at the column: PL 7/8" T & B 1'-0" wide, 14 - 1 1/8" at 3" ea. fl., web PL 3/8" 8 - 1"; the 18WF45 beside the column to 1/2" short of its flange: PL 5/8" T & B C.P., 6 - 3/4" ea. fl. (3", 5 1/2"), stiffener PL 5/8 x 9 x 10 at 4 1/2"; the 16WF36 into its web: L 4 x 3 1/2 x 5/16, 4 - 3/4" ea. leg |
 | 378B | the 18 x 8 I's other splices | 1'-11" from the column's centre: PL 3/4" outside, 1" inside, 12 - 1" ea. fl., web PL 1/2" ea. side 16 - 1"; stub C.P. |
-| 380A (B: the 18 x 8 box, to confirm on p431) | the boxes' plain ends | 2 PL 1/2" x 1'-10" high, 16 - 1" at 3" ea. side; bottom PL 1/2" 8 - 1"; top PL 1/2" tapered over 11" to 2" |
+| 380B | the 18 x 8 boxes' plain ends (1912 at 505, 1917 at 1004), read at 10x on p431 | two side plates PL **1 1/2"** x 1'-10" high, C.P. to the column, PL 3/4" across between them 1'-5" from the column's centre, **the box starts 1'-7" from it**; 16 - 1" at 3" ea. side; bottom PL 1/2" 8 - 1"; top PL 1/2", past the plates tapered over 11" to 2" |
 
 **The 1/4" shear plates on top of the steel (6-AB7-7, -8; p996, 997).**  At 701 (6-AB7-7): PL 1/4" from 7057 / 7058's flange (11 - 1", on a fill) to the core's edge girder (bolted, 3/8" piece at the
 splice), L 3 x 3 x 3/8 under its two free edges, 1/2" in, 5/16 welds.  At 501 and 1001 / 1008 (6-AB7-8): PL 1/4" over the 48 x 14 I's end: 16 - 1" in the girder, 8 - 1" in the 173'-2" line's 18WF, 8 - 1" on
 a 3/8" piece at the column (C.P.), 3 - 1" beyond; L 3 x 3 x 3/8 under the free edges.
+
+## Built in v2.10.2: what the enlarged sheets corrected or left open
+**The girders of the 600 and 900 lines (6-AB2-81, p662):** 408A: K 8 - 1" ea. side in the web (2 columns of 4, PL 3/8 ea. side), L 6 - 1" ea. side ea. flange, PL Q 1/2; 414B the same; 401C: K 6 - 1 1/8", PL P 1/2, L 8 - 1 1/8",
+PL Q 3/4.  Used: 408A at 602 + 3', the middle, 607 - 3'; 401C at 603 - 4'-2", 606 + 4'-2" (6-AB5-8 draws it beside the 811C bracket, Book 5's row says 408A); 414B at all five of the 900 line.
+
+| Detail | Where | Reading |
+|---|---|---|
+| 205H (p36, 37) | 602, 607, 902, 907, 605 | PL Q 1" under, R 1" over, trapezoids C.P. to the column's three plates, 12 - 1" @ 3 3/8" ea. flange; two stiffeners P 1/2" (A 1'-2"), each midway between the first two bolts.  At 604, 605, 904, 905 the plates of 235B stand beside it: the spacing there is closed to what is left (2.7" and up) |
+| 335F (p332, 334) | 604 (1867), 904 (3033) | as 205H; the beam framing in on the "std. conn. 26.5 K"; 235B's one angle across the web is on the side away from it and its two bolts go through both beams' angles (ASSUMED: the sheets do not draw the two together) |
+| 307G (p276, 277) | 905 (1895) | 205H with PL R on over the beam that frames in: 4 - 7/8" in its top flange; 3 - 3/4" angles |
+| 287H (p236 - 239) | 802 - 806 | PL Q 7/8 under, R 3/4 over; 4 - 3/4" in each beam of the 800 line top and bottom, 4 (2 beyond) - 3/4" in the one to the column; angles 3 - 3/4"; stiffener 8 x 7/8 x 1'-2" |
+| 282D (p215, 216) | 703 (1876, 1905) | "Plan Alt": 8 - 1" ea. flange (top 3", 5", 3"; bottom 3", 2 1/2", 2 1/2", 3": built 3", 5", 3" in both); 1905's lower flange and web stop at the erection angle L 3 x 2 x 7/16 |
+| 170E (p650), 174A (p656), 175A (p657) | 1891; 3021, 3023; 1903 | PL 7/16 with 8 - 3/4"; the tube's L 4 x 3 1/2 x 3/8 and the beam's L 6 x 3 1/2 x 3/8 on one line of 3 - 3/4" a side; PL 4 x 3/8 with 3 - 7/8" |
+
+- **842's** slotted bolts through the seat: 4 - 1 1/8".  **831 / 834:** the strap is 1 1/2" thick (5 x 1 1/2 x 1'-2"; 834B 6 x 1 1/2 x 1'-1").  **836A:** top PL 1 1/2" + 3/4".  **834A:** its web is noted 8 - 7/8" and drawn with 16: 16 built.
+- **859:** its angles are welded, not bolted.  **884A:** the seat has to be wider than its 8" for the beam that lands on it (ASSUMED).  **375A:** the 16" box beside the 15" channels: 1" fillers (ASSUMED).
+- **800B, 802B, 805B:** Floor 1's hangers end in the brackets drawn under these nodes; their tops were lowered to them (El 329.855, 329.876, 329.907).  **803D, E:** the 6 x 4 tube's end plate 7 x 3/8 x 0'-9 1/2".
+- **The shear plates:** all four stand level on the joints' own plates (5/8"; 3/4" at 701), with fills beside them; the bolts they share with 856A, 886A and 887A go through both.  At 6-AB7-8 the 3/8" piece lies **on** the 1/4" plate.
+- **Studs:** Book 5's counts on the outer beams too (6416 on 241 beams): one row on a flange 9" wide or less, two at the quarters of a wider one; none where a plate or a bolt stands.

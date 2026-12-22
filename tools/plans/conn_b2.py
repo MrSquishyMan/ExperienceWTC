@@ -279,7 +279,7 @@ def make(extra):
                 side_ = o * p['B'] / 2 - off; q0 = o * max(abs(out) + .5, abs(side_)); lp = -recess(cid, 99)
                 s0, s1 = sorted([q0, q0 + o * 1.25]); fr.box(lp - 3, lp + 3, s0, s1, em - hp * IN, em + hp * IN, src, tag + ':Q')
                 if abs(q0) - abs(side_) > .05: s0, s1 = sorted([side_, q0]); fr.box(lp - 3.5, lp, s0, s1, em - hp * IN, em + hp * IN, src + f'; a fill {abs(q0) - abs(side_):.2g}" under Q on the column', tag + ':fill')
-                rc = recess(cid, -out - o * .5); s0, s1 = sorted([-out, -out - o * .5]); fr.box(-rc, 7.5 - rc, s0, s1, em - hp * IN, em + hp * IN, src, tag + ':R')
+                rc = min(recess(cid, -out - o * .02), recess(cid, -out - o * .48)); s0, s1 = sorted([-out, -out - o * .5]); fr.box(-rc, 7.5 - rc, s0, s1, em - hp * IN, em + hp * IN, src, tag + ':R')
                 fr.box(lp, lp + 4, -p['B'] / 2 - off, p['B'] / 2 - off, B - 5 / 16 * IN, B, src, tag + ':S'); fr.box(lp, lp + 5 / 16, -p['B'] / 2 - off, p['B'] / 2 - off, B - 4 * IN, B - 5 / 16 * IN, src, tag + ':S')
                 for el in (T - 4 * IN, B + 4 * IN): fr.bolt(4.5, 0, el, 's', -h - .5, h + .5, .75, src)
                 return True

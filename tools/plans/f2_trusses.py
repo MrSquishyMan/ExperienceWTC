@@ -6,8 +6,9 @@ Everything lies in one upright plane: an outline is [x, El]."""
 import math
 from place import IN, CB, S
 F2, F3 = 332., 344.
+ENDS_A, BRACKETS = [], []                                            # what f2_core.truss() builds the joints from (v2.10.2)
 def add(J):
-    out = J['skew']['plates']
+    out = J['skew']['plates']; ENDS_A.clear(); BRACKETS.clear()
     def v(z, pts, t, part, src, off=0.): out.append(dict(o=[0., round(z + off, 5)], u=[1., 0.], pts=[[round(a, 5), round(b, 5)] for a, b in pts], t=round(t, 5), tag=f'truss:{part}', g='truss', src=src))
     x = lambda c: CB[c]['x']; n = [0, 0]
     def frame(c0, e0, c1, e1):
@@ -32,6 +33,8 @@ def add(J):
                 s0, s1 = max(sL(r0), sL(r1)) + 6 * IN, min(sH(r0), sH(r1)) - 6 * IN
                 for i in range(6): s = s0 + (s1 - s0) * i / 5; v(z, [P(s - 3.5 * IN, r0), P(s + 3.5 * IN, r0), P(s + 3.5 * IN, r1), P(s - 3.5 * IN, r1)], 7 * IN, 'A:tie', src + '; 6-AB5-5: tie PL 7 x 3/8 x 7, six equally spaced each side, the end ones 6" in')
             n[0] += 1
+            for det, col, y0, up, sg_, f_ in ((dl, lo, WL2, 1, sg, lambda s, r, P=P: P(s * IN, r * IN)), (dh, hi, WH3, -1, -sg, lambda s, r, P=P, L=L: P(L - s * IN, -r * IN))):
+                ENDS_A.append(dict(det=det, col=col, z=z, P=f_, up=up, c=c, k=k, sg=sg_, y0=y0))
     # ---------------------------------------------------------------- rows 600 and 900: members B, C and their brackets
     B, C = dict(d=13.81, bf=8.031, tf=.593, tw=.339, sp=.375, nm='B', sh='14WF48'), dict(d=13.94, bf=8.062, tf=.658, tw=.370, sp=.5, nm='C', sh='14WF53')
     H3 = F3 - (12 + 1 / 8) * IN; hb3 = 16.25 / 2 * IN                  # Floor 3's 16WF: its centre 1'-0 1/8" under the floor, 16 1/4" deep (16WF50: ASSUMED until its floor)
@@ -47,16 +50,15 @@ def add(J):
             sg = 1 if x(hi) > x(lo) else -1; c, k = abs(x(hi) - x(lo)) / L, (H3 - low) / L
             ends.setdefault((z, lo, 2), []).append((sg, c, k, dl, low, hb2, W)); ends.setdefault((z, hi, 3), []).append((-sg, c, k, dh, H3, hb3, W)); n[1] += 1
     for (z, col, fl), es in ends.items():
-        up = 1 if fl == 2 else -1; W = es[0][6]; d, bf, tf, tw = (W[k] * IN for k in ('d', 'bf', 'tf', 'tw')); el, hb = es[0][4:6]; tops, feet = [], []
+        up = 1 if fl == 2 else -1; pl = .75 * IN; W = es[0][6]; d, bf, tf, tw = (W[k] * IN for k in ('d', 'bf', 'tf', 'tw')); el, hb = es[0][4:6]; tops, feet, kk = [], [], []
         src0 = f'6-AB5-{dict([("885A", "83"), ("881A", "79"), ("811C", "8"), ("813B", "11"), ("813D", "11.2"), ("810A", "6"), ("810B", "6"), ("812A", "10")])[es[0][3]]} ({es[0][3]} at {col}): the bracket of cut {W["sh"]}'
         for sg, c, k, det, *_ in es:
             # in the bracket's own frame: X away from the column toward the brace's other end, Y from the girder toward the brace
-            Q = lambda s, r: (x(col) + sg * (c * s - k * r), el + up * (k * s + c * r)); sK = (hb + d / 2 * c) / k      # where the brace's near flange meets the girder's
-            t = .5 * IN; v(z, [Q(sK - t, -d / 2 + t * k / c), Q(sK, -d / 2), Q(sK, d / 2), Q(sK - t, d / 2)], bf, 'bracket:end', src0 + '; PL 1/2" at the kink')
-            for r0, r1, w, part in ((d / 2 - tf, d / 2, bf, 'flange'), (-d / 2, -d / 2 + tf, bf, 'flange'), (-d / 2 + tf, d / 2 - tf, tw, 'web')):
-                a = max(sK, (hb + .02 * IN - r0 * c) / k if r0 < 0 and part == 'flange' else sK)
-                v(z, [Q(sK, r0), Q(41 * IN - .125 * IN, r0), Q(41 * IN - .125 * IN, r1), Q(sK, r1)], w, f'bracket:{part}', src0 + '; to the splice 3\'-5" from the work point')
-            tops.append((sg, Q(sK - t, d / 2))); feet.append((sg, Q(sK - t, -d / 2), Q(sK - t, d / 2)))
+            Q = lambda s, r, X=x(col), sg=sg, c=c, k=k, el=el, up=up: (X + sg * (c * s - k * r), el + up * (k * s + c * r)); sK = (hb + (d / 2 + pl) * c) / k      # where the brace's near flange meets the girder's
+            h = d / 2 + pl; t = .5 * IN; v(z, [Q(sK - t, -h + t * k / c), Q(sK, -h), Q(sK, h), Q(sK - t, h)], bf, 'bracket:end', src0 + '; PL 1/2" at the kink')
+            for r0, r1, w, part, sE in ((d / 2, h, bf, 'flange', 51.75 * IN), (-h, -d / 2, bf, 'flange', 51.75 * IN), (-d / 2, d / 2, .375 * IN, 'web', 40.875 * IN)):
+                v(z, [Q(sK, r0), Q(sE, r0), Q(sE, r1), Q(sK, r1)], w, f'bracket:{part}', src0 + ('; past the kink PL 3/4" outside the brace\'s flange' if part == 'flange' else '; past the kink its web PL 3/8", to the splice 3\'-5" from the work point'))
+            tops.append((sg, Q(sK - t, h))); feet.append((sg, Q(sK - t, -h + t * k / c), Q(sK - t, h))); kk.append(dict(sg=sg, c=c, k=k, det=det, kink=Q(sK, -h)[0], Q=lambda s, r, Q=Q: Q(s * IN, r * IN)))
         # the level part: from kink to kink, or past the column's centre to its free end (1'-0"; 813D 9")
         Yt = tops[0][1][1]; Yg = el + up * hb; det = es[0][3]; free = {'813D': 9 * IN}.get(det, 1.)
         side = {sg: p[0] for sg, p in tops}; xe = {s: side.get(s, x(col) + s * free) for s in (-1, 1)}
@@ -66,5 +68,5 @@ def add(J):
             for sg, p, q in feet:
                 if sg == s: f = lambda y: p[0] + (q[0] - p[0]) * (y - p[1]) / (q[1] - p[1]); return f(Yg), f(Yt - up * tf)
             return x(col) + s * free, x(col) + s * free
-        a, b = edge(-1), edge(1); v(z, [(a[0], Yg), (b[0], Yg), (b[1], Yt - up * tf), (a[1], Yt - up * tf)], tw, 'bracket:web', src0)
+        BRACKETS.append(dict(z=z, col=col, fl=fl, W=W, es=kk, Yt=Yt, Yg=Yg, up=up, free=free * 12)); a, b = edge(-1), edge(1); v(z, [(a[0], Yg), (b[0], Yg), (b[1], Yt - up * tf), (a[1], Yt - up * tf)], tw, 'bracket:web', src0)
     J['notes'].append(f'core trusses, Floor 2 - 3: {n[0]} members A, {n[1]} B and C on {len(ends)} brackets'); print(J['notes'][-1])

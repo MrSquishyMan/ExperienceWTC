@@ -38,6 +38,9 @@ SPL = {      # web: columns each side, rows, height, bolts, PL P, both sides; fl
     '405': (2, 3, 9, .875, .5, True, 3, .875, .5, True, '6-AB2-81 detail 405: PL P 1/2 each side of the web, K 6 - 7/8", PL Q 1/2 on both flanges (shimmed), L 6 - 7/8" @ 3" each side'),
     '406': (1, 4, 12, .75, .375, False, 2, .75, .5, True, '6-AB2-81 detail 406: PL P 3/8 on one side of the web, K 4 - 3/4" in one row, PL Q 1/2 under the bottom flange, L 4 - 3/4" @ 3" each side; on top the sheet lets the 1/4" shear plate (6-AB7-2) make the splice, which SA-8 does not call for here: a strip of it the flange wide (ASSUMED)'),
     '414A': (2, 4, 12, 1., .375, True, 3, 1., .5, True, '6-AB2-81 detail 414A: PL P 3/8 each side of the web, K 8 - 1", PL Q 1/2 on both flanges (shimmed), L 6 - 1" @ 3" each side'),
+    '408A': (2, 4, 12, 1., .375, True, 3, 1., .5, True, '6-AB2-81 detail 408A: PL P 3/8 each side of the web, K 8 - 1" in 2 rows @ 3", PL Q 1/2 on both flanges (shimmed), L 6 - 1" @ 3" each side, 5" across the joint'),
+    '414B': (2, 4, 12, 1., .375, True, 3, 1., .5, True, '6-AB2-81 detail 414B: PL P 3/8 each side of the web, K 8 - 1" in 2 rows @ 3", PL Q 1/2 on both flanges (shimmed), L 6 - 1" @ 3" each side, 5" across the joint'),
+    '401C': (2, 3, 9.5, 1.125, .5, True, 4, 1.125, .75, True, '6-AB2-81 detail 401C: PL P 1/2 each side of the web, K 6 - 1 1/8" in 2 rows @ 3", PL Q 3/4 on both flanges (shimmed), L 8 - 1 1/8" @ 3" each side, 5" across the joint'),
     '474A/B': (2, 3, 10, 1., .5, True, 3, .75, .5, True, '6-AB2-125 detail 474A (16B): PL P 1/2 x 0\'-10" each side of the web, K 1" in 4 rows, PL Q 1/2 on both flanges, L 3/4" @ 3"; no third beam frames in here'),
     '474A/WF': (2, 3, 10, 1.125, .625, True, 3, 1., .5, True, '6-AB2-125 detail 474A (16WF): PL P 5/8 x 0\'-10" each side of the web, K 1 1/8" in 4 rows, PL Q 1/2 on both flanges, L 1" @ 3"; no third beam frames in here'),
 }
@@ -107,8 +110,8 @@ def make(extra):
             for j, o in enumerate(n.members):
                 if j == i or n.axis(o) != fr.ax: continue
                 for oe in 'ab':
-                    if abs(o[oe][fr.ax] - m[end][fr.ax]) > .02 or abs(o[oe][1 - fr.ax] - fr.lat) > .02 or abs(o['top'] - T) > .02: continue
-                    kk = ('spl', min(i, j), round(m[end][fr.ax], 2))
+                    if abs(o[oe][fr.ax] - m[end][fr.ax]) > .06 or abs(o[oe][1 - fr.ax] - fr.lat) > .02 or abs(o['top'] - T) > .02: continue
+                    kk = ('spl', min(i, j), round((m[end][fr.ax] + o[oe][fr.ax]) / 2, 2))
                     if kk in done: return True
                     done.add(kk); src = f'{m["no"]} / {o["no"]}: {txt}'; d2, bf2, tf2, tw2 = dims(o); bB = min(B, o['top'] - d2 * IN); ww = min(bf, bf2); gg = gage(ww); tm = max(tw, tw2) / 2
                     L = 2.5 + 3 * (nl - 1) + 1.5; tt = .25 if key == '406' else tq
@@ -192,6 +195,7 @@ def make(extra):
                 # (the splice 3'-0" off the column is the next beam's own detail: 401B / 414A in its row)
                 if key and (abs(m[end][0]) < .1 or key == '414A' and abs(m[end][0]) < 5): splice(key)
             return True
+        if kind == 'splice' and any(f'{q})' in (e.get('what') or '') for q in ('401C', '408A', '414B')): return splice(next(q for q in ('401C', '408A', '414B') if f'{q})' in e['what']))
         if kind == 'splice' and det in SPL: return splice(det)
         if det == '202B' and kind == 'beside':
             cid, gap, sd, alo, ahi = pc_of(e['id']); o = -sd * g / 2; s0, s1 = sorted((sd * gap, -sd * (bf / 2 + .5)))
@@ -530,13 +534,15 @@ def make(extra):
             return True                                           # (on the L 4 x 4 hanger: the channel's end welded to it)
 
         # ================================================================ beams on beams
+        if det == '170E':
+            aw, gd = girder_face(); n.tab(fr, m, end, dict(n=4, p=3, t=7 / 16, d=.75, a=aw + 2.5, cols=2), S('6-AB2-73 / 73.1 detail 170E: PL P 7/16 welded to the girder\'s web, K 8 - 3/4" @ 3" in two lines 3" apart, the beam coped'), tag, a_from=aw); return True
         if det in ('170B', '170C'):
             aw, gd = girder_face(); nr = 3
             n.tab(fr, m, end, dict(n=nr, p=3, t=3 / 8, d=.875, a=aw + 2.5, cols=2), S(f'6-AB2-73 / 73.1 detail {det}: PL P 3/8 welded to the girder\'s web, K 6 - 7/8" @ 3" in two lines 3" apart, the beam coped'), tag, a_from=aw); return True
         if det == '172A':
             aw, gd = girder_face(); nr, db = (7, 1.) if d > 20 else (4, .875)
             n.tab(fr, m, end, dict(n=nr, p=2.75 if d > 20 else 3, t=.5, d=db, a=2.4), S(f'6-AB2-74 detail 172A: PL P 4 x 1/2 welded 3/8 to the girder\'s web, {nr} - {FR(db)}" in one line through this one'), tag, a_from=aw); return True
-        if det == '175':
+        if det in ('175', '175A'):
             aw, gd = girder_face(); n.tab(fr, m, end, dict(n=3, p=3, t=.375, d=.875, a=2.4), S('6-AB2-77 detail 175A: PL 4 x 3/8 welded 5/16 to the girder\'s web, 3 - 7/8" @ 3" through this one'), tag, a_from=aw); return True
         if det == '335A' and kind == 'beam':
             aw, gd = girder_face(); n.web_angles(fr, m, end, 2, 5 / 16, 3.5, 4, .75, S('6-AB1-142 detail 335A: "Std. conn. 26.5K" into the beam passing the column (2L4 x 3 1/2 x 5/16, 2 rows 3/4" A325 @ 3")'), tag, gird=gd, plan=n.PLANOF.get((i, end))); return True
