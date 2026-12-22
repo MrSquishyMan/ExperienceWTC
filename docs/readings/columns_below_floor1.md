@@ -72,7 +72,7 @@ They are filed in `refs/v215/`, outside the repo. The data is built by `tools/pl
     1 1/2" plate 4'-0" inside, 3" and 6'-0" for 402D).  3-AB2-19: 501A / 502A, 1 3/16.  3-AB2-11 .. 14 (302 - 304), 2 .. 9 (100 / 200
     types and 101 - 104, 202, 213 - 216A), 16 - 17 (403 - 405) are the other families (not used at El 277 in Tower A).
   - Built: the weld's face, its size high from the splice line, 1/16" proud, on the faces the section prepares (36 columns at El 277).
-    The core schedule names no detail for the splices above Floor 1 (data/upper.json): none built there yet.
+    Above Floor 1 the details are on the same sheets, a line per row: read in v2.10.2a (below).
 - **3-A2-23 (reference floors):** floor 242 is El 242.00, 274 is El 274.00, and floor 1 is El 310.00.
 - **3-AB2-18 (type 567, used for 501, 508, 1001 and 1008):**
   - PL2 (t2) on both long sides, the full depth D.
@@ -136,3 +136,20 @@ They are filed in `refs/v215/`, outside the repo. The data is built by `tools/pl
   - 43: 13.68, 8.000, .528, .308; k 1⅛
 - **Fillets:** radius k − tf, each built as 8 strips of equal width.
 - **The database xlsx:** filled for 24WF – 36WF and 14WF730 only, so the Manual itself is the source.
+
+## The splices, column by column (v2.10.2a)
+The user: every splice from B6 to the Floor 9 spandrel with its own welds, plates and bolts.  `tools/plans/splice_check.ts` counts what stands at each of them.
+- **Perimeter:** El 287 and 318 as built before (each type's detail checked against 1-A2-2 .. 5 again).  New: the corner columns' shop splice at El 309.5
+  (1-A2-21: full penetration on the sides PL1A, 5/8" bevel on the faces PL2A; a shop splice, so no erection lugs) and El 363 (in `upper_to_floor9.md`).
+- **Core boxes (3-A1-2 .. 48, 3-AB2-10 .. 19):** the detail of every row at El 313, 347, 370 and 393 (`CORE_DET_A` in `tools/plans/upper.py`), welded as at El 277.
+  New sizes: 403B, 1 3/16" bevel on all four faces (3-AB2-16).
+- **704 (rolled) is bolted, not welded (3-AB2-3, detail 101):** a plate on the outside of each flange, the ends finished to bear; rows 2", 5", 8" (11") each side of the
+  line, 2" to the plate's ends.  101K at El 245, 277, 313, 347, 370: PL 16 x 7/8, 20 bolts a flange (1" where the two pieces are equally deep, 1 1/4" and fill plates where not);
+  101E at El 393: PL 16 x 5/8, 16 bolts at an 11 1/2" gauge.  ASSUMED: which four of 101K's 24 places stay empty (the inner two of the end rows); the inner bolts
+  moved out 1/16" - 1/8" where the web's fillet is in the nut's way (14WF500, 550).
+- **The rolled columns that start on a box at El 393 (3-AB2-13):** 304Q (702, 707, 802, 806), 304R (705), 304T (805): a butt plate 5", 4", 6" thick, the box's outline, its top the
+  splice line; it replaces the 1" plate ASSUMED before.  Bevel welds on the box's long faces, fillets on its ends, 1/2" fillets round the rolled piece's flanges, two
+  L 8 x 6 x 5/8 on the web.  ASSUMED: the angles' four bolts 3/4", their heights.
+- **Interior columns (6-A6-2 .. 4):** El 277, detail 101J (500, 509, 1000, 1009, 1100) or 101H (the rest): PL 9 x 3/8 each flange, 8 bolts, 3/4", or 7/8" with fill plates.
+- Not modelled: the lifting holes (2 1/16", 2 5/16") and the backing bars inside the closed boxes.
+- **Tower B:** its own schedules were not read for this; its core splices above Floor 1 and its interior columns' have no plates or bolts yet.

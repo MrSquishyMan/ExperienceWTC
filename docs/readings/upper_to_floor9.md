@@ -13,7 +13,7 @@ in `src/building/tower_a_columns.ts` (both towers).
   (ASSUMED until read off the AISC 1966 pages).
 - Type changes at the "9 7" row: 501 / 508 / 1001 / 1008 567 → 463 (one PL3); 1003 / 1006 463 → 354.
 - 507B / 1007B: their "3 1" row starts on the truss (det A1): one piece El 310 – 347. 707B / 806B: "1 296" (A3) then "3 1".
-- Where a rolled piece stands on a box (702, 705, 707, 802, 805, 806 at El 393) a 1" plate closes the box (ASSUMED); a 1" cap at
+- Where a rolled piece stands on a box (702, 705, 707, 802, 805, 806 at El 393): the details 304 since v2.10.2a (`columns_below_floor1.md`), Tower B a 1" plate (ASSUMED); a 1" cap at
   El 417 (ASSUMED; the column carries on). The old 1-ft "1 inch" cap at El 313 was a bug (fixed).
 
 ## Exterior wall El 318 – 363, Drawing Book 1 (1-A2-7, 8 / 1-B2-7, 8; types 1-A2-23 / 1-B2-27)
@@ -83,7 +83,7 @@ El 350'-3" spandrel, sheet by sheet (Book 1):
   ASSUMED). A 1" stiffener PL (Fy 36) 8 1/2" from each splice (where 1-A2-58 bends the plate at the splice end).
 - Splices: 1-A2-38 (A11 – A13, the bow ties): 2 PL 1'-2 1/2" × 1" × 2'-2", 32 A490 bolts; 1-A2-39 (A14, the plain spandrels):
   PL 1'-2 1/2" × 1" × 3'-2" on the sloping outer face and 1'-2 1/2" × 3/4" × 3'-2" (Fy 50) inside, 48 bolts; 1-A2-40 (B11 – B13,
-  the Floor 2 spandrel): 2 PL 1'-4" × 1" × 3'-8", 44 bolts (placed centred in the 4'-6" depth: ASSUMED). Bolts not modelled.
+  the Floor 2 spandrel): 2 PL 1'-4" × 1" × 3'-8", 44 bolts (centred in the 4'-6" depth: confirmed, v2.10.2a). Bolts: v2.10.2a, below.
 - The Floor 2 spandrel (1-A2-26 5000, 1-A2-29 6000, 1-A2-33 7000): PL8 2" on the reference line, 4'-6" deep, 6" under El 332,
   PL9 1'-0" flanges — as built in v2.0.21, the same on every type; only the splice plates are new.
 
@@ -117,8 +117,8 @@ Corners:
 - **Spandrel splices (2-AB2-23, 24):** B: 9" × 1/2" × 6'-4" PL each side of B4, 1" in from its top and bottom (first bolt 3" down),
   25 bolts at 3" (B11 – B13 differ only in bolt size); D: 16" × t × 7'-4" PL each side of D4, 1" in, 44 bolts at 4", t 1/2" (D11,
   D12), 5/8" (D13), 3/4" (D14). Splices 1'-8" off the outer columns of each panel (mid-way between panels). Corner panels' types
-  from 2-AB2-22 (SCL / SCR; SCL taken as column 1's end: ASSUMED); the typical panels' from the 2-A1 / 2-B1 schedules, whose splice
-  columns were not transcribed: D13 (5/8") ASSUMED. Bolts not modelled (as Floor 2 and El 350).
+  from 2-AB2-22 (SCL / SCR; which end each is: corrected in v2.10.2a); the typical panels' from the 2-A1 / 2-B1 schedules: Tower A's read in v2.10.2a,
+  Tower B's still D13 (5/8") ASSUMED. Bolts: v2.10.2a, below.
 - **Column splices at the stubs' tops (2-AB2-25 .. 30):** 102 / 103 (the corner columns 1 / 3, 2-AB2-22 "upper splice"): butt PL
   1 3/8" (Fy 50) inside the box flush with the splice, bolted to the column above's through 4 holes; hand holes 6" wide, 3" radius
   ends 2" apart, 5" – 13" under the splice, "leave open" (on the inside face: ASSUMED). 41 (corner column 2, 200 / 400): butt PL
@@ -171,3 +171,20 @@ full width or depth and which sit between them; Book 1's column types spot-check
   stub's line as v2.0.23 - 2.1.17 had it. Corner tree columns likewise (7" at the bottom).
 - The bevel is 3" rise to 1" run: B3 is 3/8" (1" thinner than B4's 1 3/8"); v2.0.30 - 2.1.18 had B3 as B2, which made the bevel shallow.
 - B4 is one plate from Level C up to the bevel's foot (3" under Level B), then a 3" strip: square between the stubs, bevelled under them.
+
+## v2.10.2a: the exterior wall's splices, one by one, with their bolts (Tower A)
+- **The corner panels' columns 1 and 3 (2-AB2-22) were exchanged.** Column 1 is the previous wall's x59, column 3 this wall's x01, left to right as the panels run.  Two things
+  show it: the plates below (D1 1 3/4" stands on 5003's 1 3/4", 1 7/16" on 5022's 1 1/2"), and SCL / SCR, which now name the same splice as the panel beside.  Fixed in both towers.
+- **El 363, the wall's columns to the trees (1-A2-7, 8 "UCS"; 2-AB2-29, 30):** 501 under the 5000s, 701 / 702 / 703 / 704 under the rest by type: full penetration on the sides,
+  weld #4 7/16", 3/4", 1", 1 1/8", 1 1/4" on the faces.  The erection lugs' stubs as at the other column splices (ASSUMED).
+- **Every spandrel stops 1/4" each side of its splice line:** the plates cross a 1/2" gap (1-A2-38 .. 40, 2-AB2-23, 24).  Both towers.
+- **El 350'-3":** the splice plates are "2 req" on each face, outside and inside of each PL5: the inner ones were missing.  Bow ties 1-A2-38: 32 bolts a face, 8 rows at 3 1/4", at
+  2" and 5 1/2" each side; A11 1 1/4", A12 1 1/8", A13 1".  Plain ones 1-A2-39 (A14): 48 - 1 1/8" a face, 12 rows at 3".  Fill plates where the two PL5s differ (ASSUMED).
+  The outside plates of the plain ones lie 1/32" off the sloping faces, whose slopes differ by 0.3 degrees.
+- **PL6 of the El 350'-3" boxes (1-A2-25, 28, 31 enlarged):** it runs straight from 1'-4 1/2" (its outer face, at the column) to 11 1/2" at the 1" stiffener and stops there: past
+  it the pocket round the splice is open above and below, so the bolts' nuts can be seen from above and below.  The stiffener is as high as PL5's edges.  Both towers.
+- **Floor 2 spandrel (1-A2-40):** 44 bolts, 11 rows at 4", at 2 1/2" and 6" each side, the first 7" under the top; B11 1 1/4", B12 1 1/8", B13 1".
+- **The trees:** Floor 9 (2-AB2-23): 25 bolts EACH side of the line at 3"; B11 7/8", B12 1", B13 1 1/8".  Floor 7 (2-AB2-24): 44 EACH side, 22 rows at 4"; D11 1", D12 and D13 1 1/8",
+  D14 1 1/4".  Heads outside (note 1 there; ASSUMED for Book 1's).  Each panel's types and D7 / D8's thicknesses now from 2-A1-2 .. 13.
+- **The stubs' tops (El 418.96):** the four bolts through each butt plate belong to the columns above: they come with them.
+- **Tower B:** the shared corrections apply (the gaps, PL6, the stiffeners, the corner columns); its splice schedules (1-B2-7, 8, 2-B1) were not read: no bolts there yet.

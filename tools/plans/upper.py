@@ -237,11 +237,38 @@ PANELS = {
           300: withF(W100, {4: 21, 5: 21}),                      # 315B, 318B F21 (2-B1-8)
           400: withF(W200, {2: 11, 8: 15, 9: 15})},              # 409B F11; 427B, 430B F15 (2-B1-11, 12)
 }
-# corner panels (2-AB2-22): column 1 / 3 (B1, B2, B3, C1, C2, D1, D2), column 2 (PL1, PL2, PL3)
+# corner panels (2-AB2-22): column 1 / 3 (B1, B2, B3, C1, C2, D1, D2), column 2 (PL1, PL2, PL3).  Column 1 is the PREVIOUS wall's x59, column 3
+# this wall's x01 (v2.10.2a: left to right as the panels; D1 matches the columns below, 5003's 1 3/4" and 5022's 1 1/2", and SCL / SCR the neighbours')
 CA1 = ('2-3/16', '11/16', '11/16', '2-3/16', '11/16', '1-7/16', '5/8'); CA3 = ('2-1/2', '3/4', '3/4', '2-1/2', '3/4', '1-3/4', '5/8')
 CORNER = {'A': {100: (CA1, CA3), 200: (CA3, CA1), 300: (CA1, CA3), 400: (CA3, CA1)},
           'B': {100: (CA1, CA3), 200: (CA3, CA1), 300: (CA1, CA3), 400: (CA3, CA1)}}
 COL2 = ('2-1/2', '3/4', '3/4')
+
+
+# v2.10.2a: the core splices' detail numbers (3-A1-2 .. 48, "lower splice det. no."), rows "3 1", "5 3", "7 5", "9 7": Tower A's
+_L = lambda s: [('301' + k) if len(k) == 1 else k for k in s.split()]
+CORE_DET_A = {k: _L(v) for k, v in {
+    501: '501A 501A 501A 502A', 502: 'L L L K', 503: 'K K K J', 504: 'H H H G', 505: 'H H H H', 506: 'L L L K', 507: 'L L L J', 508: '501A 501A 501A 502A',
+    601: 'J J J G', 602: 'K K K H', 603: 'K K K G', 604: 'H H H F', 605: 'H H H F', 606: 'K K K G', 607: 'K K K G', 608: 'J J J G',
+    701: 'J J J H', 702: 'J J J 304Q', 703: 'H H H F', 704: '101K 101K 101K 101E', 705: 'F F F 304R', 706: 'J J J G', 707: 'J J J 304Q', 708: 'J J J H',
+    801: 'L L L J', 802: 'J J J 304Q', 803: 'J J J F', 804: 'G G G E', 805: 'F F F 304T', 806: 'J J J 304Q', 807: 'J J J J',
+    901: 'J J J F', 902: 'K K K G', 903: 'K K K G', 904: 'H H H E', 905: 'L L L H', 906: 'K K K G', 907: 'K K K G', 908: 'J J J F',
+    1001: '501A 501A 501A 502A', 1002: 'L L L K', 1003: '401B 401B 401B 403B', 1004: 'H H H G', 1005: 'H H H G', 1006: '401B 401B 401B 403B', 1007: 'L L L K', 1008: '501A 501A 501A 502A'}.items()}
+
+# v2.10.2a: the spandrels' splice details by the column (panel) on their left, "SCR" (each checked against its neighbour's "SCL"):
+# El 350 (A11 .. A14) and Floor 2 (B11 .. B13), 1-A2-7 / 8, columns x01 .. x57; Level B (B11 .. B13) and Level D (D11 .. D14) with the
+# spandrel D's flanges TD7 / TD8 (inches), 2-A1-2 .. 13, panels x03 .. x57
+E350_A = {100: '14 12 12 12 12 11 11 11 11 11 11 11 11 11 11 12 12 12 12 14'.split(), 200: '14 12 13 13 12 12 12 12 12 11 11 12 12 12 12 12 13 13 12 14'.split(),
+          300: '14 12 12 12 12 11 11 11 11 11 11 11 11 11 11 12 12 12 12 14'.split(), 400: '14 12 13 13 12 12 12 12 12 11 11 12 12 12 12 12 13 13 12 14'.split()}
+E332_A = {100: '11 12 12 12 12 11 11 11 11 11 11 11 11 11 11 12 12 12 11 11'.split(), 200: '11 12 13 13 13 12 12 12 12 11 11 11 11 11 11 12 13 13 11 11'.split(),
+          300: '11 11 12 12 12 11 11 11 11 11 11 11 11 11 11 12 12 12 12 11'.split(), 400: '11 11 13 13 12 11 11 11 11 11 11 12 12 12 12 13 13 13 12 11'.split()}
+TREE_B_A = {100: ['12'] * 18 + ['13'], 200: '12 12 12 12 12 12 12 11 11 11 12 12 12 12 12 12 12 12 13'.split(), 300: ['12'] * 18 + ['13'],
+            400: '12 12 12 12 12 12 12 11 11 11 12 12 12 12 12 12 12 12 13'.split()}
+TREE_D_A = {100: '12 13 13 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 13'.split(), 200: '12 12 11 11 11 12 12 12 12 12 12 12 12 11 11 11 13 12 12'.split(),
+            300: '11 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 11 13'.split(), 400: '12 12 11 11 11 12 12 12 12 12 12 12 12 11 11 11 12 12 12'.split()}
+_W1 = [(.5, .75), (.625, .75), (.75, .875)] + [(.75, 1)] * 14 + [(.625, .875), (.5, .75)]
+_W2 = [(.5, .625)] * 3 + [(.5, .75)] * 2 + [(.5, .875)] * 9 + [(.5, .75)] * 2 + [(.5, .625)] * 3
+TREE_78_A = {100: _W1, 200: _W2, 300: _W1, 400: _W2}
 
 
 def lvl(T, keys, n, xs):
@@ -271,5 +298,18 @@ if __name__ == '__main__':
         out['corner'][tw] = {str(k): {'c1': dict(zip(('b1', 'b2', 'b3', 'c1', 'c2', 'd1', 'd2'), map(fr, v[0]))),
                                       'c3': dict(zip(('b1', 'b2', 'b3', 'c1', 'c2', 'd1', 'd2'), map(fr, v[1]))),
                                       'col2': dict(zip(('p1', 'p2', 'p3'), map(fr, COL2)))} for k, v in CORNER[tw].items()}
-    json.dump(out, open(os.path.join(ROOT, 'data/upper.json'), 'w'), indent=1)
+    for cid, dets in CORE_DET_A.items():
+        P = out['core']['A'][str(cid)]
+        assert [q['row'] for q in P] == ['31', '53', '75', '97'], cid
+        for q, d in zip(P, dets): q['det'] = d
+    out['splices'] = {'A': {}}
+    for wall in (100, 200, 300, 400):
+        ids = [f'{wall // 100}{q}' for q in POS]
+        assert len(E350_A[wall]) == len(E332_A[wall]) == len(ids) - 1 == 20, wall
+        for cid, a, b in zip(ids, E350_A[wall], E332_A[wall]): out['splices']['A'][cid] = {'e350': 'A' + a, 'e332': 'B' + b}
+        for i in range(19):
+            pid = f'{wall // 100}{3 + 3 * i:02d}'
+            out['splices']['A'][pid] |= {'treeB': 'B' + TREE_B_A[wall][i], 'treeD': 'D' + TREE_D_A[wall][i]}
+            out['panels']['A'][pid]['D'] |= {'d7': TREE_78_A[wall][i][0], 'd8': TREE_78_A[wall][i][1]}
+    json.dump(out, open(os.path.join(ROOT, 'data/upper.json'), 'w', newline='\n'), indent=1)
     print('core', len(out['core']['A']), len(out['core']['B']), 'col318', len(out['col318']['A']), 'panels', len(out['panels']['A']), len(out['panels']['B']))

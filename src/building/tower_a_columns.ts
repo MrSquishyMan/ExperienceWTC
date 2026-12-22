@@ -23,6 +23,7 @@
 import { yOf } from '../core/units';
 import { boxMinMax, FACE, type World } from '../world/world';
 import { polyPlate, type P2 } from '../gen/plate';
+import { boltAlong } from '../gen/bolt';
 import type { Cavity } from '../world/cull';
 import type { V3 } from '../core/math';
 import data from '../../data/tower_a/columns.json';
@@ -136,6 +137,12 @@ export function buildPerimeterColumns(w: World): { notes: string[]; cavities: Ca
     plate(w, box(-HW + up.t1, HW - up.t1, OUT - t2a, OUT, SPL - 2, SPL), `${SRC_P}: column ${c.id}A type ${up.type}: PL2A ${t2a}" (the upper outside face) carried 2'-0" below the splice (1-A2-21 section b-b)`, `${tag}:pl2a`);
     plate(w, box(-HW + up.t1, HW - up.t1, -HD + up.t2, OUT - t2a, SPL - BUTT * IN, SPL),
       `${SRC_P}: column ${c.id}A type ${up.type}: butt plate 5/8" at the splice (1-A2-21 section a-a)`, `${tag}:butt`);
+    // v2.10.2a: its welds (1-A2-21 sections a-a, b-b): full penetration on the sides PL1A, 5/8" bevel on the faces PL2A, their faces 1/16" proud
+    // (a shop splice inside the piece El 287 - 318: no erection lugs)
+    { const R = 1 / 16, ws = (n: string) => `${SRC_P}: column ${c.id}A type ${up.type}: splice at El ${SPL} (1-A2-21): ${n}, its face 1/16" proud`;
+      for (const sd of [-1, 1]) plate(w, box(sd > 0 ? HW : -HW - R, sd > 0 ? HW + R : -HW, -HD, OUT, SPL, SPL + t1a * IN), ws('full penetration bevel weld on PL1A'), `${tag}:weld`);
+      plate(w, box(-HW, HW, OUT, OUT + R, SPL, SPL + 0.625 * IN), ws('5/8" bevel weld on PL2A'), `${tag}:weld`);
+      plate(w, box(-HW, HW, -HD - R, -HD, SPL, SPL + 0.625 * IN), ws('5/8" bevel weld on PL2A'), `${tag}:weld`); }
     const src8 = `${SRC_P}: column ${c.id}A type ${up.type}, above the splice El ${SPL} - 318: 1'-6 3/4" x 1'-8 1/2", 7" outside the reference line (1-A2-20 section c-c)`;
     plate(w, box(-HW, HW, OUT - t2a, OUT, SPL, up.el1), `${src8}; PL2A ${t2a}" outside face`, `${tag}:pl2a`);
     plate(w, box(-HW, HW, -HD, -HD + t2a, SPL, up.el1), `${src8}; PL2A ${t2a}" inside face`, `${tag}:pl2a`);
@@ -165,12 +172,87 @@ function allPieces(c: CoreSet['cols'][number], tower: string): CPiece[] {
   if (last && last.row === '3') { last.el1 = 347; return [...own, ...up.filter(p => p.row !== '31')]; }
   return [...own, ...up];
 }
-/** core splices' weld #1 (inches): 3-AB2-10 (301), 3-AB2-15 (401 / 402), 3-AB2-19 (501A / 502A); 301A is full penetration (its
+/** core splices' weld #1 (inches): 3-AB2-10 (301), 3-AB2-15 (401 / 402), 3-AB2-16 (403), 3-AB2-19 (501A / 502A); 301A is full penetration (its
  *  face taken 1") */
 const SPLICE_WELD: Record<string, number> = { '301A': 1, '301B': 5 / 8, '301C': 11 / 16, '301D': 3 / 4, '301E': 13 / 16, '301F': 7 / 8, '301G': 15 / 16,
   '301H': 1, '301J': 17 / 16, '301K': 9 / 8, '301L': 19 / 16, '301M': 11 / 8, '401A': 17 / 16, '401B': 19 / 16, '402A': 17 / 16, '402B': 19 / 16,
-  '402C': 11 / 8, '402D': 11 / 8, '501A': 19 / 16, '502A': 19 / 16 };
+  '402C': 11 / 8, '402D': 11 / 8, '403B': 19 / 16, '501A': 19 / 16, '502A': 19 / 16 };
+/** column 704A's splices below Floor 1 (3-A1-21: 101K at El 245 and 277) */
+const DET_704: Record<string, string> = { '704:245': '101K', '704:277': '101K' };
 const fmtWeld = (v: number) => { const n = Math.round(v * 16), whole = Math.floor(n / 16), r = n % 16; if (!r) return `${whole}"`; let a = r, b = 16; while (a % 2 === 0) { a /= 2; b /= 2; } return `${whole ? whole + ' ' : ''}${a}/${b}"`; };
+/** v2.10.2a: the bolted splices of the rolled columns, 3-AB2-3 (detail 101): a plate on each flange across the splice, rows 2", 5", 8" .. from the
+ *  line, 2" to the plate's ends.  d: the bolts in bearing, in friction (where fills are needed); n a flange; rows; plate w x t; gauges g1, g2 (inches) */
+const SPLICE_101: Record<string, { d: [number, number]; n: number; rows: number; w: number; t: number; g1: number; g2?: number }> = {
+  '101E': { d: [0.875, 1.125], n: 16, rows: 8, w: 16, t: 5 / 8, g1: 11.5 }, '101H': { d: [0.75, 0.875], n: 8, rows: 4, w: 9, t: 3 / 8, g1: 5.5 },
+  '101J': { d: [0.75, 0.875], n: 8, rows: 4, w: 9, t: 3 / 8, g1: 5.5 }, '101K': { d: [1, 1.25], n: 20, rows: 6, w: 16, t: 7 / 8, g1: 5.5, g2: 3 } };
+function wfSplice(w: World, x: number, z: number, el: number, lo: WFDim, up: WFDim, det: string, depthAlong: 'x' | 'z', src: string, tag: string) {
+  const D = SPLICE_101[det]; if (!D) throw new Error('no splice ' + det);
+  const y = yOf(el), hl = lo.d / 2, hu = up.d / 2, face = Math.max(hl, hu), fill = Math.abs(hl - hu), half = 2 + 3 * (D.rows / 2 - 1) + 2, fr = fill > 1 / 64, dia = D.d[fr ? 1 : 0];
+  // local (a along the flange, b along the depth, e up from the splice), inches
+  const at = (a: number, b: number, e: number): V3 => (depthAlong === 'z' ? [x + a * IN, y + e * IN, z + b * IN] : [x + b * IN, y + e * IN, z + a * IN]);
+  const bx = (a0: number, a1: number, b0: number, b1: number, e0: number, e1: number): Box => { const p = at(a0, b0, e0), q = at(a1, b1, e1); return [Math.min(p[0], q[0]), p[1], Math.min(p[2], q[2]), Math.max(p[0], q[0]), q[1], Math.max(p[2], q[2])]; };
+  const s = `${src}: splice ${det} at El ${el} (Drawing Book 3, 3-AB2-3)`, cols = D.g2 ? [-D.g1 / 2 - D.g2, -D.g1 / 2, D.g1 / 2, D.g1 / 2 + D.g2] : [-D.g1 / 2, D.g1 / 2];
+  const full = D.rows * cols.length;
+  for (const sg of [-1, 1]) {
+    const o = (b0: number, b1: number): [number, number] => (sg > 0 ? [b0, b1] : [-b1, -b0]);
+    plate(w, bx(-D.w / 2, D.w / 2, ...o(face, face + D.t), -half, half), `${s}: splice PL ${D.w}" x ${fmtWeld(D.t)} on the flange, ${D.n} - ${fmtWeld(dia)} bolts (${fr ? 'friction, elevation b-b' : 'bearing, elevation a-a'})`, `${tag}:splice`);
+    if (fr) plate(w, bx(-D.w / 2, D.w / 2, ...o(Math.min(hl, hu), face), hl < hu ? -half : 0, hl < hu ? 0 : half), `${s}: fill PL ${fill.toFixed(3)}" on the shallower piece`, `${tag}:splice`);
+    for (let r = 0; r < D.rows / 2; r++) for (const v of [-1, 1]) {
+      const e = v * (2 + 3 * r), f = v > 0 ? up : lo, hb = v > 0 ? hu : hl;
+      // where the table's number is 4 short of the full rows (101K: 20 of 24), the rows at the plate's ends keep their outer two (ASSUMED)
+      const short = D.n < full && r === D.rows / 2 - 1, cs = short ? [cols[0], cols[cols.length - 1]] : cols;
+      // the inner bolts clear of the column's fillet where it is too thick for the gauge (14WF500 and 550 with 1 1/4": 1/16" and 1/8" out, ASSUMED)
+      const amin = f.tw / 2 + f.k - f.tf + dia * 0.8125 + 0.01;
+      for (const a0 of cs) { const a = Math.sign(a0) * Math.max(Math.abs(a0), amin);
+        boltAlong(w, at(a, sg * (face + D.t), e), depthAlong === 'z' ? [0, 0, -sg] : [-sg, 0, 0], depthAlong === 'z' ? [1, 0, 0] : [0, 0, 1], (face + D.t - hb + f.tf) * IN, dia,
+          { mat: MAT, src: `${s}: ${fmtWeld(dia)} bolt, its head outside` + (short ? ' (the end row two bolts only: ASSUMED)' : ''), tag: `${tag}:bolt` }); }
+    }
+  }
+}
+/** a fillet weld on the column's plates: along `ax` (the column frame's B or D direction) from s0 to s1 (in), against the face at `f` looking `n`, on (up = 1)
+ *  or under (up = -1) the level `el`; its two legs `leg` */
+type ColBox = (x0: number, z0: number, x1: number, z1: number, e0: number, e1: number) => Box;
+function fillet(w: World, B: ColBox, sw: boolean, ax: 'x' | 'z', s0: number, s1: number, f: number, n: number, el: number, up: number, leg: number, src: string, tag: string) {
+  if (s1 - s0 < 0.05) return;
+  const m = (s0 + s1) / 2, q = ax === 'x' ? B(m, f, m, f, el, el) : B(f, m, f, m, el, el), O: V3 = [q[0], q[1], q[2]];
+  // out of the face, in the world: the column's z (ax 'x') or x (ax 'z'), exchanged in Tower B's frame
+  const N: V3 = ((ax === 'x') !== sw) ? [0, 0, n] : [n, 0, 0];
+  polyPlate(w, O, N, [0, 1, 0], [[0, 0], [leg * IN, 0], [0, up * leg * IN]], (s1 - s0) * IN, { mat: MAT, src, tag, texel: 1 / 6 });
+}
+/** v2.10.2a: a rolled column on a box, 3-AB2-13 (details 304Q, R, T): the butt plate t under the splice line, the box's outline, welds #1 (bevel, on the
+ *  box's long faces) and #2 (fillet, on its ends), 1/2" fillets #4 round the rolled piece's flanges, two L 8 x 6 x 5/8 x 0'-8" on the web */
+const SPLICE_304: Record<string, [number, number, number]> = { '304Q': [5, 17 / 16, 3 / 4], '304R': [4, 1, 5 / 8], '304T': [6, 13 / 16, 3 / 4] };
+function splice304(w: World, B: ColBox, sw: boolean, p: CPiece, over: CPiece, s: WFDim, eTop: number, src: string, tag: string) {
+  const [tb, w1b, w2f] = SPLICE_304[over.det!], b = p.B! / 2, d = p.D! / 2, w1 = p.W1!, R = 1 / 16, eP = eTop - tb * IN, wt = `${tag}:weld`;
+  const s4 = `${src}: splice ${over.det} at El ${eTop} (3-AB2-13)`;
+  plate(w, B(-b, -d, b, d, eP, eTop), `${s4}: butt PL ${tb}" x ${p.B}" x ${p.D}" on the box, its top the splice line`, `${tag}:butt`);
+  for (const sg of [-1, 1]) {
+    plate(w, B(sg > 0 ? b : -b - R, -d, sg > 0 ? b + R : -b, d, eP - w1b * IN, eP), `${s4}: weld #1 ${fmtWeld(w1b)}, bevel groove on the box's long faces, its face 1/16" proud`, wt);
+    // #2: under the plate on the box's ends (PL1, 1 1/2" in from the PL2s' ends)
+    fillet(w, B, sw, 'x', -w1 / 2, w1 / 2, sg * (d - 1.5), sg, eP, -1, w2f, `${s4}: weld #2 ${fmtWeld(w2f)} fillet on the box's end`, wt);
+  }
+  // the rolled piece: its depth along B (Tower A's x), its flanges with their cover plates; the fillets #4 along their two faces
+  const cv = over.cover, hd = s.d / 2, hf = s.bf / 2, kw = s.k - s.tf + s.tw / 2;
+  for (const sg of [-1, 1]) {
+    const hc = cv ? cv.w / 2 : hf;
+    fillet(w, B, sw, 'z', -hc, hc, sg * (hd + (cv?.t ?? 0)), sg, eTop, 1, 0.5, `${s4}: weld #4 1/2" fillet round the flange`, wt);
+    for (const [a0, a1] of [[kw, hf], [-hf, -kw]]) fillet(w, B, sw, 'z', a0, a1, sg * (hd - s.tf), -sg, eTop, 1, 0.5, `${s4}: weld #4 1/2" fillet round the flange`, wt);
+  }
+  // the erection angles: the 8" leg up the web (1/8" shims), the 6" leg on the plate; 4 - 3/4" at 5 1/2" (their size, and rows 2 3/4" and 6 3/4" up:
+  // ASSUMED), the 2 5/16" lifting hole not cut
+  const sh = 0.125, ta = 0.625, z0 = s.tw / 2;
+  for (const sz of [-1, 1]) {
+    const L = (q0: number, q1: number): [number, number] => (sz > 0 ? [q0, q1] : [-q1, -q0]);
+    for (const [q0, q1, h, nm] of [[z0, z0 + sh, 8, '1/8" shim'], [z0 + sh, z0 + sh + ta, 8, 'L 8 x 6 x 5/8 x 8" on the web, 8" leg vertical'], [z0 + sh + ta, z0 + sh + 6, ta, 'L 8 x 6 x 5/8 x 8" on the web, its 6" leg on the butt plate']] as [number, number, number, string][]) {
+      const [a0, a1] = L(q0, q1); plate(w, B(-4, a0, 4, a1, eTop, eTop + h * IN), `${s4}: ${nm}`, `${tag}:angle`);
+    }
+  }
+  const zb = z0 + sh + ta;
+  for (const a of [-2.75, 2.75]) for (const e of [2.75, 6.75]) {
+    const q = B(a, zb, a, zb, eTop + e * IN, eTop + e * IN);
+    boltAlong(w, [q[0], q[1], q[2]], sw ? [-1, 0, 0] : [0, 0, -1], [0, 1, 0], 2 * zb * IN, 0.75, { mat: MAT, src: `${s4}: 3/4" bolt through the angles and the web (4 at a 5 1/2" gauge; size and rows ASSUMED)`, tag: `${tag}:bolt` });
+  }
+}
 export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: string[]; cavities: Cavity[] } {
   const cavities: Cavity[] = [], Y = yOf, sw = set.swap;
   let welds = 0;
@@ -186,21 +268,29 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
       // the pit columns (703, 704, 803 from El 227) stand in their pit: Tower A's since v2.1.1 (src/building/foundations.ts); Tower B's
       // pit is not built yet (its foundations: a later round), so its part below El 241 stays hidden
       const parts: [number, number, boolean][] = p.el0 < CORE_BASE_EL && set.tower !== 'A' ? [[p.el0, CORE_BASE_EL, true], [CORE_BASE_EL, p.el1, false]] : [[p.el0, p.el1, false]];
-      for (const [e0, e1, hide] of parts) {
-        const src = `${set.src} (column ${c.id}${set.tower}, row "${UPROW[p.row] ?? set.rowName(p.row)}"), El ${e0} - ${e1}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
+      for (const [e0, eTop, hide] of parts) {
+        const src = `${set.src} (column ${c.id}${set.tower}, row "${UPROW[p.row] ?? set.rowName(p.row)}"), El ${e0} - ${eTop}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
         if (p.shape) {
-          wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(e1), p.shape, sw ? 'z' : 'x', src, tag, hide);
+          wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(eTop), p.shape, sw ? 'z' : 'x', src, tag, hide);
+          // v2.10.2a: a rolled piece on a rolled one: the bolted splice (3-AB2-3)
+          const below = c.pieces[c.pieces.indexOf(p) - 1], det = p.det ?? DET_704[`${c.id}:${p.el0}`];
+          if (set.tower === 'A' && below?.shape && det && e0 === p.el0) {
+            wfSplice(w, c.x, c.z, e0, set.wf[below.shape] ?? WF[below.shape], set.wf[p.shape] ?? WF[p.shape], det, sw ? 'z' : 'x', `${set.src} (column ${c.id}${set.tower}, row "${UPROW[p.row] ?? set.rowName(p.row)}")`, tag); welds++;
+          }
           if (p.cover) {   // types 214 / 215: a cover plate T1 x W1 on each flange, centred (3-AB2-5, as drawn; sizes 3-A1 / 3-B1)
             const s = WF[p.shape] ?? set.wf[p.shape], dd = s.d / 2, t = p.cover.t, hw = p.cover.w / 2;
             for (const sg of [-1, 1]) {
               const a0 = sg > 0 ? dd : -dd - t, a1 = sg > 0 ? dd + t : -dd;   // along the depth (x for Tower A, z for B)
-              plate(w, sw ? [c.x - hw * IN, Y(e0), c.z + a0 * IN, c.x + hw * IN, Y(e1), c.z + a1 * IN] : [c.x + a0 * IN, Y(e0), c.z - hw * IN, c.x + a1 * IN, Y(e1), c.z + hw * IN],
+              plate(w, sw ? [c.x - hw * IN, Y(e0), c.z + a0 * IN, c.x + hw * IN, Y(eTop), c.z + a1 * IN] : [c.x + a0 * IN, Y(e0), c.z - hw * IN, c.x + a1 * IN, Y(eTop), c.z + hw * IN],
                 `${src}: type ${p.type}, ${p.shape} + PL ${p.cover.t}" x ${p.cover.w}" on the flange`, `${tag}:cover`);
             }
           }
           continue;
         }
         const b = p.B! / 2, d = p.D! / 2, t1 = p.T1!, t2 = p.T2!, w1 = p.W1!;
+        // under a rolled piece (v2.10.2a, details 304) the box stops under its butt plate
+        const over = c.pieces[c.pieces.indexOf(p) + 1], d304 = over?.shape && over.det && eTop === p.el1 ? SPLICE_304[over.det] : undefined, e1 = d304 ? eTop - d304[0] * IN : eTop;
+        if (d304) { splice304(w, B, sw, p, over, set.wf[over.shape!] ?? WF[over.shape!], eTop, `${set.src} (column ${c.id}${set.tower})`, tag); welds++; }
         const s0 = `${src}: type ${p.type}, ${p.B}" x ${p.D}"`;
         plate(w, B(-b, -d, -b + t2, d, e0, e1), `${s0}; PL2 ${t2}" x ${p.D}"`, `${tag}:pl2`, hide);
         plate(w, B(b - t2, -d, b, d, e0, e1), `${s0}; PL2 ${t2}" x ${p.D}"`, `${tag}:pl2`, hide);
@@ -215,7 +305,7 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
           } else plate(w, B(-t3 / 2, -zi, t3 / 2, zi, e0, e1), `${s0}; PL3 ${t3}" x ${p.W3}"`, `${tag}:pl3`, hide);
         }
         const nextP = c.pieces[c.pieces.indexOf(p) + 1];
-        if (nextP && nextP.shape && e1 === p.el1) {   // a rolled piece stands on this box: a 1" plate closes the box under it (ASSUMED)
+        if (nextP && nextP.shape && !d304 && e1 === p.el1) {   // a rolled piece stands on this box: a 1" plate closes the box under it (ASSUMED)
           plate(w, B(-b + t2, -d + 1.5 + t1, b - t2, d - 1.5 - t1, e1 - IN, e1), `${s0}: splice El ${e1}, ${nextP.shape} above; a 1" plate closes the box (ASSUMED)`, `${tag}:cap`);
           plate(w, B(-w1 / 2, -d, w1 / 2, -d + 1.5, e1 - IN, e1), `${s0}: splice El ${e1}, closing plate past PL1 (ASSUMED)`, `${tag}:cap`);
           plate(w, B(-w1 / 2, d - 1.5, w1 / 2, d, e1 - IN, e1), `${s0}: splice El ${e1}, closing plate past PL1 (ASSUMED)`, `${tag}:cap`);
@@ -225,7 +315,7 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
         // 1/16" proud of the plate
         const prev = c.pieces[c.pieces.indexOf(p) - 1], det = p.det ?? '', ws = SPLICE_WELD[det];
         if (prev && !prev.shape && ws && e0 === p.el0 && !hide) {
-          const R = 1 / 16, wsrc = `${s0}: splice ${det} at El ${e0} (Drawing Book 3, ${det.startsWith('301') ? '3-AB2-10' : det.startsWith('40') ? '3-AB2-15' : '3-AB2-19'}): weld #1 ${fmtWeld(ws)}, bevel groove all round, its face ${R * 16}/16" proud`;
+          const R = 1 / 16, wsrc = `${s0}: splice ${det} at El ${e0} (Drawing Book 3, ${det.startsWith('301') ? '3-AB2-10' : det.startsWith('403') ? '3-AB2-16' : det.startsWith('40') ? '3-AB2-15' : '3-AB2-19'}): weld #1 ${fmtWeld(ws)}, bevel groove all round, its face ${R * 16}/16" proud`;
           plate(w, B(-b - R, -d, -b, d, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
           plate(w, B(b, -d, b + R, d, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
           if (!(det.startsWith('301') && p.D! >= 28)) {
@@ -276,6 +366,11 @@ export function buildInteriorColumns(w: World, set: InteriorSet = A_INT): { note
   for (const c of set.cols)
     for (const p of c.pieces)
       wfColumnSet(w, set.wf, c.x, c.z, Y(p.el0), Y(p.el1), p.shape, set.depthAlong, `${set.src}, column ${c.id}${set.tower}, El ${p.el0} - ${p.el1}` + (p.el1 === 309.125 ? ' (its top level with Floor 1\'s beams\', El 309\'-1 1/2": details 101C / 102C, 6-AB2-2.2 / 3.2)' : ''), `${set.tag}:${c.id}`);
+  // v2.10.2a: the splices at El 277 (6-A6-2 .. 4: 101J on the 14WF43 / 48, 101H on the rest; 3-AB2-3)
+  if (set.tower === 'A') for (const c of set.cols) {
+    const [lo, up] = c.pieces, det = ['14WF43', '14WF48'].includes(up.shape) ? '101J' : '101H';
+    wfSplice(w, c.x, c.z, up.el0, set.wf[lo.shape], set.wf[up.shape], det, set.depthAlong, `${set.src}, column ${c.id}${set.tower}`, `${set.tag}:${c.id}`);
+  }
   return { notes: [`Tower ${set.tower}: ${set.cols.length} interior columns to Floor 1 (Drawing Book 6)`] };
 }
 void FACE;
