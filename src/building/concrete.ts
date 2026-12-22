@@ -13,6 +13,7 @@
 // restore concrete": the posts' cap plates sit in the casing's soffit with a clip each side (L 2 x 2 x 1/4 x 0'-5": ASSUMED, no size).
 import { yOf } from '../core/units';
 import { type World, solidAABB } from '../world/world';
+import { solidFaces } from '../world/cutgeom';
 import b5 from '../../data/tower_a/b5_concrete.json';
 import b4 from '../../data/tower_a/b4_concrete.json';
 import b3 from '../../data/tower_a/b3_concrete.json';
@@ -20,6 +21,7 @@ import b2 from '../../data/tower_a/b2_concrete.json';
 import b1 from '../../data/tower_a/b1_concrete.json';
 import f1 from '../../data/tower_a/f1_concrete.json';
 import f1i from '../../data/tower_a/f1i_concrete.json';
+import f2 from '../../data/tower_a/f2_concrete.json';
 import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair, type IronStair } from './iron_stair';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
@@ -37,13 +39,14 @@ interface Ramp { x0: number; x1: number; z_low: number; z_high: number; bot: num
 interface Poly { pts: [number, number][]; bot: number; top: number; tag: string; src: string }
 interface Box { x0: number; x1: number; z0: number; z1: number; bot: number; top: number; tag: string; mat: string; src: string }
 interface Prism { pts: [number, number][]; z0: number; z1: number; tag: string; mat: string; src: string }   // (x, El) outline, between two z's
-interface Data { level: string; source: string; guards?: Guard[]; ladders?: Ladder[]; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
+interface Slope { pts: P2[]; bot: number; plane: [number, number, number]; tag: string; src: string }   // a convex plan outline, its top the plane El = c + a x + b z ([a, b, c])
+interface Data { level: string; source: string; slopes?: Slope[]; guards?: Guard[]; ladders?: Ladder[]; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
 const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
 
-export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I'): { notes: string[] } {
-  const D = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i }[level] as unknown as Data, lv = level.toLowerCase();
+export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2'): { notes: string[] } {
+  const D = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2 }[level] as unknown as Data, lv = level.toLowerCase();
   const ft = (e: number) => { const r = e - 242, f = Math.floor(r + 1e-6); return `+${f}'-${Math.round((r - f) * 12)}"`; };
   // v2.2.21, B4 (SCA-4 / SCA-3): the 15" slab, top El 264'-0", its underside on the beams' tops (RULES 62), no casings; SCA-3's 13" slab
   // 2" down in the south core; A-A-10's ramp, 6" over 12'-0" across the corridor north of the core, a wedge on the slab
@@ -63,21 +66,28 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
   // (the forms butt the flange): its lowest layer, up to the flange's top, is left out over the flange.  Floor 1 and up: the bare beams only (a cased beam's
   // flange is out of sight in its casing).  Found and checked with zfight_scan.ts GAP=0.06; B1 - B6 are left as they were.
   const cased = (x: number, z: number) => D.casings.some(k => x > k.x0 - 1e-3 && x < k.x1 + 1e-3 && z > k.z0 - 1e-3 && z < k.z1 + 1e-3);
-  const fl: { q: P2[]; b: number; t: number; lo: number[]; hi: number[] }[] = [];
-  if (/^f/.test(lv)) for (const s of w.solids) if (s.tag.startsWith(`str:${lv}:beam:`) && /:(tf|pl1)$/.test(s.tag)) {
-    const b = solidAABB(s), [X, , Z] = s.basis, [hx, , hz] = s.h;
-    if (s.cuts.length || Math.abs(s.basis[1][1]) < 0.999) continue;
-    const at = (p: number, r: number): P2 => [s.c[0] + X[0] * p + Z[0] * r, s.c[2] + X[2] * p + Z[2] * r];
-    if ([-0.95, -0.5, 0, 0.5, 0.95].every(k => cased(...at(k * hx, 0)))) continue;
-    fl.push({ q: [at(-hx, -hz), at(hx, -hz), at(hx, hz), at(-hx, hz)], b: b.min[1], t: b.max[1], lo: [b.min[0], b.min[2]], hi: [b.max[0], b.max[2]] });
+  const fl: { q: P2[]; m: P2; b: number; t: number; lo: number[]; hi: number[] }[] = [];
+  // (v2.10.3: a flange with mitred or cut ends too, by its footprint; on Floor 2 also the joints' plates whose underside lies in the soffit's plane)
+  if (/^f/.test(lv)) for (const s of w.solids) if (s.tag.startsWith(`str:${lv}:beam:`) && /:(tf|pl1)$/.test(s.tag) || lv === 'f2' && /^str:f2:conn:.*:(stub|ledge|topPL)$/.test(s.tag)) {
+    const down = [0, 1, 2].find(k => Math.abs(s.basis[k][1]) > 0.999); if (down === undefined) continue;
+    const face = solidFaces(s.h, s.cuts).find(f => f && f.n[0] * s.basis[0][1] + f.n[1] * s.basis[1][1] + f.n[2] * s.basis[2][1] < -0.999); if (!face) continue;
+    const q = face.poly.map((p): P2 => [s.c[0] + s.basis[0][0] * p[0] + s.basis[1][0] * p[1] + s.basis[2][0] * p[2], s.c[2] + s.basis[0][2] * p[0] + s.basis[1][2] * p[1] + s.basis[2][2] * p[2]]);
+    const b = solidAABB(s), m: P2 = [q.reduce((v, p) => v + p[0], 0) / q.length, q.reduce((v, p) => v + p[1], 0) / q.length];
+    if ([...q, m].every(p => cased(m[0] + (p[0] - m[0]) * 0.95, m[1] + (p[1] - m[1]) * 0.95))) continue;
+    fl.push({ q, m, b: b.min[1], t: b.max[1], lo: [b.min[0], b.min[2]], hi: [b.max[0], b.max[2]] });
   }
   let cast = 0;
   /** a slab piece (its convex outline, El bot - top), less the flanges whose underside is within 0.1" of its soffit */
   const slabPiece = (pts: P2[], bot: number, top: number, src: string, tag: string) => {
     const y = yOf(bot), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-    const put = (P: P2[], e0: number, e1: number) => {
+    const put = (P: P2[], e0: number, e1: number): void => {
+      // (a solid carries four cuts: an outline with more slanting sides, a corner cut off by skew flanges, is laid in two; v2.10.3)
+      P = P.map((p): P2 => [Math.round(p[0] * 1e4) / 1e4, Math.round(p[1] * 1e4) / 1e4]).filter((p, i, Q) => { const q = Q[(i + 1) % Q.length]; return p[0] !== q[0] || p[1] !== q[1]; });
+      if (P.length < 3) return;
+      const lim = [0, 1].map(k => [Math.min(...P.map(p => p[k])), Math.max(...P.map(p => p[k]))]), onBox = (p: P2, q: P2) => [0, 1].some(k => Math.abs(p[k] - q[k]) < 1e-6 && lim[k].some(v => Math.abs(p[k] - v) < 1e-6));
+      if (P.filter((p, i) => !onBox(p, P[(i + 1) % P.length])).length > 4) { const m = P.length >> 1; put(P.slice(0, m + 1), e0, e1); put([...P.slice(m), P[0]], e0, e1); return; }
       const px = P.map(p => p[0]), pz = P.map(p => p[1]), a = [Math.min(...px), Math.max(...px), Math.min(...pz), Math.max(...pz)], area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, rect = area > (a[1] - a[0]) * (a[3] - a[2]) - 1e-6;
-      if (a[1] - a[0] < 1e-3 || a[3] - a[2] < 1e-3) return;
+      if (a[1] - a[0] < 1e-3 || a[3] - a[2] < 1e-3 || area < 2e-3 * Math.hypot(a[1] - a[0], a[3] - a[2])) return;   // (v2.10.3: a sliver along a skew flange too)
       if (rect) box(w, a[0], e0, a[2], a[1], e1, a[3], 'slab', src, tag);
       else polyPlate(w, [0, (yOf(e0) + yOf(e1)) / 2, 0], [1, 0, 0], [0, 0, 1], P, e1 - e0, { mat: 'slab', src, tag, texel: 1 / 12 });
     };
@@ -86,12 +96,11 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
     const yt = Math.min(...hit.map(f => f.t)), split = bot + (yt - y);
     let P: P2[][] = [pts]; cast++;
     for (const f of hit) {
-      if (f.t > yt + 1e-3) continue;
       const next: P2[][] = [];
       for (let A of P) {
         const parts: P2[][] = [];
-        for (let i = 0; i < 4 && A.length >= 3; i++) {
-          const a = f.q[i], b = f.q[(i + 1) % 4], c = f.q[(i + 2) % 4]; let n: P2 = [b[1] - a[1], a[0] - b[0]]; const l = Math.hypot(...n); n = [n[0] / l, n[1] / l];
+        for (let i = 0; i < f.q.length && A.length >= 3; i++) {
+          const a = f.q[i], b = f.q[(i + 1) % f.q.length], c = f.m; let n: P2 = [b[1] - a[1], a[0] - b[0]]; const l = Math.hypot(...n); if (l < 1e-5) continue; n = [n[0] / l, n[1] / l];
           if (n[0] * (c[0] - a[0]) + n[1] * (c[1] - a[1]) > 0) n = [-n[0], -n[1]];         // outward
           const d = n[0] * a[0] + n[1] * a[1], out = clip2(A, [-n[0], -n[1]], -d); A = clip2(A, n, d);
           if (out.length >= 3 && Math.max(...out.map(p => n[0] * p[0] + n[1] * p[1])) > d + 1e-4) parts.push(out);
@@ -121,6 +130,19 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
   for (const p of D.polys ?? [])
     if (p.tag === 'slab') slabPiece(p.pts, p.bot, p.top, p.src, `arch:${lv}:slab`);
     else polyPlate(w, [0, (yOf(p.bot) + yOf(p.top)) / 2, 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: 'slab', src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });
+  // v2.10.3, Floor 2: the lip over the spandrel, pitched to its edge (8-AB3-47.1 B-B): the outline's box, cut by its slanted sides and by the top's plane
+  for (const p of D.slopes ?? []) {
+    const xs = p.pts.map(q => q[0]), zs = p.pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), [a, b, c0] = p.plane;
+    const y0 = yOf(p.bot), y1 = yOf(Math.max(...p.pts.map(q => c0 + a * q[0] + b * q[1]))), c: [number, number, number] = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+    const cuts: [number, number, number, number][] = [[-a, 1, -b, yOf(c0 + a * c[0] + b * c[2]) - c[1]]], mx = xs.reduce((s, v) => s + v, 0) / xs.length, mz = zs.reduce((s, v) => s + v, 0) / zs.length;
+    p.pts.forEach((q, i) => {
+      const r = p.pts[(i + 1) % p.pts.length]; let nx = r[1] - q[1], nz = q[0] - r[0];
+      if (Math.abs(nx) < 1e-6 || Math.abs(nz) < 1e-6) return;
+      if (nx * (mx - q[0]) + nz * (mz - q[1]) > 0) { nx = -nx; nz = -nz; }
+      cuts.push([nx, 0, nz, nx * (q[0] - c[0]) + nz * (q[1] - c[2])]);
+    });
+    w.solid({ c, h: [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2], cuts, mat: 'slab', src: p.src, tag: `arch:${lv}:${p.tag}` });
+  }
   // v2.6.5, B2: the elevator pits' stairs (8-AB4-12.2 D-D), outlines in the x - elevation plane
   for (const p of D.prisms ?? [])
     polyPlate(w, [0, yOf(0), (p.z0 + p.z1) / 2], [1, 0, 0], [0, 1, 0], p.pts, p.z1 - p.z0, { mat: p.mat, src: p.src, tag: `arch:${lv}:${p.tag}`, texel: 1 / 12 });
@@ -145,7 +167,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
         : c.edge ? `${D.source}: casing of ${c.shape} ${c.no} on to the opening's edge (its dimension string, or 2" past the flange: RULES 118), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : level === 'F1' ? `${D.source}: casing of ${c.shape} ${c.no} (${(c.no ?? 0) < 5000 ? 'SCA-11 note 6, 8-AB3-2' : 'the dashed pair on SCA-12, 8-AB1-5'}: 2" round the steel, ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
         : level === 'B3' || level === 'B2' || level === 'B1' ? `${D.source}: casing of ${c.shape} ${c.no ?? ''} (${level === 'B1' ? 'SCA-9 / SCA-10' : level === 'B2' ? 'SCA-7 / SCA-8' : 'SCA-5 / SCA-6'} note: "beams are encased unless otherwise shown", 8-AB1-5.1 Detail A: 2" round the steel, ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}, to the slab's underside), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`
-        : `${D.source}: casing of ${c.shape} ${c.no} (8-AB4-8.1 / 8.2: 2" round the steel, 1'-0" min., to 2" past its end; ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
+        : `${D.source}: casing of ${c.shape} ${c.no} (${level === 'F2' ? '8-AB3-2.1 / 2.2' : '8-AB4-8.1 / 8.2'}: 2" round the steel, 1'-0" min., to 2" past its end; ${c.cov && c.cov > 2.5 / 12 ? '3" under it in the core, 8-AB3-2.1 note 1' : '2" under it'}), El ${c.bot.toFixed(3)} - ${c.top.toFixed(3)}`, `arch:${lv}:casing`);
   // the concrete cast tight round the pipes through it (the user, v2.2.15 review: "the concrete floor should surround it"): each pipe's
   // square cut (its O.D.) closed down to the pipe by a collar, 96 pieces on the pipe's own facets (a trapezoid each between the pipe's
   // chord and the square's side), one per height band of concrete beside it

@@ -35,6 +35,7 @@ One piece per column. Types by column x01, x03, x06 .. x57, x59:
   PL1 notched to PL5 (detail 1). The 1" stiffeners 8 1/2" from the splice are inside the closed box: not built.
 - Corners (1-A2-41 section A-A): Floor 2 a 1" chamfer plate 4'-8" deep (its top 5" under El 332 ASSUMED) with 3/4" plates;
   El 350 a 1/2" plate 3'-2" with 3/4" plates 2 1/2" in; from inner corner to inner corner as at Floor 1.
+  (v2.10.3: the 3/4" plates are 4" wide on the OUTSIDE, cut 6" inside the column lines, with a 3/4" stiffener inside at each end: section a-a, and 8-AB3-47.8 S-S; they had been built 3" wide inside.)
 
 ## The trees, Drawing Book 2 (2-A1-2 .. 13, 2-B1-2 .. 13 schedules; 2-AB2-2 .. 22)
 Levels (2-AB2-2, Section A-A): F 363 – 372'-4" (9'-4"), E – 383'-8" (11'-4"), D – 391'-2" (7'-6"; Floor 7 1'-2" under its top),

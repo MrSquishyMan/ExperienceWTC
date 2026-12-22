@@ -655,9 +655,18 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
   // Book 1 (1-A2-41 section A-A, sections a-a): Floor 2 a 1" plate 4'-8" deep, El 350 a 1 1/2" plate 3'-2" deep, each with 3/4" plates
   const S1 = `${SRC1(T)}: corner ${wall}${T} chamfer (1-A2-41 section A-A)`, oB1 = -0.25 / Math.SQRT2;
   plateC(oB1, 1, 332 - (5 + 56) / 12, 332 - 5 / 12, `${S1}: Floor 2 plate 1" x 4'-8", its top 5" under El 332, 4 3/4" inside the reference lines`);
-  for (const el of [332 - 5 / 12 - 1 / 12 - 0.375 / 12, 332 - (5 + 56) / 12 + 1 / 12 + 0.375 / 12]) flangeC(oB1 + 1, 3, el, 0.75, `${S1}: Floor 2 3/4" plate 1" in from the edge (3" wide ASSUMED)`);
+  // v2.10.3: the 3/4" plates stand 4" out on the plaza's side of the web, cut off 6" inside the reference lines (they had been 3" wide on the inside: ASSUMED then; 8-AB3-47.8 S-S
+  // draws them there too); inside, a 3/4" stiffener in the corner between the web and each column, out to the column's inner face, at each plate's height
+  const edgeC = (el: number, th: number, src: string) => {
+    b.cut(p(L / 2, oB1 - 2, el), X, [(L + 24) / 2, 0.375 * IN, 2 * IN], [[[c1.f.n[0], 0, c1.f.n[1]], P(c1.f, 0, -6, 0)], [[c3.f.n[0], 0, c3.f.n[1]], P(c3.f, 0, -6, 0)]], `${src} 3/4" plate, 4" wide on the outside, 1" (2 1/2") in from the edge`, `${tag}:chamfer`);
+    for (const [c, s] of [[c1, -1], [c3, 1]] as [Col, number][]) {
+      const d0 = 4.75 + th * Math.SQRT2 + 0.02, leg = (13.5 - d0) * IN, O = P(c.f, s * 9.375, -13.5, el);
+      polyPlate(b.w, O, [c.f.u[0] * s, 0, c.f.u[1] * s], [c.f.n[0], 0, c.f.n[1]], [[0, 0], [leg, 0], [0, leg]], 0.75 * IN, { mat: 'steel_primer', src: `${src} 3/4" stiffener between the web and the column, inside`, tag: `${tag}:chamfer` });
+    }
+  };
+  for (const el of [332 - 5 / 12 - 1 / 12 - 0.375 / 12, 332 - (5 + 56) / 12 + 1 / 12 + 0.375 / 12]) edgeC(el, 1, `${S1}: Floor 2`);
   plateC(oB1, 1.5, E350 - 19 / 12, E350 + 19 / 12, `${S1}: El 350'-3" plate 1 1/2" x 3'-2"`);
-  for (const el of [E350 + (19 - 2.5 - 0.375) / 12, E350 - (19 - 2.5 - 0.375) / 12]) flangeC(oB1 + 1.5, 3, el, 0.75, `${S1}: El 350'-3" 3/4" plate 2 1/2" in from the edge (3" wide ASSUMED)`);
+  for (const el of [E350 + (19 - 2.5 - 0.375) / 12, E350 - (19 - 2.5 - 0.375) / 12]) edgeC(el, 1.5, `${S1}: El 350'-3"`);
   // column 2 on the chamfer's inside (2-AB2-19 h-h, b-b, q-q, r-r): 6" deep, PL1 2 1/2" sides, PL2 / PL3 3/4" faces 1 1/2" past them;
   // 1'-10" over the sides up to Floor 9's spandrel top, 1'-4" above; panels 100 / 300 from 1'-8" over Level D's bottom (measured
   // off 2-AB2-17: ASSUMED), 200 / 400 the B level only.  Its outside face PL3 lies on the inside of the D plate (o 1 1/2")
