@@ -35,6 +35,7 @@ SCA-11 rev 3, SCA-12 rev 4, SCA-13 rev 3, A-A-18 – A-A-20a, the stair sheets a
 
 - The stairs follow the floors upward from here (the user: "they can follow us upward now"): each floor's fourth round builds the flights that reach it, where their sheets are at hand.
 - From round to round without asking.  The next floor waits for the user's word.
+- The benchmark runs once per conversation, at its end, not at every round (work on the light, the materials or performance is still measured before and after).
 
 ### Handed on (HANDOFF §7)
 

@@ -119,6 +119,9 @@ changed or corrected, what was decided with the user, what is handed on, the ope
 - Tests green (or failures explained); screenshots of what changed sent to the user.
 - `HANDOFF.md` updated (header, status, queue, log); `RULES.md` if a rule changed.
 - Commit (version in the title), push. Deliver the build and screenshots.
+- **The benchmark: once per conversation, at its end** (the user, v2.9: "change benchmarks to once per conversation at the end"), against the record of the conversation before (`docs/bench/`), not at every round: in the 14 structural rounds
+  v2.8.1 – v2.9.5 it found no slowdown, and four runs had to be repeated because something else was using the computer.  If the end run is clearly slower with nothing else on the card (over about 5 %), both versions are run again in one sitting to find the cause.
+  Unchanged: a round that works on the light, the materials or performance is still measured before and after (`docs/rendering_standard.md`, RULES' lighting entry).
 
 ## 4. What this process is meant to prevent
 
