@@ -27,4 +27,4 @@ encasements but also the curbs and slabs."
 
 The pipe anchor's channels show in the (-2") floor; the slab beside them is cut round their flanges.  646's casing stands 2 1/2" past 703 / 803's face, as its shaft's edge does on B1 (RULES 128).  5933's casing is 2" off 1840's and 5951's 4" off the corner column, under the slab, on their own lines.
   The (±0) floor and the curb on the 900 line are 1 1/2" apart by their strings.  Small ends of 7" to 11" beside the hangers at x ±90 are the girders' own.
-**The finished basement levels have the column slots of 4. too** (B1 alone 289): not changed in this round.
+**The finished basement levels have the column slots of 4. too** (up to 86 at B1's core columns): not changed in this round.
