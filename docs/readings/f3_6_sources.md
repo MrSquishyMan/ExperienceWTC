@@ -1,6 +1,6 @@
 # Tower A, Floors 3 - 6 (the core only): what the sheets show, read before the round
 
-Read 2026-12-22 while the user reviewed v2.10.10.  **Nothing of this is built.**  The strings are to be read again at full size when each floor is generated; "?" marks what was not certain at this size.
+Read 2026-12-22 while the user reviewed v2.10.10.  The strings and the joints' details at full size: `f3_6_framing.md` (v2.11.0).
 
 ## Levels (6-AB5-2, -3, -3.1, -4)
 Floor 2 El 332'-0"; **Floor 3 El 344'-0"; Floor 4 El 355'-6"; Floor 5 El 367'-0"; Floor 6 El 378'-6"**; Floor 7 El 390'-0".
@@ -58,7 +58,7 @@ Concrete: SCA-16 rev 2 for all four.  Book 5's TIFF page = the page below + 36. 
 | Splices from 602 / 603 | 4'-2" / 3'-0" | 4'-2" / 3'-0" | 3'-0" / 4'-2" | 4'-2" / 3'-0" |
 | 15[ at the corners / between / at the 16WF40 | 793, 796, 790 | 794, 797, 791 | 792, 795, 789 | 794, 797, 791 |
 
-- **504 - 505, all four (rev R):** the 8B13s moved to "141'-9"" and "132'-2"", 17.4K ends.  Floor 6 has more here: an 8B13 at "138'-1 1/2"" besides, and **20-AB-6's added 12[30.4 (-4) at "138'-9""**.
+- **504 - 505, all four (rev R; corrected v2.11.0):** 16WF36 2913 at "141'-9"", 8B13s at "138'-1 1/2"" and "132'-2"", 17.4K ends.  Floor 6 has **20-AB-6's added 12[30.4 (-4) at "138'-9""** besides.
 - **Floor 4, 904 - 905 (20-AB-5):** 2913 and one 2948 changed places (2913 at "74'-2"", 2948 at "65'-8 1/2""); **added 8WF48 (-1'-0") at "103'-6""** from 2913 south to 2950.  20-AB-16 Dtl B, C.
 - **Floor 6:** an 8B13 at "113'-4"" from 1852 to the 600 row; the side channels' strings also have "103'-0"" W, "103'-7"" E.
 - Outer channels: 2'-2" from the box's centre to the ['s back; struts 12[20.7, 3 - 3/4" at 3".  795: the strut's top 3" under the box's, the [ on a 3/8" plate below it, 2 - 7/8".  796: the [ lapped by a coped strut.  797: 1 1/2" down.
@@ -88,7 +88,7 @@ Rows not listed (66 - 68, 598, 676) are in the earlier floors' files.
 235B p157?; 287G p238, 239; 294B p251; 307F p277 (its schedule p276?); 335E p332 - 334; 337B p345; 375A p425; 376A - 377A p426 - 427; 378A p429; 379A p430; 380A p431; 382A p435, 436; 382B p437, 438; 382C p439; 383A after p441
 (382D is Tower B's); 789 - 791 p550; 792 - 794 p551; 795 - 797 p552; 798, 799 p553; 800A p554; 801A p556; 802A p558; 803B p560; 804A p564; 804C p566; 805A p568; 806B p571; 810A, B p832; 810C p833; 811 p838; 812A p840; 812B p841, 842;
 812H p848; 813C p851; 813G p854; 814 p855; 815 p856; 816A p858; 817A p860; 889A p949.
-Not looked up yet: 106E, 111A, 172B, 208F, 410B, 474A, 480, 803A, 806A, 807A.
+806A p570, 807A p572, 803A p559; the rest (106E, 111A, 172B, 208F, 410B, 474A, 480) with the connections.
 
 ## Concrete, SCA-16
 - Stone concrete; **top (-0"), 4 1/2" thick** unless noted; 5" in the rooms between 1943 and 1943 (#4 @ 8).
@@ -104,15 +104,9 @@ Not looked up yet: 106E, 111A, 172B, 208F, 410B, 474A, 480, 803A, 806A, 807A.
 | Floor 3 | 19 risers (7.58") | 18 (7.67") |
 | Floor 4 | 18 | 18 |
 | Floor 5 | 18 | 18 |
-| Floor 6 | 18 | 19? (18 or 19: read again; 11'-6" to Floor 7) |
+| Floor 6 | 18 | 19 (7.26") |
 
 No. 1 (east) and 2 (west) mirror each other between "88'-9"" and the 900 row and start at Floor 2; No. 3 goes on up from Floor 2.  Stair 2's upper flight at Floor 3 is drawn longer than the others.  Make: A-AB-204, 205.
 
 ## Belongs to Floor 7
 **The catwalk** round the lobby's ceiling (A-AB-271 rev 3 framing, -272 rev 2 hangers): it hangs from Floor 7, reached from Floor 6's stair vestibules by two iron stairs.  A-A-30 shows its line only.
-
-## To settle while building
-1. SA-14 writes 3001 beside the west 2939; Book 5's 3001 is a 16WF36 of the shaft between 504 and 505.  Taken as a stray mark: 2939.
-2. SA-12 writes one 1126 as (-2).
-3. Floor 6's extra 8B13s between 504 and 505, against 20-AB-6.
-4. The riser count from Floor 6 to 7.
