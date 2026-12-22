@@ -14,3 +14,5 @@ unreal/WTC1/DerivedDataCache/
 unreal/WTC1/Binaries/
 unreal/WTC1/Build/
 unreal/WTC1/.vs/
+# v2.10.9: the user's own textures (tools/materials/user_textures.py): their makers do not allow them to be handed on
+unreal/user_scans/

@@ -133,9 +133,9 @@ def scan_material():
         if mip is not None: e.set_editor_property('mip_value_mode', unreal.TextureMipValueMode.TMVM_MIP_LEVEL); e.set_editor_property('const_mip_value', mip)
         link(at, '', e, 'UVs'); return e
     COL, NRM, MSK = (unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL, unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
-    a1, a2 = tex('Albedo', COL, T['concrete_a'], uv, -1600, -500), tex('Albedo', COL, T['concrete_a'], uv2, -1600, -300)
-    n1, n2 = tex('Normal', NRM, T['concrete_n'], uv, -1600, 0), tex('Normal', NRM, T['concrete_n'], uv2, -1600, 200)
-    d1, d2 = tex('AORough', MSK, T['concrete_d'], uv, -1600, 500), tex('AORough', MSK, T['concrete_d'], uv2, -1600, 700)
+    a1, a2 = tex('Albedo', COL, T['concrete_a'], uv, -1600, -500), tex('Albedo2', COL, T['concrete_a'], uv2, -1600, -300)
+    n1, n2 = tex('Normal', NRM, T['concrete_n'], uv, -1600, 0), tex('Normal2', NRM, T['concrete_n'], uv2, -1600, 200)
+    d1, d2 = tex('AORough', MSK, T['concrete_d'], uv, -1600, 500), tex('AORough2', MSK, T['concrete_d'], uv2, -1600, 700)
     # the scan at 7.31 and 31.7 repeats, and its mean (smallest mip): the patches' mask, and a large-scale brightening and darkening
     def scaled(k, x, y):
         c = X(unreal.MaterialExpressionConstant, x - 400, y + 60); c.set_editor_property('r', k)
@@ -144,8 +144,11 @@ def scan_material():
     b2 = tex('Albedo', COL, T['concrete_a'], scaled(31.7, -1600, -1250), -1600, -1250)
     mean = tex('Albedo', COL, T['concrete_a'], uv, -1600, -1500, mip=14)
     var = param(unreal.MaterialExpressionScalarParameter, 'Variation', 1.0, -1300, -800)
-    mask = custom('float3 w = float3(0.2126, 0.7152, 0.0722); return saturate((dot(Big, w) / max(dot(Mean, w), 0.01) - 1.0) * 3.0 + 0.5) * Strength;',
-                  unreal.CustomMaterialOutputType.CMOT_FLOAT1, [('Big', (b2, 'RGB')), ('Mean', (mean, 'RGB')), ('Strength', (var, ''))], -1100, -900)
+    # v2.10.9: the second layer may be another scan (the red steel's worn state); how sharply its patches part (3 before), how much they take (0.5) and at which
+    # of the two scales they lie (0: 31.7 repeats, 1: 7.31)
+    gain, bias, near = (param(unreal.MaterialExpressionScalarParameter, n, v, -1300, y) for n, v, y in (('MaskGain', 3.0, -700), ('MaskBias', 0.5, -620), ('MaskNear', 0.0, -540)))
+    mask = custom('float3 w = float3(0.2126, 0.7152, 0.0722); return saturate((dot(lerp(Big, Small, Near), w) / max(dot(Mean, w), 0.01) - 1.0) * Gain + Bias) * Strength;',
+                  unreal.CustomMaterialOutputType.CMOT_FLOAT1, [('Big', (b2, 'RGB')), ('Small', (b1, 'RGB')), ('Near', (near, '')), ('Gain', (gain, '')), ('Bias', (bias, '')), ('Mean', (mean, 'RGB')), ('Strength', (var, ''))], -1100, -900)
     ms = param(unreal.MaterialExpressionScalarParameter, 'MacroStrength', 0.5, -1300, -1100)
     macro = custom('float3 r = 0.5 * (B1 + B2) / max(Mean, 0.01); return lerp(float3(1, 1, 1), r, Strength);',
                    unreal.CustomMaterialOutputType.CMOT_FLOAT3, [('B1', (b1, 'RGB')), ('B2', (b2, 'RGB')), ('Mean', (mean, 'RGB')), ('Strength', (ms, ''))], -1100, -1150)
@@ -178,8 +181,10 @@ def scan_material():
         mel.set_material_instance_parent(mi, m)
         for k, suffix in (('Albedo', 'a'), ('Normal', 'n'), ('AORough', 'd')):
             mel.set_material_instance_texture_parameter_value(mi, k, T[f"{sc['scan']}_{suffix}"])
+            mel.set_material_instance_texture_parameter_value(mi, k + '2', T[f"{sc.get('scan2', sc['scan'])}_{suffix}"])
         lo_hi = sc.get('rough') or [0.0, 1.0]
-        for k, v in (('TileMetres', sc['tile']), ('Bump', sc.get('bump', 1.0)), ('RoughLo', lo_hi[0]), ('RoughHi', lo_hi[1]), ('Specular', 0.5 * sc.get('spec', 1.0))):
+        for k, v in (('TileMetres', sc['tile']), ('Bump', sc.get('bump', 1.0)), ('RoughLo', lo_hi[0]), ('RoughHi', lo_hi[1]), ('Specular', 0.5 * sc.get('spec', 1.0)),
+                     ('MaskGain', sc.get('gain', 3.0)), ('MaskBias', sc.get('bias', 0.5)), ('MaskNear', sc.get('near', 0.0)), ('MacroStrength', sc.get('macro', 0.5))):
             mel.set_material_instance_scalar_parameter_value(mi, k, float(v))
         t = sc.get('tint') or [1, 1, 1]
         mel.set_material_instance_vector_parameter_value(mi, 'Tint', unreal.LinearColor(t[0], t[1], t[2], 1))

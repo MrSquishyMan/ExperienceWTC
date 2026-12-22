@@ -115,7 +115,8 @@ components), Desktop development with C++, .NET desktop development; the Windows
 
 ## What is not here yet
 
-* Textures: the scanned materials only (11 of 20).  The others (paint, mill-scale steel, enamel, plywood, checker plate, the doors) are
+* Textures: the scanned materials only (11 of 20; since v2.10.9 the concrete and the red steel are the user's own textures, `unreal/user_scans/`, not in git:
+  `python tools/materials/user_textures.py --src <the folder with the four>` makes them again).  The others (paint, mill-scale steel, enamel, plywood, checker plate, the doors) are
   flat colours; v2.7.2's generated textures for them are at the tag `v2.7.2` (`src/render/texgen.ts`).  A faint cross-hatch is left
   on the soil under the low sun.
 * The fixtures (`site.json` has them; the site has none built yet): RectLights in lumens, MegaLights on in the project.

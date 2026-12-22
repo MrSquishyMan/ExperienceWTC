@@ -139,6 +139,9 @@ def textures():
         out = os.path.join(dst, 'T_' + f[:-5] + '.png')
         if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(os.path.join(src, f)): continue
         Image.open(os.path.join(src, f)).save(out); n += 1
+    user = os.path.join(ROOT, 'unreal', 'user_scans')   # v2.10.9: the user's own (tools/materials/user_textures.py), on this computer only
+    for f in sorted(os.listdir(user)) if os.path.isdir(user) else []:
+        if f.endswith('.png'): shutil.copyfile(os.path.join(user, f), os.path.join(dst, 'T_' + f)); n += 1
     print(f'textures: {n} converted into {dst}')
 
 def build():

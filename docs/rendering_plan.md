@@ -180,3 +180,10 @@ list of lighting faults, the lowest machine.
 - Two causes.  *Bloom*: Unreal spreads the light of the picture by its intensity, 0.675; an opening a thousand times brighter than the room then covers it.  The light scattered in the eye is a few hundredths: `wtc.Glow` 0.07.
   *One exposure for the whole picture*: the eye adapts locally; Unreal's local exposure keeps half the contrast of the large bright areas (`wtc.LocalBright` 0.5) and three quarters of the dark ones' (`wtc.LocalDark` 0.75), fading to none by night.
 - Lens flares are held at 0: an eye has none.  The meter, its limits and the night are as they were (`wtc.ExposureMinEV100`, `wtc.DuskEV`).  From the air and on the open floor the exposure is the same to 0.01 EV.  The values are chosen by eye: ASSUMED.  Cost: GPU time a frame the same within 0.1 ms at the six stops (docs/bench/v2.10.7_glare.txt).
+
+## v2.10.9: the concrete and the red steel, from the user's textures
+
+- **The steel's red is shop primer, not rust.**  The steel's median colour in six photographs of the towers going up: green 0.30 - 0.51 and blue 0.18 - 0.41 of the red (linear).  The primer up to v2.10.8 was 0.18 and 0.11: too saturated.
+  Now 0.30 and 0.19 (0.125, 0.037, 0.024), the photographs' haze making theirs paler.  At 0.155, 0.048, 0.034 it turned pink under the open sky: the hue was right, the paint too bright.
+- 0.6 % of the surface rusted through, 6 % in the worn patches; paint, rust and mill scale are dielectrics, so no metalness.  Bare and rusted bands at the splices, as some photographs have them, are not built.
+- The concrete's reflectance 0.33 (grey concrete some years old: 0.25 - 0.4).  The shader takes as many samples as before; only the second layer may now be another texture.

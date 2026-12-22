@@ -51,7 +51,7 @@ PBR.ground = { base: [0.16, 0.155, 0.145], rough: 0.95 };
  *  repeat (m), the normal map's relief, the roughness (the scan's own, remapped into [lo, hi]), the specular (1 = a plain dielectric, F0 0.04)
  *  and a tint.  The slurry wall's soil stains (v2.0.41, laid on in world space) are not carried: an overall tint toward them instead. */
 const MATTE = { rough: [0.9, 1.0] as [number, number], spec: 0.15 };
-const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?: [number, number]; spec?: number; tint?: V3 }> = {
+const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?: [number, number]; spec?: number; tint?: V3; scan2?: string; gain?: number; bias?: number; near?: number; macro?: number }> = {
   concrete: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE }, slab: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE },
   slab_trowel: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE }, cmu: { scan: 'cmu', tile: 2.0, bump: 2.2, ...MATTE },
   steel_primer: { scan: 'steel_primer', tile: 1.0 },
@@ -60,6 +60,17 @@ const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?:
   filter_stone: { scan: 'filter_stone', tile: 2.0, bump: 1.6, ...MATTE }, concrete_rough: { scan: 'concrete_rough', tile: 1.23, bump: 1.8, ...MATTE },
   ballast: { scan: 'filter_stone', tile: 3.0, bump: 1.8, ...MATTE, tint: [0.80, 0.80, 0.82] },
 };
+/** v2.10.9: the user's own textures, where they are on this computer (tools/materials/user_textures.py; they may not be handed on, so git has not got them: without
+ *  them the scans above).  One concrete for everything cast (the user), the slurry wall's tinted to the mean colour it had, tan (the user, v2.0.41); block stays block.  The red steel in
+ *  two states, `scan2` the worn one, laid in patches: `gain` how sharply they part, `bias` how much of the surface they take, `near` 1: patches of some 3 m */
+const USER = path.resolve('unreal/user_scans/user_scans.json');
+if (fs.existsSync(USER)) {
+  const mean = JSON.parse(fs.readFileSync(USER, 'utf8')) as Record<string, { mean_linear: V3 }>, cast = { scan: 'user_concrete', tile: 2.5, bump: 1, ...MATTE };
+  for (const m of ['concrete', 'slab', 'slab_trowel', 'concrete_rough']) { SCANS[m] = cast; PBR[m].base = mean.user_concrete.mean_linear; }
+  SCANS.slurry = { ...cast, tint: [1.27, 0.95, 0.62] };
+  SCANS.steel_primer = { scan: 'user_primer', scan2: 'user_primer_worn', tile: 2.0, gain: 6, bias: 0.25, near: 1, macro: 0.35 }; PBR.steel_primer.base = mean.user_primer.mean_linear;
+  console.log('the user\'s textures: concrete and red primer');
+} else console.log('the user\'s textures are not on this computer: the scans in assets/scans');
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
