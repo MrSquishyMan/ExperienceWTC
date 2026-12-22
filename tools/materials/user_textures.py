@@ -9,7 +9,7 @@
               the rust     where rusted-steel has its rust, but only the hearts of its patches, so that most of the paint is whole; its colour, roughness
                            and relief heavily-rusted-metal's; a thin rim of dark mill scale where the paint has let go; the paint round it a little stained
             Paint, rust and mill scale are all dielectrics: no metalness.  The paint's colour from photographs of the towers' steel going up: its median
-            in six of them has green 0.30 - 0.51 and blue 0.18 - 0.41 of the red (linear); taken 0.30 and 0.19, the photographs' haze making it paler, and
+            in six of them has green 0.30 - 0.51 and blue 0.18 - 0.41 of the red (linear); taken 0.29 and 0.17, the photographs' haze making it paler, and
             dark enough not to turn pink under the open sky (0.155, 0.048, 0.034 did, in the game).
 Writes T_-ready maps, rows top-down: <id>_a.png albedo (sRGB), <id>_n.png normal (DirectX, as Unreal reads it), <id>_d.png R = ambient occlusion,
 G = roughness.  They stay on this computer (.gitignore): the repository is public and the textures' makers do not allow them to be handed on.
@@ -52,7 +52,7 @@ def concrete():
     L = lin(load('patchy_cement1', 'base_color', False)); y = float((L @ LUM).mean()); L *= 0.33 / y
     return save('user_concrete', L, slopes('patchy_cement1'), load('patchy_cement1', 'occlusion'), load('patchy_cement1', 'roughness'), was_Y=round(y, 3))
 
-PAINT = np.array([0.125, 0.037, 0.024], np.float32)
+PAINT = np.array([0.125, 0.036, 0.021], np.float32)
 def primer(mid, share, stained):
     """`share` of the surface rusted through; `stained`: how strongly the paint round the rust is browned"""
     wr = load('worn-machine-metal', 'roughness'); wa = load('worn-machine-metal', 'albedo', False) @ LUM
@@ -75,7 +75,7 @@ def primer(mid, share, stained):
     # rust: heavily-rusted's own colour; its bare spots (metal there) taken as rust of the mean colour
     bare = step(0.25, 0.6, rm)[..., None]; rc = (ra * (1 - bare)).reshape(-1, 3).sum(0) / float((1 - bare).sum())
     R = (ra * (1 - bare) + rc * bare) * np.array([1.08, 0.84, 0.75], np.float32)     # a little redder: the photographs' rust is orange-brown
-    scale = np.array([0.050, 0.045, 0.043], np.float32)                # mill scale, dark grey
+    scale = np.array([0.050, 0.041, 0.035], np.float32)                # mill scale, dark grey, a little brown: neutral it looked blue under the sky
     w = rust[..., None]; L = L * (1 - lost[..., None]) + scale * rim[..., None] + R * w
     rough = np.clip(0.62 + 0.45 * fine + 0.35 * soft, 0.45, 0.85) * (1 - lost) + 0.6 * rim + np.clip(rr, 0.85, 1) * rust + 0.10 * stain
     # relief: the paint's film (a step at its broken edge), the rust's own, the scuffs

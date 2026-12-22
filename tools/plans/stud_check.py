@@ -1,10 +1,11 @@
 """Every stud on a beam's flange against the concrete over it (v2.10.7: the user found studs in the escalators' opening).
     python tools/plans/stud_check.py            lists, for each level that has them (Floors 1 and 2 on the flanges, B4 on the webs; B1 - B3 none), the studs with no concrete round them, and those whose heads stand out of it
 take_out(J, level): the first kind taken out of a level's framing as it is written (f2_framing.py; the concrete's file must be there: run f2_framing.py again when an
-opening has moved)"""
+opening has moved)
+shorten(J, level): the second kind made short enough to stay in it"""
 import json, os, sys
 from collections import Counter, defaultdict
-IN = 1 / 12; D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'tower_a'); R = 0.625 * IN          # the head's radius
+IN = 1 / 12; D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'tower_a'); R = 0.625 * IN; COVER = 0.5          # the head's radius; the concrete over a shortened stud (in)
 rd = lambda f: json.load(open(os.path.join(D, f), encoding='utf-8'))
 def inside(P, x, z):
     c = False
@@ -43,6 +44,19 @@ def take_out(J, lv):
     for r in J['stud_rows']: r['pts'] = [p for p in r['pts'] if (id(r), tuple(p)) not in kill]
     J['stud_rows'] = [r for r in J['stud_rows'] if r['pts']]; by = dict(Counter(r['src'].split(':')[0] for r, _ in bare))
     J['notes'].append(f'{len(bare)} studs left out where no slab is cast round them, an opening or its edge (ASSUMED; v2.10.7): {by}'); print('   ', J['notes'][-1])
+def shorten(J, lv):
+    """v2.10.10 (the user): a stud whose head would stand out of the concrete is made shorter, its head COVER under the surface (the lowest beside it).  Book 5 has 3" for them all"""
+    G = solids([f'{lv}_concrete.json']); rows, by, n = [], Counter(), 0
+    for r in J['stud_rows']:
+        new = defaultdict(list)
+        for p in r['pts']:
+            c = [cover(G, p[0] + a * R, p[1] + b * R, r['top']) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))]
+            new[round((min(c) - r['top']) * 12 - COVER, 2) if None not in c and r['top'] + r['h'] * IN > min(c) + 1e-3 else r['h']].append(p)
+        for h, pts in new.items():
+            q = dict(r, h=h, pts=pts)
+            if h != r['h']: q['src'] += f"; {h:g}\" long in place of {r['h']:g}\", its head {COVER:g}\" under the slab's top (the user, v2.10.10; ASSUMED)"; by[h] += len(pts); n += len(pts)
+            rows.append(q)
+    J['stud_rows'] = rows; J['notes'].append(f'{n} studs shortened to stay in the slab, {COVER:g}" under its top (the user, v2.10.10; ASSUMED), by length {dict(by)}'); print('   ', J['notes'][-1])
 def anchors(lv, conc):
     """B4's anchors, lying off the webs (`studs`: an axis, 0 x, 1 y, 2 z; the point across it; the weld c0 and the head c1): the head's middle in the concrete or not"""
     G = solids(conc); S = rd(f'{lv}_framing.json').get('studs') or []; bare = Counter()

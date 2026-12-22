@@ -184,6 +184,6 @@ list of lighting faults, the lowest machine.
 ## v2.10.9: the concrete and the red steel, from the user's textures
 
 - **The steel's red is shop primer, not rust.**  The steel's median colour in six photographs of the towers going up: green 0.30 - 0.51 and blue 0.18 - 0.41 of the red (linear).  The primer up to v2.10.8 was 0.18 and 0.11: too saturated.
-  Now 0.30 and 0.19 (0.125, 0.037, 0.024), the photographs' haze making theirs paler.  At 0.155, 0.048, 0.034 it turned pink under the open sky: the hue was right, the paint too bright.
+  Now 0.29 and 0.17 (0.125, 0.036, 0.021), the photographs' haze making theirs paler.  At 0.155, 0.048, 0.034 it turned pink under the open sky: the hue was right, the paint too bright.
 - 0.6 % of the surface rusted through, 6 % in the worn patches; paint, rust and mill scale are dielectrics, so no metalness.  Bare and rusted bands at the splices, as some photographs have them, are not built.
 - The concrete's reflectance 0.33 (grey concrete some years old: 0.25 - 0.4).  The shader takes as many samples as before; only the second layer may now be another texture.

@@ -61,13 +61,13 @@ const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?:
   ballast: { scan: 'filter_stone', tile: 3.0, bump: 1.8, ...MATTE, tint: [0.80, 0.80, 0.82] },
 };
 /** v2.10.9: the user's own textures, where they are on this computer (tools/materials/user_textures.py; they may not be handed on, so git has not got them: without
- *  them the scans above).  One concrete for everything cast (the user), the slurry wall's tinted to the mean colour it had, tan (the user, v2.0.41); block stays block.  The red steel in
+ *  them the scans above).  One concrete for everything cast (the user), the slurry wall's tinted tan (the user, v2.0.41) till it measured as it did before, in the sun and in the shade (v2.10.10); block stays block.  The red steel in
  *  two states, `scan2` the worn one, laid in patches: `gain` how sharply they part, `bias` how much of the surface they take, `near` 1: patches of some 3 m */
 const USER = path.resolve('unreal/user_scans/user_scans.json');
 if (fs.existsSync(USER)) {
   const mean = JSON.parse(fs.readFileSync(USER, 'utf8')) as Record<string, { mean_linear: V3 }>, cast = { scan: 'user_concrete', tile: 2.5, bump: 1, ...MATTE };
   for (const m of ['concrete', 'slab', 'slab_trowel', 'concrete_rough']) { SCANS[m] = cast; PBR[m].base = mean.user_concrete.mean_linear; }
-  SCANS.slurry = { ...cast, tint: [1.27, 0.95, 0.62] };
+  SCANS.slurry = { ...cast, tint: [1.32, 0.86, 0.50] };
   SCANS.steel_primer = { scan: 'user_primer', scan2: 'user_primer_worn', tile: 2.0, gain: 6, bias: 0.25, near: 1, macro: 0.35 }; PBR.steel_primer.base = mean.user_primer.mean_linear;
   console.log('the user\'s textures: concrete and red primer');
 } else console.log('the user\'s textures are not on this computer: the scans in assets/scans');

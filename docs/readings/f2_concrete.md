@@ -10,7 +10,8 @@ Built by `tools/plans/f2_concrete.py` → `data/tower_a/f2_concrete.json` → `s
 - **Floor, (−2 1/2): El 331'-9 1/2", 4 1/2" thick**, the same underside.  The finish (2 1/2") is architecture: not built.  Lightweight.
 - **Inside the doors of the east wall** (224 – 227, 233 – 236; 47.7 N-N): (−4 1/2) from the wall to 8'-0" in, 7 1/2" thick to 3'-0", then 4 1/2"; the beams there cased to 9'-6" in.  Two curved door openings in each.  Between them (227 – 233; P-P): (−4 1/2) to 2'-6".
 - **The studs of the balcony's edge beams stand out of the slab:** SA-10 has 7100 – 7106 and 7186 – 7219 at (−5), Book 5 gives them 3/4" x 3" studs, 47.10 W-W has 2 1/2" of concrete on their flange, so the heads stand 1/2" out of it, in the
-  height of the finish (A-AB-252 section A draws it: 2 1/2" of fill and carpet over the slab, the flange 5" under El 332).  The same inside the doors, 1", where the slab goes down to (−4 1/2).  All three readings are plain; built as they are.
+  height of the finish (A-AB-252 section A draws it: 2 1/2" of fill and carpet over the slab, the flange 5" under El 332).  The same inside the doors, 1", where the slab goes down to (−4 1/2).  All three readings are plain, and they do not go together.
+  **Shortened since v2.10.10 (the user):** where a head would stand out, the stud ends 1/2" under the slab's top: 2" long on the edge beams (220), 1.1" in the 1" recess along the edge (76), 1 1/2" inside the doors (29); ASSUMED (`stud_check.py`, `shorten`).
 
 ## The core's openings (E x S)
 

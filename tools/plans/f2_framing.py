@@ -146,5 +146,5 @@ if __name__ == '__main__':
     if os.path.exists(os.path.join(ROOT, 'tools', 'plans', 'f2_outer.py')) and 'core' not in sys.argv:
         import f2_outer, f2_trusses; f2_outer.add(J); f2_trusses.add(J)
         if 'noconn' not in sys.argv: import f2_core, f2_joints; f2_core.before(J); f2_joints.add(J)
-        if os.path.exists(os.path.join(ROOT, 'data', 'tower_a', 'f2_concrete.json')): import stud_check; stud_check.take_out(J, 'f2')
+        if os.path.exists(os.path.join(ROOT, 'data', 'tower_a', 'f2_concrete.json')): import stud_check; stud_check.take_out(J, 'f2'); stud_check.shorten(J, 'f2')
         f2_outer.write(J)

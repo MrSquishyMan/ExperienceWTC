@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.10 — 2026-12-21 – 12-22 (rounds v2.10.0 – v2.10.9) — the Plaza Level, Floor 2's structure
+## v2.10 — 2026-12-21 – 12-22 (rounds v2.10.0 – v2.10.10) — the Plaza Level, Floor 2's structure
 
 The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El 332'-0") was built in full from SA-10 rev 5, SA-11 rev 5, SCA-14 rev 2, SCA-15 rev 3, SCA-16 rev 2, A-A-21, A-A-22, Books 5, 6 and 8, in the user's rounds.
 
@@ -33,6 +33,7 @@ The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El
 
 - v2.10.7, the user's first review: the casing of the 16B31s at El 328'-6" runs on past columns 505 and 1004; the foot of the ledges under the plaza's stairs reaches the column and goes down into the floor; ten studs taken out of the escalators' opening.
 - v2.10.7: the glare of the wall openings seen from the basements: a tenth of the glow, no lens flares, bright and dark areas adapting each for itself.
+- v2.10.10: 325 studs shortened that stood out of the slab at the balcony's edge and inside the plaza's doors.
 - v2.10.9, the user's textures: their cement on all the cast concrete, and red primer steel mixed from their three metals, with a little rust where the paint has let go.
 - v2.10.8, the user's second list: the pipe posts' plates on B6 stand on the floor, their grout in it; two L-shaped stubs of the erection lugs on each side of the columns' splices; the stubs of the lugs that held the core columns' feet.
 - Floor 2's review by the user goes on.
