@@ -40,7 +40,7 @@ SCA-11 rev 3, SCA-12 rev 4, SCA-13 rev 3, A-A-18 – A-A-20a, the stair sheets a
 ### Handed on (HANDOFF §7)
 
 - Floor 1 waits for the user's review.  Next, on their word: the floor above.
-- B1 to B6 have the same slots round their columns as Floor 1 had (up to 86 at B1's core columns): offered, not done.
+- B1 to B6 have the same slots round their columns as Floor 1 had (up to 86 at B1's core columns): they stay as they are for now (the user).
 - Not built: the stairs' wall handrails and partitions (architecture); Stair 3's flight up from Floor 1 and J-4's up from B1; the west band's 2'-7" plaza part (another contract's); the pit's access opening (on shop drawings only).
 
 ### Open assumptions
