@@ -70,7 +70,7 @@ Generators: `tools/plans/f3_6_book5.py` (the rows), `f3_6_framing.py` (one plan 
 - **889A:** the brace's end square to it, 3/4" off the column at the lower corner; its upper corner cut level 3.4" under the work point (scaled), under the box girder's L 4 x 3 1/2.
 - **812B - E:** the brace's own 14WF runs from its splice (3'-5"; 812C - E 3'-7", D and E as C) to the girder's underside; the 10WF45 / 12WF50 / 14WF53 beside it ends 1'-8" past the column's centre (812B); 812C - E's outer end is scaled (17", 10 1/2"), Floor 7's.
 - **Member D** (601 - 602 - 603, Floors 4 - 5): B with a PL 8 x 5/16 inside each side plate.
-- ASSUMED: Floor 7's girders over the braces are 16WF50 (their centre 1'-3 5/8" under the floor, as the work point); 12[30.4 of Floor 6 with its back north.
+- Floor 7's girders over the braces are 16WF50 (ASSUMED in v2.11.1 from their centre, 1'-3 5/8" under the floor, as the work point; SA-15 writes 16WF50 on the 600 and 900 rows, 4295 - 4300 and 4348 - 4353, seen in v2.11.6); ASSUMED: 12[30.4 of Floor 6 with its back north.
 - Floor 2's 814A gussets are cut level under Floor 3's 16 x 8s (up to 0.2" stood in them).
 
 ## Read for the connections (v2.11.2)

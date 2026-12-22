@@ -1,4 +1,4 @@
-# HANDOFF's log of conversation v2.9 (rounds v2.9.1 - v2.9.5), word for word; v2.9.6, the last, is in HANDOFF §8
+# HANDOFF's log of conversation v2.9 (rounds v2.9.1 - v2.9.5), word for word; v2.9.6, the last, is in HANDOFF §8 (moved here in v2.11.6: at the end)
 
 - **v2.9.5 (2026-12-21): every joint, casing, curb and slab edge of Floor 1 and the intermediate level looked at (`docs/readings/f1_audit.md`).**
   567 steel joints and 355 places of the casings drawn and looked at one by one; `tools/plans/sliver_check.py` (new) lists the slots, nibs and ledges nobody would form.  Put right: 283I / 260C's top clips (whole, two bolts; also on B1 and B3: the shared builder),
@@ -32,3 +32,10 @@
   the beams (El 309'-1 1/2", 101C / 102C), not at El 310.**  No beam opening is scheduled on this floor.  Both plans laid over their scans: every line on its own, but for 4950 (its string, printed on two sheets, taken over the drawn line).
   Checks: overlaps 0, `qa/run.py` 16 of 16 (`qa/checks.ts` lets the beams that wait for their seats hang until v2.9.2: take the line `waiting` out there), Unreal walk 62 of 62, menu 71, clock 32.  Benchmark: stops 231.5 / 242.3 / 245.2 /
   243.4 / 244.9 / 244.4 fps before, 222.2 / 240.0 / 241.2 / 238.5 / 237.6 / 237.6 after: 1 - 4 % for 438 members (`docs/bench/v2.9.1_unreal_rtx5080.txt`).
+
+- **v2.9.6 (2026-12-21): the full QA of Floor 1, B5's top clips, the game packaged again.**
+  B5's 283I / 260C top clips (26 beam ends: 5852, 5864, 5880 - 5882, 5920) whole, two bolts each, as on B1, B3 and Floor 1 since v2.9.5: made with `tools/plans/b5_joints.py`, which needs no PDF (1,705 -> 1,731 bolts, the parts' number the same, nothing else moved).
+  The user's Revit set is at `Dropbox/WTC/2 - Drawings/17 - CAD Drawings/<the user's folder>/PDF drawings/TowerA_Structural—Modernized.pdf`; `b5_framing.py` itself also needs poppler's `pdftocairo`, which is not installed.
+  Checks: `qa/run.py` 16 of 16, B5 overlaps 0, floating 0, every bolt on two plies or more, Unreal walk 62 of 62, menu 71, clock 32; the game packaged again (782 MB; it starts, the menu, the walk and the night looked right).  The end-of-conversation benchmark:
+  stops 236.4 / 246.7 / 244.0 / 245.1 / 237.7 / 243.8 fps at v2.8.9, 224.1 / 243.4 / 242.2 / 242.2 / 239.0 / 243.0 now: Floor 1 whole costs 5 % from the air, nothing measurable inside (`docs/bench/v2.9.6_unreal_rtx5080.txt`).
+  **The user (v2.9.6): the benchmark once per conversation, at its end** (PROCESS §3).

@@ -6,6 +6,44 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.11 — 2026-12-22 (rounds v2.11.0 – v2.11.6) — Floors 3, 4, 5 and 6, the structure of the core
+
+The twelfth conversation, on the user's computer.  The four floors between the Plaza Level and Floor 7 (El 344'-0", 355'-6", 367'-0", 378'-6") were built together, each round done on all four before the next.  They are the core's alone: round it the lobby is open from the Plaza to Floor 7.
+From SA-11, 12, 13 and 14 (rev 5), SCA-16 rev 2 with its part plans, A-A-23 – A-A-30, 20-AB-5 and -6, Books 5, 6 and 8.
+
+### Added
+
+- **Raw steel (v2.11.1):** 950 members, about 240 a floor; the two upper tiers of the core's trusses (Floors 4 to 5 and 6 to 7), which stand the other way up from the first.
+- **Connections (v2.11.2):** 1,570 joints as Book 6 draws them, every scheduled bolt; the brackets a revision had cut off are there as remnants (813C, 813G, 812H).
+- **Concrete (v2.11.3):** the core's slabs with 22 – 24 openings a floor, casings, curbs, the piers and conduit casings, the edge between 504 / 505 and 1004 / 1005, which has a different section on each floor.
+- **Stairs (v2.11.4):** Stairs No. 1, 2 and 3 from the Plaza up to Floor 6: 24 flights and 12 platforms, all walked up and down.
+
+### Changed or corrected
+
+- **Every joint and casing of the four floors looked at (v2.11.5):** `docs/readings/f3_6_audit.md`.  Put right: angles standing off their webs at two kinds of joint, a missing filler, four tubes an inch short of the edge box, an end plate missing on every floor, a 4" corner open in the casing beside 504 and 505.
+- **On Floor 2:** the four angles of 1893, and the truss's upper corners, which stood up to 0.2" in Floor 3's girders.
+
+### Decisions with the user
+
+- The four floors in one conversation, in the user's rounds (their "2.10.x" for the later rounds read as 2.11.x).
+- From round to round without asking; the floor after these waits for the user's word.
+
+### Handed on (HANDOFF §7)
+
+- **For the user's review:** the four floors, in the game or in `release/WTC1.html`.
+- **Next, on their word: Floor 7** (El 390'-0"), a whole floor plate with slab on steel deck, the catwalk under it, the stairs' flights from Floor 6 and the upper ends of the trusses' last joints: `docs/readings/f7_sources.md`.
+- `release/WTC1.html` has grown past 30 MB: it can no longer be sent to a phone through Remote Control; it is on GitHub as before.
+- **Speed at Epic (RTX 5080), the four floors in:** 173 - 207 fps at 1600 x 900 (v2.10.11: 168 - 213), 106 - 137 at 2560 x 1440 (101 - 126), so still under 120 there at the aerial view, on the way to and from it, and outside at the corner; graphics memory 5.2 and 6.7 GB (5.0 and 6.5).
+  None of the benchmark's stops is inside Floors 3 - 6 yet: `docs/bench/v2.11.6_unreal_rtx5080.txt`.
+- **The packaged game (to share) is still v2.10.11's:** it was not packaged again; `python unreal/run.py package` makes a new one.
+### Open assumptions
+
+- 12[30.4 of Floor 6 with its back north; the north sill of FE 50 5 1/2" (its figure cannot be read); the sleeves by 804 as Floor 2's; the clips' and fillers' sizes no detail gives: `docs/readings/f3_6_framing.md`, `f3_6_concrete.md`, `stairs.md`.
+
+Rounds: v2.11.0 the drawings read · v2.11.1 raw steel, the trusses' upper tiers · v2.11.2 connections · v2.11.3 concrete · v2.11.4 stairs · v2.11.5 every joint and casing · v2.11.6 the full QA, the benchmark, Floor 7's sheets looked over.
+
+---
+
 ## v2.10 — 2026-12-21 – 12-22 (rounds v2.10.0 – v2.10.11) — the Plaza Level, Floor 2's structure
 
 The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El 332'-0") was built in full from SA-10 rev 5, SA-11 rev 5, SCA-14 rev 2, SCA-15 rev 3, SCA-16 rev 2, A-A-21, A-A-22, Books 5, 6 and 8, in the user's rounds.
