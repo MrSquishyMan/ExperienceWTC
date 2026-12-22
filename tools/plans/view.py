@@ -5,6 +5,7 @@ Lines are drawn where one solid's plane meets another's (coplanar faces of one m
 import json, os, subprocess, re, shutil, struct, sys, tempfile
 import numpy as np, cv2
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); TMP = '/tmp' if sys.platform != 'win32' else tempfile.gettempdir().replace('\\', '/')      # (Windows has no /tmp, v2.8.6)
+VIEW = [f'{TMP}/view'] if shutil.which('gcc') else ['node', f'{ROOT}/tools/plans/view.mjs']                       # (no gcc: the same in Node, v2.11.1)
 def build():
     subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-o', f'{TMP}/view', f'{ROOT}/tools/plans/view.c', '-lm'], check=True)
 def bundle():
@@ -39,7 +40,7 @@ def tris(items, hide=None, paint=None):
 def shot(T, eye, target, out=None, fov=60, size=(1200, 900), label=None, near=0.3):
     if isinstance(T, list): T = tris(T)
     W, H = size; e = (eye[0], eye[1] - 302, eye[2]); t = (target[0], target[1] - 302, target[2])
-    r = subprocess.run([f'{TMP}/view', str(W), str(H), *map(str, e), *map(str, t), str(fov), str(near)], input=T, capture_output=True, check=True).stdout
+    r = subprocess.run([*VIEW, str(W), str(H), *map(str, e), *map(str, t), str(fov), str(near)], input=T, capture_output=True, check=True).stdout
     im = np.frombuffer(r, np.uint8).reshape(H, W, 3).copy()
     if label: cv2.putText(im, label, (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 5); cv2.putText(im, label, (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (20, 20, 20), 2)
     if out: cv2.imwrite(out, im)

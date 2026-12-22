@@ -61,3 +61,14 @@ with PL 1 1/2 from the column, a PL 3/4 across at 1'-5", the box from 1'-7".
 
 ## Settled
 20-AB-5 and -6 read from their images; the riser count Floor 6 to 7 is **19** (A-A-30, all three stairs); SA-14's 3001 a stray mark.
+
+## Built in v2.11.1: the steel in place
+Generators: `tools/plans/f3_6_book5.py` (the rows), `f3_6_framing.py` (one plan for the four, what differs in its table `F`; without a floor's number all four side by side), `f2_outer.py` (the plan bracing's cuts), `f2_trusses.py`
+(all three tiers, `TIERS`).  F3 236 + 11, F4 238 + 11 and 21 braces, F5 237 + 11, F6 239 + 11 and 22 braces.
+- **Every number against Book 5's pages again:** 3057 is 810C / 335E, 3063 812A / 335E, 3064 307F / 812H (the truss's detail at the inner end, not 205H); the 16 x 4 boxes 1710, 1711, 1729 have PL1 **2 1/2 x 3/8** here.
+- **Over the scans** (each member's line on its sheet, `s > 0.8` on ink): all but the row 500 girders, which the four sheets draw some 4" north of their own "143'-7"" (row 1000's stand on theirs): the string holds.
+- **889A:** the brace's end square to it, 3/4" off the column at the lower corner; its upper corner cut level 3.4" under the work point (scaled), under the box girder's L 4 x 3 1/2.
+- **812B - E:** the brace's own 14WF runs from its splice (3'-5"; 812C - E 3'-7", D and E as C) to the girder's underside; the 10WF45 / 12WF50 / 14WF53 beside it ends 1'-8" past the column's centre (812B); 812C - E's outer end is scaled (17", 10 1/2"), Floor 7's.
+- **Member D** (601 - 602 - 603, Floors 4 - 5): B with a PL 8 x 5/16 inside each side plate.
+- ASSUMED: Floor 7's girders over the braces are 16WF50 (their centre 1'-3 5/8" under the floor, as the work point); 12[30.4 of Floor 6 with its back north.
+- Floor 2's 814A gussets are cut level under Floor 3's 16 x 8s (up to 0.2" stood in them).

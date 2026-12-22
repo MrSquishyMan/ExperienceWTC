@@ -15,7 +15,7 @@ high at 902, 907.  (1000 as 500, 900's as listed.)
 Row 900: 1'-3 5/8" (330'-8 3/8") and 1'-0 1/8".
 
 **Members (6-AB5-5):** A = 2 - 15[33.9, flanges in, a box 8" x 15", tie PL 7 x 3/8 x 0'-7" each side (6-AB5-13.1 writes 7 x 5/8: the schedule's 3/8 taken), 1/4" welds with 2" returns.  B = 14WF48 with 3/8" side
-plates to 12" from each splice's centre.  D = B with PL 8 x 5/16 inside.  C = 14WF53 with 1/2" side plates.
+plates to 12" from each splice's centre.  D = B with a PL 8 x 5/16 on the inside of each side plate.  C = 14WF53 with 1/2" side plates.
 
 ## The joints
 | Detail | p / sheet | Where | Reading |

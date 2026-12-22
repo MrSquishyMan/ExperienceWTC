@@ -75,6 +75,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildFraming(w, 'B1').notes);   // v2.8.1: B1's steel in place (SA-7 rev 5), connections in v2.8.2
   report.notes.push(...buildFraming(w, 'F1').notes, ...buildFraming(w, 'F1I').notes);   // v2.9.1: Floor 1's steel in place (SA-8 rev 4) and the intermediate level's (SA-9 rev 6)
   report.notes.push(...buildFraming(w, 'F2').notes);   // v2.10.1: the Plaza Level's steel in place (SA-10 rev 5) and the core's first trusses (6-AB5)
+  for (const f of ['F3', 'F4', 'F5', 'F6'] as const) report.notes.push(...buildFraming(w, f).notes);   // v2.11.1: Floors 3 - 6's steel in place (SA-11 - 14 rev 5), the trusses Floor 4 - 5 and 6 - 7 (6-AB5)
   report.notes.push(...buildConcrete(w, 'B5').notes);
   report.notes.push(...buildConcrete(w, 'B4').notes);   // v2.2.21: B4's 15" slab and the corridor's ramp (SCA-4 / SCA-3, A-A-10)   // v2.2.13: B5's slab and casings (SCA-2)
   report.notes.push(...buildConcrete(w, 'B3').notes);   // v2.5.9: B3's slab, casings, band and the corridor's ramps (SCA-5 / SCA-6)

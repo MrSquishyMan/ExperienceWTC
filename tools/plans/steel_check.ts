@@ -2,6 +2,7 @@
 // RX (default ":b4:"), every pair printed.  usage: npx esbuild tools/plans/steel_check.ts --bundle --platform=node --format=esm
 // --outfile=/tmp/steel_check.mjs --loader:.json=json && RX=':b4:' node /tmp/steel_check.mjs
 import { buildSite } from '../../src/scenes/site';
+import { lightWorld } from './light_world';
 import { World, solidAABB } from '../../src/world/world';
 import { worldFaces, polyDepth, obbDepth } from '../../src/world/overlap';
 import { yOf } from '../../src/core/units';
@@ -12,6 +13,7 @@ const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:b5:/, /^(str:b5:|col:|brace:)/, 'the B5 framing cast in its slab and casings: top flanges 1/2" into the slab, the steel inside its casings, the connections, posts\' caps, hangers and 20-A-2\'s post through the slab (SCA-2, 8-AB4-8, v2.2.13)'],
   [/^str:pit16:anchor/, /^arch:b3:(slab|casing)/, 'the 16 / 17 grating\'s anchors set in the shaft\'s casings and slab edge (v2.6.7)'],
   [/^arch:f2:/, /^(str:f2:|str:f1i:|col:|brace:|strut:|spandrel:)/, 'Floor 2\'s framing cast in its slab, casings, lip and curbs: top flanges 1/2" and more into the slab, the gussets on them, the edge beams\' flanges, the spandrel\'s top flange and splices in the lip, the channels, the backings and the conduit casings at the shafts (8-AB3-47, 2, 17, 18; v2.10.3)'],
+  [/^arch:f2:wall:conduit/, /^str:f3:beam:291[78]:/, 'the conduits\' casings on 505 and 1004 run up to Floor 3\'s slab, cast round its 15[40 there (8-AB3-18, v2.11.1)'],
   [/^arch:f1i?:/, /^(str:f1i?:|str:b1:|col:|brace:|strut:|spandrel:)/, 'Floor 1\'s framing and the intermediate level\'s cast in their slab, casings, walls and strips: typical top flanges 1/2" into the slab, the pit\'s 5288s up through it, the band round the spandrel\'s welds and the columns, the backings and the conduit casings round the hangers and the (+18\'-6") joints, the wall columns\' casings round their splices (SCA-11 - 13, 8-AB4-14, 8-AB3-17 / 18, v2.9.3)'],
   [/^arch:f1:colcase/, /^str:f2:conn:842[AB]:stiffener/, 'the stiffeners under girder 842\'s seats at 151 and 309, their lower ends 1/2" - 5/8" into Floor 1\'s column casings, cast round them (v2.10.2)'],
   [/^arch:b1:/, /^(str:b1:|str:b2:|col:|brace:|strut:)/, 'the B1 framing cast in its slab, casings, conduit banks and the band over the wall: typical top flanges 1/2" into the slab, the (+4) beams through it on section V-V\'s angles, the pipe framing at its shaft\'s edges; the band and the banks cast round the braces and the wall\'s struts (SCA-9 / SCA-10, 8-AB1-5, 8-AB4-13, v2.8.3)'],
@@ -34,7 +36,8 @@ const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:path:ballast/, /^towerB:wall/, 'the braces\' feet (El 240\'-8") in the ballast between the tracks, where the curbs were cut back (v2.1.16)'],
 ];
 const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));
-const w = buildSite({ faces: false }).world; const name = 'site';
+// (v2.11.1: ONLY=F4,F5: Tower A's columns and those levels' steel alone, a few seconds; what stands on a column or ends on one is held; with CONC=1 their concrete too)
+const w = process.env.ONLY ? lightWorld(process.env.ONLY, !!process.env.CONC) : buildSite({ faces: false }).world; const name = 'site';
 /** every pair of boxes within tol of each other, by 6 ft cells in plan (v2.6.4: the sweep along x alone had grown to minutes) */
 type BB = { min: V3; max: V3 };
 function pairs(bb: BB[], tol: number, f: (i: number, j: number) => void) {
@@ -70,7 +73,8 @@ function pairs(bb: BB[], tol: number, f: (i: number, j: number) => void) {
   // the slurry wall, the terrain) or a non-steel solid, through pieces that touch it (within 1/32").  A piece hanging in the air is a
   // piece built in the wrong place.  (Only the site; contact by separating axes over every face normal and edge pair, full minimum.)
   if (name === 'site' && process.env.PART !== 'overlap') {
-    const TOL = 1 / 32 / 12, all = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
+    const TOL = +(process.env.TOL ?? 1 / 32) / 12,   // (v2.11.1: TOL=0.8 for steel without its connections: the gaps the bolts and angles bridge)
+       all = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
     const bbs = all.map(solidAABB), par = all.map((_, i) => i);
     const find = (i: number): number => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
     const uni = (i: number, j: number) => { const a = find(i), b = find(j); if (a !== b) par[a] = b; };
@@ -96,7 +100,7 @@ function pairs(bb: BB[], tol: number, f: (i: number, j: number) => void) {
     const own = process.env.FAST ? all.map(s => RX.test(s.tag)) : null;
     pairs(bbs, TOL, (i, j) => { if (own && !own[i] && !own[j]) return; if (find(i) !== find(j) && contact(all[i], all[j])) uni(i, j); });
     const yBase = yOf(243), grounded = new Set<number>();
-    all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel') || (own && !own[i])) grounded.add(find(i)); });
+    all.forEach((s, i) => { if (bbs[i].min[1] <= yBase || !s.mat.startsWith('steel') || (own && !own[i]) || process.env.ONLY && !/^str:/.test(s.tag)) grounded.add(find(i)); });
     const loose = all.filter((s, i) => s.mat.startsWith('steel') && !grounded.has(find(i)));
     for (const s of loose.slice(0, +(process.env.MAX ?? 120))) console.log('  floating', s.tag, s.c.map(v => v.toFixed(2)).join(','), s.src.slice(0, 140));
     console.log(`floating: ${loose.length}`);

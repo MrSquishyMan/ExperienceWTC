@@ -117,6 +117,7 @@ def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, 
                             src='5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)' if tube else
                                 f'5-AB2-2 type 220: PL2 {p2[0]} x {p2[1]} sides, PL1 {p1[0]} x {p1[1]} between them, flush with their edges (v2.10.1)' if bt == 220 else
                                 f'5-AB2-2 type {bt}: PL2 {p2[0]} x {p2[1]} sides, PL1 {p1[0]} x {p1[1]} between them, 1/2" down from the top, 1 1/4" up from the bottom')
+            if bt == 252: o['box'].update(recess_top=0, recess_bot=0, inset=1 * IN, src=f'5-AB2-4 type 252: PL1 {p1[0]} x {p1[1]} top and bottom, PL2 {p2[0]} x {p2[1]} between them, 1" in from their edges')
             if bt in (201, 202, 203, 204, 206, 207):
                 z_, t_ = (S(134, 5.5), '"134\'-5 1/2""') if bt in (204, 206) else (S(72, 8.5), '"72\'-8 1/2""')
                 o['box']['bplate'] = dict(at=z_, w=4.75 * IN, t=0.25 * IN, len=2.0, src=f'5-AB2-2.1 type {bt}: PL 4 3/4 x 1/4 x 2\'-0" on top, centred on {t_}')
@@ -137,6 +138,8 @@ def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, 
                 g_, w_ = {'364C': ((0.375 / 2 + .5) * IN, '1/2" off the 14WF61 piece\'s web (364C, ASSUMED clearance)'), '364D': ((0.25 / 2 + .5) * IN, '1/2" off the 16B26 piece\'s web (364D, ASSUMED clearance)')}.get(det) or (
                     0.25 * IN, f'1/4" off the column\'s centre line: the butt of {det}\'s two beams (ASSUMED gap)')
                 o[e_][ax] = round(o[e_][ax] + (sg if e_ == 'a' else -sg) * g_, 4); o['ends'][e_]['held'] = w_
+        for at_, k_ in d.get('set', ()):                      # an end whose cut a detail draws: (about where along the member, what to set)
+            o['ends'][min('ab', key=lambda e_: abs(o[e_][ax] - at_))].update(k_)
         for e_ in ('a', 'b'):                                # flanges cut back at a free end as its detail asks (518 / 520: 4 1/2")
             if d.get('cutback') and o['ends'][e_]['to'] == 'free': o['ends'][e_].update(tf=d['cutback'], bf=d['cutback'], cope_top=0.0, cope_bot=0.0)
         out.append(o)

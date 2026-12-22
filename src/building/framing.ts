@@ -17,6 +17,10 @@ import b1 from '../../data/tower_a/b1_framing.json';
 import f1 from '../../data/tower_a/f1_framing.json';
 import f1i from '../../data/tower_a/f1i_framing.json';
 import f2 from '../../data/tower_a/f2_framing.json';
+import f3 from '../../data/tower_a/f3_framing.json';
+import f4 from '../../data/tower_a/f4_framing.json';
+import f5 from '../../data/tower_a/f5_framing.json';
+import f6 from '../../data/tower_a/f6_framing.json';
 import { buildSkew, type Skew } from './skew';
 
 const MAT = 'steel_primer';
@@ -28,7 +32,7 @@ interface Member { no: number | null; shape: string; a: [number, number]; b: [nu
   /** B3: a type 200 box (two PL2 sides, PL1 top and bottom between them), a channel (`back`: the side, +1 / -1 along the lateral axis, its
    *  web's back faces), a type 400 cover plate under the bottom flange, type 467 web holes */
   kind?: 'box' | 'chan'; back?: number;
-  box?: { recess_top: number; recess_bot: number; pl1: [number, number]; pl2: [number, number]; src: string; bplate?: { at: number; w: number; t: number; len: number; src: string } };
+  box?: { recess_top: number; recess_bot: number; pl1: [number, number]; pl2: [number, number]; src: string; inset?: number; bplate?: { at: number; w: number; t: number; len: number; src: string } };
   cover?: { w: number; t: number; len: number; src: string }; stiff?: { at: number; t: number; clip?: number; src: string }; holes?: { t: number; y: number; r: number; s?: number }[]; holes_src?: string }
 interface Post { x: number; z: number; pipe: number; base: string; cap: { t: number; w: number; src: string }; top: number; carries: number[]; src: string }
 interface Level { level: string; shapes: Record<string, { d: number; bf: number; tf: number; tw: number }>; members: Member[]; posts: Post[];
@@ -96,13 +100,13 @@ type SolidT = World['solids'][number];
 const probe = (c: V3, h: V3, basis: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => ({ c, h, basis, cuts: [] } as unknown as SolidT);
 const hitsAny = (p: SolidT, near: SolidT[]) => near.some(s => solidDepth(p, s) > 1e-4);
 
-export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' = 'B5'): { notes: string[] } {
+export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
   const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
-  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2 }[which] as unknown as Level;
+  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6 }[which] as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
   const pull: Record<string, V3> = {};
@@ -138,9 +142,21 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' |
     if (m.kind === 'box' && m.box) {
       // type 200 (5-AB2-2): the PL2 sides full depth, PL1 top and bottom between them, the top one 1/2" down, the bottom one 1 1/4" up
       const X = m.box, hw = sz.bf / 2, t2 = X.pl2[1], t1p = X.pl1[1], bot = m.top - sz.d, src = `${SRC}; ${X.src}`;
-      slab(lat - hw, lat - hw + t2, bot, m.top, src, `${T}:pl2`); slab(lat + hw - t2, lat + hw, bot, m.top, src, `${T}:pl2`);
-      slab(lat - hw + t2, lat + hw - t2, m.top - X.recess_top - t1p, m.top - X.recess_top, src, `${T}:pl1`);
-      slab(lat - hw + t2, lat + hw - t2, bot + X.recess_bot, bot + X.recess_bot + t1p, src, `${T}:pl1`);
+      if (X.inset !== undefined) {
+        // type 252 (5-AB2-4, v2.11.1): PL1 the full width top and bottom, the PL2 webs between them, their outer faces `inset` in; along a column its inner web and the flanges' inner strip cut away
+        const lowA = (ax ? a[2] : a[0]) <= (ax ? b[2] : b[0]), cLo = (lowA ? m.ends.a : m.ends.b)?.cut, cHi = (lowA ? m.ends.b : m.ends.a)?.cut;
+        const runs: [number, number, End['cut'] | undefined][] = [[t0 + (cLo?.len ?? 0), t1 - (cHi?.len ?? 0), undefined]];
+        if (cLo) runs.unshift([t0, t0 + cLo.len, cLo]); if (cHi) runs.push([t1 - cHi.len, t1, cHi]);
+        for (const [u0, u1, c] of runs) {
+          const s = c ? Math.sign(c.side) : 0, l0 = s < 0 ? lat - c!.keep : lat - hw, l1 = s > 0 ? lat + c!.keep : lat + hw;
+          slab(l0, l1, m.top - t1p, m.top, src, `${T}:pl1`, u0, u1); slab(l0, l1, bot, bot + t1p, src, `${T}:pl1`, u0, u1);
+          for (const q of [-1, 1]) if (q !== s) { const o = lat + q * (hw - X.inset), i = o - q * t2; slab(Math.min(o, i), Math.max(o, i), bot + t1p, m.top - t1p, src, `${T}:pl2`, u0, u1); }
+        }
+      } else {
+        slab(lat - hw, lat - hw + t2, bot, m.top, src, `${T}:pl2`); slab(lat + hw - t2, lat + hw, bot, m.top, src, `${T}:pl2`);
+        slab(lat - hw + t2, lat + hw - t2, m.top - X.recess_top - t1p, m.top - X.recess_top, src, `${T}:pl1`);
+        slab(lat - hw + t2, lat + hw - t2, bot + X.recess_bot, bot + X.recess_bot + t1p, src, `${T}:pl1`);
+      }
       if (X.bplate) slab(lat - X.bplate.w / 2, lat + X.bplate.w / 2, m.top, m.top + X.bplate.t, `${SRC}; ${X.bplate.src}`, `${T}:bplate`, X.bplate.at - X.bplate.len / 2, X.bplate.at + X.bplate.len / 2);
     } else if (m.kind === 'chan') {
       // a channel: the web's back on the string's line side `back`, the flanges from it to the toes (no fillets)

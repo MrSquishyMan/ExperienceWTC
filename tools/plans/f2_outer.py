@@ -10,6 +10,7 @@ import math, os, json
 from place import ROOT, IN, E, S, CB, CORE_P
 from f1_common import SH, REF, B5
 TYP = 332.0 - 6.5 * IN
+COLEL, SHEET = [300., 345.], 'SA-10 rev 5'                          # (f3_6_framing.py sets these and TYP, M, cols for its floors)
 SH.update({'18WF96': (18.16, 11.75, .831, .512), '18WF105': (18.32, 11.792, .911, .554), '18WF114': (18.48, 11.833, .991, .595), '18WF85': (18.32, 8.838, .911, .526), '24WF110': (24.16, 12.042, .855, .51),
            '24WF120': (24.31, 12.088, .93, .556), '27WF94': (26.91, 9.99, .747, .49), '27WF102': (27.07, 10.018, .827, .518), '27WF145': (26.88, 13.965, .975, .6), '30WF108': (29.82, 10.484, .76, .548),
            '30WF116': (30.0, 10.5, .85, .564), '30WF132': (30.3, 10.551, 1.0, .615), '30WF172': (29.88, 14.985, 1.065, .655), '5WF16': (5.0, 5.0, .36, .24), '16WF40': (16.0, 7.0, .503, .307), '16WF45': (16.12, 7.04, .563, .346)})
@@ -194,7 +195,7 @@ def bb(q): xs, zs = [p[0] for p in q], [p[1] for p in q]; return min(xs), min(zs
 
 def fixed(J):
     """what stands already: the columns and the core's own members, as (outline, El, El, name)"""
-    F = [(box4(*colrect(c_)), 300., 345., 'col ' + c_) for c_ in cols] + [(box4(c_['x'] - c_['sx'] / 2, c_['z'] - c_['sz'] / 2, c_['x'] + c_['sx'] / 2, c_['z'] + c_['sz'] / 2), 300., 345., 'col ' + k) for k, c_ in CB.items() if k not in ('500', '509') and (k[0] in '56789' or k[:2] == '10' and len(k) == 4 and k not in ('1000', '1009'))]     # (500, 509, 1000, 1009: up to Floor 1 only)
+    F = [(box4(*colrect(c_)), *COLEL, 'col ' + c_) for c_ in cols] + [(box4(c_['x'] - c_['sx'] / 2, c_['z'] - c_['sz'] / 2, c_['x'] + c_['sx'] / 2, c_['z'] + c_['sz'] / 2), *COLEL, 'col ' + k) for k, c_ in CB.items() if k not in ('500', '509') and (k[0] in '56789' or k[:2] == '10' and len(k) == 4 and k not in ('1000', '1009'))]     # (500, 509, 1000, 1009: up to Floor 1 only)
     for o in J['members']:
         s_ = J['shapes'][o['shape']]; d, bf, tf, tw = (s_[k] * IN for k in ('d', 'bf', 'tf', 'tw')); T = o['top']; ax = 0 if abs(o['b'][0] - o['a'][0]) > abs(o['b'][1] - o['a'][1]) else 1; sg = 1 if o['b'][ax] > o['a'][ax] else -1; c_ = o['a'][1 - ax]
         def q(e0_, e1_, h, ka, kb):
@@ -328,7 +329,7 @@ def add(J):
     log = solve(J); import f2_joints; log += f2_joints.setback(J); json_ = dict(beams=[], plates=[], flats=[], bolts=[])
     for m in M:
         L, u = unit(m); r = B5[m['no']]; t = r['type']; s0, s1 = m['da'], L - m['db']; P = lambda s: [round(m['a'][0] + u[0] * s, 4), round(m['a'][1] + u[1] * s, 4)]
-        shown = {310: '48 x 14 BU', 311: '48 x 14 BU', 312: '42 x 14 BU', 313: '42 x 14 BU', 307: '32 x 14 BU'}.get(t) or m['shape']; src = f'SA-10 rev 5 beam {m["no"]} ({shown}): {m["src"]}'
+        shown = {310: '48 x 14 BU', 311: '48 x 14 BU', 312: '42 x 14 BU', 313: '42 x 14 BU', 307: '32 x 14 BU'}.get(t) or m['shape']; src = f'{SHEET} beam {m["no"]} ({shown}): {m["src"]}'
         json_['beams'].append(dict(no=m['no'], shape=m['shape'], a=P(s0), b=P(s1), wa=[round(v, 4) for v in m['a']], wb=[round(v, 4) for v in m['b']], top=round(m['top'], 4), src=src, type=t, left=r['left'], right=r['right'], built='plates' if t in GT or t in (307, 422, 423, 436, 437) or m.get('cut') else 'rolled'))
         B_ = json_['beams'][-1]
         if B_['built'] == 'plates': plates(m, json_, src); continue
@@ -365,7 +366,7 @@ def few(js):
 def write(J):
     few(J['skew']); rec = lambda q: '\n' + ',\n'.join('  ' + json.dumps(r) for r in q) + '\n ' if q else ''       # one record a line: the file stays short enough to compare
     body = ',\n'.join(f' {json.dumps(k)}: ' + ('{\n' + ',\n'.join(f'  {json.dumps(k2)}: [{rec(v2)}]' for k2, v2 in v.items()) + '\n }' if k == 'skew' else f'[{rec(v)}]' if isinstance(v, list) else json.dumps(v)) for k, v in J.items())
-    with open(os.path.join(os.environ.get('OUT') or os.path.join(ROOT, 'data', 'tower_a'), 'f2_framing.json'), 'w', newline='\n') as f: f.write('{\n' + body + '\n}\n')
+    with open(os.path.join(os.environ.get('OUT') or os.path.join(ROOT, 'data', 'tower_a'), f'{J["level"].lower()}_framing.json'), 'w', newline='\n') as f: f.write('{\n' + body + '\n}\n')
 def local_clip(P, s, e):
     """an outline in a member's own line, the part before (e = a) or after s"""
     return clip(P, (-1., 0.) if e == 'a' else (1., 0.), -s if e == 'a' else s)

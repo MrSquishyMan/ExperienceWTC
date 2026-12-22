@@ -2,10 +2,11 @@
 // usage: npx esbuild tools/plans/region_dump.ts --bundle --platform=node --format=esm --outfile=/tmp/region_dump.mjs --loader:.json=json
 //        BOX='[x0,y0,z0,x1,y1,z1]' RX='^(arch:b5|str:b5|col:)' SKIP='bolt' OUT=/tmp/region.json node /tmp/region_dump.mjs   (y = El - 302)
 import { buildSite } from '../../src/scenes/site';
+import { lightWorld } from './light_world';
 import { solidAABB } from '../../src/world/world';
 import { solidFaces } from '../../src/world/cutgeom';
 import fs from 'node:fs';
-const w = buildSite().world;
+const w = process.env.ONLY ? lightWorld(process.env.ONLY, !!process.env.CONC) : buildSite().world;   // (v2.11.1: ONLY=F4,F5: the columns and those levels alone, light_world.ts)
 const B = JSON.parse(process.env.BOX!) as number[]; const RX = new RegExp(process.env.RX ?? '.'); const SK = process.env.SKIP ? new RegExp(process.env.SKIP) : null;
 const out: { tag: string; polys: number[][][] }[] = [];
 for (const s of w.solids) {

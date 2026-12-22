@@ -266,6 +266,13 @@ def corner282(s, T):
 
 
 # ---------------------------------------------------------------------------------------------------------------- the trusses
+def under(q, y):
+    """the part of an outline at and under the height y"""
+    o = []
+    for (x0, y0), (x1, y1) in zip(q, q[1:] + q[:1]):
+        if y0 <= y: o.append((x0, y0))
+        if (y0 - y) * (y1 - y) < 0: o.append((x0 + (x1 - x0) * (y - y0) / (y1 - y0), y))
+    return o
 def truss(s):
     """the joints of the first tier: everything in the braces' upright plane; an outline is [x, El], a plate's distance off the plane in feet"""
     T = F.TYP
@@ -276,6 +283,7 @@ def truss(s):
         # P(s, r): inches along the brace from its work point, inches off its line on the side away from the floor's girder
         if det in ('815B', '814A'):
             s.src = f'Book 6 {"6-AB5-13, 13.1" if det == "815B" else "6-AB5-12, 13.1"} (detail {det} at {col}, Floor {2 if up > 0 else 3})'; at = lambda r: (h + k * r) / c; q = [P(at(-6), -6), P(31, -6), P(31, 6), P(at(6), 6)]
+            if det == '814A': q = under(q, y0 + 1 * IN)              # (v2.11.1: clear under the 16 x 8 it stands under, whose underside is 1" over the work point)
             for sd in (-1, 1): v(z, sd * 3.225 * IN, q, .75, 'gusset', 'PL 3/4" x 1\'-0" inside the brace\'s channel, C.P. to the column')
             v(z, 0., [P(at(-.375), -.375), P(31, -.375), P(31, .375), P(at(.375), .375)], 5.7, 'gusset', 'PL 3/4" between the two')
             for sd in (-1, 1):
