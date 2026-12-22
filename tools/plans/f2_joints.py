@@ -637,7 +637,7 @@ def setback(J):
             if k: m['d' + e] += k / 8 * IN; n += 1
     return [f'{n} ends stand further off for their web splices']
 def add(J):
-    s = Joints(J); used = set(); arms = []
+    s = Joints(J); s.FL = 2; used = set(); arms = []
     lr = sides(s)
     for i, m in enumerate(F.M):
         for e in 'ab': arms.append(s.arm(m, e, lr[i][e]))

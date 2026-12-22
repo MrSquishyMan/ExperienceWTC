@@ -28,7 +28,7 @@ SHEET = {'885A': '83', '881A': '79', '811A': '8', '811B': '8', '811C': '8', '813
 FREE = {'813D': 9., '813G': 8., '812H': 9., '812G': 9.}               # (ft of level bracket past the column's centre at its free end: 1'-0" but for these)
 # the brackets whose 14WF runs up to the girder itself (6-AB5-10.2, 10.4, 10.6): the wide flange beside it (d, bf, tf, tw), its end past the column's centre, the splice from the work point
 STUB = {'812B': ('10WF45', (10.12, 8.022, .618, .35), 20., 41.), '812C': ('12WF50', (12.19, 8.077, .641, .371), None, 43.), '812D': ('14WF53', (13.94, 8.062, .658, .37), None, 43.), '812E': ('14WF53', (13.94, 8.062, .658, .37), None, 43.)}
-ENDS_A, BRACKETS = [], []                                            # what f2_core.truss() builds the joints from (v2.10.2)
+FLOORS = [2, 3]; ENDS_A, BRACKETS = [], []                                            # what f2_core.truss() builds the joints from (v2.10.2)
 def stub(v, z, col, fl, e, src0, X0):
     """812B - E: the brace's own 14WF runs on from its splice to the underside of the 16WF; beside it, under the girder over the column, a wide flange whose lower flange meets the stub's"""
     sg, c, k, det, el, hb, W = e; d, bf, tf, tw = (W[q] * IN for q in ('d', 'bf', 'tf', 'tw')); nm, (d1, b1, t1, w1), e1, sp = STUB[det]; d1, b1, t1, w1 = (q * IN for q in (d1, b1, t1, w1))
@@ -46,7 +46,7 @@ def stub(v, z, col, fl, e, src0, X0):
     BRACKETS.append(dict(z=z, col=col, fl=fl, W=W, up=-1, stub=det, sg=sg, c=c, k=k, el=el, Yg=Yg, Yb=Yb, far=far, meet=sl(Yb), sp=sp, es=[dict(det=det, sg=sg, c=c, k=k)], Q=lambda s, r: Q(s * IN, r * IN), under=(nm, b1, t1, w1)))
 def add(J, tier=2):
     V = TIERS[tier]; (fa, fb), (F2, F3) = V['fl'], V['el']
-    out = J['skew']['plates']; ENDS_A.clear(); BRACKETS.clear()
+    out = J['skew']['plates']; ENDS_A.clear(); BRACKETS.clear(); FLOORS[:] = [fa, fb]
     def v(z, pts, t, part, src, off=0.): out.append(dict(o=[0., round(z + off, 5)], u=[1., 0.], pts=[[round(a, 5), round(b, 5)] for a, b in pts], t=round(t, 5), tag=f'truss:{part}', g='truss', src=src))
     x = lambda c: CB[c]['x']; n = [0, 0]
     def frame(c0, e0, c1, e1):
@@ -66,6 +66,12 @@ def add(J, tier=2):
                 p = [P(sL(r0), r0), P(sH(r0), r0), P(sH(r1), r1), P(sL(r1), r1)]
                 if dh == '889A' and r1 - r0 > 6 * IN:                   # 6-AB5-95: its end square, 3/4" off the column at the lower corner, the upper corner cut level under the box girder's angle
                     s_ = sH(r0); r_ = (k * (L - s_) - 3.4 * IN) / c; p[2:3] = [P(sH(r1), r1), P(s_, r_)][::-1]
+                if dh == '817A':                                        # its upper corner cut level under the angles of the 16 x 8 box over it (6-AB5-15, sec. c-c: they hang 4" under it)
+                    y_, o_ = WH3 - 3.1 * IN, []
+                    for a, b in zip(p, p[1:] + p[:1]):
+                        if a[1] <= y_: o_.append(a)
+                        if (a[1] - y_) * (b[1] - y_) < 0: o_.append((a[0] + (b[0] - a[0]) * (y_ - a[1]) / (b[1] - a[1]), y_))
+                    p = o_
                 return p
             h, tf, tw = 7.5 * IN, .65 * IN, .4 * IN
             for sd in (-1, 1):

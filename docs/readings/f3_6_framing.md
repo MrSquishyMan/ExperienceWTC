@@ -72,3 +72,17 @@ Generators: `tools/plans/f3_6_book5.py` (the rows), `f3_6_framing.py` (one plan 
 - **Member D** (601 - 602 - 603, Floors 4 - 5): B with a PL 8 x 5/16 inside each side plate.
 - ASSUMED: Floor 7's girders over the braces are 16WF50 (their centre 1'-3 5/8" under the floor, as the work point); 12[30.4 of Floor 6 with its back north.
 - Floor 2's 814A gussets are cut level under Floor 3's 16 x 8s (up to 0.2" stood in them).
+
+## Read for the connections (v2.11.2)
+- **172B** p653: 14B: PL 4 x 1/2 on the girder's web, 4 - 3/4"; 12B: 3/8, 3 - 3/4"; 16WF, 16B: 3/8, 4 - 3/4".  **480** p714 (a tube on a web): 2 L 4 x 3 1/2 x 5/16 x 0'-11 1/2", 1 3/4" under the top, welded to the tube, 4 - 3/4" @ 3" ea. leg through the web.
+- **410B** p665 (the outer channels' joint): one PL 9 x 3/8 x 0'-9" on the back of the web, welded to one channel, 3 - 3/4" in the other.
+- **474A** p710 (16WF): web PL 5/8 x 0'-10" both sides, 1 1/8" in 4 rows of 3, flanges' PL 1/2 with 1" @ 3", 5" across the joint; a 16B may frame in on 2 L 4 x 3 1/2 x 5/16, 3 - 3/4".
+- **208F** p47, 49 = 208G: P 6 x 1/2 (1'-0"), Q, R 1/2; angles 3 - 3/4", 6 - 3/4" ea. fl. each side, 2 - and 4 - 3/4" in the beam to the column.
+- **287G** p238, 239: P 6 x 3/4 (1'-2"), Q 3/4, R 3/4; angles 3 - 1"; **4 - 1 1/8" ea. fl.** each side; 4 - 3/4" in the beam at the column, 2 - 3/4" beyond.
+- **307F** p276, 277 = 307G: P 1/2 (1'-2"), Q, R 1"; 12 - 1", 4 - 7/8" over the beam that frames in, angles 3 - 3/4".  **335E** p332 = 335F.  **337B** p345 = 337C.  **282C** p215 = 282D.  **294B** p251 = 294C with 16WFs and the 16 x 4 box.
+- **812B** p841, 842 (601, 608 on Floor 5): top PL 7/8; the 16WF50's web on PL 5/8 and 9 x 1/2 x 1'-1" with L 3 x 4 x 7/16; PL 12 x 7/8 x 1'-2" below; the stub of member B or C under it, spliced in the brace.  **812D, E** p845: the same with the seat's bolts at -8, -3, 0, 3, 8, 11 and 14" from the brace's point; no stiffener at the middle.
+- **813C** (604 on Floor 4), **813G**, **812G, 812H**, **810C**: the brace's own bracket on the column, its flanges' plates welded (C.P.), the web's plate each side; the girder's stiffeners stand where the brace's flanges bear, moved off a beam's angles where one frames in there.
+- **814A** splices on Floors 3 and 5 stand 28" off the column, **378A** 23"; on Floors 4 and 6 **815A** is 16" deep in place of 814A.  814A's stubs are welded straight to the column (C.P.): the one kind of end with no plate at it.
+- **405** p662 (the 16WF50 on line 9, at the middle): web PL 1/2 both sides, 6 - 7/8" each side of the joint in 2 rows @ 3"; flanges' PL 1/2, 6 - 7/8" @ 3" each side, 5" across.  **474A** (line 6, 5" west of the middle) as above; no beam frames in at either on these floors.
+- **Book 20, 20-AB-16** Det. B, C (the 8B13, 8WF48, 12[30 inside the core): 2 L, one each side of the web, bolted to the beam and welded to the support: 2 bolts in an 8", 3 in a 12[30 and in Floor 4's 2913.  "(-1'-0")" on Floor 4's 8WF48: its top at T - 8".
+- **Placed by judgement (ASSUMED):** the bolts of 66 (the tube) at 1950 / 1945 are the ones of 1946 / 1952 through the same holes; 1976 / 1978 coped 1/8" more at the girder's nuts; the upper corner of member A's braces cut level under 817A's angles (6-AB5-15 c-c: they hang 4" down) and 1130's seat between 903's side plates.

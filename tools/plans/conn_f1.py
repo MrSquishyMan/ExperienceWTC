@@ -196,6 +196,7 @@ def make(extra):
                 if key and (abs(m[end][0]) < .1 or key == '414A' and abs(m[end][0]) < 5): splice(key)
             return True
         if kind == 'splice' and any(f'{q})' in (e.get('what') or '') for q in ('401C', '408A', '414B')): return splice(next(q for q in ('401C', '408A', '414B') if f'{q})' in e['what']))
+        if kind == 'splice' and 'the splice at the middle (' in (e.get('what') or '') and any(q in e['what'] for q in ('(474A)', '(405)')): return splice('405' if '(405)' in e['what'] else '474A/WF')      # (v2.11.2: Floors 3 - 6)
         if kind == 'splice' and det in SPL: return splice(det)
         if det == '202B' and kind == 'beside':
             cid, gap, sd, alo, ahi = pc_of(e['id']); o = -sd * g / 2; s0, s1 = sorted((sd * gap, -sd * (bf / 2 + .5)))

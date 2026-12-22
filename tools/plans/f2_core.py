@@ -36,6 +36,10 @@ class Fr:
         f.s.upright(f.p(a0, 0), f.n, [(c * IN, y) for c, y in pts], t * IN, part, why)
 
 
+# the members a joint is made of, by floor (Floors 3 - 6 set their own: f3_6_core.py)
+N = {}; N2 = dict(girders=tuple(range(1909, 1921)), side=(1858, 3014, 1938, 1859), row=(1921, 1927), rows=tuple(range(1921, 1933)), across=1895, at702=(1904, 1905, 1907, 1908), at706=(1879, 1907), at703=(1876, 1905), opp=(1867, 3033),
+     c294='294C', c337='337C', c282='282D', c307='307G', c335='335F', c377='377B', web377=.375, st377=.625)
+N.update(N2)
 def shape(s, m): q = s.J['shapes'][m['shape']]; return q['d'], q['bf'], q['tf'], q['tw']
 def plates(c): p = piece(CORE_P[c], F.TYP - .5); return p['B'] / 2, p['T2'], min(p.get('W1') or 99, p['B'] - 2 * p['T2'])
 
@@ -81,11 +85,11 @@ def core(s, nodes):
 
 def framed(s, no, e, T, code, n, d, L):
     """a beam's web on two angles in the web of the one it meets"""
-    m = member(s, no); A = m[e]; ax = 0 if abs(m['a'][0] - m['b'][0]) > 1 else 1; g = min((o for o in s.J['members'] if not o.get('kind') and (abs(o['a'][0] - o['b'][0]) > 1) == (ax == 1) and min(o['a'][1 - ax], o['b'][1 - ax]) - .1 < A[1 - ax] < max(o['a'][1 - ax], o['b'][1 - ax]) + .1), key=lambda o: abs(o['a'][ax] - A[ax]))
+    m = no if isinstance(no, dict) else member(s, no); no = m['no']; A = m[e]; ax = 0 if abs(m['a'][0] - m['b'][0]) > 1 else 1; g = min((o for o in s.J['members'] if not o.get('kind') and (abs(o['a'][0] - o['b'][0]) > 1) == (ax == 1) and min(o['a'][1 - ax], o['b'][1 - ax]) - .1 < A[1 - ax] < max(o['a'][1 - ax], o['b'][1 - ax]) + .1), key=lambda o: abs(o['a'][ax] - A[ax]))
     wp = (g['a'][0], A[1]) if ax == 0 else (A[0], g['a'][1]); th = s.core_thru(wp)
-    s.code, s.wp = code, wp; s.src = {'335F': 'Book 6 6-AB1-142 (detail 335F: "std. conn. 26.5 K")', '307G': 'Book 6 6-AB1-114.1, 114.2 (detail 307G, angles V, N 3 - 3/4")', '377B': 'Book 6 6-AB1-184.1 (detail 377B)'}[code]
-    if no in (1867, 3033):                                                                         # 1858 / 1938 stand across: their two bolts go through both beams' angles
-        q = -1. if no == 1867 else 1.; bs = [b for b in s.J['bolts'] if b['ax'] == 2 and abs(b['p'][0] - wp[0]) < .7 and abs((b['c0'] + b['c1']) / 2 - wp[1]) < .12 and '235B' in (b.get('src') or '')]
+    s.code, s.wp = code, wp; s.src = {'335E': 'Book 6 6-AB1-142 (detail 335E: "std. conn. 26.5 K")', '307F': 'Book 6 6-AB1-114.1, 114.2 (detail 307F, angles V, N 3 - 3/4")', '377A': 'Book 6 6-AB1-184 (detail 377A)', '335F': 'Book 6 6-AB1-142 (detail 335F: "std. conn. 26.5 K")', '307G': 'Book 6 6-AB1-114.1, 114.2 (detail 307G, angles V, N 3 - 3/4")', '377B': 'Book 6 6-AB1-184.1 (detail 377B)'}[code]
+    if no in N['opp']:                                                                         # 1858 / 1938 stand across: their two bolts go through both beams' angles
+        q = -1. if wp[1] < 0 else 1.; bs = [b for b in s.J['bolts'] if b['ax'] == 2 and abs(b['p'][0] - wp[0]) < .7 and abs((b['c0'] + b['c1']) / 2 - wp[1]) < .12 and '235B' in (b.get('src') or '')]
         s.J['bolts'][:] = [b for b in s.J['bolts'] if b not in bs]
         for cell in s.W.g.values(): cell[:] = [it for it in cell if not (it[3] == 'bolt' and any(abs((it[4][0] + it[4][2]) / 2 - b['p'][0]) < .02 and abs((it[1] + it[2]) / 2 - b['p'][1]) < .02 and it[4][1] < wp[1] < it[4][3] for b in bs))]
         s.webb.append(dict(th=th.no, wp=wp, v=(1., 0.), at=[bs[0]['p'][0]], nn=(0., q), c0=q * wp[1] + th.tw / 2, t=.3125 * IN, tt=th.tw, d=.75, ys=sorted(b['p'][1] for b in bs), why='235B\'s angle to the girder\'s web, 2 - 3/4", through the angles of the beam across', code='235B', src=bs[0]['src']))
@@ -94,7 +98,7 @@ def framed(s, no, e, T, code, n, d, L):
 
 def strut(s, m, d, T):
     """a strut 12[20.7 between the edge girder and the channel, on a stiffener at each end"""
-    g = min((o for o in s.J['members'] if o['no'] and 1909 <= o['no'] <= 1920), key=lambda o: abs(o['a'][1] - m['a'][1]) + max(0, min(o['a'][0], o['b'][0]) - m['a'][0], m['a'][0] - max(o['a'][0], o['b'][0]))); ch = min((o for o in s.J['members'] if o['shape'] == '15CH40.0'), key=lambda o: abs(o['a'][1] - m['a'][1]) + max(0, min(o['a'][0], o['b'][0]) - m['a'][0], m['a'][0] - max(o['a'][0], o['b'][0])))
+    g = min((o for o in s.J['members'] if o['no'] in N['girders']), key=lambda o: abs(o['a'][1] - m['a'][1]) + max(0, min(o['a'][0], o['b'][0]) - m['a'][0], m['a'][0] - max(o['a'][0], o['b'][0]))); ch = min((o for o in s.J['members'] if o['shape'] == '15CH40.0'), key=lambda o: abs(o['a'][1] - m['a'][1]) + max(0, min(o['a'][0], o['b'][0]) - m['a'][0], m['a'][0] - max(o['a'][0], o['b'][0])))
     zg = g['a'][1]; q = 1 if ch['a'][1] > zg else -1; dp, bf, tf, tw = shape(s, m); bk = m.get('back', 1); x = m['a'][0] + bk * bf / 2 * IN; f = Fr(s, (x, zg), (float(bk), 0.), (0., float(q)), d, '6-AB1-305'); top = m['top']; mid = top - 6 * IN; box = g.get('kind') == 'box'; gd, gb, gt, gw = shape(s, g); cd, cb, ct, cw = shape(s, ch)
     back = (ch['a'][1] - zg) * q * 12 + cb / 2                                                     # the channel's back
     for e in 'ab':                                                                                  # the strut stops 1/2" short of the web at each end, as drawn
@@ -135,15 +139,15 @@ def chan_end(s, m, e, T):
 
 def tie377(s, m, e, T):
     """504 / 505 and 1004 / 1005: the 16WF96 between the columns, and the 18WF45 beside each on its own shelf"""
-    col = m['ends'][e]['id']; c = CB[col]; sg = 1 if m['b' if e == 'a' else 'a'][0] > m[e][0] else -1; q = 1 if m[e][1] < 0 else -1; f = Fr(s, tuple(m[e]), (float(sg), 0.), (0., float(q)), '377B', '6-AB1-184.1', col); dp, bf, tf, tw = shape(s, m); B = T - dp * IN
+    col = m['ends'][e]['id']; c = CB[col]; sg = 1 if m['b' if e == 'a' else 'a'][0] > m[e][0] else -1; q = 1 if m[e][1] < 0 else -1; f = Fr(s, tuple(m[e]), (float(sg), 0.), (0., float(q)), N['c377'], '6-AB1-184.1' if N['c377'] == '377B' else '6-AB1-184', col); dp, bf, tf, tw = shape(s, m); B = T - dp * IN
     for y0, y1, dn in ((T, T + .875 * IN, True), (B - .875 * IN, B, False)):
         f.flat(0, 22.75, -6, 6, y0, y1, 'gusset', f'PL 7/8 x 1\'-0" {"over" if dn else "under"} the 16WF96, C.P. to the column')
         for i in range(7):
             for sd in (-1, 1): f.up(3 + 3 * i, sd * (4.25 if i % 2 == 0 else 2.75), y1 if dn else y0, 1.125, (.875 + tf) * IN, '14 - 1 1/8" @ 3" ea. flange', dn)
-    y = T - dp / 2 * IN; f.flat(0, 7.2, tw / 2, tw / 2 + .375, y - .5, y + .5, 'plate', 'PL 3/8" on the web, C.P. to the column, 8 - 1"')
+    y = T - dp / 2 * IN; f.flat(0, 7.2, tw / 2, tw / 2 + N['web377'], y - .5, y + .5, 'plate', f'PL {"3/8" if N["web377"] == .375 else "5/8"}" on the web, C.P. to the column, 8 - 1"')
     for a in (2.4, 5.4):
-        for i in range(4): f.side(a, tw / 2 + .375, y + (i - 1.5) * 3 * IN, 1., tw + .375, 'the web, 8 - 1"', 'c', -1)
-    o = min((o for o in s.J['members'] if o['no'] in (1858, 3014, 1938, 1859)), key=lambda o: min(math.dist(o[k], m[e]) for k in 'ab')); k = min('ab', key=lambda k: math.dist(o[k], m[e])); dp, bf, tf, tw = shape(s, o); ax, c0 = f.ac(*o[k]); B = T - dp * IN; ce = (c['z'] + q * c['sz'] / 2 - m[e][1]) * q * 12
+        for i in range(4): f.side(a, tw / 2 + N['web377'], y + (i - 1.5) * 3 * IN, 1., tw + N['web377'], 'the web, 8 - 1"', 'c', -1)
+    o = min((o for o in s.J['members'] if o['no'] in N['side']), key=lambda o: min(math.dist(o[k], m[e]) for k in 'ab')); k = min('ab', key=lambda k: math.dist(o[k], m[e])); dp, bf, tf, tw = shape(s, o); ax, c0 = f.ac(*o[k]); B = T - dp * IN; ce = (c['z'] + q * c['sz'] / 2 - m[e][1]) * q * 12
     for y0, y1, dn in ((T, T + .625 * IN, True), (B - .625 * IN, B, False)):
         f.cut((0, ax + bf / 2, c0 + .05, ce), y0, y1, 'gusset', f'PL 5/8" {"over" if dn else "under"} {o["no"]}, C.P. to the column')
         for v in (-1.75, 1.75):
@@ -153,8 +157,8 @@ def tie377(s, m, e, T):
 
 def spl18(s, m, d, T):
     """378B / 815B: the 18 x 8 I's spliced a little off the column to the stub welded to it"""
-    e = next(k for k in 'ab' if m['ends'][k]['to'] == 'splice' or 'splice' in (m['ends'][k].get('what') or '')); sg = 1 if m[e][0] > m['a' if e == 'b' else 'b'][0] else -1; x = m[e][0] + sg * .125 * IN; dp, bf, tf, tw = shape(s, m); big = d == '815B'; D = 1.125 if big else 1.
-    f = Fr(s, (x, m[e][1]), (1., 0.), (0., 1.), d, '6-AB5-13, 13.1' if big else '6-AB1-185'); fa = (1.75, 4.75, 7.75) if big else (1.5, 4.5, 7.5); wa = (3.5, 6.5) if big else (3., 6.); rp = 2.85 if big else 3.; L = fa[-1] + 1.75; Lw = wa[-1] + 1.7; n = f'{D:g}"'.replace('1.125', '1 1/8'); B = T - dp * IN
+    e = next(k for k in 'ab' if m['ends'][k]['to'] == 'splice' or 'splice' in (m['ends'][k].get('what') or '')); sg = 1 if m[e][0] > m['a' if e == 'b' else 'b'][0] else -1; x = m[e][0] + sg * .125 * IN; dp, bf, tf, tw = shape(s, m); big = d[0] == '8'; D = 1.125 if big else 1.
+    f = Fr(s, (x, m[e][1]), (1., 0.), (0., 1.), d, ('6-AB5-13, 13.1' if d[:3] == '815' else '6-AB5-12, 13.1') if big else '6-AB1-185'); hw_ = min(1.5 * (2.85 if big else 3.) + 1.6, dp / 2 - tf - 1.06); fa = (1.75, 4.75, 7.75) if big else (1.5, 4.5, 7.5); wa = (3.5, 6.5) if big else (3., 6.); rp = min(2.85 if big else 3., (hw_ - (1.5 if big else 1.2)) / 1.5); L = fa[-1] + 1.75; Lw = wa[-1] + 1.7; n = f'{D:g}"'.replace('1.125', '1 1/8'); B = T - dp * IN
     for y0, y1, i0, dn in ((T, T + .75 * IN, T - (tf + 1) * IN, True), (B - .75 * IN, B, B + tf * IN, False)):
         f.flat(-L, L, -bf / 2, bf / 2, y0, y1, 'splice', 'PL 3/4" outside the flange')
         for c0, c1 in ((-bf / 2, -.75), (.75, bf / 2)): f.flat(-L, L, c0, c1, i0, i0 + 1 * IN, 'splice', 'PL 1" inside the flange')
@@ -162,7 +166,7 @@ def spl18(s, m, d, T):
             for q in (-1, 1):
                 for c in (-2.75, 2.75): f.up(q * a, c, y1 if dn else y0, D, (1.75 + tf) * IN, f'12 - {n} ea. flange', dn)
     y = T - dp / 2 * IN
-    for q in (-1, 1): f.flat(-Lw, Lw, *sorted((q * tw / 2, q * (tw / 2 + .5))), y - (1.5 * rp + 1.6) * IN, y + (1.5 * rp + 1.6) * IN, 'splice', 'PL 1/2" ea. side of the web')
+    for q in (-1, 1): f.flat(-Lw, Lw, *sorted((q * tw / 2, q * (tw / 2 + .5))), y - hw_ * IN, y + hw_ * IN, 'splice', 'PL 1/2" ea. side of the web')
     for a in wa:
         for q in (-1, 1):
             for i in range(4): f.side(q * a, tw / 2 + .5, y + (i - 1.5) * rp * IN, D, tw + 1, f'the web, 16 - {n}', 'c', -1)
@@ -185,11 +189,11 @@ def boxend(s, m, e, d, T):
 
 def past205(s, col, code, T):
     """a beam past a column's end between two plates, 12 - 1" in each (205H; 335F the same; 307G's upper plate reaches on to the beam across)"""
-    c = CB[col]; q = 1 if c['z'] < 0 else -1; z = member(s, 1921 if q > 0 else 1927)['a'][1]; f = Fr(s, (c['x'], z), (1., 0.), (0., float(-q)), code, {'205H': '6-AB1-9.3, 9.4', '335F': '6-AB1-142, as 205H, 6-AB1-9.3, 9.4', '307G': '6-AB1-114.1, 114.2'}[code], col); hw, t2, w1 = plates(col)
-    m = next(o for o in s.J['members'] if o['no'] and (1921 <= o['no'] <= 1932) and abs(o['a'][1] - z) < .1 and min(o['a'][0], o['b'][0]) < c['x'] < max(o['a'][0], o['b'][0])); dp, bf, tf, tw = shape(s, m); B = T - dp * IN; cf = abs(c['z'] - z) * 12 - c['sz'] * 6; g = gage(bf) / 2
+    c = CB[col]; q = 1 if c['z'] < 0 else -1; z = member(s, N['row'][0 if q > 0 else 1])['a'][1]; f = Fr(s, (c['x'], z), (1., 0.), (0., float(-q)), code, {'205': '6-AB1-9.3, 9.4', '335': '6-AB1-142, as 205H, 6-AB1-9.3, 9.4', '307': '6-AB1-114.1, 114.2'}[code[:3]], col); hw, t2, w1 = plates(col)
+    m = next(o for o in s.J['members'] if o['no'] in N['rows'] and abs(o['a'][1] - z) < .1 and min(o['a'][0], o['b'][0]) < c['x'] < max(o['a'][0], o['b'][0])); dp, bf, tf, tw = shape(s, m); B = T - dp * IN; cf = abs(c['z'] - z) * 12 - c['sz'] * 6; g = gage(bf) / 2
     lim = [-10.1, 10.1]                                                                            # what stands beside: 235B's plates of the beam next to the column
     for o in s.J['members']:
-        if o['no'] in (1858, 3014, 1938, 1859):
+        if o['no'] in N['side']:
             for k in 'ab':
                 a, cc = f.ac(*o[k])
                 if abs(cc) < 2 and abs(a) < 15: lim = [lim[0], min(lim[1], a - 3.95)] if a > 0 else [max(lim[0], a + 3.95), lim[1]]
@@ -201,16 +205,16 @@ def past205(s, col, code, T):
     st = [mid + 2 * p, mid - 2 * p]                                                                 # midway between the first two bolts, as drawn
     for a in st:
         f.flat(a - .25, a + .25, -bf / 2, cf, B - 15 * IN, B - 1 * IN, 'stiffener', 'PL P 1/2" (A 1\'-2") under PL Q')
-    if code == '307G':
-        o = member(s, 1895); a, cc = f.ac(*o['a' if abs(o['a'][1] - z) < 1 else 'b']); w = shape(s, o)[1] / 2; e = -bf / 2; s.flat([f.p(*v) for v in ((A0, e), (A1, e), (a + w + .3, e - 6.6), (a - w - .3, e - 6.6))], T, T + 1 * IN, 'gusset', 'PL R 1" on over the beam across, 4 - 7/8"')
+    if code[:3] == '307':
+        o = member(s, N['across']); a, cc = f.ac(*o['a' if abs(o['a'][1] - z) < 1 else 'b']); w = shape(s, o)[1] / 2; e = -bf / 2; s.flat([f.p(*v) for v in ((A0, e), (A1, e), (a + w + .3, e - 6.6), (a - w - .3, e - 6.6))], T, T + 1 * IN, 'gusset', 'PL R 1" on over the beam across, 4 - 7/8"')
         for r in (-2., 2.):
             for k in (2.2, 5.2): f.up(a + r, e - k, T + 1 * IN, .875, (1 + shape(s, o)[2]) * IN, f'{o["no"]}\'s top flange, 4 - 7/8" @ 3"')
 
 
 def box294(s, m, e, T):
     """702 / 707: the 18 x 4 box runs to the column, the two 18WF60s stop at its sides between one pair of plates"""
-    col = m['ends'][e]['id']; c = CB[col]; f = Fr(s, (m[e][0], c['z'] + c['sz'] / 2), (1., 0.), (0., 1.), '294C', '6-AB1-101.2', col); hw, t2, w1 = plates(col); os_ = [(o, k) for o in s.J['members'] for k in 'ab' if o['no'] in (1904, 1905, 1907, 1908) and abs(o[k][0] - m[e][0]) < .4]
-    dp, bf, tf, tw = shape(s, os_[0][0]); cc = f.ac(*os_[0][0]['a'])[1]; b = 2.; g = gage(bf) / 2; al = [b + 2.2 + 3 * i for i in range(5)]; L = al[-1] + 1.6; B = T - dp * IN; Bb = T - 18 * IN; lo = min(B, Bb)
+    col = m['ends'][e]['id']; c = CB[col]; f = Fr(s, (m[e][0], c['z'] + c['sz'] / 2), (1., 0.), (0., 1.), N['c294'], '6-AB1-101.2', col); hw, t2, w1 = plates(col); os_ = [(o, k) for o in s.J['members'] for k in 'ab' if o['no'] in N['at702'] and abs(o[k][0] - m[e][0]) < .4]
+    dp, bf, tf, tw = shape(s, os_[0][0]); cc = f.ac(*os_[0][0]['a'])[1]; b = 2.; g = gage(bf) / 2; al = [b + 2.2 + 3 * i for i in range(5)]; L = al[-1] + 1.6; B = T - dp * IN; Bb = T - shape(s, m)[0] * IN; lo = min(B, Bb)
     for y0, y1, dn in ((T, T + .875 * IN, True), (lo - .875 * IN, lo, False)):
         f.cut([(-hw, 0), (hw, 0), (L, cc - bf / 2), (L, cc + bf / 2), (-L, cc + bf / 2), (-L, cc - bf / 2)], y0, y1, 'gusset', f'PL 7/8" {"over" if dn else "under"} the box and both beams, cut to the column, C.P.')
         for a in al:
@@ -239,21 +243,21 @@ def past338(s, m, e, T):
 
 def corner337(s, T):
     """706: 1879 comes to the column's corner, 1907 frames into its side; both between two plates"""
-    m, o = member(s, 1879), member(s, 1907); col = '706'; c = CB[col]; zf = c['z'] + c['sz'] / 2; f = Fr(s, (c['x'], zf), (1., 0.), (0., 1.), '337C', '6-AB1-144.1, 144.2', col); hw, t2, w1 = plates(col); dp, bf, tf, tw = shape(s, m); d2, b2, t_2, w2 = shape(s, o); am = f.ac(*m['a'])[0]; ao, cc = f.ac(*o['a']); B = T - max(dp, d2) * IN; hi = cc + b2 / 2; g = gage(b2) / 2; g1 = gage(bf) / 2
+    m, o = member(s, N['at706'][0]), next(k for k in s.J['members'] if k['no'] == N['at706'][1] and min(k['a'][0], k['b'][0]) < 15.5 < max(k['a'][0], k['b'][0])); col = '706'; c = CB[col]; zf = c['z'] + c['sz'] / 2; f = Fr(s, (c['x'], zf), (1., 0.), (0., 1.), N['c337'], '6-AB1-144.1, 144.2', col); hw, t2, w1 = plates(col); dp, bf, tf, tw = shape(s, m); d2, b2, t_2, w2 = shape(s, o); am = f.ac(*m['a'])[0]; ao, cc = f.ac(*o['a']); B = T - max(dp, d2) * IN; hi = cc + b2 / 2; g = gage(b2) / 2; g1 = gage(bf) / 2
     f.flat(am - bf / 2, hw, 0, hi, B - .75 * IN, B, 'gusset', 'PL Q 3/4" under both beams, C.P. to the column'); a0 = max(ao, am + bf / 2 + .1); f.flat(a0, hw, 0, hi, T, T + .75 * IN, 'gusset', 'PL S 3/4" over 1907, C.P. to the column')
     if dp < d2 - .05: f.flat(am - bf / 2, am + bf / 2 - .05, 0, hi, B, T - dp * IN, 'filler', f'filler PL {d2 - dp:.2f}" under 1879')
     for a in (hw - 5.2, hw - 2.2):
         for r in (-g, g): f.up(a, cc + r, T + .75 * IN, 1., (.75 + t_2) * IN, 'K 4 - 1" top and bottom'); f.up(a, cc + r, B - .75 * IN, 1., (.75 + t_2) * IN, 'K 4 - 1" top and bottom', False)
     w = 'L U 4 x 4 x 5/16 x 0\'-6" on 1879, 2 - 3/4"'; f.flat(am - 3, am + 3, 0, 4, T, T + .3125 * IN, 'angle', w); f.flat(am - 3, am + 3, 0, .3125, T + .3125 * IN, T + 4 * IN, 'angle', w)
     for r in (-1.75, 1.75): f.up(am + r, 2.5, T + .3125 * IN, .75, (.3125 + tf) * IN, w); f.up(am + r, 2.6, B - .75 * IN, .75, (.75 + max(d2 - dp, 0) + tf) * IN, 'L 2 - 3/4" in 1879\'s lower flange', False)
-    y = T - 9 * IN; e = f.ac(*o['a'])[0]; f.flat(am + tw / 2 + .5, e, cc - w2 / 2, cc + w2 / 2, max(T - dp * IN + (tf + .75) * IN, B + (t_2 + .1) * IN), T - (tf + .75) * IN, 'web', '1907\'s web, coped to 1/2" off 1879\'s'); w = 'L T 4 x 4 x 5/16 x 0\'-11 1/2", 1907\'s web to 1879\'s, M 4 - 3/4" @ 3" ea. leg'; f.flat(am + tw / 2, am + tw / 2 + .3125, cc + w2 / 2, cc + w2 / 2 + 4, y - 5.75 * IN, y + 5.75 * IN, 'angle', w); f.flat(am + tw / 2 + .3125, am + tw / 2 + 4, cc + w2 / 2, cc + w2 / 2 + .3125, y - 5.75 * IN, y + 5.75 * IN, 'angle', w)
+    y = T - (9 if dp > 17 else 8) * IN; e = f.ac(*o['a'])[0]; f.flat(am + tw / 2 + .5, e, cc - w2 / 2, cc + w2 / 2, max(T - dp * IN + (tf + .75) * IN, B + (t_2 + .1) * IN), T - (tf + .75) * IN, 'web', '1907\'s web, coped to 1/2" off 1879\'s'); w = 'L T 4 x 4 x 5/16 x 0\'-11 1/2", 1907\'s web to 1879\'s, M 4 - 3/4" @ 3" ea. leg'; f.flat(am + tw / 2, am + tw / 2 + .3125, cc + w2 / 2, cc + w2 / 2 + 4, y - 5.75 * IN, y + 5.75 * IN, 'angle', w); f.flat(am + tw / 2 + .3125, am + tw / 2 + 4, cc + w2 / 2, cc + w2 / 2 + .3125, y - 5.75 * IN, y + 5.75 * IN, 'angle', w)
     for i in range(4): yy = y + (i - 1.5) * 3 * IN; f.side(am + tw / 2 + 2.6, cc + w2 / 2 + .3125, yy, .75, .3125 + w2, w, 'c', -1); f.side(am + tw / 2 + .3125, cc + w2 / 2 + 2.6, yy, .75, .3125 + tw, w, 'a', -1)
     b = B - .75 * IN; k = am if abs(am) < w1 / 2 - .4 else am; f.flat(k - .3125, k + .3125, 0, 4, b - 14 * IN, b, 'stiffener', 'PL P 5/8" (B 1\'-2", C 0\'-4") under 1879'); a = hw - 3.7; f.flat(a - .5, a + .5, 0, hi, b - 14 * IN, b, 'stiffener', 'PL R 1" (A 1\'-2") under 1907')
 
 
 def corner282(s, T):
     """703: the 18 x 4 I (1876) to the column at one side, 1905 passes across to it"""
-    m, o = member(s, 1876), member(s, 1905); col = '703'; c = CB[col]; f = Fr(s, (c['x'], c['z'] + c['sz'] / 2), (-1., 0.), (0., 1.), '282D', '6-AB1-89, 89.1', col); hw, t2, w1 = plates(col); dp, bf, tf, tw = shape(s, m); d2, b2, t_2, w2 = shape(s, o); am = f.ac(*m['a'])[0]; ao, cc = f.ac(*o['b']); g = gage(b2) / 2; hi = cc + b2 / 2; B = T - max(dp, d2) * IN; k = hw - t2 / 2; al = [k - 5.5, k - 2.5, k + 2.5, k + 5.5]; L = al[-1] + 1.6
+    m, o = member(s, N['at703'][0]), member(s, N['at703'][1]); col = '703'; c = CB[col]; f = Fr(s, (c['x'], c['z'] + c['sz'] / 2), (-1., 0.), (0., 1.), N['c282'], '6-AB1-89, 89.1', col); hw, t2, w1 = plates(col); dp, bf, tf, tw = shape(s, m); d2, b2, t_2, w2 = shape(s, o); am = f.ac(*m['a'])[0]; ao, cc = f.ac(*o['b']); g = gage(b2) / 2; hi = cc + b2 / 2; B = T - max(dp, d2) * IN; k = hw - t2 / 2; al = [k - 5.5, k - 2.5, k + 2.5, k + 5.5]; L = al[-1] + 1.6
     for y0, y1, dn in ((T, T + .75 * IN, True), (B - .75 * IN, B, False)):
         f.flat(am - max(bf / 2, 2.2), L, 0, hi, y0, y1, 'gusset', f'PL {"R" if dn else "Q"} 3/4" {"over" if dn else "under"} both beams, C.P. to the column')
         for a in al:
@@ -273,35 +277,41 @@ def under(q, y):
         if y0 <= y: o.append((x0, y0))
         if (y0 - y) * (y1 - y) < 0: o.append((x0 + (x1 - x0) * (y - y0) / (y1 - y0), y))
     return o
-def truss(s):
+def truss(s, own=True):
     """the joints of the first tier: everything in the braces' upright plane; an outline is [x, El], a plate's distance off the plane in feet"""
     T = F.TYP
     def v(z, off, pts, t, part, why): s.js['plates'].append(dict(o=[0., round(z + off, 5)], u=[1., 0.], pts=[[round(a, 5), round(b, 5)] for a, b in pts], t=round(t * IN, 5), g='', tag=f'conn:{s.code}:{part}', src=f'{s.src}; {why}')); s.n[part] += 1
     def b_(p, a, x, grip, d, why): s.js['bolts'].append(dict(p=[round(q, 5) for q in p], a=[round(q, 8) for q in a], x=[round(q, 8) for q in x], grip=round(grip * IN, 5), d=d, src=f'{s.src}; {why}')); s.n['bolts'] += 1
-    for A in f2_trusses.ENDS_A:                                                                     # member A: the two channels on the column
+    lo_, hi_ = f2_trusses.FLOORS; SH_ = f2_trusses.SHEET
+    for A in f2_trusses.ENDS_A if own else ():                                                                     # member A: the two channels on the column
         det, col, z, P, up, c, k, sg, y0 = (A[q] for q in ('det', 'col', 'z', 'P', 'up', 'c', 'k', 'sg', 'y0')); s.code = det; h = CB[col]['sx'] * 6; along = (sg * c, 0 if False else up * k, 0.)
         # P(s, r): inches along the brace from its work point, inches off its line on the side away from the floor's girder
-        if det in ('815B', '814A'):
-            s.src = f'Book 6 {"6-AB5-13, 13.1" if det == "815B" else "6-AB5-12, 13.1"} (detail {det} at {col}, Floor {2 if up > 0 else 3})'; at = lambda r: (h + k * r) / c; q = [P(at(-6), -6), P(31, -6), P(31, 6), P(at(6), 6)]
-            if det == '814A': q = under(q, y0 + 1 * IN)              # (v2.11.1: clear under the 16 x 8 it stands under, whose underside is 1" over the work point)
+        if det in ('815A', '815B', '814A', '814B'):
+            s.src = f'Book 6 {"6-AB5-13, 13.1" if det[:3] == "815" else "6-AB5-12, 13.1"} (detail {det} at {col}, Floor {lo_ if up > 0 else hi_})'; at = lambda r: (h + k * r) / c; q = [P(at(-6), -6), P(31, -6), P(31, 6), P(at(6), 6)]
+            if det == '815A': q = [(a, -b) for a, b in under([(a, -b) for a, b in q], -(y0 - 1 * IN))]      # (clear over the 16 x 8 it stands on)
+            if det in ('814A', '814B'): q = under(q, y0 + 1 * IN)              # (v2.11.1: clear under the 16 x 8 it stands under, whose underside is 1" over the work point)
             for sd in (-1, 1): v(z, sd * 3.225 * IN, q, .75, 'gusset', 'PL 3/4" x 1\'-0" inside the brace\'s channel, C.P. to the column')
             v(z, 0., [P(at(-.375), -.375), P(31, -.375), P(31, .375), P(at(.375), .375)], 5.7, 'gusset', 'PL 3/4" between the two')
             for sd in (-1, 1):
                 for a in (20, 23, 26, 29):
                     for r in (-4.5, -1.5, 1.5, 4.5): x, y = P(a, r); b_((x, y, z + sd * 4 * IN), (0, 0, -sd), along, .4 + .75, 1.125, 'the channel\'s web, 16 - 1 1/8" ea. side')
         else:
-            t, xs, d = (.5, [h + q for q in (3.6, 6.6, 9.6, 12.6)], 1.) if det == '818A' else (1.5, [20.5, 23.5, 26.5, 29.5], 1.); s.src = f'Book 6 {"6-AB5-16" if det == "818A" else "6-AB5-14.1, 15"} (detail {det} at {col}, Floor {2 if up > 0 else 3})'
-            if det == '817A':
-                X = lambda a: CB[col]['x'] + sg * a * IN; e0, e1 = y0 - 22 * IN, y0 + 20 * IN
+            t, xs, d = (.5, [h + q for q in (3.6, 6.6, 9.6, 12.6)], 1.) if det == '818A' else (1.5, [20.5, 23.5, 26.5, 29.5], 1.); s.src = f'Book 6 {"6-AB5-16" if det == "818A" else "6-AB5-14.1, 15"} (detail {det} at {col}, Floor {lo_ if up > 0 else hi_})'
+            if det == '889A': end889(s, A, v, b_, h, along, f'Book 6 6-AB5-95 (detail 889A at {col}, Floor {hi_})'); continue
+            if det == '816A': t, xs = 1.5, [20.5, 23.5, 26.5, 29.5]; s.src = f'Book 6 6-AB5-14, 14.1 (detail 816A at {col}, Floor {lo_})'
+            if det in ('816A', '817A'):
+                X = lambda a: CB[col]['x'] + sg * a * IN; e0, e1 = (y0 - 22 * IN, y0 + 20 * IN) if det == '817A' else (y0 - 20 * IN, y0 + 22 * IN)
                 for sd in (-1, 1): v(z, sd * 4.75 * IN, [(X(h), e0), (X(31), e0), (X(31), e1), (X(h), e1)], 1.5, 'gusset', 'PL 1 1/2" x 3\'-6", C.P. to the column')
                 v(z, 0., [(X(17), e0), (X(17.75), e0), (X(17.75), e1), (X(17), e1)], 8., 'plate', 'PL 3/4" between the two')
             for sd in (-1, 1):
                 for a in xs:
                     for r in (-4.5, -1.5, 1.5, 4.5): x, y = P((a + k * r) / c, r); b_((x, y, z + sd * (4 + t) * IN), (0, 0, -sd), along, .4 + t, d, 'the brace, 16 - 1" ea. side')
     for B in f2_trusses.BRACKETS:
+        if B.get('stub'): stub812(s, B, v, b_, own); continue
+        if not own and B['fl'] != s.FL: continue
         z, col, fl, W, es, Yt, Yg, up, free = (B[q] for q in ('z', 'col', 'fl', 'W', 'es', 'Yt', 'Yg', 'up', 'free')); det = es[0]['det']; s.code = det; c = CB[col]; X0 = c['x']; n = 1 if c['z'] > z else -1; hw = c['sx'] * 6; cf = abs(c['z'] - z) * 12 - c['sz'] * 6; d, bf, tf, tw = (W[q] for q in ('d', 'bf', 'tf', 'tw'))
-        s.src = f'Book 6 6-AB5-{ {"885A": "83, 11", "881A": "79, 79.1, 11", "811C": "7, 8, 9", "813B": "7, 9, 11", "813D": "7.2, 9, 11.2", "810A": "6, 7, 9", "810B": "6, 7, 9", "812A": "7, 9, 10"}[det]} (detail {det} at {col}, Floor {fl})'
-        for E in es:                                                                                # the brace spliced on, 3'-5" from the work point
+        s.src = f'Book 6 6-AB5-{ {"885A": "83, 11", "881A": "79, 79.1, 11", "811C": "7, 8, 9", "813B": "7, 9, 11", "813D": "7.2, 9, 11.2", "810A": "6, 7, 9", "810B": "6, 7, 9", "812A": "7, 9, 10"}.get(det) or f"{SH_[det]}, 7, 9"} (detail {det} at {col}, Floor {fl})'
+        for E in es if own else ():                                                                 # the brace spliced on, 3'-5" from the work point
             Q, sg, cc, k = E['Q'], E['sg'], E['c'], E['k']; ax = (sg * cc, up * k, 0.); no = (-sg * k, up * cc, 0.); tm = max(tw, .375) / 2
             for sd in (-1, 1): v(z, sd * (tm + .1875) * IN, [Q(41 - 6.75, -5.2), Q(41 + 6.75, -5.2), Q(41 + 6.75, 5.2), Q(41 - 6.75, 5.2)], .375, 'splice', 'the brace\'s web, PL 3/8" ea. side, 12 - 1 1/8"')
             for a in (-5, -1.75, 1.75, 5):
@@ -310,32 +320,85 @@ def truss(s):
                 for a in (3, 6, 9):
                     for g in (-2.75, 2.75): x, y = Q(41 + a, sd * (d / 2 + .75)); b_((x, y, z + g * IN), tuple(-sd * q for q in no), (0, 0, 1), .75 + tf, 1.125, 'the brace\'s flange on the bracket\'s PL 3/4", 6 - 1 1/8" ea. flange')
         # the bracket on the column: angles on its web, the plate over (under, at Floor 3) its level flange
-        f = Fr(s, (X0, z), (1., 0.), (0., float(n)), det, ''); s.src = f'Book 6 6-AB5-{ {"885A": "83, 83.1", "881A": "79, 79.1", "811C": "7, 8", "813B": "7, 11", "813D": "7.2, 11.2", "810A": "6, 7", "810B": "6, 7", "812A": "7, 10"}[det]} (detail {det} at {col}, Floor {fl})'
+        f = Fr(s, (X0, z), (1., 0.), (0., float(n)), det, ''); s.src = f'Book 6 6-AB5-{ {"885A": "83, 83.1", "881A": "79, 79.1", "811C": "7, 8", "813B": "7, 11", "813D": "7.2, 11.2", "810A": "6, 7", "810B": "6, 7", "812A": "7, 10"}.get(det) or f"{SH_[det]}, 7"} (detail {det} at {col}, Floor {fl})'
         lo, hi = (-99., 99.) if len(es) > 1 else ((-free, 99.) if es[0]['sg'] > 0 else (-99., free)); D = 1. if det == '885A' else 1.125; ds = '1"' if D == 1 else '1 1/8"'; tp = {'885A': 1.25, '881A': .875}.get(det, .75); H = 5.15; m = Yg + up * {'885A': 6.9, '881A': 6.9}.get(det, 6.2) * IN; ht = 5. if det in ('885A', '881A') else H; ya, yb = m - ht * IN, m + ht * IN
         def angle(sd, ym, y0, y1, k, dd, web, own=False):
             """an angle at the column's side sd: 9" out to the column's side (813D's: 7", inside its end), 4" along the web"""
-            a0 = -5 if own else sd * hw; w = f'L {"7" if own else "9"} x 4 x 9/16 welded to the column, {k} - {ds}'; a = lambda p, q: tuple(sorted((a0 + sd * p, a0 + sd * q))); t = 9 / 16
+            a0 = (own if own is not True else -5) if own else sd * hw; w = f'L {"7" if own else "9"} x 4 x 9/16 welded to the column, {k} - {ds}'; a = lambda p, q: tuple(sorted((a0 + sd * p, a0 + sd * q))); t = 9 / 16
             f.flat(*a(0, t), web / 2, cf if own else 9 + web / 2, y0, y1, 'angle', w); f.flat(*a(t, 4), web / 2, web / 2 + t, y0, y1, 'angle', w)
             for i in range(k): f.side(a0 + sd * 2.5, web / 2 + t, ym + (i - (k - 1) / 2) * 3 * IN, dd, web + t, w, 'c', -1)
-        for sd in (-1, 1): angle(sd, m, ya, yb, 3, D, tw, det == '813D' and sd < 0)
+        cutoff = det in ('813D', '813G', '812H', '812G'); sf = -es[0]['sg']                         # (the end cut off: the angle there inside it)
+        for sd in (-1, 1) if own else (): angle(sd, m, ya, yb, 3, D, tw, cutoff and sd == sf and sf * (4 if det == '813G' else 5))
         def shelf(y0, y1, dn, w_, tf_, al, inner, d_, lo, hi, who):
             """a plate on a flange, out to the column's end: the outer row of bolts whole, some inside"""
             g = 2.75 if w_ > 7.4 else 2.; r = max(max(map(abs, al)), max(map(abs, inner))) + 1.75; L, R = max(-r, lo), min(r, hi); P = [(L, -w_ / 2), (R, -w_ / 2), (R, w_ / 2 - .8), (min(hw, R), cf), (max(-hw, L), cf), (L, w_ / 2 - .8)]; why = f'PL {(y1 - y0) / IN:g}" {who}, C.P. to the column, {len(al) + len(inner)} - {d_}'
             f.cut(P, y0, y1, 'gusset', why)
             for a, cc in [(a, -g) for a in al] + [(a, g) for a in inner]: f.up(a, cc, y1 if dn else y0, {'1"': 1.}.get(d_, 1.125), y1 - y0 + tf_ * IN, why, dn)
         y0, y1 = (Yt, Yt + tp * IN) if up > 0 else (Yt - tp * IN, Yt); w = 'over the bracket' if up > 0 else 'under the bracket'
-        if det == '813D': shelf(y0, y1, True, bf, tf, [-6.5, -2.4, 1.7, 5.8, 9.9], [9.9], '1 1/8" A490', -free, 99., w)
+        if not own: pass
+        elif cutoff: al_ = [-sf * q for q in (-6.2 if det == '813G' else -6.5, -2.4, 1.7, 5.8, 9.9)]; shelf(y0, y1, up > 0, bf, tf, al_, [-sf * 9.9], '1 1/8" A490' if det == '813D' else '1 1/8"', *((-free, 99.) if sf < 0 else (-99., free)), w)
+        elif det == '813D': shelf(y0, y1, True, bf, tf, [-6.5, -2.4, 1.7, 5.8, 9.9], [9.9], '1 1/8" A490', -free, 99., w)
         elif det == '885A': shelf(y0, y1, True, bf, tf, [(i - 3) * 3.3 for i in range(7)], [-9.9, 5.8, 9.9] if es[0]['sg'] > 0 else [-9.9, -5.8, 9.9], '1 1/8"', lo, hi, w)
         else: shelf(y0, y1, up > 0, bf, tf, [(i - 2.5) * 4 for i in range(6)], [-10, 10], '1"' if det == '881A' else '1 1/8"', lo, hi, w)
-        if fl == 3: continue                                                                        # Floor 3's girder brings its own four bolts an angle, its stiffeners and its upper plate
-        g_ = next(o for o in s.J['members'] if o['no'] and 1921 <= o['no'] <= 1932 and abs(o['a'][1] - z) < .2 and min(o['a'][0], o['b'][0]) - .1 < X0 < max(o['a'][0], o['b'][0]) + .1); gd, gb, gt, gw = shape(s, g_)
+        if fl != s.FL: continue                                                                        # Floor 3's girder brings its own four bolts an angle, its stiffeners and its upper plate
+        g_ = next(o for o in s.J['members'] if o['no'] and o['no'] in N['rows'] and abs(o['a'][1] - z) < .2 and min(o['a'][0], o['b'][0]) - .1 < X0 < max(o['a'][0], o['b'][0]) + .1); gd, gb, gt, gw = shape(s, g_)
         for E in es:
             for x in (E['kink'],):
-                for q in (-1, 1): a = f.ac(x, z)[0]; f.flat(a - .25, a + .25, *sorted((q * gw / 2, q * gb / 2)), T - (gd - gt) * IN, T - gt * IN, 'stiffener', 'PL 1/2" in the girder under the bracket\'s end')
-        if det in ('811C', '813B', '813D'):
+                for q in (-1, 1):
+                    a = f.ac(x, z)[0]
+                    if s.FL != 2: a = min((a + k * .125 for k in range(-16, 17)), key=lambda v: (bool(s.W.hits(f.box(v - .3, v + .3, *sorted((q * gw / 2, q * gb / 2))), T - (gd - gt) * IN, T - gt * IN)), abs(v - a)))     # (off the angles of a beam that comes in there)
+                    f.flat(a - .25, a + .25, *sorted((q * gw / 2, q * gb / 2)), T - (gd - gt) * IN, T - gt * IN, 'stiffener', 'PL 1/2" in the girder under the bracket\'s end')
+        if s.FL != 2 or det in ('811C', '813B', '813D'):
             y = T - gd / 2 * IN
             for sd in (-1, 1): angle(sd, y, y - 5.75 * IN, y + 5.75 * IN, 4, 1.125, gw)
-            shelf(T - (gd + .75) * IN, T - gd * IN, False, gb, gt, [(i - 2.5) * 4 for i in range(6)], [-10, 10], '1 1/8"', -99., 99., 'under the girder')
+            if up < 0: shelf(T, T + .75 * IN, True, gb, gt, [(i - 2.5) * 4 for i in range(6)], [-10, 10], '1 1/8"', -99., 99., 'over the girder')
+            else: shelf(T - (gd + .75) * IN, T - gd * IN, False, gb, gt, [(i - 2.5) * 4 for i in range(6)], [-10, 10], '1 1/8"', -99., 99., 'under the girder')
+
+
+def end889(s, A, v, b_, h, along, src):
+    """889A: the brace's end between two PL 1/2 x 3'-3" C.P. to the column, which take the box over it too"""
+    col, z, P, c, k, sg, y0 = (A[q] for q in ('col', 'z', 'P', 'c', 'k', 'sg', 'y0')); s.src = src; X = lambda a: CB[col]['x'] + sg * a * IN; yc = y0 + 9 * IN
+    for sd in (-1, 1): v(z, sd * 4.25 * IN, [(X(h), yc - 28.2 * IN), (X(h + 17.2), yc - 28.2 * IN), (X(h + 17.2), yc + 10.8 * IN), (X(h), yc + 10.8 * IN)], .5, 'gusset', 'PL 1/2" x 3\'-3", C.P. to the column')
+    n = 0; s0 = (h + .75 + 7.5 * k) / c                                # the end, square, 3/4" off the column at its lower corner; the upper corner cut level
+    for r in (4.5, 1.5, -1.5, -4.5):                                  # (r: inches on the side away from the floor's girder)
+        a = s0 - 1.3
+        for i in range(5 if r == 4.5 else 4):
+            a += 3; x, y = P(a, r)
+            while y > yc - 13.4 * IN: a += .25; x, y = P(a, r)
+            if abs(x - CB[col]['x']) * 12 > h + 15.8 or n >= 17: continue
+            n += 1
+            for sd in (-1, 1): b_((x, y, z + sd * 4.5 * IN), (0, 0, -sd), along, .9, 1., 'the brace, 17 - 1" ea. side')
+    if n < 17: s.log.append(f'889A at {col}: {n} of the 17 bolts a side have room')
+
+
+def stub812(s, B, v, b_, own):
+    n0 = len(s.log); _stub812(s, B, v, b_, own); s.log[n0:] = [t for t in s.log[n0:] if ' in truss by' not in t]      # (the World holds the sloped flanges as level boxes: steel_check.ts measures these)
+def _stub812(s, B, v, b_, own):
+    """812B - E: with the braces' floor the stub's splice, the seat under the wide flange and what is in it; with the floor above the plates on the 16WF"""
+    det = B['stub']; z, col, fl, W, sg, Q = (B[q] for q in ('z', 'col', 'fl', 'W', 'sg', 'Q')); c = CB[col]; n = 1 if c['z'] > z else -1; d, bf, tf, tw = (W[q] for q in ('d', 'bf', 'tf', 'tw')); nm = B['under'][0]; b1, t1, w1 = (q * 12 for q in B['under'][1:]); big = det != '812B'
+    f = Fr(s, (c['x'], z), (float(sg), 0.), (0., float(n)), det, f'6-AB5-{f2_trusses.SHEET[det]}', col); cf = abs(c['z'] - z) * 12 - c['sz'] * 6; s.src = f'Book 6 6-AB5-{f2_trusses.SHEET[det]} (detail {det} at {col}, Floor {fl})'
+    if own:
+        sp = B['sp']; ax = (Q(1, 0)[0] - Q(0, 0)[0], Q(1, 0)[1] - Q(0, 0)[1]); l = math.hypot(*ax); ax = (ax[0] / l, ax[1] / l, 0.); no = (Q(0, 1)[0] - Q(0, 0)[0], Q(0, 1)[1] - Q(0, 0)[1]); no = (no[0] / l, no[1] / l, 0.); L = 9.25; bar = lambda a, b, r0, r1: [Q(a, r0), Q(b, r0), Q(b, r1), Q(a, r1)]
+        for q in (-1, 1):
+            o_, i_ = d / 2, d / 2 - tf
+            v(z, 0., bar(sp - L, sp + L, *sorted((q * o_, q * (o_ + .5)))), bf, 'splice', 'the flange\'s splice, PL 1/2" outside, 6 - 7/8" ea. side')
+            for sd in (-1, 1): v(z, sd * (bf / 4 + .4) * IN, bar(sp - L, sp + L, *sorted((q * i_, q * (i_ - .75)))), bf / 2 - .8, 'splice', 'the flange\'s splice, two PL 3/4" inside')
+            for a in (1.75, 4.75, 7.75):
+                for e in (-1, 1):
+                    for g in (-2.75, 2.75): x, y = Q(sp + e * a, q * (o_ + .5)); b_((x, y, z + g * IN), tuple(-q * w for w in no), (0, 0, 1), 1.25 + tf, .875, 'the flange\'s splice, 6 - 7/8" ea. side')
+        for sd in (-1, 1): v(z, sd * (tw / 2 + .1875) * IN, bar(sp - 6.3, sp + 6.3, -4.4, 4.4), .375, 'splice', 'the web\'s splice, PL 3/8" ea. side, 12 - 7/8"')
+        for a in (-4.75, -1.75, 1.75, 4.75):
+            for r in (-3., 0, 3.): x, y = Q(sp + a, r); b_((x, y, z + (tw / 2 + .375) * IN), (0, 0, -1), ax, tw + .75, .875, 'the web\'s splice, 12 - 7/8"')
+        y = B['Yb']; far = (B['far'] - c['x']) * sg * 12; r = b1 / 2 - 1.28; D = 1.125 if big else 1.; ds = '1 1/8"' if big else '1"'
+        top = {'812B': (-11, -8, -3, 3, 8, 11), '812C': (-14, -11, -8, -3, 3, 8, 11, 14), '812D': (-8, -3, 0, 3, 8, 11, 14), '812E': (-8, -3, 0, 3, 8, 11, 14)}[det]; m_ = (B['meet'] - c['x']) * sg * 12 - 1.8
+        out = [a for a in top if far + 1.5 < a < m_]; n_ = {'812B': 10, '812C': 12}.get(det, 14); inn = sorted([a for a in out if abs(a) > 6.2 or n_ == 14], key=lambda a: -abs(a))[:max(0, n_ - len(out))]
+        A0, A1 = min(out) - 1.6, min(max(out) + 1.6, m_ + 1.6); w = f'PL 7/8" under the {nm}, C.P. to the column, {n_} - {ds}'
+        f.flat(A0, A1, -b1 / 2 - .1, cf, y - .875 * IN, y, 'seat', w)
+        for a, cc in [(a, -r) for a in out] + [(a, r) for a in inn]: f.up(a, cc, y - .875 * IN, D, (.875 + t1) * IN, w, False)
+        if len(out) + len(inn) < n_: s.log.append(f'{det} at {col}: {len(out) + len(inn)} of the {n_} bolts of the seat')
+        for a in (-5.5, 5.5): f.flat(a - .4375, a + .4375, cf - 9.5, cf, y - 15.875 * IN, y - .875 * IN, 'stiffener', 'PL 9 1/2 x 7/8 x 1\'-3" under it')
+        for q in (-1, 1) if n_ < 14 else (): f.flat(-.25, .25, *sorted((q * w1 / 2, q * b1 / 2)), y + t1 * IN, B['Yg'] - t1 * IN, 'stiffener', f'stiffener PL 1/2" in the {nm} at the column\'s centre')
+    if s.FL == fl: import f3_6_core; f3_6_core.over812(s, B, f, cf)
 
 
 def before(J):

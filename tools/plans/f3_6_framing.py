@@ -200,5 +200,6 @@ def hook(out, part, parts, notes):
 if __name__ == '__main__':
     J = finish(pl, f'F{FL}', f'Floor {FL} (El {REF:g}), {SHEET}', SHEET, f'tools/plans/f3_6_framing.py {FL} ({SHEET}{"; 20-AB-5" if FL == 4 else "; 20-AB-6" if FL == 6 else ""}; Book 5 5-AB1, 5-AB2; Book 6)', hook=hook)
     O.add(J)
-    if FL in (4, 6): import f2_trusses; f2_trusses.add(J, FL)
+    import f2_trusses; f2_trusses.add(J, FL) if FL in (4, 6) else None
+    if 'noconn' not in sys.argv: import f3_6_joints; f3_6_joints.add(J, FL)
     O.write(J)

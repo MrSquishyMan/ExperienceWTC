@@ -200,10 +200,27 @@ def fixed(J):
         s_ = J['shapes'][o['shape']]; d, bf, tf, tw = (s_[k] * IN for k in ('d', 'bf', 'tf', 'tw')); T = o['top']; ax = 0 if abs(o['b'][0] - o['a'][0]) > abs(o['b'][1] - o['a'][1]) else 1; sg = 1 if o['b'][ax] > o['a'][ax] else -1; c_ = o['a'][1 - ax]
         def q(e0_, e1_, h, ka, kb):
             t0, t1 = sorted((o['a'][ax] + sg * ka, o['b'][ax] - sg * kb)); return (box4(t0, c_ - h, t1, c_ + h) if ax == 0 else box4(c_ - h, t0, c_ + h, t1), e0_, e1_, f'core {o["no"]}')
+        up_ = J.get('level') != 'F2'                                                             # (v2.11.2: Floors 3 - 6 with the ends' cuts; Floor 2's joints stand as they were laid)
+        if o.get('kind') == 'box' and (o.get('box') or {}).get('inset') is not None:             # type 252: its flanges and webs, without what is cut away along a column
+            X_ = o['box']; t2, t1p, ins = X_['pl2'][1], X_['pl1'][1], X_['inset']; cu = [o['ends'][k].get('cut') for k in 'ab']; L_ = abs(o['b'][ax] - o['a'][ax]); la, lb = ((k or {}).get('len', 0) for k in cu)
+            for k0, k1, k in ((0, la, cu[0]), (la, lb, None), (L_ - lb, 0, cu[1])):
+                if L_ - k0 - k1 < 1e-6 or (k0, k1) != (la, lb) and not k: continue
+                k1 = L_ - la if k is cu[0] and k else k1; h0, h1 = (-bf / 2, bf / 2) if not k else (-k['keep'], bf / 2) if k['side'] < 0 else (-bf / 2, k['keep'])
+                def r(l0, l1, e0_, e1_): m0, c_0 = (l1 - l0) / 2, c_ + (l0 + l1) / 2; t0, t1 = sorted((o['a'][ax] + sg * k0, o['b'][ax] - sg * k1)); return (box4(t0, c_0 - m0, t1, c_0 + m0) if ax == 0 else box4(c_0 - m0, t0, c_0 + m0, t1), e0_, e1_, f'core {o["no"]}')
+                F += [r(h0, h1, T - t1p, T), r(h0, h1, T - d, T - d + t1p)] + [r(*sorted((s_ * (bf / 2 - ins), s_ * (bf / 2 - ins - t2))), T - d + t1p, T - t1p) for s_ in (-1, 1) if not k or s_ != k['side']]
+            continue
         if o.get('kind') == 'box': F.append(q(T - d, T, bf / 2, 0, 0)); continue
         if o.get('kind') == 'chan':                                                                 # the web on its back's side, the flanges to the toes
-            k = c_; c_ += o.get('back', 1) * (bf - tw) / 2; F.append(q(T - d + tf, T - tf, tw / 2, 0, 0)); c_ = k; F += [q(T - tf, T, bf / 2, 0, 0), q(T - d, T - d + tf, bf / 2, 0, 0)]; continue
+            k = c_; c_ += o.get('back', 1) * (bf - tw) / 2; F.append(q(T - d + tf, T - tf, tw / 2, 0, 0)); c_ = k; h_ = [(o['ends'][k_].get(f_) or 0) if up_ else 0 for f_ in ('tf', 'bf') for k_ in 'ab']; F += [q(T - tf, T, bf / 2, *h_[:2]), q(T - d, T - d + tf, bf / 2, *h_[2:])]; continue
         ea, eb = o['ends']['a'], o['ends']['b']
+        if up_ and (ea.get('cut') or eb.get('cut')):                                              # a flange's side cut along a column's end (382A)
+            for e0_, e1_, k_ in ((T - tf, T, 'tf'), (T - d, T - d + tf, 'bf')):
+                for e_, w_, oth in (('a', ea, eb), ('b', eb, ea)):
+                    if w_.get('cut'):
+                        k = w_['cut']; s0 = o[e_][ax]; sq = sg if e_ == 'a' else -sg; t0, t1 = sorted((s0, s0 + sq * k['len'])); h0, h1 = (-k['keep'], bf / 2) if k['side'] < 0 else (-bf / 2, k['keep'])
+                        F.append((box4(t0, c_ + h0, t1, c_ + h1) if ax == 0 else box4(c_ + h0, t0, c_ + h1, t1), e0_, e1_, f'core {o["no"]}'))
+                F.append(q(e0_, e1_, bf / 2, (ea.get('cut') or {}).get('len') or ea.get(k_) or 0, (eb.get('cut') or {}).get('len') or eb.get(k_) or 0))
+            F.append(q(T - d + tf, T - tf, tw / 2, ea.get('web') or 0, eb.get('web') or 0)); continue
         F += [q(T - tf, T, bf / 2, ea.get('tf') or 0, eb.get('tf') or 0), q(T - d, T - d + tf, bf / 2, ea.get('bf') or 0, eb.get('bf') or 0), q(T - d + tf, T - tf, tw / 2, ea.get('web') or 0, eb.get('web') or 0)]
     return F
 
