@@ -314,7 +314,7 @@ Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 �
 - **v2.10.5 (2026-12-22): every joint and casing of Floor 2 looked at.**
   The 351 scheduled beam ends and the 363 joints of Book 6 drawn and looked at one by one; the bolts, beam ends, slots and nibs, outlines and casings' joints checked by the tools (`outline_check.py` and `top_map.ts` know Floor 2 now).
   Put right: 847A's web plate on the wrong beam at two joints, 842A / 842B's and 869A's bolts too near an edge, 1906's casing 2 1/2" short of column 703, a groove under the doors' floor.  What was looked at, found and left on purpose: `docs/readings/f2_audit.md`.
-  Checks: all 12 offline checks clean on this data (the first cast of 1906's end ran 2" into the slab: put right); ten pictures looked at.  STILL RUNNING at this commit: `qa/run.py` and Unreal's menu, walk and clock on the final build; `release/WTC1.html` is v2.10.4's until then.
+  Checks: `qa/run.py` 16 of 16 (the first cast of 1906's end ran 2" into the slab: put right); Unreal menu, walk and clock pass; ten pictures looked at.
 - **v2.10.4 (2026-12-22): the building stairs up to the Plaza Level, and the ledges under the plaza's stairs.**
   Stair 3 goes on from El 310 to 332 (`stairs.py`: 12 + 12 + 11 risers, platforms at El 317.54 and 325.09); J-4 goes on from El 294 by ten risers to a passage at El 300'-9" with its guard rail (`pan_stair.ts`: a platform can have
   one stringer at its side, a 4" slab and a rail along it).  The concrete ledges that carry the plaza's stairs along the north and south walls (`f2_ledge.py`, new; Book 8, 47.2 - 47.4), their angles and studs on the columns, and the
