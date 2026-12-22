@@ -7,7 +7,7 @@ views.json:
   {"views":  [{"name": "pit", "eye": [x, El, z], "at": [x, El, z], "settle": 10, "cvars": ["showflag.fog 0"], "time": "21:30"}, ...],
                                                                                             the model's feet (x east, z south, El as the
                                                                                             overlay shows it): the eye, and a point it looks
-                                                                                            at; console commands given as it is placed; "at": "sun" looks at it, "post": {} camera settings tried (v2.10.7); "time": the
+                                                                                            at; console commands given as it is placed; "at": "sun" looks at it, "post": {} camera settings tried (v2.10.7); "options": {"show.architectural": 0} the Options' (v2.10.8; they stay for the next views); "time": the
                                                                                             clock put at that hour (it stays for the next views)
    "traces": [{"name": "grating", "x": [x0, x1], "z": [z0, z1], "step": 0.05, "from": El, "to": El}, ...],
                                                                                             straight down on a grid (ft), as the body's
@@ -105,6 +105,7 @@ def step(dt):
     if not st['placed']:
         for c in v.get('cvars', []): con(c)
         if 'post' in v: post(v['post'])
+        for k, x in v.get('options', {}).items(): pc.set_option(k, x)   # v2.10.8: a layer hidden, as in the Options
         if 'time' in v: h, m, *s = [int(x) for x in v['time'].split(':')]; pc.set_time_of_day(h * 3600 + m * 60 + (s[0] if s else 0))   # v2.8.9: the clock
         if v['at'] == 'sun': az, up = math.radians(pc.get_sun_angles().x - 29), math.radians(pc.get_sun_angles().y); v['at'] = [v['eye'][0] + 50 * math.sin(az) * math.cos(up), v['eye'][1] + 50 * math.sin(up), v['eye'][2] - 50 * math.cos(az) * math.cos(up)]   # (WTCClock: plan north 29 degrees)
         a, b = ue(v['eye']), ue(v['at']); pawn.set_eye_at(unreal.Vector(*a), rot_to(a, b)); st.update(placed=True, t=0.0, ev=[], shot=False)

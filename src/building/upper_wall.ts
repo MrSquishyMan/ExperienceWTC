@@ -41,6 +41,7 @@
 //   on the columns' faces (20 j-j, k-k), TB4 1 3/8" on the walls' B4 line) mitred to the columns, 4" stiffener plates 2" in from
 //   their edges; column 2 on the chamfer's inside: 6" deep, PL1 2 1/2" sides 1'-10" apart over (1'-4" above Floor 9's spandrel),
 //   PL2 / PL3 3/4" faces 1 1/2" past them (19 h-h, b-b, q-q, r-r); panels 100 / 300 from Level D, 200 / 400 the B level only.
+import { LUG_PROUD, LUG_SRC, lugStubs } from './erection';
 import { yOf } from '../core/units';
 import { boxMinMax, type World } from '../world/world';
 import { polyPlate, type P2 } from '../gen/plate';
@@ -186,8 +187,8 @@ export function buildUpperWall(w: World, T: 'A' | 'B'): { notes: string[]; cavit
           b.box(f, sd > 0 ? hw : -hw - R, sd > 0 ? hw + R : -hw, dIn, dOut, E_F0, E_F0 + t.t1 * IN, `${ws}full penetration bevel weld on the side, its face 1/16" proud`, wt);
           const fc = sd > 0 ? dOut : dIn, q = (v: number): [number, number] => (sd > 0 ? [fc, fc + v] : [fc - v, fc]);
           b.box(f, -hw, hw, ...q(R), E_F0, E_F0 + w4 * IN, `${ws}bevel weld #4 ${wn} on the face, its face 1/16" proud`, wt);
-          for (const [e0, e1] of [[w4 + 0.5, w4 + 8.5], [-8.5, -0.5]])
-            b.box(f, -0.375, 0.375, ...q(1), E_F0 + e0 * IN, E_F0 + e1 * IN, `${ws}an erection lug's stub, cut off after the splice was welded (3/4" x 1" proud x 8": ASSUMED, as the core columns')`, `${tag}:lug`);
+          for (const [u0, u1, e0, e1] of lugStubs(2 * hw, w4))
+            b.box(f, u0, u1, ...q(LUG_PROUD), E_F0 + e0 * IN, E_F0 + e1 * IN, `${ws}${LUG_SRC}`, `${tag}:lug`);
         }
       }
       const ti = Math.max(t.t2, t.t5);

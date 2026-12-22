@@ -322,14 +322,14 @@ tz = toA(0, 274.9)[0]; tx_end = toA(166.5, 0)[1]     # its dead end short of 508
 TRENCHES = [dict(path=[(cin[0], t_at), (round(tz, 3), t_at), (round(tz, 3), round(tx_end, 3))], src='A-B-8: the condensate pipe trench, out of the pit\'s south face and east to 508\'s encasement (scaled)')]
 TRENCH = dict(inner_w=2.0, depth=2.0, wall=0.5, floor=0.5)
 # R-74's P.P. (pipe posts): 18 squares found on it (template match, 0.25 ft), each pier's bottom its figure; the piers, grout, plates
-# and bolts as Tower A's (8-AB4-2.3 E-E; ASSUMED for Tower B); the one on the PATH side (El 240'-11") with its plate at the east
+# and bolts as Tower A's (8-AB4-2.3 E-E; ASSUMED for Tower B); the one on the PATH side (El 240'-11") with its plate on the east
 # encasements' floor level, El 245'-0" (8-AB4-2.7, ASSUMED)
 PPW = [(177.99, 239.14), (184.35, 239.17), (184.41, 249.92), (158.62, 247.52), (162.29, 277.91), (162.31, 297.02), (162.36, 307.05),
        (162.39, 327.2), (159.41, 342.11), (159.44, 362.02), (159.48, 382.72), (121.47, 388.17), (140.71, 394.04), (159.47, 394.11),
        (160.75, 407.08), (121.48, 412.61), (160.86, 426.99), (121.65, 430.77)]
 PIPEPOSTS = [dict(x=round(toA(x, z)[0], 3), z=round(toA(x, z)[1], 3)) for x, z in PPW]
 ex_, ez_ = toA(257.87, 322.51)
-PIPEPOSTS.append(dict(x=round(ex_, 3), z=round(ez_, 3), bottom=fi("240'-11\""), top=245.0))
+PIPEPOSTS.append(dict(x=round(ex_, 3), z=round(ez_, 3), bottom=fi("240'-11\""), top=round(245.0 + 1 / 12, 4)))
 PP = dict(A['pp']); PP['src'] = 'R-74 P.P. (Tower B); 8-AB4-2.3 E-E as Tower A\'s'
 # R-73 (Tower A's rock anchors; the user v2.1.4: "mimic tower 1", no sheet for Tower B): the same columns, Tower B's positions
 ROCK = []

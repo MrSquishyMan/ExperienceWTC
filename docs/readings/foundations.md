@@ -243,6 +243,9 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   its 124'-7", 79'-7", 113'-4", 167'-7", 83'-3"): ±0.3 ft. The trenches' ends at the core and their slope not read (level, ASSUMED).
 - **8-AB4-2.3 E-E pipe posts:** 14 × 14 pier by others on the rock (R-72 239'-0"), 2" grout, plate "7" + 7"" (1'-2" square) with its
   top at the slab's, 4 – ⅝" A307 bolts (SA-151). Plate 1" thick and bolts 4½" off the centre ASSUMED. 12 posts (the Revit).
+  **Now (v2.2, v2.10.8):** 550A (6-AB2-197, Book 6's page 767), 20-A-2 Det. A and 20-A-73 agree with E-E: the pier's top at El 241'-10", 2" of grout as wide as the pier up to the
+  floor's level, El 242'-0", the slab against it all round; only the plate (1", 3/4", 1/2") stands on the floor.  The bolts end 7" over the pier (5" on 20-A-73) and go 8" into it.  From v2.2 to v2.10.7 the
+  grout stood on the floor (the user's picture).
 - **R-73 rock anchors:** per column A (outside) and B (inside) battered across the wall by β (0°, 12°, 18°, 30°), α 0°; cap El 238'-6";
   holes 6" / 8" grouted round 3 bars; lengths 20' – 51'. Offsets A / B from the column line read on the low-resolution plan (±1").
   Built hidden (in the rock).

@@ -153,3 +153,23 @@ The user: every splice from B6 to the Floor 9 spandrel with its own welds, plate
 - **Interior columns (6-A6-2 .. 4):** El 277, detail 101J (500, 509, 1000, 1009, 1100) or 101H (the rest): PL 9 x 3/8 each flange, 8 bolts, 3/4", or 7/8" with fill plates.
 - Not modelled: the lifting holes (2 1/16", 2 5/16") and the backing bars inside the closed boxes.
 - **Tower B:** its own schedules were not read for this; its core splices above Floor 1 and its interior columns' have no plates or bolts yet.
+
+## What held the columns until they were welded (v2.10.8, the user's pictures)
+
+None of it is on the drawings in hand (the steel's shop drawings are not in the folder); `src/building/erection.ts` builds it from photographs, the sizes ASSUMED.
+
+- **At the splices** (core, perimeter, El 363): two L-shaped lugs on each PL2 face of each piece, burnt off after the weld, their stubs left.  The user's friend's model gives the arrangement: a stem up or down the
+  column near the middle, a leg beside the joint running outward, about 0.28 of the face long and ending about 0.13 of it from the edge.  NIST NCSTAR 1-3C Fig. 4-2 (recovered 801B, 15" x 16", its splice at Floor 80): two lines of
+  stubs across the weld at about 0.29 and 0.81 of the face, so about 8" apart, each 7" to 8" long; the user's photograph of a recovered column end shows the same two.  Built: 3/4" thick, 1" proud, stems 8" long and 8" apart, legs
+  0.37 of the face from its middle and 12" at most, 1/2" clear of the weld.  The rolled columns' erection angles are drawn (3-AB2-13) and stay.
+- **At the core columns' feet:** the photograph of a grillage being set (Dreier Steel: nine beams below, 5'-6" x 8'-10" of plate above, the 501 group's) shows four plates standing on the base plate, one square to the middle of each
+  face of the column: by the base plate's 66" about 12" long, 8" to 9" high, 1" thick, some 1 1/2" clear of the face, four slotted holes each.  The user's drawing of a core column's base has each bolted to a ply on the column.
+  **They too were cut off once the column was welded (the user).**  Built: their stubs, 1" left standing: on the column an upright strip 3/4" x 8 1/2" at the middle of each face, on the base plate one 1" x 12" square to it (shorter where the
+  plate ends sooner, as at 601, 702 and 908).  They lie under the B6 floor, so they show only with the architectural layer off.  703, 704 and 803, on plate X in the pit and cast in up to it, have the column's stubs only (704, rolled, on its
+  flanges).  Tower B the same where its base plates are built; not in its pit, which is not built.
+  **How far this is shown for each column:**
+  - 501, 508, 1001, 1008: the Dreier photograph (their size of grillage), and the user.
+  - 503, 506, 507, 701, 708, 1002: the core column base in the memorial museum (two photographs).  Measured on its plate, the column's outline is 0.61 of the length and 0.39 of the width, which fits 701 (0.62, 0.36), 708 and the 503 group (0.60, 0.36)
+    and not 501 (0.49, 0.33); which of them it is, is not known.  Its plate has one cut mark at the middle of each of the four faces (0.48 to 0.53), out to the plate's edge: the same detail on a column that is not at a corner.
+  - All the others, on grillages and on plates straight on the footing, 704 and Tower B included: no photograph found, ASSUMED the same.  Base details 602A and 603A (3-AB2-21) draw the column on its plate and nothing else.
+- **The exterior and the interior columns** keep what is drawn: anchor bolts, and SA-152's clip angles at the web.

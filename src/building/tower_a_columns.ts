@@ -24,10 +24,13 @@ import { yOf } from '../core/units';
 import { boxMinMax, FACE, type World } from '../world/world';
 import { polyPlate, type P2 } from '../gen/plate';
 import { boltAlong } from '../gen/bolt';
+import { LUG_PROUD, LUG_SRC, footStubs, lugStubs } from './erection';
 import type { Cavity } from '../world/cull';
 import type { V3 } from '../core/math';
 import data from '../../data/tower_a/columns.json';
 import upper from '../../data/upper.json';
+import fdnA from '../../data/tower_a/foundations.json';
+import fdnB from '../../data/tower_b/foundations.json';
 
 const IN = 1 / 12;
 const MAT = 'steel_primer';
@@ -108,14 +111,14 @@ export function buildPerimeterColumns(w: World): { notes: string[]; cavities: Ca
     const SP318 = (t: string): [string, number] => t.startsWith('8') ? ['501', 7 / 16] : +t <= 2008 ? ['701', 3 / 4] : +t <= 2011 ? ['702', 1] : +t <= 2015 ? ['703', 9 / 8] : ['704', 5 / 4];
     const splice = (det: string, sheet: string, e: number, w3: number, w4: number, fp: boolean, d0: number, d1: number) => {
       const R = 1 / 16, wsrc = `${SRC_P}: column ${c.id}A, splice ${det} at El ${e} (${sheet}): bevel groove weld, ${fp ? 'full penetration' : w3 + '"'} on PL1, ${w4}" on PL2, its face 1/16" proud`;
-      const lsrc = `${SRC_P}: column ${c.id}A, splice ${det} at El ${e}: an erection lug's stub, cut off after the splice was welded (3/4" x 1" proud x 8": ASSUMED, as the core columns')`;
+      const lsrc = `${SRC_P}: column ${c.id}A, splice ${det} at El ${e}: ${LUG_SRC}`;
       for (const sd of [-1, 1]) {
         plate(w, box(sd > 0 ? HW : -HW - R, sd > 0 ? HW + R : -HW, d0, d1, e, e + w3 * IN), wsrc, `${tag}:weld`);
         const f = sd > 0 ? d1 : d0;
         plate(w, box(-HW, HW, Math.min(f, f + sd * R), Math.max(f, f + sd * R), e, e + w4 * IN), wsrc, `${tag}:weld`);
-        // the erection lugs' stubs, as the core columns' (the user, v2.2.5): on the PL2 faces, centred (their size ASSUMED)
-        for (const [a, b] of [[(w4 + 0.5) * IN, (w4 + 8.5) * IN], [-8.5 * IN, -0.5 * IN]])
-          plate(w, box(-0.375, 0.375, Math.min(f, f + sd), Math.max(f, f + sd), e + a, e + b), lsrc, `${tag}:lug`);
+        // the erection lugs' stubs, as the core columns' (the user, v2.2.5, v2.10.8): on the PL2 faces (src/building/erection.ts)
+        for (const [u0, u1, v0, v1] of lugStubs(2 * HW, w4))
+          plate(w, box(u0, u1, Math.min(f, f + sd * LUG_PROUD), Math.max(f, f + sd * LUG_PROUD), e + v0 * IN, e + v1 * IN), lsrc, `${tag}:lug`);
       }
     };
     {
@@ -253,9 +256,28 @@ function splice304(w: World, B: ColBox, sw: boolean, p: CPiece, over: CPiece, s:
     boltAlong(w, [q[0], q[1], q[2]], sw ? [-1, 0, 0] : [0, 0, -1], [0, 1, 0], 2 * zb * IN, 0.75, { mat: MAT, src: `${s4}: 3/4" bolt through the angles and the web (4 at a 5 1/2" gauge; size and rows ASSUMED)`, tag: `${tag}:bolt` });
   }
 }
+/** the stubs of the lugs that held a core column's foot on its base plate until it was welded (v2.10.8, src/building/erection.ts): one at the middle of
+ *  each face; a rolled one's (704) on its flanges.  703, 704 and 803 stand on plate X in the pit, cast in up to it: the column's stubs only */
+interface BasePlate { col?: string; sx: number; sz: number; top?: number; X?: { top: number } }
+const BASES: Record<string, Map<string, BasePlate>> = Object.fromEntries(([['A', fdnA], ['B', fdnB]] as const).map(([t, f]) => [t, new Map<string, BasePlate>([
+  ...(f.plates as BasePlate[]).map(p => [p.col!, p] as [string, BasePlate]), ...(f.grillages as { col: string; top: number; plate: BasePlate }[]).map(g => [g.col, { ...g.plate, top: g.top }] as [string, BasePlate])])]));
+function footLugs(w: World, c: CoreSet['cols'][number], set: CoreSet): number {
+  const p = c.pieces[0], bp = BASES[set.tower]?.get(c.id), wf = p.shape ? set.wf[p.shape] ?? WF[p.shape] : null;
+  if (!bp || (p.el0 < CORE_BASE_EL && set.tower !== 'A')) return 0;       // (carried by a truss; Tower B's pit is not built)
+  const el = bp.X?.top ?? bp.top!; if (Math.abs(el - p.el0) > 0.01) return 0;
+  const [ea, eb] = bp.X ? [0, 0] : set.swap ? [bp.sz * 6, bp.sx * 6] : [bp.sx * 6, bp.sz * 6];     // the base plate across B, along D (in)
+  const o = { x: c.x, z: c.z, el, src: `${set.src} (column ${c.id}${set.tower}), El ${el}`, tag: `${set.tag}:${c.id}` };
+  const along = (a: number, b: number): [number, number] => (set.swap ? [b, a] : [a, b]);
+  let n = 0;
+  for (const s of [-1, 1]) {
+    footStubs(w, { ...o, n: along(s, 0), f: wf ? wf.d / 2 : p.B! / 2, edge: ea }); n++;
+    if (!wf) { footStubs(w, { ...o, n: along(0, s), f: p.D! / 2 - 1.5, edge: eb }); n++; }
+  }
+  return n;
+}
 export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: string[]; cavities: Cavity[] } {
   const cavities: Cavity[] = [], Y = yOf, sw = set.swap;
-  let welds = 0;
+  let welds = 0, feet = 0;
   for (const c0 of set.cols) {
     const c = { ...c0, pieces: allPieces(c0, set.tower) };
     const tag = `${set.tag}:${c.id}`;
@@ -264,6 +286,7 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
       ? [c.x + Math.min(z0, z1) * IN, Y(e0), c.z + Math.min(x0, x1) * IN, c.x + Math.max(z0, z1) * IN, Y(e1), c.z + Math.max(x0, x1) * IN]
       : [c.x + x0 * IN, Y(e0), c.z + z0 * IN, c.x + x1 * IN, Y(e1), c.z + z1 * IN];
     let top = 0, cap: Box | null = null;
+    feet += footLugs(w, c, set);
     for (const p of c.pieces) {
       // the pit columns (703, 704, 803 from El 227) stand in their pit: Tower A's since v2.1.1 (src/building/foundations.ts); Tower B's
       // pit is not built yet (its foundations: a later round), so its part below El 241 stays hidden
@@ -322,15 +345,11 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
             plate(w, B(-w1 / 2, -d + 1.5 - R, w1 / 2, -d + 1.5, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
             plate(w, B(-w1 / 2, d - 1.5, w1 / 2, d - 1.5 + R, e0, e0 + ws * IN), wsrc, `${tag}:weld`);
           }
-          // the erection lugs (the user, v2.2.5: present after they were cut off once the splice was welded): on each PL2 face, centred,
-          // a plate on the lower piece and one on the upper standing square to the face, cut back to a stub.  Their size is not on
-          // the drawings: 3/4" thick, 1" proud, 8" tall, 1/2" clear of the weld (ASSUMED, from the user's friend's model)
-          const LT = 0.75, LP = 1, LH = 8, lsrc = `${s0}: splice ${det} at El ${e0}: an erection lug's stub, cut off after the splice was welded (3/4" x 1" proud x 8": ASSUMED, not on the drawings)`;
-          for (const sx of [-1, 1]) {
-            const x0 = sx > 0 ? b : -b - LP, x1 = sx > 0 ? b + LP : -b;
-            plate(w, B(x0, -LT / 2, x1, LT / 2, e0 + (ws + 0.5) * IN, e0 + (ws + 0.5 + LH) * IN), lsrc, `${tag}:lug`);
-            plate(w, B(x0, -LT / 2, x1, LT / 2, e0 - (0.5 + LH) * IN, e0 - 0.5 * IN), lsrc, `${tag}:lug`);
-          }
+          // the erection lugs (the user, v2.2.5: present after they were cut off once the splice was welded): two L's on each PL2 face of
+          // each piece, cut back to stubs (v2.10.8, src/building/erection.ts; one centred plate to a piece before)
+          const lsrc = `${s0}: splice ${det} at El ${e0}: ${LUG_SRC}`;
+          for (const sx of [-1, 1]) for (const [u0, u1, v0, v1] of lugStubs(p.D!, ws))
+            plate(w, B(sx > 0 ? b : -b - LUG_PROUD, u0, sx > 0 ? b + LUG_PROUD : -b, u1, e0 + v0 * IN, e0 + v1 * IN), lsrc, `${tag}:lug`);
           welds++;
         }
         if (!hide) { const v = B(-b + t2, -zi, b - t2, zi, e0, e1); cavities.push({ min: [v[0], v[1], v[2]], max: [v[3], v[4], v[5]], why: `${c.id}${set.tower}: closed between its plates, the ground / truss and the cap` }); }
@@ -350,7 +369,7 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
     }
     if (cap) plate(w, cap, `${set.src}: splice El ${top} (3'-0" over Floor 9), the column carries on: a 1" cap here ASSUMED`, `${tag}:cap`);
   }
-  return { notes: [`Tower ${set.tower}: ${set.cols.length} core columns plate by plate; ${welds} splices' welds`], cavities };
+  return { notes: [`Tower ${set.tower}: ${set.cols.length} core columns plate by plate; ${welds} splices' welds; the stubs of ${feet} lugs at their feet`], cavities };
 }
 function wfColumnSet(w: World, wf: Record<string, WFDim>, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false) {
   if (wf === WF) return wfColumn(w, x, z, y0, y1, shape, depthAlong, src, tag, hide);

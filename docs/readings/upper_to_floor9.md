@@ -177,7 +177,7 @@ full width or depth and which sit between them; Book 1's column types spot-check
 - **The corner panels' columns 1 and 3 (2-AB2-22) were exchanged.** Column 1 is the previous wall's x59, column 3 this wall's x01, left to right as the panels run.  Two things
   show it: the plates below (D1 1 3/4" stands on 5003's 1 3/4", 1 7/16" on 5022's 1 1/2"), and SCL / SCR, which now name the same splice as the panel beside.  Fixed in both towers.
 - **El 363, the wall's columns to the trees (1-A2-7, 8 "UCS"; 2-AB2-29, 30):** 501 under the 5000s, 701 / 702 / 703 / 704 under the rest by type: full penetration on the sides,
-  weld #4 7/16", 3/4", 1", 1 1/8", 1 1/4" on the faces.  The erection lugs' stubs as at the other column splices (ASSUMED).
+  weld #4 7/16", 3/4", 1", 1 1/8", 1 1/4" on the faces.  The erection lugs' stubs as at the other column splices (two L's a side since v2.10.8; ASSUMED).
 - **Every spandrel stops 1/4" each side of its splice line:** the plates cross a 1/2" gap (1-A2-38 .. 40, 2-AB2-23, 24).  Both towers.
 - **El 350'-3":** the splice plates are "2 req" on each face, outside and inside of each PL5: the inner ones were missing.  Bow ties 1-A2-38: 32 bolts a face, 8 rows at 3 1/4", at
   2" and 5 1/2" each side; A11 1 1/4", A12 1 1/8", A13 1".  Plain ones 1-A2-39 (A14): 48 - 1 1/8" a face, 12 rows at 3".  Fill plates where the two PL5s differ (ASSUMED).

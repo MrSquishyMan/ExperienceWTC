@@ -53,8 +53,8 @@ export interface Stud { ax: number; p: [number, number]; c0: number; c1: number;
 
 /** pipe sizes (1966 Manual, standard weight): nominal -> [outside diameter, wall] inches */
 const PIPE: Record<string, [number, number]> = { '3': [3.5, 0.216], '3.5': [4.0, 0.226], '6xs': [6.625, 0.432] };
-/** a post's base plate top (El): 550A PL 10 x 1 x 0'-10" on 2" grout on the pier (El 242), 20-A-73 PL 10 x 1/2 x 0'-10" */
-export const POST_BASE_TOP: Record<string, number> = { '550A': 242 + 3 * IN, '20-A-73': 242 + 2.5 * IN, '20-A-2': 242 + 2.75 * IN };
+/** a post's base plate top (El): the plate on the floor, El 242, its 2" of grout under it in the floor (v2.10.8, the user): 550A PL 10 x 1 x 0'-10", 20-A-73 PL 10 x 1/2, 20-A-2 PL 10 x 3/4 */
+export const POST_BASE_TOP: Record<string, number> = { '550A': 242 + 1 * IN, '20-A-73': 242 + 0.5 * IN, '20-A-2': 242 + 0.75 * IN };
 /** heavy hex structural bolts (A325, 1966 Manual): d -> across flats, head height, nut height (inches) */
 const HEX: Record<string, [number, number, number]> = { '0.75': [1.25, 15 / 32, 47 / 64], '0.875': [1.4375, 35 / 64, 55 / 64], '1': [1.625, 39 / 64, 63 / 64], '1.125': [1.8125, 11 / 16, 1 + 7 / 64] };
 const UNIT: Record<string, V3> = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };

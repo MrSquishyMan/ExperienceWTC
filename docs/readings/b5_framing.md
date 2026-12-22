@@ -103,7 +103,7 @@ the angles' height the angles stand on it (the generator tests what stands).
 
 ## Posts (SA-2 550A; 6-AB2-197)
 
-3 1/2" std pipe (O.D. 4.000", wall 0.226"), base 550A (PL 10 x 1 x 0'-10", 2" grout, 4 - 3/4" A307 anchor bolts 6" apart, hex nut each
+3 1/2" std pipe (O.D. 4.000", wall 0.226"), base 550A (PL 10 x 1 x 0'-10" standing on El 242, its 2" of grout in the floor under it, **v2.10.8**; before, the grout stood on the floor; 4 - 3/4" A307 anchor bolts 6" apart, hex nut each
 end; the user, v2.2: update the v2.1.2 bases, which had a 1'-2" plate flush with the slab and 5/8" bolts), cap detail 552 (PL 3/4,
 12", bolts with the connections).  Ten: five at "194'-8"" under the 18WF50s; 14'-10" / 131'-0" (under 5884 / 5842); two "37'-2""
 (5863 / 5864, 5917 / 5865); "23'-1"" (5868); two on 5930's line.
@@ -179,9 +179,8 @@ and the overlay read tile by tile.
 - Left as they are (the audit names them): 5851 / 5874's column details at beam ends (217A / 213B: they are the beams framing into the
   seated one); 5930's right end (507, its post bolts); 5883 / 5842 meeting each other at 513A (asked below).
 
-**Erection lugs** (the user: present after they were cut off): on each PL2 face of every core column at its El 277 splice, a stub on
-the lower piece and one on the upper, square to the face: 3/4" x 1" proud x 8", 1/2" clear of the weld (ASSUMED: not on the drawings;
-the user's friend's model shows them).
+**Erection lugs** (the user: present after they were cut off): **two L-shaped stubs on each side of each piece (v2.10.8**; one centred plate
+before): `columns_below_floor1.md`, "What held the columns until they were welded".
 
 ## Open (asked)
 
@@ -216,7 +215,7 @@ Settled by our own reading (the user, v2.2.6: "I don't know the answer to any of
 
 Open:
 1. 20-A-2: the size of the S-2 (El 274) member the post carries (the label reads like "8?23.0 (-5)"); taken 8" deep (with B3).
-2. The erection lugs' size (a photo of a splice would set it).
+2. The erection lugs' size: answered as far as photographs can (v2.10.8, `columns_below_floor1.md`).
 
 ## v2.4.1 (conversation v2.4): B5's steel checked again, as B4 was in v2.3
 

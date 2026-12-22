@@ -327,15 +327,17 @@ ROCK = [  # col, offset (in), bars, hole (in), L (ft), beta (deg)
 # Plate thickness 1" and the bolts 4 1/2" off the centre ASSUMED.  Posts: the user's Revit S-A-1 (12; 19-A-908's removed, 20-A-2's
 # added post at 120'-1" / 63'-2 1/2" in).
 # the pipe posts' bases: 6-AB2-197 detail 550A (SA-2 marks every post 550A; the user, v2.2: update them): PL 10 x 1 x 0'-10" on 2" grout
-# over the pier (top El 242, the slab's top), 4 - 3/4" A307 anchor bolts 6" apart each way, 4" thread, a hex nut each end; the pier
+# over the pier, 4 - 3/4" A307 anchor bolts 6" apart each way, 4" thread, a hex nut each end; the pier
 # 14 x 14 (8-AB4-2.3 E-E).  v2.1.2 had a 1'-2" plate flush with the slab and 5/8" bolts (ASSUMED then).
-PP = dict(pier=14 / 12, plate=10 / 12, plate_t=1 / 12, grout=2 / 12, top=242.0 + 3 / 12, bolt_d=3 / 4, bolt_off=3 / 12, bottom=239.0,
+# v2.10.8 (the user): the 2" of grout lies in the floor, its top level with it (550A: "El. - See Plan" is the slab's and the grout's top line,
+# E-E the same), the pier 2" lower; only the plate stands on El 242.  bolt_up: the bolt's end over the pier (550A 7", 20-A-73 5"); 8" in it
+PP = dict(pier=14 / 12, plate=10 / 12, plate_t=1 / 12, grout=2 / 12, top=round(242.0 + 1 / 12, 4), bolt_d=3 / 4, bolt_off=3 / 12, bolt_up=7 / 12, bottom=239.0,
           src='6-AB2-197 detail 550A')
 # 20-A-73 (revision 5 on SA-2 / SA-3): five 3" std pipe posts under the +7'-2" 8B13s at "199'-4"", each on a 2'-0" x 2'-0" pier to the rock,
 # PL 10 x 1/2 x 0'-10", 4 - 3/4" A307 anchor bolts (hex nut each end), 2" grout, El 242.00 the slab's top
 # 20-A-2 Det. A (Book 20): the 6" x-strong post's PL 10 x 3/4 x 0'-10" at El 242.00, its anchor bolts 3 1/2" each way of the centre (sec. c-c)
-PP2 = dict(x=-16.5001, z=40.3955, plate_t=0.75 / 12, top=round(242.0 + 2 / 12 + 0.75 / 12, 4), bolt_off=3.5 / 12, src='20-A-2')
-PP73 = [dict(x=round(103.583 - (199 + 4 / 12), 4), z=z, pier=2.0, plate_t=0.5 / 12, top=round(242.0 + 2.5 / 12, 4), src='20-A-73') for z in (-10.0, 0.0, 10.0, 20.0, 30.0)]
+PP2 = dict(x=-16.5001, z=40.3955, plate_t=0.75 / 12, top=round(242.0 + 0.75 / 12, 4), bolt_off=3.5 / 12, src='20-A-2')
+PP73 = [dict(x=round(103.583 - (199 + 4 / 12), 4), z=z, pier=2.0, plate_t=0.5 / 12, top=round(242.0 + 0.5 / 12, 4), bolt_up=5 / 12, src='20-A-73') for z in (-10.0, 0.0, 10.0, 20.0, 30.0)]
 
 # v2.4.5 (B6 checked again): every core and interior footing read off SA-1 at 3x against the Revit tracing: the 39 core footings' sizes
 # agree with their strings but 607 ("7'-4"" wide, the Revit 7'-2"), each centred on its column, the columns on their strings
