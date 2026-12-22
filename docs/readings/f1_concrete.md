@@ -34,7 +34,8 @@ Sheets: **SCA-11 rev 3** (the core), **SCA-12 rev 4** (the floor), **SCA-13 rev 
 ## The wall
 
 - C-C (8-AB4-14.2): the slab over the spandrel, solid between its plates down to their inner flanges, to the outer plate (0" beyond "where not otherwise shown").  G-G (the west): the band to the tower side plate only; its 2'-7" plaza part is "See
-  Below Grade Dwgs" (another contract, not built).  F-F (from 101 to 4'-10" past 112, from 359 to 342): 6" beyond, 8" deep.
+  Below Grade Dwgs" (another contract, not built).  F-F (from 101 to 4'-10" past 112, from 359 to 342): 6" beyond, 8" deep.  (v2.10.11, looked at again for the user: SCA-12 does draw the lip's edge stopping there, at the plaza framing's line, 4'-10" past 112 on the north and just past 342 on the south; beyond, the plaza's
+  own slab came up to the steel.)
 - J-J: a curb 10" wide on the plaza side of the 101 / 459 and 359 / 401 chamfers, and between 101 and 103, 359 and 357 (from the column line out), its top 6" over El 310.
 - **SCA-12 note 6: columns 106 thru 354 cased in concrete** (8-AB1-6 B; 8-AB3-47.3: 1'-4" each side of the column's centre), to El 327'-0" for 124 thru 336; the others end under the ledge of the stair along the wall, their outer face at the stair's seat (its landings at 315'-4 1/2", 320'-10 1/2" and 326'-4 1/2"; scaled 2'-6" and 1'-4" under the landing's soffit:
   `f2_ledge.py`, `stairs.md` v2.10.4; until then all level, 11" under the landing).  (RULES 122: a column is cased where a sheet

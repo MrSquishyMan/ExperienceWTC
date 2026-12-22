@@ -22,6 +22,9 @@
     python unreal/run.py look <views.json> [--tag NAME]
                                        v2.7.12: pictures from given points in the game window, the eye's exposure at each, and traces down
                                        through the collision (unreal/scripts/look.py): unreal/import/look[_tag].json, shots/look[_tag]/
+    python unreal/run.py steady [spec.json] [--tag NAME]
+                                       v2.10.11: how steady the bounced light is, standing and after a walk (unreal/scripts/steady.py), a fixed
+                                       step a frame, beside the user's own game if need be: unreal/build/runs/steady[_tag]/steady.txt, 1 min a set
     python unreal/run.py all           compile, export, build, bench
     python unreal/run.py package       v2.7.11: the standalone game (Unreal's BuildCookRun: the code built for the game alone, the site cooked):
                                        unreal/build/Shipping/Windows, the folder a player is given (WTC1.exe; 650 MB; 2 - 5 min)  [--development]
@@ -116,6 +119,8 @@ def package(config='Shipping', cook=True):
     out = os.path.join(BUILD, config); os.makedirs(BUILD, exist_ok=True)
     args = [uat, 'BuildCookRun', f'-project={PROJ}', '-noP4', '-platform=Win64', f'-clientconfig={config}', '-build', '-stage', '-pak', '-iostore',
             '-compressed', '-archive', f'-archivedirectory={out}', '-unattended', '-utf8output', '-nocompileeditor', '-cook' if cook else '-skipcook']
+    # v2.10.11: Microsoft's runtime (msvcp140, vcruntime140 ...) in the folder itself, beside the game: another computer needs no installer for it
+    args.append('-applocaldirectory=' + os.path.join(engine(), 'Engine', 'Binaries', 'ThirdParty', 'AppLocalDependencies'))
     if config == 'Shipping': args.append('-nodebuginfo')   # the player's folder without the debugger's symbol file (240 MB)
     logf = os.path.join(BUILD, f'package_{config}.log'); t = time.time(); print('> AutomationTool BuildCookRun', config, '->', out, flush=True)
     with open(logf, 'w', encoding='utf-8', errors='replace') as f: r = subprocess.run(args, stdout=f, stderr=subprocess.STDOUT)
@@ -183,6 +188,37 @@ def look(spec, tag=''):
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'look.py', 'WTC_QUIT': '1', 'WTC_LOOK': os.path.abspath(spec), 'WTC_TAG': tag}
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'look_log.txt'), encoding='utf-8').read())
+
+STEADY = {'views': [{'name': 'B6 hall', 'eye': [-60, 247.5, 60], 'at': [20, 246, 40], 'time': '9:30'}, {'name': 'B2 core', 'eye': [-52, 289.5, -15], 'at': [-20, 287, -30]},
+                    {'name': 'Plaza Level', 'eye': [-20, 337.4, 95], 'at': [30, 334, 60]}, {'name': 'Floor 2 core', 'eye': [-1.5, 337.4, -31], 'at': [30, 334, -10]}],
+          'sets': [{'name': 'now', 'cvars': []}]}
+
+def steady(spec='', tag=''):
+    """v2.10.11: how steady the bounced light is (scripts/steady.py): pictures by the frame standing still and after a walk, against the settled
+    light; the numbers here.  Its settings and pictures are in a folder of its own: it may run beside the user's own game."""
+    import numpy as np
+    from PIL import Image
+    d = json.load(open(spec, encoding='utf-8')) if spec else STEADY
+    out = os.path.join(BUILD, 'runs', 'steady' + (f'_{tag}' if tag else '')); user = os.path.join(BUILD, 'user', 'steady')
+    for x in (out, user): shutil.rmtree(x, ignore_errors=True)
+    os.makedirs(out); f = os.path.join(out, 'spec.json'); json.dump({'views': d.get('views', STEADY['views']), 'sets': d.get('sets', STEADY['sets'])}, open(f, 'w'))
+    editor(GAME + ['-UseFixedTimeStep', '-FPS=120', f'-userdir={user}'], {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'steady.py', 'WTC_OUT': out, 'WTC_STEADY': f})
+    j = json.load(open(os.path.join(out, 'shots.json'))); got = []
+    for r, _, fs in os.walk(j['dir']): got += [os.path.join(r, x) for x in fs if x.lower().endswith('.png')]
+    got.sort(key=lambda x: (os.path.getmtime(x), x))
+    if len(got) != len(j['shots']): sys.exit(f"pictures: {len(j['shots'])} asked, {len(got)} found in {j['dir']}")
+    # each picture as the light's level (linear), averaged over 20 pixel squares: a blotch is wider than that, the texture's grain and the edges' crawl are not
+    pic = {}
+    for g, name in zip(got, j['shots']):
+        a = np.asarray(Image.open(g).convert('RGB'), float) / 255; a = np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4) @ [.2126, .7152, .0722]
+        h, w = a.shape[0] // 20 * 20, a.shape[1] // 20 * 20; pic[name] = a[:h, :w].reshape(h // 20, 20, w // 20, 20).mean((1, 3)); shutil.move(g, os.path.join(out, name.replace(' ', '_') + '.png'))
+    rows = []; lines = [f"{'set':22s} {'place':14s} {'standing':>9s} {'worst':>6s} | off the settled light, % (95th percentile of the squares), frames after the walk: 0, 4, 8, 16, 32, 64, 128"]
+    for s, v in dict.fromkeys(tuple(n.split('~')[:2]) for n in j['shots']):
+        P = lambda t: np.stack([x for n, x in pic.items() if n.startswith(f'{s}~{v}~{t}')]); still, last = P('still'), P('last'); ref = last.mean(0); m = ref + .01
+        swim = 100 * still.std(0) / m; aft = [100 * float(np.percentile(abs(x - ref) / m, 95)) for x in P('after')]
+        rows.append({'set': s, 'place': v, 'standing': float(np.percentile(swim, 95)), 'worst': float(np.percentile(swim, 99.5)), 'after': aft, 'level': float(ref.mean())})
+        r = rows[-1]; lines.append(f"{s:22s} {v:14s} {r['standing']:9.2f} {r['worst']:6.2f} | " + ' '.join(f'{x:6.1f}' for x in aft) + f"   level {r['level']:.3f}   {j['ms'].get(f'{s}~{v}', 0):.1f} ms a frame")
+    json.dump(rows, open(os.path.join(out, 'steady.json'), 'w'), indent=1); open(os.path.join(out, 'steady.txt'), 'w').write('\n'.join(lines) + '\n'); print('\n'.join(lines))
 
 def bench(mode='game', warm=60, cvars='', options=''):
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'bench.py', 'WTC_QUIT': '1', 'WTC_WARM': str(warm), 'WTC_CVARS': cvars,
@@ -338,4 +374,5 @@ if __name__ == '__main__':
     elif a[0] == 'clock': clock()
     elif a[0] == 'look': look(a[1], a[a.index('--tag') + 1] if '--tag' in a else '')
     elif a[0] == 'menu': menu()
+    elif a[0] == 'steady': steady(a[1] if len(a) > 1 and a[1].endswith('.json') else '', a[a.index('--tag') + 1] if '--tag' in a else '')
     else: print(__doc__)

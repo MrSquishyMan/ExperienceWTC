@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.10 — 2026-12-21 – 12-22 (rounds v2.10.0 – v2.10.10) — the Plaza Level, Floor 2's structure
+## v2.10 — 2026-12-21 – 12-22 (rounds v2.10.0 – v2.10.11) — the Plaza Level, Floor 2's structure
 
 The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El 332'-0") was built in full from SA-10 rev 5, SA-11 rev 5, SCA-14 rev 2, SCA-15 rev 3, SCA-16 rev 2, A-A-21, A-A-22, Books 5, 6 and 8, in the user's rounds.
 
@@ -25,9 +25,13 @@ The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El
 - **The wall columns' casings on Floor 1 (v2.10.4)** beside the stairs end under the ledges, not all at one height.
 - **Every joint and casing of Floor 2 looked at (v2.10.5):** `docs/readings/f2_audit.md`.  Put right: a web plate on the wrong beam at two joints, two kinds of bolt rows too near an edge, a casing 2 1/2" short of column 703, a groove under the doors' floor.
 
+- **The bounced light no longer swims (v2.10.11):** shaded beams on Floor 2 pulsed and patches followed a walk; the light is worked out where each ray lands now, at High and Epic.  It costs speed: `docs/bench/v2.10.11_unreal_rtx5080.txt`.
+- **The red ray tracing text on the screen (v2.10.11)** is gone: Unreal's limit for streamed meshes, which ours are not.
+
 ### Decisions with the user
 
 - From round to round without asking; the floor after this one waits for the user's word.
+- Floor 2 is reviewed (2026-12-22): "the construction looks good, no notes".  Next: Floors 3 - 6 together, in a new conversation, on their word (`docs/readings/f3_6_sources.md`).
 
 ### Handed on (HANDOFF §7)
 
@@ -36,7 +40,7 @@ The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El
 - v2.10.10: 325 studs shortened that stood out of the slab at the balcony's edge and inside the plaza's doors.
 - v2.10.9, the user's textures: their cement on all the cast concrete, and red primer steel mixed from their three metals, with a little rust where the paint has let go.
 - v2.10.8, the user's second list: the pipe posts' plates on B6 stand on the floor, their grout in it; two L-shaped stubs of the erection lugs on each side of the columns' splices; the stubs of the lugs that held the core columns' feet.
-- Floor 2's review by the user goes on.
+- v2.10.11, looked at again and as drawn: the outer face of the columns' concrete stops under the stair ledges at the seat of the plaza's stair; the lip past the perimeter steel ends 4'-10" past column 112 and just past 342.
 - Not built yet, with the architecture: the balcony's railing (A-AB-252), the escalators (A-AB-264), the revolving doors.  (Up to v2.10.6 this said their sheets were missing: a misreading, they are in the folder.)  Not built, another contract's: the plaza's stairs on the ledges; J-4's last flight, which leaves the tower.
 - Stairs No. 1 and 2 start at this floor going up: with Floor 3.
 - Older levels: small near-coplanar faces at casings' ends (Floor 1 13, B2 44, B3 4, B4 44, B5 70).
@@ -46,7 +50,7 @@ The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El
 - The studs of the balcony's edge beams stand 1/2" out of the slab, inside the finish's height (three sheets say so together).
 - The ledges' seat angles and channels (sizes scaled).  The rest: `docs/readings/f2_framing.md`, `f2_details.md`, `core_trusses.md`, `f2_concrete.md`, `stairs.md`.
 
-Rounds: v2.10.0 the drawings read, the concourse's flicker · v2.10.1 raw steel, the core's trusses · v2.10.2 connections · v2.10.2a the column splices from B6 to Floor 9 · v2.10.3 concrete · v2.10.4 stairs and ledges · v2.10.5 every joint and casing · v2.10.6 the full QA, the game packaged again
+Rounds: v2.10.0 the drawings read, the concourse's flicker · v2.10.1 raw steel, the core's trusses · v2.10.2 connections · v2.10.2a the column splices from B6 to Floor 9 · v2.10.3 concrete · v2.10.4 stairs and ledges · v2.10.5 every joint and casing · v2.10.6 the full QA, the game packaged again · v2.10.7, v2.10.8 the user's reviews, the basements' glare · v2.10.9 the user's textures · v2.10.10 studs, the full tests · v2.10.11 the steadier light, the benchmark, the package to share.
 
 ---
 

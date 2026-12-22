@@ -187,3 +187,16 @@ list of lighting faults, the lowest machine.
   Now 0.29 and 0.17 (0.125, 0.036, 0.021), the photographs' haze making theirs paler.  At 0.155, 0.048, 0.034 it turned pink under the open sky: the hue was right, the paint too bright.
 - 0.6 % of the surface rusted through, 6 % in the worn patches; paint, rust and mill scale are dielectrics, so no metalness.  Bare and rusted bands at the splices, as some photographs have them, are not built.
 - The concrete's reflectance 0.33 (grey concrete some years old: 0.25 - 0.4).  The shader takes as many samples as before; only the second layer may now be another texture.
+
+## v2.10.11: the blotches in the bounced light (measured)
+
+- The user: "im beginning to notice some splotching around me".  `python unreal/run.py steady` (new) puts it in numbers, over squares of 20 pixels (95th percentile): how much the light swims with nothing moving, and how far it is
+  off the settled light 0 - 128 frames after a walk with a quarter turn.  All the figures: `docs/bench/v2.10.11_steady_rtx5080.txt`.
+- Two causes.  *Whole shaded beams pulsed on Floor 2, standing still:* Lumen keeps the light of a mesh on at most 12 flat cards; ours are merged blocks of steel 96 ft wide, which 12 cards cannot hold.  Now the light is worked out where the ray lands
+  (`LightingMode 1`, hard-edged shadow rays).  *Wide patches after a turn, in the basements:* the store of distant light was renewed too slowly: 600 probes a frame instead of 150 (High 300 instead of 100); and a probe every 8 pixels instead of 16 at Epic.
+- Epic, before -> now: standing, Floor 2's core 3.2 % -> 0.4 %, B2's 0.8 -> 0.5, B6 1.9 -> 0.7; a quarter of a second after a walk (32 frames), Floor 2 2.9 -> 1.2, B2 5.2 -> 3.5, B6 5.6 -> 2.6.  The mean level of the light is the same: nothing looks brighter or darker.
+  High: Floor 2 1.2 -> 1.0 standing, 3.9 -> 2.0 after a walk.  Low and Medium as they were.
+- Tried and left: more frames averaged (30: steadier standing, trails longer after a turn), the scene's light renewed faster (no gain), probes of 16 x 16 rays (a little steadier, 6 ms more a frame).
+- Cost: 7.9 -> 10.6 ms a frame at Epic and 6.3 -> 6.8 at High, 1600 x 900, **with the user's own game running on the same card**: only the difference counts.  By itself on the card (docs/bench/v2.10.11_unreal_rtx5080.txt), the six stops: 220 - 244 -> 168 - 213 fps at
+  1600 x 900; 143 - 186 -> 101 - 125 at 2560 x 1440 (109 - 124 on the ground and inside, 101 from the air).  So at 1440p Epic is a little under the 120 fps goal in places; High takes about 4 ms of the card's time a frame there (87 % resolution; read under a 60 fps limit).
+- The red text on the screen (RAY TRACING GEOMETRY - ALWAYS RESIDENT MEMORY EXCEEDS 20% OF THE BUDGET) was no fault in the picture: every mesh here is kept in memory on purpose, 234 MB.  Its limit is 75 % of a pool of 1600 MB now; going over the pool still warns.
