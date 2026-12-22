@@ -70,6 +70,8 @@ for i in CASED:
     w, _ = casing(ms[i]); BAND[i] = (LN[i] - w / 2, LN[i] + w / 2)
     for (no, at), f in FACES.items():
         if hit(no, at, i): BAND[i] = f; used.add((no, at)); fixed.add(i)
+for i in KEEP:                                             # the 8" dividers' angles S are 8" long: the casing 1/4" over them each side (RULES 125)
+    if num(ms[i]) in (625, 672): BAND[i] = (round(BAND[i][0] - IN / 4, 4), round(BAND[i][1] + IN / 4, 4))
 print('faces not used:', [k for k in FACES if k not in used])
 # ================================================================ the casings' runs and ends (B1's rules, v2.6.1 - v2.8.6)
 ENDS = []
@@ -168,6 +170,9 @@ lev(E0, E1, ZN, Z27, M2, 5, 'SCA-11 "(-2)": the floor between 504 / 604 and 505 
 lev(E0, E1, Z27, Z96, Z0_, 5, 'SCA-11 "(+-0)": the corridor between 434 and 435, El 310\'-0"'); lev(s_(117, 5), E0, s_(127, 7.5), s_(116, 2), Z0_, 5, 'SCA-11 "(+-0)": the room between 433 and 434, El 310\'-0"')
 lev(E1, X9, s_(113, 1.5), Z96, Z0_, 5, 'SCA-11 "(+-0)": the rooms round 705 and 804, El 310\'-0"'); lev(E0, X9, Z96 - 1.5, Z96, Z0_, 11, H)
 lev(E0, E1, Z80, ZS, Z0_, 5, 'SCA-11 "(+-0)": the floor between 904 / 1004 and 905 / 1005, El 310\'-0"'); lev(E0, E1, Z80, Z80 + 1.5, Z0_, 11, H); lev(E0, E1, ZS - 1.5, ZS, Z0_, 11, H)
+nr = 'SCA-11, 8-AB3-3.1 A-A: the narrow slab beside the opening, 9" wide, cast down on its beam ({})'      # (v2.9.5: it had been 5" deep, 5 1/2" and 3 1/2" clear of the steel)
+for (x0, x1), (n5, n9) in (((E0, s_(106, 6)), (720, 848)), ((s_(100, 8), E1), (630, 849))):
+    lev(x0, x1, s_(142, 1), Z27, M2, 9, nr.format(n5)); lev(x0, x1, Z80, s_(65, 1), Z0_, 11, nr.format(n9))
 c2 = 'SCA-11 "(-2)", 8-AB3-2.2 J-J: the curb at the hoistway\'s sill, '
 lev(s_(117, 5), E0, s_(127, 7.5), s_(126, 11.5), M2, 9, c2 + '8" from "127\'-7 1/2""'); lev(s_(116, 8), E0, s_(116, 10), s_(116, 2), M2, 9, c2 + '8" to "116\'-2""')
 lev(s_(116, 9), E0, s_(97, 1), s_(97, 1) + 8.5 * IN, M2, 9, c2 + '8 1/2" from "97\'-1""')
@@ -175,7 +180,7 @@ for x0, x1 in ((COL['903'][1], COL['904'][1]), (COL['905'][0], COL['906'][0])): 
 for (f, i), sd in (((162, 8), 1), ((151, 5), -1), ((136, 5), 1), ((124, 7), -1), ((82, 0), 1), ((70, 9), -1), ((55, 9), 1), ((44, 6), -1)):
     x = s_(f, i); x0, x1 = sorted((x, round(x + sd * 9 * IN, 4))); lev(x0, x1, s_(126, 8.5), s_(96, 7.5), M2, 9, f'SCA-11 "9" curb" "(-2)": along the local hoistway\'s edge "{f}\'-{i}""')
 k5 = 'SCA-11 "9" curb" "El (-2 1/2)": along the express shaft\'s edge '
-for x0, x1 in ((s_(169, 11) - 4.5 * IN, E0), (E1, s_(37, 3) + 4.5 * IN)):
+for x0, x1 in ((COL['501'][0], E0), (E1, COL['508'][1])):         # ("4 1/2"" past the shaft is 1/2" past the column's face: it ends flush with it)
     lev(x0, x1, s_(141, 3.5) - 9 * IN, s_(141, 3.5), M25, 8.5, k5 + '"141\'-3 1/2"", its end 4 1/2" past the shaft'); lev(x0, x1, s_(65, 10.5), s_(65, 10.5) + 9 * IN, M25, 8.5, k5 + '"65\'-10 1/2"", its end 4 1/2" past the shaft')
 
 # ================================================================ the raster (1", every edge of a drawing on a line of its own)
@@ -183,7 +188,13 @@ UN, US_ = 199.907 - 1.25 * 2 ** .5, 199.907                # the corners: |x| + 
 UP_ = US_ + .1179                                          # ... and of their plaza faces
 CQN, CQS = round(UN - FACE, 4), round(US_ - FACE, 4)
 TX, TZ = [-FACE, FACE, -CQN, CQS, -CQS], [-FACE, FACE, -CQN, CQN, -CQS, CQS]
-for r in list(COL.values()) + list(INNER.values()): TX += r[:2]; TZ += r[2:]
+Q4 = IN / 4                                                # (a fill beside a column runs 1/4" past its corners: a seat as wide as the column ends inside it, RULES 125)
+for r in list(COL.values()) + list(INNER.values()): TX += [*r[:2], r[0] - Q4, r[1] + Q4]; TZ += [*r[2:], r[2] - Q4, r[3] + Q4]
+for i in KEEP: TX += [BAND[i][0] - Q4, BAND[i][1] + Q4]
+for l in LEV: TX += [l[0] + 4 * IN, l[1] - 4 * IN]; TZ += [l[2] + 4 * IN, l[3] - 4 * IN]
+for n_ in ('cols', 'inner'):
+    for d in Q[n_]:
+        if d['tag'].split(':')[-1] not in ('fillet', 'weld', 'lug'): TX += [d['lo'][0], d['hi'][0]]; TZ += [d['lo'][2], d['hi'][2]]
 for i in CASED: (TZ if HZ[i] else TX).extend(BAND[i]); (TX if HZ[i] else TZ).extend(SPAN[i])
 for o in OPEN + LEV + ARC: TX += o[:2]; TZ += o[2:4]
 # what stands up through the slab's own top: the concrete stops under it (v2.5.11: no two faces in one plane)
@@ -195,7 +206,12 @@ def top_at(x, z):
 FOOT = []
 for p in L['conn_parts']:
     t = top_at((p['lo'][0] + p['hi'][0]) / 2, (p['lo'][2] + p['hi'][2]) / 2)
-    if p['hi'][1] > t - 1e-3 and p['lo'][1] < t - 1e-3: FOOT.append((p['lo'][0], p['hi'][0], p['lo'][2], p['hi'][2], p['lo'][1]))
+    if p['hi'][1] > t - 1e-3 and p['lo'][1] < t - 1e-3:
+        z0, z1 = p['lo'][2], p['hi'][2]
+        if p['tag'].endswith(':cut') and p['hi'][1] - p['lo'][1] > 1:          # (the 15[40s' ends, cut down over the inner line: the web's depth there is the reduced one, its bottom flange's underside; v2.9.5: 2" under it had been left open)
+            q = next(q for q in L['conn_parts'] if q['tag'] == p['tag'] and q is not p and q['lo'][0] < p['hi'][0] + .01 and q['hi'][0] > p['lo'][0] - .01 and q['lo'][2] > z0 - .01 and q['hi'][2] < z1 + .01 and q['hi'][1] < t - .3)
+            FOOT.append((p['lo'][0], p['hi'][0], z0, q['hi'][2], q['lo'][1])); z0 = q['hi'][2]
+        FOOT.append((p['lo'][0], p['hi'][0], z0, z1, p['lo'][1]))
 for m, hz in zip(ms, HZ):                                  # the pipe anchor's channels, level with the (-2) floor: their top flanges show in it
     if num(m) is None and m.get('kind') == 'chan':
         s = SH[m['shape']]; k = 0 if hz else 1; u = sorted((m['a'][k], m['b'][k])); c = m['a'][1 - k]; v = (c - s['bf'] / 24, c + s['bf'] / 24); b_k = c + m['back'] * s['bf'] / 24; (TZ if hz else TX).extend((b_k, b_k - m['back'] * s['tw'] * IN)); e = m['top'] - s['tf'] * IN; FOOT.append((*u, *v, e) if hz else (*v, *u, e))
@@ -210,6 +226,11 @@ def grid(T, b):
 GX, GZ = grid(TX, FACE), grid(TZ, FACE); NX, NZ = len(GX) - 1, len(GZ) - 1
 ix = lambda x: int(np.abs(GX - x).argmin()); iz = lambda z: int(np.abs(GZ - z).argmin()); fx = lambda i: float(GX[i]); fz = lambda j: float(GZ[j])
 sl = lambda x0, x1, z0, z1: (slice(iz(z0), iz(z1)), slice(ix(x0), ix(x1)))
+PROF = defaultdict(list)                                   # the columns' own plates: what is open between them outside takes the concrete (below)
+for n_ in ('cols', 'inner'):
+    for d in Q[n_]:
+        t = d['tag'].split(':')
+        if t[-1] not in ('fillet', 'weld', 'lug'): PROF[t[2]].append((d['lo'][0], d['hi'][0], d['lo'][2], d['hi'][2]))
 colm = np.zeros((NZ, NX), bool); colc = colm.copy()
 for r in COL.values(): colm[sl(*r)] = True
 for r in list(COL.values()) + list(INNER.values()): colc[sl(*r)] = True      # (the interior columns end under the slab)
@@ -237,11 +258,6 @@ for (x0, x1, z0, z1) in COL.values():
                 cells.append(c); q += dr
 OPENM = np.zeros((NZ, NX), bool)
 for o in OPEN + ARC: OPENM[sl(*o[:4])] = True
-for (x0, x1, z0, z1) in COL.values():                      # an opening's sliver of 4" or less between a column's end and the next concrete is cast (it could not be formed)
-    for a, b, at, dr in ((ix(x0), ix(x1), iz(z0) - 1, -1), (ix(x0), ix(x1), iz(z1), 1)):
-        j = at
-        while OPENM[j, a:b].all() and abs(CZ[j] - (z0 if dr < 0 else z1)) < 4 * IN: j += dr
-        if j != at and not OPENM[j, a:b].any() and not colm[j, a:b].any(): r_ = slice(min(at, j - dr), max(at, j - dr) + 1); OPENM[r_, a - 1:b + 1] = False
 WEBM = np.zeros((NZ, NX), bool)                            # the pipe anchor's channels stand in the floor's edges: their webs are the form, no concrete in them
 for m, hz in zip(ms, HZ):
     if num(m) is None and m.get('kind') == 'chan':
@@ -251,6 +267,63 @@ for sx in (-1, 1):
     for sz in (-1, 1): c = CQN if sx < 0 else CQS; CRN[sl(*sorted((sx * c, sx * FACE)), *sorted((sz * c, sz * FACE)))] = True
 TOPC = np.full((NZ, NX), TOP); UNC = np.full((NZ, NX), UND); SRC = np.full((NZ, NX), -1, np.int16)
 for n, (x0, x1, z0, z1, top, t, _) in enumerate(LEV): q = sl(x0, x1, z0, z1); TOPC[q] = top; UNC[q] = round(top - t * IN, 5); SRC[q] = n
+def beside(x0, x1, z0, z1):
+    """the four sides of a column: its cells along the side, the first line out, the step out"""
+    i0, i1, j0, j1 = ix(x0), ix(x1), iz(z0), iz(z1)
+    return ((0, range(i0 - 1, i1 + 1), j0 - 1, -1, z0), (0, range(i0 - 1, i1 + 1), j1, 1, z1), (1, range(j0 - 1, j1 + 1), i0 - 1, -1, x0), (1, range(j0 - 1, j1 + 1), i1, 1, x1))
+LIKE = Counter()
+def like(c, f, what):
+    """cell c takes the concrete of cell f"""
+    TOPC[c], UNC[c], SRC[c], OPENM[c] = TOPC[f], UNC[f], SRC[f], False; LIKE[what] += 1
+    if mem[f] >= 0: mem[c] = mem[f]
+for r in COL.values():                                     # a strip of 4" or less between a column's face and an opening's, a curb's or a high slab's edge is cast with it (v2.9.5: it could not be formed)
+    for ax, rng, at, dr, face in beside(*r):
+        C_, lim = (CZ, NZ) if ax == 0 else (CX, NX)
+        for t in rng:
+            cell = lambda q: (q, t) if ax == 0 else (t, q); q = at; key = lambda c: (bool(OPENM[c]), round(float(TOPC[c]), 4))
+            if not 0 <= q < lim or colm[cell(q)]: continue
+            k0 = key(cell(q)); cells = []
+            while 0 <= q < lim and key(cell(q)) == k0 and not colm[cell(q)] and abs(C_[q] - face) < 4 * IN: cells.append(cell(q)); q += dr
+            if not 0 <= q < lim or not cells or colm[cell(q)] or abs(C_[q] - face) >= 4 * IN + .1: continue
+            far = cell(q)
+            if not OPENM[far] and (k0[0] or TOPC[far] > k0[1]):
+                for c in cells: like(c, far, 'beside a column')
+for cid, ps_ in PROF.items():                              # the recesses of a column's section, between its flanges' tips: the slab and the casings are cast against the steel (v2.9.5)
+    r = ALLC[cid]; i0, i1, j0, j1 = ix(r[0]), ix(r[1]), iz(r[2]), iz(r[3]); st = np.zeros((j1 - j0, i1 - i0), bool)
+    for p_ in ps_: q = sl(*p_); st[max(q[0].start - j0, 0):q[0].stop - j0, max(q[1].start - i0, 0):q[1].stop - i0] = True
+    GO = {}
+    for j in range(j1 - j0):
+        for i in range(i1 - i0):
+            if st[j, i]: continue
+            best = None
+            for ax, dj, di in ((0, -1, 0), (0, 1, 0), (1, 0, -1), (1, 0, 1)):
+                a, b, n = j, i, 0
+                while 0 <= a < j1 - j0 and 0 <= b < i1 - i0 and not st[a, b]: a += dj; b += di; n += 1
+                if not (0 <= a < j1 - j0 and 0 <= b < i1 - i0) and (best is None or n < best[0]): best = (n, (a + j0, b + i0), ax, dj + di)
+            if best and 0 <= best[1][0] < NZ and 0 <= best[1][1] < NX and not WEBM[best[1]]: GO[j + j0, i + i0] = best[1:]
+    SIDES = defaultdict(dict)                              # each recess: the cells of its mouth -> what stands before them
+    for c, (f, ax, sg_) in GO.items(): SIDES[ax, sg_][f] = 'keep' if OPENM[f] and mem[f] in KEEP else None if OPENM[f] else 'cast'
+    for (ax, sg_), M_ in SIDES.items():
+        k_ = sorted(M_, key=lambda f: f[1 - ax]); run_ = []; G_ = GX if ax == 0 else GZ
+        for f in k_ + [None]:
+            if f and run_ and M_[f] == M_[run_[-1]] and f[1 - ax] == run_[-1][1 - ax] + 1: run_.append(f); continue
+            if run_ and G_[run_[-1][1 - ax] + 1] - G_[run_[0][1 - ax]] < 2.5 * IN:          # (a sliver of it is not cast)
+                for q in run_: M_[q] = None
+            run_ = [f]
+    NEAR = {}                                              # (a divider's casing 1/4" wider in the recess: its beam's angles are as wide as it)
+    for (ax, sg_), M_ in SIDES.items():
+        for f in [f for f in M_ if M_[f] is None]:
+            for d_ in (-1, 1):
+                g_ = (f[0], f[1] + d_) if ax == 0 else (f[0] + d_, f[1])
+                if M_.get(g_) == 'keep' and g_ not in NEAR and (GX if ax == 0 else GZ)[f[1 - ax] + 1] - (GX if ax == 0 else GZ)[f[1 - ax]] < .3 * IN: M_[f] = 'keep'; NEAR[f] = g_
+    band_ = {k: next((mem[f] for f in M_ if mem[f] >= 0), -1) for k, M_ in SIDES.items()}
+    for c, (f, ax, sg_) in GO.items():
+        w_ = SIDES[ax, sg_][f]
+        if cid not in COL:
+            if band_[ax, sg_] >= 0: mem[c] = band_[ax, sg_]; colc[c] = False; LIKE['in an interior column\'s recess'] += 1
+        elif w_ == 'keep': mem[c] = mem[NEAR.get(f, f)]; OPENM[c] = True; colc[c] = False; LIKE['in a column\'s recess, a divider'] += 1
+        elif w_: like(c, f, 'in a column\'s recess'); colm[c] = False; colc[c] = False
+print('cast against the columns (cells):', dict(LIKE))
 FT = TOPC.copy()
 for (x0, x1, z0, z1, b) in FOOT: q = sl(x0, x1, z0, z1); FT[q] = np.minimum(FT[q], round(b, 5))
 def rects(mask):
@@ -264,6 +337,15 @@ def rects(mask):
             if r not in open_: open_[r] = j
     return out
 slabm = ~colm & ~OPENM & ~CRN & ~WEBM; slabs, casings = [], []
+# where the (+-0) floor's edge stands beside the (-6) one its soffit is 1" over that one's top: turned down 4" wide to the lower soffit, no slit left between them (v2.9.5, ASSUMED)
+UN0, nstep = UNC.copy(), 0
+for j, i in np.argwhere(slabm).tolist():
+    for dj, di in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        n = (j + dj, i + di)
+        if not (0 <= n[0] < NZ and 0 <= n[1] < NX) or not slabm[n] or not .005 < UN0[j, i] - FT[n] < 4 * IN: continue
+        q, ed = (j, i), (GX[max(i, n[1])] if di else GZ[max(j, n[0])])
+        while 0 <= q[0] < NZ and 0 <= q[1] < NX and slabm[q] and abs((CX[q[1]] if di else CZ[q[0]]) - ed) < 4 * IN and UN0[q] > UN0[n] + .005: UNC[q] = min(UNC[q], UN0[n]); nstep += 1; q = (q[0] - dj, q[1] - di)
+print('turned down at a step in the floor (cells):', nstep)
 for n in sorted(set(SRC[slabm].tolist())):
     a = slabm & (SRC == n)
     for tc in sorted(set(FT[a].tolist())):
@@ -278,11 +360,13 @@ for i in order:
     for c in sorted(set(ceil[cm].tolist())):
         if c - BOT[i] < 1e-3: continue
         for i0, j0, i1, j1 in rects(cm & (ceil == c)):
+            if num(m) in (660, 717) and (fx(i1) - fx(i0)) < 6 * IN: continue         # (the 4" of slab between the column and the shaft: the beam is bare across the shaft, no stub on it)
             casings.append(dict(x0=round(fx(i0), 4), z0=round(fz(j0), 4), x1=round(fx(i1), 4), z1=round(fz(j1), 4), bot=round(BOT[i], 4), top=round(c, 4), no=num(m), shape=m['shape'], cov=COVER_CORE if num(m) < 5000 else COVER))
 
 # ================================================================ polygons, the band, the corners
 boxes, polys, prisms = [], [], []
 def pb(x0, x1, z0, z1, bot, top, tag, src, mat='concrete', holes=()):
+    if abs(x1 - x0) < 2e-3 or abs(z1 - z0) < 2e-3: return
     P = [(min(x0, x1), max(x0, x1), min(z0, z1), max(z0, z1))]
     for h in holes:
         N = []
@@ -318,7 +402,7 @@ for sx, sz, no1, no2 in ((-1, -1, 5314, 5632), (-1, 1, 5314, 5631), (1, -1, 0, 0
     for no, hz in ((no1, True), (no2, False)):
         if not no: continue
         i = min((i for i in CASED if num(ms[i]) == no and HZ[i] == hz), key=lambda i: abs(LN[i] - (sz if hz else sx) * 96.667)); b0, b1 = sorted(abs(v) for v in BAND[i])
-        q = [(UN - b0, b0), (FACE, b0), (FACE, b1), (UN - b1, b1)]
+        q = [(FACE, UN - FACE), (FACE, b1), (UN - b1, b1)]      # (v2.9.5: with the 10" triangle between the casing and the column, no hole left there)
         poly([(sx * a, sz * b) if hz else (sx * b, sz * a) for a, b in q], UND, TOP, f'SCA-12: {no}\'s casing up to the slab\'s top, across the open corner to its column')
 # the band over the wall (8-AB4-14.2 C-C, 14.3 F-F, 14.4 G-G / H-H)
 WH = [tuple(b) for b in WALLC.values()]; END = 95.886
@@ -330,6 +414,14 @@ def along(wall, u0, u1, v0, v1, bot, top, tag, src, mat='slab'):
     else: pb(s * v0, s * v1, u0, u1, bot, top, tag, src, mat, WH)
 for w in 'NSE': along(w, -END, END, FACE, PI_, PLT, TOP, 'band', bs)
 for w in 'NSEW': along(w, -END, END, PI_, PO_, FLT, TOP, 'band', bs if w != 'W' else '8-AB4-14.4 G-G / H-H: the band over the west wall, solid between the spandrel\'s plates (its 2\'-7" plaza part is the below-grade contract\'s)')
+cq = '8-AB4-14.2 C-C: the slab on to the corner columns\' plates, past the spandrel\'s end'      # (v2.9.5: 1" had been open)
+for w, sg_ in (('N', -1), ('S', 1), ('E', 1), ('W', -1)):
+    for u in (-1, 1):
+        a, b = sorted((u * END, u * CC)); along(w, a, b, FACE, PI_, PLT, TOP, 'band', cq); a, b = sorted((u * 96.6667, u * CC)); along(w, a, b, FACE, PI_, UND, PLT, 'band', cq)      # (its plate runs on to 96'-8")
+        for i in CASED:                                    # ... and its beam's casing
+            if num(ms[i]) < 5000 or HZ[i] != (w in 'EW') or abs(LN[i] - u * 96.667) > .7 or not (SPAN[i][1] > FACE - 5.5 if sg_ > 0 else SPAN[i][0] < 5.5 - FACE): continue
+            p0, p1 = max(BAND[i][0], a), min(BAND[i][1], b)
+            if p1 - p0 > .01: along(w, p0, p1, FACE, PI_, BOT[i], UND, 'band', f'SCA-12: casing of {ms[i]["shape"]} {num(ms[i])}, on to the corner column\'s plate', 'concrete')
 z = -END                                                   # the west: over the tower-side plate only where the slab runs on (H-H)
 for a, b, _ in sorted(SLOTS) + [(END, END, '')]:
     if a - z > 1e-4: along('W', z, a, FACE, PI_, PLT, TOP, 'band', '8-AB4-14.4 H-H: the slab on over the west wall\'s spandrel')
@@ -358,12 +450,13 @@ bb = '8-AB4-14.1 B-B: the south 5288, cased round its lower part, 2" under it, a
 pb(PX0, PX1, Z5288 - b88 / 2 - 1.5 * IN, Z5288, so, round(t88 - 8 * IN, 4), 'pit', bb); pb(PX0, PX1, Z5288, Z5288 + b88 / 2 + COVER, so, UND, 'pit', bb)
 
 # ================================================================ the core's concrete walls (8-AB3-17, 18)
-WT = 328 + 10 * IN; IS = round(BOT[idx(1820)], 4)          # the walls' joint at El 328'-10"; the inner lines' soffit
+WT = 328 + 10 * IN; B18 = round(328.5 - SH['16B31']['d'] * IN - 2 * IN, 4); IS = round(BOT[idx(1820)], 4)          # the walls' joint at El 328'-10"; the inner lines' soffit
 OUTER = lambda s: next(BAND[k] for k in CASED if HZ[k] and 1844 <= num(ms[k]) <= 1849 and LN[k] * s > 0)      # the outer line's casing, north (s = -1) or south
 mb = '8-AB3-17.1 / 17.2 B-B, D-D: the concrete backing to the marble, 8" x 3\'-5 1/2", El 309\'-6" to its joint at 328\'-10" (Floor 2\'s 8" x 1\'-7" pier from there), on '
 for z_i, z_o, zc_, s, xs in ((s_(142, .5), s_(145, 6), s_(142, 1), -1, ((159, 3.5), (138, 9), (118, 2.5), (88, 9.5), (68, 4.5), (47, 10.5))), (s_(65, 1.5), s_(61, 8), s_(65, 1), 1, ((159, 3.5), (138, 9.5), (118, 4.5), (88, 11.5), (68, 5), (47, 10.5)))):
     for f, i in xs:
         x = s_(f, i); pb(x - 4 * IN, x + 4 * IN, z_i, z_o, TOP, WT, 'wall:backing', mb + f'"{f}\'-{i:g}""')
+        sh18 = s_(141, 3.5) - 6.5 * IN if s < 0 else s_(65, 10.5) + 6.5 * IN; pb(x - 4 * IN, x + 4 * IN, sh18, z_i, B18, WT, 'wall:backing', mb + f'"{f}\'-{i:g}"", on to the (+18\'-6") beam\'s concrete and web (B-B: its studs)')
         pb(x - 4 * IN, x + 4 * IN, zc_, OUTER(s)[1 if s < 0 else 0], IS, UND, 'wallbeam', '8-AB3-17.2 C-C: the 8" beam under the backing, between the two lines\' casings')
 cb = '8-AB3-18 b-b: the primary conduits\' concrete casing on column '
 for cid, s in (('505', 1), ('1004', -1)):                  # (505: on its east side, its outer end north; 1004 the other way round)
@@ -372,7 +465,9 @@ for cid, s in (('505', 1), ('1004', -1)):                  # (505: on its east s
     t10, t2 = cb + cid + ': 10" on its side, from the shaft\'s edge to 2 1/2" past the column', cb + cid + ': 2 1/2" round its outer end'
     pb(face, out_, sh_, cu, M25, WT, 'wall:conduit', t10); pb(face, out_, cu, oo, TOP, WT, 'wall:conduit', t10); pb(ed, face, o, oo, TOP, WT, 'wall:conduit', t2)
     e2 = ZN if s > 0 else ZS                                   # (the step at the outer line: "146'-2 1/2"", "60'-11 1/2"")
-    pb(back, ed, o, oo, TOP if abs(o) >= abs(e2) - 1e-6 else fl, WT, 'wall:conduit', t2)
+    pb(back, ed, e2 if abs(o) >= abs(e2) - 1e-6 else o, oo, TOP if abs(o) >= abs(e2) - 1e-6 else fl, WT, 'wall:conduit', t2)
+    w_ = [p_ for p_ in PROF[cid] if p_[1] - p_[0] > .5]; f_ = [p_ for p_ in PROF[cid] if p_[1] - p_[0] < .5]; we = min(p_[2] for p_ in w_) if o < 0 else max(p_[3] for p_ in w_)      # (behind it, between the column's flange plates to its web plate)
+    pb(min(p_[1] for p_ in f_), max(p_[0] for p_ in f_), we, o, TOP, WT, 'wall:conduit', t2 + ', cast against the column')
     pb(face, out_, s_(142, 1) if s > 0 else s_(65, 1), OUTER(-s)[1 if s > 0 else 0], IS, UND, 'wallbeam', '8-AB3-18 A-A: the 10" beam under the conduits\' casing')
 
 # ================================================================ the wall columns' casings (SCA-12 note 6, 8-AB1-6 B)

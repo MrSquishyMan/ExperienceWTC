@@ -6,6 +6,52 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.9 — 2026-12-21 (rounds v2.9.1 – v2.9.6) — the concourse, Floor 1's structure
+
+The tenth conversation, on the user's computer.  Floor 1 (the concourse, El 310'-0"; the structural slab's top El 309'-6", the finish floor comes on it) and the intermediate level over the core (El 324) were built in full from SA-8 rev 4, SA-9 rev 6,
+SCA-11 rev 3, SCA-12 rev 4, SCA-13 rev 3, A-A-18 – A-A-20a, the stair sheets and the structural books, in the user's six rounds.
+
+### Added
+
+- **Raw steel (v2.9.1):** 304 members on Floor 1 and 134 on the intermediate level, each on its string, the hangers, the interior columns' tops.
+- **Connections (v2.9.2):** every end from Book 6: 3,650 plates and angle legs, 6,243 bolts, 8,397 studs.
+- **Concrete (v2.9.3):** the slab with every opening, the beams' casings, the curbs, the escalator pit, the band over the wall, the curved openings round the revolving doors, the twelve marble backings, the conduit casings, the wall columns' casings; the
+  intermediate level's casings and its 6" slab.
+- **Stairs (v2.9.4):** Stair No. 3 from Floor 1 to B6 and stair J-4 from B1 to B6: 23 flights, 190 risers, treads in steel pans, stringers, newels, balusters.  Walked both ways.
+- **Floor 1's guard rail and iron ladder (v2.9.4),** both in the steam shaft: the only ones A-A-19, 20 and 20a draw.
+- **A check for slots, nibs and ledges in the concrete (v2.9.5),** `tools/plans/sliver_check.py`.
+
+### Changed or corrected
+
+- **Every joint, casing, curb and slab edge looked at (v2.9.5; the user: "do a double take / extensive review"),** `docs/readings/f1_audit.md`:
+  - The strips of slab that floated 3 1/2" – 5 1/2" over four beams (the user's picture) stand on them now.
+  - The slots of 1/2" – 3" between the columns and the curbs, slabs and casings (the user's picture) are cast against the steel, on both levels.
+  - The marble backings reach the concrete of the beam over them (the user's picture), in one top.
+  - Triangular holes at the two west corners, slits at the step between the two floor heights, two casing stubs, a beam's bare end and the curbs' ends.
+  - The top clips of 283I and 260C are whole, with both bolts; also on B1 and B3, and at 26 beam ends on B5 (v2.9.6).  Four rows of bolts moved off their plates' edges.
+- **B3's opening for Stair 3 (v2.9.4)** had its edge 6" out: its string is E 90'-0" (read 90'-6").
+
+### Decisions with the user
+
+- The stairs follow the floors upward from here (the user: "they can follow us upward now"): each floor's fourth round builds the flights that reach it, where their sheets are at hand.
+- From round to round without asking.  The next floor waits for the user's word.
+
+### Handed on (HANDOFF §7)
+
+- Floor 1 waits for the user's review.  Next, on their word: the floor above.
+- B1 to B6 have the same slots round their columns as Floor 1 had (289 places on B1): offered, not done.
+- Not built: the stairs' wall handrails and partitions (architecture); Stair 3's flight up from Floor 1 and J-4's up from B1; the west band's 2'-7" plaza part (another contract's); the pit's access opening (on shop drawings only).
+
+### Open assumptions
+
+- The ladder's top, El 324'-6": no sheet draws where it leads.
+- The concrete cast against the columns; the 4" turn-down at the step between the floor heights; El 328'-10" for the top of the (+18'-6") lines' concrete; 4945's casing past 705.
+- The opening at 804's south end (scaled), the ends of the lip along the wall (scaled), the 25 risers between El 294 and 310 (by geometry).  The rest: `docs/readings/f1_framing.md`, `f1_concrete.md`, `stairs.md`.
+
+Rounds: v2.9.1 raw steel · v2.9.2 connections · v2.9.3 concrete · v2.9.4 the stairs to B6, the rail and the ladder · v2.9.5 every joint, casing, curb and slab edge · v2.9.6 the full QA, the game packaged again
+
+---
+
 ## v2.8 — 2026-12-20 – 12-21 (rounds v2.8.1 – v2.8.9) — B1's structure
 
 The ninth conversation, on the user's computer.  B1 (the service level, El 294'-0") was built in full from SA-7 rev 5, SCA-9 / SCA-10 rev 3, A-A-15 – A-A-18 and

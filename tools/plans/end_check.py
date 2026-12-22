@@ -14,6 +14,7 @@ B = [(t, p.min(0), p.max(0)) for t, p in B]
 par = [(t, a, b) for t, a, b in B if ':conn:' in t]
 TOL = 1 / 16 / 12
 def touch(a, b): return bool(np.all(a[1] <= b[2] + TOL) and np.all(b[1] <= a[2] + TOL))
+num = lambda q: 'x' if q is None else q                 # (v2.9.5: a beam without a number is tagged x)
 bad, n = [], 0
 for i, m in enumerate(L['members']):
     if not m['sched']: continue
@@ -25,10 +26,10 @@ for i, m in enumerate(L['members']):
         n += 1; p = m[e]; y = m['top'] - 302
         near = [q for q in par if abs((q[1][0] + q[2][0]) / 2 - p[0]) < 2.2 and abs((q[1][2] + q[2][2]) / 2 - p[1]) < 2.2]
         mine = [q for q in near if re.search(rf':conn:{m["no"]}{e}(:|$)', q[0])] or near
-        own = [b for b in B if f':beam:{m["no"]}:' in b[0] and abs(np.clip(p[0], b[1][0], b[2][0]) - p[0]) < .9 and abs(np.clip(p[1], b[1][2], b[2][2]) - p[1]) < .9]
-        to = (m['ends'].get(e) or {}); key = f'col:' if to['to'] not in ('beam', 'hung', 'box') else f':beam:{to["id"]}:'
+        own = [b for b in B if f':beam:{num(m["no"])}:' in b[0] and abs(np.clip(p[0], b[1][0], b[2][0]) - p[0]) < .9 and abs(np.clip(p[1], b[1][2], b[2][2]) - p[1]) < .9]
+        to = (m['ends'].get(e) or {}); key = f'col:' if to['to'] not in ('beam', 'hung', 'box') else f':beam:{num(to["id"])}:'
         sup = [b for b in B if key in b[0] and abs(np.clip(p[0], b[1][0], b[2][0]) - p[0]) < 2.2 and abs(np.clip(p[1], b[1][2], b[2][2]) - p[1]) < 2.2]
-        if to['to'] not in ('beam', 'hung', 'box'): sup = ([b for b in sup if f':{to["id"]}:' in b[0] + ':'] or sup) + [b for b in B if b[0].startswith(('brace', 'strut')) and np.all(b[1][[0, 2]] - .1 <= np.array(p)) and np.all(b[2][[0, 2]] + .1 >= np.array(p))]      # (a brace's face plate on the column: the end stands on it)
+        if to['to'] not in ('beam', 'hung', 'box'): sup = ([b for b in sup if f':{to["id"]}:' in b[0] + ':'] or sup) + [b for b in B if b[0].startswith(('brace', 'strut', 'spandrel')) and np.all(b[1][[0, 2]] - .1 <= np.array(p)) and np.all(b[2][[0, 2]] + .1 >= np.array(p))]      # (a brace's face plate on the column: the end stands on it)
         g1 = any(touch(q, o) for q in mine for o in own); g2 = any(touch(q, o) for q in mine for o in sup) or any(touch(o, s) for o in own for s in sup)
         if not mine or not g1 or not g2: bad.append((m['no'], e, det, to, 'no parts' if not mine else ('off the member' if not g1 else 'off its support'), [round(v, 2) for v in p]))
 print(n, 'ends;', len(bad), 'to look at'); [print(' ', b) for b in bad[:40]]

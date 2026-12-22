@@ -65,4 +65,17 @@ appr. shop dwgs." is not built (no place given).
 - **Drawn otherwise than its string:** the north marble backing "47'-10 1/2"" is drawn about 1'-0" off it: the string is taken (RULES 111).
 - **Moved 1/8":** three concrete edges that would have lain in a steel face (RULES 125).
 - **Not built, and why:** the west band's 2'-7" plaza part (another contract's), the pit's access opening (on shop drawings only), Floor 2's 8" x 1'-7" piers over the marble backings (Floor 2's round).
-- **Left for the casing check (v2.9.5):** gaps in the casing lines at interior columns, 803's 3" strip, 1008, the nibs at 701 / 708; six pairs of coplanar faces of 0.4 - 2.7 sq in.
+- **The casing check (v2.9.5):** below.
+
+
+## Gone over once more (v2.9.5; how and what was found: `f1_audit.md`)
+
+- **Narrow slabs over a beam (8-AB3-3.1 A-A)** stand on their beam: 720 / 630 (top (-2"), 9" thick) and 848 / 849 ((±0), 11").
+- **Cast against the columns (ASSUMED; no sheet draws a void there):** a strip of 4" or less between a column and the edge beside it, and the recess of the column's section between its flanges' tips, are filled by the slab or the casing in front of them, on both levels.
+  A recess narrower than 2 1/2" is left.  A fill runs 1/4" past the column's corner, so that a seat as wide as the column ends inside it.
+- **The curbs along 500 and 1000** end flush with 501's west and 508's east face ("4 1/2"" past the shaft is 1/2" beyond the face).
+- **The (±0) floor's edge beside the (-6") one** (x "90'-0"", by 705 / 804, 1826 / 1827's ends): its underside is 1" over the lower top; turned down 4" wide to the lower underside (ASSUMED).
+- **The marble backings and the (+18'-6") lines' concrete** meet in one top, El 328'-10" (8-AB3-17.2 B-B; the joint's height for the beam's side ASSUMED), the backing carried in to the beam.
+- **The west corners (J-J):** the 10" triangle between 5314 / 5631 / 5632's casing and the column is cast with the casing.
+- **660 / 717** are bare from the column: the 4" of slab there makes no casing on them.
+- **4945** is cased to its end at 705's south face; SCA-13 draws the wide casing to the column's middle and a narrower edge on from there.

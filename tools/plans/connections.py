@@ -354,12 +354,14 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             s0, s1 = (hi - L, hi) if hi < L / 2 else (lo, lo + L)
             s0, s1 = max(s0, lo), min(s1, hi)
         return s0, s1
-    def top_angle(fr, m, spec, src, tag, wmax=(-99, 99)):
+    def top_angle(fr, m, spec, src, tag, wmax=(-99, 99), room=None):
         v, h, t, L = spec; d, bf, tf, tw = dims(m); T = m['top']
         # v2.4.4 (the bare-steel audit): the leg up the column stays under the slab's top, 4" over the beam (6-AB2-13.2's elevation draws
         # it short, welded 1/4 to the column, the bolts in the leg on the flange): the shorter leg up, the longer on the flange
         if v > 4 and h < v: v, h = h, v
         s0, s1 = span_of(L, wmax, 3.5)
+        if room and room[0] <= -L / 2 and L / 2 <= room[1] and min(L / 2, wmax[1]) - max(-L / 2, wmax[0]) >= L / 2:
+            s0, s1 = -L / 2, L / 2                      # v2.9.5: like the seat under it (v2.4.8): whole and centred past the face's end; cut there it had room for one of its two bolts
         fr.box(0, h, s0, s1, T, T + t * IN, src, tag + ':top')
         fr.box(0, t, s0, s1, T + t * IN, T + v * IN, src, tag + ':top')
         g = gage(bf)
@@ -415,7 +417,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         fr.box(0, h, s0, s1, B - t * IN, B, src, tag + ':seat')
         fr.box(0, t, s0, s1, B - v * IN, B - t * IN, src, tag + ':seat')
         seat_bolts(fr, m, h, sp['nb'], B - t * IN, src, s0=max(s0, -bf / 2), s1=min(s1, bf / 2))
-        if sp.get('top'): top_angle(fr, m, sp['top'], src, tag, wface or wmax)
+        if sp.get('top'): top_angle(fr, m, sp['top'], src, tag, wface or wmax, wmax if wface else None)
 
     def stiff_seat(fr, m, sp, src, tag, wmax=(-99, 99), cside=0, wface=None):
         d, bf, tf, tw = dims(m); B = min(m['top'] - d * IN, sp.get('Blow', 9e9))

@@ -74,6 +74,9 @@ floor still waits for the user's approval (§1).
 
 **Sources:** the originals govern over anything redrawn today (the user, v2.0.2: "technically you should follow the originals before something made today"); the user's Revit sheets are trusted but cross-checked, and differences are listed for the user.
 
+**The stairs follow the floors upward (the user, v2.9: "The stairs look great too.  If you think it's worth it, they can follow us upward now."):** with each floor's structure, its fourth round builds the
+flights that reach it, wherever their stair sheets are at hand (`tools/plans/stairs.py`; no walls yet).
+
 **End of a conversation:** the last round writes the conversation's section at the top of `CHANGES.md`: what was added, what was
 changed or corrected, what was decided with the user, what is handed on, the open assumptions, and a one-line list of the rounds
 (the user, v2.0.31). The queue in `HANDOFF.md` §7 is left as the next conversation's starting list.

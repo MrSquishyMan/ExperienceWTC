@@ -180,7 +180,7 @@ def make(extra):
             cid = e['id'] if kind == 'beside' else passes(); n2 = types.SimpleNamespace(**vars(n)); pc = pc_of(cid); n2.passed_column = lambda *_: pc
             old = conn_b2.PASS[dt]
             if kind == 'beside' and e.get('at') == 'outer face' and e.get('held'):      # PL P in from the column's side plate's middle, clear of the 24I's bottom flange
-                P_ = dict(old, pe=1.57 + old['tp'] / 2); ox, ln, db_ = P_['kb']; P_['kb'] = (tuple(max(v, 3.25 - (c_['sx'] / 2 / IN)) for v in ox), ln, db_); P_['src'] = old['src'] + '; PL P moved in clear of the 24I\'s flange (ASSUMED)'; conn_b2.PASS[dt] = P_
+                P_ = dict(old, pe=1.57 + old['tp'] / 2); ox, ln, db_ = P_['kb']; P_['kb'] = (tuple(max(v, 3.25 - (c_['sx'] / 2 / IN)) for v in ox), ln, db_); ot, lt_, dt_ = P_['kt']; P_['kt'] = (tuple(max(v, 3.25 - (c_['sx'] / 2 / IN)) for v in ot), lt_, dt_); P_['src'] = old['src'] + '; PL P moved in clear of the 24I\'s flange (ASSUMED)'; conn_b2.PASS[dt] = P_
             try: b1(n2, i, m, end, dt, dict(e, to='splice'), fr, tag, src0)
             finally: conn_b2.PASS[dt] = old
             if kind == 'free' and m['no'] in (4956, 4216):             # 521: the L 4 x 4 hanger on the web
@@ -227,7 +227,7 @@ def make(extra):
             cid, gap, sd, alo, ahi = pc_of(e['id'] if kind == 'beside' else passes()); p = piece(cid); al = max(alo, 0.); o = -sd * g / 2; s0, s1 = sorted((sd * gap, -sd * (bf / 2 + .5)))
             src = S(f'6-AB1-145 / 145.1 detail 338D at {cid}: PL Q 1/2 the column\'s width along on PL P 1/2 (A 0\'-8") under its side plate, K 4 - 3/4" @ 3" from 2 1/2" off the end; L4 x 3 x 5/16 across the top flange against the column\'s side, 2 - 3/4", shimmed')
             fr.box(al, ahi, s0, s1, B - .5 * IN, B, src, tag + ':seatPL'); a = ahi - p['T2'] / 2; fr.box(a - .25, a + .25, s0, s1, B - 8 * IN, B - .5 * IN, src, tag + ':stiffener')
-            bolts([v for v in (2.5, 5.5, 8.5, 11.2) if v < ahi - .8], (o,), False, .5, .75, src)
+            bolts([v for v in (3.25, 6., 8.75, 11.2) if v < ahi - .8], (o,), False, .5, .75, src)
             fr.box(ahi, ahi + 4, -bf / 2, bf / 2, T, T + 5 / 16 * IN, src, tag + ':topL'); fr.box(ahi, ahi + 5 / 16, -bf / 2, bf / 2, T + 5 / 16 * IN, T + 3 * IN, src, tag + ':topL'); bolts((ahi + 2.4,), two, True, 5 / 16, .75, src)
             return True
         if det == '396A' and kind == 'beside':

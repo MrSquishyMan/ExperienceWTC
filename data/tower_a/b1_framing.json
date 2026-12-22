@@ -43781,7 +43781,7 @@
     -6.62497
    ],
    "hi": [
-    -13.31248,
+    -13.18783,
     293.69274,
     -6.3333
    ],
@@ -43796,7 +43796,7 @@
     -6.35934
    ],
    "hi": [
-    -13.31248,
+    -13.18783,
     294.00003,
     -6.3333
    ],
@@ -44316,7 +44316,7 @@
   },
   {
    "lo": [
-    13.85403,
+    13.77053,
     293.6667,
     -6.62517
    ],
@@ -44331,7 +44331,7 @@
   },
   {
    "lo": [
-    13.85403,
+    13.77053,
     293.69274,
     -6.35954
    ],
@@ -45155,12 +45155,12 @@
    "lo": [
     5.1249,
     293.6667,
-    -4.81247
+    -4.97947
    ],
    "hi": [
     5.3749,
     293.69274,
-    -4.35413
+    -4.52113
    ],
    "g": "m260a",
    "src": "3125 (8B13) left end, Book 5 support 260C: 6-AB1-65.3 detail 260C: seat L8 x 6 x 1 x 0'-6\" (the 8\" leg out), top L4 x 3 x 5/16 (its length ASSUMED 5 1/2\"), 4 + 2 - 3/4\" A325",
@@ -45170,12 +45170,12 @@
    "lo": [
     5.1249,
     293.69274,
-    -4.81247
+    -4.97947
    ],
    "hi": [
     5.15094,
     294.00003,
-    -4.35413
+    -4.52113
    ],
    "g": "m260a",
    "src": "3125 (8B13) left end, Book 5 support 260C: 6-AB1-65.3 detail 260C: seat L8 x 6 x 1 x 0'-6\" (the 8\" leg out), top L4 x 3 x 5/16 (its length ASSUMED 5 1/2\"), 4 + 2 - 3/4\" A325",
@@ -102894,7 +102894,20 @@
   {
    "ax": 1,
    "p": [
-    -13.51783,
+    -13.51075,
+    -6.47913
+   ],
+   "c0": 293.69274,
+   "c1": 293.63128,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m248a",
+   "src": "3141 (12B22) left end, Book 5 support 283I: 6-AB1-90.6 detail 283I (v2.6.4: the seat 7/8\", read again at 400 dpi; built 3/8\" before): seat L7 x 4 x 7/8 x 0'-6\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\", 4 + 2 - 3/4\" A325"
+  },
+  {
+   "ax": 1,
+   "p": [
+    -13.32325,
     -6.47913
    ],
    "c0": 293.69274,
@@ -103700,7 +103713,20 @@
   {
    "ax": 1,
    "p": [
-    14.11397,
+    13.88512,
+    -6.47933
+   ],
+   "c0": 293.69274,
+   "c1": 293.63878,
+   "d": 0.75,
+   "flat": "x",
+   "g": "m253a",
+   "src": "3123 (14B22) left end, Book 5 support 283I: 6-AB1-90.6 detail 283I (v2.6.4: the seat 7/8\", read again at 400 dpi; built 3/8\" before): seat L7 x 4 x 7/8 x 0'-6\", top L4 x 3 1/2 x 5/16 x 0'-5 1/2\", 4 + 2 - 3/4\" A325"
+  },
+  {
+   "ax": 1,
+   "p": [
+    14.11428,
     -6.47933
    ],
    "c0": 293.69274,
@@ -105378,7 +105404,20 @@
    "ax": 1,
    "p": [
     5.26292,
-    -4.6514
+    -4.84405
+   ],
+   "c0": 293.69274,
+   "c1": 293.64553,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m260a",
+   "src": "3125 (8B13) left end, Book 5 support 260C: 6-AB1-65.3 detail 260C: seat L8 x 6 x 1 x 0'-6\" (the 8\" leg out), top L4 x 3 x 5/16 (its length ASSUMED 5 1/2\"), 4 + 2 - 3/4\" A325"
+  },
+  {
+   "ax": 1,
+   "p": [
+    5.26292,
+    -4.65655
    ],
    "c0": 293.69274,
    "c1": 293.64553,
@@ -116727,7 +116766,7 @@
   "3142: its line runs through column 704",
   "7 bolts through the angles of two ends moved on the lap of their legs, 1\" from its edges or on its middle (v2.8.5)",
   "17 bolts slid along their plates clear of a web, leg or stiffener beside them: 91 (BX16x5.5) left end, Book 5 support 450 (-2.00\"); 91 (BX16x5.5) left end, Book 5 support 450 (+0.25\"); 91 (BX16x5.5) left end, Book 5 support 450 (-0.50\"); 2566 (18WF70) right end, Book 5 support 472G (+0.50\"); 2566 (18WF70) right end, Book 5 support 472G (+0.50\"); 2570 (18WF64) right end, Book 5 support 472G (-0.50\"); 2570 (18WF64) right end, Book 5 support 472G (-0.50\"); 2568 (18WF64) right end, Book 5 support 472G (-0.50\"); 2568 (18WF64) right end, Book 5 support 472G (-1.00\"); 3104 (12WF120) right end, Book 5 support 238A (+0.25\"); 3104 (12WF120) right end, Book 5 support 238A (+0.25\"); 3142 (12WF27) right end, Book 5 support 217A (+1.00\"); 3150 (16WF45) left end, Book 5 support 307D ",
-  "connections: 101B x42, 101D x3, 102B x44, 105C x1, 111H x3, 111N x1, 17.4K x95, 170A x1, 170C x1, 172A x4, 205A x4, 205B x8, 205D x3, 206A x4, 206B x3, 208E x3, 20A x2, 20B x4, 217A x2, 220E x4, 220F x2, 220G x4, 220H x8, 235E x2, 238A x1, 238C x1, 247C x1, 247F x2, 254B x12, 254C x12, 26.5K x45, 260C x1, 283B x3, 283C x5, 283I x2, 283M x1, 287B x3, 287F x12, 294A x6, 307D x2, 310C x4, 317A x8, 331A x2, 337A x2, 350C x4, 359A x4, 364B x8, 370D x4, 370F x3, 370G x1, 372B x1, 401B x4, 409A x4, 435A x2, 445A x16, 450 x20, 464 x2, 47.1K x19, 472G x14, 472L x8, 54.1K x54, 70.0K x1, 70.7K x16, 759 x7, 760A x17, 760B x43, 761A x4, 761B x12, 771B x1; 2529 plates / angle legs, 4708 bolts",
+  "connections: 101B x42, 101D x3, 102B x44, 105C x1, 111H x3, 111N x1, 17.4K x95, 170A x1, 170C x1, 172A x4, 205A x4, 205B x8, 205D x3, 206A x4, 206B x3, 208E x3, 20A x2, 20B x4, 217A x2, 220E x4, 220F x2, 220G x4, 220H x8, 235E x2, 238A x1, 238C x1, 247C x1, 247F x2, 254B x12, 254C x12, 26.5K x45, 260C x1, 283B x3, 283C x5, 283I x2, 283M x1, 287B x3, 287F x12, 294A x6, 307D x2, 310C x4, 317A x8, 331A x2, 337A x2, 350C x4, 359A x4, 364B x8, 370D x4, 370F x3, 370G x1, 372B x1, 401B x4, 409A x4, 435A x2, 445A x16, 450 x20, 464 x2, 47.1K x19, 472G x14, 472L x8, 54.1K x54, 70.0K x1, 70.7K x16, 759 x7, 760A x17, 760B x43, 761A x4, 761B x12, 771B x1; 2529 plates / angle legs, 4711 bolts",
   "section V-V (SA-6): 32 lengths of L 3 x 2 x 5/16 on the (+4) beams; 20-AB-3 Det. C at 504",
   "34 fills under a shallower beam on a shared seat or splice plate (v2.8.5)",
   "B1 (SA-7 rev 5): 321 members, 195 numbers"
