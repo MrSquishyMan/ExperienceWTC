@@ -68,6 +68,8 @@ for s in (-1, 1):                                          # the west and east b
 b18 = 328.5 - SH['16B31']['d'] * IN; t18 = 'SCA-13 "6 1/2"", 8-AB3-17.2 B-B: the (+18\'-6") line\'s concrete on the shaft\'s side, 2" under the steel, up to the joint at El 328\'-10" as the marble backings\' (ASSUMED; it goes on up to Floor 2\'s beam, not built)'
 xc = 6.0                                                   # (the conduits' casing at 505 and 1004: 10" past the column)
 for z0, z1, w, e in ((s_(141, 10), s_(141, 3.5), E0 + 2 * IN, xc), (s_(65, 10.5), s_(65, 4), -xc, E1 - 2 * IN)): put(xw, w, z0, z1, b18 - 2 * IN, 328 + 10 * IN, 'casing', t18); put(e, -xw, z0, z1, b18 - 2 * IN, 328 + 10 * IN, 'casing', t18)
+# ... and on past 505 and 1004 as past 504 and 1005 (SCA-13 dots it to the column's far side; v2.10.7, the user: the beam's end was bare there)
+for z0, z1, c, e in ((s_(141, 10), s_(141, 3.5), '505', E1 - 2 * IN), (s_(65, 10.5), s_(65, 4), '1004', E0 + 2 * IN)): put(e, COL[c][1] if e > 0 else COL[c][0], z0, z1, b18 - 2 * IN, 328 + 10 * IN, 'casing', t18)
 
 # v2.9.5, as on Floor 1: a casing beside a column is cast against its steel: 4" or less between them, and the recess behind it between the flanges' tips (no slot; it could not be formed)
 def runs_(c, ax, sg):

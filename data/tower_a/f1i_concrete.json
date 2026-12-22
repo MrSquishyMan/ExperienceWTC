@@ -830,6 +830,28 @@
 "src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built)"
 },
 {
+"x0": 3.4996,
+"x1": 5.1666,
+"z0": -38.2503,
+"z1": -37.7087,
+"bot": 327.0133,
+"top": 328.8333,
+"tag": "casing",
+"mat": "concrete",
+"src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built)"
+},
+{
+"x0": -5.1668,
+"x1": -3.5003,
+"z0": 37.708,
+"z1": 38.2497,
+"bot": 327.0133,
+"top": 328.8333,
+"tag": "casing",
+"mat": "concrete",
+"src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built)"
+},
+{
 "x0": -66.542,
 "x1": -66.2501,
 "z0": -38.3753,
@@ -953,6 +975,39 @@
 {
 "x0": -3.9012,
 "x1": -3.646,
+"z0": -38.3753,
+"z1": -38.2503,
+"bot": 327.0133,
+"top": 328.8229,
+"tag": "casing",
+"mat": "concrete",
+"src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built); cast against the column's steel (ASSUMED)"
+},
+{
+"x0": 3.6458,
+"x1": 3.9374,
+"z0": -38.3753,
+"z1": -38.2503,
+"bot": 327.0133,
+"top": 328.8229,
+"tag": "casing",
+"mat": "concrete",
+"src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built); cast against the column's steel (ASSUMED)"
+},
+{
+"x0": 3.9374,
+"x1": 4.8958,
+"z0": -38.5003,
+"z1": -38.2503,
+"bot": 327.0133,
+"top": 328.8229,
+"tag": "casing",
+"mat": "concrete",
+"src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built); cast against the column's steel (ASSUMED)"
+},
+{
+"x0": 4.8958,
+"x1": 5.1666,
 "z0": -38.3753,
 "z1": -38.2503,
 "bot": 327.0133,
@@ -2042,6 +2097,39 @@
 {
 "x0": -24.2502,
 "x1": -23.8127,
+"z0": 38.2497,
+"z1": 38.375,
+"bot": 327.0133,
+"top": 328.8229,
+"tag": "casing",
+"mat": "concrete",
+"src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built); cast against the column's steel (ASSUMED)"
+},
+{
+"x0": -5.1668,
+"x1": -4.9064,
+"z0": 38.2497,
+"z1": 38.375,
+"bot": 327.0133,
+"top": 328.8229,
+"tag": "casing",
+"mat": "concrete",
+"src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built); cast against the column's steel (ASSUMED)"
+},
+{
+"x0": -4.9064,
+"x1": -3.9272,
+"z0": 38.2497,
+"z1": 38.5,
+"bot": 327.0133,
+"top": 328.8229,
+"tag": "casing",
+"mat": "concrete",
+"src": "SCA-13 \"6 1/2\"\", 8-AB3-17.2 B-B: the (+18'-6\") line's concrete on the shaft's side, 2\" under the steel, up to the joint at El 328'-10\" as the marble backings' (ASSUMED; it goes on up to Floor 2's beam, not built); cast against the column's steel (ASSUMED)"
+},
+{
+"x0": -3.9272,
+"x1": -3.646,
 "z0": 38.2497,
 "z1": 38.375,
 "bot": 327.0133,

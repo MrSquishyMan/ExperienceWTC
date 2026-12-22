@@ -7,7 +7,7 @@ views.json:
   {"views":  [{"name": "pit", "eye": [x, El, z], "at": [x, El, z], "settle": 10, "cvars": ["showflag.fog 0"], "time": "21:30"}, ...],
                                                                                             the model's feet (x east, z south, El as the
                                                                                             overlay shows it): the eye, and a point it looks
-                                                                                            at; console commands given as it is placed; "time": the
+                                                                                            at; console commands given as it is placed; "at": "sun" looks at it, "post": {} camera settings tried (v2.10.7); "time": the
                                                                                             clock put at that hour (it stays for the next views)
    "traces": [{"name": "grating", "x": [x0, x1], "z": [z0, z1], "step": 0.05, "from": El, "to": El}, ...],
                                                                                             straight down on a grid (ft), as the body's
@@ -86,14 +86,27 @@ if SPEC.get('meshes'):
 SCREENS = unreal.Paths.convert_relative_path_to_full(unreal.Paths.screen_shot_dir())
 views = SPEC.get('views', []); asked = []
 st = {'i': 0, 't': 0.0, 'ev': [], 'placed': False, 'shot': False}
+def post(d):
+    """v2.10.7: the camera's settings tried on a view without building the game: {'bloom_intensity': 0.1, ...}, by Unreal's Python names (FPostProcessSettings); {} takes them off again"""
+    if 'vol' not in st:      # (the site's own volume: priority 0, the plain view's is 1000)
+        st['vol'] = next(v for v in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.PostProcessVolume) if v.get_editor_property('priority') < 1); st['own'] = st['vol'].get_editor_property('settings').copy()
+    p = st['own'].copy()
+    for k, x in d.items(): p.set_editor_property('override_' + k, True); p.set_editor_property(k, x)
+    st['vol'].set_editor_property('settings', p)
 def tick(dt):
+    try: step(dt)
+    except Exception as e:   # (a view that fails ends the run: it hung until it was stopped, v2.10.7)
+        log('FAILED', views[min(st['i'], len(views) - 1)]['name'], repr(e)); unreal.unregister_slate_post_tick_callback(H); finish()
+def step(dt):
     if st['i'] >= len(views):
         if st['t'] < 3.0: st['t'] += dt; return   # (the last picture written)
         unreal.unregister_slate_post_tick_callback(H); finish(); return
     v = views[st['i']]
     if not st['placed']:
         for c in v.get('cvars', []): con(c)
+        if 'post' in v: post(v['post'])
         if 'time' in v: h, m, *s = [int(x) for x in v['time'].split(':')]; pc.set_time_of_day(h * 3600 + m * 60 + (s[0] if s else 0))   # v2.8.9: the clock
+        if v['at'] == 'sun': az, up = math.radians(pc.get_sun_angles().x - 29), math.radians(pc.get_sun_angles().y); v['at'] = [v['eye'][0] + 50 * math.sin(az) * math.cos(up), v['eye'][1] + 50 * math.sin(up), v['eye'][2] - 50 * math.cos(az) * math.cos(up)]   # (WTCClock: plan north 29 degrees)
         a, b = ue(v['eye']), ue(v['at']); pawn.set_eye_at(unreal.Vector(*a), rot_to(a, b)); st.update(placed=True, t=0.0, ev=[], shot=False)
         try: unreal.AutomationLibrary.finish_loading_before_screenshot()
         except Exception: pass

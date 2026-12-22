@@ -10,7 +10,7 @@ Built by `tools/plans/f2_concrete.py` → `data/tower_a/f2_concrete.json` → `s
 - **Floor, (−2 1/2): El 331'-9 1/2", 4 1/2" thick**, the same underside.  The finish (2 1/2") is architecture: not built.  Lightweight.
 - **Inside the doors of the east wall** (224 – 227, 233 – 236; 47.7 N-N): (−4 1/2) from the wall to 8'-0" in, 7 1/2" thick to 3'-0", then 4 1/2"; the beams there cased to 9'-6" in.  Two curved door openings in each.  Between them (227 – 233; P-P): (−4 1/2) to 2'-6".
 - **The studs of the balcony's edge beams stand out of the slab:** SA-10 has 7100 – 7106 and 7186 – 7219 at (−5), Book 5 gives them 3/4" x 3" studs, 47.10 W-W has 2 1/2" of concrete on their flange, so the heads stand 1/2" out of it, in the
-  height of the finish.  The same inside the doors, 1", where the slab goes down to (−4 1/2).  All three readings are plain; built as they are.
+  height of the finish (A-AB-252 section A draws it: 2 1/2" of fill and carpet over the slab, the flange 5" under El 332).  The same inside the doors, 1", where the slab goes down to (−4 1/2).  All three readings are plain; built as they are.
 
 ## The core's openings (E x S)
 
@@ -47,7 +47,7 @@ Built by `tools/plans/f2_concrete.py` → `data/tower_a/f2_concrete.json` → `s
 ## The balcony's edge (47.10 W-W)
 
 - Face of concrete: arcs of R 352'-8 3/4" (north and south, crown "185'-10 1/4""), R 21'-0 1/2" at the corners and R 80'-2 1/2" to the core's corners.  From 1'-0" behind the edge beam out the underside is at (−9 1/2); the last 8" of the top at (−3 1/2), under the railing.
-- The escalators' opening: 8'-8" wide to the north, 11'-7" wide between 7139 and 7140.
+- The escalators' opening: its north edge is stepped at the escalators' centre line and 7126 passes under it askew, so a strip of its flange is bare there; no studs on it (v2.10.7).  8'-8" wide to the north, 11'-7" wide between 7139 and 7140.
 
 ## Put right with it
 

@@ -39,5 +39,6 @@ A-A-19, A-A-20 and A-A-20a searched for platforms, railings, ladders and grating
   5 1/2" (F-F, with an upstand 11" x 1'-0"), 2 1/2" (E-E), the spandrel (D-D, a 5" upstand); its level end "(-6 1/2)" beside 124 / 336 (detail plan C).  It hangs on angles and channels on the columns, drawn dashed without sizes: L4 x 3 x 1/2 x 0'-6"
   with a stud, 4" channels (scaled).  The columns' casings end under it; on the outer face at the seat of the stair itself, scaled 2'-6" and 1'-4" under the landing's soffit (v2.9.3 had them all level, 11" under the landing).
   **The stairs themselves are not built:** "for plans, dimensions and details see Plaza contract drawings" (A-A-21).
-- **Not drawn on the sheets at hand:** the balcony's railing, the escalators and the revolving doors: A-A-21 sends to A-AB-750 - 770, which are not in the folder (A-AB-201 - 324 are).  Nothing is invented for them.  A-A-22's core plan was searched for
+- **Not built yet:** the balcony's railing (A-AB-252: plan, section, post; more on A-AB-235), the escalators (A-AB-264) and the revolving doors (sheet not looked up yet; A-AB-270 likely): all in the folder.  A-A-21's note reads A-AB-250 - 270 (its digits are smeared; v2.10 misread them as 750 - 770, numbers that do not exist).  The doors and finishes wait for the architecture; the railing is the user's to decide (v2.10.7).
+   A-A-22's core plan was searched for
   ladders, gratings and further guard rails: none at this floor.

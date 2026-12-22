@@ -9,6 +9,7 @@ HW, FACE = 1 + 4 * IN, 104.7088                            # a column's half wid
 EL0 = 310 - 1.5 * IN                                       # the stone stringer's line (dash-dot): 309'-10 1/2" at the foot, 5'-6" a flight in 12'-0"
 CN = round(REF + 33.5 * IN, 4); WO = 103.6667
 END = -20 + (22 + 24) * IN                                 # Detail Plan C: the ledge's level end, "(-6 1/2)", 1'-10" + 2'-0" past 124's line
+F1E = 105.2083                                             # Floor 1's slab over the spandrel: its edge (8-AB4-14.3 F-F)
 def lines(off_f, off_l):
     """the bent line `off_f` square under the flights' dash-dot line and `off_l` plumb under the landings': segments (x0, x1, e0, slope) and the bends"""
     S, B = [], []; x = -1e9
@@ -37,7 +38,7 @@ def rakes():
         s = T[k]
         out.append(dict(x=round((a0 + a1) / 2, 5), el=round(lev(T, k, (a0 + a1) / 2), 5), slope=round(s[4], 6), half=round((a1 - a0) / 2 / math.cos(math.atan(s[4])) + 1.0, 5), t=round(t, 5), z0=round(z0, 4), z1=round(z1, 4),
                         cuts=[[round(v, 5) for v in (*p, *n)] for p, n in C], cham=cham, tag=tag, src=f'{src}: {what}, {"the flight" if s[0] == "flight" else "the landing"} {"up to" if s[0] == "flight" else "at"} the stringer\'s El {EL0 + 5.5 * (s[1] + 1):.3f}'))
-    X0 = COLX[0] + 20 * IN
+    X0 = COLX[0] + HW                                      # to the side of 103 / 357 (G-G; v2.10.4 stopped it 4" short, where its soffit turns down)
     for sd, nm, ab in ((-1, 'north', '103 - 124'), (1, 'south', '357 - 336')):
         n0 = len(out)
         for k in range(8):
@@ -51,6 +52,11 @@ def rakes():
                 cut(k, xa, xb, zi, FACE, f'6" slab between the columns ({s})', f)
                 if u: cut(k, xa, xb, *u, f'the upstand, 1\'-0" ({s})', f, 'ledgecurb', up, top, Bu, Bt, 12 * IN)
             cut(k, COLX[7] + HW, END, REF + 8 * IN, FACE, 'its level end at the floor, "(-6 1/2)"', '8-AB3-47.2 detail plan C')
+        # its foot (G-G): from the column's side to 4" past it the soffit turns plumb down into Floor 1's slab, whose underside is (-11 1/2"): on the slab over the spandrel, El 309'-6", and down past the slab's edge
+        xf = X0 + 4 * IN; e_, b_ = min(soffit(X0 + .01, xf - .01))
+        for za, zb, el_ in ((REF - 5.5 * IN, F1E, 309.5), (F1E, CN - 3 * IN, 309 + .5 * IN)):
+            out.append(dict(x=round((X0 + xf) / 2, 5), el=round(e_ + b_ * (X0 + xf) / 2, 5), slope=round(b_, 6), half=1.5, t=2.0, z0=round(za, 4), z1=round(zb, 4), cham=0, tag='ledge',
+                            cuts=[[round(X0, 5), 0.0, -1.0, 0.0], [round(xf, 5), 0.0, 1.0, 0.0], [0.0, round(el_, 5), 0.0, -1.0]], src=f'8-AB3-47.3 G-G ({ab}): the ledge\'s foot, 4" wide, its soffit turned down into Floor 1\'s slab'))
         for r in out[n0:]:
             a, b = sorted((sd * r['z0'], sd * r['z1'])); r['z0'], r['z1'] = a, b; r['cham'] *= sd
     return out

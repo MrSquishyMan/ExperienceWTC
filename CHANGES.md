@@ -31,8 +31,10 @@ The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El
 
 ### Handed on (HANDOFF §7)
 
-- Floor 2 waits for the user's review.
-- Not built, no sheet at hand: the balcony's railing, the escalators, the revolving doors (A-A-21 sends to A-AB-750 – 770).  Not built, another contract's: the plaza's stairs on the ledges; J-4's last flight, which leaves the tower.
+- v2.10.7, the user's first review: the casing of the 16B31s at El 328'-6" runs on past columns 505 and 1004; the foot of the ledges under the plaza's stairs reaches the column and goes down into the floor; ten studs taken out of the escalators' opening.
+- v2.10.7: the glare of the wall openings seen from the basements: a tenth of the glow, no lens flares, bright and dark areas adapting each for itself.
+- Floor 2's review by the user goes on.
+- Not built yet, with the architecture: the balcony's railing (A-AB-252), the escalators (A-AB-264), the revolving doors.  (Up to v2.10.6 this said their sheets were missing: a misreading, they are in the folder.)  Not built, another contract's: the plaza's stairs on the ledges; J-4's last flight, which leaves the tower.
 - Stairs No. 1 and 2 start at this floor going up: with Floor 3.
 - Older levels: small near-coplanar faces at casings' ends (Floor 1 13, B2 44, B3 4, B4 44, B5 70).
 

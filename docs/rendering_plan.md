@@ -172,3 +172,11 @@ list of lighting faults, the lowest machine.
 - **Turning the time:** Lumen keeps lit surfaces for seconds; after a jump from day to night the day's light, a hundred thousand times the night's, stayed in patches for over 10 s.  While the time is
   turned and 3 s after, all of it is renewed every frame (`r.LumenScene.Lighting.ForceLightingUpdate`) and the exposure is put in place at once; on the pause menu the renderer is told the view may
   change (paused, it keeps nothing it gathers).  3 s after a jump from noon to 11 PM the light is within 0.1% of its value at 12 s.
+
+## v2.10.7: the glare in the basements (measured)
+
+- Pictures at 1600 x 900 from deep inside, before and after: share of pure white and the picture's mean (0 - 255).  B3 at 8:30: 5.5 % and 196 -> 1.1 % and 131;
+  B4 at 8:30: 3.1 % and 174 -> 1.7 % and 135; B2 at 13:00: 4.6 % and 165 -> 0.6 % and 141; B5 at 17:00: 0.4 % and 149 -> 0.3 % and 132.
+- Two causes.  *Bloom*: Unreal spreads the light of the picture by its intensity, 0.675; an opening a thousand times brighter than the room then covers it.  The light scattered in the eye is a few hundredths: `wtc.Glow` 0.07.
+  *One exposure for the whole picture*: the eye adapts locally; Unreal's local exposure keeps half the contrast of the large bright areas (`wtc.LocalBright` 0.5) and three quarters of the dark ones' (`wtc.LocalDark` 0.75), fading to none by night.
+- Lens flares are held at 0: an eye has none.  The meter, its limits and the night are as they were (`wtc.ExposureMinEV100`, `wtc.DuskEV`).  From the air and on the open floor the exposure is the same to 0.01 EV.  The values are chosen by eye: ASSUMED.  Cost: GPU time a frame the same within 0.1 ms at the six stops (docs/bench/v2.10.7_glare.txt).

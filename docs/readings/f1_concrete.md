@@ -55,7 +55,7 @@ appr. shop dwgs." is not built (no place given).
 
 - Top (+14'-2") = El 324'-2" (2" over the steel) unless shown: casings of the beams (8-AB3-2.1 D-D), 5" each side of the 12WF31s, 4" of the 12B16.5s, 3" under.  4943, 4944 and 4966 at (+12'-2").
 - **(+14'-6")**: 8" strips on 4936 / 4218 ("107'-3"", "99'-11""), 4113 / 4954, the 8B13s at "138'-1 1/2"", "73'-0 1/2"", 4217; 8 1/2" on 4938 / 4227 ("170'-1 1/2"", "36'-..""); a 6" slab from "132'-6"" to 4961, its opening "102'-1"", "129'-2"" - "127'-7 1/2"".
-- On the (+18'-6") lines a casing 6 1/2" wide on the shaft's side ("141'-3 1/2"", "65'-10 1/2"").
+- On the (+18'-6") lines a casing 6 1/2" wide on the shaft's side ("141'-3 1/2"", "65'-10 1/2""), across the faces of 504, 505, 1004 and 1005 to their far sides (505 and 1004 since v2.10.7); it ends at the outer sides of 501, 508, 1001 and 1008, the beams run on bare.
 - No concrete on the edge channels, the 6 x 4 tubes, 4940, 4952, the box beams across the shafts.
 
 ## Settled while building (v2.9.3)

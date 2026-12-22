@@ -8,8 +8,8 @@
   Stair 3 goes on from El 310 to 332 (`stairs.py`: 12 + 12 + 11 risers, platforms at El 317.54 and 325.09); J-4 goes on from El 294 by ten risers to a passage at El 300'-9" with its guard rail (`pan_stair.ts`: a platform can have
   one stringer at its side, a 4" slab and a rail along it).  The concrete ledges that carry the plaza's stairs along the north and south walls (`f2_ledge.py`, new; Book 8, 47.2 - 47.4), their angles and studs on the columns, and the
   casings of 106 - 121 / 354 - 339, which now end under them.  Stair 3's opening in Floor 2: its west edge E 99'-11".  Readings, and what is ASSUMED: `docs/readings/stairs.md`.
-  **Not built, and why:** J-4's last flight (out of the tower, on to the concourse outside); the plaza's stairs on the ledges ("Plaza contract drawings"); the balcony's railing, the escalators and the revolving doors (A-A-21 sends to
-  A-AB-750 - 770, not in the folder).  Stairs No. 1 and 2 start at this floor and go up: with Floor 3.  A-A-22 draws no ladder, grating or other rail at this floor.
+  **Not built, and why:** J-4's last flight (out of the tower, on to the concourse outside); the plaza's stairs on the ledges ("Plaza contract drawings"); the balcony's railing, the escalators and the revolving doors (their
+  sheets, A-AB-252, 264 and others of 250 - 270, are in the folder: misread here as 750 - 770, put right in v2.10.7).  Stairs No. 1 and 2 start at this floor and go up: with Floor 3.  A-A-22 draws no ladder, grating or other rail at this floor.
   Checks: `qa/run.py` 16 of 16 (its walk check climbs every flight, the new ones too); Unreal menu, walk and clock pass; twelve pictures looked at.
 - **v2.10.3 (2026-12-22): Floor 2's concrete: the slab, its openings and lip, the casings, the core's walls.**
   `tools/plans/f2_concrete.py` (new; B1's and Floor 1's method, every opening from its own strings: SCA-14, SCA-15, Book 8's 8-AB3-2 / 3 / 17 / 18 / 47 / 53 / 54) writes `data/tower_a/f2_concrete.json`: the core's 7" slab at El 332, the floor outside it
