@@ -113,8 +113,9 @@ def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, 
                  src=f'{sheet} {"beam " + str(no) if no else "(no number)"} ({shown}): {d["src"]}', sched=sched, ends=d['ends'], pl=None)
         if k == 'box':
             p1, p2 = r['pl1'], r['pl2']; o['kind'] = 'box'; tube = bt == 600
-            o['box'] = dict(recess_top=0 if tube else 0.5 * IN, recess_bot=0 if tube else 1.25 * IN, pl1=[v * IN for v in p1], pl2=[v * IN for v in p2],
+            o['box'] = dict(recess_top=0 if tube or bt == 220 else 0.5 * IN, recess_bot=0 if tube or bt == 220 else 1.25 * IN, pl1=[v * IN for v in p1], pl2=[v * IN for v in p2],
                             src='5-AB2 type 600: 6 x 4 x 1/4 structural tubing, A501 (its rounded corners built square)' if tube else
+                                f'5-AB2-2 type 220: PL2 {p2[0]} x {p2[1]} sides, PL1 {p1[0]} x {p1[1]} between them, flush with their edges (v2.10.1)' if bt == 220 else
                                 f'5-AB2-2 type {bt}: PL2 {p2[0]} x {p2[1]} sides, PL1 {p1[0]} x {p1[1]} between them, 1/2" down from the top, 1 1/4" up from the bottom')
             if bt in (201, 202, 203, 204, 206, 207):
                 z_, t_ = (S(134, 5.5), '"134\'-5 1/2""') if bt in (204, 206) else (S(72, 8.5), '"72\'-8 1/2""')

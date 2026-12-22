@@ -16,6 +16,8 @@ import b2 from '../../data/tower_a/b2_framing.json';
 import b1 from '../../data/tower_a/b1_framing.json';
 import f1 from '../../data/tower_a/f1_framing.json';
 import f1i from '../../data/tower_a/f1i_framing.json';
+import f2 from '../../data/tower_a/f2_framing.json';
+import { buildSkew, type Skew } from './skew';
 
 const MAT = 'steel_primer';
 interface End { to: string; id?: string | number; tf?: number; bf?: number; cope_top?: number; cope_bot?: number; web?: number; cut?: { len: number; side: number; ax: number; keep: number } }
@@ -40,6 +42,8 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
   /** v2.9.2: Book 5's studs beam by beam: the flange's El, the shank's diameter and the height (inches), the points (x, z) */
   stud_rows?: { top: number; d: number; h: number; pts: [number, number][]; src: string }[];
   bolts?: Bolt[];
+  /** v2.10.1: what runs at an angle or is built of plates (skew.ts) */
+  skew?: Skew;
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[];
   angles?: { x: number; side: number; flat: [number, number]; down: [number, number]; top: number; leg: [number, number]; t: number; src: string }[] }
 /** a bolt: its axis (0 x, 1 El, 2 z), the two other coordinates (x, El, z order), the head's / nut's bearing faces along it, d inches */
@@ -92,13 +96,13 @@ type SolidT = World['solids'][number];
 const probe = (c: V3, h: V3, basis: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => ({ c, h, basis, cuts: [] } as unknown as SolidT);
 const hitsAny = (p: SolidT, near: SolidT[]) => near.some(s => solidDepth(p, s) > 1e-4);
 
-export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' = 'B5'): { notes: string[] } {
+export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
   const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
-  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i }[which] as unknown as Level;
+  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2 }[which] as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
   const pull: Record<string, V3> = {};
@@ -382,6 +386,8 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' |
       notes.push(`${L.level}: 19-A-926 tees at ${tees.map(p => p.col).join(', ')}, the 18C along the wall over them, its top El ${cTop.toFixed(3)}`);
     }
   }
+  // ---------------------------------------------------------------- the members at an angle, the girders of plates and the core's trusses (v2.10.1, Floor 2)
+  if (L.skew) notes.push(`${L.level}: ${buildSkew(w, L.skew, lv, MAT, L.shapes)}`);
   notes.push(`${L.level} framing: ${L.members.length} beams, ${L.posts.length} posts (SA-3; Book 5); ${stopped} beam ends stopped on a brace / strut plate, ${stood} angles on a brace's face plate`);
   return { notes };
 }
