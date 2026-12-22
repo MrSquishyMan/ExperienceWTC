@@ -6,6 +6,45 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.10 — 2026-12-21 – 12-22 (rounds v2.10.0 – v2.10.6) — the Plaza Level, Floor 2's structure
+
+The eleventh conversation, on the user's computer.  Floor 2 (the Plaza Level, El 332'-0") was built in full from SA-10 rev 5, SA-11 rev 5, SCA-14 rev 2, SCA-15 rev 3, SCA-16 rev 2, A-A-21, A-A-22, Books 5, 6 and 8, in the user's rounds.
+
+### Added
+
+- **Raw steel (v2.10.1):** the core's beams, the welded girders, the diagonals and struts to the wall, the balcony's steel, the beams' web openings.
+- **The trusses on the core's north and south faces (v2.10.1):** they start at Floor 2 and go up to Floor 3 (Book 6, 6-AB5); built whole between the two.
+- **Connections (v2.10.2):** the 351 beam ends of Book 5's schedule and the 363 joints of Book 6: 16,133 bolts, 7,344 studs.
+- **Concrete (v2.10.3):** the core's 7" slab, the floor round it at (-2 1/2), the lowered floors at the east doors with their curved slots, the balcony's edge, the lip over the exterior spandrel, the corners' curbs, the beams' casings, the shafts' and conduits' walls up to Floor 3.
+- **Stairs (v2.10.4):** Stair No. 3 from Floor 1 up to Floor 2, stair J-4 from B1 to its passage at El 300'-9"; the concrete ledges along the north and south walls that carry the plaza's stairs, with their seats on the columns.
+
+### Changed or corrected
+
+- **The flicker between the concourse's beams and its slab (v2.10.0; the user's picture)** is gone: 448 pairs of faces that lay in one plane, none now.
+- **Every column splice of Tower A from B6 to the Floor 9 spandrel (v2.10.2a)** has its own welds, plates and bolts, each checked against the column schedules and Books 1 – 4: `docs/readings/upper_to_floor9.md`.
+- **The wall columns' casings on Floor 1 (v2.10.4)** beside the stairs end under the ledges, not all at one height.
+- **Every joint and casing of Floor 2 looked at (v2.10.5):** `docs/readings/f2_audit.md`.  Put right: a web plate on the wrong beam at two joints, two kinds of bolt rows too near an edge, a casing 2 1/2" short of column 703, a groove under the doors' floor.
+
+### Decisions with the user
+
+- From round to round without asking; the floor after this one waits for the user's word.
+
+### Handed on (HANDOFF §7)
+
+- Floor 2 waits for the user's review.
+- Not built, no sheet at hand: the balcony's railing, the escalators, the revolving doors (A-A-21 sends to A-AB-750 – 770).  Not built, another contract's: the plaza's stairs on the ledges; J-4's last flight, which leaves the tower.
+- Stairs No. 1 and 2 start at this floor going up: with Floor 3.
+- Older levels: small near-coplanar faces at casings' ends (Floor 1 13, B2 44, B3 4, B4 44, B5 70).
+
+### Open assumptions
+
+- The studs of the balcony's edge beams stand 1/2" out of the slab, inside the finish's height (three sheets say so together).
+- The ledges' seat angles and channels (sizes scaled).  The rest: `docs/readings/f2_framing.md`, `f2_details.md`, `core_trusses.md`, `f2_concrete.md`, `stairs.md`.
+
+Rounds: v2.10.0 the drawings read, the concourse's flicker · v2.10.1 raw steel, the core's trusses · v2.10.2 connections · v2.10.2a the column splices from B6 to Floor 9 · v2.10.3 concrete · v2.10.4 stairs and ledges · v2.10.5 every joint and casing · v2.10.6 the full QA, the game packaged again
+
+---
+
 ## v2.9 — 2026-12-21 (rounds v2.9.1 – v2.9.6) — the concourse, Floor 1's structure
 
 The tenth conversation, on the user's computer.  Floor 1 (the concourse, El 310'-0"; the structural slab's top El 309'-6", the finish floor comes on it) and the intermediate level over the core (El 324) were built in full from SA-8 rev 4, SA-9 rev 6,

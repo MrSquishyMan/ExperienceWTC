@@ -71,6 +71,7 @@ floor still waits for the user's approval (§1).
 4. **Platforms, railings and gratings** (an iron stair of the floor's structure with them).
 5. **Comprehensive check of ALL steel joints**, each one individually, and then of the concrete encasements, each one individually for the smoothness and alignment of its edges where that applies.
 6. **The final full QA run**, and the other last needs.
+(The user's v2.10 put a round x.0 before them, the drawings read and the information gathered, and one between, 2.10.2a, every column splice up to Floor 9; the fourth round there: "building stairs, platforms / gratings, railings & ladders where applicable".)
 
 **Sources:** the originals govern over anything redrawn today (the user, v2.0.2: "technically you should follow the originals before something made today"); the user's Revit sheets are trusted but cross-checked, and differences are listed for the user.
 

@@ -4,15 +4,15 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 142 are the
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 145 are the
   latest.  110 – 120 from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round
   what passes, edges as close as the sheets allow, every view of a sheet read before it is reported.  121 – 126 from B5 and B3: what is
   welded to a face stands on it, no concrete round the columns and no walls, a Book 6 detail is the connection's picture, an offset
   judged by its strings and neighbours, no steel face in a concrete face, every part of every member there.  127 – 129: casings run whole, the same
   shaft on every level, (+4) over the floor.  130 – 137: every scheduled bolt, every view of a detail,
   beams in open elevator shafts bare, the arch. plan decides a wall, a walkable way is walked, a smudged string judged by its neighbours,
-  a finished level checked whole.  138 – 142: one finish floor, casings to the floor and joined clean, curbs where the note points,
-  ladders taken with E, a wall's joints by its own schedule).
+  a finished level checked whole.  138 – 145: one finish floor, casings to the floor and joined clean, curbs where the note points,
+  ladders taken with E, a wall's joints by its own schedule, a slab cast round a bare flange, mirrored joints compared).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
 - **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
 
@@ -513,3 +513,6 @@ Tags:
      metal floor's material goes in the `METAL` list (silent since v2.7.15).
 142. **Walls drawn "alike" are read one by one** (v2.6.9: wall 200's braces and the X's of walls 200 - 400 had been copied from wall 100 since v2.0): each wall, tower and level by its own schedule and elevation; "ASSUMED as" is a
      debt to pay when the sheet is in hand.
+144. **A slab is cast round a bare beam's top flange** (v2.10.0, the user: "the z-fighting between the tops of the concourse framing members and the concourse floor slab"): where the flange's underside comes within 1/10" of the slab's
+     soffit, the soffit is cut round the flange (`slabPiece`, `concrete.ts`).  After a floor's concrete: `zfight_scan.ts` with GAP=0.06, which also finds faces a hair apart; the QA's own check only finds those in one plane.
+145. **Joints of one kind are compared with each other across the floor** (v2.10.5: 847A's web plate stood on the wrong beam at two of its four places): the mirrored ones must be mirror images, unless the sheet says otherwise.
