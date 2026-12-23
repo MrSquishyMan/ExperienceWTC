@@ -28,7 +28,7 @@ SHEET = {'885A': '83', '881A': '79', '811A': '8', '811B': '8', '811C': '8', '813
 FREE = {'813D': 9., '813G': 8., '812H': 9., '812G': 9.}               # (ft of level bracket past the column's centre at its free end: 1'-0" but for these)
 # the brackets whose 14WF runs up to the girder itself (6-AB5-10.2, 10.4, 10.6): the wide flange beside it (d, bf, tf, tw), its end past the column's centre, the splice from the work point
 STUB = {'812B': ('10WF45', (10.12, 8.022, .618, .35), 20., 41.), '812C': ('12WF50', (12.19, 8.077, .641, .371), None, 43.), '812D': ('14WF53', (13.94, 8.062, .658, .37), None, 43.), '812E': ('14WF53', (13.94, 8.062, .658, .37), None, 43.)}
-FLOORS = [2, 3]; ENDS_A, BRACKETS = [], []                                            # what f2_core.truss() builds the joints from (v2.10.2)
+REF7 = 390.; FLOORS = [2, 3]; ENDS_A, BRACKETS = [], []                                            # what f2_core.truss() builds the joints from (v2.10.2)
 def stub(v, z, col, fl, e, src0, X0):
     """812B - E: the brace's own 14WF runs on from its splice to the underside of the 16WF; beside it, under the girder over the column, a wide flange whose lower flange meets the stub's"""
     sg, c, k, det, el, hb, W = e; d, bf, tf, tw = (W[q] * IN for q in ('d', 'bf', 'tf', 'tw')); nm, (d1, b1, t1, w1), e1, sp = STUB[det]; d1, b1, t1, w1 = (q * IN for q in (d1, b1, t1, w1))
@@ -39,8 +39,14 @@ def stub(v, z, col, fl, e, src0, X0):
     Yg = el - hb; Yb = Yg - d1; far = X0 - sg * ((e1 or (17 if det == '812C' else 10.5)) * IN)       # (812C, D, E: the end by the next beam's flange, to scale)
     sl = lambda y: X0 + sg * (c * ((el - y - c * d / 2) / k) - k * d / 2)       # the stub's lower flange's lower face at the height y
     w = f'{src0.split(": the bracket")[0]}: the {nm} under the girder over the column'
-    v(z, [(far, Yg), (sl(Yg), Yg), (sl(Yg - t1), Yg - t1), (far, Yg - t1)], b1, 'under:flange', w); v(z, [(far, Yb), (sl(Yb), Yb), (sl(Yb + t1), Yb + t1), (far, Yb + t1)], b1, 'under:flange', w)
-    v(z, [(far, Yg - t1), (sl(Yg - t1), Yg - t1), (sl(Yb + t1), Yb + t1), (far, Yb + t1)], w1, 'under:web', w)
+    # v2.12.1, under Floor 7: it stops 1/2" off the bottom flange of the edge girder beside the column (812C, 812D sec. a-a); 812D's and E's lower part runs on under that flange
+    tip, gb = {'812C': (8.51, 29.91), '812D': (5., 30.), '812E': (4.1065, 24.16)}.get(det, (None, None)); far2, Ys = far, None
+    if tip:
+        far2 = X0 - sg * (tip - .5) * IN; Ys = REF7 - (gb + .5) * IN
+        if det == '812C': far = far2; Ys = None
+    v(z, [(far2, Yg), (sl(Yg), Yg), (sl(Yg - t1), Yg - t1), (far2, Yg - t1)], b1, 'under:flange', w); v(z, [(far, Yb), (sl(Yb), Yb), (sl(Yb + t1), Yb + t1), (far, Yb + t1)], b1, 'under:flange', w)
+    if Ys: v(z, [(far2, Yg - t1), (sl(Yg - t1), Yg - t1), (sl(Ys), Ys), (far2, Ys)], w1, 'under:web', w); v(z, [(far, Ys), (sl(Ys), Ys), (sl(Yb + t1), Yb + t1), (far, Yb + t1)], w1, 'under:web', w)
+    else: v(z, [(far, Yg - t1), (sl(Yg - t1), Yg - t1), (sl(Yb + t1), Yb + t1), (far, Yb + t1)], w1, 'under:web', w)
     s0 = (el - Yb - c * d / 2) / k                                      # the stiffener square to the brace where the two lower flanges meet: 8", tapered
     for sd in (-1, 1): v(z, [Q(s0 - .25 * IN, -d / 2 + tf), Q(s0 + .25 * IN, -d / 2 + tf), Q(s0 + .25 * IN, -d / 2 + tf + 8 * IN), Q(s0 - .25 * IN, -d / 2 + tf + 8 * IN)], (bf - tw) / 2, 'stub:stiffener', src + '; PL 1/2" x 8" across it where the lower flanges meet', sd * (bf + tw) / 4)
     BRACKETS.append(dict(z=z, col=col, fl=fl, W=W, up=-1, stub=det, sg=sg, c=c, k=k, el=el, Yg=Yg, Yb=Yb, far=far, meet=sl(Yb), sp=sp, es=[dict(det=det, sg=sg, c=c, k=k)], Q=lambda s, r: Q(s * IN, r * IN), under=(nm, b1, t1, w1)))

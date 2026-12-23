@@ -30,7 +30,8 @@ def piece(c, el): return next(p for p in c['pieces'] if p['el0'] - 1e-6 <= el <=
 def is_box(cid, el): return cid in CORE_P and 'B' in piece(CORE_P[cid], el)
 def rolled(cid, el):
     """a rolled column's shape and the axis its depth lies along, or None"""
-    if cid in CORE_P and 'B' not in piece(CORE_P[cid], el): return WF[piece(CORE_P[cid], el)['shape']], 0
+    if cid in CORE_P and 'B' not in piece(CORE_P[cid], el):              # (on a box its web runs along the box's long side, 3-AB2-13, v2.12.1; 704, rolled all the way up, has its depth along x)
+        p = piece(CORE_P[cid], el); return {**WF[p['shape']], 'cov': (p.get('cover') or {}).get('t', 0)}, 1 if any('B' in q for q in CORE_P[cid]['pieces']) else 0
     if cid in INT_P: return WF[piece(INT_P[cid], el)['shape']], 1 if INT_P[cid]['flangesAlong'] == 'x' else 0
     return None
 def col_face(cid, ax, sgn, lat, half, el):
@@ -45,7 +46,7 @@ def col_face(cid, ax, sgn, lat, half, el):
     r = rolled(cid, el)
     if r:
         w, dax = r; d, bf, tf, tw = w['d'] * IN, w['bf'] * IN, w['tf'] * IN, w['tw'] * IN
-        if ax == dax: return ctr[ax] - sgn * d / 2
+        if ax == dax: return ctr[ax] - sgn * (d / 2 + w.get('cov', 0) * IN)
         if abs(lat - ctr[1 - ax]) + half <= d / 2 - tf + 1e-6: return ctr[ax] - sgn * tw / 2
         return ctr[ax] - sgn * bf / 2
     r = box(c); return r[ax] if sgn > 0 else r[2 + ax]

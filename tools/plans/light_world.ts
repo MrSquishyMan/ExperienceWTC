@@ -7,11 +7,11 @@ import { buildFraming } from '../../src/building/framing';
 import { buildConcrete } from '../../src/building/concrete';
 import { buildPanStairs } from '../../src/building/pan_stair';
 export function lightWorld(levels: string, concrete = false): World {
-  const w = new World('Steel'), ls = levels.split(',') as ('F2' | 'F3' | 'F4' | 'F5' | 'F6')[];
+  const w = new World('Steel'), ls = levels.split(',') as ('F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8')[];
   w.skip = (tag: string) => !/^(col|str|arch)/.test(tag);
   buildCoreColumns(w); buildUpperWall(w, 'A');
   for (const l of ls) buildFraming(w, l);
-  if (concrete) for (const l of ls) buildConcrete(w, l);
+  if (concrete) for (const l of ls) if (l !== 'F7' && l !== 'F8') buildConcrete(w, l);   // (Floors 7 and 8: with v2.12.3)
   if (concrete && process.env.STAIRS) buildPanStairs(w);
   return w;
 }

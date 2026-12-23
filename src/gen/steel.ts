@@ -73,7 +73,10 @@ export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; b
   o: { mat: string; src: string; tag: string; ea?: BeamEnd; eb?: BeamEnd; texel?: number; hidden?: boolean; k?: number;
     /** round holes through the web: centre `t` along from a, `y` local (down from the top, negative), radius `r` (ft); `s`: a slot with round
      *  ends, the half length of its straight part (type 470, v2.8.1) */
-    holes?: { t: number; y: number; r: number; s?: number }[] }) {
+    holes?: { t: number; y: number; r: number; s?: number }[];
+    /** v2.12.1: stretches t0 - t1 (along from a) away from the ends: `fcuts` a flange ('tf' / 'bf', both when not said) cut on one side to `keep` from the web's
+     *  centre (types 434, 458; 20-AB-7), `wcuts` the bottom flange and the web under local `y` cut out (SA-15's sections D-D - H-H) */
+    fcuts?: { t0: number; t1: number; side: number; keep: number; part?: 'tf' | 'bf' }[]; wcuts?: { t0: number; t1: number; y: number }[] }) {
   const s = typeof size === 'string' ? shapeFt(size) : size;
   const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const B = frameAlong([b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
@@ -85,8 +88,11 @@ export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; b
     plate(w, at(c, B, dy, dz), B, [(t1 - t0) / 2, hy, hz], o.mat, o.src, o.tag + ':' + part, o.texel, o.hidden);
   };
   // a flange, narrowed on one side where an end's `cut` asks it
+  const wcuts = o.wcuts ?? [];
   const flange = (t0: number, t1: number, dy: number, part: string) => {
     const zones: [number, number, { side: number; keep: number }][] = [];
+    if (part === 'bf') for (const c of wcuts) zones.push([c.t0, c.t1, { side: 1, keep: -s.bf / 2 }]);
+    for (const c of o.fcuts ?? []) if (!c.part || c.part === part) zones.push([c.t0, c.t1, c]);
     if (ea.cut) zones.push([0, ea.cut.len, ea.cut]);
     if (eb.cut) zones.push([L - eb.cut.len, L, eb.cut]);
     const br = [...new Set([t0, t1, ...zones.flatMap(z => [z[0], z[1]])].filter(v => v >= t0 && v <= t1))].sort((p, q) => p - q);
@@ -121,21 +127,22 @@ export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; b
   // the web, cut at every place a flange starts or stops: in each stretch it runs between the flanges present there, or to the cope
   // (v2.5.11: each cut rounded, then held inside [wA, L - wB]: a skewed beam's length rounded up past L had dropped its last cut, and
   //  with it the whole web, 2615 and 2655 at B3, the user: "the beams have no web")
-  const cuts = [...new Set([wA, tA, bA, L - tB, L - bB, L - wB].map(v => Math.min(L - wB, Math.max(wA, Math.round(v * 1e6) / 1e6))))].sort((p, q) => p - q);
-  let full: [number, number] | null = null;
+  const cuts = [...new Set([wA, tA, bA, L - tB, L - bB, L - wB, ...wcuts.flatMap(c => [c.t0, c.t1])].map(v => Math.min(L - wB, Math.max(wA, Math.round(v * 1e6) / 1e6))))].sort((p, q) => p - q);
+  const full: [number, number][] = [];                    // (the stretches of full depth: one, or two either side of a cut)
   for (let i = 0; i + 1 < cuts.length; i++) {
     const t0 = cuts[i], t1 = cuts[i + 1], m = (t0 + t1) / 2;
     const near = m < L / 2 ? ea : eb;
     const top = m > tA && m < L - tB, bot = m > bA && m < L - bB;
-    const yt = top ? -s.tf : -Math.max(s.tf, near.copeTop ?? s.tf), yb = bot ? -s.d + s.tf : -s.d + Math.max(s.tf, near.copeBot ?? s.tf);
+    const wc = wcuts.find(c => m > c.t0 && m < c.t1);
+    const yt = top ? -s.tf : -Math.max(s.tf, near.copeTop ?? s.tf), yb = wc ? wc.y : bot ? -s.d + s.tf : -s.d + Math.max(s.tf, near.copeBot ?? s.tf);
     if (yt - yb > 1e-3) webPiece(t0, t1, yt, yb);
-    if (top && bot && !o.hidden) full = full ? [Math.min(full[0], t0), Math.max(full[1], t1)] : [t0, t1];
+    if (top && bot && !wc && !o.hidden) { const f = full[full.length - 1]; if (f && Math.abs(f[1] - t0) < 1e-6) f[1] = t1; else full.push([t0, t1]); }
   }
   // the fillets (only where the web runs full depth between both flanges)
   const k = (typeof size === 'string' ? KFT[size] : size.k) ?? 0, r = k - s.tf;
-  if (!full || r <= 1e-4) return;
-  const N = 8, [f0, f1] = full;
-  for (const sz of [-1, 1]) for (const sy of [-1, 1]) {
+  if (!full.length || r <= 1e-4) return;
+  const N = 8;
+  for (const [f0, f1] of full) for (const sz of [-1, 1]) for (const sy of [-1, 1]) {
     const fy = sy > 0 ? -s.tf : -s.d + s.tf;            // the flange's inside face (local y)
     const cz = s.tw / 2 + r, cy = fy - sy * r;            // the fillet's centre (across, local y)
     const arcY = (zz: number) => cy + sy * Math.sqrt(Math.max(0, r * r - (zz - cz) ** 2));

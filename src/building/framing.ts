@@ -21,6 +21,8 @@ import f3 from '../../data/tower_a/f3_framing.json';
 import f4 from '../../data/tower_a/f4_framing.json';
 import f5 from '../../data/tower_a/f5_framing.json';
 import f6 from '../../data/tower_a/f6_framing.json';
+import f7 from '../../data/tower_a/f7_framing.json';
+import f8 from '../../data/tower_a/f8_framing.json';
 import { buildSkew, type Skew } from './skew';
 
 const MAT = 'steel_primer';
@@ -33,7 +35,9 @@ interface Member { no: number | null; shape: string; a: [number, number]; b: [nu
    *  web's back faces), a type 400 cover plate under the bottom flange, type 467 web holes */
   kind?: 'box' | 'chan'; back?: number;
   box?: { recess_top: number; recess_bot: number; pl1: [number, number]; pl2: [number, number]; src: string; inset?: number; bplate?: { at: number; w: number; t: number; len: number; src: string } };
-  cover?: { w: number; t: number; len: number; src: string }; stiff?: { at: number; t: number; clip?: number; src: string }; holes?: { t: number; y: number; r: number; s?: number }[]; holes_src?: string }
+  cover?: { w: number; t: number; len: number; src: string }; stiff?: { at: number; t: number; clip?: number; src: string }; holes?: { t: number; y: number; r: number; s?: number }[]; holes_src?: string;
+  /** v2.12.1: a flange cut on one side, the lower part cut out, away from the ends (steel.ts; `side` along the lateral axis) */
+  fcuts?: { t0: number; t1: number; side: number; keep: number; part?: 'tf' | 'bf' }[]; wcuts?: { t0: number; t1: number; y: number }[] }
 interface Post { x: number; z: number; pipe: number; base: string; cap: { t: number; w: number; src: string }; top: number; carries: number[]; src: string }
 interface Level { level: string; shapes: Record<string, { d: number; bf: number; tf: number; tw: number }>; members: Member[]; posts: Post[];
   channel?: { shape: string; top: number; d: number; bf: number; tf: number; tw: number; gap: number; src: string };
@@ -49,6 +53,8 @@ interface Level { level: string; shapes: Record<string, { d: number; bf: number;
   /** v2.10.1: what runs at an angle or is built of plates (skew.ts) */
   skew?: Skew;
   hangers?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; carries: number; g: string; src: string; plate: { t: number; along: number; across: number; run: string } }[];
+  /** v2.12.1: posts and hangers of pipe standing by themselves (Floor 8's): feet and heads are the connections' */
+  pipes?: { x: number; z: number; e0: number; e1: number; od: number; wall: number; tag: string; src: string }[];
   angles?: { x: number; side: number; flat: [number, number]; down: [number, number]; top: number; leg: [number, number]; t: number; src: string }[] }
 /** a bolt: its axis (0 x, 1 El, 2 z), the two other coordinates (x, El, z order), the head's / nut's bearing faces along it, d inches */
 interface Bolt { ax: number; p: [number, number]; c0: number; c1: number; d: number; flat: string; g: string; src: string; /** v2.8.5: turned about the vertical at this point of its axis (a skewed web) */ rot?: [number, number] }
@@ -100,13 +106,13 @@ type SolidT = World['solids'][number];
 const probe = (c: V3, h: V3, basis: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => ({ c, h, basis, cuts: [] } as unknown as SolidT);
 const hitsAny = (p: SolidT, near: SolidT[]) => near.some(s => solidDepth(p, s) > 1e-4);
 
-export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' = 'B5'): { notes: string[] } {
+export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
   const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
-  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6 }[which] as unknown as Level;
+  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6, F7: f7, F8: f8 }[which] as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
   const pull: Record<string, V3> = {};
@@ -180,7 +186,8 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' |
       // the rolled shapes from the Manual's table (with their fillets); the welded built-ups (type 300) from the level's table, no fillets
       const L0 = Math.hypot(b[0] - a[0], b[2] - a[2]);
       wideFlange(w, a, b, m.shape.startsWith('BU') || !(m.shape in SHAPES) ? sz : m.shape, { mat: MAT, src: SRC + (m.holes_src ? `; ${m.holes_src}` : ''), tag: T, ea: endOf(m.ends.a), eb: endOf(m.ends.b),
-        holes: m.holes?.map(h => ({ t: h.t, y: h.y, r: h.r, s: h.s })).filter(h => h.t > h.r && h.t < L0 - h.r) });
+        holes: m.holes?.map(h => ({ t: h.t, y: h.y, r: h.r, s: h.s })).filter(h => h.t > h.r && h.t < L0 - h.r),
+        fcuts: m.fcuts?.map(c => ({ ...c, side: Math.sign((ax ? Bz[0] : Bz[2]) * c.side) })), wcuts: m.wcuts });
     }
     if (m.stiff) {
       // web stiffeners both sides over a post (20-A-2): between the flanges, out to the flanges' edges
@@ -216,6 +223,7 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' |
     const h = p.cap.w / 2;
     box(w, p.x - h, p.top, p.z - h, p.x + h, p.top + p.cap.t, p.z + h, MAT, `${p.src}; ${p.cap.src}`, `str:${lv}:post:cap`);
   }
+  for (const p of L.pipes ?? []) pipe(w, p.x, p.z, yOf(p.e0), yOf(p.e1), p.od / 2 * IN, p.wall * IN, { mat: MAT, src: p.src, tag: `str:${lv}:${p.tag}`, n: 48 });
   // ---------------------------------------------------------------- loose angles across beams' tops (B3 SA-5 section Y-Y): the 3" leg flat on the
   // top flanges, the 5" leg down between the beams on the angle's `side`
   for (const g of L.angles ?? []) {

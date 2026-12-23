@@ -234,7 +234,9 @@ function splice304(w: World, B: ColBox, sw: boolean, p: CPiece, over: CPiece, s:
     // #2: under the plate on the box's ends (PL1, 1 1/2" in from the PL2s' ends)
     fillet(w, B, sw, 'x', -w1 / 2, w1 / 2, sg * (d - 1.5), sg, eP, -1, w2f, `${s4}: weld #2 ${fmtWeld(w2f)} fillet on the box's end`, wt);
   }
-  // the rolled piece: its depth along B (Tower A's x), its flanges with their cover plates; the fillets #4 along their two faces
+  // the rolled piece: its web along the box's long side D (Tower A's z), as the sheet's plan 304C - T and SA-16's columns draw it (v2.12.1; along B before), its flanges with their cover
+  // plates; the fillets #4 along their two faces
+  const B0 = B; B = (x0, z0, x1, z1, e0, e1) => B0(Math.min(z0, z1), Math.min(x0, x1), Math.max(z0, z1), Math.max(x0, x1), e0, e1); sw = !sw;
   const cv = over.cover, hd = s.d / 2, hf = s.bf / 2, kw = s.k - s.tf + s.tw / 2;
   for (const sg of [-1, 1]) {
     const hc = cv ? cv.w / 2 : hf;
@@ -294,7 +296,9 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
       for (const [e0, eTop, hide] of parts) {
         const src = `${set.src} (column ${c.id}${set.tower}, row "${UPROW[p.row] ?? set.rowName(p.row)}"), El ${e0} - ${eTop}` + (hide ? ' (below the shown ground, in its pit: hidden, the pit not built)' : '');
         if (p.shape) {
-          wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(eTop), p.shape, sw ? 'z' : 'x', src, tag, hide);
+          // on a box (3-AB2-13) its web runs along the box's long side; 704, rolled all the way up, has its depth along B
+          const dz = c.pieces.some(q => !q.shape) !== sw;
+          wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(eTop), p.shape, dz ? 'z' : 'x', src, tag, hide);
           // v2.10.2a: a rolled piece on a rolled one: the bolted splice (3-AB2-3)
           const below = c.pieces[c.pieces.indexOf(p) - 1], det = p.det ?? DET_704[`${c.id}:${p.el0}`];
           if (set.tower === 'A' && below?.shape && det && e0 === p.el0) {
@@ -303,8 +307,8 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
           if (p.cover) {   // types 214 / 215: a cover plate T1 x W1 on each flange, centred (3-AB2-5, as drawn; sizes 3-A1 / 3-B1)
             const s = WF[p.shape] ?? set.wf[p.shape], dd = s.d / 2, t = p.cover.t, hw = p.cover.w / 2;
             for (const sg of [-1, 1]) {
-              const a0 = sg > 0 ? dd : -dd - t, a1 = sg > 0 ? dd + t : -dd;   // along the depth (x for Tower A, z for B)
-              plate(w, sw ? [c.x - hw * IN, Y(e0), c.z + a0 * IN, c.x + hw * IN, Y(eTop), c.z + a1 * IN] : [c.x + a0 * IN, Y(e0), c.z - hw * IN, c.x + a1 * IN, Y(eTop), c.z + hw * IN],
+              const a0 = sg > 0 ? dd : -dd - t, a1 = sg > 0 ? dd + t : -dd;   // along the depth
+              plate(w, dz ? [c.x - hw * IN, Y(e0), c.z + a0 * IN, c.x + hw * IN, Y(eTop), c.z + a1 * IN] : [c.x + a0 * IN, Y(e0), c.z - hw * IN, c.x + a1 * IN, Y(eTop), c.z + hw * IN],
                 `${src}: type ${p.type}, ${p.shape} + PL ${p.cover.t}" x ${p.cover.w}" on the flange`, `${tag}:cover`);
             }
           }

@@ -289,7 +289,7 @@ def truss(s, own=True):
         if det in ('815A', '815B', '814A', '814B'):
             s.src = f'Book 6 {"6-AB5-13, 13.1" if det[:3] == "815" else "6-AB5-12, 13.1"} (detail {det} at {col}, Floor {lo_ if up > 0 else hi_})'; at = lambda r: (h + k * r) / c; q = [P(at(-6), -6), P(31, -6), P(31, 6), P(at(6), 6)]
             if det == '815A': q = [(a, -b) for a, b in under([(a, -b) for a, b in q], -(y0 - 1 * IN))]      # (clear over the 16 x 8 it stands on)
-            if det in ('814A', '814B'): q = under(q, y0 + 1 * IN)              # (v2.11.1: clear under the 16 x 8 it stands under, whose underside is 1" over the work point)
+            if det in ('814A', '814B'): q = under(q, y0 + (.68 if hi_ == 7 else 1) * IN)              # (v2.11.1: clear under the 16 x 8 it stands under, whose underside is 1" over the work point)
             for sd in (-1, 1): v(z, sd * 3.225 * IN, q, .75, 'gusset', 'PL 3/4" x 1\'-0" inside the brace\'s channel, C.P. to the column')
             v(z, 0., [P(at(-.375), -.375), P(31, -.375), P(31, .375), P(at(.375), .375)], 5.7, 'gusset', 'PL 3/4" between the two')
             for sd in (-1, 1):
