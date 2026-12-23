@@ -10,6 +10,7 @@
 //   plain      the side bars end at `top` (the pits': the curb's top), a bent bar to the pit's wall near the top and the bottom
 //   v2.9.4     `hold`: a ladder that ends at a slab's edge (A-A-20's in the steam shaft): the bars' backs against the edge, a clip angle outside each bar on to it;
 //              `cc`, `off`: its own width and stand-off; `reach`: the feet's highest El where nothing is there to step off on to (the body stops and climbs down)
+//   v2.12.4b   `base`: what the feet stand on, where it is not the floor (the pipe shaft's grating: bolted through it)
 //   v2.12.4    `on`: what the bent bars hold to (a column's face: welded); `soffit`: the head clipped to the concrete over it
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
@@ -20,7 +21,7 @@ import { pipeAlong } from './iron_stair';
 
 /** axis: the way the ladder stands off the wall (x or z), out: its sign; face: the roof's edge; at: the ladder's middle along the wall */
 /** inset: the gooseneck's return in from the edge (none: a plain ladder); bracket: the bent bars' elevations */
-export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number; on?: string; soffit?: boolean }
+export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number; on?: string; soffit?: boolean; base?: string }
 const IN = 1 / 12;
 export const LADDER_CC = 21.5 * IN;
 
@@ -49,10 +50,11 @@ export function buildLadder(w: World, k: Ladder, own: string) {
     const tf = t0 + sg * T / 2, o = (v: number) => tf + sg * v;
     for (const [s, y, where] of [[OFF, k.bot, 'floor'], [-inset, k.top, 'roof']] as [number, number, string][]) {
       if (where === 'roof' && !neck) continue;
-      box(s - LW / 2, s + LW / 2, o(0), o(LT), y + LT, y + LG, 'clip', `clip angle L3 x 3 x 1/4 x 0'-2 1/2" on the ${where}`);
-      box(s - LW / 2, s + LW / 2, o(0), o(LG), y, y + LT, 'clip', `clip angle L3 x 3 x 1/4 x 0'-2 1/2" on the ${where}`);
+      const what = where === 'floor' ? k.base ?? where : where;
+      box(s - LW / 2, s + LW / 2, o(0), o(LT), y + LT, y + LG, 'clip', `clip angle L3 x 3 x 1/4 x 0'-2 1/2" on the ${what}`);
+      box(s - LW / 2, s + LW / 2, o(0), o(LG), y, y + LT, 'clip', `clip angle L3 x 3 x 1/4 x 0'-2 1/2" on the ${what}`);
       bolt(P(s, o(LT), y + 1.85 * IN), [c[0] * -sg, 0, c[2] * -sg], UP, LT + T, 'bolt', 'bolt 5/8", the clip angle to the side bar');
-      bolt(P(s, o(1.85 * IN), y + LT), [0, -1, 0], e, LT + 2 * IN, 'anchor', `anchor 5/8" into the ${where}`);
+      bolt(P(s, o(1.85 * IN), y + LT), [0, -1, 0], e, what === where ? LT + 2 * IN : LT + 1.25 * IN, 'anchor', what === where ? `anchor 5/8" into the ${where}` : `bolt 5/8" through the ${what}`);
     }
     if (k.hold !== undefined) {                                                 // the clip angle on to the slab's edge at the bars' backs
       const sb = OFF - D / 2, ho = 'clip angle L3 x 2 1/2 x 1/4 x 0\'-2 1/2" at the slab\'s edge', y0 = k.hold - LW / 2, y1 = k.hold + LW / 2;

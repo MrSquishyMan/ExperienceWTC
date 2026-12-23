@@ -13,7 +13,7 @@ const HEX: Record<string, [number, number, number]> = { '0.375': [0.5625, 0.25, 
  * p0: the point on the bolt's axis at the head's bearing face (world, ft); A: unit axis from head to nut; X: a unit vector square to A
  * (a flat of the hex lies along it); grip: the plies' total thickness (ft); d: diameter (in).
  */
-export function boltAlong(w: World, p0: V3, A: V3, X: V3, grip: number, d: number, o: { mat: string; src: string; tag: string }) {
+export function boltAlong(w: World, p0: V3, A: V3, X: V3, grip: number, d: number, o: { mat: string; src: string; tag: string; tapped?: boolean }) {
   const [af, hh, nh] = HEX[String(d)].map(v => v * IN);
   const V: V3 = [A[1] * X[2] - A[2] * X[1], A[2] * X[0] - A[0] * X[2], A[0] * X[1] - A[1] * X[0]];
   // polyPlate extrudes along X x V; with V = A x X that is X x (A x X) = A (X square to A, unit)
@@ -23,6 +23,7 @@ export function boltAlong(w: World, p0: V3, A: V3, X: V3, grip: number, d: numbe
   const seg = (c0: number, c1: number, poly: [number, number][], part: string) =>
     polyPlate(w, at((c0 + c1) / 2), X, V, poly, Math.abs(c1 - c0), { mat: o.mat, src: o.src, tag: `${o.tag}:${part}`, texel: 1 / 16 });
   seg(-hh, 0, hex, 'head');
+  if (o.tapped) return;                                                          // (v2.12.4b: its end in the steel or the concrete behind the ply)
   seg(grip, grip + nh, hex, 'nut');
   seg(grip + nh, grip + nh + 0.25 * IN, oct, 'end');
 }

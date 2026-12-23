@@ -26,7 +26,7 @@ export const EMBED: [RegExp, RegExp, string][] = [
   [/^(strut|brace|spandrel):.*:weld$/, /^(strut|brace|spandrel):/, 'the exterior wall\'s weld beads run into each other and into the plates where the joints\' edges meet (1-A2-60 .. 66, v2.6.9)'],
   [/^arch:b4:(band|slab)/, /^strut:\d+:F:weld$/, 'the F struts\' welds cast in the concrete over them (8-AB4-10.4 G-G, v2.6.9)'],
   [/^arch:b4:/, /^(str:b4:|str:b5:|col:|brace:|strut:corner:)/, 'the B4 framing\'s connections and the heavy core members (+4) set up into its 15" slab, their bottom flanges in the H-H down-stands; the slab cast tight to the columns and through the perimeter braces and corner channels, the band over the wall (8-AB4-10.1 A-A) round the braces\' plates (SCA-4 / SCA-3, v2.2.21, v2.3.2)'],
-  [/^arch:(b5:stair|pit16:(stair|grating)):rod/, /^arch:(b5:stair|pit16:(stair|grating)):bar/, 'the grating\'s cross rods pressed into its bearing bars (v2.2.15)'],
+  [/^arch:(b5:stair|pit16:(stair|grating)|f7:grating):rod/, /^arch:(b5:stair|pit16:(stair|grating)|f7:grating):bar/, 'the grating\'s cross rods pressed into its bearing bars (v2.2.15; Floor 7\'s pipe shaft, the same grating, v2.12.4b)'],
   [/^(arch:(b\d|f[178]|pit16):(stair|guard)|fdn:guard):(post|rail)/, /^(arch:(b\d|f[178]|pit16):(stair|guard)|fdn:guard):(post|rail)/, 'the handrails welded into their posts (v2.2.15)'],
   [/^(arch:(b\d|f[178]|pit16):(stair|guard|ladder)|fdn:(guard|ladder)):anchor/, /^(arch:(b\d|f1i?|f[78]):|str:b\d:|arch:fdn:|fdn:(curb|slab|condpit))/, 'the stairs\' anchor bolts set in the slab and the wall (v2.2.15)'],
   [/^arch:stair:\w+:anchor/, /^(arch:|fdn:)/, 'Stair 3\'s and J-4\'s anchors set in the slabs\' edges and the B6 slab (v2.9.4)'],

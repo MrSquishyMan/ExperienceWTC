@@ -51,7 +51,7 @@ class Grow {   // typed arrays that double: a whole site's vertices without a pl
  */
 interface Box { min: V3; max: V3 }
 function plainBox(s: Solid): Box | null {
-  if (s.dynamic || s.glass || !s.occluder || s.cuts.length || /^steel/.test(s.mat) || /^arch:(b\d|pit16):(stair|guard|grating)/.test(s.tag) || s.tag.startsWith('arch:path:rail')) return null;
+  if (s.dynamic || s.glass || !s.occluder || s.cuts.length || /^steel/.test(s.mat) || /^arch:((b\d|pit16):(stair|guard|grating)|f7:grating)/.test(s.tag) || s.tag.startsWith('arch:path:rail')) return null;
   for (const b of s.basis) if (Math.max(Math.abs(b[0]), Math.abs(b[1]), Math.abs(b[2])) < 1 - 1e-9) return null;
   return solidAABB(s);
 }

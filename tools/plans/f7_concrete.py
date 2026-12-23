@@ -62,19 +62,19 @@ WALLC = [(p - HW, p + HW, *sorted((s * FACE, s * WI))) for s in (-1, 1) for p in
 
 # ================================================================ the openings
 OPEN = []
-# (99'-10.85", 107'-3.15", 97'-9.25": 1/8" off the string, the joints' plates there lie in its plane)
+# (99'-10.85", 107'-3.15", 97'-8.75": 1/8" off the string, the joints' plates there lie in its plane)
 def O(w, e, n, s, what, sheet='SCA-17'): OPEN.append((fz(w), fz(e), fz(n), fz(s), f'{sheet}: {what}, {f_(w)} - {f_(e)}, {f_(n)} - {f_(s)}'))
 for w, e in (((169, 11), (107, 3.15)), ((99, 10.85), (37, 3))): O(w, e, (141, 3.5), (127, 7.5), 'the express elevators\' shaft'); O(w, e, (79, 6.5), (65, 10.5), 'the express elevators\' shaft')
 LOC = (((169, 11), (162, 8), ''), ((151, 5), (136, 5), ', the divider "143\'-7"" cased'), ((124, 7), (117, 5), ''), ((89, 2), (82, 0), ''), ((70, 9), (55, 9), ', the divider "62\'-11"" cased'), ((44, 6), (37, 3), ''))
 for w, e, t in LOC: O(w, e, (126, 8.5), (96, 7.5), 'the local elevators\' hoistway' + t)
 O((116, 8), (107, 3), (116, 2.5), (107, 1), 'FE 50\'s hoistway, its north part'); O((117, 5), (107, 3), (107, 1), (97, 1), 'FE 50\'s hoistway, 4304 beside it cased')
 O((161, 11), (152, 2), (126, 8.5), (123, 6.5), 'the A.C. shaft north of 2947'); O((55, 0), (45, 3), (126, 8.5), (123, 6.5), 'the A.C. shaft north of 2947')
-O((129, 7), (126, 6.5), (126, 8.5), (125, 2.5), 'the A.C. shaft by 603, 3\'-0 1/2" x 1\'-6"'); O((116, 8), (113, 8), (126, 8.5), (116, 10.5), 'the A.C. shaft, 3\'-0" wide'); O((109, 3), (107, 3), (126, 8.5), (121, 4.5), 'the A.C. shaft, 2\'-0" x 5\'-4"')
+O((128, 10), (125, 9.5), (126, 8.5), (125, 2.5), 'the A.C. shaft by 603, 3\'-0 1/2" x 1\'-6", 1\'-2 1/2" from the hoistway (v2.12.4b)'); O((116, 8), (113, 8), (126, 8.5), (116, 10.5), 'the A.C. shaft, 3\'-0" wide'); O((109, 3), (107, 3), (126, 8.5), (121, 4.5), 'the A.C. shaft, 2\'-0" x 5\'-4"')
 O((99, 11), (90, 0), (120, 6), (108, 4), 'Stair 3\'s opening'); O((92, 2), (90, 0), (101, 1), (96, 11.5), 'the shaft by 805 (8-AB3-53)'); O((100, 5), (99, 9), (101, 5), (99, 6), 'the slot by 804 (8-AB3-54)'); O((81, 0), (80, 4), (106, 3.5), (104, 3.5), 'the A.C. duct\'s opening, 8" x 2\'-0"')
 O((164, 2), (153, 1), (88, 4.5), (80, 5.5), 'Stair 2\'s opening'); O((152, 3), (144, 4.5), (83, 7.5), (80, 5.5), 'the A.C. shaft by 902, 3\'-2" deep'); O((54, 1), (43, 0), (88, 4.5), (80, 5.5), 'Stair 1\'s opening')
 O((70, 9.5), (63, 8), (82, 11.5), (80, 5.5), 'the A.C. shaft by 907'); O((62, 9.5), (54, 11), (83, 7.5), (80, 5.5), 'the A.C. shaft by 907, 3\'-2" deep')
 O(COL['503'][1], (118, 6), (146, 3.5), (144, 1), 'the steam shaft by 503 (8-AB1-9)')
-O((98, 4), (97, 9.25), (146, 2), (142, 2.5), 'the conduits\' slot by 505, 7" (8-AB3-19A)'); O((94, 4), (90, 4), (143, 0), (142, 2.5), 'the slot by 505, 4\'-0" x 9 1/2"'); O((98, 4), (97, 9), (147, 8.5), (147, 1.5), 'the conduit\'s hole, 7" (round on 8-AB3-19A)')
+O((97, 8.75), (97, 2), (146, 2), (142, 2.5), 'the conduits\' slot by 505, 7", 1\'-5" from the column\'s middle (8-AB3-19A; v2.12.4b: east of its string, as on both sheets)'); O((94, 4), (90, 4), (143, 0), (142, 2.5), 'the slot by 505, 4\'-0" x 9 1/2"'); O((97, 9), (97, 2), (147, 8.5), (147, 1.5), 'the conduit\'s hole, 7" (round on 8-AB3-19A)')
 O((109, 8), (109, 1), (64, 11.5), (61, 0), 'the conduits\' slot by 1004, 7" (8-AB3-19A)'); O((116, 10), (112, 10), (64, 11.5), (64, 2), 'the slot by 1004, 4\'-0" x 9 1/2"'); O((109, 8), (109, 1), (60, .5), (59, 5.5), 'the conduit\'s hole, 7" (round on 8-AB3-19A)')
 a18 = 'SCA-18 / A-A-32'
 for n, s in (((139, 8.5), (134, 1.5)), ((133, .5), (131, 3)), ((126, 4.5), (114, 1.5)), ((113, .5), (109, 11)), ((106, 4.5), (96, 7.5))): O((172, 2), (170, 9), n, s, 'the pipes\' and conduits\' shaft along the core', a18)
@@ -98,14 +98,17 @@ K((100, 5), (99, 11), -WCRB, (95, 10.5), c7); K((107, 3), (106, 9), (80, .5), WC
 sb = c6 + ': the electric sub-station\'s side'; K((77, 11), (77, 5), -WCRB, (141, 3.5), sb); K((129, 9), (129, 3), (65, 10.5), WCRB, sb)
 st = c6 + ': round the steam shaft'; K((128, 9), (128, 3), (147, 11), (141, 3.5), st); K((118, 6), (118, 0), (147, 11), (141, 3.5), st); K((128, 9), (118, 0), (147, 11), (147, 5), st)
 for w, e in (((172, 8), (161, 11)), ((152, 2), (135, 8)), ((125, 4), (114, 7)), ((110, 0), (106, 9)), ((100, 5), (97, 6)), ((95, 1), (81, 3)), ((71, 6), (55, 0)), ((45, 3), (36, 9))): K(w, e, (96, 7.5), (95, 10.5), c9)
-for w, e in (((162, 8), (161, 11)), ((152, 2), (151, 5)), ((136, 5), (135, 8)), ((125, 4), (124, 7)), ((82, 0), (81, 3)), ((71, 6), (70, 9)), ((55, 9), (55, 0)), ((45, 3), (44, 6))): K(w, e, (126, 8.5), (95, 10.5), c9)
+for w, e in (((162, 8), (161, 11)), ((152, 2), (151, 5)), ((136, 5), (135, 8)), ((125, 4), (124, 7)), ((82, 0), (81, 3)), ((71, 6), (70, 9)), ((55, 9), (55, 0)), ((45, 3), (44, 6))): K(w, e, (127, 1.5), (95, 10.5), c9)
 for w, e in (((161, 11), (152, 2)), ((55, 0), (45, 3))): K(w, e, (123, 6.5), (123, .5), 'SCA-17 "Curb 6" wide, El (+1\'-8")"', 20.)
-K((130, 1), (129, 7), (126, 8.5), (124, 8.5), c6); K((130, 1), (126, .5), (125, 2.5), (124, 8.5), c6); K((126, 6.5), (126, .5), (126, 8.5), (124, 8.5), c6)
-k4 = 'SCA-17 "6" curbs to El (+1\'-4")"'; K((113, 8), (113, 2), (126, 8.5), (116, 2.5), k4, 16.); K((109, 9), (109, 3), (126, 8.5), (120, 10.5), k4, 16.); K((109, 9), (107, 3), (121, 4.5), (120, 10.5), k4, 16.); K((110, 2), (106, 9), (116, 8.5), (116, 2.5), c6)
+NR = (127, 1.5)                                            # v2.12.4b: the legs run on north to the row's curb, along the elevators' wall (both sheets)
+K((129, 4), (128, 10), NR, (124, 8.5), c6); K((129, 4), (125, 4), (125, 2.5), (124, 8.5), c6); K((125, 9.5), (125, 4), NR, (124, 8.5), c6 + ', to the 9" curb beside it')
+k4 = 'SCA-17 "6" curbs to El (+1\'-4")"'; K((113, 8), (113, 2), NR, (116, 2.5), k4, 16.); K((109, 9), (109, 3), NR, (120, 10.5), k4, 16.); K((109, 9), (106, 9), (121, 4.5), (120, 10.5), k4, 16.); K((107, 3), (106, 9), NR, (120, 10.5), k4 + ', A-A-32: on the corridor\'s side too (v2.12.4b)', 16.); K((113, 2), (106, 9), (116, 8.5), (116, 2.5), c6)
 K((81, 3), (79, 10), (106, 9.5), (103, 9.5), c6 + ': round the duct\'s opening')
 c4 = '8-AB3-53, A-A-32 "(+1\'-0") high conc. curb": 4" wide round the shaft by 805'; K((92, 6), (92, 2), (101, 5), (96, 7.5), c4, 12.); K((92, 6), (90, 0), (101, 5), (101, 1), c4, 12.); K((92, 6), (90, 0), (96, 11.5), (96, 7.5), c4, 12.)
-K((165, .5), (152, 3), (88, 10.5), (88, 4.5), c6 + ': Stair 2'); K((152, 9), (152, 3), (88, 10.5), (79, 11.5), c6); K((152, 9), (143, 10.5), (84, 1.5), (83, 7.5), c6); K((144, 4.5), (143, 10.5), (84, 1.5), (79, 11.5), c6)
-K((54, 11), (42, 1.5), (88, 10.5), (88, 4.5), c6 + ': Stair 1'); K((54, 11), (54, 5), (88, 10.5), (79, 11.5), c6); K((62, 9.5), (54, 5), (84, 1.5), (83, 7.5), c6); K((71, 3.5), (63, 8), (83, 5.5), (82, 11.5), c6); K((71, 3.5), (70, 9.5), (83, 5.5), (79, 11.5), c6); K((63, 5.5), (62, 11.5), (84, 1.5), (79, 11.5), c6)
+K((165, .5), (152, 3), (88, 10.5), (88, 4.5), c6 + ': Stair 2'); K((152, 9), (152, 3), (88, 10.5), (83, 7.5), c6); K((152, 9), (143, 10.5), (84, 1.5), (83, 7.5), c6); K((144, 4.5), (143, 10.5), (84, 1.5), (79, 11.5), c6)
+K((54, 11), (42, 1.5), (88, 10.5), (88, 4.5), c6 + ': Stair 1'); K((54, 11), (54, 5), (88, 10.5), (83, 7.5), c6)
+c9b = c6 + ' (SCA-17 "Curb 8-AB1-8"): one curb round the outside of the two shafts by 907, stepped at 62\'-9 1/2", none between them (v2.12.4b, the user)'
+K((63, 3.5), (54, 5), (84, 1.5), (83, 7.5), c9b); K((63, 3.5), (62, 9.5), (84, 1.5), (82, 11.5), c9b); K((71, 3.5), (62, 9.5), (83, 5.5), (82, 11.5), c9b); K((71, 3.5), (70, 9.5), (83, 5.5), (79, 11.5), c9b)
 K((36, 9), (34, 2), (73, 6.5), (73, .5), c6 + ': round the conduits\' shaft'); K((36, 9), (34, 2), (67, 5.5), (66, 11.5), c6 + ': round the conduits\' shaft'); K((34, 8), (34, 2), (73, 6.5), (66, 11.5), c6 + ': round the conduits\' shaft')
 # v2.12.4a: A-A-32: Stair 2's curb runs on west to the post at 170'-7 1/2", with a block 10" x 8" ("curb") round it; Stair 1's the other hand (strings that add up to 207'-2")
 OHS = lambda t: (lambda v: (int(v // 12), v % 12))(2486 - (t[0] * 12 + t[1]))
@@ -362,14 +365,14 @@ raised(CX0, CX1, ZN, ZS, 'the corridor'); raised(RR[3], CX0, ZA, ZB, 'the cross 
 raised((113, 2), (106, 9), (127, 1.5), (116, 2.5), 'the A.C. shafts\' room by 604 (its curbs at (+1\'-4") stand 8" over it)'); raised((100, 5), (89, 6), (108, 1), (97, 1), 'the closet and the electric closet, entered from the corridor (their level ASSUMED)')
 raised((82, 0), (70, 9), (127, 1.5), (97, 1), 'the tool storage west of P.E. 32, entered from the corridor (its level ASSUMED: the ramp starts on its east wall\'s line)')
 # v2.12.4a: the equipment's concrete pads: outlines traced off A-A-31 rev 13 (registered on the 40 core columns, within 1"); (z, west edge, east edge) down each pad
-PADS = [('air unit ACS-7-13', 8, [(-96.05, -86.68, -70.02), (-59.7, -86.68, -70.02)]), ('air unit ACS-7-5', 8, [(-96.05, -56.17, -40.12), (-95.36, -56.17, -40.12), (-91.83, -56.17, -40.46), (-68.83, -56.17, -40.46), (-64.73, -56.17, -48.75)]),
-    ('air unit ACS-7-1', 8, [(-96.05, -33.27, -23.06), (-89.83, -33.27, -23.06), (-86.65, -32.18, -23.06), (-74., -32.18, -23.06)]), ('air unit ACS-7-9', 8, [(-96.05, -13.24, -6.0), (-93.43, -13.55, -5.63), (-92.66, -13.62, -5.63), (-74.05, -13.62, -5.63)]),
-    ('air unit ACS-7-6', 8, [(-96.05, 30.66, 49.41), (-91.1, 31.95, 48.96), (-65.2, 31.95, 48.96)]), ('air unit ACS-7-2', 8, [(-96.05, 53.74, 63.9), (-89.7, 53.74, 63.9), (-86.78, 54.88, 63.9), (-74.53, 54.88, 63.9)]),
-    ('air unit ACS-7-14', 8, [(-96.05, 71.05, 86.91), (-92.69, 71.31, 86.91), (-69.11, 71.31, 86.91), (-65.4, 71.31, 77.53)]),
-    ('air unit ACS-7-11', 8, [(63.35, -86.12, -70.5), (91.97, -86.12, -70.5), (96.05, -87.08, -70.5)]), ('air unit ACS-7-4', 8, [(74.85, -63.32, -54.13), (87.7, -63.32, -54.13), (90.13, -63.58, -53.74), (96.05, -63.58, -53.74)]),
-    ('air unit ACS-7-8', 8, [(66.22, -47., -31.5), (92., -47., -31.5), (96.05, -47.43, -30.2)]), ('air unit ACS-7-10', 8, [(64.83, 3.86, 17.), (73.88, 3.86, 17.), (77.4, 6., 15.2), (93.6, 6., 15.2), (96.05, 4.55, 15.8)]),
-    ('air unit ACS-7-3', 8, [(74.92, 23.58, 32.6), (87.47, 23.58, 32.6), (90.14, 23.58, 33.74), (96.05, 23.58, 33.74)]), ('air unit ACS-7-7', 8, [(64.21, 49.27, 56.58), (68.53, 40.52, 56.58), (92.9, 40.52, 56.6), (96.05, 40.25, 57.02)]),
-    ('air unit ACS-7-12', 8, [(64.35, 65.66, 83.65), (90.05, 65.66, 83.65), (95.35, 64.66, 83.65), (96.05, 64.66, 83.65)])]
+PADS = [('air unit ACS-7-13', 8, [(-98., -86.68, -70.02), (-59.7, -86.68, -70.02)]), ('air unit ACS-7-5', 8, [(-98., -56.17, -39.95), (-96.05, -56.17, -40.12), (-95.36, -56.17, -40.12), (-91.83, -56.17, -40.46), (-68.83, -56.17, -40.46), (-64.73, -56.17, -48.75)]),
+    ('air unit ACS-7-1', 8, [(-98., -33.27, -23.06), (-89.83, -33.27, -23.06), (-86.65, -32.18, -23.06), (-74., -32.18, -23.06)]), ('air unit ACS-7-9', 8, [(-98., -13.1, -6.25), (-96.05, -13.24, -6.0), (-93.43, -13.55, -5.63), (-92.66, -13.62, -5.63), (-74.05, -13.62, -5.63)]),
+    ('air unit ACS-7-6', 8, [(-98., 30.25, 49.5), (-96.05, 30.66, 49.41), (-91.1, 31.95, 48.96), (-65.2, 31.95, 48.96)]), ('air unit ACS-7-2', 8, [(-98., 53.74, 63.9), (-89.7, 53.74, 63.9), (-86.78, 54.88, 63.9), (-74.53, 54.88, 63.9)]),
+    ('air unit ACS-7-14', 8, [(-98., 70.95, 86.91), (-96.05, 71.05, 86.91), (-92.69, 71.31, 86.91), (-69.11, 71.31, 86.91), (-65.4, 71.31, 77.53)]),
+    ('air unit ACS-7-11', 8, [(63.35, -86.12, -70.5), (91.97, -86.12, -70.5), (96.15, -87.1, -70.5), (96.15, -86.75, -70.85), (98., -86.75, -70.85)]), ('air unit ACS-7-4', 8, [(74.85, -63.32, -54.13), (87.7, -63.32, -54.13), (90.13, -63.58, -53.74), (97., -63.58, -53.74), (97., -63.35, -54.), (98., -63.35, -54.)]),
+    ('air unit ACS-7-8', 8, [(66.22, -47., -31.5), (92., -47., -31.5), (97., -47.5, -30.), (97., -47., -30.4), (98., -47., -30.4)]), ('air unit ACS-7-10', 8, [(64.83, 3.86, 17.), (73.88, 3.86, 17.), (77.4, 6., 15.2), (93.6, 6., 15.2), (96.05, 4.55, 15.8), (97.5, 3.75, 16.), (98., 3.75, 16.05)]),
+    ('air unit ACS-7-3', 8, [(74.92, 23.58, 32.6), (87.47, 23.58, 32.6), (90.14, 23.58, 33.74), (97., 23.58, 33.74), (97., 23.8, 33.35), (98., 23.8, 33.35)]), ('air unit ACS-7-7', 8, [(64.21, 49.27, 56.58), (68.53, 40.52, 56.58), (92.9, 40.52, 56.6), (96.05, 40.25, 57.02), (97., 40.1, 57.15), (97., 40.4, 56.6), (98., 40.4, 56.6)]),
+    ('air unit ACS-7-12', 8, [(64.35, 65.66, 83.65), (90.05, 65.66, 83.65), (95.35, 64.66, 83.65), (97.4, 64.5, 83.65), (97.4, 64.68, 83.5), (98., 64.68, 83.5)])]
 sq = lambda what, t, x0, x1, z0, z1: PADS.append((what, t, [(z0, x0, x1), (z1, x0, x1)]))
 for z in (20.84, 31.74): sq('pump P-7-1 / P-7-2, its base', 4, -86.67, -83.56, z, z + 8.); sq('its motor\'s side', 4, -83.56, -78.63, z + 2.55, z + 5.45)
 for z in (-10.4, -.78): sq('pump P-7-3 / P-7-4, its base', 4, 86.19, 88.83, z, z + 6.6); sq('its motor\'s side', 4, 88.83, 93.77, z + 2.06, z + 4.5)
@@ -382,7 +385,19 @@ for what, t, rows in PADS:
     for (za, a0, a1), (zb, b0, b1) in zip(rows, rows[1:]):
         P = [[a0, za], [a1, za], [b1, zb], [b0, zb]]; np_ += 1
         hit = [o for o in OPEN if o[0] < max(a1, b1) and o[1] > min(a0, b0) and o[2] < zb and o[3] > za]
-        if not hit: polys.append(dict(pts=[[rd(v) for v in p] for p in P], bot=rd(TOP, 5), top=rd(el(t), 5), tag='pad', src=f'{pm[t]}: {what}')); continue
+        if zb - za < 1e-6: continue                        # (a step in its side)
+        if not hit:                                        # (v2.12.4b: on to the wall's curb, round the bases of the louvre posts)
+            PC = [P]
+            for b in boxes:
+                if b['src'] != sb7: continue
+                N = []
+                for p in PC:
+                    m = clip(clip(p, 1, 0, b['x0']), -1, 0, -b['x1']); m = clip(clip(m, 0, 1, b['z0']), 0, -1, -b['z1']) if len(m) > 2 else []
+                    if len(m) < 3: N.append(p); continue
+                    q = clip(clip(p, 1, 0, b['x0']), -1, 0, -b['x1']); N += [clip(p, -1, 0, -b['x0']), clip(p, 1, 0, b['x1']), clip(q, 0, -1, -b['z0']), clip(q, 0, 1, b['z1'])]
+                PC = [p for p in N if len(p) > 2 and min(max(v[k] for v in p) - min(v[k] for v in p) for k in (0, 1)) > .01]
+            for p in PC: polys.append(dict(pts=[[rd(v) for v in q] for q in p], bot=rd(TOP, 5), top=rd(el(t), 5), tag='pad', src=f'{pm[t]}: {what}'))
+            continue
         assert a0 == b0 and a1 == b1, what                 # (the duct's opening through the unit's pad)
         for q in less((a0, a1, za, zb), [o[:4] for o in hit]): polys.append(dict(pts=[[rd(q[0]), rd(q[2])], [rd(q[1]), rd(q[2])], [rd(q[1]), rd(q[3])], [rd(q[0]), rd(q[3])]], bot=rd(TOP, 5), top=rd(el(t), 5), tag='pad', src=f'{pm[t]}: {what}'))
 GUARDS = []
@@ -393,21 +408,26 @@ for w, e, n, s in RING:
     w, e, n, s, h = fz(w), fz(e), fz(n), fz(s), 3 * IN; rail(g31, (w - h, n - h), (e + h, n - h), (e + h, s + h), (w - h, s + h), (w - h, n - h))
 for w, e in (((161, 8), (152, 5)), ((54, 9), (45, 6))): rail(g32 + ', the A.C. shaft', (w, (123, 3.5)), (e, (123, 3.5)), top=20.)
 rail(g32 + ', the A.C. shaft by 902', ((151, 11), (83, 10.5)), ((144, 1.5), (83, 10.5)), ((144, 1.5), (80, 3)))
-rail(g32 + ', the A.C. shafts by 907', ((55, 3), (83, 10.5)), ((63, 2.5), (83, 10.5)), ((63, 2.5), (83, 2.5)), ((71, .5), (83, 2.5)), ((71, .5), (80, 3)))
+rail(g32 + ', the A.C. shafts by 907', ((55, 3), (83, 10.5)), ((63, .5), (83, 10.5)), ((63, .5), (83, 2.5)), ((71, .5), (83, 2.5)), ((71, .5), (80, 3)))
 rail(g32 + ', the A.C. shaft', ((113, 5), (126, 5)), ((113, 5), (116, 5.5)), top=16.)
-rail(g32 + ', the A.C. shaft by 603', ((109, 6), (126, 5)), ((109, 6), (121, 1.5)), ((107, 0), (121, 1.5)), ((107, 0), (126, 5)), top=16., drops=[dict(x0=s_(107, 2.5), x1=s_(106, 9), z0=s_(126, 8), z1=s_(121, 0), base=rd(el(8), 5))])
+rail(g32 + ', the A.C. shaft by 603', ((109, 6), (126, 5)), ((109, 6), (121, 1.5)), ((107, 0), (121, 1.5)), ((107, 0), (126, 5)), top=16.)
 rail('A-A-32: "opening for A.C. duct, conc. curb with 3\'-0" high guard rail over", by the plenum', ((37, 0), (156, 7)), ((37, 0), (159, 7)), ((33, 11), (159, 7)), ((33, 11), (154, 3)), ((36, 6), (154, 3)))
 LADDERS = []; a31l = 'A-A-31'; rv = 'A-A-32: "iron ladder up to riser control valve"'
 for name, face, out, x in (('beside 901', fz((170, 3)), -1, 0), ('beside 908', fz((36, 11)), 1, 0)):
     LADDERS.append(dict(name=name, axis='x', out=out, face=face, at=s_(77, 8.5), bot=rd(TOP, 5), top=400.0, bracket=[391.6, 399.4], on='column', cc=1.5, off=rd(8.5 * IN), reach=394.5, src=rv + ' (its height ASSUMED)'))
 LADDERS.append(dict(name='in Stair 3', axis='z', out=1, face=s_(127, 5.5), at=s_(94, 9), bot=rd(el(8), 5), top=rd(400.4275, 5), bracket=[], soffit=True, cc=rd(17.5 * IN), off=.25, reach=394.5, src=rv + ' (its height ASSUMED: up to the casing over it)'))
 LADDERS.append(dict(name='by 804, up to the transformer\'s space', axis='z', out=1, face=s_(95, 9.5), at=s_(93, 6.5), bot=rd(el(8), 5), top=rd(390 + 148.1 / 12, 5), bracket=[402.16], on='slab\'s edge', cc=2.0, off=rd(4.25 * IN), src='A-A-32: "iron ladder up to transformer space, set to clear beam above"'))
+LADDERS.append(dict(name='in the A.C. pipe shaft', axis='z', out=1, face=rd(32.458 + .0096), at=8.87, bot=E7, top=402.0, bracket=[401.5], on='column', base='grating', cc=1.5, off=rd(33.11 - 32.468), reach=394.5, src='A-A-32: the A.C. pipe shaft by 1005, "iron ladder up ..." (its top ASSUMED: Floor 8\'s beam 4440, its bent bars on the web)'))
+# v2.12.4b: the A.C. pipe shaft's cover (A-A-32: "cover over shaft with 70% free area subway type grating")
+GRATINGS = [dict(x0=s_(99, 10.85), x1=13.95, z0=32.5, z1=s_(65, 10.5), top=E7, depth=1.25, thick=.1875, pitch=1.1875, rods=4., ledgers=['w', 's'],
+    bars=[dict(x0=3.9, x1=13.95, z0=32.55, z1=32.6125, bot=el(-7.5), what='4340'), dict(x0=13.8875, x1=13.95, z0=32.6125, z1=37.66, bot=el(-7.5), what='4933')],
+    src='A-A-32: the A.C. pipe shaft by 1005, "cover over shaft with 70% free area subway type grating" (B3\'s make; its level, the finished floor\'s, and its supports ASSUMED)')]
 gn = 'A-A-31: "iron gooseneck ladder up to roof of elec. sub-station at El. (+14\'-0")"'
 LADDERS += [dict(name='to the north sub-station\'s roof', axis='x', out=1, face=s_(77, 8), at=s_(160, 7), bot=rd(TOP, 5), top=404.0, inset=rd(4 * IN), bracket=[403.81], on='slab\'s edge', src=gn + ', placed as the south one from the post (scaled)'),
     dict(name='to the south sub-station\'s roof', axis='x', out=-1, face=s_(129, 6), at=s_(33, 7), bot=rd(TOP, 5), top=404.0, inset=rd(4 * IN), bracket=[403.81], on='slab\'s edge', src=gn + ' (scaled)')]
-RAILING = dict(top=rd(TOP + 50 * IN, 5), low=rd(TOP + 33 * IN, 5), near=rd(REF - 21 * IN, 5), cover=rd(REF - 17.5 * IN, 5), steel=102.497, at=[rd(10 / 3 * k, 5) for k in range(-28, 29)], end=96.19, vest=95.78,
+RAILING = dict(top=rd(TOP + 50 * IN, 5), low=rd(TOP + 33 * IN, 5), near=rd(REF - 21 * IN, 5), steel=FACE, at=[rd(10 / 3 * k, 5) for k in range(-28, 29)], end=rd(29 * 10 / 3 - 6.25 * IN, 5),
     src='A-AB-313 E / H, -314 A / C, -317 A, -322 B: the mechanical floor\'s railing along the setback, 3/4" x 3/4" aluminum')
-out = dict(level='F7', source='SCA-17 rev 3, SCA-18 rev 3 (Concrete plans, Floor 7), SA-156 rev 3 (its steel deck); 8-AB2, 8-AB3, 7-AB5', raster_in=1, slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=SLOPES, rakes=[], studs=[], prisms=[], guards=GUARDS, ladders=LADDERS, railing=RAILING,
+out = dict(level='F7', source='SCA-17 rev 3, SCA-18 rev 3 (Concrete plans, Floor 7), SA-156 rev 3 (its steel deck); 8-AB2, 8-AB3, 7-AB5', raster_in=1, slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=SLOPES, rakes=[], studs=[], prisms=[], guards=GUARDS, ladders=LADDERS, gratings=GRATINGS, railing=RAILING,
            walls=[], stairs=[], steps=[], ramps=[], bays=[], openings=[dict(what=o[-1], x0=o[0], x1=o[1], z0=o[2], z1=o[3]) for o in OPEN], zones=[], deck=dict(flat=DT, valley=DB, sheet=rd(SHT, 6), strips=strips, angles=angles))
 json.dump(out, open(DATA('f7_concrete.json'), 'w', newline='\n'), indent=0)
 print('F7:', len(slabs), 'slab pieces', dict(Counter(rd(s['t'] * 12, 2) for s in slabs)), ';', len(casings), 'casings;', len(boxes), 'curb pieces;', len(polys), 'corner pieces;', len(OPEN), 'openings;', len(strips), 'deck strips,', sum(len(q['cuts']) for q in strips), 'cuts,', len(angles), 'angle legs; cells:', dict(LIKE))
