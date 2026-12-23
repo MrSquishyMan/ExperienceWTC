@@ -10,9 +10,13 @@ import { FACE, type World } from '../world/world';
 import type { Plane } from '../world/cutgeom';
 import { clip2, type P2 } from '../gen/plate';
 
-export interface DeckStrip { ax: 0 | 1; c0: number; c1: number; a0: number; a1: number; v0?: boolean; v1?: boolean; src: string; cuts: [number, number, number, number][]; cham?: [number, number, number] }
-export interface Deck { flat: number; valley: number; sheet: number; strips: DeckStrip[]; angles: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; src: string }[] }
+export interface DeckStrip { ax: 0 | 1; c0: number; c1: number; a0: number; a1: number; v0?: boolean; v1?: boolean; src: string; cuts: [number, number, number, number][]; cham?: [number, number, number]; low0?: boolean; low1?: boolean }
+/** v2.13.3, Floor 9 (7-AB5-4): a power / telephone cell between two sheets, along ax: its barrier at c, 3 5/8" for power on one side, 5 5/8" for telephone on the side `dir` */
+export interface DeckCell { ax: 0 | 1; c: number; dir: number; a0: number; a1: number; src: string; cham?: [number, number, number] }
+export interface DeckPlate { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; src: string }
+export interface Deck { flat: number; valley: number; sheet: number; strips: DeckStrip[]; angles: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; src: string }[]; cells?: DeckCell[]; plates?: DeckPlate[] }
 const IN = 1 / 12, PITCH = 6 * IN, BOT = 0.875 * IN, TOPW = 1.25 * IN;      // half widths
+const LIP = 1.25 * IN, RISE = TOPW - BOT;                      // a sheet's edge beside a cell: down to the valley's level, 1 1/4" of it flat (low0, low1)
 
 /** the lengths of [a0, a1] that none of `cuts` takes between u0 and u1 across */
 function runs(q: DeckStrip, u0: number, u1: number): [number, number][] {
@@ -28,18 +32,18 @@ export function buildDeck(w: World, D: Deck, lv: string): { ribs: number; pieces
   let ribs = 0, pieces = 0; const yF = yOf(D.flat), yV = yOf(D.valley), t = D.sheet;
   for (const q of D.strips) {
     const A: V3 = q.ax === 0 ? [0, 0, 1] : [1, 0, 0], at = (c: number, y: number, a: number): V3 => (q.ax === 0 ? [a, y, c] : [c, y, a]);
-    const W = q.c1 - q.c0, n = Math.max(0, Math.floor((W - 3 * IN) / PITCH));
+    const c0_ = q.c0 + (q.low0 ? LIP + RISE : 0), c1_ = q.c1 - (q.low1 ? LIP + RISE : 0), W = c1_ - c0_, n = Math.max(0, Math.floor((W - 3 * IN) / PITCH));
     const cutAt = [...new Set(q.cuts.flatMap(c => [c[2], c[3]]))].filter(v => v > q.c0 + 1e-3 && v < q.c1 - 1e-3).sort((a, b) => a - b);
     // the ribs in the strip's middle, moved up to 1/4" so that no fold falls on a cut's edge
-    let first = q.c0 + (W - n * PITCH) / 2 + PITCH / 2, best = -1; const mid0 = first;
+    let first = c0_ + (W - n * PITCH) / 2 + PITCH / 2, best = -1; const mid0 = first;
     for (let k = 0; k <= 24; k++) {
       const f = mid0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.25 * IN / 12, d = Math.min(...cutAt.flatMap(v => { const r = ((v - f + PITCH / 2) % PITCH + PITCH) % PITCH - PITCH / 2; return [Math.abs(Math.abs(r) - BOT), Math.abs(Math.abs(r) - TOPW)]; }), 0.05 * IN);
       if (d > best + 1e-6) { best = d; first = f; }
     }
     // the sheet's underside across the strip, from one edge to the other
-    const P: P2[] = [[q.c0, yF]]; const mid: number[] = [];
+    const P: P2[] = q.low0 ? [[q.c0, yV], [q.c0 + LIP, yV], [c0_, yF]] : [[q.c0, yF]]; const mid: number[] = [];
     for (let i = 0; i < n; i++) { const c = first + i * PITCH; mid.push(c); P.push([c - TOPW, yF], [c - BOT, yV], [c + BOT, yV], [c + TOPW, yF]); }
-    P.push([q.c1, yF]); ribs += n;
+    if (q.low1) P.push([c1_, yF], [q.c1 - LIP, yV], [q.c1, yV]); else P.push([q.c1, yF]); ribs += n;
     const nrm = P.slice(1).map((b, i): P2 => { const a = P[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
     const chamfer = (c: V3, X: V3, Y: V3, Z: V3): Plane[] => {
       if (!q.cham) return []; const [sx, sz, d] = q.cham, dot = (v: V3) => sx * v[0] + sz * v[2]; return [[dot(X), dot(Y), dot(Z), d - dot(c)]];
@@ -65,9 +69,10 @@ export function buildDeck(w: World, D: Deck, lv: string): { ribs: number; pieces
     }
     // the ribs' concrete
     const X: V3 = A, Y: V3 = [0, 1, 0], Z: V3 = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]], dx = (TOPW - BOT) / (yF - yV);
-    for (const m of mid) {
-      const hb = BOT - t * (Math.hypot(1, dx) - dx), ht = hb + (yF - yV) * dx, full: P2[] = [[m - hb, yV + t], [m + hb, yV + t], [m + ht, yF + t], [m - ht, yF + t]];
-      const us = [m - ht, ...cutAt.filter(v => v > m - ht + 1e-5 && v < m + ht - 1e-5), m + ht];
+    const hb_ = t * (Math.hypot(1, dx) - dx), EDGE: P2[][] = [...(q.low0 ? [[[q.c0, yV + t], [q.c0 + LIP - hb_, yV + t], [c0_ - hb_, yF + t], [q.c0, yF + t]] as P2[]] : []), ...(q.low1 ? [[[q.c1 - LIP + hb_, yV + t], [q.c1, yV + t], [q.c1, yF + t], [c1_ + hb_, yF + t]] as P2[]] : [])];
+    const hb = BOT - hb_, ht = hb + (yF - yV) * dx;
+    for (const full of [...mid.map((m): P2[] => [[m - hb, yV + t], [m + hb, yV + t], [m + ht, yF + t], [m - ht, yF + t]]), ...EDGE]) {
+      const u0 = Math.min(...full.map(p => p[0])), u1 = Math.max(...full.map(p => p[0])), us = [u0, ...cutAt.filter(v => v > u0 + 1e-5 && v < u1 - 1e-5), u1];
       for (let k = 0; k + 1 < us.length; k++) {
         const Q = clip2(clip2(full, [1, 0], us[k + 1]), [-1, 0], -us[k]); if (Q.length < 3) continue;
         const x0 = Math.min(...Q.map(p => p[0])), x1 = Math.max(...Q.map(p => p[0])), y0 = Math.min(...Q.map(p => p[1])), y1 = Math.max(...Q.map(p => p[1])), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -81,6 +86,19 @@ export function buildDeck(w: World, D: Deck, lv: string): { ribs: number; pieces
       }
     }
   }
+  // Floor 9's cells: the bottom between the sheets' edges, the two sides, the barrier, the cover flush with the sheets' flats; the flat plates (sleeves' places, corrugated form)
+  const slab_ = (ax: 0 | 1, c0: number, c1: number, a0: number, a1: number, y0: number, y1: number, src: string, tag: string, collide: boolean, cham?: [number, number, number]) => {
+    if (c1 - c0 < 1e-4 || a1 - a0 < 1e-3) return; const x: [number, number] = ax === 0 ? [a0, a1] : [c0, c1], z: [number, number] = ax === 0 ? [c0, c1] : [a0, a1];
+    const cx = (x[0] + x[1]) / 2, cz = (z[0] + z[1]) / 2, cuts: Plane[] = cham ? [[cham[0], 0, cham[1], cham[2] - cham[0] * cx - cham[1] * cz]] : [];
+    w.solid({ c: [cx, (y0 + y1) / 2, cz], cuts, h: [(x[1] - x[0]) / 2, (y1 - y0) / 2, (z[1] - z[0]) / 2], mat: 'galv_deck', collide, src, tag }); pieces++;
+  };
+  for (const k of D.cells ?? []) {
+    const l = (k.dir > 0 ? 3.875 : 5.875) * IN, r = (k.dir > 0 ? 5.875 : 3.875) * IN, t16 = 0.06 * IN, t18 = 0.048 * IN, top = yF + t, tag = `str:${lv}:deck:cell`;
+    slab_(k.ax, k.c - l, k.c + r, k.a0, k.a1, yV, yV + t16, k.src, tag, false, k.cham);
+    for (const c of [k.c - l + t18 / 2, k.c, k.c + r - t18 / 2]) slab_(k.ax, c - t18 / 2, c + t18 / 2, k.a0, k.a1, yV + t16, top - t18, k.src, tag, false, k.cham);
+    slab_(k.ax, k.c - l, k.c + r, k.a0, k.a1, top - t18, top, k.src, tag, true, k.cham);
+  }
+  for (const p of D.plates ?? []) slab_(0, p.z0, p.z1, p.x0, p.x1, yOf(p.y0), yOf(p.y1), p.src, `str:${lv}:deck:plate`, true);
   for (const a of D.angles) w.solid({ c: [(a.x0 + a.x1) / 2, (yOf(a.y0) + yOf(a.y1)) / 2, (a.z0 + a.z1) / 2], h: [(a.x1 - a.x0) / 2, (a.y1 - a.y0) / 2, (a.z1 - a.z0) / 2], mat: 'steel_primer', src: a.src, tag: `str:${lv}:deck:angle` });
   return { ribs, pieces };
 }

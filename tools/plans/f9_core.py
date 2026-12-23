@@ -26,7 +26,7 @@ def node274(s, col):
     """702, 707: a along the 700 line from the column's centre, c out from the column's cover plate; the 16 x 4 box between the two 16WFs"""
     c = CB[col]; bx = next(q for q in ends(s, '274A') if q[0].get('kind') == 'box' and abs(q[0]['a'][0] - c['x']) < .1); T = bx[0]['top']; xb = bx[0]['a'][0]; f = Fr(s, (xb, c['z'] + c['sz'] / 2), (1., 0.), (0., 1.), '274A', '6-AB1-81 Alt., 81.1', col); hb = shape(s, bx[0])[1] / 2; B = T - 16.25 * IN
     es = sorted([q for q in ends(s, '274A') if q[0].get('kind') != 'box' and abs(q[0][q[1]][0] - xb) < .5], key=lambda q: q[0]['a'][0] + q[0]['b'][0]); cc = f.ac(*es[0][0]['a'])[1]; fw = 8.94; cv = {'702': 2.5625, '707': 2.25}[col]; yt = T + .5625 * IN; al = (5.6, 8.6, 11.6); L = 13.2; bf = max(shape(s, m)[1] for m, _ in es); out = cc + bf / 2
-    f.flat(-4, 4, .1, out, T, T + .5 * IN, 'plate', 'PL V 8 x 1/2 on the box, welded to PL R'); f.flat(-hb, hb, .1, out, B, T - 16 * IN, 'filler', 'fill PL W under the box')
+    f.flat(-3.95, 3.95, .1, out, T, T + .5 * IN, 'plate', 'PL V 8 x 1/2 on the box, welded to PL R'); f.flat(-hb, hb, .1, out, B, T - 16 * IN, 'filler', 'fill PL W under the box')
     f.flat(-L, L, 0, out, yt, yt + .625 * IN, 'gusset', 'PL R 5/8" over the three beams, C.P. to the column'); f.flat(-L, L, 0, out, B - .625 * IN, B, 'seat', 'PL Q 5/8" under the three beams, C.P. to the column'); f.flat(-8, 8, 0, 2, yt + .625 * IN, yt + 1.25 * IN, 'plate', 'PL U 2 x 5/8 on PL R to the column')
     rect(f, 0., .625, 0, 6, B - .625 * IN, 12., 'PL P 5/8" x 6" (A 1\'-0") under PL Q, C.P. to the column')
     for q in (-1, 1): f.flat(*sorted((q * fw, q * (fw + .6875))), -(cv + 1), cc - bf / 2 - .15, B, yt, 'sidePL', 'PL T 11/16" on the column\'s flange edge, between PL Q and PL R')

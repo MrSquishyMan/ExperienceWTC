@@ -245,6 +245,8 @@ def add(J, V):
     s.FL = 9; s.studs = []; M = J['members']
     edge(s); f9_core.add(s, T); f9_wallends.add(s, V)
     s.webbolts(); n0 = 0; J.pop('_wall', None)
+    from f9_ducts import keep_off
+    nm = sum(keep_off(r) for r in J['stud_rows'] if r['pts']); J['notes'].append(f'{nm} studs spread off the header ducts and the deck\'s cells'); print('   ', J['notes'][-1])      # v2.13.3
     for r in J['stud_rows']:                                                                        # no stud where a plate or a bolt's head stands
         q = [p for p in r['pts'] if not s.W.hits(box4(p[0] - .7 * IN, p[1] - .7 * IN, p[0] + .7 * IN, p[1] + .7 * IN), r['top'] + .1 * IN, r['top'] + 3 * IN)]; n0 += len(r['pts']) - len(q); r['pts'] = q
     for r in s.studs: r['pts'] = [p for p in r['pts'] if not s.W.hits(box4(p[0] - .7 * IN, p[1] - .7 * IN, p[0] + .7 * IN, p[1] + .7 * IN), r['top'] + .1 * IN, r['top'] + 3 * IN)]
