@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.12.7 (2026-12-23; conversation v2.12, **Floors 7 and 8 of Tower A and the catwalk under Floor 7: done, waiting for the user's review**: §7).  Next: Floor 9, a new conversation, on the user's word (`docs/readings/f9_sources.md`).
+**Last version:** v2.12.7a (2026-12-23; conversation v2.12, **Floors 7 and 8 of Tower A and the catwalk under Floor 7: done, waiting for the user's review**: §7).  Next: Floor 9, a new conversation, on the user's word (`docs/readings/f9_sources.md`).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -220,7 +220,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - **v2.11, Floors 3 - 6's structure (the core alone, El 344 - 378.5; the lobby round it is open): done and approved (the user, 2026-12-22: "3-6 are good")** (v2.11.0 – v2.11.6, 2026-12-22; `CHANGES.md` v2.11, the rounds in `docs/history/handoff_v2.11.md`).  Generators `tools/plans/f3_6_framing.py` (`f3_6_book5.py`, `f3_6_joints.py`,
      `f3_6_edge.py`, `f3_6_core.py`, `f2_trusses.py`'s `TIERS`), `f3_6_concrete.py`, `stairs.py`: one generator for the four, a table a floor for what differs; readings `docs/readings/f3_6_sources.md`, `f3_6_framing.md`, `f3_6_concrete.md`, `f3_6_audit.md`, `stairs.md`.
      Quick checks for single floors: `ONLY=F6,F7` (`light_world.ts`) with `steel_check`, `bolt_check`, `zfight_scan`, `top_map`; `joint_tiles.py` and `concrete_tiles.py` draw every joint and every piece of concrete.
-   - **Later (the user, v2.9.6: "we can make a sharable exe / installer later"): a version of the packaged game for other people.**  v2.10.11: a zip of the folder for a friend of theirs, Microsoft's Visual C++ runtime in it.  To do still:
+   - **Later (the user, v2.9.6: "we can make a sharable exe / installer later"): a version of the packaged game for other people.**  v2.10.11: a zip of the folder for a friend of theirs, Microsoft's Visual C++ runtime in it; **v2.12.7a: the latest, `unreal/build/WTC1_v2.12.7.zip`** (962 MB; not in git).  To do still:
      the Windows user name out of the exe (Unreal writes its own install folder's path into it); an installer (`WTC1.exe` alone is only the launcher: the whole folder goes); a try on another computer, and on a card without ray tracing
      (never done).  It is not signed: Windows warns at the first start.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
@@ -332,6 +332,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.12.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12.0 – v2.12.6a) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.12.7a (2026-12-23): the game to share.**  `run.py package` (65 s; 1.11 GB, it was 0.86) -> `unreal/build/WTC1_v2.12.7.zip`, 962 MB, the same 80 files as v2.10.11's (the `Manifest_*` left out, Microsoft's runtime in).  Unpacked elsewhere and started from there: menu, Explore, a walk, the night, the plain view (686 of 686 pieces); 3.5 GB of RAM (5.3 at the most while loading), 6.2 GB of the card's memory at the most.
+  Unreal's tests on the final build: walk 76 of 76, menus 71 of 71, clock 32 of 32.  The Windows user name is still in the exe (Unreal's install path).  No change to the model or the viewer: the page and the game both say v2.12.7.
 - **v2.12.7 (2026-12-23): the trees' forks, the final QA, Floor 9's sheets looked over.**  The forks of the exterior wall's trees (both towers, 152) had been misread since v2.0.21: 2-AB2-12 / 15's curve is one 14'-2" radius from the top into a 3" round at the foot, the slot 5'-0" deep (3" more); 1'-0" is a weld's length (2-AB2-13, note 1); E4 stands at dimension A minus B, not at A (up to 5 1/2" too high), the prongs' plates begin at A (`upper_to_floor9.md`).  `seams` on a solid: the viewer draws no edge line where a plate is built in strips.
   *Unreal:* the site built anew with Floors 7, 8 and the catwalk; the deck's streaks twice as strong and its grey a little deeper after a look beside the user's photograph; the catwalk's steel from the user's dull metal (`user_textures.py --dull`, not in git).  Two benchmark stops inside the new floors (`diag.ts`): Floor 8 across the core, the catwalk under the deck.
   *QA:* `qa/run.py` 16 of 16.  The benchmark waits for a pause of the user's games: its tables go to `docs/bench/v2.12.7_unreal_rtx5080.txt`.
