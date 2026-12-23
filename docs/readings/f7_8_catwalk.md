@@ -33,3 +33,11 @@ Strings: x from the east line, z from the south line (both on the plan as on SA-
 - **60 deg. iron stairs** (2) beside 701 / 801 (west: from 96'-2 1/2" / 93'-2 1/2") and 708 / 808 (east), "bear on 6th floor": A-A-30 rev 17, A-A-31.
 
 **Height confirmed:** A-A-30 rev 17 marks the 60 deg. stairs' upper end "line of catwalk at El. 381'-6"": 390'-0" - 8'-6".  A-AB-271 and -272 had been handed over by the user as well (the same files).
+
+## As built (v2.12.5; `tools/plans/catwalk_plan.py` + `catwalk.py` → `f7_catwalk.json`, `src/building/catwalk.ts`)
+- 803 hangers, 453 auxiliary angles (61 splices), 93 stringer splices, 85 mouths of side walks, 135 braced bays, 97 panels of grating (4,124 sq ft), 9,315 bolts.  Each hanger's support (detail 1, 2, typical) is chosen as the sheet draws it, or, where the other steel stands in the way, the nearest that is clear of it.
+- The walks, hangers and auxiliary angles laid over both sheets: they fall on their lines.  Detail A is built at three places (187'-8", 164'-1", 159'-7"); the reading above says four.
+- **Headroom:** the auxiliary angles and the deep beams' flanges hang 5'-0" to 5'-8" over the grating: the walks are passed crouched (C or Ctrl); walked end to end so, both ways up the steps upright.
+- **The steps** (A-A-30 rev 17, one set each side): 60 deg., 4 risers of 9", 5.2" goings, 3'-0" wide, their top 172'-9 1/4" / 34'-4 3/4".  A-AB-258A (1969) puts their foot at 170'-2"; A-AB-271 and A-A-30 agree, and A-A-30 was used.
+- **ASSUMED:** the level of the 6[8.2, 6[10.5 and 4[5.2 round the crossed bays (the catwalk's); fill plates between an auxiliary angle and an uneven beam; the braces' top plates where the auxiliary angle runs across the walk; an auxiliary angle under a strut's gusset or a wall truss where detail 2 has no room; the steps' make and the header under the walk's end (PL 3/8 x 8, L 2 1/2); Floor 6's slab in the recess under the steps (SCA-16 stops it 7" before their first riser).
+- **Not built / open:** no braces are drawn on the core's north walk (none seen); the south middle walk's west side has no room for its braces in the two bays that start at S 25'-9" and S 12'-9"; the small triangle's L 3x3 by 607; the platforms' ends have the end angle and no cross rail.
