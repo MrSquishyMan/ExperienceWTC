@@ -68,7 +68,7 @@ s3['platforms'] += [dict(id='310N', kind='full', el=round(e4, 5), a=A, into=-1, 
 for u, d, e in [(NL - IN, 1, e4), (SB + 2 * IN, -1, e5), (F2E, 1, 332)]: newel(s3, u, d, mid, round(e, 5), HI_DN if e == 332 else HI)
 
 # v2.11.4: Floor 2 up to Floor 6, the three stairs of the core (A-A-22 rev 18, A-A-24 rev 15, -26 rev 14, -28 rev 13, -30 rev 17); v2.12.4: Floor 6 up to Floor 9 (A-A-31, -32 rev 19, -34 rev 16)
-# (Floor 7's stair floors are raised, (+0'-8"); Floor 8's landings are the slab itself, (+12'-4"); Floor 9 waits: its flights end at El 414)
+# (Floor 7's stair floors are raised, (+0'-8"); Floor 8's landings are the slab itself, (+12'-4"); Floor 9's slab at El 414 takes the last heads (v2.13.4))
 EL = {2: 332, 3: 344, 4: 355.5, 5: 367, 6: 378.5, 7: 390 + 8 / 12, 8: 402 + 4 / 12, 9: 414}
 def up(st, n, i, arrive, into, end, edge, lanes, n1, n2, foot='edge', head=None, **k):
     """floor i up to i + 1: the first flight (n1 risers) to the platform whose arriving nosing is `arrive`, the second (n2) back to the slab's edge; lanes: the first flight's wall and well, the well's middle, the second's well and wall; head: the upper slab's edge where it is not the lower one's"""
@@ -76,7 +76,7 @@ def up(st, n, i, arrive, into, end, edge, lanes, n1, n2, foot='edge', head=None,
     if foot == 'edge': close(u1, edge, f'{n}, Floor {i}: the first flight starts at the slab\'s edge')
     close(line - into * (n2 - 1) * G - into * IN, head, f'{n}, Floor {i}: the second flight ends 1" before the slab\'s edge')
     st['flights'].append(flight(f'{b:g}a', f'Floor {i} up to the platform', into, u1, n1, b, m, w1, g1, foot, 'plat', headPlat=pid, **({'edge': edge} if foot == 'edge' else {}), **k))
-    st['flights'].append(flight(f'{b:g}b', f'the platform up to Floor {i + 1}', -into, line, n2, m, t, w2, g2, 'plat', 'edge', footPlat=pid, edge=head, **({'waits': True} if t == EL[9] else {})))
+    st['flights'].append(flight(f'{b:g}b', f'the platform up to Floor {i + 1}', -into, line, n2, m, t, w2, g2, 'plat', 'edge', footPlat=pid, edge=head))
     st['platforms'].append(dict(id=pid, kind='full', el=m, a=arrive, into=into, end=end, t0=w1, t1=w2, rear='wall', what=f'the platform at El {m:.2f}'))
     newel(st, line + into * IN, -into, md, m); newel(st, head, into, md, t, HI_DN if t == EL[9] else 54 * IN if t == EL[7] else HI)     # (at Floor 7 the flight up starts on the floor, its second nosing at the edge: one newel for both)
     return u1

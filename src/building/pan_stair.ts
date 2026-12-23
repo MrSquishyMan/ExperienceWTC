@@ -23,7 +23,7 @@ const C10 = { d: 10 * IN, bf: 1.5 * IN, tf: 0.28 * IN, tw: 0.17 * IN }, C6 = { d
 const UP = 1.5 * IN, TT = 1.5 * IN, PL = 0.125 * IN, NOS = 0.875 * IN, FILL = 2.5 * IN, NW = 4 * IN;       // stringer over nosing, tread, plate, riser's face behind the nosing, platform fill, newel
 const RO = 0.83 * IN, RT = 0.14 * IN, CH = { w: 1 * IN, h: 0.5 * IN, t: 0.125 * IN }, BAL = 0.5 * IN, RAILC = 0.85 * IN;   // 1 1/4" std pipe; the channel; the baluster; the rail's middle off the well's edge
 
-interface Flight { id: string; dir: 1 | -1; u1: number; n: number; bot: number; r: number; g: number; wallT: number; gapT: number; foot: 'edge' | 'floor' | 'plat' | 'strip'; head: 'edge' | 'plat' | 'strip'; edge?: number; slab?: number; footPlat?: string; headPlat?: string; rail: boolean; waits?: boolean; plain?: boolean; what: string }
+interface Flight { id: string; dir: 1 | -1; u1: number; n: number; bot: number; r: number; g: number; wallT: number; gapT: number; foot: 'edge' | 'floor' | 'plat' | 'strip'; head: 'edge' | 'plat' | 'strip'; edge?: number; slab?: number; footPlat?: string; headPlat?: string; rail: boolean; plain?: boolean; what: string }
 interface Platform { id: string; kind: 'full' | 'strip'; el: number; a: number; into: 1 | -1; end: number; t0: number; t1: number; rear: 'wall' | 'guard' | 'slab'; arrT?: number; side?: boolean; fill?: number; railTo?: number; what: string }
 interface Newel { u: number; dir: 1 | -1; t: number; lo: number; hi: number; stands: boolean }
 interface EdgeGuard { u: number; dir: 1 | -1; t0: number; t1: number; el: number; h: number; what: string }
@@ -203,7 +203,7 @@ function one(w: World, S: Stair) {
       for (const e of tn) bolt(W(u + dd * LT, e, (p0 - s * LT + p1) / 2), V([-dd, 0]), T, LT + 2.5 * IN, 0.375, sr('anchor 3/8"'));
     };
     if (f.foot === 'edge') clip(eFoot, d, f.bot - 1.7 * IN, f.bot + 5 * IN, [f.bot - IN]);
-    if (f.head === 'edge') clip(eHead, -d, el(f.n) - 8 * IN, el(f.n) - 0.5 * IN, f.waits ? [] : [el(f.n) - 6 * IN, el(f.n) - 2.5 * IN]);     // (v2.12.4, `waits`: no slab there yet, Floor 9: no anchors)
+    if (f.head === 'edge') clip(eHead, -d, el(f.n) - 8 * IN, el(f.n) - 0.5 * IN, [el(f.n) - 6 * IN, el(f.n) - 2.5 * IN]);
     {
       const strip0 = pf && pf.kind === 'strip' ? pf : null, strip1 = ph && ph.kind === 'strip' ? ph : null, parts = [...(strip0 && !bare ? [lvl(strip0, d)] : []), fl, ...(strip1 ? [lvl(strip1, d)] : [])];
       const n0 = strip0 ? strip0.end + d * NW : eFoot + d * NW, n1 = strip1 ? strip1.end : eHead - d * NW;

@@ -463,8 +463,7 @@
      "head": "edge",
      "rail": true,
      "footPlat": "402.333P",
-     "edge": -16.04167,
-     "waits": true
+     "edge": -16.04167
     }
    ],
    "platforms": [
@@ -1646,8 +1645,7 @@
      "head": "edge",
      "rail": true,
      "footPlat": "402.333P",
-     "edge": 59.79167,
-     "waits": true
+     "edge": 59.79167
     }
    ],
    "platforms": [
@@ -2101,8 +2099,7 @@
      "head": "edge",
      "rail": true,
      "footPlat": "402.333P",
-     "edge": -59.79167,
-     "waits": true
+     "edge": -59.79167
     }
    ],
    "platforms": [

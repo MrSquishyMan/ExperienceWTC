@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.13.3 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only**: steel, connections, deck and concrete; the stairs and rails are next: §7).
+**Last version:** v2.13.4 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only**: steel, connections, deck, concrete, the stairs landed; the cross-check on the built floor is next: §7).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -164,8 +164,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | v2.13.1 | raw steel (with 20-AB-8, 20-A-9, 20-AB-10; the heads of Floor 8's hangers on their beams) | **done**: `tools/plans/f9_framing.py [noconn]` (`f9_plan.py`, `f9_walls.py`; `f7_8_common.py` and `f7_walls.py` shared) → `f9_framing.json`; `f9_framing.md`, last section |
    | v2.13.2 | connections (the wall's brackets' bolts, `f9_seats.json`; 551; the shear plates over the corridor's two ends) | **done**: `conn_f9.py`, `f9_joints.py`, `f9_core.py`, `f9_wallends.py`; `f9_details.md`, last section, with what is ASSUMED |
    | v2.13.3 | deck and concrete | **done**: `f9_concrete.py`, `f9_ducts.py`, `deck.ts` (cells, plates); `f9_concrete.md`, last section, with what is ASSUMED and left out |
-   | v2.13.4 | stairs (take `waits` out of `stairs.json`), the pipe shaft's ladder top, rails | **next** |
-   | v2.13.5 | the cross-check on the built floor; P-A-15, P-A-16 and the unread A-AB sheets for the floors below | |
+   | v2.13.4 | stairs (take `waits` out of `stairs.json`), the pipe shaft's ladder top, rails | **done**: the three stairs land on the slab; the ladder ends at Floor 8's beam (A-A-32), no rail or ladder on A-A-38 |
+   | v2.13.5 | the cross-check on the built floor; P-A-15, P-A-16 and the unread A-AB sheets for the floors below | **next** |
    | v2.13.6 | every joint, casing and curb one by one | |
    | v2.13.7 / .7a | full QA, Unreal, hand-off / benchmark and zip (ask for a pause of games first) | |
 
@@ -298,7 +298,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   "81'-7 1/2"" (no string); three pit members placed by symmetry and 2690's two unlabelled lines; Y-Y's 3" leg up; 3121's back north;
   5343's cover plate centred (no A).  `docs/readings/b3_framing.md` §Assumed.
 - **Floors 7 and 8, the catwalk (v2.12), for the user's review; ASSUMED or left out:**
-  *Floors:* the pipe shaft's grating at El 390'-0", made as B3's, its ladder's top at Floor 8's beam 4440 (the note's end not legible); Floor 8's duct pads 6" high; the west side's plumbing bases solid to +0'-8"; the level of three side rooms; the return air fans' bases and the trolley beam not built;
+  *Floors:* the pipe shaft's grating at El 390'-0", made as B3's; Floor 8's duct pads 6" high; the west side's plumbing bases solid to +0'-8"; the level of three side rooms; the return air fans' bases and the trolley beam not built;
   the setback railing without A-AB-317 A's 1/4" bent plates, on the user's word; a 1" step on Floor 8 where a 9" casing meets an 8" one by 703 (as the strings give); the ramps' feet 2" over the bare slab until the finish.
   *Catwalk:* 5'-0" – 5'-8" under Floor 7's steel, passed crouched; no braces on the core's north walk (none drawn, read three times); the bays of the north loop's inner line read with the south loop's (smudged); the 6[ channels under the stringers; two bays of the south middle walk without room for theirs; the steps' foot by A-A-30 (A-AB-258A of 1969 says 170'-2"); the hanger at 192'-2" an L 3x3x1/4 (thickness assumed).
   *Not yet read for these floors:* most plumbing plans, L-A, A-AB-201, 209, 210, 212, 258, 259; A-A-33 beside SA-16.
@@ -344,6 +344,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.12.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12.0 – v2.12.6a) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.13.4 (2026-12-23): Floor 9: the stairs.**  Stairs 1, 2 and 3 land on the slab at El 414, their heads anchored (`waits` is gone from `stairs.json`); walked up and down.  A-A-32's note by the A.C. pipe shaft is legible at six times its size: "iron ladder up to bm. above": it ends at Floor 8's beam, as built.  A-A-38 draws no ladder, grating or rail at Floor 9.
 - **v2.13.3 (2026-12-23): Floor 9: the steel deck and the concrete.**  The deck of SA-157 with its power / telephone cells, the slab (7 3/4" on it, 8" in the core, 6" where the floor is 2" down), 61 openings, the casings, curbs, the slabs over the pipes' shafts, the header ducts' space in the slab; the studs spread off the ducts and the cells.  `f9_concrete.md`, last section.
   `deck.ts` builds cells and flat plates too (Floor 7's deck unchanged).
 - **v2.13.2 (2026-12-23): Floor 9: every connection.**  The core's corners (237), the box brackets (251), the 24WFs' bearings, the 1/4" shear plates at the corridor's two ends (6-AB7-2.2), the splices, the core's joints on the columns, Book 20's seats and raised beams; at the wall the seats' bolts, 96 damping units, the deck's shelves, the channels over the spandrel's splices; the bridging's plates; the bolts of Floor 8's hangers.  `f9_details.md`, last section.
