@@ -38,7 +38,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   steel: { base: [0.10, 0.10, 0.105], rough: 0.55 },   // ASSUMED: mill scale (iron oxide), dark grey, dielectric
   paint: { base: [0.70, 0.69, 0.66], rough: 0.8 }, enamel: { base: [0.80, 0.80, 0.78], rough: 0.3 }, plywood: { base: [0.45, 0.33, 0.20], rough: 0.75 },
   safety_yellow: { base: [0.70, 0.56, 0.084], rough: 0.85 }, black_paint: { base: [0.039, 0.039, 0.042], rough: 0.85 },
-  checker_plate: { base: [0.50, 0.50, 0.50], rough: 0.55, metal: 1 }, galv_deck: { base: [0.36, 0.37, 0.375], rough: 0.7 }, hm_door: { base: [0.30, 0.31, 0.32], rough: 0.5 },
+  checker_plate: { base: [0.50, 0.50, 0.50], rough: 0.55, metal: 1 }, galv_deck: { base: [0.36, 0.37, 0.375], rough: 0.7 }, aluminum: { base: [0.80, 0.81, 0.82], rough: 0.45, metal: 1 }, hm_door: { base: [0.30, 0.31, 0.32], rough: 0.5 },
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
   glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 },

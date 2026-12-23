@@ -5,7 +5,7 @@
 namespace
 {
 	// src/ui/synth.ts METAL: the materials that sound underfoot
-	const TCHAR* METAL[] = { TEXT("steel"), TEXT("steel_primer"), TEXT("safety_yellow"), TEXT("black_paint"), TEXT("checker_plate"), TEXT("rail") };
+	const TCHAR* METAL[] = { TEXT("steel"), TEXT("steel_primer"), TEXT("safety_yellow"), TEXT("black_paint"), TEXT("checker_plate"), TEXT("rail"), TEXT("aluminum") };
 	constexpr double NEAR = 2.0;   // cm: a point on a box's face is in it
 }
 

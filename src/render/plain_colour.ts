@@ -10,7 +10,7 @@ export const DEV_KEY = 'columns, braces, wall steel: blue-gray  ·  beams, posts
 
 const MAT: Record<string, number> = {
   concrete: 0xa9a598, slab: 0xc9c7be, slab_trowel: 0xc9c7be, concrete_rough: 0xb3a78e, cmu: 0xc08a68, slurry: 0xb79f78, rock: 0x77746e, fill: 0x8f7a5c,
-  filter_stone: 0x9d9a90, ballast: 0x86868a, steel_primer: 0xb5523f, steel: 0x8b8f96, rail: 0x7a4a33, timber: 0x5d4a3a, safety_yellow: 0xe3b320, black_paint: 0x2f3236, checker_plate: 0x9aa0a6, galv_deck: 0xb4b9bb, rigid_insul: 0xa9c6de,
+  filter_stone: 0x9d9a90, ballast: 0x86868a, steel_primer: 0xb5523f, steel: 0x8b8f96, rail: 0x7a4a33, timber: 0x5d4a3a, safety_yellow: 0xe3b320, black_paint: 0x2f3236, checker_plate: 0x9aa0a6, galv_deck: 0xb4b9bb, aluminum: 0xc3c8cc, rigid_insul: 0xa9c6de,
   paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, porcelain: 0x8a6f58, glass: 0x9fc4d4,
 };
 /** a solid's colour (sRGB, 0xrrggbb) */

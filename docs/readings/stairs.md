@@ -73,3 +73,21 @@ Sheets: A-A-22 rev 18, A-A-24 rev 15, A-A-26 rev 14, A-A-28 rev 13, A-A-30 rev 1
 - **Iron ladders** at Floor 7: beside 901, beside 908 and in Stair 3 "up to riser control valve"; at the 804 / 805 closet "up to transformer space, set to clear beam above" (Floor 8, slab (+12'-4"), "3'-0" high guard rail" along its south edge, 4" curb round the shaft).
 - **Guard rails 3'-0"** at Floor 7: on the curbs of the A.C. shafts by 902 and by 907.
 - **60 deg. iron stairs** from Floor 6 to the catwalk: west by 801 - 901 at S 93'-2 1/2" - 96'-2 1/2", 1'-10" / 3'-0" (rev 17), east the same; catwalk El 381'-6", Floor 6 El 378'-6": **3'-0" up**.
+
+### As built (v2.12.4; every run closes on the sheets' strings)
+| Stair | storey | El | risers | arriving nosing on the platform | start | head: the slab's edge |
+|---|---|---|---|---|---|---|
+| 2 (1 is the other hand: strings that add up to 207'-2") | 6 - 7 | 378'-6" - 390'-8" | 9 + 10 | E 157'-0 1/2" | Floor 6's edge 163'-4 1/2" | 164'-2" |
+| | 7 - 8 | 390'-8" - 402'-4" | 10 + 9 | 157'-10" | on the floor, 164'-11 1/2", the first tread rounded | 164'-2" |
+| | 8 - 9 | 402'-4" - 414'-0" | 10 + 9 | 157'-0 1/2" | 164'-2" | 163'-4 1/2" |
+| 3 | 6 - 7 | | 9 + 10 | S 113'-3 1/2" | 119'-7 1/2" | 120'-5" |
+| | 7 - 8 | | 10 + 9 | 114'-1" | on the floor, 121'-2 1/2" | 120'-5" |
+| | 8 - 9 | | 10 + 9 | 113'-3 1/2" | 120'-5" | 119'-7 1/2" |
+- The last storey is built whole; Floor 9's slab is not there, so its top nosing has no anchors yet (`waits` in `stairs.json`: take it out with Floor 9).
+- At Floor 7 the flight up starts on the floor and its second nosing falls on the slab's edge, where the flight from below arrives: one newel for both, 4'-6" high.
+- **Raised stair floors** (+0'-8") on the slab at (-0'-2"): Stair 2 E 175'-7" - 164'-2" x S 88'-6 1/2" - 80'-0 1/2", on to S 79'-2" (scaled) beside the ladder; Stair 1 the other hand; Stair 3 E 99'-11" - 90'-0" x S 127'-5 1/2" - 120'-5".  The other raised rooms and corridors and their ramps are finishes: not built.
+- **Ladders** (`ladder.ts`, black): beside 901 and 908, middle S 77'-8 1/2", 1'-6" wide, welded to the column, top El 400 (ASSUMED, under the ring's casing); in Stair 3, middle E 94'-9", 3" off the north wall's line, up to the casing over it; by 804, middle E 93'-6 1/2", 2'-0" wide, 4 1/4" off the slab's edge, up to the transformer's space; **two goosenecks up to the sub-stations' roofs** (+14'-0"): the south one E 129'-6", S 33'-7" (1'-7" north of the post at 32'-0", scaled); the north one E 77'-8", its symbol lost in the scan, placed the same way from its post, S 160'-7".
+- **Guard rails 3'-0"** (`guard_rail.ts`, yellow): on the curbs of the six A.C. duct openings of A-A-31; at the A.C. shafts by 2947 (both), 902, 907, the two by 603; round the duct's opening by the plenum, E 36'-0" - 34'-2" x S 159'-4" - 154'-6", whose curb (A-A-32 rev 19) was missing; at Floor 8 along the transformer's space, S 96'-1 1/2", with the 4" curb round the shaft beside it.
+- **The setback's railing** (`setback_rail.ts`; A-AB-313 E / H, A-AB-314 A / C, A-AB-317 A, A-AB-322 B): two aluminum bars 3/4" x 3/4", the top one's top 4'-2" over the structural slab, the other 1'-5" under it, their outer face 1'-9" from the columns' reference line; a post and an arm at every column on a 1/4" x 6" x 6" plate, four fasteners, on a 1/4" x 6" bent plate welded to the column.  59 brackets a wall; the last one 5 3/4" in from the end column's middle (8" on the sheet: the bent plate would miss the steel).
+- **The louvre posts' bases** (the user: "aren't the bases of these strut walls encased?"): A-AB-322 B, A-AB-314 C, A-AB-317 E / F: concrete 1'-0" wide from the wall's curb to 2 1/2" past the post's inner flange, "top of conc. curb El. +1'-1"", at all 36.  Book 8's sheet (8-AB2-10.5) says "see Archt.".
+- **No grating** is drawn on Floors 7 and 8 apart from the catwalk's.

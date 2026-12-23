@@ -5,7 +5,7 @@ strings on a 1" raster; the corners as polygons.  The readings: docs/readings/f7
   npx esbuild tools/plans/band_dump.ts --bundle --platform=node --format=esm --outfile=band_dump.mjs --loader:.json=json
   ONLY=F7,F8 Q="$(python tools/plans/f7_concrete.py --query)" OUT=band7.json node band_dump.mjs
 usage: python tools/plans/f7_concrete.py band7.json [plan.png]   -> data/tower_a/f7_concrete.json"""
-import json, os, sys
+import json, math, os, sys
 from collections import Counter, defaultdict
 import numpy as np
 
@@ -109,6 +109,17 @@ K((36, 9), (34, 2), (73, 6.5), (73, .5), c6 + ': round the conduits\' shaft'); K
 for w, e, n, s in RING:
     w, e, n, s, h = fz(w), fz(e), fz(n), fz(s), 6 * IN
     for q in ((w - h, e + h, n - h, n), (w - h, e + h, s, s + h), (w - h, w, n - h, s + h), (e, e + h, n - h, s + h)): K(*q, ca)
+# v2.12.4: the curb round the duct's opening by the plenum (A-A-32), and the base round every louvre post (the user: "aren't the bases of these strut walls encased?")
+cp = 'A-A-32: "conc. curb" round the A.C. duct\'s opening by the plenum, 6"'; K((37, 3), (33, 8), (159, 10), (159, 4), cp); K((37, 3), (36, 9), (159, 10), (156, 4), cp); K((34, 2), (33, 8), (159, 10), (154, 0), cp); K((36, 9), (33, 8), (154, 6), (154, 0), cp)
+sb7 = 'A-AB-322 B, -314 C, -317 E / F: the concrete base round the louvre post, 1\'-0" wide, "top of conc. curb El. +1\'-1\"" (its cement base with the finishes)'
+LP = {}
+for q in json.load(open(DATA('f8_framing.json'), encoding='utf-8'))['conn_parts']:
+    if q['tag'].startswith('louvre') and q['tag'].endswith('flange'): b = LP.setdefault(q['g'], [9e9, -9e9, 9e9, -9e9]); b[:] = min(b[0], q['lo'][0]), max(b[1], q['hi'][0]), min(b[2], q['lo'][2]), max(b[3], q['hi'][2])
+assert len(LP) == 36
+for x0, x1, z0, z1 in LP.values():
+    r0, r1 = 96.256 - 2.5 * IN, REF - (5 + 7 / 12)              # 2 1/2" past the inner flange; the wall's curb
+    if abs(z0) > 96: m, a = (x0 + x1) / 2, sorted((math.copysign(r0, z0), math.copysign(r1, z0))); K(m - .5, m + .5, a[0], a[1], sb7, 13.)
+    else: m, a = (z0 + z1) / 2, sorted((math.copysign(r0, x0), math.copysign(r1, x0))); K(a[0], a[1], m - .5, m + .5, sb7, 13.)
 # the wall's sills and curbs (8-AB2-10.1 detail C, 10.5 detail Q)
 v_ = lambda v: REF - v; EC = v_(6 + 11 / 12); BC = v_(10 + 6.25 / 12); s1, s2, s3 = v_(1 + 6.5 / 12), v_(4 + 11 / 12), v_(5 + 7 / 12)
 bb = '8-AB2-10.1 B-B: the sill along the wall, 1\'-6 1/2" from the columns\' line, its top (+1\'-1")'; aa = '8-AB2-10.1 A-A: the curb 4\'-11" inside the columns\' line, 8" wide, its top (+1\'-9")'
@@ -318,7 +329,38 @@ between(at(s_(117, .5), -15), s_(117, 5), s_(116, 8), s_(126, 8.5), '703', CB); 
 one = lambda no: next(m for m in ms if m['no'] == no)
 case(one(4282), s_(116, 8), s_(106, 10), s_(116, 10.5), s_(116, 2.5), CB, 2); case(one(4281), s_(100, 4), s_(89, 7), s_(121, 1.5), s_(120, 5.4), CB, 2)
 case(at(s_(164, 7), 20), s_(165, .5), s_(164, 2), s_(89, 1), s_(80, 5.5), CB); case(at(s_(42, 7), 20), s_(43, 0), s_(42, 1.5), s_(89, 1), s_(80, 5.5), CB)
-out = dict(level='F7', source='SCA-17 rev 3, SCA-18 rev 3 (Concrete plans, Floor 7), SA-156 rev 3 (its steel deck); 8-AB2, 8-AB3, 7-AB5', raster_in=1, slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=[], rakes=[], studs=[], prisms=[], guards=[], ladders=[],
+# ================================================================ v2.12.4: the raised stair floors, the guard rails, the ladders, the setback's railing
+FILL = 'A-A-31 note 6, A-A-32: the stair\'s floor raised to (+0\'-8"), light-weight fill on the slab with a cement finish'
+XB = [(q['x0'], q['x1'], q['z0'], q['z1']) for q in boxes] + [r for ps in PROF.values() for r in ps]
+def fill(w, e, n, s, what):
+    for a in less((fz(w), fz(e), fz(n), fz(s)), XB): boxes.append(dict(x0=rd(a[0]), x1=rd(a[1]), z0=rd(a[2]), z1=rd(a[3]), bot=rd(TOP, 5), top=rd(el(8), 5), tag='fill', mat='slab', src=f'{FILL}: {what}')); XB.append(a)
+OH = lambda t: (lambda v: (int(v // 12), v % 12))(2486 - (t[0] * 12 + t[1]))      # Stair 1 is Stair 2 the other hand (strings that add up to 207'-2")
+for w, e, n, s, what in (((175, 7), (170, 3), (88, 6.5), (80, .5), 'the vestibule and the platform beside it'), ((175, 7), (170, 5), (80, .5), (79, 2), 'the platform by the ladder (its south edge scaled)'), ((170, 3), (164, 2), (88, 4.5), (80, .5), 'the stair\'s floor')):
+    fill(w, e, n, s, 'Stair 2, ' + what); fill(OH(e), OH(w), n, s, 'Stair 1, ' + what)
+fill((99, 11), (90, 0), (127, 5.5), (120, 5), 'Stair 3\'s floor')
+GUARDS = []
+def rail(src, *pts, top=8., drops=()):
+    GUARDS.append(dict(pts=[[fz(x), fz(z)] for x, z in pts], base=rd(el(top), 5), h=3.0, mat='safety_yellow', src=src + ' (1 1/2" std pipe, ASSUMED make; yellow as a rule, the user)', **(dict(drops=list(drops)) if drops else {})))
+g31 = 'A-A-31: "3\'-0" iron guard rail" on the curb round the A.C. duct\'s opening'; g32 = 'A-A-32: "conc. curb with 3\'-0" iron guard rail over"'
+for w, e, n, s in RING:
+    w, e, n, s, h = fz(w), fz(e), fz(n), fz(s), 3 * IN; rail(g31, (w - h, n - h), (e + h, n - h), (e + h, s + h), (w - h, s + h), (w - h, n - h))
+for w, e in (((161, 8), (152, 5)), ((54, 9), (45, 6))): rail(g32 + ', the A.C. shaft', (w, (123, 3.5)), (e, (123, 3.5)), top=20.)
+rail(g32 + ', the A.C. shaft by 902', ((151, 11), (83, 10.5)), ((144, 1.5), (83, 10.5)), ((144, 1.5), (80, 3)))
+rail(g32 + ', the A.C. shafts by 907', ((55, 3), (83, 10.5)), ((63, 2.5), (83, 10.5)), ((63, 2.5), (83, 2.5)), ((71, .5), (83, 2.5)), ((71, .5), (80, 3)))
+rail(g32 + ', the A.C. shaft', ((113, 5), (126, 5)), ((113, 5), (116, 5.5)), top=16.)
+rail(g32 + ', the A.C. shaft by 603', ((109, 6), (126, 5)), ((109, 6), (121, 1.5)), ((107, 0), (121, 1.5)), ((107, 0), (126, 5)), top=16., drops=[dict(x0=s_(107, 2.5), x1=s_(106, 9), z0=s_(126, 8), z1=s_(121, 0), base=rd(el(8), 5))])
+rail('A-A-32: "opening for A.C. duct, conc. curb with 3\'-0" high guard rail over", by the plenum', ((37, 0), (156, 7)), ((37, 0), (159, 7)), ((33, 11), (159, 7)), ((33, 11), (154, 3)), ((36, 6), (154, 3)))
+LADDERS = []; a31l = 'A-A-31'; rv = 'A-A-32: "iron ladder up to riser control valve"'
+for name, face, out, x in (('beside 901', fz((170, 3)), -1, 0), ('beside 908', fz((36, 11)), 1, 0)):
+    LADDERS.append(dict(name=name, axis='x', out=out, face=face, at=s_(77, 8.5), bot=rd(TOP, 5), top=400.0, bracket=[391.6, 399.4], on='column', cc=1.5, off=rd(8.5 * IN), reach=394.5, src=rv + ' (its height ASSUMED)'))
+LADDERS.append(dict(name='in Stair 3', axis='z', out=1, face=s_(127, 5.5), at=s_(94, 9), bot=rd(el(8), 5), top=rd(400.4275, 5), bracket=[], soffit=True, cc=rd(17.5 * IN), off=.25, reach=394.5, src=rv + ' (its height ASSUMED: up to the casing over it)'))
+LADDERS.append(dict(name='by 804, up to the transformer\'s space', axis='z', out=1, face=s_(95, 9.5), at=s_(93, 6.5), bot=rd(TOP, 5), top=rd(390 + 148.1 / 12, 5), bracket=[402.16], on='slab\'s edge', cc=2.0, off=rd(4.25 * IN), src='A-A-32: "iron ladder up to transformer space, set to clear beam above"'))
+gn = 'A-A-31: "iron gooseneck ladder up to roof of elec. sub-station at El. (+14\'-0")"'
+LADDERS += [dict(name='to the north sub-station\'s roof', axis='x', out=1, face=s_(77, 8), at=s_(160, 7), bot=rd(TOP, 5), top=404.0, inset=rd(4 * IN), bracket=[403.81], on='slab\'s edge', src=gn + ', placed as the south one from the post (scaled)'),
+    dict(name='to the south sub-station\'s roof', axis='x', out=-1, face=s_(129, 6), at=s_(33, 7), bot=rd(TOP, 5), top=404.0, inset=rd(4 * IN), bracket=[403.81], on='slab\'s edge', src=gn + ' (scaled)')]
+RAILING = dict(top=rd(TOP + 50 * IN, 5), low=rd(TOP + 33 * IN, 5), near=rd(REF - 21 * IN, 5), cover=rd(REF - 17.5 * IN, 5), steel=102.497, at=[rd(10 / 3 * k, 5) for k in range(-28, 29)], end=96.19,
+    src='A-AB-313 E / H, -314 A / C, -317 A, -322 B: the mechanical floor\'s railing along the setback, 3/4" x 3/4" aluminum')
+out = dict(level='F7', source='SCA-17 rev 3, SCA-18 rev 3 (Concrete plans, Floor 7), SA-156 rev 3 (its steel deck); 8-AB2, 8-AB3, 7-AB5', raster_in=1, slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=[], rakes=[], studs=[], prisms=[], guards=GUARDS, ladders=LADDERS, railing=RAILING,
            walls=[], stairs=[], steps=[], ramps=[], bays=[], openings=[dict(what=o[-1], x0=o[0], x1=o[1], z0=o[2], z1=o[3]) for o in OPEN], zones=[], deck=dict(flat=DT, valley=DB, sheet=rd(SHT, 6), strips=strips, angles=angles))
 json.dump(out, open(DATA('f7_concrete.json'), 'w', newline='\n'), indent=0)
 print('F7:', len(slabs), 'slab pieces', dict(Counter(rd(s['t'] * 12, 2) for s in slabs)), ';', len(casings), 'casings;', len(boxes), 'curb pieces;', len(polys), 'corner pieces;', len(OPEN), 'openings;', len(strips), 'deck strips,', sum(len(q['cuts']) for q in strips), 'cuts,', len(angles), 'angle legs; cells:', dict(LIKE))

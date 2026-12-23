@@ -34,6 +34,7 @@ import { buildIronStair, type IronStair } from './iron_stair';
 import { stud, type Stud } from './framing';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
 import { buildGuard, type Guard } from './guard_rail';
+import { buildRailing, type Railing } from './setback_rail';
 import { buildLadder, type Ladder } from './ladder';
 
 interface Slab { x0: number; z0: number; x1: number; z1: number; top: number; t: number }
@@ -49,7 +50,7 @@ interface Box { x0: number; x1: number; z0: number; z1: number; bot: number; top
 interface Prism { pts: [number, number][]; z0: number; z1: number; tag: string; mat: string; src: string }   // (x, El) outline, between two z's
 interface Slope { pts: P2[]; bot: number; plane: [number, number, number]; tag: string; src: string }   // a convex plan outline, its top the plane El = c + a x + b z ([a, b, c])
 interface Rake { x: number; el: number; slope: number; half: number; t: number; z0: number; z1: number; cuts: [number, number, number, number][]; cham: number; tag: string; mat?: string; src: string }   // v2.10.4: a bar up along the wall, its top through (x, el)
-interface Data { level: string; source: string; slopes?: Slope[]; rakes?: Rake[]; studs?: Stud[]; guards?: Guard[]; ladders?: Ladder[]; deck?: Deck; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
+interface Data { level: string; source: string; slopes?: Slope[]; rakes?: Rake[]; studs?: Stud[]; guards?: Guard[]; ladders?: Ladder[]; railing?: Railing; deck?: Deck; prisms?: Prism[]; polys?: Poly[]; boxes?: Box[]; ramps?: Ramp[]; collars?: Collar[]; slabs: Slab2[]; casings: Casing[]; walls: Wall[]; stairs: Stair[]; steps: Step[]; bays: { opening: boolean; why: string; top: number }[] }
 const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
@@ -211,6 +212,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
     }
   }
   for (const k of D.ladders ?? []) buildLadder(w, k, `arch:${lv}:ladder`);                 // A-A-9's gooseneck ladders (v2.6.8)
+  if (D.railing) buildRailing(w, D.railing, lv);                                           // v2.12.4: Floor 7's aluminum railing along the setback
   // 20-A-73's soffit clips
   let clips = 0;
   if (level === 'B5') for (const p of (b5f as unknown as { posts: { x: number; z: number; base: string; cap: { w: number }; carries: number[] }[]; members: { no: number; a: number[]; b: number[] }[] }).posts) {

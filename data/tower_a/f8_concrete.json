@@ -2529,6 +2529,28 @@
 ],
 "boxes": [
 {
+"x0": 11.083,
+"x1": 11.4163,
+"z0": 2.2913,
+"z1": 6.958,
+"bot": 402.34167,
+"top": 402.675,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-32: \"4\" high conc. curb\" round the shaft by 805"
+},
+{
+"x0": 11.4163,
+"x1": 13.583,
+"z0": 6.6247,
+"z1": 6.958,
+"bot": 402.34167,
+"top": 402.675,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-32: \"4\" high conc. curb\" round the shaft by 805"
+},
+{
 "x0": -23.8337,
 "x1": -19.167,
 "z0": 90.708,
@@ -2842,7 +2864,24 @@
 "rakes": [],
 "studs": [],
 "prisms": [],
-"guards": [],
+"guards": [
+{
+"pts": [
+[
+5.4163,
+7.458
+],
+[
+8.833,
+7.458
+]
+],
+"base": 402.34167,
+"h": 3.0,
+"mat": "safety_yellow",
+"src": "A-A-32: \"3'-0\" high guard rail\" along the transformer's space, up to the ladder (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
+}
+],
 "ladders": [],
 "walls": [],
 "stairs": [],

@@ -55,6 +55,9 @@ sp = 'the transformer\'s space by 804'; slab((100, 9), (89, 2), (127, 7.5), (120
 nar = '8-AB3-3.1 A-A / B-B, SCA-19: the narrow slab on the bare beam, El. (+12\'-4"), '
 slab((99, 9), (90, 0), (101, 10.5), (95, 9.5), T8, ld + sp, [((92, 2), (90, 0), (101, 3.5), (96, 11.5))]); slab((100, 4), (99, 9), (101, 10.5), (101, 5), T8, ld + sp); slab((100, 1), (99, 9), (99, 5), (95, 9.5), T8, ld + sp)
 slab((100, 4), (98, 3), (104, 9), (101, 10.5), T8, nar + '4395'); slab((99, 11), (98, 3), (107, 6), (104, 9), T8, nar + '4395'); slab((90, 0), (89, 2), (107, 6), (95, 9.5), T8, nar + '4414'); slab((89, 2), (81, 1.75), (96, 7.5), (95, 9.5), T8, nar + '4433', t=4.65)
+# v2.12.4: the transformer's space (A-A-32 / -34): the 4" curb round the shaft beside it, and its guard rail up to the ladder
+cs = 'A-A-32: "4\" high conc. curb" round the shaft by 805'; box((92, 6), (92, 2), (101, 3.5), (96, 7.5), T8, T8 + 4, 'curb', cs, 'slab'); box((92, 2), (90, 0), (96, 11.5), (96, 7.5), T8, T8 + 4, 'curb', cs, 'slab')
+GUARDS = [dict(pts=[[v_((98, 2)), v_((96, 1.5))], [v_((94, 9)), v_((96, 1.5))]], base=round(390 + T8 / 12, 5), h=3.0, mat='safety_yellow', src='A-A-32: "3\'-0\" high guard rail" along the transformer\'s space, up to the ladder (1 1/2" std pipe, ASSUMED make; yellow as a rule, the user)')]
 # the curbs round the south and north roofs' pairs of openings, 6", (+14'-8") (SCA-143)
 for o in (SO[3], SO[4], NO[3], NO[4]):
     w, e, n, s = map(v_, o); h = .5
@@ -98,6 +101,6 @@ for b, top, m, w, e, n, s in sorted(CASE, key=lambda c: c[0]):
             for g0, g1 in ((c[1], w), (e, c[0])):
                 if 1e-3 < g1 - g0 < 1.51 * IN: R_.append((g0, g1, max(n, c[2]), min(s, c[3]))); near_col += 1
     for r in R_: lay(*r, el(b), el(top), lambda q: casings.append(dict(x0=rd(q[0]), z0=rd(q[2]), x1=rd(q[1]), z1=rd(q[3]), bot=rd(q[4], 5), top=rd(q[5], 5), no=m['no'], shape=m['shape'], cov=.25)))
-out = dict(level='F8', source='SCA-19 rev 2 (Concrete plan, Floor 8, core), SCA-143 rev 3; 8-AB3-2, 3, 12, 13', slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=[], rakes=[], studs=[], prisms=[], guards=[], ladders=[], walls=[], stairs=[], steps=[], ramps=[], bays=[], openings=[], zones=[])
+out = dict(level='F8', source='SCA-19 rev 2 (Concrete plan, Floor 8, core), SCA-143 rev 3; 8-AB3-2, 3, 12, 13', slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=[], rakes=[], studs=[], prisms=[], guards=GUARDS, ladders=[], walls=[], stairs=[], steps=[], ramps=[], bays=[], openings=[], zones=[])
 json.dump(out, open(DATA('f8_concrete.json'), 'w', newline='\n'), indent=0)
 print('F8:', len(slabs), 'slab pieces,', len(casings), 'casing pieces for', len(CASE), 'casings,', len(boxes), 'curbs and walls,', near_col, 'fills beside columns')

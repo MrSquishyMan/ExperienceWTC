@@ -10,6 +10,7 @@
 //   plain      the side bars end at `top` (the pits': the curb's top), a bent bar to the pit's wall near the top and the bottom
 //   v2.9.4     `hold`: a ladder that ends at a slab's edge (A-A-20's in the steam shaft): the bars' backs against the edge, a clip angle outside each bar on to it;
 //              `cc`, `off`: its own width and stand-off; `reach`: the feet's highest El where nothing is there to step off on to (the body stops and climbs down)
+//   v2.12.4    `on`: what the bent bars hold to (a column's face: welded); `soffit`: the head clipped to the concrete over it
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
@@ -19,7 +20,7 @@ import { pipeAlong } from './iron_stair';
 
 /** axis: the way the ladder stands off the wall (x or z), out: its sign; face: the roof's edge; at: the ladder's middle along the wall */
 /** inset: the gooseneck's return in from the edge (none: a plain ladder); bracket: the bent bars' elevations */
-export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number }
+export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number; on?: string; soffit?: boolean }
 const IN = 1 / 12;
 export const LADDER_CC = 21.5 * IN;
 
@@ -60,16 +61,22 @@ export function buildLadder(w: World, k: Ladder, own: string) {
       bolt(P(sb + LT, o(1.85 * IN), k.hold), [-e[0], 0, -e[2]], UP, LT + 2 * IN, 'anchor', 'anchor 5/8" into the slab\'s edge');
     }
     // the bent bars back to the roof beam's casing or the pit's wall
-    const BT = 0.375 * IN, on = neck ? 'casing' : 'wall';
+    const BT = 0.375 * IN, on = k.on ?? (neck ? 'casing' : 'wall'), weld = k.on === 'column';
     for (const yb of k.bracket) {
     box(0, OFF + D / 2, o(0), o(BT), yb - IN, yb + IN, 'bracket', `bent bar 2" x 3/8" from the side bar to the ${on}`);
-    box(0, BT, o(BT), o(3.25 * IN), yb - IN, yb + IN, 'bracket', `bent bar 2" x 3/8", its leg on the ${on}`);
+    box(0, BT, o(BT), o(3.25 * IN), yb - IN, yb + IN, 'bracket', `bent bar 2" x 3/8", its leg ${weld ? 'welded to' : 'on'} the ${on}`);
     bolt(P(OFF, o(BT), yb), [c[0] * -sg, 0, c[2] * -sg], UP, BT + T, 'bolt', 'bolt 5/8", the bent bar to the side bar');
-    bolt(P(BT, o(2.2 * IN), yb), [-e[0], 0, -e[2]], UP, BT + 1.25 * IN, 'anchor', `anchor 5/8" into the ${on}`);
+    if (!weld) bolt(P(BT, o(2.2 * IN), yb), [-e[0], 0, -e[2]], UP, BT + 1.25 * IN, 'anchor', `anchor 5/8" into the ${on}`);
+    }
+    if (k.soffit) {                                                             // (v2.12.4, Stair 3's at Floor 7: its head up to the casing over it, the feet's clip angles upside down)
+      const where = 'clip angle L3 x 3 x 1/4 x 0\'-2 1/2" on the casing\'s underside', y = k.top;
+      box(OFF - LW / 2, OFF + LW / 2, o(0), o(LT), y - LG, y - LT, 'clip', where); box(OFF - LW / 2, OFF + LW / 2, o(0), o(LG), y - LT, y, 'clip', where);
+      bolt(P(OFF, o(LT), y - 1.85 * IN), [c[0] * -sg, 0, c[2] * -sg], UP, LT + T, 'bolt', 'bolt 5/8", the clip angle to the side bar');
+      bolt(P(OFF, o(1.85 * IN), y - LT), UP, e, LT + 2 * IN, 'anchor', 'anchor 5/8" into the casing');
     }
   }
   const n = Math.ceil(k.top - k.bot - 1e-6), r = (k.top - k.bot) / n, rr = 0.375 * IN, L = CC - T;
-  for (let i = 1; i <= n; i++)
+  for (let i = 1; i <= n - (k.soffit ? 1 : 0); i++)
     pipeAlong(w, P(OFF, -L / 2, k.bot + i * r), P(OFF, L / 2, k.bot + i * r), rr, rr, [], tag('rung'), src(`rung 3/4" round, ${(r * 12).toFixed(2)}" apart`), 24, mat);
   // for the body (v2.6.9, the user: E or a click takes hold, W up, S down, off at either end): in front of the bars; off at the foot 2'-4" from the wall, at
   // the top behind the goosenecks (the pits': behind the curb, through the rail's opening)

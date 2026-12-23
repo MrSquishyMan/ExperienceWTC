@@ -4,7 +4,7 @@
 /** what the feet are on (silent since v2.7.15; v2.6.9; here from player.ts since v2.7.10, with the rule below, for the Unreal export) */
 export type Underfoot = 'grate' | 'stair' | 'plate' | 'steel' | 'rung';
 /** the materials that sound underfoot: metal; concrete and the rest are silent */
-export const METAL = new Set(['steel', 'steel_primer', 'safety_yellow', 'black_paint', 'checker_plate', 'rail']);
+export const METAL = new Set(['steel', 'steel_primer', 'safety_yellow', 'black_paint', 'checker_plate', 'rail', 'aluminum']);
 /** the sound of a solid underfoot: a grating's bars, a stair's or a ladder's pieces, a checkered plate, other steel; null where silent */
 export function underfootOf(s: { tag: string; mat: string }): Underfoot | null {
   if (!METAL.has(s.mat)) return null;

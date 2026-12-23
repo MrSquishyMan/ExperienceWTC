@@ -1,6 +1,6 @@
 // TOWER A — a floor's steel deck (v2.12.3, Floor 7: SA-156, 7-AB5-5): fluted 22 ga. sheet, 1 1/2" deep, between the floor beams, its ribs along them, the slab
 // cast on it.  The strips (where a sheet runs, what is cut out of it) come from tools/plans/f7_concrete.py; here each rib is folded: a flat, a side down, the valley's
-// bottom, a side up, the four mitred on each other, each only where no cut takes it.  Only the underside is built (the slab lies on the rest).
+// bottom, a side up, the four mitred on each other, each only where no cut takes it.  Both its faces are built (v2.12.4, the user: it is seen from above with the concrete off).
 //   section (ASSUMED, a common 6" deck: the sheets give the depth and the gauge): ribs 6" apart, 1 3/4" at the bottom, 2 1/2" at the top
 //   the concrete in the ribs: seen only at the sheets' ends (the openings' edges), so only its ends are built
 // Tags: str:f7:deck (the sheet), str:f7:deck:angle (the angles its ends stand on), arch:f7:slab:rib
@@ -59,7 +59,7 @@ export function buildDeck(w: World, D: Deck, lv: string): { ribs: number; pieces
           const c0 = p[0] + T[0] * mx + N[0] * t / 2, y0 = p[1] + T[1] * mx + N[1] * t / 2, c = at(c0, y0, (a0 + a1) / 2), cuts: Plane[] = [];
           if (Math.abs(s0) > 1e-6) cuts.push([-t, s0, 0, mx * t - s0 * t / 2]);          // (through (0, 0) and (s0, t), keeping the far side)
           if (Math.abs(s1) > 1e-6) cuts.push([t, -s1, 0, (L - mx) * t - s1 * -t / 2]);
-          w.solid({ c, h: [(hi - lo) / 2, t / 2, (a1 - a0) / 2], axes: [X, Y, Z], cuts: [...cuts, ...chamfer(c, X, Y, Z)], mat: 'galv_deck', faces: FACE.NY, collide: false, src: q.src, tag: `str:${lv}:deck` }).faces = FACE.NY; pieces++;
+          w.solid({ c, h: [(hi - lo) / 2, t / 2, (a1 - a0) / 2], axes: [X, Y, Z], cuts: [...cuts, ...chamfer(c, X, Y, Z)], mat: 'galv_deck', faces: FACE.NY | FACE.PY, collide: false, src: q.src, tag: `str:${lv}:deck` }).faces = FACE.NY | FACE.PY; pieces++;
         }
       }
     }

@@ -1,10 +1,10 @@
 {
- "_source": "tools/plans/stairs.py: A-A-11, 13, 15, 17, 18, 20, 22, 24, 26, 28, 30; A-AB-204, 205",
+ "_source": "tools/plans/stairs.py: A-A-11, 13, 15, 17, 18, 20, 22, 24, 26, 28, 30, 32, 34; A-AB-204, 205",
  "stairs": [
   {
    "id": "3",
    "name": "Stair No. 3",
-   "sheet": "A-A-30 / 28 / 26 / 24 / 22 / 20 / 17 / 15 / 13 / 11",
+   "sheet": "A-A-34 / 32 / 30 / 28 / 26 / 24 / 22 / 20 / 17 / 15 / 13 / 11",
    "axis": "z",
    "flights": [
     {
@@ -363,6 +363,108 @@
      "rail": true,
      "footPlat": "367P",
      "edge": -16.04167
+    },
+    {
+     "id": "378.5a",
+     "what": "Floor 6 up to the platform",
+     "dir": 1,
+     "u1": -16.04167,
+     "n": 9,
+     "bot": 378.5,
+     "r": 0.64035,
+     "g": 0.79167,
+     "wallT": 13.55833,
+     "gapT": 8.79167,
+     "foot": "edge",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "378.5P",
+     "edge": -16.04167
+    },
+    {
+     "id": "378.5b",
+     "what": "the platform up to Floor 7",
+     "dir": -1,
+     "u1": -9.625,
+     "n": 10,
+     "bot": 384.26316,
+     "r": 0.64035,
+     "g": 0.79167,
+     "wallT": 3.66667,
+     "gapT": 8.45833,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "378.5P",
+     "edge": -16.83333
+    },
+    {
+     "id": "390.667a",
+     "what": "Floor 7 up to the platform",
+     "dir": 1,
+     "u1": -17.625,
+     "n": 10,
+     "bot": 390.66667,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 13.55833,
+     "gapT": 8.79167,
+     "foot": "floor",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "390.667P"
+    },
+    {
+     "id": "390.667b",
+     "what": "the platform up to Floor 8",
+     "dir": -1,
+     "u1": -10.41667,
+     "n": 9,
+     "bot": 396.80702,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 3.66667,
+     "gapT": 8.45833,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "390.667P",
+     "edge": -16.83333
+    },
+    {
+     "id": "402.333a",
+     "what": "Floor 8 up to the platform",
+     "dir": 1,
+     "u1": -16.83333,
+     "n": 10,
+     "bot": 402.33333,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 13.55833,
+     "gapT": 8.79167,
+     "foot": "edge",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "402.333P",
+     "edge": -16.83333
+    },
+    {
+     "id": "402.333b",
+     "what": "the platform up to Floor 9",
+     "dir": -1,
+     "u1": -9.625,
+     "n": 9,
+     "bot": 408.47368,
+     "r": 0.61404,
+     "g": 0.79167,
+     "wallT": 3.66667,
+     "gapT": 8.45833,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "402.333P",
+     "edge": -16.04167,
+     "waits": true
     }
    ],
    "platforms": [
@@ -545,6 +647,42 @@
      "t1": 3.66667,
      "rear": "wall",
      "what": "the platform at El 372.75"
+    },
+    {
+     "id": "378.5P",
+     "kind": "full",
+     "el": 384.26316,
+     "a": -9.70833,
+     "into": 1,
+     "end": -4.875,
+     "t0": 13.55833,
+     "t1": 3.66667,
+     "rear": "wall",
+     "what": "the platform at El 384.26"
+    },
+    {
+     "id": "390.667P",
+     "kind": "full",
+     "el": 396.80702,
+     "a": -10.5,
+     "into": 1,
+     "end": -4.875,
+     "t0": 13.55833,
+     "t1": 3.66667,
+     "rear": "wall",
+     "what": "the platform at El 396.81"
+    },
+    {
+     "id": "402.333P",
+     "kind": "full",
+     "el": 408.47368,
+     "a": -9.70833,
+     "into": 1,
+     "end": -4.875,
+     "t0": 13.55833,
+     "t1": 3.66667,
+     "rear": "wall",
+     "what": "the platform at El 408.47"
     }
    ],
    "newels": [
@@ -713,7 +851,55 @@
      "dir": 1,
      "t": 8.625,
      "lo": 377.16667,
-     "hi": 381.70833,
+     "hi": 382.33333,
+     "stands": false
+    },
+    {
+     "u": -9.54167,
+     "dir": -1,
+     "t": 8.625,
+     "lo": 382.92983,
+     "hi": 388.09649,
+     "stands": false
+    },
+    {
+     "u": -16.83333,
+     "dir": 1,
+     "t": 8.625,
+     "lo": 389.33333,
+     "hi": 395.16667,
+     "stands": false
+    },
+    {
+     "u": -10.33333,
+     "dir": -1,
+     "t": 8.625,
+     "lo": 395.47369,
+     "hi": 400.64035,
+     "stands": false
+    },
+    {
+     "u": -16.83333,
+     "dir": 1,
+     "t": 8.625,
+     "lo": 401.0,
+     "hi": 406.16667,
+     "stands": false
+    },
+    {
+     "u": -9.54167,
+     "dir": -1,
+     "t": 8.625,
+     "lo": 407.14035,
+     "hi": 412.30701,
+     "stands": false
+    },
+    {
+     "u": -16.04167,
+     "dir": 1,
+     "t": 8.625,
+     "lo": 412.66667,
+     "hi": 417.20833,
      "stands": false
     }
    ],
@@ -1223,7 +1409,7 @@
   {
    "id": "1",
    "name": "Stair No. 1",
-   "sheet": "A-A-22 / 24 / 26 / 28 / 30",
+   "sheet": "A-A-22 / 24 / 26 / 28 / 30 / 32 / 34",
    "axis": "x",
    "flights": [
     {
@@ -1360,6 +1546,108 @@
      "rail": true,
      "footPlat": "367P",
      "edge": 59.79167
+    },
+    {
+     "id": "378.5a",
+     "what": "Floor 6 up to the platform",
+     "dir": -1,
+     "u1": 59.79167,
+     "n": 9,
+     "bot": 378.5,
+     "r": 0.64035,
+     "g": 0.79167,
+     "wallT": 23.125,
+     "gapT": 19.33333,
+     "foot": "edge",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "378.5P",
+     "edge": 59.79167
+    },
+    {
+     "id": "378.5b",
+     "what": "the platform up to Floor 7",
+     "dir": 1,
+     "u1": 53.375,
+     "n": 10,
+     "bot": 384.26316,
+     "r": 0.64035,
+     "g": 0.79167,
+     "wallT": 15.20833,
+     "gapT": 19.0,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "378.5P",
+     "edge": 60.58333
+    },
+    {
+     "id": "390.667a",
+     "what": "Floor 7 up to the platform",
+     "dir": -1,
+     "u1": 61.375,
+     "n": 10,
+     "bot": 390.66667,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 23.125,
+     "gapT": 19.33333,
+     "foot": "floor",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "390.667P"
+    },
+    {
+     "id": "390.667b",
+     "what": "the platform up to Floor 8",
+     "dir": 1,
+     "u1": 54.16667,
+     "n": 9,
+     "bot": 396.80702,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 15.20833,
+     "gapT": 19.0,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "390.667P",
+     "edge": 60.58333
+    },
+    {
+     "id": "402.333a",
+     "what": "Floor 8 up to the platform",
+     "dir": -1,
+     "u1": 60.58333,
+     "n": 10,
+     "bot": 402.33333,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 23.125,
+     "gapT": 19.33333,
+     "foot": "edge",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "402.333P",
+     "edge": 60.58333
+    },
+    {
+     "id": "402.333b",
+     "what": "the platform up to Floor 9",
+     "dir": 1,
+     "u1": 53.375,
+     "n": 9,
+     "bot": 408.47368,
+     "r": 0.61404,
+     "g": 0.79167,
+     "wallT": 15.20833,
+     "gapT": 19.0,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "402.333P",
+     "edge": 59.79167,
+     "waits": true
     }
    ],
    "platforms": [
@@ -1410,6 +1698,42 @@
      "t1": 15.20833,
      "rear": "wall",
      "what": "the platform at El 372.75"
+    },
+    {
+     "id": "378.5P",
+     "kind": "full",
+     "el": 384.26316,
+     "a": 53.45833,
+     "into": -1,
+     "end": 49.5,
+     "t0": 23.125,
+     "t1": 15.20833,
+     "rear": "wall",
+     "what": "the platform at El 384.26"
+    },
+    {
+     "id": "390.667P",
+     "kind": "full",
+     "el": 396.80702,
+     "a": 54.25,
+     "into": -1,
+     "end": 49.5,
+     "t0": 23.125,
+     "t1": 15.20833,
+     "rear": "wall",
+     "what": "the platform at El 396.81"
+    },
+    {
+     "id": "402.333P",
+     "kind": "full",
+     "el": 408.47368,
+     "a": 53.45833,
+     "into": -1,
+     "end": 49.5,
+     "t0": 23.125,
+     "t1": 15.20833,
+     "rear": "wall",
+     "what": "the platform at El 408.47"
     }
    ],
    "newels": [
@@ -1482,7 +1806,55 @@
      "dir": -1,
      "t": 19.16667,
      "lo": 377.16667,
-     "hi": 381.70833,
+     "hi": 382.33333,
+     "stands": false
+    },
+    {
+     "u": 53.29167,
+     "dir": 1,
+     "t": 19.16667,
+     "lo": 382.92983,
+     "hi": 388.09649,
+     "stands": false
+    },
+    {
+     "u": 60.58333,
+     "dir": -1,
+     "t": 19.16667,
+     "lo": 389.33333,
+     "hi": 395.16667,
+     "stands": false
+    },
+    {
+     "u": 54.08333,
+     "dir": 1,
+     "t": 19.16667,
+     "lo": 395.47369,
+     "hi": 400.64035,
+     "stands": false
+    },
+    {
+     "u": 60.58333,
+     "dir": -1,
+     "t": 19.16667,
+     "lo": 401.0,
+     "hi": 406.16667,
+     "stands": false
+    },
+    {
+     "u": 53.29167,
+     "dir": 1,
+     "t": 19.16667,
+     "lo": 407.14035,
+     "hi": 412.30701,
+     "stands": false
+    },
+    {
+     "u": 59.79167,
+     "dir": -1,
+     "t": 19.16667,
+     "lo": 412.66667,
+     "hi": 417.20833,
      "stands": false
     }
    ],
@@ -1491,7 +1863,7 @@
   {
    "id": "2",
    "name": "Stair No. 2",
-   "sheet": "A-A-22 / 24 / 26 / 28 / 30",
+   "sheet": "A-A-22 / 24 / 26 / 28 / 30 / 32 / 34",
    "axis": "x",
    "flights": [
     {
@@ -1629,6 +2001,108 @@
      "rail": true,
      "footPlat": "367P",
      "edge": -59.79167
+    },
+    {
+     "id": "378.5a",
+     "what": "Floor 6 up to the platform",
+     "dir": 1,
+     "u1": -59.79167,
+     "n": 9,
+     "bot": 378.5,
+     "r": 0.64035,
+     "g": 0.79167,
+     "wallT": 23.125,
+     "gapT": 19.33333,
+     "foot": "edge",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "378.5P",
+     "edge": -59.79167
+    },
+    {
+     "id": "378.5b",
+     "what": "the platform up to Floor 7",
+     "dir": -1,
+     "u1": -53.375,
+     "n": 10,
+     "bot": 384.26316,
+     "r": 0.64035,
+     "g": 0.79167,
+     "wallT": 15.20833,
+     "gapT": 19.0,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "378.5P",
+     "edge": -60.58333
+    },
+    {
+     "id": "390.667a",
+     "what": "Floor 7 up to the platform",
+     "dir": 1,
+     "u1": -61.375,
+     "n": 10,
+     "bot": 390.66667,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 23.125,
+     "gapT": 19.33333,
+     "foot": "floor",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "390.667P"
+    },
+    {
+     "id": "390.667b",
+     "what": "the platform up to Floor 8",
+     "dir": -1,
+     "u1": -54.16667,
+     "n": 9,
+     "bot": 396.80702,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 15.20833,
+     "gapT": 19.0,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "390.667P",
+     "edge": -60.58333
+    },
+    {
+     "id": "402.333a",
+     "what": "Floor 8 up to the platform",
+     "dir": 1,
+     "u1": -60.58333,
+     "n": 10,
+     "bot": 402.33333,
+     "r": 0.61403,
+     "g": 0.79167,
+     "wallT": 23.125,
+     "gapT": 19.33333,
+     "foot": "edge",
+     "head": "plat",
+     "rail": true,
+     "headPlat": "402.333P",
+     "edge": -60.58333
+    },
+    {
+     "id": "402.333b",
+     "what": "the platform up to Floor 9",
+     "dir": -1,
+     "u1": -53.375,
+     "n": 9,
+     "bot": 408.47368,
+     "r": 0.61404,
+     "g": 0.79167,
+     "wallT": 15.20833,
+     "gapT": 19.0,
+     "foot": "plat",
+     "head": "edge",
+     "rail": true,
+     "footPlat": "402.333P",
+     "edge": -59.79167,
+     "waits": true
     }
    ],
    "platforms": [
@@ -1679,6 +2153,42 @@
      "t1": 15.20833,
      "rear": "wall",
      "what": "the platform at El 372.75"
+    },
+    {
+     "id": "378.5P",
+     "kind": "full",
+     "el": 384.26316,
+     "a": -53.45833,
+     "into": 1,
+     "end": -49.5,
+     "t0": 23.125,
+     "t1": 15.20833,
+     "rear": "wall",
+     "what": "the platform at El 384.26"
+    },
+    {
+     "id": "390.667P",
+     "kind": "full",
+     "el": 396.80702,
+     "a": -54.25,
+     "into": 1,
+     "end": -49.5,
+     "t0": 23.125,
+     "t1": 15.20833,
+     "rear": "wall",
+     "what": "the platform at El 396.81"
+    },
+    {
+     "id": "402.333P",
+     "kind": "full",
+     "el": 408.47368,
+     "a": -53.45833,
+     "into": 1,
+     "end": -49.5,
+     "t0": 23.125,
+     "t1": 15.20833,
+     "rear": "wall",
+     "what": "the platform at El 408.47"
     }
    ],
    "newels": [
@@ -1751,7 +2261,55 @@
      "dir": 1,
      "t": 19.16667,
      "lo": 377.16667,
-     "hi": 381.70833,
+     "hi": 382.33333,
+     "stands": false
+    },
+    {
+     "u": -53.29167,
+     "dir": -1,
+     "t": 19.16667,
+     "lo": 382.92983,
+     "hi": 388.09649,
+     "stands": false
+    },
+    {
+     "u": -60.58333,
+     "dir": 1,
+     "t": 19.16667,
+     "lo": 389.33333,
+     "hi": 395.16667,
+     "stands": false
+    },
+    {
+     "u": -54.08333,
+     "dir": -1,
+     "t": 19.16667,
+     "lo": 395.47369,
+     "hi": 400.64035,
+     "stands": false
+    },
+    {
+     "u": -60.58333,
+     "dir": 1,
+     "t": 19.16667,
+     "lo": 401.0,
+     "hi": 406.16667,
+     "stands": false
+    },
+    {
+     "u": -53.29167,
+     "dir": -1,
+     "t": 19.16667,
+     "lo": 407.14035,
+     "hi": 412.30701,
+     "stands": false
+    },
+    {
+     "u": -59.79167,
+     "dir": 1,
+     "t": 19.16667,
+     "lo": 412.66667,
+     "hi": 417.20833,
      "stands": false
     }
    ],

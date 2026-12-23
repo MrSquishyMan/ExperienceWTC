@@ -84,6 +84,7 @@ lean('curb rail, B6 north pit', 4, 242, -88, 'e'); lean('curb rail, B4 NW shaft'
 for (const s of ST.stairs) {
   const z = s.axis === 'z', D = (u: number) => z ? (u > 0 ? 's' : 'n') : (u > 0 ? 'e' : 'w'), at = (u: number, t: number): [number, number] => z ? [t, u] : [u, t];
   for (const f of s.flights) {
+    if ((f as { waits?: boolean }).waits) continue;                     // (v2.12.4: up to a floor that is not built yet)
     const t = (f.wallT + f.gapT) / 2, top = f.bot + f.n * f.r, un = f.u1 + f.dir * (f.n - 1) * f.g, run = Math.abs(un - f.u1);
     const [x0, z0] = at(f.u1 - f.dir * 1.5, t), [x1, z1] = at(un + f.dir * 1.5, t);
     walk(`${s.name}, ${f.what}, up`, x0, f.bot + 0.1, z0, D(f.dir), run + 3, Math.round(top * 1e4) / 1e4);
