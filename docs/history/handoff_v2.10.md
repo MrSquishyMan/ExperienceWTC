@@ -71,3 +71,18 @@
   448 such pairs before, none after (`zfight_scan.ts`, new option `GAP=0.06`).  Still there and older: near-coplanar pairs on B2 (44), B3 (4), B4 (44), B5 (70) and 4 small ones at Floor 1's steam shaft, 1 at 4944's casing: for round 2.10.5.
   Checks: `qa/run.py` 16 of 16 (its first run found the slab's corner triangles built as whole rectangles by the new code: put right), Unreal menu, walk and clock all pass, 235 fps in the menu test's measure (248 at v2.9.6, with other work running beside it).
   To know: `python unreal/run.py menu | walk | clock` end with exit 0 even when a check fails: read the log for FAIL.
+
+## v2.10.11, the last round (moved here in v2.12.7)
+
+- **v2.10.11 (2026-12-22): the blotches in the bounced light, the red ray tracing text, the ledges under the plaza's stairs again; v2.10 closed.**
+  *The blotches* (the user: "im beginning to notice some splotching around me"): measured by a new check, `python unreal/run.py steady`.  Lumen's store of lit surfaces cannot hold our merged blocks of steel (12 cards a mesh), so beams pulsed; the store of distant light came too slowly after a turn.
+  Now the light is worked out where a ray lands at High and Epic, more of the distant light is renewed each frame, and Epic has a probe every 8 pixels (`DefaultEngine.ini`, `DefaultScalability.ini`): Floor 2's core swims by 0.4 % where it was 3.2 %, the mean light the same (`rendering_plan.md`).
+  *The red text* (RAY TRACING GEOMETRY ...): a limit meant for streamed meshes; ours are all resident on purpose (234 MB).  Pool 1600 MB, warned at 75 %; looked at on the screen: gone, and it comes back when the limit is put low.
+  *The ledges* (the user: the column concrete "aren't quite going up against the underside"; the lip past the steel "stops randomly ... something to verify"): nothing changed.  `ledge_gap.ts` (new): the inner and side faces touch the ledge at all twelve columns; the outer face stops at the seat of
+  the plaza's stair, as 8-AB3-47.3 G-G writes it; the lip stops where SCA-12 draws it (`stairs.md`, `f1_concrete.md`).
+  *Cost* (the conversation's benchmark, nothing else on the card): Epic 220 - 244 fps -> 168 - 213 at 1600 x 900, 143 - 186 -> 101 - 125 at 2560 x 1440, under the 120 fps goal in places there; GPU memory 5.0 and 6.5 GB (`docs/bench/v2.10.11_unreal_rtx5080.txt`).
+  *The game packaged to share:* 890 MB, Microsoft's runtime in it now (`-applocaldirectory`); `standalone --smoke` good: the menu, the walk, the clock, the plain view; 2.8 GB of RAM.  Its very first start on a computer shows the menu's picture dark and rough for some seconds, while the card's
+  shaders are made; whether v2.10.6's did is not known.
+  Checks: the 12 offline checks (one part crashed, exit 0xC0000005, with two games and all parts running at once; passed by itself), QA 16 of 16, walk 62 of 62, clock 32 of 32, menu 71 of 71.
+  To know: with three Unreal windows open the 16 GB of the card run out, and the menu and clock tests fail on 12 fps: one window beside the user's own at most.  A window of ours stopped in the middle stayed as a dead process holding 4.7 GB and Live Coding's lock, so `compile` of the editor's
+  code fails until the computer is restarted (the C++ is as it was at v2.10.10, only the version line of `DefaultGame.ini` changed).

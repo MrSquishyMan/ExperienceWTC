@@ -21,9 +21,10 @@
 //   Which plate runs through at each corner follows each section (v2.0.30): F faces F2 full width (2-AB2-16 a-a); E faces E2 full
 //   width (13 c-c); D faces D2 full width (8 a-a); C sides C1 full depth (7 plan); B and the stubs sides B1 full depth (4 c-c, d-d, 5 b-b).
 //   F 363 - 372'-4" (9'-4"): the 2'-8" x 2'-3" box, F1 sides, F2 faces (2-AB2-16).
-//   E 372'-4" - 383'-8" (11'-4"): the trident.  Faces E2 a trapezoid from 2'-8" to 8'-2 3/4" wide, with the two forks cut out: 4'-9"
-//   deep, 1'-0" straight down the outer prongs' inner edges, then a 14'-2" radius to a 3" round 3" off the middle prong (2-AB2-12);
-//   sides E1 (below the diaphragm E4 at dim A) and E5 (above) along the slope; E8 the bottom (1" up); above E4 (+ dim B) the prongs'
+//   E 372'-4" - 383'-8" (11'-4"): the trident.  Faces E2 a trapezoid from 2'-8" to 8'-2 3/4" wide, with the two forks cut out: a
+//   14'-2" radius from the top of the outer prongs' inner edges (its centre 8'-2 13/16" past the far column line, 1'-2" over the top) into a 3" round
+//   centred 4'-9" down, 3" off the middle prong (2-AB2-12; v2.12.7: the 1'-0" there is a weld's length, 2-AB2-13 note 1, not a straight edge);
+//   sides E1 (to dim A) and E5 (above it) along the slope; E8 the bottom (1" up), the diaphragm E4 dim B under E1's top; above that the prongs'
 //   inner sides E6, the middle prong's sides E7 and the web E3 on the reference line from E5 to E5 (2-AB2-13).  Plates 2-AB2-14.
 //   D 383'-8" - 391'-2" (7'-6", Floor 7 1'-2" under its top): three boxes 1'-6 3/4" x 2'-3" at 3'-4" (D2 faces, D1 sides, D5 / D6
 //   diaphragms 1" in) and the spandrel PL D4 1 1/2" on the reference line from splice to splice through them, flanges D7 / D8 1'-1 1/2"
@@ -44,7 +45,7 @@
 import seats9 from '../../data/tower_a/f9_seats.json';
 import { LUG_PROUD, LUG_SRC, lugStubs } from './erection';
 import { yOf } from '../core/units';
-import { boxMinMax, type World } from '../world/world';
+import { boxMinMax, FACE, type World } from '../world/world';
 import { polyPlate, type P2 } from '../gen/plate';
 import { plateAlong } from '../gen/steel';
 import { boltAlong } from '../gen/bolt';
@@ -92,10 +93,10 @@ class B {
     this.w.solid({ ...boxMinMax([Math.min(p[0], q[0]), p[1], Math.min(p[2], q[2])], [Math.max(p[0], q[0]), q[1], Math.max(p[2], q[2])]), mat: MAT, src, tag }); this.n++;
   }
   /** a plate whose outline lies in the wall plane (a inches, e ft), from d0 to d1 (inches) */
-  ae(f: F, poly: [number, number][], d0: number, d1: number, src: string, tag: string) {
+  ae(f: F, poly: [number, number][], d0: number, d1: number, src: string, tag: string, seams = 0) {
     if (d1 - d0 < 1e-6) return;
     const dm = (d0 + d1) / 2, O: V3 = [f.x + f.n[0] * dm * IN, 0, f.z + f.n[1] * dm * IN];
-    if (polyPlate(this.w, O, [f.u[0], 0, f.u[1]], [0, 1, 0], poly.map(([a, e]) => [a * IN, yOf(e)] as P2), (d1 - d0) * IN, { mat: MAT, src, tag })) this.n++;
+    if (polyPlate(this.w, O, [f.u[0], 0, f.u[1]], [0, 1, 0], poly.map(([a, e]) => [a * IN, yOf(e)] as P2), (d1 - d0) * IN, { mat: MAT, src, tag, seams })) this.n++;
   }
   /** a plate whose outline lies in the plane across the wall (d inches, e ft), from a0 to a1 (inches) */
   de(f: F, poly: [number, number][], a0: number, a1: number, src: string, tag: string) {
@@ -449,42 +450,44 @@ function buildPanel(b: B, c: Col, p: PanelT, T: string, tag: string, pushCav: (f
   // ---------------------------------------------------------------- E (the trident)
   const E = p.E, SE = `${S}, Level E type ${E.name} (2-AB2-12 .. 15)`;
   const H = (E_E1 - E_F1) * 12, aOut = (e: number) => 16 + (49.375 - 16) * (e - E_F1) * 12 / H, cosT = Math.cos(Math.atan((49.375 - 16) / H));
-  const eA = E_F1 + E.dimA / 12, eP = eA + E.dimB / 12, eSlot = E_E1 - 57 / 12;
+  // dim A: the top of E1, where E5 and E6 begin; dim B: E4's top under it (2-AB2-15 detail 20; v2.12.7: v2.0.21 - v2.12.6 had E4 at A and the prongs from A + B)
+  const eA = E_F1 + E.dimA / 12, eD = eA - E.dimB / 12, e7 = eD + IN, eSlot = E_E1 - 60 / 12;
   const w1 = E.e1 / cosT, w5 = E.e5 / cosT, dI = -13.5 + E.e2, dO = 13.5 - E.e2;
-  // the fork: the slot's edges at r inches under the top; the arc (radius 14'-2") through (-15 3/8, 54) and (-30 5/8, 12)
-  const A0: [number, number] = [-15.375, -54], A1: [number, number] = [-30.625, -12], R = 170;
-  const mx = (A0[0] + A1[0]) / 2, my = (A0[1] + A1[1]) / 2, ab = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]);
-  const off = Math.sqrt(R * R - (ab / 2) ** 2), nx = (A1[1] - A0[1]) / ab, ny = -(A1[0] - A0[0]) / ab;
-  const cx = mx + nx * off, cy = my + ny * off;   // the centre up and to the right
-  const xL = (r: number) => (r <= 12 ? -30.625 : r <= 54 ? cx - Math.sqrt(R * R - (-r - cy) ** 2) : -12.375 - Math.sqrt(Math.max(0, 9 - (r - 54) ** 2)));
-  const xR = (r: number) => (r <= 54 ? -9.375 : -12.375 + Math.sqrt(Math.max(0, 9 - (r - 54) ** 2)));
+  // the fork (2-AB2-12): its edges at r inches under the top.  The outer prong's: a radius of 14'-2" about (40 + 8'-2 13/16", 1'-2" over the top), from
+  // the prong's inner corner at the top to where it runs into the 3" round, centred 4'-9" down and 3" off the middle prong
+  const R = 170, CX = 40 + 98.8125, CY = 14, rx = -12.375, ry = -57, dl = Math.hypot(CX - rx, CY - ry), rT = -(ry - 3 * (CY - ry) / dl);
+  const xL = (r: number) => (r <= rT ? CX - Math.sqrt(R * R - (r + CY) ** 2) : rx - Math.sqrt(Math.max(0, 9 - (r + ry) ** 2)));
+  const xR = (r: number) => (r <= -ry ? -9.375 : rx + Math.sqrt(Math.max(0, 9 - (r + ry) ** 2)));
+  const rs = [...Array.from({ length: 15 }, (_, i) => rT * i / 14), 57, ...[15, 30, 45, 60, 75, 90].map(t => 57 + 3 * Math.sin(t * Math.PI / 180))].sort((x, y) => y - x);
   for (const [d0, d1, nm] of [[13.5 - E.e2, 13.5, 'outside'], [-13.5, -13.5 + E.e2, 'inside']] as [number, number, string][]) {
     const src = `${SE}: PL E2 ${E.e2}" ${nm} face`;
-    b.ae(f, [[-aOut(E_F1), E_F1], [aOut(E_F1), E_F1], [aOut(eSlot), eSlot], [-aOut(eSlot), eSlot]], d0, d1, src, `${tag}:E2`);
-    const rs = [57, 55.5, 54, 47, 40, 33, 26, 19, 12, 0];
+    b.ae(f, [[-aOut(E_F1), E_F1], [aOut(E_F1), E_F1], [aOut(eSlot), eSlot], [-aOut(eSlot), eSlot]], d0, d1, src, `${tag}:E2`, FACE.PY);
     for (let j = 0; j + 1 < rs.length; j++) {
-      const r0 = rs[j], r1 = rs[j + 1], e0 = E_E1 - r0 / 12, e1 = E_E1 - r1 / 12;
+      const r0 = rs[j], r1 = rs[j + 1], e0 = E_E1 - r0 / 12, e1 = E_E1 - r1 / 12, seam = j + 2 < rs.length ? FACE.PY | FACE.NY : FACE.NY;   // (one plate: no joints between the strips)
+      if (r0 - r1 < 1e-6) continue;
       for (const sg of [-1, 1]) {   // the outer pieces (left, mirrored right)
         const q: [number, number][] = [[-aOut(e0), e0], [xL(r0), e0], [xL(r1), e1], [-aOut(e1), e1]];
-        b.ae(f, (sg < 0 ? q : q.map(([a, e]) => [-a, e] as [number, number]).reverse()), d0, d1, src + ' (beside the fork)', `${tag}:E2`);
+        b.ae(f, (sg < 0 ? q : q.map(([a, e]) => [-a, e] as [number, number]).reverse()), d0, d1, src + ' (beside the fork)', `${tag}:E2`, seam);
       }
-      b.ae(f, [[xR(r0), e0], [-xR(r0), e0], [-xR(r1), e1], [xR(r1), e1]], d0, d1, src + ' (the middle prong)', `${tag}:E2`);
+      b.ae(f, [[xR(r0), e0], [-xR(r0), e0], [-xR(r1), e1], [xR(r1), e1]], d0, d1, src + ' (the middle prong)', `${tag}:E2`, seam);
     }
   }
   for (const sg of [-1, 1]) {
     const m = (q: [number, number][]) => (sg < 0 ? q : q.map(([a, e]) => [-a, e] as [number, number]).reverse());
-    b.ae(f, m([[-aOut(E_F1), E_F1], [-aOut(E_F1) + w1, E_F1], [-aOut(eA) + w1, eA], [-aOut(eA), eA]]), dI, dO, `${SE}: PL E1 ${E.e1}" side, on the slope (to E4)`, `${tag}:E1`);
-    b.ae(f, m([[-aOut(eA), eA], [-aOut(eA) + w5, eA], [-aOut(E_E1) + w5, E_E1], [-aOut(E_E1), E_E1]]), dI, dO, `${SE}: PL E5 ${E.e5}" side, on the slope (above E4)`, `${tag}:E5`);
-    b.ae(f, m([[-30.625 - E.e6, eP], [-30.625, eP], [-30.625, E_E1], [-30.625 - E.e6, E_E1]]), dI, dO, `${SE}: PL E6 ${E.e6}" outer prong's inner side`, `${tag}:E6`);
-    b.ae(f, m([[-9.375, eP], [-9.375 + E.e7, eP], [-9.375 + E.e7, E_E1], [-9.375, E_E1]]), dI, dO, `${SE}: PL E7 ${E.e7}" middle prong's side`, `${tag}:E7`);
-    b.ae(f, m([[-30.625, eP], [-9.375, eP], [-9.375, E_E1], [-30.625, E_E1]]), -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" web on the reference line, in the fork`, `${tag}:E3`);
+    b.ae(f, m([[-aOut(E_F1), E_F1], [-aOut(E_F1) + w1, E_F1], [-aOut(eA) + w1, eA], [-aOut(eA), eA]]), dI, dO, `${SE}: PL E1 ${E.e1}" side, on the slope (to dim A)`, `${tag}:E1`);
+    b.ae(f, m([[-aOut(eA), eA], [-aOut(eA) + w5, eA], [-aOut(E_E1) + w5, E_E1], [-aOut(E_E1), E_E1]]), dI, dO, `${SE}: PL E5 ${E.e5}" side, on the slope (above dim A)`, `${tag}:E5`);
+    b.ae(f, m([[-30.625 - E.e6, eA], [-30.625, eA], [-30.625, E_E1], [-30.625 - E.e6, E_E1]]), dI, dO, `${SE}: PL E6 ${E.e6}" outer prong's inner side`, `${tag}:E6`);
+    b.ae(f, m([[-9.375, e7], [-9.375 + E.e7, e7], [-9.375 + E.e7, E_E1], [-9.375, E_E1]]), dI, dO, `${SE}: PL E7 ${E.e7}" middle prong's side, from 1" over E4`, `${tag}:E7`);
+    b.ae(f, m([[-30.625, eA], [-9.375, eA], [-9.375, E_E1], [-30.625, E_E1]]), -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" web on the reference line, in the fork`, `${tag}:E3`, FACE.NY);
+    if (eA - e7 > 1e-6) b.ae(f, m([[-aOut(e7) + w1, e7], [-9.375, e7], [-9.375, eA], [-aOut(eA) + w1, eA]]), -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" web on the reference line, between E1 and E7`, `${tag}:E3`, FACE.PY | FACE.NY);
     // and inside the outer prong, from E5 to E6 (2-AB2-13 b-b: E3 runs from E5 to E5, weld #5 at E5)
-    b.ae(f, m([[-aOut(eP) + w5, eP], [-30.625 - E.e6, eP], [-30.625 - E.e6, E_E1], [-aOut(E_E1) + w5, E_E1]]), -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" web on the reference line, in the outer prong (2-AB2-13 b-b)`, `${tag}:E3`);
+    b.ae(f, m([[-aOut(eA) + w5, eA], [-30.625 - E.e6, eA], [-30.625 - E.e6, E_E1], [-aOut(E_E1) + w5, E_E1]]), -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" web on the reference line, in the outer prong (2-AB2-13 b-b)`, `${tag}:E3`);
   }
-  b.ae(f, [[-9.375 + E.e7, eP], [9.375 - E.e7, eP], [9.375 - E.e7, E_E1], [-9.375 + E.e7, E_E1]], -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" in the middle prong`, `${tag}:E3`);
-  const e8b = E_F1 + IN, e8 = e8b + E.e8 / 12, e4 = eA + E.e4 / 12;
+  b.ae(f, [[-9.375 + E.e7, e7], [9.375 - E.e7, e7], [9.375 - E.e7, E_E1], [-9.375 + E.e7, E_E1]], -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" in the middle prong`, `${tag}:E3`);
+  b.ae(f, [[-aOut(eD) + w1, eD], [aOut(eD) - w1, eD], [aOut(e7) - w1, e7], [-aOut(e7) + w1, e7]], -E.e3 / 2, E.e3 / 2, `${SE}: PL E3 ${E.e3}" web, its foot on E4 (2-AB2-12 a-a, weld #8)`, `${tag}:E3`, FACE.PY);
+  const e8b = E_F1 + IN, e8 = e8b + E.e8 / 12, e4 = eD - E.e4 / 12;
   b.ae(f, [[-aOut(e8b) + w1, e8b], [aOut(e8b) - w1, e8b], [aOut(e8) - w1, e8], [-aOut(e8) + w1, e8]], dI, dO, `${SE}: PL E8 ${E.e8}" bottom diaphragm 1" over the F / E joint (details 23, 24)`, `${tag}:E8`);
-  b.ae(f, [[-aOut(eA) + w5, eA], [aOut(eA) - w5, eA], [aOut(e4) - w5, e4], [-aOut(e4) + w5, e4]], dI, dO, `${SE}: PL E4 ${E.e4}" diaphragm at dim A ${E.dimA.toFixed(3)}" (detail 21)`, `${tag}:E4`);
+  b.ae(f, [[-aOut(e4) + w1, e4], [aOut(e4) - w1, e4], [aOut(eD) - w1, eD], [-aOut(eD) + w1, eD]], dI, dO, `${SE}: PL E4 ${E.e4}" diaphragm between the sides E1, its top ${E.dimB}" (dim B) under their top (details 20, 21)`, `${tag}:E4`);
   // ---------------------------------------------------------------- D (the Floor 7 band)
   const D = p.D, SD = `${S}, Level D type ${D.name} (2-AB2-8, 9)`, TD4 = 1.5, TD7 = D.d7 ?? 0.75, TD8 = D.d8 ?? 1, h4 = TD4 / 2, as78 = D.d7 ? '2-A1 schedule' : 'ASSUMED', HP = 60 - GAP;
   b.box(f, -HP, HP, -h4, h4, E_E1, E_D1, `${S}: spandrel PL D4 ${TD4}" on the reference line, splice to splice, through the columns (2-AB2-9)`, `${tag}:D4`);

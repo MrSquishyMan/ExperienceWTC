@@ -107,6 +107,11 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true) {
     const uv = poly.map(at), e = 1e-3; let m = 0;
     if (lines) for (let i = 0; i < uv.length; i++) {
       const p = uv[i], q = uv[(i + 1) % uv.length];
+      if (s.seams) {   // v2.12.7: along a joint inside one plate (a curve's strips) no line
+        const a = poly[i], c = poly[(i + 1) % poly.length]; let seam = false;
+        for (let j = 0; j < 6; j++) if ((s.seams >> j) & 1 && j !== k) { const v = (j & 1 ? -1 : 1) * s.h[j >> 1]; if (Math.abs(a[j >> 1] - v) < 1e-6 && Math.abs(c[j >> 1] - v) < 1e-6) seam = true; }
+        if (seam) continue;
+      }
       if (p[0] < e && q[0] < e) m |= 1; if (p[0] > W - e && q[0] > W - e) m |= 2; if (p[1] < e && q[1] < e) m |= 4; if (p[1] > H - e && q[1] > H - e) m |= 8;
     }
     ids.length = 0;

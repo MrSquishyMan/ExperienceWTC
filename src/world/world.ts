@@ -40,6 +40,9 @@ export interface SolidDef {
   texel?: number;
   /** trimming planes in the solid's own frame, [nx, ny, nz, d] keeping n·p <= d (src/world/cutgeom.ts); each cut is a built face */
   cuts?: Plane[];
+  /** v2.12.7: the box faces (FACE bitmask) where this piece runs on into the next piece of the same plate (a curved edge in short strips): the plain
+   *  view draws no line there */
+  seams?: number;
 }
 
 export interface EmitterDef {
@@ -105,7 +108,7 @@ export class World {
     const s: Solid = {
       id: this.solids.length, c: [...d.c] as V3, h: [...d.h] as V3, yaw: d.yaw ?? 0, mat: d.mat,
       faces: d.faces ?? FACE.ALL, occluder: d.occluder ?? !glass, glass, collide: d.collide ?? true,
-      dynamic: d.dynamic ?? false, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
+      dynamic: d.dynamic ?? false, seams: d.seams ?? 0, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
       basis: d.axes ? (d.axes.map(a => [...a]) as [V3, V3, V3]) : yawBasis(d.yaw ?? 0),
       cuts: (d.cuts ?? []).map(c => { const l = Math.hypot(c[0], c[1], c[2]); return [c[0] / l, c[1] / l, c[2] / l, c[3] / l] as Plane; }),
     };

@@ -45,9 +45,13 @@ C – 408'-7 1/2" (17'-5 1/2"), B – 415'-1 1/2" (6'-6"; Floor 9 1'-1 1/2" unde
   type is the panel's; E and F share the number except Tower B 142 / 145 (F20), 230 / 233 / 427 / 430 (F15), 245 (F14),
   251 / 409 (F11), 315 / 318 (F21). Walls 300 = 100, 400 = 200 (same types; Fy differ).
 - F (2-AB2-16): box 2'-8" × 2'-3", F1 sides, F2 faces.
-- E (2-AB2-12 .. 15): E2 faces a trapezoid 2'-8" → 8'-2 3/4"; the forks 4'-9" deep: 1'-0" straight down the outer prong's
-  inner edge, then 14'-2" radius to a 3" round 3" off the middle prong; E1 (to E4) / E5 (above) along the slopes; E8 bottom,
-  E4 at dim A; above E4 + dim B the prong sides E6 / E7 and the web E3 on the reference line. Plates and dims A / B 2-AB2-14.
+- E (2-AB2-12 .. 15; read again v2.12.7): E2 faces a trapezoid 2'-8" → 8'-2 3/4"; each fork's outer edge is one 14'-2" radius, from the
+  top (the prong's inner corner) to a 3" round centred 4'-9" down and 3" off the middle prong, so the slot is 5'-0" deep; the radius'
+  centre is 8'-2 13/16" beyond the far column line and 1'-2" over the top (checked: it is tangent to the round within 1/32").  The 1'-0"
+  at the top is a weld's length (2-AB2-13 note 1), not a straight stretch.  **Dim A goes to the top of the lower sides E1**, where E5
+  and E6 begin; the diaphragm **E4's top is dim B under it** (detail 20); E7 begins 1" over E4; the web E3 stands on E4 (weld #8).
+  Check: with A 6'-8 1/2", B 5 1/2" E4's top is 6'-3", 1" under the slot's bottom (6'-4").  E8 bottom.  Plates and dims A / B 2-AB2-14.
+  (v2.0.21 - v2.12.6a had the 1'-0" straight, the slot 4'-9" deep, E4 at A and the prongs from A + B: up to 11" too high.)
 - D (2-AB2-8, 9): boxes 1'-6 3/4" × 2'-3"; the Floor 7 spandrel PL D4 1 1/2" on the reference line, splice to splice, through the
   boxes; flanges D7 / D8 1'-1 1/2" wide (thickness ASSUMED 3/4" / 1": the schedules give TD7 1/2 .. 3/4, TD8 5/8 .. 1 per panel).
 - C (2-AB2-7): boxes 1'-6 3/4" wide, depth 2'-3" tapering to 1'-3 3/4" (7 7/8" each side) at the top.

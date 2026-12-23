@@ -58,6 +58,8 @@ const STOPS: [string, [number, number, number], [number, number, number]][] = [
   ['pit edge, looking at the towers', [-300, 60, 430], [110, 45, 150]],
   ['El 350 spandrels, outside', [-70, 52, -128], [-92, 46, -103.6]],
   ['Floor 9 band, inside', [-60, 95, -70], [-85, 100, -103.6]],
+  ['Floor 8, across the core', [-60, 105.6, -85], [30, 103, 20]],   // v2.12.7: the new floors
+  ['catwalk, under the deck', [-72.1, 84, 30], [-60, 85, -60]],
   ['pit floor among the columns', [-40, -45, -150], [-60, 10, -103.6]],
   ['corner chamfer, outside', [-115, 104, -115], [-100, 103, -100]],
 ];

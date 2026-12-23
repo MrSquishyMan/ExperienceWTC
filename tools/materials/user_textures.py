@@ -15,6 +15,9 @@
 
   deck      streaky-metal1, the galvanized floor deck: "more like the streaky metal, but it's not that reflective, more matte, maybe even a tinge lighter
             hue of that gray" (the user, with a photograph of the deck from below: a pale dull grey, its streaks along the ribs)
+    python tools/materials/user_textures.py --dull <the folder of dull_metal's maps>          (v2.12.7: the catwalk's plain steel; may go with --deck)
+
+  dull      dull_metal, plain unpainted steel: the catwalk
 Writes T_-ready maps, rows top-down: <id>_a.png albedo (sRGB), <id>_n.png normal (DirectX, as Unreal reads it), <id>_d.png R = ambient occlusion,
 G = roughness.  They stay on this computer (.gitignore): the repository is public and the textures' makers do not allow them to be handed on.
 Without them the export uses the scans in assets/scans.  Every operation wraps round the edges, so the maps still tile.
@@ -89,17 +92,31 @@ def primer(mid, share, stained):
     ao = 1 - 0.25 * rim - (1 - load('heavily-rusted-metal', '_ao')) * 0.8 * rust
     return save(mid, L, sl, ao, np.clip(rough, 0, 1), rusted=round(float(rust.mean()), 3), stained=round(float(stain.mean()), 3))
 
-DECK = np.array([0.335, 0.348, 0.362], np.float32)
+DECK = np.array([0.300, 0.312, 0.325], np.float32)
 def deck(folder):
     """the zinc's dull coat, not bare metal: a plain matte grey a tinge lighter than the streaky metal shows in the light (its lit half: about 0.31 linear), the
-    streaks, which the maker put into the gloss alone, carried into the tone too, for matte steel would not show them otherwise"""
+    streaks, which the maker put into the gloss alone, carried into the tone too, for matte steel would not show them otherwise.  v2.12.7, looked at in the game beside
+    the user's photograph (a pale deck, dark stains drawn out along its ribs): the streaks twice as strong, the ground a little darker"""
     f = lambda n, grey=True: np.asarray(Image.open(os.path.join(folder, f'streaky-metal1_{n}.png')).convert('L' if grey else 'RGB'), np.float32) / 255
     g = f('roughness'); s = (g - float(g.mean())) / float(g.std()); a = f('albedo'); a = (a - float(a.mean())) / float(a.std())
-    L = DECK * np.clip(1 + 0.075 * s + 0.02 * a, 0.7, 1.3)[..., None]
+    L = DECK * np.clip(1 + 0.16 * s + 0.03 * a, 0.5, 1.4)[..., None]
     n = f('normal-dx', False) * 2 - 1; sl = n[..., :2] / np.maximum(n[..., 2:], 0.2)
     return save('user_deck', L, sl, f('ao'), np.clip(0.70 - 0.035 * s, 0.55, 0.85))
 
+def dull(folder):
+    """v2.12.7: the catwalk's plain steel (the user: "the rest steel.  you can use the dull metal texture on it"): dull_metal's own tone and gloss.  The maker's metal
+    mirrors dimly at a roughness of about 0.6; the site's material has no metalness, so the tone is lifted to what such steel gives back, its soft clouds kept"""
+    f = lambda n, grey=True: np.asarray(Image.open(os.path.join(folder, f'dull_metal_{n}.png')).convert('L' if grey else 'RGB'), np.float32) / 255
+    L = lin(f('albedo', False)); y = float((L @ LUM).mean()); g = f('roughness'); s = (g - float(g.mean())) / float(g.std())
+    L = L * (0.16 / y) * np.clip(1 + 0.08 * s, 0.7, 1.3)[..., None]
+    n = f('normal-dx', False) * 2 - 1; sl = n[..., :2] / np.maximum(n[..., 2:], 0.2)
+    return save('user_dull', L, sl, f('ao'), np.clip(g, 0.35, 0.9), was_Y=round(y, 3))
+
 if __name__ == '__main__':
+    if arg('--dull'):
+        J = os.path.join(OUT, 'user_scans.json'); os.makedirs(OUT, exist_ok=True); D = json.load(open(J)) if os.path.exists(J) else {}
+        D['user_dull'] = dull(arg('--dull')); json.dump(D, open(J, 'w'), indent=1)
+        if not arg('--deck'): sys.exit(0)
     if arg('--deck'):
         J = os.path.join(OUT, 'user_scans.json'); os.makedirs(OUT, exist_ok=True); D = json.load(open(J)) if os.path.exists(J) else {}
         D['user_deck'] = deck(arg('--deck')); json.dump(D, open(J, 'w'), indent=1); sys.exit(0)

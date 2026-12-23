@@ -4,7 +4,7 @@ Read the sections the reading guide below marks **Always** at the start of a con
 Each rule applies everywhere it can apply: every floor, every instance, every future addition. It does not apply only where it was first reported.
 
 **Reading guide** (v2.2 handoff): every rule stands; this says where to look first.
-- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 146 are the
+- **Always:** A (how the work is done), B (sources), H (structure), I (foundations, materials, light), J (framing: 110 – 152 are the
   latest.  110 – 120 from the B4 rounds: strings, connections, every joint looked at, every end touching its support, concrete cut round
   what passes, edges as close as the sheets allow, every view of a sheet read before it is reported.  121 – 126 from B5 and B3: what is
   welded to a face stands on it, no concrete round the columns and no walls, a Book 6 detail is the connection's picture, an offset
@@ -13,7 +13,8 @@ Each rule applies everywhere it can apply: every floor, every instance, every fu
   beams in open elevator shafts bare, the arch. plan decides a wall, a walkable way is walked, a smudged string judged by its neighbours,
   a finished level checked whole.  138 – 146: one finish floor, casings to the floor and joined clean, curbs where the note points,
   ladders taken with E, a wall's joints by its own schedule, a slab cast round a bare flange, mirrored joints compared,
-  floors of one generator looked at side by side).
+  floors of one generator looked at side by side.  148 – 152: the disciplines read against each other, a connector where it is held, concrete
+  cast on to the column, a detail's figures checked against each other).
 - **For rendering, light, materials and performance:** C and G, with `docs/rendering_standard.md`.
 - **When those elements are built:** D (doors, lobbies, devices, escalators, stairs ...), E (floors and systems), F (controls).
 
@@ -523,3 +524,12 @@ Tags:
 147. **A plate's outline has no corner turned in, and every new kind of joint is looked at once** (v2.12.2): a plate is drawn by cutting its box along the outline's edges, so an inward corner cuts away what should stay (48 brackets on
      Floors 7 and 8 were slivers under their seats, and 812B's four web plates on Floor 5 were 1" low): `convex` in `f2_joints.py` splits such an outline.  No check sees a missing piece: `tools/plans/joint_kinds.py` draws one picture of each kind of joint.
      **A check that finds nothing is asked what it looked at**: `zfight_scan.ts` holds A only against what is not A, so a floor's steel against itself needs SELF=1 and its own A / B patterns (it had said "0 pairs" of 11); `bolt_check.ts` needs its RX.
+
+148. **The disciplines are read against each other before a level is built** (v2.12.4a, the user, after pads, ramps, curbs and roofs were missed on Floors 7 and 8): every "see dwg" on a sheet is followed; the structural, architectural (A-A and A-AB), mechanical and
+     electrical sheets of a level are laid over what is built; the user is never told "it isn't on the drawings" before the others have been searched; where sheets conflict, they are asked.  MER levels and the catwalk need it most.
+149. **A connector goes where it is held, not where a line ends** (v2.12.6, the user, at 268A on the intermediate level: "just because they are made correctly, and technically in the right spot, you do still need to be sure its on the right side of the beam"):
+     at a box column the plate set back between the side plates' edges is the face, not the edges; a clip stays off a web's holes; the gauge line is the member's own.  `tools/plans/connector_check.ts` after any change to a level's joints.
+150. **Concrete is cast on to the column** (v2.12.6): a slab, casing or curb that ends at a column fills its recess (`castToColumns`, `concrete.ts`), and casings that meet end in one plane or by a step the strings give (`concrete_joints.py`, `FLUSH` in `joints.py`).
+151. **A figure on a detail is read with its arrows, and its result is checked against the sheet's other figures** (v2.12.7: 2-AB2-12's 1'-0" is a weld's length, not a straight edge, and dim A goes to the sides' top, not to the diaphragm: the trees' forks stood wrong for
+     eleven versions; the check was there: the diaphragm must come under the slot).  The same for B4's A (6-AB1-234).
+152. **An edge or a hole is measured against the whole plate** (v2.12.6a): a plate built in pieces has seams, which are not edges: the union of the pieces with one tag and source.  A curve built in strips says so (`seams`, `world.ts`), and the plain view draws no line there.

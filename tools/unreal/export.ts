@@ -71,7 +71,9 @@ if (fs.existsSync(USER)) {
   SCANS.steel_primer = { scan: 'user_primer', scan2: 'user_primer_worn', tile: 2.0, gain: 6, bias: 0.25, near: 1, macro: 0.35 }; PBR.steel_primer.base = mean.user_primer.mean_linear;
   // v2.12.3: the galvanized deck: the streaks run along the ribs (deck.ts), so the second layer, which is turned, is left out (bias: none of the surface)
   if (mean.user_deck) { SCANS.galv_deck = { scan: 'user_deck', tile: 1.5, bias: -20, macro: 0.25 }; PBR.galv_deck.base = mean.user_deck.mean_linear; }
-  console.log(`the user's textures: concrete and red primer${mean.user_deck ? ', the steel deck' : ''}`);
+  // v2.12.7: plain unpainted steel (the catwalk's, the user: "you can use the dull metal texture on it")
+  if (mean.user_dull) { SCANS.steel = { scan: 'user_dull', tile: 1.2, macro: 0.3 }; PBR.steel.base = mean.user_dull.mean_linear; }
+  console.log(`the user's textures: concrete and red primer${mean.user_deck ? ', the steel deck' : ''}${mean.user_dull ? ', the plain steel' : ''}`);
 } else console.log('the user\'s textures are not on this computer: the scans in assets/scans');
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

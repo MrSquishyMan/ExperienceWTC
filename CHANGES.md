@@ -6,6 +6,48 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.12 — 2026-12-22 – 12-23 (rounds v2.12.0 – v2.12.7a) — Floors 7 and 8, and the catwalk under Floor 7
+
+The thirteenth conversation, on the user's computer.  Floor 7 (El 390'-0") is the first whole floor plate above the Plaza: framing from the core to the exterior trees, slab on steel deck, the first mechanical floor.  Floor 8 (El 402'-0") is the setback floor above it.  Under Floor 7 hangs the catwalk (El 381'-6").
+From SA-15, SA-16, SCA-17, SCA-19, A-A-30 – A-A-34, the A-AB sheets, Books 2, 5, 6, 7, 8 and D, and A-AB-271 / 272.
+
+### Added
+
+- **Raw steel (v2.12.1, .1a):** Floor 7's 895 members and Floor 8's, the core's trusses' tier between them, posts, hangers and tubes, web openings, the plan bracing under Floor 7, and the frame for the louvers round the perimeter (36 posts, two rows of girts).
+- **Connections (v2.12.2):** about 1,880 beam ends and every wall seat as Books 5 and 6 draw them: 14,537 plates and angle legs, 14,168 bolts, the damping units.
+- **Steel decking and concrete (v2.12.3):** ribbed galvanized deck, slabs, openings, curbs, casings, walls.
+- **Stairs, railings, ladders (v2.12.4):** the core's three stairs up to under Floor 9, the raised stair floors, the aluminum setback railing, guard rails, the pipe shaft's grating and ladder.
+- **The catwalk (v2.12.5):** every walk, stringer, tie, brace, splice and handrail, 803 hangers each with its own support, 9,307 bolts, 97 panels of grating, and the iron steps up from Floor 6 on both sides.
+- **Floor 9's seats on the exterior wall** (the brackets only; the floor itself waits).
+
+### Changed or corrected
+
+- **After the user's two checks (v2.12.4a, .4b):** roofs and pads of the Stair A and C vestibules, equipment and fan pads, raised corridors with ramps, curbs and guard rails that the first pass had missed because the structural sheets were not laid against the architect's and the mechanical ones (now RULES 148).
+- **Every steel joint looked at (v2.12.6), on all levels.**  Lower levels already approved had faults, now corrected: over 200 beam ends at box columns whose clips stopped at the side plates' edges instead of the plate behind them; B4's beams at the box columns 2" – 7 1/2" too short; 15 of B3's beams stopping short at the column's side; the cross beam on the intermediate level with its angles on the wrong side (the user's find).
+- **Concrete is cast on to the columns (v2.12.6), on all levels:** slabs, casings and curbs had left the columns' recesses open; 32 small steps between casings in the basements closed; Floor 8's nine beam ends on the 800 line cased.
+- **Every joint of the catwalk (v2.12.6a):** 2,743 joints in 420 kinds: clips off the webs' round holes, 14 bolts off an angle's edge, one hanger to its right size.
+- **The trees of the exterior wall (v2.12.7), both towers, all 152:** the forks' curve is now 2-AB2-12's: one long radius from the top into the round at the foot, 5'-0" deep (3" more).  The plates inside them moved: the diaphragm had stood up to 5 1/2" too high.  The lines across the prongs are gone.
+
+### Decisions with the user
+
+- The deck's look from the user's streaky metal: matte, a tinge lighter.
+- The pad with its opening as the architect draws it; the lower pad for now; Floor 9's spandrels now, the forks at the end.
+- The catwalks grating and dull steel (their dull metal, v2.12.7); the deck's streaks made stronger beside their photograph.
+
+### Handed on (HANDOFF §7)
+
+- Next: Floor 9 (El 414'-0"), its sheets looked over (`docs/readings/f9_sources.md`), not read.
+- The benchmark with the new floors in (the tables go to `docs/bench/`).
+
+### Open assumptions
+
+- The pipe shaft's grating level and make, its ladder's top; Floor 8's duct pads 6" high; plumbing bases; the level of three side rooms; the return air fans' bases and the trolley beam not built.
+- The catwalk: 5'-0" – 5'-8" of headroom, passed crouched; no braces on the core's north walk (none drawn); the steps' foot by A-A-30 where an older sheet says otherwise.  All of it in HANDOFF, "Open questions".
+
+Rounds: v2.12.0 the drawings read · v2.12.1 raw steel · v2.12.1a the louvre frame · v2.12.2 connections · v2.12.2a the page's deploy · v2.12.3 decking and concrete · v2.12.4 stairs, railings, ladders · v2.12.4a, .4b corrections after the user's checks · v2.12.5 the catwalk · v2.12.6 every steel joint, casing and curb · v2.12.6a every catwalk joint · v2.12.7 the trees' forks, the full QA · v2.12.7a the game to share.
+
+---
+
 ## v2.11 — 2026-12-22 (rounds v2.11.0 – v2.11.6) — Floors 3, 4, 5 and 6, the structure of the core
 
 The twelfth conversation, on the user's computer.  The four floors between the Plaza Level and Floor 7 (El 344'-0", 355'-6", 367'-0", 378'-6") were built together, each round done on all four before the next.  They are the core's alone: round it the lobby is open from the Plaza to Floor 7.
