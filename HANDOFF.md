@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.12.8a (2026-12-23; conversation v2.12, **Floors 7 and 8 of Tower A and the catwalk under Floor 7: done, waiting for the user's review**: §7).  Next: Floor 9, a new conversation, on the user's word (`docs/readings/f9_sources.md`).
+**Last version:** v2.13.0 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only**: the drawings read; the raw steel is next: §7).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -156,6 +156,18 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ---
 
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
+
+**v2.13 (the user, 2026-12-23: "9th is still just structure lol"): Floor 9 (El 414'-0"): steel, connections, deck, slab, casings, structural openings, curbs and pads, the stairs and ladders from below.**  No walls, doors, ceilings, finishes, fixtures, ducts, pipes or equipment; the header ducts only as the space they take in the slab.
+   | round | work | |
+   |---|---|---|
+   | v2.13.0 | the drawings read, the disciplines against each other | **done**: `docs/readings/f9_framing.md`, `f9_details.md`, `f9_concrete.md`, `f9_cross_check.md`; `tools/plans/f9_book5.py` |
+   | v2.13.1 | raw steel (with 20-AB-8, 20-A-9, 20-AB-10; the heads of Floor 8's hangers on their beams) | **next** |
+   | v2.13.2 | connections (the wall's brackets' bolts and slots, `f9_seats.json`; 551; the plate soffits) | |
+   | v2.13.3 | deck and concrete | |
+   | v2.13.4 | stairs (take `waits` out of `stairs.json`), the pipe shaft's ladder top, rails | |
+   | v2.13.5 | the cross-check on the built floor; P-A-15, P-A-16 and the unread A-AB sheets for the floors below | |
+   | v2.13.6 | every joint, casing and curb one by one | |
+   | v2.13.7 / .7a | full QA, Unreal, hand-off / benchmark and zip (ask for a pause of games first) | |
 
 **v2.12, Floors 7 and 8 (El 390, 402) and the catwalk under Floor 7 (El 381'-6"): done, not yet reviewed as a whole** (v2.12.0 – v2.12.8a, 2026-12-22 – 12-23; `CHANGES.md` v2.12; the user's round table and every round word for word: `docs/history/handoff_v2.12.md`).  The user checked v2.12.4 twice (v2.12.4a, .4b); the catwalk they walked in v2.12.7 ("absolutely royally stoked") and gave eleven points: done in v2.12.8.  Then: "we can hit the 9th floor".
    - Generators: `tools/plans/f7_8_framing.py 7|8` (`f7_8_common.py`, `f7_plan.py`, `f7_walls.py`, `f8_plan.py`, `conn_f7.py`, `f7_8_joints.py`, `f7_shear.py`, `f7_wallends.py`, `f8_joints.py`, `f8_louvre.py`, `f7_8_posts.py`), `f7_concrete.py`, `f8_concrete.py`, `catwalk.py` (`catwalk_plan.py`), `stairs.py`; in the model `src/building/deck.ts`, `setback_rail.ts`, `grating_cover.ts`, `catwalk.ts`, `upper_wall.ts` (the trees, Floor 9's seats).
@@ -332,6 +344,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.12.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12.0 – v2.12.6a) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.13.0 (2026-12-23): Floor 9: the drawings read.**  No change to the model.  SA-17 string by string with its 143 beam numbers in Book 5; SA-157 (the deck: the user pointed to it, `f9_sources.md` had missed it); SCA-20 / 21; Book 6's joints new to the floor; Book 7's and Book 8's sections (8-AB2-7: the header ducts); Book 20's added steel; A-A-37 / 38, M-A-26, P-A-18, E-A-16, -121, -122 laid against them.
+  Settled: A-A-38's column detail is 804's; the slab's top is the finish floor (Floor 7's is 2" lower), no sill and no curb at the wall; the ducts' sizes.  Not yet: the L-A sheets (v2.13.5).  `Book8 FULL.pdf` and Book 8's volumes keep their ink as JBIG2: only a real PDF reader shows them (Windows' own, `Windows.Data.Pdf`, does, without installing anything).
 - **v2.12.8a (2026-12-23): Unreal, the benchmark, the game to share.**  No change to the model: v2.12.8 built in Unreal (about 23 minutes) and its fixes looked at there, 13 pictures.  Walk 76 of 76, menus 71 of 71, clock 32 of 32 (its first run 31: the game was not paused at one check, the window perhaps touched; three runs after it clean).
   *Benchmark* (`docs/bench/v2.12.8_unreal_rtx5080.txt`; Epic, two stops new inside the new floors): 1600x900 165 - 206 fps standing (v2.11.6: 173 - 207), 1440p 97 - 131 (106 - 136).  **The catwalk under the deck is the heaviest place so far: 165 fps, at 1440p 97**, under the user's 120; Floor 8 across the core 192 / 123.  The card's memory 5.7 GB (5.2), at 1440p 7.2 (6.7).
   `unreal/build/WTC1_v2.12.8.zip`, 969 MB, 80 files; unpacked elsewhere and started from there: menu, a walk, the plain view, the night.

@@ -7,8 +7,9 @@ Read 2026-12-23 at reduced size, titles, notes and layout only.  **No string, nu
 |---|---|---|
 | Framing | SA-17 rev 4 | SA-18, SA-19: not in the folder; SA-20 rev 3 is Floors 12 - 16 |
 | Concrete | SCA-20 rev 3 (core, 1/4"), SCA-21 rev 1 (the floor round it, 1/8") | SCA-23, SCA-24 |
+| Deck | **SA-157 rev 2** (missed in v2.12.7; the user, v2.13.0) | |
 | Architect, floor | A-A-37 rev 9 (9th to 16th) | the same |
-| Architect, core | A-A-38 rev 15 (9th and 10th, with part plans "at 9th floor" along the north and south edges and column 806's detail) | A-A-39 rev 16 (11th to 16th) |
+| Architect, core | A-A-38 rev 15 (9th and 10th, with part plans "at 9th floor" along the north and south edges and column **804**'s detail, read at full size in v2.13.0: "99'-2"", "97'-11"") | A-A-39 rev 16 (11th to 16th) |
 
 A-A-35 and A-A-36 are not in the folder.  The mechanical, plumbing and electrical sheets for Floor 9 are to be looked up in round 0 (RULES 148).
 
@@ -25,3 +26,6 @@ A-A-35 and A-A-36 are not in the folder.  The mechanical, plumbing and electrica
 
 ## Tools that are ready
 `f7_8_framing.py` with its joints, seats and trusses at the wall; `f7_concrete.py` and the ribbed deck; `stairs.py`; the checks with `ONLY=F8,F9`; `joint_tiles.py`, `concrete_tiles.py`.
+
+## Read in v2.13.0
+`f9_framing.md`, `f9_details.md`, `f9_concrete.md`, `f9_cross_check.md`; Book 5's rows `tools/plans/f9_book5.py`.  Also found: E-A-16, -121, -122 (the header ducts), M-A-26, P-A-18, Book 20's 20-AB-8, 8.1, 20-A-9, 20-AB-10.

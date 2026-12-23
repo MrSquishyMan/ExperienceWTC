@@ -1,0 +1,60 @@
+# Tower A, Floor 9: Book 5's types and Book 6's details, read at full size (v2.13.0)
+
+Book 6's pages as in `f7_8_details.md`; "p" is the TIFF.  Only what is new here; everything else as Floors 7 and 8.
+
+## Book 5's beam types (5-AB2)
+- **400** (-21, p292): five 12" holes, B = 20'-3" from the wall's line + 4 at 6'-8", **1'-0"** under the beam's top (only where B is scheduled: not on 5137 / 5138); PL 1 under the bottom flange, centred.  **401** no plate for Tower A (5-AB1-155, remark 3).  **405** (5139, 5140): the plates 20 x 1 3/4 are Tower B's; the holes as 400.
+- **413** (-37, p308; 5135): 12" holes at 20'-3", + 6'-8", + 6'-8", + 2'-7", then two slots 18" x 8" (rounded ends), 3" over the beam's underside, at + 3'-0" and + 3'-7", and a 12" hole at + 4'-2".
+- **451** (-35, p306; 5089, 5151): holes as 400; the core's end 1'-1" deep over 2'-9", PL 9 x 3/4 slotted, lapping 1'-0"; the cover plate ends where the cut begins.
+- **453** (-36, p307; 5088, 5510, 5536): holes at 6'-11", + 6'-8", + 3'-4", + 6'-8", 1'-0" under the top.
+- **420** (-23, p294; 574, 578): the right end cut 11" up over 5'-8" from the support's centre, PL 12 x 5/8 slotted, lapping 11".  **421** (570): the left end, 4'-6" past the column: PL 12 x 7/8 slotted 11" up, over 3'-7" and 1'-0" lap; web PL 3/8 x 1'-1 5/8" x 4'-7".
+- **252** (-4, p271): 6951: PL 5 x 1/2 top and bottom, two webs 17 x 1/2, their outer faces 1" in from the flanges' edges.  **321** (-6, p272): 1892.
+- Studs (5-AB3-2, p313): one row to 9" of flange, two over it; a stud displaced by a power / telephone cell goes beside it at 3".
+
+## The wall trusses (6-AB3; L 4x4x5/16 at -1'-1 1/4", 1 1/8" from the working line to the back)
+- **H1, H2** (p770): the apex work points 2 1/2" each side of the column's centre on the reference line, to the beams at 10'-3"; 4[5.4 (-9 1/4") at **5'-6"** and 10'-3" (Floor 7: 6'-7").  H1: detail A, H2: detail C.
+- **H6, H7** (p772): one angle, from the wall column beside the corner line's (L) to B at the 10'-3" point of the 27WF; P at the 12B16.5's other end; no 4[ at 5'-6".
+- **H14, H15** (p774), the corners: 12WF27 (-9 1/4") on x02's and x03's lines to the 14WF34 on x02's row (M; DD at x03); 4[7.25 on the other wall's first column's line (6'-11"), 4[5.4 from the chamfer's column (H), 4[5.4 at 5'-6" x02 - x03 - x05; L 4x4s: from M to the other wall's first column (VV), to the chamfer's column (H), to x01 (W); from x02's foot (G) and x04 (C) to DD; x04 to B.  At the wall the 12WF27s: detail 158.
+- **H20, H21** (p783): two angles from the apex, to Q (the 8 Jr's end) and to B (the 14WF34); 4[7.25 on the apex column's line from the 12B16.5 (T) to detail C's 4[.  **H22, H54**: the 4[7.25 runs on to the wall (N).  **H55, H56**: as H22 / H54, P in place of Q.
+- **Dim. X, Floor 9 = 7 7/8"**: the reference line to the spandrel's inner face.  **A** (p775): PL on the spandrel 4" out, its top 1'-1 9/16" down (Book 2's), the angles lapped 3"; deck shelf L 3x2x1/4 (-9 1/4") on the spandrel.
+- **C** (p776): a 4[5.4 across the two angles, its back 2'-3 5/8" from the reference line (the edge of the pipe sleeves' opening); the plate notched 2" + 2" between slopes 1 1/2" wide; the shelf open 3 1/2" each side of the column's centre.
+- **G** (p777): beside the 12WF27's web PL 3/8 for the angle (6" lap); shelf angles L 2x1 1/4x3/16x9" on its flange.  **H**: the 4[5.4 and the L 4x4 on the chamfer column's plate, shelves L 3x2x1/4 x 1'-9" each side on its cover plate; Dim. Y: 11" at 100 / 300, 8" at 200 / 400.  **L**: as A, one angle, the shelf open 4" + 4" for the 8 Jr.
+- **M** (p778): PL 1/2 fan and PL 3 x 1/2 bar on the 14WF34's web, the three angles lapped 3"; the 12WF27 std. 26.5K.  **N**: the 4[7.25 on a 5/16" shim on the plate, shelf open 1" + 3".  **VV, W** (p780): the same at the corner columns; W has an L 4x3x1/4 (-9 1/4") 2'-2" from the reference line to the chamfer's shelf (PL 3/8), on a 5/16" shim on the L 4x4.
+- **P, Q** (p779) as Floor 7's.  **TT** (p794) at a spandrel splice: an 18[42.7 laid flat on the spandrel over the splice's bolts, 4 3/4" out, its web cut 15 3/8" x 2 3/4" round them, top (-9 1/4"), 1/2" from the shelf angles each side.
+- **Bridging** (p798, 799): **B9** 24 - 24, four L 2x2x1/4 as B1; **B12** 24 - 24 without the bottom chord (YY: 2 1/2" over the flange's underside).
+
+## The floor beams at the wall
+- **152 / 153** (p638; 27WF / 24WF): the beam starts 8 1/2" from the reference line behind an end plate 1/2"; cut to 1'-3" deep over 9" (from 8 1/2"), PL 9 x 1 its lower flange, slotted, lapping 1'-0"; web PL 5/16 each side over both; 2 - 3/4" bolts at **1'-0 7/8"**, 5 1/2" apart; top PL 6 x 3/4 x 1'-0" to the spandrel.
+  Damper gusset PL 5/8, 1/4" off the beam's centre, 1'-4" (152) / 1'-6" (153) at the flange; 2 - 1 1/4" A490 at 2'-5 1/4" and + 5" (3 3/4" + 1 1/4"), slots 1 3/8" high; its line **3'-9 7/8"** under the floor line; 2 - 1" A490 on the wall's plate.
+- **155, 157, 158** (p640; 18WF45, 14WF34, 12WF27): uncut, 8 1/2" from the line; seated 1'-6 1/2", 1'-2 1/2", 1'-0 1/2" under the beam's top (a plate as required); bolts at 1'-0 7/8" (155), 10 7/8" (157, 158); top PL 6 x 3/8 x 1'-0"; damper gusset 1'-6" (155), 1'-10" (157), its line 3'-9 1/8" down; 158 has none.
+- **163A** (p644; 8 Jr 6.5): starts 8 1/2" from the line on the truss's plate (1'-1 9/16"): cut above it for 4", PL 4 x 3/8 slotted lapping 6".
+
+## The core's joints, new here (6-AB1; plates by their letters; A, B = a bracket's height; bolts A325; C.P. where not said)
+- **201A** (p15, 16): a 16B26 to the corner of a WF column's flange, web outside: PL P 8 x 7/8 (1'-0" high) on the flange's edge, PL Q 5 x 3/8 under seat PL R 10 1/2 x 1/2, A 6"; K 6 - 7/8" @ 3", the first 7 1/2" from the flange; L 4x3x3/8 on the web, 2 - 3/4" (3" + 3").
+- **202D** (p23, 24): the 24x20's bearing over 504 / 505 / 1004 / 1005's side: bracket PL S 1 under seat T 1, B 1'-6", C 2'-0" long, 4 1/2" from the column's far edge, M 7 - 1", stiffener 1/2" both sides over it; top PL U 3/8 on the whole column's depth, L 16 - 1 1/8" @ 3" one row; the beam's near end notched 1'-4" long, 1'-2" of it cut from below, where 335G / 335M's 16B31s pass.
+- **205F** (p33, 35): the 16WF40 past a box column's end: two PL P 5/8 (on the side plates' lines), seat PL Q 1, A 1'-0", K 6 - 3/4" (3 @ 4", two rows), top L 6x3 1/2x5/16x6", L 2 - 3/4" 3" apart, no stiffeners.
+- **208C** (p47, 50): 208B's kind on a flange with wide gussets: PL P 6 x 9/16, Q, R 9/16, side plates S 13/16 on the flange's edges, B 1'-0"; J 3 - 3/4", K, L 8 - 1" each flange each side, M 2 - 1", N 6 - 1"; L T 4x3 1/2x1/4.
+- **216A** (p68, 69): the 14B22 to a WF's web between its flanges: PL P 7 x 1/2, Q, R 1/2, A 1'-0", K 4 - 3/4" each flange; the cross beam std. 26.5K just outside the flanges.
+- **220K** (p79, 82): the 16WF40's end on 601 / 608's recess: P 5/8 (2" in from the edge), Q, R 7/8, S 3/4 filling the recess (1/2" + 1" clear), A 1'-2", M 6 - 1 1/8" each flange (4 near, 2 far).  **220D** as Floor 7.
+- **235C, 235F** (p110 - 112): the beam beside a column, one bracket 4 1/2" in from its edge: P 1/2, Q, R 5/8, B 1'-0" (F: P, Q, R 5/8, B 1'-4"); K 6 - 3/4" each flange (4", then @ 3"); at its end L 4x4x5/16, 2 - 3/4" to the 16B31.
+- **237A, B** (p114 - 116), the core's four corners: the 27x14WF (to the wall) passes on along the column; under it far PL P 1 (5 1/2" in), seat R 1, A 1'-4", C 1'-10", K 10 - 1" (5", then @ 3"), top S 1, L 10 - 1"; near two PL Q 1 (5 1/2" + 6" in), T 1 top and bottom, B 1'-6", D 1'-5", M 4 - 1" (5" + 5"); stiffeners 1/2" (detail I) over Q; the core's other edge girder on 2 L A 4x3 1/2x5/16x1'-8 1/2", N 7 - 3/4";
+  its second leg on the column's other side plate's line: a stub PL U 1/2 web, V 1 (B: 1 1/2) flanges, 2 L B the same with J 7 - 3/4" (B: 4x3 1/2x7/16x11 1/2", 4 - 1").  The 24x14WF 5139 / 5140 by std. 198K.
+- **247A** at 903 / 1003's 277 as Floor 7.
+- **251A, B, C** (p149 - 151), the north and south edge girders on 502, 503, 506, 507 ...: a box from the column's face out to the girder: two webs P 1/2 (B 5/8), top and bottom Q the same (1" over the webs each side), R 6 x 5/8 (B 6 x 7/8) across the recess; L S 6x4x9/16x1'-8 1/2", K 7 - 1" to each girder's web, L 6 - 3/4" @ 3" top and bottom over the joint of the two girders.
+  **C** (1006): as A, but the right girder is cut 11" up (type 421): L T 8x8x1 and M 8 - 1 1/8".
+- **254D** (p159; 1006): 254B with the 33" girder on the right: its web on L 6x3 1/2x5/16x2'-3" and 9 - 7/8" (20-AB-8: holes 15/16"), L 4x3x1/2 under the seat with 6 - 1", cover plates end 1'-0" (20-AB-8: 7/8" plates 1") off; 6 - 1" each side top and bottom.
+- **274A** (p195 - 197): the 700 line past 702 / 706 / 707's flange with the 16 x 4 box between: see the schedule below ("Alt. for all locations which do not have shop drawings approved": the alternate is built).
+  Values: P, Q, R 5/8, S 9/16 (alternate: two of 3/8 as angles), T 11/16 on the flange's edges, U 2 x 5/8, V 1/2; A 1'-0", B 8", C 7 1/2", D 6"; K 8 - 3/4" web, L 6 - 1 1/8" each flange, N 8 - 7/8" (box, first form only).  Alternate p199's own list begins at Floor 10: **Floor 9 has the first schedule.**
+- **287E** (p238, 239): the 800 line over 803, 804: PL P 6 x 5/8, Q, R 5/8, A 1'-0"; F, L 4 - 3/4", G, H 4 - 3/4", J 2 - 3/4", K 3 - 3/4"; L 4x3 1/2x5/16.
+- **307J** (p279): the 24I90 at 904, cut to 16" depth past 9" west of the column's centre ("see framing plan": the end at "103'-7""): PL 7 x 3/4 slotted, lapping 9"; seats PL 5/8, two brackets 5/8, A 1'-2"; 8 - 3/4" top and bottom, 4 - 7/8" to 525; std. 39.8K; PL 3 x 3/8.
+- **310B** (p286): the 900 line on 906, the 12B19 629 framing in opposite; schedule below.  **317B** (p305, 306): as 317A, P, Q 1, A 1'-2", B 9", K 4 - 7/8" each seat.
+- **335C** (p332, 334): the 600 line on 604 / 605: P 3/8, Q 3/4, R 5/8, L W 4x3x3/8x8 1/2", A 1'-0", B 3"; K 8 - 3/4", L 4 - 1", M 3 - 1".  **335G** (p335): 335B with P 1/2, Q 5/8, R 3/4, S 1/2, T 3/4, V 3/4, the 24x20's 202D top plate in line: M 4 - 1" A490.
+- **335M** (p341) at 1005: 1892 cut to 1'-4" depth from 1'-0" before the column on: PL 5 1/2 x 1 slotted; seat and top PL 1, two brackets 1 (1'-2", 1'-0"), PL 1/2 in the recess, 8 - 3/4" top and bottom, web stiffeners 1/2", web reinforced 3/8"; std. 53.0K and PL 3/4 with 6 - 7/8" to 540; 5 - 1" along the 24x20.  Section d-d: L 7x4x3/4x1'-0" (20-AB-8's Det. A), 4 - 1 1/8".
+- **338D** (p347, 348): P, Q 1/2, A 8", K 4 - 3/4", top L 4x3x5/16, 2 - 3/4".
+- **170B** PL 3/8, 6 - 7/8"; **170G** PL 3/8, 4 - 3/4".  **105D** (p589, 590): plates or angles, two bolts @ 3" each side.
+- **Splices** (p662): 401A, 402A: 6 - 7/8" web, 6 - 7/8" each flange, 1/2, 1/2; 405, 406, 414B, 430A as before.  **433A** (p674; 569 / 570): top PL 3/4, 8 - 1 1/8" a side; web PL 3/8 each side, 8 - 3/4" a side; nothing below.
+- **458B** (p693): 6951: 2 L 3 1/2x3x5/16, 4 - 3/4" each side.  **467C** (p703): 6952 to 6951: PL 3/8 through the box's wall, 5 - 1".
+- **473A** (p709; 504): 574 (cut 11" up) and 1222 on 129's beam: top PL 1/2 with 1 1/8" bolts @ 3 3/8, std. 53.0K, one L 4x3 1/2x3/8x11 1/2".  **482A, C** (p716): top PL 3/4, 8 - 1 1/8" a side, 2 L 4x3 1/2x3/8x11 1/2" on the shorter, std. 53.0K (C: 92.8K) on the longer.
+- **310B's values** (p285): Q, R 5/16, S 5/8, T 8 x 5/8 (two), U 5/16; V 4x3 1/2x5/16; A 1'-2"; K, L 3 - 3/4", N 4 - 7/8" (629's top), P 8 - 3/4" top and bottom.  **435B** (p675, 676; 903, 548 / 549): P 3/8 each side, 6 - 7/8"; Q 1/2 on top, 6 - 7/8" a side; nothing below.  **551** (p767): PL 3/4 x 12" under the beam, 4 - 3/4", 8" apart along it.
+- **368A** (p410): P 8 1/2 x 5/8, Q 5/8, R 5/16, S 7 x 5/8, T 4x3 1/2x5/16, A 1'-2"; K 3 - 3/4", L, M 6 - 7/8".  **105C, D, 111K, N**: the sheets marked "alt." are for Floor 10 and above; here the first ones, as Floors 7 and 8.
+- **Shear plates 504 - 505, 1004 - 1005** (6-AB7-2.2, -2.3, p980, 981): PL 1/4 from the edge girder to the 16B31s: 24 - 7/8" along each; at the columns 15 - 1" on a shelf plate 3 x 3/8 x 4'-4"; six L 2x1 1/2x1/4, studs 5 x 4 @ 1'-0" and three rows of six; 6 + 4 - 7/8" along the floor beams' tops.
