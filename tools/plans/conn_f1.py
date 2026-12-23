@@ -114,14 +114,16 @@ def make(extra):
                     kk = ('spl', min(i, j), round((m[end][fr.ax] + o[oe][fr.ax]) / 2, 2))
                     if kk in done: return True
                     done.add(kk); src = f'{m["no"]} / {o["no"]}: {txt}'; d2, bf2, tf2, tw2 = dims(o); bB = min(B, o['top'] - d2 * IN); ww = min(bf, bf2); gg = gage(ww); tm = max(tw, tw2) / 2
+                    cb = m['ends'][end].get('cope_bot') or 0; low = key == '405' and T < 390 and cb > .3 and (m['ends'][end].get('bf') or 0) > 1      # (v2.12.2: 4297 / 4298 are 12" deep there, PL 7 x 3/4 their lower flange)
+                    if low: B_, tf_ = B + cb - .75 * IN, .75; bB = B_
                     L = 2.5 + 3 * (nl - 1) + 1.5; tt = .25 if key == '406' else tq
-                    fr.box(-L, L, -ww / 2, ww / 2, T, T + tt * IN, src, tag + ':flangePL'); fr.box(-L, L, -ww / 2, ww / 2, bB - tq * IN, bB, src, tag + ':flangePL')
+                    [fr.box(-L, L, -ww / 2, ww / 2, T, T + tt * IN, src, tag + ':flangePL')] if _top else None; fr.box(-L, L, -ww / 2, ww / 2, bB - tq * IN, bB, src, tag + ':flangePL')
                     lo, hi = n.web_zone(m, end); lo2, hi2 = n.web_zone(o, oe); em = (max(lo, lo2) + min(hi, hi2)) / 2; Lw = 2. + 3 * (nc - 1) + 1.5
                     for q in ((-1, 1) if both else (1,)): s0, s1 = sd2(q, tm, tm + tp); fr.box(-Lw, Lw, s0, s1, em - H / 2 * IN, em + H / 2 * IN, src, tag + ':splice')
-                    for q, bB_, tfq in ((1, B, tf), (-1, o['top'] - d2 * IN, tf2)):
+                    for q, bB_, tfb, tfq in ((1, B_, tf_, tf), (-1, B_, tf_, tf2)) if low else ((1, B, tf, tf), (-1, o['top'] - d2 * IN, tf2, tf2)):
                         for r in range(nl):
                             for s in (-gg / 2, gg / 2):
-                                fr.bolt(q * (2.5 + 3 * r), s, None, 'e', T + tt * IN, T - tfq * IN, dl, src); fr.bolt(q * (2.5 + 3 * r), s, None, 'e', bB - tq * IN, bB_ + tfq * IN, dl, src)
+                                [fr.bolt(q * (2.5 + 3 * r), s, None, 'e', T + tt * IN, T - tfq * IN, dl, src)] if _top else None; fr.bolt(q * (2.5 + 3 * r), s, None, 'e', bB - tq * IN, bB_ + tfb * IN, dl, src)
                         for c_ in range(nc):
                             for el in rows(nr, 3, em): fr.bolt(q * (2. + 3 * c_), 0, el, 's', -tm - (tp if both else 0), tm + tp, dk, src)
                     return True
@@ -255,7 +257,7 @@ def make(extra):
                 for s in ((tw / 2 + 2.2,) if D4 else (tw / 2 + 2.25, tw / 2 + 4.75)): fr.bolt(-cl, sd * s, el, 'a', -cl + t, -cl - tww, .75, src)
             return True
         if det == '370D':
-            pc = pc_of(e['id']); n2 = pc; cid, gap, sd, alo, ahi = pc; s0, s1 = sorted((sd * gap, -sd * (bf / 2 + .5)))
+            pc = pc_of(e.get('id') or passes()); n2 = pc; cid, gap, sd, alo, ahi = pc; s0, s1 = sorted((sd * gap, -sd * (bf / 2 + .5)))
             src = S(f'6-AB1-177 / 177.1 detail 370D at {cid}: PL R 5/8 (C 0\'-9") on PL S 5/8 (A 1\'-0", 5" from the column\'s edge) where the beam comes to it, K 4 - 3/4"; angles P / Q 6 x 4 x 5/16 x 0\'-6" on top at both ends of the column, L 2 - 3/4" each')
             fr.box(ahi - 9, ahi, s0, s1, B - .625 * IN, B, src, tag + ':seatPL'); fr.box(ahi - 5 - .3125, ahi - 5 + .3125, s0, s1, B - 12 * IN, B - .625 * IN, src, tag + ':stiffener'); bolts((ahi - 2, ahi - 7.75), two, False, .625, .75, src)
             for a in (max(alo, 0) + 3.25, ahi - 3.25): n.top_face_angle(fr, m, sd, gap, a, 6, 4, 5 / 16, 6, .75, 2, src, tag)
@@ -479,7 +481,7 @@ def make(extra):
                 for q in (-1, 1): fr.bolt(0, q * (tw / 2 + 2.5), el, 'a', f + t, f - .28, .75, src)
             return True
         if det == '497' and kind == 'free':
-            up = next(o for o in n.members if o['no'] == 4960); ud, ub, uf, uw = dims(up); uB = up['top'] - ud * IN; src = S('6-AB2-148 detail 497: hung under 4960 by two pieces of 18[42.7 back to back, a flange of each bolted under its bottom flange (4 - 3/4"), their webs each side of this beam\'s, 4 - 3/4" 1 1/2" and 4 1/2" under the cut'); cu = T - e.get('cope_top', 0); bot = cu - 6. * IN
+            up = min((o for o in n.members if o['no'] in (4960, 4480, 4476)), key=lambda o: abs(o['a'][fr.ax] - fr.F)); ud, ub, uf, uw = dims(up); uB = up['top'] - ud * IN; src = S(f'6-AB2-148 detail 497: hung under {up["no"]} by two pieces of 18[42.7 back to back, a flange of each bolted under its bottom flange (4 - 3/4"), their webs each side of this beam\'s, 4 - 3/4" 1 1/2" and 4 1/2" under the cut'); cu = T - e.get('cope_top', 0); bot = cu - 6. * IN
             for q in (-1, 1):
                 z0, z1 = sd2(q, tw / 2, tw / 2 + .45); fr.box(0, ub, z0, z1, bot, uB - .625 * IN, src, tag + ':piece'); z0, z1 = sd2(q, tw / 2, tw / 2 + 3.95); fr.box(0, ub, z0, z1, uB - .625 * IN, uB, src, tag + ':piece')
                 for a in (ub / 2 - gage(ub) / 2, ub / 2 + gage(ub) / 2): fr.bolt(a, q * 2.4, None, 'e', uB - .625 * IN, uB + uf * IN, .75, src)

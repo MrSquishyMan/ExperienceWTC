@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.12.1a (2026-12-22; conversation v2.12, **Floors 7 and 8 of Tower A and the catwalk under Floor 7**: §7, "v2.12").  Before it v2.11.6 (the structure of Floors 3 - 6, **approved by the user**, "3-6 are good": `CHANGES.md` v2.11).
+**Last version:** v2.12.2 (2026-12-22; conversation v2.12, **Floors 7 and 8 of Tower A and the catwalk under Floor 7**: §7, "v2.12").  Before it v2.11.6 (the structure of Floors 3 - 6, **approved by the user**, "3-6 are good": `CHANGES.md` v2.11).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -163,13 +163,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | v2.12.0 | the drawings read | **done**: `docs/readings/f7_8_framing.md`, `f7_8_details.md`, `f7_8_catwalk.md`, `f7_8_concrete.md`, `stairs.md` (last section); data `tools/plans/f7_8_book5.py`, `f7_8_seats.py` |
    | v2.12.1 | raw steel: beams, trusses, bracing, posts and hangers, beam openings | **done**: `tools/plans/f7_8_framing.py 7|8 [noconn]` (`f7_8_common.py`, `f7_plan.py`, `f7_walls.py`, `f8_plan.py`) → `f7_framing.json`, `f8_framing.json`; still without connections (the bridging, the tubes on the 800 line, the 6B12s and the louvre posts touch nothing until v2.12.2) |
    | v2.12.1a | the perimeter struts (the user: "did you miss the other column/beam strut things around the perimeter?") | **done**: the louvre frame of 6-AB4 on all four walls (`f8_plan.py`: `POSTS`, `GIRTS`, `louvre`): 36 posts, two rows of girts, the corner stubs; their seats and bolts with v2.12.2 |
-   | v2.12.2 | the connections | next |
-   | v2.12.3 | concrete: deck, slab, openings, casings, walls | |
+   | v2.12.2 | the connections | **done**: `conn_f7.py` (ends by their detail), `f7_8_joints.py` (Floor 7's free-form joints), `f7_shear.py` (the 1/4" shear plates), `f7_wallends.py` (seats 70 - 76, dampers, truss gussets, bridging), `f8_joints.py`, `f8_louvre.py`, `f7_8_posts.py`; what was ASSUMED: `f7_8_details.md`, last section |
+   | v2.12.3 | concrete: deck, slab, openings, casings, walls | next |
    | v2.12.4 | stairs Floor 6 to under Floor 9, platforms, gratings, railings, ladders | |
    | v2.12.5 | the catwalk, with the steps from Floor 6 | |
    | v2.12.6 | every steel joint looked at, then every casing | |
    | v2.12.6a | every joint of the catwalk | |
    | v2.12.7 | full QA, benchmark (a stop inside the new floors), hand-off | |
+   | v2.12.7a | "updating the sharable release file" (the user, 2026-12-22): taken as the packaged game to share (§7 below, "Later"; the last is v2.10.11's): `run.py package`, its zip with the runtime, started once | |
 
 0. **v2.7: the engine (the user, 2026-12-19): done, v2.7.1 – v2.7.11.**  The user's goal, in their words: the look and feel of a modern engine ("as if I were running
    Unreal engine"), light and shadows that update in real time, culling where needed, high-poly geometry and smooth textures, **120 fps as the baseline**, hardware and
@@ -337,6 +338,7 @@ Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 �
 `docs/history/handoff_v2.4.md`; v2.5 – v2.11 `handoff_v2.5.md` … `handoff_v2.11.md` there (v2.8 and v2.9 whole, v2.10.0 – v2.10.10, v2.11.0 – v2.11.5) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
 - **v2.12.1 (2026-12-22): Floors 7 and 8: the raw steel.**  Floor 7: 895 members with web holes, cover plates, the cut ends of 432 / 433, sections D-D to H-H, the wall trusses and the bridging.  Floor 8: 192 members, its posts on Floor 7, its pipe hangers up to Floor 9's undersides (`pipes` in `framing.ts`), and the four 18WF posts of the louvre wall that carry the ends of the two arms (6-AB4).  `wideFlange` takes flanges and webs cut over a length (`fcuts`, `wcuts`).  The rolled core columns above El 393 turned as their beams ask.  Floor 6's truss stubs (812C / D / E, 814B) end clear of Floor 7's girders.  QA: all passes but "no floating steel" (13406 pieces: the two floors hang on connections that come with v2.12.2).
+- **v2.12.2 (2026-12-22): Floors 7 and 8: the connections.**  Every end by its detail of Book 5 / Book 6 and its sheet: 14,537 plates and angle legs, 14,168 bolts; the girders' brackets and splices, the braces' plates (812C / D / E, 889A, 814B), the 1/4" shear plates, the 52 + 56 damping units with their gussets, the walls' seats, the bridging, the posts, hangers and tubes, the louvre frame.  Overlaps 0, floating 0, coplanar faces 0, every bolt through its plies.  One picture of each of the 233 kinds of joint was looked at: it showed 48 brackets drawn as slivers (RULES 147; the same fault in four 812B plates on Floor 5, mended: the only change on Floors 1 - 6).  Full QA: 16 of 16.  Every single joint: v2.12.6.
 - **v2.12.1a (2026-12-22): Floors 7 and 8: the perimeter struts.**  The user saw that the louvre frame's other posts were missing (left out on purpose in v2.12.1, which I should have asked about first).  Built whole from 6-AB4 (Book 6 p805 - 824), 19-AB-915 and SA-17: 36 18WF posts 6'-7" in from the walls, from Floor 7's beams to 1" under Floor 9's, the 18[42.7 + 12B19 girts in two rows, the corner stubs (716 pieces).  Overlaps 0, coplanar faces 0.
 - **v2.12.0 (2026-12-22): Floors 7 and 8 and the catwalk: the drawings read.**  No change to the model.  SA-15 / 16 string by string, their 282 beams in Book 5, the connections in Book 6, Book 2's seats (its 56 + 52 match Book D's damping units exactly), Book 7's deck, Book 8's sections, SCA-17 - 20, A-AB-271 / 272, A-A-30 - 34.
   Settled: the catwalk's grating at El 381'-6"; the stairs' floor at Floor 7 is (+0'-8"), the stairs close at 19 risers a storey.  Still to be read at full size when their round comes: values marked `..` or `?` in the readings.

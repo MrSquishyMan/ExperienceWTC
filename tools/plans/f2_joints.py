@@ -177,6 +177,28 @@ def tubes(J):
             p, sg = tuple(m[e]), 1 if e == 'a' else -1; w = f'66 (BX6x4) {k} end'; far = lambda q: abs(q - p[0]) > 1.
             J['conn_parts'] = [q for q in J['conn_parts'] if not q['src'].startswith(w) or far(q['lo'][0])]; J['bolts'] = [q for q in J['bolts'] if not q['src'].startswith(w) or far(q['c0'])]
             m[e][0] = round(p[0] + sg * .375 * IN, 5); TUBES.append((p, sg, m['top'] - 3 * IN))
+def convex(P):
+    """an outline with a corner turned in, as pieces without one (v2.12.2: a plate is drawn by cutting its box along the outline's edges, which an inward corner's edges cut wrong); any other as it is"""
+    n = len(P); A = sum(P[i - 1][0] * P[i][1] - P[i][0] * P[i - 1][1] for i in range(n)); sg = 1 if A > 0 else -1
+    for i in range(n):
+        a, b, c = P[i - 1], P[i], P[(i + 1) % n]; v = sg * ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])); l = math.dist(a, b) * math.dist(b, c)
+        if l < 1e-9 or v > -1e-3 * l: continue
+        best = None                                                                                  # cut along whichever of its two sides leaves the larger pieces' slants least: level or upright first
+        for d in sorted(((b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1]), (1., 0.), (0., 1.)), key=lambda d: min(abs(d[0]), abs(d[1])) / max(abs(d[0]), abs(d[1]))):
+            m = (-d[1], d[0]); k = m[0] * b[0] + m[1] * b[1]; q = [_half(P, m, k), _half(P, (-m[0], -m[1]), -k)]
+            if min(abs(sum(r[j - 1][0] * r[j][1] - r[j][0] * r[j - 1][1] for j in range(len(r)))) for r in q) > 2e-5:
+                w = max(len(r) for r in q)
+                if best is None or w < best[0]: best = (w, q)
+        if best: return [x for r in best[1] for x in convex(r)]
+    return [P]
+def _half(P, n, c):
+    out = []
+    for i in range(len(P)):
+        a, b = P[i], P[(i + 1) % len(P)]; da, db = n[0] * a[0] + n[1] * a[1] - c, n[0] * b[0] + n[1] * b[1] - c
+        if da > -1e-9: out.append(a)
+        if (da > 1e-9 and db < -1e-9) or (da < -1e-9 and db > 1e-9): q = da / (da - db); out.append((a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q))
+    return [p for i, p in enumerate(out) if math.dist(p, out[i - 1]) > 1e-6]
+
 class Joints:
     def __init__(s, J):
         tubes(J); s.tub = s.tee = None
@@ -203,6 +225,7 @@ class Joints:
         """a plate whose outline is given in plan, El e0 - e1"""
         P = tidy(P)
         if len(P) < 3 or area(P) < 1e-4 or e1 - e0 < 1e-3: return
+        if (Q := convex(P)) and len(Q) > 1: return [s.flat(q, e0, e1, part, why, tag, quiet, nm) for q in Q]
         if not quiet:
             for it in s.W.hits(P, e0, e1, 6e-4):
                 if it[3] != 'webbolt': s.note(f'{part} in {it[3]} by {-apart(P, it[0]) * 12:.2f}"')
@@ -216,6 +239,7 @@ class Joints:
         s.js['flats'].append(dict(o=[0., 0.], u=[round(q, 8) for q in u], pts=[[round(a, 5), round(b, 5)] for a, b in R], e0=round(e0, 5), e1=round(e1, 5), g='', tag=f'conn:{tag or s.code}:{part}', src=f'{s.src}; {why}')); s.n[part] += 1
         if not quiet: s.W.add(P, e0, e1, f'{s.code} {part}{nm}')
     def upright(s, o, u, pts, t, part, why, tag=None):
+        if len(Q := convex(pts)) > 1: return [s.upright(o, u, q, t, part, why, tag) for q in Q]
         s.js['plates'].append(dict(o=[round(q, 5) for q in o], u=[round(q, 8) for q in u], pts=[[round(a, 5), round(b, 5)] for a, b in pts], t=round(t, 5), g='', tag=f'conn:{tag or s.code}:{part}', src=f'{s.src}; {why}')); s.n[part] += 1
         xs = [q[0] for q in pts]; n = (-u[1], u[0]); s.W.add([(o[0] + u[0] * a + n[0] * b, o[1] + u[1] * a + n[1] * b) for a, b in ((min(xs), -t / 2), (max(xs), -t / 2), (max(xs), t / 2), (min(xs), t / 2))], min(q[1] for q in pts), max(q[1] for q in pts), f'{s.code} {part}')
     def bolt(s, p, a, x, grip, d, why):
@@ -254,7 +278,7 @@ class Joints:
         """a core member's web, shorter now, where the World keeps it"""
         for c, l in s.W.g.items():
             for i, it in enumerate(l):
-                if it[3] == f'core {a.no}' and it[2] - it[1] > .8 and apart(it[0], a.strip(-.5, a.sw + 1, -.02, .02)) < 0: P = clip(it[0], a.u, a.wp[0] * a.u[0] + a.wp[1] * a.u[1] + a.sw); l[i] = (P, it[1], it[2], it[3], tuple(bb(P)))
+                if it[3] == f'core {a.no}' and it[2] - it[1] > .8 and apart(it[0], a.strip(-.5, a.sw + 1, -.02, .02)) < 0: P = clip(it[0], a.u, a.wp[0] * a.u[0] + a.wp[1] * a.u[1] + a.sw); l[i] = (P, it[1], it[2], it[3], tuple(bb(P))) if len(P) > 2 else (it[0], -9., -8., '', it[4])
 
     # ------------------------------------------------------------ bolts on a flange
     def rows(s, a, out, n, d, p, e0, e1, g=None, smax=9., pair=False, col=None):

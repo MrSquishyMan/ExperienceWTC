@@ -118,7 +118,7 @@ for k, (c0, s, g_, sz) in CORN.items():
     for n, c_ in enumerate(cs):
         x = wcol(c_)
         if n == 2: a = (G(g_), wall_(1, sz, 14)); m(None, *a, x, f'on {c_}\'s line, the corner truss {h} (6-AB3-16; at the wall 163C)', shape='12WF27', top=F9, plan=('DD', '163C') if sz < 0 else ('163C', 'DD'), axis=1, tag=f'c{c_}')
-        else: a = (G(g_), X(round(sz * (W - 14 * IN), 4), '1\'-2" from the reference line, on the gusset of the column\'s face (CC, FF)')); m(None, *a, back('4CH7.25', x, -ex), f'on {c_}\'s line, its back to the corner: the corner truss {h} (6-AB3-16)', shape='4CH7.25', back=-ex, top=F9, plan=('R', 'CC' if n < 2 else 'FF') if sz < 0 else ('CC' if n < 2 else 'FF', 'R'), axis=1, tag=f'c{c_}')
+        else: a = (G(g_), X(round(sz * (W - 14 * IN), 4), '1\'-2" from the reference line, on the gusset of the column\'s face (CC, FF)')); m(None, *a, back('4CH7.25', x, -ex), f'on {c_}\'s line, its back to the corner: the corner truss {h} (6-AB3-16)', shape='4CH7.25', back=-ex, top=F9, plan=('MM' if n == 1 else 'R', 'CC' if n < 2 else 'FF') if sz < 0 else ('CC' if n < 2 else 'FF', 'MM' if n == 1 else 'R'), axis=1, tag=f'c{c_}')
 
 # --- inside the core -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Z5, Z10, K5, K10 = S(143, 7), S(63, 7), S(141, 8.5), S(65, 5.5)
@@ -158,7 +158,7 @@ m(4338, KS, L9, E(106, 10), q(106, 10) + ', beside 1004 and 904'); m(4339, KS, L
 X1 = lambda no, f, i, a, b: m(no, a, b, E(f, i), q(f, i)); at_ = lambda no, f, i: G(no, E(f, i))
 for no, f, i in ((4285, 162, 3), (4285, 151, 10), (4287, 136, 0), (4287, 125, 0), (4292, 81, 7), (4292, 71, 2), (4294, 55, 4), (4294, 44, 11)): X1(no, f, i, L7, L6)
 m(4286, C('702'), L6, E(143, 11), q(143, 11)); m(4293, C('707'), L6, E(63, 3), q(63, 3)); m(4288, C('703'), L6, E(117, .5), q(117, .5)); m(4291, C('706'), L6, E(89, 7), q(89, 7))
-m(4289, G(4315), L6, E(106, 10), q(106, 10) + ', from 704\'s side (208B)'); m(4290, cut(Zr + 2.75 * IN, 'past 4315 beside 705 (217B)'), L6, E(100, 4), q(100, 4), axis=1)
+m(4289, G(4315), L6, E(106, 10), q(106, 10) + ', from 704\'s side (208B)'); m(4290, G(4315), L6, E(100, 4), q(100, 4) + ', from 4315 beside 705 (217B)')
 for a, b in ((at_(4285, 162, 3), at_(4285, 151, 10)), (at_(4294, 55, 4), at_(4294, 44, 11))): m(2947, a, b, S(123, 2.5), q(123, 2.5), axis=0)
 Zt, tt = S(116, 11), '"116\'-11"" "(-9)"'
 for no, a, b in ((68, EW, at_(4285, 162, 3)), (66, at_(4285, 151, 10), G(4286)), (66, G(4286), at_(4287, 136, 0)), (66, at_(4287, 125, 0), G(4288)), (66, G(4291), at_(4292, 81, 7)), (66, at_(4292, 71, 2), G(4293)), (66, G(4293), at_(4294, 55, 4)), (67, at_(4294, 44, 11), EE)): m(no, a, b, Zt, tt, top=TUBE, axis=0)
@@ -167,7 +167,7 @@ for f, i in ((113, 4), (109, 7)): m(None, G(4282), L6, E(f, i), f'{q(f, i)}, 8B1
 # the 700 line and 704's / 705's row
 t7 = '"106\'-8 1/2"", the 700 line'
 m(4311, ('xo', '701'), SD(4302), Z7, t7, tag='L7a', axis=0); m(4312, SD(4302), SD(4304), Z7, t7, tag='L7b', axis=0); m(4313, SD(4307), SD(4309), Z7, t7, tag='L7c', axis=0); m(4314, SD(4309), ('xo', '708'), Z7, t7, tag='L7d', axis=0)
-m(4283, C('703'), C('704'), Zr, q(107, 3)); m(4315, C('704'), G(4290), Zr, q(107, 3), axis=0); m(4284, C('705'), C('706'), S(107, 11.5), q(107, 11.5))
+m(4283, C('703'), C('704'), Zr, q(107, 3)); m(4315, C('704'), C('705'), Zr, q(107, 3), axis=0); m(4284, C('705'), C('706'), S(107, 11.5), q(107, 11.5))
 # 700 - 800
 for no, f, i in ((4301, 162, 3), (4301, 151, 10), (4303, 136, 0), (4303, 125, 0), (4308, 81, 7), (4308, 71, 2), (4310, 55, 4), (4310, 44, 11)): X1(no, f, i, L8, L7)
 m(4302, C('802'), C('702'), E(143, 11), q(143, 11)); m(4304, C('803'), C('703'), E(117, 1), q(117, 1)); m(4309, C('806'), C('707'), E(63, 3), q(63, 3))
@@ -227,7 +227,7 @@ def hook(out, part, parts, notes):
         if no == 4290:                                                 # G-G: at 705
             s = lambda v: A.t(cz('705') - v); s_ = 'SA-15 section G-G: 11 7/8" deep over 3\'-0", ending 1\'-10 1/2" off 705\'s centre, PL 5 1/2 x 1/2 its lower flange, slotted, lapping 1\'-0"'; a_, b_ = s(22.5 * IN), s(4 + 10.5 / 12)
             o['ends']['a'].update(bf=round(b_, 5), cope_bot=round(A.d - inch(11.375), 5)); A.box(0, b_, -bfp(5.5), bfp(5.5), inch(11.375), inch(11.875), 'cutpl', s_); A.halves(b_, b_ + 1, inch(5.5), inch(11.375), inch(11.875), 'cutpl', s_)
-            s_ = 'SA-15 section G-G: an ST4WF12 under the plate, down to the 16B31\'s own depth'; A.box(0, a_, -bfp(6.495), bfp(6.495), A.d - inch(.4), A.d, 'tee', s_); A.box(0, a_, -bfp(.23), bfp(.23), inch(11.875), A.d - inch(.4), 'tee', s_)
+            s_ = 'SA-15 section G-G: an ST4WF12 under the plate, down to the 16B31\'s own depth'; A.box(inch(3.1), a_, -bfp(6.495), bfp(6.495), A.d - inch(.4), A.d, 'tee', s_); A.box(inch(3.1), a_, -bfp(.23), bfp(.23), inch(11.875), A.d - inch(.4), 'tee', s_)
         if no == 4328:                                                 # H-H: west of 804
             t0, t1 = A.t(cx('804') - 4), A.t(cx('804') - 2); s_ = 'SA-15 section H-H: a notch 2\'-0" long, 2\'-0" off 804\'s centre, 1\'-0" of the beam left over it, PL 2 1/2 x 1/2 each side 3/8" over its edge, 1\'-0" past it each end'
             o['wcuts'] = [dict(t0=round(t0, 5), t1=round(t1, 5), y=-1.)]
@@ -237,7 +237,6 @@ def hook(out, part, parts, notes):
         if no == 4273: over('a', Z6, 4, 10.75)
         if no in (4289, 4290): over('b', Z6, 4, 10.75)
         if no == 4282: over('b', E(106, 10), 3.25, 11)
-        if no == 4315: over('b', E(100, 4), 3.75, 10.875)
         if no == 541: o['ends']['b']['cut']['len'] = round(abs(o['b'][1] - Z8) + (3.5 + .5) * IN, 4)                    # (its lower flange clear of 4326's, 1/8" over it)
         dress(o, i, parts, notes)
         if B5.get(no, {}).get('type') == 409:                          # the 7" holes at the plan's strings

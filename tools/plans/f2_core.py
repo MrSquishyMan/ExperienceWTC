@@ -87,12 +87,12 @@ def framed(s, no, e, T, code, n, d, L):
     """a beam's web on two angles in the web of the one it meets"""
     m = no if isinstance(no, dict) else member(s, no); no = m['no']; A = m[e]; ax = 0 if abs(m['a'][0] - m['b'][0]) > 1 else 1; g = min((o for o in s.J['members'] if not o.get('kind') and (abs(o['a'][0] - o['b'][0]) > 1) == (ax == 1) and min(o['a'][1 - ax], o['b'][1 - ax]) - .1 < A[1 - ax] < max(o['a'][1 - ax], o['b'][1 - ax]) + .1), key=lambda o: abs(o['a'][ax] - A[ax]))
     wp = (g['a'][0], A[1]) if ax == 0 else (A[0], g['a'][1]); th = s.core_thru(wp)
-    s.code, s.wp = code, wp; s.src = {'335E': 'Book 6 6-AB1-142 (detail 335E: "std. conn. 26.5 K")', '307F': 'Book 6 6-AB1-114.1, 114.2 (detail 307F, angles V, N 3 - 3/4")', '377A': 'Book 6 6-AB1-184 (detail 377A)', '335F': 'Book 6 6-AB1-142 (detail 335F: "std. conn. 26.5 K")', '307G': 'Book 6 6-AB1-114.1, 114.2 (detail 307G, angles V, N 3 - 3/4")', '377B': 'Book 6 6-AB1-184.1 (detail 377B)'}[code]
+    s.code, s.wp = code, wp; s.src = {'335E': 'Book 6 6-AB1-142 (detail 335E: "std. conn. 26.5 K")', '307F': 'Book 6 6-AB1-114.1, 114.2 (detail 307F, angles V, N 3 - 3/4")', '307H': 'Book 6 6-AB1-114.2, 114.3 (detail 307H, angles V, N 3 - 1")', '377A': 'Book 6 6-AB1-184 (detail 377A)', '335F': 'Book 6 6-AB1-142 (detail 335F: "std. conn. 26.5 K")', '307G': 'Book 6 6-AB1-114.1, 114.2 (detail 307G, angles V, N 3 - 3/4")', '377B': 'Book 6 6-AB1-184.1 (detail 377B)'}[code]
     if no in N['opp']:                                                                         # 1858 / 1938 stand across: their two bolts go through both beams' angles
-        q = -1. if wp[1] < 0 else 1.; bs = [b for b in s.J['bolts'] if b['ax'] == 2 and abs(b['p'][0] - wp[0]) < .7 and abs((b['c0'] + b['c1']) / 2 - wp[1]) < .12 and '235B' in (b.get('src') or '')]
+        q = -1. if wp[1] < 0 else 1.; bs = [b for b in s.J['bolts'] if b['ax'] == 2 and abs(b['p'][0] - wp[0]) < .7 and abs((b['c0'] + b['c1']) / 2 - wp[1]) < .12 and N.get('side_code', '235B') in (b.get('src') or '')]
         s.J['bolts'][:] = [b for b in s.J['bolts'] if b not in bs]
         for cell in s.W.g.values(): cell[:] = [it for it in cell if not (it[3] == 'bolt' and any(abs((it[4][0] + it[4][2]) / 2 - b['p'][0]) < .02 and abs((it[1] + it[2]) / 2 - b['p'][1]) < .02 and it[4][1] < wp[1] < it[4][3] for b in bs))]
-        s.webb.append(dict(th=th.no, wp=wp, v=(1., 0.), at=[bs[0]['p'][0]], nn=(0., q), c0=q * wp[1] + th.tw / 2, t=.3125 * IN, tt=th.tw, d=.75, ys=sorted(b['p'][1] for b in bs), why='235B\'s angle to the girder\'s web, 2 - 3/4", through the angles of the beam across', code='235B', src=bs[0]['src']))
+        if bs: s.webb.append(dict(th=th.no, wp=wp, v=(1., 0.), at=[bs[0]['p'][0]], nn=(0., q), c0=q * wp[1] + th.tw / 2, t=.3125 * IN, tt=th.tw, d=.75, ys=sorted(b['p'][1] for b in bs), why=f'{N.get("side_code", "235B")}\'s angle to the girder\'s web, 2 - 3/4", through the angles of the beam across', code=N.get('side_code', '235B'), src=bs[0]['src']))
     a = s.core_arm(m, e, code, wp); s.web(a, ('L', n, d, .3125, L), th.B + th.tf, th.T - th.tf, th, 3)
 
 
@@ -266,7 +266,8 @@ def corner282(s, T):
     w = 'L 3 x 2 x 7/16 x 0\'-5 1/2" on 1876, 2 - 3/4" erection bolts'; q = am + bf / 2; f.flat(q, q + 3, cc - 2.75, cc + 2.75, B, B + .4375 * IN, 'angle', w); f.flat(q, q + .4375, cc - 2.75, cc + 2.75, B + .4375 * IN, B + 2 * IN, 'angle', w)
     for v in (-1.5, 1.5): f.up(q + 1.75, cc + v, B - .75 * IN, .75, 1.1875 * IN, w, False)
     h = w1 / 2 - .5; f.flat(-h, h, -1.45, 1.4, T + .75 * IN, T + 1.5 * IN, 'plate', 'PL S 3/4" to the column\'s end plate'); b = B - .75 * IN
-    for a in (-k, k): f.flat(a - .3125, a + .3125, 0, hi, b - 15 * IN, b, 'stiffener', 'PL P 5/8" (A 1\'-3") under PL Q')
+    tp = .21875 if N['c282'] == '282A' else .3125
+    for a in (-k, k): f.flat(a - tp, a + tp, 0, hi, b - 15 * IN, b, 'stiffener', f'PL P {"7/16" if tp < .25 else "5/8"}" (A 1\'-3") under PL Q')
 
 
 # ---------------------------------------------------------------------------------------------------------------- the trusses

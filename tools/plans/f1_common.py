@@ -48,14 +48,14 @@ def want(det): return 'beam' if det.endswith('K') and '.' in det or det[:3] in B
 KIN = {'8B13': 9 / 16, '10B15': 9 / 16, '10WF21': .69, '12B16.5': 5 / 8, '12B19': 11 / 16, '12WF31': .88, '14B22': 13 / 16, '14B26': 13 / 16, '14WF30': .88, '16B26': 13 / 16, '16B31': 13 / 16,
        '16WF36': .94, '16WF40': 1., '16WF45': 1.06, '18WF50': 1.06, '24I79.9': 1.625, '24I90.0': 1.625}
 
-def connect(out, hang):
+def connect(out, hang, mk=None):
     """v2.9.2: every end's plates, angles and bolts (connections.py with conn_f1's, conn_b1's and conn_b2's own details)"""
     import connections, conn_f1
     from place import piece, is_box, col_face, col_span
     axis_ = lambda q: 0 if abs(q['b'][0] - q['a'][0]) > abs(q['b'][1] - q['a'][1]) else 1
     el = max(o['top'] for o in out) - .5
     pc = lambda cid: piece(CORE_P[cid], el) if cid in CORE_P and is_box(cid, el) else {}
-    r = connections.build(out, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span, lap=True, hang=hang, hook=conn_f1.make(dict(piece=pc))))
+    r = connections.build(out, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span, lap=True, hang=hang, hook=(mk or conn_f1.make)(dict(piece=pc))))
     fl = connections.fills(out, r['parts'], r['bolts'], sh, axis_)
     r['notes'].append(f'{len(fl)} fills under a shallower beam on a shared seat or splice plate')
     return r['parts'] + fl, r['bolts'], r['notes']
@@ -69,11 +69,12 @@ def studs(out, parts, notes):
         if not k: continue
         ax = 0 if abs(m['b'][0] - m['a'][0]) > abs(m['b'][1] - m['a'][1]) else 1; lat = m['a'][1 - ax]; T = m['top']; S_ = sh(m['shape']); W = S_['bf']; sg = 1 if m['b'][ax] > m['a'][ax] else -1; en = []
         for e, s in (('a', sg), ('b', -sg)):
-            u = max([(m['ends'][e].get('tf') or 0) + 3 * IN, 6 * IN] + [max((p['lo'][2 * ax] - m[e][ax]) * s, (p['hi'][2 * ax] - m[e][ax]) * s) + 3 * IN for p in parts if p['g'] == f'm{i}{e}' and p['hi'][1] > T + 1e-4]); en.append(m[e][ax] + s * u)
+            u = max([(m['ends'][e].get('tf') or 0) + 3 * IN, 6 * IN] + [max((p['lo'][2 * ax] - m[e][ax]) * s, (p['hi'][2 * ax] - m[e][ax]) * s) + 3 * IN for p in parts if p['g'] == f'm{i}{e}' and p['hi'][1] > T + 1e-4 and not p['tag'].endswith((':cover', ':wallpl'))]); en.append(m[e][ax] + s * u)
         t0, t1 = sorted(en); two = W > 9 * IN + 1e-6; kk = (k + 1) // 2 if two else k; note = ''
         if m['sched']['type'] == 404:                       # 5-AB2-13: from 7'-9" off the centre of 702 / 707, over 10'-9"
             c = min((CB[q]['x'] for q in ('702', '707')), key=lambda x: min(abs(m['a'][0] - x), abs(m['b'][0] - x))); d = 1 if (m['a'][0] + m['b'][0]) / 2 > c else -1; t0, t1 = sorted((c + d * 7.75, c + d * 18.5)); note = '; type 404 (5-AB2-13): the first 7\'-9" from the column\'s centre, over 10\'-9"'
-        near = [p for p in parts if p['hi'][1] > T + 1e-4 and p['lo'][1] < T + 3 * IN and p['hi'][2 * (1 - ax)] > lat - W and p['lo'][2 * (1 - ax)] < lat + W]
+        cov = next((p for p in parts if p['tag'].endswith(':cover') and p['lo'][1] < T + 1e-3 < p['hi'][1] and abs(p['lo'][2 * (1 - ax)] + p['hi'][2 * (1 - ax)] - 2 * lat) < .02 and p['hi'][2 * ax] > min(m['a'][ax], m['b'][ax]) and p['lo'][2 * ax] < max(m['a'][ax], m['b'][ax])), None)      # (v2.12.2: on a cover plate the studs stand on it)
+        near = [p for p in parts if p is not cov and p['hi'][1] > T + 1e-4 and p['lo'][1] < T + 3 * IN and p['hi'][2 * (1 - ax)] > lat - W and p['lo'][2 * (1 - ax)] < lat + W]
         cross = [o for o in out if o is not m and T - 1e-4 < o['top'] and o['top'] - sh(o['shape'])['d'] < T + 3 * IN]
         pts = []
         for j in range(kk):
@@ -89,12 +90,15 @@ def studs(out, parts, notes):
                     else: bad = z0 - r < p[1] < z1 + r and abs(p[0] - x0) < b_
                 if bad: skip += 1
                 else: pts.append([round(p[0], 4), round(p[1], 4)])
-        n += len(pts)
-        q = B5[m['no']].get('stud') or (.75, 3); rows.append(dict(top=T, d=q[0], h=q[1], pts=pts, src=f'{m["no"]} ({m["shape"]}): Book 5 5-AB1 studs {k} - {"5/8" if q[0] < .7 else "3/4"}" x {q[1]}" on the top flange; 5-AB3-2: {"two rows at a quarter of the flange" if two else "one row"}; 5-AB3-3 placement A (evenly between the connections){note}'))
+        n += len(pts); q = B5[m['no']].get('stud') or (.75, 3)
+        if cov:
+            on = [p for p in pts if cov['lo'][2 * ax] + .06 < p[ax] < cov['hi'][2 * ax] - .06]; pts = [p for p in pts if not cov['lo'][2 * ax] - .06 < p[ax] < cov['hi'][2 * ax] + .06]
+            rows.append(dict(top=round(cov['hi'][1], 5), d=q[0], h=q[1], pts=on, src=f'{m["no"]} ({m["shape"]}): Book 5 5-AB1 studs {k} - 3/4" x {q[1]}", these on its cover plate (type {m["sched"]["type"]}); evenly between the connections'))
+        rows.append(dict(top=T, d=q[0], h=q[1], pts=pts, src=f'{m["no"]} ({m["shape"]}): Book 5 5-AB1 studs {k} - {"5/8" if q[0] < .7 else "3/4"}" x {q[1]}" on the top flange; 5-AB3-2: {"two rows at a quarter of the flange" if two else "one row"}; 5-AB3-3 placement A (evenly between the connections){note}'))
     if n: notes.append(f'Book 5 studs: {n} built on {len(rows)} beams, {skip} left out where a connection, column or beam stands')
     return rows
 
-def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, hang=(), after=None):
+def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, hang=(), after=None, mk=None):
     """place the members, give the boxes their plates, write the level"""
     members, n0 = P.place(plan.M, SH, B5); notes = n0 + (notes or []); parts = parts if parts is not None else []
     def part(lo, hi, g, src): parts.append(dict(lo=[round(min(a, b), 5) for a, b in zip(lo, hi)], hi=[round(max(a, b), 5) for a, b in zip(lo, hi)], g=g, src=src, tag=g.split('@')[0]))
@@ -146,7 +150,7 @@ def finish(plan, level, name, sheet, source, parts=None, notes=None, hook=None, 
     if hook: hook(out, part, parts, notes)
     bolts, rows_ = [], []
     if 'noconn' not in sys.argv:
-        cp, bolts, cn = connect(out, list(hang)); parts += cp; notes += cn
+        cp, bolts, cn = connect(out, list(hang), mk); parts += cp; notes += cn
         if after: after(out, part, parts, bolts, notes)
         rows_ = studs(out, parts, notes)
     nos = sorted({d['no'] for d in members if d['no']})

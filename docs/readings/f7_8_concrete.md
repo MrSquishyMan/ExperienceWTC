@@ -41,3 +41,13 @@ To be taken at full size in 2.12.3.
 - **8-AB3-19.1 A (p251), Floor 7 at 505 / 1004:** slot 7" wide, 1'-5" from the column's centre line; 1'-2", 8", 2'-5" from the outer girder's casing (9 1/2") in, and a 7" round hole in the 10" casing of the 500 / 1000 line.
 - **8-AB3-12.2 E-E (p239):** a hanger over a cased beam cased square to the beam above ("sim. to", Floor 8, corners by 504 and 1005).
 - 8-AB1-8 (p134) typical curb: a plain upstand.  8-AB1-9 (p135) pipe shafts: the slab placed after the pipes: left open.
+
+## SCA-18's openings, read at full size (v2.12.2, for v2.12.3)
+From a beam's centre line unless a string is given; "beam" = the floor beam or channel beside it.
+- **North-west, 8-AB2-11:** between 5446 and the next 5086 (columns 105, 107): 9 1/2" and 7" from them; its north side about 4 1/2" from the 16WF36 / channel line at 170'-3"; its south side written "165'-.." (the inches not legible; 165'-3" by the scale).
+- **West, by 5813:** E 191'-8 1/2" - 183'-10 1/2"; south side 6" from the 16x8 1/2WF at 143'-7"; north side a string in 145'-.. that the scan does not give: by the scale, at v2.12.3.
+- **West, by 5921 (columns 425 - 427):** E 196'-5 1/2" - 188'-9", 6" from the beams on both sides.
+- **Along the core's west side:** E 172'-2" on their west, 4 1/2" from the girder's line on their east; six of them, 6 1/2" from the beams they stand between: one long and one short by 601, one long to 701, one short (3'-1 1/2" ..) beside 701, one long to 801, one short beside 801 (north side "98'-11 1/2"", south "97'-1 1/2"").
+- **East:** 1'-10" wide, west of E 34'-2", S 159'-4" - 154'-6".  North-east: E 23'-5" - 15'-11", 6 1/2" inside both beams; E 14'-7" - 9'-1": one 6 1/2" from the beam north of it and 1'-7 1/2" from the one south, one 2'-9" deep, 6 1/2" from its beam (its depth to be measured).  E 21'-3" - 13'-9", 6" from both beams.
+  By 908: 1'-0" wide, west of E 34'-8", 6 1/2" from both beams.
+- SCA-17's curbs, 6" wide: round the two express hoistways' long and outer sides, both sides of the corridor 107'-3" / 99'-11" on to N 4'-0" and S 4'-0" past the girders, out along E 128'-9" and 118'-6" north, 77'-5" north, 129'-3" and 106'-9" south; round Stairs 1 and 2 and the shafts beside them; (+1'-8") at 2947, (+1'-4") at E 113'-4" - 109'-7".

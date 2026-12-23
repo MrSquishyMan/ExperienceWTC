@@ -99,24 +99,10 @@ for no, x, s, n in ((4705, SW_, 32, 45), (1167, SW_, 19, 32), (1167, SW_, 1173, 
 a_(4476, G('A45'), C('1003'), SW_, t_(129), axis=1); a_(4476, G('A45'), C('1004'), SE, t_(107, 6), axis=1)
 
 # --- the posts, the hangers, the louvre posts the arms end on --------------------------------------------------------------------------------------------------------------------------------------------------
-D = lambda s: SH[s][0] * IN; PIPES = []; F78, F71, F6, F9 = F7 - 7.75 * IN, F7 - 7.5 * IN, F7 - 6 * IN, F7 - 9.25 * IN
-def post(x, z, e0, pl0, e1, pl1, what, tag='post'): PIPES.append(dict(x=round(x, 4), z=round(z, 4), e0=round(e0 + pl0 * IN, 5), e1=round(e1 - pl1 * IN, 5), od=4., wall=.318 if tag == 'post' else .226, tag=f'{tag}:pipe', src=f'{SHEET}, {what}'))
-XS = '"All posts 3 1/2" x strong pipe, see detail 552 (6-AB2-197)": the post at '
-under = ARM - D('10WF25')
-for x, tx, zs in ((NW, '99\'-8"', ((188, 2), (182, 2), (175, 2), (168, 2), (162, 2))), (NE, '78\'-2"', ((188, 2), (175, 2), (162, 2))), (SW_, '129\'-0"', ((45, 0), (32, 0), (19, 0))), (SE, '107\'-6"', ((45, 0), (39, 0), (32, 0), (25, 0), (19, 0)))):
-    b555 = x in (NW, SE)
-    for f, i in zs: post(x, S(f, i), F78 if b555 else F9, .5, under, .5, XS + f'{tx} x {q(f, i)}, foot {"555, on the 33WF\'s flange and the 14WF30\'s end" if b555 else "552 on the 14WF30"}, head 507')
-for f, i in ((162, 3), (151, 10), (136, 0), (125, 0), (106, 10), (81, 7), (71, 2), (55, 4), (44, 11)): post(E(f, i), Z8, F71, .5, TYP - D('14B22' if f == 106 else '12WF31'), .625, XS + f'{q(f, i)} on the 800 line, foot 552, head 516')
-for f, i, k in ((170, 7.5, 1), (152, 8.5, 0), (54, 6.5, 0), (36, 6.5, 1)): post(E(f, i), ZST, F6 if k else F71, .875 if k else .5, TYP - D('12B19'), .5, XS + f'{q(f, i)} x "88\'-9"", foot {"553 on the edge girder" if k else "552"}, head 503A')
-H9, H8 = F7 + 24 - (24 - 21.35) , F7 + 24 - 9.25 * IN - D('8B13')     # Floor 9 (SA-17): the 24 x 12WFs' undersides, the 8B13s'
-HS = '"3 1/2" std. pipe hangers (typical), see detail 512 (6-AB2-156)": '
-for z, tz, xs, ex in ((ZN, '156\'-4"', ((173, 7), (166, 11), (153, 7), (140, 3), (126, 11), (120, 3), (106, 11), (68, 0), (57, 11), (46, 11), (33, 7)), (106, 11)), (ZS, '50\'-10"', ((173, 7), (166, 11), (153, 7), (140, 3), (100, 3), (93, 7), (80, 3), (66, 11), (53, 7), (40, 3), (33, 7)), (100, 3))):
-    for f, i in xs:
-        t9 = H8 if z == ZN and f in (68, 57) else H9; e = (f, i) == ex
-        post(E(f, i), z, TYP - 15 * IN if e else TYP, 0 if e else .75, t9, .75, HS + f'{q(f, i)} on {tz}, up to Floor 9\'s {"8B13" if t9 == H8 else "24 x 12WF"} (551)' + (', the two beams on plates on its side (509A)' if e else ''), 'hanger')
+from f7_8_posts import POSTS, D, PIPES, F78, F71, F6, F9, H9, H8          # (the posts and the hangers)
 S18 = {'18WF64': (17.87, 8.715, .686, .403), '18WF45': (17.86, 7.477, .499, .335)}
 # --- the louvre frame, all four walls (v2.12.1a) -----------------------------------------------------------------------------------------------------------------------------------------------------
-POSTS = '103 111 119 125 131 138 145 151 157 202 210 217 223 231 237 243 250 258 303 311 319 325 331 338 345 351 357 402 410 417 423 429 437 443 450 458'.split(); ELEV = {'1': 2, '2': 3, '3': 4, '4': 5}
+ELEV = {'1': 2, '2': 3, '3': 4, '4': 5}
 u_, n_ = (lambda f, i: (f + i / 12, 1)), (lambda f, i: (f + i / 12, -1))      # the channel's toes up, the 12B19 standing in it; or toes down, the 12B19 under it: the height is its back's
 GIRTS = {'1': [u_(10, 0), u_(13, 0), u_(10, 0), u_(7, 0), None, u_(11, 6), u_(10, 0), u_(10, 0)], '2': [n_(12, 7), n_(11, 7), n_(13, 1), n_(13, 1), n_(12, 7), n_(12, 7), n_(12, 7), n_(12, 7)],
          '3': [u_(13, 0), u_(13, 0), u_(10, 0), u_(10, 0), None, u_(13, 0), u_(10, 0), u_(13, 0)], '4': [n_(12, 7), n_(12, 7), n_(12, 7), n_(12, 7), n_(13, 1), n_(13, 1), n_(13, 7), n_(12, 7)]}

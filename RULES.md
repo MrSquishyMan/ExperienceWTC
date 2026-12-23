@@ -520,3 +520,6 @@ Tags:
 
 146. **Floors built by one generator are still read one by one and looked at side by side** (v2.11, the user: never one floor blindly copied to the next): what differs stands in a table a floor; a joint or a tile is one picture only where its geometry is the same, the floors named on it (`joint_tiles.py`, `concrete_tiles.py`).
      A fault found on one floor is looked for on the others and on the floors below (v2.11.5: 1893 on Floor 2).  The face of a box girder is its web, set in from the flanges' edges: what frames to it goes on to the web.
+147. **A plate's outline has no corner turned in, and every new kind of joint is looked at once** (v2.12.2): a plate is drawn by cutting its box along the outline's edges, so an inward corner cuts away what should stay (48 brackets on
+     Floors 7 and 8 were slivers under their seats, and 812B's four web plates on Floor 5 were 1" low): `convex` in `f2_joints.py` splits such an outline.  No check sees a missing piece: `tools/plans/joint_kinds.py` draws one picture of each kind of joint.
+     **A check that finds nothing is asked what it looked at**: `zfight_scan.ts` holds A only against what is not A, so a floor's steel against itself needs SELF=1 and its own A / B patterns (it had said "0 pairs" of 11); `bolt_check.ts` needs its RX.

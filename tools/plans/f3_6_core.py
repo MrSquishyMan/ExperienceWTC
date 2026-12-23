@@ -90,13 +90,13 @@ def node806(s, d, wp, as_, th):
 def boxes(s, m, e, d, T):
     """the 16 x 8 box's end between two plates on the column; 816A, 817A, 889A: the plates are the truss's and take its brace too (f2_core.truss)"""
     A = m[e]; col = min(CORE_P, key=lambda k: math.dist((CB[k]['x'], CB[k]['z']), A)); c = CB[col]; sg = 1 if m['b' if e == 'a' else 'a'][0] > A[0] else -1; dp, bf, tf, tw = shape(s, m); y = T - dp / 2 * IN; B = T - dp * IN; h = bf / 2; hx = c['sx'] * 6
-    f = Fr(s, (c['x'] + sg * hx * IN, A[1]), (float(sg), 0.), (0., 1.), d, {'379A': '6-AB1-186', '380A': '6-AB1-187', '816A': '6-AB5-14, 14.1', '817A': '6-AB5-15, 14.1', '889A': '6-AB5-95'}[d], col); a0 = f.ac(*A)[0]; t = .5 if d in ('379A', '889A') else 1.5
+    f = Fr(s, (c['x'] + sg * hx * IN, A[1]), (float(sg), 0.), (0., 1.), d, {'379A': '6-AB1-186', '380A': '6-AB1-187', '380C': '6-AB1-187', '816A': '6-AB5-14, 14.1', '817A': '6-AB5-15, 14.1', '889A': '6-AB5-95'}[d], col); a0 = f.ac(*A)[0]; t = .5 if d in ('379A', '889A') else 1.5
     al = [q - hx for q in (20.5, 23.5, 26.5, 29.5)] if d in ('816A', '817A') else [q + 3.4 for q in (0, 3, 6, 9)] if d == '889A' else [a0 + v for v in (1.5, 4.5, 7.5, 10.5)]; L = 31 - hx if d in ('816A', '817A') else 17.2 if d == '889A' else a0 + 12
     for q in (-1, 1):
-        if d in ('379A', '380A'): f.flat(0, L, *sorted((q * h, q * (h + t))), y - 11 * IN, y + 11 * IN, 'gusset', f'PL {"1 1/2" if t > 1 else "1/2"} x 1\'-10" beside the box, C.P. to the column')
+        if d in ('379A', '380A', '380C'): f.flat(0, L, *sorted((q * h, q * (h + t))), y - 11 * IN, y + 11 * IN, 'gusset', f'PL {"1 1/2" if t > 1 else "1/2"} x 1\'-10" beside the box, C.P. to the column')
         for a in al:
             for i in range(4): f.side(a, q * (h + t), y + (i - 1.5) * 3 * IN, 1., t + tw, 'the box\'s side, 16 - 1" @ 3" ea. side', 'c', -q)
-    if d == '380A': b = 17 - hx; f.flat(b, b + .75, -h, h, y - 11 * IN, y + 11 * IN, 'plate', 'PL 3/4" between the two')
+    if d in ('380A', '380C'): b = 17 - hx; f.flat(b, b + .75, -h, h, y - 11 * IN, y + 11 * IN, 'plate', 'PL 3/4" between the two')
     if d in ('817A', '889A'):
         w = 'L 4 x 3 1/2 x 7/16 under the box, 4 - 1" ea. side, 8 - 1" in the box'; ta = 7 / 16
         for q in (-1, 1):

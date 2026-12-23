@@ -68,10 +68,19 @@
 |---|---|---|
 | 70, 71, 72A, 73 | 16, 40, 24, 28 | seat plate as thick as A, 1'-10" wide, top C = 22 3/4" (72A, 73: 24 1/4") under the floor line, on plate A (12x1, 11x7/8, 9x5/8, 8x1/2), B high (19 1/2", 17", 12", 8") between two 1/2" side plates 8" x B on the column's flanks; its front 4 1/2" past the column's face, 2 slots at +- D (2 3/4"; 73: 1 3/4"), 2 1/2" + 1" from the edge.  Angles 3x3x3/8x1'-4" on the flanks, tops (-7 3/4), 8" past the face.  At 46" under the floor the damping unit's 1/2" plate, 4" out, 2 holes at +- 2 1/4" |
 | 74, 75 | 103, 157, 303, 357; 206, 254, 406, 454 | L 6x4x5/8, 9" long, top 1'-9 1/4" / 1'-5 1/2", holes at +- 1 3/4" / 1 1/8"; the flank angles at (-9 1/4) |
-| 76 | 112 | PL 5x1/2x1'-9" for the wall truss, 1'-9" (1/2" plate) under the floor line, on L 3x3x3/8x10" at the flanks |
+| 76 | 112 | PL 5x1/2x1'-9" for the wall truss, its top **1'-1 9/16"** under the floor line (corrected v2.12.2: 1'-9" is its length), on L 3x3x3/8x10" at the flanks |
 
 Beams on odd columns north and south, on the parity of `f7_8_framing.md` east and west: every one meets a seat 70 - 75 and every truss apex a 76.  **The damping units, D-AB1-2: 56 B5 + 52 B6: the schedule's 70 / 71 and 72A / 73 give the same 56 and 52.**
 
 ## The damping units (Book D, D-AB1-2, D-AB3-3)
 Type B at 3'-9 7/8" under the floor line: at the wall 2 - 1" A490 through the column's 1/2" plate, the unit to its two 1 1/4" A490 at 3'-0 3/8" and + 4 3/4" from the reference line, through a 5/8" gusset under the beam: B5 (deep beams) starts at the bottom flange behind the cope, B6 (16" beams) hangs from the bottom flange, its inner edge sloping back.  The unit itself: DA-1 .. 3.
 Beam to seat 2 - 3/4" bolts, hand tight, 7/8 x 1 slots.
+
+## Read while building the connections (v2.12.2)
+- **The 1/4" shear plates** (SA-15's notes, 6-AB7-3, -5, -6, -9; `tools/plans/f7_shear.py`): their top is 7 1/2" under Floor 7, their underside at -7 3/4" on the girders' shelves.  At 504 - 505 and 1004 - 1005 a plate with six angles and studs between the two girders; beside
+  the west girder at 501, 601, 701, 901, 1001.  SA-15 notes the west one at 501, 701 and 901 only; 601 and 1001 are built too, because their details (812D, 463B, 202C) are made for it.  Splices of the 16WF58s (406, 463B) that lie over a plate stand on it or on 1/4" shims.
+- **R** (6-AB3-11, section b-b): the angle is on the BACK of the channel's web, its top 1/2" under the channel's.  **279A**: the extra plate on PL P at the column is a narrow bar, clear of the first bolts.
+- **555** (6-AB2-198): the post stands on the edge of the 33WF's flange; the 14WF30 is coped under it.  **405** at 604 - 605: the two 16WF50s are only 12" deep there (section D-D), so the lower splice plate is at that height.
+- **Seen by the pictures, not by the checks:** the bracket under 335B, 234B, 390A, 812C / D / E, 350C, 301A and 303A.
+- **ASSUMED** (nothing on the sheets, or two sheets' plates in one place): the damper's gusset 9/16" off the beam's centre; one of the 8 bolts beside the west girder replaced by the weld of the 30WF's cover plate; the clip angle of the louvre girts at posts 210 and 45x lowered
+  clear of the seat across the web; one angle only of 17.4K beside a 103A at a louvre post; the hanger's plate (512) carried over the splice beside it; the bolt rows of 812C / D / E beginning 3.2" from the column's centre; the louvre angles' 4 bolts; the erection seat L 3 x 3 x 5/16 of 385A.

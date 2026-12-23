@@ -15,10 +15,11 @@ const VIS = Number(process.env.VIS ?? 0);
 // GAP=0.06 (v2.10.0): also the pairs that are not in one plane but only this many inches apart: at a distance the depth buffer cannot tell them apart either (Floor 1's
 // 21WF55s: the flange's underside 0.022" under the slab's soffit).  VIS then looks from the outer of the two faces.
 const GAP = Number(process.env.GAP ?? 0) / 12;
+// SELF=1 (v2.12.2): the pairs within A too (without it A is only held against what is not A: one floor's steel against itself gives 0 always).
 const w = process.env.ONLY ? lightWorld(process.env.ONLY, true) : buildSite().world;   // (v2.11.3: ONLY=F2,F3: the columns and those levels alone, steel and concrete)
 const YR = (JSON.parse(process.env.EL ?? '[-9999,9999]') as number[]).map(e => e - 302);   // (EL='[288,296]': the elevations VIS looks at)
 const RA = new RegExp(process.env.A ?? '^arch:b3:'), RB = new RegExp(process.env.B ?? '^(str:b3:|col:)');
-const faces = new Map<string, { tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean; d: number }[]>();
+const faces = new Map<string, { id: number; tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean; d: number }[]>();
 for (const so of w.solids) {
   const a = RA.test(so.tag), b = RB.test(so.tag);
   if (!(a || b) || so.dynamic || !so.faces) continue;
@@ -27,7 +28,7 @@ for (const so of w.solids) {
     const key = `${f.n.map(x => Math.round(x * 2000)).join(',')}|${Math.round(d * 200)}`;
     if (!faces.has(key)) faces.set(key, []);
     const xs = f.poly.map(p => p[0]), ys = f.poly.map(p => p[1]), zs = f.poly.map(p => p[2]);
-    faces.get(key)!.push({ tag: so.tag, n: f.n as V3, poly: f.poly as V3[], bb: [Math.min(...xs), Math.min(...ys), Math.min(...zs), Math.max(...xs), Math.max(...ys), Math.max(...zs)], a, d });
+    faces.get(key)!.push({ id: so.id, tag: so.tag, n: f.n as V3, poly: f.poly as V3[], bb: [Math.min(...xs), Math.min(...ys), Math.min(...zs), Math.max(...xs), Math.max(...ys), Math.max(...zs)], a, d });
   }
 }
 let n = 0;
@@ -50,9 +51,9 @@ const open = (poly: V3[], nn: V3) => {
     return false;
   });
 };
-type F = { tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean; d: number };
+type F = { id: number; tag: string; n: V3; poly: V3[]; bb: number[]; a: boolean; d: number };
 const groups: { A: F[]; Bs: F[] }[] = [];
-if (!GAP) for (const list of faces.values()) groups.push({ A: list.filter(f => f.a), Bs: list.filter(f => !f.a) });
+if (!GAP) for (const list of faces.values()) { if (process.env.SELF) list.forEach((f, i) => { if (f.a) groups.push({ A: [f], Bs: list.filter((g, j) => j !== i && (!g.a || j > i) && g.id !== f.id) }); }); else groups.push({ A: list.filter(f => f.a), Bs: list.filter(f => !f.a) }); }
 else {
   const by = new Map<string, F[]>(); for (const [k, l] of faces) { const n = k.split('|')[0]; by.set(n, (by.get(n) ?? []).concat(l)); }
   for (const l of by.values()) { const Bs = l.filter(f => !f.a).sort((p, q) => p.d - q.d); for (const p of l) if (p.a) { let i = 0, j = Bs.length; while (i < j) { const m = (i + j) >> 1; if (Bs[m].d < p.d - GAP) i = m + 1; else j = m; } const B: F[] = []; for (; i < Bs.length && Bs[i].d <= p.d + GAP; i++) B.push(Bs[i]); if (B.length) groups.push({ A: [p], Bs: B }); } }

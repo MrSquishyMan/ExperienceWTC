@@ -40,7 +40,7 @@ import math
 
 IN = 1 / 12
 # heavy hex structural bolts (A325; the 1966 Manual): diameter -> (head / nut across flats, head height, nut height), inches
-HEX = {0.75: (1.25, 15 / 32, 47 / 64), 0.875: (1.4375, 35 / 64, 55 / 64), 1.0: (1.625, 39 / 64, 63 / 64), 1.125: (1.8125, 11 / 16, 1 + 7 / 64)}
+HEX = {0.625: (1.0625, 25 / 64, 39 / 64), 1.25: (2.0, 25 / 32, 1 + 7 / 32), 0.75: (1.25, 15 / 32, 47 / 64), 0.875: (1.4375, 35 / 64, 55 / 64), 1.0: (1.625, 39 / 64, 63 / 64), 1.125: (1.8125, 11 / 16, 1 + 7 / 64)}
 def gage(bf_in):
     """the usual gage across a flange (inches)"""
     return 2.25 if bf_in < 4.5 else 2.75 if bf_in < 5.5 else 3.5 if bf_in < 6.8 else 4.0 if bf_in < 8.2 else 5.5
@@ -498,7 +498,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                     em2 = em + sh_ * IN
                     if em2 - L / 2 * IN >= lo - 1e-6 and em2 + L / 2 * IN <= hi + 1e-6 and not crowd(em2):
                         em = em2; e0, e1 = em - L / 2 * IN, em + L / 2 * IN; break
-        sides = (1,) if one else (-1, 1)
+        sides = (int(one),) if one else (-1, 1)          # (v2.12.2: one = -1, the other side)
         chan = m.get('kind') == 'chan'
         if chan: sides = (m.get('back', 1),)          # v2.5.4: a channel takes one angle, on its flat back (its flanges on the other side)
         if single: sides = (single,); chan = True     # v2.5.6: one angle, on the side clear of a member alongside (bolted as a channel's)
@@ -676,7 +676,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         pc = passed_column(fr, m, end)
         if not pc: return False
         cid_, gap_, sdir_, alo, ahi = pc
-        t_, tp_, Bd, nk, dk = {'235A': (3 / 8, 3 / 8, 12, 3, 0.75), '235B': (7 / 16, 7 / 16, 14, 3, 0.75), '235E': (0.75, 0.625, 14, 5, 0.875)}[det]; Lq = 8.5 if nk == 3 else 16.0
+        t_, tp_, Bd, nk, dk = {'235A': (3 / 8, 3 / 8, 12, 3, 0.75), '235B': (7 / 16, 7 / 16, 14, 3, 0.75), '235C': (5 / 8, .5, 12, 3, 0.75), '235E': (0.75, 0.625, 14, 5, 0.875)}[det]; Lq = 8.5 if nk == 3 else 16.0
         d, bf, tf, tw = dims(m); T = m['top']; B = T - d * IN; g = gage(bf)
         e_ = m['ends'][end]; fb = (e_.get('bf') or 0) / IN
         q0 = max(alo, fb + 0.25, 0.5); q1 = min(ahi, q0 + Lq)
@@ -1032,9 +1032,9 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 gd = girder_of(m, end)
                 if det in ('370A', '370C', '370D', '370F'):
                     built = seat370(fr, m, end, det, f'{src0}: {TXT370[det]}', tag)
-                elif det in ('235A', '235B', '235E'):
+                elif det in ('235A', '235B', '235C', '235E'):
                     i_cur[0] = i
-                    built = seat235(fr, m, end, det, f'{src0}: 6-AB1-42 / 42.1 detail {det}: ' + {'235A': 'P / Q / R 3/8, B 1\'-0", K 6 - 3/4"', '235B': 'P / Q / R 7/16, B 1\'-2", K 6 - 3/4"', '235E': 'P 5/8, Q 3/4, R 3/4, B 1\'-2", K 10 - 7/8" @ 3"'}[det], tag, gd=gd)
+                    built = seat235(fr, m, end, det, f'{src0}: 6-AB1-42 / 42.1 detail {det}: ' + {'235A': 'P / Q / R 3/8, B 1\'-0", K 6 - 3/4"', '235B': 'P / Q / R 7/16, B 1\'-2", K 6 - 3/4"', '235C': 'P 1/2, Q / R 5/8, B 1\'-0", K 6 - 3/4"', '235E': 'P 5/8, Q 3/4, R 3/4, B 1\'-2", K 10 - 7/8" @ 3"'}[det], tag, gd=gd)
                 elif det == '307A':
                     # v2.5.8: 6-AB1-114 / 114.1 307A, the beam framing onto the one passing the column (2655 onto 2722 over 905): angles V
                     # 2L4 x 3 1/2 x 5/16 x 0'-9", N 3 - 3/4" A325 (the passing beam's seat on the column: see its own end)
