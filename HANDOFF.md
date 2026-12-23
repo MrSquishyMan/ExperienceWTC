@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.13.9a (2026-12-23; the end of conversation v2.13: Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8)).  **Next: conversation v2.14, the user's list of 22 fixes and changes: §7, first entry.  Then back to B6 for the architecture (v2.15 on).**
+**Last version:** v2.14.0 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the sheets gathered, the questions answered, every place looked at; nothing in the model changed yet).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.1.  After v2.14 back to B6 for the architecture (v2.15 on).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -160,7 +160,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 **THE PLAN (the user, 2026-12-23), after weighing "keep going up" against "go back": v2.14 is the list below; then "we'll go back to B6".**  From v2.15 the band B6 - Floor 8 gets, one after the other: architecture level by level (the elevators' shafts and entrances with their walls), the elevators, MEP, the fire alarm; then structure from Floor 10 to 46; then the same again (`PROCESS.md` §1).
    Kept for Floor 10's day: SA-18 and SA-19 (framing, Floors 10 and 11) are in no folder of the user's; titles only, not read: SA-20 rev 3 (framing, 12 - 16), SCA-23 rev 3 (the floor, 10 - 40), SCA-24 rev 3 (the core, 10 - 16), A-A-38 / 39, Book 7, SAB-158 (deck, 19 - 40); `2b - Television Antenna` is empty.
 
-**v2.14, "End of Section Revisions, Changes, Updates" (the user's PDF, 2026-12-23): 22 items, their words, and what v2.13 found on each while preparing.**  Nothing of it is begun.
+**v2.14, "End of Section Revisions, Changes, Updates" (the user's PDF, 2026-12-23): 22 items, their words, and what v2.13 found on each while preparing.**  The sheets for each and the cause of each fault, place by place: `docs/readings/v2.14_sources.md` (v2.14.0).
    1. **Optimization.**  "a. Cull / Occlude objects and geometry when they are not in the field of view.  Instancing is your friend.  Make sure there aren't exuberant amounts of the tower made up with only a few meshes.  b. If a layer completely covers a specific component, then that component may be culled or removed from the build at that time.  For example, when concrete is on, the encased steel doesn't need to be rendered.  But when only framing is on, then it should be rendered.  c. Honestly i don't know all the proper terms and explanations, so do what you know to do that can help performance under this type of umbrella."
       *Found:* exactly that is the case: 718 meshes, but the 14 heaviest (all `structural__steel_primer`) hold 57% of 14.5 M triangles, four of them over 1.1 M each; no instancing at all (1.04 M solids merged into 96 ft blocks by `export.ts`; every bolt's faces stored by themselves); the fallback meshes are as heavy as Nanite's (v2.7.12, for walking and Lumen's rays).  Nanite does cull what is hidden, cluster by cluster.  To beat: `docs/bench/v2.13.7_unreal_rtx5080.txt` (1440p: six of eight stops under 120).
       1b needs item 2 first.  Any edit of `build_site.py` means one full build (25 min); `setup_meshes` may build each mesh two or three times over: look there too.
@@ -193,7 +193,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    **The rounds, proposed** (what touches the same files together; what others lean on first):
    | round | items | why there |
    |---|---|---|
-   | v2.14.0 | the sheets read, the questions answered, every place on the list looked at in the model | |
+   | v2.14.0 **done** | the sheets gathered, the questions answered, every place on the list looked at in the model; 6, first half: v2.13.8's zip in the Builds folder | |
    | v2.14.1 | 2, 19: the layers, True-Color | 1b needs the concrete by itself |
    | v2.14.2 | 1: the optimization, benchmark before and after (ask for a pause) | before items 3, 4 and 16 add steel |
    | v2.14.3 | 5, 10, 11, 12, 15, 17 | small, all geometry |
@@ -207,7 +207,11 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | v2.14.11 | 9: LAN | last of the code: it sends what the others settle (clock, layers) |
    | v2.14.12 | the full QA, Unreal, benchmark, 6: the game into the Dropbox folder, the hand-off to v2.15 | |
 
-   **Asked of the user, to be answered at v2.14's start:** (a) item 21: a sheet or photographs; the openings only, or the doors themselves now? (recommended: the openings now, the doors with the concourse's architecture)  (b) item 7: how fast the time runs (recommended: real time, with faster speeds and stop in the Options)  (c) item 18: with a natural eye B6 is nearly black until the fixtures come: a flashlight till then? (recommended: yes)  (d) item 20: Tower A alone, or Tower B's too?
+   **Answered by the user (2026-12-23; "all your questions / self answers are good to go with how you recommended"):**
+   - *21:* the openings and the floor now, the doors and the glass vestibule with the concourse's architecture.  **The order corrected by the user: it is the same on both sides: automatic - revolving - double - CENTRE COLUMN - double - revolving - automatic** (the list above has a double door at the south end: overruled).  By bays, north to south: 436 - 439, 433 - 436, 430 - 433, column 430, 427 - 430, 424 - 427, 421 - 424.
+   - *7:* real time, with faster speeds and stop in the Options.  *18:* a flashlight till the fixtures come.  *20:* both towers.
+   - *3:* the seats on the perimeter columns' plaza side are built, though the floors they carried are not modelled.  Where their sheet is missing (P01, P03 ..) after the nearest detail on file (P02, P05, P08), marked ASSUMED: the user has no copies ("if you can't get it then chances are i do not have a copy").
+   - *11:* only that one pit goes; the other 18 stay for Tower B's posts.  *16:* with the insulated panels behind the inactive louvres; the soffit, end doors and corner pieces later.
 
 **v2.13, Floor 9 (El 414), structure only: done, not yet reviewed as a whole** (v2.13.0 – v2.13.9, 2026-12-23; `CHANGES.md` v2.13; the queue and the rounds word for word: `docs/history/handoff_v2.13.md`).  Generators `tools/plans/f9_framing.py` (`f9_plan.py`, `f9_walls.py`, `f9_book5.py`, `conn_f9.py`, `f9_joints.py`, `f9_core.py`, `f9_wallends.py`), `f9_concrete.py` (`f9_ducts.py`); readings `docs/readings/f9_*.md`.
 
@@ -388,6 +392,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.13.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.14.0 (2026-12-23): v2.14 begun: the sheets, the answers, the places.**  No change to the model.  Which sheets each of the 22 items needs and where they are, what is missing (Book 1's P details), and the cause of every fault in the user's nine pictures: `docs/readings/v2.14_sources.md`.  The user's answers: §7.
+  *Found beside the list:* the hidden-face test (`cullHidden`) can drop a face that is partly in the open where the open strip is under 1" (38 gussets of the catwalk; other cut plates not counted yet): with items 13 / 14.  The v2.13.8 game copied to the user's Builds folder (checksums the same).
 - **v2.13.9a (2026-12-23): the hand-off to v2.14.**  No change to the model.  The user's list for v2.14 (22 items) set down word for word with what was found on each (§7); the way on after it decided with the user: back to B6 (§7, `PROCESS.md` §1).  v2.13's queue and log are in `docs/history/handoff_v2.13.md`.
 - **v2.13.9 (2026-12-23): Unreal builds only what changed, on the user's question ("why not just correct a specific place?" - "Yes, build that").**  `unreal/blocks.py` takes a fingerprint of each of the export's 718 blocks (its vertices, indices, material, a cover's place); `run.py build` hands Unreal only those unlike the last build that ended well (`unreal/import/built.json`).
   Every block again by itself when the recipe changed (**any edit of `build_site.py`**, the materials, the scans, the engine), over 60% of the triangles changed, the last build did not end well, or with `--full`.  Every build ends with `check_site.py`: each block once, in its place, with its material, Nanite and collision (alone: `run.py check`, 20 s).
