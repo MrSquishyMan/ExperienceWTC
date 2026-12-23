@@ -115,13 +115,53 @@ for z, tz, xs, ex in ((ZN, '156\'-4"', ((173, 7), (166, 11), (153, 7), (140, 3),
         t9 = H8 if z == ZN and f in (68, 57) else H9; e = (f, i) == ex
         post(E(f, i), z, TYP - 15 * IN if e else TYP, 0 if e else .75, t9, .75, HS + f'{q(f, i)} on {tz}, up to Floor 9\'s {"8B13" if t9 == H8 else "24 x 12WF"} (551)' + (', the two beams on plates on its side (509A)' if e else ''), 'hanger')
 S18 = {'18WF64': (17.87, 8.715, .686, .403), '18WF45': (17.86, 7.477, .499, .335)}
+# --- the louvre frame, all four walls (v2.12.1a) -----------------------------------------------------------------------------------------------------------------------------------------------------
+POSTS = '103 111 119 125 131 138 145 151 157 202 210 217 223 231 237 243 250 258 303 311 319 325 331 338 345 351 357 402 410 417 423 429 437 443 450 458'.split(); ELEV = {'1': 2, '2': 3, '3': 4, '4': 5}
+u_, n_ = (lambda f, i: (f + i / 12, 1)), (lambda f, i: (f + i / 12, -1))      # the channel's toes up, the 12B19 standing in it; or toes down, the 12B19 under it: the height is its back's
+GIRTS = {'1': [u_(10, 0), u_(13, 0), u_(10, 0), u_(7, 0), None, u_(11, 6), u_(10, 0), u_(10, 0)], '2': [n_(12, 7), n_(11, 7), n_(13, 1), n_(13, 1), n_(12, 7), n_(12, 7), n_(12, 7), n_(12, 7)],
+         '3': [u_(13, 0), u_(13, 0), u_(10, 0), u_(10, 0), None, u_(13, 0), u_(10, 0), u_(13, 0)], '4': [n_(12, 7), n_(12, 7), n_(12, 7), n_(12, 7), n_(13, 1), n_(13, 1), n_(13, 7), n_(12, 7)]}
+C18, B19 = (18., 3.95, .625, .45), (12.16, 4.005, .349, .237)      # d, b, mean flange, web
+def head9(c):
+    """Floor 9's beam over a post (SA-17; Book 5): its name and its underside, the cover plate's"""
+    n = int(c[1:])
+    if c[0] in '13': nm, top, d, pl_ = ('12WF27', 9.25, 11.96, 0) if n in (3, 57) else ('24x12WF 5134', 7.75, 24.31, .75) if c == '131' else ('24x12WF', 7.75, 24., .375)
+    else: nm, top, d, pl_ = ('27x14WF 5536', 7.75, 26.88, 1.5) if c in ('417', '443') else ('27x14WF', 7.75, 26.88, .5) if n in (17, 43) else ('14WF34', 9.25, 14., 0) if n in (2, 10, 50, 58) else ('18x7 1/2WF', 7.75, 17.86, .375)
+    return nm, F7 + 24 - (top + d + pl_) * IN
+def lbox(parts, k, a0, a1, r0, r1, y0, y1, g, src, tag):
+    """a box of the frame on wall k: a along the wall, r outward from the frame's line"""
+    o = S(200, 7) if k in '14' else S(6, 7); s = -1 if k in '14' else 1; a0, a1 = sorted((a0, a1)); r0, r1 = sorted((o + s * r0, o + s * r1)); lo, hi = ([a0, y0, r0], [a1, y1, r1]) if k in '13' else ([r0, y0, a0], [r1, y1, a1])
+    parts.append(dict(lo=[round(v, 5) for v in lo], hi=[round(v, 5) for v in hi], g=g, src=src, tag=tag))
+def section(parts, k, y, up, g, src, ch, b12):
+    """the channel's and the 12B19's boxes: ch = (web, flange in, flange out) and b12 = (web, flanges) as runs along the wall; web runs may carry a half width"""
+    d, b, tf, tw = (v * IN for v in C18); D_, B_, T_, W_ = (v * IN for v in B19); Y = lambda v0, v1: sorted((y + up * v0, y + up * v1))
+    for a0, a1, h in ch[0]: lbox(parts, k, a0, a1, -h, h, *Y(0, tw), g, src, g + ':channel')
+    for sd, run in ((-1, ch[1]), (1, ch[2])): lbox(parts, k, *run, sd * (d / 2 - tf), sd * d / 2, *Y(0, b), g, src, g + ':channel')
+    a0, a1 = b12[1]
+    lbox(parts, k, a0, a1, -B_ / 2, B_ / 2, *Y(tw, tw + T_), g, src, g + ':12B19'); lbox(parts, k, a0, a1, -B_ / 2, B_ / 2, *Y(tw + D_ - T_, tw + D_), g, src, g + ':12B19'); lbox(parts, k, *b12[0], -W_ / 2, W_ / 2, *Y(tw + T_, tw + D_ - T_), g, src, g + ':12B19')
+hw_ = lambda c: S18[LP.get(c, '18WF45')][3] / 2 * IN; in_ = lambda c: min(16.5, S18[LP.get(c, '18WF45')][0] - 2 * S18[LP.get(c, '18WF45')][2] - .25) / 2 * IN      # a post's half web; the half width of the channel's web between its flanges
+def girt(parts, a, b, y, up, src):
+    A_, B_ = wcol(int(a)), wcol(int(b)); s = 1 if B_ > A_ else -1; e0, e1 = A_ + s * (hw_(a) + .5 * IN), B_ - s * (hw_(b) + .5 * IN); f0, f1 = A_ + s * (hw_(a) + 6 * IN), B_ - s * (hw_(b) + 6 * IN); h = (C18[0] / 2 - C18[2]) * IN
+    section(parts, a[0], y, up, f'louvre:{a}-{b}', src, ([(e0, f0, in_(a)), (f0, f1, h), (f1, e1, in_(b))], (f0, f1), (f0, f1)), ((e0, e1), (e0, e1)))
+def stub(parts, c, y, src):
+    """detail L: walls 200 and 400's channel runs through to the corner, its inner flange cut back 1'-0"; walls 100 and 300's stops 1/2" short of it, its 12B19 running on over it, and the other 12B19 stops at that one's web"""
+    A_ = wcol(int(c)); s = 1 if A_ > 0 else -1; L0 = S(6, 7); e0, f0 = A_ + s * (hw_(c) + .5 * IN), A_ + s * (hw_(c) + 6 * IN); h = (C18[0] / 2 - C18[2]) * IN; g = f'louvre:{c}-corner'; P = lambda v: s * v
+    if c[0] in '13': e = P(L0 - 9.5 * IN); o = P(L0 + (9 - .625 - .5) * IN); section(parts, c[0], y, 1, g, src, ([(e0, f0, in_(c)), (f0, e, h)], (f0, e), (f0, e)), ((e0, o), (e0, o)))
+    else: e = P(L0 + 9 * IN); section(parts, c[0], y, 1, g, src, ([(e0, f0, in_(c)), (f0, e, h)], (f0, P(L0 - 3 * IN)), (f0, e)), ((e0, P(L0 - .625 * IN)), (e0, P(L0 - 2.5 * IN))))
 def louvre(parts, skp):
-    """the four 18WF posts of the louvre frame that the arms' 12WF27s end on (6-AB4-2, -4), each arm's V of 2 L 3 x 2 x 3/8 under them; the rest of that frame belongs with the exterior wall's louvres"""
-    for c, s in LP.items():
-        d, bf, tf, tw = (v * IN for v in S18[s]); x, z = wcol(int(c)), S(200, 7) if c[0] == '1' else S(6, 7); j_ = c in ('138', '338')
-        y0, y1 = (F9 + .75 * IN, H9 - 1.5 * IN) if j_ else (F78 + .5 * IN, H9 - 1 * IN); src = f'6-AB4-{2 if c[0] == "1" else 4}: the {s} louvre post at {c}, its foot detail {"J" if j_ else "K"} on Floor 7, its head detail {"F" if j_ else "C"} under Floor 9'
-        for lo, hi, t in (((x - bf / 2, z - d / 2), (x + bf / 2, z - d / 2 + tf), 'flange'), ((x - bf / 2, z + d / 2 - tf), (x + bf / 2, z + d / 2), 'flange'), ((x - tw / 2, z - d / 2 + tf), (x + tw / 2, z + d / 2 - tf), 'web')):
-            parts.append(dict(lo=[round(lo[0], 5), round(y0, 5), round(lo[1], 5)], hi=[round(hi[0], 5), round(y1, 5), round(hi[1], 5)], g=f'louvre:{c}', src=src, tag=f'louvre:{c}:{t}'))
+    """the frame behind the mechanical floors' louvres (6-AB4-2 ... -5): nine 18WF posts on each wall, 6'-7" in, from Floor 7's beams to Floor 9's; two rows of girts between them (an 18[42.7 laid flat and a
+    12B19 on its middle) and the stubs that meet at the corners; and each arm's V of 2 L 3 x 2 x 3/8 under its 12WF27"""
+    for c in POSTS:
+        s = LP.get(c, '18WF45'); d, bf, tf, tw = (v * IN for v in S18[s]); k = c[0]; j_ = c in ('138', '338'); end_ = c[1:] in ('03', '57') and k in '13'
+        foot, fd = (F9 + .75 * IN, 'J, on the 12WF27') if j_ else (F9 + .5 * IN, 'G, on the 12WF27') if end_ else (F78 + (1.5625 if c in ('217', '243', '417', '443') else 0) * IN + .5 * IN, 'K' if c in LP else 'G')
+        nm, ud = head9(c); y1 = H9 - 1.5 * IN if j_ else ud - 1 * IN
+        src = f'6-AB4-{ELEV[k]}: the {s} louvre post at {c}, 6\'-7" in from the wall\'s line; its foot detail {fd}, its head detail {"F" if j_ else "C"} under Floor 9\'s {nm} (SA-17)'
+        for r0, r1, w, t in ((-d / 2, -d / 2 + tf, bf, 'flange'), (d / 2 - tf, d / 2, bf, 'flange'), (-d / 2 + tf, d / 2 - tf, tw, 'web')): lbox(parts, k, wcol(int(c)) - w / 2, wcol(int(c)) + w / 2, r0, r1, foot, y1, f'louvre:{c}', src, f'louvre:{c}:{t}')
+    for k, rows in GIRTS.items():
+        cs = [c for c in POSTS if c[0] == k]
+        for a, b, low in zip(cs, cs[1:], rows):
+            for h, up, row in [(18 + 7 / 12, 1, 'upper')] + ([(low[0], low[1], 'lower')] if low else []): girt(parts, a, b, F7 + h, up, f'6-AB4-{ELEV[k]}: the {row} louvre girt {a} - {b}, 18[42.7 + 12B19 at {ft(round(h * 12))} over Floor 7, detail {"A" if up > 0 else "D"}; its ends detail {"B" if up > 0 else "E"}')
+        for c in (cs[0], cs[-1]):
+            for h in (10., 18 + 7 / 12): stub(parts, c, F7 + h, f'6-AB4-{ELEV[k]}: the louvre girt\'s end past {c} to the corner, 18[42.7 + 12B19 at {ft(round(h * 12))} over Floor 7, details L and M (19-AB-915)')
     for a, b, z in (('131', '138', S(200, 7)), ('338', '331', S(6, 7))):
         xm = (wcol(int(a)) + wcol(int(b))) / 2; yt = ARM - D('12WF27')
         for c in (a, b):
