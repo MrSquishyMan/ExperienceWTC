@@ -101,7 +101,7 @@ bool UWTCBench::Start()
 		Plan.Add({ TEXT("walk"), TEXT("a walk"), 3.f });
 		Plan.Add({ TEXT("night"), TEXT("the clock dragged to 11 at night"), 4.f });   // v2.8.9
 		Plan.Add({ TEXT("morning"), TEXT("and back to 8 in the morning"), 1.f });
-		Plan.Add({ TEXT("plain"), TEXT("the plain-colour view"), 3.f });
+		Plan.Add({ TEXT("plain"), TEXT("the True-Color view"), 3.f });
 		Plan.Add({ TEXT("lit"), TEXT("lit again"), 1.f });
 		return true;
 	}
@@ -279,7 +279,7 @@ void UWTCBench::End(FPhase& P)
 			Notes.Add(FString::Printf(TEXT("walk to %s at %.1f fps, on %s"), *Body->GetActorLocation().ToString(), Dt.IsEmpty() ? 0.0 : Dt.Num() / (S / 1000.0), *Body->GetUnderfoot()));
 		}
 		if (P.Kind == TEXT("plain") && PC.IsValid())
-			Notes.Add(FString::Printf(TEXT("plain view on: %d; pieces in the plain colour %d of %d"), PC->IsPlainView() ? 1 : 0, PC->CountSitePieces(TEXT(""), 3), PC->CountSitePieces(TEXT(""), 0)));
+			Notes.Add(FString::Printf(TEXT("True-Color view on: %d"), PC->IsPlainView() ? 1 : 0));
 		return;
 	}
 	if (P.Kind == TEXT("still") || P.Kind == TEXT("moving") || P.Kind == TEXT("sweep"))
@@ -392,8 +392,8 @@ void UWTCBench::Finish()
 	{
 		AWTCPlayerController* C = PC.Get();
 		UWTCAudio* A = W ? W->GetSubsystem<UWTCAudio>() : nullptr;
-		J += FString::Printf(TEXT(" \"pieces\": {\"structural\": %d, \"architectural\": %d, \"surroundings\": %d}, \"ways\": [%d, %d, %d], \"sounds\": %d, \"stops_actor\": %s,\n"),
-			C->CountSitePieces(TEXT("structural"), 0), C->CountSitePieces(TEXT("architectural"), 0), C->CountSitePieces(TEXT("surroundings"), 0),
+		J += FString::Printf(TEXT(" \"pieces\": {\"structural\": %d, \"concrete\": %d, \"architectural\": %d, \"surroundings\": %d}, \"ways\": [%d, %d, %d], \"sounds\": %d, \"stops_actor\": %s,\n"),
+			C->CountSitePieces(TEXT("structural"), 0), C->CountSitePieces(TEXT("concrete"), 0), C->CountSitePieces(TEXT("architectural"), 0), C->CountSitePieces(TEXT("surroundings"), 0),
 			Body.IsValid() ? Body->CountWays(0) : -1, Body.IsValid() ? Body->CountWays(1) : -1, Body.IsValid() ? Body->CountWays(2) : -1,
 			A ? A->CountSounds() : -1, Stops.IsValid() ? TEXT("true") : TEXT("false"));
 		J += FString::Printf(TEXT(" \"sound_classes\": %d,\n"), A ? A->CountClasses() : -1);

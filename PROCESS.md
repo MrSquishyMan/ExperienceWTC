@@ -70,6 +70,7 @@ Every round ends in one commit pushed to `main`, its message beginning with the 
 **From one round to the next without asking (the user, v2.8):** "unless you have questions or actually need something answered, you may skip my approval for moving on between minor versions
 inside conversations."  Each round is still finished whole (built, checked, committed, pushed, delivered) before the next starts; only a real question stops the work.  Moving up to the next
 floor still waits for the user's approval (§1).
+**And again (the user, v2.14):** never ask "shall I go on?" at a round's end; a real question waits some 5 minutes, then the work goes on with the recommended answer (said so in the report); only a complete critical failure stops it.
 
 **The rounds of a structural floor (the user, v2.8: "This will serve as our general template for structural floor rounds.  (if more runs are necessary they can fit in-between)"):**
 1. **Raw steel:** the beams in place, steel posts, beam openings, etc.

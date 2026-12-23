@@ -122,7 +122,7 @@ export class Menu {
   private credits() {
     this.openPanel(`<h2>Credits</h2>
 <p><b>1 World Trade Center</b> — a walkable reconstruction modelled plate by plate from the original construction drawings (the drawing books in the project's references).</p>
-<p><b>Rendering</b>: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT licence), WebGPU or WebGL2. This browser build is the plain-colour viewer: every piece in a flat colour by what it is, for checking the structure.</p>
+<p><b>Rendering</b>: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT licence), WebGPU or WebGL2. This browser build is the true-colour viewer: every piece in its material\'s own colour, without light, for checking the structure.</p>
 <p style="color:#8d897f">Version ${__VERSION__}.</p>
 <div class="foot"><span></span><button class="btn" data-a="back">Back</button></div>`);
     this.panel.querySelector<HTMLElement>('[data-a=back]')!.onclick = () => this.closePanel();
@@ -183,7 +183,7 @@ export class Menu {
   }
   private layers(body: HTMLElement) {
     const head = document.createElement('p'); head.style.color = '#8d897f';
-    head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Only the structure is built so far: the other layers are empty until their parts arrive.';
+    head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure, and of the architecture the curbs, ramps, stairs, ladders and railings; the other layers are empty until their parts arrive.';
     body.append(head);
     const t = document.createElement('table'); t.innerHTML = '<tr><th>Layer</th><th>Visible</th><th>Working</th></tr>'; body.append(t);
     const redraw = () => this.options('layers');

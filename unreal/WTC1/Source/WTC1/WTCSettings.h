@@ -27,8 +27,8 @@ public:
 	 *  Controls: "fps" (30, 60, 120; 0 none; -1 the display's own rate, vertical sync), "display" (0 windowed, 1 fullscreen), "fov" (45 .. 95,
 	 *  degrees vertical), "bob" (0 .. 1), "info" (0, 1), "walk" (2.3 .. 8.8 ft/s), "sensitivity" (0.2 .. 3), "invert" (0, 1).
 	 *  Graphics: "preset" (0 Low .. 3 Epic; -1 when the groups differ: custom), "resolution" (25 .. 100 %), and the groups, each 0 .. 3:
-	 *  "gi", "reflections", "shadows", "textures", "distance", "aa", "effects", "post"; "view" (0 lit, 1 the plain colours).
-	 *  Layers: "show.<layer>" (0, 1: architectural, mechanical, plumbing, electrical, firealarm; structural is always shown) and
+	 *  "gi", "reflections", "shadows", "textures", "distance", "aa", "effects", "post"; "view" (0 lit, 1 True-Color).
+	 *  Layers: "show.<layer>" (0, 1: concrete, architectural, mechanical, plumbing, electrical, firealarm; structural is always shown) and
 	 *  "work.<system>" (0, 1: elevators, mechanical, plumbing, electrical, firealarm).  A system can be shown without working, never work
 	 *  unseen: switching one on shows its layer, hiding a layer switches its systems off.
 	 *  Audio: "vol.<category>" (0 .. 1: master, interface, player, environment, building, experience) */
@@ -75,11 +75,12 @@ public:
 	bool bInvertLook;
 
 	// ------------------------------------------------------------------ v2.7.9: the view, the layers, the volumes (the viewer's, src/ui/settings.ts)
-	/** the plain-colour view: every piece in a flat colour by what it is, its edges drawn, no light (for checking the structure) */
+	/** v2.14.1: the True-Color view (the plain colours before): every surface's own texture without light, its edges drawn (for checking the structure) */
 	UPROPERTY(config)
 	bool bPlainColour;
 
 	/** the layers shown (structural always is; src/world/layers.ts) */
+	UPROPERTY(config) bool bShowConcrete;   // (v2.14.1: the structure's concrete; its framing is always shown)
 	UPROPERTY(config) bool bShowArchitectural;
 	UPROPERTY(config) bool bShowMechanical;
 	UPROPERTY(config) bool bShowPlumbing;

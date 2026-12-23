@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.14.0 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the sheets gathered, the questions answered, every place looked at; nothing in the model changed yet).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.1.  After v2.14 back to B6 for the architecture (v2.15 on).**
+**Last version:** v2.14.1 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the structure's concrete a layer by itself, the True-Color view).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.2.  After v2.14 back to B6 for the architecture (v2.15 on).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -30,7 +30,7 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 ## 2. Stack (approved by the user 2026-11-17; built in v2.0.1)
 
 - **Language:** TypeScript, strict (`npm run check`).
-- **The browser build is the plain-colour viewer (v2.7.3, the user):** three.js r187 `WebGPURenderer`, falling back to WebGL2 by itself; every solid in a flat colour by what it is,
+- **The browser build is the true-colour viewer (v2.14.1, every material in its own colour, flat; the plain colours by what a piece is, v2.7.3, stay under `?code`):** three.js r187 `WebGPURenderer`, falling back to WebGL2 by itself; every solid in a flat colour by what it is,
   its edges drawn; the layers switch in place; walk, ladders, sounds.  No light, textures or shadows: the lit renderer (traced light engine, materials, sun shadows, TAA, exposure) is at
   the tag `v2.7.2`; the look is **Unreal's** (the engine since v2.7.5, §7 item 0).  `assets/scans` (the Poly Haven scans) stay as source assets; the concrete and the red steel are the user's own textures since v2.10.9, on their computer only (`unreal/user_scans/`).
 - **Build:** esbuild → **one self-contained HTML file** (`npm run build` → `dist/wtc_v<version>.html` and `release/WTC1.html`, 14.1 MB with the cover; the site's hidden faces are worked
@@ -70,7 +70,7 @@ A walkable reconstruction of **1 World Trade Center (North Tower)** as of **Tues
 
 1. **Layouts are data, not code.** Every solid and emitter is a data entry that names its **source** (`src`): the sheet, the dimension string, the user's answer, or `ASSUMED: …` / `TEST` / `CATALOG: …`. The offline checks fail on an entry without one.
 2. **One generator per element type** (`src/gen/`): so far `fixture.ts` (housing + luminous face) and `door.ts` (hinged leaf). Each is built once to hero level and used everywhere.
-3. **One world model, every system derived from it.** `World` (`src/world/world.ts`) holds **solids** (oriented boxes: what is drawn, what stops the player, and what light meets) and **emitters** (luminous faces on circuits). The plain-colour view and the player's collisions read the same list (v2.7.3; the light engine did too, to v2.7.2; the Unreal export will); nothing is kept twice.
+3. **One world model, every system derived from it.** `World` (`src/world/world.ts`) holds **solids** (oriented boxes: what is drawn, what stops the player, and what light meets) and **emitters** (luminous faces on circuits). The viewer and the player's collisions read the same list (v2.7.3; the light engine did too, to v2.7.2; the Unreal export will); nothing is kept twice.
 4. **Plans pipeline** (from v2.0.2 on, as sheets arrive): scans registered once to model coordinates; dimension strings entered as numbered checks.
 5. **Tests from day one** (`qa/`): type check, data (sources, no overlapping solids, nothing floating, nothing walk-through, no z-fighting), the sun, the viewer and the menus, reference views.  (The light physics checks, to v2.7.2, are at that tag.)
 
@@ -82,7 +82,7 @@ src/core/              units (y = El - 302, feet-inches), small vector maths, co
 src/world/             world.ts (solids, emitters, live changes), cutgeom.ts (cut solids), cull.ts (hidden faces), terrain.ts (strata +
                        excavations), sky.ts (sun + sky)
 src/gen/               generators: fixture.ts, door.ts
-src/render/            dev_view.ts (the plain-colour view: meshes by layer and block, edges), plain_colour.ts (its colours, shared with the Unreal export, v2.7.9), face_poly.ts (a face's polygon), photo.ts (P)
+src/render/            dev_view.ts (the viewer's view: meshes by layer and block, edges), plain_colour.ts (its colours, shared with the Unreal export, v2.7.9), face_poly.ts (a face's polygon), photo.ts (P)
                        (v2.7.3: src/light/, materials, textures, the lit mesher and the sun's cascades are at the tag v2.7.2)
 src/engine/            player.ts (walk / god, collisions, use), input.ts (keys, mouse, touch)
 src/ui/                menu.ts (main / pause menus, options: layers, audio, controls), settings.ts (saved settings, the layer rules), diag.ts, sound.ts (plays them), synth.ts (the sounds, made in code; shared with the Unreal export, v2.7.9)
@@ -194,7 +194,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | round | items | why there |
    |---|---|---|
    | v2.14.0 **done** | the sheets gathered, the questions answered, every place on the list looked at in the model; 6, first half: v2.13.8's zip in the Builds folder | |
-   | v2.14.1 | 2, 19: the layers, True-Color | 1b needs the concrete by itself |
+   | v2.14.1 **done** | 2, 19: the layers, True-Color | 1b needs the concrete by itself |
    | v2.14.2 | 1: the optimization, benchmark before and after (ask for a pause) | before items 3, 4 and 16 add steel |
    | v2.14.3 | 5, 10, 11, 12, 15, 17 | small, all geometry |
    | v2.14.4 | 13, 14: the catwalk | |
@@ -230,7 +230,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    **Where Unreal stands.**  All of it is generated from the world model by scripts, no hand work in the editor (`unreal/README.md`; `python unreal/run.py all`): the site
    (Nanite; the scans on 11 of 20 materials; the ground to the horizon), the sun for 2001-09-11 08:00 and the sky, Lumen with hardware ray tracing, virtual shadow maps,
    no baked light.  The game code is C++ (`unreal/WTC1/Source/WTC1`): the viewer's walking body, the menus over a live panorama, all the viewer's Options (Graphics presets,
-   Layers, Audio, Controls, the plain-colour view) kept between sessions, ladders, steep stairs, doors (none on the site yet); the menus have sounds, nothing else has (v2.7.15).  Tests: `run.py walk` (the body
+   Layers, Audio, Controls, the True-Color view) kept between sessions, ladders, steep stairs, doors (none on the site yet); the menus have sounds, nothing else has (v2.7.15).  Tests: `run.py walk` (the body
    against the viewer's numbers, the ways, the grating, the trench covers: 62 checks), `run.py menu` (71), `run.py sound` (what the speakers are given, Windows' own meter: the menus' sounds, silence elsewhere), `run.py bench` (the editor's build), `run.py standalone` (the packaged game);
    `run.py look <views.json>` pictures from given points with the eye's exposure there (v2.7.12; a view can have its "time", v2.8.9), `run.py clock` the clock (v2.8.9: 32 checks).
    **The packaged game (v2.7.11):** `run.py package` -> `unreal/build/Shipping/Windows/WTC1.exe`, 647 MB.  At Epic, 1600 x 900: **275 – 320 fps**, the worst 1% of frames
@@ -392,6 +392,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.13.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.14.1 (2026-12-23): the structure's concrete a layer by itself, True-Color (items 2 and 19).**
+  *Layers:* `concrete` between structural and architectural (`src/world/layers.ts` `CONCRETE`, by the piece's tag; RULES 77 rewritten): 39,551 solids (slabs, bands, ledges, casings, collars, encasements, the grade beam, the elevator and escalator pits, foundation walls, footings, grout, the PATH side's slabs).  Architectural keeps walls, curbs, ramps, raised floors and pads, stairs with their fill, railings, ladders; the condensate pit's curb, rail and ladder moved to it.  Framing (steel, deck, gratings, with the slurry wall and the ground) cannot be hidden.  The body falls through a hidden slab, as through any hidden layer.
+  *True-Color* (Unreal: Options, View): each surface's own base colour, textures and all, without light, outlines drawn: the materials stay on, nothing is swapped (`PP_PlainEdges` reads the G-buffer's base colour and normal; `M_Plain` gone).  The browser: each material's mean colour, flat (`TRUE_BASE`); the old colours by kind of piece: add `?code` to the address.
+  *For the next Unreal build:* the mesh names change with the layer (blocks renamed: rebuilt); the vertex colours the export still writes are no longer read by anything: take them out with v2.14.2.  Till then the game in Unreal shows the old layers.
 - **v2.14.0 (2026-12-23): v2.14 begun: the sheets, the answers, the places.**  No change to the model.  Which sheets each of the 22 items needs and where they are, what is missing (Book 1's P details), and the cause of every fault in the user's nine pictures: `docs/readings/v2.14_sources.md`.  The user's answers: §7.
   *Found beside the list:* the hidden-face test (`cullHidden`) can drop a face that is partly in the open where the open strip is under 1" (38 gussets of the catwalk; other cut plates not counted yet): with items 13 / 14.  The v2.13.8 game copied to the user's Builds folder (checksums the same).
 - **v2.13.9a (2026-12-23): the hand-off to v2.14.**  No change to the model.  The user's list for v2.14 (22 items) set down word for word with what was found on each (§7); the way on after it decided with the user: back to B6 (§7, `PROCESS.md` §1).  v2.13's queue and log are in `docs/history/handoff_v2.13.md`.

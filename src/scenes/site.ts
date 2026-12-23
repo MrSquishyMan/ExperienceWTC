@@ -108,6 +108,6 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   }
   w.sky = makeSky();
   w.exposure = 0.002;
-  w.spawn = { p: [-85, yOf(opts.hide?.has('architectural') ? 241.5 : 242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
+  w.spawn = { p: [-85, yOf(opts.hide?.has('concrete') ? 241.5 : 242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
   return { world: w, report, layers };
 }

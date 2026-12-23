@@ -1,6 +1,6 @@
 // TOWER A — a framed level's concrete (v2.2.13, B5 first): the slab over the framing and the beams' casings, from the concrete
 // plan registered on the columns and read bay by bay (tools/plans/b5_concrete.py -> data/tower_a/b5_concrete.json).
-// The concrete is architectural (layer `arch:`): hiding it shows the steel, which stays built inside (embedded joints in the checks).
+// The slabs and casings are the structure's concrete (tags `arch:`, told apart by src/world/layers.ts CONCRETE, RULES 77); curbs, walls, ramps architectural: hiding it shows the steel, which stays built inside (embedded joints in the checks).
 //   slab: 4 1/2" (SCA-2 note 1), its top 4" over the tops of the beams that carry it (+13'-6" main; the plenum roofs +12'-6", +11'-0",
 //         +10'-6", +8'-6", +7'-6"), its underside 1/2" under them (RULES 62); cut round every column and the steel passing through it;
 //         the crossed bays left open

@@ -30,10 +30,11 @@ async def menu_checks(check):
         b = await P.js('() => __WTC.menu()')
         await pg.click('#menu .tg[data-layer=architectural]')
         c = await P.js('() => __WTC.menu()')
+        await pg.click('#menu .tg[data-layer=concrete]'); k = await P.js('() => __WTC.menu()'); await pg.click('#menu .tg[data-layer=concrete]')
         locked = await pg.eval_on_selector('#menu .tg[data-layer=structural]', 'b => b.disabled')
-        check('menu: options tabs Layers / Audio / Controls; a layer hidden stops its system, a system switched on shows its layer, structural always on',
+        check('menu: options tabs Layers / Audio / Controls; a layer hidden stops its system, a system switched on shows its layer, concrete by itself, the framing always on',
               tabs == ['Layers', 'Audio', 'Controls'] and not a['visible']['mechanical'] and not a['working']['mechanical']
-              and b['visible']['mechanical'] and b['working']['mechanical'] and not c['visible']['architectural'] and not c['working']['elevators'] and locked,
+              and b['visible']['mechanical'] and b['working']['mechanical'] and not c['visible']['architectural'] and not c['working']['elevators'] and locked and c['visible']['concrete'] and not k['visible']['concrete'],
               f'tabs {tabs}')
         await pg.click('#menu .tg[data-layer=architectural]')   # shown again for the walk below
         await pg.click('#menu .tabs button[data-tab=audio]'); print('      ', await P.shot('menu_audio'))

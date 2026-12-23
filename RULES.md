@@ -294,10 +294,12 @@ Tags:
 
 ## I. Foundations, materials and light (v2.1)
 
-77. **Structural vs architectural concrete** (the user, v2.1.1): structural = concrete that serves load directly (footings, the
-    strip, pits' walls and floors, foundation walls, slabs on rock); architectural = concrete that encases primary steel (encasements,
-    casings, the grade beam's upstand), the B6 slab and the PATH side's floor, tracks and walls. Architectural concrete is hidden with
-    the "architectural" layer.
+77. **Structural vs architectural concrete** (the user, v2.14; it was split otherwise from v2.1.1): **structural** = the floor slabs and what
+    is cast with them (bands, downstands, ledges), the encasements of steel (casings, collars, base plate encasements, the grade beam), certain
+    walls (the elevator and escalator pits, foundation walls) and the foundations, the PATH side's slabs too; **architectural** = concrete walls,
+    curbs, finish floor ramps, raised finish floors, equipment pads, the stairs' fill.  The structure has two switches: its framing (steel, deck,
+    gratings; with the slurry wall and the ground) is always shown, its concrete is a layer by itself (`src/world/layers.ts` `CONCRETE`: by the
+    piece's tag; a new kind of cast piece is added there).
 78. **No column, no footing** (the user, v2.1.15). A footing, pit, plate, grillage or anchor is built only under a column that reaches
     it. Old sheets draw footings for columns that never reached the rock (R-74's 607 / 907, from the time the N/S posts were to be
     temporary): left out. The N/S posts stayed and keep theirs.

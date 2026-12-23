@@ -74,11 +74,11 @@ public:
 	/** v2.7.10: what E does here (the walking body's; empty on the menus) */
 	FString GetHintText() const;
 
-	/** v2.7.9, for the scripts: the site's pieces of a layer ("" for all; WTCSite::Count): What 0 all, 1 shown, 2 stopping the body, 3 in the plain colour */
+	/** v2.7.9, for the scripts: the site's pieces of a layer ("" for all; WTCSite::Count): What 0 all, 1 shown, 2 stopping the body */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	int32 CountSitePieces(const FString& Layer, int32 What) const;
 
-	/** whether the plain-colour view is on, and the milliseconds its last change took */
+	/** whether the True-Color view is on, and the milliseconds its last change took */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsPlainView() const;
 	UFUNCTION(BlueprintCallable, Category = "WTC")

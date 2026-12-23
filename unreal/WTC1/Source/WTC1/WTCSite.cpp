@@ -87,7 +87,7 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 	UE_LOG(LogWTCSite, Display, TEXT("the site: %d pieces:%s"), Pieces.Num(), *Summary);
 	Watch = FSceneViewExtensions::NewExtension<FWTCExposureWatch>();
 
-	// the light the plain-colour view turns off
+	// the light the True-Color view turns off
 	for (TActorIterator<AActor> It(&InWorld); It; ++It)
 	{
 		if (ADirectionalLight* D = Cast<ADirectionalLight>(*It)) Light.Add(D->GetLightComponent());
@@ -117,14 +117,12 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 	}
 	ApplyAirAndEye();
 
-	// the plain-colour view's materials (unreal/scripts/build_plain.py), and the post-processing that carries two of them, off until asked for
-	Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Plain/M_Plain.M_Plain"));
+	// the True-Color view's two materials (unreal/scripts/build_plain.py) and the post-processing that carries them, off until asked for
 	UMaterialInterface* Edges = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Plain/PP_PlainEdges.PP_PlainEdges"));
 	UMaterialInterface* Out = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Plain/PP_PlainOut.PP_PlainOut"));
-	if (!Plain || !Edges || !Out)
+	if (!Edges || !Out)
 	{
-		UE_LOG(LogWTCSite, Warning, TEXT("the plain-colour view's materials are missing (python unreal/run.py plain): the view stays lit"));
-		Plain = nullptr;
+		UE_LOG(LogWTCSite, Warning, TEXT("the True-Color view's materials are missing (python unreal/run.py plain): the view stays lit"));
 		return;
 	}
 	FActorSpawnParameters SP;
@@ -161,7 +159,7 @@ void UWTCSite::Apply(const UWTCSettings& S)
 			A->SetActorEnableCollision(bShow);
 		}
 	}
-	SetPlain(S.bPlainColour && Plain && PlainPost);
+	SetPlain(S.bPlainColour && PlainPost);
 }
 
 void UWTCSite::SetPlain(bool bPlain)
@@ -169,15 +167,11 @@ void UWTCSite::SetPlain(bool bPlain)
 	if (bPlain == bPlainNow) return;
 	const double T = FPlatformTime::Seconds();
 	bPlainNow = bPlain;
-	for (const FPiece& P : Pieces)
-		if (AStaticMeshActor* A = P.Actor.Get())
-			if (UStaticMeshComponent* C = A->GetStaticMeshComponent())
-				C->SetMaterial(0, bPlain ? Plain.Get() : nullptr);   // (none: the mesh's own, lit material again)
 	for (const TWeakObjectPtr<USceneComponent>& L : Light)
 		if (USceneComponent* C = L.Get()) C->SetVisibility(!bPlain);
 	if (PlainPost) PlainPost->bEnabled = bPlain;
 	LastSwap = FPlatformTime::Seconds() - T;
-	UE_LOG(LogWTCSite, Display, TEXT("the %s view (%d pieces, %.1f ms)"), bPlain ? TEXT("plain-colour") : TEXT("lit"), Pieces.Num(), LastSwap * 1000.0);
+	UE_LOG(LogWTCSite, Display, TEXT("the %s view (%d pieces, %.1f ms)"), bPlain ? TEXT("True-Color") : TEXT("lit"), Pieces.Num(), LastSwap * 1000.0);
 }
 
 void UWTCSite::ApplyAirAndEye()
@@ -242,9 +236,7 @@ int32 UWTCSite::Count(const FString& Layer, int32 What) const
 	{
 		const AStaticMeshActor* A = P.Actor.Get();
 		if (!A || (!Layer.IsEmpty() && P.Layer != Layer)) continue;
-		const UStaticMeshComponent* C = A->GetStaticMeshComponent();
-		const bool bOk = What == 0 || (What == 1 && !A->IsHidden()) || (What == 2 && A->GetActorEnableCollision())
-			|| (What == 3 && C && Plain && C->GetMaterial(0) == Plain);
+		const bool bOk = What == 0 || (What == 1 && !A->IsHidden()) || (What == 2 && A->GetActorEnableCollision());
 		if (bOk) ++N;
 	}
 	return N;

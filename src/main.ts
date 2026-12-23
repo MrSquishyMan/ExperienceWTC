@@ -4,7 +4,7 @@
 import * as THREE from 'three/webgpu';
 import { texture, renderOutput } from 'three/tsl';
 import { shoot, photoSize } from './render/photo';
-import { buildDevMeshes, placeMesh, DEV_SKY, DEV_KEY, type Built } from './render/dev_view';
+import { buildDevMeshes, placeMesh, CODED, DEV_SKY, DEV_KEY, TRUE_KEY, type Built } from './render/dev_view';
 import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite } from './scenes/site';
@@ -396,7 +396,7 @@ function drawHud(app: App) {
   const p = app.cam.position, el = elOf(p.y - 5.4);
   let fl = FLOORS[0]; for (const f of FLOORS) if (FLOOR_EL[f] <= el + 0.5) fl = f;
   hud.textContent =
-    `1 WTC · v${__VERSION__} · SITE · plain-colour viewer\n` +
+    `1 WTC · v${__VERSION__} · SITE · true-colour viewer\n` +
     `render  ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${app.fps.toFixed(0)} fps · ${app.built!.drawCalls} meshes, ${(app.built!.tris / 1000).toFixed(1)}k tris\n` +
     `at      x ${p.x.toFixed(1)}  z ${p.z.toFixed(1)}  El ${fmtFt(el)}  (${floorName(fl)} level)${app.player!.god ? '  · GOD' : ''}\n` +
     `frame   ${diagLine(app)}\n` +
@@ -408,7 +408,7 @@ const HELP = [
   'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors, ladders: W up, S down, E let go)',
   'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu (Options: layers, audio, controls)',
   'B            benchmark (fixed camera stops; the report is copied)', 'P            photo: the view alone, 4K, saved as a PNG', 'H            this help',
-  '', 'COLOURS', DEV_KEY,
+  '', 'COLOURS', CODED ? DEV_KEY : TRUE_KEY,
 ].join('\n');
 help.textContent = HELP;
 

@@ -55,7 +55,7 @@ void UWTCSettings::SetViewerDefaults()
 {
 	FieldOfView = FOV; ViewBob = BOB; bShowInfo = true; WalkSpeed = WALK; MouseSensitivity = SENS; bInvertLook = false;
 	bPlainColour = false;
-	bShowArchitectural = bShowMechanical = bShowPlumbing = bShowElectrical = bShowFireAlarm = true;
+	bShowConcrete = bShowArchitectural = bShowMechanical = bShowPlumbing = bShowElectrical = bShowFireAlarm = true;
 	bWorkElevators = bWorkMechanical = bWorkPlumbing = bWorkElectrical = bWorkFireAlarm = true;
 	VolumeMaster = VolumeInterface = VolumePlayer = VolumeEnvironment = VolumeBuilding = VolumeExperience = VOLUME;
 }
@@ -118,6 +118,7 @@ void UWTCSettings::Clamp()
 
 bool* UWTCSettings::Shown(const FString& Layer)
 {
+	if (Layer == TEXT("concrete")) return &bShowConcrete;
 	if (Layer == TEXT("architectural")) return &bShowArchitectural;
 	if (Layer == TEXT("mechanical")) return &bShowMechanical;
 	if (Layer == TEXT("plumbing")) return &bShowPlumbing;

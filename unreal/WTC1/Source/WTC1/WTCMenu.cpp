@@ -549,8 +549,8 @@ TSharedRef<SWidget> SWTCMenu::GraphicsRows()
 	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
 	auto Add = [&V](TSharedRef<SWidget> W) { V->AddSlot().AutoHeight()[W]; };
 	// v2.7.9: the view (the browser viewer's, src/render/dev_view.ts)
-	Add(Row(INVTEXT("View"), Seg(TEXT("view"), { { 0.f, INVTEXT("Lit") }, { 1.f, INVTEXT("Plain colour") } }),
-		INVTEXT("Lit: the real light, the sun of 11 September 2001 at the hour the clock shows, bounced by Lumen. Plain colour: every piece in one flat colour by what it is, its outlines drawn, no light: for checking the structure (the browser viewer's view; the settings below do not change it).")));
+	Add(Row(INVTEXT("View"), Seg(TEXT("view"), { { 0.f, INVTEXT("Lit") }, { 1.f, INVTEXT("True-Color") } }),
+		INVTEXT("Lit: the real light, the sun of 11 September 2001 at the hour the clock shows, bounced by Lumen. True-Color: every surface in its own colour and texture, without light or shadow, its outlines drawn: for checking what is built (the settings below do not change it).")));
 	Add(Row(INVTEXT("Quality preset"), Seg(TEXT("preset"), { { 0.f, INVTEXT("Low") }, { 1.f, INVTEXT("Medium") }, { 2.f, INVTEXT("High") }, { 3.f, INVTEXT("Epic") }, { -1.f, INVTEXT("Custom"), true } }),
 		INVTEXT("sets everything below. Every preset keeps the real-time light and the shadows: the lower ones trace them coarser and draw fewer pixels. Epic is what the benchmark measures.")));
 	Add(Row(INVTEXT("Resolution"), Seg(TEXT("resolution"), { { 50.f, INVTEXT("50%") }, { 71.f, INVTEXT("71%") }, { 87.f, INVTEXT("87%") }, { 100.f, INVTEXT("100%") } }),
@@ -598,7 +598,7 @@ TSharedRef<SWidget> SWTCMenu::LayersRows()
 	// the viewer's Layers tab (src/ui/menu.ts layers(), src/world/layers.ts): a table, each layer's name and what it holds, a switch for
 	// whether it is shown, and one for whether its building system works
 	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
-	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure, and of the architectural layer the stairs, ladders, guards and ramps, the beams' casings, the foundations' covers and the PATH tube's box and track; the other layers are empty until their parts arrive, and no system works yet (the switches are kept for when they do). A hidden layer's pieces no longer stop you."), true)];
+	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure, and of the architectural layer the stairs, ladders, railings, curbs and ramps, a few walls, the trenches' covers and the PATH tracks; the other layers are empty until their parts arrive, and no system works yet (the switches are kept for when they do). A hidden layer's pieces no longer stop you."), true)];
 	auto Head = [](const FText& T, bool bCentre)
 	{
 		return SNew(STextBlock).Text(T).Font(Font(TEXT("Regular"), 11.f, 120)).ColorAndOpacity(SmallC()).Justification(bCentre ? ETextJustify::Center : ETextJustify::Left);
@@ -627,8 +627,9 @@ TSharedRef<SWidget> SWTCMenu::LayersRows()
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[SNew(SBox).WidthOverride(96.f).HAlign(HAlign_Center)[Work.IsValid() ? Work.ToSharedRef() : Dash()]]
 		];
 	};
-	Add(INVTEXT("Structural"), INVTEXT("columns, trees, spandrels, trusses, slurry wall: always on"), Toggle(TEXT("show.structural"), false), nullptr);
-	Add(INVTEXT("Architectural"), INVTEXT("walls, finishes, doors, lighting fixtures, elevator cars and doors"), Toggle(TEXT("show.architectural")), nullptr);
+	Add(INVTEXT("Structural: framing"), INVTEXT("the steel, the deck and gratings, the slurry wall and the ground: always on"), Toggle(TEXT("show.structural"), false), nullptr);
+	Add(INVTEXT("Structural: concrete"), INVTEXT("floor slabs, encasements, elevator pits, foundations"), Toggle(TEXT("show.concrete")), nullptr);
+	Add(INVTEXT("Architectural"), INVTEXT("walls, curbs, ramps, stairs, railings, finishes, doors, lighting fixtures, elevator cars and doors"), Toggle(TEXT("show.architectural")), nullptr);
 	Add(INVTEXT("    \u21B3 Elevators"), TAttribute<FText>::CreateLambda([this] { return Get(TEXT("show.architectural")) >= 0.5f ? INVTEXT("shown with the architectural layer") : INVTEXT("shown with the architectural layer (hidden)"); }),
 		nullptr, Toggle(TEXT("work.elevators")));
 	Add(INVTEXT("Mechanical"), INVTEXT("fans, chillers, ducts, chilled water and steam units and piping"), Toggle(TEXT("show.mechanical")), Toggle(TEXT("work.mechanical")));

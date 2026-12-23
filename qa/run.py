@@ -36,7 +36,7 @@ async def viewer_checks():
     async with open_build('?offscreen', size=(320, 180)) as P:
         t0 = time.time(); await P.wait_ready(900); t = time.time() - t0
         st = await P.js('() => __WTC.stats()'); ms = await P.js('() => __WTC.loadMs'); heap = await P.js('() => __WTC.loadHeap') or {}
-        check('viewer: the site loads on WebGPU in its plain colours', st['backend'] == 'WebGPU' and st['draw'] > 100 and st['tris'] > 1e5,
+        check('viewer: the site loads on WebGPU in its own colours', st['backend'] == 'WebGPU' and st['draw'] > 100 and st['tris'] > 1e5,
               f"{t:.0f} s ({', '.join(f'{k} {v / 1000:.1f}' for k, v in ms.items())} s), {st['solids']} solids, {st['draw']} meshes, {st['tris'] / 1e6:.2f} M tris, "
               f"geometry {st['geoBytes'] / 1048576:.0f} MB, JS heap {max(heap.values()) if heap else 0:.0f} MB")
         await P.js('() => __WTC.view([-85, -54.6, 88], -0.76, -0.05)'); await P.js('() => __WTC.step(0.05)')
@@ -48,6 +48,9 @@ async def viewer_checks():
         await P.page.goto(P.page.url.split('?')[0] + '?offscreen&hide=architectural'); await P.wait_ready(900)
         s1 = (await P.js('() => __WTC.stats()'))['shown']
         check('viewer: a hidden layer is left out of the view (?hide=architectural)', n1 and s1 < s0, f'meshes shown {s0} -> {s1}')
+        await P.page.goto(P.page.url.split('?')[0] + '?offscreen&hide=concrete'); await P.wait_ready(900)   # v2.14.1: the structure's concrete by itself
+        s2 = (await P.js('() => __WTC.stats()'))['shown']
+        check('viewer: the concrete layer is left out by itself (?hide=concrete)', s2 < s0 and s2 != s1, f'meshes shown {s0} -> {s2}')
         # v2.0.38: the raw screenshot (P): the view alone at the asked size, a PNG with an image in it, the walk going again after
         await P.page.goto(P.page.url.split('?')[0] + '?offscreen&photo=640&photosamples=4'); await P.wait_ready(900)
         await P.js('() => __WTC.view([-85, -54.6, 88], -0.76, -0.05)')

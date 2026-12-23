@@ -10,7 +10,7 @@ import { dirToWorld, solidAABB, FACE_UV } from '../world/world';
 import { solidFace } from '../world/cutgeom';
 import { meshFacePoly } from './face_poly';
 import { layerOf } from '../world/layers';
-import { devColor, devTone } from './plain_colour';
+import { devColor, devTone, trueColor } from './plain_colour';
 import type { V3 } from '../core/math';
 
 /** what was built for a level: the group of meshes, the moving solids' meshes by solid id, the draw calls and triangles */
@@ -24,7 +24,9 @@ export function placeMesh(m: THREE.Object3D, s: Solid): void {
 }
 
 // v2.7.9: the colours themselves are in plain_colour.ts (shared with the Unreal export)
-export { DEV_SKY, DEV_KEY, devColor, devTone } from './plain_colour';
+export { DEV_SKY, DEV_KEY, TRUE_KEY, devColor, devTone } from './plain_colour';
+/** v2.14.1: ?code: the colours by what a piece is, for checking joints; else the true ones */
+export const CODED = typeof location !== 'undefined' && new URLSearchParams(location.search).has('code');
 
 class Grow {   // typed arrays that double: a whole site's vertices without a plain array's boxes
   p = new Float32Array(3 * 1024); f = new Float32Array(4 * 1024); c = new Uint8Array(4 * 1024); i = new Uint32Array(3 * 1024); nv = 0; ni = 0;
@@ -89,7 +91,7 @@ function boxEdges(b: Box, grid: Map<number, Box[]>, out: number[]) {
 }
 
 function addSolid(B: Grow, s: Solid, world: boolean, lines = true) {
-  const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, col = devColor(s);
+  const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, col = CODED ? devColor(s) : trueColor(s.mat);
   const ids: number[] = [];
   for (let k = 0; k < 6 + s.cuts.length; k++) {
     if (!((s.faces >> k) & 1)) continue;

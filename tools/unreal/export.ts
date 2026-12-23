@@ -17,7 +17,7 @@ import { dirToWorld, FACE_UV, solidAABB, type Solid } from '../../src/world/worl
 import { solidFace } from '../../src/world/cutgeom';
 import { meshFacePoly } from '../../src/render/face_poly';
 import { layerOf } from '../../src/world/layers';
-import { devColor, devTone, srgbToLinear, DEV_SKY } from '../../src/render/plain_colour';
+import { devColor, devTone, srgbToLinear, trueColor, DEV_SKY } from '../../src/render/plain_colour';
 import { BENCH_STOPS } from '../../src/ui/diag';
 import { underfootOf } from '../../src/ui/synth';
 import type { V3 } from '../../src/core/math';
@@ -272,7 +272,7 @@ const info = {
   meshes: json.meshes.length, triangles: tris, solids: w.solids.length,
   // v2.7.9: the plain-colour view's colours (sRGB, before each face's tone): its sky, and each material's (steel's own colours by what a piece
   // is are on its vertices); the menu test reads a plain face's colour off a picture against these
-  plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, devColor({ tag: '', mat: m })])) },
+  plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, trueColor(m)])) },
   ways: ways(),
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };

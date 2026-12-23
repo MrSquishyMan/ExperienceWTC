@@ -1,11 +1,14 @@
-// The plain-colour view's colours (v2.6.2 as the "dev view"; v2.7.9: out of dev_view.ts, which draws them in the browser, so that the
-// Unreal export (tools/unreal/export.ts) gives every face the same colour for Unreal's plain-colour view; nothing here needs three.js).
-// Every solid in one flat colour by what it is; the only tone is fixed by the way a face looks (top lightest, underside darkest).
+// The viewer's colours (v2.6.2 as the "dev view"; nothing here needs three.js).  v2.14.1 (the user: "a true flat color per geometry, OR true textures
+// applied without the ... lighting & shadow components"): the TRUE colours: the browser shows each material's own colour, flat (the mean of the texture
+// Unreal lays on it); Unreal's True-Color view shows the textures themselves without light (WTCSite, unreal/scripts/build_plain.py), through the same
+// trueTone, so the two agree.  The old colours by what a piece is (columns blue, connections orange, bolts black ..) stay for checking joints: ?code.
+// In the browser a face is toned by the way it looks (top lightest, underside darkest), as nothing else parts two faces of one colour.
 import type { V3 } from '../core/math';
 
 /** the sky behind the plain-colour view (sRGB) */
 export const DEV_SKY = 0xd6e0ea;
 /** what the colours mean (the help, H) */
+export const TRUE_KEY = "each material's own colour, without light: primed steel red-brown  ·  concrete grey  ·  plain steel dark grey  ·  rails yellow, black or steel";
 export const DEV_KEY = 'columns, braces, wall steel: blue-gray  ·  beams, posts, hangers: red  ·  connections: orange  ·  bolts, studs: black\nslabs: light gray  ·  beam casings, curbs: green-gray  ·  foundations: tan  ·  foundation steel: brown  ·  block: terracotta';
 
 const MAT: Record<string, number> = {
@@ -13,7 +16,24 @@ const MAT: Record<string, number> = {
   filter_stone: 0x9d9a90, ballast: 0x86868a, steel_primer: 0xb5523f, steel: 0x8b8f96, rail: 0x7a4a33, timber: 0x5d4a3a, safety_yellow: 0xe3b320, black_paint: 0x2f3236, checker_plate: 0x9aa0a6, galv_deck: 0xb4b9bb, aluminum: 0xc3c8cc, rigid_insul: 0xa9c6de,
   paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, porcelain: 0x8a6f58, glass: 0x9fc4d4,
 };
-/** a solid's colour (sRGB, 0xrrggbb) */
+/** v2.14.1: each material's own colour (linear albedo): the mean of the texture it has in Unreal (the
+ *  concretes, the primer, the deck and the plain steel: the user's textures' means), the rest as assumed there */
+const CAST: V3 = [0.3317, 0.330, 0.3284];
+export const TRUE_BASE: Record<string, V3> = {
+  concrete: CAST, slab: CAST, slab_trowel: CAST, concrete_rough: CAST, cmu: [0.359, 0.341, 0.314], slurry: [0.438, 0.284, 0.164], rock: [0.155, 0.110, 0.070],
+  fill: [0.322, 0.203, 0.100], filter_stone: [0.325, 0.310, 0.267], ballast: [0.260, 0.248, 0.219], ground: [0.16, 0.155, 0.145],
+  steel_primer: [0.1234, 0.036, 0.0212], steel: [0.16, 0.16, 0.16], galv_deck: [0.3006, 0.312, 0.3248], aluminum: [0.80, 0.81, 0.82], checker_plate: [0.50, 0.50, 0.50],
+  safety_yellow: [0.70, 0.56, 0.084], black_paint: [0.039, 0.039, 0.042], paint: [0.70, 0.69, 0.66], enamel: [0.80, 0.80, 0.78], plywood: [0.45, 0.33, 0.20],
+  hm_door: [0.30, 0.31, 0.32], rigid_insul: [0.50, 0.57, 0.64], rail: [0.30, 0.18, 0.11], timber: [0.12, 0.095, 0.075], porcelain: [0.44, 0.36, 0.29], glass: [0.84, 0.87, 0.85],
+};
+/** how an albedo is shown without light: as evenly lit, a little under white (an albedo shown as it is looks like dusk: paper is 0.8, primer 0.1).  The same in
+ *  unreal/scripts/build_plain.py OUT */
+export const trueTone = (c: number) => (1.8 * c) / (1 + 0.8 * c);
+export function trueColor(mat: string): number {
+  const b = TRUE_BASE[mat] ?? [0.5, 0.5, 0.5], ch = (v: number) => { const l = trueTone(v); return Math.round(255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - 0.055)); };
+  return (ch(b[0]) << 16) | (ch(b[1]) << 8) | ch(b[2]);
+}
+/** a solid's colour by what it is (sRGB, 0xrrggbb): the ?code view */
 export function devColor(s: { tag: string; mat: string }): number {
   const t = s.tag;
   if (s.mat === 'steel_primer' || s.mat === 'steel') {

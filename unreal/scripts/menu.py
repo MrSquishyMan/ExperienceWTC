@@ -50,7 +50,7 @@ def shot(name): con('shot showui'); asked.append(name); log('picture', name)
 
 DEFAULTS = {'preset': 3, 'resolution': 100, 'fps': 60, 'display': 0, 'fov': 62, 'bob': 0.5, 'info': 1, 'walk': 5.3, 'sensitivity': 1, 'invert': 0,
             'gi': 3, 'reflections': 3, 'shadows': 3, 'textures': 3, 'distance': 3, 'aa': 3, 'effects': 3, 'post': 3}
-LAYERS = ['structural', 'architectural', 'mechanical', 'plumbing', 'electrical', 'firealarm']
+LAYERS = ['structural', 'concrete', 'architectural', 'mechanical', 'plumbing', 'electrical', 'firealarm']
 SYSTEMS = ['elevators', 'mechanical', 'plumbing', 'electrical', 'firealarm']
 CATEGORIES = ['master', 'interface', 'player', 'environment', 'building', 'experience']
 DEFAULTS.update({'view': 0, **{f'show.{l}': 1 for l in LAYERS}, **{f'work.{w}': 1 for w in SYSTEMS}, **{f'vol.{c}': 0.8 for c in CATEGORIES}})
@@ -65,8 +65,6 @@ def sun_shown():
     s = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight)
     return s[0].light_component.is_visible() if s else None
 def rgb(h): return ((h >> 16) & 255, (h >> 8) & 255, h & 255)
-def tone(n):   # src/render/plain_colour.ts devTone; Unreal's X, Y, Z are the world model's x, z, y
-    return min(1.0, 0.8 + 0.2 * max(0.0, n[2]) - 0.18 * max(0.0, -n[2]) + 0.08 * abs(n[0]))
 def read_png(path):
     """a PNG's pixels (8-bit RGB or RGBA, not interlaced: what Unreal's screenshots are) as (width, height, rows of bytes, bytes a pixel)"""
     d = open(path, 'rb').read(); i = 8; idat = b''; w = h = bpp = 0
@@ -112,8 +110,8 @@ def start():
     ok, got = same(DEFAULTS); check('a first run: the default settings (Epic at 100%, 60 fps, 62 deg, lit, every layer, volumes 80 ...)', ok, got)
     R['pieces'] = {l: pieces(l) for l in ['', *LAYERS, 'surroundings']}
     n = pieces(); check('the site\'s pieces found by their layers, all shown and stopping the body', n > 400 and pieces('', 1) == n and pieces('', 2) == n and
-                        R['pieces']['structural'] + R['pieces']['architectural'] + R['pieces']['surroundings'] == n, R['pieces'])
-    check('lit: no piece in the plain colour, the sun shown', not pc.is_plain_view() and pieces('', 3) == 0 and sun_shown(), f'plain {pieces("", 3)}, sun {sun_shown()}')
+                        R['pieces']['structural'] + R['pieces']['concrete'] + R['pieces']['architectural'] + R['pieces']['surroundings'] == n, R['pieces'])
+    check('lit: not the True-Color view, the sun shown', not pc.is_plain_view() and sun_shown(), f'sun {sun_shown()}')
     vols = {c: round(pc.get_played_volume(c), 3) for c in ('master', 'interface', 'player')}
     check('the sounds at Master 80 x their category\'s 80', abs(vols['master'] - 0.8) < 1e-3 and abs(vols['interface'] - 0.64) < 1e-3 and abs(vols['player'] - 0.64) < 1e-3, vols)
     r = renderer(3); R['renderer_epic'] = r
@@ -191,30 +189,33 @@ def layers():
     pc.set_option('work.elevators', 1)
     check('a system switched on shows its layer again', opt('show.architectural') == 1 and pieces('architectural', 1) == n_arch and pieces('architectural', 2) == n_arch,
           f"show {opt('show.architectural')}, shown {pieces('architectural', 1)} of {n_arch}")
+    n_con = pieces('concrete'); pc.set_option('show.concrete', 0)   # v2.14.1
+    check('the structure\'s concrete hidden by itself: its framing and the architecture stay', n_con > 50 and pieces('concrete', 1) == 0 and pieces('concrete', 2) == 0
+          and pieces('structural', 1) == n_str and pieces('architectural', 1) == n_arch, f"shown {pieces('concrete', 1)} of {n_con}, framing {pieces('structural', 1)} of {n_str}")
+    pc.set_option('show.concrete', 1); check('and shown again', pieces('concrete', 1) == n_con and pieces('concrete', 2) == n_con, f"{pieces('concrete', 1)} of {n_con}")
     pc.set_option('show.structural', 0)
     check('the structure cannot be hidden', opt('show.structural') == 1 and pieces('structural', 1) == n_str, opt('show.structural'))
     pc.set_option('show.mechanical', 0); a = opt('work.mechanical'); pc.set_option('work.mechanical', 1); b = opt('show.mechanical')
     check('Mechanical: hiding it stops it working, working shows it', a == 0 and b == 1, f'working after hiding {a}, shown after working {b}')
 def plain(on, where):
     def f():
-        pc.set_option('view', 1 if on else 0); n = pieces(); k = pieces('', 3)
-        if on: check(f'Plain colour ({where}): every piece in its plain colour, the light off', pc.is_plain_view() and k == n and sun_shown() is False,
-                     f'{k} of {n}; sun shown {sun_shown()}; the swap {pc.get_view_swap_ms():.1f} ms')
-        else: check(f'Lit again ({where}): every piece\'s own material, the sun back', not pc.is_plain_view() and k == 0 and sun_shown(),
-                    f'{k} in the plain colour; sun shown {sun_shown()}; the swap {pc.get_view_swap_ms():.1f} ms')
+        pc.set_option('view', 1 if on else 0)
+        if on: check(f'True-Color ({where}): the light off', pc.is_plain_view() and sun_shown() is False,
+                     f'sun shown {sun_shown()}; the swap {pc.get_view_swap_ms():.1f} ms')
+        else: check(f'Lit again ({where}): the sun back', not pc.is_plain_view() and sun_shown(),
+                    f'sun shown {sun_shown()}; the swap {pc.get_view_swap_ms():.1f} ms')
         R.setdefault('swap_ms', []).append(round(pc.get_view_swap_ms(), 1))
     return f
 def look_down():
     pawn.set_look(unreal.Rotator(roll=0.0, pitch=-55.0, yaw=pc.get_control_rotation().yaw))
 def plain_face():
-    """what the view's centre falls on, and the colour it must show there (the export's: its material's, toned by the face's direction)"""
+    """what the view's centre falls on, and the colour it must show there: its material's own (the texture's mean: within 40, a small patch of it is lighter or darker)"""
     at = pc.get_looked_at().split(); R['plain_face'] = at
     if len(at) < 5: check('the view\'s centre falls on a piece', False, at); return
     mat = at[0].split('__')[1] if '__' in at[0] else None; n = [float(x) for x in at[1:4]]
     col = PLAIN.get('materials', {}).get(mat)
-    if col is None or mat.startswith('steel'): check('the view\'s centre falls on a piece of one colour', False, at); return
-    t = tone(n); want = tuple(min(255, int(c * t)) for c in rgb(col))
-    pixels.append(('10_plain_floor', 0.5, 0.5, want, f'{mat} ({at[0]}), its face toned {t:.2f}'))
+    if col is None: check('the view\'s centre falls on a piece of a known material', False, at); return
+    pixels.append(('10_plain_floor', 0.5, 0.5, rgb(col), f'{mat} ({at[0]})', 40))
     shot('10_plain_floor')
 def look_back():
     starts = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.PlayerStart)
@@ -247,7 +248,7 @@ if PART == 1:
 def found():
     check('a second start: the main menu', state() == 'menu', state())
     ok, got = same(CHOSEN); check('the choices of the first start are kept', ok, got)
-    check('the kept view from the start: every piece in the plain colour', pc.is_plain_view() and pieces('', 3) == pieces() and sun_shown() is False, f'{pieces("", 3)} of {pieces()}')
+    check('the kept view from the start: True-Color, the light off', pc.is_plain_view() and sun_shown() is False, f'sun shown {sun_shown()}')
     check('the kept layers from the start: architectural hidden, its elevators off', pieces('architectural', 1) == 0 and pieces('architectural', 2) == 0 and opt('work.elevators') == 0,
           f"shown {pieces('architectural', 1)}, elevators {opt('work.elevators')}")
     v = round(pc.get_played_volume('interface'), 3); check('the kept volumes from the start: the interface at 60 x 50', abs(v - 0.3) < 1e-3, v)
@@ -353,11 +354,11 @@ def finish():
         n[0] += 1
         if n[0] < 60: return
         unreal.unregister_slate_post_tick_callback(h2[0]); collect()
-        for name, fx, fy, want, what in pixels:   # v2.7.9: the plain view's colours, read off its pictures
+        for name, fx, fy, want, what, *tol in pixels:   # v2.7.9: the True-Color view's colours, read off its pictures
             f = os.path.join(SHOTS, name + '.png')
             got = colour_at(f, fx, fy) if os.path.exists(f) else None
             R.setdefault('pixels', []).append({'picture': name, 'what': what, 'want': want, 'got': got})
-            check(f'{name}: {what} in its plain colour', got is not None and near(got, want), f'{got} (want {want})')
+            check(f'{name}: {what} in its own colour', got is not None and near(got, want, *tol), f'{got} (want {want})')
         if PART == 2: sound_checks()
         R['all_ok'] = all(c['ok'] for c in R['checks'])
         json.dump(R, open(os.path.join(IMPORT, 'menu.json'), 'w', encoding='utf-8'), indent=1, default=str)
