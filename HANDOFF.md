@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.13.7a (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only: built, not yet reviewed**: steel, connections, deck, concrete, stairs, cross-checked, every joint looked at, the full QA, Unreal, the benchmark: §7).
+**Last version:** v2.13.8 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only: built, not yet reviewed**: steel, connections, deck, concrete, stairs, cross-checked, every joint looked at, the full QA, Unreal, the benchmark; two old joint faults corrected on B3 - Floor 7, **not yet in Unreal nor in the game's zip**: §7).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -301,7 +301,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
   "81'-7 1/2"" (no string); three pit members placed by symmetry and 2690's two unlabelled lines; Y-Y's 3" leg up; 3121's back north;
   5343's cover plate centred (no A).  `docs/readings/b3_framing.md` §Assumed.
 - **Floor 9 (v2.13), for the user's review; ASSUMED or left out** (the full lists: the last sections of `f9_framing.md`, `f9_details.md`, `f9_concrete.md`, `f9_cross_check.md`):
-  *Questions:* (1) **two faults on floors built before**: detail 235's seat (235A, B, C, E: B3 - Floor 7) stands at the column's near edge with three bolts a flange, the sheet has it 4 1/2" from the far edge with six; Floor 7's cut beams (159, 160) lack the PL 5/16 each side of the web and the PL 1/2 on their ends (6-AB2-55): correct them?  (2) the conduit sleeves of the electric and telephone closets (E-A-16, E-A-83: 10 - 4", 2 - 3", 2 - 1 1/2", 6" ones; no places given): with the electrical work, or by guess now?
+  *Question:* the conduit sleeves of the electric and telephone closets (E-A-16, E-A-83: 10 - 4", 2 - 3", 2 - 1 1/2", 6" ones; no places given): with the electrical work, or by guess now?
   *Assumed:* the deck's ribs 6" apart; the closets' slots and 5" x 9" holes by the scan (good to 2"); FE 50's sill (-1 1/2"); the corners' eight pipe sleeves and the two 12" by 705 by the sheets' scale; the studs spread off the header ducts and the cells; a piece of sheet at the core's four corners.  *Left out:* the lobbies' entrance sills, the header ducts and their covers, 20-A-9's sloping angles.
 - **Floors 7 and 8, the catwalk (v2.12), for the user's review; ASSUMED or left out:**
   *Floors:* the pipe shaft's grating at El 390'-0", made as B3's; Floor 8's duct pads 6" high; the west side's plumbing bases solid to +0'-8"; the level of three side rooms; the return air fans' bases and the trolley beam not built;
@@ -350,6 +350,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.12.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12.0 – v2.12.6a) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.13.8 (2026-12-23): two joint faults on the floors below, on the user's word ("Correct them").**  *Detail 235* (a beam passing beside a box column; 34 joints: B1, B2, B3 two each, Floors 1 - 7 four each): the bracket 4 1/2" in from the column's far edge, all six bolts in each flange (E ten); before, 27 of the 34 stood at the near edge, 7 were 3" off, and 29 had half their bolts (`seat235`, `connections.py`; the turn-over by hand in `f3_6_core.py` is gone).
+  *Floor 7's cut beams at the wall* (159, 160; 56 ends): PL 5/16 each side of the web and PL 1/2 on its end.  Nothing else on these levels changed but the studs beside the moved plates; Floor 9 byte-identical.  Every changed joint looked at from both sides; all 13 checks ok.  **Unreal and `WTC1_v2.13.7.zip` are from before this.**
 - **v2.13.7a (2026-12-23): the benchmark with Floor 9, the game to share.**  No change to the model: the page and the game both say v2.13.7.
   *Benchmark* (`docs/bench/v2.13.7_unreal_rtx5080.txt`; Epic, the user's games closed, one run each): 1600x900 163 - 204 fps standing (v2.12.8: 165 - 206), 1440p 98 - 132 (97 - 131).  **What Floor 9 costs is under it:** Floor 8 across the core 192 -> 165, at 1440p 123 -> 102; the Floor 9 band from inside 203 -> 189, 125 -> 117; the aerial 177 -> 167, 107 -> 105; the other five stops within 3 fps.  Under the user's 120 at 1440p: six of the eight stops.  The card's memory 5.8 GB, 7.2 at 1440p (as before); Lumen's surface atlas 77% full at the catwalk (64%): to watch as floors are added.
   *The game:* `run.py package` (63 s, 1,172 MB) -> `unreal/build/WTC1_v2.13.7.zip`, 1,022 MB, the same 80 files as v2.12.8's; unpacked elsewhere and started from there: menu, a walk, the night, the plain view (715 of 715 pieces); 3.8 GB of RAM (6.0 at the most while loading), 6.3 GB of the card's memory at the most.

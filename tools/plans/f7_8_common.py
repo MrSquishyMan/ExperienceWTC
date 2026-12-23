@@ -59,9 +59,9 @@ def dress(o, i, parts, notes):
     off = 0.
     if e:
         det = r['left' if e == 'a' else 'right']; off = W - abs(o[e][A.ax])
-        if det in ('159', '160'):
-            w, th = {27: (10., .625), 30: (10.5, .75), 33: (12., 1.)}[round(SH[o['shape']][0] / 3) * 3]; o['ends'][e].update(bf=inch(10), cope_bot=round(A.d - inch(15 - th), 5), tf=0., cope_top=0.); s_ = f'{det} (6-AB2-55): cut to 1\'-3" at the wall, 10" long, PL {w:g} x {th:g} as its lower flange, slotted, lapping 1\'-0"'
-            A.box(t(0), t(inch(10)), -inch(w) / 2, inch(w) / 2, inch(15 - th), inch(15), 'wallpl', s_); A.halves(t(inch(10)), t(inch(22)), inch(w), inch(15 - th), inch(15), 'wallpl', s_)
+        if det in ('159', '160'):                                   # (v2.13.8: the web stops behind the PL 1/2 on the end, the 10" are measured from that plate's inner face)
+            w, th = {27: (10., .625), 30: (10.5, .75), 33: (12., 1.)}[round(SH[o['shape']][0] / 3) * 3]; o['ends'][e].update(bf=inch(10.5), web=inch(.5), cope_bot=round(A.d - inch(15 - th), 5), tf=0., cope_top=0.); s_ = f'{det} (6-AB2-55): cut to 1\'-3" at the wall, 10" long, PL {w:g} x {th:g} as its lower flange, slotted, lapping 1\'-0"'
+            A.box(t(0), t(inch(10.5)), -inch(w) / 2, inch(w) / 2, inch(15 - th), inch(15), 'wallpl', s_); A.halves(t(inch(10.5)), t(inch(22.5)), inch(w), inch(15 - th), inch(15), 'wallpl', s_)
     B = {426: (10.75, 0), 435: (10.75, 0), 427: (16.25, 0), 432: (16.25, 0), 433: (16.25, 0), 428: (10.75, 11.), 431: (10.75, 12.), 429: (16.25, 11.), 430: (16.25, 12.)}.get(T_); hs = []
     if B:
         row = [h for k, h in enumerate(ROW) if not (T_ == 435 and k == 3) and not (o['no'] == 5086 and k == 4 and abs(A.lat - wcol(151)) < .1)]

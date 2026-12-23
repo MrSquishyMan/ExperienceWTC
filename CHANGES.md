@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.13 — 2026-12-23 (rounds v2.13.0 – v2.13.7a) — Floor 9, the structure
+## v2.13 — 2026-12-23 (rounds v2.13.0 – v2.13.8) — Floor 9, the structure
 
 The fourteenth conversation, on the user's computer, started from another session.  Floor 9 (El 414'-0") is the first office floor, still framed in beams like Floor 7: the user asked for its structure alone ("9th is still just structure lol").
 From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, M-A-26, M-A-127 – 130, M-A-155, E-A-16, E-A-83, E-A-121 / 122 and the L-A sheets.
@@ -23,20 +23,21 @@ From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, 
 
 - **Against the other disciplines' sheets (v2.13.5):** the conduits' slot by column 804 (a foot out of place), the curbs round the electric closets' slots (6" wide, 4" high).  Elevators, plumbing and the architect's typical details agree with Floors 7, 8 and 9.
 - **Every joint looked at (v2.13.6):** 1,867 joints, 405 different; the core's concrete tile by tile.
+- **Two old faults on the floors below, on the user's word (v2.13.8):** 34 beam seats beside the core's columns (detail 235, B3 – Floor 7) now stand at the column's far edge with all their bolts; the 56 cut beam ends at Floor 7's wall have the three plates of 6-AB2-55.
 - Floor 8's hangers end under Floor 9's real beams (up to 1" shorter); the ladder in the A.C. pipe shaft confirmed: "iron ladder up to bm. above" (A-A-32).
 
 ### Handed on (HANDOFF §7)
 
 - Next: Floor 10 and up, the first floors on trusses; the framing plans of Floors 10 and 11 (SA-18, SA-19) are in no folder of the user's.
 - The benchmark with Floor 9 in (`docs/bench/v2.13.7_unreal_rtx5080.txt`, Epic, RTX 5080): 163 – 204 fps at 1600x900, 98 – 132 at 1440p; Floor 8 under the new floor is the one that lost most (192 to 165, at 1440p 123 to 102).
-- Two faults seen on floors built before, left for the user's word: the seats of detail 235 (B3 – Floor 7) stand at the column's near edge with three bolts a flange, the sheet has them at the far edge with six; Floor 7's cut beams at the wall lack two plates each (6-AB2-55).
+- Unreal and the game's zip are from v2.13.7, before the last round's corrections.
 
 ### Open assumptions
 
 - The deck's ribs 6" apart; the places without a string on SCA-20 (the closets' slots, good to 2"); the sill of freight elevator 50 (-1 1/2"); the two 12" sleeves by 705 and the corners' eight by the sheets' scale; the studs spread off the header ducts and cells.
 - Left out: the electric closets' conduit sleeves (no places given), the elevator lobbies' entrance sills, the header ducts themselves with their covers, 20-A-9's sloping angles.  Each floor's readings end with the full list (`f9_framing.md`, `f9_details.md`, `f9_concrete.md`).
 
-Rounds: v2.13.0 the drawings read · v2.13.1 raw steel · v2.13.2 connections · v2.13.3 deck and concrete · v2.13.4 stairs · v2.13.5 laid over the other disciplines' sheets · v2.13.6 every joint · v2.13.7 the full QA, Unreal · v2.13.7a the benchmark, the game to share.
+Rounds: v2.13.0 the drawings read · v2.13.1 raw steel · v2.13.2 connections · v2.13.3 deck and concrete · v2.13.4 stairs · v2.13.5 laid over the other disciplines' sheets · v2.13.6 every joint · v2.13.7 the full QA, Unreal · v2.13.7a the benchmark, the game to share · v2.13.8 two joint faults on the floors below.
 
 ---
 

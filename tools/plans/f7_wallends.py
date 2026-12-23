@@ -51,9 +51,12 @@ def beamend(s, m, e, det):
     for q in (-1, 1): f.up(q * D, 16.5 if low else 18., Y(-C - (.625 if low else tA)), .75, ((.625 if low else tA) + max(gap, 0) + fl) * IN, '2 - 3/4", hand tight, in the seat\'s 7/8 x 1 slots', False)
     P = [f.p(a, r) for a in ((-2.8, 2.8) if low else (-4.5, 0., 4.5)) for r in ((16.4, 19.) if low else (15.4, 19.2))]; h = 4.5 if low else 3
     s.studs.append(dict(top=round(T + th * IN, 5), d=.75, h=h, pts=[[round(x, 4), round(z, 4)] for x, z in P], src=f'{s.src}; {len(P)} - 3/4" x {"4 1/2" if low else "3"}" headed studs on the top plate'))
+    if cope:                                                                                        # v2.13.8: 6-AB2-55, the elevation at the end and section a-a (left out until now)
+        wp = {27: 10., 30: 10.5, 33: 12.}[round(d_ / 3) * 3] / 2; f.flat(-wp, wp, 14.5, 15., bot + fl * IN, T - tf * IN, 'endPL', 'PL 1/2" on the web\'s end, between the top flange and the slotted plate')
+        for q in (-1, 1): f.flat(*sorted((q * tw / 2, q * (tw / 2 + .3125))), 15., 37., bot + fl * IN, T - tf * IN, 'webPL', 'PL 5/16" each side of the web, over the cut and the slotted plate\'s lap, C.P.')
     if low: return
     s.code = 'WW'; s.src = f'Book 6 6-AB3-25 (detail WW at column {c})'
-    for q in (-1, 1): ell(f, *sorted((q * (tw / 2 + .25), q * 13)), 21.5, 24.5, Y(-9.25), .25, 2, 'the deck\'s shelf L 3 x 2 x 1/4 x 1\'-1" each side of the web, on the column\'s side angles', 'angle', 'c0')
+    for q in (-1, 1): ell(f, *sorted((q * (tw / 2 + (.375 if cope else .25)), q * 13)), 21.5, 24.5, Y(-9.25), .25, 2, 'the deck\'s shelf L 3 x 2 x 1/4 x 1\'-1" each side of the web, on the column\'s side angles', 'angle', 'c0')
     # the damping unit
     y = Y(-45.875); B_ = T - d_ * IN; wd = {27: 16., 30: 13., 33: 11.}[round(d_ / 3) * 3] if cope else 23.; s.code = DAMP[str(c)]; s.src = f'Drawing Book D, D-AB3-3 detail {DAMP[str(c)]} at column {c}; Book 6 6-AB2-{WALLS[det]} (detail {det})'
     ax = 0 if w in (2, 4) else 2; cv = [(min(abs(abs(p[k_][ax]) - W) for k_ in ('lo', 'hi')) / IN, (p['hi'][1] - p['lo'][1])) for p in s.J['conn_parts'] if p['tag'] == f'beam:{m["no"]}:cover' and p['hi'][1] < T and abs((p['lo'][2 - ax] + p['hi'][2 - ax]) / 2 - al) < .1 and p['lo'][ax] * A[ax // 2] > 0]

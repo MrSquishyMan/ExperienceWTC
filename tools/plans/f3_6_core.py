@@ -23,16 +23,14 @@ def before(J, FL):
     """what the joints ask of the members and of the library's parts, before anything is set against them"""
     e = next(m for m in J['members'] if m['no'] == 1965)['ends']['b']; e['bf'] = e['web'] = round(max(e.get('bf') or 0, 2.9 * IN), 5)     # 282C: 1965's lower flange and web stop at the erection angle
     has = {m['no'] for m in J['members']}; at = lambda p, x: abs(p - x) < .75
-    # 806A, 806B: 2923's 235B stands at the column's far end, its web there without an angle: the seat and the plates turned over about the column's centre
+    # 806A, 806B: 2923's 235B stands at the column's far end, its web there without an angle (v2.13.8: every 235's seat is there now, seat235 in connections.py; until then this one was turned over here)
     for col, on in (('605', True), ('604', 3062 not in has)):
         c = CB[col]; x = math.copysign(3.33, c['x']); 
         if not on: continue
         J['conn_parts'][:] = [p for p in J['conn_parts'] if not (p['tag'] == 'conn:2923a:angle' and at(p['lo'][0], x))]
         for p in J['conn_parts']:
-            if p['tag'].startswith('conn:2923a:') and at(p['lo'][0], x): p['lo'][2], p['hi'][2] = round(2 * c['z'] - p['hi'][2], 5), round(2 * c['z'] - p['lo'][2], 5); p['src'] = p['src'].replace('6-AB1-42 / 42.1', '6-AB1-42 / 42.1, at the column\'s far end (6-AB1-312, 312.1)')
+            if p['tag'].startswith('conn:2923a:') and at(p['lo'][0], x): p['src'] = p['src'].replace('6-AB1-42 / 42.1', '6-AB1-42 / 42.1, at the column\'s far end (6-AB1-312, 312.1)')
         J['bolts'][:] = [b for b in J['bolts'] if not ((b.get('src') or '').startswith('2923 (') and '235B' in b['src'] and b['ax'] != 1 and at(b['p'][0] if b['ax'] == 2 else b['c0'], x))]
-        for b in J['bolts']:
-            if (b.get('src') or '').startswith('2923 (') and '235B' in b['src'] and at(b['p'][0], x): b['p'][1] = round(2 * c['z'] - b['p'][1], 5)
         o = next(m for m in J['members'] if m['no'] == 2923 and at(m['a'][0], x))['ends']['a']; o['web'] = round(max(o.get('web') or 0, 3.6 * IN), 5)         # (its web stops at the girder's flange, as drawn)
     # 66 on 1950 / 1945: the tube's angles and 1946's / 1952's on the two sides of one web take the same bolts: the tube's own two rows left out
     own = [(b['p'], (b['c0'] + b['c1']) / 2) for b in J['bolts'] if b['ax'] == 0 and (b.get('src') or '').startswith(('1946 (', '1952 ('))]

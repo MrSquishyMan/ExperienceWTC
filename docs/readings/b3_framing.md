@@ -191,7 +191,7 @@ Read and built (sheet → PDF page in brackets):
   / Q 6 x 4 x 5/16 x 0'-6" on the top flange at the near and far side plates, welded to the face, L 2 - 3/4" (one each).  The seat 7"
   along from the column's near face (not given, ASSUMED).
 - **235A / B** (6-AB1-42 / 42.1, WTCI-20 p110 – 112): 2699 by 904 (into 2707) and 2706 beside 905: PL Q on PL P (B 1'-0" / 1'-2"), PL R
-  on top, all 3/8 (A) / 7/16 (B), K 6 - 3/4" (3 each flange, 4" from the end @ 3"); 235A's minimum connection L4 x 4 x 5/16, 2 - 3/4" to
+  on top, all 3/8 (A) / 7/16 (B), K 6 - 3/4" (v2.13.8: six in EACH flange, PL P 4 1/2" in from the column's far edge: `f1_details.md`); 235A's minimum connection L4 x 4 x 5/16, 2 - 3/4" to
   2707's web (on the side away from the column); 2706's end is free beside 905 (no member to take one).
 - **170A** (6-AB2-73 / 73.1, WTCI-22 p74 / 75), 2753 into 2619 and 2726 into 2721 (box beams 91 / 93 on the girders' other sides, on
   450): PL P 3/8 welded to the girder's web, K 6 - 7/8" @ 3" c-c in two lines 3" apart.

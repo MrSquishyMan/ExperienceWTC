@@ -684,25 +684,24 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
 
     i_cur = [0]
     def seat235(fr, m, end, det, src, tag, gd=None):
-        """v2.5.7: 6-AB1-42 / 42.1 (WTCI-20 p110 – 112) 235A / B: the beam's end beside the box column on PL Q (on PL P, B deep), PL R on
-        the top flange (shimmed), both welded to the face, K 6 - 3/4" (3 each flange, 4" from the end @ 3"); 235A: L4 x 4 x 5/16, 2 - 3/4"
-        to the member it meets (the minimum connection)"""
+        """6-AB1-42 / 42.1 (WTCI-20 p110 - 112) 235A - E, read again in v2.13.8 (plan a-a, sections c-c, d-d): the beam passes beside the box column on PL Q (on PL P, B deep), PL R on
+        the top flange (shimmed), both welded to the column's face.  PL P stands 4 1/2" in from the column's edge FARTHEST from the beam's end; K bolts in EACH flange, two rows: the first 2" outside
+        PL P, the next 4" on, then @ 3" (6 - 3/4": three a row; E 10 - 7/8": five).  At the end L 4 x 4 x 5/16, 2 - 3/4" to the member it meets (the minimum connection).
+        (v2.5.7 had the seat at the edge nearest the end, with three bolts a flange)"""
         pc = passed_column(fr, m, end)
         if not pc: return False
         cid_, gap_, sdir_, alo, ahi = pc
-        t_, tp_, Bd, nk, dk = {'235A': (3 / 8, 3 / 8, 12, 3, 0.75), '235B': (7 / 16, 7 / 16, 14, 3, 0.75), '235C': (5 / 8, .5, 12, 3, 0.75), '235E': (0.75, 0.625, 14, 5, 0.875)}[det]; Lq = 8.5 if nk == 3 else 16.0
-        d, bf, tf, tw = dims(m); T = m['top']; B = T - d * IN; g = gage(bf)
-        e_ = m['ends'][end]; fb = (e_.get('bf') or 0) / IN
-        q0 = max(alo, fb + 0.25, 0.5); q1 = min(ahi, q0 + Lq)
-        face_seat(fr, m, sdir_, gap_, q0, q1, t_, q1 - 1.0 if nk == 3 else q0 + 4.0, tp_, Bd, f'{src} (at {cid_})', tag)
+        t_, tp_, Bd, nk, dk = {'235A': (3 / 8, 3 / 8, 12, 3, 0.75), '235B': (7 / 16, 7 / 16, 14, 3, 0.75), '235C': (5 / 8, .5, 12, 3, 0.75), '235E': (0.75, 0.625, 14, 5, 0.875)}[det]
+        d, bf, tf, tw = dims(m); T = m['top']; B = T - d * IN; g = gage(bf); e_ = m['ends'][end]
+        K = [ahi - 2.5] + [ahi - 6.5 - 3. * k_ for k_ in range(nk - 1)]; q1 = ahi - 1.; q0 = max(K[-1] - 1.5, alo)
+        face_seat(fr, m, sdir_, gap_, q0, q1, t_, ahi - 4.5, tp_, Bd, f'{src} (at {cid_})', tag)
         l0, l1 = sorted([sdir_ * gap_, -sdir_ * (bf / 2 + 0.75)])
-        ft = (e_.get('tf') or 0) / IN; r0 = max(alo, ft + 0.25, 0.5)
-        fr.box(r0, min(ahi, r0 + Lq), l0, l1, T, T + t_ * IN, src, tag + ':topPL')
-        # K: 3 each flange, 2 1/2" into the seat then @ 3" (the sheet: 4" from the column's edge @ 3")
-        for a_, svs in (((q0 + 2.5, (-g / 2, g / 2)), (q0 + 5.5, (sdir_ * g / 2,))) if nk == 3 else [(q0 + 2.0 + 3.0 * k_, (-g / 2, g / 2)) for k_ in range(nk)]):
-            for sv in svs:
-                fr.bolt(a_, sv, None, 'e', B - t_ * IN, B + tf * IN, dk, src)
-                if r0 + 0.9 <= a_: fr.bolt(a_, sv, None, 'e', T + t_ * IN, T - tf * IN, dk, src)
+        fr.box(q0, q1, l0, l1, T, T + t_ * IN, src, tag + ':topPL')
+        lim = max((e_.get('bf') or 0), (e_.get('tf') or 0)) / IN + .9
+        if q0 < K[-1] - 1.6 or K[-1] < max(lim, q0 + .9): print(f'    235 CHECK {tag} at {cid_}: column {alo:.2f} - {ahi:.2f}, bolts {K}, the flange from {lim:.2f}')
+        for a_ in K:
+            for sv in (-g / 2, g / 2):
+                fr.bolt(a_, sv, None, 'e', B - t_ * IN, B + tf * IN, dk, src); fr.bolt(a_, sv, None, 'e', T + t_ * IN, T - tf * IN, dk, src)
         if gd:
             pl_ = PLANOF.get((i_cur[0], end)); pl_ = pl_ if pl_ and pl_['k'] >= 2 else None
             web_angles(fr, m, end, 2, 5 / 16, 4, 4, 0.75, src + '; L4 x 4 x 5/16, 2 - 3/4" (the minimum connection, on the side away from the column)', tag, gird=gd, single=-sdir_, plan=pl_)
