@@ -255,7 +255,7 @@ for r in CELL: BOT[sl(*r)] = DT + SHT
 for p in plates: BOT[sl(p['x0'], p['x1'], p['z0'], p['z1'])] = p['y1']
 for r, y in PLT: q = sl(*r); BOT[q] = np.where(BOT[q] < y - 1e-4, y, BOT[q])                 # cast on the plates that lie on the beams
 for x0, x1, z0, z1, y in SHP: BOT[sl(x0, x1, z0, z1)] = y                                     # 6-AB7-2.2: the 1/4" plate is the slab's soffit at the corridor's two ends
-for x0, x1, z0, z1, y in DUCT: q = sl(x0, x1, z0, z1); BOT[q] = np.maximum(BOT[q], y)
+for x0, x1, z0, z1, y in DUCT: q = sl(x0, x1, z0, z1); BOT[q] = np.where(CORE[q], BOT[q], np.maximum(BOT[q], y))      # (v2.13.6: in the core there is no deck under a duct: the slab's underside stays closed there)
 SRCS = ['core', 'deck']
 for x0, x1, z0, z1, t, w in LEV: q = sl(x0, x1, z0, z1); TP[q] = t; SRCS.append(w); SRC[q] = len(SRCS) - 1
 for r in COL.values(): colm[sl(*r)] = True

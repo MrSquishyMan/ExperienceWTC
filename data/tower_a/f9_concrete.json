@@ -8437,6 +8437,15 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
+"x0": 5.025,
+"z0": -44.3753,
+"x1": 23.8332,
+"z1": -43.9602,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
 "x0": -26.8439,
 "z0": -44.3753,
 "x1": -25.5835,
@@ -8449,15 +8458,6 @@
 "x0": 25.6663,
 "z0": -44.3753,
 "x1": 26.9062,
-"z1": -43.9602,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": 5.025,
-"z0": -44.3753,
-"x1": 6.208,
 "z1": -43.9602,
 "top": 414.0,
 "t": 0.66667,
@@ -8509,9 +8509,9 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": 6.958,
+"x0": 46.5832,
 "z0": -44.3753,
-"x1": 23.8332,
+"x1": 67.2497,
 "z1": -43.7503,
 "top": 414.0,
 "t": 0.66667,
@@ -8520,16 +8520,7 @@
 {
 "x0": -67.167,
 "z0": -44.3753,
-"x1": -49.167,
-"z1": -43.7503,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": 46.5832,
-"z0": -44.3753,
-"x1": 67.2497,
+"x1": -46.5834,
 "z1": -43.7503,
 "top": 414.0,
 "t": 0.66667,
@@ -8554,7 +8545,16 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": 28.4997,
+"x0": 3.325,
+"z0": -43.9602,
+"x1": 23.8332,
+"z1": -43.7503,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
+"x0": 25.6663,
 "z0": -43.9602,
 "x1": 44.7498,
 "z1": -43.7503,
@@ -8573,8 +8573,8 @@
 },
 {
 "x0": 3.325,
-"z0": -43.9602,
-"x1": 6.208,
+"z0": -43.7503,
+"x1": 16.5413,
 "z1": -43.7086,
 "top": 414.0,
 "t": 0.66667,
@@ -8590,27 +8590,18 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -47.667,
-"z0": -44.3753,
-"x1": -46.5834,
-"z1": -42.7087,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": 25.6663,
-"z0": -43.9602,
-"x1": 26.9997,
-"z1": -42.7087,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
 "x0": -25.9168,
 "z0": -43.7503,
 "x1": -25.5835,
+"z1": -42.7087,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
+"x0": -47.667,
+"z0": -43.7503,
+"x1": -46.5834,
 "z1": -42.7087,
 "top": 414.0,
 "t": 0.66667,
@@ -8698,9 +8689,9 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -5.8335,
-"z0": -43.7086,
-"x1": -3.6583,
+"x0": 25.6663,
+"z0": -43.7503,
+"x1": 26.9997,
 "z1": -42.7087,
 "top": 414.0,
 "t": 0.66667,
@@ -8709,7 +8700,16 @@
 {
 "x0": 3.6583,
 "z0": -43.7086,
-"x1": 6.208,
+"x1": 16.5413,
+"z1": -42.7087,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
+"x0": -5.8335,
+"z0": -43.7086,
+"x1": -3.6583,
 "z1": -42.7087,
 "top": 414.0,
 "t": 0.66667,
@@ -8752,18 +8752,9 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": 6.958,
-"z0": -43.7503,
-"x1": 16.5413,
-"z1": -41.167,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
 "x0": 5.9163,
 "z0": -42.7087,
-"x1": 6.208,
+"x1": 16.5413,
 "z1": -41.167,
 "top": 414.0,
 "t": 0.66667,
@@ -10588,7 +10579,7 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -6.542,
+"x0": -16.417,
 "z0": 41.1663,
 "x1": -5.917,
 "z1": 42.708,
@@ -10651,7 +10642,7 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -6.542,
+"x0": -16.417,
 "z0": 42.7085,
 "x1": -3.6583,
 "z1": 43.6663,
@@ -10664,15 +10655,6 @@
 "z0": 42.7085,
 "x1": 5.8332,
 "z1": 43.6663,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": -16.417,
-"z0": 41.1663,
-"x1": -7.292,
-"z1": 43.7497,
 "top": 414.0,
 "t": 0.66667,
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
@@ -10705,6 +10687,15 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
+"x0": 46.5832,
+"z0": 42.708,
+"x1": 47.4997,
+"z1": 43.7497,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
 "x0": 44.4165,
 "z0": 42.708,
 "x1": 44.7498,
@@ -10717,6 +10708,15 @@
 "x0": 23.4166,
 "z0": 42.708,
 "x1": 23.7497,
+"z1": 43.7497,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
+"x0": -27.417,
+"z0": 42.708,
+"x1": -25.667,
 "z1": 43.7497,
 "top": 414.0,
 "t": 0.66667,
@@ -10777,28 +10777,10 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -27.417,
-"z0": 42.708,
-"x1": -25.667,
-"z1": 43.9179,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": -6.542,
+"x0": -16.417,
 "z0": 43.6663,
 "x1": -3.325,
-"z1": 43.9179,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": -44.75,
-"z0": 43.7497,
-"x1": -28.917,
-"z1": 43.9179,
+"z1": 43.7497,
 "top": 414.0,
 "t": 0.66667,
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
@@ -10822,6 +10804,24 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
+"x0": -23.8335,
+"z0": 43.7497,
+"x1": -3.325,
+"z1": 43.9179,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
+"x0": -44.75,
+"z0": 43.7497,
+"x1": -25.667,
+"z1": 43.9179,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
 "x0": 5.025,
 "z0": 43.9179,
 "x1": 19.0833,
@@ -10832,24 +10832,6 @@
 },
 {
 "x0": 46.5832,
-"z0": 42.708,
-"x1": 47.4997,
-"z1": 44.333,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": -23.8335,
-"z0": 43.7497,
-"x1": -7.292,
-"z1": 44.333,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": 48.9997,
 "z0": 43.7497,
 "x1": 67.2497,
 "z1": 44.333,
@@ -10876,15 +10858,6 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -41.8438,
-"z0": 43.9179,
-"x1": -28.917,
-"z1": 44.333,
-"top": 414.0,
-"t": 0.66667,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
 "x0": -26.9273,
 "z0": 43.9179,
 "x1": -25.667,
@@ -10894,9 +10867,9 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -6.542,
+"x0": -41.8438,
 "z0": 43.9179,
-"x1": -5.025,
+"x1": -28.5939,
 "z1": 44.333,
 "top": 414.0,
 "t": 0.66667,
@@ -10924,6 +10897,15 @@
 "x0": -44.75,
 "z0": 43.9179,
 "x1": -43.5104,
+"z1": 44.333,
+"top": 414.0,
+"t": 0.66667,
+"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
+},
+{
+"x0": -23.8335,
+"z0": 43.9179,
+"x1": -5.025,
 "z1": 44.333,
 "top": 414.0,
 "t": 0.66667,
@@ -17779,7 +17761,7 @@
 "src": "SCA-21, 8-AB2-3.1 A-A / B-B: the slab, 7 3/4\" over the steel deck, its top at the finish floor"
 },
 {
-"x0": 28.4997,
+"x0": 26.9062,
 "z0": -44.3753,
 "x1": 28.5728,
 "z1": -43.9602,
@@ -17809,15 +17791,6 @@
 "x0": -28.5105,
 "z0": -44.3753,
 "x1": -26.8439,
-"z1": -43.9602,
-"top": 414.0,
-"t": 0.59372,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": 26.9062,
-"z0": -44.3753,
-"x1": 26.9997,
 "z1": -43.9602,
 "top": 414.0,
 "t": 0.59372,
@@ -17860,18 +17833,18 @@
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -43.5104,
+"x0": -28.5939,
 "z0": 43.9179,
-"x1": -41.8438,
+"x1": -26.9273,
 "z1": 44.333,
 "top": 414.0,
 "t": 0.59372,
 "src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 },
 {
-"x0": -27.417,
+"x0": -43.5104,
 "z0": 43.9179,
-"x1": -26.9273,
+"x1": -41.8438,
 "z1": 44.333,
 "top": 414.0,
 "t": 0.59372,
@@ -18785,60 +18758,6 @@
 "top": 414.0,
 "t": 0.39583,
 "src": "SCA-21, 8-AB2-3.1 A-A / B-B: the slab, 7 3/4\" over the steel deck, its top at the finish floor"
-},
-{
-"x0": -49.167,
-"z0": -44.3753,
-"x1": -47.667,
-"z1": -43.7503,
-"top": 414.0,
-"t": 0.39583,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": 26.9997,
-"z0": -44.3753,
-"x1": 28.4997,
-"z1": -43.7503,
-"top": 414.0,
-"t": 0.39583,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": 6.208,
-"z0": -44.3753,
-"x1": 6.958,
-"z1": -41.167,
-"top": 414.0,
-"t": 0.39583,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": -7.292,
-"z0": 41.1663,
-"x1": -6.542,
-"z1": 44.333,
-"top": 414.0,
-"t": 0.39583,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": -28.917,
-"z0": 43.7497,
-"x1": -27.417,
-"z1": 44.333,
-"top": 414.0,
-"t": 0.39583,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
-},
-{
-"x0": 47.4997,
-"z0": 43.7497,
-"x1": 48.9997,
-"z1": 44.333,
-"top": 414.0,
-"t": 0.39583,
-"src": "SCA-20: the core's slab, 8\" except as noted, its top at the finish floor"
 }
 ],
 "casings": [
