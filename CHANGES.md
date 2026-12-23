@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.12 — 2026-12-22 – 12-23 (rounds v2.12.0 – v2.12.8) — Floors 7 and 8, and the catwalk under Floor 7
+## v2.12 — 2026-12-22 – 12-23 (rounds v2.12.0 – v2.12.8a) — Floors 7 and 8, and the catwalk under Floor 7
 
 The thirteenth conversation, on the user's computer.  Floor 7 (El 390'-0") is the first whole floor plate above the Plaza: framing from the core to the exterior trees, slab on steel deck, the first mechanical floor.  Floor 8 (El 402'-0") is the setback floor above it.  Under Floor 7 hangs the catwalk (El 381'-6").
 From SA-15, SA-16, SCA-17, SCA-19, A-A-30 – A-A-34, the A-AB sheets, Books 2, 5, 6, 7, 8 and D, and A-AB-271 / 272.
@@ -40,7 +40,7 @@ From SA-15, SA-16, SCA-17, SCA-19, A-A-30 – A-A-34, the A-AB sheets, Books 2, 
 ### Handed on (HANDOFF §7)
 
 - Next: Floor 9 (El 414'-0"), its sheets looked over (`docs/readings/f9_sources.md`), not read.
-- The benchmark with the new floors in (the tables go to `docs/bench/`).
+- The benchmark with the new floors in (`docs/bench/v2.12.8_unreal_rtx5080.txt`, Epic, RTX 5080): 165 – 206 fps at 1600x900, 97 – 131 at 1440p; the catwalk is the heaviest place (97 at 1440p, under the 120 asked for).
 
 ### Open assumptions
 

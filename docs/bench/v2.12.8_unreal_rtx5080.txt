@@ -1,0 +1,72 @@
+v2.12.8: the end of conversation v2.12, Floors 7 and 8 and the catwalk in, with the user's review of it (2026-12-23, RTX 5080, Epic, no frame limit; no game running on the card).  To compare: v2.11.6_unreal_rtx5080.txt.
+Two stops are new, inside the new floors: Floor 8 across the core, and the catwalk under Floor 7's deck, the heaviest place so far (its grating, hangers and the deck over it fill the view).
+
+1600 x 900
+Unreal UE_5.9 · game · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm 60 s · field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    176.8   5.6   6.4   7.1    8.1 |                 5.65   1.58   0.00   0.31   5.05
+-> pit edge, looking at the towers         moving   180.3   5.5   6.3   6.8   21.1 |                 5.54   1.87   0.16   0.37   4.90
+pit edge, looking at the towers            still    206.0   4.8   6.0   6.3    7.6 |                 4.86   1.43   4.84   2.76   4.30
+-> El 350 spandrels, outside               moving   185.3   5.3   6.7   9.1   10.8 |                 5.40   1.63   5.39   3.08   4.69
+El 350 spandrels, outside                  still    189.7   5.3   6.1   6.5    6.6 |                 5.27   1.52   5.26   2.73   4.72
+-> Floor 9 band, inside                    moving   186.5   5.3   6.6   7.0    8.5 |                 5.36   1.66   5.35   2.80   4.77
+Floor 9 band, inside                       still    203.4   4.9   5.7   6.3    6.8 |                 4.92   1.51   4.90   2.73   4.37
+-> Floor 8, across the core                moving   198.3   5.0   6.3   7.3    7.8 |                 5.04   1.57   5.03   2.93   4.39
+Floor 8, across the core                   still    192.1   5.1   6.2   6.8    7.2 |                 5.21   1.50   5.20   2.97   4.64
+-> catwalk, under the deck                 moving   173.4   5.8   6.7   7.0    7.2 |                 5.77   1.60   5.76   2.84   5.17
+catwalk, under the deck                    still    164.6   6.1   6.4   6.6    6.9 |                 6.07   1.43   6.07   2.54   5.52
+-> pit floor among the columns             moving   173.5   5.8   7.0   7.4    8.5 |                 5.76   1.68   5.75   2.90   5.13
+pit floor among the columns                still    192.9   5.2   6.2   6.6    7.1 |                 5.18   1.55   5.17   2.88   4.62
+-> corner chamfer, outside                 moving   172.7   5.8   7.0   7.8    8.6 |                 5.79   1.69   5.79   2.81   5.20
+corner chamfer, outside                    still    179.7   5.5   6.6   7.2    7.9 |                 5.56   1.63   5.55   2.69   4.98
+-> aerial, both towers                     moving   174.3   5.7   6.6   8.0    9.8 |                 5.74   1.74   5.72   2.83   5.10
+pit edge, the sun turning 60 deg in 6 s    sweep    190.8   5.2   6.0   6.5   27.4 |                 5.24   1.51   5.21   2.70   4.68
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 · Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB
+spawn (B6, the walk's start)                    69.7%    17.43    17.20        0     5634
+aerial                                           4.7%     1.19     1.18        0     5642
+pit edge                                         6.7%     1.68     1.66        0     5706
+El 350 spandrels                                29.8%     7.45     7.37        0     5642
+Floor 9 band                                    48.9%    12.23    12.08        0     5674
+Floor 8                                         45.4%    11.35    11.21        0     5674
+catwalk                                         64.2%    16.06    15.85        0     5642
+pit floor among the columns                     21.5%     5.38     5.34        0     5674
+corner chamfer                                  30.4%     7.61     7.52        0     5678
+
+2560 x 1440 (the script's heading below always says 1600x900; the window was 2560 x 1440)
+Unreal UE_5.9 · game · 1600x900 · Lumen (hardware ray tracing), Nanite, virtual shadow maps · warm 60 s · field of view 93.8 deg horizontal (the viewer's 62 vertical)
+
+stop                                       phase      fps   p50   p95   p99    max | ms per frame:  frame   game render    rhi    gpu
+aerial, both towers                        still    106.8   9.4   9.9  10.3   10.6 |                 9.35   1.88   0.00   0.39   8.72
+-> pit edge, looking at the towers         moving   112.9   8.9  10.0  10.3   32.5 |                 8.86   2.28   1.07   0.70   8.17
+pit edge, looking at the towers            still    131.0   7.6   8.4   8.6    8.7 |                 7.63   1.77   7.62   2.80   7.08
+-> El 350 spandrels, outside               moving   115.8   8.6  10.1  10.7   11.7 |                 8.64   1.97   8.63   3.19   7.98
+El 350 spandrels, outside                  still    118.0   8.5   9.3   9.5   10.2 |                 8.47   1.78   8.46   2.90   7.91
+-> Floor 9 band, inside                    moving   113.9   8.6  10.4  11.3   11.5 |                 8.77   1.93   8.76   2.94   8.19
+Floor 9 band, inside                       still    125.2   7.9   8.6   9.2    9.6 |                 7.98   1.73   7.97   2.83   7.41
+-> Floor 8, across the core                moving   127.6   8.0   8.5   8.8   10.4 |                 7.84   1.76   7.83   2.91   7.24
+Floor 8, across the core                   still    123.1   8.1   8.5   8.7    9.1 |                 8.12   1.65   8.11   2.84   7.56
+-> catwalk, under the deck                 moving   106.1   9.4  11.1  11.4   11.6 |                 9.44   1.84   9.43   3.00   8.81
+catwalk, under the deck                    still     97.0  10.3  10.8  11.0   11.2 |                10.31   1.71  10.30   2.91   9.75
+-> pit floor among the columns             moving   107.7   9.1  10.8  11.4   11.6 |                 9.27   1.90   9.26   3.03   8.64
+pit floor among the columns                still    123.5   8.1   8.9   9.2    9.3 |                 8.10   1.77   8.09   2.79   7.53
+-> corner chamfer, outside                 moving   106.9   9.3  10.7  10.9   11.0 |                 9.36   1.97   9.35   2.98   8.72
+corner chamfer, outside                    still    114.5   8.7   9.6  10.0   10.5 |                 8.73   1.81   8.72   2.86   8.17
+-> aerial, both towers                     moving   107.2   9.4  10.4  10.7   11.1 |                 9.32   2.00   9.31   3.10   8.68
+pit edge, the sun turning 60 deg in 6 s    sweep    119.7   8.3   9.2   9.5   34.5 |                 8.35   1.87   8.31   2.87   7.79
+
+scalability Resolution 100 ViewDistance 3 AntiAliasing 3 Shadow 3 GlobalIllumination 3 Reflection 3 PostProcess 3 Texture 3 Effects 3 Shading 3 · Lumen atlas 5120
+
+stop                                       atlas used  Mtexels  virtual  dropped   GPU MB
+spawn (B6, the walk's start)                    69.7%    17.43    17.20        0     7132
+aerial                                           4.7%     1.19     1.18        0     7155
+pit edge                                         6.7%     1.68     1.66        0     7123
+El 350 spandrels                                29.8%     7.45     7.37        0     7156
+Floor 9 band                                    48.9%    12.23    12.08        0     7124
+Floor 8                                         45.4%    11.35    11.21        0     7124
+catwalk                                         64.2%    16.06    15.85        0     7160
+pit floor among the columns                     21.5%     5.38     5.34        0     7124
+corner chamfer                                  30.4%     7.61     7.52        0     7156
