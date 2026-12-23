@@ -251,7 +251,8 @@ def hanger(s, p, k):
                 for cell in s.W.g.values(): cell[:] = [it for it in cell if not (it[3] == 'bolt' and abs(f.ac((it[4][0] + it[4][2]) / 2, (it[4][1] + it[4][3]) / 2)[0] - ab) < .1 and abs((it[4][1] + it[4][3]) / 2 - z) < .3 and abs(it[2] - y) < 1.)]
                 f.flat(2.0, ab + 1.25, *sorted((sd * tw / 2, sd * (tw / 2 + .375))), min(ys) - 1.25 * IN, max(ys) + 1.25 * IN, 'plate', w); top = {b['p'][1] for b in near}
                 for v in ys: f.side(ab, sd * (tw / 2 + .375), v, .75, .375 + tw + (tl / IN if any(abs(v - t) < .01 for t in top) else 0), w, 'c', -sd)
-    f = Fr(s, (x, z), (1., 0.), (0., 1.), '551', '6-AB2-197', 'the hanger\'s head'); f.flat(-3, 3, -6, 6, y1, y1 + .75 * IN, 'plate', 'PL 3/4" x 1\'-0" under Floor 9\'s beam, 4 - 3/4" 8" apart (the bolts with Floor 9\'s steel)')
+    ew = y1 > 412.4                                                                                 # (v2.13.2: under the two 8B13s of Floor 9 that run east - west, the plate along them)
+    f = Fr(s, (x, z), (0., 1.) if ew else (1., 0.), (1., 0.) if ew else (0., 1.), '551', '6-AB2-197', 'the hanger\'s head'); from f7_8_posts import width9; h_ = 2. if ew else width9(x, z) / 2; f.flat(-h_, h_, -6, 6, y1, y1 + .75 * IN, 'plate', 'PL 3/4" x 1\'-0" under Floor 9\'s beam, as wide as it, 4 - 3/4" 8" apart (the bolts with Floor 9\'s steel)')
 
 
 # ---------------------------------------------------------------------------------------------------------------- Floor 8

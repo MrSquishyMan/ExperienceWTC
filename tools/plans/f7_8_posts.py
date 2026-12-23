@@ -13,6 +13,10 @@ for f, i in ((162, 3), (151, 10), (136, 0), (125, 0), (106, 10), (81, 7), (71, 2
 for f, i, k in ((170, 7.5, 1), (152, 8.5, 0), (54, 6.5, 0), (36, 6.5, 1)): post(E(f, i), ZST, F6 if k else F71, .875 if k else .5, TYP - D('12B19'), .5, XS + f'{q(f, i)} x "88\'-9"", foot {"553 on the edge girder" if k else "552"}, head 503A')
 import f9_book5
 D9 = {'24WF100': 24., '24WF120': 24.31, '24WF130': 24.25, '27WF145': 26.88, '14WF34': 14., '18WF45': 17.86, '12WF27': 11.96}
+def width9(x, z):
+    """how wide Floor 9's beam over a hanger is there: its cover plate, or its flange (v2.13.2: 551's plate is as wide)"""
+    c = 100 * (1 if z < 0 else 3) + min(range(1, 60), key=lambda k: abs(wcol((100 if z < 0 else 300) + k) - x)); no = f9_book5.AT.get(c); r = f9_book5.R.get(no) if no else None
+    return r['pl1'][0] if r and r['pl1'] else SH[r['shape']][1] if r else 6.5
 def under9(c):
     """Floor 9's beam on a wall column's line (SA-17, Book 5): its name and its underside, the cover plate's; 103, 157, 303, 357: the corner trusses' 12WF27 (v2.13.1: read off its own rows)"""
     c = int(c); r = f9_book5.R[f9_book5.AT[c]] if c in f9_book5.AT else dict(shape='12WF27', pl1=None, size=''); sh_ = r['shape']

@@ -214,6 +214,7 @@ def hook(out, part, parts, notes):
             for y0, y1 in ((-inch(.875), 0.), (A.d, A.d + inch(.875))): A.box(c1, c2 - 1, -inch(2.25), inch(2.25), y0, y1, 'cover', s_)
         if r['pl1'] and o.get('kind') != 'box' and T_ in (400, 402, 413, 451, 453) and r['plLen']:
             w, th = (inch(v) for v in r['pl1']); ln_ = r['plLen']; s0 = r['dimA'] - off if r['dimA'] is not None and e else (A.L - ln_) / 2; a_, b_ = s0, s0 + ln_
+            if no == 569: a_ += .29; b_ += .29                           # (between the plates of 482C and 433A, that leave it 14'-0 1/2")
             if T_ == 451: b_ = min(b_, A.L - 2.75)
             if no in (5133, 5134): b_ = min(b_, A.L - 16 * IN)
             s_ = f'5-AB1, type {T_}: cover plate {r["pl1"][0]:g} x {r["pl1"][1]:g} x {ln_:.2f} ft, ' + (f'dim. A {round(r["dimA"], 2)} ft from the reference line' if r['dimA'] is not None else 'centred on the beam')

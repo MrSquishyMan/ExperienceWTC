@@ -41,6 +41,20 @@ import math
 IN = 1 / 12
 # heavy hex structural bolts (A325; the 1966 Manual): diameter -> (head / nut across flats, head height, nut height), inches
 HEX = {0.625: (1.0625, 25 / 64, 39 / 64), 1.25: (2.0, 25 / 32, 1 + 7 / 32), 0.75: (1.25, 15 / 32, 47 / 64), 0.875: (1.4375, 35 / 64, 55 / 64), 1.0: (1.625, 39 / 64, 63 / 64), 1.125: (1.8125, 11 / 16, 1 + 7 / 64)}
+class Near:
+    """what lies near a place in plan, by 2 ft cells (v2.13.2: Floor 9 has too many bolts to hold each against every plate); near() gives the numbers in the order they were put in, so a search ends where a whole one would"""
+    C = 2.
+    def __init__(s, boxes=()):
+        s.g = {}; s.n = 0
+        for b in boxes: s.add(*b)
+    def _cells(s, x0, z0, x1, z1): f = lambda v: int(v // s.C); return ((i, j) for i in range(f(x0), f(x1) + 1) for j in range(f(z0), f(z1) + 1))
+    def add(s, x0, z0, x1, z1):
+        for c in s._cells(x0, z0, x1, z1): s.g.setdefault(c, []).append(s.n)
+        s.n += 1
+    def near(s, x0, z0, x1, z1, m=0.): return sorted({k for c in s._cells(x0 - m, z0 - m, x1 + m, z1 + m) for k in s.g.get(c, ())})
+def plan_of(b):
+    """a bolt's extent in plan"""
+    lo, hi = sorted((b['c0'], b['c1'])); return (lo, b['p'][1], hi, b['p'][1]) if b['ax'] == 0 else (b['p'][0], lo, b['p'][0], hi) if b['ax'] == 2 else (b['p'][0], b['p'][1], b['p'][0], b['p'][1])
 def gage(bf_in):
     """the usual gage across a flange (inches)"""
     return 2.25 if bf_in < 4.5 else 2.75 if bf_in < 5.5 else 3.5 if bf_in < 6.8 else 4.0 if bf_in < 8.2 else 5.5
@@ -1269,9 +1283,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                 for b in mine: b['p'][k_] = round((l0 + l1) / 2, 5); b['src'] += '; on the middle of its leg\'s lap with the 450\'s behind the web, through both'
                 for j_, b2 in enumerate(bolts):
                     if j_ not in used and ins(b2, q) and any(abs(b2['p'][h_] - b['p'][h_]) < 2 * IN for b in mine): used.add(j_)
+    NB = Near(plan_of(b) for b in bolts)
     for i_, b1 in enumerate(bolts):
         if i_ in used or b1['ax'] == 1: continue
-        for j_ in range(i_ + 1, len(bolts)):
+        for j_ in [j for j in NB.near(*plan_of(b1), 1.) if j > i_]:
             b2 = bolts[j_]
             if j_ in used or b2['ax'] != b1['ax'] or b2['g'] == b1['g'] or abs(b2['d'] - b1['d']) > 1e-6: continue
             k_ = axis_lat(b1); o_ = 1 - k_
@@ -1279,7 +1294,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             lo1, hi1 = sorted((b1['c0'], b1['c1'])); lo2, hi2 = sorted((b2['c0'], b2['c1']))
             if lo2 > hi1 + 0.6 * IN or lo1 > hi2 + 0.6 * IN: continue
             # (v2.8.2: not where either already has its own partner on the same line: 364B's two rows 2 1/2" apart)
-            if any(b3['ax'] == b1['ax'] and b3['g'] != q_['g'] and abs(b3['p'][o_] - q_['p'][o_]) < .05 * IN and abs(b3['p'][k_] - q_['p'][k_]) < .2 * IN and abs(b3['c0'] - q_['c0']) < 4 * IN for q_ in (b1, b2) for b3 in bolts): continue
+            if any(b3['ax'] == b1['ax'] and b3['g'] != q_['g'] and abs(b3['p'][o_] - q_['p'][o_]) < .05 * IN and abs(b3['p'][k_] - q_['p'][k_]) < .2 * IN and abs(b3['c0'] - q_['c0']) < 4 * IN for q_ in (b1, b2) for b3 in (bolts[k3] for k3 in NB.near(*plan_of(q_), 1.5))): continue
             mid = round((b1['p'][k_] + b2['p'][k_]) / 2, 5)
             b1['p'][k_] = mid; b1['c0'], b1['c1'] = (min(lo1, lo2), max(hi1, hi2)) if b1['c0'] < b1['c1'] else (max(hi1, hi2), min(lo1, lo2))
             b1['src'] += ' + ' + b2['src'].split(':')[0] + ' (one bolt through both legs, back to back, RULES 114)'
@@ -1301,6 +1316,7 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
         obst.append((lo3, hi3))
     def coord(b):
         o = [i for i in range(3) if i != b['ax']]; v = [0, 0, 0]; v[o[0]], v[o[1]] = b['p']; return v
+    NO = Near((lo[0], lo[2], hi[0], hi[2]) for lo, hi in obst)
     for b in bolts:
         v = coord(b); o = [i for i in range(3) if i != b['ax']]
         af, hh, nh = (x * IN for x in HEX[b['d']])
@@ -1308,23 +1324,24 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             for _ in range(4):
                 c, other = b[which], b['c0' if which == 'c1' else 'c1']; dr = 1 if c > other else -1
                 ext = None
-                for lo, hi in obst:
+                for lo, hi in (obst[k3] for k3 in NO.near(*plan_of(b), .5)):
                     if not all(lo[k] + 1e-4 < v[k] < hi[k] - 1e-4 for k in o): continue
                     near, far = (lo[b['ax']], hi[b['ax']]) if dr > 0 else (hi[b['ax']], lo[b['ax']])
                     if (near - c) * dr > -1e-4 and (near - c) * dr < reach and (far - c) * dr > 1e-4:
                         ext = far if ext is None or (far - ext) * dr > 0 else ext
                 if ext is None: break
                 b[which] = round(ext, 5)
-    merged = []
+    merged = []; NM = Near()
     for b in bolts:
         lo, hi = sorted((b['c0'], b['c1'])); head_lo = b['c0'] < b['c1']
-        for q in merged:
+        for q in (merged[k3] for k3 in NM.near(*plan_of(b), .5)):
             if q['ax'] == b['ax'] and abs(q['d'] - b['d']) < 1e-6 and abs(q['p'][0] - b['p'][0]) < 1.0 * IN and abs(q['p'][1] - b['p'][1]) < 1.0 * IN \
                     and lo <= q['hi'] + 1e-4 and hi >= q['lo'] - 1e-4:
                 q['lo'], q['hi'] = min(q['lo'], lo), max(q['hi'], hi)
                 if b['src'].split(':')[0] not in q['src']: q['src'] += ' + ' + b['src'].split(':')[0]
+                k3 = merged.index(q); [NM.g.setdefault(c_, []).append(k3) for c_ in NM._cells(*plan_of(b)) if k3 not in NM.g.get(c_, ())]
                 break
-        else: merged.append(dict(b, lo=lo, hi=hi, head_lo=head_lo))
+        else: merged.append(dict(b, lo=lo, hi=hi, head_lo=head_lo)); NM.add(*plan_of(b))
     # a head or nut that would still stand in a plate or a beam beside its line (not one it passes through): that bolt is left out
     CORNER = [1.05]                 # (how far a head reaches, of half its width across flats; its corners 1.155)
     def hw(q):
@@ -1359,16 +1376,17 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
             if ax == 0: lo3[0], hi3[0], lo3[2], hi3[2] = a0_, a1_, l0, l1
             else: lo3[2], hi3[2], lo3[0], hi3[0] = a0_, a1_, l0, l1
             FLG.append((lo3, hi3))
+    ALL = obst + FLG; NA = Near((lo[0], lo[2], hi[0], hi[2]) for lo, hi in ALL); BYG = {}
+    for pt in parts: BYG.setdefault(pt['g'], []).append(pt)
     def clash(q):
         for lo3, hi3 in hw(q):
-            for lo, hi in obst + FLG:
+            for lo, hi in (ALL[k3] for k3 in NA.near(lo3[0], lo3[2], hi3[0], hi3[2], .01)):
                 if all(lo3[k] < hi[k] - 2e-4 and hi3[k] > lo[k] + 2e-4 for k in range(3)): return True
         return False
     def held(q):
         """the bolt still passes through a plate or angle leg of its own connection"""
         o = [i for i in range(3) if i != q['ax']]; v = [0, 0, 0]; v[o[0]], v[o[1]] = q['p']
-        for pt in parts:
-            if pt['g'] != q['g']: continue
+        for pt in BYG.get(q['g'], ()):
             if all(pt['lo'][k] + 0.5 * IN <= v[k] <= pt['hi'][k] - 0.5 * IN for k in o) and min(pt['hi'][q['ax']], q['hi']) > max(pt['lo'][q['ax']], q['lo']) - 1e-4: return True
         return False
     slid = []
@@ -1392,11 +1410,11 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
     if FINE['toe'] >= 1:
         # v2.8.5: a bolt through the legs of two ends' angles, back to back on a girder's web, stands 1" from the nearest edge of either where their lap is
         # wide enough, in the middle of the lap where it is not
-        CORNER[0] = 1.16; moved = 0; legs2 = [p_ for p_ in parts if p_['tag'].endswith(':angle')]
+        CORNER[0] = 1.16; moved = 0; legs2 = [p_ for p_ in parts if p_['tag'].endswith(':angle')]; NL = Near((p_['lo'][0], p_['lo'][2], p_['hi'][0], p_['hi'][2]) for p_ in legs2)
         for q in keep:
             if q['ax'] == 1: continue
             o_ = 2 - q['ax']; k_ = 0 if q['ax'] == 2 else 1; c = q['p'][k_]; h = q['p'][1 - k_]
-            on = [p_ for p_ in legs2 if p_['hi'][q['ax']] - p_['lo'][q['ax']] < 1.1 * IN and p_['lo'][o_] < c < p_['hi'][o_] and p_['lo'][1] < h < p_['hi'][1] and p_['lo'][q['ax']] < q['hi'] + 1e-3 and p_['hi'][q['ax']] > q['lo'] - 1e-3]
+            on = [p_ for p_ in (legs2[k3] for k3 in NL.near(*plan_of(dict(q, c0=q['lo'], c1=q['hi'])), .1)) if p_['hi'][q['ax']] - p_['lo'][q['ax']] < 1.1 * IN and p_['lo'][o_] < c < p_['hi'][o_] and p_['lo'][1] < h < p_['hi'][1] and p_['lo'][q['ax']] < q['hi'] + 1e-3 and p_['hi'][q['ax']] > q['lo'] - 1e-3]
             if len({p_['g'] for p_ in on}) < 2: continue
             l0, l1 = max(p_['lo'][o_] for p_ in on), min(p_['hi'][o_] for p_ in on)
             if min(c - l0, l1 - c) > .95 * IN: continue
@@ -1421,9 +1439,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
     # the later angle's leg trimmed back 1/16" clear of the earlier one along the leg's length (the angle cut short, as fitted in the shop)
     trimmed = 0
     ang = [k for k, p_ in enumerate(parts) if p_['tag'].endswith(':angle') and 'poly' not in p_]
+    NG = Near((parts[k]['lo'][0], parts[k]['lo'][2], parts[k]['hi'][0], parts[k]['hi'][2]) for k in ang)
     for x_, k1 in enumerate(ang):
         p1 = parts[k1]
-        for k2 in ang[x_ + 1:]:
+        for k2 in (ang[y_] for y_ in NG.near(p1['lo'][0], p1['lo'][2], p1['hi'][0], p1['hi'][2], .01) if y_ > x_):
             p2 = parts[k2]
             if p1['g'] == p2['g']: continue
             ov = [min(p1['hi'][c], p2['hi'][c]) - max(p1['lo'][c], p2['lo'][c]) for c in range(3)]

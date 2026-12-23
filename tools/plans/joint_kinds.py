@@ -1,9 +1,10 @@
-"""Floors 7 and 8: one picture of every KIND of joint (joint_tiles.py draws every joint).  (v2.12.2)
+"""Floors 7, 8 (FLOORS=9: 9): one picture of every KIND of joint (joint_tiles.py draws every joint).  (v2.12.2)
 usage: SHEETS=<folder with jd7.json, jd8.json from region_dump.ts> python tools/plans/joint_kinds.py  -> k00.png ..; with "list": only how many"""
 import json,re,sys,os,numpy as np,cv2,collections
 sys.path.insert(0,'tools/plans'); import view as V
 from concurrent.futures import ThreadPoolExecutor
-S=os.environ['SHEETS'].rstrip('/')+'/'; EL={7:390,8:402}; W,H=300,250; ROWS=int(os.environ.get('ROWS',7))
+S=os.environ['SHEETS'].rstrip('/')+'/'; EL={n:{7:390,8:402,9:414}[n] for n in map(int,os.environ.get('FLOORS','7,8').split(','))};          # (FLOORS=9: v2.13.2)
+W,H=300,250; ROWS=int(os.environ.get('ROWS',7))
 F={}
 for n in EL:
     it=[q for q in json.load(open(S+f'jd{n}.json')) if q['polys']]

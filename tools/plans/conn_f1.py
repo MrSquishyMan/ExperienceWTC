@@ -116,16 +116,21 @@ def make(extra):
                     done.add(kk); src = f'{m["no"]} / {o["no"]}: {txt}'; d2, bf2, tf2, tw2 = dims(o); bB = min(B, o['top'] - d2 * IN); ww = min(bf, bf2); gg = gage(ww); tm = max(tw, tw2) / 2
                     cb = m['ends'][end].get('cope_bot') or 0; low = key == '405' and T < 390 and cb > .3 and (m['ends'][end].get('bf') or 0) > 1      # (v2.12.2: 4297 / 4298 are 12" deep there, PL 7 x 3/4 their lower flange)
                     if low: B_, tf_ = B + cb - .75 * IN, .75; bB = B_
+                    c9 = {q_: (o_['ends'][x_].get('cope_bot') or 0) if (o_['ends'][x_].get('bf') or 0) > 1 else 0 for q_, o_, x_ in ((1, m, end), (-1, o, oe))} if T > 410 and key in ('405', '406S') else {}; th9 = .75 if key == '405' else 1.      # (v2.13.2: 548 and 1892, 16" deep there: PL 7 x 3/4, 5 1/2 x 1 their lower flanges)
+                    if any(c9.values()): bB = min(B + (c9[1] - th9 * IN if c9[1] else 0), o['top'] - d2 * IN + (c9[-1] - th9 * IN if c9[-1] else 0))
                     L = 2.5 + 3 * (nl - 1) + 1.5; tt = .25 if key == '406' else tq
                     [fr.box(-L, L, -ww / 2, ww / 2, T, T + tt * IN, src, tag + ':flangePL')] if _top else None; fr.box(-L, L, -ww / 2, ww / 2, bB - tq * IN, bB, src, tag + ':flangePL')
                     lo, hi = n.web_zone(m, end); lo2, hi2 = n.web_zone(o, oe); em = (max(lo, lo2) + min(hi, hi2)) / 2; Lw = 2. + 3 * (nc - 1) + 1.5
+                    if T > 410 and abs(tw - tw2) > .04:                                               # (v2.13.2: webs of two thicknesses: a shim on the thinner)
+                        q0, t_ = (1, tw) if tw < tw2 else (-1, tw2)
+                        for q in ((-1, 1) if both else (1,)): fr.box(*sorted((q0 * .15, q0 * Lw)), *sd2(q, t_ / 2, tm), em - H / 2 * IN, em + H / 2 * IN, src + '; shim on the thinner web', tag + ':shim')
                     for q in ((-1, 1) if both else (1,)): s0, s1 = sd2(q, tm, tm + tp); fr.box(-Lw, Lw, s0, s1, em - H / 2 * IN, em + H / 2 * IN, src, tag + ':splice')
-                    for q, bB_, tfb, tfq in ((1, B_, tf_, tf), (-1, B_, tf_, tf2)) if low else ((1, B, tf, tf), (-1, o['top'] - d2 * IN, tf2, tf2)):
+                    for q, bB_, tfb, tfq in ((1, B_, tf_, tf), (-1, B_, tf_, tf2)) if low else tuple((q_, b_ + (c9[q_] - th9 * IN if c9.get(q_) else 0), th9 if c9.get(q_) else t_, t_) for q_, b_, t_ in ((1, B, tf), (-1, o['top'] - d2 * IN, tf2))):
                         for r in range(nl):
                             for s in (-gg / 2, gg / 2):
                                 [fr.bolt(q * (2.5 + 3 * r), s, None, 'e', T + tt * IN, T - tfq * IN, dl, src)] if _top else None; fr.bolt(q * (2.5 + 3 * r), s, None, 'e', bB - tq * IN, bB_ + tfb * IN, dl, src)
                         for c_ in range(nc):
-                            for el in rows(nr, 3, em): fr.bolt(q * (2. + 3 * c_), 0, el, 's', -tm - (tp if both else 0), tm + tp, dk, src)
+                            for el in rows(nr, 3, em): fr.bolt(q * (2. + 3 * c_), 0, el, 's', -(tm if T < 410 or both else (tw if q > 0 else tw2) / 2) - (tp if both else 0), tm + tp, dk, src)
                     return True
             n.notes.append(f'{m["no"]} {end}: {key} finds no partner'); return False
 
