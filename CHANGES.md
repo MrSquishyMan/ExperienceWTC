@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.13 — 2026-12-23 (rounds v2.13.0 – v2.13.8) — Floor 9, the structure
+## v2.13 — 2026-12-23 (rounds v2.13.0 – v2.13.8a) — Floor 9, the structure
 
 The fourteenth conversation, on the user's computer, started from another session.  Floor 9 (El 414'-0") is the first office floor, still framed in beams like Floor 7: the user asked for its structure alone ("9th is still just structure lol").
 From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, M-A-26, M-A-127 – 130, M-A-155, E-A-16, E-A-83, E-A-121 / 122 and the L-A sheets.
@@ -30,14 +30,13 @@ From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, 
 
 - Next: Floor 10 and up, the first floors on trusses; the framing plans of Floors 10 and 11 (SA-18, SA-19) are in no folder of the user's.
 - The benchmark with Floor 9 in (`docs/bench/v2.13.7_unreal_rtx5080.txt`, Epic, RTX 5080): 163 – 204 fps at 1600x900, 98 – 132 at 1440p; Floor 8 under the new floor is the one that lost most (192 to 165, at 1440p 123 to 102).
-- Unreal and the game's zip are from v2.13.7, before the last round's corrections.
 
 ### Open assumptions
 
 - The deck's ribs 6" apart; the places without a string on SCA-20 (the closets' slots, good to 2"); the sill of freight elevator 50 (-1 1/2"); the two 12" sleeves by 705 and the corners' eight by the sheets' scale; the studs spread off the header ducts and cells.
 - Left out: the electric closets' conduit sleeves (no places given), the elevator lobbies' entrance sills, the header ducts themselves with their covers, 20-A-9's sloping angles.  Each floor's readings end with the full list (`f9_framing.md`, `f9_details.md`, `f9_concrete.md`).
 
-Rounds: v2.13.0 the drawings read · v2.13.1 raw steel · v2.13.2 connections · v2.13.3 deck and concrete · v2.13.4 stairs · v2.13.5 laid over the other disciplines' sheets · v2.13.6 every joint · v2.13.7 the full QA, Unreal · v2.13.7a the benchmark, the game to share · v2.13.8 two joint faults on the floors below.
+Rounds: v2.13.0 the drawings read · v2.13.1 raw steel · v2.13.2 connections · v2.13.3 deck and concrete · v2.13.4 stairs · v2.13.5 laid over the other disciplines' sheets · v2.13.6 every joint · v2.13.7 the full QA, Unreal · v2.13.7a the benchmark, the game to share · v2.13.8 two joint faults on the floors below · v2.13.8a those in Unreal and the game to share.
 
 ---
 
