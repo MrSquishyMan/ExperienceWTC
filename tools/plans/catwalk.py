@@ -76,7 +76,7 @@ class Hang: pass
 HANG = []
 def hanger(o, e, d, kind, e2=None, dA=0):
     """kind 's' on a stringer (its outstanding leg's back at o, its flat leg toward d along e), 'in' in the corner of two walks, 'out' round a walk's own corner"""
-    h = Hang(); h.o, h.e, h.d, h.kind, h.e2, h.dA = o, e, d, kind, e2, dA; h.top = None; HANG.append(h); e.H.append(h)
+    h = Hang(); h.o, h.e, h.d, h.kind, h.e2, h.dA = o, e, d, kind, e2, dA; h.sq = 0; h.top = None; HANG.append(h); e.H.append(h)
     if e2: e2.H.append(h)
     return h
 plats = {r[0]: r[1] for r in K.RUNS if 'loop platform' in r[0]}
@@ -120,6 +120,7 @@ for nm, r in plats.items():                               # the loops' platforms
         if axis(e) == 'x' and min(e.a[0], e.b[0]) > r['x0'] - .05 and max(e.a[0], e.b[0]) < r['x1'] + .05 and min(abs(line(e) - r['z0']), abs(line(e) - r['z1'])) < .01:
             h = hanger((x, line(e)), e, (1, 0) if w else (-1, 0), 's'); h.plat = 1; h.typ = 1
             if not w and min(abs(line(e) - P(v)) for v in ((187, 8), (164, 1), (159, 7))) < .02: h.dA = 1; h.d = (1, 0); h.o = (P((10, 2.5)), line(e)); h.typ = 0        # "see Det. A", 10'-2 1/2"
+            elif not w and abs(line(e) - P((192, 2))) < .02: h.sq = 1                                                         # the note's first line has its own leader to this one: "... L 3 x 3 x .." (not readable whole)
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'plan':
     json.dump([[h.o[0], h.o[1], h.kind] for h in HANG], open(sys.argv[2], 'w')); print(len(HANG), Counter(h.kind for h in HANG))
 
@@ -144,7 +145,7 @@ for e in EDGES:
 for h in HANG:
     if h.kind == 's':
         if h.d is None: h.d = (abs(h.e.t[0]), abs(h.e.t[1]))
-        h.th = (.5 if h.dA else .25) * IN; h.w = (3 if h.dA else 2.5) * IN; h.sg = 1 if h.d[0] * h.e.t[0] + h.d[1] * h.e.t[1] > 0 else -1
+        h.th = (.5 if h.dA else .25) * IN; h.w = (3 if h.dA or h.sq else 2.5) * IN; h.sg = 1 if h.d[0] * h.e.t[0] + h.d[1] * h.e.t[1] > 0 else -1
         T = Tof(h.e, h.o); h.legs = [(h.e, T, h.sg)]; h.T = T
     elif h.kind == 'in': h.th = Q; h.w = 3 * IN; h.legs = [(h.e, h.e.L, -1), (h.e2, 0, 1)]
     else: h.th = Q; h.w = 3 * IN; h.legs = [(h.e, h.e.L + Q, -1), (h.e2, -Q, 1)]
@@ -242,6 +243,15 @@ def typical(h):
             web = q['mid'] + q['chan'] * SH[q['sh']]['bf'] / 2 * IN; g = (o[i] - web) * dd
             if q['chan'] == round(dd) and -.006 < g < 2.6 * IN: return e, T, sg, g
     return None
+def inhole(q, ax, n0, n1, y0, y1):
+    """does a piece on the web of beam q (n0 to n1 along the beam) stand over one of the web's round holes?"""
+    i = 1 if ax == 'x' else 0
+    for m in J['members']:
+        if m['no'] != q['no'] or m['shape'] != q['sh'] or abs(m['a'][1 - i] - q['p']) > .6: continue
+        for h_ in m.get('holes') or []:
+            u = m['a'][i] + (h_['t'] if m['b'][i] > m['a'][i] else -h_['t']); v = m['top'] + h_['y']
+            if math.hypot(u - min(max(u, min(n0, n1)), max(n0, n1)), v - min(max(v, y0), y1)) < h_['r'] + .5 * IN: return True
+    return False
 class Opt: pass
 def options(h, ax, kind):
     for c, side, u0, u1, g, lim in planes(h, ax):
@@ -309,7 +319,7 @@ def options(h, ax, kind):
             for n_ in ((-3 * IN, 0), (Q, 3 * IN + Q)):
                 a, b = (L_[0], c + side * n_[0]), (L_[1], c + side * n_[1]); a, b = (a, b) if ax == 'x' else (a[::-1], b[::-1]); a2, b2 = (sorted((w, w + sd * 5 / 16 * IN))[0], c + side * n_[0]), (sorted((w, w + sd * 5 / 16 * IN))[1], c + side * n_[1]); a2, b2 = (a2, b2) if ax == 'x' else (a2[::-1], b2[::-1])
                 f_ = sorted((c + side * (-5 / 16 * IN if n_[0] < 0 else Q), c + side * (0 if n_[0] < 0 else Q + 5 / 16 * IN))); a1, b1 = (L_[0], f_[0]), (L_[1], f_[1]); a1, b1 = (a1, b1) if ax == 'x' else (a1[::-1], b1[::-1])
-                best_.append(len(hit(bx(a2, b2, o.y0 + .02, o.y1 - .02), .008)) + len(hit(bx(a1, b1, o.y0 + .02, o.y1 - .02), .008)))
+                best_.append((3 if inhole(q, ax, c + side * n_[0], c + side * n_[1], o.y0, o.y1) else 0) + len(hit(bx(a2, b2, o.y0 + .02, o.y1 - .02), .008)) + len(hit(bx(a1, b1, o.y0 + .02, o.y1 - .02), .008)))
             cl += min(best_); q.setdefault('clipside', {})[(ax, round(c, 2), side, kind)] = 0 if best_[0] <= best_[1] else 1
         o.bad += cl
         yield o
@@ -404,6 +414,8 @@ for o in CH_:
             if abs(end - w) > .06: continue
             t = 5 / 16 * IN; cs = f'{S272}: detail {3 if k == 1 else 4}: clip L 4 x 3 x 5/16 x 0\'-5" welded to beam {q["no"] or q["sh"]}\'s web, 2 bolts, slotted holes'
             near_ = any(abs(x.g - w) < 5.5 * IN for x in o.hs) or q.get('clipside', {}).get((o.ax, round(o.c, 2), o.side, o.kind)) == 1; lo_, hi_ = (y0, y1) if not near_ else (y0 + Q, y1) if k == 1 else (y0, y1 - Q)
+            holes_ = [inhole(q, o.ax, o.c + o.side * v0, o.c + o.side * v1, lo_, hi_) for v0, v1 in ((-3 * IN, 0), (Q, 3 * IN + Q))]
+            if any(holes_): notes.append(f'clip by a web hole: beam {q["no"]} {o.ax} {o.c:.2f}, sides {holes_}, on the {"other" if near_ else "near"} one')
             n = (-t, 0) if not near_ else (Q, Q + t); m_ = (-3 * IN, -t) if not near_ else (Q + t, Q + 3 * IN)
             abox(o, *sorted((w, w + sd * 4 * IN)), *n, lo_, hi_, 'clip', cs); abox(o, *sorted((w, w + sd * t)), *m_, lo_, hi_, 'clip', cs)
             for y in ((y0 + 1.75 * IN, y0 + 3.75 * IN) if k == 1 else (y1 - 1.75 * IN, y1 - 3.75 * IN)): abolt(o, w + sd * 2.25 * IN, *((-t, Q) if not near_ else (Q + t, 0)), y, f'{cs}; {BT}')
@@ -424,6 +436,9 @@ for sh, ax, c, a, b in K.CHAN:
         if ax == 'x': add((a, e0, c - n0), (b, e1, c - n1), 'chan', src); continue
         L_ = cr + ([b + bf] if not cr or cr[-1] < b - .1 else [])
         for u, v in zip(L_, L_[1:]): add((c - n0, e0, u), (c - n1, e1, v - bf), 'chan', src)
+        if not n0:                                        # its web coped in between the flanges, up to the other channel's web
+            for v in L_[1:]:
+                if v in cr: add((c, y0 + tf, v - bf), (c - tw, y1 - tf, v - tw), 'chan', src)
 # ---------------------------------------------------------------- the braced bays
 def inbay(e, a, b):
     """hangers of edge e nearest to the bay's two ends"""
@@ -497,7 +512,7 @@ for e, A, B, par_, ytop in best_:
     a0, a1 = span(A, e); b0, b1 = span(B, e); s = 1 if b0 > a0 else -1; am, bm = (a0 + a1) / 2, (b0 + b1) / 2; wp = (am, RT - 1.5 * IN); cor = []
     lim0 = (a1 if s > 0 else a0) + s * .3 * IN; lim1 = (b0 if s > 0 else b1) - s * .3 * IN
     for up in (1, 0):
-        band = (B.aux.y0 + (.9 if B.aux.kind == 1 else .6) * IN, B.aux.y1 - (.6 if B.aux.kind == 1 else .9) * IN) if up and par_ else (ST0 + .9 * IN, ST1 - .6 * IN) if not up else None; pick = None
+        band = (B.aux.y0 + .9 * IN, B.aux.y1 - .9 * IN) if up and par_ else (ST0 + .9 * IN, ST1 - .6 * IN) if not up else None; pick = None
         for dy in ((0,) if up and not par_ else [v * .4 * IN for v in range(-12, 16)]):
             tgt = (bm, ytop + dy) if up else (bm, ST0 + 1 * IN + dy)
             L = math.dist(wp, tgt); u = ((tgt[0] - wp[0]) / L, (tgt[1] - wp[1]) / L); v = (-u[1], u[0]); C4 = lambda r: [(wp[0] + u[0] * r + v[0] * k * bw / 2, wp[1] + u[1] * r + v[1] * k * bw / 2) for k in (1, -1)]
@@ -594,10 +609,10 @@ for e in EDGES:
             for v in (1.75 * IN, 3.25 * IN):
                 t = edge + sd * v
                 if (lim - t) * sd > .8 * IN and has(t): ebolt(e, t, -(5 / 16 if g else .25) * IN, Q, RT - 1.5 * IN, f'{sgu if g else stp}; {BT}')
-sh_ = f'{S271}: hanger L 3 x 2 1/2 x 1/4'; sh3 = f'{S271}: hanger L 3 x 3 x 1/4 at a corner'; shA = f'{S271}: Detail A: hanger L 3 x 3 x 1/2, its east leg cut to 1" between (-2\'-4") and (-5\'-0")'
+sh_ = f'{S271}: hanger L 3 x 2 1/2 x 1/4'; sh3 = f'{S271}: hanger L 3 x 3 x 1/4 at a corner'; shB = f'{S271}: hanger L 3 x 3 x 1/4 at N 192\'-2" ("L 3 x 3" by its note; the thickness ASSUMED)'; shA = f'{S271}: Detail A: hanger L 3 x 3 x 1/2, its east leg cut to 1" between (-2\'-4") and (-5\'-0")'
 def hbox(b, src): add(b[:3], b[3:], 'hanger', src)
 for h in HANG:
-    bot = ST0 - (3 if h.kind == 's' else 3.5 if h.kind == 'in' else 0) * IN; src = shA if h.dA else sh_ if h.kind == 's' else sh3
+    bot = ST0 - (3 if h.kind == 's' else 3.5 if h.kind == 'in' else 0) * IN; src = shA if h.dA else shB if h.sq else sh_ if h.kind == 's' else sh3
     L = hboxes(h, bot, h.top)
     if h.opt and h.opt.cope and h.kind == 'out':
         i_ = next(k for k, (e, T, sg) in enumerate(h.legs) if axis(e) != h.opt.ax); b_ = L[i_]; L[i_] = b_[:4] + (h.aux.y0 - .01,) + b_[5:]
@@ -608,14 +623,14 @@ for h in HANG:
         for b in L: hbox(b, src)
     for e, T, sg in h.legs:
         if abs(T - h.legs[0][1]) > 1e9: continue
-        g = T + sg * (1.75 if h.kind != 's' or h.dA else 1.5) * IN
+        g = T + sg * (1.75 if h.w > 2.9 * IN else 1.5) * IN
         for y in (ST0 + 2.25 * IN, ST0 + 4.75 * IN): ebolt(e, g, -Q, h.th, y, f'{src}, 2 bolts in the stringer, 2 1/2" apart; {BT}')
     if h.typ_:
         e, T, sg, g = h.typ_; w = T - sg * g; t = 5 / 16 * IN; cs = f'{S272}: hanger on the floor\'s 4[5.4: clip L 5/16 welded 1/4 to its web, 2 bolts 2" apart in the hanger'
         y0, y1 = 388.896 + .35 * IN, 389.2292 - .35 * IN
         (n0_, n1_, m0_, m1_) = (-2 * IN, 0, -t, 0) if h.kind != 'out' else (Q, Q + 2 * IN, Q, Q + t)                # (at a walk's own corner on the hanger's outer face)
         quad(e, *sorted((w, w + sg * t)), n0_, n1_, y0, y1, 'clip', cs); quad(e, *sorted((w + sg * t, T + sg * (h.w - .01))), m0_, m1_, y0, y1, 'clip', cs)
-        for y in ((y0 + y1) / 2 + IN * .9, (y0 + y1) / 2 - IN * .9): ebolt(e, T + sg * (1.75 if h.kind != 's' else 1.5) * IN, *((-t, h.th) if h.kind != 'out' else (Q + t, 0)), y, f'{cs}; {BT}')
+        for y in ((y0 + y1) / 2 + IN * .9, (y0 + y1) / 2 - IN * .9): ebolt(e, T + sg * (1.75 if h.w > 2.9 * IN else 1.5) * IN, *((-t, h.th) if h.kind != 'out' else (Q + t, 0)), y, f'{cs}; {BT}')
 # ---------------------------------------------------------------- the ties, the mouths' shelves
 stt = f'{S271}: tie L 3 x 2 x 1/4 under the stringers'; done = set(); LEFT = []
 rects = [(n, r, a) for n, r, a in K.RUNS]
