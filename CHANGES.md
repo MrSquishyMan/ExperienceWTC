@@ -6,6 +6,38 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.13 — 2026-12-23 (rounds v2.13.0 – v2.13.7a) — Floor 9, the structure
+
+The fourteenth conversation, on the user's computer, started from another session.  Floor 9 (El 414'-0") is the first office floor, still framed in beams like Floor 7: the user asked for its structure alone ("9th is still just structure lol").
+From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, M-A-26, M-A-127 – 130, M-A-155, E-A-16, E-A-83, E-A-121 / 122 and the L-A sheets.
+
+### Added
+
+- **Raw steel (v2.13.1):** 1,127 members with SA-17's 143 numbers, the trusses along the exterior wall (236 angles), 100 bays of bridging, the holes in the webs, Book 20's added beams.
+- **Connections (v2.13.2):** every beam end as Books 5, 6 and 20 draw it, 96 damping units, the deck's shelves on the spandrel, the shear plates at the corridor's two ends, the bolts of the wall's seats and of Floor 8's hangers.
+- **Steel deck and concrete (v2.13.3):** ribbed deck with its 92 power and telephone cells, the slab (7 3/4" on the deck, 8" in the core, 6" where the floor is 2" down), 61 openings, casings, curbs, the slabs over the pipe shafts, the space of the header ducts in the slab.
+- **Stairs (v2.13.4):** the three stairs land on the slab.
+- **98 pipe sleeves' holes (v2.13.5):** along the exterior wall, at the corners and by column 705.  No structural sheet sizes them; the mechanical details do, and the riser diagrams name the same columns as the steel cut for them.
+
+### Changed or corrected
+
+- **Against the other disciplines' sheets (v2.13.5):** the conduits' slot by column 804 (a foot out of place), the curbs round the electric closets' slots (6" wide, 4" high).  Elevators, plumbing and the architect's typical details agree with Floors 7, 8 and 9.
+- **Every joint looked at (v2.13.6):** 1,867 joints, 405 different; the core's concrete tile by tile.
+- Floor 8's hangers end under Floor 9's real beams (up to 1" shorter); the ladder in the A.C. pipe shaft confirmed: "iron ladder up to bm. above" (A-A-32).
+
+### Handed on (HANDOFF §7)
+
+- Two faults seen on floors built before, left for the user's word: the seats of detail 235 (B3 – Floor 7) stand at the column's near edge with three bolts a flange, the sheet has them at the far edge with six; Floor 7's cut beams at the wall lack two plates each (6-AB2-55).
+
+### Open assumptions
+
+- The deck's ribs 6" apart; the places without a string on SCA-20 (the closets' slots, good to 2"); the sill of freight elevator 50 (-1 1/2"); the two 12" sleeves by 705 and the corners' eight by the sheets' scale; the studs spread off the header ducts and cells.
+- Left out: the electric closets' conduit sleeves (no places given), the elevator lobbies' entrance sills, the header ducts themselves with their covers, 20-A-9's sloping angles.  Each floor's readings end with the full list (`f9_framing.md`, `f9_details.md`, `f9_concrete.md`).
+
+Rounds: v2.13.0 the drawings read · v2.13.1 raw steel · v2.13.2 connections · v2.13.3 deck and concrete · v2.13.4 stairs · v2.13.5 laid over the other disciplines' sheets · v2.13.6 every joint · v2.13.7 the full QA, Unreal · v2.13.7a the benchmark, the game to share.
+
+---
+
 ## v2.12 — 2026-12-22 – 12-23 (rounds v2.12.0 – v2.12.8a) — Floors 7 and 8, and the catwalk under Floor 7
 
 The thirteenth conversation, on the user's computer.  Floor 7 (El 390'-0") is the first whole floor plate above the Plaza: framing from the core to the exterior trees, slab on steel deck, the first mechanical floor.  Floor 8 (El 402'-0") is the setback floor above it.  Under Floor 7 hangs the catwalk (El 381'-6").

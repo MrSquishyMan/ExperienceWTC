@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.13.6 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only**: steel, connections, deck, concrete, stairs, cross-checked, every joint looked at; the full QA and Unreal are next: §7).
+**Last version:** v2.13.7 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only: built, not yet reviewed**: steel, connections, deck, concrete, stairs, cross-checked, every joint looked at, the full QA, Unreal: §7).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -167,7 +167,11 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | v2.13.4 | stairs (take `waits` out of `stairs.json`), the pipe shaft's ladder top, rails | **done**: the three stairs land on the slab; the ladder ends at Floor 8's beam (A-A-32), no rail or ladder on A-A-38 |
    | v2.13.5 | the cross-check on the built floor; P-A-15, P-A-16 and the unread A-AB sheets for the floors below | **done**: `f9_cross_check.md`, last section: 98 pipe sleeves found and built, the slot by 804 and the closets' curbs corrected; nothing on Floors 7 and 8 |
    | v2.13.6 | every joint, casing and curb one by one | **done**: 1,867 joints, 405 different; the core in 60 tiles from above and below; one correction |
-   | v2.13.7 / .7a | full QA, Unreal, hand-off / benchmark and zip (ask for a pause of games first) | **next** |
+   | v2.13.7 | full QA, Unreal, hand-off | **done** |
+   | v2.13.7a | benchmark and zip | **next** |
+
+   - Generators: `tools/plans/f9_framing.py` (`f9_plan.py`, `f9_walls.py`, `f9_book5.py`, `conn_f9.py`, `f9_joints.py`, `f9_core.py`, `f9_wallends.py`), `f9_concrete.py` (`f9_ducts.py`); readings `f9_*.md`.
+   - **Next, on the user's word: Floor 10 and up, the first floors on trusses.**  Titles only, not read: SA-20 rev 3 (framing, Floors 12 - 16), SCA-23 rev 3 (the floor, 10 - 40), SCA-24 rev 3 (the core, 10 - 16), A-A-38 / 39, Book 7 (the truss panels), SAB-158 (steel deck, 19 - 40).  **SA-18 and SA-19 (framing, Floors 10 and 11) are in no folder of the user's inventory:** to ask for before the round.
 
 **v2.12, Floors 7 and 8 (El 390, 402) and the catwalk under Floor 7 (El 381'-6"): done, not yet reviewed as a whole** (v2.12.0 – v2.12.8a, 2026-12-22 – 12-23; `CHANGES.md` v2.12; the user's round table and every round word for word: `docs/history/handoff_v2.12.md`).  The user checked v2.12.4 twice (v2.12.4a, .4b); the catwalk they walked in v2.12.7 ("absolutely royally stoked") and gave eleven points: done in v2.12.8.  Then: "we can hit the 9th floor".
    - Generators: `tools/plans/f7_8_framing.py 7|8` (`f7_8_common.py`, `f7_plan.py`, `f7_walls.py`, `f8_plan.py`, `conn_f7.py`, `f7_8_joints.py`, `f7_shear.py`, `f7_wallends.py`, `f8_joints.py`, `f8_louvre.py`, `f7_8_posts.py`), `f7_concrete.py`, `f8_concrete.py`, `catwalk.py` (`catwalk_plan.py`), `stairs.py`; in the model `src/building/deck.ts`, `setback_rail.ts`, `grating_cover.ts`, `catwalk.ts`, `upper_wall.ts` (the trees, Floor 9's seats).
@@ -346,6 +350,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.12.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12.0 – v2.12.6a) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.13.7 (2026-12-23): the full QA, Unreal, the hand-off.**  No change to the model.  `qa/run.py` 16 of 16.  Unreal: the site exported and built anew (8 + 12 minutes), Floor 9 looked at there in ten pictures, the body's collision on the slab at El 414.00; walk 76 of 76, menus 71 of 71, clock 32 of 32.
+  *The browser viewer's memory:* 1.8 GB of live JavaScript heap with Floor 9 (1.6 without it), but up to 3.8 GB with garbage while it loads, against Chrome's limit of 4.2: it loads, and Chrome clears it; to watch as floors are added.
 - **v2.13.6 (2026-12-23): Floor 9, every joint one by one.**  The steel's 1,867 joints (405 that differ, mirror images and quarter turns counted as one) drawn from both sides and looked at: nothing to correct.  The core's concrete in 60 tiles from above and below, the list of small steps and slots (`concrete_joints.py`): one correction, the header ducts' homeruns no longer cut an open groove into the core slab's underside (there is no deck under them there).
 - **v2.13.5 (2026-12-23): Floor 9 laid over the other disciplines' sheets.**  The wall's pipe sleeves, sized on no structural sheet, are on M-A-155 (7" and 8"), their columns on M-A-127 - 130: the same list as the beams cut for them; 98 holes built with the two by 705.  Corrected: the conduits' slot by 804 (a foot off), the electric closets' curbs (6" wide, 4" high).  Elevator, plumbing and A-AB sheets agree; Floors 7 and 8 need nothing.  `f9_cross_check.md`, last section.
 - **v2.13.4 (2026-12-23): Floor 9: the stairs.**  Stairs 1, 2 and 3 land on the slab at El 414, their heads anchored (`waits` is gone from `stairs.json`); walked up and down.  A-A-32's note by the A.C. pipe shaft is legible at six times its size: "iron ladder up to bm. above": it ends at Floor 8's beam, as built.  A-A-38 draws no ladder, grating or rail at Floor 9.
