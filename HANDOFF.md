@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.13.0 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only**: the drawings read; the raw steel is next: §7).
+**Last version:** v2.13.1 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only**: the raw steel in place; the connections are next: §7).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -161,8 +161,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | round | work | |
    |---|---|---|
    | v2.13.0 | the drawings read, the disciplines against each other | **done**: `docs/readings/f9_framing.md`, `f9_details.md`, `f9_concrete.md`, `f9_cross_check.md`; `tools/plans/f9_book5.py` |
-   | v2.13.1 | raw steel (with 20-AB-8, 20-A-9, 20-AB-10; the heads of Floor 8's hangers on their beams) | **next** |
-   | v2.13.2 | connections (the wall's brackets' bolts and slots, `f9_seats.json`; 551; the plate soffits) | |
+   | v2.13.1 | raw steel (with 20-AB-8, 20-A-9, 20-AB-10; the heads of Floor 8's hangers on their beams) | **done**: `tools/plans/f9_framing.py [noconn]` (`f9_plan.py`, `f9_walls.py`; `f7_8_common.py` and `f7_walls.py` shared) → `f9_framing.json`; `f9_framing.md`, last section |
+   | v2.13.2 | connections (the wall's brackets' bolts and slots, `f9_seats.json`; 551; the plate soffits) | **next** |
    | v2.13.3 | deck and concrete | |
    | v2.13.4 | stairs (take `waits` out of `stairs.json`), the pipe shaft's ladder top, rails | |
    | v2.13.5 | the cross-check on the built floor; P-A-15, P-A-16 and the unread A-AB sheets for the floors below | |
@@ -344,6 +344,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.12.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12.0 – v2.12.6a) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.13.1 (2026-12-23): Floor 9: the raw steel.**  1,127 members with SA-17's 143 numbers, the wall trusses (236 angles), 100 bays of bridging, the web holes, the ends cut shallow, Book 20's added beams (`f9_framing.md`, last section, with what is ASSUMED).  Laid over the scan member by member: it showed one string misread in v2.13.0 (622 is at 165'-2", not 155'-2").
+  Floor 8's hangers and louvre posts end under Floor 9's own beams now (20 hangers up to 1" shorter).  QA: overlaps 0, coplanar faces 0; "no floating steel" fails until the connections come (v2.13.2), as with Floors 7 and 8.
 - **v2.13.0 (2026-12-23): Floor 9: the drawings read.**  No change to the model.  SA-17 string by string with its 143 beam numbers in Book 5; SA-157 (the deck: the user pointed to it, `f9_sources.md` had missed it); SCA-20 / 21; Book 6's joints new to the floor; Book 7's and Book 8's sections (8-AB2-7: the header ducts); Book 20's added steel; A-A-37 / 38, M-A-26, P-A-18, E-A-16, -121, -122 laid against them.
   Settled: A-A-38's column detail is 804's; the slab's top is the finish floor (Floor 7's is 2" lower), no sill and no curb at the wall; the ducts' sizes.  Not yet: the L-A sheets (v2.13.5).  `Book8 FULL.pdf` and Book 8's volumes keep their ink as JBIG2: only a real PDF reader shows them (Windows' own, `Windows.Data.Pdf`, does, without installing anything).
 - **v2.12.8a (2026-12-23): Unreal, the benchmark, the game to share.**  No change to the model: v2.12.8 built in Unreal (about 23 minutes) and its fixes looked at there, 13 pictures.  Walk 76 of 76, menus 71 of 71, clock 32 of 32 (its first run 31: the game was not paused at one check, the window perhaps touched; three runs after it clean).

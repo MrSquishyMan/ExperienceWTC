@@ -45,7 +45,7 @@ def apex(s, a, b):
 
 def head(s, c):
     """details C and F: two slotted angles on the post's web; F: on a 15[33.9 between Floor 9's beams"""
-    o, al, out = at(c); d, bf, tf, hw = post(c); j = c in ('138', '338'); ud = V.H9 if j else V.head9(c)[1]; f = Fr(s, o, al, out, 'F' if j else 'C', '6-AB4-20' if j else '6-AB4-19', f'the louvre post {c}'); y = ud - .4 * IN if j else ud; h = 6 if j else 4
+    o, al, out = at(c); d, bf, tf, hw = post(c); j = c in ('138', '338'); ud = V.head9(c)[1]; f = Fr(s, o, al, out, 'F' if j else 'C', '6-AB4-20' if j else '6-AB4-19', f'the louvre post {c}'); y = ud - .4 * IN if j else ud; h = 6 if j else 4
     w = f'2 L 6 x {h} x 5/16 x 0\'-10", vertical slots, 3 - 3/4" A307 @ 3" in the post\'s web'
     for q in (-1, 1): f.flat(*sorted((q * hw, q * (hw + .3125))), -5, 5, y - 6 * IN, y, 'angle', w); f.flat(*sorted((q * (hw + .3125), q * (hw + h))), -5, 5, y - .3125 * IN, y, 'angle', w)
     for r in (-3, 0, 3): f.side(-(hw + .3125), r, y - 3.5 * IN, .75, .625 + 2 * hw, w, 'a', 1)

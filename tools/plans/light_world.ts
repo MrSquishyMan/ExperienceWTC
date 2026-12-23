@@ -10,13 +10,13 @@ import { buildTowerA_extWall } from '../../src/building/tower_a_ext_wall';
 import { buildPerimeterColumns, buildInteriorColumns } from '../../src/building/tower_a_columns';
 import { buildPanStairs } from '../../src/building/pan_stair';
 export function lightWorld(levels: string, concrete = false): World {
-  const w = new World('Steel'), ls = levels.split(',') as ('B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8')[];
+  const w = new World('Steel'), ls = levels.split(',') as ('B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' | 'F9')[];
   w.skip = (tag: string) => !/^(col|str|arch)/.test(tag);
   const low = /B\d|F1/.test(levels);                                   // (v2.12.6: the levels below Floor 2 stand on the lower wall too)
   if (low) { w.skip = (tag: string) => !/^(col|str|arch|brace|strut|spandrel|truss|corner)/.test(tag); buildTowerA_extWall(w); buildPerimeterColumns(w); buildInteriorColumns(w); }
   buildCoreColumns(w); buildUpperWall(w, 'A');
   for (const l of ls) buildFraming(w, l);
-  if (concrete) for (const l of ls) buildConcrete(w, l);
+  if (concrete) for (const l of ls) if (l !== 'F9') buildConcrete(w, l);
   if (ls.includes('F7')) buildCatwalk(w);                                // v2.12.5
   if (concrete && process.env.STAIRS) buildPanStairs(w);
   return w;

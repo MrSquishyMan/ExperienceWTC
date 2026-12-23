@@ -23,6 +23,7 @@ import f5 from '../../data/tower_a/f5_framing.json';
 import f6 from '../../data/tower_a/f6_framing.json';
 import f7 from '../../data/tower_a/f7_framing.json';
 import f8 from '../../data/tower_a/f8_framing.json';
+import f9 from '../../data/tower_a/f9_framing.json';
 import { buildSkew, type Skew } from './skew';
 
 const MAT = 'steel_primer';
@@ -243,13 +244,13 @@ const inSolid = (s: SolidT, p: V3) => {
   return v.every((x, j) => Math.abs(x) <= s.h[j] + 1e-5) && s.cuts.every(c => c[0] * v[0] + c[1] * v[1] + c[2] * v[2] <= c[3] + 1e-5);
 };
 
-export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' = 'B5'): { notes: string[] } {
+export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' | 'F9' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
   const wallPlates = w.solids.filter(s => /^(brace|strut|spandrel|truss|corner)/.test(s.tag));
   const nearOf = (lo: V3, hi: V3) => wallPlates.filter(s => { const b = solidAABB(s); return b.min[0] < hi[0] && b.max[0] > lo[0] && b.min[1] < hi[1] && b.max[1] > lo[1] && b.min[2] < hi[2] && b.max[2] > lo[2]; });
   let stopped = 0, stood = 0;
-  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6, F7: f7, F8: f8 }[which] as unknown as Level;
+  const L = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6, F7: f7, F8: f8, F9: f9 }[which] as unknown as Level;
   const lv = L.level.toLowerCase(), notes = [...L.notes];
   // ---------------------------------------------------------------- beams
   const pull: Record<string, V3> = {};

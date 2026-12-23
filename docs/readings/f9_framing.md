@@ -26,7 +26,7 @@ Notes: 1 core beams (-7 1/2"); 2 floor beams (-9 1/4") except as noted, the numb
 
 ## Inside the core (-7 1/2" but as noted)
 - **16B31** N "141'-8 1/4"": 84, 85, 543, 544, 88, 89; S "65'-5 3/4"": 102, 103, 948, **33x5 1/2 I 1892**, 6954, 107; the joint at "103'-7"".
-- **Between the edge and the 16B31s, 8B13 (-10 1/2"):** N 622 "155'-2"", 624 (-17 1/2") "138'-9"" (over 91), 622 "118'-3"", "112'-4"", "50'-3"", "42'-0""; S 113 "165'-2"", 112 "156'-11"", 113 "82'-1"", 112 "68'-5"", 113 "42'-0"".
+- **Between the edge and the 16B31s, 8B13 (-10 1/2"):** N 622 "165'-2"" (v2.13.0 read 155: a 6 with a stray stroke; SCA-20 and the south's 113 say 165), 624 (-17 1/2") "138'-9"" (over 91), 622 "118'-3"", "112'-4"", "50'-3"", "42'-0""; S 113 "165'-2"", 112 "156'-11"", 113 "82'-1"", 112 "68'-5"", 113 "42'-0"".
 - **600 line "127'-2"":** 16WF40 551 - 556 (602 + 3'-0", 603 - 3'-0", 103'-7", 606 + 3'-0", 607 - 3'-0").  **900 line "80'-0"":** 545 - 547, **24I90 548**, 549, 550 (902 + 3'-0", 903 - 3'-0", 103'-7", 906 + 3'-0", 907 - 3'-0").
 - 500 - 600: 90 "149'-3"", "128'-3"", "78'-11"", "57'-11""; 91 "159'-9"", "138'-9"", "117'-9"", "89'-5"", "68'-5"", "47'-5""; 12B19 522 "106'-10"", "100'-4"".
 - 900 - 1000: 93 "159'-9"", "138'-9"", "117'-9"", "68'-5"", "47'-5""; 92 "149'-3"", "57'-11""; 277 "128'-4""; 539 "106'-10""; **18I54.7 540 "100'-5""**; **18x5 box 6951 "89'-6""**; **6953 "78'-11""** (the sheet's "6753"); **18[58 6952 "71'-1 1/2""**, 540 - 6951.
@@ -47,3 +47,11 @@ Notes: 1 core beams (-7 1/2"); 2 floor beams (-9 1/4") except as noted, the numb
 
 ## Book 5
 `tools/plans/f9_book5.py`: a row for each of the 143 numbers read on SA-17 (the script lists any that has none).  Remark 3 (5-AB1-155): the cover plates of 5139, 5140, 5143, 5145 - 5148 are **"for 9th fl., Tower B only"**: Tower A's are plain (SA-17 says 24x14WF, not 24x20).  5536's plate is 1 1/2", its mates' 1/2", as printed.
+
+## As built in v2.13.1 (`tools/plans/f9_plan.py`, `f9_walls.py`, `f9_framing.py`)
+1,127 members with all 143 numbers, 236 wall-truss angles, 100 bays of bridging; the web holes and the two slots of type 413, the ends cut shallow with their plates (153 / 152, 202D, 420, 421, 451, 307J, 335M, 254D, 20-AB-8.1 D), the cover plates.  Laid over SA-17's scan (four columns' lines fitted to 2"): every line of the sheet has its member.
+- **The strings where the drawn line is off:** 622 "112'-4"" is drawn 1' further west (SCA-20 writes 112'-4" too); 20-AB-8's, 20-A-9's and 20-AB-10's members stand on Book 20's strings, not where SA-17 sketches them (up to 1'-6" off).
+- **No string on the sheet:** the lines between the 14WF34s' (at the thirds of 13'-4"), the one between 446 and 443 (half way; measured .47 - .53), the west and east floors' six 4[ (even spaces of 4'-4 3/8").  They stand on the pattern, checked against the scan.
+- **Floor 8's hangers and louvre posts** now end under Floor 9's own beams: v2.12 had taken one underside for all the 24 x 12WFs (no cover plate, or 3/8"): 20 hangers up to 1" shorter, the posts at 107 .., 131, 138, 338 by the same rule (`under9` in `f7_8_posts.py`).
+- **ASSUMED:** 8 Jr 6.5's end at the 12B16.5 std. 17.4 K (SA-17 names none); detail C's cross channel 1'-10" long and the chamfer column's channel 3'-11 1/2" from the reference line (both scaled off 6-AB3); 163A's cut 4 5/8", not 4", to clear Book 2's plate; 421's web plate on one side only; the webs of 540 and 525 cut 1/2" clear of the shallow beams they run into (no detail).
+- Not yet: 20-A-9's sloping angles, W's L 4 x 3, TT's channels, the deck shelves: with the joints (v2.13.2).

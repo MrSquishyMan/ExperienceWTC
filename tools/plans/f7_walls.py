@@ -27,8 +27,9 @@ unit = lambda a, b: ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(
 def pt(w, along, d):
     """a point `d` ft in from a wall's reference line, `along` its world coordinate"""
     return {1: (along, -W + d), 3: (along, W - d), 2: (W - d, along), 4: (-W + d, along)}[w]
-def add(J, BR, mem):
-    fl, pls = J['skew']['flats'], J['skew']['plates']; n = [0, 0]; GUS.clear(); NNB.clear(); hang = []
+def tools(J):
+    """the truss angles' and gussets' makers, shared with Floor 9 (f9_walls.py, v2.13.1): angle, fits, G6, onweb and the counts n; hang: the hanging legs, cut by legs() once every plate is known"""
+    fl = J['skew']['flats']; n = [0, 0]; GUS.clear(); NNB.clear(); hang = []
     def angle(a, b, heel, s0, s1, src, mark, cuts=()):
         """a wall-truss angle from s0 to s1 along the line a - b, its heel on the side of the world point `heel`; cuts: stretches left out (a beam's web, detail K)"""
         u = unit(a, b); nn = (-u[1], u[0]); at = lambda s, y: (a[0] + u[0] * s + nn[0] * y, a[1] + u[1] * s + nn[1] * y); k = 1 if (heel[0] - a[0]) * nn[0] + (heel[1] - a[1]) * nn[1] > 0 else -1; run = [(s0, s1)]
@@ -47,7 +48,10 @@ def add(J, BR, mem):
     def onweb(web, corners, t, d, why):
         """a gusset welded to a web: web(point) is the point moved square onto the web's face; its outline round the laps and their feet on the web"""
         GUS.append((hull(corners + [web(p) for p in corners]), t, d, G6(d) + why))
-    S6 = f'{SHEET}, L 4 x 4 x 5/16 "(-1\'-1 1/4")", '
+    return angle, fits, G6, onweb, hang, n
+S6 = f'{SHEET}, L 4 x 4 x 5/16 "(-1\'-1 1/4")", '
+def add(J, BR, mem):
+    angle, fits, G6, onweb, hang, n = tools(J)
     # ---- the plain ones: an apex column, its two neighbours' beams
     def wall(c): return c // 100
     def co(c): return wcol(c)
@@ -101,9 +105,15 @@ def add(J, BR, mem):
         GUS.append((hull([c_(dg + s, y) for s in (0, 5 * IN) for y in ((-3 * IN, 3 * IN) if d_ == 'RR' else (-5 * IN, 5 * IN))]), .375 if d_ == 'RR' else .5, d_, G6(d_) + ('PL 5 x 3/8 x 6" on column 2\'s inner face, its seat 99 (6-AB3-23, 2-AB2-22, 2-AB2-36; v2.12.4a)' if d_ == 'RR' else 'PL 5 x 1/2 x 10" on the chamfer\'s spandrel (6-AB3-23; its size as the seats 76: ASSUMED)')))
         chx = MM[0]; tz = abs(MM[1]) + t16; C_ = [(chx + q * 1.75 * IN, sz * z) for q in (-1, 1) for z in (tz, tz + 6.5 * IN)]
         onweb(lambda p: (p[0], sz * (abs(MM[1]) + t16)), [q for l, e in fan for q in l(e - .5 * IN) + l(e - 4.5 * IN)] + C_, .5, 'MM', 'PL 1/2 on the 16WF36\'s web, the fan of three angles and x02\'s channel on it (6-AB3-10)')
+    legs(J, hang, [hull([pt(wall(c), co(c) + q * 10.5 * IN, d * IN) for q in (-1, 1) for d in (13.5, 18.5)]) for c in [*ap, *(w * 100 + k for w in (1, 2, 3, 4) for k in (1, 2, 4, 56, 58, 59))]])
+    bridging(J, BR, mem, n)
+    J['_wall'] = (BR, {k: dict(a=v['a'], b=v['b'], top=v['top'], shape=v['shape']) for k, v in mem.items()}, NNB)
+    J['notes'].append(f'{n[0]} angles of the wall trusses (H23 - H28, H51 - H53), {n[1]} bays of bridging')
+def legs(J, hang, SEATS):
+    """the gussets, and the angles' hanging legs, 1/2" clear of every plate an angle lies on (SEATS: those of the wall)"""
+    fl = J['skew']['flats']
     for P_, t, d, why in GUS:
         fl.append(dict(o=[0., 0.], u=[1., 0.], pts=[[round(x, 5), round(z, 5)] for x, z in P_], e0=round(T4 - TK - t * IN, 5), e1=round(T4 - TK, 5), g='', src=why, tag=f'conn:{d}:gusset'))
-    SEATS = [hull([pt(wall(c), co(c) + q * 10.5 * IN, d * IN) for q in (-1, 1) for d in (13.5, 18.5)]) for c in [*ap, *(w * 100 + k for w in (1, 2, 3, 4) for k in (1, 2, 4, 56, 58, 59))]]
     for q, p, r, v0, v1, at in hang:
         near = [P_ for P_ in [g[0] for g in GUS] + SEATS if any(inside(P_, at(p + (r - p) * i / 24, 0), .4) for i in range(25))]; st = .05 * IN; free = [not any(inside(P_, at(p + st * i, y), .5 * IN) for P_ in near for y in (v0, v1)) for i in range(int((r - p) / st) + 1)]
         i0 = i1 = b0 = 0; runs = []
@@ -111,8 +121,8 @@ def add(J, BR, mem):
             if f_ and (i == 0 or not free[i - 1]): b0 = i
             if not f_ and i and free[i - 1]: runs.append((b0, i - 1))
         i0, i1 = max(runs, key=lambda x: x[1] - x[0]); p, r = p + i0 * st, min(r, p + i1 * st); fl.append(dict(q, pts=[[round(x, 5), round(y, 5)] for x, y in ((p, v0), (r, v0), (r, v1), (p, v1))]))
-    # ---- the bridging
-    A2, t2, g38 = 2 * IN, .25 * IN, 3 / 16 * IN
+def bridging(J, BR, mem, n):
+    pls = J['skew']['plates']; A2, t2, g38 = 2 * IN, .25 * IN, 3 / 16 * IN
     for ax, i, j, at, mark, txt in BR:
         A, B_ = mem[f'f{i}'], mem[f'f{j}']; ends = sorted((A, B_), key=lambda o: o['a'][0]); x0, x1 = ends[0]['a'][0], ends[1]['a'][0]; top = A['top']; bots = [o['top'] - SH[o['shape']][0] * IN for o in ends]
         src = lambda t: f'{SHEET}, bridging {mark} {txt} between {i}\'s and {j}\'s beams (6-AB3-30 - 33): L 2 x 2 x 1/4, {t}'; o = [0., 0.]
@@ -124,11 +134,9 @@ def add(J, BR, mem):
         L0, L1 = x0 + hw[0] + e, x1 - hw[1] - e; z = lambda a: at + s_ * a
         band((L0, tc), (L1, tc), (-A2, 0), z(g38), z(g38 + t2), 'the upper chord'); band((L0, tc), (L1, tc), (-t2, 0), z(g38 + t2), z(g38 + A2), 'the upper chord')
         lo = [b + 3.5 * IN - .625 * IN for b in bots]; p, q = (x0 + hw[0] + 5.5 * IN, 0), (x1 - hw[1] - 5.5 * IN, 0); sl = (lo[1] - lo[0]) / (x1 - x0); p = (p[0], lo[0] + sl * (p[0] - x0)); q = (q[0], lo[1] - sl * (x1 - q[0]))
-        band(p, q, (0, A2), z(g38), z(g38 + t2), 'the lower chord'); band(p, q, (0, t2), z(g38 + t2), z(g38 + A2), 'the lower chord')
+        if mark != 'B12': band(p, q, (0, A2), z(g38), z(g38 + t2), 'the lower chord'); band(p, q, (0, t2), z(g38 + t2), z(g38 + A2), 'the lower chord')      # (B12, Floor 9: none, 6-AB3-31)
         wp = ((x0 + x1) / 2, tc - .625 * IN)
         for x, h_, b_, sd in ((x0, hw[0], bots[0], 1), (x1, hw[1], bots[1], -1)):
             w0 = (x + sd * 2.5 * IN, b_ + 3.5 * IN); u = unit(w0, wp); L = math.dist(w0, wp); a = (w0[0] + u[0] * 4.5 * IN, w0[1] + u[1] * 4.5 * IN); c = (w0[0] + u[0] * (L - 4.5 * IN), w0[1] + u[1] * (L - 4.5 * IN))
             band(a, c, (.625 * IN - A2, .625 * IN), z(-g38 - t2), z(-g38), 'a diagonal'); band(a, c, (.625 * IN - t2, .625 * IN), z(-g38 - A2), z(-g38 - t2), 'a diagonal')
         n[1] += 1
-    J['_wall'] = (BR, {k: dict(a=v['a'], b=v['b'], top=v['top'], shape=v['shape']) for k, v in mem.items()}, NNB)
-    J['notes'].append(f'{n[0]} angles of the wall trusses (H23 - H28, H51 - H53), {n[1]} bays of bridging')

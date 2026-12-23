@@ -1,31 +1,34 @@
-"""What Floors 7 and 8 share (v2.12.1): the shapes, the columns above El 393, and what Book 5's beam types ask of a beam once it is placed: cover plates, web holes, the cut ends and their plates
+"""What Floors 7, 8 and 9 (v2.13.1) share (v2.12.1): the shapes, the columns above El 393, and what Book 5's beam types ask of a beam once it is placed: cover plates, web holes, the cut ends and their plates
 (5-AB2-28 - -36), the plan's own sections D-D ... H-H, 20-AB-7's cut.  Read: docs/readings/f7_8_framing.md, f7_8_details.md."""
 import sys, os, json
-import f1_book5, f2_book5, f7_8_book5
+import f1_book5, f2_book5, f7_8_book5, f9_book5
 f1_book5.R.clear(); f1_book5.R.update(f2_book5.R)
 import place as P, f1_common, f2_outer as O                          # (f2_outer lays Floor 2's own beams when it is read: they are taken out again)
 from f1_common import *
-FL = next((int(a) for a in sys.argv[1:] if a in ('7', '8')), 7)
-R_ = f1_book5.R; R_.clear(); R_.update(f7_8_book5.R)
+FL = next((int(a) for a in sys.argv[1:] if a in ('7', '8', '9')), 7)
+R_ = f1_book5.R; R_.clear(); R_.update(f9_book5.R if FL == 9 else f7_8_book5.R)
 for q in R_.values():
     if q['shape'] == '6BX15.4': q.update(shape=None, size='6BX15.4', pl1=(3.5, .25), pl2=(6, .25))
-F7 = 390.0; REF = f1_common.REF = {7: 390.0, 8: 402.0}[FL]            # Floor 8's strings are given over Floor 7's line: the core's (+12'-0"), the arms' (+13'-8")
+F7 = 390.0; REF = f1_common.REF = {7: 390.0, 8: 402.0, 9: 414.0}[FL]            # Floor 8's strings are given over Floor 7's line: the core's (+12'-0"), the arms' (+13'-8")
 U = json.load(open(os.path.join(ROOT, 'data', 'upper.json')))['core']['A']
 for cid, c in CORE_P.items(): c['pieces'] = c['pieces'] + U[cid]
 P.WF.update({'14WF730': dict(d=22.375, bf=17.875, tf=4.9375, tw=3.0625, k=5.5625), '14WF287': dict(d=16.8125, bf=16.125, tf=2.25, tw=1.3125, k=2.9375), '14WF426': dict(d=18.6875, bf=16.6875, tf=3.0625, tw=1.875, k=3.75)})
-if FL == 8:                                                          # above the splice at El 393 (3-AB2-13) the rolled columns' own outline, their web along the box's long side; 704's depth along x
+if FL >= 8:                                                          # above the splice at El 393 (3-AB2-13) the rolled columns' own outline, their web along the box's long side; 704's depth along x
     for cid, c in CORE_P.items():
         r = P.rolled(cid, REF - 1)
         if r: w, ax = r; o = [w['bf'], w['bf']]; o[ax] = w['d'] + 2 * w['cov']; CB[cid].update(sx=o[0] * IN, sz=o[1] * IN)
-O.M.clear(); O.cols.clear(); O.COLEL[:] = {7: [370., 393.], 8: [393., 416.]}[FL]; SHEET = {7: 'SA-15 rev 6', 8: 'SA-16 rev 5'}[FL]; O.SHEET = SHEET
+O.M.clear(); O.cols.clear(); O.COLEL[:] = {7: [370., 393.], 8: [393., 416.], 9: [405., 417.]}[FL]; SHEET = {7: 'SA-15 rev 6', 8: 'SA-16 rev 5', 9: 'SA-17 rev 4'}[FL]; O.SHEET = SHEET
 SH.update({'4CH5.4': (4.0, 1.58, .296, .18), '4CH7.25': (4.0, 1.72, .296, .32), '6B12': (6.0, 4.0, .279, .23), '8WF24': (7.93, 6.5, .398, .245), '10WF25': (10.08, 5.76, .43, .252), '12B22': (12.31, 4.03, .425, .26),
            '12WF27': (11.96, 6.5, .4, .24), '14WF30': (13.84, 6.73, .385, .27), '16WF58': (15.86, 8.464, .645, .407), '18WF60': (18.25, 7.558, .695, .416), '18WF77': (18.16, 8.787, .831, .475), '24WF94': (24.29, 9.061, .872, .516),
            '27WF94': (26.91, 9.99, .747, .49), '30WF99': (29.64, 10.458, .67, .522), '30WF108': (29.82, 10.484, .76, .548), '30WF172': (29.88, 14.985, 1.065, .655), '33WF200': (33.0, 15.75, 1.15, .715),
            'BX16x4t': (16.0, 4.0, .375, .75), 'BX16x8': (16.0, 8.0, 1.25, .375)})
+if FL == 9:                                                          # Floor 9's own (the 1966 Manual); 1892 is built of plates (type 321)
+    SH.update({'14WF34': (14.0, 6.75, .453, .287), '24WF100': (24.0, 12.0, .775, .468), '24WF130': (24.25, 14.0, .9, .565), '8JR6.5': (8.0, 2.281, .189, .135), '6CH8.2': (6.0, 1.92, .343, .2), '8CH8.5': (8.0, 1.875, .311, .18),
+               '18CH45.8': (18.0, 4.0, .625, .5), '18CH58': (18.0, 4.2, .625, .7), '18I54.7': (18.0, 6.0, .691, .46), '24I90': SH['24I90.0'], 'BU33x5.5': (33.0, 5.5, 1.0, .5), 'BX18x5': (18.0, 5.0, .5, .5)}); R_[1892]['shape'] = 'BU33x5.5'
 _box = f1_common.box_shape
-f1_common.box_shape = lambda no: 'BX16x8' if B5[no]['type'] == 220 else 'BX16x4t' if tuple(B5[no]['pl1']) == (2.5, .375) else _box(no)
+f1_common.box_shape = lambda no: 'BX16x8' if B5[no]['type'] == 220 else 'BX18x5' if B5[no]['type'] == 252 else 'BX16x4t' if tuple(B5[no]['pl1']) == (2.5, .375) else _box(no)
 W = 103.583                                                          # the wall columns' reference lines
-WALLD = ('159', '160', '161', '161A', '163')
+WALLD = ('159', '160', '161', '161A', '163', '152', '153', '155', '157')
 q = lambda f, i=0: f'"{f}\'-{i:g}""'.replace('.5"', ' 1/2"')
 back = lambda shape, at, bk: round(at - bk * SH[shape][1] / 2 * IN, 4)
 cz = lambda c: CB[c]['z']; cx = lambda c: CB[c]['x']; q8 = .125 * IN; cut = lambda v, w: X(round(v, 4), w)

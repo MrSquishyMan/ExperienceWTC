@@ -99,7 +99,7 @@ for no, x, s, n in ((4705, SW_, 32, 45), (1167, SW_, 19, 32), (1167, SW_, 1173, 
 a_(4476, G('A45'), C('1003'), SW_, t_(129), axis=1); a_(4476, G('A45'), C('1004'), SE, t_(107, 6), axis=1)
 
 # --- the posts, the hangers, the louvre posts the arms end on --------------------------------------------------------------------------------------------------------------------------------------------------
-from f7_8_posts import POSTS, D, PIPES, F78, F71, F6, F9, H9, H8          # (the posts and the hangers)
+from f7_8_posts import POSTS, D, PIPES, F78, F71, F6, F9, under9          # (the posts and the hangers)
 S18 = {'18WF64': (17.87, 8.715, .686, .403), '18WF45': (17.86, 7.477, .499, .335)}
 # --- the louvre frame, all four walls (v2.12.1a) -----------------------------------------------------------------------------------------------------------------------------------------------------
 ELEV = {'1': 2, '2': 3, '3': 4, '4': 5}
@@ -107,12 +107,7 @@ u_, n_ = (lambda f, i: (f + i / 12, 1)), (lambda f, i: (f + i / 12, -1))      # 
 GIRTS = {'1': [u_(10, 0), u_(13, 0), u_(10, 0), u_(7, 0), None, u_(11, 6), u_(10, 0), u_(10, 0)], '2': [n_(12, 7), n_(11, 7), n_(13, 1), n_(13, 1), n_(12, 7), n_(12, 7), n_(12, 7), n_(12, 7)],
          '3': [u_(13, 0), u_(13, 0), u_(10, 0), u_(10, 0), None, u_(13, 0), u_(10, 0), u_(13, 0)], '4': [n_(12, 7), n_(12, 7), n_(12, 7), n_(12, 7), n_(13, 1), n_(13, 1), n_(13, 7), n_(12, 7)]}
 C18, B19 = (18., 3.95, .625, .45), (12.16, 4.005, .349, .237)      # d, b, mean flange, web
-def head9(c):
-    """Floor 9's beam over a post (SA-17; Book 5): its name and its underside, the cover plate's"""
-    n = int(c[1:])
-    if c[0] in '13': nm, top, d, pl_ = ('12WF27', 9.25, 11.96, 0) if n in (3, 57) else ('24x12WF 5134', 7.75, 24.31, .75) if c == '131' else ('24x12WF', 7.75, 24., .375)
-    else: nm, top, d, pl_ = ('27x14WF 5536', 7.75, 26.88, 1.5) if c in ('417', '443') else ('27x14WF', 7.75, 26.88, .5) if n in (17, 43) else ('14WF34', 9.25, 14., 0) if n in (2, 10, 50, 58) else ('18x7 1/2WF', 7.75, 17.86, .375)
-    return nm, F7 + 24 - (top + d + pl_) * IN
+def head9(c): return under9({'138': 137, '338': 337}.get(c, c))      # Floor 9's beam over a post: its name and its underside (138, 338: between two beams)
 def lbox(parts, k, a0, a1, r0, r1, y0, y1, g, src, tag):
     """a box of the frame on wall k: a along the wall, r outward from the frame's line"""
     o = S(200, 7) if k in '14' else S(6, 7); s = -1 if k in '14' else 1; a0, a1 = sorted((a0, a1)); r0, r1 = sorted((o + s * r0, o + s * r1)); lo, hi = ([a0, y0, r0], [a1, y1, r1]) if k in '13' else ([r0, y0, a0], [r1, y1, a1])
@@ -139,7 +134,7 @@ def louvre(parts, skp):
     for c in POSTS:
         s = LP.get(c, '18WF45'); d, bf, tf, tw = (v * IN for v in S18[s]); k = c[0]; j_ = c in ('138', '338'); end_ = c[1:] in ('03', '57') and k in '13'
         foot, fd = (F9 + .75 * IN, 'J, on the 12WF27') if j_ else (F9 + .5 * IN, 'G, on the 12WF27') if end_ else (F78 + (1.5625 if c in ('217', '243', '417', '443') else 0) * IN + .5 * IN, 'K' if c in LP else 'G')
-        nm, ud = head9(c); y1 = H9 - 1.5 * IN if j_ else ud - 1 * IN
+        nm, ud = head9(c); y1 = ud - 1.5 * IN if j_ else ud - 1 * IN
         src = f'6-AB4-{ELEV[k]}: the {s} louvre post at {c}, 6\'-7" in from the wall\'s line; its foot detail {fd}, its head detail {"F" if j_ else "C"} under Floor 9\'s {nm} (SA-17)'
         for r0, r1, w, t in ((-d / 2, -d / 2 + tf, bf, 'flange'), (d / 2 - tf, d / 2, bf, 'flange'), (-d / 2 + tf, d / 2 - tf, tw, 'web')): lbox(parts, k, wcol(int(c)) - w / 2, wcol(int(c)) + w / 2, r0, r1, foot, y1, f'louvre:{c}', src, f'louvre:{c}:{t}')
     for k, rows in GIRTS.items():
