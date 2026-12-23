@@ -13,7 +13,7 @@ import { clip2, type P2 } from '../gen/plate';
 export interface DeckStrip { ax: 0 | 1; c0: number; c1: number; a0: number; a1: number; v0?: boolean; v1?: boolean; src: string; cuts: [number, number, number, number][]; cham?: [number, number, number]; low0?: boolean; low1?: boolean }
 /** v2.13.3, Floor 9 (7-AB5-4): a power / telephone cell between two sheets, along ax: its barrier at c, 3 5/8" for power on one side, 5 5/8" for telephone on the side `dir` */
 export interface DeckCell { ax: 0 | 1; c: number; dir: number; a0: number; a1: number; src: string; cham?: [number, number, number] }
-export interface DeckPlate { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; src: string }
+export interface DeckPlate { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number; src: string; cham?: [number, number, number] }
 export interface Deck { flat: number; valley: number; sheet: number; strips: DeckStrip[]; angles: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number; src: string }[]; cells?: DeckCell[]; plates?: DeckPlate[] }
 const IN = 1 / 12, PITCH = 6 * IN, BOT = 0.875 * IN, TOPW = 1.25 * IN;      // half widths
 const LIP = 1.25 * IN, RISE = TOPW - BOT;                      // a sheet's edge beside a cell: down to the valley's level, 1 1/4" of it flat (low0, low1)
@@ -98,7 +98,7 @@ export function buildDeck(w: World, D: Deck, lv: string): { ribs: number; pieces
     for (const c of [k.c - l + t18 / 2, k.c, k.c + r - t18 / 2]) slab_(k.ax, c - t18 / 2, c + t18 / 2, k.a0, k.a1, yV + t16, top - t18, k.src, tag, false, k.cham);
     slab_(k.ax, k.c - l, k.c + r, k.a0, k.a1, top - t18, top, k.src, tag, true, k.cham);
   }
-  for (const p of D.plates ?? []) slab_(0, p.z0, p.z1, p.x0, p.x1, yOf(p.y0), yOf(p.y1), p.src, `str:${lv}:deck:plate`, true);
+  for (const p of D.plates ?? []) slab_(0, p.z0, p.z1, p.x0, p.x1, yOf(p.y0), yOf(p.y1), p.src, `str:${lv}:deck:plate`, true, p.cham);
   for (const a of D.angles) w.solid({ c: [(a.x0 + a.x1) / 2, (yOf(a.y0) + yOf(a.y1)) / 2, (a.z0 + a.z1) / 2], h: [(a.x1 - a.x0) / 2, (a.y1 - a.y0) / 2, (a.z1 - a.z0) / 2], mat: 'steel_primer', src: a.src, tag: `str:${lv}:deck:angle` });
   return { ribs, pieces };
 }

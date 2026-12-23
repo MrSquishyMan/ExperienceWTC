@@ -45,5 +45,5 @@ Method for the curbs: the built curbs, openings, raised floors and rails drawn o
 - **The A.C. pipe shaft by 1005** (A-A-32): "cover over shaft with 70% free area subway type grating", "iron ladder up to bm. above" (read at six times the size in v2.13.4: Floor 8's beam 4440, as built; A-A-34 and A-A-38 draw no ladder further up).  ASSUMED: the grating's level (the finished floor's, El 390'-0"), B3's bars, its ledgers on the slab's edge and bars on edge on beams 4340 and 4933.  A door from the south stands in the partition (comes with the walls).
 - **The railing** (the user: "it def did not hang off the last column like that ... there also weren't those extra brackets.  it just mounted to the steel"): the bracket plates on the columns' inner faces, the arm that much longer; the end post 6 1/4" in from the end column's middle at all eight ends.  A-AB-317 A does draw a 1/4" x 6" bent plate behind the column's cover: left out on the user's word.
 
-## Not yet read for these floors
-Most plumbing plans (P-A-15 read), L-A, A-AB-201, 209, 210, 212, 258, 259; A-A-33 beside SA-16.
+## Read since (v2.13.5; `f9_cross_check.md`, last section): nothing to correct
+P-A-15, P-A-16, L-A-2, 14, 15, 19, A-AB-201, 209, 210, 212, 258, 259, A-A-33.

@@ -143,7 +143,9 @@ export function buildDevMeshes(world: World): Built {
   const solid = devMaterial(false), glass = devMaterial(true), by = new Map<string, Grow>(), dynamic = new Map<number, THREE.Mesh>();
   let tris = 0;
   const boxes = new Map<number, Box>(); for (const s of world.solids) { const b = plainBox(s); if (b) boxes.set(s.id, b); }
-  const grid = boxGrid([...boxes.values()]), edges = new Map<string, number[]>();
+  // (v2.13.5: a slab's cut pieces, seams on all four sides, count as neighbours: no line where a box meets one)
+  const joined = world.solids.filter(s => s.seams === 15 && s.tag.startsWith('arch:') && !boxes.has(s.id)).map(s => solidAABB(s) as Box);
+  const grid = boxGrid([...boxes.values(), ...joined]), edges = new Map<string, number[]>();
   for (const s of world.solids) {
     if (s.dynamic) {
       const B = new Grow(); addSolid(B, s, false); const m = new THREE.Mesh(B.geo(), s.glass ? glass : solid); placeMesh(m, s); m.name = 'dyn' + s.id; m.userData.layer = layerOf(s.tag);

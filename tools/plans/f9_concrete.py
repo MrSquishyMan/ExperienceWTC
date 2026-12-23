@@ -74,10 +74,20 @@ LN, LS = (126, 8.5), (96, 7.5)
 for w, e in (((170, 3), (162, 8)), ((151, 5), (144, 3)), ((143, 7), (136, 5)), ((124, 7), (117, 5)), ((89, 2), (82, 0)), ((70, 9), (63, 7)), ((62, 11), (55, 9)), ((44, 6), (36, 11))): O(w, e, LN, LS, 'the local elevators\' hoistway')
 O((116, 8), (107, 3), (116, 2), (107, 3), 'FE 50\'s hoistway, its north part'); O((116, 9), (107, 3), (107, 3), (97, 1), 'FE 50\'s hoistway'); O((99, 11), (90, 0), (119, 7.5), (108, 4), 'Stair 3\'s well')
 O((161, 11), (159, 11), (113, 9.5), (107, 2), 'the risers\' shaft by 502\'s beam'); O((81, 3), (79, 3), (113, 3.5), (107, 2), 'the risers\' shaft by 503\'s beam'); O((54, 6), (45, 3), LN, (125, 4.5), 'the opening along the 600 line (8-AB3-3 A)')
-O((101, 7), (100, 7), (102, 11), (100, 3), 'the slot for double conduits by 804 (8-AB3-54; measured)'); O((92, 2), (90, 0), (101, 3.5), (96, 11.5), 'the shaft by 805 (8-AB3-53)')
+O((100, 5), (99, 9), (101, 5), (99, 6), 'the slot for double conduits by 804, 8" wide: A-A-38\'s detail "Col. #804 at 9th Fl." by its scale, the strings those of 8-AB3-54 on the floors below (SCA-20 only sends there)'); O((92, 2), (90, 0), (101, 3.5), (96, 11.5), 'the shaft by 805 (8-AB3-53)')
 for w, e, t in (((163, 4.5), (153, 1), 'Stair 2\'s well'), ((152, 5), (149, 5), 'the shaft by Stair 2'), ((78, 7), (75, 7), 'the shaft by 906'), ((54, 1), (43, 9.5), 'Stair 1\'s well')): O(w, e, (88, 4.5), (80, 5.5), t)
 O((109, 4), (107, 3), (88, 4.5), (82, 9.5), 'the shaft by 904, its north part, a 6" rib south of it')
 # the slabs cast over the pipes' shafts once the pipes stood (8-AB1-9): in the slab's own thickness on a ledge (detail A); beside the 8B13s at (-10 1/2") on their flange, 4" over it (detail C)
+# the pipes' sleeves at the wall: M-A-155 (1 1/2" to the foot): two of 7" O.D. at a column with secondary water risers, 1'-1 1/2" and 1'-9" from the reference line, one of 8" at a primary air branch, 1'-5 1/4" (both by its scale: columns 3'-4" apart);
+# which columns: M-A-127 - 130 (the risers' diagrams), M-A-26, SCA-21's circles, and the floor beams cut for them (C: 6-AB3-8): all four agree.  The corners' risers, one of 7" each: 4" past column 1 / 59's line (SCA-21 has them on it, M-A-26 8" past it: with 4" they clear the deck's shelf), 1'-9" in, in 7-AB5-14 R's plates
+SLV = []; RISER = {1: (10, 20, 30, 40, 50), 2: (11, 20, 30, 40, 49), 3: (10, 20, 30, 40, 50), 4: (11, 20, 30, 40, 49)}; AIR = {1: (4, 8, 12, 18, 22, 28, 32, 38, 42, 48, 52, 56), 2: (3, 9, 13, 18, 22, 28, 32, 38, 42, 47, 51, 57), 3: (4, 8, 12, 18, 22, 28, 32, 38, 42, 48, 52, 56), 4: (3, 9, 13, 18, 22, 28, 32, 38, 42, 47, 51, 57)}
+def colv(w, k): return (k - 30) * 10 / 3 * (1 if w in (1, 2) else -1)
+def wallpt(w, v, u): return {1: (v, -(REF - u)), 3: (v, REF - u), 2: (REF - u, v), 4: (-(REF - u), v)}[w]
+for w in (1, 2, 3, 4):
+    for k in RISER[w]: SLV += [(*wallpt(w, colv(w, k), u * IN), 7, 'secondary water') for u in (13.5, 21)]
+    for k in AIR[w]: SLV.append((*wallpt(w, colv(w, k), 17.25 * IN), 8, 'primary air'))
+    for k in (1, 59): v = colv(w, k); SLV.append((*wallpt(w, v + math.copysign(4 * IN, v), 21 * IN), 7, 'secondary water, the corner\'s'))
+SLV += [(s_(94, 3), s_(107, .5), 12, 'by 705'), (s_(92, 9), s_(107, .5), 12, 'by 705')]      # A-A-38 rev 15 (A-A-34 has them too), measured
 OVER = []; ov = '8-AB1-9.1 A, SCA-20 "slab over": the slab cast over the pipes\' shaft once the pipes stood (no pipes yet), in the slab\'s thickness'; oc = '8-AB1-9.2 C, SCA-20 "slab over": the slab over the pipes\' shaft on the 8B13\'s flange at (-10 1/2"), 4" over it (its top at (-6 1/2"): ASSUMED from the detail)'
 for no, x_, a in ((622, (165, 2), '501'), (622, (112, 4), '504'), (622, (42, 0), '508'), (113, (165, 2), '1001'), (113, (82, 9), '1006'), (113, (42, 0), '1008')):
     x = s_(*x_); c = COL[a]; w = a in ('501', '1001'); no_ = int(a) < 600; lo, hi = (c[1], x) if w else (x, c[0]); z0, z1 = (s_(*N0), s_(*NS)) if no_ else (s_(*SN), s_(*S0)); zc = s_(*(NC if no_ else SC))
@@ -103,9 +113,9 @@ V((117, 5), (116, 9), (107, 3), LS, -2, '8-AB3-2.1 D-D: the casing of the box 23
 CURB = []
 def K(w, e, n, s, src, top): CURB.append((fz(w), fz(e), fz(n), fz(s), el(top), src))
 c4 = '8-AB3-53: the curb round the shaft by 805, 4" wide, its top "(+4)", on its west, north and south'; K((92, 6), (92, 2), (101, 7.5), (96, 7.5), c4, 4.); K((92, 2), (90, 0), (101, 7.5), (101, 3.5), c4, 4.); K((92, 2), (90, 0), (96, 11.5), (96, 7.5), c4, 4.)
-ce = 'A-A-38: "4" x 6" conc. curb" round the electric closet\'s slot (not on SCA-20)'
+W6 = 6 * IN; ce = 'E-A-83 item 28: "4" high concrete curb around bus duct slot"; A-A-38: "4" x 6" conc. curb" (not on SCA-20)'
 for w, e, n, s, out in (((94, 4), (90, 4), (142, 10), NS, -1), ((116, 10), (112, 10), SN, (64, 4), 1)):
-    w_, e_, n_, s0 = fz(w), fz(e), fz(n), fz(s); K(w_ - W4, w_, n_ - (W4 if out < 0 else 0), s0 + (W4 if out > 0 else 0), ce, 6.); K(e_, e_ + W4, n_ - (W4 if out < 0 else 0), s0 + (W4 if out > 0 else 0), ce, 6.); K(w_, e_, *((n_ - W4, n_) if out < 0 else (s0, s0 + W4)), ce, 6.)
+    w_, e_, n_, s0 = fz(w), fz(e), fz(n), fz(s); K(w_ - W6, w_, n_ - (W6 if out < 0 else 0), s0 + (W6 if out > 0 else 0), ce, 4.); K(e_, e_ + W6, n_ - (W6 if out < 0 else 0), s0 + (W6 if out > 0 else 0), ce, 4.); K(w_, e_, *((n_ - W6, n_) if out < 0 else (s0, s0 + W6)), ce, 4.)
 
 # ================================================================ the steel deck: ribs along the floor beams; the power / telephone cells between the sheets, 1'-8" from each beam
 FB = [m for m in ms if abs(m['top'] - DT) < 1e-3 and m['no'] and abs(m['a'][0] - m['b'][0]) + abs(m['a'][1] - m['b'][1]) > 3]
@@ -147,6 +157,7 @@ C_TYPE = {}                                                 # the wall columns u
 for w in (1, 2, 3, 4): C_TYPE[w] = []
 for m in ms:
     if m['shape'] == '4CH5.4' and (m.get('sched') or {}).get('left') == 'C': k = 1 if ew(m) else 0; w = (1 if m['a'][1] < 0 else 3) if k else (4 if m['a'][0] < 0 else 2); C_TYPE[w].append(rd((m['a'][0] + m['b'][0]) / 2 if k else (m['a'][1] + m['b'][1]) / 2))
+for w in (1, 2, 3, 4): assert sorted(rd(v, 1) for v in C_TYPE[w]) == sorted(rd(colv(w, k), 1) for k in (*RISER[w], *AIR[w])), w      # the steel's own list is the same
 CUTS = []; NOTCH = []
 def middle(ax, side, half, far, lim):
     g = lines(ax, -half, half, side, far); n = 0
@@ -177,6 +188,10 @@ for sx in (-1, 1):
             z_ = min(a1, 96.) if a1 > 96 else a1; plate(last, sx * OUTW, sz * a0, sz * z_, '7-AB5-12 P: the 26 ga. corrugated form, 1/2" deep, between the last cell and the spandrel (built flat)', .5)
         for b, d in bars: cell(1, b, d, sz * at[0], sz * OUTW, ch if abs(b) > 96 else None)
         ledge(1, sz, e, mi, *sorted((e0, sx * 100.))); ENDS.append((1, *sorted((e, sz * at[0])), lo_, hi_))
+CORNER = []                                                 # 7-AB5-14 R: the 16 ga. plate with the corner riser's sleeve, on the 100 and 300 walls from 4 1/2" inside column 1 / 59 to 1'-8" past it, 2'-2" from the reference line, cut off by the closure; the 200 and 400 walls' sleeves stand in the corrugated form
+for sx in (-1, 1):
+    for sz in (-1, 1):
+        x0, x1 = sorted((sx * (96.6667 - 4.5 * IN), sx * (96.6667 + 20 * IN))); z0, z1 = sorted((sz * (REF - 26.25 * IN), sz * OUTW)); CORNER.append((x0, x1, z0, z1)); CUTS.append((x0, x1, *sorted((sz * (REF - 26.25 * IN), sz * 104.)))); plate(x0, x1, z0, z1, '7-AB5-14 R: the 16 ga. plate with the corner riser\'s sleeve'); plates[-1]['cham'] = [float(sx), float(sz), rd(2 * REF - D45)]
 # what is cut out of the sheets: at the spandrels' splices round the channels' cut (7-AB5-18 U); the top plates of the 14WF34s and 12WF27s, 3" + 3" x 1'-0" (7-AB5-14 R); what stands up through it
 for s in (-1, 1):
     for p in JT: a = sorted((s * (WI - 3.4 * IN), s * 104)); CUTS += [(p - 8.4 * IN, p + 8.4 * IN, *a), (*a, p - 8.4 * IN, p + 8.4 * IN)]
@@ -194,9 +209,11 @@ for q in strips:
         if b[1] - b[0] > 1e-4 and b[3] - b[2] > 1e-4: q['cuts'].append([rd(v) for v in (b if q['ax'] == 0 else (b[2], b[3], b[0], b[1]))])
 for sx in (-1, 1):
     for sz in (-1, 1): plate(sx * 67.7, sx * 69.45, sz * 43.95, sz * 44.72, 'a flat piece of sheet beside the core\'s corner, between the edge girder\'s end and the first floor beam (no sheet draws it: ASSUMED)')
+in_corner = lambda q: min(abs(q[0]), abs(q[1])) > REF - 8 and min(abs(q[2]), abs(q[3])) > REF - 8
+SQ = [(x - (d / 2 + .25) * IN, x + (d / 2 + .25) * IN, z - (d / 2 + .25) * IN, z + (d / 2 + .25) * IN) for x, z, d, _ in SLV]      # the square round each sleeve
 _pl = []
 for p in plates:                                           # the plates too go round the channels at the splices and what stands up
-    for a in less((p['x0'], p['x1'], p['z0'], p['z1']), [c for c in CUTS if not any(abs(c[0] - n[0]) < 1e-6 and abs(c[1] - n[1]) < 1e-6 or abs(c[2] - n[2]) < 1e-6 and abs(c[3] - n[3]) < 1e-6 for n in NOTCH)]): _pl.append(dict(p, x0=rd(a[0]), x1=rd(a[1]), z0=rd(a[2]), z1=rd(a[3])))
+    for a in less((p['x0'], p['x1'], p['z0'], p['z1']), [c for c in CUTS if not any(abs(c[0] - n[0]) < 1e-6 and abs(c[1] - n[1]) < 1e-6 or abs(c[2] - n[2]) < 1e-6 and abs(c[3] - n[3]) < 1e-6 for n in NOTCH) and c[:2] not in {q[:2] for q in CORNER}] + SQ): _pl.append(dict(p, x0=rd(a[0]), x1=rd(a[1]), z0=rd(a[2]), z1=rd(a[3])))
 plates[:] = _pl
 
 # ================================================================ the header ducts' space: on the deck, in the slab (E-A-16, -121, -122; SCA-21's strings; 8-AB2-7): the ducts themselves are not built
@@ -209,7 +226,7 @@ def put(r): TX.extend(r[:2]); TZ.extend(r[2:4])
 CW, CE, CN, CS = s_(170, 9), s_(36, 4), s_(147, 11.5), s_(59, 3)      # the core's 8" slab: to the edge girders' lines
 SHP = [(p['pts'], p['e1'], p['o'], p['u']) for p in L['skew']['flats'] if p['tag'].endswith(':shearplate')]; SHP = [(min(q[0] for q in P), max(q[0] for q in P), min(q[1] for q in P), max(q[1] for q in P), y) for P, y, o, u in SHP]; assert len(SHP) == 2 and all(abs(p[1] - p[0]) > 6 for p in SHP), SHP
 PLT = [((d['lo'][0], d['hi'][0], d['lo'][2], d['hi'][2]), d['hi'][1] + 302) for d in Q['thru'] if abs(d['lo'][1] + 302 - DT) < 1e-3 and d['hi'][1] + 302 < DT + 2 * IN and min(d['hi'][0] - d['lo'][0], d['hi'][2] - d['lo'][2]) > 2.5 * IN]
-for r in [*COL.values(), *[p for ps in PROF.values() for p in ps], *OPEN, *OVER, *LEV, *CUTS, *CURB, *NOTCH, *DUCT, *SPLP, *G14, *SHP, *[p[0] for p in PLT], (CW, CE, CN, CS)]: put(r)
+for r in [*COL.values(), *[p for ps in PROF.values() for p in ps], *OPEN, *OVER, *LEV, *CUTS, *CURB, *NOTCH, *DUCT, *SPLP, *SQ, *G14, *SHP, *[p[0] for p in PLT], (CW, CE, CN, CS)]: put(r)
 for q in strips: put((q['a0'], q['a1'], q['c0'], q['c1']) if q['ax'] == 0 else (q['c0'], q['c1'], q['a0'], q['a1']))
 for p in plates: put((p['x0'], p['x1'], p['z0'], p['z1']))
 G4 = .25 * IN; CELL = [((c['a0'], c['a1'], c['c'] - (P_ if c['dir'] > 0 else T_) - G4, c['c'] + (T_ if c['dir'] > 0 else P_) + G4) if c['ax'] == 0 else (c['c'] - (P_ if c['dir'] > 0 else T_) - G4, c['c'] + (T_ if c['dir'] > 0 else P_) + G4, c['a0'], c['a1'])) for c in cells]
@@ -244,17 +261,40 @@ for x0, x1, z0, z1, t, w in LEV: q = sl(x0, x1, z0, z1); TP[q] = t; SRCS.append(
 for r in COL.values(): colm[sl(*r)] = True
 for r in SPLP: colm[sl(*r)] = True
 for o in OPEN: HAS[sl(*o[:4])] = False
+for q in SQ:
+    if not in_corner(q): HAS[sl(*q)] = False
+def around(cx, cz, d):
+    """what the square round a sleeve keeps of the slab: twelve convex pieces round the hole"""
+    h, a = (d / 2 + .25) * IN, [math.radians(30 * k) for k in range(13)]; out = []; sq = lambda t: (lambda c, s: (cx + c * h / max(abs(c), abs(s)), cz + s * h / max(abs(c), abs(s))))(math.cos(t), math.sin(t))
+    for t0, t1 in zip(a, a[1:]):
+        c = [(cx + h * math.copysign(1, math.cos(t0 + .26)), cz + h * math.copysign(1, math.sin(t0 + .26)))] if round(math.degrees(t0)) % 90 == 30 else []
+        out.append([(cx + d / 2 * IN * math.cos(t0), cz + d / 2 * IN * math.sin(t0)), sq(t0), *c, sq(t1), (cx + d / 2 * IN * math.cos(t1), cz + d / 2 * IN * math.sin(t1))])
+    return out
+def minus(P, r):                                           # a convex polygon less a rectangle
+    m = clip(clip(P, 1, 0, r[0]), -1, 0, -r[1]) if P else []
+    return [q for q in (clip(P, -1, 0, -r[0]), clip(P, 1, 0, r[1]), clip(m, 0, -1, -r[2]) if m else [], clip(m, 0, 1, r[3]) if m else []) if len(q) >= 3]
+RING = 'M-A-155, SCA-21: the slab round a pipe sleeve\'s hole ("'
 # the corners: polygons (the raster keeps out of them): u, v from the two reference lines
 CZN = np.zeros((NZ, NX), bool); polys = []; S = 8.0; ci = REF - WI; r2 = 2 ** .5
 for sx in (-1, 1):
     for sz in (-1, 1):
         W = lambda u, v: (sx * (REF - u), sz * (REF - v)); hc, dc = (12.5 if sx == sz else 9.5) * IN * r2, 63.09 * IN * r2; uL = 19 / 6 - T_ - .25 * IN
-        def poly(P, bot, src):
+        LP = []
+        def poly(P, bot, src): LP.append((P, bot, src))
+        def lay(P, bot, src):
             if len(P) >= 3 and max(p[0] for p in P) - min(p[0] for p in P) > .01 and max(p[1] for p in P) - min(p[1] for p in P) > .01: polys.append(dict(pts=[[rd(c) for c in W(*p)] for p in P], bot=rd(bot, 5), top=rd(TOP, 5), tag='slab', src=src))
         x0, x1 = sorted((sx * WI, sx * (REF - S))); z0, z1 = sorted((sz * WI, sz * (REF - S))); CZN[sl(x0, x1, z0, z1)] = True; R_ = [(ci, ci), (S, ci), (S, S), (ci, S)]; t = 'SCA-21, 7-AB5-14 R: the slab at the corner'
         on = clip(R_, 1, 1, D45); poly(clip(on, 1, 0, uL), DT + SHT, t + ', on the deck'); poly(clip(on, -1, 0, -uL), DB + .5 * IN, t + ', on the corrugated form')
         ring = clip(clip(R_, 1, 1, STEEL), -1, -1, -D45); q_ = t + ', between the deck\'s edge and the chamfer\'s steel, round column 2'
         poly(clip(ring, 1, 1, dc), DB, q_); near = clip(ring, -1, -1, -dc); poly(clip(near, 1, -1, hc), DB, q_); poly(clip(near, -1, 1, hc), DB, q_)
+        zone = (REF - 96.6667 - 20 * IN, REF - 96.6667 + 4.5 * IN, ci - .01, 26.25 * IN); LP = [(q, b, w) if b == DT + SHT else (P, b, w) for P, b, w in LP for q in (minus(P, zone) if b == DT + SHT else [P])]
+        Z_ = [(zone[0], ci), (zone[1], ci), (zone[1], zone[3]), (zone[0], zone[3])]; LP.append((clip(Z_, 1, 1, D45), DB + .06 * IN, t + ', on the 16 ga. plate with the riser\'s sleeve'))
+        for (x, z, d, w), q in zip(SLV, SQ):
+            if not in_corner(q) or x * sx < 0 or z * sz < 0: continue
+            u, v = REF - abs(x), REF - abs(z); h = (d / 2 + .25) * IN; LP = [(k, b, c) for P, b, c in LP for k in minus(P, (u - h, u + h, v - h, v + h))]; LP += [(k, DB + (.06 if v < u else .5) * IN, f'{RING}{d}" O.D.", {w})') for k in around(u, v, d)]
+        for P, b, w in LP: lay(P, b, w)
+for (x, z, d, w), q in zip(SLV, SQ):
+    if not in_corner(q): polys += [dict(pts=[[rd(c) for c in p_] for p_ in k], bot=rd(BOT[iz(z) - (1 if GZ[iz(z)] > z else 0), ix(x) - (1 if GX[ix(x)] > x else 0)], 5), top=rd(TOP, 5), tag='slab', src=(f'{RING}{d}" O.D.", {w})' if d < 12 else 'A-A-38 rev 15: "2 - pipe sleeves" (12" by the scale; not on SCA-20): the slab round one')) for k in around(x, z, d)]
 LIKE = Counter()
 for x0, x1, z0, z1 in COL.values():                        # a strip of 4" or less between a column's face and the slab is cast with it (Floor 1's rule)
     i0, i1, j0, j1 = ix(x0), ix(x1), iz(z0), iz(z1)
@@ -344,7 +384,7 @@ case(at(s_(163, 9), 20), s_(164, 1.5), s_(163, 4.5), s_(89, 1), s_(80, 5.5)); ca
 out = dict(level='F9', source='SCA-20 rev 3, SCA-21 rev 1 (Concrete plans, Floor 9), SA-157 rev 2 (its steel deck); 8-AB1-9, 8-AB2, 8-AB3, 7-AB5; E-A-16, A-A-38', raster_in=1, slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=[], rakes=[], studs=[], prisms=[], guards=[], ladders=[],
            walls=[], stairs=[], steps=[], ramps=[], bays=[], openings=[dict(what=o[-1], x0=o[0], x1=o[1], z0=o[2], z1=o[3]) for o in OPEN], zones=[], deck=dict(flat=DT, valley=DB, sheet=rd(SHT, 6), strips=strips, angles=angles, cells=cells, plates=plates))
 json.dump(out, open(DATA('f9_concrete.json'), 'w', newline='\n'), indent=0)
-print('F9:', len(slabs), 'slab pieces', dict(Counter(rd(s['t'] * 12, 2) for s in slabs)), ';', len(casings), 'casings;', len(boxes), 'curb pieces and slabs over;', len(polys), 'corner pieces;', len(OPEN), 'openings;', len(strips), 'deck strips,', sum(len(q['cuts']) for q in strips), 'cuts,', len(cells), 'cells,', len(plates), 'plates,', len(angles), 'angle legs; cells:', dict(LIKE))
+print(len(SLV), 'pipe sleeves'); print('F9:', len(slabs), 'slab pieces', dict(Counter(rd(s['t'] * 12, 2) for s in slabs)), ';', len(casings), 'casings;', len(boxes), 'curb pieces and slabs over;', len(polys), 'corner pieces;', len(OPEN), 'openings;', len(strips), 'deck strips,', sum(len(q['cuts']) for q in strips), 'cuts,', len(cells), 'cells,', len(plates), 'plates,', len(angles), 'angle legs; cells:', dict(LIKE))
 if len(sys.argv) > 2:
     from PIL import Image, ImageDraw
     k = 12; W0 = int(210 * k); im = Image.new('RGB', (W0, W0), 'white'); d = ImageDraw.Draw(im); PX = lambda x, z: ((x + 105) * k, (z + 105) * k); R_ = lambda b, **kw: d.rectangle([PX(b['x0'], b['z0']), PX(b['x1'], b['z1'])], **kw)

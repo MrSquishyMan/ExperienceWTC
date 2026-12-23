@@ -170,7 +170,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
       const px = P.map(p => p[0]), pz = P.map(p => p[1]), a = [Math.min(...px), Math.max(...px), Math.min(...pz), Math.max(...pz)], area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2, rect = area > (a[1] - a[0]) * (a[3] - a[2]) - 1e-6;
       if (a[1] - a[0] < 1e-3 || a[3] - a[2] < 1e-3 || area < 2e-3 * Math.hypot(a[1] - a[0], a[3] - a[2])) return;   // (v2.10.3: a sliver along a skew flange too)
       if (rect) box(w, a[0], e0, a[2], a[1], e1, a[3], 'slab', src, tag);
-      else polyPlate(w, [0, (yOf(e0) + yOf(e1)) / 2, 0], [1, 0, 0], [0, 0, 1], P, e1 - e0, { mat: 'slab', src, tag, texel: 1 / 12 });
+      else polyPlate(w, [0, (yOf(e0) + yOf(e1)) / 2, 0], [1, 0, 0], [0, 0, 1], P, e1 - e0, { mat: 'slab', src, tag, texel: 1 / 12, seams: lv === 'f9' ? 15 : 0 });      // (v2.13.5, Floor 9: the pieces round the sleeves and in the corners are one slab with their neighbours: no lines between)
     };
     const hit = fl.filter(f => Math.abs(f.b - y) < 0.1 * IN && f.t > y + 1e-3 && f.t < yOf(top) - 1e-3 && f.lo[0] < x1 - 1e-4 && f.hi[0] > x0 + 1e-4 && f.lo[1] < z1 - 1e-4 && f.hi[1] > z0 + 1e-4);
     if (!hit.length) return put(pts, bot, top);
