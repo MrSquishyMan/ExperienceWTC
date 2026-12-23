@@ -143,6 +143,8 @@ def mend7(J, M7):
         if p['tag'] == 'conn:4326a:stiffener': p['lo'][0], p['hi'][0] = -66.4, -66.35833
     J['conn_parts'] += fl
     for b in J['bolts']:
+        if b['ax'] == 1 and '430A' in b['src'] and 'slid +1.00' in b['src'].replace('-1.00', '+1.00'):         # the flange bolt slid off the floor beam's angles: 1/2" does it (1" stood on the plate's end)
+            b['p'][0] = round(b['p'][0] - math.copysign(h, b['p'][0]), 5)
         if b['ax'] == 1 and b['src'].startswith('4363 / 4364'):
             up = b['c0'] > 388.5; k = (max if up else min)(('c0', 'c1'), key=lambda k: b[k]); b[k] = round(b[k] + (h if up else -h), 5)
     for m in J['members']:                                                                           # 555: the 14WF30s coped under the 33WF200's flange, clear of the post's nuts

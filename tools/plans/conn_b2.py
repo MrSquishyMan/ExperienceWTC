@@ -171,13 +171,14 @@ def make(extra):
             return std(2, txt=f'6-AB1-{"132" if det == "325A" else "130"} detail {det}: "Std. conn. 26.5K" into the pit beam (2L4 x 3 1/2 x 5/16, 2 rows 3/4" A325 @ 3")')
         if det == '323A' and kind == 'col':
             cid = e['id']; src = S(f'6-AB1-130 detail 323A: PL 1 seat on PL 7 x 1, 1\'-4" deep, 2 - 7/8"; L6 x 4 x 3/8 on top, 2 - 3/4"; a 5/8" stiffener in the web over the seat, on the side away from the beam framing in (at {cid})')
-            rc = recess(cid, 0.0); fr.box(0, 8, -bf / 2, bf / 2, B - 1 * IN, B, src, tag + ':seatPL'); fr.box(-rc, 7, -.5, .5, B - 16 * IN, B - 1 * IN, src, tag + ':stiffener')
-            bolts((4.5,), (-g / 2, g / 2), False, 1., .875, src); n.top_angle(fr, m, (4, 6, 3 / 8, 6), src, tag, (-99, 99))
+            rc = recess(cid, 0.0); fr.box(0, 8.4, -bf / 2, bf / 2, B - 1 * IN, B, src, tag + ':seatPL'); fr.box(-rc, 7, -.5, .5, B - 16 * IN, B - 1 * IN, src, tag + ':stiffener')
+            bolts((6.3,), (-g / 2, g / 2), False, 1., .875, src)
+            fr.box(0, 6, -3, 3, T, T + 3 / 8 * IN, src, tag + ':top'); fr.box(0, 3 / 8, -3, 3, T + 3 / 8 * IN, T + 4 * IN, src, tag + ':top'); bolts((2.8,), (-2, 2), True, 3 / 8, .75, src)      # (its bolts column-side of the stiffener, section b-b)
             k = n.K.get(m['shape'], tf + .5); r = k - tf
             q = next((-1 if o['b' if oe == 'a' else 'a'][1 - fr.ax] > fr.lat else 1) for o in n.members for oe in ('a', 'b')
                      if n.axis(o) != fr.ax and o['ends'][oe].get('id') == m['no'] and o['ends'][oe].get('to') == 'beam' and abs(o[oe][fr.ax] - fr.F) < 1)
             for q0, q1, e0, e1 in ((tw / 2 + r, bf / 2, B + tf * IN, T - tf * IN), (tw / 2, tw / 2 + r, B + k * IN, T - k * IN)):
-                s0, s1 = sorted([q * q0, q * q1]); fr.box(2.9 - .3125, 2.9 + .3125, s0, s1, e0, e1, src, tag + ':stiffenerW')
+                s0, s1 = sorted([q * q0, q * q1]); fr.box(3.86 - .3125, 3.86 + .3125, s0, s1, e0, e1, src, tag + ':stiffenerW')      # (on the line of the beam's web framing in)
             return True
         if det == '326A' and kind == 'col':
             cid = e['id']; src = S(f'6-AB1-133 detail 326A: PL 3/4 seat on PL 3/4 stiffener 1\'-4" deep (9" / 8 1/2" out, scaled), 4 - 3/4"; L6 x 4 x 3/8 x 0\'-5 1/2" on top, 2 - 3/4" (at {cid})')

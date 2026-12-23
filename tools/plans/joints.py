@@ -55,6 +55,53 @@ OPS = {
   ('fill', 4905, 39.25, 39.9997, 6.7916, 6.9476, 292.32, 294.0), ('fill', 4905, 40.6663, 41.4166, 6.7916, 6.9476, 292.32, 294.0),
  ],
 }
+# v2.12.6 (the work order: "concrete encasements + joints (each individually for smoothness/alignment of edges"): the last steps of 1/8" - 1 1/4" between pieces that
+# should run flush, found with tools/plans/concrete_joints.py: the narrower one made as wide as its neighbour ("if something had to be slightly thicker to line up its okay")
+FLUSH = {
+ 'b5': [
+  ('fill', 5912, -91.584, -91.531, -102.376, -90.334, 249.347, 250.833),
+  ('fill', 5355, 63.187, 63.291, -102.376, -98.167, 252.625, 253.0),                                                      # the slab's west edge by the NE stair, on the casing's end
+  ('fill', 5896, 15.5, 25.416, 10.916, 10.958, 253.596, 255.5), ('fill', 5893, 15.25, 25.416, -6.084, -6.042, 253.596, 255.5),   # the opening's edges, straight
+  ('fill', 5871, -65.625, -65.584, -20.5, -20.334, 253.583, 255.5), ('fill', 5871, -65.625, -65.584, 20.334, 20.5, 253.583, 255.5),
+  ('fill', 5894, -13.167, -3.667, 6.416, 6.521, 253.613, 255.5), ('fill', 5931, -13.167, -3.834, 6.5, 6.521, 250.5, 251.0),
+  # under the three hangers' feet: the pipe stands on the beam, the casing under it is whole (the pipe's hole ran out of its underside)
+  ('fill', 5355, 63.583, 63.9163, -97.8337, -97.5003, 251.8333, 252.6667), ('fill', 5359, 70.7497, 71.083, -93.917, -93.5837, 251.4867, 252.6667), ('fill', 5359, 89.9997, 90.333, -93.917, -93.5837, 251.4867, 252.6667),
+ ],
+ 'b3': [
+  ('fill', 2722, 4.997, 15.208, 24.041, 24.083, 271.9, 273.333), ('fill', 2666, -24.334, -4.042, 37.666, 37.708, 272.07, 274.0),
+  ('fill', 2747, -23.584, -5.417, 42.573, 42.583, 272.34, 274.0), ('fill', 2744, -23.5, -14.667, -42.584, -42.573, 272.34, 274.0), ('fill', 2744, 61.083, 62.083, -42.584, -42.573, 272.34, 274.0),
+  ('fill', 2698, 13.583, 13.604, -6.333, -5.167, 272.34, 273.333), ('fill', 2696, -3.677, -3.667, -3.229, 6.5, 272.34, 273.333),
+  ('fill', 2702, 3.646, 3.667, -38.375, -37.709, 272.34, 273.583), ('fill', 2685, 3.666, 3.75, -5.084, -4.833, 272.34, 273.333),
+ ],
+ 'b2': [
+  # the box beams between two hoistways: as wide along their run as at their ends
+  *[('fill', n, x0, x1, -2.667, 4.292, 282.07, 284.0) for n, x0, x1 in ((2630, -40.771, -40.667), (2630, -40.0, -39.896), (0, 39.896, 40.0), (0, 40.667, 40.771))],
+  ('fill', 4907, -1.542, 1.541, 23.123, 23.145, 282.07, 282.5), ('fill', 2633, 4.854, 4.9, -2.5, -1.917, 283.333, 283.625),
+ ],
+ 'b1': [('fill', 5712, 70.677, 71.083, 39.406, 39.5, 292.513, 293.625)],
+ 'f1': [('fill', 0, x0, x1, -3.8335, 4.2916, 307.515, 309.2917) for x0, x1 in ((-40.7086, -40.6878), (-39.9795, -39.9587), (39.9581, 39.9789), (40.6871, 40.7079))],
+}
+def flush(out, lv):
+    """FLUSH's pieces, each less the concrete already there"""
+    C, S, n = out['casings'], out['slabs'], 0
+    X, Z = [sorted({p[k + e] for p in C + S for e in '01'}) for k in 'xz']; Y = sorted({v for p in C + S for v in (p['top'], p['bot'] if 'bot' in p else p['top'] - p['t'])})
+    snap = lambda G, v: min(G, key=lambda g: abs(g - v)) if min(abs(g - v) for g in G) < 1.5e-3 else v          # (on the neighbours' own edges: no hairline between)
+    for _, no, *q in FLUSH.get(lv, []):
+        x0, x1, z0, z1, b, t = (snap(G, v) for G, v in zip((X, X, Z, Z, Y, Y), q))
+        ref = next((c for c in C if c['no'] == no), None) if no else min(C, key=lambda c: abs(c['x0'] - x1) + abs(c['x1'] - x1) + abs(c['z0'] - z0) + 9 * abs(c['bot'] - b)); assert ref, (lv, no)
+        P = [dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=b, top=t)]
+        for q in [(c['x0'], c['x1'], c['z0'], c['z1'], c['bot'], c['top']) for c in C] + [(s['x0'], s['x1'], s['z0'], s['z1'], s['top'] - s['t'], s['top']) for s in S]:
+            N = []
+            for p in P:
+                if min(p['x1'], q[1]) - max(p['x0'], q[0]) < E_ or min(p['z1'], q[3]) - max(p['z0'], q[2]) < E_ or min(p['top'], q[5]) - max(p['bot'], q[4]) < E_: N.append(p); continue
+                lo, hi = max(p['bot'], q[4]), min(p['top'], q[5])
+                if lo - p['bot'] > E_: N.append({**p, 'top': lo})
+                if p['top'] - hi > E_: N.append({**p, 'bot': hi})
+                N += cut({**p, 'bot': lo, 'top': hi}, q[:4])
+            P = N
+        for p in P: C.append({**ref, **{k: round(v, 4) for k, v in p.items()}, 'fill': True, 'flush': True})
+        n += len(P)
+    print(f'{lv}: {n} pieces made flush (tools/plans/joints.py)')
 E_ = 2e-3
 def cut(p, r):
     """piece p less rectangle r: up to four pieces (p's other fields kept)"""
@@ -87,3 +134,10 @@ def close(out, lv):
             C.append({**ref, 'x0': round(x0, 4), 'x1': round(x1, 4), 'z0': round(z0, 4), 'z1': round(z1, 4), 'bot': b, 'top': t, 'fill': True})
         n += 1
     print(f'{lv}: {n} joints closed (tools/plans/joints.py)')
+    flush(out, lv)
+if __name__ == '__main__':          # python tools/plans/joints.py b5 b3 ...: the FLUSH pieces alone, into the data as it stands
+    import json, os, sys
+    T = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'data', 'tower_a')
+    for lv in sys.argv[1:]:
+        p = os.path.join(T, f'{lv}_concrete.json'); raw = open(p, 'rb').read(); out = json.loads(raw); out['casings'] = [c for c in out['casings'] if not c.get('flush')]
+        flush(out, lv); open(p, 'w', newline='\r\n' if b'\r\n' in raw else '\n').write(json.dumps(out, indent=0) + ('\n' if raw.endswith(b'\n') else ''))

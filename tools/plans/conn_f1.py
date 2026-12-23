@@ -354,6 +354,7 @@ def make(extra):
             fr.box(a - 3, a + 3, s0, s1, B - tq * IN, B, src, tag + ':seatPL'); fr.box(a - .3125, a + .3125, s0, s1, B - (12 + tq) * IN, B - tq * IN, src, tag + ':stiffener')
             pb = m['box']['recess_bot'] * 12; pt_ = m['box']['pl1'][1] * 12
             for v in (-1.75, 1.75): fr.bolt(a + v, 0, None, 'e', B - tq * IN, B + (pb + pt_) * IN, .75, src)
+            fr.box(a - 3, a + 3, -h + m['box']['pl2'][1] * 12 + .02, h - m['box']['pl2'][1] * 12 - .02, B, B + pb * IN, src + '; the fill between the box\'s sides, from the seat to its bottom plate ("Fill PL", 328A section c-c: ASSUMED at both)', tag + ':fill')
             em = (T + B) / 2; z0, z1 = sorted((sd * h, sd * (h + 3))); w0, w1 = sorted((sd * h, sd * (h + 5 / 16)))
             if gap < 2.5: fr.box(ahi, ahi + 5 / 16, z0, z1, em - 6 * IN, em + 6 * IN, src, tag + ':L'); fr.box(ahi + 5 / 16, ahi + 3, w0, w1, em - 6 * IN, em + 6 * IN, src, tag + ':L')
             return True
@@ -524,9 +525,22 @@ def make(extra):
         if det == '268A':
             if m['shape'] == '16B26':
                 return True                                     # the piece itself: welded C.P. to the column, the beams' angles on its web
-            src = S('6-AB1-73 detail 268A: ' + ('2L4 x 3 1/2 x 3/8 x 0\'-8 1/2", 3 - 3/4" @ 3" on the piece of 16B26\'s web' if not chan else 'L4 x 4 x 3/8 on the channel\'s web, 3/4" @ 3" on the piece of 16B26\'s')); aw, gd = girder_face()
-            sg_ = (-1 if fr.lat < 0 else 1) if m['shape'] == '12WF31' else None; src += '; the angle on the column\'s side left off (1 3/4" there, ASSUMED)' if sg_ else ''
-            n.web_angles(fr, m, end, 3 if d > 9 else 1, .375, 4, 3.5, .75, src, tag, gird=gd, Lmax=8.5 if d > 9 else 3.5, plan=n.PLANOF.get((i, end)), single=sg_); return True
+            # v2.12.6 (the user, F1I: "make sure connectors are on the correct side"): section a-a: the outer channels (15[, 6[) stand with their backs flush with the piece's end, their angles INSIDE, between the
+            # toes, back along the piece's web: L 4 x 4 x 3/8 x 0'-8 1/2" (3 rows, 2 1/2" from the end), L 7 x 4 x 3/8 x 0'-4" (2 bolts, 2 1/2" and 5 1/2"); sections b-b / c-c: welded 5/16 to the beams, the bolts only through the
+            # piece's web, shared by the two sides.  The inner line's (12WF31, 5[): on the side away from the column, both 0'-8 1/2" long.
+            aw, gd = girder_face(); wg = gd['tw']; t = .375; outer = m['shape'].startswith(('15CH', '6CH')); top3 = [T - v * IN for v in ((3, 6, 9) if outer else (2.5, 5.5, 8.5))]
+            if outer:
+                q = -m['back']; b0 = m['back'] * tw / 2; base = b0 + q * tw
+                big = m['shape'].startswith('15CH')
+                src = S('6-AB1-73 detail 268A, section a-a: ' + ('L 4 x 4 x 3/8 x 0\'-8 1/2", 3 - 3/4" @ 3", 2 1/2" from the piece\'s end' if big else 'L 7 x 4 x 3/8 x 0\'-4", 2 - 3/4" at 2 1/2" and 5 1/2" from the piece\'s end') + '; inside the channel, welded 5/16 to its web')
+                e0, e1 = (top3[1] - 4.25 * IN, top3[1] + 4.25 * IN) if big else (top3[0] - 2 * IN, top3[0] + 2 * IN); Lp = 4 if big else 7
+                if big: [fr.bolt(0, b0 + q * 2.5, y, 'a', t, -wg - (t if y == top3[0] else 0), .75, src) for y in top3]
+                else: fr.bolt(0, b0 + q * 5.5, top3[0], 'a', t, -wg, .75, src)
+            else:
+                q = -1 if fr.lat < 0 else 1; b0 = base = q * tw / 2; Lp = 4; e0, e1 = top3[1] - 4.25 * IN, top3[1] + 4.25 * IN
+                src = S('6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0\'-8 1/2", 3 - 3/4" @ 3" through the piece\'s web, welded 5/16 to the beam\'s web, on the side away from the column')
+                if not chan: [fr.bolt(0, b0 + q * 2.25, y, 'a', t, -wg - t, .75, src) for y in top3]
+            z0, z1 = sorted((base, base + q * Lp)); fr.box(0, t, z0, z1, e0, e1, src, tag + ':angle'); z0, z1 = sorted((base, base + q * t)); fr.box(t, 3.5, z0, z1, e0, e1, src, tag + ':angle'); return True
         if det in ('521', '522'):
             if kind == 'beam':
                 aw, gd = girder_face(); src = S('6-AB2-168 detail 522: L7 x 4 x 3/8 x 0\'-4" / L4 x 3 1/2 x 3/8 x 1\'-0" on the channel\'s web, welded 5/16, 7/8" bolts to the beam\'s web' if det == '522' else '6-AB2-168 detail 521: L4 x 4 x 5/16, welded 5/16 to the channel, 2 - 3/4" @ 3" to the beam\'s web')

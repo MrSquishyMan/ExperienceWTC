@@ -662,6 +662,81 @@ for o in out_m:
         q['sched'] = dict(type=100, fy=36, shape=q['shape'], left=k_, right=k_, remark='Book 20 20-AB-16 Det. A / B (standard connection, ASSUMED its kips)', page='', studs=None)
     cm.append(q)
 conns = connections.build(cm, [], sh, axis_, CB, col_face, extra=dict(k=KIN, x73=1e9, span=col_span))
+# ---------------------------------------------------------------- v2.12.6: 348A / B, 349A (6-AB1-155 / 156 and their schedules .1): the two beams along the
+# column's face run on before its side plates to the web of the beam framing in between them, each on one angle T L 4 x 4 x 3/8 x 0'-9" (on the side away from
+# the column: "bolts L each leg", through that web shared by the pair), their flanges coped at its flanges; PL V 7/8 under each bottom flange (C.P. to the side
+# plate's edge, 2 - 3/4") and PL R 2 1/2 x 7/8 on each top flange (C.P. to the edge, 1/2 to the flange), both 8" long from B 2" past the column's side.
+# (Until then the beams stopped at the column's sides, their angles against nothing.)
+def beams349():
+    P, Bo = conns['parts'], conns['bolts']; ends = {}
+    for i, o in enumerate(out_m):
+        for e, k in (('a', 'left'), ('b', 'right')):
+            if o['sched'] and o['sched'][k] in connections.ANG34 and axis_(o) == 0 and o['ends'][e]['to'] == 'col': ends.setdefault(o['ends'][e]['id'], []).append((i, e))
+    for cid, lst in ends.items():
+        c = CB[cid]; r = piece(CORE_P[cid], 273); z0 = c['z'] + math.copysign(max(r['D'], r['W2']) / 2 * IN, -c['z']); away = math.copysign(1, -c['z']); half = r['B'] / 2 * IN     # z0: the side plates' edge; away: from the column
+        gi, ge = next((j, f) for j, q in enumerate(out_m) for f in 'ab' if axis_(q) == 1 and q['ends'][f].get('to') == 'col' and q['ends'][f].get('id') == cid and abs(q[f][1] - z0) < .4 and abs(q[f][0] - c['x']) < .5)
+        G = out_m[gi]; Gs = sh(G['shape']); gt, gb = G['top'], G['top'] - Gs['d']; ga, gz = G['a'], G['b']; sl = (gz[0] - ga[0]) / (gz[1] - ga[1])
+        Q = next(p for p in P if p['g'] == f'm{gi}{ge}' and p['tag'].endswith(':seatPL')); n_, db, txt = connections.ANG34[out_m[lst[0][0]]['sched']['left' if lst[0][1] == 'a' else 'right']]
+        em = gt - Gs['d'] / 2; rows_ = [em + (k - 1) * 3 * IN for k in range(3)]; det = txt.split('detail ')[1].split(' ')[0]; ref_ = txt.split(' detail')[0]; web = {}
+        for i, e in lst:
+            o = out_m[i]; S_ = sh(o['shape']); oth = o['b' if e == 'a' else 'a']; sg = 1 if o[e][0] > oth[0] else -1; lat = o[e][1]; top, bot = o['top'], o['top'] - S_['d']; g = f'm{i}{e}'
+            face = ga[0] + (lat + away * 2 * IN - ga[1]) * sl - sg * Gs['tw'] / 2; o[e][0] = round(face - sg * .5 * IN, 4); xe = o[e][0]                    # (the web's near face; the end 1/2" off it)
+            fl = Gs['bf'] / 2 - Gs['tw'] / 2; deep = bot < gb - IN; b_ = max(fl, sg * (face - (Q['lo'][0] if sg > 0 else Q['hi'][0]))) if deep else fl
+            en = dict(to='beam', id=G['no'], gi=gi, girder_top=gt, girder_bot=gb, tf=round(fl, 4), bf=round(b_, 4), cope_top=round(max(0, top - (gt - Gs['tf'])) + .5 * IN, 4),
+                      cope_bot=round(max(0, gb + Gs['tf'] - bot) + .5 * IN, 4), at=cid, note=f'{det}: before {cid}, to the web of {G["no"]}'); o['ends'][e] = en
+            t0 = abs(c['x'] - sg * (half + .25 * IN) - oth[0]) if e == 'b' else 0.0; L_ = abs(o['b'][0] - o['a'][0])
+            if (lat - z0) * away < S_['bf'] / 2 + .25 * IN: o.setdefault('fcuts', []).append(dict(t0=round(t0, 4), t1=round(L_ if e == 'b' else abs(c['x'] - sg * (half + .25 * IN) - xe), 4), side=-away, keep=round((lat - z0) * away - .125 * IN, 4)))
+            P[:] = [p for p in P if p['g'] != g]; Bo[:] = [b for b in Bo if b['g'] != g]
+            k = 'left' if e == 'a' else 'right'; h = f'{o["no"]} ({o["shape"]}) {k} end, Book 5 support {det}: {ref_} detail {det} (the beam before the column, to the web of {G["no"]}): '; tag = f'conn:{o["no"]}{e}'
+            def bx(x0, x1, z_0, z_1, e0, e1, what, t): P.append(dict(lo=[round(min(x0, x1), 5), round(e0, 5), round(min(z_0, z_1), 5)], hi=[round(max(x0, x1), 5), round(e1, 5), round(max(z_0, z_1), 5)], g=g, src=h + what, tag=f'{tag}:{t}'))
+            wz = lat + away * S_['tw'] / 2; t = 3 / 8 * IN; T_ = f'angle T L 4 x 4 x 3/8 x 0\'-9", 3 - {"7/8" if db == .875 else "3/4"}" A325 @ 3" each leg'
+            fT = face - sg * abs(sl) * 2.1 * IN      # (2615 runs a little off square: the leg clear of its web)
+            bx(fT, fT - sg * t, wz, wz + away * 4 * IN, em - 4.5 * IN, em + 4.5 * IN, T_, 'angle'); bx(fT - sg * t, fT - sg * 4 * IN, wz, wz + away * t, em - 4.5 * IN, em + 4.5 * IN, T_, 'angle')
+            for y in rows_: Bo.append(dict(ax=2, p=[round(face - sg * 2.5 * IN, 5), round(y, 5)], c0=round(lat - away * S_['tw'] / 2, 5), c1=round(wz + away * t, 5), d=db, flat='y', g=g, src=h + T_))
+            web[sg] = (g, h + T_, fT, wz)
+            x0 = c['x'] - sg * (half + 2 * IN); x1 = x0 + sg * 8 * IN; edge = lat + away * S_['bf'] / 2
+            tp = [p for p in P if p['g'] == f'm{gi}{ge}' and p['tag'].endswith('topPL')]; stop = lambda p, y0, y1: sg * min(sg * x1, sg * (p['lo'][0] if sg > 0 else p['hi'][0]) - .125 * IN) if p['lo'][1] < y1 - 1e-4 and p['hi'][1] > y0 + 1e-4 else x1
+            xv = stop(Q, bot - 7 / 8 * IN, bot); xr = min((stop(p, top, top + 7 / 8 * IN) for p in tp), key=lambda v: v * sg, default=x1)
+            bx(x0, xv, z0, edge, bot - 7 / 8 * IN, bot, 'PL V 7/8 under the bottom flange, 8" long from B 2" past the column, C.P. to its side plate, 2 - 3/4" (in the flange\'s outer half)', 'V')
+            bx(x0, xr, z0, z0 + away * 2.5 * IN, top, top + 7 / 8 * IN, 'PL R 2 1/2 x 7/8 on the top flange, 8" long, C.P. to the side plate, 1/2 to the flange', 'R')
+            gg = connections.gage(S_['bf'] / IN) if hasattr(connections, 'gage') else 3.5
+            for q in (1.75, 4.75): Bo.append(dict(ax=1, p=[round(x0 + sg * q * IN, 5), round(lat + away * gg / 2 * IN, 5)], c0=round(bot - 7 / 8 * IN, 5), c1=round(bot + S_['tf'], 5), d=.75, flat='z', g=g, src=h + 'PL V, 2 - 3/4"'))
+        # the beam between's own flange bolts straddle the two webs (1 5/8" each side), the rest on at 3"; its plates as long as that asks
+        mine = [b for b in Bo if b['g'] == f'm{gi}{ge}' and b['ax'] == 1]; rz = sorted({round(b['p'][1], 4) for b in mine}, key=lambda v: v * away)
+        nz = [lat - away * 1.625 * IN, lat + away * 1.625 * IN] + [lat + away * (4.625 + 3 * k) * IN for k in range(9)]
+        if det == '349A': Bo[:] = [b for b in Bo if not (b['g'] == f'm{gi}{ge}' and b['ax'] == 1 and max(b['c0'], b['c1']) > gt)]                # (349A's schedule has no bolts K: angle U is welded, 5/16)
+        for b in mine: b['p'][1] = round(nz[min(range(len(rz)), key=lambda k: abs(rz[k] - b['p'][1]))], 5)
+        far = nz[len(rz) - 1] + away * 1.25 * IN
+        for p in P:
+            if p['g'] == f'm{gi}{ge}' and p['tag'].endswith(('seatPL', 'topPL')): k_ = 'hi' if away > 0 else 'lo'; p[k_][2] = round(max(p[k_][2] * away, far * away) * away, 5)
+        ks = sorted(web); g, h, f0, wz = web[ks[-1]]; zb = wz + away * 2.5 * IN
+        for y in rows_:
+            a_ = web[1][2] - 3 / 8 * IN if 1 in web else f0 - Gs['tw']; b_ = web[-1][2] + 3 / 8 * IN if -1 in web else f0 + Gs['tw']
+            Bo.append(dict(ax=0, p=[round(y, 5), round(zb, 5)], c0=round(a_, 5), c1=round(b_, 5), d=db, flat='y', g=g, src=h + ' (through both angles and the web between them)'))
+    return sum(map(len, ends.values()))
+def side357(no='2695', cid='704'):
+    """v2.12.6: 357A (6-AB1-164): the beam runs on before both the column's flanges, to the far one's outer face: PL Q 7 1/2 x 1/2 under it (3 - 7/8" @ 3"), a PL P 7 1/2 x 1/2 x 1'-0" under each flange of the column;
+    angle S 4 x 4 x 1/4 x 0'-6" upright in the corner of its web and the near flange's outer face, welded; the flange cut where it meets the column's"""
+    i = next(j for j, o in enumerate(out_m) if o['no'] == int(no)); o = out_m[i]; g = f'm{i}b'; S_ = sh(o['shape']); W_ = WF[piece(CORE_P[cid], 273)['shape']]; c = CB[cid]; lat = o['b'][1]; top, bot = o['top'], o['top'] - S_['d']
+    P, Bo = conns['parts'], conns['bolts']; P[:] = [p for p in P if p['g'] != g]; Bo[:] = [b for b in Bo if b['g'] != g]
+    xs = (c['x'] - W_['d'] / 2 * IN, c['x'] + W_['d'] / 2 * IN); tf = W_['tf'] * IN; aw = 1 if lat > c['z'] else -1; tip = c['z'] + aw * W_['bf'] / 2 * IN; o['b'][0] = round(xs[1], 4); L_ = o['b'][0] - o['a'][0]
+    if (lat - tip) * aw < S_['bf'] / 2: o.setdefault('fcuts', []).append(dict(t0=round(xs[0] - .5 * IN - o['a'][0], 4), t1=round(L_, 4), side=-aw, keep=round((lat - tip) * aw - .0625 * IN, 4)))
+    src = f'{no} ({o["shape"]}) right end, Book 5 support 357A: 6-AB1-164 / 164.1 detail 357A (before {cid}\'s two flanges): '; tag = f'conn:{no}b'; o['ends']['b'] = dict(to='free', at=cid, what=f'before {cid}, to its far flange (357A)')
+    def bx(x0, x1, z0, z1, e0, e1, w, t): P.append(dict(lo=[round(x0, 5), round(e0, 5), round(min(z0, z1), 5)], hi=[round(x1, 5), round(e1, 5), round(max(z0, z1), 5)], g=g, src=src + w, tag=f'{tag}:{t}'))
+    bx(xs[0], xs[1], tip, tip + aw * 7.5 * IN, bot - .5 * IN, bot, 'Q 7 1/2 x 1/2, 3 - 7/8" @ 3"', 'seatPL')
+    for x in (xs[0] + tf / 2, xs[1] - tf / 2): bx(x - .25 * IN, x + .25 * IN, tip, tip + aw * 7.5 * IN, bot - 12.5 * IN, bot - .5 * IN, 'P 7 1/2 x 1/2, 1\'-0" deep, under each flange of the column', 'stiffener')
+    wz = lat - aw * S_['tw'] / 2; em = (top + bot) / 2; w = 'angle S 4 x 4 x 1/4 x 0\'-6" upright, welded to the web and the column\'s flange'
+    bx(xs[0] - .25 * IN, xs[0], wz, wz - aw * 4 * IN, em - 3 * IN, em + 3 * IN, w, 'angle'); bx(xs[0] - 4 * IN, xs[0] - .25 * IN, wz, wz - aw * .25 * IN, em - 3 * IN, em + 3 * IN, w, 'angle')
+    for k in (-3, 0, 3): Bo.append(dict(ax=1, p=[round((xs[0] + xs[1]) / 2 + k * IN, 5), round(lat + aw * 2 * IN, 5)], c0=round(bot - .5 * IN, 5), c1=round(bot + S_['tf'], 5), d=.875, flat='z', g=g, src=src + 'K 3 - 7/8" @ 3"'))
+side357()
+# 2703's left end on 2722's web just at its end by 906 (its own web 1/16" off it): one angle, on 2722's side
+i_ = next(j for j, o in enumerate(out_m) if o['no'] == 2703); lat_ = out_m[i_]['a'][0]
+conns['parts'][:] = [p for p in conns['parts'] if not (p['g'] == f'm{i_}a' and p['tag'].endswith(':angle') and p['lo'][0] > lat_)]
+for b in list(conns['bolts']):
+    if b['g'] != f'm{i_}a': continue
+    if b['ax'] == 2 and b['p'][0] > lat_: conns['bolts'].remove(b)
+    elif b['ax'] == 0: k_ = 'c1' if b['c1'] > b['c0'] else 'c0'; b[k_] = round(lat_ + sh('12WF36')['tw'] / 2, 5)
+notes.append(f'{beams349()} beam ends before the box columns (348A / B, 349A) run to the web of the beam between them on angle T, PL V and PL R (v2.12.6)')
 _fl = connections.fills(out_m, conns['parts'], conns['bolts'], sh, axis_); conns['parts'] += _fl; conns['notes'].append(f'{len(_fl)} fills between a plate and the shallower of two beams (v2.8.8)')
 built = {}
 for p_ in conns['parts']: built.setdefault(p_['g'], 0); built[p_['g']] += 1

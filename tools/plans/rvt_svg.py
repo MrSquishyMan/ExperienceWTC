@@ -1,17 +1,62 @@
 """Read a vector sheet (PDF page -> SVG via pdftocairo) into line segments, closed polygons and positioned words.
 Coordinates are page points, y down (the same frame pdftotext -bbox uses)."""
-import re, subprocess, os, html
+import re, subprocess, os, html, shutil, tempfile
 
 NUM = r'-?\d+(?:\.\d+)?(?:e-?\d+)?'
 
 def to_svg(pdf, page, out):
+    if not shutil.which('pdftocairo'): return _own_svg(pdf, page, os.path.join(tempfile.gettempdir(), os.path.basename(out)))
     if not os.path.exists(out):
         subprocess.run(['pdftocairo', '-svg', '-f', str(page), '-l', str(page), pdf, out], check=True)
     return out
 
+def _own_svg(pdf, page, out):
+    """(v2.12.6: this computer has no pdftocairo) the page's stroked paths, read with zlib alone and written in the form paths() reads"""
+    import zlib
+    D = open(pdf, 'rb').read(); O = {}
+    def stream(b):
+        m = re.search(rb'stream\r?\n', b)
+        if not m: return b''
+        raw = b[m.end():b.rfind(b'endstream')]
+        return zlib.decompressobj().decompress(raw) if b'FlateDecode' in b[:m.start()] else raw
+    for m in re.finditer(rb'(?<!\d)(\d+) 0 obj(.*?)endobj', D, re.S): O[int(m[1])] = m[2]
+    for b in list(O.values()):
+        if b'/ObjStm' in b[:300]:
+            t = stream(b); n = int(re.search(rb'/N (\d+)', b)[1]); f = int(re.search(rb'/First (\d+)', b)[1]); h = [int(v) for v in t[:f].split()[:2 * n]]
+            for k in range(n): O[h[2 * k]] = t[f + h[2 * k + 1]:f + h[2 * k + 3] if k < n - 1 else len(t)]
+    refs = lambda b, key: [int(v) for v in re.findall(rb'(\d+) 0 R', (re.search(rb'/' + key + rb'\s*(\[.*?\]|\d+ 0 R)', b, re.S) or [b'', b''])[1])]
+    def pages(n):
+        for k in refs(O[n], b'Kids'): yield from pages(k) if re.search(rb'/Type\s*/Pages', O[k]) else [k]
+    root = next(refs(b, b'Pages')[0] for b in O.values() if re.search(rb'/Type\s*/Catalog', b[:4000]))
+    pg = O[list(pages(root))[page - 1]]; box = [float(v) for v in re.search(rb'/MediaBox\s*\[(.*?)\]', pg)[1].split()]
+    rot = int((re.search(rb'/Rotate (\d+)', pg) or [0, 0])[1]); W, H = box[2] - box[0], box[3] - box[1]
+    base = {0: (1, 0, 0, -1, 0, H), 90: (0, 1, 1, 0, 0, 0), 180: (-1, 0, 0, 1, W, 0), 270: (0, -1, -1, 0, H, W)}[rot]
+    mul = lambda a, b: (a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3], a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5])
+    base = mul((1, 0, 0, 1, -box[0], -box[1]), base); L = ['<svg><defs></defs>']; M, w, col, st, a, d = base, 1.0, (0, 0, 0), [], [], []
+    text = re.sub(rb'\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>', b' ', b'\n'.join(stream(O[c]) for c in refs(pg, b'Contents')))
+    for t in re.findall(rb"/[^\s/\[\]<>]+|[-+.\d]+|[A-Za-z*'\"]+", text):
+        if t[0:1] in b'-+.0123456789': a.append(float(t)); continue
+        o = t.decode('latin1')
+        if o == 'q': st.append((M, w, col))
+        elif o == 'Q': M, w, col = st.pop()
+        elif o == 'cm': M = mul(a[-6:], M)
+        elif o == 'w': w = a[-1]
+        elif o == 'RG': col = a[-3:]
+        elif o == 'G': col = a[-1:] * 3
+        elif o in 'mlc' and len(o) == 1: d.append((o.upper(), a[-6:] if o == 'c' else a[-2:]))
+        elif o == 're': x, y, e, f = a[-4:]; d += [('M', (x, y)), ('L', (x + e, y)), ('L', (x + e, y + f)), ('L', (x, y + f)), ('Z', ())]
+        elif o == 'h': d.append(('Z', ()))
+        elif o in ('S', 's', 'B', 'B*', 'b', 'b*', 'n', 'f', 'f*', 'F'):
+            if o not in ('n', 'f', 'f*', 'F') and d:
+                if o in 'sb': d.append(('Z', ()))
+                L.append('<path fill="none" stroke-width="{:.6g}" stroke="rgb({})" d="{}" transform="matrix({})"/>'.format(w, ','.join(f'{v * 100:g}%' for v in col), ' '.join(k + ' ' + ' '.join(f'{v:.5f}' for v in c) for k, c in d), ','.join(f'{v:.8f}' for v in M)))
+            d = []
+        a = []
+    open(out, 'w', encoding='utf-8').write('\n'.join(L)); return out
+
 def paths(svg_file):
     """yield (stroke_width, stroke_rgb, closed, [pts]) for every stroked path, transformed to page coords"""
-    s = open(svg_file).read()
+    s = open(svg_file, encoding='utf-8').read()
     s = s[s.find('</defs>'):]
     for m in re.finditer(r'<path ([^>]*)/>', s):
         a = m.group(1)

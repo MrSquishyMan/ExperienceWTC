@@ -13134,6 +13134,21 @@
   },
   {
    "lo": [
+    -67.0612,
+    322.66667,
+    -24.9169
+   ],
+   "hi": [
+    -66.7312,
+    322.77083,
+    -24.4169
+   ],
+   "g": "m36a",
+   "src": "4938 (BX16x5.5) left end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 601, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4938a:fill"
+  },
+  {
+   "lo": [
     -67.43787,
     322.75,
     -38.37537
@@ -13236,6 +13251,21 @@
    "g": "m37a",
    "src": "4938 (BX16x5.5) left end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 608, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge",
    "tag": "conn:4938a:stiffener"
+  },
+  {
+   "lo": [
+    66.7305,
+    322.66667,
+    -24.9169
+   ],
+   "hi": [
+    67.0605,
+    322.77083,
+    -24.4169
+   ],
+   "g": "m37a",
+   "src": "4938 (BX16x5.5) left end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 608, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4938a:fill"
   },
   {
    "lo": [
@@ -13344,6 +13374,21 @@
   },
   {
    "lo": [
+    -3.4987,
+    322.66667,
+    -24.917
+   ],
+   "hi": [
+    -3.1687,
+    322.77083,
+    -24.417
+   ],
+   "g": "m38a",
+   "src": "4936 (BX16x5.5) left end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 604, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4936a:fill"
+  },
+  {
+   "lo": [
     -3.66685,
     322.61458,
     -39.6671
@@ -13371,6 +13416,21 @@
    "g": "m38b",
    "src": "4936 (BX16x5.5) right end, Book 5 support 225A: 6-AB1-32 detail 225A: beside 504, on PL 5/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge",
    "tag": "conn:4936b:stiffener"
+  },
+  {
+   "lo": [
+    -3.4987,
+    322.66667,
+    -39.6671
+   ],
+   "hi": [
+    -3.1687,
+    322.77083,
+    -39.1671
+   ],
+   "g": "m38b",
+   "src": "4936 (BX16x5.5) right end, Book 5 support 225A: 6-AB1-32 detail 225A: beside 504, on PL 5/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4936b:fill"
   },
   {
    "lo": [
@@ -13404,6 +13464,21 @@
   },
   {
    "lo": [
+    3.168,
+    322.66667,
+    -24.917
+   ],
+   "hi": [
+    3.498,
+    322.77083,
+    -24.417
+   ],
+   "g": "m39a",
+   "src": "4218 (BX16x5.5) left end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 605, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4218a:fill"
+  },
+  {
+   "lo": [
     3.10383,
     322.61458,
     -39.6671
@@ -13431,6 +13506,21 @@
    "g": "m39b",
    "src": "4218 (BX16x5.5) right end, Book 5 support 225A: 6-AB1-32 detail 225A: beside 505, on PL 5/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge",
    "tag": "conn:4218b:stiffener"
+  },
+  {
+   "lo": [
+    3.168,
+    322.66667,
+    -39.6671
+   ],
+   "hi": [
+    3.498,
+    322.77083,
+    -39.1671
+   ],
+   "g": "m39b",
+   "src": "4218 (BX16x5.5) right end, Book 5 support 225A: 6-AB1-32 detail 225A: beside 505, on PL 5/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4218b:fill"
   },
   {
    "lo": [
@@ -14409,32 +14499,32 @@
   },
   {
    "lo": [
-    -69.25033,
-    323.02083,
+    -68.92533,
+    323.14583,
     -4.79165
    ],
    "hi": [
-    -68.95867,
-    323.72917,
+    -68.592,
+    323.85417,
     -4.7604
    ],
    "g": "m58a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web",
    "tag": "conn:4939a:angle"
   },
   {
    "lo": [
-    -68.98992,
-    323.02083,
-    -5.09373
+    -68.92533,
+    323.14583,
+    -5.05207
    ],
    "hi": [
-    -68.95867,
-    323.72917,
+    -68.89408,
+    323.85417,
     -4.79165
    ],
    "g": "m58a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web",
    "tag": "conn:4939a:angle"
   },
   {
@@ -14499,62 +14589,62 @@
   },
   {
    "lo": [
-    -69.25041,
-    323.60417,
+    -68.93241,
+    323.58333,
     -4.7396
    ],
    "hi": [
-    -68.95874,
-    323.89583,
+    -68.34907,
+    323.91667,
     -4.70835
    ],
    "g": "m59b",
-   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 7 x 4 x 3/8 x 0'-4\", 2 - 3/4\" at 2 1/2\" and 5 1/2\" from the piece's end; inside the channel, welded 5/16 to its web",
    "tag": "conn:4953b:angle"
   },
   {
    "lo": [
-    -68.98999,
-    323.60417,
+    -68.93241,
+    323.58333,
     -4.70835
    ],
    "hi": [
-    -68.95874,
-    323.89583,
-    -4.40627
+    -68.90116,
+    323.91667,
+    -4.44793
    ],
    "g": "m59b",
-   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 7 x 4 x 3/8 x 0'-4\", 2 - 3/4\" at 2 1/2\" and 5 1/2\" from the piece's end; inside the channel, welded 5/16 to its web",
    "tag": "conn:4953b:angle"
   },
   {
    "lo": [
-    68.95797,
-    323.02083,
+    68.5913,
+    323.14583,
     -4.79165
    ],
    "hi": [
-    69.24963,
-    323.72917,
+    68.92463,
+    323.85417,
     -4.7604
    ],
    "g": "m60a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web",
    "tag": "conn:4939a:angle"
   },
   {
    "lo": [
-    68.95797,
-    323.02083,
-    -5.09373
+    68.89338,
+    323.14583,
+    -5.05207
    ],
    "hi": [
-    68.98922,
-    323.72917,
+    68.92463,
+    323.85417,
     -4.79165
    ],
    "g": "m60a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web",
    "tag": "conn:4939a:angle"
   },
   {
@@ -14619,62 +14709,62 @@
   },
   {
    "lo": [
-    68.95804,
-    323.60417,
+    68.34837,
+    323.58333,
     -4.7396
    ],
    "hi": [
-    69.24971,
-    323.89583,
+    68.93171,
+    323.91667,
     -4.70835
    ],
    "g": "m61b",
-   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 7 x 4 x 3/8 x 0'-4\", 2 - 3/4\" at 2 1/2\" and 5 1/2\" from the piece's end; inside the channel, welded 5/16 to its web",
    "tag": "conn:4953b:angle"
   },
   {
    "lo": [
-    68.95804,
-    323.60417,
+    68.90046,
+    323.58333,
     -4.70835
    ],
    "hi": [
-    68.98929,
-    323.89583,
-    -4.40627
+    68.93171,
+    323.91667,
+    -4.44793
    ],
    "g": "m61b",
-   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 7 x 4 x 3/8 x 0'-4\", 2 - 3/4\" at 2 1/2\" and 5 1/2\" from the piece's end; inside the channel, welded 5/16 to its web",
    "tag": "conn:4953b:angle"
   },
   {
    "lo": [
-    -67.15721,
-    323.14208,
+    -67.19888,
+    323.1875,
     -4.79165
    ],
    "hi": [
     -66.86554,
-    323.85042,
+    323.89583,
     -4.7604
    ],
    "g": "m62a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)",
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column",
    "tag": "conn:4940a:angle"
   },
   {
    "lo": [
     -66.89679,
-    323.14208,
-    -5.09373
+    323.1875,
+    -5.05207
    ],
    "hi": [
     -66.86554,
-    323.85042,
+    323.89583,
     -4.79165
    ],
    "g": "m62a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)",
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column",
    "tag": "conn:4940a:angle"
   },
   {
@@ -14769,62 +14859,62 @@
   },
   {
    "lo": [
-    -67.16698,
-    323.65167,
+    -67.20865,
+    323.1875,
     -4.7396
    ],
    "hi": [
     -66.87532,
-    323.9296,
+    323.89583,
     -4.70835
    ],
    "g": "m63b",
-   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column",
    "tag": "conn:4952b:angle"
   },
   {
    "lo": [
     -66.90657,
-    323.65167,
+    323.1875,
     -4.70835
    ],
    "hi": [
     -66.87532,
-    323.9296,
-    -4.40627
+    323.89583,
+    -4.44793
    ],
    "g": "m63b",
-   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column",
    "tag": "conn:4952b:angle"
   },
   {
    "lo": [
     66.86484,
-    323.14208,
+    323.1875,
     -4.79165
    ],
    "hi": [
-    67.15651,
-    323.85042,
+    67.19818,
+    323.89583,
     -4.7604
    ],
    "g": "m64a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)",
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column",
    "tag": "conn:4940a:angle"
   },
   {
    "lo": [
     66.86484,
-    323.14208,
-    -5.09373
+    323.1875,
+    -5.05207
    ],
    "hi": [
     66.89609,
-    323.85042,
+    323.89583,
     -4.79165
    ],
    "g": "m64a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)",
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column",
    "tag": "conn:4940a:angle"
   },
   {
@@ -14920,31 +15010,31 @@
   {
    "lo": [
     66.87472,
-    323.65167,
+    323.1875,
     -4.7396
    ],
    "hi": [
-    67.16638,
-    323.9296,
+    67.20805,
+    323.89583,
     -4.70835
    ],
    "g": "m65b",
-   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column",
    "tag": "conn:4952b:angle"
   },
   {
    "lo": [
     66.87472,
-    323.65167,
+    323.1875,
     -4.70835
    ],
    "hi": [
     66.90597,
-    323.9296,
-    -4.40627
+    323.89583,
+    -4.44793
    ],
    "g": "m65b",
-   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's",
+   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column",
    "tag": "conn:4952b:angle"
   },
   {
@@ -20904,6 +20994,21 @@
   },
   {
    "lo": [
+    -67.0612,
+    322.66667,
+    24.4168
+   ],
+   "hi": [
+    -66.7312,
+    322.77083,
+    24.9168
+   ],
+   "g": "m115b",
+   "src": "4227 (BX16x5.5) right end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 901, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4227b:fill"
+  },
+  {
+   "lo": [
     66.62467,
     322.75,
     38.3332
@@ -21009,6 +21114,21 @@
   },
   {
    "lo": [
+    66.7305,
+    322.66667,
+    24.4168
+   ],
+   "hi": [
+    67.0605,
+    322.77083,
+    24.9168
+   ],
+   "g": "m116b",
+   "src": "4227 (BX16x5.5) right end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 908, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4227b:fill"
+  },
+  {
+   "lo": [
     -3.66675,
     322.61458,
     39.1666
@@ -21036,6 +21156,21 @@
    "g": "m117a",
    "src": "4113 (BX16x5.5) left end, Book 5 support 225A: 6-AB1-32 detail 225A: beside 1004, on PL 5/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge",
    "tag": "conn:4113a:stiffener"
+  },
+  {
+   "lo": [
+    -3.4987,
+    322.66667,
+    39.1666
+   ],
+   "hi": [
+    -3.1687,
+    322.77083,
+    39.6666
+   ],
+   "g": "m117a",
+   "src": "4113 (BX16x5.5) left end, Book 5 support 225A: 6-AB1-32 detail 225A: beside 1004, on PL 5/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4113a:fill"
   },
   {
    "lo": [
@@ -21069,6 +21204,21 @@
   },
   {
    "lo": [
+    -3.4987,
+    322.66667,
+    24.4169
+   ],
+   "hi": [
+    -3.1687,
+    322.77083,
+    24.9169
+   ],
+   "g": "m117b",
+   "src": "4113 (BX16x5.5) right end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 904, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4113b:fill"
+  },
+  {
+   "lo": [
     3.10383,
     322.61458,
     39.1666
@@ -21099,6 +21249,21 @@
   },
   {
    "lo": [
+    3.168,
+    322.66667,
+    39.1666
+   ],
+   "hi": [
+    3.498,
+    322.77083,
+    39.6666
+   ],
+   "g": "m118a",
+   "src": "4954 (BX16x5.5) left end, Book 5 support 225A: 6-AB1-32 detail 225A: beside 1005, on PL 5/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4954a:fill"
+  },
+  {
+   "lo": [
     3.10383,
     322.63542,
     24.4169
@@ -21126,6 +21291,21 @@
    "g": "m118b",
    "src": "4954 (BX16x5.5) right end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 905, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge",
    "tag": "conn:4954b:stiffener"
+  },
+  {
+   "lo": [
+    3.168,
+    322.66667,
+    24.4169
+   ],
+   "hi": [
+    3.498,
+    322.77083,
+    24.9169
+   ],
+   "g": "m118b",
+   "src": "4954 (BX16x5.5) right end, Book 5 support 328A: 6-AB1-135 detail 328A: beside 905, on PL 3/8 over PL 5/8 x 1'-0\" (6\" from the box's end), 2 - 3/4\" erection bolts; L3 x 3 x 5/16 x 1'-0\" in the corner at the column's edge; the fill between the box's sides, from the seat to its bottom plate (\"Fill PL\", 328A section c-c: ASSUMED at both)",
+   "tag": "conn:4954b:fill"
   },
   {
    "lo": [
@@ -29221,43 +29401,43 @@
    "src": "4699 (BX6x4) left end, Book 5 support 518: 6-AB2-165 detail 518: a piece of 8I18.4 on the tube's end, C.P. / 1/4, 2 - 3/4\" @ 3\" through its web and the hanger's leg"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.125,
-    -4.9479
+    -68.75033,
+    323.75
    ],
-   "c0": -68.92533,
-   "c1": -68.98992,
+   "c0": -4.79165,
+   "c1": -4.70832,
    "d": 0.75,
    "flat": "y",
    "g": "m58a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.375,
-    -4.9479
+    -68.75033,
+    323.4375
    ],
-   "c0": -68.92533,
-   "c1": -68.98992,
+   "c0": -4.79165,
+   "c1": -4.73957,
    "d": 0.75,
    "flat": "y",
    "g": "m58a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web; slid -0.75\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.625,
-    -4.9479
+    -68.75033,
+    323.25
    ],
-   "c0": -68.92533,
-   "c1": -68.98992,
+   "c0": -4.79165,
+   "c1": -4.73957,
    "d": 0.75,
    "flat": "y",
    "g": "m58a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web"
   },
   {
    "ax": 2,
@@ -29325,56 +29505,56 @@
    "src": "4953 (6CH15.1) left end, Book 5 support 519: 6-AB2-166 detail 519: L6 x 4 x 3/8 x 0'-3\" in the corner, welded 5/16 to the tube, 2 - 3/4\" through the channel's web"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.75,
-    -4.5521
+    -68.50041,
+    323.75
    ],
-   "c0": -68.93241,
-   "c1": -68.98999,
+   "c0": -4.70835,
+   "c1": -4.76043,
    "d": 0.75,
    "flat": "y",
    "g": "m59b",
-   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
+   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 7 x 4 x 3/8 x 0'-4\", 2 - 3/4\" at 2 1/2\" and 5 1/2\" from the piece's end; inside the channel, welded 5/16 to its web"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.125,
-    -4.9479
+    68.74963,
+    323.75
    ],
-   "c0": 68.92463,
-   "c1": 68.98922,
+   "c0": -4.79165,
+   "c1": -4.70832,
    "d": 0.75,
    "flat": "y",
    "g": "m60a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.375,
-    -4.9479
+    68.74963,
+    323.4375
    ],
-   "c0": 68.92463,
-   "c1": 68.98922,
+   "c0": -4.79165,
+   "c1": -4.73957,
    "d": 0.75,
    "flat": "y",
    "g": "m60a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web; slid -0.75\" along its plate clear of what stands beside it (v2.4.1)"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.625,
-    -4.9479
+    68.74963,
+    323.25
    ],
-   "c0": 68.92463,
-   "c1": 68.98922,
+   "c0": -4.79165,
+   "c1": -4.73957,
    "d": 0.75,
    "flat": "y",
    "g": "m60a",
-   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
+   "src": "4939 (15CH33.9) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\", 2 1/2\" from the piece's end; inside the channel, welded 5/16 to its web"
   },
   {
    "ax": 2,
@@ -29442,95 +29622,56 @@
    "src": "4953 (6CH15.1) left end, Book 5 support 519: 6-AB2-166 detail 519: L6 x 4 x 3/8 x 0'-3\" in the corner, welded 5/16 to the tube, 2 - 3/4\" through the channel's web"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.75,
-    -4.5521
+    68.49971,
+    323.75
    ],
-   "c0": 68.93171,
-   "c1": 68.98929,
+   "c0": -4.70835,
+   "c1": -4.76043,
    "d": 0.75,
    "flat": "y",
    "g": "m61b",
-   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
-  },
-  {
-   "ax": 0,
-   "p": [
-    323.24625,
-    -4.9479
-   ],
-   "c0": -66.84346,
-   "c1": -66.89679,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m62a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
+   "src": "4953 (6CH15.1) right end, Book 5 support 268A: 6-AB1-73 detail 268A, section a-a: L 7 x 4 x 3/8 x 0'-4\", 2 - 3/4\" at 2 1/2\" and 5 1/2\" from the piece's end; inside the channel, welded 5/16 to its web"
   },
   {
    "ax": 2,
    "p": [
     -67.05304,
-    323.24625
+    323.79167
    ],
    "c0": -4.79165,
-   "c1": -4.73957,
+   "c1": -4.70832,
    "d": 0.75,
    "flat": "y",
    "g": "m62a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    323.49625,
-    -4.9479
-   ],
-   "c0": -66.84346,
-   "c1": -66.89679,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m62a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column"
   },
   {
    "ax": 2,
    "p": [
     -67.05304,
-    323.49625
+    323.54167
    ],
    "c0": -4.79165,
-   "c1": -4.73957,
+   "c1": -4.70832,
    "d": 0.75,
    "flat": "y",
    "g": "m62a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    323.74625,
-    -4.9479
-   ],
-   "c0": -66.84346,
-   "c1": -66.89679,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m62a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column"
   },
   {
    "ax": 2,
    "p": [
     -67.05304,
-    323.74625
+    323.29167
    ],
    "c0": -4.79165,
-   "c1": -4.70835,
+   "c1": -4.70832,
    "d": 0.75,
    "flat": "y",
    "g": "m62a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED) + 4952 (5CH6.7) right end, Book 5 support 268A"
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column"
   },
   {
    "ax": 0,
@@ -29637,95 +29778,43 @@
    "src": "4952 (5CH6.7) left end, Book 5 support 496: 6-AB2-147 detail 496: L6 x 4 x 3/8 x 0'-3\" in the corner, welded 1/4 to the tube, 2 - 3/4\" 2 1/4\" apart through the channel's web"
   },
   {
-   "ax": 0,
+   "ax": 2,
    "p": [
-    323.79063,
-    -4.5521
+    67.05234,
+    323.79167
    ],
-   "c0": -66.85948,
-   "c1": -66.90657,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m63b",
-   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
-  },
-  {
-   "ax": 0,
-   "p": [
-    323.24625,
-    -4.9479
-   ],
-   "c0": 66.84276,
-   "c1": 66.89609,
+   "c0": -4.79165,
+   "c1": -4.70832,
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column"
   },
   {
    "ax": 2,
    "p": [
     67.05234,
-    323.24625
+    323.54167
    ],
    "c0": -4.79165,
-   "c1": -4.73957,
+   "c1": -4.70832,
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    323.49625,
-    -4.9479
-   ],
-   "c0": 66.84276,
-   "c1": 66.89609,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m64a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column"
   },
   {
    "ax": 2,
    "p": [
     67.05234,
-    323.49625
+    323.29167
    ],
    "c0": -4.79165,
-   "c1": -4.73957,
+   "c1": -4.70832,
    "d": 0.75,
    "flat": "y",
    "g": "m64a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    323.74625,
-    -4.9479
-   ],
-   "c0": 66.84276,
-   "c1": 66.89609,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m64a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    67.05234,
-    323.74625
-   ],
-   "c0": -4.79165,
-   "c1": -4.70835,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m64a",
-   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A: 2L4 x 3 1/2 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" on the piece of 16B26's web; the angle on the column's side left off (1 3/4\" there, ASSUMED) + 4952 (5CH6.7) right end, Book 5 support 268A"
+   "src": "4940 (12WF31) left end, Book 5 support 268A: 6-AB1-73 detail 268A, section b-b: L 4 x 4 x 3/8 x 0'-8 1/2\", 3 - 3/4\" @ 3\" through the piece's web, welded 5/16 to the beam's web, on the side away from the column"
   },
   {
    "ax": 0,
@@ -29830,19 +29919,6 @@
    "flat": "y",
    "g": "m65a",
    "src": "4952 (5CH6.7) left end, Book 5 support 496: 6-AB2-147 detail 496: L6 x 4 x 3/8 x 0'-3\" in the corner, welded 1/4 to the tube, 2 - 3/4\" 2 1/4\" apart through the channel's web"
-  },
-  {
-   "ax": 0,
-   "p": [
-    323.79063,
-    -4.5521
-   ],
-   "c0": 66.85888,
-   "c1": 66.90597,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m65b",
-   "src": "4952 (5CH6.7) right end, Book 5 support 268A: 6-AB1-73 detail 268A: L4 x 4 x 3/8 on the channel's web, 3/4\" @ 3\" on the piece of 16B26's"
   },
   {
    "ax": 0,
@@ -36160,8 +36236,8 @@
   "4279 b: the tube stands 0.09\" over 4940's foot",
   "4689 b: the tube stands 0.09\" over 4941's foot",
   "4280 a: the tube stands 0.09\" over 4941's foot",
-  "7 bolts slid along their plates clear of a web, leg or stiffener beside them: 4960 (16B31) right end, Book 5 support 364D (-0.25\"); 4962 (16B31) left end, Book 5 support 364D (-0.25\"); 4219 (16B31) right end, Book 5 support 364D (-0.25\"); 4221 (16B31) left end, Book 5 support 364D (-0.25\"); 4744 (BX16x5.5t) left end, Book 5 support 450 (+0.25\"); 4939 (15CH33.9) right end, Book 5 support 522 (-1.00\"); 4939 (15CH33.9) right end, Book 5 support 522 (-1.00\")",
-  "connections: 105H x1, 111H x7, 111W x2, 17.4K x10, 170C x1, 205I x8, 206A x7, 214B x1, 220G x4, 225A x4, 247G x9, 247H x2, 26.5K x15, 268A x12, 283I x5, 283X x1, 328A x8, 332A x1, 363B x6, 364C x16, 364D x8, 370D x1, 384A x3, 384B x3, 386A x2, 387A x2, 396A x16, 397A x4, 450 x11, 451 x18, 481 x1, 483 x11, 494A x1, 496 x2, 497 x1, 498 x1, 499 x6, 518 x16, 519 x4, 520 x3, 521 x6, 522 x4, 788 x24; 922 plates / angle legs, 1085 bolts",
+  "9 bolts slid along their plates clear of a web, leg or stiffener beside them: 4960 (16B31) right end, Book 5 support 364D (-0.25\"); 4962 (16B31) left end, Book 5 support 364D (-0.25\"); 4219 (16B31) right end, Book 5 support 364D (-0.25\"); 4221 (16B31) left end, Book 5 support 364D (-0.25\"); 4744 (BX16x5.5t) left end, Book 5 support 450 (+0.25\"); 4939 (15CH33.9) left end, Book 5 support 268A (-0.75\"); 4939 (15CH33.9) right end, Book 5 support 522 (-1.00\"); 4939 (15CH33.9) left end, Book 5 support 268A (-0.75\"); 4939 (15CH33.9) right end, Book 5 support 522 (-1.00\")",
+  "connections: 105H x1, 111H x7, 111W x2, 17.4K x10, 170C x1, 205I x8, 206A x7, 214B x1, 220G x4, 225A x4, 247G x9, 247H x2, 26.5K x15, 268A x12, 283I x5, 283X x1, 328A x8, 332A x1, 363B x6, 364C x16, 364D x8, 370D x1, 384A x3, 384B x3, 386A x2, 387A x2, 396A x16, 397A x4, 450 x11, 451 x18, 481 x1, 483 x11, 494A x1, 496 x2, 497 x1, 498 x1, 499 x6, 518 x16, 519 x4, 520 x3, 521 x6, 522 x4, 788 x24; 934 plates / angle legs, 1077 bolts",
   "0 fills under a shallower beam on a shared seat or splice plate",
   "F1I (SA-9 rev 6): 134 members, 74 numbers"
  ]

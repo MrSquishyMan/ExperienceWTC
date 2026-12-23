@@ -125,7 +125,7 @@ def col_span(cid, ax, sgn, lat, half, el):
 
 # ---------------------------------------------------------------- the Revit centre lines (S-A-3), registered as extract_b6b5.py does
 P5 = list(paths(to_svg(PDF, 5, '/tmp/wtc_svg_m5.svg')))
-F = dict(x0=1457.665, y0=1187.5375, k=9.0021389)   # the S-A-1 frame (the same view placement on every sheet of the set)
+F = dict(x0=1457.583, y0=1187.88574, k=9.004771)   # (v2.12.6: registered again on the printout in Dropbox, as B4) the S-A-1 frame (the same view placement on every sheet of the set)
 SEG = []
 for sw, col, cl, pts in P5:
     if abs(sw - 1.8) > 0.01: continue
@@ -559,7 +559,32 @@ import connections
 KIN = {'16B26': 13 / 16, '14B22': 13 / 16, '12B22': 3 / 4, '12B19': 11 / 16, '12B16.5': 5 / 8, '12B14': 9 / 16, '10B15': 9 / 16, '8B13': 9 / 16, '8B15': 5 / 8,
        '8WF17': 11 / 16, '8WF28': 0.84, '10WF21': 0.69, '10WF25': 0.81, '10WF29': 0.88, '10WF33': 0.94, '12WF27': 0.88, '12WF36': 1.0, '14WF30': 0.88,
        '16WF36': 0.94, '16WF40': 1.0, '16WF45': 1.06, '18WF50': 1.06}      # = src/gen/steel.ts KIN
+# v2.12.6: 283J's beams end at the side plates' edges (its section b-b), not between them (5835 at 1001)
+for m in members:
+    for e_, k_ in (('a', 'left'), ('b', 'right')):
+        if m.get('sched') and m['sched'][k_] == '283J' and m['ends'][e_].get('to') == 'col':
+            c_ = CB[m['ends'][e_]['id']]; ax_ = axis(m); q_ = m['b' if e_ == 'a' else 'a']; sg_ = 1 if m[e_][ax_] > q_[ax_] else -1
+            if ax_ == 1: m[e_][1] = round(min(m[e_][1] * sg_, (c_['z'] - sg_ * c_['sz'] / 2) * sg_) * sg_, 4)
 conns = connections.build(members, posts, sh, axis, CB, col_face, extra=dict(k=KIN, x73=X73, span=col_span))
+def side343(no, cid, det, spec):
+    """v2.12.6: 343A (6-AB1-150): the beam runs before the edge of the column's side plate, its end 3" past that plate's middle: the seat PL 1/2 x 5" on PL 1/2 x 1'-0" under the
+    plate's middle, L 6 x 4 x 3/8 x 0'-6" on the top flange against the edge (2 - 3/4"), 3 - 3/4" through the bottom flange; the flange cut where it meets the edge"""
+    i = next(j for j, m in enumerate(members) if m['no'] == no); m = members[i]; g = f'm{i}a'; S_ = sh(m['shape']); c = CB[cid]; lat = m['a'][1]; T = m['top']; B = T - S_['d']; h = S_['bf'] / 2
+    P, Bo = conns['parts'], conns['bolts']; P[:] = [p for p in P if p['g'] != g]; Bo[:] = [b for b in Bo if b['g'] != g]
+    pl = min(c['x'] + c['sx'] / 2, 1e9); t2 = spec['t2'] * IN; aw = 1 if lat > c['z'] else -1; tip = c['z'] + aw * c['sz'] / 2; xm = pl - t2 / 2; x0 = xm - 3 * IN; oe = lat + aw * h
+    old = m['a'][0]; m['a'][0] = round(x0, 4); src = f'{no} ({m["shape"]}) left end, Book 5 support {det}: 6-AB1-150 detail {det} (before the edge of {cid}\'s side plate): '; tag = f'conn:{no}a'
+    m.setdefault('fcuts', []).append(dict(t0=0, t1=round(pl + .5 * IN - x0, 4), side=-aw, keep=round((lat - tip) * aw - .0625 * IN, 4)))
+    def bx(X0, X1, z0, z1, e0, e1, w, t): P.append(dict(lo=[round(X0, 5), round(e0, 5), round(min(z0, z1), 5)], hi=[round(X1, 5), round(e1, 5), round(max(z0, z1), 5)], g=g, src=src + w, tag=f'{tag}:{t}'))
+    bx(x0, x0 + 5 * IN, tip, oe, B - .5 * IN, B, 'seat PL 1/2, 5" long', 'seatPL'); bx(xm - .25 * IN, xm + .25 * IN, tip, tip + aw * 8 * IN, B - 12.5 * IN, B - .5 * IN, 'PL 1/2 x 1\'-0" under it, on the side plate\'s middle', 'stiffener')
+    w = 'L 6 x 4 x 3/8 x 0\'-6" on the top flange, 2 - 3/4"'; bx(x0, x0 + 6 * IN, tip, tip + aw * 6 * IN, T, T + .375 * IN, w, 'top'); bx(x0, x0 + 6 * IN, tip, tip + aw * .375 * IN, T + .375 * IN, T + 4 * IN, w, 'top')
+    zg = lat + aw * 1.75 * IN
+    for q in (1.5, 4.5): Bo.append(dict(ax=1, p=[round(x0 + q * IN, 5), round(zg, 5)], c0=round(T + .375 * IN, 5), c1=round(T - S_['tf'], 5), d=.75, flat='z', g=g, src=src + w))
+    for q, z in ((1.25, zg), (4.25, zg), (4.25, lat - aw * 1.75 * IN)):
+        if (z - tip) * aw > .7 * IN: Bo.append(dict(ax=1, p=[round(x0 + q * IN, 5), round(z, 5)], c0=round(B - .5 * IN, 5), c1=round(B + S_['tf'], 5), d=.75, flat='z', g=g, src=src + '3 - 3/4" in the bottom flange (one left out where the column\'s edge stands)'))
+side343(5893, '706', '343A', dict(t2=3.0))
+for m in members:                                               # 528A's plan: the 14WF30 runs on past the 8B13's centre line, room for both its angles
+    if m['no'] == 5907:
+        e_ = max('ab', key=lambda k: m[k][1]); m[e_][1] = round(m[e_][1] + 4.5 * IN, 4)
 _fl = connections.fills(members, conns['parts'], conns['bolts'], sh, axis); conns['parts'] += _fl; conns['notes'].append(f'{len(_fl)} fills between a plate and the shallower of two beams (v2.8.8)')
 # the hangers' tops (SA-4, framing plan Sub Level 3, El 264; note 1: beams at -15" below the reference floor line): under 12B16.5 5161
 # (5-AB1: type 700, supports 739 / 739) at the two west hangers, under 18WF55 5168 ("13'-5"", the Revit S-A-4's line) at the east one;

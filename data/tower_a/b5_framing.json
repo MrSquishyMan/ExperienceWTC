@@ -266,7 +266,7 @@
    "shape": "12B16.5",
    "a": [
     -66.0419,
-    38.5
+    38.3749
    ],
    "b": [
     -66.0419,
@@ -503,7 +503,7 @@
     -3.9585
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5873 (12B16.5, +13'-2\" (note 1)); plan position: column 702's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5873 (12B16.5, +13'-2\" (note 1)); plan position: column 702's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -535,7 +535,7 @@
     6.6666
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5848 (12B16.5, +13'-2\" (note 1)); plan position: column 702's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5848 (12B16.5, +13'-2\" (note 1)); plan position: column 702's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -797,7 +797,7 @@
     -25.5724
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5849 (12B16.5, +13'-2\" (note 1)); plan position: string \"135'-1\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5849 (12B16.5, +13'-2\" (note 1)); plan position: string \"135'-1\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -841,7 +841,7 @@
     -25.5724
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5849 (12B16.5, +13'-2\" (note 1)); plan position: string \"126'-3\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5849 (12B16.5, +13'-2\" (note 1)); plan position: string \"126'-3\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -885,7 +885,7 @@
     -25.5724
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5853 (14B22, +13'-2\" (note 1)); plan position: string \"117'-6 1/2\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5853 (14B22, +13'-2\" (note 1)); plan position: string \"117'-6 1/2\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "14B22",
     "type": 100,
@@ -955,7 +955,7 @@
     -38.3753
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5834 (12B16.5, +13'-2\" (note 1)); plan position: string \"149'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5834 (12B16.5, +13'-2\" (note 1)); plan position: string \"149'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -987,7 +987,7 @@
     -24.2085
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5845 (12B16.5, +13'-2\" (note 1)); plan position: string \"149'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5845 (12B16.5, +13'-2\" (note 1)); plan position: string \"149'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1025,7 +1025,7 @@
     5.5541
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5846 (12B16.5, +13'-2\" (note 1)); plan position: string \"149'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5846 (12B16.5, +13'-2\" (note 1)); plan position: string \"149'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1056,14 +1056,14 @@
    "shape": "12B16.5",
    "a": [
     -46.167,
-    38.375
+    38.3749
    ],
    "b": [
     -46.167,
     26.9584
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5835 (12B16.5, +13'-2\" (note 1)); plan position: column 602's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5835 (12B16.5, +13'-2\" (note 1)); plan position: column 602's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1319,7 +1319,7 @@
     5.5541
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5849 (12B16.5, +13'-2\" (note 1)); plan position: string \"136'-1\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5849 (12B16.5, +13'-2\" (note 1)); plan position: string \"136'-1\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1363,7 +1363,7 @@
     5.5541
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5847 (12B16.5, +13'-2\" (note 1)); plan position: column 503's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5847 (12B16.5, +13'-2\" (note 1)); plan position: column 503's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1401,7 +1401,7 @@
     26.9584
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5839 (12B16.5, +13'-2\" (note 1)); plan position: column 503's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5839 (12B16.5, +13'-2\" (note 1)); plan position: column 503's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1433,7 +1433,7 @@
     6.9583
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5854 (14B22, +13'-2\" (note 1)); plan position: string \"117'-11 1/2\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5854 (14B22, +13'-2\" (note 1)); plan position: string \"117'-11 1/2\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "14B22",
     "type": 100,
@@ -1471,7 +1471,7 @@
     -20.0003
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5844 (12B19, +13'-2\" (note 1)); plan position: string \"123'-7\"\" (SA-3; the Revit's line -0.00\")",
+   "src": "SA-3 rev 7 beam 5844 (12B19, +13'-2\" (note 1)); plan position: string \"123'-7\"\" (SA-3; the Revit's line -0.01\")",
    "sched": {
     "shape": "12B19",
     "type": 100,
@@ -1508,11 +1508,11 @@
    "shape": "12B19",
    "a": [
     -66.0291,
-    20.0002
+    20.0003
    ],
    "b": [
     -46.1766,
-    20.0002
+    20.0003
    ],
    "top": 255.1667,
    "src": "SA-3 rev 7 beam 5844 (12B19, +13'-2\" (note 1)); plan position: the user's Revit S-A-3",
@@ -1559,7 +1559,7 @@
     -19.9905
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5843 (12B16.5, +13'-2\" (note 1)); plan position: string \"159'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5843 (12B16.5, +13'-2\" (note 1)); plan position: string \"159'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1596,14 +1596,14 @@
    "shape": "12B16.5",
    "a": [
     -56.167,
-    19.9904
+    19.9905
    ],
    "b": [
     -56.167,
     5.5541
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5843 (12B16.5, +13'-2\" (note 1)); plan position: string \"159'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5843 (12B16.5, +13'-2\" (note 1)); plan position: string \"159'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1679,7 +1679,7 @@
     -38.5003
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5839 (12B16.5, +13'-2\" (note 1)); plan position: column 604's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5839 (12B16.5, +13'-2\" (note 1)); plan position: column 604's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1711,7 +1711,7 @@
     -24.2085
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5850 (12B16.5, +13'-2\" (note 1)); plan position: column 604's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5850 (12B16.5, +13'-2\" (note 1)); plan position: column 604's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1743,7 +1743,7 @@
     6.9267
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5855 (12B16.5, +13'-2\" (note 1)); plan position: column 604's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5855 (12B16.5, +13'-2\" (note 1)); plan position: column 604's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1781,7 +1781,7 @@
     26.9584
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5839 (12B16.5, +13'-2\" (note 1)); plan position: column 604's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5839 (12B16.5, +13'-2\" (note 1)); plan position: column 604's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -1973,7 +1973,7 @@
     -25.5741
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5851 (12B16.5, +13'-2\" (note 1)); plan position: string \"100'-4\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5851 (12B16.5, +13'-2\" (note 1)); plan position: string \"100'-4\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -2251,7 +2251,7 @@
     -3.8335
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5876 (12B16.5, +13'-2\" (note 1)); plan position: string \"88'-7\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5876 (12B16.5, +13'-2\" (note 1)); plan position: string \"88'-7\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -2275,7 +2275,7 @@
    "no": 5893,
    "shape": "16WF36",
    "a": [
-    15.2499,
+    14.875,
     -6.542
    ],
    "b": [
@@ -2307,7 +2307,15 @@
      "cope_top": 0.075,
      "cope_bot": 0.3992
     }
-   }
+   },
+   "fcuts": [
+    {
+     "t0": 0,
+     "t1": 0.4167,
+     "side": 1,
+     "keep": 0.2034
+    }
+   ]
   },
   {
    "no": 5862,
@@ -2321,7 +2329,7 @@
     -25.571
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5862 (12WF27, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5862 (12WF27, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12WF27",
     "type": 100,
@@ -2365,7 +2373,7 @@
     -5.0835
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5861 (12B16.5, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5861 (12B16.5, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -2397,7 +2405,7 @@
     5.5416
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5859 (12WF27, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5859 (12WF27, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12WF27",
     "type": 100,
@@ -2441,7 +2449,7 @@
     -25.571
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5849 (12B16.5, +13'-2\" (note 1)); plan position: string \"71'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5849 (12B16.5, +13'-2\" (note 1)); plan position: string \"71'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -2485,7 +2493,7 @@
     -24.2085
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5860 (12B16.5, +13'-2\" (note 1)); plan position: column 606's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5860 (12B16.5, +13'-2\" (note 1)); plan position: column 606's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -2605,7 +2613,7 @@
     -6.5295
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5879 (12B16.5, +13'-2\" (note 1)); plan position: string \"71'-3\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5879 (12B16.5, +13'-2\" (note 1)); plan position: string \"71'-3\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -2649,7 +2657,7 @@
     11.4288
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"71'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"71'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10B15",
     "type": 100,
@@ -2686,7 +2694,7 @@
    "shape": "12B16.5",
    "a": [
     24.1668,
-    38.375
+    38.3749
    ],
    "b": [
     24.1668,
@@ -2725,7 +2733,7 @@
     -25.5724
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5852 (14B22, +13'-2\" (note 1)); plan position: string \"89'-7\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5852 (14B22, +13'-2\" (note 1)); plan position: string \"89'-7\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "14B22",
     "type": 100,
@@ -2763,7 +2771,7 @@
     -38.3753
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5834 (12B16.5, +13'-2\" (note 1)); plan position: column 606's centre line (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5834 (12B16.5, +13'-2\" (note 1)); plan position: column 606's centre line (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -2939,7 +2947,7 @@
     -24.0836
    ],
    "top": 254.1667,
-   "src": "SA-3 rev 7 beam 5864 (8B13, +12'-2\"); plan position: string \"37'-0\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5864 (8B13, +12'-2\"); plan position: string \"37'-0\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "8B13",
     "type": 100,
@@ -3233,7 +3241,7 @@
     25.5926
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5836 (12B16.5, +13'-2\" (note 1)); plan position: string \"155'-4\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5836 (12B16.5, +13'-2\" (note 1)); plan position: string \"155'-4\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -3277,7 +3285,7 @@
     25.5942
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5838 (12B16.5, +13'-2\" (note 1)); plan position: string \"138'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5838 (12B16.5, +13'-2\" (note 1)); plan position: string \"138'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -3365,7 +3373,7 @@
     25.5942
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5838 (12B16.5, +13'-2\" (note 1)); plan position: string \"89'-5\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5838 (12B16.5, +13'-2\" (note 1)); plan position: string \"89'-5\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -3409,7 +3417,7 @@
     25.5957
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"71'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"71'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10B15",
     "type": 100,
@@ -3453,7 +3461,7 @@
     25.5957
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10B15",
     "type": 100,
@@ -3490,7 +3498,7 @@
    "shape": "10WF21",
    "a": [
     45.1666,
-    38.375
+    38.3749
    ],
    "b": [
     45.1666,
@@ -3529,7 +3537,7 @@
     25.5951
    ],
    "top": 254.1667,
-   "src": "SA-3 rev 7 beam 5918 (10WF21, +12'-2\"); plan position: string \"47'-10\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5918 (10WF21, +12'-2\"); plan position: string \"47'-10\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10WF21",
     "type": 100,
@@ -3646,7 +3654,7 @@
     27.3843
    ],
    "top": 250.1667,
-   "src": "SA-3 rev 7 beam 5866 (8B13, +8'-2\"); plan position: string \"30'-1\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5866 (8B13, +8'-2\"); plan position: string \"30'-1\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "8B13",
     "type": 100,
@@ -3786,7 +3794,7 @@
     -38.3241
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5836 (12B16.5, +13'-2\" (note 1)); plan position: string \"155'-4\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5836 (12B16.5, +13'-2\" (note 1)); plan position: string \"155'-4\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -4060,7 +4068,7 @@
     -42.6145
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5838 (12B16.5, +13'-2\" (note 1)); plan position: string \"138'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5838 (12B16.5, +13'-2\" (note 1)); plan position: string \"138'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -4148,7 +4156,7 @@
     -42.6145
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5838 (12B16.5, +13'-2\" (note 1)); plan position: string \"89'-5\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5838 (12B16.5, +13'-2\" (note 1)); plan position: string \"89'-5\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -4192,7 +4200,7 @@
     -42.6145
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"71'-9\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"71'-9\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10B15",
     "type": 100,
@@ -4236,7 +4244,7 @@
     -42.6145
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5840 (10B15, +13'-2\" (note 1)); plan position: string \"64'-7\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10B15",
     "type": 100,
@@ -4280,7 +4288,7 @@
     -42.5315
    ],
    "top": 254.1667,
-   "src": "SA-3 rev 7 beam 5918 (10WF21, +12'-2\"); plan position: string \"47'-10\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5918 (10WF21, +12'-2\"); plan position: string \"47'-10\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10WF21",
     "type": 100,
@@ -4391,7 +4399,7 @@
     -43.042
    ],
    "top": 252.1667,
-   "src": "SA-3 rev 7 beam 5842 (10WF21, +10'-2\"); plan position: string \"14'-8 1/2\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5842 (10WF21, +10'-2\"); plan position: string \"14'-8 1/2\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10WF21",
     "type": 100,
@@ -4430,7 +4438,7 @@
     -42.53
    ],
    "top": 252.1667,
-   "src": "SA-3 rev 7 beam 5841 (10WF21, +10'-2\"); plan position: string \"26'-3\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5841 (10WF21, +10'-2\"); plan position: string \"26'-3\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "10WF21",
     "type": 100,
@@ -4506,7 +4514,7 @@
     -102.459
    ],
    "top": 252.6667,
-   "src": "SA-3 rev 7 beam 5358 (8B13, +10'-8\"); plan position: string \"13'-7\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5358 (8B13, +10'-8\"); plan position: string \"13'-7\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "8B13",
     "type": 100,
@@ -4544,7 +4552,7 @@
     -102.459
    ],
    "top": 252.6667,
-   "src": "SA-3 rev 7 beam 5357 (8B13, +10'-8\"); plan position: string \"24'-8 1/2\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5357 (8B13, +10'-8\"); plan position: string \"24'-8 1/2\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "8B13",
     "type": 100,
@@ -4582,7 +4590,7 @@
     -102.459
    ],
    "top": 252.6667,
-   "src": "SA-3 rev 7 beam 5356 (12B14, +10'-8\"); plan position: string \"32'-6\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 5356 (12B14, +10'-8\"); plan position: string \"32'-6\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B14",
     "type": 100,
@@ -4699,7 +4707,7 @@
     -25.5741
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 1939 (12B16.5, +13'-2\" (note 1)); plan position: string \"155'-4\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 1939 (12B16.5, +13'-2\" (note 1)); plan position: string \"155'-4\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -4740,10 +4748,10 @@
    ],
    "b": [
     -51.7503,
-    20.01
+    20.0101
    ],
    "top": 255.1667,
-   "src": "SA-3 rev 7 beam 1939 (12B16.5, +13'-2\" (note 1)); plan position: string \"155'-4\"\" (SA-3; the Revit's line -0.09\")",
+   "src": "SA-3 rev 7 beam 1939 (12B16.5, +13'-2\" (note 1)); plan position: string \"155'-4\"\" (SA-3; the Revit's line -0.10\")",
    "sched": {
     "shape": "12B16.5",
     "type": 100,
@@ -5399,7 +5407,7 @@
    "shape": "14WF30",
    "a": [
     -91.0837,
-    40.0001
+    40.3751
    ],
    "b": [
     -91.0837,
@@ -6598,12 +6606,12 @@
   },
   {
    "lo": [
-    -66.07402,
+    -66.42652,
     254.2917,
     -38.3753
    ],
    "hi": [
-    -65.74068,
+    -66.09318,
     255.0417,
     -38.29197
    ],
@@ -6613,12 +6621,12 @@
   },
   {
    "lo": [
-    -66.07402,
+    -66.17652,
     254.2917,
     -38.29197
    ],
    "hi": [
-    -65.99068,
+    -66.09318,
     255.0417,
     -37.70863
    ],
@@ -6988,14 +6996,14 @@
   },
   {
    "lo": [
-    -66.03232,
+    -66.38482,
     254.2917,
-    38.41667
+    38.29157
    ],
    "hi": [
-    -65.69898,
+    -66.05148,
     255.0417,
-    38.5
+    38.3749
    ],
    "g": "m4a",
    "src": "5835 (12B16.5) left end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-9\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web",
@@ -7003,14 +7011,14 @@
   },
   {
    "lo": [
-    -66.03232,
+    -66.13482,
     254.2917,
-    37.83333
+    37.70823
    ],
    "hi": [
-    -65.94898,
+    -66.05148,
     255.0417,
-    38.41667
+    38.29157
    ],
    "g": "m4a",
    "src": "5835 (12B16.5) left end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-9\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web",
@@ -9433,12 +9441,12 @@
   },
   {
    "lo": [
-    -46.15742,
+    -46.50992,
     254.2917,
     -38.3753
    ],
    "hi": [
-    -45.82408,
+    -46.17658,
     255.0417,
     -38.29197
    ],
@@ -9448,12 +9456,12 @@
   },
   {
    "lo": [
-    -46.15742,
+    -46.25992,
     254.2917,
     -38.29197
    ],
    "hi": [
-    -46.07408,
+    -46.17658,
     255.0417,
     -37.70863
    ],
@@ -9703,14 +9711,14 @@
   },
   {
    "lo": [
-    -46.15742,
+    -46.50992,
     254.2917,
-    38.29167
+    38.29157
    ],
    "hi": [
-    -45.82408,
+    -46.17658,
     255.0417,
-    38.375
+    38.3749
    ],
    "g": "m27a",
    "src": "5835 (12B16.5) left end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-9\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web",
@@ -9718,14 +9726,14 @@
   },
   {
    "lo": [
-    -46.15742,
+    -46.25992,
     254.2917,
-    37.70833
+    37.70823
    ],
    "hi": [
-    -46.07408,
+    -46.17658,
     255.0417,
-    38.29167
+    38.29157
    ],
    "g": "m27a",
    "src": "5835 (12B16.5) left end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-9\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web",
@@ -11053,12 +11061,12 @@
   },
   {
    "lo": [
-    -14.36572,
+    -14.71822,
     254.22003,
     6.9583
    ],
    "hi": [
-    -14.03238,
+    -14.38488,
     254.97003,
     7.04163
    ],
@@ -11068,12 +11076,12 @@
   },
   {
    "lo": [
-    -14.36572,
+    -14.46822,
     254.22003,
     7.04163
    ],
    "hi": [
-    -14.28238,
+    -14.38488,
     254.97003,
     7.62497
    ],
@@ -11205,12 +11213,12 @@
    "lo": [
     -66.0291,
     254.41535,
-    19.65707
+    19.65717
    ],
    "hi": [
     -66.00306,
     254.87368,
-    19.99041
+    19.99051
    ],
    "g": "m40a",
    "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
@@ -11220,12 +11228,12 @@
    "lo": [
     -66.00306,
     254.41535,
-    19.96437
+    19.96447
    ],
    "hi": [
     -65.73743,
     254.87368,
-    19.99041
+    19.99051
    ],
    "g": "m40a",
    "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
@@ -11235,12 +11243,12 @@
    "lo": [
     -66.0291,
     254.41535,
-    20.00999
+    20.01009
    ],
    "hi": [
     -66.00306,
     254.87368,
-    20.34333
+    20.34342
    ],
    "g": "m40a",
    "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
@@ -11250,12 +11258,12 @@
    "lo": [
     -66.00306,
     254.41535,
-    20.00999
+    20.01009
    ],
    "hi": [
     -65.73743,
     254.87368,
-    20.03603
+    20.03613
    ],
    "g": "m40a",
    "src": "5844 (12B19) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5) (rows matched to the beam back to back on this web)",
@@ -11265,12 +11273,12 @@
    "lo": [
     -46.20264,
     254.43752,
-    19.65707
+    19.65717
    ],
    "hi": [
     -46.1766,
     254.89585,
-    19.99041
+    19.99051
    ],
    "g": "m40b",
    "src": "5844 (12B19) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -11280,12 +11288,12 @@
    "lo": [
     -46.46827,
     254.43752,
-    19.96437
+    19.96447
    ],
    "hi": [
     -46.20264,
     254.89585,
-    19.99041
+    19.99051
    ],
    "g": "m40b",
    "src": "5844 (12B19) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -11295,12 +11303,12 @@
    "lo": [
     -46.20264,
     254.43752,
-    20.00999
+    20.01009
    ],
    "hi": [
     -46.1766,
     254.89585,
-    20.34333
+    20.34342
    ],
    "g": "m40b",
    "src": "5844 (12B19) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -11310,12 +11318,12 @@
    "lo": [
     -46.46827,
     254.43752,
-    20.00999
+    20.01009
    ],
    "hi": [
     -46.20264,
     254.89585,
-    20.03603
+    20.03613
    ],
    "g": "m40b",
    "src": "5844 (12B19) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -11445,12 +11453,12 @@
    "lo": [
     -56.50992,
     254.43088,
-    19.96436
+    19.96446
    ],
    "hi": [
     -56.17658,
     254.88922,
-    19.9904
+    19.9905
    ],
    "g": "m42a",
    "src": "5843 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -11460,12 +11468,12 @@
    "lo": [
     -56.20263,
     254.43088,
-    19.69873
+    19.69883
    ],
    "hi": [
     -56.17658,
     254.88922,
-    19.96436
+    19.96446
    ],
    "g": "m42a",
    "src": "5843 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -11475,12 +11483,12 @@
    "lo": [
     -56.15742,
     254.43088,
-    19.96436
+    19.96446
    ],
    "hi": [
     -55.82408,
     254.88922,
-    19.9904
+    19.9905
    ],
    "g": "m42a",
    "src": "5843 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -11490,12 +11498,12 @@
    "lo": [
     -56.15742,
     254.43088,
-    19.69873
+    19.69883
    ],
    "hi": [
     -56.13137,
     254.88922,
-    19.96436
+    19.96446
    ],
    "g": "m42a",
    "src": "5843 (12B16.5) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -11623,12 +11631,12 @@
   },
   {
    "lo": [
-    -25.15712,
+    -25.50962,
     254.2917,
     -38.3753
    ],
    "hi": [
-    -24.82378,
+    -25.17628,
     255.0417,
     -38.29197
    ],
@@ -11638,12 +11646,12 @@
   },
   {
    "lo": [
-    -25.15712,
+    -25.25962,
     254.2917,
     -38.29197
    ],
    "hi": [
-    -25.07378,
+    -25.17628,
     255.0417,
     -37.70863
    ],
@@ -13663,66 +13671,6 @@
   },
   {
    "lo": [
-    15.2499,
-    253.8042,
-    -6.87492
-   ],
-   "hi": [
-    15.7499,
-    253.84587,
-    -6.20908
-   ],
-   "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")",
-   "tag": "conn:5893a:seatPL"
-  },
-  {
-   "lo": [
-    15.2499,
-    252.84587,
-    -6.31257
-   ],
-   "hi": [
-    15.58323,
-    253.8042,
-    -6.2709
-   ],
-   "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")",
-   "tag": "conn:5893a:stiffener"
-  },
-  {
-   "lo": [
-    15.2499,
-    255.1667,
-    -6.31257
-   ],
-   "hi": [
-    15.7499,
-    255.19795,
-    -5.81257
-   ],
-   "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")",
-   "tag": "conn:5893a:top"
-  },
-  {
-   "lo": [
-    15.2499,
-    255.19795,
-    -6.31257
-   ],
-   "hi": [
-    15.28115,
-    255.50003,
-    -5.81257
-   ],
-   "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")",
-   "tag": "conn:5893a:top"
-  },
-  {
-   "lo": [
     38.96366,
     254.31255,
     -6.88779
@@ -14833,14 +14781,14 @@
   },
   {
    "lo": [
-    24.17638,
+    23.82388,
     254.2917,
-    38.29167
+    38.29157
    ],
    "hi": [
-    24.50972,
+    24.15722,
     255.0417,
-    38.375
+    38.3749
    ],
    "g": "m71a",
    "src": "5835 (12B16.5) left end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-9\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web",
@@ -14848,14 +14796,14 @@
   },
   {
    "lo": [
-    24.17638,
+    24.07388,
     254.2917,
-    37.70833
+    37.70823
    ],
    "hi": [
-    24.25972,
+    24.15722,
     255.0417,
-    38.29167
+    38.29157
    ],
    "g": "m71a",
    "src": "5835 (12B16.5) left end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-9\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web",
@@ -17419,14 +17367,14 @@
   },
   {
    "lo": [
-    45.1766,
+    44.82327,
     253.46253,
-    38.29167
+    38.29157
    ],
    "hi": [
-    45.50993,
+    45.1566,
     254.04587,
-    38.375
+    38.3749
    ],
    "g": "m93a",
    "src": "5923 (10WF21) left end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-7\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web",
@@ -17434,14 +17382,14 @@
   },
   {
    "lo": [
-    45.1766,
+    45.07327,
     253.46253,
-    37.70833
+    37.70823
    ],
    "hi": [
-    45.25993,
+    45.1566,
     254.04587,
-    38.29167
+    38.29157
    ],
    "g": "m93a",
    "src": "5923 (10WF21) left end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-7\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web",
@@ -20910,12 +20858,12 @@
    "lo": [
     -52.09322,
     254.43088,
-    20.01
+    20.0101
    ],
    "hi": [
     -51.75988,
     254.88922,
-    20.03604
+    20.03614
    ],
    "g": "m126b",
    "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -20925,12 +20873,12 @@
    "lo": [
     -51.78593,
     254.43088,
-    20.03604
+    20.03614
    ],
    "hi": [
     -51.75988,
     254.88922,
-    20.30167
+    20.30177
    ],
    "g": "m126b",
    "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -20940,12 +20888,12 @@
    "lo": [
     -51.74072,
     254.43088,
-    20.01
+    20.0101
    ],
    "hi": [
     -51.40738,
     254.88922,
-    20.03604
+    20.03614
    ],
    "g": "m126b",
    "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -20955,12 +20903,12 @@
    "lo": [
     -51.74072,
     254.43088,
-    20.03604
+    20.03614
    ],
    "hi": [
     -51.71467,
     254.88922,
-    20.30167
+    20.30177
    ],
    "g": "m126b",
    "src": "1939 (12B16.5) right end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
@@ -23866,12 +23814,12 @@
   },
   {
    "lo": [
-    -14.36572,
+    -14.71822,
     249.9583,
     6.9581
    ],
    "hi": [
-    -14.03238,
+    -14.38488,
     250.7083,
     7.04143
    ],
@@ -23881,12 +23829,12 @@
   },
   {
    "lo": [
-    -14.36572,
+    -14.46822,
     249.9583,
     7.04143
    ],
    "hi": [
-    -14.28238,
+    -14.38488,
     250.7083,
     7.62477
    ],
@@ -24073,6 +24021,66 @@
    "g": "m165a",
    "src": "5931 (12B16.5) left end, Book 5 support 27.0K: the standard framed connection for 27.0K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)",
    "tag": "conn:5931a:angle"
+  },
+  {
+   "lo": [
+    14.875,
+    253.8042,
+    -6.83325
+   ],
+   "hi": [
+    15.29167,
+    253.84587,
+    -6.3334
+   ],
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): seat PL 1/2, 5\" long",
+   "tag": "conn:5893a:seatPL"
+  },
+  {
+   "lo": [
+    15.10417,
+    252.8042,
+    -7.00007
+   ],
+   "hi": [
+    15.14583,
+    253.8042,
+    -6.3334
+   ],
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): PL 1/2 x 1'-0\" under it, on the side plate's middle",
+   "tag": "conn:5893a:stiffener"
+  },
+  {
+   "lo": [
+    14.875,
+    255.1667,
+    -6.8334
+   ],
+   "hi": [
+    15.375,
+    255.19795,
+    -6.3334
+   ],
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): L 6 x 4 x 3/8 x 0'-6\" on the top flange, 2 - 3/4\"",
+   "tag": "conn:5893a:top"
+  },
+  {
+   "lo": [
+    14.875,
+    255.19795,
+    -6.36465
+   ],
+   "hi": [
+    15.375,
+    255.50003,
+    -6.3334
+   ],
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): L 6 x 4 x 3/8 x 0'-6\" on the top flange, 2 - 3/4\"",
+   "tag": "conn:5893a:top"
   }
  ],
  "bolts": [
@@ -24160,8 +24168,8 @@
     254.52087,
     -38.1253
    ],
-   "c0": -66.09318,
-   "c1": -65.99068,
+   "c0": -66.07402,
+   "c1": -66.17652,
    "d": 1.125,
    "flat": "y",
    "g": "m0b",
@@ -24173,8 +24181,8 @@
     254.81253,
     -38.1253
    ],
-   "c0": -66.09318,
-   "c1": -65.99068,
+   "c0": -66.07402,
+   "c1": -66.17652,
    "d": 1.125,
    "flat": "y",
    "g": "m0b",
@@ -24186,8 +24194,8 @@
     254.52087,
     -37.83363
    ],
-   "c0": -66.09318,
-   "c1": -65.99068,
+   "c0": -66.07402,
+   "c1": -66.17652,
    "d": 1.125,
    "flat": "y",
    "g": "m0b",
@@ -24199,8 +24207,8 @@
     254.81253,
     -37.83363
    ],
-   "c0": -66.09318,
-   "c1": -65.99068,
+   "c0": -66.07402,
+   "c1": -66.17652,
    "d": 1.125,
    "flat": "y",
    "g": "m0b",
@@ -24678,10 +24686,10 @@
    "ax": 0,
    "p": [
     254.52087,
-    38.25
+    38.1249
    ],
-   "c0": -66.05148,
-   "c1": -65.94898,
+   "c0": -66.03232,
+   "c1": -66.13482,
    "d": 1.125,
    "flat": "y",
    "g": "m4a",
@@ -24691,10 +24699,10 @@
    "ax": 0,
    "p": [
     254.81253,
-    38.25
+    38.1249
    ],
-   "c0": -66.05148,
-   "c1": -65.94898,
+   "c0": -66.03232,
+   "c1": -66.13482,
    "d": 1.125,
    "flat": "y",
    "g": "m4a",
@@ -24704,10 +24712,10 @@
    "ax": 0,
    "p": [
     254.52087,
-    37.95833
+    37.83323
    ],
-   "c0": -66.05148,
-   "c1": -65.94898,
+   "c0": -66.03232,
+   "c1": -66.13482,
    "d": 1.125,
    "flat": "y",
    "g": "m4a",
@@ -24717,10 +24725,10 @@
    "ax": 0,
    "p": [
     254.81253,
-    37.95833
+    37.83323
    ],
-   "c0": -66.05148,
-   "c1": -65.94898,
+   "c0": -66.03232,
+   "c1": -66.13482,
    "d": 1.125,
    "flat": "y",
    "g": "m4a",
@@ -27800,8 +27808,8 @@
     254.52087,
     -38.1253
    ],
-   "c0": -46.17658,
-   "c1": -46.07408,
+   "c0": -46.15742,
+   "c1": -46.25992,
    "d": 1.125,
    "flat": "y",
    "g": "m24b",
@@ -27813,8 +27821,8 @@
     254.81253,
     -38.1253
    ],
-   "c0": -46.17658,
-   "c1": -46.07408,
+   "c0": -46.15742,
+   "c1": -46.25992,
    "d": 1.125,
    "flat": "y",
    "g": "m24b",
@@ -27826,8 +27834,8 @@
     254.52087,
     -37.83363
    ],
-   "c0": -46.17658,
-   "c1": -46.07408,
+   "c0": -46.15742,
+   "c1": -46.25992,
    "d": 1.125,
    "flat": "y",
    "g": "m24b",
@@ -27839,8 +27847,8 @@
     254.81253,
     -37.83363
    ],
-   "c0": -46.17658,
-   "c1": -46.07408,
+   "c0": -46.15742,
+   "c1": -46.25992,
    "d": 1.125,
    "flat": "y",
    "g": "m24b",
@@ -28162,10 +28170,10 @@
    "ax": 0,
    "p": [
     254.52087,
-    38.125
+    38.1249
    ],
-   "c0": -46.17658,
-   "c1": -46.07408,
+   "c0": -46.15742,
+   "c1": -46.25992,
    "d": 1.125,
    "flat": "y",
    "g": "m27a",
@@ -28175,10 +28183,10 @@
    "ax": 0,
    "p": [
     254.81253,
-    38.125
+    38.1249
    ],
-   "c0": -46.17658,
-   "c1": -46.07408,
+   "c0": -46.15742,
+   "c1": -46.25992,
    "d": 1.125,
    "flat": "y",
    "g": "m27a",
@@ -28188,10 +28196,10 @@
    "ax": 0,
    "p": [
     254.52087,
-    37.83333
+    37.83323
    ],
-   "c0": -46.17658,
-   "c1": -46.07408,
+   "c0": -46.15742,
+   "c1": -46.25992,
    "d": 1.125,
    "flat": "y",
    "g": "m27a",
@@ -28201,10 +28209,10 @@
    "ax": 0,
    "p": [
     254.81253,
-    37.83333
+    37.83323
    ],
-   "c0": -46.17658,
-   "c1": -46.07408,
+   "c0": -46.15742,
+   "c1": -46.25992,
    "d": 1.125,
    "flat": "y",
    "g": "m27a",
@@ -29932,8 +29940,8 @@
     254.4492,
     7.2083
    ],
-   "c0": -14.38488,
-   "c1": -14.28238,
+   "c0": -14.36572,
+   "c1": -14.46822,
    "d": 1.125,
    "flat": "y",
    "g": "m38b",
@@ -29945,8 +29953,8 @@
     254.74087,
     7.2083
    ],
-   "c0": -14.38488,
-   "c1": -14.28238,
+   "c0": -14.36572,
+   "c1": -14.46822,
    "d": 1.125,
    "flat": "y",
    "g": "m38b",
@@ -29958,8 +29966,8 @@
     254.4492,
     7.49997
    ],
-   "c0": -14.38488,
-   "c1": -14.28238,
+   "c0": -14.36572,
+   "c1": -14.46822,
    "d": 1.125,
    "flat": "y",
    "g": "m38b",
@@ -29971,8 +29979,8 @@
     254.74087,
     7.49997
    ],
-   "c0": -14.38488,
-   "c1": -14.28238,
+   "c0": -14.36572,
+   "c1": -14.46822,
    "d": 1.125,
    "flat": "y",
    "g": "m38b",
@@ -30140,8 +30148,8 @@
     -65.8416,
     254.51951
    ],
-   "c0": 19.96437,
-   "c1": 20.03603,
+   "c0": 19.96447,
+   "c1": 20.03613,
    "d": 0.75,
    "flat": "y",
    "g": "m40a",
@@ -30151,7 +30159,7 @@
    "ax": 0,
    "p": [
     254.51951,
-    19.78207
+    19.78217
    ],
    "c0": -66.00306,
    "c1": -66.08074,
@@ -30164,7 +30172,7 @@
    "ax": 0,
    "p": [
     254.51951,
-    20.21833
+    20.21842
    ],
    "c0": -66.00306,
    "c1": -66.08074,
@@ -30179,8 +30187,8 @@
     -65.8416,
     254.76951
    ],
-   "c0": 19.96437,
-   "c1": 20.03603,
+   "c0": 19.96447,
+   "c1": 20.03613,
    "d": 0.75,
    "flat": "y",
    "g": "m40a",
@@ -30190,7 +30198,7 @@
    "ax": 0,
    "p": [
     254.76951,
-    19.78207
+    19.78217
    ],
    "c0": -66.00306,
    "c1": -66.08074,
@@ -30203,7 +30211,7 @@
    "ax": 0,
    "p": [
     254.76951,
-    20.21833
+    20.21842
    ],
    "c0": -66.00306,
    "c1": -66.08074,
@@ -30218,8 +30226,8 @@
     -46.3641,
     254.54168
    ],
-   "c0": 19.96437,
-   "c1": 20.03603,
+   "c0": 19.96447,
+   "c1": 20.03613,
    "d": 0.75,
    "flat": "y",
    "g": "m40b",
@@ -30229,7 +30237,7 @@
    "ax": 0,
    "p": [
     254.54168,
-    19.78207
+    19.78217
    ],
    "c0": -46.20264,
    "c1": -46.15742,
@@ -30242,7 +30250,7 @@
    "ax": 0,
    "p": [
     254.54168,
-    20.21833
+    20.21842
    ],
    "c0": -46.20264,
    "c1": -46.15742,
@@ -30257,8 +30265,8 @@
     -46.3641,
     254.79168
    ],
-   "c0": 19.96437,
-   "c1": 20.03603,
+   "c0": 19.96447,
+   "c1": 20.03613,
    "d": 0.75,
    "flat": "y",
    "g": "m40b",
@@ -30268,7 +30276,7 @@
    "ax": 0,
    "p": [
     254.79168,
-    19.78207
+    19.78217
    ],
    "c0": -46.20264,
    "c1": -46.15742,
@@ -30281,7 +30289,7 @@
    "ax": 0,
    "p": [
     254.79168,
-    20.21833
+    20.21842
    ],
    "c0": -46.20264,
    "c1": -46.15742,
@@ -30450,7 +30458,7 @@
    "ax": 0,
    "p": [
     254.53505,
-    19.8029
+    19.803
    ],
    "c0": -56.20263,
    "c1": -56.13137,
@@ -30465,8 +30473,8 @@
     -56.38492,
     254.53505
    ],
-   "c0": 19.96436,
-   "c1": 20.00999,
+   "c0": 19.96446,
+   "c1": 20.01009,
    "d": 0.75,
    "flat": "y",
    "g": "m42a",
@@ -30478,8 +30486,8 @@
     -55.94908,
     254.53505
    ],
-   "c0": 19.96436,
-   "c1": 20.00999,
+   "c0": 19.96446,
+   "c1": 20.01009,
    "d": 0.75,
    "flat": "y",
    "g": "m42a",
@@ -30489,7 +30497,7 @@
    "ax": 0,
    "p": [
     254.78505,
-    19.8029
+    19.803
    ],
    "c0": -56.20263,
    "c1": -56.13137,
@@ -30504,8 +30512,8 @@
     -56.38492,
     254.78505
    ],
-   "c0": 19.96436,
-   "c1": 20.00999,
+   "c0": 19.96446,
+   "c1": 20.01009,
    "d": 0.75,
    "flat": "y",
    "g": "m42a",
@@ -30517,8 +30525,8 @@
     -55.94908,
     254.78505
    ],
-   "c0": 19.96436,
-   "c1": 20.00999,
+   "c0": 19.96446,
+   "c1": 20.01009,
    "d": 0.75,
    "flat": "y",
    "g": "m42a",
@@ -30686,8 +30694,8 @@
     254.52087,
     -38.1253
    ],
-   "c0": -25.17628,
-   "c1": -25.07378,
+   "c0": -25.15712,
+   "c1": -25.25962,
    "d": 1.125,
    "flat": "y",
    "g": "m43b",
@@ -30699,8 +30707,8 @@
     254.81253,
     -38.1253
    ],
-   "c0": -25.17628,
-   "c1": -25.07378,
+   "c0": -25.15712,
+   "c1": -25.25962,
    "d": 1.125,
    "flat": "y",
    "g": "m43b",
@@ -30712,8 +30720,8 @@
     254.52087,
     -37.83363
    ],
-   "c0": -25.17628,
-   "c1": -25.07378,
+   "c0": -25.15712,
+   "c1": -25.25962,
    "d": 1.125,
    "flat": "y",
    "g": "m43b",
@@ -30725,8 +30733,8 @@
     254.81253,
     -37.83363
    ],
-   "c0": -25.17628,
-   "c1": -25.07378,
+   "c0": -25.15712,
+   "c1": -25.25962,
    "d": 1.125,
    "flat": "y",
    "g": "m43b",
@@ -33385,45 +33393,6 @@
    "src": "5876 (12B16.5) right end, Book 5 support 283J: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0'-9\" welded 5/8 to the column, 4 - 1 1/8\" A325 through the web"
   },
   {
-   "ax": 1,
-   "p": [
-    15.3749,
-    -6.70867
-   ],
-   "c0": 253.8042,
-   "c1": 253.88153,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")"
-  },
-  {
-   "ax": 1,
-   "p": [
-    15.3749,
-    -6.37533
-   ],
-   "c0": 253.8042,
-   "c1": 253.88153,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")"
-  },
-  {
-   "ax": 1,
-   "p": [
-    15.6249,
-    -6.37533
-   ],
-   "c0": 253.8042,
-   "c1": 253.88153,
-   "d": 0.75,
-   "flat": "z",
-   "g": "m61a",
-   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A: seat PL 1/2 on a PL 1/2 stiffener 1'-0\" deep (4\" out), 3 - 3/4\" bottom, top L6 x 4 x 3/8 x 0'-6\", 2 - 3/4\"; the beam's flange cut 5\" by the column (\"cut not chip\")"
-  },
-  {
    "ax": 2,
    "p": [
     38.8022,
@@ -34883,10 +34852,10 @@
    "ax": 0,
    "p": [
     254.52087,
-    38.125
+    38.1249
    ],
-   "c0": 24.15722,
-   "c1": 24.25972,
+   "c0": 24.17638,
+   "c1": 24.07388,
    "d": 1.125,
    "flat": "y",
    "g": "m71a",
@@ -34896,10 +34865,10 @@
    "ax": 0,
    "p": [
     254.81253,
-    38.125
+    38.1249
    ],
-   "c0": 24.15722,
-   "c1": 24.25972,
+   "c0": 24.17638,
+   "c1": 24.07388,
    "d": 1.125,
    "flat": "y",
    "g": "m71a",
@@ -34909,10 +34878,10 @@
    "ax": 0,
    "p": [
     254.52087,
-    37.83333
+    37.83323
    ],
-   "c0": 24.15722,
-   "c1": 24.25972,
+   "c0": 24.17638,
+   "c1": 24.07388,
    "d": 1.125,
    "flat": "y",
    "g": "m71a",
@@ -34922,10 +34891,10 @@
    "ax": 0,
    "p": [
     254.81253,
-    37.83333
+    37.83323
    ],
-   "c0": 24.15722,
-   "c1": 24.25972,
+   "c0": 24.17638,
+   "c1": 24.07388,
    "d": 1.125,
    "flat": "y",
    "g": "m71a",
@@ -37769,10 +37738,10 @@
    "ax": 0,
    "p": [
     253.60837,
-    38.125
+    38.1249
    ],
-   "c0": 45.1566,
-   "c1": 45.25993,
+   "c0": 45.1766,
+   "c1": 45.07327,
    "d": 1.125,
    "flat": "y",
    "g": "m93a",
@@ -37782,10 +37751,10 @@
    "ax": 0,
    "p": [
     253.90003,
-    38.125
+    38.1249
    ],
-   "c0": 45.1566,
-   "c1": 45.25993,
+   "c0": 45.1766,
+   "c1": 45.07327,
    "d": 1.125,
    "flat": "y",
    "g": "m93a",
@@ -37795,10 +37764,10 @@
    "ax": 0,
    "p": [
     253.60837,
-    37.83333
+    37.83323
    ],
-   "c0": 45.1566,
-   "c1": 45.25993,
+   "c0": 45.1766,
+   "c1": 45.07327,
    "d": 1.125,
    "flat": "y",
    "g": "m93a",
@@ -37808,10 +37777,10 @@
    "ax": 0,
    "p": [
     253.90003,
-    37.83333
+    37.83323
    ],
-   "c0": 45.1566,
-   "c1": 45.25993,
+   "c0": 45.1766,
+   "c1": 45.07327,
    "d": 1.125,
    "flat": "y",
    "g": "m93a",
@@ -42098,7 +42067,7 @@
    "ax": 0,
    "p": [
     254.53505,
-    20.1975
+    20.1976
    ],
    "c0": -51.78593,
    "c1": -51.71467,
@@ -42113,8 +42082,8 @@
     -51.96822,
     254.53505
    ],
-   "c0": 20.03604,
-   "c1": 19.99041,
+   "c0": 20.03614,
+   "c1": 19.99051,
    "d": 0.75,
    "flat": "y",
    "g": "m126b",
@@ -42126,8 +42095,8 @@
     -51.53238,
     254.53505
    ],
-   "c0": 20.03604,
-   "c1": 19.99041,
+   "c0": 20.03614,
+   "c1": 19.99051,
    "d": 0.75,
    "flat": "y",
    "g": "m126b",
@@ -42137,7 +42106,7 @@
    "ax": 0,
    "p": [
     254.78505,
-    20.1975
+    20.1976
    ],
    "c0": -51.78593,
    "c1": -51.71467,
@@ -42152,8 +42121,8 @@
     -51.96822,
     254.78505
    ],
-   "c0": 20.03604,
-   "c1": 19.99041,
+   "c0": 20.03614,
+   "c1": 19.99051,
    "d": 0.75,
    "flat": "y",
    "g": "m126b",
@@ -42165,8 +42134,8 @@
     -51.53238,
     254.78505
    ],
-   "c0": 20.03604,
-   "c1": 19.99041,
+   "c0": 20.03614,
+   "c1": 19.99051,
    "d": 0.75,
    "flat": "y",
    "g": "m126b",
@@ -46247,8 +46216,8 @@
     250.18747,
     7.2081
    ],
-   "c0": -14.38488,
-   "c1": -14.28238,
+   "c0": -14.36572,
+   "c1": -14.46822,
    "d": 1.125,
    "flat": "y",
    "g": "m162b",
@@ -46260,8 +46229,8 @@
     250.47913,
     7.2081
    ],
-   "c0": -14.38488,
-   "c1": -14.28238,
+   "c0": -14.36572,
+   "c1": -14.46822,
    "d": 1.125,
    "flat": "y",
    "g": "m162b",
@@ -46273,8 +46242,8 @@
     250.18747,
     7.49977
    ],
-   "c0": -14.38488,
-   "c1": -14.28238,
+   "c0": -14.36572,
+   "c1": -14.46822,
    "d": 1.125,
    "flat": "y",
    "g": "m162b",
@@ -46286,8 +46255,8 @@
     250.47913,
     7.49977
    ],
-   "c0": -14.38488,
-   "c1": -14.28238,
+   "c0": -14.36572,
+   "c1": -14.46822,
    "d": 1.125,
    "flat": "y",
    "g": "m162b",
@@ -46578,6 +46547,71 @@
    "flat": "z",
    "g": "m163b",
    "src": "5930 right end over its post: 6-AB2-155 detail 507, the beam on the post's 1/2\" plate, 4 - 3/4\" A325 3\" each way"
+  },
+  {
+   "ax": 1,
+   "p": [
+    15.0,
+    -6.68783
+   ],
+   "c0": 255.19795,
+   "c1": 255.13103,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): L 6 x 4 x 3/8 x 0'-6\" on the top flange, 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    15.25,
+    -6.68783
+   ],
+   "c0": 255.19795,
+   "c1": 255.13103,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): L 6 x 4 x 3/8 x 0'-6\" on the top flange, 2 - 3/4\""
+  },
+  {
+   "ax": 1,
+   "p": [
+    14.97917,
+    -6.68783
+   ],
+   "c0": 253.8042,
+   "c1": 253.88153,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): 3 - 3/4\" in the bottom flange (one left out where the column's edge stands)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    15.22917,
+    -6.68783
+   ],
+   "c0": 253.8042,
+   "c1": 253.88153,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): 3 - 3/4\" in the bottom flange (one left out where the column's edge stands)"
+  },
+  {
+   "ax": 1,
+   "p": [
+    15.22917,
+    -6.39617
+   ],
+   "c0": 253.8042,
+   "c1": 253.88153,
+   "d": 0.75,
+   "flat": "z",
+   "g": "m61a",
+   "src": "5893 (16WF36) left end, Book 5 support 343A: 6-AB1-150 detail 343A (before the edge of 706's side plate): 3 - 3/4\" in the bottom flange (one left out where the column's edge stands)"
   }
  ],
  "hangers": [

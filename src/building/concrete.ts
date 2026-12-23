@@ -56,6 +56,75 @@ const IN = 1 / 12, MATS = 'steel_primer';
 const box = (w: World, x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string) =>
   w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag });
 
+/**
+ * v2.12.6 (every casing's joints, one by one): the slabs, casings and curbs stopped at the line of a core column's side plates, with its 1 1/2" recess (the plate set back
+ * between them) left open behind, or up to 1" off a flange.  Concrete is cast on to the column: where a level's concrete stands within 2" of a column the gap is filled, the recess behind it too,
+ * as high and as wide as the concrete before it, and of a piece with it.  (Not the ribs in the deck, nor a sloping piece.)
+ */
+function castToColumns(w: World, lv: string): number {
+  type S = World['solids'][number]; const R = 2.1 * IN, MIN = 0.03 * IN;
+  const conc: { s: S; b: ReturnType<typeof solidAABB> }[] = [], cols = new Map<string, { s: S; b: ReturnType<typeof solidAABB> }[]>();
+  const re = new RegExp(`^arch:${lv}:(slab|strip|casing|curb|fill|pad|band|edge|wall|downstand|sill)$`), rest: { s: S; b: ReturnType<typeof solidAABB> }[] = [];
+  for (const s of w.solids) if (re.test(s.tag) && s.cuts.every(c => Math.abs(c[0] * s.basis[0][1] + c[1] * s.basis[1][1] + c[2] * s.basis[2][1]) < 1e-6) && s.basis.some(a => Math.abs(a[1]) > 0.999)) conc.push({ s, b: solidAABB(s) }); else if (s.tag.startsWith(`arch:${lv}:`)) rest.push({ s, b: solidAABB(s) });
+  if (!conc.length) return 0;
+  const Y0 = Math.min(...conc.map(c => c.b.min[1])), Y1 = Math.max(...conc.map(c => c.b.max[1]));
+  for (const s of w.solids) {
+    const m = s.tag.match(/^col:(core|interior):(\d+):(pl\w*|flange|web|cover)/); if (!m || s.cuts.length || s.c[1] - s.h[0] - s.h[1] - s.h[2] > Y1 || s.c[1] + s.h[0] + s.h[1] + s.h[2] < Y0) continue;
+    const no = m[1] === 'core' ? m[2] : `i${m[2]}`, l = cols.get(no), e = { s, b: solidAABB(s) }; if (l) l.push(e); else cols.set(no, [e]);
+  }
+  const grid = (v: number[], a: number, b: number) => { const o: number[] = []; for (const q of [a, ...v.filter(x => x > a && x < b), b].sort((x, y) => x - y)) if (!o.length || q - o[o.length - 1] > 2e-5) o.push(q); return o; };
+  const at = (G: number[], x: number) => { let i = 0, j = G.length - 1; while (i < j) { const m = (i + j) >> 1; if (G[m] < x) i = m + 1; else j = m; } return i && x - G[i - 1] < G[i] - x ? i - 1 : i; };           // (the nearest line)
+  const out: { x: number[]; y: number[]; z: number[]; s: S; no: string }[] = [];
+  for (const [no, C] of cols) {
+    const deep = (no[0] === 'i' ? 10 : 1.6) * IN;      // the recess behind the outline: 1 1/2" at a core column, half a flange at an interior one (on to its web)
+    const lo = [0, 1, 2].map(k => Math.min(...C.map(c => c.b.min[k])) - R * 1.2), hi = [0, 1, 2].map(k => Math.max(...C.map(c => c.b.max[k])) + R * 1.2);
+    const K = conc.filter(c => [0, 1, 2].every(k => c.b.min[k] < hi[k] && c.b.max[k] > lo[k])); if (!K.length) continue;
+    const ya = Math.min(...K.map(c => c.b.min[1])), yb = Math.max(...K.map(c => c.b.max[1])), O = rest.filter(c => [0, 1, 2].every(k => c.b.min[k] < hi[k] && c.b.max[k] > lo[k])), all = [...K, ...C, ...O];
+    const X = grid(all.flatMap(c => [c.b.min[0], c.b.max[0]]), lo[0], hi[0]), Z = grid(all.flatMap(c => [c.b.min[2], c.b.max[2]]), lo[2], hi[2]), Y = grid(all.flatMap(c => [c.b.min[1], c.b.max[1]]), ya, yb);
+    const nx = X.length - 1, ny = Y.length - 1, nz = Z.length - 1, A = new Int32Array(nx * ny * nz), id = (i: number, j: number, k: number) => (j * nz + k) * nx + i;   // 0 air, -1 the column, n the concrete K[n - 1]
+    const put = (c: { s: S; b: { min: ArrayLike<number>; max: ArrayLike<number> } }, v: number) => {
+      const r = [[X, 0], [Y, 1], [Z, 2]].map(([G, a]) => [at(G as number[], Math.max(c.b.min[a as number], (G as number[])[0])), at(G as number[], Math.min(c.b.max[a as number], (G as number[]).at(-1)!))]);
+      for (let j = r[1][0]; j < r[1][1]; j++) for (let k = r[2][0]; k < r[2][1]; k++) for (let i = r[0][0]; i < r[0][1]; i++) {
+        if (c.s.cuts.length) { const d = [(X[i] + X[i + 1]) / 2 - c.s.c[0], (Y[j] + Y[j + 1]) / 2 - c.s.c[1], (Z[k] + Z[k + 1]) / 2 - c.s.c[2]], p = c.s.basis.map(a => a[0] * d[0] + a[1] * d[1] + a[2] * d[2]); if (c.s.cuts.some(q => q[0] * p[0] + q[1] * p[1] + q[2] * p[2] > q[3])) continue; }
+        A[id(i, j, k)] = v;
+      }
+    };
+    K.forEach((c, n) => put(c, n + 1)); for (const c of C) put(c, -1);
+    const F = new Int32Array(A.length), near = [0, 2].map(k => [lo[k] + R * 1.2, hi[k] - R * 1.2]);          // (the column's own outline: a piece within 2" of it goes on into the recess behind)
+    for (let j = 0; j < ny; j++) for (const ax of [0, 1]) for (let q = 0; q < (ax ? nx : nz); q++) {
+      const G = ax ? Z : X, n = G.length - 1, cell = (t: number) => ax ? id(q, j, t) : id(t, j, q);
+      for (let t = 1; t < n; t++) {
+        if (A[cell(t)] || !A[cell(t - 1)]) continue; let e = t; while (e < n && !A[cell(e)]) e++; if (e === n) break;
+        const a = A[cell(t - 1)], b = A[cell(e)], g = G[e] - G[t];
+        if ((a < 0) !== (b < 0) && g > MIN && g < R + deep && (a > 0 ? near[ax][0] - G[t] : G[e] - near[ax][1]) < R) for (let u = t; u < e; u++) if (!F[cell(u)]) F[cell(u)] = Math.max(a, b);
+        t = e;
+      }
+    }
+    // (what else stands there keeps its place: a sloping piece, by its box)
+    A.fill(0); for (const c of O) put({ s: { ...c.s, cuts: [] }, b: c.b }, 1); for (let u = 0; u < A.length; u++) if (A[u]) F[u] = 0;
+    // the cells of one piece of concrete in boxes: along x, then z, then up
+    for (let j = 0; j < ny; j++) for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) {
+      const v = F[id(i, j, k)]; if (!v) continue; let i1 = i + 1, k1 = k + 1, j1 = j + 1;
+      while (i1 < nx && F[id(i1, j, k)] === v) i1++;
+      const row = (jj: number, kk: number) => { for (let u = i; u < i1; u++) if (F[id(u, jj, kk)] !== v) return false; return true; };
+      while (k1 < nz && row(j, k1)) k1++;
+      up: while (j1 < ny) { for (let kk = k; kk < k1; kk++) if (!row(j1, kk)) break up; j1++; }
+      for (let jj = j; jj < j1; jj++) for (let kk = k; kk < k1; kk++) for (let u = i; u < i1; u++) F[id(u, jj, kk)] = 0;
+      if (X[i1] - X[i] > MIN && Z[k1] - Z[k] > MIN && Y[j1] - Y[j] > MIN) out.push({ x: [X[i], X[i1]], y: [Y[j], Y[j1]], z: [Z[k], Z[k1]], s: K[v - 1].s, no });
+    }
+  }
+  // a plate's or a flange's edge in the same plane as the fill's side would flicker (RULES 125): that side 1/32" back
+  const near = out.length ? w.solids.filter(s => s.tag.startsWith(`str:${lv}:`) && !/:(bolt|fillet|weld|stud)/.test(s.tag) && s.c[1] - 3 < Y1 && s.c[1] + 3 > Y0).map(solidAABB) : [];
+  for (const o of out) for (const b of near) {
+    const f = [o.x, o.y, o.z]; if (f.some((q, k) => b.min[k] > q[1] + 1e-3 || b.max[k] < q[0] - 1e-3)) continue;
+    for (const k of [0, 1, 2]) if ([0, 1, 2].every(q => q === k || Math.min(b.max[q], f[q][1]) - Math.max(b.min[q], f[q][0]) > 1e-3)) {
+      if (Math.abs(b.min[k] - f[k][0]) < 1e-3) f[k][0] += IN / 32; if (Math.abs(b.max[k] - f[k][1]) < 1e-3) f[k][1] -= IN / 32;
+    }
+  }
+  for (const o of out) if ([o.x, o.y, o.z].every(q => q[1] - q[0] > MIN)) w.solid({ c: [(o.x[0] + o.x[1]) / 2, (o.y[0] + o.y[1]) / 2, (o.z[0] + o.z[1]) / 2], h: [(o.x[1] - o.x[0]) / 2, (o.y[1] - o.y[0]) / 2, (o.z[1] - o.z[0]) / 2], mat: o.s.mat, src: `${o.s.src}; cast on to column ${o.no.replace('i', 'interior ')}`, tag: o.s.tag });
+  return out.length;
+}
+
 export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8'): { notes: string[] } {
   const D = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6, F7: f7, F8: f8 }[level] as unknown as Data, lv = level.toLowerCase();
   const ft = (e: number) => { const r = e - 242, f = Math.floor(r + 1e-6); return `+${f}'-${Math.round((r - f) * 12)}"`; };
@@ -237,6 +306,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
       clips++;
     }
   }
+  castToColumns(w, lv);                                                                     // v2.12.6
   const deck = D.deck ? buildDeck(w, D.deck, lv) : null;      // v2.12.3: Floor 7's steel deck, the slab on it
   const lv2 = new Map<string, number>(); for (const b of D.bays) if (!b.opening) lv2.set(ft(b.top), (lv2.get(ft(b.top)) ?? 0) + 1);
   return { notes: [`${level} concrete: ${(D.walls ?? []).length} step-wall pieces, ${(D.stairs ?? []).length} iron stairs, ${(D.steps ?? []).length} steps, ${D.slabs.length} slab pieces, ${(D.polys ?? []).length} corner pieces, ${(D.boxes ?? []).length} band / down-stand / curb / topping pieces (bays by top: ${[...lv2].map(([k, n]) => `${k} ${n}`).join(', ')}), ${D.bays.filter(b => b.opening).length} openings, ${D.casings.length} casing pieces, ${clips} soffit clips,${deck ? ` ${deck.ribs} deck ribs in ${deck.pieces} folds,` : ''} ${cast} slab pieces cast round the flanges in their soffit`] };

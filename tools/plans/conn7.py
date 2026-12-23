@@ -154,7 +154,11 @@ PICK = {
     # 725 (231): Z-Z both
     (3944, '804'): 'Z-Z', (3967, '804'): 'Z-Z',
 }
-NOA_GAP = {'709': 6.0}
+# v2.12.6: A on 6-AB1-234 runs from the column's reference line to the bolts' NEAREST row, never to the beam's end (that stands 1/2" off the
+# face); the plans' 6" from the face is where PL 1 (the deck's studs) stops, 2" past the flange plate R where there is one.  Built until
+# then with the ends at A and 6" off the face (709).
+RECESS = 1.5                      # the box's end plate stands 1 1/2" in from its side plates' edges (3-A1)
+FIRST = 1.75; PL1_END = 6.0; PL1_R = 2.0
 # 19-AB-912 (revision after fabrication, 10-7-68; Book 5 remarks 6 / 7 / 4 and 3988's right support): two new L 3 x 3 x 1/2 under the
 # connection the schedule shows, welded 3/8 to the web and the support (1" return T & B); length by beam (3916: the sketch that names it)
 RAF912 = {(3988, 'right'): 6.0, (3915, 'left'): 10.0, (3915, 'right'): 10.0, (3977, 'left'): 10.0, (3977, 'right'): 10.0,
@@ -248,7 +252,8 @@ def place(members, sh, axis, CB, CORE_P, INT_P, notes):
                     # 727 / 726 section a-a: seat on a stiffener, top clip, web angles welded to the column; the end 1/2" off its face
                     new = face - sg * 0.5 * IN; rec['aa'] = AA[(det, frm)]
                 elif (det, frm) in FORCE:
-                    sec = [s_ for s_ in D7[det] if s_['name'] == FORCE[(det, frm)]][0]; rec['sec'] = sec; new = ctr - sg * sec['A'] * IN
+                    sec = [s_ for s_ in D7[det] if s_['name'] == FORCE[(det, frm)]][0]; rec['sec'] = sec; new = face - sg * 0.5 * IN; rec['a1'] = sec['A'] - abs(new - ctr) / IN
+                    if not 1.0 <= rec['a1'] <= 4.0: rec['a1'] = FIRST
                     if (det, frm) == ('727', 'N'):
                         # Y1-Y1 (3934): into the H's web between the flanges (A 0'-4"). The 16WF36, 3 1/2" off the column's centre line, is
                         # 7" from it at its flange's edge and the flanges' fillets start 5 5/8" out, so the beam stops 1/2" off the flange
@@ -266,11 +271,12 @@ def place(members, sh, axis, CB, CORE_P, INT_P, notes):
                         if len(D7[det]) != 1: raise SystemExit(f'conn7: no PICK for {m["no"]} at {e["id"]} (detail {det}: {[s_["name"] for s_ in D7[det]]})')
                         nm = D7[det][0]['name']
                     sec = next(s_ for s_ in D7[det] if s_['name'] == nm); rec['sec'] = sec
-                    if sec['A'] is not None and abs(sec['A'] - dist) < 4.0: new = ctr - sg * sec['A'] * IN
-                    else:
-                        # no A on the sheet (or one that does not fit this column): the plan's gap from the face
-                        new = face - sg * NOA_GAP.get(det, 0.5) * IN
-                        if sec['A'] is not None: notes.append(f'{m["no"]} at {e["id"]}: {det} {nm} A {sec["A"]}" does not fit the column ({dist:.2f}" to its face); end left {NOA_GAP.get(det, 0.5)}" off the face')
+                    if ax == 1 and kind == 'box' and e['id'] in BOXIN and abs(m[end][0] - c['x']) / IN + bf / 2 + 0.25 <= BOXIN[e['id']]:
+                        face += sg * RECESS * IN                     # (710, 721, 722, 725: a flange narrower than the opening goes in between the side plates)
+                    new = face - sg * 0.5 * IN; a1 = sec['A'] - abs(new - ctr) / IN if sec['A'] is not None else FIRST
+                    if not 1.0 <= a1 <= 4.0:
+                        notes.append(f'{m["no"]} at {e["id"]}: {det} {nm} A {sec["A"]}" does not fit the column ({dist:.2f}" to its face); the first bolts {FIRST}" from the end'); a1 = FIRST
+                    rec['a1'] = a1
                 elif det in H7: new = m[end][ax] - sg * 0.5 * IN; rec['h'] = True
                 elif det in P733: new = m[end][ax] - sg * 0.5 * IN
                 elif det in SP: new = face - sg * 6 * IN
@@ -510,9 +516,10 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                     s = rec['sec']; src = f'{src0}: {ref(det)} section {s["name"]} (P {s["P"]}, Q {s["Q"]}, R {s["R"]}, B {s["B"]}", K {s["K"]}, L {s["L"]})'
                     Pw, Pt = s['P']; Qw, Qt = s['Q']; Bd = s['B']; Ln = s['L'] or (4, .75)
                     nrow = max(1, math.ceil(Ln[0] / 2)); pit = 3.375 if Ln[1] >= 1.125 else 3.0
-                    qlen = 2.0 + (nrow - 1) * pit + 1.5
+                    a1 = rec.get('a1', 2.0) if not rec.get('inside') else 2.0; z6 = s['kind'] == 'z' and det not in ('717',) and Ln[0]
+                    qlen = a1 + (nrow - 1) * pit + (1.0 if z6 else 1.5)              # (a 'z' seat's first figure is its length from the face, 6 1/4"; the plans draw it 6" across)
                     if not Ln[0]: qlen = max(qlen, Pw - gap)          # no bolts in it (715 b-b): the seat out over its stiffener
-                    qw = max(Qw, bf); inner = BOXIN.get(e['id']) if ax == 1 else None
+                    qw = max(Qw, bf) if not z6 else 7.0 if det == '721' else 6.0; gq = min(g_, 3.5) if z6 else g_; inner = BOXIN.get(e['id']) if ax == 1 else None
                     if inner: qw = min(qw, 2 * inner - 0.125)          # between the box's PL2s (an end along z on PL1)
                     ins = rec.get('inside')
                     if ins:
@@ -531,19 +538,19 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                         fr.box(-gap, qlen, -qw / 2, qw / 2, Bt - Qt * IN, Bt, src, tag + ':Q')
                     fr.box(-gap, -gap + Pw, -Pt / 2, Pt / 2, Bt - Qt * IN - Bd * IN, Bt - Qt * IN, src, tag + ':P')
                     for r in range(nrow if Ln[0] else 0):
-                        for sv in ((-g_ / 2, g_ / 2) if Ln[0] >= 2 * (r + 1) else (g_ / 2,)):
-                            fr.vbolt(2.0 + r * pit, sv, Bt - Qt * IN, Bt + tf * IN, Ln[1], src)
+                        for sv in ((-gq / 2, gq / 2) if Ln[0] >= 2 * (r + 1) else (gq / 2,)):
+                            fr.vbolt(a1 + r * pit, sv, Bt - Qt * IN, Bt + tf * IN, Ln[1], src)
                     if s['kind'] == 'fp' and s['R'] and s['K']:
                         Rw, Rt = s['R']; Kn = s['K']; nk = max(1, math.ceil(Kn[0] / 2)); pk = 3.375 if Kn[1] >= 1.125 else 3.0
-                        rlen = 2.0 + (nk - 1) * pk + 1.5
+                        rlen = a1 + (nk - 1) * pk + 1.5
                         rw = max(Rw, bf) if not inner else min(max(Rw, bf), 2 * inner - 0.125)
                         if ins:
                             fr.box(-gap, -ins[0], max(-rw / 2, ins[2]), min(rw / 2, ins[1]), T, T + Rt * IN, src, tag + ':R')
                             fr.box(-ins[0], rlen, -rw / 2, rw / 2, T, T + Rt * IN, src, tag + ':R')
                         else: fr.box(-gap, rlen, -rw / 2, rw / 2, T, T + Rt * IN, src, tag + ':R')
                         for r in range(nk):
-                            for sv in ((-g_ / 2, g_ / 2) if Kn[0] >= 2 * (r + 1) else (g_ / 2,)): fr.vbolt(2.0 + r * pk, sv, T + Rt * IN, T - tf * IN, Kn[1], src)
-                        cuts[(i, end)] = rlen + 0.25
+                            for sv in ((-g_ / 2, g_ / 2) if Kn[0] >= 2 * (r + 1) else (g_ / 2,)): fr.vbolt(a1 + r * pk, sv, T + Rt * IN, T - tf * IN, Kn[1], src)
+                        cuts[(i, end)] = rlen + PL1_R
                     elif s.get('clip'):
                         fl, ul, ct, cln, cn, cd, offs, side = s['clip']
                         cl = f'{src0}: {ref(det)} section {s["name"]}: top clip L {fl:g} x {ul:g} x {ct:g} x 0\'-{cln:g}", {cn} - {cd:g}" A325'
@@ -553,14 +560,11 @@ def build(members, sh, axis, CB, KIN, info, by_girder):
                         cuts[(i, end)] = fl - gap + 0.25
                     else:
                         # the top clip L 4 x 4 x 3/8 x 0'-4" (6-AB1-234 Z-Z, min.): its horizontal leg on the flange, the other up the face
-                        # (where the plan leaves the beam 6" off the face, 709, the clip's flat leg spans the gap onto the flange: "clip angle
-                        # or plate (see plan)")
                         ce = max(4 - gap, 3.0)
-                        cl = f'{src0}: {ref(det)} / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 (min. 0\'-4")' + (f', its flat leg {ce + gap:g}" across the {gap:g}" gap' if gap > 1 else '')
+                        cl = f'{src0}: {ref(det)} / 6-AB1-234 Z-Z: top clip L 4 x 4 x 3/8 (min. 0\'-4"), welded to the column and the flange'
                         fr.box(-gap, ce, -2, 2, T, T + .375 * IN, cl, tag + ':clip')
                         fr.box(-gap, .375 - gap, -2, 2, T + .375 * IN, T + 4 * IN, cl, tag + ':clip')
-                        [fr.vbolt(ce - 1.75, sv, T + .375 * IN, T - tf * IN, .75, cl) for sv in (-1.5, 1.5)]
-                        cuts[(i, end)] = ce + 0.25
+                        cuts[(i, end)] = PL1_END - gap
                 elif rec.get('h') or det in P733:
                     if det in P733: Pt, Qt, A, Kn = P733[det]; nm = f'{ref(det)}: P {Pt}, Q {Qt}, A {A}", K {Kn[0]} - {Kn[1]}"'
                     else:
@@ -884,6 +888,11 @@ def row(members, sh, axis, CB, parts, bolts):
                     oo = o['ends'].get(oe)
                     if oo and oo.get('to') == 'beside' and oo.get('id') == e['id'] and abs(o[oe][ax] - m[end][ax]) < 1e-3 and abs(o[oe][1 - ax] - m[end][1 - ax]) < 0.05:
                         So = sh(o['shape']); oth = (o['top'], o['top'] - So['d'], So['tf'] / IN)
+            # the shims (705, 707, 719: "Shim", "Shim PL"): under R and over Q at the shallower beam of the pair
+            for sd in ((-1, 1) if partner else (1,)):
+                bt_, bb_, _ = own if sd > 0 else oth; a0_, a1_ = sorted([0.25 * sd + (A0 if sd > 0 and A0 > 0 else 0.0), sd * (A1 if sd > 0 else Lh)])
+                if T - bt_ > 0.03 * IN: fr.box(a0_, a1_, *lat(min(Rw, bf)), bt_, T, src + f'; the shim under R ({(T - bt_) / IN:.2f}")', tag + ':shim')
+                if bb_ - Bt > 0.03 * IN: fr.box(a0_, a1_, *lat(min(Qw, bf)), Bt, bb_, src + f'; the shim over Q ({(bb_ - Bt) / IN:.2f}")', tag + ':shim')
             # the webs of beams framing into this row (or its partner) within the splice: no bolt where a web lands (705 section b-b)
             webs = []
             for o in members:

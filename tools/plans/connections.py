@@ -1017,9 +1017,10 @@ def build(members, posts, sh, axis, CB, col_face, extra=None):
                     L = {8: 6, 10: 7, 12: 9}.get(int(round(d)), 9); t = 1.0
                     lo, hi = web_zone(m, end); em = (lo + hi) / 2; e0, e1 = em - L / 2 * IN, em + L / 2 * IN
                     src = f'{src0}: 6-AB1-90.6 detail 283J: L8 x 4 x 1 x 0\'-{L}" welded 5/8 to the column, 4 - 1 1/8" A325 through the web'
-                    fr.box(0, t, tw / 2, tw / 2 + 4, e0, e1, src, tag + ':angle'); fr.box(t, 8, tw / 2, tw / 2 + t, e0, e1, src, tag + ':angle')
+                    c_ = CB[e['id']]; sd = 1 if fr.lat >= (c_['x'], c_['z'])[1 - fr.ax] else -1      # (v2.12.6: section b-b: the 4" leg on the edge of the side plate nearer the web, not over the opening)
+                    fr.box(0, t, *sorted((sd * tw / 2, sd * (tw / 2 + 4))), e0, e1, src, tag + ':angle'); fr.box(t, 8, *sorted((sd * tw / 2, sd * (tw / 2 + t))), e0, e1, src, tag + ':angle')
                     for a in (3.0, 6.5):
-                        for ee in rows(2, 3.5 if L >= 7 else 3, em): fr.bolt(a, 0, ee, 's', -tw / 2, tw / 2 + t, 1.125, src)
+                        for ee in rows(2, 3.5 if L >= 7 else 3, em): fr.bolt(a, 0, ee, 's', -sd * tw / 2, sd * (tw / 2 + t), 1.125, src)
                 elif det == '755':
                     tab(fr, m, end, TAB['755'], f'{src0}: {TAB["755"]["src"]}', tag)
                 elif det in KIPS:

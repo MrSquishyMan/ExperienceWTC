@@ -503,6 +503,6 @@ op = [dict(what=o[-1], x0=o[0], x1=o[1], z0=o[2], z1=o[3]) for o in OPEN + ARC]
 out = dict(level='F1', source='SCA-11 rev 3 / SCA-12 rev 4 (Concrete plans floor 1, El 310\'); 8-AB1-5 / 6, 8-AB3-2, 8-AB4-14', raster_in=R * 12, slabs=slabs, casings=casings, boxes=boxes, polys=polys, rakes=RAKES, prisms=prisms, guards=GUARDS, ladders=LADDERS, walls=[], stairs=[], steps=[],
            ramps=[], bays=[], openings=op, zones=[])
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'f1')
-import casing_ends; casing_ends.apply('f1', out, ms)
+import casing_ends; casing_ends.apply('f1', out, ms); from joints import flush; flush(out, 'f1')          # (v2.12.6)
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'f1_concrete.json'), 'w', newline='\n'), indent=0)
 print(len(slabs), 'slab pieces', dict(Counter(round(s['top'], 3) for s in slabs)), ';', len(casings), 'casing pieces;', dict(Counter(b['tag'] for b in boxes)), 'boxes;', len(polys), 'polygons;', len(op), 'openings')

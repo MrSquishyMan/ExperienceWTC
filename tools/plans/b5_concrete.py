@@ -848,6 +848,7 @@ for (x, z, what), d_ in zip(through, OD):
     for b in slabs + casings + boxes:
         bot_, top_ = (b['top'] - b['t'], b['top']) if 't' in b else (b['bot'], b['top'])
         if b['x0'] <= x + r_ + 1e-3 and b['x1'] >= x - r_ - 1e-3 and b['z0'] <= z + r_ + 1e-3 and b['z1'] >= z - r_ - 1e-3: iv.append((bot_, top_))
+    if what == 'hanger': iv = [(max(a_, 252.6667), b_) for a_, b_ in iv if b_ > 252.6667]          # v2.12.6: from the beam the pipe stands on
     iv.sort(); merged = []
     for a_, b_ in iv:
         if merged and a_ <= merged[-1][1] + 1e-4: merged[-1][1] = max(merged[-1][1], b_)

@@ -191,7 +191,9 @@ def col_span(cid, ax, sgn, lat, half, el):
 
 # ---------------------------------------------------------------- the Revit centre lines (S-A-4, p6), registered with the S-A-1 frame
 P6 = list(paths(to_svg(PDF, 6, '/tmp/wtc_svg_m6.svg')))
-F = dict(x0=1457.665, y0=1187.5375, k=9.0021389)
+# (v2.12.6: registered again on the printout in the user's Dropbox, 17 - CAD Drawings/Davis/PDF drawings, a hair larger than the one read in v2.2.17:
+# the same plan positions to 0.0003')
+F = dict(x0=1457.58548, y0=1187.88574, k=9.004771)
 SEG = []
 for sw, col, cl, pts in P6:
     if abs(sw - 1.8) > 0.01: continue
@@ -899,7 +901,7 @@ out = dict(level='B4', name='Sub-Level 3 framing (El 264), SA-4 rev 6', ref=REF,
            members=members, posts=[], conn_parts=C_PARTS, bolts=C_BOLTS, studs=STUDS, notes=notes)
 for m in out['members']: m.pop('fix', None); m.pop('drawn', None)
 p = os.path.join(ROOT, 'data', 'tower_a', 'b4_framing.json')
-json.dump(out, open(p, 'w'), indent=1)
+json.dump(out, open(p, 'w', newline='\n'), indent=1)
 print('moved to their strings:', len(moved)); [print('  ', *mv) for mv in moved]
 print(len(members), 'members;', sum(1 for m in members if m['pl']), 'with PL 1')
 print('\n'.join(notes))

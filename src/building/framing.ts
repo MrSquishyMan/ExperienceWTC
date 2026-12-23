@@ -106,6 +106,143 @@ type SolidT = World['solids'][number];
 const probe = (c: V3, h: V3, basis: [V3, V3, V3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) => ({ c, h, basis, cuts: [] } as unknown as SolidT);
 const hitsAny = (p: SolidT, near: SolidT[]) => near.some(s => solidDepth(p, s) > 1e-4);
 
+type Part = NonNullable<Level['conn_parts']>[number];
+/**
+ * v2.12.6 (the user: "make sure connectors are on the correct side of the beams and columns"): a column's face is often its two side plates' edges with the
+ * plate between them set back 1 1/2".  6-AB1-160 (353), -90 (283), -182 (375), -240 (733), -254 (756), -156 (349): the clip angle stands on the plate set back, the
+ * seat's plate and the plate under it run in to it, narrowed to the opening (1" max. clear each side); the beam's end too at 348, 349 and 353.  The level's data put
+ * all of them on the side plates' edges: what stands before the opening is carried in here, part by part, by what steel stands behind it at its own height.
+ */
+function recess(w: World, L: Level, g: string, G: { parts: Part[]; bolts: Bolt[] }, d: V3, n: { clips: number; plates: number; ends: number }): { parts: Part[]; bolts: Bolt[] } {
+  const mi = Number(g.slice(1, -1)), m = L.members[mi] as Member | undefined, e = g.slice(-1) as 'a' | 'b'; if (!G.parts.length) return G;
+  const lo0 = [0, 1, 2].map(j => Math.min(...G.parts.map(P => P.lo[j]))), hi0 = [0, 1, 2].map(j => Math.max(...G.parts.map(P => P.hi[j])));
+  const p: [number, number] = m && m.ends[e]?.to === 'col' ? m[e] : [(lo0[0] + hi0[0]) / 2, (lo0[2] + hi0[2]) / 2], q = m ? m[e === 'a' ? 'b' : 'a'] : p, IN3 = 3.2 * IN;
+  const cols = colsNear(w, p[0], p[1]); if (!cols.length) return G;
+  const others = partsNear(L, p[0], p[1]).filter(o => o.g !== g && [0, 2].every(j => o.lo[j] < p[j / 2] + 1.5 && o.hi[j] > p[j / 2] - 1.5));
+  let k = Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1]) ? 0 : 2, l = 2 - k, sg = Math.sign(p[k / 2] - q[k / 2]) || 1, F = p[k / 2], faced = m?.ends[e]?.to === 'col';       // k: the axis the connection faces the column along, sg: towards it; F: the face
+  /** the way from the face to the first steel behind it at a point (lateral, El); 0: on it; 9: none within 3" (d: how far the end was drawn back off a brace's plate) */
+  const way = (t: number, el: number, from = F) => {
+    const c: V3 = [0, yOf(el), 0], v: V3 = [0, 0, 0]; c[k] = from + d[k]; c[l] = t + d[l]; v[k] = sg; let u = 9;
+    for (const s of cols) u = Math.min(u, enter(s, c, v, .03 * IN));
+    for (const o of others) { if (c[1] < yOf(o.lo[1]) || c[1] > yOf(o.hi[1]) || c[l] < o.lo[l] || c[l] > o.hi[l]) continue; const a = sg > 0 ? o.lo[k] - c[k] : c[k] - o.hi[k], b = sg > 0 ? o.hi[k] - c[k] : c[k] - o.lo[k]; if (b > .03 * IN) u = Math.min(u, a); }
+    return u > IN3 ? 9 : u < .1 * IN ? 0 : u;
+  };
+  /** where the opening round a lateral point ends */
+  const edge = (t: number, el: number, dir: number, from = F) => { const c: V3 = [0, yOf(el), 0], v: V3 = [0, 0, 0]; c[k] = from + d[k] + sg * .5 * IN; c[l] = t + d[l]; v[l] = dir; let u = 2.2; for (const s of cols) u = Math.min(u, enter(s, c, v, 0)); return t + dir * Math.max(0, u); };
+  const parts = [...G.parts], bolts = [...G.bolts], out: Part[] = [], done = new Set<Part>(), k0 = k, sg0 = sg;
+  const near = (P: Part) => (sg > 0 ? P.hi[k] : P.lo[k]);
+  // the angles: the leg before the opening goes in to the plate behind it, its other leg and their bolts with it
+  for (const P of parts) {
+    if (done.has(P) || !(/(top[LR]?|clip|seat)$/.test(P.tag) || (/angle$/.test(P.tag) && /detail 759/.test(P.src))) || P.poly) continue;
+    const t = [0, 1, 2].map(j => P.hi[j] - P.lo[j]), th = t[0] < t[2] ? 0 : 2; if (t[th] > 1.1 * IN || t[th] > t[1] / 2 || t[th] > t[2 - th] / 2) continue;                                      // (an upright leg)
+    const rest = parts.filter(o => o !== P && o.tag === P.tag && [0, 1, 2].every(j => o.lo[j] < P.hi[j] + .02 * IN && o.hi[j] > P.lo[j] - .02 * IN)); if (!rest.length) continue;
+    const kk = k, ss = sg; k = th; l = 2 - k; sg = Math.sign((P.lo[k] + P.hi[k]) - (rest[0].lo[k] + rest[0].hi[k])) || 1; const back = () => { k = kk; l = 2 - k; sg = ss; };
+    if (rest[0].hi[k] - rest[0].lo[k] < 2 * IN) { back(); continue; }
+    const el = (P.lo[1] + P.hi[1]) / 2, lc = (P.lo[l] + P.hi[l]) / 2; if (way(lc, el, near(P)) < .1 * IN || (Math.max(Math.abs(p[0]), Math.abs(p[1])) < 100 && (Math.abs(edge(lc, el, -1, near(P)) - lc) > 2 || Math.abs(edge(lc, el, 1, near(P)) - lc) > 2))) { back(); continue; }     // (between two side plates; a perimeter column's face behind the plane of its struts' and braces' plates)
+    const NL = 24, W = Array.from({ length: NL }, (_, i) => Math.min(...[.03, .25, .5, .75, .97].flatMap(b => [[.02, b], [.98, b]]).map(([a, b]) => way(P.lo[l] + (P.hi[l] - P.lo[l]) * (i + a) / NL, P.lo[1] + (P.hi[1] - P.lo[1]) * b, near(P)))));
+    if (DBG) console.log('RC', P.tag, P.src.match(/detail (\w+)/)?.[1], 'k', k, 'near', near(P).toFixed(3), W.map(v => (v / (v < 9 ? IN : 1)).toFixed(1)).join(' '));
+    let by = [...W].filter(v => v > 0 && v < 9).sort((a, b) => a - b)[Math.floor(W.filter(v => v > 0 && v < 9).length / 2)]; if (by === undefined) { back(); continue; }
+    // (the longest stretch that goes all the way in; the leg cut there clear of a weld or the side plate)
+    let i0 = 0, i1 = 0; for (let i = 0, j = 0; i <= NL; i++) if (i === NL || W[i] < by - .06 * IN || W[i] === 9) { if (i - j > i1 - i0) { i0 = j; i1 = i; } j = i + 1; }
+    if (i1 - i0 < NL * .5) { back(); continue; }
+    let c0 = P.lo[l] + (P.hi[l] - P.lo[l]) * (i0 / NL) + (i0 ? .03 * IN : 0), c1 = P.lo[l] + (P.hi[l] - P.lo[l]) * (i1 / NL) - (i1 < NL ? .03 * IN : 0);
+    if (rest.some(o => Math.min(c1, o.hi[l]) - Math.max(c0, o.lo[l]) < .75 * (o.hi[l] - o.lo[l]) - 1e-6)) { by = Math.min(...W); c0 = P.lo[l]; c1 = P.hi[l]; if (by < .5 * IN || by === 9) { back(); continue; } }
+    // (a leg on a beam's web or a plate before the column stays)
+    const c: V3 = [0, yOf((P.lo[1] + P.hi[1]) / 2), 0]; c[k] = near(P) + d[k] + sg * .06 * IN; c[l] = (P.lo[l] + P.hi[l]) / 2 + d[l];
+    const own: V3 = [(P.lo[0] + P.hi[0]) / 2, 0, (P.lo[2] + P.hi[2]) / 2]; own[k] = near(P) + sg * .06 * IN;
+    if (w.solids.some(s => Math.abs(s.c[1] - c[1]) < s.h[0] + s.h[1] + s.h[2] && /^str/.test(s.tag) && inSolid(s, c)) || G.parts.some(o => !o.poly && o !== P && [0, 2].every(j => own[j] > o.lo[j] && own[j] < o.hi[j]) && o.lo[1] < P.lo[1] + .1 * IN && o.hi[1] > P.lo[1] + IN)) { back(); continue; }
+    const shift = (o: Part): Part => { const lo = [...o.lo] as V3, hi = [...o.hi] as V3; lo[k] += sg * by; hi[k] += sg * by; if (o.lo[l] > P.lo[l] - 1e-4 && o.hi[l] < P.hi[l] + 1e-4) { lo[l] = Math.max(lo[l], c0); hi[l] = Math.min(hi[l], c1); } return { ...o, lo, hi, src: `${o.src}; in to the plate set back ${(by / IN).toFixed(2)}" between the column's side plates` }; };
+    for (const b of G.bolts) { const at: V3 = [0, 0, 0], o2 = [0, 1, 2].filter(j => j !== b.ax); at[o2[0]] = b.p[0]; at[o2[1]] = b.p[1]; const i = bolts.indexOf(b); if (i < 0) continue;
+      const o = rest.find(o => o2.every(j => at[j] > o.lo[j] - 1e-3 && at[j] < o.hi[j] + 1e-3) && Math.min(b.c0, b.c1) < o.hi[b.ax] + 1e-3 && Math.max(b.c0, b.c1) > o.lo[b.ax] - 1e-3); if (!o) continue;
+      const c: Bolt = { ...b, p: [...b.p] as [number, number] };
+      // (the bolts keep 1 1/8" from the leg's toe: no nearer to the beam's end than that asks)
+      if (b.ax === k) { c.c0 += sg * by; c.c1 += sg * by; } else c.p[o2.indexOf(k)] += sg * Math.max(0, by - Math.max(0, Math.abs((sg > 0 ? o.lo[k] : o.hi[k]) - at[k]) - 1.125 * IN));
+      // (and 5/8" from the ends of a leg cut to the opening)
+      const s = o2.indexOf(l); if (s >= 0 && c1 - c0 > 1.3 * IN && c1 - c0 < P.hi[l] - P.lo[l] - 1e-6) c.p[s] = Math.max(c0 + .625 * IN, Math.min(c1 - .625 * IN, c.p[s]));
+      bolts[i] = c; }
+    if (!faced) { F = near(P); faced = true; } else back();
+    for (const o of [P, ...rest]) { done.add(o); parts[parts.indexOf(o)] = shift(o); }
+    n.clips++;
+  }
+  if (!faced) return n && done.size ? { parts, bolts } : G;
+  // the plates on the face: a piece of each on into the opening, 1/4" clear of its sides
+  for (const P of G.parts) {
+    if (done.has(P) || /(top[LR]?|clip|seat|angle|splice|shim|piece)$/.test(P.tag) || (P.poly && P.up === undefined && false)) continue;
+    let y0 = P.lo[1], y1 = P.hi[1], l0 = P.lo[l], l1 = P.hi[l]; const at = P.poly ? (P.up !== undefined ? (sg > 0 ? Math.max : Math.min)(...P.poly.map(v => v[0])) : (sg > 0 ? Math.max : Math.min)(...P.poly.map(v => v[k / 2]))) : near(P);
+    if (P.poly && P.up === k) continue; if (Math.abs(at - F) > .1 * IN) continue;
+    if (P.poly) { const on = P.poly.filter(v => Math.abs((P.up !== undefined ? v[0] : v[k / 2]) - at) < .02 * IN).map(v => P.up !== undefined ? v[1] : v[l / 2]); if (on.length < 2) continue; if (P.up !== undefined) { y0 = Math.min(...on); y1 = Math.max(...on); } else { l0 = Math.min(...on); l1 = Math.max(...on); } }
+    // (strip by strip up a tall plate, each its longest stretch that goes all the way in: clear of a strut's plate, a weld)
+    const NR = Math.max(1, Math.min(24, Math.round((y1 - y0) / (.75 * IN)))), NL = Math.max(3, Math.min(40, Math.round((l1 - l0) / (.25 * IN))));
+    // (a coarse look first: most plates stand on a flat face)
+    let some = false; for (let r = 0; r < 9 && !some; r++) for (let i = 0; i < 8 && !some; i++) { const v = way(l0 + (l1 - l0) * (i + .5) / 8, y0 + (y1 - y0) * (r + .5) / 9, at); some = v > .3 * IN && v < 9; } if (!some) continue;
+    const V2 = Array.from({ length: NR }, (_, r) => Array.from({ length: NL + 1 }, (_, i) => Math.min(...[.02, .2, .4, .6, .8, .98].map(h => way(l0 + (l1 - l0) * Math.min(NL - .02, Math.max(.02, i)) / NL, y0 + (y1 - y0) * (r + h) / NR, at)))));
+    const G2 = V2.map(v => Array.from({ length: NL }, (_, i) => Math.min(v[i], v[i + 1])));
+    const vs = G2.flat().filter(v => v > .3 * IN && v < 9).sort((a, b) => a - b); if (!vs.length) continue; const by = vs[Math.floor(vs.length / 2)];
+    type Strip = { r0: number; r1: number; a0: number; a1: number }; const strips: Strip[] = []; let open = undefined as Strip | undefined;
+    for (let r = 0; r < NR; r++) {
+      let i0 = 0, i1 = 0; for (let i = 0, q = 0; i <= NL; i++) if (i === NL || G2[r][i] < by - .06 * IN || G2[r][i] === 9) { if (i - q > i1 - i0) { i0 = q; i1 = i; } q = i + 1; }
+      const a0 = l0 + (l1 - l0) * i0 / NL + (i0 ? .2 * IN : 0), a1 = l0 + (l1 - l0) * i1 / NL - (i1 < NL ? .2 * IN : 0);
+      if (i1 - i0 < NL * .3 || a1 - a0 < .2 * IN) { open = undefined; continue; }
+      if (open && Math.abs(open.a0 - a0) < 1e-6 && Math.abs(open.a1 - a1) < 1e-6) open.r1 = r + 1; else { open = { r0: r, r1: r + 1, a0, a1 }; strips.push(open); }
+    }
+    for (let i = strips.length - 1; i >= 0; i--) if ((y1 - y0) * (strips[i].r1 - strips[i].r0) / NR < Math.min(1.5 * IN, .5 * (y1 - y0))) strips.splice(i, 1);      // (no sliver past a brace's plate)
+    for (const q of strips) {
+      const lo = [0, y0 + (y1 - y0) * q.r0 / NR + (q.r0 ? .1 * IN : 0), 0] as V3, hi = [0, y0 + (y1 - y0) * q.r1 / NR - (q.r1 < NR ? .1 * IN : 0), 0] as V3; lo[l] = q.a0; hi[l] = q.a1; lo[k] = Math.min(at, at + sg * by); hi[k] = Math.max(at, at + sg * by);
+      out.push({ lo, hi, g: P.g, tag: P.tag, src: `${P.src}; on into the column's recess, to the plate set back ${(by / IN).toFixed(2)}"` });
+    }
+    if (strips.length) n.plates++;
+  }
+  // the beam's own end, 1/2" clear of the plate (348, 349, 353: drawn so)
+  if (m && m.ends[e]?.to === 'col' && k === k0 && sg === sg0 && /detail (348|349|353)/.test(G.parts[0].src)) {
+    const S = L.shapes[m.shape], bot = m.top - S.d * IN, mid = (m.top + bot) / 2, by = way(p[l / 2], mid), E = m.ends[e];
+    if (by > .9 * IN && by < 9 && !(E.tf || E.bf || E.web || E.cut)) {
+      const a0 = edge(p[l / 2], mid, -1) + .25 * IN, a1 = edge(p[l / 2], mid, 1) - .25 * IN, u = by - .5 * IN;
+      const sk = Math.abs((q[l / 2] - p[l / 2]) / (q[k / 2] - p[k / 2]));      // (a beam a little off square: the piece starts past its corner)
+      const pc = (x0: number, x1: number, y0: number, y1: number, t: string) => { const F = p[k / 2] + sg * (sk > 1e-4 ? sk * (x1 - x0) / 2 + .01 * IN : 0); const lo = [0, y0, 0] as V3, hi = [0, y1, 0] as V3; lo[l] = x0; hi[l] = x1; lo[k] = Math.min(F, F + sg * u); hi[k] = Math.max(F, F + sg * u); out.push({ lo, hi, g, tag: `beam:${m.no}:${t}`, src: `${m.src}; its end in the column's recess, the flanges cut to the opening (6-AB1-160, -156: 1" max. clear)` }); };
+      const c = p[l / 2], hb = S.bf / 2 * IN; pc(Math.max(a0, c - hb), Math.min(a1, c + hb), m.top - S.tf * IN, m.top, 'tf'); pc(Math.max(a0, c - hb), Math.min(a1, c + hb), bot, bot + S.tf * IN, 'bf'); pc(c - S.tw / 2 * IN, c + S.tw / 2 * IN, bot + S.tf * IN, m.top - S.tf * IN, 'web'); n.ends++;
+    }
+  }
+  return { parts: [...parts, ...out], bolts };
+}
+const DBG = !!(globalThis as { process?: { env?: Record<string, string> } }).process?.env?.RECESS;
+type Near = SolidT & { box: { min: V3; max: V3 } };
+const colMemo = new WeakMap<World, Map<string, Near[]>>(), partMemo = new WeakMap<Level, Map<string, Part[]>>();
+/** things by the 8' cells their boxes (grown by m) lie in */
+const byCell = <T,>(items: Iterable<T>, ext: (t: T) => [number, number, number, number]) => {
+  const m = new Map<string, T[]>();
+  for (const s of items) { const [x0, x1, z0, z1] = ext(s); for (let i = Math.floor(x0 / 8); i <= Math.floor(x1 / 8); i++) for (let j = Math.floor(z0 / 8); j <= Math.floor(z1 / 8); j++) { const q = `${i},${j}`, l = m.get(q); if (l) l.push(s); else m.set(q, [s]); } }
+  return m;
+};
+/** the columns' and the wall's plates round a point */
+function colsNear(w: World, x: number, z: number): Near[] {
+  let m = colMemo.get(w);
+  if (!m) {
+    const all: Near[] = []; for (const s of w.solids) if (/^(col|brace|strut|spandrel|truss|corner)/.test(s.tag)) { const b = solidAABB(s); all.push({ ...s, box: { min: b.min as V3, max: b.max as V3 } }); }
+    m = byCell(all, s => [s.box.min[0] - 2.5, s.box.max[0] + 2.5, s.box.min[2] - 2.5, s.box.max[2] + 2.5]); colMemo.set(w, m);
+  }
+  return (m.get(`${Math.floor(x / 8)},${Math.floor(z / 8)}`) ?? []).filter(s => s.box.min[0] < x + 2.5 && s.box.max[0] > x - 2.5 && s.box.min[2] < z + 2.5 && s.box.max[2] > z - 2.5);
+}
+/** a level's connection plates round a point */
+function partsNear(L: Level, x: number, z: number): Part[] {
+  let m = partMemo.get(L); if (!m) { m = byCell(L.conn_parts!.filter(o => !o.poly), o => [o.lo[0] - 1.5, o.hi[0] + 1.5, o.lo[2] - 1.5, o.hi[2] + 1.5]); partMemo.set(L, m); }
+  return m.get(`${Math.floor(x / 8)},${Math.floor(z / 8)}`) ?? [];
+}
+/** how far along v from c a line enters a solid (it must still be inside past u0); 9: it misses it */
+const enter = (s: SolidT, c: V3, v: V3, u0: number) => {
+  const dx = c[0] - s.c[0], dy = c[1] - s.c[1], dz = c[2] - s.c[2]; let a = -9, b = 9; const o = [0, 0, 0], q = [0, 0, 0];
+  for (let j = 0; j < 3; j++) {
+    const B = s.basis[j]; o[j] = dx * B[0] + dy * B[1] + dz * B[2]; q[j] = v[0] * B[0] + v[1] * B[1] + v[2] * B[2]; const h = s.h[j] + 1e-5;
+    if (Math.abs(q[j]) < 1e-9) { if (Math.abs(o[j]) > h) return 9; continue; }
+    const t0 = (-h - o[j]) / q[j], t1 = (h - o[j]) / q[j]; a = Math.max(a, Math.min(t0, t1)); b = Math.min(b, Math.max(t0, t1)); if (b < a) return 9;
+  }
+  for (const k of s.cuts) { const n = k[0] * o[0] + k[1] * o[1] + k[2] * o[2] - k[3] - 1e-5, m = k[0] * q[0] + k[1] * q[1] + k[2] * q[2]; if (Math.abs(m) < 1e-9) { if (n > 0) return 9; } else if (m > 0) b = Math.min(b, -n / m); else a = Math.max(a, -n / m); if (b < a) return 9; }
+  return b > u0 ? a : 9;
+};
+const inSolid = (s: SolidT, p: V3) => {
+  const d = [p[0] - s.c[0], p[1] - s.c[1], p[2] - s.c[2]], v = s.basis.map(b => d[0] * b[0] + d[1] * b[1] + d[2] * b[2]);
+  return v.every((x, j) => Math.abs(x) <= s.h[j] + 1e-5) && s.cuts.every(c => c[0] * v[0] + c[1] * v[1] + c[2] * v[2] <= c[3] + 1e-5);
+};
+
 export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' = 'B5'): { notes: string[] } {
   // the exterior wall's plates (braces, struts: built before the framing) that a beam end or an angle on a column's face may meet;
   // where one stands on the face, the beam stops on it and the angle stands on it (their thickness, 1 1/2"), not in it
@@ -242,22 +379,23 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' |
     const clear = (p: NonNullable<Level['conn_parts']>[number]) => /top[LR]?$/.test(p.tag) && (FLOORS[lv] ?? []).some(e => Math.abs(e - p.hi[1]) < 2e-3) ? { ...p, hi: [p.hi[0], p.hi[1] - 1 / 96, p.hi[2]] as [number, number, number] } : p;
     for (const p of L.conn_parts.map(clear)) { if (!groups.has(p.g)) groups.set(p.g, { parts: [], bolts: [] }); groups.get(p.g)!.parts.push(p); }
     for (const b of L.bolts ?? []) { if (!groups.has(b.g)) groups.set(b.g, { parts: [], bolts: [] }); groups.get(b.g)!.bolts.push(b); }
-    let nParts = 0, nBolts = 0, moved = 0;
-    for (const [g, G] of groups) {
+    let nParts = 0, nBolts = 0, moved = 0; const recessed = { clips: 0, plates: 0, ends: 0 };
+    for (const [g, G0] of groups) {
       let d: V3 = pull[g] ?? [0, 0, 0];
       const lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity];
-      for (const p of G.parts) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.lo[k]); hi[k] = Math.max(hi[k], p.hi[k]); }
-      if (G.parts.length && Math.max(Math.abs(lo[0]), Math.abs(hi[0]), Math.abs(lo[2]), Math.abs(hi[2])) > 99) {
+      for (const p of G0.parts) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p.lo[k]); hi[k] = Math.max(hi[k], p.hi[k]); }
+      if (G0.parts.length && Math.max(Math.abs(lo[0]), Math.abs(hi[0]), Math.abs(lo[2]), Math.abs(hi[2])) > 99) {
         const near = nearOf([lo[0] - 1, yOf(lo[1]) - 1, lo[2] - 1], [hi[0] + 1, yOf(hi[1]) + 1, hi[2] + 1]);
         if (near.length) {
           const mi = Number(g.slice(1, -1)), m = L.members[mi], e = g.slice(-1) as 'a' | 'b', q = e === 'a' ? m.b : m.a, pe = m[e];
           const ul = Math.hypot(q[0] - pe[0], q[1] - pe[1]), u: V3 = [(q[0] - pe[0]) / ul, 0, (q[1] - pe[1]) / ul];
-          const hit = (dd: V3) => G.parts.some(p => hitsAny(probe([(p.lo[0] + p.hi[0]) / 2 + dd[0], (yOf(p.lo[1]) + yOf(p.hi[1])) / 2, (p.lo[2] + p.hi[2]) / 2 + dd[2]],
+          const hit = (dd: V3) => G0.parts.some(p => hitsAny(probe([(p.lo[0] + p.hi[0]) / 2 + dd[0], (yOf(p.lo[1]) + yOf(p.hi[1])) / 2, (p.lo[2] + p.hi[2]) / 2 + dd[2]],
             [(p.hi[0] - p.lo[0]) / 2 - 1e-3, (p.hi[1] - p.lo[1]) / 2 - 1e-3, (p.hi[2] - p.lo[2]) / 2 - 1e-3]), near));
           for (let k = 0; k <= 48 && hit(d); k++) d = [d[0] + u[0] * IN / 16, 0, d[2] + u[2] * IN / 16];
           if (d[0] || d[2]) moved++;
         }
       }
+      const G = recess(w, L, g, G0, d, recessed);
       for (const p of G.parts) {
         const mv = d[0] || d[2] ? `; moved ${(Math.hypot(d[0], d[2]) * 12).toFixed(2)}" off the brace's plate with the beam` : '';
         // a flat plate of its own outline (a tapered plate: 719 b-b), laid level between lo[1] and hi[1]
@@ -284,7 +422,7 @@ export function buildFraming(w: World, which: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' |
     for (const st of L.studs ?? []) stud(w, st, MAT, `str:${lv}:stud`);
     let nStuds = (L.studs ?? []).length;
     for (const r of L.stud_rows ?? []) for (const p of r.pts) { nStuds++; stud(w, { ax: 1, p, c0: r.top, c1: r.top + r.h * IN, d: r.d, head: r.d < 0.7 ? [1, 0.3125] : [1.25, 0.375], src: r.src }, MAT, `str:${lv}:stud`); }
-    notes.push(`${L.level} connections: ${nParts} plates / angle legs, ${nBolts} bolts, ${nStuds} studs, ${(L.hangers ?? []).length} hangers; ${moved} ends' hardware moved off a brace's plate`);
+    notes.push(`${L.level} connections: ${nParts} plates / angle legs, ${nBolts} bolts, ${nStuds} studs, ${(L.hangers ?? []).length} hangers; ${moved} ends' hardware moved off a brace's plate; ${recessed.clips} clip angles, ${recessed.plates} plates and ${recessed.ends} beam ends carried into a column's recess`);
   }
   // ---------------------------------------------------------------- the channels outside the wall and their angles (6-AB2-25)
   if (L.channel && L.channel_runs) {
