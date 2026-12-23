@@ -225,10 +225,11 @@ export function buildUpperWall(w: World, T: 'A' | 'B'): { notes: string[]; cavit
         const dd = (p: P350) => (face === 'out' ? p.dO : p.dI);
         // the face as segments: [a0, d0, h0, a1, d1, h1]
         const seg: [number, number, number, number, number, number][] = [];
-        const L = sides[i].l, R = sides[i].r;
-        if (L) for (let k = L.pts.length - 1; k > 0; k--) seg.push([-L.pts[k].a, dd(L.pts[k]), L.pts[k].h, -L.pts[k - 1].a, dd(L.pts[k - 1]), L.pts[k - 1].h]);
+        const slim = (S: Side350 | null) => (!S ? null : S.kind === 'bow' || face === 'out' ? S.pts : [S.pts[0], S.pts[S.pts.length - 1]]);   // (a plain side's inner face is one straight plate)
+        const L = slim(sides[i].l), R = slim(sides[i].r);
+        if (L) for (let k = L.length - 1; k > 0; k--) seg.push([-L[k].a, dd(L[k]), L[k].h, -L[k - 1].a, dd(L[k - 1]), L[k - 1].h]);
         seg.push([-g.hw, dCol, hc, g.hw, dCol, hc]);
-        if (R) for (let k = 0; k + 1 < R.pts.length; k++) seg.push([R.pts[k].a, dd(R.pts[k]), R.pts[k].h, R.pts[k + 1].a, dd(R.pts[k + 1]), R.pts[k + 1].h]);
+        if (R) for (let k = 0; k + 1 < R.length; k++) seg.push([R[k].a, dd(R[k]), R[k].h, R[k + 1].a, dd(R[k + 1]), R[k + 1].h]);
         const dirOf = (k: number): V3 => norm(sub(P(f, seg[k][3], seg[k][4], 0), P(f, seg[k][0], seg[k][1], 0)));
         for (let k = 0; k < seg.length; k++) {
           const [a0, dd0, h0, a1, dd1, h1] = seg[k];
@@ -276,7 +277,8 @@ export function buildUpperWall(w: World, T: 'A' | 'B'): { notes: string[]; cavit
             const across: V3 = [f.n[0], 0, f.n[1]];
             const lo = (p: V3, q: V3): V3 => { let n = norm(cross(sub(q, p), [0, 1, 0])); if (dot(n, across) < 0) n = [-n[0], -n[1], -n[2]]; return n; };
             const nOut = lo(Q0o, Q1o), nInn = lo(Q0i, Q1i);
-            const oIn: V3 = [Q0o[0] - nOut[0] * t5 * IN, 0, Q0o[2] - nOut[2] * t5 * IN], iIn: V3 = [Q0i[0] + nInn[0] * t5 * IN, 0, Q0i[2] + nInn[2] * t5 * IN];
+            const c5 = (t5 + 0.03) * IN;   // (1/32" clear: PL5's chords at a bend are mitred, PL6's pieces end square)
+            const oIn: V3 = [Q0o[0] - nOut[0] * c5, 0, Q0o[2] - nOut[2] * c5], iIn: V3 = [Q0i[0] + nInn[0] * c5, 0, Q0i[2] + nInn[2] * c5];
             const planes: [V3, V3][] = [[nOut, oIn], [[-nInn[0], -nInn[1], -nInn[2]], iIn]];
             if (Math.abs(p0.h - p1.h) > 1e-9) {
               const up1 = norm(cross(sub([Q1o[0], yE1, Q1o[2]], [Q0o[0], yE0, Q0o[2]]), across));
@@ -368,16 +370,29 @@ const fmtFt = (inch: number) => `${Math.floor(inch / 12)}'-${+(inch % 12).toFixe
  *  half height h (all inches) */
 function side350(c: Col, i: number, side: number, n: number, g: { t: T318; hw: number; narrow: boolean }): Side350 | null {
   if ((side < 0 && i === 0) || (side > 0 && i === n - 1)) return null;   // the corner: the chamfer plate (1-A2-41)
+  // v2.12.8 (the user: "their plates are at too sharp of angles, primarily at the joints"): the bends are not corners but arcs, "R = 5 x t5" to the plate's inner side of the
+  // bend (1-A2-58): at a column's edge the arc starts at the edge; at the splice end it lies over the 1" stiffener, the two straight runs' lines meeting at the stiffener's middle
+  const t5 = g.t.t5, NB = 5;
+  /** the bend at the column's edge: from the face's level d0 along a line toward (aE, dE), its outer face's radius R; the arc's points past the edge */
+  const bend = (d0: number, aE: number, dE: number, R: number) => {
+    const s = Math.sign(dE - d0); let th = Math.atan(Math.abs(dE - d0) / (aE - g.hw));
+    for (let k = 0; k < 20; k++) th = Math.atan(Math.abs(dE - d0) / (aE - g.hw - R * Math.tan(th / 2)));
+    return { th, s, pts: Array.from({ length: NB }, (_, k) => { const f = th * (k + 1) / NB; return [g.hw + R * Math.sin(f), d0 + s * R * (1 - Math.cos(f))] as [number, number]; }) };
+  };
   if (g.narrow)   // 1-A2-25: 2'-8" to the splice, 3'-2" high; outer face bent out from the 7" face to 9 5/8" at the splice (1-A2-58)
-    return { kind: 'plain', L: 32, sheet: '1-A2-25', pts: [{ a: g.hw, dO: 7, dI: -13.5, h: 19 }, { a: 32 - GAP, dO: 9.625 - GAP * 2.625 / (32 - g.hw), dI: -13.5, h: 19 }] };
+    return { kind: 'plain', L: 32, sheet: '1-A2-25', pts: [{ a: g.hw, dO: 7, dI: -13.5, h: 19 }, ...bend(7, 32, 9.625, 5 * t5).pts.map(([a, d]) => ({ a, dO: d, dI: -13.5, h: 19 })), { a: 32 - GAP, dO: 9.625 - GAP * 2.625 / (32 - g.hw), dI: -13.5, h: 19 }] };
   const six = g.t.type.startsWith('6'), cornerSide = six && ((side < 0 && i === 1) || (side > 0 && i === n - 2));
   if (cornerSide)   // 1-A2-28, the 4'-0" side: 3'-2" high, the outer face from 1'-1 1/2" in to 9 5/8" at the splice
-    return { kind: 'plain', L: 48, sheet: "1-A2-28 (the 4'-0\" side)", pts: [{ a: g.hw, dO: 13.5, dI: -13.5, h: 19 }, { a: 48 - GAP, dO: 9.625 + GAP * 3.875 / (48 - g.hw), dI: -13.5, h: 19 }] };
+    return { kind: 'plain', L: 48, sheet: "1-A2-28 (the 4'-0\" side)", pts: [{ a: g.hw, dO: 13.5, dI: -13.5, h: 19 }, ...bend(13.5, 48, 9.625, 6 * t5).pts.map(([a, d]) => ({ a, dO: d, dI: -13.5, h: 19 })), { a: 48 - GAP, dO: 9.625 + GAP * 3.875 / (48 - g.hw), dI: -13.5, h: 19 }] };
   // the bow tie, 5'-0" to the splice: in plan both faces taper from 1'-1 1/2" to 6" at 8 1/2" short of the splice (1-A2-28, 31, 32);
   // developed (1-A2-59) 1'-8" each side at the column's edge to 1'-1" at the splice on a radius of 11'-9 3/4" centred over the splice
   const L = 60, Rb = 141.75, hb = (a: number) => 13 + Rb - Math.sqrt(Rb * Rb - (L - a) ** 2), NT = 12, aT = L - 8.5;   // v2.0.40: 12 chords (was 5: kinks along the edges)
   const pts: P350[] = [];
-  for (let j = 0; j <= NT; j++) { const a = g.hw + (aT - g.hw) * j / NT, d = 13.5 + (6 - 13.5) * j / NT; pts.push({ a, dO: d, dI: -d, h: hb(a) }); }
+  const B1 = bend(13.5, aT, 6, 6 * t5), R2 = 5 * t5, tn = R2 * Math.tan(B1.th / 2), a1 = B1.pts[NB - 1], a2: [number, number] = [aT - tn * Math.cos(B1.th), 6 + tn * Math.sin(B1.th)];
+  const put = (a: number, d: number) => pts.push({ a, dO: d, dI: -d, h: hb(a) });
+  put(g.hw, 13.5); for (const [a, d] of B1.pts) put(a, d);
+  for (let j = 1; j <= NT; j++) put(a1[0] + (a2[0] - a1[0]) * j / NT, a1[1] + (a2[1] - a1[1]) * j / NT);
+  for (let k = 1; k <= NB; k++) { const f = B1.th * (1 - k / NB); put(aT + tn - R2 * Math.sin(f), 6 + R2 * (1 - Math.cos(f))); }
   pts.push({ a: L - 4.25, dO: 6, dI: -6, h: hb(L - 4.25) }, { a: L - GAP, dO: 6, dI: -6, h: 13 });   // v2.10.2a: 1/4" short of the splice line
   const sheet = six ? '1-A2-28, 59' : ['7016', '7217', '7318', '7419'].includes(g.t.type) ? '1-A2-31, 59' : '1-A2-32, 59';
   void c; return { kind: 'bow', L, sheet, pts };

@@ -28,8 +28,8 @@ One piece per column. Types by column x01, x03, x06 .. x57, x59:
 - Geometry: 6000 / 7000 2'-8" × 2'-3"; 5000 1'-6 3/4" × 1'-8 1/2" (7" outside the reference line), as the 8000 below.
 - Floor 2 spandrel (1-A2-26, 29, 33): PL8 (2") on the reference line, top 6" under El 332, 4'-6" deep, PL9 1'-0" × 2" flanges;
   inside the column T10 diaphragms and a PL8 piece.
-- El 350'-3" spandrel (1-A2-25, 28, 31, 32, 58, 59): PL5 3'-4" high across the column, bent at its edges (bend radius 5 × t5 not
-  modelled: a sharp mitre), tapering in plan to 1'-0" deep 8 1/2" short of the splice and in elevation (radius 11'-9 3/4") to
+- El 350'-3" spandrel (1-A2-25, 28, 31, 32, 58, 59): PL5 3'-4" high across the column, bent at its edges (bend radius 5 × t5; a sharp mitre till v2.12.7,
+  arcs in five chords since v2.12.8, the user), tapering in plan to 1'-0" deep 8 1/2" short of the splice and in elevation (radius 11'-9 3/4") to
   2'-2" at the splice; splices 5'-0" from a 7000, 4'-0" from a 6000 on its corner side, 2'-8" from a 5000. PL6 top and bottom
   (laid over PL5's edges: ASSUMED; section c-c sets them between). Inside the column T7 diaphragms 1'-4 1/2" from the centre;
   PL1 notched to PL5 (detail 1). The 1" stiffeners 8 1/2" from the splice are inside the closed box: not built.

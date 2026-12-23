@@ -84,7 +84,6 @@ def is_plat_end(p): return any(min(abs(p[0] - r['x0']), abs(p[0] - r['x1'])) < .
 for e in EDGES:
     if e.cb == 'mitre' or e.open or e.next.open: continue
     p = e.b
-    if K.HOLE['x0'] - .01 < p[0] < K.HOLE['x1'] + .01 and K.HOLE['z0'] - .01 < p[1] < K.HOLE['z1'] + .01: continue
     if is_plat_end(p): continue
     hanger(p, e, None, e.cb, e.next)
 # the far stringer opposite a side walk's corners, and the strings between
@@ -105,13 +104,13 @@ for ax, lines, ss, name in K.ST:
         if axis(e) != ax or min(abs(line(e) - l) for l in L) > .02: continue
         for q in ss:
             v = P(q); s = (v - (e.a[0] if ax == 'x' else e.a[1])) * (e.t[0] + e.t[1])
-            if .25 < s < e.L - .25 and not near(e, s): hanger(on(e, s), e, None, 's').name = q
+            if .2 < s < e.L - .2 and not near(e, s): hanger(on(e, s), e, None, 's').name = q
 for e in EDGES:                                           # the stubs' own strings
     if axis(e) != 'z': continue
     x = e.a[0]; lo, hi = sorted((e.a[1], e.b[1]))
     if any(abs(x - P(v)) < .02 for v in ((176, 8), (174, 8), (32, 6), (30, 6), (107, 4), (105, 4), (203, 2), (201, 2), (6, 0), (4, 0))): continue
     for z, q in ((P((194, 5)), 0), (P((12, 9)), 0), (P((156, 11)), 1), (P((50, 3)), 1)):
-        if lo + 1 < z < hi - .9:
+        if lo + 1 < z < hi - .9 and not any(math.dist((x, z), q_) < .05 for q_ in K.NOSTR):
             s = (z - e.a[1]) * e.t[1]
             if not near(e, s): hanger(on(e, s), e, None, 's').typ = q
 for nm, r in plats.items():                               # the loops' platforms: the hangers past the grating's end, on the floor's channels at 196'-11" / 10'-3"
@@ -121,6 +120,16 @@ for nm, r in plats.items():                               # the loops' platforms
             h = hanger((x, line(e)), e, (1, 0) if w else (-1, 0), 's'); h.plat = 1; h.typ = 1
             if not w and min(abs(line(e) - P(v)) for v in ((187, 8), (164, 1), (159, 7))) < .02: h.dA = 1; h.d = (1, 0); h.o = (P((10, 2.5)), line(e)); h.typ = 0        # "see Det. A", 10'-2 1/2"
             elif not w and abs(line(e) - P((192, 2))) < .02: h.sq = 1                                                         # the note's first line has its own leader to this one: "... L 3 x 3 x .." (not readable whole)
+for ax, x, z in K.HANG1:                                  # v2.12.8: the opening by 905 and the stubs beside it
+    for e in EDGES:
+        s = (P(z) - e.a[1]) * e.t[1]
+        if axis(e) == ax and abs(line(e) - P(x)) < .02 and .2 < s < e.L - .2 and not near(e, s): hanger(on(e, s), e, None, 's')
+HANG = [h for h in HANG if not any(math.dist(h.o, q) < .05 for q in K.NOHANG)]
+for h in HANG:                                            # their legs on the back of the channel that passes under them
+    if h.kind == 's' and axis(h.e) == 'z' and any(u[1] == 'x' and u[5] > 0 and abs(h.o[1] - u[2]) < .02 and u[3] < h.o[0] < u[4] for u in K.UNDER): h.d = (0, -1)
+for ax, c, u, fd, out_ in K.HANGC:                        # ... and those that stand on the corners' channels themselves: on a line of their own
+    e = Edge(); e.a, e.b = ((-104, c), (104, c)) if ax == 'x' else ((c, -104), (c, 104)); e.L = 208; e.t = (1, 0) if ax == 'x' else (0, 1); e.n = (0, out_) if ax == 'x' else (out_, 0); e.H = []; e.open = False
+    h = hanger((u, c) if ax == 'x' else (c, u), e, e.t if fd > 0 else (-e.t[0], -e.t[1]), 's'); h.ps = 1; h.sq = 1
 if __name__ == '__main__' and len(sys.argv) > 1 and sys.argv[1] == 'plan':
     json.dump([[h.o[0], h.o[1], h.kind] for h in HANG], open(sys.argv[2], 'w')); print(len(HANG), Counter(h.kind for h in HANG))
 
@@ -264,7 +273,7 @@ def options(h, ax, kind):
         else:
             on_ = [q for q in B if q['p'] + q['bf'] / 2 >= u0 - .01 and q['p'] - q['bf'] / 2 <= u1 + .01]; lo = [q for q in B if q['p'] < u0 and q not in on_]; hi = [q for q in B if q['p'] > u1 and q not in on_]
             if cant:                                      # hung beside one beam, welded under its flange: the next one is too high or in the way
-                nb = [q for q in B if (low or not q['chan']) and max(q['p'] - q['bf'] / 2 - u1, u0 - q['p'] - q['bf'] / 2) < 1.4]; lo, hi, on_ = [], [], sorted(nb, key=lambda q: abs(q['p'] - (u0 + u1) / 2))[:1]
+                nb = [q for q in B if (low or not q['chan'] or h.o[0] < -94 and h.o[1] < -99) and max(q['p'] - q['bf'] / 2 - u1, u0 - q['p'] - q['bf'] / 2) < 1.4]; lo, hi, on_ = [], [], sorted(nb, key=lambda q: abs(q['p'] - (u0 + u1) / 2))[:1]
                 if not nb: continue
             S = on_ if one or cant else lo[-1:] + on_ + hi[:1]
             if not on_ and (one or cant or len(S) < 2): continue
@@ -423,15 +432,26 @@ for o in CH_:
         for y in ((y0 + 1.75 * IN, y0 + 3.75 * IN) if k == 1 else (y1 - 1.75 * IN, y1 - 3.75 * IN)): abolt(o, x.g, Q, -x.h.th, y, f'{S272}: hanger to the auxiliary angle, 2 bolts 2" apart, 1 3/4" gauge; {BT}')
 # ---------------------------------------------------------------- the channels at the catwalk's level
 CD = {'4CH5.4': (4, 1.58, .296, .18), '6CH8.2': (6, 1.92, .343, .2), '6CH10.5': (6, 2.034, .343, .314)}; CH4 = []
+UC = []                                                   # those under the stringers from hanger to hanger: (ax, c, a, b, the flanges' side, bf, box)
+def chan(sh, ax, c, a, b, k, src, cope=None):
+    """a channel under the stringers: its back at c, its flanges toward k; cope: the web of the channel it runs up to at b"""
+    d, bf, tf, tw = (v * IN for v in CD[sh]); y1 = ST0; y0 = y1 - d
+    bxs = lambda n0, n1, e0, e1, u, v: add((u, e0, c + k * n0), (v, e1, c + k * n1), 'chan', src) if ax == 'x' else add((c + k * n0, e0, u), (c + k * n1, e1, v), 'chan', src)
+    f = b if not cope else cope - bf - IN / 16
+    bxs(0, tw, y0, y1, a, f); bxs(tw, bf, y0, y0 + tf, a, f); bxs(tw, bf, y1 - tf, y1, a, f)
+    if cope: bxs(0, tw, y0 + tf, y1 - tf, f, cope - tw)   # (its web coped in between the other one's flanges, up to its web)
+    return bf, tw
+for sh, ax, c, a, b, k, meet in K.UNDER:
+    a, b = sorted((a, b)) if not meet else (a, b)
+    src = f'{S271}: {sh.replace("CH", "[")}, across under the stringers from hanger to hanger (its height by the sheet\'s line over both stringers: the ties\' place, ASSUMED)'
+    bf, tw = chan(sh, ax, c, a, b, k, src, b if meet else None)
+    q = (min(a, b), max(a, b), min(c, c + k * bf), max(c, c + k * bf)); UC.append((ax, c, min(a, b), max(a, b), k, tw, (q[0], ST0 - 6 * IN, q[2], q[1], ST0, q[3]) if ax == 'x' else (q[2], ST0 - 6 * IN, q[0], q[3], ST0, q[1])))
+    if ax == 'x': CH4.append((c, a, b))
 for sh, ax, c, a, b in K.CHAN:
-    c, a, b = P(c), P(a), P(b); d, bf, tf, tw = (v * IN for v in CD[sh]); y0 = ST0 if d > 5 * IN else ST0 - d; y1 = y0 + d
-    if d < 5 * IN and ax == 'x': CH4.append((c, a, b))
-    else:                                                 # up to the stringers' backs, or to the leg of a hanger there
-        w_ = c - .1 * IN; near_h = lambda u: any(all(lo_ - .002 < v < hi_ + .002 for lo_, v, hi_ in ((b_[0], u + .1 * IN * (1 if u == a else -1), b_[3]), (b_[2], w_, b_[5]))) for h in HANG for b_ in hboxes(h, 381, 382))
-        a, b = a + (Q if near_h(a) else 0), b - (Q if near_h(b) else 0)
-    if ax == 'z': cr = sorted(v[0] for v in CH4 if a - .1 <= v[0] <= b + .1 and v[1] - .1 < c < v[2] + .1)
-    else: cr = []
-    src = f'{S271}: {sh.replace("CH", "[")} at the catwalk\'s level round the crossed bay ' + ('(between the stringers, welded)' if d > 5 * IN else '(under the stringers in the tie\'s place)') + '; its level ASSUMED'
+    c, a, b = P(c), P(a), P(b); d, bf, tf, tw = (v * IN for v in CD[sh]); y0 = ST0 - d; y1 = ST0
+    if ax == 'x': CH4.append((c, a, b))
+    cr = sorted(v[0] for v in CH4 if a - .1 <= v[0] <= b + .1 and v[1] - .1 < c < v[2] + .1) if ax == 'z' else []
+    src = f'{S271}: {sh.replace("CH", "[")} at the catwalk\'s level round the crossed bay (under the stringers in the tie\'s place); its level ASSUMED'
     for n0, n1, e0, e1 in ((0, tw, y0, y1), (tw, bf, y0, y0 + tf), (tw, bf, y1 - tf, y1)):
         if ax == 'x': add((a, e0, c - n0), (b, e1, c - n1), 'chan', src); continue
         L_ = cr + ([b + bf] if not cr or cr[-1] < b - .1 else [])
@@ -439,6 +459,22 @@ for sh, ax, c, a, b in K.CHAN:
         if not n0:                                        # its web coped in between the flanges, up to the other channel's web
             for v in L_[1:]:
                 if v in cr: add((c, y0 + tf, v - bf), (c - tw, y1 - tf, v - tw), 'chan', src)
+# where a hanger's leg lies on such a channel's back: the leg goes down to it, two bolts
+FEET = {}
+for h in HANG:
+    for ax, c, a, b, k, tw, bx_ in UC:
+        i = 0 if ax == 'x' else 1
+        if abs(h.o[1 - i] - c) > .02 or not a - .02 < h.o[i] < b + .02: continue
+        h.uc = 1
+        for e, T, sg in h.legs:
+            if axis(e) == ax:                             # the flat leg along the channel
+                p, q = pt(e, T, 0), pt(e, T + sg * h.w, h.th); g = pt(e, T + sg * (1.75 if h.w > 2.9 * IN else 1.5) * IN, 0)[i]; n_ = e.n[1 - i]
+            elif h.kind == 's':                           # its outstanding leg
+                p, q = pt(e, T, 0), pt(e, T + sg * h.th, 3 * IN); g = pt(e, T, 1.75 * IN)[i]; n_ = sg * e.t[1 - i]
+            else: continue
+            if n_ * k > 0: notes.append(f'hanger {h.o} on the channel\'s flange side: {ax} {c:.2f}'); continue
+            FEET.setdefault(id(h), []).append((bx(p, q, ST0 - 5.5 * IN, ST0), ax, c, g, -k, tw))
+print(len(UC), 'channels under the walks,', len(FEET), 'hangers on them') if __name__ == '__main__' else None
 # ---------------------------------------------------------------- the braced bays
 def inbay(e, a, b):
     """hangers of edge e nearest to the bay's two ends"""
@@ -452,10 +488,21 @@ for ax, lines, bs in K.BRACE:
             i = 0 if ax == 'x' else 1; s = e.t[i]; a, b = sorted(((lo - e.a[i]) * s, (hi - e.a[i]) * s)); A, B = inbay(e, a, b)
             if A is B or abs(leg_on(A, e)[0] - a) > .45 or abs(leg_on(B, e)[0] - b) > .45: continue
             served.add((ax, round(line(e), 1), lo)); BAYS.append((e, A, B))
+for ax, l_, bs in K.BRACE1:                               # v2.12.8: those drawn on one line
+    for lo, hi in bs:
+        done_ = 0
+        for e in EDGES:
+            i = 0 if ax == 'x' else 1
+            if axis(e) != ax or not e.H or abs(line(e) - P(l_)) > .02 or not min(e.a[i], e.b[i]) - .1 < (lo + hi) / 2 < max(e.a[i], e.b[i]) + .1: continue
+            s = e.t[i]; a, b = sorted(((lo - e.a[i]) * s, (hi - e.a[i]) * s)); A, B = inbay(e, a, b)
+            if A is B or abs(leg_on(A, e)[0] - a) > .5 or abs(leg_on(B, e)[0] - b) > .5: continue
+            done_ = 1; BAYS.append((e, A, B))
+        if not done_: notes.append(f'single brace {ax} {P(l_):.2f} {(lo, hi)}: no hangers there')
+BAYS = [t for t in BAYS if not any(axis(t[0]) == u[0] and abs(line(t[0]) - P(u[1])) < .02 and all(abs(min(abs(h.o[0 if u[0] == 'x' else 1] - v) for v in u[2:])) < .3 for h in t[1:]) for u in K.UNBRACE)]
 notes += [f'brace {ax} {P(v):.2f} {b}: no hangers there' for ax, L, bs in K.BRACE for v in L for b in bs if (ax, round(P(v), 1), b[0]) not in served]
 NB = [P(v) for v in K.NOBRACE]
 for e in EDGES:
-    if axis(e) != 'z' or not e.H or min(abs(e.a[0] - v) for v in NB) < .02 or abs(e.a[0]) > 91.2 or 71 < abs(e.a[0]) < 73.2 or min(abs(e.a[0] - P(v)) for v in ((107, 4), (105, 4))) < .02: continue
+    if axis(e) != 'z' or not e.H or min(abs(e.a[0] - v) for v in NB) < .02 and 44 < min(e.a[1], e.b[1]) and max(e.a[1], e.b[1]) < 61 or 8 < e.a[0] < 16 and 44 < min(e.a[1], e.b[1]) and max(e.a[1], e.b[1]) < 61 or abs(e.a[0]) > 91.2 or 71 < abs(e.a[0]) < 73.2 or min(abs(e.a[0] - P(v)) for v in ((107, 4), (105, 4))) < .02: continue
     for z0 in (-97.58, 97.58, -47, 47):
         for h in (e.H[0], e.H[-1]):
             if abs(h.o[1] - z0) < .03:
@@ -567,21 +614,20 @@ for e in EDGES:
     cuts = []; a = T0; br = [(min(leg_on(A, e)[0], leg_on(B, e)[0]), max(leg_on(A, e)[0], leg_on(B, e)[0])) for f, A, B in BAYS if f is e]
     while T1 - a > 20 and axis(e) != 'd':
         c = None
-        for h in reversed(e.H):
+        for gd, h in [(1, h) for h in reversed(e.H)] + [(-1, h) for h in reversed(e.H)]:       # (on the hanger's other side where a braced bay is in the way)
             if h.kind != 's': continue
-            v = h.T + h.sg * 6.75 * IN
-            if a + 5 < v < a + 20 and T1 - v > 3 and not any(p - .1 < v < q + .1 for p, q in br) and all(g is h or not span(g, e)[0] - .75 < v < span(g, e)[1] + .75 for g in e.H): c = (v, h); break
+            v = h.T + h.sg * gd * 6.75 * IN
+            if a + 5 < v < a + 20 and T1 - v > 3 and not any(p - .1 < v < q + .1 for p, q in br) and all(g is h or not span(g, e)[0] - .75 < v < span(g, e)[1] + .75 for g in e.H): c = (v, h, h.sg * gd); break
         if not c: notes.append(f'no splice: {axis(e)} {line(e):.2f} from {pt(e, a, 0)}'); break
         cuts.append(c); a = c[0]
-    ends = [(T0, ma)] + [x for v, h in cuts for x in ((v - .25 * IN, 0), (v + .25 * IN, 0))] + [(T1, mb)]
+    ends = [(T0, ma)] + [x for v, h, _ in cuts for x in ((v - .25 * IN, 0), (v + .25 * IN, 0))] + [(T1, mb)]
     for (a, m0), (b, m1) in zip(ends[::2], ends[1::2]):
         quad(e, a, b, -Q, 0, ST0, ST1, 'stringer', sst, m0, m1); quad(e, a, b, -3.5 * IN, -Q, ST0, GB, 'stringer', sst, m0, m1)
-    for v, h in cuts:
-        NS += 1; g = h.sg; e0 = v - g * .25 * IN                                                    # the gap's edge by the hanger
+    for v, h, g in cuts:
+        NS += 1; e0 = v - g * .25 * IN                                                    # the gap's edge by the hanger
         quad(e, *sorted((e0 - g * 3 * IN, e0 + g * 3 * IN)), 0, 5 / 16 * IN, ST0, ST1, 'splice', spl); STP.append((e, v, g))
         for y in (ST1 - 1.75 * IN, ST1 - 4.25 * IN): ebolt(e, v + g * 1.5 * IN, 5 / 16 * IN, -Q, y, f'{spl}; {BT}')
     # the handrail
-    if hole_e(e): continue
     F = [(span(h, e), h) for h in e.H]; F.sort(key=lambda t: t[0][0]); gp = .5 * IN; pos = T0 if e.ca == 'mitre' or e.prev.open else None; rails = []
     for (a, b), h in F:
         if pos is not None and a - gp - pos > .02: rails.append([pos, a - gp])
@@ -612,7 +658,7 @@ for e in EDGES:
 sh_ = f'{S271}: hanger L 3 x 2 1/2 x 1/4'; sh3 = f'{S271}: hanger L 3 x 3 x 1/4 at a corner'; shB = f'{S271}: hanger L 3 x 3 x 1/4 at N 192\'-2" ("L 3 x 3" by its note; the thickness ASSUMED)'; shA = f'{S271}: Detail A: hanger L 3 x 3 x 1/2, its east leg cut to 1" between (-2\'-4") and (-5\'-0")'
 def hbox(b, src): add(b[:3], b[3:], 'hanger', src)
 for h in HANG:
-    bot = ST0 - (3 if h.kind == 's' else 3.5 if h.kind == 'in' else 0) * IN; src = shA if h.dA else shB if h.sq else sh_ if h.kind == 's' else sh3
+    bot = ST0 - (0 if getattr(h, 'uc', 0) else 3 if h.kind == 's' else 3.5 if h.kind == 'in' else 0) * IN; src = shA if h.dA else shB if h.sq else sh_ if h.kind == 's' else sh3
     L = hboxes(h, bot, h.top)
     if h.opt and h.opt.cope and h.kind == 'out':
         i_ = next(k for k, (e, T, sg) in enumerate(h.legs) if axis(e) != h.opt.ax); b_ = L[i_]; L[i_] = b_[:4] + (h.aux.y0 - .01,) + b_[5:]
@@ -624,7 +670,12 @@ for h in HANG:
     for e, T, sg in h.legs:
         if abs(T - h.legs[0][1]) > 1e9: continue
         g = T + sg * (1.75 if h.w > 2.9 * IN else 1.5) * IN
-        for y in (ST0 + 2.25 * IN, ST0 + 4.75 * IN): ebolt(e, g, -Q, h.th, y, f'{src}, 2 bolts in the stringer, 2 1/2" apart; {BT}')
+        if not getattr(h, 'ps', 0):
+            for y in (ST0 + 2.25 * IN, ST0 + 4.75 * IN): ebolt(e, g, -Q, h.th, y, f'{src}, 2 bolts in the stringer, 2 1/2" apart; {BT}')
+    for b_, ax_, c_, g_, sn_, tw_ in FEET.get(id(h), ()):  # its foot on the channel under the stringers
+        hbox((b_[0], b_[1], b_[2], b_[3], min(b_[4], L[0][1]) if L[0][1] < ST0 else ST0, b_[5]), src + ', its foot down on the channel')
+        for y in (ST0 - 1.75 * IN, ST0 - 4.25 * IN):
+            q_ = (g_, c_ - sn_ * tw_) if ax_ == 'x' else (c_ - sn_ * tw_, g_); bolts.append([R(q_[0]), R(y - 302), R(q_[1]), 2 if ax_ == 'x' else 0, int(sn_), round((tw_ + h.th) / IN, 4), ix(SRCS, f'{src}, 2 bolts in the channel (ASSUMED); {BT}')])
     if h.typ_:
         e, T, sg, g = h.typ_; w = T - sg * g; t = 5 / 16 * IN; cs = f'{S272}: hanger on the floor\'s 4[5.4: clip L 5/16 welded 1/4 to its web, 2 bolts 2" apart in the hanger'
         y0, y1 = 388.896 + .35 * IN, 389.2292 - .35 * IN
@@ -650,10 +701,11 @@ def across(e, T):
 MOUTH = {}; ssh = f'{S271}: plan at catwalk intersection: shelf L 3 1/2 x 2 1/2 x 1/4 under the stringers across the side walk\'s mouth'
 inr = lambda r, p, d=0: r['x0'] - d < p[0] < r['x1'] + d and r['z0'] - d < p[1] < r['z1'] + d
 for h in corner:
+    if inr(K.HOLE, h.o, .01): continue                    # (the opening's own corners)
     e, f = h.e, h.e2; q = (h.o[0] - .1 * (e.n[0] + f.n[0]), h.o[1] - .1 * (e.n[1] + f.n[1])); best = None
     for n, r, a in rects:
         if not inr(r, q): continue
-        m = e if axis(e) == a else f; ok = min(abs(line(m) - r[a_]) for a_ in (('z0', 'z1') if a == 'x' else ('x0', 'x1'))) < .02; L = max(r['x1'] - r['x0'], r['z1'] - r['z0']) if n != 'platform by 905' else 99
+        m = e if axis(e) == a else f; ok = min(abs(line(m) - r[a_]) for a_ in (('z0', 'z1') if a == 'x' else ('x0', 'x1'))) < .02; L = max(r['x1'] - r['x0'], r['z1'] - r['z0']) 
         if ok and (best is None or L > best[0]): best = (L, m, n)
     if not best: notes.append(f'no main walk at the corner {h.o}'); continue
     m = best[1]; u = m.t if m is e else (-m.t[0], -m.t[1]); h.main = m; far = None
@@ -665,8 +717,6 @@ for h in corner:
     ends = [max((r['x0' if u[0] < 0 else 'x1'] - h.o[0]) * u[0], (r['z0' if u[1] < 0 else 'z1'] - h.o[1]) * u[1]) for r in c]; w = max(ends)
     if far and far[0] <= w + .1: w, two = far[0], 1
     else: two = 0
-    hc = ((K.HOLE['x0'] + K.HOLE['x1']) / 2, (K.HOLE['z0'] + K.HOLE['z1']) / 2)
-    if abs(h.o[0] - hc[0]) < 5 and 44 < h.o[1] < 51 and abs(h.o[1] - 47) < .1: continue                 # the platform round the crossed bay by 905: one grating, ties of its own
     key = (round(h.o[0] + u[0] * w / 2, 1), round(h.o[1] + u[1] * w / 2, 1), axis(m))
     if key in MOUTH: continue
     T = m.L if m is e else 0; sg = 1 if m is e else -1; MOUTH[key] = (m, T, sg, w)
@@ -679,7 +729,7 @@ for h in corner:
     side = max(((r['x0' if m.n[0] < 0 else 'x1'] - h.o[0]) * m.n[0] if m.n[0] else (r['z0' if m.n[1] < 0 else 'z1'] - h.o[1]) * m.n[1]) for r in c)
     if side > 1.3: quad(m, *sorted((X(.5 * IN), X(w - .5 * IN))), 8 * IN, 8.25 * IN, ST0 - 3 * IN, ST0, 'tie', stt + ', 8" from the main walk'); quad(m, *sorted((X(.5 * IN), X(w - .5 * IN))), 8.25 * IN, 10 * IN, ST0 - Q, ST0, 'tie', stt + ', 8" from the main walk')
 for h in sorted(HANG, key=lambda h: -h.dA):
-    if h.kind != 's' or id(h) in done: continue
+    if h.kind != 's' or id(h) in done or getattr(h, 'uc', 0) or inr(K.HOLE, h.o, .01): continue
     e = h.e; done.add(id(h)); p = pt(e, h.T, 0)
     if axis(e) == 'x' and False: continue
     ch = [c for c in CH4 if axis(e) == 'z' and abs(c[0] - p[1]) < .03 and c[1] - .1 < p[0] < c[2] + .1]
@@ -700,6 +750,28 @@ for h in sorted(HANG, key=lambda h: -h.dA):
 for e, v, g in STP:                                       # the tie by a splice, 8" past the hanger
     T = v + g * 3.25 * IN; W = across(e, T); s2 = f'{S271}: tie L 2 1/2 x 2 x 1/4 8" past the hanger at the splice, welded'
     if W and not any(q[6] == ix(TAGS, 'tie2') and False for q in parts): tie(e, T, g, W[1], 'in', 'in', 2.5, 'tie', s2, inset=.5 * IN) if (round(pt(e, T, 0)[0 if axis(e) == 'x' else 1], 1), round(min(line(e), line(W[0])), 1)) not in done else None; done.add((round(pt(e, T, 0)[0 if axis(e) == 'x' else 1], 1), round(min(line(e), line(W[0])), 1)))
+# ---------------------------------------------------------------- the opening by 905 (v2.12.8): the angles across it, the shelves its strips' and the south strip's gratings meet on
+H_ = K.HOLE; so = f'{S271}: L 6 x 3 1/2 x 1/4 across the opening by 905, welded between the two stringers (the sheet\'s line and label)'
+for z, k in K.CROSS:
+    x0_, x1_ = H_['x0'] + (Q + IN / 16 if k > 0 else 0), H_['x1']
+    add((x0_, ST0, z), (x1_, ST1, z + k * Q), 'stringer', so); add((x0_, ST0, z + k * Q), (x1_, GB, z + k * 3.5 * IN), 'stringer', so)
+for x0_, x1_ in ((P((94, 9)), H_['x0']), (H_['x1'], P((88, 2.5)))):
+    z = H_['z1']; ss = f'{S271}: the line across the strip by 905: shelf L 3 1/2 x 2 1/2 x 1/4 and a fill bar under the gratings\' joint (make ASSUMED as at a mouth)'
+    add((x0_, ST0 - Q, z - 1.25 * IN), (x1_, ST0, z + 1.25 * IN), 'shelf', ss); add((x0_, ST0 - 3.5 * IN, z + IN), (x1_, ST0 - Q, z + 1.25 * IN), 'shelf', ss); add((x0_ + 3.6 * IN, ST0, z - .75 * IN), (x1_ - 3.6 * IN, GB, z + .75 * IN), 'shelf', ss)
+# what lies where a channel runs is cut back to it: a shelf's piece shorter than 4" is left out, with the bolts in it
+cutaway = []; keep = []
+for q in parts:
+    tg_ = TAGS[q[6]]; hits = [b_ for *_, b_ in UC if tg_ in ('shelf', 'tie') and all(q[k] < v1 - 1e-3 and v0 < q[k + 3] - 1e-3 for k, v0, v1 in ((0, b_[0], b_[3]), (1, b_[1] - 302, b_[4] - 302), (2, b_[2], b_[5])))]
+    if not hits: keep.append(q); continue
+    b_ = hits[0]; i = 0 if q[3] - q[0] > q[5] - q[2] else 2
+    for u, v in ((q[i], b_[i] - IN / 16), (b_[i + 3] + IN / 16, q[i + 3])):
+        n_ = list(q); n_[i], n_[i + 3] = R(u), R(v)
+        if v - u > 4 * IN: keep.append(n_)
+        elif u < v: cutaway.append(n_)
+    n_ = list(q); n_[i], n_[i + 3] = max(q[i], b_[i]), min(q[i + 3], b_[i + 3]); cutaway.append(n_)
+parts[:] = keep
+nb_ = len(bolts); bolts[:] = [t for t in bolts if not (('shelf' in SRCS[t[6]] or 'tie L' in SRCS[t[6]]) and 'channel' not in SRCS[t[6]] and any(all(c[k] - .06 < t[k] < c[k + 3] + .06 for k in range(3)) for c in cutaway))]
+notes.append(f'{len(cutaway)} pieces cut away at the channels, {nb_ - len(bolts)} bolts')
 # ---------------------------------------------------------------- the grating: convex panels [(x, z) ...] and their bars' direction, drawn in 1/2" from a stringer's back, 1/8" from another panel
 def clip(p, n, c):
     o = []
@@ -732,7 +804,7 @@ for p, d, loop in raw:
         for sx in (-1, 1):
             for sz in (-1, 1):
                 if not any(abs(x) > 97 and abs(z) > 90 and x * sx > 0 and z * sz > 0 for x, z in p) and not any(abs(z) > 97 and abs(x) > 90 and x * sx > 0 and z * sz > 0 for x, z in p): continue
-                if d == (0, 1): p = clip(p, (sx, 0), abs(K.NWC[0])) if sx < 0 and sz < 0 else through(p, (sx * Co, sz * Lo), (sx * Ci, sz * Li), (0, sz * Lo))
+                if d == (0, 1): p = through(p, (sx * Co, sz * Lo), (sx * Ci, sz * Li), (0, sz * Lo))
                 else: p = through(p, (sx * Lo, sz * Co), (sx * Li, sz * Ci), (sx * Lo, 0))
                 if len(p) < 3: break
             if len(p) < 3: break
@@ -740,15 +812,13 @@ for p, d, loop in raw:
 for sx in (-1, 1):
     for sz in (-1, 1):
         q = [(sx * Co, sz * Lo), (sx * Lo, sz * Co), (sx * Li, sz * Ci), (sx * Ci, sz * Li)]; d = (sx * .5 ** .5, sz * .5 ** .5)
-        if sx < 0 and sz < 0: q = clip(q, (1, 0), K.NWC[0])
         fin.append((q, d))
-        if sz < 0:
-            c = K.NWC if sx < 0 else K.NEC; q = [(sx * Li, sz * Li), (c[0], sz * Li), c, (sx * Li, c[1])]; q = clip(q, (sx, sz), Li + Ci); fin.append((q, d))
-            # the shelf along the walk's inner corner line, under both gratings
-            f = Edge(); f.a, f.b = ((sx * Li, sz * Ci), (sx * Ci, sz * Li)); f.L = math.dist(f.a, f.b); f.t = ((f.b[0] - f.a[0]) / f.L, (f.b[1] - f.a[1]) / f.L); f.n = (-f.t[1], f.t[0])
-            if f.n[0] * sx + f.n[1] * sz > 0: f.n = (-f.n[0], -f.n[1])
-            sc = f'{S271}: the triangle of grating in the north corners: L 3 1/2 x 2 1/2 x 1/4 and a fill bar under the joint (its make ASSUMED as the shelf at a mouth)'; g0 = 7 * IN; g1 = f.L - (7 * IN if sx > 0 else (abs(K.NWC[0]) - Ci) * 2 ** .5 + 7.5 * IN)
-            quad(f, g0, g1, -1.25 * IN, 1.25 * IN, ST0 - Q, ST0, 'shelf', sc); quad(f, g0, g1, -1.25 * IN, -IN, ST0 - 3.5 * IN, ST0 - Q, 'shelf', sc); quad(f, g0, g1, -.75 * IN, .75 * IN, ST0, GB, 'shelf', sc)
+        for (x0, z0), (x1, z1) in ((q[0], q[3]), (q[1], q[2])):                                       # an angle under each joint, from the outer corner to the inner one
+            f = Edge(); f.a, f.b = (x0, z0), (x1, z1); f.L = math.dist(f.a, f.b); f.t = ((x1 - x0) / f.L, (z1 - z0) / f.L); f.n = (-f.t[1], f.t[0])
+            sc = f'{S271}: the line from corner to corner: L 3 1/2 x 2 1/2 x 1/4 and a fill bar under the gratings\' joint (its make ASSUMED as the shelf at a mouth)'; g0, g1 = .5 * IN, f.L - .5 * IN
+            if sx < 0 and sz < 0 and abs(z0) > abs(x0): g0 = (abs(x0) - 94.21) / abs(f.t[0])          # (past the 6[8.2 that crosses under it)
+            w_ = 1 if f.n[0] * -sx + f.n[1] * -sz > 0 else -1
+            quad(f, g0, g1, -1.25 * IN, 1.25 * IN, ST0 - Q, ST0, 'shelf', sc); quad(f, g0, g1, *sorted((w_ * 1.25 * IN, w_ * IN)), ST0 - 3.5 * IN, ST0 - Q, 'shelf', sc); quad(f, max(g0, 4.2 * IN), f.L - 4.2 * IN, -.75 * IN, .75 * IN, ST0, GB, 'shelf', sc)
 def shrink(p):
     ar = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1])); q = p
     for a, b in zip(p, p[1:] + p[:1]):

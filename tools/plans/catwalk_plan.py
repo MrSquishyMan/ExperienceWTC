@@ -20,7 +20,7 @@ RUNS = [                                                  # name, rectangle, the
     ('walk by 607', R((39, 6.5), (27, 8), (161, 6), (159, 6)), 'x'), ('end by 607', R((29, 8), (27, 8), (163, 9), (159, 6)), 'z'),
     ('walk by 902', R((153, 2.5), (148, 6.5), (49, 8), (47, 8)), 'x'), ('walk by 903', R((130, 11.5), (124, 7), (50, 0), (48, 0)), 'x'),
     ('walk by 906', R((62, 0), (55, 1.5), (51, 0), (49, 0)), 'x'), ('walk by 907', R((41, 4.5), (39, 6.5), (51, 0), (49, 0)), 'x'),
-    ('platform by 905', R((94, 9), (88, 2.5), (58, 7), (52, 8.5)), 'x'),
+    ('west strip by 905', R((94, 9), (92, 8.5), (56, 7), (54, 8.5)), 'z'), ('east strip by 905', R((90, 3.5), (88, 2.5), (56, 7), (54, 8.5)), 'z'), ('south strip by 905', R((94, 9), (88, 2.5), (54, 8.5), (52, 8.5)), 'x'),
     ('west stub by 701', R((194, 8), (192, 8), (105, 7), (99, 4)), 'z'), ('west stub by 701, inner', R((185, 0), (183, 0), (105, 10), (99, 4)), 'z'),
     ('east stub by 708', R((14, 6), (12, 6), (105, 7), (99, 4)), 'z'), ('east stub by 708, inner', R((24, 2), (22, 2), (105, 10), (99, 4)), 'z'),
     ('east stub by 608', R((14, 0), (6, 0), (121, 3), (119, 3)), 'x'),
@@ -33,11 +33,12 @@ for a in ((194, 8), (179, 6), (164, 1.5), (148, 6.5), (132, 11.5), (117, 4.5), (
 for a, e in (((179, 6), (163, 9)), ((169, 7.5), (163, 5)), ((148, 6.5), (163, 5)), ((132, 11.5), (163, 5)), ((126, 8.5), (155, 1)), ((117, 4.5), (163, 5)), ((86, 3.5), (162, 5)), ((76, 2.5), (163, 5)),
              ((60, 7.5), (163, 5)), ((45, 9.5), (159, 6)), ((39, 6.5), (163, 5))): RUNS.append((f"north core stub at {a[0]}'-{a[1]:g}\"", R(a, (a[0] - 2, a[1]), e, (148, 7)), 'z'))
 for a, e in (((185, 0), (43, 5)), ((164, 1.5), (43, 9)), ((148, 6.5), (43, 9)), ((132, 11.5), (43, 9)), ((117, 4.5), (43, 9)), ((91, 9.5), (43, 9)), ((81, 6), (48, 8)), ((70, 8.5), (43, 9)),
-             ((55, 1.5), (43, 9)), ((39, 6.5), (43, 9)), ((29, 8), (43, 9))): RUNS.append((f"south core stub at {a[0]}'-{a[1]:g}\"", R(a, (a[0] - 2, a[1]), (58, 7), e), 'z'))
+             ((55, 1.5), (43, 9)), ((39, 6.5), (43, 9)), ((29, 8), (43, 9))): RUNS.append((f"south core stub at {a[0]}'-{a[1]:g}\"", R(a, (a[0] - 2, a[1]), (52, 8.5) if a == (91, 9.5) else (58, 7), e), 'z'))
 PLAT = [('w', (164, 2), (159, 6)), ('w', (134, 9.5), (130, 8.5)), ('w', (76, 5.5), (71, 11.5)), ('w', (47, 8), (43, 0)),
         ('e', (192, 2), (187, 8)), ('e', (164, 1), (159, 7)), ('e', (134, 11.5), (130, 11.5)), ('e', (76, 5.5), (71, 11.5)), ('e', (47, 8), (43, 0))]       # the loops' platforms: grating to 198'-2" / 9'-0", the stringers on to the hangers at 196'-11" / 10'-3"
 for sd, n, s in PLAT: RUNS.append((f"{'west' if sd == 'w' else 'east'} loop platform at {n[0]}'-{n[1]:g}\"", R((201, 2), (198, 2), n, s) if sd == 'w' else R((9, 0), (6, 0), n, s), 'x'))
-HOLE = R((92, 8.5), (90, 3.5), (57, 9.5), (54, 8.5))                          # the crossed bay in the south core walk by 905
+HOLE = R((92, 8.5), (90, 3.5), (58, 7), (54, 8.5))                            # the crossed bay in the south core walk by 905: open up to the walk's north edge (v2.12.8, the user; A-AB-258A's plan of the walks steps round it), two angles across it
+CROSS = [(P((58, 7)), 1), (P((57, 9.5)), -1)]                                 # the angles L 6 x 3 1/2 across the opening: their backs, the way the 3 1/2" leg lies
 def trace(rects, holes=()):
     """the union of rectangles as closed rings [(x, z), ...], the walk always on the left hand: outer rings and the holes in them"""
     X = sorted({v for r in [*rects, *holes] for v in (r['x0'], r['x1'])}); Z = sorted({v for r in [*rects, *holes] for v in (r['z0'], r['z1'])})
@@ -60,15 +61,12 @@ def trace(rects, holes=()):
         n = len(ring); cor = [ring[k] for k in range(n) if (ring[k][0] - ring[k - 1][0]) * (ring[(k + 1) % n][1] - ring[k][1]) != (ring[k][1] - ring[k - 1][1]) * (ring[(k + 1) % n][0] - ring[k][0])]
         rings.append([(X[i], Z[j]) for i, j in cor])
     return rings
-NWC, NEC = (P((198, 2)), P((195, 11))), (P((10, 3)), P((196, 11)))             # the triangles of grating in the two north corners: the corner the walk's inner line goes round there
 def chamfer(ring):
     out = []; c = abs(CH); ci = c - 2 * (2 ** .5 - 1)
     for k, (x, z) in enumerate(ring):
         for lim, cc in ((P((4, 0)), c), (P((6, 0)), ci)):
             if abs(abs(x) - lim) < .01 and abs(abs(z) - lim) < .01:
-                px = ring[k - 1]; alongx = abs(px[1] - z) < 1e-6
-                if lim < 98 and z < 0: q = NWC if x < 0 else NEC; pts = [(q[0], z), q, (x, q[1])]
-                else: pts = [(cc if x > 0 else -cc, z), (x, cc if z > 0 else -cc)]
+                px = ring[k - 1]; alongx = abs(px[1] - z) < 1e-6; pts = [(cc if x > 0 else -cc, z), (x, cc if z > 0 else -cc)]        # (v2.12.8: all four corners cut on both sides, rev 3)
                 out += pts if alongx else pts[::-1]; break
         else: out.append((x, z))
     return out
@@ -89,12 +87,31 @@ ST = [  # lines (strings) the stations stand on, the axis, the strings
 BRACE = [('x', [(203, 2), (201, 2)], [(-89.1, -82.4), (82.4, 87)]), ('x', [(6, 0), (4, 0)], [(-89.1, -82.4), (82.4, 89.1)]), ('z', [(203, 2), (201, 2), (6, 0), (4, 0)], [(-84.3, -81), (-42.3, -37.7), (11, 17.5), (37.7, 42.3), (81, 87.7)]), ('z', [(203, 2), (201, 2)], [(-17.7, -11)]), ('z', [(6, 0), (4, 0)], [(-15.7, -11)]),
          ('x', [(101, 4), (99, 4)], [(-89.1, -81.4), (81.4, 89.1)]), ('z', [(107, 4), (105, 4)], [(-90.8, -83.8), (77.8, 84.2), (90.8, 97.6)]),
          ('z', [(176, 8), (174, 8), (32, 6), (30, 6)], [(-23.3, -16.6), (31.4, 36.6)]), ('x', [(58, 7), (56, 7)], [(-65.8, -60.5), (2.8, 8.8), (41.6, 48.5)])]
-NOBRACE = [(81, 6), (79, 6), (91, 9.5), (89, 9.5)]           # the south core stubs beside the crossed bay: no dashes
-# the channels at the catwalk's level round the crossed bays: (shape, ax, line, from, to), strings
-CHAN = [('6CH8.2', 'x', (105, 10), (183, 0), (176, 8)), ('6CH8.2', 'x', (105, 10), (30, 6), (24, 2)), ('6CH8.2', 'x', (10, 8), (201, 2), (194, 8)), ('6CH8.2', 'x', (10, 8), (12, 6), (6, 0)),
-        ('6CH10.5', 'x', (52, 8.5), (88, 2.5), (81, 6)), ('6CH8.2', 'x', (48, 8), (89, 9.5), (81, 6)),
-        ('4CH5.4', 'x', (140, 2), (34, 0), (27, 8)), ('4CH5.4', 'x', (120, 2), (34, 0), (27, 8)), ('4CH5.4', 'x', (113, 11.5), (34, 0), (27, 8)),
+NOBRACE = [(81, 6), (79, 6), (91, 9.5), (89, 9.5)]           # the south core stubs beside the crossed bay: no dashes (these four alone, v2.12.8: the loops' stubs on the same strings have them)
+# v2.12.8, the user's "one last check over 271 for the faint dotted lines": every line of the walks measured for the second, broken line beside it (docs/readings/f7_8_catwalk.md).
+# one line each: the axis, the line (string), the bays
+BRACE1 = [('z', (179, 6), [(-53.33, -47)]), ('z', (185, 0), [(47, 53.33), (-2.25, 2.25)]), ('z', (27, 8), [(47, 53.33)]), ('z', (22, 2), [(-2.25, 2.25)]), ('z', (14, 6), [(-2, 2.25)]), ('z', (192, 8), [(-2, 2.25)]),
+          ('z', (203, 2), [(-92.33, -88.33), (-88.33, -84.3), (-60.58, -55.9), (-31.2, -27.1), (27.1, 31.6), (55.9, 60.6), (87.7, 92.9)]),
+          ('z', (4, 0), [(-88.6, -84.1), (-60.5, -56), (27.1, 31.6), (55.9, 60.6), (87.7, 92.9)]),
+          ('z', (107, 4), [(-83.8, -77.7)]), ('z', (105, 4), [(-83.8, -77.7)]),
+          ('x', (203, 2), [(35.9, 43)]), ('x', (201, 2), [(-43, -35.9), (-11.8, -3.75), (-1.75, 4), (35.9, 43)]), ('x', (6, 0), [(-43, -35.9), (-11.8, -3.75), (-1.75, 4), (35.9, 43)])]
+UNBRACE = [('z', (4, 0), -84.1, -81)]                       # braced till v2.12.7, no dashes there
+# the floor's small channels under the stringers, in the ties' place: (shape, ax, line, from, to), strings
+CHAN = [('4CH5.4', 'x', (140, 2), (34, 0), (27, 8)), ('4CH5.4', 'x', (120, 2), (34, 0), (27, 8)), ('4CH5.4', 'x', (113, 11.5), (34, 0), (27, 8)),
         ('4CH5.4', 'z', (27, 8), (140, 2), (135, 1.5)), ('4CH5.4', 'z', (27, 8), (120, 2), (113, 11.5)),
-        ('4CH5.4', 'x', (195, 11), (204, 6), (198, 2)), ('4CH5.4', 'x', (191, 11), (204, 6), (198, 2)), ('4CH5.4', 'x', (187, 11), (204, 6), (198, 2)), ('4CH5.4', 'z', (198, 2), (195, 11), (187, 11))]
+        ('4CH5.4', 'x', (191, 11), (204, 6), (198, 2)), ('4CH5.4', 'x', (187, 11), (204, 6), (198, 2)), ('4CH5.4', 'z', (198, 2), (195, 11), (187, 11))]
+# v2.12.8: the 6[8.2 and the 6[10.5: the sheet draws them across the walks from hanger to hanger, past the last ones, so they lie under the stringers and carry those that have no hanger of their own:
+# (shape, ax, its back's line, from, to, the side its flanges are on, what it meets at its south end)
+UNDER = [('6CH8.2', 'x', P((105, 10)), P((185, 0)) - .25, P((174, 8)) + .25, 1, None), ('6CH8.2', 'x', P((101, 4)), P((185, 0)) - .25, P((174, 8)) + .25, 1, None),
+         ('6CH8.2', 'x', P((105, 10)), P((32, 6)) - .25, P((22, 2)) + .25, 1, None), ('6CH8.2', 'x', P((101, 4)), P((32, 6)) - .25, P((22, 2)) + .25, 1, None),
+         ('6CH10.5', 'x', P((52, 8.5)), P((94, 9)) - .25, P((79, 6)) + .25, -1, None), ('6CH8.2', 'x', P((48, 8)), P((91, 9.5)) - .25, P((79, 6)) + .25, -1, None),
+         ('6CH8.2', 'x', P((10, 8)), P((203, 2)) - .25, P((192, 8)) + .25, -1, None), ('6CH8.2', 'x', P((10, 8)), P((14, 6)) - .25, P((4, 0)) + .25, -1, None),
+         ('6CH8.2', 'x', P((195, 11)), P((203, 2)) - .25, P((197, 11)) + .125, -1, None), ('6CH8.2', 'z', P((197, 11)), P((203, 2)) - .25, P((195, 11)), -1, 'x'),
+         ('6CH8.2', 'x', P((196, 11)), P((10, 3)) - .21, P((4, 0)) + .25, -1, None), ('6CH8.2', 'z', P((10, 3)), P((203, 2)) - .25, P((196, 11)), -1, 'x')]
+# hangers the sheet does not draw: the channels carry the walk there
+NOHANG = [(P(x), z) for x in ((183, 0), (24, 2)) for z in (P((105, 10)), P((101, 4)), P((99, 4)))] + [(P((91, 9.5)), P((52, 8.5))), (P((89, 9.5)), P((52, 8.5))), (P((88, 2.5)), P((52, 8.5))), (P((90, 3.5)), P((58, 7)))]
+NOSTR = [(P(x), P((50, 3))) for x in ((91, 9.5), (89, 9.5), (81, 6), (79, 6))]
+HANG1 = [('z', (91, 9.5), (48, 8)), ('z', (89, 9.5), (48, 8)), ('z', (81, 6), (52, 8.5)), ('z', (79, 6), (52, 8.5)), ('z', (90, 3.5), (57, 9.5))]        # and those it draws there: axis, line, string
+HANGC = [('x', P((195, 11)), -94.56, 1, 1), ('z', P((197, 11)), -96.5, 1, 1), ('x', P((196, 11)), 93.42, 1, 1)]                         # on the channels of the north corners themselves: axis, the channel's back, where, the way the flat leg lies, outward
 if __name__ == '__main__':
     print(len(RUNS), 'runs,', len(RINGS), 'rings,', sum(map(len, RINGS)), 'corners; edges', round(sum(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5 for r in RINGS for a, b in zip(r, r[1:] + r[:1]))), 'ft')

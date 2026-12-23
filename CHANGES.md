@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.12 — 2026-12-22 – 12-23 (rounds v2.12.0 – v2.12.7a) — Floors 7 and 8, and the catwalk under Floor 7
+## v2.12 — 2026-12-22 – 12-23 (rounds v2.12.0 – v2.12.8) — Floors 7 and 8, and the catwalk under Floor 7
 
 The thirteenth conversation, on the user's computer.  Floor 7 (El 390'-0") is the first whole floor plate above the Plaza: framing from the core to the exterior trees, slab on steel deck, the first mechanical floor.  Floor 8 (El 402'-0") is the setback floor above it.  Under Floor 7 hangs the catwalk (El 381'-6").
 From SA-15, SA-16, SCA-17, SCA-19, A-A-30 – A-A-34, the A-AB sheets, Books 2, 5, 6, 7, 8 and D, and A-AB-271 / 272.
@@ -28,8 +28,11 @@ From SA-15, SA-16, SCA-17, SCA-19, A-A-30 – A-A-34, the A-AB sheets, Books 2, 
 - **Every joint of the catwalk (v2.12.6a):** 2,743 joints in 420 kinds: clips off the webs' round holes, 14 bolts off an angle's edge, one hanger to its right size.
 - **The trees of the exterior wall (v2.12.7), both towers, all 152:** the forks' curve is now 2-AB2-12's: one long radius from the top into the round at the foot, 5'-0" deep (3" more).  The plates inside them moved: the diaphragm had stood up to 5 1/2" too high.  The lines across the prongs are gone.
 
+- **The user's review of the catwalk (v2.12.8):** 31 more braced bays, the north corners cut on both sides, the opening by 905 through to the walk's edge, the channels under the walks where the sheet draws them.  With it: the bowties of the exterior wall bent on arcs instead of corners (both towers), the iron stairs' black stringers, the return of Floor 8's rails at the plenum walls.
+
 ### Decisions with the user
 
+- Steel gratings stay when the architecture is switched off (v2.12.8); Floor 7's ramp stays as it is.
 - The deck's look from the user's streaky metal: matte, a tinge lighter.
 - The pad with its opening as the architect draws it; the lower pad for now; Floor 9's spandrels now, the forks at the end.
 - The catwalks grating and dull steel (their dull metal, v2.12.7); the deck's streaks made stronger beside their photograph.

@@ -112,6 +112,13 @@ export class World {
       basis: d.axes ? (d.axes.map(a => [...a]) as [V3, V3, V3]) : yawBasis(d.yaw ?? 0),
       cuts: (d.cuts ?? []).map(c => { const l = Math.hypot(c[0], c[1], c[2]); return [c[0] / l, c[1] / l, c[2] / l, c[3] / l] as Plane; }),
     };
+    // v2.12.8: three axes that make a left-handed frame would turn every face inside out (seen from its back: black in Unreal; the iron stairs' stringers on the
+    // stairs that climb west or south): the same box with its third axis the other way round
+    const [A, B, C] = s.basis;
+    if (A[0] * (B[1] * C[2] - B[2] * C[1]) - A[1] * (B[0] * C[2] - B[2] * C[0]) + A[2] * (B[0] * C[1] - B[1] * C[0]) < 0) {
+      s.basis[2] = [-C[0], -C[1], -C[2]]; s.cuts.forEach(c => { c[2] = -c[2]; });
+      const swap = (m: number) => (m & ~(FACE.PZ | FACE.NZ)) | (m & FACE.PZ ? FACE.NZ : 0) | (m & FACE.NZ ? FACE.PZ : 0); s.faces = swap(s.faces); s.seams = swap(s.seams);
+    }
     if (s.cuts.length > MAX_CUTS) throw new Error(`more than ${MAX_CUTS} cuts (${d.src})`);
     s.faces = (s.faces & FACE.ALL) | (((1 << s.cuts.length) - 1) << 6);
     if (s.cuts.length && s.dynamic) throw new Error(`a moving solid cannot be cut (${d.src})`);

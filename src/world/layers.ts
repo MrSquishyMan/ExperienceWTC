@@ -1,6 +1,7 @@
 // Building layers (v2.0.22).  Every solid belongs to one layer, read off the front of its tag; the menu's Gameplay tab turns
 // layers' visibility and the building systems' functionality on and off.
 //   structural   always shown (columns, plates, the slurry wall, the ground: every tag without a layer prefix)
+//                (v2.12.8: and the steel gratings, though their tags say 'arch:')
 //   architectural tags 'arch:' (walls, finishes, doors, lighting fixtures: lighting stays architectural) and 'elev:' (elevators:
 //                 their visibility is the architectural layer's; they have a functionality switch of their own)
 //   mechanical   'mech:'  fans, chillers, ducts, chilled water and steam piping and units
@@ -24,7 +25,11 @@ export const LAYERS: { id: Layer; name: string; note: string; system?: System }[
 export const ELEVATORS = { system: 'elevators' as System, name: 'Elevators', note: 'shown with the architectural layer', layer: 'architectural' as Layer };
 
 const PREFIX: [string, Layer][] = [['arch:', 'architectural'], ['elev:', 'architectural'], ['mech:', 'mechanical'], ['plumb:', 'plumbing'], ['elec:', 'electrical'], ['fa:', 'firealarm']];
+/** v2.12.8 (the user: "you may leave steel grating in when architectural mode is off"): the gratings one walks on, with their bands and ledgers: B1's pump
+ *  platform, B3's shaft, Floor 7's pipe shaft and the catwalks */
+const GRATING = /^arch:\w+:(grating|catwalk)\b/;
 export function layerOf(tag: string): Layer {
+  if (GRATING.test(tag)) return 'structural';
   for (const [p, l] of PREFIX) if (tag.startsWith(p)) return l;
   return 'structural';
 }

@@ -122,8 +122,8 @@ for w, e, n, s, tp, src in (((110, 6), (110, 0), (65, 1), (59, 9), 176., sl_), (
 for o in (SO[2], NO[2]):
     w, e, n, s = map(v_, o)
     for q in ((w - 1.5, w, n - .5, s + .5), (e, e + 1.5, n - .5, s + .5), (w, e, n - .5, n), (w, e, s, s + .5)): box(*q, 168., 176., 'pad', pd, 'slab')
-gt = 'A-A-34: "3\'-0\" high guard rail" along the transformer area\'s open edges, 15\'-9 1/2" from the shaft\'s wall (1 1/2" std pipe, ASSUMED make; yellow as a rule, the user)'
-for P in (((99, 11), (148, 3)), ((99, 11), (156, 11)), ((87, 10), (156, 11))), (((107, 3), (58, 11)), ((107, 3), (50, 3)), ((119, 4), (50, 3))): GUARDS.append(dict(pts=[[v_(x), v_(z)] for x, z in P], base=round(el(168), 5), h=3.0, mat='safety_yellow', src=gt))
+gt = 'A-A-34: "3\'-0\" high guard rail" along the transformer area\'s open edges, 15\'-9 1/2" from the shaft\'s wall, turned back to the corner of the plenum\'s wall at its end (v2.12.8, the user; the wall is not built yet) (1 1/2" std pipe, ASSUMED make; yellow as a rule, the user)'
+for P in (((99, 11), (148, 3)), ((99, 11), (156, 11)), ((87, 2), (156, 11)), ((87, 2), (156, 2))), (((107, 3), (58, 11)), ((107, 3), (50, 3)), ((119, 10), (50, 3)), ((119, 10), (51, 0))): GUARDS.append(dict(pts=[[v_(x), v_(z)] for x, z in P], base=round(el(168), 5), h=3.0, mat='safety_yellow', src=gt))
 out = dict(level='F8', source='SCA-19 rev 2 (Concrete plan, Floor 8, core), SCA-143 rev 3; 8-AB3-2, 3, 12, 13', slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=[], rakes=[], studs=[], prisms=[], guards=GUARDS, ladders=[], walls=[], stairs=[], steps=[], ramps=[], bays=[], openings=[], zones=[])
 json.dump(out, open(DATA('f8_concrete.json'), 'w', newline='\n'), indent=0)
 print('F8:', len(slabs), 'slab pieces,', len(casings), 'casing pieces for', len(CASE), 'casings,', len(boxes), 'curbs and walls,', near_col, 'fills beside columns')

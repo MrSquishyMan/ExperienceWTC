@@ -3189,14 +3189,18 @@
 -53.3337
 ],
 [
-15.7497,
+16.4163,
 -53.3337
+],
+[
+16.4163,
+-52.5837
 ]
 ],
 "base": 404.0,
 "h": 3.0,
 "mat": "safety_yellow",
-"src": "A-A-34: \"3'-0\" high guard rail\" along the transformer area's open edges, 15'-9 1/2\" from the shaft's wall (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
+"src": "A-A-34: \"3'-0\" high guard rail\" along the transformer area's open edges, 15'-9 1/2\" from the shaft's wall, turned back to the corner of the plenum's wall at its end (v2.12.8, the user; the wall is not built yet) (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
 },
 {
 "pts": [
@@ -3209,14 +3213,18 @@
 53.333
 ],
 [
--15.7503,
+-16.2503,
 53.333
+],
+[
+-16.2503,
+52.583
 ]
 ],
 "base": 404.0,
 "h": 3.0,
 "mat": "safety_yellow",
-"src": "A-A-34: \"3'-0\" high guard rail\" along the transformer area's open edges, 15'-9 1/2\" from the shaft's wall (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
+"src": "A-A-34: \"3'-0\" high guard rail\" along the transformer area's open edges, 15'-9 1/2\" from the shaft's wall, turned back to the corner of the plenum's wall at its end (v2.12.8, the user; the wall is not built yet) (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
 }
 ],
 "ladders": [],
