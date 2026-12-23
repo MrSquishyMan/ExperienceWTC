@@ -30,9 +30,16 @@ discipline is carried up a whole band of floors before the next starts.  The fir
 
 1. **Structural to the 9th floor:** the perimeter and core columns are built to that height; framing and concrete follow, floor by
    floor (B4 -> B3 -> B2 -> B1 -> concourse / Floor 1 -> ... -> 9), each floor 100% before the next.
-2. **Architectural to the 9th floor:** floor by floor, the same process as the structure.
-3. **MEP to the 9th floor:** mechanical equipment system by system; plumbing lines (FSP, sprinkler, domestic water / sanitary);
-   electrical equipment (panels, conduits, transformers, MCCs ...).  Each gets its own timeline and process when it is reached.
+2. **Architectural, B6 to the 8th floor:** floor by floor, the same process as the structure; the elevators' shafts and entrances with
+   the walls they stand in.
+3. **Elevators,** B6 to the 8th floor: cars, doors, machinery.
+4. **MEP, B6 to the 8th floor:** mechanical equipment system by system; plumbing lines (FSP, sprinkler, domestic water / sanitary);
+   electrical equipment (panels, conduits, transformers, MCCs ...).  Each gets its own timeline and process when it is reached.  Floors 7
+   and 8's equipment stands with this band; what it serves above (to Floor 40) is finished with that band.
+5. **Fire alarm,** last: its devices sit on finished walls and ceilings.
+6. **Then structure from Floor 10 to 46** (the next mechanical floors and the 44th floor's sky lobby whole), and the same order again.
+
+(2 - 6: the user, 2026-12-23, end of v2.13: back to B6 rather than on up with the structure; v2.14's list of fixes comes first.)
 
 Within a discipline the rules above hold (one floor at a time, the user's approval before moving up).  Each later band repeats the order.
 

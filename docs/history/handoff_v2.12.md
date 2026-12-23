@@ -1,4 +1,4 @@
-# HANDOFF's queue and log of conversation v2.12 (rounds v2.12.0 - v2.12.6a), word for word; v2.12.7, the last, is in HANDOFF §8
+# HANDOFF's queue and log of conversation v2.12 (rounds v2.12.0 - v2.12.8a), word for word (v2.12.7 - v2.12.8a at the end)
 
 ## The queue (§7)
 
@@ -34,3 +34,19 @@
 - **v2.12.1a (2026-12-22): Floors 7 and 8: the perimeter struts.**  The user saw that the louvre frame's other posts were missing (left out on purpose in v2.12.1, which I should have asked about first).  Built whole from 6-AB4 (Book 6 p805 - 824), 19-AB-915 and SA-17: 36 18WF posts 6'-7" in from the walls, from Floor 7's beams to 1" under Floor 9's, the 18[42.7 + 12B19 girts in two rows, the corner stubs (716 pieces).  Overlaps 0, coplanar faces 0.
 - **v2.12.0 (2026-12-22): Floors 7 and 8 and the catwalk: the drawings read.**  No change to the model.  SA-15 / 16 string by string, their 282 beams in Book 5, the connections in Book 6, Book 2's seats (its 56 + 52 match Book D's damping units exactly), Book 7's deck, Book 8's sections, SCA-17 - 20, A-AB-271 / 272, A-A-30 - 34.
   Settled: the catwalk's grating at El 381'-6"; the stairs' floor at Floor 7 is (+0'-8"), the stairs close at 19 risers a storey.  Still to be read at full size when their round comes: values marked `..` or `?` in the readings.
+
+## The log, v2.12.7 - v2.12.8a (added at v2.13's end)
+
+- **v2.12.8a (2026-12-23): Unreal, the benchmark, the game to share.**  No change to the model: v2.12.8 built in Unreal (about 23 minutes) and its fixes looked at there, 13 pictures.  Walk 76 of 76, menus 71 of 71, clock 32 of 32 (its first run 31: the game was not paused at one check, the window perhaps touched; three runs after it clean).
+  *Benchmark* (`docs/bench/v2.12.8_unreal_rtx5080.txt`; Epic, two stops new inside the new floors): 1600x900 165 - 206 fps standing (v2.11.6: 173 - 207), 1440p 97 - 131 (106 - 136).  **The catwalk under the deck is the heaviest place so far: 165 fps, at 1440p 97**, under the user's 120; Floor 8 across the core 192 / 123.  The card's memory 5.7 GB (5.2), at 1440p 7.2 (6.7).
+  `unreal/build/WTC1_v2.12.8.zip`, 969 MB, 80 files; unpacked elsewhere and started from there: menu, a walk, the plain view, the night.
+- **v2.12.8 (2026-12-23): the user's review of the catwalk: eleven points.**  *Catwalk* (`f7_8_catwalk.md`, last section): every bay measured for the bracing's broken line: 166 braced bays (135); the north corners cut on both sides, their 6[8.2 under them; the opening by 905 through to the walk's edge, two angles across; the 6[ channels under the walks, from hanger to hanger.
+  *Gratings* belong to the structural layer now (`layers.ts`): they stay when the architecture is hidden.  *The black stringers* of the iron stairs: a box whose three axes are left-handed was built inside out (24 pieces, on the stairs that climb west or south): turned round in `World.solid`.
+  *The bowties* (El 350'-3", both towers): their plates bent on arcs, R = 5 x t5, at the column and over the stiffener by the splice (1-A2-58), where they had corners.  *Floor 8:* the transformer areas' rails turn back to the plenum walls' corners (A-A-34).
+  *No change:* Floor 5's outer channels stand 1'-5" under the floor on SA-13 ("(-1'-5")", all eight); Floor 7's ramp stays ("fine as is").  *QA:* `qa/run.py` 16 of 16.
+- **v2.12.7a (2026-12-23): the game to share.**  `run.py package` (65 s; 1.11 GB, it was 0.86) -> `unreal/build/WTC1_v2.12.7.zip`, 962 MB, the same 80 files as v2.10.11's (the `Manifest_*` left out, Microsoft's runtime in).  Unpacked elsewhere and started from there: menu, Explore, a walk, the night, the plain view (686 of 686 pieces); 3.5 GB of RAM (5.3 at the most while loading), 6.2 GB of the card's memory at the most.
+  Unreal's tests on the final build: walk 76 of 76, menus 71 of 71, clock 32 of 32.  The Windows user name is still in the exe (Unreal's install path).  No change to the model or the viewer: the page and the game both say v2.12.7.
+- **v2.12.7 (2026-12-23): the trees' forks, the final QA, Floor 9's sheets looked over.**  The forks of the exterior wall's trees (both towers, 152) had been misread since v2.0.21: 2-AB2-12 / 15's curve is one 14'-2" radius from the top into a 3" round at the foot, the slot 5'-0" deep (3" more); 1'-0" is a weld's length (2-AB2-13, note 1); E4 stands at dimension A minus B, not at A (up to 5 1/2" too high), the prongs' plates begin at A (`upper_to_floor9.md`).  `seams` on a solid: the viewer draws no edge line where a plate is built in strips.
+  *Unreal:* the site built anew with Floors 7, 8 and the catwalk; the deck's streaks twice as strong and its grey a little deeper after a look beside the user's photograph; the catwalk's steel from the user's dull metal (`user_textures.py --dull`, not in git).  Two benchmark stops inside the new floors (`diag.ts`): Floor 8 across the core, the catwalk under the deck.
+  *QA:* `qa/run.py` 16 of 16.  (The benchmark: v2.12.8a.)
+  *Next:* `docs/readings/f9_sources.md`.  Rules 148 - 152 are new.
