@@ -4,8 +4,9 @@
                                        compiler (v2.7.6, about 1 min; first, and after any change to Source/)
     python unreal/run.py export        the world model -> unreal/import/site.glb + site.json (tools/unreal/export.mjs, about 1 min); the
                                        scans -> unreal/import/textures (PNG); v2.7.9: the sounds -> unreal/import/sounds (WAV)
-    python unreal/run.py build         Unreal imports them into /Game/Maps/Site (unreal/scripts/build_site.py, about 2 min; the editor
-                                       opens and closes by itself); then the plain-colour view's materials and the sounds (v2.7.9), the ways (v2.7.10)
+    python unreal/run.py build         Unreal imports them into /Game/Maps/Site (unreal/scripts/build_site.py, the editor opens and
+                                       closes by itself); v2.13.9: only the blocks that changed since the last build   [--full: every one, 25 min]; then the plain-colour view's materials and the sounds (v2.7.9), the ways (v2.7.10)
+    python unreal/run.py check         the map held against the export, block by block (unreal/scripts/check_site.py, v2.13.9; every build ends with it)
     python unreal/run.py plain         the plain-colour view's materials alone (unreal/scripts/build_plain.py, v2.7.9)
     python unreal/run.py audio         the sounds and their volumes alone (unreal/scripts/build_audio.py, v2.7.9)
     python unreal/run.py sound [--editor]   what the speakers are given: the menus' sounds and nothing else, by Windows' own level meter (v2.7.14)
@@ -121,6 +122,10 @@ def package(config='Shipping', cook=True):
             '-compressed', '-archive', f'-archivedirectory={out}', '-unattended', '-utf8output', '-nocompileeditor', '-cook' if cook else '-skipcook']
     # v2.10.11: Microsoft's runtime (msvcp140, vcruntime140 ...) in the folder itself, beside the game: another computer needs no installer for it
     args.append('-applocaldirectory=' + os.path.join(engine(), 'Engine', 'Binaries', 'ThirdParty', 'AppLocalDependencies'))
+    game = os.path.join(out, 'Windows', 'WTC1', 'Binaries', 'Win64', 'WTC1.exe' if config == 'Development' else 'WTC1-Win64-Shipping.exe')
+    if os.path.exists(game):   # v2.13.9: open, its folder cannot be written over (Unreal would retry each file for minutes)
+        try: open(game, 'r+b').close()
+        except PermissionError: sys.exit(f'the packaged game is open: close it first ({game})')
     if config == 'Shipping': args.append('-nodebuginfo')   # the player's folder without the debugger's symbol file (240 MB)
     logf = os.path.join(BUILD, f'package_{config}.log'); t = time.time(); print('> AutomationTool BuildCookRun', config, '->', out, flush=True)
     with open(logf, 'w', encoding='utf-8', errors='replace') as f: r = subprocess.run(args, stdout=f, stderr=subprocess.STDOUT)
@@ -149,16 +154,22 @@ def textures():
         if f.endswith('.png'): shutil.copyfile(os.path.join(user, f), os.path.join(dst, 'T_' + f)); n += 1
     print(f'textures: {n} converted into {dst}')
 
-def build():
+def build(full=False):
+    """v2.13.9: only the blocks that changed since the last build that ended well (unreal/blocks.py); every one if the recipe changed, or with --full"""
+    import blocks
+    p = blocks.plan(json.load(open(PROJ, encoding='utf-8'))['EngineAssociation'], full); t0 = time.time()
     editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", "build_site.py")}', '-nosplash', '-unattended'], {'WTC_QUIT': '1'})
     print(open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read())
-    for f in ('build_plain_log.txt', 'build_audio_log.txt', 'build_ways_log.txt'): print(open(os.path.join(IMPORT, f), encoding='utf-8').read())
+    for f in ('build_plain_log.txt', 'build_audio_log.txt', 'build_ways_log.txt', 'check_site_log.txt'): print(open(os.path.join(IMPORT, f), encoding='utf-8').read())
+    if not re.search(r'\] done\s*$', open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read()) or os.path.getmtime(os.path.join(IMPORT, 'check.json')) < t0:
+        sys.exit('the build did not end well (its log above): the next one builds every block')
+    blocks.done(p)
 
-def build_one(name):
+def build_one(name, kind='build'):
     """v2.7.9: one of the build's later steps alone (plain: the plain-colour view's materials; audio: the sounds; v2.7.10 ways: the ladders, steep
     stairs and sounding metal put in the map), the site not imported again"""
-    editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", f"build_{name}.py")}', '-nosplash', '-unattended'])
-    print(open(os.path.join(IMPORT, f'build_{name}_log.txt'), encoding='utf-8').read())
+    editor([f'-ExecutePythonScript={os.path.join(ROOT, "unreal", "scripts", f"{kind}_{name}.py")}', '-nosplash', '-unattended'])
+    print(open(os.path.join(IMPORT, f'{kind}_{name}_log.txt'), encoding='utf-8').read())
 
 GAME = ['-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosplash']
 
@@ -359,8 +370,9 @@ if __name__ == '__main__':
     mode = 'editor' if '--editor' in a else 'game'
     if a[0] == 'compile': compile_code()
     elif a[0] == 'export': export()
-    elif a[0] == 'build': build()
+    elif a[0] == 'build': build('--full' in a)
     elif a[0] in ('plain', 'audio', 'ways'): build_one(a[0])
+    elif a[0] == 'check': build_one('site', 'check')
     elif a[0] == 'package': package('Development' if '--development' in a else 'Shipping', '--skipcook' not in a)
     elif a[0] == 'bench': bench(mode, warm, cvars, options)
     elif a[0] == 'standalone':   # v2.7.11: [--development | --editor] [--smoke] [--warm S] [--options ...] [--cvars ...] [--tag NAME]

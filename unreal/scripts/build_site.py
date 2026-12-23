@@ -10,6 +10,9 @@ three axis probes; v2.7.5: imports the scans (unreal/import/textures, from asset
 material, M_Scan, an instance per material: the repeat's real size, relief, roughness range, specular, tint); then places the sun (2001-09-11 08:00 EDT, its illuminance in lux), the sky atmosphere, a real-time sky light, height
 fog and the player start at the viewer's spawn; saves the level.  Nothing is placed by hand: run it again after a new export.
 v2.7.9: then the plain-colour view's materials (build_plain.py) and the sounds (build_audio.py); v2.7.10: and the ways (build_ways.py).
+v2.13.9: from unreal/import/plan.json (unreal/blocks.py, written by run.py build): every block again, or only those that changed since the last build
+(their actors and meshes taken away, unreal/import/part/site.glb imported in their place; the other blocks, the scans and the materials stay as they are);
+the sun, the sky, the ways, the sounds always anew; at the end the whole map held against the export (check_site.py).
 Writes its log to unreal/import/build_log.txt.
 """
 import json, math, os, time, traceback
@@ -24,6 +27,8 @@ def log(*a):
     unreal.log(s); LOG.write(s + '\n'); LOG.flush()
 
 info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))
+PLAN = json.load(open(os.path.join(IMPORT, 'plan.json'), encoding='utf-8')); FULL = PLAN['full']
+if len(PLAN['blocks']) != info['meshes']: raise RuntimeError('plan.json is not of this export: run.py build')
 MAP, MESHES, TEXTURES, MATERIALS = '/Game/Maps/Site', '/Game/Site', '/Game/Textures', '/Game/Materials'
 mel = unreal.MaterialEditingLibrary
 eas = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -41,16 +46,24 @@ def new_level():
     # the level is kept and emptied (deleting the open map fails); the meshes are imported again
     if eal.does_asset_exist(MAP):
         ok = les.load_level(MAP); n = 0
-        for a in eas.get_all_level_actors(): eas.destroy_actor(a); n += 1
+        keep = set() if FULL else set(PLAN['blocks']) - set(PLAN['imported'])
+        for a in eas.get_all_level_actors():
+            if isinstance(a, (unreal.StaticMeshActor, unreal.WTCCover)) and a.get_actor_label() in keep: continue
+            eas.destroy_actor(a); n += 1
         log('level', MAP, 'loaded', ok, '- actors removed', n)
     else: log('new level', MAP, les.new_level(MAP))
+    if not FULL:
+        old = [p for p in (f'{MESHES}/site/StaticMeshes/{n}' for n in sorted({*PLAN['imported'], *PLAN['gone']})) if eal.does_asset_exist(p)]
+        for p in old:
+            if not eal.delete_asset(p): raise RuntimeError(f'{p} could not be deleted')
+        log('old meshes deleted', len(old)); return
     for d in (MESHES, MATERIALS, TEXTURES):
         if eal.does_directory_exist(d): log('old', d, 'deleted', eal.delete_directory(d))
 step('new level', new_level)
 
 def import_glb():
     t = unreal.AssetImportTask()
-    t.filename = os.path.join(IMPORT, 'site.glb'); t.destination_path = MESHES
+    t.filename = os.path.join(IMPORT, 'site.glb') if FULL else os.path.join(IMPORT, 'part', 'site.glb'); t.destination_path = MESHES
     t.automated = True; t.replace_existing = True; t.save = False
     tools.import_asset_tasks([t])
     paths = list(t.imported_object_paths or [])
@@ -63,7 +76,8 @@ if not paths:   # Interchange may leave imported_object_paths empty: list what i
 meshes = {}
 for p in paths:
     a = eal.load_asset(p)
-    if isinstance(a, unreal.StaticMesh): meshes[a.get_name()] = a
+    if isinstance(a, unreal.StaticMesh) and (FULL or a.get_name() in PLAN['imported']): meshes[a.get_name()] = a
+if len(meshes) != len(PLAN['blocks'] if FULL else PLAN['imported']): raise RuntimeError(f'{len(meshes)} meshes came in')
 log('static meshes', len(meshes), 'e.g.', sorted(meshes)[:3])
 
 # ---------------------------------------------------------------- how glTF's axes came in: the three probes
@@ -104,7 +118,7 @@ def import_textures():
         T[name] = tex
     log('textures', len(T), sorted(T))
     return T
-T = step('import the scans', import_textures)
+T = step('import the scans', import_textures) if FULL else {}
 
 def scan_material():
     m = tools.create_asset('M_Scan', MATERIALS, unreal.Material, unreal.MaterialFactoryNew())
@@ -191,16 +205,16 @@ def scan_material():
         mis[name] = mi
     log('material instances', len(mis), sorted(mis))
     return mis
-MIS = step('the scanned materials', scan_material)
+MIS = step('the scanned materials', scan_material) if FULL else {n: eal.load_asset(f'{MATERIALS}/MI_{n}') for n, d in info['materials'].items() if d.get('scanned')}
 
 # ---------------------------------------------------------------- Nanite, collision, actors
 sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 COVERS = {c['mesh']: c['c'] for c in info.get('covers', [])}
 def setup_meshes():
-    n = nan = tris = nmat = fb = ncov = 0; t = time.time()
+    n = nan = tris = nmat = fb = ncov = 0; t = time.time(); took = []
     with unreal.ScopedSlowTask(len(meshes), 'Nanite and collision') as task:
         for name, m in sorted(meshes.items()):
-            task.enter_progress_frame(1)
+            task.enter_progress_frame(1); t1 = time.time()
             if 'axisprobe' in name.lower(): continue
             # v2.7.5: texture coordinates are metres from the world's origin (to ~400 m): kept at full precision; tangents for the normal maps
             bs = sms.get_lod_build_settings(m, 0)
@@ -224,10 +238,11 @@ def setup_meshes():
                 if a: a.static_mesh_component.set_static_mesh(m); ncov += 1
             else: a = eas.spawn_actor_from_object(m, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
             if a is None: raise RuntimeError('no editor world to place actors in (run in the editor, not as a commandlet)')
-            a.set_actor_label(name); a.set_folder_path('Site/' + name.split('__')[0]); n += 1
+            a.set_actor_label(name); a.set_folder_path('Site/' + name.split('__')[0]); n += 1; took.append((time.time() - t1, name))
     log('actors placed', n, f'- Nanite on {nan} meshes, {tris / 1e6:.2f} M Nanite triangles, {fb / 1e6:.2f} M in the fallback meshes (collision, ray tracing); {nmat} meshes given a scanned material ({time.time() - t:.0f} s)')
-    log('trench covers placed', ncov, 'of', len(COVERS))
-    if ncov != len(COVERS): raise RuntimeError(f'{ncov} covers placed, site.json has {len(COVERS)}')
+    log('the longest:', '; '.join(f'{name} {s:.0f} s' for s, name in sorted(took, reverse=True)[:16]))
+    want = len(set(COVERS) & set(meshes)); log('trench covers placed', ncov, 'of', want)
+    if ncov != want: raise RuntimeError(f'{ncov} covers placed, not {want}')
 step('Nanite, collision, actors', setup_meshes)
 
 # ---------------------------------------------------------------- sun, sky, fog, exposure, player start
@@ -267,7 +282,7 @@ step('save', save)
 json.dump({'axis_map': M, 'meshes': len(meshes)}, open(os.path.join(IMPORT, 'axis_map.json'), 'w'))
 # v2.7.9: the plain-colour view's materials and the sounds, in the same session (each also runs alone: run.py plain, run.py audio);
 # v2.7.10: the ladders, steep stairs and sounding metal (run.py ways)
-for extra in ('build_plain.py', 'build_audio.py', 'build_ways.py'):
+for extra in ('build_plain.py', 'build_audio.py', 'build_ways.py', 'check_site.py'):
     log('--', extra); path = os.path.join(HERE, extra)
     exec(compile(open(path, encoding='utf-8').read(), path, 'exec'), {'__file__': path, '__name__': '__wtc__'})
 log('done')

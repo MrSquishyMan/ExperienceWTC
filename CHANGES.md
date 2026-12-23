@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.13 — 2026-12-23 (rounds v2.13.0 – v2.13.8a) — Floor 9, the structure
+## v2.13 — 2026-12-23 (rounds v2.13.0 – v2.13.9) — Floor 9, the structure
 
 The fourteenth conversation, on the user's computer, started from another session.  Floor 9 (El 414'-0") is the first office floor, still framed in beams like Floor 7: the user asked for its structure alone ("9th is still just structure lol").
 From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, M-A-26, M-A-127 – 130, M-A-155, E-A-16, E-A-83, E-A-121 / 122 and the L-A sheets.
@@ -24,6 +24,7 @@ From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, 
 - **Against the other disciplines' sheets (v2.13.5):** the conduits' slot by column 804 (a foot out of place), the curbs round the electric closets' slots (6" wide, 4" high).  Elevators, plumbing and the architect's typical details agree with Floors 7, 8 and 9.
 - **Every joint looked at (v2.13.6):** 1,867 joints, 405 different; the core's concrete tile by tile.
 - **Two old faults on the floors below, on the user's word (v2.13.8):** 34 beam seats beside the core's columns (detail 235, B3 – Floor 7) now stand at the column's far edge with all their bolts; the 56 cut beam ends at Floor 7's wall have the three plates of 6-AB2-55.
+- **Unreal builds only what changed (v2.13.9):** the blocks of the site unlike the last build, not all 718 again; checked block by block against a full build: the same.
 - Floor 8's hangers end under Floor 9's real beams (up to 1" shorter); the ladder in the A.C. pipe shaft confirmed: "iron ladder up to bm. above" (A-A-32).
 
 ### Handed on (HANDOFF §7)
@@ -36,7 +37,7 @@ From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, 
 - The deck's ribs 6" apart; the places without a string on SCA-20 (the closets' slots, good to 2"); the sill of freight elevator 50 (-1 1/2"); the two 12" sleeves by 705 and the corners' eight by the sheets' scale; the studs spread off the header ducts and cells.
 - Left out: the electric closets' conduit sleeves (no places given), the elevator lobbies' entrance sills, the header ducts themselves with their covers, 20-A-9's sloping angles.  Each floor's readings end with the full list (`f9_framing.md`, `f9_details.md`, `f9_concrete.md`).
 
-Rounds: v2.13.0 the drawings read · v2.13.1 raw steel · v2.13.2 connections · v2.13.3 deck and concrete · v2.13.4 stairs · v2.13.5 laid over the other disciplines' sheets · v2.13.6 every joint · v2.13.7 the full QA, Unreal · v2.13.7a the benchmark, the game to share · v2.13.8 two joint faults on the floors below · v2.13.8a those in Unreal and the game to share.
+Rounds: v2.13.0 the drawings read · v2.13.1 raw steel · v2.13.2 connections · v2.13.3 deck and concrete · v2.13.4 stairs · v2.13.5 laid over the other disciplines' sheets · v2.13.6 every joint · v2.13.7 the full QA, Unreal · v2.13.7a the benchmark, the game to share · v2.13.8 two joint faults on the floors below · v2.13.8a those in Unreal and the game to share · v2.13.9 Unreal builds only what changed.
 
 ---
 
