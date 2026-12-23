@@ -64,6 +64,8 @@ Tags:
     the shell, the Dropbox connector, the browser, scripts):
     - **In Dropbox:** only `/WTC` and what is inside it, only read: no other folder or file is opened, listed or searched, through the connector or on the disk
       (a search is scoped to `/WTC`), and nothing anywhere in Dropbox is moved, written, shared or deleted.
+      **One exception (the user, 2026-12-23: "Yes, add it"):** new builds of the packaged game are written into `/WTC/10 - ExperienceWTC/Builds`.  Nothing else
+      is written there, no older build is deleted without asking, and the rest of Dropbox stays only read.
     - **On the computer:** only the project itself (this repository) and `D:\Users\<user>\Dropbox\WTC`.  The programs the work runs (Unreal Engine, Visual
       Studio and its compilers, Python, Node, the browser QA drives) are run, and only their own install folders are looked in, to see how they work.  Nothing
       else is opened or listed: no Documents, Desktop, Downloads or Pictures, no other drive, folder or repository, no other program's own files or settings
