@@ -64,3 +64,12 @@ Sheets: A-A-22 rev 18, A-A-24 rev 15, A-A-26 rev 14, A-A-28 rev 13, A-A-30 rev 1
 - A nosing printed at a start stands 1" on in the model, the convention of all flights here (a platform's line is its leaving flight's first nosing, the arriving one 1" before it).
 - **No ladder, no grating and no further guard rail** is drawn on Floors 3, 4, 5 and 6: the four core plans were gone through quarter by quarter.
 - **With Floor 7, not now:** the flights Floor 6 - 7 (19 risers); the 20" iron stairs to the catwalk from Floor 6's two stair vestibules (A-A-30's notes): the catwalk hangs from Floor 7 (A-AB-271 / 272).  Until then the three stairs end at Floor 6 with the well open.
+
+## Floor 6 up to under Floor 9, platforms, ladders, guard rails: readings for v2.12.4 (A-A-30 rev 17, 31 rev 13, 32 rev 19, 33 rev 8, 34 rev 16)
+- **Levels:** the stairs' floor at Floor 7 is raised, finish (+0'-8") (slab (-2") under it); at Floor 8 the landings' slab (+12'-4") without a finish.  So: Floor 6 - 7 12'-2" = 19 x 7.684"; 7 - 8 11'-8" = 19 x 7.368"; 8 - 9 11'-8" = 19 x 7.368" (A-A-32 "UP 38 R. TO 9TH FL."): closes.
+- **Stair 2** at Floor 7: vestibule 174'-3" - 170'-3" (partitions), floor 170'-3" - 164'-1" (6'-2"), down 9 treads 7'-1 1/2" to 156'-11 1/2", up from 162'-10 1/2" ten treads 7'-11"; platform 156'-11 1/2" - 153'-1" (3'-10 1/2").  At Floor 8 164'-1" - 157'-9" (6'-4", 8 treads) - 153'-1" (4'-8").  **Stair 1** the other hand: 43'-1", 49'-5", 54'-1".
+- **Stair 3** at Floor 7: 7'-1 1/2" floor from the north wall, down 7'-1 1/2" and up 7'-11" to S 113'-..", platform 4'-10 1/2"; at Floor 8 6'-4" flights and a strip of stair construction (5'-..) to the wall at 108'-..: to be measured at full size.
+- **Platforms (+0'-8")** outside the stair vestibules at Floor 7: Stair 2 175'-9" - 170'-.. x 84'-.. - 78'-..; Stair 1 the other hand, 5'-0" ladder clearance; one step up.
+- **Iron ladders** at Floor 7: beside 901, beside 908 and in Stair 3 "up to riser control valve"; at the 804 / 805 closet "up to transformer space, set to clear beam above" (Floor 8, slab (+12'-4"), "3'-0" high guard rail" along its south edge, 4" curb round the shaft).
+- **Guard rails 3'-0"** at Floor 7: on the curbs of the A.C. shafts by 902 and by 907.
+- **60 deg. iron stairs** from Floor 6 to the catwalk: west by 801 - 901 at S 93'-2 1/2" - 96'-2 1/2", 1'-10" / 3'-0" (rev 17), east the same; catwalk El 381'-6", Floor 6 El 378'-6": **3'-0" up**.

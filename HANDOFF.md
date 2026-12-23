@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.11.6 (2026-12-22; conversation v2.11, **the structure of Floors 3 - 6 of Tower A, all four together: done, waits for the user's review**: `CHANGES.md` v2.11, §7).  Next, a new conversation, on the user's word: **Floor 7** (`docs/readings/f7_sources.md`).  Before it v2.10.11 (the Plaza Level: Floor 2's structure, done and reviewed: `CHANGES.md` v2.10).
+**Last version:** v2.12.0 (2026-12-22; conversation v2.12, **Floors 7 and 8 of Tower A and the catwalk under Floor 7**: §7, "v2.12").  Before it v2.11.6 (the structure of Floors 3 - 6, **approved by the user**, "3-6 are good": `CHANGES.md` v2.11).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -156,6 +156,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 ---
 
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
+
+**v2.12 (the user, 2026-12-22): Floors 7 and 8, framing and concrete as the floors before, and the catwalk under Floor 7.**  "You can use what you need from floor 9, but generally speaking it should wait."  "Each round will complete its tasks for each of the levels before moving on."  Their rounds:
+   | round | work | |
+   |---|---|---|
+   | v2.12.0 | the drawings read | **done**: `docs/readings/f7_8_framing.md`, `f7_8_details.md`, `f7_8_catwalk.md`, `f7_8_concrete.md`, `stairs.md` (last section); data `tools/plans/f7_8_book5.py`, `f7_8_seats.py` |
+   | v2.12.1 | raw steel: beams, trusses, bracing, posts and hangers, beam openings | next |
+   | v2.12.2 | the connections | |
+   | v2.12.3 | concrete: deck, slab, openings, casings, walls | |
+   | v2.12.4 | stairs Floor 6 to under Floor 9, platforms, gratings, railings, ladders | |
+   | v2.12.5 | the catwalk, with the steps from Floor 6 | |
+   | v2.12.6 | every steel joint looked at, then every casing | |
+   | v2.12.6a | every joint of the catwalk | |
+   | v2.12.7 | full QA, benchmark (a stop inside the new floors), hand-off | |
 
 0. **v2.7: the engine (the user, 2026-12-19): done, v2.7.1 – v2.7.11.**  The user's goal, in their words: the look and feel of a modern engine ("as if I were running
    Unreal engine"), light and shadows that update in real time, culling where needed, high-poly geometry and smooth textures, **120 fps as the baseline**, hardware and
@@ -322,6 +335,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.11 `handoff_v2.5.md` … `handoff_v2.11.md` there (v2.8 and v2.9 whole, v2.10.0 – v2.10.10, v2.11.0 – v2.11.5) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.12.0 (2026-12-22): Floors 7 and 8 and the catwalk: the drawings read.**  No change to the model.  SA-15 / 16 string by string, their 282 beams in Book 5, the connections in Book 6, Book 2's seats (its 56 + 52 match Book D's damping units exactly), Book 7's deck, Book 8's sections, SCA-17 - 20, A-AB-271 / 272, A-A-30 - 34.
+  Settled: the catwalk's grating at El 381'-6"; the stairs' floor at Floor 7 is (+0'-8"), the stairs close at 19 risers a storey.  Still to be read at full size when their round comes: values marked `..` or `?` in the readings.
 - **v2.11.6 (2026-12-22): Floors 3 - 6 closed: the full QA, the benchmark, Floor 7's sheets looked over.**  No change to the model.  Unreal project built anew from it: walk 62 of 62, menu 71 of 71, clock 32 of 32; `qa/run.py` 16 of 16; bolts (23,197 on the four floors, every one through two plies) and beam ends (1,280, 0 to look at) once more on the final data.
   *Benchmark* (`docs/bench/v2.11.6_unreal_rtx5080.txt`): Epic 173 - 207 fps at 1600 x 900, 106 - 137 at 2560 x 1440, about as v2.10.11; GPU memory + 0.2 GB.  **No stop is inside Floors 3 - 6:** add one with the next floor.  `run.py` has no option for the window's size: the 1440p run changed `run.GAME` from outside.
   *Not done:* the game was not packaged again (the one to share is v2.10.11's).  `release/WTC1.html` is 31.7 MB, over the 30 MB that can be sent to a phone.
