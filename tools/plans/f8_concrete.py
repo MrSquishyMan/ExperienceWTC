@@ -101,6 +101,18 @@ for b, top, m, w, e, n, s in sorted(CASE, key=lambda c: c[0]):
             for g0, g1 in ((c[1], w), (e, c[0])):
                 if 1e-3 < g1 - g0 < 1.51 * IN: R_.append((g0, g1, max(n, c[2]), min(s, c[3]))); near_col += 1
     for r in R_: lay(*r, el(b), el(top), lambda q: casings.append(dict(x0=rd(q[0]), z0=rd(q[2]), x1=rd(q[1]), z1=rd(q[3]), bot=rd(q[4], 5), top=rd(q[5], 5), no=m['no'], shape=m['shape'], cov=.25)))
+# v2.12.4a: the transformer areas on the roofs (A-A-34; SCA-19 "for curb around opng see Archt. dwgs"): 6" curbs round the conduits' slots, (+14'-8") as SCA-143's; 4" high ones, 6" wide,
+# round the 4'-0" slots; 3'-0" guard rails along the open edges; the fans' pads (E-7-20, E-7-21: M-A-20) round the 6'-4" x 2'-8" openings, 1'-6" and 6" past them
+sl_, s4, pd = 'A-A-34: "conc. curb", 6", round the conduits\' slot', 'A-A-34: "4\" high conc. curb", 6" wide, round the 4\'-0" slot', 'A-A-34: "conc. pad, for details see mech. dwg.", round the A.C. duct\'s opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143\'s curbs)'
+for w, e, n, s, tp, src in (((97, 2), (96, 8), (147, 5), (142, 1), 176., sl_), ((99, 11), (96, 8), (147, 11), (147, 5), 176., sl_), ((94, 10), (94, 4), (143, 4.5), (142, 1), 174., s4), ((90, 4), (89, 10), (143, 4.5), (142, 1), 174., s4), ((94, 4), (90, 4), (143, 4.5), (142, 10.5), 174., s4)):
+    box(w, e, n, s, 168., tp, 'curb', src, 'slab')
+for w, e, n, s, tp, src in (((110, 6), (110, 0), (65, 1), (59, 9), 176., sl_), ((110, 6), (107, 3), (59, 9), (59, 3), 176., sl_), ((117, 4), (116, 10), (65, 1), (63, 9.5), 174., s4), ((112, 10), (112, 4), (65, 1), (63, 9.5), 174., s4), ((116, 10), (112, 10), (64, 3.5), (63, 9.5), 174., s4)):
+    box(w, e, n, s, 168., tp, 'curb', src, 'slab')
+for o in (SO[2], NO[2]):
+    w, e, n, s = map(v_, o)
+    for q in ((w - 1.5, w, n - .5, s + .5), (e, e + 1.5, n - .5, s + .5), (w, e, n - .5, n), (w, e, s, s + .5)): box(*q, 168., 176., 'pad', pd, 'slab')
+gt = 'A-A-34: "3\'-0\" high guard rail" along the transformer area\'s open edges, 15\'-9 1/2" from the shaft\'s wall (1 1/2" std pipe, ASSUMED make; yellow as a rule, the user)'
+for P in (((99, 11), (148, 3)), ((99, 11), (156, 11)), ((87, 10), (156, 11))), (((107, 3), (58, 11)), ((107, 3), (50, 3)), ((119, 4), (50, 3))): GUARDS.append(dict(pts=[[v_(x), v_(z)] for x, z in P], base=round(el(168), 5), h=3.0, mat='safety_yellow', src=gt))
 out = dict(level='F8', source='SCA-19 rev 2 (Concrete plan, Floor 8, core), SCA-143 rev 3; 8-AB3-2, 3, 12, 13', slabs=slabs, casings=casings, boxes=boxes, polys=polys, slopes=[], rakes=[], studs=[], prisms=[], guards=GUARDS, ladders=[], walls=[], stairs=[], steps=[], ramps=[], bays=[], openings=[], zones=[])
 json.dump(out, open(DATA('f8_concrete.json'), 'w', newline='\n'), indent=0)
 print('F8:', len(slabs), 'slab pieces,', len(casings), 'casing pieces for', len(CASE), 'casings,', len(boxes), 'curbs and walls,', near_col, 'fills beside columns')

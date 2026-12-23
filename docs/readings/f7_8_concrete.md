@@ -44,7 +44,7 @@ To be taken at full size in 2.12.3.
 
 ## SCA-18's openings, read at full size (v2.12.2, for v2.12.3)
 From a beam's centre line unless a string is given; "beam" = the floor beam or channel beside it.
-- **North-west, 8-AB2-11:** between 5446 and the next 5086 (columns 105, 107): 9 1/2" and 7" from them; its north side about 4 1/2" from the 16WF36 / channel line at 170'-3"; its south side written "165'-.." (the inches not legible; 165'-3" by the scale).
+- **North-west, 8-AB2-11:** between 5446 and the next 5086 (columns 105, 107): 9 1/2" and 7" from them; its north side about 4 1/2" from the 16WF36 / channel line at 170'-3"; its south side written "165'-9"" (the inches hard to read; just north of SA-15's channel at 165'-7"; v2.12.4a: built from 165'-9" to 169'-10 1/2").
 - **West, by 5813:** E 191'-8 1/2" - 183'-10 1/2"; south side 6" from the 16x8 1/2WF at 143'-7"; north side a string in 145'-.. that the scan does not give: by the scale, at v2.12.3.
 - **West, by 5921 (columns 425 - 427):** E 196'-5 1/2" - 188'-9", 6" from the beams on both sides.
 - **Along the core's west side:** E 172'-2" on their west, 4 1/2" from the girder's line on their east; six of them, 6 1/2" from the beams they stand between: one long and one short by 601, one long to 701, one short (3'-1 1/2" ..) beside 701, one long to 801, one short beside 801 (north side "98'-11 1/2"", south "97'-1 1/2"").

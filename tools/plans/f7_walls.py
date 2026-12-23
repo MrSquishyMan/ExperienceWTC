@@ -98,7 +98,7 @@ def add(J, BR, mem):
         o = (sx * W, sz * W); dg = DC + (7.5 if k in ('NW', 'SE') else 1.5) * IN; LD = math.sqrt(2) * Y2
         l_ = angle(o, MM, P(0, 12), dg + GAP, LD - 1.45, src('the chamfer\'s middle to the node MM (RR, SS)'), h); fan.append((l_, LD - 1.45)); NNB.append((o, MM, P(0, 12), k))
         ud = unit(o, MM); c_ = lambda s, y: (o[0] + ud[0] * s - ud[1] * y, o[1] + ud[1] * s + ud[0] * y); d_ = 'RR' if k in ('NW', 'SE') else 'SS'
-        GUS.append((hull([c_(dg + s, y) for s in (0, 5 * IN) for y in (-5 * IN, 5 * IN)]), .5, d_, G6(d_) + ('PL 5 x 1/2 x 10" on column 2\'s inner face' if d_ == 'RR' else 'PL 5 x 1/2 x 10" on the chamfer\'s spandrel') + ' (6-AB3-23; its size as the seats 76: ASSUMED)'))
+        GUS.append((hull([c_(dg + s, y) for s in (0, 5 * IN) for y in ((-3 * IN, 3 * IN) if d_ == 'RR' else (-5 * IN, 5 * IN))]), .375 if d_ == 'RR' else .5, d_, G6(d_) + ('PL 5 x 3/8 x 6" on column 2\'s inner face, its seat 99 (6-AB3-23, 2-AB2-22, 2-AB2-36; v2.12.4a)' if d_ == 'RR' else 'PL 5 x 1/2 x 10" on the chamfer\'s spandrel (6-AB3-23; its size as the seats 76: ASSUMED)')))
         chx = MM[0]; tz = abs(MM[1]) + t16; C_ = [(chx + q * 1.75 * IN, sz * z) for q in (-1, 1) for z in (tz, tz + 6.5 * IN)]
         onweb(lambda p: (p[0], sz * (abs(MM[1]) + t16)), [q for l, e in fan for q in l(e - .5 * IN) + l(e - 4.5 * IN)] + C_, .5, 'MM', 'PL 1/2 on the 16WF36\'s web, the fan of three angles and x02\'s channel on it (6-AB3-10)')
     for P_, t, d, why in GUS:

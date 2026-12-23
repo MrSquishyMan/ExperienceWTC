@@ -10,7 +10,7 @@ import type { World } from '../world/world';
 import { boltAlong } from '../gen/bolt';
 
 /** top, low: the bars' tops (El); near: the bars' outer face, cover: the bent plate's inner face, steel: the columns' inner face, all from the tower's middle; at: the columns along a wall */
-export interface Railing { top: number; low: number; near: number; cover: number; steel: number; at: number[]; end: number; src: string }
+export interface Railing { top: number; low: number; near: number; cover: number; steel: number; at: number[]; end: number; vest?: number; src: string }
 const IN = 1 / 12, B = 0.75 * IN, T = 0.25 * IN;
 
 export function buildRailing(w: World, R: Railing, lv: string): number {
@@ -22,8 +22,11 @@ export function buildRailing(w: World, R: Railing, lv: string): number {
       w.solid({ c: ax ? [d, (y0 + y1) / 2, u] : [u, (y0 + y1) / 2, d], h: ax ? [hd, (y1 - y0) / 2, hu] : [hu, (y1 - y0) / 2, hd], mat, src: `${R.src}: ${what}`, tag: `arch:${lv}:railing:${part}`, texel: 1 / 8 });
     };
     const e = R.end + B / 2, far = R.near - B, y = yOf(mid), alu = 'aluminum', out: V3 = ax ? [sg, 0, 0] : [0, 0, sg], along: V3 = ax ? [0, 0, 1] : [1, 0, 0];
-    box(-e, e, top - B, top, far, R.near, alu, 'rail', 'the top bar'); box(-e, e, low - B, low, far, R.near, alu, 'rail', 'the lower bar');
+    // v2.12.4a: at the NE and SW corners, the vestibules' (A-AB-322 A), the bars stop at the end column's cover, no post or bracket there
+    const vs = R.vest ? -sg : 0, e0 = vs < 0 ? -R.vest! : -e, e1 = vs > 0 ? R.vest! : e;
+    box(e0, e1, top - B, top, far, R.near, alu, 'rail', 'the top bar'); box(e0, e1, low - B, low, far, R.near, alu, 'rail', 'the lower bar');
     for (const u of [-R.end, ...R.at, R.end]) {
+      if (vs && u === vs * R.end) continue;
       const last = Math.abs(u) === R.end ? Math.sign(u) : 0, H = 3.5 * IN;
       box(u - B / 2, u + B / 2, low, top - B, far, R.near, alu, 'post', 'post between the bars, at each column');
       box(u - B / 2, u + B / 2, y - B / 2, y + B / 2, R.near, R.cover - T, alu, 'post', 'the arm to the bracket plate');

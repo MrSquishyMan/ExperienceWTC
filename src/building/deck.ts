@@ -59,7 +59,7 @@ export function buildDeck(w: World, D: Deck, lv: string): { ribs: number; pieces
           const c0 = p[0] + T[0] * mx + N[0] * t / 2, y0 = p[1] + T[1] * mx + N[1] * t / 2, c = at(c0, y0, (a0 + a1) / 2), cuts: Plane[] = [];
           if (Math.abs(s0) > 1e-6) cuts.push([-t, s0, 0, mx * t - s0 * t / 2]);          // (through (0, 0) and (s0, t), keeping the far side)
           if (Math.abs(s1) > 1e-6) cuts.push([t, -s1, 0, (L - mx) * t - s1 * -t / 2]);
-          w.solid({ c, h: [(hi - lo) / 2, t / 2, (a1 - a0) / 2], axes: [X, Y, Z], cuts: [...cuts, ...chamfer(c, X, Y, Z)], mat: 'galv_deck', faces: FACE.NY | FACE.PY, collide: false, src: q.src, tag: `str:${lv}:deck` }).faces = FACE.NY | FACE.PY; pieces++;
+          w.solid({ c, h: [(hi - lo) / 2, t / 2, (a1 - a0) / 2], axes: [X, Y, Z], cuts: [...cuts, ...chamfer(c, X, Y, Z)], mat: 'galv_deck', faces: FACE.NY | FACE.PY, collide: Math.abs(T[1]) < 1e-9 && a[1] > yF - 1e-9, src: q.src, tag: `str:${lv}:deck` }).faces = FACE.NY | FACE.PY; pieces++;
         }
       }
     }

@@ -2857,6 +2857,204 @@
 "tag": "casing",
 "mat": "concrete",
 "src": "8-AB3-12.2 E-E (SCA-19 \"sim. to\"): the concrete square round the hanger, between the casing at (+12'-2\") and the one at (+14'-0\")"
+},
+{
+"x0": 6.4163,
+"x1": 6.9163,
+"z0": -43.8337,
+"z1": -38.5003,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"conc. curb\", 6\", round the conduits' slot"
+},
+{
+"x0": 3.6663,
+"x1": 6.9163,
+"z0": -44.3337,
+"z1": -43.8337,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"conc. curb\", 6\", round the conduits' slot"
+},
+{
+"x0": 8.7497,
+"x1": 9.2497,
+"z0": -39.792,
+"z1": -38.5003,
+"bot": 404.0,
+"top": 404.5,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"4\" high conc. curb\", 6\" wide, round the 4'-0\" slot"
+},
+{
+"x0": 13.2497,
+"x1": 13.7497,
+"z0": -39.792,
+"z1": -38.5003,
+"bot": 404.0,
+"top": 404.5,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"4\" high conc. curb\", 6\" wide, round the 4'-0\" slot"
+},
+{
+"x0": 9.2497,
+"x1": 13.2497,
+"z0": -39.792,
+"z1": -39.292,
+"bot": 404.0,
+"top": 404.5,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"4\" high conc. curb\", 6\" wide, round the 4'-0\" slot"
+},
+{
+"x0": -6.917,
+"x1": -6.417,
+"z0": 38.4997,
+"z1": 43.833,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"conc. curb\", 6\", round the conduits' slot"
+},
+{
+"x0": -6.917,
+"x1": -3.667,
+"z0": 43.833,
+"z1": 44.333,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"conc. curb\", 6\", round the conduits' slot"
+},
+{
+"x0": -13.7503,
+"x1": -13.2503,
+"z0": 38.4997,
+"z1": 39.7913,
+"bot": 404.0,
+"top": 404.5,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"4\" high conc. curb\", 6\" wide, round the 4'-0\" slot"
+},
+{
+"x0": -9.2503,
+"x1": -8.7503,
+"z0": 38.4997,
+"z1": 39.7913,
+"bot": 404.0,
+"top": 404.5,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"4\" high conc. curb\", 6\" wide, round the 4'-0\" slot"
+},
+{
+"x0": -13.2503,
+"x1": -9.2503,
+"z0": 39.2913,
+"z1": 39.7913,
+"bot": 404.0,
+"top": 404.5,
+"tag": "curb",
+"mat": "slab",
+"src": "A-A-34: \"4\" high conc. curb\", 6\" wide, round the 4'-0\" slot"
+},
+{
+"x0": -19.3337,
+"x1": -17.8337,
+"z0": 54.7497,
+"z1": 58.4163,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-34: \"conc. pad, for details see mech. dwg.\", round the A.C. duct's opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143's curbs)"
+},
+{
+"x0": -11.5003,
+"x1": -10.0003,
+"z0": 54.7497,
+"z1": 58.4163,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-34: \"conc. pad, for details see mech. dwg.\", round the A.C. duct's opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143's curbs)"
+},
+{
+"x0": -17.8337,
+"x1": -11.5003,
+"z0": 54.7497,
+"z1": 55.2497,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-34: \"conc. pad, for details see mech. dwg.\", round the A.C. duct's opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143's curbs)"
+},
+{
+"x0": -17.8337,
+"x1": -11.5003,
+"z0": 57.9163,
+"z1": 58.4163,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-34: \"conc. pad, for details see mech. dwg.\", round the A.C. duct's opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143's curbs)"
+},
+{
+"x0": 9.9997,
+"x1": 11.4997,
+"z0": -58.417,
+"z1": -54.7503,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-34: \"conc. pad, for details see mech. dwg.\", round the A.C. duct's opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143's curbs)"
+},
+{
+"x0": 17.833,
+"x1": 19.333,
+"z0": -58.417,
+"z1": -54.7503,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-34: \"conc. pad, for details see mech. dwg.\", round the A.C. duct's opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143's curbs)"
+},
+{
+"x0": 11.4997,
+"x1": 17.833,
+"z0": -58.417,
+"z1": -57.917,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-34: \"conc. pad, for details see mech. dwg.\", round the A.C. duct's opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143's curbs)"
+},
+{
+"x0": 11.4997,
+"x1": 17.833,
+"z0": -55.2503,
+"z1": -54.7503,
+"bot": 404.0,
+"top": 404.66667,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-34: \"conc. pad, for details see mech. dwg.\", round the A.C. duct's opening, for the fan (M-A-20, M-A-22 7-8; its height ASSUMED as SCA-143's curbs)"
 }
 ],
 "polys": [],
@@ -2880,6 +3078,46 @@
 "h": 3.0,
 "mat": "safety_yellow",
 "src": "A-A-32: \"3'-0\" high guard rail\" along the transformer's space, up to the ladder (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
+},
+{
+"pts": [
+[
+3.6663,
+-44.667
+],
+[
+3.6663,
+-53.3337
+],
+[
+15.7497,
+-53.3337
+]
+],
+"base": 404.0,
+"h": 3.0,
+"mat": "safety_yellow",
+"src": "A-A-34: \"3'-0\" high guard rail\" along the transformer area's open edges, 15'-9 1/2\" from the shaft's wall (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
+},
+{
+"pts": [
+[
+-3.667,
+44.6663
+],
+[
+-3.667,
+53.333
+],
+[
+-15.7503,
+53.333
+]
+],
+"base": 404.0,
+"h": 3.0,
+"mat": "safety_yellow",
+"src": "A-A-34: \"3'-0\" high guard rail\" along the transformer area's open edges, 15'-9 1/2\" from the shaft's wall (1 1/2\" std pipe, ASSUMED make; yellow as a rule, the user)"
 }
 ],
 "ladders": [],

@@ -41,6 +41,7 @@
 //   on the columns' faces (20 j-j, k-k), TB4 1 3/8" on the walls' B4 line) mitred to the columns, 4" stiffener plates 2" in from
 //   their edges; column 2 on the chamfer's inside: 6" deep, PL1 2 1/2" sides 1'-10" apart over (1'-4" above Floor 9's spandrel),
 //   PL2 / PL3 3/4" faces 1 1/2" past them (19 h-h, b-b, q-q, r-r); panels 100 / 300 from Level D, 200 / 400 the B level only.
+import seats9 from '../../data/tower_a/f9_seats.json';
 import { LUG_PROUD, LUG_SRC, lugStubs } from './erection';
 import { yOf } from '../core/units';
 import { boxMinMax, type World } from '../world/world';
@@ -101,6 +102,10 @@ class B {
     if (a1 - a0 < 1e-6) return;
     const am = (a0 + a1) / 2, O: V3 = [f.x + f.u[0] * am * IN, 0, f.z + f.u[1] * am * IN];
     if (polyPlate(this.w, O, [f.n[0], 0, f.n[1]], [0, 1, 0], poly.map(([d, e]) => [d * IN, yOf(e)] as P2), (a1 - a0) * IN, { mat: MAT, src, tag })) this.n++;
+  }
+  /** a level plate, its outline in plan (a, d inches, convex), from e0 to e1 (ft) */
+  ad(f: F, poly: [number, number][], e0: number, e1: number, src: string, tag: string) {
+    if (polyPlate(this.w, [f.x, yOf((e0 + e1) / 2), f.z], [f.u[0], 0, f.u[1]], [f.n[0], 0, f.n[1]], poly.map(([a, d]) => [a * IN, d * IN] as P2), e1 - e0, { mat: MAT, src, tag })) this.n++;
   }
   /** a prism with its outline in the wall plane (a inches, e ft, convex) between d0 and d1, trimmed by planes linear in e across the wall:
    *  each [eB, dB, eT, dT, keep] keeps d <= (keep = 1) or d >= (keep = -1) the line through (eB, dB), (eT, dT) (the sloping faces) */
@@ -558,7 +563,37 @@ function buildPanel(b: B, c: Col, p: PanelT, T: string, tag: string, pushCav: (f
       b.box(f, s0, s1, -6.5, 7, E_B1, E_TOP, `${SB}: stub PL B1 ${c1}" side, 6 1/2" in to 7" out`, `${tag}:B`);
     b.box(f, ac - 7 + c1, ac + 7 - c1, 4.5, 4.5 + c2, E_B1, E_TOP, `${SB}: stub PL B2 ${c2}" outside face between the sides, 4 1/2" out (2-AB2-5 b-b)`, `${tag}:B`);
     b.box(f, ac - 7 + c1, ac + 7 - c1, -6.5, 4.5, E_TOP - 1.375 * IN, E_TOP, `${SB}: butt PL 1 3/8" (Fy 50 ksi) flush with the splice (2-AB2-4 a-a, 2-AB2-25 splices 102 / 103)`, `${tag}:B`);
+    if (T === 'A') seat9(b, f, ac, SEAT.panels[c.id][i], `${S}, column ${i + 1}`, tag);
   });
+}
+
+// ---------------------------------------------------------------- the seats for Floor 9 on the spandrel's inside face (v2.12.4a; 2-AB2-34, 35, 36 by 2-A1-2 .. 13 and 2-AB2-22)
+//   Shop-welded to B4, so there before the floor: Floor 9's trusses and beams come to them with that floor, and with them the bolts in their slots (left out here, as the
+//   stiffeners "at the option of the contractor", and the 3/8" plates inside the closed columns).  Tower A only: Tower B's schedule (2-B1-2 .. 13) is not read.
+const SEAT = seats9 as unknown as { details: Record<string, Record<string, number>>; panels: Record<string, number[]> };
+function seat9(b: B, f: F, ac: number, det: number, who: string, tag: string) {
+  const EL = 414, FC = -7.875, y = (v: number) => EL - v / 12, t2 = `${tag}:seat`, k = SEAT.details[det], src = (n: number, s: string) => `${who}: Floor 9 seat ${det} (2-AB2-${n}): ${s}`;
+  if (det >= 90 && det <= 93) {
+    const { A, t, B: hB, C, D } = k, hw = (e: number) => 9.375 - 2.375 * (e - E_C1) / (E_B1 - E_C1), e1 = y(C + t), e0 = y(C + t + hB);     // (hw: the column's side as it narrows, 9 3/8" to 7": the plates line up with it)
+    b.box(f, ac - D - 1.5, ac + D + 1.5, FC - 7, FC, e1, y(C), src(34, `seat plate ${t}" x 7" x ${2 * (D + 1.5)}", its top ${C}" under the floor line`), t2);
+    b.box(f, ac - 9.5, ac + 9.5, FC - 2 - t, FC - 2, y(C + t + A), e1, src(34, `plate A ${A}" x ${t}" x 1'-7", 2" off the spandrel`), t2);
+    for (const s of [-1, 1]) {
+      const q: [number, number][] = [[-hw(e0), e0], [-hw(e0) + 0.5, e0], [-hw(e1) + 0.5, e1], [-hw(e1), e1]];
+      b.ae(f, (s < 0 ? q : q.map(([a, e]) => [-a, e] as [number, number]).reverse()).map(([a, e]) => [ac + a, e] as [number, number]), FC - 2, FC, src(34, `PL 1/2" x 2" x ${hB}" (Fy 42) in line with the column's side`), t2);
+    }
+    b.box(f, ac - 4.25, ac + 4.25, FC - 4.5, FC, y(46.375), y(46), src(34, `PL 3/8" x 4 1/2" x 8 1/2" for the damping unit, its top 3'-10" under the floor line`), t2);
+  } else if (det === 94 || det === 95) {
+    const s = src(35, `L 6 x 4 x 5/8 x 0'-9", its top ${k.A}" under the floor line`);
+    b.box(f, ac - 4.5, ac + 4.5, FC - 6, FC, y(k.A + 0.625), y(k.A), s, t2); b.box(f, ac - 4.5, ac + 4.5, FC - 0.625, FC, y(k.A + 4), y(k.A + 0.625), s, t2);
+  } else if (det >= 96 && det <= 98) {
+    const top = 13.5625, bot = y(top + 0.375), s = src(36, `PL 3/8" x 5" x 1'-4", its top 1'-1 9/16" under the floor line` + (det === 98 ? ', notched in the middle to 1" off the spandrel' : ''));
+    if (det !== 98) b.box(f, ac - 8, ac + 8, FC - 5, FC, bot, y(top), s, t2);
+    else {
+      b.box(f, ac - 8, ac + 8, FC - 1, FC, bot, y(top), s, t2);
+      for (const q of [-1, 1]) b.ad(f, [[ac + q * 8, FC - 5], [ac + q * 2, FC - 5], [ac + q * 1.5, FC - 1], [ac + q * 8, FC - 1]], bot, y(top), s, t2);
+    }
+    if (det !== 97) for (const a of det === 96 ? [0] : [-5.25, 5.25]) b.de(f, [[FC, bot], [FC - 4, bot], [FC, bot - 4 / 12]], ac + a - 0.1875, ac + a + 0.1875, src(36, 'stiffener PL 3/8" x 4" x 4" under it'), t2);
+  } else throw new Error(`Floor 9 seat ${det}`);
 }
 
 function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: string, pushCav: (f: F, a0: number, a1: number, d0: number, d1: number, e0: number, e1: number, why: string) => void) {
@@ -603,6 +638,7 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
     b.box(f, -7 + pl.b1, 7 - pl.b1, 4.5, 4.5 + pl.b2, E_B1, E_TOP, `${src('B')}: stub PL B2 ${pl.b2}" outside face between the sides, 4 1/2" out`, `${tag}:col`);
     b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5, 4.5, E_TOP - 1.375 * IN, E_TOP, `${src('B')}: butt PL 1 3/8" (Fy 50 ksi) flush with the splice (2-AB2-25, splices 102 / 103)`, `${tag}:col`);
     b.box(f, -7 + pl.b1, 7 - pl.b1, -6.5, 4.5, E_TOP - (4 + 0.375) * IN, E_TOP - 4 * IN, `${src('B')}: PL B5 3/8" (Fy 36 ksi) 4" under the stub's top (2-AB2-18 1-1, 19 p-p)`, `${tag}:col`);
+    if (T === 'A') seat9(b, f, 0, 97, `${S}, ${nm} (${c.id}${T})`, tag);
     // the wall's Level D and B spandrels: D4 on the reference line from the column to the splice 1'-8" off; B4 inside, from the
     // column's corner-side edge (where the chamfer's B plate takes it on, 2-AB2-18 e-e) to the splice
     const a0 = side > 0 ? hw : -20 + GAP, a1 = side > 0 ? 20 - GAP : -hw;
@@ -716,6 +752,8 @@ function buildCorner(b: B, c1: Col, c3: Col, wall: number, T: string, tag: strin
     const hw2 = hW(el + 0.01) * IN, oF = el >= E_C1 - 1e-6 && el < E_B1 ? oTB4 + 1.375 : oC + c2.p3;
     plateC(oF, oCi - c2.p2 - oF, el, el + th / 12, `${S2}: ${why}`, mid - hw2 + c2.p1 * IN, mid + hw2 - c2.p1 * IN);
   }
+  // v2.12.4a: column 2's seat for Floor 9, detail 99 (2-AB2-22; Floor 7's in panels 100A and 300A is with that floor's joint RR)
+  if (T === 'A') plateC(oCi, 5, 414 - (13.5625 + 0.375) / 12, 414 - 13.5625 / 12, `${S2}: Floor 9 seat 99 (2-AB2-36): PL 3/8" x 5" x 6", its top 1'-1 9/16" under the floor line`, mid - 3 * IN, mid + 3 * IN);
   // 200 / 400: the upper splice, detail 41 (2-AB2-28; 2-AB2-22 "41"): butt PL 3/4" (Fy 60) 1'-5 1/4" x 9" on the column, its top at the
   // splice: 5/8" past the sides and the outside face, the rest of the 9" past the inside face (ASSUMED from the plan above the splice)
   if (!hasCol2) plateC(oC - 0.625, 9, col2Top, E_TOP, `${S2}: butt PL 3/4" x 1'-5 1/4" x 9" (Fy 60 ksi) at the splice (2-AB2-28, detail 41)`, mid - (8 + 0.625) * IN, mid + (8 + 0.625) * IN);
