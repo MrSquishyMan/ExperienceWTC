@@ -192,7 +192,8 @@ def layers():
     n_con = pieces('concrete'); pc.set_option('show.concrete', 0)   # v2.14.1
     check('the structure\'s concrete hidden by itself: its framing and the architecture stay', n_con > 50 and pieces('concrete', 1) == 0 and pieces('concrete', 2) == 0
           and pieces('structural', 1) == n_str and pieces('architectural', 1) == n_arch, f"shown {pieces('concrete', 1)} of {n_con}, framing {pieces('structural', 1)} of {n_str}")
-    pc.set_option('show.concrete', 1); check('and shown again', pieces('concrete', 1) == n_con and pieces('concrete', 2) == n_con, f"{pieces('concrete', 1)} of {n_con}")
+    check('what the concrete covers of the steel is shown while it is hidden', pieces('', 3) > 20 and pieces('', 4) == pieces('', 3), f"{pieces('', 4)} of {pieces('', 3)}")   # v2.14.2
+    pc.set_option('show.concrete', 1); check('and not drawn under it', pieces('', 4) == 0, pieces('', 4)); check('and shown again', pieces('concrete', 1) == n_con and pieces('concrete', 2) == n_con, f"{pieces('concrete', 1)} of {n_con}")
     pc.set_option('show.structural', 0)
     check('the structure cannot be hidden', opt('show.structural') == 1 and pieces('structural', 1) == n_str, opt('show.structural'))
     pc.set_option('show.mechanical', 0); a = opt('work.mechanical'); pc.set_option('work.mechanical', 1); b = opt('show.mechanical')

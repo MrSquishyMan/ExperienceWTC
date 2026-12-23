@@ -25,6 +25,7 @@ export async function bakedCullFile() {
   })));
   const sig = parts[0].subarray(0, 64).toString(); if (parts.some(p => p.subarray(0, 64).toString() !== sig || p.length !== parts[0].length)) throw new Error('the parts of the hidden faces are not of one site');
   const m = Buffer.from(parts[0].subarray(64)); for (const p of parts) for (let k = 0; k < m.length; k++) m[k] &= p[k + 64];
+  for (let k = m.length / 2; k < m.length; k++) m[k] ^= 255;   // (v2.14.2: the second half, the faces inside concrete, came turned round)
   for (const f of fs.readdirSync(dir)) if (/^cull_.*\.txt$/.test(f)) fs.unlinkSync(path.join(dir, f));
   fs.writeFileSync(out, sig.trim() + '|' + zlib.deflateRawSync(m, { level: 9 }).toString('base64')); fs.rmSync(tmp, { recursive: true });
   console.log(`hidden faces worked out  ${(fs.statSync(out).size / 1024).toFixed(0)} KB  ${((Date.now() - t) / 1000).toFixed(0)} s`);

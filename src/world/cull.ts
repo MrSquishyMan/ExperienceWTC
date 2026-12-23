@@ -6,6 +6,8 @@
 //     generator that knows the cavity is closed.
 // A face is tested at points on a grid over it (at most `step` apart, its edges and corners included), each a hair outside it: the face
 // is hidden only when every point lies inside another solid or a sealed cavity.  A face with any point in the open stays built.
+// v2.14.2 (the user: "when concrete is on, the encased steel doesn't need to be rendered.  But when only framing is on, then it should be"): a
+// second answer beside it, `Solid.inner`: the faces covered only while the structure's concrete is shown; the drawing leaves them out then.
 import type { V3 } from '../core/math';
 import { solidFace } from './cutgeom';
 import { solidAABB, type Solid, type World } from './world';
@@ -43,7 +45,7 @@ function aaBox(s: Solid): { min: V3; max: V3 } | null {
   return solidAABB(s);
 }
 
-export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Cavity[] = [], o: { step?: number; eps?: number; part?: [number, number] } = {}): { tested: number; hidden: number } {
+export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Cavity[] = [], o: { step?: number; eps?: number; part?: [number, number] } = {}): { tested: number; hidden: number; inner: number } {
   const step = o.step ?? 1 / 12, eps = o.eps ?? 2e-4;
   // everything that can cover a face: static, opaque solids; indexed on a 2-ft plan grid
   const occ = w.solids.filter(s => !s.dynamic && s.occluder && !s.glass);
@@ -92,9 +94,12 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
       }
     return out;
   };
+  /** how close the points of the second look lie, where the first (`step`) found a slanted or cut face covered: an open strip narrower than `step` lies
+   *  between its points (v2.14.2: 38 gussets of the catwalk lost a whole face 15% open) */
+  const FINE = 1 / 96;
   const toWorld = (s: Solid, l: V3): V3 => [s.c[0] + s.basis[0][0] * l[0] + s.basis[1][0] * l[1] + s.basis[2][0] * l[2],
     s.c[1] + s.basis[0][1] * l[0] + s.basis[1][1] * l[1] + s.basis[2][1] * l[2], s.c[2] + s.basis[0][2] * l[0] + s.basis[1][2] * l[1] + s.basis[2][2] * l[2]];
-  let tested = 0, hidden = 0;
+  let tested = 0, hidden = 0, inner = 0;
   // (v2.11.3: `part` [i, n]: only every n-th solid's faces, for tools/baked_cull.mjs, which works the site out in n processes: a face's answer
   // comes from the solids round it alone, never from another face's)
   for (let si = o.part?.[0] ?? 0, dn = o.part?.[1] ?? 1; si < w.solids.length; si += dn) {
@@ -109,7 +114,9 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
       const mn = [0, 1, 2].map(m => Math.min(...wpoly.map(p => p[m])) - 2 * eps) as V3, mx = [0, 1, 2].map(m => Math.max(...wpoly.map(p => p[m])) + 2 * eps) as V3;
       // v2.1.16: a face is hidden only by what stays when layers are switched off: structural solids or its own layer's (a footing's top
       // under an architectural encasement stays built, so hiding the architecture shows it whole, without a level reload)
-      const own = layerOf(s.tag), cand = near(mn, mx, s.id).filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === own; });
+      const own = layerOf(s.tag), all = near(mn, mx, s.id).filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === 'concrete' || l === own; });
+      const cand0 = all.filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === own; });
+      const covered = (cand: Solid[]): boolean => {
       let hid: boolean;
       if (sAA && k < 6) {
         // exact: the face is a world rectangle; subtract every axis-aligned solid's (and cavity's) cross-section just outside it
@@ -123,8 +130,9 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
         hid = rest.length === 0;
         if (!hid && others.length) {   // what is left: point by point against the leaning and cut solids
           hid = true;
-          for (const r of rest) {
-            const nu = Math.max(1, Math.ceil((r[2] - r[0]) / step)), nv = Math.max(1, Math.ceil((r[3] - r[1]) / step));
+          for (const st of [step, FINE]) for (const r of rest) {
+            if (!hid) break;
+            const nu = Math.min(st === step ? Infinity : 256, Math.max(1, Math.ceil((r[2] - r[0]) / st))), nv = Math.min(st === step ? Infinity : 256, Math.max(1, Math.ceil((r[3] - r[1]) / st)));
             for (let i = 0; i <= nu && hid; i++) for (let j = 0; j <= nv && hid; j++) {
               const p: V3 = [0, 0, 0]; p[ax] = pv; p[ua] = r[0] + 1e-4 + ((r[2] - r[0] - 2e-4) * i) / nu; p[va] = r[1] + 1e-4 + ((r[3] - r[1] - 2e-4) * j) / nv;
               if (!others.some(t => insideSolid(t, p))) hid = false;
@@ -135,7 +143,6 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
       } else {
         // a slanted or cut face: point by point
         // (at most 64 points along a side: a slanted or cut face here is a fillet strip or a wing, prismatic along its length)
-        const nu = Math.min(64, Math.max(1, Math.ceil((f.u1 - f.u0) / step))), nv = Math.min(64, Math.max(1, Math.ceil((f.v1 - f.v0) / step)));
         const inPoly = (q: V3) => {
           for (let i = 0; i < f.poly.length; i++) {
             const a = f.poly[i], b = f.poly[(i + 1) % f.poly.length], e: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -144,12 +151,17 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
           }
           return true;
         };
-        const off = dot(f.poly[0], f.n), ins = 2e-3, pts: V3[] = [];
+        const off = dot(f.poly[0], f.n), ins = 2e-3;
+        const open = (pts: V3[]) => { for (const q of pts) { const wp = toWorld(s, [q[0] + f.n[0] * eps, q[1] + f.n[1] * eps, q[2] + f.n[2] * eps]); if (!inCav(wp) && !cand.some(t => insideSolid(t, wp))) return true; } return false; };
+        const gridPts = (st: number, most: number): V3[] => {
+        const nu = Math.min(most, Math.max(1, Math.ceil((f.u1 - f.u0) / st))), nv = Math.min(most, Math.max(1, Math.ceil((f.v1 - f.v0) / st))), pts: V3[] = [];
         for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
           const a = f.u0 + ins + ((f.u1 - f.u0 - 2 * ins) * i) / nu, b = f.v0 + ins + ((f.v1 - f.v0 - 2 * ins) * j) / nv;
           const q: V3 = [f.n[0] * off + f.u[0] * a + f.v[0] * b, f.n[1] * off + f.u[1] * a + f.v[1] * b, f.n[2] * off + f.u[2] * a + f.v[2] * b];
           if (inPoly(q)) pts.push(q);
         }
+        return pts; };
+        const pts = gridPts(step, 64);
         const cen: V3 = [0, 1, 2].map(m => f.poly.reduce((acc, p) => acc + p[m], 0) / f.poly.length) as V3;
         // the corners, set in by `ins` from both edges that meet there (the polygon shrunk; a thin face's corners stay off its edges)
         const inward = (i: number): V3 => { const a = f.poly[i], b = f.poly[(i + 1) % f.poly.length], e: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -161,14 +173,12 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
           if (inPoly(q)) pts.push(q);
         }
         pts.push(cen);
-        hid = true;
-        for (const q of pts) {
-          const wp = toWorld(s, [q[0] + f.n[0] * eps, q[1] + f.n[1] * eps, q[2] + f.n[2] * eps]);
-          if (!inCav(wp) && !cand.some(t => insideSolid(t, wp))) { hid = false; break; }
-        }
+        hid = !open(pts) && !open(gridPts(FINE, 128));
       }
-      if (hid) { s.faces &= ~(1 << k); hidden++; }
+      return hid; };
+      if (covered(cand0)) { s.faces &= ~(1 << k); hidden++; }
+      else if (own !== 'concrete' && all.length > cand0.length && covered(all)) { s.inner |= 1 << k; inner++; }
     }
   }
-  return { tested, hidden };
+  return { tested, hidden, inner };
 }

@@ -1,6 +1,8 @@
 // v2.7.9: the site's pieces as the Options show them.  The export's meshes are named <layer>__<material>__<block> (tools/unreal/export.ts,
 // the viewer's grouping), one actor each (unreal/scripts/build_site.py); here they are found by those names when the game starts.
 //   the layers   a hidden layer's pieces are neither drawn nor stop the body (the viewer's src/main.ts softLayers: the body passes them)
+//                v2.14.2: the faces inside the structure's concrete are pieces of their own (<layer>__<material>__<block>__in): shown only
+//                while the concrete is hidden; bolts and studs too (..__bolt): the export's `isBolt`
 //   the view     True-Color (v2.14.1, the user; before it the plain colours): every surface's own colour and texture without light: what each
 //                piece's own material wrote as its base colour, its outlines drawn and the sky flat (PP_PlainEdges), shown evenly bright
 //                (PP_PlainOut, in place of the tone curve); no light is computed meanwhile: the sun, the sky light, the sky and
@@ -29,7 +31,8 @@ public:
 	/** the layers and the view as the settings have them (at once; what is already so is left alone) */
 	void Apply(const UWTCSettings& S);
 
-	/** the site's pieces of a layer ("" for all): What 0 all of them, 1 those shown, 2 those that stop the body */
+	/** the site's pieces of a layer ("" for all): What 0 all of them, 1 those shown, 2 those that stop the body;
+	 *  v2.14.2: of the pieces inside the concrete, which those three leave out: 3 all of them, 4 those shown */
 	int32 Count(const FString& Layer, int32 What) const;
 	/** whether the True-Color view is on: the post-processing, the light off */
 	bool IsPlain() const { return bPlainNow; }
@@ -55,7 +58,7 @@ public:
 private:
 	TSharedPtr<class FWTCExposureWatch, ESPMode::ThreadSafe> Watch;
 
-	struct FPiece { TWeakObjectPtr<AStaticMeshActor> Actor; FString Layer; };
+	struct FPiece { TWeakObjectPtr<AStaticMeshActor> Actor; FString Layer; bool bInner = false; };
 	TArray<FPiece> Pieces;
 
 	UPROPERTY()

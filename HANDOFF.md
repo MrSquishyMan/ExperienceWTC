@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.14.1 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the structure's concrete a layer by itself, the True-Color view).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.2.  After v2.14 back to B6 for the architecture (v2.15 on).**
+**Last version:** v2.14.2 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the site's meshes sorted for speed: bolts apart, what lies inside concrete left out).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.3.  After v2.14 back to B6 for the architecture (v2.15 on).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -195,7 +195,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    |---|---|---|
    | v2.14.0 **done** | the sheets gathered, the questions answered, every place on the list looked at in the model; 6, first half: v2.13.8's zip in the Builds folder | |
    | v2.14.1 **done** | 2, 19: the layers, True-Color | 1b needs the concrete by itself |
-   | v2.14.2 | 1: the optimization, benchmark before and after (ask for a pause) | before items 3, 4 and 16 add steel |
+   | v2.14.2 **built; measured before, after still to do** | 1: the optimization, benchmark before and after (ask for a pause) | before items 3, 4 and 16 add steel |
    | v2.14.3 | 5, 10, 11, 12, 15, 17 | small, all geometry |
    | v2.14.4 | 13, 14: the catwalk | |
    | v2.14.5 | 3, 22: Tower A's vertical steel read against every sheet; the finds told to the user | |
@@ -392,6 +392,11 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.13.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.14.2 (2026-12-23): what the graphics card has to draw (item 1).**
+  *Measured before* (the game closed by the user; time per pass, `r.GPUCsvStatsEnabled 1`), 2560 x 1440: 98 - 132 fps; of about 9 ms the bounced light's rays take 2.5 - 4.5, the upscaling 1.3, reflections 0.5 - 0.9, Nanite 0.8 - 1.2, shadows 0.7 - 1.0.  **70% of the 14.5 M triangles were bolts and studs, each also in the rays, the shadows and the collision.**
+  *Changed:* (1) bolts and studs in meshes of their own (`isBolt`, `tools/unreal/export.ts`): out of the rays and the collision, drawn to 300 ft (half a pixel at 1440p): the rays' and the body's scene from 14.5 to 3.9 M triangles.  (2) The user's 1b: `Solid.inner` (`src/world/cull.ts`): the faces wholly covered by the structure's concrete are pieces by themselves (`..__in`, `..__boltin`), drawn only while the concrete is hidden (`WTCSite`, the viewer too): 5.1 M triangles.  (3) A 96 ft block of over 150,000 triangles is split into 48 ft ones: no mesh over 162,000 (1.1 M before); 1,492 meshes for 718.  (4) The vertex colours gone (a fifth of the vertex data).  (5) `build_site.py` builds each mesh once, not twice.
+  *Found and mended with it:* the hidden-face test went by points 1" apart, so an open strip under 1" was missed: a second look at 1/8" where a slanted or cut face seems covered: 1,994 faces on 1,464 pieces are back, the catwalk's 38 gussets (item 13) among them.
+  *Not done:* no instancing: Unreal's rays pay for every instance, and a merged block of bolts thins out with distance as single ones cannot.
 - **v2.14.1 (2026-12-23): the structure's concrete a layer by itself, True-Color (items 2 and 19).**
   *Layers:* `concrete` between structural and architectural (`src/world/layers.ts` `CONCRETE`, by the piece's tag; RULES 77 rewritten): 39,551 solids (slabs, bands, ledges, casings, collars, encasements, the grade beam, the elevator and escalator pits, foundation walls, footings, grout, the PATH side's slabs).  Architectural keeps walls, curbs, ramps, raised floors and pads, stairs with their fill, railings, ladders; the condensate pit's curb, rail and ladder moved to it.  Framing (steel, deck, gratings, with the slurry wall and the ground) cannot be hidden.  The body falls through a hidden slab, as through any hidden layer.
   *True-Color* (Unreal: Options, View): each surface's own base colour, textures and all, without light, outlines drawn: the materials stay on, nothing is swapped (`PP_PlainEdges` reads the G-buffer's base colour and normal; `M_Plain` gone).  The browser: each material's mean colour, flat (`TRUE_BASE`); the old colours by kind of piece: add `?code` to the address.

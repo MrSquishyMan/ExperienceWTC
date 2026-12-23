@@ -90,11 +90,11 @@ function boxEdges(b: Box, grid: Map<number, Box[]>, out: number[]) {
   }
 }
 
-function addSolid(B: Grow, s: Solid, world: boolean, lines = true) {
+function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.faces) {
   const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, col = CODED ? devColor(s) : trueColor(s.mat);
   const ids: number[] = [];
   for (let k = 0; k < 6 + s.cuts.length; k++) {
-    if (!((s.faces >> k) & 1)) continue;
+    if (!((faces >> k) & 1)) continue;
     const poly = meshFacePoly(s, k, cf); if (!poly) continue;
     let n: V3, at: (l: V3) => [number, number], W: number, H: number;
     if (k < 6) {
@@ -154,15 +154,20 @@ export function buildDevMeshes(world: World): Built {
       dynamic.set(s.id, m); group.add(m); tris += B.ni / 3; continue;
     }
     const det = Math.max(s.h[0], s.h[1], s.h[2]) * 2 < DETAIL, b = det ? BLOCK / 2 : BLOCK;
-    const key = `${layerOf(s.tag)}|${s.glass ? 'g' : ''}|${det ? 'd' : ''}|${Math.floor(s.c[0] / b)},${Math.floor(s.c[1] / b)},${Math.floor(s.c[2] / b)}`;
-    let B = by.get(key); if (!B) by.set(key, (B = new Grow()));
-    const bx = boxes.get(s.id); addSolid(B, s, true, !bx);
+    const bx = boxes.get(s.id);
+    // (v2.14.2: the faces inside the concrete by themselves: drawn only while it is hidden)
+    for (const [faces, inn] of [[s.faces & ~s.inner, ''], [s.faces & s.inner, 'i']] as [number, string][]) {
+      if (!faces) continue;
+      const key = `${layerOf(s.tag)}|${s.glass ? 'g' : ''}|${det ? 'd' : ''}|${Math.floor(s.c[0] / b)},${Math.floor(s.c[1] / b)},${Math.floor(s.c[2] / b)}|${inn}`;
+      let B = by.get(key); if (!B) by.set(key, (B = new Grow()));
+      addSolid(B, s, true, !bx, faces);
+    }
     if (bx) { const k = `${layerOf(s.tag)}|${Math.floor(s.c[0] / BLOCK)},${Math.floor(s.c[1] / BLOCK)},${Math.floor(s.c[2] / BLOCK)}`; let E = edges.get(k); if (!E) edges.set(k, (E = [])); boxEdges(bx, grid, E); }
   }
   for (const [key, B] of by) {
     if (!B.ni) continue;
-    const [layer, g, d] = key.split('|'), m = new THREE.Mesh(B.geo(), g ? glass : solid);
-    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.detail = d === 'd'; if (g) m.renderOrder = 10;
+    const [layer, g, d, , inn] = key.split('|'), m = new THREE.Mesh(B.geo(), g ? glass : solid);
+    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.detail = d === 'd'; m.userData.inner = inn === 'i'; if (g) m.renderOrder = 10;
     group.add(m); tris += B.ni / 3;
   }
   const lm = new THREE.LineBasicNodeMaterial({ name: 'dev:edges', color: 0x4a4a46 });

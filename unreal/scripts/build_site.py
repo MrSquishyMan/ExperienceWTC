@@ -211,16 +211,16 @@ MIS = step('the scanned materials', scan_material) if FULL else {n: eal.load_ass
 sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 COVERS = {c['mesh']: c['c'] for c in info.get('covers', [])}
 def setup_meshes():
-    n = nan = tris = nmat = fb = ncov = 0; t = time.time(); took = []
+    n = nan = tris = nmat = fb = ncov = nbolt = 0; t = time.time(); took = []
     with unreal.ScopedSlowTask(len(meshes), 'Nanite and collision') as task:
         for name, m in sorted(meshes.items()):
             task.enter_progress_frame(1); t1 = time.time()
             if 'axisprobe' in name.lower(): continue
             # v2.7.5: texture coordinates are metres from the world's origin (to ~400 m): kept at full precision; tangents for the normal maps
+            kind = (name.split('__') + ['', ''])[3]; bolt = 'bolt' in kind   # v2.14.2 (tools/unreal/export.ts): bolts and studs; `in`: inside the concrete
             bs = sms.get_lod_build_settings(m, 0)
             bs.set_editor_property('use_full_precision_u_vs', True); bs.set_editor_property('recompute_normals', False)
             bs.set_editor_property('recompute_tangents', True); bs.set_editor_property('use_mikk_t_space', True)
-            sms.set_lod_build_settings(m, 0, bs)
             mat = name.split('__')[1]
             if mat in MIS: m.set_material(0, MIS[mat]); nmat += 1
             # v2.7.12: Nanite's fallback mesh exact (Unreal's default keeps about 1% of the steel's triangles): it is what the body walks on
@@ -228,18 +228,25 @@ def setup_meshes():
             # nothing, every hit tilted: the body slid and fell through)
             ns = sms.get_nanite_settings(m)
             ns.set_editor_property('enabled', True)
-            ns.set_editor_property('fallback_target', unreal.NaniteFallbackTarget.RELATIVE_ERROR)
-            ns.set_editor_property('fallback_relative_error', 0.0); ns.set_editor_property('fallback_percent_triangles', 1.0)
-            sms.set_nanite_settings(m, ns, True)
+            # (v2.14.2: a bolt is neither walked on nor met by Lumen's rays: a hundredth of its fallback kept, no collision)
+            ns.set_editor_property('fallback_target', unreal.NaniteFallbackTarget.PERCENT_TRIANGLES if bolt else unreal.NaniteFallbackTarget.RELATIVE_ERROR)
+            ns.set_editor_property('fallback_relative_error', 0.0); ns.set_editor_property('fallback_percent_triangles', 0.01 if bolt else 1.0)
+            sms.set_nanite_settings(m, ns, False); sms.set_lod_build_settings(m, 0, bs)   # (v2.14.2: the second builds the mesh, once, with both)
             if m.has_valid_nanite_data(): nan += 1; tris += m.get_num_nanite_triangles(); fb += m.get_num_triangles(0)
-            sms.set_collision_complexity(m, unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
+            sms.set_collision_complexity(m, unreal.CollisionTraceFlag.CTF_USE_SIMPLE_AS_COMPLEX if bolt else unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
             if name in COVERS:   # v2.7.13: a trench's cover plate, lifted aside in the game (Source/WTC1/WTCCover.h): its mesh is centred on it
                 a = eas.spawn_actor_from_class(unreal.WTCCover, ue(COVERS[name]))
                 if a: a.static_mesh_component.set_static_mesh(m); ncov += 1
             else: a = eas.spawn_actor_from_object(m, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
+            if a and bolt:   # v2.14.2: 1.2" across at 300 ft: half a pixel at 2560 x 1440; the distance is measured to the middle of the block
+                c = a.static_mesh_component; c.set_collision_profile_name('NoCollision')
+                for k, v in (('visible_in_ray_tracing', False), ('affect_dynamic_indirect_lighting', False), ('affect_distance_field_lighting', False),
+                             ('ld_max_draw_distance', 300 * 30.48 + m.get_bounds().sphere_radius)): c.set_editor_property(k, v)
+                nbolt += 1
             if a is None: raise RuntimeError('no editor world to place actors in (run in the editor, not as a commandlet)')
             a.set_actor_label(name); a.set_folder_path('Site/' + name.split('__')[0]); n += 1; took.append((time.time() - t1, name))
     log('actors placed', n, f'- Nanite on {nan} meshes, {tris / 1e6:.2f} M Nanite triangles, {fb / 1e6:.2f} M in the fallback meshes (collision, ray tracing); {nmat} meshes given a scanned material ({time.time() - t:.0f} s)')
+    log('meshes of bolts and studs (no rays, no collision, drawn to 300 ft)', nbolt)
     log('the longest:', '; '.join(f'{name} {s:.0f} s' for s, name in sorted(took, reverse=True)[:16]))
     want = len(set(COVERS) & set(meshes)); log('trench covers placed', ncov, 'of', want)
     if ncov != want: raise RuntimeError(f'{ncov} covers placed, not {want}')

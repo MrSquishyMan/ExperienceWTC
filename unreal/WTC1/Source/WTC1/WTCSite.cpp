@@ -79,7 +79,9 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 		const UStaticMesh* M = C ? C->GetStaticMesh() : nullptr;
 		FString Layer, Rest;
 		if (!M || !M->GetName().Split(TEXT("__"), &Layer, &Rest)) continue;
-		Pieces.Add({ *It, Layer });
+		TArray<FString> Part;
+		Rest.ParseIntoArray(Part, TEXT("__"));
+		Pieces.Add({ *It, Layer, Part.Num() > 2 && Part[2].EndsWith(TEXT("in")) });
 		++PerLayer.FindOrAdd(Layer);
 	}
 	FString Summary;
@@ -152,7 +154,7 @@ void UWTCSite::Apply(const UWTCSettings& S)
 	{
 		AStaticMeshActor* A = P.Actor.Get();
 		if (!A) continue;
-		const bool bShow = S.IsLayerShown(P.Layer);
+		const bool bShow = S.IsLayerShown(P.Layer) && (!P.bInner || !S.IsLayerShown(TEXT("concrete")));
 		if (A->IsHidden() == bShow)
 		{
 			A->SetActorHiddenInGame(!bShow);
@@ -235,8 +237,8 @@ int32 UWTCSite::Count(const FString& Layer, int32 What) const
 	for (const FPiece& P : Pieces)
 	{
 		const AStaticMeshActor* A = P.Actor.Get();
-		if (!A || (!Layer.IsEmpty() && P.Layer != Layer)) continue;
-		const bool bOk = What == 0 || (What == 1 && !A->IsHidden()) || (What == 2 && A->GetActorEnableCollision());
+		if (!A || (!Layer.IsEmpty() && P.Layer != Layer) || P.bInner != (What >= 3)) continue;
+		const bool bOk = What == 0 || What == 3 || (What == 4 && !A->IsHidden()) || (What == 1 && !A->IsHidden()) || (What == 2 && A->GetActorEnableCollision());
 		if (bOk) ++N;
 	}
 	return N;

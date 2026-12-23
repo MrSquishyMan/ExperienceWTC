@@ -65,7 +65,9 @@ export interface EmitterDef {
   host?: number;
 }
 
-export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts'>> { id: number; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[] }
+export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts'>> { id: number; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[];
+  /** v2.14.2: of its built faces, those covered only while the structure's concrete is shown (src/world/cull.ts): not drawn then */
+  inner: number }
 export interface Emitter extends Required<Omit<EmitterDef, 'host'>> { id: number; area: number; host: number }
 
 export interface SkyDef {
@@ -108,7 +110,7 @@ export class World {
     const s: Solid = {
       id: this.solids.length, c: [...d.c] as V3, h: [...d.h] as V3, yaw: d.yaw ?? 0, mat: d.mat,
       faces: d.faces ?? FACE.ALL, occluder: d.occluder ?? !glass, glass, collide: d.collide ?? true,
-      dynamic: d.dynamic ?? false, seams: d.seams ?? 0, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
+      dynamic: d.dynamic ?? false, seams: d.seams ?? 0, inner: 0, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
       basis: d.axes ? (d.axes.map(a => [...a]) as [V3, V3, V3]) : yawBasis(d.yaw ?? 0),
       cuts: (d.cuts ?? []).map(c => { const l = Math.hypot(c[0], c[1], c[2]); return [c[0] / l, c[1] / l, c[2] / l, c[3] / l] as Plane; }),
     };

@@ -10,10 +10,12 @@ export function solidsSig(w: World): string {
   for (const s of w.solids) { for (let i = 0; i < s.tag.length; i++) eat(s.tag.charCodeAt(i)); eat(s.mat.length * 64 + s.cuts.length); }
   return `${w.solids.length}:${(h >>> 0).toString(16)}`;
 }
+/** faces: each solid's mask, then (v2.14.2) each solid's `inner` */
 export interface BakedCull { sig: string; faces: Uint16Array }
 export function applyBaked(w: World, b: BakedCull | null | undefined): boolean {
-  if (!b || b.faces.length !== w.solids.length || b.sig !== solidsSig(w)) return false;
-  for (let i = 0; i < w.solids.length; i++) w.solids[i].faces = b.faces[i];
+  if (!b || b.faces.length !== 2 * w.solids.length || b.sig !== solidsSig(w)) return false;
+  const n = w.solids.length;
+  for (let i = 0; i < n; i++) { w.solids[i].faces = b.faces[i]; w.solids[i].inner = b.faces[n + i]; }
   return true;
 }
 /** "sig|base64 of the deflated masks" -> the masks (null when the browser cannot, or the build stored none) */
