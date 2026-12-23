@@ -27,6 +27,8 @@ From SA-17, SA-157, SCA-20, SCA-21, A-A-37, A-A-38, Books 5, 6, 7, 8, 20 and D, 
 
 ### Handed on (HANDOFF §7)
 
+- Next: Floor 10 and up, the first floors on trusses; the framing plans of Floors 10 and 11 (SA-18, SA-19) are in no folder of the user's.
+- The benchmark with Floor 9 in (`docs/bench/v2.13.7_unreal_rtx5080.txt`, Epic, RTX 5080): 163 – 204 fps at 1600x900, 98 – 132 at 1440p; Floor 8 under the new floor is the one that lost most (192 to 165, at 1440p 123 to 102).
 - Two faults seen on floors built before, left for the user's word: the seats of detail 235 (B3 – Floor 7) stand at the column's near edge with three bolts a flange, the sheet has them at the far edge with six; Floor 7's cut beams at the wall lack two plates each (6-AB2-55).
 
 ### Open assumptions

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.13.7 (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only: built, not yet reviewed**: steel, connections, deck, concrete, stairs, cross-checked, every joint looked at, the full QA, Unreal: §7).
+**Last version:** v2.13.7a (2026-12-23; conversation v2.13, **Floor 9 of Tower A, El 414, structure only: built, not yet reviewed**: steel, connections, deck, concrete, stairs, cross-checked, every joint looked at, the full QA, Unreal, the benchmark: §7).
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -168,7 +168,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | v2.13.5 | the cross-check on the built floor; P-A-15, P-A-16 and the unread A-AB sheets for the floors below | **done**: `f9_cross_check.md`, last section: 98 pipe sleeves found and built, the slot by 804 and the closets' curbs corrected; nothing on Floors 7 and 8 |
    | v2.13.6 | every joint, casing and curb one by one | **done**: 1,867 joints, 405 different; the core in 60 tiles from above and below; one correction |
    | v2.13.7 | full QA, Unreal, hand-off | **done** |
-   | v2.13.7a | benchmark and zip | **next** |
+   | v2.13.7a | benchmark and zip | **done** |
 
    - Generators: `tools/plans/f9_framing.py` (`f9_plan.py`, `f9_walls.py`, `f9_book5.py`, `conn_f9.py`, `f9_joints.py`, `f9_core.py`, `f9_wallends.py`), `f9_concrete.py` (`f9_ducts.py`); readings `f9_*.md`.
    - **Next, on the user's word: Floor 10 and up, the first floors on trusses.**  Titles only, not read: SA-20 rev 3 (framing, Floors 12 - 16), SCA-23 rev 3 (the floor, 10 - 40), SCA-24 rev 3 (the core, 10 - 16), A-A-38 / 39, Book 7 (the truss panels), SAB-158 (steel deck, 19 - 40).  **SA-18 and SA-19 (framing, Floors 10 and 11) are in no folder of the user's inventory:** to ask for before the round.
@@ -235,7 +235,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - **v2.11, Floors 3 - 6's structure (the core alone, El 344 - 378.5; the lobby round it is open): done and approved (the user, 2026-12-22: "3-6 are good")** (v2.11.0 – v2.11.6, 2026-12-22; `CHANGES.md` v2.11, the rounds in `docs/history/handoff_v2.11.md`).  Generators `tools/plans/f3_6_framing.py` (`f3_6_book5.py`, `f3_6_joints.py`,
      `f3_6_edge.py`, `f3_6_core.py`, `f2_trusses.py`'s `TIERS`), `f3_6_concrete.py`, `stairs.py`: one generator for the four, a table a floor for what differs; readings `docs/readings/f3_6_sources.md`, `f3_6_framing.md`, `f3_6_concrete.md`, `f3_6_audit.md`, `stairs.md`.
      Quick checks for single floors: `ONLY=F6,F7` (`light_world.ts`) with `steel_check`, `bolt_check`, `zfight_scan`, `top_map`; `joint_tiles.py` and `concrete_tiles.py` draw every joint and every piece of concrete.
-   - **Later (the user, v2.9.6: "we can make a sharable exe / installer later"): a version of the packaged game for other people.**  v2.10.11: a zip of the folder for a friend of theirs, Microsoft's Visual C++ runtime in it; **v2.12.8a: the latest, `unreal/build/WTC1_v2.12.8.zip`** (969 MB; not in git).  To do still:
+   - **Later (the user, v2.9.6: "we can make a sharable exe / installer later"): a version of the packaged game for other people.**  v2.10.11: a zip of the folder for a friend of theirs, Microsoft's Visual C++ runtime in it; **v2.13.7a: the latest, `unreal/build/WTC1_v2.13.7.zip`** (1,022 MB; not in git; v2.12.8's beside it).  To do still:
      the Windows user name out of the exe (Unreal writes its own install folder's path into it); an installer (`WTC1.exe` alone is only the launcher: the whole folder goes); a try on another computer, and on a card without ray tracing
      (never done).  It is not signed: Windows warns at the first start.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
@@ -350,6 +350,9 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.12.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12.0 – v2.12.6a) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.13.7a (2026-12-23): the benchmark with Floor 9, the game to share.**  No change to the model: the page and the game both say v2.13.7.
+  *Benchmark* (`docs/bench/v2.13.7_unreal_rtx5080.txt`; Epic, the user's games closed, one run each): 1600x900 163 - 204 fps standing (v2.12.8: 165 - 206), 1440p 98 - 132 (97 - 131).  **What Floor 9 costs is under it:** Floor 8 across the core 192 -> 165, at 1440p 123 -> 102; the Floor 9 band from inside 203 -> 189, 125 -> 117; the aerial 177 -> 167, 107 -> 105; the other five stops within 3 fps.  Under the user's 120 at 1440p: six of the eight stops.  The card's memory 5.8 GB, 7.2 at 1440p (as before); Lumen's surface atlas 77% full at the catwalk (64%): to watch as floors are added.
+  *The game:* `run.py package` (63 s, 1,172 MB) -> `unreal/build/WTC1_v2.13.7.zip`, 1,022 MB, the same 80 files as v2.12.8's; unpacked elsewhere and started from there: menu, a walk, the night, the plain view (715 of 715 pieces); 3.8 GB of RAM (6.0 at the most while loading), 6.3 GB of the card's memory at the most.
 - **v2.13.7 (2026-12-23): the full QA, Unreal, the hand-off.**  No change to the model.  `qa/run.py` 16 of 16.  Unreal: the site exported and built anew (8 + 12 minutes), Floor 9 looked at there in ten pictures, the body's collision on the slab at El 414.00; walk 76 of 76, menus 71 of 71, clock 32 of 32.
   *The browser viewer's memory:* 1.8 GB of live JavaScript heap with Floor 9 (1.6 without it), but up to 3.8 GB with garbage while it loads, against Chrome's limit of 4.2: it loads, and Chrome clears it; to watch as floors are added.
 - **v2.13.6 (2026-12-23): Floor 9, every joint one by one.**  The steel's 1,867 joints (405 that differ, mirror images and quarter turns counted as one) drawn from both sides and looked at: nothing to correct.  The core's concrete in 60 tiles from above and below, the list of small steps and slots (`concrete_joints.py`): one correction, the header ducts' homeruns no longer cut an open groove into the core slab's underside (there is no deck under them there).
