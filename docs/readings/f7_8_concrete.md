@@ -51,3 +51,26 @@ From a beam's centre line unless a string is given; "beam" = the floor beam or c
 - **East:** 1'-10" wide, west of E 34'-2", S 159'-4" - 154'-6".  North-east: E 23'-5" - 15'-11", 6 1/2" inside both beams; E 14'-7" - 9'-1": one 6 1/2" from the beam north of it and 1'-7 1/2" from the one south, one 2'-9" deep, 6 1/2" from its beam (its depth to be measured).  E 21'-3" - 13'-9", 6" from both beams.
   By 908: 1'-0" wide, west of E 34'-8", 6 1/2" from both beams.
 - SCA-17's curbs, 6" wide: round the two express hoistways' long and outer sides, both sides of the corridor 107'-3" / 99'-11" on to N 4'-0" and S 4'-0" past the girders, out along E 128'-9" and 118'-6" north, 77'-5" north, 129'-3" and 106'-9" south; round Stairs 1 and 2 and the shafts beside them; (+1'-8") at 2947, (+1'-4") at E 113'-4" - 109'-7".
+
+## Settled at the start of v2.12.3 (with A-A-31, A-A-32: Floor 7's plan and core plan)
+- **The 9" pairs along the hoistways are curbs, not casings** (SCA-17's leaders "Conc. curb 8-AB1-8", A-A-32's "CONC. CURB" on every one): slab to the outer line, a 9" upstand on it to (+0'-8") (SCA-17 note 7, A-A-31 note 7).  Along the 800 line only in front of the hoistways ("96'-7 1/2"" - "95'-10 1/2""),
+  not at the four rooms' doors; the express hoistways' curbs are 6" wide on the slab's edge at "141'-3 1/2"" / "65'-10 1/2"" and on the 600 / 900 lines where the slab ends there.
+- Cased at Floor 7 (8-AB3-2's sections on SCA-17): the 500 / 1000 lines' 16B31 and the 600 / 900 lines' 16WF50, 11" (H, the 600 / 900 lines A / C where nothing lies on them, M under the slab of the middle bay); the dividers 143'-7" and 62'-11", 8" (D); 14B22 4288 at 117'-5", 9" (C) and 16x4 4304, 8" (D);
+  12[20.7 4281 by Stair 3 (H); 16B26 4318 / 4325 beside Stairs 2 / 1 (H).  8-AB3-3 A (narrow slab on a bare beam): the strips by 2947, 4291, 4319, 4324, 4335 / 4336.  All else bare (sprayed later).
+- **Deck:** 8-AB2-3.2 and 7-AB5-5 drawn to scale: ribs 6" apart, valleys 1 3/4" wide at the bottom and 2 1/2" at the top (the maker's profile is not on the sheets: ASSUMED), 22 gauge = 0.030".  The angles C-C / D-D / DD-DD run on both sides of the first beam across the ribs.
+  Spandrel splices at every third column, symmetrical about the tower's centre lines (SA-156).
+
+## Floor 7 as built (`tools/plans/f7_concrete.py`)
+- One slab, 4" over the deck's top; its deck in `src/building/deck.ts` (the ribs' folds mitred, cut to the framing and the openings, end angles).  Within 1/8" of a joint plate's plane an edge is moved by 1/8" (openings 107'-3", 99'-11", 97'-9"; 4281's casing 120'-5"), so that no two faces lie in one plane.
+- The slab is cast over plates that lie on the beams; the deck is cut 1/2" clear of whatever stands on them.  **Left out: the mechanical equipment's pads** (SCA-18 names them, no sizes on the sheets).
+
+## Floor 8 (SCA-19 rev 2, SCA-143 rev 3), read at full size: `tools/plans/f8_concrete.py`
+- **No floor plate.**  Casings (8-AB3-2.1 D): top (+12'-2") = 2" over the steel, 3" under it.  Ring: N 156'-8 3/4" - 155'-11 1/4", S 51'-2 3/4" - 50'-5 1/4" (9 1/2"), W 171'-0 1/2" - 170'-2 1/2", E 36'-11 1/2" - 36'-1 1/2" (10").  500 / 1000 lines 142'-1" - 141'-3 1/2", 65'-10 1/2" - 65'-1" (9 1/2");
+  600 / 900 lines 127'-7 1/2" - 126'-9 1/2", 80'-5 1/2" - 79'-6 1/2".  800 line, round the 6x4 tubes: 96'-7 1/2" - 95'-10 1/2" (built to 95'-10 3/8": the hangers' tees end on that very line); by 803 to 97'-1"; 4433 bare under a narrow slab to 95'-9 1/2".  Hoistways 12WF31 10 1/4", dividers 8" from the 600 line to 702 / 707 only;
+  corridor 107'-3" - 106'-5" and 100'-9" - 99'-11" (100'-8 1/2" at 905 / 1005, built 1/8" wider: 4466 ends on it).  Bare: the tubes at (+11'-11"), the 16x5 1/2 and 16x4 boxes, 4409, the 6B12s.
+- **Roofs over the electric sub-stations**, 4 1/2", (+14'-0"): S E 129'-6" - 107'-0", from the 1000 line to 5'-6" from the south line; N E 100'-2" - 77'-8", opposite hand (SCA-143 note 3).  Openings: 4'-0" x 9 1/2" and 7" x 5'-4" by the core (SCA-19), 6'-4" x 2'-8" in the middle, two 3'-8" x 2'-4" by the wall with 6" curbs to (+14'-8").
+  Walls on the 500 / 1000 lines' casings up to the roofs (8-AB3-13 B-B), upstands where the ring's casings meet them (A-A), the casings 4637 / 4428 at (+14'-0") joined down to the ring round their hangers (8-AB3-12.2 E-E).
+- **(+12'-4"), 4 1/2":** the landings of Stairs 1 and 2 with their platforms (W 174'-7", E 32'-7" at (+11'-2"), 4'-4" wide, 8-AB3-13 D-D), the transformer's space by 804 with its opening 92'-2" - 90'-0" x 101'-3 1/2" - 96'-11 1/2" and the narrow slabs on 4395 / 4414 / 4433 (8-AB3-3 A / B).  By 804 they are 0.1" higher, over the tees and plates that end level with (+12'-4").
+
+## The deck's material
+The user's streaky metal ("not that reflective, more matte, maybe even a tinge lighter hue of that gray"), `tools/materials/user_textures.py --deck`: 0.35 linear, roughness 0.65 - 0.76, the streaks (only in the gloss in their files) carried into the tone, along the ribs.  On this computer only; elsewhere a plain grey.

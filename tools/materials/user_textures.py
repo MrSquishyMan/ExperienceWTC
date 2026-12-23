@@ -11,6 +11,10 @@
             Paint, rust and mill scale are all dielectrics: no metalness.  The paint's colour from photographs of the towers' steel going up: its median
             in six of them has green 0.30 - 0.51 and blue 0.18 - 0.41 of the red (linear); taken 0.29 and 0.17, the photographs' haze making it paler, and
             dark enough not to turn pink under the open sky (0.155, 0.048, 0.034 did, in the game).
+    python tools/materials/user_textures.py --deck <the folder of streaky-metal1's maps>      (v2.12.3: the steel deck alone, the others left as they are)
+
+  deck      streaky-metal1, the galvanized floor deck: "more like the streaky metal, but it's not that reflective, more matte, maybe even a tinge lighter
+            hue of that gray" (the user, with a photograph of the deck from below: a pale dull grey, its streaks along the ribs)
 Writes T_-ready maps, rows top-down: <id>_a.png albedo (sRGB), <id>_n.png normal (DirectX, as Unreal reads it), <id>_d.png R = ambient occlusion,
 G = roughness.  They stay on this computer (.gitignore): the repository is public and the textures' makers do not allow them to be handed on.
 Without them the export uses the scans in assets/scans.  Every operation wraps round the edges, so the maps still tile.
@@ -85,10 +89,24 @@ def primer(mid, share, stained):
     ao = 1 - 0.25 * rim - (1 - load('heavily-rusted-metal', '_ao')) * 0.8 * rust
     return save(mid, L, sl, ao, np.clip(rough, 0, 1), rusted=round(float(rust.mean()), 3), stained=round(float(stain.mean()), 3))
 
+DECK = np.array([0.335, 0.348, 0.362], np.float32)
+def deck(folder):
+    """the zinc's dull coat, not bare metal: a plain matte grey a tinge lighter than the streaky metal shows in the light (its lit half: about 0.31 linear), the
+    streaks, which the maker put into the gloss alone, carried into the tone too, for matte steel would not show them otherwise"""
+    f = lambda n, grey=True: np.asarray(Image.open(os.path.join(folder, f'streaky-metal1_{n}.png')).convert('L' if grey else 'RGB'), np.float32) / 255
+    g = f('roughness'); s = (g - float(g.mean())) / float(g.std()); a = f('albedo'); a = (a - float(a.mean())) / float(a.std())
+    L = DECK * np.clip(1 + 0.075 * s + 0.02 * a, 0.7, 1.3)[..., None]
+    n = f('normal-dx', False) * 2 - 1; sl = n[..., :2] / np.maximum(n[..., 2:], 0.2)
+    return save('user_deck', L, sl, f('ao'), np.clip(0.70 - 0.035 * s, 0.55, 0.85))
+
 if __name__ == '__main__':
+    if arg('--deck'):
+        J = os.path.join(OUT, 'user_scans.json'); os.makedirs(OUT, exist_ok=True); D = json.load(open(J)) if os.path.exists(J) else {}
+        D['user_deck'] = deck(arg('--deck')); json.dump(D, open(J, 'w'), indent=1); sys.exit(0)
     if not SRC: raise SystemExit(__doc__)
     os.makedirs(OUT, exist_ok=True)
-    json.dump({'user_concrete': concrete(), 'user_primer': primer('user_primer', 0.006, 0.45), 'user_primer_worn': primer('user_primer_worn', 0.06, 0.7)}, open(os.path.join(OUT, 'user_scans.json'), 'w'), indent=1)
+    J = os.path.join(OUT, 'user_scans.json'); D = json.load(open(J)) if os.path.exists(J) else {}
+    D.update({'user_concrete': concrete(), 'user_primer': primer('user_primer', 0.006, 0.45), 'user_primer_worn': primer('user_primer_worn', 0.06, 0.7)}); json.dump(D, open(J, 'w'), indent=1)
     if arg('--preview'):
         W = Image.new('RGB', (2400, 1600))
         for k, m in enumerate(('user_primer', 'user_primer_worn')):

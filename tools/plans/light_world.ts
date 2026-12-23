@@ -11,7 +11,7 @@ export function lightWorld(levels: string, concrete = false): World {
   w.skip = (tag: string) => !/^(col|str|arch)/.test(tag);
   buildCoreColumns(w); buildUpperWall(w, 'A');
   for (const l of ls) buildFraming(w, l);
-  if (concrete) for (const l of ls) if (l !== 'F7' && l !== 'F8') buildConcrete(w, l);   // (Floors 7 and 8: with v2.12.3)
+  if (concrete) for (const l of ls) buildConcrete(w, l);
   if (concrete && process.env.STAIRS) buildPanStairs(w);
   return w;
 }
