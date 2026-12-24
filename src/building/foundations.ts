@@ -13,6 +13,7 @@
 // east-west (x) over L4 in z; the base plate on top; the plate's top at El 241'-0" (SA-1, typical grillage detail).  American
 // Standard I beams have their flanges' inside faces sloped 16 2/3 %: built exactly (each flange half one cut plate), fillets in 8
 // strips like the columns' (k - the flange's thickness at the web).
+import { FE50 } from './fe50';
 import { buildGuard } from './guard_rail';
 import { buildLadder } from './ladder';
 import { yOf } from '../core/units';
@@ -1053,7 +1054,8 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
   // (v2.10.8: the posts' piers and their grout come up through the slab to its top: 6-AB2-197 detail 550A, 20-A-2, 20-A-73)
   const posts: R4[] = ((data.pipeposts ?? []) as PPost[]).filter(q => Math.abs((q.top ?? data.pp.top) - (q.plate_t ?? data.pp.plate_t) - FDN.slabTop) < 1e-3)
     .map(q => { const hp = (q.pier ?? data.pp.pier) / 2; return [q.x - hp, q.z - hp, q.x + hp, q.z + hp] as R4; });
-  const holes: R4[] = [...pitOpen, ...pits, ...C.map(r => grow(r, AE)), ...posts];
+  // (v2.15.8: and F.E. 50's sill, A-AB-240 N: the saddle on its curb, src/building/fe50.ts)
+  const holes: R4[] = [...pitOpen, ...pits, ...C.map(r => grow(r, AE)), ...posts, ...(tower === 'A' && ep2 ? [FE50.sill] : [])];
   const dom: R4 = tower === 'A' ? [-(R + GB), -(R + GB), R + GB, R + GB] : inner;
   // (split at Tower A's foundation wall box round the elevator pit: inside it the slab's underside is seen, v2.1.9)
   const slab = rectMinus(dom, holes.map(q3)).flatMap(r => {

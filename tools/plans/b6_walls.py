@@ -298,7 +298,7 @@ W('F.E. 50 shaft, west wall', 'z', E(117, 9), E(116, 9), N(109, 2), N(96, 7), 24
 SG = C11 + ': 6" block'
 W('F.E. 50 shaft, north wall', 'x', N(107, 6), N(107), E(116, 9), SH['704'][0], 242, TOP5, 0, s=SG + ' (N 107\'-0")')
 S50 = U('803', 'S')                                   # (the wall's face to the corridor in one plane with 803's block, as A-A-11 draws it; 803's steel reaches to 1/2" behind N 96'-7": the user, v2.15.5)
-W('F.E. 50 shaft, south wall', 'x', N(97, 1), S50, E(117, 9), E(107, 3), 242, CS, 0, lid=True, s=SG + ' (N 97\'-1": 9\'-11" clear; its face out to 803\'s block, 2 1/2" more; up to the corridor\'s slab, A/11)', holes=[(E(112) - 2.4167, E(112) + 2.4167, 242, El(8, 2.5), 1)])
+W('F.E. 50 shaft, south wall', 'x', S50 - .5, S50, E(117, 9), E(107, 3), 242, CS, 0, lid=True, s=SG + ' (A-A-11\'s chain: pit\'s edge N 97\'-1", 2" for the doors, 6", 10\'-1 1/2" to N 86\'-3 1/2": its face N 96\'-5", here in 803\'s block\'s, 1/2" on; v2.15.8)', holes=[(E(112) - 2.2625, E(112) + 2.2625, 242, 250)])
 W('Closet, west wall', 'z', E(107, 3), E(106, 9), N(108, 2), N(92, 3.5), 242, El(13, 1.5), 0, s=SG + ' (E 106\'-9": the shaft 9\'-6" clear)')
 W('Electric closet, west wall', 'z', E(100, 2), E(99, 8), N(102, 3.5), N(92, 9.5), 242, El(13, 1.5), 0, s=SG + ' (E 99\'-8": the closet 6\'-7" wide)')
 W('Electric closet, north wall', 'x', N(102, 3.5), N(101, 9.5), E(99, 8), E(88, 7), 242, El(13, 1.5), 0, s=SG + ' (N 101\'-9 1/2": 9\'-0" clear)')

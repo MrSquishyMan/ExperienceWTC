@@ -121,7 +121,7 @@ The user, with eight pictures: "expand the concrete slabs to the edges of those 
 | Closers | A-A-6 rev 33, door schedule, column F.P.S.C.: A-2, A-3, A-5, A-7, A-8, B-1, B-7, C-10 dotted; C-18 is F.P. | as before; the kind of closer off the photographs |
 | Bay by 908, north wall | A-A-8 has an opening 5'-0" and a pad; M-A-4 cancels the unit; the user: the fan was removed | closed |
 | Pad VS-S5-9A-C | A-A-8: its south edge runs through the south faces of 1202 - 1205's block, its ends in line with the openings' over it | N 30'-1 5/8"; E 162'-5" / 90'-10" (was traced, 3" too far south) |
-| F.E. 50, south wall | A-A-11: one straight face from the corridor's corner to the door, 803's block in it | face at N 96'-4 1/2", 803's block; shaft side N 97'-1" |
+| F.E. 50, south wall | A-A-11: one straight face from the corridor's corner to the door, 803's block in it | face at N 96'-4 1/2", 803's block; shaft side N 97'-1" (**B6: wrong, put right in v2.15.8:** 6" block, shaft side N 96'-10 1/2") |
 | Columns in the plenum | A-A-11, sub-level 5: "parging" with one leader on the wall, one on 803's block | 1" parging on all their block that stands in the plenum, 40 columns |
 | Northwest corner | A-A-8, A-A-9, the user's draft: the 6" wall from the inner corner of 101's block to the inner corner of 459's, 101's west and 459's north block outside it | so; right under the corner's diagonal strut (it ran between the outer corners) |
 | Channels outside 300 and 200 | 6-AB2-25, 19-A-926 | on the steel, toes out; hollow left open |
@@ -157,6 +157,8 @@ All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 2
 ## F.E. 50, the only elevator on these levels
 - Hoistway 9'-6" x 9'-11", pit 18'-0" (El 224), 8" beam pockets, tie-down channels, two buffers 1'-0" (?) with braces, iron ladder to 3'-0" over the floor, inserts 1'-6" under it, access opening 2'-0" x 4'-0" (?), sump.
 - **Entrance on B6 only**; B5 is passed without a door.  4'-6" x 7'-6", hollow metal; sill N, jamb B (6" block, 7 3/4" frame), head H (lantern box 8 1/2" high with the direction indicator, bent plate header, metal fascia).  A-A-11 agrees with L-A-14.
+- **The wall and the doors' room (v2.15.8):** A-A-11, B6 plan, N to S: 107'-0", 9'-11" to the pit's edge 97'-1", 2", the 6" block, 10'-1 1/2" to 86'-3 1/2": closes.  L-A-14 note C: "4" space for doors @ SB-3, SB-4, SB-5"; with the saddle 1" over the edge (N) 1 1/4" leaves clear the 7 3/4" frame by 1/4".
+- **Inserts (A-A-11):** N 102'-2 1/4" both sides (the car's rails), E 112'-1 3/4" north (the counterweight's), 1'-6" under the floor; beam pockets 5'-6" wide about E 112'-6".
 - **The pit's floor (v2.15.7):** L-A-14 rev 3 (1967) has 18'-0" (El 224); the pit's own structural detail 8-AB4-4.1 has El 227'-0", with 703 / 803's plates at "El 227.00": built so, 15'-0" deep; the buffers, channels and ladder go by that.
 
 ## Lights (E-A-2, E-A-3)

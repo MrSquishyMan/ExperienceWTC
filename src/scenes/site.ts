@@ -29,6 +29,7 @@ import { buildLouvres } from '../building/louvres';
 import { buildB6Pads } from '../building/b6_pads';
 import { buildB6Walls } from '../building/b6_walls';
 import { buildB6Lights } from '../building/b6_lights';
+import { buildFe50 } from '../building/fe50';
 import { buildShaftGrating } from '../building/shaft_grating';
 import { buildPanStairs } from '../building/pan_stair';
 import { buildPumpPlatform } from '../building/pump_platform';
@@ -112,6 +113,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildB6Pads(w).notes);   // v2.14.9: the mechanical rooms' concrete pads at B6 (A-A-8, A-B-8)
   report.notes.push(...buildB6Walls(w).notes);   // v2.15.1: the masonry and the doors of B6 and of B5's rooms (A-A-8, 9, 11, 18)
   report.notes.push(...buildB6Lights(w).notes);   // v2.15.7: their lights and signs (E-A-2, E-A-3)
+  report.notes.push(...buildFe50(w).notes);   // v2.15.8: F.E. 50's entrance and pit (A-AB-240, A-A-11, L-A-14)
   // Tower B's PATH side floor (v2.1.9): ballast, the concrete floors, the tracks (src/building/foundations.ts, tools/plans/path_b.py)
   report.notes.push(...buildPathFloor(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });
