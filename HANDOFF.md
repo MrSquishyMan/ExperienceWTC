@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.14.13 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes, done and looked at by the user: "You did a very good job with this. everything looks great"; two last fixes in v2.14.13).  Tower A's structure stands to **Floor 9, El 414**, in Unreal and in the game to share (v2.14.13, in the user's Builds folder).  **Next: v2.15, B6 and B5, the architecture (the user's rounds: §7).**
+**Last version:** v2.15.0 (2026-12-23; conversation v2.15, B6 and B5, the architecture: the sheets read, nothing built yet: `docs/readings/b6_b5_architecture.md`, its questions with the user; §7).  Tower A's structure stands to **Floor 9, El 414**; the game to share is v2.14.13 (in the user's Builds folder).  **Next: v2.15.1, B6's walls, doors and openings.**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -168,7 +168,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - **The optimization (item 1), measured (`docs/bench/v2.14.12_unreal_rtx5080.txt`): the frame rate is the same as before** (99 – 133 fps at 1440p, 162 – 201 at 1600 x 900; -3 to +2%) with all of v2.14 built in; the graphics memory 6.25 GB for 7.2.  The triangles are not what a frame costs: at 1440p it is the bounced light's rays, the upscaling, the shadows, each by the pixel.
      Five of eight stops are under the 120 fps baseline at 1440p.  What could move it is quality against speed (the bounced light's or the resolution's level at Epic): the user's choice, not begun.
 
-**v2.15, next: B6 and B5, the architecture (THE PLAN above).  The user's rounds, word for word (2026-12-23):**
+**v2.15, begun: B6 and B5, the architecture (THE PLAN above); v2.15.0, the reading, is done.  The user's rounds, word for word (2026-12-23):**
    > Wtc_v2.15.0 – B6 and B5 Architectural Build
    > 1. v2.15.0 - Read documentation, ask questions, request other references, prepare engines, etc.
    > 2. V2.15.1 - Begin B6 base walls, doors, masonry openings, windows & louvers, elevator shaft openings, finish floor and ceiling (if applicable), extra concrete & curbs, pads & pump bases
@@ -364,6 +364,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.15.0 (2026-12-23): the reading for B6 and B5's architecture.**  Seventeen sheets of five disciplines, each opening on A-A-8 against the dampers of M-A-2, each door mark, finish, light, standpipe and F.E. 50's entrance and pit: `docs/readings/b6_b5_architecture.md`.  Nothing in the model changed.  Six questions asked, each with a recommendation; without an answer the work goes on with it.  Still to read: M-A-4 / M-A-5's sections, the sills, the marks with (?).
 - **v2.14.13 (2026-12-23): two last fixes from the user's look round.**
   - *"missing 2 pads in b6 MER on southwest side":* right: VS-S5-10's and VS-S5-11's (A-A-8), and a quarter of VS-S5-9's beside them.  They were read off the sheet but cut away whole: a pad is cut round what stands in it by upright boxes, and the slanted slurry wall's box lies over that corner.  Now the solid's own footprint is asked first (`over`, `src/building/b6_pads.ts`), and a pad that loses more than 15% stops the build.  All pads of both towers measured against their outlines: whole.  (v2.14.9's "23 pads" counted names, not concrete.)
   - *"weird spots on underside of 9th floor where the corrugated metal is wide":* the width is the drawings': 7-AB5-4: one flat 16 ga. plate under the power and the telephone raceway side by side (3 5/8" and 5 5/8").  Wrong was the metal's look on it: its grain ran across the plate instead of along it, as blotches (`slab_`, `src/building/deck.ts`: the plate has the sheets' axes now).

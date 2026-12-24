@@ -1,0 +1,91 @@
+# B6 and B5, the architecture: what the sheets say (v2.15.0, read 2026-12-23)
+
+Tower A only (Tower B after Tower A: HANDOFF §7, item 7).  E x S strings as elsewhere.  **(M)** = the architect's lettering is worn, the size taken from the mechanical sheet; **(?)** = to be read again at the spot when built.
+
+## The sheets
+| For | Sheets, all on file |
+|---|---|
+| Walls, openings, doors, pads | A-A-8 rev 6 (El 242), A-A-9 rev 9 (El 253), A-A-11 rev 9 (the core, 1/4"), A-A-18 rev 11 (stairs J-4, K-1) |
+| Schedules, details | A-A-4 rev 19 (finishes, key), A-A-6 rev 33 (doors, bucks, lintels), A-AB-209 rev 5 (curbs at MERs), A-AB-238 rev 9 (pump bases X, steps Y, slab openings Z, trench covers), A-AB-240 rev 6 (elevator entrances) |
+| Elevator | L-A-14 rev 3 (F.E. 50: plan, section 19-19, pit) |
+| Lights | E-A-1, E-A-2, E-A-3 rev 1 (1967), symbols and layout; **no fixture schedule in the original set** (it was in the specification) |
+| Standpipes | P-A-2 rev 4, P-A-3 rev 6 |
+| Cross-check | M-A-2 rev 4 (1972: later than A-A-8), M-A-4, M-A-5 (sections, not yet read), M-A-3 |
+| Photographs | none of this room; the Emergency Generator Plant next door, same level (`genrm`, `Generator Unit`, `Control Panel 2`) |
+
+## Finishes (A-A-4)
+| Space | Floor | Base | Walls | Ceiling |
+|---|---|---|---|---|
+| Mechanical equipment room | dustproof concrete | none | masonry, painted | concrete, unfinished |
+| Corridor, Cellar Stair 3, stairs J-4 / K-1 and vestibules | dustproof concrete | none | masonry, painted | concrete, painted |
+| Electric closet 'C', closet | dustproof concrete | none | masonry, unfinished | concrete, unfinished |
+| A.C. transfer plenum; B5's A.C. shafts | dustproof concrete | none | masonry, cement parging (extent on the plans) | concrete, unfinished; 2" rigid insulation under the plenum's roof slabs (A-A-8) |
+- No suspended ceiling, no louvred window and no window on either level.  Pits: iron-type waterproofing.
+
+## Walls
+- **The plenum's walls:** double block with insulation: 6" block, 2" rigid insulation, 4" block = 1'-0", 1" parging on the plenum's side (sections A/9, B/9, C/9; buck Z), from El 242 to the roof slab's beams.  The 6" is outside at the corridor (B/9).
+- **Corridor:** 6'-0" wide south leg (E 82'-1" / 89'-1"), slab over at +9'-0", the plenum goes over it.  **Single walls** 6" block (closet, electric closet, stair, F.E. 50 shaft); 4" block under the stairs.
+- **The tower's own outer wall:** 6" block outside the perimeter columns; "glazed block" on the south face, toward the refrigeration room.
+- **Columns:** 3" block round every column (A/8, B/8, C/8), on a concrete base to +3'-8" (?) at 501, 508, 1001, 1008.  Diagonal bracing: sprayed fireproofing (A-A-18's notes).
+- **B5's A.C. shafts:** NW and SW, E 195'-3" to about 155'-8", 1'-0" double walls round, 1" parging inside.  Everything else on B5 is open over the plenum's roof (guard rails built, v2.6.8).
+
+## Masonry openings (width x height; A-A-8 against the dampers on M-A-2)
+| Wall | Between | Opening | M-A-2's dampers | Lintel mark |
+|---|---|---|---|---|
+| West, E 195'-3" | north of 1100 | 13'-0" x 6'-6" | 13'-0" x 6'-6" | - |
+| | south of 1100 | 6'-0" x 4'-0" (M; A-A-8 reads 6'-9" x 5'-0" ?) | 1'-0" + 3'-0" | yes |
+| | north of the corner | 6'-0" x 5'-6" | 2'-6" + 3'-0" | - |
+| North, 5xx line | 501 - 502 | 7'-0" x 6'-6" | 7'-0" x 6'-6" | yes |
+| | 502 - 503 | 12'-0" x 7'-0" (M) | 12'-0" x 7'-0" | yes |
+| | 503 - 504 | 6'-0" x 4'-0" (M) | 6'-0" x 4'-0" | yes |
+| | 505 - 506 | 12'-0" x 8'-0" | 7'-0" + 1'-0" | yes |
+| | 506 - 507 | 5'-0" x 4'-6" (M) | 2'-6" + 2'-0" | yes |
+| | **507 - 508** | **15'-0" x 7'-0"** | **5'-0" + 3'-6" = 8'-6" (rev 3, 1972)** | - |
+| | 508 - 509 | 16'-0" x 7'-6" | 6'-0" + 1'-6" | - |
+| East step | 608 - 509 | 9'-0" x 5'-0" (M) | 2'-0" + 3'-0" | yes |
+| | 907 - 908 | 15'-0" x 7'-6" | 3'-0" + 4'-6" | yes |
+| | east of 908 | 5'-0" x 5'-0" (?) | not on M-A-2: to read | - |
+| South, 10xx line | west of 1000 | 5'-6" x 5'-6" | 5'-6" x 5'-6" | - |
+| | 1000 - 1001 | 15'-0" x 6'-0" | 15'-0" x 6'-0" | - |
+| | 1001 - corridor | 10'-0" high, column to column | 10'-0" high | - |
+| | 1006 - 1007 | 9'-0" x 7'-0" | 3'-0" + 4'-0" | yes |
+| | 1007 - 1008 | 15'-0" x 8'-0" | 15'-0" x 8'-0" | - |
+| | 1008 - 1009 | 7'-0" x 6'-0" | 1'-0" + 5'-0" | - |
+Sills are written at each opening; read at the spot in v2.15.1.
+
+## Doors (mark: type / buck, hardware; A-A-6)
+| Where | Mark | Leaf |
+|---|---|---|
+| B6: plenum, west of 501; 1006 - 1007 | A-3 / Z1, 1 | 3'-0" x 7'-0", four-sided buck, neoprene gasket, over a concrete curb |
+| corridor's south end | B-1 / Y (?), 3 | pair, 5'-0" x 7'-0", gasketed |
+| elevator lobby, 130 - 133 (added by rev 6) | A-8 (?) / Y (?) | 3'-9" x 7'-0", gasketed |
+| south wall by 345 | A-7 / P, 10 (?) | 3'-9" x 7'-0" |
+| east wall, 254 - 257 | B-7 / P, 8 | pair, 6'-0" x 8'-0" |
+| closet; electric closet; Stair 3 | A-5 / P 10; C-18 / P 1; A-7 / P 7 | 3'-0" x 7'-0"; 2'-6" x 7'-0" louvred; 3'-9" x 7'-0" |
+| J-4: north, west, stair | A-2 / P 11, 6, 7 | 3'-0" x 7'-0" |
+| K-1: NW; vestibule; south; east; SE | A-4 / L 11; A-2 / P 7; A-6 (?) / L 7; A-2 / P 6; A-2 / P 11 | 3'-0" x 7'-0"; A-4 swings 180 deg |
+| B5: electric closet | **C-10** / P 1 | **2'-6" x 4'-0"**, louvred |
+| B5: J-4 north, stair; K-1 | A-2 / P 11, 7; A-2 / P 7 | 3'-0" x 7'-0" |
+All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 242'-6"" (?) at the outer doors of J-4 and K-1.
+
+## F.E. 50, the only elevator on these levels
+- Hoistway 9'-6" x 9'-11", pit 18'-0" (El 224), 8" beam pockets, tie-down channels, two buffers 1'-0" (?) with braces, iron ladder to 3'-0" over the floor, inserts 1'-6" under it, access opening 2'-0" x 4'-0" (?), sump.
+- **Entrance on B6 only**; B5 is passed without a door.  4'-6" x 7'-6", hollow metal; sill N, jamb B (6" block, 7 3/4" frame), head H (lantern box 8 1/2" high with the direction indicator, bent plate header, metal fascia).  A-A-11 agrees with L-A-14.
+
+## Lights (E-A-2, E-A-3)
+- Type FD: fluorescent, hung 10'-0" over the floor (B5: over the plenum's roof); FH: wall bracket, 7'-6"; FE in the stairs; B-1: vapour-tight incandescent in the machines' casings (those wait for the machines); FD-E: on the emergency panel; X-2: exit lights at the stairs' doors; R: porcelain lampholders in the closets and the pit.
+- E-A-2's note 1: the layout gives "number, approximate location and general arrangement".
+
+## Standpipes with hose rack, 125 ft of 1 1/2" hose (P-A-2; the 1990s plan "Level B6" shows the same five)
+By 1101, by 509, by 1206, Stair J-4, Stair K-1.
+
+## From the photographs next door (ASSUMED to hold for this room)
+Block walls and block-wrapped columns painted cream, a black band about 10" high at the foot; machine pads' edges black; grey floor; hung fluorescent lights with open white reflectors, two tubes; everything overhead dark.
+
+## The questions to the user, each with what is done unless they say otherwise
+1. **507 - 508:** 7'-0" (architect, 1970) or 8'-6" (mechanical, 1972)?  -> 8'-6", the later sheet.
+2. **B5's electric closet door**, 4'-0" high as scheduled?  -> as scheduled.
+3. **Paint** as in the generator plant next door (cream, black foot)?  -> yes.
+4. **Fixtures** as in those photographs, 4 ft, two tubes, open reflector?  -> yes; the wall brackets the same lamp on a bracket (ASSUMED).
+5. **Sprayed fireproofing:** on the diagonal bracing only, as A-A-18 notes, the beams overhead left as they are?  -> yes.
+6. **Beyond the tower's outer wall** (elevator lobby, generator and refrigeration rooms, tenant storage: other contracts): doors shut and locked, saying what is behind; Stair K-1 with its walls built, being on this contract's sheet?  -> yes.
