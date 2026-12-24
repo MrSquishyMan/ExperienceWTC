@@ -279,7 +279,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
     buildIronStair(w, k, lv, { nR: k.nR, set: k.set, tread: k.tread, mat: k.mat, make: 'ASSUMED make, the user\'s reference photo; unpainted, the user, v2.6.8' });
     if (k.axis === 'x' && (k.top - k.bot) / (k.x1 - k.x0) > 1.2) {
       const face = k.up > 0 ? k.x1 : k.x0, toe = k.up > 0 ? k.x0 : k.x1, st = k.set ?? 0;
-      w.climbs.push({ x0: k.x0 - 1.2, x1: k.x1 + 1.2, z0: k.z0 + 0.2, z1: k.z1 - 0.2, axis: 0, a: [toe, yOf(k.bot)], b: [face - k.up * st, yOf(k.top)], tags: ['stair', 'wall', 'slab', 'casing'].map(t => `arch:${lv}:${t}`).concat(`str:${lv}:`), by: w.solids[w.solids.length - 1] });
+      w.climbs.push({ x0: k.x0 - 1.2, x1: k.x1 + 1.2, z0: k.z0 + 0.2, z1: k.z1 - 0.2, axis: 0, a: [toe, yOf(k.bot)], b: [face - k.up * st, yOf(k.top)], tags: ['stair', 'wall', 'slab', 'casing', 'edge'].map(t => `arch:${lv}:${t}`).concat(`str:${lv}:`), low: ['arch:b6w:'], by: w.solids[w.solids.length - 1] });
     }
   }
   for (const k of D.ladders ?? []) buildLadder(w, k, `arch:${lv}:ladder`);                 // A-A-9's gooseneck ladders (v2.6.8)

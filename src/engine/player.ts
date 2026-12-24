@@ -232,7 +232,7 @@ export class Player {
       return q[1] > y - STEP && q[1] < c.b[1] + 1 ? { c, y } : null; };
     const at0 = line(p), slow = at0 ? at0.c.pace ?? 0.4 : 1;
     p[0] += vx * dt * slow; p[2] += vz * dt * slow;
-    const R = this.r, on = line(p), past = (s: Solid) => !!on && on.c.tags.some(t => s.tag.startsWith(t));
+    const R = this.r, on = line(p), past = (s: Solid) => !!on && (on.c.tags.some(t => s.tag.startsWith(t)) || !!on.c.low?.some(t => s.tag.startsWith(t)) && solidAABB(s).max[1] <= on.c.b[1] + 0.01);
     this.near(p[0], p[2], this.ns);
     const n: V3 = [0, 0, 0];
     for (let it = 0; it < 3; it++) for (const s of this.ns) {

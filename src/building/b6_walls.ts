@@ -11,11 +11,11 @@ import data from '../../data/tower_a/b6_walls.json';
 
 interface DoorDef { name: string; axis: string; n: number[]; m: number; w: number; h: number; base: number; curb: number; sill: number; hinge: number; swing: number; leaves: number; louvre: number; push: number; lip: number; src: string }
 const D = data as unknown as { srcs: string[]; boxes: [number, number, number, number, number, number, string, number][]; prisms: { axis: string; n: number[]; pts: P2[]; kind: string; src: number }[]; polys: { pts: P2[]; bot: number; top: number; kind: string; src: number }[]; doors: DoorDef[] };
-const IN = 1 / 12, MAT: Record<string, string> = { cmu: 'cmu', parge: 'concrete', insul: 'rigid_insul', concrete: 'concrete', curb: 'concrete', lintel: 'steel_primer' };
+const IN = 1 / 12, MAT: Record<string, string> = { cmu: 'cmu', parge: 'concrete', insul: 'rigid_insul', concrete: 'concrete', edge: 'concrete', curb: 'concrete', lintel: 'steel_primer' };
 
 export function buildB6Walls(w: World): { notes: string[] } {
   for (const [x0, e0, z0, x1, e1, z1, kind, s] of D.boxes)
-    w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat: MAT[kind], src: D.srcs[s], tag: 'arch:b6w:' + kind });
+    w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat: MAT[kind], src: D.srcs[s], tag: kind === 'edge' ? 'arch:b5:edge' : 'arch:b6w:' + kind });   // (edge: the roofs' concrete out to the walls' faces)
   // (block cut on a slant, round the bracing: a piece of the wall's own plane, as thick as its layer)
   for (const p of D.prisms) {
     const m = (p.n[0] + p.n[1]) / 2, r = Math.SQRT1_2, [O, X]: [V3, V3] = p.axis === 'x' ? [[0, 0, m], [1, 0, 0]] : p.axis === 'z' ? [[m, 0, 0], [0, 0, 1]] : [[m * r, 0, m * r], [r, 0, -r]];   // ('d': the northwest corner's, at 45 deg)

@@ -2,10 +2,13 @@
 A layer is a flat slab of masonry: axis ('x' / 'z': the way it runs), its faces n0 < n1, from u0 to u1 along it and from y0 to y1.  Each obstacle is a convex body; the part of it inside
 the layer is laid flat on the wall as a convex polygon.  Concrete is met tight, steel with a 1/2" joint.  Where the steel takes only part of the layer's depth, the block goes on beside it
 if enough of it is left (1" by a splice or a bolt, 3" along a beam); else it stops there."""
-import itertools
+import itertools, re
 import numpy as np
 IN = 1 / 12
 JOINT, KEEP, KEEP_BEAM, EPS = .5 * IN, .9 * IN, 2.9 * IN, 2e-4
+
+CONC = re.compile(r'^arch:b5:(slab|casing|hh|band|collar|edge)|^edge$')        # the cast floors, roofs and the concrete round their beams
+FILL = 2.9 * IN       # less than this left in front of them is no block
 
 class Body:
     """a convex body: its planes (n.p <= d) if it is not a plain box"""
@@ -160,7 +163,7 @@ def groups(L):
     return list(o.values())
 
 def layer(near, axis, n0, n1, u0, u1, y0, y1, lid=False, beside=True):
-    """-> [(n0, n1, polygon)]; near: the bodies about it; lid: the wall stops under the first concrete over it"""
+    """-> [(n0, n1, polygon, True: concrete, not block)]; near: the bodies about it; lid: the wall stops under the first concrete over it"""
     L, lids = [], []
     for b in near:
         r = flat(b, axis, n0, n1)
@@ -178,15 +181,29 @@ def layer(near, axis, n0, n1, u0, u1, y0, y1, lid=False, beside=True):
         L.append((p, r[1], r[2], b))
         if lid and not b.soft and min(y) > y0 + 1: lids.append(p)
     P = [l[0] for l in L]
-    out = [(n0, n1, q) for q in strips(P, u0, u1, y0, y1, False, lids)]
+    out = [(n0, n1, q, False) for q in strips(P, u0, u1, y0, y1, False, lids)]
     if beside:
         def keep(l):
+            if CONC.match(l[3].tag): return .02
             x, y = [q[0] for q in l[0]], [q[1] for q in l[0]]; return KEEP_BEAM if l[3].soft and max(x) - min(x) > 2 and max(y) - min(y) < 4 else KEEP
         for front in (True, False):                 # what leaves enough of the depth on this side is passed over, the block thinner there; what does not stays open
             over = [l for l in L if (l[1] - n0 if front else n1 - l[2]) >= keep(l)]; deep = [l for l in L if (l[1] - n0 if front else n1 - l[2]) < keep(l)]
+            left = lambda l: l[1] - n0 if front else n1 - l[2]
             for g in groups(over):
-                a, b = (n0, min(l[1] for l in g) - IN / 16) if front else (max(l[2] for l in g) + IN / 16, n1); Q = [l[0] for l in g]
-                x0, x1 = max(u0, min(x for p in Q for x, _ in p)), min(u1, max(x for p in Q for x, _ in p))
-                D = [l[0] for l in deep if max(x for x, _ in l[0]) > x0 and min(x for x, _ in l[0]) < x1]
-                out += [(a, b, q) for q in strips(Q, x0, x1, y0, y1, True, lids, D)]
+                # (v2.15.4: concrete or a column's block that reaches less far in than its neighbours keeps its own depth: one depth for all left a slot beside 803's block, under the casing)
+                m = min(left(l) for l in g); own = [l for l in g if not l[3].soft and left(l) - m >= 1.5 * IN]; rest = [l for l in g if not any(l is q for q in own)]
+                for h, less in ((rest, []), (own, [l[0] for l in rest])):
+                    if not h: continue
+                    o = IN / 16 if any(l[3].soft for l in h) else 0      # (against concrete tight)
+                    a, b = (n0, min(l[1] for l in h) - o) if front else (max(l[2] for l in h) + o, n1); Q = [l[0] for l in h]
+                    x0, x1 = max(u0, min(x for p in Q for x, _ in p)), min(u1, max(x for p in Q for x, _ in p))
+                    D = [p for p in [l[0] for l in deep] + less if max(x for x, _ in p) > x0 and min(x for x, _ in p) < x1]
+                    # (v2.15.4, the user: "you cant just cover it with a sliver of a texture. I had said to meet the top of the concrete with the CMU and fill that one sliver with concrete":
+                    # what is left of a wythe in front of a beam's or a slab's concrete is concrete, as high as that concrete; the block goes up to it and stands on it)
+                    cc = [l[0] for l in h if CONC.match(l[3].tag)] if b - a < min(FILL, n1 - n0 - .01) else []
+                    if cc:                                      # (tight on the concrete it is cast to; the steel in it is cast in)
+                        d = [l for l in h if CONC.match(l[3].tag)]; a1, b1 = (n0, min(l[1] for l in d)) if front else (max(l[2] for l in d), n1)
+                        out += [(a1, b1, q, True) for q in strips(cc, x0, x1, y0, y1, True, (), D)]
+                    ot = [l[0] for l in h if not any(l[0] is c for c in cc)]
+                    if ot: out += [(a, b, q, False) for q in strips(ot, x0, x1, y0, y1, True, lids, D + cc)]
     return out

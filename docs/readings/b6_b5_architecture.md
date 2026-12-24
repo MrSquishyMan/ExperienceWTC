@@ -96,7 +96,26 @@ The user, 2026-12-24, on v2.15.1's walls: "ALL walls might almost be worth gutti
 - The slab over the recesses: 11" as 8-AB4-8.4's bands (no figure on A-A-9).
 - The walls by 601 and 1001 in the A.C. shafts: against 501's and 1001's block (worn).
 **Steel in the walls** (`tools/plans/block_cut.py`): block stops 1/2" from steel; it goes on, thinner, beside a splice, a bolt or a post where 1" is left (3" along a beam).  Cuts are square, to the 1/2"; small and round things stand in square pockets.  Up the slant of a brace the block is cut at its courses.
-**For the rails' round (v2.15's fifth):** B5's guard rails were built to the columns' steel, before the block: their ends and last posts stand up to 3" in the block round 706, 707, 805, 806; to be ended at the block's face.
+(v2.15.4: B5's rails end at the block of 706, 707, 805, 806 and 1100 now; their edges' new places in `b5_concrete.py`.)
+
+### v2.15.4: the concrete out to the walls
+The user, with eight pictures: "expand the concrete slabs to the edges of those walls so they are covered"; "the cmu wouldnt fill in a gap like that, concrete would. but the CMU still needs to come down to that curb/ledge".  The sheets draw it so:
+| Edge | As drawn | Before |
+|---|---|---|
+| A roof's edge over a 1'-0" wall | A-A-9 A/9, B/9, C/9: the edge beam's casing as wide as the wall, flush with both faces, the slab over it to the outer face | casing and slab stopped at the beam's own width, 2" - 8" short |
+| A wall over a roof | on the slab (C/9); between two roofs from the lower slab to the upper casing (A/9), 4" outside, 6" and 1" parging on the plenum's side | the shafts' walls began 4" - 1'-4" up; the step walls stood 4" off their strings (made in v2.4 off SCA-2): made anew at E 37'-8" / 36'-8" and E 195'-3" / 194'-3" |
+| The northwest pocket's roof | A-A-9: (+8'-6") over the whole pocket, to N 199'-0", E 201'-5" | ended at N 194'-1" |
+| The west strip's roof | to the tower's outer wall (the user; A-A-9 draws the wall at E 208'-5" and the columns' block standing in the roof) | ended on the columns' line |
+| Over the corridor's doors | the plenum's wall runs on over the corridor's slab (A-A-9; B/9) | open |
+| The core's 6" walls | end under the corridor's slab, the 1'-0" wall stands on it (C/9, A/11) | ran through |
+| 704 in the shaft | block on its north and west only, outside the shaft; the flanges' tips stand in the shaft (A-A-11, sub-level 4) | a strip of block hung on it inside |
+| In front of a beam | the block comes down on the concrete's top, the sliver before the beam is concrete (the user) | a 1/2" - 2 1/2" skin of block, insulation and all ran down over the beam's face (the northwest shaft and some 40 places more) |
+| Under Stair 3 and Stair J-4 | A-A-11: "4" block part. up to under side of stair", solid across under the platform's edge and dashed on down under the lower flight's inner string to the first riser; A-A-18: the same dashed line and, in section A-A, the block's courses under the string | only the piece across was built: the space under the stair stood open at the side |
+| The corridor's south door | the wall that is the corridor's own face is a single 6" block, flush with the outer face (A-A-8's plan "6""; A-A-9 C/9; the user), the 1'-0" wall on either side of the corridor and over its slab | 1'-0" right across |
+| The door by 151 at El 253 | "warp fin. fl. up to El. 253'-0 1/2"" (A-A-18): the floor runs through the doorway, a B5 slab lies outside (the user) | block under the door |
+| Corners | two walls meet wythe on wythe | the northwest A.C. shaft's 6" stopped at N 123'-1" + 1'-0", the closets' wall over the corridor a wythe short of its corner, a 2 1/2" slot between 803's block and the wall over the corridor: closed |
+**Open:** F.E. 50's pit stands 1.4" south-east of the shaft's block over it: `tools/plans/foundations.py` (HV) lays it, the trenches, the condensate pits and the pipe posts out from 103.7, the columns and walls stand on 103'-7".  Not moved: the user has the foundations as settled ("you can't just move concrete beams").
+The openings' jambs and sills show the wall's layers: no sheet draws a closure there.
 
 ## Doors (mark: type / buck, hardware; A-A-6)
 | Where | Mark | Leaf |

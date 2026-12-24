@@ -187,7 +187,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
       else { J.box(zf - i(1.7), T + i(0.18), -i(0.2), zf + i(1.7), T + i(1.12), 0, CHROME, `${CL}: its shoe, on the head`, 'closer'); J.box(zf - i(0.35), yf + i(0.27), -of, zf + i(0.35), yf + i(0.52), -i(0.2), CHROME, `${CL}: its shoe`, 'closer'); J.turn([zf, 0, -of], 'y', [[yf + i(0.27), i(0.35)], [yf + i(0.52), i(0.35)]], CHROME, `${CL}: its shoe`, 'closer', [1, 0, 0]); for (const k of [-1.25, 1.25]) J.screw([zf + i(k), T + i(0.65), -i(0.2)], 'd', -1, i(0.34), CHROME, `${CL}: screw`, 'screw'); }
     }
     const leaf = mover(w, bench, at);
-    const d: Door = { leaf: leaf.parts[0].s, hinge: pivot, closedYaw: yaw, swing, open: 0, target: 0, label: q.label, locked: '', movers: [leaf, ...arms], parts: leaf.parts.filter(p => p.s.collide) };
+    const d: Door = { leaf: leaf.parts[0].s, hinge: pivot, closedYaw: yaw, swing, open: 0, target: 0, label: q.label, locked: '', closer: !!q.closer, reach: q.w / q.leaves, movers: [leaf, ...arms], parts: leaf.parts.filter(p => p.s.collide) };
     placeDoor(d); w.doors.push(d); out.push(d);
   });
   if (out.length === 2) { out[0].mate = out[1]; out[1].mate = out[0]; }

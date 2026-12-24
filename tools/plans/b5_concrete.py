@@ -798,13 +798,14 @@ polys = []
 import math
 WF = min(BAND[k][0] for k, m in enumerate(ms) if m['no'] == 5909); SET = 1.625 * IN
 RUN = lambda H, deg: H / math.tan(math.radians(deg))
+ST = (103.583 - (36 + 8 / 12)) - 66.583                          # v2.15.4: against the step wall's face at E 36'-8"
 STAIRS = [
     dict(name='"3\'-0" wide 60 deg iron stair" by 445 / 442, from the west strip\'s roof up to the main roof over the 194\'-8" line', x0=WF - RUN(6, 60) - SET, x1=WF, z0=-19.4, z1=-16.4,
          axis='x', up=+1, bot=249.5, top=255.5, nR=7, set=SET, tread=7 * IN, angle=60, mat='steel'),
-    dict(name='"3\'-0" wide 60 deg iron stair" by 908, from the +8\'-6" roof up to the +12\'-6" roof over the 908 line', x0=66.591, x1=66.591 + RUN(4, 60) + SET, z0=28.4, z1=31.4,
+    dict(name='"3\'-0" wide 60 deg iron stair" by 908, from the +8\'-6" roof up to the +12\'-6" roof over the 908 line', x0=66.591 + ST, x1=66.591 + ST + RUN(4, 60) + SET, z0=28.4, z1=31.4,
          axis='x', up=-1, bot=250.5, top=254.5, nR=5, set=SET, tread=7 * IN, angle=60, mat='steel'),
     dict(name='3\'-0" wide iron stair by 608, from the +10\'-6" roof up to the +12\'-6" roof over the 608 line (40 deg: the user, v2.6.8)',
-         x0=66.591, x1=66.591 + RUN(2, 40), z0=-31.45, z1=-28.45, axis='x', up=-1, bot=252.5, top=254.5, nR=3, angle=40, mat='steel'),
+         x0=66.591 + ST, x1=66.591 + ST + RUN(2, 40), z0=-31.45, z1=-28.45, axis='x', up=-1, bot=252.5, top=254.5, nR=3, angle=40, mat='steel'),
 ]
 # v2.6.8: the guard rails round the roofs (A-A-9 "3'-0" high guard rail", section A/9: its line "4"" typ. in from the edge), from column to column where
 # the columns stand in the edge, open at the stairs and at the two "iron gooseneck ladders" (between 504 and 505, and by 1009), none at the
@@ -822,17 +823,19 @@ rail(255.5, (25.75, -ZN), (44.6665, -ZN))
 for a, b in ((-64.75, -46.6667), (-44.6667, -25.7502), (-23.75, -5.25), (-3.5837, 3.5832), (5.5832, 23.6666)): rail(255.5, (a, ZS), (b, ZS))
 rail(255.5, (25.6663, ZS), (44.6665, ZS))                            # (over the wing on 5920's casing, level with the main roof since v2.6.9)
 XW = -91.7504 + RE; rail(255.5, (XW, -16.1), (XW, 19.9))                        # the main roof's west edge, from the stair to the south A.C. shaft
-XE = 39.4997 - RE                                                               # its east edge, between the wings: 707 and 806 stand in it
+XE = 103.583 - (63 + 7 / 12) - RE                                                               # its east edge, between the wings: 707 and 806 stand in it
 rail(255.5, (XE, -16.9167), (XE, -6.5837)); rail(255.5, (XE, -3.5837), (XE, 4.0416)); rail(255.5, (XE, 7.0414), (XE, 17.4163))
 # the wings (+12'-6")
 rail(254.5, (46.6665, -ZW), (64.7499, -ZW)); rail(254.5, (46.6665, ZW), (64.7499, ZW))
-rail(254.5, (39.8, -16.5837 - RE), (67.083 - RE, -16.5837 - RE), (67.083 - RE, -24.0)); rail(254.5, (66.583 - RE, -38.125), (66.583 - RE, -31.75))
-rail(254.5, (39.8, 17.083 + RE), (67.083 - RE, 17.083 + RE), (67.083 - RE, 23.8334)); rail(254.5, (66.583 - RE, 31.7), (66.583 - RE, 38.125))
+rail(254.5, (40.2, -16.5837 - RE), (67.083 - RE, -16.5837 - RE), (67.083 - RE, -24.0)); rail(254.5, (103.583 - (36 + 8 / 12) - RE, -38.125), (103.583 - (36 + 8 / 12) - RE, -31.75))
+rail(254.5, (40.2, 17.083 + RE), (67.083 - RE, 17.083 + RE), (67.083 - RE, 23.8334)); rail(254.5, (103.583 - (36 + 8 / 12) - RE, 31.7), (103.583 - (36 + 8 / 12) - RE, 38.125))
 # the +10'-6" roof by 509 and the +8'-6" roof by 1009
 rail(252.5, (66.9166, -43.2087 + RE), (89.4168 - RE, -43.2087 + RE), (89.4168 - RE, -26.8337 - RE), (66.9166, -26.8337 - RE))
-rail(250.5, (66.9166, 26.8747 + RE), (81.1663 - RE, 26.8747 + RE), (81.1663 - RE, 28.55)); rail(250.5, (81.1663 - RE, 31.45), (81.1663 - RE, 39.1564)); rail(250.5, (79.1427, 40.5 - RE), (66.9166, 40.5 - RE))
+rail(250.5, (66.9166, 26.8747 + RE), (81.1663 - RE, 26.8747 + RE), (81.1663 - RE, 28.55)); rail(250.5, (81.1663 - RE, 31.45), (81.1663 - RE, 39.1564)); rail(250.5, (79.1427, 40.833 - RE), (66.9166, 40.833 - RE))
 # the west strip: its east edge over the mechanical room north of the shaft (on 5911 / 5912's casing), and its south end
-rail(250.8334, (-102.2, -80.0), (-96.5, -80.0), (-96.5, -90.17), (-90.5837 - RE, -90.17), (-90.5837 - RE, -43.1667), drops=[dict(x0=-103.0, x1=-91.58, z0=-91.0, z1=-49.5, base=250.5)]); rail(249.5, (-102.2, 40.5 - RE), (-91.8, 40.5 - RE))
+# (v2.15.4: round the whole of the northwest pocket's roof, which ends on its walls: E 201'-5", N 199'-0", N 185'-2"; A-A-9)
+rail(250.8334, (-102.2, -81.5837 + RE), (-97.8337 + RE, -81.5837 + RE), (-97.8337 + RE, -95.417 + RE), (-90.667 - RE, -95.417 + RE), (-90.667 - RE, -43.1667),
+     drops=[dict(x0=-103.0, x1=-91.58, z0=-96.0, z1=-49.5, base=250.5)]); rail(249.5, (-102.2, 40.833 - RE), (-91.8, 40.833 - RE))
 import b5_rails; GUARDS = b5_rails.clip(GUARDS, b5_rails.boxes())           # v2.15.1: up to the block round the columns and the shafts' walls
 # the two "iron gooseneck ladders down to El (242'-0")" (src/building/ladder.ts), where A-A-9 draws them, against 5882's and 5867's casings
 sl = 'A-A-9 "iron gooseneck ladder down to El (242\'-0")"'
@@ -857,7 +860,8 @@ for (x, z, what), d_ in zip(through, OD):
     collars.append(dict(x=x, z=z, what=what, od=round(d_, 5), heights=[[round(a_, 4), round(b_, 4)] for a_, b_ in merged]))
 
 out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\'), registered on 83 columns (rms 2.1 px = 2"); A-A-9 rev. 9 (the roofs over the plenums, the stairs); the B5 framing',
-           raster_in=R * 12, slabs=slabs, casings=casings, walls=walls, boxes=boxes, polys=polys, openings=openlog, stairs=STAIRS, guards=GUARDS, ladders=LADDERS, steps=STEPS, bays=bays,
+           raster_in=R * 12, slabs=slabs, casings=casings, walls=[],          # (v2.15.4: the step walls are made with B6's walls, on their strings: b6_walls.py)
+           boxes=boxes, polys=polys, openings=openlog, stairs=STAIRS, guards=GUARDS, ladders=LADDERS, steps=STEPS, bays=bays,
            through=[dict(x=x, z=z, what=w_, od=round(d_, 5)) for (x, z, w_), d_ in zip(through, OD)], collars=collars, holes=HOLES, part=PART)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'b5')     # v2.6.9
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'plans')); import casing_ends; casing_ends.apply('b5', out, L['members'])          # (v2.8.8)

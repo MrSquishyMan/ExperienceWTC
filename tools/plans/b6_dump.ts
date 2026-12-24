@@ -7,7 +7,7 @@ import { solidAABB } from '../../src/world/world';
 import fs from 'node:fs';
 const w = buildSite({ faces: false }).world, r = (v: number) => +v.toFixed(5), o: unknown[] = [];
 for (const s of w.solids) {
-  if (/^arch:(b6w|door)/.test(s.tag)) continue;
+  if (/^arch:(b6w|door|b5:edge)/.test(s.tag)) continue;
   const b = solidAABB(s); if (b.max[1] < 240 - 302 || b.min[1] > 266 - 302 || b.min[0] > 110 || b.max[0] < -110 || b.min[2] > 110 || b.max[2] < -110) continue;
   const ax = s.basis.every(v => Math.max(...v.map(Math.abs)) > 0.99999) && !s.cuts.length;
   o.push([...b.min.map((v, i) => r(i === 1 ? v + 302 : v)), ...b.max.map((v, i) => r(i === 1 ? v + 302 : v)), s.tag, s.mat, ax ? 0 : [s.c[0], s.c[1] + 302, s.c[2]].map(r).concat(s.h.map(r), s.basis.flat().map(r)), ...(s.cuts.length ? [s.cuts.map(c => c.map(r))] : [])]);

@@ -139,10 +139,12 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { bake
       for (let a = 0; a < 4; a++) {
         const yaw = a * Math.PI / 2, fx = -Math.sin(yaw), fz = -Math.cos(yaw);
         pl.p = [s.c[0] - fx * 6, floorY + 0.5, s.c[2] - fz * 6]; pl.yaw = yaw; pl.vy = 0; pl.god = false;
-        for (let k = 0; k < 150; k++) pl.update(1 / 60, inp);
+        // (v2.15.4: stepping over a piece on its top is no walk through it: an opening's 2 ft sill from the 10" pad outside)
+        const half = (Math.abs(fx) * (b.max[0] - b.min[0]) + Math.abs(fz) * (b.max[2] - b.min[2])) / 2 + 0.1; let low = Infinity;
+        for (let k = 0; k < 150; k++) { pl.update(1 / 60, inp); if (Math.abs((pl.p[0] - s.c[0]) * fx + (pl.p[2] - s.c[2]) * fz) <= half) low = Math.min(low, pl.p[1]); }
         walks++;
         const along = (pl.p[0] - s.c[0]) * fx + (pl.p[2] - s.c[2]) * fz, lateral = Math.abs((pl.p[0] - s.c[0]) * fz - (pl.p[2] - s.c[2]) * fx);
-        if (along > ext + 1 && lateral < 0.3 && pl.p[1] < floorY + 3) { through++; ex ||= s.tag; if ((globalThis as { OVL?: boolean }).OVL) console.log("  through", s.tag, s.c.map(v => v.toFixed(2)).join(","), "yaw", a, "end", pl.p.map(v => v.toFixed(2)).join(",")); }
+        if (along > ext + 1 && lateral < 0.3 && pl.p[1] < floorY + 3 && low < b.max[1] - 0.05) { through++; ex ||= s.tag; if ((globalThis as { OVL?: boolean }).OVL) console.log("  through", s.tag, s.c.map(v => v.toFixed(2)).join(","), "yaw", a, "end", pl.p.map(v => v.toFixed(2)).join(",")); }
       }
     }
     check('site: nothing is walk-through (walked into a sample of the pieces on the bathtub floor from four sides)', through === 0 && walks > 100, `${walks} walks${through ? `, ${through} through, e.g. ${ex}` : ''}`);

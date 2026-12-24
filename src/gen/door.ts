@@ -13,6 +13,8 @@ export interface Door {
   parts: { s: Solid; o: V3 }[];
   /** a pair's other leaf: both open together */
   mate?: Door;
+  /** v2.15.4: it has a closer: 3 seconds after it stands open it shuts by itself; reach: its leaf's width; held: how long it has stood open; shutting: by its closer, not by hand */
+  closer?: boolean; reach?: number; held?: number; shutting?: boolean;
   /** why it does not open ('' it opens) */
   locked: string;
 }
@@ -38,4 +40,19 @@ export function placeDoor(d: Door, move?: (id: number, c: V3, yaw: number) => vo
   }
 }
 /** open it, or close it; a pair's leaves together */
-export function useDoor(d: Door) { if (d.locked) return; const t = d.target > 0.5 ? 0 : 1; d.target = t; if (d.mate) d.mate.target = t; }
+export function useDoor(d: Door) { if (d.locked) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
+
+/** the closers' time (the user, v2.15.4: "doors with these things auto close. you can just make it close after 3 sec") */
+export const CLOSER = 3;
+/** one step of a door: it swings to where it is told; with a closer it shuts CLOSER seconds after it stands open.  body: the feet; it waits while the body is where the leaf (or its mate's) comes by.  -> did it move */
+export function stepDoor(d: Door, dt: number, body: V3 | null): boolean {
+  const inWay = () => !!body && (d.mate ? [d, d.mate] : [d]).some(q => Math.hypot(body[0] - q.hinge[0], body[2] - q.hinge[2]) < (q.reach ?? 3) + 1 && Math.abs(body[1] - q.hinge[1]) < 7);
+  if (d.closer && d.target === 1 && d.open === 1) {
+    d.held = (d.held ?? 0) + dt;
+    if (d.held >= CLOSER && !inWay()) { d.target = 0; d.held = 0; d.shutting = true; }
+  }
+  if (d.open === d.target || d.shutting && inWay()) return false;
+  d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 0.9);
+  if (d.open === d.target) d.shutting = false;
+  return true;
+}

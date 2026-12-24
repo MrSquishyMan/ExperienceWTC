@@ -9,7 +9,7 @@ import { buildDevMeshes, placeMesh, CODED, DEV_SKY, DEV_KEY, TRUE_KEY, type Buil
 import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite, START, BENCH_SPAWN } from './scenes/site';
-import { placeDoor, useDoor, type Door } from './gen/door';
+import { placeDoor, stepDoor, useDoor, type Door } from './gen/door';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
@@ -241,10 +241,7 @@ function frame(app: App, dt: number) {
   app.diag.time('walk', () => {
     if (app.bench) benchStep(app); else player.update(dt, input);
     hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : doorHint(app));
-    for (const d of app.doors) if (d.open !== d.target) {
-      d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 0.9);
-      placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw));
-    }
+    for (const d of app.doors) if (stepDoor(d, dt, app.bench ? null : player.p)) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw));
   });
   app.frames++;
   present(app);

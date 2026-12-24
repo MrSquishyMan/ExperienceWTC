@@ -95,7 +95,7 @@ export class World {
   readonly emitters: Emitter[] = [];
   /** v2.6.6: steep stairs (ship ladders) the body climbs along their nosing line: inside the plan rectangle it stands on the line from `a` (the foot: x or z, y)
    *  to `b` (the head), passing the solids whose tag starts with one of `tags` (a 70 deg stair's next treads are in the body's way); `pace`: the share of the walking speed (0.4; a ladder's less, v2.6.8) */
-  readonly climbs: { x0: number; x1: number; z0: number; z1: number; axis: 0 | 2; a: [number, number]; b: [number, number]; tags: string[]; by: Solid; pace?: number }[] = [];
+  readonly climbs: { x0: number; x1: number; z0: number; z1: number; axis: 0 | 2; a: [number, number]; b: [number, number]; tags: string[]; low?: string[]; by: Solid; pace?: number }[] = [];   // (`low`, v2.15.4: tags passed only by pieces no higher than the line's top: the wall climbed to, not the walls beside)
   /** v2.6.9: upright ladders, taken with E or a click, then climbed with W and S: the body's middle on them (x, z), the wall's way (nx, nz: from the body to the
    *  ladder), the feet's lowest and highest (world y), where it steps off at the foot and at the top (v2.9.4: the head on the ladder itself: nothing to step off on to, it stops there), the rungs' spacing */
   readonly ladders: { name: string; x: number; z: number; nx: number; nz: number; bot: number; top: number; foot: [number, number]; head: [number, number]; rung: number; by: Solid }[] = [];

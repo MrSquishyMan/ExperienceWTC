@@ -2,7 +2,7 @@
 // usage: npx esbuild tools/plans/door_walk.ts --bundle --platform=node --format=esm --outfile=<tmp>/door_walk.mjs --loader:.json=json && node --max-old-space-size=8192 <tmp>/door_walk.mjs
 import { buildSite } from '../../src/scenes/site';
 import { Player } from '../../src/engine/player';
-import { placeDoor } from '../../src/gen/door';
+import { placeDoor, stepDoor, useDoor, CLOSER } from '../../src/gen/door';
 import data from '../../data/tower_a/b6_walls.json';
 const w = buildSite({ faces: false }).world, cam = { position: { set() { /* */ } }, rotation: { set() { /* */ } } } as never;
 const inp = { keys: new Set<string>(), pressed: new Set<string>(), lookDX: 0, lookDY: 0, moveX: 0, moveY: 0 };
@@ -28,5 +28,19 @@ for (const d of (data as unknown as { doors: D[] }).doors) {
   for (const q of mine) { q.open = q.target = 0; placeDoor(q, (id, c, yaw) => w.moveSolid(id, c, yaw)); }
   if (!ok) bad++;
   console.log(ok ? 'ok  ' : 'FAIL', `${d.name}, El ${d.base}, ${d.axis} ${d.m}:`, said.join('; '));
+}
+// v2.15.4: the closers: opened, a door stands 3 s and shuts; it waits for a body in its way; one without a closer stays open
+{
+  const run = (d: (typeof w.doors)[number], s: number, body: [number, number, number] | null) => { for (let i = 0; i < s * 60; i++) for (const q of d.mate ? [d, d.mate] : [d]) stepDoor(q, 1 / 60, body); };
+  let wrong = 0, shuts = 0, stays = 0;
+  for (const d of w.doors) {
+    const open = 1 / 0.9, near: [number, number, number] = [d.hinge[0], d.hinge[1], d.hinge[2]];
+    useDoor(d); run(d, open + CLOSER - 0.3, null); let ok = d.open === 1;
+    run(d, 3, near); ok &&= d.open === 1; run(d, 0.6, null);                               // (somebody in its way: it waits)
+    if (d.closer) { const half = d.open; ok &&= half < 1 && half > 0; run(d, 1, near); ok &&= d.open === half; run(d, 2, null); ok &&= d.open === 0; shuts++; }
+    else { run(d, 20, null); ok &&= d.open === 1; useDoor(d); run(d, 3, null); ok &&= d.open === 0; stays++; }
+    if (!ok) { wrong++; console.log('FAIL closer', d.label, d.open); }
+  }
+  if (wrong) bad++; else console.log(`ok   closers: ${shuts} leaves shut by themselves after ${CLOSER} s and wait for a body in the way; ${stays} without one stay open`);
 }
 console.log(bad ? `${bad} FAILED` : 'all doors ok'); process.exitCode = bad ? 1 : 0;
