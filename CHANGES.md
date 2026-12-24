@@ -6,6 +6,47 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.14 — 2026-12-23 (rounds v2.14.0 – v2.14.12) — The list of 22 fixes and changes
+
+The fifteenth conversation, on the user's computer, started from another session.  The user's list "End of Section Revisions, Changes, Updates" after Floor 9, before the work goes back to B6.  The numbers are the list's.
+
+### Added
+
+- **LAN visits (9):** L opens the page.  The host sees a code and who is here; the visitor types the code.  The visitor has the host's clock, layers and working systems; the others are seen walking, with a name over the head.  Nothing leaves the local network.
+- **The day runs (7):** in real time, 10, 60 or 300 times as fast, or stopped (Options, Controls).
+- **A flashlight (18):** F, until the building's own lights come.
+- **Louvre walls (16):** Floors 7 and 8 of Tower A, all four sides: 228 mullions, 224 bays, the active areas as the elevations show them, insulated panels behind the rest.
+- **Concrete pads at B6 (20):** 23 in Tower A's mechanical room, 19 in Tower B's.
+- **Tower A's columns (3):** 249 seats, angles and brackets on the plaza side, 172 brackets on the columns' sides at El 264, splice welds and lugs at El 363, two spandrel splices.
+- **Tower B's steel to the same level (4):** its seats on both sides, side brackets, every weld by its own schedule, the splices of its columns, spandrels and trees.
+- **FE 50's pit ladder (12)**, the catwalk's missing rails, hangers and braces (13, 14).
+
+### Changed or corrected
+
+- **Dim places look dim (18):** the exposure no longer brings a dark basement up to daylight; it follows a published measure of how bright a place appears.
+- **Performance (1):** the bolts apart from the rest, what lies inside the concrete drawn only while the concrete is hidden, no mesh over 162,000 triangles (1.1 M before): the graphics memory down from 7.2 to 6.25 GB.  **The frame rate did not rise:** the same within 3%, with all of this list built in (99 – 133 fps at 1440p, 162 – 201 at 1600 x 900): a frame is spent on the bounced light, the upscaling and the shadows, not on triangles.
+- **Layers (2):** Framing (always on) and Concrete (can be hidden) under Structural; walls, curbs and ramps stay Architectural.  **True-Color (19)** in place of Plain-Color: the real textures without light or shadow.
+- **The walk starts at the concourse's west entrance looking east (5)**; its floor runs whole to the six doorways of the later design (21).
+- Tube steel and railings have even texture (10); the stray pit in Tower B is gone (11); the curbs meet the stairs' slabs (15); the ladders' side bars reach half a rung past the last (17); the corner columns' gap closed, the channels turned out with their welds (22).
+- The wide plain ribs under Floor 9 are the drawings' power and telephone cells (8).
+- Mended on the way: faces missing where a cut plate left an open strip under 1" (1,994 of them).
+
+### Handed on (HANDOFF §7)
+
+- **Next: v2.15, back to B6 for the architecture**, then level by level up to Floor 8; then elevators, MEP and the fire alarm; then structure from Floor 10.
+- The game to share: `WTC1_v2.14.12.zip` in the user's Builds folder (6); the benchmark: `docs/bench/v2.14.12_unreal_rtx5080.txt`.
+- Five small conflicts between sheets, built as recommended, for the user's word when convenient (HANDOFF, Open questions).
+- The LAN has been tried with two games on one computer, not between two computers.  Both need the same version; Windows asks once on the host's.
+
+### Open assumptions
+
+- The missing sheets of Books 1 and 2 (the user has no copies): the nearest detail of the same kind; Tower B's beam depths; the louvres' metal 0.1", their brackets 3/8" with 5/8" bolts, the elevations seen from outside; Tower B's pad heights as Tower A's; the flashlight's strength.
+- Left out: the louvres' corners, doors, soffit and screens; the doors and the glass vestibule at the concourse (with its architecture); machine bases that only mechanical sheets show; the PATH trusses' second weld; moon and stars.
+
+Rounds: v2.14.0 the sheets, the answers, every place looked at · v2.14.1 the layers, True-Color · v2.14.2 what the graphics card has to draw · v2.14.3 the small places, the catwalk · v2.14.5 both towers' vertical steel · v2.14.9 louvres, pads, the west entrance · v2.14.11 the eye, the flashlight, the day, the LAN · v2.14.12 the full checks, the game to share, the hand-off.
+
+---
+
 ## v2.13 — 2026-12-23 (rounds v2.13.0 – v2.13.9a) — Floor 9, the structure
 
 The fourteenth conversation, on the user's computer, started from another session.  Floor 9 (El 414'-0") is the first office floor, still framed in beams like Floor 7: the user asked for its structure alone ("9th is still just structure lol").

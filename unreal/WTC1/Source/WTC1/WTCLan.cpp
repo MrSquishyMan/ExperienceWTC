@@ -54,7 +54,7 @@ void UWTCLan::Initialize(FSubsystemCollectionBase& Collection)
 		NetH = GEngine->OnNetworkFailure().AddUObject(this, &UWTCLan::OnNet);
 		TravelH = GEngine->OnTravelFailure().AddUObject(this, &UWTCLan::OnTravel);
 	}
-	TickH = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UWTCLan::Look), 0.25f);
+	TickH = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &UWTCLan::Look));   // (every frame: it is given a frame's time)
 }
 
 void UWTCLan::Deinitialize()
@@ -184,7 +184,7 @@ bool UWTCLan::Join(const FString& Text)
 		To = FString::Printf(TEXT("%s:%d"), *A, Port.IsNumeric() ? FCString::Atoi(*Port) : PORT);
 	}
 	Say(FString());
-	LookingSince = FPlatformTime::Seconds();
+	Looked = 0.0;
 	P->SetPause(false);
 	P->ClientTravel(To, TRAVEL_Absolute);
 	UE_LOG(LogWTCLan, Display, TEXT("looking for a host"));
@@ -199,12 +199,14 @@ void UWTCLan::Leave()
 	else if (GetState() == EWTCLan::Visiting) { Say(FString()); UGameplayStatics::OpenLevel(W, SITE_MAP, true); }
 }
 
-bool UWTCLan::Look(float)
+bool UWTCLan::Look(float Dt)
 {
 	UWorld* W = World();
 	UPendingNetGame* P = W && GEngine ? GEngine->PendingNetGameFromWorld(W) : nullptr;
 	if (!P || !P->GetNetDriver() || !P->GetNetDriver()->ServerConnection) return true;
-	if (P->GetNetDriver()->ServerConnection->GetConnectionState() == USOCK_Open || FPlatformTime::Seconds() - LookingSince < PATIENCE) return true;
+	// (a game that stands still for its shaders, half a minute at its first start, hears no answer meanwhile: only the time it runs is counted, v2.14.12)
+	Looked += FMath::Min(Dt, 0.5f);
+	if (P->GetNetDriver()->ServerConnection->GetConnectionState() == USOCK_Open || Looked < PATIENCE) return true;
 	GEngine->CancelPending(W);
 	Say(TEXT("No host answered to that code. Is the other game hosting, and on the same network? Windows on the host's computer may have asked whether the game may use the network."));
 	UE_LOG(LogWTCLan, Display, TEXT("no host answered"));

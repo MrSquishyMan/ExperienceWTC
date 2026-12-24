@@ -70,7 +70,7 @@ public:
 private:
 	FString Code, Address, Message;
 	bool bNews = false;
-	double LookingSince = 0.0;
+	double Looked = 0.0;   // seconds, while the game ran
 	FDelegateHandle NetH, TravelH;
 	FTSTicker::FDelegateHandle TickH;
 
