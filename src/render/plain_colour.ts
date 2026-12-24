@@ -14,7 +14,7 @@ export const DEV_KEY = 'columns, braces, wall steel: blue-gray  ·  beams, posts
 const MAT: Record<string, number> = {
   concrete: 0xa9a598, slab: 0xc9c7be, slab_trowel: 0xc9c7be, concrete_rough: 0xb3a78e, cmu: 0xc08a68, slurry: 0xb79f78, rock: 0x77746e, fill: 0x8f7a5c,
   filter_stone: 0x9d9a90, ballast: 0x86868a, steel_primer: 0xb5523f, steel: 0x8b8f96, rail: 0x7a4a33, timber: 0x5d4a3a, safety_yellow: 0xe3b320, black_paint: 0x2f3236, checker_plate: 0x9aa0a6, galv_deck: 0xb4b9bb, aluminum: 0xc3c8cc, rigid_insul: 0xa9c6de,
-  paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, porcelain: 0x8a6f58, glass: 0x9fc4d4,
+  paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, satin_chrome: 0xb7babd, porcelain: 0x8a6f58, glass: 0x9fc4d4,
 };
 /** v2.14.1: each material's own colour (linear albedo): the mean of the texture it has in Unreal (the
  *  concretes, the primer, the deck and the plain steel: the user's textures' means), the rest as assumed there */
@@ -24,7 +24,7 @@ export const TRUE_BASE: Record<string, V3> = {
   fill: [0.322, 0.203, 0.100], filter_stone: [0.325, 0.310, 0.267], ballast: [0.260, 0.248, 0.219], ground: [0.16, 0.155, 0.145],
   steel_primer: [0.1234, 0.036, 0.0212], steel: [0.16, 0.16, 0.16], galv_deck: [0.3006, 0.312, 0.3248], aluminum: [0.80, 0.81, 0.82], checker_plate: [0.50, 0.50, 0.50],
   safety_yellow: [0.70, 0.56, 0.084], black_paint: [0.039, 0.039, 0.042], paint: [0.70, 0.69, 0.66], enamel: [0.80, 0.80, 0.78], plywood: [0.45, 0.33, 0.20],
-  hm_door: [0.30, 0.31, 0.32], rigid_insul: [0.50, 0.57, 0.64], rail: [0.30, 0.18, 0.11], timber: [0.12, 0.095, 0.075], porcelain: [0.44, 0.36, 0.29], glass: [0.84, 0.87, 0.85],
+  hm_door: [0.30, 0.31, 0.32], satin_chrome: [0.55, 0.555, 0.55], rigid_insul: [0.50, 0.57, 0.64], rail: [0.30, 0.18, 0.11], timber: [0.12, 0.095, 0.075], porcelain: [0.44, 0.36, 0.29], glass: [0.84, 0.87, 0.85],
 };
 /** how an albedo is shown without light: as evenly lit, a little under white (an albedo shown as it is looks like dusk: paper is 0.8, primer 0.1).  The same in
  *  unreal/scripts/build_plain.py OUT */

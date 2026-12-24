@@ -72,15 +72,16 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { bake
   // the slurry wall, the terrain) or a non-steel solid, through pieces that touch it (within 1/32").  A piece hanging in the air is a
   // piece built in the wrong place.  (Only the site; contact by separating axes over every face normal and edge pair, full minimum.)
   if (name === 'site' && on('float')) {
-    const TOL = 1 / 32 / 12, all = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
+    const TOL = 1 / 32 / 12, all = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass) && !s.tag.startsWith('arch:door'));   // (v2.15.1: a door's hardware carries no steel; its many-sided pieces took the memory)
     const bbs = all.map(solidAABB), par = all.map((_, i) => i);
     const find = (i: number): number => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
     const uni = (i: number, j: number) => { const a = find(i), b = find(j); if (a !== b) par[a] = b; };
     const isAxis = (s: SolidT) => !s.cuts.length && Math.abs(s.basis[0][0]) > 1 - 1e-9 && Math.abs(s.basis[1][1]) > 1 - 1e-9;
     const ed = (fs: { poly: V3[] }[]) => { const d: V3[] = []; for (const f of fs) for (let i = 0; i < f.poly.length; i++) { const p0 = f.poly[i], q = f.poly[(i + 1) % f.poly.length], v: V3 = [q[0] - p0[0], q[1] - p0[1], q[2] - p0[2]], l = Math.hypot(...v); if (l > 1e-9) d.push([v[0] / l, v[1] / l, v[2] / l]); } return d; };
     // (v2.8.8: each piece's normals, edges and corners worked out once, not for every pair it stands in)
-    const shapes = new Map<SolidT, { n: V3[]; e: V3[]; v: V3[] }>();
-    const shape = (s: SolidT) => { let q = shapes.get(s); if (!q) { const f = worldFaces(s, false); q = { n: f.map(x => x.n as V3), e: ed(f as { poly: V3[] }[]), v: f.flatMap(x => x.poly as V3[]) }; shapes.set(s, q); } return q; };
+    // (v2.15.1: at most KEEP pieces' shapes at a time: pairs come cell by cell, and the whole site's took 8 GB, more than node was given)
+    const KEEP = 60000, shapes = new Map<SolidT, { n: V3[]; e: V3[]; v: V3[] }>();
+    const shape = (s: SolidT) => { let q = shapes.get(s); if (!q) { const f = worldFaces(s, false); q = { n: f.map(x => x.n as V3), e: ed(f as { poly: V3[] }[]), v: f.flatMap(x => x.poly as V3[]) }; if (shapes.size >= KEEP) shapes.clear(); shapes.set(s, q); } return q; };
     const contact = (a: SolidT, b: SolidT): boolean => {
       if (isAxis(a) && isAxis(b)) return true;   // their boxes touch: the AABB test below was exact
       const A = shape(a), B = shape(b), va = A.v, vb = B.v;
@@ -96,7 +97,7 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { bake
     };
     // (v2.11.3: first the pairs seen at once to touch: two plain boxes, or a corner or a face's middle of one in or on the other; then the full test,
     // only for the pairs still not joined.  The same pieces touch as when every pair had the full test: a point of both leaves no axis a gap)
-    const mids = new Map<SolidT, V3[]>(), pts = (s: SolidT) => { let q = mids.get(s); if (!q) { q = [...shape(s).v, ...worldFaces(s, false).map(f => [0, 1, 2].map(m => f.poly.reduce((v, p) => v + p[m], 0) / f.poly.length) as V3)]; mids.set(s, q); } return q; };
+    const mids = new Map<SolidT, V3[]>(), pts = (s: SolidT) => { let q = mids.get(s); if (!q) { q = [...shape(s).v, ...worldFaces(s, false).map(f => [0, 1, 2].map(m => f.poly.reduce((v, p) => v + p[m], 0) / f.poly.length) as V3)]; if (mids.size >= KEEP) mids.clear(); mids.set(s, q); } return q; };
     const has = (s: SolidT, p: V3) => {
       const d: V3 = [p[0] - s.c[0], p[1] - s.c[1], p[2] - s.c[2]], l = s.basis.map(b => b[0] * d[0] + b[1] * d[1] + b[2] * d[2]);
       return Math.abs(l[0]) <= s.h[0] + 1e-6 && Math.abs(l[1]) <= s.h[1] + 1e-6 && Math.abs(l[2]) <= s.h[2] + 1e-6 && s.cuts.every(c => c[0] * l[0] + c[1] * l[1] + c[2] * l[2] <= c[3] + 1e-6);

@@ -34,6 +34,18 @@ def sat(lo, hi, B):
         a = a / n; hit &= np.abs(m @ a) < e @ np.abs(a) + (h * np.abs(A @ a)).sum()
     return hit
 
+def trim(b, A):
+    """the cuts closer than 0.004 ft to each other were made one above: take the box back to the very faces it meets"""
+    b = [float(v) for v in b]
+    for a0, a1 in A:
+        d = [(min(b[k + 3], a1[k]) - max(b[k], a0[k]), k) for k in range(3)]
+        if min(d)[0] <= 1e-6: continue
+        w, k = min(d)
+        if w > 0.0045: continue
+        if b[k] < a0[k]: b[k + 3] = float(a0[k])
+        else: b[k] = float(a1[k])
+    return b
+
 def fit(lo, hi, thru=True, skip=(), ignore=lambda i: False, extra=()):
     """the box lo..hi less all that is built, as boxes; thru False: only what stands on its foot (up to the first thing over it)"""
     lo, hi = np.array(lo, float), np.array(hi, float)
@@ -89,12 +101,12 @@ def fit(lo, hi, thru=True, skip=(), ignore=lambda i: False, extra=()):
         used[tuple(slice(p[e], q[e]) for e in range(3))] = True
         b = [cut[0][p[0]], cut[1][p[1]], cut[2][p[2]], cut[0][q[0]], cut[1][q[1]], cut[2][q[2]]]
         d = sorted((b[3] - b[0], b[4] - b[1], b[5] - b[2]))
-        if d[0] > 0.02 and d[0] * d[1] > 0.007: out.append(b)      # (no crumbs)
+        if d[0] > 0.02 and d[0] * d[1] > 0.007: out.append(trim(b, A))      # (no crumbs)
     return out
 
 def put(lo, hi, kind, s, **o):
     r = fit(lo, hi, **o); k = src(s)
-    for b in r: boxes.append([round(float(v), 4) for v in b] + [kind, k]); done.append(b)
+    for b in r: boxes.append([round(float(v), 5) for v in b] + [kind, k]); done.append(b)
     return r
 
 def wall(name, axis, n0, n1, u0, u1, bot, top, plenum=0, e0=None, e1=None, holes=(), thru=True, s='', parge=True, extra=()):
@@ -127,14 +139,14 @@ def wall(name, axis, n0, n1, u0, u1, bot, top, plenum=0, e0=None, e1=None, holes
             lo, hi = ((h[0], h[3], a + .02), (h[1], h[3] + 5 / 16 * IN, b - .02))
             if axis == 'z': lo, hi = (lo[2], lo[1], lo[0]), (hi[2], hi[1], hi[0])
             r = src(f'{name}: lintel over the opening, L 5 x 3 1/2 x 5/16 under each wythe (A-A-6, loose lintel schedule; note 3 on A-A-8: "provide loose lintels as required over all fan, pipe and duct openings in masonry partitions")')
-            for c in fit(lo, hi, extra=extra): boxes.append([round(float(v), 4) for v in c] + ['lintel', r]); done.append(c)
+            for c in fit(lo, hi, extra=extra): boxes.append([round(float(v), 5) for v in c] + ['lintel', r]); done.append(c)
 def lint(u0, u1, sill, high): return (u0, u1, 242 + sill, 242 + sill + high, 1)
 # (the block over an opening begins over the lintel's leg)
 
 # ------------------------------------------------------------------------------------------------ columns: 3" block round each, 2" clear (drawn 5" from the steel to its face)
 OUT = 104.8333       # the outer wall's inside face (N 208'-5": A-A-18's strings)
 WR = 5 * IN
-WALLFACE = {'500': {}, '1100': {0: -90.6667}, '706': {3: 15.5}, '805': {3: 15.5}, '803': {0: -14.875, 3: -13.1667, 5: 7.375}, '707': {0: 39.3333}, '806': {0: 39.3333}, '509': {0: 88.9167}, '703': {}, '705': {}, '804': {0: 3.4167}}
+WALLFACE = {'500': {}, '1100': {0: -90.6667}, '706': {3: 15.5}, '805': {3: 15.5}, '803': {0: -14.875, 3: -13.1667, 5: 7.375}, '707': {0: 39.5}, '806': {0: 39.5}, '608': {3: 67.}, '908': {3: 67.}, '509': {0: 88.9167}, '703': {}, '705': {}, '804': {0: 3.4167}}
 BASE = {'501': 3 + 8 * IN, '508': 3 + 8 * IN, '1001': 3 + 7 * IN, '1008': 3 + 8 * IN}
 wraps = {}
 def wrapbox(c, wall=None):
@@ -178,22 +190,24 @@ W('Northwest pocket, south wall', 'x', -81.9167, -80.9167, -OUT, -96.8333, 242, 
 W('West wall of the machine room', 'z', -91.6667, -90.6667, -95.3333, -42.125, 242, 250.8333, -1, 'm', 'p', s=P8 + ' (E 195\'-3" / 194\'-3")', thru=False,
   holes=[lint(-94.25, -81.25, 10 * IN, 6.5), lint(-69.25, -63.25, 2 + 2 * IN, 4), lint(-55.25, -49.25, 1 + 10 * IN, 5.5)])
 D8 = 8 * IN        # the curb under the plenum's doors
+C13 = 249.6567     # the underside of 5913's casing (SCA-2): the head of the door west of 501 stands right under it, its 1/2" within the 8" + 7'-0"
+D8N = C13 - .5 * IN - 7 - 242
 def mo(m, w): return (m - w / 2 - .5 * IN, m + w / 2 + .5 * IN)
 def dr(m, w, h, base=242.): a, b = mo(m, w); return (a, b, base, base + h + .5 * IN, 1)
 N5 = P8 + ' (N 145\'-8 1/2" / 146\'-8 1/2")'
-W('North wall of the plenum, west of 501', 'x', -43.125, -42.125, -91.6667, -65.75, 242, 251.3333, 1, 'p', None, s=N5, holes=[dr(-69.42, 3, 7 + D8)])
+W('North wall of the plenum, west of 501', 'x', -43.125, -42.125, -91.6667, -65.75, 242, 251.3333, 1, 'p', None, s=N5, holes=[(*mo(-69.42, 3), 242., C13, 1)])
 W('North wall of the plenum, 501 to 506', 'x', -43.125, -42.125, -65.75, 39.5, 242, 255.125, 1, s=N5, thru=False,
   holes=[lint(-57, -50, 2.5, 6.5), lint(-40.92, -28.92, 2.5, 7), lint(-17.83, -11.83, 2.5, 4), lint(7.08, 19.08, 1.5, 8), lint(29.35, 34.35, 2.5, 4.5)])
 W('North wall of the plenum, 507 to 508', 'x', -43.125, -42.125, 39.5, 65.75, 242, 254.125, 1, s=N5, thru=False, holes=[lint(48.23, 63.23, 2 + 2 * IN, 8.5)])
 W('North wall of the plenum, 508 to 509', 'x', -43.125, -42.125, 65.75, 88.9167, 242, 252.125, 1, None, 'm', s=N5, thru=False, holes=[lint(71.92, 86.92, 1.5, 7.5)])
 W('East step of the plenum by 509', 'z', 87.9167, 88.9167, -43.125, -27.0833, 242, 252.125, -1, 'm', 'm', s=P8 + ' (E 15\'-8")', thru=False)
-W('South wall of the plenum\'s bay by 608', 'x', -28.0833, -27.0833, 66.0833, 88.9167, 242, 252.125, -1, None, 'm', s=P8 + ' (N 130\'-8")', thru=False, holes=[lint(71.75, 80.75, 3, 5)])
-W('Plenum wall, 608 to the alcove', 'z', 66.0833, 67.0833, -27.0833, -17, 242, 254.125, -1, None, 'm', s=P8 + ' (E 36\'-6")', thru=False)
-W('North wall of the alcove', 'x', -18, -17, 38.3333, 67.0833, 242, 254.125, -1, 'p', 'm', s=P8 + ' (N 120\'-7")', thru=False)
-W('West wall of the alcove', 'z', 38.3333, 39.3333, -18, 18, 242, 255.125, -1, 'p', 'p', s=P8 + ' (E 64\'-3")', thru=False)
-W('South wall of the alcove', 'x', 17, 18, 38.3333, 67.0833, 242, 254.125, 1, 'p', 'm', s=P8 + ' (N 86\'-7")', thru=False, holes=[lint(45.37, 60.37, 2.5, 7.5)])
-W('Plenum wall, the alcove to 908', 'z', 66.0833, 67.0833, 17, 27.0833, 242, 254.125, -1, 'm', None, s=P8 + ' (E 36\'-6")', thru=False)
-W('North wall of the plenum\'s bay by 908', 'x', 27.0833, 28.0833, 66.0833, 81, 242, 250.125, 1, None, 'm', s=P8, thru=False, holes=[lint(74.06, 79.06, 2, 4)])
+W('South wall of the plenum\'s bay by 608', 'x', -28.0833, -27.0833, 66, 88.9167, 242, 252.125, -1, None, 'm', s=P8 + ' (N 130\'-8")', thru=False, holes=[lint(71.75, 80.75, 3, 5)])
+W('Plenum wall, 608 to the alcove', 'z', 66, 67, -27.0833, -17, 242, 254.125, -1, None, 'm', s=P8 + ' (E 36\'-7")', thru=False)
+W('North wall of the alcove', 'x', -18, -17, 38.5, 67, 242, 254.125, -1, 'p', 'm', s=P8 + ' (N 120\'-7")', thru=False)
+W('West wall of the alcove', 'z', 38.5, 39.5, -18, 18, 242, 255.125, -1, 'p', 'p', s=P8 + ' (E 64\'-1", then 27\'-6" to E 36\'-7")', thru=False)
+W('South wall of the alcove', 'x', 17, 18, 38.5, 67, 242, 254.125, 1, 'p', 'm', s=P8 + ' (N 86\'-7")', thru=False, holes=[lint(45.37, 60.37, 2.5, 7.5)])
+W('Plenum wall, the alcove to 908', 'z', 66, 67, 17, 27.0833, 242, 254.125, -1, 'm', None, s=P8 + ' (E 36\'-7")', thru=False)
+W('North wall of the plenum\'s bay by 908', 'x', 27.0833, 28.0833, 66, 81, 242, 250.125, 1, None, 'm', s=P8, thru=False, holes=[lint(74.06, 79.06, 2, 4)])
 W('East wall of the bay by 1009', 'z', 80, 81, 27.0833, 40, 242, 250.125, -1, 'm', None, s=P8 + ' (E 22\'-7")', thru=False)
 W('South wall of the bay by 1009', 'x', 39, 40, 65.75, 80, 242, 250.125, -1, s=P8 + ' (N 63\'-7")', thru=False, holes=[lint(71.2, 78.2, 1.5, 6)])
 W('South wall of the plenum, west', 'x', 40, 41, -OUT, -90.6667, 242, 249.125, -1, s=P8 + ' (N 62\'-7")', thru=False, holes=[lint(-98.12, -92.62, 1 + 8 * IN, 4.5)])
@@ -229,7 +243,7 @@ W('Closet, west wall', 'z', -3.6667, -3.1667, -4.5833, 11.2917, 242, 255.125, 0,
 W('Electric closet, west wall', 'z', 3.4167, 3.9167, 1.2917, 10.7917, 242, 255.125, 0, s=SG + ' (E 99\'-8")')
 W('Electric closet, north wall', 'x', 1.2917, 1.7917, 3.9167, 15, 242, 255.125, 0, s=SG + ' (N 101\'-9 1/2")')
 W('Stair 3, west wall', 'z', 15, 15.5, -6.0833, 10.7917, 242, 262.75, 0, s=SG + ' (E 88\'-7")')
-W('Closets\' south wall', 'x', 10.7917, 11.2917, -3.1667, 19.65, 242, 255.125, 0, s=SG + ' (N 92\'-9 1/2")', thru=False, holes=[dr(1.18, 3, 7), dr(5.72, 2.5, 7), dr(17.69, 3.75, 7)])
+W('Closets\' south wall', 'x', 10.7917, 11.2917, -3.1667, 19.65, 242, 255.125, 0, s=SG + ' (N 92\'-9 1/2")', thru=False, holes=[dr(1.18, 3, 7), dr(5.72, 2.5, 7), dr(17.655, 3.75, 7)])
 U11 = 'A-A-11 (dashed: "line of wall above"), sections A/11 and C/9: the plenum\'s 1\'-0" wall over the corridor\'s slab'
 W('Plenum over the corridor, by the shaft', 'x', 6.5, 7.5, -14.875, -3.1667, 251, 255.125, 1, 'p', None, s=U11)
 W('Plenum over the corridor, by the closet', 'z', -4.1667, -3.1667, 7.5, 11.7917, 251, 255.125, -1, None, 'p', s=U11)
@@ -248,6 +262,8 @@ W('B5, electric closet, south wall', 'x', 10.7917, 11.2917, 3.4167, 15.5, 255.5,
 W('B5, Stair 3, north wall', 'x', -6.5833, -6.0833, 15, 25.9167, 255.125, TOP5, 0, s=B9)
 W('B5, Stair 3, east wall', 'z', 25.4167, 25.9167, -6.0833, 11.2917, 255.125, TOP5, 0, s=B9 + ' (E 77\'-8")')
 W('B5, Stair 3, south wall', 'x', 10.7917, 11.2917, 15.5, 25.4167, 255.125, TOP5, 0, s=B9)
+CB = 'A-A-11, sub-level 4: "2" high conc. curb", 5" wide, round the conduits\' opening in Electric Closet C\'s slab, from the north wall to 805'
+put((11.4163 - 5 * IN, 255.5, 1.7917), (11.4163, 255.5 + 2 * IN, 6.6247 + 5 * IN), 'curb', CB); put((11.4163, 255.5, 6.6247), (wraps['805'][0][0], 255.5 + 2 * IN, 6.6247 + 5 * IN), 'curb', CB)
 A9 = 'A-A-9 rev 9: 1\'-0" double wall of the A.C. shaft, 1" parging inside'
 for sg, nm in ((-1, 'northwest'), (1, 'southwest')):
     f = lambda a, b: tuple(sorted((sg * a, sg * b)))
@@ -298,34 +314,34 @@ W('Under Stair J-4\'s east platform', 'z', 85.5417, 85.875, -98, -94.25, 242, 24
 
 # ------------------------------------------------------------------------------------------------ 2" rigid insulation under the plenum's roof slabs (A-A-8's note)
 SL = json.load(open(ROOT + 'data/tower_a/b5_concrete.json', encoding='utf-8'))['slabs']
-ROOMS = [[-13.2, 200, -4.6, 15.5, 300, 10.8], [15, 200, -6.1, 25.45, 300, 10.8], [39.3, 200, -17, 90, 300, 17]]
+ROOMS = [[-13.2, 200, -4.6, 15.5, 300, 10.8], [15, 200, -6.1, 25.45, 300, 10.8], [39.4, 200, -17, 90, 300, 17]]
 for q in SL:
     if q.get('part') or q['top'] == 253 or q['top'] < 249 or q['x0'] > 60 and q['z0'] < -90: continue
     if q['x0'] < -91 and q['z0'] < -89.8: continue
     y = q['top'] - q['t']; put((q['x0'], y - 2 * IN, q['z0']), (q['x1'], y, q['z1']), 'insul', 'A-A-8: "2" rigid insulation" under the plenum\'s roof slabs', extra=ROOMS + INSIDE)
 
 # ------------------------------------------------------------------------------------------------ doors (A-A-6 rev 33): flush hollow metal, 1 3/4"
-def door(name, axis, n0, n1, m, w, h, base, hinge, swing, mark, sheet, sill=0., curb=0., leaves=1, louvre=0, push=0, locked=''):
+def door(name, axis, n0, n1, m, w, h, base, hinge, swing, mark, sheet, sill=0., curb=0., leaves=1, louvre=0, push=0, lip=1.25 * IN):
     """n0, n1: the masonry's faces (its parging in); m: the opening's middle; hinge: -1 / +1 the end the leaf hangs at; swing: -1 / +1 the side it opens to"""
-    doors.append({'name': name, 'axis': axis, 'n': [round(n0, 4), round(n1, 4)], 'm': m, 'w': w, 'h': h, 'base': base, 'curb': round(curb, 4), 'sill': round(sill, 4), 'hinge': hinge, 'swing': swing, 'leaves': leaves,
-                  'louvre': louvre, 'push': push, 'locked': locked, 'src': f'{sheet}: door {mark} (A-A-6 rev 33): {name}'})
+    doors.append({'name': name, 'axis': axis, 'n': [round(n0, 4), round(n1, 4)], 'm': m, 'w': w, 'h': h, 'base': base, 'curb': round(curb, 5), 'sill': round(sill, 4), 'hinge': hinge, 'swing': swing, 'leaves': leaves,
+                  'louvre': louvre, 'push': push, 'lip': round(lip, 5), 'src': f'{sheet}: door {mark} (A-A-6 rev 33): {name}'})
 g = 1.25 * IN      # the gasketed sill of bucks Y and Z1
-door('the A.C. transfer plenum', 'x', -43.125, -42.0417, -69.42, 3, 7, 242, 1, 1, 'A-3 / Z1, 1', 'A-A-8', g, D8)
+door('the A.C. transfer plenum', 'x', -43.125, -42.0417, -69.42, 3, 7, 242, 1, 1, 'A-3 / Z1, 1', 'A-A-8', g, D8N, lip=.5 * IN)
 door('the A.C. transfer plenum', 'x', 42.0417, 43.125, 42.3, 3, 7, 242, 1, -1, 'A-3 / Z1, 1', 'A-A-8', g, D8)
 door('the corridor', 'x', 42.125, 43.125, 17.5, 5, 7, 242, 0, -1, 'B-1 / Y, 3', 'A-A-8', g, 0, 2)
-door('the elevator lobby', 'x', -102.5, -102, 5.45, 3.75, 7, 242, 1, -1, 'A-8 / Y, 3', 'A-A-8', g, locked='the elevator lobby, outside the tower: not built')
-door('the refrigeration room', 'x', 102, 102.5, -43.95, 3.75, 7, 242, 1, 1, 'A-7 / P, 10', 'A-A-8', locked='the refrigeration room, outside the tower: not built')
-door('the refrigeration room\'s maintenance shop', 'z', OUT, F, 85, 6, 8, 242, 0, -1, 'B-7 / P, 8', 'A-A-8', 0, 0, 2, locked='the maintenance shop, outside the tower: not built')
+door('the elevator lobby', 'x', -102.5, -102, 5.45, 3.75, 7, 242, 1, -1, 'A-8 / Y, 3', 'A-A-8', g)
+door('the refrigeration room', 'x', 102, 102.5, -43.95, 3.75, 7, 242, 1, 1, 'A-7 / P, 10', 'A-A-8')
+door('the refrigeration room\'s maintenance shop', 'z', OUT, F, 85, 6, 8, 242, 0, -1, 'B-7 / P, 8', 'A-A-8', 0, 0, 2)
 door('the closet', 'x', 10.7917, 11.2917, 1.18, 3, 7, 242, -1, 1, 'A-5 / P, 10', 'A-A-11')
 door('Electric Closet C', 'x', 10.7917, 11.2917, 5.72, 2.5, 7, 242, -1, -1, 'C-18 / P, 1', 'A-A-11', louvre=1)
-door('Stair 3', 'x', 10.7917, 11.2917, 17.69, 3.75, 7, 242, -1, -1, 'A-7 / P, 7', 'A-A-11', push=1)
-door('the space north of Stair J-4', 'x', -F, -OUT, 73.6, 3, 7, 242, -1, 1, 'A-2 / P, 11', 'A-A-18', locked='outside the tower: not built')
+door('Stair 3', 'x', 10.7917, 11.2917, 17.655, 3.75, 7, 242, -1, -1, 'A-7 / P, 7', 'A-A-11', push=1)
+door('the space north of Stair J-4', 'x', -F, -OUT, 73.6, 3, 7, 242, -1, 1, 'A-2 / P, 11', 'A-A-18')
 door('Stair J-4\'s vestibule', 'z', 71.0833, 71.5833, -97.17, 3, 7, 242, 1, 1, 'A-2 / P, 6', 'A-A-18', push=1)
 door('Stair J-4', 'z', 75.5833, 76.0833, -96.21, 3, 7, 242, 1, 1, 'A-2 / P, 7', 'A-A-18', push=1)
-door('the space north of Stair J-4', 'x', -F, -OUT, 66.42, 3, 7, 253, -1, 1, 'A-2 / P, 11', 'A-A-18', locked='outside the tower: not built')
+door('the space north of Stair J-4', 'x', -F, -OUT, 66.42, 3, 7, 253, -1, 1, 'A-2 / P, 11', 'A-A-18')
 door('Stair J-4', 'z', 71.0833, 71.5833, -99.96, 3, 7, 253, -1, 1, 'A-2 / P, 7', 'A-A-18', push=1)
 door('Electric Closet C', 'x', 10.7917, 11.2917, 9.2, 2.5, 4, 255.5, -1, -1, 'C-10 / P, 1', 'A-A-11, A-A-9', louvre=1)
-door('Stair K-1', 'z', -102.5, -102, 86.6, 3, 7, 242, 1, -1, 'A-2 / P, 6', 'A-A-18', push=1, locked='Stair K-1: not built yet')
+door('Stair K-1', 'z', -102.5, -102, 86.6, 3, 7, 242, 1, -1, 'A-2 / P, 6', 'A-A-18', push=1)
 
 out = {'_source': 'tools/plans/b6_walls.py (docs/readings/b6_b5_architecture.md)', 'srcs': srcs, 'boxes': boxes, 'polys': polys, 'doors': doors}
 open(ROOT + 'data/tower_a/b6_walls.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':'), ensure_ascii=True).replace('],[', '],\n['))

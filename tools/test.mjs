@@ -6,12 +6,14 @@ import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import { bakedCullFile } from './baked_cull.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), t0 = Date.now();
-const SECTIONS = ['overlap:0/3', 'overlap:1/3', 'overlap:2/3', 'float', 'walk', 'faces', 'zfight:0/2', 'zfight:1/2', 'data'], NAMES = 13;   // (every check once: a section that says nothing is a failure)
+const SECTIONS = ['overlap:0/3', 'overlap:1/3', 'overlap:2/3', 'float', 'walk', 'faces', 'zfight:0/2', 'zfight:1/2', 'data', 'doors'], NAMES = 14;   // (every check once: a section that says nothing is a failure)
 const run = (cmd, args, env = {}) => new Promise(res => execFile(cmd, args, { cwd: root, env: { ...process.env, ...env }, maxBuffer: 1 << 28 }, (e, out, err) => res({ code: e ? e.code ?? 1 : 0, out, err, s: (Date.now() - t0) / 1000 })));
 const out = path.join(root, 'qa', 'out', 'checks.mjs'); fs.mkdirSync(path.dirname(out), { recursive: true });
 await esbuild.build({ entryPoints: [path.join(root, 'qa/checks.ts')], bundle: true, platform: 'node', format: 'esm', outfile: out, logLevel: 'warning', ...(process.env.OVL ? { banner: { js: 'globalThis.OVL = true;' } } : {}) });
+const doors = path.join(root, 'qa', 'out', 'door_check.mjs');   // (v2.15.1)
+await esbuild.build({ entryPoints: [path.join(root, 'tools/plans/door_check.ts')], bundle: true, platform: 'node', format: 'esm', outfile: doors, logLevel: 'warning' });
 const cull = bakedCullFile();                               // (v2.11.3: the hidden faces as the page gets them, worked out once for the two sections that look at the drawn faces, and for the build)
-const [ty, ...rs] = await Promise.all([run(process.execPath, [path.join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.json']), ...SECTIONS.map(async s => run(process.execPath, ['--max-old-space-size=8192', out], { SEC: s, ...(s === 'faces' || s.startsWith('zfight') ? { CULL: await cull } : {}) }))]);
+const [ty, ...rs] = await Promise.all([run(process.execPath, [path.join(root, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.json']), ...SECTIONS.map(async s => run(process.execPath, ['--max-old-space-size=8192', s === 'doors' ? doors : out], { SEC: s, ...(s === 'faces' || s.startsWith('zfight') ? { CULL: await cull } : {}) }))]);
 console.log(`${ty.code ? 'FAIL' : 'ok  '}  type check (strict)${ty.code ? '\n' + ty.out : ''}`);
 let bad = ty.code ? 1 : 0, n = 0;
 rs.forEach((r, i) => {

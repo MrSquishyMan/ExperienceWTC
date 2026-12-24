@@ -11,7 +11,7 @@ export function solidsSig(w: World): string {
   return `${w.solids.length}:${(h >>> 0).toString(16)}`;
 }
 /** faces: each solid's mask, then (v2.14.2) each solid's `inner` */
-export interface BakedCull { sig: string; faces: Uint16Array }
+export interface BakedCull { sig: string; faces: Uint32Array }
 export function applyBaked(w: World, b: BakedCull | null | undefined): boolean {
   if (!b || b.faces.length !== 2 * w.solids.length || b.sig !== solidsSig(w)) return false;
   const n = w.solids.length;
@@ -24,6 +24,6 @@ export async function decodeBaked(txt: string): Promise<BakedCull | null> {
     const k = txt.indexOf('|'); if (k < 0) return null;
     const bin = atob(txt.slice(k + 1)), z = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i);
     const buf = await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-    return { sig: txt.slice(0, k), faces: new Uint16Array(buf) };
+    return { sig: txt.slice(0, k), faces: new Uint32Array(buf) };
   } catch { return null; }
 }

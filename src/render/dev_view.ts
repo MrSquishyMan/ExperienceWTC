@@ -90,7 +90,7 @@ function boxEdges(b: Box, grid: Map<number, Box[]>, out: number[]) {
   }
 }
 
-function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.faces) {
+function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.faces, lit = s) {
   const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, col = CODED ? devColor(s) : trueColor(s.mat);
   const ids: number[] = [];
   for (let k = 0; k < 6 + s.cuts.length; k++) {
@@ -104,7 +104,7 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
       const f = cf![k]!; n = f.n; W = f.u1 - f.u0; H = f.v1 - f.v0;
       at = l => [l[0] * f.u[0] + l[1] * f.u[1] + l[2] * f.u[2] - f.u0, l[0] * f.v[0] + l[1] * f.v[1] + l[2] * f.v[2] - f.v0];
     }
-    const t = devTone(dirToWorld(s, n)), r = ((col >> 16) & 255) * t, g = ((col >> 8) & 255) * t, b = (col & 255) * t;
+    const t = devTone(dirToWorld(lit, n)), r = ((col >> 16) & 255) * t, g = ((col >> 8) & 255) * t, b = (col & 255) * t;
     // the edges drawn: the face's outline where the polygon runs along its frame
     const uv = poly.map(at), e = 1e-3; let m = 0;
     if (lines) for (let i = 0; i < uv.length; i++) {
@@ -142,16 +142,17 @@ function devMaterial(glass: boolean): THREE.Material {
 const BLOCK = 96;   // ft: one mesh per layer and block of the site (off-screen blocks are skipped whole)
 export function buildDevMeshes(world: World): Built {
   const group = new THREE.Group(); group.name = world.name + ' (dev view)';
-  const solid = devMaterial(false), glass = devMaterial(true), by = new Map<string, Grow>(), dynamic = new Map<number, THREE.Mesh>();
+  const solid = devMaterial(false), glass = devMaterial(true), by = new Map<string, Grow>(), dynamic = new Map<number, THREE.Mesh>(), moving = new Map<number, Grow>();
   let tris = 0;
   const boxes = new Map<number, Box>(); for (const s of world.solids) { const b = plainBox(s); if (b) boxes.set(s.id, b); }
   // (v2.13.5: a slab's cut pieces, seams on all four sides, count as neighbours: no line where a box meets one)
   const joined = world.solids.filter(s => s.seams === 15 && s.tag.startsWith('arch:') && !boxes.has(s.id)).map(s => solidAABB(s) as Box);
   const grid = boxGrid([...boxes.values(), ...joined]), edges = new Map<string, number[]>();
   for (const s of world.solids) {
-    if (s.dynamic) {
-      const B = new Grow(); addSolid(B, s, false); const m = new THREE.Mesh(B.geo(), s.glass ? glass : solid); placeMesh(m, s); m.name = 'dyn' + s.id; m.userData.layer = layerOf(s.tag);
-      dynamic.set(s.id, m); group.add(m); tris += B.ni / 3; continue;
+    if (s.dynamic) {   // (v2.15.1: what moves together is one mesh, in the frame of its first piece)
+      const L = world.solids[s.lead ?? s.id], inL = (v: V3): V3 => L.basis.map(x => x[0] * v[0] + x[1] * v[1] + x[2] * v[2]) as V3;
+      let B = moving.get(L.id); if (!B) moving.set(L.id, (B = new Grow()));
+      addSolid(B, { ...s, c: inL([s.c[0] - L.c[0], s.c[1] - L.c[1], s.c[2] - L.c[2]]), basis: s.basis.map(inL) as Solid['basis'] }, true, s.cuts.length <= 4, s.faces, s); continue;
     }
     const det = Math.max(s.h[0], s.h[1], s.h[2]) * 2 < DETAIL, b = det ? BLOCK / 2 : BLOCK;
     const bx = boxes.get(s.id);
@@ -160,9 +161,12 @@ export function buildDevMeshes(world: World): Built {
       if (!faces) continue;
       const key = `${layerOf(s.tag)}|${s.glass ? 'g' : ''}|${det ? 'd' : ''}|${Math.floor(s.c[0] / b)},${Math.floor(s.c[1] / b)},${Math.floor(s.c[2] / b)}|${inn}`;
       let B = by.get(key); if (!B) by.set(key, (B = new Grow()));
-      addSolid(B, s, true, !bx, faces);
+      addSolid(B, s, true, !bx && s.cuts.length <= 8, faces);
     }
     if (bx) { const k = `${layerOf(s.tag)}|${Math.floor(s.c[0] / BLOCK)},${Math.floor(s.c[1] / BLOCK)},${Math.floor(s.c[2] / BLOCK)}`; let E = edges.get(k); if (!E) edges.set(k, (E = [])); boxEdges(bx, grid, E); }
+  }
+  for (const [id, B] of moving) {
+    const s = world.solids[id], m = new THREE.Mesh(B.geo(), s.glass ? glass : solid); placeMesh(m, s); m.name = 'dyn' + id; m.userData.layer = layerOf(s.tag); dynamic.set(id, m); group.add(m); tris += B.ni / 3;
   }
   for (const [key, B] of by) {
     if (!B.ni) continue;

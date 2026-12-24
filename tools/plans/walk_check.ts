@@ -5,7 +5,7 @@ import { buildSite } from '../../src/scenes/site';
 import { lightWorld } from './light_world';
 import { Player } from '../../src/engine/player';
 import ST from '../../data/tower_a/stairs.json';
-const w = process.env.LEVELS ? lightWorld(process.env.LEVELS, true) : buildSite().world;      // (v2.11.4: LEVELS=F2,F3 with STAIRS=1: those levels alone, in seconds; choose the ways with ONLY)
+const w = process.env.LEVELS ? lightWorld(process.env.LEVELS, true) : buildSite({ faces: false }).world;      // (v2.11.4: LEVELS=F2,F3 with STAIRS=1: those levels alone, in seconds; choose the ways with ONLY)
 const cam = { position: { set() { /* */ } }, rotation: { set() { /* */ } } } as never;
 const inp = { keys: new Set<string>(), pressed: new Set<string>(), lookDX: 0, lookDY: 0, moveX: 0, moveY: 0 };
 const pl = new Player(w, cam) as unknown as { p: number[]; yaw: number; vy: number; god: boolean; update(dt: number, i: unknown): void };
@@ -57,8 +57,8 @@ function climb(name: string, x: number, el: number, z: number, look: string, key
 }
 climb('gooseneck ladder north, up', 0, 242.1, -47.6, 's', 'KeyW', 255.5, 's'); climb('gooseneck ladder north, down', 0, 255.6, -41.2, 'n', 'KeyS', 242, 'n');
 climb('gooseneck ladder south-east, up', 86, 242.1, 30, 'w', 'KeyW', 250.5, 'w'); climb('gooseneck ladder south-east, down', 79, 250.6, 30, 'e', 'KeyS', 242, 'e');
-climb('condensate pit ladder north, down', 18.05, 242.1, -94.4, 's', 'KeyS', 236.4167, 's'); climb('condensate pit ladder north, up', 18.05, 236.5, -89.5, 'n', 'KeyW', 242, 'n');
-climb('condensate pit ladder south, down', -5.02, 242.1, 79.5, 's', 'KeyS', 236.4167, 's'); climb('condensate pit ladder south, up', -5.02, 236.5, 84.4, 'n', 'KeyW', 242, 'n');
+climb('condensate pit ladder north, down', 17.58, 242.1, -94.68, 's', 'KeyS', 236.4167, 's'); climb('condensate pit ladder north, up', 17.58, 236.5, -89.78, 'n', 'KeyW', 242, 'n');
+climb('condensate pit ladder south, down', -4.42, 242.1, 78.9, 's', 'KeyS', 236.4167, 's'); climb('condensate pit ladder south, up', -4.42, 236.5, 83.8, 'n', 'KeyW', 242, 'n');
 // A-A-20's in the steam shaft (v2.9.4): nothing to step off on to at its top: the body stops there, and comes down again
 if (ONLY.test('steam shaft ladder')) {
   const l = w.ladders.find(q => q.name === 'up the steam shaft')!, P = pl as unknown as { ladder: unknown; useLadder(): boolean };
@@ -70,7 +70,7 @@ if (ONLY.test('steam shaft ladder')) {
   const dn = pl.p[1] + 302, ok = took && held && Math.abs(up - 321) < 0.01 && !P.ladder && Math.abs(dn - 309.8333) < 0.1; if (!ok) bad++;
   console.log(ok ? 'ok  ' : 'FAIL', 'steam shaft ladder', `taken ${took}, stops at El ${up.toFixed(2)} (want 321), held ${held}, down to El ${dn.toFixed(2)}`);
 }
-walk('over the north trench cover', 5, 242.1, -81, 's', 8, 242); walk('along the south trench cover', -30, 242.1, 77.2, 'w', 20, 242); walk('over the old encasements', -40, 242.1, -33, 'e', 12, 242);
+walk('over the north trench cover', 5, 242.1, -81, 's', 8, 242); walk('along the south trench cover', -30, 242.1, 76.58, 'w', 20, 242); walk('over the old encasements', -40, 242.1, -33, 'e', 12, 242);
 function lean(name: string, x: number, el: number, z: number, dir: string) {
   if (!ONLY.test(name)) return;
   pl.p = [x, el - 302, z]; pl.yaw = YAW[dir]; pl.vy = 0; pl.god = false; inp.keys.clear(); inp.keys.add('KeyW');

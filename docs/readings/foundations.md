@@ -241,6 +241,9 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   the trench enters through a 2'-2" opening 3'-11" from the west face. Trenches (C-C): 2'-2" inside, 2'-1" deep, 6" walls and floor
   on the filter stone. Positions scaled from SCA-1 (registered on the corner columns, 12.45 px/ft on the 6082 px scan; agrees with
   its 124'-7", 79'-7", 113'-4", 167'-7", 83'-3"): ±0.3 ft. The trenches' ends at the core and their slope not read (level, ASSUMED).
+  **v2.15.1: placed from SCA-1's strings, read at full size:** runs N 181'-2" and N 27'-0"; pits 5'-1" and 3'-4" beyond them, their branches 2'-8" wide at E 91'-4" and E 113'-4"; legs E 124'-7" (ends 1'-0" past its arm: N 165'-4", 3'-0"),
+  E 79'-7" (arm N 168'-0", 1'-7"), E 167'-7" (arms N 48'-0", 2'-0" and 2'-4"), E 83'-3" (arms N 48'-0", 5'-6" and 6'-0").  The scaled ones stood up to 2 1/2 ft off and lacked two arms.  A-A-8 draws the same T ends but the two long runs about 1 ft nearer the core;
+  its figures there cannot be read; SCA-1's scale agrees with its strings: SCA-1.
 - **8-AB4-2.3 E-E pipe posts:** 14 × 14 pier by others on the rock (R-72 239'-0"), 2" grout, plate "7" + 7"" (1'-2" square) with its
   top at the slab's, 4 – ⅝" A307 bolts (SA-151). Plate 1" thick and bolts 4½" off the centre ASSUMED. 12 posts (the Revit).
   **Now (v2.2, v2.10.8):** 550A (6-AB2-197, Book 6's page 767), 20-A-2 Det. A and 20-A-73 agree with E-E: the pier's top at El 241'-10", 2" of grout as wide as the pier up to the

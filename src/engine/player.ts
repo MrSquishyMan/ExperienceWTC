@@ -61,7 +61,8 @@ export class Player {
     let k = 0;
     for (const s of out) { const b = solidAABB(s); if (b.max[0] >= x - 2.5 && b.min[0] <= x + 2.5 && b.max[2] >= z - 2.5 && b.min[2] <= z + 2.5) out[k++] = s; }
     out.length = k;
-    for (const s of this.dyn) if (!this.skipFn || !this.skipFn(s)) out.push(s);
+    // (v2.15.1: only the doors near by: a leaf stays within 5 ft of its hinges, a leaf's pieces are many)
+    for (const s of this.dyn) if (Math.abs(s.c[0] - x) < 9 && Math.abs(s.c[2] - z) < 9 && (!this.skipFn || !this.skipFn(s))) out.push(s);
   }
 
   update(dt: number, inp: Input) {

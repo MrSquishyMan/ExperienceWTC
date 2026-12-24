@@ -832,7 +832,8 @@ rail(254.5, (39.8, 17.083 + RE), (67.083 - RE, 17.083 + RE), (67.083 - RE, 23.83
 rail(252.5, (66.9166, -43.2087 + RE), (89.4168 - RE, -43.2087 + RE), (89.4168 - RE, -26.8337 - RE), (66.9166, -26.8337 - RE))
 rail(250.5, (66.9166, 26.8747 + RE), (81.1663 - RE, 26.8747 + RE), (81.1663 - RE, 28.55)); rail(250.5, (81.1663 - RE, 31.45), (81.1663 - RE, 39.1564)); rail(250.5, (79.1427, 40.5 - RE), (66.9166, 40.5 - RE))
 # the west strip: its east edge over the mechanical room north of the shaft (on 5911 / 5912's casing), and its south end
-rail(250.8334, (-90.5837 - RE, -89.9), (-90.5837 - RE, -43.1667)); rail(249.5, (-102.2, 40.5 - RE), (-91.8, 40.5 - RE))
+rail(250.8334, (-102.2, -80.0), (-96.5, -80.0), (-96.5, -90.17), (-90.5837 - RE, -90.17), (-90.5837 - RE, -43.1667), drops=[dict(x0=-103.0, x1=-91.58, z0=-91.0, z1=-49.5, base=250.5)]); rail(249.5, (-102.2, 40.5 - RE), (-91.8, 40.5 - RE))
+import b5_rails; GUARDS = b5_rails.clip(GUARDS, b5_rails.boxes())           # v2.15.1: up to the block round the columns and the shafts' walls
 # the two "iron gooseneck ladders down to El (242'-0")" (src/building/ladder.ts), where A-A-9 draws them, against 5882's and 5867's casings
 sl = 'A-A-9 "iron gooseneck ladder down to El (242\'-0")"'
 LADDERS = [dict(name='from the main roof between 504 and 505', axis='z', out=-1, face=-43.1253, at=0.0, bot=242.0, top=255.5, inset=round(RE, 4), bracket=[254.05], src=sl),

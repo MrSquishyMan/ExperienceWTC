@@ -4,7 +4,7 @@
 import type { V3 } from '../core/math';
 
 export type Plane = [number, number, number, number];
-export const MAX_CUTS = 4;
+export const MAX_CUTS = 25;   // (v2.15.1: 4 before; a turned piece of 24 sides in one solid.  cut once more where an arm joins it.  The faces mask holds 6 + 25 bits)
 
 const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

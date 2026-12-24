@@ -295,21 +295,38 @@ ELEVPIT = dict(inner=[ex0, ez0, ex1, ez1], wall=8 / 12, walls=dict(N=fi("1'-2\""
 
 # 8-AB4-3.1 / 3.2: the condensate pits: inside 12'-9" x 8'-10", walls 1'-0" (min.), floor 1'-0" (min.), 5'-7" deep from the slab's top
 # (floor El 236'-5"; R-72's pit bottom El 236'-4" is the rock's: the floor's bottom taken 1'-0" lower, El 235'-5"); trenches
-# 2'-2" inside, 2'-1" deep, 6" walls and floor (C-C) on the filter stone.  Positions: SCA-1 scaled (registered on the corner
-# columns, 12.45 px / ft on the 6082 px scan; checked against its dimensions 124'-7", 79'-7", 113'-4", 167'-7", 83'-3"): +- 0.3 ft.
+# 2'-2" inside, 2'-1" deep, 6" walls and floor (C-C) on the filter stone.  Positions: SCA-1's strings (below).
 def cpit(x0, z0, trench_x, side, src):
     # the sump (detail A): 2'-2" square, 1'-2" deep, in the corner away from the trench at the west face ("for location see Arch.
     # Dwgs.": not on A-A-8 / A-AB-238; ASSUMED as detail A draws it); its floor 6" (ASSUMED)
     return dict(inner=[x0, z0, x0 + fi("12'-9\""), z0 + fi("8'-10\"")], wall=1.0, floor_top=242 - fi("5'-7\""), floor_t=1.0,
                 trench_x=trench_x, side=side, sump=dict(a=fi("2'-2\""), depth=fi("1'-2\""), floor=0.5), src=src)
-CONDPITS = [cpit(7.47, -92.3, 12.7, 'S', 'SCA-1 detail 8-AB4-3A (north condensate pit), 8-AB4-3.1, 3.2'),
-            cpit(-15.6, 81.6, -10.35, 'N', 'SCA-1 detail 8-AB4-3A (south condensate pit), 8-AB4-3.1, 3.2')]
-# trench centre lines (x, z), scaled from SCA-1 (the dimensions above where given)
+# v2.15.1: placed from SCA-1's strings (rev 2, read at full size; A-A-8 rev 6 draws the same T-shaped ends).  They had been scaled: the south run stood 7" too far south, its legs' ends
+# had one arm of two, the north ends were up to 2 1/2 ft out.  x = 103.583 - E, z = 103.583 - N; a path runs between the ends' middles (the channel goes half its width on)
+_X = lambda e: 103.5833 - fi(e)
+MOUTH = fi("2'-8\"")                                               # the branch from the pit to the run: 1'-4" + 1'-4"
+_NR, _SR, _NP, _SP = _X("181'-2\""), _X("27'-0\""), _X("91'-4\""), _X("113'-4\"")   # the runs' and the branches' middles
+_H = fi("1'-1\"")
+_nz, _sz = _NR - _H - fi("5'-1\""), _SR + _H + fi("3'-4\"")          # the pits' faces toward the runs
+_px = lambda c: c - MOUTH / 2 - fi("3'-11\"")
+CONDPITS = [cpit(_px(_NP), _nz - fi("8'-10\""), _NP, 'S', 'SCA-1 detail 8-AB4-3A (north condensate pit), 8-AB4-3.1, 3.2'),
+            cpit(_px(_SP), _sz, _SP, 'N', 'SCA-1 detail 8-AB4-3A (south condensate pit), 8-AB4-3.1, 3.2')]
+for _c in CONDPITS: _c['mouth_w'] = MOUTH
+_NW, _NE, _SW, _SE = _X("124'-7\""), _X("79'-7\""), _X("167'-7\""), _X("83'-3\"")   # the legs' middles
+_a1, _a2, _a3 = _X("165'-4\""), _X("168'-0\""), _X("48'-0\"")                      # their arms' middles
 TRENCHES = [
-    dict(path=[(12.7, -83.46), (12.7, -77.3), (-21.3, -77.3), (-21.3, -61.6), (-25.9, -61.6)], src='SCA-1: the trench from the north condensate pit, west (124\'-7")'),
-    dict(path=[(12.7, -77.3), (24.1, -77.3), (24.1, -61.4)], src='SCA-1: the trench from the north condensate pit, east (79\'-7")'),
-    dict(path=[(-10.35, 81.6), (-10.35, 77.2), (-63.9, 77.2), (-63.9, 54.4), (-68.0, 54.4)], src='SCA-1: the trench from the south condensate pit, west (113\'-4", 167\'-7")'),
-    dict(path=[(-10.35, 77.2), (20.45, 77.2), (20.45, 54.6), (24.0, 54.6)], src='SCA-1: the trench from the south condensate pit, east (83\'-3")'),
+    dict(path=[(_NP, _nz), (_NP, _NR)], w=MOUTH, src='SCA-1: from the north condensate pit to the trench (91\'-4", 1\'-4" each side)'),
+    dict(path=[(_NW, _NR), (_NE, _NR)], src='SCA-1: the north trench (181\'-2")'),
+    dict(path=[(_NW, _NR), (_NW, _a1 + fi("1'-0\""))], src='SCA-1: its west leg (124\'-7"), 1\'-0" past the arm'),
+    dict(path=[(_NW, _a1), (_NW - fi("3'-0\""), _a1)], src='SCA-1: the west leg\'s arm (165\'-4", 3\'-0")'),
+    dict(path=[(_NE, _NR), (_NE, _a2)], src='SCA-1: its east leg (79\'-7")'),
+    dict(path=[(_NE, _a2), (_NE - fi("1'-7\""), _a2)], src='SCA-1: the east leg\'s arm (168\'-0", 1\'-7")'),
+    dict(path=[(_SP, _sz), (_SP, _SR)], w=MOUTH, src='SCA-1: from the south condensate pit to the trench (113\'-4", 1\'-4" each side)'),
+    dict(path=[(_SW, _SR), (_SE, _SR)], src='SCA-1: the south trench (27\'-0")'),
+    dict(path=[(_SW, _SR), (_SW, _a3)], src='SCA-1: its west leg (167\'-7")'),
+    dict(path=[(_SW - fi("2'-0\""), _a3), (_SW + fi("2'-4\""), _a3)], src='SCA-1: the west leg\'s two arms (48\'-0", 2\'-0" and 2\'-4")'),
+    dict(path=[(_SE, _SR), (_SE, _a3)], src='SCA-1: its east leg (83\'-3")'),
+    dict(path=[(_SE - fi("5'-6\""), _a3), (_SE + fi("6'-0\""), _a3)], src='SCA-1: the east leg\'s two arms (48\'-0", 5\'-6" and 6\'-0")'),
 ]
 TRENCH = dict(inner_w=fi("2'-2\""), depth=fi("2'-1\""), wall=0.5, floor=0.5)
 

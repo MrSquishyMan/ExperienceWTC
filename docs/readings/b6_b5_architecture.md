@@ -69,6 +69,20 @@ Sill over El 242, from A-A-8's notes and **measured on the mechanical sections M
 - **Closet's door:** A-A-8 (rev 6, 1/8") has it at the west wall, A-A-11 (rev 9, 1/4") in the middle: A-A-11.
 - **East doors by 254 - 257:** scheduled 6'-0" x 8'-0" (B-7), drawn about 4'-8" wide: the schedule.
 
+### Every wall against its string (v2.15.1, the user: "make sure they are the right thicknesses, find their dim strings, and are all lined up correctly")
+The user's Revit sheet A-A-8 agrees with every thickness (1'-0", 6", 4", 3") and with the outer wall within 0.4".  Where it differs from the originals, the originals (the user).
+| Wall | String (E from the east, N from the south) | State |
+|---|---|---|
+| Plenum, north and south long walls | N 145'-8 1/2" / 146'-8 1/2"; N 61'-5 1/2" | as built (the Revit about 2" off) |
+| Plenum's bay by 608 / 509 | N 145'-8 1/2" less 14'-0 1/2" = 131'-8", 130'-8"; E 15'-8" / 14'-8" | as built |
+| Plenum's west wall; bay by 1009 | E 205'-9", N 62'-7"; E 22'-7" | as built |
+| **The alcove's west wall** | E 64'-1" (worn), then 27'-6" clear | **moved 2" east** (it stood at E 64'-3"); its gap to 707's block is now the drawn one |
+| **The walls from the alcove to 608 and 908** | E 36'-7" = 64'-1" less 27'-6" | **moved 1" west** (E 36'-6") |
+| The core (A-A-11) | E 116'-9", 106'-9", 99'-8", 88'-7", 78'-2" / 77'-2", 117'-5 1/2"; N 109'-8", 108'-2", 92'-9 1/2", 92'-3 1/2", 86'-3 1/2" / 85'-3 1/2" | as built |
+| Corridor | E 89'-1" / 82'-1", 6'-0" clear | as built |
+| Stair J-4 (A-A-18) | E 32'-0", 28'-0" / 27'-6"; closes with 4'-0", 5'-6 1/2", 3'-10 1/2" | as built |
+| Northwest pocket, north end | the figures too worn to read | kept: 0.4" and 1.4" from the Revit |
+
 ## Doors (mark: type / buck, hardware; A-A-6)
 | Where | Mark | Leaf |
 |---|---|---|
@@ -82,6 +96,10 @@ Sill over El 242, from A-A-8's notes and **measured on the mechanical sections M
 | K-1: NW; vestibule; south; east; SE | A-4 / L 11; A-2 / P 7; A-6 (?) / L 7; A-2 / P 6; A-2 / P 11 | 3'-0" x 7'-0"; A-4 swings 180 deg |
 | B5: electric closet | **C-10** / P 1 | **2'-6" x 4'-0"**, louvred |
 | B5: J-4 north, stair; K-1 | A-2 / P 11, 7; A-2 / P 7 | 3'-0" x 7'-0" |
+**As built in v2.15.1 (`src/building/door_set.ts`), from A-A-6 rev 33:** bucks P, Y, Z / Z1 of bent sheet, No. 16, No. 14 in walls of 8" or more and over 4'-0" (its schedule of gauges): 1 1/4" faces 1/2" proud, 2" rebate, stop 5/8" x 1 3/4", mitred head; Y and Z1 with the neoprene gasket on the stop and the sill (1/2" under the leaf, 1 1/4" behind).  The schedule's columns: all F.P.S.C. (fireproof, self-closing) with a 1 1/2 hour label, but C-18, F.P. only (no closer), louvre 2 sq ft at most.
+**The hardware sets 1, 3, 6, 7, 8, 10, 11 are numbers only: their list was in the specification.**  Kinds off two photographs of the towers' stair doors (Dropbox `3 - Photos & Videos/.../1 - North Tower/Stairwell Entrancec.jpg`, floor 77; `106 Floor Stairs.png`): mortise lock, round knob on a rose, key cylinder 4" above it, five-knuckle butts, closer on the pull side with two arms over the head, all in one paint.  Sizes ASSUMED (ANSI).  The crossbar on doors one leaves by: RULES 29, ASSUMED make.  The plenum's two doors have the closer on the push side (a beam's casing stands on the head of the west one).
+Checks: `tools/plans/door_walk.ts` (the player at every door, shut and open), `tools/plans/door_check.ts` (all moving parts against each other and what stands round them at five openings).
+
 All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 242'-6"" (?) at the outer doors of J-4 and K-1.
 
 ## F.E. 50, the only elevator on these levels
@@ -98,10 +116,12 @@ By 1101, by 509, by 1206, Stair J-4, Stair K-1.
 ## From the photographs next door (ASSUMED to hold for this room)
 Block walls and block-wrapped columns painted cream, a black band about 10" high at the foot; machine pads' edges black; grey floor; hung fluorescent lights with open white reflectors, two tubes; everything overhead dark.
 
+**The towers' yellow (v2.15.4):** the user's photograph of 2026-12-23 (duct heaters before a block wall): golden mustard on the bare block, joints showing, up to the ceiling; lit by the flash about sRGB 216, 194, 129.  Also `RE-SORT/10 - Subgrade/Miscellaneous Unknown MERs` (6MVC-005X, 2MVC-006X), warmer in lamp light.
+
 ## The questions to the user, each with what is done unless they say otherwise
-1. **507 - 508:** 7'-0" (architect, 1970) or 8'-6" (mechanical, 1972)?  -> 8'-6", the later sheet.
+1. **507 - 508:** 7'-0" (architect, 1970) or 8'-6" (mechanical, 1972)?  -> 8'-6", the later sheet (looked at again 2026-12-24 with the user's cut-out: MIN. 5'-0" and VAR. 3'-6", one over the other).
 2. **B5's electric closet door**, 4'-0" high as scheduled?  -> as scheduled.
-3. **Paint** as in the generator plant next door (cream, black foot)?  -> yes.
-4. **Fixtures** as in those photographs, 4 ft, two tubes, open reflector?  -> yes; the wall brackets the same lamp on a bracket (ASSUMED).
-5. **Sprayed fireproofing:** on the diagonal bracing only, as A-A-18 notes, the beams overhead left as they are?  -> yes.
+3. **Paint** as in the generator plant next door (cream, black foot)?  -> no (the user): yellow, all walls facing the MER, no band.
+4. **Fixtures** as in those photographs, 4 ft, two tubes, open reflector?  -> no (the user): off Tower A's electrical sheets, one or two tubes.
+5. **Sprayed fireproofing:** on the diagonal bracing only, as A-A-18 notes, the beams overhead left as they are?  -> no (the user): all exposed steel, the asbestos-containing mineral fibre at these levels.
 6. **Beyond the tower's outer wall** (elevator lobby, generator and refrigeration rooms, tenant storage: other contracts): doors shut and locked, saying what is behind; Stair K-1 with its walls built, being on this contract's sheet?  -> yes.

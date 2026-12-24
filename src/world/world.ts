@@ -69,6 +69,8 @@ export interface EmitterDef {
 export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts'>> { id: number; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[];
   /** v2.14.2: of its built faces, those covered only while the structure's concrete is shown (src/world/cull.ts): not drawn then */
   inner: number;
+  /** v2.15.1: a moving piece's own axes in the frame of what carries it (moveSolid turns them by the carrier's yaw), and the solid whose mesh it is drawn with */
+  own?: [V3, V3, V3]; lead?: number;
   /** v2.14.3: a piece of a round pipe: a point of the pipe's axis, the axis' direction, its outside radius (world, ft): the texture is laid round the pipe, not on
    *  each facet by itself (tools/unreal/export.ts) */
   round?: { p: V3; d: V3; r: number } }
@@ -129,7 +131,6 @@ export class World {
     }
     if (s.cuts.length > MAX_CUTS) throw new Error(`more than ${MAX_CUTS} cuts (${d.src})`);
     s.faces = (s.faces & FACE.ALL) | (((1 << s.cuts.length) - 1) << 6);
-    if (s.cuts.length && s.dynamic) throw new Error(`a moving solid cannot be cut (${d.src})`);
     if (!(s.h[0] > 0 && s.h[1] > 0 && s.h[2] > 0)) throw new Error(`solid with non-positive size (${d.src})`);
     if (this.skip?.(s.tag)) { s.id = -1; return s; }
     this.solids.push(s);
@@ -155,7 +156,7 @@ export class World {
   }
   moveSolid(id: number, c: V3, yaw: number): void {
     const s = this.solids[id]; if (!s.dynamic) throw new Error('only dynamic solids move');
-    s.c = [...c] as V3; s.yaw = yaw; s.basis = yawBasis(yaw); this.emit({ kind: 'solid', id });
+    s.c = [...c] as V3; s.yaw = yaw; s.basis = turned(s.own, yaw); this.emit({ kind: 'solid', id });
   }
   private emit(e: WorldEvent) { for (const l of this.listeners) l(e); }
 
@@ -172,6 +173,12 @@ export type WorldEvent = { kind: 'emitter'; id: number } | { kind: 'circuit'; ci
 export function yawBasis(yaw: number): [V3, V3, V3] {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   return [[c, 0, -s], [0, 1, 0], [s, 0, c]];
+}
+
+/** a moving piece's axes: its own ones in its carrier's frame, turned with the carrier */
+export function turned(own: [V3, V3, V3] | undefined, yaw: number): [V3, V3, V3] {
+  const B = yawBasis(yaw); if (!own) return B;
+  return own.map(v => [B[0][0] * v[0] + B[2][0] * v[2], v[1], B[0][2] * v[0] + B[2][2] * v[2]]) as [V3, V3, V3];
 }
 
 export function solidAABB(s: { c: V3; h: V3; basis: [V3, V3, V3] }): { min: V3; max: V3 } {

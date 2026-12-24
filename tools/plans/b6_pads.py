@@ -81,6 +81,18 @@ def write(t, rows, sheet):
             for s in min((strips(q, 0), strips(q, 1)), key=len):
                 s = [v for i, v in enumerate(s) if max(abs(v[0] - s[i - 1][0]), abs(v[1] - s[i - 1][1])) > 1e-3]
                 out.append(dict(name=name, pts=[[round(v[0], 3), round(v[1], 3)] for v in s], h=k))
+    # v2.15.1 (the user: "check that the pads aren't covering the trenches"): no pad on a condensate trench or its cover's edge angle (2" in the floor)
+    FD = json.load(open(os.path.join(ROOT, f'data/tower_{t}/foundations.json'), encoding='utf-8'))
+    for r in FD.get('trenches') or []:
+        h, e = FD['trench']['inner_w'] / 2, 2 / 12; w = (r['w'] / 2 if 'w' in r else h)
+        for a, b in zip(r['path'], r['path'][1:]):
+            lo, hi = [], []
+            for k in (0, 1):
+                d = (w if a[k] == b[k] else h) + e; lo.append(min(a[k], b[k]) - d); hi.append(max(a[k], b[k]) + d)
+            for p in out:
+                q = p['pts']
+                for k in (0, 1): q = half(q, k, 1, lo[k]) and half(half(q, k, 1, lo[k]), k, -1, hi[k])
+                if len(q) > 2 and abs(sum(q[i - 1][0] * q[i][1] - q[i][0] * q[i - 1][1] for i in range(len(q)))) / 2 > 1e-4: raise SystemExit(f"Tower {t.upper()}: the pad {p['name']} lies on a trench ({r['src']})")
     f = os.path.join(ROOT, f'data/tower_{t}/b6_pads.json')
     with open(f, 'w', encoding='utf-8', newline='\n') as o: json.dump(dict(sheet=sheet, floor=242.0, pads=out), o, indent=0)
     print(t, len(rows), 'pads in', len(out), 'pieces')
