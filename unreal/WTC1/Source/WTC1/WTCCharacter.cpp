@@ -3,6 +3,7 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -11,9 +12,15 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
+#include "GameFramework/PlayerState.h"
 #include "InputCoreTypes.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
+#include "WTCClock.h"
 #include "WTCCover.h"
 #include "WTCDoor.h"
+#include "WTCLan.h"
 #include "WTCPlayerController.h"
 #include "WTCSettings.h"
 #include "WTCWays.h"
@@ -52,6 +59,28 @@ AWTCCharacter::AWTCCharacter()
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationRoll = false;
 	BaseEyeHeight = (EYE - HEIGHT / 2.f) * FT;
+
+	// v2.14.10: a good flashlight of 2001, with a filament's warm light: a bright middle some 10 degrees wide and a dim ring round it (ASSUMED: 2,500 candela)
+	Torch = CreateDefaultSubobject<USpotLightComponent>(TEXT("Torch"));
+	Torch->SetupAttachment(GetCapsuleComponent());
+	Torch->SetUsingAbsoluteRotation(true);
+	Torch->SetIntensityUnits(ELightUnits::Candelas);
+	Torch->SetIntensity(2500.f);
+	Torch->SetInnerConeAngle(4.f);
+	Torch->SetOuterConeAngle(20.f);
+	Torch->SetAttenuationRadius(6000.f);
+	Torch->SetSourceRadius(2.f);
+	Torch->bUseTemperature = true;
+	Torch->SetTemperature(3200.f);
+	Torch->SetVisibility(false);
+
+	// v2.14.11: other players pass through one another (nobody is shut in by a friend in a doorway), and one more may always come in at the start
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	SpawnCollisionHandlingMethod = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	bAlwaysRelevant = true;
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> R0(TEXT("/Engine/BasicShapes/Cylinder.Cylinder")), B0(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> C0(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	Round = R0.Object; Ball = B0.Object; Cloth = C0.Object;
 	CrouchedEyeHeight = (EYE_CROUCH - HEIGHT_CROUCH / 2.f) * FT;
 
 	UCharacterMovementComponent* M = GetCharacterMovement();
@@ -74,6 +103,9 @@ AWTCCharacter::AWTCCharacter()
 	M->AirControl = 0.35f;
 	M->MaxFlySpeed = FLY * FT;
 	M->BrakingDecelerationFlying = 8000.f;
+	// v2.14.11: a visitor's body is where its own game says (ladders, steep stairs, flying and the settings' pace are that game's)
+	M->bIgnoreClientMovementErrorChecksAndCorrection = true;
+	M->bServerAcceptClientAuthoritativePosition = true;
 }
 
 void AWTCCharacter::BeginPlay()
@@ -137,6 +169,7 @@ void AWTCCharacter::SetEyeAt(FVector Eye, FRotator Look)
 	Yaw = static_cast<float>(Look.Yaw); Pitch = FMath::Clamp(static_cast<float>(Look.Pitch), -PITCH_MAX, PITCH_MAX); bLookInit = true;
 	if (AController* C = GetController()) C->SetControlRotation(FRotator(Pitch, Yaw, 0.f));
 	Eyes->SetRelativeLocation(FVector(0.f, 0.f, EyeOverFeet - Half));
+	if (UWTCClock* K = GetWorld()->GetSubsystem<UWTCClock>()) { K->bHold = true; K->EyeAtOnce(); }   // v2.14.10: a script's view: the day stands still, the eye is there at once
 }
 
 AActor* AWTCCharacter::PlaceTestBox(FVector Base, FVector Size, float BoxYaw)
@@ -174,6 +207,7 @@ void AWTCCharacter::SetLook(FRotator Look)
 
 void AWTCCharacter::Drive(float Forward, float Right, bool bRun, bool bJump, bool bCrouch)
 {
+	if (UWTCClock* K = GetWorld()->GetSubsystem<UWTCClock>()) K->bHold = true;
 	bDriven = true;
 	DForward = FMath::Clamp(Forward, -1.f, 1.f); DRight = FMath::Clamp(Right, -1.f, 1.f);
 	bDRun = bRun; bDJump = bJump; bDCrouch = bCrouch;
@@ -182,6 +216,7 @@ void AWTCCharacter::Drive(float Forward, float Right, bool bRun, bool bJump, boo
 void AWTCCharacter::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (!IsLocallyControlled()) { if (GetNetMode() != NM_Standalone) TickFigure(Dt); return; }   // v2.14.11: another player's body
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (!PC) return;
 
@@ -194,6 +229,7 @@ void AWTCCharacter::Tick(float Dt)
 	auto Down = [PC, bKeys](const FKey& K) { return bKeys && PC->IsInputKeyDown(K); };
 	const bool bMouse = bKeys && !(WPC && WPC->IsMouseFree());
 	if (bKeys && Pressed(EKeys::G)) SetGod(!bGod);
+	if (bKeys && Pressed(EKeys::F)) SetTorch(!bTorch);   // v2.14.10
 	// v2.7.10: E uses what is in reach (a click too, but a click does not let go of a ladder)
 	if (bKeys && Pressed(EKeys::E)) UseAs(true);
 	else if (bMouse && Pressed(EKeys::LeftMouseButton)) UseAs(false);
@@ -279,6 +315,115 @@ void AWTCCharacter::Tick(float Dt)
 	// Unreal keeps a walking body 1.9 - 2.4 cm over the floor: the eyes are put over the floor itself, as the viewer's
 	const float Gap = M->IsMovingOnGround() ? M->CurrentFloor.GetDistanceToFloor() : 0.f;
 	Eyes->SetRelativeLocation(FVector(0.f, Bx * FT, EyeOverFeet - Half - Gap + By * FT));
+	if (bTorch) HoldTorch(Dt, Eyes->GetComponentLocation(), FRotator(Pitch, Yaw, 0.f));
+}
+
+// ------------------------------------------------------------------------------------------------ v2.14.10: the flashlight; v2.14.11: the others
+
+void AWTCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME_CONDITION(AWTCCharacter, bTorch, COND_SkipOwner);
+}
+
+void AWTCCharacter::SetTorch(bool bOn)
+{
+	bTorch = bOn;
+	OnRep_Torch();
+	if (GetNetMode() == NM_Client) ServerTorch(bOn);
+}
+
+void AWTCCharacter::ServerTorch_Implementation(bool bOn) { bTorch = bOn; OnRep_Torch(); }
+
+void AWTCCharacter::OnRep_Torch()
+{
+	if (bTorch) HoldTorch(0.f, GetPawnViewLocation(), GetBaseAimRotation());   // (up where the view is, not swinging round to it)
+	Torch->SetVisibility(bTorch);
+}
+
+void AWTCCharacter::HoldTorch(float Dt, const FVector& Eye, const FRotator& Look)
+{
+	const FRotator Turned = Dt > 0.f ? FMath::RInterpTo(Torch->GetComponentRotation(), Look, Dt, 16.f) : Look;
+	const FRotationMatrix M(FRotator(0.f, Look.Yaw, 0.f));
+	// in the right hand, 0.7 ft aside and 0.9 ft under the eyes
+	Torch->SetWorldLocationAndRotation(Eye + M.GetUnitAxis(EAxis::Y) * (0.7f * FT) + M.GetUnitAxis(EAxis::X) * (0.5f * FT) - FVector(0.f, 0.f, 0.9f * FT), Turned);
+}
+
+void AWTCCharacter::ServerCover_Implementation(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying)
+{
+	if (!Cover || !Cover->Use(this, AtFeet, GetCapsuleComponent()->GetScaledCapsuleRadius(), bFlying)) return;
+	if (AWTCGameState* G = GetWorld()->GetGameState<AWTCGameState>()) G->NoteCover(Cover);
+}
+
+void AWTCCharacter::MakeFigure()
+{
+	Figure = NewObject<USceneComponent>(this);
+	Figure->SetupAttachment(GetCapsuleComponent());
+	Figure->RegisterComponent();
+	// a shirt each, by the order they came in
+	static const FLinearColor SHIRT[] = { FLinearColor(0.035f, 0.07f, 0.16f), FLinearColor(0.17f, 0.035f, 0.025f), FLinearColor(0.045f, 0.1f, 0.05f), FLinearColor(0.09f, 0.05f, 0.13f), FLinearColor(0.2f, 0.14f, 0.05f) };
+	const int32 Who = GetPlayerState() ? GetPlayerState()->GetPlayerId() : 0;
+	const FLinearColor Shirt = SHIRT[FMath::Abs(Who) % UE_ARRAY_COUNT(SHIRT)], Skin(0.42f, 0.24f, 0.16f), Trousers(0.012f, 0.014f, 0.024f), Shoes(0.005f, 0.005f, 0.005f), Hair(0.012f, 0.007f, 0.004f);
+	auto Part = [this](USceneComponent* On, UStaticMesh* Shape, const FVector& At, const FVector& Size, const FLinearColor& Colour)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+		C->SetupAttachment(On);
+		C->SetStaticMesh(Shape);
+		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		C->SetRelativeLocation(At); C->SetRelativeScale3D(Size / 100.f);   // (the engine's shapes are 1 m across)
+		if (UMaterialInstanceDynamic* I = UMaterialInstanceDynamic::Create(Cloth, this)) { I->SetVectorParameterValue(TEXT("Color"), Colour); C->SetMaterial(0, I); }
+		C->RegisterComponent();
+	};
+	auto Joint = [this](USceneComponent* On, const FVector& At) { USceneComponent* J = NewObject<USceneComponent>(this); J->SetupAttachment(On); J->SetRelativeLocation(At); J->RegisterComponent(); return J; };
+	// cm over the floor, X forward: 5'-10"
+	Part(Figure, Round, FVector(0, 0, 117), FVector(24, 40, 52), Shirt);
+	Part(Figure, Ball, FVector(0, 0, 143), FVector(24, 44, 20), Shirt);
+	Part(Figure, Round, FVector(0, 0, 91), FVector(24, 37, 4), Shoes);         // the belt
+	Part(Figure, Ball, FVector(0, 0, 88), FVector(25, 37, 22), Trousers);
+	Part(Figure, Round, FVector(0, 0, 152), FVector(11, 11, 12), Skin);
+	Part(Figure, Ball, FVector(1, 0, 165), FVector(20, 16.5, 25), Skin);
+	Part(Figure, Ball, FVector(-1.5, 0, 169), FVector(20.5, 17.5, 21), Hair);
+	Part(Figure, Ball, FVector(11.5, 0, 163.5), FVector(4, 3, 5), Skin);       // the nose: which way it looks
+	Limbs.Reset();
+	for (const double S : { -1.0, 1.0 })
+	{
+		USceneComponent* Leg = Joint(Figure, FVector(0, S * 9.5, 86));
+		Part(Leg, Round, FVector(0, 0, -40), FVector(15, 15, 80), Trousers);
+		Part(Leg, Ball, FVector(5, 0, -82), FVector(29, 10.5, 10), Shoes);
+		Limbs.Add(Leg);
+	}
+	for (const double S : { -1.0, 1.0 })
+	{
+		USceneComponent* Arm = Joint(Figure, FVector(0, S * 24.5, 143));
+		Arm->SetRelativeRotation(FRotator(0.0, 0.0, -S * 5.0));
+		Part(Arm, Ball, FVector(0, 0, 0), FVector(13, 13, 13), Shirt);
+		Part(Arm, Round, FVector(0, 0, -29), FVector(10, 10, 58), Shirt);
+		Part(Arm, Ball, FVector(0, 0, -63), FVector(9, 6, 15), Skin);
+		Limbs.Add(Arm);
+	}
+}
+
+void AWTCCharacter::TickFigure(float Dt)
+{
+	if (!Figure) MakeFigure();
+	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const FVector V = GetVelocity();
+	const float Vg = static_cast<float>(FVector(V.X, V.Y, 0.0).Size()) / FT, Vz = static_cast<float>(FMath::Abs(V.Z)) / FT;
+	const bool bLadder = GetCharacterMovement()->MovementMode == MOVE_Custom && Vz > Vg;
+	// a stride in 5 ft (up a ladder, two rungs)
+	Stride = FMath::Fmod(Stride + (bLadder ? Vz * 1.5f : Vg) * Dt * (2.f * UE_PI / 5.f), 2.f * UE_PI);
+	Swing = FMath::FInterpTo(Swing, FMath::Clamp((bLadder ? Vz : Vg) / 5.3f, 0.f, 1.5f), Dt, 8.f);
+	const float A = 24.f * Swing * FMath::Sin(Stride);
+	Figure->SetRelativeLocation(FVector(0.f, 0.f, -Half));
+	Figure->SetRelativeScale3D(FVector(1.f, 1.f, bIsCrouched ? HEIGHT_CROUCH / HEIGHT : 1.f));
+	if (Limbs.Num() == 4)
+	{
+		Limbs[0]->SetRelativeRotation(FRotator(A, 0.f, 0.f)); Limbs[1]->SetRelativeRotation(FRotator(-A, 0.f, 0.f));
+		Limbs[2]->SetRelativeRotation(FRotator(-0.8f * A, 0.f, 5.f));
+		// (the right arm holds the flashlight up)
+		Limbs[3]->SetRelativeRotation(FRotator(bTorch ? 70.f : 0.8f * A, 0.f, -5.f));
+	}
+	if (bTorch) HoldTorch(Dt, GetActorLocation() + FVector(0.f, 0.f, (bIsCrouched ? EYE_CROUCH : EYE) * FT - Half), GetBaseAimRotation());
 }
 
 // ------------------------------------------------------------------------------------------------ v2.7.10: E, ladders, steep stairs, the feet's sounds
@@ -310,7 +455,12 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 	if (LadderIdx < 0 && !Mv.IsSet())
 	{
 		if (AWTCDoor* D = DoorInView()) { D->Toggle(); return true; }
-		if (AWTCCover* C = CoverInView()) if (C->Use(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), bGod)) return true;
+		// v2.14.11: a visitor asks the host to; the host tells the others
+		if (AWTCCover* C = CoverInView(); C && GetNetMode() == NM_Client)
+		{
+			if (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), bGod) == EWTCCoverUse::Ready) { ServerCover(C, Feet(), bGod); return true; }
+		}
+		else if (C) if (C->Use(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), bGod)) { if (AWTCGameState* G = GetWorld()->GetGameState<AWTCGameState>()) G->NoteCover(C); return true; }
 	}
 	if (bGod) return false;
 	UCharacterMovementComponent* M = GetCharacterMovement();

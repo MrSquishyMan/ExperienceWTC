@@ -107,6 +107,7 @@ def step(dt):
         if 'post' in v: post(v['post'])
         for k, x in v.get('options', {}).items(): pc.set_option(k, x)   # v2.10.8: a layer hidden, as in the Options
         if 'time' in v: h, m, *s = [int(x) for x in v['time'].split(':')]; pc.set_time_of_day(h * 3600 + m * 60 + (s[0] if s else 0))   # v2.8.9: the clock
+        if 'torch' in v: pawn.set_torch(bool(v['torch']))   # v2.14.10: the flashlight
         if v['at'] == 'sun': az, up = math.radians(pc.get_sun_angles().x - 29), math.radians(pc.get_sun_angles().y); v['at'] = [v['eye'][0] + 50 * math.sin(az) * math.cos(up), v['eye'][1] + 50 * math.sin(up), v['eye'][2] - 50 * math.cos(az) * math.cos(up)]   # (WTCClock: plan north 29 degrees)
         a, b = ue(v['eye']), ue(v['at']); pawn.set_eye_at(unreal.Vector(*a), rot_to(a, b)); st.update(placed=True, t=0.0, ev=[], shot=False)
         try: unreal.AutomationLibrary.finish_loading_before_screenshot()

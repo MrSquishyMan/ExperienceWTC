@@ -46,6 +46,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsOnItsWay() const { return T < 1.f; }
 
+	/** v2.14.11: where it lies, or is on its way to; as the host's lies (a visitor's game: AWTCGameState) */
+	FVector GetTo() const { return To; }
+	void Follow(bool bBeAside, const FVector& At);
+
 	/** its place over the trench (its middle) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FVector GetHome() const { return Home; }
@@ -67,6 +71,7 @@ private:
 	/** 0 .. 1 along the move */
 	float T = 1.f;
 	bool bAside = false;
+	void Carry(const FVector& Spot);
 
 	void Set(float InT);
 	bool FindSpot(const AActor* Body, const FVector& Feet, FVector& At) const;

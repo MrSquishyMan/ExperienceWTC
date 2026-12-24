@@ -240,7 +240,8 @@ def end_cover(name, S):
     elif name == 'cover_drop': check('cover: the body walks into the open trench and stands on its floor', abs(z + 63.5) < 4 and mode().startswith('MOVE_WALKING'), f'feet {z:+.1f} cm, {(loc()[1] - C["home"][1]) * C["side"]:+.0f} cm from its middle, mode {mode()}')
     elif name == 'cover_in':
         h = pawn.get_hint(); u = pawn.use(); check('cover: not put back over the body in the trench', h == 'step out of the trench to put the cover back' and not u and it.is_aside(), f'{h!r}, use {u}')
-    elif name == 'cover_out': check('cover: a jump out of the trench', abs(z) < 4 and mode().startswith('MOVE_WALKING'), f'feet {z:+.1f} cm, mode {mode()}')
+    elif name == 'cover_out': check('cover: a jump out of the trench', (abs(z) < 4 or abs(z - 27.5) < 4) and   # (v2.14.9: or on the 10" pad beside it)
+                                   mode().startswith('MOVE_WALKING'), f'feet {z:+.1f} cm, mode {mode()}')
     elif name == 'cover_back':
         e = math.dist(p, C['home']); check('cover: put back exactly where it lay', C['hint_back'] == 'E   put the cover back' and C['used_back'] and not it.is_aside() and e < 0.01, f'{C["hint_back"]!r}, {e:.4f} cm off')
     elif name == 'cover_on':

@@ -38,6 +38,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void Resume();
 
+	/** v2.14.11, L: the LAN menu over the walk (WTCLan) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void OpenLan();
+	/** the scripts' way: "host", "stop", "join <code>", "leave", "name <name>", or "": "<state> <code> | <names> | <message>" */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString Lan(const FString& Command);
+
+	/** v2.14.10: how fast the day runs now (Options, while one walks; a visitor's: the host's), times real time */
+	float GetDaySpeed() const;
+	/** the settings reach the body (the field of view, at once also when paused), the site (layers, the view) and the sounds */
+	void ApplyToWorld();
+
+	virtual void AcknowledgePossession(APawn* P) override;
+
 	/** the mouse freed without pausing (Tab), or taken back (Tab again, or a click on the view) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetMouseFree(bool bFree);
@@ -143,8 +157,10 @@ private:
 	double InfoAt = 0.0, InfoSum = 0.0;
 	int32 InfoFrames = 0;
 	void UpdateInfo(float DeltaTime);
-	/** the settings reach the body (the field of view, at once also when paused), the site (layers, the view) and the sounds */
-	void ApplyToWorld();
+	/** the game stood still, unless others are in it (v2.14.11) */
+	void Freeze(bool bOn);
+	bool bArrived = false;
+	void Arrive();
 
 	UPROPERTY()
 	TObjectPtr<ACameraActor> OrbitCam;

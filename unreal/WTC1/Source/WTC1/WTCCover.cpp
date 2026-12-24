@@ -60,11 +60,21 @@ bool AWTCCover::Use(const AActor* Body, const FVector& Feet, float Radius, bool 
 	if (Ask(Body, Feet, Radius, bIgnoreBody) != EWTCCoverUse::Ready) return false;
 	FVector Spot = Home;
 	if (!bAside && !FindSpot(bIgnoreBody ? nullptr : Body, Feet, Spot)) return false;
+	Carry(Spot);
+	return true;
+}
+
+void AWTCCover::Follow(bool bBeAside, const FVector& At)
+{
+	if (bBeAside != bAside) Carry(bBeAside ? At : Home);
+}
+
+void AWTCCover::Carry(const FVector& Spot)
+{
 	From = GetActorLocation(); To = Spot; bAside = !bAside; T = 0.f;
 	// carried, it passes the body (it does not push it); set down, it is solid again
 	GetStaticMeshComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	SetActorTickEnabled(true);
-	return true;
 }
 
 void AWTCCover::Tick(float Dt)
@@ -107,12 +117,12 @@ FVector AWTCCover::FindPlace() const
 bool AWTCCover::FindSpot(const AActor* Body, const FVector& Feet, FVector& At) const
 {
 	struct FTry { FVector2D P; double Cost; };
-	TArray<FTry, TInlineAllocator<360>> Tries;
+	TArray<FTry, TInlineAllocator<600>> Tries;
 	const FVector2D H(Home.X, Home.Y), Side = Body ? (FVector2D(Feet.X, Feet.Y) - H).GetSafeNormal() : FVector2D::ZeroVector;
 	for (int32 Ax = 0; Ax < 2; ++Ax)
 		for (const double S : { 1.0, -1.0 })
-			for (const double Out : { 0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0 })       // farther out, where the first place is taken
-				for (const double Slide : { 0.0, 0.5, -0.5, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0, 4.0, -4.0 })   // and along
+			for (const double Out : { 0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0 })       // farther out, where the first place is taken
+				for (const double Slide : { 0.0, 0.5, -0.5, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0 })   // and along
 				{
 					FVector2D D = FVector2D::ZeroVector; D[Ax] = S * (2.0 * Half[Ax] + MARGIN + Out * FT); D[1 - Ax] = Slide * FT;
 					// the shortest carry first; the body's own side last

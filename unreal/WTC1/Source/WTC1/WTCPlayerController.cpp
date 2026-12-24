@@ -4,6 +4,7 @@
 #include "WTCBench.h"
 #include "WTCCharacter.h"
 #include "WTCClock.h"
+#include "WTCLan.h"
 #include "WTCMenu.h"
 #include "WTCSettings.h"
 #include "WTCSite.h"
@@ -18,6 +19,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/GameModeBase.h"
+#include "GameFramework/PlayerStart.h"
 #include "GeneralProjectSettings.h"
 #include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
@@ -104,6 +106,7 @@ void AWTCPlayerController::BeginPlay()
 		Cam->SetConstraintAspectRatio(false);
 	}
 	PlaceOrbitCam();
+	if (UWTCSettings* S = UWTCSettings::Get()) if (GetNetMode() != NM_Client) S->SetHostMask(-1);   // v2.14.11: home again: its own layers
 	if (UWTCSettings* S = UWTCSettings::Get()) S->OnGameStarted();   // a first run: the project's defaults applied and written
 	ApplyToWorld();   // v2.7.9: the kept layers, view and volumes, from the start
 	if (UGameViewportClient* VC = GetWorld()->GetGameViewport())
@@ -112,6 +115,16 @@ void AWTCPlayerController::BeginPlay()
 		VC->AddViewportWidgetContent(Menu.ToSharedRef(), 10);
 	}
 	ShowMainMenu();
+	if (UWTCLan* L = UWTCLan::Get(this)) if (GetNetMode() != NM_Client && L->TakeNews()) OpenMenuPanel(TEXT("lan"));   // v2.14.11: why the visit is over
+	// started with -wtclan=host, or -wtclan=<code>: at once into the walk, open to others, or to the host (the packaged game's test; a shortcut on the desktop)
+	static bool bAsked = false;
+	if (FString How; !bAsked && FParse::Value(FCommandLine::Get(), TEXT("wtclan="), How))
+	{
+		bAsked = true;
+		if (How == TEXT("host")) { Explore(); Lan(TEXT("host")); }
+		else { OpenMenuPanel(TEXT("lan")); Lan(TEXT("join ") + How); }
+	}
+	Arrive();
 }
 
 void AWTCPlayerController::EndPlay(const EEndPlayReason::Type Reason)
@@ -146,7 +159,7 @@ void AWTCPlayerController::ShowMainMenu()
 {
 	State = EState::Menu;
 	bMouseFree = false;
-	SetPause(false);
+	Freeze(false);
 	if (Menu.IsValid()) Menu->SetMode(SWTCMenu::EMode::Main);
 	if (OrbitCam) SetViewTarget(OrbitCam);
 	MenuInput();
@@ -156,13 +169,16 @@ void AWTCPlayerController::Explore()
 {
 	State = EState::Play;
 	bMouseFree = false;
-	SetPause(false);
+	Freeze(false);
 	if (Menu.IsValid()) Menu->SetMode(SWTCMenu::EMode::Off);
+	if (UWTCClock* K = GetWorld()->GetSubsystem<UWTCClock>()) { K->bHold = false; K->EyeAtOnce(); }   // v2.14.10: the day runs; the eye is here at once
 	// as the viewer: a walk starts at the spawn, standing
 	if (AWTCCharacter* C = Cast<AWTCCharacter>(GetPawn()))
 	{
 		if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
 			if (AActor* Start = GM->FindPlayerStart(this)) C->Respawn(Start->GetActorLocation(), Start->GetActorRotation());
+		if (GetNetMode() == NM_Client)   // v2.14.11: (the rules, which know the start, are the host's)
+			for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It) { C->Respawn(It->GetActorLocation(), It->GetActorRotation()); break; }
 		// v2.14.3: with the structure's concrete hidden there is no floor at the concourse to start on: B6, on the ground
 		const UWTCSettings* S = UWTCSettings::Get();
 		if (S && !S->IsLayerShown(TEXT("concrete")))
@@ -183,7 +199,7 @@ void AWTCPlayerController::PauseWalk()
 	if (State != EState::Play) return;
 	State = EState::Pause;
 	bMouseFree = false;
-	SetPause(true);
+	Freeze(true);
 	if (Menu.IsValid()) Menu->SetMode(SWTCMenu::EMode::Pause);
 	MenuInput();
 }
@@ -192,12 +208,66 @@ void AWTCPlayerController::Resume()
 {
 	if (State != EState::Pause) return;
 	State = EState::Play;
-	SetPause(false);
+	Freeze(false);
 	if (Menu.IsValid()) Menu->SetMode(SWTCMenu::EMode::Off);
 	SetInputMode(FInputModeGameOnly());
 	SetShowMouseCursor(false);
 	FlushPressedKeys();
 	ResumedAt = GetWorld()->GetRealTimeSeconds();   // the Esc that resumed must not pause again
+}
+
+void AWTCPlayerController::Freeze(bool bOn)
+{
+	if (GetNetMode() == NM_Standalone) SetPause(bOn);
+	else if (GetNetMode() == NM_ListenServer && GetWorld()->IsPaused()) SetPause(false);
+}
+
+void AWTCPlayerController::AcknowledgePossession(APawn* P)
+{
+	Super::AcknowledgePossession(P);
+	Arrive();
+}
+
+void AWTCPlayerController::Arrive()
+{
+	// v2.14.11: a visitor is let in: straight into the walk, at the start (the body and the menus may come in either order)
+	if (GetNetMode() != NM_Client || !GetPawn() || !Menu.IsValid() || !HasActorBegunPlay() || bArrived) return;
+	bArrived = true;
+	ApplyToWorld();
+	Explore();
+}
+
+void AWTCPlayerController::OpenLan()
+{
+	if (State == EState::Play) { PauseWalk(); if (Menu.IsValid()) Menu->OpenLan(true); }
+	else if (Menu.IsValid()) Menu->OpenLan(false);
+}
+
+FString AWTCPlayerController::Lan(const FString& Command)
+{
+	UWTCLan* L = UWTCLan::Get(this);
+	if (!L) return FString();
+	FString Do = Command, With;
+	Command.Split(TEXT(" "), &Do, &With);
+	if (Do == TEXT("host")) L->Host();
+	else if (Do == TEXT("stop")) L->Stop();
+	else if (Do == TEXT("join")) L->Join(With);
+	else if (Do == TEXT("leave")) L->Leave();
+	else if (Do == TEXT("name")) { if (UWTCSettings* S = UWTCSettings::Get()) { S->SetPlayerName(With); S->Save(); } }
+	static const TCHAR* N[] = { TEXT("off"), TEXT("hosting"), TEXT("joining"), TEXT("visiting") };
+	return FString::Printf(TEXT("%s %s | %s | %s"), N[static_cast<int32>(L->GetState())], *L->GetCode(), *FString::Join(L->GetNames(), TEXT(", ")), *L->GetMessage());
+}
+
+float AWTCPlayerController::GetDaySpeed() const
+{
+	if (GetNetMode() == NM_Client)
+	{
+		const AWTCGameState* G = GetWorld()->GetGameState<AWTCGameState>();
+		return G ? G->GetHostSpeed() : 0.f;
+	}
+	const UWTCClock* K = GetWorld()->GetSubsystem<UWTCClock>();
+	const bool bRuns = State == EState::Play || GetNetMode() == NM_ListenServer;
+	return bRuns && K && !K->bHold ? UWTCSettings::Read().DaySpeed : 0.f;
 }
 
 void AWTCPlayerController::SetMouseFree(bool bFree)
@@ -224,6 +294,7 @@ void AWTCPlayerController::OpenMenuPanel(const FString& Which)
 	if (!Menu.IsValid()) return;
 	FString W = Which.ToLower(), Panel, Tab;
 	if (W.Split(TEXT("/"), &Panel, &Tab)) { W = Panel; Menu->SetOptionsTab(SWTCMenu::TabIndex(Tab)); }   // "options/controls": at a tab
+	if (W == TEXT("lan")) { Menu->OpenLan(false); return; }
 	Menu->OpenPanel(W == TEXT("experience") ? SWTCMenu::EPanel::Experience : W == TEXT("options") ? SWTCMenu::EPanel::Options
 		: W == TEXT("credits") ? SWTCMenu::EPanel::Credits : SWTCMenu::EPanel::None);
 }
@@ -239,6 +310,7 @@ FString AWTCPlayerController::GetMenuState() const
 		case SWTCMenu::EPanel::Experience: S += TEXT("/experience"); break;
 		case SWTCMenu::EPanel::Options: S += TEXT("/options/") + SWTCMenu::TabName(Menu->GetOptionsTab()); break;
 		case SWTCMenu::EPanel::Credits: S += TEXT("/credits"); break;
+		case SWTCMenu::EPanel::Lan: S += TEXT("/lan"); break;
 		default: break;
 		}
 	}
@@ -343,6 +415,7 @@ FSlateSound AWTCPlayerController::GetMenuSound(bool bClick) const
 
 void AWTCPlayerController::SetTimeOfDay(int32 Seconds)
 {
+	if (GetNetMode() == NM_Client) return;   // v2.14.11: a visitor's clock is the host's
 	if (UWTCClock* C = GetWorld()->GetSubsystem<UWTCClock>()) C->SetTime(Seconds);
 }
 
@@ -414,12 +487,17 @@ void AWTCPlayerController::UpdateInfo(float DeltaTime)
 		LevelName(Preset), GSystemResolution.ResX, GSystemResolution.ResY, S.GetOption(TEXT("resolution")),
 		Frame > 0.0 ? 1.0 / Frame : 0.0, *Limit, Frame * 1000.0, Gpu,
 		*At, bGod ? TEXT("  \u00B7 GOD") : TEXT(""));
+	// v2.14.11: who is here
+	if (const UWTCLan* L = UWTCLan::Get(this); L && L->GetState() != EWTCLan::Off)
+		InfoText += (L->GetState() == EWTCLan::Hosting ? TEXT("\nLAN     hosting \u00B7 ") + L->GetCode() + TEXT(" \u00B7 ") : FString(TEXT("\nLAN     visiting \u00B7 "))) + FString::Join(L->GetNames(), TEXT(", "));
 }
 
 void AWTCPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
 	UpdateInfo(DeltaTime);
+	// v2.14.10: the day goes on
+	if (UWTCClock* K = GetWorld()->GetSubsystem<UWTCClock>()) K->Advance(DeltaTime * GetDaySpeed());
 	if (State == EState::Menu)
 	{
 		Orbit = FMath::Fmod(Orbit + DeltaTime * WTCOrbit::SPEED, 2.f * UE_PI);
@@ -430,6 +508,7 @@ void AWTCPlayerController::PlayerTick(float DeltaTime)
 	{
 		// Esc pauses; Tab frees the mouse or takes it back; a click on the view takes it back too
 		if (WasInputKeyJustPressed(EKeys::Escape) && GetWorld()->GetRealTimeSeconds() - ResumedAt > 0.25) { PauseWalk(); return; }
+		if (WasInputKeyJustPressed(EKeys::L)) { OpenLan(); return; }
 		if (WasInputKeyJustPressed(EKeys::Tab)) SetMouseFree(!bMouseFree);
 		else if (bMouseFree && WasInputKeyJustPressed(EKeys::LeftMouseButton)) SetMouseFree(false);
 	}

@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.14.9 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the louvre walls, B6's pads, the west entrance's floor).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.10 (the eye in the dark, the day running).  After v2.14 back to B6 for the architecture (v2.15 on).**
+**Last version:** v2.14.11 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the eye in the dark, the flashlight, the running day, the LAN).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.12 (the "after" benchmark, the new game into the Builds folder, the hand-off).  After v2.14 back to B6 for the architecture (v2.15 on).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -203,8 +203,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | v2.14.7 **done, in v2.14.5** | 4: Tower B | after 3 (the user) |
    | v2.14.8 **done, in v2.14.9** | 16: the louvre walls | |
    | v2.14.9 **done** | 20, 21: the pads, the lobby's entrance | |
-   | v2.14.10 | 18, 7: the eye, the day running | |
-   | v2.14.11 | 9: LAN | last of the code: it sends what the others settle (clock, layers) |
+   | v2.14.10 **done, in v2.14.11** | 18, 7: the eye, the day running | |
+   | v2.14.11 **done** | 9: LAN | last of the code: it sends what the others settle (clock, layers) |
    | v2.14.12 | the full QA, Unreal, benchmark, 6: the game into the Dropbox folder, the hand-off to v2.15 | |
 
    **Answered by the user (2026-12-23; "all your questions / self answers are good to go with how you recommended"):**
@@ -232,7 +232,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    no baked light.  The game code is C++ (`unreal/WTC1/Source/WTC1`): the viewer's walking body, the menus over a live panorama, all the viewer's Options (Graphics presets,
    Layers, Audio, Controls, the True-Color view) kept between sessions, ladders, steep stairs, doors (none on the site yet); the menus have sounds, nothing else has (v2.7.15).  Tests: `run.py walk` (the body
    against the viewer's numbers, the ways, the grating, the trench covers: 62 checks), `run.py menu` (71), `run.py sound` (what the speakers are given, Windows' own meter: the menus' sounds, silence elsewhere), `run.py bench` (the editor's build), `run.py standalone` (the packaged game);
-   `run.py look <views.json>` pictures from given points with the eye's exposure there (v2.7.12; a view can have its "time", v2.8.9), `run.py clock` the clock (v2.8.9: 32 checks).
+   `run.py look <views.json>` pictures from given points with the eye's exposure there (v2.7.12; a view can have its "time", v2.8.9), `run.py clock` the clock (v2.8.9; 37 checks), `run.py lan` two games on this computer, a host and its visitor (v2.14.11: 20 checks).
    **The packaged game (v2.7.11):** `run.py package` -> `unreal/build/Shipping/Windows/WTC1.exe`, 647 MB.  At Epic, 1600 x 900: **275 – 320 fps**, the worst 1% of frames
    under 4.6 ms; GPU 2.6 – 3.1 ms a frame, which now sets the pace (the render thread 2.0 ms, the editor's build 4.1); **1.8 GB of RAM** (the editor's build 4.1), 3.8 GB of
    GPU memory; the menu up 2.2 s after the start.  High 351 – 390 fps and 2.9 GB of GPU memory, Medium 426 – 446 and 2.3, Low 428 – 450 and 2.1
@@ -392,6 +392,16 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.13.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.14.11 (2026-12-23): the eye in the dark, the flashlight, the running day, the LAN (items 18, 7, 9; the rows v2.14.10 and 11 in one commit).**
+  - *18:* a dim place now looks dim.  Before, the exposure brought every place's average to the same grey, so that B2 at 1 - 2 cd/m2 looked like noon.  Now the average is shown the darker the less light there is, by a published measure of it (Krawczyk, Myszkowski, Seidel 2005; `wtc.Dimness`):
+    the open day as before, the open basements some 1 1/2 stops darker, the closed pit under FE 50 black, the night by the same rule (its own constant `wtc.DuskEV` is 0 now).  The shadows are no longer lifted (`wtc.LocalDark` 1).  Going into the dark the eye takes its time (`wtc.EyeToDark` 0.6 stops a second; into the light 3).
+    **F** is a flashlight (`AWTCCharacter::SetTorch`: 2,500 candela, 20 deg, warm; ASSUMED), until the building's own lights come.
+  - *7:* the day runs while one walks: Options, Controls, "Passage of time": Stopped, Real time (the default), 10, 60, 300 times.  It stands still on the menus and while a script holds the body.  At midnight the same day begins again.  The sun's shadows are drawn anew each time it has moved 0.02 deg (about 5 s of the day).  No moon and no stars.
+  - *9:* **L** opens the LAN page, from the walk and from the menus (`WTCLan`, `SWTCMenu::LanPage`): one's name; Host shows a code of seven letters and figures and who is here; Join has the place to type it.  Nothing leaves the local network: the code is the host's address in it, and the two games speak directly (Unreal's own network driver, port 7777, UDP).
+    A visitor comes in at the start and has the host's clock, its speed, its layers and working systems, and cannot change them; its own are back when it leaves.  The others are plain figures with a name over the head, seen through walls; they walk, crouch and carry their flashlights.  The trenches' covers move in every game.  The host's pause menu does not stop the site for the others.
+    When the host stops or the line is gone, the visitor is home on the main menu with a line saying why.  **On the first hosting Windows asks whether the game may use the network: allow it (private networks).**  Both computers need the same version of the game.
+  - The trenches' covers look for a place up to 10 ft away (6 before): one lay beside a new pad.
+  - Checks in Unreal, on the site as of v2.14.9 (built whole: 1,623 blocks, each in its place): `clock` 37 of 37, `walk` 76 of 76, `menu` 75 of 75, the new `lan` 20 of 20 (two games on one computer; **not tried between two computers**).  Pictures of all that v2.14 built looked at in the game.
 - **v2.14.9 (2026-12-23): the louvre walls, the pads at B6, the west entrance's floor (items 16, 20, 21; the rows v2.14.8 and 9 in one commit).**
   - *16:* Floors 7 - 8 of Tower A have their four louvre walls (A-AB-313, 314, 316): 228 mullions at 3'-4", 224 bays of 4" aluminum louvres 16'-7" high, 126 of them with active areas as the four elevations show them, insulated panels behind the rest, covers, sill, head, 460 brackets to the girts.  47,300 solids.  `docs/readings/louvre_walls.md`.
   - *20:* 23 concrete pads in Tower A's lower mechanical room and 19 in Tower B's, outlines off A-A-8 / A-B-8, heights off the sections (10", 8", 4").  `docs/readings/b6_pads.md`.

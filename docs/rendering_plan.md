@@ -200,3 +200,12 @@ list of lighting faults, the lowest machine.
 - Cost: 7.9 -> 10.6 ms a frame at Epic and 6.3 -> 6.8 at High, 1600 x 900, **with the user's own game running on the same card**: only the difference counts.  By itself on the card (docs/bench/v2.10.11_unreal_rtx5080.txt), the six stops: 220 - 244 -> 168 - 213 fps at
   1600 x 900; 143 - 186 -> 101 - 125 at 2560 x 1440 (109 - 124 on the ground and inside, 101 from the air).  So at 1440p Epic is a little under the 120 fps goal in places; High takes about 4 ms of the card's time a frame there (87 % resolution; read under a 60 fps limit).
 - The red text on the screen (RAY TRACING GEOMETRY - ALWAYS RESIDENT MEMORY EXCEEDS 20% OF THE BUDGET) was no fault in the picture: every mesh here is kept in memory on purpose, 234 MB.  Its limit is 75 % of a pool of 1600 MB now; going over the pool still warns.
+
+## v2.14.10: the eye in the dark
+
+- The user: "the dark areas are able to get far brighter than human eyes would naturally adjust to".  Unreal's automatic exposure brings the average of every picture to the same grey, as a camera does; an eye sees a dim place dim even when it has adapted.
+- The grey a scene's average is shown as now follows its luminance L (cd/m2): 1.03 - 2 / (2 + log10(L + 1)) (Krawczyk, Myszkowski, Seidel 2005, "Perceptual effects in real-time tone mapping"), taken against its value at 1,000 cd/m2, so that the open day stays as it was.
+  In stops: 170 cd/m2 -0.2; 3 cd/m2 -1.3; 0.6 cd/m2 -2.4; 0.03 cd/m2 -4.1.  `wtc.Dimness` (1; 0 is the old way), put into `AutoExposureBiasCurve` in code (`WTCSite`).
+- With it the constant for the night (`wtc.DuskEV`, 1.5) is not needed: 0.  The night's floor is 3 stops under the day's (`wtc.NightAdaptEV`; 1.5 before).  By 23:00 the site is 1.4 stops darker than it was, its outline still told from the sky.
+- The large dark areas keep all their contrast (`wtc.LocalDark` 1; 0.75 before).  Speeds: 3 stops a second into the light, 0.6 into the dark (`wtc.EyeToLight`, `wtc.EyeToDark`; ASSUMED: some fifteen seconds from the street into a basement).  The half hour of true dark adaptation is not modelled.
+- Seen side by side at 8:00: B6, B2, B3, B5, under Floor 7, the pit under FE 50 (0.005 cd/m2: black, the flashlight shows it), outside at 8:00, 19:30 and 23:00.

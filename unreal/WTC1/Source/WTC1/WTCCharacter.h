@@ -7,6 +7,9 @@
 // v2.7.10: E (or a click) uses what is in reach: a door looked at opens or closes; a ladder is taken hold of, climbed with W and S (Shift faster),
 // left at either end or let go with E (Space drops); a steep stair is climbed along its nosing line at 0.4 of the pace, past its own pieces (the
 // viewer's world.ladders and world.climbs, here AWTCWays); the feet sound on metal (gratings, stairs, plates, steel, rungs), as the viewer's.
+// v2.14.10: F is a flashlight, until the building's own lights come (the eye no longer turns a dark basement into a lit room: WTCSite).
+// v2.14.11: several players (WTCLan): each game moves its own body and the host takes its word for where that is; the others' bodies are drawn as
+// plain figures walking, their flashlights with them.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -14,6 +17,9 @@
 #include "WTCCharacter.generated.h"
 
 class UCameraComponent;
+class USpotLightComponent;
+class UStaticMesh;
+class UStaticMeshComponent;
 class AWTCCover;
 class AWTCDoor;
 class AWTCWays;
@@ -64,6 +70,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	float GetEyesFov() const;
 
+	/** v2.14.10, F: the flashlight */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void SetTorch(bool bOn);
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool IsTorchOn() const { return bTorch; }
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 	/** v2.7.10, E: a door looked at within 7 ft opens or closes; v2.7.13, a trench's cover plate is lifted aside or put back; else the ladder in reach is taken hold of, or the one in hand let go.  True when
 	 *  something happened (a click does the same, but does not let go) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
@@ -99,6 +113,33 @@ protected:
 private:
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
 	TObjectPtr<UCameraComponent> Eyes;
+
+	UPROPERTY(VisibleAnywhere, Category = "WTC")
+	TObjectPtr<USpotLightComponent> Torch;
+
+	UPROPERTY(ReplicatedUsing = OnRep_Torch)
+	bool bTorch = false;
+	UFUNCTION() void OnRep_Torch();
+	UFUNCTION(Server, Reliable) void ServerTorch(bool bOn);
+	/** a cover lifted or put back by a visitor: done by the host, who tells everyone (AWTCGameState) */
+	UFUNCTION(Server, Reliable) void ServerCover(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying);
+	/** the flashlight in the hand, following the view a little behind it */
+	void HoldTorch(float Dt, const FVector& Eye, const FRotator& Look);
+
+	// v2.14.11: another player's body as this game draws it: plain shapes, its legs and arms swinging as it walks
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> Round;
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> Ball;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> Cloth;
+	UPROPERTY()
+	TObjectPtr<USceneComponent> Figure;
+	UPROPERTY()
+	TArray<TObjectPtr<USceneComponent>> Limbs;
+	float Stride = 0.f, Swing = 0.f;
+	void MakeFigure();
+	void TickFigure(float Dt);
 
 	bool bGod = false;
 	bool bDriven = false, bDRun = false, bDJump = false, bDCrouch = false;

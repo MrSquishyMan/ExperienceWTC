@@ -6,6 +6,7 @@
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Curves/CurveFloat.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/PostProcessVolume.h"
@@ -30,12 +31,15 @@ static TAutoConsoleVariable<float> CVarFogStart(TEXT("wtc.FogStartM"), 100.f,
 	TEXT("metres from the eye before the morning haze (the height fog) begins (v2.7.12: Unreal lights its fog with the whole sky, unshaded, so a ")
 	TEXT("closed pit glowed blue; within 100 m outdoors the haze is too thin to see)"));
 static TAutoConsoleVariable<float> CVarMinEV(TEXT("wtc.ExposureMinEV100"), 0.f,
-	TEXT("the darkest the eye adapts to, EV100 (v2.7.12: the pupil and the eye's quick adaptation, seconds; the dark adaptation of minutes is not ")
-	TEXT("modelled): a space darker than this is seen dark"));
-static TAutoConsoleVariable<float> CVarDuskEV(TEXT("wtc.DuskEV"), 1.5f,
+	TEXT("the darkest the eye adapts to by day, EV100 (v2.7.12: the pupil and the eye's quick adaptation; the half hour of dark adaptation is not ")
+	TEXT("modelled): what is darker than this goes black; the flashlight (F) is there for it"));
+static TAutoConsoleVariable<float> CVarDim(TEXT("wtc.Dimness"), 1.f,
+	TEXT("a dim place is seen dim (v2.14.10): 1 as measured (Krawczyk, Myszkowski, Seidel 2005: the grey a scene's average is to be shown as, by its ")
+	TEXT("luminance: 1.03 - 2 / (2 + log10(L + 1))), against daylight's; 0 none: every place brought to the same grey, as a camera does (before)"));
+static TAutoConsoleVariable<float> CVarDuskEV(TEXT("wtc.DuskEV"), 0.f,
 	TEXT("how many stops dimmer the view is by night than the eye's adaptation alone would make it, coming on through the dusk (v2.8.9: in dim light ")
 	TEXT("things look dim, though the eye has adapted)"));
-static TAutoConsoleVariable<float> CVarNightAdapt(TEXT("wtc.NightAdaptEV"), 1.5f,
+static TAutoConsoleVariable<float> CVarNightAdapt(TEXT("wtc.NightAdaptEV"), 3.f,
 	TEXT("how many stops further than wtc.ExposureMinEV100 the eye adapts by night (v2.8.9: out in the dark for a while)"));
 static TAutoConsoleVariable<float> CVarGlow(TEXT("wtc.Glow"), 0.07f,
 	TEXT("the glow round bright light (Unreal's bloom; its own 0.675): the light the eye itself scatters is a few hundredths (v2.10.7: from a dark ")
@@ -43,7 +47,10 @@ static TAutoConsoleVariable<float> CVarGlow(TEXT("wtc.Glow"), 0.07f,
 static TAutoConsoleVariable<float> CVarBright(TEXT("wtc.LocalBright"), 0.5f,
 	TEXT("how much of the contrast of the large bright areas is kept (Unreal's local exposure, 1 = all): the eye adapts to a bright opening and to the ")
 	TEXT("dark room round it each for itself (v2.10.7)"));
-static TAutoConsoleVariable<float> CVarDark(TEXT("wtc.LocalDark"), 0.75f, TEXT("the same for the large dark areas"));
+static TAutoConsoleVariable<float> CVarDark(TEXT("wtc.LocalDark"), 1.f, TEXT("the same for the large dark areas (v2.14.10: all of it kept; 0.75 before, which lifted them)"));
+static TAutoConsoleVariable<float> CVarEyeUp(TEXT("wtc.EyeToLight"), 3.f, TEXT("stops a second the eye adapts by, coming into the light (v2.14.10)"));
+static TAutoConsoleVariable<float> CVarEyeDown(TEXT("wtc.EyeToDark"), 0.6f,
+	TEXT("stops a second the eye adapts by, going into the dark (v2.14.10: some fifteen seconds from the street into a basement; Unreal's own 1)"));
 static TWeakObjectPtr<UWTCSite> GSite;
 
 class FWTCExposureWatch final : public FSceneViewExtensionBase
@@ -115,7 +122,7 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 		CVarMinEV.AsVariable()->SetOnChangedCallback(Again);
 		CVarDuskEV.AsVariable()->SetOnChangedCallback(Again);
 		CVarNightAdapt.AsVariable()->SetOnChangedCallback(Again);
-		for (IConsoleVariable* V : { CVarGlow.AsVariable(), CVarBright.AsVariable(), CVarDark.AsVariable() }) V->SetOnChangedCallback(Again);
+		for (IConsoleVariable* V : { CVarDim.AsVariable(), CVarGlow.AsVariable(), CVarBright.AsVariable(), CVarDark.AsVariable(), CVarEyeUp.AsVariable(), CVarEyeDown.AsVariable() }) V->SetOnChangedCallback(Again);
 	}
 	ApplyAirAndEye();
 
@@ -186,22 +193,48 @@ void UWTCSite::ApplyAirAndEye()
 		P.bOverride_AutoExposureMinBrightness = true; P.AutoExposureMinBrightness = CVarMinEV.GetValueOnGameThread() - CVarNightAdapt.GetValueOnGameThread() * DuskNow;
 		static const IConsoleVariable* Bias = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DefaultFeature.AutoExposure.Bias"));   // (what the day has)
 		P.bOverride_AutoExposureBias = DuskNow > 0.f; P.AutoExposureBias = (Bias ? Bias->GetFloat() : 1.f) - CVarDuskEV.GetValueOnGameThread() * DuskNow;
+		if (const float Dim = CVarDim.GetValueOnGameThread(); Dim != DimnessNow)
+		{
+			DimnessNow = Dim;
+			Dimness = NewObject<UCurveFloat>(this);   // (a new one: the renderer keeps the last one's table)
+			auto Grey = [](double L) { return 1.03 - 2.0 / (2.0 + FMath::LogX(10.0, L + 1.0)); };
+			// (Unreal's EV100 of a picture's average: L = 0.18 x 1.2 x 2^EV; from 1,000 cd/m2 up, the open day, nothing is taken off)
+			for (int32 EV = -9; EV <= 13; ++EV) Dimness->FloatCurve.AddKey(EV, static_cast<float>(FMath::Min(0.0, Dim * FMath::Log2(Grey(0.216 * FMath::Pow(2.0, EV)) / Grey(1000.0)))));
+		}
+		P.bOverride_AutoExposureBiasCurve = true; P.AutoExposureBiasCurve = Dimness;
 		P.bOverride_BloomIntensity = true; P.BloomIntensity = CVarGlow.GetValueOnGameThread();
 		P.bOverride_LensFlareIntensity = true; P.LensFlareIntensity = 0.f;   // (a camera's lens makes them, an eye does not)
 		P.bOverride_LocalExposureHighlightContrastScale = true; P.LocalExposureHighlightContrastScale = FMath::Lerp(CVarBright.GetValueOnGameThread(), 1.f, DuskNow);   // (by night none: the night is dim as it is)
 		P.bOverride_LocalExposureShadowContrastScale = true; P.LocalExposureShadowContrastScale = FMath::Lerp(CVarDark.GetValueOnGameThread(), 1.f, DuskNow);
 		P.bOverride_BlueCorrection = DuskNow > 0.f; P.BlueCorrection = FMath::Lerp(0.6f, 1.f, DuskNow);   // (0.6: Unreal's own)
 	}
+	EyeSpeeds();
 	UE_LOG(LogWTCSite, Verbose, TEXT("the haze from %.0f m, the eye down to EV100 %.1f"), CVarFogStart.GetValueOnGameThread(), CVarMinEV.GetValueOnGameThread());
+}
+
+void UWTCSite::EyeSpeeds()
+{
+	if (!LitPost) return;
+	FPostProcessSettings& P = LitPost->Settings;
+	// (a speed under nothing: Unreal puts the exposure where it belongs at once, also while the game is paused)
+	const bool bOnce = bTurningNow || bEyeNow;
+	P.bOverride_AutoExposureSpeedUp = P.bOverride_AutoExposureSpeedDown = true;
+	P.AutoExposureSpeedUp = bOnce ? -1.f : CVarEyeUp.GetValueOnGameThread();
+	P.AutoExposureSpeedDown = bOnce ? -1.f : CVarEyeDown.GetValueOnGameThread();
+}
+
+void UWTCSite::SetEyeAtOnce(bool bOn)
+{
+	bEyeNow = bOn;
+	EyeSpeeds();
 }
 
 void UWTCSite::SetTurning(bool bOn)
 {
 	if (!LitPost) return;
+	bTurningNow = bOn;
+	EyeSpeeds();
 	FPostProcessSettings& P = LitPost->Settings;
-	// (a speed under nothing: Unreal puts the exposure where it belongs at once, also while the game is paused)
-	P.bOverride_AutoExposureSpeedUp = P.bOverride_AutoExposureSpeedDown = bOn;
-	P.AutoExposureSpeedUp = P.AutoExposureSpeedDown = -1.f;
 	P.bOverride_LumenFinalGatherLightingUpdateSpeed = bOn;
 	P.LumenFinalGatherLightingUpdateSpeed = 4.f;   // (the most it takes)
 	// (on the pause menu the renderer keeps none of the light it gathers over frames, as nothing is to change: a night there kept the day's; told that

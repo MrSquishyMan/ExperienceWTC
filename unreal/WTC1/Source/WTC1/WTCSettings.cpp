@@ -19,6 +19,8 @@ namespace
 	constexpr int32 EPIC = 3;
 	constexpr float VOLUME = 0.8f;
 	// v2.7.9: which layer each system's visibility follows (src/world/layers.ts layerOfSystem: the elevators are architectural)
+	const TCHAR* const LAYERS[] = { TEXT("concrete"), TEXT("architectural"), TEXT("mechanical"), TEXT("plumbing"), TEXT("electrical"), TEXT("firealarm") };
+	const TCHAR* const SYSTEMS[] = { TEXT("elevators"), TEXT("mechanical"), TEXT("plumbing"), TEXT("electrical"), TEXT("firealarm") };
 	FString LayerOfSystem(const FString& System) { return System == TEXT("elevators") ? FString(TEXT("architectural")) : System; }
 }
 
@@ -55,6 +57,7 @@ void UWTCSettings::SetViewerDefaults()
 {
 	FieldOfView = FOV; ViewBob = BOB; bShowInfo = true; WalkSpeed = WALK; MouseSensitivity = SENS; bInvertLook = false;
 	bPlainColour = false;
+	DaySpeed = 1.f;
 	bShowConcrete = bShowArchitectural = bShowMechanical = bShowPlumbing = bShowElectrical = bShowFireAlarm = true;
 	bWorkElevators = bWorkMechanical = bWorkPlumbing = bWorkElectrical = bWorkFireAlarm = true;
 	VolumeMaster = VolumeInterface = VolumePlayer = VolumeEnvironment = VolumeBuilding = VolumeExperience = VOLUME;
@@ -111,6 +114,7 @@ void UWTCSettings::Clamp()
 	ViewBob = FMath::Clamp(ViewBob, 0.f, 1.f);
 	WalkSpeed = FMath::Clamp(WalkSpeed, WALK_MIN, WALK_MAX);
 	MouseSensitivity = FMath::Clamp(MouseSensitivity, SENS_MIN, SENS_MAX);
+	DaySpeed = FMath::Clamp(DaySpeed, 0.f, 600.f);
 	for (const TCHAR* C : { TEXT("master"), TEXT("interface"), TEXT("player"), TEXT("environment"), TEXT("building"), TEXT("experience") })
 		if (float* V = Volume(C)) *V = FMath::Clamp(*V, 0.f, 1.f);
 	Enforce();
@@ -151,10 +155,32 @@ float* UWTCSettings::Volume(const FString& Category)
 void UWTCSettings::Enforce()
 {
 	for (const TCHAR* Sys : { TEXT("elevators"), TEXT("mechanical"), TEXT("plumbing"), TEXT("electrical"), TEXT("firealarm") })
-		if (!IsLayerShown(LayerOfSystem(Sys))) *Working(Sys) = false;
+		if (!OwnShown(LayerOfSystem(Sys))) *Working(Sys) = false;
+}
+
+void UWTCSettings::SetPlayerName(const FString& Name)
+{
+	FString N;
+	for (const TCHAR C : Name) if (FChar::IsAlnum(C) || C == TEXT(' ') || C == TEXT('.') || C == TEXT('-') || C == TEXT('\'')) N.AppendChar(C);
+	PlayerName = N.TrimStartAndEnd().Left(20);
+}
+
+int32 UWTCSettings::GetMask() const
+{
+	int32 M = 0;
+	for (int32 I = 0; I < UE_ARRAY_COUNT(LAYERS); ++I) if (IsLayerShown(LAYERS[I])) M |= 1 << I;
+	for (int32 I = 0; I < UE_ARRAY_COUNT(SYSTEMS); ++I) if (GetOption(FString(TEXT("work.")) + SYSTEMS[I]) > 0.5f) M |= 1 << (16 + I);
+	return M;
 }
 
 bool UWTCSettings::IsLayerShown(const FString& Layer) const
+{
+	if (HostMask >= 0)
+		for (int32 I = 0; I < UE_ARRAY_COUNT(LAYERS); ++I) if (Layer == LAYERS[I]) return (HostMask >> I & 1) != 0;
+	return OwnShown(Layer);
+}
+
+bool UWTCSettings::OwnShown(const FString& Layer) const
 {
 	const bool* B = const_cast<UWTCSettings*>(this)->Shown(Layer);
 	return !B || *B;
@@ -194,6 +220,9 @@ float UWTCSettings::GetOption(const FString& InName) const
 	if (Name == TEXT("resolution")) return ScalabilityQuality.ResolutionQuality;
 	if (Name == TEXT("view")) return bPlainColour ? 1.f : 0.f;
 	if (Name.StartsWith(TEXT("show."))) { const FString L = Name.Mid(5); return L == TEXT("structural") ? 1.f : const_cast<UWTCSettings*>(this)->Shown(L) ? (IsLayerShown(L) ? 1.f : 0.f) : -2.f; }
+	if (Name == TEXT("day")) return DaySpeed;
+	if (HostMask >= 0)
+		for (int32 I = 0; I < UE_ARRAY_COUNT(SYSTEMS); ++I) if (Name == FString(TEXT("work.")) + SYSTEMS[I]) return (HostMask >> (16 + I) & 1) ? 1.f : 0.f;
 	if (Name.StartsWith(TEXT("work."))) { const bool* W = const_cast<UWTCSettings*>(this)->Working(Name.Mid(5)); return W ? (*W ? 1.f : 0.f) : -2.f; }
 	if (Name.StartsWith(TEXT("vol."))) { const float* V = Volume(Name.Mid(4)); return V ? *V : -2.f; }
 	if (Name == TEXT("preset"))
@@ -228,6 +257,8 @@ bool UWTCSettings::SetOption(const FString& InName, float Value, bool bSave)
 		Apply = EApply::Window;
 	}
 	else if (Name == TEXT("fov")) FieldOfView = Value;
+	else if (Name == TEXT("day")) DaySpeed = Value;
+	else if (HostMask >= 0 && (Name.StartsWith(TEXT("show.")) || Name.StartsWith(TEXT("work.")))) return false;   // (a visitor's are the host's)
 	else if (Name == TEXT("bob")) ViewBob = Value;
 	else if (Name == TEXT("info")) bShowInfo = Value >= 0.5f;
 	else if (Name == TEXT("walk")) WalkSpeed = Value;

@@ -8,6 +8,8 @@
 // switches) and Audio (Master and the five categories); Graphics' first row is the view (lit, or the plain colours).  The interface's
 // sounds, as the viewer's: a tick when the pointer comes onto a button or switch, a click when one is chosen (Slate's button sounds).
 // v2.8.9: the clock, top left over the walk and the menus: the time of day, dragged left and right as a slider (SWTCClock, WTCClock).
+// v2.14.11: the LAN page (WTCLan): L from the walk or the menus, or its button: the name others see; host (the code to give them, who is here) or join (a
+// place for the code)
 #pragma once
 
 #include "CoreMinimal.h"
@@ -20,7 +22,7 @@ class SWTCMenu : public SCompoundWidget
 {
 public:
 	enum class EMode : uint8 { Off, Main, Pause };
-	enum class EPanel : uint8 { None, Experience, Options, Credits };
+	enum class EPanel : uint8 { None, Experience, Options, Credits, Lan };
 
 	SLATE_BEGIN_ARGS(SWTCMenu) {}
 		SLATE_ARGUMENT(TWeakObjectPtr<AWTCPlayerController>, Owner)
@@ -29,7 +31,7 @@ public:
 
 	void Construct(const FArguments& InArgs);
 
-	void SetMode(EMode InMode) { Mode = InMode; Panel = EPanel::None; }
+	void SetMode(EMode InMode) { Mode = InMode; Panel = EPanel::None; bLanFromWalk = false; }
 	EMode GetMode() const { return Mode; }
 	void OpenPanel(EPanel InPanel) { Panel = InPanel; }
 	/** Options' tab: 0 Graphics, 1 Layers, 2 Audio, 3 Controls */
@@ -38,7 +40,9 @@ public:
 	/** a tab's index by its name ("graphics", "layers", "audio", "controls"; else Graphics), and its name */
 	static int32 TabIndex(const FString& Name);
 	static FString TabName(int32 Index);
-	void ClosePanel() { Panel = EPanel::None; }
+	/** (the LAN page opened by L in the walk: back into the walk) */
+	void ClosePanel();
+	void OpenLan(bool bFromWalk);
 	EPanel GetPanel() const { return Panel; }
 
 	/** v2.8.9, for the scripts: the pointer on the clock (AWTCPlayerController::PointAtClock) */
@@ -55,6 +59,11 @@ private:
 	EPanel Panel = EPanel::None;
 	int32 OptionsTab = 0;
 	TSharedPtr<class SWTCClock> Clock;
+	bool bLanFromWalk = false;
+	TSharedPtr<class SEditableTextBox> NameBox, CodeBox;
+	TSharedRef<SWidget> LanPage();
+	TSharedRef<SWidget> TextBox(TSharedPtr<class SEditableTextBox>& Box, const FText& Hint, int32 Most, TFunction<void(const FString&, bool)> OnDone);
+	void KeepName(const FString& Name);
 
 	struct FChoice { float Value; FText Label; bool bState = false; };   // bState: shown when it holds, not chosen (a preset's "Custom")
 

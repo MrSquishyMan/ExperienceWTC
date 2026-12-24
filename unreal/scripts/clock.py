@@ -77,6 +77,17 @@ def lights():
     check('the sun under the horizon casts nothing', not SUN.light_component.get_editor_property('cast_shadows'))
     late = ev['night_12s']; check('no day left on the surfaces 3 s after a jump from noon to 11 at night (against 12 s)', abs(night[1] / late[1] - 1) < 0.1, f'{night[1]:.4g} and {late[1]:.4g} cd/m2')
 def back(): check('8:00 again: the sun up, its shadows back', SUN.light_component.get_editor_property('cast_shadows') and pc.get_clock_text() == '8:00:00 AM', pc.get_clock_text())
+# v2.14.10: the day runs by itself in the walk (from Explore on, until a script holds the body), not on the menus
+run = {}
+def free_walk(): pc.explore(); pc.set_mouse_free(True); pc.set_option('day', 60); pc.set_time_of_day(at(8)); run['a'] = (time.time(), now())
+def ran(name, speed):
+    def f():
+        t, a = run['a']; real = time.time() - t; went = now() - a
+        check(f'the day {name}', abs(went - speed * real) <= max(2, 0.1 * speed * real) if speed else went == 0, f'{went} s in {real:.2f} s'); run['a'] = (time.time(), now())
+    return f
+def speed(v): return lambda: (pc.set_option('day', v), run.update(a=(time.time(), now())))
+def held(): pc.resume(); pc.set_mouse_free(True); pawn.drive(0.0, 0.0, False, False, False); pc.set_option('day', 300); run['a'] = (time.time(), now())
+def ended(): pc.set_option('day', 1); pc.set_time_of_day(at(8))
 def turn(frac): pc.set_time_of_day(int(at(8) + frac * 86400))
 
 P = [(6.0, None), (0.5, start), (0.5, sun), (0.5, drags('the main menu', 'menu', 'menu')), (1.0, lambda: pt('hover')), (1.0, lambda: shot('1_menu_hovered')), (0.5, lambda: pt('leave')),
@@ -86,7 +97,9 @@ P = [(6.0, None), (0.5, start), (0.5, sun), (0.5, drags('the main menu', 'menu',
      (9.0, None), (0.2, read('night_12s')), (0.5, lights), (1.0, lambda: shot('4_walk_11pm')), ('still 11 at night', 4.0), (4.0, lambda: pc.set_time_of_day(at(8))), (0.5, back),
      (2.0, pause), (0.5, drags('the pause menu', 'menu', 'pause')), (2.0, None), (0.2, read('paused_day')), (1.5, lambda: pc.set_time_of_day(at(22))), (0.2, read('paused_night')), (0.5, paused_check),
      (1.0, lambda: shot('5_pause_10pm')), (1.0, lambda: pc.set_option('view', 1)), (1.0, lambda: shot('6_plain_10pm')), (1.0, lambda: pc.set_time_of_day(at(8))), (1.0, lambda: shot('7_plain_8am')),
-     (0.5, lambda: pc.set_option('view', 0)), (3.0, None)]
+     (0.5, lambda: pc.set_option('view', 0)), (3.0, None),
+     (4.0, free_walk), (0.1, ran('at 60 times', 60)), (3.0, speed(1)), (0.1, ran('in real time', 1)), (2.0, speed(0)), (0.1, ran('stopped', 0)), (0.5, speed(60)), (0.1, pc.pause_walk), (2.0, speed(60)),
+     (0.1, ran('on the pause menu', 0)), (2.0, held), (0.1, ran('while a script holds the body', 0)), (0.5, ended)]
 st = {'i': -1, 't': 0.0, 'dur': 0.0, 'kind': None}
 def tick(dt):
     if st['i'] < 0 or st['t'] >= st['dur']:

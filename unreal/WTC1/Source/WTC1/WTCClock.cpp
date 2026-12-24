@@ -121,6 +121,29 @@ void UWTCClock::SetTime(int32 Seconds)
 	Refresh();
 }
 
+void UWTCClock::Advance(double Seconds)
+{
+	if (bHold || Seconds == 0.0) return;
+	SetExact(Now + Seconds, false);
+}
+
+void UWTCClock::SetExact(double Seconds, bool bJump)
+{
+	double T = FMath::Fmod(Seconds, static_cast<double>(DAY));
+	if (T < 0.0) T += DAY;
+	Now = T;
+	if (bJump) { Refresh(); return; }
+	Sun = SolarPosition(Now);
+	// (a fiftieth of a degree: some five seconds of the day.  Each change has every shadow of the sun drawn anew; under it none is seen to move)
+	if (FMath::Abs(Sun.Y - Lit.Y) + FMath::Abs(FRotator::NormalizeAxis(Sun.X - Lit.X)) * FMath::Cos(FMath::DegreesToRadians(Sun.Y)) >= 0.02) Shine(false);
+}
+
+void UWTCClock::EyeAtOnce()
+{
+	EyeAt = FPlatformTime::Seconds();
+	if (UWTCSite* S = GetWorld()->GetSubsystem<UWTCSite>()) S->SetEyeAtOnce(true);
+}
+
 void UWTCClock::Refresh()
 {
 	Sun = SolarPosition(Now);
@@ -128,8 +151,9 @@ void UWTCClock::Refresh()
 	ChangedAt = FPlatformTime::Seconds();
 }
 
-void UWTCClock::Shine()
+void UWTCClock::Shine(bool bTurned)
 {
+	Lit = Sun;
 	const double H = Sun.Y;
 	if (UDirectionalLightComponent* L = Light.Get())
 	{
@@ -156,11 +180,16 @@ void UWTCClock::Shine()
 		F->SetSecondFogDensity(0.0006f * On);
 		F->SetFogInscatteringColor(FLinearColor(1.f, 0.83f, 0.66f) * CVarGlow.GetValueOnGameThread() * On);   // (sodium lamps' light, whitened by the air)
 	}
-	if (UWTCSite* S = GetWorld()->GetSubsystem<UWTCSite>()) { S->SetDusk(static_cast<float>(FMath::SmoothStep(0.0, 8.0, -H))); S->SetTurning(true); }
+	if (UWTCSite* S = GetWorld()->GetSubsystem<UWTCSite>()) { S->SetDusk(static_cast<float>(FMath::SmoothStep(0.0, 8.0, -H))); if (bTurned) S->SetTurning(true); }
 }
 
 void UWTCClock::Tick(float DeltaTime)
 {
+	if (EyeAt >= 0.0 && FPlatformTime::Seconds() - EyeAt > 1.5)
+	{
+		EyeAt = -1.0;
+		if (UWTCSite* S = GetWorld()->GetSubsystem<UWTCSite>()) S->SetEyeAtOnce(false);
+	}
 	// three seconds after the last turn the bounced light has settled; it and the eye go at their own pace again
 	if (ChangedAt < 0.0 || FPlatformTime::Seconds() - ChangedAt < 3.0) return;
 	ChangedAt = -1.0;
@@ -169,6 +198,6 @@ void UWTCClock::Tick(float DeltaTime)
 
 FString UWTCClock::GetText() const
 {
-	const int32 H = Now / 3600;
-	return FString::Printf(TEXT("%d:%02d:%02d %s"), H % 12 == 0 ? 12 : H % 12, Now / 60 % 60, Now % 60, H < 12 ? TEXT("AM") : TEXT("PM"));
+	const int32 T = GetTime(), H = T / 3600;
+	return FString::Printf(TEXT("%d:%02d:%02d %s"), H % 12 == 0 ? 12 : H % 12, T / 60 % 60, T % 60, H < 12 ? TEXT("AM") : TEXT("PM"));
 }

@@ -1,16 +1,23 @@
 #include "WTCMenu.h"
 
+#include "WTCCharacter.h"
 #include "WTCPlayerController.h"
 #include "WTCClock.h"
+#include "WTCLan.h"
 #include "WTCSettings.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
+#include "EngineUtils.h"
+#include "Fonts/FontMeasure.h"
+#include "GameFramework/PlayerState.h"
+#include "Kismet/GameplayStatics.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -87,6 +94,42 @@ namespace
 
 	private:
 		TAttribute<bool> Full;
+	};
+
+	/** v2.14.11: the other players' names over their heads, seen through the walls too, as the old project's: how one finds the other in a basement */
+	class SWTCNames : public SLeafWidget
+	{
+	public:
+		SLATE_BEGIN_ARGS(SWTCNames) {}
+			SLATE_ARGUMENT(TWeakObjectPtr<AWTCPlayerController>, Owner)
+		SLATE_END_ARGS()
+
+		void Construct(const FArguments& InArgs) { Owner = InArgs._Owner; SetCanTick(false); }
+		virtual FVector2D ComputeDesiredSize(float) const override { return FVector2D::ZeroVector; }
+		virtual bool ComputeVolatility() const override { return true; }
+		virtual int32 OnPaint(const FPaintArgs&, const FGeometry& G, const FSlateRect&, FSlateWindowElementList& Out, int32 Layer, const FWidgetStyle&, bool) const override
+		{
+			const AWTCPlayerController* O = Owner.Get();
+			if (!O || O->GetNetMode() == NM_Standalone || !FSlateApplication::IsInitialized()) return Layer;
+			const FSlateFontInfo F = Font(TEXT("Regular"), 14.f);
+			const TSharedRef<FSlateFontMeasure> M = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
+			for (TActorIterator<AWTCCharacter> It(O->GetWorld()); It; ++It)
+			{
+				const APlayerState* P = It->GetPlayerState();
+				if (It->IsLocallyControlled() || !P) continue;
+				const FVector Head = It->GetActorLocation() + FVector(0.0, 0.0, It->GetSimpleCollisionHalfHeight() + 22.0);
+				FVector2D At;
+				if (!UGameplayStatics::ProjectWorldToScreen(O, Head, At, false)) continue;
+				const FString N = P->GetPlayerName();
+				const FVector2D S(M->Measure(N, F)), Box = S + FVector2D(14.0, 6.0), L = At / G.Scale - FVector2D(Box.X * 0.5, Box.Y);
+				FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(Box, FSlateLayoutTransform(L)), White(), ESlateDrawEffect::None, Hex(10, 10, 12, 0.55f));
+				FSlateDrawElement::MakeText(Out, Layer + 1, G.ToPaintGeometry(S, FSlateLayoutTransform(L + FVector2D(7.0, 3.0))), N, F, ESlateDrawEffect::None, TextC());
+			}
+			return Layer + 1;
+		}
+
+	private:
+		TWeakObjectPtr<AWTCPlayerController> Owner;
 	};
 
 	/** v2.7.14: a button that keeps the sounds it is given: Unreal 5.9's own applies its style once more at the end of its construction, the style's
@@ -210,6 +253,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 	Add(NavButton(INVTEXT("Resume"), [this] { if (AWTCPlayerController* O = Owner.Get()) O->Resume(); }, false, true));
 	Add(NavButton(INVTEXT("Experience"), [this] { OpenPanel(EPanel::Experience); }, true, false, true));   // dim: nothing of September 11 is built yet
 	Add(NavButton(INVTEXT("Options"), [this] { OpenPanel(EPanel::Options); }, true, true));
+	Add(NavButton(INVTEXT("LAN"), [this] { OpenLan(false); }, true, true));
 	Add(NavButton(INVTEXT("Main menu"), [this] { if (AWTCPlayerController* O = Owner.Get()) O->ShowMainMenu(); }, false, true));
 	Add(NavButton(INVTEXT("Exit"), [this] { if (AWTCPlayerController* O = Owner.Get()) O->ExitGame(); }, true, false));
 
@@ -219,6 +263,11 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 	[
 		SNew(SOverlay)
 		.Visibility(EVisibility::SelfHitTestInvisible)
+
+		+ SOverlay::Slot()
+		[
+			SNew(SBox).Visibility_Lambda([this] { return Mode == EMode::Off ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[SNew(SWTCNames).Owner(Owner)]
+		]
 
 		// v2.7.10: what E does here, under the middle of the view (src/main.ts hint): its top at 58% of the height
 		+ SOverlay::Slot()
@@ -294,6 +343,10 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 							Para(INVTEXT("1 World Trade Center: a walkable reconstruction, modelled plate by plate from the original construction drawings (the drawing books in the project's references).")),
 							Para(INVTEXT("Rendering: Unreal Engine 5.9 (Epic Games), real-time light with Lumen, Nanite geometry and virtual shadow maps. The sun stands where it stood on 11 September 2001 at the hour the clock shows, 8:00 in the morning at the start.")),
 							Para(FText::FromString(FString::Printf(TEXT("Version %s."), *Version)), true) })
+					]
+					+ SWidgetSwitcher::Slot()
+					[
+						LanPage()
 					]
 				]
 			]
@@ -598,6 +651,11 @@ TSharedRef<SWidget> SWTCMenu::LayersRows()
 	// the viewer's Layers tab (src/ui/menu.ts layers(), src/world/layers.ts): a table, each layer's name and what it holds, a switch for
 	// whether it is shown, and one for whether its building system works
 	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+	V->AddSlot().AutoHeight()
+	[
+		SNew(SBox).Visibility_Lambda([] { return UWTCSettings::Read().GetHostMask() >= 0 ? EVisibility::Visible : EVisibility::Collapsed; })
+		[Para(INVTEXT("You are visiting: the layers and the systems are the host's. Your own are back when you leave."))]
+	];
 	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure, and of the architectural layer the stairs, ladders, railings, curbs and ramps, a few walls, the trenches' covers and the PATH tracks; the other layers are empty until their parts arrive, and no system works yet (the switches are kept for when they do). A hidden layer's pieces no longer stop you."), true)];
 	auto Head = [](const FText& T, bool bCentre)
 	{
@@ -676,6 +734,8 @@ TSharedRef<SWidget> SWTCMenu::ControlsRows()
 		INVTEXT("frames a second at most. Display: the screen's own rate (vertical sync).")));
 	Add(Row(INVTEXT("Display"), Seg(TEXT("display"), { { 0.f, INVTEXT("Windowed") }, { 1.f, INVTEXT("Fullscreen") } }),
 		INVTEXT("fullscreen is borderless, at the screen's own resolution.")));
+	Add(Row(INVTEXT("Passage of time"), Seg(TEXT("day"), { { 0.f, INVTEXT("Stopped") }, { 1.f, INVTEXT("Real time") }, { 10.f, INVTEXT("10\u00D7") }, { 60.f, INVTEXT("60\u00D7") }, { 300.f, INVTEXT("300\u00D7") } }),
+		INVTEXT("how fast the day goes by while you walk: at 60\u00D7 an hour takes a minute, at 300\u00D7 a day some five. It stands still on the menus. After midnight the same day begins again. A visitor's clock is the host's.")));
 	Add(Row(INVTEXT("Field of view"), Range(TEXT("fov"), 45.f, 95.f, 1.f, [](float X) { return FString::Printf(TEXT("%.0f\u00B0"), X); }),
 		INVTEXT("the view's height in degrees.")));
 	Add(Row(INVTEXT("View bobbing"), Range(TEXT("bob"), 0.f, 1.f, 0.05f, [](float X) { return X < 0.005f ? FString(TEXT("off")) : FString::Printf(TEXT("%.0f%%"), X * 100.f); }),
@@ -695,6 +755,7 @@ TSharedRef<SWidget> SWTCMenu::ControlsRows()
 		"W A S D    walk    Shift run    Space jump\n"
 		"Ctrl, C    crouch\n"
 		"G          fly (Space up, Ctrl down, Shift fast)\n"
+		"F          flashlight      L    LAN\n"
 		"E, click   use: doors, ladders (W up, S down,\n"
 		"           E let go)"))));
 	return V;
@@ -709,12 +770,123 @@ TSharedRef<SWidget> SWTCMenu::PanelPage(const FText& Title, TArray<TSharedRef<SW
 	return V;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------- LAN (v2.14.11)
+
+void SWTCMenu::ClosePanel()
+{
+	const bool bBack = Panel == EPanel::Lan && bLanFromWalk && Mode == EMode::Pause;
+	Panel = EPanel::None; bLanFromWalk = false;
+	if (FSlateApplication::IsInitialized()) FSlateApplication::Get().SetKeyboardFocus(SharedThis(this));   // (out of the text box)
+	if (bBack) if (AWTCPlayerController* O = Owner.Get()) O->Resume();
+}
+
+void SWTCMenu::OpenLan(bool bFromWalk)
+{
+	Panel = EPanel::Lan; bLanFromWalk = bFromWalk;
+	if (NameBox.IsValid()) NameBox->SetText(FText::FromString(UWTCSettings::Read().PlayerName));
+}
+
+void SWTCMenu::KeepName(const FString& Name)
+{
+	UWTCSettings* S = UWTCSettings::Get();
+	if (!S || S->PlayerName == Name) return;
+	S->SetPlayerName(Name); S->Save();
+	if (NameBox.IsValid()) NameBox->SetText(FText::FromString(S->PlayerName));
+	const UWTCLan* L = UWTCLan::Get(Owner.Get());
+	if (AWTCPlayerController* O = Owner.Get(); O && L && (L->GetState() == EWTCLan::Hosting || L->GetState() == EWTCLan::Visiting)) O->SetName(S->GetPlayerName());
+}
+
+TSharedRef<SWidget> SWTCMenu::TextBox(TSharedPtr<SEditableTextBox>& Box, const FText& Hint, int32 Most, TFunction<void(const FString&, bool)> OnDone)
+{
+	return SNew(SBox).WidthOverride(230.f).HAlign(HAlign_Fill)
+	[
+		SAssignNew(Box, SEditableTextBox).Font(Font(TEXT("Mono"), 15.f)).HintText(Hint).MaximumLength(Most).SelectAllTextWhenFocused(true)
+		.BackgroundColor(Hex(0x3a, 0x3b, 0x40)).ForegroundColor(TextC()).FocusedForegroundColor(FLinearColor::White).Padding(FMargin(8.f, 5.f))
+		.OnTextCommitted_Lambda([OnDone](const FText& T, ETextCommit::Type How) { if (How != ETextCommit::OnCleared) OnDone(T.ToString(), How == ETextCommit::OnEnter); })
+	];
+}
+
+TSharedRef<SWidget> SWTCMenu::LanPage()
+{
+	auto Lan = [this] { return UWTCLan::Get(Owner.Get()); };
+	auto State = [Lan] { const UWTCLan* L = Lan(); return L ? L->GetState() : EWTCLan::Off; };
+	auto In = [State](std::initializer_list<EWTCLan> S) { const TArray<EWTCLan> A(S); return TAttribute<EVisibility>::CreateLambda([State, A] { return A.Contains(State()) ? EVisibility::Visible : EVisibility::Collapsed; }); };
+	auto Join = [this, Lan] { if (UWTCLan* L = Lan(); L && CodeBox.IsValid()) { if (NameBox.IsValid()) KeepName(NameBox->GetText().ToString()); L->Join(CodeBox->GetText().ToString()); } };
+	auto Names = [Lan] { const UWTCLan* L = Lan(); return FText::FromString(L ? FString::Join(L->GetNames(), TEXT("\n")) : FString()); };
+	auto NamesRow = [this, Names] { return Row(INVTEXT("Here now"), SNew(STextBlock).Font(Font(TEXT("Regular"), 14.f)).ColorAndOpacity(TextC()).LineHeightPercentage(1.3f).Text_Lambda(Names)); };
+
+	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+	V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 12.f)[SNew(STextBlock).Text(INVTEXT("LAN")).Font(Font(TEXT("Regular"), 13.f, 160)).ColorAndOpacity(TextC())];
+	V->AddSlot().AutoHeight()[Row(INVTEXT("Your name"), SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[TextBox(NameBox, INVTEXT("Player"), 20, [this](const FString& T, bool) { KeepName(T); })],
+		INVTEXT("what the others see."))];
+
+	// neither: host, or join
+	V->AddSlot().AutoHeight()
+	[
+		SNew(SVerticalBox).Visibility(In({ EWTCLan::Off }))
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row(INVTEXT("Host"), SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[FootButton(INVTEXT("Host"), [this, Lan] { if (UWTCLan* L = Lan()) { if (NameBox.IsValid()) KeepName(NameBox->GetText().ToString()); L->Host(); } })],
+				INVTEXT("others on this network can come into your site, by the code you will see here. Your clock and your layers are theirs too. Windows may ask once whether the game may use the network."))
+		]
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row(INVTEXT("Join"), SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()[TextBox(CodeBox, INVTEXT("the host's code"), 24, [Join](const FString& T, bool bEnter) { if (bEnter) Join(); })]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(10.f, 0.f, 0.f, 0.f)[FootButton(INVTEXT("Join"), Join)],
+				INVTEXT("the seven letters and figures on the host's screen."))
+		]
+	];
+	// hosting
+	V->AddSlot().AutoHeight()
+	[
+		SNew(SVerticalBox).Visibility(In({ EWTCLan::Hosting }))
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			Row(INVTEXT("Code"), SNew(STextBlock).Font(Font(TEXT("Mono"), 30.f, 60)).ColorAndOpacity(Gold())
+				.Text_Lambda([Lan] { const UWTCLan* L = Lan(); return FText::FromString(L ? L->GetCode() : FString()); }), INVTEXT("the others press L in their game and type it."))
+		]
+		+ SVerticalBox::Slot().AutoHeight()[NamesRow()]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 14.f, 0.f, 0.f)[FootButton(INVTEXT("Stop hosting"), [Lan] { if (UWTCLan* L = Lan()) L->Stop(); })]
+	];
+	// on the way
+	V->AddSlot().AutoHeight()
+	[
+		SNew(SVerticalBox).Visibility(In({ EWTCLan::Joining }))
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f)[Para(INVTEXT("Looking for the host \u2026"))]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left)[FootButton(INVTEXT("Cancel"), [Lan] { if (UWTCLan* L = Lan()) L->Leave(); })]
+	];
+	// visiting
+	V->AddSlot().AutoHeight()
+	[
+		SNew(SVerticalBox).Visibility(In({ EWTCLan::Visiting }))
+		+ SVerticalBox::Slot().AutoHeight()[NamesRow()]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 0.f)[Para(INVTEXT("The clock and the layers are the host's while you are here."), true)]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0.f, 6.f, 0.f, 0.f)[FootButton(INVTEXT("Leave"), [Lan] { if (UWTCLan* L = Lan()) L->Leave(); })]
+	];
+	// what there is to say
+	V->AddSlot().AutoHeight().Padding(0.f, 12.f, 0.f, 0.f)
+	[
+		SNew(STextBlock).AutoWrapText(true).Font(Font(TEXT("Regular"), 13.f)).ColorAndOpacity(Gold())
+		.Visibility_Lambda([Lan] { const UWTCLan* L = Lan(); return L && !L->GetMessage().IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+		.Text_Lambda([Lan] { const UWTCLan* L = Lan(); return FText::FromString(L ? L->GetMessage() : FString()); })
+	];
+	V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 16.f, 0.f, 0.f)[BackButton()];
+	return V;
+}
+
 FReply SWTCMenu::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)
 {
 	if (InKeyEvent.GetKey() == EKeys::Escape && !InKeyEvent.IsRepeat())
 	{
 		if (Panel != EPanel::None) ClosePanel();
 		else if (Mode == EMode::Pause) { if (AWTCPlayerController* O = Owner.Get()) O->Resume(); }
+		return FReply::Handled();
+	}
+	// v2.14.11: L, the LAN page, and shut again (not the letter typed into its boxes: then they have the keys, not the menu)
+	if (InKeyEvent.GetKey() == EKeys::L && !InKeyEvent.IsRepeat() && Mode != EMode::Off && HasKeyboardFocus())
+	{
+		if (Panel == EPanel::Lan) ClosePanel(); else OpenLan(false);
 		return FReply::Handled();
 	}
 	return SCompoundWidget::OnKeyDown(MyGeometry, InKeyEvent);

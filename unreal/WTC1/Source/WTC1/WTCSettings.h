@@ -31,6 +31,7 @@ public:
 	 *  Layers: "show.<layer>" (0, 1: concrete, architectural, mechanical, plumbing, electrical, firealarm; structural is always shown) and
 	 *  "work.<system>" (0, 1: elevators, mechanical, plumbing, electrical, firealarm).  A system can be shown without working, never work
 	 *  unseen: switching one on shows its layer, hiding a layer switches its systems off.
+	 *  v2.14.10: "day" (how fast the day runs while one walks: 0 it stands still, 1 real time, up to 600 times)
 	 *  Audio: "vol.<category>" (0 .. 1: master, interface, player, environment, building, experience) */
 	bool SetOption(const FString& Name, float Value, bool bSave = true);
 	float GetOption(const FString& Name) const;
@@ -104,6 +105,24 @@ public:
 
 	/** whether a layer's pieces are shown ("structural", "architectural", ...; the site's own export names: anything else is the structure's) */
 	bool IsLayerShown(const FString& Layer) const;
+	// ------------------------------------------------------------------ v2.14.10, 11: the day, the name, a host's layers
+	/** how fast the day runs, 0 .. 600 (1: real time) */
+	UPROPERTY(config)
+	float DaySpeed;
+
+	/** the name others see (WTCLan) */
+	UPROPERTY(config)
+	FString PlayerName;
+	FString GetPlayerName() const { return PlayerName.IsEmpty() ? FString(TEXT("Player")) : PlayerName; }
+	/** kept to letters, figures, blanks and . - ', 20 at most */
+	void SetPlayerName(const FString& Name);
+
+	/** the layers shown and the systems working as one number, for the visitors' games; a visitor's own has its host's while it is there (-1: none), and
+	 *  its own again after: they are not written over */
+	int32 GetMask() const;
+	int32 GetHostMask() const { return HostMask; }
+	void SetHostMask(int32 Mask) { HostMask = Mask; }
+
 	/** a category's volume ("master", "interface", ...), 0 .. 1 */
 	float GetVolume(const FString& Category) const;
 
@@ -113,6 +132,8 @@ public:
 
 private:
 	bool bFirstRun = false;
+	int32 HostMask = -1;
+	bool OwnShown(const FString& Layer) const;
 	void SetViewerDefaults();
 	void Clamp();
 	int32* Group(const FString& Name);

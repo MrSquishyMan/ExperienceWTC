@@ -15,5 +15,7 @@ public class WTC1 : ModuleRules
 		PrivateDependencyModuleNames.Add("RenderCore");
 		// v2.7.14: whether the game has the focus (without it Unreal mutes it: WTCBench's sound check)
 		PrivateDependencyModuleNames.Add("ApplicationCore");
+		// v2.14.11: several players over the local network (WTCLan): the computer's address, the network's driver (OnlineSubsystemUtils: Unreal's own, loaded by name)
+		PrivateDependencyModuleNames.AddRange(new string[] { "Sockets", "NetCore" });
 	}
 }
