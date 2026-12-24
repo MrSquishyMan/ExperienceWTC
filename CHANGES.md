@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.14 — 2026-12-23 (rounds v2.14.0 – v2.14.12) — The list of 22 fixes and changes
+## v2.14 — 2026-12-23 (rounds v2.14.0 – v2.14.13) — The list of 22 fixes and changes
 
 The fifteenth conversation, on the user's computer, started from another session.  The user's list "End of Section Revisions, Changes, Updates" after Floor 9, before the work goes back to B6.  The numbers are the list's.
 
@@ -28,13 +28,13 @@ The fifteenth conversation, on the user's computer, started from another session
 - **Layers (2):** Framing (always on) and Concrete (can be hidden) under Structural; walls, curbs and ramps stay Architectural.  **True-Color (19)** in place of Plain-Color: the real textures without light or shadow.
 - **The walk starts at the concourse's west entrance looking east (5)**; its floor runs whole to the six doorways of the later design (21).
 - Tube steel and railings have even texture (10); the stray pit in Tower B is gone (11); the curbs meet the stairs' slabs (15); the ladders' side bars reach half a rung past the last (17); the corner columns' gap closed, the channels turned out with their welds (22).
-- The wide plain ribs under Floor 9 are the drawings' power and telephone cells (8).
+- The wide plain ribs under Floor 9 are the drawings' power and telephone cells (8); the metal's grain on them runs lengthwise now (v2.14.13).
 - Mended on the way: faces missing where a cut plate left an open strip under 1" (1,994 of them).
 
 ### Handed on (HANDOFF §7)
 
-- **Next: v2.15, back to B6 for the architecture**, then level by level up to Floor 8; then elevators, MEP and the fire alarm; then structure from Floor 10.
-- The game to share: `WTC1_v2.14.12.zip` in the user's Builds folder (6); the benchmark: `docs/bench/v2.14.12_unreal_rtx5080.txt`.
+- **Next: v2.15, B6 and B5, the architecture** (the user's seven rounds, HANDOFF §7), then level by level up to Floor 8; then elevators, MEP and the fire alarm; then structure from Floor 10.
+- The game to share: `WTC1_v2.14.13.zip` in the user's Builds folder (6); the benchmark: `docs/bench/v2.14.12_unreal_rtx5080.txt`.
 - Five small conflicts between sheets, built as recommended, for the user's word when convenient (HANDOFF, Open questions).
 - The LAN has been tried with two games on one computer, not between two computers.  Both need the same version; Windows asks once on the host's.
 
@@ -43,7 +43,7 @@ The fifteenth conversation, on the user's computer, started from another session
 - The missing sheets of Books 1 and 2 (the user has no copies): the nearest detail of the same kind; Tower B's beam depths; the louvres' metal 0.1", their brackets 3/8" with 5/8" bolts, the elevations seen from outside; Tower B's pad heights as Tower A's; the flashlight's strength.
 - Left out: the louvres' corners, doors, soffit and screens; the doors and the glass vestibule at the concourse (with its architecture); machine bases that only mechanical sheets show; the PATH trusses' second weld; moon and stars.
 
-Rounds: v2.14.0 the sheets, the answers, every place looked at · v2.14.1 the layers, True-Color · v2.14.2 what the graphics card has to draw · v2.14.3 the small places, the catwalk · v2.14.5 both towers' vertical steel · v2.14.9 louvres, pads, the west entrance · v2.14.11 the eye, the flashlight, the day, the LAN · v2.14.12 the full checks, the game to share, the hand-off.
+Rounds: v2.14.0 the sheets, the answers, every place looked at · v2.14.1 the layers, True-Color · v2.14.2 what the graphics card has to draw · v2.14.3 the small places, the catwalk · v2.14.5 both towers' vertical steel · v2.14.9 louvres, pads, the west entrance · v2.14.11 the eye, the flashlight, the day, the LAN · v2.14.12 the full checks, the game to share, the hand-off · v2.14.13 two pads that were cut away, the look of the wide ribs.
 
 ---
 

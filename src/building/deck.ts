@@ -89,8 +89,9 @@ export function buildDeck(w: World, D: Deck, lv: string): { ribs: number; pieces
   // Floor 9's cells: the bottom between the sheets' edges, the two sides, the barrier, the cover flush with the sheets' flats; the flat plates (sleeves' places, corrugated form)
   const slab_ = (ax: 0 | 1, c0: number, c1: number, a0: number, a1: number, y0: number, y1: number, src: string, tag: string, collide: boolean, cham?: [number, number, number]) => {
     if (c1 - c0 < 1e-4 || a1 - a0 < 1e-3) return; const x: [number, number] = ax === 0 ? [a0, a1] : [c0, c1], z: [number, number] = ax === 0 ? [c0, c1] : [a0, a1];
-    const cx = (x[0] + x[1]) / 2, cz = (z[0] + z[1]) / 2, cuts: Plane[] = cham ? [[cham[0], 0, cham[1], cham[2] - cham[0] * cx - cham[1] * cz]] : [];
-    w.solid({ c: [cx, (y0 + y1) / 2, cz], cuts, h: [(x[1] - x[0]) / 2, (y1 - y0) / 2, (z[1] - z[0]) / 2], mat: 'galv_deck', collide, src, tag }); pieces++;
+    const cx = (x[0] + x[1]) / 2, cz = (z[0] + z[1]) / 2, X: V3 = ax === 0 ? [0, 0, 1] : [1, 0, 0], Y: V3 = [0, 1, 0], Z: V3 = ax === 0 ? [-1, 0, 0] : [0, 0, 1];   // v2.14.13: its axes as the sheets' beside it (across, up, along): the metal's grain runs along the cell too
+    const cuts: Plane[] = cham ? [[cham[0] * X[0] + cham[1] * X[2], 0, cham[0] * Z[0] + cham[1] * Z[2], cham[2] - cham[0] * cx - cham[1] * cz]] : [];
+    w.solid({ c: [cx, (y0 + y1) / 2, cz], cuts, axes: [X, Y, Z], h: [(c1 - c0) / 2, (y1 - y0) / 2, (a1 - a0) / 2], mat: 'galv_deck', collide, src, tag }); pieces++;
   };
   for (const k of D.cells ?? []) {
     const l = (k.dir > 0 ? 3.875 : 5.875) * IN, r = (k.dir > 0 ? 5.875 : 3.875) * IN, t16 = 0.06 * IN, t18 = 0.048 * IN, top = yF + t, tag = `str:${lv}:deck:cell`;
@@ -98,7 +99,7 @@ export function buildDeck(w: World, D: Deck, lv: string): { ribs: number; pieces
     for (const c of [k.c - l + t18 / 2, k.c, k.c + r - t18 / 2]) slab_(k.ax, c - t18 / 2, c + t18 / 2, k.a0, k.a1, yV + t16, top - t18, k.src, tag, false, k.cham);
     slab_(k.ax, k.c - l, k.c + r, k.a0, k.a1, top - t18, top, k.src, tag, true, k.cham);
   }
-  for (const p of D.plates ?? []) slab_(0, p.z0, p.z1, p.x0, p.x1, yOf(p.y0), yOf(p.y1), p.src, `str:${lv}:deck:plate`, true, p.cham);
+  for (const p of D.plates ?? []) slab_(p.x1 - p.x0 > p.z1 - p.z0 ? 0 : 1, ...(p.x1 - p.x0 > p.z1 - p.z0 ? [p.z0, p.z1, p.x0, p.x1] : [p.x0, p.x1, p.z0, p.z1]) as [number, number, number, number], yOf(p.y0), yOf(p.y1), p.src, `str:${lv}:deck:plate`, true, p.cham);
   for (const a of D.angles) w.solid({ c: [(a.x0 + a.x1) / 2, (yOf(a.y0) + yOf(a.y1)) / 2, (a.z0 + a.z1) / 2], h: [(a.x1 - a.x0) / 2, (a.y1 - a.y0) / 2, (a.z1 - a.z0) / 2], mat: 'steel_primer', src: a.src, tag: `str:${lv}:deck:angle` });
   return { ribs, pieces };
 }

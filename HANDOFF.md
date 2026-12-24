@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.14.12 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes, is done: §7, first entry; the user has not reviewed it yet).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game to share (v2.14.12, in the user's Builds folder).  **Next: v2.15, back to B6 for the architecture.**
+**Last version:** v2.14.13 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes, done and looked at by the user: "You did a very good job with this. everything looks great"; two last fixes in v2.14.13).  Tower A's structure stands to **Floor 9, El 414**, in Unreal and in the game to share (v2.14.13, in the user's Builds folder).  **Next: v2.15, B6 and B5, the architecture (the user's rounds: §7).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -160,7 +160,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 **THE PLAN (the user, 2026-12-23), after weighing "keep going up" against "go back": v2.14 is the list below; then "we'll go back to B6".**  From v2.15 the band B6 - Floor 8 gets, one after the other: architecture level by level (the elevators' shafts and entrances with their walls), the elevators, MEP, the fire alarm; then structure from Floor 10 to 46; then the same again (`PROCESS.md` §1).
    Kept for Floor 10's day: SA-18 and SA-19 (framing, Floors 10 and 11) are in no folder of the user's; titles only, not read: SA-20 rev 3 (framing, 12 - 16), SCA-23 rev 3 (the floor, 10 - 40), SCA-24 rev 3 (the core, 10 - 16), A-A-38 / 39, Book 7, SAB-158 (deck, 19 - 40); `2b - Television Antenna` is empty.
 
-**v2.14, "End of Section Revisions, Changes, Updates" (the user's PDF, 2026-12-23): 22 items: done, not yet reviewed by the user** (v2.14.0 – v2.14.12; `CHANGES.md` v2.14; the user's words item by item, their answers and every round word for word: `docs/history/handoff_v2.14.md`; the sheets and causes: `docs/readings/v2.14_sources.md`).
+**v2.14, "End of Section Revisions, Changes, Updates" (the user's PDF, 2026-12-23): 22 items: done, looked at by the user** (v2.14.0 – v2.14.13; `CHANGES.md` v2.14; the user's words item by item, their answers and every round word for word: `docs/history/handoff_v2.14.md`; the sheets and causes: `docs/readings/v2.14_sources.md`).
    - New in the model: `src/building/louvres.ts`, `b6_pads.ts`, `plaza_seats.ts`, `wall_seats.ts`, `wall_welds.ts`, `wall_corners.ts`; `tools/plans/b6_pads.py`, `welds_b.py`; readings `louvre_walls.md`, `b6_pads.md`, `perimeter_seats.md`, `wall_column_seats.md`, `towerb_core.md`.
    - New in the game (`unreal/WTC1/Source/WTC1`): `WTCLan` (L), the flashlight (F), the running day (Options, Controls), the dim eye (`WTCSite`), Framing and Concrete apart, True-Color.
    - **Left for the architecture (the user's answers):** the concourse's west entrance: the doors and the glass vestibule, on both sides automatic - revolving - double - CENTRE COLUMN - double - revolving - automatic; by bays, north to south: 436 - 439, 433 - 436, 430 - 433, column 430, 427 - 430, 424 - 427, 421 - 424 (the floor's openings are right for it).  The louvres' soffit, end doors and corner pieces.
@@ -168,7 +168,19 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - **The optimization (item 1), measured (`docs/bench/v2.14.12_unreal_rtx5080.txt`): the frame rate is the same as before** (99 – 133 fps at 1440p, 162 – 201 at 1600 x 900; -3 to +2%) with all of v2.14 built in; the graphics memory 6.25 GB for 7.2.  The triangles are not what a frame costs: at 1440p it is the bounced light's rays, the upscaling, the shadows, each by the pixel.
      Five of eight stops are under the 120 fps baseline at 1440p.  What could move it is quality against speed (the bounced light's or the resolution's level at Epic): the user's choice, not begun.
 
-**v2.15, next: B6, the architecture** (THE PLAN above; items 5 and 6 below; held until now: walls, doors, ceilings, lights, railings; every column wrapped in CMU; the elevators' shafts and entrances with their walls).  Begin as v2.14 did: the list of the level's sheets from every discipline (A-A-8 – A-A-11 first), what they leave open asked once, the order of the rounds shown, then built.  The user asks for critical reading of every sheet, every "see dwg" followed (RULES 148 – 152), and rounds that run on without asking to continue.
+**v2.15, next: B6 and B5, the architecture (THE PLAN above).  The user's rounds, word for word (2026-12-23):**
+   > Wtc_v2.15.0 – B6 and B5 Architectural Build
+   > 1. v2.15.0 - Read documentation, ask questions, request other references, prepare engines, etc.
+   > 2. V2.15.1 - Begin B6 base walls, doors, masonry openings, windows & louvers, elevator shaft openings, finish floor and ceiling (if applicable), extra concrete & curbs, pads & pump bases
+   > 3. V2.15.2 - Lighting fixtures (Locked on until electrical system implemented) & Signage (where applicable)
+   > 4. V2.15.3 - Elevator hardware - doors, frames / tracks, pit components (if applicable to floor).  1. Call buttons, indicator lights, additional signage, to be added during elevator updates later)
+   > 5. V2.15.4 - Painting, Finishes, and additional details. (fences/gates, stand-pipe boxes / racks, missing ladders, grating, railings, curbs, etc)
+   > 6. V2.15.5 - Review - double check construction for random gaps, inverted corners, poorly applied textures, lighting glitches, stray geometry, etc.
+   > 7. V2.15.6 - Unreal Building, Benchmarking & QA Testing, Changelogging, Final Review, Repackage release file.
+   >
+   > Each minor round is sent to the git-site, while only at the end of each major round is the build sent to unreal to be updated and packaged.
+   - At hand for v2.15.0: A-A-8 rev 6, A-A-9 rev 9 (the two levels), A-A-10, A-A-11 rev 9; A-AB-238 (pump bases); M-A-2 rev 4, M-A-3 rev 6 / 7, M-A-4, M-A-5; items 5 and 6 below; `docs/readings/b6_pads.md` (the pads are built; the pump bases that only the mechanical sheets show are not); every column wrapped in CMU (the user, v2.4.5).
+   - Critical reading of every sheet, every "see dwg" followed (RULES 148 – 152); the rounds run on without asking to continue (`PROCESS.md` §3).
 
 **v2.13, Floor 9 (El 414), structure only: done, not yet reviewed as a whole** (v2.13.0 – v2.13.9, 2026-12-23; `CHANGES.md` v2.13; the queue and the rounds word for word: `docs/history/handoff_v2.13.md`).  Generators `tools/plans/f9_framing.py` (`f9_plan.py`, `f9_walls.py`, `f9_book5.py`, `conn_f9.py`, `f9_joints.py`, `f9_core.py`, `f9_wallends.py`), `f9_concrete.py` (`f9_ducts.py`); readings `docs/readings/f9_*.md`.
 
@@ -234,7 +246,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    - **v2.11, Floors 3 - 6's structure (the core alone, El 344 - 378.5; the lobby round it is open): done and approved (the user, 2026-12-22: "3-6 are good")** (v2.11.0 – v2.11.6, 2026-12-22; `CHANGES.md` v2.11, the rounds in `docs/history/handoff_v2.11.md`).  Generators `tools/plans/f3_6_framing.py` (`f3_6_book5.py`, `f3_6_joints.py`,
      `f3_6_edge.py`, `f3_6_core.py`, `f2_trusses.py`'s `TIERS`), `f3_6_concrete.py`, `stairs.py`: one generator for the four, a table a floor for what differs; readings `docs/readings/f3_6_sources.md`, `f3_6_framing.md`, `f3_6_concrete.md`, `f3_6_audit.md`, `stairs.md`.
      Quick checks for single floors: `ONLY=F6,F7` (`light_world.ts`) with `steel_check`, `bolt_check`, `zfight_scan`, `top_map`; `joint_tiles.py` and `concrete_tiles.py` draw every joint and every piece of concrete.
-   - **Later (the user, v2.9.6: "we can make a sharable exe / installer later"): a version of the packaged game for other people.**  v2.10.11: a zip of the folder for a friend of theirs, Microsoft's Visual C++ runtime in it; **v2.14.12: the latest, `unreal/build/WTC1_v2.14.12.zip`** (879 MB; not in git; the older ones beside it; copied to the user's Builds folder, RULES 143).  To do still:
+   - **Later (the user, v2.9.6: "we can make a sharable exe / installer later"): a version of the packaged game for other people.**  v2.10.11: a zip of the folder for a friend of theirs, Microsoft's Visual C++ runtime in it; **v2.14.13: the latest, `unreal/build/WTC1_v2.14.13.zip`** (879 MB; not in git; the older ones beside it; copied to the user's Builds folder, RULES 143).  To do still:
      the Windows user name out of the exe (Unreal writes its own install folder's path into it); an installer (`WTC1.exe` alone is only the launcher: the whole folder goes); a try on another computer, and on a card without ray tracing
      (never done).  It is not signed: Windows warns at the first start.
 1. **B4 is finished (v2.3)** pending the user's review of the v2.3 builds.  Skipped by the user: SA-4 section X-X's two small beams
@@ -352,6 +364,10 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.14.13 (2026-12-23): two last fixes from the user's look round.**
+  - *"missing 2 pads in b6 MER on southwest side":* right: VS-S5-10's and VS-S5-11's (A-A-8), and a quarter of VS-S5-9's beside them.  They were read off the sheet but cut away whole: a pad is cut round what stands in it by upright boxes, and the slanted slurry wall's box lies over that corner.  Now the solid's own footprint is asked first (`over`, `src/building/b6_pads.ts`), and a pad that loses more than 15% stops the build.  All pads of both towers measured against their outlines: whole.  (v2.14.9's "23 pads" counted names, not concrete.)
+  - *"weird spots on underside of 9th floor where the corrugated metal is wide":* the width is the drawings': 7-AB5-4: one flat 16 ga. plate under the power and the telephone raceway side by side (3 5/8" and 5 5/8").  Wrong was the metal's look on it: its grain ran across the plate instead of along it, as blotches (`slab_`, `src/building/deck.ts`: the plate has the sheets' axes now).
+  - Checks: offline 13 of 13, browser 17 of 17, `walk` 76 of 76, the packaged game's smoke check; both places looked at in the game.  The game: `WTC1_v2.14.13.zip` in the Builds folder.
 - **v2.14.12 (2026-12-23): the full checks, the benchmark, the game to share, the hand-off (item 6).**  No change to the model.
   - Checks: offline 13 of 13 (v2.14.9, the model's last change), browser 17 of 17; in Unreal `clock` 37, `walk` 76, `menu` 75, `lan` 20, all ok; the packaged game's smoke check; two packaged copies on one computer, host and visitor (`-wtclan=host`, `-wtclan=127.0.0.1`): in within 2 s.
   - *Found by that last one and mended:* a new install stands still some 23 s in its first frames (its shaders), and the visitor's 12 s limit ran out meanwhile: only the time the game runs is counted now, and the first connection may take 150 s.
