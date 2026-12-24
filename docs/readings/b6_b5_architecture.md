@@ -198,3 +198,15 @@ Block walls and block-wrapped columns painted cream, a black band about 10" high
 
 Which face looks into which space: `tools/plans/b6_paint.ts` fills the air of each from one point (cells of 3"; masonry, floors, shut doors and steel stop it).  Sixteen pieces run past a cross wall and look into
 two spaces on one side: cut there (`split` in `b6_paint.json`).
+
+## v2.15.10: the sprayed fireproofing
+
+| Steel | Thickness | Source |
+|---|---|---|
+| Beams, spandrels, joists (and here their connections, bolts, struts, posts, hangers) | 1/2" of BLAZE-SHIELD D | NIST NCSTAR 1, ch. 5.6: the Port Authority to the contractor, October 1969 |
+| Columns under 14WF228 / 14WF228 and over | 2 3/16" / 1 3/16" | the same; B6's and B5's columns stand in 3" block: none sprayed here |
+| Diagonal bracing | 1 3/16" | A-A-18, El 242 to 274: "sprayed-on fireproofing on diag. bracing", no thickness: ASSUMED as the heavy columns |
+
+- NCSTAR 1-1, ch. 8: repairs to the fireproofing "at Level B6 in the Mechanical Equipment Rooms of both towers" and on the braces: it was there.
+- Which kind: the asbestos-containing mineral fibre up to Floor 38 (the user; NCSTAR 1: BLAZE-SHIELD D below, DC/F above).
+- Look: grey-brown, lumps of 1/4" to 3/4", soiled: `RE-SORT/10 - Subgrade/Miscellaneous Unknown MERs/2MVC-007X`, `6MVC-008X`.  Colour from the flash's light on the painted duct beside it: ASSUMED within that.

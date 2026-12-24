@@ -13,6 +13,7 @@ import { layerOf } from '../world/layers';
 import { devColor, devTone, trueColor } from './plain_colour';
 import { LAYERS, TEX_OF, TINTED, pageTexture } from './page_textures';
 import { faceMat } from '../world/world';
+import { coatOf } from '../world/spray';
 import type { V3 } from '../core/math';
 
 /** what was built for a level: the group of meshes, the moving solids' meshes by solid id, the draw calls and triangles */
@@ -169,8 +170,12 @@ export function buildDevMeshes(world: World): Built {
     for (const [faces, inn] of [[s.faces & ~s.inner, ''], [s.faces & s.inner, 'i']] as [number, string][]) {
       if (!faces) continue;
       const key = `${layerOf(s.tag)}|${s.glass ? 'g' : ''}|${det ? 'd' : ''}|${Math.floor(s.c[0] / b)},${Math.floor(s.c[1] / b)},${Math.floor(s.c[2] / b)}|${inn}`;
-      let B = by.get(key); if (!B) by.set(key, (B = new Grow()));
+      // (v2.15.10: under a coat of sprayed fireproofing the steel is drawn only while the architecture is hidden; a member that runs on past the coat's end, always.  Faces in the concrete have no coat:
+      // with the concrete hidden they show as steel)
+      const own = s.spray && !inn && s.spray.top === undefined ? key + '|c' : key + '|';
+      let B = by.get(own); if (!B) by.set(own, (B = new Grow()));
       addSolid(B, s, true, !bx && s.cuts.length <= 8, faces);
+      if (s.spray && !inn) { const kc = key.replace(/^[^|]*/, 'architectural') + '|'; let C = by.get(kc); if (!C) by.set(kc, (C = new Grow())); addSolid(C, coatOf(s), true, false, faces); }
     }
     if (bx) { const k = `${layerOf(s.tag)}|${Math.floor(s.c[0] / BLOCK)},${Math.floor(s.c[1] / BLOCK)},${Math.floor(s.c[2] / BLOCK)}`; let E = edges.get(k); if (!E) edges.set(k, (E = [])); boxEdges(bx, grid, E); }
   }
@@ -179,8 +184,8 @@ export function buildDevMeshes(world: World): Built {
   }
   for (const [key, B] of by) {
     if (!B.ni) continue;
-    const [layer, g, d, , inn] = key.split('|'), m = new THREE.Mesh(B.geo(), g ? glass : solid);
-    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.detail = d === 'd'; m.userData.inner = inn === 'i'; if (g) m.renderOrder = 10;
+    const [layer, g, d, , inn, coat] = key.split('|'), m = new THREE.Mesh(B.geo(), g ? glass : solid);
+    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.detail = d === 'd'; m.userData.inner = inn === 'i'; m.userData.coated = coat === 'c'; if (g) m.renderOrder = 10;
     group.add(m); tris += B.ni / 3;
   }
   const lm = new THREE.LineBasicNodeMaterial({ name: 'dev:edges', color: 0x4a4a46 });

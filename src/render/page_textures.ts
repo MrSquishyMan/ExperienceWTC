@@ -12,15 +12,16 @@ import fill from '../../assets/page/fill.webp';
 import filter_stone from '../../assets/page/filter_stone.webp';
 import ballast from '../../assets/page/ballast.webp';
 import cmu_paint from '../../assets/page/cmu_paint.webp';
+import sfrm from '../../assets/page/sfrm.webp';
 
 const M = 1 / 0.3048;
 /** layer i: the picture, one repeat across and up (ft), as Unreal lays it (tools/unreal/export.ts SCANS); the block at its true size, 8" x 16" */
 export const LAYERS: { url: string; w: number; h: number }[] = [
   { url: cmu, w: 80 / 12, h: 64 / 12 }, { url: concrete, w: 2.5 * M, h: 2.5 * M }, { url: primer, w: 2 * M, h: 2 * M }, { url: steel, w: 1.2 * M, h: 1.2 * M }, { url: deck, w: 1.5 * M, h: 1.5 * M },
-  { url: slurry, w: 2.5 * M, h: 2.5 * M }, { url: rock, w: 2 * M, h: 2 * M }, { url: fill, w: 1.3 * M, h: 1.3 * M }, { url: filter_stone, w: 2 * M, h: 2 * M }, { url: ballast, w: 3 * M, h: 3 * M }, { url: cmu_paint, w: 80 / 12, h: 64 / 12 },
+  { url: slurry, w: 2.5 * M, h: 2.5 * M }, { url: rock, w: 2 * M, h: 2 * M }, { url: fill, w: 1.3 * M, h: 1.3 * M }, { url: filter_stone, w: 2 * M, h: 2 * M }, { url: ballast, w: 3 * M, h: 3 * M }, { url: cmu_paint, w: 80 / 12, h: 64 / 12 }, { url: sfrm, w: 3, h: 3 },
 ];
 /** a material's layer + 1; 0: none, its flat colour (four bits of a vertex: 15 at most) */
-export const TEX_OF: Record<string, number> = { cmu: 1, concrete: 2, slab: 2, slab_trowel: 2, concrete_rough: 2, steel_primer: 3, steel: 4, galv_deck: 5, slurry: 6, rock: 7, fill: 8, filter_stone: 9, ballast: 10, cmu_yellow: 11, cmu_cream: 11 };
+export const TEX_OF: Record<string, number> = { cmu: 1, concrete: 2, slab: 2, slab_trowel: 2, concrete_rough: 2, steel_primer: 3, steel: 4, galv_deck: 5, slurry: 6, rock: 7, fill: 8, filter_stone: 9, ballast: 10, cmu_yellow: 11, cmu_cream: 11, sfrm: 12 };
 /** painted: the texture is the relief alone, near white, the face has the paint's own colour (v2.15.9) */
 export const TINTED = new Set(['cmu_yellow', 'cmu_cream']);
 const SIZE = 1024;

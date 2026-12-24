@@ -30,6 +30,7 @@ import { buildB6Pads } from '../building/b6_pads';
 import { buildB6Walls } from '../building/b6_walls';
 import { buildB6Lights } from '../building/b6_lights';
 import { buildFe50 } from '../building/fe50';
+import { sprayB6 } from '../building/b6_spray';
 import { buildShaftGrating } from '../building/shaft_grating';
 import { buildPanStairs } from '../building/pan_stair';
 import { buildPumpPlatform } from '../building/pump_platform';
@@ -129,6 +130,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   const cullF = cullHidden(w, s => s.tag.startsWith('fdn:') || s.tag.startsWith('arch:fdn:') || s.tag.startsWith('arch:path:') || s.tag.endsWith(':B4'), [], { part: opts.cullPart });
   report.notes.push(`Towers A and B columns, trusses and foundations: ${cull.hidden + cullF.hidden} of ${cull.tested + cullF.tested} faces hidden (covered or inside a closed box)`);
   }
+  report.notes.push(...sprayB6(w).notes);   // v2.15.10: the sprayed fireproofing round the bare steel of B6 and B5 (after the hidden faces: a coat is drawn from the steel's own)
   w.sky = makeSky();
   w.exposure = 0.002;
   w.spawn = opts.hide?.has('concrete') ? BENCH_SPAWN : START;

@@ -36,3 +36,18 @@ for m in ('rock', 'fill', 'filter_stone'): save(m, scan(m, m, 512), m, 78)
 save('ballast', scan('filter_stone', 'ballast', 512), 'ballast', 78)
 save('concrete', clouds(1, -1.81, .123), 'concrete'); save('primer', clouds(2, -2.04, .064, tint=.03), 'steel_primer')
 save('steel', clouds(3, -2.84, .143), 'steel'); save('deck', clouds(4, -2.3, .163, 3.0), 'galv_deck'); save('slurry', clouds(5, -1.81, .123), 'slurry')
+# (v2.15.10: sprayed mineral fibre, 3 ft a repeat: lumps of 1/4" to 3/4" with dark between them, soiled in clouds; made here, after the photographs 2MVC-007X and 6MVC-008X)
+def fibre(n=1024, seed=6):
+    r = np.random.default_rng(seed); fy, fx = np.meshgrid(np.fft.fftfreq(n) * n, np.fft.fftfreq(n) * n, indexing='ij'); k = np.hypot(fx, fy)
+    band = lambda k0, s: (lambda a: (a - a.mean()) / a.std())(np.real(np.fft.ifft2(np.exp(2j * np.pi * r.random((n, n))) * np.exp(-((np.log(k + 1e-6) - np.log(k0)) / s) ** 2))))
+    def lumps(m):   # one lump to each of m x m cells, somewhere in it: how far out from its middle, against its neighbour's, and its own shade
+        px, py, sh = r.random((m, m)), r.random((m, m)), r.random((m, m)); y, x = np.mgrid[0:n, 0:n] * (m / n); x = x + .22 * band(60, .5); y = y + .22 * band(60, .5); cx, cy = np.floor(x).astype(int), np.floor(y).astype(int)
+        d1 = np.full((n, n), 9.); d2 = d1.copy(); s = np.zeros((n, n))
+        for a in range(-2, 3):
+            for b in range(-2, 3):
+                i, j = cx + a, cy + b; d = np.hypot(i + px[j % m, i % m] - x, j + py[j % m, i % m] - y); near = d < d1
+                d2 = np.where(near, d1, np.minimum(d2, d)); s = np.where(near, sh[j % m, i % m], s); d1 = np.minimum(d, d1)
+        return np.clip((d2 - d1) / .55, 0, 1) ** .6, s
+    e, s = lumps(80); f, q = lumps(170); a = (.45 + .55 * e) * (.72 + .56 * s) * (.80 + .2 * f + .15 * (q - .5)) * (1 + .11 * band(5, .6)); a /= a.mean(); w = .012 * band(4, .6)
+    out = np.stack([a * (1 + w), a, a * (1 - w)], 2); return out / out.mean((0, 1))
+save('sfrm', fibre(), 'sfrm', 74)

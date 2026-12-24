@@ -1,6 +1,7 @@
 // The world: every built thing is a data entry that names its source.
 // Solids are oriented boxes (any orientation), optionally trimmed by up to four planes (cutgeom.ts).  They are at once what is drawn, what light is traced against, and what stops the player.
 // Emitters are the only sources of light besides the sun and the sky (through openings / glass).
+import type { Spray } from './spray';
 import type { V3 } from '../core/math';
 import { MAX_CUTS, type Plane } from './cutgeom';
 import type { Door } from '../gen/door';
@@ -73,6 +74,8 @@ export interface EmitterDef {
 export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts' | 'paint'>> { id: number; paint?: { mat: string; dirs: V3[] }[]; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[];
   /** v2.14.2: of its built faces, those covered only while the structure's concrete is shown (src/world/cull.ts): not drawn then */
   inner: number;
+  /** v2.15.10: sprayed fireproofing round this piece (src/world/spray.ts) */
+  spray?: Spray;
   /** v2.15.1: a moving piece's own axes in the frame of what carries it (moveSolid turns them by the carrier's yaw), and the solid whose mesh it is drawn with */
   own?: [V3, V3, V3]; lead?: number;
   /** v2.14.3: a piece of a round pipe: a point of the pipe's axis, the axis' direction, its outside radius (world, ft): the texture is laid round the pipe, not on

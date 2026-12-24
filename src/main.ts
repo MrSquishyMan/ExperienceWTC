@@ -192,7 +192,7 @@ function applyUi(app: App) {
 }
 function applyLayers(app: App) {
   const hid = hiddenLayers();   // (v2.7.3: ?hide= hides the meshes too; it had reached only the body and the light)
-  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) { o.userData.layerOn = !hid.has(l) && (!o.userData.inner || hid.has('concrete')); o.visible = o.userData.layerOn; } });
+  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) { o.userData.layerOn = !hid.has(l) && (!o.userData.inner || hid.has('concrete')) && (!o.userData.coated || hid.has('architectural')); o.visible = o.userData.layerOn; } });
   detailAt = null; updateDetail(app);   // (the far small plates of a layer shown again stay hidden from this moment, not from the next frame)
 }
 /** v2.0.26: the small plates (under 1 1/2 ft) are drawn only within 400 ft (?detail=<ft>, 0: always), beyond which they are under a
