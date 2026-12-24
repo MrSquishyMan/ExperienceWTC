@@ -11,7 +11,7 @@
 // Nothing here is hand-placed: everything comes from the world model (src/), as the browser viewer's meshes do.
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildSite, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
+import { buildSite, BENCH_SPAWN, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
 import { dirToWorld, FACE_UV, solidAABB, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
 import { meshFacePoly } from '../../src/render/face_poly';
@@ -105,6 +105,16 @@ const SURF_TOL = 1e-3;
 const onGrade = (s: Solid) => s.tag.startsWith('terrain') && Math.abs(s.c[1] + s.h[1] - (gradeEl(Math.floor(s.c[0] / 10) * 10 + 5) - 302)) < SURF_TOL;
 let smoothed = 0;
 
+/** v2.14.3 (the user: "correct all tube steel & stair railings to have proper texturing"): the texture on a round pipe's facets: along the pipe, and round it by the arc
+ *  (laid on each of its 24 - 96 facets by itself, every facet showed a strip of its own); null for a facet's sides */
+function roundUV(s: Solid, N: V3): ((P: V3) => [number, number]) | null {
+  const { p, d, r } = s.round!, q: V3 = [p[0] * FT, p[1] * FT, p[2] * FT], e1 = unit(Math.abs(d[1]) < 0.9 ? cross(d, [0, 1, 0]) : cross(d, [1, 0, 0])), e2 = cross(d, e1);
+  const at = (P: V3) => { const v: V3 = [P[0] - q[0], P[1] - q[1], P[2] - q[2]]; return Math.atan2(dot(v, e2), dot(v, e1)); };
+  const mid = at([s.c[0] * FT, s.c[1] * FT, s.c[2] * FT]);
+  if (Math.abs(dot(N, e1) * Math.cos(mid) + dot(N, e2) * Math.sin(mid)) < 0.7) return null;
+  return P => { let a = at(P) - mid; if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; return [dot(P, d), (mid + a) * r * FT]; };
+}
+
 /** a solid's built faces into B, in metres (world) */
 function addSolid(B: Grow, s: Solid, faces = s.faces) {
   const smooth = onGrade(s), top = s.c[1] + s.h[1]; if (smooth) smoothed++;
@@ -118,12 +128,13 @@ function addSolid(B: Grow, s: Solid, faces = s.faces) {
       nL = cf![k]!.n; const a = [0, 1, 2].reduce((m, i) => (Math.abs(nL[i]) < Math.abs(nL[m]) ? i : m), 0), e: V3 = [0, 0, 0]; e[a] = 1;
       tL = unit(cross(nL, e)); bL = cross(nL, tL);
     }
-    const N = dirToWorld(s, nL), T = dirToWorld(s, tL), Bt = dirToWorld(s, bL), ids: number[] = [];
+    const N0 = dirToWorld(s, nL), ring = s.round && Math.abs(dot(N0, s.round.d)) < 0.5 ? roundUV(s, N0) : null;
+    const N = N0, T = dirToWorld(s, tL), Bt = dirToWorld(s, bL), ids: number[] = [];
     for (const l of poly) {
       const w = dirToWorld(s, l), x = w[0] + s.c[0]; let y = w[1] + s.c[1];
       if (smooth && Math.abs(y - top) < SURF_TOL) y = gradeEl(x) - 302;
       const P: V3 = [x * FT, y * FT, (w[2] + s.c[2]) * FT];
-      ids.push(B.vert(P, N, [dot(P, T), dot(P, Bt)]));   // metres along the face's axes, from the world's origin
+      ids.push(B.vert(P, N, ring ? ring(P) : [dot(P, T), dot(P, Bt)]));   // metres along the face's axes, from the world's origin
     }
     for (let i = 1; i + 1 < ids.length; i++) B.tri(ids[0], ids[i], ids[i + 1]);
   }
@@ -269,7 +280,8 @@ const info = {
   materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, { ...(PBR[m] ?? FALLBACK), ...(SCANS[m] ? { scanned: SCANS[m] } : {}) }])), unknownMaterials: [...unknown],
   sun: { towardSun: sky.sunDir, illuminanceLux: sunLum / 0.092903, color: sky.sunE.map(c => c / sunLum), label: sky.label },
   emitters: w.emitters.map(e => ({ id: e.id, c: m3(e.c), u: m3(e.u), v: m3(e.v), n: e.n, lumens: e.lumens, color: e.color, circuit: e.circuit, on: e.on })),
-  spawn: { eye: m3(w.spawn.p), forward: fwd(w.spawn.yaw, w.spawn.pitch) },
+  spawn: { eye: m3(BENCH_SPAWN.p), forward: fwd(BENCH_SPAWN.yaw, BENCH_SPAWN.pitch) },   // the benchmark's warm-up and the tests: B6, where the walk began to v2.14.2
+  start: { eye: m3(w.spawn.p), forward: fwd(w.spawn.yaw, w.spawn.pitch) },               // v2.14.3: where the walk begins
   stops: BENCH_STOPS.map(([name, p, yaw, pitch]) => ({ name, eye: m3(p), forward: fwd(yaw, pitch) })),
   meshes: json.meshes.length, triangles: tris, solids: w.solids.length,
   // v2.7.9: the plain-colour view's colours (sRGB, before each face's tone): its sky, and each material's (steel's own colours by what a piece

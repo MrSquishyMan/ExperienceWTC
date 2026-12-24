@@ -17,7 +17,7 @@
 // climbs to stands behind the last nosing (a steep stair's treads stay even).
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
-import type { World } from '../world/world';
+import type { Solid, World } from '../world/world';
 import type { Plane } from '../world/cutgeom';
 import { boltAlong } from '../gen/bolt';
 
@@ -40,14 +40,15 @@ const toLocal = (c: V3, ax: [V3, V3, V3], planes: [V3, number][]): Plane[] =>
 export function pipeAlong(w: World, a: V3, b: V3, ro: number, t: number, ends: [V3, number][], tag: string, src: string, n = 96, mat = MAT) {
   const Ax = norm([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const P = norm(Math.abs(Ax[1]) < 0.9 ? cross(Ax, [0, 1, 0]) : cross(Ax, [1, 0, 0])), Q = cross(Ax, P);
-  const ri = ro - t, dl = Math.PI / n;
+  const ri = ro - t, dl = Math.PI / n; let round: Solid['round'];
   for (let k = 0; k < n; k++) {
     const ph = (2 * k + 1) * dl, X = add(mul(P, Math.cos(ph)), mul(Q, Math.sin(ph))), Y = cross(Ax, X);
     const x0 = ri * Math.cos(dl), x1 = ro * Math.cos(dl), cx = (x0 + x1) / 2;
     const c = add(a, mul(Ax, L / 2), mul(X, cx));
     const axes: [V3, V3, V3] = [X, Y, Ax];
     const cuts: Plane[] = [[-Math.sin(dl), Math.cos(dl), 0, Math.sin(dl) * cx], [-Math.sin(dl), -Math.cos(dl), 0, Math.sin(dl) * cx], ...toLocal(c, axes, ends)];
-    w.solid({ c, h: [(x1 - x0) / 2, ro * Math.sin(dl), L / 2], axes, cuts, mat, src, tag, texel: 1 / 12 });
+    const s = w.solid({ c, h: [(x1 - x0) / 2, ro * Math.sin(dl), L / 2], axes, cuts, mat, src, tag, texel: 1 / 12 });
+    s.round = round ??= { p: add(s.c, mul(s.basis[0], -cx)), d: s.basis[2], r: ro };
   }
 }
 

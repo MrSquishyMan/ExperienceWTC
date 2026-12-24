@@ -45754,6 +45754,28 @@
 "tag": "fill",
 "mat": "slab",
 "src": "A-A-32 note 6, A-AB-238 Y: the floor raised to (+0'-8\"), 2 1/2\" cement finish over rigid foam on the slab: the tool storage west of P.E. 32, entered from the corridor (its level ASSUMED: the ramp starts on its east wall's line)"
+},
+{
+"x0": -66.667,
+"x1": -61.4587,
+"z0": 15.0413,
+"z1": 15.208,
+"bot": 389.83333,
+"top": 390.66667,
+"tag": "fill",
+"mat": "slab",
+"src": "A-A-31 note 6, A-A-32: the stair's floor raised to (+0'-8\"), light-weight fill on the slab with a cement finish: Stair 2, the stair's floor"
+},
+{
+"x0": 61.458,
+"x1": 66.6663,
+"z0": 15.0413,
+"z1": 15.208,
+"bot": 389.83333,
+"top": 390.66667,
+"tag": "fill",
+"mat": "slab",
+"src": "A-A-31 note 6, A-A-32: the stair's floor raised to (+0'-8\"), light-weight fill on the slab with a cement finish: Stair 1, the stair's floor"
 }
 ],
 "polys": [

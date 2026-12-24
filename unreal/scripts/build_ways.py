@@ -56,6 +56,12 @@ def build():
     st = eas.spawn_actor_from_class(unreal.WTCStops, unreal.Vector(0, 0, 0))
     st.set_actor_label('Stops (the benchmark\'s, and the spawn)')
     st.set_editor_property('spawn', stop('spawn', info['spawn']))
+    # v2.14.3: the player starts at the concourse's west entrance (build_site.py puts the start at `spawn`, B6: the benchmark's and the tests' place)
+    s0 = stop('start', info['start']); q = s0.get_editor_property('eye')
+    for ps in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.PlayerStart)]:
+        ps.set_actor_location(unreal.Vector(q.x, q.y, q.z - (5.4 - 5.9 / 2) * 30.48), False, False)
+        ps.set_actor_rotation(s0.get_editor_property('look'), False); ps.set_actor_label('Player start (the concourse's west entrance)')
+        log('the player starts at', [round(x) for x in (q.x, q.y, q.z)])
     st.set_editor_property('stops', [stop(s['name'], s) for s in info['stops']])
     n = len(st.get_editor_property('stops')); log(f'old stops removed {len(olds)}; placed: {n} stops and the spawn')
     for s in st.get_editor_property('stops'): log('  stop', s.get_editor_property('name'), [round(x) for x in (s.get_editor_property('eye').x, s.get_editor_property('eye').y, s.get_editor_property('eye').z)])

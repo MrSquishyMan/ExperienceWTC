@@ -3,7 +3,7 @@
 //   hSection:   built-up H (two plates on the wall faces + a web): the exterior wall's bracing (type G, 1-A2-57) and struts
 //   boxColumn:  welded box columns (drawn true size in the user's Revit plans)
 import type { V3 } from '../core/math';
-import type { World } from '../world/world';
+import type { Solid, World } from '../world/world';
 import { polyPlate, type P2 } from './plate';
 
 /** rolled shapes (inches): d, bf, tf, tw.  CATALOG: AISC dimensions (1960s WF / B series, close to the later W shapes) */
@@ -160,11 +160,17 @@ export function wideFlange(w: World, a: V3, b: V3, size: string | { d: number; b
 
 /** an upright pipe about (x, z) from y0 to y1 (ft), outside radius ro, wall t: n sectors, each an exact annulus piece (rule 73) */
 export function pipe(w: World, x: number, z: number, y0: number, y1: number, ro: number, t: number, o: { mat: string; src: string; tag: string; n?: number }) {
-  const n = o.n ?? 96, ri = ro - t;
+  const n = o.n ?? 96, ri = ro - t; let round: Solid['round'];
   for (let k = 0; k < n; k++) {
     const a0 = (2 * Math.PI * k) / n, a1 = (2 * Math.PI * (k + 1)) / n;
     const q: P2[] = [[ri * Math.cos(a0), ri * Math.sin(a0)], [ro * Math.cos(a0), ro * Math.sin(a0)], [ro * Math.cos(a1), ro * Math.sin(a1)], [ri * Math.cos(a1), ri * Math.sin(a1)]];
-    polyPlate(w, [x, (y0 + y1) / 2, z], [1, 0, 0], [0, 0, 1], q, y1 - y0, { mat: o.mat, src: o.src, tag: o.tag, texel: 1 / 12 });
+    const s = polyPlate(w, [x, (y0 + y1) / 2, z], [1, 0, 0], [0, 0, 1], q, y1 - y0, { mat: o.mat, src: o.src, tag: o.tag, texel: 1 / 12 });
+    if (!s) continue;
+    if (!round) {   // (the solid's centre is the middle of its section's box: from there back to the pipe's axis)
+      const m = [0, 1].map(i => -(Math.min(...q.map(p => p[i])) + Math.max(...q.map(p => p[i]))) / 2), B = s.basis;
+      round = { p: [0, 1, 2].map(i => s.c[i] + B[0][i] * m[0] + B[1][i] * m[1]) as V3, d: B[2], r: ro };
+    }
+    s.round = round;
   }
 }
 

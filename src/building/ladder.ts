@@ -20,8 +20,9 @@ import { boltAlong } from '../gen/bolt';
 import { pipeAlong } from './iron_stair';
 
 /** axis: the way the ladder stands off the wall (x or z), out: its sign; face: the roof's edge; at: the ladder's middle along the wall */
+/** rise: how far a plain ladder's bars go on over its last rung (else half a rung's spacing: v2.14.3, the user) */
 /** inset: the gooseneck's return in from the edge (none: a plain ladder); bracket: the bent bars' elevations */
-export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number; on?: string; soffit?: boolean; base?: string }
+export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number; rise?: number; on?: string; soffit?: boolean; base?: string }
 const IN = 1 / 12;
 export const LADDER_CC = 21.5 * IN;
 
@@ -37,7 +38,7 @@ export function buildLadder(w: World, k: Ladder, own: string) {
     w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [Math.abs(a[0] - b[0]) / 2, Math.abs(a[1] - b[1]) / 2, Math.abs(a[2] - b[2]) / 2], mat, src: src(what), tag: tag(part), texel: 1 / 8 });
   };
   const bolt = (p: V3, A: V3, X: V3, grip: number, part: string, what: string) => boltAlong(w, p, A, X, grip, 0.625, { mat, src: src(what), tag: tag(part) });
-  const neck = k.inset !== undefined, inset = k.inset ?? 0, R = (OFF + inset) / 2, sc = OFF - R, yc = neck ? k.top + RISE - R - D / 2 : k.top, N = 48, LT = 0.25 * IN, LG = 3 * IN, LW = D;
+  const neck = k.inset !== undefined, inset = k.inset ?? 0, R = (OFF + inset) / 2, sc = OFF - R, nr = Math.ceil(k.top - k.bot - 1e-6), yc = neck ? k.top + RISE - R - D / 2 : k.soffit ? k.top : k.top + (k.rise ?? (k.top - k.bot) / nr / 2), N = 48, LT = 0.25 * IN, LG = 3 * IN, LW = D;
   for (const sg of [-1, 1]) {
     const t0 = sg * CC / 2, ta = t0 - T / 2, tb = t0 + T / 2;
     box(OFF - D / 2, OFF + D / 2, ta, tb, k.bot, yc, 'bar', 'side bar 2 1/2" x 3/8"');
@@ -77,7 +78,7 @@ export function buildLadder(w: World, k: Ladder, own: string) {
       bolt(P(OFF, o(1.85 * IN), y - LT), UP, e, LT + 2 * IN, 'anchor', 'anchor 5/8" into the casing');
     }
   }
-  const n = Math.ceil(k.top - k.bot - 1e-6), r = (k.top - k.bot) / n, rr = 0.375 * IN, L = CC - T;
+  const n = nr, r = (k.top - k.bot) / n, rr = 0.375 * IN, L = CC - T;
   for (let i = 1; i <= n - (k.soffit ? 1 : 0); i++)
     pipeAlong(w, P(OFF, -L / 2, k.bot + i * r), P(OFF, L / 2, k.bot + i * r), rr, rr, [], tag('rung'), src(`rung 3/4" round, ${(r * 12).toFixed(2)}" apart`), 24, mat);
   // for the body (v2.6.9, the user: E or a click takes hold, W up, S down, off at either end): in front of the bars; off at the foot 2'-4" from the wall, at

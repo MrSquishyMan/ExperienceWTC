@@ -586,6 +586,12 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     }
     notes.push(`${TW}: ${data.condpits.length} condensate pit(s) and ${data.trenches.length} trench run(s) (8-AB4-3; SCA-1 / A-B-8)`);
   }
+  // v2.14.3: FE 50's pit: A-A-11 "Plan below 242'-0"" and Section A: "iron ladder up to elev. 242'-0"" on the east wall by the south-east corner (its middle 1'-1" from the
+  // south wall, the bars 1'-3" apart, both scaled), the bars 3'-0" over the floor.  Tower A's sheet: Tower B's pit is not of this kind (EPOF().kind 'B')
+  if (TW === 'Tower A' && data.elevpit) {
+    const In = q3(EPOF()!.inner as R4);
+    buildLadder(w, { name: 'out of Freight Elevator 50\'s pit', axis: 'x', out: -1, face: In[2], at: In[3] - 13 * IN, bot: 227, top: 242, rise: 3, cc: 15 * IN, bracket: [230.5, 235.5, 240.5], src: 'A-A-11 rev 9, plan below 242\'-0" and Section A: "iron ladder"' }, 'fdn:ladder');
+  }
   // ---------------------------------------------------------------- the pipe posts' piers, grout, plates and anchor bolts (8-AB4-2.3 E-E)
   if (data.pp) {
     const P = data.pp, hl = P.plate / 2;

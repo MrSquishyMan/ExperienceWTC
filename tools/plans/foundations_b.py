@@ -328,6 +328,8 @@ PPW = [(177.99, 239.14), (184.35, 239.17), (184.41, 249.92), (158.62, 247.52), (
        (162.39, 327.2), (159.41, 342.11), (159.44, 362.02), (159.48, 382.72), (121.47, 388.17), (140.71, 394.04), (159.47, 394.11),
        (160.75, 407.08), (121.48, 412.61), (160.86, 426.99), (121.65, 430.77)]
 PIPEPOSTS = [dict(x=round(toA(x, z)[0], 3), z=round(toA(x, z)[1], 3)) for x, z in PPW]
+# v2.14.3: not the one between 1101 and 1102 (the user: a stray pit; no post stands in it)
+PIPEPOSTS = [q for q in PIPEPOSTS if abs(q['x'] + 57.033) > .01 or abs(q['z'] + 76.294) > .01]
 ex_, ez_ = toA(257.87, 322.51)
 PIPEPOSTS.append(dict(x=round(ex_, 3), z=round(ez_, 3), bottom=fi("240'-11\""), top=round(245.0 + 1 / 12, 4)))
 PP = dict(A['pp']); PP['src'] = 'R-74 P.P. (Tower B); 8-AB4-2.3 E-E as Tower A\'s'

@@ -109,7 +109,9 @@ UNDER = [('6CH8.2', 'x', P((105, 10)), P((185, 0)) - .25, P((174, 8)) + .25, 1, 
          ('6CH8.2', 'x', P((195, 11)), P((203, 2)) - .25, P((197, 11)) + .125, -1, None), ('6CH8.2', 'z', P((197, 11)), P((203, 2)) - .25, P((195, 11)), -1, 'x'),
          ('6CH8.2', 'x', P((196, 11)), P((10, 3)) - .21, P((4, 0)) + .25, -1, None), ('6CH8.2', 'z', P((10, 3)), P((203, 2)) - .25, P((196, 11)), -1, 'x')]
 # hangers the sheet does not draw: the channels carry the walk there
-NOHANG = [(P(x), z) for x in ((183, 0), (24, 2)) for z in (P((105, 10)), P((101, 4)), P((99, 4)))] + [(P((91, 9.5)), P((52, 8.5))), (P((89, 9.5)), P((52, 8.5))), (P((88, 2.5)), P((52, 8.5))), (P((90, 3.5)), P((58, 7)))]
+# (v2.14.4, the user: "missing bracing / hangers / railings at east and west cross-walk and inner projection": the inner stubs' corners at 183'-0" / 24'-2", where the sheet's
+#  crossed bay hides the ticks, have their hangers as the typical details have them at every inside and outside corner; opposite the mouth, at 99'-4", none)
+NOHANG = [(P(x), P((99, 4))) for x in ((183, 0), (24, 2))] + [(P((91, 9.5)), P((52, 8.5))), (P((89, 9.5)), P((52, 8.5))), (P((88, 2.5)), P((52, 8.5))), (P((90, 3.5)), P((58, 7)))]
 NOSTR = [(P(x), P((50, 3))) for x in ((91, 9.5), (89, 9.5), (81, 6), (79, 6))]
 HANG1 = [('z', (91, 9.5), (48, 8)), ('z', (89, 9.5), (48, 8)), ('z', (81, 6), (52, 8.5)), ('z', (79, 6), (52, 8.5)), ('z', (90, 3.5), (57, 9.5))]        # and those it draws there: axis, line, string
 HANGC = [('x', P((195, 11)), -94.56, 1, 1), ('z', P((197, 11)), -96.5, 1, 1), ('x', P((196, 11)), 93.42, 1, 1)]                         # on the channels of the north corners themselves: axis, the channel's back, where, the way the flat leg lies, outward

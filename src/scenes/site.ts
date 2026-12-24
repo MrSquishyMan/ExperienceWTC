@@ -5,6 +5,7 @@
 //          its outline is the slurry wall's inside, from the user's site plan 242.dxf (src/building/slurry_wall.ts).
 //   rock:  the user (v2.1): the Manhattan schist begins at roughly El 241 - 245; top ASSUMED El 243 (no rock profile on the sheets:
 //          R-72 note 1c, sound rock set in the field).  Tower A is cut to El 239 with its footings' pits (src/building/foundations.ts).
+import type { V3 } from '../core/math';
 import { World } from '../world/world';
 import { Terrain } from '../world/terrain';
 import { makeSky } from '../world/sky';
@@ -36,6 +37,13 @@ export const MODEL_BOTTOM_EL = 200; // nothing is seen below this
 /** the modelled ground's extent (x, z ft); beyond it the far ground (render only, src/main.ts) carries the grade to the horizon */
 export const SITE_EXTENT = { min: [-700, -700] as [number, number], max: [1100, 1100] as [number, number] };
 export function gradeEl(x: number): number { return 307 + Math.max(0, Math.min(1, (x + 300) / 1100)) * 16; }
+
+/** v2.14.3 (the user: "move the player spawn point to the concourse entrance looking east"): just inside the west wall, on its middle column's line, on Floor 1's slab
+ *  (El 309'-6"; the finish floor to come: 310'-0") */
+export const START: { p: V3; yaw: number; pitch: number } = { p: [-98, yOf(309.5) + 5.4, 0], yaw: -Math.PI / 2, pitch: 0.05 };
+/** B6 among the columns, where the walk began to v2.14.2: the benchmark's warm-up and the tests keep it; and the walk's start while the concrete is hidden (no floor to stand on
+ *  at the concourse) */
+export const BENCH_SPAWN: { p: V3; yaw: number; pitch: number } = { p: [-85, yOf(242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
 
 export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; faces?: false; cullPart?: [number, number] } = {}): { world: World; report: BuildReport; layers: Set<Layer> } {
   const w = new World('Site');
@@ -108,6 +116,6 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   }
   w.sky = makeSky();
   w.exposure = 0.002;
-  w.spawn = { p: [-85, yOf(opts.hide?.has('concrete') ? 241.5 : 242) + 5.4, 88], yaw: -0.76, pitch: 0.1 };
+  w.spawn = opts.hide?.has('concrete') ? BENCH_SPAWN : START;
   return { world: w, report, layers };
 }

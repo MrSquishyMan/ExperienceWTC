@@ -46,6 +46,9 @@ if not pawn or not hasattr(pawn, 'drive'):
     log('not the walking body: the module is not loaded'); con('quit'); raise SystemExit
 con('t.MaxFPS 0'); con('r.VSync 0')
 if hasattr(pc, 'explore'): pc.explore()   # v2.7.7: past the main menu, into the walk from the spawn
+# v2.14.3: the walk begins at the concourse now; the tests keep their place on B6 (site.json `spawn`, glTF metres; the body's centre 2.45 ft under its eyes)
+_sp = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['spawn']; _e, _f = _sp['eye'], _sp['forward']
+pawn.respawn(unreal.Vector(_e[0] * 100, _e[2] * 100, _e[1] * 100 - (5.4 - 5.9 / 2) * 30.48), unreal.Rotator(roll=0.0, pitch=0.0, yaw=math.degrees(math.atan2(_f[2], _f[0]))))
 pawn.drive(0.0, 0.0, False, False, False)   # from the start: the keys and the mouse left out while the test runs
 if hasattr(pc, 'set_mouse_free'): pc.set_mouse_free(True)   # and the mouse not held by the window (Tab's)
 cap = pawn.get_editor_property('capsule_component')

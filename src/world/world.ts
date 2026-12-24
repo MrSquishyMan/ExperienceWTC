@@ -67,7 +67,10 @@ export interface EmitterDef {
 
 export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts'>> { id: number; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[];
   /** v2.14.2: of its built faces, those covered only while the structure's concrete is shown (src/world/cull.ts): not drawn then */
-  inner: number }
+  inner: number;
+  /** v2.14.3: a piece of a round pipe: a point of the pipe's axis, the axis' direction, its outside radius (world, ft): the texture is laid round the pipe, not on
+   *  each facet by itself (tools/unreal/export.ts) */
+  round?: { p: V3; d: V3; r: number } }
 export interface Emitter extends Required<Omit<EmitterDef, 'host'>> { id: number; area: number; host: number }
 
 export interface SkyDef {

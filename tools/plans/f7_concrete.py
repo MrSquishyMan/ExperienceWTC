@@ -341,11 +341,12 @@ case(one(4282), s_(116, 8), s_(106, 10), s_(116, 10.5), s_(116, 2.5), CB, 2); ca
 case(at(s_(164, 7), 20), s_(165, .5), s_(164, 2), s_(89, 1), s_(80, 5.5), CB); case(at(s_(42, 7), 20), s_(43, 0), s_(42, 1.5), s_(89, 1), s_(80, 5.5), CB)
 # ================================================================ v2.12.4: the raised stair floors, the guard rails, the ladders, the setback's railing
 FILL = 'A-A-31 note 6, A-A-32: the stair\'s floor raised to (+0\'-8"), light-weight fill on the slab with a cement finish'
+# (v2.14.3, the user: the stair's floor carried on to the curb's back, 88'-6 1/2": a slot 2" wide was left between them)
 XB = [(q['x0'], q['x1'], q['z0'], q['z1']) for q in boxes] + [r for ps in PROF.values() for r in ps]
 def fill(w, e, n, s, what):
     for a in less((fz(w), fz(e), fz(n), fz(s)), XB): boxes.append(dict(x0=rd(a[0]), x1=rd(a[1]), z0=rd(a[2]), z1=rd(a[3]), bot=rd(TOP, 5), top=rd(el(8), 5), tag='fill', mat='slab', src=f'{FILL}: {what}')); XB.append(a)
 OH = lambda t: (lambda v: (int(v // 12), v % 12))(2486 - (t[0] * 12 + t[1]))      # Stair 1 is Stair 2 the other hand (strings that add up to 207'-2")
-for w, e, n, s, what in (((175, 7), (170, 3), (88, 6.5), (80, .5), 'the vestibule and the platform beside it'), ((175, 7), (170, 5), (80, .5), (79, 2), 'the platform by the ladder (its south edge scaled)'), ((170, 3), (164, 2), (88, 4.5), (80, .5), 'the stair\'s floor')):
+for w, e, n, s, what in (((175, 7), (170, 3), (88, 6.5), (80, .5), 'the vestibule and the platform beside it'), ((175, 7), (170, 5), (80, .5), (79, 2), 'the platform by the ladder (its south edge scaled)'), ((170, 3), (164, 2), (88, 6.5), (80, .5), 'the stair\'s floor')):
     fill(w, e, n, s, 'Stair 2, ' + what); fill(OH(e), OH(w), n, s, 'Stair 1, ' + what)
 fill((99, 11), (90, 0), (127, 5.5), (120, 5), 'Stair 3\'s floor')
 # v2.12.4a: the raised floors and their ramps (A-A-32: "El. (+0'-8")", "ramp up"; note 6, A-AB-238 Y: 2 1/2" cement finish over high density foam on the slab, 4" at an open edge)

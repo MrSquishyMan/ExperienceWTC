@@ -1,6 +1,7 @@
 #include "WTCPlayerController.h"
 
 #include "WTCAudio.h"
+#include "WTCBench.h"
 #include "WTCCharacter.h"
 #include "WTCClock.h"
 #include "WTCMenu.h"
@@ -15,6 +16,7 @@
 #include "Engine/GameViewportClient.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/GameModeBase.h"
 #include "GeneralProjectSettings.h"
 #include "HAL/PlatformTime.h"
@@ -161,6 +163,14 @@ void AWTCPlayerController::Explore()
 	{
 		if (AGameModeBase* GM = GetWorld()->GetAuthGameMode())
 			if (AActor* Start = GM->FindPlayerStart(this)) C->Respawn(Start->GetActorLocation(), Start->GetActorRotation());
+		// v2.14.3: with the structure's concrete hidden there is no floor at the concourse to start on: B6, on the ground
+		const UWTCSettings* S = UWTCSettings::Get();
+		if (S && !S->IsLayerShown(TEXT("concrete")))
+			for (TActorIterator<AWTCStops> It(GetWorld()); It; ++It)
+			{
+				C->Respawn(It->Spawn.Eye - FVector(0., 0., (5.4 - 5.9 / 2.) * 30.48), FRotator(0.f, It->Spawn.Look.Yaw, 0.f));
+				break;
+			}
 	}
 	if (GetPawn()) SetViewTarget(GetPawn());
 	SetInputMode(FInputModeGameOnly());

@@ -160,7 +160,7 @@ def walking():
     mws = pawn.get_movement_component().max_walk_speed / 30.48
     check('Walking speed 7.0 ft/s: the body walks at 7.0', abs(mws - 7.0) < 0.01, f'{mws:.2f} ft/s')
     t = pc.get_info_text(); R['info_text'] = t
-    check('the info overlay: version, frame rate, elevation', ('v' + json.load(open(os.path.join(HERE, '..', '..', 'package.json'), encoding='utf-8'))['version']) in t and 'fps' in t and 'El ' in t and 'B6' in t, t.replace('\n', ' | '))
+    check('the info overlay: version, frame rate, elevation', ('v' + json.load(open(os.path.join(HERE, '..', '..', 'package.json'), encoding='utf-8'))['version']) in t and 'fps' in t and 'El ' in t and 'Concourse' in t, t.replace('\n', ' | '))
 def pause():
     pawn.stop_driving(); pc.pause_walk()
     check('Esc: the pause menu', state() == 'pause', state())

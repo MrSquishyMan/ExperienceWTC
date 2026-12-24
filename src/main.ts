@@ -7,7 +7,7 @@ import { shoot, photoSize } from './render/photo';
 import { buildDevMeshes, placeMesh, CODED, DEV_SKY, DEV_KEY, TRUE_KEY, type Built } from './render/dev_view';
 import { Player } from './engine/player';
 import { Input } from './engine/input';
-import { buildSite } from './scenes/site';
+import { buildSite, START, BENCH_SPAWN } from './scenes/site';
 import { placeDoor, type Door } from './gen/door';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
@@ -163,6 +163,7 @@ function softLayers(app: App) {
 /** Explore: load the site if it is not loaded, then walk from the spawn */
 async function explore(app: App) {
   if (app.loading) return;
+  if (app.world) app.world.spawn = settings.visible.concrete ? START : BENCH_SPAWN;
   if (!app.world) { app.menu?.hide(); await loadScene(app); }
   else { app.player = new Player(app.world, app.cam); }
   play(app);
