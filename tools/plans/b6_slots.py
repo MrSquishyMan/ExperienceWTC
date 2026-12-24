@@ -5,7 +5,7 @@ from collections import deque
 D=json.load(open(sys.argv[1])); W=json.load(open(__file__.replace('\\','/').rsplit('/tools/',1)[0]+'/data/tower_a/b6_walls.json')); s=W['srcs']
 R=12; O=-106; N=212*R
 A=[(b[:6],b[6]+' '+s[b[7]][:58]) for b in W['boxes']]
-B=[(q[:6],q[6]) for q in D if q[6].startswith(('col:','arch:b5:slab','arch:b5:casing','arch:b5:curb','arch:fdn'))]
+B=[(q[:6],q[6]) for q in D if q[6].startswith(('col:','brace:','strut:','str:','arch:b5:slab','arch:b5:casing','arch:b5:curb','arch:fdn'))]
 def pt(p,c):
     r=False;j=len(p)-1
     for i in range(len(p)):

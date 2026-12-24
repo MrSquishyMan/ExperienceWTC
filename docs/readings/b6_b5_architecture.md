@@ -79,7 +79,8 @@ The user, 2026-12-24, on v2.15.1's walls: "ALL walls might almost be worth gutti
 | Bases of 501, 508, 1001, 1008 | the foundations' own, El (+3'-2"), 3" wider than the steel; nothing added | 8-AB4-2.2 (245'-2"); A/8's figure is +3'-2", not +3'-8" |
 | Plenum, 500 row | N 146'-6 1/2" / 145'-6 1/2" (was 2" north) | columns' face 146'-3 1/2" + 3" |
 | Plenum, 1000 row | N 61'-7 1/2" / 60'-7 1/2" (was 2" south) | 83'-11" clear; 85'-6" less 23'-10 1/2" |
-| By 1000 and 1009 | N 63'-9" / 62'-9" (was 62'-7") | 75'-8" less 11'-11"; 1000's block |
+| By 1000 | N 63'-9" / 62'-9" (was 62'-7") | A-A-8; 1000's block |
+| By 1009 | N 64'-7" / 63'-7" (v2.15.6; was 63'-9" / 62'-9") | A-A-8: 75'-8" less **11'-1"** (read as 11'-11" before); 1'-0" + 11'-1" + 1'-0" = A-A-9's 13'-1" over all; the pad south of it begins on N 63'-7" |
 | Alcove | N 121'-2" / 120'-2", 86'-6" / 85'-6"; E 64'-7" / 63'-7" | the draft; flush with 707's and 806's block |
 | 608 and 908 to the alcove | E 37'-8" / 36'-8" | A-A-8; the post on 37'-2" is their middle |
 | Bay by 509; by 908 | N 131'-6" / 130'-6", E 15'-2 1/4" / 14'-2 1/4"; N 76'-8" / 75'-8", E 23'-8 3/4" / 22'-8 3/4" | 14'-0 1/2" clear; 509's steel; 1009's block |
@@ -124,6 +125,13 @@ The user, with eight pictures: "expand the concrete slabs to the edges of those 
 | Columns in the plenum | A-A-11, sub-level 5: "parging" with one leader on the wall, one on 803's block | 1" parging on all their block that stands in the plenum, 40 columns |
 | Northwest corner | A-A-8, A-A-9, the user's draft: the 6" wall from the inner corner of 101's block to the inner corner of 459's, 101's west and 459's north block outside it | so; right under the corner's diagonal strut (it ran between the outer corners) |
 | Channels outside 300 and 200 | 6-AB2-25, 19-A-926 | on the steel, toes out; hollow left open |
+### v2.15.6: the audit
+| Place | Source | Built |
+|---|---|---|
+| Wall by 1009 | the table above | 10" north; the roof's rail 4" in from the concrete's edge (the beam's casing, N 63'-1") |
+| Stair J-4 at B5, north side | A-A-18, plan at El 253, and A-A-9: solid from 151 to 157 | 3" block from the west wall on (it began at the lower vestibule's line, E 27'-6") |
+| Feet of the plenum's corners over the pipe posts; the columns' block over the beams' ends; 803's corner in the shaft | none | grout, ASSUMED; at 803 2 1/2" of beam 5894's connection stays in sight, flush with the wall's face |
+| Plenum's north wall | written 145'-6 1/2", 1'-0", columns' face 146'-3 1/2"; drawn 2 1/2" - 4 1/2" north of that | as written |
 **Open:** F.E. 50's pit stands 1.4" south-east of the shaft's block over it: `tools/plans/foundations.py` (HV) lays it, the trenches, the condensate pits and the pipe posts out from 103.7, the columns and walls stand on 103'-7".  Not moved: the user has the foundations as settled ("you can't just move concrete beams").
 The openings' jambs and sills show the wall's layers: no sheet draws a closure there.
 

@@ -195,14 +195,15 @@ def over(axis, n0, n1, u0, u1, roof, what='', slab=True):
     if slab: cast(*at(u0, u1, roof - 4.5 * IN, roof), s)
 # the floor runs on through a door in the tower's outer wall (A-A-18, El 253: "warp fin. fl. up to El. 253'-0 1/2\""): concrete in the doorway, no block under the door
 _a, _b = mo(66.42, 3); cast((_a, 253 - 4.5 * IN, -105.3337), (_b, 253, -104.7), 'A-A-18, plan at El 253: the floor on through the door by 151 ("warp fin. fl. up to El. 253\'-0 1/2\"")')
-n5, n6, s5, s6, d5, d6 = N(146, 6.5), N(145, 6.5), N(61, 7.5), N(60, 7.5), N(63, 9), N(62, 9)
+n5, n6, s5, s6, d5, d6 = N(146, 6.5), N(145, 6.5), N(61, 7.5), N(60, 7.5), N(63, 9), N(62, 9)      # (the west end of the 1000 row)
+t5, t6 = N(64, 7), N(63, 7)                           # the bay by 1009 (v2.15.6: 11'-1" clear from N 75'-8", not 11'-11": A-A-8; 13'-1" over all on A-A-9; the pad south of it begins on N 63'-7")
 w0, w1, m0, m1, a0, a1 = E(195, 3), E(194, 3), E(37, 8), E(36, 8), E(64, 7), E(63, 7); e9, e10 = SH['509'][0], E(22, 8.75); wg = E(64, 1)
 for a in (('x', N(199), N(198), E(201, 5), w1, 250.5), ('z', E(201, 5), E(200, 5), N(199), N(184, 2), 250.5), ('x', N(185, 2), N(184, 2), -OUT, E(200, 5), 250.5),
           ('z', w0, w1, N(199), -49.5, 250.5), ('z', w0, w1, -49.5, N(124, 1), 249.5), ('z', w0, w1, N(124, 1), N(83, 1), 249.5), ('z', w0, w1, N(83, 1), d6, 249.5),
           ('x', n5, n6, U('501', 'E'), wg, 255.5), ('x', n5, n6, wg, U('508', 'W'), 254.5), ('x', n5, n6, U('508', 'E'), e9, 252.5), ('z', e9 - 1, e9, n5, N(130, 6), 252.5),
           ('x', N(131, 6), N(130, 6), m0, e9, 252.5), ('z', m0, m1, N(131, 6), N(120, 2), 254.5), ('x', N(121, 2), N(120, 2), a0, m1, 254.5), ('z', a0, a1, N(121, 2), N(85, 6), 255.5),
-          ('x', N(86, 6), N(85, 6), a0, m1, 254.5), ('z', m0, m1, N(86, 6), N(75, 8), 254.5), ('x', N(76, 8), N(75, 8), m0, e10, 250.5), ('z', e10 - 1, e10, N(76, 8), d6, 250.5),
-          ('x', d5, d6, U('1008', 'E'), e10, 250.5), ('x', d5, d6, -OUT, w1, 249.5), ('x', s5, s6, U('1001', 'E'), wg, 255.5), ('x', s5, s6, wg, U('1008', 'W'), 254.5),
+          ('x', N(86, 6), N(85, 6), a0, m1, 254.5), ('z', m0, m1, N(86, 6), N(75, 8), 254.5), ('x', N(76, 8), N(75, 8), m0, e10, 250.5), ('z', e10 - 1, e10, N(76, 8), t6, 250.5),
+          ('x', t5, t6, U('1008', 'E'), e10, 250.5), ('x', d5, d6, -OUT, w1, 249.5), ('x', s5, s6, U('1001', 'E'), wg, 255.5), ('x', s5, s6, wg, U('1008', 'W'), 254.5),
           ('z', m0, m1, n5, N(131, 6), 252.5), ('z', m0, m1, n5, N(131, 6), 254.5), ('z', m0, m1, N(76, 8), s6, 250.5), ('z', m0, m1, N(76, 8), s6, 254.5), ('z', w0, w1, N(124, 1), N(83, 1), 255.5)): over(*a)
 for a in (('x', n5, n6, w0, U('501', 'W'), 251.3333), ('x', d5, d6, w0, U('1001', 'W'), 251.3333)): over(*a, slab=False)
 for sg in (-1, 1):                                     # under the A.C. shafts' walls
@@ -255,8 +256,8 @@ W('South wall of the alcove', 'x', N(86, 6), N(85, 6), E(64, 7), E(36, 8), 242, 
 W('Plenum wall, the alcove to 908', 'z', E(37, 8), E(36, 8), N(86, 6), N(75, 8), 242, El(12, 1.5), -1, 'm', None, s=P8 + ' (E 37\'-8" / 36\'-8")', lid=True)
 E10 = E(22, 8.75)                                     # the bay by 1009: its east face over 1009's block
 W('North wall of the plenum\'s bay by 908', 'x', N(76, 8), N(75, 8), E(37, 8), E10, 242, El(8, 1.5), 1, None, 'm', s=P8 + ' (N 76\'-8" / 75\'-8"); A-A-8\'s opening left out, its fan was never put there (M-A-4 cancels the unit; the user, v2.15.5)', lid=True)
-W('East wall of the bay by 1009', 'z', E10 - 1, E10, N(76, 8), N(62, 9), 242, El(8, 1.5), -1, 'm', 'm', s=P8 + ' (E 23\'-8 3/4" / 22\'-8 3/4")', lid=True)
-W('South wall of the bay by 1009', 'x', N(63, 9), N(62, 9), U('1008', 'E'), E10, 242, El(8, 1.5), -1, None, 'm', s=P8 + ' (N 63\'-9" / 62\'-9": 11\'-11" clear)', lid=True, holes=[op(E(32, 5), E(25, 5), 1.5, 6)])
+W('East wall of the bay by 1009', 'z', E10 - 1, E10, N(76, 8), t6, 242, El(8, 1.5), -1, 'm', 'm', s=P8 + ' (E 23\'-8 3/4" / 22\'-8 3/4")', lid=True)
+W('South wall of the bay by 1009', 'x', t5, t6, U('1008', 'E'), E10, 242, El(8, 1.5), -1, None, 'm', s=P8 + ' (N 64\'-7" / 63\'-7": 11\'-1" clear)', lid=True, holes=[op(E(32, 5), E(25, 5), 1.5, 6)])
 W('South wall of the plenum, west', 'x', N(63, 9), N(62, 9), -OUT, E(194, 3), 242, El(7, 1.5), -1, s=P8 + ' (N 63\'-9" / 62\'-9")', lid=True, holes=[op(E(201, 8), E(196, 2), 1 + 8 * IN, 4.5)])
 W('South wall of the plenum, its west end over the roof', 'x', N(63, 9), N(62, 9), E(195, 3), E(194, 3), 249.5, El(9, 4), -1, 'm', None, s=P8 + ' (N 63\'-9" / 62\'-9")')
 W('South wall of the plenum, 1000 to 1001', 'x', N(63, 9), N(62, 9), E(194, 3), U('1001', 'W'), 242, El(9, 4), -1, s=P8 + ' (N 63\'-9" / 62\'-9")', holes=[op(E(187, 9), E(172, 9), 1 + 8 * IN, 6)])
@@ -327,7 +328,7 @@ W('B5, electric closet, west wall', 'z', E(100, 2), E(99, 8), N(102, 3.5), N(92,
 W('B5, electric closet, north wall', 'x', N(102, 3.5), N(101, 9.5), E(99, 8), E(88, 7), R1, TOP5, 0, s=B9)
 W('B5, electric closet, south wall', 'x', N(92, 9.5), N(92, 3.5), E(100, 2), E(88, 1), R1, TOP5, 0, s=B9, holes=[dr(9.2, 2.5, 4, 255.5)])
 W('B5, Stair 3, north wall', 'x', N(110, 2), N(109, 8), E(88, 1), E(77, 8), R0, TOP5, 0, s=B9 + ' (N 109\'-8")')
-W('B5, Stair 3, east wall', 'z', E(78, 2), E(77, 8), N(109, 8), N(92, 3.5), R0, TOP5, 0, s=B9 + ' (E 77\'-8")')
+W('B5, Stair 3, east wall', 'z', E(78, 2), E(77, 8), N(109, 8), N(92, 3.5), R0, TOP5, 0, holes=[(11.05, 11.4, 261.4, TOP5)], s=B9 + ' (E 77\'-8")')
 W('B5, Stair 3, south wall', 'x', N(92, 9.5), N(92, 3.5), E(88, 1), E(78, 2), R0, TOP5, 0, s=B9)
 CB = 'A-A-11, sub-level 4: "2" high conc. curb", 5" wide, round the conduits\' opening in Electric Closet C\'s slab, from the north wall to 805'
 put('z', 11.4163 - 5 * IN, 11.4163, N(101, 9.5), 6.6247 + 5 * IN, 255.5, 255.5 + 2 * IN, 'curb', CB, extra=INSIDE); put('x', 6.6247, 6.6247 + 5 * IN, 11.4163, U('805', 'W'), 255.5, 255.5 + 2 * IN, 'curb', CB, extra=INSIDE)
@@ -340,7 +341,7 @@ for sg, nm in ((-1, 'northwest'), (1, 'southwest')):
     W(n + 'west wall, on under the main roof', 'z', E(195, 3), E(194, 3), *inn, y0, El(13, 1.5), 1, s=A9 + ' (E 194\'-3"): straight on to the step wall', lid=True)      # (the corner is over the roof only)
     co = -19.5 if sg < 0 else 19.5; W(n + 'west wall', 'z', E(195, 3), E(194, 3), min(co, far), max(co, far), y0, TOP5, 1, 'm', 'm', s=A9 + ' (E 194\'-3")')
     W(n + 'inner wall', 'x', *inn, E(195, 3), E(154, 8), R1, TOP5, sg, 'm', 'm', s=A9)
-    W(n + 'east wall', 'z', E(155, 8), E(154, 8), inn[1] if sg < 0 else by[1], by[0] if sg < 0 else inn[0], R1, TOP5, -1, 'm', 'm', s=A9 + ' (E 155\'-8": 13\'-6" clear)')
+    W(n + 'east wall', 'z', E(155, 8), E(154, 8), inn[1] if sg < 0 else by[1], by[0] if sg < 0 else inn[0], R1, TOP5, -1, 'm', 'm', holes=[(*sorted((sg * 37.95, sg * 38.4)), 261.44, TOP5)], s=A9 + ' (E 155\'-8": 13\'-6" clear)')
     c = '501' if sg < 0 else '1001'
     W(n + 'wall by ' + ('601' if sg < 0 else '1001'), 'x', *by, U(c, 'W'), E(154, 8), R1, TOP5, -sg, None, 'm', s=A9 + f' (against {c}\'s block)')
 
@@ -395,6 +396,7 @@ W('Stair J-4, east wall', 'z', E(14, 1), E(13, 7), -JF, N(197, 8), 242, TOP5, 0,
 W('Stair J-4, north side', 'x', N(205, 10), N(205, 7), E(27, 6), U('157', 'W'), 242, TOP5, 0, s='A-A-18 rev 11: 3" block before the bracing (N 205\'-10" / 205\'-7")')
 W('B5, Stair J-4, vestibule\'s west wall', 'z', E(39, 8), E(39, 2), -O, N(201), 253, TOP5, 0, s=J)
 W('B5, Stair J-4, vestibule\'s south wall', 'x', N(201, 6), N(201), E(39, 2), E(32, 6), 253, TOP5, 0, s=J)
+W('B5, Stair J-4, north side', 'x', N(205, 10), N(205, 7), E(32), E(27, 6), 253, TOP5, 0, s='A-A-18 rev 11, plan at El 253, and A-A-9: 3" block before the bracing, on from column 151 (N 205\'-10" / 205\'-7"; v2.15.6)')
 W('B5, Stair J-4, west wall', 'z', E(32, 6), E(32), -JF, N(197, 2), 253, TOP5, 0, s=J, holes=[dr(-99.96, 3, 7, 253.)])
 under('Under Stair J-4\'s lower flight', 'x', -98.208 - 4 * IN, -98.208, 81.2, 85.5417, (80.792, 242.343), (85.708, 246.361), 'A-A-18, plan at El 242 (dashed) and section A-A ("4" block wall below stair")')
 W('Under Stair J-4\'s east platform', 'z', 85.5417, 85.875, -98.208 - 4 * IN, N(197, 8), 242, 246.46, 0, s='A-A-18: ' + ST + ' (E 17\'-8 1/2")')
@@ -475,6 +477,36 @@ door('the space north of Stair J-4', 'x', -F, -O, 66.42, 3, 7, 253, -1, 1, 'A-2 
 door('Stair J-4', 'z', E(32, 6), E(32), -99.96, 3, 7, 253, -1, 1, 'A-2 / P, 7', 'A-A-18', push=1)
 door('Electric Closet C', 'x', N(92, 9.5), N(92, 3.5), 9.2, 2.5, 4, 255.5, -1, -1, 'C-10 / P, 1', 'A-A-11, A-A-9', louvre=1)
 door('Stair K-1', 'z', -IF - .5, -IF, 86.6, 3, 7, 242, 1, -1, 'A-2 / P, 6', 'A-A-18', push=1)
+
+# ------------------------------------------------------------------------------------------------ the last slots at the walls' faces (v2.15.6's audit)
+def fill(lo, hi, ref, s):
+    """grout in what is left open of a wall between lo and hi: where the same wall stands at the height `ref`, less the block and the steel there"""
+    lo, hi = np.array(lo, float), np.array(hi, float); w = [b for b in boxes if b[1] < ref < b[4] and b[0] < hi[0] and b[3] > lo[0] and b[2] < hi[2] and b[5] > lo[2]]
+    obs = [(np.array(b[:3]), np.array(b[3:6])) for b in boxes if all(b[k] < hi[k] - 1e-6 and b[k + 3] > lo[k] + 1e-6 for k in range(3))]
+    obs += [(b.lo - .003, b.hi + .003) for b in B if (b.lo < hi).all() and (b.hi > lo).all()]; ax = []
+    for k in range(3):
+        v = {float(lo[k]), float(hi[k])} | {float(q[k]) for o in obs for q in o if lo[k] < q[k] < hi[k]}
+        if k != 1: v |= {float(b[k + i]) for b in w for i in (0, 3) if lo[k] < b[k + i] < hi[k]}
+        ax.append(np.array(sorted(v)))
+    m = [(a[:-1] + a[1:]) / 2 for a in ax]; free = np.zeros([len(a) for a in m], bool); at = lambda k, p, q: (m[k] > p) & (m[k] < q)
+    for b in w: free[np.ix_(at(0, b[0], b[3]), np.ones(len(m[1]), bool), at(2, b[2], b[5]))] = True
+    for p, q in obs: free[np.ix_(*[at(k, p[k], q[k]) for k in range(3)])] = False
+    n = 0
+    for i, j, l in np.argwhere(free):
+        if not free[i, j, l]: continue
+        I, J_, K = i + 1, j + 1, l + 1
+        while J_ < free.shape[1] and free[i, J_, l]: J_ += 1
+        while I < free.shape[0] and free[I, j:J_, l].all(): I += 1
+        while K < free.shape[2] and free[i:I, j:J_, K].all(): K += 1
+        free[i:I, j:J_, l:K] = False; v = [ax[0][i], ax[1][j], ax[2][l], ax[0][I], ax[1][J_], ax[2][K]]
+        if min(v[3] - v[0], v[4] - v[1], v[5] - v[2]) > .008: boxes.append([round(float(t), 5) for t in v] + ['grout', src(s)]); n += 1
+    return n
+n = [0, 0, 0]
+for p in [b for b in B if b.tag == 'fdn:pp:plate']:      # (the pipe posts' anchors in the plenum's corners)
+    n[0] += fill((p.lo[0] - .15, 242, p.lo[2] - .15), (p.hi[0] + .15, 242.7, p.hi[2] + .15), 243.2, GROUT + '; the wall\'s foot closed round the pipe posts\' anchors')
+for c, v in sorted(wraps.items()):                       # (the columns' block over the beams' ends in the roofs' slabs)
+    for f in (250.5, 254.5, 255.5): n[1] += fill((v[-1].lo[0], f, v[-1].lo[2]), (v[-1].hi[0], f + .07, v[-1].hi[2]), f + .3, GROUT + '; under the column\'s block, over the beam\'s end in the slab')
+n[2] = fill((-13.38, 252.9, 6.03), (-13.16, 255.12, 6.5), 252.5, GROUT + '; column 803\'s corner in the shaft closed over its beam seat'); print('slots closed: at the pipe posts, columns, 803', n)
 
 from b6_skins import skins, CAST as CASTTAG
 for _ in range(3):                                     # (small ends of a wythe shut in by concrete)
