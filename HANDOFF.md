@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.14.3 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the start at the concourse, the ladders, curbs, pit and catwalk).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.5.  After v2.14 back to B6 for the architecture (v2.15 on).**
+**Last version:** v2.14.5 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: both towers' vertical steel read against every sheet, its finds built).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.8 (the louvre walls).  After v2.14 back to B6 for the architecture (v2.15 on).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -198,9 +198,9 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | v2.14.2 **built; measured before, after still to do** | 1: the optimization, benchmark before and after (ask for a pause) | before items 3, 4 and 16 add steel |
    | v2.14.3 **done** | 5, 10, 11, 12, 15, 17 | small, all geometry |
    | v2.14.4 **done, in v2.14.3** | 13, 14: the catwalk | 13's cause was cured in v2.14.2 |
-   | v2.14.5 | 3, 22: Tower A's vertical steel read against every sheet; the finds told to the user | |
-   | v2.14.6 | 3, 22: the finds built | |
-   | v2.14.7 | 4: Tower B | after 3 (the user) |
+   | v2.14.5 **done** | 3, 22: Tower A's vertical steel read against every sheet; the finds told to the user | |
+   | v2.14.6 **done, in v2.14.5** | 3, 22: the finds built | |
+   | v2.14.7 **done, in v2.14.5** | 4: Tower B | after 3 (the user) |
    | v2.14.8 | 16: the louvre walls | |
    | v2.14.9 | 20, 21: the pads, the lobby's entrance | |
    | v2.14.10 | 18, 7: the eye, the day running | |
@@ -392,6 +392,17 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.13.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.14.5 (2026-12-23): both towers' vertical steel against every sheet, and what was missing on it (items 3, 4, 22; the rows v2.14.5 - 7 in one commit).**
+  - *Tower A, what the reading found missing, now built:* the seats, angles and brackets on the perimeter columns' **plaza side** (details P01 - P42, 1-AB3-50 .. 65: 249, and 531 ft of the L 2 x 2 between them; `docs/readings/perimeter_seats.md`, `src/building/plaza_seats.ts`);
+    the brackets on the columns' **sides** at El 264 (1-AB3-1, 2: 172; `docs/readings/wall_column_seats.md`, `wall_seats.ts`); details 765 and 769 as 759 (they had "no sheet" before); at El 363 the wall columns' splice welds and lugs; the spandrels' splices A15, A16.  All the other tower-side seats were compared with their sheets: they agree.
+  - *Tower B, brought to the same level:* the plaza seats (226, 535 ft of angle), the tower side's (426 at El 253 - 310; Floor 2's and 7's as Tower A's, turned), the side brackets; the perimeter columns' field splices by their own details (1-B2-41 .. 46: welds, lugs, two with a 2" butt plate) and shop splices;
+    weld no. 1 of every strut, brace, spandrel and PATH truss by its own schedule (1-B2-10 .. 18, `tools/plans/welds_b.py`), the butt seams, the webs' fillets (`wall_welds.ts`, one routine for both towers); the corner channels turned out with their returns and welds, as the sheets draw them (they were turned in; `wall_corners.ts`, both towers);
+    the splices of the panels, spandrels and Floor 9's seats above El 363; the splices of the 47 core columns above Floor 1 and of 704B; the interior columns' splices, 1308B's and 1406B's own details, type 216 as drawn, the bases of the PATH side's 16 columns at El 243.50 (602B; 243.0 before).  `docs/readings/towerb_core.md`.
+  - *Left out, and why:* 301A's seat P06D at El 284 (its place is the corner channel's, on the sheets themselves); the stiffeners of Floor 2's girder 842 and everything else that belongs to Tower B's floors (not built); the PATH trusses' welds 2 (to the cover plates).
+  - *ASSUMED:* the sheets 1-AB3-19 .. 27, 29 .. 45, 50, 52, 53, 58, 58.1, 60.1, 60.3, 60.6 - 60.8 are missing: the nearest detail of the same kind taken, each marked in its source line; Tower B's beam depths (its sub-grade framing plans are not in the collection); the slide plates' studs 4"; 101A's P07A cut to 10 3/8" clear of the corner channel.
+  - **Questions for the user (nothing waits on them):** (1) at 23 places the plaza-side schedule and the beam schedule name different details (list in `perimeter_seats.md`); recommended: keep the beam schedule's, as built.  (2) Tower B's tree splices between 103 / 106 and 439 / 442: two sheets, two details; the heavier (B13) taken.
+    (3) 257B's seat 752E: scheduled at El 274, its sheet gives a height over El 242; the schedule's level taken.  (4) 301A's P06D, above.
+  - Checks: 13 of 13 offline (nothing overlaps, floats or flickers), the viewer's menus and walk.  Unreal: with the next build.
 - **v2.14.3 (2026-12-23): the small places of the list, and the catwalk (items 5, 10 - 15, 17).**
   - *5:* the walk begins at the concourse's west entrance looking east (`START`, `src/scenes/site.ts`); with the concrete hidden (no floor there) at B6 as before (`BENCH_SPAWN`, which the benchmark's warm-up and the tests keep).  *10:* round pipes carry their texture along the arc (`Solid.round`, `roundUV` in `tools/unreal/export.ts`): seen in Unreal with the next build.
   - *11:* the pit at (-57.03, -76.29) is out.  *12:* FE 50's pit has its iron ladder (A-A-11 rev 9, plan below 242'-0" and Section A): Tower A; its place and its bars' spacing scaled, 7" off the wall as the others.  *15:* the stairs' raised floor runs on to the corridor curb, Stairs 1 and 2.  *17:* a plain ladder's bars go on half a rung's spacing over the last rung.

@@ -349,6 +349,17 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     if (p.kind === 'interior') {
       // two L8 x 4 x 5/8 x 0'-7" clip angles back to back on the web (web + 1/2" apart, shims between), horizontal legs on the plate
       const tw = (data.webs as Record<string, number>)[p.col] * IN, g = tw / 2 + 0.25 * IN, L = 7 * IN, t = 5 / 8 * IN;
+      const turn = data.tower === 'B' ? { '1308': 15.6, '1406': 90 }[p.col] ?? 0 : 0;   // v2.14.7: 1308B's lowest piece stands turned (3-AB2-3.1), 1406B's web the other way (3-AB2-6, 7.1)
+      if (turn) {
+        const co = Math.cos(turn * Math.PI / 180), si = Math.sin(turn * Math.PI / 180), leg = p.col === '1406' ? (6.565 - 0.305) / 2 * IN - 0.25 * IN : 4 * IN;   // (cut to the room between 1406B's web and plate: ASSUMED)
+        const slab = (a0: number, a1: number, h: number, e0: number, e1: number, o: Opts) => prism(w, ([[a0, -h], [a1, -h], [a1, h], [a0, h]] as P2[]).map(([a, b]) => [p.x + a * co + b * si, p.z - a * si + b * co] as P2), e0, e1, o);
+        for (const s of [-1, 1]) {
+          slab(s * g, s * (g + leg), L / 2, p.top, p.top + t, { mat: STEEL, src: `SA-152 base plates for intermediate columns: L8 x 4 x 5/8 x 0'-7", horizontal leg, turned with the column`, tag: `${tag}:angle` });
+          slab(s * g, s * (g + t), L / 2, p.top + t, p.top + 8 * IN, { mat: STEEL, src: `SA-152: L8 x 4 x 5/8 x 0'-7", vertical leg against the web (1/4" shim), turned with the column`, tag: `${tag}:angle` });
+          slab(s * tw / 2, s * g, L / 2, p.top + t, p.top + 8 * IN, { mat: STEEL, src: 'SA-152: shim plate between the web and the angle (1/4")', tag: `${tag}:shim` });
+        }
+        continue;
+      }
       for (const s of [-1, 1]) {
         const xa = p.x + s * g, xb = p.x + s * (g + 4 * IN);
         const [x0, x1] = [Math.min(xa, xb), Math.max(xa, xb)];
@@ -1685,6 +1696,10 @@ export function buildPathFloor(w0: World): { notes: string[] } {
       let e0 = pierTop.get(c) ?? FT;
       const bt = CA.bases[c];
       if (bt !== undefined) { box(w, g.x0 - CA.base, FT, g.z0 - CA.base, g.x1 + CA.base, bt, g.z1 + CA.base, { ...oc, mat: CONC, faces: FACE.ALL & ~FACE.NY, src: `${oc.src}; its concrete base` }); e0 = bt; }
+      if (c === '1308') {   // v2.14.7: turned with its column and its pier
+        const co = Math.cos(15.6 * Math.PI / 180), si = Math.sin(15.6 * Math.PI / 180), hx = 15.865 / 24 + CA.fp, hz = 8 / 12 + CA.fp;
+        prism(w, ([[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]] as P2[]).map(([a, b]) => [cx + a * co + b * si, cz - a * si + b * co] as P2), e0, WL.top - 1 / 96, { ...oc, faces: FACE.ALL }); nc++; continue;
+      }
       box(w, g.x0 - CA.fp, e0, g.z0 - CA.fp, g.x1 + CA.fp, WL.top - 1 / 96, g.z1 + CA.fp, { ...oc, faces: pierTop.has(c) ? FACE.ALL : FACE.ALL & ~FACE.NY });   // (over a pier its corners overhang)
       nc++;
     }

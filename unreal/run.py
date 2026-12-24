@@ -14,6 +14,7 @@
     python unreal/run.py bench         the six stops in the game window, 1600 x 900 (unreal/scripts/bench.py): pictures in
                                        unreal/import/shots/game, numbers in unreal/import/bench_game.txt   [--editor] [--warm S]
                                        [--cvars "scalability 2; r.LumenScene.SurfaceCache.AtlasSize 6144"] [--options "view=1"]
+    python unreal/run.py finish        a build that saved its blocks but broke off in a later step: those steps and the check (v2.14.5)
     python unreal/run.py menu          the menu test in the game window (unreal/scripts/menu.py, v2.7.7): the menus' states by the
                                        buttons' own calls, the live panorama measured; unreal/import/menu_log.txt and menu.json
     python unreal/run.py walk          the walk test in the game window (unreal/scripts/walk.py): the walking body driven by a script,
@@ -164,6 +165,16 @@ def build(full=False):
     if not re.search(r'\] done\s*$', open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read()) or os.path.getmtime(os.path.join(IMPORT, 'check.json')) < t0:
         sys.exit('the build did not end well (its log above): the next one builds every block')
     blocks.done(p)
+
+def finish():
+    """v2.14.5: a build whose blocks were all imported and saved (its log says "saved") but whose later steps broke off: those steps alone, then the closing
+    check of every block against the plan the build wrote.  Only if that finds no fault is the build recorded as one that ended well"""
+    import blocks; log = open(os.path.join(IMPORT, 'build_log.txt'), encoding='utf-8').read(); p = json.load(open(blocks.PLAN, encoding='utf-8')); t0 = time.time()
+    if not re.search(r'\] saved\s', log) or os.path.getmtime(blocks.PLAN) > os.path.getmtime(os.path.join(IMPORT, 'build_log.txt')): sys.exit('the last build did not save its blocks: run.py build')
+    for n in ('plain', 'audio', 'ways'): build_one(n)
+    build_one('site', 'check'); c = os.path.join(IMPORT, 'check.json')
+    if os.path.getmtime(c) < t0 or json.load(open(c, encoding='utf-8'))['bad']: sys.exit('the check found faults: not recorded, the next build does every block')
+    blocks.done(p); print('recorded as built')
 
 def build_one(name, kind='build'):
     """v2.7.9: one of the build's later steps alone (plain: the plain-colour view's materials; audio: the sounds; v2.7.10 ways: the ladders, steep
@@ -373,6 +384,7 @@ if __name__ == '__main__':
     elif a[0] == 'build': build('--full' in a)
     elif a[0] in ('plain', 'audio', 'ways'): build_one(a[0])
     elif a[0] == 'check': build_one('site', 'check')
+    elif a[0] == 'finish': finish()
     elif a[0] == 'package': package('Development' if '--development' in a else 'Shipping', '--skipcook' not in a)
     elif a[0] == 'bench': bench(mode, warm, cvars, options)
     elif a[0] == 'standalone':   # v2.7.11: [--development | --editor] [--smoke] [--warm S] [--options ...] [--cvars ...] [--tag NAME]

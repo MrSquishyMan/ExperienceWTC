@@ -2,8 +2,8 @@
  "source": "Tower B: the core columns, the core trusses over the PATH tube and the interior columns below Floor 1 -> data/tower_b/core.json",
  "notes": [
   "607B row \"286 242\" (3-B1) not built: the truss was never taken out",
-  "706B at 89'-10 1/2\" off the north reference line (3-B3), Tower A's 89.167' moved -8.5\"",
-  "805B at 89'-0 1/2\" off the north reference line (3-B3), Tower A's 89.167' moved +1.5\"",
+  "706B at 89'-10 1/2\" off the north reference line (3-B3), Tower A's 89.042' moved -10.0\"",
+  "805B at 89'-0 1/2\" off the north reference line (3-B3), Tower A's 89.042' moved +0.0\"",
   "907B row \"290 242\" (3-B1) not built: the truss was never taken out",
   "PT507: 507B at 57'-11\" (45.667), posts S 70'-0\" / N 48'-9\", apex El 310, tie El 286.5",
   "TT607: 607B at 57'-5\" (46.167), posts S 70'-3\" / N 48'-9\", apex El 310, tie El 286.5",
@@ -2239,7 +2239,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF53"
+     "shape": "14WF53",
+     "det": "101J"
     }
    ]
   },
@@ -2257,7 +2258,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF53"
+     "shape": "14WF53",
+     "det": "101J"
     }
    ]
   },
@@ -2268,14 +2270,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF87"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF53"
+     "shape": "14WF53",
+     "det": "101J"
     }
    ]
   },
@@ -2293,7 +2296,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF61"
+     "shape": "14WF61",
+     "det": "101H"
     }
    ]
   },
@@ -2311,7 +2315,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF74"
+     "shape": "14WF74",
+     "det": "101H"
     }
    ]
   },
@@ -2329,7 +2334,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF78"
+     "shape": "14WF78",
+     "det": "101H"
     }
    ]
   },
@@ -2347,7 +2353,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF78"
+     "shape": "14WF78",
+     "det": "101H"
     }
    ]
   },
@@ -2365,7 +2372,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF78"
+     "shape": "14WF78",
+     "det": "101H"
     }
    ]
   },
@@ -2383,7 +2391,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF78"
+     "shape": "14WF78",
+     "det": "101H"
     }
    ]
   },
@@ -2401,7 +2410,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF87"
+     "shape": "14WF87",
+     "det": "101H"
     }
    ]
   },
@@ -2419,7 +2429,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF84"
+     "shape": "14WF84",
+     "det": "101H"
     }
    ]
   },
@@ -2437,7 +2448,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF61"
+     "shape": "14WF61",
+     "det": "101H"
     }
    ]
   },
@@ -2455,7 +2467,8 @@
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF61"
+     "shape": "14WF61",
+     "det": "101H"
     }
    ]
   },
@@ -2466,14 +2479,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF87"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF61"
+     "shape": "14WF61",
+     "det": "101H"
     }
    ]
   },
@@ -2484,14 +2498,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF111"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF61"
+     "shape": "14WF61",
+     "det": "101H"
     }
    ]
   },
@@ -2502,14 +2517,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF158"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF78"
+     "shape": "14WF78",
+     "det": "101H"
     }
    ]
   },
@@ -2520,14 +2536,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF158"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF78"
+     "shape": "14WF78",
+     "det": "101H"
     }
    ]
   },
@@ -2538,14 +2555,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF158"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF78"
+     "shape": "14WF78",
+     "det": "101H"
     }
    ]
   },
@@ -2556,14 +2574,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF167"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF95"
+     "shape": "14WF95",
+     "det": "101H"
     }
    ]
   },
@@ -2574,14 +2593,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF246"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF119"
+     "shape": "14WF119",
+     "det": "101H"
     }
    ]
   },
@@ -2592,14 +2612,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
-     "el1": 277,
+     "el0": 243.5,
+     "el1": 278.5,
      "shape": "14WF314"
     },
     {
-     "el0": 277,
+     "el0": 278.5,
      "el1": 310,
-     "shape": "14WF119"
+     "shape": "14WF119",
+     "det": "101H"
     }
    ]
   },
@@ -2610,14 +2631,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF111"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF74"
+     "shape": "14WF74",
+     "det": "101H"
     }
    ]
   },
@@ -2628,14 +2650,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF87"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF61"
+     "shape": "14WF61",
+     "det": "101H"
     }
    ]
   },
@@ -2646,14 +2669,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "12WF99"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "12WF65"
+     "shape": "12WF65",
+     "det": "101H"
     }
    ]
   },
@@ -2664,19 +2688,28 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
-     "el1": 267,
-     "shape": "14WF228"
+     "el0": 243.5,
+     "el1": 263.20833,
+     "shape": "14WF228",
+     "rot": 15.6
     },
     {
-     "el0": 267,
+     "el0": 263.375,
      "el1": 287,
-     "shape": "14WF228"
+     "shape": "14WF228",
+     "det": "102A",
+     "butt": {
+      "t": 2,
+      "a": 22,
+      "b": 22,
+      "weld": 0.375
+     }
     },
     {
      "el0": 287,
      "el1": 310,
-     "shape": "14WF95"
+     "shape": "14WF95",
+     "det": "101H"
     }
    ]
   },
@@ -2687,14 +2720,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF150"
     },
     {
      "el0": 277,
      "el1": 284,
-     "shape": "14WF84"
+     "shape": "14WF84",
+     "det": "101H"
     }
    ]
   },
@@ -2705,8 +2739,8 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
-     "el1": 267,
+     "el0": 243.5,
+     "el1": 263.08333,
      "shape": "12WF36",
      "cover": {
       "t": 1.1875,
@@ -2715,14 +2749,22 @@
      }
     },
     {
-     "el0": 267,
+     "el0": 263.375,
      "el1": 277,
-     "shape": "14WF150"
+     "shape": "14WF150",
+     "det": "216A",
+     "butt": {
+      "t": 3.5,
+      "a": 16.5,
+      "b": 16.5,
+      "weld": 0.5
+     }
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF84"
+     "shape": "14WF84",
+     "det": "101H"
     }
    ]
   },
@@ -2733,14 +2775,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 287,
      "shape": "14WF193"
     },
     {
      "el0": 287,
      "el1": 310,
-     "shape": "14WF84"
+     "shape": "14WF84",
+     "det": "101H"
     }
    ]
   },
@@ -2751,14 +2794,15 @@
    "unsure": false,
    "pieces": [
     {
-     "el0": 243,
+     "el0": 243.5,
      "el1": 277,
      "shape": "14WF193"
     },
     {
      "el0": 277,
      "el1": 310,
-     "shape": "14WF95"
+     "shape": "14WF95",
+     "det": "101H"
     }
    ]
   }

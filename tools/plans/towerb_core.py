@@ -124,22 +124,28 @@ TRUSSES = [
 CHANNEL = {'15C50': (15, 3.716, 0.650, 0.716), '15C40': (15, 3.520, 0.650, 0.520)}   # d, bf, tf (average), tw: AISC 1966 pp. 1-36 .. 1-37
 
 # ------------------------------------------------------------------ Book 6 (Tower B): interior columns to Floor 1 (lower, upper; base El)
-INTERIOR = {'500': ('14WF87', '14WF53', 241), '509': ('14WF87', '14WF53', 241), '1000': ('14WF87', '14WF53', 243),
+B602 = 243.5   # v2.14.7: base detail 602B, top of the base plate El 243.50 (3-AB2-21, 6-B6-5 .. 8's "274 243" its story line; 243.0 before)
+INTERIOR = {'500': ('14WF87', '14WF53', 241), '509': ('14WF87', '14WF53', 241), '1000': ('14WF87', '14WF53', B602),
             '1100': ('14WF103', '14WF61', 241), '1101': ('14WF127', '14WF74', 241), '1102': ('14WF136', '14WF78', 241), '1103': ('14WF136', '14WF78', 241),
             '1104': ('14WF136', '14WF78', 241), '1105': ('14WF136', '14WF78', 241), '1106': ('14WF167', '14WF87', 241), '1107': ('14WF158', '14WF84', 241),
             '1108': ('14WF103', '14WF61', 241), '1109': ('14WF103', '14WF61', 241),
-            '1200': ('14WF87', '14WF61', 243), '1201': ('14WF111', '14WF61', 243), '1202': ('14WF158', '14WF78', 243), '1203': ('14WF158', '14WF78', 243),
-            '1204': ('14WF158', '14WF78', 243), '1205': ('14WF167', '14WF95', 243), '1206': ('14WF246', '14WF119', 243), '1207': ('14WF314', '14WF119', 243),
-            '1208': ('14WF111', '14WF74', 243)}
+            '1200': ('14WF87', '14WF61', B602), '1201': ('14WF111', '14WF61', B602), '1202': ('14WF158', '14WF78', B602), '1203': ('14WF158', '14WF78', B602),
+            '1204': ('14WF158', '14WF78', B602), '1205': ('14WF167', '14WF95', B602), '1206': ('14WF246', '14WF119', B602), '1207': ('14WF314', '14WF119', B602),
+            '1208': ('14WF111', '14WF74', B602)}
 # Rows 1300 and 1400 exist in Tower B only (the user: Tower 1 had none).  Book 6 pp. 151, 152 (pieces: El from - to, shape; a row
 # "1 284" runs 287 - 310, "284 264" 267 - 287, "264 243" 243 - 267, "284 274" 277 - 284 (the column stops at B2), "274 264" 267 - 277):
-MORE = {'1300': [(243, 277, '14WF87'), (277, 310, '14WF61')], '1301': [(243, 277, '12WF99'), (277, 310, '12WF65')],
-        '1308': [(243, 267, '14WF228'), (267, 287, '14WF228'), (287, 310, '14WF95')],
-        '1405': [(243, 277, '14WF150'), (277, 284, '14WF84')],
-        '1406': [(243, 267, '12WF36'), (267, 277, '14WF150'), (277, 310, '14WF84')],   # 243 - 267: type 216, 12WF36 + PL 1-3/16 x 16
-        '1407': [(243, 287, '14WF193'), (287, 310, '14WF84')], '1408': [(243, 277, '14WF193'), (277, 310, '14WF95')]}
-# type 216 (1406B, 243 - 267): the plates' place is not drawn in Book 6; one 1-3/16" x 16" plate on each flange, centred (ASSUMED)
-COVER = {('1406', 243): (1 + 3 / 16, 16)}
+MORE = {'1300': [(B602, 277, '14WF87'), (277, 310, '14WF61')], '1301': [(B602, 277, '12WF99'), (277, 310, '12WF65')],
+        '1308': [(B602, 267, '14WF228'), (267, 287, '14WF228'), (287, 310, '14WF95')],
+        '1405': [(B602, 277, '14WF150'), (277, 284, '14WF84')],
+        '1406': [(B602, 267, '12WF36'), (267, 277, '14WF150'), (277, 310, '14WF84')],   # 243.5 - 264: type 216, 12WF36 + PL 1-3/16 x 16
+        '1407': [(B602, 287, '14WF193'), (287, 310, '14WF84')], '1408': [(B602, 277, '14WF193'), (277, 310, '14WF95')]}
+# type 216 (1406B's lowest piece, 3-AB2-6, v2.14.7): the 12WF36's web level on the sheet, the two plates 1-3/16" x 16" across its flanges' tips
+COVER = {('1406', B602): (1 + 3 / 16, 16)}
+# v2.14.7: the splices of the interior columns, "lower splice det. no." (6-B6-5 .. 8): 101H all, 101J on 500B, 509B, 1000B (14WF53); 3'-0" over the reference floor but 1207B's, 4'-6" (6-B6-7,
+# "*"); 102A (3-AB2-3.1) and 216A (3-AB2-7.1) 7 1/2" under El 264, the upper piece on a butt plate 2" and 3 1/2" thick: about 1'-10" square and 1'-4 1/2" (scaled off the sheets).
+# 102A draws 1308B's lower piece turned about 17 degrees against the clock seen from above: as its pier among the PATH's tracks (A-P-87, 15.6 degrees), the pier's taken
+INT_J = {'500', '509', '1000'}; SPL_1207 = 278.5; SPL_264 = 264 - 7.5 / 12
+BUTT = {'1308': ('102A', 2, 22, 22, 3 / 8), '1406': ('216A', 3.5, 16.5, 16.5, 1 / 2)}; ROT_1308 = 15.6
 # ------------------------------------------------------------------ the positions (v2.0.20): the ordinate strings of the architectural
 # sub-level plans A-B-12 (rev. 13) and A-B-10 (rev. 7), read column by column.  Tower B's intermediate columns are not Tower A's
 # pattern.  (long, E): long = the dimension from the north exterior column reference line along the tower's long axis (Tower A's
@@ -216,6 +222,14 @@ if __name__ == '__main__':
             if (cid, e0) in COVER: t, wd = COVER[(cid, e0)]; p['cover'] = {'t': t, 'w': wd, 'type': '216'}
             pieces.append(p)
         interior.append({'id': cid, 'x': round(x, 4), 'z': round(z, 4), 'unsure': cid in UNSURE, 'pieces': pieces})
+    for c in interior:
+        P, id_ = c['pieces'], c['id']
+        if id_ == '1207': P[0]['el1'] = P[1]['el0'] = SPL_1207
+        for lo, up in zip(P, P[1:]):
+            if id_ in BUTT and up['el0'] == 267:
+                d, t, a, b, wl = BUTT[id_]; up['el0'] = SPL_264; lo['el1'] = round(SPL_264 - t / 12, 5); up['det'] = d; up['butt'] = {'t': t, 'a': a, 'b': b, 'weld': wl}
+                if id_ == '1308': lo['rot'] = ROT_1308
+            else: up['det'] = '101J' if id_ in INT_J else '101H'
     for c in interior:
         if c['unsure']: notes.append(f"{c['id']}B: its position partly ASSUMED (an unclear or missing ordinate string, see the readings)")
     wf = dict(A['wf'])

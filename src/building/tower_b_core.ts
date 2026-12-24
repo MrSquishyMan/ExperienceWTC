@@ -29,14 +29,13 @@ export function buildTowerBCore(w: World): { notes: string[]; cavities: Cavity[]
   const wf = data.wf as Record<string, WFDim>;
   const core = buildCoreColumns(w, { cols: data.core as never, wf, swap: true, tower: 'B', src: 'Drawing Book 3: 3-B1 core column schedule', tag: 'col:towerB:core', rowName: r => ROWNAME[r] ?? r });
   const inner = buildInteriorColumns(w, { cols: data.interior, wf, depthAlong: 'x', tower: 'B', src: 'Drawing Book 6 (WTCI-000023-L pp. 149 .. 152): interior columns to Floor 1, placed by the ordinate strings of A-B-12 / A-B-10', tag: 'col:towerB:interior' });
-  // type 216 (1406B, El 243 - 267): 12WF36 + PL 1-3/16 x 16; one plate on each flange's face, centred (ASSUMED: Book 6 does not draw it)
+  // type 216 (1406B's lowest piece): 12WF36, a plate 1-3/16" x 16" across its flanges' tips on either side of the web (3-AB2-6; v2.14.7: on the flanges' faces before, ASSUMED then)
   for (const c of data.interior as { id: string; x: number; z: number; pieces: { el0: number; el1: number; shape: string; cover?: { t: number; w: number; type: string } }[] }[])
     for (const p of c.pieces) if (p.cover) {
-      const d = wf[p.shape].d / 2 * IN, t = p.cover.t * IN, hw = p.cover.w / 2 * IN;
+      const s = wf[p.shape], a = s.bf / 2 * IN, t = p.cover.t * IN, hw = p.cover.w / 2 * IN, R = 0.5 * IN, at = `Drawing Book 6 p. 152: column ${c.id}B, El ${p.el0} - ${p.el1.toFixed(2)}, type ${p.cover.type} (3-AB2-6): ${p.shape} + PL ${p.cover.t}" x ${p.cover.w}"`;
       for (const sg of [-1, 1]) {
-        const x0 = c.x + sg * d, x1 = c.x + sg * (d + t);
-        w.solid({ ...boxMinMax([Math.min(x0, x1), yOf(p.el0), c.z - hw], [Math.max(x0, x1), yOf(p.el1), c.z + hw]), mat: MAT,
-          src: `Drawing Book 6 p. 152: column ${c.id}B, El ${p.el0} - ${p.el1}, type ${p.cover.type}: ${p.shape} + PL ${p.cover.t}" x ${p.cover.w}" (its place on the flange ASSUMED)`, tag: `col:towerB:interior:${c.id}:cover` });
+        w.solid({ ...boxMinMax([c.x + Math.min(sg * a, sg * (a + t)), yOf(p.el0), c.z - hw], [c.x + Math.max(sg * a, sg * (a + t)), yOf(p.el1), c.z + hw]), mat: MAT, src: `${at} across the flanges' tips`, tag: `col:towerB:interior:${c.id}:cover` });
+        for (const sz of [-1, 1]) polyPlate(w, [c.x + sg * a, (yOf(p.el0) + yOf(p.el1)) / 2, c.z + sz * s.d / 2 * IN], [-sg, 0, 0], [0, 0, sz], [[0, 0], [R, 0], [0, R]], (p.el1 - p.el0) - 2 * R, { mat: MAT, src: `${at}: 1/2" fillet, plate to flange`, tag: `col:towerB:interior:${c.id}:weld` });
       }
     }
   const tr = buildTrusses(w);

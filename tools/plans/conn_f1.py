@@ -31,8 +31,7 @@ conn_b2.PASS.update({
 })
 SEAT101 = {'101C': {10: (6, 4, .5), 12: (9, 4, .5), 14: (9, 4, .5), 16: (9, 4, .5), 21: (10, 6, .5), 24: (16, 6, .5), 27: (18, 7, .625), 33: (20, 7.5, .75)},
            '102C': {10: (6, 4, .5), 12: (9, 4, .5), 14: (9, 4, .5), 16: (9, 4, .5), 21: (10, 6, .5), 24: (16, 6, .5)}}
-WALL = {'767A': (.625, 10, 4.5, 1.125, ''), '767B': (.625, 11, 4.5, .875, ''), '767E': (1., 14, 6., .875, ''), '770': (.5, 10, 4.5, .875, ''),
-        '769': (.5, 10, 4.5, .875, ' (769 has no sheet in Book 6: built as 770A, ASSUMED)'), '765': (.5, 10, 4.5, .875, ' (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)')}
+WALL = {'767A': (.625, 10, 4.5, 1.125, ''), '767B': (.625, 11, 4.5, .875, ''), '767E': (1., 14, 6., .875, ''), '770': (.5, 10, 4.5, .875, '')}      # (v2.14.6: 765 and 769 have a sheet: 6-AB1-256, 1-AB3-15, below)
 SPL = {      # web: columns each side, rows, height, bolts, PL P, both sides; flanges: rows each side (on both gauge lines), bolts, PL Q, top too
     '401B': (2, 3, 9, .875, .5, True, 3, .875, .5, True, '6-AB2-81 detail 401B: PL P 1/2 each side of the web, K 6 - 7/8", PL Q 1/2 on both flanges (shimmed), L 6 - 7/8" @ 3" each side, 5" across the joint'),
     '405': (2, 3, 9, .875, .5, True, 3, .875, .5, True, '6-AB2-81 detail 405: PL P 1/2 each side of the web, K 6 - 7/8", PL Q 1/2 on both flanges (shimmed), L 6 - 7/8" @ 3" each side'),
@@ -167,6 +166,8 @@ def make(extra):
             lo_, hi_ = n.extra['span'](e['id'], fr.ax, fr.sg, fr.lat, bf / 2 * IN, T - d / 2 * IN); wm = ((lo_ - fr.lat) / IN + 1 / 16, (hi_ - fr.lat) / IN - 1 / 16)
             src = S(f'6-AB2-{"2.2 detail 101C (into the column\'s flange)" if det == "101C" else "3.2 detail 102C (into its web)"}: seat PL {FR(t)} on PL {FR(t)} {Bo}" out, A {A // 12}\'-{A % 12}", 2 - 3/4"; a top clip beside the web, 2 - 3/4" (L4 x 3 1/2 x 5/16 x 0\'-5 1/2", ASSUMED); the column\'s top level with the beam\'s')
             n.stiff_seat(fr, m, dict(Pa=Bo, tp=t, Qw=None, Qa=Bo, tq=t, A=A, top=None, nb=2), src, tag, wm, wface=wm); clip(src); return True
+        if det in ('765', '769') and kind == 'col':        # v2.14.6 (found reading Tower A's columns again): 1-AB3-15 and 6-AB1-256 draw 759, 765 and 769 as one: the angle upright beside the web; built after 770A before
+            return b1(n, i, m, end, '759', e, fr, tag, f'{src0} (detail {det}A: 1-AB3-15, 6-AB1-256, drawn as one with 759)')
         if det in WALL and kind == 'col':
             t, A, Bo, db, note = WALL[det]
             src = S(f'6-AB1-259 / 259.1 detail {det if det[:3] == "767" else "770A"}: PL Q {FR(t)} under the flange, slotted, on PL P {FR(t)} (A {A // 12}\'-{A % 12}", B {Bo:g}", tapered), K 4 - {FR(db)}" 1 1/2" and 4 1/2" from the end; a top clip beside the web, 2 - 3/4" slotted (L4 x 3 1/2 x 5/16 x 0\'-5 1/2", ASSUMED){note}')

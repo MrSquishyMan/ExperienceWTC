@@ -15,8 +15,8 @@ Sources:
     to 0.24 ft); the posts' pits measured on it (tools: the edge scan of v2.1.3, checked by overlay).
   Tower A's foundations (data/tower_a/foundations.json, SA-1 / SA-151 / SA-152): every column's footing size, grillage, base plate
     and anchor bolts, by column number, set on Tower B's column (core.json, columns.json, turned into this frame).
-  Book 3 / Book 6: the base tops: core and interior columns El 241 (plates as Tower A's), 1000B and the 1200 .. 1400 rows El 243
-    (their plates 2 ft higher than Tower A's, footings with them); 703B / 803B from El 241 (no pit: Tower B's FE 50 pit is at El 242,
+  Book 3 / Book 6: the base tops: core and interior columns El 241 (plates as Tower A's), 1000B and the 1200 .. 1400 rows El 243.50
+    (602B, 3-AB2-21, v2.14.7; their plates 2'-6" higher than Tower A's, footings with them); 703B / 803B from El 241 (no pit: Tower B's FE 50 pit is at El 242,
     8-AB4-4.2); the posts of the core trusses on base plates at El 241 (detail 602A, not in hand: ASSUMED).
   8-AB4-6.1 section A-A (Book 8 p. 330): the pilaster wall (Tower B): 8" concrete wall to El 246'-6" on a 3'-0" x 8" footing whose
     top is the slab's underside, El 241'-6"; block pilasters above (by others); the track side NIC.  A-B-8 (Sub-level 5 plan) places
@@ -62,7 +62,7 @@ for t in KB['trusses']:
     for s in 'SN':
         posts[s + t['col']] = dict(x=t['xa'][s], z=t['za'], P=t['members']['post' + s], truss=t['name'])
 TRUSS_CARRIED = [c for c, e in base.items() if c[0] in '1234' and len(c) == 3 and e > 245]
-ON_BASE = lambda c: abs(base.get(c, 0) - 241) < 0.01 or abs(base.get(c, 0) - 243) < 0.01 or abs(base.get(c, 0) - 240.6667) < 0.01
+ON_BASE = lambda c: abs(base.get(c, 0) - 241) < 0.01 or abs(base.get(c, 0) - 243.5) < 0.01 or abs(base.get(c, 0) - 240.6667) < 0.01
 notes = []
 
 # ---------------------------------------------------------------- R-74: bottoms, joins
@@ -112,13 +112,15 @@ for c in cores:
         pl = aplate[c]; p['top'] = round((241 - pl['t'] - 3.25 * IN) * 12) / 12
     parts[c] = p
 for q in KB['interior']:
-    c = q['id']; x, z = bpos[c]; d = 2.0 if abs(base[c] - 243) < 0.01 else 0.0
+    c = q['id']; x, z = bpos[c]; d = 2.5 if abs(base[c] - 243.5) < 0.01 else 0.0
     src = c if c in apart else '1100'
     if c in apart: parts[c] = part_from_A(c, x, z, d)
     else:
         qa, _ = apart['1100']; s = 2.0   # R-74 draws them about 4'-0" square: ASSUMED 4'-0"
         parts[c] = dict(col=c, x0=x - s, z0=z - s, x1=x + s, z1=z + s, top=round((qa['top'] + d) * 12) / 12)
-        notes.append(f'{c}: no Tower A counterpart: footing 4\'-0" square (R-74 scaled), top as 1100\'s + {d:.0f} ft')
+        notes.append(f'{c}: no Tower A counterpart: footing 4\'-0" square (R-74 scaled), top as 1100\'s + {d:g} ft')
+for c, p in parts.items():   # v2.14.7: under the PATH side's stone course (El 243.0): the raised plates' grout takes the inch
+    if c in base and abs(base[c] - 243.5) < 0.01: p['top'] = min(p['top'], 243.0)
 for c, P in posts.items():
     x, z = P['x'], P['z']
     wxm, wxp, wzm, wzp = POST_PIT[c]   # world -x, +x, -z, +z
@@ -164,7 +166,7 @@ def moved(o, x, z, ax, az, dtop=0.0):
 plates, grills, anchors = [], [], []
 for c, (x, z) in bpos.items():
     if c in TRUSS_CARRIED or not ON_BASE(c): continue
-    d = 2.0 if abs(base[c] - 243) < 0.01 else 0.0
+    d = 2.5 if abs(base[c] - 243.5) < 0.01 else 0.0
     src = c if (c in aplate or c in agrill) else ('1100' if c[:2] in ('13', '14') else None)
     if src is None: continue
     ax, az = apos[src]

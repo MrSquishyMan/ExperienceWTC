@@ -19,6 +19,8 @@ import { buildTowerBPerimeter } from '../building/tower_b_columns';
 import { buildTowerBExtWall } from '../building/tower_b_ext_wall';
 import { buildTowerBCore } from '../building/tower_b_core';
 import { buildUpperWall } from '../building/upper_wall';
+import { buildPlazaSeats } from '../building/plaza_seats';
+import { buildSideBrackets, buildWallSeatsB } from '../building/wall_seats';
 import { buildFoundations, buildFoundationsArch, buildPathFloor } from '../building/foundations';
 import { buildFraming } from '../building/framing';
 import { buildConcrete } from '../building/concrete';
@@ -94,6 +96,9 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildConcrete(w, 'F2').notes);   // v2.10.3: Floor 2's slab, casings, lip, curbs and the shafts' walls up to Floor 3 (SCA-14 / 15, 8-AB3-47)
   for (const f of ['F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9'] as const) report.notes.push(...buildConcrete(w, f).notes);   // v2.11.3: Floors 3 - 6's slab and casings in the core, the shafts' piers and conduit casings up to El 381'-0" (SCA-16, 8-AB3-48); v2.12.3: Floor 7's steel deck, slab, curbs and casings (SCA-17, 18, SA-156), Floor 8's casings, roofs and landings (SCA-19, 143)
   report.notes.push(...buildCatwalk(w).notes);   // v2.12.5: the catwalks under Floor 7 and their steps from Floor 6 (A-AB-271 / 272, A-A-30)
+  report.notes.push(...buildPlazaSeats(w).notes);   // v2.14.6: the seats on the perimeter columns' plaza side (1-A2-2 .. 8 "PLZ", 1-AB3-51 .. 66)
+  report.notes.push(...buildSideBrackets(w, 'A').notes, ...buildSideBrackets(w, 'B').notes);   // v2.14.6: the brackets on the columns' sides under El 264's slab (1-AB3-1, 2)
+  report.notes.push(...buildPlazaSeats(w, 'B').notes, ...buildWallSeatsB(w).notes);   // v2.14.7: Tower B's seats (1-B2-2 .. 8)
   report.notes.push(...buildPumpPlatform(w).notes);   // v2.8.4: the pump platform in B1's pump room (6-AB2-30 / 31, 19-A-911)
   report.notes.push(...buildPanStairs(w).notes);   // v2.9.4: Stair No. 3 from the First Floor to B6 and stair J-4 from B1 to B6 (A-A-11 .. 20, A-AB-204 / 205)
   report.notes.push(...buildShaftGrating(w).notes);   // v2.6.6: the 16 / 17 shaft's grating floor, iron stair and rail (A-A-13)

@@ -21958,81 +21958,32 @@
   {
    "lo": [
     -102.4587,
-    308.25833,
-    -96.92742
-   ],
-   "hi": [
-    -101.9587,
-    308.3,
-    -96.40658
-   ],
-   "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5314a:seatPL"
-  },
-  {
-   "lo": [
-    -102.4587,
-    307.46667,
-    -96.68783
-   ],
-   "hi": [
-    -102.0837,
-    308.25833,
-    -96.64617
-   ],
-   "up": 2,
-   "poly": [
-    [
-     -102.4587,
-     308.25833
-    ],
-    [
-     -102.0837,
-     308.25833
-    ],
-    [
-     -102.35453,
-     307.46667
-    ],
-    [
-     -102.4587,
-     307.46667
-    ]
-   ],
-   "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5314a:stiffener"
-  },
-  {
-   "lo": [
-    -102.4587,
-    308.54667,
+    308.4625,
     -96.657
    ],
    "hi": [
-    -102.43266,
-    309.005,
+    -102.42745,
+    308.9625,
     -96.36533
    ],
    "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5314a:clip"
+   "src": "5314 (10WF21) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5314a:angle"
   },
   {
    "lo": [
-    -102.43266,
-    308.54667,
+    -102.42745,
+    308.4625,
     -96.657
    ],
    "hi": [
-    -102.12537,
-    309.005,
-    -96.63096
+    -102.04203,
+    308.9625,
+    -96.62575
    ],
    "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5314a:clip"
+   "src": "5314 (10WF21) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5314a:angle"
   },
   {
    "lo": [
@@ -22514,81 +22465,32 @@
   {
    "lo": [
     -102.4587,
-    308.25833,
-    -60.26042
-   ],
-   "hi": [
-    -101.9587,
-    308.3,
-    -59.73958
-   ],
-   "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5313a:seatPL"
-  },
-  {
-   "lo": [
-    -102.4587,
-    307.46667,
-    -60.02083
-   ],
-   "hi": [
-    -102.0837,
-    308.25833,
-    -59.97917
-   ],
-   "up": 2,
-   "poly": [
-    [
-     -102.4587,
-     308.25833
-    ],
-    [
-     -102.0837,
-     308.25833
-    ],
-    [
-     -102.35453,
-     307.46667
-    ],
-    [
-     -102.4587,
-     307.46667
-    ]
-   ],
-   "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5313a:stiffener"
-  },
-  {
-   "lo": [
-    -102.4587,
-    308.54667,
+    308.4625,
     -59.99
    ],
    "hi": [
-    -102.43266,
-    309.005,
+    -102.42745,
+    308.9625,
     -59.69833
    ],
    "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5313a:clip"
+   "src": "5313 (10WF21) left end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5313a:angle"
   },
   {
    "lo": [
-    -102.43266,
-    308.54667,
+    -102.42745,
+    308.4625,
     -59.99
    ],
    "hi": [
-    -102.12537,
-    309.005,
-    -59.96396
+    -102.04203,
+    308.9625,
+    -59.95875
    ],
    "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5313a:clip"
+   "src": "5313 (10WF21) left end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5313a:angle"
   },
   {
    "lo": [
@@ -24076,81 +23978,32 @@
   {
    "lo": [
     -102.4587,
-    308.25833,
-    59.73958
-   ],
-   "hi": [
-    -101.9587,
-    308.3,
-    60.26042
-   ],
-   "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5313a:seatPL"
-  },
-  {
-   "lo": [
-    -102.4587,
-    307.46667,
-    59.97917
-   ],
-   "hi": [
-    -102.0837,
-    308.25833,
-    60.02083
-   ],
-   "up": 2,
-   "poly": [
-    [
-     -102.4587,
-     308.25833
-    ],
-    [
-     -102.0837,
-     308.25833
-    ],
-    [
-     -102.35453,
-     307.46667
-    ],
-    [
-     -102.4587,
-     307.46667
-    ]
-   ],
-   "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5313a:stiffener"
-  },
-  {
-   "lo": [
-    -102.4587,
-    308.54667,
+    308.4625,
     60.01
    ],
    "hi": [
-    -102.43266,
-    309.005,
+    -102.42745,
+    308.9625,
     60.30167
    ],
    "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5313a:clip"
+   "src": "5313 (10WF21) left end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5313a:angle"
   },
   {
    "lo": [
-    -102.43266,
-    308.54667,
+    -102.42745,
+    308.4625,
     60.01
    ],
    "hi": [
-    -102.12537,
-    309.005,
-    60.03604
+    -102.04203,
+    308.9625,
+    60.04125
    ],
    "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5313a:clip"
+   "src": "5313 (10WF21) left end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5313a:angle"
   },
   {
    "lo": [
@@ -24632,81 +24485,32 @@
   {
    "lo": [
     -102.4587,
-    308.25833,
-    96.40658
-   ],
-   "hi": [
-    -101.9587,
-    308.3,
-    96.92742
-   ],
-   "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5314a:seatPL"
-  },
-  {
-   "lo": [
-    -102.4587,
-    307.46667,
-    96.64617
-   ],
-   "hi": [
-    -102.0837,
-    308.25833,
-    96.68783
-   ],
-   "up": 2,
-   "poly": [
-    [
-     -102.4587,
-     308.25833
-    ],
-    [
-     -102.0837,
-     308.25833
-    ],
-    [
-     -102.35453,
-     307.46667
-    ],
-    [
-     -102.4587,
-     307.46667
-    ]
-   ],
-   "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5314a:stiffener"
-  },
-  {
-   "lo": [
-    -102.4587,
-    308.54667,
+    308.4625,
     96.677
    ],
    "hi": [
-    -102.43266,
-    309.005,
+    -102.42745,
+    308.9625,
     96.96867
    ],
    "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5314a:clip"
+   "src": "5314 (10WF21) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5314a:angle"
   },
   {
    "lo": [
-    -102.43266,
-    308.54667,
+    -102.42745,
+    308.4625,
     96.677
    ],
    "hi": [
-    -102.12537,
-    309.005,
-    96.70304
+    -102.04203,
+    308.9625,
+    96.70825
    ],
    "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5314a:clip"
+   "src": "5314 (10WF21) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5314a:angle"
   },
   {
    "lo": [
@@ -26330,82 +26134,33 @@
   },
   {
    "lo": [
-    101.9587,
-    308.25833,
-    -96.92742
-   ],
-   "hi": [
-    102.4587,
-    308.3,
-    -96.40658
-   ],
-   "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5317b:seatPL"
-  },
-  {
-   "lo": [
-    102.0837,
-    307.46667,
-    -96.68783
-   ],
-   "hi": [
-    102.4587,
-    308.25833,
-    -96.64617
-   ],
-   "up": 2,
-   "poly": [
-    [
-     102.4587,
-     308.25833
-    ],
-    [
-     102.0837,
-     308.25833
-    ],
-    [
-     102.35453,
-     307.46667
-    ],
-    [
-     102.4587,
-     307.46667
-    ]
-   ],
-   "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5317b:stiffener"
-  },
-  {
-   "lo": [
-    102.43266,
-    308.54667,
+    102.42745,
+    308.4625,
     -96.657
    ],
    "hi": [
     102.4587,
-    309.005,
+    308.9625,
     -96.36533
    ],
    "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5317b:clip"
+   "src": "5317 (10WF21) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5317b:angle"
   },
   {
    "lo": [
-    102.12537,
-    308.54667,
+    102.04203,
+    308.4625,
     -96.657
    ],
    "hi": [
-    102.43266,
-    309.005,
-    -96.63096
+    102.42745,
+    308.9625,
+    -96.62575
    ],
    "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5317b:clip"
+   "src": "5317 (10WF21) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5317b:angle"
   },
   {
    "lo": [
@@ -26886,82 +26641,33 @@
   },
   {
    "lo": [
-    101.9587,
-    308.25833,
-    -60.26042
-   ],
-   "hi": [
-    102.4587,
-    308.3,
-    -59.73958
-   ],
-   "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5316b:seatPL"
-  },
-  {
-   "lo": [
-    102.0837,
-    307.46667,
-    -60.02083
-   ],
-   "hi": [
-    102.4587,
-    308.25833,
-    -59.97917
-   ],
-   "up": 2,
-   "poly": [
-    [
-     102.4587,
-     308.25833
-    ],
-    [
-     102.0837,
-     308.25833
-    ],
-    [
-     102.35453,
-     307.46667
-    ],
-    [
-     102.4587,
-     307.46667
-    ]
-   ],
-   "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5316b:stiffener"
-  },
-  {
-   "lo": [
-    102.43266,
-    308.54667,
+    102.42745,
+    308.4625,
     -59.99
    ],
    "hi": [
     102.4587,
-    309.005,
+    308.9625,
     -59.69833
    ],
    "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5316b:clip"
+   "src": "5316 (10WF21) right end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5316b:angle"
   },
   {
    "lo": [
-    102.12537,
-    308.54667,
+    102.04203,
+    308.4625,
     -59.99
    ],
    "hi": [
-    102.43266,
-    309.005,
-    -59.96396
+    102.42745,
+    308.9625,
+    -59.95875
    ],
    "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5316b:clip"
+   "src": "5316 (10WF21) right end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5316b:angle"
   },
   {
    "lo": [
@@ -29082,82 +28788,33 @@
   },
   {
    "lo": [
-    101.9587,
-    307.93,
-    59.69875
-   ],
-   "hi": [
-    102.4587,
-    307.97167,
-    60.30125
-   ],
-   "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5952b:seatPL"
-  },
-  {
-   "lo": [
-    102.0837,
-    307.13833,
-    59.97917
-   ],
-   "hi": [
-    102.4587,
-    307.93,
-    60.02083
-   ],
-   "up": 2,
-   "poly": [
-    [
-     102.4587,
-     307.93
-    ],
-    [
-     102.0837,
-     307.93
-    ],
-    [
-     102.35453,
-     307.13833
-    ],
-    [
-     102.4587,
-     307.13833
-    ]
-   ],
-   "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5952b:stiffener"
-  },
-  {
-   "lo": [
-    102.43266,
-    308.53083,
+    102.42745,
+    308.29833,
     60.01125
    ],
    "hi": [
     102.4587,
-    308.98917,
+    308.79833,
     60.30292
    ],
    "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5952b:clip"
+   "src": "5952 (14WF30) right end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5952b:angle"
   },
   {
    "lo": [
-    102.12537,
-    308.53083,
+    102.04203,
+    308.29833,
     60.01125
    ],
    "hi": [
-    102.43266,
-    308.98917,
-    60.03729
+    102.42745,
+    308.79833,
+    60.0425
    ],
    "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5952b:clip"
+   "src": "5952 (14WF30) right end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5952b:angle"
   },
   {
    "lo": [
@@ -29638,82 +29295,33 @@
   },
   {
    "lo": [
-    101.9587,
-    307.93,
-    96.36575
-   ],
-   "hi": [
-    102.4587,
-    307.97167,
-    96.96825
-   ],
-   "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5951b:seatPL"
-  },
-  {
-   "lo": [
-    102.0837,
-    307.13833,
-    96.64617
-   ],
-   "hi": [
-    102.4587,
-    307.93,
-    96.68783
-   ],
-   "up": 2,
-   "poly": [
-    [
-     102.4587,
-     307.93
-    ],
-    [
-     102.0837,
-     307.93
-    ],
-    [
-     102.35453,
-     307.13833
-    ],
-    [
-     102.4587,
-     307.13833
-    ]
-   ],
-   "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5951b:stiffener"
-  },
-  {
-   "lo": [
-    102.43266,
-    308.53083,
+    102.42745,
+    308.29833,
     96.67825
    ],
    "hi": [
     102.4587,
-    308.98917,
+    308.79833,
     96.96992
    ],
    "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5951b:clip"
+   "src": "5951 (14WF30) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5951b:angle"
   },
   {
    "lo": [
-    102.12537,
-    308.53083,
+    102.04203,
+    308.29833,
     96.67825
    ],
    "hi": [
-    102.43266,
-    308.98917,
-    96.70429
+    102.42745,
+    308.79833,
+    96.7095
    ],
    "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5951b:clip"
+   "src": "5951 (14WF30) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5951b:angle"
   },
   {
    "lo": [
@@ -35342,82 +34950,33 @@
   },
   {
    "lo": [
-    96.4788,
-    308.25,
-    101.9585
-   ],
-   "hi": [
-    96.8538,
-    308.29167,
-    102.4585
-   ],
-   "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5631a:seatPL"
-  },
-  {
-   "lo": [
-    96.64547,
-    307.45833,
-    102.0835
-   ],
-   "hi": [
-    96.68713,
-    308.25,
-    102.4585
-   ],
-   "up": 0,
-   "poly": [
-    [
-     102.4585,
-     308.25
-    ],
-    [
-     102.0835,
-     308.25
-    ],
-    [
-     102.35433,
-     307.45833
-    ],
-    [
-     102.4585,
-     307.45833
-    ]
-   ],
-   "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5631a:stiffener"
-  },
-  {
-   "lo": [
     96.67588,
-    308.55729,
-    102.43246
+    308.45833,
+    102.42725
    ],
    "hi": [
     96.96755,
-    309.01562,
+    308.95833,
     102.4585
    ],
    "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5631a:clip"
+   "src": "5631 (10B15) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5631a:angle"
   },
   {
    "lo": [
     96.67588,
-    308.55729,
-    102.12517
+    308.45833,
+    102.04183
    ],
    "hi": [
-    96.70193,
-    309.01562,
-    102.43246
+    96.70713,
+    308.95833,
+    102.42725
    ],
    "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5631a:clip"
+   "src": "5631 (10B15) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5631a:angle"
   },
   {
    "lo": [
@@ -35481,82 +35040,33 @@
   },
   {
    "lo": [
-    -96.8545,
-    308.25,
-    101.9585
-   ],
-   "hi": [
-    -96.4795,
-    308.29167,
-    102.4585
-   ],
-   "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5631a:seatPL"
-  },
-  {
-   "lo": [
-    -96.68783,
-    307.45833,
-    102.0835
-   ],
-   "hi": [
-    -96.64617,
-    308.25,
-    102.4585
-   ],
-   "up": 0,
-   "poly": [
-    [
-     102.4585,
-     308.25
-    ],
-    [
-     102.0835,
-     308.25
-    ],
-    [
-     102.35433,
-     307.45833
-    ],
-    [
-     102.4585,
-     307.45833
-    ]
-   ],
-   "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5631a:stiffener"
-  },
-  {
-   "lo": [
     -96.65742,
-    308.55729,
-    102.43246
+    308.45833,
+    102.42725
    ],
    "hi": [
     -96.36575,
-    309.01562,
+    308.95833,
     102.4585
    ],
    "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5631a:clip"
+   "src": "5631 (10B15) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5631a:angle"
   },
   {
    "lo": [
     -96.65742,
-    308.55729,
-    102.12517
+    308.45833,
+    102.04183
    ],
    "hi": [
-    -96.63138,
-    309.01562,
-    102.43246
+    -96.62617,
+    308.95833,
+    102.42725
    ],
    "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5631a:clip"
+   "src": "5631 (10B15) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5631a:angle"
   },
   {
    "lo": [
@@ -35680,82 +35190,33 @@
   },
   {
    "lo": [
-    -96.8545,
-    308.25,
-    -102.459
-   ],
-   "hi": [
-    -96.4795,
-    308.29167,
-    -101.959
-   ],
-   "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5632b:seatPL"
-  },
-  {
-   "lo": [
-    -96.68783,
-    307.45833,
-    -102.459
-   ],
-   "hi": [
-    -96.64617,
-    308.25,
-    -102.084
-   ],
-   "up": 0,
-   "poly": [
-    [
-     -102.459,
-     308.25
-    ],
-    [
-     -102.084,
-     308.25
-    ],
-    [
-     -102.35483,
-     307.45833
-    ],
-    [
-     -102.459,
-     307.45833
-    ]
-   ],
-   "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5632b:stiffener"
-  },
-  {
-   "lo": [
     -96.65742,
-    308.55729,
+    308.45833,
     -102.459
    ],
    "hi": [
     -96.36575,
-    309.01562,
-    -102.43296
+    308.95833,
+    -102.42775
    ],
    "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5632b:clip"
+   "src": "5632 (10B15) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5632b:angle"
   },
   {
    "lo": [
     -96.65742,
-    308.55729,
-    -102.43296
+    308.45833,
+    -102.42775
    ],
    "hi": [
-    -96.63138,
-    309.01562,
-    -102.12567
+    -96.62617,
+    308.95833,
+    -102.04233
    ],
    "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5632b:clip"
+   "src": "5632 (10B15) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5632b:angle"
   },
   {
    "lo": [
@@ -35819,82 +35280,33 @@
   },
   {
    "lo": [
-    96.4788,
-    308.25,
-    -102.459
-   ],
-   "hi": [
-    96.8538,
-    308.29167,
-    -101.959
-   ],
-   "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5632b:seatPL"
-  },
-  {
-   "lo": [
-    96.64547,
-    307.45833,
-    -102.459
-   ],
-   "hi": [
-    96.68713,
-    308.25,
-    -102.084
-   ],
-   "up": 0,
-   "poly": [
-    [
-     -102.459,
-     308.25
-    ],
-    [
-     -102.084,
-     308.25
-    ],
-    [
-     -102.35483,
-     307.45833
-    ],
-    [
-     -102.459,
-     307.45833
-    ]
-   ],
-   "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5632b:stiffener"
-  },
-  {
-   "lo": [
     96.67588,
-    308.55729,
+    308.45833,
     -102.459
    ],
    "hi": [
     96.96755,
-    309.01562,
-    -102.43296
+    308.95833,
+    -102.42775
    ],
    "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5632b:clip"
+   "src": "5632 (10B15) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5632b:angle"
   },
   {
    "lo": [
     96.67588,
-    308.55729,
-    -102.43296
+    308.45833,
+    -102.42775
    ],
    "hi": [
-    96.70193,
-    309.01562,
-    -102.12567
+    96.70713,
+    308.95833,
+    -102.04233
    ],
    "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)",
-   "tag": "conn:5632b:clip"
+   "src": "5632 (10B15) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)",
+   "tag": "conn:5632b:angle"
   },
   {
    "lo": [
@@ -64315,82 +63727,30 @@
    "src": "5323 (10WF21) right end, Book 5 support 770: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    -102.32537,
-    -96.81283
+    -102.25037,
+    308.5875
    ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
+   "c0": -96.677,
+   "c1": -96.62575,
+   "d": 1.0,
+   "flat": "y",
    "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.32537,
-    -96.52117
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.07537,
-    -96.81283
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.07537,
-    -96.52117
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5314 (10WF21) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
    "p": [
-    -102.2587,
-    308.65083
+    -102.25037,
+    308.8375
    ],
    "c0": -96.677,
-   "c1": -96.63096,
-   "d": 0.75,
+   "c1": -96.62575,
+   "d": 1.0,
    "flat": "y",
    "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    -102.2587,
-    308.90083
-   ],
-   "c0": -96.677,
-   "c1": -96.63096,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m53a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5314 (10WF21) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
@@ -64939,82 +64299,30 @@
    "src": "5312 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    -102.32537,
-    -60.14583
+    -102.25037,
+    308.5875
    ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
+   "c0": -60.01,
+   "c1": -59.95875,
+   "d": 1.0,
+   "flat": "y",
    "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.32537,
-    -59.85417
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.07537,
-    -60.14583
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.07537,
-    -59.85417
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5313 (10WF21) left end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
    "p": [
-    -102.2587,
-    308.65083
+    -102.25037,
+    308.8375
    ],
    "c0": -60.01,
-   "c1": -59.96396,
-   "d": 0.75,
+   "c1": -59.95875,
+   "d": 1.0,
    "flat": "y",
    "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    -102.2587,
-    308.90083
-   ],
-   "c0": -60.01,
-   "c1": -59.96396,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m57a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5313 (10WF21) left end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
@@ -67760,82 +67068,30 @@
    "src": "5312 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    -102.32537,
-    59.85417
+    -102.25037,
+    308.5875
    ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
+   "c0": 59.99,
+   "c1": 60.04125,
+   "d": 1.0,
+   "flat": "y",
    "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.32537,
-    60.14583
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.07537,
-    59.85417
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.07537,
-    60.14583
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5313 (10WF21) left end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
    "p": [
-    -102.2587,
-    308.65083
+    -102.25037,
+    308.8375
    ],
    "c0": 59.99,
-   "c1": 60.03604,
-   "d": 0.75,
+   "c1": 60.04125,
+   "d": 1.0,
    "flat": "y",
    "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    -102.2587,
-    308.90083
-   ],
-   "c0": 59.99,
-   "c1": 60.03604,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m71a",
-   "src": "5313 (10WF21) left end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5313 (10WF21) left end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
@@ -68384,82 +67640,30 @@
    "src": "5312 (10WF21) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    -102.32537,
-    96.52117
+    -102.25037,
+    308.5875
    ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
+   "c0": 96.657,
+   "c1": 96.70825,
+   "d": 1.0,
+   "flat": "y",
    "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.32537,
-    96.81283
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.07537,
-    96.52117
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -102.07537,
-    96.81283
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5314 (10WF21) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
    "p": [
-    -102.2587,
-    308.65083
+    -102.25037,
+    308.8375
    ],
    "c0": 96.657,
-   "c1": 96.70304,
-   "d": 0.75,
+   "c1": 96.70825,
+   "d": 1.0,
    "flat": "y",
    "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    -102.2587,
-    308.90083
-   ],
-   "c0": 96.657,
-   "c1": 96.70304,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m75a",
-   "src": "5314 (10WF21) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5314 (10WF21) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
@@ -71686,82 +70890,30 @@
    "src": "5317 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    102.32537,
-    -96.81283
+    102.25037,
+    308.5875
    ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
+   "c0": -96.677,
+   "c1": -96.62575,
+   "d": 1.0,
+   "flat": "y",
    "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.32537,
-    -96.52117
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.07537,
-    -96.81283
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.07537,
-    -96.52117
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5317 (10WF21) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
    "p": [
-    102.2587,
-    308.65083
+    102.25037,
+    308.8375
    ],
    "c0": -96.677,
-   "c1": -96.63096,
-   "d": 0.75,
+   "c1": -96.62575,
+   "d": 1.0,
    "flat": "y",
    "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    102.2587,
-    308.90083
-   ],
-   "c0": -96.677,
-   "c1": -96.63096,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m84b",
-   "src": "5317 (10WF21) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5317 (10WF21) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
@@ -72310,82 +71462,30 @@
    "src": "5316 (10WF21) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    102.32537,
-    -60.14583
+    102.25037,
+    308.5875
    ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
+   "c0": -60.01,
+   "c1": -59.95875,
+   "d": 1.0,
+   "flat": "y",
    "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.32537,
-    -59.85417
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.07537,
-    -60.14583
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.07537,
-    -59.85417
-   ],
-   "c0": 308.25833,
-   "c1": 308.32833,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5316 (10WF21) right end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
    "p": [
-    102.2587,
-    308.65083
+    102.25037,
+    308.8375
    ],
    "c0": -60.01,
-   "c1": -59.96396,
-   "d": 0.75,
+   "c1": -59.95875,
+   "d": 1.0,
    "flat": "y",
    "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    102.2587,
-    308.90083
-   ],
-   "c0": -60.01,
-   "c1": -59.96396,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m88b",
-   "src": "5316 (10WF21) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5316 (10WF21) right end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
@@ -76327,82 +75427,30 @@
    "src": "5952 (14WF30) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    102.32537,
-    59.85417
+    102.25037,
+    308.42333
    ],
-   "c0": 307.93,
-   "c1": 308.00375,
-   "d": 0.875,
-   "flat": "z",
+   "c0": 59.98875,
+   "c1": 60.0425,
+   "d": 1.0,
+   "flat": "y",
    "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.32537,
-    60.14583
-   ],
-   "c0": 307.93,
-   "c1": 308.00375,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.07537,
-    59.85417
-   ],
-   "c0": 307.93,
-   "c1": 308.00375,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.07537,
-    60.14583
-   ],
-   "c0": 307.93,
-   "c1": 308.00375,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5952 (14WF30) right end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
    "p": [
-    102.2587,
-    308.635
+    102.25037,
+    308.67333
    ],
    "c0": 59.98875,
-   "c1": 60.03729,
-   "d": 0.75,
+   "c1": 60.0425,
+   "d": 1.0,
    "flat": "y",
    "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    102.2587,
-    308.885
-   ],
-   "c0": 59.98875,
-   "c1": 60.03729,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m105b",
-   "src": "5952 (14WF30) right end, Book 5 support 769: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (769 has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5952 (14WF30) right end, Book 5 support 769 (detail 769A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
@@ -77107,82 +76155,30 @@
    "src": "5951 (14WF30) left end, Book 5 support 26.5K: the standard framed connection for 26.5K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 2,
    "p": [
-    102.32537,
-    96.52117
+    102.25037,
+    308.42333
    ],
-   "c0": 307.93,
-   "c1": 308.00375,
-   "d": 0.875,
-   "flat": "z",
+   "c0": 96.65575,
+   "c1": 96.7095,
+   "d": 1.0,
+   "flat": "y",
    "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.32537,
-    96.81283
-   ],
-   "c0": 307.93,
-   "c1": 308.00375,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.07537,
-    96.52117
-   ],
-   "c0": 307.93,
-   "c1": 308.00375,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    102.07537,
-    96.81283
-   ],
-   "c0": 307.93,
-   "c1": 308.00375,
-   "d": 0.875,
-   "flat": "z",
-   "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5951 (14WF30) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 2,
    "p": [
-    102.2587,
-    308.635
+    102.25037,
+    308.67333
    ],
    "c0": 96.65575,
-   "c1": 96.70429,
-   "d": 0.75,
+   "c1": 96.7095,
+   "d": 1.0,
    "flat": "y",
    "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 2,
-   "p": [
-    102.2587,
-    308.885
-   ],
-   "c0": 96.65575,
-   "c1": 96.70429,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m109b",
-   "src": "5951 (14WF30) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5951 (14WF30) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 1,
@@ -85089,82 +84085,30 @@
    "src": "5956 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    96.57255,
-    102.32517
+    308.58333,
+    102.25017
    ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
+   "c0": 96.65672,
+   "c1": 96.70713,
+   "d": 1.0,
+   "flat": "y",
    "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    96.76005,
-    102.32517
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    96.57255,
-    102.07517
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    96.76005,
-    102.07517
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5631 (10B15) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 0,
    "p": [
-    308.66146,
-    102.2585
+    308.83333,
+    102.25017
    ],
    "c0": 96.65672,
-   "c1": 96.70193,
-   "d": 0.75,
+   "c1": 96.70713,
+   "d": 1.0,
    "flat": "y",
    "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    308.91146,
-    102.2585
-   ],
-   "c0": 96.65672,
-   "c1": 96.70193,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m156a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5631 (10B15) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 0,
@@ -85245,82 +84189,30 @@
    "src": "5631 (10B15) right end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    -96.76075,
-    102.32517
+    308.58333,
+    102.25017
    ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
+   "c0": -96.67658,
+   "c1": -96.62617,
+   "d": 1.0,
+   "flat": "y",
    "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -96.57325,
-    102.32517
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -96.76075,
-    102.07517
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -96.57325,
-    102.07517
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5631 (10B15) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 0,
    "p": [
-    308.66146,
-    102.2585
+    308.83333,
+    102.25017
    ],
    "c0": -96.67658,
-   "c1": -96.63138,
-   "d": 0.75,
+   "c1": -96.62617,
+   "d": 1.0,
    "flat": "y",
    "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    308.91146,
-    102.2585
-   ],
-   "c0": -96.67658,
-   "c1": -96.63138,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m157a",
-   "src": "5631 (10B15) left end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5631 (10B15) left end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 0,
@@ -85479,82 +84371,30 @@
    "src": "5632 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    -96.76075,
-    -102.32567
+    308.58333,
+    -102.25067
    ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
+   "c0": -96.67658,
+   "c1": -96.62617,
+   "d": 1.0,
+   "flat": "y",
    "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -96.57325,
-    -102.32567
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -96.76075,
-    -102.07567
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    -96.57325,
-    -102.07567
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5632 (10B15) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 0,
    "p": [
-    308.66146,
-    -102.259
+    308.83333,
+    -102.25067
    ],
    "c0": -96.67658,
-   "c1": -96.63138,
-   "d": 0.75,
+   "c1": -96.62617,
+   "d": 1.0,
    "flat": "y",
    "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    308.91146,
-    -102.259
-   ],
-   "c0": -96.67658,
-   "c1": -96.63138,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m158b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5632 (10B15) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 0,
@@ -85635,82 +84475,30 @@
    "src": "5632 (10B15) left end, Book 5 support 17.4K: the standard framed connection for 17.4K (2L4 x 3 1/2 x 5/16, 3/4\" A325 @ 3\", Book 20 note 5)"
   },
   {
-   "ax": 1,
+   "ax": 0,
    "p": [
-    96.57255,
-    -102.32567
+    308.58333,
+    -102.25067
    ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
+   "c0": 96.65672,
+   "c1": 96.70713,
+   "d": 1.0,
+   "flat": "y",
    "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    96.76005,
-    -102.32567
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    96.57255,
-    -102.07567
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 1,
-   "p": [
-    96.76005,
-    -102.07567
-   ],
-   "c0": 308.25,
-   "c1": 308.31417,
-   "d": 0.875,
-   "flat": "x",
-   "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5632 (10B15) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 0,
    "p": [
-    308.66146,
-    -102.259
+    308.83333,
+    -102.25067
    ],
    "c0": 96.65672,
-   "c1": 96.70193,
-   "d": 0.75,
+   "c1": 96.70713,
+   "d": 1.0,
    "flat": "y",
    "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
-  },
-  {
-   "ax": 0,
-   "p": [
-    308.91146,
-    -102.259
-   ],
-   "c0": 96.65672,
-   "c1": 96.70193,
-   "d": 0.75,
-   "flat": "y",
-   "g": "m159b",
-   "src": "5632 (10B15) right end, Book 5 support 765: 6-AB1-259 / 259.1 detail 770A: PL Q 1/2 under the flange, slotted, on PL P 1/2 (A 0'-10\", B 4.5\", tapered), K 4 - 7/8\" 1 1/2\" and 4 1/2\" from the end; a top clip beside the web, 2 - 3/4\" slotted (L4 x 3 1/2 x 5/16 x 0'-5 1/2\", ASSUMED) (765, the corner columns, has no sheet in Book 6: built as 770A, ASSUMED)"
+   "src": "5632 (10B15) right end, Book 5 support 765 (detail 765A: 1-AB3-15, 6-AB1-256, drawn as one with 759): 6-AB1-256 detail 759: L5 x 3 1/2 x 3/8 x 0'-6\" welded 5/16 to the column, K 2 - 1\" @ 3\" (slotted 1 1/2\" in the angle)"
   },
   {
    "ax": 1,
@@ -157615,7 +156403,7 @@
   "12 ends beside the corner columns stopped 1/2\" off the west / east lines' flanges",
   "4 bolts through the angles of two ends moved on the lap of their legs, 1\" from its edges or on its middle (v2.8.5)",
   "22 bolts slid along their plates clear of a web, leg or stiffener beside them: 1842 (24I90.0) left end, Book 5 support 234C (-1.00\"); 1842 (24I90.0) left end, Book 5 support 234C (-0.75\"); 1851 (24I79.9) left end, Book 5 support 234C (+0.50\"); 1851 (24I79.9) right end, Book 5 support 234C (+1.00\"); 1841 (24I90.0) right end, Book 5 support 234C (-0.50\"); 1841 (24I90.0) right end, Book 5 support 234C (-0.25\"); 718 (BX16x5.5h) left end, Book 5 support 464 (-0.50\"); 66 (BX6x4) right end, Book 5 support 451 (-0.25\"); 66 (BX6x4) right end, Book 5 support 451 (-0.25\"); 662 (16WF78) right end, Book 5 support 282B (+0.75\"); 662 (16WF78) right end, Book 5 support 282B (+0.75\"); 662 (16WF78) right end, Book 5 support 282B (+0.75\"); 662 (16WF78) right end, Book 5 support 282B (+0.",
-  "connections: 101C x44, 102C x44, 105C x1, 111H x2, 111K x3, 126.0K x2, 17.4K x49, 170B x1, 170C x1, 172A x4, 175 x1, 20-AB-4 A x2, 20-AB-4 B x2, 202B x4, 205A x12, 205D x7, 206A x4, 206B x3, 218A x2, 220F x2, 220G x4, 220H x8, 234A x12, 234C x4, 235B x2, 235E x2, 247C x3, 247F x2, 254A x12, 254B x12, 26.5K x62, 282B x2, 283I x1, 283M x3, 287F x15, 307D x2, 310C x4, 335A x12, 338D x2, 363A x2, 368A x3, 372A x1, 401B x8, 414A x8, 44.2K x2, 451 x16, 453A x4, 464 x22, 48.0K x4, 48.1K x9, 515A x2, 515B x6, 515C x4, 515D x4, 53.0K x67, 54.1K x2, 55K x4, 765 x8, 766A x8, 766B x3, 767A x30, 767B x5, 767E x2, 769 x4, 770 x22, 772A x4; 2462 plates / angle legs, 5052 bolts",
+  "connections: 101C x44, 102C x44, 105C x1, 111H x2, 111K x3, 126.0K x2, 17.4K x49, 170B x1, 170C x1, 172A x4, 175 x1, 20-AB-4 A x2, 20-AB-4 B x2, 202B x4, 205A x12, 205D x7, 206A x4, 206B x3, 218A x2, 220F x2, 220G x4, 220H x8, 234A x12, 234C x4, 235B x2, 235E x2, 247C x3, 247F x2, 254A x12, 254B x12, 26.5K x62, 282B x2, 283I x1, 283M x3, 287F x15, 307D x2, 310C x4, 335A x12, 338D x2, 363A x2, 368A x3, 372A x1, 401B x8, 414A x8, 44.2K x2, 451 x16, 453A x4, 464 x22, 48.0K x4, 48.1K x9, 515A x2, 515B x6, 515C x4, 515D x4, 53.0K x67, 54.1K x2, 55K x4, 765 x8, 766A x8, 766B x3, 767A x30, 767B x5, 767E x2, 769 x4, 770 x22, 772A x4; 2438 plates / angle legs, 5004 bolts",
   "26 fills under a shallower beam on a shared seat or splice plate",
   "the four 1/4\" shear plates of the west side (6-AB7-5, 6, 9), 118 bolts",
   "Book 5 studs: 8397 built on 212 beams, 88 left out where a connection, column or beam stands",

@@ -255,6 +255,9 @@ CORE_DET_A = {k: _L(v) for k, v in {
     901: 'J J J F', 902: 'K K K G', 903: 'K K K G', 904: 'H H H E', 905: 'L L L H', 906: 'K K K G', 907: 'K K K G', 908: 'J J J F',
     1001: '501A 501A 501A 502A', 1002: 'L L L K', 1003: '401B 401B 401B 403B', 1004: 'H H H G', 1005: 'H H H G', 1006: '401B 401B 401B 403B', 1007: 'L L L K', 1008: '501A 501A 501A 502A'}.items()}
 
+# v2.14.7: Tower B's (3-B1-2 .. 48, read line by line): as Tower A's but for 505, 602, 708 and the two that stand on their trusses (507, 1007: A1)
+CORE_DET_B = CORE_DET_A | {k: _L(v) for k, v in {505: 'H H H G', 507: 'A1 L L J', 602: 'K K K G', 708: 'J J J J', 1007: 'A1 L L K'}.items()}
+
 # v2.10.2a: the spandrels' splice details by the column (panel) on their left, "SCR" (each checked against its neighbour's "SCL"):
 # El 350 (A11 .. A14) and Floor 2 (B11 .. B13), 1-A2-7 / 8, columns x01 .. x57; Level B (B11 .. B13) and Level D (D11 .. D14) with the
 # spandrel D's flanges TD7 / TD8 (inches), 2-A1-2 .. 13, panels x03 .. x57
@@ -269,6 +272,11 @@ TREE_D_A = {100: '12 13 13 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 13'.spli
 _W1 = [(.5, .75), (.625, .75), (.75, .875)] + [(.75, 1)] * 14 + [(.625, .875), (.5, .75)]
 _W2 = [(.5, .625)] * 3 + [(.5, .75)] * 2 + [(.5, .875)] * 9 + [(.5, .75)] * 2 + [(.5, .625)] * 3
 TREE_78_A = {100: _W1, 200: _W2, 300: _W1, 400: _W2}
+# v2.14.7: Tower B's: El 350 and Floor 2 from data/tower_b/seats.json (1-B2-7, 8, seats_b.py); the trees' from 2-B1-2 .. 13.  Two pairs of sheets name different splices for the
+# one between them (103's SCR B13, 106's SCL B12; 439's SCR B13, 442's SCL B12): the heavier taken (ASKED).  TD7 / TD8 as Tower A's (the same tables)
+TREE_B_B = {100: ['13'] * 19, 200: ['13'] * 4 + ['12'] * 13 + ['13'] * 2, 300: ['13'] * 19, 400: '13 13 12 13 12 12 12 12 12 12 12 13 13 12 12 12 12 13 13'.split()}
+TREE_D_B = {100: '12 13 13 13 13 13 13 13 13 13 13 14 13 14 13 12 12 12 14'.split(), 200: '14 14 11 11 12 12 13 13 12 14 12 14 14 12 12 14 14 13 13'.split(),
+            300: '12 13 14 14 14 13 13 13 13 13 13 13 13 14 13 13 13 12 13'.split(), 400: '12 14 14 11 13 13 13 13 14 12 12 12 12 11 11 12 13 13 13'.split()}
 
 
 def lvl(T, keys, n, xs):
@@ -298,8 +306,8 @@ if __name__ == '__main__':
         out['corner'][tw] = {str(k): {'c1': dict(zip(('b1', 'b2', 'b3', 'c1', 'c2', 'd1', 'd2'), map(fr, v[0]))),
                                       'c3': dict(zip(('b1', 'b2', 'b3', 'c1', 'c2', 'd1', 'd2'), map(fr, v[1]))),
                                       'col2': dict(zip(('p1', 'p2', 'p3'), map(fr, COL2)))} for k, v in CORNER[tw].items()}
-    for cid, dets in CORE_DET_A.items():
-        P = out['core']['A'][str(cid)]
+    for tw, cid, dets in [(tw, c, d) for tw, D in (('A', CORE_DET_A), ('B', CORE_DET_B)) for c, d in D.items() if tw == 'A' or str(c) in out['core']['B']]:
+        P = out['core'][tw][str(cid)]
         assert [q['row'] for q in P] == ['31', '53', '75', '97'], cid
         for q, d in zip(P, dets): q['det'] = d
     out['splices'] = {'A': {}}
@@ -311,5 +319,15 @@ if __name__ == '__main__':
             pid = f'{wall // 100}{3 + 3 * i:02d}'
             out['splices']['A'][pid] |= {'treeB': 'B' + TREE_B_A[wall][i], 'treeD': 'D' + TREE_D_A[wall][i]}
             out['panels']['A'][pid]['D'] |= {'d7': TREE_78_A[wall][i][0], 'd8': TREE_78_A[wall][i][1]}
+    sb = json.load(open(os.path.join(ROOT, 'data/tower_b/seats.json')))['splices']; out['splices']['B'] = {}
+    for wall in (100, 200, 300, 400):
+        ids = [f'{wall // 100}{q}' for q in POS]
+        for i, cid in enumerate(ids[:-1]):
+            for k in ('e350', 'e332'): assert sb[cid][k][1] == sb[ids[i + 1]][k][0], (cid, k)
+            out['splices']['B'][cid] = {k: sb[cid][k][1] for k in ('e350', 'e332')}
+        for i in range(19):
+            pid = f'{wall // 100}{3 + 3 * i:02d}'; assert len(TREE_B_B[wall]) == len(TREE_D_B[wall]) == 19
+            out['splices']['B'][pid] |= {'treeB': 'B' + TREE_B_B[wall][i], 'treeD': 'D' + TREE_D_B[wall][i]}
+            out['panels']['B'][pid]['D'] |= {'d7': TREE_78_A[wall][i][0], 'd8': TREE_78_A[wall][i][1]}
     json.dump(out, open(os.path.join(ROOT, 'data/upper.json'), 'w', newline='\n'), indent=1)
     print('core', len(out['core']['A']), len(out['core']['B']), 'col318', len(out['col318']['A']), 'panels', len(out['panels']['A']), len(out['panels']['B']))

@@ -26,6 +26,8 @@
 // plans 1-A2-46 .. 57 draw them past the column faces), so a brace reads as one unit across the columns; webs, stems and inner
 // flanges (PL2) fill only the gaps between the columns.  Brace flanges 1 1/2" (the user); where brace arms meet they are cut to the
 // joint details (1-A2-60 .. 66, v2.0.13).
+import { wallWelds, type WeldFace } from './wall_welds';
+import { wallCorners } from './wall_corners';
 import { yOf } from '../core/units';
 import { FACE, type World } from '../world/world';
 import { plateAlong } from '../gen/steel';
@@ -181,8 +183,7 @@ export function buildTowerA_extWall(w: World) {
       }
     };
     // the face plates as built, for Weld No. 1 and the butt seams (below)
-    type Face = { poly: P2[]; t: number; nm: string; tag: string; sz: (i: number) => number };
-    const faces: Face[] = [];
+    const faces: WeldFace[] = [];
     const PIECES = [[0, 4], [4, 8], [8, 12], [12, 16], [16, 20]], PIECES_F = [[0, 2], [2, 6], [6, 10], [10, 14], [14, 18], [18, 20]];
     // ---------------------------------------------------------------- STRUTS (1-A2-10; D41 1-A2-47/48, E41/42 49/50, F21/22/41 51..53, H41 54/55)
     const struts: ['D' | 'E' | 'X' | 'H', string, number, number, boolean][] = [['D', 'D', 1.5, 1.5, false], ['E', 'E', 1.0, 1.5, false], ['X', 'F', 1.0, 1.25, true], ['H', 'H', 1.0, 1.5, false]];
@@ -319,77 +320,8 @@ export function buildTowerA_extWall(w: World) {
       }
       nBrace++;
     }
-    // ---------------------------------------------------------------- WELD NO. 1 AND THE BUTT SEAMS (v2.6.9; details 1 .. 23)
-    const E0 = 242;   // what is lower is in the encasement and the B6 slab
-    /** the part [t0, t1] of a -> b inside a convex polygon */
-    const within = (a: P2, b: P2, poly: P2[]): [number, number] | null => {
-      let t0 = 0, t1 = 1, ar = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; ar += p[0] * q[1] - q[0] * p[1]; }
-      for (let i = 0; i < poly.length; i++) {
-        const p = poly[i], q = poly[(i + 1) % poly.length], sg = ar > 0 ? 1 : -1, n: P2 = [sg * (q[1] - p[1]), sg * (p[0] - q[0])];   // outward
-        if (Math.hypot(...n) < 1e-9) continue;
-        const fa = n[0] * (a[0] - p[0]) + n[1] * (a[1] - p[1]), fb = n[0] * (b[0] - p[0]) + n[1] * (b[1] - p[1]);
-        if (fa > 0 && fb > 0) return null;
-        if (fa > 0) t0 = Math.max(t0, fa / (fa - fb)); else if (fb > 0) t1 = Math.min(t1, fa / (fa - fb));
-      }
-      return t1 - t0 > 1e-6 ? [t0, t1] : null;
-    };
-    const inch = (v: number): string => { const n = Math.round(v), g = [16, 8, 4, 2, 1].find(k => n % k === 0)!; return n >= 16 ? `1${n % 16 ? '-' + inch(n - 16) : '"'}` : `${n / g}/${16 / g}"`; };
-    faces.forEach((F, fi) => {
-      const ar = F.poly.reduce((s, p, i) => { const q = F.poly[(i + 1) % F.poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
-      F.poly.forEach((a, k) => {
-        let b = F.poly[(k + 1) % F.poly.length], a2 = a, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (L < 0.02) return;
-        if (a[1] < E0 && b[1] < E0) return;
-        if (a[1] < E0) a2 = [a[0] + (b[0] - a[0]) * (E0 - a[1]) / (b[1] - a[1]), E0]; else if (b[1] < E0) b = [b[0] + (a[0] - b[0]) * (E0 - b[1]) / (a[1] - b[1]), E0];
-        L = Math.hypot(b[0] - a2[0], b[1] - a2[1]);
-        const d: P2 = [(b[0] - a2[0]) / L, (b[1] - a2[1]) / L], m: P2 = ar > 0 ? [d[1], -d[0]] : [-d[1], d[0]];
-        const at = (t: number): P2 => [a2[0] + d[0] * t, a2[1] + d[1] * t], off = (p: P2, e: number): P2 => [p[0] + m[0] * e, p[1] + m[1] * e];
-        const seams: [number, number][] = [];
-        faces.forEach((G, gi) => {
-          if (gi === fi) return;
-          const iv = within(off(a2, 0.01), off(b, 0.01), G.poly); if (!iv) return;
-          const t0 = iv[0] * L, t1 = iv[1] * L; seams.push([t0, t1]);
-          if (gi < fi && Math.abs(G.t - F.t) < 1e-6 || t1 - t0 < 0.05) return;   // each seam once
-          if (G.t < F.t - 1e-6) return;   // laid from the thinner plate's side
-          const step = G.t > F.t + 1e-6, hw = 0.375 * IN, R16 = IN / 16;
-          for (const sg of [-1, 1]) {
-            const c = at((t0 + t1) / 2);
-            polyPlate(w, P(c[0], c[1], sg * (hd + F.t + R16 / 2)), v3(d), v3(m), [[-(t1 - t0) / 2, -hw], [(t1 - t0) / 2, -hw], [(t1 - t0) / 2, step ? 0 : hw], [-(t1 - t0) / 2, step ? 0 : hw]], R16,
-              { ...ST, src: `${SRC}: ${F.nm} to ${G.nm}: full-penetration groove weld (details 1-A2-60 .. 66), its face 1/16" proud`, tag: F.tag });
-          }
-        });
-        // the fillet on the column's face, where the edge is free
-        S_COL.forEach((c, i) => {
-          const x0 = c - colW(i) / 2, x1 = c + colW(i) / 2;
-          let lo = 0, hi = L;
-          if (Math.abs(d[0]) < 1e-9) { if (a2[0] <= x0 || a2[0] >= x1) return; }
-          else { const u = (x0 - a2[0]) / d[0], v = (x1 - a2[0]) / d[0]; lo = Math.max(0, Math.min(u, v)); hi = Math.min(L, Math.max(u, v)); }
-          if (hi - lo < 0.05) return;
-          let free: [number, number][] = [[lo, hi]];
-          for (const [s0, s1] of seams) free = free.flatMap(([p, q]) => [[p, Math.min(q, s0)], [Math.max(p, s1), q]] as [number, number][]).filter(([p, q]) => q - p > 0.02);
-          let sz = F.sz(i); if (F.nm.startsWith('spandrel') && m[1] < -0.5) sz = Math.min(sz, 15);   // 1-A2-67 note 1
-          const leg = sz / 192;
-          for (const [p, q] of free) {
-            // interrupted at the corners: 3/8" short of the column's edges and the plate's own corners
-            const p1 = seams.some(v => Math.abs(v[1] - p) < 1e-6) ? p : p + 0.03, q1 = seams.some(v => Math.abs(v[0] - q) < 1e-6) ? q : q - 0.03;
-            if (q1 - p1 < 0.05) continue;
-            const cc = at((p1 + q1) / 2);
-            for (const sg of [-1, 1]) polyPlate(w, P(cc[0], cc[1], sg * hd), v3(m), [N[0] * sg, 0, N[2] * sg], [[0, 0], [leg, 0], [0, Math.min(leg, F.t)]], q1 - p1,
-              { ...ST, faces: BEAD, src: `${SRC}: ${F.nm} to column ${W.id + (i === 0 ? 1 : i === 20 ? 59 : 3 * i)}A: weld no. 1, fillet ${inch(sz)}`, tag: F.tag });
-            nWeld += 2;
-          }
-        });
-      });
-      // along the column's two sides, behind the plate
-      S_COL.forEach((c, i) => { for (const side of [-1, 1]) {
-        const s = c + side * colW(i) / 2, iv = within([s + side * 0.02, E0], [s + side * 0.02, 318], F.poly); if (!iv) continue;
-        const e0 = E0 + iv[0] * (318 - E0) + 0.03, e1 = E0 + iv[1] * (318 - E0) - 0.03; if (e1 - e0 < 0.05) continue;
-        const leg = F.sz(i) / 192;
-        for (const sg of [-1, 1]) polyPlate(w, P(s, (e0 + e1) / 2, sg * hd), U3, N, [[0, 0], [side * leg, 0], [0, -sg * leg]], e1 - e0,
-          { ...ST, faces: BEAD, src: `${SRC}: ${F.nm} to column ${W.id + (i === 0 ? 1 : i === 20 ? 59 : 3 * i)}A: weld no. 1 along the column's side, fillet ${inch(F.sz(i))}`, tag: F.tag });
-        nWeld += 2;
-      } });
-    });
+    // ---------------------------------------------------------------- WELD NO. 1 AND THE BUTT SEAMS (v2.6.9; details 1 .. 23): src/building/wall_welds.ts, for both towers (v2.14.7)
+    nWeld += wallWelds(w, faces, { P, v3, U3, N, hd, S_COL, colW, src: SRC, det: '1-A2-60 .. 66', colName: i => `${W.id + (i === 0 ? 1 : i === 20 ? 59 : 3 * i)}A`, st: ST });
     nStrut += 4 * (S_COL.length - 1);
   }
   // THE CORNERS (SA-125; 1-A2-42 section B-B, 1-A2-43 section C-C): across each chamfer, from the inner corner of 101 (201, ...) to the
@@ -398,50 +330,9 @@ export function buildTowerA_extWall(w: World) {
   // bottom edges, turned out (the 4" over both drawn in B-B).  Its depth from the elevations (B-B: "see elev. for
   // depth"): the full 5'-0" of the spandrel at the NW (SA-125 / 128), SE (126 / 127) and SW (127 / 128) corners; 1'-0" at the NE only
   // (SA-125 right, SA-126 left, in a revision cloud).
-  const inner = (Wd: typeof WALLS[number], i: number): [number, number] => {
-    const [x, z] = Wd.p(S_COL[i]); const toward = i === 0 ? -1 : 1, hw = colW(i) / 2;
-    return [x + Wd.u[0] * toward * hw - Wd.n[0] * D / 2, z + Wd.u[1] * toward * hw - Wd.n[1] * D / 2];
-  };
-  for (let k = 0; k < 4; k++) {
-    const Wa = WALLS[k], Wb = WALLS[(k + 3) % 4];
-    const ca = inner(Wa, 0), cb = inner(Wb, 20);
-    const dx = cb[0] - ca[0], dz = cb[1] - ca[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
-    let iv: V3 = [-uz, 0, ux]; if (iv[0] * (ca[0] + cb[0]) + iv[2] * (ca[1] + cb[1]) > 0) iv = [uz, 0, -ux];   // towards the tower's centre
-    const id = `${Wa.id + 1}`;
-    const p = (t: number, off: number, el: number): V3 => [ca[0] + ux * t + iv[0] * off, Y(el), ca[1] + uz * t + iv[2] * off];
-    const CS = { mat: 'steel_primer' }, XW: V3 = [1, 0, 0], ZW: V3 = [0, 0, 1];
-    // in plan, world (x, z): the two columns' sides towards the corner (the direction q square to the side, off the column)
-    const O: P2 = [-iv[0], -iv[2]], ends2 = [[ca, [-Wa.u[0], -Wa.u[1]], Wa.n], [cb, [Wb.u[0], Wb.u[1]], Wb.n]] as [P2, P2, P2][];
-    const mitre = (q: P2, b: number): P2 => { const dt = q[0] * O[1] - q[1] * O[0]; return [(b * O[1] - b * q[1]) / dt, (q[0] * b - O[0] * b) / dt]; };   // on both legs' offset lines b
-    const add = (a: P2, b: P2, f = 1): P2 => [a[0] + b[0] * f, a[1] + b[1] * f];
-    for (const [el, size] of [[EXT.H, 'C12x20.7'], [EXT.X, 'C18x42.7'], [EXT.E, 'C18x42.7'], [EXT.D, 'C18x42.7']] as [number, string][]) {
-      const [d, bf, t_f, t_w] = size === 'C12x20.7' ? [12, 2.942, 0.501, 0.282] : [18, 3.95, 0.625, 0.45];
-      const legs = (b0: number, b1: number, e0: number, e1: number, what: string, tg: string) => {
-        const band = (A: P2, qa: P2, B: P2, qb: P2) => [add(A, mitre(qa, b0)), add(B, mitre(qb, b0)), add(B, mitre(qb, b1)), add(A, mitre(qa, b1))];
-        polyPlate(w, [0, Y((e0 + e1) / 2), 0], XW, ZW, band(ca, ends2[0][1], cb, ends2[1][1]), e1 - e0, { ...CS, src: `${SRC}: corner channel ${size} ${what} (1-A2-43 section C-C)`, tag: `strut:corner:${id}:${tg}` });
-        for (const [c, q, n] of ends2) {
-          const far = add(c, n, D);
-          polyPlate(w, [0, Y((e0 + e1) / 2), 0], XW, ZW, [add(c, mitre(q, b0)), add(far, q, b0), add(far, q, b1), add(c, mitre(q, b1))], e1 - e0,
-            { ...CS, src: `${SRC}: corner channel ${size} ${what}, its return along the column's side, mitred and butt-welded to the channel (1-A2-43 section C-C)`, tag: `strut:corner:${id}:${tg}` });
-        }
-      };
-      legs(0, t_w * IN, el - (d / 2 - t_f) * IN, el + (d / 2 - t_f) * IN, "web, its back on the columns' inner corners", 'web');
-      for (const sg of [-1, 1]) { const ef = el + sg * (d / 2 - t_f / 2) * IN; legs(0, bf * IN, ef - t_f * IN / 2, ef + t_f * IN / 2, 'flange, turned out to the corner', 'fl'); }
-      if (el < 242) continue;   // H: in the encasement
-      // the returns' 3/8" fillets to the column: along the channel's top and bottom, up its end, and up the column's inner corner
-      const a = 0.375 * IN, wsrc = `${SRC}: corner channel ${size} to its column, 3/8" fillet (1-A2-43 section C-C)`, wtg = `strut:corner:${id}:weld`;
-      for (const [c, q, n] of ends2) {
-        const q3: V3 = [q[0], 0, q[1]], n3: V3 = [n[0], 0, n[1]], mid = add(c, n, D / 2), far = add(c, n, D), dl: P2 = c === ca ? [ux, uz] : [-ux, -uz];
-        for (const sg of [-1, 1]) polyPlate(w, [mid[0], Y(el + sg * d / 24), mid[1]], q3, [0, sg, 0], [[0, 0], [a, 0], [0, a]], D - 0.06, { ...CS, faces: BEAD, src: wsrc, tag: wtg });
-        polyPlate(w, [c[0], Y(el), c[1]], XW, ZW, [[0, 0], [-q[0] * a, -q[1] * a], [dl[0] * a, dl[1] * a]], d * IN - 0.06, { ...CS, src: wsrc, tag: wtg });
-        void far; void n3;
-      }
-    }
-    const top = 309.25, dp = Wa.id === 200 ? 1 : 5, dpS = dp === 1 ? `1'-0" (NE: SA-125 / 126)` : `5'-0" (SA-125 .. 128)`;
-    plateAlong(w, p(0, -0.5 * IN, top - dp / 2), p(L, -0.5 * IN, top - dp / 2), iv, dp, 1 * IN, { mat: 'steel_primer', src: `${SRC}: Floor 1 corner plate 1" x ${dpS} (1-A2-42 section B-B)`, tag: `spandrel:corner:${id}:pl` });
-    for (const el of [top - 1 * IN - 0.375 * IN, top - dp + 1 * IN + 0.375 * IN])
-      plateAlong(w, p(0, -2.5 * IN, el), p(L, -2.5 * IN, el), [0, 1, 0], 3 * IN, 0.75 * IN, { mat: 'steel_primer', src: `${SRC}: Floor 1 corner 3/4" plate, 1" in from the edge, turned out to the corner, 4" over the plate (1-A2-42)`, tag: `spandrel:corner:${id}:fl` });
-  }
+  // (v2.14.7: src/building/wall_corners.ts, for both towers)
+  wallCorners(w, { walls: WALLS, centre: [0, 0], S_COL, colW, D, levels: [EXT.H, EXT.X, EXT.E, EXT.D], src: SRC, secB: '1-A2-42', secC: '1-A2-43', depth: id => (id === 200 ? 1 : 5), dpS: d => (d === 1 ? `1'-0" (NE: SA-125 / 126)` : `5'-0" (SA-125 .. 128)`),
+    tag: (id, part) => `${part === 'web' || part === 'fl' || part === 'weld' ? 'strut' : 'spandrel'}:corner:${id + 1}:${part.replace(/^f1/, '')}` });
   notes.push(`exterior wall: ${nStrut} strut bays x 4 levels + Floor 1 spandrels, ${nBrace} braces, 16 corner channels, 4 Floor 1 corner plates, ${nWeld} fillets of weld no. 1`);
   return { notes };
 }

@@ -103,3 +103,12 @@ Read 3-B3-9 .. 16 again:
 - **Section 2-2 (3-B3-16):** the column above and below bear on the tie (its webs ground). A post or diagonal narrower than the gap
   between the channels (the TT trusses) now goes into the gap to the plate at mid depth (ASSUMED: detail B draws the diagonal "full
   penetration" to the tie).
+
+## v2.14.5: the splices of the core and interior columns, type 216, the bases
+- **Core columns** (3-B1-2 .. 48, "lower splice det. no.", rows "3 1", "5 3", "7 5", "9 7"): as Tower A's but for 505 (G at the top), 602 (G), 708 (J), 507 and 1007 (A1 on their trusses, then L L J / L L K).  704B: 101K at
+  El 277, 313, 347, 370, 101E at 393.
+- **Interior columns** (6-B6-5 .. 8; the Windows reader shows pp. 147 - 151 of the scan black, Edge's shows them): 101H all, 101J on 500B, 509B, 1000B.  3'-0" over the reference floor; **1207B's 4'-6"** (6-B6-7, "*").
+- **102A** (3-AB2-3.1, 1308B) and **216A** (3-AB2-7.1, 1406B): the splice line 7 1/2" under El 264, the upper piece on a butt plate 2" / 3 1/2" thick, fillets 3/8" / 1/2" all round above and below.  102A draws the lower
+  piece turned some 17 degrees against the clock: 1308B stands among the PATH's tracks, its pier on A-P-87 runs at 15.6 degrees the same way: the pier's taken.  The plates' sizes scaled off the sheets (22" and 16 1/2" square).
+- **Type 216** (3-AB2-6): the 12WF36 with a plate 1-3/16" x 16" across its flanges' tips on either side, 1/2" fillets; its web square to the 14WF150's above (216A).  Before: the plates on the flanges' faces, ASSUMED.
+- **Base detail 602B** (3-AB2-21): top of the base plate **El 243.50**, not 243.0 (1000B and the rows 1200 - 1400; their footings and anchors raised with them, 6").

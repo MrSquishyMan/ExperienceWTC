@@ -47,13 +47,15 @@ export interface WFDim { d: number; bf: number; tf: number; tw: number; k: numbe
 const WF = data.wf as Record<string, WFDim>;
 Object.assign(WF, upper.wf);   // 14WF730 / 426 / 287 of the core rows above Floor 1 (v2.0.21)
 /** a rolled column about (x, z) from y0 to y1 (ft); `depthAlong` the plan axis its depth runs along (the web's direction) */
-function wfColumn(w: World, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false) {
+function wfColumn(w: World, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false, rot = 0) {
   const s = WF[shape]; if (!s) throw new Error('no WF ' + shape);
   const d = s.d * IN, bf = s.bf * IN, tf = s.tf * IN, tw = s.tw * IN, r = Math.max(0, (s.k - s.tf) * IN);
   // local (a, b): a across the web (along the flange width), b along the depth
-  const toW = (a: number, b: number): [number, number] => (depthAlong === 'z' ? [x + a, z + b] : [x + b, z + a]);
+  const cr = Math.cos(rot * Math.PI / 180), sr = Math.sin(rot * Math.PI / 180);   // `rot`: degrees against the clock seen from above (x right, z down)
+  const toW = (a: number, b: number): [number, number] => { const [p, q] = depthAlong === 'z' ? [a, b] : [b, a]; return rot ? [x + p * cr + q * sr, z - p * sr + q * cr] : [x + p, z + q]; };
   const rect = (a0: number, b0: number, a1: number, b1: number, part: string) => {
     const [p, q] = [toW(a0, b0), toW(a1, b1)];
+    if (rot) { polyPlate(w, [0, (y0 + y1) / 2, 0], [1, 0, 0], [0, 0, 1], [p, toW(a1, b0), q, toW(a0, b1)], y1 - y0, { mat: MAT, src: `${src}; ${shape} ${part} (${s.src})`, tag: `${tag}:${part}` }); return; }
     plate(w, [Math.min(p[0], q[0]), y0, Math.min(p[1], q[1]), Math.max(p[0], q[0]), y1, Math.max(p[1], q[1])], `${src}; ${shape} ${part} (${s.src})`, `${tag}:${part}`, hide);
   };
   rect(-bf / 2, d / 2 - tf, bf / 2, d / 2, 'flange'); rect(-bf / 2, -d / 2, bf / 2, -d / 2 + tf, 'flange');
@@ -181,7 +183,7 @@ const SPLICE_WELD: Record<string, number> = { '301A': 1, '301B': 5 / 8, '301C': 
   '301H': 1, '301J': 17 / 16, '301K': 9 / 8, '301L': 19 / 16, '301M': 11 / 8, '401A': 17 / 16, '401B': 19 / 16, '402A': 17 / 16, '402B': 19 / 16,
   '402C': 11 / 8, '402D': 11 / 8, '403B': 19 / 16, '501A': 19 / 16, '502A': 19 / 16 };
 /** column 704A's splices below Floor 1 (3-A1-21: 101K at El 245 and 277) */
-const DET_704: Record<string, string> = { '704:245': '101K', '704:277': '101K' };
+const DET_704: Record<string, string> = { '704:245': '101K', '704:277': '101K' };      // (704B's at 277 the same: 3-B1-21)
 const fmtWeld = (v: number) => { const n = Math.round(v * 16), whole = Math.floor(n / 16), r = n % 16; if (!r) return `${whole}"`; let a = r, b = 16; while (a % 2 === 0) { a /= 2; b /= 2; } return `${whole ? whole + ' ' : ''}${a}/${b}"`; };
 /** v2.10.2a: the bolted splices of the rolled columns, 3-AB2-3 (detail 101): a plate on each flange across the splice, rows 2", 5", 8" .. from the
  *  line, 2" to the plate's ends.  d: the bolts in bearing, in friction (where fills are needed); n a flange; rows; plate w x t; gauges g1, g2 (inches) */
@@ -301,7 +303,7 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
           wfColumnSet(w, set.wf, c.x, c.z, Y(e0), Y(eTop), p.shape, dz ? 'z' : 'x', src, tag, hide);
           // v2.10.2a: a rolled piece on a rolled one: the bolted splice (3-AB2-3)
           const below = c.pieces[c.pieces.indexOf(p) - 1], det = p.det ?? DET_704[`${c.id}:${p.el0}`];
-          if (set.tower === 'A' && below?.shape && det && e0 === p.el0) {
+          if (below?.shape && det && e0 === p.el0) {
             wfSplice(w, c.x, c.z, e0, set.wf[below.shape] ?? WF[below.shape], set.wf[p.shape] ?? WF[p.shape], det, sw ? 'z' : 'x', `${set.src} (column ${c.id}${set.tower}, row "${UPROW[p.row] ?? set.rowName(p.row)}")`, tag); welds++;
           }
           if (p.cover) {   // types 214 / 215: a cover plate T1 x W1 on each flange, centred (3-AB2-5, as drawn; sizes 3-A1 / 3-B1)
@@ -375,26 +377,56 @@ export function buildCoreColumns(w: World, set: CoreSet = A_CORE): { notes: stri
   }
   return { notes: [`Tower ${set.tower}: ${set.cols.length} core columns plate by plate; ${welds} splices' welds; the stubs of ${feet} lugs at their feet`], cavities };
 }
-function wfColumnSet(w: World, wf: Record<string, WFDim>, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false) {
-  if (wf === WF) return wfColumn(w, x, z, y0, y1, shape, depthAlong, src, tag, hide);
+function wfColumnSet(w: World, wf: Record<string, WFDim>, x: number, z: number, y0: number, y1: number, shape: string, depthAlong: 'x' | 'z', src: string, tag: string, hide = false, rot = 0) {
+  if (wf === WF) return wfColumn(w, x, z, y0, y1, shape, depthAlong, src, tag, hide, rot);
   const saved = { ...WF }; Object.assign(WF, wf);
-  try { wfColumn(w, x, z, y0, y1, shape, depthAlong, src, tag, hide); } finally { for (const k of Object.keys(WF)) if (!(k in saved)) delete WF[k]; Object.assign(WF, saved); }
+  try { wfColumn(w, x, z, y0, y1, shape, depthAlong, src, tag, hide, rot); } finally { for (const k of Object.keys(WF)) if (!(k in saved)) delete WF[k]; Object.assign(WF, saved); }
 }
 
 // ------------------------------------------------------------------ INTERIOR COLUMNS TO FLOOR 1
-export interface InteriorSet { cols: { id: string; x: number; z: number; pieces: { el0: number; el1: number; shape: string }[] }[]; wf: Record<string, WFDim>; depthAlong: 'x' | 'z'; tower: string; src: string; tag: string }
+/** v2.14.7: `det` the splice under the piece, `butt` the plate it stands on (102A, 216A), `rot` the piece turned, `cover` type 216's plates */
+export interface IntPiece { el0: number; el1: number; shape: string; det?: string; rot?: number; butt?: { t: number; a: number; b: number; weld: number }; cover?: { t: number; w: number; type: string } }
+export interface InteriorSet { cols: { id: string; x: number; z: number; pieces: IntPiece[] }[]; wf: Record<string, WFDim>; depthAlong: 'x' | 'z'; tower: string; src: string; tag: string }
 const A_INT: InteriorSet = { cols: data.interior, wf: WF, depthAlong: 'z', tower: 'A', src: 'Drawing Book 6: 6-A6-2..4 interior columns to Floor 1', tag: 'col:interior' };
-export function buildInteriorColumns(w: World, set: InteriorSet = A_INT): { notes: string[] } {
-  const Y = yOf;
-  for (const c of set.cols)
-    for (const p of c.pieces)
-      wfColumnSet(w, set.wf, c.x, c.z, Y(p.el0), Y(p.el1), p.shape, set.depthAlong, `${set.src}, column ${c.id}${set.tower}, El ${p.el0} - ${p.el1}` + (p.el1 === 309.125 ? ' (its top level with Floor 1\'s beams\', El 309\'-1 1/2": details 101C / 102C, 6-AB2-2.2 / 3.2)' : ''), `${set.tag}:${c.id}`);
-  // v2.10.2a: the splices at El 277 (6-A6-2 .. 4: 101J on the 14WF43 / 48, 101H on the rest; 3-AB2-3)
-  if (set.tower === 'A') for (const c of set.cols) {
-    const [lo, up] = c.pieces, det = ['14WF43', '14WF48'].includes(up.shape) ? '101J' : '101H';
-    wfSplice(w, c.x, c.z, up.el0, set.wf[lo.shape], set.wf[up.shape], det, set.depthAlong, `${set.src}, column ${c.id}${set.tower}`, `${set.tag}:${c.id}`);
+/** 1/n" fillets round a rolled piece where it bears on a plate at El y (up = 1: it stands on it, -1: under it): along its flanges' faces and the web's */
+function rolledFillets(w: World, x: number, z: number, s: WFDim, depthAlong: 'x' | 'z', rot: number, y: number, up: number, leg: number, src: string, tag: string) {
+  const cr = Math.cos(rot * Math.PI / 180), sr = Math.sin(rot * Math.PI / 180), hd = s.d / 2, hf = s.bf / 2, kw = s.k - s.tf + s.tw / 2, L = leg * IN;
+  const dir = (a: number, b: number): [number, number] => { const [p, q] = depthAlong === 'z' ? [a, b] : [b, a]; return [p * cr + q * sr, -p * sr + q * cr]; };
+  const run = (a0: number, b0: number, a1: number, b1: number, na: number, nb: number) => {
+    const m = dir((a0 + a1) / 2 * IN, (b0 + b1) / 2 * IN), n = dir(na, nb);
+    polyPlate(w, [x + m[0], y, z + m[1]], [n[0], 0, n[1]], [0, 1, 0], [[0, 0], [L, 0], [0, up * L]], Math.hypot(a1 - a0, b1 - b0) * IN, { mat: MAT, src, tag, texel: 1 / 6 });
+  };
+  for (const sb of [-1, 1]) {
+    run(-hf, sb * hd, hf, sb * hd, 0, sb); for (const [a0, a1] of [[-hf, -kw], [kw, hf]]) run(a0, sb * (hd - s.tf), a1, sb * (hd - s.tf), 0, -sb);
+    const wb = hd - s.k - 0.05; run(sb * s.tw / 2, -wb, sb * s.tw / 2, wb, sb, 0);
   }
-  return { notes: [`Tower ${set.tower}: ${set.cols.length} interior columns to Floor 1 (Drawing Book 6)`] };
+}
+export function buildInteriorColumns(w: World, set: InteriorSet = A_INT): { notes: string[] } {
+  const Y = yOf, other = set.depthAlong === 'x' ? 'z' : 'x'; let ns = 0;
+  for (const c of set.cols) {
+    const tag = `${set.tag}:${c.id}`, src = `${set.src}, column ${c.id}${set.tower}`;
+    c.pieces.forEach((p, i) => {
+      wfColumnSet(w, set.wf, c.x, c.z, Y(p.el0), Y(p.el1), p.shape, p.cover ? other : set.depthAlong, `${src}, El ${p.el0} - ${p.el1}` + (p.el1 === 309.125 ? ' (its top level with Floor 1\'s beams\', El 309\'-1 1/2": details 101C / 102C, 6-AB2-2.2 / 3.2)' : '')
+        + (p.rot ? `, turned ${p.rot} degrees as its pier among the PATH's tracks (3-AB2-3.1, A-P-87)` : ''), tag, false, p.rot ?? 0);
+      const lo = c.pieces[i - 1]; if (!lo) return;
+      const s = set.wf[p.shape], sl = set.wf[lo.shape]; ns++;
+      if (p.butt) {   // v2.14.7: 102A, 216A: a butt plate under the splice line, fillets all round above and below
+        const b = p.butt, y = Y(p.el0), yp = y - b.t * IN, hx = (set.depthAlong === 'x' ? b.b : b.a) / 2 * IN, hz = (set.depthAlong === 'x' ? b.a : b.b) / 2 * IN, ss = `${src}: splice ${p.det} 7 1/2" under El 264 (${p.det === '102A' ? '3-AB2-3.1' : '3-AB2-7.1'})`;
+        plate(w, [c.x - hx, yp, c.z - hz, c.x + hx, y, c.z + hz], `${ss}: butt PL ${b.t}", about ${b.a}" square (scaled off the sheet)`, `${tag}:butt`);
+        rolledFillets(w, c.x, c.z, s, set.depthAlong, 0, y, 1, b.weld, `${ss}: ${fmtWeld(b.weld)} fillet all round`, `${tag}:weld`);
+        if (!lo.cover) rolledFillets(w, c.x, c.z, sl, set.depthAlong, lo.rot ?? 0, yp, -1, b.weld, `${ss}: ${fmtWeld(b.weld)} fillet all round`, `${tag}:weld`);
+        else for (const sg of [-1, 1]) {   // along the two plates of type 216
+          const f = sg * (sl.bf / 2 + lo.cover.t) * IN, X: V3 = set.depthAlong === 'x' ? [sg, 0, 0] : [0, 0, sg];
+          polyPlate(w, set.depthAlong === 'x' ? [c.x + f, yp, c.z] : [c.x, yp, c.z + f], X, [0, 1, 0], [[0, 0], [b.weld * IN, 0], [0, -b.weld * IN]], lo.cover.w * IN, { mat: MAT, src: `${ss}: ${fmtWeld(b.weld)} fillet all round`, tag: `${tag}:weld`, texel: 1 / 6 });
+        }
+        return;
+      }
+      // the bolted splices (Tower A 6-A6-2 .. 4, 3-AB2-3: 101J on the 14WF43 / 48, 101H on the rest; Tower B 6-B6-5 .. 8)
+      const det = p.det ?? (['14WF43', '14WF48'].includes(p.shape) ? '101J' : '101H');
+      wfSplice(w, c.x, c.z, p.el0, sl, s, det, set.depthAlong, src, tag);
+    });
+  }
+  return { notes: [`Tower ${set.tower}: ${set.cols.length} interior columns to Floor 1 (Drawing Book 6), ${ns} splices`] };
 }
 void FACE;
 export type { V3 };

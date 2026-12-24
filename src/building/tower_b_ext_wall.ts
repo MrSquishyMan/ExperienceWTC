@@ -11,6 +11,10 @@ import { plateAlong } from '../gen/steel';
 import type { V3 } from '../core/math';
 import { boltAlong } from '../gen/bolt';
 import data from '../../data/tower_b/ext_wall.json';
+import { wallWelds, type WeldFace } from './wall_welds';
+import { wallCorners } from './wall_corners';
+import { FACE } from '../world/world';
+import welds from '../../data/tower_b/welds.json';
 import cols from '../../data/tower_b/columns.json';
 
 const IN = 1 / 12;
@@ -50,7 +54,44 @@ export function buildTowerBExtWall(w: World): { notes: string[] } {
     } else buildSpandrel(w, p as Span, at, dir, N);
   }
   buildCorners(w);
-  return { notes: [`Tower B exterior wall: ${nFace} face plates, ${nWeb} webs / stems, ${nBolt} lap bolts, the Floor 1 spandrels and corners (1-B2-9 .. 102)`, ...data.report] };
+  const nWeld = buildWelds(w, frame);
+  return { notes: [`Tower B exterior wall: ${nWeld} fillets of weld no. 1 (1-B2-10 .. 18); ${nFace} face plates, ${nWeb} webs / stems, ${nBolt} lap bolts, the Floor 1 spandrels and corners (1-B2-9 .. 102)`, ...data.report] };
+}
+
+// ------------------------------------------------------------------ THE WELDS (v2.14.7, the user's item 4: "Tower 2 to Tower 1's level")
+// Weld no. 1 of every face plate to the columns, its size by 1-B2-10 .. 17 (the PATH trusses' by 1-B2-18, "weld 1"), the butt seams (details 1-B2-69 .. 99), and the webs' and stems' fillets to
+// the face plates as Tower A's typical plans (1-A2-46 .. 57).  Not laid where a cover plate PL3 / PL4 covers the column's face (types 3000, 4000); the trusses' welds 2 (to those) are not built.
+function buildWelds(w: World, frame: (wall: number) => { f: { u: number[]; n: number[]; R: number }; at: (s: number, e: number, d: number) => V3; dir: (as: number, ae: number) => V3; N: V3 }): number {
+  const WD = welds as unknown as Record<string, Record<string, number>> & { trusses: Record<string, number[]> }, S_COL = [-96.667, ...Array.from({ length: 19 }, (_, i) => -90 + 10 * i), 96.667], hd = 13.5 * IN; let n = 0;
+  const pers = cols.perimeter as unknown as { id: string; pieces: { el0: number; el1: number; t3?: number; pl3top?: number }[] }[], P2w = (p: Face): P2[] => (p.poly as P2[]).map(([x, y]) => [p.O[0] + p.a[0] * x - p.a[1] * y, p.O[1] + p.a[1] * x + p.a[0] * y]);
+  const BEAD = FACE.PZ | FACE.NZ;
+  for (const wall of [100, 200, 300, 400]) {
+    const { at, dir, N } = frame(wall), idOf = (i: number) => `${wall / 100}${String(i === 0 ? 1 : i === 20 ? 59 : 3 * i).padStart(2, '0')}`;
+    const bare = (i: number) => { const c = pers.find(q => q.id === idOf(i))!; return c.pieces.map(q => [q.t3 && q.pl3top ? q.pl3top : q.el0, q.el1] as [number, number]); };
+    const faces: WeldFace[] = [];
+    for (const p of data.plates as (Face | Web | Span | BoltP)[]) {
+      if (p.w !== wall || (p.k !== 'face' && p.k !== 'span') || (p.k === 'face' && p.d0 < 0)) continue;
+      const nm = p.tag.split(':')[2], k = nm.replace(/B$/, ''), poly: P2[] = p.k === 'span' ? [[p.s0, p.bot], [p.s1, p.bot], [p.s1, p.top], [p.s0, p.top]] : P2w(p);
+      const cx = poly.reduce((v, q) => v + q[0], 0) / poly.length, tr = WD.trusses[k], row = WD[k] ?? WD[k.slice(0, 2)];
+      faces.push({ poly, t: (p.k === 'span' ? p.t1 : p.d1 - p.d0) * IN, nm: `${p.k === 'span' ? 'spandrel' : nm[0] === 'G' ? 'brace' : nm[0] === 'T' ? 'truss' : 'strut'} ${nm}`, tag: `towerB:wall${wall}:${nm}:weld`,
+        sz: i => (tr ? (S_COL[i] < cx ? tr[0] : tr[1]) || 8 : row?.[idOf(i)] || 6) });
+    }
+    n += wallWelds(w, faces, { P: (s, e, off) => at(s, e, off / IN), v3: d => dir(d[0], d[1]), U3: dir(1, 0), N, hd, S_COL, colW: i => (i === 0 || i === 20 ? 1.5625 : 2.6667), src: SRC, det: '1-B2-69 .. 99', colName: i => `${idOf(i)}B`, st: { mat: MAT }, bare });
+  }
+  // the webs' and stems' fillets along the face plates: 5/8" over the last 2'-0" (F's stems 1'-0"), 5/16" between
+  for (const p of data.plates as (Face | Web | Span | BoltP)[]) {
+    if (p.k !== 'web') continue;
+    const { at, dir, N } = frame(p.w), X = dir(p.a[0], p.a[1]), Pv = dir(-p.a[1], p.a[0]), o = at(p.O[0], p.O[1], 0), O: V3 = [o[0] + Pv[0] * p.off, o[1] + Pv[1] * p.off, o[2] + Pv[2] * p.off];
+    const e = (p.poly as P2[]).filter(q => Math.abs(Math.abs(q[1]) - hd) < 1e-3); if (e.length !== 2 || O[1] + X[1] * Math.max(e[0][0], e[1][0]) < yOf(242)) continue;
+    const x0 = Math.min(e[0][0], e[1][0]), x1 = Math.max(e[0][0], e[1][0]), sg = Math.sign(e[0][1]), L = x1 - x0, eL = /:[FC]\d/.test(p.tag) ? 1 : 2;
+    const runs: [number, number, number][] = L <= 2 * eL + 0.1 ? [[x0, x1, 10]] : [[x0, x0 + eL, 10], [x0 + eL, x1 - eL, 5], [x1 - eL, x1, 10]];
+    for (const [r0, r1, sz] of runs) for (const side of [-1, 1]) {
+      const a = sz / 192, xm = (r0 + r1) / 2, q = side * p.t / 2;
+      polyPlate(w, [O[0] + X[0] * xm, O[1] + X[1] * xm, O[2] + X[2] * xm], N, Pv, [[sg * hd, q], [sg * (hd - a), q], [sg * hd, q + side * a]], r1 - r0,
+        { mat: MAT, faces: BEAD, src: `${SRC}: ${p.src.split(';')[0]}: its fillet weld to the face plate, ${sz === 10 ? '5/8" at the ends' : '5/16"'} (as Tower A's typical plans, 1-A2-46 .. 57)`, tag: p.tag.replace(/:\w+$/, ':weld') });
+    }
+  }
+  return n;
 }
 
 // ------------------------------------------------------------------ SPANDREL C (Floor 1; 1-B2-55 .. 57, 100 .. 102)
@@ -104,36 +145,15 @@ function buildSpandrel(w: World, p: Span, at: (s: number, e: number, d: number) 
 
 // ------------------------------------------------------------------ THE CORNERS (1-B2-51 .. 53 sections A-A, B-B, C-C)
 // Across each chamfer, from the inner corner of the x01 column to that of the next wall's x59, 6'-11" each way from the reference
-// lines (as Tower A's): channels at H, X, E, D (sizes: "see elev. SB-125 .. 128", not legible on the scans: Tower A's 12C20.7 at H,
+// lines (as Tower A's): channels at H, X, E, D, turned out with returns and 3/8" fillets (v2.14.7; src/building/wall_corners.ts; sizes: "see elev. SB-125 .. 128", not legible on the scans: Tower A's 12C20.7 at H,
 // 18C42.7 above, ASSUMED); the Floor 1 corner plate 1" with 3/4" plates 1" in from its edges, turned in (section B-B), top 9" under
 // Floor 1; its depth "see elev. SB-125 .. 128" (v2.0.40, read off them at the user's call): the north wall's (200, SB-126) two corners
 // 1'-0", drawn short in revision clouds at both ends of SB-126 and at SB-125's right end (as Tower A's NE, SA-125 / 126); SB-127's
 // left end draws the NE one full depth, SB-126 governs (the north wall's own sheet, and the user); the south corners (SB-127 right /
 // SB-128, SB-125 left / SB-128 right) the spandrel's full 5'-0".
 function buildCorners(w: World) {
-  const F = cols.frames as Record<string, { u: number[]; n: number[]; R: number }>, [CX, CZ] = cols.centre, D = 2.2495, LV = data.levels as Record<string, number>;
-  const inner = (wall: number, i: number): [number, number] => {
-    const f = F[String(wall)], s = S_COL[i], toward = i === 0 ? -1 : 1, hw = colW(i) / 2;
-    const x = CX + s * f.u[0] + f.R * f.n[0], z = CZ + s * f.u[1] + f.R * f.n[1];
-    return [x + f.u[0] * toward * hw - f.n[0] * D / 2, z + f.u[1] * toward * hw - f.n[1] * D / 2];
-  };
-  const WALLS = [100, 200, 300, 400];
-  for (let k = 0; k < 4; k++) {
-    const wa = WALLS[k], wb = WALLS[(k + 3) % 4], ca = inner(wa, 0), cb = inner(wb, 20);
-    const dx = cb[0] - ca[0], dz = cb[1] - ca[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
-    let iv: V3 = [-uz, 0, ux]; if (iv[0] * ((ca[0] + cb[0]) / 2 - CX) + iv[2] * ((ca[1] + cb[1]) / 2 - CZ) > 0) iv = [uz, 0, -ux];
-    const p = (t: number, off: number, el: number): V3 => [ca[0] + ux * t + iv[0] * off, yOf(el), ca[1] + uz * t + iv[2] * off];
-    const id = `${wa + 1}B / ${wb + 59}B`;
-    for (const [el, size] of [[LV.H, 'C12x20.7'], [LV.X, 'C18x42.7'], [LV.E, 'C18x42.7'], [LV.D, 'C18x42.7']] as [number, string][]) {
-      const [d, bf, tf, tw] = size === 'C12x20.7' ? [12, 2.942, 0.501, 0.282] : [18, 3.95, 0.625, 0.45];
-      plateAlong(w, p(0, tw * IN / 2, el), p(L, tw * IN / 2, el), iv, (d - 2 * tf) * IN, tw * IN, { mat: MAT, src: `${SRC}: corner ${id} channel ${size} web (1-B2-53 section C-C; size ASSUMED as Tower A's)`, tag: `towerB:corner:${wa}:web` });
-      for (const sg of [-1, 1]) plateAlong(w, p(0, bf * IN / 2, el + sg * (d / 2 - tf / 2) * IN), p(L, bf * IN / 2, el + sg * (d / 2 - tf / 2) * IN), [0, 1, 0], bf * IN, tf * IN,
-        { mat: MAT, src: `${SRC}: corner ${id} channel ${size} flange, turned in`, tag: `towerB:corner:${wa}:fl` });
-    }
-    const top = 309.25, north = wa === 200 || wa === 300, dp = north ? 1 : 5;
-    const dpS = north ? `1'-0" deep (the north wall's corners: SB-126 both ends, SB-125 right, in revision clouds)` : `5'-0" deep (SB-125 .. 128)`;
-    plateAlong(w, p(0, 0.5 * IN, top - dp / 2), p(L, 0.5 * IN, top - dp / 2), iv, dp, IN, { mat: MAT, src: `${SRC}: Floor 1 corner ${id} plate 1" (1-B2-52 section B-B), ${dpS}`, tag: `towerB:corner:${wa}:pl` });
-    for (const el of [top - IN - 0.375 * IN, top - dp + IN + 0.375 * IN])
-      plateAlong(w, p(0, 2.5 * IN, el), p(L, 2.5 * IN, el), [0, 1, 0], 3 * IN, 0.75 * IN, { mat: MAT, src: `${SRC}: Floor 1 corner ${id} 3/4" plate 1" in from the edge (section B-B; width 3" ASSUMED)`, tag: `towerB:corner:${wa}:fl` });
-  }
+  const F = cols.frames as Record<string, { u: number[]; n: number[]; R: number }>, [CX, CZ] = cols.centre, LV = data.levels as Record<string, number>;
+  const walls = [100, 200, 300, 400].map(id => { const f = F[String(id)]; return { id, u: f.u, n: f.n, p: (s: number): [number, number] => [CX + s * f.u[0] + f.R * f.n[0], CZ + s * f.u[1] + f.R * f.n[1]] }; });
+  wallCorners(w, { walls, centre: [CX, CZ], S_COL, colW, D: 27 * IN, levels: [LV.H, LV.X, LV.E, LV.D], src: SRC, secB: '1-B2-52', secC: '1-B2-53', depth: id => (id === 200 || id === 300 ? 1 : 5),
+    dpS: d => (d === 1 ? `1'-0" deep (the north wall's corners: SB-126 both ends, SB-125 right, in revision clouds)` : `5'-0" deep (SB-125 .. 128)`), tag: (id, part) => `towerB:corner:${id}:${part.replace(/^f1/, '')}` });
 }

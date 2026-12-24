@@ -60,7 +60,7 @@ def build():
     s0 = stop('start', info['start']); q = s0.get_editor_property('eye')
     for ps in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.PlayerStart)]:
         ps.set_actor_location(unreal.Vector(q.x, q.y, q.z - (5.4 - 5.9 / 2) * 30.48), False, False)
-        ps.set_actor_rotation(s0.get_editor_property('look'), False); ps.set_actor_label('Player start (the concourse's west entrance)')
+        ps.set_actor_rotation(s0.get_editor_property('look'), False); ps.set_actor_label("Player start (the concourse's west entrance)")
         log('the player starts at', [round(x) for x in (q.x, q.y, q.z)])
     st.set_editor_property('stops', [stop(s['name'], s) for s in info['stops']])
     n = len(st.get_editor_property('stops')); log(f'old stops removed {len(olds)}; placed: {n} stops and the spawn')
