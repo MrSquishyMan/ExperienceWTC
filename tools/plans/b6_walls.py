@@ -43,6 +43,12 @@ for i, p in enumerate(ends):                         # a post whose facets fell 
             break
     else: used.append(list(p))
 for p in used: B.append(Body(p[:3], p[3:], 'post', True))
+# the channels bolted outside the south and the east columns (6-AB2-25: "10[15.3", their flat side to the tower, toes out to the plaza; 19-A-926: the 18[ over the 20I seats) stand in the outer wall's
+# depth: nothing is laid into them (the user, v2.15.5: "i doubt they put brick in the channels of the steel on the outer face of the tower")
+for b in [b for b in B if re.match(r'str:b5:(chan:(200|300|\w+):web|19a926:18c)$', b.tag)]:
+    k = 2 if b.hi[0] - b.lo[0] > b.hi[2] - b.lo[2] else 0
+    if b.planes is not None or b.hi[k] - b.lo[k] > .1: continue                    # (the web alone, square to the walls)
+    hi = b.hi.copy(); hi[k] = C + 5.4; B.append(Body(b.lo, hi, 'channel', True))
 print(len(B), 'bodies;', len(used), 'posts')
 LO, HI = np.array([b.lo for b in B]), np.array([b.hi for b in B])
 SH = {k: (min(q[0] for q in v), min(q[2] for q in v), max(q[3] for q in v), max(q[5] for q in v)) for k, v in shaft.items()}
@@ -53,6 +59,7 @@ def src(s):
     return srcs.index(s)
 
 FILLED = 'the user, v2.15.4 ("meet the top of the concrete with the CMU and fill that one sliver with concrete"); A-A-9 A/9, B/9, C/9: the beam\'s and the slab\'s concrete out to the wall\'s face'
+GROUT = 'the joint round the steel where it stands in or passes through the block, filled with grout, 1/8" behind the face (the user, v2.15.5); no sheet: ASSUMED'
 def put(axis, n0, n1, u0, u1, y0, y1, kind, s, lid=False, extra=(), beside=True):
     """one layer, cut round all that is in its way"""
     if min(n1 - n0, u1 - u0, y1 - y0) < .02: return
@@ -60,8 +67,8 @@ def put(axis, n0, n1, u0, u1, y0, y1, kind, s, lid=False, extra=(), beside=True)
     near = [B[i] for i in np.where(((LO < hi + .05) & (HI > lo - .05)).all(1))[0]] + [b for b in list(done) + list(extra) if (b.lo < hi - 1e-5).all() and (b.hi > lo + 1e-5).all()]
     k = src(s)
     k0, kind0 = k, kind
-    for a, b, q, conc in layer(near, axis, n0, n1, u0, u1, y0, y1, lid, beside):
-        kind, k = ('edge', src(FILLED)) if conc else (kind0, k0)
+    for a, b, q, what in layer(near, axis, n0, n1, u0, u1, y0, y1, lid, beside, kind == 'cmu'):
+        kind, k = ('edge', src(FILLED)) if what == 'conc' else ('grout', src(GROUT)) if what else (kind0, k0)
         (ua, ya), (ub, yb), (_, yc), (_, yd) = q
         if abs(ya - yb) < 1e-4 and abs(yc - yd) < 1e-4:
             v = [ua, ya, a, ub, yc, b] if axis == 'x' else [a, ya, ua, b, yc, ub]
@@ -211,6 +218,10 @@ SR = 'A-A-9: "roof over plenum, top of slab El (+8\'-6")": over the whole of the
 cast((E(201, 5), 250.125, N(199)), (w1, 250.5, N(184, 2)), SR)
 SG4 = 'A-A-9: the west strip\'s roof on to the tower\'s outer wall (E 208\'-5"), round the columns\' block and the bracing (the user, v2.15.4); 4 1/2" as the roof'
 cast((-OUT, 250.125, N(185, 2)), (-102.4, 250.5, -49.5), SG4); cast((-OUT, 249.125, -49.5), (-102.4, 249.5, d6), SG4)
+# the ends of the encased beams in one plane: what stood back is brought out to what stands out (the user, v2.15.5: "if some sticks out a little further, then bring the rest out with it")
+FL = 'the user, v2.15.5: the concrete at the encased beam\'s end in one plane'
+for sg in (-1, 1): cast(*zip(*[sorted(t) for t in ((-91.75, -91.58), (253.5, 255.5), (sg * 19.5, sg * 20.6667))]), FL)
+cast((63.1875, 252.0833, -102.4583), (63.3542, 253., -102.), FL + '; the slit between the slab under Stair J-4 and the band north of it closed')
 print(len(EDGE), 'pieces of concrete out to the walls')
 
 # ---------------------------------------------------------------- 2. the plenum's walls, 1'-0" (A-A-8 rev 6)
@@ -243,7 +254,7 @@ W('West wall of the alcove', 'z', E(64, 7), E(63, 7), N(121, 2), N(85, 6), 242, 
 W('South wall of the alcove', 'x', N(86, 6), N(85, 6), E(64, 7), E(36, 8), 242, El(12, 1.5), 1, 'p', 'm', s=P8 + ' (N 86\'-6" / 85\'-6": 23\'-10 1/2" to the south wall)', lid=True, holes=[op(E(58, 3), E(43, 3), 2.5, 7.5)])
 W('Plenum wall, the alcove to 908', 'z', E(37, 8), E(36, 8), N(86, 6), N(75, 8), 242, El(12, 1.5), -1, 'm', None, s=P8 + ' (E 37\'-8" / 36\'-8")', lid=True)
 E10 = E(22, 8.75)                                     # the bay by 1009: its east face over 1009's block
-W('North wall of the plenum\'s bay by 908', 'x', N(76, 8), N(75, 8), E(37, 8), E10, 242, El(8, 1.5), 1, None, 'm', s=P8 + ' (N 76\'-8" / 75\'-8")', lid=True, holes=[op(E(29, 6), E(24, 6), 2, 4)])
+W('North wall of the plenum\'s bay by 908', 'x', N(76, 8), N(75, 8), E(37, 8), E10, 242, El(8, 1.5), 1, None, 'm', s=P8 + ' (N 76\'-8" / 75\'-8"); A-A-8\'s opening left out, its fan was never put there (M-A-4 cancels the unit; the user, v2.15.5)', lid=True)
 W('East wall of the bay by 1009', 'z', E10 - 1, E10, N(76, 8), N(62, 9), 242, El(8, 1.5), -1, 'm', 'm', s=P8 + ' (E 23\'-8 3/4" / 22\'-8 3/4")', lid=True)
 W('South wall of the bay by 1009', 'x', N(63, 9), N(62, 9), U('1008', 'E'), E10, 242, El(8, 1.5), -1, None, 'm', s=P8 + ' (N 63\'-9" / 62\'-9": 11\'-11" clear)', lid=True, holes=[op(E(32, 5), E(25, 5), 1.5, 6)])
 W('South wall of the plenum, west', 'x', N(63, 9), N(62, 9), -OUT, E(194, 3), 242, El(7, 1.5), -1, s=P8 + ' (N 63\'-9" / 62\'-9")', lid=True, holes=[op(E(201, 8), E(196, 2), 1 + 8 * IN, 4.5)])
@@ -285,7 +296,8 @@ W('Corridor, west end', 'z', E(118, 5.5), E(117, 5.5), N(96, 7), N(85, 3.5), 242
 W('F.E. 50 shaft, west wall', 'z', E(117, 9), E(116, 9), N(109, 2), N(96, 7), 242, El(13, 1.5), -1, s=C11 + ' (E 116\'-9")')
 SG = C11 + ': 6" block'
 W('F.E. 50 shaft, north wall', 'x', N(107, 6), N(107), E(116, 9), SH['704'][0], 242, TOP5, 0, s=SG + ' (N 107\'-0")')
-W('F.E. 50 shaft, south wall', 'x', N(97, 1), N(96, 7), E(117, 9), E(107, 3), 242, CS, 0, lid=True, s=SG + ' (N 97\'-1": 9\'-11" clear; up to the corridor\'s slab, A/11)', holes=[(E(112) - 2.4167, E(112) + 2.4167, 242, El(8, 2.5), 1)])
+S50 = U('803', 'S')                                   # (the wall's face to the corridor in one plane with 803's block, as A-A-11 draws it; 803's steel reaches to 1/2" behind N 96'-7": the user, v2.15.5)
+W('F.E. 50 shaft, south wall', 'x', N(97, 1), S50, E(117, 9), E(107, 3), 242, CS, 0, lid=True, s=SG + ' (N 97\'-1": 9\'-11" clear; its face out to 803\'s block, 2 1/2" more; up to the corridor\'s slab, A/11)', holes=[(E(112) - 2.4167, E(112) + 2.4167, 242, El(8, 2.5), 1)])
 W('Closet, west wall', 'z', E(107, 3), E(106, 9), N(108, 2), N(92, 3.5), 242, El(13, 1.5), 0, s=SG + ' (E 106\'-9": the shaft 9\'-6" clear)')
 W('Electric closet, west wall', 'z', E(100, 2), E(99, 8), N(102, 3.5), N(92, 9.5), 242, El(13, 1.5), 0, s=SG + ' (E 99\'-8": the closet 6\'-7" wide)')
 W('Electric closet, north wall', 'x', N(102, 3.5), N(101, 9.5), E(99, 8), E(88, 7), 242, El(13, 1.5), 0, s=SG + ' (N 101\'-9 1/2": 9\'-0" clear)')
@@ -309,7 +321,7 @@ W('Under Stair 3\'s north platform', 'x', N(105, 3), N(104, 11), E(83, 3.5) - 4 
 # ---------------------------------------------------------------- 4. B5: the rooms and shafts over the plenum's roof (A-A-9 rev 9, A-A-11's sub-level 4)
 B9 = 'A-A-9 rev 9, A-A-11 (sub-level 4): 6" block'; R0 = R1 = El(13, 6)          # (on the roof's slab: C/9)
 W('B5, F.E. 50 shaft, west wall', 'z', E(117, 3), E(116, 9), N(107, 6), N(96, 7), R0, TOP5, 0, s=B9 + ' (E 116\'-9")')
-W('B5, F.E. 50 shaft, south wall', 'x', N(97, 1), N(96, 7), E(116, 9), E(106, 9), R0, TOP5, 0, s=B9 + ' (N 97\'-1")')
+W('B5, F.E. 50 shaft, south wall', 'x', N(97, 1), S50, E(116, 9), E(106, 9), R0, TOP5, 0, s=B9 + ' (N 97\'-1")')
 W('B5, F.E. 50 shaft, east wall', 'z', E(107, 3), E(106, 9), N(108, 2.5), N(97, 1), R0, TOP5, 0, s=B9 + ' (E 106\'-9")')
 W('B5, electric closet, west wall', 'z', E(100, 2), E(99, 8), N(102, 3.5), N(92, 9.5), R1, TOP5, 0, s=B9)
 W('B5, electric closet, north wall', 'x', N(102, 3.5), N(101, 9.5), E(99, 8), E(88, 7), R1, TOP5, 0, s=B9)
@@ -334,7 +346,7 @@ for sg, nm in ((-1, 'northwest'), (1, 'southwest')):
 
 # ---------------------------------------------------------------- 5. the tower's outer wall, and where a door stands between two of its columns
 OW = 'A-A-8, A-A-9: the tower\'s outer wall, 6" block outside the perimeter columns (N 208\'-5" / 208\'-11")'
-CR = -E(201, 3.5)                                     # the northwest corner's diagonal begins at 101's and 459's block
+CR = -U('101', 'W')                                     # the northwest corner's diagonal begins at 101's and 459's block
 F, O = OUTF, OUT
 # (between the two columns' block: E 102'-0" - 95'-2", E 152'-0" - 145'-2", N 22'-0" - 15'-2")
 REC = [('x', -1, U('130', 'E'), U('133', 'W'), 5.45, 3.75, 'At the elevator lobby\'s door', 'A-A-8 rev 6: the wall set in between 130 and 133'),
@@ -343,7 +355,7 @@ REC = [('x', -1, U('130', 'E'), U('133', 'W'), 5.45, 3.75, 'At the elevator lobb
 CAPT = 11 * IN                                        # the slab over the recess: as the bands at 148 - 151 and 154 - 157 (8-AB4-8.4)
 CB9 = 'A-A-9: "slab to face of col. fireproofing over door & recess below": concrete, top El 253\'-0", 11" as the bands of 8-AB4-8.4'
 for ax, sg, u0, u1, m, w, nm, s in REC:
-    put(ax, *sorted((sg * IF, sg * F)), u0, u1, 253 - CAPT, 253., 'concrete', f'{nm}: {CB9}')
+    a, b = sorted((sg * IF, sg * F)); cast(*(((u0, 253 - CAPT, a), (u1, 253., b)) if ax == 'x' else ((a, 253 - CAPT, u0), (b, 253., u1))), f'{nm}: {CB9}')      # (v2.15.5: whole, the steel cast in; cut round the bracing only a strip was left)
     W(nm, ax, sg * IF, sg * (IF + .5), u0, u1, 242, 253 - CAPT, 0, s=s, holes=[dr(m, w, 7)])
 # (the outer wall below El 253 leaves the recesses open; over the slab it goes on: the user)
 def rec(ax, sg): return [(u0, u1, 242., 253.) for a, g, u0, u1, *_ in REC if (a, g) == (ax, sg)]
@@ -352,21 +364,27 @@ W('Outer wall, east', 'z', O, F, -O, F, 242, TOP5, 0, s=OW, holes=[dr(85, 6, 8)]
 W('Outer wall, south', 'x', O, F, -F, O, 242, TOP5, 0, s=OW + '; glazed block toward the refrigeration room', holes=rec('x', 1))
 W('Outer wall, west', 'z', -F, -O, -CR, O, 242, TOP5, 0, s=OW, holes=rec('z', -1))
 put('x', N(20, 6), N(19, 10), -F, E(206, 2), 242, 253 - CAPT, 'concrete', 'Stair K-1: its 8" concrete wall (N 20\'-6" / 19\'-10"), in as far as the vestibule\'s wall (A-A-18, El 242)', extra=INSIDE)
-# (its two ends lie on the columns' block; up to the first steel in its line one piece, over that cut round it: the wall's own plane, turned 45 deg)
-k = .5 * 2 ** .5; P = [[-CR, -F], [-CR, k - F], [k - F, -CR], [-F, -CR]]; R2 = 2 ** -.5; NWS = 'A-A-8: the 6" wall across the northwest corner, from 101 to 459'
+# (v2.15.5, the user: "you had it on the outer corner instead of inner": A-A-8 and A-A-9 draw it from the inner corner of 101's block to the inner corner of 459's, its 6" outward; it stands under the
+# corner's diagonal strut.  Its two ends lie on the columns' block; up to the first steel in its line one piece, over that cut round it: the wall's own plane, turned 45 deg)
+I = -IF; k = .5 * 2 ** .5; assert abs(U('101', 'S') - I) < 1e-3 and abs(U('459', 'E') - I) < 1e-3 and abs(U('459', 'N') + CR) < 1e-3
+P = [[-CR, I - k], [-CR, I], [I, -CR], [I - k, -CR]]; R2 = 2 ** -.5; NWS = 'A-A-8: the 6" wall across the northwest corner, from 101 to 459'
 def turned(b):
     if b.planes is None: n, d = np.vstack([np.eye(3), -np.eye(3)]), np.r_[b.hi, -b.lo]
     else: n, d = b.planes
     M = np.array([[R2, 0, -R2], [0, 1, 0], [R2, 0, R2]]); n = n @ M.T; v = corners(np.vstack([n]), d)      # (u along the wall, height, depth)
     if len(v) < 4: return None
     o = Body(v.min(0), v.max(0), b.tag, b.soft); o.planes = (n, d); return o
-n0 = -(CR + F) * R2; ue = (F - CR) * R2 - .5
-near = [t for t in (turned(B[i]) for i in np.where((LO[:, 0] < -CR + .1) & (LO[:, 2] < -CR + .1) & (HI[:, 0] > -F - 1) & (HI[:, 2] > -F - 1) & (HI[:, 1] > 242) & (LO[:, 1] < TOP5))[0]) if t is not None and t.lo[2] < n0 + .5 - 1e-3 and t.hi[2] > n0 + 1e-3 and t.lo[0] < ue and t.hi[0] > -ue]
+n0 = (I - CR) * R2 - .5; ue = (-CR - I) * R2          # (its outer face; half its length on the inner face)
+near = [t for t in (turned(B[i]) for i in np.where((LO[:, 0] < -CR + .1) & (LO[:, 2] < -CR + .1) & (HI[:, 0] > -F - 1) & (HI[:, 2] > -F - 1) & (HI[:, 1] > 242) & (LO[:, 1] < TOP5))[0]) if t is not None and t.lo[2] < n0 + .5 - 1e-3 and t.hi[2] > n0 + 1e-3 and t.lo[0] < ue + .5 and t.hi[0] > -ue - .5]
 top = min([TOP5] + [t.lo[1] - IN for t in near if t.lo[1] > 243]); print('the corner wall in one piece up to', round(top, 2), 'then round', sorted({t.tag for t in near}))
 polys.append({'pts': [[round(v, 4) for v in p] for p in P], 'bot': 242, 'top': round(top, 5), 'kind': 'cmu', 'src': src(NWS)})
-for a, b, q, *_ in layer(near, 'x', n0, n0 + .5, -ue, ue, top, TOP5):
+for a, b, q, what in layer(near, 'x', n0, n0 + .5, -ue, ue, top, TOP5, grout=True):
     p = [q[i] for i in range(4) if abs(q[i][0] - q[(i + 1) % 4][0]) + abs(q[i][1] - q[(i + 1) % 4][1]) > 1e-4]
-    if len(p) > 2: prisms.append({'axis': 'd', 'n': [round(a, 5), round(b, 5)], 'pts': [[round(float(t), 5) for t in c] for c in p], 'kind': 'cmu', 'src': src(NWS)})
+    if not what and q[2][1] - q[0][1] > .5 and q[1][0] - q[0][0] > 2 * ue - .1:       # (its two slanted ends, up to the columns' block; their tips end 1/2" short of the seats there)
+        A_, B_ = [(ue + a) * R2, (a - ue) * R2], [(ue + b) * R2, (b - ue) * R2]      # (the square end of the piece, at its two depths)
+        tip = [B_, A_, [-CR - .06, a / R2 + CR + .06], [-CR, a / R2 + CR + .06], [-CR, b / R2 + CR]]
+        for t_ in (tip, [[z, x] for x, z in tip][::-1]): polys.append({'pts': [[round(float(v), 4) for v in c] for c in t_], 'bot': round(float(q[0][1]), 5), 'top': round(float(q[2][1]), 5), 'kind': 'cmu', 'src': src(NWS)})
+    if len(p) > 2: prisms.append({'axis': 'd', 'n': [round(a, 5), round(b, 5)], 'pts': [[round(float(t), 5) for t in c] for c in p], 'kind': 'grout' if what else 'cmu', 'src': src(GROUT if what else NWS)})
 
 # ---------------------------------------------------------------- 6. Stair J-4 (A-A-18 rev 11: 32'-0", 4'-0", 6", 4'-0", 5'-6 1/2", 3'-10 1/2", 6" = 13'-7")
 J = 'A-A-18 rev 11: 6" block'; J1 = El(10, 7.5)
@@ -380,6 +398,41 @@ W('B5, Stair J-4, vestibule\'s south wall', 'x', N(201, 6), N(201), E(39, 2), E(
 W('B5, Stair J-4, west wall', 'z', E(32, 6), E(32), -JF, N(197, 2), 253, TOP5, 0, s=J, holes=[dr(-99.96, 3, 7, 253.)])
 under('Under Stair J-4\'s lower flight', 'x', -98.208 - 4 * IN, -98.208, 81.2, 85.5417, (80.792, 242.343), (85.708, 246.361), 'A-A-18, plan at El 242 (dashed) and section A-A ("4" block wall below stair")')
 W('Under Stair J-4\'s east platform', 'z', 85.5417, 85.875, -98.208 - 4 * IN, N(197, 8), 242, 246.46, 0, s='A-A-18: ' + ST + ' (E 17\'-8 1/2")')
+
+# ---------------------------------------------------------------- 6b. the parging goes on round the columns that stand in the plenum (v2.15.5, the user's thought; A-A-11, sub-level 5: the note "parging"
+# west of the F.E. 50 shaft has two leaders, one to the wall, one to 803's block)
+PG = 'A-A-11 rev 9, sub-level 5: "parging", its second leader on column 803\'s block: 1" cement parging on the block of the columns, where it stands in the plenum'
+G = .25; ng = int(2 * 106 / G); at = lambda v: int((v + 106) / G)
+solid = np.zeros((ng, ng), bool)
+def fill(x0, z0, x1, z1): solid[max(0, at(x0)):at(x1 - 1e-4) + 1, max(0, at(z0)):at(z1 - 1e-4) + 1] = True
+for v in boxes:
+    if v[1] < 242.5 < v[4]: fill(v[0], v[2], v[3], v[5])
+for b in INSIDE:
+    if b.lo[1] < 246 < b.hi[1]: fill(b.lo[0], b.lo[2], b.hi[0], b.hi[2])
+fill(DW - 2, NW0, DW + 2, NW1); fill(DS - 2, SW0, DS + 2, SW1); fill(CW, SW0, CE, SW1)          # (the doors shut)
+air = np.zeros_like(solid); go = [(at(-60.), at(0.))]; air[go[0]] = True
+while go:
+    i, j = go.pop()
+    for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+        if 0 <= a < ng and 0 <= b < ng and not solid[a, b] and not air[a, b]: air[a, b] = True; go.append((a, b))
+assert not air[0].any() and not air[at(80.), at(-60.)] and not air[at(17.), at(30.)], 'the plenum is not closed'
+print('the plenum:', round(air.sum() * G * G), 'sq ft; columns parged:', end=' ')
+for c in sorted(wraps):
+    if c[0] in '1234' and len(c) == 3 or c == '704': continue
+    b = next(q for q in wraps[c] if q.lo[1] < 246 < q.hi[1]); on = {}
+    for f, k, face, sg in (('W', 0, b.lo[0], -1), ('E', 0, b.hi[0], 1), ('N', 2, b.lo[2], -1), ('S', 2, b.hi[2], 1)):
+        u = 2 - k; run = []
+        for v in np.arange(b.lo[u] + .05, b.hi[u], .1):
+            p = (face + sg * .3, v) if k == 0 else (v, face + sg * .3)
+            if air[at(p[0]), at(p[1])]: run.append(v)
+        if run: on[f] = (k, u, face, sg, max(b.lo[u], min(run) - .4), min(b.hi[u], max(run) + .4))      # (.4: the plan's squares by a wall count as wall; what runs into it is cut)
+    for f, (k, u, face, sg, u0, u1) in on.items():
+        if k == 0:                                      # (the corners: the west and the east sides run on over the ends of the others)
+            if 'N' in on and u0 < b.lo[u] + .11: u0 = b.lo[u] - IN
+            if 'S' in on and u1 > b.hi[u] - .11: u1 = b.hi[u] + IN
+        put('z' if k == 0 else 'x', *sorted((face, face + sg * IN)), float(u0), float(u1), float(b.lo[1]), El(13, 1.5), 'parge', PG, True, INSIDE)
+    if on: print(c + ':' + ''.join(on), end=' ')
+print()
 
 # ---------------------------------------------------------------- 7. 2" rigid insulation under the plenum's roof slabs (A-A-8's note)
 SL = json.load(open(ROOT + 'data/tower_a/b5_concrete.json', encoding='utf-8'))['slabs']

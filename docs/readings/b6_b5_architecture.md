@@ -114,6 +114,16 @@ The user, with eight pictures: "expand the concrete slabs to the edges of those 
 | The corridor's south door | the wall that is the corridor's own face is a single 6" block, flush with the outer face (A-A-8's plan "6""; A-A-9 C/9; the user), the 1'-0" wall on either side of the corridor and over its slab | 1'-0" right across |
 | The door by 151 at El 253 | "warp fin. fl. up to El. 253'-0 1/2"" (A-A-18): the floor runs through the doorway, a B5 slab lies outside (the user) | block under the door |
 | Corners | two walls meet wythe on wythe | the northwest A.C. shaft's 6" stopped at N 123'-1" + 1'-0", the closets' wall over the corridor a wythe short of its corner, a 2 1/2" slot between 803's block and the wall over the corridor: closed |
+### v2.15.5: the user's twelve pictures
+| Place | Source | Built |
+|---|---|---|
+| Closers | A-A-6 rev 33, door schedule, column F.P.S.C.: A-2, A-3, A-5, A-7, A-8, B-1, B-7, C-10 dotted; C-18 is F.P. | as before; the kind of closer off the photographs |
+| Bay by 908, north wall | A-A-8 has an opening 5'-0" and a pad; M-A-4 cancels the unit; the user: the fan was removed | closed |
+| Pad VS-S5-9A-C | A-A-8: its south edge runs through the south faces of 1202 - 1205's block, its ends in line with the openings' over it | N 30'-1 5/8"; E 162'-5" / 90'-10" (was traced, 3" too far south) |
+| F.E. 50, south wall | A-A-11: one straight face from the corridor's corner to the door, 803's block in it | face at N 96'-4 1/2", 803's block; shaft side N 97'-1" |
+| Columns in the plenum | A-A-11, sub-level 5: "parging" with one leader on the wall, one on 803's block | 1" parging on all their block that stands in the plenum, 40 columns |
+| Northwest corner | A-A-8, A-A-9, the user's draft: the 6" wall from the inner corner of 101's block to the inner corner of 459's, 101's west and 459's north block outside it | so; right under the corner's diagonal strut (it ran between the outer corners) |
+| Channels outside 300 and 200 | 6-AB2-25, 19-A-926 | on the steel, toes out; hollow left open |
 **Open:** F.E. 50's pit stands 1.4" south-east of the shaft's block over it: `tools/plans/foundations.py` (HV) lays it, the trenches, the condensate pits and the pipe posts out from 103.7, the columns and walls stand on 103'-7".  Not moved: the user has the foundations as settled ("you can't just move concrete beams").
 The openings' jambs and sills show the wall's layers: no sheet draws a closure there.
 

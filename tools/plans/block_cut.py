@@ -70,7 +70,7 @@ def union(iv, y0, top):
         else: un.append(list(t))
     return un
 
-def strips(P, u0, u1, y0, y1, covered, lids=(), less=()):
+def strips(P, u0, u1, y0, y1, covered, lids=(), less=(), fine=False):
     """the part of the rectangle outside (covered: inside) the polygons -> convex pieces [(u, y) ...].  lids: polygons that end the wall under them; less: (covered) polygons left out"""
     E = [edges(p) for p in list(P) + list(less)]; nP = len(P); X = {u0, u1}
     for p in list(P) + list(lids) + list(less): X |= {x for x, _ in p}
@@ -123,9 +123,12 @@ def strips(P, u0, u1, y0, y1, covered, lids=(), less=()):
     for a, b, lo, up in out:
         q = [(a, lo[0] * a + lo[1]), (b, lo[0] * b + lo[1]), (b, up[0] * b + up[1]), (a, up[0] * a + up[1])]
         h = max(q[3][1] - q[0][1], q[2][1] - q[1][1])
+        if fine:
+            if h > .12 * IN and b - a > .12 * IN and (area(q) if len(q) > 2 else 0) > .6 * IN * IN: R.append(q)
+            continue
         if h < 1 * IN or b - a < .1 * IN or b - a < .7 * IN and h < 4 * IN: continue           # (no crumbs)
         R.append(q)
-    return level(R)
+    return R if fine else level(R)
 
 COURSE = 8 * IN
 def level(R):
@@ -162,8 +165,8 @@ def groups(L):
     for i in range(len(L)): o.setdefault(f(i), []).append(L[i])
     return list(o.values())
 
-def layer(near, axis, n0, n1, u0, u1, y0, y1, lid=False, beside=True):
-    """-> [(n0, n1, polygon, True: concrete, not block)]; near: the bodies about it; lid: the wall stops under the first concrete over it"""
+def layer(near, axis, n0, n1, u0, u1, y0, y1, lid=False, beside=True, grout=False):
+    """-> [(n0, n1, polygon, '' block / 'conc' concrete / 'grout')]; grout: the joints round the steel are filled; near: the bodies about it; lid: the wall stops under the first concrete over it"""
     L, lids = [], []
     for b in near:
         r = flat(b, axis, n0, n1)
@@ -178,10 +181,10 @@ def layer(near, axis, n0, n1, u0, u1, y0, y1, lid=False, beside=True):
         if u1 - s < m1 < u1: p = [(u1 if q[0] == m1 else q[0], q[1]) for q in p]
         x = [q[0] for q in p]; y = [q[1] for q in p]
         if max(x) <= u0 + 1e-6 or min(x) >= u1 - 1e-6 or max(y) <= y0 + 1e-6 or min(y) >= y1 - 1e-6: continue
-        L.append((p, r[1], r[2], b))
+        L.append((p, r[1], r[2], b, r[0]))
         if lid and not b.soft and min(y) > y0 + 1: lids.append(p)
     P = [l[0] for l in L]
-    out = [(n0, n1, q, False) for q in strips(P, u0, u1, y0, y1, False, lids)]
+    out = [(n0, n1, q, '') for q in strips(P, u0, u1, y0, y1, False, lids)]
     if beside:
         def keep(l):
             if CONC.match(l[3].tag): return .02
@@ -203,7 +206,33 @@ def layer(near, axis, n0, n1, u0, u1, y0, y1, lid=False, beside=True):
                     cc = [l[0] for l in h if CONC.match(l[3].tag)] if b - a < min(FILL, n1 - n0 - .01) else []
                     if cc:                                      # (tight on the concrete it is cast to; the steel in it is cast in)
                         d = [l for l in h if CONC.match(l[3].tag)]; a1, b1 = (n0, min(l[1] for l in d)) if front else (max(l[2] for l in d), n1)
-                        out += [(a1, b1, q, True) for q in strips(cc, x0, x1, y0, y1, True, (), D)]
+                        out += [(a1, b1, q, 'conc') for q in strips(cc, x0, x1, y0, y1, True, (), D)]
                     ot = [l[0] for l in h if not any(l[0] is c for c in cc)]
-                    if ot: out += [(a, b, q, False) for q in strips(ot, x0, x1, y0, y1, True, lids, D + cc)]
+                    if ot: out += [(a, b, q, '') for q in strips(ot, x0, x1, y0, y1, True, lids, D + cc)]
+    if grout: out += joints(L, out, n0, n1, u0, u1, y0, y1, lids)
     return out
+
+SMALL = re.compile(r':(weld|bolt|nut|lug|fillet|head|end|washer|stud)(:|$)|^col:')
+BACK = .14 * IN       # the grout lies this far behind the block's face (off the round eighths the steel's own faces stand on)
+def joints(L, out, n0, n1, u0, u1, y0, y1, lids):
+    """v2.15.5 (the user: "a touch of grouting or something around beams where they cut through walls so there's not random gaps you can see through"): what is open round the steel, between it and
+    the block, as deep as the layer less BACK at each face; what lies before or behind the steel itself stays as it is"""
+    bb = lambda p: (min(q[0] for q in p), min(q[1] for q in p), max(q[0] for q in p), max(q[1] for q in p)); hit = lambda a, b: a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+    big = lambda q: max(bb(q)[2] - bb(q)[0], bb(q)[3] - bb(q)[1]) > .45
+    soft = [l for l in L if l[3].soft and big(l[4]) and not SMALL.search(l[3].tag)]; ring = [(grow(l[4], .8 * IN),) for l in soft]        # (beams, braces, plates, posts: what passes through a wall; bolts and lugs stand in closed pockets)
+    fil = [hull([v for l in g for v in l[4]]) for g in groups([(grow(l[4], .003), l) for l in L if l[3].tag.endswith(':fillet')]) for g in [[q[1] for q in g]]]      # (a fillet's strips: one piece)
+    true = [(q, bb(q)) for q in [grow(l[4], .002) if l[3].soft else l[4] for l in L if not l[3].tag.endswith(':fillet')] + [grow(q, .002) for q in fil] if len(q) > 2]
+    block = [(a, b, q, bb(q)) for a, b, q, _ in out]; R = []
+    for g in groups(ring):
+        P = [p for p, in g if len(p) > 2]
+        if not P: continue
+        x = [bb(p) for p in P]; box = (min(t[0] for t in x), min(t[1] for t in x), max(t[2] for t in x), max(t[3] for t in x)); a0, a1, b0, b1 = max(u0, box[0]), min(u1, box[2]), max(y0, box[1]), min(y1, box[3])
+        if a1 - a0 < .01 or b1 - b0 < .01: continue
+        T = [q for q, t in true if hit(t, box)]; K = [k for k in block if hit(k[3], box)]; d0, d1 = n0 + BACK, n1 - BACK
+        D = [d0]
+        for d in sorted({v for k in K for v in k[:2] if d0 + .02 < v < d1 - .02}):
+            if d - D[-1] > .02: D.append(d)
+        D.append(d1)
+        for a, b in zip(D[:-1], D[1:]):
+            R += [(a, b, q, 'grout') for q in strips(P, a0, a1, b0, b1, True, lids, T + [grow(k[2], .001) for k in K if k[0] < b - 1e-6 and k[1] > a + 1e-6], fine=True)]
+    return R

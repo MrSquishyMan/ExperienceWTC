@@ -136,7 +136,10 @@ function devMaterial(glass: boolean): THREE.Material {
   const show = clamp(min(F.z.div(wu), F.w.div(wv)).sub(3).div(6), 0, 1);
   const line = sub(1, smoothstep(0.5, 1.3, d)).mul(show).mul(0.6);
   // v2.15.2: the material's texture, on the world's axes: a wall's across and up, a floor's in plan (the face's own plane, from the surface's slope on the screen)
-  const P = positionWorld, N = abs(cross(dFdx(P), dFdy(P))), side = N.x.greaterThan(N.z), flat = N.y.greaterThan(N.x.max(N.z)), q = select(flat, P.xz, select(side, P.zy, P.xy));
+  const P = positionWorld, N = abs(cross(dFdx(P), dFdy(P))), side = N.x.greaterThan(N.z), flat = N.y.greaterThan(N.x.max(N.z)), straight = select(flat, P.xz, select(side, P.zy, P.xy));
+  // (v2.15.5: a wall at 45 deg: neither side is the nearer one, the pixels fell to one or the other by chance: laid along the wall itself, at its true size)
+  const M = cross(dFdx(P), dFdy(P)), lo = N.x.min(N.z), slant = flat.not().and(lo.greaterThan(N.x.max(N.z).mul(0.8)));
+  const q = select(slant, vec2(select(M.x.mul(M.z).greaterThan(0), P.x.sub(P.z), P.x.add(P.z)).mul(Math.SQRT1_2), P.y), straight);
   const size = uniformArray(LAYERS.map(l => new THREE.Vector2(1 / l.w, 1 / l.h)), 'vec2'), i = int(layer.sub(1).max(0));
   const tx = texture(pageTexture(), vec2(q).mul(vec2(size.element(i) as never))).depth(i).rgb;
   m.colorNode = pow(c.xyz, vec3(2.2, 2.2, 2.2)).mul(select(layer.greaterThan(0.5), tx, vec3(1, 1, 1))).mul(sub(1, line));

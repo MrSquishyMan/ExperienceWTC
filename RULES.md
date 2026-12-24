@@ -548,4 +548,7 @@ Tags:
      Block stands on a slab or a curb and goes up to concrete or steel; a gap in the structure is filled with concrete, never with block.
      The block meets the top of the concrete; a sliver left beside a beam is filled with concrete, never faced with a skin of block (`tools/plans/b6_skins.py`: none).  Concrete that stands is not moved to fit a wall: ask.
      *Discipline by discipline* (the user): the steel, its encasements and connections are confirmed by the books and the plans; the architecture is fitted in behind them.  At every place ask: how thick is the wall against the space it has, could it be built so, is it properly enclosed.
+     *Walls do not step by an inch or two* (the user, v2.15.5, "a firm note": "there are generally not going to be random minor jut-outs of walls where they suddenly are seated an inch or two further proud than the rest"; not impossible, in the cores and on their perimeter where the steel or an elevator's doors change, unlikely anywhere else): `tools/plans/b6_proud.py` lists every step of 1/4" to 3 1/4"; each one left standing has a sheet for it.
+     *The concrete at the end of an encased beam is one plane:* what stands back is brought out to what stands out, a little more rather than too little (the user).
+     *Where steel goes through block the joint is grouted* (the user): nothing to see through; no block in the hollow of a channel.
 158. **A door with a closer shuts by itself 3 seconds after it stands open** (the user, v2.15.4), in the page and in Unreal; it waits for a body in its way.
