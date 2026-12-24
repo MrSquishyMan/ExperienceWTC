@@ -1,7 +1,8 @@
 // The embedded joints: the pairs of solids that may share volume, each with its reason.  One list for the offline checks (qa/checks.ts) and the quick check of a few
 // levels (tools/plans/steel_check.ts); v2.11.3: they had a copy each.
 export const EMBED: [RegExp, RegExp, string][] = [
-  [/^arch:b6w:(cmu|insul|parge|concrete)/, /^(str:|col:|brace:|strut:|spandrel:|fdn:(pp|plate|anchor|grillage)|arch:stair:|arch:(b5|stair|fdn)[^ ]*:(anchor|collar))/, 'B6\'s and B5\'s block laid up tight round the steel that passes through it (posts, beams, connections, the bracing) and round the stairs\' stringers and wall anchors (v2.15.1)'],
+  // (v2.15.3, the user: "CMU doesn't phase through steel": the block is cut round every piece of steel; only what is fixed into the masonry or through the boards may stand in it)
+  [/^arch:b6w:(cmu|insul|parge|concrete)/, /^arch:(b5|stair)[^ ]*:(anchor|collar)/, 'the stairs\' and rails\' anchors set in B6\'s and B5\'s block and through the boards under the roof slabs (v2.15.3)'],
   [/^arch:door:hw:screw$/, /^arch:door:hw:/, 'a screw\'s head and its slot stand 0.006" - 0.012" proud, under this check\'s 0.06" for one plane; the door check (tools/plans/door_check.ts, in the suite) looks at the doors\' pieces exactly (v2.15.1)'],
   [/^arch:b5:/, /^(str:b5:|col:|brace:)/, 'the B5 framing cast in its slab and casings: top flanges 1/2" into the slab, the steel inside its casings, the connections, posts\' caps, hangers and 20-A-2\'s post through the slab (SCA-2, 8-AB4-8, v2.2.13)'],
   [/^str:pit16:anchor/, /^arch:b3:(slab|casing)/, 'the 16 / 17 grating\'s anchors set in the shaft\'s casings and slab edge (v2.6.7)'],

@@ -26,7 +26,7 @@ Tower A only (Tower B after Tower A: HANDOFF §7, item 7).  E x S strings as els
 - **The plenum's walls:** double block with insulation: 6" block, 2" rigid insulation, 4" block = 1'-0", 1" parging on the plenum's side (sections A/9, B/9, C/9; buck Z), from El 242 to the roof slab's beams.  The 6" block and the parging are on the **plenum's** side everywhere (settled in v2.15.1: buck Z, and the strings 6" / 2" / 4" on A-A-8 and A-A-11).
 - **Corridor:** 6'-0" wide south leg (E 82'-1" / 89'-1"), slab over at +9'-0", the plenum goes over it.  **Single walls** 6" block (closet, electric closet, stair, F.E. 50 shaft); 4" block under the stairs.
 - **The tower's own outer wall:** 6" block outside the perimeter columns; "glazed block" on the south face, toward the refrigeration room.
-- **Columns:** 3" block round every column (A/8, B/8, C/8), on a concrete base at 501, 508, 1008 (+3'-8") and 1001 (+3'-7"), 4" round the column and its wing plates.  Diagonal bracing: sprayed fireproofing (A-A-18's notes).
+- **Columns:** 3" block round every column (A/8, B/8, C/8), on the foundations' concrete base at 501, 508, 1001 and 1008 (El (+3'-2"), v2.15.3).  Diagonal bracing: sprayed fireproofing (A-A-18's notes).
 - **B5's A.C. shafts:** NW and SW, E 195'-3" to about 155'-8", 1'-0" double walls round, 1" parging inside.  Everything else on B5 is open over the plenum's roof (guard rails built, v2.6.8).
 
 ## Masonry openings (width x height; A-A-8 against the dampers on M-A-2)
@@ -69,19 +69,34 @@ Sill over El 242, from A-A-8's notes and **measured on the mechanical sections M
 - **Closet's door:** A-A-8 (rev 6, 1/8") has it at the west wall, A-A-11 (rev 9, 1/4") in the middle: A-A-11.
 - **East doors by 254 - 257:** scheduled 6'-0" x 8'-0" (B-7), drawn about 4'-8" wide: the schedule.
 
-### Every wall against its string (v2.15.1, the user: "make sure they are the right thicknesses, find their dim strings, and are all lined up correctly")
-The user's Revit sheet A-A-8 agrees with every thickness (1'-0", 6", 4", 3") and with the outer wall within 0.4".  Where it differs from the originals, the originals (the user).
-| Wall | String (E from the east, N from the south) | State |
+### v2.15.3: every wall anew, from the strings alone
+The user, 2026-12-24, on v2.15.1's walls: "ALL walls might almost be worth gutting and restarting.  I don't want you tracing ANYTHING"; "put critical levels of attention on dimension lines, ordinate strings, and wall thicknesses.  Columns generally are wrapped with 3" CMU, then others are added around it"; "CMU doesn't phase through steel".  The user's draft A-A-8 (a Revit export, its lines exact) was read against the originals; where the originals' strings close, they govern.
+**What was wrong in v2.15.1:** the column block 2" off the steel; figures misread (table); openings placed off the scan; a second base round four columns; 13,674 pieces of steel running into block, let through by a rule in qa/embed.ts (gone).
+| What | Now | Proof |
 |---|---|---|
-| Plenum, north and south long walls | N 145'-8 1/2" / 146'-8 1/2"; N 61'-5 1/2" | as built (the Revit about 2" off) |
-| Plenum's bay by 608 / 509 | N 145'-8 1/2" less 14'-0 1/2" = 131'-8", 130'-8"; E 15'-8" / 14'-8" | as built |
-| Plenum's west wall; bay by 1009 | E 205'-9", N 62'-7"; E 22'-7" | as built |
-| **The alcove's west wall** | E 64'-1" (worn), then 27'-6" clear | **moved 2" east** (it stood at E 64'-3"); its gap to 707's block is now the drawn one |
-| **The walls from the alcove to 608 and 908** | E 36'-7" = 64'-1" less 27'-6" | **moved 1" west** (E 36'-6") |
-| The core (A-A-11) | E 116'-9", 106'-9", 99'-8", 88'-7", 78'-2" / 77'-2", 117'-5 1/2"; N 109'-8", 108'-2", 92'-9 1/2", 92'-3 1/2", 86'-3 1/2" / 85'-3 1/2" | as built |
-| Corridor | E 89'-1" / 82'-1", 6'-0" clear | as built |
-| Stair J-4 (A-A-18) | E 32'-0", 28'-0" / 27'-6"; closes with 4'-0", 5'-6 1/2", 3'-10 1/2" | as built |
-| Northwest pocket, north end | the figures too worn to read | kept: 0.4" and 1.4" from the Revit |
+| Column block | 3", tight on the steel | A/8; the south row's strings over the block: 1002 (1'-10" steel) 2'-4", 1004 (1'-6") 2'-0", openings 18'-7", 18'-2", 6'-10" between; ordinates 148'-1", 127'-2" |
+| Wall columns' block | 1 1/2" clear of the steel inside (the bracing's 1 1/2" plates), 3" block: inside face N 205'-8"; 3" tight at the sides; at Stair J-4 (151, 154, 157) N 205'-7" | the draft's 6", 1 1/2", 2'-3", 1 1/2", 3" and 13'-2" / 6'-10"; A-A-18: 1'-4", 3", 205'-7"; K-1: E 205'-8" |
+| Bases of 501, 508, 1001, 1008 | the foundations' own, El (+3'-2"), 3" wider than the steel; nothing added | 8-AB4-2.2 (245'-2"); A/8's figure is +3'-2", not +3'-8" |
+| Plenum, 500 row | N 146'-6 1/2" / 145'-6 1/2" (was 2" north) | columns' face 146'-3 1/2" + 3" |
+| Plenum, 1000 row | N 61'-7 1/2" / 60'-7 1/2" (was 2" south) | 83'-11" clear; 85'-6" less 23'-10 1/2" |
+| By 1000 and 1009 | N 63'-9" / 62'-9" (was 62'-7") | 75'-8" less 11'-11"; 1000's block |
+| Alcove | N 121'-2" / 120'-2", 86'-6" / 85'-6"; E 64'-7" / 63'-7" | the draft; flush with 707's and 806's block |
+| 608 and 908 to the alcove | E 37'-8" / 36'-8" | A-A-8; the post on 37'-2" is their middle |
+| Bay by 509; by 908 | N 131'-6" / 130'-6", E 15'-2 1/4" / 14'-2 1/4"; N 76'-8" / 75'-8", E 23'-8 3/4" / 22'-8 3/4" | 14'-0 1/2" clear; 509's steel; 1009's block |
+| Plenum's inside west wall | E 205'-11" / 205'-5" (was 205'-9"), in front of the wall columns, its parging unbroken | 208'-5" less 2'-6" less 6" |
+| Northwest pocket | N 199'-0" / 198'-0", 185'-2" / 184'-2"; E 201'-5" / 200'-5" | the draft (the original's figures are worn) |
+| Stair 3 | its west wall E 88'-7" / 88'-1" (was 6" west), flush with 706's and 805's block; the partition under it N 105'-3" / 104'-11" | 99'-8" less 11'-1"; 88'-1" less 4'-9 1/2", 5'-1 1/2" = 78'-2"; 109'-8" less 4'-5", 4", 12'-1 1/2" = 92'-9 1/2"; the stair's own steel |
+| The core, the corridor | A-A-11's strings, as before; the draft differs by up to 5" and does not close | 34'-4 1/2", 10'-3 1/2", 9'-11", 9'-6", 6'-7", 9'-0", 6'-0" all close |
+| Stair J-4 | A-A-18's strings; its south wall N 197'-8" / 197'-2" (was 1" north, in the stringer) | 205'-7" less the stair's 7'-11"; 32'-0" less 4'-0", 6", 4'-0", 5'-6 1/2", 3'-10 1/2", 6" = 13'-7" |
+| A.C. shafts | E 194'-3" less 24'-0" = 501's west face; E 155'-8" / 154'-8" | A-A-9 |
+| Doors between two wall columns (130 - 133, 345 - 342, K-1) | the wall set in at N 205'-8" / 206'-2", up to a slab over the recess, top El 253'-0"; over it the wall at the outer face | A-A-9: "slab to face of col. fireproofing over door & recess below"; the user |
+**Not settled (the user asked):**
+- **The openings' ordinates** on A-A-8 are worn: widths and heights are read, the places are the nearest figure that fits the marks: E 160'-7" - 153'-7" (501 - 502); 144'-6" - 132'-6"; 121'-5" - 115'-5"; 96'-6" - 84'-6"; 74'-2" - 69'-2"; 55'-4" - 40'-4" (507 - 508); 31'-8" - 16'-8"; 31'-10" - 22'-10" (608 - 509); 58'-3" - 43'-3" (alcove); 29'-6" - 24'-6" (by 908); 201'-8" - 196'-2" (west of 1000); 187'-9" - 172'-9"; 75'-8" - 66'-8" (1006 - 1007); 55'-4" - 40'-4" (1007 - 1008); 32'-5" - 25'-5"; west wall N 197'-10" - 184'-10", 172'-10" - 166'-10", 158'-10" - 152'-10".  South wall 1001 - corridor: strung.
+- **Doors** have no strings on the plans: as drawn.
+- The slab over the recesses: 11" as 8-AB4-8.4's bands (no figure on A-A-9).
+- The walls by 601 and 1001 in the A.C. shafts: against 501's and 1001's block (worn).
+**Steel in the walls** (`tools/plans/block_cut.py`): block stops 1/2" from steel; it goes on, thinner, beside a splice, a bolt or a post where 1" is left (3" along a beam).  Cuts are square, to the 1/2"; small and round things stand in square pockets.  Up the slant of a brace the block is cut at its courses.
+**For the rails' round (v2.15's fifth):** B5's guard rails were built to the columns' steel, before the block: their ends and last posts stand up to 3" in the block round 706, 707, 805, 806; to be ended at the block's face.
 
 ## Doors (mark: type / buck, hardware; A-A-6)
 | Where | Mark | Leaf |
@@ -109,6 +124,10 @@ All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 2
 ## Lights (E-A-2, E-A-3)
 - Type FD: fluorescent, hung 10'-0" over the floor (B5: over the plenum's roof); FH: wall bracket, 7'-6"; FE in the stairs; B-1: vapour-tight incandescent in the machines' casings (those wait for the machines); FD-E: on the emergency panel; X-2: exit lights at the stairs' doors; R: porcelain lampholders in the closets and the pit.
 - E-A-2's note 1: the layout gives "number, approximate location and general arrangement".
+- **Read for v2.15.2 (`tools/plans/b6_lights.py` -> `data/tower_a/b6_lights.json`, 184 fixtures inside the footprint):** B6 112 FD, 22 FD-E, 6 FE, 3 X-2, 3 R; B5 31 FD, 4 FD-E, 3 FE; each with its circuit (LPC-1 to 11, ERPCSL5A-2, 4, 6).  The symbol is 4'-1" long: 4 ft lamps.  Left out: the elevator lobby (FC1) and Stair K-1.
+- E-A-1 gives **no number of tubes** ("number and type of lamps as specified"); the user (2026-12-24): single or double tube.
+- **Heights:** B6's hang free at 10'-0"; under the plenum's lowered roof and B5's casings they go against the underside.  **B5: E-A-3's 10'-0" does not fit,** B4's slab is 9'-9" over the floor there (El 262.75): against the slab.
+- **Signs (the user, 2026-12-24), off `106 Floor Stairs.png`:** cream panels, a black head with cream letters ("RE-ENTRY"), black letters under it; the stair's plate "STAIRWAY C / FLOOR / 106", the figures large; elsewhere black room labels, white text, braille.
 
 ## Standpipes with hose rack, 125 ft of 1 1/2" hose (P-A-2; the 1990s plan "Level B6" shows the same five)
 By 1101, by 509, by 1206, Stair J-4, Stair K-1.

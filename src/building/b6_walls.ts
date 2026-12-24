@@ -1,4 +1,4 @@
-// TOWER A: the masonry of B6 (El 242) and of B5's rooms and shafts, its openings and doors (v2.15.1).
+// TOWER A: the masonry of B6 (El 242) and of B5's rooms and shafts, its openings and doors (v2.15.1; v2.15.3 anew from the strings alone).
 //   data/tower_a/b6_walls.json (tools/plans/b6_walls.py; the sheets and what was read on them: docs/readings/b6_b5_architecture.md):
 //   the plenum's 1'-0" double walls (6" block and 1" parging on its side, 2" insulation, 4" block), the core's 6" walls, 3" block round every column, the tower's outer
 //   6" wall, the concrete bases, the lintels, the insulation under the plenum's roof; the doors: src/building/door_set.ts (A-A-6 rev 33).
@@ -10,15 +10,20 @@ import { doorSet } from './door_set';
 import data from '../../data/tower_a/b6_walls.json';
 
 interface DoorDef { name: string; axis: string; n: number[]; m: number; w: number; h: number; base: number; curb: number; sill: number; hinge: number; swing: number; leaves: number; louvre: number; push: number; lip: number; src: string }
-const D = data as unknown as { srcs: string[]; boxes: [number, number, number, number, number, number, string, number][]; polys: { pts: P2[]; bot: number; top: number; kind: string; src: number }[]; doors: DoorDef[] };
+const D = data as unknown as { srcs: string[]; boxes: [number, number, number, number, number, number, string, number][]; prisms: { axis: string; n: number[]; pts: P2[]; kind: string; src: number }[]; polys: { pts: P2[]; bot: number; top: number; kind: string; src: number }[]; doors: DoorDef[] };
 const IN = 1 / 12, MAT: Record<string, string> = { cmu: 'cmu', parge: 'concrete', insul: 'rigid_insul', concrete: 'concrete', curb: 'concrete', lintel: 'steel_primer' };
 
 export function buildB6Walls(w: World): { notes: string[] } {
   for (const [x0, e0, z0, x1, e1, z1, kind, s] of D.boxes)
     w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat: MAT[kind], src: D.srcs[s], tag: 'arch:b6w:' + kind });
+  // (block cut on a slant, round the bracing: a piece of the wall's own plane, as thick as its layer)
+  for (const p of D.prisms) {
+    const m = (p.n[0] + p.n[1]) / 2, r = Math.SQRT1_2, [O, X]: [V3, V3] = p.axis === 'x' ? [[0, 0, m], [1, 0, 0]] : p.axis === 'z' ? [[m, 0, 0], [0, 0, 1]] : [[m * r, 0, m * r], [r, 0, -r]];   // ('d': the northwest corner's, at 45 deg)
+    polyPlate(w, O, X, [0, 1, 0], p.pts.map(q => [q[0], yOf(q[1])] as P2), p.n[1] - p.n[0], { mat: MAT[p.kind], src: D.srcs[p.src], tag: 'arch:b6w:' + p.kind, seams: 15 });
+  }
   for (const p of D.polys) polyPlate(w, [0, yOf((p.bot + p.top) / 2), 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: MAT[p.kind], src: D.srcs[p.src], tag: 'arch:b6w:' + p.kind });
   for (const d of D.doors) door(w, d);
-  return { notes: [`B6 and B5: ${D.boxes.length + D.polys.length} pieces of masonry, ${D.doors.length} doors`] };
+  return { notes: [`B6 and B5: ${D.boxes.length + D.prisms.length + D.polys.length} pieces of masonry, ${D.doors.length} doors`] };
 }
 
 /** a door in its buck (door_set.ts), over its concrete curb */
