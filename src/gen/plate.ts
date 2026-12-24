@@ -18,7 +18,7 @@ export function clip2(poly: P2[], n: P2, c: number): P2[] {
   return out;
 }
 
-export interface PlateOpts { mat: string; src: string; tag: string; faces?: number; texel?: number; seams?: number }
+export interface PlateOpts { mat: string; src: string; tag: string; faces?: number; texel?: number; seams?: number; paint?: { mat: string; dirs: V3[] }[] }
 
 export function polyPlate(w: World, O: V3, X: V3, V: V3, poly: P2[], t: number, o: PlateOpts): Solid | false {
   // drop repeated points
@@ -42,5 +42,5 @@ export function polyPlate(w: World, O: V3, X: V3, V: V3, poly: P2[], t: number, 
   if (cuts.length > MAX_CUTS) throw new Error(`polygon with ${cuts.length} slanted edges (${o.src})`);
   const Z: V3 = [X[1] * V[2] - X[2] * V[1], X[2] * V[0] - X[0] * V[2], X[0] * V[1] - X[1] * V[0]];
   const c: V3 = [O[0] + X[0] * cx + V[0] * cy, O[1] + X[1] * cx + V[1] * cy, O[2] + X[2] * cx + V[2] * cy];
-  return w.solid({ c, h: [(x1 - x0) / 2, (y1 - y0) / 2, t / 2], axes: [X, V, Z], cuts, mat: o.mat, faces: o.faces ?? FACE.ALL, src: o.src, tag: o.tag, texel: o.texel, seams: o.seams });
+  return w.solid({ c, h: [(x1 - x0) / 2, (y1 - y0) / 2, t / 2], axes: [X, V, Z], cuts, mat: o.mat, faces: o.faces ?? FACE.ALL, src: o.src, tag: o.tag, texel: o.texel, seams: o.seams, paint: o.paint });
 }

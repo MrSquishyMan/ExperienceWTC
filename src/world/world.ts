@@ -9,6 +9,8 @@ import type { Door } from '../gen/door';
 export const FACE = { PX: 1, NX: 2, PY: 4, NY: 8, PZ: 16, NZ: 32, ALL: 63, SIDES: 1 | 2 | 16 | 32 } as const;
 /** a box face's two in-plane axes, by its axis (x, y, z): [u, v] (v2.7.3: from the light engine's prepare.ts, which went with the lit view) */
 export const FACE_UV: readonly (readonly [number, number])[] = [[2, 1], [0, 2], [0, 1]];
+/** the material a face shows, by its outward normal in the world */
+export const faceMat = (s: { mat: string; paint?: { mat: string; dirs: V3[] }[] }, n: V3): string => s.paint?.find(p => p.dirs.some(d => d[0] * n[0] + d[1] * n[1] + d[2] * n[2] > 0.999))?.mat ?? s.mat;
 /** the bit of a solid's face k in its faces mask (k 0..5 the box faces, 6 + j cut j) */
 export const faceBit = (k: number) => 1 << k;
 
@@ -41,6 +43,8 @@ export interface SolidDef {
   texel?: number;
   /** trimming planes in the solid's own frame, [nx, ny, nz, d] keeping n·p <= d (src/world/cutgeom.ts); each cut is a built face */
   cuts?: Plane[];
+  /** v2.15.9: paint: the faces that look one of these ways (world) have this material's colour: a wall is painted on the room's side only */
+  paint?: { mat: string; dirs: V3[] }[];
   /** v2.12.7: the box faces (FACE bitmask) where this piece runs on into the next piece of the same plate (a curved edge in short strips): the plain
    *  view draws no line there */
   seams?: number;
@@ -66,7 +70,7 @@ export interface EmitterDef {
   host?: number;
 }
 
-export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts'>> { id: number; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[];
+export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts' | 'paint'>> { id: number; paint?: { mat: string; dirs: V3[] }[]; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[];
   /** v2.14.2: of its built faces, those covered only while the structure's concrete is shown (src/world/cull.ts): not drawn then */
   inner: number;
   /** v2.15.1: a moving piece's own axes in the frame of what carries it (moveSolid turns them by the carrier's yaw), and the solid whose mesh it is drawn with */
@@ -122,6 +126,7 @@ export class World {
       basis: d.axes ? (d.axes.map(a => [...a]) as [V3, V3, V3]) : yawBasis(d.yaw ?? 0),
       cuts: (d.cuts ?? []).map(c => { const l = Math.hypot(c[0], c[1], c[2]); return [c[0] / l, c[1] / l, c[2] / l, c[3] / l] as Plane; }),
     };
+    if (d.paint?.length) s.paint = d.paint;
     // v2.12.8: three axes that make a left-handed frame would turn every face inside out (seen from its back: black in Unreal; the iron stairs' stringers on the
     // stairs that climb west or south): the same box with its third axis the other way round
     const [A, B, C] = s.basis;

@@ -1,0 +1,79 @@
+// v2.15.9: which faces of B6's and B5's masonry look into which space -> data/tower_a/b6_paint.json: for the walls' boxes (by their number in b6_walls.json), cut pieces and polygons, the faces
+// painted: 'm' the mechanical equipment room's yellow (the user: "ALL walls facing the room", no band), 's' the stairs', their vestibules' and the corridor's (A-A-4: "masonry, painted"; cream as `106 Floor Stairs.png`).
+//   The air of the two levels is filled from a point in each space, on cells of 3"; masonry, floors, doors (shut) and the fans' openings stop it.  A face belongs to the space before it.
+// usage: npx esbuild tools/plans/b6_paint.ts --bundle --platform=node --format=esm --outfile=<tmp>/paint.mjs --loader:.json=json ; node --max-old-space-size=8192 <tmp>/paint.mjs data/tower_a/b6_paint.json [<tmp>/paint.pgm]
+import { buildSite } from '../../src/scenes/site';
+import { solidAABB, dirToWorld, type Solid } from '../../src/world/world';
+import { solidFace } from '../../src/world/cutgeom';
+import type { V3 } from '../../src/core/math';
+import W from '../../data/tower_a/b6_walls.json';
+import fs from 'node:fs';
+const C = 0.25, X0 = -108, Z0 = -108, Y0 = 241.8 - 302, NX = 864, NZ = 864, NY = 84, id = (i: number, j: number, k: number) => (j * NZ + k) * NX + i;
+const w = buildSite({ faces: false }).world, G = new Uint8Array(NX * NY * NZ);   // 0 air, 1 solid, then the spaces
+const cell = (v: number, o: number) => Math.floor((v - o) / C), mid = (i: number, o: number) => o + (i + 0.5) * C;
+const plain = (s: Solid) => !s.cuts.length && s.basis.every(v => Math.max(...v.map(Math.abs)) > 0.999999);
+const fill = (lo: V3, hi: V3, test: ((p: V3) => boolean) | null) => { for (let j = Math.max(0, cell(lo[1], Y0)); j <= Math.min(NY - 1, cell(hi[1], Y0)); j++) for (let k = Math.max(0, cell(lo[2], Z0)); k <= Math.min(NZ - 1, cell(hi[2], Z0)); k++) for (let i = Math.max(0, cell(lo[0], X0)); i <= Math.min(NX - 1, cell(hi[0], X0)); i++) {
+  const p: V3 = [mid(i, X0), mid(j, Y0), mid(k, Z0)]; if (p[0] < lo[0] || p[0] > hi[0] || p[1] < lo[1] || p[1] > hi[1] || p[2] < lo[2] || p[2] > hi[2] || (test && !test(p))) continue; G[id(i, j, k)] = 1; } };
+for (const s of w.solids) {
+  if (!/^arch:(b6w|b5:(slab|casing|edge|hh)|b4:(slab|casing)|fdn:slab)|^elev:fe50:door/.test(s.tag)) continue; const b = solidAABB(s); if (b.max[1] < Y0 || b.min[1] > Y0 + NY * C) continue;
+  if (plain(s)) { fill(b.min, b.max, null); continue; }
+  const P: [V3, number][] = []; for (let k = 0; k < 6 + s.cuts.length; k++) { const f = solidFace(s.h as V3, s.cuts as never, k); if (!f) continue; const n = dirToWorld(s, f.n), q = dirToWorld(s, f.poly[0]); P.push([n, n[0] * (q[0] + s.c[0]) + n[1] * (q[1] + s.c[1]) + n[2] * (q[2] + s.c[2])]); }
+  fill(b.min, b.max, p => P.every(([n, d]) => n[0] * p[0] + n[1] * p[1] + n[2] * p[2] <= d + 1e-6));
+}
+// (the steel through the walls: every cell it touches, its webs are thinner than one)
+for (const s of w.solids) { if (!/^(str:b[45]|col|brace|strut):/.test(s.tag) || /bolt|stud|nut|head|weld/.test(s.tag)) continue; const b = solidAABB(s), h = C / 2; if (b.max[1] < Y0 || b.min[1] > Y0 + NY * C || b.min[0] > 108 || b.max[0] < -108 || b.min[2] > 108 || b.max[2] < -108) continue;
+  const lo = b.min.map(v => v - h) as V3, hi = b.max.map(v => v + h) as V3; if (plain(s)) { fill(lo, hi, null); continue; }
+  const [A, B, D] = s.basis, e = [A, B, D].map(v => h * (Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]))); fill(lo, hi, p => [A, B, D].every((v, n) => Math.abs((p[0] - s.c[0]) * v[0] + (p[1] - s.c[1]) * v[1] + (p[2] - s.c[2]) * v[2]) <= s.h[n] + e[n])); }
+for (const d of (W as unknown as { doors: { axis: string; n: number[]; m: number; w: number; h: number; base: number }[] }).doors) { const a = d.w / 2 + 0.2, n0 = d.n[0] - 0.13, n1 = d.n[1] + 0.13, y0 = d.base - 302 - 0.1, y1 = y0 + d.h + 1.2; fill(d.axis === 'x' ? [d.m - a, y0, n0] : [n0, y0, d.m - a], d.axis === 'x' ? [d.m + a, y1, n1] : [n1, y1, d.m + a], null); }
+fill([-11, 242 - 302, 6.2], [-5.8, 250.6 - 302, 7.3], null);   // (F.E. 50's doorway, shut)
+const SEEDS: [string, V3, number][] = [['m', [-60, 244, -94], 2], ['m', [60, 256.5, -60], 2], ['s', [21, 244, 6], 3], ['s', [80, 244, -96], 3], ['s', [73.8, 244, -99], 3], ['s', [73.8, 255, -99], 3], ['s', [66, 255, -101], 3], ['s', [67, 244, -103], 3], ['s', [-8, 244, 12], 4], ['x', [-8, 244, 2], 5], ['p', [-80, 244, -38], 6]];
+G.fill(1, id(0, cell(262.7 - 302, Y0), 0));   // (B4's slab: the stairs and shafts go on through it)
+const sizes: string[] = []; let Q: Int32Array | undefined;
+for (const [name, p, v] of SEEDS) {
+  Q ??= new Int32Array(NX * NY * NZ); let a = 0, b = 0; const s = id(cell(p[0], X0), cell(p[1] - 302, Y0), cell(p[2], Z0)); if (G[s] !== 0) { sizes.push(`${name} at ${p}: ${G[s] === 1 ? 'IN SOMETHING' : 'already in ' + G[s]}`); continue; }
+  G[s] = v; Q[b++] = s; const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+  while (a < b) { const c = Q[a++], i = c % NX, k = Math.floor(c / NX) % NZ, j = Math.floor(c / NX / NZ); [i, j, k].forEach((q, n) => { lo[n] = Math.min(lo[n], q); hi[n] = Math.max(hi[n], q); });
+    for (const [q, ok] of [[c - 1, i > 0], [c + 1, i < NX - 1], [c - NX, k > 0], [c + NX, k < NZ - 1], [c - NX * NZ, j > 0], [c + NX * NZ, j < NY - 1]] as [number, boolean][]) if (ok && G[q] === 0) { G[q] = v; Q[b++] = q; } }
+  sizes.push(`${name} at ${p}: ${(b * C ** 3).toFixed(0)} cu ft, x ${mid(lo[0], X0).toFixed(0)} .. ${mid(hi[0], X0).toFixed(0)}, El ${(mid(lo[1], Y0) + 302).toFixed(0)} .. ${(mid(hi[1], Y0) + 302).toFixed(0)}, z ${mid(lo[2], Z0).toFixed(0)} .. ${mid(hi[2], Z0).toFixed(0)}`);
+}
+console.log(sizes.join('\n'));
+// (B5's vestibule by Stair J-4 is open to the hollow between the wall's columns: told by its place)
+for (let j = cell(253 - 302, Y0) + 1; j < NY; j++) for (let k = cell(-104.8, Z0); k <= cell(-97.6, Z0); k++) for (let i = cell(64.2, X0); i <= cell(71.1, X0); i++) if (G[id(i, j, k)] === 2) G[id(i, j, k)] = 3;
+// ---------------------------------------------------------------- the faces
+type Box = [number, number, number, number, number, number, string, number]; const D = W as unknown as { srcs: string[]; boxes: Box[]; prisms: { axis: string; n: number[]; pts: [number, number][]; kind: string; src: number }[]; polys: { pts: [number, number][]; bot: number; top: number; kind: string }[] };
+const PAINTED = new Set(['cmu', 'grout']), seen = (x: number, y: number, z: number) => { const i = cell(x, X0), j = cell(y, Y0), k = cell(z, Z0); return i < 0 || i >= NX || j < 0 || j >= NY || k < 0 || k >= NZ ? 0 : G[id(i, j, k)]; };
+let ny = 0, ns = 0, mixed = 0, near = 0;
+/** what most of a face looks into: 1 the room, 2 the stairs and the corridor, 0 neither */
+const verdict = (P: V3[], n: V3): number => { let m = 0, s = 0, air = 0; for (const p of P) for (const d of [0.13, 0.26]) { const v = seen(p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d); if (v === 2) m++; else if (v === 3 || v === 4) s++; if (v !== 1) air++; }
+  // (a strip narrower than a cell beside a column or a buck: every cell before it is taken; the nearest air within 7" of it, along the wall and out)
+  if (!air) { const o = [n[2], 0, -n[0]]; for (const d of [0.13, 0.26, 0.4, 0.55]) { for (const e of [0.25, -0.25, 0.5, -0.5]) for (const p of P) { const v = seen(p[0] + n[0] * d + o[0] * e, p[1], p[2] + n[2] * d + o[2] * e); if (v === 2) m++; else if (v === 3 || v === 4) s++; if (v !== 1) air++; } if (air) break; } if (m + s) near++; }
+  if (Math.min(m, s) > 0.2 * (m + s)) mixed++; const r = !m && !s ? 0 : m >= s ? 1 : 2; if (r === 1) ny++; if (r === 2) ns++; return r; };
+const steps = (a: number, b: number) => { const n = Math.min(12, Math.max(1, Math.round((b - a) / 0.5))); return Array.from({ length: n }, (_, i) => a + (b - a) * (i + 0.5) / n); };
+// a double wall's openings: a face that looks at the same wall across its opening is a jamb, not painted (its layers show)
+const dbl = new Set(D.boxes.filter(b => b[6] === 'insul').map(b => D.srcs[b[7]].split(':')[0])), nameOf = D.srcs.map(s => s.split(':')[0]), byName = new Map<string, Box[]>(); for (const b of D.boxes) if (b[6] === 'cmu' && dbl.has(nameOf[b[7]])) { const n = nameOf[b[7]]; byName.set(n, [...(byName.get(n) ?? []), b]); }
+const jamb = (b: Box, ax: number, sg: number) => { const L = byName.get(nameOf[b[7]]); if (!L || b[6] !== 'cmu') return false; const o = 2 - ax, f = sg > 0 ? b[3 + ax] : b[ax], y = (b[1] + b[4]) / 2, c = (b[o] + b[3 + o]) / 2; return L.some(q => q !== b && q[1] < y && q[4] > y && q[o] < c && q[3 + o] > c && (sg > 0 ? q[ax] - f > 1 && q[ax] - f < 14 : f - q[3 + ax] > 1 && f - q[3 + ax] < 14)); };
+const hex = (v: number) => v.toString(16).padStart(2, '0');
+const boxCode = (b: Box): string => { if (!PAINTED.has(b[6])) return '00'; let c = 0; const Y = steps(b[1] - 302, b[4] - 302);
+  [[0, 1], [0, -1], [2, 1], [2, -1]].forEach(([ax, sg], i) => { const o = 2 - ax, f = sg > 0 ? b[3 + ax] as number : b[ax] as number, n: V3 = [0, 0, 0]; n[ax] = sg; if (jamb(b, ax, sg)) return;
+    c |= verdict(steps(b[o] as number, b[3 + o] as number).flatMap(a => Y.map((y): V3 => (ax === 0 ? [f, y, a] : [a, y, f]))), n) << (2 * i); }); return hex(c); };
+const boxes = D.boxes.map(boxCode).join('');
+// a piece that runs past a cross wall looks into two spaces on one side: cut there (at the cross wall's own face), each part with its own paint
+const split: Record<string, { ax: number; at: number[]; code: string }> = {};
+D.boxes.forEach((b, bi) => { if (!PAINTED.has(b[6])) return; const Y = steps(b[1] - 302, b[4] - 302);
+  for (const [ax, sg] of [[0, 1], [0, -1], [2, 1], [2, -1]]) { if (split[bi] || jamb(b, ax, sg)) continue; const o = 2 - ax, L0 = b[o] as number, L1 = b[3 + o] as number, f = (sg > 0 ? b[3 + ax] : b[ax]) as number; if (L1 - L0 < 0.3) continue;
+    const n = Math.max(2, Math.round((L1 - L0) / 0.125)), runs: { k: number; from: number; to: number }[] = [];
+    for (let i = 0; i < n; i++) { const a = L0 + (L1 - L0) * (i + 0.5) / n, e = L0 + (L1 - L0) * (i + 1) / n, cnt = [0, 0, 0]; for (const y of Y) for (const d of [0.13, 0.26]) { const v = ax === 0 ? seen(f + sg * d, y, a) : seen(a, y, f + sg * d); if (v !== 1) cnt[v === 2 ? 1 : v === 3 || v === 4 ? 2 : 0]++; }
+      const m = Math.max(...cnt), l = runs[runs.length - 1], k = m ? cnt.indexOf(m) : l?.k ?? -1; if (l && (l.k === k || l.k < 0)) { l.to = e; l.k = k; } else runs.push({ k, from: l?.to ?? L0, to: e }); }
+    if (runs.length < 2 || runs.some(r => r.to - r.from < 0.15)) continue;
+    const at = runs.slice(1).map(r => { let best = r.from, d = 0.2; for (const q of D.boxes) if (q !== b && (q[1] as number) < (b[4] as number) && (q[4] as number) > (b[1] as number) && Math.abs((sg > 0 ? q[ax] as number : q[3 + ax] as number) - f) < 0.1) for (const v of [q[o] as number, q[3 + o] as number]) if (Math.abs(v - r.from) < d && v > L0 + 0.02 && v < L1 - 0.02) { d = Math.abs(v - r.from); best = v; } return +best.toFixed(4); });
+    const P = [L0, ...at, L1]; if (P.some((v, i) => i > 0 && v - P[i - 1] < 0.02)) continue;
+    split[bi] = { ax: o, at, code: P.slice(1).map((e, i) => { const p = [...b] as Box; (p as unknown as number[])[o] = P[i]; (p as unknown as number[])[3 + o] = e; return boxCode(p); }).join('') }; } });
+const R = Math.SQRT1_2, prisms = D.prisms.map(p => { if (!PAINTED.has(p.kind)) return '00'; let c = 0; const us = p.pts.map(q => q[0]), ys = p.pts.map(q => q[1]);
+  const inside = (u: number, y: number) => { let t = false; p.pts.forEach((a, i) => { const b = p.pts[(i + 1) % p.pts.length]; if ((a[1] > y) !== (b[1] > y) && u < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])) t = !t; }); return t; };
+  let P = steps(Math.min(...us), Math.max(...us)).flatMap(u => steps(Math.min(...ys), Math.max(...ys)).map(y => [u, y] as const)).filter(q => inside(...q)); if (!P.length) P = [[us.reduce((a, b) => a + b, 0) / us.length, ys.reduce((a, b) => a + b, 0) / ys.length]];
+  [1, -1].forEach((sg, i) => { const f = sg > 0 ? Math.max(...p.n) : Math.min(...p.n), n: V3 = p.axis === 'x' ? [0, 0, sg] : p.axis === 'z' ? [sg, 0, 0] : [sg * R, 0, sg * R]; c |= verdict(P.map(([u, y]): V3 => (p.axis === 'x' ? [u, y - 302, f] : p.axis === 'z' ? [f, y - 302, u] : [f * R + u * R, y - 302, f * R - u * R])), n) << (2 * i); }); return hex(c); }).join('');
+const polys = D.polys.map(p => { if (!PAINTED.has(p.kind)) return '00'; let c = 0; [1, -1].forEach((sg, i) => { const h = p.pts.map(q => (q[0] + q[1]) * sg), top = Math.max(...h), e = p.pts.filter((_, j) => top - h[j] < 0.02); if (e.length < 2) return; const P = [0.2, 0.5, 0.8].flatMap(t => steps(p.bot - 302, p.top - 302).map((y): V3 => [e[0][0] + (e[1][0] - e[0][0]) * t, y, e[0][1] + (e[1][1] - e[0][1]) * t])); c |= verdict(P, [sg * R, 0, sg * R]) << (2 * i); }); return hex(c); }).join('');
+fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'the user, 2026-12-24: every wall facing the mechanical equipment room yellow, no band; A-A-4: stairs, vestibules, corridor "masonry, painted"', boxes, prisms, polys, split }));
+console.log(Object.entries(split).map(([i, s]) => `cut ${i} at ${s.at}: ${s.code}  ${D.srcs[D.boxes[+i][7]].slice(0, 60)}`).join('\n'));
+console.log(`painted: ${ny} faces to the room, ${ns} to the stairs and the corridor; ${mixed} look into both, ${near} told by the air beside them`);
+if (process.argv[3]) for (const [n, el] of [['6', 246], ['5', 258]] as const) { const j = cell(el - 302, Y0), o = Buffer.alloc(NX * NZ); for (let q = 0; q < NX * NZ; q++) o[q] = [255, 0, 200, 150, 100, 60, 230][G[j * NX * NZ + q]]; fs.writeFileSync(process.argv[3] + n + '.pgm', Buffer.concat([Buffer.from(`P5 ${NX} ${NZ} 255\n`), o])); }

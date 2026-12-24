@@ -11,7 +11,8 @@ import { solidFace } from '../world/cutgeom';
 import { meshFacePoly } from './face_poly';
 import { layerOf } from '../world/layers';
 import { devColor, devTone, trueColor } from './plain_colour';
-import { LAYERS, TEX_OF, pageTexture } from './page_textures';
+import { LAYERS, TEX_OF, TINTED, pageTexture } from './page_textures';
+import { faceMat } from '../world/world';
 import type { V3 } from '../core/math';
 
 /** what was built for a level: the group of meshes, the moving solids' meshes by solid id, the draw calls and triangles */
@@ -92,7 +93,7 @@ function boxEdges(b: Box, grid: Map<number, Box[]>, out: number[]) {
 }
 
 function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.faces, lit = s) {
-  const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, tex = CODED || s.glass ? 0 : TEX_OF[s.mat] ?? 0, col = CODED ? devColor(s) : tex ? 0xffffff : trueColor(s.mat);   // (a textured piece carries its tone alone)
+  const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, own = (mat: string): [number, number] => { const x = CODED || s.glass ? 0 : TEX_OF[mat] ?? 0; return [x, CODED ? devColor(s) : x && !TINTED.has(mat) ? 0xffffff : trueColor(mat)]; }, whole = own(s.mat);   // (a textured piece carries its tone alone)
   const ids: number[] = [];
   for (let k = 0; k < 6 + s.cuts.length; k++) {
     if (!((faces >> k) & 1)) continue;
@@ -105,7 +106,7 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
       const f = cf![k]!; n = f.n; W = f.u1 - f.u0; H = f.v1 - f.v0;
       at = l => [l[0] * f.u[0] + l[1] * f.u[1] + l[2] * f.u[2] - f.u0, l[0] * f.v[0] + l[1] * f.v[1] + l[2] * f.v[2] - f.v0];
     }
-    const t = devTone(dirToWorld(lit, n)), r = ((col >> 16) & 255) * t, g = ((col >> 8) & 255) * t, b = (col & 255) * t;
+    const wn = dirToWorld(lit, n), [tex, col] = s.paint ? own(faceMat(s, wn)) : whole, t = devTone(wn), r = ((col >> 16) & 255) * t, g = ((col >> 8) & 255) * t, b = (col & 255) * t;
     // the edges drawn: the face's outline where the polygon runs along its frame
     const uv = poly.map(at), e = 1e-3; let m = 0;
     if (lines) for (let i = 0; i < uv.length; i++) {

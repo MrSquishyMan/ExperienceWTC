@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildSite, BENCH_SPAWN, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
-import { dirToWorld, FACE_UV, solidAABB, type Solid } from '../../src/world/world';
+import { dirToWorld, FACE_UV, solidAABB, faceMat, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
 import { meshFacePoly } from '../../src/render/face_poly';
 import { layerOf } from '../../src/world/layers';
@@ -39,6 +39,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   paint: { base: [0.70, 0.69, 0.66], rough: 0.8 }, enamel: { base: [0.80, 0.80, 0.78], rough: 0.3 }, plywood: { base: [0.45, 0.33, 0.20], rough: 0.75 },
   safety_yellow: { base: [0.70, 0.56, 0.084], rough: 0.85 }, black_paint: { base: [0.039, 0.039, 0.042], rough: 0.85 },
   checker_plate: { base: [0.50, 0.50, 0.50], rough: 0.55, metal: 1 }, galv_deck: { base: [0.36, 0.37, 0.375], rough: 0.7 }, aluminum: { base: [0.80, 0.81, 0.82], rough: 0.45, metal: 1 }, satin_chrome: { base: [0.55, 0.555, 0.55], rough: 0.32, metal: 1 }, hm_door: { base: [0.30, 0.31, 0.32], rough: 0.5 },
+  cmu_yellow: { base: [0.548, 0.394, 0.135], rough: 0.6 }, cmu_cream: { base: [0.638, 0.50, 0.27], rough: 0.6 },
   lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 },
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
@@ -164,8 +165,11 @@ for (const s of w.solids) {
     addSolid(B, s); B.about(c); groups.set(mesh, B); covers.push({ mesh, c });
     continue;
   }
+  // (v2.15.9: a painted wall's faces go to their paint's mesh, laid out as the block's: src/world/world.ts `paint`)
+  const coats = new Map<string, number>(); if (s.paint) for (let k = 0; k < 6 + s.cuts.length; k++) { if (!((s.faces >> k) & 1)) continue; const f = solidFace(s.h, s.cuts, k); if (!f) continue; const m = faceMat(s, dirToWorld(s, f.n)); if (m !== s.mat) coats.set(m, (coats.get(m) ?? 0) | (1 << k)); }
+  let coated = 0; for (const [m, mask] of coats) { coated |= mask; const k = blockKey({ ...s, mat: m }, BLOCK); let B = groups.get(k); if (!B) groups.set(k, (B = new Grow())); addSolid(B, s, mask); }
   const bolt = isBolt(s), key = blockKey(s, BLOCK), half = bolt || weight.get(key)! > HEAVY;
-  for (const [faces, inn] of [[s.faces & ~s.inner, ''], [s.faces & s.inner, 'in']] as [number, string][]) {
+  for (const [faces, inn] of [[s.faces & ~s.inner & ~coated, ''], [s.faces & s.inner & ~coated, 'in']] as [number, string][]) {
     if (!faces) continue;
     const k = (half ? blockKey(s, BLOCK / 2) + '_h' : key) + (bolt || inn ? `__${bolt ? 'bolt' : ''}${inn}` : '');
     let B = groups.get(k); if (!B) groups.set(k, (B = new Grow()));

@@ -185,3 +185,16 @@ Block walls and block-wrapped columns painted cream, a black band about 10" high
 4. **Fixtures** as in those photographs, 4 ft, two tubes, open reflector?  -> no (the user): off Tower A's electrical sheets, one or two tubes.
 5. **Sprayed fireproofing:** on the diagonal bracing only, as A-A-18 notes, the beams overhead left as they are?  -> no (the user): all exposed steel, the asbestos-containing mineral fibre at these levels.
 6. **Beyond the tower's outer wall** (elevator lobby, generator and refrigeration rooms, tenant storage: other contracts): doors shut and locked, saying what is behind; Stair K-1 with its walls built, being on this contract's sheet?  -> yes.
+
+## v2.15.9: the walls' paint
+
+| Space | Paint | Source |
+|---|---|---|
+| Mechanical equipment room, B6 and B5 | yellow, every block face that looks into it, floor to ceiling, no band | the user, 2026-12-24; colour off the photograph of 2026-12-23 |
+| Stair 3, Stair J-4, their vestibules, the corridor | cream | A-A-4 "masonry, painted"; the colour off `106 Floor Stairs.png`: ASSUMED for these levels |
+| Closet, electric closet, shafts, F.E. 50's hoistway | bare block | A-A-4 "unfinished" |
+| Plenum | parging, as before | the user, 2026-12-24 |
+| Openings' jambs, concrete | bare | the layers show (the user's section C/9, B/9) |
+
+Which face looks into which space: `tools/plans/b6_paint.ts` fills the air of each from one point (cells of 3"; masonry, floors, shut doors and steel stop it).  Sixteen pieces run past a cross wall and look into
+two spaces on one side: cut there (`split` in `b6_paint.json`).
