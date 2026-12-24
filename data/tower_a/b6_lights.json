@@ -113,7 +113,7 @@
 "type": "FE",
 "circuit": "STAIR-J4",
 "wall": "+x",
-"face": 89.5
+"face": 89.4997
 },
 {
 "level": "B6",
@@ -533,7 +533,7 @@
 "type": "FE",
 "circuit": "STAIR-3",
 "wall": "-z",
-"face": -6.0833
+"face": -6.0837
 },
 {
 "level": "B6",
@@ -751,7 +751,7 @@
 "type": "FH",
 "circuit": "LPC-3",
 "wall": "+z",
-"face": 37.9582
+"face": 38.0417
 },
 {
 "level": "B6",
@@ -1105,7 +1105,7 @@
 "type": "FH",
 "circuit": "LPC-3",
 "wall": "-z",
-"face": -42.0417
+"face": -41.8753
 },
 {
 "level": "B6",
@@ -1155,7 +1155,7 @@
 "type": "FE",
 "circuit": "STAIR-J4",
 "wall": "+x",
-"face": 89.5
+"face": 89.4997
 },
 {
 "level": "B5",
@@ -1325,7 +1325,7 @@
 "type": "FH",
 "circuit": "LPC-11",
 "wall": "+x",
-"face": 3.4167
+"face": 3.4163
 },
 {
 "level": "B5",
@@ -1367,7 +1367,7 @@
 "type": "FH",
 "circuit": "LPC-11",
 "wall": "-z",
-"face": 11.2917
+"face": 11.2913
 },
 {
 "level": "B5",

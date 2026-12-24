@@ -1,0 +1,98 @@
+// TOWER A: the lights and the signs of B6 and B5 (v2.15.7).
+//   Places: data/tower_a/b6_lights_hung.json and b6_signs.json (tools/plans/b6_light_place.ts), read off E-A-2 and E-A-3 rev 1, each light on its circuit.
+//   The sheets give place, height (10'-0", brackets 7'-6") and circuit, no make or number of tubes ("as specified"); the user (2026-12-24): fluorescent, single or double tube.  So, ASSUMED:
+//   FD two 40 W T12 lamps under an open white reflector, on two stems; FE and FH one lamp on a bare channel; X-2 a lit box with red letters; R a porcelain lampholder with its bulb.
+//   Signs (the user): inside the stairs a cream plate with black letters, as 106's; at the rooms black with white raised letters and braille.
+import { yOf } from '../core/units';
+import type { V3 } from '../core/math';
+import type { World } from '../world/world';
+import { Kit } from '../gen/kit';
+import { letter, braille, textWidth } from '../gen/lettering';
+import L from '../../data/tower_a/b6_lights_hung.json';
+import N from '../../data/tower_a/b6_signs.json';
+
+interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number; at?: number; y: number; stems?: number[][] }
+interface Sign { kind: string; lines: string[]; k: number; sg: number; face: number; at: number; y: number; w: number; h: number; door: string }
+const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', LAMP = 'lamp', COOL: V3 = [0.98, 1.0, 1.06];
+/** depth of a single lamp's channel fixture, from its lamp's front to its back */
+const STRIP = i(4), RISE = i(5.9), RAISED = i(0.07);   // (letters stand 0.07" proud: the standard's 1/32" would lie in the plate's plane for the viewer)
+
+/** a T12 lamp, 47 1/4" of glass with its caps, in its two holders; the holders' feet at y1 */
+function lamp(K: Kit, y: number, d: number, y1: number) {
+  K.turn([0, y, d], 'z', [[-i(23.1), i(0.75)], [i(23.1), i(0.75)]], LAMP, 'a 40 W T12 fluorescent lamp, 48"', 'lamp');
+  for (const s of [-1, 1]) {
+    K.turn([0, y, d], 'z', [[s * i(23.1), i(0.73)], [s * i(23.62), i(0.73)]], 'aluminum', 'its cap', 'cap');
+    K.box(s * i(23.62), y - i(0.7), d - i(0.45), s * i(24), y1, d + i(0.45), WHITE, 'its lampholder', 'holder');
+  }
+}
+/** two lamps under a reflector: y = 0 its lip, its back at RISE */
+function reflector(K: Kit) {
+  const g = i(0.05), W = 'open reflector, white enamelled steel, 12" wide', y = i(3.9);
+  K.box(-i(24), y, -i(2.125), i(24), RISE, i(2.125), WHITE, 'the housing of its ballast, 4 1/4" x 2"', 'housing');
+  for (const s of [-1, 1]) {
+    K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], [[s * i(2.125), y], [s * i(6), i(0.6)], [s * (i(6) - g), i(0.6)], [s * i(2.125), y - g * 1.3]], -i(24), i(24), WHITE, W, 'hood');
+    K.box(-i(24), 0, s * (i(6) - g), i(24), i(0.6), s * i(6), WHITE, `${W}, its lip`, 'hood');
+    K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], [[-i(6), 0], [i(6), 0], [i(6), i(0.6)], [i(2.125), y], [-i(2.125), y], [-i(6), i(0.6)]], s > 0 ? i(24) : -i(24) - g, s > 0 ? i(24) + g : -i(24), WHITE, `${W}, its end`, 'hood');
+    lamp(K, i(1.7), s * i(2.3), i(2.9));
+    for (const e of [-1, 1]) K.box(e * i(23.62), i(2.9), s * i(1.5), e * i(24), y, s * i(2.1), WHITE, 'its lampholder\'s bracket', 'holder');
+  }
+}
+/** one lamp on a channel: y = 0 the lamp's front, its back at STRIP */
+function strip(K: Kit) {
+  K.box(-i(24.2), i(2), -i(2.125), i(24.2), STRIP, i(2.125), WHITE, 'its channel, the ballast inside, 4 1/4" x 2"', 'housing');
+  lamp(K, i(0.8), 0, i(2));
+}
+
+export function buildB6Lights(w: World): { notes: string[] } {
+  const shown = () => w.solids.length; let lit = 0;
+  const glow = (n0: number, c: V3, u: V3, v: V3, n: V3, lumens: number, color: V3, circuit: string, src: string) => { if (shown() > n0) { w.emitter({ c, u, v, n, lumens, color, circuit, src }); lit++; } };   // (not where the layer is hidden)
+  for (const f of L.fixtures as Fx[]) {
+    const src = `E-A-${f.level === 'B6' ? 2 : 3} rev 1: ${f.type}, circuit ${f.circuit}`, X = f.along === 'x', z: V3 = X ? [1, 0, 0] : [0, 0, 1], d: V3 = X ? [0, 0, 1] : [1, 0, 0], n0 = shown();
+    if (f.type[0] === 'F' && f.wall) {
+      const k = f.wall[1] === 'x' ? 0 : 2, sg = f.wall[0] === '+' ? 1 : -1, into: V3 = k === 0 ? [sg, 0, 0] : [0, 0, sg], out: V3 = [-into[0], 0, -into[2]], v = f.face! - sg * STRIP;
+      const K = new Kit(w, { o: k === 0 ? [v, yOf(f.y), f.z] : [f.x, yOf(f.y), v], z, y: into, d: UP }, src, 'arch:light'); strip(K);
+      glow(n0, K.at(0, -i(0.1), 0), [z[0] * i(23), 0, z[2] * i(23)], [0, i(0.75), 0], out, 2900, COOL, f.circuit, src);
+    } else if (f.type[0] === 'F') {
+      const one = f.type === 'FE', K = new Kit(w, { o: [f.x, yOf(f.y) + (one ? RISE - STRIP : 0), f.z], z, y: UP, d }, src, 'arch:light');
+      if (one) strip(K); else reflector(K);
+      for (const [s, top] of f.stems ?? []) {
+        const t = yOf(top) - yOf(f.y);
+        K.turn([i(s), 0, 0], 'y', [[RISE, i(0.34)], [t - i(1), i(0.34)]], WHITE, 'its stem', 'stem'); K.turn([i(s), 0, 0], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
+      }
+      glow(n0, K.at(0, one ? -i(0.1) : 0, 0), [z[0] * i(23), 0, z[2] * i(23)], [d[0] * i(one ? 0.75 : 5.9), 0, d[2] * i(one ? 0.75 : 5.9)], [0, -1, 0], one ? 2900 : 4600, COOL, f.circuit, src);
+    } else if (f.type === 'X-2') {
+      const k = f.wall![1] === 'x' ? 0 : 2, sg = f.wall![0] === '+' ? 1 : -1, a = f.at!, into: V3 = k === 0 ? [sg, 0, 0] : [0, 0, sg], K = new Kit(w, { o: k === 0 ? [f.face!, yOf(f.y), a] : [a, yOf(f.y), f.face!], z: k === 0 ? [0, 0, 1] : [1, 0, 0], y: UP, d: into }, src, 'arch:light');
+      K.box(-i(6), 0, -i(3.2), i(6), i(7.5), 0, WHITE, 'exit light: its box, 12" x 7 1/2"', 'exit');
+      K.box(-i(5.5), i(0.5), -i(3.3), i(5.5), i(7), -i(3.2), 'sign_cream', 'its lens', 'exit');
+      const F = new Kit(w, { o: K.at(0, 0, -i(3.3)), z: K.f.z, y: UP, d: into }, src, 'arch:light');
+      letter(F, 'EXIT', 0, i(1.75), i(4), RAISED, 'sign_red', 'its letters', 'exit', flipped(k, sg));
+      glow(n0, K.at(0, i(3.75), -i(3.4)), k === 0 ? [0, 0, i(5.5)] : [i(5.5), 0, 0], [0, i(3.2), 0], [-into[0], 0, -into[2]], 120, [1.25, 0.93, 0.7], f.circuit, src);
+    } else {
+      const K = new Kit(w, { o: [f.x, yOf(f.y), f.z], z: [0, 0, 1], y: UP, d: [1, 0, 0] }, src, 'arch:light');
+      K.turn([0, 0, 0], 'y', [[-i(1.5), i(1.3)], [-i(0.6), i(2.25)], [0, i(2.25)]], 'enamel', 'porcelain lampholder', 'holder');
+      K.turn([0, 0, 0], 'y', [[-i(5.4), i(0.5)], [-i(5.1), i(0.95)], [-i(4.3), i(1.19)], [-i(3.5), i(1.05)], [-i(2.4), i(0.6)], [-i(1.5), i(0.52)]], LAMP, 'its bulb, 100 W', 'lamp');
+      glow(n0, [f.x, yOf(f.y) - i(5.5), f.z], [i(1), 0, 0], [0, 0, i(1)], [0, -1, 0], 1600, [1.25, 0.93, 0.7], f.circuit, src);
+    }
+  }
+  for (const s of N.signs as Sign[]) sign(w, s);
+  return { notes: [`B6 and B5: ${lit} lights on ${new Set((L.fixtures as Fx[]).map(f => f.circuit)).size} circuits, ${N.signs.length} signs`] };
+}
+/** seen from before the wall (its way in: `sg` on x or z), does the frame's z run from right to left?  The reader's right is into x up */
+const flipped = (k: number, sg: number) => (k === 0 ? sg < 0 : sg > 0);
+
+function sign(w: World, s: Sign) {
+  const into: V3 = s.k === 0 ? [s.sg, 0, 0] : [0, 0, s.sg], stair = s.kind === 'stair', T = i(0.125), src = `the user, 2026-12-24 (${stair ? '106 Floor Stairs.png' : 'black, white letters, braille'}): sign at ${s.door}`;
+  const o: V3 = s.k === 0 ? [s.face, yOf(s.y), s.at] : [s.at, yOf(s.y), s.face], z: V3 = s.k === 0 ? [0, 0, 1] : [1, 0, 0], K = new Kit(w, { o, z, y: UP, d: into }, src, 'arch:sign'), W = s.w / 2, H = s.h / 2, fl = flipped(s.k, s.sg);
+  const t = stair ? i(0.75) : T, F = new Kit(w, { o: K.at(0, 0, -t), z, y: UP, d: into }, src, 'arch:sign');
+  K.box(-W, -H, -t, W, H, 0, stair ? 'sign_cream' : 'black_paint', 'its plate', 'plate');
+  if (stair) {   // the photograph's: the stair's name, FLOOR small, the floor's figures large, all from one left edge; a screw at each corner
+    const L0 = (fl ? 1 : -1) * (W - i(1.2)), room = s.w - i(2.4), h = Math.min(i(1.5), room / textWidth(s.lines[0]));
+    letter(F, s.lines[0], L0, H - i(1.2) - h, h, RAISED, 'black_paint', 'its letters', 'letter', fl, true);
+    letter(F, s.lines[1], L0, H - i(3.9), i(0.95), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
+    letter(F, s.lines[2], L0, -H + i(1.2), i(4.4), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
+    for (const a of [-1, 1]) for (const b of [-1, 1]) F.turn([a * (W - i(0.5)), b * (H - i(0.5)), 0], 'd', [[-RAISED, i(0.12)], [0, i(0.17)]], 'satin_chrome', 'a screw', 'screw');
+  } else {
+    let y = H - i(0.55); for (const l of s.lines) { y -= i(1); letter(F, l, 0, y, i(1), RAISED, WHITE, 'its letters, 1" high, raised', 'letter', fl); y -= i(0.4); }
+    y -= i(0.1); for (const l of s.lines) { braille(F, l, 0, y, RAISED, WHITE, 'its braille', 'braille', fl); y -= i(0.45); }
+  }
+}

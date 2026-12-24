@@ -3,18 +3,22 @@
 //   against the underside.  FE without a wall: against the underside.  E-A-2 note 1 gives the places as approximate: a light stands aside (by the least
 //   that will do, 4 ft at most) only where something built is in its way.
 // usage: npx esbuild tools/plans/b6_light_place.ts --bundle --platform=node --format=esm --outfile=<tmp>/place.mjs --loader:.json=json
-//        node --max-old-space-size=8192 <tmp>/place.mjs data/tower_a/b6_lights_hung.json
+//        node --max-old-space-size=8192 <tmp>/place.mjs data/tower_a/b6_lights_hung.json data/tower_a/b6_signs.json
+//   v2.15.7: the lights on walls too (7'-6" over the floor or the landing they serve, lower where something is in the way), the exit lights over the stairs' doors,
+//   the lampholders in the closets, and the signs beside the doors (data/tower_a/b6_signs.json).
 import { buildSite } from '../../src/scenes/site';
 import { solidAABB, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
 import { dirToWorld } from '../../src/world/world';
 import type { V3 } from '../../src/core/math';
 import D from '../../data/tower_a/b6_lights.json';
+import WALLS from '../../data/tower_a/b6_walls.json';
+import { textWidth, brailleWidth } from '../../src/gen/lettering';
 import fs from 'node:fs';
 const IN = 1 / 12, RISE = 5.9 * IN, HL = 24.5 * IN, HW = 6.1 * IN, CAN = 2.1 * IN;   // the fixture's lip to its housing's top, half its length and width, its canopy's radius
 interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number }
 const w = buildSite({ faces: false }).world;
-const S = w.solids.filter(s => !s.tag.startsWith('arch:light')).map(s => ({ s, b: solidAABB(s) })).filter(q => q.b.max[1] > 242 - 302 && q.b.min[1] < 292 - 302 && q.b.max[0] > -108 && q.b.min[0] < 108 && q.b.max[2] > -108 && q.b.min[2] < 108);
+const S = w.solids.filter(s => !/^arch:(light|sign)/.test(s.tag)).map(s => ({ s, b: solidAABB(s) })).filter(q => q.b.max[1] > 242 - 302 && q.b.min[1] < 292 - 302 && q.b.max[0] > -108 && q.b.min[0] < 108 && q.b.max[2] > -108 && q.b.min[2] < 108);
 const cells = new Map<string, typeof S>(), key = (x: number, z: number) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`;
 for (const q of S) for (let i = Math.floor(q.b.min[0] / 4); i <= Math.floor(q.b.max[0] / 4); i++) for (let k = Math.floor(q.b.min[2] / 4); k <= Math.floor(q.b.max[2] / 4); k++) { const c = `${i},${k}`; if (!cells.has(c)) cells.set(c, []); cells.get(c)!.push(q); }
 /** the solid's lowest height over (x, z), by its own faces, or null */
@@ -58,6 +62,61 @@ for (const p of D.fixtures as Fx[]) {
   if (off > 0.01) console.log('aside', p.level, p.type, p.x, p.z, `by ${off.toFixed(2)} ft`);
   out.push({ ...p, x: r(got.x), z: r(got.z), y: r(got.y + 302), stems: got.stems.map(([s, t]) => [s, r(t + 302)]) });
 }
+// ---------------------------------------------------------------- on the walls
+const R4 = (v: number) => +v.toFixed(4), WALL_TOP = 262.75 - 302, waits: string[] = [];
+const solidAt = (x: number, y: number, z: number) => (cells.get(key(x, z)) ?? []).some(({ s, b }) => { if (!/^arch:(b6w|b5|fdn)/.test(s.tag) || b.min[0] > x || b.max[0] < x || b.min[1] > y || b.max[1] < y || b.min[2] > z || b.max[2] < z) return false; const q = under(s, x, z); return !!q && q[0] <= y && q[1] >= y; });
+/** a plate a (along the wall) by y, `deep` before the face f of a wall that lies toward sg on the axis k (0: x, 2: z): masonry behind all of it, nothing before it */
+const fits = (k: number, sg: number, f: number, a0: number, a1: number, y0: number, y1: number, deep: number, bear = 1) => {   // (bear: the share of its length that must bear on the wall, about its middle)
+  for (let i = 0; i <= 8; i++) for (let j = 0; j <= 4; j++) { const a = (a0 + a1) / 2 + (a1 - a0) * bear * (i / 8 - 0.5), y = y0 + (y1 - y0) * j / 4, d = f + sg * 0.04; if (!(k === 0 ? solidAt(d, y, a) : solidAt(a, y, d))) return false; }
+  const n = f - sg * deep, m = f - sg * 0.002, lo = Math.min(n, m), hi = Math.max(n, m); return k === 0 ? clear(lo, y0, a0, hi, y1, a1) : clear(a0, y0, lo, a1, y1, hi); };
+for (const p of D.fixtures as Fx[]) {
+  if (!p.wall) continue;
+  const k = p.wall[1] === 'x' ? 0 : 2, sg = p.wall[0] === '+' ? 1 : -1, a = k === 0 ? p.z : p.x, base = (p.level === 'B6' ? 242 : 253) - 302; let fl = base, y = 0, face = p.face!, ok = false;
+  for (const { s } of cells.get(key(p.x, p.z)) ?? []) { if (!/slab|platform/.test(s.tag)) continue; const q = under(s, p.x, p.z); if (q && q[1] > fl && q[1] < base + 7) fl = q[1]; }   // (the landing or raised floor under it)
+  // (its place along the wall first, all of it bearing on the wall within 2 ft; else its middle half: B6's by 806 is drawn on the column, 2'-6" wide; the face within 3 1/2": the parging, a pilaster)
+  let sh = 0; search: for (const bear of [1, 0.5]) for (let q = 0; q <= 16; q++) for (const e of q ? [1, -1] : [1]) for (let d = 0; d <= 12; d++) for (let v = 0; v <= 7; v++) for (const g of v ? [-1, 1] : [1]) {
+    const f = p.face! + sg * g * v * IN / 2, c = a + e * q / 8; y = fl + 7.5 - d * IN; if (fits(k, sg, f, c - HL, c + HL, y - 2.3 * IN, y + 2.3 * IN, 4.1 * IN, bear)) { ok = true; face = f; sh = e * q / 8; break search; } }
+  if (!ok) { if (fl + 7.5 > WALL_TOP) waits.push(`${p.level} ${p.type} at ${p.x}, ${p.z}: 7'-6" over El ${(fl + 302).toFixed(2)} finds no room under B4's slab: on B4's wall, with that level`); else { bad++; console.log('NO PLACE on the wall', p, fl + 302, [...blame].slice(0, 4)); } continue; }
+  console.log('on the wall', p.level, p.type, p.x, p.z, `El ${(y + 302).toFixed(2)}, ${(y - fl).toFixed(2)} ft over El ${(fl + 302).toFixed(2)}${sh ? `, ${sh} ft along the wall` : ''}`); out.push({ ...p, [k === 0 ? 'z' : 'x']: R4(a + sh), face: R4(face), y: R4(y + 302) });
+}
+interface Dr { name: string; axis: string; n: number[]; m: number; w: number; h: number; base: number; curb: number; hinge: number; leaves: number }
+const doors = (WALLS as unknown as { doors: Dr[] }).doors;
+for (const p of D.fixtures as Fx[]) {
+  if (p.type === 'X-2') {   // over the door beside it, on the side it is drawn on
+    const at = (d: Dr) => (d.axis === 'x' ? Math.hypot(p.x - d.m, p.z - d.n[0]) : Math.hypot(p.z - d.m, p.x - d.n[0])), d = doors.filter(q => (q.base < 250) === (p.level === 'B6')).sort((a, b) => at(a) - at(b))[0];
+    const k = d.axis === 'x' ? 2 : 0, v = k === 2 ? p.z : p.x, sg = v > d.n[1] - 0.02 ? -1 : 1, f = sg < 0 ? d.n[1] : d.n[0], head = d.base + d.curb + d.h - 302; let y = head + 2.5 * IN, n = 0;
+    while (n++ < 24 && !fits(k, sg, f, d.m - 6.3 * IN, d.m + 6.3 * IN, y, y + 7.6 * IN, 3.6 * IN)) y += IN;
+    if (n > 24) { bad++; console.log('NO PLACE for the exit light', p, d.name, [...blame].slice(0, 4)); continue; }
+    console.log('exit light over the door of', d.name, `its foot ${((y - head) * 12).toFixed(1)}" over the opening, drawn ${at(d).toFixed(1)} ft off`); out.push({ ...p, wall: (sg > 0 ? '+' : '-') + 'xyz'[k], face: f, at: d.m, y: R4(y + 302) });
+  } else if (p.type === 'R') {
+    const m = over(p.x, p.z, 242 - 302 + 7), r = 2.4 * IN; let ok = m.v < 1e8 && m.v < WALL_TOP + 1.3;
+    for (let t = 0; t < 8 && ok; t++) ok = Math.abs(over(p.x + r * Math.cos(t * 0.7854), p.z + r * Math.sin(t * 0.7854), 242 - 302 + 7).v - m.v) < 1e-4;
+    if (!ok || p.x < -5) { waits.push(`${p.level} R at ${p.x}, ${p.z}: ${p.x < -5 ? "in F.E. 50's pit, with its parts" : 'no flat underside'}`); continue; }
+    console.log('lampholder', p.x, p.z, 'under', m.tag, `El ${(m.v + 302).toFixed(2)}`); out.push({ ...p, y: R4(m.v + 302) });
+  }
+}
+// ---------------------------------------------------------------- the signs: [door, base, side it is read from (+1: the wall's higher face), kind, lines]
+const SIGNS: [string, number, number, 'room' | 'stair', string[]][] = [
+  ['the A.C. transfer plenum', -69.42, -1, 'room', ['A.C. TRANSFER', 'PLENUM']], ['the A.C. transfer plenum', 42.3, 1, 'room', ['A.C. TRANSFER', 'PLENUM']],
+  ['the corridor', 17.5, 1, 'room', ['CORRIDOR']],   // (inside the corridor no wall is left beside its 5 ft pair)
+  ['the elevator lobby', 5.45, 1, 'room', ['ELEVATOR LOBBY']],
+  ['the refrigeration room', -43.95, -1, 'room', ['REFRIGERATION', 'ROOM']], ["the refrigeration room's maintenance shop", 85, -1, 'room', ['MAINTENANCE', 'SHOP']],
+  ['Electric Closet C', 5.72, 1, 'room', ['ELECTRIC', 'CLOSET C']], ['Electric Closet C', 9.2, 1, 'room', ['ELECTRIC', 'CLOSET C']],
+  ['Stair 3', 17.66, 1, 'room', ['STAIR 3']], ['Stair 3', 17.66, -1, 'stair', ['STAIRWAY 3', 'FLOOR', 'B6']],
+  ["Stair J-4's vestibule", -97.17, -1, 'room', ['STAIR J-4']], ['Stair J-4', -96.21, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B6']],
+  ['Stair J-4', -99.96, -1, 'room', ['STAIR J-4']], ['Stair J-4', -99.96, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B5']]];
+const signs: unknown[] = [];
+for (const [name, m, side, kind, lines] of SIGNS) {
+  const d = doors.find(q => q.name === name && Math.abs(q.m - m) < 0.02); if (!d) throw new Error('no such door: ' + name);
+  const k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], w = kind === 'stair' ? 12 * IN : Math.max(8 * IN, Math.max(...lines.map(l => Math.max(textWidth(l) * IN, brailleWidth(l)))) + 1.5 * IN), h = kind === 'stair' ? 11 * IN : (1.4 * lines.length + 0.45 * lines.length + 1.15) * IN;
+  const y = d.base + d.curb - 302 + 5, latch = d.leaves === 2 ? 1 : -d.hinge; let got = NaN;
+  for (let j = 0; j <= 42 && isNaN(got); j++) for (const e of [latch, -latch]) { const c = d.m + e * (d.w / 2 + 4 * IN + w / 2 + j * IN); if (fits(k, sg, f, c - w / 2 - IN / 2, c + w / 2 + IN / 2, y - h / 2 - IN / 2, y + h / 2 + IN / 2, 2 * IN)) { got = c; break; } }
+  if (isNaN(got)) { bad++; console.log('NO PLACE for the sign', name, side, lines, [...blame].slice(0, 5)); continue; }
+  console.log('sign', lines.join(' '), 'by', name, `${((Math.abs(got - d.m) - d.w / 2 - w / 2) * 12).toFixed(0)}" from the opening, ${(got > d.m) === (latch > 0) ? 'latch' : 'hinge'} side`);
+  signs.push({ kind, lines, k, sg, face: f, at: R4(got), y: R4(y + 302), w: R4(w), h: R4(h), door: name });
+}
+for (const v of waits) console.log('WAITS', v);
 for (const [k, n] of how) console.log(String(n).padStart(4), k);
-fs.writeFileSync(process.argv[2], JSON.stringify({ src: D.src, fixtures: [...out, ...(D.fixtures as Fx[]).filter(p => p.type[0] !== 'F' || p.wall)] }, null, 0).replace(/\},\{/g, '},\n{'));
-console.log(`${out.length} hung lights placed, ${bad} without a place`); process.exitCode = bad ? 1 : 0;
+fs.writeFileSync(process.argv[2], JSON.stringify({ src: D.src, waits, fixtures: out }, null, 0).replace(/\},\{/g, '},\n{'));
+fs.writeFileSync(process.argv[3], JSON.stringify({ src: "the user, 2026-12-24: 106 Floor Stairs.png inside the stairs, black with white letters and braille at the rooms; the names off A-A-8, 9, 11, 18", signs }, null, 0).replace(/\},\{/g, '},\n{'));
+console.log(`${out.length} fixtures and ${signs.length} signs placed, ${waits.length} wait, ${bad} without a place`); process.exitCode = bad ? 1 : 0;

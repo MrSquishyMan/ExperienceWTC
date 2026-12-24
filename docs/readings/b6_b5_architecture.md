@@ -157,6 +157,7 @@ All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 2
 ## F.E. 50, the only elevator on these levels
 - Hoistway 9'-6" x 9'-11", pit 18'-0" (El 224), 8" beam pockets, tie-down channels, two buffers 1'-0" (?) with braces, iron ladder to 3'-0" over the floor, inserts 1'-6" under it, access opening 2'-0" x 4'-0" (?), sump.
 - **Entrance on B6 only**; B5 is passed without a door.  4'-6" x 7'-6", hollow metal; sill N, jamb B (6" block, 7 3/4" frame), head H (lantern box 8 1/2" high with the direction indicator, bent plate header, metal fascia).  A-A-11 agrees with L-A-14.
+- **The pit's floor (v2.15.7):** L-A-14 rev 3 (1967) has 18'-0" (El 224); the pit's own structural detail 8-AB4-4.1 has El 227'-0", with 703 / 803's plates at "El 227.00": built so, 15'-0" deep; the buffers, channels and ladder go by that.
 
 ## Lights (E-A-2, E-A-3)
 - Type FD: fluorescent, hung 10'-0" over the floor (B5: over the plenum's roof); FH: wall bracket, 7'-6"; FE in the stairs; B-1: vapour-tight incandescent in the machines' casings (those wait for the machines); FD-E: on the emergency panel; X-2: exit lights at the stairs' doors; R: porcelain lampholders in the closets and the pit.
@@ -164,6 +165,7 @@ All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 2
 - **Read for v2.15.2 (`tools/plans/b6_lights.py` -> `data/tower_a/b6_lights.json`, 184 fixtures inside the footprint):** B6 112 FD, 22 FD-E, 6 FE, 3 X-2, 3 R; B5 31 FD, 4 FD-E, 3 FE; each with its circuit (LPC-1 to 11, ERPCSL5A-2, 4, 6).  The symbol is 4'-1" long: 4 ft lamps.  Left out: the elevator lobby (FC1) and Stair K-1.
 - E-A-1 gives **no number of tubes** ("number and type of lamps as specified"); the user (2026-12-24): single or double tube.
 - **Heights:** B6's hang free at 10'-0"; under the plenum's lowered roof and B5's casings they go against the underside.  **B5: E-A-3's 10'-0" does not fit,** B4's slab is 9'-9" over the floor there (El 262.75): against the slab.
+- **Built in v2.15.7:** 181.  Brackets 7'-6" over the floor *or the landing* they serve (Stair J-4's El 247.2, Stair 3's El 248.9); lower where something is over them: in the plenum's northwest corner 7'-1" (casing El 249.3), B5's 6'-11" (B4's slab).  By 806 the bracket is drawn on the column's block, 2'-6" wide: its ends stand free.  The exit lights over the door they are drawn beside.
 - **Signs (the user, 2026-12-24), off `106 Floor Stairs.png`:** cream panels, a black head with cream letters ("RE-ENTRY"), black letters under it; the stair's plate "STAIRWAY C / FLOOR / 106", the figures large; elsewhere black room labels, white text, braille.
 
 ## Standpipes with hose rack, 125 ft of 1 1/2" hose (P-A-2; the 1990s plan "Level B6" shows the same five)

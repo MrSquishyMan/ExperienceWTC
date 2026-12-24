@@ -1,0 +1,95 @@
+// Generator: signs' lettering (v2.15.7): a bold sans serif capital (the towers' signs: `106 Floor Stairs.png`) in convex pieces that meet and never overlap, and braille.
+// A letter is 1 high; its strokes 0.16; text is set in the frame of a Kit: z along the line, y up, d into the wall (raised letters stand at -d).
+import type { Kit } from './kit';
+import type { P2 } from './plate';
+type Poly = P2[];
+const S = 0.16, H = S / 2, T = 1 - H, B = H;
+const rect = (x0: number, y0: number, x1: number, y1: number): Poly => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+/** the part of a polygon with a x + b y <= c */
+function clip(p: Poly, a: number, b: number, c: number): Poly {
+  const out: Poly = [], v = (q: P2) => a * q[0] + b * q[1] - c;
+  p.forEach((q, i) => { const r = p[(i + 1) % p.length], s = v(q), t = v(r); if (s <= 1e-9) out.push(q); if (s < -1e-9 && t > 1e-9 || s > 1e-9 && t < -1e-9) { const k = s / (s - t); out.push([q[0] + (r[0] - q[0]) * k, q[1] + (r[1] - q[1]) * k]); } });
+  return out;
+}
+/** a stroke along its middle line, its corners rounded by r, cut square at the ends, mitred where two pieces meet */
+function stroke(pts: P2[], closed = false, r = 0.22): Poly[] {
+  const n = pts.length, L: P2[] = [];
+  pts.forEach((p, i) => {
+    if (!closed && (i === 0 || i === n - 1)) { L.push(p); return; }
+    const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    const q = Math.min(r, la / (closed || i > 1 ? 2 : 1), lb / (closed || i < n - 2 ? 2 : 1)), u: P2 = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], v: P2 = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb];
+    for (let k = 0; k <= 5; k++) { const t = Math.PI / 2 * k / 5, s = 1 - Math.sin(t), c = 1 - Math.cos(t); L.push([p[0] + (u[0] * s + v[0] * c) * q, p[1] + (u[1] * s + v[1] * c) * q]); }   // (all its corners are square)
+  });
+  const M = L.filter((p, i) => i === 0 || Math.hypot(p[0] - L[i - 1][0], p[1] - L[i - 1][1]) > 1e-6), m = M.length;
+  if (closed && Math.hypot(M[0][0] - M[m - 1][0], M[0][1] - M[m - 1][1]) < 1e-6) M.pop();
+  const N = M.length, dir = (i: number): P2 => { const p = M[i % N], q = M[(i + 1) % N], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+  const off = M.map((_, i): P2 => { const a = !closed && i === 0 ? dir(0) : dir(i + N - 1), b = !closed && i === N - 1 ? a : dir(i), k = H / (1 + a[0] * b[0] + a[1] * b[1]); return [-(a[1] + b[1]) * k, (a[0] + b[0]) * k]; });
+  return Array.from({ length: closed ? N : N - 1 }, (_, i) => { const j = (i + 1) % N; return [[M[i][0] - off[i][0], M[i][1] - off[i][1]], [M[j][0] - off[j][0], M[j][1] - off[j][1]], [M[j][0] + off[j][0], M[j][1] + off[j][1]], [M[i][0] + off[i][0], M[i][1] + off[i][1]]] as Poly; });
+}
+/** two legs from the top meeting at the foot (y0), h their width on the level */
+function vee(x0: number, w: number, h: number, y0 = 0): Poly[] {
+  const m = w / 2, y = y0 + (1 - y0) * (h / 2) / (m - h / 2), a: Poly = [[0, 1], [m - h / 2, y0], [m, y0], [m, y], [h, 1]];
+  return [a.map(([x, v]): P2 => [x0 + x, v]), a.map(([x, v]): P2 => [x0 + w - x, v])];
+}
+/** two bowls one over the other (B, 3): the lower one whole, the upper's end (x0 .. x1) brought down on to its shoulder */
+function bowls(up: P2[], low: P2[], x0: number, x1: number): Poly[] {
+  const a = stroke(up, false, 0.2), b = stroke(low, false, 0.2), y = up[up.length - 1][1];
+  return [...a, ...b, ...b.map(([p, q]): Poly => clip(clip([p, [p[0], y], [q[0], y], q], -1, 0, -x0), 1, 0, x1)).filter((p, i) => b[i][0][1] > 0.4 && b[i][0][0] - b[i][1][0] > 1e-6 && p.length > 2 && Math.abs(p.reduce((v, r, k) => v + r[0] * p[(k + 1) % p.length][1] - p[(k + 1) % p.length][0] * r[1], 0)) > 1e-5)];
+}
+const turned = (P: Poly[]): Poly[] => P.map(p => p.map(([x, y]): P2 => [x, 1 - y]));
+const stem = rect(0, 0, S, 1);
+const G: Record<string, [number, () => Poly[]]> = {
+  ' ': [0.28, () => []], '.': [0.18, () => [rect(0, 0, 0.18, 0.18)]], '-': [0.36, () => [rect(0, 0.38, 0.36, 0.54)]],
+  A: [0.76, () => [...turned(vee(0, 0.76, 0.19)), (() => { const e = (y: number) => 0.19 + (0.38 - 0.095) * y; return [[e(0.2), 0.2], [0.76 - e(0.2), 0.2], [0.76 - e(0.35), 0.35], [e(0.35), 0.35]] as Poly; })()]],
+  B: [0.68, () => [stem, ...bowls([[S, T], [0.56, T], [0.56, 0.6]], [[S, B], [0.6, B], [0.6, 0.52], [S, 0.52]], 0.48, 0.64)]],
+  C: [0.7, () => stroke([[0.62, 0.68], [0.62, T], [H, T], [H, B], [0.62, B], [0.62, 0.32]])],
+  D: [0.7, () => [stem, ...stroke([[S, T], [0.62, T], [0.62, B], [S, B]])]],
+  E: [0.58, () => [stem, rect(S, 0, 0.58, S), rect(S, 0.42, 0.54, 0.58), rect(S, 1 - S, 0.58, 1)]],
+  F: [0.56, () => [stem, rect(S, 0.42, 0.52, 0.58), rect(S, 1 - S, 0.56, 1)]],
+  G: [0.72, () => [...stroke([[0.64, 0.7], [0.64, T], [H, T], [H, B], [0.64, B], [0.64, 0.38]]), rect(0.38, 0.38, 0.72, 0.53)]],
+  H: [0.7, () => [stem, rect(0.7 - S, 0, 0.7, 1), rect(S, 0.42, 0.7 - S, 0.58)]],
+  I: [S, () => [stem]],
+  J: [0.58, () => stroke([[0.5, 1], [0.5, B], [H, B], [H, 0.32]])],
+  L: [0.56, () => [stem, rect(S, 0, 0.56, S)]],
+  M: [0.84, () => [stem, rect(0.84 - S, 0, 0.84, 1), ...vee(0, 0.84, 0.2).map(p => clip(clip(p, -1, 0, -S), 1, 0, 0.84 - S))]],
+  N: [0.7, () => [stem, rect(0.7 - S, 0, 0.7, 1), clip(clip([[0, 1], [0.5, 0], [0.7, 0], [0.2, 1]], -1, 0, -S), 1, 0, 0.7 - S)]],
+  O: [0.74, () => stroke([[0.66, T], [H, T], [H, B], [0.66, B]], true)],
+  P: [0.66, () => [stem, ...stroke([[S, T], [0.58, T], [0.58, 0.46], [S, 0.46]], false, 0.21)]],
+  Q: [0.74, () => [...stroke([[0.66, T], [H, T], [H, B], [0.66, B]], true), [[0.34, 0], [0.44, 0], [0.74, -0.15], [0.54, -0.15]]]],
+  R: [0.7, () => [stem, ...stroke([[S, T], [0.58, T], [0.58, 0.46], [S, 0.46]], false, 0.21), [[0.3, 0.38], [0.5, 0], [0.7, 0], [0.49, 0.38]]]],
+  S: [0.66, () => stroke([[0.58, 0.72], [0.58, T], [H, T], [H, 0.5], [0.58, 0.5], [0.58, B], [H, B], [H, 0.28]], false, 0.2)],
+  T: [0.64, () => [rect(0.24, 0, 0.4, 1 - S), rect(0, 1 - S, 0.64, 1)]],
+  U: [0.7, () => stroke([[H, 1], [H, B], [0.62, B], [0.62, 1]])],
+  V: [0.74, () => vee(0, 0.74, 0.19)],
+  W: [1.06, () => [...vee(0, 0.53, 0.175), ...vee(0.53, 0.53, 0.175)]],
+  X: [0.72, () => { const b: Poly = [[0, 1], [0.52, 0], [0.72, 0], [0.2, 1]]; return [[[0, 0], [0.2, 0], [0.72, 1], [0.52, 1]], clip(b, 1, -0.52, 0), clip(b, -1, 0.52, -0.2)]; }],
+  Y: [0.72, () => [...vee(0, 0.72, 0.19, 0.4), rect(0.28, 0, 0.44, 0.4)]],
+  '3': [0.64, () => bowls([[H, 0.74], [H, T], [0.53, T], [0.53, 0.6]], [[H, 0.26], [H, B], [0.56, B], [0.56, 0.52], [0.24, 0.52]], 0.45, 0.61)],
+  '4': [0.68, () => [rect(0.4, 0, 0.56, 1), rect(0, 0.2, 0.4, 0.35), rect(0.56, 0.2, 0.68, 0.35), [[0, 0.35], [0.17, 0.35], [0.4, 0.74], [0.4, 1]]]],
+  '5': [0.64, () => [rect(0, 1 - S, 0.6, 1), rect(0, 0.42, S, 1 - S), ...stroke([[S, 0.52], [0.56, 0.52], [0.56, B], [H, B], [H, 0.24]], false, 0.21)]],
+  '6': [0.66, () => stroke([[0.58, 0.76], [0.58, T], [H, T], [H, B], [0.58, B], [0.58, 0.54], [S, 0.54]], false, 0.21)],
+};
+const GAP = 0.13;
+const glyph = (c: string) => { const g = G[c]; if (!g) throw new Error(`no letter ${c} (src/gen/lettering.ts)`); return g; };
+/** a line's length, its letters 1 high */
+export const textWidth = (t: string): number => [...t].reduce((v, c) => v + glyph(c)[0] + GAP, -GAP);
+/** a line of letters `h` high, its foot at y, its middle (or, left: its start) at z, standing `up` before the face at d = 0; `flip`: the frame's z runs from right to left as it is read */
+export function letter(K: Kit, t: string, z: number, y: number, h: number, up: number, mat: string, what: string, tag: string, flip: boolean, left = false) {
+  let x = left ? 0 : -textWidth(t) / 2; const f = flip ? -1 : 1;
+  for (const c of t) {
+    const [w, P] = glyph(c);
+    for (const p of P()) if (p.length > 2) K.prism([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], p.map(([a, b]): P2 => [z + f * (x + a) * h, y + b * h]), -up, 0, mat, what, tag);
+    x += w + GAP;
+  }
+}
+const DOTS: Record<string, string> = { A: '1', B: '12', C: '14', D: '145', E: '15', F: '124', G: '1245', H: '125', I: '24', J: '245', K: '13', L: '123', M: '134', N: '1345', O: '135', P: '1234', Q: '12345', R: '1235', S: '234', T: '2345', U: '136', V: '1236', W: '2456', X: '1346', Y: '13456', Z: '1356',
+  '#': '3456', '1': '1', '2': '12', '3': '14', '4': '145', '5': '15', '6': '124', '7': '1245', '8': '125', '9': '24', '0': '245', '.': '256', '-': '36', ' ': '' };
+/** braille's cells: a number sign before each number */
+export const cells = (t: string): string[] => [...t.replace(/\d+/g, '#$&')].map(c => DOTS[c] ?? '');
+const IN = 1 / 12, CELL = 0.241 * IN, DOT = 0.092 * IN;
+export const brailleWidth = (t: string): number => cells(t).length * CELL - (CELL - DOT);
+/** a line of braille (letters one by one; the standard's 0.092" in a cell, 0.241" from cell to cell), its top dots at y */
+export function braille(K: Kit, t: string, z: number, y: number, up: number, mat: string, what: string, tag: string, flip: boolean) {
+  const f = flip ? -1 : 1, x0 = -brailleWidth(t) / 2;
+  cells(t).forEach((c, i) => { for (const n of c) { const k = +n - 1; K.turn([z + f * (x0 + i * CELL + (k > 2 ? DOT : 0)), y - (k % 3) * DOT, 0], 'd', [[-up, 0.017 * IN], [0, 0.031 * IN]], mat, what, tag); } });
+}
