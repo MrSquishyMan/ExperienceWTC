@@ -172,6 +172,8 @@ All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 2
 
 ## Standpipes with hose rack, 125 ft of 1 1/2" hose (P-A-2; the 1990s plan "Level B6" shows the same five)
 By 1101, by 509, by 1206, Stair J-4, Stair K-1.
+**Built in v2.15.11** (K-1's not: outside the tower).  P-A-3 rev 6: Stair J-4 has a second rack at B5; 1101's and 509's pipes hang from a 4" main under B4 along the core's north wall to riser SL-1 by 604, 1206's from one to SL-2 by 905: with the piping.
+P-A-75: "2 1/2" hose valve, 2 1/2" x 1 1/2" adapter, 125' of 1 1/2" hose on rack".  P-A-68 rev 6: valve 5'-0" to 6'-0" over the floor; pipe 9" from the side wall in the core's stairs (6" pipe; A-A-18 scales 5 1/2" for J-4's 4").
 
 ## From the photographs next door (ASSUMED to hold for this room)
 Block walls and block-wrapped columns painted cream, a black band about 10" high at the foot; machine pads' edges black; grey floor; hung fluorescent lights with open white reflectors, two tubes; everything overhead dark.

@@ -56,6 +56,7 @@ class Grow {   // typed arrays that double: a whole site's vertices without a pl
  */
 interface Box { min: V3; max: V3 }
 function plainBox(s: Solid): Box | null {
+  if (s.seams === 63) return null;   // (v2.15.11: soft things, a folded hose: no lines at all)
   if (s.dynamic || s.glass || !s.occluder || s.cuts.length || /^steel/.test(s.mat) || /^arch:((b\d|pit16):(stair|guard|grating)|f7:grating)/.test(s.tag) || s.tag.startsWith('arch:path:rail')) return null;
   for (const b of s.basis) if (Math.max(Math.abs(b[0]), Math.abs(b[1]), Math.abs(b[2])) < 1 - 1e-9) return null;
   return solidAABB(s);
@@ -110,7 +111,7 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
     const wn = dirToWorld(lit, n), [tex, col] = s.paint ? own(faceMat(s, wn)) : whole, t = devTone(wn), r = ((col >> 16) & 255) * t, g = ((col >> 8) & 255) * t, b = (col & 255) * t;
     // the edges drawn: the face's outline where the polygon runs along its frame
     const uv = poly.map(at), e = 1e-3; let m = 0;
-    if (lines) for (let i = 0; i < uv.length; i++) {
+    if (lines && s.seams !== 63) for (let i = 0; i < uv.length; i++) {
       const p = uv[i], q = uv[(i + 1) % uv.length];
       if (s.seams) {   // v2.12.7: along a joint inside one plate (a curve's strips) no line
         const a = poly[i], c = poly[(i + 1) % poly.length]; let seam = false;

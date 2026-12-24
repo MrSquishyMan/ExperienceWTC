@@ -40,6 +40,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   paint: { base: [0.70, 0.69, 0.66], rough: 0.8 }, enamel: { base: [0.80, 0.80, 0.78], rough: 0.3 }, plywood: { base: [0.45, 0.33, 0.20], rough: 0.75 },
   safety_yellow: { base: [0.70, 0.56, 0.084], rough: 0.85 }, black_paint: { base: [0.039, 0.039, 0.042], rough: 0.85 },
   checker_plate: { base: [0.50, 0.50, 0.50], rough: 0.55, metal: 1 }, galv_deck: { base: [0.36, 0.37, 0.375], rough: 0.7 }, aluminum: { base: [0.80, 0.81, 0.82], rough: 0.45, metal: 1 }, satin_chrome: { base: [0.55, 0.555, 0.55], rough: 0.32, metal: 1 }, hm_door: { base: [0.30, 0.31, 0.32], rough: 0.5 },
+  fsp_red: { base: [0.45, 0.055, 0.03], rough: 0.45 }, brass: { base: [0.70, 0.50, 0.20], rough: 0.4, metal: 1 }, hose: { base: [0.60, 0.54, 0.42], rough: 0.95 },
   sfrm: { base: [0.235, 0.205, 0.165], rough: 0.98 },
   cmu_yellow: { base: [0.548, 0.394, 0.135], rough: 0.6 }, cmu_cream: { base: [0.638, 0.50, 0.27], rough: 0.6 },
   lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 },

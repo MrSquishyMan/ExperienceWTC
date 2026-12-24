@@ -105,7 +105,7 @@ const SIGNS: [string, number, number, 'room' | 'stair', string[]][] = [
   ['Stair 3', 17.66, 1, 'room', ['STAIR 3']], ['Stair 3', 17.66, -1, 'stair', ['STAIRWAY 3', 'FLOOR', 'B6']],
   ["Stair J-4's vestibule", -97.17, -1, 'room', ['STAIR J-4']], ['Stair J-4', -96.21, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B6']],
   ['Stair J-4', -99.96, -1, 'room', ['STAIR J-4']], ['Stair J-4', -99.96, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B5']]];
-const signs: unknown[] = [];
+const signs: unknown[] = [];   // (v2.15.11: Stair J-4's at B5 hangs 1'-6" higher, over the hose rack beside it)
 for (const [name, m, side, kind, lines] of SIGNS) {
   const d = doors.find(q => q.name === name && Math.abs(q.m - m) < 0.02); if (!d) throw new Error('no such door: ' + name);
   const k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], w = kind === 'stair' ? 12 * IN : Math.max(8 * IN, Math.max(...lines.map(l => Math.max(textWidth(l) * IN, brailleWidth(l)))) + 1.5 * IN), h = kind === 'stair' ? 11 * IN : (1.4 * lines.length + 0.45 * lines.length + 1.15) * IN;
@@ -113,7 +113,7 @@ for (const [name, m, side, kind, lines] of SIGNS) {
   for (let j = 0; j <= 42 && isNaN(got); j++) for (const e of [latch, -latch]) { const c = d.m + e * (d.w / 2 + 4 * IN + w / 2 + j * IN); if (fits(k, sg, f, c - w / 2 - IN / 2, c + w / 2 + IN / 2, y - h / 2 - IN / 2, y + h / 2 + IN / 2, 2 * IN)) { got = c; break; } }
   if (isNaN(got)) { bad++; console.log('NO PLACE for the sign', name, side, lines, [...blame].slice(0, 5)); continue; }
   console.log('sign', lines.join(' '), 'by', name, `${((Math.abs(got - d.m) - d.w / 2 - w / 2) * 12).toFixed(0)}" from the opening, ${(got > d.m) === (latch > 0) ? 'latch' : 'hinge'} side`);
-  signs.push({ kind, lines, k, sg, face: f, at: R4(got), y: R4(y + 302), w: R4(w), h: R4(h), door: name });
+  signs.push({ kind, lines, k, sg, face: f, at: R4(got), y: R4(y + 302 + (name === 'Stair J-4' && lines[2] === 'B5' ? 1.5 : 0)), w: R4(w), h: R4(h), door: name });
 }
 for (const v of waits) console.log('WAITS', v);
 for (const [k, n] of how) console.log(String(n).padStart(4), k);
