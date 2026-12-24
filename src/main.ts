@@ -8,7 +8,7 @@ import { buildDevMeshes, placeMesh, CODED, DEV_SKY, DEV_KEY, TRUE_KEY, type Buil
 import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite, START, BENCH_SPAWN } from './scenes/site';
-import { placeDoor, type Door } from './gen/door';
+import { placeDoor, useDoor, type Door } from './gen/door';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
@@ -119,7 +119,7 @@ async function loadScene(app: App, keepView = false) {
   // v2.1.16: every layer built; a hidden one is switched off in place
   const S = buildSite({ hide: new Set(), baked: Q.has('nobake') ? null : await decodeBaked(bakedCullTxt) });
   const world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report));
-  app.world = world; app.doors = []; lap('world');
+  app.world = world; app.doors = world.doors; lap('world');
   say(0.7, 'building the view'); await new Promise(r => setTimeout(r, 0));
   const built = app.built = buildDevMeshes(world); app.scene.add(built.group); applyLayers(app); lap('geometry');
   world.listeners.add(e => { if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); } });
@@ -231,17 +231,17 @@ function frame(app: App, dt: number) {
   if (k.has('KeyP')) { input.endFrame(); void takePhoto(app); return; }
   if (k.has('KeyH')) { help.style.display = help.style.display === 'block' ? 'none' : 'block'; }
   if (k.has('KeyE') || k.has('Use')) {
-    const hit = player.pick(); const d = hit && app.doors.find(x => x.leaf.id === hit.solid.id);
-    if (d) d.target = d.target > 0.5 ? 0 : 1;
+    const d = doorAt(app);
+    if (d) { if (d.locked) toast(`locked: ${d.locked}`); else useDoor(d); }
     else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
   if (k.has('KeyB')) { if (app.bench) benchEnd(app); else benchStart(app); }
   app.diag.time('walk', () => {
     if (app.bench) benchStep(app); else player.update(dt, input);
-    hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : '');
+    hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : doorHint(app));
     for (const d of app.doors) if (d.open !== d.target) {
       d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * 0.9);
-      placeDoor(d); world.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw);
+      placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw));
     }
   });
   app.frames++;
@@ -365,6 +365,16 @@ hintEl.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50
 document.body.appendChild(hintEl);
 let hintNow = '';
 function hint(s: string) { if (s === hintNow) return; hintNow = s; hintEl.textContent = s; hintEl.style.display = s ? 'block' : 'none'; }
+/** v2.15.1: the door under the middle of the view, within reach (its leaf, or what is fixed to it) */
+function doorAt(app: App): Door | undefined {
+  const hit = app.doors.length && app.player ? app.player.pick() : null; return hit ? app.doors.find(d => d.parts.some(p => p.s.id === hit.solid.id)) : undefined;
+}
+let doorSaid = '', doorT = 0;
+function doorHint(app: App): string {   // (looked for eight times a second)
+  const t = performance.now(); if (t - doorT < 125) return doorSaid; doorT = t;
+  const p = app.player?.p; if (!p || !app.doors.some(d => Math.hypot(d.hinge[0] - p[0], d.hinge[1] - p[1], d.hinge[2] - p[2]) < 16)) return (doorSaid = '');
+  const d = doorAt(app); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
+}
 /** v2.0.38: the raw screenshot (P).  Long side 4K (?photo=<px> to change it), 32 sub-pixel samples (?photosamples=<n>), every small plate
  *  drawn whatever the distance; saved as a download */
 async function takePhoto(app: App) {
@@ -457,7 +467,7 @@ function qaHook(app: App) {
     },
     menu: () => ({ state: app.state, mode: app.menu?.mode ?? 'none', visible: { ...settings.visible }, working: { ...settings.working } }),
     view: (p: V3, yaw: number, pitch: number) => { app.state = 'play'; app.menu?.hide(); const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },
-    door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d); app.world!.moveSolid(d.leaf.id, d.leaf.c, d.leaf.yaw); },
+    door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d, (id, c, yaw) => app.world!.moveSolid(id, c, yaw)); },
     solids: (tag: string) => app.world!.solids.filter(x => x.tag === tag).map(s => ({ id: s.id, c: s.c, h: s.h, yaw: s.yaw })),
     snapshot: (w = 1280, h = 720) => snapshot(app, w, h),
     step: (dt = 1 / 60) => frame(app, dt),

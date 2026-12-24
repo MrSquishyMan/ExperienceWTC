@@ -27,6 +27,7 @@ import { buildConcrete } from '../building/concrete';
 import { buildCatwalk } from '../building/catwalk';
 import { buildLouvres } from '../building/louvres';
 import { buildB6Pads } from '../building/b6_pads';
+import { buildB6Walls } from '../building/b6_walls';
 import { buildShaftGrating } from '../building/shaft_grating';
 import { buildPanStairs } from '../building/pan_stair';
 import { buildPumpPlatform } from '../building/pump_platform';
@@ -108,6 +109,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
   report.notes.push(...buildB6Pads(w).notes);   // v2.14.9: the mechanical rooms' concrete pads at B6 (A-A-8, A-B-8)
+  report.notes.push(...buildB6Walls(w).notes);   // v2.15.1: the masonry and the doors of B6 and of B5's rooms (A-A-8, 9, 11, 18)
   // Tower B's PATH side floor (v2.1.9): ballast, the concrete floors, the tracks (src/building/foundations.ts, tools/plans/path_b.py)
   report.notes.push(...buildPathFloor(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });

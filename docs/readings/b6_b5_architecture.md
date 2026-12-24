@@ -23,10 +23,10 @@ Tower A only (Tower B after Tower A: HANDOFF §7, item 7).  E x S strings as els
 - No suspended ceiling, no louvred window and no window on either level.  Pits: iron-type waterproofing.
 
 ## Walls
-- **The plenum's walls:** double block with insulation: 6" block, 2" rigid insulation, 4" block = 1'-0", 1" parging on the plenum's side (sections A/9, B/9, C/9; buck Z), from El 242 to the roof slab's beams.  The 6" is outside at the corridor (B/9).
+- **The plenum's walls:** double block with insulation: 6" block, 2" rigid insulation, 4" block = 1'-0", 1" parging on the plenum's side (sections A/9, B/9, C/9; buck Z), from El 242 to the roof slab's beams.  The 6" block and the parging are on the **plenum's** side everywhere (settled in v2.15.1: buck Z, and the strings 6" / 2" / 4" on A-A-8 and A-A-11).
 - **Corridor:** 6'-0" wide south leg (E 82'-1" / 89'-1"), slab over at +9'-0", the plenum goes over it.  **Single walls** 6" block (closet, electric closet, stair, F.E. 50 shaft); 4" block under the stairs.
 - **The tower's own outer wall:** 6" block outside the perimeter columns; "glazed block" on the south face, toward the refrigeration room.
-- **Columns:** 3" block round every column (A/8, B/8, C/8), on a concrete base to +3'-8" (?) at 501, 508, 1001, 1008.  Diagonal bracing: sprayed fireproofing (A-A-18's notes).
+- **Columns:** 3" block round every column (A/8, B/8, C/8), on a concrete base at 501, 508, 1008 (+3'-8") and 1001 (+3'-7"), 4" round the column and its wing plates.  Diagonal bracing: sprayed fireproofing (A-A-18's notes).
 - **B5's A.C. shafts:** NW and SW, E 195'-3" to about 155'-8", 1'-0" double walls round, 1" parging inside.  Everything else on B5 is open over the plenum's roof (guard rails built, v2.6.8).
 
 ## Masonry openings (width x height; A-A-8 against the dampers on M-A-2)
@@ -51,13 +51,29 @@ Tower A only (Tower B after Tower A: HANDOFF §7, item 7).  E x S strings as els
 | | 1006 - 1007 | 9'-0" x 7'-0" | 3'-0" + 4'-0" | yes |
 | | 1007 - 1008 | 15'-0" x 8'-0" | 15'-0" x 8'-0" | - |
 | | 1008 - 1009 | 7'-0" x 6'-0" | 1'-0" + 5'-0" | - |
-Sills are written at each opening; read at the spot in v2.15.1.
+
+### As built in v2.15.1: sills and what changed on a second look
+Sill over El 242, from A-A-8's notes and **measured on the mechanical sections M-A-4 / M-A-5** (S5-1 to S5-11), checked against the beams already built (sill + height ends at the beam's underside where the sections draw it so):
+| Opening | Sill | From |
+|---|---|---|
+| West: north of 1100 / south of 1100 / the corner | +0'-10" / +2'-2" / +1'-10" | note worn; S5-1; the beam's underside 7'-4" up |
+| 501 - 502, 502 - 503, 503 - 504, 506 - 507 | +2'-6" | A-A-8; S5-8, S5-3 |
+| 505 - 506, 508 - 509, 1008 - 1009 | +1'-6" | A-A-8; S5-2 |
+| 507 - 508 | +2'-2" | A-A-8 |
+| 608 - 509 / 907 - 908 / east of 908 | +3'-0" / +2'-6" / +2'-0" | S5-2, S5-11 |
+| west of 1000, 1000 - 1001 | +1'-8" | S5-6; 1'-8" + 6'-0" = the beam's underside |
+| 1001 to the corridor, 1007 - 1008 | +2'-0" | S5-4, S5-3, S5-11 |
+| 1006 - 1007 | +2'-6" | A-A-8 (worn) |
+- **508 - 509 is 15'-0" wide, not 16'-0"**: E 16'-8" to 31'-8", and the drawn gap.  **East of 908 is 5'-0" x 4'-0"** (S5-2).  **West of 1000 is 5'-6" x 4'-6"**: 5'-6" high does not fit under the beam there (S5-6).
+- **The curb under the plenum's two doors is 8"**, not 1'-6": 8" + 7'-0" is exactly the beam's underside at 501.
+- **Closet's door:** A-A-8 (rev 6, 1/8") has it at the west wall, A-A-11 (rev 9, 1/4") in the middle: A-A-11.
+- **East doors by 254 - 257:** scheduled 6'-0" x 8'-0" (B-7), drawn about 4'-8" wide: the schedule.
 
 ## Doors (mark: type / buck, hardware; A-A-6)
 | Where | Mark | Leaf |
 |---|---|---|
 | B6: plenum, west of 501; 1006 - 1007 | A-3 / Z1, 1 | 3'-0" x 7'-0", four-sided buck, neoprene gasket, over a concrete curb |
-| corridor's south end | B-1 / Y (?), 3 | pair, 5'-0" x 7'-0", gasketed |
+| corridor's south end | B-1 / Y, 3 | pair, 5'-0" x 7'-0", gasketed |
 | elevator lobby, 130 - 133 (added by rev 6) | A-8 (?) / Y (?) | 3'-9" x 7'-0", gasketed |
 | south wall by 345 | A-7 / P, 10 (?) | 3'-9" x 7'-0" |
 | east wall, 254 - 257 | B-7 / P, 8 | pair, 6'-0" x 8'-0" |

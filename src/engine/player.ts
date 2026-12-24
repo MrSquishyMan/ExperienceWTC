@@ -61,7 +61,7 @@ export class Player {
     let k = 0;
     for (const s of out) { const b = solidAABB(s); if (b.max[0] >= x - 2.5 && b.min[0] <= x + 2.5 && b.max[2] >= z - 2.5 && b.min[2] <= z + 2.5) out[k++] = s; }
     out.length = k;
-    for (const s of this.dyn) out.push(s);
+    for (const s of this.dyn) if (!this.skipFn || !this.skipFn(s)) out.push(s);
   }
 
   update(dt: number, inp: Input) {
@@ -279,8 +279,13 @@ export class Player {
   pick(reach = 7): { solid: Solid; t: number } | null {
     const o = this.cam.position, d = new THREE.Vector3(); this.cam.getWorldDirection(d);
     let best: { solid: Solid; t: number } | null = null;
-    for (const s of this.world.solids) {
-      if (!s.occluder && !s.glass) continue;
+    // (v2.15.1: from the body's own grid and the moving pieces, not every solid of the site: the doors' hint asks eight times a second)
+    const near = new Set<Solid>(), c = this.cell, g = (v: number) => Math.floor(v / c);
+    for (let gx = g(o.x - reach); gx <= g(o.x + reach); gx++) for (let gz = g(o.z - reach); gz <= g(o.z + reach); gz++) for (const id of this.grid.get(gx * 73856093 ^ gz * 19349663) ?? []) near.add(this.world.solids[id]);
+    if (!this.dyn) this.dyn = this.world.solids.filter(s => s.dynamic && s.collide);
+    for (const s of this.dyn) near.add(s);
+    for (const s of near) {
+      if (!s.occluder && !s.glass || this.skipFn?.(s)) continue;
       const b = solidAABB(s); if (b.max[0] < o.x - reach || b.min[0] > o.x + reach || b.max[2] < o.z - reach || b.min[2] > o.z + reach || b.max[1] < o.y - reach || b.min[1] > o.y + reach) continue;
       const l = toLocal(s, [o.x, o.y, o.z]), B = s.basis;
       const ld = [d.x * B[0][0] + d.y * B[0][1] + d.z * B[0][2], d.x * B[1][0] + d.y * B[1][1] + d.z * B[1][2], d.x * B[2][0] + d.y * B[2][1] + d.z * B[2][2]];

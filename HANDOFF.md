@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.15.0 (2026-12-23; conversation v2.15, B6 and B5, the architecture: the sheets read, nothing built yet: `docs/readings/b6_b5_architecture.md`, its questions with the user; §7).  Tower A's structure stands to **Floor 9, El 414**; the game to share is v2.14.13 (in the user's Builds folder).  **Next: v2.15.1, B6's walls, doors and openings.**
+**Last version:** v2.15.1, **first part** (2026-12-23; conversation v2.15, B6 and B5, the architecture: the walls, openings and doors stand, **four offline checks still fail and the user's six answers are not built in**: §7, "Where v2.15.1 stands").  Tower A's structure stands to **Floor 9, El 414**; the game to share is v2.14.13 (in the user's Builds folder).  **Next: finish v2.15.1, then v2.15.2.**  The conversation was changed in the middle of v2.15 at the user's wish (limits): the new one goes on with v2.15's numbers.
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -179,6 +179,24 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    > 7. V2.15.6 - Unreal Building, Benchmarking & QA Testing, Changelogging, Final Review, Repackage release file.
    >
    > Each minor round is sent to the git-site, while only at the end of each major round is the build sent to unreal to be updated and packaged.
+   **The user's answers to v2.15.0's six questions, word for word (2026-12-23), and what they mean for the work:**
+   > 1. (507 - 508: 7'-0" or 8'-6" high) "Lol neither seems right"
+   > 2. (B5 electric closet's door, 4'-0" high) "idk what else it even would be so yes follow schedules where you are able"
+   > 3. (paint: cream with a black foot, as the generator plant?) "tower MERs are yellow; inside the plenum is parged (smoothed over the bricks face with concrete)"
+   > 4. (fixtures: the generator plant's?) "this room is not like the generator plant- reference Tower A's electric plans"
+   > 5. (sprayed fireproofing on the diagonals only?) "Uh it would likely cover all exposed steel"
+   > 6. (doors out of the tower locked with a label? Stair K-1 gets its walls) "dw abt locking doors"
+      1. Looked at again: 8'-6" stands for now. M-A-2 rev 4's triangle 3 has two dampers there, 15'-0" x 5'-0" and 15'-0" x 3'-6" (55,000 + 40,000 cfm), 8'-6" together; sill +2'-2", about 8'-11" free under the beam.  Told to the user, who has not said more: ask what looked wrong only if it comes up.
+      2. Built so.  3. Yellow for v2.15.4 (the shade: look for a photograph of a tower MER); the plenum's side is parged (1", built as `parge`): it reads as smooth concrete, not as block; whether the parging also covers the core's walls seen from the plenum is to be checked.
+      4. v2.15.2: from Tower A's electrical plans, not the generator plant.  5. v2.15.4: on all exposed steel, not only the bracing.
+      6. **No door is locked** (read so; `locked` in `tools/plans/b6_walls.py`'s `door(...)` calls to be emptied); behind the seven outer ones nothing is built: see that nobody falls out of the model there, by something simple.  Stair K-1's walls: to be built (this contract's sheet).
+   **Where v2.15.1 stands** (pushed unfinished; the page loads and walks, `qa/run.py`: see the log):
+      - *Built:* `tools/plans/b6_dump.ts` (dumps the solids round the walls) -> `tools/plans/b6_walls.py` (all walls, openings, doors as numbers; 2 s) -> `data/tower_a/b6_walls.json` (3,029 pieces, 16 doors) -> `src/building/b6_walls.ts` (tags `arch:b6w:<kind>`, `arch:door`).  Doors in `src/gen/door.ts`: E opens, a hint, pairs together, the hardware moves along.  Sills and what changed on the second look: `docs/readings/b6_b5_architecture.md`.  Laid over A-A-8 at full zoom: on its lines.
+      - *Failing in `node tools/test.mjs`:* overlaps (all three parts) and z-fighting (both parts); all else passes.  Causes: (a) `arch:b5:guard:*`: B5's guard rails, their posts and plates end at the bare columns, which now have 3" block round them: shorten the rails to the block, move the end posts; (b) `arch:b4:band` against the outer columns' block, 1/4" (chips at El 262.58 - 262.75): stop the block at 262.58 there; (c) `arch:b5:casing` against `buck`: the frames' heads at 501's and other plenum doors, up to 1.4": let the head's lip stop at the beam's casing; (d) Stair 3's door, frame against the short return of the wall, 0.2"; (e) column 345's block against itself, 0.00005 ft.  Steel in block is allowed on purpose (`qa/embed.ts`).
+      - *Not built yet:* Stair K-1's walls; the 2" curb round B5's closet's slab opening; the frame and doors of F.E. 50 (v2.15.3; its opening is there, 4'-10" x 8'-2 1/2").  No pump base of the tower's own was found on the sheets (the pads are built).
+      - *Assumed:* the finish floor is the slab as it is, ceilings unfinished; lintels L 5 x 3 1/2 x 5/16 without the upright leg; knobs and exit bars' make; the outer doors' warp of the floor left out.
+      - *Not looked at:* the doors have not been walked through by hand; seen in eight views only.  In Unreal the doors are not made yet (v2.15.6: `WTCDoor`'s hinge must follow the new rule, the axis on the leaf's face on the side it opens to).
+      - *To know:* `npm run build` takes 4 1/2 minutes when the model changed; run nothing heavy beside it.  A script that opens the page must use `?offscreen` (or press Explore), or it waits at the menu for ever.
    - At hand for v2.15.0: A-A-8 rev 6, A-A-9 rev 9 (the two levels), A-A-10, A-A-11 rev 9; A-AB-238 (pump bases); M-A-2 rev 4, M-A-3 rev 6 / 7, M-A-4, M-A-5; items 5 and 6 below; `docs/readings/b6_pads.md` (the pads are built; the pump bases that only the mechanical sheets show are not); every column wrapped in CMU (the user, v2.4.5).
    - Critical reading of every sheet, every "see dwg" followed (RULES 148 – 152); the rounds run on without asking to continue (`PROCESS.md` §3).
 
@@ -379,3 +397,4 @@ Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 �
   *Benchmark* (`docs/bench/v2.11.6_unreal_rtx5080.txt`): Epic 173 - 207 fps at 1600 x 900, 106 - 137 at 2560 x 1440, about as v2.10.11; GPU memory + 0.2 GB.  **No stop is inside Floors 3 - 6:** add one with the next floor.  `run.py` has no option for the window's size: the 1440p run changed `run.GAME` from outside.
   *Not done:* the game was not packaged again (the one to share is v2.10.11's).  `release/WTC1.html` is 31.7 MB, over the 30 MB that can be sent to a phone.
   *Next:* `docs/readings/f7_sources.md` (Floor 7, looked over at reduced size: nothing in it is to be built from).  SA-15 settles one assumption: the girders over the braces are 16WF50.  Rule 146 is new.  To know: `bolt_check.ts` takes its floor from `RX="^str:f3:"` and `ONLY=F2,F3`; given as an argument it checks 0 bolts and looks clean.
+- **v2.15.1, first part (2026-12-23): B6's walls, openings and doors, and B5's rooms and shafts; pushed unfinished because the user changed conversations.**  What stands, what fails, what is left: §7, "Where v2.15.1 stands".  Checks: `tsc` clean; `tools/test.mjs`: overlap and z-fighting fail, the rest pass; `qa/run.py`: not finished at the push (its result: `qa/out/run_v2151.txt` on the desktop; run it again if that is gone).

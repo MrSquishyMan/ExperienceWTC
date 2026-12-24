@@ -1,0 +1,15 @@
+// v2.15.1: Tower A's solids between El 240 and 266 with their own axes, but the walls and doors of B6 and B5 themselves (tags arch:b6w: and arch:door), for
+// tools/plans/b6_walls.py, which cuts the masonry round what is built.
+// usage: npx esbuild tools/plans/b6_dump.ts --bundle --platform=node --format=esm --outfile=<tmp>/b6_dump.mjs --loader:.json=json
+//        node --max-old-space-size=12000 <tmp>/b6_dump.mjs <tmp>/b6_solids.json
+import { buildSite } from '../../src/scenes/site';
+import { solidAABB } from '../../src/world/world';
+import fs from 'node:fs';
+const w = buildSite({ faces: false }).world, r = (v: number) => +v.toFixed(5), o: unknown[] = [];
+for (const s of w.solids) {
+  if (/^arch:(b6w|door)/.test(s.tag)) continue;
+  const b = solidAABB(s); if (b.max[1] < 240 - 302 || b.min[1] > 266 - 302 || b.min[0] > 110 || b.max[0] < -110 || b.min[2] > 110 || b.max[2] < -110) continue;
+  const ax = s.basis.every(v => Math.max(...v.map(Math.abs)) > 0.99999) && !s.cuts.length;
+  o.push([...b.min.map((v, i) => r(i === 1 ? v + 302 : v)), ...b.max.map((v, i) => r(i === 1 ? v + 302 : v)), s.tag, s.mat, ax ? 0 : [s.c[0], s.c[1] + 302, s.c[2]].map(r).concat(s.h.map(r), s.basis.flat().map(r))]);
+}
+fs.writeFileSync(process.argv[2], JSON.stringify(o)); console.log(`${o.length} solids`);

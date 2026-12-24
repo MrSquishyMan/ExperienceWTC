@@ -3,6 +3,7 @@
 // Emitters are the only sources of light besides the sun and the sky (through openings / glass).
 import type { V3 } from '../core/math';
 import { MAX_CUTS, type Plane } from './cutgeom';
+import type { Door } from '../gen/door';
 
 /** Faces of a box, in the order the light engine and the mesher use: +x, -x, +y, -y, +z, -z. */
 export const FACE = { PX: 1, NX: 2, PY: 4, NY: 8, PZ: 16, NZ: 32, ALL: 63, SIDES: 1 | 2 | 16 | 32 } as const;
@@ -96,6 +97,8 @@ export class World {
   /** v2.6.9: upright ladders, taken with E or a click, then climbed with W and S: the body's middle on them (x, z), the wall's way (nx, nz: from the body to the
    *  ladder), the feet's lowest and highest (world y), where it steps off at the foot and at the top (v2.9.4: the head on the ladder itself: nothing to step off on to, it stops there), the rungs' spacing */
   readonly ladders: { name: string; x: number; z: number; nx: number; nz: number; bot: number; top: number; foot: [number, number]; head: [number, number]; rung: number; by: Solid }[] = [];
+  /** v2.15.1: the doors (src/gen/door.ts), opened and closed with E */
+  readonly doors: Door[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */
