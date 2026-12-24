@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.14.5 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: both towers' vertical steel read against every sheet, its finds built).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.8 (the louvre walls).  After v2.14 back to B6 for the architecture (v2.15 on).**
+**Last version:** v2.14.9 (2026-12-23; conversation v2.14, the user's list of 22 fixes and changes: §7, first entry: the louvre walls, B6's pads, the west entrance's floor).  Tower A's structure stands to **Floor 9, El 414** (Floor 9 not yet reviewed), in Unreal and in the game's zip (v2.13.8, also in the user's Builds folder).  **Next: v2.14.10 (the eye in the dark, the day running).  After v2.14 back to B6 for the architecture (v2.15 on).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -201,8 +201,8 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
    | v2.14.5 **done** | 3, 22: Tower A's vertical steel read against every sheet; the finds told to the user | |
    | v2.14.6 **done, in v2.14.5** | 3, 22: the finds built | |
    | v2.14.7 **done, in v2.14.5** | 4: Tower B | after 3 (the user) |
-   | v2.14.8 | 16: the louvre walls | |
-   | v2.14.9 | 20, 21: the pads, the lobby's entrance | |
+   | v2.14.8 **done, in v2.14.9** | 16: the louvre walls | |
+   | v2.14.9 **done** | 20, 21: the pads, the lobby's entrance | |
    | v2.14.10 | 18, 7: the eye, the day running | |
    | v2.14.11 | 9: LAN | last of the code: it sends what the others settle (clock, layers) |
    | v2.14.12 | the full QA, Unreal, benchmark, 6: the game into the Dropbox folder, the hand-off to v2.15 | |
@@ -392,6 +392,14 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.13.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.14.9 (2026-12-23): the louvre walls, the pads at B6, the west entrance's floor (items 16, 20, 21; the rows v2.14.8 and 9 in one commit).**
+  - *16:* Floors 7 - 8 of Tower A have their four louvre walls (A-AB-313, 314, 316): 228 mullions at 3'-4", 224 bays of 4" aluminum louvres 16'-7" high, 126 of them with active areas as the four elevations show them, insulated panels behind the rest, covers, sill, head, 460 brackets to the girts.  47,300 solids.  `docs/readings/louvre_walls.md`.
+  - *20:* 23 concrete pads in Tower A's lower mechanical room and 19 in Tower B's, outlines off A-A-8 / A-B-8, heights off the sections (10", 8", 4").  `docs/readings/b6_pads.md`.
+  - *21:* the concourse's west entrance: the four air slots along the wall between 421 and 439 closed, so that the floor runs whole to all six doorways; the curved openings round the revolving doors were in the right bays already.  The doors and the glass vestibule come with the concourse's architecture (as agreed).
+  - *Left out, and why:* the louvres' corner panels, doors, soffit and plenums (the user: later); two pads by 908 / 1009 whose unit the 1972 mechanical sheets took out; bases that only the mechanical sheets show.
+  - *ASSUMED:* the blade's metal 0.1", the brackets' 3/8" plate and 5/8" bolt; Tower B's pad heights as Tower A's; the elevations drawn as seen from outside.
+  - **Question for the user (nothing waits on it):** (5) the two pads by 908 / 1009: the architect's 1970 plan has them, the 1972 mechanical plan cancelled their unit; recommended: leave them out, as built.
+  - Checks: 13 of 13 offline.  Unreal: with the next build.
 - **v2.14.5 (2026-12-23): both towers' vertical steel against every sheet, and what was missing on it (items 3, 4, 22; the rows v2.14.5 - 7 in one commit).**
   - *Tower A, what the reading found missing, now built:* the seats, angles and brackets on the perimeter columns' **plaza side** (details P01 - P42, 1-AB3-50 .. 65: 249, and 531 ft of the L 2 x 2 between them; `docs/readings/perimeter_seats.md`, `src/building/plaza_seats.ts`);
     the brackets on the columns' **sides** at El 264 (1-AB3-1, 2: 172; `docs/readings/wall_column_seats.md`, `wall_seats.ts`); details 765 and 769 as 759 (they had "no sheet" before); at El 363 the wall columns' splice welds and lugs; the spandrels' splices A15, A16.  All the other tower-side seats were compared with their sheets: they agree.

@@ -29,6 +29,8 @@ Sheets: **SCA-11 rev 3** (the core), **SCA-12 rev 4** (the floor), **SCA-13 rev 
 - Along the west wall, between the spandrel and the slab (8-AB4-14.4 G-G: the slab's edge 1'-9 1/2" off the column line at the top, 1'-11 1/2" at the bottom): 6'-4" long, 1'-10" off the column lines "typ."; 4'-4" beside 5328 (433 to
   "106'-11"", and mirrored 439 to "126'-11""); 3'-2" at the corners ("198'-9"", "8'-5"").
 - Two pairs of curved ones, 8" wide, radius 3'-6 1/2" about "203'-2 1/2"" at "118'-7"" and "88'-7"" (round the revolving doors), 45 deg. past the middle.
+- **v2.14.9 (the user's item 21, the later entrance):** the four slots between 421 and 439 closed: a door in each of the six bays there (automatic - revolving - double - column 430 - double - revolving - automatic; the 2000 lobby plan has
+  the revolving ones in 433 - 436 and 424 - 427, where SCA-12's curved openings are).  The doors and the glass vestibule with the concourse's architecture.
 - At 101 / 459 and 359 / 401 the slab stops 1'-3" from the chamfer's plate (8-AB4-14.5 J-J).
 
 ## The wall

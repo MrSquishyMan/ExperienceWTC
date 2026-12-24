@@ -25,6 +25,8 @@ import { buildFoundations, buildFoundationsArch, buildPathFloor } from '../build
 import { buildFraming } from '../building/framing';
 import { buildConcrete } from '../building/concrete';
 import { buildCatwalk } from '../building/catwalk';
+import { buildLouvres } from '../building/louvres';
+import { buildB6Pads } from '../building/b6_pads';
 import { buildShaftGrating } from '../building/shaft_grating';
 import { buildPanStairs } from '../building/pan_stair';
 import { buildPumpPlatform } from '../building/pump_platform';
@@ -96,6 +98,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildConcrete(w, 'F2').notes);   // v2.10.3: Floor 2's slab, casings, lip, curbs and the shafts' walls up to Floor 3 (SCA-14 / 15, 8-AB3-47)
   for (const f of ['F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9'] as const) report.notes.push(...buildConcrete(w, f).notes);   // v2.11.3: Floors 3 - 6's slab and casings in the core, the shafts' piers and conduit casings up to El 381'-0" (SCA-16, 8-AB3-48); v2.12.3: Floor 7's steel deck, slab, curbs and casings (SCA-17, 18, SA-156), Floor 8's casings, roofs and landings (SCA-19, 143)
   report.notes.push(...buildCatwalk(w).notes);   // v2.12.5: the catwalks under Floor 7 and their steps from Floor 6 (A-AB-271 / 272, A-A-30)
+  report.notes.push(...buildLouvres(w).notes);   // v2.14.8: the louvre walls of Floors 7 and 8 (A-AB-313, 314)
   report.notes.push(...buildPlazaSeats(w).notes);   // v2.14.6: the seats on the perimeter columns' plaza side (1-A2-2 .. 8 "PLZ", 1-AB3-51 .. 66)
   report.notes.push(...buildSideBrackets(w, 'A').notes, ...buildSideBrackets(w, 'B').notes);   // v2.14.6: the brackets on the columns' sides under El 264's slab (1-AB3-1, 2)
   report.notes.push(...buildPlazaSeats(w, 'B').notes, ...buildWallSeatsB(w).notes);   // v2.14.7: Tower B's seats (1-B2-2 .. 8)
@@ -104,6 +107,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildShaftGrating(w).notes);   // v2.6.6: the 16 / 17 shaft's grating floor, iron stair and rail (A-A-13)
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);
+  report.notes.push(...buildB6Pads(w).notes);   // v2.14.9: the mechanical rooms' concrete pads at B6 (A-A-8, A-B-8)
   // Tower B's PATH side floor (v2.1.9): ballast, the concrete floors, the tracks (src/building/foundations.ts, tools/plans/path_b.py)
   report.notes.push(...buildPathFloor(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });

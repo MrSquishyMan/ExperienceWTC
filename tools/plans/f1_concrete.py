@@ -153,8 +153,9 @@ O(PX0, PX1, PZ0, Z5288, 'SCA-12: the escalators\' pit, "28\'-2"" - "19\'-6"", "1
 SLOTE = round(-REF + 1 + 11.5 * IN, 4)                     # 8-AB4-14.4 G-G: the slab's edge 1'-11 1/2" off the column line at its bottom, 1'-9 1/2" at its top
 g_ = 'SCA-12: the opening along the west wall, between the spandrel and the slab (8-AB4-14.4 G-G), '
 SLOTS = [(s_(198, 9), s_(195, 7), '3\'-2" from "198\'-9""'), (s_(11, 7), s_(8, 5), '3\'-2" to "8\'-5""')]
-for z in (-90, -80, -70, -60, -50, -40, 20, 30, 40, 50, 60, 70, 80): SLOTS.append((z + 22 * IN, z + 98 * IN, '6\'-4", 1\'-10" off the columns\' lines'))
-for z, d in ((-30, 1), (-10, 1), (10, -1)): SLOTS.append((*sorted((z + d * 22 * IN, z + d * 74 * IN)), '4\'-4" from 1\'-10" off the column\'s line, to 6" off the beam beside it'))
+# v2.14.9 (the user's item 21, the later entrance; the 2000 lobby plan, the photographs): automatic - revolving - double door - column 430 - double door - revolving - automatic from
+# 439 to 421: a door in each of the six bays, the floor whole to the wall there (SCA-12's four slots at -30, -10, 10 and 20 closed; the curved ones round the revolving doors stay)
+for z in (-90, -80, -70, -60, -50, -40, 30, 40, 50, 60, 70, 80): SLOTS.append((z + 22 * IN, z + 98 * IN, '6\'-4", 1\'-10" off the columns\' lines'))
 for a, b, t in SLOTS: O(-FACE, SLOTE, round(a, 4), round(b, 4), g_ + t)
 # the curved ones round the revolving doors: a rectangle left out of the raster, its concrete put back as polygons
 RI, RO, XCN = 3 + 6.5 * IN, 4 + 2.5 * IN, s_(203, 2.5); ARC = []
