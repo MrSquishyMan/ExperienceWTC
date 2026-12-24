@@ -4,13 +4,14 @@
 // v2.7.3: the browser build's only view (the user: the browser version is the "true-color easy viewing mode" for checking geometry; the lit
 // renderer moves to the Unreal trial and stays at the tag v2.7.2).
 import * as THREE from 'three/webgpu';
-import { attribute, cameraPosition, positionLocal, float, fwidth, floor, min, mod, mix, pow, smoothstep, sub, clamp, vec3 } from 'three/tsl';
+import { abs, attribute, cameraPosition, cross, dFdx, dFdy, positionLocal, positionWorld, float, fwidth, floor, int, min, mod, mix, pow, select, smoothstep, sub, clamp, texture, uniformArray, vec2, vec3 } from 'three/tsl';
 import type { World, Solid } from '../world/world';
 import { dirToWorld, solidAABB, FACE_UV } from '../world/world';
 import { solidFace } from '../world/cutgeom';
 import { meshFacePoly } from './face_poly';
 import { layerOf } from '../world/layers';
 import { devColor, devTone, trueColor } from './plain_colour';
+import { LAYERS, TEX_OF, pageTexture } from './page_textures';
 import type { V3 } from '../core/math';
 
 /** what was built for a level: the group of meshes, the moving solids' meshes by solid id, the draw calls and triangles */
@@ -91,7 +92,7 @@ function boxEdges(b: Box, grid: Map<number, Box[]>, out: number[]) {
 }
 
 function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.faces, lit = s) {
-  const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, col = CODED ? devColor(s) : trueColor(s.mat);
+  const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, tex = CODED || s.glass ? 0 : TEX_OF[s.mat] ?? 0, col = CODED ? devColor(s) : tex ? 0xffffff : trueColor(s.mat);   // (a textured piece carries its tone alone)
   const ids: number[] = [];
   for (let k = 0; k < 6 + s.cuts.length; k++) {
     if (!((faces >> k) & 1)) continue;
@@ -119,7 +120,7 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
     ids.length = 0;
     for (let i = 0; i < poly.length; i++) {
       const l = poly[i], P = world ? dirToWorld(s, l) : l, o = world ? s.c : [0, 0, 0];
-      ids.push(B.vert(P[0] + o[0], P[1] + o[1], P[2] + o[2], uv[i][0], uv[i][1], W, H, r, g, b, m));
+      ids.push(B.vert(P[0] + o[0], P[1] + o[1], P[2] + o[2], uv[i][0], uv[i][1], W, H, r, g, b, m + 16 * tex));
     }
     for (let i = 1; i + 1 < poly.length; i++) B.tri(ids[0], ids[i], ids[i + 1]);
   }
@@ -127,14 +128,18 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
 
 function devMaterial(glass: boolean): THREE.Material {
   const m = new THREE.MeshBasicNodeMaterial({ name: glass ? 'dev:glass' : 'dev' });
-  const c = attribute('aCol', 'vec4'), F = attribute('aFace', 'vec4'), bits = floor(c.w.mul(255).add(0.5));
+  const c = attribute('aCol', 'vec4'), F = attribute('aFace', 'vec4'), all = floor(c.w.mul(255).add(0.5)), bits = mod(all, 16), layer = floor(all.div(16));
   const bit = (i: number) => mod(floor(bits.div(2 ** i)), 2);
   const wu = fwidth(F.x).max(1e-6), wv = fwidth(F.y).max(1e-6), far = float(1e6);
   // each edge's distance in pixels, the nearest drawn one a thin dark line; faces only a few pixels wide have none (no black blobs far off)
   const d = min(min(mix(far, F.x.div(wu), bit(0)), mix(far, F.z.sub(F.x).div(wu), bit(1))), min(mix(far, F.y.div(wv), bit(2)), mix(far, F.w.sub(F.y).div(wv), bit(3))));
   const show = clamp(min(F.z.div(wu), F.w.div(wv)).sub(3).div(6), 0, 1);
   const line = sub(1, smoothstep(0.5, 1.3, d)).mul(show).mul(0.6);
-  m.colorNode = pow(c.xyz, vec3(2.2, 2.2, 2.2)).mul(sub(1, line));
+  // v2.15.2: the material's texture, on the world's axes: a wall's across and up, a floor's in plan (the face's own plane, from the surface's slope on the screen)
+  const P = positionWorld, N = abs(cross(dFdx(P), dFdy(P))), side = N.x.greaterThan(N.z), flat = N.y.greaterThan(N.x.max(N.z)), q = select(flat, P.xz, select(side, P.zy, P.xy));
+  const size = uniformArray(LAYERS.map(l => new THREE.Vector2(1 / l.w, 1 / l.h)), 'vec2'), i = int(layer.sub(1).max(0));
+  const tx = texture(pageTexture(), vec2(q).mul(vec2(size.element(i) as never))).depth(i).rgb;
+  m.colorNode = pow(c.xyz, vec3(2.2, 2.2, 2.2)).mul(select(layer.greaterThan(0.5), tx, vec3(1, 1, 1))).mul(sub(1, line));
   if (glass) { m.transparent = true; m.opacity = 0.35; m.depthWrite = false; }
   return m;
 }

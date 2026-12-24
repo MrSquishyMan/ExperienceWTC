@@ -4,6 +4,7 @@
 import * as THREE from 'three/webgpu';
 import { texture, renderOutput } from 'three/tsl';
 import { shoot, photoSize } from './render/photo';
+import { loadPageTextures } from './render/page_textures';
 import { buildDevMeshes, placeMesh, CODED, DEV_SKY, DEV_KEY, TRUE_KEY, type Built } from './render/dev_view';
 import { Player } from './engine/player';
 import { Input } from './engine/input';
@@ -121,6 +122,7 @@ async function loadScene(app: App, keepView = false) {
   const world = S.world; app.layersPresent = S.layers; console.log('Site:', JSON.stringify(S.report));
   app.world = world; app.doors = world.doors; lap('world');
   say(0.7, 'building the view'); await new Promise(r => setTimeout(r, 0));
+  if (!CODED) await loadPageTextures();   // v2.15.2
   const built = app.built = buildDevMeshes(world); app.scene.add(built.group); applyLayers(app); lap('geometry');
   world.listeners.add(e => { if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); } });
   detailAt = null;
