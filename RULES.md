@@ -552,3 +552,5 @@ Tags:
      *The concrete at the end of an encased beam is one plane:* what stands back is brought out to what stands out, a little more rather than too little (the user).
      *Where steel goes through block the joint is grouted* (the user): nothing to see through; no block in the hollow of a channel.
 158. **A door with a closer shuts by itself 3 seconds after it stands open** (the user, v2.15.4), in the page and in Unreal; it waits for a body in its way.
+159. **Every duct, pipe and conduit has a beginning, an end and a means of travel** (the user, 2026-12-25, "a big rule"): it starts at a machine, panel, main or riser, ends at what it serves (a grille, a coil, a device) or goes on through a floor or wall by an opening made for it, and hangs or stands on something all the way; all three as near to the sheets as can be.  What leaves the built part stops 1 - 2 ft beyond the floor or the perimeter wall.
+     The only one that may fail this is one still being made.  A check lists every end that joins nothing; the list is empty before a round is called done.
