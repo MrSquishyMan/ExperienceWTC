@@ -29,7 +29,7 @@ def check():
     for n in sorted(assets - set(B)): bad.append(f'{n}: a mesh the export has not got')
     for n in sorted(set(B) - assets): bad.append(f'{n}: no mesh')
     for a in eas.get_all_level_actors():
-        c = a.get_component_by_class(unreal.StaticMeshComponent) if isinstance(a, (unreal.StaticMeshActor, unreal.WTCCover)) else None
+        c = a.get_component_by_class(unreal.StaticMeshComponent) if isinstance(a, (unreal.StaticMeshActor, unreal.WTCCover, unreal.WTCDoorPiece)) else None
         if c is None: continue
         m, label = c.get_editor_property('static_mesh'), a.get_actor_label(); name = m.get_name() if m else None
         if name != label or name in seen or name not in B: bad.append(f'{label}: an actor with the mesh {name}' + (', twice' if name in seen else '')); continue
@@ -37,6 +37,7 @@ def check():
         lo, hi = ue(b['min']), ue(b['max']); lo, hi = [min(p, q) for p, q in zip(lo, hi)], [max(p, q) for p, q in zip(lo, hi)]
         far = max(abs(p - q) for p, q in zip([box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z, o.x, o.y, o.z], [*lo, *hi, *at]))
         if far > (0.5 if max(map(abs, lo + hi)) < 1e6 else 200): bad.append(f'{name}: {far:.2f} cm from its place')
+        if 'yaw' in b and abs((a.get_actor_rotation().yaw - b['yaw'] + 180) % 360 - 180) > 0.05: bad.append(f"{name}: turned {a.get_actor_rotation().yaw:.2f}, not {b['yaw']:.2f}")
         mat = m.get_material(0); path = mat.get_path_name().split('.')[0] if mat else None
         want = f"/Game/Materials/MI_{b['mat']}" if info['materials'].get(b['mat'], {}).get('scanned') else f"/Game/Site/site/Materials/{b['mat']}"
         if path != want: bad.append(f'{name}: the material {path}, not {want}')
@@ -49,6 +50,14 @@ def check():
         found[name] = {'nanite': nan, 'tris': m.get_num_triangles(0), 'verts': sms.get_number_verts(m, 0), 'box': [round(v, 2) for v in (box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z)],
                        'at': [round(v, 2) for v in (o.x, o.y, o.z)], 'mat': path, 'class': a.get_class().get_name(), 'folder': str(a.get_folder_path()),
                        'uv32': bs.get_editor_property('use_full_precision_u_vs'), 'fallback': [str(ns.get_editor_property('fallback_target')), ns.get_editor_property('fallback_relative_error')]}
+    # v2.15.15: the doors: each there once, carrying its own pieces
+    D = {d.get_editor_property('index'): d for d in eas.get_all_level_actors() if isinstance(d, unreal.WTCDoor)}
+    if sorted(D) != list(range(len(info.get('doors', [])))): bad.append(f"doors {sorted(D)}, the export has {len(info.get('doors', []))}")
+    for i, d in enumerate(info.get('doors', [])):
+        if i not in D: continue
+        got = [[p.get_actor_label() if p else None for p in m.get_editor_property('pieces')] for m in D[i].get_editor_property('movers')]
+        if got != [m['meshes'] for m in d['movers']]: bad.append(f"door {i} ({d['label']}): its pieces {got}")
+    log(f'{len(D)} doors with their pieces')
     for n in sorted(set(B) - set(seen)):
         if not n.startswith('axisprobe_'): bad.append(f'{n}: not in the map')
     json.dump({'blocks': found, 'bad': bad}, open(os.path.join(IMPORT, 'check.json'), 'w', encoding='utf-8'), indent=0)

@@ -1,13 +1,48 @@
 // v2.7.10: a swinging door, as the viewer's (src/gen/door.ts, src/main.ts): one leaf hinged at a jamb, opened and closed with E (or a click) by
 // the body looking at it within 7 ft, swinging a quarter turn in 1.1 s (0.9 of its swing a second).  The leaf stops the body as anything solid.
-// No door is on the site yet (the doors come with the architecture, HANDOFF §7): the walk test puts one up (AWTCCharacter::PlaceTestDoor).
+// v2.15.15: the site's own doors: the leaf with its knob, exit device, sign and its half of the hinges, and the closer's two arms, are pieces of the
+// site (AWTCDoorPiece, put in the map shut by unreal/scripts/build_site.py); the door (build_ways.py) carries them by the places and turns the model
+// gives for 24 steps of the opening.  A pair's leaves go together.  A door with a closer shuts by itself 3 s after it stands open, and waits while
+// somebody is where its leaf comes by.  In a visitor's game the host's doors lead (AWTCGameState).
+// The walk test also puts up a plain one (AWTCCharacter::PlaceTestDoor).
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Engine/StaticMeshActor.h"
 #include "GameFramework/Actor.h"
 #include "WTCDoor.generated.h"
 
 class UStaticMeshComponent;
+class AWTCDoor;
+
+/** pieces of one material that a door carries */
+UCLASS()
+class WTC1_API AWTCDoorPiece : public AStaticMeshActor
+{
+	GENERATED_BODY()
+
+public:
+	AWTCDoorPiece();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	TObjectPtr<AWTCDoor> Door;
+};
+
+/** pieces that move as one: their pivot's place and turn (degrees) at equal steps of the opening, from shut to a quarter turn */
+USTRUCT(BlueprintType)
+struct FWTCDoorMover
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	TArray<FVector> At;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	TArray<float> Yaw;
+};
 
 UCLASS()
 class WTC1_API AWTCDoor : public AActor
@@ -17,12 +52,43 @@ class WTC1_API AWTCDoor : public AActor
 public:
 	AWTCDoor();
 
-	/** the leaf: Width x Height x Thick (cm), its hinge at a floor point, closed along Yaw (from the hinge to the latch); Swing +1 or -1: which way it opens */
+	/** its number in the export (tools/unreal/export.ts `doors`), what it leads to, the layer it is on */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	int32 Index = -1;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FString Label;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FString Layer;
+
+	/** why it does not open (empty: it opens) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FString Locked;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	bool Closer = false;
+
+	/** its leaf's width */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float Reach = 91.44f;
+
+	/** a pair's other leaf */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	TObjectPtr<AWTCDoor> Mate;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	TArray<FWTCDoorMover> Movers;
+
+	/** the plain test door's leaf: Width x Height x Thick (cm), its hinge at a floor point, closed along Yaw (from the hinge to the latch); Swing +1 or -1: which way it opens */
 	void Setup(FVector Hinge, float Yaw, int32 Swing, float Width, float Height, float Thick);
 
-	/** open it if closed (or closing), close it if open (or opening) */
+	/** open it if closed (or closing), close it if open (or opening); a pair's leaves together */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
-	void Toggle() { Target = Target > 0.5f ? 0.f : 1.f; }
+	void Toggle() { if (Locked.IsEmpty()) Tell(!IsOpening()); }
+
+	/** told to open or to close (by hand, or by the host); bNote: the visitors are told */
+	void Tell(bool bOpen, bool bNote = true);
 
 	/** how far open: 0 closed .. 1 a quarter turn */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
@@ -41,7 +107,12 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
 	TObjectPtr<UStaticMeshComponent> Leaf;
 
-	float Open = 0.f, Target = 0.f, ClosedYaw = 0.f;
+	float Open = 0.f, Target = 0.f, ClosedYaw = 0.f, Held = 0.f;
+	/** by its closer, not by hand */
+	bool bShutting = false;
 	int32 Swing = 1;
 	void Place();
+	/** somebody is where the leaf (or its mate's) comes by */
+	bool InWay() const;
+	void Note();
 };

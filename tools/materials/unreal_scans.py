@@ -1,0 +1,40 @@
+"""Scans made for Unreal out of what may be handed on (v2.15.15): assets/scans/<id>_{a,n,d}.webp, laid out as the others there (rows upwards; build_site.py reads them so).
+  python tools/materials/unreal_scans.py
+  cmu_plain   the block wall's relief as plain block has it: flat faces, joints struck 1/8" back, a little grain.  (The scan's own relief is split-face block's, rough as rock: the
+              towers' was plain, the user's photographs.)  Normals and roughness; the colour stays the scan's
+  cmu_paint   the same wall under paint: the colour near white with the block's light and dark at 45% (as assets/page/cmu_paint.webp; the paint's own colour is the material's tint),
+              the grain half filled, a semi-gloss sheen
+  sfrm        the sprayed mineral fibre: the page's (assets/page/sfrm.webp, made by page_textures.py), its lumps standing 1/8" proud
+Both walls are 5 blocks by 8 courses a repeat, 80" x 64" (tools/unreal/export.ts lays them so, a course joint on the model's zero)."""
+import os, numpy as np
+from PIL import Image
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); D = os.path.join(ROOT, 'assets', 'scans'); N = 1024
+lin = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
+srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
+load = lambda p: np.asarray(Image.open(os.path.join(ROOT, p)).convert('RGB'), float) / 255
+def blur(a, s):
+    f = np.fft.fftfreq(N); g = np.exp(-2 * (np.pi * s) ** 2 * (f[:, None] ** 2 + f[None] ** 2)); return np.real(np.fft.ifft2(np.fft.fft2(a) * g))
+def save(name, kind, a, q=90):
+    f = os.path.join(D, f'{name}_{kind}.webp'); Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)).save(f, quality=q, method=6); print(name, kind, os.path.getsize(f) // 1024, 'KB', a.reshape(-1, 3).mean(0).round(3))
+def normal(h, px, py):
+    """h: the height in inches; px, py: a pixel's size in inches along and up; Unreal's own (green down the picture's rows)"""
+    x = -(np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px); y = -(np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * py); n = np.stack([x, y, np.ones_like(h)], 2); return n / np.linalg.norm(n, axis=2, keepdims=True) * .5 + .5
+
+lum = lin(load('assets/scans/cmu_a.webp')).mean(2); lum /= lum.mean()
+# the joints, where the scan has them: its courses every 128 rows from row 67, its upright joints found course by course along the scan's own dark lines
+dark = blur(lum, 2.5) - blur(lum, 25); R0 = 67
+joint = np.zeros((N, N)); rows = np.arange(N); half = lambda d, w: np.clip(1.5 - np.abs(d) / w, 0, 1)
+for c in range(8):
+    y0 = R0 + 128 * c; joint = np.maximum(joint, half((rows - y0 + N / 2) % N - N / 2, 3.0)[:, None])
+    band = np.array([(y0 + k) % N for k in range(16, 112)]); prof = dark[band].mean(0); comb = [sum(prof[int(round(s + k * N / 5)) % N] for k in range(5)) for s in range(205)]; s = int(np.argmin(comb))
+    u = np.min([np.abs((np.arange(N) - s - k * N / 5 + N / 2) % N - N / 2) for k in range(5)], 0); inside = ((rows - y0) % N < 128)[:, None]; joint = np.maximum(joint, half(u, 2.4)[None] * inside)
+    print('course', c, 'upright joints at', s, 'depth', round(min(comb), 3))
+joint = blur(joint, 1.1); grain = blur(lum, .8) - blur(lum, 5); r = np.random.default_rng(3); fine = blur(r.standard_normal((N, N)), .9); fine /= fine.std()
+wall = lambda g: -.125 * joint + g * (.012 * np.clip(grain / grain.std(), -2, 2) + .006 * fine) * (1 - joint)
+ao = 1 - .45 * joint
+for name, g, ro in (('cmu_plain', 1.0, .94 + .04 * joint), ('cmu_paint', .45, .42 + .05 * np.clip(fine, -2, 2) * .5 + .2 * joint)):
+    save(name, 'n', normal(wall(g), 80 / N, 64 / N)); save(name, 'd', np.stack([ao, ro, np.zeros_like(ao)], 2))
+save('cmu_paint', 'a', srgb(np.clip(.88 * (1 + .45 * (lum - 1)) * (1 - .12 * joint), 0, 1))[..., None].repeat(3, 2), 85)
+# the page's picture is a finished colour (trueTone: 1.8 c / (1 + 0.8 c)): undone
+c = lin(load('assets/page/sfrm.webp')); c = c / (1.8 - .8 * c); l = c.mean(2) / c.mean(); h = .125 * np.clip(blur(l, 1.4) - 1, -.6, .8)
+save('sfrm', 'a', srgb(c), 85); save('sfrm', 'n', normal(h, 36 / N, 36 / N)); save('sfrm', 'd', np.stack([np.clip(.55 + .45 * l, .4, 1), np.full((N, N), .98), np.zeros((N, N))], 2))

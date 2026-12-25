@@ -56,10 +56,17 @@ PBR.ground = { base: [0.16, 0.155, 0.145], rough: 0.95 };
 /** v2.7.5: the scanned materials (assets/scans, Poly Haven CC0; the values of v2.7.2's mat_defs.ts): which scan, the real size of one
  *  repeat (m), the normal map's relief, the roughness (the scan's own, remapped into [lo, hi]), the specular (1 = a plain dielectric, F0 0.04)
  *  and a tint.  The slurry wall's soil stains (v2.0.41, laid on in world space) are not carried: an overall tint toward them instead. */
+const CMU_M = 80 * 0.0254, PAINT_Y = 0.845;   // a repeat of the block's scan, 5 blocks (its 8 courses 64"); the painted scan's mean (linear)
+const PAINTED = (c: V3): V3 => c.map(v => v / PAINT_Y) as V3;
 const MATTE = { rough: [0.9, 1.0] as [number, number], spec: 0.15 };
-const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?: [number, number]; spec?: number; tint?: V3; scan2?: string; gain?: number; bias?: number; near?: number; macro?: number }> = {
+const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?: [number, number]; spec?: number; tint?: V3; scan2?: string; gain?: number; bias?: number; near?: number; macro?: number; /** another scan's normals and roughness with this one's colour */ relief?: string }> = {
   concrete: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE }, slab: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE },
-  slab_trowel: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE }, cmu: { scan: 'cmu', tile: 2.0, bump: 2.2, ...MATTE },
+  slab_trowel: { scan: 'slab_trowel', tile: 2.5, bump: 1.4, ...MATTE }, 
+  // (v2.15.15: block at its true size, 8" x 16", 80" a repeat (cmuUV), plain-faced (tools/materials/unreal_scans.py), one layer, so the joints run on; the painted walls the same block
+  //  under paint, tinted; the sprayed fireproofing)
+  cmu: { scan: 'cmu', relief: 'cmu_plain', tile: CMU_M, bump: 1, bias: -20, macro: 0.25, ...MATTE },
+  cmu_yellow: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_yellow.base) }, cmu_cream: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_cream.base) },
+  sfrm: { scan: 'sfrm', tile: 36 * 0.0254, bump: 1.2, macro: 0.35, ...MATTE },
   steel_primer: { scan: 'steel_primer', tile: 1.0 },
   slurry: { scan: 'concrete', tile: 2.0, ...MATTE, tint: [0.85, 0.80, 0.74] },
   rock: { scan: 'rock', tile: 2.0, bump: 1.6, ...MATTE }, fill: { scan: 'fill', tile: 1.3, bump: 1.4, ...MATTE },
@@ -121,8 +128,12 @@ function roundUV(s: Solid, N: V3): ((P: V3) => [number, number]) | null {
   return P => { let a = at(P) - mid; if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI; return [dot(P, d), (mid + a) * r * FT]; };
 }
 
+/** v2.15.15: block's texture on an upright face: along the wall level (also a wall at 45 deg), its courses by the height: 8" each, a joint on the model's zero (B6's floor is 90 courses under it) */
+const BLOCKED = new Set(['cmu', 'cmu_yellow', 'cmu_cream']), JOINT = 67 / 1024;
+const cmuUV = (N: V3): ((P: V3) => [number, number]) | null => { const l = Math.hypot(N[0], N[2]); if (l < 0.7) return null; const a: V3 = [N[2] / l, 0, -N[0] / l]; return P => [dot(P, a), P[1] * 80 / 64 + JOINT * CMU_M]; };
+
 /** a solid's built faces into B, in metres (world) */
-function addSolid(B: Grow, s: Solid, faces = s.faces) {
+function addSolid(B: Grow, s: Solid, faces = s.faces, mat = s.mat) {
   const smooth = onGrade(s), top = s.c[1] + s.h[1]; if (smooth) smoothed++;
   const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null;
   for (let k = 0; k < 6 + s.cuts.length; k++) {
@@ -134,7 +145,7 @@ function addSolid(B: Grow, s: Solid, faces = s.faces) {
       nL = cf![k]!.n; const a = [0, 1, 2].reduce((m, i) => (Math.abs(nL[i]) < Math.abs(nL[m]) ? i : m), 0), e: V3 = [0, 0, 0]; e[a] = 1;
       tL = unit(cross(nL, e)); bL = cross(nL, tL);
     }
-    const N0 = dirToWorld(s, nL), ring = s.round && Math.abs(dot(N0, s.round.d)) < 0.5 ? roundUV(s, N0) : null;
+    const N0 = dirToWorld(s, nL), ring = s.round && Math.abs(dot(N0, s.round.d)) < 0.5 ? roundUV(s, N0) : BLOCKED.has(mat) ? cmuUV(N0) : null;
     const N = N0, T = dirToWorld(s, tL), Bt = dirToWorld(s, bL), ids: number[] = [];
     for (const l of poly) {
       const w = dirToWorld(s, l), x = w[0] + s.c[0]; let y = w[1] + s.c[1];
@@ -159,10 +170,24 @@ const covers: { mesh: string; c: V3 }[] = [];
 // HEAVY triangles is split into 48 ft ones ("_h")
 const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.test(s.tag) && Math.max(...s.h) < 0.3;
 const blockKey = (s: Solid, b: number) => `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}`;
+// v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
+// pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[] }[] }[] = [];
+const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
+w.doors.forEach((d, i) => {
+  const movers = d.movers.map((m, j) => {
+    const by = new Map<string, Grow>(), at: V3[] = [], yaw: number[] = [];
+    for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
+    for (let k = 0; k <= STEPS; k++) { const a = m.at(k / STEPS); let y = -a.yaw * 180 / Math.PI; if (k) while (Math.abs(y - yaw[k - 1]) > 180) y += y > yaw[k - 1] ? -360 : 360; at.push(toUE(a.p)); yaw.push(y); }
+    const meshes = [...by].map(([mat, B]) => { const mesh = `${layerOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
+    return { meshes, solid: j === 0, at, yaw };
+  });
+  doors.push({ label: d.label, layer: layerOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, movers });
+});
 const HEAVY = 150000, weight = new Map<string, number>();
-for (const s of w.solids) if (!isBolt(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
+for (const s of w.solids) if (!isBolt(s) && !onDoors.has(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
 for (const s of w.solids) {
-  if (!s.faces) continue;
+  if (!s.faces || onDoors.has(s)) continue;
   if (!PBR[s.mat]) unknown.add(s.mat);
   if (s.tag === 'arch:fdn:cover:plate') {
     const B = new Grow(), mesh = `${layerOf(s.tag)}__${s.mat}__cover_${String(covers.length).padStart(2, '0')}`, c: V3 = [s.c[0] * FT, s.c[1] * FT, s.c[2] * FT];
@@ -171,7 +196,7 @@ for (const s of w.solids) {
   }
   // (v2.15.9: a painted wall's faces go to their paint's mesh, laid out as the block's: src/world/world.ts `paint`)
   const coats = new Map<string, number>(); if (s.paint) for (let k = 0; k < 6 + s.cuts.length; k++) { if (!((s.faces >> k) & 1)) continue; const f = solidFace(s.h, s.cuts, k); if (!f) continue; const m = faceMat(s, dirToWorld(s, f.n)); if (m !== s.mat) coats.set(m, (coats.get(m) ?? 0) | (1 << k)); }
-  let coated = 0; for (const [m, mask] of coats) { coated |= mask; const k = blockKey({ ...s, mat: m }, BLOCK); let B = groups.get(k); if (!B) groups.set(k, (B = new Grow())); addSolid(B, s, mask); }
+  let coated = 0; for (const [m, mask] of coats) { coated |= mask; const k = blockKey({ ...s, mat: m }, BLOCK); let B = groups.get(k); if (!B) groups.set(k, (B = new Grow())); addSolid(B, s, mask, m); }
   // (v2.15.10: the sprayed fireproofing: with the architecture, so hiding that shows the steel)
   if (s.spray && s.faces & ~s.inner) { const k = blockKey({ ...s, tag: 'arch:sfrm', mat: 'sfrm' }, BLOCK / 2) + '_h'; let B = groups.get(k); if (!B) groups.set(k, (B = new Grow())); addSolid(B, coatOf(s), s.faces & ~s.inner); }
   const bolt = isBolt(s), key = blockKey(s, BLOCK), half = bolt || weight.get(key)! > HEAVY;
@@ -299,11 +324,13 @@ const info = {
   // is are on its vertices); the menu test reads a plain face's colour off a picture against these
   plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, trueColor(m)])) },
   ways: ways(),
+  doors, doorMeshes,   // v2.15.15
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));
 console.log(`terrain on the continuous grade: ${smoothed} solids`);
 console.log(`trench covers, each by itself: ${covers.length}`);
+console.log(`doors: ${doors.length} leaves, ${doorMeshes.length} meshes`);
 console.log(`ways: ${info.ways.ladders.length} ladders, ${info.ways.climbs.length} steep stairs, ${info.ways.surfaces.length} gratings and stairs that sound (` +
   ['grate', 'stair'].map(k => `${k} ${info.ways.surfaces.filter(b => b.kind === k).length}`).join(', ') + ')');
 console.log(`wrote ${glb}: ${json.meshes.length} meshes, ${(tris / 1e6).toFixed(2)} M triangles, ${(total / 1048576).toFixed(0)} MB; materials ${mats.length - 1}` +

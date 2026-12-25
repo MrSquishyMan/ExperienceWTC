@@ -287,7 +287,7 @@ void AWTCCharacter::Tick(float Dt)
 	if (bGod) Hint.Reset();
 	else if (LadderIdx >= 0) Hint = TEXT("W up   \u00B7   S down   \u00B7   E let go");
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
-	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
+	else if (const AWTCDoor* D = DoorInView()) Hint = !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const AWTCCover* C = CoverInView())
 	{
 		switch (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), false))
@@ -348,6 +348,8 @@ void AWTCCharacter::HoldTorch(float Dt, const FVector& Eye, const FRotator& Look
 	// in the right hand, 0.7 ft aside and 0.9 ft under the eyes
 	Torch->SetWorldLocationAndRotation(Eye + M.GetUnitAxis(EAxis::Y) * (0.7f * FT) + M.GetUnitAxis(EAxis::X) * (0.5f * FT) - FVector(0.f, 0.f, 0.9f * FT), Turned);
 }
+
+void AWTCCharacter::ServerDoor_Implementation(AWTCDoor* Door) { if (Door) Door->Toggle(); }
 
 void AWTCCharacter::ServerCover_Implementation(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying)
 {
@@ -454,7 +456,12 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 	// (v2.7.13: or a trench's cover plate looked at: lifted aside, or put back)
 	if (LadderIdx < 0 && !Mv.IsSet())
 	{
-		if (AWTCDoor* D = DoorInView()) { D->Toggle(); return true; }
+		if (AWTCDoor* D = DoorInView())
+		{
+			if (!D->Locked.IsEmpty()) return false;
+			if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle();
+			return true;
+		}
 		// v2.14.11: a visitor asks the host to; the host tells the others
 		if (AWTCCover* C = CoverInView(); C && GetNetMode() == NM_Client)
 		{
@@ -511,7 +518,12 @@ AActor* AWTCCharacter::InView() const
 	return W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q) ? H.GetActor() : nullptr;
 }
 
-AWTCDoor* AWTCCharacter::DoorInView() const { return Cast<AWTCDoor>(InView()); }
+AWTCDoor* AWTCCharacter::DoorInView() const
+{
+	AActor* A = InView();
+	if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(A)) return P->Door;   // (v2.15.15: the leaf, or what is fixed to it)
+	return Cast<AWTCDoor>(A);
+}
 
 AWTCCover* AWTCCharacter::CoverInView() const { return Cast<AWTCCover>(InView()); }
 

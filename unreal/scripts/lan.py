@@ -35,6 +35,8 @@ LAY = ['show.concrete', 'show.mechanical', 'work.mechanical']
 layers = lambda: [pc().get_option(x) for x in LAY]
 START = None
 
+def door(i): return next(d for d in unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.WTCDoor) if d.get_editor_property('index') == i)
+
 def steps_host():
     """yields: a number of seconds to wait, or a function to wait for (30 s at most)"""
     yield 6.0
@@ -59,6 +61,9 @@ def steps_host():
     yield lambda: told('lifted'); yield 2.5
     A = {xyz(x.get_home()).__str__(): x for x in unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.WTCCover)}
     q = told('lifted'); check('the cover the visitor lifted is lifted here, at the same place', A[str(q['home'])].is_aside() and dist(xyz(A[str(q['home'])].get_actor_location()), q['at']) < 1, xyz(A[str(q['home'])].get_actor_location()))
+    # v2.15.15: Stair 3's door at B6, opened by the visitor, shut by its closer on the host
+    yield lambda: told('door'); yield 0.6; dr = door(10); check('the door the visitor opened is open here', dr.get_open() > 0.999, f'{dr.get_open():.2f}'); say('door_seen', 1)
+    yield lambda: told('door_left'); yield 5.5; check('its closer has shut it here', dr.get_open() < 0.001, f'{dr.get_open():.2f}'); yield lambda: told('door_shut')
     c.pause_walk(); yield 0.5; check('the host on its pause menu: the site goes on for the others', not unreal.GameplayStatics.is_game_paused(world())); c.open_menu_panel('lan'); yield 1.0; shot('host_menu'); yield 1.0
     c.resume(); c.lan('stop'); say('stopped', 1); yield 2.0
     check('hosting ended: alone again, walking', c.lan('').startswith('off') and other() is None and c.is_walking() if hasattr(c, 'is_walking') else c.lan('').startswith('off') and other() is None, c.lan(''))
@@ -94,6 +99,12 @@ def steps_visitor():
     p.set_eye_at(unreal.Vector(h0.x, h0.y - side * 2.2 * FT, h0.z + 5.4 * FT), unreal.Rotator(roll=0, pitch=-math.degrees(math.atan2(5.4, 2.2)), yaw=90 * side)); yield 1.5
     log('hint', p.get_hint()); u = p.use(); yield 2.5
     check('the cover lifted here through the host', u and it.is_aside(), xyz(it.get_actor_location())); say('lifted', {'home': xyz(h0), 'at': xyz(it.get_actor_location())})
+    d = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['doors'][10]; m = d['movers'][0]; y0, y1, q = math.radians(m['yaw'][0]), math.radians(m['yaw'][-1]), m['at'][0]; r = d['reach'] / 2
+    mid = [q[0] - math.sin(y0) * r, q[1] + math.cos(y0) * r, q[2] + 2.6 * FT]; eye = [mid[0] + math.sin(y1) * 2.9 * FT, mid[1] - math.cos(y1) * 2.9 * FT, q[2] + 5.3 * FT]; v = [mid[i] - eye[i] for i in range(3)]
+    p.set_eye_at(unreal.Vector(*eye), unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(v[2], math.hypot(v[0], v[1]))), yaw=math.degrees(math.atan2(v[1], v[0])))); yield 1.0
+    dr = door(10); u = p.use(); yield 1.8; check('a door opened here through the host', u and dr.get_open() > 0.999, f'{dr.get_open():.2f}'); say('door', 1); yield lambda: told('door_seen')
+    p.set_eye_at(unreal.Vector(h0.x, h0.y - side * 2.2 * FT, h0.z + 5.4 * FT), unreal.Rotator(roll=0, pitch=0, yaw=90 * side)); say('door_left', 1); yield 6.5
+    check("the host's closer has shut it here too", dr.get_open() < 0.001, f'{dr.get_open():.2f}'); say('door_shut', 1)
     yield lambda: told('stopped'); yield lambda: pc() and pc().lan('').startswith('off') and pc().get_menu_state().startswith('menu')
     yield 2.0; c = pc(); check('the host has stopped: home, on the main menu, told why, its own layers back', c.get_menu_state() == 'menu/lan' and 'over' in c.lan('') and layers() == own, f"{c.get_menu_state()} {c.lan('')} {layers()}")
     shot('visitor_home'); yield 1.0; say('home', 1)

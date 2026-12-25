@@ -123,6 +123,8 @@ private:
 	UFUNCTION(Server, Reliable) void ServerTorch(bool bOn);
 	/** a cover lifted or put back by a visitor: done by the host, who tells everyone (AWTCGameState) */
 	UFUNCTION(Server, Reliable) void ServerCover(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying);
+	/** v2.15.15: a door opened or closed by a visitor, the same way */
+	UFUNCTION(Server, Reliable) void ServerDoor(AWTCDoor* Door);
 	/** the flashlight in the hand, following the view a little behind it */
 	void HoldTorch(float Dt, const FVector& Eye, const FRotator& Look);
 

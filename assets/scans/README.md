@@ -12,5 +12,7 @@ Made by `tools/materials/scan_import.py` from Poly Haven scans (https://polyhave
 | concrete_rough_* | Rough Concrete | Dimitrios Savva |
 | slab_trowel_* | Brushed Concrete | Dimitrios Savva, Dario Barresi |
 | cmu_* | Concrete Block Wall (taken to grey) | Charlotte Baglioni |
+| cmu_plain_*, cmu_paint_* | cmu_a with a relief of plain block made by `tools/materials/unreal_scans.py`; the same under paint | as cmu |
+| sfrm_* | sprayed mineral fibre, made by the project's own scripts (page_textures.py, unreal_scans.py) | |
 
 `_a` albedo (sRGB), `_n` normal (OpenGL), `_d` R = ambient occlusion, G = roughness; rows bottom-up. `scans.json`: what the import did.

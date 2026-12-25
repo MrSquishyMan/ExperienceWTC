@@ -2,6 +2,7 @@
 
 #include "WTCClock.h"
 #include "WTCCover.h"
+#include "WTCDoor.h"
 #include "WTCPlayerController.h"
 #include "WTCSettings.h"
 #include "Engine/Engine.h"
@@ -257,6 +258,7 @@ void AWTCGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AWTCGameState, Host);
 	DOREPLIFETIME(AWTCGameState, Aside);
+	DOREPLIFETIME(AWTCGameState, Opened);
 }
 
 void AWTCGameState::Tick(float Dt)
@@ -298,6 +300,20 @@ void AWTCGameState::NoteCover(AWTCCover* C)
 	Aside.RemoveAll([C](const FWTCAside& A) { return A.Cover == C; });
 	if (C->IsAside()) { FWTCAside& A = Aside.AddDefaulted_GetRef(); A.Cover = C; A.At = C->GetTo(); }
 	ForceNetUpdate();
+}
+
+void AWTCGameState::NoteDoor(AWTCDoor* D)
+{
+	if (!D || GetNetMode() == NM_Client) return;
+	Opened.Remove(D);
+	if (D->IsOpening()) Opened.Add(D);
+	ForceNetUpdate();
+}
+
+void AWTCGameState::OnRep_Opened()
+{
+	for (TActorIterator<AWTCDoor> It(GetWorld()); It; ++It)
+		if (const bool bOpen = Opened.Contains(*It); bOpen != It->IsOpening()) It->Tell(bOpen, false);
 }
 
 void AWTCGameState::OnRep_Aside()

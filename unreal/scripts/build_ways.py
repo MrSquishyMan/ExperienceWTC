@@ -51,6 +51,19 @@ def build():
     if got != [len(ways['ladders']), len(ways['climbs']), len(ways['surfaces'])]: raise RuntimeError(f'placed {got}, site.json has more')
     # v2.7.11: the benchmark's stops and the spawn
     info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))
+    # v2.15.15: the doors: each carries its pieces (put in the map, shut, by build_site.py), by its pivots' places and turns at the steps of its opening
+    for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCDoor)]: eas.destroy_actor(o)
+    piece = {a.get_actor_label(): a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCDoorPiece)}; D = []
+    for i, d in enumerate(info.get('doors', [])):
+        a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
+        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('reach', float(d['reach'])),
+                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']]) for m in d['movers']])): a.set_editor_property(k, v)
+        for m in a.get_editor_property('movers'):
+            for p in m.get_editor_property('pieces'): p.set_editor_property('door', a)
+        D.append(a)
+    for i, d in enumerate(info.get('doors', [])):
+        if d['mate'] >= 0: D[i].set_editor_property('mate', D[d['mate']])
+    log(f'doors: {len(D)}, {len(piece)} pieces on them')
     olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]
     for o in olds: eas.destroy_actor(o)
     st = eas.spawn_actor_from_class(unreal.WTCStops, unreal.Vector(0, 0, 0))

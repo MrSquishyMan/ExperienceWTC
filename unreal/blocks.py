@@ -32,10 +32,10 @@ class Glb:
         return self.view(pos['bufferView']), self.view(idx['bufferView']), pos, idx, self.j['materials'][p['material']]
 
 def blocks(glb, info):
-    at = {c['mesh']: c['c'] for c in info.get('covers', [])}; out = {}
+    at = {c['mesh']: c['c'] for c in info.get('covers', [])}; turn = {d['mesh']: d['yaw'] for d in info.get('doorMeshes', [])}; at.update({d['mesh']: d['c'] for d in info.get('doorMeshes', [])}); out = {}
     for name in glb.meshes:
-        vb, ib, pos, idx, mat = glb.parts(name); h = hashlib.sha1(vb); h.update(ib); h.update(json.dumps([mat, at.get(name)], sort_keys=True).encode())
-        out[name] = {'hash': h.hexdigest(), 'min': pos['min'], 'max': pos['max'], 'tris': idx['count'] // 3, 'mat': mat['name'], **({'at': at[name]} if name in at else {})}
+        vb, ib, pos, idx, mat = glb.parts(name); h = hashlib.sha1(vb); h.update(ib); h.update(json.dumps([mat, at.get(name), *([turn[name]] if name in turn else [])], sort_keys=True).encode())
+        out[name] = {'hash': h.hexdigest(), 'min': pos['min'], 'max': pos['max'], 'tris': idx['count'] // 3, 'mat': mat['name'], **({'at': at[name]} if name in at else {}), **({'yaw': turn[name]} if name in turn else {})}
     return out
 
 def recipe(info, engine):

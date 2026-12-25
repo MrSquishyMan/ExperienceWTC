@@ -16,6 +16,7 @@
 #include "WTCLan.generated.h"
 
 class AWTCCover;
+class AWTCDoor;
 class UNetDriver;
 
 /** the name others see is the one written in the LAN menu, never the computer's or its user's (Unreal's own way) */
@@ -120,6 +121,8 @@ public:
 	float GetHostSpeed() const { return Host.Speed; }
 	/** the host has had a cover lifted aside or put back */
 	void NoteCover(AWTCCover* C);
+	/** v2.15.15: a door on the host has been told to open or to close */
+	void NoteDoor(AWTCDoor* D);
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_Host)
@@ -128,8 +131,13 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_Aside)
 	TArray<FWTCAside> Aside;
 
+	/** the doors that stand open (or are opening) */
+	UPROPERTY(ReplicatedUsing = OnRep_Opened)
+	TArray<TObjectPtr<AWTCDoor>> Opened;
+
 	double SaidAt = -1.0;
 
 	UFUNCTION() void OnRep_Host();
 	UFUNCTION() void OnRep_Aside();
+	UFUNCTION() void OnRep_Opened();
 };

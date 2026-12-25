@@ -48,7 +48,7 @@ def new_level():
         ok = les.load_level(MAP); n = 0
         keep = set() if FULL else set(PLAN['blocks']) - set(PLAN['imported'])
         for a in eas.get_all_level_actors():
-            if isinstance(a, (unreal.StaticMeshActor, unreal.WTCCover)) and a.get_actor_label() in keep: continue
+            if isinstance(a, (unreal.StaticMeshActor, unreal.WTCCover, unreal.WTCDoorPiece)) and a.get_actor_label() in keep: continue
             eas.destroy_actor(a); n += 1
         log('level', MAP, 'loaded', ok, '- actors removed', n)
     else: log('new level', MAP, les.new_level(MAP))
@@ -194,8 +194,9 @@ def scan_material():
         mi = tools.create_asset(f'MI_{name}', MATERIALS, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         mel.set_material_instance_parent(mi, m)
         for k, suffix in (('Albedo', 'a'), ('Normal', 'n'), ('AORough', 'd')):
-            mel.set_material_instance_texture_parameter_value(mi, k, T[f"{sc['scan']}_{suffix}"])
-            mel.set_material_instance_texture_parameter_value(mi, k + '2', T[f"{sc.get('scan2', sc['scan'])}_{suffix}"])
+            own = sc['scan'] if suffix == 'a' else sc.get('relief', sc['scan'])   # (v2.15.15: one scan's colour on another's relief)
+            mel.set_material_instance_texture_parameter_value(mi, k, T[f'{own}_{suffix}'])
+            mel.set_material_instance_texture_parameter_value(mi, k + '2', T[f"{sc.get('scan2', own)}_{suffix}"])
         lo_hi = sc.get('rough') or [0.0, 1.0]
         for k, v in (('TileMetres', sc['tile']), ('Bump', sc.get('bump', 1.0)), ('RoughLo', lo_hi[0]), ('RoughHi', lo_hi[1]), ('Specular', 0.5 * sc.get('spec', 1.0)),
                      ('MaskGain', sc.get('gain', 3.0)), ('MaskBias', sc.get('bias', 0.5)), ('MaskNear', sc.get('near', 0.0)), ('MacroStrength', sc.get('macro', 0.5))):
@@ -210,8 +211,9 @@ MIS = step('the scanned materials', scan_material) if FULL else {n: eal.load_ass
 # ---------------------------------------------------------------- Nanite, collision, actors
 sms = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
 COVERS = {c['mesh']: c['c'] for c in info.get('covers', [])}
+DOORS = {d['mesh']: d for d in info.get('doorMeshes', [])}   # v2.15.15: a door's moving pieces, shut; build_ways.py puts up the doors that carry them (WTCDoor)
 def setup_meshes():
-    n = nan = tris = nmat = fb = ncov = nbolt = 0; t = time.time(); took = []
+    n = nan = tris = nmat = fb = ncov = nbolt = ndoor = 0; t = time.time(); took = []
     with unreal.ScopedSlowTask(len(meshes), 'Nanite and collision') as task:
         for name, m in sorted(meshes.items()):
             task.enter_progress_frame(1); t1 = time.time()
@@ -237,6 +239,11 @@ def setup_meshes():
             if name in COVERS:   # v2.7.13: a trench's cover plate, lifted aside in the game (Source/WTC1/WTCCover.h): its mesh is centred on it
                 a = eas.spawn_actor_from_class(unreal.WTCCover, ue(COVERS[name]))
                 if a: a.static_mesh_component.set_static_mesh(m); ncov += 1
+            elif name in DOORS:
+                d = DOORS[name]; a = eas.spawn_actor_from_class(unreal.WTCDoorPiece, ue(d['c']), unreal.Rotator(roll=0.0, pitch=0.0, yaw=d['yaw']))
+                if a:
+                    a.static_mesh_component.set_static_mesh(m); ndoor += 1
+                    if not d['leaf']: a.static_mesh_component.set_collision_profile_name('NoCollision')   # (a closer's arms: the body passes them, as in the viewer)
             else: a = eas.spawn_actor_from_object(m, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0))
             if a and bolt:   # v2.14.2: 1.2" across at 300 ft: half a pixel at 2560 x 1440; the distance is measured to the middle of the block
                 c = a.static_mesh_component; c.set_collision_profile_name('NoCollision')
@@ -249,6 +256,8 @@ def setup_meshes():
     log('meshes of bolts and studs (no rays, no collision, drawn to 300 ft)', nbolt)
     log('the longest:', '; '.join(f'{name} {s:.0f} s' for s, name in sorted(took, reverse=True)[:16]))
     want = len(set(COVERS) & set(meshes)); log('trench covers placed', ncov, 'of', want)
+    dwant = len(set(DOORS) & set(meshes)); log('doors\' pieces placed', ndoor, 'of', dwant)
+    if ndoor != dwant: raise RuntimeError(f'{ndoor} doors\' pieces placed, not {dwant}')
     if ncov != want: raise RuntimeError(f'{ncov} covers placed, not {want}')
 step('Nanite, collision, actors', setup_meshes)
 
