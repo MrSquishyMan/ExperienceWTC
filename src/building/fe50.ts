@@ -10,8 +10,8 @@ import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
 
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], HM = 'hm_door';
-/** the walls stand on 103'-7", the pit on 103.7 (docs/readings: the open question of 1.4") */
-const wallX = (ft: number) => 103 + 7 / 12 - ft, pit = (ft: number) => 103.7 - ft;
+/** the walls and the pit stand on one line, 103'-7" (v2.15.18: the pit had stood 1.4" off, on 103.7: docs/readings/b6_b5_architecture.md) */
+const wallX = (ft: number) => 103 + 7 / 12 - ft, pit = wallX;
 export const FE50 = {
   /** the entrance's middle, the corridor's face of the shaft's south wall (803's block) */
   x: wallX(112), face: wallX(96 + 4.5 / 12), w: 4.5, h: 7.5,

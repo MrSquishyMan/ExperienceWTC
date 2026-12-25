@@ -132,7 +132,7 @@ The user, with eight pictures: "expand the concrete slabs to the edges of those 
 | Stair J-4 at B5, north side | A-A-18, plan at El 253, and A-A-9: solid from 151 to 157 | 3" block from the west wall on (it began at the lower vestibule's line, E 27'-6") |
 | Feet of the plenum's corners over the pipe posts; the columns' block over the beams' ends; 803's corner in the shaft | none | grout, ASSUMED; at 803 2 1/2" of beam 5894's connection stays in sight, flush with the wall's face |
 | Plenum's north wall | written 145'-6 1/2", 1'-0", columns' face 146'-3 1/2"; drawn 2 1/2" - 4 1/2" north of that | as written |
-**Open:** F.E. 50's pit stands 1.4" south-east of the shaft's block over it: `tools/plans/foundations.py` (HV) lays it, the trenches, the condensate pits and the pipe posts out from 103.7, the columns and walls stand on 103'-7".  Not moved: the user has the foundations as settled ("you can't just move concrete beams").
+**Done in v2.15.18** (the user: "if you are sure the plans say it then sure you may"): F.E. 50's pit stood 1.4" south-east of the shaft's block over it, laid out from 103.7; it stands on 103'-7" now (`docs/readings/foundations.md`).  The trenches, the condensate pits and the pipe posts were on their strings already and have not moved.
 The openings' jambs and sills show the wall's layers: no sheet draws a closure there.
 
 ## Doors (mark: type / buck, hardware; A-A-6)

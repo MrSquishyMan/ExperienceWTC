@@ -453,7 +453,7 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     // the walls (detail A): N 1'-2" from 703's casing, stepped in round 704; E 8"; S 1'-0" from 803's casing; W 8" between the casings
     // (the casings themselves: architectural), its access opening; the beam pockets in N and S; the inside NW corner 4" x 4"
     const EP2 = ep as EP, ewl = EP2.walls!, c703 = q3(EP2.casings!['703'] as R4), c803 = q3(EP2.casings!['803'] as R4), cw = c703[2];
-    const zN = q3([0, In[1] - ewl.N, 0, 0])[1];
+    const zN = B[1];
     const ow: Opts = { ...o, mat: WALLC, src: `${ep.src}; walls N 1'-2", S 1'-0", W / E 8", El 227'-0" to the B6 slab on them` };
     const pockets = (EP2.pockets ?? []).map(k => ({ r: q3(k.r as R4), top: k.top }));
     const epT = FDN.stoneTop;   // v2.6.9: the walls end under the B6 slab, which runs over them to the pit's inner faces
@@ -468,7 +468,7 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
     wallA([In[2], notch[3], B[2], In[3]], 'the east wall, 107\'-3" to 106\'-7"');
     wallA([cw, In[3], B[2], B[3]], 'the south wall, 97\'-1" to 96\'-1", from 803\'s casing');
     // the west wall and its access opening (3'-0" x 4'-0", centred on 103'-0": the user, v2.8.7; its sill the pit's floor: into the space round the pit)
-    const Wr: R4 = [In[0] - ewl.W, c703[3], In[0], c803[1]], ac = EP2.access;
+    const Wr: R4 = [B[0], c703[3], In[0], c803[1]], ac = EP2.access;
     if (ac) {
       const a0 = ac.zc - ac.w / 2, a1 = ac.zc + ac.w / 2, sw = 'the west wall, 116\'-9" to 117\'-5", between the casings';
       box(w, Wr[0], ep.floor_top, Wr[1], Wr[2], epT, a0, { ...ow, src: `${ow.src}; ${sw}` });
@@ -522,7 +522,7 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
   if (EPOF()?.kind === 'B') {
     const ep = EPOF()!, L = layout(), B = L.elevBox, In = L.elevIn, ewl = ep.walls!, fb = ep.floor_top - (ep.floor_t ?? 1);
     const nt = q3(ep.notch as R4), c703 = q3(ep.casings!['703'] as R4), c803 = q3(ep.casings!['803'] as R4), cw = c703[2];
-    const zN = q3([0, In[1] - ewl.N, 0, 0])[1];
+    const zN = B[1];
     const o: Opts = { mat: CONC, tag: 'fdn:elevpit', texel: 1 / 2, src: `${ep.src}: the pit's slab, 1'-0" at El 242'-0" ("Pit El 242'-0"", "1'-0" thick slab @ El 242'-0""), on the filter stone` };
     box(w, B[0], fb, B[1], B[2], ep.floor_top, B[3], o);
     const ow: Opts = { ...o, mat: WALLC, src: `${ep.src}: walls on the slab (keyed, E-E / F-F) to El 253'-0" (G-G: the slab SCB-2 at the top), N 1'-2", S 1'-0", W / E 8"` };
@@ -600,9 +600,10 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
   }
   // v2.14.3: FE 50's pit: A-A-11 "Plan below 242'-0"" and Section A: "iron ladder up to elev. 242'-0"" on the east wall by the south-east corner (its middle 1'-1" from the
   // south wall, the bars 1'-3" apart, both scaled), the bars 3'-0" over the floor.  Tower A's sheet: Tower B's pit is not of this kind (EPOF().kind 'B')
+  // v2.15.18: nothing to step off on to at its top yet: the shaft's block stands there, and the hoistway doors beside it are shut (they come with the elevator's hardware)
   if (TW === 'Tower A' && data.elevpit) {
     const In = q3(EPOF()!.inner as R4);
-    buildLadder(w, { name: 'out of Freight Elevator 50\'s pit', axis: 'x', out: -1, face: In[2], at: In[3] - 13 * IN, bot: 227, top: 242, rise: 3, cc: 15 * IN, bracket: [230.5, 235.5, 240.5], src: 'A-A-11 rev 9, plan below 242\'-0" and Section A: "iron ladder"' }, 'fdn:ladder');
+    buildLadder(w, { name: 'out of Freight Elevator 50\'s pit', axis: 'x', out: -1, face: In[2], at: In[3] - 13 * IN, bot: 227, top: 242, reach: 242, rise: 3, cc: 15 * IN, bracket: [230.5, 235.5, 240.5], src: 'A-A-11 rev 9, plan below 242\'-0" and Section A: "iron ladder"' }, 'fdn:ladder');
   }
   // ---------------------------------------------------------------- the pipe posts' piers, grout, plates and anchor bolts (8-AB4-2.3 E-E)
   if (data.pp) {
@@ -745,7 +746,7 @@ function layout(): Plan {
   const ewl = ep.walls ?? { N: ew, S: ew, W: ew, E: ew };
   const elevIn = q3(ep.inner as R4);
   // Tower B's FE 50 box takes in 703's and 803's casings (its slab runs under them)
-  const elevBox: R4 = ep.box ? q3(ep.box as R4) : q3([elevIn[0] - ewl.W, elevIn[1] - ewl.N, elevIn[2] + ewl.E, elevIn[3] + ewl.S]);
+  const elevBox: R4 = ep.box ? q3(ep.box as R4) : q3([ep.inner[0] - ewl.W, ep.inner[1] - ewl.N, ep.inner[2] + ewl.E, ep.inner[3] + ewl.S]);   // (rounded once: v2.15.18)
   // Tower A: the foundation wall's box round the elevator pit (its outside faces): no ground inside it, nor encasements
   const FW: R4 | null = ep.fdnwall ? q3([ep.fdnwall.r[0] - ep.fdnwall.t, ep.fdnwall.r[1] - ep.fdnwall.t, ep.fdnwall.r[2] + ep.fdnwall.t, ep.fdnwall.r[3] + ep.fdnwall.t]) : null;
   const cpBox = (data.condpits ?? []).map(c => q3([c.inner[0] - c.wall, c.inner[1] - c.wall, c.inner[2] + c.wall, c.inner[3] + c.wall]));

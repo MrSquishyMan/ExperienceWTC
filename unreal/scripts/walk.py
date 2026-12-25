@@ -340,6 +340,8 @@ def end(name):
         log(f"flight left {R['fly_top'] - R['fly_from']:.0f} cm up: fell {R['fly_top'] - R['fall_feet']:.0f} cm and landed (mode {mode()}); "
             f"{R['fall_feet'] - R['fly_from']:.0f} cm over where it took off (on whatever it flew up through)")
 
+# v2.15.18: a ladder with nothing to step off on to at its top (its head is its hang: F.E. 50's pit): the body stops there, still on it, and climbs down again
+def closed_top(l): return math.hypot(l['head'][0] - l['hang'][0], l['head'][1] - l['hang'][1]) < 1
 def begin_way(name):
     sample_hold.clear()
     if name.startswith('ladder'):
@@ -349,7 +351,8 @@ def begin_way(name):
         if leg == 'go': put(first, z_first, yaw_to(first, rungs(l)))
         elif leg == 'turn': pawn.drive(0.0, 0.0, False, False, False); pawn.set_look(unreal.Rotator(roll=0.0, pitch=-8.0, yaw=yaw_to(other, rungs(l))))
         else:
-            W[name] = {'hint_before': pawn.get_hint(), 'used': pawn.use(), 'hold': pawn.get_hold(), 'from': feet(), 't0': st['t'], 'seen_on': True}
+            keep = leg == 'leg2' and start == 'foot' and closed_top(l)   # (E would let go)
+            W[name] = {'hint_before': pawn.get_hint(), 'keep': keep, 'used': keep or pawn.use(), 'hold': pawn.get_hold(), 'from': feet(), 't0': st['t'], 'seen_on': True}
             up = (leg == 'leg1') == (start == 'foot')
             pawn.drive(1.0 if up else -1.0, 0.0, False, False, False); W[name]['up'] = up
     elif name.startswith('stair'):
@@ -417,10 +420,12 @@ def end_way(name, S):
         p = loc(); dxy = math.hypot(p[0] - end_xy[0], p[1] - end_xy[1]); dz = feet() - end_z
         n = counts()
         what = f'ladder {i} {"up" if up else "down"}'
-        check(f'{what}: E takes hold (the hint {r["hint_before"]!r})', r['used'] and r['hold'] == f'ladder {i}' and r['hint_before'] == 'E   climb the ladder', r['hold'])
+        check(f'{what}: E takes hold (the hint {r["hint_before"]!r})', r['used'] and r['hold'] == f'ladder {i}' and (r['hint_before'].endswith('E let go') if r['keep'] else r['hint_before'] == 'E   climb the ladder'), r['hold'])
         check(f'{what}: climbed at {v:.1f} cm/s (5.2 ft/s = {CLIMB:.1f})', abs(v - CLIMB) < 3, f'{len(on)} frames on it')
         # (off at the step-off point at the end's height; where that is over a lower floor, as behind a pit's curb, the body drops on to it)
-        check(f'{what}: off at its {"top" if up else "foot"} on the step-off point', off_at is not None and dxy < 15 and -35 < dz < 8 and pawn.get_hold() == '',
+        if up and closed_top(l):
+            check(f'{what}: it ends there: the body stops on it, on this side of the wall', pawn.get_hold() == f'ladder {i}' and dxy < 1 and abs(dz) < 1, f'{dxy:.1f} cm from its line, feet {dz:+.1f} cm, hold {pawn.get_hold()!r}')
+        else: check(f'{what}: off at its {"top" if up else "foot"} on the step-off point', off_at is not None and dxy < 15 and -35 < dz < 8 and pawn.get_hold() == '',
               f'{dxy:.1f} cm from it, feet {dz:+.1f} cm, mode {mode()}, off {off_at} s into the leg')
         check(f'{what}: the feet on its rungs', n.get('rung', 0) >= 20, n)
         W[name].update(v=v, dxy=dxy, dz=dz, under=n)

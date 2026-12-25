@@ -254,8 +254,10 @@ def top_strip(x0, z0, x1, z1):
 
 # ------------------------------------------------------------------ v2.1.3: pits, trenches, rock anchors, pipe-post piers
 # Frame of the Book 8 / SCA-1 plan dimensions: "H" measured west from the east column line, "V" north from the south one
-# (x = REF - H, z = REF - V): 703's casing 116'-8 1/2" .. 118'-5 1/2" (8-AB4-4.1) puts its centre at x -13.96, as columns.json.
-HV = lambda H, V: (REF - fi(H + '"'), REF - fi(V + '"'))
+# (x = 103'-7" - H, z = 103'-7" - V).  v2.15.18: from the columns' own line, as the trenches and the walls, not from REF (it stood 1.4" south-east; the user: "if you are
+# sure the plans say it then sure you may"): 703's casing 110'-2" .. 106'-10" (8-AB4-4.1) is then centred on the column (z -4.917) and 803's 99'-8 1/2" stands 1'-8" from its
+# column's middle, as 703's; A-A-11's plan below 242'-0" has 703 at 117'-6 1/2" and the pit's wall at 116'-9" on one string: x -13.958, as columns.json.
+HV = lambda H, V: (103 + 7 / 12 - fi(H + '"'), 103 + 7 / 12 - fi(V + '"'))
 
 # 8-AB4-4.1 Detail A, section C-C: the elevator pit for 703 / 704 / 803 (freight car 50): 8" walls, inside faces 116'-9" (west),
 # 107'-3" (east), 106'-4" (north), 97'-1" (south); floor top El 227'-0", its bottom El 225'-5 1/2" on the footing's concrete
