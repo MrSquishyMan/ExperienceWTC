@@ -6,6 +6,7 @@ import { World } from '../world/world';
 import type { Plane } from '../world/cutgeom';
 import { mover } from './door';
 import { Kit } from './kit';
+import { letter, textWidth } from './lettering';
 import type { P2 } from './plate';
 
 const IN = 1 / 12, i = (v: number) => v * IN, T = i(2), O: V3 = [0, 0, 0];
@@ -22,6 +23,7 @@ export interface Casing {
   doors: AccessDoor[];
   /** openings: in the roof [a0, a1, b0, b1]; in the end wall [b0, b1, y0, y1] */
   roofHoles?: [number, number, number, number][]; endHoles?: [number, number, number, number][];
+  /** its name and what it serves, stencilled in black on a side (2WTC-M1) */ stencil?: string[];
   noEnd?: boolean; /** pipes through its sides (side, a): no seam there */ pipes?: [0 | 1, number][];
   filter?: { a0: number; a1: number; kind: 'roll' | 'rack' }; coils: Coil[];
   /** bays between dividers, each with filters and coils of its own (none: the whole width) */
@@ -35,10 +37,11 @@ const cutRect = (R: [number, number, number, number][], h: [number, number, numb
 
 export function buildCasing(w: World, f: Casing) {
   const K = new Kit(w, { o: [f.o[0], f.floor, f.o[1]], z: [f.b[0], 0, f.b[1]], y: [0, 1, 0], d: [f.a[0], 0, f.a[1]] }, f.src, f.tag); K.collide = true;
-  const MT = 'galv_sheet', B: V3 = [1, 0, 0], Y: V3 = [0, 1, 0], A: V3 = [0, 0, 1];
+  const MT = 'casing_cream', B: V3 = [1, 0, 0], Y: V3 = [0, 1, 0], A: V3 = [0, 0, 1];
   const lerp = (L: { a: number }[], get: (q: never) => number, a: number, after: boolean) => { let v = NaN; for (let k = 0; k + 1 < L.length; k++) { const p = L[k], q = L[k + 1]; if (q.a - p.a < 1e-9) continue; if (a >= p.a - 2e-6 && a <= q.a + 2e-6) { const t = get(p as never) + (get(q as never) - get(p as never)) * (a - p.a) / (q.a - p.a); if (Number.isNaN(v) || after) v = t; } } return v; };
   const h = (a: number, after = true) => lerp(f.roof, (q: { y: number }) => q.y, a, after), b0 = (a: number, after = true) => lerp(f.sides, (q: { b0: number }) => q.b0, a, after), b1 = (a: number, after = true) => lerp(f.sides, (q: { b1: number }) => q.b1, a, after);
   const aE = f.sides[f.sides.length - 1].a, stops = (more: number[]) => [...new Set([...f.sides.map(s => s.a), ...f.roof.map(s => s.a), ...more].map(v => Math.round(v * 1e6) / 1e6))].filter(v => v >= -1e-9 && v <= aE + 2e-6).sort((p, q) => p - q);
+  const clear: { s: 0 | 1; p: V3; dir: V3; out: V3; L: number; m: number; y1: number }[] = [];   // its smooth panels, between seams and doors
   // ---------------------------------------------------------------- the side walls, in lengths between their corners, the roof's breaks and the doors
   for (const s of [0, 1] as const) {
     const at = s ? b1 : b0, g = s ? 1 : -1, D = f.doors.filter(d => d.side === (s ? 'b1' : 'b0')), S = stops(D.flatMap(d => [d.at - d.w / 2, d.at + d.w / 2])), what = 'its casing, a side';
@@ -54,9 +57,15 @@ export function buildCasing(w: World, f: Casing) {
       if (d) { put(f.base, foot, []); put(foot + d.h, Math.max(h0, h1), top); } else put(f.base, Math.max(h0, h1), top);
       // the standing seams, outside
       const L = Math.hypot(p1[0] - p0[0], a1 - a0), m = Math.floor(L / 4 + 0.35), dir: V3 = [(p1[0] - p0[0]) / L, 0, (a1 - a0) / L], out: V3 = [g * dir[2], 0, -g * dir[0]];
+      if (!d) for (let j = 0; j <= m; j++) { const u = L / (m + 1); clear.push({ s, p: [p0[0] + dir[0] * u * (j + 0.5), 0, a0 + dir[2] * u * (j + 0.5)], dir, out, L: u, m: a0 + dir[2] * u * (j + 0.5), y1: Math.min(h(a0), h(a1, false)) }); }
       if (!d) for (let j = 1; j <= m; j++) { const t = L * j / (m + 1), c: V3 = [p0[0] + dir[0] * t, 0, a0 + dir[2] * t]; if ((!s || f.zones) && f.filter?.kind === 'roll' && Math.abs(c[2] - (f.filter.a0 + f.filter.a1) / 2) < 0.6 || f.pipes?.some(q => q[0] === s && Math.abs(q[1] - c[2]) < 0.4)) continue; K.prism(c, dir, out, Y, [[-i(0.5), 0], [i(0.5), 0], [i(0.5), i(1)], [-i(0.5), i(1)]], f.base, h(c[2]) , MT, `${what}: a standing seam`, 'seam'); }
       if (d) access(d, [p0[0], foot, a0], dir, out, L);
     }
+  }
+  if (f.stencil) {   // on the side the doors are on, the widest smooth panel clear of the filters' drives and the pipes
+    const n = (s: 0 | 1) => f.doors.filter(d => d.side === (s ? 'b1' : 'b0')).length, at = clear.filter(q => n(q.s) > 0 && !(f.filter && q.m > f.filter.a0 - 1.4 && q.m < f.filter.a1 + 1.4) && !f.pipes?.some(v => v[0] === q.s && Math.abs(v[1] - q.m) < 1.6)).sort((p, q) => n(q.s) - n(p.s) || q.L - p.L)[0];
+    if (at) { const z: V3 = at.dir, E: V3 = [-at.out[0], 0, -at.out[2]], W = (v: V3): V3 => [K.f.z[0] * v[0] + K.f.d[0] * v[2], v[1], K.f.z[2] * v[0] + K.f.d[2] * v[2]], zw = W(z), ew = W(E), flip = -ew[2] * zw[0] + ew[0] * zw[2] < 0, G = new Kit(w, { o: K.at(at.p[0], f.base + 5.3, at.p[2]), z: zw, y: [0, 1, 0], d: ew }, f.src, f.tag);
+      let y = 0; f.stencil.forEach((t, k) => { const hh = Math.min(i(k ? 2.6 : 4.2), (at.L - i(7)) / textWidth(t)); y -= hh; letter(G, t, 0, y, hh, i(0.07), 'black_paint', 'its name, stencilled', 'stencil', flip); y -= hh * 0.55; }); }
   }
   // ---------------------------------------------------------------- the roof; where it steps, a strip across
   const RH = f.roofHoles ?? [], RS = stops(RH.flatMap(q => [q[0], q[1]]));

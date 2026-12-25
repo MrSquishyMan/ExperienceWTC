@@ -6,6 +6,38 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.15 – v2.18.0 — 2026-12-25 (rounds v2.15.22 – v2.18.0's first part) — B6 and B5: the review, Freight Elevator 50's car, the machine room's work
+
+The same conversation as the section below, which went on over four version numbers.
+
+### Added
+
+- **Freight Elevator 50's car (v2.16.0):** cab, sling, ropes and cables; 21 controls that work after Manual No. 20.  It stays at B6 for now.
+- **Mechanical (v2.17.0):** fans that turn, air handlers, 86 ducts, 315 pipes; 78 valves whose state is kept and logged; dust at the grilles.
+- **Plumbing (v2.17.1):** standpipe mains, cold water, sump pumps, drains, hose bibbs that turn.
+- **Electrical and fire alarm (v2.17.3):** motor control centres, panels, feeders and conduits; breakers and disconnects that stop what they feed; smoke detectors that stop their own machines.
+- **Paint and words (v2.18.0):** after photographs of the towers' other machine rooms: chilled water green, steam red, condensate and cold water white, standpipes red, casings and ducts cream, bases blue; each line and each machine named.
+
+### Changed or corrected
+
+- **The user's 17-point review of B6 and B5 (v2.15.26):** signs, exit lights, locks, valves, F.E. 50's entrance, the plenum's block, lintels and louvre dampers.
+- **Every stair sign says "no re-entry"** until the user has a list (v2.18.0); F.E. 50's door head has its "CAR 50" sticker.
+- **Two ducts' levels (v2.18.0)** after the sections: VS-S5-3's long duct level along its bottom, ACR-S5-3's lifted 7".
+
+### Decided with the user
+
+- The tower is that of September 11, 2001.  The operation manuals say what goes where; finishes and labels follow the newer photographs.
+- The "not in contract" machines were put in, and are to be built: they are the PATH station's (Manual 15).
+- F.E. 50's controls are to work without limits; only its floor buttons wait for their floors.
+
+### Handed on
+
+- **The user's review of 2026-12-25** and the plan of v2.18: `HANDOFF.md` §7, "v2.18's review".  Nothing of it is built yet.
+- **Not yet run:** v2.18.0's tests in the game; the panel doors' and machines' tests of v2.17.3 a second time after the tests were mended.
+- The game in the user's Builds folder is still v2.16.0.
+
+---
+
 ## v2.15 — 2026-12-23 to 24 (rounds v2.15.0 – v2.15.21) — B6 and B5: the architecture
 
 The sixteenth conversation, partly with the user away and the computer left on.  Tower A's two lowest levels get their walls, doors, paint, lights and stairs, and the game opens them.

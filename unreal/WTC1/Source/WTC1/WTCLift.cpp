@@ -25,7 +25,7 @@ namespace
 	/** what each lamp shines like (cd/m2; ASSUMED: seen lit in a room at the eye's exposure for it) */
 	struct FGlow { const TCHAR* Name; FLinearColor Light; };
 	const FGlow GLOWS[] = {
-		{ TEXT("b6"), FLinearColor(900.f, 820.f, 640.f) }, { TEXT("lantern"), FLinearColor(1500.f, 1400.f, 1180.f) },
+		{ TEXT("b6"), FLinearColor(900.f, 820.f, 640.f) }, { TEXT("b6up"), FLinearColor(900.f, 230.f, 30.f) }, { TEXT("lantern"), FLinearColor(1500.f, 1400.f, 1180.f) },
 		{ TEXT("up"), FLinearColor(900.f, 860.f, 760.f) }, { TEXT("down"), FLinearColor(900.f, 60.f, 30.f) }, { TEXT("readup"), FLinearColor(700.f, 640.f, 500.f) }, { TEXT("readdown"), FLinearColor(700.f, 640.f, 500.f) },
 		{ TEXT("floor"), FLinearColor(700.f, 640.f, 500.f) }, { TEXT("pfan"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("plight"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("pann"), FLinearColor(700.f, 260.f, 40.f) },
 		{ TEXT("patt"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("precall"), FLinearColor(900.f, 40.f, 20.f) } };
@@ -86,7 +86,7 @@ bool AWTCLift::IsOn(FName Name) const { const bool* B = const_cast<AWTCLift*>(th
 
 bool AWTCLift::IsLit(FName N) const
 {
-	if (N == TEXT("b6")) return S.bB6;
+	if (N == TEXT("b6") || N == TEXT("b6up")) return S.bB6;   // (v2.18.0: the arrow over it orange, FE50_IMG_2028)
 	if (N == TEXT("lantern")) return S.bLantern;
 	if (N == TEXT("up")) return S.Held == TEXT("up");
 	if (N == TEXT("down") || N == TEXT("readdown")) return S.Held == TEXT("down");

@@ -1,0 +1,1 @@
+cd "$(git rev-parse --show-toplevel)"; S="${SITE:?a scratch folder}"; OVL=1 node tools/test.mjs > "$S/suite.log" 2>&1; grep "^FAIL\|FAILED\|^all" "$S/suite.log" | cut -c1-230; grep "^  overlap\|^  zfight\|^  through\|^  floating" "$S/suite.log" | head -30 | cut -c1-240

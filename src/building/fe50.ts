@@ -9,6 +9,7 @@ import type { V3 } from '../core/math';
 import { World } from '../world/world';
 import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
+import { letter, textWidth } from '../gen/lettering';
 import { mover, placeDoor, type Door } from '../gen/door';
 import { lampholder } from './b6_lights';
 import { compSheave } from './fe50_pit';
@@ -35,7 +36,7 @@ export function buildFe50(w: World): { notes: string[] } {
   const of = (q: RegExp) => w.solids.filter(s => q.test(s.tag)), pilot = of(/^elev:fe50:car:service:pilot$/), P = (k: number) => pilot.slice(2 * k, 2 * k + 2);   // (a pilot light: two pieces)
   for (const d of pair) { d.lift = true; d.closer = false; }
   w.lifts.push({ name: 'Freight Elevator 50', controls: [hall, ...car.controls], doors: pair, circuit: 'FE50-CAR', state: atRest(), glow: {
-    b6: of(/^elev:fe50:car:cop:b6:(letter|arrow)$/), lantern: of(/^elev:fe50:indicator$/).filter(s => s.mat === 'enamel'), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
+    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), lantern: of(/^elev:fe50:indicator$/).filter(s => s.mat === 'enamel'), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
     readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), floor: of(/^elev:fe50:car:(cop:readout|readout:letter)$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
   return { notes: [`F.E. 50 at B6: its entrance, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
 }
@@ -58,6 +59,8 @@ function entrance(w: World): Control {
   K.box(-i(4.625 / 2), l0, -i(0.09), i(4.625 / 2), l0 + i(4.625), 0, 'satin_chrome', `${what}: its plate, stainless, mirror finish`, 'indicator');
   for (const s of [-1, 1]) K.box(-lw, lm + s * i(0.1875), -i(0.5), lw, lm + s * i(2), -i(0.09), 'enamel', `${what}: a lens, white plexiglas`, 'indicator');
   K.box(-lw, lm - i(0.1875), -i(0.4), lw, lm + i(0.1875), -i(0.09), 'satin_chrome', `${what}: the bar between the lenses`, 'indicator');
+  // v2.18.0, the user: "in the corner it has like a little sticker with the car number": on the head, in its right corner (its size ASSUMED: 3" x 1 1/2")
+  { const st = 'the car number\'s sticker (the user, 2026-12-25)', y0 = HB - i(2.2), t = i(0.04); K.box(W - i(4), y0, -t, W - i(1), y0 + i(1.5), 0, 'sign_cream', st, 'sticker'); const S = new Kit(w, { ...K.f, o: K.at(0, 0, -t) }, src, 'elev:fe50'); letter(S, 'CAR 50', W - i(2.5), y0 + i(0.5), Math.min(i(0.55), i(2.6) / textWidth('CAR 50')), i(0.06), 'black_paint', `${st}: its letters`, 'sticker:letter', false); }
   // the doors, shut: two leaves meeting in the middle, running on the saddle behind the frame, hung from a track
   const d0 = D + i(0.25), d1 = d0 + i(1.25), DR = 'the hoistway doors, hollow metal, 4\'-6" x 7\'-6", parting in the middle (A-AB-240 note 1, "door head @ center"; L-A-14)';
   // (v2.15.19: each leaf a group of its own with its hangers, sliding along the track; the pivot: the opening's middle at the floor, in the leaves' plane.  They open by hand: the way out of

@@ -47,7 +47,7 @@ export function buildB6Pads(w: World): { notes: string[] } {
       }
       const left = parts.reduce((t, p) => t + area(p), 0) / area(P);
       if (left < 0.85) throw new Error(`${T}'s pad of ${q.name}: ${Math.round(left * 100)}% of its outline left after what stands in it`);   // (columns and casings take a few hundredths)
-      for (const p of parts) if (polyPlate(w, [0, y0 + h / 2, 0], [1, 0, 0], [0, 0, 1], p, h, { mat: 'concrete', src: `${D.sheet}: the pad of ${q.name}, ${q.h}" over the floor`, tag: 'arch:fdn:pad', texel: 1 })) n++;
+      for (const p of parts) if (polyPlate(w, [0, y0 + h / 2, 0], [1, 0, 0], [0, 0, 1], p, h, { mat: 'equip_blue', src: `${D.sheet}: the pad of ${q.name}, ${q.h}" over the floor, painted (2WTC-M1, -M4)`, tag: 'arch:fdn:pad', texel: 1 })) n++;
     }
     notes.push(`${T}: ${names.size} concrete pads in the lower mechanical room, El 242 (${n} pieces)`);
   }

@@ -19,6 +19,8 @@ The numbers are the questions' below.  What is built from them, and in which rou
 - **28, the fire alarm's cabinets:** most of the system was replaced, as built; the colours after the photographs (2WTC-M15: red).
 - **29, B6's sprinkler sheet:** probably there is none.
 
+**Built from these answers (v2.18.0, first part):** 1, 2 (sticker and lantern), 4 and 5 (arrows, lit orange), 13 and 28 (paints), 22's levels.  **Not yet:** 7 (the car on its inspection controls), 11 (the PATH machines).  The user's later review is in `HANDOFF.md` §7.
+
 ## Architecture (v2.15.22 on)
 1. **Re-entry signs inside the basement stairs:** built after the 106th floor's sign with the words "NO RE-ENTRY / NO RE-ENTRY ON THIS FLOOR. / NEAREST RE-ENTRY ON THE CONCOURSE.", because the plates outside those doors say "Fire door exits to street level only. No Re-Entry."  Is that right for B6 and B5?
 2. **F.E. 50's door head:** A-AB-240 and A-AB-225 draw a lit lantern (two white lenses at the bottom landing) in the middle of it; your photo of Car 50 at Floors 3 - 5 shows no lantern there but the stencil "CAR 50".  Built: the lantern, as drawn.  Which one at B6?

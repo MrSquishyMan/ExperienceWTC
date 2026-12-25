@@ -9,17 +9,18 @@ import D from '../../data/tower_a/b6_pipes.json';
 import P from '../../data/tower_a/b6_plumb.json';
 
 export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange'; joins?: string; coil?: string; bare?: boolean; mat?: string }
-/** what each system's pipes carry, and their jacket */
-export const SYSTEM: Record<string, [string, string]> = { 'CHWS-L': ['chilled water supply, low zone', 'jacket_white'], 'CHWR-L': ['chilled water return, low zone', 'jacket_white'], 'CHWS-H': ['chilled water supply, high zone', 'jacket_white'], 'CHWR-H': ['chilled water return, high zone', 'jacket_white'], LPS: ['low pressure steam', 'jacket_canvas'], HPS: ['high pressure steam', 'jacket_canvas'], LPR: ['low pressure condensate return', 'pipe_black'], HPR: ['high pressure condensate return', 'pipe_black'], STM: ['low pressure steam, the coil\'s own', 'jacket_canvas'], PD: ['pumped condensate discharge', 'jacket_canvas'],
+/** what each system's pipes carry, and their paint (v2.18.0, the user and the photographs of the towers' machine rooms, 2WTC-M1, -M3, CP-7, 1MVC-011X: chilled water green, steam red, condensate white, domestic water white (or black), the standpipe red) */
+export const SYSTEM: Record<string, [string, string]> = { 'CHWS-L': ['chilled water supply, low zone', 'chw_green'], 'CHWR-L': ['chilled water return, low zone', 'chw_green'], 'CHWS-H': ['chilled water supply, high zone', 'chw_green'], 'CHWR-H': ['chilled water return, high zone', 'chw_green'], LPS: ['low pressure steam', 'steam_red'], HPS: ['high pressure steam', 'steam_red'], LPR: ['low pressure condensate return', 'jacket_white'], HPR: ['high pressure condensate return', 'jacket_white'], STM: ['low pressure steam, the coil\'s own', 'steam_red'], PD: ['pumped condensate discharge', 'jacket_white'],
   FSP: ['fire standpipe', 'fsp_red'], CW: ['cold water', 'jacket_white'], S: ['soil', 'pipe_galv'], V: ['vent', 'pipe_galv'], SD: ['sump pump discharge', 'copper'] };
 /** v2.17.1: the plumbing's (P-A-2, P-A-3): its own layer */
 const PLUMB = new Set(['FSP', 'CW', 'S', 'V', 'SD']);
 const rows = ([...D.pipes, ...P.pipes] as unknown as Row[]).map(q => ({ ...q, pts: q.pts.map(([x, e, z]) => [x, yOf(e), z] as V3) }));
 
-/** the services' markers (ASSUMED, after ANSI A13.1's colours: steam and its condensate yellow, water green) */
+/** the services' markers: white letters and arrows on the paint itself (CP-7, CP-8: CHILLED WATER SUPPLY), black ones on the white lines; before v2.18.0 ANSI A13.1's bands */
 const ENDS: V3[] = [...rows.flatMap(q => [q.pts[0], q.pts[q.pts.length - 1]]), ...[46, 48, 50, 52, 54, 56].map(x => [x, yOf(260.66), -82.9] as V3)];
-/** (their letters: the drawings' own abbreviations) */
-const MARK = (s: string): NonNullable<PipeDef['mark']> => ({ text: s, tees: [], band: s.startsWith('CHW') || s === 'CW' ? 'band_green' : 'band_yellow', ink: s.startsWith('CHW') || s === 'CW' ? 'enamel' : 'black_paint', flow: s.startsWith('CHWR') ? -1 : 1 });
+/** what is written on them, as on the central plant's lines (CP-7, CP-8) */
+const WORDS: Record<string, string> = { 'CHWS-L': 'CHILLED WATER SUPPLY', 'CHWR-L': 'CHILLED WATER RETURN', 'CHWS-H': 'CHILLED WATER SUPPLY', 'CHWR-H': 'CHILLED WATER RETURN', LPS: 'LOW PRESS. STEAM', HPS: 'HIGH PRESS. STEAM', STM: 'STEAM', LPR: 'CONDENSATE RETURN', HPR: 'H.P. CONDENSATE', PD: 'PUMPED CONDENSATE', CW: 'COLD WATER' };
+const MARK = (s: string): NonNullable<PipeDef['mark']> => ({ text: WORDS[s] ?? s, tees: [], band: SYSTEM[s][1], ink: SYSTEM[s][1] === 'jacket_white' ? 'black_paint' : 'enamel', flow: s.startsWith('CHWR') ? -1 : 1 });
 export function buildPipes(w: World): { pipes: number; valves: number } {
   const errors: string[] = [], legs = rows.map(q => pipeLegs(q)); let valves = 0;
   /** the pipe a branch's end lies on */

@@ -1,0 +1,12 @@
+# The working scripts of a round (v2.18.0)
+
+Set two folders first: `SITE` a scratch folder (nothing in it is committed), `WTC` the user's WTC folder in Dropbox (read only).  Run from the repository.
+
+- `mep.sh [alone] [zf] [sum] [hang]`: the machine room's work held against itself and the building (`tools/plans/mep_check.ts`); `sum hang zf` = the whole site, 45 s; `alone zf sum`, 25 s.
+- `finish.sh`: paint, fireproofing, lights and signs placed again after walls or ducts moved.  If it says the lights differ: copy `$SITE/hung_new.json` over `data/tower_a/b6_lights_hung.json` and run it again.
+- `fire.sh`: the alarm's conduits routed again (first `mep.sh sum`, which lists what they must keep clear of).
+- `suite.sh`: the 14 offline checks, 8 min.  `round.sh`: the page built and tried.  Not while a test runs in the game.
+- `all_ue.sh [tests]`: those, then compile, export, full build and the tests in the game, one after another (they share a settings file).
+- `sheet.sh views.json tag`: pictures from the game on one sheet.  `zipit.py`: the packaged game zipped into the Builds folder (set its version).
+- `grid.py x0 z0 x1 z1 out.png [scale]`: M-A-2 with the model's feet on it (`UP=1`: M-A-3).  `sections_el.py`: the sections of M-A-4 and M-A-5 with a line at each foot of elevation.
+- `scan_pdf.py file.pdf folder`: the page pictures of a scan without text; `contact_sheet.py folder first last across width out.png`.

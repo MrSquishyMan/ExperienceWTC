@@ -50,3 +50,16 @@ E-5 (shut-down circuits), E-55 and E-56 (details), MXL-NT-B6 (Siemens' cabinets)
 - **Not built:** the detectors of ACS-S5-4, -6, -7, -11, ACR-S5-S6, -S7 (their units are on no mechanical sheet here; the loops run on through their boxes); the deluge valves over the filters and the flow and tamper switches
   (no sprinkler sheet of B6; question 29); the PATH's control centre and panel by the east wall.
 - **No sound:** question 30.
+
+## v2.18.0: the paints, the words on the machines, the levels gone over
+**The paints** (the user: chilled water green, steam red, domestic black or white, condensate white, fire standpipe red or black with red hardware; "use the M&H report photos ... and the wtc inspection pictures folder for mechanical finishes").  Looked at: the Merritt & Harris report's machine room photographs 2WTC-M1, -M3, -M7, -M8, -M15, -M16, CP-7, CP-8 and the inspection pictures 1MVC-010X, -011X, 2MVC-008X; Freight Elevator 50: FE50_IMG_2028.  None is of B6's room: the colours are the towers' other machine rooms'.
+- Chilled water: green covering, its valves green with yellow wheels.  Steam: red, red wheels.  Condensate, cold water: white, black words.  Standpipe: red.
+- Each line's name in full on the paint itself ("CHILLED WATER SUPPLY", an arrow), not on a band.
+- Casings, ducts, fan housings, cabinets: cream; pads, fan pedestals, motor bases, lock-out stands, starters, control panels' bodies: blue; conduit painted; the alarm cabinets red.
+- On each unit its name and what it serves, stencilled in black on the smooth panel of its door side.  The form is the photographs'; which units had one is not known (ASSUMED: all).
+
+**The levels gone over** (the user: "make sure you have things at the right elevation"): M-A-4 rev 4 and M-A-5 rev 5, all sections, with a line at each foot between Sub-level 5's floor (242) and Sub-level 3's (264).  They agree with the model within about 5" (the sheets themselves are stretched by as much) except:
+- **VS-S5-3's long duct is flat-bottomed at El 255.5** (S5-8 48 x 32: 255.5 - 258.2; S5-3 48 x 23; S5-2 48 x 14: 255.5 - 256.7).  Built with one middle line it had climbed to 256.5 at the east end: put right.
+- **ACR-S5-3's spill duct** (S5-3: 253.7 - 255.1): its middle from 253.72 to 254.3.
+- Left as built, the sheets disagree: the 24" lines to the 7th floor (S5-4 has them 1'-4" lower, through VS-S5-4's duct); ACR-S5-2's outside air duct (S5-3 253.9, S5-8 255.5; built 254.7).
+- The duct over B5's west stair is ACR-S5-1's at El 256.6, as S5-4 has it (46 x 18, 255.7 - 257.2): left, as the user says.

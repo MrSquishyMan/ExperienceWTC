@@ -265,7 +265,7 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
     return n;
   };
   const X = (c: number) => P4 / 2 + (c - 4.5) * 1.55, Y = (r: number) => 45.2 + r * 2.7, OUT: V3 = [1, 0, 0];
-  const arrows = (x: number, y: number, tag: string) => { for (const s of [1, -1]) K.prism([i(x - s * 0.32), i(y), 0], [1, 0, 0], UP, [0, 0, 1], [[-i(0.15), -s * i(0.12)], [i(0.15), -s * i(0.12)], [0, s * i(0.14)]], -i(Z), 0, 'enamel', 'the car\'s direction over a button', tag); };
+  const arrows = (x: number, y: number, tag: string) => { for (const s of [1, -1]) K.prism([i(x - s * 0.32), i(y), 0], [1, 0, 0], UP, [0, 0, 1], [[-i(0.15), -s * i(0.12)], [i(0.15), -s * i(0.12)], [0, s * i(0.14)]], -i(Z), 0, 'lens_amber', 'an arrow over a button: a call on that floor (FE50_IMG_2028: dark amber, lit orange)', s > 0 ? tag : 'arrow'); };
   for (let r = 0; r <= 10; r++) for (let c = 0; c < 10; c++) {
     const n = r * 10 + c + 1; if (n === 8 || n > 108) continue;   // (no stop at Floor 8: the manual, p. 2-23)
     button(K, X(c), Y(r), 0.52, String(n), n > 99 ? 0.34 : 0.4, `the button for Floor ${n}`, 'floor'); arrows(X(c), Y(r) + 0.98, 'arrow');

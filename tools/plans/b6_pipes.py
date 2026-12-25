@@ -43,7 +43,7 @@ for n, a, b, v in (('CHWR-L', (-86.9, H, 89.8), [(None, 260.6, None), (-79.6, No
 # ---------------------------------------------------------------- the room's own chilled water: 8" over the plenum's roof (S5-8, S5-3), 6", 5", 4" to the coils
 K = 256.7
 pipe('8" CHWS-L', 'CHWS-L', 8, [(-8.0, C, -35.55), (None, K, None), (34.5, None, None), (None, None, -20.0)], src=f'{W3}, {W5} S5-8, S5-3', valves=[gate(1, 4.4, UP, 'CHWS-L-8', "this level's chilled water supply")])
-pipe('8" CHWR-L', 'CHWR-L', 8, [(-10.6, C, -34.2), (None, K, None), (33.1, None, None), (None, None, -20.0)], src=f'{W3}, {W5} S5-8, S5-3', valves=[gate(1, 6.0, S_, 'CHWR-L-8', "this level's chilled water return")])
+pipe('8" CHWR-L', 'CHWR-L', 8, [(-10.6, C, -34.2), (None, K, None), (33.1, None, None), (None, None, -20.0)], src=f'{W3}, {W5} S5-8, S5-3', valves=[gate(1, 6.0, S_, 'CHWR-L-8', "this level's chilled water return", high=28)])
 for a, x, z0 in (('S', 34.5, 11.2), ('R', 33.1, 12.4)):
     pipe(f'6" CHW{a}-L', f'CHW{a}-L', 6, [(x, K, -19.0), (None, None, z0)], ins=1.5, joins=f'8" CHW{a}-L')
     e, zz = (40.5, 36.3) if a == 'S' else (39.2, 37.5)
@@ -107,8 +107,8 @@ V4.ret(3, -41.4, -25.4, [(-25.4, RH, -61.75), (-23.2, RH, -61.75), (-23.2, TR, -
 pipe('6" LPS to VS-S5-5', 'LPS', 6, [(22.7, L, -47.4), (None, 254.9, None), (None, None, -57.0)], src=M2, valves=[gate(1, 3.0, E_, 'LPS-N-VS5', 'steam branch to VS-S5-5', high=22)])
 V5 = Coil('VS-S5-5', 'x', -54.7, -1, 9.0, 16.4, 242.9, 4, dr=0.8, dl=1.4); V5.supply(3.6, 4, [(22.7, 254.9, -57.6), (22.7, 254.9, -58.7), (3.6, 254.9, -58.7)], half=True, joins='6" LPS to VS-S5-5'); V5.supply(21.2, 4, [(22.7, 254.9, -55.95)], half=True); V5.stubs()
 V5.ret(3, 9.2, 22.75, [(22.75, RH, -64.417), (22.75, TR, -64.417), (24.0, TR, -64.417)], trap=(1, 2.0))
-pipe('6" LPS to VS-S5-6', 'LPS', 6, [(86.7, L, -47.4), (None, 254.9, None), (None, None, -56.2)], src=M2, valves=[gate(1, 3.0, E_, 'LPS-N-VS6', 'steam branch to VS-S5-6', high=22)])
-V6 = Coil('VS-S5-6', 'x', -54.1, -1, 70.5, 85.3, 243.7, 6, dl=1.05, hy=244.1); V6.supply(68.2, 4, [(86.7, 254.9, -55.35)], half=True); V6.supply(88.6, 4, [(86.7, 254.9, -56.8), (86.7, 254.9, -57.7), (88.6, 254.9, -57.7)], half=True, joins='6" LPS to VS-S5-6'); V6.stubs()
+pipe('6" LPS to VS-S5-6', 'LPS', 6, [(86.7, L, -47.4), (None, 254.65, None), (None, None, -56.2)], src=M2, valves=[gate(1, 3.0, E_, 'LPS-N-VS6', 'steam branch to VS-S5-6', high=22)])
+V6 = Coil('VS-S5-6', 'x', -54.1, -1, 70.5, 85.3, 243.7, 6, dl=1.05, hy=244.1); V6.supply(68.2, 4, [(86.7, 254.65, -55.35)], half=True); V6.supply(88.6, 4, [(86.7, 254.65, -56.8), (86.7, 254.65, -57.7), (88.6, 254.65, -57.7)], half=True, joins='6" LPS to VS-S5-6'); V6.stubs()
 V6.ret(3, 84.9, 67.9, [(67.9, RH, -43.5)], trap=(1, 2.0))
 pipe('4" LPR, north side, east', 'LPR', 4, [(89.4, RH, -43.5), (67.4, None, None), (None, None, -45.12), (64.1, None, None), (None, None, -43.5), (26.3, None, None), (None, None, -62.4), (24.0, None, -64.7), (None, None, -66.3), (None, TR, None), (None, None, -76.0)], ins=0, r=1.0, src=M2)
 pipe('5" LPR, north trench, east', 'LPR', 5, [(24.0, TR, -76.5), (None, None, -78.0), (12.25, None, None)], ins=0, r=0.9, src=M2, joins='4" LPR, north side, east')
@@ -180,7 +180,7 @@ cw('R', 3, '3" CHWR-L to ACS-S5-3', [(6.4, 258.0, -43.4), (None, 253.5, None), (
 for a, z in (('S', -55.9), ('R', -55.05)):
     for k, e in enumerate((247.1, 248.3)): cw(a, 1.5, f'1 1/2" CHW{a}-L, tier {k + 1} of ACS-S5-3', [(27.4, e, z), (27.9, None, None)], small=True, end='flange')
 cw('S', 2, '2" CHWS-L, north', [(2.0, 256.5, -50.1), (None, 255.0, None), (None, None, -92.4), (-4.2, None, None), (None, None, -WALL)])
-cw('R', 2, '2" CHWR-L, north', [(3.0, 256.5, -49.05), (None, 255.5, None), (None, None, -93.4), (-3.2, None, None), (None, None, -WALL)])
+cw('R', 2, '2" CHWR-L, north', [(3.0, 256.5, -49.05), (None, 255.2, None), (None, None, -72.0), (None, 255.8, None), (None, None, -93.4), (-3.2, None, None), (None, None, -WALL)])
 for n, suc, dis, sp, dp in (('1', (-77.7, -45.0), (-78.205, -45.183), [(-72.9, None, None), (None, 246.2, None), (None, None, -47.5)], [(None, 247.6, None), (-77.2, None, None), (None, None, -47.5)]),
                             ('2', (-10.6, -63.2), (-11.105, -63.383), [(-6.2, None, None), (None, 251.9, None), (None, None, -56.6)], [(None, 244.9, None), (-7.4, None, None), (None, 249.87, None), (None, None, -55.75)]),
                             ('3', (28.35, -64.6), (28.855, -64.417), [(27.4, None, None), (None, 245.35, None), (None, None, -55.9)], [(None, 244.75, None), (None, None, -65.15), (26.6, None, None), (None, 246.6, None), (None, None, -55.05), (27.4, None, None)]),
