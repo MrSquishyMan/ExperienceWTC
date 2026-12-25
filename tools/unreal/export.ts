@@ -50,6 +50,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
   glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 },
+  equip_paint: { base: [0.225, 0.27, 0.255], rough: 0.5 }, equip_dark: { base: [0.1, 0.125, 0.135], rough: 0.5 }, belt_guard: { base: [0.62, 0.3, 0.04], rough: 0.55 }, galv_sheet: { base: [0.42, 0.435, 0.45], rough: 0.5 }, duct_canvas: { base: [0.52, 0.48, 0.4], rough: 0.95 }, valve_iron: { base: [0.075, 0.075, 0.08], rough: 0.65 }, valve_wheel: { base: [0.4, 0.05, 0.03], rough: 0.5 }, filter_blue: { base: [0.16, 0.3, 0.42], rough: 0.9 }, filter_media: { base: [0.66, 0.64, 0.56], rough: 0.98 }, coil_fins: { base: [0.6, 0.61, 0.62], rough: 0.5, metal: 1 }, coil_tube: { base: [0.62, 0.3, 0.18], rough: 0.45, metal: 1 }, jacket_white: { base: [0.68, 0.68, 0.65], rough: 0.85 }, jacket_canvas: { base: [0.6, 0.55, 0.44], rough: 0.95 }, pipe_black: { base: [0.04, 0.04, 0.043], rough: 0.6 }, copper: { base: [0.62, 0.3, 0.18], rough: 0.4, metal: 1 }, pipe_galv: { base: [0.4, 0.41, 0.42], rough: 0.55 }, cast_iron: { base: [0.055, 0.052, 0.05], rough: 0.8 }, panel_grey: { base: [0.32, 0.35, 0.36], rough: 0.45 }, conduit: { base: [0.45, 0.46, 0.47], rough: 0.45 }, breaker: { base: [0.03, 0.03, 0.032], rough: 0.4 }, gauge_face: { base: [0.82, 0.82, 0.79], rough: 0.4 }, band_green: { base: [0.03, 0.26, 0.1], rough: 0.5 }, band_yellow: { base: [0.75, 0.52, 0.03], rough: 0.5 }, band_orange: { base: [0.72, 0.22, 0.03], rough: 0.5 }, fa_red: { base: [0.5, 0.02, 0.02], rough: 0.4 },
 };
 const FALLBACK = { base: [0.5, 0.5, 0.5] as V3, rough: 0.8 };
 /** v2.7.5: the ground beyond the site (ASSUMED: the city around is not modelled; a plain, rough, grey-brown ground in its place) */
@@ -174,7 +175,7 @@ const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.
 const blockKey = (s: Solid, b: number) => `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number } | null; start: boolean; plant: { id: string; kind: string; system: string } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
@@ -187,7 +188,9 @@ w.doors.forEach((d, i) => {
   });
   doors.push({ label: d.label, layer: layerOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels
-    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns } : null });
+    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns } : null,
+    // v2.17.0: how it stands at the start; its place in the plant (WTCPlant)
+    start: !!d.valve && d.open > 0.5, plant: d.plant ? { id: d.plant.id, kind: d.plant.kind, system: d.plant.system } : null });
 });
 // v2.16.0: the elevators (WTCElevator): each control's pieces and each lamp's a mesh of their own, one to a material, about the control's middle
 const lifts = w.lifts.map((l, i) => {
@@ -203,6 +206,17 @@ const lifts = w.lifts.map((l, i) => {
   for (const s of w.solids) if (/^elev:fe50:car:light:tube/.test(s.tag)) put(s, -1, 'tubes', l.controls[0].at);
   return { name: l.name, circuit: l.circuit, doors: l.doors.map(d => w.doors.indexOf(d)), controls: l.controls.map(c => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48 })), pieces };
 });
+// v2.17.0: the fans' and pumps' turning parts (WTCPlant): a mesh for each material, about a point of its shaft; and the air at the grilles and registers
+const rotors = w.rotors.map((r, i) => {
+  const by = new Map<string, { B: Grow; layer: string }>();
+  for (const s of r.parts) {
+    onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${layerOf(s.tag)}__${s.mat}__rotor_${String(i).padStart(2, '0')}`;
+    let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), layer: layerOf(s.tag) })); groups.set(mesh, g.B); doorMeshes.push({ mesh, c: [r.at[0] * FT, r.at[1] * FT, r.at[2] * FT], yaw: 0, leaf: false }); }
+    addSolid(g.B, { ...s, c: [s.c[0] - r.at[0], s.c[1] - r.at[1], s.c[2] - r.at[2]] });
+  }
+  return { label: r.label, unit: r.unit, at: toUE(r.at), axis: [r.axis[0], r.axis[2], r.axis[1]], rpm: r.rpm, meshes: [...by.keys()] };
+});
+const vents = w.vents.map(v => ({ unit: v.unit, at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
 const HEAVY = 150000, weight = new Map<string, number>();
 for (const s of w.solids) if (!isBolt(s) && !onDoors.has(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
 for (const s of w.solids) {
@@ -344,6 +358,7 @@ const info = {
   plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, trueColor(m)])) },
   ways: ways(),
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
+  rotors, vents, feeds: w.feeds,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));
@@ -351,6 +366,7 @@ console.log(`terrain on the continuous grade: ${smoothed} solids`);
 console.log(`trench covers, each by itself: ${covers.length}`);
 console.log(`doors: ${doors.length} leaves, ${doorMeshes.length} meshes`);
 console.log(`elevators: ${lifts.map(l => `${l.name}, ${l.controls.length} controls, ${l.pieces.length} meshes`).join('; ')}`);
+console.log(`the plant: ${doors.filter(d => d.plant).length} valves and switches, ${rotors.length} turning machines, ${vents.length} grilles, ${w.feeds.length} feeds`);
 console.log(`ways: ${info.ways.ladders.length} ladders, ${info.ways.climbs.length} steep stairs, ${info.ways.surfaces.length} gratings and stairs that sound (` +
   ['grate', 'stair'].map(k => `${k} ${info.ways.surfaces.filter(b => b.kind === k).length}`).join(', ') + ')');
 console.log(`wrote ${glb}: ${json.meshes.length} meshes, ${(tris / 1e6).toFixed(2)} M triangles, ${(total / 1048576).toFixed(0)} MB; materials ${mats.length - 1}` +

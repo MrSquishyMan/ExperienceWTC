@@ -34,7 +34,9 @@ import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair, type IronStair } from './iron_stair';
 import { stud, type Stud } from './framing';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
-import { buildGuard, type Guard } from './guard_rail';
+import { buildGuard, openGuards, type Guard } from './guard_rail';
+import { ductLines } from './b6_ducts';
+import { pipeCrossings } from './b6_pipes';
 import { buildRailing, type Railing } from './setback_rail';
 import { buildGratingCover, type GratingCover } from './grating_cover';
 import { buildLadder, type Ladder } from './ladder';
@@ -272,7 +274,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
           src: `${D.source}: the concrete closed round the ${c.what}'s pipe (O.D. ${(c.od * 12).toFixed(3)}"), El ${e0.toFixed(3)} - ${e1.toFixed(3)} (the user, v2.2.15 review)`, tag: `arch:${lv}:collar`, texel: 1 / 12 });
       }
   }
-  for (const g of D.guards ?? []) buildGuard(w, g, `arch:${lv}:guard`);      // v2.6.7: the guard rails over the plenums' curbs (A-A-12 - A-A-14)
+  for (const g of lv === 'b5' ? openGuards(D.guards ?? [], [...ductLines(), ...pipeCrossings()]) : D.guards ?? []) buildGuard(w, g, `arch:${lv}:guard`);      // v2.6.7: the guard rails over the plenums' curbs (A-A-12 - A-A-14)
   // the iron stairs (A-A-9; their make after the user's reference photo, v2.2.15: src/building/iron_stair.ts)
   // (v2.6.8: their angles and unpainted steel the user's; a steep one is climbed along its nosing line, as the 16 / 17 shaft's)
   for (const k of (D.stairs ?? []) as (IronStair & { nR?: number; set?: number; tread?: number; mat?: string })[]) {

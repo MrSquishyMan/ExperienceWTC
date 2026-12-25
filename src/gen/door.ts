@@ -23,6 +23,8 @@ export interface Door {
   valve?: { axis: V3; turns: number };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
   lift?: boolean; hold?: boolean;
+  /** v2.17.0: a valve's or a switch's place in the plant (its state is kept by this name, so that it can act on other things: WTCPlant); normal: open (on) in ordinary running */
+  plant?: { id: string; kind: 'valve' | 'switch'; system: string; normal: boolean };
   /** why it does not open ('' it opens) */
   locked: string;
 }

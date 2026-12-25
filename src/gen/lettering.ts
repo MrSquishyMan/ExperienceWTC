@@ -113,10 +113,11 @@ const glyph = (c: string) => { const g = G[c]; if (!g) throw new Error(`no lette
 /** a line's length, its letters 1 high */
 export const textWidth = (t: string): number => [...t].reduce((v, c) => v + glyph(c)[0] + GAP, -GAP);
 /** a line of letters `h` high, its foot at y, its middle (or, left: its start) at z, standing `up` before the face at d = 0; `flip`: the frame's z runs from right to left as it is read */
-export function letter(K: Kit, t: string, z: number, y: number, h: number, up: number, mat: string, what: string, tag: string, flip: boolean, left = false) {
-  ARC = h < 0.25 / 12 ? 1 : h < 0.5 / 12 ? 2 : 5;   // (v2.16.0: the smaller the letter, the fewer the strips of a rounded corner: thinner than a hair they fall under the cuts' own tolerance)
+export function letter(K: Kit, t: string, z: number, y: number, h: number, up: number, mat: string, what: string, tag: string, flip: boolean, left = false, plain = false) {
+  ARC = h < 0.25 / 12 ? 1 : plain ? 2 : h < 0.5 / 12 ? 2 : 5;   // (v2.16.0: the smaller the letter, the fewer the strips of a rounded corner: thinner than a hair they fall under the cuts' own tolerance)
   let x = left ? 0 : -textWidth(t) / 2; const f = flip ? -1 : 1;
   for (const c of t) {
+    if (plain) ARC = c === 'S' ? 5 : 2;
     const [w, P] = glyph(c);
     const L = P().filter(p => p.length > 2 && [0, 1].every(k => (Math.max(...p.map(q => q[k])) - Math.min(...p.map(q => q[k]))) * h > 6e-4));
     for (const p of L) {

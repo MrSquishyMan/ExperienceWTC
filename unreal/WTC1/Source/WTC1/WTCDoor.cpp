@@ -14,6 +14,7 @@ namespace
 	constexpr float SHUTS_AFTER = 3.f;   // seconds (src/gen/door.ts CLOSER; the user: "you can just make it close after 3 sec")
 	constexpr float PUSH = 0.16f, LET = 0.3f;   // v2.15.17: the crossbar's seconds in and out
 	constexpr float WHEEL = 0.25f;       // a valve's wheel: of its way a second (five turns in 4 s)
+	constexpr float HANDLE = 6.f;        // v2.17.0: a lever, a breaker's handle
 	constexpr float ON_LOCK = 2.5f * 2.54f;
 	constexpr float PACE = 0.9f;         // of the swing a second (the viewer's)
 }
@@ -36,6 +37,19 @@ AWTCDoor::AWTCDoor()
 	Leaf->SetupAttachment(Hinge);
 	Leaf->SetMobility(EComponentMobility::Movable);
 	Leaf->SetCollisionProfileName(TEXT("BlockAll"));
+}
+
+void AWTCDoor::BeginPlay()
+{
+	Super::BeginPlay();
+	if (bStartOpen) { Open = Target = 1.f; Place(); }
+}
+
+FString AWTCDoor::Hint() const
+{
+	const bool bValve = PlantKind.IsNone() || PlantKind == TEXT("valve"), bOn = IsOpening();
+	const FString Do = bValve ? (bOn ? TEXT("E   close the valve") : TEXT("E   open the valve")) : (bOn ? TEXT("E   switch off") : TEXT("E   switch on"));
+	return PlantId.IsNone() ? Do : Do + TEXT(": ") + Label;
 }
 
 void AWTCDoor::Setup(FVector At, float Yaw, int32 InSwing, float Width, float Height, float Thick)
@@ -175,7 +189,7 @@ void AWTCDoor::Tick(float Dt)
 		Note();
 	}
 	if (bShutting && InWay()) return;
-	Open += FMath::Sign(Target - Open) * FMath::Min(FMath::Abs(Target - Open), Dt * (IsValve() ? WHEEL : PACE));
+	Open += FMath::Sign(Target - Open) * FMath::Min(FMath::Abs(Target - Open), Dt * (IsValve() ? (FMath::Abs(Turns) < 1.f ? HANDLE : WHEEL) : PACE));
 	if (Open == Target) bShutting = false;
 	Place();
 }

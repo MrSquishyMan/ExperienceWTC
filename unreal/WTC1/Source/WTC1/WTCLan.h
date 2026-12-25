@@ -133,7 +133,7 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_Aside)
 	TArray<FWTCAside> Aside;
 
-	/** the doors that stand open (or are opening) */
+	/** the doors that stand open (or are opening); v2.17.0: a valve or a switch: not as it stood at the start */
 	UPROPERTY(ReplicatedUsing = OnRep_Opened)
 	TArray<TObjectPtr<AWTCDoor>> Opened;
 

@@ -64,7 +64,29 @@ def lamps(info):
         mul = X(unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(glow, '', mul, 'A'); mel.connect_material_expressions(on, '', mul, 'B'); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', 0.35)
         mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
         m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(m)
-        log('M_Lamp, M_Exit, M_Glow and MPC_Lamps built')
+        # (v2.17.0: the dust in the air at a grille (WTCPlant): each speck an instance no larger than a point, spread before the eye to a small streak along its way and moved along its way by the
+        # time, all in the vertex shader; 0 - 2 its way (cm/s), 3 its start in its time, 4 its size (cm); soft at its edge, faint at the two ends of its way)
+        name = 'M_Motes'
+        if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+        else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+        for k, v in (('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT), ('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL), ('two_sided', True), ('used_with_instanced_static_meshes', True), ('max_world_position_offset_displacement', 400.0)): m.set_editor_property(k, v)
+        def data(i, y): e = X(unreal.MaterialExpressionPerInstanceCustomData, -900, y); e.set_editor_property('const_default_value', 0.0); e.set_editor_property('data_index', i); return e
+        def code(text, ins, kind, y):
+            e = X(unreal.MaterialExpressionCustom, -500, y); e.set_editor_property('code', text); e.set_editor_property('output_type', kind); L = []
+            for n in ins: q = unreal.CustomInput(); q.set_editor_property('input_name', n); L.append(q)
+            e.set_editor_property('inputs', L); return e
+        FL = unreal.CustomMaterialOutputType; d = [data(i, -600 + 80 * i) for i in range(5)]; uv = X(unreal.MaterialExpressionTextureCoordinate, -900, 0); t = X(unreal.MaterialExpressionTime, -900, 80)
+        flow = X(unreal.MaterialExpressionScalarParameter, -900, 160); flow.set_editor_property('parameter_name', 'Flow'); flow.set_editor_property('use_custom_primitive_data', True); flow.set_editor_property('primitive_data_index', 0)
+        move = code('float L = 1.3; float a = frac(T / L + P); float V = length(float3(DX, DY, DZ)) + 1e-3; float3 D = float3(DX, DY, DZ) / V; float s = V * L * (V > 0 ? (a - 0.32 * a * a) : 0) * 0.42;\n'
+                    'float3 w = float3(sin(6.1 * a + 40 * P), cos(5.3 * a + 71 * P), sin(4.7 * a + 23 * P)) * 5 * a;\n'
+                    'float3 f = ResolvedView.ViewForward, x = D - f * dot(D, f); float k = length(x); x = k > 0.05 ? x / k : ResolvedView.ViewRight; float3 y = cross(x, f); float2 q = UV - 0.5; return D * s + w + (x * q.x * (1 + 9 * k * saturate(V / 250)) + y * q.y) * S;', ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV'), FL.CMOT_FLOAT3, -300)
+        fade = code('float a = frac(T / 1.3 + P); float r = length(UV - 0.5) * 2; return saturate(1 - r) * saturate(a * 6) * saturate((1 - a) * 2.5) * 0.6 * F;', ('T', 'P', 'UV', 'F'), FL.CMOT_FLOAT1, 200)
+        for e, n in zip((*d, t, uv), ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV')): mel.connect_material_expressions(e, '', move, n)
+        for e, n in zip((t, d[3], uv, flow), ('T', 'P', 'UV', 'F')): mel.connect_material_expressions(e, '', fade, n)
+        base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.75, 0.73, 0.68, 1.0))
+        mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
+        mel.recompile_material(m); eal.save_loaded_asset(m)
+        log('M_Lamp, M_Exit, M_Glow, M_Motes and MPC_Lamps built')
     n = 0
     for a in eas.get_all_level_actors():
         mat = a.get_actor_label().split('__')[1] if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().count('__') >= 2 else ''
@@ -108,6 +130,7 @@ def build():
         a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
         for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('lift', bool(d.get('lift'))), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))),
                      ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0),
+                     ('start_open', bool(d.get('start'))), ('plant_id', (d.get('plant') or {}).get('id', 'None')), ('plant_kind', (d.get('plant') or {}).get('kind', 'None')), ('plant_system', (d.get('plant') or {}).get('system', '')),
                      ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0))) for m in d['movers']])): a.set_editor_property(k, v)
         for m in a.get_editor_property('movers'):
             for p in m.get_editor_property('pieces'): p.set_editor_property('door', a)
@@ -123,6 +146,14 @@ def build():
                      ('controls', [struct(unreal.WTCLiftControl, id=c['id'], label=c['label'], move=c['move'], at=v3(c['at']), out=v3(c['out']), r=float(c['r']), pieces=[piece[p['mesh']] for p in l['pieces'] if p['control'] == i]) for i, c in enumerate(l['controls'])]),
                      ('glows', [struct(unreal.WTCLiftGlow, name=g, pieces=[piece[p['mesh']] for p in l['pieces'] if p['glow'] == g]) for g in names])): a.set_editor_property(k, v)
         log(f"elevator: {l['name']}, {len(l['controls'])} controls, {len(names)} kinds of lamps ({', '.join(names)}), {len(l['pieces'])} pieces")
+    # v2.17.0: the plant: the valves and switches by name, the machines' turning parts, the air at the grilles, what feeds what
+    for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCPlant)]: eas.destroy_actor(o)
+    a = eas.spawn_actor_from_class(unreal.WTCPlant, unreal.Vector(0, 0, 0)); a.set_actor_label('Plant (valves, switches, machines, air)'); a.set_folder_path('Plant')
+    a.set_editor_property('items', [D[i] for i, d in enumerate(info.get('doors', [])) if d.get('plant')])
+    a.set_editor_property('rotors', [struct(unreal.WTCRotor, unit=r['unit'], pieces=[piece[m] for m in r['meshes']], at=v3(r['at']), axis=v3(r['axis']), rpm=float(r['rpm'])) for r in info.get('rotors', [])])
+    a.set_editor_property('vents', [struct(unreal.WTCVent, unit=v['unit'], at=v3(v['at']), out=v3(v['out']), side=v3(v['side']), half=v2(v['half']), speed=float(v['speed'])) for v in info.get('vents', [])])
+    a.set_editor_property('feeds', [struct(unreal.WTCFeed, load=f['to'], source=f['from']) for f in info.get('feeds', [])])
+    log(f"the plant: {len(a.get_editor_property('items'))} valves and switches, {len(a.get_editor_property('rotors'))} machines, {len(a.get_editor_property('vents'))} grilles, {len(a.get_editor_property('feeds'))} feeds")
     olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]
     for o in olds: eas.destroy_actor(o)
     st = eas.spawn_actor_from_class(unreal.WTCStops, unreal.Vector(0, 0, 0))

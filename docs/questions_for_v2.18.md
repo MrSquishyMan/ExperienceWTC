@@ -15,3 +15,18 @@ What the sheets and photographs do not settle.  Each says what is built meanwhil
 8. **The pit with the car at B6:** the car covers the ladder, so the pit is reached only by flying (G).  All right until it can go to another floor?
 9. **The lowest button's label** can be read as B6 or B5 in the photograph; Manual No. 20's table gives the car B6: built as B6, with B5's place empty (no door there).
 10. **The elevator's three sounds** (arrival chime, alarm bell, buzzer) are made by formula, on the Building volume.  Earlier you had all but the interface's sounds taken out: keep these?
+
+## Mechanical (v2.17.0)
+11. **"Not in contract" on M-A-2:** VS-S5-S11, ACS-S5-S6 and S7, ACR-S5-S6 and S7 and the PATH ducts are drawn faint.  Their pads stand, the machines are left out.  Were they ever put in?
+12. **ACS-S5-4, ACR-S5-4 and ACR-S5-8** are on the electrical sheets (feeders, detectors), not on M-A-2 rev 4 nor in the motor control centres' list.  Left out: the east side of the room is empty but for its pads.  Is there a later mechanical sheet?
+13. **Colours:** the fans grey-green, the casings plain galvanized, belt guards orange, handwheels red, chilled water jackets white, steam jackets canvas, the pipes' bands after the later standard (green water, yellow steam).  All ASSUMED.  Do you have a photograph of this room's machines?
+14. **ACR-S5-5's spill air** is drawn "to the plenum" over VS-S5-7: built through the roof of VS-S5-7's casing.  Right?
+15. **Levels no section shows** (most branch ducts, VS-S5-11's discharge, the 8" steam, the pumps' discharges, all condensate lines) were set where they clear everything.  A photograph of any corner of the ceiling would settle several at once.
+16. **24" chilled water** in section S5-4 runs through VS-S5-4's duct as drawn: raised 1'-4".  The plan writes 18" for the steam main, the sections 16": 16" built.
+17. **Fan noise:** none, because you took out the sounds made by formula.  Do you have a recording of a fan room that may be used?
+18. **The motor control centres' list (M-A-150)** names FP-S5-2 twice, CP-S5-2 in both centres and T-S2-1 twice: read as a slip (see the list in `b6_schedules.json`).
+
+## Plumbing (v2.17.1)
+19. **The heights and the ways of all plumbing lines** are ASSUMED (no sheet has them): high under B4's floor, round the ducts.
+20. **The 4" cold water** comes down by column 348 on P-A-2 and some 10 ft further west on P-A-3: P-A-2 built.
+21. **The south condensate pit's sump pump:** the structure has the sump in the south-west corner, the plumbing and electrical plans draw the pump in the north-west: built in the sump.

@@ -306,7 +306,7 @@ void AWTCGameState::NoteDoor(AWTCDoor* D)
 {
 	if (!D || GetNetMode() == NM_Client) return;
 	Opened.Remove(D);
-	if (D->IsOpening()) Opened.Add(D);
+	if (D->IsOpening() != D->bStartOpen) Opened.Add(D);
 	ForceNetUpdate();
 }
 
@@ -326,7 +326,7 @@ void AWTCGameState::OnRep_Keyed()
 void AWTCGameState::OnRep_Opened()
 {
 	for (TActorIterator<AWTCDoor> It(GetWorld()); It; ++It)
-		if (const bool bOpen = Opened.Contains(*It); bOpen != It->IsOpening()) It->Tell(bOpen, false);
+		if (const bool bOpen = Opened.Contains(*It) != It->bStartOpen; bOpen != It->IsOpening()) It->Tell(bOpen, false);
 }
 
 void AWTCGameState::OnRep_Aside()

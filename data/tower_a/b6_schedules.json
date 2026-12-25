@@ -1,0 +1,1541 @@
+{
+ "supply": {
+  "VS-S5-1": {
+   "service": "SUB-GRADE TENANT STORAGE, EL 242, 253",
+   "preheat": {
+    "sections": 4,
+    "casing_in": 37.4375,
+    "tube_ft": 6.5,
+    "face_sqft": 71.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 51320,
+    "sp_in": 3,
+    "rpm": 581,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "DWDI",
+    "wheel_in": 54,
+    "size": "8054",
+    "access_door": 8,
+    "bhp": 28.7,
+    "hp": 40,
+    "motor_rpm": 1750,
+    "motor_at": "Y"
+   }
+  },
+  "VS-S5-2": {
+   "service": "GARAGE MAKE-UP, EL 264",
+   "preheat": {
+    "sections": 1,
+    "casing_in": 37.4375,
+    "tube_ft": 7.5,
+    "face_sqft": 20.5,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 14855,
+    "sp_in": 2.5,
+    "rpm": 631,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "SWSI",
+    "wheel_in": 45,
+    "size": "8045",
+    "access_door": 8,
+    "bhp": 6.87,
+    "hp": 10,
+    "motor_rpm": 1750,
+    "motor_at": "Y"
+   }
+  },
+  "VS-S5-3": {
+   "service": "MER BLDG. SERVICES VENTILATION, EL 242",
+   "preheat": {
+    "sections": 2,
+    "casing_in": 37.4375,
+    "tube_ft": 7,
+    "face_sqft": 38.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 30830,
+    "sp_in": 2,
+    "rpm": 445,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "SWSI",
+    "wheel_in": 60,
+    "size": "8060",
+    "access_door": 8,
+    "bhp": 12.9,
+    "hp": 15,
+    "motor_rpm": 1750,
+    "motor_at": "Y"
+   }
+  },
+  "VS-S5-4": {
+   "service": "TOWER \"A\" TENANT STORAGE, EL 264, 274, 284",
+   "preheat": {
+    "sections": 4,
+    "casing_in": 37.4375,
+    "tube_ft": 6,
+    "face_sqft": 66.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 49720,
+    "sp_in": 3,
+    "rpm": 575,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "DWDI",
+    "wheel_in": 54,
+    "size": "8054",
+    "access_door": 8,
+    "bhp": 27.7,
+    "hp": 40,
+    "motor_rpm": 1750,
+    "motor_at": "Y"
+   }
+  },
+  "VS-S5-5": {
+   "service": "SUB-GRADE TENANT STORAGE, EL 242, 253",
+   "preheat": {
+    "sections": 4,
+    "casing_in": 37.4375,
+    "tube_ft": 7,
+    "face_sqft": 76.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 55030,
+    "sp_in": 3,
+    "rpm": 545,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CW",
+    "width": "DWDI",
+    "wheel_in": 54,
+    "size": "8054",
+    "access_door": 8,
+    "bhp": 31.3,
+    "hp": 40,
+    "motor_rpm": 1750,
+    "motor_at": "X"
+   }
+  },
+  "VS-S5-6": {
+   "service": "SUB-GRADE TRUCK DOCK, EL 290",
+   "preheat": {
+    "sections": 6,
+    "casing_in": 33.25,
+    "tube_ft": 7,
+    "face_sqft": 97.5,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 73500,
+    "sp_in": 3,
+    "rpm": 358,
+    "discharge": "TH",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "SWSI",
+    "wheel_in": 89,
+    "size": "8089",
+    "access_door": 4,
+    "bhp": 41.3,
+    "hp": 50,
+    "motor_rpm": 1750,
+    "motor_at": "Z"
+   }
+  },
+  "VS-S5-7": {
+   "service": "MER BUILDING SERVICES VENTILATION, EL 242",
+   "preheat": {
+    "sections": 2,
+    "casing_in": 37.4375,
+    "tube_ft": 6,
+    "face_sqft": 33.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 28200,
+    "sp_in": 2,
+    "rpm": 430,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "SWSI",
+    "wheel_in": 60,
+    "size": "8060",
+    "access_door": 8,
+    "bhp": 12.0,
+    "hp": 15,
+    "motor_rpm": 1750,
+    "motor_at": "Y"
+   },
+   "note": "28,200 by M-A-2 (7,020 + 21,180) and the coils; the first digit in the fan's column is unclear"
+  },
+  "VS-S5-8": {
+   "service": "SUB-GRADE TRUCK DOCK, EL 290",
+   "preheat": {
+    "sections": 6,
+    "casing_in": 33.25,
+    "tube_ft": 7.5,
+    "face_sqft": 105.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 73500,
+    "sp_in": 3,
+    "rpm": 473,
+    "discharge": "TAU 30",
+    "cls": "I",
+    "rotation": "CW",
+    "width": "DWDI",
+    "wheel_in": 66,
+    "size": "8066",
+    "access_door": 8,
+    "bhp": 41.0,
+    "hp": 50,
+    "motor_rpm": 1750,
+    "motor_at": "Y"
+   }
+  },
+  "VS-S5-9A": {
+   "service": "REFRIGERATION ROOM",
+   "preheat": {
+    "sections": 8,
+    "casing_in": 33.25,
+    "tube_ft": 9.5,
+    "face_sqft": 176.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 133330,
+    "sp_in": 2.5,
+    "rpm": 393,
+    "discharge": "TAU 30",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "DWDI",
+    "wheel_in": 81,
+    "size": "8081",
+    "access_door": 4,
+    "bhp": 67.4,
+    "hp": 75,
+    "motor_rpm": 1150,
+    "motor_at": "Y",
+    "vanes": true
+   }
+  },
+  "VS-S5-9B": {
+   "service": "REFRIGERATION ROOM",
+   "preheat": {
+    "sections": 8,
+    "casing_in": 33.25,
+    "tube_ft": 9.5,
+    "face_sqft": 176.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 133330,
+    "sp_in": 2.5,
+    "rpm": 393,
+    "discharge": "TH",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "DWDI",
+    "wheel_in": 81,
+    "size": "8081",
+    "access_door": 4,
+    "bhp": 67.4,
+    "hp": 75,
+    "motor_rpm": 1150,
+    "motor_at": "Y",
+    "vanes": true
+   }
+  },
+  "VS-S5-9C": {
+   "service": "REFRIGERATION ROOM",
+   "preheat": {
+    "sections": 8,
+    "casing_in": 33.25,
+    "tube_ft": 9.5,
+    "face_sqft": 176.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 133330,
+    "sp_in": 2.5,
+    "rpm": 393,
+    "discharge": "TAU 30",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "DWDI",
+    "wheel_in": 81,
+    "size": "8081",
+    "access_door": 4,
+    "bhp": 67.4,
+    "hp": 75,
+    "motor_rpm": 1150,
+    "motor_at": "Y",
+    "vanes": true
+   }
+  },
+  "VS-S5-10": {
+   "service": "SUB-GRADE TENANT STORAGE, EL 242, 253, 264, 274",
+   "preheat": {
+    "sections": 4,
+    "casing_in": 37.4375,
+    "tube_ft": 7.5,
+    "face_sqft": 82.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 60320,
+    "sp_in": 3,
+    "rpm": 519,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CW",
+    "width": "DWDI",
+    "wheel_in": 60,
+    "size": "8060",
+    "access_door": 4,
+    "bhp": 33.6,
+    "hp": 40,
+    "motor_rpm": 1750,
+    "motor_at": "W"
+   }
+  },
+  "VS-S5-11": {
+   "service": "GENERATOR ROOM",
+   "preheat": {
+    "sections": 3,
+    "casing_in": 20.5625,
+    "tube_ft": 7.5,
+    "face_sqft": 30.75,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 25000,
+    "sp_in": 2.5,
+    "rpm": 846,
+    "discharge": "TAU 45",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "DWDI",
+    "wheel_in": 37,
+    "size": "8037",
+    "access_door": 3,
+    "bhp": 13.0,
+    "hp": 20,
+    "motor_rpm": 1750,
+    "motor_at": "W"
+   }
+  },
+  "ACS-S5-1": {
+   "service": "TOWER \"A\" BLDG. SERVICES, EL 284, 294",
+   "preheat": {
+    "sections": 2,
+    "casing_in": 29,
+    "tube_ft": 6,
+    "face_sqft": 25.0,
+    "rows": 1
+   },
+   "cooling": {
+    "sections": 2,
+    "tubes": 24,
+    "tube_ft": 7,
+    "face_sqft": 38.6,
+    "rows": 6,
+    "gpm": 104
+   },
+   "fan": {
+    "cfm": 19340,
+    "sp_in": 3.75,
+    "rpm": 931,
+    "discharge": "UB",
+    "cls": "II",
+    "rotation": "CCW",
+    "width": "SWSI",
+    "wheel_in": 40,
+    "size": "8040",
+    "access_door": 4,
+    "bhp": 14.2,
+    "hp": 20,
+    "motor_rpm": 1750,
+    "motor_at": "Z"
+   }
+  },
+  "ACS-S5-2": {
+   "service": "TOWER \"A\" UTILITIES, SUB-STATION & PUMP RMS., EL 294",
+   "preheat": {
+    "sections": 2,
+    "casing_in": 33.25,
+    "tube_ft": 4.5,
+    "face_sqft": 21.0,
+    "rows": 1
+   },
+   "cooling": {
+    "sections": 1,
+    "tubes": 24,
+    "tube_ft": 9.5,
+    "face_sqft": 26.3,
+    "rows": 4,
+    "gpm": 75
+   },
+   "fan": {
+    "cfm": 13800,
+    "sp_in": 3,
+    "rpm": 850,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "2 WHEELS DWDI",
+    "wheel_in": 20,
+    "size": "A16128",
+    "access_door": null,
+    "bhp": 9.5,
+    "hp": 15,
+    "motor_rpm": 1750,
+    "motor_at": "2LU",
+    "cabinet": true
+   }
+  },
+  "ACS-S5-3": {
+   "service": "TOWER \"A\" LOADING DOCK, EL 294",
+   "preheat": {
+    "sections": 2,
+    "casing_in": 33.25,
+    "tube_ft": 4,
+    "face_sqft": 19.0,
+    "rows": 1
+   },
+   "cooling": {
+    "sections": 1,
+    "tubes": 24,
+    "tube_ft": 9.5,
+    "face_sqft": 26.3,
+    "rows": 6,
+    "gpm": 70
+   },
+   "reheat": {
+    "sections": 2,
+    "casing_in": 33.25,
+    "tube_ft": 4,
+    "face_sqft": 19.0,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 12940,
+    "sp_in": 3.75,
+    "rpm": 771,
+    "discharge": "UB",
+    "cls": "II",
+    "rotation": "CW",
+    "width": "1 WHEEL DWDI",
+    "wheel_in": 24.5,
+    "size": "A17228A",
+    "access_door": null,
+    "bhp": 11.2,
+    "hp": 20,
+    "motor_rpm": 1750,
+    "motor_at": "3RU",
+    "cabinet": true
+   }
+  },
+  "ACS-S5-5": {
+   "service": "PLAZA & TOWER \"A\" BLDG. SERV., EL 242, 284, 294",
+   "preheat": {
+    "sections": 3,
+    "casing_in": 29,
+    "tube_ft": 8.5,
+    "face_sqft": 52.5,
+    "rows": 1
+   },
+   "cooling": {
+    "sections": 3,
+    "tubes": 24,
+    "tube_ft": 9,
+    "face_sqft": 74.7,
+    "rows": 6,
+    "gpm": 202
+   },
+   "fan": {
+    "cfm": 37625,
+    "sp_in": 3.75,
+    "rpm": 594,
+    "discharge": "UB",
+    "cls": "II",
+    "rotation": "CW",
+    "width": "SWSI",
+    "wheel_in": 60,
+    "size": "8060",
+    "access_door": 4,
+    "bhp": 26.2,
+    "hp": 40,
+    "motor_rpm": 1750,
+    "motor_at": "Z"
+   }
+  }
+ },
+ "other": {
+  "ACR-S5-1": {
+   "service": "TOWER \"A\" BLDG. SERVICES, EL 284, 294",
+   "fan": {
+    "cfm": 13615,
+    "sp_in": 1.5,
+    "rpm": 642,
+    "discharge": null,
+    "cls": "I",
+    "rotation": null,
+    "width": "INLINE",
+    "wheel_in": 40.25,
+    "size": "240",
+    "access_door": "opp. motor",
+    "bhp": 4.36,
+    "hp": 7.5,
+    "motor_rpm": 1750,
+    "motor_at": "1R",
+    "platform": true
+   }
+  },
+  "ACR-S5-2": {
+   "service": "TOWER \"A\" UTILITIES, SUB-STATION & PUMP ROOMS, EL 294",
+   "fan": {
+    "cfm": 13800,
+    "sp_in": 2,
+    "rpm": 675,
+    "discharge": "TH",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "SWSI",
+    "wheel_in": 40,
+    "size": "8040",
+    "access_door": 3,
+    "bhp": 5.33,
+    "hp": 7.5,
+    "motor_rpm": 1750,
+    "motor_at": "Y"
+   }
+  },
+  "ACR-S5-3": {
+   "service": "TOWER \"A\" LOADING DOCK, EL 294",
+   "fan": {
+    "cfm": 3500,
+    "sp_in": 2,
+    "rpm": 971,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CW",
+    "width": "SWSI",
+    "wheel_in": 27,
+    "size": "8027",
+    "access_door": 9,
+    "bhp": 2.07,
+    "hp": 3,
+    "motor_rpm": 1750,
+    "motor_at": "W"
+   }
+  },
+  "ACR-S5-5": {
+   "service": "PLAZA & TOWER \"A\" BLDG. SERV., EL 242, 284, 294",
+   "fan": {
+    "cfm": 26185,
+    "sp_in": 2,
+    "rpm": 511,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CW",
+    "width": "SWSI",
+    "wheel_in": 54,
+    "size": "8054",
+    "access_door": 4,
+    "bhp": 10.2,
+    "hp": 15,
+    "motor_rpm": 1750,
+    "motor_at": "X"
+   }
+  },
+  "E-S5-7": {
+   "service": "TOWER \"A\" M.E.R. EXHAUST",
+   "fan": {
+    "cfm": 24000,
+    "sp_in": 1.25,
+    "rpm": 468,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "DWDI",
+    "wheel_in": 45,
+    "size": "8045",
+    "access_door": 8,
+    "bhp": 5.6,
+    "hp": 7.5,
+    "motor_rpm": 1750,
+    "motor_at": "Z"
+   }
+  },
+  "E-S5-8": {
+   "service": "TOWER \"A\" M.E.R. EXHAUST",
+   "fan": {
+    "cfm": 44000,
+    "sp_in": 1.25,
+    "rpm": 348,
+    "discharge": "UB",
+    "cls": "I",
+    "rotation": "CCW",
+    "width": "DWDI",
+    "wheel_in": 60,
+    "size": "8060",
+    "access_door": 8,
+    "bhp": 10.5,
+    "hp": 15,
+    "motor_rpm": 1750,
+    "motor_at": "Z"
+   }
+  }
+ },
+ "mcc": {
+  "MCC-MN-S5": {
+   "bus": "800 AMP MAIN BUS",
+   "width_ft": 11.666666666666666,
+   "height_ft": 9.0,
+   "pullbox_in": 18,
+   "sections": 7,
+   "sketch": [
+    [
+     [
+      "1A",
+      1
+     ],
+     [
+      "1B",
+      1
+     ],
+     [
+      "1C",
+      1
+     ],
+     [
+      "1D",
+      2
+     ]
+    ],
+    [
+     [
+      "2A",
+      2
+     ],
+     [
+      "2B",
+      1
+     ],
+     [
+      "2C",
+      1
+     ],
+     [
+      "2D",
+      1
+     ]
+    ],
+    [
+     [
+      "3A",
+      1
+     ],
+     [
+      "3B",
+      2
+     ],
+     [
+      "3C",
+      1
+     ],
+     [
+      "3D",
+      1
+     ]
+    ],
+    [
+     [
+      "4A",
+      2
+     ],
+     [
+      "4B",
+      1
+     ],
+     [
+      "4C",
+      1
+     ],
+     [
+      "4D",
+      1
+     ]
+    ],
+    [
+     [
+      "5A",
+      1
+     ],
+     [
+      "5B",
+      1
+     ],
+     [
+      "5C",
+      2
+     ],
+     [
+      "5D",
+      1
+     ]
+    ],
+    [
+     [
+      "6A",
+      1
+     ],
+     [
+      "6B",
+      1
+     ],
+     [
+      "6C",
+      1
+     ],
+     [
+      "6D",
+      1
+     ],
+     [
+      "6E",
+      1
+     ]
+    ],
+    [
+     [
+      "7A",
+      1
+     ],
+     [
+      "7B",
+      1
+     ],
+     [
+      "7C",
+      1
+     ],
+     [
+      "7D",
+      1
+     ],
+     [
+      "7E",
+      1
+     ]
+    ]
+   ],
+   "units": [
+    {
+     "unit": "1A",
+     "nameplate": "INCOMING SERVICE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "1B",
+     "nameplate": "LIGHTING PANEL DISCONNECT SWITCH",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": "high interrupting capacity type"
+    },
+    {
+     "unit": "1C",
+     "nameplate": "LIGHTING PANEL BOARD",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "1D",
+     "nameplate": "LIGHTING PANEL TRANSFORMER",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": "10 kVA, 480 V, 3 ph, 3 W to 120/208 V, 3 ph, 4 W"
+    },
+    {
+     "unit": "2A",
+     "nameplate": "SUB GRADE TENANT STORAGE SUPPLY FAN",
+     "equipment": "VS-S5-1",
+     "hp": 40,
+     "nema": 3,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "2B",
+     "nameplate": "GARAGE MAKE UP AIR FAN",
+     "equipment": "VS-S5-2",
+     "hp": 10,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "2C",
+     "nameplate": "TOWER \"A\" BUILDING SERVICE SUPPLY FAN",
+     "equipment": "ACS-S5-1",
+     "hp": 20,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "2D",
+     "nameplate": "TOWER \"A\" BUILDING SERVICE RETURN FAN",
+     "equipment": "ACR-S5-1",
+     "hp": 7.5,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "3A",
+     "nameplate": "MECHANICAL EQUIPMENT ROOM SUPPLY FAN",
+     "equipment": "VS-S5-3",
+     "hp": 15,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "3B",
+     "nameplate": "TOWER \"A\" TENANT STORAGE SUPPLY FAN",
+     "equipment": "VS-S5-4",
+     "hp": 40,
+     "nema": 3,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "3C",
+     "nameplate": "TOWER \"A\" UTILITIES, SUB-STATION & PUMP ROOMS SUPPLY FAN",
+     "equipment": "ACS-S5-2",
+     "hp": 15,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "3D",
+     "nameplate": "TOWER \"A\" UTILITIES, SUB-STATION & PUMP ROOMS RETURN FAN",
+     "equipment": "ACR-S5-2",
+     "hp": 7.5,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "4A",
+     "nameplate": "SUB-GRADE TENANT STORAGE SUPPLY FAN",
+     "equipment": "VS-S5-5",
+     "hp": 40,
+     "nema": 3,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "4B",
+     "nameplate": "TOWER \"A\" LOADING DOCK SUPPLY FAN",
+     "equipment": "ACS-S5-3",
+     "hp": 20,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "4C",
+     "nameplate": "TOWER \"A\" LOADING DOCK RETURN FAN",
+     "equipment": "ACR-S5-3",
+     "hp": 3,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "4D",
+     "nameplate": "TOWER \"A\" MECHANICAL EQUIPMENT ROOM EXHAUST FAN",
+     "equipment": "E-S5-7",
+     "hp": 7.5,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "5A",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "5B",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "5C",
+     "nameplate": "SUBGRADE TRUCK DOCK SUPPLY FAN",
+     "equipment": "VS-S5-6",
+     "hp": 50,
+     "nema": 3,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "5D",
+     "nameplate": "TOWER \"A\" MECHANICAL EQUIPMENT ROOM EXHAUST FAN",
+     "equipment": "E-S5-8",
+     "hp": 15,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "6A",
+     "nameplate": "CONDENSATE PUMP DISCONNECT SWITCH",
+     "equipment": "CP-S5-1",
+     "hp": 5,
+     "nema": 1,
+     "starter": "",
+     "switch": "",
+     "note": "remote starter"
+    },
+    {
+     "unit": "6B",
+     "nameplate": "CONDENSATE PUMP DISCONNECT SWITCH",
+     "equipment": "CP-S5-1",
+     "hp": 5,
+     "nema": 1,
+     "starter": "",
+     "switch": "",
+     "note": "remote starter; the sheet has CP-S5-2 here and twice more in MCC-MS-S5: the duplex pump CP-S5-1 has two motors"
+    },
+    {
+     "unit": "6C",
+     "nameplate": "TRANSFER FAN ELEV. 264",
+     "equipment": "T-S3-1",
+     "hp": 10,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "6D",
+     "nameplate": "TRANSFER FAN ELEV. 274",
+     "equipment": "T-S2-1",
+     "hp": 2,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "6E",
+     "nameplate": "TRANSFER FAN ELEV. 274",
+     "equipment": "T-S2-2",
+     "hp": 7.5,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "7A",
+     "nameplate": "TRANSFER FAN ELEV. 284",
+     "equipment": "T-S1-1",
+     "hp": 0.75,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": "the sheet has T-S2-1; M-A-141: T-S1-1"
+    },
+    {
+     "unit": "7B",
+     "nameplate": "GARAGE FRESH AIR MAKE-UP 294'",
+     "equipment": "VS-SL-1",
+     "hp": 10,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "7C",
+     "nameplate": "COIL FREEZE PUMP - ACS-S5-1",
+     "equipment": "FP-S5-1",
+     "hp": 3,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "HOA",
+     "note": ""
+    },
+    {
+     "unit": "7D",
+     "nameplate": "COIL FREEZE PUMP - ACS-S5-2",
+     "equipment": "FP-S5-2",
+     "hp": 2,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "HOA",
+     "note": ""
+    },
+    {
+     "unit": "7E",
+     "nameplate": "COIL FREEZE PUMP - ACS-S5-3",
+     "equipment": "FP-S5-2",
+     "hp": 2,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "HOA",
+     "note": ""
+    }
+   ],
+   "panel": [
+    [
+     1,
+     15,
+     "VS-S5-1 FILTER"
+    ],
+    [
+     2,
+     15,
+     "VS-S5-2 FILTER"
+    ],
+    [
+     3,
+     15,
+     "VS-S5-3 FILTER"
+    ],
+    [
+     4,
+     15,
+     "VS-S5-4 FILTER"
+    ],
+    [
+     5,
+     15,
+     "VS-S5-5 FILTER"
+    ],
+    [
+     6,
+     15,
+     "VS-S5-6 FILTER"
+    ],
+    [
+     7,
+     15,
+     "VS-SL-1 FILTER"
+    ],
+    [
+     8,
+     15,
+     "TCP LIGHTING"
+    ],
+    [
+     9,
+     15,
+     "SPARE"
+    ],
+    [
+     10,
+     15,
+     "SPARE"
+    ],
+    [
+     11,
+     20,
+     "SPARE"
+    ],
+    [
+     12,
+     20,
+     "SPARE"
+    ]
+   ]
+  },
+  "MCC-MS-S5": {
+   "bus": "800 AMP MAIN BREAKER",
+   "width_ft": 11.666666666666666,
+   "height_ft": 9.0,
+   "pullbox_in": 18,
+   "sections": 7,
+   "sketch": [
+    [
+     [
+      "1A",
+      1
+     ],
+     [
+      "1B",
+      1
+     ],
+     [
+      "1C",
+      1
+     ],
+     [
+      "1D",
+      2
+     ]
+    ],
+    [
+     [
+      "2A",
+      1
+     ],
+     [
+      "2B",
+      1
+     ],
+     [
+      "2C",
+      1
+     ],
+     [
+      "2D",
+      1
+     ],
+     [
+      "2E",
+      1
+     ]
+    ],
+    [
+     [
+      "3A",
+      1
+     ],
+     [
+      "3B",
+      2
+     ],
+     [
+      "3C",
+      1
+     ],
+     [
+      "3D",
+      1
+     ]
+    ],
+    [
+     [
+      "4A",
+      2
+     ],
+     [
+      "4B",
+      2
+     ],
+     [
+      "4C",
+      1
+     ]
+    ],
+    [
+     [
+      "5A",
+      3
+     ],
+     [
+      "5B",
+      2
+     ]
+    ],
+    [
+     [
+      "6A",
+      3
+     ],
+     [
+      "6B",
+      1
+     ],
+     [
+      "6C",
+      1
+     ]
+    ],
+    [
+     [
+      "7A",
+      3
+     ],
+     [
+      "7B",
+      1
+     ],
+     [
+      "7C",
+      1
+     ]
+    ]
+   ],
+   "units": [
+    {
+     "unit": "1A",
+     "nameplate": "INCOMING SERVICE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "1B",
+     "nameplate": "LIGHTING PANEL DISCONNECT SWITCH",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": "high interrupting capacity type"
+    },
+    {
+     "unit": "1C",
+     "nameplate": "LIGHTING PANEL BOARD",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "1D",
+     "nameplate": "LIGHTING PANEL TRANSFORMER",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": "10 kVA, 480 V, 3 ph, 3 W to 120/208 V, 3 ph, 4 W"
+    },
+    {
+     "unit": "2A",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": 1,
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "2B",
+     "nameplate": "COIL FREEZE PUMP - ACS-S5-5",
+     "equipment": "FP-S5-3",
+     "hp": 3,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "HOA",
+     "note": ""
+    },
+    {
+     "unit": "2C",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "2D",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "2E",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "3A",
+     "nameplate": "MECHANICAL EQUIPMENT ROOM SUPPLY FAN",
+     "equipment": "VS-S5-7",
+     "hp": 15,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "3B",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "3C",
+     "nameplate": "BLANK",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "3D",
+     "nameplate": "BLANK",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "4A",
+     "nameplate": "SUB-GRADE TRUCK DOCK SUPPLY FAN",
+     "equipment": "VS-S5-8",
+     "hp": 50,
+     "nema": 3,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "4B",
+     "nameplate": "PLAZA & TOWER \"A\" BUILDING SERVICE SUPPLY FAN",
+     "equipment": "ACS-S5-5",
+     "hp": 40,
+     "nema": 3,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "4C",
+     "nameplate": "PLAZA & TOWER \"A\" BUILDING SERVICE RETURN FAN",
+     "equipment": "ACR-S5-5",
+     "hp": 15,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "5A",
+     "nameplate": "REFRIGERATION ROOM SUPPLY FAN",
+     "equipment": "VS-S5-9A",
+     "hp": 75,
+     "nema": 4,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "5B",
+     "nameplate": "SUB GRADE TENANT STORAGE SUPPLY FAN",
+     "equipment": "VS-S5-10",
+     "hp": 40,
+     "nema": 3,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "6A",
+     "nameplate": "REFRIGERATION ROOM SUPPLY FAN",
+     "equipment": "VS-S5-9B",
+     "hp": 75,
+     "nema": 4,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "6B",
+     "nameplate": "GENERATOR ROOM SUPPLY FAN",
+     "equipment": "VS-S5-11",
+     "hp": 20,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": "see note 1"
+    },
+    {
+     "unit": "6C",
+     "nameplate": "CONDENSATE PUMP DISCONNECT SWITCH",
+     "equipment": "CP-S5-2",
+     "hp": 5,
+     "nema": 1,
+     "starter": "",
+     "switch": "",
+     "note": "remote starter"
+    },
+    {
+     "unit": "7A",
+     "nameplate": "REFRIGERATION ROOM SUPPLY FAN",
+     "equipment": "VS-S5-9C",
+     "hp": 75,
+     "nema": 4,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": ""
+    },
+    {
+     "unit": "7B",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "7C",
+     "nameplate": "CONDENSATE PUMP DISCONNECT SWITCH",
+     "equipment": "CP-S5-2",
+     "hp": 5,
+     "nema": 1,
+     "starter": "",
+     "switch": "",
+     "note": "remote starter"
+    }
+   ],
+   "panel": [
+    [
+     1,
+     15,
+     "VS-S5-7 FILTER"
+    ],
+    [
+     2,
+     15,
+     "VS-S5-8 FILTER"
+    ],
+    [
+     3,
+     15,
+     "VS-S5-9A FILTER"
+    ],
+    [
+     4,
+     15,
+     "VS-S5-9B FILTER"
+    ],
+    [
+     5,
+     15,
+     "VS-S5-9C FILTER"
+    ],
+    [
+     6,
+     15,
+     "VS-S5-10 FILTER"
+    ],
+    [
+     7,
+     15,
+     "VS-S5-11 FILTER"
+    ],
+    [
+     8,
+     15,
+     "TCP LIGHTING"
+    ],
+    [
+     9,
+     15,
+     "SPARE"
+    ],
+    [
+     10,
+     15,
+     "SPARE"
+    ],
+    [
+     11,
+     20,
+     "SPARE"
+    ],
+    [
+     12,
+     20,
+     "SPARE"
+    ]
+   ]
+  }
+ },
+ "src": "M-A-139 rev 6, M-A-141 rev 12, M-A-150 rev 3"
+}

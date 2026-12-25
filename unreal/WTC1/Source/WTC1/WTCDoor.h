@@ -107,6 +107,23 @@ public:
 
 	bool IsValve() const { return Turns != 0.f; }
 
+	/** v2.17.0: how it stands when the game starts (a valve open, a switch on in ordinary running) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	bool bStartOpen = false;
+
+	/** v2.17.0: its name, kind (valve, switch, breaker) and system in the plant (AWTCPlant); none: a door */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FName PlantId;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FName PlantKind;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FString PlantSystem;
+
+	/** what E does to its wheel or handle */
+	FString Hint() const;
+
 	/** the leaf that has the key cylinder: this one, its mate, or none */
 	AWTCDoor* KeyLeaf();
 	const AWTCDoor* KeyLeaf() const { return const_cast<AWTCDoor*>(this)->KeyLeaf(); }
@@ -146,6 +163,7 @@ public:
 	float GetPress() const { return Pressed; }
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 
 private:

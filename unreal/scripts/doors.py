@@ -70,7 +70,7 @@ def steps():
         yield 1.4; aim(at(1)); yield 0.3; pawn.use(); check(f'{name}: and unlocked again', not a.is_keyed() and a.get_open() == 0, f'keyed {a.is_keyed()}, {a.get_open():.2f}')
     # the standpipes' valves: the wheel turns, and turns back
     for i, d in enumerate(info):
-        if not d.get('valve'): continue
+        if not d.get('valve') or d.get('start'): continue   # (the plant's, open to begin with: scripts/plant.py)
         a, p, x = D[i], d['movers'][0]['at'][0], d['valve']['axis']; w = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; q = [p[0] + x[0] * 2.5 * FT, p[1] + x[1] * 2.5 * FT, p[2]]; r0 = w.get_actor_rotation()
         pawn.set_eye_at(unreal.Vector(*q), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*q), unreal.Vector(*p))); yield 0.3
         if pawn.use() is False: pawn.set_eye_at(unreal.Vector(q[0], q[1], q[2] + 10), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(q[0], q[1], q[2] + 10), unreal.Vector(p[0], p[1], p[2] + 4.5))); yield 0.3; pawn.use()

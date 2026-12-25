@@ -15,7 +15,7 @@ const part = (s: Solid) => s.tag.replace('arch:door:', ''), kin = (s: Solid) => 
 // one assembly: its own pieces are let into one another
 const one = (a: Solid, b: Solid) => kin(a) === kin(b) || [a, b].every(s => ['hinge', 'screw'].includes(kin(s))) || [a, b].every(s => ['closer', 'arm', 'screw'].includes(kin(s))) || [a, b].every(s => ['jamb', 'head'].includes(kin(s))) || [a, b].some(s => kin(s) === 'screw');
 let bad = 0;
-for (const d of w.doors) {
+for (const d of w.doors.filter(q => !process.env.ONLY || new RegExp(process.env.ONLY).test(q.label))) {
   const said = new Map<string, number>(), near = still.filter(({ b }) => Math.abs((b.min[0] + b.max[0]) / 2 - d.hinge[0]) < (b.max[0] - b.min[0]) / 2 + 7 && Math.abs((b.min[2] + b.max[2]) / 2 - d.hinge[2]) < (b.max[2] - b.min[2]) / 2 + 7 && b.max[1] > d.hinge[1] - 1 && b.min[1] < d.hinge[1] + 9);
   for (const open of [0, 0.25, 0.5, 0.75, 1]) {
     d.open = open; placeDoor(d);

@@ -33,6 +33,7 @@ import { buildDampers } from '../building/dampers';
 import { buildFe50 } from '../building/fe50';
 import { sprayB6 } from '../building/b6_spray';
 import { buildHoseStations } from '../building/hose_station';
+import { buildB6Mech } from '../building/b6_mech';
 import { buildShaftGrating } from '../building/shaft_grating';
 import { buildPanStairs } from '../building/pan_stair';
 import { buildPumpPlatform } from '../building/pump_platform';
@@ -119,6 +120,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildB6Lights(w).notes);   // v2.15.7: their lights and signs (E-A-2, E-A-3)
   report.notes.push(...buildFe50(w).notes);   // v2.15.8: F.E. 50's entrance and pit (A-AB-240, A-A-11, L-A-14)
   report.notes.push(...buildHoseStations(w).notes);   // v2.15.11: the standpipes' hose stations (P-A-2, P-A-3, P-A-68)
+  report.notes.push(...buildB6Mech(w).notes);   // v2.17.0: B6's machines, ducts, pipes (M-A-2 .. 5, 139 .. 158)
   // Tower B's PATH side floor (v2.1.9): ballast, the concrete floors, the tracks (src/building/foundations.ts, tools/plans/path_b.py)
   report.notes.push(...buildPathFloor(w).notes);
   ter.build(w, { fill: 'fill', rock: 'rock' });

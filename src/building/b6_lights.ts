@@ -13,7 +13,7 @@ import { letter, braille, brailleWidth, textWidth } from '../gen/lettering';
 import L from '../../data/tower_a/b6_lights_hung.json';
 import N from '../../data/tower_a/b6_signs.json';
 
-interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number; at?: number; y: number; stems?: number[][]; /** an exit light that stands out from the wall, read from both sides */ flag?: number }
+interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number; at?: number; y: number; stems?: number[][]; /** under ductwork: the channels its stems hang from, E-A-2 note 6 */ rails?: { s: number; ax: string; a: number; b: number; y: number; ta: number; tb: number }[]; /** an exit light that stands out from the wall, read from both sides */ flag?: number }
 interface Sign { kind: string; lines: string[]; k: number; sg: number; face: number; at: number; y: number; w: number; h: number; door: string; on?: string }
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', LAMP = 'lamp', COOL: V3 = [0.98, 1.0, 1.06];
 /** depth of a single lamp's channel fixture, from its lamp's front to its back */
@@ -38,9 +38,9 @@ function cover(K: Kit, y: number, ym: number, half: number, L: number) {
     K.turn([0, ym, 0], 'z', [[s * L, i(0.44)], [s * (L + i(0.08)), i(0.42)]], WHITE, 'a knockout for conduit, closed', 'housing');
   }
 }
+const hex = (r: number): [number, number][] => Array.from({ length: 6 }, (_, k) => [r * Math.cos(k * Math.PI / 3), r * Math.sin(k * Math.PI / 3)]);
 /** a stem's fittings: a hex nut on the housing (its back at b), at the canopy (its foot at c) a swivel */
 function stemFittings(K: Kit, z: number, b: number, c: number) {
-  const hex = (r: number): [number, number][] => Array.from({ length: 6 }, (_, k) => [r * Math.cos(k * Math.PI / 3), r * Math.sin(k * Math.PI / 3)]);
   K.prism([z, 0, 0], [1, 0, 0], [0, 0, 1], UP, hex(i(0.55)), b, b + i(0.25), 'steel', 'the stem\'s nut', 'stem');
   K.turn([z, 0, 0], 'y', [[c - i(0.95), i(0.34)], [c - i(0.7), i(0.55)], [c - i(0.35), i(0.62)], [c, i(0.55)]], WHITE, 'the stem\'s swivel', 'stem');
 }
@@ -106,6 +106,11 @@ export function buildB6Lights(w: World): { notes: string[] } {
         const t = yOf(top) - yOf(f.y) - (one ? RISE - STRIP : 0), b = one ? STRIP : RISE;
         K.turn([i(s), 0, 0], 'y', [[b + i(0.25), i(0.34)], [t - i(1.95), i(0.34)]], WHITE, 'its stem', 'stem'); K.turn([i(s), 0, 0], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
         stemFittings(K, i(s), b, t - i(1));
+      }
+      for (const q of f.rails ?? []) {   // (v2.17.0) E-A-2 note 6: from the structure, not from the ductwork
+        const x = f.x + (X ? i(q.s) : 0), z1 = f.z + (X ? 0 : i(q.s)), R = new Kit(w, { o: [x, yOf(q.y), z1], z: q.ax === 'x' ? [1, 0, 0] : [0, 0, 1], y: UP, d: q.ax === 'x' ? [0, 0, 1] : [1, 0, 0] }, `${src}; E-A-2 note 6: the channel under the ductwork`, 'arch:light'), A = -q.a - 0.1, B = q.b + 0.1, C = i(1.625), h = i(0.8125);
+        R.box(A, -C, -h, B, -C + i(0.105), h, 'galv_deck', 'a channel, its web', 'channel'); for (const g of [-1, 1]) R.box(A, -C + i(0.105), Math.min(g * h, g * (h - i(0.105))), B, 0, Math.max(g * h, g * (h - i(0.105))), 'galv_deck', 'a channel, its flange', 'channel');
+        for (const [p, t] of [[-q.a, q.ta], [q.b, q.tb]]) { R.turn([p, 0, 0], 'y', [[-C - i(0.5), i(0.1875)], [-C - i(0.35), i(0.1875)]], 'galv_deck', 'its rod', 'channel'); R.turn([p, 0, 0], 'y', [[-C + i(0.42), i(0.1875)], [yOf(t) - yOf(q.y), i(0.1875)]], 'galv_deck', 'its rod', 'channel'); for (const [u, v] of [[-C - i(0.35), -C], [-C + i(0.105), -C + i(0.42)]]) R.prism([p, 0, 0], [1, 0, 0], [0, 0, 1], UP, hex(i(0.33)), u, v, 'steel', 'a nut of its rod', 'channel'); }
       }
       glow(n0, K.at(0, one ? -i(0.1) : 0, 0), [z[0] * i(23), 0, z[2] * i(23)], [d[0] * i(one ? 2 : 5.9), 0, d[2] * i(one ? 2 : 5.9)], [0, -1, 0], (one ? 5400 : 4600) * DIM, COOL, f.circuit, src);
     } else if (f.type === 'X-2') {

@@ -111,6 +111,13 @@ export class World {
   readonly doors: Door[] = [];
   /** v2.16.0: the elevators and their controls (src/gen/lift.ts) */
   readonly lifts: Lift[] = [];
+  /** v2.17.0: what turns all the time (the fans' wheels): its pieces, a point on its shaft, the shaft's way, revolutions a minute, how far it reaches; turned in the game (WTCRotor) */
+  readonly rotors: { label: string; unit: string; parts: Solid[]; at: V3; axis: V3; rpm: number; reach: number }[] = [];
+  /** v2.17.0: where air comes out of a duct's grille or register, or goes into one (v under 0): its middle, the way it faces, a way along it, its half sizes along that and across (ft), the air's
+   *  speed through it (ft a second), whose fan's: in the game dust shows it (WTCPlant) */
+  readonly vents: { unit: string; at: V3; out: V3; side: V3; half: [number, number]; v: number }[] = [];
+  /** v2.17.0: what feeds what (motors by their unit's name, breakers and switches by their ids: gen/door.ts `plant`) */
+  readonly feeds: { to: string; from: string }[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */

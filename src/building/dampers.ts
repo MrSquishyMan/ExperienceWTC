@@ -22,6 +22,8 @@ export function buildDampers(w: World): { notes: string[] } {
       const src = `M-A-2 rev 4, M-A-158 rev 1: ${o.name}, ${d.kind ? d.kind + '. ' : ''}ALD ${size(d.w)} W x ${size(d.h)} H, ${d.cfm.toLocaleString('en-US')} CFM`;
       const K = new Kit(w, { o: X ? [u0, yOf(y0), m] : [m, yOf(y0), u0], z: X ? [1, 0, 0] : [0, 0, 1], y: UP, d: X ? [0, 0, -o.side] : [-o.side, 0, 0] }, src, 'mech:ald');
       K.collide = true; blades += damper(K, a[0], a[1], a[2], a[3], d.kind === 'VAR' ? Math.PI / 4 : 0, H); n++;
+      // (v2.17.0: the air it lets in, seen from the plenum's side; not those of the units that are not in the contract)
+      const unit = /(?:ACS|VS)-S5-\d+[ABC]?/.exec(o.name)?.[0], out = K.dir(0, 0, -1), hw = (a[2] - a[0]) / 2, hh = (a[3] - a[1]) / 2; if (unit) w.vents.push({ unit, at: K.at((a[0] + a[2]) / 2, (a[1] + a[3]) / 2, -i(6)), out, side: K.dir(1, 0, 0), half: [hw, hh], v: -Math.min(30, d.cfm * (d.kind === 'VAR' ? 0.5 : 1) / 60 / (4 * hw * hh)) });
     }
   }
   return { notes: [`B6's plenum: ${n} automatic louvre dampers, ${blades} blades`] };

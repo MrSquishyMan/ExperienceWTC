@@ -1,7 +1,7 @@
 // v2.15.2: where each hung light of B6 and B5 is fixed (data/tower_a/b6_lights.json, tools/plans/b6_lights.py) -> data/tower_a/b6_lights_hung.json.
 //   FD, FD-E: the reflector's lip 10'-0" over the floor (E-A-2 note 2, E-A-3 note 2) on two stems up to what is over it; where that does not fit, its housing
 //   against the underside.  FE without a wall: against the underside.  E-A-2 note 1 gives the places as approximate: a light stands aside (by the least
-//   that will do, 4 ft at most) only where something built is in its way.
+//   that will do, 4 ft at most) only where something built is in its way.  Under ductwork a light hangs from a channel that is carried beside the duct from the structure (E-A-2 note 6), v2.17.0.
 // usage: npx esbuild tools/plans/b6_light_place.ts --bundle --platform=node --format=esm --outfile=<tmp>/place.mjs --loader:.json=json
 //        node --max-old-space-size=8192 <tmp>/place.mjs data/tower_a/b6_lights_hung.json data/tower_a/b6_signs.json
 //   v2.15.7: the lights on walls too (7'-6" over the floor or the landing they serve, lower where something is in the way), the exit lights over the stairs' doors,
@@ -40,6 +40,14 @@ const clear = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: n
   for (let i = Math.floor(x0 / 4); i <= Math.floor(x1 / 4); i++) for (let k = Math.floor(z0 / 4); k <= Math.floor(z1 / 4); k++) for (const { s, b } of cells.get(`${i},${k}`) ?? []) if (b.min[0] < x1 && b.max[0] > x0 && b.min[1] < y1 && b.max[1] > y0 && b.min[2] < z1 && b.max[2] > z0 && (plain(s) || within(s, b, x0, y0, z0, x1, y1, z1))) { blame.set(s.tag, (blame.get(s.tag) ?? 0) + 1); return false; } return true; };
 /** the floor under (x, z): the highest slab, roof, pad or landing there not over y */
 const floorAt = (x: number, z: number, y: number, y0: number) => { let v = y0; for (const { s, b } of cells.get(key(x, z)) ?? []) { if (!/^arch:(b5:slab|b5:edge|fdn|stair\S*:platform)|^fdn:slab/.test(s.tag) || b.min[0] > x || b.max[0] < x || b.min[2] > z || b.max[2] < z) continue; const q = under(s, x, z); if (q && q[1] > v && q[1] <= y) v = q[1]; } return v; };
+/** E-A-2 note 6: a light under ductwork on "structural 'Z' channels" held "other than from the ductwork": across the duct, its rods up to the structure on both sides; ax its way, a and b from the stem to the rods, y its top */
+interface Rail { s: number; ax: 'x' | 'z'; a: number; b: number; y: number; ta: number; tb: number }
+const CH = 1.625 * IN, rail = (s: number, cx: number, cz: number, duct: number, ways: ('x' | 'z')[], least = 0.27): Rail | null => { let best: Rail | null = null;
+  for (const down of [0.02, 0.1, 0.2, 0.3]) { const y = duct - down;
+    for (const ax of ways) { const end = (g: number) => { for (let t = least; t < 7; t += IN / 2) { const x = cx + (ax === 'x' ? g * t : 0), z = cz + (ax === 'z' ? g * t : 0), m = over(x, z, y + 0.5); if (/^mech/.test(m.tag) || m.v > 264 - 302) continue; const e = 0.05;
+          if ([[e, e], [-e, e], [e, -e], [-e, -e]].some(([p, q]) => Math.abs(over(x + p, z + q, y + 0.5).v - m.v) > 1e-4)) continue; if (clear(x - e, y - CH - 0.09, z - e, x + e, m.v - 1e-4, z + e)) return { t, v: m.v }; } return null; }, A = end(-1), B = A && end(1); if (!A || !B) continue;
+      const w0 = 1 * IN, x0 = cx - (ax === 'x' ? A.t + 0.12 : w0), x1 = cx + (ax === 'x' ? B.t + 0.12 : w0), z0 = cz - (ax === 'z' ? A.t + 0.12 : w0), z1 = cz + (ax === 'z' ? B.t + 0.12 : w0);
+      if (clear(x0, y - CH, z0, x1, y - 1e-4, z1) && (!best || A.t + B.t < best.a + best.b)) best = { s, ax, a: A.t, b: B.t, y, ta: A.v, tb: B.v }; } if (best) return best; } return null; };
 const ring: [number, number][] = []; for (let i = -16; i <= 16; i++) for (let k = -16; k <= 16; k++) if (Math.hypot(i, k) <= 16) ring.push([i / 4, k / 4]); ring.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 const out: unknown[] = [], how = new Map<string, number>(); let bad = 0;
 for (const p of D.fixtures as Fx[]) {
@@ -47,7 +55,7 @@ for (const p of D.fixtures as Fx[]) {
   if (p.type[0] !== 'F' || p.wall) continue;
   // (v2.15.13, the user: "some that technically belong under the plenum roof or corridor up over the top of it": in the room it is drawn in, under the first ceiling over it; its height from the floor
   // that is under it: over B5's lower roofs, El 249.5 - 252.5, the sheet's 10'-0" fits)
-  const fl = p.level === 'B6' ? 242 - 302 : floorAt(p.x, p.z, 256 - 302, 249 - 302), X = p.along === 'x', hx = X ? HL : HW, hz = X ? HW : HL, seven = fl + 7; let got = null as null | { x: number; z: number; y: number; stems: [number, number, string][] };
+  const fl = p.level === 'B6' ? 242 - 302 : floorAt(p.x, p.z, 256 - 302, 249 - 302), X = p.along === 'x', hx = X ? HL : HW, hz = X ? HW : HL, seven = fl + 7; let got = null as null | { x: number; z: number; y: number; stems: [number, number, string][]; rails?: Rail[] };
   /** the height of a flat underside over a canopy at s along the fixture, or null */
   const fix = (x: number, z: number, s: number, y: number) => { const cx = x + (X ? s : 0), cz = z + (X ? 0 : s), m = over(cx, cz, y); if (m.v > fl + 21) return null;
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) if (Math.abs(over(cx + a * CAN, cz + b * CAN, y).v - m.v) > 1e-4) return null;
@@ -59,7 +67,10 @@ for (const p of D.fixtures as Fx[]) {
     // (clear of the ones hung before it)
     if ((out as { level: string; x: number; z: number; along: string }[]).some(q => q.level === p.level && Math.abs(q.x - x) < hx + (q.along === 'x' ? HL : HW) + 0.25 && Math.abs(q.z - z) < hz + (q.along === 'x' ? HW : HL) + 0.25)) continue;
     if (ceil > y + RISE && clear(x - hx, y - 0.1, z - hz, x + hx, y + RISE + 0.02, z + hz)) {
-      for (const s of [16, 18, 14, 20, 12, 10]) { const a = fix(x, z, -s * IN, y + RISE), b = fix(x, z, s * IN, y + RISE); if (!a || !b || a.v < y + RISE + 2.5 * IN || b.v < y + RISE + 2.5 * IN) continue; got = { x, z, y, stems: [[-s, a.v, a.tag], [s, b.v, b.tag]] }; break; }
+      for (const s of [16, 18, 14, 20, 12, 10]) { const a = fix(x, z, -s * IN, y + RISE), b = fix(x, z, s * IN, y + RISE); if (!a || !b || a.v < y + RISE + 2.5 * IN || b.v < y + RISE + 2.5 * IN) continue;
+        if (/^mech/.test(a.tag) || /^mech/.test(b.tag)) { const u = Math.min(a.v, b.v); let R = [-s, s].map(q => rail(q, x + (X ? q * IN : 0), z + (X ? 0 : q * IN), u, [X ? 'z' : 'x']));   // (across the light, one to each stem; else one along it for both)
+          if (R.some(q => !q)) R = [rail(0, x, z, u, [X ? 'x' : 'z'], s * IN + 0.27)]; if (R.some(q => !q || q.y - CH < y + RISE + 2.5 * IN)) continue; got = { x, z, y, stems: [-s, s].map((q, k) => [q, (R[k] ?? R[0])!.y - CH, 'a channel under ductwork']), rails: R as Rail[] }; break; }
+        got = { x, z, y, stems: [[-s, a.v, a.tag], [s, b.v, b.tag]] }; break; }
       if (got) break;
     }
     // against the underside: the lowest thing over it, flat under both ends and the middle
@@ -69,7 +80,7 @@ for (const p of D.fixtures as Fx[]) {
   if (!got) { bad++; console.log('NO PLACE', p.level, p.type, p.x, p.z, over(p.x, p.z, seven), [...blame].sort((a, b) => b[1] - a[1]).slice(0, 3)); continue; }
   const r = (v: number) => +v.toFixed(4), off = Math.hypot(got.x - p.x, got.z - p.z), k = `${p.level} ${p.type} ${got.stems.length ? 'on stems to ' + got.stems[0][2].split(':').slice(0, 3).join(':') : `against the underside, ${(got.y - fl).toFixed(2)} ft up`}`; how.set(k, (how.get(k) ?? 0) + 1);
   if (off > 0.01) console.log('aside', p.level, p.type, p.x, p.z, `by ${off.toFixed(2)} ft`);
-  out.push({ ...p, x: r(got.x), z: r(got.z), y: r(got.y + 302), stems: got.stems.map(([s, t]) => [s, r(t + 302)]) });
+  out.push({ ...p, x: r(got.x), z: r(got.z), y: r(got.y + 302), stems: got.stems.map(([s, t]) => [s, r(t + 302)]), ...(got.rails ? { rails: got.rails.map(q => ({ s: q.s, ax: q.ax, a: r(q.a), b: r(q.b), y: r(q.y + 302), ta: r(q.ta + 302), tb: r(q.tb + 302) })) } : {}) });
 }
 // ---------------------------------------------------------------- on the walls
 const R4 = (v: number) => +v.toFixed(4), WALL_TOP = 262.75 - 302, waits: string[] = [];

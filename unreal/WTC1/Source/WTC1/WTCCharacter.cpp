@@ -296,7 +296,7 @@ void AWTCCharacter::Tick(float Dt)
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
 	else if (AWTCLift* Elevator = nullptr; const FWTCLiftControl* Knob = LiftInView(Elevator)) Hint = TEXT("E   ") + Elevator->HintOf(*Knob);
 	else if (const AWTCDoor* Lock = LockInView()) Hint = Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
-	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? (D->IsOpening() ? TEXT("E   close the valve") : TEXT("E   open the valve")) : D->LockedFor(Eyes->GetComponentLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
+	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? D->Hint() : D->LockedFor(Eyes->GetComponentLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const AWTCCover* C = CoverInView())
 	{
 		switch (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), false))
