@@ -9,7 +9,7 @@
 import type { V3 } from '../core/math';
 import { World } from '../world/world';
 import { Kit, type Frame, type Hole } from '../gen/kit';
-import { mover, placeDoor, type Door, type Mover } from '../gen/door';
+import { carried, mover, placeDoor, type Door, type Mover } from '../gen/door';
 import type { P2 } from '../gen/plate';
 
 export interface DoorSet {
@@ -140,21 +140,26 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     if (q.leaves === 2 && active) {   // the pair's astragal, on the leaf that opens first
       const A = 'its astragal, 2" x 1/8" (a labelled pair\'s; ASSUMED)'; L.box(LW - i(0.7), 0, -i(0.125), LW + i(1.3), H, 0, PAINT, A, 'astragal'); for (let y = i(4); y < H - i(2); y += i(12)) L.screw([LW - i(0.35), y, -i(0.125)], 'd', -1, i(0.34), PAINT, `${A}: screw`, 'screw');
     }
+    let bar: { wb: World; off: V3 } | null = null;
     // the exit device: on the side one leaves by (RULES 29)
     if (q.exit) {
       const X = 'its exit device, a crossbar on two levers working the mortise lock (RULES 29; ASSUMED make)', zs = [i(3.1), zk], yl = ky + i(1.7), yb = ky - i(1.1), db = TH + i(3.1), dl = TH + i(0.62);
+      // (v2.15.17: the levers and the bar turn about the levers' pins when pushed: a group of its own)
+      const off = L.at(0, yl, dl), wb = new World('bar'), B = new Kit(wb, { o: [L.f.o[0] - off[0], L.f.o[1] - off[1], L.f.o[2] - off[2]], z: L.f.z, y: L.f.y, d: L.f.d }, q.src, 'arch:door:leaf'); bar = { wb, off };
       for (const z of zs) {
         L.prism([z, 0, TH], [1, 0, 0], [0, 0, 1], [0, 1, 0], [[-i(1.3), 0], [i(1.3), 0], [i(1.3), i(0.8)], [i(1), i(1.1)], [-i(1), i(1.1)], [-i(1.3), i(0.8)]], ky - i(4), ky + i(4), CHROME, `${X}: its case`, 'exit');
         for (const y of [-3.4, 3.4]) L.screw([z, ky + i(y), TH + i(1.1)], 'd', 1, i(0.34), CHROME, `${X}: screw`, 'screw');
         const v: P2 = [yb - yl, db - dl], l = Math.hypot(...v), u: P2 = [v[0] / l, v[1] / l], n: P2 = [-u[1] * i(0.34), u[0] * i(0.34)], c0 = i(0.118), c1 = i(0.445);   // (the eyes cut where the lever meets them)
-        for (const s of [-1, 1]) L.prism([0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0], [[yl + u[0] * c0 + n[0], dl + u[1] * c0 + n[1]], [yb - u[0] * c1 + n[0], db - u[1] * c1 + n[1]], [yb - u[0] * c1 - n[0], db - u[1] * c1 - n[1]], [yl + u[0] * c0 - n[0], dl + u[1] * c0 - n[1]]], z + s * i(1.45) - i(0.13), z + s * i(1.45) + i(0.13), CHROME, `${X}: its lever`, 'exit');
-        for (const s of [-1, 1]) { const e: P2[] = [[s * i(1.32), i(0.36)], [s * i(1.58), i(0.36)]]; L.turn([z, yl, dl], 'z', e, CHROME, `${X}: the lever's eye`, 'exit', [u[0], u[1], c0]); L.turn([z, yb, db], 'z', e.map(([a]): P2 => [a, i(0.56)]), CHROME, `${X}: the lever's eye`, 'exit', [-u[0], -u[1], c1]); }
-        L.turn([z, yl, dl], 'z', [[-i(1.64), i(0.24)], [-i(1.58), i(0.3)]], CHROME, `${X}: the lever's pin`, 'exit'); L.turn([z, yl, dl], 'z', [[i(1.58), i(0.3)], [i(1.64), i(0.24)]], CHROME, `${X}: the lever's pin`, 'exit');
+        for (const s of [-1, 1]) B.prism([0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0], [[yl + u[0] * c0 + n[0], dl + u[1] * c0 + n[1]], [yb - u[0] * c1 + n[0], db - u[1] * c1 + n[1]], [yb - u[0] * c1 - n[0], db - u[1] * c1 - n[1]], [yl + u[0] * c0 - n[0], dl + u[1] * c0 - n[1]]], z + s * i(1.45) - i(0.13), z + s * i(1.45) + i(0.13), CHROME, `${X}: its lever`, 'exit');
+        for (const s of [-1, 1]) { const e: P2[] = [[s * i(1.32), i(0.36)], [s * i(1.58), i(0.36)]]; B.turn([z, yl, dl], 'z', e, CHROME, `${X}: the lever's eye`, 'exit', [u[0], u[1], c0]); B.turn([z, yb, db], 'z', e.map(([a]): P2 => [a, i(0.56)]), CHROME, `${X}: the lever's eye`, 'exit', [-u[0], -u[1], c1]); }
+        B.turn([z, yl, dl], 'z', [[-i(1.64), i(0.24)], [-i(1.58), i(0.3)]], CHROME, `${X}: the lever's pin`, 'exit'); B.turn([z, yl, dl], 'z', [[i(1.58), i(0.3)], [i(1.64), i(0.24)]], CHROME, `${X}: the lever's pin`, 'exit');
       }
-      const b0 = i(1.32), b1 = i(1.58), bar1 = (st: P2[]) => L.turn([0, yb, db], 'z', st, CHROME, `${X}: its bar, 1" round`, 'exit'), rb = i(0.5);   // (its lengths between the levers' eyes)
+      const b0 = i(1.32), b1 = i(1.58), bar1 = (st: P2[]) => B.turn([0, yb, db], 'z', st, CHROME, `${X}: its bar, 1" round`, 'exit'), rb = i(0.5);   // (its lengths between the levers' eyes)
       bar1([[zs[0] - i(2.1), i(0.4)], [zs[0] - i(2), rb], [zs[0] - b1, rb]]); bar1([[zs[0] - b0, rb], [zs[0] + b0, rb]]); bar1([[zs[0] + b1, rb], [zs[1] - b1, rb]]); bar1([[zs[1] - b0, rb], [zs[1] + b0, rb]]); bar1([[zs[1] + b1, rb], [zs[1] + i(2), rb], [zs[1] + i(2.1), i(0.4)]]);
     }
     const at = (open: number) => ({ p: pivot, yaw: yaw + swing * open * Math.PI / 2 }), arms: Mover[] = [];
+    // (its throw 21 1/2 deg: the bar 1 1/4" in and 3/4" down, clear of the cases; ASSUMED)
+    const exitBar = bar as { wb: World; off: V3 } | null; if (exitBar) { const m = mover(w, exitBar.wb, open => { const a = at(open); return { p: carried(exitBar.off, a.p, a.yaw), yaw: a.yaw }; }); m.press = swing * 21.5 * Math.PI / 180; arms.push(m); }
     // the closer
     if (q.closer) {
       const CL = `its closer (F.P.S.C., A-A-6)${KIND}`, PA = q.closer === 'push', s = PA ? 1 : -1, f = PA ? TH : 0, drop = PA ? i(0.625 + (q.gasket ? 0.5 : 0) + 0.12) : 0;

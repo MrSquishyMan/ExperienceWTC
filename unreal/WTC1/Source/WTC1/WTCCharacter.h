@@ -170,6 +170,7 @@ private:
 	void SetFeet(const FVector& P);
 	bool LayerShown(const FString& Layer) const;
 	int32 LadderInReach() const;
+	bool LadderInSight(const struct FWTCLadder& L) const;
 	AWTCDoor* DoorInView() const;
 	AWTCCover* CoverInView() const;
 	AActor* InView() const;

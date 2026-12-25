@@ -12,6 +12,7 @@ def log(*a):
     s = f'[{time.time() - T0:7.1f}s] ' + ' '.join(str(x) for x in a); unreal.log(s); LOG.write(s + '\n'); LOG.flush()
 def check(what, ok, detail=''): R.append(bool(ok)); log('ok  ' if ok else 'FAIL', what, detail)
 info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['doors']
+WAYS = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['ways']
 world = unreal.find_object(None, '/Game/Maps/Site.Site'); pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
 con = lambda c: unreal.SystemLibrary.execute_console_command(world, c)
 def shot(n): con('HighResShot 1'); shots.append(n)
@@ -35,13 +36,16 @@ def steps():
         yield 0.6
         pic = i in (0, 2, 10, 12, 16); hint = pawn.get_hint(); seen = pc.get_looked_at()
         if pic: shot(f'{i:02d}_shut'); yield 0.4
-        used = pawn.use(); yield 0.55
-        half = a.get_open()
+        t0 = unreal.GameplayStatics.get_time_seconds(world); used = pawn.use(); bar = [k for k in d['movers'] if k.get('press')]; went = []
+        # v2.15.17: the crossbar goes in before the leaf moves
+        for _ in range(8): went.append((a.get_press(), a.get_open())); yield 0.05
+        yield 0.15; half = a.get_open(); took = unreal.GameplayStatics.get_time_seconds(world) - t0; due = min(1.0, 0.9 * (took - (0.16 if bar else 0)))   # (the game's own clock: a stall of the picture is no fault of the door)
         if pic: shot(f'{i:02d}_half')
         yield 0.9; full = a.get_open(); mate = D[d['mate']].get_open() if d['mate'] >= 0 else 1.0
         turned = abs((piece.get_actor_rotation().yaw - home.rotation.rotator().yaw + 180) % 360 - 180)
-        check(f'{name}: E opens it', used and (air or hint.endswith('open the door')) and 0.3 < half < 0.95 and full > 0.999 and mate > 0.999 and abs(turned - 90) < 0.1, f'hint {hint!r}, {half:.2f} half way, {full:.2f}, turned {turned:.1f}, mate {mate:.2f}, looks at {seen}')
+        check(f'{name}: E opens it', used and (air or hint.endswith('open the door')) and abs(half - due) < 0.06 and full > 0.999 and mate > 0.999 and abs(turned - 90) < 0.1, f'hint {hint!r}, {half:.2f} open after {took:.2f} s ({due:.2f} due), {full:.2f}, turned {turned:.1f}, mate {mate:.2f}, looks at {seen}')
         if pic: shot(f'{i:02d}_open'); yield 0.4
+        if bar: check(f'{name}: its crossbar is pushed in first, and let go', max(b for b, _ in went) > 0.99 and all(b > 0.9 for b, o in went if 0 < o < 0.25) and a.get_press() < 0.001, ' '.join(f'{b:.2f}/{o:.2f}' for b, o in went))
         if i in (0, 9, 10): yield 4.0; check(f'{name}: it waits while the body stands there', a.get_open() > 0.999, f'{a.get_open():.2f}')
         if d['closer']:
             stand(*AWAY); yield 2.0 if i not in (0, 9, 10) else 0.4
@@ -50,6 +54,27 @@ def steps():
             check(f'{name}: its closer shuts it', o < 0.001 and off < 0.01, f'{o:.2f}, {off:.3f} cm from its place')
         else:
             stand(eye, [mid[0], mid[1], mid[2]]); yield 0.5; a.toggle(); yield 1.5; check(f'{name}: no closer: shut by hand', a.get_open() < 0.001, f'{a.get_open():.2f}')
+
+    # from the other side it opens by its knob: the bar stays out
+    for i in (10, 13):
+        d, a = info[i], D[i]; m = d['movers'][0]; y0, y1 = (math.radians(y) for y in (m['yaw'][0], m['yaw'][-1])); piv = m['at'][0]
+        mid = [piv[0] - math.sin(y0) * d['reach'] / 2, piv[1] + math.cos(y0) * d['reach'] / 2, piv[2] + 2.6 * FT]; stand([mid[0] - math.sin(y1) * 2.9 * FT, mid[1] + math.cos(y1) * 2.9 * FT, piv[2] + 5.3 * FT], mid); pawn.set_god(True); yield 0.4
+        a.toggle(); g = []
+        for _ in range(8): g.append(a.get_press()); yield 0.08
+        check(f'door {i:02d}, from its other side: the bar stays out', max(g) == 0 and a.get_open() > 0.3, f'{max(g):.2f}, {a.get_open():.2f}'); stand(*AWAY); yield 0.3
+    # v2.15.17: the ladders: offered from their feet and heads, and not through a wall
+    pc.set_option('view', 1)
+    for i, l in enumerate(WAYS['ladders']):
+        for end, z in (('foot', l['bottom']), ('head', l['top'])):
+            q = l[end]; to = [l['hang'][0] + l['wall'][0] * 35, l['hang'][1] + l['wall'][1] * 35]
+            if end == 'head' and l['head'] == l['hang']: continue
+            stand([q[0], q[1], z + 5.4 * FT], [to[0], to[1], z + 4.5 * FT]); yield 0.35; h = pawn.get_hint(); want = '' if (i, end) == (2, 'head') else 'E   climb the ladder'
+            check(f"ladder {i} ({l['name']}), its {end}: {'not offered through the wall' if not want else 'offered'}", h == want, repr(h))
+    # round the outside of Freight Elevator 50's shaft, at arm's length from its walls
+    l = WAYS['ladders'][2]; seen = []
+    for dx, dy in ((2.6, 0), (3.2, 1.2), (3.2, -1.5), (0.6, 3.2), (-1.0, 3.4)):
+        e = [l['hang'][0] + dx * FT, l['hang'][1] + dy * FT, l['top'] + 5.4 * FT]; stand(e, [l['hang'][0], l['hang'][1], e[2] - 20]); yield 0.35; seen.append(pawn.get_hint())
+    check("Freight Elevator 50's ladder is not offered from round its shaft", all('ladder' not in h for h in seen), repr(seen))
 
 G = steps(); W = {'until': time.time()}
 def tick(dt):

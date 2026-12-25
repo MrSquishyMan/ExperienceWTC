@@ -45,7 +45,7 @@ def check():
         if not nan: bad.append(f'{name}: no Nanite mesh')
         bolt = 'bolt' in (name.split('__') + ['', ''])[3]   # v2.14.2: bolts and studs: no rays, no collision, drawn to 300 ft
         if ('SIMPLE_AS_COMPLEX' if bolt else 'COMPLEX_AS_SIMPLE') not in col: bad.append(f'{name}: collision {col}')
-        if (bolt or b['mat'] == 'lamp') == c.get_editor_property('visible_in_ray_tracing') or bolt != (c.get_editor_property('ld_max_draw_distance') > 0): bad.append(f'{name}: rays or drawing distance not as for {"a bolt" if bolt else "the rest"}')
+        if (bolt or b['mat'] in ('lamp', 'exit_red')) == c.get_editor_property('visible_in_ray_tracing') or bolt != (c.get_editor_property('ld_max_draw_distance') > 0): bad.append(f'{name}: rays or drawing distance not as for {"a bolt" if bolt else "the rest"}')
         bs, ns = sms.get_lod_build_settings(m, 0), sms.get_nanite_settings(m)
         found[name] = {'nanite': nan, 'tris': m.get_num_triangles(0), 'verts': sms.get_number_verts(m, 0), 'box': [round(v, 2) for v in (box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z)],
                        'at': [round(v, 2) for v in (o.x, o.y, o.z)], 'mat': path, 'class': a.get_class().get_name(), 'folder': str(a.get_folder_path()),

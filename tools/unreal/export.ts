@@ -44,7 +44,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   sfrm: { base: [0.235, 0.205, 0.165], rough: 0.98 },
   cmu_yellow: { base: [0.548, 0.394, 0.135], rough: 0.6 }, cmu_cream: { base: [0.638, 0.50, 0.27], rough: 0.6 },
   stair_paint: { base: [0.56, 0.455, 0.27], rough: 0.4 }, stair_grey: { base: [0.088, 0.098, 0.115], rough: 0.45 }, glow_paint: { base: [0.72, 0.65, 0.32], rough: 0.5 },
-  lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 },
+  lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
   glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 },
@@ -66,7 +66,7 @@ const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?:
   //  under paint, tinted; the sprayed fireproofing)
   cmu: { scan: 'cmu', relief: 'cmu_plain', tile: CMU_M, bump: 1, bias: -20, macro: 0.25, ...MATTE },
   cmu_yellow: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_yellow.base) }, cmu_cream: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_cream.base) },
-  sfrm: { scan: 'sfrm', tile: 36 * 0.0254, bump: 1.2, macro: 0.35, ...MATTE },
+  sfrm: { scan: 'sfrm', tile: 36 * 0.0254, bump: 1, macro: 0.35, ...MATTE },
   steel_primer: { scan: 'steel_primer', tile: 1.0 },
   slurry: { scan: 'concrete', tile: 2.0, ...MATTE, tint: [0.85, 0.80, 0.74] },
   rock: { scan: 'rock', tile: 2.0, bump: 1.6, ...MATTE }, fill: { scan: 'fill', tile: 1.3, bump: 1.4, ...MATTE },
@@ -172,7 +172,7 @@ const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.
 const blockKey = (s: Solid, b: number) => `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[] }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const movers = d.movers.map((m, j) => {
@@ -180,7 +180,7 @@ w.doors.forEach((d, i) => {
     for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
     for (let k = 0; k <= STEPS; k++) { const a = m.at(k / STEPS); let y = -a.yaw * 180 / Math.PI; if (k) while (Math.abs(y - yaw[k - 1]) > 180) y += y > yaw[k - 1] ? -360 : 360; at.push(toUE(a.p)); yaw.push(y); }
     const meshes = [...by].map(([mat, B]) => { const mesh = `${layerOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
-    return { meshes, solid: j === 0, at, yaw };
+    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI };
   });
   doors.push({ label: d.label, layer: layerOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, movers });
 });
@@ -315,7 +315,7 @@ const info = {
   version: JSON.parse(fs.readFileSync('package.json', 'utf8')).version, units: 'metres, glTF axes (y up, right-handed); the import maps them with the axis probes',
   materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, { ...(PBR[m] ?? FALLBACK), ...(SCANS[m] ? { scanned: SCANS[m] } : {}) }])), unknownMaterials: [...unknown],
   sun: { towardSun: sky.sunDir, illuminanceLux: sunLum / 0.092903, color: sky.sunE.map(c => c / sunLum), label: sky.label },
-  emitters: w.emitters.map(e => ({ id: e.id, c: m3(e.c), u: m3(e.u), v: m3(e.v), n: e.n, lumens: e.lumens, color: e.color, circuit: e.circuit, on: e.on })),
+  emitters: w.emitters.map(e => ({ id: e.id, c: m3(e.c), u: m3(e.u), v: m3(e.v), n: e.n, lumens: e.lumens, color: e.color, circuit: e.circuit, src: e.src, on: e.on })),
   spawn: { eye: m3(BENCH_SPAWN.p), forward: fwd(BENCH_SPAWN.yaw, BENCH_SPAWN.pitch) },   // the benchmark's warm-up and the tests: B6, where the walk began to v2.14.2
   start: { eye: m3(w.spawn.p), forward: fwd(w.spawn.yaw, w.spawn.pitch) },               // v2.14.3: where the walk begins
   stops: BENCH_STOPS.map(([name, p, yaw, pitch]) => ({ name, eye: m3(p), forward: fwd(yaw, pitch) })),

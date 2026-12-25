@@ -12,6 +12,7 @@ namespace
 {
 	constexpr float FT = 30.48f;
 	constexpr float SHUTS_AFTER = 3.f;   // seconds (src/gen/door.ts CLOSER; the user: "you can just make it close after 3 sec")
+	constexpr float PUSH = 0.16f, LET = 0.3f, LET_AT = 0.3f;   // v2.15.17: the crossbar's seconds in and out, and how far open the leaf is when it is let go
 	constexpr float PACE = 0.9f;         // of the swing a second (the viewer's)
 }
 
@@ -52,9 +53,22 @@ void AWTCDoor::Tell(bool bOpen, bool bNote)
 	{
 		if (!D) continue;
 		D->Target = bOpen ? 1.f : 0.f; D->Held = 0.f; D->bShutting = false;
+		if (bOpen && D->Open == 0.f) D->bPushed = D->FromBarSide();
 		D->SetActorTickEnabled(true);
 		if (bNote) D->Note();
 	}
+}
+
+bool AWTCDoor::FromBarSide() const
+{
+	const FWTCDoorMover* B = Movers.FindByPredicate([](const FWTCDoorMover& M) { return M.Press != 0.f && !M.Yaw.IsEmpty(); });
+	if (!B) return false;
+	// the bar stands off the leaf along its own frame's X, against the way it is pushed
+	const FVector Out = FRotator(0.f, B->Yaw[0], 0.f).RotateVector(FVector(B->Press > 0.f ? -1.0 : 1.0, 0.0, 0.0));
+	const AWTCCharacter* Near = nullptr; double Best = 12.0 * FT;
+	for (TActorIterator<AWTCCharacter> It(GetWorld()); It; ++It)
+		if (const double D = FVector::Dist(It->GetActorLocation(), GetActorLocation()); D < Best) { Best = D; Near = *It; }
+	return Near && FVector::DotProduct(Near->GetActorLocation() - GetActorLocation(), Out) > 0.0;
 }
 
 void AWTCDoor::Note()
@@ -73,7 +87,7 @@ void AWTCDoor::Place()
 		const float X = FMath::Clamp(Open, 0.f, 1.f) * N;
 		const int32 K = FMath::Min(FMath::FloorToInt32(X), N - 1);
 		const FVector P = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(X - K));
-		const FRotator R(0.f, FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), 0.f);
+		const FRotator R(M.Press * FMath::SmoothStep(0.f, 1.f, Pressed), FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), 0.f);
 		for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(P, R);
 	}
 }
@@ -96,6 +110,16 @@ bool AWTCDoor::InWay() const
 void AWTCDoor::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	// the crossbar first, then the leaf (v2.15.17)
+	const float Want = bPushed && Target > 0.5f && Open < LET_AT ? 1.f : 0.f;
+	if (Pressed != Want)
+	{
+		Pressed = FMath::Clamp(Pressed + (Want > Pressed ? Dt / PUSH : -Dt / LET), 0.f, 1.f);
+		if (FMath::Abs(Pressed - Want) < 1.e-4f) Pressed = Want;
+		Place();
+		if (Open == 0.f && Target > 0.5f && Pressed < Want) return;
+		if (Open == Target && Target < 0.5f) return;
+	}
 	if (Open == Target)
 	{
 		// standing open: its closer (in a visitor's game the host's)

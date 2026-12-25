@@ -37,27 +37,34 @@ def lamps(info):
     the tubes themselves shine as bright as such a tube is (T12, 40 W, 2,900 lm: about 6,400 cd/m2), by one switch for all (MPC_Lamps `On`: WTCSite, the Options' electrical system).
     The tubes are out of the bounced light's rays: that light is the rectangles' already."""
     eal, mel, tools = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary, unreal.AssetToolsHelpers.get_asset_tools(); F = '/Game/Lamps'
-    if eal.does_asset_exist(f'{F}/MPC_Lamps') and eal.does_asset_exist(f'{F}/M_Lamp'): m = eal.load_asset(f'{F}/M_Lamp')
-    else:
-        c = tools.create_asset('MPC_Lamps', F, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
-        p = unreal.CollectionScalarParameter(); p.set_editor_property('parameter_name', 'On'); p.set_editor_property('default_value', 1.0); c.set_editor_property('scalar_parameters', [p])
-        m = tools.create_asset('M_Lamp', F, unreal.Material, unreal.MaterialFactoryNew()); X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y)
-        on = X(unreal.MaterialExpressionCollectionParameter, -600, 200); on.set_editor_property('collection', c); on.set_editor_property('parameter_name', 'On')
-        glow = X(unreal.MaterialExpressionConstant3Vector, -600, 0); glow.set_editor_property('constant', unreal.LinearColor(6250.0, 6400.0, 6700.0, 1.0))
-        mul = X(unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(glow, '', mul, 'A'); mel.connect_material_expressions(on, '', mul, 'B')
-        base = X(unreal.MaterialExpressionConstant3Vector, -300, -200); base.set_editor_property('constant', unreal.LinearColor(0.90, 0.91, 0.92, 1.0)); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', 0.3)
-        P = unreal.MaterialProperty; mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
-        m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(c); eal.save_loaded_asset(m); log('M_Lamp and MPC_Lamps built')
+    if True:   # (made anew each time, 3 s: their values are the ones written here)
+        c = eal.load_asset(f'{F}/MPC_Lamps') if eal.does_asset_exist(f'{F}/MPC_Lamps') else tools.create_asset('MPC_Lamps', F, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+        ps = []
+        for k in ('On', 'Exit'): p = unreal.CollectionScalarParameter(); p.set_editor_property('parameter_name', k); p.set_editor_property('default_value', 1.0); ps.append(p)
+        c.set_editor_property('scalar_parameters', ps); eal.save_loaded_asset(c); M = {}
+        # (v2.15.17: the EXIT boxes' letters, a deep red, 32 cd/m2: ASSUMED; brighter, the picture washes them out to pink; by their own switch)
+        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (6250.0, 6400.0, 6700.0), (0.90, 0.91, 0.92), 0.3), ('exit_red', 'M_Exit', 'Exit', (150.0, 0.6, 0.3), (0.30, 0.004, 0.004), 0.5)):
+            if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+            else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+            X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y)
+            on = X(unreal.MaterialExpressionCollectionParameter, -600, 200); on.set_editor_property('collection', c); on.set_editor_property('parameter_name', sw)
+            glow = X(unreal.MaterialExpressionConstant3Vector, -600, 0); glow.set_editor_property('constant', unreal.LinearColor(*light, 1.0))
+            mul = X(unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(glow, '', mul, 'A'); mel.connect_material_expressions(on, '', mul, 'B')
+            base = X(unreal.MaterialExpressionConstant3Vector, -300, -200); base.set_editor_property('constant', unreal.LinearColor(*own, 1.0)); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', rough)
+            P = unreal.MaterialProperty; mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
+            m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(m); M[mat] = m
+        log('M_Lamp, M_Exit and MPC_Lamps built')
     n = 0
     for a in eas.get_all_level_actors():
-        if isinstance(a, unreal.StaticMeshActor) and '__lamp__' in a.get_actor_label():
-            c = a.static_mesh_component; c.set_material(0, m); c.set_editor_property('visible_in_ray_tracing', False); c.set_editor_property('affect_dynamic_indirect_lighting', False); c.set_editor_property('cast_shadow', False); n += 1
+        mat = a.get_actor_label().split('__')[1] if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().count('__') >= 2 else ''
+        if mat in M:
+            c = a.static_mesh_component; c.set_material(0, M[mat]); c.set_editor_property('visible_in_ray_tracing', False); c.set_editor_property('affect_dynamic_indirect_lighting', False); c.set_editor_property('cast_shadow', False); n += 1
     old = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.RectLight)]
     for a in old: eas.destroy_actor(a)
     E = info['emitters']; CM = 100.0; ln = lambda v: math.sqrt(sum(x * x for x in v))
     for e in E:
         u, v = ue(e['u']), ue(e['v']); a = eas.spawn_actor_from_class(unreal.RectLight, v3(ue(e['c'])), unreal.MathLibrary.make_rot_from_xy(v3(ue(e['n'])), v3(u)))
-        a.set_actor_label(f"Lamp {e['id']:03d} {e['circuit']}"); a.set_folder_path('Lamps'); a.set_editor_property('tags', ['lamp', e['circuit']]); c = a.get_component_by_class(unreal.RectLightComponent)
+        a.set_actor_label(f"Lamp {e['id']:03d} {e['circuit']}"); a.set_folder_path('Lamps'); a.set_editor_property('tags', ['exit' if 'X-2' in e['src'] else 'lamp', e['circuit']]); c = a.get_component_by_class(unreal.RectLightComponent)
         top = max(e['color'])
         for k, x in (('mobility', unreal.ComponentMobility.MOVABLE), ('intensity_units', unreal.LightUnits.LUMENS), ('intensity', float(e['lumens'])), ('source_width', 2 * ln(u)), ('source_height', 2 * ln(v)),
                      ('barn_door_angle', 88.0), ('barn_door_length', 0.0), ('attenuation_radius', 3000.0 if e['lumens'] > 1000 else 600.0), ('cast_shadows', True)): c.set_editor_property(k, x)
@@ -89,7 +96,7 @@ def build():
     for i, d in enumerate(info.get('doors', [])):
         a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
         for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('reach', float(d['reach'])),
-                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']]) for m in d['movers']])): a.set_editor_property(k, v)
+                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0))) for m in d['movers']])): a.set_editor_property(k, v)
         for m in a.get_editor_property('movers'):
             for p in m.get_editor_property('pieces'): p.set_editor_property('door', a)
         D.append(a)

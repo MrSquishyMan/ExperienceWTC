@@ -42,6 +42,10 @@ struct FWTCDoorMover
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	TArray<float> Yaw;
+
+	/** v2.15.17: an exit device's crossbar: the pitch it is pushed in by (0: nothing to push) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float Press = 0.f;
 };
 
 UCLASS()
@@ -97,6 +101,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsOpening() const { return Target > 0.5f; }
 
+	/** how far its crossbar is pushed in: 0 at rest .. 1 */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float GetPress() const { return Pressed; }
+
 protected:
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -108,6 +116,10 @@ private:
 	TObjectPtr<UStaticMeshComponent> Leaf;
 
 	float Open = 0.f, Target = 0.f, ClosedYaw = 0.f, Held = 0.f;
+	/** the crossbar: pushed by a body on its side, before the leaf moves; let go once the leaf is on its way */
+	float Pressed = 0.f;
+	bool bPushed = false;
+	bool FromBarSide() const;
 	/** by its closer, not by hand */
 	bool bShutting = false;
 	int32 Swing = 1;

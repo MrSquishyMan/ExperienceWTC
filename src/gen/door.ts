@@ -4,7 +4,8 @@ import type { V3 } from '../core/math';
 import { turned, type World, type Solid } from '../world/world';
 
 /** pieces that move as one */
-export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number } }
+/** press: v2.15.17, an exit device's crossbar on its levers: how far (radians, about the leaf's length through the group's pivot) it goes in when pushed.  The game shows it (WTCDoor); the page has it at rest */
+export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number }
 export interface Door {
   /** the leaf's first piece; hinge: its pivot at the leaf's foot; swing +1 / -1: which way it opens (rotation sign) */
   leaf: Solid; hinge: V3; closedYaw: number; swing: number; open: number; target: number; label: string;
@@ -30,7 +31,7 @@ export function mover(w: World, from: World, at: Mover['at']): Mover {
   }
   return { parts, at };
 }
-const carried = (o: V3, p: V3, yaw: number): V3 => { const c = Math.cos(yaw), s = Math.sin(yaw); return [p[0] + c * o[0] + s * o[2], p[1] + o[1], p[2] - s * o[0] + c * o[2]]; };
+export const carried = (o: V3, p: V3, yaw: number): V3 => { const c = Math.cos(yaw), s = Math.sin(yaw); return [p[0] + c * o[0] + s * o[2], p[1] + o[1], p[2] - s * o[0] + c * o[2]]; };
 
 /** put the leaf and its arms where the opening says; `move` tells the renderer (World.moveSolid) */
 export function placeDoor(d: Door, move?: (id: number, c: V3, yaw: number) => void) {

@@ -103,6 +103,7 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 	for (TActorIterator<AActor> It(&InWorld); It; ++It)
 	{
 		if (const ARectLight* R = Cast<ARectLight>(*It); R && R->ActorHasTag(TEXT("lamp"))) { Lamps.Add(R->GetLightComponent()); continue; }
+		if (const ARectLight* X = Cast<ARectLight>(*It); X && X->ActorHasTag(TEXT("exit"))) { Exits.Add(X->GetLightComponent()); continue; }
 		if (ADirectionalLight* D = Cast<ADirectionalLight>(*It)) Light.Add(D->GetLightComponent());
 		else if (ASkyLight* S = Cast<ASkyLight>(*It)) Light.Add(S->GetLightComponent());
 		else if (AExponentialHeightFog* F = Cast<AExponentialHeightFog>(*It)) Light.Add(F->GetComponent());
@@ -173,17 +174,19 @@ void UWTCSite::Apply(const UWTCSettings& S)
 		}
 	}
 	SetPlain(S.bPlainColour && PlainPost);
-	SetLamps(S.IsSystemWorking(TEXT("electrical")) && !bPlainNow);
+	SetLamps(S.IsSystemWorking(TEXT("electrical")) && !bPlainNow, !bPlainNow);
 }
 
-void UWTCSite::SetLamps(bool bOn)
+void UWTCSite::SetLamps(bool bOn, bool bExits)
 {
-	if (bOn == bLampsNow) return;
-	bLampsNow = bOn;
+	if (bOn == bLampsNow && bExits == bExitsNow) return;
+	bLampsNow = bOn; bExitsNow = bExits;
+	for (const TWeakObjectPtr<USceneComponent>& L : Exits)
+		if (USceneComponent* C = L.Get()) C->SetVisibility(bExits);
 	for (const TWeakObjectPtr<USceneComponent>& L : Lamps)
 		if (USceneComponent* C = L.Get()) C->SetVisibility(bOn);
 	if (UMaterialParameterCollection* P = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Lamps/MPC_Lamps.MPC_Lamps")))
-		if (UMaterialParameterCollectionInstance* I = GetWorld()->GetParameterCollectionInstance(P)) I->SetScalarParameterValue(TEXT("On"), bOn ? 1.f : 0.f);
+		if (UMaterialParameterCollectionInstance* I = GetWorld()->GetParameterCollectionInstance(P)) { I->SetScalarParameterValue(TEXT("On"), bOn ? 1.f : 0.f); I->SetScalarParameterValue(TEXT("Exit"), !bExits ? 0.f : bOn ? 1.f : 0.25f /* on its battery a quarter as bright: ASSUMED */); }
 	UE_LOG(LogWTCSite, Display, TEXT("%d lamps %s"), Lamps.Num(), bOn ? TEXT("lit") : TEXT("out"));
 }
 

@@ -503,9 +503,20 @@ int32 AWTCCharacter::LadderInReach() const
 		if (P.Z < L.Bottom - 1.5f * FT || P.Z > L.Top + 1.5f * FT || !LayerShown(L.Layer)) continue;
 		const FVector2D D = L.Hang + L.Wall * (1.15 * FT) - FVector2D(P.X, P.Y);   // to the rungs
 		const double Dd = D.Size();
-		if (Dd < Bd && (Dd < 1.2 * FT || FVector2D::DotProduct(D, V) / FMath::Max(Dd, 1e-3) > 0.35)) { Bd = Dd; Best = I; }
+		if (Dd < Bd && (Dd < 1.2 * FT || FVector2D::DotProduct(D, V) / FMath::Max(Dd, 1e-3) > 0.35) && LadderInSight(L)) { Bd = Dd; Best = I; }
 	}
 	return Best;
+}
+
+// v2.15.17: nothing between the eyes and the place where the body hangs on it (the user: a pit's ladder was offered through the pit's wall)
+bool AWTCCharacter::LadderInSight(const FWTCLadder& L) const
+{
+	if (!Eyes) return true;
+	const FVector A = Eyes->GetComponentLocation();
+	const FVector B(L.Hang.X, L.Hang.Y, FMath::Clamp(static_cast<float>(A.Z), L.Bottom + 3.f * FT, L.Top + 4.f * FT));
+	FHitResult H;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCLadder), false, this);
+	return !GetWorld()->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q);
 }
 
 AActor* AWTCCharacter::InView() const

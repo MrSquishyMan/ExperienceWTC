@@ -14,7 +14,7 @@ export const DEV_KEY = 'columns, braces, wall steel: blue-gray  ·  beams, posts
 const MAT: Record<string, number> = {
   concrete: 0xa9a598, slab: 0xc9c7be, slab_trowel: 0xc9c7be, concrete_rough: 0xb3a78e, cmu: 0xc08a68, slurry: 0xb79f78, rock: 0x77746e, fill: 0x8f7a5c,
   filter_stone: 0x9d9a90, ballast: 0x86868a, steel_primer: 0xb5523f, steel: 0x8b8f96, rail: 0x7a4a33, timber: 0x5d4a3a, safety_yellow: 0xe3b320, black_paint: 0x2f3236, checker_plate: 0x9aa0a6, galv_deck: 0xb4b9bb, aluminum: 0xc3c8cc, rigid_insul: 0xa9c6de,
-  paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, lamp: 0xffffff, fsp_red: 0xb5402e, brass: 0xa3783a, hose: 0xcbc1ab, sfrm: 0x8a8074, cmu_yellow: 0xd8c281, cmu_cream: 0xe2d2aa, stair_paint: 0xd6c8a6, stair_grey: 0x5d6269, glow_paint: 0xe6dfa8, sign_cream: 0xe9e2c0, sign_red: 0xb3202a, satin_chrome: 0xb7babd, porcelain: 0x8a6f58, glass: 0x9fc4d4,
+  paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, lamp: 0xffffff, fsp_red: 0xb5402e, brass: 0xa3783a, hose: 0xcbc1ab, sfrm: 0x8a8074, cmu_yellow: 0xd8c281, cmu_cream: 0xe2d2aa, stair_paint: 0xd6c8a6, stair_grey: 0x5d6269, glow_paint: 0xe6dfa8, sign_cream: 0xe9e2c0, sign_red: 0xb3202a, exit_red: 0xb3202a, satin_chrome: 0xb7babd, porcelain: 0x8a6f58, glass: 0x9fc4d4,
 };
 /** v2.14.1: each material's own colour (linear albedo): the mean of the texture it has in Unreal (the
  *  concretes, the primer, the deck and the plain steel: the user's textures' means), the rest as assumed there */
@@ -27,7 +27,7 @@ export const TRUE_BASE: Record<string, V3> = {
   fsp_red: [0.45, 0.055, 0.03], brass: [0.36, 0.20, 0.06], hose: [0.60, 0.54, 0.42],
   sfrm: [0.235, 0.205, 0.165],
   cmu_yellow: [0.548, 0.394, 0.135], cmu_cream: [0.638, 0.50, 0.27], stair_paint: [0.56, 0.455, 0.27], stair_grey: [0.088, 0.098, 0.115], glow_paint: [0.72, 0.65, 0.32],
-  lamp: [0.95, 0.96, 0.97], sign_cream: [0.78, 0.72, 0.50], sign_red: [0.45, 0.02, 0.025],
+  lamp: [0.95, 0.96, 0.97], sign_cream: [0.78, 0.72, 0.50], sign_red: [0.45, 0.02, 0.025], exit_red: [0.45, 0.02, 0.025],
   hm_door: [0.30, 0.31, 0.32], satin_chrome: [0.55, 0.555, 0.55], rigid_insul: [0.50, 0.57, 0.64], rail: [0.30, 0.18, 0.11], timber: [0.12, 0.095, 0.075], porcelain: [0.44, 0.36, 0.29], glass: [0.84, 0.87, 0.85],
 };
 /** how an albedo is shown without light: as evenly lit, a little under white (an albedo shown as it is looks like dusk: paper is 0.8, primer 0.1).  The same in

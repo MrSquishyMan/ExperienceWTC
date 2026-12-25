@@ -4,7 +4,7 @@
               towers' was plain, the user's photographs.)  Normals and roughness; the colour stays the scan's
   cmu_paint   the same wall under paint: the colour near white with the block's light and dark at 45% (as assets/page/cmu_paint.webp; the paint's own colour is the material's tint),
               the grain half filled, a semi-gloss sheen
-  sfrm        the sprayed mineral fibre: the page's (assets/page/sfrm.webp, made by page_textures.py), its lumps standing 1/8" proud
+  sfrm        the sprayed mineral fibre: the page's (assets/page/sfrm.webp, made by page_textures.py), v2.15.17: lumpy, 5/8" deep
 Both walls are 5 blocks by 8 courses a repeat, 80" x 64" (tools/unreal/export.ts lays them so, a course joint on the model's zero)."""
 import os, numpy as np
 from PIL import Image
@@ -36,5 +36,11 @@ for name, g, ro in (('cmu_plain', 1.0, .94 + .04 * joint), ('cmu_paint', .45, .4
     save(name, 'n', normal(wall(g), 80 / N, 64 / N)); save(name, 'd', np.stack([ao, ro, np.zeros_like(ao)], 2))
 save('cmu_paint', 'a', srgb(np.clip(.88 * (1 + .45 * (lum - 1)) * (1 - .12 * joint), 0, 1))[..., None].repeat(3, 2), 85)
 # the page's picture is a finished colour (trueTone: 1.8 c / (1 + 0.8 c)): undone
-c = lin(load('assets/page/sfrm.webp')); c = c / (1.8 - .8 * c); l = c.mean(2) / c.mean(); h = .125 * np.clip(blur(l, 1.4) - 1, -.6, .8)
-save('sfrm', 'a', srgb(c), 85); save('sfrm', 'n', normal(h, 36 / N, 36 / N)); save('sfrm', 'd', np.stack([np.clip(.55 + .45 * l, .4, 1), np.full((N, N), .98), np.zeros((N, N))], 2))
+c = lin(load('assets/page/sfrm.webp')); c = c / (1.8 - .8 * c)
+# v2.15.17 (the user: "try to coarse up the fireproofing"): lumps as they come off the gun: rounded, creases between them, some 2", 1" and 3/8" across, 5/8" from the deepest crease to
+# the highest lump, a fibrous grain on them (sizes ASSUMED, after photographs of sprayed mineral fibre)
+def billow(inches, seed):
+    n = blur(np.random.default_rng(seed).standard_normal((N, N)), inches / 36 * N * .42); b = np.abs(n / n.std()); return (b - b.mean()) / b.std()
+h = .115 * billow(2.2, 11) + .062 * billow(1.0, 12) + .024 * billow(.38, 13); h = np.clip(h, -.3, .42); grain2 = blur(np.random.default_rng(14).standard_normal((N, N)), .8); h = h + .007 * grain2 / grain2.std()
+cavity = np.clip((blur(h, 1.5) - blur(h, 28)) / .2, -1, 1); print('sfrm relief', round(float(h.min()), 2), round(float(h.max()), 2))
+save('sfrm', 'a', srgb(c * (1 + .28 * cavity)[..., None]), 85); save('sfrm', 'n', normal(blur(h, .7), 36 / N, 36 / N)); save('sfrm', 'd', np.stack([np.clip(.78 + .34 * cavity, .35, 1), np.full((N, N), .98), np.zeros((N, N))], 2))

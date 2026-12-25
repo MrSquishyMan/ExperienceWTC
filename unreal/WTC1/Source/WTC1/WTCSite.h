@@ -75,8 +75,10 @@ private:
 	TArray<TWeakObjectPtr<USceneComponent>> Light;
 	/** v2.15.16: the fixtures' lights (build_ways.py), lit while the electrical system works; not in the True-Color view */
 	TArray<TWeakObjectPtr<USceneComponent>> Lamps;
-	bool bLampsNow = true;
-	void SetLamps(bool bOn);
+	/** v2.15.17: the EXIT boxes' red light: not switched with the lamps (on their own battery when the power is out: how long, later) */
+	TArray<TWeakObjectPtr<USceneComponent>> Exits;
+	bool bLampsNow = true, bExitsNow = true;
+	void SetLamps(bool bOn, bool bExits);
 
 	float DuskNow = 0.f;
 	bool bTurningNow = false, bEyeNow = false;

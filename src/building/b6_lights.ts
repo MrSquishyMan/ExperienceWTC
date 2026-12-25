@@ -74,8 +74,8 @@ export function buildB6Lights(w: World): { notes: string[] } {
       K.box(-i(6), 0, -i(3.2), i(6), i(7.5), 0, WHITE, 'exit light: its box, 12" x 7 1/2"', 'exit');
       K.box(-i(5.5), i(0.5), -i(3.3), i(5.5), i(7), -i(3.2), 'sign_cream', 'its lens', 'exit');
       const F = new Kit(w, { o: K.at(0, 0, -i(3.3)), z: K.f.z, y: UP, d: into }, src, 'arch:light');
-      letter(F, 'EXIT', 0, i(1.75), i(4), RAISED, 'sign_red', 'its letters', 'exit', flipped(k, sg));
-      glow(n0, K.at(0, i(3.75), -i(3.4)), k === 0 ? [0, 0, i(5.5)] : [i(5.5), 0, 0], [0, i(3.2), 0], [-into[0], 0, -into[2]], 120, [1.25, 0.93, 0.7], f.circuit, src);
+      letter(F, 'EXIT', 0, i(1.75), i(4), RAISED, 'exit_red', 'its letters, lit red from inside', 'exit', flipped(k, sg));
+      glow(n0, K.at(0, i(3.75), -i(3.4)), k === 0 ? [0, 0, i(5.5)] : [i(5.5), 0, 0], [0, i(3.2), 0], [-into[0], 0, -into[2]], 15, [1, 0.06, 0.04], f.circuit, src);   // (v2.15.17: the user: "exit signs glow red"; 15 lm ASSUMED)
     } else {
       const K = new Kit(w, { o: [f.x, yOf(f.y), f.z], z: [0, 0, 1], y: UP, d: [1, 0, 0] }, src, 'arch:light');
       K.turn([0, 0, 0], 'y', [[-i(1.5), i(1.3)], [-i(0.6), i(2.25)], [0, i(2.25)]], 'enamel', 'porcelain lampholder', 'holder');
