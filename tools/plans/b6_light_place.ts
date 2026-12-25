@@ -44,7 +44,7 @@ const floorAt = (x: number, z: number, y: number, y0: number) => { let v = y0; f
 interface Rail { s: number; ax: 'x' | 'z'; a: number; b: number; y: number; ta: number; tb: number }
 const CH = 1.625 * IN, rail = (s: number, cx: number, cz: number, duct: number, ways: ('x' | 'z')[], least = 0.27): Rail | null => { let best: Rail | null = null;
   for (const down of [0.02, 0.1, 0.2, 0.3]) { const y = duct - down;
-    for (const ax of ways) { const end = (g: number) => { for (let t = least; t < 7; t += IN / 2) { const x = cx + (ax === 'x' ? g * t : 0), z = cz + (ax === 'z' ? g * t : 0), m = over(x, z, y + 0.5); if (/^mech/.test(m.tag) || m.v > 264 - 302) continue; const e = 0.05;
+    for (const ax of ways) { const end = (g: number) => { for (let t = least; t < 7; t += IN / 2) { const x = cx + (ax === 'x' ? g * t : 0), z = cz + (ax === 'z' ? g * t : 0), m = over(x, z, y + 0.5); if (/^(mech|plumb|elec)/.test(m.tag) || m.v > 264 - 302) continue; const e = 0.05;
           if ([[e, e], [-e, e], [e, -e], [-e, -e]].some(([p, q]) => Math.abs(over(x + p, z + q, y + 0.5).v - m.v) > 1e-4)) continue; if (clear(x - e, y - CH - 0.09, z - e, x + e, m.v - 1e-4, z + e)) return { t, v: m.v }; } return null; }, A = end(-1), B = A && end(1); if (!A || !B) continue;
       const w0 = 1 * IN, x0 = cx - (ax === 'x' ? A.t + 0.12 : w0), x1 = cx + (ax === 'x' ? B.t + 0.12 : w0), z0 = cz - (ax === 'z' ? A.t + 0.12 : w0), z1 = cz + (ax === 'z' ? B.t + 0.12 : w0);
       if (clear(x0, y - CH, z0, x1, y - 1e-4, z1) && (!best || A.t + B.t < best.a + best.b)) best = { s, ax, a: A.t, b: B.t, y, ta: A.v, tb: B.v }; } if (best) return best; } return null; };
@@ -68,7 +68,7 @@ for (const p of D.fixtures as Fx[]) {
     if ((out as { level: string; x: number; z: number; along: string }[]).some(q => q.level === p.level && Math.abs(q.x - x) < hx + (q.along === 'x' ? HL : HW) + 0.25 && Math.abs(q.z - z) < hz + (q.along === 'x' ? HW : HL) + 0.25)) continue;
     if (ceil > y + RISE && clear(x - hx, y - 0.1, z - hz, x + hx, y + RISE + 0.02, z + hz)) {
       for (const s of [16, 18, 14, 20, 12, 10]) { const a = fix(x, z, -s * IN, y + RISE), b = fix(x, z, s * IN, y + RISE); if (!a || !b || a.v < y + RISE + 2.5 * IN || b.v < y + RISE + 2.5 * IN) continue;
-        if (/^mech/.test(a.tag) || /^mech/.test(b.tag)) { const u = Math.min(a.v, b.v); let R = [-s, s].map(q => rail(q, x + (X ? q * IN : 0), z + (X ? 0 : q * IN), u, [X ? 'z' : 'x']));   // (across the light, one to each stem; else one along it for both)
+        if (/^(mech|plumb|elec)/.test(a.tag) || /^(mech|plumb|elec)/.test(b.tag)) { const u = Math.min(a.v, b.v); let R = [-s, s].map(q => rail(q, x + (X ? q * IN : 0), z + (X ? 0 : q * IN), u, [X ? 'z' : 'x']));   // (across the light, one to each stem; else one along it for both)
           if (R.some(q => !q)) R = [rail(0, x, z, u, [X ? 'x' : 'z'], s * IN + 0.27)]; if (R.some(q => !q || q.y - CH < y + RISE + 2.5 * IN)) continue; got = { x, z, y, stems: [-s, s].map((q, k) => [q, (R[k] ?? R[0])!.y - CH, 'a channel under ductwork']), rails: R as Rail[] }; break; }
         got = { x, z, y, stems: [[-s, a.v, a.tag], [s, b.v, b.tag]] }; break; }
       if (got) break;

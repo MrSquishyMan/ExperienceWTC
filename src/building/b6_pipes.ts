@@ -6,23 +6,27 @@ import type { World } from '../world/world';
 import { Kit } from '../gen/kit';
 import { add, cross, dot, len, OD, inch, pipeLegs, pipeRun, sub, unit, type Fit, type PipeDef, type Tee, type ValveDef } from '../gen/mep';
 import D from '../../data/tower_a/b6_pipes.json';
+import P from '../../data/tower_a/b6_plumb.json';
 
-export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange'; joins?: string; coil?: string; bare?: boolean }
+export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange'; joins?: string; coil?: string; bare?: boolean; mat?: string }
 /** what each system's pipes carry, and their jacket */
-export const SYSTEM: Record<string, [string, string]> = { 'CHWS-L': ['chilled water supply, low zone', 'jacket_white'], 'CHWR-L': ['chilled water return, low zone', 'jacket_white'], 'CHWS-H': ['chilled water supply, high zone', 'jacket_white'], 'CHWR-H': ['chilled water return, high zone', 'jacket_white'], LPS: ['low pressure steam', 'jacket_canvas'], HPS: ['high pressure steam', 'jacket_canvas'], LPR: ['low pressure condensate return', 'pipe_black'], HPR: ['high pressure condensate return', 'pipe_black'], STM: ['low pressure steam, the coil\'s own', 'jacket_canvas'], PD: ['pumped condensate discharge', 'jacket_canvas'] };
-const rows = (D.pipes as unknown as Row[]).map(q => ({ ...q, pts: q.pts.map(([x, e, z]) => [x, yOf(e), z] as V3) }));
+export const SYSTEM: Record<string, [string, string]> = { 'CHWS-L': ['chilled water supply, low zone', 'jacket_white'], 'CHWR-L': ['chilled water return, low zone', 'jacket_white'], 'CHWS-H': ['chilled water supply, high zone', 'jacket_white'], 'CHWR-H': ['chilled water return, high zone', 'jacket_white'], LPS: ['low pressure steam', 'jacket_canvas'], HPS: ['high pressure steam', 'jacket_canvas'], LPR: ['low pressure condensate return', 'pipe_black'], HPR: ['high pressure condensate return', 'pipe_black'], STM: ['low pressure steam, the coil\'s own', 'jacket_canvas'], PD: ['pumped condensate discharge', 'jacket_canvas'],
+  FSP: ['fire standpipe', 'fsp_red'], CW: ['cold water', 'jacket_white'], S: ['soil', 'pipe_galv'], V: ['vent', 'pipe_galv'], SD: ['sump pump discharge', 'copper'] };
+/** v2.17.1: the plumbing's (P-A-2, P-A-3): its own layer */
+const PLUMB = new Set(['FSP', 'CW', 'S', 'V', 'SD']);
+const rows = ([...D.pipes, ...P.pipes] as unknown as Row[]).map(q => ({ ...q, pts: q.pts.map(([x, e, z]) => [x, yOf(e), z] as V3) }));
 
 /** the services' markers (ASSUMED, after ANSI A13.1's colours: steam and its condensate yellow, water green) */
 const ENDS: V3[] = [...rows.flatMap(q => [q.pts[0], q.pts[q.pts.length - 1]]), ...[46, 48, 50, 52, 54, 56].map(x => [x, yOf(260.66), -82.9] as V3)];
 /** (their letters: the drawings' own abbreviations) */
-const MARK = (s: string): NonNullable<PipeDef['mark']> => ({ text: s, tees: [], band: s.startsWith('CHW') ? 'band_green' : 'band_yellow', ink: s.startsWith('CHW') ? 'enamel' : 'black_paint', flow: s.startsWith('CHWR') ? -1 : 1 });
+const MARK = (s: string): NonNullable<PipeDef['mark']> => ({ text: s, tees: [], band: s.startsWith('CHW') || s === 'CW' ? 'band_green' : 'band_yellow', ink: s.startsWith('CHW') || s === 'CW' ? 'enamel' : 'black_paint', flow: s.startsWith('CHWR') ? -1 : 1 });
 export function buildPipes(w: World): { pipes: number; valves: number } {
   const errors: string[] = [], legs = rows.map(q => pipeLegs(q)); let valves = 0;
   /** the pipe a branch's end lies on */
   const tee = (k: number, p: V3, t: V3): Tee | null => { for (let j = 0; j < rows.length; j++) { if (j === k) continue; for (const l of legs[j]) { const s = dot(sub(p, l.a), l.t), L = len(sub(l.b, l.a)); if (s < 0.05 || s > L - 0.05 || len(sub(p, add(l.a, l.t, s))) > 0.02 || Math.abs(dot(l.t, t)) > 0.95) continue; return { p, t: l.t, A: l.A, R: l.R }; } } return null; };
   rows.forEach((q, k) => {
-    const tag = `mech:pipe:${q.name.replace(/["' ,.]+/g, '_')}`, mat = SYSTEM[q.sys][1], n = q.pts.length, what = `${q.size}" ${q.sys}: ${SYSTEM[q.sys][0]}`;
-    const f: PipeDef = { src: `${q.name} (${q.src})`, tag, size: q.size, ins: q.ins, mat, pts: q.pts, r: q.r, valves: q.valves, flanges: q.flanges, fits: q.fits, what, mark: q.size >= 4 && !/header|to VS|to ACS/.test(q.name) || q.sys === 'PD' ? { ...MARK(q.sys), tees: ENDS } : undefined, hang: 10, end: q.end, tee: [q.joins ? null : tee(k, q.pts[0], legs[k][0].t), q.end ? null : tee(k, q.pts[n - 1], legs[k][n - 2].t)] }; valves += q.valves.length;
+    const tag = `${PLUMB.has(q.sys) ? 'plumb:b6' : 'mech'}:pipe:${q.name.replace(/["' ,.]+/g, '_')}`, mat = q.mat ?? SYSTEM[q.sys][1], n = q.pts.length, what = `${q.size}" ${q.sys}: ${SYSTEM[q.sys][0]}`;
+    const f: PipeDef = { src: `${q.name} (${q.src})`, tag, size: q.size, ins: q.ins, mat, pts: q.pts, r: q.r, valves: q.valves.map(v => ({ ...v, system: q.sys })), flanges: q.flanges, fits: q.fits, what, mark: !'FSP S V'.includes(q.sys) && q.size >= 4 && !/header|to VS|to ACS/.test(q.name) || q.sys === 'PD' ? { ...MARK(q.sys), tees: ENDS } : undefined, hang: 10, end: q.end, tee: [q.joins ? null : tee(k, q.pts[0], legs[k][0].t), q.end ? null : tee(k, q.pts[n - 1], legs[k][n - 2].t)] }; valves += q.valves.length;
     try { pipeRun(w, f); if (q.joins) reducer(w, f, q); } catch (e) { errors.push((e as Error).message); }
   });
   if (errors.length) throw new Error(errors.join('\n')); return { pipes: rows.length, valves };

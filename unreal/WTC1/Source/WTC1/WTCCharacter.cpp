@@ -281,6 +281,9 @@ void AWTCCharacter::Tick(float Dt)
 		// on a steep stair the body is moved along its nosing line; elsewhere Unreal walks it
 		if (!TickClimb(Dt, In, Speed))
 		{
+			// (v2.17.1: wedged between a pipe and a trench's side the body neither falls nor stands: after a quarter second a jump is let from there all the same)
+			const FVector Here = GetActorLocation(); Wedged = GetCharacterMovement()->IsFalling() && FVector::DistSquared(Here, WedgedAt) < FMath::Square(3.0 * Dt) ? Wedged + Dt : 0.f; WedgedAt = Here;
+			if (bSpace && Wedged > 0.25f) { LaunchCharacter(FVector(0.0, 0.0, JUMP * FT), false, true); Wedged = 0.f; }
 			if (bSpace) Jump(); else StopJumping();
 			AddMovementInput(In);
 		}

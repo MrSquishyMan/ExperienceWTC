@@ -4,9 +4,10 @@ import { buildUnits } from './b6_units';
 import { buildDucts } from './b6_ducts';
 import { buildPipes } from './b6_pipes';
 import { buildGear } from './b6_gear';
+import { buildPlumb } from './b6_plumb';
 import { hangAll } from '../gen/mep';
 
 export function buildB6Mech(w: World): { notes: string[] } {
-  const u = buildUnits(w), gear = buildGear(w), ducts = buildDucts(w), pipes = buildPipes(w), hung = hangAll(w);
-  return { notes: [`B6's machines: ${Object.keys(u.fans).length} fans, ${Object.keys(u.coils).length} air handlers' casings, ${gear}, ${ducts} ducts, ${pipes.pipes} pipes with ${pipes.valves} valves; ${hung}`] };
+  const u = buildUnits(w), gear = buildGear(w), ducts = buildDucts(w), pipes = buildPipes(w), plumb = buildPlumb(w), hung = hangAll(w);
+  return { notes: [`B6's machines: ${Object.keys(u.fans).length} fans, ${Object.keys(u.coils).length} air handlers' casings, ${gear}, ${ducts} ducts, ${pipes.pipes} pipes with ${pipes.valves} valves; ${plumb}; ${hung}`] };
 }

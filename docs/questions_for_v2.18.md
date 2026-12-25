@@ -30,3 +30,10 @@ What the sheets and photographs do not settle.  Each says what is built meanwhil
 19. **The heights and the ways of all plumbing lines** are ASSUMED (no sheet has them): high under B4's floor, round the ducts.
 20. **The 4" cold water** comes down by column 348 on P-A-2 and some 10 ft further west on P-A-3: P-A-2 built.
 21. **The south condensate pit's sump pump:** the structure has the sump in the south-west corner, the plumbing and electrical plans draw the pump in the north-west: built in the sump.
+22. **The return duct of ACR-S5-1 over B5's west stair** (column 435, El 249.5 up to the plenum's roof): M-A-2 has the 46 x 24 duct right over the stair's head; between it and the roof 2'-9" are left, so one goes
+    bent there. Moved aside it would meet the 16" chilled water line. Built as the sheet has it. Leave it, or lift or move it, and which way?
+23. **F-ESB, fourteen feeder conduits** (E-A-3: two rows of seven from the pull box in column 330's window along z 12-15 to closet C): their way is taken by the 24" and 16" chilled water lines and three ducts of M-A-2 at the same
+    height. Not built; the two control centres' own feeders F-SPAR-1 and F-SPAL-3 are, round what stands there (some legs lie elsewhere than drawn).
+24. **Conduit sizes, makers' forms and the control centres' facing** are ASSUMED: E-A-104 (the feeder schedule) is not in the folder. The lighting circuits' conduits are taken as in the slabs and not built.
+25. **The coil pumps' names:** M-A-143 has FP-S5-2 twice (ACS-S5-2, ACS-S5-3) and FP-S5-3 for ACS-S5-5; E-A-2 calls them FP-S5-2, -3 and -5. E-A-2's names are used, M-A-143's gallons.
+26. **Switches of the lights in VS-S5-9A's and 9B's casings:** none is shown on E-A-2: put inside, by the nearest access door.

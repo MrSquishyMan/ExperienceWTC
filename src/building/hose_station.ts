@@ -20,7 +20,7 @@ const bar = (K: Kit, z0: number, z1: number, d0: number, d1: number, y: number, 
 const footD = (K: Kit, z0: number, z1: number, wall: number, y: number, bolts = [z0 + 0.6, z1 - 0.6]) => { K.box(i(z0), y - i(1), i(wall), i(z1), y + i(1), i(wall + 0.25), RED, 'the clamp\'s foot, bolted to the block', 'clamp'); for (const z of bolts) K.turn([i(z), y, 0], 'd', [[i(wall + 0.25), i(0.36)], [i(wall + 0.5), i(0.36)]], RED, 'the foot\'s bolt', 'clamp:bolt'); };
 
 export function buildHoseStations(w: World): { notes: string[] } {
-  const N: V3 = [0, 0, -1], S: V3 = [0, 0, 1], E: V3 = [1, 0, 0], W: V3 = [-1, 0, 0], MAIN = 258.75 - 242;
+  const N: V3 = [0, 0, -1], S: V3 = [0, 0, 1], E: V3 = [1, 0, 0], W: V3 = [-1, 0, 0], MAIN = 257 - 242;   // (from there on: the main itself, tools/plans/b6_plumb.py)
   const L: Station[] = [
     // by 1101: 8" off the block's east face, 4 1/2" past its south corner, the rack north along the face
     { name: 'by column 1101', x: -69.136 + i(8), z: -71.719 + i(4.5), el: 242, along: N, out: E, bottom: 'cap', top: MAIN, main: S, clamp: [8, 13], arm: (K, y) => { bar(K, 2.55, 7, -0.125, 0.125, y); bar(K, 6.75, 7, -7.75, -0.125, y); footD(K, 5.4, 8.4, -8, y); } },
@@ -41,7 +41,7 @@ function station(w: World, s: Station) {
   const from = w.solids.length; K.collide = true;
   const top = Number.isNaN(s.top) ? w.solids.filter(q => /^arch:b5:(slab|casing)/.test(q.tag) && Math.abs(q.c[0] - s.x) < q.h[0] + i(2.3) && Math.abs(q.c[2] - s.z) < q.h[2] + i(2.3)).reduce((m, q) => Math.min(m, q.c[1] - q.h[1]), 1e9) - yOf(s.el) : s.top;
   // ---- the pipe: from its cap (or the floor) to the main (or the floor over it); the clamps are swellings of it; the tee
-  const R = i(2.25), bend = i(6), end = s.main ? top - bend : top, clampAt = s.clamp.filter(c => c < end - 0.3);
+  const R = i(2.25), end = top, clampAt = s.clamp.filter(c => c < end - 0.3);
   const run = (a: number, b: number) => { const st: P2[] = [[a, R]]; for (const c of clampAt) if (c > a + 0.1 && c < b - 0.1) st.push([c - i(0.75), R], [c - i(0.75), i(2.55)], [c + i(0.75), i(2.55)], [c + i(0.75), R]); st.push([b, R]); K.turn(O, 'y', st, RED, '4" standpipe', 'pipe'); };
   for (const c of clampAt) s.arm(K, c);
   const plate = (at: number, up: number) => K.turn(O, 'y', up > 0 ? [[at, i(3.7)], [at + i(0.2), i(3.6)], [at + i(0.8), i(2.45)]] : [[at - i(0.8), i(2.45)], [at - i(0.2), i(3.6)], [at, i(3.7)]], 'satin_chrome', up > 0 ? 'floor plate' : 'ceiling plate, cut to the beam\'s concrete beside it', 'plate', up > 0 ? undefined : s.name === 'Stair J-4, B6' ? [-1, 0, i(2.9)] : undefined);
@@ -51,7 +51,6 @@ function station(w: World, s: Station) {
   K.turn(O, 'y', [[y(-3.1), i(3)], [y(-2.5), i(3)]], RED, 'tee', 'tee'); K.turn(O, 'y', [[y(2.5), i(3)], [y(3.1), i(3)]], RED, 'tee', 'tee');
   K.turn(O, 'y', [[y(-2.5), i(2.65)], [y(2.5), i(2.65)]], RED, 'tee', 'tee', [0, 1, i(1.85)]);
   K.turn([0, Y, 0], 'z', [[i(1.85), i(1.65)], [i(3), i(1.65)], [i(3), i(1.95)], [i(3.7), i(1.95)]], RED, 'tee, its 2 1/2" outlet', 'tee');
-  if (s.main) elbow(K, end, bend, s.main, s);
   // ---- 2 1/2" nipple, the angle valve, its handwheel in line with the rack
   const V = 10.1, v: V3 = [i(V), 0, 0];
   K.turn([0, Y, 0], 'z', [[i(3.7), i(1.44)], [i(7.2), i(1.44)]], RED, '2 1/2" nipple', 'nipple');
@@ -87,13 +86,3 @@ function station(w: World, s: Station) {
   for (let k = from; k < w.solids.length; k++) if (w.solids[k].mat === HOSE) w.solids[k].seams = 63;   // (cloth: drawn without edge lines)
 }
 
-/** a long 90 deg elbow from the pipe's head into the main's way, and a capped stub of the main */
-function elbow(K: Kit, y0: number, r: number, way: V3, s: Station) {
-  const dz = way[0] * s.along[0] + way[2] * s.along[2], dd = way[0] * s.out[0] + way[2] * s.out[2], m = 6, st = Math.PI / 2 / m, R = i(2.25), side: V3 = [-dd, 0, dz], poly: P2[] = Array.from({ length: 20 }, (_, k) => { const a = (k + 0.5) * Math.PI / 10; return [R / Math.cos(Math.PI / 20) * Math.cos(a), R / Math.cos(Math.PI / 20) * Math.sin(a)]; });
-  for (let k = 0; k < m; k++) {   // one straight piece to each 15 deg, mitred to its neighbours
-    const a = (k + 0.5) * st, C = Math.cos(a), Q = Math.sin(a), h = r * Math.tan(st / 2), T = Math.tan(st / 2), L: V3 = [dz * Q, C, dd * Q], A: V3 = [dz * C, -Q, dd * C], u = r / Math.cos(st / 2) * 1, mid: V3 = [dz * (r - r * C), y0 + r * Q, dd * (r - r * C)], e = h + R * T * 1.1, l = Math.hypot(1, T); void u;
-    K.prism(mid, A, side, L, poly, -e, e, RED, '4" standpipe, its elbow', 'pipe', [[T / l, 0, 1 / l, h / l], [T / l, 0, -1 / l, h / l]]);
-  }
-  const ax = Math.abs(dz) > 0.5 ? 'z' : 'd', g = ax === 'z' ? dz : dd, S = (v: number, rr: number): P2 => [g * v, rr];
-  K.turn([0, y0 + r, 0], ax, [S(r, R), S(r + i(1.5), R), S(r + i(1.5), i(2.75)), S(r + i(4), i(2.75)), S(r + i(4.3), i(2.1))], RED, 'the main under B4, a capped stub until the piping is built', 'stub');
-}

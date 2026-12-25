@@ -80,7 +80,7 @@ function inline(w: World) {
 
 /** a base mounted end suction pump (M-A-156: "circulating pump"): the motor, the coupling (it turns) under its guard, the volute; `at` the middle of its base, the motor toward -way */
 function pump(w: World, n: string, at: [number, number], y0: number, way: [number, number], gpm: number) {
-  const src = `${n} (M-A-2 rev 4, M-A-156 rev 2): coil pump, ${gpm} gpm (its form ASSUMED)`, K = new Kit(w, { o: [at[0], y0, at[1]], z: [way[0], 0, way[1]], y: [0, 1, 0], d: [-way[1], 0, way[0]] }, src, `mech:pump:${n}`); K.collide = true; const ax = i(11), M = 'valve_iron';
+  const src = `${n} (M-A-2 rev 4, M-A-143 rev 5, M-A-156 rev 2): coil pump, ${gpm} gpm (its form ASSUMED)`, K = new Kit(w, { o: [at[0], y0, at[1]], z: [way[0], 0, way[1]], y: [0, 1, 0], d: [-way[1], 0, way[0]] }, src, `mech:pump:${n}`); K.collide = true; const ax = i(11), M = 'valve_iron';
   K.box(-2.1, 0, -0.75, 2.1, i(4), 0.75, 'concrete', 'its concrete base (ASSUMED)', 'base'); K.box(-1.85, i(4), -0.5, 1.7, i(5.2), 0.5, 'equip_dark', 'its base plate', 'base'); for (const x of [-1.7, 1.55]) for (const z of [-0.42, 0.42]) K.turn([x, 0, z], 'y', [[i(5.2), i(0.6)], [i(6), i(0.6)]], 'steel', 'an anchor bolt', 'base');
   motor(K, -1.7, ax + i(1.2), 0, i(4.1), i(13.5), 'its motor'); for (const e of [-1, 1]) K.box(-1.45, i(5.2), e * i(2.6) - i(0.8), -0.85, ax + i(1.2) - i(3.85), e * i(2.6) + i(0.8), 'equip_dark', "its motor's feet", 'motor');
   const from = w.solids.length, KR = new Kit(w, K.f, `${src}: the coupling`, K.tag), y = ax + i(1.2); KR.turn([0, y, 0], 'z', [[-0.575, i(0.5)], [-0.3, i(0.5)]], 'steel', 'the shaft', 'coupling'); KR.turn([0, y, 0], 'z', [[-0.3, i(1.7)], [-0.05, i(1.7)]], 'equip_dark', 'the coupling', 'coupling'); KR.box(-0.28, y + i(1.6), -i(0.25), -0.07, y + i(1.85), i(0.25), 'steel', 'its key', 'coupling'); KR.turn([0, y, 0], 'z', [[-0.05, i(0.5)], [0.2, i(0.5)]], 'steel', 'the shaft', 'coupling');
@@ -117,9 +117,9 @@ function flash(w: World, n: string, c: V3, way: 'x' | 'z', foot: number) {
 }
 
 export const FT_N: V3 = [-24.45, yOf(257.0), -37], FT_S: V3 = [99.75, yOf(245.2), 31.7];
-/** the coil pumps: the middle of the base, the way from the motor to the suction, gpm (cooling coils' in the schedules) */
+/** the coil pumps: the middle of the base, the way from the motor to the suction, gpm (M-A-143 rev 5: 30 ft, model 1 1/2 HP-91; E-A-2 calls that schedule's pump 2 of ACS-S5-3 FP-S5-3 and its pump 3 FP-S5-5: kept here, one name to a pump) */
 export const PUMPS: { n: string; at: [number, number]; way: [number, number]; y: number; gpm: number }[] = [
-  { n: 'FP-S5-1', at: [-78.95, -45.0], way: [1, 0], y: 0, gpm: 75 }, { n: 'FP-S5-2', at: [-11.85, -63.2], way: [1, 0], y: 0, gpm: 75 }, { n: 'FP-S5-3', at: [29.6, -64.6], way: [-1, 0], y: 0, gpm: 70 }, { n: 'FP-S5-5', at: [40.5, 65.0], way: [0, -1], y: 0, gpm: 90 }];
+  { n: 'FP-S5-1', at: [-78.95, -45.0], way: [1, 0], y: 0, gpm: 40 }, { n: 'FP-S5-2', at: [-11.85, -63.2], way: [1, 0], y: 0, gpm: 20 }, { n: 'FP-S5-3', at: [29.6, -64.6], way: [-1, 0], y: 0, gpm: 20 }, { n: 'FP-S5-5', at: [40.5, 65.0], way: [0, -1], y: 0, gpm: 60 }];
 export function buildGear(w: World): string {
   let n = 0; for (const c of CABS) { cabinet(w, c); frame(w, c); n++; }
   inline(w); for (const p of PUMPS) pump(w, p.n, p.at, FLOOR + p.y, p.way, p.gpm);

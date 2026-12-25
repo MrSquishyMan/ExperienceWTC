@@ -149,6 +149,7 @@ private:
 	void TickFigure(float Dt);
 
 	bool bGod = false;
+	float Wedged = 0.f; FVector WedgedAt = FVector::ZeroVector;
 	bool bDriven = false, bDRun = false, bDJump = false, bDCrouch = false;
 	float DForward = 0.f, DRight = 0.f;
 	bool bLookInit = false;

@@ -54,7 +54,7 @@ export function buildCasing(w: World, f: Casing) {
       if (d) { put(f.base, foot, []); put(foot + d.h, Math.max(h0, h1), top); } else put(f.base, Math.max(h0, h1), top);
       // the standing seams, outside
       const L = Math.hypot(p1[0] - p0[0], a1 - a0), m = Math.floor(L / 4 + 0.35), dir: V3 = [(p1[0] - p0[0]) / L, 0, (a1 - a0) / L], out: V3 = [g * dir[2], 0, -g * dir[0]];
-      if (!d) for (let j = 1; j <= m; j++) { const t = L * j / (m + 1), c: V3 = [p0[0] + dir[0] * t, 0, a0 + dir[2] * t]; if (!s && f.filter?.kind === 'roll' && Math.abs(c[2] - (f.filter.a0 + f.filter.a1) / 2) < 0.6 || f.pipes?.some(q => q[0] === s && Math.abs(q[1] - c[2]) < 0.4)) continue; K.prism(c, dir, out, Y, [[-i(0.5), 0], [i(0.5), 0], [i(0.5), i(1)], [-i(0.5), i(1)]], f.base, h(c[2]) , MT, `${what}: a standing seam`, 'seam'); }
+      if (!d) for (let j = 1; j <= m; j++) { const t = L * j / (m + 1), c: V3 = [p0[0] + dir[0] * t, 0, a0 + dir[2] * t]; if ((!s || f.zones) && f.filter?.kind === 'roll' && Math.abs(c[2] - (f.filter.a0 + f.filter.a1) / 2) < 0.6 || f.pipes?.some(q => q[0] === s && Math.abs(q[1] - c[2]) < 0.4)) continue; K.prism(c, dir, out, Y, [[-i(0.5), 0], [i(0.5), 0], [i(0.5), i(1)], [-i(0.5), i(1)]], f.base, h(c[2]) , MT, `${what}: a standing seam`, 'seam'); }
       if (d) access(d, [p0[0], foot, a0], dir, out, L);
     }
   }
@@ -106,6 +106,9 @@ export function buildCasing(w: World, f: Casing) {
       for (let k = 0; k < n; k++) { const z0 = l + (W - i(2)) * k / n + i(2), z1 = l + (W - i(2)) * (k + 1) / n; K.box(z0, foot + i(3), m - i(3.6), z1, y1 - i(2), m - i(3.2), 'filter_media', `${FM}: the media`, 'media'); for (let y = foot + 1.6; y < y1 - 1; y += 1.5) K.box(z0, y, m - i(4.2), z1, y + i(0.3), m - i(3.6), 'steel', `${FM}: a wire across the media`, 'filter'); }
       // the drive, outside the casing (the small square beside each filter on M-A-2)
       const z = b0(m), dz = i(9); if (!zi) K.box(z - dz, y1 - i(18), m - i(5), z, y1 - i(8), m + i(5), 'equip_dark', `${FM}: its drive outside the casing`, 'filter');
+      // (bays side by side: the last one's on the far side, one between them on the roof: E-A-2 has a motor and a switch to each)
+      if (f.zones && zi === f.zones.length - 1 && zi) K.box(b1(m), y1 - i(18), m - i(5), b1(m) + dz, y1 - i(8), m + i(5), 'equip_dark', `${FM}: its drive outside the casing`, 'filter');
+      else if (zi) K.box(l + i(6), h(m) + T, m - i(5), l + i(16), h(m) + T + dz, m + i(5), 'equip_dark', `${FM}: its drive on the casing's roof`, 'filter');
     } else {                 // racks of 24" x 24" cells
       const FM = 'filter cells, 24 x 24, in racks (M-A-142 rev 6)', m = a0 + i(4), nz = Math.max(1, Math.round(W / 2)), ny = Math.max(1, Math.round((y1 - foot) / 2)), dz = W / nz, dy = (y1 - foot) / ny, e = i(0.9), bar = 'filter_blue';
       for (let k = 0; k <= nz; k++) { const z = l + dz * k; K.box(Math.max(l, z - e), foot, m - i(2), Math.min(r, z + e), y1, m + i(2), bar, `${FM}: the rack`, 'filter'); }

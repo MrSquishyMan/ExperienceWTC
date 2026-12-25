@@ -1,0 +1,1681 @@
+{
+ "src": "tools/plans/b6_plumb.py",
+ "pipes": [
+  {
+   "name": "4\" fire standpipe SL-1",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -68.4694,
+     257.0,
+     -71.344
+    ],
+    [
+     -68.4694,
+     261.0,
+     -71.344
+    ],
+    [
+     -68.4694,
+     261.0,
+     -46.0
+    ],
+    [
+     -6.25,
+     261.0,
+     -46.0
+    ],
+    [
+     -6.25,
+     260.0,
+     -46.0
+    ],
+    [
+     -6.25,
+     260.0,
+     -23.57
+    ],
+    [
+     -3.5,
+     260.0,
+     -23.57
+    ],
+    [
+     -3.5,
+     265.2,
+     -23.57
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 2,
+     "at": 6.0,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "FSP-1101",
+     "label": "fire standpipe, to the hose station by column 1101",
+     "open": true,
+     "high": 18
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED); P-A-68 rev 6",
+   "r": 1.2
+  },
+  {
+   "name": "4\" fire standpipe to column 509",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -6.25,
+     260.0,
+     -43.5
+    ],
+    [
+     -2.75,
+     260.0,
+     -43.5
+    ],
+    [
+     -2.75,
+     260.0,
+     -45.0
+    ],
+    [
+     -2.75,
+     257.25,
+     -45.0
+    ],
+    [
+     44.25,
+     257.25,
+     -45.0
+    ],
+    [
+     44.25,
+     260.0,
+     -45.0
+    ],
+    [
+     91.25,
+     260.0,
+     -45.0
+    ],
+    [
+     91.25,
+     260.0,
+     -38.787
+    ],
+    [
+     90.125,
+     260.0,
+     -38.787
+    ],
+    [
+     90.125,
+     257.0,
+     -38.787
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 3,
+     "at": 30.0,
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "id": "FSP-509",
+     "label": "fire standpipe, to the hose station by column 509",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED); P-A-68 rev 6",
+   "r": 1.2
+  },
+  {
+   "name": "4\" fire standpipe SL-2",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     29.1873,
+     257.0,
+     74.1147
+    ],
+    [
+     29.1873,
+     260.25,
+     74.1147
+    ],
+    [
+     29.1873,
+     260.25,
+     75.05
+    ],
+    [
+     21.5,
+     260.25,
+     75.05
+    ],
+    [
+     21.5,
+     260.25,
+     68.0
+    ],
+    [
+     21.5,
+     259.0,
+     68.0
+    ],
+    [
+     21.5,
+     259.0,
+     41.75
+    ],
+    [
+     21.5,
+     257.5,
+     41.75
+    ],
+    [
+     21.5,
+     257.5,
+     26.5
+    ],
+    [
+     21.5,
+     258.5,
+     26.5
+    ],
+    [
+     16.75,
+     258.5,
+     26.5
+    ],
+    [
+     16.75,
+     258.5,
+     22.9
+    ],
+    [
+     3.75,
+     258.5,
+     22.9
+    ],
+    [
+     3.75,
+     265.2,
+     22.9
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 5,
+     "at": 20.0,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "FSP-1206",
+     "label": "fire standpipe, to the hose station by column 1206",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED); P-A-68 rev 6",
+   "r": 1.2
+  },
+  {
+   "name": "4\" cold water main",
+   "sys": "CW",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     -64.6,
+     247.5,
+     102.0
+    ],
+    [
+     -64.6,
+     247.5,
+     90.75
+    ],
+    [
+     -64.6,
+     258.5,
+     90.75
+    ],
+    [
+     -61.0,
+     258.5,
+     90.75
+    ],
+    [
+     -61.0,
+     258.5,
+     44.75
+    ],
+    [
+     -40.0,
+     258.5,
+     44.75
+    ],
+    [
+     -40.0,
+     259.5,
+     44.75
+    ],
+    [
+     -40.0,
+     259.5,
+     19.5
+    ],
+    [
+     -42.25,
+     259.5,
+     19.5
+    ],
+    [
+     -42.25,
+     258.5,
+     19.5
+    ],
+    [
+     -42.25,
+     258.5,
+     -3.5
+    ],
+    [
+     -43.25,
+     258.5,
+     -3.5
+    ],
+    [
+     -43.25,
+     258.5,
+     -13.75
+    ],
+    [
+     -39.0,
+     258.5,
+     -13.75
+    ],
+    [
+     -39.0,
+     261.5,
+     -13.75
+    ],
+    [
+     -19.75,
+     261.5,
+     -13.75
+    ],
+    [
+     -19.75,
+     257.5,
+     -13.75
+    ],
+    [
+     -19.75,
+     257.5,
+     -20.5
+    ],
+    [
+     -5.5,
+     257.5,
+     -20.5
+    ],
+    [
+     -5.5,
+     257.5,
+     -29.5
+    ],
+    [
+     -5.5,
+     260.75,
+     -29.5
+    ],
+    [
+     -6.4,
+     260.75,
+     -29.5
+    ],
+    [
+     -6.4,
+     260.75,
+     -42.0
+    ],
+    [
+     -6.4,
+     265.2,
+     -42.0
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 4.6,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-4",
+     "label": "cold water main, to the building",
+     "open": true
+    },
+    {
+     "leg": 4,
+     "at": 9.0,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-4-CORE",
+     "label": "cold water main, to the core",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "r": 1.2
+  },
+  {
+   "name": "2 1/2\" cold water to SL-3",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 1,
+   "pts": [
+    [
+     -59.4,
+     258.5,
+     44.75
+    ],
+    [
+     -59.4,
+     258.5,
+     43.25
+    ],
+    [
+     -59.4,
+     259.25,
+     43.25
+    ],
+    [
+     -59.4,
+     259.25,
+     39.2
+    ],
+    [
+     -62.2,
+     259.25,
+     39.2
+    ],
+    [
+     -62.2,
+     265.2,
+     39.2
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 2,
+     "at": 1.9,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-SL3",
+     "label": "cold water to riser SL-3",
+     "open": true,
+     "high": 11
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "r": 1.2
+  },
+  {
+   "name": "3\" cold water down to the backflow preventer",
+   "sys": "CW",
+   "size": 3,
+   "ins": 1,
+   "pts": [
+    [
+     -64.6,
+     247.5,
+     100.35
+    ],
+    [
+     -64.6,
+     243.5,
+     100.35
+    ],
+    [
+     -65.6,
+     243.5,
+     100.35
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4: \"4\" C.W. DN. to backflow preventer at floor\"",
+   "r": 1.2
+  },
+  {
+   "name": "2 1/2\" backflow preventer",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -65.9,
+     243.5,
+     100.35
+    ],
+    [
+     -70.5,
+     243.5,
+     100.35
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 0.55,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-BFP-1",
+     "label": "backflow preventer, the gate before it",
+     "open": true,
+     "high": 11
+    },
+    {
+     "leg": 0,
+     "at": 4.05,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-BFP-2",
+     "label": "backflow preventer, the gate after it",
+     "open": true,
+     "high": 11
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4: \"2 1/2\" backflow preventer\"",
+   "joins": "3\" cold water down to the backflow preventer",
+   "mat": "copper",
+   "fits": [
+    [
+     0,
+     1.75,
+     "check"
+    ],
+    [
+     0,
+     2.9,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "4\" chilled water fill header",
+   "sys": "CW",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     -70.8,
+     243.5,
+     100.35
+    ],
+    [
+     -71.5,
+     243.5,
+     100.35
+    ],
+    [
+     -71.5,
+     243.5,
+     93.0
+    ],
+    [
+     -71.5,
+     245.6,
+     93.0
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4: \"(4) 2 1/2\" C.W. V.O. for ch. water fill\"",
+   "joins": "2 1/2\" backflow preventer",
+   "end": "flange",
+   "r": 1.2
+  },
+  {
+   "name": "2 1/2\" fill outlet 1",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -71.5,
+     243.5,
+     94.55
+    ],
+    [
+     -69.7,
+     243.5,
+     94.55
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 1.1,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-FILL-1",
+     "label": "cold water outlet 1 for the chilled water's fill",
+     "open": false,
+     "high": 9
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4: \"(4) 2 1/2\" C.W. V.O. for ch. water fill\"",
+   "mat": "copper",
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" fill outlet 2",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -71.5,
+     244.35,
+     93.0
+    ],
+    [
+     -69.7,
+     244.35,
+     93.0
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 1.1,
+     "up": [
+      0,
+      0,
+      -1
+     ],
+     "id": "CW-FILL-2",
+     "label": "cold water outlet 2 for the chilled water's fill",
+     "open": false,
+     "high": 9
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4: \"(4) 2 1/2\" C.W. V.O. for ch. water fill\"",
+   "mat": "copper",
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" fill outlet 3",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -71.5,
+     245.2,
+     93.0
+    ],
+    [
+     -69.7,
+     245.2,
+     93.0
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 1.1,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-FILL-3",
+     "label": "cold water outlet 3 for the chilled water's fill",
+     "open": false,
+     "high": 9
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4: \"(4) 2 1/2\" C.W. V.O. for ch. water fill\"",
+   "mat": "copper",
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" fill outlet 4",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -71.5,
+     243.5,
+     95.9
+    ],
+    [
+     -69.7,
+     243.5,
+     95.9
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 1.1,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-FILL-4",
+     "label": "cold water outlet 4 for the chilled water's fill",
+     "open": false,
+     "high": 9
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4: \"(4) 2 1/2\" C.W. V.O. for ch. water fill\"",
+   "mat": "copper",
+   "end": "blind"
+  },
+  {
+   "name": "1\" cold water from SL-2",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     62.87,
+     265.2,
+     -41.7
+    ],
+    [
+     62.87,
+     259.5,
+     -41.7
+    ],
+    [
+     62.87,
+     259.5,
+     -86.25
+    ],
+    [
+     62.4,
+     259.5,
+     -86.25
+    ],
+    [
+     62.4,
+     260.5,
+     -86.25
+    ],
+    [
+     62.4,
+     260.5,
+     -93.0
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 4.0,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-SL2",
+     "label": "cold water from riser SL-2 to this room's hose bibbs",
+     "open": true,
+     "high": 6
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper"
+  },
+  {
+   "name": "3/4\" cold water to column 1108",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     62.87,
+     259.5,
+     -73.6
+    ],
+    [
+     68.9,
+     259.5,
+     -73.6
+    ],
+    [
+     68.9,
+     259.5,
+     -72.6
+    ],
+    [
+     68.9,
+     245.075,
+     -72.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper"
+  },
+  {
+   "name": "3/4\" cold water to column 130",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     62.4,
+     260.5,
+     -93.25
+    ],
+    [
+     62.4,
+     260.5,
+     -94.0
+    ],
+    [
+     62.4,
+     259.0,
+     -94.0
+    ],
+    [
+     1.9,
+     259.0,
+     -94.0
+    ],
+    [
+     1.9,
+     259.0,
+     -101.7
+    ],
+    [
+     1.9,
+     245.075,
+     -101.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper",
+   "joins": "1\" cold water from SL-2"
+  },
+  {
+   "name": "3/4\" cold water to column 1105",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     8.9,
+     259.0,
+     -94.0
+    ],
+    [
+     8.9,
+     259.0,
+     -72.6
+    ],
+    [
+     8.9,
+     245.075,
+     -72.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper"
+  },
+  {
+   "name": "3/4\" cold water from SL-1",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -62.4,
+     265.2,
+     -41.8
+    ],
+    [
+     -62.4,
+     255.75,
+     -41.8
+    ],
+    [
+     -62.4,
+     255.75,
+     -72.6
+    ],
+    [
+     -51.1,
+     255.75,
+     -72.6
+    ],
+    [
+     -51.1,
+     245.075,
+     -72.6
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 3.0,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-SL1",
+     "label": "cold water from riser SL-1 to the hose bibb by column 1102",
+     "open": true,
+     "high": 5.5
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper"
+  },
+  {
+   "name": "3/4\" cold water from SL-3",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -62.2,
+     265.2,
+     41.7
+    ],
+    [
+     -62.2,
+     258.75,
+     41.7
+    ],
+    [
+     -62.2,
+     258.75,
+     72.6
+    ],
+    [
+     -68.9,
+     258.75,
+     72.6
+    ],
+    [
+     -68.9,
+     245.075,
+     72.6
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 5.0,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-SL3-HB",
+     "label": "cold water from riser SL-3 to the hose bibb by column 1201",
+     "open": true,
+     "high": 5.5
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper"
+  },
+  {
+   "name": "1\" cold water from SL-4",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     62.6,
+     265.2,
+     41.7
+    ],
+    [
+     62.6,
+     258.25,
+     41.7
+    ],
+    [
+     62.6,
+     258.25,
+     69.0
+    ],
+    [
+     62.6,
+     260.89,
+     69.0
+    ],
+    [
+     62.6,
+     260.89,
+     92.8
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 2.2,
+     "up": [
+      0,
+      1,
+      0
+     ],
+     "id": "CW-SL4",
+     "label": "cold water from riser SL-4 to this room's hose bibbs",
+     "open": true,
+     "high": 6
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper"
+  },
+  {
+   "name": "3/4\" cold water to column 327",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     62.6,
+     260.89,
+     93.05
+    ],
+    [
+     62.6,
+     260.89,
+     93.75
+    ],
+    [
+     28.0,
+     260.89,
+     93.75
+    ],
+    [
+     28.0,
+     260.5,
+     93.75
+    ],
+    [
+     8.1,
+     260.5,
+     93.75
+    ],
+    [
+     8.1,
+     260.5,
+     101.7
+    ],
+    [
+     8.1,
+     245.075,
+     101.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper",
+   "joins": "1\" cold water from SL-4"
+  },
+  {
+   "name": "3/4\" cold water to column 309",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     62.6,
+     260.89,
+     92.2
+    ],
+    [
+     63.75,
+     260.89,
+     92.2
+    ],
+    [
+     63.75,
+     260.89,
+     93.25
+    ],
+    [
+     63.75,
+     260.64,
+     93.25
+    ],
+    [
+     71.65,
+     260.64,
+     93.25
+    ],
+    [
+     71.65,
+     260.64,
+     101.7
+    ],
+    [
+     71.65,
+     245.075,
+     101.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper",
+   "r": 1.0
+  },
+  {
+   "name": "3/4\" cold water to column 807",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     62.6,
+     258.25,
+     45.6
+    ],
+    [
+     67.2,
+     258.25,
+     45.6
+    ],
+    [
+     67.2,
+     258.25,
+     5.5
+    ],
+    [
+     67.2,
+     245.075,
+     5.5
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6 (its height and its way round the ducts ASSUMED)",
+   "mat": "copper"
+  },
+  {
+   "name": "4\" soil stack SL-1",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     242.0,
+     -41.3
+    ],
+    [
+     -63.8,
+     265.2,
+     -41.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "3\" vent stack SL-1",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     242.0,
+     -39.6
+    ],
+    [
+     -63.8,
+     265.2,
+     -39.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "4\" soil stack SL-2",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     64.17,
+     242.0,
+     -41.6
+    ],
+    [
+     64.17,
+     265.2,
+     -41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "3\" vent stack SL-2",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     64.17,
+     242.0,
+     -40.3
+    ],
+    [
+     64.17,
+     265.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "4\" soil stack SL-3",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     242.0,
+     40.9
+    ],
+    [
+     -63.8,
+     265.2,
+     40.9
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "3\" vent stack SL-3",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     242.0,
+     39.4
+    ],
+    [
+     -63.8,
+     265.2,
+     39.4
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "4\" soil stack SL-4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     63.9,
+     242.0,
+     41.6
+    ],
+    [
+     63.9,
+     265.2,
+     41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "3\" vent stack SL-4",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     63.9,
+     242.0,
+     40.5
+    ],
+    [
+     63.9,
+     265.2,
+     40.5
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "3\" vent by column 903",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -25.395,
+     242.0,
+     22.8
+    ],
+    [
+     -25.395,
+     265.2,
+     22.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-2 rev 4, P-A-3 rev 6"
+  },
+  {
+   "name": "1 1/2\" sump pump discharge, north",
+   "sys": "SD",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     8.1,
+     236.0,
+     -90.9833
+    ],
+    [
+     8.1,
+     243.45,
+     -90.9833
+    ],
+    [
+     5.6,
+     243.45,
+     -90.9833
+    ],
+    [
+     5.6,
+     242.45,
+     -90.9833
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 5.0,
+     "up": [
+      1,
+      0,
+      0
+     ],
+     "id": "SD-N",
+     "label": "sump pump discharge, north condensate pit",
+     "open": true,
+     "high": 7
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4: \"sump pump discharge, spill to F.D.\"; P-A-94 rev 5",
+   "mat": "copper",
+   "end": "flange",
+   "fits": [
+    [
+     0,
+     3.6,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "1 1/2\" sump pump discharge, south",
+   "sys": "SD",
+   "size": 1.5,
+   "ins": 0,
+   "pts": [
+    [
+     -13.9,
+     236.0,
+     89.1167
+    ],
+    [
+     -13.9,
+     243.45,
+     89.1167
+    ],
+    [
+     -16.4,
+     243.45,
+     89.1167
+    ],
+    [
+     -16.4,
+     242.45,
+     89.1167
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 5.0,
+     "up": [
+      1,
+      0,
+      0
+     ],
+     "id": "SD-S",
+     "label": "sump pump discharge, south condensate pit",
+     "open": true,
+     "high": 7
+    }
+   ],
+   "red": [],
+   "src": "P-A-2 rev 4: \"sump pump discharge, spill to F.D.\"; P-A-94 rev 5",
+   "mat": "copper",
+   "end": "flange",
+   "fits": [
+    [
+     0,
+     3.6,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "1 1/4\" sump pump discharge, F.E. 50",
+   "sys": "SD",
+   "size": 1.25,
+   "ins": 0,
+   "pts": [
+    [
+     -4.8958,
+     226.5833,
+     0.3084
+    ],
+    [
+     -4.8958,
+     228.6,
+     0.3084
+    ],
+    [
+     -4.8958,
+     228.6,
+     -1.5
+    ],
+    [
+     -3.89,
+     228.6,
+     -1.5
+    ],
+    [
+     -3.89,
+     240.6,
+     -1.5
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 3,
+     "at": 4.4,
+     "up": [
+      0,
+      0,
+      -1
+     ],
+     "id": "SD-FE50",
+     "label": "sump pump discharge, Freight Elevator 50's pit",
+     "open": true,
+     "high": 7
+    }
+   ],
+   "red": [],
+   "src": "P-A-94 rev 5: 20 gpm, 25 ft, 1/3 hp; its way out through the pit's wall to the drain under the slab ASSUMED",
+   "mat": "copper",
+   "end": "flange",
+   "fits": [
+    [
+     3,
+     3.0,
+     "check"
+    ]
+   ]
+  }
+ ],
+ "sumps": [
+  {
+   "n": "north condensate pit",
+   "at": [
+    8.1,
+    -91.5
+   ],
+   "el": 235.25,
+   "gpm": 30,
+   "hp": "1/2",
+   "unit": "SP-S5-1"
+  },
+  {
+   "n": "south condensate pit",
+   "at": [
+    -13.9,
+    88.6
+   ],
+   "el": 235.25,
+   "gpm": 30,
+   "hp": "1/2",
+   "unit": "SP-S5-2"
+  },
+  {
+   "n": "Freight Elevator 50's pit",
+   "at": [
+    -4.8958,
+    -0.2083
+   ],
+   "el": 225.8333,
+   "gpm": 20,
+   "hp": "1/3",
+   "unit": "SP-FE50"
+  }
+ ],
+ "drains": [
+  [
+   5.6,
+   242.0,
+   -90.9833
+  ],
+  [
+   -16.4,
+   242.0,
+   89.1167
+  ]
+ ],
+ "bibbs": [
+  {
+   "n": "by column 1102",
+   "at": [
+    -51.1,
+    245.0,
+    -72.6
+   ],
+   "way": [
+    0,
+    0,
+    -1
+   ],
+   "id": "HB-1102"
+  },
+  {
+   "n": "by column 1105",
+   "at": [
+    8.9,
+    245.0,
+    -72.6
+   ],
+   "way": [
+    0,
+    0,
+    -1
+   ],
+   "id": "HB-1105"
+  },
+  {
+   "n": "by column 1108",
+   "at": [
+    68.9,
+    245.0,
+    -72.6
+   ],
+   "way": [
+    0,
+    0,
+    -1
+   ],
+   "id": "HB-1108"
+  },
+  {
+   "n": "by column 1201",
+   "at": [
+    -68.9,
+    245.0,
+    72.6
+   ],
+   "way": [
+    0,
+    0,
+    1
+   ],
+   "id": "HB-1201"
+  },
+  {
+   "n": "by column 130",
+   "at": [
+    1.9,
+    245.0,
+    -101.7
+   ],
+   "way": [
+    0,
+    0,
+    1
+   ],
+   "id": "HB-130"
+  },
+  {
+   "n": "by column 327",
+   "at": [
+    8.1,
+    245.0,
+    101.7
+   ],
+   "way": [
+    0,
+    0,
+    -1
+   ],
+   "id": "HB-327"
+  },
+  {
+   "n": "by column 309",
+   "at": [
+    71.65,
+    245.0,
+    101.7
+   ],
+   "way": [
+    0,
+    0,
+    -1
+   ],
+   "id": "HB-309"
+  },
+  {
+   "n": "by column 807",
+   "at": [
+    67.2,
+    245.0,
+    5.5
+   ],
+   "way": [
+    1,
+    0,
+    0
+   ],
+   "id": "HB-807"
+  }
+ ]
+}
