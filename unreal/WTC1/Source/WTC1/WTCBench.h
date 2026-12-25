@@ -4,7 +4,7 @@
 //               and moved 3 s to the next, then the sun turned 60 deg in 6 s at the pit's edge: frame times (from the second quarter-second
 //               of each phase), the game, render and RHI threads' and the GPU's time per frame (what `stat unit` reads), the process's memory
 //               at each stop; then a picture of each stop and of the sun turned 40 deg.  Writes <out>/bench.json and the pictures.
-//   -wtcsmoke   the main menu up, Explore, a walk, the plain-colour view: pictures with the interface, and what the cooked game has
+//   -wtcsmoke   the main menu up, Explore, a walk, a door opened and shut by its closer in the lamps' light, the plain-colour view: pictures with the interface, and what the cooked game has
 //               (the site's pieces, the ways, the sounds, the plain view's materials; where it saves).  Writes <out>/smoke.json.
 //   -wtcsound   v2.7.14: every sound, one after another, with the time of each, for Windows' level meter of this process (scripts/meter.ps1, read by
 //               run.py sound): what the speakers are given.  Writes <out>/sound.json.
@@ -79,6 +79,8 @@ private:
 
 	TWeakObjectPtr<AWTCPlayerController> PC;
 	TWeakObjectPtr<AWTCCharacter> Body;
+	TWeakObjectPtr<class AWTCDoor> Door;   // v2.15.16: the smoke check's
+	FTransform WalkedTo;
 	TWeakObjectPtr<ADirectionalLight> Sun;
 	TWeakObjectPtr<const AWTCStops> Stops;
 

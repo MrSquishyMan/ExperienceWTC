@@ -2,9 +2,12 @@
 
 #include "WTCAudio.h"
 #include "WTCCharacter.h"
+#include "WTCDoor.h"
 #include "WTCPlayerController.h"
 #include "Components/SceneComponent.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/RectLight.h"
+#include "Components/LightComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -99,6 +102,8 @@ bool UWTCBench::Start()
 		Plan.Add({ TEXT("menu"), TEXT("the main menu"), 8.f });
 		Plan.Add({ TEXT("explore"), TEXT("Explore"), 4.f });
 		Plan.Add({ TEXT("walk"), TEXT("a walk"), 3.f });
+		Plan.Add({ TEXT("door"), TEXT("Stair 3's door at B6 opened, by the lamps' light"), 6.f });   // v2.15.16
+		Plan.Add({ TEXT("shut"), TEXT("and shut by its closer"), 7.f });
 		Plan.Add({ TEXT("night"), TEXT("the clock dragged to 11 at night"), 4.f });   // v2.8.9
 		Plan.Add({ TEXT("morning"), TEXT("and back to 8 in the morning"), 1.f });
 		Plan.Add({ TEXT("plain"), TEXT("the True-Color view"), 3.f });
@@ -207,6 +212,18 @@ void UWTCBench::Begin(FPhase& P)
 			if (Body.IsValid()) Body->Drive(0.f, 0.f, false, false, false);
 		}
 		else if (P.Kind == TEXT("walk") && Body.IsValid()) { Body->Drive(1.f, 0.f, false, false, false); Notes.Add(FString::Printf(TEXT("walk from %s"), *Body->GetActorLocation().ToString())); }
+		else if (P.Kind == TEXT("door") && Body.IsValid())
+		{
+			int32 Doors = 0, Lit = 0, Dark = 0;
+			for (TActorIterator<AWTCDoor> It(GetWorld()); It; ++It) { ++Doors; if (It->Index == 10) Door = *It; }
+			for (TActorIterator<ARectLight> It(GetWorld()); It; ++It) if (It->ActorHasTag(TEXT("lamp"))) ++(It->GetLightComponent()->IsVisible() ? Lit : Dark);
+			Notes.Add(FString::Printf(TEXT("doors: %d; lamps lit: %d, out: %d"), Doors, Lit, Dark));
+			WalkedTo = Body->GetActorTransform();
+			// (from the corridor, x 17.6, z 18.2 feet, El 247.3, to the door)
+			const FVector Eye(17.6 * 30.48, 18.2 * 30.48, (247.3 - 302.0) * 30.48), To(16.9 * 30.48, 11.3 * 30.48, (247.0 - 302.0) * 30.48);
+			Body->SetEyeAt(Eye, (To - Eye).Rotation());
+			if (Door.IsValid()) Door->Toggle();
+		}
 		else if (P.Kind == TEXT("plain")) Notes.Add(FString::Printf(TEXT("plain view asked: %d"), C->SetOption(TEXT("view"), 1.f) ? 1 : 0));
 		else if (P.Kind == TEXT("lit")) C->SetOption(TEXT("view"), 0.f);
 		else if (P.Kind == TEXT("night"))
@@ -230,6 +247,11 @@ void UWTCBench::During(FPhase& P)
 	{
 		if (P.Kind == TEXT("menu") && T >= 6.f && !bShot) Shot(TEXT("smoke_1_menu"), true);
 		if (P.Kind == TEXT("explore") && T >= 3.f && !bShot) Shot(TEXT("smoke_2_walk"), true);
+		if (P.Kind == TEXT("door") && T >= 2.f && !bShot)
+		{
+			Shot(TEXT("smoke_2b_door"), true);
+			Notes.Add(FString::Printf(TEXT("the door open: %.2f"), Door.IsValid() ? Door->GetOpen() : -1.f));
+		}
 		if (P.Kind == TEXT("plain") && T >= 2.5f && !bShot) Shot(TEXT("smoke_3_plain"), true);
 		if (P.Kind == TEXT("night") && T >= 3.f && !bShot)
 		{
@@ -277,6 +299,11 @@ void UWTCBench::End(FPhase& P)
 			Body->Drive(0.f, 0.f, false, false, false);
 			double S = 0.0; for (float X : Dt) S += X;
 			Notes.Add(FString::Printf(TEXT("walk to %s at %.1f fps, on %s"), *Body->GetActorLocation().ToString(), Dt.IsEmpty() ? 0.0 : Dt.Num() / (S / 1000.0), *Body->GetUnderfoot()));
+		}
+		if (P.Kind == TEXT("shut") && Body.IsValid())
+		{
+			Notes.Add(FString::Printf(TEXT("the door shut by its closer: %.2f"), Door.IsValid() ? Door->GetOpen() : -1.f));
+			Body->SetGod(false); Body->SetActorTransform(WalkedTo);
 		}
 		if (P.Kind == TEXT("plain") && PC.IsValid())
 			Notes.Add(FString::Printf(TEXT("True-Color view on: %d"), PC->IsPlainView() ? 1 : 0));
