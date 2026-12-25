@@ -32,6 +32,38 @@ def rot(fwd):   # as bench.py: the forward vector (glTF) -> Unreal's rotation
     return unreal.Rotator(roll=0.0, pitch=math.degrees(math.asin(max(-1, min(1, f[2])))), yaw=math.degrees(math.atan2(f[1], f[0])))
 def stop(name, s): return struct(unreal.WTCStop, name=name, eye=v3(ue(s['eye'])), look=rot(s['forward']))
 
+def lamps(info):
+    """v2.15.16: the fixtures' light: one rectangular light to each (its place, size, way, lumens and colour from site.json `emitters`), its shadows and its share of the frame MegaLights';
+    the tubes themselves shine as bright as such a tube is (T12, 40 W, 2,900 lm: about 6,400 cd/m2), by one switch for all (MPC_Lamps `On`: WTCSite, the Options' electrical system).
+    The tubes are out of the bounced light's rays: that light is the rectangles' already."""
+    eal, mel, tools = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary, unreal.AssetToolsHelpers.get_asset_tools(); F = '/Game/Lamps'
+    if eal.does_asset_exist(f'{F}/MPC_Lamps') and eal.does_asset_exist(f'{F}/M_Lamp'): m = eal.load_asset(f'{F}/M_Lamp')
+    else:
+        c = tools.create_asset('MPC_Lamps', F, unreal.MaterialParameterCollection, unreal.MaterialParameterCollectionFactoryNew())
+        p = unreal.CollectionScalarParameter(); p.set_editor_property('parameter_name', 'On'); p.set_editor_property('default_value', 1.0); c.set_editor_property('scalar_parameters', [p])
+        m = tools.create_asset('M_Lamp', F, unreal.Material, unreal.MaterialFactoryNew()); X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y)
+        on = X(unreal.MaterialExpressionCollectionParameter, -600, 200); on.set_editor_property('collection', c); on.set_editor_property('parameter_name', 'On')
+        glow = X(unreal.MaterialExpressionConstant3Vector, -600, 0); glow.set_editor_property('constant', unreal.LinearColor(6250.0, 6400.0, 6700.0, 1.0))
+        mul = X(unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(glow, '', mul, 'A'); mel.connect_material_expressions(on, '', mul, 'B')
+        base = X(unreal.MaterialExpressionConstant3Vector, -300, -200); base.set_editor_property('constant', unreal.LinearColor(0.90, 0.91, 0.92, 1.0)); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', 0.3)
+        P = unreal.MaterialProperty; mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
+        m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(c); eal.save_loaded_asset(m); log('M_Lamp and MPC_Lamps built')
+    n = 0
+    for a in eas.get_all_level_actors():
+        if isinstance(a, unreal.StaticMeshActor) and '__lamp__' in a.get_actor_label():
+            c = a.static_mesh_component; c.set_material(0, m); c.set_editor_property('visible_in_ray_tracing', False); c.set_editor_property('affect_dynamic_indirect_lighting', False); c.set_editor_property('cast_shadow', False); n += 1
+    old = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.RectLight)]
+    for a in old: eas.destroy_actor(a)
+    E = info['emitters']; CM = 100.0; ln = lambda v: math.sqrt(sum(x * x for x in v))
+    for e in E:
+        u, v = ue(e['u']), ue(e['v']); a = eas.spawn_actor_from_class(unreal.RectLight, v3(ue(e['c'])), unreal.MathLibrary.make_rot_from_xy(v3(ue(e['n'])), v3(u)))
+        a.set_actor_label(f"Lamp {e['id']:03d} {e['circuit']}"); a.set_folder_path('Lamps'); a.set_editor_property('tags', ['lamp', e['circuit']]); c = a.get_component_by_class(unreal.RectLightComponent)
+        top = max(e['color'])
+        for k, x in (('mobility', unreal.ComponentMobility.MOVABLE), ('intensity_units', unreal.LightUnits.LUMENS), ('intensity', float(e['lumens'])), ('source_width', 2 * ln(u)), ('source_height', 2 * ln(v)),
+                     ('barn_door_angle', 88.0), ('barn_door_length', 0.0), ('attenuation_radius', 3000.0 if e['lumens'] > 1000 else 600.0), ('cast_shadows', True)): c.set_editor_property(k, x)
+        c.set_light_color(unreal.LinearColor(*[x / top for x in e['color']], 1.0), True)
+    log(f'lamps: {len(E)} lights placed (old ones {len(old)}), {n} pieces of tubes shine')
+
 def build():
     world = ues.get_editor_world()
     if not world or world.get_name() != 'Site': log('level', MAP, 'loaded', les.load_level(MAP))
@@ -79,6 +111,7 @@ def build():
     n = len(st.get_editor_property('stops')); log(f'old stops removed {len(olds)}; placed: {n} stops and the spawn')
     for s in st.get_editor_property('stops'): log('  stop', s.get_editor_property('name'), [round(x) for x in (s.get_editor_property('eye').x, s.get_editor_property('eye').y, s.get_editor_property('eye').z)])
     if n != len(info['stops']): raise RuntimeError(f'placed {n} stops, site.json has {len(info["stops"])}')
+    lamps(info)
     les.save_current_level()
     log('saved')
 

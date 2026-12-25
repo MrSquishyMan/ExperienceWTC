@@ -140,6 +140,10 @@ private:
 	const int32* Group(const FString& Name) const { return const_cast<UWTCSettings*>(this)->Group(Name); }
 	bool* Shown(const FString& Layer);
 	bool* Working(const FString& System);
+public:
+	/** v2.15.16: a building system at work (the Options' Layers tab) */
+	bool IsSystemWorking(const FString& System) const { const bool* B = const_cast<UWTCSettings*>(this)->Working(System); return B && *B; }
+private:
 	float* Volume(const FString& Category);
 	const float* Volume(const FString& Category) const { return const_cast<UWTCSettings*>(this)->Volume(Category); }
 	/** the viewer's rule (src/ui/settings.ts enforce): a system works only while its layer is shown */

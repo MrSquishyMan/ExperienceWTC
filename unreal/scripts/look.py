@@ -105,6 +105,8 @@ def step(dt):
     if not st['placed']:
         for c in v.get('cvars', []): con(c)
         if 'post' in v: post(v['post'])
+        if 'lamp_reach' in v:   # v2.15.16: how far the fixtures' light is reckoned (cm), tried without building the map
+            for l in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RectLight): l.get_component_by_class(unreal.RectLightComponent).set_attenuation_radius(v['lamp_reach'])
         for k, x in v.get('options', {}).items(): pc.set_option(k, x)   # v2.10.8: a layer hidden, as in the Options
         if 'time' in v: h, m, *s = [int(x) for x in v['time'].split(':')]; pc.set_time_of_day(h * 3600 + m * 60 + (s[0] if s else 0))   # v2.8.9: the clock
         if 'torch' in v: pawn.set_torch(bool(v['torch']))   # v2.14.10: the flashlight
@@ -119,7 +121,7 @@ def step(dt):
         con('HighResShot 1'); asked.append(os.path.join(SHOTS, v['name'] + '.png')); st['shot'] = True
         ev = sum(e[0] for e in st['ev']) / max(1, len(st['ev'])); lum = sum(e[1] for e in st['ev']) / max(1, len(st['ev']))
         R['views'].append({'name': v['name'], 'eye': v['eye'], 'at': v['at'], 'cvars': v.get('cvars', []), 'clock': pc.get_clock_text(), 'sun': [round(pc.get_sun_angles().x, 2), round(pc.get_sun_angles().y, 2)], 'ev100': round(ev, 2), 'luminance': round(lum, 4)})
-        log(f"view {v['name']}: {pc.get_clock_text()}, EV100 {ev:.2f}, the scene's average {lum:.4g} cd/m2")
+        log(f"view {v['name']}: {' | '.join(pc.get_info_text().split(chr(10))[:3])}; {pc.get_clock_text()}, EV100 {ev:.2f}, the scene's average {lum:.4g} cd/m2")
     if st['shot'] and st['t'] >= settle + 1.0: st.update(i=st['i'] + 1, placed=False, t=0.0)
 
 def finish():

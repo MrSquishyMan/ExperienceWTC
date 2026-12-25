@@ -73,6 +73,10 @@ private:
 
 	/** the sun, the sky light, the sky and the fog: off in the True-Color view */
 	TArray<TWeakObjectPtr<USceneComponent>> Light;
+	/** v2.15.16: the fixtures' lights (build_ways.py), lit while the electrical system works; not in the True-Color view */
+	TArray<TWeakObjectPtr<USceneComponent>> Lamps;
+	bool bLampsNow = true;
+	void SetLamps(bool bOn);
 
 	float DuskNow = 0.f;
 	bool bTurningNow = false, bEyeNow = false;

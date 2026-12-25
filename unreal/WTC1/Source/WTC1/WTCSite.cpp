@@ -10,6 +10,7 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/PostProcessVolume.h"
+#include "Engine/RectLight.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -18,6 +19,8 @@
 #include "HAL/IConsoleManager.h"
 #include "HAL/PlatformTime.h"
 #include "Materials/MaterialInterface.h"
+#include "Materials/MaterialParameterCollection.h"
+#include "Materials/MaterialParameterCollectionInstance.h"
 #include "SceneView.h"
 #include "SceneViewExtension.h"
 #include <atomic>
@@ -99,6 +102,7 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 	// the light the True-Color view turns off
 	for (TActorIterator<AActor> It(&InWorld); It; ++It)
 	{
+		if (const ARectLight* R = Cast<ARectLight>(*It); R && R->ActorHasTag(TEXT("lamp"))) { Lamps.Add(R->GetLightComponent()); continue; }
 		if (ADirectionalLight* D = Cast<ADirectionalLight>(*It)) Light.Add(D->GetLightComponent());
 		else if (ASkyLight* S = Cast<ASkyLight>(*It)) Light.Add(S->GetLightComponent());
 		else if (AExponentialHeightFog* F = Cast<AExponentialHeightFog>(*It)) Light.Add(F->GetComponent());
@@ -169,6 +173,18 @@ void UWTCSite::Apply(const UWTCSettings& S)
 		}
 	}
 	SetPlain(S.bPlainColour && PlainPost);
+	SetLamps(S.IsSystemWorking(TEXT("electrical")) && !bPlainNow);
+}
+
+void UWTCSite::SetLamps(bool bOn)
+{
+	if (bOn == bLampsNow) return;
+	bLampsNow = bOn;
+	for (const TWeakObjectPtr<USceneComponent>& L : Lamps)
+		if (USceneComponent* C = L.Get()) C->SetVisibility(bOn);
+	if (UMaterialParameterCollection* P = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Lamps/MPC_Lamps.MPC_Lamps")))
+		if (UMaterialParameterCollectionInstance* I = GetWorld()->GetParameterCollectionInstance(P)) I->SetScalarParameterValue(TEXT("On"), bOn ? 1.f : 0.f);
+	UE_LOG(LogWTCSite, Display, TEXT("%d lamps %s"), Lamps.Num(), bOn ? TEXT("lit") : TEXT("out"));
 }
 
 void UWTCSite::SetPlain(bool bPlain)
