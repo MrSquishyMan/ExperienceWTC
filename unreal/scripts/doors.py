@@ -22,15 +22,12 @@ def stand(p, at):
     pawn.set_god(False)   # on its feet
 AWAY = ([-60 * FT, 60 * FT, (247.4 - 302) * FT], [0, 40 * FT, (247 - 302) * FT])
 
-# v2.15.19: a leaf that slides (F.E. 50's hoistway doors): its place goes, its turn does not
-def slides(d): m = d['movers'][0]; return not d.get('valve') and abs(m['yaw'][-1] - m['yaw'][0]) < 0.01
-
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.drive(0.0, 0.0, False, False, False); yield 6.0
     D = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}
     check('every door is in the game', sorted(D) == list(range(len(info))), f'{len(D)} of {len(info)}')
     for i, d in enumerate(info):
-        if slides(d) or d.get('valve'): continue
+        if d.get('lift') or d.get('valve'): continue
         a, m = D[i], d['movers'][0]; name = f"door {i:02d}, {d['label']}"; y0, y1 = (math.radians(y) for y in (m['yaw'][0], m['yaw'][-1]))
         along, out, piv = (-math.sin(y0), math.cos(y0)), (-math.sin(y1), math.cos(y1)), m['at'][0]   # the leaf from its hinge, shut and open
         mid = [piv[0] + along[0] * d['reach'] / 2, piv[1] + along[1] * d['reach'] / 2, piv[2] + 2.6 * FT]; eye = [mid[0] - out[0] * 2.9 * FT, mid[1] - out[1] * 2.9 * FT, piv[2] + 5.3 * FT]
@@ -79,22 +76,7 @@ def steps():
         if pawn.use() is False: pawn.set_eye_at(unreal.Vector(q[0], q[1], q[2] + 10), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(q[0], q[1], q[2] + 10), unreal.Vector(p[0], p[1], p[2] + 4.5))); yield 0.3; pawn.use()
         yield 1.0; mid = a.get_open(); turned = w.get_actor_rotation() != r0; yield 3.6; full = a.get_open(); pawn.use(); yield 4.6
         check(f"{d['label']}: its wheel turns open and shut", 0.15 < mid < 0.4 and turned and full > 0.999 and a.get_open() < 0.001, f'{mid:.2f}, {full:.2f}, {a.get_open():.2f}')
-    # v2.15.19: the hoistway doors: from the corridor, and from the pit's ladder: its way out
-    S = [i for i, d in enumerate(info) if slides(d)]
-    if S:
-        i = S[0]; a, d, piv = D[i], info[i], info[i]['movers'][0]['at'][0]; b = D[d['mate']]; lead = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; home = lead.get_actor_location(); l = WAYS['ladders'][2]
-        gone = lambda: math.hypot(lead.get_actor_location().x - home.x, lead.get_actor_location().y - home.y); m = d['movers'][0]; far = math.hypot(m['at'][-1][0] - m['at'][0][0], m['at'][-1][1] - m['at'][0][1])
-        look = [piv[0] - 25, piv[1], piv[2] + 4 * FT]; stand([piv[0] - 25, piv[1] + 3.4 * FT, piv[2] + 5.3 * FT], look); yield 0.6; shot('lift_shut'); h = pawn.get_hint(); used = pawn.use(); yield 0.5; shot('lift_half'); yield 0.9
-        check(f"door {i:02d}, {d['label']}: E slides both leaves aside", used and h.endswith('open the door') and a.get_open() > 0.999 and b.get_open() > 0.999 and abs(gone() - far) < 0.1, f'hint {h!r}, {gone():.1f} cm of {far:.1f}'); shot('lift_open'); yield 0.4
-        stand(*AWAY); yield 5.0; check(f"door {i:02d}: its closer shuts it", a.get_open() < 0.001 and gone() < 0.01, f'{a.get_open():.2f}, {gone():.3f} cm')
-        # on the pit's ladder, at its top: shut, there is no way off; E opens the doors from there, W then steps out on to the corridor's floor
-        stand([l['foot'][0], l['foot'][1], l['bottom'] + 5.4 * FT], [l['hang'][0] + l['wall'][0] * 35, l['hang'][1] + l['wall'][1] * 35, l['bottom'] + 4.5 * FT]); yield 0.5; took = pawn.use(); yield 0.4; pawn.drive(1.0, 0.0, False, False, False); yield (l['top'] - l['bottom']) / 158.5 + 1.0
-        z = pawn.get_actor_location().z; held = pawn.get_hold(); check("F.E. 50's ladder: with the doors shut the body stops at its top", took and held == 'ladder 2', f'hold {held!r}')
-        pawn.drive(0.0, 0.0, False, False, False); e = pawn.get_actor_location(); yaw = math.degrees(math.atan2(piv[1] - e.y, piv[0] - 25 - e.x)); pawn.set_look(unreal.Rotator(roll=0.0, pitch=-5.0, yaw=yaw)); yield 0.4; shot('lift_from_ladder'); h = pawn.get_hint(); used = pawn.use(); yield 1.4
-        check('E from the ladder opens the doors', used and h.endswith('open the door') and a.get_open() > 0.999 and pawn.get_hold() == 'ladder 2', f'hint {h!r}, {a.get_open():.2f}, hold {pawn.get_hold()!r}'); shot('lift_way_out'); yield 0.4
-        pawn.drive(1.0, 0.0, False, False, False); yield 0.35; pawn.drive(0.0, 0.0, False, False, False); yield 0.7; e = pawn.get_actor_location(); off = math.hypot(e.x - l['head'][0], e.y - l['head'][1])
-        check('and W steps off on to the floor outside them', pawn.get_hold() == '' and off < 40 and abs(e.z - z) < 25, f'{off:.0f} cm from the step-off point, {e.z - z:+.0f} cm, hold {pawn.get_hold()!r}')
-        stand(*AWAY); yield 5.0
+    # (v2.16.0: F.E. 50's doors are opened by its controls, no hand: scripts/lift.py)
     # from the other side it opens by its knob: the bar stays out
     for i in (10, 13):
         d, a = info[i], D[i]; m = d['movers'][0]; y0, y1 = (math.radians(y) for y in (m['yaw'][0], m['yaw'][-1])); piv = m['at'][0]

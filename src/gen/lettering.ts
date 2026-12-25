@@ -11,6 +11,10 @@ function clip(p: Poly, a: number, b: number, c: number): Poly {
   p.forEach((q, i) => { const r = p[(i + 1) % p.length], s = v(q), t = v(r); if (s <= 1e-9) out.push(q); if (s < -1e-9 && t > 1e-9 || s > 1e-9 && t < -1e-9) { const k = s / (s - t); out.push([q[0] + (r[0] - q[0]) * k, q[1] + (r[1] - q[1]) * k]); } });
   return out;
 }
+const areaOf = (p: Poly) => p.reduce((v, q, i) => { const r = p[(i + 1) % p.length]; return v + q[0] * r[1] - r[0] * q[1]; }, 0) / 2;
+const within = (p: Poly, x: number, y: number) => { const t = Math.sign(areaOf(p)); return p.every((a, i) => { const b = p[(i + 1) % p.length]; return t * ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) >= 0; }); };
+/** the steps of a rounded corner */
+let ARC = 5;
 /** a stroke along its middle line, its corners rounded by r, cut square at the ends, mitred where two pieces meet */
 function stroke(pts: P2[], closed = false, r = 0.22): Poly[] {
   const n = pts.length, L: P2[] = [];
@@ -18,7 +22,7 @@ function stroke(pts: P2[], closed = false, r = 0.22): Poly[] {
     if (!closed && (i === 0 || i === n - 1)) { L.push(p); return; }
     const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]);
     const q = Math.min(r, la / (closed || i > 1 ? 2 : 1), lb / (closed || i < n - 2 ? 2 : 1)), u: P2 = [(a[0] - p[0]) / la, (a[1] - p[1]) / la], v: P2 = [(b[0] - p[0]) / lb, (b[1] - p[1]) / lb];
-    for (let k = 0; k <= 5; k++) { const t = Math.PI / 2 * k / 5, s = 1 - Math.sin(t), c = 1 - Math.cos(t); L.push([p[0] + (u[0] * s + v[0] * c) * q, p[1] + (u[1] * s + v[1] * c) * q]); }   // (all its corners are square)
+    for (let k = 0; k <= ARC; k++) { const t = Math.PI / 2 * k / ARC, s = 1 - Math.sin(t), c = 1 - Math.cos(t); L.push([p[0] + (u[0] * s + v[0] * c) * q, p[1] + (u[1] * s + v[1] * c) * q]); }   // (all its corners are square)
   });
   const M = L.filter((p, i) => i === 0 || Math.hypot(p[0] - L[i - 1][0], p[1] - L[i - 1][1]) > 1e-6), m = M.length;
   if (closed && Math.hypot(M[0][0] - M[m - 1][0], M[0][1] - M[m - 1][1]) < 1e-6) M.pop();
@@ -98,6 +102,11 @@ const G: Record<string, [number, () => Poly[]]> = {
   '4': [0.68, () => [rect(0.4, 0, 0.56, 1), rect(0, 0.2, 0.4, 0.35), rect(0.56, 0.2, 0.68, 0.35), [[0, 0.35], [0.17, 0.35], [0.4, 0.74], [0.4, 1]]]],
   '5': [0.64, () => [rect(0, 1 - S, 0.6, 1), rect(0, 0.42, S, 1 - S), ...stroke([[S, 0.52], [0.56, 0.52], [0.56, B], [H, B], [H, 0.24]], false, 0.21)]],
   '6': [0.66, () => stroke([[0.58, 0.76], [0.58, T], [H, T], [H, B], [0.58, B], [0.58, 0.54], [S, 0.54]], false, 0.21)],
+  // (v2.16.0: for the elevator's floors)
+  '7': [0.62, () => [rect(0, 1 - S, 0.62, 1), [[0.14, 0], [0.32, 0], [0.62, 1 - S], [0.44, 1 - S]]]],
+  '8': [0.66, () => [...stroke([[0.58, 0.54], [H, 0.54], [H, B], [0.58, B]], true, 0.15), ...stroke([[0.16, 0.62], [0.16, T], [0.5, T], [0.5, 0.62]], false, 0.18)]],
+  '9': [0.66, () => stroke([[0.58, 0.76], [0.58, T], [H, T], [H, B], [0.58, B], [0.58, 0.54], [S, 0.54]], false, 0.21).map(p => p.map(([x, y]): P2 => [0.66 - x, 1 - y]))],
+  '0': [0.66, () => stroke([[0.58, T], [H, T], [H, B], [0.58, B]], true)],
 };
 const GAP = 0.13;
 const glyph = (c: string) => { const g = G[c]; if (!g) throw new Error(`no letter ${c} (src/gen/lettering.ts)`); return g; };
@@ -105,10 +114,22 @@ const glyph = (c: string) => { const g = G[c]; if (!g) throw new Error(`no lette
 export const textWidth = (t: string): number => [...t].reduce((v, c) => v + glyph(c)[0] + GAP, -GAP);
 /** a line of letters `h` high, its foot at y, its middle (or, left: its start) at z, standing `up` before the face at d = 0; `flip`: the frame's z runs from right to left as it is read */
 export function letter(K: Kit, t: string, z: number, y: number, h: number, up: number, mat: string, what: string, tag: string, flip: boolean, left = false) {
+  ARC = h < 0.25 / 12 ? 1 : h < 0.5 / 12 ? 2 : 5;   // (v2.16.0: the smaller the letter, the fewer the strips of a rounded corner: thinner than a hair they fall under the cuts' own tolerance)
   let x = left ? 0 : -textWidth(t) / 2; const f = flip ? -1 : 1;
   for (const c of t) {
     const [w, P] = glyph(c);
-    for (const p of P()) if (p.length > 2) K.prism([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], p.map(([a, b]): P2 => [z + f * (x + a) * h, y + b * h]), -up, 0, mat, what, tag);
+    const L = P().filter(p => p.length > 2 && [0, 1].every(k => (Math.max(...p.map(q => q[k])) - Math.min(...p.map(q => q[k]))) * h > 6e-4));
+    for (const p of L) {
+      const so = K.prism([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], p.map(([a, b]): P2 => [z + f * (x + a) * h, y + b * h]), -up, 0, mat, what, tag);
+      // (v2.16.0: the sides that stand inside the letter's own other strokes are not built; the same order of sides as Kit.prism's)
+      const X0 = Math.min(...p.map(q => q[0])), X1 = Math.max(...p.map(q => q[0])), Y0 = Math.min(...p.map(q => q[1])), Y1 = Math.max(...p.map(q => q[1])), turn = Math.sign(areaOf(p)), on = (a: number, b: number) => Math.abs(a - b) * h < 1e-7; let cut = 0;
+      p.forEach((a, i) => {
+        const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l * h < 1e-9) return;
+        const side = on(a[0], b[0]) && on(a[0], X0) ? (f > 0 ? 1 : 0) : on(a[0], b[0]) && on(a[0], X1) ? (f > 0 ? 0 : 1) : on(a[1], b[1]) && on(a[1], Y0) ? 3 : on(a[1], b[1]) && on(a[1], Y1) ? 2 : 6 + cut++;
+        const n = [turn * (b[1] - a[1]) / l * 2e-3, turn * (a[0] - b[0]) / l * 2e-3];
+        if ([0.04, 0.25, 0.5, 0.75, 0.96].every(t => L.some(q => q !== p && within(q, a[0] + (b[0] - a[0]) * t + n[0], a[1] + (b[1] - a[1]) * t + n[1])))) so.faces &= ~(1 << side);
+      });
+    }
     x += w + GAP;
   }
 }

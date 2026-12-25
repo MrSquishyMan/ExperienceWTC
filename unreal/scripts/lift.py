@@ -1,0 +1,89 @@
+"""v2.16.0: Freight Elevator 50's controls tried in the game window (python unreal/run.py lift, 1 1/2 minutes): the body looks at each, reads the hint, uses it as E does; what follows is held
+against Manual No. 20's rules (src/gen/lift.ts; tools/plans/lift_check.ts tries those alone).  Pictures of the call, the door, the car and its panels.  unreal/import/lift_log.txt, shots/lift.
+"""
+import glob, json, math, os, shutil, time
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__)); IMPORT = os.path.normpath(os.path.join(HERE, '..', 'import')); FT = 30.48
+SHOTS = os.path.join(IMPORT, 'shots', 'lift'); os.makedirs(SHOTS, exist_ok=True)
+LOG = open(os.path.join(IMPORT, 'lift_log.txt'), 'w', encoding='utf-8'); T0 = time.time(); R, shots = [], []
+def log(*a):
+    s = f'[{time.time() - T0:7.1f}s] ' + ' '.join(str(x) for x in a); unreal.log(s); LOG.write(s + '\n'); LOG.flush()
+def check(what, ok, detail=''): R.append(bool(ok)); log('ok  ' if ok else 'FAIL', what, detail)
+INFO = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8')); L = INFO['lifts'][0]; C = {c['id']: c for c in L['controls']}; DOOR = INFO['doors'][L['doors'][0]]
+world = unreal.find_object(None, '/Game/Maps/Site.Site'); pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
+lift = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCLift)
+D = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}; door, mate = (D[i] for i in L['doors'])
+con = lambda c: unreal.SystemLibrary.execute_console_command(world, c); V = lambda p: unreal.Vector(*p)
+def shot(n): con('HighResShot 1'); shots.append(n)
+piv = DOOR['movers'][0]['at'][0]; floor = (242 - 302) * FT; EYE = floor + 5.3 * FT; X0 = sum(INFO['doors'][i]['movers'][0]['at'][0][0] for i in L['doors']) / 2   # the doors' middle
+def view(p, q, fly=True):
+    pawn.set_eye_at(V(p), unreal.MathLibrary.find_look_at_rotation(V(p), V(q)))
+    pawn.set_god(fly)
+def before(c, off=2.0):   # an arm's length before a control, on its feet, at the eyes' height
+    a, o = c['at'], c['out']; return [a[0] + o[0] * off * FT, a[1] + o[1] * off * FT, EYE], a
+on = lift.is_on; lit = lift.is_lit; o = lambda: door.get_open()
+
+def steps():
+    pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.drive(0.0, 0.0, False, False, False); yield 5.0
+    check('the elevator is there with all its controls', lift and len(lift.get_editor_property('controls')) == len(C), f"{len(C)} controls, {len(lift.get_editor_property('glows'))} kinds of lamps")
+    check('each control has its pieces in the map', all(len(c.get_editor_property('pieces')) > 0 for c in lift.get_editor_property('controls')))
+    lum = lift.get_lumens(); check("the car's lamps are lit", lum > 10000, f'{lum:.0f} lm')
+    # from the lobby: the doors by hand: nothing; the button: bell, lantern, both leaves and the car's with them
+    view([X0, piv[1] + 4.6 * FT, EYE], [X0 - 25, piv[1], floor + 4 * FT], False); yield 1.0; h = pawn.get_hint(); u = pawn.use(); yield 0.3
+    check('the hoistway doors do not open by hand', h == '' and o() == 0, f'hint {h!r}'); shot('1_lobby'); yield 0.4
+    p, q = before(C['hall']); view(p, q, False); yield 0.9; h = pawn.get_hint(); n = lift.get_chimes(); pawn.use(); yield 0.35
+    check('the hall button calls it', h.endswith('call the elevator') and lift.get_chimes() == n + 1 and lit('lantern') and lit('b6') and 0 < o() < 1, f'hint {h!r}, {o():.2f}'); view([X0 + 20, piv[1] + 7 * FT, EYE], [X0, piv[1], floor + 5.2 * FT]); yield 0.15; shot('2_opening'); yield 1.2
+    check('both leaves stand open, the call answered', o() > 0.999 and mate.get_open() > 0.999 and not lit('b6') and lit('lantern')); shot('3_open'); yield 0.4
+    # in through the door on its feet
+    view([X0, piv[1] + 3.2 * FT, EYE], [X0, piv[1] - 6 * FT, EYE - 20], False); yield 0.3; pawn.drive(1.0, 0.0, False, False, False); yield 1.5; pawn.drive(0.0, 0.0, False, False, False); yield 0.4; e = pawn.get_actor_location()
+    check('the body walks into the car and stands on its floor', e.y < piv[1] - 2.5 * FT and abs(e.z - 5.9 / 2 * FT - floor) < 6, f'{(piv[1] - e.y) / FT:.1f} ft in, its feet {(e.z - 5.9 / 2 * FT - floor) / 2.54:+.1f}" from the lobby\'s floor')
+    yield 6.0; check('the door shuts by itself', o() < 1); yield 1.4; check('and the lantern goes out', o() == 0 and not lit('lantern'), f'{o():.2f}')
+    cx = X0; back = piv[1] - 7.6 * FT; view([cx, back, EYE], [cx - 40, piv[1], floor + 4.4 * FT]); yield 1.2; shot('4_front'); yield 0.4
+    view([cx + 2.2 * FT, piv[1] - 2.2 * FT, EYE], [cx - 2 * FT, back - 2 * FT, floor + 4 * FT]); yield 1.0; shot('5_back'); yield 0.4; view([cx, piv[1] - 4 * FT, floor + 4 * FT], [cx + 30, piv[1] - 4.6 * FT, floor + 9 * FT]); yield 1.0; shot('6_ceiling'); yield 0.4
+    p, q = before(C['stop'], 2.4); m = [q[0], q[1], floor + 4.5 * FT]; view([p[0], p[1], floor + 4.5 * FT], m); yield 1.0; shot('7_panel'); yield 0.4
+    p, q = before(C['fan'], 2.2); view([p[0], p[1], q[2]], q); yield 1.0; shot('8_service'); yield 0.4
+    def look(i):   # stand before it, settle, stand again right there and aim from where the eyes are (the line under the cross-hair is only for a body on its feet; the knobs are 1/2" wide)
+        p, q = before(C[i], 1.8); view(p, q, False); yield 0.3
+        for _ in range(2): e = pc.get_editor_property('player_camera_manager').get_camera_location(); view([e.x, e.y, e.z], q, False); yield 0.12
+    # each switch: looked at, its own hint, turned, turned back
+    for i in ('light', 'fan', 'insp', 'ind', 'att', 'gen', 'ann', 'recall', 'fire', 'limit', 'phone'):
+        yield from look(i); yield 0.35; h = pawn.get_hint(); was = on(i); pawn.use(); yield 0.45; now = on(i); extra = ''
+        if i == 'light': extra = f', {lift.get_lumens():.0f} lm'; shot('9_dark'); yield 0.3
+        h2 = pawn.get_hint(); ok = h.startswith('E   ') and h != h2 and now != was
+        if i == 'light': ok = ok and lift.get_lumens() == 0
+        pawn.use(); yield 0.3 if i != 'gen' else 1.4; check(f"{C[i]['label']}: turned and turned back", ok and on(i) == was, f'{h!r} then {h2!r}{extra}')
+    check('its lamps are lit again', abs(lift.get_lumens() - lum) < 1)
+    yield from look('speed'); yield 0.35; s = [lift.get_speed()]
+    for _ in range(3): pawn.use(); yield 0.15; s.append(lift.get_speed())
+    check("the fan's speed goes round", s == [2, 3, 1, 2], s)
+    # the buttons that act while they are held
+    yield from look('call'); yield 0.35; pawn.use(); yield 0.4; a = lift.is_ringing(); lift.release(); yield 0.1; check('EMERG CALL rings while it is held', a and not lift.is_ringing())
+    yield from look('b6'); yield 0.35; h = pawn.get_hint(); pawn.use(); yield 0.1; a = lit('b6'); yield 1.4; check('B6 lights and opens the door', h == 'E   B6' and a and o() > 0.999, f'hint {h!r}, {o():.2f}')
+    yield from look('close'); yield 0.3; pawn.use(); yield from look('stop'); pawn.use(); yield 0.1; at = o(); yield 1.0; hold = o(); a = lift.is_ringing(); shot('10_stopped'); yield 0.3
+    check('STOP: the door stays where it is, the bell rings', a and 0 < at < 1 and hold == at, f'{at:.2f}, {hold:.2f}'); pawn.use(); lift.release(); yield 1.3; check('pulled out it goes on, the bell is quiet', o() == 0 and not lift.is_ringing(), f'{o():.2f}')
+    yield from look('open'); yield 0.3; pawn.use(); yield 8.5; check('OPEN held keeps it open', o() > 0.999); lift.release(); yield 7.6; check('let go, it shuts by itself', o() == 0, f'{o():.2f}')
+    # firemen's service: the door opens only while OPEN is held, and stays when it is open
+    yield from look('fire'); yield 0.3; pawn.use(); yield 0.2; yield from look('open'); yield 0.3; pawn.use(); yield 0.4; lift.release(); yield 1.5; a = o(); pawn.use(); yield 1.5; lift.release(); yield 7.0; b = o(); yield from look('close'); yield 0.3; pawn.use(); lift.release(); yield 1.5
+    check("firemen's service: let go early the door shuts again, held until open it stays, CLOSE shuts it", a == 0 and b > 0.999 and o() == 0, f'{a:.2f}, {b:.2f}, {o():.2f}'); yield from look('fire'); yield 0.3; pawn.use(); yield 0.2
+    # attendant's: it stands open; UP let go opens it again
+    yield from look('att'); yield 0.3; pawn.use(); yield from look('open'); yield 0.3; pawn.use(); yield 1.4; lift.release(); yield 7.0; a = o(); yield from look('up'); yield 0.3; pawn.use(); yield 0.2; u = lit('up'); yield 1.3; b = o(); lift.release(); yield 1.4
+    check("attendant's service: it stands open, UP held shuts it, let go it opens again", a > 0.999 and u and b == 0 and o() > 0.999, f'{a:.2f}, {b:.2f}, {o():.2f}'); yield from look('att'); yield 0.3; pawn.use(); yield 0.2
+    # somebody in the doorway
+    view([X0, piv[1] + 0.3 * FT, EYE], [X0, piv[1] + 9 * FT, EYE], False); yield 8.5; check('it waits while somebody stands in the doorway', o() > 0.999, f'{o():.2f}')
+    pawn.drive(1.0, 0.0, False, False, False); yield 0.9; pawn.drive(0.0, 0.0, False, False, False); yield 7.6; e = pawn.get_actor_location(); check('and shuts behind who has walked out', o() == 0 and e.y > piv[1] + 2 * FT, f'{o():.2f}, {(e.y - piv[1]) / FT:.1f} ft out')
+    view([X0 - 2.0 * FT, piv[1] - 4.5 * FT, floor + 12.2 * FT], [X0 + 2.5 * FT, piv[1] - 5 * FT, floor + 10.2 * FT]); yield 1.5; shot('11_roof'); yield 0.4; view([X0 + 2.0 * FT, piv[1] - 1.0 * FT, floor - 9 * FT], [X0 - 1 * FT, piv[1] - 6 * FT, floor - 2 * FT]); yield 1.5; shot('12_under'); yield 0.4
+
+G = steps(); W = {'until': time.time()}
+def tick(dt):
+    if time.time() < W['until']: return
+    try: W['until'] = time.time() + next(G)
+    except StopIteration: unreal.unregister_slate_post_tick_callback(H); end()
+    except Exception as e: log('FAIL', repr(e)); R.append(False); unreal.unregister_slate_post_tick_callback(H); end()
+def end():
+    d = unreal.Paths.convert_relative_path_to_full(unreal.Paths.screen_shot_dir()); time.sleep(1)
+    got = sorted((f for f in glob.glob(os.path.join(d, '**', '*.png'), recursive=True) if os.path.getmtime(f) >= T0), key=os.path.getmtime)
+    for f, n in zip(got, shots): shutil.move(f, os.path.join(SHOTS, n + '.png'))
+    log(f"{'ALL OK' if all(R) else 'SOME FAILED'}: {sum(R)} of {len(R)}"); LOG.close(); con('quit')
+con('t.MaxFPS 60')
+H = unreal.register_slate_post_tick_callback(tick)

@@ -35,5 +35,18 @@ const UI_GAIN = { tick: 0.32, click: 0.68 };
 const scaled = (d: Arr, g: number) => Float64Array.from(d, v => v * g);
 for (const k of ['tick', 'click'] as const) { const d = scaled(UI_SOUNDS[k].make(SR), UI_GAIN[k]); wav(`ui_${k}`, '', 'Interface', [d, d]); }
 
+// v2.16.0: the elevator's: a gong struck once (the arrival chime), the alarm bell under the car, struck eleven times a second, the buzzer.  A struck shell or bar rings in partials that
+// do not stand in whole numbers to one another, the high ones dying first: those are what is summed here (their pitches and decays ASSUMED; no recording of these is at hand).  Heard
+// from their places: one channel.
+const ring = (d: Float64Array, at: number, partials: [number, number, number][], g: number) => {   // [Hz, seconds to 1/e, loudness]
+  for (let n = Math.round(at * SR); n < d.length; n++) { const t = n / SR - at, on = Math.min(1, t / 0.0012); let v = 0; for (const [f, tau, a] of partials) v += a * Math.exp(-t / tau) * Math.sin(2 * Math.PI * f * t); d[n] += v * on * g; }
+};
+const peakTo = (d: Float64Array, p: number) => { let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); return scaled(d, p / m); };
+{ const d = new Float64Array(SR * 2.6); ring(d, 0, [[784, 0.62, 1], [787.2, 0.6, 0.5], [2161, 0.24, 0.34], [4236, 0.1, 0.16], [7003, 0.04, 0.09]], 1); for (let n = 0; n < SR * 0.2; n++) d[d.length - 1 - n] *= n / (SR * 0.2); wav('lift_chime', '', 'Building', [peakTo(d, 0.5)]); }
+{ // (a loop of one second: the strokes before it still ring into it)
+  const S = 11, d = new Float64Array(SR * 4); for (let k = 0; k < S * 4; k++) ring(d, k / S, [[1870, 0.2, 1], [1883, 0.19, 0.6], [3420, 0.11, 0.62], [5290, 0.06, 0.4], [7610, 0.03, 0.22]], 1);
+  wav('lift_bell', '', 'Building', [peakTo(d.slice(SR * 3), 0.55)], true); }
+{ const d = new Float64Array(SR * 0.7); for (let n = 0; n < d.length; n++) { const t = n / SR, e = Math.min(1, t / 0.008, (0.7 - t) / 0.02); let v = 0; for (let h = 1; h <= 15; h++) v += Math.sin(2 * Math.PI * 120 * h * t) * (h % 2 ? 1 : 0.35) / Math.pow(h, 0.7) * Math.exp(-Math.pow((h * 120 - 900) / 900, 2)); d[n] = v * e; } wav('lift_buzzer', '', 'Building', [peakTo(d, 0.3)]); }
+
 fs.writeFileSync(path.join(out, 'sounds.json'), JSON.stringify(list, null, 1));
 console.log(`sounds: ${list.length} -> ${out}`);

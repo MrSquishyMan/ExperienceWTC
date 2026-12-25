@@ -73,6 +73,13 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool Closer = false;
 
+	/** v2.16.0: an elevator's: its controls move it (AWTCLift), no hand */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	bool Lift = false;
+
+	/** v2.16.0: its elevator's STOP is pushed in: it stays where it is */
+	bool bHold = false;
+
 	/** its leaf's width */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	float Reach = 91.44f;
@@ -122,7 +129,7 @@ public:
 
 	/** open it if closed (or closing), close it if open (or opening); a pair's leaves together */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
-	void Toggle() { if (Locked.IsEmpty()) Tell(!IsOpening()); }
+	void Toggle() { if (Locked.IsEmpty() && !Lift) Tell(!IsOpening()); }
 
 	/** told to open or to close (by hand, or by the host); bNote: the visitors are told */
 	void Tell(bool bOpen, bool bNote = true);

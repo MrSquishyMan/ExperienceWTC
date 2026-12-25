@@ -26,8 +26,8 @@ const holed = (P: P2[], c: P2, r: number, n: number): P2[][] => Array.from({ len
   return clip(clip(clip(P, ...A, on(A)), ...B, on(B)), ...M, on(M) - r * Math.cos(Math.PI / n));
 }).filter(q => q.length > 2);
 
-/** x: the channels' middle; y: their top; z: the middle between the ropes' falls; top: how far the ropes are drawn (the car and the counterweight stand higher: they come later) */
-export function compSheave(w: World, x: number, y: number, z: number, top: number) {
+/** x: the channels' middle; y: their top; z: the middle between the ropes' falls; car: the ropes' hitch under the car; top: how far the counterweight's fall is drawn (with the car at B6 it hangs at the top of the shaft) */
+export function compSheave(w: World, x: number, y: number, z: number, car: number, top: number) {
   const S = 'the compensating sheave (Manual No. 20, figure 1.12; its size ASSUMED)', tag = 'elev:fe50';
   const YC = i(27), R = i(14), RO = i(15), RI = i(12.9), G = 2, PG = i(1.6), HW = i(1.95), r = i(0.5), WB = i(0.5);
   // z along the channels' width (east), y up, d along the channels (north to south)
@@ -116,10 +116,10 @@ export function compSheave(w: World, x: number, y: number, z: number, top: numbe
   K.box(F + T, sy + i(2.2), -i(2.4), sx + i(1.9), sy + i(2.5), -i(1.9), BK, `${SW}: the frame's arm that strikes it`, 'comp');
   K.box(sx + i(1), sy + i(1.7), -i(2.3), sx + i(1.8), sy + i(2.1), -i(1.6), BK, `${SW}: its lever`, 'comp');
   // the ropes: under the sheave, up to the car on the south and to the counterweight on the north; each length of the bend mitred to the next, on the rim's own 9 degree pieces
-  const RP = 'a compensating rope (two: Manual No. 20, figure 4.23; 1": ASSUMED), up to the car and the counterweight, which stand higher (they come later)', be = Math.PI / M, oct = Array.from({ length: 12 }, (_, j) => [r * Math.cos(Math.PI * j / 6), r * Math.sin(Math.PI * j / 6)] as [number, number]), far = (R + r) * Math.tan(be);
+  const RP = 'a compensating rope (two: Manual No. 20, figure 4.23; 1": ASSUMED), up to the car, and up the shaft to the counterweight', be = Math.PI / M, oct = Array.from({ length: 12 }, (_, j) => [r * Math.cos(Math.PI * j / 6), r * Math.sin(Math.PI * j / 6)] as [number, number]), far = (R + r) * Math.tan(be);
   for (let g = 0; g < G; g++) {
     const c = (g - (G - 1) / 2) * PG;
-    for (const d of [-1, 1]) K.prism([c, 0, d * R], [0, 0, 1], [1, 0, 0], UP, oct, YC, top - y, 'steel', RP, 'rope');
+    for (const d of [-1, 1]) K.prism([c, 0, d * R], [0, 0, 1], [1, 0, 0], UP, oct, YC, (d > 0 ? car : top) - y, 'steel', RP, 'rope');
     for (let k = 0; k <= M / 2; k++) {
       const m = 2 * be * k, A: V3 = [0, -Math.sin(m), Math.cos(m)], L: V3 = [0, -Math.cos(m), -Math.sin(m)], cut = (s: number): [number, number, number, number] => [-Math.sin(be), 0, s * Math.cos(be), R * Math.sin(be)];
       K.prism([c, YC + A[1] * R, A[2] * R], A, [1, 0, 0], L, oct, k ? -far : 0, k < M / 2 ? far : 0, 'steel', RP, 'rope', [...(k ? [cut(-1)] : []), ...(k < M / 2 ? [cut(1)] : [])]);

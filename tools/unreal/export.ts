@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildSite, BENCH_SPAWN, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
 import { lockOf } from '../../src/gen/door';
+import { moveOf } from '../../src/gen/lift';
 import { dirToWorld, FACE_UV, solidAABB, faceMat, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
 import { coatOf } from '../../src/world/spray';
@@ -38,7 +39,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   ballast: { base: [0.260, 0.248, 0.219], rough: 0.95 },   // filter stone x v2.7.2's tint (0.80, 0.80, 0.82)
   steel_primer: { base: [0.170, 0.030, 0.018], rough: 0.65 },
   steel: { base: [0.10, 0.10, 0.105], rough: 0.55 },   // ASSUMED: mill scale (iron oxide), dark grey, dielectric
-  paint: { base: [0.70, 0.69, 0.66], rough: 0.8 }, enamel: { base: [0.80, 0.80, 0.78], rough: 0.3 }, plywood: { base: [0.45, 0.33, 0.20], rough: 0.75 },
+  paint: { base: [0.70, 0.69, 0.66], rough: 0.8 }, cab_panel: { base: [0.48, 0.455, 0.40], rough: 0.4 }, rubber: { base: [0.055, 0.055, 0.057], rough: 0.75 }, enamel: { base: [0.80, 0.80, 0.78], rough: 0.3 }, plywood: { base: [0.45, 0.33, 0.20], rough: 0.75 },
   safety_yellow: { base: [0.70, 0.56, 0.084], rough: 0.85 }, black_paint: { base: [0.020, 0.020, 0.021], rough: 0.5 },
   checker_plate: { base: [0.50, 0.50, 0.50], rough: 0.55, metal: 1 }, galv_deck: { base: [0.36, 0.37, 0.375], rough: 0.7 }, aluminum: { base: [0.80, 0.81, 0.82], rough: 0.45, metal: 1 }, satin_chrome: { base: [0.55, 0.555, 0.55], rough: 0.32, metal: 1 }, hm_door: { base: [0.30, 0.31, 0.32], rough: 0.5 },
   fsp_red: { base: [0.45, 0.055, 0.03], rough: 0.45 }, brass: { base: [0.70, 0.50, 0.20], rough: 0.4, metal: 1 }, hose: { base: [0.60, 0.54, 0.42], rough: 0.95 },
@@ -173,7 +174,7 @@ const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.
 const blockKey = (s: Solid, b: number) => `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
@@ -184,9 +185,23 @@ w.doors.forEach((d, i) => {
     const meshes = [...by].map(([mat, B]) => { const mesh = `${layerOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
     return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI };
   });
-  doors.push({ label: d.label, layer: layerOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, movers,
+  doors.push({ label: d.label, layer: layerOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels
     lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns } : null });
+});
+// v2.16.0: the elevators (WTCElevator): each control's pieces and each lamp's a mesh of their own, one to a material, about the control's middle
+const lifts = w.lifts.map((l, i) => {
+  const of = new Map<Solid, string>(), pieces: { mesh: string; control: number; glow: string }[] = [], by = new Map<string, { B: Grow; o: V3; layer: string }>();
+  for (const [name, list] of Object.entries(l.glow)) for (const s of list) of.set(s, name);
+  const put = (s: Solid, control: number, glow: string, o: V3) => {
+    if (onDoors.has(s) || !s.faces) return; onDoors.add(s); if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${layerOf(s.tag)}__${s.mat}__lift_${i}_${control < 0 ? 'x' : control}_${glow || 'x'}`;
+    let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), o, layer: layerOf(s.tag) })); groups.set(mesh, g.B); pieces.push({ mesh, control, glow }); doorMeshes.push({ mesh, c: [o[0] * FT, o[1] * FT, o[2] * FT], yaw: 0, leaf: false }); }
+    addSolid(g.B, { ...s, c: [s.c[0] - o[0], s.c[1] - o[1], s.c[2] - o[2]] });
+  };
+  l.controls.forEach((c, j) => { for (const s of c.parts) put(s, j, of.get(s) ?? '', c.at); });
+  for (const [s, name] of of) put(s, -1, name, l.controls[0].at);
+  for (const s of w.solids) if (/^elev:fe50:car:light:tube/.test(s.tag)) put(s, -1, 'tubes', l.controls[0].at);
+  return { name: l.name, circuit: l.circuit, doors: l.doors.map(d => w.doors.indexOf(d)), controls: l.controls.map(c => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48 })), pieces };
 });
 const HEAVY = 150000, weight = new Map<string, number>();
 for (const s of w.solids) if (!isBolt(s) && !onDoors.has(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
@@ -328,13 +343,14 @@ const info = {
   // is are on its vertices); the menu test reads a plain face's colour off a picture against these
   plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, trueColor(m)])) },
   ways: ways(),
-  doors, doorMeshes,   // v2.15.15
+  doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));
 console.log(`terrain on the continuous grade: ${smoothed} solids`);
 console.log(`trench covers, each by itself: ${covers.length}`);
 console.log(`doors: ${doors.length} leaves, ${doorMeshes.length} meshes`);
+console.log(`elevators: ${lifts.map(l => `${l.name}, ${l.controls.length} controls, ${l.pieces.length} meshes`).join('; ')}`);
 console.log(`ways: ${info.ways.ladders.length} ladders, ${info.ways.climbs.length} steep stairs, ${info.ways.surfaces.length} gratings and stairs that sound (` +
   ['grate', 'stair'].map(k => `${k} ${info.ways.surfaces.filter(b => b.kind === k).length}`).join(', ') + ')');
 console.log(`wrote ${glb}: ${json.meshes.length} meshes, ${(tris / 1e6).toFixed(2)} M triangles, ${(total / 1048576).toFixed(0)} MB; materials ${mats.length - 1}` +

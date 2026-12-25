@@ -154,6 +154,7 @@ bool AWTCDoor::InWay() const
 void AWTCDoor::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (bHold) return;
 	// the crossbar first, then the leaf (v2.15.17); it stays in until the leaf stands open (v2.15.23, the user: "the panic bar needs to stay down as long as the door is swinging open")
 	const float Want = bPushed && Target > 0.5f && Open < 1.f ? 1.f : 0.f;
 	if (Pressed != Want)

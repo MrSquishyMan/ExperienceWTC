@@ -12,6 +12,8 @@ import { Kit } from '../gen/kit';
 import { mover, placeDoor, type Door } from '../gen/door';
 import { lampholder } from './b6_lights';
 import { compSheave } from './fe50_pit';
+import { buildCar, carLeaf, governor } from './fe50_car';
+import { atRest, type Control } from '../gen/lift';
 
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], HM = 'black_paint';   // v2.15.24 (the user: "elevator doors below grade are just most commonly black"; Manual No. 20, fig. 4.12: dark doors and head at B1)
 /** the walls and the pit stand on one line, 103'-7" (v2.15.18: the pit had stood 1.4" off, on 103.7: docs/readings/b6_b5_architecture.md) */
@@ -24,12 +26,21 @@ export const FE50 = {
   get sills(): [number, number, number, number][] { const [a, b, c] = this.sill, z = wallX(96 + 10.5 / 12); return [this.sill, [a - 2.1, b, a, z], [c, b, c + 2.1, z]]; },
 };
 
+/** the platform's front edge, 1 1/4" from the saddle (L-A-14); the middle between the compensating ropes' two under the car: their other fall clears the platform's back edge by 3" */
+const FRONT = FE50.face + i(0.5) - i(11.25), COMP: P2 = [pit(112.5), FRONT - i(99 + 3) + i(28)];
+
 export function buildFe50(w: World): { notes: string[] } {
-  entrance(w); shaft(w);
-  return { notes: ['F.E. 50 at B6: its entrance, rails, buffers and tie-down channels'] };
+  const hall = entrance(w), pair = w.doors.slice(-2); shaft(w);
+  const o = { x: FE50.x, front: FRONT, top: yOf(262.6), pit: yOf(227), comp: COMP as [number, number] }, car = buildCar(w, o); governor(w, o);
+  const of = (q: RegExp) => w.solids.filter(s => q.test(s.tag)), pilot = of(/^elev:fe50:car:service:pilot$/), P = (k: number) => pilot.slice(2 * k, 2 * k + 2);   // (a pilot light: two pieces)
+  for (const d of pair) { d.lift = true; d.closer = false; }
+  w.lifts.push({ name: 'Freight Elevator 50', controls: [hall, ...car.controls], doors: pair, circuit: 'FE50-CAR', state: atRest(), glow: {
+    b6: of(/^elev:fe50:car:cop:b6:(letter|arrow)$/), lantern: of(/^elev:fe50:indicator$/).filter(s => s.mat === 'enamel'), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
+    readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), floor: of(/^elev:fe50:car:(cop:readout|readout:letter)$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
+  return { notes: [`F.E. 50 at B6: its entrance, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
 }
 
-function entrance(w: World) {
+function entrance(w: World): Control {
   const src = 'A-AB-240 rev 6, F.E. 50 at sub-level 5', W = FE50.w / 2, H = FE50.h, TOP = 8 - i(0.05), g = i(0.0747);   // (TOP: B5's concrete over the corridor, El 250'-0")
   // z along the wall (east), y up from the floor, d into the wall from the frame's face, 1/2" before the block
   const K = new Kit(w, { o: [FE50.x, yOf(242), FE50.face + i(0.5)], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, src, 'elev:fe50'), D = i(7.75), L = i(1.25);
@@ -64,8 +75,10 @@ function entrance(w: World) {
       k.turn([s * e, H + i(3.4), 0], 'd', [[i(0.65), i(1.1)], [i(1.15), i(1.1)]], 'black_paint', 'its roller (ASSUMED)', 'hanger');
       for (const g of [-1, 1]) k.turn([s * e + g * i(0.9), H + i(1.6), 0], 'd', [[i(0.28), i(0.3)], [i(0.4), i(0.3)]], 'steel', 'a hanger\'s bolt (ASSUMED)', 'hanger');
     }
-    const at = (open: number) => ({ p: [at0[0] + s * open * slide, at0[1], at0[2]] as V3, yaw: 0 }), leaf = mover(w, wb, at);
-    pair.push({ leaf: leaf.parts[0].s, hinge: at0, closedYaw: 0, swing: s, open: 0, target: 0, label: 'Freight Elevator 50, hoistway doors', locked: '', closer: true, reach: W, movers: [leaf], parts: leaf.parts.filter(p => p.s.collide) });
+    const at = (open: number) => ({ p: [at0[0] + s * open * slide, at0[1], at0[2]] as V3, yaw: 0 }), leaf = mover(w, wb, at), cb = new World('car leaf'); carLeaf(cb, s);
+    // (v2.16.0: the car's leaf goes with it, coupled by the vane)
+    const cat = (open: number) => ({ p: [FE50.x + s * open * slide, yOf(242), FRONT] as V3, yaw: 0 }), mine = mover(w, cb, cat);
+    pair.push({ leaf: leaf.parts[0].s, hinge: at0, closedYaw: 0, swing: s, open: 0, target: 0, label: 'Freight Elevator 50, hoistway doors', locked: '', closer: true, reach: W, movers: [leaf, mine], parts: [...leaf.parts, ...mine.parts].filter(p => p.s.collide) });
   }
   pair[0].mate = pair[1]; pair[1].mate = pair[0]; for (const d of pair) { placeDoor(d); w.doors.push(d); }
   K.box(-4.2, H + i(1.6), d0 + i(0.65), 4.2, H + i(2.2), d0 + i(1), 'galv_deck', 'the doors\' track, as long as both leaves open (ASSUMED)', 'track');
@@ -90,10 +103,13 @@ function entrance(w: World) {
   // the call button, on the wall by the frame: a freight elevator's below grade (Manual No. 20, fig. 4.13: Tower A at B1): a brushed plate, round buttons one over the other, a screw at each end; here,
   // at the bottom landing, one (up).  A-AB-225's own, an ellipse 2 1/2" x 11 1/4", is for the marble walls
   const bt = 'the call button (Manual No. 20, fig. 4.13; measured on the photograph; its height, 4\'-0", ASSUMED)', bz = W + i(9);
+  const first = w.solids.length + 2;
   K.box(bz - i(1.5), 4 - i(5), i(0.5) - i(0.1), bz + i(1.5), 4 + i(5), i(0.5), 'satin_chrome', `${bt}: its plate, 3" x 10"`, 'button');
   K.turn([bz, 4, 0], 'd', [[i(0.4) - i(0.07), i(0.74)], [i(0.4), i(0.78)]], 'black_paint', `${bt}: the ring round it`, 'button');
   K.turn([bz, 4, 0], 'd', [[i(0.4) - i(0.3), i(0.5)], [i(0.4) - i(0.22), i(0.5625)], [i(0.4) - i(0.07), i(0.5625)]], 'enamel', `${bt}: up, 1 1/8"`, 'button');
+  const parts = w.solids.slice(first);
   for (const e of [-1, 1]) K.slotted([bz, 4 + e * i(4.4), i(0.4)], -1, i(0.32), 'satin_chrome', `${bt}: a screw`, 'button');
+  return { id: 'hall', label: 'call the elevator', at: K.at(bz, 4, i(0.1)), out: [0, 0, 1], r: i(1.1), parts };
 }
 
 /** v2.15.24: a surface box on a shaft's wall with its steel cover; what is in the cover: a receptacle's half (its two slots) or a toggle switch, one over the other */
@@ -127,7 +143,8 @@ function shaft(w: World) {
   };
   const LV = [240.5, 248.5, 258], CR = 'the car\'s rail, at A-A-11\'s inserts N 102\'-2 1/4" (L-A-14; a 5 1/2" x 4 1/4" T, 22 1/2 lb: ASSUMED), to B4 for now', CB = 'a rail\'s bracket (at the pit\'s inserts, 1\'-6" under the floor, A-A-11; above them ASSUMED)';
   for (const s of [-1, 1]) {
-    const back = (s < 0 ? pit(116.75) : pit(107.25)) - s * i(4.5), n: P2 = [-s, 0]; rail([back, carZ], n, i(5.5), i(4.25), i(1), CR);
+    // (v2.16.0: 2 1/4" off the wall, so that the 8'-0" platform (L-A-14) and its sling pass between: 4 1/2" before there was a car)
+    const back = (s < 0 ? pit(116.75) : pit(107.25)) - s * i(2.25), n: P2 = [-s, 0]; rail([back, carZ], n, i(5.5), i(4.25), i(1), CR);
     for (const e of LV) bracket(e < 242 ? (s < 0 ? pit(116.75) : pit(107.25)) : (s < 0 ? wallX(116.75) : wallX(107.25)), [back, carZ], n, yOf(e), i(4), CB);
   }
   // (the counterweight's two rails face each other along the north wall; each stands on a bracket out from it)
@@ -151,7 +168,8 @@ function shaft(w: World) {
     K.turn([0, 0, 0], 'y', [[h - i(2), r], [h - i(1), r], [h, r * 0.9]], 'black_paint', `${name}: its striker, rubber on a plate`, 'buffer');
   }
   // the compensating sheave between the buffers (v2.15.19)
-  compSheave(w, cx, PIT + d, (carZ + cwZ) / 2, TOP);
+  // (v2.16.0: 5 3/8" farther north than the buffers' middle, so that the counterweight's fall clears the platform's back edge by 3")
+  compSheave(w, cx, PIT + d, COMP[1] - i(14), yOf(242) - i(8.125), TOP);
   // the rung ladder to the car's buffer (L-A-14 note A; A-A-11: "iron ladder to buffer"), leaning on its cylinder from the south
   const y0 = PIT + d, a: P2 = [S0 - 0.9, y0], b: P2 = [carZ + i(5) + i(1.6), y0 + 6.2], len = Math.hypot(b[0] - a[0], b[1] - a[1]), up: V3 = [0, (b[1] - a[1]) / len, (b[0] - a[0]) / len], out: V3 = [0, -up[2], up[1]];
   const R = new Kit(w, { o: [cx, a[1], a[0]], z: [1, 0, 0], y: up, d: out }, 'the iron rung ladder to the buffer (L-A-14 note A, A-A-11 plan below 242\'-0"; its place and size ASSUMED)', 'elev:fe50');

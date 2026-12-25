@@ -273,3 +273,10 @@ operators ASSUMED.
   - The other side, from the top: FIREMEN'S EMERGENCY panel (speech grille, keyswitch; beside it the floor limit keyswitch: after 6 PM no service below B1); service cabinet: SPEED switch; two lamps; INSP, FAN, LIGHT;
     UP, NONSTOP, DOWN; up lamp, OFF-IND, down lamp; two lamps; OFF-ON-ANN, STOP-START GEN, AUTO-ATT; the recall toggle; power outlet; under it the car telephone in an open box.
 - **MEP:** M-A-1 (index, symbols), M-A-2 / 3 (plans), M-A-4 / 5 (sections), M-A-139 - 149 (equipment schedules), M-A-150 (motor control, this room), M-A-155 - 158 (details).
+
+## v2.16.0: Freight Elevator 50's car
+- **L-A-14 rev 3** (elevator layout): 6000 lb at 1200 feet a minute.  Hoistway, front to back, 9'-10" = 1'-5 3/4" behind the car + 8'-3" of platform + 1 1/4" running clearance; platform 8'-0" wide, 9" to each side wall; crosshead 12" deep, 10'-4" under it.
+- **A-AB-224** (cab: plan, reflected ceiling, elevations), **A-AB-223** (sections J - N), **A-AB-222** (stainless steel No. 4), **A-AB-225 rev 1** (read-out indicator).  Its note 1 sends to the specification for the finishes, which is not at hand: ASSUMED (questions list).
+- **Manual No. 20**: figures 2.43 and 2.44 are photographs of this very car: which buttons and switches there are and where.  Its rules (pp. 2-7 to 2-9, 2-22 to 2-24, 4-1 to 4-5), in short: automatic: a call opens the door, it shuts after its time, OPEN holds it; attendant: the door stands open until UP or DOWN is held; independent: hall calls not answered; firemen's: the door moves only while its button is held, until it is fully open or shut; let go early it goes back.
+- **The car stands over the pit's ladder** (its reach at El 234 now): whoever climbs from the pit stops under the toe guard, as in the real one; out is by moving the car, not possible yet.
+- Dimensions checked with `carchk` (in the round's notes): 4883 pieces, none in another, no two faces in one plane.

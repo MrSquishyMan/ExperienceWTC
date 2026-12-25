@@ -10,6 +10,7 @@ import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite, START, BENCH_SPAWN } from './scenes/site';
 import { lockedFor, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
+import { HELD, hintOf, press, release, stepLift, type Control, type Lift } from './gen/lift';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
@@ -233,14 +234,20 @@ function frame(app: App, dt: number) {
   if (k.has('KeyP')) { input.endFrame(); void takePhoto(app); return; }
   if (k.has('KeyH')) { help.style.display = help.style.display === 'block' ? 'none' : 'block'; }
   if (k.has('KeyE') || k.has('Use')) {
-    const d = doorAt(app);
-    if (d && !d.valve) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedFor(d, eyeOf(app))) toast('locked'); else useDoor(d); }
+    const d = doorAt(app), c = controlAt(app);
+    if (c) { press(c.lift, c.control.id); lastPress = k.has('KeyE') ? 'KeyE' : 'Use'; if (!HELD.has(c.control.id)) toast(hintOf(c.lift, c.control), 1200); }
+    else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedFor(d, eyeOf(app))) toast('locked'); else useDoor(d); }
     else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
   if (k.has('KeyB')) { if (app.bench) benchEnd(app); else benchStart(app); }
   app.diag.time('walk', () => {
     if (app.bench) benchStep(app); else player.update(dt, input);
     hint(app.bench ? '' : player.ladder ? `${input.touch ? 'stick up / down' : 'W up   ·   S down   ·   E let go'}` : player.ladderAt() ? `${input.touch ? 'USE' : 'E'}   climb the ladder` : doorHint(app));
+    // v2.16.0: the elevator: a button held as long as E is down (a click or a tap: for a second and a half)
+    for (const l of app.world?.lifts ?? []) {
+      if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); } else heldFor = 0;
+      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < 2.6 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1]) < 3);
+    }
     for (const d of app.doors) if (stepDoor(d, dt, app.bench ? null : player.p)) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw));
   });
   app.frames++;
@@ -374,11 +381,22 @@ function lockAt(app: App, d: Door): Door | null {
   const hit = app.player?.pick(), k = lockOf(d); if (!hit || !k) return null; const e = eyeOf(app), v = app.player!.cam.getWorldDirection(new THREE.Vector3());
   return Math.hypot(e[0] + v.x * hit.t - k.at[0], e[1] + v.y * hit.t - k.at[1], e[2] + v.z * hit.t - k.at[2]) < 2.5 / 12 ? k.door : null;
 }
+/** v2.16.0: the elevator's control under the middle of the view, within 5 ft: the nearest to the line of sight, no farther off it than its size */
+let lastPress = 'KeyE', heldFor = 0;
+function controlAt(app: App): { lift: Lift; control: Control } | null {
+  const L = app.world?.lifts ?? []; if (!L.length || !app.player) return null; const e = eyeOf(app), v = app.player.cam.getWorldDirection(new THREE.Vector3()), hit = app.player.pick(); let best: { lift: Lift; control: Control } | null = null, off = 1;
+  for (const lift of L) for (const control of lift.controls) {
+    const q = control.at.map((x, k) => x - e[k]), t = q[0] * v.x + q[1] * v.y + q[2] * v.z; if (t < 0.2 || t > 5 || q[0] * control.out[0] + q[2] * control.out[2] > 0 || (hit && hit.t < t - 0.35)) continue;
+    const d = Math.hypot(q[0] - v.x * t, q[1] - v.y * t, q[2] - v.z * t) / control.r; if (d < off) { off = d; best = { lift, control }; }
+  }
+  return best;
+}
 let doorSaid = '', doorT = 0;
 function doorHint(app: App): string {   // (looked for eight times a second)
   const t = performance.now(); if (t - doorT < 125) return doorSaid; doorT = t;
   const p = app.player?.p; if (!p || !app.doors.some(d => Math.hypot(d.hinge[0] - p[0], d.hinge[1] - p[1], d.hinge[2] - p[2]) < 16)) return (doorSaid = '');
-  const d = doorAt(app), q = d && lockAt(app, d); if (d?.valve) return (doorSaid = ''); if (q) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${q.keyed ? 'unlock' : 'lock'} the door`);
+  const c = controlAt(app); if (c) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${hintOf(c.lift, c.control)}`);
+  const d = doorAt(app), q = d && lockAt(app, d); if (d?.valve || d?.lift) return (doorSaid = ''); if (q) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${q.keyed ? 'unlock' : 'lock'} the door`);
   if (d && lockedFor(d, eyeOf(app))) return (doorSaid = 'locked'); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
 }
 /** v2.0.38: the raw screenshot (P).  Long side 4K (?photo=<px> to change it), 32 sub-pixel samples (?photosamples=<n>), every small plate
@@ -474,6 +492,8 @@ function qaHook(app: App) {
     menu: () => ({ state: app.state, mode: app.menu?.mode ?? 'none', visible: { ...settings.visible }, working: { ...settings.working } }),
     view: (p: V3, yaw: number, pitch: number) => { app.state = 'play'; app.menu?.hide(); const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },
     door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d, (id, c, yaw) => app.world!.moveSolid(id, c, yaw)); },
+    /** v2.16.0: the elevator's controls and state (qa/lift_page.py) */
+    lift: () => { const l = app.world!.lifts[0]; return { state: { ...l.state }, open: l.doors[0].open, hint: (doorT = 0, doorHint(app)), controls: l.controls.map(c => ({ id: c.id, at: c.at, out: c.out })) }; },
     solids: (tag: string) => app.world!.solids.filter(x => x.tag === tag).map(s => ({ id: s.id, c: s.c, h: s.h, yaw: s.yaw })),
     snapshot: (w = 1280, h = 720) => snapshot(app, w, h),
     step: (dt = 1 / 60) => frame(app, dt),

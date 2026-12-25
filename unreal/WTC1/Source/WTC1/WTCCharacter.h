@@ -22,6 +22,7 @@ class UStaticMesh;
 class UStaticMeshComponent;
 class AWTCCover;
 class AWTCDoor;
+class AWTCLift;
 class AWTCWays;
 
 UCLASS()
@@ -125,6 +126,8 @@ private:
 	UFUNCTION(Server, Reliable) void ServerCover(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying);
 	/** v2.15.15: a door opened or closed by a visitor, the same way */
 	UFUNCTION(Server, Reliable) void ServerDoor(AWTCDoor* Door);
+	/** v2.16.0: an elevator's control pressed by a visitor (no name: let go) */
+	UFUNCTION(Server, Reliable) void ServerLift(AWTCLift* Lift, FName Id);
 	/** v2.15.23: a door locked or unlocked by a visitor */
 	UFUNCTION(Server, Reliable) void ServerLock(AWTCDoor* Door, bool bOn);
 	/** the flashlight in the hand, following the view a little behind it */
@@ -177,6 +180,9 @@ private:
 	bool WayOff(const struct FWTCLadder& L) const;
 	AWTCDoor* DoorInView() const;
 	AWTCCover* CoverInView() const;
+	/** v2.16.0: the elevator's control looked at, and its elevator; what is held down there now */
+	const struct FWTCLiftControl* LiftInView(AWTCLift*& Lift) const;
+	UPROPERTY() TObjectPtr<AWTCLift> HeldLift;
 	AActor* InView(FVector* At = nullptr) const;
 	/** v2.15.23: the leaf whose key cylinder is under the middle of the view */
 	AWTCDoor* LockInView() const;

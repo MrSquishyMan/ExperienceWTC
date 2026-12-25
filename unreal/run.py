@@ -205,6 +205,12 @@ def doors():
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'doors_log.txt'), encoding='utf-8').read())
 
+def lift():
+    """v2.16.0: the elevator's controls (scripts/lift.py)"""
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'lift.py'}
+    with defaults(): editor(GAME, env)
+    print(open(os.path.join(IMPORT, 'lift_log.txt'), encoding='utf-8').read())
+
 def clock():
     """v2.8.9: the clock's test (scripts/clock.py): the time of day dragged by a pointer on the menus and in the walk, the sun, the night"""
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'clock.py'}
@@ -415,6 +421,7 @@ if __name__ == '__main__':
     elif a[0] == 'play': put_back_settings(); editor(['-game'], wait=False)   # v2.7.8: the window as the player's settings keep it
     elif a[0] == 'walk': walk()
     elif a[0] == 'doors': doors()
+    elif a[0] == 'lift': lift()
     elif a[0] == 'clock': clock()
     elif a[0] == 'lan': lan()
     elif a[0] == 'look': look(a[1], a[a.index('--tag') + 1] if '--tag' in a else '')

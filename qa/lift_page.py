@@ -1,0 +1,27 @@
+"""v2.16.0: F.E. 50's controls in the page itself: the view put before each, the line under it read, E pressed as a key: python qa/lift_page.py (about a minute).  What each does by the
+manual is tried by tools/plans/lift_check.ts; here: that the page finds each control and passes the key on.  Pictures: qa/out/lift_*.png."""
+import asyncio, json, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from harness import open_build, snapshot
+R = []
+def check(what, ok, d=''): R.append(bool(ok)); print('ok  ' if ok else 'FAIL', what, d)
+async def go():
+    async with open_build('?offscreen', size=(320, 180)) as P:
+        await P.wait_ready(200); L = lambda: P.js('() => __WTC.lift()'); S = lambda n=1, dt=0.05: P.js(f'() => {{ for (let i = 0; i < {n}; i++) __WTC.step({dt}); }}')
+        key = lambda t: P.js(f"() => window.dispatchEvent(new KeyboardEvent('{t}', {{ code: 'KeyE', key: 'e', bubbles: true }}))")
+        async def look(c, off=1.7):
+            a, o = c['at'], c['out']; e = [a[0] + o[0] * off, a[1] + 0.05, a[2] + o[2] * off]; d = [a[i] - e[i] for i in range(3)]
+            await P.js(f'() => __WTC.view({json.dumps(e)}, {math.atan2(-d[0], -d[2])}, {math.atan2(d[1], math.hypot(d[0], d[2]))})'); await S()
+        async def press(hold=1): await key('keydown'); await S(hold); await key('keyup'); await S()
+        l = await L(); C = {c['id']: c for c in l['controls']}; check('its controls are there', len(C) == 21, len(C))
+        for i, c in C.items():
+            await look(c); h = (await L())['hint']; check(f'{i}: found, and says what it does', h.startswith('E   '), repr(h))
+        await look(C['hall']); await press(); await S(30); l = await L(); check('the hall button opens the doors', l['open'] == 1 and l['state']['lantern'], l['open'])
+        for n, e, t in (('lift_open', [-9.6, -54.6, 17], [-9.7, -54.9, 5]), ('lift_front', [-10.6, -54.7, -2.0], [-9.2, -55.2, 8.4]), ('lift_panel', [-11.9, -55.2, 2.5], [-12.1, -55.4, 5.1])):
+            d = [t[i] - e[i] for i in range(3)]; await P.js(f'() => __WTC.view({json.dumps(e)}, {math.atan2(-d[0], -d[2])}, {math.atan2(d[1], math.hypot(d[0], d[2]))})'); await S(); await snapshot(P, n, 1280, 800)
+        await S(180); check('they shut by themselves', (await L())['open'] == 0)
+        await look(C['light']); a = (await L())['state']['light']; await press(); b = (await L())['state']['light']; await press(); check('the light switch turns, and back', a and not b and (await L())['state']['light'])
+        await look(C['open']); await key('keydown'); await S(200); a = (await L())['open']; await key('keyup'); await S(170); check('OPEN held keeps the door open; let go, it shuts', a == 1 and (await L())['open'] == 0)
+        await look(C['b6']); await press(); await S(30); await look(C['close']); await press(8); await look(C['stop']); await press(); a = (await L())['open']; await S(20); b = await L(); check('STOP holds the door where it is', 0 < a < 1 and b['open'] == a and b['state']['stop'], a); await press(); await S(40); check('pulled out it goes on', (await L())['open'] == 0)
+        check('no errors', not [l for l in P.logs if 'error' in l.lower()], [l for l in P.logs if 'error' in l.lower()][:3])
+    print(f"{'ALL OK' if all(R) else 'SOME FAILED'}: {sum(R)} of {len(R)}"); sys.exit(0 if all(R) else 1)
+asyncio.run(go())

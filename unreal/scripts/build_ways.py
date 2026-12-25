@@ -53,7 +53,18 @@ def lamps(info):
             base = X(unreal.MaterialExpressionConstant3Vector, -300, -200); base.set_editor_property('constant', unreal.LinearColor(*own, 1.0)); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', rough)
             P = unreal.MaterialProperty; mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
             m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(m); M[mat] = m
-        log('M_Lamp, M_Exit and MPC_Lamps built')
+        # (v2.16.0: an elevator's small lamps, lit: their light and own colour set by each (WTCLift); on while the electricity is)
+        name = 'M_Glow'
+        if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+        else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+        X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y); P = unreal.MaterialProperty
+        on = X(unreal.MaterialExpressionCollectionParameter, -600, 200); on.set_editor_property('collection', c); on.set_editor_property('parameter_name', 'On')
+        glow, base = X(unreal.MaterialExpressionVectorParameter, -600, 0), X(unreal.MaterialExpressionVectorParameter, -300, -200)
+        for e, k, v in ((glow, 'Light', (500.0, 450.0, 350.0)), (base, 'Own', (0.8, 0.79, 0.75))): e.set_editor_property('parameter_name', k); e.set_editor_property('default_value', unreal.LinearColor(*v, 1.0))
+        mul = X(unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(glow, '', mul, 'A'); mel.connect_material_expressions(on, '', mul, 'B'); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', 0.35)
+        mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
+        m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(m)
+        log('M_Lamp, M_Exit, M_Glow and MPC_Lamps built')
     n = 0
     for a in eas.get_all_level_actors():
         mat = a.get_actor_label().split('__')[1] if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().count('__') >= 2 else ''
@@ -95,7 +106,7 @@ def build():
     piece = {a.get_actor_label(): a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCDoorPiece)}; D = []
     for i, d in enumerate(info.get('doors', [])):
         a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
-        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))),
+        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('lift', bool(d.get('lift'))), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))),
                      ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0),
                      ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0))) for m in d['movers']])): a.set_editor_property(k, v)
         for m in a.get_editor_property('movers'):
@@ -103,7 +114,15 @@ def build():
         D.append(a)
     for i, d in enumerate(info.get('doors', [])):
         if d['mate'] >= 0: D[i].set_editor_property('mate', D[d['mate']])
-    log(f'doors: {len(D)}, {len(piece)} pieces on them')
+    log(f'doors: {len(D)}, {len(piece)} pieces on them and on the elevators')
+    # v2.16.0: the elevators: their controls' and lamps' pieces, by the export's list
+    for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCLift)]: eas.destroy_actor(o)
+    for l in info.get('lifts', []):
+        a = eas.spawn_actor_from_class(unreal.WTCLift, v3(l['controls'][0]['at'])); a.set_actor_label(l['name']); a.set_folder_path('Elevators'); names = sorted({p['glow'] for p in l['pieces'] if p['glow']})
+        for k, v in (('label', l['name']), ('circuit', l['circuit']), ('doors', [D[i] for i in l['doors']]),
+                     ('controls', [struct(unreal.WTCLiftControl, id=c['id'], label=c['label'], move=c['move'], at=v3(c['at']), out=v3(c['out']), r=float(c['r']), pieces=[piece[p['mesh']] for p in l['pieces'] if p['control'] == i]) for i, c in enumerate(l['controls'])]),
+                     ('glows', [struct(unreal.WTCLiftGlow, name=g, pieces=[piece[p['mesh']] for p in l['pieces'] if p['glow'] == g]) for g in names])): a.set_editor_property(k, v)
+        log(f"elevator: {l['name']}, {len(l['controls'])} controls, {len(names)} kinds of lamps ({', '.join(names)}), {len(l['pieces'])} pieces")
     olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]
     for o in olds: eas.destroy_actor(o)
     st = eas.spawn_actor_from_class(unreal.WTCStops, unreal.Vector(0, 0, 0))

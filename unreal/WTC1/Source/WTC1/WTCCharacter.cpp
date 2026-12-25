@@ -21,6 +21,7 @@
 #include "WTCCover.h"
 #include "WTCDoor.h"
 #include "WTCLan.h"
+#include "WTCLift.h"
 #include "WTCPlayerController.h"
 #include "WTCSettings.h"
 #include "WTCWays.h"
@@ -233,6 +234,8 @@ void AWTCCharacter::Tick(float Dt)
 	// v2.7.10: E uses what is in reach (a click too, but a click does not let go of a ladder)
 	if (bKeys && Pressed(EKeys::E)) UseAs(true);
 	else if (bMouse && Pressed(EKeys::LeftMouseButton)) UseAs(false);
+	// v2.16.0: an elevator's button is held as long as the key or the mouse is
+	if (HeldLift && !bDriven && !Down(EKeys::E) && !Down(EKeys::LeftMouseButton)) { if (GetNetMode() == NM_Client) ServerLift(HeldLift, NAME_None); else HeldLift->Release(); HeldLift = nullptr; }
 
 	// looking: the viewer's 0.0022 rad a count, pitch within +-88.8 degrees
 	if (!bLookInit) { const FRotator C = PC->GetControlRotation(); Yaw = static_cast<float>(C.Yaw); Pitch = static_cast<float>(FRotator::NormalizeAxis(C.Pitch)); bLookInit = true; }
@@ -291,6 +294,7 @@ void AWTCCharacter::Tick(float Dt)
 		Hint = !D || !D->Locked.IsEmpty() ? TEXT("W up   \u00B7   S down   \u00B7   E let go") : D->IsOpening() ? TEXT("W up   \u00B7   S down   \u00B7   E close the door") : TEXT("W up   \u00B7   S down   \u00B7   E open the door");
 	}
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
+	else if (AWTCLift* Elevator = nullptr; const FWTCLiftControl* Knob = LiftInView(Elevator)) Hint = TEXT("E   ") + Elevator->HintOf(*Knob);
 	else if (const AWTCDoor* Lock = LockInView()) Hint = Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
 	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? (D->IsOpening() ? TEXT("E   close the valve") : TEXT("E   open the valve")) : D->LockedFor(Eyes->GetComponentLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const AWTCCover* C = CoverInView())
@@ -355,6 +359,7 @@ void AWTCCharacter::HoldTorch(float Dt, const FVector& Eye, const FRotator& Look
 }
 
 void AWTCCharacter::ServerDoor_Implementation(AWTCDoor* Door) { if (Door && !Door->LockedFor(GetActorLocation())) Door->Toggle(); }
+void AWTCCharacter::ServerLift_Implementation(AWTCLift* Lift, FName Id) { if (Lift) { if (Id.IsNone()) Lift->Release(); else Lift->Press(Id); } }
 void AWTCCharacter::ServerLock_Implementation(AWTCDoor* Door, bool bOn) { if (Door) Door->SetKeyed(bOn); }
 
 void AWTCCharacter::ServerCover_Implementation(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying)
@@ -463,6 +468,14 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 	if (!Mv.IsSet())
 	{
 		// (v2.15.19: from a ladder too: F.E. 50's hoistway doors, from the pit's)
+		// v2.16.0: an elevator's control
+		AWTCLift* L = nullptr;
+		if (const FWTCLiftControl* C = LadderIdx < 0 ? LiftInView(L) : nullptr)
+		{
+			if (GetNetMode() == NM_Client) ServerLift(L, C->Id); else L->Press(C->Id);
+			if (AWTCLift::IsHeld(C->Id)) HeldLift = L;
+			return true;
+		}
 		if (AWTCDoor* D = LadderIdx < 0 || bKeyE ? DoorInView() : nullptr)
 		{
 			// (v2.15.23: on its key cylinder: locked or unlocked)
@@ -558,8 +571,23 @@ AWTCDoor* AWTCCharacter::LockInView() const
 AWTCDoor* AWTCCharacter::DoorInView() const
 {
 	AActor* A = InView();
-	if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(A)) return P->Door;   // (v2.15.15: the leaf, or what is fixed to it)
+	if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(A)) return P->Door && !P->Door->Lift ? P->Door.Get() : nullptr;   // (v2.15.15: the leaf, or what is fixed to it)
 	return Cast<AWTCDoor>(A);
+}
+
+const FWTCLiftControl* AWTCCharacter::LiftInView(AWTCLift*& Lift) const
+{
+	Lift = nullptr;
+	if (!Eyes) return nullptr;
+	const FVector Eye = Eyes->GetComponentLocation(), Look = Eyes->GetForwardVector();
+	const FWTCLiftControl* Best = nullptr; double Off = 1.0, Hit = -1.0;
+	for (TActorIterator<AWTCLift> It(GetWorld()); It; ++It)
+	{
+		if (It->Controls.IsEmpty() || FVector::Dist(It->Controls[0].At, Eye) > 16.0 * FT) continue;
+		if (Hit < 0.0) { FVector At; InView(&At); Hit = FVector::Dist(At, Eye); }
+		if (const FWTCLiftControl* C = It->InView(Eye, Look, Hit, Off)) { Best = C; Lift = *It; }
+	}
+	return Best;
 }
 
 AWTCCover* AWTCCharacter::CoverInView() const { return Cast<AWTCCover>(InView()); }

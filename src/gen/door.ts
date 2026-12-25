@@ -21,6 +21,8 @@ export interface Door {
   lock?: { at: V3; out: V3 }; keyed?: boolean;
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
   valve?: { axis: V3; turns: number };
+  /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
+  lift?: boolean; hold?: boolean;
   /** why it does not open ('' it opens) */
   locked: string;
 }
@@ -52,13 +54,14 @@ export function lockOf(d: Door): { door: Door; at: V3; out: V3 } | null {
 /** locked, seen from there? */
 export function lockedFor(d: Door, eye: V3): boolean { const k = lockOf(d); return !!k && !!k.door.keyed && d.open === 0 && (eye[0] - k.at[0]) * k.out[0] + (eye[2] - k.at[2]) * k.out[2] > 0; }
 /** open it, or close it; a pair's leaves together */
-export function useDoor(d: Door) { if (d.locked || d.valve) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
+export function useDoor(d: Door) { if (d.locked || d.valve || d.lift) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
 
 /** the closers' time (the user, v2.15.4: "doors with these things auto close. you can just make it close after 3 sec") */
 export const CLOSER = 3;
 /** one step of a door: it swings to where it is told; with a closer it shuts CLOSER seconds after it stands open.  body: the feet; it waits while the body is where the leaf (or its mate's) comes by.  -> did it move */
 export function stepDoor(d: Door, dt: number, body: V3 | null): boolean {
   const inWay = () => !!body && (d.mate ? [d, d.mate] : [d]).some(q => Math.hypot(body[0] - q.hinge[0], body[2] - q.hinge[2]) < (q.reach ?? 3) + 1 && Math.abs(body[1] - q.hinge[1]) < 7);
+  if (d.hold) return false;
   if (d.closer && d.target === 1 && d.open === 1) {
     d.held = (d.held ?? 0) + dt;
     if (d.held >= CLOSER && !inWay()) { d.target = 0; d.held = 0; d.shutting = true; }

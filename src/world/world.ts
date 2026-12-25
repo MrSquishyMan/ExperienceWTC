@@ -5,6 +5,7 @@ import type { Spray } from './spray';
 import type { V3 } from '../core/math';
 import { MAX_CUTS, type Plane } from './cutgeom';
 import type { Door } from '../gen/door';
+import type { Lift } from '../gen/lift';
 
 /** Faces of a box, in the order the light engine and the mesher use: +x, -x, +y, -y, +z, -z. */
 export const FACE = { PX: 1, NX: 2, PY: 4, NY: 8, PZ: 16, NZ: 32, ALL: 63, SIDES: 1 | 2 | 16 | 32 } as const;
@@ -108,6 +109,8 @@ export class World {
   readonly ladders: { name: string; x: number; z: number; nx: number; nz: number; bot: number; top: number; foot: [number, number]; head: [number, number]; rung: number; by: Solid }[] = [];
   /** v2.15.1: the doors (src/gen/door.ts), opened and closed with E */
   readonly doors: Door[] = [];
+  /** v2.16.0: the elevators and their controls (src/gen/lift.ts) */
+  readonly lifts: Lift[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */
