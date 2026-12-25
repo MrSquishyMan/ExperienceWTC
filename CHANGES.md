@@ -36,7 +36,8 @@ The sixteenth conversation, partly with the user away and the computer left on. 
 
 ### Handed on
 
-- The game to share: `WTC1_v2.15.20.zip` in the user's Builds folder.  The full benchmark of this version has not been run (it needs the user's word); single views run at 127 to 165 frames a second.
+- The game to share: `WTC1_v2.15.21.zip` in the user's Builds folder.
+- **The benchmark** (`docs/bench/v2.15.21_unreal_rtx5080.txt`): 157 to 192 frames a second at 1600 x 900, as before within a run's spread; 98 to 125 at 2560 x 1440, 4% less than v2.14, seven of eight stops under the 120 baseline (five before).  What costs it is not found yet.
 - ASSUMED for want of a sheet: the compensating sheave's size, the lights' lumens and small parts, the EXIT signs' brightness.
 - The EXIT signs' two hours on battery come with the power systems.
 - Three of the 184 lights, Stair K-1 and what lies outside the tower's footprint wait.
