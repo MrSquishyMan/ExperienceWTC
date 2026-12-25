@@ -1,7 +1,7 @@
 // TOWER A: the lights and the signs of B6 and B5 (v2.15.7).
 //   Places: data/tower_a/b6_lights_hung.json and b6_signs.json (tools/plans/b6_light_place.ts), read off E-A-2 and E-A-3 rev 1, each light on its circuit.
 //   The sheets give place, height (10'-0", brackets 7'-6") and circuit, no make or number of tubes ("as specified"); the user (2026-12-24): fluorescent, single or double tube.  So, ASSUMED:
-//   FD two 40 W T12 lamps under an open white reflector, on two stems; FE and FH one lamp on a bare channel; X-2 a lit box with red letters; R a porcelain lampholder with its bulb.
+//   FD two 40 W T12 lamps under an open white reflector with round wings (the user's photographs, v2.15.13), on two stems; FE hung in the stairs two lamps on a bare channel; FE and FH on walls one lamp; X-2 a lit box with red letters; R a porcelain lampholder with its bulb.
 //   Signs (the user): inside the stairs a cream plate with black letters, as 106's; at the rooms black with white raised letters and braille.
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
@@ -25,17 +25,26 @@ function lamp(K: Kit, y: number, d: number, y1: number) {
     K.box(s * i(23.62), y - i(0.7), d - i(0.45), s * i(24), y1, d + i(0.45), WHITE, 'its lampholder', 'holder');
   }
 }
-/** two lamps under a reflector: y = 0 its lip, its back at RISE */
-function reflector(K: Kit) {
-  const g = i(0.05), W = 'open reflector, white enamelled steel, 12" wide', y = i(3.9);
+/** two lamps under a reflector: y = 0 its lip, its back at RISE.  v2.15.13, after the user's two photographs of the hung ones: a round-shouldered wing on each side of the ballast's housing, their
+ *  ends open and a little past the housing's */
+function reflector(K: Kit, w: World) {
+  const g = i(0.05), W = 'open reflector, white enamelled steel, 12" wide: its wing', y = i(3.9), y0 = i(1), H = i(3.3), B = i(3.875), n = 9, L = i(25.2);
   K.box(-i(24), y, -i(2.125), i(24), RISE, i(2.125), WHITE, 'the housing of its ballast, 4 1/4" x 2"', 'housing');
+  const at = (k: number, o: number): [number, number] => { const a = (k / n) * Math.PI / 2; return [i(2.125) + (B - o) * Math.sin(a), y0 + (H - o) * Math.cos(a)]; };
   for (const s of [-1, 1]) {
-    K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], [[s * i(2.125), y], [s * i(6), i(0.6)], [s * (i(6) - g), i(0.6)], [s * i(2.125), y - g * 1.3]], -i(24), i(24), WHITE, W, 'hood');
-    K.box(-i(24), 0, s * (i(6) - g), i(24), i(0.6), s * i(6), WHITE, `${W}, its lip`, 'hood');
-    K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], [[-i(6), 0], [i(6), 0], [i(6), i(0.6)], [i(2.125), y], [-i(2.125), y], [-i(6), i(0.6)]], s > 0 ? i(24) : -i(24) - g, s > 0 ? i(24) + g : -i(24), WHITE, `${W}, its end`, 'hood');
+    for (let k = 0; k < n; k++) {
+      const p = [at(k, 0), at(k + 1, 0), at(k + 1, g), at(k, g)].map(([d, h]) => [s * d, h] as [number, number]), from = w.solids.length;
+      K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], p, -L, L, WHITE, W, 'hood'); for (let q = from; q < w.solids.length; q++) w.solids[q].seams = 63;   // (one bent sheet: no lines along its strips)
+    }
+    K.box(-L, 0, s * (i(6) - g), L, y0, s * i(6), WHITE, `${W}, its lip`, 'hood');
     lamp(K, i(1.7), s * i(2.3), i(2.9));
     for (const e of [-1, 1]) K.box(e * i(23.62), i(2.9), s * i(1.5), e * i(24), y, s * i(2.1), WHITE, 'its lampholder\'s bracket', 'holder');
   }
+}
+/** the stairs' hung ones (the user, v2.15.13: "the wings taken off and is just the dual bulbs"): two lamps on a channel: y = 0 their underside, its back at STRIP */
+function twin(K: Kit) {
+  K.box(-i(24.2), i(2), -i(2.125), i(24.2), STRIP, i(2.125), WHITE, 'its channel, the ballast inside, 4 1/4" x 2"', 'housing');
+  for (const s of [-1, 1]) lamp(K, i(0.8), s * i(1.25), i(2));
 }
 /** one lamp on a channel: y = 0 the lamp's front, its back at STRIP */
 function strip(K: Kit) {
@@ -54,12 +63,12 @@ export function buildB6Lights(w: World): { notes: string[] } {
       glow(n0, K.at(0, -i(0.1), 0), [z[0] * i(23), 0, z[2] * i(23)], [0, i(0.75), 0], out, 2900, COOL, f.circuit, src);
     } else if (f.type[0] === 'F') {
       const one = f.type === 'FE', K = new Kit(w, { o: [f.x, yOf(f.y) + (one ? RISE - STRIP : 0), f.z], z, y: UP, d }, src, 'arch:light');
-      if (one) strip(K); else reflector(K);
+      if (one) twin(K); else reflector(K, w);
       for (const [s, top] of f.stems ?? []) {
-        const t = yOf(top) - yOf(f.y);
-        K.turn([i(s), 0, 0], 'y', [[RISE, i(0.34)], [t - i(1), i(0.34)]], WHITE, 'its stem', 'stem'); K.turn([i(s), 0, 0], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
+        const t = yOf(top) - yOf(f.y) - (one ? RISE - STRIP : 0), b = one ? STRIP : RISE;
+        K.turn([i(s), 0, 0], 'y', [[b, i(0.34)], [t - i(1), i(0.34)]], WHITE, 'its stem', 'stem'); K.turn([i(s), 0, 0], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
       }
-      glow(n0, K.at(0, one ? -i(0.1) : 0, 0), [z[0] * i(23), 0, z[2] * i(23)], [d[0] * i(one ? 0.75 : 5.9), 0, d[2] * i(one ? 0.75 : 5.9)], [0, -1, 0], one ? 2900 : 4600, COOL, f.circuit, src);
+      glow(n0, K.at(0, one ? -i(0.1) : 0, 0), [z[0] * i(23), 0, z[2] * i(23)], [d[0] * i(one ? 2 : 5.9), 0, d[2] * i(one ? 2 : 5.9)], [0, -1, 0], one ? 5400 : 4600, COOL, f.circuit, src);
     } else if (f.type === 'X-2') {
       const k = f.wall![1] === 'x' ? 0 : 2, sg = f.wall![0] === '+' ? 1 : -1, a = f.at!, into: V3 = k === 0 ? [sg, 0, 0] : [0, 0, sg], K = new Kit(w, { o: k === 0 ? [f.face!, yOf(f.y), a] : [a, yOf(f.y), f.face!], z: k === 0 ? [0, 0, 1] : [1, 0, 0], y: UP, d: into }, src, 'arch:light');
       K.box(-i(6), 0, -i(3.2), i(6), i(7.5), 0, WHITE, 'exit light: its box, 12" x 7 1/2"', 'exit');

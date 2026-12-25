@@ -15,7 +15,7 @@ import D from '../../data/tower_a/b6_lights.json';
 import WALLS from '../../data/tower_a/b6_walls.json';
 import { textWidth, brailleWidth } from '../../src/gen/lettering';
 import fs from 'node:fs';
-const IN = 1 / 12, RISE = 5.9 * IN, HL = 24.5 * IN, HW = 6.1 * IN, CAN = 2.1 * IN;   // the fixture's lip to its housing's top, half its length and width, its canopy's radius
+const IN = 1 / 12, RISE = 5.9 * IN, HL = 25.3 * IN, HW = 6.1 * IN, CAN = 2.1 * IN;   // the fixture's lip to its housing's top, half its length and width, its canopy's radius
 interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number }
 const w = buildSite({ faces: false }).world;
 const S = w.solids.filter(s => !/^arch:(light|sign)/.test(s.tag)).map(s => ({ s, b: solidAABB(s) })).filter(q => q.b.max[1] > 242 - 302 && q.b.min[1] < 292 - 302 && q.b.max[0] > -108 && q.b.min[0] < 108 && q.b.max[2] > -108 && q.b.min[2] < 108);
@@ -38,25 +38,34 @@ const within = (s: Solid, b: { min: V3; max: V3 }, x0: number, y0: number, z0: n
   for (let i = 0; i <= n; i++) for (let k = 0; k <= m; k++) { const r = under(s, a0 + (a1 - a0) * i / n, c0 + (c1 - c0) * k / m); if (r && r[0] < y1 && r[1] > y0) return true; } return false; };
 const clear = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => {
   for (let i = Math.floor(x0 / 4); i <= Math.floor(x1 / 4); i++) for (let k = Math.floor(z0 / 4); k <= Math.floor(z1 / 4); k++) for (const { s, b } of cells.get(`${i},${k}`) ?? []) if (b.min[0] < x1 && b.max[0] > x0 && b.min[1] < y1 && b.max[1] > y0 && b.min[2] < z1 && b.max[2] > z0 && (plain(s) || within(s, b, x0, y0, z0, x1, y1, z1))) { blame.set(s.tag, (blame.get(s.tag) ?? 0) + 1); return false; } return true; };
+/** the floor under (x, z): the highest slab, roof, pad or landing there not over y */
+const floorAt = (x: number, z: number, y: number, y0: number) => { let v = y0; for (const { s, b } of cells.get(key(x, z)) ?? []) { if (!/^arch:(b5:slab|b5:edge|fdn|stair\S*:platform)|^fdn:slab/.test(s.tag) || b.min[0] > x || b.max[0] < x || b.min[2] > z || b.max[2] < z) continue; const q = under(s, x, z); if (q && q[1] > v && q[1] <= y) v = q[1]; } return v; };
 const ring: [number, number][] = []; for (let i = -16; i <= 16; i++) for (let k = -16; k <= 16; k++) if (Math.hypot(i, k) <= 16) ring.push([i / 4, k / 4]); ring.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 const out: unknown[] = [], how = new Map<string, number>(); let bad = 0;
 for (const p of D.fixtures as Fx[]) {
   blame.clear();
   if (p.type[0] !== 'F' || p.wall) continue;
-  const fl = (p.level === 'B6' ? 242 : 253) - 302, X = p.along === 'x', hx = X ? HL : HW, hz = X ? HW : HL, seven = fl + 7; let got = null as null | { x: number; z: number; y: number; stems: [number, number, string][] };
+  // (v2.15.13, the user: "some that technically belong under the plenum roof or corridor up over the top of it": in the room it is drawn in, under the first ceiling over it; its height from the floor
+  // that is under it: over B5's lower roofs, El 249.5 - 252.5, the sheet's 10'-0" fits)
+  const fl = p.level === 'B6' ? 242 - 302 : floorAt(p.x, p.z, 256 - 302, 249 - 302), X = p.along === 'x', hx = X ? HL : HW, hz = X ? HW : HL, seven = fl + 7; let got = null as null | { x: number; z: number; y: number; stems: [number, number, string][] };
   /** the height of a flat underside over a canopy at s along the fixture, or null */
   const fix = (x: number, z: number, s: number, y: number) => { const cx = x + (X ? s : 0), cz = z + (X ? 0 : s), m = over(cx, cz, y); if (m.v > fl + 21) return null;
-    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) if (Math.abs(over(cx + a * CAN, cz + b * CAN, y).v - m.v) > 1e-4) return null; return m; };
-  for (const [dx, dz] of ring) {
-    const x = p.x + dx, z = p.z + dz, y = fl + 10;
-    if (p.type !== 'FE' && clear(x - hx, y - 0.1, z - hz, x + hx, y + RISE + 0.02, z + hz)) {
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) if (Math.abs(over(cx + a * CAN, cz + b * CAN, y).v - m.v) > 1e-4) return null;
+    return clear(cx - CAN - 0.02, m.v - IN, cz - CAN - 0.02, cx + CAN + 0.02, m.v - 1e-4, cz + CAN + 0.02) ? m : null; };   // (a thin rib slips between the points looked at)
+  // (at least 7 ft clear under it; where the roof itself is lower than that allows, 6'-4")
+  for (const low of [7, 6.33]) { if (got) break; for (const [dx, dz] of ring) {
+    const x = p.x + dx, z = p.z + dz, y = fl + 10; if (p.level === 'B5' && Math.abs(floorAt(x, z, 256 - 302, 249 - 302) - fl) > 0.05) continue;
+    let ceil = 1e9; for (const i of [-1, 0, 1]) for (const k of [-1, 0, 1]) ceil = Math.min(ceil, over(x + (X ? i * hx : k * hx), z + (X ? k * hz : i * hz), low + fl).v);
+    // (clear of the ones hung before it)
+    if ((out as { level: string; x: number; z: number; along: string }[]).some(q => q.level === p.level && Math.abs(q.x - x) < hx + (q.along === 'x' ? HL : HW) + 0.25 && Math.abs(q.z - z) < hz + (q.along === 'x' ? HW : HL) + 0.25)) continue;
+    if (ceil > y + RISE && clear(x - hx, y - 0.1, z - hz, x + hx, y + RISE + 0.02, z + hz)) {
       for (const s of [16, 18, 14, 20, 12, 10]) { const a = fix(x, z, -s * IN, y + RISE), b = fix(x, z, s * IN, y + RISE); if (!a || !b || a.v < y + RISE + 2.5 * IN || b.v < y + RISE + 2.5 * IN) continue; got = { x, z, y, stems: [[-s, a.v, a.tag], [s, b.v, b.tag]] }; break; }
       if (got) break;
     }
     // against the underside: the lowest thing over it, flat under both ends and the middle
     let u = 1e9; for (const i of [-1, -.5, 0, .5, 1]) for (const k of [-1, 0, 1]) u = Math.min(u, over(x + (X ? i * hx : k * hx), z + (X ? k * hz : i * hz), seven).v);
-    if (u < fl + 10 + RISE + 2.5 * IN || p.type === 'FE') { const e = [-16, 0, 16].map(s => over(x + (X ? s * IN : 0), z + (X ? 0 : s * IN), seven)); if (u - RISE > seven && e.every(q => Math.abs(q.v - u) < 1e-4) && clear(x - hx, u - RISE - 0.1, z - hz, x + hx, u - 1e-4, z + hz)) { got = { x, z, y: u - RISE, stems: [] }; break; } }
-  }
+    if (u < fl + 10 + RISE + 2.5 * IN || p.type === 'FE') { const e = [-16, 0, 16].map(s => over(x + (X ? s * IN : 0), z + (X ? 0 : s * IN), seven)); if (u - RISE > fl + low && e.every(q => Math.abs(q.v - u) < 1e-4) && clear(x - hx, u - RISE - 0.1, z - hz, x + hx, u - 1e-4, z + hz)) { got = { x, z, y: u - RISE, stems: [] }; break; } }
+  } }
   if (!got) { bad++; console.log('NO PLACE', p.level, p.type, p.x, p.z, over(p.x, p.z, seven), [...blame].sort((a, b) => b[1] - a[1]).slice(0, 3)); continue; }
   const r = (v: number) => +v.toFixed(4), off = Math.hypot(got.x - p.x, got.z - p.z), k = `${p.level} ${p.type} ${got.stems.length ? 'on stems to ' + got.stems[0][2].split(':').slice(0, 3).join(':') : `against the underside, ${(got.y - fl).toFixed(2)} ft up`}`; how.set(k, (how.get(k) ?? 0) + 1);
   if (off > 0.01) console.log('aside', p.level, p.type, p.x, p.z, `by ${off.toFixed(2)} ft`);
