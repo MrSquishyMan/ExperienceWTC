@@ -285,7 +285,11 @@ void AWTCCharacter::Tick(float Dt)
 	bSpaceWas = bSpace;
 	// what E does here (the viewer's line under the middle of the view)
 	if (bGod) Hint.Reset();
-	else if (LadderIdx >= 0) Hint = TEXT("W up   \u00B7   S down   \u00B7   E let go");
+	else if (LadderIdx >= 0)
+	{
+		const AWTCDoor* D = Mv.IsSet() ? nullptr : DoorInView();
+		Hint = !D || !D->Locked.IsEmpty() ? TEXT("W up   \u00B7   S down   \u00B7   E let go") : D->IsOpening() ? TEXT("W up   \u00B7   S down   \u00B7   E close the door") : TEXT("W up   \u00B7   S down   \u00B7   E open the door");
+	}
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
 	else if (const AWTCDoor* D = DoorInView()) Hint = !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const AWTCCover* C = CoverInView())
@@ -454,16 +458,17 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 {
 	// the viewer's order: a door looked at; else the ladder (E lets go of the one in hand; a click only takes hold)
 	// (v2.7.13: or a trench's cover plate looked at: lifted aside, or put back)
-	if (LadderIdx < 0 && !Mv.IsSet())
+	if (!Mv.IsSet())
 	{
-		if (AWTCDoor* D = DoorInView())
+		// (v2.15.19: from a ladder too: F.E. 50's hoistway doors, from the pit's)
+		if (AWTCDoor* D = LadderIdx < 0 || bKeyE ? DoorInView() : nullptr)
 		{
 			if (!D->Locked.IsEmpty()) return false;
 			if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle();
 			return true;
 		}
 		// v2.14.11: a visitor asks the host to; the host tells the others
-		if (AWTCCover* C = CoverInView(); C && GetNetMode() == NM_Client)
+		if (AWTCCover* C = LadderIdx < 0 ? CoverInView() : nullptr; C && GetNetMode() == NM_Client)
 		{
 			if (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), bGod) == EWTCCoverUse::Ready) { ServerCover(C, Feet(), bGod); return true; }
 		}
@@ -509,6 +514,14 @@ int32 AWTCCharacter::LadderInReach() const
 }
 
 // v2.15.17: nothing between the eyes and the place where the body hangs on it (the user: a pit's ladder was offered through the pit's wall)
+bool AWTCCharacter::WayOff(const FWTCLadder& L) const
+{
+	const float Z = L.Top + 3.2f * FT;
+	FHitResult H;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCLadderOff), false, this);
+	return !GetWorld()->LineTraceSingleByChannel(H, FVector(L.Hang.X, L.Hang.Y, Z), FVector(L.Head.X, L.Head.Y, Z), ECC_Visibility, Q);
+}
+
 bool AWTCCharacter::LadderInSight(const FWTCLadder& L) const
 {
 	if (!Eyes) return true;
@@ -566,7 +579,8 @@ void AWTCCharacter::TickLadder(float Dt, float F, bool bFast, bool bDrop)
 	const float Dy = (FMath::Abs(F) > 0.15f ? F : 0.f) * (bFast ? CLIMB_FAST : CLIMB) * FT * Dt;
 	FVector P(L.Hang.X, L.Hang.Y, Feet().Z + Dy);
 	// v2.9.4: a ladder with nothing to step off on to at its top (its head is the ladder itself): the body stops there
-	const bool bDeadEnd = P.Z >= L.Top && L.Head.Equals(L.Hang, 0.1);
+	// (v2.15.19: nor through a wall or a shut door: F.E. 50's pit, whose way out is its hoistway doors)
+	const bool bDeadEnd = P.Z >= L.Top && (Dy <= 0.f || L.Head.Equals(L.Hang, 0.1) || !WayOff(L));   // (and only while it climbs: not by itself when the doors open)
 	if (bDeadEnd) P.Z = L.Top;
 	const FVector2D* End = bDeadEnd ? nullptr : P.Z >= L.Top ? &L.Head : P.Z <= L.Bottom ? &L.Foot : nullptr;
 	if (End)

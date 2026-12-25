@@ -171,6 +171,8 @@ private:
 	bool LayerShown(const FString& Layer) const;
 	int32 LadderInReach() const;
 	bool LadderInSight(const struct FWTCLadder& L) const;
+	/** nothing stands between the ladder's top and the place to step off on to */
+	bool WayOff(const struct FWTCLadder& L) const;
 	AWTCDoor* DoorInView() const;
 	AWTCCover* CoverInView() const;
 	AActor* InView() const;

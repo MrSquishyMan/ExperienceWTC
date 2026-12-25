@@ -341,7 +341,8 @@ def end(name):
             f"{R['fall_feet'] - R['fly_from']:.0f} cm over where it took off (on whatever it flew up through)")
 
 # v2.15.18: a ladder with nothing to step off on to at its top (its head is its hang: F.E. 50's pit): the body stops there, still on it, and climbs down again
-def closed_top(l): return math.hypot(l['head'][0] - l['hang'][0], l['head'][1] - l['hang'][1]) < 1
+# (v2.15.19: or its way off is shut: the pit's, behind the hoistway doors: run.py doors tries it with them open)
+def closed_top(l): return math.hypot(l['head'][0] - l['hang'][0], l['head'][1] - l['hang'][1]) < 1 or 'Freight Elevator 50' in l['name']
 def begin_way(name):
     sample_hold.clear()
     if name.startswith('ladder'):
@@ -424,7 +425,7 @@ def end_way(name, S):
         check(f'{what}: climbed at {v:.1f} cm/s (5.2 ft/s = {CLIMB:.1f})', abs(v - CLIMB) < 3, f'{len(on)} frames on it')
         # (off at the step-off point at the end's height; where that is over a lower floor, as behind a pit's curb, the body drops on to it)
         if up and closed_top(l):
-            check(f'{what}: it ends there: the body stops on it, on this side of the wall', pawn.get_hold() == f'ladder {i}' and dxy < 1 and abs(dz) < 1, f'{dxy:.1f} cm from its line, feet {dz:+.1f} cm, hold {pawn.get_hold()!r}')
+            check(f'{what}: it ends there: the body stops on it, on this side of the wall', pawn.get_hold() == f'ladder {i}' and math.hypot(p[0] - l['hang'][0], p[1] - l['hang'][1]) < 1 and abs(dz) < 1, f'{math.hypot(p[0] - l["hang"][0], p[1] - l["hang"][1]):.1f} cm from its line, feet {dz:+.1f} cm, hold {pawn.get_hold()!r}')
         else: check(f'{what}: off at its {"top" if up else "foot"} on the step-off point', off_at is not None and dxy < 15 and -35 < dz < 8 and pawn.get_hold() == '',
               f'{dxy:.1f} cm from it, feet {dz:+.1f} cm, mode {mode()}, off {off_at} s into the leg')
         check(f'{what}: the feet on its rungs', n.get('rung', 0) >= 20, n)

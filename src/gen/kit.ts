@@ -12,6 +12,8 @@ const N = 24;   // a turned piece's sides
 
 export class Kit {
   collide = false;
+  /** v2.15.19: turned pieces with 48 sides, for the thick ones seen from near: in two halves (a solid holds 26 cuts at most: World's face bits) */
+  fine = false;
   constructor(readonly w: World, readonly f: Frame, readonly src: string, readonly tag: string) {}
   at(z: number, y: number, d: number): V3 { const { o, z: Z, y: Y, d: D } = this.f; return [0, 1, 2].map(k => o[k] + Z[k] * z + Y[k] * y + D[k] * d) as V3; }
   dir(z: number, y: number, d: number): V3 { const { z: Z, y: Y, d: D } = this.f; return [0, 1, 2].map(k => Z[k] * z + Y[k] * y + D[k] * d) as V3; }
@@ -44,7 +46,16 @@ export class Kit {
       const R = Math.max(p[1], q[1]), sl = (p[1] - q[1]) / len, c0 = (p[1] + q[1]) / 2, round = Math.abs(sl) < 1e-9, cuts: Plane[] = [];
       for (let k = 0; k < N; k++) { if (round && k % (N / 4) === 0) continue; const t = 2 * Math.PI * k / N; cuts.push([Math.cos(t), Math.sin(t), sl, c0]); }
       if (cut) cuts.push([cut[0], cut[1], 0, cut[2]]);
-      const m = (p[0] + q[0]) / 2; this.put([0, 1, 2].map(k => o[k] + Lw[k] * m) as V3, [R, R, len / 2], [Aw, Bw, Lw], cuts, mat, what, tag);
+      const m = (p[0] + q[0]) / 2;
+      if (this.fine && !cut) {
+        for (const h of [1, -1]) {
+          const half: Plane[] = [];
+          for (let k = -12; k <= 12; k++) { if (round && k % 12 === 0) continue; const t = 2 * Math.PI * k / 48; half.push([h * Math.cos(t), Math.sin(t), sl, c0 - Math.cos(t) * R / 2]); }
+          this.put([0, 1, 2].map(k => o[k] + Lw[k] * m + Aw[k] * h * R / 2) as V3, [R / 2, R, len / 2], [Aw, Bw, Lw], half, mat, what, tag);
+        }
+        continue;
+      }
+      this.put([0, 1, 2].map(k => o[k] + Lw[k] * m) as V3, [R, R, len / 2], [Aw, Bw, Lw], cuts, mat, what, tag);
     }
   }
   /** a flat head Phillips screw, its head a hair proud of the face at O, seen from `out` (+1 / -1 along the axis) */

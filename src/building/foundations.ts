@@ -600,10 +600,10 @@ export function buildFoundations(w0: World, ter0: Terrain, tower: 'A' | 'B' = 'A
   }
   // v2.14.3: FE 50's pit: A-A-11 "Plan below 242'-0"" and Section A: "iron ladder up to elev. 242'-0"" on the east wall by the south-east corner (its middle 1'-1" from the
   // south wall, the bars 1'-3" apart, both scaled), the bars 3'-0" over the floor.  Tower A's sheet: Tower B's pit is not of this kind (EPOF().kind 'B')
-  // v2.15.18: nothing to step off on to at its top yet: the shaft's block stands there, and the hoistway doors beside it are shut (they come with the elevator's hardware)
+  // v2.15.19: off at its top through the hoistway doors beside it (fe50.ts), when they stand open
   if (TW === 'Tower A' && data.elevpit) {
     const In = q3(EPOF()!.inner as R4);
-    buildLadder(w, { name: 'out of Freight Elevator 50\'s pit', axis: 'x', out: -1, face: In[2], at: In[3] - 13 * IN, bot: 227, top: 242, reach: 242, rise: 3, cc: 15 * IN, bracket: [230.5, 235.5, 240.5], src: 'A-A-11 rev 9, plan below 242\'-0" and Section A: "iron ladder"' }, 'fdn:ladder');
+    buildLadder(w, { name: 'out of Freight Elevator 50\'s pit', axis: 'x', out: -1, face: In[2], at: In[3] - 13 * IN, bot: 227, top: 242, to: [-7.7, 8.1], rise: 3, cc: 15 * IN, bracket: [230.5, 235.5, 240.5], src: 'A-A-11 rev 9, plan below 242\'-0" and Section A: "iron ladder"' }, 'fdn:ladder');
   }
   // ---------------------------------------------------------------- the pipe posts' piers, grout, plates and anchor bolts (8-AB4-2.3 E-E)
   if (data.pp) {
@@ -1056,7 +1056,7 @@ export function buildFoundationsArch(w0: World, tower: 'A' | 'B' = 'A'): { notes
   const posts: R4[] = ((data.pipeposts ?? []) as PPost[]).filter(q => Math.abs((q.top ?? data.pp.top) - (q.plate_t ?? data.pp.plate_t) - FDN.slabTop) < 1e-3)
     .map(q => { const hp = (q.pier ?? data.pp.pier) / 2; return [q.x - hp, q.z - hp, q.x + hp, q.z + hp] as R4; });
   // (v2.15.8: and F.E. 50's sill, A-AB-240 N: the saddle on its curb, src/building/fe50.ts)
-  const holes: R4[] = [...pitOpen, ...pits, ...C.map(r => grow(r, AE)), ...posts, ...(tower === 'A' && ep2 ? [FE50.sill] : [])];
+  const holes: R4[] = [...pitOpen, ...pits, ...C.map(r => grow(r, AE)), ...posts, ...(tower === 'A' && ep2 ? FE50.sills : [])];
   const dom: R4 = tower === 'A' ? [-(R + GB), -(R + GB), R + GB, R + GB] : inner;
   // (split at Tower A's foundation wall box round the elevator pit: inside it the slab's underside is seen, v2.1.9)
   const slab = rectMinus(dom, holes.map(q3)).flatMap(r => {

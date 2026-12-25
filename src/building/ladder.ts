@@ -22,7 +22,8 @@ import { pipeAlong } from './iron_stair';
 /** axis: the way the ladder stands off the wall (x or z), out: its sign; face: the roof's edge; at: the ladder's middle along the wall */
 /** rise: how far a plain ladder's bars go on over its last rung (else half a rung's spacing: v2.14.3, the user) */
 /** inset: the gooseneck's return in from the edge (none: a plain ladder); bracket: the bent bars' elevations */
-export interface Ladder { name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number; rise?: number; on?: string; soffit?: boolean; base?: string }
+/** to: where the body steps off at the top, when it is not straight behind the ladder (x, z) */
+export interface Ladder { to?: [number, number]; name: string; axis: 'x' | 'z'; out: number; face: number; at: number; bot: number; top: number; inset?: number; bracket: number[]; src: string; cc?: number; off?: number; hold?: number; reach?: number; rise?: number; on?: string; soffit?: boolean; base?: string }
 const IN = 1 / 12;
 export const LADDER_CC = 21.5 * IN;
 
@@ -84,7 +85,7 @@ export function buildLadder(w: World, k: Ladder, own: string) {
   // for the body (v2.6.9, the user: E or a click takes hold, W up, S down, off at either end): in front of the bars; off at the foot 2'-4" from the wall, at
   // the top behind the goosenecks (the pits': behind the curb, through the rail's opening)
   // (v2.9.4: nothing to step off on to at the top: the head is the hang itself, and the body stops there)
-  const hang = P(OFF + 1.15, 0, k.bot), foot = P(2.35, 0, k.bot), head = k.reach !== undefined ? hang : P(neck ? -(inset + 1.5) : -1.65, 0, k.top);
+  const hang = P(OFF + 1.15, 0, k.bot), foot = P(2.35, 0, k.bot), head: V3 = k.to ? [k.to[0], hang[1], k.to[1]] : k.reach !== undefined ? hang : P(neck ? -(inset + 1.5) : -1.65, 0, k.top);
   w.ladders.push({ name: k.name, x: hang[0], z: hang[2], nx: -e[0], nz: -e[2], bot: yOf(k.bot), top: yOf(k.reach ?? k.top), foot: [foot[0], foot[2]], head: [head[0], head[2]], rung: r, by: w.solids[w.solids.length - 1] });
   return w.solids.length - n0;
 }

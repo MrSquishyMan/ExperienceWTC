@@ -120,9 +120,14 @@ export class Player {
     for (const l of this.world.ladders) {
       if (p[1] < l.bot - 1.5 || p[1] > l.top + 1.5 || (this.skipFn && this.skipFn(l.by))) continue;
       const cx = l.x + l.nx * 1.15, cz = l.z + l.nz * 1.15, dx = cx - p[0], dz = cz - p[2], d = Math.hypot(dx, dz);   // to the rungs
-      if (d < bd && (d < 1.2 || (dx * vx + dz * vz) / d > 0.35)) { bd = d; best = l; }
+      if (d < bd && (d < 1.2 || (dx * vx + dz * vz) / d > 0.35) && this.clear([p[0], p[1] + this.h - 0.4, p[2]], [l.x, Math.max(l.bot + 3, Math.min(l.top + 4, p[1] + this.h - 0.4)), l.z])) { bd = d; best = l; }
     }
     return best;
+  }
+  /** v2.15.19: nothing solid between two points (a ladder is not taken, nor left at its top, through a wall or a shut door); whole boxes only: a cut piece's box is larger than it */
+  private clear(a: V3, b: V3): boolean {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (L < 0.05) return true;
+    return !this.ray(a, [(b[0] - a[0]) / L, (b[1] - a[1]) / L, (b[2] - a[2]) / L], L, s => s.collide && !s.cuts.length);
   }
   /** take hold of the ladder in reach, or let go of the one in hand; true when either happened */
   useLadder(): boolean {
@@ -151,7 +156,7 @@ export class Player {
     // a hand's width of sway from side to side, a rung of each foot in turn, and its sound every other rung
     this.walked += Math.abs(dy); const every = 2 * l.rung;
     if (this.walked >= every) { this.walked -= every; this.onStep?.('rung', fast ? 1.1 : 0.9); }
-    if (this.p[1] >= l.top && l.head[0] === l.x && l.head[1] === l.z) { this.p[1] = l.top; return; }   // v2.9.4: nothing to step off on to up there
+    if (this.p[1] >= l.top && (dy <= 0 || l.head[0] === l.x && l.head[1] === l.z || !this.clear([l.x, l.top + 3.2, l.z], [l.head[0], l.top + 3.2, l.head[1]]))) { this.p[1] = l.top; return; }   // v2.9.4: nothing to step off on to up there
     const end = this.p[1] >= l.top ? l.head : this.p[1] <= l.bot ? l.foot : null;
     if (end) {
       const y = this.p[1] >= l.top ? l.top : l.bot; this.p[1] = y;
@@ -279,6 +284,10 @@ export class Player {
   /** first solid along the view within reach */
   pick(reach = 7): { solid: Solid; t: number } | null {
     const o = this.cam.position, d = new THREE.Vector3(); this.cam.getWorldDirection(d);
+    return this.ray([o.x, o.y, o.z], [d.x, d.y, d.z], reach);
+  }
+  private ray(O: V3, D: V3, reach: number, only?: (s: Solid) => boolean): { solid: Solid; t: number } | null {
+    const o = { x: O[0], y: O[1], z: O[2] }, d = { x: D[0], y: D[1], z: D[2] };
     let best: { solid: Solid; t: number } | null = null;
     // (v2.15.1: from the body's own grid and the moving pieces, not every solid of the site: the doors' hint asks eight times a second)
     const near = new Set<Solid>(), c = this.cell, g = (v: number) => Math.floor(v / c);
@@ -286,7 +295,7 @@ export class Player {
     if (!this.dyn) this.dyn = this.world.solids.filter(s => s.dynamic && s.collide);
     for (const s of this.dyn) near.add(s);
     for (const s of near) {
-      if (!s.occluder && !s.glass || this.skipFn?.(s)) continue;
+      if (!s.occluder && !s.glass || this.skipFn?.(s) || only && !only(s)) continue;
       const b = solidAABB(s); if (b.max[0] < o.x - reach || b.min[0] > o.x + reach || b.max[2] < o.z - reach || b.min[2] > o.z + reach || b.max[1] < o.y - reach || b.min[1] > o.y + reach) continue;
       const l = toLocal(s, [o.x, o.y, o.z]), B = s.basis;
       const ld = [d.x * B[0][0] + d.y * B[0][1] + d.z * B[0][2], d.x * B[1][0] + d.y * B[1][1] + d.z * B[1][2], d.x * B[2][0] + d.y * B[2][1] + d.z * B[2][2]];
