@@ -2,18 +2,19 @@
 // (BLAZE-SHIELD D up to Floor 38, NIST NCSTAR 1 ch. 5.6).  A-A-18: "spray-on fireproofing on diagonal bracing".  Colour and grain: 2MVC-007X, 6MVC-008X (Miscellaneous Unknown MERs).
 //   thickness   1/2" on beams (the Port Authority's instruction of October 1969, NCSTAR 1 ch. 5.6.2); the bracing 1 3/16", as the columns of 14WF228 and over it stands between
 //               (ASSUMED: no sheet or report read gives the bracing's)
-//   not sprayed the columns (3" block round every one), stairs, rails, ladders, elevator rails; steel cast in concrete
+//   column 704  (v2.15.20) in F.E. 50's shaft it has block on its north and west only, its flanges' tips stand bare in the shaft: 1 3/16", as a column of 14WF228 and over (14WF550)
+//   not sprayed the other columns (3" block round every one), stairs, rails, ladders, elevator rails; steel cast in concrete
 // Where a face lies against a wall, a slab or a casing the coat stops: data/tower_a/b6_spray.json, by tools/plans/b6_spray.ts (run it when the walls or the steel change).
 import type { World, Solid } from '../world/world';
 import { solidAABB } from '../world/world';
 import HOLD from '../../data/tower_a/b6_spray.json';
-const SPRAYED = /^(str:b[45]|str:wls|str:plz|strut|brace):/, NOT = /:(stud|clip$)/, BOT = 241.9 - 302, SOFFIT = 262.8 - 302, FLOOR = 264.05 - 302;   // B4's slab: El 262.75 to 264
+const SPRAYED = /^(str:b[45]|str:wls|str:plz|strut|brace|col:core:704):/, NOT = /:(stud|clip$)/, BOT = 241.9 - 302, SOFFIT = 262.8 - 302, FLOOR = 264.05 - 302;   // B4's slab: El 262.75 to 264
 export const sprayKey = (s: Solid) => `${s.tag}@${s.c.map(v => Math.round(v * 100)).join(',')}`;
 /** what a piece would have, before the faces against walls are taken off; null: not sprayed */
 export function sprayOf(s: Solid): { t: number; top?: number } | null {
   if (!/^steel/.test(s.mat) || !SPRAYED.test(s.tag) || NOT.test(s.tag) || Math.max(Math.abs(s.c[0]), Math.abs(s.c[2])) > 106) return null;
   const b = solidAABB(s); if (b.max[1] < BOT || b.min[1] > SOFFIT) return null;
-  return { t: (s.tag.startsWith('brace') ? 1.1875 : 0.5) / 12, ...(b.max[1] > FLOOR ? { top: SOFFIT } : {}) };
+  return { t: (/^(brace|col)/.test(s.tag) ? 1.1875 : 0.5) / 12, ...(b.max[1] > FLOOR ? { top: SOFFIT } : {}) };
 }
 export function sprayB6(w: World): { notes: string[] } {
   const H = HOLD.hold as Record<string, number>; let n = 0;

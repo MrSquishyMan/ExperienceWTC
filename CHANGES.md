@@ -6,6 +6,43 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.15 — 2026-12-23 to 24 (rounds v2.15.0 – v2.15.20) — B6 and B5: the architecture
+
+The sixteenth conversation, partly with the user away and the computer left on.  Tower A's two lowest levels get their walls, doors, paint, lights and stairs, and the game opens them.
+
+### Added
+
+- **The walls of B6 and B5 (.3 – .6, .12):** laid from the sheets' dimension strings and stated thicknesses alone, 3" block round every column first, the walls round that; the concrete brought out to their faces, slivers filled with concrete.
+- **18 doors in full detail (.1, .5, .15):** frames, hinges, closers, knobs, exit devices, louvres.  In the game they open with E; those with closers shut after 3 seconds; the crossbars go in when pushed (.17).
+- **Paint (.9):** every wall facing the mechanical room yellow, the stairs and the corridor cream, the shafts and closets bare.
+- **Fireproofing (.10):** sprayed on the bare steel, 1/2" on beams, 1 3/16" on the bracing; coarser since .17; column 704 in the elevator shaft (.20).
+- **Five hose stations (.11)** after the plumbing detail: valve, rack, 125 ft of folded hose.
+- **182 lights and the signs (.7, .13, .16, .20):** each fixture in the room it is drawn in, after the user's photographs, lit in the game and switched with the Electrical system.  The EXIT signs glow red, and stay lit when the power is out (.17).
+- **The stairs (.14):** painted grey and cream with the luminous bands, wall handrails, newel caps, the Emergency EXIT plates.
+- **Freight Elevator 50 (.8, .19):** its entrance with doors that slide open, rails, buffers, tie-down channels, and the compensating sheave; all black but the rails and the doors.  The pit's ladder leads out through the doors.
+
+### Changed or corrected
+
+- **The walls of .1 and .2 were wrong and are gone:** some had been scaled off the sheets.  Nothing is traced any more.
+- **The trenches** are on their strings (.1); **F.E. 50's pit in Tower A** moved 1.4" north-west on to its own, in line with its shaft (.18).
+- **The web page's True-Color** shows each material's texture as the game's does (.2).
+- **Ladders** can no longer be taken, or left at the top, through a wall (.17 in the game, .19 on the page).
+- **The bounced light's cost (.16):** the lamps would have brought B6 to 44 frames a second; reading them from Lumen's store keeps it at 134 and over with the same picture.
+
+### Decided with the user
+
+- Original sheets over drafts; no concrete moved without asking; no small jut-outs; block never through steel.
+- No door hardware schedule or pad drawings exist: hardware is of the period's kinds, ASSUMED.
+
+### Handed on
+
+- **Tower B's F.E. 50 pit** has the same 1.4" slip: not moved, the user asked.
+- ASSUMED for want of a sheet: the compensating sheave's size and ropes, the lights' lumens and small parts, the EXIT signs' brightness.
+- The EXIT signs' two hours on battery come with the power systems.
+- Three of the 184 lights, Stair K-1 and what lies outside the tower's footprint wait.
+
+---
+
 ## v2.14 — 2026-12-23 (rounds v2.14.0 – v2.14.13) — The list of 22 fixes and changes
 
 The fifteenth conversation, on the user's computer, started from another session.  The user's list "End of Section Revisions, Changes, Updates" after Floor 9, before the work goes back to B6.  The numbers are the list's.

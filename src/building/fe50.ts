@@ -136,7 +136,8 @@ function shaft(w: World) {
   for (let y = i(12); y < len - i(3); y += i(12)) R.turn([0, y, 0], 'z', [[-i(6.5), i(0.375)], [i(6.5), i(0.375)]], 'black_paint', 'a rung', 'ladder');
   // the pit's light (E-A-2: R, circuit ERPCSL5A-8): a lampholder on the east wall, over the ladder's side
   const P = new Kit(w, { o: [pit(107.25), yOf(237), 3.16], z: [0, 0, 1], y: UP, d: [1, 0, 0] }, 'E-A-2 rev 1: R, circuit ERPCSL5A-8, in the pit (its height ASSUMED)', 'arch:light');
-  P.turn([0, 0, 0], 'd', [[-i(1.5), i(1.3)], [-i(0.6), i(2.25)], [0, i(2.25)]], 'enamel', 'porcelain lampholder', 'holder');
+  P.turn([0, 0, 0], 'd', [[-i(1.5), i(1.25)], [-i(0.6), i(1.4)], [-i(0.6), i(2.25)], [-i(0.1), i(2.25)], [0, i(2.15)]], 'enamel', 'porcelain lampholder', 'holder');
+  for (const s of [-1, 1]) P.turn([s * i(1.84), 0, 0], 'd', [[-i(0.72), i(0.12)], [-i(0.6), i(0.17)]], 'satin_chrome', 'a screw of the lampholder', 'holder');
   P.turn([0, 0, 0], 'd', [[-i(5.4), i(0.5)], [-i(5.1), i(0.95)], [-i(4.3), i(1.19)], [-i(3.5), i(1.05)], [-i(2.4), i(0.6)], [-i(1.5), i(0.52)]], 'lamp', 'its bulb, 100 W', 'lamp');
   w.emitter({ c: P.at(0, 0, -i(5.6)), u: [0, 0, i(1)], v: [0, i(1), 0], n: [-1, 0, 0], lumens: 1600, color: [1.25, 0.93, 0.7], circuit: 'ERPCSL5A-8', src: 'E-A-2 rev 1: R' });
 }
