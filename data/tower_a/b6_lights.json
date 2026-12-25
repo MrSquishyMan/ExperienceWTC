@@ -1488,6 +1488,30 @@
 "along": "",
 "type": "R",
 "circuit": "RPC-C"
+},
+{
+"level": "B6",
+"x": -101.2,
+"z": 84.3,
+"along": "",
+"type": "X-2",
+"circuit": "STAIR-K1"
+},
+{
+"level": "B6",
+"x": 76.2,
+"z": -106.3,
+"along": "",
+"type": "X-2",
+"circuit": "STAIR-J4"
+},
+{
+"level": "B5",
+"x": 69.5,
+"z": -106.5,
+"along": "",
+"type": "X-2",
+"circuit": "STAIR-J4"
 }
 ]
 }

@@ -33,7 +33,7 @@ for (const d of (data as unknown as { doors: D[] }).doors) {
 {
   const run = (d: (typeof w.doors)[number], s: number, body: [number, number, number] | null) => { for (let i = 0; i < s * 60; i++) for (const q of d.mate ? [d, d.mate] : [d]) stepDoor(q, 1 / 60, body); };
   let wrong = 0, shuts = 0, stays = 0;
-  for (const d of w.doors) {
+  for (const d of w.doors.filter(d => !d.valve)) {
     const open = 1 / 0.9, near: [number, number, number] = [d.hinge[0], d.hinge[1], d.hinge[2]];
     useDoor(d); run(d, open + CLOSER - 0.3, null); let ok = d.open === 1;
     run(d, 3, near); ok &&= d.open === 1; run(d, 0.6, null);                               // (somebody in its way: it waits)

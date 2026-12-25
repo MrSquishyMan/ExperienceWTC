@@ -3,7 +3,8 @@
 //   the plenum's 1'-0" double walls (6" block and 1" parging on its side, 2" insulation, 4" block), the core's 6" walls, 3" block round every column, the tower's outer
 //   6" wall, the concrete bases, the lintels, the insulation under the plenum's roof; the doors: src/building/door_set.ts (A-A-6 rev 33).
 import SIGNS from '../../data/tower_a/b6_signs.json';
-import { exitSign } from './exit_sign';
+import { exitSign, reentrySign, RE_W } from './exit_sign';
+import { roomSign } from './b6_lights';
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
@@ -14,13 +15,13 @@ import PAINT from '../../data/tower_a/b6_paint.json';
 
 interface DoorDef { name: string; axis: string; n: number[]; m: number; w: number; h: number; base: number; curb: number; sill: number; hinge: number; swing: number; leaves: number; louvre: number; push: number; lip: number; src: string }
 const D = data as unknown as { srcs: string[]; boxes: [number, number, number, number, number, number, string, number][]; prisms: { axis: string; n: number[]; pts: P2[]; kind: string; src: number }[]; polys: { pts: P2[]; bot: number; top: number; kind: string; src: number }[]; doors: DoorDef[] };
-const IN = 1 / 12, MAT: Record<string, string> = { cmu: 'cmu', parge: 'concrete', insul: 'rigid_insul', concrete: 'concrete', edge: 'concrete', curb: 'concrete', lintel: 'steel_primer', grout: 'concrete' };
+const IN = 1 / 12, MAT: Record<string, string> = { cmu: 'cmu', parge: 'concrete', insul: 'rigid_insul', concrete: 'concrete', edge: 'concrete', curb: 'concrete', lintel: 'steel_primer', grout: 'concrete', fire: 'sfrm' };
 
-/** v2.15.9: the paint (tools/plans/b6_paint.ts): a letter for each piece, two bits a side: 1 the room's yellow, 2 the stairs' and corridor's cream; +a, -a (a box: +x, -x, then +z, -z) */
-const coat = (code: number, sides: V3[]) => { const y: V3[] = [], c: V3[] = []; sides.forEach((d, i) => { const v = (code >> (2 * i)) & 3; if (v === 1) y.push(d); if (v === 2) c.push(d); }); return [...(y.length ? [{ mat: 'cmu_yellow', dirs: y }] : []), ...(c.length ? [{ mat: 'cmu_cream', dirs: c }] : [])]; };
+/** v2.15.9: the paint (tools/plans/b6_paint.ts): a letter for each piece, two bits a side: 1 the room's yellow, 2 the stairs' and corridor's cream, 3 cement parging (v2.15.25: the plenum and the A.C. shafts); +a, -a (a box: +x, -x, then +z, -z) */
+const coat = (code: number, sides: V3[]) => { const y: V3[] = [], c: V3[] = [], p: V3[] = []; sides.forEach((d, i) => { const v = (code >> (2 * i)) & 3; if (v === 1) y.push(d); if (v === 2) c.push(d); if (v === 3) p.push(d); }); return [...(y.length ? [{ mat: 'cmu_yellow', dirs: y }] : []), ...(c.length ? [{ mat: 'cmu_cream', dirs: c }] : []), ...(p.length ? [{ mat: 'concrete', dirs: p }] : [])]; };
 const code = (list: string, i: number) => parseInt(list.slice(2 * i, 2 * i + 2), 16) || 0, SIDES: V3[] = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
 
-interface OnDoor { kind: string; lines: string[]; door: string; on?: string; base?: number; side?: number }
+interface OnDoor { kind: string; lines: string[]; door: string; on?: string; base?: number; side?: number; m?: number }
 export function buildB6Walls(w: World): { notes: string[] } {
   if (PAINT.boxes.length !== 2 * D.boxes.length || PAINT.prisms.length !== 2 * D.prisms.length || PAINT.polys.length !== 2 * D.polys.length) throw new Error('b6_paint.json is not of these walls: run tools/plans/b6_paint.ts');
   // (a piece that runs past a cross wall, cut at it: each room's part has its own paint)
@@ -47,10 +48,14 @@ function door(w: World, q: DoorDef) {
     const a = at(-W, yOf(q.base), 0.5 * IN), b = at(W, y0, deep - 0.5 * IN);
     w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [Math.abs(a[0] - b[0]) / 2, Math.abs(a[1] - b[1]) / 2, Math.abs(a[2] - b[2]) / 2], mat: 'concrete', src: `${q.src}: the concrete curb under it, 8" high`, tag: 'arch:b6w:curb' });
   }
-  const plate = (SIGNS.signs as OnDoor[]).find(g => g.on === 'door' && g.door === q.name && g.base === q.base);
+  // (v2.15.22: the emergency plate, the re-entry sign inside the stairs, the rooms' names: the last in the leaf's upper third, in the middle)
+  const signs = (SIGNS.signs as OnDoor[]).filter(g => g.on === 'door' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02).map(g => ({ side: (g.side === s ? 'pull' : 'push') as 'pull' | 'push', y: g.kind === 'room' ? 5.55 : g.kind === 'reentry' ? 5.25 : 5.1, w: g.kind === 'reentry' ? RE_W : undefined,
+    put: (b: World, o: V3, z: V3, into: V3) => (g.kind === 'room' ? roomSign : g.kind === 'reentry' ? reentrySign : exitSign)(b, o, z, into, g.lines, q.name) }));
   const [, type, buck] = /door (\S+) \/ (\w+)/.exec(q.src)!, plenum = buck.startsWith('Z');
   // (the plenum's doors: the closer on the push side, its arms inside the deep buck: a beam's casing stands on the head of the one west of 501)
   doorSet(w, { o: at(0, y0, 0), along: X ? [1, 0, 0] : [0, 0, 1], into: X ? [0, 0, -s] : [-s, 0, 0], w: q.w, h: q.h, deep, sill: q.sill > 0, gasket: plenum || buck === 'Y', lip: q.lip, leaves: q.leaves as 1 | 2, hinge: q.hinge || 1,
-    sign: plate && { side: plate.side === s ? 'pull' : 'push', y: 5.1, put: (b, o, z, into) => exitSign(b, o, z, into, plate.lines, q.name) },
-    louvre: !!q.louvre, exit: !!q.push, closer: type === 'C-18' ? '' : plenum ? 'push' : 'pull', tight: q.name === 'Stair K-1', label: q.name, src: q.src });
+    signs,
+    louvre: !!q.louvre, exit: !!q.push, closer: type === 'C-18' ? '' : plenum ? 'push' : 'pull',
+    // (v2.15.23, the user: "make sure the locks are on the right side of the door": the plenum's and the electric closets' doors open inward; their keyholes had been on the inside)
+    key: plenum || type[0] === 'C' ? 'push' : 'pull', tight: q.name === 'Stair K-1', label: q.name, src: q.src });
 }

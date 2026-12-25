@@ -16,6 +16,11 @@ export interface Door {
   mate?: Door;
   /** v2.15.4: it has a closer: 3 seconds after it stands open it shuts by itself; reach: its leaf's width; held: how long it has stood open; shutting: by its closer, not by hand */
   closer?: boolean; reach?: number; held?: number; shutting?: boolean;
+  /** v2.15.23 (the user: "click the lock to lock/unlock"): its key cylinder, in the leaf's own frame: its middle and the way it faces; keyed: it is locked: shut to whoever stands on the
+   *  cylinder's side; from the other side the knob or the crossbar always lets out */
+  lock?: { at: V3; out: V3 }; keyed?: boolean;
+  /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
+  valve?: { axis: V3; turns: number };
   /** why it does not open ('' it opens) */
   locked: string;
 }
@@ -40,8 +45,14 @@ export function placeDoor(d: Door, move?: (id: number, c: V3, yaw: number) => vo
     for (const q of m.parts) { const c = carried(q.o, p, yaw); if (move && q.s.id >= 0) move(q.s.id, c, yaw); else { q.s.c = c; q.s.yaw = yaw; q.s.basis = turned(q.s.own, yaw); } }
   }
 }
+/** the door's key cylinder (its own, or its mate's): where it is now, the way it faces */
+export function lockOf(d: Door): { door: Door; at: V3; out: V3 } | null {
+  const k = d.lock ? d : d.mate?.lock ? d.mate : null; if (!k) return null; const { p, yaw } = k.movers[0].at(k.open); return { door: k, at: carried(k.lock!.at, p, yaw), out: carried(k.lock!.out, [0, 0, 0], yaw) };
+}
+/** locked, seen from there? */
+export function lockedFor(d: Door, eye: V3): boolean { const k = lockOf(d); return !!k && !!k.door.keyed && d.open === 0 && (eye[0] - k.at[0]) * k.out[0] + (eye[2] - k.at[2]) * k.out[2] > 0; }
 /** open it, or close it; a pair's leaves together */
-export function useDoor(d: Door) { if (d.locked) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
+export function useDoor(d: Door) { if (d.locked || d.valve) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
 
 /** the closers' time (the user, v2.15.4: "doors with these things auto close. you can just make it close after 3 sec") */
 export const CLOSER = 3;

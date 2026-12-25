@@ -291,7 +291,8 @@ void AWTCCharacter::Tick(float Dt)
 		Hint = !D || !D->Locked.IsEmpty() ? TEXT("W up   \u00B7   S down   \u00B7   E let go") : D->IsOpening() ? TEXT("W up   \u00B7   S down   \u00B7   E close the door") : TEXT("W up   \u00B7   S down   \u00B7   E open the door");
 	}
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
-	else if (const AWTCDoor* D = DoorInView()) Hint = !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
+	else if (const AWTCDoor* Lock = LockInView()) Hint = Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
+	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? (D->IsOpening() ? TEXT("E   close the valve") : TEXT("E   open the valve")) : D->LockedFor(Eyes->GetComponentLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const AWTCCover* C = CoverInView())
 	{
 		switch (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), false))
@@ -353,7 +354,8 @@ void AWTCCharacter::HoldTorch(float Dt, const FVector& Eye, const FRotator& Look
 	Torch->SetWorldLocationAndRotation(Eye + M.GetUnitAxis(EAxis::Y) * (0.7f * FT) + M.GetUnitAxis(EAxis::X) * (0.5f * FT) - FVector(0.f, 0.f, 0.9f * FT), Turned);
 }
 
-void AWTCCharacter::ServerDoor_Implementation(AWTCDoor* Door) { if (Door) Door->Toggle(); }
+void AWTCCharacter::ServerDoor_Implementation(AWTCDoor* Door) { if (Door && !Door->LockedFor(GetActorLocation())) Door->Toggle(); }
+void AWTCCharacter::ServerLock_Implementation(AWTCDoor* Door, bool bOn) { if (Door) Door->SetKeyed(bOn); }
 
 void AWTCCharacter::ServerCover_Implementation(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying)
 {
@@ -463,7 +465,9 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 		// (v2.15.19: from a ladder too: F.E. 50's hoistway doors, from the pit's)
 		if (AWTCDoor* D = LadderIdx < 0 || bKeyE ? DoorInView() : nullptr)
 		{
-			if (!D->Locked.IsEmpty()) return false;
+			// (v2.15.23: on its key cylinder: locked or unlocked)
+			if (AWTCDoor* K = LadderIdx < 0 ? LockInView() : nullptr) { if (GetNetMode() == NM_Client) ServerLock(K, !K->IsKeyed()); else K->SetKeyed(!K->IsKeyed()); return true; }
+			if (!D->Locked.IsEmpty() || D->LockedFor(Eyes->GetComponentLocation())) return false;
 			if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle();
 			return true;
 		}
@@ -532,14 +536,23 @@ bool AWTCCharacter::LadderInSight(const FWTCLadder& L) const
 	return !GetWorld()->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q);
 }
 
-AActor* AWTCCharacter::InView() const
+AActor* AWTCCharacter::InView(FVector* At) const
 {
 	const UWorld* W = GetWorld();
 	if (!W || !Eyes) return nullptr;
 	const FVector A = Eyes->GetComponentLocation(), B = A + Eyes->GetForwardVector() * (DOOR_REACH * FT);
 	FHitResult H;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCUse), false, this);
-	return W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q) ? H.GetActor() : nullptr;
+	const bool bHit = W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q);
+	if (At) *At = bHit ? FVector(H.ImpactPoint) : B;
+	return bHit ? H.GetActor() : nullptr;
+}
+
+AWTCDoor* AWTCCharacter::LockInView() const
+{
+	FVector At;
+	const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(InView(&At));
+	return P && P->Door && P->Door->OnLock(At) ? P->Door->KeyLeaf() : nullptr;
 }
 
 AWTCDoor* AWTCCharacter::DoorInView() const

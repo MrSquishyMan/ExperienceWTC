@@ -1,5 +1,6 @@
 // TOWER A: freight elevator 50 at B6, the only elevator on these levels (v2.15.8): its entrance and what stands in its shaft up to B4; the car, the counterweight and working doors
 // come with the elevators.  v2.15.19: all black but the rails and the doors' parts (the user); the compensating sheave (fe50_pit.ts); the hoistway doors slide open by hand and shut by their closers.
+//   v2.15.24: black; the head and its lantern after A-AB-225 rev 1, the button after Manual No. 20.
 //   Entrance (A-AB-240 rev 6, schedule: F.E. 50, sub-level 5: sill N, jamb B, head H): 4'-6" x 7'-6", hollow metal, opening at the middle ("door head @ center").
 //   Shaft: A-A-11 rev 9 (sections A, B, plan below 242'-0"): inserts at N 102'-2 1/4" and E 112'-1 3/4", 1'-6" under the floor; tie-down beams in pockets about E 112'-6"; pit El 227'-0".
 //   L-A-14 rev 3 (section 19-19): two buffers on the tie-down channels, a rung ladder to the buffer (note A), two pairs of rails.  Their makes and sizes are on no sheet: ASSUMED.
@@ -9,9 +10,10 @@ import { World } from '../world/world';
 import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
 import { mover, placeDoor, type Door } from '../gen/door';
+import { lampholder } from './b6_lights';
 import { compSheave } from './fe50_pit';
 
-const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], HM = 'hm_door';
+const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], HM = 'black_paint';   // v2.15.24 (the user: "elevator doors below grade are just most commonly black"; Manual No. 20, fig. 4.12: dark doors and head at B1)
 /** the walls and the pit stand on one line, 103'-7" (v2.15.18: the pit had stood 1.4" off, on 103.7: docs/readings/b6_b5_architecture.md) */
 const wallX = (ft: number) => 103 + 7 / 12 - ft, pit = wallX;
 export const FE50 = {
@@ -33,15 +35,18 @@ function entrance(w: World) {
   const K = new Kit(w, { o: [FE50.x, yOf(242), FE50.face + i(0.5)], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, src, 'elev:fe50'), D = i(7.75), L = i(1.25);
   const jamb: P2[] = [[L, i(0.5)], [L, 0], [0, 0], [0, D], [L, D], [L, D - i(0.6)]];
   for (const k of [-1, 1]) K.sheet([k * W, 0, 0], [k, 0, 0], [0, 0, 1], UP, jamb, g, 0, TOP, HM, 'jamb B: the metal door frame, 7 3/4" deep, 1 1/4" faces, 1/2" proud of the 6" block', 'frame');
-  // head H: the lantern box between the jambs, the direction indicator in its face; behind it the fire test panel and the bent plate header
-  const B = 'head H: the lantern box (8 1/2" on the sheet; 6" here, up to B5\'s concrete at El 250)';
-  K.box(-W, H, 0, W, H + g, D - i(1.1), HM, B, 'lantern'); K.box(-W, H + g, 0, W, TOP, g, HM, B, 'lantern');
-  K.box(-W, H, D - i(1.1), W, TOP, D - i(0.1), 'concrete', 'head H: the fire test panel', 'lantern');
+  // head H (A-AB-240; A-AB-225 rev 1 in full size): a box 5 1/2" high between the jambs, 1/2" under the concrete, closed; behind it the fire test panel and the bent plate header, all behind metal
+  const B = 'head H: the lantern box, 5 1/2" high (A-AB-225 rev 1)', HB = H + i(5.5);
+  K.box(-W, H, 0, W, H + g, D, HM, B, 'lantern'); K.box(-W, H + g, 0, W, HB, g, HM, B, 'lantern'); K.box(-W, HB - g, g, W, HB, i(0.5), HM, B, 'lantern');
+  K.box(-W, HB, i(0.5) - g, W, TOP, i(0.5), HM, 'head H: the 1/2" under the concrete, closed (ASSUMED)', 'lantern');
+  K.box(-W, H + g, D - i(1.1), W, TOP, D - i(0.1), 'concrete', 'head H: the fire test panel', 'panel');
   K.box(-W - i(1), H, D, W + i(1), TOP - i(0.2), D + i(0.1875), HM, 'head H: the bent plate header', 'header');
   K.box(-W - i(1), TOP - i(0.2), D, W + i(1), TOP, D + i(2.1), HM, 'head H: the bent plate header', 'header');
-  const what = 'the direction indicator (A-AB-240 names it; its form ASSUMED: up and down, a lens each)';
-  K.box(-i(6), H + i(1), -i(0.125), i(6), TOP - i(1), 0, 'satin_chrome', `${what}: its plate`, 'indicator');
-  for (const s of [-1, 1]) K.prism([s * i(2.75), H + i(2.95), 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], s < 0 ? [[-i(1.4), -i(1.2)], [i(1.4), -i(1.2)], [0, i(1.2)]] : [[-i(1.4), i(1.2)], [0, -i(1.2)], [i(1.4), i(1.2)]], -i(0.22), -i(0.125), s < 0 ? 'lamp' : 'sign_red', `${what}: the lens ${s < 0 ? 'up' : 'down'}`, 'indicator');
+  // the typical head lantern: a mirror plate 4 5/8" square, 7/16" from the head's edges, two white lenses one over the other, 1/2" out, a 3/8" bar between them ("bottom landing: two white bulbs"; dark: no car)
+  const what = 'the head lantern (A-AB-225 rev 1, typical; bottom landing: two white)', l0 = H + i(7 / 16), lm = l0 + i(4.625 / 2), lw = i(1.4375 / 2);
+  K.box(-i(4.625 / 2), l0, -i(0.09), i(4.625 / 2), l0 + i(4.625), 0, 'satin_chrome', `${what}: its plate, stainless, mirror finish`, 'indicator');
+  for (const s of [-1, 1]) K.box(-lw, lm + s * i(0.1875), -i(0.5), lw, lm + s * i(2), -i(0.09), 'enamel', `${what}: a lens, white plexiglas`, 'indicator');
+  K.box(-lw, lm - i(0.1875), -i(0.4), lw, lm + i(0.1875), -i(0.09), 'satin_chrome', `${what}: the bar between the lenses`, 'indicator');
   // the doors, shut: two leaves meeting in the middle, running on the saddle behind the frame, hung from a track
   const d0 = D + i(0.25), d1 = d0 + i(1.25), DR = 'the hoistway doors, hollow metal, 4\'-6" x 7\'-6", parting in the middle (A-AB-240 note 1, "door head @ center"; L-A-14)';
   // (v2.15.19: each leaf a group of its own with its hangers, sliding along the track; the pivot: the opening's middle at the floor, in the leaves' plane.  They open by hand: the way out of
@@ -82,10 +87,28 @@ function entrance(w: World) {
   const f = e1 - i(0.1), c = FE50.face + i(0.5) - 6.5, HF = 'head H: the metal fascia over the doors, back to the concrete';
   K.box(-W - i(1), H + i(1.2), f, W + i(1), H + i(14), e1, 'galv_deck', HF, 'fascia');
   K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], [[f, H + i(14)], [e1, H + i(14)], [c + i(0.1), H + i(16)], [c, H + i(16)]], -W - i(1), W + i(1), 'galv_deck', HF, 'fascia');
-  // the call button, on the wall by the frame
-  const bt = 'the call button (on no sheet: ASSUMED)', bz = W + i(9);
-  K.box(bz - i(2.25), 4 - i(4.5), i(0.5) - i(0.125), bz + i(2.25), 4 + i(4.5), i(0.5), 'satin_chrome', `${bt}: its plate`, 'button');
-  K.turn([bz, 4, 0], 'd', [[i(0.375) - i(0.35), i(0.55)], [i(0.375) - i(0.08), i(0.62)], [i(0.375), i(0.62)]], 'black_paint', bt, 'button');
+  // the call button, on the wall by the frame: a freight elevator's below grade (Manual No. 20, fig. 4.13: Tower A at B1): a brushed plate, round buttons one over the other, a screw at each end; here,
+  // at the bottom landing, one (up).  A-AB-225's own, an ellipse 2 1/2" x 11 1/4", is for the marble walls
+  const bt = 'the call button (Manual No. 20, fig. 4.13; measured on the photograph; its height, 4\'-0", ASSUMED)', bz = W + i(9);
+  K.box(bz - i(1.5), 4 - i(5), i(0.5) - i(0.1), bz + i(1.5), 4 + i(5), i(0.5), 'satin_chrome', `${bt}: its plate, 3" x 10"`, 'button');
+  K.turn([bz, 4, 0], 'd', [[i(0.4) - i(0.07), i(0.74)], [i(0.4), i(0.78)]], 'black_paint', `${bt}: the ring round it`, 'button');
+  K.turn([bz, 4, 0], 'd', [[i(0.4) - i(0.3), i(0.5)], [i(0.4) - i(0.22), i(0.5625)], [i(0.4) - i(0.07), i(0.5625)]], 'enamel', `${bt}: up, 1 1/8"`, 'button');
+  for (const e of [-1, 1]) K.slotted([bz, 4 + e * i(4.4), i(0.4)], -1, i(0.32), 'satin_chrome', `${bt}: a screw`, 'button');
+}
+
+/** v2.15.24: a surface box on a shaft's wall with its steel cover; what is in the cover: a receptacle's half (its two slots) or a toggle switch, one over the other */
+function device(w: World, o: V3, z: V3, d: V3, src: string, has: ('plug' | 'switch')[]) {
+  const K = new Kit(w, { o, z, y: UP, d }, src, 'arch:light:device'), F = -i(1.9);
+  K.box(-i(1.35), -i(2.1), F, i(1.35), i(2.1), 0, 'galv_deck', 'its box, on the wall', 'box'); K.box(-i(1.4), -i(2.15), F - i(0.06), i(1.4), i(2.15), F, 'galv_deck', 'its steel cover', 'cover');
+  has.forEach((h, k) => {
+    const y = i(0.77) * (k ? -1 : 1), f = F - i(0.06);
+    if (h === 'plug') {   // its face in strips round the two slots, dark behind them
+      K.box(-i(0.62), y - i(0.5), f - i(0.07), i(0.62), y + i(0.5), f, 'black_paint', 'the receptacle', 'plug');
+      for (const [a, b, c, e] of [[-0.62, -0.5, -0.29, 0.5], [0.29, -0.5, 0.62, 0.5], [-0.21, -0.5, 0.21, 0.5], [-0.29, 0.17, -0.21, 0.5], [0.21, 0.17, 0.29, 0.5], [-0.29, -0.5, -0.21, -0.17], [0.21, -0.5, 0.29, -0.17]]) K.box(i(a), y + i(b), f - i(0.14), i(c), y + i(e), f - i(0.07), 'enamel', 'the receptacle\'s face', 'plug');
+    }
+    else { K.box(-i(0.2), y - i(0.47), f - i(0.05), i(0.2), y + i(0.47), f, 'black_paint', 'the switch', 'switch'); K.box(-i(0.12), y + i(0.05), f - i(0.55), i(0.12), y + i(0.3), f - i(0.05), 'black_paint', 'its toggle, up: on', 'switch'); }
+  });
+  K.slotted([0, 0, F - i(0.06)], -1, i(0.24), 'steel', 'the cover\'s screw', 'cover');
 }
 
 function shaft(w: World) {
@@ -136,8 +159,10 @@ function shaft(w: World) {
   for (let y = i(12); y < len - i(3); y += i(12)) R.turn([0, y, 0], 'z', [[-i(6.5), i(0.375)], [i(6.5), i(0.375)]], 'black_paint', 'a rung', 'ladder');
   // the pit's light (E-A-2: R, circuit ERPCSL5A-8): a lampholder on the east wall, over the ladder's side
   const P = new Kit(w, { o: [pit(107.25), yOf(237), 3.16], z: [0, 0, 1], y: UP, d: [1, 0, 0] }, 'E-A-2 rev 1: R, circuit ERPCSL5A-8, in the pit (its height ASSUMED)', 'arch:light');
-  P.turn([0, 0, 0], 'd', [[-i(1.5), i(1.25)], [-i(0.6), i(1.4)], [-i(0.6), i(2.25)], [-i(0.1), i(2.25)], [0, i(2.15)]], 'enamel', 'porcelain lampholder', 'holder');
-  for (const s of [-1, 1]) P.turn([s * i(1.84), 0, 0], 'd', [[-i(0.72), i(0.12)], [-i(0.6), i(0.17)]], 'satin_chrome', 'a screw of the lampholder', 'holder');
-  P.turn([0, 0, 0], 'd', [[-i(5.4), i(0.5)], [-i(5.1), i(0.95)], [-i(4.3), i(1.19)], [-i(3.5), i(1.05)], [-i(2.4), i(0.6)], [-i(1.5), i(0.52)]], 'lamp', 'its bulb, 100 W', 'lamp');
-  w.emitter({ c: P.at(0, 0, -i(5.6)), u: [0, 0, i(1)], v: [0, i(1), 0], n: [-1, 0, 0], lumens: 1600, color: [1.25, 0.93, 0.7], circuit: 'ERPCSL5A-8', src: 'E-A-2 rev 1: R' });
+  // (v2.15.24, the user: "i think where you put it now is supposed to be a receptacle for the sump pump".  E-A-2 has all three: R in the middle of the shaft at N 100'-4", where the car runs: here on the wall
+  // beside that spot; the pump's duplex receptacle on this wall at N 101'-11", 12" over El 242 (note 11); a switch with a single receptacle in the southeast corner, N 97'-10")
+  lampholder(P, 'd');
+  device(w, [wallX(107.25), yOf(243), wallX(101 + 11 / 12)], [0, 0, 1], [1, 0, 0], 'E-A-2 rev 1, note 11: the sump pump\'s duplex receptacle', ['plug', 'plug']);
+  device(w, [wallX(107.25), yOf(246), wallX(97 + 10 / 12)], [0, 0, 1], [1, 0, 0], 'E-A-2 rev 1: a switch with a single receptacle, for the pit (4\'-0" over the floor: ASSUMED)', ['switch', 'plug']);
+  w.emitter({ c: P.at(0, 0, -i(7.3)), u: [0, 0, i(1)], v: [0, i(1), 0], n: [-1, 0, 0], lumens: 1600, color: [1.25, 0.93, 0.7], circuit: 'ERPCSL5A-8', src: 'E-A-2 rev 1: R' });
 }

@@ -56,6 +56,7 @@ namespace
 	const FSlateBrush* White() { return FCoreStyle::Get().GetBrush("WhiteBrush"); }
 	const FButtonStyle* Plain() { return &FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("NoBorder"); }
 	// the viewer's choice buttons (.seg button): a 1 px outline, rounded 3 px; the chosen one gold
+	const FSlateBrush* DotBrush() { static const FSlateRoundedBoxBrush B(FLinearColor::White, 2.f); return &B; }
 	const FSlateBrush* SegOff() { static const FSlateRoundedBoxBrush B(FLinearColor::Transparent, 3.f, FLinearColor(1.f, 1.f, 1.f, 0.16f), 1.f); return &B; }
 	const FSlateBrush* SegOn() { static const FSlateRoundedBoxBrush B(FLinearColor(FColor(0xc9, 0xb9, 0x8f)), 3.f, FLinearColor(FColor(0xc9, 0xb9, 0x8f)), 1.f); return &B; }
 	TSharedRef<SWidget> Line(float Alpha) { return SNew(SBox).HeightOverride(1.f)[SNew(SImage).Image(White()).ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, Alpha))]; }
@@ -267,6 +268,14 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot()
 		[
 			SNew(SBox).Visibility_Lambda([this] { return Mode == EMode::Off ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })[SNew(SWTCNames).Owner(Owner)]
+		]
+
+		// v2.15.23, the user: "just a little dot with low opacity so its not intrusive but still helps"
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+		[
+			SNew(SBox).WidthOverride(4.f).HeightOverride(4.f)
+			.Visibility_Lambda([this] { return Owner.IsValid() && Mode == EMode::Off ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[ SNew(SImage).Image(DotBrush()).ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, 0.35f)) ]
 		]
 
 		// v2.7.10: what E does here, under the middle of the view (src/main.ts hint): its top at 58% of the height

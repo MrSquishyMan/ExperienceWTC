@@ -111,7 +111,8 @@ for c in sorted(SH):
     elif c == '1000': col(c, 'WENS', 242, El(7, 10)); col(c, 'ENS', El(7, 10))
     elif c == '704':                                   # (at B6 it stands open between the core's north wall and the shaft's; its flanges' tips stand bare in the shaft, its block only north of the shaft's wall: A-A-11)
         a, b, p, q = SH[c]; s7 = 'A-A-11, sub-level 4: column 704: 3" block on its north and west sides, outside the shaft'
-        put('x', b - T3, b, a - T3, p, El(13, 6), TOP5, 'cmu', s7); put('z', a - T3, a, b, N(107, 6), El(13, 6), TOP5, 'cmu', s7)
+        # (v2.15.25, the user: "random slit on a wall at fe50 on col. 704": on to the shaft's east wall, 11/16" past the steel)
+        put('x', b - T3, b, a - T3, E(107, 3), El(13, 6), TOP5, 'cmu', s7); put('z', a - T3, a, b, N(107, 6), El(13, 6), TOP5, 'cmu', s7)
         wraps[c] = [Body((a - T3, El(13, 6), b - T3), (p, TOP5, N(107, 6)), 'column', False)]
     else: col(c, y0=CAS if c in ('501', '508', '1001', '1008') else 242., **AT.get(c, {}))
 # the wall columns: three sides, closed by the outer wall behind; along the plenum the inside block wall closes them (A-A-8)
@@ -134,6 +135,14 @@ def U(c, side): b = wraps[c][0]; return float({'W': b.lo[0], 'E': b.hi[0], 'N': 
 print(len(wraps), 'columns in block')
 
 # ------------------------------------------------------------------------------------------------ the walls
+def lintel(axis, a, b, u0, u1, y, s, extra=()):
+    """(v2.15.26) the flat leg, laid whole between what stands in its way (the columns' block, the roofs' concrete): too thin for the cutter, which had dropped them all"""
+    k = 2 if axis == 'x' else 0; w = 2 - k; near = [q for q in INSIDE + globals().get('EDGE', []) + [B[i] for i in np.where((LO[:, 1] < y + .2) & (HI[:, 1] > y))[0]] if q.lo[1] < y + LT and q.hi[1] > y and q.lo[k] < b and q.hi[k] > a and q.lo[w] < u1 and q.hi[w] > u0]
+    X = [(u0, u1)]
+    for q in near: X = [t for p0, p1 in X for t in ((p0, min(p1, float(q.lo[w]))), (max(p0, float(q.hi[w])), p1)) if t[1] - t[0] > 1.2]      # (where a floor's concrete is the head there is none, nor a stub beside it)
+    for p0, p1 in X:
+        v = [p0, y, a, p1, y + LT, b] if axis == 'x' else [a, y, p0, b, y + LT, p1]; boxes.append([round(float(t), 5) for t in v] + ['lintel', src(s)]); done.append(Body(v[:3], v[3:], 'here', False))
+
 def W(name, axis, n0, n1, u0, u1, bot, top, plenum=0, e0=None, e1=None, holes=(), lid=False, s='', parge=True):
     """a wall along `axis` from u0 to u1, its faces n0, n1; plenum -1 / +1: the side the plenum is on (0: a single wall); e0, e1: how it ends at a corner: 'p' the corner stands out into the
     plenum, 'm' away from it (each layer runs on to the same layer of the wall it meets), None square.  holes: (u0, u1, bottom, top, 1 = on a lintel)"""
@@ -150,7 +159,7 @@ def W(name, axis, n0, n1, u0, u1, bot, top, plenum=0, e0=None, e1=None, holes=()
     for h in holes:       # the loose lintels (A-A-6: angles 5 x 3 1/2 x 5/16, one under each wythe): the flat leg, all that shows, in the head of the opening
         if len(h) < 5: continue
         for k, a, b, *_ in L:
-            if k == 'cmu': put(axis, a + .02, b - .02, h[0], h[1], h[3], h[3] + LT, 'lintel', f'{name}: lintel over the opening, L 5 x 3 1/2 x 5/16 under each wythe (A-A-6, loose lintel schedule; note 3 on A-A-8: "provide loose lintels as required over all fan, pipe and duct openings in masonry partitions")', extra=INSIDE)
+            if k == 'cmu': lintel(axis, a + .02, b - .02, h[0], h[1], h[3], f'{name}: lintel over the opening, L 5 x 3 1/2 x 5/16 under each wythe (A-A-6, loose lintel schedule; note 3 on A-A-8: "provide loose lintels as required over all fan, pipe and duct openings in masonry partitions")', extra=INSIDE)
 def op(a, b, sill, high): a, b = sorted((a, b)); return (a, b, 242 + sill, 242 + sill + high, 1)
 def mo(m, w): return (m - w / 2 - .5 * IN, m + w / 2 + .5 * IN)
 def dr(m, w, h, base=242.): a, b = mo(m, w); return (a, b, base, base + h + .5 * IN, 1)
@@ -419,9 +428,10 @@ while go:
         if 0 <= a < ng and 0 <= b < ng and not solid[a, b] and not air[a, b]: air[a, b] = True; go.append((a, b))
 assert not air[0].any() and not air[at(80.), at(-60.)] and not air[at(17.), at(30.)], 'the plenum is not closed'
 print('the plenum:', round(air.sum() * G * G), 'sq ft; columns parged:', end=' ')
-for c in sorted(wraps):
-    if c[0] in '1234' and len(c) == 3 or c == '704': continue
-    b = next(q for q in wraps[c] if q.lo[1] < 246 < q.hi[1]); on = {}
+def parged(c, h, y0, y1, PG):
+    b = next((q for q in wraps[c] if q.lo[1] < h < q.hi[1]), None); on = {}
+    if b is None: return
+    if y0 is None: y0 = float(b.lo[1])
     for f, k, face, sg in (('W', 0, b.lo[0], -1), ('E', 0, b.hi[0], 1), ('N', 2, b.lo[2], -1), ('S', 2, b.hi[2], 1)):
         u = 2 - k; run = []
         for v in np.arange(b.lo[u] + .05, b.hi[u], .1):
@@ -432,8 +442,25 @@ for c in sorted(wraps):
         if k == 0:                                      # (the corners: the west and the east sides run on over the ends of the others)
             if 'N' in on and u0 < b.lo[u] + .11: u0 = b.lo[u] - IN
             if 'S' in on and u1 > b.hi[u] - .11: u1 = b.hi[u] + IN
-        put('z' if k == 0 else 'x', *sorted((face, face + sg * IN)), float(u0), float(u1), float(b.lo[1]), El(13, 1.5), 'parge', PG, True, INSIDE)
+        put('z' if k == 0 else 'x', *sorted((face, face + sg * IN)), float(u0), float(u1), y0, y1, 'parge', PG, True, INSIDE)
     if on: print(c + ':' + ''.join(on), end=' ')
+FREE = [c for c in sorted(wraps) if not (c[0] in '1234' and len(c) == 3 or c == '704')]
+for c in FREE: parged(c, 246, None, El(13, 1.5), PG)
+# (v2.15.25, the user: "CMU not parged": on up round the columns that stand in the two A.C. shafts, to B4)
+solid[:] = False
+for v in boxes:
+    if v[1] < 258.3 < v[4]: fill(v[0], v[2], v[3], v[5])
+for b in INSIDE:
+    if b.lo[1] < 258.3 < b.hi[1]: fill(b.lo[0], b.lo[2], b.hi[0], b.hi[2])
+air = np.zeros_like(solid); go = [(at(-75.), at(-36.)), (at(-75.), at(36.))]
+for a in go: assert not solid[a]; air[a] = True
+while go:
+    i, j = go.pop()
+    for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+        if 0 <= a < ng and 0 <= b < ng and not solid[a, b] and not air[a, b]: air[a, b] = True; go.append((a, b))
+assert not air[0].any() and not air[at(0.), at(-60.)] and not air[at(-50.), at(0.)], 'the A.C. shafts are not closed'
+print('| the shafts:', round(air.sum() * G * G), 'sq ft;', end=' ')
+for c in FREE: parged(c, 258.3, El(13, 1.5), TOP5, 'A-A-9 rev 9, the A.C. shafts, "1\" parging inside": 1" cement parging on the block of the columns that stand in them, on up from the plenum')
 print()
 
 # ---------------------------------------------------------------- 7. 2" rigid insulation under the plenum's roof slabs (A-A-8's note)
@@ -517,6 +544,32 @@ for _ in range(3):                                     # (small ends of a wythe 
 for v in [v for v in boxes if srcs[v[7]].startswith('Outer wall, north') and v[1] < 251.5 and v[4] > 254 and 60 < v[0] and v[3] < 70]: boxes.append([*v[:4], 252.8, *v[5:]]); v[1] = 252.8
 for name, z in (("B5, Stair J-4, vestibule's west wall", -97.917), ('B5, Stair 3, east wall', 10.79133)):      # (and where a cross wall meets them, 1/2" and 1" in)
     for v in [v for v in boxes if srcs[v[7]].startswith(name) and v[2] < z - .02 and v[5] > z + .02 and v[5] - v[2] < 1]: boxes.append([*v[:5], z, *v[6:]]); v[2] = z
+# ---------------------------------------------------------------- 9. (v2.15.25, the user: "There's some random spots with walls in beams still"; "the cmu wouldnt fill in a gap like that") no block in a
+# beam's own depth: between its flanges, in the pockets beside its web, and the short stubs between a beam's end and the next steel: these are packed and sprayed with the beam
+PACK = 'the pocket beside the beam, between its flanges or at its end, packed and sprayed with the fireproofing of the beam (the user, 2026-12-25; no sheet: ASSUMED)'
+beams = collections.defaultdict(lambda: [np.full(3, 1e9), np.full(3, -1e9)])
+for b in B:
+    m = re.match(r'(str:b[45]:(?:beam|chan):\w+):(web|tf|bf)', b.tag)
+    if m: beams[m[1]][0] = np.minimum(beams[m[1]][0], b.lo); beams[m[1]][1] = np.maximum(beams[m[1]][1], b.hi)
+BM = [(lo, hi, 0 if hi[0] - lo[0] > hi[2] - lo[2] else 2) for lo, hi in beams.values() if min(hi[0] - lo[0], hi[2] - lo[2]) < 1.6 and hi[1] - lo[1] > .5 and hi[1] < 266]
+bl, bh = np.array([b[0] for b in BM]), np.array([b[1] for b in BM]); bk = np.array([b[2] for b in BM]); npack = [0, 0, 0]
+def pocket(lo, hi, stub):
+    e = .02
+    if ((bl < lo + e) & (bh > hi - e)).all(1).any(): return 1
+    if not stub or hi[1] - lo[1] < .3: return 0
+    u = 0 if hi[0] - lo[0] > hi[2] - lo[2] else 2
+    if hi[u] - lo[u] > 1.6: return 0
+    k = 2 - u; near = (bk == u) & (bl[:, k] < hi[k]) & (bh[:, k] > lo[k]) & (bl[:, 1] < lo[1] + .06) & (bh[:, 1] > lo[1] + .3)
+    return 2 if (near & ((np.abs(bh[:, u] - lo[u]) < .12) | (np.abs(bl[:, u] - hi[u]) < .12))).any() else 0
+for v in boxes:
+    if v[6] in ('cmu', 'grout'):
+        n = pocket(np.array(v[:3]), np.array(v[3:6]), srcs[v[7]].startswith(('B5,', 'Stair', 'Outer', 'F.E.', 'Closet', 'Plenum')) and v[6] == 'cmu')
+        if n: v[6:] = ['fire', src(PACK)]; npack[n - 1] += 1
+for p in prisms:
+    if p['kind'] in ('cmu', 'grout') and p['axis'] != 'd':
+        P = np.array(p['pts']); a, b = P.min(0), P.max(0); lo, hi = (np.array((a[0], a[1], p['n'][0])), np.array((b[0], b[1], p['n'][1]))) if p['axis'] == 'x' else (np.array((p['n'][0], a[1], a[0])), np.array((p['n'][1], b[1], b[0])))
+        if pocket(lo, hi, False): p['kind'] = 'fire'; p['src'] = src(PACK); npack[2] += 1
+print(len(BM), 'beams; packed: pieces in a beam\'s pocket', npack[0], ', stubs at a beam\'s end', npack[1], ', cut pieces', npack[2])
 out = {'_source': 'tools/plans/b6_walls.py (docs/readings/b6_b5_architecture.md)', 'srcs': srcs, 'boxes': boxes, 'prisms': prisms, 'polys': polys, 'doors': doors}
 open(ROOT + 'data/tower_a/b6_walls.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':'), ensure_ascii=True).replace('],[', '],\n['))
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')

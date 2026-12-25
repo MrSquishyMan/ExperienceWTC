@@ -13,7 +13,7 @@ import { dirToWorld } from '../../src/world/world';
 import type { V3 } from '../../src/core/math';
 import D from '../../data/tower_a/b6_lights.json';
 import WALLS from '../../data/tower_a/b6_walls.json';
-import { textWidth, brailleWidth } from '../../src/gen/lettering';
+import { roomSize } from '../../src/building/b6_lights';
 import fs from 'node:fs';
 const IN = 1 / 12, RISE = 5.9 * IN, HL = 25.3 * IN, HW = 6.1 * IN, CAN = 2.1 * IN;   // the fixture's lip to its housing's top, half its length and width, its canopy's radius
 interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number }
@@ -91,9 +91,11 @@ for (const p of D.fixtures as Fx[]) {
 interface Dr { name: string; axis: string; n: number[]; m: number; w: number; h: number; base: number; curb: number; hinge: number; leaves: number }
 const doors = (WALLS as unknown as { doors: Dr[] }).doors;
 for (const p of D.fixtures as Fx[]) {
-  if (p.type === 'X-2') {   // over the door beside it, on the side it is drawn on
+  if (p.type === 'X-2') {   // over the door beside it, on the side it is drawn on; Stair 3's (v2.15.22) beside its door, out from the wall: the corridor passes that door, nobody comes at it head-on but from the short leg
     const at = (d: Dr) => (d.axis === 'x' ? Math.hypot(p.x - d.m, p.z - d.n[0]) : Math.hypot(p.z - d.m, p.x - d.n[0])), d = doors.filter(q => (q.base < 250) === (p.level === 'B6')).sort((a, b) => at(a) - at(b))[0];
-    const k = d.axis === 'x' ? 2 : 0, v = k === 2 ? p.z : p.x, sg = v > d.n[1] - 0.02 ? -1 : 1, f = sg < 0 ? d.n[1] : d.n[0], head = d.base + d.curb + d.h - 302; let y = head + 2.5 * IN, n = 0;
+    const k = d.axis === 'x' ? 2 : 0, v = k === 2 ? p.z : p.x, sg = v > d.n[1] - 0.02 ? -1 : 1, f = sg < 0 ? d.n[1] : d.n[0], head = d.base + d.curb + d.h - 302, flag = d.name === 'Stair 3'; let y = head + 2.5 * IN, n = 0;
+    if (flag) { const e = Math.sign((k === 2 ? p.x : p.z) - d.m), a = d.m + e * (d.w / 2 + 5 * IN); y = head + 1 * IN; if (!fits(k, sg, f, a - 2.4 * IN, a + 2.4 * IN, y, y + 7.6 * IN, 14.5 * IN)) { bad++; console.log('NO PLACE for the exit light on its bracket', d.name, [...blame].slice(0, 4)); continue; }
+      console.log('exit light on a bracket beside the door of', d.name); out.push({ ...p, wall: (sg > 0 ? '+' : '-') + 'xyz'[k], face: f, at: R4(a), y: R4(y + 302), flag: 1 }); continue; }
     while (n++ < 24 && !fits(k, sg, f, d.m - 6.3 * IN, d.m + 6.3 * IN, y, y + 7.6 * IN, 3.6 * IN)) y += IN;
     if (n > 24) { bad++; console.log('NO PLACE for the exit light', p, d.name, [...blame].slice(0, 4)); continue; }
     console.log('exit light over the door of', d.name, `its foot ${((y - head) * 12).toFixed(1)}" over the opening, drawn ${at(d).toFixed(1)} ft off`); out.push({ ...p, wall: (sg > 0 ? '+' : '-') + 'xyz'[k], face: f, at: d.m, y: R4(y + 302) });
@@ -105,22 +107,27 @@ for (const p of D.fixtures as Fx[]) {
   }
 }
 // ---------------------------------------------------------------- the signs: [door, base, side it is read from (+1: the wall's higher face), kind, lines]
-const SIGNS: [string, number, number, 'room' | 'stair' | 'exit', string[]][] = [
-  ['the A.C. transfer plenum', -69.42, -1, 'room', ['A.C. TRANSFER', 'PLENUM']], ['the A.C. transfer plenum', 42.3, 1, 'room', ['A.C. TRANSFER', 'PLENUM']],
-  ['the corridor', 17.5, 1, 'room', ['CORRIDOR']],   // (inside the corridor no wall is left beside its 5 ft pair)
-  ['the elevator lobby', 5.45, 1, 'room', ['ELEVATOR LOBBY']],
-  ['the refrigeration room', -43.95, -1, 'room', ['REFRIGERATION', 'ROOM']], ["the refrigeration room's maintenance shop", 85, -1, 'room', ['MAINTENANCE', 'SHOP']],
-  ['Electric Closet C', 5.72, 1, 'room', ['ELECTRIC', 'CLOSET C']], ['Electric Closet C', 9.2, 1, 'room', ['ELECTRIC', 'CLOSET C']],
+//   v2.15.22, the user: "We don't need a sign on every door", simple and standardized names; no corridor, no plenum; the outer rooms' names on the leaf, "upper third in the middle"; the emergency plate on
+//   the outside of a stair's vestibule, not on the stair's own door inside it; the re-entry sign on the stair's side of each stair door.  on: 'door' = on the leaf
+const SIGNS: [string, number, number, 'room' | 'stair' | 'exit' | 'reentry', string[], 'door'?][] = [
+  ['the corridor', 17.5, -1, 'room', ['MECHANICAL'], 'door'], ['the elevator lobby', 5.45, -1, 'room', ['MECHANICAL'], 'door'],
+  ['the elevator lobby', 5.45, 1, 'room', ['ELEVATOR', 'LOBBY'], 'door'],
+  ['the refrigeration room', -43.95, -1, 'room', ['REFRIGERATION', 'ROOM'], 'door'], ['the refrigeration room', -43.95, 1, 'room', ['MECHANICAL'], 'door'],
+  ["the refrigeration room's maintenance shop", 85, -1, 'room', ['MAINTENANCE', 'SHOP'], 'door'], ["the refrigeration room's maintenance shop", 85, 1, 'room', ['MECHANICAL'], 'door'],
+  ['Electric Closet C', 5.72, 1, 'room', ['ELECTRICAL']], ['Electric Closet C', 9.2, 1, 'room', ['ELECTRICAL']],
   ['Stair 3', 17.66, 1, 'room', ['STAIR 3']], ['Stair 3', 17.66, -1, 'stair', ['STAIRWAY 3', 'FLOOR', 'B6']],
   ["Stair J-4's vestibule", -97.17, -1, 'room', ['STAIR J-4']], ['Stair J-4', -96.21, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B6']],
-  ['Stair J-4', -99.96, -1, 'room', ['STAIR J-4']], ['Stair J-4', -99.96, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B5']],
-  // (v2.15.14, the user: "emerg exit sign is def on the door not wall": the outside of the stairs' doors; floor, stairway, level: the last the floor's elevation, as "27." on B3's)
-  ['Stair 3', 17.66, 1, 'exit', ['B6', '3', '242']], ["Stair J-4's vestibule", -97.17, -1, 'exit', ['B6', 'J-4', '242']], ['Stair J-4', -99.96, -1, 'exit', ['B5', 'J-4', '253']]];
+  ['Stair J-4', -99.96, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B5']],
+  ['the space north of Stair J-4', 73.6, -1, 'room', ['STAIR J-4']], ['the space north of Stair J-4', 66.42, -1, 'room', ['STAIR J-4']], ['Stair K-1', 86.6, 1, 'room', ['STAIR K-1']],
+  // (v2.15.14, the user: "emerg exit sign is def on the door not wall"; floor, stairway, level: the last the floor's elevation, as "27." on B3's)
+  ['Stair 3', 17.66, 1, 'exit', ['B6', '3', '242'], 'door'], ["Stair J-4's vestibule", -97.17, -1, 'exit', ['B6', 'J-4', '242'], 'door'], ['Stair K-1', 86.6, 1, 'exit', ['B6', 'K-1', '242'], 'door'],
+  ['the space north of Stair J-4', 73.6, -1, 'exit', ['B6', 'J-4', '242'], 'door'], ['the space north of Stair J-4', 66.42, -1, 'exit', ['B5', 'J-4', '253'], 'door'],
+  ['Stair 3', 17.66, -1, 'reentry', ['B6', '3'], 'door'], ['Stair J-4', -96.21, 1, 'reentry', ['B6', 'J-4'], 'door'], ['Stair J-4', -99.96, 1, 'reentry', ['B5', 'J-4'], 'door']];
 const signs: unknown[] = [];   // (v2.15.11: Stair J-4's at B5 hangs 1'-6" higher, over the hose rack beside it)
-for (const [name, m, side, kind, lines] of SIGNS) {
+for (const [name, m, side, kind, lines, on] of SIGNS) {
   const d = doors.find(q => q.name === name && Math.abs(q.m - m) < 0.02); if (!d) throw new Error('no such door: ' + name);
-  if (kind === 'exit') { console.log('sign', lines.join(' '), 'on the door of', name); signs.push({ kind, lines, on: 'door', door: name, base: d.base, side }); continue; }
-  const k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], w = kind === 'stair' ? 12 * IN : Math.max(8 * IN, Math.max(...lines.map(l => Math.max(textWidth(l) * IN, brailleWidth(l)))) + 1.5 * IN), h = kind === 'stair' ? 11 * IN : (1.4 * lines.length + 0.45 * lines.length + 1.15) * IN;
+  if (on) { console.log(kind, lines.join(' '), 'on the door of', name, side > 0 ? '(higher side)' : '(lower side)'); signs.push({ kind, lines, on, door: name, base: d.base, m: d.m, side }); continue; }
+  const k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], [rw, rh] = roomSize(lines), w = kind === 'stair' ? 12 * IN : rw, h = kind === 'stair' ? 11 * IN : rh;
   const y = d.base + d.curb - 302 + 5, latch = d.leaves === 2 ? 1 : -d.hinge; let got = NaN;
   for (let j = 0; j <= 42 && isNaN(got); j++) for (const e of [latch, -latch]) { const c = d.m + e * (d.w / 2 + 4 * IN + w / 2 + j * IN); if (fits(k, sg, f, c - w / 2 - IN / 2, c + w / 2 + IN / 2, y - h / 2 - IN / 2, y + h / 2 + IN / 2, 2 * IN)) { got = c; break; } }
   if (isNaN(got)) { bad++; console.log('NO PLACE for the sign', name, side, lines, [...blame].slice(0, 5)); continue; }

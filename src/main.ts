@@ -9,7 +9,7 @@ import { buildDevMeshes, placeMesh, CODED, DEV_SKY, DEV_KEY, TRUE_KEY, type Buil
 import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite, START, BENCH_SPAWN } from './scenes/site';
-import { placeDoor, stepDoor, useDoor, type Door } from './gen/door';
+import { lockedFor, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
@@ -234,7 +234,7 @@ function frame(app: App, dt: number) {
   if (k.has('KeyH')) { help.style.display = help.style.display === 'block' ? 'none' : 'block'; }
   if (k.has('KeyE') || k.has('Use')) {
     const d = doorAt(app);
-    if (d) { if (d.locked) toast(`locked: ${d.locked}`); else useDoor(d); }
+    if (d && !d.valve) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedFor(d, eyeOf(app))) toast('locked'); else useDoor(d); }
     else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
   if (k.has('KeyB')) { if (app.bench) benchEnd(app); else benchStart(app); }
@@ -368,11 +368,18 @@ function hint(s: string) { if (s === hintNow) return; hintNow = s; hintEl.textCo
 function doorAt(app: App): Door | undefined {
   const hit = app.doors.length && app.player ? app.player.pick() : null; return hit ? app.doors.find(d => d.parts.some(p => p.s.id === hit.solid.id)) : undefined;
 }
+const eyeOf = (app: App): V3 => { const p = app.player!.cam.position; return [p.x, p.y, p.z]; };
+/** v2.15.23: the door whose key cylinder is under the middle of the view (within 2 1/2") */
+function lockAt(app: App, d: Door): Door | null {
+  const hit = app.player?.pick(), k = lockOf(d); if (!hit || !k) return null; const e = eyeOf(app), v = app.player!.cam.getWorldDirection(new THREE.Vector3());
+  return Math.hypot(e[0] + v.x * hit.t - k.at[0], e[1] + v.y * hit.t - k.at[1], e[2] + v.z * hit.t - k.at[2]) < 2.5 / 12 ? k.door : null;
+}
 let doorSaid = '', doorT = 0;
 function doorHint(app: App): string {   // (looked for eight times a second)
   const t = performance.now(); if (t - doorT < 125) return doorSaid; doorT = t;
   const p = app.player?.p; if (!p || !app.doors.some(d => Math.hypot(d.hinge[0] - p[0], d.hinge[1] - p[1], d.hinge[2] - p[2]) < 16)) return (doorSaid = '');
-  const d = doorAt(app); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
+  const d = doorAt(app), q = d && lockAt(app, d); if (d?.valve) return (doorSaid = ''); if (q) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${q.keyed ? 'unlock' : 'lock'} the door`);
+  if (d && lockedFor(d, eyeOf(app))) return (doorSaid = 'locked'); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
 }
 /** v2.0.38: the raw screenshot (P).  Long side 4K (?photo=<px> to change it), 32 sub-pixel samples (?photosamples=<n>), every small plate
  *  drawn whatever the distance; saved as a download */

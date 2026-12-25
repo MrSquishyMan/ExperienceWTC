@@ -125,6 +125,8 @@ private:
 	UFUNCTION(Server, Reliable) void ServerCover(AWTCCover* Cover, FVector_NetQuantize10 AtFeet, bool bFlying);
 	/** v2.15.15: a door opened or closed by a visitor, the same way */
 	UFUNCTION(Server, Reliable) void ServerDoor(AWTCDoor* Door);
+	/** v2.15.23: a door locked or unlocked by a visitor */
+	UFUNCTION(Server, Reliable) void ServerLock(AWTCDoor* Door, bool bOn);
 	/** the flashlight in the hand, following the view a little behind it */
 	void HoldTorch(float Dt, const FVector& Eye, const FRotator& Look);
 
@@ -175,7 +177,9 @@ private:
 	bool WayOff(const struct FWTCLadder& L) const;
 	AWTCDoor* DoorInView() const;
 	AWTCCover* CoverInView() const;
-	AActor* InView() const;
+	AActor* InView(FVector* At = nullptr) const;
+	/** v2.15.23: the leaf whose key cylinder is under the middle of the view */
+	AWTCDoor* LockInView() const;
 	void TickLadder(float Dt, float F, bool bFast, bool bDrop);
 	bool TickClimb(float Dt, const FVector& In, float Speed);
 	int32 ClimbAt(const FVector& P) const;

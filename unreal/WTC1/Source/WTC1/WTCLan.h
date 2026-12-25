@@ -123,6 +123,8 @@ public:
 	void NoteCover(AWTCCover* C);
 	/** v2.15.15: a door on the host has been told to open or to close */
 	void NoteDoor(AWTCDoor* D);
+	/** v2.15.23: ... has been locked or unlocked */
+	void NoteLock(AWTCDoor* D);
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_Host)
@@ -135,9 +137,14 @@ private:
 	UPROPERTY(ReplicatedUsing = OnRep_Opened)
 	TArray<TObjectPtr<AWTCDoor>> Opened;
 
+	/** the doors that are locked */
+	UPROPERTY(ReplicatedUsing = OnRep_Keyed)
+	TArray<TObjectPtr<AWTCDoor>> Keyed;
+
 	double SaidAt = -1.0;
 
 	UFUNCTION() void OnRep_Host();
 	UFUNCTION() void OnRep_Aside();
 	UFUNCTION() void OnRep_Opened();
+	UFUNCTION() void OnRep_Keyed();
 };

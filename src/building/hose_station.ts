@@ -6,9 +6,10 @@
 //   ASSUMED: the makes, the red (`Miscellaneous Unknown MERs`: the fire pipes there are red), the clamps, the cap under the tee, the main's height.
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
-import type { World } from '../world/world';
 import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
+import { World } from '../world/world';
+import { mover } from '../gen/door';
 
 const i = (v: number) => v / 12, RED = 'fsp_red', BRASS = 'brass', HOSE = 'hose', UP: V3 = [0, 1, 0];
 /** a station: the pipe's axis (x, z), the floor (El), z: along the rack, d: out from the wall; from / to: the pipe's ends over the floor (ft; 'cap': 8" under the tee) */
@@ -59,9 +60,12 @@ function station(w: World, s: Station) {
   K.prism([i(V), 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0], ring(1.75, -1.2, 1.45), y(-2), y(1.2), BRASS, '2 1/2" hose valve, its body', 'valve');
   K.turn(v, 'y', [[y(1.2), i(1.18)], [y(1.7), i(0.7)]], BRASS, '2 1/2" hose valve, its body', 'valve');
   K.turn([i(V), Y, 0], 'z', [[i(1.45), i(0.96)], [i(2.2), i(0.96)], [i(2.9), i(0.55)], [i(2.9), i(0.68)], [i(3.5), i(0.68)], [i(3.5), i(0.24)], [i(5.4), i(0.24)]], BRASS, 'the valve\'s bonnet and stem', 'valve');
-  const WZ = V + 5.4; K.turn([i(WZ), Y, 0], 'z', [[0, i(0.45)], [i(0.5), i(0.45)], [i(0.5), i(0.24)], [i(0.75), i(0.24)]], RED, 'the handwheel\'s hub', 'wheel');
-  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, b = a + Math.PI / 8, p = (r: number, t: number): P2 => [i(r * Math.cos(t)), i(r * Math.sin(t))]; K.prism([i(WZ), Y, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0], [p(1.62, a), p(2, a), p(2, b), p(1.62, b)], i(0.05), i(0.42), RED, 'the handwheel\'s rim', 'wheel'); }
-  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const lo = (q: number) => Math.min(q * 0.45, q * 1.59), hi = (q: number) => Math.max(q * 0.45, q * 1.59); K.box(i(WZ + 0.1), y(a ? lo(a) : -0.16), i(b ? lo(b) : -0.16), i(WZ + 0.38), y(a ? hi(a) : 0.16), i(b ? hi(b) : 0.16), RED, 'the handwheel\'s spoke', 'wheel'); }
+  // (v2.15.23, the user: "stand-pipe valves should turn": the handwheel a group of its own about the stem; it turns, its valve lets nothing out yet)
+  const WZ = V + 5.4, wb = new World('wheel'), H = new Kit(wb, { ...K.f, o: [0, 0, 0] }, K.src, K.tag); H.collide = true;
+  H.turn([0, 0, 0], 'z', [[0, i(0.45)], [i(0.5), i(0.45)], [i(0.5), i(0.24)], [i(0.75), i(0.24)]], RED, 'the handwheel\'s hub', 'wheel');
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, b = a + Math.PI / 8, p = (r: number, t: number): P2 => [i(r * Math.cos(t)), i(r * Math.sin(t))]; H.prism([0, 0, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0], [p(1.62, a), p(2, a), p(2, b), p(1.62, b)], i(0.05), i(0.42), RED, 'the handwheel\'s rim', 'wheel'); }
+  for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const lo = (q: number) => Math.min(q * 0.45, q * 1.59), hi = (q: number) => Math.max(q * 0.45, q * 1.59); H.box(i(0.1), i(a ? lo(a) : -0.16), i(b ? lo(b) : -0.16), i(0.38), i(a ? hi(a) : 0.16), i(b ? hi(b) : 0.16), RED, 'the handwheel\'s spoke', 'wheel'); }
+  { const p = K.at(i(WZ), Y, 0), m = mover(w, wb, () => ({ p, yaw: 0 })); w.doors.push({ leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: 1, open: 0, target: 0, label: `the hose valve ${s.name}`, locked: '', reach: 0.2, movers: [m], parts: m.parts, valve: { axis: s.along, turns: 5 } }); }
   // ---- the adapter and the hose's coupling
   K.turn(v, 'y', [[y(-7.8), i(0.8)], [y(-5.8), i(1)], [y(-5.8), i(1.15)], [y(-4.4), i(1.15)], [y(-4.4), i(1.25)], [y(-3.6), i(1.25)], [y(-3.6), i(1.62)], [y(-2.6), i(1.62)], [y(-2.6), i(1.3)], [y(-2), i(1.3)]], BRASS, '2 1/2" x 1 1/2" adapter, the hose\'s coupling', 'adapter');
   // ---- the rack: two bars with the pins between them, hung from the adapter

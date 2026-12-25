@@ -3,12 +3,12 @@
 //   thickness   1/2" on beams (the Port Authority's instruction of October 1969, NCSTAR 1 ch. 5.6.2); the bracing 1 3/16", as the columns of 14WF228 and over it stands between
 //               (ASSUMED: no sheet or report read gives the bracing's)
 //   column 704  (v2.15.20) in F.E. 50's shaft it has block on its north and west only, its flanges' tips stand bare in the shaft: 1 3/16", as a column of 14WF228 and over (14WF550)
-//   not sprayed the other columns (3" block round every one), stairs, rails, ladders, elevator rails; steel cast in concrete
+//   not sprayed the plenum's pipe posts (v2.15.25, the user: "I don't think the steel posts need fireproofing inside the plenum or a shaft"), the other columns (3" block round every one), stairs, rails, ladders, elevator rails; steel cast in concrete
 // Where a face lies against a wall, a slab or a casing the coat stops: data/tower_a/b6_spray.json, by tools/plans/b6_spray.ts (run it when the walls or the steel change).
 import type { World, Solid } from '../world/world';
 import { solidAABB } from '../world/world';
 import HOLD from '../../data/tower_a/b6_spray.json';
-const SPRAYED = /^(str:b[45]|str:wls|str:plz|strut|brace|col:core:704):/, NOT = /:(stud|clip$)/, BOT = 241.9 - 302, SOFFIT = 262.8 - 302, FLOOR = 264.05 - 302;   // B4's slab: El 262.75 to 264
+const SPRAYED = /^(str:b[45]|str:wls|str:plz|strut|brace|col:core:704):/, NOT = /:(stud|clip$)|^str:b5:post:/, BOT = 241.9 - 302, SOFFIT = 262.8 - 302, FLOOR = 264.05 - 302;   // B4's slab: El 262.75 to 264
 export const sprayKey = (s: Solid) => `${s.tag}@${s.c.map(v => Math.round(v * 100)).join(',')}`;
 /** what a piece would have, before the faces against walls are taken off; null: not sprayed */
 export function sprayOf(s: Solid): { t: number; top?: number } | null {

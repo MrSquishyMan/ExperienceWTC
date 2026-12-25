@@ -54,13 +54,15 @@ B5 = [
   (-47.05, 29.68, 'x', 'FD', 'LPC-9'), (-5.53, 29.63, 'x', 'FD', 'LPC-11'), (11.19, 32.13, 'x', 'FD', 'LPC-11'), (69.59, 29.95, 'x', 'FD', 'LPC-11'),
   (-25.33, 34.09, 'x', 'FD', 'LPC-9'), (32.09, 37.52, 'z', 'FD', 'LPC-11'),
 ]
+# v2.15.22, the ones at doors to the outside of the tower's wall, and Stair K-1's on the room's side (E-A-2 rev 1's own cloud): (x, z, circuit, level)
+MORE = [(-101.2, 84.3, 'STAIR-K1', 'B6'), (76.2, -106.3, 'STAIR-J4', 'B6'), (69.5, -106.5, 'STAIR-J4', 'B5')]
 # exit lights at the stairs' doors (X-2), porcelain lampholders (R): elevator pit, closet, electric closet C
 OTHER = [(15.45, 12.39, 'X-2', 'STAIR-3'), (70.20, -94.24, 'X-2', 'STAIR-J4'), (75.17, -97.68, 'X-2', 'STAIR-J4'),
          (-7.54, 3.16, 'R', 'ERPCSL5A-8'), (-0.04, 3.23, 'R', 'RPC-13'), (9.59, 8.00, 'R', 'RPC-C')]
 # drawn with E-A-1's wall bracket mark, a T from the circle to what it is fixed to (type FH, 7'-6" up; in the stairs FE): the side the wall is on
 WALL = {('B6', 88.7, -97.94): '+x', ('B6', -96.3, -88.76): '-x', ('B6', 20.48, -5.33): '-z', ('B6', -66.21, 36.66): '+z', ('B6', -72.13, -41.54): '-z', ('B5', 88.95, -97.95): '+x', ('B5', 2.43, 8.71): '+x', ('B5', 17.69, 11.87): '-z'}
 def fx(R, level): return [dict(level=level, x=x, z=z, along=a, type=t, circuit=c) for x, z, a, t, c in R]
-out = fx(B6, 'B6') + fx(B5, 'B5') + [dict(level='B6', x=x, z=z, along='', type=t, circuit=c) for x, z, t, c in OTHER]
+out = fx(B6, 'B6') + fx(B5, 'B5') + [dict(level='B6', x=x, z=z, along='', type=t, circuit=c) for x, z, t, c in OTHER] + [dict(level=l, x=x, z=z, along='', type='X-2', circuit=c) for x, z, c, l in MORE]
 boxes = json.load(open('data/tower_a/b6_walls.json'))['boxes']
 for p in out:
     d = WALL.pop((p['level'], p['x'], p['z']), None)
@@ -78,7 +80,7 @@ for p in out:
     print(p['level'], p['type'], p['x'], p['z'], 'on the wall', d, 'its face', p['face'], 'drawn', round(abs(best - c[0]), 2), 'ft off it')
 assert not WALL, WALL
 for i, p in enumerate(out):
-    assert abs(p['x']) < 104 and abs(p['z']) < 104, ('outside the footprint', p)
+    assert p['type'] == 'X-2' or abs(p['x']) < 104 and abs(p['z']) < 104, ('outside the footprint', p)
     for q in out[:i]: assert p['level'] != q['level'] or (p['type'][0] == 'F') != (q['type'][0] == 'F') or max(abs(p['x'] - q['x']), abs(p['z'] - q['z'])) > 1.5, ('twice', p, q)
 json.dump(dict(src='E-A-2, E-A-3 rev 1', fixtures=out), open('data/tower_a/b6_lights.json', 'w'), indent=0)
 n = {}

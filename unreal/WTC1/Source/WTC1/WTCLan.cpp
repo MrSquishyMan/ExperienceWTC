@@ -310,6 +310,19 @@ void AWTCGameState::NoteDoor(AWTCDoor* D)
 	ForceNetUpdate();
 }
 
+void AWTCGameState::NoteLock(AWTCDoor* D)
+{
+	if (!D || GetNetMode() == NM_Client) return;
+	Keyed.Remove(D);
+	if (D->IsKeyed()) Keyed.Add(D);
+	ForceNetUpdate();
+}
+
+void AWTCGameState::OnRep_Keyed()
+{
+	for (TActorIterator<AWTCDoor> It(GetWorld()); It; ++It) It->SetKeyed(Keyed.Contains(*It), false);
+}
+
 void AWTCGameState::OnRep_Opened()
 {
 	for (TActorIterator<AWTCDoor> It(GetWorld()); It; ++It)

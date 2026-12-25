@@ -34,7 +34,7 @@ def stop(name, s): return struct(unreal.WTCStop, name=name, eye=v3(ue(s['eye']))
 
 def lamps(info):
     """v2.15.16: the fixtures' light: one rectangular light to each (its place, size, way, lumens and colour from site.json `emitters`), its shadows and its share of the frame MegaLights';
-    the tubes themselves shine as bright as such a tube is (T12, 40 W, 2,900 lm: about 6,400 cd/m2), by one switch for all (MPC_Lamps `On`: WTCSite, the Options' electrical system).
+    the tubes themselves shine as bright as such a tube is (T12, 40 W, 2,900 lm: about 6,400 cd/m2; v2.15.22 a tenth less, the user), by one switch for all (MPC_Lamps `On`: WTCSite, the Options' electrical system).
     The tubes are out of the bounced light's rays: that light is the rectangles' already."""
     eal, mel, tools = unreal.EditorAssetLibrary, unreal.MaterialEditingLibrary, unreal.AssetToolsHelpers.get_asset_tools(); F = '/Game/Lamps'
     if True:   # (made anew each time, 3 s: their values are the ones written here)
@@ -42,8 +42,8 @@ def lamps(info):
         ps = []
         for k in ('On', 'Exit'): p = unreal.CollectionScalarParameter(); p.set_editor_property('parameter_name', k); p.set_editor_property('default_value', 1.0); ps.append(p)
         c.set_editor_property('scalar_parameters', ps); eal.save_loaded_asset(c); M = {}
-        # (v2.15.17: the EXIT boxes' letters, a deep red, 32 cd/m2: ASSUMED; brighter, the picture washes them out to pink; by their own switch)
-        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (6250.0, 6400.0, 6700.0), (0.90, 0.91, 0.92), 0.3), ('exit_red', 'M_Exit', 'Exit', (150.0, 0.6, 0.3), (0.30, 0.004, 0.004), 0.5)):
+        # (v2.15.17: the EXIT boxes' letters, a deep red, 18 cd/m2: ASSUMED; brighter, the picture washes them out to salmon: v2.15.22; by their own switch)
+        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (5625.0, 5760.0, 6030.0), (0.90, 0.91, 0.92), 0.3), ('exit_red', 'M_Exit', 'Exit', (85.0, 0.0, 0.0), (0.22, 0.0, 0.0), 0.5)):
             if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
             else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
             X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y)
@@ -95,7 +95,8 @@ def build():
     piece = {a.get_actor_label(): a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCDoorPiece)}; D = []
     for i, d in enumerate(info.get('doors', [])):
         a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
-        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('reach', float(d['reach'])),
+        for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))),
+                     ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0),
                      ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0))) for m in d['movers']])): a.set_editor_property(k, v)
         for m in a.get_editor_property('movers'):
             for p in m.get_editor_property('pieces'): p.set_editor_property('door', a)

@@ -156,7 +156,7 @@ All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 2
 
 ## F.E. 50, the only elevator on these levels
 - Hoistway 9'-6" x 9'-11", pit 18'-0" (El 224), 8" beam pockets, tie-down channels, two buffers 1'-0" (?) with braces, iron ladder to 3'-0" over the floor, inserts 1'-6" under it, access opening 2'-0" x 4'-0" (?), sump.
-- **Entrance on B6 only**; B5 is passed without a door.  4'-6" x 7'-6", hollow metal; sill N, jamb B (6" block, 7 3/4" frame), head H (lantern box 8 1/2" high with the direction indicator, bent plate header, metal fascia).  A-A-11 agrees with L-A-14.
+- **Entrance on B6 only**; B5 is passed without a door.  4'-6" x 7'-6", hollow metal; sill N, jamb B (6" block, 7 3/4" frame), head H (lantern box 5 1/2" high, A-AB-225; read as 8 1/2" until v2.15.24; bent plate header, metal fascia).  A-A-11 agrees with L-A-14.
 - **The wall and the doors' room (v2.15.8):** A-A-11, B6 plan, N to S: 107'-0", 9'-11" to the pit's edge 97'-1", 2", the 6" block, 10'-1 1/2" to 86'-3 1/2": closes.  L-A-14 note C: "4" space for doors @ SB-3, SB-4, SB-5"; with the saddle 1" over the edge (N) 1 1/4" leaves clear the 7 3/4" frame by 1/4".
 - **The compensating sheave (v2.15.19):** Manual No. 20 (Elevator System, Oct 1986) puts compensation sheaves and tie-down beams in the pits; L-A-14 (section 19-19) and A-A-11 show the buffers and the tie-down channels and no sheave.  Place, worked out: on the channels, between the buffers (N 102'-2 1/4" and N 106'-3 1/4": 49" apart, 35" clear between their base plates), its 28" circle under the space between the car's and the counterweight's middles.  Sizes ASSUMED.
 - **Its make (v2.15.21), from the whole Manual No. 20** (Port Authority, Final Edition, October 1986, copyright mark 1994; the user's scan, `1 - Documents & Indexes/9_11 Media Preservation Group/Restricted Documents/coll_c_2015_188_41_binder_digitization.pdf`, 253 pages, pictures without text.  The folder is marked restricted: facts and citations only here, no page of it in this repository).  Figure 1.12 is a photo of the compensating wheel in a shuttle elevator's pit: a disc wheel with ten round holes near its rim (at 0.78 of its radius, 0.07 of its diameter wide) and ten ribs between them that widen by the hub; a plate each side, about half the wheel wide, open round the shaft (0.44 of the diameter) with a bar across for the bearing, its edges lipped, two slanting ribs over the opening, two bolted legs below; a slanting guard over the rim each side; a guide rail up the plate's middle.  Figure 4.23: **two** thick compensating ropes, not four.  Page 1-4 and figure 1.13: the elevators are arranged basically alike.  Taken over in those proportions; the 28" and the ropes' 1" stay ASSUMED (no size in the manual).  The photo's wheel looks lighter than its frame: kept black, as the user said.
@@ -227,3 +227,49 @@ two spaces on one side: cut there (`split` in `b6_paint.json`).
 | Yellow strip in the vestibule of Stair J-4 at B5 | one piece of the outer wall from El 242 to 262.75, the machine room below, the vestibule above | cut at El 252.8, within B5's floor |
 | Yellow strip in F.E. 50's shaft beside column 703 | 1 1/2" of the column's block took the colour of the room behind the wall | bare, as the shaft |
 | Small dark stub by column 201 at El 252 | seat angle of the 10[15.3 (1-AB3-51 detail P02C), 4" leg, 3" block | left: as drawn |
+
+## v2.15.22 - .26: the user's review at the computer (2026-12-25)
+**Exit lights (E-A-2, E-A-3).** Three had been missed: over Stair J-4's north door, outside, at B6 and at B5 (circuit STAIR-J4); on the room's side of Stair K-1's door (STAIR-K1; added by revision 1's cloud).  None is
+drawn in the plenum, the elevator lobby, the refrigeration room or the shop.  Stair 3's stands out from the wall on a bracket, lettered on both sides: the corridor passes that door (the user's rule: over the door where
+one comes at it head-on, else on its side); E-A-1: "wall mounted, surface or bracket".
+**Signs.** Rooms: ELECTRICAL, STAIR x on the wall; MECHANICAL, REFRIGERATION / ROOM, MAINTENANCE / SHOP, ELEVATOR / LOBBY on the door, upper third, in the middle; none for the corridor and the plenum.  The emergency
+plate on the outer door of a stair (its vestibule's where it has one).  Inside the stairs the re-entry sign after `106 Floor Stairs.png` (the user: "106 image is the most up to date"; Floor 77's is older).
+**Closers (A-A-6 rev 33, column F.P.S.C.):** A-2, A-3, A-5, A-7, A-8, B-1, B-7, C-10 have the dot, C-18 has F.P.: as built.  **Locks:** the plenum's and the electric closets' doors open inward; their cylinders are on the
+outside now.
+**F.E. 50's entrance.** A-AB-225 rev 1, full size, "typical head lantern": plate 4 5/8" square, 7/16" from the head's edges, mirror finish; two lenses of white plexiglas one over the other, 1 7/16" wide, 4" in all, 1/2" out,
+3/8" bar between; "bottom landing: two white bulbs; top landing: two red bulbs".  The hall button on the same sheet (ellipse 2 1/2" x 11 1/4") is for the marble walls; Manual No. 20 fig. 4.13 (Tower A, B1, freight) has a
+brushed plate about 3" x 10" with round buttons: built so, one button.  Fig. 4.12: dark doors and head at B1: black.  The user's photograph of Car 50 at Floors 3 - 5 has "CAR 50" stencilled and no lantern: asked.
+**The pit (E-A-2, note 11):** R in the shaft's middle (E 110'-11", N 100'-4"), the sump pump's duplex receptacle on the east wall at N 101'-11", 12" over El 242, a switch with a single receptacle at N 97'-10".
+**Walls.**
+| Seen | Cause | Now |
+|---|---|---|
+| The block over most of the plenum's openings, and every lintel, missing since v2.15.3 (found while fitting the dampers) | the cutter took the opening itself for the concrete a wall ends under; the lintels, 5/16" thick, fell under its least height | there; 16 of the 22 openings measure as M-A-2 notes them, to the inch |
+| Slit by column 704 at B5 | the block north of the column ended 11/16" short of the shaft's east wall | on to it |
+| Columns in the A.C. shafts bare and yellow | the parging ended at the plenum's roof; the paint's fill ran through the fans' openings | parged to B4 (A-A-9: "1" parging inside"); the plenum and the shafts are a space of their own |
+| Block in the beams' depth | cut round the steel into the pocket beside the web | what lies between a beam's flanges, or in a stub at its end, is packed and sprayed with it: ASSUMED |
+| Concrete under F.E. 50's head | the fire test panel's edge | behind the metal |
+**Fireproofing:** none on the 17 pipe posts (all in the plenum); a fifth lighter.
+**Automatic louvre dampers:** M-A-2 rev 4 gives each opening's sizes and air (`tools/plans/b6_dampers.py`); M-A-158 rev 1 how they are (level blades on axles, turning against one another), M-A-5 rev 5, S5-3 and S5-4,
+where (the middle of the wall, on its sill; MIN over VAR).  Not as noted: VS-S5-6 is 15'-0" wide on A-A-8's string, 16'-0" on M-A-2; VS-S5-11 4'-6" high under its beam, not 5'-6"; frames, linkage and the pneumatic
+operators ASSUMED.
+
+## For the rounds to come (read 2026-12-25)
+- **F.E. 50's car:** A-AB-224 (plan, ceiling, elevations G, H, J), A-AB-223 (sections J - N, freight), A-AB-222 (general notes).  Platform 8'-0" x 8'-3", cab 9'-0" high, opening 4'-6" with 1'-9" each side, 2" walls and
+  1 1/2" to the panels; 4 panels a side of 7'-5", floor 4 x 7'-3 1/2"; 1 1/2" exhaust air slot at the back; light trough 9" x 2 1/4" round three sides, two tubes; handrail 4" x 3/8" at 3'-5"; bumper rail 4" x 3/8" over
+  the 8" base; transom 1'-2 5/8" with the read-out; two car stations; hinged ceiling exit; exhaust fan on top; stainless, #4 finish.
+- **How F.E. 50 runs** (Manual No. 20, pp. 2-7 to 2-9 and 2-22 to 2-24; its figures 2.42 - 2.45):
+  - Serves B1 - B6, Concourse, Plaza, 3 - 7, 9 - 108.  Home landing: goes back to B1 when no hall call waits.  Selective-collective.
+  - Car operating panel: touch buttons with the floor's number, lit until answered; CLOSE, OPEN; EMERG CALL (rings the bell, opens the speech line); emergency STOP (push to stop, pull to run): the car stops, the bell under
+    the car sounds until it is pulled out.
+  - Service cabinet: keyswitch AUTO-ATT, switch OFF-IND, car light switch, motor-generator key, 110 V receptacle, pilot light, UP / DOWN lights, NONSTOP button, buzzer, inspection switch.
+  - Automatic: AUTO and OFF.  Attendant: ATT and OFF: the doors open by themselves and close only while UP or DOWN is held; let go before the car starts and they open again; NONSTOP held passes the hall calls.
+    ATT and IND: car calls only.
+  - Lantern: a bell and a light as the car lands: white for up, red for down; both white at the lower terminal.  The doors are held by OPEN or by the car door's reopening device.
+  - Power: Group I, switchgear in the 110th floor's machine room; one of the cars with an automatic transfer switch.
+- **F.E. 50's controls, from its own photographs** (Manual No. 20, figs. 2.43 and 2.44):
+  - Car operating panel (one side of the door; brushed steel, black round buttons in bright rings, white numbers, a pair of small arrows up / down over each): floor indicator (small dark window) at the top; below it, from the
+    top, rows of ten: 101 - 108 (eight), 91 - 100, 81 - 90, 71 - 80, 61 - 70, 51 - 60, 41 - 50, 31 - 40, 21 - 30, 11 - 20, then 1 - 7, a gap for 8, 9, 10; then B6, a gap for B5, B4, B3, B2, B1 under columns 3 to 8; at the
+    bottom OPEN, CLOSE, EMERG CALL, STOP.  The lowest button's number is not clear in the print ("B5" or "B6"): B6 by the empty place after it and by L-A-14 (no door at B5).
+  - The other side, from the top: FIREMEN'S EMERGENCY panel (speech grille, keyswitch; beside it the floor limit keyswitch: after 6 PM no service below B1); service cabinet: SPEED switch; two lamps; INSP, FAN, LIGHT;
+    UP, NONSTOP, DOWN; up lamp, OFF-IND, down lamp; two lamps; OFF-ON-ANN, STOP-START GEN, AUTO-ATT; the recall toggle; power outlet; under it the car telephone in an open box.
+- **MEP:** M-A-1 (index, symbols), M-A-2 / 3 (plans), M-A-4 / 5 (sections), M-A-139 - 149 (equipment schedules), M-A-150 (motor control, this room), M-A-155 - 158 (details).

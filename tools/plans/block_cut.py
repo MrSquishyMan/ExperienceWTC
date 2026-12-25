@@ -182,7 +182,7 @@ def layer(near, axis, n0, n1, u0, u1, y0, y1, lid=False, beside=True, grout=Fals
         x = [q[0] for q in p]; y = [q[1] for q in p]
         if max(x) <= u0 + 1e-6 or min(x) >= u1 - 1e-6 or max(y) <= y0 + 1e-6 or min(y) >= y1 - 1e-6: continue
         L.append((p, r[1], r[2], b, r[0]))
-        if lid and not b.soft and min(y) > y0 + 1: lids.append(p)
+        if lid and not b.soft and b.tag != 'hole' and min(y) > y0 + 1: lids.append(p)      # (v2.15.26: an opening is no lid: from v2.15.3 on the block over the plenum's openings had been left out)
     P = [l[0] for l in L]
     out = [(n0, n1, q, '') for q in strips(P, u0, u1, y0, y1, False, lids)]
     if beside:

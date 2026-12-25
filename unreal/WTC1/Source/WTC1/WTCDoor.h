@@ -84,6 +84,39 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	TArray<FWTCDoorMover> Movers;
 
+	/** v2.15.23 (the user: "click the lock to lock/unlock- later we'll have keys"): its key cylinder with the leaf shut: its middle, the way it faces (zero: none on this leaf) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FVector LockAt = FVector::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FVector LockOut = FVector::ZeroVector;
+
+	/** v2.15.23: no door but a valve's handwheel: E turns it Turns times about ValveAxis (0: a door) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FVector ValveAxis = FVector::ZeroVector;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float Turns = 0.f;
+
+	bool IsValve() const { return Turns != 0.f; }
+
+	/** the leaf that has the key cylinder: this one, its mate, or none */
+	AWTCDoor* KeyLeaf();
+	const AWTCDoor* KeyLeaf() const { return const_cast<AWTCDoor*>(this)->KeyLeaf(); }
+
+	/** is this point on the key cylinder (as the leaf stands now)? */
+	bool OnLock(const FVector& P) const;
+
+	/** locked for whoever stands there: shut, keyed, and seen from the cylinder's side; from the other side the knob or the crossbar always lets out */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool LockedFor(FVector Eye) const;
+
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool IsKeyed() const { return bKeyed; }
+
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void SetKeyed(bool bOn, bool bNote = true);
+
 	/** the plain test door's leaf: Width x Height x Thick (cm), its hinge at a floor point, closed along Yaw (from the hinge to the latch); Swing +1 or -1: which way it opens */
 	void Setup(FVector Hinge, float Yaw, int32 Swing, float Width, float Height, float Thick);
 
@@ -115,8 +148,11 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
 	TObjectPtr<UStaticMeshComponent> Leaf;
 
+	bool bKeyed = false;
+	/** where the cylinder is now, and the way it faces */
+	void LockNow(FVector& At, FVector& Out) const;
 	float Open = 0.f, Target = 0.f, ClosedYaw = 0.f, Held = 0.f;
-	/** the crossbar: pushed by a body on its side, before the leaf moves; let go once the leaf is on its way */
+	/** the crossbar: pushed by a body on its side, before the leaf moves; held in until the leaf stands open (v2.15.23) */
 	float Pressed = 0.f;
 	bool bPushed = false;
 	bool FromBarSide() const;

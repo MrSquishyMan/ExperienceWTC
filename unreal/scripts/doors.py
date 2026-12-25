@@ -23,14 +23,14 @@ def stand(p, at):
 AWAY = ([-60 * FT, 60 * FT, (247.4 - 302) * FT], [0, 40 * FT, (247 - 302) * FT])
 
 # v2.15.19: a leaf that slides (F.E. 50's hoistway doors): its place goes, its turn does not
-def slides(d): m = d['movers'][0]; return abs(m['yaw'][-1] - m['yaw'][0]) < 0.01
+def slides(d): m = d['movers'][0]; return not d.get('valve') and abs(m['yaw'][-1] - m['yaw'][0]) < 0.01
 
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.drive(0.0, 0.0, False, False, False); yield 6.0
     D = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}
     check('every door is in the game', sorted(D) == list(range(len(info))), f'{len(D)} of {len(info)}')
     for i, d in enumerate(info):
-        if slides(d): continue
+        if slides(d) or d.get('valve'): continue
         a, m = D[i], d['movers'][0]; name = f"door {i:02d}, {d['label']}"; y0, y1 = (math.radians(y) for y in (m['yaw'][0], m['yaw'][-1]))
         along, out, piv = (-math.sin(y0), math.cos(y0)), (-math.sin(y1), math.cos(y1)), m['at'][0]   # the leaf from its hinge, shut and open
         mid = [piv[0] + along[0] * d['reach'] / 2, piv[1] + along[1] * d['reach'] / 2, piv[2] + 2.6 * FT]; eye = [mid[0] - out[0] * 2.9 * FT, mid[1] - out[1] * 2.9 * FT, piv[2] + 5.3 * FT]
@@ -43,13 +43,13 @@ def steps():
         t0 = unreal.GameplayStatics.get_time_seconds(world); used = pawn.use(); bar = [k for k in d['movers'] if k.get('press')]; went = []
         # v2.15.17: the crossbar goes in before the leaf moves
         for _ in range(8): went.append((a.get_press(), a.get_open())); yield 0.05
-        yield 0.15; half = a.get_open(); took = unreal.GameplayStatics.get_time_seconds(world) - t0; due = min(1.0, 0.9 * (took - (0.16 if bar else 0)))   # (the game's own clock: a stall of the picture is no fault of the door)
+        yield 0.15; half = a.get_open(); held = a.get_press(); took = unreal.GameplayStatics.get_time_seconds(world) - t0; due = min(1.0, 0.9 * (took - (0.16 if bar else 0)))   # (the game's own clock: a stall of the picture is no fault of the door)
         if pic: shot(f'{i:02d}_half')
-        yield 0.9; full = a.get_open(); mate = D[d['mate']].get_open() if d['mate'] >= 0 else 1.0
+        yield 0.9 if not bar else 1.3; full = a.get_open(); mate = D[d['mate']].get_open() if d['mate'] >= 0 else 1.0
         turned = abs((piece.get_actor_rotation().yaw - home.rotation.rotator().yaw + 180) % 360 - 180)
         check(f'{name}: E opens it', used and (air or hint.endswith('open the door')) and abs(half - due) < 0.06 and full > 0.999 and mate > 0.999 and abs(turned - 90) < 0.1, f'hint {hint!r}, {half:.2f} open after {took:.2f} s ({due:.2f} due), {full:.2f}, turned {turned:.1f}, mate {mate:.2f}, looks at {seen}')
         if pic: shot(f'{i:02d}_open'); yield 0.4
-        if bar: check(f'{name}: its crossbar is pushed in first, and let go', max(b for b, _ in went) > 0.99 and all(b > 0.9 for b, o in went if 0 < o < 0.25) and a.get_press() < 0.001, ' '.join(f'{b:.2f}/{o:.2f}' for b, o in went))
+        if bar: check(f'{name}: its crossbar is pushed in first, held in while the door swings, let go when it stands open', max(b for b, _ in went) > 0.99 and all(b > 0.99 for b, o in went if 0 < o < 1) and half < 1 and held > 0.99 and a.get_press() < 0.001, f'{held:.2f}/{half:.2f} '.join(f'{b:.2f}/{o:.2f}' for b, o in went))
         if i in (0, 9, 10): yield 4.0; check(f'{name}: it waits while the body stands there', a.get_open() > 0.999, f'{a.get_open():.2f}')
         if d['closer']:
             stand(*AWAY); yield 2.0 if i not in (0, 9, 10) else 0.4
@@ -59,6 +59,26 @@ def steps():
         else:
             stand(eye, [mid[0], mid[1], mid[2]]); yield 0.5; a.toggle(); yield 1.5; check(f'{name}: no closer: shut by hand', a.get_open() < 0.001, f'{a.get_open():.2f}')
 
+    # v2.15.23: the locks: E on the key cylinder locks; then the door is shut to its side, and still lets out from the other; E on the cylinder again unlocks it
+    for i, d in enumerate(info):
+        if not d.get('lock'): continue
+        a = D[i]; k, o, piv = d['lock']['at'], d['lock']['out'], d['movers'][0]['at'][0]; z = piv[2] + 5.3 * FT if d['reach'] > 2 * FT else k[2]; name = f"door {i:02d}, {d['label']}"
+        at = lambda s: [k[0] + o[0] * s * 2.6 * FT, k[1] + o[1] * s * 2.6 * FT, z]; low = [k[0], k[1], k[2] - 1.2 * FT]
+        look = lambda p, q: (stand(p, q), pawn.set_god(True)); aim = lambda p: pawn.set_eye_at(unreal.Vector(*p), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*p), unreal.Vector(*k)))
+        aim(at(1)); yield 0.3; used = pawn.use(); keyed = a.is_keyed(); aim(at(1)); look(at(1), low); yield 0.3; no = pawn.use(); shut = a.get_open(); there = a.locked_for(unreal.Vector(*at(1))); back = a.locked_for(unreal.Vector(*at(-1)))
+        look(at(-1), low); yield 0.3; out = pawn.use(); yield 0.4; opened = a.get_open()
+        check(f'{name}: locked at its cylinder it is shut to that side, and lets out from the other', used and keyed and not no and shut == 0 and there and not back and out and opened > 0.1, f'on the cylinder {used}, keyed {keyed}; from its side {no}, {shut:.2f}; from the other {out}, {opened:.2f}')
+        stand(*AWAY); yield 1.2
+        if a.is_opening(): a.toggle()
+        yield 1.4; aim(at(1)); yield 0.3; pawn.use(); check(f'{name}: and unlocked again', not a.is_keyed() and a.get_open() == 0, f'keyed {a.is_keyed()}, {a.get_open():.2f}')
+    # the standpipes' valves: the wheel turns, and turns back
+    for i, d in enumerate(info):
+        if not d.get('valve'): continue
+        a, p, x = D[i], d['movers'][0]['at'][0], d['valve']['axis']; w = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; q = [p[0] + x[0] * 2.5 * FT, p[1] + x[1] * 2.5 * FT, p[2]]; r0 = w.get_actor_rotation()
+        pawn.set_eye_at(unreal.Vector(*q), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*q), unreal.Vector(*p))); yield 0.3
+        if pawn.use() is False: pawn.set_eye_at(unreal.Vector(q[0], q[1], q[2] + 10), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(q[0], q[1], q[2] + 10), unreal.Vector(p[0], p[1], p[2] + 4.5))); yield 0.3; pawn.use()
+        yield 1.0; mid = a.get_open(); turned = w.get_actor_rotation() != r0; yield 3.6; full = a.get_open(); pawn.use(); yield 4.6
+        check(f"{d['label']}: its wheel turns open and shut", 0.15 < mid < 0.4 and turned and full > 0.999 and a.get_open() < 0.001, f'{mid:.2f}, {full:.2f}, {a.get_open():.2f}')
     # v2.15.19: the hoistway doors: from the corridor, and from the pit's ladder: its way out
     S = [i for i, d in enumerate(info) if slides(d)]
     if S:

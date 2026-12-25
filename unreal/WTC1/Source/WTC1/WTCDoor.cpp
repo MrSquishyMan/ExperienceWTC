@@ -12,7 +12,9 @@ namespace
 {
 	constexpr float FT = 30.48f;
 	constexpr float SHUTS_AFTER = 3.f;   // seconds (src/gen/door.ts CLOSER; the user: "you can just make it close after 3 sec")
-	constexpr float PUSH = 0.16f, LET = 0.3f, LET_AT = 0.3f;   // v2.15.17: the crossbar's seconds in and out, and how far open the leaf is when it is let go
+	constexpr float PUSH = 0.16f, LET = 0.3f;   // v2.15.17: the crossbar's seconds in and out
+	constexpr float WHEEL = 0.25f;       // a valve's wheel: of its way a second (five turns in 4 s)
+	constexpr float ON_LOCK = 2.5f * 2.54f;
 	constexpr float PACE = 0.9f;         // of the swing a second (the viewer's)
 }
 
@@ -59,6 +61,40 @@ void AWTCDoor::Tell(bool bOpen, bool bNote)
 	}
 }
 
+AWTCDoor* AWTCDoor::KeyLeaf() { return !LockOut.IsZero() ? this : Mate && !Mate->LockOut.IsZero() ? Mate.Get() : nullptr; }
+
+void AWTCDoor::LockNow(FVector& At, FVector& Out) const
+{
+	At = LockAt; Out = LockOut;
+	if (Movers.IsEmpty() || Movers[0].At.Num() < 2 || Movers[0].Yaw.Num() != Movers[0].At.Num()) return;
+	const FWTCDoorMover& M = Movers[0];
+	const int32 N = M.At.Num() - 1, K = FMath::Min(FMath::FloorToInt32(Open * N), N - 1);
+	const FRotator R(0.f, FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], Open * N - K) - M.Yaw[0], 0.f);
+	At = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(Open * N - K)) + R.RotateVector(LockAt - M.At[0]);
+	Out = R.RotateVector(LockOut);
+}
+
+bool AWTCDoor::OnLock(const FVector& P) const
+{
+	const AWTCDoor* K = KeyLeaf();
+	if (!K) return false;
+	FVector At, Out; K->LockNow(At, Out);
+	return FVector::Dist(At, P) < ON_LOCK;
+}
+
+bool AWTCDoor::LockedFor(FVector Eye) const
+{
+	const AWTCDoor* K = KeyLeaf();
+	return K && K->bKeyed && Open == 0.f && FVector::DotProduct(Eye - K->LockAt, K->LockOut) > 0.0;
+}
+
+void AWTCDoor::SetKeyed(bool bOn, bool bNote)
+{
+	if (LockOut.IsZero() || bKeyed == bOn) return;
+	bKeyed = bOn;
+	if (bNote && Index >= 0) if (AWTCGameState* G = GetWorld()->GetGameState<AWTCGameState>()) G->NoteLock(this);
+}
+
 bool AWTCDoor::FromBarSide() const
 {
 	const FWTCDoorMover* B = Movers.FindByPredicate([](const FWTCDoorMover& M) { return M.Press != 0.f && !M.Yaw.IsEmpty(); });
@@ -80,6 +116,14 @@ void AWTCDoor::Note()
 void AWTCDoor::Place()
 {
 	if (Movers.IsEmpty()) { Hinge->SetWorldRotation(FRotator(0.f, ClosedYaw + Swing * Open * 90.f, 0.f)); return; }
+	if (IsValve())
+	{
+		// (seen from before the wheel it opens against the clock: Unreal's left-handed turn about an axis pointing at one goes with it)
+		const FQuat T(ValveAxis.GetSafeNormal(), FMath::DegreesToRadians(static_cast<double>(-Open * Turns * 360.f)));
+		for (const FWTCDoorMover& M : Movers) if (!M.At.IsEmpty() && !M.Yaw.IsEmpty())
+			for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(M.At[0], T * FQuat(FRotator(0.f, M.Yaw[0], 0.f)));
+		return;
+	}
 	for (const FWTCDoorMover& M : Movers)
 	{
 		const int32 N = FMath::Min(M.At.Num(), M.Yaw.Num()) - 1;
@@ -110,15 +154,15 @@ bool AWTCDoor::InWay() const
 void AWTCDoor::Tick(float Dt)
 {
 	Super::Tick(Dt);
-	// the crossbar first, then the leaf (v2.15.17)
-	const float Want = bPushed && Target > 0.5f && Open < LET_AT ? 1.f : 0.f;
+	// the crossbar first, then the leaf (v2.15.17); it stays in until the leaf stands open (v2.15.23, the user: "the panic bar needs to stay down as long as the door is swinging open")
+	const float Want = bPushed && Target > 0.5f && Open < 1.f ? 1.f : 0.f;
 	if (Pressed != Want)
 	{
 		Pressed = FMath::Clamp(Pressed + (Want > Pressed ? Dt / PUSH : -Dt / LET), 0.f, 1.f);
 		if (FMath::Abs(Pressed - Want) < 1.e-4f) Pressed = Want;
 		Place();
 		if (Open == 0.f && Target > 0.5f && Pressed < Want) return;
-		if (Open == Target && Target < 0.5f) return;
+		if (Open == Target && (Target < 0.5f || !Closer)) return;
 	}
 	if (Open == Target)
 	{
@@ -130,7 +174,7 @@ void AWTCDoor::Tick(float Dt)
 		Note();
 	}
 	if (bShutting && InWay()) return;
-	Open += FMath::Sign(Target - Open) * FMath::Min(FMath::Abs(Target - Open), Dt * PACE);
+	Open += FMath::Sign(Target - Open) * FMath::Min(FMath::Abs(Target - Open), Dt * (IsValve() ? WHEEL : PACE));
 	if (Open == Target) bShutting = false;
 	Place();
 }

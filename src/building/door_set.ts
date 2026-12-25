@@ -17,9 +17,10 @@ export interface DoorSet {
   o: V3; along: V3; into: V3;
   w: number; h: number; deep: number; sill: boolean; gasket: boolean; lip: number;
   leaves: 1 | 2; /** which end the hinges are at (+1: along) */ hinge: number;
-  louvre: boolean; exit: boolean; closer: '' | 'pull' | 'push'; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
-  /** a sign on the leaf (v2.15.14): what to put there, given the leaf's own world, the middle of its place on that face, its axis and the way in; on the pull or the push side, its middle `y` over the buck's foot */
-  sign?: { side: 'pull' | 'push'; y: number; put: (w: World, o: V3, z: V3, into: V3) => void };
+  louvre: boolean; exit: boolean; closer: '' | 'pull' | 'push'; /** v2.15.23: the side its key cylinder is on, the room's outside (without it: the pull side) */ key?: 'pull' | 'push'; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
+  /** signs on the leaf (v2.15.14; of a pair on the leaf that opens first): what to put there, given the leaf's own world, the middle of its place on that face, its axis and the way in; on the pull or the push side,
+   *  its middle `y` over the buck's foot; w: its width, set 2 1/2" from the latch edge (without it: in the leaf's middle) */
+  signs?: { side: 'pull' | 'push'; y: number; w?: number; put: (w: World, o: V3, z: V3, into: V3) => void }[];
 }
 const IN = 1 / 12, i = (v: number) => v * IN;
 const GAP = i(3 / 32), MEET = i(1 / 8), BACK = i(1 / 16), PIN = i(0.29), TH = i(1.75), HT = i(0.134), HS = GAP / 2 + i(0.004), HM = HT - GAP / 2;
@@ -110,6 +111,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     }
     // the lock
     const zk = LW - i(2.75), LK = `mortise lock${KIND}`, pull = -1, push = 1;
+    const ks = q.key === 'push' ? 1 : -1, kf = ks > 0 ? TH : 0; let lock: Door['lock'];
     const knob = (side: number) => {
       const f = side === pull ? 0 : TH, t = (st: P2[], what: string) => L.turn([zk, ky, f], 'd', st.map(([a, r]): P2 => [side * i(a), i(r)]), CHROME, `${LK}: ${what}`, 'knob');
       t([[0, 1.125], [0.07, 1.125], [0.14, 1.06], [0.19, 0.93], [0.21, 0.6]], 'its rose'); t([[0.21, 0.5], [0.3, 0.42], [0.85, 0.42], [1.0, 0.52]], 'its shank');
@@ -117,8 +119,9 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     };
     if (active) {
       knob(pull); if (!q.exit) knob(push);
-      const yc = ky + i(4), c = (a: P2[], what: string, mat = CHROME) => L.turn([zk, yc, 0], 'd', a.map(([x, r]): P2 => [-i(x), i(r)]), mat, `${LK}: ${what}`, 'cylinder');
-      c([[0, 0.79], [0.1, 0.79], [0.17, 0.74], [0.24, 0.62]], 'its key cylinder\'s collar'); c([[0.24, 0.27], [0.262, 0.265]], 'its key cylinder\'s plug'); L.box(zk - i(0.03), yc - i(0.17), -i(0.268), zk + i(0.03), yc + i(0.13), -i(0.262), DARK, `${LK}: the keyway`, 'cylinder');
+      const yc = ky + i(4), c = (a: P2[], what: string, mat = CHROME) => L.turn([zk, yc, kf], 'd', a.map(([x, r]): P2 => [ks * i(x), i(r)]), mat, `${LK}: ${what}`, 'cylinder');
+      c([[0, 0.79], [0.1, 0.79], [0.17, 0.74], [0.24, 0.62]], 'its key cylinder\'s collar'); c([[0.24, 0.27], [0.262, 0.265]], 'its key cylinder\'s plug'); L.box(zk - i(0.03), yc - i(0.17), kf + ks * i(0.268), zk + i(0.03), yc + i(0.13), kf + ks * i(0.262), DARK, `${LK}: the keyway`, 'cylinder');
+      lock = { at: L.at(zk, yc, kf + ks * i(0.24)), out: L.dir(0, 0, ks) };
       const e = LW, FT = `${LK}: its front, 1 1/4" x 8"`, a = dm - i(0.625);
       L.box(e - FR, ly - i(4), a, e, ly + i(4), a + i(1.25), CHROME, FT, 'lock');
       L.prism([0, 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0], [[e, dm - i(0.3)], [e + i(0.48), dm - i(0.3)], [e + i(0.48), dm - i(0.1)], [e, dm + i(0.3)]], ly - i(1.1), ly - i(0.1), CHROME, `${LK}: its latch bolt`, 'lock');
@@ -193,9 +196,9 @@ export function doorSet(w: World, q: DoorSet): Door[] {
       if (PA) { J.box(zf - i(1.6), T - i(0.2), -of - i(0.6), zf + i(1.6), T, -of + i(0.6), CHROME, `${CL}: its shoe, under the head`, 'closer'); J.turn([zf, 0, -of], 'y', [[yf + i(0.27), i(0.3)], [T - i(0.2), i(0.36)]], CHROME, `${CL}: its shoe`, 'closer'); for (const k of [-1.15, 1.15]) J.screw([zf + i(k), T - i(0.2), -of], 'y', -1, i(0.34), CHROME, `${CL}: screw`, 'screw'); }
       else { J.box(zf - i(1.7), T + i(0.18), -i(0.2), zf + i(1.7), T + i(1.12), 0, CHROME, `${CL}: its shoe, on the head`, 'closer'); J.box(zf - i(0.35), yf + i(0.27), -of, zf + i(0.35), yf + i(0.52), -i(0.2), CHROME, `${CL}: its shoe`, 'closer'); J.turn([zf, 0, -of], 'y', [[yf + i(0.27), i(0.35)], [yf + i(0.52), i(0.35)]], CHROME, `${CL}: its shoe`, 'closer', [1, 0, 0]); for (const k of [-1.25, 1.25]) J.screw([zf + i(k), T + i(0.65), -i(0.2)], 'd', -1, i(0.34), CHROME, `${CL}: screw`, 'screw'); }
     }
-    if (q.sign) { const pull = q.sign.side === 'pull'; q.sign.put(bench, L.at(LW / 2, q.sign.y - under, pull ? 0 : TH), L.f.z, pull ? L.f.d : L.f.d.map(v => -v) as V3); }
+    if (active) for (const g of q.signs ?? []) { const pull = g.side === 'pull'; g.put(bench, L.at(g.w ? LW - i(2.5) - g.w / 2 : LW / 2, g.y - under, pull ? 0 : TH), L.f.z, pull ? L.f.d : L.f.d.map(v => -v) as V3); }
     const leaf = mover(w, bench, at);
-    const d: Door = { leaf: leaf.parts[0].s, hinge: pivot, closedYaw: yaw, swing, open: 0, target: 0, label: q.label, locked: '', closer: !!q.closer, reach: q.w / q.leaves, movers: [leaf, ...arms], parts: leaf.parts.filter(p => p.s.collide) };
+    const d: Door = { leaf: leaf.parts[0].s, hinge: pivot, closedYaw: yaw, swing, open: 0, target: 0, label: q.label, locked: '', lock, closer: !!q.closer, reach: q.w / q.leaves, movers: [leaf, ...arms], parts: leaf.parts.filter(p => p.s.collide) };
     placeDoor(d); w.doors.push(d); out.push(d);
   });
   if (out.length === 2) { out[0].mate = out[1]; out[1].mate = out[0]; }
