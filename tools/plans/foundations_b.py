@@ -282,8 +282,10 @@ EASTSIDE = dict(poly=[[-I, round(z_at(east, -I), 4)]] + [list(p) for p in east[1
 print('wall east face (A frame):', east)
 
 # ---------------------------------------------------------------- v2.1.4: the FE 50 pit, the condensate pit and its trench, the pipe
-# posts, the east half's wall footings, the rock anchors (Tower A's frame; the sheets' H / V: x = 103.7 - H, z = 103.7 - V)
-REF = 103.7
+# posts, the east half's wall footings, the rock anchors (Tower A's frame; the sheets' H / V: x = 103'-7" - H, z = 103'-7" - V)
+# v2.15.21: from 103'-7", the columns' own line, as Tower A's pit (v2.15.18; it had been 103.7, 1.4" south-east; the user: "confirm it and move it if the plans agree").  They agree: 803's casing
+# is centred on Tower B's column (x -14.000), 703's too (z -4.917), 803's 99'-8 1/2" stands 1'-8" from its column's middle, half the length of 703's casing
+REF = 103 + 7 / 12
 HV = lambda H, V: (round(REF - fi(H + '"'), 4), round(REF - fi(V + '"'), 4))
 # 8-AB4-4.2 detail B, 8-AB4-4.3 sections D-D .. H-H: Tower B's elevator pit (FE 50) is not sunk: its floor is a 1'-0" slab at El 242'-0"
 # on the filter stone ("Pit El 242'-0"", "1'-0" thick slab @ El 242'-0""), its walls stand on it (keyed, E-E / F-F) to El 253'-0" (the
@@ -299,7 +301,7 @@ WALLS = dict(N=fi("1'-2\""), S=1.0, W=8 * IN, E=8 * IN)
 px0, px1 = HV("115'-3", "0")[0], HV("109'-9", "0")[0]
 ELEVPIT = dict(kind='B', inner=[ix0, iz0, ix1, iz1], wall=8 * IN, walls=WALLS,
                notch=[HV("109'-3", "0")[0], iz0, ix1, HV("0", "106'-4")[1]],
-               box=[cx0, c703[1], round(ix1 + WALLS['E'], 4), round(iz1 + WALLS['S'], 4)],
+               box=[cx0, c703[1], round(ix1 + WALLS['E'], 4), HV("0", "96'-1")[1]],
                casings={'703': c703, '803': c803}, floor_top=242.0, floor_t=1.0, top=253.0,
                pockets=[dict(r=[px0, iz0 - fi("0'-7 1/2\""), px1, iz0], top=244.5), dict(r=[px0, iz1, px1, iz1 + fi("0'-7 1/2\"")], top=244.5)],
                src='8-AB4-4.2 detail B (Elevator Pit - Tower B), 8-AB4-4.3 sections D-D .. H-H: the FE 50 pit for 703 / 704 / 803')

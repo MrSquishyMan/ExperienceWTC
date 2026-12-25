@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.15 — 2026-12-23 to 24 (rounds v2.15.0 – v2.15.20) — B6 and B5: the architecture
+## v2.15 — 2026-12-23 to 24 (rounds v2.15.0 – v2.15.21) — B6 and B5: the architecture
 
 The sixteenth conversation, partly with the user away and the computer left on.  Tower A's two lowest levels get their walls, doors, paint, lights and stairs, and the game opens them.
 
@@ -19,12 +19,12 @@ The sixteenth conversation, partly with the user away and the computer left on. 
 - **Five hose stations (.11)** after the plumbing detail: valve, rack, 125 ft of folded hose.
 - **182 lights and the signs (.7, .13, .16, .20):** each fixture in the room it is drawn in, after the user's photographs, lit in the game and switched with the Electrical system.  The EXIT signs glow red, and stay lit when the power is out (.17).
 - **The stairs (.14):** painted grey and cream with the luminous bands, wall handrails, newel caps, the Emergency EXIT plates.
-- **Freight Elevator 50 (.8, .19):** its entrance with doors that slide open, rails, buffers, tie-down channels, and the compensating sheave; all black but the rails and the doors.  The pit's ladder leads out through the doors.
+- **Freight Elevator 50 (.8, .19):** its entrance with doors that slide open, rails, buffers, tie-down channels, and the compensating sheave, since .21 after the photo in the elevator manual (No. 20); all black but the rails and the doors.  The pit's ladder leads out through the doors.
 
 ### Changed or corrected
 
 - **The walls of .1 and .2 were wrong and are gone:** some had been scaled off the sheets.  Nothing is traced any more.
-- **The trenches** are on their strings (.1); **F.E. 50's pit in Tower A** moved 1.4" north-west on to its own, in line with its shaft (.18).
+- **The trenches** are on their strings (.1); **F.E. 50's pits** moved 1.4" north-west on to theirs, in line with the columns and the shaft (Tower A .18, Tower B .21).
 - **The web page's True-Color** shows each material's texture as the game's does (.2).
 - **Ladders** can no longer be taken, or left at the top, through a wall (.17 in the game, .19 on the page).
 - **The bounced light's cost (.16):** the lamps would have brought B6 to 44 frames a second; reading them from Lumen's store keeps it at 134 and over with the same picture.
@@ -37,8 +37,7 @@ The sixteenth conversation, partly with the user away and the computer left on. 
 ### Handed on
 
 - The game to share: `WTC1_v2.15.20.zip` in the user's Builds folder.  The full benchmark of this version has not been run (it needs the user's word); single views run at 127 to 165 frames a second.
-- **Tower B's F.E. 50 pit** has the same 1.4" slip: not moved, the user asked.
-- ASSUMED for want of a sheet: the compensating sheave's size and ropes, the lights' lumens and small parts, the EXIT signs' brightness.
+- ASSUMED for want of a sheet: the compensating sheave's size, the lights' lumens and small parts, the EXIT signs' brightness.
 - The EXIT signs' two hours on battery come with the power systems.
 - Three of the 184 lights, Stair K-1 and what lies outside the tower's footprint wait.
 

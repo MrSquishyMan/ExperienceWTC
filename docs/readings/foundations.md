@@ -232,7 +232,7 @@ SB-L1, SCB-1, SCB-2 as missing public records.
   x = 103'-7" − H, z = 103'-7" − V, as the columns, the trenches and the walls.  **v2.15.18:** until then F.E. 50's pit was laid out from 103.7, 1.4" south-east; proof of the line:
   703's casing 110'-2" … 106'-10" (8-AB4-4.1) is centred on the column (N 108'-6", z −4.917); 803's north face 99'-8½" is its middle 98'-0½" + 1'-8", as 703's; A-A-11's plan below
   242'-0" has 703 at 117'-6½" on one string with the pit's wall, 116'-9".  Its walls, the slab's edge and the shaft's block now stand on one line (E 116'-9" / 107'-3", N 107'-0" / 97'-1").
-  **Tower B's pit** (8-AB4-4.2, `foundations_b.py`) is laid out from 103.7 still: the same strings, the user asked.
+  **Tower B's pit** (8-AB4-4.2, `foundations_b.py`), **v2.15.21:** moved the same 1.4" (the user: "confirm it and move it if the plans agree").  They agree: the sheet's strings are Tower A's (118'-5 1/2", 116'-8 1/2", 110'-2", 106'-10", 116'-9", 107'-3", 107'-0", 97'-1"), and from 103'-7" 703's casing (20" half its length) is centred on Tower B's own column 703 to 0.0001 ft north-south and 1/2" east-west, and 803's north edge stands 20" from its column's middle; from 103.7 both were 1.4" off.
 - v2.7.12: the B6 slab runs over this pit's walls and 703's / 803's casings to the inside faces (as v2.6.9 meant it: the data named no kind for Tower A's
   pit and the slab took Tower B's rule, stopping at the outer faces: 6" ledges, 703 in a hole, the 4" x 4" corner's two pieces standing alone, seen by the user).
 - **8-AB4-4.1 elevator pit (703 / 704 / 803):** inside faces 116'-9" W, 107'-3" E, 106'-4" N, 97'-1" S; 8" walls; floor top El 227'-0",
