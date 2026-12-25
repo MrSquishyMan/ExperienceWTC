@@ -402,7 +402,7 @@ def begin_way(name):
 
 sample_hold = []
 def during_way(name, t, dur):
-    h = pawn.get_hold(); sample_hold.append((round(t, 3), h, round(feet(), 1), round(hspeed(), 1), round(pawn.get_velocity().z, 1)))
+    h = pawn.get_hold(); sample_hold.append((round(t, 3), h, round(feet(), 1), round(hspeed(), 1), round(pawn.get_velocity().z, 1), bool(pawn.get_editor_property('is_crouched'))))
     # off a ladder (or a steep stair) at its end, the key let go, as a player would (else it walks on)
     if name.startswith(('ladder', 'stair')) and name.endswith(('_leg1', '_leg2', '_up', '_down')):
         r = W.setdefault(name, {})
@@ -450,12 +450,16 @@ def end_way(name, S):
             check(f'stair {k}: beyond its head the body stays on the floor there', -STEP_CM < dz < 6 and mode().startswith('MOVE_WALKING'), f'feet {dz:+.1f} cm, mode {mode()}')
             return
         on = [x for x in H if x[1] == f'stair {k}']
-        hs = sorted(x[3] for x in on[len(on) // 4: -len(on) // 4 or None]); v = hs[len(hs) // 2] if hs else 0
         end_z = c['b'][1] if leg == 'up' else c['a'][1]; dz = feet() - end_z
         what = f'stair {k} {leg}'
-        # (v2.17.1: a duct hangs low over the head of B5's west stair (M-A-2: docs/questions_for_v2.18.md 22): the body goes bent there, at the pace of one that crouches)
-        bent = pawn.get_editor_property('is_crouched'); pace = 0.4 * PACE_WALK * (2.2 / 5.3 if bent else 1)
-        check(f'{what}: on its line at {v:.1f} cm/s (0.4 x {"2.2, bent under something low" if bent else "5.3"} ft/s = {pace:.1f})', on and abs(v - pace) < 4, f'{len(on)} frames on it')
+        # (v2.17.1: a duct hangs low over the head of B5's west stair (M-A-2; the user, 2026-12-25: "it's fine"): the body goes bent there, at the pace of one that crouches; v2.17.3: upright and bent
+        #  each held to its own pace, wherever on the stair it bends; on every other stair nothing makes it bend)
+        for bent in (False, True):
+            part = [x[3] for x in on if x[5] == bent]; hs = sorted(part[len(part) // 4: -len(part) // 4 or None]); pace = 0.4 * PACE_WALK * (2.2 / 5.3 if bent else 1)
+            if bent and k != 0: check(f'{what}: nothing hangs so low that the body bends', not part, f'{len(part)} frames bent'); continue
+            if len(part) < 12: continue
+            v = hs[len(hs) // 2]; check(f'{what}: on its line{", bent under the duct," if bent else ""} at {v:.1f} cm/s (0.4 x {"2.2" if bent else "5.3"} ft/s = {pace:.1f})', abs(v - pace) < 4, f'{len(part)} frames on it')
+        check(f'{what}: it was on its line', len(on) >= 12, f'{len(on)} frames')
         # (the floor there at the line's height; where it is lower by less than a step, the body steps down on to it, as the viewer's)
         check(f'{what}: off on the floor at its {"head" if leg == "up" else "foot"}', on and pawn.get_hold() == '' and -STEP_CM < dz < 6 and mode().startswith('MOVE_WALKING'),
               f'feet {dz:+.1f} cm from the line\'s end, mode {mode()}')

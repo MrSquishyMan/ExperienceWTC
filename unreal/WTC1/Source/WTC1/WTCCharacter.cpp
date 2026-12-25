@@ -40,7 +40,8 @@ namespace WTCBody
 	constexpr float HFOV_16_9 = 93.8f;                 // the viewer's 62 degrees vertical, at 16:9
 	constexpr float CLIMB = 5.2f, CLIMB_FAST = 8.5f;   // v2.7.10: up and down a ladder (Shift the faster)
 	constexpr float REACH = 4.5f;                      // a ladder is taken from this near (level, to its rungs)
-	constexpr float DOOR_REACH = 7.f;                  // a door is used from this near (along the view)
+	constexpr float POLE_REACH = 15.f;                 // v2.17.3: a smoke detector is tried with the magnet on its pole
+	constexpr float DOOR_REACH = 7.f;                   // a door is used from this near (along the view)
 }
 using namespace WTCBody;
 
@@ -552,11 +553,11 @@ bool AWTCCharacter::LadderInSight(const FWTCLadder& L) const
 	return !GetWorld()->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q);
 }
 
-AActor* AWTCCharacter::InView(FVector* At) const
+AActor* AWTCCharacter::InView(FVector* At, float Reach) const
 {
 	const UWorld* W = GetWorld();
 	if (!W || !Eyes) return nullptr;
-	const FVector A = Eyes->GetComponentLocation(), B = A + Eyes->GetForwardVector() * (DOOR_REACH * FT);
+	const FVector A = Eyes->GetComponentLocation(), B = A + Eyes->GetForwardVector() * ((Reach > 0.f ? Reach : DOOR_REACH) * FT);
 	FHitResult H;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCUse), false, this);
 	const bool bHit = W->LineTraceSingleByChannel(H, A, B, ECC_Visibility, Q);
@@ -575,6 +576,7 @@ AWTCDoor* AWTCCharacter::DoorInView() const
 {
 	AActor* A = InView();
 	if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(A)) return P->Door && !P->Door->Lift ? P->Door.Get() : nullptr;   // (v2.15.15: the leaf, or what is fixed to it)
+	if (!A) if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(InView(nullptr, POLE_REACH)); P && P->Door && P->Door->PlantKind == TEXT("detector")) return P->Door.Get();
 	return Cast<AWTCDoor>(A);
 }
 

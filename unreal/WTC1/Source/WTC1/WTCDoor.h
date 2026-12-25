@@ -105,13 +105,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	float Turns = 0.f;
 
+	/** v2.17.2: 1: its piece is made as it stands on (a switch's or a breaker's handle); 0: as it stands shut */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float Rest = 0.f;
+
 	bool IsValve() const { return Turns != 0.f; }
 
 	/** v2.17.0: how it stands when the game starts (a valve open, a switch on in ordinary running) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool bStartOpen = false;
 
-	/** v2.17.0: its name, kind (valve, switch, breaker) and system in the plant (AWTCPlant); none: a door */
+	/** v2.17.0: its name, kind (valve, switch, breaker; v2.17.3: detector, station, reset) and system in the plant (AWTCPlant); none: a door */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	FName PlantId;
 
@@ -146,7 +150,7 @@ public:
 
 	/** open it if closed (or closing), close it if open (or opening); a pair's leaves together */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
-	void Toggle() { if (Locked.IsEmpty() && !Lift) Tell(!IsOpening()); }
+	void Toggle() { if (Locked.IsEmpty() && !Lift && !(PlantKind == TEXT("detector") && IsOpening())) Tell(!IsOpening());   /* a detector in alarm stays so until the panel is reset */ }
 
 	/** told to open or to close (by hand, or by the host); bNote: the visitors are told */
 	void Tell(bool bOpen, bool bNote = true);

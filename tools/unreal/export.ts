@@ -172,10 +172,12 @@ const covers: { mesh: string; c: V3 }[] = [];
 // (unreal/scripts/build_site.py).  `in`: the faces inside the structure's concrete, drawn only while it is hidden (WTCSite).  A 96 ft block of over
 // HEAVY triangles is split into 48 ft ones ("_h")
 const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.test(s.tag) && Math.max(...s.h) < 0.3;
-const blockKey = (s: Solid, b: number) => `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}`;
+/** v2.17.2: a lamp's glass by its circuit: the nearest light of the list (a tube, a bulb, an EXIT sign's letters), that its breaker can darken it (WTCPlant) */
+const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.tag); if (own) return `_c_${own[1]}`; if (s.mat !== 'lamp' && s.mat !== 'exit_red') return ''; let best = 9, c = ''; for (const e of w.emitters) { const d = (e.c[0] - s.c[0]) ** 2 + (e.c[1] - s.c[1]) ** 2 + (e.c[2] - s.c[2]) ** 2; if (d < best) { best = d; c = e.circuit; } } return c && `_c_${c}`; };
+const blockKey = (s: Solid, b: number) => `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${circuitOf(s)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number } | null; start: boolean; plant: { id: string; kind: string; system: string } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number; rest: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
@@ -188,9 +190,9 @@ w.doors.forEach((d, i) => {
   });
   doors.push({ label: d.label, layer: layerOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels
-    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns } : null,
+    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0 } : null,
     // v2.17.0: how it stands at the start; its place in the plant (WTCPlant)
-    start: !!d.valve && d.open > 0.5, plant: d.plant ? { id: d.plant.id, kind: d.plant.kind, system: d.plant.system } : null });
+    start: !!d.valve && d.open > 0.5, plant: d.plant ? { id: d.plant.id, kind: d.plant.kind, system: d.plant.system, normal: d.plant.normal } : null });
 });
 // v2.16.0: the elevators (WTCElevator): each control's pieces and each lamp's a mesh of their own, one to a material, about the control's middle
 const lifts = w.lifts.map((l, i) => {
@@ -358,7 +360,7 @@ const info = {
   plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, trueColor(m)])) },
   ways: ways(),
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
-  rotors, vents, feeds: w.feeds,   // v2.17.0
+  rotors, vents, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));

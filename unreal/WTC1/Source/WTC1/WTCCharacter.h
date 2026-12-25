@@ -184,7 +184,7 @@ private:
 	/** v2.16.0: the elevator's control looked at, and its elevator; what is held down there now */
 	const struct FWTCLiftControl* LiftInView(AWTCLift*& Lift) const;
 	UPROPERTY() TObjectPtr<AWTCLift> HeldLift;
-	AActor* InView(FVector* At = nullptr) const;
+	AActor* InView(FVector* At = nullptr, float Reach = 0.f) const;
 	/** v2.15.23: the leaf whose key cylinder is under the middle of the view */
 	AWTCDoor* LockInView() const;
 	void TickLadder(float Dt, float F, bool bFast, bool bDrop);

@@ -1,8 +1,11 @@
 #include "WTCPlant.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/RectLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/RectLight.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
@@ -84,6 +87,7 @@ void AWTCPlant::BeginPlay()
 	}
 	if (!Rotors.IsEmpty() || !Items.IsEmpty())
 		UE_LOG(LogWTCPlant, Display, TEXT("%d valves and switches, %d turning machines, %d grilles, %d feeds"), Items.Num(), Rotors.Num(), Vents.Num(), Feeds.Num());
+	FindLamps();
 	WriteState();
 }
 
@@ -102,7 +106,44 @@ bool AWTCPlant::IsFed(FName Id) const
 bool AWTCPlant::Runs(FName Unit) const
 {
 	const UWTCSettings* S = &UWTCSettings::Read();
-	return S->IsSystemWorking(TEXT("mechanical")) && S->IsSystemWorking(TEXT("electrical")) && IsFed(Unit);
+	return S->IsSystemWorking(TEXT("mechanical")) && S->IsSystemWorking(TEXT("electrical")) && IsFed(Unit) && !IsStopped(Unit);
+}
+
+bool AWTCPlant::IsStopped(FName Unit) const
+{
+	// (the shut-down circuits of WTC-861.082 E-5, the operation of WTC-499.18 E-1: a supply's detector stops the supply; its duct's and its casing's together the return fan too)
+	if (Alarms.IsEmpty() || !UWTCSettings::Read().IsSystemWorking(TEXT("firealarm"))) return false;
+	for (const FWTCAlarm& A : Alarms)
+	{
+		if (!Smells(A.Id)) continue;
+		if (A.Stops.Contains(Unit)) return true;
+		if (A.Cross.Contains(Unit)) for (const FWTCAlarm& B : Alarms) if (B.Unit == A.Unit && B.bCasing != A.bCasing && Smells(B.Id)) return true;
+	}
+	return false;
+}
+
+bool AWTCPlant::Smells(FName Id) const { const TObjectPtr<AWTCDoor>* D = ById.Find(Id); return D && *D && (*D)->IsOpening(); }
+
+static bool IsAlarmKind(const AWTCDoor* D) { return D && (D->PlantKind == TEXT("detector") || D->PlantKind == TEXT("station")); }
+
+int32 AWTCPlant::CountAlarms() const
+{
+	int32 N = 0;
+	for (const TObjectPtr<AWTCDoor>& D : Items) if (IsAlarmKind(D) && D->IsOpening()) ++N;
+	return N;
+}
+
+bool AWTCPlant::IsLit(FName C) const
+{
+	if (C == TEXT("FA-ALARM")) return CountAlarms() > 0;
+	if (C == TEXT("FA-TROUBLE")) return !IsFed(TEXT("FA-POWER"));   // (the panel has lost its current; its batteries keep it at work)
+	if (const TObjectPtr<AWTCDoor>* D = ById.Find(C); D && IsAlarmKind(*D)) return (*D)->IsOpening();
+	return IsFed(C);
+}
+
+void AWTCPlant::Reset()
+{
+	for (const TObjectPtr<AWTCDoor>& D : Items) if (D && D->PlantKind == TEXT("detector") && D->IsOpening()) D->Tell(false);
 }
 
 TArray<FString> AWTCPlant::GetStates() const
@@ -123,6 +164,45 @@ void AWTCPlant::WriteState() const
 	FFileHelper::SaveStringToFile(T + TEXT("}\n"), *(FPaths::ProjectSavedDir() / TEXT("Plant/state.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 }
 
+void AWTCPlant::FindLamps()
+{
+	// (every light and every lamp's glass has its circuit as a tag, build_ways.py; only the circuits the plant feeds are kept)
+	Dark = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_LampOff.M_LampOff"));
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		URectLightComponent* L = nullptr; UStaticMeshComponent* G = nullptr;
+		if (const ARectLight* R = Cast<ARectLight>(*It)) L = Cast<URectLightComponent>(R->GetLightComponent());
+		else if (const AStaticMeshActor* A = Cast<AStaticMeshActor>(*It); A && A->ActorHasTag(TEXT("glass"))) G = A->GetStaticMeshComponent();
+		if (!L && !G) continue;
+		for (const FName& T : It->Tags) if (const TObjectPtr<AWTCDoor>* Own = ById.Find(T); FedBy.Contains(T) || T == TEXT("FA-ALARM") || T == TEXT("FA-TROUBLE") || (Own && IsAlarmKind(*Own)))
+		{
+			FLamps& C = Circuits.FindOrAdd(T);
+			if (L) { C.Lights.Add(L); C.Lumens.Add(L->Intensity); }
+			if (G) { C.Glass.Add(G); C.Glow.Add(G->GetMaterial(0)); }
+		}
+	}
+	SwitchLamps();
+}
+
+void AWTCPlant::SwitchLamps()
+{
+	for (TPair<FName, FLamps>& P : Circuits)
+	{
+		const bool bOn = IsLit(P.Key); FLamps& C = P.Value;
+		if (C.bOn == bOn) continue;
+		C.bOn = bOn;
+		for (int32 K = 0; K < C.Lights.Num(); ++K) if (URectLightComponent* L = C.Lights[K].Get()) L->SetIntensity(bOn ? C.Lumens[K] : 0.f);
+		for (int32 K = 0; K < C.Glass.Num(); ++K) if (UStaticMeshComponent* G = C.Glass[K].Get()) if (UMaterialInterface* M = bOn ? C.Glow[K].Get() : Dark.Get()) G->SetMaterial(0, M);
+	}
+}
+
+int32 AWTCPlant::CountLamps(FName Circuit, bool bLit) const
+{
+	int32 N = 0;
+	if (const FLamps* C = Circuits.Find(Circuit)) for (const TWeakObjectPtr<URectLightComponent>& L : C->Lights) if (L.IsValid() && (L->Intensity > 0.f) == bLit) ++N;
+	return N;
+}
+
 void AWTCPlant::Look()
 {
 	bool bAny = false;
@@ -132,11 +212,15 @@ void AWTCPlant::Look()
 		if (!D || D->IsOpening() == Was[K]) continue;
 		Was[K] = D->IsOpening(); ++Changes; bAny = true;
 		const bool bValve = D->PlantKind == TEXT("valve"); const TCHAR* Now = Was[K] ? (bValve ? TEXT("open") : TEXT("on")) : (bValve ? TEXT("shut") : TEXT("off"));
+		if (IsAlarmKind(D)) Now = Was[K] ? TEXT("in alarm") : TEXT("clear");
+		if (D->PlantKind == TEXT("reset")) { if (!Was[K]) continue; Now = TEXT("reset"); if (GetNetMode() != NM_Client) Reset(); }
 		UE_LOG(LogWTCPlant, Display, TEXT("%s: %s (%s)"), *D->PlantId.ToString(), Now, *D->Label);
 		FFileHelper::SaveStringToFile(FString::Printf(TEXT("%s,%s,%s,%s,\"%s\"\n"), *FDateTime::Now().ToString(TEXT("%Y-%m-%d %H:%M:%S")), *D->PlantId.ToString(), *D->PlantKind.ToString(), Now, *D->Label.Replace(TEXT("\""), TEXT("\"\""))),
 			*(FPaths::ProjectSavedDir() / TEXT("Plant/log.csv")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
 	}
-	if (bAny) WriteState();
+	// (the RESET key springs back)
+	if (GetNetMode() != NM_Client) for (const TObjectPtr<AWTCDoor>& D : Items) if (D && D->PlantKind == TEXT("reset") && D->IsOpening() && D->GetOpen() > 0.99f) D->Tell(false);
+	if (bAny) { WriteState(); SwitchLamps(); }
 }
 
 void AWTCPlant::Tick(float Dt)

@@ -22,6 +22,31 @@ def lines():
     try: return open(os.path.join(SAVED, 'log.csv'), encoding='utf-8').read().splitlines()
     except FileNotFoundError: return []
 
+def stand(a, x, dist=(2.4, 1.7, 3.2)):
+    """places before a wheel or a lever from which E reaches it (the ray of AWTCCharacter::InView: 'visibility', simple shapes), those nearest to its axis first; beyond the hand's 7 ft with the pole (a detector: nothing nearer in the way)"""
+    mine = {q for m in a.get_editor_property('movers') for q in m.get_editor_property('pieces')}; way = []
+    for h in range(0, 360, 30):
+        for e in (-50, -25, 0, 25, 50): c = math.cos(math.radians(e)); way.append((c * math.cos(math.radians(h)), c * math.sin(math.radians(h)), math.sin(math.radians(e))))
+    way += [(0, 0, 1), (0, 0, -1), tuple(x), tuple(-c for c in x)]; way.sort(key=lambda w: -(abs(sum(w[k] * x[k] for k in range(3))) - 0.15 * abs(w[2])))
+    for to in [(c.x, c.y, c.z) for c in (q.get_actor_bounds(False)[0] for q in list(mine)[:3])]:
+        for far in dist:
+            for w in way:
+                q = [to[k] + w[k] * far * FT for k in range(3)]
+                def hit(dz):
+                    r = unreal.SystemLibrary.line_trace_single(world, unreal.Vector(q[0], q[1], q[2] + dz), unreal.Vector(*[q[k] - w[k] * (min(far + 1.0, 14.5)) * FT + (dz if k == 2 else 0) for k in range(3)]), unreal.TraceTypeQuery.TRACE_TYPE_QUERY1, False, [pawn], unreal.DrawDebugTrace.NONE, True)
+                    return r is not None and r.to_tuple()[9] in mine
+                if hit(0) and (hit(-2.0) or far == dist[-1]): yield q, to
+
+def aim(q, to, n=3):
+    """the eye at q, looking at `to`, held until the game has drawn n pictures of it (E and its hint go by the last picture's view)"""
+    pawn.set_god(True); pawn.set_eye_at(V3(q), look(V3(q), V3(to))); f0 = unreal.SystemLibrary.get_frame_count()
+    while unreal.SystemLibrary.get_frame_count() - f0 < n: yield 0.01
+def hint_at(q, to):
+    """flying the body is offered nothing: on its feet for one picture, in which the hint is worked out, before it has sunk; then back at its place"""
+    yield from aim(q, to); pawn.set_god(False); f0 = unreal.SystemLibrary.get_frame_count()
+    while unreal.SystemLibrary.get_frame_count() - f0 < 1: yield 0.0
+    h = pawn.get_hint(); yield from aim(q, to); return h
+
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.set_god(True); yield 6.0
     P = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCPlant); D = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}
@@ -30,23 +55,84 @@ def steps():
     st = dict(q.rsplit('=', 1) for q in P.get_states()); wrong = [d['plant']['id'] for _, d in items if st.get(d['plant']['id']) != ('open' if d['plant']['normal'] else 'shut')]
     check('all stand as they should to begin with', not wrong and len(st) == len(ids), f'{len(st)}; {wrong[:6]}')
     seen, pick = set(), []
+    items_all, items = items, [(i, d) for i, d in items if d['plant']['system'] != 'FA']   # (the fire alarm's own have their own trial, below)
+    leaves = [D[i] for i, d in enumerate(info) if d['label'].startswith('panel door')]
+    for a in leaves: a.toggle()
+    yield 2.0
     for k, (i, d) in enumerate(items):
         if k % 7 == 0 or d['plant']['system'] not in seen: pick.append((i, d))
         seen.add(d['plant']['system'])
     unreached = []
     for n, (i, d) in enumerate(pick):
         a, p, x, pid = D[i], d['movers'][0]['at'][0], d['valve']['axis'], d['plant']['id']; w = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; first = d['plant']['normal']
-        # (the eye on the wheel's axis, else a little beside it: something else may hang before it)
-        hint = ''; s = [[1, 0, 0], [0, 1, 0]] if abs(x[2]) > 0.7 else [[-x[1], x[0], 0], [0, 0, 1]]
-        for far, u, v in ((2.4, 0, 0), (1.6, 0, 0), (2.0, 0.6, 0), (2.0, -0.6, 0), (2.0, 0, 0.6), (2.0, 0, -0.6), (1.2, 0.5, 0.5), (1.2, -0.5, -0.5)):
-            q = [p[c] + (x[c] * far + s[0][c] * u + s[1][c] * v) * FT for c in range(3)]; pawn.set_god(True); pawn.set_eye_at(V3(q), look(V3(q), V3(p))); yield 0.25; pawn.set_god(False); yield 0.06; hint = pawn.get_hint(); pawn.set_god(True); pawn.set_eye_at(V3(q), look(V3(q), V3(p)))   # (flying it offers no hint)
-            if d['label'] in hint: break
-        if d['label'] not in hint: unreached.append(pid); log('     ', pid, 'not looked at:', repr(hint)); continue
+        # (v2.17.3: a place to stand is found with the game's own line of sight, the nearest to its axis first, and held by an inch: the body sinks a little while the hint is read)
+        hint = ''; found = 0
+        for q, to in stand(a, x):
+            found += 1; hint = yield from hint_at(q, to)   # (flying it offers no hint)
+            if d['label'] in hint or found == 12: break
+        if d['label'] not in hint: unreached.append(pid); log('     ', pid, 'not looked at:', repr(hint), f'({found} places tried)'); continue
         if n < 6: shot(f'valve_{n}'); yield 0.4
-        r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); yield 1.0; mid = a.get_open(); turned = w.get_actor_rotation() != r0; yield 3.8; o1, s1, l1 = a.get_open(), state(pid), lines(); pawn.use(); yield 4.8; o2, s2, l2 = a.get_open(), state(pid), lines()
+        # (v2.17.3: waited by the game's own clock: a stall of the picture is no fault of the valve)
+        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve'; r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); t_ = now(); yield 0.09 if sw else 1.0; mid = a.get_open(); spun = w.get_actor_rotation() != r0
+        while now() - t_ < (1.0 if sw else 6.0) and (sw or abs(a.get_open() - (0.0 if first else 1.0)) > 1e-3): yield 0.1
+        yield 0.4
+        turned = spun or w.get_actor_rotation() != r0; o1, s1, l1 = a.get_open(), state(pid), lines()
+        if sw:   # (a lever stands elsewhere once it is over: looked at again)
+            for k2, (q, to) in enumerate(stand(a, x)):
+                if d['label'] in (yield from hint_at(q, to)) or k2 > 10: break
+        pawn.use(); t_ = now()
+        while now() - t_ < (1.0 if sw else 6.0) and (sw or abs(a.get_open() - (1.0 if first else 0.0)) > 1e-3): yield 0.1
+        yield 0.4
+        o2, s2, l2 = a.get_open(), state(pid), lines()
         e = 1.0 if first else 0.0
-        check(f'{pid}: E turns it, it is written down, E turns it back', turned and 0.05 < mid < 0.95 and abs(o1 - (1 - e)) < 1e-3 and abs(o2 - e) < 1e-3 and s1 == (not first) and s2 == first and len(l1) == l0 + 1 and len(l2) == l0 + 2 and pid in l1[-1], f'{hint!r} {e:.0f} > {mid:.2f} > {o1:.2f} > {o2:.2f}, state {s1}/{s2}, log {l0} > {len(l1)} > {len(l2)}: {l2[-1] if l2 else ""}')
+        check(f'{pid}: E turns it, it is written down, E turns it back', turned and (sw or 0.05 < mid < 0.95) and abs(o1 - (1 - e)) < 1e-3 and abs(o2 - e) < 1e-3 and s1 == (not first) and s2 == first and len(l1) == l0 + 1 and len(l2) == l0 + 2 and pid in l1[-1], f'{hint!r} {e:.0f} > {mid:.2f} > {o1:.2f} > {o2:.2f}, state {s1}/{s2}, log {l0} > {len(l1)} > {len(l2)}: {l2[-1] if l2 else ""}')
+        if a.is_opening() != first: a.toggle(); yield 1.0 if sw else 6.0   # (a fault here is not carried into what comes after)
     check('the wheels can be looked at from beside them', len(unreached) <= len(pick) // 5, f'{len(pick) - len(unreached)} of {len(pick)}; not: {unreached}')
+
+    for a in leaves: a.toggle()
+    items = items_all
+    # v2.17.2: what feeds what: a motor's lock-out, its unit of the control centre, the centre's main, a lighting circuit's breaker, a panel's main, a casing's own switch
+    byid = {d['plant']['id']: D[i] for i, d in items}; feeds = {f['to']: f['from'] for f in S.get('feeds', [])}; units_ = sorted({str(r.get_editor_property('unit')) for r in P.get_editor_property('rotors')})
+    def chain(u):
+        L = []
+        while u in feeds and len(L) < 20: u = feeds[u]; L.append(u)
+        return L
+    lone = [u for u in units_ if len(chain(u)) < 3]; check('every machine is fed through its lock-out, its unit and its bus', not lone, f'{len(units_)} machines; not: {lone}')
+    def switch(i): byid[i].toggle()
+    for u in ('VS-S5-1', 'ACS-S5-5', 'FP-S5-2'):
+        c = chain(u)
+        for i in [q for q in c if q in byid]: switch(i); yield 0.6; off = P.runs(u); others = sum(P.runs(o) for o in units_); switch(i); yield 0.6; check(f'{i} off: {u} stands, and on again', not off and P.runs(u), f'{others} of {len(units_)} others run meanwhile')
+    for i, lit in (('LPC-9', 'LPC-9'), ('LPC-MAIN', 'LPC-2'), ('ERPCSL5A-6', 'ERPCSL5A-6')):
+        a0 = P.count_lamps(lit, True); switch(i); yield 0.6; dark = P.count_lamps(lit, True); shot(f'dark_{i}'); yield 0.4; switch(i); yield 0.6; check(f'{i} off: the lamps of {lit} are dark, and on again', a0 > 0 and dark == 0 and P.count_lamps(lit, True) == a0, f'{a0} > {dark} > {P.count_lamps(lit, True)}')
+    for i in ('SW-CL-VS-S5-1', 'SW-CL-ACS-S5-5'):
+        c = i[3:]; a0 = P.count_lamps(c, True); switch(i); yield 0.6; on = P.count_lamps(c, True); switch(i); yield 0.6; check(f"{i}: the casing's lights, off to begin with, burn", a0 == 0 and on > 0 and P.count_lamps(c, True) == 0, f'{a0} > {on}')
+
+    # v2.17.3: the fire alarm: a detector is looked at and tried with E, stays in alarm, stops its machines by E-5's circuits and is out of it only by the panel's RESET; its lamps
+    al = P.get_editor_property('alarms'); A = [dict(id=str(q.get_editor_property('id')), unit=str(q.get_editor_property('unit')), casing=q.get_editor_property('casing'), stops=[str(v) for v in q.get_editor_property('stops')], cross=[str(v) for v in q.get_editor_property('cross')]) for q in al]
+    check('the detectors know their machines', len(A) == len(S['alarms']) > 0 and all(q['id'] in byid and q['unit'] in units_ for q in A) and all(v in units_ for q in A for v in q['stops'] + q['cross']), f"{len(A)}; {[q['id'] for q in A if q['unit'] not in units_]}")
+    place = {d['plant']['id']: (d['movers'][0]['at'][0], d['valve']['axis']) for _, d in items}; seen_, missed = 0, []
+    def reset(): byid['FA-RESET'].toggle()
+    for q in A:
+        p, x = place[q['id']]; hint = ''; lab = next(d['label'] for _, d in items if d['plant']['id'] == q['id'])
+        found = 0
+        for e, to in stand(byid[q['id']], x, (3.0, 5.0, 6.5, 9.0, 12.0, 2.0)):
+            found += 1; hint = yield from hint_at(e, to)
+            if lab in hint or found == 6: break
+        if lab not in hint: missed.append(q['id']); continue
+        seen_ += 1; pawn.use(); yield 0.9; still = byid[q['id']].is_opening(); pawn.use(); yield 0.4; held = byid[q['id']].is_opening(); stands = [v for v in units_ if not P.runs(v)]; lit = P.is_lit('FA-ALARM') and P.is_lit(q['id']); n = P.count_alarms()
+        if seen_ in (1, 9): shot(f'alarm_{seen_}'); yield 0.4
+        reset(); yield 1.6
+        check(f"{q['id']} ({'casing' if q['casing'] else 'duct'} of {q['unit']}): in alarm, its machines stand, reset at the panel", still and held and sorted(stands) == sorted(q['stops']) and lit and n == 1 and P.count_alarms() == 0 and not P.is_lit('FA-ALARM') and not byid['FA-RESET'].is_opening() and all(P.runs(v) for v in q['stops']), f'{hint!r}; stood: {stands}')
+    check('the detectors can be reached with the pole', len(missed) <= 4, f'{seen_} of {len(A)}; not: {missed}')
+    for u in sorted({q['unit'] for q in A if q['cross']}):
+        two = [next((q for q in A if q['unit'] == u and q['casing'] == c), None) for c in (False, True)]
+        if None in two: log('     ', u, 'has not both a duct and a casing detector'); continue
+        for q in two: byid[q['id']].toggle(); yield 0.5
+        stands = {v for v in units_ if not P.runs(v)}; reset(); yield 1.6; want = set(two[0]['stops']) | set(two[0]['cross']); check(f'{u}: smoke in its duct and its casing: its return fan stands too', stands == want, f'{sorted(stands)}')
+    byid['FA-STATION-B6'].toggle(); yield 0.6; on = P.is_lit('FA-ALARM'); allrun = all(P.runs(v) for v in units_); reset(); yield 1.4; stay = P.is_lit('FA-ALARM'); byid['FA-STATION-B6'].toggle(); yield 0.6; check('the emergency station: an alarm, no fan stops; it is set back at the station, not at the panel', on and allrun and stay and not P.is_lit('FA-ALARM'))
+    byid['ERPCSL5A-16'].toggle(); yield 0.6; t = P.is_lit('FA-TROUBLE') and not P.is_lit('FA-POWER'); byid['ERPCSL5A-16'].toggle(); yield 0.6; check("the panel's breaker off: its power lamp dark, the trouble lamp lit, and back", t and P.is_lit('FA-POWER') and not P.is_lit('FA-TROUBLE'))
+    pc.set_option('work.firealarm', 0); q = A[0]; byid[q['id']].toggle(); yield 0.6; free = P.runs(q['unit']); pc.set_option('work.firealarm', 1); yield 0.3; held = not P.runs(q['unit']); reset(); yield 1.4; check('the fire alarm off in the Options: nothing stops', free and held and P.runs(q['unit']))
+    yield 8.0
 
     rot = P.get_editor_property('rotors'); units = sorted({str(r.get_editor_property('unit')) for r in rot}); still = []
     for k, r in enumerate(rot):

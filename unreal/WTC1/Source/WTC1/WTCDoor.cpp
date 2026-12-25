@@ -49,6 +49,9 @@ FString AWTCDoor::Hint() const
 {
 	const bool bValve = PlantKind.IsNone() || PlantKind == TEXT("valve"), bOn = IsOpening();
 	const FString Do = bValve ? (bOn ? TEXT("E   close the valve") : TEXT("E   open the valve")) : (bOn ? TEXT("E   switch off") : TEXT("E   switch on"));
+	if (PlantKind == TEXT("detector")) return (bOn ? FString(TEXT("in alarm until the panel is reset: ")) : FString(TEXT("E   test it with the magnet: "))) + Label;
+	if (PlantKind == TEXT("station")) return (bOn ? FString(TEXT("E   set back: ")) : FString(TEXT("E   press: "))) + Label;
+	if (PlantKind == TEXT("reset")) return FString(TEXT("E   reset: ")) + Label;
 	return PlantId.IsNone() ? Do : Do + TEXT(": ") + Label;
 }
 
@@ -133,7 +136,7 @@ void AWTCDoor::Place()
 	if (IsValve())
 	{
 		// (seen from before the wheel it opens against the clock: Unreal's left-handed turn about an axis pointing at one goes with it)
-		const FQuat T(ValveAxis.GetSafeNormal(), FMath::DegreesToRadians(static_cast<double>(-Open * Turns * 360.f)));
+		const FQuat T(ValveAxis.GetSafeNormal(), FMath::DegreesToRadians(static_cast<double>((Rest - Open) * Turns * 360.f)));
 		for (const FWTCDoorMover& M : Movers) if (!M.At.IsEmpty() && !M.Yaw.IsEmpty())
 			for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(M.At[0], T * FQuat(FRotator(0.f, M.Yaw[0], 0.f)));
 		return;

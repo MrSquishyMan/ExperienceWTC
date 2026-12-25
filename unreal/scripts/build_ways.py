@@ -43,7 +43,7 @@ def lamps(info):
         for k in ('On', 'Exit'): p = unreal.CollectionScalarParameter(); p.set_editor_property('parameter_name', k); p.set_editor_property('default_value', 1.0); ps.append(p)
         c.set_editor_property('scalar_parameters', ps); eal.save_loaded_asset(c); M = {}
         # (v2.15.17: the EXIT boxes' letters, a deep red, 18 cd/m2: ASSUMED; brighter, the picture washes them out to salmon: v2.15.22; by their own switch)
-        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (5625.0, 5760.0, 6030.0), (0.90, 0.91, 0.92), 0.3), ('exit_red', 'M_Exit', 'Exit', (85.0, 0.0, 0.0), (0.22, 0.0, 0.0), 0.5)):
+        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (5625.0, 5760.0, 6030.0), (0.90, 0.91, 0.92), 0.3), ('exit_red', 'M_Exit', 'Exit', (85.0, 0.0, 0.0), (0.22, 0.0, 0.0), 0.5), ('off', 'M_LampOff', 'On', (0.0, 0.0, 0.0), (0.90, 0.91, 0.92), 0.3)):
             if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
             else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
             X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y)
@@ -92,6 +92,7 @@ def lamps(info):
         mat = a.get_actor_label().split('__')[1] if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().count('__') >= 2 else ''
         if mat in M:
             c = a.static_mesh_component; c.set_material(0, M[mat]); c.set_editor_property('visible_in_ray_tracing', False); c.set_editor_property('affect_dynamic_indirect_lighting', False); c.set_editor_property('cast_shadow', False); n += 1
+            if '_c_' in a.get_actor_label(): a.set_editor_property('tags', [t for t in a.get_editor_property('tags') if str(t) != 'glass'] + ['glass', a.get_actor_label().split('_c_')[1].split('_h')[0]])   # (v2.17.2: its circuit, for the plant)
     old = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.RectLight)]
     for a in old: eas.destroy_actor(a)
     E = info['emitters']; CM = 100.0; ln = lambda v: math.sqrt(sum(x * x for x in v))
@@ -129,7 +130,7 @@ def build():
     for i, d in enumerate(info.get('doors', [])):
         a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
         for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('lift', bool(d.get('lift'))), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))),
-                     ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0),
+                     ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0), ('rest', float(d['valve'].get('rest', 0)) if d.get('valve') else 0.0),
                      ('start_open', bool(d.get('start'))), ('plant_id', (d.get('plant') or {}).get('id', 'None')), ('plant_kind', (d.get('plant') or {}).get('kind', 'None')), ('plant_system', (d.get('plant') or {}).get('system', '')),
                      ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0))) for m in d['movers']])): a.set_editor_property(k, v)
         for m in a.get_editor_property('movers'):
@@ -153,6 +154,7 @@ def build():
     a.set_editor_property('rotors', [struct(unreal.WTCRotor, unit=r['unit'], pieces=[piece[m] for m in r['meshes']], at=v3(r['at']), axis=v3(r['axis']), rpm=float(r['rpm'])) for r in info.get('rotors', [])])
     a.set_editor_property('vents', [struct(unreal.WTCVent, unit=v['unit'], at=v3(v['at']), out=v3(v['out']), side=v3(v['side']), half=v2(v['half']), speed=float(v['speed'])) for v in info.get('vents', [])])
     a.set_editor_property('feeds', [struct(unreal.WTCFeed, load=f['to'], source=f['from']) for f in info.get('feeds', [])])
+    a.set_editor_property('alarms', [struct(unreal.WTCAlarm, id=q['id'], unit=q['unit'], casing=bool(q['casing']), stops=q['stops'], cross=q['cross']) for q in info.get('alarms', [])])   # v2.17.3
     log(f"the plant: {len(a.get_editor_property('items'))} valves and switches, {len(a.get_editor_property('rotors'))} machines, {len(a.get_editor_property('vents'))} grilles, {len(a.get_editor_property('feeds'))} feeds")
     olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]
     for o in olds: eas.destroy_actor(o)

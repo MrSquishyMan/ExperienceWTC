@@ -20,11 +20,11 @@ export interface Door {
    *  cylinder's side; from the other side the knob or the crossbar always lets out */
   lock?: { at: V3; out: V3 }; keyed?: boolean;
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
-  valve?: { axis: V3; turns: number };
+  valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1 };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
   lift?: boolean; hold?: boolean;
   /** v2.17.0: a valve's or a switch's place in the plant (its state is kept by this name, so that it can act on other things: WTCPlant); normal: open (on) in ordinary running */
-  plant?: { id: string; kind: 'valve' | 'switch'; system: string; normal: boolean };
+  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset'; system: string; normal: boolean };
   /** why it does not open ('' it opens) */
   locked: string;
 }

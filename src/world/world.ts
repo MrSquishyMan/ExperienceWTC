@@ -118,6 +118,8 @@ export class World {
   readonly vents: { unit: string; at: V3; out: V3; side: V3; half: [number, number]; v: number }[] = [];
   /** v2.17.0: what feeds what (motors by their unit's name, breakers and switches by their ids: gen/door.ts `plant`) */
   readonly feeds: { to: string; from: string }[] = [];
+  /** v2.17.3: a smoke detector: its id in the plant, its unit, in the casing or in the duct, the machines it stops, and those that stop when the unit's casing and duct both have smoke */
+  readonly alarms: { id: string; unit: string; casing: boolean; stops: string[]; cross: string[] }[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */

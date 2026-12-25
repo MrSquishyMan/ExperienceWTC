@@ -2,7 +2,7 @@
 hint, E, a quarter turn in 1.1 s (a pair's other leaf with it); it waits, open, while the body is where the leaf comes by; the body gone, it shuts by its closer after
 3 s and comes back to its place; one without a closer stays open until E closes it.  Pictures of the first few, shut, half way and open.  unreal/import/doors_log.txt, shots/doors.
 """
-import glob, json, math, os, shutil, time
+import glob, json, math, os, re, shutil, time
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__)); IMPORT = os.path.normpath(os.path.join(HERE, '..', 'import')); FT = 30.48
@@ -13,6 +13,7 @@ def log(*a):
 def check(what, ok, detail=''): R.append(bool(ok)); log('ok  ' if ok else 'FAIL', what, detail)
 info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['doors']
 WAYS = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['ways']
+ONLY = os.environ.get('WTC_ONLY', '')
 world = unreal.find_object(None, '/Game/Maps/Site.Site'); pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
 con = lambda c: unreal.SystemLibrary.execute_console_command(world, c)
 def shot(n): con('HighResShot 1'); shots.append(n)
@@ -28,6 +29,7 @@ def steps():
     check('every door is in the game', sorted(D) == list(range(len(info))), f'{len(D)} of {len(info)}')
     for i, d in enumerate(info):
         if d.get('lift') or d.get('valve'): continue
+        if ONLY and not re.search(ONLY, d['label']): continue   # (WTC_ONLY=<words of the label>: those alone, to try a mended one; the full run counts)
         a, m = D[i], d['movers'][0]; name = f"door {i:02d}, {d['label']}"; y0, y1 = (math.radians(y) for y in (m['yaw'][0], m['yaw'][-1]))
         along, out, piv = (-math.sin(y0), math.cos(y0)), (-math.sin(y1), math.cos(y1)), m['at'][0]   # the leaf from its hinge, shut and open
         mid = [piv[0] + along[0] * d['reach'] / 2, piv[1] + along[1] * d['reach'] / 2, piv[2] + 2.6 * FT]; eye = [mid[0] - out[0] * 2.9 * FT, mid[1] - out[1] * 2.9 * FT, piv[2] + 5.3 * FT]
@@ -36,8 +38,10 @@ def steps():
         if air: pawn.set_god(True)
         yield 0.6
         # (v2.17: an access door of a machine may have something before it: nearer, lower or from the side, as a body would)
-        for far, side, up in ((2.2, 0, 1.3), (1.6, 0, 1.3), (2.0, 0, 4.6), (2.0, 0.8, 4.6), (2.0, -0.8, 4.6), (1.5, 0, 3.4), (2.4, 1.2, 3.4), (2.4, -1.2, 3.4)) if d['label'].startswith('access door') else ():
-            if pawn.get_hint(): break
+        panel = d['label'].startswith('panel door')   # (it opens toward the body, who stands before it, beyond the leaf's reach)
+        if panel: out = (-out[0], -out[1])
+        for far, side, up in ((3.3, 0, 2.4), (3.3, 0.7, 2.4), (2.9, 1.2, 2.4), (3.3, -0.7, 2.4), (2.9, -1.2, 2.4), (2.2, 1.4, 2.4), (2.2, -1.4, 2.4), (1.6, 1.5, 2.4), (1.6, -1.5, 2.4)) if panel else ((2.2, 0, 1.3), (1.6, 0, 1.3), (2.0, 0, 4.6), (2.0, 0.8, 4.6), (2.0, -0.8, 4.6), (1.5, 0, 3.4), (2.4, 1.2, 3.4), (2.4, -1.2, 3.4)) if d['label'].startswith(('access door', 'panel door')) else ():
+            if pawn.get_hint().endswith('open the door') and (d['label'].startswith('access door') or f'__door_{i}_' in pc.get_looked_at()): break   # (v2.17.3: a panel door hangs at its own height, with others beside it)
             c = a.get_editor_property('movers')[0].get_editor_property('pieces')[0].get_actor_bounds(False)[0]; mid = [c.x, c.y, c.z]   # (a low door's own middle)
             eye = [mid[0] - out[0] * far * FT + along[0] * side * FT, mid[1] - out[1] * far * FT + along[1] * side * FT, piv[2] + up * FT]; pawn.set_god(True); pawn.set_eye_at(unreal.Vector(*eye), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*eye), unreal.Vector(*mid))); yield 0.2; pawn.set_god(False); yield 0.08
         pic = i in (0, 2, 10, 12, 16); hint = pawn.get_hint(); seen = pc.get_looked_at()
@@ -75,7 +79,7 @@ def steps():
         yield 1.4; aim(at(1)); yield 0.3; pawn.use(); check(f'{name}: and unlocked again', not a.is_keyed() and a.get_open() == 0, f'keyed {a.is_keyed()}, {a.get_open():.2f}')
     # the standpipes' valves: the wheel turns, and turns back
     for i, d in enumerate(info):
-        if not d.get('valve') or d.get('start'): continue   # (the plant's, open to begin with: scripts/plant.py)
+        if not d.get('valve') or d.get('start') or (d.get('plant') or {}).get('kind', 'valve') != 'valve': continue   # (the plant's, open to begin with: scripts/plant.py)
         a, p, x = D[i], d['movers'][0]['at'][0], d['valve']['axis']; w = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; q = [p[0] + x[0] * 2.5 * FT, p[1] + x[1] * 2.5 * FT, p[2]]; r0 = w.get_actor_rotation()
         pawn.set_eye_at(unreal.Vector(*q), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*q), unreal.Vector(*p))); yield 0.3
         if pawn.use() is False: pawn.set_eye_at(unreal.Vector(q[0], q[1], q[2] + 10), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(q[0], q[1], q[2] + 10), unreal.Vector(p[0], p[1], p[2] + 4.5))); yield 0.3; pawn.use()
