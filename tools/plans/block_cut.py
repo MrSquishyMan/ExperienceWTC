@@ -235,4 +235,18 @@ def joints(L, out, n0, n1, u0, u1, y0, y1, lids):
         D.append(d1)
         for a, b in zip(D[:-1], D[1:]):
             R += [(a, b, q, 'grout') for q in strips(P, a0, a1, b0, b1, True, lids, T + [grow(k[2], .001) for k in K if k[0] < b - 1e-6 and k[1] > a + 1e-6], fine=True)]
+    # (v2.15.12: a flange or a plate seen on its edge, back from the face: the slot before it is pointed too.  Not before a web or a broad plate that stands as near the face: a channel in the wall, a brace)
+    thin = lambda l: min(bb(l[4])[2] - bb(l[4])[0], bb(l[4])[3] - bb(l[4])[1]) < .15
+    for l in soft:
+        if not thin(l): continue
+        P = [grow(l[4], .8 * IN)]; t = bb(P[0]); a0, a1, b0, b1 = max(u0, t[0]), min(u1, t[2]), max(y0, t[1]), min(y1, t[3])
+        if a1 - a0 < .01 or b1 - b0 < .01: continue
+        for a, b, d in ((n0 + BACK, l[1] - .003, lambda q: q[1] - n0), (l[2] + .003, n1 - BACK, lambda q: n1 - q[2])):
+            if b - a < .7 * IN or any(d(q) < d(l) + 1 * IN and not thin(q) and hit(bb(q[4]), t) for q in soft): continue
+            K = [k for k in block + [(*r[:3], bb(r[2])) for r in R] if hit(k[3], t) and k[0] < b - 1e-6 and k[1] > a + 1e-6]; T = [grow(q[4], .002) if q[3].soft else q[4] for q in L if q[1] < b - 1e-6 and q[2] > a + 1e-6 and hit(bb(q[4]), t)]
+            D = [a]
+            for v in sorted({v for k in K for v in k[:2] if a + .02 < v < b - .02}):
+                if v - D[-1] > .02: D.append(v)
+            D.append(b)
+            for e, f in zip(D[:-1], D[1:]): R += [(e, f, q, 'grout') for q in strips(P, a0, a1, b0, b1, True, lids, [x for x in T if len(x) > 2] + [grow(k[2], .001) for k in K if k[0] < f - 1e-6 and k[1] > e + 1e-6], fine=True)]
     return R

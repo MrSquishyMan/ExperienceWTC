@@ -212,3 +212,11 @@ two spaces on one side: cut there (`split` in `b6_paint.json`).
 - NCSTAR 1-1, ch. 8: repairs to the fireproofing "at Level B6 in the Mechanical Equipment Rooms of both towers" and on the braces: it was there.
 - Which kind: the asbestos-containing mineral fibre up to Floor 38 (the user; NCSTAR 1: BLAZE-SHIELD D below, DC/F above).
 - Look: grey-brown, lumps of 1/4" to 3/4", soiled: `RE-SORT/10 - Subgrade/Miscellaneous Unknown MERs/2MVC-007X`, `6MVC-008X`.  Colour from the flash's light on the painted duct beside it: ASSUMED within that.
+
+## v2.15.12: the review
+| Seen | Cause | Now |
+|---|---|---|
+| Dark line along Stair J-4's south wall, El 261.7 | the pocket cut for beam 5161's lower flange (1/4" thick, 2" back from the face) was filled below the flange, not before it | mortar before every flange or plate seen on its edge, 1/8" behind the block's face; not before a web or a broad plate as near the face (the outer walls' channels, the braces) |
+| Yellow strip in the vestibule of Stair J-4 at B5 | one piece of the outer wall from El 242 to 262.75, the machine room below, the vestibule above | cut at El 252.8, within B5's floor |
+| Yellow strip in F.E. 50's shaft beside column 703 | 1 1/2" of the column's block took the colour of the room behind the wall | bare, as the shaft |
+| Small dark stub by column 201 at El 252 | seat angle of the 10[15.3 (1-AB3-51 detail P02C), 4" leg, 3" block | left: as drawn |

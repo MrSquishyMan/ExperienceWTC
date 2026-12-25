@@ -46,7 +46,9 @@ let ny = 0, ns = 0, mixed = 0, near = 0;
 /** what most of a face looks into: 1 the room, 2 the stairs and the corridor, 0 neither */
 const verdict = (P: V3[], n: V3): number => { let m = 0, s = 0, air = 0; for (const p of P) for (const d of [0.13, 0.26]) { const v = seen(p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d); if (v === 2) m++; else if (v === 3 || v === 4) s++; if (v !== 1) air++; }
   // (a strip narrower than a cell beside a column or a buck: every cell before it is taken; the nearest air within 7" of it, along the wall and out)
-  if (!air) { const o = [n[2], 0, -n[0]]; for (const d of [0.13, 0.26, 0.4, 0.55]) { for (const e of [0.25, -0.25, 0.5, -0.5]) for (const p of P) { const v = seen(p[0] + n[0] * d + o[0] * e, p[1], p[2] + n[2] * d + o[2] * e); if (v === 2) m++; else if (v === 3 || v === 4) s++; if (v !== 1) air++; } if (air) break; } if (m + s) near++; }
+  if (!air) { const o = [n[2], 0, -n[0]]; let far = 0;
+    // (v2.15.12: down too: the last inch under B4's slab lies in the slab's own cell)
+    for (const [d, E] of [0.13, 0.26, 0.4, 0.55].flatMap(d => [[d, [[0, -0.25]]], [d, [[0.25, 0], [-0.25, 0]]], [d, [[0.5, 0], [-0.5, 0]]], [d, [[0.75, -0.25], [-0.75, -0.25], [0, -0.5]]]] as [number, number[][]][])) { for (const [e, h] of E) for (const p of P) { const v = seen(p[0] + n[0] * d + o[0] * e, p[1] + h, p[2] + n[2] * d + o[2] * e); if (v === 2) m++; else if (v === 3 || v === 4) s++; else if (v === 5) far++; if (v !== 1) air++; } if (air) break; } if (far >= m + s) m = s = 0; if (m + s) near++; }
   if (Math.min(m, s) > 0.2 * (m + s)) mixed++; const r = !m && !s ? 0 : m >= s ? 1 : 2; if (r === 1) ny++; if (r === 2) ns++; return r; };
 const steps = (a: number, b: number) => { const n = Math.min(12, Math.max(1, Math.round((b - a) / 0.5))); return Array.from({ length: n }, (_, i) => a + (b - a) * (i + 0.5) / n); };
 // a double wall's openings: a face that looks at the same wall across its opening is a jamb, not painted (its layers show)
@@ -68,6 +70,14 @@ D.boxes.forEach((b, bi) => { if (!PAINTED.has(b[6])) return; const Y = steps(b[1
     const at = runs.slice(1).map(r => { let best = r.from, d = 0.2; for (const q of D.boxes) if (q !== b && (q[1] as number) < (b[4] as number) && (q[4] as number) > (b[1] as number) && Math.abs((sg > 0 ? q[ax] as number : q[3 + ax] as number) - f) < 0.1) for (const v of [q[o] as number, q[3 + o] as number]) if (Math.abs(v - r.from) < d && v > L0 + 0.02 && v < L1 - 0.02) { d = Math.abs(v - r.from); best = v; } return +best.toFixed(4); });
     const P = [L0, ...at, L1]; if (P.some((v, i) => i > 0 && v - P[i - 1] < 0.02)) continue;
     split[bi] = { ax: o, at, code: P.slice(1).map((e, i) => { const p = [...b] as Box; (p as unknown as number[])[o] = P[i]; (p as unknown as number[])[3 + o] = e; return boxCode(p); }).join('') }; } });
+const R4 = (v: number) => Math.round(v * 1e4) / 1e4;
+// (v2.15.12: a wall that goes up through B5's floor from one space into another: cut within the floor, each level its own paint)
+D.boxes.forEach((b, bi) => { if (!PAINTED.has(b[6]) || split[bi] || b[4] - b[1] < 2) return;
+  for (const [ax, sg] of [[0, 1], [0, -1], [2, 1], [2, -1]]) { if (split[bi] || jamb(b, ax, sg)) continue; const o = 2 - ax, f = (sg > 0 ? b[3 + ax] : b[ax]) as number, U = steps(b[o] as number, b[3 + o] as number), n = Math.round((b[4] - b[1]) / 0.125), runs: { k: number; from: number; to: number; shut: number }[] = []; let shut = 0;
+    for (let i = 0; i < n; i++) { const y = b[1] + (b[4] - b[1]) * (i + 0.5) / n, e = b[1] + (b[4] - b[1]) * (i + 1) / n, cnt = [0, 0, 0]; for (const u of U) for (const d of [0.13, 0.26]) { const v = ax === 0 ? seen(f + sg * d, y - 302, u) : seen(u, y - 302, f + sg * d); if (v !== 1) cnt[v === 2 ? 1 : v === 3 || v === 4 ? 2 : 0]++; }
+      const m = Math.max(...cnt); if (!m) { shut++; const l = runs[runs.length - 1]; if (l) l.to = e; continue; } const k = cnt.indexOf(m), l = runs[runs.length - 1]; if (l && l.k === k) l.to = e; else runs.push({ k, from: runs.length ? l.to : b[1], to: e, shut }); shut = 0; }
+    if (runs.length !== 2 || runs[1].shut < 3 || runs.some(r => r.to - r.from < 1)) continue; const at = [R4(runs[1].from - 0.2)], P = [b[1], ...at, b[4]];
+    split[bi] = { ax: 1, at, code: P.slice(1).map((e, i) => { const p = [...b] as Box; p[1] = P[i]; p[4] = e; return boxCode(p); }).join('') }; } });
 const R = Math.SQRT1_2, prisms = D.prisms.map(p => { if (!PAINTED.has(p.kind)) return '00'; let c = 0; const us = p.pts.map(q => q[0]), ys = p.pts.map(q => q[1]);
   const inside = (u: number, y: number) => { let t = false; p.pts.forEach((a, i) => { const b = p.pts[(i + 1) % p.pts.length]; if ((a[1] > y) !== (b[1] > y) && u < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])) t = !t; }); return t; };
   let P = steps(Math.min(...us), Math.max(...us)).flatMap(u => steps(Math.min(...ys), Math.max(...ys)).map(y => [u, y] as const)).filter(q => inside(...q)); if (!P.length) P = [[us.reduce((a, b) => a + b, 0) / us.length, ys.reduce((a, b) => a + b, 0) / ys.length]];

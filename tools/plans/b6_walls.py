@@ -513,6 +513,10 @@ for _ in range(3):                                     # (small ends of a wythe 
     thin = skins(boxes, [[float(v) for v in (*b.lo, *b.hi)] for b in B if CASTTAG.match(b.tag)])
     for i, _t in thin: boxes[i][6:] = ['edge', src(FILLED)]
     if not thin: break
+# (v2.15.12: the outer wall behind Stair J-4's vestibule at B5: the room's below, the vestibule's above: two pieces, parted within B5's floor, each with its own paint)
+for v in [v for v in boxes if srcs[v[7]].startswith('Outer wall, north') and v[1] < 251.5 and v[4] > 254 and 60 < v[0] and v[3] < 70]: boxes.append([*v[:4], 252.8, *v[5:]]); v[1] = 252.8
+for name, z in (("B5, Stair J-4, vestibule's west wall", -97.917), ('B5, Stair 3, east wall', 10.79133)):      # (and where a cross wall meets them, 1/2" and 1" in)
+    for v in [v for v in boxes if srcs[v[7]].startswith(name) and v[2] < z - .02 and v[5] > z + .02 and v[5] - v[2] < 1]: boxes.append([*v[:5], z, *v[6:]]); v[2] = z
 out = {'_source': 'tools/plans/b6_walls.py (docs/readings/b6_b5_architecture.md)', 'srcs': srcs, 'boxes': boxes, 'prisms': prisms, 'polys': polys, 'doors': doors}
 open(ROOT + 'data/tower_a/b6_walls.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':'), ensure_ascii=True).replace('],[', '],\n['))
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')
