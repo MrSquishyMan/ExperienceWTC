@@ -105,7 +105,7 @@ for (const p of D.fixtures as Fx[]) {
   }
 }
 // ---------------------------------------------------------------- the signs: [door, base, side it is read from (+1: the wall's higher face), kind, lines]
-const SIGNS: [string, number, number, 'room' | 'stair', string[]][] = [
+const SIGNS: [string, number, number, 'room' | 'stair' | 'exit', string[]][] = [
   ['the A.C. transfer plenum', -69.42, -1, 'room', ['A.C. TRANSFER', 'PLENUM']], ['the A.C. transfer plenum', 42.3, 1, 'room', ['A.C. TRANSFER', 'PLENUM']],
   ['the corridor', 17.5, 1, 'room', ['CORRIDOR']],   // (inside the corridor no wall is left beside its 5 ft pair)
   ['the elevator lobby', 5.45, 1, 'room', ['ELEVATOR LOBBY']],
@@ -113,10 +113,13 @@ const SIGNS: [string, number, number, 'room' | 'stair', string[]][] = [
   ['Electric Closet C', 5.72, 1, 'room', ['ELECTRIC', 'CLOSET C']], ['Electric Closet C', 9.2, 1, 'room', ['ELECTRIC', 'CLOSET C']],
   ['Stair 3', 17.66, 1, 'room', ['STAIR 3']], ['Stair 3', 17.66, -1, 'stair', ['STAIRWAY 3', 'FLOOR', 'B6']],
   ["Stair J-4's vestibule", -97.17, -1, 'room', ['STAIR J-4']], ['Stair J-4', -96.21, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B6']],
-  ['Stair J-4', -99.96, -1, 'room', ['STAIR J-4']], ['Stair J-4', -99.96, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B5']]];
+  ['Stair J-4', -99.96, -1, 'room', ['STAIR J-4']], ['Stair J-4', -99.96, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B5']],
+  // (v2.15.14, the user: "emerg exit sign is def on the door not wall": the outside of the stairs' doors; floor, stairway, level: the last the floor's elevation, as "27." on B3's)
+  ['Stair 3', 17.66, 1, 'exit', ['B6', '3', '242']], ["Stair J-4's vestibule", -97.17, -1, 'exit', ['B6', 'J-4', '242']], ['Stair J-4', -99.96, -1, 'exit', ['B5', 'J-4', '253']]];
 const signs: unknown[] = [];   // (v2.15.11: Stair J-4's at B5 hangs 1'-6" higher, over the hose rack beside it)
 for (const [name, m, side, kind, lines] of SIGNS) {
   const d = doors.find(q => q.name === name && Math.abs(q.m - m) < 0.02); if (!d) throw new Error('no such door: ' + name);
+  if (kind === 'exit') { console.log('sign', lines.join(' '), 'on the door of', name); signs.push({ kind, lines, on: 'door', door: name, base: d.base, side }); continue; }
   const k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], w = kind === 'stair' ? 12 * IN : Math.max(8 * IN, Math.max(...lines.map(l => Math.max(textWidth(l) * IN, brailleWidth(l)))) + 1.5 * IN), h = kind === 'stair' ? 11 * IN : (1.4 * lines.length + 0.45 * lines.length + 1.15) * IN;
   const y = d.base + d.curb - 302 + 5, latch = d.leaves === 2 ? 1 : -d.hinge; let got = NaN;
   for (let j = 0; j <= 42 && isNaN(got); j++) for (const e of [latch, -latch]) { const c = d.m + e * (d.w / 2 + 4 * IN + w / 2 + j * IN); if (fits(k, sg, f, c - w / 2 - IN / 2, c + w / 2 + IN / 2, y - h / 2 - IN / 2, y + h / 2 + IN / 2, 2 * IN)) { got = c; break; } }

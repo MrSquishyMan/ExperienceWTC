@@ -43,6 +43,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   fsp_red: { base: [0.45, 0.055, 0.03], rough: 0.45 }, brass: { base: [0.70, 0.50, 0.20], rough: 0.4, metal: 1 }, hose: { base: [0.60, 0.54, 0.42], rough: 0.95 },
   sfrm: { base: [0.235, 0.205, 0.165], rough: 0.98 },
   cmu_yellow: { base: [0.548, 0.394, 0.135], rough: 0.6 }, cmu_cream: { base: [0.638, 0.50, 0.27], rough: 0.6 },
+  stair_paint: { base: [0.56, 0.455, 0.27], rough: 0.4 }, stair_grey: { base: [0.088, 0.098, 0.115], rough: 0.45 }, glow_paint: { base: [0.72, 0.65, 0.32], rough: 0.5 },
   lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 },
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },

@@ -56,6 +56,10 @@ export class Kit {
       this.box(O[0] + lo[0], O[1] + lo[1], O[2] + lo[2], O[0] + hi[0], O[1] + hi[1], O[2] + hi[2] , 'black_paint', `${what}, the recess of its head`, tag);
     }
   }
+  /** a slotted screw's head on a face at O, 0.07" high, along d (v2.15.14): two halves, the slot between them open down to the face */
+  slotted(O: V3, out: number, dia: number, mat: string, what: string, tag: string) {
+    for (const s of [1, -1]) this.turn(O, 'd', [[0, dia / 2], [out * 0.07 / 12, dia * 0.4]], mat, `${what}, slotted`, tag, [0, s, -dia * 0.08]);
+  }
   /**
    * Bent sheet: `path`, its visible face in section (a, b), the metal `g` thick on the right of the way it runs, the bends 1/16" inside; along L from l0 to l1.
    * holes[i]: what is cut out of the i-th strip; notch: the bends at the end of strip 1 (by their point's number) left open between two lengths; more: end cuts (mitres)

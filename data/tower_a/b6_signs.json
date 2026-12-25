@@ -11,4 +11,7 @@
 {"kind":"room","lines":["STAIR J-4"],"k":0,"sg":1,"face":71.083,"at":-99.3367,"y":247,"w":0.6667,"h":0.25,"door":"Stair J-4's vestibule"},
 {"kind":"stair","lines":["STAIRWAY J-4","FLOOR","B6"],"k":0,"sg":-1,"face":76.083,"at":-98.5433,"y":247,"w":1,"h":0.9167,"door":"Stair J-4"},
 {"kind":"room","lines":["STAIR J-4"],"k":0,"sg":1,"face":71.083,"at":-96.96,"y":258,"w":0.6667,"h":0.25,"door":"Stair J-4"},
-{"kind":"stair","lines":["STAIRWAY J-4","FLOOR","B5"],"k":0,"sg":-1,"face":71.583,"at":-97.6267,"y":259.5,"w":1,"h":0.9167,"door":"Stair J-4"}]}
+{"kind":"stair","lines":["STAIRWAY J-4","FLOOR","B5"],"k":0,"sg":-1,"face":71.583,"at":-97.6267,"y":259.5,"w":1,"h":0.9167,"door":"Stair J-4"},
+{"kind":"exit","lines":["B6","3","242"],"on":"door","door":"Stair 3","base":242,"side":1},
+{"kind":"exit","lines":["B6","J-4","242"],"on":"door","door":"Stair J-4's vestibule","base":242,"side":-1},
+{"kind":"exit","lines":["B5","J-4","253"],"on":"door","door":"Stair J-4","base":253,"side":-1}]}

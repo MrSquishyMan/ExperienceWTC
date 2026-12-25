@@ -18,6 +18,8 @@ export interface DoorSet {
   w: number; h: number; deep: number; sill: boolean; gasket: boolean; lip: number;
   leaves: 1 | 2; /** which end the hinges are at (+1: along) */ hinge: number;
   louvre: boolean; exit: boolean; closer: '' | 'pull' | 'push'; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
+  /** a sign on the leaf (v2.15.14): what to put there, given the leaf's own world, the middle of its place on that face, its axis and the way in; on the pull or the push side, its middle `y` over the buck's foot */
+  sign?: { side: 'pull' | 'push'; y: number; put: (w: World, o: V3, z: V3, into: V3) => void };
 }
 const IN = 1 / 12, i = (v: number) => v * IN;
 const GAP = i(3 / 32), MEET = i(1 / 8), BACK = i(1 / 16), PIN = i(0.29), TH = i(1.75), HT = i(0.134), HS = GAP / 2 + i(0.004), HM = HT - GAP / 2;
@@ -186,6 +188,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
       if (PA) { J.box(zf - i(1.6), T - i(0.2), -of - i(0.6), zf + i(1.6), T, -of + i(0.6), CHROME, `${CL}: its shoe, under the head`, 'closer'); J.turn([zf, 0, -of], 'y', [[yf + i(0.27), i(0.3)], [T - i(0.2), i(0.36)]], CHROME, `${CL}: its shoe`, 'closer'); for (const k of [-1.15, 1.15]) J.screw([zf + i(k), T - i(0.2), -of], 'y', -1, i(0.34), CHROME, `${CL}: screw`, 'screw'); }
       else { J.box(zf - i(1.7), T + i(0.18), -i(0.2), zf + i(1.7), T + i(1.12), 0, CHROME, `${CL}: its shoe, on the head`, 'closer'); J.box(zf - i(0.35), yf + i(0.27), -of, zf + i(0.35), yf + i(0.52), -i(0.2), CHROME, `${CL}: its shoe`, 'closer'); J.turn([zf, 0, -of], 'y', [[yf + i(0.27), i(0.35)], [yf + i(0.52), i(0.35)]], CHROME, `${CL}: its shoe`, 'closer', [1, 0, 0]); for (const k of [-1.25, 1.25]) J.screw([zf + i(k), T + i(0.65), -i(0.2)], 'd', -1, i(0.34), CHROME, `${CL}: screw`, 'screw'); }
     }
+    if (q.sign) { const pull = q.sign.side === 'pull'; q.sign.put(bench, L.at(LW / 2, q.sign.y - under, pull ? 0 : TH), L.f.z, pull ? L.f.d : L.f.d.map(v => -v) as V3); }
     const leaf = mover(w, bench, at);
     const d: Door = { leaf: leaf.parts[0].s, hinge: pivot, closedYaw: yaw, swing, open: 0, target: 0, label: q.label, locked: '', closer: !!q.closer, reach: q.w / q.leaves, movers: [leaf, ...arms], parts: leaf.parts.filter(p => p.s.collide) };
     placeDoor(d); w.doors.push(d); out.push(d);

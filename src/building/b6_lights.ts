@@ -12,7 +12,7 @@ import L from '../../data/tower_a/b6_lights_hung.json';
 import N from '../../data/tower_a/b6_signs.json';
 
 interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number; at?: number; y: number; stems?: number[][] }
-interface Sign { kind: string; lines: string[]; k: number; sg: number; face: number; at: number; y: number; w: number; h: number; door: string }
+interface Sign { kind: string; lines: string[]; k: number; sg: number; face: number; at: number; y: number; w: number; h: number; door: string; on?: string }
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', LAMP = 'lamp', COOL: V3 = [0.98, 1.0, 1.06];
 /** depth of a single lamp's channel fixture, from its lamp's front to its back */
 const STRIP = i(4), RISE = i(5.9), RAISED = i(0.07);   // (letters stand 0.07" proud: the standard's 1/32" would lie in the plate's plane for the viewer)
@@ -90,6 +90,7 @@ export function buildB6Lights(w: World): { notes: string[] } {
 const flipped = (k: number, sg: number) => (k === 0 ? sg < 0 : sg > 0);
 
 function sign(w: World, s: Sign) {
+  if (s.on) return;   // (on a door's leaf: b6_walls.ts)
   const into: V3 = s.k === 0 ? [s.sg, 0, 0] : [0, 0, s.sg], stair = s.kind === 'stair', T = i(0.125), src = `the user, 2026-12-24 (${stair ? '106 Floor Stairs.png' : 'black, white letters, braille'}): sign at ${s.door}`;
   const o: V3 = s.k === 0 ? [s.face, yOf(s.y), s.at] : [s.at, yOf(s.y), s.face], z: V3 = s.k === 0 ? [0, 0, 1] : [1, 0, 0], K = new Kit(w, { o, z, y: UP, d: into }, src, 'arch:sign'), W = s.w / 2, H = s.h / 2, fl = flipped(s.k, s.sg);
   const t = stair ? i(0.75) : T, F = new Kit(w, { o: K.at(0, 0, -t), z, y: UP, d: into }, src, 'arch:sign');

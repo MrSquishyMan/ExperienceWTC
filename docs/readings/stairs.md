@@ -14,9 +14,17 @@ Generator `tools/plans/stairs.py` -> `data/tower_a/stairs.json` (every string cl
   5" apart, a pipe handrail on the well side, platforms 2 1/2" cement on ribbed pan.
 - **Landings:** the arriving nosing stands 1" before the departing one's; the up flight starts at the slab's edge, the down nosing is 1" past it.
 - **ASSUMED / scaled:** stringers 10[8.4, brackets, pan ribs, clips and anchors, corner angles; steel in shop primer; 25 risers between 294 and 310 by geometry; the notch in the slab for the nosing piece is not cut.
-- **Not built:** the wall handrails and the block partitions, with the architecture (they also carry the platforms, A-A-18: no hangers in the cellar); the top flight to El 310 has no rail on the well side (a partition stands
+- **Not built:** the wall handrails above B4 (v2.15.14 has the lowest ones) and the block partitions, with the architecture (they also carry the platforms, A-A-18: no hangers in the cellar); the top flight to El 310 has no rail on the well side (a partition stands
   there on A-A-20); Stair 3's flight up from Floor 1 and J-4's up from El 294 came with v2.10.4 (below).
 - **B3 corrected:** its Stair 3 opening had been read E 90'-6"; SCA-5 has 90'-0" (and S 116'-3 1/2").  `b3_concrete.json` corrected by hand (the generator's inputs are not on this computer), the string corrected in `b3_concrete.py`.
+
+## Paint, marks, wall handrails (v2.15.14)
+- **Paint (the user's photographs, "World Trade Center New York 1994, Photoluminescent Epoxy Paint 84-0385 applied to steps and handrail"):** treads and landings dark grey; a pale luminous band along each nosing and down both sides of the
+  tread, a line across the landing from the middle of one flight to the middle of the other; handrails in the same paint; newels, balusters, stringers cream.  Scaled off the photographs against the 9 1/2" treads and the flight's width:
+  bands 2 3/4", the line 8".  ASSUMED: the risers grey, the undersides cream, the same scheme on all the towers' pan stairs; the marks stand 0.07" up so that they show.
+- **Handrail on the wall (A-AB-205, R, S, U, V):** 2'-10" over the nosings, its middle 2 1/2" off the wall, both ends turned into the wall on a round flange with four screws; a bracket is a saddle on a gooseneck.  Scaled: pipe 1 1/4"
+  std, flange 3 7/8", a bracket's drop 2 1/4".  ASSUMED: a bracket every 5 ft at most.
+- **Newel cap:** the post's full 4", bevelled (the photograph from above).
 
 ## Floor 1's rail and ladder (A-A-20, the steam shaft between 504 / 604 and 505 / 605)
 A-A-19, A-A-20 and A-A-20a searched for platforms, railings, ladders and gratings: these two are all they draw.  No grating, no platform.

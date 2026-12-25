@@ -170,6 +170,8 @@ All flush hollow metal, 1 3/4", 1 1/2 hour label.  "Warp finish floor up to El 2
 - **Heights:** B6's hang free at 10'-0"; under the plenum's lowered roof and B5's casings they go against the underside.  **B5: E-A-3's 10'-0" does not fit,** B4's slab is 9'-9" over the floor there (El 262.75): against the slab.
 - **Built in v2.15.7:** 181.  Brackets 7'-6" over the floor *or the landing* they serve (Stair J-4's El 247.2, Stair 3's El 248.9); lower where something is over them: in the plenum's northwest corner 7'-1" (casing El 249.3), B5's 6'-11" (B4's slab).  By 806 the bracket is drawn on the column's block, 2'-6" wide: its ends stand free.  The exit lights over the door they are drawn beside.
 - **Signs (the user, 2026-12-24), off `106 Floor Stairs.png`:** cream panels, a black head with cream letters ("RE-ENTRY"), black letters under it; the stair's plate "STAIRWAY C / FLOOR / 106", the figures large; elsewhere black room labels, white text, braille.
+- **"Emergency EXIT" plate (v2.15.14; the user's photograph of the one from Floor B3, Stairway B, Level 27-):** on the outside of a stair's door ("def on the door not wall"; "not tiny but not huge"), besides the black sign and the lit EXIT box.  Its places and letters measured on
+  the photograph; ASSUMED: 16" x 18.6", the words where it is torn, Level = the floor's elevation (242, 253).  Stair 3 and J-4's vestibule at B6, J-4 at B5.
 
 ## Standpipes with hose rack, 125 ft of 1 1/2" hose (P-A-2; the 1990s plan "Level B6" shows the same five)
 By 1101, by 509, by 1206, Stair J-4, Stair K-1.

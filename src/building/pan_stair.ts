@@ -8,7 +8,10 @@
 //   newels      4" x 4", a plate top and bottom, in the 4" well between the flights; on the lowest floor they stand on it at the second nosing, the
 //               first tread before them round at its corner (A-A-18, El. 242; A-A-11)
 //   handrails   pipe on a 1" x 1/2" channel, 1/2" sq. balusters at most 5" apart, the same channel on the stringer; 2'-10" over the nosings, 3'-0" on levels
-// Not built: the handrails on the walls, the block partitions under the lowest flights and the walls the platforms bear on (with the walls).
+//   on the walls  (v2.15.14, A-AB-205 R, S, U, V) 1 1/4" pipe 2 1/2" off the wall, 2'-10" over the nosings, its ends turned into the wall on a round flange, on goosenecks: where the wall stands (B6 to B4)
+//   paint       (v2.15.14, the user's photographs of the towers' stairs, 1994): steel cream, treads, risers and landings grey, the rails and the marks in the pale luminous paint put on after 1993: a
+//               band along each nosing and down both sides of the tread, a line that leads across the landing from flight to flight.  Their widths off the photographs: ASSUMED
+// Not built: the block partitions under the lowest flights; above B4 the handrails on the walls (with the walls).
 import D from '../../data/tower_a/stairs.json';
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
@@ -17,12 +20,15 @@ import type { Plane } from '../world/cutgeom';
 import { polyPlate, type P2 } from '../gen/plate';
 import { boltAlong } from '../gen/bolt';
 import { pipeAlong } from './iron_stair';
+import { Kit } from '../gen/kit';
 
-const IN = 1 / 12, ST = 'steel_primer', CO = 'concrete';
+const IN = 1 / 12, ST = 'stair_paint', CO = 'concrete', GREY = 'stair_grey', GLOW = 'glow_paint';
 const C10 = { d: 10 * IN, bf: 1.5 * IN, tf: 0.28 * IN, tw: 0.17 * IN }, C6 = { d: 6 * IN, bf: 1.92 * IN, tf: 0.343 * IN, tw: 0.2 * IN };
 const UP = 1.5 * IN, TT = 1.5 * IN, PL = 0.125 * IN, NOS = 0.875 * IN, FILL = 2.5 * IN, NW = 4 * IN;       // stringer over nosing, tread, plate, riser's face behind the nosing, platform fill, newel
 const RO = 0.83 * IN, RT = 0.14 * IN, CH = { w: 1 * IN, h: 0.5 * IN, t: 0.125 * IN }, BAL = 0.5 * IN, RAILC = 0.85 * IN;   // 1 1/4" std pipe; the channel; the baluster; the rail's middle off the well's edge
 
+const FILM = 0.07 * IN, BAND = 2.75 * IN, SIDE = 2.75 * IN, LINE = 8 * IN;   // the marks: raised for the viewer's sake, along the nosing, along the sides, across the landing
+const WALLED: Record<string, string[]> = { '3L': ['242a', '242b'], J4: ['242a', '242b', '253a'] };   // (the next ones up need B4's walls)
 interface Flight { id: string; dir: 1 | -1; u1: number; n: number; bot: number; r: number; g: number; wallT: number; gapT: number; foot: 'edge' | 'floor' | 'plat' | 'strip'; head: 'edge' | 'plat' | 'strip'; edge?: number; slab?: number; footPlat?: string; headPlat?: string; rail: boolean; plain?: boolean; what: string }
 interface Platform { id: string; kind: 'full' | 'strip'; el: number; a: number; into: 1 | -1; end: number; t0: number; t1: number; rear: 'wall' | 'guard' | 'slab'; arrT?: number; side?: boolean; fill?: number; railTo?: number; what: string }
 interface Newel { u: number; dir: 1 | -1; t: number; lo: number; hi: number; stands: boolean }
@@ -51,10 +57,13 @@ function one(w: World, S: Stair) {
   const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
   const tag = (p: string) => `arch:stair:${S.id}:${p}`;
   const src = (what: string, part: string) => `${S.sheet}, A-AB-204 / 205: ${S.name}, ${what}; ${part}`;
-  const box = (u0: number, u1: number, e0: number, e1: number, t0: number, t1: number, mat: string, sr: string, tg: string) => {
+  const TOP = [{ mat: GREY, dirs: [[0, 1, 0]] as V3[] }], face = (d: number) => [{ mat: GREY, dirs: [az ? [0, 0, -d] : [-d, 0, 0]] as V3[] }];   // (the grey: a tread's top, a riser's front)
+  const box = (u0: number, u1: number, e0: number, e1: number, t0: number, t1: number, mat: string, sr: string, tg: string, paint?: { mat: string; dirs: V3[] }[]) => {
     const a = W(Math.min(u0, u1), Math.min(e0, e1), Math.min(t0, t1)), b = W(Math.max(u0, u1), Math.max(e0, e1), Math.max(t0, t1));
-    w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [(b[0] - a[0]) / 2, (b[1] - a[1]) / 2, (b[2] - a[2]) / 2], mat, src: sr, tag: tag(tg), texel: 1 / 8 });
+    w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [(b[0] - a[0]) / 2, (b[1] - a[1]) / 2, (b[2] - a[2]) / 2], mat, src: sr, tag: tag(tg), texel: 1 / 8, paint: paint ?? (mat === CO ? TOP : undefined) });
   };
+  /** a mark in the luminous paint on a level face at El e */
+  const mark = (u0: number, u1: number, e: number, t0: number, t1: number, sr: string) => { if (Math.abs(u1 - u0) < 1e-4 || Math.abs(t1 - t0) < 1e-4) return; const n = w.solids.length; box(u0, u1, e, e + FILM, t0, t1, GLOW, sr, 'mark'); if (w.solids.length > n) w.solids[n].collide = false; };
   /** a bar along the line p + k d (k0..k1), v0..v1 square to it (up), t0..t1 across, trimmed by planes in the flight's own plane */
   const bar = (p: Pt, d: Pt, k0: number, k1: number, v0: number, v1: number, t0: number, t1: number, cuts: Cut[], mat: string, sr: string, tg: string) => {
     const v: Pt = d[0] > 0 ? [-d[1], d[0]] : [d[1], -d[0]], m = add2(add2(p, d, (k0 + k1) / 2), v, (v0 + v1) / 2), c = W(m[0], m[1], (t0 + t1) / 2);
@@ -63,7 +72,7 @@ function one(w: World, S: Stair) {
     w.solid({ c, h: [(k1 - k0) / 2, (v1 - v0) / 2, Math.abs(t1 - t0) / 2], axes: [X, Y, Z], cuts: cs, mat, src: sr, tag: tag(tg), texel: 1 / 8 });
   };
   /** a level plate from a polygon in (u, t) */
-  const flat = (poly: P2[], e0: number, e1: number, mat: string, sr: string, tg: string) => polyPlate(w, W(0, (e0 + e1) / 2, 0), U, T, poly, e1 - e0, { mat, src: sr, tag: tag(tg), texel: 1 / 8 });
+  const flat = (poly: P2[], e0: number, e1: number, mat: string, sr: string, tg: string) => polyPlate(w, W(0, (e0 + e1) / 2, 0), U, T, poly, e1 - e0, { mat, src: sr, tag: tag(tg), texel: 1 / 8, paint: mat === CO ? TOP : undefined });
   const bolt = (p: V3, A: V3, X: V3, grip: number, d: number, sr: string) => boltAlong(w, p, A, X, grip, d, { mat: ST, src: sr, tag: tag(sr.includes('anchor ') ? 'anchor' : 'bolt') });
 
   // ---- a channel along a bent line (its top edge): `f` the web's face on the flight's side, the toes `toe` from it
@@ -84,8 +93,8 @@ function one(w: World, S: Stair) {
   // the 1" x 1/2" channel along a line, its web `down` (-1: at the bottom, the balusters stand in it; +1: at the top), v0 its web's outer face
   const chan = (p: Pt, d: Pt, v: number, side: 1 | -1, tc: number, cuts: Cut[], k0: number, k1: number, sr: string) => {
     const vs = (a: number, b: number): [number, number] => side > 0 ? [v + a, v + b] : [v - b, v - a];
-    bar(p, d, k0, k1, ...vs(0, CH.t), tc - CH.w / 2, tc + CH.w / 2, cuts, ST, sr, 'rail');
-    for (const q of [-1, 1]) bar(p, d, k0, k1, ...vs(CH.t, CH.h), tc + q * (CH.w / 2 - CH.t), tc + q * CH.w / 2, cuts, ST, sr, 'rail');
+    bar(p, d, k0, k1, ...vs(0, CH.t), tc - CH.w / 2, tc + CH.w / 2, cuts, GLOW, sr, 'rail');
+    for (const q of [-1, 1]) bar(p, d, k0, k1, ...vs(CH.t, CH.h), tc + q * (CH.w / 2 - CH.t), tc + q * CH.w / 2, cuts, GLOW, sr, 'rail');
   };
   /** a balustrade over a bent line: `base` the stringer's top edges, `top` the lines of the rail's top; between two plumb faces u0 and u1 (dir from u0 to u1) */
   const balustrade = (base: { p: Pt; d: Pt }[], top: { p: Pt; d: Pt }[], u0: number, u1: number, tc: number, what: string) => {
@@ -106,7 +115,7 @@ function one(w: World, S: Stair) {
     const JT = run(top, -2 * RO, (l, c, k0, k1) => chan(l.p, l.d, -2 * RO, -1, tc, c, k0 - 0.2, k1 + 0.2, sr));
     run(top, -RO, (_l, c, _k0, _k1, a, b) => {
       const d = unit([b[0] - a[0], b[1] - a[1]]), A = add2(a, d, -0.2), B = add2(b, d, 0.2);
-      pipeAlong(w, W(A[0], A[1], tc), W(B[0], B[1], tc), RO, RT, c.map(q => [V(q.n), dot(V(q.n), W(q.p[0], q.p[1], tc))] as [V3, number]), tag('rail'), sr, 48, ST);
+      pipeAlong(w, W(A[0], A[1], tc), W(B[0], B[1], tc), RO, RT, c.map(q => [V(q.n), dot(V(q.n), W(q.p[0], q.p[1], tc))] as [V3, number]), tag('rail'), sr, 48, GLOW);
     });
     const L = Math.abs(u1 - u0), m = Math.ceil(L / (5 * IN) - 1e-6);
     for (let k = 1; k < m; k++) {
@@ -116,6 +125,37 @@ function one(w: World, S: Stair) {
       bar([u, 0], [1, 0], -BAL / 2, BAL / 2, y0 - 0.1, y1 + 0.1, tc - BAL / 2, tc + BAL / 2, [{ n: mul2(vb, -1), p: add2(lb.p, vb, CH.t) }, { n: vt, p: add2(lt.p, vt, -2 * RO - CH.t) }], ST, sb, 'baluster');
     }
   };
+  /** the handrail on the wall along a flight (A-AB-205: R and S its end, U its bracket, V its section) */
+  function wallRail(f: Flight, sr: (p: string) => string) {
+    const s = Math.sign(f.gapT - f.wallT), d = f.dir, tc = f.wallT + s * 2.5 * IN, th = unit([d * f.g, f.r]), y0 = f.bot + f.r + 34 * IN - RO, R = 1.75 * IN, L = (f.n - 1) * Math.hypot(f.g, f.r), sp = sr('handrail on the wall, 1 1/4" std pipe, 2\'-10" over the nosings, 2 1/2" off the wall'), sk = sr('its bracket and flange (A-AB-205 U, V; sizes scaled)');
+    const at = (k: number, t: number): V3 => W(f.u1 + th[0] * k, y0 + th[1] * k, t), D = V(th), pipe = (a: V3, b: V3, ends: [V3, number][]) => pipeAlong(w, a, b, RO, RT, ends, tag('wallrail'), sp, 48, GLOW);
+    // (the run, and at each end a bend of six pieces, mitred, then straight to the flange)
+    pipe(at(-0.2, tc), at(L + 0.2, tc), [[mul(D, -1), -dot(D, at(0, tc))], [D, dot(D, at(L, tc))]]);
+    for (const [k0, q] of [[0, -1], [L, 1]] as [number, number][]) {
+      const n = 6, p = (a: number): V3 => at(k0 + q * R * Math.sin(a), tc - s * R * (1 - Math.cos(a))), dir = (a: number): V3 => { const v = mul(D, q * Math.cos(a)), t = mul(T, -s * Math.sin(a)); return [v[0] + t[0], v[1] + t[1], v[2] + t[2]]; };
+      // (the bend's corners stand on the tangents: the middle lines meet in the planes between two pieces)
+      const da = Math.PI / 2 / n, rr = R / Math.cos(da / 2), c = (j: number): V3 => { const a = (j + 0.5) * da; return at(k0 + q * rr * Math.sin(a), tc - s * (R - rr * Math.cos(a))); }, C: V3[] = [p(0), ...Array.from({ length: n }, (_, j) => c(j)), W(f.u1 + th[0] * (k0 + q * R), y0 + th[1] * (k0 + q * R), f.wallT + s * 0.2 * IN)];
+      for (let j = 0; j + 1 < C.length; j++) {
+        const a = C[j], b = C[j + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), e: V3 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l, (b[2] - a[2]) / l], ex = (v: V3, k: number): V3 => [v[0] + e[0] * k, v[1] + e[1] * k, v[2] + e[2] * k], m0 = j ? dir(j * da) : e, m1 = j + 2 < C.length ? dir((j + 1) * da) : e;
+        pipe(ex(a, j ? -0.1 : 0), ex(b, j + 2 < C.length ? 0.1 : 0), [...(j ? [[mul(m0, -1), -dot(m0, a)] as [V3, number]] : []), ...(j + 2 < C.length ? [[m1, dot(m1, b)] as [V3, number]] : [])]);
+      }
+      flange(W(f.u1 + th[0] * (k0 + q * R), y0 + th[1] * (k0 + q * R), f.wallT), s, sk);
+    }
+    const m = Math.max(2, Math.ceil(L / 5)); for (let j = 0; j < m; j++) {
+      const k = L * (j + 0.5) / m, o = at(k, tc), dn = 2.3 * IN, K = new Kit(w, { o: [o[0], o[1], o[2]], z: U, y: [0, 1, 0], d: mul(T, -s) }, sk, tag('wallrail')), rs = RO + 0.15 * IN, q = Math.PI / 180, sg = Math.sign(th[0]), nz = -th[1] * sg, ny = Math.abs(th[0]);   // (nz, ny: square to the pipe, up)
+      K.prism([0, 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0], Array.from({ length: 16 }, (_, m) => [0.3 * IN * Math.cos((m + 0.5) * 22.5 * q), 0.3 * IN * Math.sin((m + 0.5) * 22.5 * q)] as [number, number]), -dn + 0.3 * IN, 0, ST, 'the gooseneck, its top cut to the pipe\'s slope', 'bracket', [[nz, 0, ny, -rs]]);
+      for (const m of [-35, 0, 35]) K.prism([0, 0, 0], [0, 0, 1], [nz, ny, 0], [th[0], th[1], 0], ([[RO, -17.5], [rs, -17.5], [rs, 17.5], [RO, 17.5]] as [number, number][]).map(([r, h]) => { const v = r / Math.cos(17.5 * q); return [v * Math.sin((m + h) * q), -v * Math.cos((m + h) * q)] as [number, number]; }), -0.9 * IN, 0.9 * IN, ST, 'the saddle under the pipe', 'bracket');
+      K.turn([0, -dn, 0], 'd', [[0.3 * IN, 0.3 * IN], [2.5 * IN - 0.55 * IN, 0.3 * IN]], ST, 'the gooseneck', 'bracket');
+      K.prism([0, -dn, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0], [[-0.3 * IN, 0.3 * IN], [-0.21 * IN, -0.05 * IN], [0.05 * IN, -0.3 * IN], [0.3 * IN, -0.3 * IN], [0.3 * IN, 0.3 * IN]], -0.3 * IN, 0.3 * IN, ST, 'the gooseneck\'s bend', 'bracket');
+      flange(W(f.u1 + th[0] * k, y0 + th[1] * k - dn, f.wallT), s, sk, true);
+    }
+  }
+  /** a round flange on a wall, 3 7/8" across, four screws; `neck`: swelling to a bracket's arm */
+  function flange(p: V3, s: number, sk: string, neck = false) {
+    const K = new Kit(w, { o: p, z: U, y: [0, 1, 0], d: mul(T, s) }, sk, tag('wallrail'));
+    K.turn([0, 0, 0], 'd', [[0, 1.94 * IN], [0.2 * IN, 1.94 * IN]], ST, 'its flange', 'flange'); if (neck) K.turn([0, 0, 0], 'd', [[0.2 * IN, 0.7 * IN], [0.55 * IN, 0.3 * IN]], ST, 'its neck', 'flange');
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) K.slotted([a * 1.4 * IN, b * 1.4 * IN, 0.2 * IN], 1, 0.36 * IN, ST, 'a screw', 'screw');
+  }
   const mul2 = (a: Pt, k: number): Pt => [a[0] * k, a[1] * k];
   const plats = new Map(S.platforms.map(p => [p.id, p]));
 
@@ -123,7 +163,7 @@ function one(w: World, S: Stair) {
   for (const f of S.flights) {
     const s = Math.sign(f.gapT - f.wallT), d = f.dir, a = f.wallT + s * C10.bf, b = f.gapT - s * C10.tw, N = (i: number) => f.u1 + d * (i - 1) * f.g, el = (i: number) => f.bot + i * f.r;
     const wh = `${f.what}: ${f.n} risers of ${(f.r * 12).toFixed(2)}", ${f.n - 1} treads of 9 1/2"`, sr = (p: string) => src(wh, p);
-    const sT = sr('cement tread 1 1/2"'), sP = sr('steel sub-tread and riser, 1/8"'), sB = sr('angle bracket L1 1/2 x 1 1/2 x 3/16 (size scaled)'), sBo = sr('bolt 3/8", the bracket to the stringer');
+    const sT = sr('cement tread 1 1/2"'), sP = sr('steel sub-tread and riser, 1/8"'), sB = sr('angle bracket L1 1/2 x 1 1/2 x 3/16 (size scaled)'), sBo = sr('bolt 3/8", the bracket to the stringer'), sM = 'the user, 2026-12-24: photographs of the towers\' stairs, 1994: ' + sr('luminous paint: the nosing and both sides of the tread');
     const plate = (i: number) => i === f.n && f.head === 'edge' ? N(i) + d * Math.min(NOS, (f.edge! - N(i)) * d - PL) : N(i) + d * NOS, AL = 1.5 * IN, AT = 0.1875 * IN;
     const round = f.foot === 'floor' && !f.plain, R = 7 * IN;     // (plain: the first tread square, the newel at its own nosing: Stair 2 at Floor 2, A-A-22)
     const eFoot = f.foot === 'edge' ? f.edge! : f.foot === 'floor' ? N(round ? 2 : 1) : f.u1 - d * IN, eHead = f.head === 'edge' ? f.edge! : N(f.n) + d * 2 * IN;
@@ -141,18 +181,21 @@ function one(w: World, S: Stair) {
           flat([pt(R - PL, k * da), pt(R, k * da), pt(R, (k + 1) * da), pt(R - PL, (k + 1) * da)], y - TT - PL, y, ST, sP, 'pan');
           flat([pt(R - NOS - PL, k * da), pt(R - NOS, k * da), pt(R - NOS, (k + 1) * da), pt(R - NOS - PL, (k + 1) * da)], low, y - TT - PL, ST, sP, 'riser');
         }
+        for (let k = 0; k < K; k++) { const n = w.solids.length; flat([pt(R - BAND, k * da), pt(R, k * da), pt(R, (k + 1) * da), pt(R - BAND, (k + 1) * da)], y, y + FILM, GLOW, sM, 'mark'); for (let q = n; q < w.solids.length; q++) w.solids[q].collide = false; }
+        mark(N(1), N(1) + d * BAND, y, a, c[1], sM); mark(c[0], N(2), y, f.gapT - s * BAND, f.gapT, sM); mark(N(1) + d * BAND, plate(2), y, a, a + s * SIDE, sM);
         const g1 = f.gapT - s * PL, g2 = f.gapT - s * NOS;
         for (const [m, e0, e1, sm, tg] of [[CO, y - TT, y, sT, 'tread'], [ST, y - TT - PL, y - TT, sP, 'pan']] as [string, number, number, string, string][]) {
           box(N(1) + d * PL, c[0], e0, e1, a, c[1], m, sm, tg);
           box(c[0], N(2), e0, e1, a, g1, m, sm, tg);
           box(N(2), plate(2), e0, e1, a, b, m, sm, tg);
         }
-        box(N(1), N(1) + d * PL, y - TT - PL, y, a, c[1], ST, sP, 'pan'); box(c[0], N(2), y - TT - PL, y, g1, f.gapT, ST, sP, 'pan');
-        box(plate(1), back, low, y - TT - PL, a, c[1], ST, sP, 'riser'); box(c[0], N(2), low, y - TT - PL, g2 - s * PL, g2, ST, sP, 'riser');
+        box(N(1), N(1) + d * PL, y - TT - PL, y, a, c[1], GLOW, sP, 'pan'); box(c[0], N(2), y - TT - PL, y, g1, f.gapT, GLOW, sP, 'pan');
+        box(plate(1), back, low, y - TT - PL, a, c[1], ST, sP, 'riser', face(d)); box(c[0], N(2), low, y - TT - PL, g2 - s * PL, g2, ST, sP, 'riser');
       } else {
-        box(plate(i), back, low, y - TT - PL, a, b, ST, sP, 'riser');
+        box(plate(i), back, low, y - TT - PL, a, b, ST, sP, 'riser', face(d));
         if (i < f.n) {
-          box(N(i), N(i) + d * PL, y - TT - PL, y, a, b, ST, sP, 'pan');
+          mark(N(i), N(i) + d * BAND, y, a, b, sM); mark(N(i) + d * BAND, plate(i + 1), y, a, a + s * SIDE, sM); mark(N(i) + d * BAND, plate(i + 1), y, b - s * SIDE, b, sM);
+          box(N(i), N(i) + d * PL, y - TT - PL, y, a, b, GLOW, sP, 'pan');
           box(N(i) + d * PL, plate(i + 1), y - TT - PL, y - TT, a, b, ST, sP, 'pan');
           box(N(i) + d * PL, plate(i + 1), y - TT, y, a, b, CO, sT, 'tread');
         }
@@ -176,8 +219,10 @@ function one(w: World, S: Stair) {
     if (f.head === 'edge') {
       // the top nosing on the slab's edge: the same tread, cast to the slab
       const y = el(f.n), e = f.slab ?? f.edge!;
-      box(N(f.n), N(f.n) + d * PL, y - TT - PL, y, a, b, ST, sP, 'pan'); box(N(f.n) + d * PL, e, y - TT, y, a, b, CO, sr('cement nosing at the slab\'s edge'), 'tread'); box(N(f.n) + d * PL, e, y - TT - PL, y - TT, a, b, ST, sP, 'pan');
+      mark(N(f.n), Math.abs(e - N(f.n)) < BAND ? e : N(f.n) + d * BAND, y, a, b, sM);
+      box(N(f.n), N(f.n) + d * PL, y - TT - PL, y, a, b, GLOW, sP, 'pan'); box(N(f.n) + d * PL, e, y - TT, y, a, b, CO, sr('cement nosing at the slab\'s edge'), 'tread'); box(N(f.n) + d * PL, e, y - TT - PL, y - TT, a, b, ST, sP, 'pan');
     }
+    if (WALLED[S.id]?.includes(f.id)) wallRail(f, sr);
     // ---- the stringers
     const th = unit([d * f.g, f.r]), fl = { p: [f.u1, f.bot + f.r + UP] as Pt, d: th };
     const pf = f.footPlat ? plats.get(f.footPlat)! : null, ph = f.headPlat ? plats.get(f.headPlat)! : null, lvl = (p: Platform, dir: number) => ({ p: [p.a, p.el + UP] as Pt, d: [dir, 0] as Pt });
@@ -231,11 +276,16 @@ function one(w: World, S: Stair) {
     if (p.fill) { box(C, q0, P - TT, P, i0, i1, CO, sC, 'platform'); box(C, q0, P - TT - PL, P - TT, i0, i1, ST, sPan, 'pan'); }
     box(q0, back, P - F, P, i0, i1, CO, sC, 'platform');
     box(q0, back, P - F - PL, P - F, i0, i1, ST, sPan, 'pan');
+    const sM = 'the user, 2026-12-24: photographs of the towers\' stairs, 1994: ' + sr('luminous paint: the nosing, the line across the landing'), pc2 = (a: number, b: number) => mark(p.a, p.a + i * (p.side ? 2 * IN : BAND), P, a, b, sM);   // (a passage's own stringer begins 2" in)
+    if (full && fs.length === 2) {   // from the middle of one flight out, across, and back to the other's
+      const [m0, m1] = fs.map(f => (f.wallT + f.gapT) / 2).sort((a, b) => a - b), out = p.a + i * Math.min(2.2, Math.abs(p.end - p.a) * 0.55), h = LINE / 2, st = (m: number) => p.a + i * (fs.some(f => f.headPlat === p.id && Math.abs((f.wallT + f.gapT) / 2 - m) < 0.01) ? BAND : 2 * IN);
+      mark(st(m0), out - i * LINE, P, m0 - h, m0 + h, sM); mark(st(m1), out - i * LINE, P, m1 - h, m1 + h, sM); mark(out - i * LINE, out, P, m0 - h, m1 + h, sM);
+    }
     for (const f of fs) {
       const s = Math.sign(f.gapT - f.wallT), a = f.wallT + s * C10.bf, b = f.gapT - s * C10.tw, pc = (u0: number, u1: number, e0: number, e1: number, m: string, sm: string, tg: string) => box(p.a + i * u0, p.a + i * u1, e0, e1, a, b, m, sm, tg);
       if (f.headPlat === p.id) {
         // the arriving flight's side: the nosing 1" before the riser
-        pc(0, PL, P - TT - PL, P, ST, sPan, 'pan'); pc(PL, IN, P - TT, P, CO, sC, 'platform'); pc(PL, IN, P - TT - PL, P - TT, ST, sPan, 'pan');
+        pc(0, PL, P - TT - PL, P, GLOW, sPan, 'pan'); pc(PL, IN, P - TT, P, CO, sC, 'platform'); pc2(a, b); pc(PL, IN, P - TT - PL, P - TT, ST, sPan, 'pan');
         pc(IN, 2 * IN, P - F, P, CO, sC, 'platform'); pc(IN, 2 * IN, P - F - PL, P - F, ST, sPan, 'pan');
       } else { pc(0, PL, P - F - PL, P, ST, sPan, 'pan'); pc(PL, 2 * IN, P - F, P, CO, sC, 'platform'); pc(PL, 2 * IN, P - F - PL, P - F, ST, sPan, 'pan'); }
     }
@@ -275,7 +325,7 @@ function one(w: World, S: Stair) {
       box(u - CH.w / 2, u + CH.w / 2, e0, e1, t0, t1, ST, sr, 'rail');
       for (const q of [-1, 1]) box(u + q * (CH.w / 2 - CH.t), u + q * CH.w / 2, l0, l1, t0, t1, ST, sr, 'rail');
     }
-    pipeAlong(w, W(u, top - RO, Math.min(t0, t1)), W(u, top - RO, Math.max(t0, t1)), RO, RT, [], tag('rail'), sr, 48, ST);
+    pipeAlong(w, W(u, top - RO, Math.min(t0, t1)), W(u, top - RO, Math.max(t0, t1)), RO, RT, [], tag('rail'), sr, 48, GLOW);
     const m = Math.ceil(Math.abs(t1 - t0) / (5 * IN)); for (let k = 1; k < m; k++) { const t = t0 + (t1 - t0) * k / m; box(u - BAL / 2, u + BAL / 2, base + CH.t, yc - CH.t, t - BAL / 2, t + BAL / 2, ST, sb, 'baluster'); }
   }
 
@@ -283,7 +333,8 @@ function one(w: World, S: Stair) {
   for (const n of S.newels) {
     const sr = src('newel', '4" x 4" newel post, a plate at each end'), t0 = n.t - NW / 2, t1 = n.t + NW / 2, m = n.u + n.dir * NW / 2;
     box(n.u, n.u + n.dir * NW, n.lo, n.hi, t0, t1, ST, sr, 'newel');
-    box(m - 1.5 * IN, m + 1.5 * IN, n.hi, n.hi + 0.375 * IN, n.t - 1.5 * IN, n.t + 1.5 * IN, ST, sr, 'newel');
+    { const a = 0.2275, b = 0.35, l = Math.hypot(a, b), c = (a * 2 - b * 0.04) / l * IN;   // (the cap: the post's whole width, its edges bevelled: the user's photographs)
+      w.solid({ c: W(m, n.hi + 0.1875 * IN, n.t), h: [NW / 2, 0.1875 * IN, NW / 2], cuts: [[a / l, b / l, 0, c], [-a / l, b / l, 0, c], [0, b / l, a / l, c], [0, b / l, -a / l, c]], mat: ST, src: sr, tag: tag('newel'), texel: 1 / 8 }); }
     if (!n.stands) box(m - 1.5 * IN, m + 1.5 * IN, n.lo - 0.375 * IN, n.lo, n.t - 1.5 * IN, n.t + 1.5 * IN, ST, sr, 'newel');
   }
   for (const g of S.guards) {
