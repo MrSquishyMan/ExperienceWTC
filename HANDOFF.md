@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.15.20 (2026-12-24; conversation v2.15, B6 and B5, the architecture: the light fixtures' small parts, column 704's fireproofing).  Tower A's structure stands to **Floor 9, El 414**; the game to share is v2.15.16 (in the user's Builds folder).  **Next (the user, 2026-12-24; Tower B's pit, 8-AB4-4.2, has Tower A's slip of 1.4": asked, not moved): pictures out of Unreal for the user, who is away; the benchmark (ask first), changelog, package; the user's further fixes ("there will be a number of other fixes"), then Unreal (the rounds as they stand now: §7, "The rounds from here").**
+**Last version:** v2.15.20 (2026-12-24; conversation v2.15, B6 and B5, the architecture: the light fixtures' small parts, column 704's fireproofing).  Tower A's structure stands to **Floor 9, El 414**; the game to share is v2.15.20 (in the user's Builds folder).  **Next (the user, 2026-12-24; Tower B's pit, 8-AB4-4.2, has Tower A's slip of 1.4": asked, not moved): pictures out of Unreal for the user, who is away; the benchmark (ask first), changelog, package; the user's further fixes ("there will be a number of other fixes"), then Unreal (the rounds as they stand now: §7, "The rounds from here").**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---

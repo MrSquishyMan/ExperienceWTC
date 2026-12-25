@@ -36,6 +36,7 @@ The sixteenth conversation, partly with the user away and the computer left on. 
 
 ### Handed on
 
+- The game to share: `WTC1_v2.15.20.zip` in the user's Builds folder.  The full benchmark of this version has not been run (it needs the user's word); single views run at 127 to 165 frames a second.
 - **Tower B's F.E. 50 pit** has the same 1.4" slip: not moved, the user asked.
 - ASSUMED for want of a sheet: the compensating sheave's size and ropes, the lights' lumens and small parts, the EXIT signs' brightness.
 - The EXIT signs' two hours on battery come with the power systems.
