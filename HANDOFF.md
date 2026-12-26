@@ -157,6 +157,12 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 
 ## 7. Queue (the user, 2026-12-15; v2.3's answers 2026-12-16)
 
+**NEXT: the user's list for B6's and B5's machine room (they are writing it, 2026-12-26: past 50 numbered items, 20 - 30 plain adjustments, the rest unit by unit and duct paths).  Nothing of it is begun; wait for their word that it is ready.**
+   - It comes as one document with their photos, likely a folder under `Dropbox/WTC/`: they give its name (no other place is opened, RULES 143).  No marked-up drawings after all ("its just not realistic"): the routes are read from the sheets and the list.
+   - What was agreed: read the whole list and every photo first, send back a short numbered plan with all questions at once; the plain adjustments first, as a version of their own; then units and ducts area by area, all routes worked out together before any is built (they share the ceiling); the user's item numbers kept throughout, each marked done, not done or needing an answer.  What the list calls good is not touched.
+   - Seen so far, as an example only ("do not act on this yet"): items 30 - 34, VS-S5-1 to VS-S5-5 (their picture's text comes with the list).  A general rule in it (32c): steam supply valves face the main walkway, not the unit beside them, where reasonably applicable.  Asked, not answered: what is wrong with the fans' and motors' mounting to the pads (31a, 32a) and how it should sit.
+   - B5's west stair (the low duct of ACR-S5-1, no crawl) waits for this list.  To be measured with the user's game closed (ask): the frame rate, and Lumen's surface cache, 21% over its atlas on B6.
+
 **THE PLAN (the user, 2026-12-23), after weighing "keep going up" against "go back": v2.14 is the list below; then "we'll go back to B6".**  From v2.15 the band B6 - Floor 8 gets, one after the other: architecture level by level (the elevators' shafts and entrances with their walls), the elevators, MEP, the fire alarm; then structure from Floor 10 to 46; then the same again (`PROCESS.md` §1).
    Kept for Floor 10's day: SA-18 and SA-19 (framing, Floors 10 and 11) are in no folder of the user's; titles only, not read: SA-20 rev 3 (framing, 12 - 16), SCA-23 rev 3 (the floor, 10 - 40), SCA-24 rev 3 (the core, 10 - 16), A-A-38 / 39, Book 7, SAB-158 (deck, 19 - 40); `2b - Television Antenna` is empty.
 
