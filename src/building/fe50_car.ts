@@ -210,12 +210,12 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
   const TC = 'a travelling cable (Manual No. 20, p. 4-18: "suspended cables"; its size and place ASSUMED)', rl = 8.6;
   for (const e of [0, 1]) {
     const dq = 80 + e * 3.2, xa = -52.6, xb = xa + 2 * rl, yl = -58 - e * 3, r = 0.6, N = 18;
-    const along = (x: number, a: number, b: number) => U.turn([i(x), 0, i(dq)], 'y', [[i(a), i(r)], [i(b), i(r)]], RUB, TC, 'cable'); along(xa, yl, topY); along(xb, yl, yb - 0.9);
+    const along = (x: number, a: number, b: number) => U.turn([i(x), 0, i(dq)], 'y', [[i(a), i(r)], [i(b), i(r)]], RUB, TC, a === yl && b === topY ? 'cablea' : 'cableb'); along(xa, yl, topY); along(xb, yl, yb - 0.9);   // (v2.18.4: named by how they go with the car: export.ts)
     box(U, [xb - 1, yb - 0.9, dq - 1], [xb + 1, yb, dq + 1], BK, 'a travelling cable\'s hanger', 'hanger');
     const be = Math.PI / N / 2, far = (rl + r) * Math.tan(be), oct = Array.from({ length: 12 }, (_, j): P2 => [i(r) * Math.cos(Math.PI * j / 6), i(r) * Math.sin(Math.PI * j / 6)]);
     for (let k = 0; k <= N; k++) {   // the loop, each length mitred to the next
       const m = 2 * be * k, A: V3 = [Math.cos(m), -Math.sin(m), 0], Lg: V3 = [-Math.sin(m), -Math.cos(m), 0], cut = (s: number): [number, number, number, number] => [-Math.sin(be), 0, s * Math.cos(be), i(rl) * Math.sin(be)];
-      U.prism([i((xa + xb) / 2) + A[0] * i(rl), i(yl) + A[1] * i(rl), i(dq)], A, [0, 0, 1], Lg, oct, k ? -i(far) : 0, k < N ? i(far) : 0, RUB, TC, 'cable', [...(k ? [cut(-1)] : []), ...(k < N ? [cut(1)] : [])]);
+      U.prism([i((xa + xb) / 2) + A[0] * i(rl), i(yl) + A[1] * i(rl), i(dq)], A, [0, 0, 1], Lg, oct, k ? -i(far) : 0, k < N ? i(far) : 0, RUB, TC, 'cableloop', [...(k ? [cut(-1)] : []), ...(k < N ? [cut(1)] : [])]);
     }
   }
   return { controls: stations(w, O, controls, { cab, tel }) };

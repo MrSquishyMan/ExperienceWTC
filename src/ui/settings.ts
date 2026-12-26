@@ -25,7 +25,7 @@ export const DEFAULTS: Settings = {
   fpsCap: 60, fov: 62, viewBob: 0.5, fullscreen: false, showInfo: true,
   vol: { master: 0.8, interface: 0.8, player: 0.8, environment: 0.8, building: 0.8, experience: 0.8 },
   walkSpeed: 5.3, sensitivity: 1, invertY: false,
-  visible: { structural: true, concrete: true, architectural: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
+  visible: { site: true, structural: true, concrete: true, architectural: true, elevators: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
   working: { elevators: true, mechanical: true, plumbing: true, electrical: true, firealarm: true },
 };
 const KEY = 'wtc.settings.v2';   // v2.0.24: new quality levels (the v1 values were the old, lower ones)
@@ -41,9 +41,8 @@ function load(): Settings {
   } catch { /* storage unavailable or damaged: defaults */ }
   return enforce(s);
 }
-/** a system can be visible without working, never working without being visible; the framing (structural) is always shown */
+/** a system can be visible without working, never working without being visible */
 export function enforce(s: Settings): Settings {
-  s.visible.structural = true;
   for (const sys of Object.keys(s.working) as System[]) if (!s.visible[layerOfSystem(sys)]) s.working[sys] = false;
   return s;
 }
@@ -55,7 +54,7 @@ export function changed() {
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* not kept */ }
   for (const f of subs) f(settings);
 }
-export function setVisible(l: Layer, on: boolean) { if (l === 'structural') return; settings.visible[l] = on; changed(); }
+export function setVisible(l: Layer, on: boolean) { settings.visible[l] = on; changed(); }
 export function setWorking(sys: System, on: boolean) { settings.working[sys] = on; if (on) settings.visible[layerOfSystem(sys)] = true; changed(); }
 export function resetSettings() { Object.assign(settings, JSON.parse(JSON.stringify(DEFAULTS))); changed(); }
 void LAYERS;

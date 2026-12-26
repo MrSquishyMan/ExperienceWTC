@@ -605,6 +605,103 @@
    }
   }
  },
+ "path": {
+  "ACS-S5-S11": {
+   "service": "PATH TRACK SUPPLY",
+   "preheat": {
+    "sections": 6,
+    "tube_ft": 9,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 95000,
+    "sp_in": null,
+    "rpm": 440,
+    "width": "DWDI",
+    "wheel_in": 73,
+    "hp": 60,
+    "motor_rpm": 1750
+   }
+  },
+  "ACS-S5-6": {
+   "service": "PATH MEZZANINE SUPPLY",
+   "preheat": {
+    "sections": 6,
+    "tube_ft": 8,
+    "rows": 1
+   },
+   "cooling": {
+    "sections": 6,
+    "tube_ft": 8,
+    "rows": 6
+   },
+   "reheat": {
+    "sections": 6,
+    "tube_ft": 8,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 66700,
+    "sp_in": null,
+    "rpm": 480,
+    "width": "SWSI",
+    "wheel_in": 72,
+    "hp": 60,
+    "motor_rpm": 1750
+   }
+  },
+  "ACS-S5-7": {
+   "service": "PATH OFFICES & LOCKERS SUPPLY",
+   "preheat": {
+    "sections": 2,
+    "tube_ft": 8.5,
+    "rows": 1
+   },
+   "cooling": {
+    "sections": 2,
+    "tube_ft": 9,
+    "rows": 6
+   },
+   "reheat": {
+    "sections": 2,
+    "tube_ft": 8.5,
+    "rows": 1
+   },
+   "fan": {
+    "cfm": 26620,
+    "sp_in": null,
+    "rpm": 846,
+    "width": "DWDI",
+    "wheel_in": 37,
+    "hp": 25,
+    "motor_rpm": 1750
+   }
+  },
+  "ACR-S5-6": {
+   "service": "PATH MEZZANINE RETURN",
+   "fan": {
+    "cfm": 60000,
+    "sp_in": null,
+    "rpm": 460,
+    "width": "DWDI",
+    "wheel_in": 54,
+    "hp": 25,
+    "motor_rpm": 1750
+   }
+  },
+  "ACR-S5-7": {
+   "service": "PATH OFFICES & LOCKERS RETURN",
+   "fan": {
+    "cfm": 24000,
+    "sp_in": null,
+    "rpm": 540,
+    "width": "SWSI",
+    "wheel_in": 48,
+    "hp": 10,
+    "motor_rpm": 1750
+   }
+  }
+ },
  "mcc": {
   "MCC-MN-S5": {
    "bus": "800 AMP MAIN BUS",

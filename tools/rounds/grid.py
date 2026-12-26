@@ -1,5 +1,5 @@
 # grid.py x0 z0 x1 z1 out [scale] : M-A-2 cropped in the model's feet with a grid each 5 ft (labels each 5)
-import sys,numpy as np
+import os,sys,numpy as np
 S=os.environ['SITE']+'/'; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import os
 UP=os.environ.get('UP')

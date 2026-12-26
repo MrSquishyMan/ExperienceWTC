@@ -300,7 +300,7 @@ void AWTCCharacter::Tick(float Dt)
 	else if (!Mv.IsSet() && LadderInReach() >= 0) Hint = TEXT("E   climb the ladder");
 	else if (AWTCLift* Elevator = nullptr; const FWTCLiftControl* Knob = LiftInView(Elevator)) Hint = TEXT("E   ") + Elevator->HintOf(*Knob);
 	else if (const AWTCDoor* Lock = LockInView()) Hint = Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
-	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? D->Hint() : D->LockedFor(Eyes->GetComponentLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
+	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? D->Hint() : D->IsLockedShut() ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const AWTCCover* C = CoverInView())
 	{
 		switch (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), false))
@@ -362,7 +362,7 @@ void AWTCCharacter::HoldTorch(float Dt, const FVector& Eye, const FRotator& Look
 	Torch->SetWorldLocationAndRotation(Eye + M.GetUnitAxis(EAxis::Y) * (0.7f * FT) + M.GetUnitAxis(EAxis::X) * (0.5f * FT) - FVector(0.f, 0.f, 0.9f * FT), Turned);
 }
 
-void AWTCCharacter::ServerDoor_Implementation(AWTCDoor* Door) { if (Door && !Door->LockedFor(GetActorLocation())) Door->Toggle(); }
+void AWTCCharacter::ServerDoor_Implementation(AWTCDoor* Door) { if (Door && !Door->IsLockedShut()) Door->Toggle(); }
 void AWTCCharacter::ServerLift_Implementation(AWTCLift* Lift, FName Id) { if (Lift) { if (Id.IsNone()) Lift->Release(); else Lift->Press(Id); } }
 void AWTCCharacter::ServerLock_Implementation(AWTCDoor* Door, bool bOn) { if (Door) Door->SetKeyed(bOn); }
 
@@ -484,7 +484,7 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 		{
 			// (v2.15.23: on its key cylinder: locked or unlocked)
 			if (AWTCDoor* K = LadderIdx < 0 ? LockInView() : nullptr) { if (GetNetMode() == NM_Client) ServerLock(K, !K->IsKeyed()); else K->SetKeyed(!K->IsKeyed()); return true; }
-			if (!D->Locked.IsEmpty() || D->LockedFor(Eyes->GetComponentLocation())) return false;
+			if (!D->Locked.IsEmpty() || D->IsLockedShut()) return false;
 			if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle();
 			return true;
 		}
@@ -577,6 +577,16 @@ AWTCDoor* AWTCCharacter::DoorInView() const
 	AActor* A = InView();
 	if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(A)) return P->Door && !P->Door->Lift ? P->Door.Get() : nullptr;   // (v2.15.15: the leaf, or what is fixed to it)
 	if (!A) if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(InView(nullptr, POLE_REACH)); P && P->Door && P->Door->PlantKind == TEXT("detector")) return P->Door.Get();
+	// v2.18.0: a gate of wire mesh: the line of sight mostly goes through its holes; a ball of an inch and a half's does not
+	const UWorld* W = GetWorld();
+	if (W && Eyes)
+	{
+		const FVector E = Eyes->GetComponentLocation();
+		FHitResult H;
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCGate), false, this);
+		if (W->SweepSingleByChannel(H, E, E + Eyes->GetForwardVector() * (DOOR_REACH * FT), FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(2.4f), Q))
+			if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(H.GetActor()); P && P->Door && P->Door->Label.Contains(TEXT("wire mesh"))) return P->Door.Get();
+	}
 	return Cast<AWTCDoor>(A);
 }
 

@@ -24,6 +24,53 @@ struct FWTCRotor
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector At = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Axis = FVector::ForwardVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Rpm = 0.f;
+	/** how wide its wheel is (cm): how loud it is heard */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Reach = 60.f;
+};
+
+/** v2.18.2: a gauge's pointer: whose, what it shows (temp, air, chw, stm, main), its pieces, its pivot, the way it faces */
+USTRUCT(BlueprintType)
+struct FWTCNeedle
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Unit;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Reads;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector At = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Axis = FVector::ForwardVector;
+};
+
+/** v2.18.2: what sounds, and where: a horn, the fire alarm panel's buzzer, water out of a hose bibb */
+USTRUCT(BlueprintType)
+struct FWTCSounder
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Kind;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Of;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector At = FVector::ZeroVector;
+};
+
+/** v2.18.2: the pipes' net (tools/plans/b6_net.py): two stretches that join, a valve between them or none */
+USTRUCT(BlueprintType)
+struct FWTCNetJoin
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") int32 A = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") int32 B = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Valve;
+};
+
+/** ... and what it feeds: a coil's pipe, a bibb, a line that leaves the level (its name begins with =) */
+USTRUCT(BlueprintType)
+struct FWTCNetLoad
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") int32 At = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Name;
 };
 
 /** a grille or a register: its middle, the way it faces, its half sizes along Side and across (cm), the air's speed through it (cm/s; under 0: into it) */
@@ -77,6 +124,27 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCFeed> Feeds;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCAlarm> Alarms;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCNeedle> Needles;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCSounder> Sounders;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCNetJoin> NetJoins;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<int32> NetSources;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCNetLoad> NetLoads;
+
+	/** v2.18.2: what hangs on this valve, switch or button, and how that stands now: the hint's second line */
+	UFUNCTION(BlueprintCallable, Category = "WTC") FString Says(const AWTCDoor* D) const;
+	/** how much of a load's supply reaches it through the open valves (STM-, CHWS-L-, CHWR-L- and the unit; HB- and the column; = and a line's name), 0 .. 1 */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSupply(FName Load) const { const float* V = Supply.Find(Load); return V ? *V : 0.f; }
+	/** what a gauge shows of a unit, 0 .. 1 of its scale */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetReading(FName Unit, FName Reads) const;
+	/** the air a unit supplies, deg F */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetTemp(FName Unit) const { const float* V = Temp.Find(Unit); return V ? *V : 75.f; }
+	/** the item that is off between a unit and its source: the first one from the unit on; none: it is fed */
+	UFUNCTION(BlueprintCallable, Category = "WTC") FName GetBreak(FName Unit) const;
+	/** water runs out of this bibb */
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool Runs_Water(FName Bibb) const { return Taps.Contains(Bibb) && IsOpen(Bibb) && GetSupply(Bibb) > 0.f; }
+	/** how many of the plant's sounds play now (fan, horn, panel, water), and how many it has */
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountSounds(FName Kind, bool bPlaying) const;
+
 	/** a valve is open, a switch is on; one it does not know: true (nothing is in the way) */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsOpen(FName Id) const;
 	/** this one is on, and all that feeds it */
@@ -118,6 +186,26 @@ private:
 	void WriteState() const;
 	/** the panel's RESET key: every detector out of alarm, the key back (the host does it, the visitors are told) */
 	void Reset();
+
+	// v2.18.2: the net: each stretch's ways on; what each load gets now; what a valve alone cuts off; what hangs on each switch
+	TArray<TArray<TPair<int32, FName>>> Ways;
+	TMap<FName, float> Supply;
+	TMap<FName, TArray<FName>> Cuts, Hangs;
+	TSet<FName> Taps;
+	TMap<FName, float> Walk(FName Flip) const;
+	void ReadNet();
+	TMap<FName, float> Temp;
+	TArray<float> Shown;
+	/** the machines', horns' and bibbs' sounds */
+	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f; TObjectPtr<class UAudioComponent> C; };
+	TArray<FVoice> Voices;
+	UPROPERTY() TArray<TObjectPtr<class UAudioComponent>> Speakers;
+	UPROPERTY() TObjectPtr<class USoundAttenuation> Near;
+	UPROPERTY() TObjectPtr<class USoundAttenuation> Far;
+	void MakeVoices();
+	void Hear(const FVector& Eye);
+	void Clack(const AWTCDoor* D) const;
+	void Point(float Dt, const FVector& Eye);
 	/** v2.17.2: the lights by their circuits: each light, what it gives, the glass that glows with it */
 	struct FLamps { TArray<TWeakObjectPtr<class URectLightComponent>> Lights; TArray<float> Lumens; TArray<TWeakObjectPtr<class UStaticMeshComponent>> Glass; TArray<TWeakObjectPtr<class UMaterialInterface>> Glow; bool bOn = true; };
 	TMap<FName, FLamps> Circuits;

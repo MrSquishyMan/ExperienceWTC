@@ -49,8 +49,9 @@ async def viewer_checks():
         s1 = (await P.js('() => __WTC.stats()'))['shown']
         check('viewer: a hidden layer is left out of the view (?hide=architectural)', n1 and s1 < s0, f'meshes shown {s0} -> {s1}')
         await P.page.goto(P.page.url.split('?')[0] + '?offscreen&hide=concrete'); await P.wait_ready(900)   # v2.14.1: the structure's concrete by itself
-        s2 = (await P.js('() => __WTC.stats()'))['shown']
-        check('viewer: the concrete layer is left out by itself (?hide=concrete)', s2 < s0 and s2 != s1, f'meshes shown {s0} -> {s2}')
+        # (v2.18: the steel and the pipes the concrete covers show then: the layers' own meshes are counted, not all of them)
+        a, b = st['by'], (await P.js('() => __WTC.stats()'))['by']
+        check('viewer: the concrete layer is left out by itself (?hide=concrete)', a.get('concrete', 0) > 0 and not b.get('concrete') and all(b.get(k, 0) >= n for k, n in a.items() if k != 'concrete'), f"concrete {a.get('concrete', 0)} -> {b.get('concrete', 0)}, all {s0} -> {sum(b.values())}")
         # v2.0.38: the raw screenshot (P): the view alone at the asked size, a PNG with an image in it, the walk going again after
         await P.page.goto(P.page.url.split('?')[0] + '?offscreen&photo=640&photosamples=4'); await P.wait_ready(900)
         await P.js('() => __WTC.view([-85, -54.6, 88], -0.76, -0.05)')

@@ -8,10 +8,10 @@ import { add, cross, dot, len, OD, inch, pipeLegs, pipeRun, sub, unit, type Fit,
 import D from '../../data/tower_a/b6_pipes.json';
 import P from '../../data/tower_a/b6_plumb.json';
 
-export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange'; joins?: string; coil?: string; bare?: boolean; mat?: string }
+export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange' | 'spill'; begin?: 'blind'; joins?: string; coil?: string; bare?: boolean; mat?: string }
 /** what each system's pipes carry, and their paint (v2.18.0, the user and the photographs of the towers' machine rooms, 2WTC-M1, -M3, CP-7, 1MVC-011X: chilled water green, steam red, condensate white, domestic water white (or black), the standpipe red) */
 export const SYSTEM: Record<string, [string, string]> = { 'CHWS-L': ['chilled water supply, low zone', 'chw_green'], 'CHWR-L': ['chilled water return, low zone', 'chw_green'], 'CHWS-H': ['chilled water supply, high zone', 'chw_green'], 'CHWR-H': ['chilled water return, high zone', 'chw_green'], LPS: ['low pressure steam', 'steam_red'], HPS: ['high pressure steam', 'steam_red'], LPR: ['low pressure condensate return', 'jacket_white'], HPR: ['high pressure condensate return', 'jacket_white'], STM: ['low pressure steam, the coil\'s own', 'steam_red'], PD: ['pumped condensate discharge', 'jacket_white'],
-  FSP: ['fire standpipe', 'fsp_red'], CW: ['cold water', 'jacket_white'], S: ['soil', 'pipe_galv'], V: ['vent', 'pipe_galv'], SD: ['sump pump discharge', 'copper'] };
+  FSP: ['fire standpipe', 'fsp_red'], CW: ['cold water', 'jacket_white'], S: ['soil', 'pipe_galv'], V: ['vent', 'pipe_galv'], SD: ['sump pump discharge', 'black_paint'] };
 /** v2.17.1: the plumbing's (P-A-2, P-A-3): its own layer */
 const PLUMB = new Set(['FSP', 'CW', 'S', 'V', 'SD']);
 const rows = ([...D.pipes, ...P.pipes] as unknown as Row[]).map(q => ({ ...q, pts: q.pts.map(([x, e, z]) => [x, yOf(e), z] as V3) }));
@@ -27,7 +27,7 @@ export function buildPipes(w: World): { pipes: number; valves: number } {
   const tee = (k: number, p: V3, t: V3): Tee | null => { for (let j = 0; j < rows.length; j++) { if (j === k) continue; for (const l of legs[j]) { const s = dot(sub(p, l.a), l.t), L = len(sub(l.b, l.a)); if (s < 0.05 || s > L - 0.05 || len(sub(p, add(l.a, l.t, s))) > 0.02 || Math.abs(dot(l.t, t)) > 0.95) continue; return { p, t: l.t, A: l.A, R: l.R }; } } return null; };
   rows.forEach((q, k) => {
     const tag = `${PLUMB.has(q.sys) ? 'plumb:b6' : 'mech'}:pipe:${q.name.replace(/["' ,.]+/g, '_')}`, mat = q.mat ?? SYSTEM[q.sys][1], n = q.pts.length, what = `${q.size}" ${q.sys}: ${SYSTEM[q.sys][0]}`;
-    const f: PipeDef = { src: `${q.name} (${q.src})`, tag, size: q.size, ins: q.ins, mat, pts: q.pts, r: q.r, valves: q.valves.map(v => ({ ...v, system: q.sys })), flanges: q.flanges, fits: q.fits, what, mark: !'FSP S V'.includes(q.sys) && q.size >= 4 && !/header|to VS|to ACS/.test(q.name) || q.sys === 'PD' ? { ...MARK(q.sys), tees: ENDS } : undefined, hang: 10, end: q.end, tee: [q.joins ? null : tee(k, q.pts[0], legs[k][0].t), q.end ? null : tee(k, q.pts[n - 1], legs[k][n - 2].t)] }; valves += q.valves.length;
+    const f: PipeDef = { src: `${q.name} (${q.src})`, tag, size: q.size, ins: q.ins, mat, pts: q.pts, r: q.r, valves: q.valves.map(v => ({ ...v, system: q.sys })), flanges: q.flanges, fits: q.fits, what, mark: !'FSP S V'.includes(q.sys) && q.size >= 4 && !/header|to VS|to ACS/.test(q.name) || q.sys === 'PD' ? { ...MARK(q.sys), tees: ENDS } : undefined, hang: 10, end: q.end, begin: q.begin, tee: [q.joins || q.begin ? null : tee(k, q.pts[0], legs[k][0].t), q.end ? null : tee(k, q.pts[n - 1], legs[k][n - 2].t)] }; valves += q.valves.length;
     try { pipeRun(w, f); if (q.joins) reducer(w, f, q); } catch (e) { errors.push((e as Error).message); }
   });
   if (errors.length) throw new Error(errors.join('\n')); return { pipes: rows.length, valves };

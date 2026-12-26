@@ -9,6 +9,7 @@
 //   unreal/import/site.json  the materials (flat PBR values), the fixtures (rectangles in lumens), the sun for 2001-09-11 08:00 EDT, the
 //                            spawn and the benchmark's six stops, all in the same metres and axes
 // Nothing here is hand-placed: everything comes from the world model (src/), as the browser viewer's meshes do.
+import NET from '../../data/tower_a/b6_net.json';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildSite, BENCH_SPAWN, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
@@ -51,7 +52,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
   glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 },
   // v2.18.0: the machine rooms' paints, after the photographs (docs/readings/b6_b5_mep.md)
-  lens_amber: { base: [0.11, 0.024, 0.012], rough: 0.3 }, chw_green: { base: [0.022, 0.235, 0.115], rough: 0.45 }, steam_red: { base: [0.5, 0.085, 0.04], rough: 0.5 }, casing_cream: { base: [0.56, 0.46, 0.285], rough: 0.5 }, equip_blue: { base: [0.105, 0.145, 0.225], rough: 0.5 }, conduit_paint: { base: [0.44, 0.205, 0.11], rough: 0.5 },
+  lens_amber: { base: [0.11, 0.024, 0.012], rough: 0.3 }, chw_green: { base: [0.022, 0.235, 0.115], rough: 0.45 }, steam_red: { base: [0.5, 0.085, 0.04], rough: 0.5 }, casing_cream: { base: [0.56, 0.46, 0.285], rough: 0.5 }, equip_blue: { base: [0.105, 0.145, 0.225], rough: 0.5 }, conduit_paint: { base: [0.27, 0.28, 0.285], rough: 0.42 },
   equip_paint: { base: [0.225, 0.27, 0.255], rough: 0.5 }, equip_dark: { base: [0.1, 0.125, 0.135], rough: 0.5 }, belt_guard: { base: [0.62, 0.3, 0.04], rough: 0.55 }, galv_sheet: { base: [0.42, 0.435, 0.45], rough: 0.5 }, duct_canvas: { base: [0.52, 0.48, 0.4], rough: 0.95 }, valve_iron: { base: [0.075, 0.075, 0.08], rough: 0.65 }, valve_wheel: { base: [0.4, 0.05, 0.03], rough: 0.5 }, filter_blue: { base: [0.16, 0.3, 0.42], rough: 0.9 }, filter_media: { base: [0.66, 0.64, 0.56], rough: 0.98 }, coil_fins: { base: [0.6, 0.61, 0.62], rough: 0.5, metal: 1 }, coil_tube: { base: [0.62, 0.3, 0.18], rough: 0.45, metal: 1 }, jacket_white: { base: [0.68, 0.68, 0.65], rough: 0.85 }, jacket_canvas: { base: [0.6, 0.55, 0.44], rough: 0.95 }, pipe_black: { base: [0.04, 0.04, 0.043], rough: 0.6 }, copper: { base: [0.62, 0.3, 0.18], rough: 0.4, metal: 1 }, pipe_galv: { base: [0.4, 0.41, 0.42], rough: 0.55 }, cast_iron: { base: [0.055, 0.052, 0.05], rough: 0.8 }, panel_grey: { base: [0.32, 0.35, 0.36], rough: 0.45 }, conduit: { base: [0.45, 0.46, 0.47], rough: 0.45 }, breaker: { base: [0.03, 0.03, 0.032], rough: 0.4 }, gauge_face: { base: [0.82, 0.82, 0.79], rough: 0.4 }, band_green: { base: [0.03, 0.26, 0.1], rough: 0.5 }, band_yellow: { base: [0.75, 0.52, 0.03], rough: 0.5 }, band_orange: { base: [0.72, 0.22, 0.03], rough: 0.5 }, fa_red: { base: [0.5, 0.02, 0.02], rough: 0.4 },
 };
 const FALLBACK = { base: [0.5, 0.5, 0.5] as V3, rough: 0.8 };
@@ -137,10 +138,40 @@ function roundUV(s: Solid, N: V3): ((P: V3) => [number, number]) | null {
 const BLOCKED = new Set(['cmu', 'cmu_yellow', 'cmu_cream']), JOINT = 67 / 1024;
 const cmuUV = (N: V3): ((P: V3) => [number, number]) | null => { const l = Math.hypot(N[0], N[2]); if (l < 0.7) return null; const a: V3 = [N[2] / l, 0, -N[0] / l]; return P => [dot(P, a), P[1] * 80 / 64 + JOINT * CMU_M]; };
 
+/** v2.18.1: is this solid round about one of its axes: a ring of at least six faces, 46 degrees from one to the next at most (flat backs allowed)?  Then each of the ring's faces, by its number, with the
+ *  normals of its two neighbours: at an edge the two share, the shading takes the mean of both */
+const FLAT_LAYER = /^(str|col|brace|terrain|slurry|fdn|arch:(b\d|f\d|fdn|path|stair)):?/;
+function ringOf(s: Solid): Map<number, V3[]> | null {
+  if (s.cuts.length < 4 || s.smooth || FLAT_LAYER.test(s.tag)) return null;
+  for (const x of [2, 1, 0]) {
+    const [u, v] = [0, 1, 2].filter(i => i !== x), L: { k: number; n: V3; a: number }[] = []; let flat = true;
+    for (let k = 0; k < 6 + s.cuts.length; k++) { const n: V3 = k < 6 ? [0, 0, 0] : s.cuts[k - 6].slice(0, 3) as V3; if (k < 6) n[k >> 1] = k & 1 ? -1 : 1; if (Math.hypot(n[u], n[v]) < 0.55) continue; L.push({ k, n, a: Math.atan2(n[v], n[u]) }); }
+    if (L.length < 6) continue; L.sort((p, q) => p.a - q.a); const gap = L.map((p, i) => { let g = L[(i + 1) % L.length].a - p.a; if (g < 0 || L.length === 1) g += 2 * Math.PI; return g; }), wide = gap.filter(g => g > 0.81);
+    if (wide.length > 2 || wide.some(g => g < 1.3)) flat = false; if (!flat) continue;
+    const m = new Map<number, V3[]>(); L.forEach((p, i) => { const out: V3[] = [], pre = (i + L.length - 1) % L.length; if (gap[i] <= 0.81) out.push(L[(i + 1) % L.length].n); if (gap[pre] <= 0.81) out.push(L[pre].n); if (out.length) m.set(p.k, out); }); return m;
+  }
+  return null;
+}
+let rounded = 0;
+/** v2.18.4: turned pieces that meet on one axis with one radius are one surface where they bend by less than 50 degrees: at each such circle the normals (away from the axis, along it) that meet there */
+const RIMS = new Map<string, [number, number][]>();
+const rim = (s: Solid, e: 1 | -1): { key: string; n: [number, number]; g: number } => {
+  const A = s.basis[0], L = s.basis[2], q = s.prof!, r = Math.max(s.h[0] * (q.off ? 2 : 1), 0), rr = q.sl * e > 0 ? r - Math.abs(q.sl) * 2 * s.h[2] : r, g = (Math.abs(L[0]) > 1e-6 ? L[0] : Math.abs(L[1]) > 1e-6 ? L[1] : L[2]) > 0 ? 1 : -1, l = Math.hypot(1, q.sl);
+  const p = [0, 1, 2].map(k => s.c[k] + A[k] * q.off + L[k] * e * s.h[2]); return { key: [...p, rr].map(v => (Math.round(v * 2000) / 2000 + 0).toFixed(4)).join() + s.mat, n: [1 / l, g * q.sl / l], g };
+};
+const allTurned = (L: Solid[]) => { const T = L.filter(s => s.prof);
+  for (const s of T) for (const e of [1, -1] as const) { const { key, n } = rim(s, e), v = RIMS.get(key); if (v) v.push(n); else RIMS.set(key, [n]); }
+  for (const s of T) s.prof!.ends = ([1, -1] as const).map(e => { const { key, n, g } = rim(s, e), m = RIMS.get(key)!.filter(v => v[0] * n[0] + v[1] * n[1] > 0.64); return [m.reduce((t, v) => t + v[0], 0), m.reduce((t, v) => t + v[1], 0) * g]; }) as [[number, number], [number, number]]; };
+const profNormal = (s: Solid, l: V3, nL: V3): V3 | null => {
+  const q = s.prof!, a = l[0] - q.off, b = l[1], r = Math.hypot(a, b); if (r < 1e-7) return null; const w = Math.hypot(1, q.sl), here: V3 = [a / r / w, b / r / w, q.sl / w]; if (dot(here, nL) < 0.9) return null;   // (its ends, a flat cut)
+  const [x, y] = q.ends?.[l[2] > 0 ? 0 : 1] ?? [1, q.sl]; return unit([a / r * x, b / r * x, y]);
+};
+
 /** a solid's built faces into B, in metres (world) */
 function addSolid(B: Grow, s: Solid, faces = s.faces, mat = s.mat) {
   const smooth = onGrade(s), top = s.c[1] + s.h[1]; if (smooth) smoothed++;
   const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null;
+  const rings = s.prof ? null : ringOf(s); if (rings || s.smooth || s.prof) rounded++;
   for (let k = 0; k < 6 + s.cuts.length; k++) {
     if (!((faces >> k) & 1)) continue;
     const poly = meshFacePoly(s, k, cf); if (!poly) continue;
@@ -156,22 +187,30 @@ function addSolid(B: Grow, s: Solid, faces = s.faces, mat = s.mat) {
       const w = dirToWorld(s, l), x = w[0] + s.c[0]; let y = w[1] + s.c[1];
       if (smooth && Math.abs(y - top) < SURF_TOL) y = gradeEl(x) - 302;
       const P: V3 = [x * FT, y * FT, (w[2] + s.c[2]) * FT];
-      ids.push(B.vert(P, N, ring ? ring(P) : [dot(P, T), dot(P, Bt)]));   // metres along the face's axes, from the world's origin
+      let Nv = N; const near = rings?.get(k);
+      if (s.smooth) Nv = s.smooth([x, y, w[2] + s.c[2]], N) ?? N;
+      else if (s.prof) { const q = profNormal(s, l, nL); if (q) Nv = dirToWorld(s, q); }
+      else if (s.round) { const r = s.round, v: V3 = [x - r.p[0], y - r.p[1], w[2] + s.c[2] - r.p[2]], h = dot(v, r.d), q = unit([v[0] - r.d[0] * h, v[1] - r.d[1] * h, v[2] - r.d[2] * h]), c = dot(q, N); if (Math.abs(c) > 0.9) Nv = c < 0 ? [-q[0], -q[1], -q[2]] : q; }   // (rails, tube steel)
+      else if (near) {   // (the point lies on the edge to that neighbour whose plane it also meets)
+        const off = (j: number, n: V3) => { void j; let d = 0; if (s.cuts.length) { const c = s.cuts.find(q => q[0] === n[0] && q[1] === n[1] && q[2] === n[2]); d = c ? c[3] : Math.abs(n[0]) * s.h[0] + Math.abs(n[1]) * s.h[1] + Math.abs(n[2]) * s.h[2]; } return Math.abs(dot(n, l) - d); };
+        const q = near.filter((n, j) => off(j, n) < 1e-5 * (1 + Math.max(...s.h))); if (q.length) Nv = dirToWorld(s, unit([nL[0] + q[0][0], nL[1] + q[0][1], nL[2] + q[0][2]]));
+      }
+      ids.push(B.vert(P, Nv, ring ? ring(P) : [dot(P, T), dot(P, Bt)]));   // metres along the face's axes, from the world's origin
     }
     for (let i = 1; i + 1 < ids.length; i++) B.tri(ids[0], ids[i], ids[i + 1]);
   }
 }
 
-const t0 = Date.now();
+const t0 = Date.now(); process.on('exit', () => console.log(`${rounded} pieces shaded round`));
 const cullTxt = process.env.CULL ? fs.readFileSync(process.env.CULL, 'utf8') : '';   // (v2.14.2: the hidden faces as the page gets them: tools/baked_cull.mjs)
-const S = buildSite({ baked: cullTxt ? await decodeBaked(cullTxt) : null }), w = S.world;
+const S = buildSite({ baked: cullTxt ? await decodeBaked(cullTxt) : null }), w = S.world; allTurned(w.solids);
 console.log(`site built: ${w.solids.length} solids, ${w.emitters.length} emitters (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 const groups = new Map<string, Grow>(), unknown = new Set<string>();
 // v2.7.13: the trenches' cover plates, lifted aside in Unreal (WTCCover): each a mesh by itself, centred on the plate, and where it goes
 const covers: { mesh: string; c: V3 }[] = [];
 // v2.14.2, which mesh a face goes to: <layer>__<material>__<block>[__bolt | __in | __boltin].  Bolts and studs (70% of the triangles, each under 7") by
 // themselves, in 48 ft blocks: Unreal keeps them out of the bounced light's rays and the body's way, and draws them no farther than they can be seen
-// (unreal/scripts/build_site.py).  `in`: the faces inside the structure's concrete, drawn only while it is hidden (WTCSite).  A 96 ft block of over
+// (unreal/scripts/build_site.py).  `in`: the faces inside the structure's concrete, drawn only while it is hidden (WTCSite); v2.18.0 `base`: those under the framing or the ground, the same.  A 96 ft block of over
 // HEAVY triangles is split into 48 ft ones ("_h")
 const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.test(s.tag) && Math.max(...s.h) < 0.3;
 /** v2.17.2: a lamp's glass by its circuit: the nearest light of the list (a tube, a bulb, an EXIT sign's letters), that its breaker can darken it (WTCPlant) */
@@ -179,7 +218,7 @@ const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.ta
 const blockKey = (s: Solid, b: number) => `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${circuitOf(s)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number; rest: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; car: boolean }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
@@ -188,11 +227,11 @@ w.doors.forEach((d, i) => {
     for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
     for (let k = 0; k <= STEPS; k++) { const a = m.at(k / STEPS); let y = -a.yaw * 180 / Math.PI; if (k) while (Math.abs(y - yaw[k - 1]) > 180) y += y > yaw[k - 1] ? -360 : 360; at.push(toUE(a.p)); yaw.push(y); }
     const meshes = [...by].map(([mat, B]) => { const mesh = `${layerOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
-    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI };
+    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, car: /^elev:fe50:car:/.test(m.parts[0]?.s.tag ?? '') };
   });
   doors.push({ label: d.label, layer: layerOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels
-    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0 } : null,
+    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0, push: (d.valve.push ?? 0) * 30.48 } : null,
     // v2.17.0: how it stands at the start; its place in the plant (WTCPlant)
     start: !!d.valve && d.open > 0.5, plant: d.plant ? { id: d.plant.id, kind: d.plant.kind, system: d.plant.system, normal: d.plant.normal } : null });
 });
@@ -200,15 +239,25 @@ w.doors.forEach((d, i) => {
 const lifts = w.lifts.map((l, i) => {
   const of = new Map<Solid, string>(), pieces: { mesh: string; control: number; glow: string }[] = [], by = new Map<string, { B: Grow; o: V3; layer: string }>();
   for (const [name, list] of Object.entries(l.glow)) for (const s of list) of.set(s, name);
-  const put = (s: Solid, control: number, glow: string, o: V3) => {
-    if (onDoors.has(s) || !s.faces) return; onDoors.add(s); if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${layerOf(s.tag)}__${s.mat}__lift_${i}_${control < 0 ? 'x' : control}_${glow || 'x'}`;
-    let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), o, layer: layerOf(s.tag) })); groups.set(mesh, g.B); pieces.push({ mesh, control, glow }); doorMeshes.push({ mesh, c: [o[0] * FT, o[1] * FT, o[2] * FT], yaw: 0, leaf: false }); }
+  const car: typeof pieces = [], put = (s: Solid, control: number, glow: string, o: V3, part = '') => {
+    if (onDoors.has(s) || !s.faces) return; onDoors.add(s); if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${layerOf(s.tag)}__${s.mat}__lift_${i}_${part ? `car_${part}` : `${control < 0 ? 'x' : control}_${glow || 'x'}`}`;
+    let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), o, layer: layerOf(s.tag) })); groups.set(mesh, g.B); (part ? car : pieces).push({ mesh, control, glow }); doorMeshes.push({ mesh, c: [o[0] * FT, o[1] * FT, o[2] * FT], yaw: 0, leaf: !!part /* (the body stands on the car's floor: v2.18.3) */ }); }
     addSolid(g.B, { ...s, c: [s.c[0] - o[0], s.c[1] - o[1], s.c[2] - o[2]] });
   };
   l.controls.forEach((c, j) => { for (const s of c.parts) put(s, j, of.get(s) ?? '', c.at); });
   for (const [s, name] of of) put(s, -1, name, l.controls[0].at);
   for (const s of w.solids) if (/^elev:fe50:car:light:tube/.test(s.tag)) put(s, -1, 'tubes', l.controls[0].at);
-  return { name: l.name, circuit: l.circuit, doors: l.doors.map(d => w.doors.indexOf(d)), controls: l.controls.map(c => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48 })), pieces };
+  // v2.18.0: the car's own parts, each a mesh by itself: Lumen keeps the lamps' light on a mesh's faces in at most 12 flat pictures of it, and in the merged blocks of 96 ft the car's ceiling had none:
+  // the light it throws back was missing, and the car went dark as one looked down (the user).  They are also what moves when the car travels
+  // (v2.18.4: what is between the car and something that stays is stretched: a, b: how much of the car's way its foot and its head go: the hoist ropes, the compensating ropes under it, the travelling
+  // cables, whose loop goes half as far)
+  const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5] }, span = new Map<string, [number, number]>();
+  for (const s of w.solids) {
+    const m = /^elev:fe50:car:(\w+)/.exec(s.tag), own = /:hitch:rope$/.test(s.tag) ? 'hoistrope' : /:(carrope|cablea|cableb|cableloop)$/.exec(s.tag)?.[1] ?? (/^elev:fe50:governor:arm/.test(s.tag) ? 'governorarm' : m?.[1]); if (!own || onDoors.has(s)) continue;
+    put(s, -1, '', l.controls[0].at, own); if (WAY[own]) { const b = solidAABB(s), q = span.get(own) ?? [1e9, -1e9]; span.set(own, [Math.min(q[0], b.min[1]), Math.max(q[1], b.max[1])]); }
+  }
+  const way = (mesh: string) => { const n = /_car_(\w+)$/.exec(mesh)![1], [a, b] = WAY[n] ?? [1, 1], [z0, z1] = span.get(n) ?? [0, 1]; return { mesh, a, b, z0: z0 * 30.48, z1: z1 * 30.48 }; };
+  return { name: l.name, circuit: l.circuit, doors: l.doors.map(d => w.doors.indexOf(d)), controls: l.controls.map(c => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48 })), pieces, car: car.map(p => way(p.mesh)) };
 });
 // v2.17.0: the fans' and pumps' turning parts (WTCPlant): a mesh for each material, about a point of its shaft; and the air at the grilles and registers
 const rotors = w.rotors.map((r, i) => {
@@ -218,8 +267,15 @@ const rotors = w.rotors.map((r, i) => {
     let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), layer: layerOf(s.tag) })); groups.set(mesh, g.B); doorMeshes.push({ mesh, c: [r.at[0] * FT, r.at[1] * FT, r.at[2] * FT], yaw: 0, leaf: false }); }
     addSolid(g.B, { ...s, c: [s.c[0] - r.at[0], s.c[1] - r.at[1], s.c[2] - r.at[2]] });
   }
-  return { label: r.label, unit: r.unit, at: toUE(r.at), axis: [r.axis[0], r.axis[2], r.axis[1]], rpm: r.rpm, meshes: [...by.keys()] };
+  return { label: r.label, unit: r.unit, at: toUE(r.at), axis: [r.axis[0], r.axis[2], r.axis[1]], rpm: r.rpm, reach: r.reach * 30.48, meshes: [...by.keys()] };
 });
+// v2.18.2: the gauges' pointers, as the wheels: about a point of their pivots (WTCPlant turns them to what they read); what sounds, and where; the pipes as a net (tools/plans/b6_net.py)
+const needles = w.needles.map((r, i) => {
+  const by = new Map<string, Grow>();
+  for (const s of r.parts) { onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${layerOf(s.tag)}__${s.mat}__needle_${String(i).padStart(2, '0')}`; let B = by.get(mesh); if (!B) { by.set(mesh, (B = new Grow())); groups.set(mesh, B); doorMeshes.push({ mesh, c: [r.at[0] * FT, r.at[1] * FT, r.at[2] * FT], yaw: 0, leaf: false }); } addSolid(B, { ...s, c: [s.c[0] - r.at[0], s.c[1] - r.at[1], s.c[2] - r.at[2]] }); }
+  return { unit: r.unit, reads: r.reads, at: toUE(r.at), axis: [r.axis[0], r.axis[2], r.axis[1]], meshes: [...by.keys()] };
+});
+const sounders = w.sounders.map(s => ({ kind: s.kind, of: s.of, at: toUE(s.at) }));
 const vents = w.vents.map(v => ({ unit: v.unit, at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
 const HEAVY = 150000, weight = new Map<string, number>();
 for (const s of w.solids) if (!isBolt(s) && !onDoors.has(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
@@ -235,9 +291,9 @@ for (const s of w.solids) {
   const coats = new Map<string, number>(); if (s.paint) for (let k = 0; k < 6 + s.cuts.length; k++) { if (!((s.faces >> k) & 1)) continue; const f = solidFace(s.h, s.cuts, k); if (!f) continue; const m = faceMat(s, dirToWorld(s, f.n)); if (m !== s.mat) coats.set(m, (coats.get(m) ?? 0) | (1 << k)); }
   let coated = 0; for (const [m, mask] of coats) { coated |= mask; const k = blockKey({ ...s, mat: m }, BLOCK); let B = groups.get(k); if (!B) groups.set(k, (B = new Grow())); addSolid(B, s, mask, m); }
   // (v2.15.10: the sprayed fireproofing: with the architecture, so hiding that shows the steel)
-  if (s.spray && s.faces & ~s.inner) { const k = blockKey({ ...s, tag: 'arch:sfrm', mat: 'sfrm' }, BLOCK / 2) + '_h'; let B = groups.get(k); if (!B) groups.set(k, (B = new Grow())); addSolid(B, coatOf(s), s.faces & ~s.inner); }
+  if (s.spray && s.faces & ~s.inner & ~s.base) { const k = blockKey({ ...s, tag: 'arch:sfrm', mat: 'sfrm' }, BLOCK / 2) + '_h'; let B = groups.get(k); if (!B) groups.set(k, (B = new Grow())); addSolid(B, coatOf(s), s.faces & ~s.inner & ~s.base); }
   const bolt = isBolt(s), key = blockKey(s, BLOCK), half = bolt || weight.get(key)! > HEAVY;
-  for (const [faces, inn] of [[s.faces & ~s.inner & ~coated, ''], [s.faces & s.inner & ~coated, 'in']] as [number, string][]) {
+  for (const [faces, inn] of [[s.faces & ~s.inner & ~s.base & ~coated, ''], [s.faces & s.inner & ~coated, 'in'], [s.faces & s.base & ~coated, 'base']] as [number, string][]) {
     if (!faces) continue;
     const k = (half ? blockKey(s, BLOCK / 2) + '_h' : key) + (bolt || inn ? `__${bolt ? 'bolt' : ''}${inn}` : '');
     let B = groups.get(k); if (!B) groups.set(k, (B = new Grow()));
@@ -259,7 +315,7 @@ for (const s of w.solids) {
     if (n[1] >= 0) B.tri(a, b, c); else B.tri(a, c, b);
   };
   for (let i = 0; i < inner.length; i++) { const j = (i + 1) % inner.length; up(ins[i], ins[j], outs[j]); up(ins[i], outs[j], outs[i]); }
-  groups.set('surroundings__ground__ring', B);
+  groups.set('site__ground__ring', B);
 }
 // the axis probes: 1 m cubes, centred 10 / 20 / 30 m along +x / +y / +z
 const cube = (c: V3) => { const B = new Grow(); for (let a = 0; a < 3; a++) for (const sg of [-1, 1]) {
@@ -362,15 +418,15 @@ const info = {
   plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, trueColor(m)])) },
   ways: ways(),
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
-  rotors, vents, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
+  rotors, needles, sounders, net: NET, vents, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));
 console.log(`terrain on the continuous grade: ${smoothed} solids`);
 console.log(`trench covers, each by itself: ${covers.length}`);
 console.log(`doors: ${doors.length} leaves, ${doorMeshes.length} meshes`);
-console.log(`elevators: ${lifts.map(l => `${l.name}, ${l.controls.length} controls, ${l.pieces.length} meshes`).join('; ')}`);
-console.log(`the plant: ${doors.filter(d => d.plant).length} valves and switches, ${rotors.length} turning machines, ${vents.length} grilles, ${w.feeds.length} feeds`);
+console.log(`elevators: ${lifts.map(l => `${l.name}, ${l.controls.length} controls, ${l.pieces.length} meshes, ${l.car.length} of the car's own`).join('; ')}`);
+console.log(`the plant: ${doors.filter(d => d.plant).length} valves and switches, ${rotors.length} turning machines, ${needles.length} gauges, ${sounders.length} horns and bibbs, ${NET.valves.length} valves in a net of ${NET.n} stretches, ${vents.length} grilles, ${w.feeds.length} feeds`);
 console.log(`ways: ${info.ways.ladders.length} ladders, ${info.ways.climbs.length} steep stairs, ${info.ways.surfaces.length} gratings and stairs that sound (` +
   ['grate', 'stair'].map(k => `${k} ${info.ways.surfaces.filter(b => b.kind === k).length}`).join(', ') + ')');
 console.log(`wrote ${glb}: ${json.meshes.length} meshes, ${(tris / 1e6).toFixed(2)} M triangles, ${(total / 1048576).toFixed(0)} MB; materials ${mats.length - 1}` +

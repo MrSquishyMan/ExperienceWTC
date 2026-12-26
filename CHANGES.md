@@ -6,6 +6,37 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.18 — 2026-12-25 (v2.18.0's rest – v2.18.4) — B6 and B5: the machine room finished
+
+The user's review of the machine room, point by point, and what was still missing in it.
+
+### Added
+
+- **The PATH station's five machines:** track supply S11, mezzanine and office supply and return, with ducts, coils, pipes and motors.
+- **Controls with an effect:** START, STOP and selectors work; pilot lights tell the truth; looking at a control says what hangs on it and how it stands.  A shut valve cuts off what is really piped behind it.
+- **Temperature panels that open**, with gauges that move and their controllers and tubing inside.
+- **F.E. 50 travels** on inspection (INSP on, hold UP or DOWN): 7 1/2 ft, as far as its shaft is built.
+- **The wire mesh fence** by Stair J-4 with its lockable double gate.
+- **Electrical gear in detail,** after the user's photographs: breakers with their ratings, circuit directories, hinges, latches, danger signs; lamps on the motor control centres and the temperature panels.
+- **First sounds, soft:** machines, switches, valves, doors, water, the fire alarm's horns.
+
+### Changed or corrected
+
+- F.E. 50's car stays lit wherever one looks; the south condensate pit no longer shows rock.
+- **A locked door opens from neither side** until its key cylinder unlocks it.  A crouching player's name is not shown.
+- Every layer has its own switch; lighting fixtures and EXIT signs belong to Electrical.  Pipes and ducts go through slabs by real openings and end 1 – 2 ft past the outer walls; none ends in nothing.
+- Pipes on concrete bases or posts where they run low or are heavy; the west headers on concrete.
+- **The machines' shapes gone over:** flash tanks with dished ends and saddles that fit them, ribbed motors, rounded pumps and valves, handwheels with round rims, bolts and nuts on flanges.
+- Ducts hollow, round things round; conduits plain grey; valves turn about two times.
+
+### Handed on
+
+- **For the user's review.**  What was assumed is listed in `HANDOFF.md` §8, v2.18.4: above all the PATH machines' sizes and the temperature panels' make.
+- **Not fully tested:** the machines' test (someone was at the switches during it) and the full run over every door; the locks were tried on three doors.
+- Footsteps wait for recorded sounds.  F.E. 50's floor buttons wait for their floors.
+
+---
+
 ## v2.15 – v2.18.0 — 2026-12-25 (rounds v2.15.22 – v2.18.0's first part) — B6 and B5: the review, Freight Elevator 50's car, the machine room's work
 
 The same conversation as the section below, which went on over four version numbers.

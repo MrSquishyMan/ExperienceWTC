@@ -52,7 +52,9 @@ def steps_host():
     yield lambda: told('placed'); yield 1.0
     v = other(); p = told('placed'); check('the visitor where its own game has it', dist(xyz(v.get_actor_location()), p) < 5, f'{dist(xyz(v.get_actor_location()), p):.1f} cm off')
     pawn().set_eye_at(unreal.Vector(p[0] - 330, p[1] + 60, p[2] + 60), unreal.Rotator(roll=0, pitch=-6, yaw=-10)); say('host_eye', 1); yield 3.0
-    shot('host_sees_visitor'); yield 1.0; say('seen', 1)
+    shot('host_sees_visitor'); yield 1.0; a = v.shows_name()
+    say('duck', 1); yield lambda: told('ducked'); yield 1.0; b = v.shows_name(); shot('host_sees_no_name'); yield 1.0; say('stand', 1); yield lambda: told('stood'); yield 1.0
+    check("the visitor's name over its head, gone while it crouches, back when it stands", a and not b and v.shows_name(), f'{a}, {b}, {v.shows_name()}'); say('seen', 1)
     yield lambda: told('walked'); yield 0.6
     w = told('walked'); check('... and after it has walked', dist(xyz(other().get_actor_location()), w) < 8, f"{dist(xyz(other().get_actor_location()), w):.1f} cm off, {dist(w, p) / FT:.1f} ft walked")
     check("the visitor's flashlight on here too", other().is_torch_on(), other().is_torch_on())
@@ -90,6 +92,7 @@ def steps_visitor():
     a = unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.PlayerStart)[0].get_actor_location(); y = unreal.GameplayStatics.get_all_actors_of_class(world(), unreal.PlayerStart)[0].get_actor_rotation().yaw
     d = [math.cos(math.radians(y)), math.sin(math.radians(y))]
     p = pawn(); p.set_look(unreal.Rotator(roll=0, pitch=-5, yaw=y)); p.set_torch(True); p.drive(0, 0, False, False, False); yield 1.0; say('placed', xyz(p.get_actor_location()))
+    yield lambda: told('duck'); p.drive(0.0, 0.0, False, False, True); yield 1.0; say('ducked', 1); yield lambda: told('stand'); p.drive(0.0, 0.0, False, False, False); yield 1.0; say('stood', 1)
     yield lambda: told('seen'); p.drive(1.0, 0.0, False, False, False); yield 2.0; p.drive(0.0, 0.0, False, False, False); yield 1.0; say('walked', xyz(p.get_actor_location()))
     q = other().get_actor_location(); e = p.get_actor_location(); v = [q.x - e.x, q.y - e.y, q.z - e.z]; p.set_look(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(v[2] - 60, math.hypot(v[0], v[1]))), yaw=math.degrees(math.atan2(v[1], v[0])))); yield 2.0; shot('visitor_sees_host'); yield 1.0
     yield lambda: told('changed'); yield 2.5

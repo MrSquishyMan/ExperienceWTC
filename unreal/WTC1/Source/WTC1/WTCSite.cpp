@@ -91,7 +91,7 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 		if (!M || !M->GetName().Split(TEXT("__"), &Layer, &Rest)) continue;
 		TArray<FString> Part;
 		Rest.ParseIntoArray(Part, TEXT("__"));
-		Pieces.Add({ *It, Layer, Part.Num() > 2 && Part[2].EndsWith(TEXT("in")) });
+		Pieces.Add({ *It, Layer, Part.Num() < 3 ? 0 : Part[2].EndsWith(TEXT("in")) ? 1 : Part[2].EndsWith(TEXT("base")) ? 2 : 0 });
 		++PerLayer.FindOrAdd(Layer);
 	}
 	FString Summary;
@@ -162,11 +162,12 @@ void UWTCSite::OnWorldBeginPlay(UWorld& InWorld)
 
 void UWTCSite::Apply(const UWTCSettings& S)
 {
+	const bool bBase = S.IsLayerShown(TEXT("structural")) && S.IsLayerShown(TEXT("site")), bBoth = bBase && S.IsLayerShown(TEXT("concrete"));
 	for (const FPiece& P : Pieces)
 	{
 		AStaticMeshActor* A = P.Actor.Get();
 		if (!A) continue;
-		const bool bShow = S.IsLayerShown(P.Layer) && (!P.bInner || !S.IsLayerShown(TEXT("concrete")));
+		const bool bShow = S.IsLayerShown(P.Layer) && (P.Inner == 0 || (P.Inner == 1 ? !bBoth : !bBase));
 		if (A->IsHidden() == bShow)
 		{
 			A->SetActorHiddenInGame(!bShow);
@@ -174,7 +175,7 @@ void UWTCSite::Apply(const UWTCSettings& S)
 		}
 	}
 	SetPlain(S.bPlainColour && PlainPost);
-	SetLamps(S.IsSystemWorking(TEXT("electrical")) && !bPlainNow, !bPlainNow);
+	SetLamps(S.IsSystemWorking(TEXT("electrical")) && !bPlainNow, S.IsLayerShown(TEXT("electrical")) && !bPlainNow);   // (v2.18.4: the fixtures are the electrical layer's: a hidden EXIT sign throws no light)
 }
 
 void UWTCSite::SetLamps(bool bOn, bool bExits)
@@ -289,8 +290,8 @@ int32 UWTCSite::Count(const FString& Layer, int32 What) const
 	for (const FPiece& P : Pieces)
 	{
 		const AStaticMeshActor* A = P.Actor.Get();
-		if (!A || (!Layer.IsEmpty() && P.Layer != Layer) || P.bInner != (What >= 3)) continue;
-		const bool bOk = What == 0 || What == 3 || (What == 4 && !A->IsHidden()) || (What == 1 && !A->IsHidden()) || (What == 2 && A->GetActorEnableCollision());
+		if (!A || (!Layer.IsEmpty() && P.Layer != Layer) || P.Inner != (What < 3 ? 0 : What < 5 ? 1 : 2)) continue;
+		const bool bOk = What == 0 || What == 3 || (What == 4 && !A->IsHidden()) || What == 5 || (What == 6 && !A->IsHidden()) || (What == 1 && !A->IsHidden()) || (What == 2 && A->GetActorEnableCollision());
 		if (bOk) ++N;
 	}
 	return N;

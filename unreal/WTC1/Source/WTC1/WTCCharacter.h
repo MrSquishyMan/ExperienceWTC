@@ -48,6 +48,9 @@ public:
 	 *  Run (Shift), Jump (Space; up when flying), Crouch (Ctrl or C; down when flying) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void Drive(float Forward, float Right, bool bRun, bool bJump, bool bCrouch);
+	/** v2.18.4 (the user): whether the others see its name over its head: not while it crouches */
+	UFUNCTION(BlueprintPure, Category = "WTC")
+	bool ShowsName() const { return !bIsCrouched; }
 
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void StopDriving() { bDriven = false; }

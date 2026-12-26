@@ -39,6 +39,19 @@ struct FWTCLiftGlow
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
 };
 
+/** v2.18.4: a piece of the car, or of what hangs between it and something that stays (a rope, a cable: stretched): how much of the car's way its foot (Z0, cm) and its head (Z1) go */
+USTRUCT(BlueprintType)
+struct FWTCLiftPart
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TObjectPtr<AWTCDoorPiece> Piece;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float A = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float B = 1.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Z0 = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Z1 = 1.f;
+};
+
 USTRUCT()
 struct FWTCLiftState
 {
@@ -61,6 +74,9 @@ struct FWTCLiftState
 	UPROPERTY() FName Held;
 	UPROPERTY() bool bB6 = false;
 	UPROPERTY() bool bLantern = false;
+	/** v2.18.4: how far it stands over B6 (ft), how fast it goes up (ft a second) */
+	UPROPERTY() float Pos = 0.f;
+	UPROPERTY() float Vel = 0.f;
 	/** strokes given so far: of the arrival bell, of the buzzer */
 	UPROPERTY() uint8 Chimes = 0;
 	UPROPERTY() uint8 Buzzes = 0;
@@ -81,6 +97,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftGlow> Glows;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoor>> Doors;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftPart> Car;
+
 	/** a control is pressed, or a switch turned; and let go */
 	UFUNCTION(BlueprintCallable, Category = "WTC") void Press(FName Id);
 	UFUNCTION(BlueprintCallable, Category = "WTC") void Release();
@@ -100,6 +118,10 @@ public:
 	/** how bright its car's lamps are set, in lumens together */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetLumens() const;
 
+	/** v2.18.4: feet over B6, feet a second */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetPos() const { return S.Pos; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetVel() const { return S.Vel; }
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
@@ -111,6 +133,15 @@ private:
 	UFUNCTION() void OnRep_S() { Show(); }
 
 	float OpenFor = 0.f;
+	/** the car's way: by inspection, or home; the pieces, lamps and doors brought to where it stands */
+	void Travel(float Dt);
+	void Carry();
+	bool Moves(const FWTCLiftControl& C) const { return C.Id != TEXT("hall"); }
+	double Shift() const { return Stands * 30.48; }
+	float Stands = 0.f;
+	TArray<FVector> CarAt, LampAt;
+	TMap<TObjectPtr<AWTCDoorPiece>, FVector> GlowAt;
+	UPROPERTY() TObjectPtr<UAudioComponent> Hum;
 	/** how far each control is moved now */
 	TArray<float> Moved;
 	uint8 ChimesHeard = 0, BuzzesHeard = 0;

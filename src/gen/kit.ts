@@ -17,8 +17,10 @@ export class Kit {
   constructor(readonly w: World, readonly f: Frame, readonly src: string, readonly tag: string) {}
   at(z: number, y: number, d: number): V3 { const { o, z: Z, y: Y, d: D } = this.f; return [0, 1, 2].map(k => o[k] + Z[k] * z + Y[k] * y + D[k] * d) as V3; }
   dir(z: number, y: number, d: number): V3 { const { z: Z, y: Y, d: D } = this.f; return [0, 1, 2].map(k => Z[k] * z + Y[k] * y + D[k] * d) as V3; }
-  private put(c: V3, h: V3, axes: [V3, V3, V3], cuts: Plane[], mat: string, what: string, tag: string): Solid {
-    return this.w.solid({ c, h, axes, cuts, mat, src: `${this.src}: ${what}`, tag: `${this.tag}:${tag}`, collide: this.collide, texel: 1 / 16 });
+  private put(c: V3, h: V3, axes: [V3, V3, V3], cuts: Plane[], mat: string, what: string, tag: string, prof?: { off: number; sl: number }): Solid {
+    const s = this.w.solid({ c, h, axes, cuts, mat, src: `${this.src}: ${what}`, tag: `${this.tag}:${tag}`, collide: this.collide, texel: 1 / 16 });
+    if (prof) { const [a, b] = [s.basis[2], axes[2]]; s.prof = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0 ? { off: prof.off, sl: -prof.sl } : prof; }   // (a left-handed frame's third axis is turned round)
+    return s;
   }
   box(z0: number, y0: number, d0: number, z1: number, y1: number, d1: number, mat: string, what: string, tag: string) {
     return this.put(this.at((z0 + z1) / 2, (y0 + y1) / 2, (d0 + d1) / 2), [Math.abs(z1 - z0) / 2, Math.abs(y1 - y0) / 2, Math.abs(d1 - d0) / 2], [this.f.z, this.f.y, this.f.d], [], mat, what, tag);
@@ -47,15 +49,15 @@ export class Kit {
       for (let k = 0; k < N; k++) { if (round && k % (N / 4) === 0) continue; const t = 2 * Math.PI * k / N; cuts.push([Math.cos(t), Math.sin(t), sl, c0]); }
       if (cut) cuts.push([cut[0], cut[1], 0, cut[2]]);
       const m = (p[0] + q[0]) / 2;
-      if (this.fine && !cut) {
+      if ((this.fine || R > 0.2 && /^(mech|elec|fp|plumb)/.test(this.tag)) && !cut) {   // (v2.18.4: the machines' thick ones always)
         for (const h of [1, -1]) {
           const half: Plane[] = [];
           for (let k = -12; k <= 12; k++) { if (round && k % 12 === 0) continue; const t = 2 * Math.PI * k / 48; half.push([h * Math.cos(t), Math.sin(t), sl, c0 - Math.cos(t) * R / 2]); }
-          this.put([0, 1, 2].map(k => o[k] + Lw[k] * m + Aw[k] * h * R / 2) as V3, [R / 2, R, len / 2], [Aw, Bw, Lw], half, mat, what, tag);
+          this.put([0, 1, 2].map(k => o[k] + Lw[k] * m + Aw[k] * h * R / 2) as V3, [R / 2, R, len / 2], [Aw, Bw, Lw], half, mat, what, tag, { off: -h * R / 2, sl });
         }
         continue;
       }
-      this.put([0, 1, 2].map(k => o[k] + Lw[k] * m) as V3, [R, R, len / 2], [Aw, Bw, Lw], cuts, mat, what, tag);
+      this.put([0, 1, 2].map(k => o[k] + Lw[k] * m) as V3, [R, R, len / 2], [Aw, Bw, Lw], cuts, mat, what, tag, { off: 0, sl });
     }
   }
   /** a flat head Phillips screw, its head a hair proud of the face at O, seen from `out` (+1 / -1 along the axis) */

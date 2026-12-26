@@ -46,6 +46,10 @@ struct FWTCDoorMover
 	/** v2.15.17: an exit device's crossbar: the pitch it is pushed in by (0: nothing to push) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	float Press = 0.f;
+
+	/** v2.18.4: the elevator car's leaf, not the landing's */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	bool bCar = false;
 };
 
 UCLASS()
@@ -109,13 +113,17 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	float Rest = 0.f;
 
-	bool IsValve() const { return Turns != 0.f; }
+	/** v2.18.2: a push button: how far (cm) it goes in along ValveAxis instead of turning */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float Push = 0.f;
+
+	bool IsValve() const { return Turns != 0.f || Push != 0.f; }
 
 	/** v2.17.0: how it stands when the game starts (a valve open, a switch on in ordinary running) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool bStartOpen = false;
 
-	/** v2.17.0: its name, kind (valve, switch, breaker; v2.17.3: detector, station, reset) and system in the plant (AWTCPlant); none: a door */
+	/** v2.17.0: its name, kind (valve, switch, breaker; v2.17.3: detector, station, reset; v2.18.2: stop, start) and system in the plant (AWTCPlant); none: a door */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	FName PlantId;
 
@@ -135,12 +143,15 @@ public:
 	/** is this point on the key cylinder (as the leaf stands now)? */
 	bool OnLock(const FVector& P) const;
 
-	/** locked for whoever stands there: shut, keyed, and seen from the cylinder's side; from the other side the knob or the crossbar always lets out */
+	/** locked and shut: it opens from neither side, by knob or crossbar, until its key cylinder unlocks it (v2.18.4, the user: "the door absolutely cannot open unless its unlocked") */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
-	bool LockedFor(FVector Eye) const;
+	bool IsLockedShut() const;
 
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsKeyed() const { return bKeyed; }
+
+	/** v2.18.4: an elevator's: its car's leaf goes with the car (cm over the landing) */
+	void SetCarShift(double Up) { CarShift = Up; Place(); }
 
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetKeyed(bool bOn, bool bNote = true);
@@ -150,7 +161,7 @@ public:
 
 	/** open it if closed (or closing), close it if open (or opening); a pair's leaves together */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
-	void Toggle() { if (Locked.IsEmpty() && !Lift && !(PlantKind == TEXT("detector") && IsOpening())) Tell(!IsOpening());   /* a detector in alarm stays so until the panel is reset */ }
+	void Toggle() { if (Locked.IsEmpty() && !(IsLockedShut() && !IsOpening()) && !Lift && !(PlantKind == TEXT("detector") && IsOpening()) && !(PlantKind == TEXT("stop") && !IsOpening())) Tell(!IsOpening());   /* a detector in alarm stays so until the panel is reset, a STOP pressed until START is */ }
 
 	/** told to open or to close (by hand, or by the host); bNote: the visitors are told */
 	void Tell(bool bOpen, bool bNote = true);
@@ -171,6 +182,9 @@ protected:
 	virtual void Tick(float DeltaSeconds) override;
 
 private:
+	/** v2.18.4: a door of the building is heard: its latch as it opens, its leaf home in the frame */
+	void Sound(bool bShut) const;
+	double CarShift = 0.0;
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
 	TObjectPtr<USceneComponent> Hinge;
 

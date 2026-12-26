@@ -1,5 +1,9 @@
 #include "WTCDoor.h"
 
+#include "Kismet/GameplayStatics.h"
+#include "Sound/SoundAttenuation.h"
+#include "Sound/SoundWave.h"
+#include "WTCPlant.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
@@ -13,7 +17,7 @@ namespace
 	constexpr float FT = 30.48f;
 	constexpr float SHUTS_AFTER = 3.f;   // seconds (src/gen/door.ts CLOSER; the user: "you can just make it close after 3 sec")
 	constexpr float PUSH = 0.16f, LET = 0.3f;   // v2.15.17: the crossbar's seconds in and out
-	constexpr float WHEEL = 0.25f;       // a valve's wheel: of its way a second (five turns in 4 s)
+	constexpr float WHEEL = 0.7f;        // a valve's wheel: of its way a second (v2.18.0, the user: a couple of turns, and quickly: two in 1.4 s)
 	constexpr float HANDLE = 6.f;        // v2.17.0: a lever, a breaker's handle
 	constexpr float ON_LOCK = 2.5f * 2.54f;
 	constexpr float PACE = 0.9f;         // of the swing a second (the viewer's)
@@ -47,12 +51,33 @@ void AWTCDoor::BeginPlay()
 
 FString AWTCDoor::Hint() const
 {
-	const bool bValve = PlantKind.IsNone() || PlantKind == TEXT("valve"), bOn = IsOpening();
+	// v2.18.2: and under it what hangs on it, and how that stands now (AWTCPlant::Says)
+	const AWTCPlant* Plant = PlantId.IsNone() ? nullptr : AWTCPlant::Of(GetWorld());
+	const FString What = Plant ? Plant->Says(this) : FString();
+	const FString L = Label + (What.IsEmpty() ? FString() : TEXT("\n") + What);
+	const bool bValve = PlantKind.IsNone() || PlantKind == TEXT("valve") || PlantSystem == TEXT("AIR"), bOn = IsOpening();
 	const FString Do = bValve ? (bOn ? TEXT("E   close the valve") : TEXT("E   open the valve")) : (bOn ? TEXT("E   switch off") : TEXT("E   switch on"));
-	if (PlantKind == TEXT("detector")) return (bOn ? FString(TEXT("in alarm until the panel is reset: ")) : FString(TEXT("E   test it with the magnet: "))) + Label;
-	if (PlantKind == TEXT("station")) return (bOn ? FString(TEXT("E   set back: ")) : FString(TEXT("E   press: "))) + Label;
-	if (PlantKind == TEXT("reset")) return FString(TEXT("E   reset: ")) + Label;
-	return PlantId.IsNone() ? Do : Do + TEXT(": ") + Label;
+	if (PlantKind == TEXT("detector")) return (bOn ? FString(TEXT("in alarm until the panel is reset: ")) : FString(TEXT("E   test it with the magnet: "))) + L;
+	if (PlantKind == TEXT("station")) return (bOn ? FString(TEXT("E   set back: ")) : FString(TEXT("E   press: "))) + L;
+	if (PlantKind == TEXT("reset")) return FString(TEXT("E   reset: ")) + L;
+	if (PlantKind == TEXT("start")) return FString(TEXT("E   press: ")) + L;
+	if (PlantKind == TEXT("stop")) return FString(bOn ? TEXT("E   press: ") : TEXT("pressed in, START lets it run again: ")) + L;
+	return PlantId.IsNone() ? Do : Do + TEXT(": ") + L;
+}
+
+void AWTCDoor::Sound(bool bShut) const
+{
+	// (the valves, switches and buttons have their own: AWTCPlant::Clack; the elevator's doors theirs)
+	if (IsValve() || Lift || !GetWorld() || !GetWorld()->IsGameWorld() || GetWorld()->GetTimeSeconds() < 1.0) return;
+	static TWeakObjectPtr<USoundAttenuation> Near;
+	if (!Near.IsValid())
+	{
+		USoundAttenuation* A = NewObject<USoundAttenuation>(GetTransientPackage()); A->AddToRoot(); FSoundAttenuationSettings& Q = A->Attenuation;
+		Q.bAttenuate = Q.bSpatialize = true; Q.AttenuationShapeExtents = FVector(4.f * FT); Q.FalloffDistance = 60.f * FT; Q.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound; Q.dBAttenuationAtMax = -40.f; Near = A;
+	}
+	const bool bSmall = Reach < 1.7f * FT || Label.StartsWith(TEXT("panel door"));   // (a cabinet's)
+	if (USoundWave* W = LoadObject<USoundWave>(nullptr, bShut ? TEXT("/Game/Audio/S_Door_Shut.S_Door_Shut") : TEXT("/Game/Audio/S_Door_Open.S_Door_Open")))
+		UGameplayStatics::PlaySoundAtLocation(this, W, GetActorLocation() + FVector(0.0, 0.0, bSmall ? 0.0 : 3.5 * FT), bSmall ? 0.3f : 0.6f, bSmall ? 1.5f : 0.96f + 0.08f * FMath::Frac(Index * 0.37f), 0.f, Near.Get());
 }
 
 void AWTCDoor::Setup(FVector At, float Yaw, int32 InSwing, float Width, float Height, float Thick)
@@ -72,7 +97,7 @@ void AWTCDoor::Tell(bool bOpen, bool bNote)
 	{
 		if (!D) continue;
 		D->Target = bOpen ? 1.f : 0.f; D->Held = 0.f; D->bShutting = false;
-		if (bOpen && D->Open == 0.f) D->bPushed = D->FromBarSide();
+		if (bOpen && D->Open == 0.f) { D->bPushed = D->FromBarSide(); if (D == this) Sound(false); }
 		D->SetActorTickEnabled(true);
 		if (bNote) D->Note();
 	}
@@ -99,10 +124,10 @@ bool AWTCDoor::OnLock(const FVector& P) const
 	return FVector::Dist(At, P) < ON_LOCK;
 }
 
-bool AWTCDoor::LockedFor(FVector Eye) const
+bool AWTCDoor::IsLockedShut() const
 {
 	const AWTCDoor* K = KeyLeaf();
-	return K && K->bKeyed && Open == 0.f && FVector::DotProduct(Eye - K->LockAt, K->LockOut) > 0.0;
+	return K && K->bKeyed && Open == 0.f;
 }
 
 void AWTCDoor::SetKeyed(bool bOn, bool bNote)
@@ -136,9 +161,10 @@ void AWTCDoor::Place()
 	if (IsValve())
 	{
 		// (seen from before the wheel it opens against the clock: Unreal's left-handed turn about an axis pointing at one goes with it)
+		const FVector In = ValveAxis.GetSafeNormal() * (-Push * FMath::Abs(Rest - Open));   // (v2.18.2: a button goes in)
 		const FQuat T(ValveAxis.GetSafeNormal(), FMath::DegreesToRadians(static_cast<double>((Rest - Open) * Turns * 360.f)));
 		for (const FWTCDoorMover& M : Movers) if (!M.At.IsEmpty() && !M.Yaw.IsEmpty())
-			for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(M.At[0], T * FQuat(FRotator(0.f, M.Yaw[0], 0.f)));
+			for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(M.At[0] + In, T * FQuat(FRotator(0.f, M.Yaw[0], 0.f)));
 		return;
 	}
 	for (const FWTCDoorMover& M : Movers)
@@ -147,7 +173,7 @@ void AWTCDoor::Place()
 		if (N < 1) continue;
 		const float X = FMath::Clamp(Open, 0.f, 1.f) * N;
 		const int32 K = FMath::Min(FMath::FloorToInt32(X), N - 1);
-		const FVector P = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(X - K));
+		const FVector P = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(X - K)) + FVector(0.0, 0.0, M.bCar ? CarShift : 0.0);
 		const FRotator R(M.Press * FMath::SmoothStep(0.f, 1.f, Pressed), FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), 0.f);
 		for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(P, R);
 	}
@@ -193,6 +219,6 @@ void AWTCDoor::Tick(float Dt)
 	}
 	if (bShutting && InWay()) return;
 	Open += FMath::Sign(Target - Open) * FMath::Min(FMath::Abs(Target - Open), Dt * (IsValve() ? (FMath::Abs(Turns) < 1.f ? HANDLE : WHEEL) : PACE));
-	if (Open == Target) bShutting = false;
+	if (Open == Target) { bShutting = false; if (Open == 0.f) Sound(true); }
 	Place();
 }

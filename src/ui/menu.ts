@@ -4,7 +4,7 @@
 import { MENU_STILL } from './menu_still';
 import { uiSound } from './sound';
 import { settings, changed, setVisible, setWorking, resetSettings, type Settings } from './settings';
-import { LAYERS, ELEVATORS, layerOfSystem } from '../world/layers';
+import { LAYERS } from '../world/layers';
 
 export interface MenuHandlers {
   explore(): void;          // start walking the site from the spawn
@@ -183,7 +183,7 @@ export class Menu {
   }
   private layers(body: HTMLElement) {
     const head = document.createElement('p'); head.style.color = '#8d897f';
-    head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure, and of the architecture the curbs, ramps, stairs, ladders and railings; the other layers are empty until their parts arrive.';
+    head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, Freight Elevator 50 and the mechanical, plumbing, electrical and fire alarm work of B6 and B5. A hidden layer no longer stops you: hide the floor and you fall.';
     body.append(head);
     const t = document.createElement('table'); t.innerHTML = '<tr><th>Layer</th><th>Visible</th><th>Working</th></tr>'; body.append(t);
     const redraw = () => this.options('layers');
@@ -195,14 +195,10 @@ export class Menu {
       tr.append(a, b, c); t.append(tr);
     };
     for (const L of LAYERS) {
-      const vis = L.id === 'structural' ? this.toggle(true, () => undefined, true) : this.toggle(settings.visible[L.id], v => { setVisible(L.id, v); redraw(); });
+      const vis = this.toggle(settings.visible[L.id], v => { setVisible(L.id, v); redraw(); });
       const work = L.system ? this.toggle(settings.working[L.system], v => { setWorking(L.system!, v); redraw(); }) : null;
       vis.dataset.layer = L.id; if (work) work.dataset.system = L.system!;
       add(L.name, L.note, vis, work);
-      if (L.id === 'architectural') {
-        const w = this.toggle(settings.working.elevators, v => { setWorking('elevators', v); redraw(); }); w.dataset.system = 'elevators';
-        add('&nbsp;&nbsp;↳ ' + ELEVATORS.name, ELEVATORS.note + (settings.visible[layerOfSystem('elevators')] ? '' : ' (hidden)'), null, w);
-      }
     }
   }
   private controls(body: HTMLElement) {

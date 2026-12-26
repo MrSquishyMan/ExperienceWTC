@@ -69,6 +69,18 @@ def steps():
     # attendant's: it stands open; UP let go opens it again
     yield from look('att'); yield 0.3; pawn.use(); yield from look('open'); yield 0.3; pawn.use(); yield 1.4; lift.release(); yield 7.0; a = o(); yield from look('up'); yield 0.3; pawn.use(); yield 0.2; u = lit('up'); yield 1.3; b = o(); lift.release(); yield 1.4
     check("attendant's service: it stands open, UP held shuts it, let go it opens again", a > 0.999 and u and b == 0 and o() > 0.999, f'{a:.2f}, {b:.2f}, {o():.2f}'); yield from look('att'); yield 0.3; pawn.use(); yield 0.2
+    # v2.18.4: inspection: UP held shuts the door and takes the car up, the body with it; let go it stands; the doors stay locked; switched off it comes home by itself
+    pos = lift.get_pos; feet = lambda: pawn.get_actor_location().z - 5.9 / 2 * FT - floor
+    yield from look('insp'); yield 0.3; pawn.use(); yield 0.2; yield from look('up'); yield 0.3; f0 = feet(); pawn.use(); yield 1.0; m0 = lift.get_vel(); yield 3.6; m1 = lift.get_vel(); u = lit('up') and lit('readup'); lift.release(); yield 1.4; p1, f1 = pos(), feet(); yield 0.8
+    check('on inspection UP takes the car up, whoever rides stands on its floor', on('insp') and m1 > 1.2 and u and p1 > 2.0 and pos() == p1 and abs((f1 - f0) / FT - p1) < 0.12, f'{p1:.2f} ft up, the feet {(f1 - f0) / FT:.2f}; {m0:.2f}, {m1:.2f} ft/s'); shot('13_under_way'); yield 0.4
+    def look2(i):   # (as look, the car standing elsewhere)
+        p, q = before(C[i], 1.8); k = pos() * FT; p, q = [p[0], p[1], p[2] + k], [q[0], q[1], q[2] + k]; view(p, q, False); yield 0.3
+        for _ in range(2): e = pc.get_editor_property('player_camera_manager').get_camera_location(); view([e.x, e.y, e.z], q, False); yield 0.12
+    yield from look2('open'); yield 0.3; h = pawn.get_hint(); pawn.use(); yield 1.0; lift.release(); check('away from its landing the door stays locked, its controls went with it', o() == 0 and 'open the door' in h, repr(h))
+    view([X0 + 2.0 * FT, piv[1] - 5.5 * FT, floor + 1.0 * FT], [X0 - 1 * FT, piv[1] - 3 * FT, floor + 4 * FT]); yield 1.2; shot('14_below_it'); yield 0.4; view([X0 + 1.6 * FT, piv[1] - 6.8 * FT, floor + 15.4 * FT], [X0 - 1 * FT, piv[1] - 4 * FT, floor + 13 * FT]); yield 1.2; shot('15_its_roof'); yield 0.4
+    yield from look2('up'); yield 0.3; pawn.use(); yield 7.0; p2 = pos(); lift.release(); yield 0.3; check('it stops where the shaft is built to', abs(p2 - 7.5) < 1e-3, f'{p2:.3f} ft')
+    yield from look2('insp'); yield 0.3; pawn.use(); yield 9.0; e = feet(); check('off inspection it comes back to B6 by itself', pos() == 0 and not on('insp') and abs(e - f0) < 4, f'{pos():.3f} ft, the feet {(e - f0) / 2.54:+.1f}"')
+    yield from look('open'); yield 0.3; pawn.use(); yield 1.4; lift.release()
     # somebody in the doorway
     view([X0, piv[1] + 0.3 * FT, EYE], [X0, piv[1] + 9 * FT, EYE], False); yield 8.5; check('it waits while somebody stands in the doorway', o() > 0.999, f'{o():.2f}')
     pawn.drive(1.0, 0.0, False, False, False); yield 0.9; pawn.drive(0.0, 0.0, False, False, False); yield 7.6; e = pawn.get_actor_location(); check('and shuts behind who has walked out', o() == 0 and e.y > piv[1] + 2 * FT, f'{o():.2f}, {(e.y - piv[1]) / FT:.1f} ft out')

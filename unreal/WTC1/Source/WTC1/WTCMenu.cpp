@@ -97,7 +97,8 @@ namespace
 		TAttribute<bool> Full;
 	};
 
-	/** v2.14.11: the other players' names over their heads, seen through the walls too, as the old project's: how one finds the other in a basement */
+	/** v2.14.11: the other players' names over their heads, seen through the walls too, as the old project's: how one finds the other in a basement;
+	 *  not over who crouches (v2.18.4, the user) */
 	class SWTCNames : public SLeafWidget
 	{
 	public:
@@ -117,7 +118,7 @@ namespace
 			for (TActorIterator<AWTCCharacter> It(O->GetWorld()); It; ++It)
 			{
 				const APlayerState* P = It->GetPlayerState();
-				if (It->IsLocallyControlled() || !P) continue;
+				if (It->IsLocallyControlled() || !P || !It->ShowsName()) continue;
 				const FVector Head = It->GetActorLocation() + FVector(0.0, 0.0, It->GetSimpleCollisionHalfHeight() + 22.0);
 				FVector2D At;
 				if (!UGameplayStatics::ProjectWorldToScreen(O, Head, At, false)) continue;
@@ -665,7 +666,7 @@ TSharedRef<SWidget> SWTCMenu::LayersRows()
 		SNew(SBox).Visibility_Lambda([] { return UWTCSettings::Read().GetHostMask() >= 0 ? EVisibility::Visible : EVisibility::Collapsed; })
 		[Para(INVTEXT("You are visiting: the layers and the systems are the host's. Your own are back when you leave."))]
 	];
-	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure, and of the architectural layer the stairs, ladders, railings, curbs and ramps, a few walls, the trenches' covers and the PATH tracks; the other layers are empty until their parts arrive, and no system works yet (the switches are kept for when they do). A hidden layer's pieces no longer stop you."), true)];
+	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, Freight Elevator 50 and the mechanical, plumbing, electrical and fire alarm work of B6 and B5. A hidden layer's pieces no longer stop you: hide the floor and you fall."), true)];
 	auto Head = [](const FText& T, bool bCentre)
 	{
 		return SNew(STextBlock).Text(T).Font(Font(TEXT("Regular"), 11.f, 120)).ColorAndOpacity(SmallC()).Justification(bCentre ? ETextJustify::Center : ETextJustify::Left);
@@ -694,14 +695,14 @@ TSharedRef<SWidget> SWTCMenu::LayersRows()
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[SNew(SBox).WidthOverride(96.f).HAlign(HAlign_Center)[Work.IsValid() ? Work.ToSharedRef() : Dash()]]
 		];
 	};
-	Add(INVTEXT("Structural: framing"), INVTEXT("the steel, the deck and gratings, the slurry wall and the ground: always on"), Toggle(TEXT("show.structural"), false), nullptr);
+	Add(INVTEXT("Site"), INVTEXT("the ground, the rock and the slurry wall"), Toggle(TEXT("show.site")), nullptr);
+	Add(INVTEXT("Structural: framing"), INVTEXT("the steel, the deck and the gratings"), Toggle(TEXT("show.structural")), nullptr);
 	Add(INVTEXT("Structural: concrete"), INVTEXT("floor slabs, encasements, elevator pits, foundations"), Toggle(TEXT("show.concrete")), nullptr);
-	Add(INVTEXT("Architectural"), INVTEXT("walls, curbs, ramps, stairs, railings, finishes, doors, lighting fixtures, elevator cars and doors"), Toggle(TEXT("show.architectural")), nullptr);
-	Add(INVTEXT("    \u21B3 Elevators"), TAttribute<FText>::CreateLambda([this] { return Get(TEXT("show.architectural")) >= 0.5f ? INVTEXT("shown with the architectural layer") : INVTEXT("shown with the architectural layer (hidden)"); }),
-		nullptr, Toggle(TEXT("work.elevators")));
+	Add(INVTEXT("Architectural"), INVTEXT("walls, curbs, ramps, stairs, railings, finishes, doors"), Toggle(TEXT("show.architectural")), nullptr);
+	Add(INVTEXT("Elevators"), INVTEXT("cars, hoistway doors and entrances, rails, pit equipment"), Toggle(TEXT("show.elevators")), Toggle(TEXT("work.elevators")));
 	Add(INVTEXT("Mechanical"), INVTEXT("fans, chillers, ducts, chilled water and steam units and piping"), Toggle(TEXT("show.mechanical")), Toggle(TEXT("work.mechanical")));
 	Add(INVTEXT("Plumbing"), INVTEXT("fixtures, domestic water and sanitary piping, sprinkler / standpipe risers, pumps"), Toggle(TEXT("show.plumbing")), Toggle(TEXT("work.plumbing")));
-	Add(INVTEXT("Electrical"), INVTEXT("panels, conduit, MCCs, switchgear, pull boxes"), Toggle(TEXT("show.electrical")), Toggle(TEXT("work.electrical")));
+	Add(INVTEXT("Electrical"), INVTEXT("panels, conduit, MCCs, switchgear, pull boxes, lighting fixtures"), Toggle(TEXT("show.electrical")), Toggle(TEXT("work.electrical")));
 	Add(INVTEXT("Fire alarm"), INVTEXT("FA panels and devices"), Toggle(TEXT("show.firealarm")), Toggle(TEXT("work.firealarm")));
 	return V;
 }

@@ -75,13 +75,21 @@ export interface EmitterDef {
 export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' | 'cuts' | 'paint'>> { id: number; paint?: { mat: string; dirs: V3[] }[]; tag: string; texel: number; basis: [V3, V3, V3]; cuts: Plane[];
   /** v2.14.2: of its built faces, those covered only while the structure's concrete is shown (src/world/cull.ts): not drawn then */
   inner: number;
+  /** v2.18.0: those covered only by the framing or the ground: drawn only while one of these is hidden */
+  base: number;
   /** v2.15.10: sprayed fireproofing round this piece (src/world/spray.ts) */
   spray?: Spray;
   /** v2.15.1: a moving piece's own axes in the frame of what carries it (moveSolid turns them by the carrier's yaw), and the solid whose mesh it is drawn with */
   own?: [V3, V3, V3]; lead?: number;
   /** v2.14.3: a piece of a round pipe: a point of the pipe's axis, the axis' direction, its outside radius (world, ft): the texture is laid round the pipe, not on
    *  each facet by itself (tools/unreal/export.ts) */
-  round?: { p: V3; d: V3; r: number } }
+  round?: { p: V3; d: V3; r: number };
+  /** v2.18.1 (the user: the round pipes' flat facets): a flat piece of something round: the true normal at a point of its surface (world, ft), given the piece's own flat one; the game shades with it
+   *  (tools/unreal/export.ts); null: this face is flat.  Turned pieces need none: the export sees by their ring of cuts that they are round */
+  smooth?: (P: V3, N: V3) => V3 | null;
+  /** v2.18.4 (the user's flash tank: a dished end in facets): a turned piece: its axis is its own third axis, `off` from its middle along the first; how fast its radius falls along it.  The export shades
+   *  it round, and over the edge to the next piece on the same axis as one surface */
+  prof?: { off: number; sl: number; /** at its far and its near end: the shared normal, away from the axis and along it (the export's) */ ends?: [[number, number], [number, number]] } }
 export interface Emitter extends Required<Omit<EmitterDef, 'host'>> { id: number; area: number; host: number }
 
 export interface SkyDef {
@@ -120,6 +128,10 @@ export class World {
   readonly feeds: { to: string; from: string }[] = [];
   /** v2.17.3: a smoke detector: its id in the plant, its unit, in the casing or in the duct, the machines it stops, and those that stop when the unit's casing and duct both have smoke */
   readonly alarms: { id: string; unit: string; casing: boolean; stops: string[]; cross: string[] }[] = [];
+  /** v2.18.2: a gauge's pointer: whose, what it shows (temp, air, chw, stm, main: WTCPlant), its pieces standing at the middle of the scale, a point of its pivot, the way it faces */
+  readonly needles: { unit: string; reads: string; parts: Solid[]; at: V3; axis: V3 }[] = [];
+  /** v2.18.2: what sounds, and where: a horn, the fire alarm panel's buzzer, water out of a bibb (of: its circuit) */
+  readonly sounders: { kind: 'horn' | 'panel' | 'water'; of: string; at: V3 }[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */
@@ -137,7 +149,7 @@ export class World {
     const s: Solid = {
       id: this.solids.length, c: [...d.c] as V3, h: [...d.h] as V3, yaw: d.yaw ?? 0, mat: d.mat,
       faces: d.faces ?? FACE.ALL, occluder: d.occluder ?? !glass, glass, collide: d.collide ?? true,
-      dynamic: d.dynamic ?? false, seams: d.seams ?? 0, inner: 0, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
+      dynamic: d.dynamic ?? false, seams: d.seams ?? 0, inner: 0, base: 0, src: d.src, tag: d.tag ?? '', texel: d.texel ?? 0,
       basis: d.axes ? (d.axes.map(a => [...a]) as [V3, V3, V3]) : yawBasis(d.yaw ?? 0),
       cuts: (d.cuts ?? []).map(c => { const l = Math.hypot(c[0], c[1], c[2]); return [c[0] / l, c[1] / l, c[2] / l, c[3] / l] as Plane; }),
     };

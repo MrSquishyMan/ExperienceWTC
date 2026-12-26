@@ -45,7 +45,7 @@ function aaBox(s: Solid): { min: V3; max: V3 } | null {
   return solidAABB(s);
 }
 
-export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Cavity[] = [], o: { step?: number; eps?: number; part?: [number, number] } = {}): { tested: number; hidden: number; inner: number } {
+export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Cavity[] = [], o: { step?: number; eps?: number; part?: [number, number] } = {}): { tested: number; hidden: number; inner: number; base: number } {
   const step = o.step ?? 1 / 12, eps = o.eps ?? 2e-4;
   // everything that can cover a face: static, opaque solids; indexed on a 2-ft plan grid
   const occ = w.solids.filter(s => !s.dynamic && s.occluder && !s.glass);
@@ -99,7 +99,7 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
   const FINE = 1 / 96;
   const toWorld = (s: Solid, l: V3): V3 => [s.c[0] + s.basis[0][0] * l[0] + s.basis[1][0] * l[1] + s.basis[2][0] * l[2],
     s.c[1] + s.basis[0][1] * l[0] + s.basis[1][1] * l[1] + s.basis[2][1] * l[2], s.c[2] + s.basis[0][2] * l[0] + s.basis[1][2] * l[1] + s.basis[2][2] * l[2]];
-  let tested = 0, hidden = 0, inner = 0;
+  let tested = 0, hidden = 0, inner = 0, base = 0;
   // (v2.11.3: `part` [i, n]: only every n-th solid's faces, for tools/baked_cull.mjs, which works the site out in n processes: a face's answer
   // comes from the solids round it alone, never from another face's)
   for (let si = o.part?.[0] ?? 0, dn = o.part?.[1] ?? 1; si < w.solids.length; si += dn) {
@@ -114,8 +114,9 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
       const mn = [0, 1, 2].map(m => Math.min(...wpoly.map(p => p[m])) - 2 * eps) as V3, mx = [0, 1, 2].map(m => Math.max(...wpoly.map(p => p[m])) + 2 * eps) as V3;
       // v2.1.16: a face is hidden only by what stays when layers are switched off: structural solids or its own layer's (a footing's top
       // under an architectural encasement stays built, so hiding the architecture shows it whole, without a level reload)
-      const own = layerOf(s.tag), all = near(mn, mx, s.id).filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === 'concrete' || l === own; });
-      const cand0 = all.filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === own; });
+      // (v2.18.0: every layer can be hidden: what its own layer covers is gone for good, what the framing or the ground covers is `base`, what the concrete is `inner`)
+      const own = layerOf(s.tag), all = near(mn, mx, s.id).filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === 'site' || l === 'concrete' || l === own; });
+      const cand0 = all.filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === 'site' || l === own; }), cand1 = cand0.filter(c => layerOf(c.tag) === own);
       const covered = (cand: Solid[]): boolean => {
       let hid: boolean;
       if (sAA && k < 6) {
@@ -176,9 +177,9 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
         hid = !open(pts) && !open(gridPts(FINE, 128));
       }
       return hid; };
-      if (covered(cand0)) { s.faces &= ~(1 << k); hidden++; }
+      if (covered(cand0)) { if (cand1.length === cand0.length || covered(cand1)) { s.faces &= ~(1 << k); hidden++; } else { s.base |= 1 << k; base++; } }
       else if (own !== 'concrete' && all.length > cand0.length && covered(all)) { s.inner |= 1 << k; inner++; }
     }
   }
-  return { tested, hidden, inner };
+  return { tested, hidden, inner, base };
 }

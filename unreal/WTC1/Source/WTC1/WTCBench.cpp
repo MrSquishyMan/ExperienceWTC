@@ -419,8 +419,8 @@ void UWTCBench::Finish()
 	{
 		AWTCPlayerController* C = PC.Get();
 		UWTCAudio* A = W ? W->GetSubsystem<UWTCAudio>() : nullptr;
-		J += FString::Printf(TEXT(" \"pieces\": {\"structural\": %d, \"concrete\": %d, \"architectural\": %d, \"surroundings\": %d}, \"ways\": [%d, %d, %d], \"sounds\": %d, \"stops_actor\": %s,\n"),
-			C->CountSitePieces(TEXT("structural"), 0), C->CountSitePieces(TEXT("concrete"), 0), C->CountSitePieces(TEXT("architectural"), 0), C->CountSitePieces(TEXT("surroundings"), 0),
+		J += FString::Printf(TEXT(" \"pieces\": {\"structural\": %d, \"concrete\": %d, \"architectural\": %d, \"site\": %d}, \"ways\": [%d, %d, %d], \"sounds\": %d, \"stops_actor\": %s,\n"),
+			C->CountSitePieces(TEXT("structural"), 0), C->CountSitePieces(TEXT("concrete"), 0), C->CountSitePieces(TEXT("architectural"), 0), C->CountSitePieces(TEXT("site"), 0),
 			Body.IsValid() ? Body->CountWays(0) : -1, Body.IsValid() ? Body->CountWays(1) : -1, Body.IsValid() ? Body->CountWays(2) : -1,
 			A ? A->CountSounds() : -1, Stops.IsValid() ? TEXT("true") : TEXT("false"));
 		J += FString::Printf(TEXT(" \"sound_classes\": %d,\n"), A ? A->CountClasses() : -1);

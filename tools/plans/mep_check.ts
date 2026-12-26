@@ -1,7 +1,8 @@
 // The machine rooms' own work (mechanical, plumbing, electrical, fire alarm) against itself and the building: overlaps and faces that fight, in seconds instead of the full checks' minutes (v2.17).
 //   npx esbuild tools/plans/mep_check.ts --bundle --platform=node --format=esm --outfile=$SITE/mep_check.mjs && SITE=<a folder> node $SITE/mep_check.mjs [alone] [zf] [sum] [hang]
 //   alone: only that work, 8 s; without: the whole site, 40 s, and SITE/all.tsv is written, every solid's box, which route3d.mjs, b6_power.py and b6_fire.py read.  zf: the faces too.
-//   sum: in groups; hang: the hangers with it.  The checks that count are tools/test.mjs's.
+//   ends: every end of a duct, a pipe or a conduit that joins nothing (RULES 159).
+//   hollow: the ducts as their sheets.  sum: in groups; hang: the hangers with it.  The checks that count are tools/test.mjs's.
 import { writeFileSync } from 'node:fs';
 import { buildSite } from '../../src/scenes/site';
 import { buildB6Mech } from '../../src/building/b6_mech';
@@ -9,17 +10,28 @@ import { World, solidAABB } from '../../src/world/world';
 import { polyDepth, obbDepth, worldFaces } from '../../src/world/overlap';
 import { embedded } from '../../qa/embed';
 import { clipPoly, polyArea } from '../../src/world/cutgeom';
-import { NONE } from '../../src/gen/mep';
+import { DUCTS, NONE, RUN_ENDS } from '../../src/gen/mep';
 const OUT = (process.env.SITE ?? '.').replace(/\/$/, '') + '/', T0 = Date.now(), lone = process.argv.includes('alone'), R = /^(mech|plumb:b6|elec|fa):/; let w: World;
+DUCTS.hollow = process.argv.includes('hollow');   // (a duct is a full block here: nothing passes through its air; `hollow`: as it is built)
 if (lone) { w = new World('t'); for (const n of buildB6Mech(w).notes) console.log(n); } else { const s = (buildSite as any)({ faces: false }); w = s.world; for (const n of s.report.notes.filter((x: string) => /B6's|mech|MEP/.test(x))) console.log(n); }
 const all = w.solids.filter(s => (s.occluder || s.glass) && !(s as any).dynamic), bb = all.map(solidAABB), mine = all.map(s => R.test(s.tag)), nm = (s: any) => `${s.tag.split(':').slice(1, /^elec/.test(s.tag) ? 4 : 3).join(':')} ${s.src.split(': ').slice(-1)[0].slice(0, 44)}`;
-console.log(all.length, 'solids,', mine.filter(Boolean).length, 'of MEP', ((Date.now() - T0) / 1000).toFixed(0), 's; most cuts', Math.max(...all.filter((_, k) => mine[k]).map(s => s.cuts.length)));
+console.log(all.length, 'solids,', mine.filter(Boolean).length, 'of MEP', ((Date.now() - T0) / 1000).toFixed(0), 's; most cuts', all.reduce((a, s, k) => mine[k] ? Math.max(a, s.cuts.length) : a, 0));
 { const nan = all.filter((_, k) => ![...bb[k].min, ...bb[k].max].every(Number.isFinite)); if (nan.length) { console.log('INVALID coordinates in', nan.length, 'solids: NOT CHECKED'); for (const q of nan.slice(0, 12)) console.log('  ', nm(q), q.c, q.h); process.exit(1); } }
 writeFileSync(OUT + 'mep.tsv', all.map((s, k) => mine[k] ? [s.tag, s.src.slice(-60).replace(/\s/g, ' '), ...bb[k].min.map(v => v.toFixed(3)), ...bb[k].max.map(v => v.toFixed(3))].join('\t') : '').filter(Boolean).join('\n'));
 if (!lone) writeFileSync(OUT + 'all.tsv', w.solids.filter(s => s.occluder || s.glass).map(s => { const b = solidAABB(s); return b.max[1] < -64 || b.min[1] > -36 ? '' : [s.tag, (s as any).dynamic ? 1 : 0, ...b.min.map(v => v.toFixed(3)), ...b.max.map(v => v.toFixed(3))].join('\t'); }).filter(Boolean).join('\n'));
 const C = 4, grid = new Map<string, number[]>(), box = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; bb.forEach((b, k) => { if (mine[k]) for (let q = 0; q < 3; q++) { box[q] = Math.min(box[q], b.min[q]); box[q + 3] = Math.max(box[q + 3], b.max[q]); } });
 const near = (b: any) => [0, 1, 2].every(q => b.min[q] < box[q + 3] + 0.1 && b.max[q] > box[q] - 0.1), cells = (b: any) => { const o: string[] = []; for (let x = Math.floor(Math.max(b.min[0], box[0]) / C); x <= Math.floor(Math.min(b.max[0], box[3]) / C); x++) for (let y = Math.floor(Math.max(b.min[1], box[1]) / C); y <= Math.floor(Math.min(b.max[1], box[4]) / C); y++) for (let z = Math.floor(Math.max(b.min[2], box[2]) / C); z <= Math.floor(Math.min(b.max[2], box[5]) / C); z++) o.push(`${x},${y},${z}`); return o; };
 bb.forEach((b, k) => { if (near(b)) for (const c of cells(b)) { const g = grid.get(c); if (g) g.push(k); else grid.set(c, [k]); } });
+// v2.18.0 (RULES 159): every run's two ends: each joins another piece of work, a machine, a wall or a floor, or leaves the room (over B4's floor, beyond the perimeter)
+const OPEN: string[] = [];
+if (process.argv.includes('ends')) for (const e of RUN_ENDS) {
+  if (e.p[1] + 302 > 264.4 || Math.max(Math.abs(e.p[0]), Math.abs(e.p[2])) > 106 || Math.abs(e.p[0]) + Math.abs(e.p[2]) > 204.5) continue;
+  // a short piece out of the end, as thick: whatever it meets that is not the run itself or what carries it
+  const u: any = Math.abs(e.d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], k = u[0] * e.d[0] + u[1] * e.d[1] + u[2] * e.d[2], a = u.map((v: number, i: number) => v - k * e.d[i]), l = Math.hypot(a[0], a[1], a[2]), A = a.map((v: number) => v / l), B = [e.d[1] * A[2] - e.d[2] * A[1], e.d[2] * A[0] - e.d[0] * A[2], e.d[0] * A[1] - e.d[1] * A[0]], h = Math.max(0.02, e.r * 1.05);
+  let met = '', far = ''; for (const reach of [0.06, 0.3, 0.8, 2]) { if (met) break; const q: any = { c: e.p.map((v, i) => v + e.d[i] * (reach / 2 - 0.02)), h: [h, h, reach / 2 + 0.02], basis: [A, B, e.d], cuts: [] }, b = solidAABB(q); far = met ? far : reach > 0.06 ? `, next to it within ${reach} ft` : ''; for (const c of cells(b)) for (const j of grid.get(c) ?? []) { const s = all[j]; if (s.tag.startsWith(e.tag + ':') && !/:reducer$/.test(s.tag) || /:(hanger|sleeve|collar|mark|vd)$|^arch:mech:base/.test(s.tag)) continue; if (![0, 1, 2].every(i => Math.min(bb[j].max[i], b.max[i]) - Math.max(bb[j].min[i], b.min[i]) > 0) || polyDepth(q, s) < 1e-4) continue; met = s.tag; break; } }
+  if ((!met || far) && !e.closed) OPEN.push(`${met ? '' : 'NOTHING '}${e.tag}  ${e.what.slice(0, 40)}${/first end$/.test(e.what) ? ' FIRST' : ' LAST'}${met ? far + ': ' + met : ''}  @ ${e.p.map((v, i) => (v + (i === 1 ? 302 : 0)).toFixed(1)).join(', ')}  toward ${e.d.map(v => v.toFixed(1)).join(',')}`); else if (!met && process.argv.includes('closed')) OPEN.push(`(closed) ${e.tag}  ${e.what.slice(0, 70)} @ ${e.p.map((v, i) => (v + (i === 1 ? 302 : 0)).toFixed(1)).join(', ')}`);
+}
+if (process.argv.includes('ends')) { console.log(OPEN.length, 'ends that join nothing, of', RUN_ENDS.length); for (const o of OPEN) console.log('  ', o); }
 const M = new Map<string, [number, number, string]>(); let n = 0, zf = 0; const Z = new Map<string, [number, string]>(), F = new Map<number, any[]>(), faces = (k: number) => { let f = F.get(k); if (!f) { const s = all[k]; if (!s.faces) s.faces = 0xffffffff; f = worldFaces(s, true) as any[]; F.set(k, f); } return f; };
 const doorsOpen = process.argv.includes('zf');
 for (let k = 0; k < all.length; k++) { if (!mine[k]) continue; const seen = new Set<number>();

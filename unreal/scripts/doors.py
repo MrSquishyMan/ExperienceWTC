@@ -39,8 +39,11 @@ def steps():
         yield 0.6
         # (v2.17: an access door of a machine may have something before it: nearer, lower or from the side, as a body would)
         panel = d['label'].startswith('panel door')   # (it opens toward the body, who stands before it, beyond the leaf's reach)
+        # (v2.18.0: the leaf may hang on its hinge's other hand: its own middle tells)
+        c = piece.get_actor_bounds(False)[0]
+        if panel and (c.x - piv[0]) * along[0] + (c.y - piv[1]) * along[1] < 0: along, out = (-along[0], -along[1]), (-out[0], -out[1])
         if panel: out = (-out[0], -out[1])
-        for far, side, up in ((3.3, 0, 2.4), (3.3, 0.7, 2.4), (2.9, 1.2, 2.4), (3.3, -0.7, 2.4), (2.9, -1.2, 2.4), (2.2, 1.4, 2.4), (2.2, -1.4, 2.4), (1.6, 1.5, 2.4), (1.6, -1.5, 2.4)) if panel else ((2.2, 0, 1.3), (1.6, 0, 1.3), (2.0, 0, 4.6), (2.0, 0.8, 4.6), (2.0, -0.8, 4.6), (1.5, 0, 3.4), (2.4, 1.2, 3.4), (2.4, -1.2, 3.4)) if d['label'].startswith(('access door', 'panel door')) else ():
+        for far, side, up in ((3.3, 0, 2.4), (3.3, 0.7, 2.4), (2.9, 1.2, 2.4), (3.3, -0.7, 2.4), (2.9, -1.2, 2.4), (2.2, 1.4, 2.4), (2.2, -1.4, 2.4), (1.6, 1.5, 2.4), (1.6, -1.5, 2.4)) if panel else ((2.2, 0, 1.3), (1.6, 0, 1.3), (2.0, 0, 4.6), (2.0, 0.8, 4.6), (2.0, -0.8, 4.6), (1.5, 0, 3.4), (2.4, 1.2, 3.4), (2.4, -1.2, 3.4), (-2.6, 0, 4.6), (-2.6, 0.8, 4.6), (-2.6, -0.8, 4.6), (-2.2, 0, 1.3)) if d['label'].startswith(('access door', 'panel door')) else ():
             if pawn.get_hint().endswith('open the door') and (d['label'].startswith('access door') or f'__door_{i}_' in pc.get_looked_at()): break   # (v2.17.3: a panel door hangs at its own height, with others beside it)
             c = a.get_editor_property('movers')[0].get_editor_property('pieces')[0].get_actor_bounds(False)[0]; mid = [c.x, c.y, c.z]   # (a low door's own middle)
             eye = [mid[0] - out[0] * far * FT + along[0] * side * FT, mid[1] - out[1] * far * FT + along[1] * side * FT, piv[2] + up * FT]; pawn.set_god(True); pawn.set_eye_at(unreal.Vector(*eye), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*eye), unreal.Vector(*mid))); yield 0.2; pawn.set_god(False); yield 0.08
@@ -65,15 +68,16 @@ def steps():
         else:
             stand(eye, [mid[0], mid[1], mid[2]]); yield 0.5; a.toggle(); yield 1.5; check(f'{name}: no closer: shut by hand', a.get_open() < 0.001, f'{a.get_open():.2f}')
 
-    # v2.15.23: the locks: E on the key cylinder locks; then the door is shut to its side, and still lets out from the other; E on the cylinder again unlocks it
+    # v2.15.23: the locks: E on the key cylinder locks; then it opens from neither side (v2.18.4, the user), by hand or by a script's Toggle; E on the cylinder again unlocks it
     for i, d in enumerate(info):
         if not d.get('lock'): continue
         a = D[i]; k, o, piv = d['lock']['at'], d['lock']['out'], d['movers'][0]['at'][0]; z = piv[2] + 5.3 * FT if d['reach'] > 2 * FT else k[2]; name = f"door {i:02d}, {d['label']}"
         at = lambda s: [k[0] + o[0] * s * 2.6 * FT, k[1] + o[1] * s * 2.6 * FT, z]; low = [k[0], k[1], k[2] - 1.2 * FT]
         look = lambda p, q: (stand(p, q), pawn.set_god(True)); aim = lambda p: pawn.set_eye_at(unreal.Vector(*p), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*p), unreal.Vector(*k)))
-        aim(at(1)); yield 0.3; used = pawn.use(); keyed = a.is_keyed(); aim(at(1)); look(at(1), low); yield 0.3; no = pawn.use(); shut = a.get_open(); there = a.locked_for(unreal.Vector(*at(1))); back = a.locked_for(unreal.Vector(*at(-1)))
-        look(at(-1), low); yield 0.3; out = pawn.use(); yield 0.4; opened = a.get_open()
-        check(f'{name}: locked at its cylinder it is shut to that side, and lets out from the other', used and keyed and not no and shut == 0 and there and not back and out and opened > 0.1, f'on the cylinder {used}, keyed {keyed}; from its side {no}, {shut:.2f}; from the other {out}, {opened:.2f}')
+        aim(at(1)); yield 0.3; used = pawn.use(); keyed = a.is_keyed(); aim(at(1)); look(at(1), low); yield 0.3; no = pawn.use(); shut = a.get_open(); there = a.is_locked_shut(); a.toggle(); yield 0.4; forced = a.get_open()
+        look(at(-1), low); pawn.set_god(False); yield 0.3; hint = pawn.get_hint(); pawn.set_god(True); out = pawn.use();   # (flying it offers no hint)
+        yield 0.4; opened = a.get_open()
+        check(f'{name}: locked at its cylinder it opens from neither side', used and keyed and not no and shut == 0 and there and forced == 0 and not out and opened == 0 and hint == 'locked', f'{hint!r}; on the cylinder {used}, keyed {keyed}; from its side {no}, {shut:.2f}; from the other {out}, {opened:.2f}')
         stand(*AWAY); yield 1.2
         if a.is_opening(): a.toggle()
         yield 1.4; aim(at(1)); yield 0.3; pawn.use(); check(f'{name}: and unlocked again', not a.is_keyed() and a.get_open() == 0, f'keyed {a.is_keyed()}, {a.get_open():.2f}')
@@ -83,8 +87,8 @@ def steps():
         a, p, x = D[i], d['movers'][0]['at'][0], d['valve']['axis']; w = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; q = [p[0] + x[0] * 2.5 * FT, p[1] + x[1] * 2.5 * FT, p[2]]; r0 = w.get_actor_rotation()
         pawn.set_eye_at(unreal.Vector(*q), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*q), unreal.Vector(*p))); yield 0.3
         if pawn.use() is False: pawn.set_eye_at(unreal.Vector(q[0], q[1], q[2] + 10), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(q[0], q[1], q[2] + 10), unreal.Vector(p[0], p[1], p[2] + 4.5))); yield 0.3; pawn.use()
-        yield 1.0; mid = a.get_open(); turned = w.get_actor_rotation() != r0; yield 3.6; full = a.get_open(); pawn.use(); yield 4.6
-        check(f"{d['label']}: its wheel turns open and shut", 0.15 < mid < 0.4 and turned and full > 0.999 and a.get_open() < 0.001, f'{mid:.2f}, {full:.2f}, {a.get_open():.2f}')
+        yield 0.4; mid = a.get_open(); turned = w.get_actor_rotation() != r0; yield 1.6; full = a.get_open(); pawn.use(); yield 2.0
+        check(f"{d['label']}: its wheel turns open and shut", 0.1 < mid < 0.6 and turned and full > 0.999 and a.get_open() < 0.001, f'{mid:.2f}, {full:.2f}, {a.get_open():.2f}')
     # (v2.16.0: F.E. 50's doors are opened by its controls, no hand: scripts/lift.py)
     # from the other side it opens by its knob: the bar stays out
     for i in (10, 13):

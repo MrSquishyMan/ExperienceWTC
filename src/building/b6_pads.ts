@@ -2,6 +2,7 @@
 // the sections M-A-4 / M-A-5 their heights: 10" under the units' casings, 4" under a fan that stands open (its spring base on it), 8" under the two angle iron frames.
 // `tools/plans/b6_pads.py`, `docs/readings/b6_pads.md`.  Cast after everything else on the floor: round the columns, their casings and whatever else stands in a pad's place.
 // Tags: arch:fdn:pad
+import POWER from '../../data/tower_a/b6_power.json';
 import padsA from '../../data/tower_a/b6_pads.json';
 import padsB from '../../data/tower_b/b6_pads.json';
 import cols from '../../data/tower_b/columns.json';
@@ -28,6 +29,11 @@ const over = (s: Solid, lo: number[], hi: number[]): boolean => {
 const area = (p: P2[]) => Math.abs(p.reduce((t, a, i) => { const b = p[(i + 1) % p.length]; return t + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
 const wide = (p: P2[]) => p.length > 2 && [0, 1].every(k => Math.max(...p.map(q => q[k])) - Math.min(...p.map(q => q[k])) > 0.02);
 
+/** v2.18.0 (the user's picture: a fan's base frame out over its pad): where a fan's steel base (src/gen/fan.ts) reaches beyond the pad the architect draws, or has none drawn, the pad goes on under it, 2"
+ *  past the frame, as high as the fan's own: name, x0, z0, x1, z1 of the frame, height (in).  ASSUMED: A-A-8 rev 6 draws the pads smaller than the bases of M-A-2 rev 4 */
+const FANS: [string, number, number, number, number, number][] = [['VS-S5-2', -75.10, -70.15, -69.37, -61.80, 4], ['VS-S5-3', -58.40, -65.68, -47.50, -58.70, 4], ['VS-S5-6', 71.38, -71.89, 87.70, -62.18, 4], ['VS-S5-7', 69.60, 55.75, 80.20, 62.73, 4], ['VS-S5-11', -97.47, 53.60, -89.33, 60.98, 10],
+  ['ACS-S5-1', -68.53, -55.83, -63.22, -47.80, 4], ['ACS-S5-5', 27.60, 64.05, 38.60, 71.03, 4], ['E-S5-7', -48.88, -100.95, -39.52, -92.50, 4], ['E-S5-8', 44.97, -101.00, 56.63, -90.30, 4], ['ACR-S5-3', 31.35, -70.60, 37.60, -66.37, 4],
+  ['ACS-S5-6', 47.2, -15.74, 61.3, -7.65, 4], ['ACR-S5-7', 92.37, 11.0, 98.45, 19.4, 4]];
 export function buildB6Pads(w: World): { notes: string[] } {
   const [CX, CZ] = cols.centre, notes: string[] = [], y0 = yOf(242);
   // what stands on the floor within a pad's height
@@ -48,6 +54,12 @@ export function buildB6Pads(w: World): { notes: string[] } {
       const left = parts.reduce((t, p) => t + area(p), 0) / area(P);
       if (left < 0.85) throw new Error(`${T}'s pad of ${q.name}: ${Math.round(left * 100)}% of its outline left after what stands in it`);   // (columns and casings take a few hundredths)
       for (const p of parts) if (polyPlate(w, [0, y0 + h / 2, 0], [1, 0, 0], [0, 0, 1], p, h, { mat: 'equip_blue', src: `${D.sheet}: the pad of ${q.name}, ${q.h}" over the floor, painted (2WTC-M1, -M4)`, tag: 'arch:fdn:pad', texel: 1 })) n++;
+    }
+    if (T === 'Tower A') for (const [name, x0, z0, x1, z1, high] of FANS) {
+      const m = 2 * IN, P: P2[] = [[x0 - m, z0 - m], [x1 + m, z0 - m], [x1 + m, z1 + m], [x0 - m, z1 + m]], F = 2.5 * IN, h = high * IN, blocks = [...on.map(b => [b.min[0], b.min[2], b.max[0], b.max[2], b.min[1] > y0 + h - 0.002 || !over(b.s, [x0 - m, z0 - m], [x1 + m, z1 + m]) ? 0 : 1]), ...D.pads.map(q => { const a = q.pts as P2[]; return [Math.min(...a.map(p => p[0])), Math.min(...a.map(p => p[1])), Math.max(...a.map(p => p[0])), Math.max(...a.map(p => p[1])), 1]; })];
+      for (const { at: [sx, , sz] } of POWER.stands) blocks.push([sx - F, sz - F, sx + F, sz + F, 1]);   // (round a motor's stand on the floor in it)
+      let parts = [P]; for (const [a0, b0, a1, b1, ok] of blocks) if (ok) parts = parts.flatMap(p => { const c = half(half(p, 0, 1, a0), 0, -1, a1); if (!wide(half(half(c, 1, 1, b0), 1, -1, b1))) return [p]; return [half(p, 0, -1, a0), half(p, 0, 1, a1), half(c, 1, -1, b0), half(c, 1, 1, b1)].filter(wide); });
+      for (const p of parts) if (polyPlate(w, [0, y0 + h / 2, 0], [1, 0, 0], [0, 0, 1], p, h, { mat: 'equip_blue', src: `the pad of ${name}, ${high}" over the floor, on under its fan's base (ASSUMED: ${D.sheet} draws it smaller)`, tag: 'arch:fdn:pad', texel: 1 })) n++;
     }
     notes.push(`${T}: ${names.size} concrete pads in the lower mechanical room, El 242 (${n} pieces)`);
   }

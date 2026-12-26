@@ -9,7 +9,7 @@ import { buildDevMeshes, placeMesh, CODED, DEV_SKY, DEV_KEY, TRUE_KEY, type Buil
 import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite, START, BENCH_SPAWN } from './scenes/site';
-import { lockedFor, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
+import { lockedShut, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
 import { HELD, hintOf, press, release, stepLift, type Control, type Lift } from './gen/lift';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
@@ -151,7 +151,7 @@ function geometryBytes(g: THREE.Object3D): number {
 /** the layers hidden in the menu (or by ?hide=architectural,..., QA's views of the structure alone) */
 function hiddenLayers(): Set<Layer> {
   const q = (Q.get('hide') ?? '').split(',');
-  return new Set((Object.keys(settings.visible) as Layer[]).filter(l => l !== 'structural' && (!settings.visible[l] || q.includes(l))));
+  return new Set((Object.keys(settings.visible) as Layer[]).filter(l => !settings.visible[l] || q.includes(l)));
 }
 /** v2.1.16: the hidden layers switched off in place: their meshes hidden, the body passes their solids (no reload) */
 function softLayers(app: App) {
@@ -193,7 +193,7 @@ function applyUi(app: App) {
 }
 function applyLayers(app: App) {
   const hid = hiddenLayers();   // (v2.7.3: ?hide= hides the meshes too; it had reached only the body and the light)
-  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) { o.userData.layerOn = !hid.has(l) && (!o.userData.inner || hid.has('concrete')) && (!o.userData.coated || hid.has('architectural')); o.visible = o.userData.layerOn; } });
+  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) { o.userData.layerOn = !hid.has(l) && (!o.userData.inner || hid.has('structural') || hid.has('site') || (o.userData.inner === 'i' && hid.has('concrete'))) && (!o.userData.coated || hid.has('architectural')); o.visible = o.userData.layerOn; } });
   detailAt = null; updateDetail(app);   // (the far small plates of a layer shown again stay hidden from this moment, not from the next frame)
 }
 /** v2.0.26: the small plates (under 1 1/2 ft) are drawn only within 400 ft (?detail=<ft>, 0: always), beyond which they are under a
@@ -236,7 +236,7 @@ function frame(app: App, dt: number) {
   if (k.has('KeyE') || k.has('Use')) {
     const d = doorAt(app), c = controlAt(app);
     if (c) { press(c.lift, c.control.id); lastPress = k.has('KeyE') ? 'KeyE' : 'Use'; if (!HELD.has(c.control.id)) toast(hintOf(c.lift, c.control), 1200); }
-    else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedFor(d, eyeOf(app))) toast('locked'); else useDoor(d); }
+    else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedShut(d)) toast('locked'); else useDoor(d); }
     else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
   if (k.has('KeyB')) { if (app.bench) benchEnd(app); else benchStart(app); }
@@ -397,7 +397,7 @@ function doorHint(app: App): string {   // (looked for eight times a second)
   const p = app.player?.p; if (!p || !app.doors.some(d => Math.hypot(d.hinge[0] - p[0], d.hinge[1] - p[1], d.hinge[2] - p[2]) < 16)) return (doorSaid = '');
   const c = controlAt(app); if (c) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${hintOf(c.lift, c.control)}`);
   const d = doorAt(app), q = d && lockAt(app, d); if (d?.valve || d?.lift) return (doorSaid = ''); if (q) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${q.keyed ? 'unlock' : 'lock'} the door`);
-  if (d && lockedFor(d, eyeOf(app))) return (doorSaid = 'locked'); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
+  if (d && lockedShut(d)) return (doorSaid = 'locked'); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
 }
 /** v2.0.38: the raw screenshot (P).  Long side 4K (?photo=<px> to change it), 32 sub-pixel samples (?photosamples=<n>), every small plate
  *  drawn whatever the distance; saved as a download */
@@ -486,8 +486,8 @@ function qaHook(app: App) {
     get gpu() { return app.gpu; },
     get drawn() { return drawnFrames; },
     stats: () => {
-      let shown = 0; app.built?.group.traverse(o => { if (o !== app.built!.group && o.visible && o.userData.layer) shown++; });
-      return { backend: app.gpu ? 'WebGPU' : 'WebGL2', draw: app.built!.drawCalls, shown, tris: app.built!.tris, fps: app.fps, solids: app.world!.solids.length, emitters: app.world!.emitters.length, geoBytes: app.geoBytes ?? 0 };
+      let shown = 0; const by: Record<string, number> = {}; app.built?.group.traverse(o => { if (o !== app.built!.group && o.visible && o.userData.layer) { shown++; by[o.userData.layer] = (by[o.userData.layer] ?? 0) + 1; } });
+      return { backend: app.gpu ? 'WebGPU' : 'WebGL2', draw: app.built!.drawCalls, shown, by, tris: app.built!.tris, fps: app.fps, solids: app.world!.solids.length, emitters: app.world!.emitters.length, geoBytes: app.geoBytes ?? 0 };
     },
     menu: () => ({ state: app.state, mode: app.menu?.mode ?? 'none', visible: { ...settings.visible }, working: { ...settings.working } }),
     view: (p: V3, yaw: number, pitch: number) => { app.state = 'play'; app.menu?.hide(); const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },

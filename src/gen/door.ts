@@ -16,15 +16,15 @@ export interface Door {
   mate?: Door;
   /** v2.15.4: it has a closer: 3 seconds after it stands open it shuts by itself; reach: its leaf's width; held: how long it has stood open; shutting: by its closer, not by hand */
   closer?: boolean; reach?: number; held?: number; shutting?: boolean;
-  /** v2.15.23 (the user: "click the lock to lock/unlock"): its key cylinder, in the leaf's own frame: its middle and the way it faces; keyed: it is locked: shut to whoever stands on the
-   *  cylinder's side; from the other side the knob or the crossbar always lets out */
+  /** v2.15.23 (the user: "click the lock to lock/unlock"): its key cylinder, in the leaf's own frame: its middle and the way it faces; keyed: it is locked: it opens
+   *  from neither side, by knob or crossbar, until the cylinder unlocks it (v2.18.4, the user) */
   lock?: { at: V3; out: V3 }; keyed?: boolean;
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
-  valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1 };
+  valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1; /** v2.18.2: a button: how far (ft) it goes in along `axis` instead of turning */ push?: number };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
   lift?: boolean; hold?: boolean;
   /** v2.17.0: a valve's or a switch's place in the plant (its state is kept by this name, so that it can act on other things: WTCPlant); normal: open (on) in ordinary running */
-  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset'; system: string; normal: boolean };
+  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start'; system: string; normal: boolean };
   /** why it does not open ('' it opens) */
   locked: string;
 }
@@ -35,7 +35,7 @@ export function mover(w: World, from: World, at: Mover['at']): Mover {
   for (const q of from.solids) {
     const s = w.solid({ c: q.c, h: q.h, axes: q.basis, cuts: q.cuts, mat: q.mat, collide: q.collide, seams: q.seams, dynamic: true, src: q.src, tag: q.tag, texel: q.texel });
     if (s.id >= 0) { if (lead < 0) lead = s.id; s.lead = lead; }
-    s.own = s.basis; s.faces = q.faces; parts.push({ s, o: q.c });
+    s.own = s.basis; s.faces = q.faces; if (q.prof) s.prof = { ...q.prof }; parts.push({ s, o: q.c });
     s.c = carried(q.c, p, yaw); s.yaw = yaw; s.basis = turned(s.own, yaw);
   }
   return { parts, at };
@@ -53,10 +53,10 @@ export function placeDoor(d: Door, move?: (id: number, c: V3, yaw: number) => vo
 export function lockOf(d: Door): { door: Door; at: V3; out: V3 } | null {
   const k = d.lock ? d : d.mate?.lock ? d.mate : null; if (!k) return null; const { p, yaw } = k.movers[0].at(k.open); return { door: k, at: carried(k.lock!.at, p, yaw), out: carried(k.lock!.out, [0, 0, 0], yaw) };
 }
-/** locked, seen from there? */
-export function lockedFor(d: Door, eye: V3): boolean { const k = lockOf(d); return !!k && !!k.door.keyed && d.open === 0 && (eye[0] - k.at[0]) * k.out[0] + (eye[2] - k.at[2]) * k.out[2] > 0; }
+/** locked and shut: from either side */
+export function lockedShut(d: Door): boolean { return !!lockOf(d)?.door.keyed && d.open === 0; }
 /** open it, or close it; a pair's leaves together */
-export function useDoor(d: Door) { if (d.locked || d.valve || d.lift) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
+export function useDoor(d: Door) { if (d.locked || d.valve || d.lift || lockedShut(d) && d.target < 0.5) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
 
 /** the closers' time (the user, v2.15.4: "doors with these things auto close. you can just make it close after 3 sec") */
 export const CLOSER = 3;

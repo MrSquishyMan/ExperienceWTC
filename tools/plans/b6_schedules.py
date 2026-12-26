@@ -56,5 +56,15 @@ for n, c in M.items():   # the sketch and the list tell of the same units, and e
     a, b = [x for s in c['sketch'] for x, _ in s], [x['unit'] for x in c['units']]; assert sorted(a) == sorted(b), (n, set(a) ^ set(b)); assert all(sum(k for _, k in s) == 5 for s in c['sketch']), n
 for n, q in {**S, **R}.items():   # each fan here is on one of the two, with its horsepower
     x = [y for c in M.values() for y in c['units'] if y['equipment'] == n]; assert len(x) == 1 and x[0]['hp'] == q['fan']['hp'], (n, x)
-json.dump(dict(supply=S, other=R, mcc=M, src='M-A-139 rev 6, M-A-141 rev 12, M-A-150 rev 3'), open('data/tower_a/b6_schedules.json', 'w'), indent=1)
+# v2.18.3: PATH's five machines ("not in contract" on M-A-2 rev 4): on none of the schedules.  Their names: Manual 15, the log sheet of the room.  Air: M-A-2's figures by their dampers; wheels by the size of their housings,
+# outlets and ducts on M-A-2, M-A-3 rev 7 and the sections S5-7, S5-11; speeds, motors and coils after the scheduled units most like them: ASSUMED
+def pf(cfm, rpm, width, wheel, hp, **k): return dict(cfm=cfm, sp_in=None, rpm=rpm, width=width, wheel_in=wheel, hp=hp, motor_rpm=1750, **k)
+def pc(sections, tube, rows=1): return dict(sections=sections, tube_ft=tube, rows=rows)
+PATH = {
+ 'ACS-S5-S11': dict(service='PATH TRACK SUPPLY', preheat=pc(6, 9), fan=pf(95000, 440, 'DWDI', 73, 60)),
+ 'ACS-S5-6': dict(service='PATH MEZZANINE SUPPLY', preheat=pc(6, 8), cooling=pc(6, 8, 6), reheat=pc(6, 8), fan=pf(66700, 480, 'SWSI', 72, 60)),
+ 'ACS-S5-7': dict(service='PATH OFFICES & LOCKERS SUPPLY', preheat=pc(2, 8.5), cooling=pc(2, 9, 6), reheat=pc(2, 8.5), fan=pf(26620, 846, 'DWDI', 37, 25)),
+ 'ACR-S5-6': dict(service='PATH MEZZANINE RETURN', fan=pf(60000, 460, 'DWDI', 54, 25)),
+ 'ACR-S5-7': dict(service='PATH OFFICES & LOCKERS RETURN', fan=pf(24000, 540, 'SWSI', 48, 10))}
+json.dump(dict(supply=S, other=R, path=PATH, mcc=M, src='M-A-139 rev 6, M-A-141 rev 12, M-A-150 rev 3'), open('data/tower_a/b6_schedules.json', 'w'), indent=1)
 print(len(S), 'supply units,', len(R), 'return and exhaust fans,', sum(len(c['units']) for c in M.values()), 'units in the two motor control centres: they agree with one another')

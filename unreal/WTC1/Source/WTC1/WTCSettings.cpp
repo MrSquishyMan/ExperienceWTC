@@ -18,10 +18,9 @@ namespace
 	const FIntPoint WINDOW(1600, 900);
 	constexpr int32 EPIC = 3;
 	constexpr float VOLUME = 0.8f;
-	// v2.7.9: which layer each system's visibility follows (src/world/layers.ts layerOfSystem: the elevators are architectural)
-	const TCHAR* const LAYERS[] = { TEXT("concrete"), TEXT("architectural"), TEXT("mechanical"), TEXT("plumbing"), TEXT("electrical"), TEXT("firealarm") };
+	// v2.7.9: the layers and the systems (src/world/layers.ts); v2.18.0: every layer has its own switch, the ground, the framing and the elevators too, and a system's layer has its name
+	const TCHAR* const LAYERS[] = { TEXT("site"), TEXT("structural"), TEXT("elevators"), TEXT("concrete"), TEXT("architectural"), TEXT("mechanical"), TEXT("plumbing"), TEXT("electrical"), TEXT("firealarm") };
 	const TCHAR* const SYSTEMS[] = { TEXT("elevators"), TEXT("mechanical"), TEXT("plumbing"), TEXT("electrical"), TEXT("firealarm") };
-	FString LayerOfSystem(const FString& System) { return System == TEXT("elevators") ? FString(TEXT("architectural")) : System; }
 }
 
 UWTCSettings::UWTCSettings(const FObjectInitializer& ObjectInitializer)
@@ -58,7 +57,7 @@ void UWTCSettings::SetViewerDefaults()
 	FieldOfView = FOV; ViewBob = BOB; bShowInfo = true; WalkSpeed = WALK; MouseSensitivity = SENS; bInvertLook = false;
 	bPlainColour = false;
 	DaySpeed = 1.f;
-	bShowConcrete = bShowArchitectural = bShowMechanical = bShowPlumbing = bShowElectrical = bShowFireAlarm = true;
+	bShowSite = bShowFraming = bShowElevators = bShowConcrete = bShowArchitectural = bShowMechanical = bShowPlumbing = bShowElectrical = bShowFireAlarm = true;
 	bWorkElevators = bWorkMechanical = bWorkPlumbing = bWorkElectrical = bWorkFireAlarm = true;
 	VolumeMaster = VolumeInterface = VolumePlayer = VolumeEnvironment = VolumeBuilding = VolumeExperience = VOLUME;
 }
@@ -122,13 +121,16 @@ void UWTCSettings::Clamp()
 
 bool* UWTCSettings::Shown(const FString& Layer)
 {
+	if (Layer == TEXT("site")) return &bShowSite;
+	if (Layer == TEXT("structural")) return &bShowFraming;
+	if (Layer == TEXT("elevators")) return &bShowElevators;
 	if (Layer == TEXT("concrete")) return &bShowConcrete;
 	if (Layer == TEXT("architectural")) return &bShowArchitectural;
 	if (Layer == TEXT("mechanical")) return &bShowMechanical;
 	if (Layer == TEXT("plumbing")) return &bShowPlumbing;
 	if (Layer == TEXT("electrical")) return &bShowElectrical;
 	if (Layer == TEXT("firealarm")) return &bShowFireAlarm;
-	return nullptr;   // structural (and the surroundings): always shown
+	return nullptr;
 }
 
 bool* UWTCSettings::Working(const FString& System)
@@ -155,7 +157,7 @@ float* UWTCSettings::Volume(const FString& Category)
 void UWTCSettings::Enforce()
 {
 	for (const TCHAR* Sys : { TEXT("elevators"), TEXT("mechanical"), TEXT("plumbing"), TEXT("electrical"), TEXT("firealarm") })
-		if (!OwnShown(LayerOfSystem(Sys))) *Working(Sys) = false;
+		if (!OwnShown(Sys)) *Working(Sys) = false;
 }
 
 void UWTCSettings::SetPlayerName(const FString& Name)
@@ -219,7 +221,7 @@ float UWTCSettings::GetOption(const FString& InName) const
 	if (Name == TEXT("invert")) return bInvertLook ? 1.f : 0.f;
 	if (Name == TEXT("resolution")) return ScalabilityQuality.ResolutionQuality;
 	if (Name == TEXT("view")) return bPlainColour ? 1.f : 0.f;
-	if (Name.StartsWith(TEXT("show."))) { const FString L = Name.Mid(5); return L == TEXT("structural") ? 1.f : const_cast<UWTCSettings*>(this)->Shown(L) ? (IsLayerShown(L) ? 1.f : 0.f) : -2.f; }
+	if (Name.StartsWith(TEXT("show."))) { const FString L = Name.Mid(5); return const_cast<UWTCSettings*>(this)->Shown(L) ? (IsLayerShown(L) ? 1.f : 0.f) : -2.f; }
 	if (Name == TEXT("day")) return DaySpeed;
 	if (HostMask >= 0)
 		for (int32 I = 0; I < UE_ARRAY_COUNT(SYSTEMS); ++I) if (Name == FString(TEXT("work.")) + SYSTEMS[I]) return (HostMask >> (16 + I) & 1) ? 1.f : 0.f;
@@ -274,9 +276,8 @@ bool UWTCSettings::SetOption(const FString& InName, float Value, bool bSave)
 	else if (Name == TEXT("view")) bPlainColour = Value >= 0.5f;
 	else if (Name.StartsWith(TEXT("show.")))
 	{
-		// hiding a layer switches its systems off (Enforce, in Clamp below); structural cannot be hidden
+		// hiding a layer switches its systems off (Enforce, in Clamp below)
 		const FString L = Name.Mid(5);
-		if (L == TEXT("structural")) return true;
 		bool* B = Shown(L); if (!B) return false;
 		*B = Value >= 0.5f;
 	}
@@ -286,7 +287,7 @@ bool UWTCSettings::SetOption(const FString& InName, float Value, bool bSave)
 		const FString Sys = Name.Mid(5);
 		bool* W = Working(Sys); if (!W) return false;
 		*W = Value >= 0.5f;
-		if (*W) if (bool* B = Shown(LayerOfSystem(Sys))) *B = true;
+		if (*W) if (bool* B = Shown(Sys)) *B = true;
 	}
 	else if (Name.StartsWith(TEXT("vol."))) { float* V = Volume(Name.Mid(4)); if (!V) return false; *V = Value; }
 	else if (int32* G = Group(Name)) { *G = FMath::Clamp(FMath::RoundToInt(Value), 0, 3); Apply = EApply::Rendering; }

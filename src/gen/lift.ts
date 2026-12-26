@@ -24,14 +24,19 @@ export interface LiftState {
   b6: boolean; lantern: boolean;
   /** the seconds the door has stood open */
   open: number;
+  /** v2.18.4: how far it stands over B6 (ft), and how fast it goes (ft a second, up): on inspection, held by UP or DOWN */
+  pos: number; vel: number;
   /** what sounds: the alarm bell under the car; one stroke of the arrival bell, or of the buzzer (told once, by its count) */
   chimes: number; buzzes: number;
 }
-export const atRest = (): LiftState => ({ light: true, fan: true, speed: 2, stop: false, insp: false, ind: false, att: false, gen: true, ann: true, recall: false, fire: false, limit: false, phone: false, held: '', b6: false, lantern: false, open: 0, chimes: 0, buzzes: 0 });
+export const atRest = (): LiftState => ({ light: true, fan: true, speed: 2, stop: false, insp: false, ind: false, att: false, gen: true, ann: true, recall: false, fire: false, limit: false, phone: false, held: '', b6: false, lantern: false, open: 0, pos: 0, vel: 0, chimes: 0, buzzes: 0 });
 
 /** how a control moves: a button is pushed in, a switch's lever tips over, a key turns, the telephone is lifted off, a mushroom head stays in */
 export const moveOf = (id: string): 'push' | 'tip' | 'turn' | 'lift' | 'none' => HELD.has(id) || id === 'hall' || id === 'b6' || id === 'stop' ? 'push' : id === 'phone' ? 'lift' : ['att', 'gen', 'fire', 'limit', 'speed'].includes(id) ? 'turn' : 'tip';
 
+/** v2.18.4: on inspection it goes as long as UP or DOWN is held, at 75 ft a minute (codes: no more than 150; ASSUMED), its door shut; up as far as the shaft is built (its crosshead under El 262.6),
+ *  down to B6, and with the limits bypassed 6" past either end.  The floors' buttons wait for their floors (the user).  Off inspection it comes back to B6 by itself */
+export const TRAVEL = { v: 1.25, acc: 1.6, top: 7.5, over: 0.5 };
 /** automatic service: how long the door stands open (the manual, p. 2-9: "door opening times are adjustable": ASSUMED) */
 export const DWELL = 6;
 /** buttons that act as long as they are held down */
@@ -44,7 +49,8 @@ export const bell = (s: LiftState) => s.stop || s.held === 'call';
 const answers = (s: LiftState) => !s.fire && !s.ind && !s.insp && s.gen && !s.recall && s.held !== 'nonstop';
 
 /** told to open or shut; no door of its own accord moves while STOP is pushed in */
-function tell(l: Lift, open: boolean) { const s = l.state; s.open = 0; for (const d of l.doors) d.target = open ? 1 : 0; if (open && l.doors[0].open < 1) { if (!s.lantern) s.chimes++; s.lantern = true; } }
+function tell(l: Lift, open: boolean) { const s = l.state; if (open && Math.abs(s.pos) > 0.02) return;   // (away from its landing the doors stay locked)
+  s.open = 0; for (const d of l.doors) d.target = open ? 1 : 0; if (open && l.doors[0].open < 1) { if (!s.lantern) s.chimes++; s.lantern = true; } }
 
 /** a control is pressed, or a switch turned */
 export function press(l: Lift, id: string) {
@@ -59,8 +65,8 @@ export function press(l: Lift, id: string) {
     return;
   }
   if (s.stop) return;
-  if (id === 'b6' || id === 'open') { if (id === 'b6') s.b6 = true; tell(l, true); }
-  if (id === 'close' || (id === 'up' || id === 'down') && (s.att || s.fire || s.ind)) tell(l, false);
+  if (id === 'b6' || id === 'open') { if (id === 'b6' && !(s.insp && s.pos)) s.b6 = true; tell(l, true); }
+  if (id === 'close' || (id === 'up' || id === 'down') && (s.att || s.fire || s.ind || s.insp)) tell(l, false);
 }
 /** the button is let go */
 export function release(l: Lift) {
@@ -68,11 +74,12 @@ export function release(l: Lift) {
   if (was === 'open' && s.fire && q < 1) tell(l, false);          // (p. 4-1: the fireman holds OPEN until the door is fully open)
   if ((was === 'up' || was === 'down') && s.att) tell(l, true);   // (p. 2-24: let go before the car starts, the door opens again; with no floor to go to it never starts)
 }
-/** one step; inWay: somebody is in the doorway */
-export function stepLift(l: Lift, dt: number, inWay: boolean) {
+/** one step; inWay: somebody is in the doorway; travels: the car can go (the page's stands) */
+export function stepLift(l: Lift, dt: number, inWay: boolean, travels = false) {
   const s = l.state, d = l.doors[0], shutting = d.target < 0.5 && d.open > 0;
   for (const q of l.doors) q.hold = s.stop;
-  if (s.stop) return;
+  if (s.stop) { s.vel = 0; return; }
+  if (travels) travel(l, dt);
   if (shutting && inWay && !s.fire) { tell(l, true); return; }    // (the door's safety shoe and light ray)
   if (d.open === 0 && d.target < 0.5) s.lantern = false;
   if (d.open < 1 || d.target < 0.5) return;
@@ -80,12 +87,22 @@ export function stepLift(l: Lift, dt: number, inWay: boolean) {
   if (inWay || s.held === 'open' || s.fire || s.ind || s.att || s.insp || !s.gen) { s.open = 0; return; }
   s.open += dt; if (s.open >= DWELL) tell(l, false);
 }
+/** the car's way (v2.18.4) */
+function travel(l: Lift, dt: number) {
+  const s = l.state, d = l.doors[0], shut = d.open === 0 && d.target < 0.5, over = s.limit ? TRAVEL.over : 0; let want = 0;
+  if (shut && s.gen) want = s.insp ? (s.held === 'up' ? 1 : s.held === 'down' ? -1 : 0) : -Math.sign(s.pos);
+  // (it slows down before its end)
+  const end = !s.insp ? 0 : want > 0 ? TRAVEL.top + over : -over, left = (end - s.pos) * want, v = want && left > 0 ? want * Math.min(TRAVEL.v, Math.sqrt(2 * TRAVEL.acc * left) + 0.02) : 0;
+  s.vel += Math.max(-TRAVEL.acc * dt, Math.min(TRAVEL.acc * dt, v - s.vel)); if (!shut) s.vel = 0; if (!s.vel) return;
+  const was = s.pos; s.pos += s.vel * dt;
+  if (want && (end - s.pos) * want <= 0 && (end - was) * want >= 0) { s.pos = end; s.vel = 0; if (!s.insp && s.b6) tell(l, true); }
+}
 /** what lights: each glow group, on or off */
 export function lit(l: Lift, name: string): boolean {
   const s = l.state;
   switch (name) {
-    case 'b6': return s.b6; case 'lantern': return s.lantern; case 'up': return s.held === 'up'; case 'down': return s.held === 'down';
-    case 'readup': return s.lantern || s.held === 'up'; case 'readdown': return s.held === 'down'; case 'floor': return true;
+    case 'b6': return s.b6; case 'lantern': return s.lantern; case 'up': return s.held === 'up' || s.vel > 0; case 'down': return s.held === 'down' || s.vel < 0;
+    case 'readup': return s.lantern || s.held === 'up' || s.vel > 0; case 'readdown': return s.held === 'down' || s.vel < 0; case 'floor': return true;
     case 'pfan': return s.fan; case 'plight': return s.light; case 'pann': return s.ann; case 'patt': return s.att; case 'precall': return s.recall; default: return false;
   }
 }

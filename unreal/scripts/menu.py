@@ -50,7 +50,7 @@ def shot(name): con('shot showui'); asked.append(name); log('picture', name)
 
 DEFAULTS = {'preset': 3, 'resolution': 100, 'fps': 60, 'display': 0, 'fov': 62, 'bob': 0.5, 'info': 1, 'walk': 5.3, 'sensitivity': 1, 'invert': 0,
             'gi': 3, 'reflections': 3, 'shadows': 3, 'textures': 3, 'distance': 3, 'aa': 3, 'effects': 3, 'post': 3}
-LAYERS = ['structural', 'concrete', 'architectural', 'mechanical', 'plumbing', 'electrical', 'firealarm']
+LAYERS = ['site', 'structural', 'concrete', 'architectural', 'elevators', 'mechanical', 'plumbing', 'electrical', 'firealarm']
 SYSTEMS = ['elevators', 'mechanical', 'plumbing', 'electrical', 'firealarm']
 CATEGORIES = ['master', 'interface', 'player', 'environment', 'building', 'experience']
 DEFAULTS.update({'view': 0, **{f'show.{l}': 1 for l in LAYERS}, **{f'work.{w}': 1 for w in SYSTEMS}, **{f'vol.{c}': 0.8 for c in CATEGORIES}})
@@ -60,6 +60,7 @@ CHOSEN = {'preset': 2, 'fps': 120, 'fov': 75, 'bob': 0.25, 'info': 0, 'walk': 7.
 # ---- v2.7.9: the site's pieces (WTCSite), the plain colours (the export's, site.json), pictures read back
 INFO = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))
 PLAIN = INFO.get('plain', {})
+def lit(): return [a for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RectLight) if a.get_component_by_class(unreal.RectLightComponent).is_visible()]   # the lamps and EXIT signs that throw light
 def pieces(layer='', what=0): return pc.count_site_pieces(layer, what)   # what: 0 all, 1 shown, 2 stopping the body, 3 in the plain colour
 def sun_shown():
     s = unreal.GameplayStatics.get_all_actors_of_class(world, unreal.DirectionalLight)
@@ -108,9 +109,9 @@ def start():
     check('behind it, the circling camera', view() == 'CameraActor', view())
     check('the mouse is shown on the menu', cursor(), cursor())
     ok, got = same(DEFAULTS); check('a first run: the default settings (Epic at 100%, 60 fps, 62 deg, lit, every layer, volumes 80 ...)', ok, got)
-    R['pieces'] = {l: pieces(l) for l in ['', *LAYERS, 'surroundings']}
+    R['pieces'] = {l: pieces(l) for l in ['', *LAYERS]}
     n = pieces(); check('the site\'s pieces found by their layers, all shown and stopping the body', n > 400 and pieces('', 1) == n and pieces('', 2) == n and
-                        R['pieces']['structural'] + R['pieces']['concrete'] + R['pieces']['architectural'] + R['pieces']['surroundings'] == n, R['pieces'])
+                        sum(R['pieces'][l] for l in LAYERS) == n, R['pieces'])
     check('lit: not the True-Color view, the sun shown', not pc.is_plain_view() and sun_shown(), f'sun {sun_shown()}')
     vols = {c: round(pc.get_played_volume(c), 3) for c in ('master', 'interface', 'player')}
     check('the sounds at Master 80 x their category\'s 80', abs(vols['master'] - 0.8) < 1e-3 and abs(vols['interface'] - 0.64) < 1e-3 and abs(vols['player'] - 0.64) < 1e-3, vols)
@@ -185,17 +186,23 @@ def layers():
     check('Architectural hidden: its pieces neither drawn nor stopping the body', pieces('architectural', 1) == 0 and pieces('architectural', 2) == 0,
           f"shown {pieces('architectural', 1)}, stopping {pieces('architectural', 2)} of {n_arch}")
     check('the structure stays', pieces('structural', 1) == n_str and pieces('structural', 2) == n_str, f"{pieces('structural', 1)} of {n_str}")
-    check('a layer hidden switches its system off (the elevators)', opt('work.elevators') == 0, opt('work.elevators'))
-    pc.set_option('work.elevators', 1)
-    check('a system switched on shows its layer again', opt('show.architectural') == 1 and pieces('architectural', 1) == n_arch and pieces('architectural', 2) == n_arch,
-          f"show {opt('show.architectural')}, shown {pieces('architectural', 1)} of {n_arch}")
+    n_el = pieces('elevators'); check('the elevators stay, working', n_el > 5 and pieces('elevators', 1) == n_el and opt('work.elevators') == 1, f"{pieces('elevators', 1)} of {n_el}"); pc.set_option('show.architectural', 1)   # v2.18.0
+    check('and shown again', pieces('architectural', 1) == n_arch and pieces('architectural', 2) == n_arch, f"{pieces('architectural', 1)} of {n_arch}")
+    n_lit = len(lit()); pc.set_option('show.electrical', 0)   # v2.18.4 (the user): the lighting fixtures are the electrical layer's
+    check('Electrical hidden: the lighting fixtures with it, their light out, the architecture stays', pieces('electrical', 1) == 0 and not lit() and n_lit > 100 and pieces('architectural', 1) == n_arch, f"{n_lit} lamps lit before, {len(lit())} after; {pieces('electrical', 1)} pieces shown")
+    pc.set_option('work.electrical', 1); check('and shown and lit again', pieces('electrical', 1) == pieces('electrical', 0) and len(lit()) == n_lit, f"{len(lit())} of {n_lit}")
+    pc.set_option('show.elevators', 0); check('the elevators hidden by themselves: their system off, the architecture stays', opt('work.elevators') == 0 and pieces('elevators', 1) == 0 and pieces('architectural', 1) == n_arch, opt('work.elevators'))
+    pc.set_option('work.elevators', 1); check('a system switched on shows its layer again', opt('show.elevators') == 1 and pieces('elevators', 1) == n_el, opt('show.elevators'))
     n_con = pieces('concrete'); pc.set_option('show.concrete', 0)   # v2.14.1
     check('the structure\'s concrete hidden by itself: its framing and the architecture stay', n_con > 50 and pieces('concrete', 1) == 0 and pieces('concrete', 2) == 0
           and pieces('structural', 1) == n_str and pieces('architectural', 1) == n_arch, f"shown {pieces('concrete', 1)} of {n_con}, framing {pieces('structural', 1)} of {n_str}")
     check('what the concrete covers of the steel is shown while it is hidden', pieces('', 3) > 20 and pieces('', 4) == pieces('', 3), f"{pieces('', 4)} of {pieces('', 3)}")   # v2.14.2
+    check('the feet of the columns, under the site\'s and the structure\'s concrete, stay hidden', pieces('', 5) > 5 and pieces('', 6) == 0, f"{pieces('', 6)} of {pieces('', 5)}")   # v2.18.0
     pc.set_option('show.concrete', 1); check('and not drawn under it', pieces('', 4) == 0, pieces('', 4)); check('and shown again', pieces('concrete', 1) == n_con and pieces('concrete', 2) == n_con, f"{pieces('concrete', 1)} of {n_con}")
-    pc.set_option('show.structural', 0)
-    check('the structure cannot be hidden', opt('show.structural') == 1 and pieces('structural', 1) == n_str, opt('show.structural'))
+    pc.set_option('show.structural', 0)   # v2.18.0: every layer has its switch
+    check('the framing hidden by itself: the concrete and the ground stay', opt('show.structural') == 0 and pieces('structural', 1) == 0 and pieces('structural', 2) == 0 and pieces('concrete', 1) == n_con and pieces('site', 1) == pieces('site') and pieces('', 4) > 0, f"shown {pieces('structural', 1)}; of what it covers {pieces('', 4)}")
+    pc.set_option('show.structural', 1); check('and shown again, what it covers away', pieces('structural', 1) == n_str and pieces('', 4) == 0, pieces('', 4))
+    pc.set_option('show.site', 0); check('the ground and the slurry wall hidden by themselves', pieces('site', 1) == 0 and pieces('structural', 1) == n_str, pieces('site', 1)); pc.set_option('show.site', 1)
     pc.set_option('show.mechanical', 0); a = opt('work.mechanical'); pc.set_option('work.mechanical', 1); b = opt('show.mechanical')
     check('Mechanical: hiding it stops it working, working shows it', a == 0 and b == 1, f'working after hiding {a}, shown after working {b}')
 def plain(on, where):
@@ -250,7 +257,7 @@ def found():
     check('a second start: the main menu', state() == 'menu', state())
     ok, got = same(CHOSEN); check('the choices of the first start are kept', ok, got)
     check('the kept view from the start: True-Color, the light off', pc.is_plain_view() and sun_shown() is False, f'sun shown {sun_shown()}')
-    check('the kept layers from the start: architectural hidden, its elevators off', pieces('architectural', 1) == 0 and pieces('architectural', 2) == 0 and opt('work.elevators') == 0,
+    check('the kept layers from the start: architectural hidden, the elevators with their own switch still there', pieces('architectural', 1) == 0 and pieces('architectural', 2) == 0 and opt('work.elevators') == 1,
           f"shown {pieces('architectural', 1)}, elevators {opt('work.elevators')}")
     v = round(pc.get_played_volume('interface'), 3); check('the kept volumes from the start: the interface at 60 x 50', abs(v - 0.3) < 1e-3, v)
     r = renderer(2); R['renderer_high_kept'] = r

@@ -119,7 +119,7 @@ export function compSheave(w: World, x: number, y: number, z: number, car: numbe
   const RP = 'a compensating rope (two: Manual No. 20, figure 4.23; 1": ASSUMED), up to the car, and up the shaft to the counterweight', be = Math.PI / M, oct = Array.from({ length: 12 }, (_, j) => [r * Math.cos(Math.PI * j / 6), r * Math.sin(Math.PI * j / 6)] as [number, number]), far = (R + r) * Math.tan(be);
   for (let g = 0; g < G; g++) {
     const c = (g - (G - 1) / 2) * PG;
-    for (const d of [-1, 1]) K.prism([c, 0, d * R], [0, 0, 1], [1, 0, 0], UP, oct, YC, (d > 0 ? car : top) - y, 'steel', RP, 'rope');
+    for (const d of [-1, 1]) K.prism([c, 0, d * R], [0, 0, 1], [1, 0, 0], UP, oct, YC, (d > 0 ? car : top) - y, 'steel', RP, d > 0 ? 'carrope' : 'rope');
     for (let k = 0; k <= M / 2; k++) {
       const m = 2 * be * k, A: V3 = [0, -Math.sin(m), Math.cos(m)], L: V3 = [0, -Math.cos(m), -Math.sin(m)], cut = (s: number): [number, number, number, number] => [-Math.sin(be), 0, s * Math.cos(be), R * Math.sin(be)];
       K.prism([c, YC + A[1] * R, A[2] * R], A, [1, 0, 0], L, oct, k ? -far : 0, k < M / 2 ? far : 0, 'steel', RP, 'rope', [...(k ? [cut(-1)] : []), ...(k < M / 2 ? [cut(1)] : [])]);

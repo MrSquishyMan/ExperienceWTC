@@ -1,5 +1,6 @@
 import os,zipfile,shutil,sys
-R='D:/Program Files (x86)/GitRepo/ExperienceWTC/unreal/build/Shipping/Windows'; V='WTC1_v2.16.0'; out=os.environ['SITE']+'/'+V+'.zip'; dst=os.environ['WTC']+'/10 - ExperienceWTC/Builds/'+V+'.zip'
+R='D:/Program Files (x86)/GitRepo/ExperienceWTC/unreal/build/Shipping/Windows'; V='WTC1_v'+sys.argv[1];   # zipit.py 2.18.4
+out=os.environ['SITE']+'/'+V+'.zip'; dst=os.environ['WTC']+'/10 - ExperienceWTC/Builds/'+V+'.zip'
 assert not os.path.exists(dst)
 n=0
 with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED,compresslevel=1,allowZip64=True) as z:

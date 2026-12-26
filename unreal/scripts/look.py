@@ -108,6 +108,9 @@ def step(dt):
         if 'lamp_reach' in v:   # v2.15.16: how far the fixtures' light is reckoned (cm), tried without building the map
             for l in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RectLight): l.get_component_by_class(unreal.RectLightComponent).set_attenuation_radius(v['lamp_reach'])
         for k, x in v.get('options', {}).items(): pc.set_option(k, x)   # v2.10.8: a layer hidden, as in the Options
+        for q in v.get('toggle', []):   # v2.18.2: doors, valves and switches turned, by a part of their label
+            for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor):
+                if q in str(a.get_editor_property('label')): a.toggle()
         if 'time' in v: h, m, *s = [int(x) for x in v['time'].split(':')]; pc.set_time_of_day(h * 3600 + m * 60 + (s[0] if s else 0))   # v2.8.9: the clock
         if 'torch' in v: pawn.set_torch(bool(v['torch']))   # v2.14.10: the flashlight
         if v['at'] == 'sun': az, up = math.radians(pc.get_sun_angles().x - 29), math.radians(pc.get_sun_angles().y); v['at'] = [v['eye'][0] + 50 * math.sin(az) * math.cos(up), v['eye'][1] + 50 * math.sin(up), v['eye'][2] - 50 * math.cos(az) * math.cos(up)]   # (WTCClock: plan north 29 degrees)

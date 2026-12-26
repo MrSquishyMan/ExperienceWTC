@@ -130,9 +130,9 @@ def build():
     for i, d in enumerate(info.get('doors', [])):
         a = eas.spawn_actor_from_class(unreal.WTCDoor, v3(d['hinge'])); a.set_actor_label(f"Door {i:02d} ({d['label']})"); a.set_folder_path('Doors')
         for k, v in (('index', i), ('label', d['label']), ('layer', d['layer']), ('locked', d['locked']), ('closer', d['closer']), ('lift', bool(d.get('lift'))), ('reach', float(d['reach'])), ('lock_at', v3(d['lock']['at'] if d.get('lock') else (0, 0, 0))), ('lock_out', v3(d['lock']['out'] if d.get('lock') else (0, 0, 0))),
-                     ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0), ('rest', float(d['valve'].get('rest', 0)) if d.get('valve') else 0.0),
+                     ('valve_axis', v3(d['valve']['axis'] if d.get('valve') else (0, 0, 0))), ('turns', float(d['valve']['turns']) if d.get('valve') else 0.0), ('rest', float(d['valve'].get('rest', 0)) if d.get('valve') else 0.0), ('push', float(d['valve'].get('push', 0)) if d.get('valve') else 0.0),
                      ('start_open', bool(d.get('start'))), ('plant_id', (d.get('plant') or {}).get('id', 'None')), ('plant_kind', (d.get('plant') or {}).get('kind', 'None')), ('plant_system', (d.get('plant') or {}).get('system', '')),
-                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0))) for m in d['movers']])): a.set_editor_property(k, v)
+                     ('movers', [struct(unreal.WTCDoorMover, pieces=[piece[n] for n in m['meshes']], at=[v3(p) for p in m['at']], yaw=[float(y) for y in m['yaw']], press=float(m.get('press', 0)), car=bool(m.get('car'))) for m in d['movers']])): a.set_editor_property(k, v)
         for m in a.get_editor_property('movers'):
             for p in m.get_editor_property('pieces'): p.set_editor_property('door', a)
         D.append(a)
@@ -143,7 +143,7 @@ def build():
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCLift)]: eas.destroy_actor(o)
     for l in info.get('lifts', []):
         a = eas.spawn_actor_from_class(unreal.WTCLift, v3(l['controls'][0]['at'])); a.set_actor_label(l['name']); a.set_folder_path('Elevators'); names = sorted({p['glow'] for p in l['pieces'] if p['glow']})
-        for k, v in (('label', l['name']), ('circuit', l['circuit']), ('doors', [D[i] for i in l['doors']]),
+        for k, v in (('label', l['name']), ('circuit', l['circuit']), ('car', [struct(unreal.WTCLiftPart, piece=piece[q['mesh']], a=float(q['a']), b=float(q['b']), z0=float(q['z0']), z1=float(q['z1'])) for q in l['car']]), ('doors', [D[i] for i in l['doors']]),
                      ('controls', [struct(unreal.WTCLiftControl, id=c['id'], label=c['label'], move=c['move'], at=v3(c['at']), out=v3(c['out']), r=float(c['r']), pieces=[piece[p['mesh']] for p in l['pieces'] if p['control'] == i]) for i, c in enumerate(l['controls'])]),
                      ('glows', [struct(unreal.WTCLiftGlow, name=g, pieces=[piece[p['mesh']] for p in l['pieces'] if p['glow'] == g]) for g in names])): a.set_editor_property(k, v)
         log(f"elevator: {l['name']}, {len(l['controls'])} controls, {len(names)} kinds of lamps ({', '.join(names)}), {len(l['pieces'])} pieces")
@@ -151,10 +151,15 @@ def build():
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCPlant)]: eas.destroy_actor(o)
     a = eas.spawn_actor_from_class(unreal.WTCPlant, unreal.Vector(0, 0, 0)); a.set_actor_label('Plant (valves, switches, machines, air)'); a.set_folder_path('Plant')
     a.set_editor_property('items', [D[i] for i, d in enumerate(info.get('doors', [])) if d.get('plant')])
-    a.set_editor_property('rotors', [struct(unreal.WTCRotor, unit=r['unit'], pieces=[piece[m] for m in r['meshes']], at=v3(r['at']), axis=v3(r['axis']), rpm=float(r['rpm'])) for r in info.get('rotors', [])])
+    a.set_editor_property('rotors', [struct(unreal.WTCRotor, unit=r['unit'], pieces=[piece[m] for m in r['meshes']], at=v3(r['at']), axis=v3(r['axis']), rpm=float(r['rpm']), reach=float(r.get('reach', 60))) for r in info.get('rotors', [])])
     a.set_editor_property('vents', [struct(unreal.WTCVent, unit=v['unit'], at=v3(v['at']), out=v3(v['out']), side=v3(v['side']), half=v2(v['half']), speed=float(v['speed'])) for v in info.get('vents', [])])
     a.set_editor_property('feeds', [struct(unreal.WTCFeed, load=f['to'], source=f['from']) for f in info.get('feeds', [])])
     a.set_editor_property('alarms', [struct(unreal.WTCAlarm, id=q['id'], unit=q['unit'], casing=bool(q['casing']), stops=q['stops'], cross=q['cross']) for q in info.get('alarms', [])])   # v2.17.3
+    # v2.18.2: the gauges' pointers, what sounds, the pipes' net
+    a.set_editor_property('needles', [struct(unreal.WTCNeedle, unit=q['unit'], reads=q['reads'], pieces=[piece[m] for m in q['meshes']], at=v3(q['at']), axis=v3(q['axis'])) for q in info.get('needles', [])])
+    a.set_editor_property('sounders', [struct(unreal.WTCSounder, kind=q['kind'], of=q['of'], at=v3(q['at'])) for q in info.get('sounders', [])]); net = info.get('net') or dict(joins=[], valves=[], sources=[], loads=[])
+    a.set_editor_property('net_joins', [struct(unreal.WTCNetJoin, a=j[0], b=j[1]) for j in net['joins']] + [struct(unreal.WTCNetJoin, a=v[0], b=v[1], valve=v[2]) for v in net['valves']])
+    a.set_editor_property('net_sources', net['sources']); a.set_editor_property('net_loads', [struct(unreal.WTCNetLoad, at=l[0], name=l[1]) for l in net['loads']])
     log(f"the plant: {len(a.get_editor_property('items'))} valves and switches, {len(a.get_editor_property('rotors'))} machines, {len(a.get_editor_property('vents'))} grilles, {len(a.get_editor_property('feeds'))} feeds")
     olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]
     for o in olds: eas.destroy_actor(o)

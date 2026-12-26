@@ -62,7 +62,7 @@ public:
 private:
 	TSharedPtr<class FWTCExposureWatch, ESPMode::ThreadSafe> Watch;
 
-	struct FPiece { TWeakObjectPtr<AStaticMeshActor> Actor; FString Layer; bool bInner = false; };
+	struct FPiece { TWeakObjectPtr<AStaticMeshActor> Actor; FString Layer; /** 1: what the concrete covers; 2 (v2.18.0): what the framing or the ground covers: drawn only while that is hidden */ int32 Inner = 0; };
 	TArray<FPiece> Pieces;
 
 	UPROPERTY()

@@ -2,11 +2,11 @@
 //   npx esbuild tools/plans/lift_check.ts --bundle --platform=node --format=esm --loader:.json=json --outfile=... ; node ...
 import { World } from '../../src/world/world';
 import { buildFe50 } from '../../src/building/fe50';
-import { atRest, bell, DWELL, lit, press, release, stepLift, type LiftState } from '../../src/gen/lift';
+import { atRest, bell, DWELL, lit, press, release, stepLift, TRAVEL, type LiftState } from '../../src/gen/lift';
 import { stepDoor } from '../../src/gen/door';
 const w = new World('lift'); buildFe50(w); const l = w.lifts[0]; let bad = 0, n = 0;
 const fresh = (o: Partial<LiftState> = {}, open = 0) => { l.state = { ...atRest(), ...o }; for (const d of l.doors) { d.open = d.target = open; d.hold = false; } };
-const run = (sec: number, inWay = false) => { for (let t = 0; t < sec; t += 0.02) { stepLift(l, 0.02, inWay); for (const d of l.doors) stepDoor(d, 0.02, null); } };
+const run = (sec: number, inWay = false) => { for (let t = 0; t < sec; t += 0.02) { stepLift(l, 0.02, inWay, true); for (const d of l.doors) stepDoor(d, 0.02, null); } };
 const open = () => l.doors[0].open, ok = (what: string, v: boolean) => { n++; if (!v) { bad++; console.log('FAIL  ', what, JSON.stringify(l.state), open()); } };
 const ids = l.controls.map(c => c.id);
 ok('21 controls, each once', ids.length === 21 && new Set(ids).size === 21); ok('each has its pieces', l.controls.every(c => c.parts.length > 0)); ok('each glow has its pieces', Object.values(l.glow).every(g => g.length > 0));
@@ -28,4 +28,12 @@ fresh({}, 1); press(l, 'gen'); run(2); ok('generator STOP shuts the door', open(
 fresh(); for (const [a, b] of [[1, 3], [2, 1], [3, 2]]) { press(l, 'speed'); ok(`the fan\'s speed, turn ${a}`, l.state.speed === b); }
 for (const k of ['light', 'fan', 'insp', 'ind', 'att', 'ann', 'recall', 'fire', 'limit', 'phone'] as const) { fresh(); const q = l.state[k]; press(l, k); ok(`${k} turns`, l.state[k] === !q); press(l, k); ok(`${k} turns back`, l.state[k] === q); }
 fresh({ limit: true }); press(l, 'b6'); run(1.5); ok('nobody is locked in: OPEN and B6 work whatever the switches say', open() === 1); for (const k of ['insp', 'recall', 'fire', 'ind', 'att'] as const) { fresh({ [k]: true }); press(l, 'open'); run(1.5); ok(`OPEN with ${k} on`, open() === 1); }
+// v2.18.4: its travel on inspection
+const pos = () => l.state.pos;
+fresh(); press(l, 'up'); run(3); release(l); ok('UP does nothing off inspection', pos() === 0);
+fresh({ insp: true }, 1); press(l, 'up'); run(1); ok('on inspection UP shuts the door first', pos() === 0 && open() < 0.2); run(3); ok('then it goes up, its arrow lit', pos() > 1 && lit(l, 'up') && lit(l, 'readup')); release(l); run(1.2); const at1 = pos(); run(2); ok('let go it stands', pos() === at1 && l.state.vel === 0 && !lit(l, 'up'));
+press(l, 'open'); run(1); ok('away from its landing the door stays locked', open() === 0); release(l); press(l, 'b6'); run(1); ok('B6 does not move it on inspection', pos() === at1 && !l.state.b6);
+press(l, 'up'); run(12); ok('it stops where the shaft is built to', pos() === TRAVEL.top); release(l); press(l, 'stop'); press(l, 'down'); run(2); ok('STOP holds it', pos() === TRAVEL.top); release(l); press(l, 'stop'); press(l, 'down'); run(1); press(l, 'stop'); const at2 = pos(); run(1); ok('STOP on the way: it stands at once', pos() === at2 && at2 < TRAVEL.top); press(l, 'stop'); release(l);
+press(l, 'limit'); press(l, 'down'); run(12); ok('the limits bypassed: 6" past B6', Math.abs(pos() + TRAVEL.over) < 1e-9); release(l); press(l, 'open'); run(1); ok('and there too the door stays locked', open() === 0); release(l); press(l, 'limit'); press(l, 'up'); run(3); release(l); run(1);
+press(l, 'hall'); run(1); ok('no hall call on inspection', !l.state.b6); press(l, 'insp'); press(l, 'hall'); ok('off inspection the hall call is taken', l.state.b6 && open() === 0); run(9); ok('it comes back to B6 by itself and opens', pos() === 0 && open() === 1 && !l.state.b6); run(12); ok('and is in service again', open() === 0);
 console.log(bad ? `${bad} of ${n} FAILED` : `ok     the elevator's controls: all ${n} tries as Manual No. 20 has them`); process.exitCode = bad ? 1 : 0;

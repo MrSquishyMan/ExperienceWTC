@@ -168,7 +168,8 @@ export function buildDevMeshes(world: World): Built {
     const det = Math.max(s.h[0], s.h[1], s.h[2]) * 2 < DETAIL, b = det ? BLOCK / 2 : BLOCK;
     const bx = boxes.get(s.id);
     // (v2.14.2: the faces inside the concrete by themselves: drawn only while it is hidden)
-    for (const [faces, inn] of [[s.faces & ~s.inner, ''], [s.faces & s.inner, 'i']] as [number, string][]) {
+    // (v2.18.0: so those under the framing or the ground)
+    for (const [faces, inn] of [[s.faces & ~s.inner & ~s.base, ''], [s.faces & s.inner, 'i'], [s.faces & s.base, 'b']] as [number, string][]) {
       if (!faces) continue;
       const key = `${layerOf(s.tag)}|${s.glass ? 'g' : ''}|${det ? 'd' : ''}|${Math.floor(s.c[0] / b)},${Math.floor(s.c[1] / b)},${Math.floor(s.c[2] / b)}|${inn}`;
       // (v2.15.10: under a coat of sprayed fireproofing the steel is drawn only while the architecture is hidden; a member that runs on past the coat's end, always.  Faces in the concrete have no coat:
@@ -186,7 +187,7 @@ export function buildDevMeshes(world: World): Built {
   for (const [key, B] of by) {
     if (!B.ni) continue;
     const [layer, g, d, , inn, coat] = key.split('|'), m = new THREE.Mesh(B.geo(), g ? glass : solid);
-    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.detail = d === 'd'; m.userData.inner = inn === 'i'; m.userData.coated = coat === 'c'; if (g) m.renderOrder = 10;
+    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.detail = d === 'd'; m.userData.inner = inn; m.userData.coated = coat === 'c'; if (g) m.renderOrder = 10;
     group.add(m); tris += B.ni / 3;
   }
   const lm = new THREE.LineBasicNodeMaterial({ name: 'dev:edges', color: 0x4a4a46 });

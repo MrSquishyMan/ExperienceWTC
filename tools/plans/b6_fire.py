@@ -81,13 +81,13 @@ TROUGH = [dict(x=[X(295), X(322)], y=[Y(568), Y(285)]), dict(x=[X(322), X(462)],
 ZC = (BK + FR) / 2; bad = hits(X(295), 242.02, BK, X(1212), 248.95, FR + 1.5); print('the cabinets', X(295), X(1212), 'in the way:', sorted(bad))
 MINE.append([X(265), 242, BK, X(1212), 248.95, FR + .1])
 # their own 2" conduits (elevation A-A): between the cabinets in front, the network's risers behind them, up to B4's slab
-ZN, ZR, SLAB = -101.58, -101.835, 262.75; x_ = lambda *q: [[X(a), y if y > 200 and y == SLAB else Y(y), z] for a, y, z in q]
+ZN, ZR, SLAB, ON = -101.58, -101.835, 262.75, 265.2; x_ = lambda *q: [[X(a), y if y in (SLAB, ON) else Y(y), z] for a, y, z in q]   # (ON: on up through B4's opening for E-S5-8's ducts, as those)
 OWN = [dict(name=n, size='2', pts=r) for n, r in (('XL3-3 to XNET-1, upper', x_((685, 383, ZN), (730, 383, ZN))), ('XL3-3 to XNET-1, lower', x_((685, 470, ZN), (730, 470, ZN))), ('XNET-2 to the interface cabinet', x_((985, 350, ZN), (1093, 350, ZN))),
        ('wireway to wireway 1', x_((590, 638, ZN), (1062, 638, ZN))), ('wireway to wireway 2', x_((590, 656, ZN), (1062, 656, ZN))), ('NTC-X4 to XNET-1', x_((800, 528, ZN), (800, 518, ZN))), ('XNET-1 to XNET-2', x_((852, 420, ZN), (865, 420, ZN))),
-       ('NTC-X4 up, west', x_((741, 573, ZR), (706, 573, ZR), (706, SLAB, ZR))), ('NTC-X4 up, east 1', x_((838, 563, ZR), (1012, 563, ZR), (1012, SLAB, ZR))), ('NTC-X4 up, east 2', x_((838, 611, ZR), (1032, 611, ZR), (1032, SLAB, ZR))))]
+       ('NTC-X4 up, west', x_((741, 573, ZR), (706, 573, ZR)) + [[X(706), 250.4, ZR], [34.2, 250.4, ZR], [34.2, SLAB, ZR]]), ('NTC-X4 up, east 1', x_((838, 563, ZR), (1012, 563, ZR), (1012, ON, ZR))), ('NTC-X4 up, east 2', x_((838, 611, ZR), (1032, 611, ZR), (1032, ON, ZR))))]
 for q in OWN:
     if 'up' in q['name']:
-        a = q['pts'][-1]; bad = hits(a[0] - .1, 249, a[2] - .1, a[0] + .1, SLAB, a[2] + .1); MINE.append([a[0] - .1, 248.9, a[2] - .1, a[0] + .1, SLAB, a[2] + .1])
+        a = q['pts'][-1]; bad = hits(a[0] - .1, 249, a[2] - .1, a[0] + .1, a[1], a[2] + .1); MINE.append([a[0] - .1, 248.9, a[2] - .1, a[0] + .1, a[1], a[2] + .1])
         if bad: print('IN THE WAY of', q['name'], a, sorted(bad)[:5])
 
 # ---- the pull boxes on E-3's lines, and the ways between them

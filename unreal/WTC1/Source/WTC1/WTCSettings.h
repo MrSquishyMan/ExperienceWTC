@@ -28,7 +28,7 @@ public:
 	 *  degrees vertical), "bob" (0 .. 1), "info" (0, 1), "walk" (2.3 .. 8.8 ft/s), "sensitivity" (0.2 .. 3), "invert" (0, 1).
 	 *  Graphics: "preset" (0 Low .. 3 Epic; -1 when the groups differ: custom), "resolution" (25 .. 100 %), and the groups, each 0 .. 3:
 	 *  "gi", "reflections", "shadows", "textures", "distance", "aa", "effects", "post"; "view" (0 lit, 1 True-Color).
-	 *  Layers: "show.<layer>" (0, 1: concrete, architectural, mechanical, plumbing, electrical, firealarm; structural is always shown) and
+	 *  Layers: "show.<layer>" (0, 1: site, structural, concrete, architectural, elevators, mechanical, plumbing, electrical, firealarm) and
 	 *  "work.<system>" (0, 1: elevators, mechanical, plumbing, electrical, firealarm).  A system can be shown without working, never work
 	 *  unseen: switching one on shows its layer, hiding a layer switches its systems off.
 	 *  v2.14.10: "day" (how fast the day runs while one walks: 0 it stands still, 1 real time, up to 600 times)
@@ -80,8 +80,11 @@ public:
 	UPROPERTY(config)
 	bool bPlainColour;
 
-	/** the layers shown (structural always is; src/world/layers.ts) */
-	UPROPERTY(config) bool bShowConcrete;   // (v2.14.1: the structure's concrete; its framing is always shown)
+	/** the layers shown (src/world/layers.ts); v2.18.0: every one of them can be hidden */
+	UPROPERTY(config) bool bShowSite;       // the ground, the rock, the slurry wall
+	UPROPERTY(config) bool bShowFraming;
+	UPROPERTY(config) bool bShowElevators;
+	UPROPERTY(config) bool bShowConcrete;   // (v2.14.1: the structure's concrete)
 	UPROPERTY(config) bool bShowArchitectural;
 	UPROPERTY(config) bool bShowMechanical;
 	UPROPERTY(config) bool bShowPlumbing;

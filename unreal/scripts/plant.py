@@ -60,6 +60,7 @@ def steps():
     for a in leaves: a.toggle()
     yield 2.0
     for k, (i, d) in enumerate(items):
+        if d['plant']['kind'] in ('start', 'stop'): continue   # (theirs is below)
         if k % 7 == 0 or d['plant']['system'] not in seen: pick.append((i, d))
         seen.add(d['plant']['system'])
     unreached = []
@@ -73,7 +74,7 @@ def steps():
         if d['label'] not in hint: unreached.append(pid); log('     ', pid, 'not looked at:', repr(hint), f'({found} places tried)'); continue
         if n < 6: shot(f'valve_{n}'); yield 0.4
         # (v2.17.3: waited by the game's own clock: a stall of the picture is no fault of the valve)
-        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve'; r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); t_ = now(); yield 0.09 if sw else 1.0; mid = a.get_open(); spun = w.get_actor_rotation() != r0
+        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve'; r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); t_ = now(); yield 0.09 if sw else 0.4; mid = a.get_open(); spun = w.get_actor_rotation() != r0
         while now() - t_ < (1.0 if sw else 6.0) and (sw or abs(a.get_open() - (0.0 if first else 1.0)) > 1e-3): yield 0.1
         yield 0.4
         turned = spun or w.get_actor_rotation() != r0; o1, s1, l1 = a.get_open(), state(pid), lines()
@@ -97,15 +98,37 @@ def steps():
         L = []
         while u in feeds and len(L) < 20: u = feeds[u]; L.append(u)
         return L
-    lone = [u for u in units_ if len(chain(u)) < 3]; check('every machine is fed through its lock-out, its unit and its bus', not lone, f'{len(units_)} machines; not: {lone}')
-    def switch(i): byid[i].toggle()
+    # (v2.18.4: PATH's five hang on PATH's own panels, which are not on this level: their lock-out is the last of their chain here)
+    PATH = {'ACS-S5-S11', 'ACS-S5-6', 'ACS-S5-7', 'ACR-S5-6', 'ACR-S5-7'}; lone = [u for u in units_ if (chain(u) != ['LOS-' + u] if u in PATH else len(chain(u)) < 3)]
+    check("every machine is fed through its lock-out, its unit and its bus, PATH's through their lock-outs", not lone and PATH <= set(units_), f'{len(units_)} machines; not: {lone}')
+    kind = {d['plant']['id']: d['plant']['kind'] for _, d in items}
+    def switch(i): byid[i[:-4] + 'START' if kind[i] == 'stop' and not byid[i].is_opening() else i].toggle()   # (a STOP pressed in comes out by its START)
     for u in ('VS-S5-1', 'ACS-S5-5', 'FP-S5-2'):
         c = chain(u)
         for i in [q for q in c if q in byid]: switch(i); yield 0.6; off = P.runs(u); others = sum(P.runs(o) for o in units_); switch(i); yield 0.6; check(f'{i} off: {u} stands, and on again', not off and P.runs(u), f'{others} of {len(units_)} others run meanwhile')
-    for i, lit in (('LPC-9', 'LPC-9'), ('LPC-MAIN', 'LPC-2'), ('ERPCSL5A-6', 'ERPCSL5A-6')):
+    for i, lit in (('LPC-9', 'LPC-9'), ('LPC-MAIN', 'LPC-2'), ('ERPCSL5A-6', 'ERPCSL5A-6'), ('MCC-MN-S5-LP-8', 'MCC-MN-S5-LP-8'), ('MCC-MS-S5-LP', 'MCC-MS-S5-LP-8')):
         a0 = P.count_lamps(lit, True); switch(i); yield 0.6; dark = P.count_lamps(lit, True); shot(f'dark_{i}'); yield 0.4; switch(i); yield 0.6; check(f'{i} off: the lamps of {lit} are dark, and on again', a0 > 0 and dark == 0 and P.count_lamps(lit, True) == a0, f'{a0} > {dark} > {P.count_lamps(lit, True)}')
     for i in ('SW-CL-VS-S5-1', 'SW-CL-ACS-S5-5'):
         c = i[3:]; a0 = P.count_lamps(c, True); switch(i); yield 0.6; on = P.count_lamps(c, True); switch(i); yield 0.6; check(f"{i}: the casing's lights, off to begin with, burn", a0 == 0 and on > 0 and P.count_lamps(c, True) == 0, f'{a0} > {on}')
+
+    # v2.18.2: what the user missed: every control has an effect that can be seen, read or heard.  STOP and START at the control centre, the motor's own light with them, the hint that tells
+    stops = [d['plant']['id'] for _, d in items if d['plant']['kind'] == 'stop']; pair = [q for q in stops if q[:-4] + 'START' not in byid]; check('every STOP has its START', stops and not pair, f'{len(stops)}; {pair}')
+    U = next(u for u in units_ if u == 'VS-S5-1'); stop = next(q for q in chain(U) if q in stops); lamp = 'RUN-' + U; a0 = P.is_lit(lamp); s0 = P.says(byid[stop]); switch(stop); yield 1.2; s1 = P.says(byid[stop]); off = not P.runs(U) and not P.is_lit(lamp); byid[stop].toggle(); yield 0.6; still = not byid[stop].is_opening(); switch(stop); yield 1.2
+    check(f'{stop}: {U} runs down, its light goes out, STOP again does nothing, START brings it back', a0 and off and still and P.runs(U) and P.is_lit(lamp) and not byid[stop[:-4] + 'START'].is_opening() and s0 != s1, f'{s0!r} > {s1!r} > {P.says(byid[stop])!r}'); yield 6.0
+    # the valves: what hangs on each by the pipes' own net; the gauges of the temperature panels
+    def gauges(u): return {r: round(P.get_reading(u, r), 2) for r in ('temp', 'air', 'chw', 'stm')}
+    for v, u, r in (('CHWS-L-ACS5', 'ACS-S5-5', 'chw'), ('CHWR-L-8', 'ACS-S5-1', 'chw'), ('LPS-VS3-E', 'VS-S5-3', 'stm'), ('LPS-VS9B', 'VS-S5-9B', 'stm')):
+        g0, t0, s0 = gauges(u), P.get_temp(u), P.says(byid[v]); switch(v); yield 14.0; g1, t1, s1 = gauges(u), P.get_temp(u), P.says(byid[v]); switch(v); yield 1.0; g2 = gauges(u)
+        check(f'{v} shut: {u} loses it, its gauge falls, its air changes', g0[r] > 0.4 and g1[r] == 0 and g2[r] == g0[r] and abs(t1 - t0) > 4 and s0 != s1, f'{s0!r} > {s1!r}; {t0:.0f} > {t1:.0f} F; {g0} > {g1}')
+    dead = [d['plant']['id'] for _, d in items if d['plant']['kind'] == 'valve' and d['plant']['normal'] and not P.says(byid[d['plant']['id']])]; log('      valves that say nothing of what hangs on them:', dead)
+    n_ = P.get_editor_property('needles'); check('the gauges have their pointers', len(n_) == len(S['needles']) > 30, f'{len(n_)}')
+    k = next(k for k, q in enumerate(n_) if str(q.get_editor_property('reads')) == 'temp' and str(q.get_editor_property('unit')) == 'ACS-S5-1'); nd = n_[k].get_editor_property('pieces')[0]; r0 = nd.get_actor_rotation(); air = 'TCP-2-AIR'; s0 = P.says(byid[air]); switch(air); yield 14.0; t1 = P.get_temp('ACS-S5-1'); r1 = nd.get_actor_rotation(); switch(air); yield 1.0
+    check("a panel's control air shut: the springs open the steam, the air grows hot, the pointer goes round", t1 > 80 and r0 != r1, f'{s0!r}; {t1:.0f} F'); yield 12.0
+    hb = 'HB-1108'; w0 = P.runs_water(hb); switch(hb); yield 1.0; w1 = P.runs_water(hb); switch('CW-SL2'); yield 1.0; w2, s2 = P.runs_water(hb), P.says(byid[hb]); switch('CW-SL2'); switch(hb); yield 1.0; check('a hose bibb runs, and is dry when the valve before it is shut', not w0 and w1 and not w2 and not P.runs_water(hb), repr(s2))
+    # the sounds: the machines near the body, the horns with an alarm
+    q = next(r for r in P.get_editor_property('rotors') if str(r.get_editor_property('unit')) == U).get_editor_property('at'); pawn.set_eye_at(unreal.Vector(q.x + 150, q.y, q.z), unreal.Rotator()); yield 1.5
+    f1 = P.count_sounds('fan', True); byid['FA-STATION-B6'].toggle(); yield 1.0; h1, b1 = P.count_sounds('horn', True), P.count_sounds('panel', True); byid['FA-STATION-B6'].toggle(); yield 1.0; h2 = P.count_sounds('horn', True)
+    check('machines are heard from beside them, the horns with an alarm and not after', 0 < f1 < P.count_sounds('fan', False) and h1 > 0 and h2 == 0, f"{f1} of {P.count_sounds('fan', False)} machines, {h1} of {P.count_sounds('horn', False)} horns, the panel {b1}")
 
     # v2.17.3: the fire alarm: a detector is looked at and tried with E, stays in alarm, stops its machines by E-5's circuits and is out of it only by the panel's RESET; its lamps
     al = P.get_editor_property('alarms'); A = [dict(id=str(q.get_editor_property('id')), unit=str(q.get_editor_property('unit')), casing=q.get_editor_property('casing'), stops=[str(v) for v in q.get_editor_property('stops')], cross=[str(v) for v in q.get_editor_property('cross')]) for q in al]
@@ -145,8 +168,8 @@ def steps():
     u = units[0]; pc.set_option('work.mechanical', 0); yield 6.0; v = P.get_speed(u); runs = P.runs(u); yield 14.0; v1 = P.get_speed(u); pc.set_option('work.mechanical', 1); yield 9.0
     check('the mechanical system off: they run down, and on: they come back', not runs and 0.4 < v < 0.9 and v1 < 0.001 and P.get_speed(u) > 0.99, f'{v:.2f}, {v1:.2f}, {P.get_speed(u):.2f}')
     pc.set_option('view', 0)
-    vents = P.get_editor_property('vents'); air = P.get_components_by_class(unreal.InstancedStaticMeshComponent); check('dust at every grille', len(air) == len(vents) == len(S['vents']), f'{len(air)} of {len(vents)}')
-    for n, k in enumerate(range(0, len(vents), max(1, len(vents) // 6))):
+    vents = P.get_editor_property('vents'); air = P.get_components_by_class(unreal.InstancedStaticMeshComponent); check('dust at every grille', len(air) == len(vents) == len(S['vents']), f'{len(air)} of {len(vents)}'); own = [k for k, v in enumerate(vents) if not str(v.get_editor_property('unit')).startswith('HB-')]
+    for n, k in enumerate(own[::max(1, len(own) // 6)]):
         v = vents[k]; q, o = v.get_editor_property('at'), v.get_editor_property('out'); e = q + o * (5 * FT) + unreal.Vector(0, 0, -FT); pawn.set_eye_at(e, look(e, q)); yield 0.8
         near = [c for c in air if c.is_visible()]; check(f'dust at grille {k} of {v.get_editor_property("unit")}', air[k].is_visible(), f'{len(near)} drawn'); shot(f'air_{n}'); yield 0.5
     e = unreal.Vector(0, 0, 40 * FT); pawn.set_eye_at(e, unreal.Rotator()); yield 0.8; check('none drawn far off', not [c for c in air if c.is_visible()], '')

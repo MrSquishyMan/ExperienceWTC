@@ -78,10 +78,18 @@ def stand(unit, cb, want, hp, feeder, floor=242.0, up=250.4):
                 L = math.dist(P, Q); k = min(.45 * L, 1.6); C = bez(P, [P[i] + D[i] * k for i in range(3)], [Q[i] + n[i] * k for i in range(3)], Q)
                 if any(hits(min(a[0], b[0]) - rf, min(a[1], b[1]) - rf, min(a[2], b[2]) - rf, max(a[0], b[0]) + rf, max(a[1], b[1]) + rf, max(a[2], b[2]) + rf, own) for a, b in zip(C, C[1:])): continue
                 best = (cost + (.0 if f[0] != 1 else .3), dict(unit=unit, at=[x, round(fl, 4), z], jbox=round(jy, 4), side=D, flex=C, size=HP(hp), hp=hp, feeder=feeder)); break
-    if not best: print('NO STAND', unit, cb); return
+    assert best, ('NO STAND', unit, cb)
     s = best[1]; STANDS.append(s); x, f, z = s['at']; MINE.append([x - .3, f, z - .3, x + .3, f + 5.45, z + .3]); s['cost'] = round(best[0], 2)
     for a, b in zip(s['flex'], s['flex'][1:]): MINE.append([min(a[i], b[i]) - rf for i in range(3)] + [max(a[i], b[i]) + rf for i in range(3)])
-def inside(unit, cb, want, hp, feeder):
+def sheets(K, P, a, g):
+    """the casing's sheets a conduit from P meets on its way: sheet a hand's breadth off on all four sides counts as sheet there too (the last run's own hole, v2.18.4: without this a stand changed its place at every run)"""
+    n, m = [i for i in range(3) if i != a]; T = [b for b in K if b[a + 3] - b[a] < .35 and (b[a] - P[a]) * g > .02 and b[n] < P[n] + .5 and b[n + 3] > P[n] - .5 and b[m] < P[m] + .5 and b[m + 3] > P[m] - .5]; out = []
+    for v in {round(b[a] if g > 0 else b[a + 3], 3) for b in T}:
+        L = [b for b in T if abs((b[a] if g > 0 else b[a + 3]) - v) < .01]; at = lambda q, r: any(b[n] - .001 <= q <= b[n + 3] + .001 and b[m] - .001 <= r <= b[m + 3] + .001 for b in L)
+        if all(at(P[n] + s * .22, P[m]) and at(P[n], P[m] + s * .22) for s in (-1, 1)): out.append(v)
+    return out
+def inside(unit, cb, want, hp, feeder, arch=None):
+    arch = unit in TURNED if arch is None else arch
     """a motor inside its casing (E-A-2 has its box outside): the stand outside, a conduit through the sheet at the junction box's height, the flexible conduit from there"""
     c = [(cb[i] + cb[i + 3]) / 2 for i in range(3)]; own = f'^mech:ahu:{unit}:(casing|seam)$|^mech:fan:{unit}:conduit_box$'; rf = .045 if hp <= 7.5 else .06; best = None; K = [b for t, b in B if t == f'mech:ahu:{unit}:casing']
     for ix in range(-80, 81):
@@ -91,26 +99,31 @@ def inside(unit, cb, want, hp, feeder):
             fl = 242.0; pad = [b for t, b in CELL.get((int(x // 4), int(z // 4)), ()) if re.match(r'^arch:fdn:pad|^fdn:pad', t) and b[0] < x - .3 and b[3] > x + .3 and b[2] < z - .3 and b[5] > z + .3]
             if pad: fl = max(b[4] for b in pad)
             if hits(x - .3, fl + .01, z - .3, x + .3, fl + 5.45, z + .3) or hits(x - .08, fl + 5.4, z - .08, x + .08, 251.2, z + .08): continue
-            jy = min(max(c[1] + .2, fl + 1.5), fl + 2.75)
-            for a, g in ((0, 1), (0, -1), (2, 1), (2, -1)):
+            for (a, g), jy in ((q, min(max(c[1] + e, fl + 1.5), fl + 2.75)) for e in ((.45, .2, -.15) if arch else (.2, -.15)) for q in ((0, 1), (0, -1), (2, 1), (2, -1))):
+                if best and cost >= best[0]: break
                 if (c[a] - (x, 0, z)[a]) * g < .8: continue
-                P = [x, jy, z]; P[a] += .26 * g; f0 = [b[a] if g > 0 else b[a + 3] for b in K if b[a + 3] - b[a] < .35 and all(b[i] < P[i] - .1 and b[i + 3] > P[i] + .1 for i in range(3) if i != a) and (b[a] - P[a]) * g > .02]
+                P = [x, jy, z]; P[a] += .26 * g; f0 = sheets(K, P, a, g)
                 if not f0: continue
                 q = min(f0, key=lambda v: (v - P[a]) * g); N = list(P); N[a] = round(q + g * .55, 4)
                 if (c[a] - N[a]) * g < .2 or abs(N[a] - P[a]) > 3 or hits(*[min(P[i], N[i]) - .06 for i in range(3)], *[max(P[i], N[i]) + .06 for i in range(3)], own): continue
                 D = [0, 0, 0]; D[a] = g
                 for f in ((0, 1), (0, -1), (2, 1), (2, -1), (1, 1)):
                     n = [0, 0, 0]; n[f[0]] = f[1]; Q = list(c); Q[f[0]] = cb[f[0] + 3] if f[1] > 0 else cb[f[0]]
-                    if (N[f[0]] - Q[f[0]]) * f[1] < .12: continue
+                    if (N[f[0]] - Q[f[0]]) * f[1] < .12 and f[0] != 1 or unit in TURNED and f[0] != 1: continue
                     L = math.dist(N, Q)
-                    if L > 6: continue
-                    k = min(.45 * L, 1.6); C = bez(N, [N[i] + D[i] * k for i in range(3)], [Q[i] + n[i] * k for i in range(3)], Q)
-                    if any(hits(*[min(u[i], v[i]) - rf for i in range(3)], *[max(u[i], v[i]) + rf for i in range(3)], f'^mech:fan:{unit}:conduit_box$') for u, v in zip(C, C[1:])): continue
+                    if L > 7: continue
+                    # (v2.18.4: it may arch over the motor into its box: longer pulls at either end; a fan turned in plan has boxes too large for its own motor and guard: mep_check, which knows their true shapes, has the last word)
+                    k = min(.45 * L, 1.6); skip = f'^mech:fan:{unit}:(conduit_box{"|motor|guard|side" if unit in TURNED else ""})$'
+                    for k1, k2 in ((k, 2.2), (.8, 2.8), (k, 3.0), (1.2, 3.2), (.6, 3.6), (1.6, 3.8), (2.2, 3.2), (2.2, 4.2)) if arch else ((k, k),):
+                        C = bez(N, [N[i] + D[i] * k1 for i in range(3)], [Q[i] + n[i] * k2 for i in range(3)], Q, 9 if k1 == k2 else 14)
+                        if not any(hits(*[min(u[i], v[i]) - rf for i in range(3)], *[max(u[i], v[i]) + rf for i in range(3)], skip if math.hypot(v[0] - Q[0], v[2] - Q[2]) < .62 else skip.replace('|motor', '')) for u, v in zip(C, C[1:])): break
+                    else: continue
                     best = (cost, dict(unit=unit, at=[x, round(fl, 4), z], jbox=round(jy, 4), side=D, nipple=[[round(v, 4) for v in P], [round(v, 4) for v in N]], flex=C, size=HP(hp), hp=hp, feeder=feeder)); break
-    if not best: print('NO STAND (inside)', unit, cb); return
+    if not best and not arch: return inside(unit, cb, want, hp, feeder, True)   # (nothing goes straight in: over the motor, then)
+    assert best, ('NO STAND (inside)', unit, cb)
     s = best[1]; STANDS.append(s); x, f, z = s['at']; MINE.append([x - .3, f, z - .3, x + .3, f + 5.45, z + .3]); s['cost'] = round(best[0], 2)
     for a, b in zip(s['flex'], s['flex'][1:]): MINE.append([min(a[i], b[i]) - rf for i in range(3)] + [max(a[i], b[i]) + rf for i in range(3)])
-INSIDE = {'VS-S5-11'}
+INSIDE = {'VS-S5-11'}; TURNED = {'ACS-S5-S11'}
 WITHIN = {'VS-S5-1', 'VS-S5-4', 'VS-S5-5', 'VS-S5-8', 'VS-S5-10'}   # (deep in their casings: the stand beside the motor, its conduit through the casing's sheet)
 TAG = {'CP-S5-1A': ('CP-S5-1', 1), 'CP-S5-1B': ('CP-S5-1', 0), 'CP-S5-2A': ('CP-S5-2', 0), 'CP-S5-2B': ('CP-S5-2', 1)}
 for m in EL['motors']:
@@ -119,6 +132,11 @@ for m in EL['motors']:
     cb.sort(key=lambda b: b[2]); m['cb'] = cb[k]
     if m['unit'] in INSIDE: inside(m['unit'], cb[k], m['box'], m['hp'], m['feeder']); continue
     stand(m['unit'], cb[k], m.get('box') or m['motor'], m['hp'], m['feeder'], 236.4167 if n.startswith('CP') else 242.0, 250.4 if m['unit'] not in WITHIN else 249.0)
+# (v2.18.3: PATH's five, on none of the electrical sheets: the same stands beside them, where there is room; their conduits go up through the floor over the room, to PATH's own panels: ASSUMED)
+for u, want, ins in (('ACS-S5-S11', [66.0, -66.5], True), ('ACS-S5-6', [61.0, -17.0], False), ('ACS-S5-7', [84.0, 2.0], True), ('ACR-S5-6', [88.0, 3.0], True), ('ACR-S5-7', [91.0, 14.0], False)):
+    cb = boxes(f'mech:fan:{u}:conduit_box')
+    if not cb: print('NO MOTOR', u); continue
+    (inside if ins else stand)(u, cb[0], want, SC['path'][u]['fan']['hp'], 'PATH')
 STANDS.append(dict(unit='ACR-S5-1', at=[-93.4, 253.0833, -33.0], jbox=255.0, side=[0, 0, 0], flex=None, size='0.75', hp=7.5, feeder='F-MNS5-2D')); MINE.append([-93.7, 253.09, -33.3, -93.1, 258.55, -32.7])
 
 # ---- the roll filters' drives: a toggle switch in a box on the casing, a yard along from the drive; the unit's name, its drive's box
@@ -147,6 +165,10 @@ OF = {'VS-S5-1': 'F-MNS5-2A', 'ACR-S5-1': 'F-MNS5-2D', 'FP-S5-1': 'F-MNS5-7C', '
 def job(name, a, da, b, size, guide, db='y-', **k): JOBS.append(dict(name=name, a=[round(v, 3) for v in a], b=[round(v, 3) for v in b], da=da, db=db, r=SIZE[size], guide=guide, size=size, **{**dict(w=6, lo=250.3, pref=252.25 if a[1] < 256 else 256.9, min=.5, hw=2, gap=.05), **k}))
 for u, s in UNIT.items():
     x, f, z = s['at']; end = [x, f + 5.45 if f > 240 else 243.0, z]
+    if s['feeder'] == 'PATH':   # (up to the slab's underside at the nearest clear place)
+        r = .1; c = [(math.hypot(i, k), x + i, z + k) for i in [v * .5 for v in range(-14, 15)] for k in [v * .5 for v in range(-14, 15)]]; q = next((q for q in sorted(c) if not hits(q[1] - r, 260.5, q[2] - r, q[1] + r, 262.72, q[2] + r)), None)
+        if not q: print('NO WAY UP', u); continue
+        job(u, [q[1], 262.74, q[2]], 'y-', end, s['size'], [], lo=248.5, pref=257.0, w=5, gap=.14); continue
     if u in SLANT: p = SLANT[u]; job(u, [p[0], SW + .52, p[1]], 'y+', end, s['size'], [], **{'lo': 251.2, **({'pass': '^mech:ahu:VS-S5-9A:(casing|seam)$', 'lo': 249.0} if u == 'VS-S5-9C' else {})}); continue
     P = FE[OF[u]]['p'] if u in OF else [list(EXTRA[u]), [x, z]]
     if u in ('VS-S5-6',): a, da = [55.62, NW + .3, -76.8], 'x+'
