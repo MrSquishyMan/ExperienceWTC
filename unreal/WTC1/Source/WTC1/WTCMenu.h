@@ -31,7 +31,12 @@ public:
 
 	void Construct(const FArguments& InArgs);
 
-	void SetMode(EMode InMode) { Mode = InMode; Panel = EPanel::None; bLanFromWalk = false; }
+	/** v2.18.5: the layers and systems, over the walk */
+	void ShowSystems(bool bOn);
+	void SystemsAt(int32 Tab, const TArray<FString>& Groups) { SystemsTab = FMath::Clamp(Tab, 0, 6); for (const FString& G : Groups) Opened.Add(G.ToLower()); }
+	bool IsSystemsOpen() const { return bSystems && Mode == EMode::Off; }
+
+	void SetMode(EMode InMode) { Mode = InMode; bSystems = false; Panel = EPanel::None; bLanFromWalk = false; }
 	EMode GetMode() const { return Mode; }
 	void OpenPanel(EPanel InPanel) { Panel = InPanel; }
 	/** Options' tab: 0 Graphics, 1 Layers, 2 Audio, 3 Controls */
@@ -78,6 +83,18 @@ private:
 	TSharedRef<SWidget> GraphicsRows();
 	TSharedRef<SWidget> LayersRows();
 	TSharedRef<SWidget> AudioRows();
+	/** a place in the systems' tree: its switch's name, what it is called, how deep, whether others are under it */
+	struct FPlace { FString Name, Label; int32 Depth = 0; bool bGroup = false; };
+	bool bSystems = false;
+	int32 SystemsTab = 0;
+	TSet<FString> Opened;
+	TArray<FString> AllNames;
+	TMap<FString, TArray<FPlace>> Places;
+	TSharedPtr<class SBox> SystemsBox;
+	void ReadPlaces();
+	TSharedRef<SWidget> SystemsPanel();
+	TSharedRef<SWidget> SystemsPage(const FString& Layer, const FText& Note, bool bWorks);
+	TSharedRef<SWidget> SmallButton(const FText& Label, TFunction<void()> OnClick);
 	TSharedRef<SWidget> ControlsRows();
 	TSharedRef<SWidget> TabButton(const FText& Label, int32 Index);
 	TSharedRef<SWidget> Row(const FText& Label, TSharedRef<SWidget> Control, const FText& Note = FText::GetEmpty());

@@ -268,7 +268,7 @@ void AWTCPlant::Tick(float Dt)
 		for (const TObjectPtr<AWTCDoorPiece>& A : Q.Pieces) if (A && !A->IsHidden()) A->SetActorRotation(T);
 	}
 	const UWTCSite* Site = GetWorld()->GetSubsystem<UWTCSite>();
-	const bool bLit = (!Site || !Site->IsPlain()) && S->IsLayerShown(TEXT("mechanical")), bWet = (!Site || !Site->IsPlain()) && S->IsLayerShown(TEXT("plumbing"));
+	const bool bLit = (!Site || !Site->IsPlain()) && S->IsLayerShown(TEXT("mechanical-ta_vac")), bWet = (!Site || !Site->IsPlain()) && S->IsLayerShown(TEXT("plumbing"));
 	for (int32 K = 0; K < Air.Num(); ++K)
 	{
 		const bool bTap = Taps.Contains(Vents[K].Unit); const float V = bTap ? (Runs_Water(Vents[K].Unit) ? 1.f : 0.f) : GetSpeed(Vents[K].Unit);   // (v2.18.2: the drops out of a hose bibb go the same way)

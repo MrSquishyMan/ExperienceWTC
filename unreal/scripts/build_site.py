@@ -219,7 +219,7 @@ def setup_meshes():
             task.enter_progress_frame(1); t1 = time.time()
             if 'axisprobe' in name.lower(): continue
             # v2.7.5: texture coordinates are metres from the world's origin (to ~400 m): kept at full precision; tangents for the normal maps
-            kind = (name.split('__') + ['', ''])[3]; bolt = 'bolt' in kind   # v2.14.2 (tools/unreal/export.ts): bolts and studs; `in`: inside the concrete
+            kind = (name.split('__') + ['', ''])[3]; flat = 'flat' in kind; bolt = 'bolt' in kind or flat   # (v2.18.5: `flat`: painted words)  # v2.14.2 (tools/unreal/export.ts): bolts and studs; `in`: inside the concrete
             bs = sms.get_lod_build_settings(m, 0)
             bs.set_editor_property('use_full_precision_u_vs', True); bs.set_editor_property('recompute_normals', False)
             bs.set_editor_property('recompute_tangents', True); bs.set_editor_property('use_mikk_t_space', True)
@@ -249,6 +249,7 @@ def setup_meshes():
                 c = a.static_mesh_component; c.set_collision_profile_name('NoCollision')
                 for k, v in (('visible_in_ray_tracing', False), ('affect_dynamic_indirect_lighting', False), ('affect_distance_field_lighting', False),
                              ('ld_max_draw_distance', 300 * 30.48 + m.get_bounds().sphere_radius)): c.set_editor_property(k, v)
+                if flat: c.set_editor_property('cast_shadow', False)
                 nbolt += 1
             if a is None: raise RuntimeError('no editor world to place actors in (run in the editor, not as a commandlet)')
             a.set_actor_label(name); a.set_folder_path('Site/' + name.split('__')[0]); n += 1; took.append((time.time() - t1, name))

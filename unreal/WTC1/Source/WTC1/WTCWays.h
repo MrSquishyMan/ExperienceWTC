@@ -114,6 +114,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	TArray<FWTCSurface> Surfaces;
 
+	/** v2.18.5: the systems under the layers, "name|path" (src/world/systems.ts systemsMet), in the menu's order */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	TArray<FString> Systems;
+
 	/** the feet's height on a steep stair's nosing line at a point (the line's own height beyond its ends) */
 	static float LineZ(const FWTCClimb& C, const FVector2D& P);
 

@@ -8,7 +8,7 @@ import { polyArea, solidFaces, type Plane } from '../world/cutgeom';
 import { mover } from './door';
 import { Kit } from './kit';
 import { openLater } from './openings';
-import { letter, textWidth } from './lettering';
+import { letter, painted, textWidth } from './lettering';
 import type { P2 } from './plate';
 
 export const inch = (v: number) => v / 12;
@@ -334,7 +334,7 @@ const markH = (ro: number) => Math.min(inch(2.2), ro * 0.263 * 0.66);
 function marker(w: World, f: PipeDef, c: V3, t: V3, r: number, M: NonNullable<PipeDef['mark']>, A: V3) {
   const h = markH(r), side = unit(cross([0, 1, 0], t));
   const F = Math.PI / 12; for (const s of [1, -1]) { const p0 = Math.atan2(A[1], dot(A, side) * s), a = p0 + F * Math.round((-Math.PI / 6 - p0) / F), n = add([side[0] * s * Math.cos(a), Math.sin(a), side[2] * s * Math.cos(a)], t, 0), up: V3 = [-side[0] * s * Math.sin(a), Math.cos(a), -side[2] * s * Math.sin(a)], d: V3 = [-n[0], -n[1], -n[2]], z = cross(d, up), K = new Kit(w, { o: add(c, n, r), z, y: up, d }, f.src, `${f.tag}:mark`), way = dot(z, t) * M.flow > 0 ? 1 : -1, L = textWidth(M.text) * h, aw = h * 1.5, x0 = way > 0 ? -aw / 2 - h * 0.25 : aw / 2 + h * 0.25;
-    letter(K, M.text, x0, -h / 2, h, inch(0.07), M.ink, 'its marker', 'text', false, false, true); const x1 = x0 + way * (L / 2 + h * 0.55); K.prism([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [[x1, -h * 0.13], [x1 + way * h * 0.8, -h * 0.13], [x1 + way * h * 0.8, h * 0.13], [x1, h * 0.13]], -inch(0.07), 0, M.ink, 'its marker, the arrow', 'text'); K.prism([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], [[x1 + way * h * 0.8, -h * 0.42], [x1 + way * h * 1.5, 0], [x1 + way * h * 0.8, h * 0.42]], -inch(0.07), 0, M.ink, 'its marker, the arrow', 'text'); }
+    letter(K, M.text, x0, -h / 2, h, inch(0.07), M.ink, 'its marker', 'text', false, false, true); const x1 = x0 + way * (L / 2 + h * 0.55); for (const p of [[[x1, -h * 0.13], [x1 + way * h * 0.8, -h * 0.13], [x1 + way * h * 0.8, h * 0.13], [x1, h * 0.13]], [[x1 + way * h * 0.8, -h * 0.42], [x1 + way * h * 1.5, 0], [x1 + way * h * 0.8, h * 0.42]]] as P2[][]) painted(K, K.prism([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], p, -inch(0.07), 0, M.ink, 'its marker, the arrow', 'text')); }
 }
 /** a painted line's valves are painted with it (2WTC-M1, -M3); on a white or bare line they are black iron (2WTC-M7) */
 const bodyOf = (m: string) => /^(chw_green|steam_red|fsp_red)$/.test(m) ? m : 'valve_iron';

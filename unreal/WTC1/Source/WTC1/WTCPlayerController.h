@@ -52,6 +52,15 @@ public:
 
 	virtual void AcknowledgePossession(APawn* P) override;
 
+	/** v2.18.5: the layers and systems over the walk, which goes on (V; Esc or V again shuts them) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void ShowSystems(bool bOn);
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool AreSystemsOpen() const;
+	/** for the scripts: at this tab (0 the site and the structure .. 6 the elevators), these groups open */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void OpenSystemsAt(int32 Tab, const TArray<FString>& Groups);
+
 	/** the mouse freed without pausing (Tab), or taken back (Tab again, or a click on the view) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetMouseFree(bool bFree);

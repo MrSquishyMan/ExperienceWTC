@@ -12,6 +12,7 @@ import type { V3 } from '../core/math';
 import { solidFace } from './cutgeom';
 import { solidAABB, type Solid, type World } from './world';
 import { layerOf } from './layers';
+import { ownOf } from './systems';
 
 export interface Cavity { min: V3; max: V3; why: string }
 
@@ -45,6 +46,8 @@ function aaBox(s: Solid): { min: V3; max: V3 } | null {
   return solidAABB(s);
 }
 
+/** (v2.18.5: a rolled shape's root fillets, strips of an inch: what other framing covers of them is not kept for when that framing is hidden: they lie in one plane with its bolts and angles; and the shims, whose faces lie in their splice plates') */
+const ROOT = /^(str|col|towerB|strut|brace)\b.*:(fillet|shim)$/;
 export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Cavity[] = [], o: { step?: number; eps?: number; part?: [number, number] } = {}): { tested: number; hidden: number; inner: number; base: number } {
   const step = o.step ?? 1 / 12, eps = o.eps ?? 2e-4;
   // everything that can cover a face: static, opaque solids; indexed on a 2-ft plan grid
@@ -115,8 +118,9 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
       // v2.1.16: a face is hidden only by what stays when layers are switched off: structural solids or its own layer's (a footing's top
       // under an architectural encasement stays built, so hiding the architecture shows it whole, without a level reload)
       // (v2.18.0: every layer can be hidden: what its own layer covers is gone for good, what the framing or the ground covers is `base`, what the concrete is `inner`)
-      const own = layerOf(s.tag), all = near(mn, mx, s.id).filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === 'site' || l === 'concrete' || l === own; });
-      const cand0 = all.filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === 'site' || l === own; }), cand1 = cand0.filter(c => layerOf(c.tag) === own);
+      // (v2.18.5: and every system under a layer: only what its own system covers is gone for good)
+      const own = ownOf(s.tag), all = near(mn, mx, s.id).filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === 'site' || l === 'concrete' || ownOf(c.tag) === own; });
+      const cand0 = all.filter(c => { const l = layerOf(c.tag); return l === 'structural' || l === 'site' || ownOf(c.tag) === own; }), cand1 = cand0.filter(c => ownOf(c.tag) === own);
       const covered = (cand: Solid[]): boolean => {
       let hid: boolean;
       if (sAA && k < 6) {
@@ -177,8 +181,8 @@ export function cullHidden(w: World, select: (s: Solid) => boolean, cavities: Ca
         hid = !open(pts) && !open(gridPts(FINE, 128));
       }
       return hid; };
-      if (covered(cand0)) { if (cand1.length === cand0.length || covered(cand1)) { s.faces &= ~(1 << k); hidden++; } else { s.base |= 1 << k; base++; } }
-      else if (own !== 'concrete' && all.length > cand0.length && covered(all)) { s.inner |= 1 << k; inner++; }
+      if (covered(cand0)) { if (cand1.length === cand0.length || covered(cand1) || ROOT.test(s.tag)) { s.faces &= ~(1 << k); hidden++; } else { s.base |= 1 << k; base++; } }
+      else if (layerOf(s.tag) !== 'concrete' && all.length > cand0.length && covered(all)) { s.inner |= 1 << k; inner++; }
     }
   }
   return { tested, hidden, inner, base };

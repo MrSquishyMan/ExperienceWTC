@@ -12,6 +12,7 @@ The user's review of the machine room, point by point, and what was still missin
 
 ### Added
 
+- **Layers & Systems, opened with V while walking (v2.18.5):** a tab to each discipline, drop-down lists, a switch for every unit and system.
 - **The PATH station's five machines:** track supply S11, mezzanine and office supply and return, with ducts, coils, pipes and motors.
 - **Controls with an effect:** START, STOP and selectors work; pilot lights tell the truth; looking at a control says what hangs on it and how it stands.  A shut valve cuts off what is really piped behind it.
 - **Temperature panels that open**, with gauges that move and their controllers and tubing inside.
@@ -27,6 +28,7 @@ The user's review of the machine room, point by point, and what was still missin
 - Every layer has its own switch; lighting fixtures and EXIT signs belong to Electrical.  Pipes and ducts go through slabs by real openings and end 1 – 2 ft past the outer walls; none ends in nothing.
 - Pipes on concrete bases or posts where they run low or are heavy; the west headers on concrete.
 - **The machines' shapes gone over:** flash tanks with dished ends and saddles that fit them, ribbed motors, rounded pumps and valves, handwheels with round rims, bolts and nuts on flanges.
+- **Painted words are flat (v2.18.5):** pipe names, stencils, the words on panels and cards; metal plates and raised signs keep solid letters.
 - Ducts hollow, round things round; conduits plain grey; valves turn about two times.
 
 ### Handed on

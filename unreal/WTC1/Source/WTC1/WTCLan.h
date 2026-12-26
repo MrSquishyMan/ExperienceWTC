@@ -94,6 +94,8 @@ struct FWTCHostSays
 	UPROPERTY() float Speed = 0.f;
 	/** its layers and systems (UWTCSettings::GetMask) */
 	UPROPERTY() int32 Mask = -1;
+	/** v2.18.5: the systems it has hidden under them */
+	UPROPERTY() FString Hidden;
 };
 
 /** a trench's cover set aside, and where */

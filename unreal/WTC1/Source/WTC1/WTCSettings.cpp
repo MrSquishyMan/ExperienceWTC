@@ -58,6 +58,7 @@ void UWTCSettings::SetViewerDefaults()
 	bPlainColour = false;
 	DaySpeed = 1.f;
 	bShowSite = bShowFraming = bShowElevators = bShowConcrete = bShowArchitectural = bShowMechanical = bShowPlumbing = bShowElectrical = bShowFireAlarm = true;
+	HiddenSystems.Reset();
 	bWorkElevators = bWorkMechanical = bWorkPlumbing = bWorkElectrical = bWorkFireAlarm = true;
 	VolumeMaster = VolumeInterface = VolumePlayer = VolumeEnvironment = VolumeBuilding = VolumeExperience = VOLUME;
 }
@@ -175,8 +176,55 @@ int32 UWTCSettings::GetMask() const
 	return M;
 }
 
+bool UWTCSettings::IsSystemShown(const FString& InName) const
+{
+	const TArray<FString>& H = HiddenNow();
+	if (H.IsEmpty()) return true;
+	const FString N = InName.ToLower();
+	for (const FString& X : H) if (N == X || (N.StartsWith(X) && N[X.Len()] == TEXT('_'))) return false;
+	return true;
+}
+
+void UWTCSettings::ShowAllSystems(const FString& Layer)
+{
+	const FString L = Layer.ToLower() + TEXT("-");
+	HiddenSystems.RemoveAll([&L](const FString& X) { return X.StartsWith(L); });
+	SaveSettings();
+}
+
+bool UWTCSettings::IsAnyShown(const FString& InName) const
+{
+	// a switch says what is seen: a system's own, or for a group whether anything under it is
+	const FString N = InName.ToLower(); bool bGroup = false;
+	for (const FString& K : Known) if (K.StartsWith(N + TEXT("_"))) { bGroup = true; if (IsLayerShown(K)) return true; }
+	return !bGroup && IsLayerShown(N);
+}
+
+void UWTCSettings::SwitchSystem(const FString& N, bool bOn)
+{
+	FString Layer, Rest; bool* B = N.Split(TEXT("-"), &Layer, &Rest) ? Shown(Layer) : nullptr;
+	if (!B) return;
+	const FString Under = N + TEXT("_");
+	if (!bOn)
+	{
+		HiddenSystems.RemoveAll([&Under](const FString& X) { return X.StartsWith(Under); });
+		HiddenSystems.AddUnique(N);
+		return;
+	}
+	// on again out of a group (or a layer) that is off: that is on too, and all else under it stays off, each by its own switch
+	auto Over = [&N](const FString& X) { return N.StartsWith(X + TEXT("_")); };
+	const bool bLayerOff = !*B;
+	TArray<FString> Off;
+	for (const FString& K : Known)
+		if (K.StartsWith(Layer + TEXT("-")) && K != N && !K.StartsWith(Under) && (bLayerOff || !IsSystemShown(K))) Off.Add(K);
+	HiddenSystems.RemoveAll([&](const FString& X) { return X == N || X.StartsWith(Under) || Over(X) || (bLayerOff && X.StartsWith(Layer + TEXT("-"))); });
+	for (const FString& K : Off) if (IsSystemShown(K)) HiddenSystems.AddUnique(K);
+	*B = true;
+}
+
 bool UWTCSettings::IsLayerShown(const FString& Layer) const
 {
+	if (FString Base, Rest; Layer.Split(TEXT("-"), &Base, &Rest)) return IsLayerShown(Base) && IsSystemShown(Layer);   // v2.18.5: a system under a layer
 	if (HostMask >= 0)
 		for (int32 I = 0; I < UE_ARRAY_COUNT(LAYERS); ++I) if (Layer == LAYERS[I]) return (HostMask >> I & 1) != 0;
 	return OwnShown(Layer);
@@ -221,6 +269,8 @@ float UWTCSettings::GetOption(const FString& InName) const
 	if (Name == TEXT("invert")) return bInvertLook ? 1.f : 0.f;
 	if (Name == TEXT("resolution")) return ScalabilityQuality.ResolutionQuality;
 	if (Name == TEXT("view")) return bPlainColour ? 1.f : 0.f;
+	if (Name == TEXT("show.master")) return 1.f;   // (locked on)
+	if (Name.StartsWith(TEXT("show.")) && Name.Contains(TEXT("-"))) return IsAnyShown(Name.Mid(5)) ? 1.f : 0.f;
 	if (Name.StartsWith(TEXT("show."))) { const FString L = Name.Mid(5); return const_cast<UWTCSettings*>(this)->Shown(L) ? (IsLayerShown(L) ? 1.f : 0.f) : -2.f; }
 	if (Name == TEXT("day")) return DaySpeed;
 	if (HostMask >= 0)
@@ -278,7 +328,15 @@ bool UWTCSettings::SetOption(const FString& InName, float Value, bool bSave)
 	{
 		// hiding a layer switches its systems off (Enforce, in Clamp below)
 		const FString L = Name.Mid(5);
+		if (FString Base, Rest; L.Split(TEXT("-"), &Base, &Rest))   // v2.18.5
+		{
+			if (!Shown(Base)) return false;
+			SwitchSystem(L, Value >= 0.5f);
+			if (bSave) SaveSettings();
+			return true;
+		}
 		bool* B = Shown(L); if (!B) return false;
+		if (!*B && Value >= 0.5f) HiddenSystems.RemoveAll([&L](const FString& X) { return X.StartsWith(L + TEXT("-")); });   // (a layer switched on again: all of it)
 		*B = Value >= 0.5f;
 	}
 	else if (Name.StartsWith(TEXT("work.")))

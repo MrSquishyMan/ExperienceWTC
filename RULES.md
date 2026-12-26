@@ -558,3 +558,4 @@ Tags:
      *A pipe, duct or conduit goes on through a slab or wall* by an opening of its own, sleeve and all (the layers' switches lay the gaps open): it never stops at one face and starts again at the other.
      *A valve turns a couple of times*, quickly (the user), not as often as its real screw.
 161. **A locked door opens from neither side** (the user, 2026-12-25: "the door absolutely cannot open unless its unlocked"): not by its knob, not by its crossbar, until its key cylinder unlocks it.
+162. **Text is flat** (the user, 2026-12-25: "aside from like metal plate signs or other 3d type signs all text can be 2D text boxes. that is the only case using 2d is okay"): a pipe's marker, a unit's stencilled name, the words on panels, cards and stickers are painted (`letter(..., plain)`: a front face, no shadow); metal plates' and raised signs' letters stay solid.  Nothing else is ever flat.

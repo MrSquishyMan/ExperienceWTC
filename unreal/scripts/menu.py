@@ -176,6 +176,10 @@ def resume():
 def free():
     pc.set_mouse_free(True); check('Tab: the mouse freed, still walking', state() == 'play/free' and cursor() and not paused(), f'{state()}, cursor {cursor()}')
     pc.set_mouse_free(False); check('Tab again: the mouse taken back', state() == 'play' and not cursor(), f'{state()}, cursor {cursor()}')
+def systems_open():
+    pc.show_systems(True); check('V: the systems over the walk, which goes on, the mouse free', pc.are_systems_open() and state() == 'play/free' and cursor() and not paused(), state())
+def systems_shut():
+    pc.show_systems(False); check('and shut: the mouse taken back', not pc.are_systems_open() and state() == 'play' and not cursor(), state())
 def main_menu():
     pc.pause_walk(); pc.show_main_menu()
     check('Main menu (from the pause menu): back to the menu, the game running', state() == 'menu' and not paused(), f'{state()}, paused {paused()}')
@@ -191,6 +195,15 @@ def layers():
     n_lit = len(lit()); pc.set_option('show.electrical', 0)   # v2.18.4 (the user): the lighting fixtures are the electrical layer's
     check('Electrical hidden: the lighting fixtures with it, their light out, the architecture stays', pieces('electrical', 1) == 0 and not lit() and n_lit > 100 and pieces('architectural', 1) == n_arch, f"{n_lit} lamps lit before, {len(lit())} after; {pieces('electrical', 1)} pieces shown")
     pc.set_option('work.electrical', 1); check('and shown and lit again', pieces('electrical', 1) == pieces('electrical', 0) and len(lit()) == n_lit, f"{len(lit())} of {n_lit}")
+    # v2.18.5 (the user): the systems under the layers, each with its switch, in a menu of the walk's own
+    ONE, GRP, VAC = 'mechanical-TA_VAC_VSS511', 'mechanical-TA_VAC_VSS59', 'mechanical-TA_VAC'; n1, n9, nv, nm = pieces(ONE), pieces(GRP), pieces(VAC), pieces('mechanical')
+    check('VS-S5-11, VS-S5-9 and the whole ventilation have pieces of their own', 0 < n1 < nv and 0 < n9 < nv < nm, f'{n1}, {n9}, {nv} of {nm}')
+    pc.set_option('show.' + ONE, 0); check('one unit hidden: it alone', pieces(ONE, 1) == 0 and pieces(ONE, 2) == 0 and pieces('mechanical', 1) == nm - n1 and opt('work.mechanical') == 1, f"{pieces('mechanical', 1)} of {nm}")
+    pc.set_option('show.' + ONE, 1); pc.set_option('show.' + GRP, 0); check('a group hidden: all under it, the rest stays', pieces(GRP, 1) == 0 and pieces('mechanical', 1) == nm - n9, f"{pieces('mechanical', 1)} of {nm}")
+    KID = GRP + '_VSS59A'; check('its units\' switches off with it, the group over it on', opt('show.' + KID) == 0 and opt('show.' + VAC) == 1, opt('show.' + KID))
+    pc.set_option('show.' + KID, 1); check('one unit on again out of a group that is off: it alone, the group\'s switch on', opt('show.' + GRP) == 1 and opt('show.' + GRP + '_VSS59B') == 0 and 0 < pieces(GRP, 1) == pieces(KID, 1) < n9, f'{pieces(GRP, 1)} of {n9}')
+    pc.set_option('show.' + GRP, 0); pc.set_option('show.' + GRP, 1); check('and all shown again', pieces('mechanical', 1) == nm, f"{pieces('mechanical', 1)} of {nm}")
+    n_bolt = pieces('structural-Connections'); pc.set_option('show.structural-Connections', 0); check('the framing without its connections', n_bolt > 0 and pieces('structural-Connections', 1) == 0 and pieces('structural-Columns', 1) > 0, n_bolt); pc.set_option('show.structural-Connections', 1)
     pc.set_option('show.elevators', 0); check('the elevators hidden by themselves: their system off, the architecture stays', opt('work.elevators') == 0 and pieces('elevators', 1) == 0 and pieces('architectural', 1) == n_arch, opt('work.elevators'))
     pc.set_option('work.elevators', 1); check('a system switched on shows its layer again', opt('show.elevators') == 1 and pieces('elevators', 1) == n_el, opt('show.elevators'))
     n_con = pieces('concrete'); pc.set_option('show.concrete', 0)   # v2.14.1
@@ -248,7 +261,7 @@ if PART == 1:
             (4.0, explore), ('walk', 5.0), (0.5, walking), (1.0, lambda: shot('8_walk_info_overlay')),
             (0.5, plain(True, 'in the walk')), (3.0, lambda: shot('9_plain_walk')), ('walk_plain', 4.0), (0.5, look_down), (2.0, plain_face),
             (0.5, look_back), (1.0, plain(False, 'in the walk')),
-            (1.0, pause), (0.5, pause_fov), (2.0, lambda: shot('11_pause')), (1.0, resume), (1.0, free), (2.0, main_menu),
+            (1.0, pause), (0.5, pause_fov), (2.0, lambda: shot('11_pause')), (1.0, resume), (1.0, free), (1.0, systems_open), (1.5, lambda: shot('systems')), (1.0, systems_shut), (2.0, main_menu),
             (0.5, plain(True, 'on the main menu')), (3.0, lambda: (shot('12_plain_panorama'), pixels.append(('12_plain_panorama', 0.86, 0.06, rgb(PLAIN.get('sky', 0)), 'the sky')))),
             (1.0, plain(False, 'on the main menu')), (1.0, leave_choices)]
 

@@ -2,7 +2,7 @@
 wheel, the hint names what it is and how it stands, E shuts it, Saved/Plant/log.csv and state.json say so, E opens it again; every fan's wheel turns, is off while the
 mechanical system is off in the Options, and comes back; the dust at the grilles near the body is drawn, far off not.  unreal/import/plant_log.txt, shots/plant.
 """
-import glob, json, math, os, shutil, time
+import glob, json, math, os, re, shutil, time
 import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__)); IMPORT = os.path.normpath(os.path.join(HERE, '..', 'import')); FT = 30.48
@@ -22,6 +22,7 @@ def lines():
     try: return open(os.path.join(SAVED, 'log.csv'), encoding='utf-8').read().splitlines()
     except FileNotFoundError: return []
 
+ONLY = os.environ.get('WTC_ONLY', '')
 def stand(a, x, dist=(2.4, 1.7, 3.2)):
     """places before a wheel or a lever from which E reaches it (the ray of AWTCCharacter::InView: 'visibility', simple shapes), those nearest to its axis first; beyond the hand's 7 ft with the pole (a detector: nothing nearer in the way)"""
     mine = {q for m in a.get_editor_property('movers') for q in m.get_editor_property('pieces')}; way = []
@@ -61,7 +62,7 @@ def steps():
     yield 2.0
     for k, (i, d) in enumerate(items):
         if d['plant']['kind'] in ('start', 'stop'): continue   # (theirs is below)
-        if k % 7 == 0 or d['plant']['system'] not in seen: pick.append((i, d))
+        if re.search(ONLY, d['plant']['id']) if ONLY else k % 7 == 0 or d['plant']['system'] not in seen: pick.append((i, d))   # (WTC_ONLY=<words of the name>: those alone; the full run counts)
         seen.add(d['plant']['system'])
     unreached = []
     for n, (i, d) in enumerate(pick):
@@ -79,8 +80,11 @@ def steps():
         yield 0.4
         turned = spun or w.get_actor_rotation() != r0; o1, s1, l1 = a.get_open(), state(pid), lines()
         if sw:   # (a lever stands elsewhere once it is over: looked at again)
+            back = 'no place found'
             for k2, (q, to) in enumerate(stand(a, x)):
-                if d['label'] in (yield from hint_at(q, to)) or k2 > 10: break
+                back = yield from hint_at(q, to)
+                if d['label'] in back or k2 > 40: break
+            if d['label'] not in back: log('     ', pid, 'turned, then not looked at again:', repr(back))
         pawn.use(); t_ = now()
         while now() - t_ < (1.0 if sw else 6.0) and (sw or abs(a.get_open() - (1.0 if first else 0.0)) > 1e-3): yield 0.1
         yield 0.4

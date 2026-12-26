@@ -2,6 +2,7 @@
 // A letter is 1 high; its strokes 0.16; text is set in the frame of a Kit: z along the line, y up, d into the wall (raised letters stand at -d).
 import type { Kit } from './kit';
 import type { P2 } from './plate';
+import { FACE, type Solid } from '../world/world';
 type Poly = P2[];
 const S = 0.16, H = S / 2, T = 1 - H, B = H;
 const rect = (x0: number, y0: number, x1: number, y1: number): Poly => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
@@ -114,6 +115,8 @@ const GAP = 0.13;
 const glyph = (c: string) => { const g = G[c]; if (!g) throw new Error(`no letter ${c} (src/gen/lettering.ts)`); return g; };
 /** a line's length, its letters 1 high */
 export const textWidth = (t: string): number => [...t].reduce((v, c) => v + glyph(c)[0] + GAP, -GAP);
+/** a piece made as painted on: its front face alone (toward the frame's d) */
+export function painted(K: Kit, so: Solid) { const D = K.f.d, b = so.basis[2]; so.faces = b[0] * D[0] + b[1] * D[1] + b[2] * D[2] > 0 ? FACE.PZ : FACE.NZ; so.flat = true; }
 /** a line of letters `h` high, its foot at y, its middle (or, left: its start) at z, standing `up` before the face at d = 0; `flip`: the frame's z runs from right to left as it is read */
 export function letter(K: Kit, t: string, z: number, y: number, h: number, up: number, mat: string, what: string, tag: string, flip: boolean, left = false, plain = false) {
   ARC = h < 0.25 / 12 ? 1 : plain ? 2 : h < 0.5 / 12 ? 2 : 5;   // (v2.16.0: the smaller the letter, the fewer the strips of a rounded corner: thinner than a hair they fall under the cuts' own tolerance)
@@ -125,6 +128,7 @@ export function letter(K: Kit, t: string, z: number, y: number, h: number, up: n
     for (const p of L) {
       const so = K.prism([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], p.map(([a, b]): P2 => [z + f * (x + a) * h, y + b * h]), -up, 0, mat, what, tag);
       // (v2.16.0: the sides that stand inside the letter's own other strokes are not built; the same order of sides as Kit.prism's)
+      if (plain) { painted(K, so); continue; }   // (v2.18.5: `plain`: painted, not raised)
       const X0 = Math.min(...p.map(q => q[0])), X1 = Math.max(...p.map(q => q[0])), Y0 = Math.min(...p.map(q => q[1])), Y1 = Math.max(...p.map(q => q[1])), turn = Math.sign(areaOf(p)), on = (a: number, b: number) => Math.abs(a - b) * h < 1e-7; let cut = 0;
       p.forEach((a, i) => {
         const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l * h < 1e-9) return;

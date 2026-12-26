@@ -108,7 +108,7 @@ def lamps(info):
 def build():
     world = ues.get_editor_world()
     if not world or world.get_name() != 'Site': log('level', MAP, 'loaded', les.load_level(MAP))
-    ways = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8'))['ways']
+    site = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8')); ways = site['ways']
     old = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCWays)]
     for a in old: eas.destroy_actor(a)
     a = eas.spawn_actor_from_class(unreal.WTCWays, unreal.Vector(0, 0, 0))
@@ -118,6 +118,7 @@ def build():
     a.set_editor_property('climbs', [struct(unreal.WTCClimb, layer=c['layer'], min=v2(c['min']), max=v2(c['max']), axis=int(c['axis']), a=v2(c['a']), b=v2(c['b']),
                                             pace=float(c['pace'])) for c in ways['climbs']])
     a.set_editor_property('surfaces', [struct(unreal.WTCSurface, kind=s['kind'], layer=s['layer'], min=v3(s['min']), max=v3(s['max'])) for s in ways['surfaces']])
+    a.set_editor_property('systems', [f"{s['name']}|{s['path']}" for s in site['systems']]); log(f"{len(site['systems'])} systems under the layers")
     got = [len(a.get_editor_property(k)) for k in ('ladders', 'climbs', 'surfaces')]
     log(f'old ways removed {len(old)}; placed: {got[0]} ladders, {got[1]} steep stairs, {got[2]} boxes round gratings and stairs')
     for l in a.get_editor_property('ladders'): log('  ladder', l.get_editor_property('name'), round(l.get_editor_property('bottom')), '->', round(l.get_editor_property('top')), 'cm')

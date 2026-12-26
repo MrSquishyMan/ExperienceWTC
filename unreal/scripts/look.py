@@ -108,6 +108,7 @@ def step(dt):
         if 'lamp_reach' in v:   # v2.15.16: how far the fixtures' light is reckoned (cm), tried without building the map
             for l in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RectLight): l.get_component_by_class(unreal.RectLightComponent).set_attenuation_radius(v['lamp_reach'])
         for k, x in v.get('options', {}).items(): pc.set_option(k, x)   # v2.10.8: a layer hidden, as in the Options
+        if 'systems' in v: pc.open_systems_at(v['systems'][0], v['systems'][1])   # v2.18.5: the systems' menu at a tab, these groups open
         for q in v.get('toggle', []):   # v2.18.2: doors, valves and switches turned, by a part of their label
             for a in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor):
                 if q in str(a.get_editor_property('label')): a.toggle()
@@ -121,7 +122,7 @@ def step(dt):
     st['t'] += dt; settle = v.get('settle', 8.0)
     if st['t'] >= settle - 0.5: e = pc.get_exposure(); st['ev'].append((e.x, e.y))
     if st['t'] >= settle and not st['shot']:
-        con('HighResShot 1'); asked.append(os.path.join(SHOTS, v['name'] + '.png')); st['shot'] = True
+        con('shot showui' if 'systems' in v else 'HighResShot 1'); asked.append(os.path.join(SHOTS, v['name'] + '.png')); st['shot'] = True
         ev = sum(e[0] for e in st['ev']) / max(1, len(st['ev'])); lum = sum(e[1] for e in st['ev']) / max(1, len(st['ev']))
         R['views'].append({'name': v['name'], 'eye': v['eye'], 'at': v['at'], 'cvars': v.get('cvars', []), 'clock': pc.get_clock_text(), 'sun': [round(pc.get_sun_angles().x, 2), round(pc.get_sun_angles().y, 2)], 'ev100': round(ev, 2), 'luminance': round(lum, 4)})
         log(f"view {v['name']}: {' | '.join(pc.get_info_text().split(chr(10))[:3])}; {pc.get_clock_text()}, EV100 {ev:.2f}, the scene's average {lum:.4g} cd/m2")

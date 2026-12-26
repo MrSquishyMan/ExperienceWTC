@@ -106,6 +106,22 @@ public:
 	UPROPERTY(config) float VolumeBuilding;
 	UPROPERTY(config) float VolumeExperience;
 
+	/** v2.18.5: the systems hidden under their layers, by the export's names (src/world/systems.ts nameOf, small letters: "mechanical-ta_vac_vss511"), or a group's, whose name begins theirs
+	 *  ("mechanical-ta_vac"): "show.<name>" */
+	UPROPERTY(config) TArray<FString> HiddenSystems;
+	/** whether nothing over it, nor itself, is switched off under its layer (the layer's own switch apart) */
+	bool IsSystemShown(const FString& Name) const;
+	/** whether a switch stands on: what it stands for is seen (a group: anything under it).  The user, 2026-12-26: "if the switch is toggled then its on, if not then its off. its simple" */
+	bool IsAnyShown(const FString& Name) const;
+	/** all the systems of a layer shown again */
+	void ShowAllSystems(const FString& Layer);
+	/** every system there is, small letters (the map's list: UWTCSite) */
+	TArray<FString> Known;
+	/** a visitor has its host's: one line, commas between */
+	FString GetHidden() const { return FString::Join(HiddenSystems, TEXT(",")); }
+	void SetHostHidden(const FString& Line) { HostHidden.Reset(); Line.ParseIntoArray(HostHidden, TEXT(",")); }
+	const TArray<FString>& HiddenNow() const { return HostMask >= 0 ? HostHidden : HiddenSystems; }
+
 	/** whether a layer's pieces are shown ("structural", "architectural", ...; the site's own export names: anything else is the structure's) */
 	bool IsLayerShown(const FString& Layer) const;
 	// ------------------------------------------------------------------ v2.14.10, 11: the day, the name, a host's layers
@@ -136,6 +152,8 @@ public:
 private:
 	bool bFirstRun = false;
 	int32 HostMask = -1;
+	TArray<FString> HostHidden;
+	void SwitchSystem(const FString& Name, bool bOn);
 	bool OwnShown(const FString& Layer) const;
 	void SetViewerDefaults();
 	void Clamp();

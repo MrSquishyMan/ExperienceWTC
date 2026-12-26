@@ -5,6 +5,7 @@
 #include "WTCClock.h"
 #include "WTCLan.h"
 #include "WTCSettings.h"
+#include "WTCWays.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
@@ -380,6 +381,12 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 		]
 		]
 
+		// v2.18.5: the layers and systems, on the right over the walk
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill).Padding(0.f, 14.f, 14.f, 14.f)
+		[
+			SAssignNew(SystemsBox, SBox).WidthOverride(470.f).Visibility_Lambda([this] { return IsSystemsOpen() ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+		]
+
 		// v2.8.9: the clock, top left over everything (the walk, the menus); v2.7.8: the info overlay under it over the walk (src/index.html #hud):
 		// version, frame rate, position and elevation
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(10.f)
@@ -656,6 +663,150 @@ TSharedRef<SWidget> SWTCMenu::Toggle(const FString& Option, bool bEnabled)
 	return B;
 }
 
+void SWTCMenu::ReadPlaces()
+{
+	Places.Reset(); AllNames.Reset();
+	const AWTCPlayerController* O = Owner.Get();
+	if (!O) return;
+	for (TActorIterator<AWTCWays> It(O->GetWorld()); It; ++It)
+		for (const FString& S : It->Systems)
+		{
+			FString Name, Path, Layer, Code; TArray<FString> P, C;
+			if (!S.Split(TEXT("|"), &Name, &Path) || !Name.Split(TEXT("-"), &Layer, &Code)) continue;
+			Path.ParseIntoArray(P, TEXT("/")); Code.ParseIntoArray(C, TEXT("_"));
+			if (P.Num() != C.Num()) continue;
+			AllNames.Add(Name.ToLower());
+			TArray<FPlace>& L = Places.FindOrAdd(Layer);
+			// (the list is in order: a group's own line before the first of what is under it)
+			FString At = Layer + TEXT("-");
+			for (int32 I = 0; I < P.Num(); ++I)
+			{
+				At += (I ? TEXT("_") : TEXT("")) + C[I];
+				const FString N = At.ToLower();
+				if (!L.ContainsByPredicate([&N](const FPlace& X) { return X.Name == N; })) L.Add({ N, P[I], I, I + 1 < P.Num() });
+			}
+		}
+}
+
+void SWTCMenu::ShowSystems(bool bOn)
+{
+	bSystems = bOn;
+	if (bOn && SystemsBox.IsValid())
+	{
+		if (Places.IsEmpty())
+		{
+			ReadPlaces();
+			for (const TPair<FString, TArray<FPlace>>& L : Places) for (const FPlace& P : L.Value) if (P.bGroup && P.Depth == 0) Opened.Add(P.Name);   // (the towers open to begin with)
+		}
+		SystemsBox->SetContent(SystemsPanel());
+	}
+}
+
+TSharedRef<SWidget> SWTCMenu::SmallButton(const FText& Label, TFunction<void()> OnClick)
+{
+	return SNew(SVoicedButton).ButtonStyle(Plain()).ContentPadding(FMargin(6.f, 2.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
+		.OnClicked_Lambda([OnClick] { OnClick(); return FReply::Handled(); })
+		[ SNew(STextBlock).Text(Label).Font(Font(TEXT("Regular"), 10.5f, 60)).ColorAndOpacity(Gold()) ];
+}
+
+TSharedRef<SWidget> SWTCMenu::SystemsPage(const FString& Layer, const FText& Note, bool bWorks)
+{
+	TSharedRef<SVerticalBox> V = SNew(SVerticalBox);
+	auto Named = [](const FText& T, float Size, const FLinearColor& C) { return SNew(STextBlock).Text(T).Font(Font(TEXT("Regular"), Size)).ColorAndOpacity(C); };
+	V->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 6.f)[SNew(STextBlock).Text(Note).AutoWrapText(true).Font(Font(TEXT("Regular"), 11.5f)).ColorAndOpacity(NoteC())];
+	auto Head = [&](const FText& T, const FString& Option)
+	{
+		V->AddSlot().AutoHeight().Padding(0.f, 4.f)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[Named(T, 13.f, FLinearColor::White)]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Toggle(Option)]
+		];
+	};
+	Head(INVTEXT("Visibility"), TEXT("show.") + Layer);
+	if (bWorks) Head(INVTEXT("Function"), TEXT("work.") + Layer);
+	const TArray<FPlace>* L = Places.Find(Layer);
+	if (!L) return V;
+	V->AddSlot().AutoHeight().HAlign(HAlign_Right)[SmallButton(INVTEXT("SHOW ALL"), [this, Layer] { if (UWTCSettings* S = UWTCSettings::Get(); S && S->GetHostMask() < 0) { S->ShowAllSystems(Layer); if (AWTCPlayerController* O = Owner.Get()) { O->SetOption(TEXT("show.") + Layer, 1.f); O->ApplyToWorld(); } } })];
+	V->AddSlot().AutoHeight()[Line(0.12f)];
+	for (const FPlace& P : *L)
+	{
+		const FString N = P.Name;
+		// the groups over it: it is listed while every one of them is open
+		TArray<FString> Over;
+		for (const FPlace& Q : *L) if (Q.bGroup && N.StartsWith(Q.Name + TEXT("_"))) Over.Add(Q.Name);
+		auto Listed = [this, Over] { for (const FString& G : Over) if (!Opened.Contains(G)) return EVisibility::Collapsed; return EVisibility::SelfHitTestInvisible; };
+		auto Seen = [N] { return UWTCSettings::Read().IsLayerShown(N); };
+		TSharedRef<SWidget> Label = SNew(STextBlock).Text(FText::FromString(P.Label)).Font(Font(TEXT("Regular"), P.bGroup ? 13.f : 12.5f)).ColorAndOpacity_Lambda([Seen, G = P.bGroup] { return FSlateColor(!Seen() ? NoteC() : G ? TextC() : NavC()); });
+		TSharedRef<SWidget> Name = P.bGroup
+			? StaticCastSharedRef<SWidget>(SNew(SVoicedButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f, 3.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
+				.OnClicked_Lambda([this, N] { if (Opened.Contains(N)) Opened.Remove(N); else Opened.Add(N); return FReply::Handled(); })
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[SNew(SBox).WidthOverride(16.f)[SNew(STextBlock).Font(Font(TEXT("Regular"), 12.f)).ColorAndOpacity(Gold()).Text_Lambda([this, N] { return Opened.Contains(N) ? INVTEXT("\u2212") : INVTEXT("+"); })]]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[Label]
+				])
+			: StaticCastSharedRef<SWidget>(SNew(SBox).Padding(FMargin(16.f, 4.f, 0.f, 4.f))[Label]);
+		V->AddSlot().AutoHeight()
+		[
+			SNew(SHorizontalBox).Visibility_Lambda(Listed)
+			+ SHorizontalBox::Slot().FillWidth(1.f).HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(P.Depth * 16.f, 0.f, 0.f, 0.f)[Name]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4.f, 0.f, 10.f, 0.f)[Toggle(TEXT("show.") + N)]
+		];
+	}
+	return V;
+}
+
+TSharedRef<SWidget> SWTCMenu::SystemsPanel()
+{
+	struct FTab { const TCHAR* Name; TArray<TTuple<FString, FText, bool>> Pages; };
+	const TArray<FTab> Tabs = {
+		{ TEXT("Site & Structure"), { { TEXT("site"), INVTEXT("SITE: the ground, the rock and the slurry wall"), false }, { TEXT("structural"), INVTEXT("FRAMING"), false }, { TEXT("concrete"), INVTEXT("STRUCTURAL CONCRETE: slabs, encasements, pits, foundations"), false } } },
+		{ TEXT("Architectural"), { { TEXT("architectural"), INVTEXT("ARCHITECTURAL"), false } } },
+		{ TEXT("Mechanical"), { { TEXT("mechanical"), INVTEXT("MECHANICAL: a unit's switch takes its casing, fan and ductwork"), true } } },
+		{ TEXT("Plumbing"), { { TEXT("plumbing"), INVTEXT("PLUMBING"), true } } },
+		{ TEXT("Electrical"), { { TEXT("electrical"), INVTEXT("ELECTRICAL"), true } } },
+		{ TEXT("Fire alarm"), { { TEXT("firealarm"), INVTEXT("FIRE ALARM"), true } } },
+		{ TEXT("Elevators"), { { TEXT("elevators"), INVTEXT("ELEVATORS"), true } } } };
+	TSharedRef<SWrapBox> Bar = SNew(SWrapBox).UseAllottedSize(true);
+	TSharedRef<SWidgetSwitcher> Pages = SNew(SWidgetSwitcher).WidgetIndex_Lambda([this] { return SystemsTab; });
+	for (int32 I = 0; I < Tabs.Num(); ++I)
+	{
+		auto On = [this, I] { return SystemsTab == I; };
+		Bar->AddSlot()[SNew(SVoicedButton).ButtonStyle(Plain()).ContentPadding(FMargin(8.f, 5.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
+			.OnClicked_Lambda([this, I] { SystemsTab = I; return FReply::Handled(); })
+			[ SNew(STextBlock).Text(FText::FromString(Tabs[I].Name)).Font(Font(TEXT("Regular"), 12.f, 40)).ColorAndOpacity_Lambda([On] { return FSlateColor(On() ? FLinearColor::White : SmallC()); }) ]];
+		TSharedRef<SVerticalBox> Page = SNew(SVerticalBox);
+		for (const TTuple<FString, FText, bool>& P : Tabs[I].Pages) Page->AddSlot().AutoHeight().Padding(0.f, 0.f, 0.f, 16.f)[SystemsPage(P.Get<0>(), P.Get<1>(), P.Get<2>())];
+		Pages->AddSlot()[SNew(SScrollBox) + SScrollBox::Slot()[Page]];
+	}
+	return SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(14, 15, 18, 0.86f)).Padding(FMargin(16.f, 14.f))
+		.OnMouseButtonDown_Lambda([](const FGeometry&, const FPointerEvent&) { return FReply::Handled(); })   // (a click on the panel is not one on the view)
+		[
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f)[SNew(STextBlock).Text(INVTEXT("LAYERS & SYSTEMS")).Font(Font(TEXT("Regular"), 14.f, 140)).ColorAndOpacity(TextC())]
+				+ SHorizontalBox::Slot().AutoWidth()[SmallButton(INVTEXT("CLOSE  (V)"), [this] { if (AWTCPlayerController* O = Owner.Get()) O->ShowSystems(false); })]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 4.f, 0.f, 6.f)
+			[
+				SNew(STextBlock).AutoWrapText(true).Font(Font(TEXT("Regular"), 11.f)).ColorAndOpacity(NoteC())
+				.Text_Lambda([] { return UWTCSettings::Read().GetHostMask() >= 0 ? INVTEXT("You are visiting: these are the host's.") : INVTEXT("You can keep walking. Click the view to look round with this open, Tab for the mouse again."); })
+			]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)[SNew(STextBlock).Text(INVTEXT("Master visibility")).Font(Font(TEXT("Regular"), 13.f)).ColorAndOpacity(TextC())]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 10.f, 0.f)[Toggle(TEXT("show.master"), false)]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 8.f, 0.f, 4.f)[Bar]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 8.f)[Line(0.12f)]
+			+ SVerticalBox::Slot().FillHeight(1.f)[Pages]
+		];
+}
+
 TSharedRef<SWidget> SWTCMenu::LayersRows()
 {
 	// the viewer's Layers tab (src/ui/menu.ts layers(), src/world/layers.ts): a table, each layer's name and what it holds, a switch for
@@ -666,6 +817,7 @@ TSharedRef<SWidget> SWTCMenu::LayersRows()
 		SNew(SBox).Visibility_Lambda([] { return UWTCSettings::Read().GetHostMask() >= 0 ? EVisibility::Visible : EVisibility::Collapsed; })
 		[Para(INVTEXT("You are visiting: the layers and the systems are the host's. Your own are back when you leave."))]
 	];
+	V->AddSlot().AutoHeight()[Para(INVTEXT("All of these, with every system under them, are in the walk's own menu: press V while walking."))];
 	V->AddSlot().AutoHeight()[Para(INVTEXT("Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, Freight Elevator 50 and the mechanical, plumbing, electrical and fire alarm work of B6 and B5. A hidden layer's pieces no longer stop you: hide the floor and you fall."), true)];
 	auto Head = [](const FText& T, bool bCentre)
 	{
@@ -766,6 +918,7 @@ TSharedRef<SWidget> SWTCMenu::ControlsRows()
 		"Ctrl, C    crouch\n"
 		"G          fly (Space up, Ctrl down, Shift fast)\n"
 		"F          flashlight      L    LAN\n"
+		"V          layers and systems, while walking\n"
 		"E, click   use: doors, ladders (W up, S down,\n"
 		"           E let go)"))));
 	return V;

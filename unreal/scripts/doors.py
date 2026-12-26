@@ -41,10 +41,12 @@ def steps():
         panel = d['label'].startswith('panel door')   # (it opens toward the body, who stands before it, beyond the leaf's reach)
         # (v2.18.0: the leaf may hang on its hinge's other hand: its own middle tells)
         c = piece.get_actor_bounds(False)[0]
-        if panel and (c.x - piv[0]) * along[0] + (c.y - piv[1]) * along[1] < 0: along, out = (-along[0], -along[1]), (-out[0], -out[1])
+        if panel:   # (v2.18.5: and which way it lies: a panel may face any way; it opens toward `out`)
+            ex, ey, dy = c.x - piv[0], c.y - piv[1], math.radians(m['yaw'][-1] - m['yaw'][0]); along = (math.copysign(1, ex), 0) if abs(ex) > abs(ey) else (0, math.copysign(1, ey))
+            out = (along[0] * math.cos(dy) - along[1] * math.sin(dy), along[0] * math.sin(dy) + along[1] * math.cos(dy))
         if panel: out = (-out[0], -out[1])
-        for far, side, up in ((3.3, 0, 2.4), (3.3, 0.7, 2.4), (2.9, 1.2, 2.4), (3.3, -0.7, 2.4), (2.9, -1.2, 2.4), (2.2, 1.4, 2.4), (2.2, -1.4, 2.4), (1.6, 1.5, 2.4), (1.6, -1.5, 2.4)) if panel else ((2.2, 0, 1.3), (1.6, 0, 1.3), (2.0, 0, 4.6), (2.0, 0.8, 4.6), (2.0, -0.8, 4.6), (1.5, 0, 3.4), (2.4, 1.2, 3.4), (2.4, -1.2, 3.4), (-2.6, 0, 4.6), (-2.6, 0.8, 4.6), (-2.6, -0.8, 4.6), (-2.2, 0, 1.3)) if d['label'].startswith(('access door', 'panel door')) else ():
-            if pawn.get_hint().endswith('open the door') and (d['label'].startswith('access door') or f'__door_{i}_' in pc.get_looked_at()): break   # (v2.17.3: a panel door hangs at its own height, with others beside it)
+        for far, side, up in ((3.0, 0, 5.1), (2.4, 0, 5.1), (3.0, 0.8, 5.1), (3.0, -0.8, 5.1), (3.3, 0, 2.4), (3.3, 0.7, 2.4), (2.9, 1.2, 2.4), (3.3, -0.7, 2.4), (2.9, -1.2, 2.4), (2.2, 1.4, 2.4), (2.2, -1.4, 2.4), (1.6, 1.5, 2.4), (1.6, -1.5, 2.4)) if panel else ((2.2, 0, 1.3), (1.6, 0, 1.3), (2.0, 0, 4.6), (2.0, 0.8, 4.6), (2.0, -0.8, 4.6), (1.5, 0, 3.4), (2.4, 1.2, 3.4), (2.4, -1.2, 3.4), (-2.6, 0, 4.6), (-2.6, 0.8, 4.6), (-2.6, -0.8, 4.6), (-2.2, 0, 1.3)) if d['label'].startswith(('access door', 'panel door')) else ():
+            if pawn.get_hint().endswith('open the door') and (d['label'].startswith('access door') or f'__door_{i}_' in pc.get_looked_at()): break   # (v2.17.3: a panel door hangs at its own height, with others beside it; v2.18.5: first from full height, looking down at it: an eye set lower is raised with the body and looks past it)
             c = a.get_editor_property('movers')[0].get_editor_property('pieces')[0].get_actor_bounds(False)[0]; mid = [c.x, c.y, c.z]   # (a low door's own middle)
             eye = [mid[0] - out[0] * far * FT + along[0] * side * FT, mid[1] - out[1] * far * FT + along[1] * side * FT, piv[2] + up * FT]; pawn.set_god(True); pawn.set_eye_at(unreal.Vector(*eye), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*eye), unreal.Vector(*mid))); yield 0.2; pawn.set_god(False); yield 0.08
         pic = i in (0, 2, 10, 12, 16); hint = pawn.get_hint(); seen = pc.get_looked_at()

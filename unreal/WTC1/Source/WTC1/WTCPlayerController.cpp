@@ -270,6 +270,21 @@ float AWTCPlayerController::GetDaySpeed() const
 	return bRuns && K && !K->bHold ? UWTCSettings::Read().DaySpeed : 0.f;
 }
 
+void AWTCPlayerController::ShowSystems(bool bOn)
+{
+	if (!Menu.IsValid() || State != EState::Play) return;
+	Menu->ShowSystems(bOn);
+	SetMouseFree(bOn);
+}
+
+void AWTCPlayerController::OpenSystemsAt(int32 Tab, const TArray<FString>& Groups)
+{
+	ShowSystems(true);
+	if (Menu.IsValid()) Menu->SystemsAt(Tab, Groups);
+}
+
+bool AWTCPlayerController::AreSystemsOpen() const { return Menu.IsValid() && Menu->IsSystemsOpen(); }
+
 void AWTCPlayerController::SetMouseFree(bool bFree)
 {
 	if (State != EState::Play) return;
@@ -507,7 +522,8 @@ void AWTCPlayerController::PlayerTick(float DeltaTime)
 	else if (State == EState::Play)
 	{
 		// Esc pauses; Tab frees the mouse or takes it back; a click on the view takes it back too
-		if (WasInputKeyJustPressed(EKeys::Escape) && GetWorld()->GetRealTimeSeconds() - ResumedAt > 0.25) { PauseWalk(); return; }
+		if (WasInputKeyJustPressed(EKeys::Escape) && GetWorld()->GetRealTimeSeconds() - ResumedAt > 0.25) { if (Menu.IsValid() && Menu->IsSystemsOpen()) { ShowSystems(false); return; } PauseWalk(); return; }
+		if (WasInputKeyJustPressed(EKeys::V)) ShowSystems(!(Menu.IsValid() && Menu->IsSystemsOpen()));   // v2.18.5
 		if (WasInputKeyJustPressed(EKeys::L)) { OpenLan(); return; }
 		if (WasInputKeyJustPressed(EKeys::Tab)) SetMouseFree(!bMouseFree);
 		else if (bMouseFree && WasInputKeyJustPressed(EKeys::LeftMouseButton)) SetMouseFree(false);

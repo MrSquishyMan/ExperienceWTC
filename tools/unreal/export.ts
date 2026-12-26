@@ -19,7 +19,7 @@ import { dirToWorld, FACE_UV, solidAABB, faceMat, type Solid } from '../../src/w
 import { solidFace } from '../../src/world/cutgeom';
 import { coatOf } from '../../src/world/spray';
 import { meshFacePoly } from '../../src/render/face_poly';
-import { layerOf } from '../../src/world/layers';
+import { nameOf, systemsMet } from '../../src/world/systems';
 import { decodeBaked } from '../../src/world/cull_baked';
 import { trueColor, DEV_SKY } from '../../src/render/plain_colour';
 import { BENCH_STOPS } from '../../src/ui/diag';
@@ -215,7 +215,7 @@ const covers: { mesh: string; c: V3 }[] = [];
 const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.test(s.tag) && Math.max(...s.h) < 0.3;
 /** v2.17.2: a lamp's glass by its circuit: the nearest light of the list (a tube, a bulb, an EXIT sign's letters), that its breaker can darken it (WTCPlant) */
 const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.tag); if (own) return `_c_${own[1]}`; if (s.mat !== 'lamp' && s.mat !== 'exit_red') return ''; let best = 9, c = ''; for (const e of w.emitters) { const d = (e.c[0] - s.c[0]) ** 2 + (e.c[1] - s.c[1]) ** 2 + (e.c[2] - s.c[2]) ** 2; if (d < best) { best = d; c = e.circuit; } } return c && `_c_${c}`; };
-const blockKey = (s: Solid, b: number) => `${layerOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${circuitOf(s)}`;
+const blockKey = (s: Solid, b: number) => `${nameOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${circuitOf(s)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
 const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; car: boolean }[] }[] = [];
@@ -226,10 +226,10 @@ w.doors.forEach((d, i) => {
     const by = new Map<string, Grow>(), at: V3[] = [], yaw: number[] = [];
     for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
     for (let k = 0; k <= STEPS; k++) { const a = m.at(k / STEPS); let y = -a.yaw * 180 / Math.PI; if (k) while (Math.abs(y - yaw[k - 1]) > 180) y += y > yaw[k - 1] ? -360 : 360; at.push(toUE(a.p)); yaw.push(y); }
-    const meshes = [...by].map(([mat, B]) => { const mesh = `${layerOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
+    const meshes = [...by].map(([mat, B]) => { const mesh = `${nameOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
     return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, car: /^elev:fe50:car:/.test(m.parts[0]?.s.tag ?? '') };
   });
-  doors.push({ label: d.label, layer: layerOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
+  doors.push({ label: d.label, layer: nameOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels
     lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0, push: (d.valve.push ?? 0) * 30.48 } : null,
     // v2.17.0: how it stands at the start; its place in the plant (WTCPlant)
@@ -240,8 +240,8 @@ const lifts = w.lifts.map((l, i) => {
   const of = new Map<Solid, string>(), pieces: { mesh: string; control: number; glow: string }[] = [], by = new Map<string, { B: Grow; o: V3; layer: string }>();
   for (const [name, list] of Object.entries(l.glow)) for (const s of list) of.set(s, name);
   const car: typeof pieces = [], put = (s: Solid, control: number, glow: string, o: V3, part = '') => {
-    if (onDoors.has(s) || !s.faces) return; onDoors.add(s); if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${layerOf(s.tag)}__${s.mat}__lift_${i}_${part ? `car_${part}` : `${control < 0 ? 'x' : control}_${glow || 'x'}`}`;
-    let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), o, layer: layerOf(s.tag) })); groups.set(mesh, g.B); (part ? car : pieces).push({ mesh, control, glow }); doorMeshes.push({ mesh, c: [o[0] * FT, o[1] * FT, o[2] * FT], yaw: 0, leaf: !!part /* (the body stands on the car's floor: v2.18.3) */ }); }
+    if (onDoors.has(s) || !s.faces) return; onDoors.add(s); if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__lift_${i}_${part ? `car_${part}` : `${control < 0 ? 'x' : control}_${glow || 'x'}`}`;
+    let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), o, layer: nameOf(s.tag) })); groups.set(mesh, g.B); (part ? car : pieces).push({ mesh, control, glow }); doorMeshes.push({ mesh, c: [o[0] * FT, o[1] * FT, o[2] * FT], yaw: 0, leaf: !!part /* (the body stands on the car's floor: v2.18.3) */ }); }
     addSolid(g.B, { ...s, c: [s.c[0] - o[0], s.c[1] - o[1], s.c[2] - o[2]] });
   };
   l.controls.forEach((c, j) => { for (const s of c.parts) put(s, j, of.get(s) ?? '', c.at); });
@@ -263,8 +263,8 @@ const lifts = w.lifts.map((l, i) => {
 const rotors = w.rotors.map((r, i) => {
   const by = new Map<string, { B: Grow; layer: string }>();
   for (const s of r.parts) {
-    onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${layerOf(s.tag)}__${s.mat}__rotor_${String(i).padStart(2, '0')}`;
-    let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), layer: layerOf(s.tag) })); groups.set(mesh, g.B); doorMeshes.push({ mesh, c: [r.at[0] * FT, r.at[1] * FT, r.at[2] * FT], yaw: 0, leaf: false }); }
+    onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__rotor_${String(i).padStart(2, '0')}`;
+    let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), layer: nameOf(s.tag) })); groups.set(mesh, g.B); doorMeshes.push({ mesh, c: [r.at[0] * FT, r.at[1] * FT, r.at[2] * FT], yaw: 0, leaf: false }); }
     addSolid(g.B, { ...s, c: [s.c[0] - r.at[0], s.c[1] - r.at[1], s.c[2] - r.at[2]] });
   }
   return { label: r.label, unit: r.unit, at: toUE(r.at), axis: [r.axis[0], r.axis[2], r.axis[1]], rpm: r.rpm, reach: r.reach * 30.48, meshes: [...by.keys()] };
@@ -272,7 +272,7 @@ const rotors = w.rotors.map((r, i) => {
 // v2.18.2: the gauges' pointers, as the wheels: about a point of their pivots (WTCPlant turns them to what they read); what sounds, and where; the pipes as a net (tools/plans/b6_net.py)
 const needles = w.needles.map((r, i) => {
   const by = new Map<string, Grow>();
-  for (const s of r.parts) { onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${layerOf(s.tag)}__${s.mat}__needle_${String(i).padStart(2, '0')}`; let B = by.get(mesh); if (!B) { by.set(mesh, (B = new Grow())); groups.set(mesh, B); doorMeshes.push({ mesh, c: [r.at[0] * FT, r.at[1] * FT, r.at[2] * FT], yaw: 0, leaf: false }); } addSolid(B, { ...s, c: [s.c[0] - r.at[0], s.c[1] - r.at[1], s.c[2] - r.at[2]] }); }
+  for (const s of r.parts) { onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__needle_${String(i).padStart(2, '0')}`; let B = by.get(mesh); if (!B) { by.set(mesh, (B = new Grow())); groups.set(mesh, B); doorMeshes.push({ mesh, c: [r.at[0] * FT, r.at[1] * FT, r.at[2] * FT], yaw: 0, leaf: false }); } addSolid(B, { ...s, c: [s.c[0] - r.at[0], s.c[1] - r.at[1], s.c[2] - r.at[2]] }); }
   return { unit: r.unit, reads: r.reads, at: toUE(r.at), axis: [r.axis[0], r.axis[2], r.axis[1]], meshes: [...by.keys()] };
 });
 const sounders = w.sounders.map(s => ({ kind: s.kind, of: s.of, at: toUE(s.at) }));
@@ -283,7 +283,7 @@ for (const s of w.solids) {
   if (!s.faces || onDoors.has(s)) continue;
   if (!PBR[s.mat]) unknown.add(s.mat);
   if (s.tag === 'arch:fdn:cover:plate') {
-    const B = new Grow(), mesh = `${layerOf(s.tag)}__${s.mat}__cover_${String(covers.length).padStart(2, '0')}`, c: V3 = [s.c[0] * FT, s.c[1] * FT, s.c[2] * FT];
+    const B = new Grow(), mesh = `${nameOf(s.tag)}__${s.mat}__cover_${String(covers.length).padStart(2, '0')}`, c: V3 = [s.c[0] * FT, s.c[1] * FT, s.c[2] * FT];
     addSolid(B, s); B.about(c); groups.set(mesh, B); covers.push({ mesh, c });
     continue;
   }
@@ -295,7 +295,7 @@ for (const s of w.solids) {
   const bolt = isBolt(s), key = blockKey(s, BLOCK), half = bolt || weight.get(key)! > HEAVY;
   for (const [faces, inn] of [[s.faces & ~s.inner & ~s.base & ~coated, ''], [s.faces & s.inner & ~coated, 'in'], [s.faces & s.base & ~coated, 'base']] as [number, string][]) {
     if (!faces) continue;
-    const k = (half ? blockKey(s, BLOCK / 2) + '_h' : key) + (bolt || inn ? `__${bolt ? 'bolt' : ''}${inn}` : '');
+    const k = (half ? blockKey(s, BLOCK / 2) + '_h' : key) + (bolt || inn || s.flat ? `__${bolt ? 'bolt' : s.flat ? 'flat' : ''}${inn}` : '');
     let B = groups.get(k); if (!B) groups.set(k, (B = new Grow()));
     addSolid(B, s, faces);
   }
@@ -374,16 +374,16 @@ fs.closeSync(fd);
 // unreal/scripts/build_ways.py.  Unlike the rest of the JSON, in Unreal's own centimetres and axes (X = x, Y = z, Z = y; the model's feet x 30.48)
 const CM = 30.48;
 function ways() {
-  const ladders = w.ladders.map(l => ({ name: l.name, layer: layerOf(l.by.tag), hang: [l.x * CM, l.z * CM], wall: [l.nx, l.nz], bottom: l.bot * CM, top: l.top * CM,
+  const ladders = w.ladders.map(l => ({ name: l.name, layer: nameOf(l.by.tag), hang: [l.x * CM, l.z * CM], wall: [l.nx, l.nz], bottom: l.bot * CM, top: l.top * CM,
     foot: [l.foot[0] * CM, l.foot[1] * CM], head: [l.head[0] * CM, l.head[1] * CM], rung: l.rung * CM }));
-  const climbs = w.climbs.map(c => ({ layer: layerOf(c.by.tag), min: [c.x0 * CM, c.z0 * CM], max: [c.x1 * CM, c.z1 * CM], axis: c.axis === 0 ? 0 : 1,
+  const climbs = w.climbs.map(c => ({ layer: nameOf(c.by.tag), min: [c.x0 * CM, c.z0 * CM], max: [c.x1 * CM, c.z1 * CM], axis: c.axis === 0 ? 0 : 1,
     a: [c.a[0] * CM, c.a[1] * CM], b: [c.b[0] * CM, c.b[1] * CM], pace: c.pace ?? 0.4 }));
   // the gratings' and the stairs' (and ladders') solids, those within 6" of each other in one box
   const items: { kind: string; layer: string; min: V3; max: V3 }[] = [];
   for (const so of w.solids) {
     if (!so.collide || so.dynamic) continue;
     const k = underfootOf(so); if (k !== 'grate' && k !== 'stair') continue;
-    const b = solidAABB(so); items.push({ kind: k, layer: layerOf(so.tag), min: [...b.min] as V3, max: [...b.max] as V3 });
+    const b = solidAABB(so); items.push({ kind: k, layer: nameOf(so.tag), min: [...b.min] as V3, max: [...b.max] as V3 });
   }
   items.sort((p, q) => p.min[0] - q.min[0]);
   const up = items.map((_, i) => i), root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i]))), G = 0.5;
@@ -417,6 +417,7 @@ const info = {
   // is are on its vertices); the menu test reads a plain face's colour off a picture against these
   plain: { sky: DEV_SKY, materials: Object.fromEntries(mats.filter(m => m !== 'axisprobe').map(m => [m, trueColor(m)])) },
   ways: ways(),
+  systems: systemsMet(),   // v2.18.5: the visibility menu's
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
   rotors, needles, sounders, net: NET, vents, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle

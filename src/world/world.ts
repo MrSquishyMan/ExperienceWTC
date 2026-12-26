@@ -89,6 +89,7 @@ export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' 
   smooth?: (P: V3, N: V3) => V3 | null;
   /** v2.18.4 (the user's flash tank: a dished end in facets): a turned piece: its axis is its own third axis, `off` from its middle along the first; how fast its radius falls along it.  The export shades
    *  it round, and over the edge to the next piece on the same axis as one surface */
+  flat?: boolean;   // v2.18.5 (the user: "all text can be 2D" but on metal plates and raised signs): painted or printed: its front face alone, no shadow of its own
   prof?: { off: number; sl: number; /** at its far and its near end: the shared normal, away from the axis and along it (the export's) */ ends?: [[number, number], [number, number]] } }
 export interface Emitter extends Required<Omit<EmitterDef, 'host'>> { id: number; area: number; host: number }
 

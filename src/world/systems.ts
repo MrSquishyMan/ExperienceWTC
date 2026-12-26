@@ -1,0 +1,48 @@
+// The building's systems under its layers (v2.18.5, the user's outline, HANDOFF §7): every solid's place in the visibility menu, read off its tag as its layer is (layers.ts).  A place is a path of
+// names, 'Tower A/Ventilation & Air Conditioning/VS-S5-9/VS-S5-9A'; its layer is over it.  A layer's own switches stay as they were; only a discipline has a Function switch, none of these has.
+import { layerOf, type Layer } from './layers';
+
+const seen = new Map<string, string>();
+const VAC = 'Ventilation & Air Conditioning', WET = 'Steam & Cooling Water', A = 'Tower A', B = 'Tower B';
+/** a unit's name in a tag, its three-fold ones under one */
+const unit = (t: string): string | null => { const m = /(?:^|[:_ ])((?:VS|ACS|ACR|E)-S5-(?:S?\d+)[A-C]?)(?![0-9])/.exec(t); if (!m) return null; const g = /^(.*\d)[A-C]$/.exec(m[1]); return g ? `${g[1]}/${m[1]}` : m[1]; };
+const PIPES: [RegExp, string][] = [[/CHW[SR]-H/, 'High Zone Cooling Water'], [/CHW/, 'Low Zone Cooling Water'], [/HP[SR]|medium_pressure/, 'High Pressure Steam'], [/coil_pump/, 'Coil Pumps'], [/LP[SR]|PRV|PD_of|steam|supply|return|trap|flash|drain|condensate|vent/i, 'Low Pressure Steam']];
+function mechanical(t: string): string {
+  const kind = t.split(':')[1];
+  if (kind === 'pipe') return `${A}/${WET}/${PIPES.find(([r]) => r.test(t.split(':')[2]))?.[1] ?? 'Other Piping'}`;
+  if (kind === 'tank' || kind === 'condensate') return `${A}/${WET}/Low Pressure Steam`;
+  const u = unit(t); if (u) return `${A}/${VAC}/${u}`;
+  if (kind === 'ald') return `${A}/${VAC}/Dampers & Louvers`;
+  if (kind === 'pump') return `${A}/${WET}/${/CP-S5/.test(t) ? 'Low Pressure Steam' : 'Coil Pumps'}`;
+  return `${A}/Other Equipment`;
+}
+const ELEC: [RegExp, string][] = [[/^arch:light:exit/, 'Exit Signs'], [/^arch:light|:light\b/, 'Lighting'], [/:(mcc|sump|pullbox)\b/, 'Motor Control Centres'], [/:(stand|filter)\b/, 'Motor Disconnects'], [/:panel\b/, 'Panelboards'],
+  [/:tcp\b/, 'Temperature Control Panels'], [/:(conduit|wireway)\b/, 'Conduit & Wireways'], [/:(receptacle|switch)\b/, 'Switches & Receptacles']];
+const FA: [RegExp, string][] = [[/:(detector|td)\b/, 'Detectors'], [/:(station|phone)\b/, 'Stations & Phones'], [/:horn\b/, 'Horns'], [/:conduit\b/, 'Conduit']];
+const first = (L: [RegExp, string][], t: string, other: string) => L.find(([r]) => r.test(t))?.[1] ?? other;
+const JOINT = /:(bolt|conn|clip|angle|stud|weld|fillet|splice|lug|butt|cover|head|nut|end|washer|anchor|shank)(:|$)/;
+/** where a solid stands under its layer ('' : under the layer itself) */
+export function systemOf(tag: string): string {
+  switch (layerOf(tag) as Layer) {
+    case 'structural': return /^arch:/.test(tag) ? 'Beams' : JOINT.test(tag) ? 'Connections' : /^(col|towerB)(:|$)|^str:(plz|wls)B?:|^fdn:(grillage|plate|anchor)/.test(tag) ? 'Columns' : 'Beams';
+    case 'architectural': return /^arch:(door|sign)(:|$)|:gate(:|$)/.test(tag) ? 'Doors & Signs' : /:(stair|ladder|guard|rail|catwalk)(:|$)|^arch:stair(:|$)|^fdn:(guard|ladder)/.test(tag) ? 'Stairs, Ladders, Railings & Catwalks' : /louver|window|glass/.test(tag) ? 'Windows & Louvers' : 'Walls, Floors & Finishes';
+    case 'mechanical': return mechanical(tag);
+    case 'plumbing': return `${A}/${/:fsp:|standpipe/i.test(tag) ? 'Fire Standpipe' : /sprinkler/i.test(tag) ? 'Sprinklers' : /drain|sump|sanitary|waste|discharge/i.test(tag) ? 'Drainage & Sump Pumps' : 'Domestic Water'}`;
+    case 'electrical': return `${A}/${first(ELEC, tag, 'Other')}`;
+    case 'firealarm': return `${A}/${first(FA, tag, 'Panels & Cabinets')}`;
+    case 'elevators': return `${A}/Freight/${/^elev:fe(\d+)/.test(tag) ? `F.E. ${/^elev:fe(\d+)/.exec(tag)![1]}` : 'Other'}`;
+    default: return '';
+  }
+}
+void B;
+/** the name of the meshes (and of all else the game asks a switch for) of what has this tag: its layer, and a dash and its place's short name where it has one */
+const codes = new Map<string, string>();
+export const nameOf = (tag: string): string => {
+  const own = ownOf(tag), [layer, path] = own.split('|'); if (!path) return layer;
+  const code = path.split('/').map((p, i, a) => i === a.length - 1 ? p.replace(/[^A-Za-z0-9]/g, '') : p.replace(/[^A-Z0-9]/g, '')).join('_'), was = codes.get(`${layer}-${code}`);
+  if (was !== undefined && was !== own) throw new Error(`two systems of one short name: ${was}, ${own}`); codes.set(`${layer}-${code}`, own); return `${layer}-${code}`;
+};
+/** the places met so far: the game's menu is made of them */
+export const systemsMet = (): { name: string; layer: string; path: string }[] => [...codes].map(([name, own]) => { const [layer, path] = own.split('|'); return { name, layer, path }; }).sort((a, b) => a.layer.localeCompare(b.layer) || a.path.localeCompare(b.path, 'en', { numeric: true }));
+/** its layer and its place under it, as one word: two solids with the same one are shown and hidden together */
+export const ownOf = (tag: string): string => { let v = seen.get(tag); if (v === undefined) seen.set(tag, (v = `${layerOf(tag)}|${systemOf(tag)}`)); return v; };

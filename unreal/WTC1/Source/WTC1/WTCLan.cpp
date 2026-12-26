@@ -270,11 +270,11 @@ void AWTCGameState::Tick(float Dt)
 	if (!C || !P) return;
 	const double Real = GetWorld()->GetRealTimeSeconds();
 	const float Now = static_cast<float>(C->GetExact()), Speed = P->GetDaySpeed();
-	const int32 Mask = UWTCSettings::Read().GetMask();
+	const int32 Mask = UWTCSettings::Read().GetMask(); const FString Hidden = UWTCSettings::Read().GetHidden();
 	// said again when something was changed by hand, and every other second for the clocks to stay together
 	const double Expected = SaidAt < 0.0 ? -1e9 : Host.Time + Host.Speed * (Real - SaidAt);
-	if (Speed == Host.Speed && Mask == Host.Mask && FMath::Abs(Now - Expected) < 0.5 + 0.1 * Speed && Real - SaidAt < 2.0) return;
-	Host.Time = Now; Host.Speed = Speed; Host.Mask = Mask;
+	if (Speed == Host.Speed && Mask == Host.Mask && Hidden == Host.Hidden && FMath::Abs(Now - Expected) < 0.5 + 0.1 * Speed && Real - SaidAt < 2.0) return;
+	Host.Time = Now; Host.Speed = Speed; Host.Mask = Mask; Host.Hidden = Hidden;
 	SaidAt = Real;
 	ForceNetUpdate();
 }
@@ -287,9 +287,9 @@ void AWTCGameState::OnRep_Host()
 		if (Off > 0.25 + 0.25 * Host.Speed) C->SetExact(Host.Time, Off > 20.0 + Host.Speed);
 	}
 	UWTCSettings* S = UWTCSettings::Get();
-	if (S && S->GetHostMask() != Host.Mask)
+	if (S && (S->GetHostMask() != Host.Mask || FString::Join(S->HiddenNow(), TEXT(",")) != Host.Hidden))
 	{
-		S->SetHostMask(Host.Mask);
+		S->SetHostMask(Host.Mask); S->SetHostHidden(Host.Hidden);
 		if (AWTCPlayerController* P = Cast<AWTCPlayerController>(GetWorld()->GetGameInstance()->GetFirstLocalPlayerController())) P->ApplyToWorld();
 	}
 }
