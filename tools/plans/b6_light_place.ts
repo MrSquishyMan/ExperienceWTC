@@ -111,8 +111,8 @@ for (const p of D.fixtures as Fx[]) {
     if (n > 24) { bad++; console.log('NO PLACE for the exit light', p, d.name, [...blame].slice(0, 4)); continue; }
     console.log('exit light over the door of', d.name, `its foot ${((y - head) * 12).toFixed(1)}" over the opening, drawn ${at(d).toFixed(1)} ft off`); out.push({ ...p, wall: (sg > 0 ? '+' : '-') + 'xyz'[k], face: f, at: d.m, y: R4(y + 302) });
   } else if (p.type === 'R') {
-    const m = over(p.x, p.z, 242 - 302 + 7), r = 2.4 * IN; let ok = m.v < 1e8 && m.v < WALL_TOP + 1.3;
-    for (let t = 0; t < 8 && ok; t++) ok = Math.abs(over(p.x + r * Math.cos(t * 0.7854), p.z + r * Math.sin(t * 0.7854), 242 - 302 + 7).v - m.v) < 1e-4;
+    const from = (p.level === 'B6' ? 242 + 7 : 253 + 6) - 302, m = over(p.x, p.z, from), r = 2.4 * IN; let ok = m.v < 1e8 && m.v < WALL_TOP + 1.3;
+    for (let t = 0; t < 8 && ok; t++) ok = Math.abs(over(p.x + r * Math.cos(t * 0.7854), p.z + r * Math.sin(t * 0.7854), from).v - m.v) < 1e-4;
     if (!ok || p.x < -5) { waits.push(`${p.level} R at ${p.x}, ${p.z}: ${p.x < -5 ? "in F.E. 50's pit, with its parts" : 'no flat underside'}`); continue; }
     console.log('lampholder', p.x, p.z, 'under', m.tag, `El ${(m.v + 302).toFixed(2)}`); out.push({ ...p, y: R4(m.v + 302) });
   }

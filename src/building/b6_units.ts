@@ -57,10 +57,10 @@ export const FANS: FanAt[] = [
   { n: 'ACR-S5-3', at: [33.6, -69.45], shaft: S, out: W, turn: 0, motor: -3.0, pad: i(4), closed: true },
   { n: 'ACR-S5-5', at: [11.2, 79.3], shaft: W, out: N, turn: 0, motor: -4.4, pad: 0, high: 0.78, closed: true },
   { n: 'ACS-S5-S11', at: [53.58, -63.17], shaft: P30, out: Q30, turn: 90, motor: -3.5, pad: PAD, front: -4.7, feet: [-0.03, 0.72] },
-  { n: 'ACS-S5-6', at: [52.6, -10.3], shaft: N, out: EA, turn: 0, motor: 7.6, pad: i(4), high: 0.78, closed: true },
-  { n: 'ACS-S5-7', at: [77.2, -2.4], shaft: EA, out: S, turn: 24, motor: 4.0, pad: PAD, high: 0.78, through: true, feet: [-0.75, 0.82] },
-  { n: 'ACR-S5-6', at: [96.4, 0.455], shaft: S, out: EA, turn: 0, motor: -4.4, pad: PAD, high: 0.78 },
-  { n: 'ACR-S5-7', at: [96.6, 15.4], shaft: W, out: S, turn: 0, motor: -3.4, pad: i(4), high: 0.78, closed: true },
+  { n: 'ACS-S5-S6', at: [52.6, -10.3], shaft: N, out: EA, turn: 0, motor: 7.6, pad: i(4), high: 0.78, closed: true },
+  { n: 'ACS-S5-S7', at: [77.2, -2.4], shaft: EA, out: S, turn: 24, motor: 4.0, pad: PAD, high: 0.78, through: true, feet: [-0.75, 0.82] },
+  { n: 'ACR-S5-S6', at: [96.4, 0.455], shaft: S, out: EA, turn: 0, motor: -4.4, pad: PAD, high: 0.78 },
+  { n: 'ACR-S5-S7', at: [96.6, 15.4], shaft: W, out: S, turn: 0, motor: -3.4, pad: i(4), high: 0.78, closed: true },
 ];
 
 /** a in feet from the wall; the sides as the pads have them */
@@ -81,9 +81,9 @@ const UNITS: Unit[] = [
   { n: 'VS-S5-7', clear: [0.53, 249.3], wall: SE, sides: [[0, 70.62, 78.75], [14.7, 70.62, 78.75]], roof: [[0, 9.6], [14.7, 9.6]], filter: [5.1, 7.2, 'roll'], coils: [['preheat', 10.1, 10.85]], doors: [AD('b1', 3.5, 24, 60), AD('b1', 8.7, 20, 45), AD('b1', 12.8, 20, 45)], holes: [[0.9, 4.3, 71.25, 78.15]], pipes: [[0, 11.1]] },
   // v2.18.3: PATH's: M-A-2 rev 4; M-A-4 rev 4 S5-2, S5-11 (the levels, the places along a, the doors)
   { n: 'ACS-S5-S11', wall: NORTH, sides: [[0, 44.56, 64.38], [9.8, 44.56, 64.38], [13.54, 41.5, 64.38], [14.98, 41.5, 64.38]], roof: [[0, 10.4], [14.98, 10.4]], filter: [4.9, 7.0, 'roll'], coils: [['preheat', 9.95, 10.7]], doors: [AD('b1', 3.0, 24, 60, true), AD('b1', 8.6, 20, 45), AD('b1', 12.82, 17, 60, true)], holes: [[0.5, 3.3, 50.1, 60.7]], pipes: [[1, 11.53]], noEnd: true },
-  { n: 'ACS-S5-6', wall: PS, sides: [[0, 43.5, 61.25], [24.02, 43.5, 61.25]], roof: [[0, 10.4], [19.9, 10.4], [23.5, 11.5], [24.02, 11.5]], filter: [4.3, 5.6, 'rack'], coils: [['preheat', 9.5, 10.2], ['cooling', 13.2, 15.65], ['reheat', 18.5, 19.2]], doors: [AD('b0', 2.1, 30, 60), AD('b0', 8.0, 20, 45), AD('b0', 11.7, 18, 45), AD('b0', 17.05, 20, 45), AD('b0', 21.3, 18, 45, true)], holes: [[0.45, 3.7, 47.35, 59.05]], pipes: [[0, 19.8]] },
-  { n: 'ACS-S5-7', wall: PN, sides: [[0, 71.5, 82.31], [4.3, 71.5, 82.31], [5.1, 72.5, 82.31], [30.7, 72.5, 82.31]], roof: [[0, 8.5], [30.7, 8.5]], filter: [5.25, 6.55, 'rack'], coils: [['preheat', 10.4, 11.1], ['cooling', 14.1, 16.6], ['reheat', 19.6, 20.3]], doors: [AD('b1', 2.2, 24, 60), AD('b1', 8.3, 20, 45), AD('b1', 12.6, 20, 45), AD('b1', 18.1, 20, 45), AD('b1', 23.7, 24, 60)], holes: [[0.3, 3.7, 73.0, 80.0]], pipes: [[0, 12.25], [0, 14.97], [0, 15.87]] },
-  { n: 'ACR-S5-6', wall: PE, sides: [[0, -8.69, 8.19], [12.02, -8.69, 8.19]], roof: [[0, 10.4], [12.02, 10.4]], coils: [], doors: [AD('end', 2.1, 24, 60)], holes: [[4.45, 10.15, -7.85, -5.55], [4.45, 10.15, 5.3, 7.6]] },
+  { n: 'ACS-S5-S6', wall: PS, sides: [[0, 43.5, 61.25], [24.02, 43.5, 61.25]], roof: [[0, 10.4], [19.9, 10.4], [23.5, 11.5], [24.02, 11.5]], filter: [4.3, 5.6, 'rack'], coils: [['preheat', 9.5, 10.2], ['cooling', 13.2, 15.65], ['reheat', 18.5, 19.2]], doors: [AD('b0', 2.1, 30, 60), AD('b0', 8.0, 20, 45), AD('b0', 11.7, 18, 45), AD('b0', 17.05, 20, 45), AD('b0', 21.3, 18, 45, true)], holes: [[0.45, 3.7, 47.35, 59.05]], pipes: [[0, 19.8]] },
+  { n: 'ACS-S5-S7', wall: PN, sides: [[0, 71.5, 82.31], [4.3, 71.5, 82.31], [5.1, 72.5, 82.31], [30.7, 72.5, 82.31]], roof: [[0, 8.5], [30.7, 8.5]], filter: [5.25, 6.55, 'rack'], coils: [['preheat', 10.4, 11.1], ['cooling', 14.1, 16.6], ['reheat', 19.6, 20.3]], doors: [AD('b1', 2.2, 24, 60), AD('b1', 8.3, 20, 45), AD('b1', 12.6, 20, 45), AD('b1', 18.1, 20, 45), AD('b1', 23.7, 24, 60)], holes: [[0.3, 3.7, 73.0, 80.0]], pipes: [[0, 12.25], [0, 14.97], [0, 15.87]] },
+  { n: 'ACR-S5-S6', wall: PE, sides: [[0, -8.69, 8.19], [12.02, -8.69, 8.19]], roof: [[0, 10.4], [12.02, 10.4]], coils: [], doors: [AD('end', 2.1, 24, 60)], holes: [[4.45, 10.15, -7.85, -5.55], [4.45, 10.15, 5.3, 7.6]] },
 ];
 
 export interface Built { fans: Record<string, FanOut & { y: number; at: V3 }>; coils: Record<string, { kind: string; a0: number; a1: number; b0: number; b1: number; y0: number; y1: number; to: (a: number, b: number, y: number) => V3 }[]>; roofs: Record<string, number>; rotorUnits: string[] }
@@ -129,7 +129,7 @@ export function buildUnits(w: World): Built {
     out.coils[u.n] = b.coils.map(q => ({ ...q, to })); out.roofs[u.n] = FLOOR + u.roof[u.roof.length - 1][1] + i(2);
   }
   fanRoom(w, out.fans['ACS-S5-S11']);
-  { const K = worldKit(w, 'ACR-S5-6 (M-A-2 rev 4)', 'mech:ahu:ACR-S5-6'); K.collide = true; K.box(PE.o[0] - i(2), FLOOR + PAD, -8.69 + E + i(2), PE.o[0], FLOOR + 10.4, 8.19 - E - i(2), 'casing_cream', 'its casing, closed toward the wall (ASSUMED)', 'casing'); }
+  { const K = worldKit(w, 'ACR-S5-S6 (M-A-2 rev 4)', 'mech:ahu:ACR-S5-S6'); K.collide = true; K.box(PE.o[0] - i(2), FLOOR + PAD, -8.69 + E + i(2), PE.o[0], FLOOR + 10.4, 8.19 - E - i(2), 'casing_cream', 'its casing, closed toward the wall (ASSUMED)', 'casing'); }
   void fanWidth; void Kit; void ({} as P2);
   return out;
 }

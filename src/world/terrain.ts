@@ -46,6 +46,8 @@ function segInRect(ax: number, az: number, bx: number, bz: number, x0: number, z
   return t1 - t0 > 1e-9;
 }
 
+/** the least ground two pits leave standing between them (ft): ASSUMED */
+const THIN = 1.5;
 export class Terrain {
   readonly cuts: Cut[] = [];
   readonly polyCuts: PolyCut[] = [];
@@ -76,8 +78,23 @@ export class Terrain {
     return [...s].sort((m, n) => m - n);
   }
 
+  /** v2.19.0 (the user: "where ground is nearly paper-thin between foundation holes, remove the thin slice of ground"): two pits beside each other with less than THIN of ground between them are one hole there: the
+   *  slice goes, down to the higher of the two floors (what is left would have fallen in as it was dug) */
+  private noSlices(): number {
+    const P = this.cuts.filter(c => !c.general), add: Cut[] = [], have = (x: number, z: number, y: number) => P.some(c => x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1 && c.y <= y + 1e-6);
+    for (const a of P) for (const b of P) {
+      if (a === b) continue;
+      for (const X of [true, false]) {
+        const [a1, b0, lo, hi] = X ? [a.x1, b.x0, Math.max(a.z0, b.z0), Math.min(a.z1, b.z1)] : [a.z1, b.z0, Math.max(a.x0, b.x0), Math.min(a.x1, b.x1)], g = b0 - a1, y = Math.max(a.y, b.y); if (g < 1e-3 || g > THIN || hi - lo < 0.5) continue;
+        const m = (a1 + b0) / 2, c = (lo + hi) / 2; if (X ? have(m, c, y) : have(c, m, y)) continue;
+        add.push({ x0: X ? a1 : lo, x1: X ? b0 : hi, z0: X ? lo : a1, z1: X ? hi : b0, y, src: `the thin ground between two pits, ${(g * 12).toFixed(1)}" (the user, v2.19.0): ${a.src}` });
+      }
+    }
+    this.cuts.push(...add); return add.length;
+  }
+
   build(world: World, mats: { fill: string; rock: string }): number {
-    const o = this.o;
+    const o = this.o; this.noSlices();
     const fine = (a0: number, a1: number, res: number) => { const r: number[] = []; for (let v = Math.ceil(a0 / res) * res; v < a1; v += res) r.push(v); return r; };
     const xs = this.lines(o.min[0], o.max[0], [...this.cuts.flatMap(c => [c.x0, c.x1]), ...this.polyCuts.flatMap(c => fine(c.x0, c.x1, c.res)), ...this.keeps.flatMap(c => fine(c.x0, c.x1, c.res))]);
     const zs = this.lines(o.min[1], o.max[1], [...this.cuts.flatMap(c => [c.z0, c.z1]), ...this.polyCuts.flatMap(c => fine(c.z0, c.z1, c.res)), ...this.keeps.flatMap(c => fine(c.z0, c.z1, c.res))]);

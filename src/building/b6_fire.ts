@@ -35,7 +35,7 @@ export function buildFire(w: World): string {
     if (casing) {
       const src = `${C82} E-3, E-55 detail C, E-56 detail A: ${label}, between filter and coil`, K = new Kit(w, { o: at(d.at), z: [1, 0, 0], y: [0, 0, 1], d: [0, -1, 0] }, src, 'fa:b6:detector');
       K.turn(O, 'd', [[0, i(2.4)], [i(0.55), i(2.4)]], 'enamel', 'its mounting base', 'base'); led(K, 0, i(1.98), i(0.55), i(0.09), id); head(w, K, 0, 0, i(0.55), i(1.72), label, id);
-      const B = new Kit(w, { o: at([d.at[0], d.roof!, d.at[2]]), z: [1, 0, 0], y: UP, d: [0, 0, 1] }, `${src}: its pull box on the roof`, 'fa:b6:box'); B.turn(O, 'y', [[0, i(2)], [i(2.13), i(2)]], 'conduit', 'a 4" box, 2 1/8" deep', 'box'); B.turn(O, 'y', [[i(2.13), i(2.05)], [i(2.21), i(2.05)]], RED, 'its red cover', 'cover');
+      const B = new Kit(w, { o: at([d.at[0], d.roof!, d.at[2]]), z: [1, 0, 0], y: UP, d: [0, 0, 1] }, `${src}: its pull box on the roof`, 'fa:b6:box'); B.turn(O, 'y', [[0, i(2)], [i(2.13), i(2)]], 'conduit_paint', 'a 4" box, 2 1/8" deep', 'box'); B.turn(O, 'y', [[i(2.13), i(2.05)], [i(2.21), i(2.05)]], RED, 'its red cover', 'cover');
     } else {
       const K = front(w, at(d.at), d.out as V3, `${C82} E-3, E-55 detail D: ${label}`, 'detector'), W = 0.22, H = 0.58;
       K.box(-W + i(0.2), -H + i(0.2), 0.004, W - i(0.2), H - i(0.2), 0.02, 'rubber', 'its gasket', 'gasket'); K.box(-W, -H, 0.02, W, H, i(2.5), 'enamel', 'its housing, two sampling tubes into the duct', 'housing');
@@ -46,14 +46,14 @@ export function buildFire(w: World): string {
   const dropped = new Set(P.runs.map(r => /^(\w+)-(?:\d{3}-\d{3}|TD)$/.exec(r.name)?.[1]).filter(Boolean));
   for (const b of P.boxes) {
     const down = dropped.has(b.n), K = new Kit(w, { o: at(b.at), z: [1, 0, 0], y: down ? [0, 0, -1] : [0, 0, 1], d: down ? UP : [0, -1, 0] }, `${C82} E-3, E-1 note 11: a pull box, 4 11/16" square, its cover red with the tower's number`, 'fa:b6:box'), h = i(2.34), t = i(1.06);
-    K.box(-h, -h, -t, h, h, t, 'conduit', 'its box', 'box'); K.box(-h, -h, t, h, h, t + i(0.08), RED, 'its cover', 'cover'); text(K, '1', 0, -i(1), i(2), i(2), t + i(0.08)); for (const s of [-1, 1]) K.turn([s * i(1.9), s * i(1.9), t + i(0.08)], 'd', [[0, i(0.17)], [i(0.08), i(0.12)]], 'satin_chrome', "its cover's screw", 'cover');
+    K.box(-h, -h, -t, h, h, t, 'conduit_paint', 'its box', 'box'); K.box(-h, -h, t, h, h, t + i(0.08), RED, 'its cover', 'cover'); text(K, '1', 0, -i(1), i(2), i(2), t + i(0.08)); for (const s of [-1, 1]) K.turn([s * i(1.9), s * i(1.9), t + i(0.08)], 'd', [[0, i(0.17)], [i(0.08), i(0.12)]], 'satin_chrome', "its cover's screw", 'cover');
   }
   cabinets(w); walls(w);
   for (const r of [...P.own, ...P.runs]) {
     const own = !/^\w+-|loops|motor|power/.test(r.name) || P.own.some(q => q.name === r.name), pts = r.pts.map(at), d = i(OD[r.size as '2']), T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
     const src = `${C82} ${own ? "E-3's elevation A-A" : /motor|power/.test(r.name) ? 'E-2, E-3' : 'E-3'}: ${r.name}, ${r.size === '1.25' ? '1 1/4' : r.size === '0.75' ? '3/4' : r.size}" galvanized steel conduit`, tag = `fa:b6:conduit:${r.name.replace(/[ ,]+/g, '_')}`;
     const rr = Math.max(1, Math.min(TIGHT.has(r.name) ? 1.2 : 4.3, ...L.map((l, k) => (l - 0.03) / d / ((k > 0 ? 1 : 0) + (k < L.length - 1 ? 1 : 0) || 0.1))));
-    try { if (own && L.length === 1 && L[0] < 0.4) { mitred(w, pts, d / 2, 'conduit', src, tag); continue; } pipeRun(w, { src, tag, size: +r.size, ins: 0, mat: 'conduit', pts, r: rr, what: 'galvanized steel conduit', hang: own ? undefined : 10, collide: false } as never); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
+    try { if (own && L.length === 1 && L[0] < 0.4) { mitred(w, pts, d / 2, 'conduit_paint', src, tag); continue; } pipeRun(w, { src, tag, size: +r.size, ins: 0, mat: 'conduit_paint', pts, r: rr, what: 'galvanized steel conduit', hang: own ? undefined : 10, collide: false } as never); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
   }
   if (errors.length) throw new Error(errors.join('\n'));
   return `${P.devices.length} smoke detectors, ${P.boxes.length} pull boxes, ${P.cabinets.length} cabinets, ${P.runs.length} conduits of the fire alarm`;

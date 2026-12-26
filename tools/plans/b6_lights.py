@@ -59,10 +59,12 @@ MORE = [(-101.2, 84.3, 'STAIR-K1', 'B6'), (76.2, -106.3, 'STAIR-J4', 'B6'), (69.
 # exit lights at the stairs' doors (X-2), porcelain lampholders (R): elevator pit, closet, electric closet C
 OTHER = [(15.45, 12.39, 'X-2', 'STAIR-3'), (70.20, -94.24, 'X-2', 'STAIR-J4'), (75.17, -97.68, 'X-2', 'STAIR-J4'),
          (-7.54, 3.16, 'R', 'ERPCSL5A-8'), (-0.04, 3.23, 'R', 'RPC-13'), (9.59, 8.00, 'R', 'RPC-C')]
+# v2.19.0 (the user, item 93: "B5 elec closet missing light"): electric closet C goes on through B5: a lampholder over the one below (E-A-2's; on B5 no sheet shows one: ASSUMED), on the same circuit
+OTHER5 = [(9.59, 8.00, 'R', 'RPC-C')]
 # drawn with E-A-1's wall bracket mark, a T from the circle to what it is fixed to (type FH, 7'-6" up; in the stairs FE): the side the wall is on
 WALL = {('B6', 88.7, -97.94): '+x', ('B6', -96.3, -88.76): '-x', ('B6', 20.48, -5.33): '-z', ('B6', -66.21, 36.66): '+z', ('B6', -72.13, -41.54): '-z', ('B5', 88.95, -97.95): '+x', ('B5', 2.43, 8.71): '+x', ('B5', 17.69, 11.87): '-z'}
 def fx(R, level): return [dict(level=level, x=x, z=z, along=a, type=t, circuit=c) for x, z, a, t, c in R]
-out = fx(B6, 'B6') + fx(B5, 'B5') + [dict(level='B6', x=x, z=z, along='', type=t, circuit=c) for x, z, t, c in OTHER] + [dict(level=l, x=x, z=z, along='', type='X-2', circuit=c) for x, z, c, l in MORE]
+out = fx(B6, 'B6') + fx(B5, 'B5') + [dict(level='B6', x=x, z=z, along='', type=t, circuit=c) for x, z, t, c in OTHER] + [dict(level='B5', x=x, z=z, along='', type=t, circuit=c) for x, z, t, c in OTHER5] + [dict(level=l, x=x, z=z, along='', type='X-2', circuit=c) for x, z, c, l in MORE]
 boxes = json.load(open('data/tower_a/b6_walls.json'))['boxes']
 for p in out:
     d = WALL.pop((p['level'], p['x'], p['z']), None)

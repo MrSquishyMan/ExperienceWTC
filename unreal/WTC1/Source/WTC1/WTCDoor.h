@@ -47,6 +47,10 @@ struct FWTCDoorMover
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	float Press = 0.f;
 
+	/** v2.19.0: a pair of lever handles: how far they turn down on their spindle when the leaf is opened */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float Roll = 0.f;
+
 	/** v2.18.4: the elevator car's leaf, not the landing's */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool bCar = false;

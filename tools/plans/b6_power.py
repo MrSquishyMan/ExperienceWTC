@@ -133,7 +133,7 @@ for m in EL['motors']:
     if m['unit'] in INSIDE: inside(m['unit'], cb[k], m['box'], m['hp'], m['feeder']); continue
     stand(m['unit'], cb[k], m.get('box') or m['motor'], m['hp'], m['feeder'], 236.4167 if n.startswith('CP') else 242.0, 250.4 if m['unit'] not in WITHIN else 249.0)
 # (v2.18.3: PATH's five, on none of the electrical sheets: the same stands beside them, where there is room; their conduits go up through the floor over the room, to PATH's own panels: ASSUMED)
-for u, want, ins in (('ACS-S5-S11', [66.0, -66.5], True), ('ACS-S5-6', [61.0, -17.0], False), ('ACS-S5-7', [84.0, 2.0], True), ('ACR-S5-6', [88.0, 3.0], True), ('ACR-S5-7', [91.0, 14.0], False)):
+for u, want, ins in (('ACS-S5-S11', [66.0, -66.5], True), ('ACS-S5-S6', [61.0, -17.0], False), ('ACS-S5-S7', [84.0, 2.0], True), ('ACR-S5-S6', [88.0, 3.0], True), ('ACR-S5-S7', [91.0, 14.0], False)):
     cb = boxes(f'mech:fan:{u}:conduit_box')
     if not cb: print('NO MOTOR', u); continue
     (inside if ins else stand)(u, cb[0], want, SC['path'][u]['fan']['hp'], 'PATH')

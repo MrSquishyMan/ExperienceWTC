@@ -7,7 +7,7 @@ import type { V3 } from '../core/math';
 import { yOf } from '../core/units';
 import { World } from '../world/world';
 import { Kit, type Frame } from '../gen/kit';
-import { mover, type Door } from '../gen/door';
+import { carried, mover, type Door } from '../gen/door';
 
 const IN = 1 / 12, i = (v: number) => v * IN, F = 242, H = 10, GAP = i(3), T = i(0.105), WIRE = i(0.135), PITCH = i(1.5) + WIRE, M = 'galv_sheet', POST = i(2), SRC = "the wire mesh fence by Stair J-4 (the user, v2.18.0; its make after A1.01's detail 7)";
 /** the corner post's middle; where the first leg comes off J-4's south wall (its face); where the second meets column 203's block (its face) */
@@ -56,18 +56,21 @@ export function buildB6Fence(w: World): { notes: string[] } {
     const KL = new Kit(bench, { ...fr, o: [dm, 0, 0] }, K.src, K.tag); K.collide = KL.collide = true; panel(KL, i(0.3), LW, GAP, GATE.h, i(38));
     // its hinges: a strap round the frame and a barrel on the pin
     for (const yy of [1, 4.4, 7.5]) { K.turn([0, yy - i(2), 0], 'y', [[0, i(0.36)], [i(4), i(0.36)]], M, "a hinge's barrel", 'hinge'); K.box(0, yy - i(1.4), Math.min(dm - S * i(0.4375), dm - S * i(0.3225)), i(2.2), yy + i(1.4), Math.max(dm - S * i(0.4375), dm - S * i(0.3225)), M, "a hinge's strap", 'hinge'); K.box(0, yy - i(1.4), Math.min(S * i(0.365), dm - S * i(0.4375)), i(0.12), yy + i(1.4), Math.max(S * i(0.365), dm - S * i(0.4375)), M, "a hinge's strap", 'hinge'); }
+    const P = i(0.42), zk = LW - i(3), hand = new World('fence lever'), H = new Kit(hand, fr, K.src, K.tag);
     let lock: Door['lock']; const ky = i(38), south = -S;   // (local x: north for the left leaf, south for the right one once turned; the south side is -S)
     if (active) {   // the locking device on its plate, by the edge
-      const z0 = LW - i(9), P = i(0.42); K.box(z0, ky - i(6), dm - P, LW - i(0.02), ky + i(6), dm - i(0.325), M, 'the plate of its lock', 'plate'); K.box(z0, ky - i(6), dm + i(0.325), LW - i(0.02), ky + i(6), dm + P, M, 'the plate of its lock', 'plate');
-      const zk = LW - i(3); for (const s of [-1, 1]) { K.turn([zk, ky, dm + s * P], 'd', [[0, i(1.1)], [s * i(0.2), i(0.95)]], 'satin_chrome', "its lever's rose", 'lever'); K.turn([zk, ky, dm + s * (P + i(0.2))], 'd', [[0, i(0.38)], [s * i(1.5), i(0.38)]], 'satin_chrome', "its lever's shank", 'lever'); K.box(zk - i(4.4), ky - i(0.4), Math.min(dm + s * (P + i(1.7)), dm + s * (P + i(2.2))), zk + i(0.4), ky + i(0.4), Math.max(dm + s * (P + i(1.7)), dm + s * (P + i(2.2))), 'satin_chrome', 'its lever', 'lever'); }
+      const z0 = LW - i(9); K.box(z0, ky - i(6), dm - P, LW - i(0.02), ky + i(6), dm - i(0.325), M, 'the plate of its lock', 'plate'); K.box(z0, ky - i(6), dm + i(0.325), LW - i(0.02), ky + i(6), dm + P, M, 'the plate of its lock', 'plate');
+      for (const s of [-1, 1]) { K.turn([zk, ky, dm + s * P], 'd', [[0, i(1.1)], [s * i(0.2), i(0.95)]], 'satin_chrome', "its lever's rose", 'lever'); // (v2.19.0, item 95: the shank and the lever turn on the spindle: a group of their own, about its middle)
+        H.turn([0, 0, s * (P + i(0.2))], 'd', [[0, i(0.38)], [s * i(1.5), i(0.38)]], 'satin_chrome', "its lever's shank", 'lever'); H.box(-i(4.4), -i(0.4), Math.min(s * (P + i(1.7)), s * (P + i(2.2))), i(0.4), i(0.4), Math.max(s * (P + i(1.7)), s * (P + i(2.2))), 'satin_chrome', 'its lever', 'lever'); }
       const f = dm + south * P; K.turn([zk, ky + i(3.6), f], 'd', [[0, i(0.79)], [south * i(0.24), i(0.66)]], 'satin_chrome', "its key cylinder's collar", 'cylinder'); K.turn([zk, ky + i(3.6), f + south * i(0.24)], 'd', [[0, i(0.27)], [south * i(0.03), i(0.27)]], 'satin_chrome', "its key cylinder's plug", 'cylinder'); K.box(zk - i(0.03), ky + i(3.45), Math.min(f + south * i(0.272), f + south * i(0.28)), zk + i(0.03), ky + i(3.75), Math.max(f + south * i(0.272), f + south * i(0.28)), 'black_paint', 'the keyway', 'cylinder');
       lock = { at: [f + south * i(0.24), ky + i(3.6), zk], out: [south, 0, 0] };
     } else {   // a drop bolt into the floor
       const z = LW - i(2.1), d = dm + south * i(0.75); K.turn([z, i(0.5), d], 'y', [[0, i(0.3)], [i(20), i(0.3)]], 'steel', 'its drop bolt', 'bolt'); for (const yy of [i(6), i(15)]) for (const c of [-1, 1]) K.box(Math.min(z + c * i(0.32), z + c * i(0.8)), yy, Math.min(dm + south * i(0.33), d + south * i(0.45)), Math.max(z + c * i(0.32), z + c * i(0.8)), yy + i(1), Math.max(dm + south * i(0.33), d + south * i(0.45)), M, "its drop bolt's guide", 'plate'); K.box(z - i(0.3), i(20.5), Math.min(d, d + south * i(2)), z + i(0.3), i(21), Math.max(d, d + south * i(2)), 'steel', "its drop bolt's handle", 'plate');
     }
     // (closed it lies along x: its own axis z turned a quarter; it opens 100 degrees to the south)
-    const pin: V3 = [hx + S * i(0.02), y, CORNER[1] + out], yaw0 = S * Math.PI / 2, turn = -S * (S > 0 ? 100 : 90) * Math.PI / 180, m = mover(w, bench, open => ({ p: pin, yaw: yaw0 + turn * open }));
-    return { leaf: m.parts[0].s, hinge: pin, closedYaw: yaw0, swing: Math.sign(turn), open: 0, target: 0, label: `the double gate in the wire mesh fence by Stair J-4, ${S > 0 ? 'its left' : 'its right'} leaf`, locked: '', reach: LW, movers: [m], parts: m.parts, lock };
+    const pin: V3 = [hx + S * i(0.02), y, CORNER[1] + out], yaw0 = S * Math.PI / 2, turn = -S * (S > 0 ? 100 : 90) * Math.PI / 180, m = mover(w, bench, open => ({ p: pin, yaw: yaw0 + turn * open })), movers = [m];
+    if (active) { const h2 = mover(w, hand, open => { const yaw = yaw0 + turn * open; return { p: carried([dm, ky, zk], pin, yaw), yaw }; }); h2.roll = -40 * Math.PI / 180; movers.push(h2); }
+    return { leaf: m.parts[0].s, hinge: pin, closedYaw: yaw0, swing: Math.sign(turn), open: 0, target: 0, label: `the double gate in the wire mesh fence by Stair J-4, ${S > 0 ? 'its left' : 'its right'} leaf`, locked: '', reach: LW, movers, parts: m.parts, lock };
   };
   const L = leaf(GATE.x0, 1, false), R = leaf(GATE.x1, -1, true); L.mate = R; R.mate = L; w.doors.push(L, R);
   return { notes: [`Tower A: B6's wire mesh fence by Stair J-4: 10'-0" high, two legs, a double gate (${w.solids.length - n0} pieces)`] };

@@ -64,6 +64,8 @@ public:
 	/** the mouse freed without pausing (Tab), or taken back (Tab again, or a click on the view) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetMouseFree(bool bFree);
+	/** v2.19.0 (the user: "make sure that the application locks the mouse inside the window"): is the pointer held in the game's view now */
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsMouseHeld() const;
 
 	/** a menu panel: "experience", "options" (or "options/<tab>": graphics, layers, audio, controls), "credits", or "" to close it
 	 *  (the buttons do this; the scripts too) */
@@ -159,6 +161,9 @@ private:
 	enum class EState : uint8 { Menu, Play, Pause };
 	EState State = EState::Menu;
 	bool bMouseFree = false;
+	/** the pointer kept in the game's view (v2.19.0): looked at with each of Slate's ticks */
+	void HoldMouse();
+	FDelegateHandle Holding; bool bHeld = false;
 	double ResumedAt = -1.0;
 	float Orbit = 0.f;
 	/** the info overlay: its text, rebuilt five times a second, and the frame times it shows (averaged over that fifth of a second) */

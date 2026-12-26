@@ -103,7 +103,7 @@ def steps():
         while u in feeds and len(L) < 20: u = feeds[u]; L.append(u)
         return L
     # (v2.18.4: PATH's five hang on PATH's own panels, which are not on this level: their lock-out is the last of their chain here)
-    PATH = {'ACS-S5-S11', 'ACS-S5-6', 'ACS-S5-7', 'ACR-S5-6', 'ACR-S5-7'}; lone = [u for u in units_ if (chain(u) != ['LOS-' + u] if u in PATH else len(chain(u)) < 3)]
+    PATH = {'ACS-S5-S11', 'ACS-S5-S6', 'ACS-S5-S7', 'ACR-S5-S6', 'ACR-S5-S7'}; lone = [u for u in units_ if (chain(u) != ['LOS-' + u] if u in PATH else len(chain(u)) < 3)]
     check("every machine is fed through its lock-out, its unit and its bus, PATH's through their lock-outs", not lone and PATH <= set(units_), f'{len(units_)} machines; not: {lone}')
     kind = {d['plant']['id']: d['plant']['kind'] for _, d in items}
     def switch(i): byid[i[:-4] + 'START' if kind[i] == 'stop' and not byid[i].is_opening() else i].toggle()   # (a STOP pressed in comes out by its START)
@@ -113,7 +113,20 @@ def steps():
     for i, lit in (('LPC-9', 'LPC-9'), ('LPC-MAIN', 'LPC-2'), ('ERPCSL5A-6', 'ERPCSL5A-6'), ('MCC-MN-S5-LP-8', 'MCC-MN-S5-LP-8'), ('MCC-MS-S5-LP', 'MCC-MS-S5-LP-8')):
         a0 = P.count_lamps(lit, True); switch(i); yield 0.6; dark = P.count_lamps(lit, True); shot(f'dark_{i}'); yield 0.4; switch(i); yield 0.6; check(f'{i} off: the lamps of {lit} are dark, and on again', a0 > 0 and dark == 0 and P.count_lamps(lit, True) == a0, f'{a0} > {dark} > {P.count_lamps(lit, True)}')
     for i in ('SW-CL-VS-S5-1', 'SW-CL-ACS-S5-5'):
-        c = i[3:]; a0 = P.count_lamps(c, True); switch(i); yield 0.6; on = P.count_lamps(c, True); switch(i); yield 0.6; check(f"{i}: the casing's lights, off to begin with, burn", a0 == 0 and on > 0 and P.count_lamps(c, True) == 0, f'{a0} > {on}')
+        c = i[3:]; a0 = P.count_lamps(c, True); switch(i); yield 0.6; off = P.count_lamps(c, True); switch(i); yield 0.6; check(f"{i}: the casing's lights burn from the start, go out and burn again", a0 > 0 and off == 0 and P.count_lamps(c, True) == a0, f'{a0} > {off}')
+    # v2.19.0 (the user, 17: "this double flip when switching something for the first time"): what starts off stands off: on and off again it is where it was
+    was = [i for i, d in items if d['valve'].get('rest') and not d['start']]; twice = []
+    turn = lambda a: (lambda p: (p.get_actor_location(), p.get_actor_rotation().quaternion()))(a.get_editor_property('movers')[0].get_editor_property('pieces')[0])
+    same = lambda a, b: (a[0] - b[0]).length() < 0.05 and abs(a[1].x * b[1].x + a[1].y * b[1].y + a[1].z * b[1].z + a[1].w * b[1].w) > 0.9999
+    for i in was[::max(1, len(was) // 10)]:
+        a0 = turn(D[i]); D[i].toggle(); yield 1.0; a1 = turn(D[i]); D[i].toggle(); yield 1.0
+        if D[i].get_editor_property('plant_kind') in ('detector', 'station', 'reset'): continue
+        if same(a0, a1) or not same(a0, turn(D[i])): twice.append(S['doors'][i]['plant']['id'])
+    check('what starts off stands in its off position', not twice, f'{len(was)} start off; twice to flip: {twice}')
+    # (30: a coil with more than one steam valve: one shut, it is fed by the other; both shut, both valves say it is cut off)
+    for v, o in (('LPS-VS1-N', 'LPS-VS1-S'), ('LPS-VS4-W', 'LPS-VS4-E')):
+        t0 = P.says(byid[v]); switch(v); yield 1.0; t1 = P.says(byid[v]); switch(o); yield 1.0; t2, t3 = P.says(byid[v]), P.says(byid[o]); switch(v); yield 1.0; t4 = P.says(byid[o]); switch(o); yield 1.0
+        check(f'{v} and {o}: one shut, the other feeds the coil; both shut, it is cut off', 'has steam' in t0 and 'other valve' in t1 and 'cut off' in t2 and 'cut off' in t3 and 'has steam' in t4, f'{t0!r} > {t1!r} > {t2!r} > {t4!r}')
 
     # v2.18.2: what the user missed: every control has an effect that can be seen, read or heard.  STOP and START at the control centre, the motor's own light with them, the hint that tells
     stops = [d['plant']['id'] for _, d in items if d['plant']['kind'] == 'stop']; pair = [q for q in stops if q[:-4] + 'START' not in byid]; check('every STOP has its START', stops and not pair, f'{len(stops)}; {pair}')

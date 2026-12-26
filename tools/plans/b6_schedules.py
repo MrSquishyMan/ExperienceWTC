@@ -62,9 +62,9 @@ def pf(cfm, rpm, width, wheel, hp, **k): return dict(cfm=cfm, sp_in=None, rpm=rp
 def pc(sections, tube, rows=1): return dict(sections=sections, tube_ft=tube, rows=rows)
 PATH = {
  'ACS-S5-S11': dict(service='PATH TRACK SUPPLY', preheat=pc(6, 9), fan=pf(95000, 440, 'DWDI', 73, 60)),
- 'ACS-S5-6': dict(service='PATH MEZZANINE SUPPLY', preheat=pc(6, 8), cooling=pc(6, 8, 6), reheat=pc(6, 8), fan=pf(66700, 480, 'SWSI', 72, 60)),
- 'ACS-S5-7': dict(service='PATH OFFICES & LOCKERS SUPPLY', preheat=pc(2, 8.5), cooling=pc(2, 9, 6), reheat=pc(2, 8.5), fan=pf(26620, 846, 'DWDI', 37, 25)),
- 'ACR-S5-6': dict(service='PATH MEZZANINE RETURN', fan=pf(60000, 460, 'DWDI', 54, 25)),
- 'ACR-S5-7': dict(service='PATH OFFICES & LOCKERS RETURN', fan=pf(24000, 540, 'SWSI', 48, 10))}
+ 'ACS-S5-S6': dict(service='PATH MEZZANINE SUPPLY', preheat=pc(6, 8), cooling=pc(6, 8, 6), reheat=pc(6, 8), fan=pf(66700, 480, 'SWSI', 72, 60)),
+ 'ACS-S5-S7': dict(service='PATH OFFICES & LOCKERS SUPPLY', preheat=pc(2, 8.5), cooling=pc(2, 9, 6), reheat=pc(2, 8.5), fan=pf(26620, 846, 'DWDI', 37, 25)),
+ 'ACR-S5-S6': dict(service='PATH MEZZANINE RETURN', fan=pf(60000, 460, 'DWDI', 54, 25)),
+ 'ACR-S5-S7': dict(service='PATH OFFICES & LOCKERS RETURN', fan=pf(24000, 540, 'SWSI', 48, 10))}
 json.dump(dict(supply=S, other=R, path=PATH, mcc=M, src='M-A-139 rev 6, M-A-141 rev 12, M-A-150 rev 3'), open('data/tower_a/b6_schedules.json', 'w'), indent=1)
 print(len(S), 'supply units,', len(R), 'return and exhaust fans,', sum(len(c['units']) for c in M.values()), 'units in the two motor control centres: they agree with one another')

@@ -5,7 +5,8 @@ import { turned, type World, type Solid } from '../world/world';
 
 /** pieces that move as one */
 /** press: v2.15.17, an exit device's crossbar on its levers: how far (radians, about the leaf's length through the group's pivot) it goes in when pushed.  The game shows it (WTCDoor); the page has it at rest */
-export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number }
+/** roll: v2.19.0, a pair of lever handles on their spindle: how far (radians) they turn down about the leaf's thickness (the group's own x) when the leaf is opened, from either side */
+export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number; roll?: number }
 export interface Door {
   /** the leaf's first piece; hinge: its pivot at the leaf's foot; swing +1 / -1: which way it opens (rotation sign) */
   leaf: Solid; hinge: V3; closedYaw: number; swing: number; open: number; target: number; label: string;

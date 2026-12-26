@@ -623,7 +623,7 @@
     "motor_rpm": 1750
    }
   },
-  "ACS-S5-6": {
+  "ACS-S5-S6": {
    "service": "PATH MEZZANINE SUPPLY",
    "preheat": {
     "sections": 6,
@@ -650,7 +650,7 @@
     "motor_rpm": 1750
    }
   },
-  "ACS-S5-7": {
+  "ACS-S5-S7": {
    "service": "PATH OFFICES & LOCKERS SUPPLY",
    "preheat": {
     "sections": 2,
@@ -677,7 +677,7 @@
     "motor_rpm": 1750
    }
   },
-  "ACR-S5-6": {
+  "ACR-S5-S6": {
    "service": "PATH MEZZANINE RETURN",
    "fan": {
     "cfm": 60000,
@@ -689,7 +689,7 @@
     "motor_rpm": 1750
    }
   },
-  "ACR-S5-7": {
+  "ACR-S5-S7": {
    "service": "PATH OFFICES & LOCKERS RETURN",
    "fan": {
     "cfm": 24000,

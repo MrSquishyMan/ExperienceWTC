@@ -3,7 +3,7 @@
 // v2.18.0 (the user: "i want the layers to ALL be independently togglable (so elevator isnt stuck in arch; AND framing can be togglable"): every layer has its
 // own switch, the framing, the ground and the elevators too.
 //   structural   the framing (steel, deck: every tag without a layer prefix; v2.12.8: and the steel gratings, though their tags say 'arch:')
-//   site         the ground, the rock, the filter stone and the slurry wall round the building
+//   site         the ground, the rock and the slurry wall round the building
 //   concrete     (v2.14.1, the user: "split structural layer into two visibility toggles: framing (always on) & concrete (togglable)"): the slabs, the
 //                encasements, the pits and the foundations (RULES 77), told by CONCRETE below whatever their tags begin with
 //   architectural tags 'arch:' (walls, curbs, ramps, raised floors, stairs, rails, finishes, doors)
@@ -37,8 +37,8 @@ const GRATING = /^arch:\w+:(grating|catwalk)\b/;
  *  foundations.  Walls, curbs, ramps, raised finish floors (pad, fill) and stairs stay architectural */
 const CONCRETE = /^arch:\w+:(band|bandweb|bank|beam|casing|colcase|collar|corner|downstand|edge|hh|ledge|over|slab|strip|wallbeam)(:|$)|^arch:\w+:pit(:(casing|floor|wall))?$|^arch:fdn:(casing|enc|gradebeam|pier|slab)(:|$)|^arch:path:(floor|slab)|^fdn:(condpit|elevpit|footing|grout|pp:(grout|pier)|retwall|rockanchor|strip|trench)(:|$)/;
 /** the condensate pit's curb, rail and ladder, as every other floor's */
-const FITTINGS = /^fdn:(curb|guard|ladder)(:|$)/;
-const SITE = /^(terrain|slurry)(:|$)|^fdn:(backfill|filter)(:|$)/;
+const FITTINGS = /^fdn:(curb|guard|ladder|filter)(:|$)/;   // (v2.19.0, the user: "filter stone at Towers' resides in the Architectural layer, not Site")
+const SITE = /^(terrain|slurry)(:|$)|^fdn:backfill(:|$)/;
 /** v2.18.4 (the user: "can you easily move lights to electrical layer"): the lighting fixtures, their stems and conduits, the lit EXIT signs, though their tags say 'arch:' */
 const LIGHT = /^arch:light(:|$)/;
 export function layerOf(tag: string): Layer {

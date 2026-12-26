@@ -46,7 +46,9 @@ AWTCDoor::AWTCDoor()
 void AWTCDoor::BeginPlay()
 {
 	Super::BeginPlay();
-	if (bStartOpen) { Open = Target = 1.f; Place(); }
+	// (v2.19.0, the user: "they physically start in the on or off position when in reality the fixture starts in the opposite state": a handle is built standing on (Rest 1); one that starts off had never been put to off)
+	if (bStartOpen) Open = Target = 1.f;
+	if (bStartOpen || (IsValve() && Rest > 0.f)) Place();
 }
 
 FString AWTCDoor::Hint() const
@@ -97,7 +99,7 @@ void AWTCDoor::Tell(bool bOpen, bool bNote)
 	{
 		if (!D) continue;
 		D->Target = bOpen ? 1.f : 0.f; D->Held = 0.f; D->bShutting = false;
-		if (bOpen && D->Open == 0.f) { D->bPushed = D->FromBarSide(); if (D == this) Sound(false); }
+		if (bOpen && D->Open == 0.f) { D->bPushed = D->Movers.ContainsByPredicate([](const FWTCDoorMover& M) { return M.Roll != 0.f; }) || D->FromBarSide(); if (D == this) Sound(false); }
 		D->SetActorTickEnabled(true);
 		if (bNote) D->Note();
 	}
@@ -174,7 +176,7 @@ void AWTCDoor::Place()
 		const float X = FMath::Clamp(Open, 0.f, 1.f) * N;
 		const int32 K = FMath::Min(FMath::FloorToInt32(X), N - 1);
 		const FVector P = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(X - K)) + FVector(0.0, 0.0, M.bCar ? CarShift : 0.0);
-		const FRotator R(M.Press * FMath::SmoothStep(0.f, 1.f, Pressed), FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), 0.f);
+		const FRotator R(M.Press * FMath::SmoothStep(0.f, 1.f, Pressed), FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), M.Roll * FMath::SmoothStep(0.f, 1.f, Pressed));
 		for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(P, R);
 	}
 }
@@ -199,7 +201,9 @@ void AWTCDoor::Tick(float Dt)
 	Super::Tick(Dt);
 	if (bHold) return;
 	// the crossbar first, then the leaf (v2.15.17); it stays in until the leaf stands open (v2.15.23, the user: "the panic bar needs to stay down as long as the door is swinging open")
-	const float Want = bPushed && Target > 0.5f && Open < 1.f ? 1.f : 0.f;
+	// (v2.19.0: a lever is let go once the latch is out of its strike)
+	const bool bLever = Movers.ContainsByPredicate([](const FWTCDoorMover& M) { return M.Roll != 0.f; });
+	const float Want = bPushed && Target > 0.5f && Open < (bLever ? 0.35f : 1.f) ? 1.f : 0.f;
 	if (Pressed != Want)
 	{
 		Pressed = FMath::Clamp(Pressed + (Want > Pressed ? Dt / PUSH : -Dt / LET), 0.f, 1.f);

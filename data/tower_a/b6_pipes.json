@@ -9676,7 +9676,7 @@
 "r": 0.95
 },
 {
-"name": "2.5\" LPS to ACS-S5-6, E",
+"name": "2.5\" LPS to ACS-S5-S6, E",
 "sys": "LPS",
 "size": 2.5,
 "ins": 1.5,
@@ -9742,7 +9742,7 @@
 0
 ],
 "id": "LPS-ACS6-E",
-"label": "steam to the preheat coil of ACS-S5-6",
+"label": "steam to the preheat coil of ACS-S5-S6",
 "open": true
 }
 ],
@@ -9775,7 +9775,7 @@
 "joins": "6\" LPS to VS-S5-7"
 },
 {
-"name": "2\" supply 1 of ACS-S5-6",
+"name": "2\" supply 1 of ACS-S5-S6",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -9803,7 +9803,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 1 of ACS-S5-6",
+"name": "1 1/2\" return 1 of ACS-S5-S6",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -9826,7 +9826,7 @@
 "small": true
 },
 {
-"name": "2\" supply 2 of ACS-S5-6",
+"name": "2\" supply 2 of ACS-S5-S6",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -9854,7 +9854,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 2 of ACS-S5-6",
+"name": "1 1/2\" return 2 of ACS-S5-S6",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -9877,7 +9877,7 @@
 "small": true
 },
 {
-"name": "2\" supply 3 of ACS-S5-6",
+"name": "2\" supply 3 of ACS-S5-S6",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -9905,7 +9905,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 3 of ACS-S5-6",
+"name": "1 1/2\" return 3 of ACS-S5-S6",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -9928,7 +9928,7 @@
 "small": true
 },
 {
-"name": "2\" supply 4 of ACS-S5-6",
+"name": "2\" supply 4 of ACS-S5-S6",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -9956,7 +9956,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 4 of ACS-S5-6",
+"name": "1 1/2\" return 4 of ACS-S5-S6",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -9979,7 +9979,7 @@
 "small": true
 },
 {
-"name": "2\" LPR of ACS-S5-6",
+"name": "2\" LPR of ACS-S5-S6",
 "sys": "LPR",
 "size": 2,
 "ins": 0,
@@ -10018,7 +10018,7 @@
 ]
 },
 {
-"name": "5\" LPS to ACS-S5-6, reheat, W",
+"name": "5\" LPS to ACS-S5-S6, reheat, W",
 "sys": "LPS",
 "size": 5,
 "ins": 1.5,
@@ -10054,7 +10054,7 @@
 0
 ],
 "id": "LPS-ACS6R-W",
-"label": "steam to the reheat coil of ACS-S5-6",
+"label": "steam to the reheat coil of ACS-S5-S6",
 "open": true
 }
 ],
@@ -10087,7 +10087,7 @@
 "joins": "6\" LPS to PATH's units"
 },
 {
-"name": "2\" supply 1 of ACS-S5-6, reheat",
+"name": "2\" supply 1 of ACS-S5-S6, reheat",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -10115,7 +10115,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 1 of ACS-S5-6, reheat",
+"name": "1 1/2\" return 1 of ACS-S5-S6, reheat",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10138,7 +10138,7 @@
 "small": true
 },
 {
-"name": "2\" supply 2 of ACS-S5-6, reheat",
+"name": "2\" supply 2 of ACS-S5-S6, reheat",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -10166,7 +10166,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 2 of ACS-S5-6, reheat",
+"name": "1 1/2\" return 2 of ACS-S5-S6, reheat",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10189,7 +10189,7 @@
 "small": true
 },
 {
-"name": "2\" supply 3 of ACS-S5-6, reheat",
+"name": "2\" supply 3 of ACS-S5-S6, reheat",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -10217,7 +10217,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 3 of ACS-S5-6, reheat",
+"name": "1 1/2\" return 3 of ACS-S5-S6, reheat",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10240,7 +10240,7 @@
 "small": true
 },
 {
-"name": "2\" supply 4 of ACS-S5-6, reheat",
+"name": "2\" supply 4 of ACS-S5-S6, reheat",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -10268,7 +10268,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 4 of ACS-S5-6, reheat",
+"name": "1 1/2\" return 4 of ACS-S5-S6, reheat",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10291,7 +10291,7 @@
 "small": true
 },
 {
-"name": "2\" LPR of ACS-S5-6, reheat",
+"name": "2\" LPR of ACS-S5-S6, reheat",
 "sys": "LPR",
 "size": 2,
 "ins": 0,
@@ -10320,7 +10320,7 @@
 ]
 },
 {
-"name": "4\" LPS to ACS-S5-7, W",
+"name": "4\" LPS to ACS-S5-S7, W",
 "sys": "LPS",
 "size": 4,
 "ins": 1.5,
@@ -10371,7 +10371,7 @@
 0
 ],
 "id": "LPS-ACS7-W",
-"label": "steam to the preheat coil of ACS-S5-7",
+"label": "steam to the preheat coil of ACS-S5-S7",
 "open": true
 }
 ],
@@ -10403,7 +10403,7 @@
 ]
 },
 {
-"name": "2\" supply 1 of ACS-S5-7",
+"name": "2\" supply 1 of ACS-S5-S7",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -10431,7 +10431,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 1 of ACS-S5-7",
+"name": "1 1/2\" return 1 of ACS-S5-S7",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10459,7 +10459,7 @@
 "small": true
 },
 {
-"name": "2\" supply 2 of ACS-S5-7",
+"name": "2\" supply 2 of ACS-S5-S7",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -10487,7 +10487,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 2 of ACS-S5-7",
+"name": "1 1/2\" return 2 of ACS-S5-S7",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10515,7 +10515,7 @@
 "small": true
 },
 {
-"name": "2\" LPR of ACS-S5-7",
+"name": "2\" LPR of ACS-S5-S7",
 "sys": "LPR",
 "size": 2,
 "ins": 0,
@@ -10544,7 +10544,7 @@
 ]
 },
 {
-"name": "2.5\" LPS to ACS-S5-7, reheat, W",
+"name": "2.5\" LPS to ACS-S5-S7, reheat, W",
 "sys": "LPS",
 "size": 2.5,
 "ins": 1.5,
@@ -10580,7 +10580,7 @@
 0
 ],
 "id": "LPS-ACS7R-W",
-"label": "steam to the reheat coil of ACS-S5-7",
+"label": "steam to the reheat coil of ACS-S5-S7",
 "open": true
 }
 ],
@@ -10612,7 +10612,7 @@
 ]
 },
 {
-"name": "2\" supply 1 of ACS-S5-7, reheat",
+"name": "2\" supply 1 of ACS-S5-S7, reheat",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -10640,7 +10640,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 1 of ACS-S5-7, reheat",
+"name": "1 1/2\" return 1 of ACS-S5-S7, reheat",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10668,7 +10668,7 @@
 "small": true
 },
 {
-"name": "2\" supply 2 of ACS-S5-7, reheat",
+"name": "2\" supply 2 of ACS-S5-S7, reheat",
 "sys": "LPS",
 "size": 2,
 "ins": 0,
@@ -10696,7 +10696,7 @@
 "small": true
 },
 {
-"name": "1 1/2\" return 2 of ACS-S5-7, reheat",
+"name": "1 1/2\" return 2 of ACS-S5-S7, reheat",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10724,7 +10724,7 @@
 "small": true
 },
 {
-"name": "1.5\" LPR of ACS-S5-7, reheat",
+"name": "1.5\" LPR of ACS-S5-S7, reheat",
 "sys": "LPR",
 "size": 1.5,
 "ins": 0,
@@ -10753,7 +10753,7 @@
 ]
 },
 {
-"name": "5\" CHWS-L to ACS-S5-6",
+"name": "5\" CHWS-L to ACS-S5-S6",
 "sys": "CHWS-L",
 "size": 5,
 "ins": 1,
@@ -10794,7 +10794,7 @@
 -0.8660254
 ],
 "id": "CHWS-L-PACS6",
-"label": "chilled water supply, ACS-S5-6",
+"label": "chilled water supply, ACS-S5-S6",
 "open": true
 }
 ],
@@ -10804,7 +10804,7 @@
 "r": 0.8
 },
 {
-"name": "4\" CHWS-L to ACS-S5-6, W",
+"name": "4\" CHWS-L to ACS-S5-S6, W",
 "sys": "CHWS-L",
 "size": 4,
 "ins": 1,
@@ -10832,7 +10832,7 @@
 "r": 0.8
 },
 {
-"name": "2 1/2\" CHWS-L, W tier 1 of ACS-S5-6",
+"name": "2 1/2\" CHWS-L, W tier 1 of ACS-S5-S6",
 "sys": "CHWS-L",
 "size": 2.5,
 "ins": 1,
@@ -10856,7 +10856,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWS-L, W tier 2 of ACS-S5-6",
+"name": "2 1/2\" CHWS-L, W tier 2 of ACS-S5-S6",
 "sys": "CHWS-L",
 "size": 2.5,
 "ins": 1,
@@ -10880,7 +10880,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWS-L, W tier 3 of ACS-S5-6",
+"name": "2 1/2\" CHWS-L, W tier 3 of ACS-S5-S6",
 "sys": "CHWS-L",
 "size": 2.5,
 "ins": 1,
@@ -10904,7 +10904,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWS-L, E tier 1 of ACS-S5-6",
+"name": "2 1/2\" CHWS-L, E tier 1 of ACS-S5-S6",
 "sys": "CHWS-L",
 "size": 2.5,
 "ins": 1,
@@ -10928,7 +10928,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWS-L, E tier 2 of ACS-S5-6",
+"name": "2 1/2\" CHWS-L, E tier 2 of ACS-S5-S6",
 "sys": "CHWS-L",
 "size": 2.5,
 "ins": 1,
@@ -10952,7 +10952,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWS-L, E tier 3 of ACS-S5-6",
+"name": "2 1/2\" CHWS-L, E tier 3 of ACS-S5-S6",
 "sys": "CHWS-L",
 "size": 2.5,
 "ins": 1,
@@ -10976,7 +10976,7 @@
 "end": "flange"
 },
 {
-"name": "5\" CHWR-L to ACS-S5-6",
+"name": "5\" CHWR-L to ACS-S5-S6",
 "sys": "CHWR-L",
 "size": 5,
 "ins": 1,
@@ -11032,7 +11032,7 @@
 0.8660254
 ],
 "id": "CHWR-L-PACS6",
-"label": "chilled water return, ACS-S5-6",
+"label": "chilled water return, ACS-S5-S6",
 "open": true
 }
 ],
@@ -11042,7 +11042,7 @@
 "r": 0.8
 },
 {
-"name": "4\" CHWR-L to ACS-S5-6, W",
+"name": "4\" CHWR-L to ACS-S5-S6, W",
 "sys": "CHWR-L",
 "size": 4,
 "ins": 1,
@@ -11080,7 +11080,7 @@
 "r": 0.8
 },
 {
-"name": "2 1/2\" CHWR-L, W tier 1 of ACS-S5-6",
+"name": "2 1/2\" CHWR-L, W tier 1 of ACS-S5-S6",
 "sys": "CHWR-L",
 "size": 2.5,
 "ins": 1,
@@ -11104,7 +11104,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWR-L, W tier 2 of ACS-S5-6",
+"name": "2 1/2\" CHWR-L, W tier 2 of ACS-S5-S6",
 "sys": "CHWR-L",
 "size": 2.5,
 "ins": 1,
@@ -11128,7 +11128,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWR-L, W tier 3 of ACS-S5-6",
+"name": "2 1/2\" CHWR-L, W tier 3 of ACS-S5-S6",
 "sys": "CHWR-L",
 "size": 2.5,
 "ins": 1,
@@ -11152,7 +11152,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWR-L, E tier 1 of ACS-S5-6",
+"name": "2 1/2\" CHWR-L, E tier 1 of ACS-S5-S6",
 "sys": "CHWR-L",
 "size": 2.5,
 "ins": 1,
@@ -11176,7 +11176,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWR-L, E tier 2 of ACS-S5-6",
+"name": "2 1/2\" CHWR-L, E tier 2 of ACS-S5-S6",
 "sys": "CHWR-L",
 "size": 2.5,
 "ins": 1,
@@ -11200,7 +11200,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWR-L, E tier 3 of ACS-S5-6",
+"name": "2 1/2\" CHWR-L, E tier 3 of ACS-S5-S6",
 "sys": "CHWR-L",
 "size": 2.5,
 "ins": 1,
@@ -11224,7 +11224,7 @@
 "end": "flange"
 },
 {
-"name": "4\" CHWS-L to ACS-S5-7",
+"name": "4\" CHWS-L to ACS-S5-S7",
 "sys": "CHWS-L",
 "size": 4,
 "ins": 1.5,
@@ -11280,7 +11280,7 @@
 0
 ],
 "id": "CHWS-L-PACS7",
-"label": "chilled water supply, ACS-S5-7",
+"label": "chilled water supply, ACS-S5-S7",
 "open": true
 }
 ],
@@ -11290,7 +11290,7 @@
 "r": 1.0
 },
 {
-"name": "4\" CHWR-L to ACS-S5-7",
+"name": "4\" CHWR-L to ACS-S5-S7",
 "sys": "CHWR-L",
 "size": 4,
 "ins": 1.5,
@@ -11351,7 +11351,7 @@
 0
 ],
 "id": "CHWR-L-PACS7",
-"label": "chilled water return, ACS-S5-7",
+"label": "chilled water return, ACS-S5-S7",
 "open": true
 }
 ],
@@ -11361,7 +11361,7 @@
 "r": 1.0
 },
 {
-"name": "2 1/2\" CHWS-L, tier 1 of ACS-S5-7",
+"name": "2 1/2\" CHWS-L, tier 1 of ACS-S5-S7",
 "sys": "CHWS-L",
 "size": 2.5,
 "ins": 1,
@@ -11385,7 +11385,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWS-L, tier 2 of ACS-S5-7",
+"name": "2 1/2\" CHWS-L, tier 2 of ACS-S5-S7",
 "sys": "CHWS-L",
 "size": 2.5,
 "ins": 1,
@@ -11409,7 +11409,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWR-L, tier 1 of ACS-S5-7",
+"name": "2 1/2\" CHWR-L, tier 1 of ACS-S5-S7",
 "sys": "CHWR-L",
 "size": 2.5,
 "ins": 1,
@@ -11433,7 +11433,7 @@
 "end": "flange"
 },
 {
-"name": "2 1/2\" CHWR-L, tier 2 of ACS-S5-7",
+"name": "2 1/2\" CHWR-L, tier 2 of ACS-S5-S7",
 "sys": "CHWR-L",
 "size": 2.5,
 "ins": 1,

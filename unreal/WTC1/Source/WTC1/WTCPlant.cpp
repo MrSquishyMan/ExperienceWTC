@@ -293,14 +293,14 @@ namespace
 	}
 }
 
-TMap<FName, float> AWTCPlant::Walk(FName Flip) const
+TMap<FName, float> AWTCPlant::Walk(FName Flip, FName Flip2) const
 {
 	// from the sources through the open valves (Flip: as if this one alone stood the other way)
 	TArray<bool> Wet; Wet.Init(false, Ways.Num()); TArray<int32> Todo;
 	for (const int32 S0 : NetSources) if (Wet.IsValidIndex(S0)) { Wet[S0] = true; Todo.Add(S0); }
 	while (!Todo.IsEmpty())
 		for (const TPair<int32, FName>& W : Ways[Todo.Pop(EAllowShrinking::No)])
-			if (!Wet[W.Key] && (W.Value.IsNone() || IsOpen(W.Value) != (W.Value == Flip))) { Wet[W.Key] = true; Todo.Add(W.Key); }
+			if (!Wet[W.Key] && (W.Value.IsNone() || IsOpen(W.Value) != (W.Value == Flip || W.Value == Flip2))) { Wet[W.Key] = true; Todo.Add(W.Key); }
 	TMap<FName, float> Got; TMap<FName, int32> Of;
 	for (const FWTCNetLoad& L : NetLoads) { Got.FindOrAdd(L.Name) += Wet.IsValidIndex(L.At) && Wet[L.At] ? 1.f : 0.f; ++Of.FindOrAdd(L.Name); }
 	for (TPair<FName, float>& G : Got) G.Value /= FMath::Max(1, Of[G.Key]);
@@ -320,6 +320,14 @@ void AWTCPlant::ReadNet()
 		if (J.Valve.IsNone()) continue;
 		TArray<FName>& C = Cuts.Add(J.Valve);
 		for (const TPair<FName, float>& G : Walk(J.Valve)) if (G.Value != Supply[G.Key]) C.Add(G.Key);
+	}
+	// (v2.19.0: the valves that alone cut nothing off, two by two: what both together do and neither does alone)
+	TArray<FName> Spare; for (const TPair<FName, TArray<FName>>& C : Cuts) if (C.Value.IsEmpty() && IsOpen(C.Key)) Spare.Add(C.Key);
+	for (int32 I = 0; I < Spare.Num(); ++I) for (int32 K = I + 1; K < Spare.Num(); ++K)
+	{
+		TArray<FName> Lost; for (const TPair<FName, float>& G : Walk(Spare[I], Spare[K])) if (G.Value != Supply[G.Key]) Lost.Add(G.Key);
+		if (Lost.IsEmpty()) continue;
+		for (const auto& [V, O] : { TPair<FName, FName>(Spare[I], Spare[K]), TPair<FName, FName>(Spare[K], Spare[I]) }) { FShare& Q = Shares.FindOrAdd(V); for (const FName& L : Lost) Q.Loads.AddUnique(L); Q.Others.AddUnique(O); }
 	}
 	for (const FWTCNetLoad& L : NetLoads) if (L.Name.ToString().StartsWith(TEXT("HB-")) && ById.Contains(L.Name)) Taps.Add(L.Name);
 	// what hangs on each switch: the ends of the feeds (a machine, a lamp's circuit, a filter's drive, a panel's control air), up the chain
@@ -399,6 +407,16 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 	if (D->PlantKind == TEXT("station") || D->PlantKind == TEXT("reset")) { const int32 N = CountAlarms(); return N == 0 ? TEXT("no alarm") : N == 1 ? TEXT("1 alarm, the horns sound") : FString::Printf(TEXT("%d alarms, the horns sound"), N); }
 	if (const TArray<FName>* C = Cuts.Find(Id))
 	{
+		if (const FShare* Q = C->IsEmpty() ? Shares.Find(Id) : nullptr)
+		{
+			int32 Has = 0; for (const FName& L : Q->Loads) if (GetSupply(L) > 0.f) ++Has;
+			int32 Ways2 = 0; for (const FName& O : Q->Others) if (IsOpen(O)) ++Ways2;
+			FString One; const TCHAR* With = NameLoad(Q->Loads[0].ToString(), One); if (Q->Loads.Num() > 1) One = FString::Printf(TEXT("%d coils and lines"), Q->Loads.Num());
+			const TCHAR* Be = Q->Loads.Num() > 1 ? TEXT(" are") : TEXT(" is"); const TCHAR* Get = Q->Loads.Num() > 1 ? TEXT(" have ") : TEXT(" has ");
+			if (Has == 0) return One + Be + (!bOn && Ways2 == 0 ? TEXT(" cut off: every valve to it is shut") : TEXT(" cut off: a valve before it is shut"));
+			if (Has < Q->Loads.Num()) return One + FString::Printf(TEXT(" hang on it, %d cut off"), Q->Loads.Num() - Has);
+			return One + Get + With + (!bOn ? TEXT(" by its other valve") : Ways2 ? TEXT(", by its other valve too") : TEXT(" by this valve alone"));
+		}
 		if (C->IsEmpty()) return D->bStartOpen ? TEXT("what it feeds is fed another way too") : FString();
 		int32 Has = 0; for (const FName& L : *C) if (GetSupply(L) > 0.f) ++Has;
 		FString One; const TCHAR* With = NameLoad((*C)[0].ToString(), One);

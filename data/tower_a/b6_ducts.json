@@ -3856,7 +3856,7 @@
 "plain": []
 },
 {
-"name": "ACS-S5-6",
+"name": "ACS-S5-S6",
 "what": "PATH mezzanine supply (64 x 86)",
 "pts": [
 [
@@ -3916,7 +3916,7 @@
 ]
 },
 {
-"name": "ACS-S5-6, top",
+"name": "ACS-S5-S6, top",
 "what": "PATH mezzanine supply, up by the east wall (78 x 40)",
 "pts": [
 [
@@ -3963,7 +3963,7 @@
 ]
 },
 {
-"name": "ACS-S5-6, bottom",
+"name": "ACS-S5-S6, bottom",
 "what": "PATH mezzanine supply, south and up by the east wall (72 x 44)",
 "pts": [
 [
@@ -4036,7 +4036,7 @@
 ]
 },
 {
-"name": "ACR-S5-6, north return",
+"name": "ACR-S5-S6, north return",
 "what": "PATH mezzanine return, from the north (72 x 30)",
 "pts": [
 [
@@ -4097,7 +4097,7 @@
 ]
 },
 {
-"name": "ACR-S5-6, south return",
+"name": "ACR-S5-S6, south return",
 "what": "PATH mezzanine return, from the south (72 x 30)",
 "pts": [
 [
@@ -4145,7 +4145,7 @@
 ]
 },
 {
-"name": "ACR-S5-6",
+"name": "ACR-S5-S6",
 "what": "PATH mezzanine return, west (78 x 54; 74 between the seats of the beams at 708 and 807: ASSUMED)",
 "pts": [
 [
@@ -4209,7 +4209,7 @@
 ]
 },
 {
-"name": "ACR-S5-6, to ACS-S5-6",
+"name": "ACR-S5-S6, to ACS-S5-S6",
 "what": "PATH mezzanine return, down into the mezzanine supply (144 x 42)",
 "pts": [
 [
@@ -4240,7 +4240,7 @@
 ]
 },
 {
-"name": "ACR-S5-6, to ACS-S5-S11",
+"name": "ACR-S5-S6, to ACS-S5-S11",
 "what": "PATH mezzanine return, north and down into the track supply (136 x 40)",
 "pts": [
 [
@@ -4317,7 +4317,7 @@
 "r": 0.4
 },
 {
-"name": "ACS-S5-7",
+"name": "ACS-S5-S7",
 "what": "PATH offices and lockers supply (78 x 36)",
 "pts": [
 [
@@ -4388,8 +4388,8 @@
 ]
 },
 {
-"name": "ACR-S5-7",
-"what": "PATH offices and lockers return, to ACS-S5-7 (84 x 24)",
+"name": "ACR-S5-S7",
+"what": "PATH offices and lockers return, to ACS-S5-S7 (84 x 24)",
 "pts": [
 [
 96.6,

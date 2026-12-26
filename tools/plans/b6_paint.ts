@@ -42,6 +42,10 @@ const SEEDS: [string, V3, number][] = [['m', [-60, 244, -94], 2], ['m', [60, 256
   sizes.push(`p, the plenum and the shafts: ${(n * C ** 3).toFixed(0)} cu ft, in plan ${(low.reduce((a, v) => a + v, 0) * C * C).toFixed(0)} and ${(high.reduce((a, v) => a + v, 0) * C * C).toFixed(0)} sq ft`);
 }
 G.fill(1, id(0, cell(262.7 - 302, Y0), 0));   // (B4's slab: the stairs and shafts go on through it)
+// (v2.19.0, the user: "B6/B5 walls on the outside of the MER are all yellow now": through the ducts' and pipes' openings the room's air ran out round the building.  What lies beyond the outer wall's own face,
+//  and beyond the cut corners, is outside: 7, no space of these, so a face that looks there stays bare; the electric closet (A-A-4: unfinished) had been reached the same way through its conduits' holes: 5, bare)
+for (let j = 0; j < NY; j++) for (let k = cell(1.79, Z0); k <= cell(10.79, Z0); k++) for (let i = cell(3.92, X0); i <= cell(15, X0); i++) { const c = id(i, j, k); if (G[c] === 0) G[c] = 5; }
+for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) { const x = Math.abs(mid(i, X0)), z = Math.abs(mid(k, Z0)); if (x < 105.33 && z < 105.33 && x + z < 200.5) continue; for (let j = 0; j < NY; j++) { const c = id(i, j, k); if (G[c] === 0) G[c] = 7; } }
 let Q: Int32Array | undefined;
 for (const [name, p, v] of SEEDS) {
   Q ??= new Int32Array(NX * NY * NZ); let a = 0, b = 0; const s = id(cell(p[0], X0), cell(p[1] - 302, Y0), cell(p[2], Z0)); if (G[s] !== 0) { sizes.push(`${name} at ${p}: ${G[s] === 1 ? 'IN SOMETHING' : 'already in ' + G[s]}`); continue; }
@@ -58,7 +62,7 @@ type Box = [number, number, number, number, number, number, string, number]; con
 const PAINTED = new Set(['cmu', 'grout']), seen = (x: number, y: number, z: number) => { const i = cell(x, X0), j = cell(y, Y0), k = cell(z, Z0); return i < 0 || i >= NX || j < 0 || j >= NY || k < 0 || k >= NZ ? 0 : G[id(i, j, k)]; };
 let ny = 0, ns = 0, np = 0, mixed = 0, near = 0;
 /** what most of a face looks into: 1 the room, 2 the stairs and the corridor, 3 the plenum or an A.C. shaft (parged), 0 none of them */
-const verdict = (P: V3[], n: V3): number => { let m = 0, s = 0, g = 0, air = 0; for (const p of P) for (const d of [0.13, 0.26]) { const v = seen(p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d); if (v === 2) m++; else if (v === 3 || v === 4) s++; else if (v === 6) g++; if (v !== 1) air++; }
+const verdict = (P: V3[], n: V3): number => { if (P.every(p => p[0] * n[0] + p[2] * n[2] > 104.4)) return 0; /* (the outer wall's own outer face) */ let m = 0, s = 0, g = 0, air = 0; for (const p of P) for (const d of [0.13, 0.26]) { const v = seen(p[0] + n[0] * d, p[1] + n[1] * d, p[2] + n[2] * d); if (v === 2) m++; else if (v === 3 || v === 4) s++; else if (v === 6) g++; if (v !== 1) air++; }
   // (a strip narrower than a cell beside a column or a buck: every cell before it is taken; the nearest air within 7" of it, along the wall and out)
   if (!air) { const o = [n[2], 0, -n[0]]; let far = 0;
     // (v2.15.12: down too: the last inch under B4's slab lies in the slab's own cell)
@@ -100,4 +104,4 @@ const polys = D.polys.map(p => { if (!PAINTED.has(p.kind)) return '00'; let c = 
 fs.writeFileSync(process.argv[2], JSON.stringify({ src: 'the user, 2026-12-24: every wall facing the mechanical equipment room yellow, no band; A-A-4: stairs, vestibules, corridor "masonry, painted"', boxes, prisms, polys, split }));
 console.log(Object.entries(split).map(([i, s]) => `cut ${i} at ${s.at}: ${s.code}  ${D.srcs[D.boxes[+i][7]].slice(0, 60)}`).join('\n'));
 console.log(`painted: ${ny} faces to the room, ${ns} to the stairs and the corridor, ${np} to the plenum and the shafts; ${mixed} look into both, ${near} told by the air beside them`);
-if (process.argv[3]) for (const [n, el] of [['6', 246], ['5', 258]] as const) { const j = cell(el - 302, Y0), o = Buffer.alloc(NX * NZ); for (let q = 0; q < NX * NZ; q++) o[q] = [255, 0, 200, 150, 100, 60, 120][G[j * NX * NZ + q]]; fs.writeFileSync(process.argv[3] + n + '.pgm', Buffer.concat([Buffer.from(`P5 ${NX} ${NZ} 255\n`), o])); }
+if (process.argv[3]) for (const [n, el] of [['6', 246], ['5', 258]] as const) { const j = cell(el - 302, Y0), o = Buffer.alloc(NX * NZ); for (let q = 0; q < NX * NZ; q++) o[q] = [255, 0, 200, 150, 100, 60, 120, 230][G[j * NX * NZ + q]]; fs.writeFileSync(process.argv[3] + n + '.pgm', Buffer.concat([Buffer.from(`P5 ${NX} ${NZ} 255\n`), o])); }

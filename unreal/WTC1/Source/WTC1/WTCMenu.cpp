@@ -247,7 +247,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 {
 	Owner = InArgs._Owner;
 	Version = InArgs._Version;
-	if (const AWTCPlayerController* O = Owner.Get()) { Tick = O->GetMenuSound(false); Click = O->GetMenuSound(true); }
+	if (const AWTCPlayerController* O = Owner.Get()) { Ticked = O->GetMenuSound(false); Click = O->GetMenuSound(true); }
 
 	// the buttons: those of the main menu and those of the pause menu in one column, each shown in its own
 	TSharedRef<SVerticalBox> Nav = SNew(SVerticalBox);
@@ -406,7 +406,21 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 				]
 			]
 		]
+
+		// v2.19.0: the black the main menu comes out of
+		+ SOverlay::Slot()
+		[
+			SNew(SImage).Image(White()).Visibility_Lambda([this] { return Mode == EMode::Main && Veil > 0.f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			.ColorAndOpacity_Lambda([this] { return FLinearColor(0.f, 0.f, 0.f, FMath::SmoothStep(0.f, 1.f, Veil / FADE)); })
+		]
 	];
+}
+
+void SWTCMenu::Tick(const FGeometry& G, const double Now, const float Dt)
+{
+	SCompoundWidget::Tick(G, Now, Dt);
+	// (a long frame while the level still comes in takes no more than a thirtieth of a second off it)
+	if (Mode == EMode::Main && Veil > 0.f) Veil = FMath::Max(0.f, Veil - FMath::Min(Dt, 1.f / 30.f));
 }
 
 TSharedRef<SWidget> SWTCMenu::NavButton(const FText& Label, TFunction<void()> OnClick, bool bInMain, bool bInPause, bool bDim)

@@ -15,6 +15,8 @@
 #include "Engine/StaticMesh.h"
 #include "DynamicRHI.h"
 #include "Engine/GameViewportClient.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GenericPlatform/GenericWindow.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -24,8 +26,16 @@
 #include "HAL/PlatformTime.h"
 #include "InputCoreTypes.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "HAL/PlatformMisc.h"
 #include "Misc/App.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "UnrealEngine.h"
+#include "Widgets/SViewport.h"
+#include "Widgets/SWindow.h"
+#if PLATFORM_WINDOWS
+#include "Windows/WindowsHWrapper.h"
+#endif
 
 namespace WTCOrbit
 {
@@ -106,6 +116,7 @@ void AWTCPlayerController::BeginPlay()
 		Cam->SetConstraintAspectRatio(false);
 	}
 	PlaceOrbitCam();
+	if (FSlateApplication::IsInitialized()) Holding = FSlateApplication::Get().OnPreTick().AddWeakLambda(this, [this](float) { HoldMouse(); });   // (Slate's own time: it runs on while the walk is paused)
 	if (UWTCSettings* S = UWTCSettings::Get()) if (GetNetMode() != NM_Client) S->SetHostMask(-1);   // v2.14.11: home again: its own layers
 	if (UWTCSettings* S = UWTCSettings::Get()) S->OnGameStarted();   // a first run: the project's defaults applied and written
 	ApplyToWorld();   // v2.7.9: the kept layers, view and volumes, from the start
@@ -129,6 +140,7 @@ void AWTCPlayerController::BeginPlay()
 
 void AWTCPlayerController::EndPlay(const EEndPlayReason::Type Reason)
 {
+	if (FSlateApplication::IsInitialized()) FSlateApplication::Get().OnPreTick().Remove(Holding);
 	if (Menu.IsValid())
 	{
 		if (UGameViewportClient* VC = GetWorld() ? GetWorld()->GetGameViewport() : nullptr) VC->RemoveViewportWidgetContent(Menu.ToSharedRef());
@@ -144,6 +156,45 @@ void AWTCPlayerController::PlaceOrbitCam()
 	const FVector Pos(FT * (CX + FMath::Sin(Orbit) * R), FT * (CZ + FMath::Cos(Orbit) * R), FT * H);
 	const FVector At(FT * CX, FT * CZ, FT * CY);
 	OrbitCam->SetActorLocationAndRotation(Pos, (At - Pos).Rotation());
+}
+
+namespace
+{
+	/** the user's own window, not a test's (those run beside whatever the user does, and must never take their pointer: run.py sets WTC_RUN; WTC_HOLD=1 tries the hold itself) */
+	bool MayHold()
+	{
+		static const bool b = FPlatformMisc::GetEnvironmentVariable(TEXT("WTC_RUN")).IsEmpty() && !FParse::Param(FCommandLine::Get(), TEXT("wtcbench"))
+			|| FPlatformMisc::GetEnvironmentVariable(TEXT("WTC_HOLD")) == TEXT("1");
+		return b;
+	}
+}
+
+bool AWTCPlayerController::IsMouseHeld() const
+{
+	// (asked of Windows itself: is the pointer kept in less than all its screens together)
+#if PLATFORM_WINDOWS
+	RECT R; if (!::GetClipCursor(&R)) return false;
+	return R.right - R.left < ::GetSystemMetrics(SM_CXVIRTUALSCREEN) || R.bottom - R.top < ::GetSystemMetrics(SM_CYVIRTUALSCREEN);
+#else
+	return false;
+#endif
+}
+
+void AWTCPlayerController::HoldMouse()
+{
+	// v2.19.0, item 90: whatever the walk, the systems' menu, Tab or a click left of Unreal's own lock (it lets go with each change of the input's mode, and takes hold again only with a press on the view), the pointer
+	// stays in the game's view while the game is the window in front: in the walk always, in the menus when the game fills the screen (in a window they leave it free for the window's own frame).
+	// Alt+Tab, or another window coming to the front, lets it go.
+	if (!FSlateApplication::IsInitialized() || !MayHold()) return;
+	FSlateApplication& A = FSlateApplication::Get();
+	const TSharedPtr<SViewport> V = GEngine && GEngine->GameViewport ? GEngine->GameViewport->GetGameViewportWidget() : nullptr;
+	if (!V.IsValid()) return;
+	const TSharedPtr<SWindow> W = GEngine->GameViewport->GetWindow();
+	const bool bFront = A.IsActive() && W.IsValid() && W->GetNativeWindow().IsValid() && W->GetNativeWindow()->IsForegroundWindow();
+	const bool bWant = bFront && (State == EState::Play || GSystemResolution.WindowMode != EWindowMode::Windowed);
+	if (bWant && !IsMouseHeld()) A.ProcessExternalReply(FWidgetPath(), FReply::Handled().LockMouseToWidget(V.ToSharedRef()));   // (the user's own LockCursor is closed to us: a reply does it)
+	else if (!bWant && bHeld) A.ProcessExternalReply(FWidgetPath(), FReply::Handled().ReleaseMouseLock());
+	bHeld = bWant;
 }
 
 void AWTCPlayerController::MenuInput()

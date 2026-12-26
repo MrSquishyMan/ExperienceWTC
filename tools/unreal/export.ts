@@ -74,7 +74,7 @@ const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?:
   cmu_yellow: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_yellow.base) }, cmu_cream: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_cream.base) },
   sfrm: { scan: 'sfrm', tile: 36 * 0.0254, bump: 1, macro: 0.35, ...MATTE },
   steel_primer: { scan: 'steel_primer', tile: 1.0 },
-  slurry: { scan: 'concrete', tile: 2.0, ...MATTE, tint: [0.85, 0.80, 0.74] },
+  slurry: { scan: 'concrete', relief: 'concrete_rough', tile: 2.0, bump: 2.6, ...MATTE, tint: [0.85, 0.80, 0.74] },
   rock: { scan: 'rock', tile: 2.0, bump: 1.6, ...MATTE }, fill: { scan: 'fill', tile: 1.3, bump: 1.4, ...MATTE },
   filter_stone: { scan: 'filter_stone', tile: 2.0, bump: 1.6, ...MATTE }, concrete_rough: { scan: 'concrete_rough', tile: 1.23, bump: 1.8, ...MATTE },
   ballast: { scan: 'filter_stone', tile: 3.0, bump: 1.8, ...MATTE, tint: [0.80, 0.80, 0.82] },
@@ -86,7 +86,8 @@ const USER = path.resolve('unreal/user_scans/user_scans.json');
 if (fs.existsSync(USER)) {
   const mean = JSON.parse(fs.readFileSync(USER, 'utf8')) as Record<string, { mean_linear: V3 }>, cast = { scan: 'user_concrete', tile: 2.5, bump: 1, ...MATTE };
   for (const m of ['concrete', 'slab', 'slab_trowel', 'concrete_rough']) { SCANS[m] = cast; PBR[m].base = mean.user_concrete.mean_linear; }
-  SCANS.slurry = { ...cast, tint: [1.32, 0.86, 0.50] };
+  // (v2.19.0, the user: "Slurry Wall texture could use more roughness": the rough-cast concrete's relief under the same colour, twice as deep)
+  SCANS.slurry = { ...cast, relief: 'concrete_rough', tile: 2.0, bump: 2.6, tint: [1.32, 0.86, 0.50] };
   SCANS.steel_primer = { scan: 'user_primer', scan2: 'user_primer_worn', tile: 2.0, gain: 6, bias: 0.25, near: 1, macro: 0.35 }; PBR.steel_primer.base = mean.user_primer.mean_linear;
   // v2.12.3: the galvanized deck: the streaks run along the ribs (deck.ts), so the second layer, which is turned, is left out (bias: none of the surface)
   if (mean.user_deck) { SCANS.galv_deck = { scan: 'user_deck', tile: 1.5, bias: -20, macro: 0.25 }; PBR.galv_deck.base = mean.user_deck.mean_linear; }
@@ -218,7 +219,7 @@ const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.ta
 const blockKey = (s: Solid, b: number) => `${nameOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${circuitOf(s)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; car: boolean }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; roll: number; car: boolean }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
@@ -227,7 +228,7 @@ w.doors.forEach((d, i) => {
     for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
     for (let k = 0; k <= STEPS; k++) { const a = m.at(k / STEPS); let y = -a.yaw * 180 / Math.PI; if (k) while (Math.abs(y - yaw[k - 1]) > 180) y += y > yaw[k - 1] ? -360 : 360; at.push(toUE(a.p)); yaw.push(y); }
     const meshes = [...by].map(([mat, B]) => { const mesh = `${nameOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
-    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, car: /^elev:fe50:car:/.test(m.parts[0]?.s.tag ?? '') };
+    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, roll: (m.roll ?? 0) * 180 / Math.PI, car: /^elev:fe50:car:/.test(m.parts[0]?.s.tag ?? '') };
   });
   doors.push({ label: d.label, layer: nameOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels

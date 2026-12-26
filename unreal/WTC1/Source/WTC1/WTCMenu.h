@@ -36,7 +36,7 @@ public:
 	void SystemsAt(int32 Tab, const TArray<FString>& Groups) { SystemsTab = FMath::Clamp(Tab, 0, 6); for (const FString& G : Groups) Opened.Add(G.ToLower()); }
 	bool IsSystemsOpen() const { return bSystems && Mode == EMode::Off; }
 
-	void SetMode(EMode InMode) { Mode = InMode; bSystems = false; Panel = EPanel::None; bLanFromWalk = false; }
+	void SetMode(EMode InMode) { if (InMode == EMode::Main && Mode != EMode::Main) Veil = HOLD + FADE; Mode = InMode; bSystems = false; Panel = EPanel::None; bLanFromWalk = false; }
 	EMode GetMode() const { return Mode; }
 	void OpenPanel(EPanel InPanel) { Panel = InPanel; }
 	/** Options' tab: 0 Graphics, 1 Layers, 2 Audio, 3 Controls */
@@ -61,6 +61,10 @@ private:
 	TWeakObjectPtr<AWTCPlayerController> Owner;
 	FString Version;
 	EMode Mode = EMode::Off;
+	/** v2.19.0 (the user: "Menu could use a fade-in as opposed to current cut from black to full"): seconds of the black over the main menu still to go: whole for HOLD, then clearing over FADE */
+	static constexpr float HOLD = 0.35f, FADE = 1.6f;
+	float Veil = 0.f;
+	virtual void Tick(const FGeometry& G, const double Now, const float Dt) override;
 	EPanel Panel = EPanel::None;
 	int32 OptionsTab = 0;
 	TSharedPtr<class SWTCClock> Clock;
@@ -106,7 +110,7 @@ private:
 	float Get(const FString& Option) const;
 
 	/** the interface's sounds (the owner's: WTCAudio), given to every button: Hover the tick, Click the click */
-	FSlateSound Tick, Click;
-	TOptional<FSlateSound> Hover(bool bOn = true) const { return bOn ? TOptional<FSlateSound>(Tick) : TOptional<FSlateSound>(FSlateSound()); }
+	FSlateSound Ticked, Click;
+	TOptional<FSlateSound> Hover(bool bOn = true) const { return bOn ? TOptional<FSlateSound>(Ticked) : TOptional<FSlateSound>(FSlateSound()); }
 	TOptional<FSlateSound> Chosen(bool bOn = true) const { return bOn ? TOptional<FSlateSound>(Click) : TOptional<FSlateSound>(FSlateSound()); }
 };

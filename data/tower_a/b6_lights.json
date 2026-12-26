@@ -1490,6 +1490,14 @@
 "circuit": "RPC-C"
 },
 {
+"level": "B5",
+"x": 9.59,
+"z": 8.0,
+"along": "",
+"type": "R",
+"circuit": "RPC-C"
+},
+{
 "level": "B6",
 "x": -101.2,
 "z": 84.3,

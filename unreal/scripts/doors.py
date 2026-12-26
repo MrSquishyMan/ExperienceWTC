@@ -51,16 +51,17 @@ def steps():
             eye = [mid[0] - out[0] * far * FT + along[0] * side * FT, mid[1] - out[1] * far * FT + along[1] * side * FT, piv[2] + up * FT]; pawn.set_god(True); pawn.set_eye_at(unreal.Vector(*eye), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*eye), unreal.Vector(*mid))); yield 0.2; pawn.set_god(False); yield 0.08
         pic = i in (0, 2, 10, 12, 16); hint = pawn.get_hint(); seen = pc.get_looked_at()
         if pic: shot(f'{i:02d}_shut'); yield 0.4
-        t0 = unreal.GameplayStatics.get_time_seconds(world); used = pawn.use(); bar = [k for k in d['movers'] if k.get('press')]; went = []
+        t0 = unreal.GameplayStatics.get_time_seconds(world); used = pawn.use(); bar = [k for k in d['movers'] if k.get('press')]; lever = [k for k in d['movers'] if k.get('roll')]; went = []
         # v2.15.17: the crossbar goes in before the leaf moves
         for _ in range(8): went.append((a.get_press(), a.get_open())); yield 0.05
-        yield 0.15; half = a.get_open(); held = a.get_press(); took = unreal.GameplayStatics.get_time_seconds(world) - t0; due = min(1.0, 0.9 * (took - (0.16 if bar else 0)))   # (the game's own clock: a stall of the picture is no fault of the door)
+        yield 0.15; half = a.get_open(); held = a.get_press(); took = unreal.GameplayStatics.get_time_seconds(world) - t0; due = min(1.0, 0.9 * (took - (0.16 if bar or lever else 0)))   # (the game's own clock: a stall of the picture is no fault of the door)
         if pic: shot(f'{i:02d}_half')
         yield 0.9 if not bar else 1.3; full = a.get_open(); mate = D[d['mate']].get_open() if d['mate'] >= 0 else 1.0
         turned = abs((piece.get_actor_rotation().yaw - home.rotation.rotator().yaw + 180) % 360 - 180)
         check(f'{name}: E opens it', used and (air or hint.endswith('open the door')) and abs(half - due) < 0.06 and full > 0.999 and mate > 0.999 and abs(turned - abs(d['movers'][0]['yaw'][-1] - d['movers'][0]['yaw'][0])) < 0.1, f'hint {hint!r}, {half:.2f} open after {took:.2f} s ({due:.2f} due), {full:.2f}, turned {turned:.1f}, mate {mate:.2f}, looks at {seen}')
         if pic: shot(f'{i:02d}_open'); yield 0.4
         if bar: check(f'{name}: its crossbar is pushed in first, held in while the door swings, let go when it stands open', max(b for b, _ in went) > 0.99 and all(b > 0.99 for b, o in went if 0 < o < 1) and half < 1 and held > 0.99 and a.get_press() < 0.001, f'{held:.2f}/{half:.2f} '.join(f'{b:.2f}/{o:.2f}' for b, o in went))
+        if lever: check(f'{name}: its lever goes down first and comes up again', max(b for b, _ in went) > 0.99 and all(b > 0.9 for b, o in went if 0 < o < 0.3) and a.get_press() < 0.001, ' '.join(f'{b:.2f}/{o:.2f}' for b, o in went))
         if i in (0, 9, 10): yield 4.0; check(f'{name}: it waits while the body stands there', a.get_open() > 0.999, f'{a.get_open():.2f}')
         if d['closer']:
             stand(*AWAY); yield 2.0 if i not in (0, 9, 10) else 0.4

@@ -191,8 +191,11 @@ private:
 	TArray<TArray<TPair<int32, FName>>> Ways;
 	TMap<FName, float> Supply;
 	TMap<FName, TArray<FName>> Cuts, Hangs;
+	/** v2.19.0 (the user: "never any indication when the unit is cut-off"): a valve that is one of several ways to its load: what goes without once all of them are shut, and the others */
+	struct FShare { TArray<FName> Loads, Others; };
+	TMap<FName, FShare> Shares;
 	TSet<FName> Taps;
-	TMap<FName, float> Walk(FName Flip) const;
+	TMap<FName, float> Walk(FName Flip, FName Flip2 = NAME_None) const;
 	void ReadNet();
 	TMap<FName, float> Temp;
 	TArray<float> Shown;
