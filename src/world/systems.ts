@@ -18,9 +18,9 @@ function mechanical(t: string): string {
   if (kind === 'pump') return `${A}/${WET}/${/CP-S5/.test(t) ? 'Low Pressure Steam' : 'Coil Pumps'}`;
   return `${A}/Other Equipment`;
 }
-const ELEC: [RegExp, string][] = [[/^arch:light:exit/, 'Exit Signs'], [/^arch:light|:light\b/, 'Lighting'], [/:(mcc|sump|pullbox)\b/, 'Motor Control Centres'], [/:(stand|filter)\b/, 'Motor Disconnects'], [/:panel\b/, 'Panelboards'],
-  [/:tcp\b/, 'Temperature Control Panels'], [/:(conduit|wireway)\b/, 'Conduit & Wireways'], [/:(receptacle|switch)\b/, 'Switches & Receptacles']];
-const FA: [RegExp, string][] = [[/:(detector|td)\b/, 'Detectors'], [/:(station|phone)\b/, 'Stations & Phones'], [/:horn\b/, 'Horns'], [/:conduit\b/, 'Conduit']];
+const ELEC: [RegExp, string][] = [[/^arch:light:exit/, 'Exit Signs'], [/^arch:light|:light\b/, 'Lighting'], [/:(mcc|sump)\b/, 'Motor Control Centres'], [/:(stand|filter)\b/, 'Motor Disconnects'], [/:panel\b/, 'Panelboards'],
+  [/:tcp\b/, 'Temperature Control Panels'], [/:(conduit|wireway|wire|bank|splice|pullbox|pull_p)\b/, 'Conduit & Wireways'], [/:(receptacle|switch)\b/, 'Switches & Receptacles']];
+const FA: [RegExp, string][] = [[/:(detector|td)\b/, 'Detectors'], [/:(station|phone|pull)\b/, 'Stations & Phones'], [/:horn\b/, 'Horns'], [/:(conduit|wire|box)\b/, 'Conduit']];
 const first = (L: [RegExp, string][], t: string, other: string) => L.find(([r]) => r.test(t))?.[1] ?? other;
 const JOINT = /:(bolt|conn|clip|angle|stud|weld|fillet|splice|lug|butt|cover|head|nut|end|washer|anchor|shank)(:|$)/;
 /** where a solid stands under its layer ('' : under the layer itself) */

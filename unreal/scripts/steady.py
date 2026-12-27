@@ -65,6 +65,7 @@ def step():
         cam(v, 1); n = f - c
         if n in AFTER: shot(f'after{n:03d}')
         if n in LAST: shot(f'last{n:03d}')
+        if n == LAST[-1] + 2: unreal.log(f"WTC_LUMEN {s['name']} {v['name']}"); con('r.LumenScene.DumpStats 1')   # (v2.19.9: how full Lumen's store of lit surfaces is there: in the log)
         if n >= LAST[-1] + 4: st['j'] += 1; st['f'] = -1; log(s['name'], v['name'])
 def end():
     unreal.unregister_slate_post_tick_callback(H)

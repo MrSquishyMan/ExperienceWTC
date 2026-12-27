@@ -149,7 +149,7 @@ for i, start in LADDER_TESTS:
     l = WAYS['ladders'][i]; t = (l['top'] - l['bottom']) / CLIMB + 1.6
     plan += [(f'ladder{i}_go', 1.2), (f'ladder{i}_leg1', t), (f'ladder{i}_turn', 0.6), (f'ladder{i}_leg2', t)]
 for k, c in enumerate(WAYS['climbs']):
-    ln = abs(c['max'][c['axis']] - c['min'][c['axis']]); t = ln / (0.4 * PACE_WALK) + 2.0
+    ln = abs(c['max'][c['axis']] - c['min'][c['axis']]); t = ln / (0.4 * PACE_WALK * (2.2 / 5.3 if k == 0 else 1)) + 2.0   # (v2.19.10: under the duct of B5's west stair the body goes bent, slower)
     plan += [(f'stair{k}_go', 1.2), (f'stair{k}_up', t), (f'stair{k}_on', 0.8), (f'stair{k}_turn', 0.6), (f'stair{k}_down', t)]
 plan += [('door_go', 1.0), ('door_walk', 2.5), ('door_use', 1.5), ('door_through', 3.0), ('hidden', 1.5)]
 GRATE = next((g for g in WAYS['surfaces'] if g['kind'] == 'grate'), None)
@@ -522,6 +522,9 @@ def finish():
         R['frames_walking'] = {'n': len(ms), 'fps': round(len(ms) / (sum(ms) / 1000), 1), 'p50': round(ms[len(ms) // 2], 2),
                                'p99': round(ms[int(len(ms) * 0.99)], 2), 'max': round(ms[-1], 2)}
         log('frames while walking', R['frames_walking'])
+    # v2.19.1: the steps heard on the whole way, by what they were on
+    heard = {k.rsplit(' ', 1)[0]: int(k.rsplit(' ', 1)[1]) for k in str(pawn.take_steps()).split(', ') if ' ' in k}
+    check('the steps are heard, each on its own ground', sum(heard.values()) > 20 and len(heard) >= 3, heard)
     def later(dt, n=[0]):
         n[0] += 1
         if n[0] < 90: return

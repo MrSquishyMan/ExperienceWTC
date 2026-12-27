@@ -15,9 +15,13 @@ import { LAYERS, TEX_OF, TINTED, pageTexture } from './page_textures';
 import { faceMat } from '../world/world';
 import { coatOf } from '../world/spray';
 import type { V3 } from '../core/math';
+import { circuitsOf } from '../world/circuits';
+import { ownOf } from '../world/systems';
+import { liftGroups } from './lift_view';
+import { isCover } from './cover_view';
 
 /** what was built for a level: the group of meshes, the moving solids' meshes by solid id, the draw calls and triangles */
-export interface Built { group: THREE.Group; dynamic: Map<number, THREE.Mesh>; drawCalls: number; tris: number }
+export interface Built { group: THREE.Group; dynamic: Map<number, THREE.Mesh>; /** v2.19.10: the lamps by their circuit (each a mesh of its own, that its breaker can darken it) */ lamps: Map<string, THREE.Mesh[]>; drawCalls: number; tris: number }
 /** ft: a solid smaller than this across is a small plate, drawn only within the detail distance */
 export const DETAIL = 1.5;
 /** put a moving solid's mesh where its solid is (position + full orientation) */
@@ -154,12 +158,21 @@ const BLOCK = 96;   // ft: one mesh per layer and block of the site (off-screen 
 export function buildDevMeshes(world: World): Built {
   const group = new THREE.Group(); group.name = world.name + ' (dev view)';
   const solid = devMaterial(false), glass = devMaterial(true), by = new Map<string, Grow>(), dynamic = new Map<number, THREE.Mesh>(), moving = new Map<number, Grow>();
-  let tris = 0;
+  let tris = 0; const lamps = new Map<string, THREE.Mesh[]>(), circuit = circuitsOf(world);
+  // v2.19.10: a machine's wheel, a gauge's pointer: one mesh each, about its own point (plant_view.ts turns it)
+  const about = new Map<number, { key: number; at: V3 }>(); for (const r of [...world.rotors, ...world.needles]) for (const s of r.parts) about.set(s.id, { key: r.parts[0].id, at: r.at });
+  for (const l of world.lifts) for (const g of liftGroups(world, l).values()) for (const s of g.parts) about.set(s.id, { key: g.parts[0].id, at: g.at });
+  for (const s of world.solids) if (isCover(s)) about.set(s.id, { key: s.id, at: [...s.c] as V3 });
   const boxes = new Map<number, Box>(); for (const s of world.solids) { const b = plainBox(s); if (b) boxes.set(s.id, b); }
   // (v2.13.5: a slab's cut pieces, seams on all four sides, count as neighbours: no line where a box meets one)
   const joined = world.solids.filter(s => s.seams === 15 && s.tag.startsWith('arch:') && !boxes.has(s.id)).map(s => solidAABB(s) as Box);
   const grid = boxGrid([...boxes.values(), ...joined]), edges = new Map<string, number[]>();
   for (const s of world.solids) {
+    const own = about.get(s.id);
+    if (own) {
+      let B = moving.get(own.key); if (!B) moving.set(own.key, (B = new Grow()));
+      addSolid(B, { ...s, c: [s.c[0] - own.at[0], s.c[1] - own.at[1], s.c[2] - own.at[2]] }, true, s.cuts.length <= 4, s.faces, s); continue;
+    }
     if (s.dynamic) {   // (v2.15.1: what moves together is one mesh, in the frame of its first piece)
       const L = world.solids[s.lead ?? s.id], inL = (v: V3): V3 => L.basis.map(x => x[0] * v[0] + x[1] * v[1] + x[2] * v[2]) as V3;
       let B = moving.get(L.id); if (!B) moving.set(L.id, (B = new Grow()));
@@ -171,23 +184,23 @@ export function buildDevMeshes(world: World): Built {
     // (v2.18.0: so those under the framing or the ground)
     for (const [faces, inn] of [[s.faces & ~s.inner & ~s.base, ''], [s.faces & s.inner, 'i'], [s.faces & s.base, 'b']] as [number, string][]) {
       if (!faces) continue;
-      const key = `${layerOf(s.tag)}|${s.glass ? 'g' : ''}|${det ? 'd' : ''}|${Math.floor(s.c[0] / b)},${Math.floor(s.c[1] / b)},${Math.floor(s.c[2] / b)}|${inn}`;
+      const key = `${ownOf(s.tag).replace('|', '>')}|${s.glass ? 'g' : ''}|${det ? 'd' : ''}|${Math.floor(s.c[0] / b)},${Math.floor(s.c[1] / b)},${Math.floor(s.c[2] / b)}|${inn}|${inn ? '' : circuit(s)}`;
       // (v2.15.10: under a coat of sprayed fireproofing the steel is drawn only while the architecture is hidden; a member that runs on past the coat's end, always.  Faces in the concrete have no coat:
       // with the concrete hidden they show as steel)
-      const own = s.spray && !inn && s.spray.top === undefined ? key + '|c' : key + '|';
-      let B = by.get(own); if (!B) by.set(own, (B = new Grow()));
+      const mine = s.spray && !inn && s.spray.top === undefined ? key + '|c' : key + '|';
+      let B = by.get(mine); if (!B) by.set(mine, (B = new Grow()));
       addSolid(B, s, true, !bx && s.cuts.length <= 8, faces);
-      if (s.spray && !inn) { const kc = key.replace(/^[^|]*/, 'architectural') + '|'; let C = by.get(kc); if (!C) by.set(kc, (C = new Grow())); addSolid(C, coatOf(s), true, false, faces); }
+      if (s.spray && !inn) { const kc = key.replace(/^[^|]*/, 'architectural>') + '|'; let C = by.get(kc); if (!C) by.set(kc, (C = new Grow())); addSolid(C, coatOf(s), true, false, faces); }
     }
-    if (bx) { const k = `${layerOf(s.tag)}|${Math.floor(s.c[0] / BLOCK)},${Math.floor(s.c[1] / BLOCK)},${Math.floor(s.c[2] / BLOCK)}`; let E = edges.get(k); if (!E) edges.set(k, (E = [])); boxEdges(bx, grid, E); }
+    if (bx) { const k = `${ownOf(s.tag).replace('|', '>')}|${Math.floor(s.c[0] / BLOCK)},${Math.floor(s.c[1] / BLOCK)},${Math.floor(s.c[2] / BLOCK)}`; let E = edges.get(k); if (!E) edges.set(k, (E = [])); boxEdges(bx, grid, E); }
   }
   for (const [id, B] of moving) {
-    const s = world.solids[id], m = new THREE.Mesh(B.geo(), s.glass ? glass : solid); placeMesh(m, s); m.name = 'dyn' + id; m.userData.layer = layerOf(s.tag); dynamic.set(id, m); group.add(m); tris += B.ni / 3;
+    const s = world.solids[id], m = new THREE.Mesh(B.geo(), s.glass ? glass : solid); const own = about.get(id); if (own) m.position.set(...own.at); else placeMesh(m, s); m.name = 'dyn' + id; m.userData.layer = layerOf(s.tag); m.userData.own = ownOf(s.tag); dynamic.set(id, m); group.add(m); tris += B.ni / 3;
   }
   for (const [key, B] of by) {
     if (!B.ni) continue;
-    const [layer, g, d, , inn, coat] = key.split('|'), m = new THREE.Mesh(B.geo(), g ? glass : solid);
-    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.detail = d === 'd'; m.userData.inner = inn; m.userData.coated = coat === 'c'; if (g) m.renderOrder = 10;
+    const [place, g, d, , inn, lamp, coat] = key.split('|'), layer = place.split('>')[0], m = new THREE.Mesh(B.geo(), g ? glass : solid);
+    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.own = place.replace('>', '|'); m.userData.detail = d === 'd'; m.userData.inner = inn; m.userData.coated = coat === 'c'; if (g) m.renderOrder = 10; if (lamp) { m.name += ':' + lamp; let L = lamps.get(lamp); if (!L) lamps.set(lamp, (L = [])); L.push(m); }
     group.add(m); tris += B.ni / 3;
   }
   const lm = new THREE.LineBasicNodeMaterial({ name: 'dev:edges', color: 0x4a4a46 });
@@ -195,7 +208,7 @@ export function buildDevMeshes(world: World): Built {
   for (const [key, E] of edges) {
     if (!E.length) continue;
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(E, 3)); g.computeBoundingSphere();
-    const l = new THREE.LineSegments(g, lm); l.name = 'dev:edges'; l.userData.layer = key.split('|')[0]; group.add(l);
+    const l = new THREE.LineSegments(g, lm); l.name = 'dev:edges'; l.userData.layer = key.split('|')[0].split('>')[0]; l.userData.own = key.split('|')[0].replace('>', '|'); group.add(l);
   }
-  return { group, dynamic, drawCalls: group.children.length, tris };
+  return { group, dynamic, lamps, drawCalls: group.children.length, tris };
 }

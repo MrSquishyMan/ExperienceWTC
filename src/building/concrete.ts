@@ -34,7 +34,7 @@ import b5f from '../../data/tower_a/b5_framing.json';
 import { buildIronStair, type IronStair } from './iron_stair';
 import { stud, type Stud } from './framing';
 import { polyPlate, clip2, type P2 } from '../gen/plate';
-import { buildGuard, openGuards, type Guard } from './guard_rail';
+import { buildGuard, fitGuards, openGuards, type Guard } from './guard_rail';
 import { ductLines } from './b6_ducts';
 import { pipeCrossings } from './b6_pipes';
 import { buildRailing, type Railing } from './setback_rail';
@@ -127,6 +127,11 @@ function castToColumns(w: World, lv: string): number {
   for (const o of out) if ([o.x, o.y, o.z].every(q => q[1] - q[0] > MIN)) w.solid({ c: [(o.x[0] + o.x[1]) / 2, (o.y[0] + o.y[1]) / 2, (o.z[0] + o.z[1]) / 2], h: [(o.x[1] - o.x[0]) / 2, (o.y[1] - o.y[0]) / 2, (o.z[1] - o.z[0]) / 2], mat: o.s.mat, src: `${o.s.src}; cast on to column ${o.no.replace('i', 'interior ')}`, tag: o.s.tag });
   return out.length;
 }
+
+// v2.19.4: B5's rails round the plenums' roofs (A-A-9).  The middle rail's height is on no sheet: 1'-8 3/8" (1'-10 3/4" at the roof by ACS-S5-S6), so that the ducts and pipes the sections of M-A-4 and M-A-5 set low
+// pass under it.  Where a duct or main is higher than the room between a rail's top and B4's beams the sheets conflict, and the rail is open for it: the 30" and 24" mains, ACS-S5-1's 30 x 42 at column 501, PATH's 96 x 52 and 64 x 24
+const midRail = (g: Guard): Guard => ({ ...g, mid: g.base === 255.5 ? 1.7 : g.pts[0][0] === 40.1997 && g.pts[0][1] < 0 ? 1.9 : undefined });
+const NO_ROOM = () => [...pipeCrossings().filter(q => q.hw > 1.1), ...ductLines().filter(q => /^(ACS-S5-1, core|ACR-S5-S6, to ACS-S5-S11|ACR-S5-S7, to VS-S5-6)$/.test(q.name))];
 
 export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' | 'F9'): { notes: string[] } {
   const D = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6, F7: f7, F8: f8, F9: f9 }[level] as unknown as Data, lv = level.toLowerCase();
@@ -274,7 +279,7 @@ export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' 
           src: `${D.source}: the concrete closed round the ${c.what}'s pipe (O.D. ${(c.od * 12).toFixed(3)}"), El ${e0.toFixed(3)} - ${e1.toFixed(3)} (the user, v2.2.15 review)`, tag: `arch:${lv}:collar`, texel: 1 / 12 });
       }
   }
-  for (const g of lv === 'b5' ? openGuards(D.guards ?? [], [...ductLines(), ...pipeCrossings()]) : D.guards ?? []) buildGuard(w, g, `arch:${lv}:guard`);      // v2.6.7: the guard rails over the plenums' curbs (A-A-12 - A-A-14)
+  for (const g of lv === 'b5' ? fitGuards(openGuards((D.guards ?? []).map(midRail), NO_ROOM()), [...ductLines(), ...pipeCrossings()]) : D.guards ?? []) buildGuard(w, g, `arch:${lv}:guard`);      // v2.6.7: the guard rails over the plenums' curbs (A-A-12 - A-A-14)
   // the iron stairs (A-A-9; their make after the user's reference photo, v2.2.15: src/building/iron_stair.ts)
   // (v2.6.8: their angles and unpainted steel the user's; a steep one is climbed along its nosing line, as the 16 / 17 shaft's)
   for (const k of (D.stairs ?? []) as (IronStair & { nR?: number; set?: number; tread?: number; mat?: string })[]) {

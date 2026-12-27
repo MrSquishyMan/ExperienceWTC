@@ -24,36 +24,39 @@ E_, W_, N_, S_, UP, DN = [1, 0, 0], [-1, 0, 0], [0, 0, -1], [0, 0, 1], [0, 1, 0]
 TOP, F = 265.2, 242.0
 
 # ---- the fire standpipe: 4" black steel, red; from the hose stations' heads (src/building/hose_station.ts, El 257) to the risers in the core
-pipe('4" fire standpipe SL-1', 'FSP', 4, [(-68.4694, 257, -71.344), (None, 261, None), (None, None, -46), (-6.25, None, None), (None, 260, None), (None, None, -23.57), (-3.5, None, None), (None, TOP, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(2, 6.0, UP, 'FSP-1101', 'fire standpipe, to the hose station by column 1101', high=18)])
+pipe('4" fire standpipe SL-1', 'FSP', 4, [(-68.4694, 257, -71.344), (None, 261.1, None), (None, None, -46), (-6.25, None, None), (None, 260, None), (None, None, -23.57), (-3.5, None, None), (None, TOP, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(2, 6.0, S_, 'FSP-1101', 'fire standpipe, to the hose station by column 1101', high=18)])
 pipe('4" fire standpipe to column 509', 'FSP', 4, [(-6.25, 260, -43.5), (-2.75, None, None), (None, None, -45), (None, 257.25, None), (44.25, None, None), (None, 260, None), (91.25, None, None), (None, None, -38.787), (90.125, None, None), (None, 257, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(3, 30.0, S_, 'FSP-509', 'fire standpipe, to the hose station by column 509')])
-pipe('4" fire standpipe SL-2', 'FSP', 4, [(29.1873, 257, 74.1147), (None, 260.25, None), (None, None, 75.05), (21.5, None, None), (None, None, 68), (None, 259, None), (None, None, 41.75), (None, 257.5, None), (None, None, 26.5), (None, 258.5, None), (16.75, None, None), (None, None, 22.9), (3.75, None, None), (None, TOP, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(5, 20.0, UP, 'FSP-1206', 'fire standpipe, to the hose station by column 1206')])
+pipe('4" fire standpipe SL-2', 'FSP', 4, [(29.1873, 257, 74.1147), (None, 260.25, None), (None, None, 75.05), (21.5, None, None), (None, None, 66.75), (None, 262.25, None), (None, None, 43.75), (None, 256.5, None), (None, None, 32.35), (20.6, None, None), (None, 258.5, None), (None, None, 26.5), (16.5, None, None), (None, None, 22.9), (2.9, None, None), (None, 261.6, None), (3.75, None, None), (None, TOP, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(6, 2.6, W_, 'FSP-1206', 'fire standpipe, to the hose station by column 1206')])
 
+pipe('4" fire standpipe SL-3, out to the garage', 'FSP', 4, [(72.05, 261.15, -94.72), (None, None, -100.7), (67.2, None, None), (None, None, -106.6), (72.0, None, None), (None, None, -110.6)], r=1.2, end='blind', src='P-A-3 rev 6: 5\'-0" out of the north wall, "for cont. see below grade dwg. P-J-5" (its height ASSUMED: over the doors)')
 # ---- cold water: the 4" main in through the south wall by column 348 (from the garage, P-K-6), up, over the plenum and up by column 504; 1" insulation, jacketed
 CW = dict(ins=1, r=1.2)
-pipe('4" cold water main', 'CW', 4, [(-64.1, 247.5, 106.83), (None, None, 99.0), (-64.6, None, 98.5), (None, None, 90.75), (None, 258.5, None), (-61, None, None), (None, None, 44.75), (-40, None, None), (None, 259.5, None), (None, None, 19.5), (-42.25, None, None), (None, 258.5, None), (None, None, -3.5), (-43.25, None, None), (None, None, -13.75), (-39, None, None), (None, 261.5, None), (-19.75, None, None),
-     (None, 257.5, None), (None, None, -20.5), (-5.5, None, None), (None, None, -29.5), (None, 260.75, None), (-6.4, None, None), (None, None, -42), (None, TOP, None)], valves=[gate(2, 1.1, UP, 'CW-4', 'cold water main, to the building'), gate(6, 9.0, UP, 'CW-4-CORE', 'cold water main, to the core')], **CW)
-pipe('2 1/2" cold water to SL-3', 'CW', 2.5, [(-59.4, 258.5, 44.75), (None, None, 43.25), (None, 259.25, None), (None, None, 39.2), (-62.2, None, None), (None, TOP, None)], valves=[gate(2, 1.9, UP, 'CW-SL3', 'cold water to riser SL-3', high=11)], **CW)
+# (v2.19.6, the user's 14b, 23: P-A-2 rev 4's piece: in at x -64 1/2, up at (-65, 90 1/2); P-A-3 rev 6 from there: x -61, z 43, x -36, the slant to (-5 1/2, -23); it rises all the way, a step where a duct or main asks for it)
+pipe('4" cold water main', 'CW', 4, [(-64.5, 248.1, 106.83), (None, None, 103.2), (-65.1, None, 102.6), (None, None, 90.6), (None, 257.8, None), (-61, None, None), (None, None, 43.3), (-36.2, None, None), (None, None, 9.4), (None, 258.68, 8.6), (None, None, -4.2), (-5.5, None, -23.2), (None, None, -29.5), (None, 260.75, None), (-6.4, None, None), (None, None, -42), (None, TOP, None)],
+     valves=[gate(2, 4.0, E_, 'CW-4', 'cold water main, to the building'), gate(6, 6.0, S_, 'CW-4-CORE', 'cold water main, to the core')], **CW)
+pipe('2 1/2" cold water to SL-3', 'CW', 2.5, [(-59.4, 257.8, 43.3), (None, 259.25, None), (None, None, 39.2), (-62.2, None, None), (None, TOP, None)], valves=[gate(1, 1.9, W_, 'CW-SL3', 'cold water to riser SL-3', high=11)], **CW)
 # the fill station for the chilled water, on the floor by column 351: the 4" down, a double check backflow preventer 2 1/2" between two gates, four 2 1/2" valved outlets
-B = 243.5
-pipe('3" cold water down to the backflow preventer', 'CW', 3, [(-64.6, 247.5, 100.35), (None, B, None), (-65.6, None, None)], src=f'{P2}: "4" C.W. DN. to backflow preventer at floor"', **CW)
-pipe('2 1/2" backflow preventer', 'CW', 2.5, [(-65.9, B, 100.35), (-70.5, None, None)], joins='3" cold water down to the backflow preventer', src=f'{P2}: "2 1/2" backflow preventer"', 
-     valves=[gate(0, .55, UP, 'CW-BFP-1', 'backflow preventer, the gate before it', high=11), gate(0, 4.05, UP, 'CW-BFP-2', 'backflow preventer, the gate after it', high=11)], fits=[[0, 1.75, 'check'], [0, 2.9, 'check']])
-pipe('4" chilled water fill header', 'CW', 4, [(-70.8, B, 100.35), (-71.5, None, None), (None, None, 93.0), (None, 245.6, None)], joins='2 1/2" backflow preventer', src=f'{P2}: "(4) 2 1/2" C.W. V.O. for ch. water fill"', end='blind', **CW)
-for k, (z, y) in enumerate(((94.55, B), (93.0, 244.35), (93.0, 245.2), (95.9, B))):
-    pipe(f'2 1/2" fill outlet {k + 1}', 'CW', 2.5, [(-71.5, y, z), (-69.7, None, None)], src=f'{P2}: "(4) 2 1/2" C.W. V.O. for ch. water fill"', end='blind', valves=[gate(0, 1.1, UP if y == B else N_ if y < 245 else UP, f'CW-FILL-{k + 1}', f'cold water outlet {k + 1} for the chilled water\'s fill', open=False, high=9)])
+B = 243.5; ZB, XR, HF = 101.4, -71.35, 249.0   # (the preventer stands at the floor, the header to the outlets runs overhead: HF, the outlets' heights ASSUMED)
+pipe('4" cold water down to the backflow preventer', 'CW', 4, [(-65.1, 248.1, ZB), (None, B, None), (-66.3, None, None)], src=f'{P2}: "4" C.W. DN. to backflow preventer at floor"', **CW)
+pipe('2 1/2" backflow preventer', 'CW', 2.5, [(-66.6, B, ZB), (-70.4, None, None)], joins='4" cold water down to the backflow preventer', src=f'{P2}: "2 1/2" backflow preventer"',
+     valves=[gate(0, .45, N_, 'CW-BFP-1', 'backflow preventer, the gate before it', high=11), gate(0, 3.2, N_, 'CW-BFP-2', 'backflow preventer, the gate after it', high=11)], fits=[[0, 1.4, 'check'], [0, 2.3, 'check']])
+pipe('4" chilled water fill header', 'CW', 4, [(-70.7, B, ZB), (XR, None, None), (None, HF, None), (None, None, 93.1), (None, 244.7, None)], joins='2 1/2" backflow preventer', src=f'{P2}: "(4) 2 1/2" C.W. V.O. for ch. water fill"', end='blind', valves=[gate(1, 2.6, N_, 'CW-FILL', 'cold water to the fill outlets')], **CW)
+pipe('4" chilled water fill header, 2', 'CW', 4, [(XR, HF, 94.4), (None, 244.7, None)], src=f'{P2}: "(4) 2 1/2" C.W. V.O. for ch. water fill"', end='blind', **CW)
+for k, (z, y) in enumerate(((93.1, 246.7), (93.1, 245.4), (94.4, 246.7), (94.4, 245.4))):
+    pipe(f'2 1/2" fill outlet {k + 1}', 'CW', 2.5, [(XR, y, z), (-69.75, None, None)], src=f'{P2}: "(4) 2 1/2" C.W. V.O. for ch. water fill"', end='blind', valves=[gate(0, 1.0, N_ if z < 94 else S_, f'CW-FILL-{k + 1}', f'cold water outlet {k + 1} for the chilled water\'s fill', open=False, high=9)])
 # ---- the 1" and 3/4" lines from the core's risers to the hose bibbs by the columns; bare copper
 CU = dict(); HB = 245.075
 def drop(name, pts, **k): pipe(name, 'CW', .75, pts, **CU, **k)
-pipe('1" cold water from SL-2', 'CW', 1, [(62.87, TOP, -41.7), (None, 259.5, None), (None, None, -86.25), (62.4, None, None), (None, 260.5, None), (None, None, -93)], valves=[gate(1, 4.0, UP, 'CW-SL2', "cold water from riser SL-2 to this room's hose bibbs", high=6)], **CU)
-drop('3/4" cold water to column 1108', [(62.87, 259.5, -73.6), (68.9, None, None), (None, None, -72.6), (None, HB, None)])
-drop('3/4" cold water to column 130', [(62.4, 260.5, -93.25), (None, None, -94), (None, 259, None), (1.9, None, None), (None, None, -101.7), (None, HB, None)], joins='1" cold water from SL-2')
+pipe('1" cold water from SL-2', 'CW', 1, [(62.87, TOP, -41.7), (None, 261.05, None), (None, None, -74.6), (None, 261.4, None), (None, None, -93)], valves=[gate(1, 4.0, W_, 'CW-SL2', "cold water from riser SL-2 to this room's hose bibbs", high=6)], **CU)
+drop('3/4" cold water to column 1108', [(62.87, 261.05, -73.4), (68.9, None, None), (None, None, -72.6), (None, HB, None)])
+drop('3/4" cold water to column 130', [(62.87, 261.4, -93.25), (None, None, -94), (None, 259, None), (1.9, None, None), (None, None, -101.7), (None, HB, None)], joins='1" cold water from SL-2')
 drop('3/4" cold water to column 1105', [(8.9, 259, -94), (None, None, -72.6), (None, HB, None)])
-drop('3/4" cold water from SL-1', [(-62.4, TOP, -41.8), (None, 255.75, None), (None, None, -72.6), (-51.1, None, None), (None, HB, None)], valves=[gate(1, 3.0, UP, 'CW-SL1', 'cold water from riser SL-1 to the hose bibb by column 1102', high=5.5)])
-drop('3/4" cold water from SL-3', [(-62.2, TOP, 41.7), (None, 258.75, None), (None, None, 72.6), (-68.9, None, None), (None, HB, None)], valves=[gate(1, 5.0, UP, 'CW-SL3-HB', 'cold water from riser SL-3 to the hose bibb by column 1201', high=5.5)])
-pipe('1" cold water from SL-4', 'CW', 1, [(62.6, TOP, 41.7), (None, 258.25, None), (None, None, 69), (None, 260.89, None), (None, None, 92.8)], valves=[gate(1, 2.2, UP, 'CW-SL4', "cold water from riser SL-4 to this room's hose bibbs", high=6)], **CU)
-drop('3/4" cold water to column 327', [(62.6, 260.89, 93.05), (None, None, 93.75), (28, None, None), (None, 260.5, None), (8.1, None, None), (None, None, 101.7), (None, HB, None)], joins='1" cold water from SL-4')
-drop('3/4" cold water to column 309', [(62.6, 260.89, 92.2), (63.75, None, None), (None, None, 93.25), (None, 260.64, None), (71.65, None, None), (None, None, 101.7), (None, HB, None)], r=1.0)
-drop('3/4" cold water to column 807', [(62.6, 258.25, 45.6), (67.2, None, None), (None, None, 5.5), (None, HB, None)])
+drop('3/4" cold water from SL-1', [(-62.4, TOP, -41.8), (None, 255.75, None), (None, None, -72.6), (-51.1, None, None), (None, HB, None)], valves=[gate(1, 3.0, E_, 'CW-SL1', 'cold water from riser SL-1 to the hose bibb by column 1102', high=5.5)])
+drop('3/4" cold water from SL-3', [(-62.2, TOP, 41.7), (None, 258.75, None), (None, None, 72.6), (-68.9, None, None), (None, HB, None)], valves=[gate(1, 5.0, W_, 'CW-SL3-HB', 'cold water from riser SL-3 to the hose bibb by column 1201', high=5.5)])
+pipe('1" cold water from SL-4', 'CW', 1, [(62.6, TOP, 41.7), (None, 260.89, None), (None, None, 92.8)], valves=[gate(1, 2.2, W_, 'CW-SL4', "cold water from riser SL-4 to this room's hose bibbs", high=6)], **CU)
+drop('3/4" cold water to column 327', [(62.6, 260.89, 93.05), (None, None, 93.75), (8.42, None, None), (None, None, 101.7), (8.1, None, None), (None, HB, None)], joins='1" cold water from SL-4')
+drop('3/4" cold water to column 309', [(62.6, 260.89, 92.2), (63.75, None, None), (None, None, 93.35), (71.65, None, None), (None, None, 101.7), (None, HB, None)], r=1.0)
+drop('3/4" cold water to column 807', [(62.6, 260.89, 45.6), (67.2, None, None), (None, 258.25, None), (None, None, 5.5), (None, HB, None)])
 
 # ---- soil and vent stacks in the core: galvanized steel; under the floor they are another contract's (P-A-2, note 2)
 for n, x, z, xv, zv in (('SL-1', -63.8, -41.3, -63.8, -39.6), ('SL-2', 64.17, -41.6, 64.17, -40.3), ('SL-3', -63.8, 40.9, -63.8, 39.4), ('SL-4', 63.9, 41.6, 63.9, 40.5)):

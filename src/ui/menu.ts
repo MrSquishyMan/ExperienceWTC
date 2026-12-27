@@ -3,13 +3,14 @@
 // the graphics tab went with the lit renderer (tag v2.7.2).
 import { MENU_STILL } from './menu_still';
 import { uiSound } from './sound';
-import { settings, changed, setVisible, setWorking, resetSettings, type Settings } from './settings';
+import { settings, placeShown, setPlace, changed, setVisible, setWorking, resetSettings, type Settings } from './settings';
 import { LAYERS } from '../world/layers';
 
 export interface MenuHandlers {
   explore(): void;          // start walking the site from the spawn
   resume(): void;           // back into the walk (pause menu)
   mainMenu(): void;         // leave the walk for the main menu
+  places(): string[];       // v2.19.10: every system's place under its layer (systems.ts ownOf), once the site is loaded
 }
 
 const CSS = `
@@ -59,6 +60,8 @@ const CSS = `
 #menu .btn{all:unset;cursor:pointer;padding:7px 14px;border:1px solid rgba(255,255,255,.2);border-radius:3px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 #menu .btn:hover{border-color:#c9b98f;color:#fff}
 #menu p{margin:0 0 10px;color:#cfcabe}
+#menu .fold{cursor:pointer}#menu .fold::before{content:'\\25B8';display:inline-block;width:14px;color:#c9b98f}#menu .fold.open::before{content:'\\25BE'}
+#menu tr.sub td{padding-top:2px;padding-bottom:2px}#menu tr.sub td:first-child{color:#bdb8ac;font-size:12.5px}
 #menu .keys{font:12px/1.7 ui-monospace,Menlo,monospace;color:#bdb8ac;white-space:pre}
 #menu .ver{position:absolute;left:22px;bottom:16px;font-size:11px;color:#9d998f;letter-spacing:.06em}
 `;
@@ -175,12 +178,13 @@ export class Menu {
   }
 
   private audio(body: HTMLElement) {
-    const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'Only the menus have sounds for now. The other levels are kept for when theirs arrive.'; body.append(n);
+    const n = document.createElement('p'); n.style.color = '#8d897f'; n.textContent = 'Nothing sounds of the environment or the Experience yet: their levels are kept for when it does.'; body.append(n);
     const V = settings.vol;
     const rows: [keyof typeof V, string, string][] = [['master', 'Master', ''], ['interface', 'Interface', 'menu clicks'], ['player', 'Player', 'steps, ladders, landing'], ['environment', 'Environment', 'wind, the plaza fountain, traffic'],
       ['building', 'Building', 'doors, alarms, panels, machinery'], ['experience', 'Experience', 'aircraft and the Experience mode\'s other sounds']];
     for (const [k, t, note] of rows) this.row(body, t, this.range(V[k], 0, 1, 0.05, v => `${Math.round(v * 100)}`, v => { V[k] = v; changed(); }), note);
   }
+  private readonly unfolded = new Set<string>();
   private layers(body: HTMLElement) {
     const head = document.createElement('p'); head.style.color = '#8d897f';
     head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, Freight Elevator 50 and the mechanical, plumbing, electrical and fire alarm work of B6 and B5. A hidden layer no longer stops you: hide the floor and you fall.';
@@ -198,7 +202,15 @@ export class Menu {
       const vis = this.toggle(settings.visible[L.id], v => { setVisible(L.id, v); redraw(); });
       const work = L.system ? this.toggle(settings.working[L.system], v => { setWorking(L.system!, v); redraw(); }) : null;
       vis.dataset.layer = L.id; if (work) work.dataset.system = L.system!;
-      add(L.name, L.note, vis, work);
+      add(L.name, L.note, vis, work); const row = t.lastElementChild!, all = this.h.places().filter(p => p.startsWith(`${L.id}|`)); if (all.length < 2) continue;
+      // v2.19.10: its systems, unfolded by its name, as in the game: a switch each, that shows what is so
+      const name = row.querySelector('td')!, title = document.createElement('span'); title.className = 'fold' + (this.unfolded.has(L.id) ? ' open' : ''); title.textContent = L.name; name.firstChild!.replaceWith(title);
+      title.onclick = () => { if (!this.unfolded.delete(L.id)) this.unfolded.add(L.id); redraw(); }; if (!this.unfolded.has(L.id)) continue;
+      const nodes = new Set<string>(); for (const p of all) { const W = p.slice(L.id.length + 1).split('/'); W.forEach((_, k) => nodes.add(`${L.id}|${W.slice(0, k + 1).join('/')}`)); }
+      for (const id of [...nodes].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
+        const W = id.slice(L.id.length + 1).split('/'), tr = document.createElement('tr'); tr.className = 'sub'; const on = all.some(p => (p === id || p.startsWith(`${id}/`)) && placeShown(p));
+        const a = document.createElement('td'), b = document.createElement('td'); a.style.paddingLeft = `${14 + 16 * W.length}px`; a.textContent = W[W.length - 1]; b.className = 'c'; const g = this.toggle(on, v => { setPlace(id, v, all); redraw(); }); g.dataset.place = id; b.append(g); tr.append(a, b, document.createElement('td')); t.append(tr);
+      }
     }
   }
   private controls(body: HTMLElement) {

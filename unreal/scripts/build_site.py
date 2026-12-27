@@ -294,6 +294,16 @@ step('sun, sky, fog, player start', lights)
 def save():
     les.save_current_level()
     unreal.EditorLoadingAndSavingUtils.save_dirty_packages(True, True)
+    # v2.19.10: a file another program holds open for that instant (a scanner) is not written, and Unreal only says so in its own log: one needle was missing from
+    # the map with every check content, as it was still in memory.  Every block is looked for on the disk, and written again if it is not there
+    disk = os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()), 'Site', 'site', 'StaticMeshes')
+    gone = lambda: [n for n in PLAN['blocks'] if not os.path.exists(os.path.join(disk, n + '.uasset'))]
+    for t in range(5):
+        g = gone()
+        if not g: break
+        log('not written, once more:', len(g), g[:5]); time.sleep(2)
+        for n in g: eal.save_asset(f'{MESHES}/site/StaticMeshes/{n}', False)
+    if gone(): raise RuntimeError(f'not on the disk: {gone()[:5]}')
     log('saved')
 step('save', save)
 json.dump({'axis_map': M, 'meshes': len(meshes)}, open(os.path.join(IMPORT, 'axis_map.json'), 'w'))

@@ -254,7 +254,7 @@ def steady(spec='', tag=''):
     d = json.load(open(spec, encoding='utf-8')) if spec else STEADY
     out = os.path.join(BUILD, 'runs', 'steady' + (f'_{tag}' if tag else '')); user = os.path.join(BUILD, 'user', 'steady')
     for x in (out, user): shutil.rmtree(x, ignore_errors=True)
-    os.makedirs(out); f = os.path.join(out, 'spec.json'); json.dump({'views': d.get('views', STEADY['views']), 'sets': d.get('sets', STEADY['sets'])}, open(f, 'w'))
+    os.makedirs(out); f = os.path.join(out, 'spec.json'); json.dump({'views': d.get('views', STEADY['views']), 'sets': d.get('sets', STEADY['sets']), **({'settle': d['settle']} if 'settle' in d else {})}, open(f, 'w'))
     editor(GAME + ['-UseFixedTimeStep', '-FPS=120', f'-userdir={user}'], {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'steady.py', 'WTC_OUT': out, 'WTC_STEADY': f})
     j = json.load(open(os.path.join(out, 'shots.json'))); got = []
     for r, _, fs in os.walk(j['dir']): got += [os.path.join(r, x) for x in fs if x.lower().endswith('.png')]

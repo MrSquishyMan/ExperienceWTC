@@ -77,14 +77,15 @@ for n, u, x, z in C:
 # ---- the cabinets (E-3's elevation A-A, looking north; its scale from the 24" cabinets and the 10 ft of the columns 124 and 127: 57.8 to a foot), hung on channels across the two columns
 X = lambda p: round(30.2 + (p - 372) / 57.8, 3); Y = lambda p: round(242 + (675 - p) / 57.8, 3); BK, FR = -101.94, -101.44
 CAB = [dict(n=n, x=[X(a), X(b)], y=[Y(d), Y(c)]) for n, a, b, c, d in (('XL3-1', 322, 443, 325, 597), ('XL3-2', 444, 563, 325, 597), ('XL3-3', 566, 685, 325, 494), ('XNET-1', 730, 852, 325, 518), ('XNET-2', 865, 985, 325, 518), ('NTC-X4', 741, 838, 528, 625), ('INTERFACE', 1093, 1212, 328, 607))]
-TROUGH = [dict(x=[X(295), X(322)], y=[Y(568), Y(285)]), dict(x=[X(322), X(462)], y=[Y(314), Y(285)]), dict(x=[X(563.5), X(590)], y=[Y(668), Y(525)]), dict(x=[X(1062), X(1092)], y=[Y(668), Y(525)]), dict(x=[X(792), X(931)], y=[Y(299), Y(267)])]
+TROUGH = [dict(x=[X(295), X(322)], y=[Y(568), Y(285)]), dict(x=[X(322), X(462)], y=[Y(314), Y(285)]), dict(x=[X(563.5), X(590)], y=[Y(668), Y(525)]), dict(x=[X(1062), X(1092)], y=[Y(668), Y(525)]), dict(x=[X(815), X(931)], y=[Y(299), Y(267)])   # (its west end 4" short of the sheet's: VS-S5-5's duct to the wall stands there, v2.19.4)
+]
 ZC = (BK + FR) / 2; bad = hits(X(295), 242.02, BK, X(1212), 248.95, FR + 1.5); print('the cabinets', X(295), X(1212), 'in the way:', sorted(bad))
 MINE.append([X(265), 242, BK, X(1212), 248.95, FR + .1])
 # their own 2" conduits (elevation A-A): between the cabinets in front, the network's risers behind them, up to B4's slab
 ZN, ZR, SLAB, ON = -101.58, -101.835, 262.75, 265.2; x_ = lambda *q: [[X(a), y if y in (SLAB, ON) else Y(y), z] for a, y, z in q]   # (ON: on up through B4's opening for E-S5-8's ducts, as those)
 OWN = [dict(name=n, size='2', pts=r) for n, r in (('XL3-3 to XNET-1, upper', x_((685, 383, ZN), (730, 383, ZN))), ('XL3-3 to XNET-1, lower', x_((685, 470, ZN), (730, 470, ZN))), ('XNET-2 to the interface cabinet', x_((985, 350, ZN), (1093, 350, ZN))),
        ('wireway to wireway 1', x_((590, 638, ZN), (1062, 638, ZN))), ('wireway to wireway 2', x_((590, 656, ZN), (1062, 656, ZN))), ('NTC-X4 to XNET-1', x_((800, 528, ZN), (800, 518, ZN))), ('XNET-1 to XNET-2', x_((852, 420, ZN), (865, 420, ZN))),
-       ('NTC-X4 up, west', x_((741, 573, ZR), (706, 573, ZR)) + [[X(706), 250.4, ZR], [34.2, 250.4, ZR], [34.2, SLAB, ZR]]), ('NTC-X4 up, east 1', x_((838, 563, ZR), (1012, 563, ZR), (1012, ON, ZR))), ('NTC-X4 up, east 2', x_((838, 611, ZR), (1032, 611, ZR), (1032, ON, ZR))))]
+       ('NTC-X4 up, west', x_((741, 573, ZR), (706, 573, ZR)) + [[X(706), 248.3, ZR], [40.52, 248.3, ZR], [40.52, SLAB, ZR]]), ('NTC-X4 up, east 1', x_((838, 563, ZR), (1012, 563, ZR), (1012, ON, ZR))), ('NTC-X4 up, east 2', x_((838, 611, ZR), (1032, 611, ZR), (1032, ON, ZR))))]
 for q in OWN:
     if 'up' in q['name']:
         a = q['pts'][-1]; bad = hits(a[0] - .1, 249, a[2] - .1, a[0] + .1, a[1], a[2] + .1); MINE.append([a[0] - .1, 248.9, a[2] - .1, a[0] + .1, a[1], a[2] + .1])
@@ -158,14 +159,16 @@ def on_face(want, y, w, h, d, like, reach=4.0, axis=None, sign=None):
 WALLS = '^arch:(b6w|wall|b5w)|^arch:fdn:wall|^fdn:wall'; F0 = EL['fire']; mid = lambda q: [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2]
 ON = dict(panel=on_face(mid(F0['smoke_panel']), 246.6, 3.0, 3.2, .6, '^wall:south', 3), terminals=on_face(mid(F0['terminal_cabinet']), 246.6, 1.1, 2.0, .5, '^wall:south', 3), horns=[dict(n=h['n'], **(on_face(h['horn'], 250.2, .7, .7, .7, WALLS, 5) or {})) for h in F0['horns']],
           station=on_face(F0['station'], 246.6, .75, 1.0, .4, WALLS, 5), phone=on_face(F0['phone'], 246.6, .7, .9, .4, WALLS, 5), td=on_face([13.3, 46.0], 246.6, .52, .52, .35, WALLS, 6), fuse=on_face([PW['closet']['erpc']['x'][0], sum(PW['closet']['erpc']['z']) / 2], 246.8, .5, .7, .35, WALLS, 9))
+# v2.19.8 (the user's 89; NIST NCSTAR 1-4C 3.7: "Manual stations located at every stairway entrance"): a pull station beside each stair's door and the core's, 4'-0" up (their places ASSUMED)
+PULLS = [dict(n=n, **q) for n, want, ax, sg in (('Stair K-1', (-101.9, 85.4), 0, 1), ('Stair J-4', (70.4, -92.8), 0, -1), ('Stair 3', (13.9, 12.6), None, None), ('the core', (11.4, 43.0), 2, 1)) for q in [on_face(want, 246.0, .45, .5, .25, WALLS + '|^wall:south', 6, ax, sg)] if q]
 tr = lambda p: [X(p), Y(285), ZC]   # (out of the wireway over the XL3 cabinets, E-2: 20 and 28 No. 14 in 1 1/4", 4 No. 10 in 3/4")
 job('motor shut-downs to MCC-MN-S5', tr(340), [-4.5, 251.33, -84.1667], '1.25', da='y+', db='y-', w=10, free=.6); job('motor shut-downs to MCC-MS-S5', tr(362), [37.6, 251.33, 76.18], '1.25', [(26, -88), (26, 10)], da='y+', db='y-', w=12, free=.6, bend=30, max=3e7)
-fu = ON['fuse']; job('power, from the fuse cut-out in closet C', tr(384), [fu['at'][0] + fu['out'][0] * .17, fu['at'][1] + .35, fu['at'][2] + fu['out'][2] * .17], guide=[(24, -88), (24, -10)], da='y+', db='y-', w=12, free=.6, bend=30, max=3e7)
+fu = ON['fuse']; job('power, from the fuse cut-out in closet C', tr(384), [fu['at'][0] + fu['out'][0] * .275, fu['at'][1] + .35, fu['at'][2] + fu['out'][2] * .17 + .03], guide=[(24, -88), (24, -10)], da='y+', db='y-', w=12, free=.6, bend=30, max=3e7)
 td = ON['td']
-if td and '8a' in BOX: job('8a-TD', [BOX['8a'][0] - .125, BOX['8a'][1] - .1, BOX['8a'][2] - .125], [td['at'][0], td['at'][1] + .26, td['at'][2] + .17], da='y-', db='y-', lo=247, pref=255, w=6, free=.5)
+if td and '8a' in BOX: job('8a-TD', [BOX['8a'][0] - .125, BOX['8a'][1] - .1, BOX['8a'][2] - .125], [td['at'][0], td['at'][1] + .26, td['at'][2] + .242], da='y-', db='y-', lo=247, pref=255, w=6, free=.5)
 if __name__ == '__main__':
     print(len(DEV), 'detectors,', len(BOX), 'pull boxes,', len(JOBS), 'conduits'); json.dump(MINE + [b for t, b in B if (t.startswith('elec:b6') or t.endswith(':mark')) and max(b[i + 3] - b[i] for i in range(3)) > .08], open(SITE + 'laid_f.json', 'w'))   # (route3d.mjs passes over the electrical work by itself)
     json.dump(JOBS, open(SITE + 'jobs_f.json', 'w'))
     if '--dry' in sys.argv: sys.exit()
     r = subprocess.run(['node', '--max-old-space-size=6000', 'tools/plans/route3d.mjs', SITE + 'jobs_f.json', SITE + 'out_f.json', SITE + 'laid_f.json'], capture_output=True, text=True); print(r.stdout[-14000:], r.stderr[-600:]); O = R(SITE + 'out_f.json'); print('no way:', [k for k, v in O.items() if not v])
-    json.dump(dict(src='tools/plans/b6_fire.py', devices=DEV, boxes=[dict(n=n, at=c) for n, c in BOX.items()], cabinets=CAB, troughs=TROUGH, depth=[BK, FR], walls=ON, own=OWN, runs=[dict(name=j['name'], size=j['size'], pts=O[j['name']]) for j in JOBS if O[j['name']]]), open('data/tower_a/b6_fire.json', 'w', newline='\n'), indent=1)
+    json.dump(dict(src='tools/plans/b6_fire.py', devices=DEV, boxes=[dict(n=n, at=c) for n, c in BOX.items()], cabinets=CAB, troughs=TROUGH, depth=[BK, FR], walls=ON, pulls=PULLS, own=OWN, runs=[dict(name=j['name'], size=j['size'], pts=O[j['name']]) for j in JOBS if O[j['name']]]), open('data/tower_a/b6_fire.json', 'w', newline='\n'), indent=1)

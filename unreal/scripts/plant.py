@@ -56,7 +56,7 @@ def steps():
     st = dict(q.rsplit('=', 1) for q in P.get_states()); wrong = [d['plant']['id'] for _, d in items if st.get(d['plant']['id']) != ('open' if d['plant']['normal'] else 'shut')]
     check('all stand as they should to begin with', not wrong and len(st) == len(ids), f'{len(st)}; {wrong[:6]}')
     seen, pick = set(), []
-    items_all, items = items, [(i, d) for i, d in items if d['plant']['system'] != 'FA']   # (the fire alarm's own have their own trial, below)
+    items_all, items = items, [(i, d) for i, d in items if d['plant']['system'] not in ('FA', 'SET')]   # (the fire alarm's own have their own trial, below)
     leaves = [D[i] for i, d in enumerate(info) if d['label'].startswith('panel door')]
     for a in leaves: a.toggle()
     yield 2.0
@@ -115,7 +115,7 @@ def steps():
     for i in ('SW-CL-VS-S5-1', 'SW-CL-ACS-S5-5'):
         c = i[3:]; a0 = P.count_lamps(c, True); switch(i); yield 0.6; off = P.count_lamps(c, True); switch(i); yield 0.6; check(f"{i}: the casing's lights burn from the start, go out and burn again", a0 > 0 and off == 0 and P.count_lamps(c, True) == a0, f'{a0} > {off}')
     # v2.19.0 (the user, 17: "this double flip when switching something for the first time"): what starts off stands off: on and off again it is where it was
-    was = [i for i, d in items if d['valve'].get('rest') and not d['start'] and D[i].get_editor_property('plant_kind') not in ('detector', 'station', 'reset')]; twice = []   # (not what would put the room in alarm)
+    was = [i for i, d in items if d['valve'].get('rest') and not d['start'] and D[i].get_editor_property('plant_kind') not in ('detector', 'station', 'reset') and not d['plant']['id'].startswith('SET-')]; twice = []   # (not what would put the room in alarm; a set point's press is the next of five, tried below)
     turn = lambda a: (lambda p: (p.get_actor_location(), p.get_actor_rotation().quaternion()))(a.get_editor_property('movers')[0].get_editor_property('pieces')[0])
     same = lambda a, b: (a[0] - b[0]).length() < 0.05 and abs(a[1].x * b[1].x + a[1].y * b[1].y + a[1].z * b[1].z + a[1].w * b[1].w) > 0.9999
     for i in was[::max(1, len(was) // 10)]:
@@ -154,6 +154,7 @@ def steps():
         for k, voice in (('water', 'flow'), ('steam', 'steam')):
             q = max((q for q in S['lines'] if q['kind'] == k), key=lambda q: q['size']); a, b = max(zip(q['pts'], q['pts'][1:]), key=lambda ab: sum((ab[0][j] - ab[1][j]) ** 2 for j in range(3))); at(unreal.Vector(*[(a[j] + b[j]) / 2 + (0, 0, -q['size'] * 1.27 - 60)[j] for j in range(3)])); yield 1.6; v = A_(voice); pc.set_option('show.' + q['layer'], 0); yield 1.6; got[k] = (round(v, 2), round(A_(voice), 2)); pc.set_option('show.' + q['layer'], 1); yield 0.3
         check('what flows is heard beside a large pipe', all(v[0] > 0.25 for v in got.values()) , got)
+        far = [q['unit'] for q in S['lines'] if any(not 238 < z[2] / FT + 302 < 268 for z in q['pts'])]; check('the sounds of pipes and ducts are where they are: between the floor of B6 and that of B4', not far, far[:4])   # (v2.19.3: 302 ft too high they had passed, the ear going to where they were)
         u = 'VS-S5-2'; q = max((q for q in S['lines'] if q['kind'] == 'duct' and q['unit'] == u), key=lambda q: len(q['pts'])); at(unreal.Vector(*[q['pts'][2][j] + (0, 0, -150)[j] for j in range(3)])); yield 0.5; hold = P.get_break(u); sw = next((d for d in chain(u) if d in byid), None); n0 = P.count_pops()
         log('      the switch of', u, sw)
         if sw: switch(sw); yield 21.0; n1 = P.count_pops(); switch(sw); yield 9.0; n2 = P.count_pops(); check('its duct gives as the unit starts, and not while it runs', n1 == n0 and n2 > n1 + 2, f'{n0}, {n1}, {n2}')
@@ -185,6 +186,29 @@ def steps():
     byid['FA-STATION-B6'].toggle(); yield 0.6; on = P.is_lit('FA-ALARM'); allrun = all(P.runs(v) for v in units_); reset(); yield 1.4; stay = P.is_lit('FA-ALARM'); byid['FA-STATION-B6'].toggle(); yield 0.6; check('the emergency station: an alarm, no fan stops; it is set back at the station, not at the panel', on and allrun and stay and not P.is_lit('FA-ALARM'))
     byid['ERPCSL5A-16'].toggle(); yield 0.6; t = P.is_lit('FA-TROUBLE') and not P.is_lit('FA-POWER'); byid['ERPCSL5A-16'].toggle(); yield 0.6; check("the panel's breaker off: its power lamp dark, the trouble lamp lit, and back", t and P.is_lit('FA-POWER') and not P.is_lit('FA-TROUBLE'))
     pc.set_option('work.firealarm', 0); q = A[0]; byid[q['id']].toggle(); yield 0.6; free = P.runs(q['unit']); pc.set_option('work.firealarm', 1); yield 0.3; held = not P.runs(q['unit']); reset(); yield 1.4; check('the fire alarm off in the Options: nothing stops', free and held and P.runs(q['unit']))
+    # v2.19.8 (the user's 29, 86, 88, 89): the set points, the panel's keys, the zone lamps, the cabinets' doors, the pull stations
+    if 'SET-ACS-S5-1' in byid:
+        for i, u, want in (('SET-ACS-S5-1', 'ACS-S5-1', 60.0), ('SET-VS-S5-1', 'VS-S5-1', 75.0)):
+            t0, g0, w0 = P.get_temp(u), P.get_reading(u, 'set'), P.get_set(u); byid[i].toggle(); yield 1.2; w1, back = P.get_set(u), not byid[i].is_opening(); yield 26.0; t1, g1, s1 = P.get_temp(u), P.get_reading(u, 'set'), P.says(byid[i])
+            for _ in range(4): byid[i].toggle(); yield 1.2
+            check(f'{i}: a press is the next of five, its air and its dial follow, and round again', w1 == want and back and abs(t1 - want) < 1.5 and g1 > g0 and P.get_set(u) == w0, f'{w0:.0f} > {w1:.0f}, its air {t0:.0f} > {t1:.0f}; {s1!r}')
+        sets = [i for i in byid if i.startswith('SET-')]; check('every set point is that of a machine', all(i[4:] in units_ for i in sets), f'{len(sets)}')
+        q = next(q for q in A if q['unit'] == 'VS-S5-2'); zones = lambda: [u for u in units_ if P.is_lit('FA-Z-' + u)]; a0 = zones(); byid[q['id']].toggle(); yield 0.8; a1 = zones(); shot('smoke_panel_zone'); yield 0.4
+        v = byid['FA-ACK']; at = v.get_editor_property('movers')[0].get_editor_property('at')[0]; pawn.set_eye_at(at + unreal.Vector(0, 6 * FT, 0), unreal.Rotator()); yield 1.0; snd = lambda: (P.count_sounds('horn', True), P.count_sounds('panel', True)); s0 = snd(); byid['FA-ACK'].toggle(); yield 1.2; s1 = snd(); byid['FA-SILENCE'].toggle(); yield 1.2; s2 = snd(); l2 = P.is_lit('FA-SILENCED') and P.is_lit('FA-ALARM')
+        two = next(w for w in A if w['unit'] != q['unit']); byid[two['id']].toggle(); yield 1.2; s3 = snd(); reset(); yield 1.8; s4 = snd()
+        check('a detector lights the lamp of its zone on the smoke detection panel, and no other', not a0 and a1 == ['VS-S5-2'] and not zones(), f'{a0} > {a1}')
+        check("ACK quiets the panel's sounder, SILENCE the horns; the next alarm sounds them again; RESET ends it", s0[0] > 0 and s0[1] > 0 and s1[0] > 0 and s1[1] == 0 and s2 == (0, 0) and l2 and s3[0] > 0 and s4 == (0, 0) and not P.is_lit('FA-SILENCED'), f'(horns, panel): {s0} > ACK {s1} > SILENCE {s2} > the next {s3} > RESET {s4}')
+        doors_ = [i for i in byid if i.startswith('FA-DOOR-')]; pulls = [i for i in byid if i.startswith('FA-PULL-')]; missed = []
+        for i in doors_ + pulls:
+            p, x = place[i]; lab = next(d['label'] for _, d in items_all if d['plant']['id'] == i); hint = ''; n = 0; leaf = byid[i].get_editor_property('movers')[0].get_editor_property('pieces')[0]; size = lambda: leaf.get_actor_bounds(False)[1]; b0 = size(); x = (0, 1, 0) if b0.x > b0.y else (1, 0, 0)   # (looked at from before its face)
+            c = leaf.get_actor_bounds(False)[0]; up = [([c.x + (s * x[0] * 2.4 + x[1] * f) * FT, c.y + (s * x[1] * 2.4 + x[0] * f) * FT, (247.45 - 302) * FT], (c.x, c.y, c.z)) for f in (0, 1.5, -1.5) for s in (1, -1)]   # (on B6's floor, at a standing eye's height, first)
+            for e, to in up + list(stand(byid[i], x, (2.4, 3.2, 4.2, 1.7))):
+                n += 1; hint = yield from hint_at(e, to)
+                if lab in hint or n == 12: break
+            if lab not in hint: missed.append(i); continue
+            pawn.use(); yield 1.0; on = byid[i].is_opening(); lamp = P.is_lit('FA-ALARM'); b1 = size(); flat = min(b0.x, b0.y) < 4 and min(b1.x, b1.y) > min(b0.x, b0.y) + 1; shot('open_' + re.sub(r'\W+', '_', i)); yield 0.5; byid[i].toggle(); yield 0.9; pull = i in pulls
+            check(f'{i}: E {"pulls it: the alarm" if pull else "opens it"}, and back', on and flat and not byid[i].is_opening() and lamp == pull and not P.is_lit('FA-ALARM') and ('pull: ' in hint if pull else 'open: ' in hint), f'{hint!r}; flat on its box, then out from it {b0.x:.1f} x {b0.y:.1f} > {b1.x:.1f} x {b1.y:.1f} cm')
+        check('the cabinets\' doors and the pull stations are found', len(doors_) >= 3 and len(pulls) == 4 and not missed, f'{len(doors_)} doors, {len(pulls)} pull stations; not: {missed}')
     yield 8.0
 
     rot = P.get_editor_property('rotors'); units = sorted({str(r.get_editor_property('unit')) for r in rot}); still = []
@@ -198,10 +222,14 @@ def steps():
     u = units[0]; pc.set_option('work.mechanical', 0); yield 6.0; v = P.get_speed(u); runs = P.runs(u); yield 14.0; v1 = P.get_speed(u); pc.set_option('work.mechanical', 1); yield 9.0
     check('the mechanical system off: they run down, and on: they come back', not runs and 0.4 < v < 0.9 and v1 < 0.001 and P.get_speed(u) > 0.99, f'{v:.2f}, {v1:.2f}, {P.get_speed(u):.2f}')
     pc.set_option('view', 0)
-    vents = P.get_editor_property('vents'); air = P.get_components_by_class(unreal.InstancedStaticMeshComponent); check('dust at every grille', len(air) == len(vents) == len(S['vents']), f'{len(air)} of {len(vents)}'); own = [k for k, v in enumerate(vents) if not str(v.get_editor_property('unit')).startswith('HB-')]
+    vents = P.get_editor_property('vents'); air = P.get_components_by_class(unreal.InstancedStaticMeshComponent); check('dust at every grille', len(air) == len(vents) == len(S['vents']), f'{len(air)} of {len(vents)}'); own = [k for k, v in enumerate(vents) if not str(v.get_editor_property('unit')).startswith(('HB-', 'SV-'))]
     for n, k in enumerate(own[::max(1, len(own) // 6)]):
         v = vents[k]; q, o = v.get_editor_property('at'), v.get_editor_property('out'); e = q + o * (5 * FT) + unreal.Vector(0, 0, -FT); pawn.set_eye_at(e, look(e, q)); yield 0.8
         near = [c for c in air if c.is_visible()]; check(f'dust at grille {k} of {v.get_editor_property("unit")}', air[k].is_visible(), f'{len(near)} drawn'); shot(f'air_{n}'); yield 0.5
+    # (v2.19.6: a flash tank's safety valve: its lever lifted, steam blows out in the plenum, seen and heard; let go, none)
+    for sv in [q for q in ('SV-N', 'SV-S') if q in byid]:
+        k = next(k for k, v in enumerate(vents) if str(v.get_editor_property('unit')) == sv); q = vents[k].get_editor_property('at'); e = q + unreal.Vector(-9 * FT, 0, -1.5 * FT); pawn.set_eye_at(e, look(e, q + unreal.Vector(0, 0, -2 * FT))); yield 0.8; a0 = air[k].is_visible()
+        switch(sv); yield 2.6; a1, n1, s1 = air[k].is_visible(), P.count_sounds('blow', True), P.says(byid[sv]); shot(f'steam_{sv}'); yield 0.5; switch(sv); yield 1.0; check(f'{sv}: steam into the plenum while its lever is lifted', not a0 and a1 and n1 == 1 and not air[k].is_visible() and not P.count_sounds('blow', True), repr(s1))
     e = unreal.Vector(0, 0, 40 * FT); pawn.set_eye_at(e, unreal.Rotator()); yield 0.8; check('none drawn far off', not [c for c in air if c.is_visible()], '')
     pc.set_option('view', 1)
 

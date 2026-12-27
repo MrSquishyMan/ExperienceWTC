@@ -16,9 +16,16 @@ import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
 import type { V3 } from './core/math';
 import { Menu } from './ui/menu';
-import { settings, onSettings } from './ui/settings';
+import { settings, onSettings, placeShown } from './ui/settings';
 import { Diag, Series, BENCH_STOPS, BENCH_HOLD, BENCH_MOVE, benchText, newParts, PARTS, type BenchRow, type Parts } from './ui/diag';
 import { layerOf, type Layer } from './world/layers';
+import { ownOf } from './world/systems';
+import { Plant } from './world/plant';
+import { PlantView } from './render/plant_view';
+import { LiftView } from './render/lift_view';
+import { DoorView } from './render/door_view';
+import { CoverView } from './render/cover_view';
+import { PlantSound } from './ui/plant_sound';
 import { decodeBaked } from './world/cull_baked';
 import bakedCullTxt from 'baked:cull';
 
@@ -30,6 +37,8 @@ const say = (f: number, s: string) => { barEl.style.width = `${Math.round(f * 10
 interface App {
   renderer: THREE.WebGPURenderer; gpu: boolean; scene: THREE.Scene; cam: THREE.PerspectiveCamera; input: Input;
   world?: World; built?: Built; player?: Player; doors: Door[];
+  /** v2.19.10: the valves, switches and machines: how they stand, are seen and are heard */
+  plant?: Plant; view?: PlantView; sound?: PlantSound; cars?: LiftView[]; hands?: DoorView; covers?: CoverView;
   offscreen: boolean; frames: number; fps: number;
   /** v2.0.22: 'menu' (the main menu), 'play' (walking), 'pause' (the pause menu over the frozen walk) */
   state: 'menu' | 'play' | 'pause'; menu?: Menu;
@@ -74,6 +83,7 @@ async function boot() {
       explore: () => { void explore(app); },
       resume: () => play(app),
       mainMenu: () => { app.state = 'menu'; app.menu!.showMain(); applyUi(app); },
+      places: () => (places ??= app.world ? [...new Set(app.world.solids.map(s => ownOf(s.tag)))].filter(p => !p.endsWith('|')).sort() : null) ?? [],
     });
     app.state = 'menu'; app.menu.showMain();
     document.addEventListener('pointerlockchange', () => {
@@ -127,11 +137,14 @@ async function loadScene(app: App, keepView = false) {
   const built = app.built = buildDevMeshes(world); app.scene.add(built.group); applyLayers(app); lap('geometry');
   world.listeners.add(e => { if (e.kind === 'solid') { const s = world.solids[e.id], m = built.dynamic.get(e.id); if (m) placeMesh(m, s); } });
   detailAt = null;
-  app.player = new Player(world, app.cam);
-  if (was) { app.player.p = was.p; app.player.yaw = was.yaw; app.player.pitch = was.pitch; app.player.god = was.god; }
+  const burn = new Map<string, number>(); for (const e of world.emitters) burn.set(e.circuit, (burn.get(e.circuit) ?? 0) + 1);
+  app.plant = new Plant(world, sys => settings.working[sys], c => burn.get(c) ?? 0); app.view = new PlantView(world, built, app.plant, t => !shownTag(t));
+  app.hands = new DoorView(app.doors, built); app.covers = new CoverView(world, built); app.cars = world.lifts.map(l => new LiftView(world, built, l)); app.sound = new PlantSound(world, app.plant, shownTag, at => !!app.player?.blocked(at));
+  bodyIn(app, world); const body = app.player!;
+  if (was) { body.p = was.p; body.yaw = was.yaw; body.pitch = was.pitch; body.god = was.god; }
   app.layersNow = undefined; softLayers(app);
-  say(0.92, 'compiling shaders');
-  app.player.update(0, app.input);
+  app.sound.prepare(); say(0.92, 'compiling shaders');
+  body.update(0, app.input);
   await warmPipelines(app);
   lap('shaders'); app.loadMs = ms; app.loadHeap = heap; app.geoBytes = geometryBytes(built.group);
   loadEl.style.display = 'none'; app.loading = false; settingsStamp++;
@@ -148,19 +161,23 @@ function geometryBytes(g: THREE.Object3D): number {
   return n;
 }
 
+/** v2.19.10: the systems' places the loaded site has */
+let places: string[] | null = null;
 /** the layers hidden in the menu (or by ?hide=architectural,..., QA's views of the structure alone) */
 function hiddenLayers(): Set<Layer> {
   const q = (Q.get('hide') ?? '').split(',');
   return new Set((Object.keys(settings.visible) as Layer[]).filter(l => !settings.visible[l] || q.includes(l)));
 }
+/** is what has this tag shown: its layer, and its own place under it (v2.19.10) */
+const shownTag = (tag: string) => !hiddenLayers().has(layerOf(tag)) && placeShown(ownOf(tag));
 /** v2.1.16: the hidden layers switched off in place: their meshes hidden, the body passes their solids (no reload) */
 function softLayers(app: App) {
   const w = app.world; if (!w) return;
-  const hid = hiddenLayers(), key = [...hid].filter(l => app.layersPresent?.has(l) ?? false).sort().join(',');
+  const hid = hiddenLayers(), key = [...hid].filter(l => app.layersPresent?.has(l) ?? false).sort().join(',') + '|' + settings.hidden.join(',');
   if (key === app.layersNow) return;
   app.layersNow = key;
-  const off = (s: { tag: string }) => hid.has(layerOf(s.tag));
-  app.player?.setSkip(hid.size ? off : null);
+  const off = (s: { tag: string }) => !shownTag(s.tag);
+  app.player?.setSkip(hid.size || settings.hidden.length ? off : null);
   applyLayers(app);
 }
 /** Explore: load the site if it is not loaded, then walk from the spawn */
@@ -168,8 +185,13 @@ async function explore(app: App) {
   if (app.loading) return;
   if (app.world) app.world.spawn = settings.visible.concrete ? START : BENCH_SPAWN;
   if (!app.world) { app.menu?.hide(); await loadScene(app); }
-  else { app.player = new Player(app.world, app.cam); }
+  else bodyIn(app, app.world);
   play(app);
+}
+
+/** the body at the start: its steps are heard, what is hidden is not there for it */
+function bodyIn(app: App, w: World) {
+  const p = app.player = new Player(w, app.cam); p.onStep = (on, gait, gain) => app.sound?.step(on, gait, gain); app.layersNow = undefined; softLayers(app);
 }
 
 /** into the walk: the menus away, the pointer taken (the click that got here is the gesture the browser wants) */
@@ -193,7 +215,7 @@ function applyUi(app: App) {
 }
 function applyLayers(app: App) {
   const hid = hiddenLayers();   // (v2.7.3: ?hide= hides the meshes too; it had reached only the body and the light)
-  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) { o.userData.layerOn = !hid.has(l) && (!o.userData.inner || hid.has('structural') || hid.has('site') || (o.userData.inner === 'i' && hid.has('concrete'))) && (!o.userData.coated || hid.has('architectural')); o.visible = o.userData.layerOn; } });
+  app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) { o.userData.layerOn = !hid.has(l) && (!settings.hidden.length || placeShown(o.userData.own ?? l)) && (!o.userData.inner || hid.has('structural') || hid.has('site') || (o.userData.inner === 'i' && hid.has('concrete'))) && (!o.userData.coated || hid.has('architectural')); o.visible = o.userData.layerOn; } });
   detailAt = null; updateDetail(app);   // (the far small plates of a layer shown again stay hidden from this moment, not from the next frame)
 }
 /** v2.0.26: the small plates (under 1 1/2 ft) are drawn only within 400 ft (?detail=<ft>, 0: always), beyond which they are under a
@@ -220,6 +242,7 @@ function applySettings(app: App) {
 function frame(app: App, dt: number) {
   if (app.loading) return;   // the loading screen is up
   // v2.0.25: the main menu is a still picture of the site; nothing 3D is drawn behind it
+  if (app.state !== 'play' && app.built) app.sound?.frame(dt, app.cam, false);
   if (app.state === 'menu') { hint(''); app.input.endFrame(); return; }
   const { input, player, world } = app; if (!player || !world) return;
   if (app.photo) { input.endFrame(); return; }   // the photo is being taken: everything holds
@@ -234,9 +257,12 @@ function frame(app: App, dt: number) {
   if (k.has('KeyP')) { input.endFrame(); void takePhoto(app); return; }
   if (k.has('KeyH')) { help.style.display = help.style.display === 'block' ? 'none' : 'block'; }
   if (k.has('KeyE') || k.has('Use')) {
-    const d = doorAt(app), c = controlAt(app);
-    if (c) { press(c.lift, c.control.id); lastPress = k.has('KeyE') ? 'KeyE' : 'Use'; if (!HELD.has(c.control.id)) toast(hintOf(c.lift, c.control), 1200); }
-    else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedShut(d)) toast('locked'); else useDoor(d); }
+    const d = doorAt(app), c = controlAt(app), it = c ? null : plantAt(app);
+    if (c?.control.id === 'climb') { const w = c.control.way3!.map(q => [q[0], q[1] + c.lift.state.pos, q[2]] as V3); player.through = [w[1], player.p[1] > (w[0][1] + w[2][1]) / 2 ? w[0] : w[2]]; }
+    else if (c) { press(c.lift, c.control.id); lastPress = k.has('KeyE') ? 'KeyE' : 'Use'; if (!HELD.has(c.control.id)) toast(hintOf(c.lift, c.control), 1200); }
+    else if (it) { app.plant!.use(it); doorT = 0; }
+    else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; app.sound?.lock(lockOf(k)!.at, !!k.keyed); toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedShut(d)) toast('locked'); else useDoor(d); }
+    else if (coverAt(app) && !player.ladder) app.covers!.use(coverAt(app)!, player.p);
     else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
   }
   if (k.has('KeyB')) { if (app.bench) benchEnd(app); else benchStart(app); }
@@ -248,7 +274,13 @@ function frame(app: App, dt: number) {
       if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); } else heldFor = 0;
       const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < 2.6 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1]) < 3);
     }
-    for (const d of app.doors) if (stepDoor(d, dt, app.bench ? null : player.p)) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw));
+    app.cars?.forEach(v => { const on = v.carries(player.p), by = v.step(dt); if (by && on) player.p[1] += by; });
+    app.covers?.step(dt);
+    for (const d of app.doors) {
+      if (d.valve) continue; const was = d.open, hand = app.hands?.step(d, dt, player.p), went = !hand?.wait && stepDoor(d, dt, app.bench ? null : player.p); if (!went && !hand?.moved) continue; settingsStamp++;
+      if (went) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw)); app.hands?.place(d); if (!went) continue; if (!d.lift && !app.bench) { if (was === 0) app.sound?.door(d, false); else if (d.open === 0) app.sound?.door(d, true); }
+    }
+    app.plant?.step(dt); app.cam.updateMatrixWorld(); app.view?.step(dt, app.cam); if (!app.bench) app.sound?.frame(dt, app.cam, true);
   });
   app.frames++;
   present(app);
@@ -270,7 +302,7 @@ function present(app: App) {
   const m = app.cam.matrixWorld.elements, P = app.cam.projectionMatrix.elements;
   updateDetail(app);
   const key = `${m.map(x => x.toFixed(4)).join(',')}|${P[0].toFixed(4)},${P[5].toFixed(4)}|${app.doors.map(d => d.open.toFixed(3)).join(',')}|${settingsStamp}`;
-  if (key !== lastKey) quietFrames = 0; else quietFrames++;
+  if (key !== lastKey || app.view?.moving || app.covers?.moving || app.cars?.some(v => v.moving)) quietFrames = 0; else quietFrames++;
   const beat = app.state === 'play' && performance.now() - drawnAt > STILL_BEAT;
   if (quietFrames > 1 && !beat && !app.offscreen && !app.bench) { app.diag.skipped++; return; }
   lastKey = key; drawnAt = performance.now();
@@ -367,7 +399,7 @@ let toastTimer = 0;
 function toast(s: string, ms = 3500) { toastEl.textContent = s; toastEl.style.display = 'block'; clearTimeout(toastTimer); if (ms) toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, ms) as unknown as number; }
 // v2.6.9: what E would do here, under the middle of the view (the ladders)
 const hintEl = document.createElement('div');
-hintEl.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);padding:6px 12px;background:rgba(10,12,15,.6);color:#e8e4d8;font:13px/1.3 system-ui,sans-serif;border-radius:5px;z-index:30;display:none;pointer-events:none;white-space:pre';
+hintEl.style.cssText = 'position:fixed;left:50%;top:58%;transform:translateX(-50%);padding:6px 12px;background:rgba(10,12,15,.6);color:#e8e4d8;font:13px/1.3 system-ui,sans-serif;border-radius:5px;z-index:30;display:none;pointer-events:none;white-space:pre;text-align:center';
 document.body.appendChild(hintEl);
 let hintNow = '';
 function hint(s: string) { if (s === hintNow) return; hintNow = s; hintEl.textContent = s; hintEl.style.display = s ? 'block' : 'none'; }
@@ -381,13 +413,19 @@ function lockAt(app: App, d: Door): Door | null {
   const hit = app.player?.pick(), k = lockOf(d); if (!hit || !k) return null; const e = eyeOf(app), v = app.player!.cam.getWorldDirection(new THREE.Vector3());
   return Math.hypot(e[0] + v.x * hit.t - k.at[0], e[1] + v.y * hit.t - k.at[1], e[2] + v.z * hit.t - k.at[2]) < 2.5 / 12 ? k.door : null;
 }
+/** v2.19.10: the trench cover under the middle of the view */
+function coverAt(app: App) { const h = app.player?.pick(); return h && app.covers?.of(h.solid); }
+/** v2.19.10: the valve, the switch, the button under the middle of the view */
+function plantAt(app: App): Door | null {
+  if (!app.view || !app.player) return null; const v = app.player.cam.getWorldDirection(new THREE.Vector3()); return app.view.look(app.player.cam.position, v, app.player.pick(14)?.t ?? Infinity);
+}
 /** v2.16.0: the elevator's control under the middle of the view, within 5 ft: the nearest to the line of sight, no farther off it than its size */
 let lastPress = 'KeyE', heldFor = 0;
 function controlAt(app: App): { lift: Lift; control: Control } | null {
   const L = app.world?.lifts ?? []; if (!L.length || !app.player) return null; const e = eyeOf(app), v = app.player.cam.getWorldDirection(new THREE.Vector3()), hit = app.player.pick(); let best: { lift: Lift; control: Control } | null = null, off = 1;
   for (const lift of L) for (const control of lift.controls) {
-    if (control.id === 'climb' || control.id === 'hatch' || !offered(lift, control)) continue;   // (v2.19.1: the exit swings in the game alone)
-    const q = control.at.map((x, k) => x + (control.slide?.[k] ?? 0) * lift.doors[0].open - e[k]), t = q[0] * v.x + q[1] * v.y + q[2] * v.z; if (t < 0.2 || t > 5 || q[0] * control.out[0] + q[2] * control.out[2] > 0 || (hit && hit.t < t - 0.35)) continue;
+    if (!offered(lift, control)) continue;
+    const q = control.at.map((x, k) => x + (control.slide?.[k] ?? 0) * lift.doors[0].open - e[k]), t = q[0] * v.x + q[1] * v.y + q[2] * v.z; if (t < 0.2 || t > (control.far ?? 5) || !control.both && q[0] * control.out[0] + q[2] * control.out[2] > 0 || (hit && hit.t < t - 0.35)) continue;
     const d = Math.hypot(q[0] - v.x * t, q[1] - v.y * t, q[2] - v.z * t) / control.r; if (d < off) { off = d; best = { lift, control }; }
   }
   return best;
@@ -395,8 +433,10 @@ function controlAt(app: App): { lift: Lift; control: Control } | null {
 let doorSaid = '', doorT = 0;
 function doorHint(app: App): string {   // (looked for eight times a second)
   const t = performance.now(); if (t - doorT < 125) return doorSaid; doorT = t;
-  const p = app.player?.p; if (!p || !app.doors.some(d => Math.hypot(d.hinge[0] - p[0], d.hinge[1] - p[1], d.hinge[2] - p[2]) < 16)) return (doorSaid = '');
+  const cv = app.player && !app.player.god ? coverAt(app) : null; if (cv) return (doorSaid = app.covers!.hint(cv, app.player!.p, app.input.touch ? 'USE' : 'E'));
+  const p = app.player?.p; if (!p || !app.doors.some(d => Math.hypot(d.hinge[0] - p[0], d.hinge[1] - p[1], d.hinge[2] - p[2]) < 20)) return (doorSaid = '');
   const c = controlAt(app); if (c) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${hintOf(c.lift, c.control)}`);
+  const it = plantAt(app); if (it) return (doorSaid = app.plant!.hint(it, app.input.touch ? 'USE' : 'E'));
   const d = doorAt(app), q = d && lockAt(app, d); if (d?.valve || d?.lift) return (doorSaid = ''); if (q) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${q.keyed ? 'unlock' : 'lock'} the door`);
   if (d && lockedShut(d)) return (doorSaid = 'locked'); return (doorSaid = !d ? '' : d.locked ? `locked: ${d.locked}` : `${app.input.touch ? 'USE' : 'E'}   ${d.target > 0.5 ? 'close' : 'open'} the door`);
 }
@@ -495,6 +535,11 @@ function qaHook(app: App) {
     door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d, (id, c, yaw) => app.world!.moveSolid(id, c, yaw)); },
     /** v2.16.0: the elevator's controls and state (qa/lift_page.py) */
     lift: () => { const l = app.world!.lifts[0]; return { state: { ...l.state }, open: l.doors[0].open, hint: (doorT = 0, doorHint(app)), controls: l.controls.map(c => ({ id: c.id, at: c.at, out: c.out })) }; },
+    /** v2.19.10: the plant (qa/plant_page.py): what is there and how it stands; E on one of them; the hint; what is heard */
+    plant: () => ({ items: app.plant!.items.map(d => ({ id: d.plant!.id, kind: d.plant!.kind, on: app.plant!.isOn(d), open: d.open, at: d.hinge, says: app.plant!.says(d) })), speed: Object.fromEntries(app.plant!.speed), shown: [...app.plant!.shown], lamps: [...app.built!.lamps].map(([c, L]) => [c, app.plant!.isLit(c), L.length]) }),
+    /** v2.19.10: the body's feet; the trench covers; the doors that have a bar or a lever, and how far it is pressed */
+    feet: () => [...app.player!.p], stand: () => { app.player!.god = false; }, covers: () => app.covers!.list(), hands: () => app.hands!.list(),
+    use: (id: string) => { const d = app.plant!.by.get(id)!; app.plant!.use(d); }, hint: () => (doorT = 0, doorHint(app)), heard: () => app.sound!.playing(), listen: () => app.sound!.prepare(),
     solids: (tag: string) => app.world!.solids.filter(x => x.tag === tag).map(s => ({ id: s.id, c: s.c, h: s.h, yaw: s.yaw })),
     snapshot: (w = 1280, h = 720) => snapshot(app, w, h),
     step: (dt = 1 / 60) => frame(app, dt),

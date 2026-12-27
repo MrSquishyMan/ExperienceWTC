@@ -70,8 +70,11 @@ FString AWTCDoor::Hint() const
 	const bool bValve = PlantKind.IsNone() || PlantKind == TEXT("valve") || PlantSystem == TEXT("AIR"), bOn = IsOpening();
 	const FString Do = bValve ? (bOn ? TEXT("E   close the valve") : TEXT("E   open the valve")) : (bOn ? TEXT("E   switch off") : TEXT("E   switch on"));
 	if (PlantKind == TEXT("detector")) return (bOn ? FString(TEXT("in alarm until the panel is reset: ")) : FString(TEXT("E   test it with the magnet: "))) + L;
-	if (PlantKind == TEXT("station")) return (bOn ? FString(TEXT("E   set back: ")) : FString(TEXT("E   press: "))) + L;
+	if (PlantKind == TEXT("station")) return (bOn ? FString(TEXT("E   set back: ")) : FString(PlantId.ToString().Contains(TEXT("PULL")) ? TEXT("E   pull: ") : TEXT("E   press: "))) + L;
 	if (PlantKind == TEXT("phone")) return FString(bOn ? TEXT("E   hang up: ") : TEXT("E   lift off: ")) + Label;
+	if (PlantKind == TEXT("cover")) return FString(bOn ? TEXT("E   close: ") : TEXT("E   open: ")) + Label;
+	if (PlantKind == TEXT("set")) return FString(TEXT("E   turn: ")) + L;
+	if (PlantKind == TEXT("ack") || PlantKind == TEXT("silence")) return FString(TEXT("E   press: ")) + L;
 	if (PlantKind == TEXT("reset")) return FString(TEXT("E   reset: ")) + L;
 	if (PlantKind == TEXT("start")) return FString(TEXT("E   press: ")) + L;
 	if (PlantKind == TEXT("stop")) return FString(bOn ? TEXT("E   press: ") : TEXT("pressed in, START lets it run again: ")) + L;

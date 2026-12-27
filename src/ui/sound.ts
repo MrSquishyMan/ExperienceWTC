@@ -11,7 +11,8 @@ let tick: AudioBuffer | null = null, click: AudioBuffer | null = null;
 /** a mono buffer of these samples */
 function buffer(c: AudioContext, d: Float32Array): AudioBuffer { const b = c.createBuffer(1, d.length, c.sampleRate); b.getChannelData(0).set(d); return b; }
 
-function ensure(): AudioContext | null {
+/** the page's sound, once it may sound (v2.19.10: the building's and the feet's use it too: plant_sound.ts) */
+export function ensure(): AudioContext | null {
   if (!ctx) {
     try { ctx = new AudioContext(); } catch { return null; }
     tick = buffer(ctx, UI_SOUNDS.tick.make(ctx.sampleRate));

@@ -1,0 +1,72 @@
+v2.19.9: the blotches of the bounced light on B4 and B6 (python unreal/run.py steady; Epic, 1600 x 900, RTX 5080, the map of v2.19.2, the computer routing conduits beside it: only the light's figures count, the ms roughly)
+Places: b4_a eye (60, El 269.5, 60) toward (-40, 268, -20); b4_c (20, 269.5, -85) toward (-60, 268.5, -20); b6_a (27, 247.5, -78) toward (60, 248, -20); 8:00.
+
+1. Lights reckoned at the ray's end again (HitLighting.DirectLighting 1; off since v2.15.16): no steadier, twice the time a frame.  (The sets "cards finer" and "longer mean" change the store's size: it is made anew while it is measured.)
+set                    place           standing  worst | off the settled light, % (95th percentile of the squares), frames after the walk: 0, 4, 8, 16, 32, 64, 128
+as it is               b4_a                1.10   2.80 |    9.7    7.9    6.6    4.8    3.2    2.8    2.3   level 0.140   7.0 ms a frame
+as it is               b4_b                0.74   1.93 |   11.0    8.8    7.4    5.3    2.6    1.0    0.8   level 0.135   7.3 ms a frame
+as it is               b4_c                1.00   2.73 |   10.1    9.1    8.2    6.8    5.5    4.1    2.8   level 0.177   7.2 ms a frame
+as it is               b6_a                0.68   1.63 |    6.3    4.8    3.8    2.6    1.3    0.9    0.8   level 0.250   8.2 ms a frame
+lights at the ray      b4_a                1.22   2.73 |   12.4   10.3    8.9    6.5    3.9    2.1    1.6   level 0.160   15.7 ms a frame
+lights at the ray      b4_b                0.74   1.89 |   11.8   10.0    8.4    6.1    3.1    1.2    0.8   level 0.132   16.2 ms a frame
+lights at the ray      b4_c                1.03   2.68 |   10.0    9.0    8.2    7.1    6.2    4.8    2.7   level 0.179   16.3 ms a frame
+lights at the ray      b6_a                0.65   1.47 |    5.7    4.5    3.6    2.3    1.2    0.8    0.8   level 0.251   36.3 ms a frame
+cards finer            b4_a               53.30 145.97 |   11.2    9.0    7.6    5.7  131.5   67.8   10.7   level 0.141   10.7 ms a frame
+cards finer            b4_b                8.46  61.51 |   11.5    9.2    7.9    5.8    3.0    1.2   40.5   level 0.135   10.9 ms a frame
+cards finer            b4_c                1.97   4.22 |   12.3   11.7   11.0    9.7    7.9    5.4    2.3   level 0.177   10.9 ms a frame
+cards finer            b6_a               15.39  25.91 |   69.9   70.6   71.4   73.0   50.3   96.1   32.5   level 0.277   11.5 ms a frame
+longer mean            b4_a                1.09   1.93 |   18.0   15.6   14.4   12.3   10.1    7.6    5.3   level 0.141   7.1 ms a frame
+longer mean            b4_b                0.50   1.31 |   11.2   10.0    8.9    7.3    5.1    2.0    0.8   level 0.136   7.0 ms a frame
+longer mean            b4_c                2.88   5.99 |   12.9   12.4   12.0   11.4   10.6    9.0    5.4   level 0.176   7.0 ms a frame
+longer mean            b6_a                0.59   1.28 |    7.1    5.7    5.1    4.1    2.9    1.8    1.5   level 0.250   8.1 ms a frame
+
+2. The store's size, the distant light's pace.  Levels of detail dropped for want of room (r.LumenScene.DumpStats): 5120: 0 at b4_a, 887 at b4_c, 556 at b6_a; 8192: none (23.7, 30.5, 27.4 M texels wanted).
+set                    place           standing  worst | off the settled light, % (95th percentile of the squares), frames after the walk: 0, 4, 8, 16, 32, 64, 128
+as it is               b4_a                0.99   2.26 |   10.0    8.0    6.7    4.9    3.3    2.4    1.9   level 0.139   6.9 ms a frame
+as it is               b4_c                1.55   2.83 |   10.8    9.8    8.9    7.4    5.5    3.6    2.7   level 0.177   7.0 ms a frame
+as it is               b6_a                0.70   1.55 |    6.4    4.8    3.8    2.5    1.3    1.0    0.9   level 0.250   9.7 ms a frame
+store 8192             b4_a                1.01   2.13 |   18.3   16.4   15.9   15.0   13.7   13.0   12.8   level 0.141   9.9 ms a frame
+store 8192             b4_c                1.00   2.75 |   11.7   10.8   10.1    8.8    7.2    5.7    3.7   level 0.179   11.2 ms a frame
+store 8192             b6_a                0.67   1.58 |    7.6    6.5    5.7    4.9    4.0    3.4    2.2   level 0.250   9.7 ms a frame
+distant 2400           b4_a                1.04   2.19 |    9.5    7.6    6.0    4.1    2.2    1.6    1.5   level 0.136   15.1 ms a frame
+distant 2400           b4_c                1.19   2.65 |    9.9    8.8    8.0    6.9    5.6    4.2    3.2   level 0.177   9.6 ms a frame
+distant 2400           b6_a                0.68   1.59 |    7.3    6.2    5.4    4.4    3.5    3.4    3.4   level 0.250   9.0 ms a frame
+both                   b4_a                1.01   2.27 |   16.7   15.4   14.6   13.7   12.9   12.5   12.6   level 0.141   9.7 ms a frame
+both                   b4_c                1.02   3.01 |   11.1    9.9    9.1    7.9    6.8    5.4    3.8   level 0.179   9.8 ms a frame
+both                   b6_a                0.66   1.49 |    7.9    6.6    5.9    4.9    4.0    3.5    2.8   level 0.250   9.4 ms a frame
+
+3. Between the two, and how fast what comes into view is drawn into it (CardCaptureFactor 64 -> 16, CardCapturesPerFrame 300 -> 1200)
+set                    place           standing  worst | off the settled light, % (95th percentile of the squares), frames after the walk: 0, 4, 8, 16, 32, 64, 128
+as it is               b4_a                0.95   2.36 |   10.3    8.2    6.8    4.7    2.7    2.4    1.7   level 0.139   7.0 ms a frame
+as it is               b4_c                1.21   2.77 |   11.3   10.3    9.6    8.5    6.5    5.1    4.6   level 0.177   7.1 ms a frame
+as it is               b6_a                0.69   1.68 |    6.3    5.0    4.0    2.6    1.5    1.0    0.9   level 0.250   8.3 ms a frame
+6144                   b4_a                1.02   2.33 |   13.0   11.4   10.1    8.6    7.1    6.7    6.4   level 0.138   7.2 ms a frame
+6144                   b4_c                0.98   2.82 |   10.1    9.2    8.2    6.8    5.4    4.4    2.3   level 0.178   7.4 ms a frame
+6144                   b6_a                0.65   1.63 |    7.1    6.0    5.3    4.4    3.3    2.9    3.0   level 0.250   8.5 ms a frame
+5120 at 75%            b4_a                0.98   2.40 |   10.5    8.4    7.1    5.6    4.4    4.1    2.5   level 0.136   7.3 ms a frame
+5120 at 75%            b4_c                1.00   2.64 |   14.4   13.6   12.9   11.8   10.3    9.2    8.2   level 0.174   7.3 ms a frame
+5120 at 75%            b6_a                0.68   1.52 |    6.4    4.7    3.9    2.7    1.3    0.8    0.8   level 0.251   8.5 ms a frame
+6144, lit twice as fast b4_a                1.04   2.33 |   12.6   10.9    9.8    8.2    6.7    6.0    5.7   level 0.138   7.7 ms a frame
+6144, lit twice as fast b4_c                0.97   2.78 |   12.2   11.4   10.8    9.8    8.5    6.8    4.6   level 0.179   8.0 ms a frame
+6144, lit twice as fast b6_a                0.70   1.66 |    7.4    6.6    5.8    4.6    3.7    3.3    3.2   level 0.250   9.4 ms a frame
+6144, captured faster  b4_a                0.97   2.21 |   11.3    8.9    7.4    5.3    2.7    1.8    1.3   level 0.142   7.3 ms a frame
+6144, captured faster  b4_c                0.96   2.84 |    9.3    8.1    7.3    5.9    4.6    3.5    2.4   level 0.179   7.6 ms a frame
+6144, captured faster  b6_a                0.68   1.55 |    6.2    4.8    3.9    2.6    1.4    0.9    0.8   level 0.250   8.6 ms a frame
+
+4. The best again, in another order: kept: 6144, captured faster (Epic); High: 5120 at its 80 %, captured as fast (not measured by itself).
+set                    place           standing  worst | off the settled light, % (95th percentile of the squares), frames after the walk: 0, 4, 8, 16, 32, 64, 128
+6144, captured faster  b4_a                0.96   2.18 |   11.5    9.3    7.7    5.6    3.0    1.8    1.4   level 0.142   7.2 ms a frame
+6144, captured faster  b4_c                0.98   3.06 |    9.2    8.2    7.3    6.0    4.4    3.5    2.5   level 0.179   7.2 ms a frame
+6144, captured faster  b6_a                0.66   1.59 |    6.5    5.1    4.1    2.7    1.5    0.9    0.8   level 0.250   8.8 ms a frame
+as it is               b4_a                1.01   2.19 |   10.6    8.5    7.0    4.8    2.8    2.0    1.4   level 0.137   7.4 ms a frame
+as it is               b4_c                1.24   2.69 |   10.8    9.9    9.0    7.8    6.0    4.8    3.1   level 0.177   7.3 ms a frame
+as it is               b6_a                0.67   1.62 |    7.1    6.0    5.3    4.5    3.2    2.8    3.0   level 0.250   8.4 ms a frame
+6144, faster still     b4_a                0.99   2.32 |   11.4    9.0    7.4    5.2    2.6    1.6    1.3   level 0.142   7.5 ms a frame
+6144, faster still     b4_c                0.99   2.83 |    9.6    8.6    7.7    6.4    5.1    3.8    2.7   level 0.179   7.5 ms a frame
+6144, faster still     b6_a                0.69   1.48 |    6.2    4.6    3.8    2.7    1.4    0.8    0.8   level 0.250   8.6 ms a frame
+6656, faster, 1200     b4_a                1.03   2.40 |   11.3    8.9    7.3    5.1    2.4    1.4    1.1   level 0.142   7.8 ms a frame
+6656, faster, 1200     b4_c                0.93   3.01 |    9.2    8.2    7.5    6.2    4.9    3.3    1.9   level 0.178   7.7 ms a frame
+6656, faster, 1200     b6_a                0.71   1.63 |    6.1    4.8    3.9    2.7    1.4    0.8    0.8   level 0.250   8.7 ms a frame
+6144, faster, again    b4_a                0.96   2.38 |   11.6    9.5    7.9    5.6    3.0    1.6    1.3   level 0.142   7.2 ms a frame
+6144, faster, again    b4_c                0.96   2.93 |    9.5    8.6    7.7    6.5    5.1    3.6    2.5   level 0.178   7.2 ms a frame
+6144, faster, again    b6_a                0.67   1.52 |    6.2    4.8    3.8    2.6    1.3    0.9    0.8   level 0.250   8.6 ms a frame

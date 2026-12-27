@@ -285,11 +285,12 @@ const needles = w.needles.map((r, i) => {
   return { unit: r.unit, reads: r.reads, at: toUE(r.at), axis: [r.axis[0], r.axis[2], r.axis[1]], meshes: [...by.keys()] };
 });
 // v2.19.1: (each with what it is shown with, that it is silent when that is hidden); the ducts' and the large pipes' lines, the zones of air (tools/plans/b6_zones.py): WTCPlant's sounds
-const sounders = w.sounders.map(s => ({ kind: s.kind, of: s.of, at: toUE(s.at), out: s.out ? [s.out[0], s.out[2], s.out[1]] : [0, 0, 0], layer: nameOf(s.kind === 'horn' ? 'fa:b6:horn' : s.kind === 'panel' ? 'fa:b6:cabinet' : 'plumb:b6:hb') }));
+const sounders = w.sounders.map(s => ({ kind: s.kind, of: s.of, at: toUE(s.at), out: s.out ? [s.out[0], s.out[2], s.out[1]] : [0, 0, 0], layer: nameOf(s.kind === 'horn' ? 'fa:b6:horn' : s.kind === 'panel' ? 'fa:b6:cabinet' : s.kind === 'blow' ? 'mech:pipe:3_vent' : 'plumb:b6:hb') }));
 const lines = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; size: number[][] }[]).map(d => ({ kind: 'duct', unit: d.name.split(',')[0], layer: nameOf(`mech:duct:${d.name.replace(/[ ,:]+/g, '_')}`), size: Math.max(d.size[0][1], d.size[0][2]) * 12, pts: d.pts.map(toUE) })),
   ...(PIPES.pipes as unknown as { name: string; sys: string; size: number; pts: V3[] }[]).filter(p => p.size >= 8 && /^(CHW|LPS|HPS)/.test(p.sys)).map(p => ({ kind: p.sys.startsWith('CHW') ? 'water' : 'steam', unit: p.name, layer: nameOf(`mech:pipe:${p.name.replace(/["' ,.]+/g, '_')}`), size: p.size, pts: p.pts.map(q => toUE([q[0], q[1] - 302, q[2]])) /* (theirs are elevations) */ }))];
 const zones = ZONES.zones.map(z => ({ kind: z.kind, min: toUE([z.x0, z.y0 - 302, z.z0]), max: toUE([z.x1, z.y1 - 302, z.z1]) }));
-const vents = w.vents.map(v => ({ unit: v.unit, at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
+// (v2.19.8, the user's 13a: the dust at a grille, the water at a bibb are shown and hidden with their own unit)
+const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
 const HEAVY = 150000, weight = new Map<string, number>();
 for (const s of w.solids) if (!isBolt(s) && !onDoors.has(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
 for (const s of w.solids) {

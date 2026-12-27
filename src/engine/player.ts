@@ -6,8 +6,7 @@ import type { World, Solid } from '../world/world';
 import { solidAABB, toLocal, dirToWorld } from '../world/world';
 import type { Input } from './input';
 import type { V3 } from '../core/math';
-import { METAL, underfootOf, type Underfoot } from '../ui/synth';
-export type { Underfoot };
+import { groundOf } from '../ui/synth';
 
 const R = 0.9, HEIGHT = 5.9, EYE = 5.4, EYE_CROUCH = 3.4, STEP = 1.25, G = 32.17;
 /** v2.1.9: crouched, the body is 3'-10" tall (through a 2'-0" x 4'-0" opening crouched only) */
@@ -27,8 +26,10 @@ export class Player {
   ladder: World['ladders'][number] | null = null;
   private mv: { from: V3; to: V3; t: number; T: number; off: boolean } | null = null;
   /** a step's sound (main.ts gives it to the sound maker): what is underfoot, how hard (0 .. 1.5) */
-  onStep: ((on: Underfoot, gain: number) => void) | null = null;   // (nothing listens since v2.7.15: the steps are silent until recorded ones come)
+  onStep: ((on: string, gait: 'walk' | 'run' | 'soft' | 'land', gain: number) => void) | null = null;   // (v2.19.10: src/ui/plant_sound.ts)
   private walked = 0; private under: Solid | null = null; private onLine: Solid | null = null; private fell = 0;
+  /** v2.19.10: a way the body goes by itself (through the elevator's ceiling), its feet's points still to come */
+  through: V3[] = [];
   private grid = new Map<number, number[]>(); private cell = 16;
   constructor(private world: World, readonly cam: THREE.PerspectiveCamera) {
     const s = world.spawn; this.p = [s.p[0], s.p[1] - EYE, s.p[2]]; this.yaw = s.yaw; this.pitch = s.pitch;
@@ -76,6 +77,10 @@ export class Player {
     const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
     const fx = -sy, fz = -cy, rx = cy, rz = -sy;   // yaw 0 looks north (-z)
     const sprint = k.has('ShiftLeft') || k.has('ShiftRight');
+    if (!this.god && this.through.length) {   // (some 4 ft a second, past what it would meet)
+      const t = this.through[0], d = [0, 1, 2].map(a => t[a] - this.p[a]), L = Math.hypot(d[0], d[1], d[2]), go = Math.min(L, 4 * dt); for (const a of [0, 1, 2]) this.p[a] += L ? d[a] * go / L : 0;
+      if (L <= 4 * dt) this.through.shift(); this.vy = this.fell = 0; this.duck(); this.place(0, 0); return;
+    }
     // under something lower than standing height the body stays crouched
     if (!this.god && (this.ladder || this.mv)) { this.climb(dt, f, sprint, k.has('Space') && inp.pressed.has('Space')); this.place(0, 0); return; }
     const crouching = !this.god && (k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyC') || this.headroom < HEIGHT);
@@ -145,7 +150,7 @@ export class Player {
       m.t = Math.min(m.T, m.t + dt); const u = m.t / m.T, s = u * u * (3 - 2 * u);
       for (const a of [0, 1, 2]) this.p[a] = m.from[a] + (m.to[a] - m.from[a]) * s;
       if (m.off) this.p[1] += 0.35 * Math.sin(Math.PI * u);                  // the hop
-      if (u >= 1) { this.mv = null; if (m.off) { this.vy = 0; this.fell = 0; this.duck(); } else this.onStep?.('rung', 0.8); }
+      if (u >= 1) { this.mv = null; if (m.off) { this.vy = 0; this.fell = 0; this.duck(); } else this.onStep?.('rung', 'walk', 0.8); }
       return;
     }
     const l = this.ladder!;
@@ -155,7 +160,7 @@ export class Player {
     this.p[0] = l.x; this.p[2] = l.z; this.p[1] = y0 + dy; this.bobA = 0;
     // a hand's width of sway from side to side, a rung of each foot in turn, and its sound every other rung
     this.walked += Math.abs(dy); const every = 2 * l.rung;
-    if (this.walked >= every) { this.walked -= every; this.onStep?.('rung', fast ? 1.1 : 0.9); }
+    if (this.walked >= every) { this.walked -= every; this.onStep?.('rung', 'walk', fast ? 1.1 : 0.9); }
     if (this.p[1] >= l.top && (dy <= 0 || l.head[0] === l.x && l.head[1] === l.z || !this.clear([l.x, l.top + 3.2, l.z], [l.head[0], l.top + 3.2, l.head[1]]))) { this.p[1] = l.top; return; }   // v2.9.4: nothing to step off on to up there
     const end = this.p[1] >= l.top ? l.head : this.p[1] <= l.bot ? l.foot : null;
     if (end) {
@@ -173,17 +178,15 @@ export class Player {
   private steps(d: number, dy: number, sp: number) {
     if (!this.grounded) { this.fell = Math.max(this.fell, -this.vy); return; }
     const on = this.surface();
-    if (this.fell > 4) { if (on) this.onStep?.(on, Math.min(1.5, 0.6 + this.fell / 20)); this.walked = 0; }
+    if (this.fell > 4) { if (on) this.onStep?.(on, 'land', Math.min(1.5, 0.6 + this.fell / 20)); this.walked = 0; }
     this.fell = 0;
     // a step: 2 1/2 ft at a walk, longer at a run; on stairs two risers' climb
     const stairs = Math.abs(dy) > 0.25 * d; this.walked += stairs ? Math.hypot(d, dy) : d;
     const every = stairs ? 1.55 : sp > 8.9 ? 3.6 : sp < 2.3 ? 1.7 : 2.5;
-    if (this.walked >= every) { this.walked %= every; if (on) this.onStep?.(on, sp < 2.3 ? 0.45 : sp > 8.9 ? 1.15 : 0.85); }
+    if (this.walked >= every) { this.walked %= every; if (on) this.onStep?.(on, sp < 2.3 ? 'soft' : sp > 8.9 ? 'run' : 'walk', sp < 2.3 ? 0.8 : 1); }
   }
-  private surface(): Underfoot | null {
-    const s = this.onLine ?? this.under; if (!s || !METAL.has(s.mat)) return null;
-    if (this.onLine) return 'stair';
-    return underfootOf(s);
+  private surface(): string | null {
+    const s = this.onLine ?? this.under; return this.onLine ? 'stair' : s && groundOf(s);
   }
 
   private ns: Solid[] = [];
@@ -286,26 +289,29 @@ export class Player {
     const o = this.cam.position, d = new THREE.Vector3(); this.cam.getWorldDirection(d);
     return this.ray([o.x, o.y, o.z], [d.x, d.y, d.z], reach);
   }
-  private ray(O: V3, D: V3, reach: number, only?: (s: Solid) => boolean): { solid: Solid; t: number } | null {
-    const o = { x: O[0], y: O[1], z: O[2] }, d = { x: D[0], y: D[1], z: D[2] };
+  /** v2.19.10: does something stand between the eye and this point (a foot short of it, that what sounds is not in its own way) */
+  blocked(at: V3): boolean { const o = this.cam.position, v = [at[0] - o.x, at[1] - o.y, at[2] - o.z], d = Math.hypot(v[0], v[1], v[2]); return d > 1.5 && !!this.ray([o.x, o.y, o.z], [v[0] / d, v[1] / d, v[2] / d], d - 1.2, s => s.collide && !s.dynamic, true); }
+  /** the first solid a line meets; any: whichever is found first (is there one at all).  v2.19.10: through the grid's cells in the line's own order, the nearest first, and only what the line comes near is looked at */
+  private ray(O: V3, D: V3, reach: number, only?: (s: Solid) => boolean, any = false): { solid: Solid; t: number } | null {
     let best: { solid: Solid; t: number } | null = null;
-    // (v2.15.1: from the body's own grid and the moving pieces, not every solid of the site: the doors' hint asks eight times a second)
-    const near = new Set<Solid>(), c = this.cell, g = (v: number) => Math.floor(v / c);
-    for (let gx = g(o.x - reach); gx <= g(o.x + reach); gx++) for (let gz = g(o.z - reach); gz <= g(o.z + reach); gz++) for (const id of this.grid.get(gx * 73856093 ^ gz * 19349663) ?? []) near.add(this.world.solids[id]);
-    if (!this.dyn) this.dyn = this.world.solids.filter(s => s.dynamic && s.collide);
-    for (const s of this.dyn) near.add(s);
-    for (const s of near) {
-      if (!s.occluder && !s.glass || this.skipFn?.(s) || only && !only(s)) continue;
-      const b = solidAABB(s); if (b.max[0] < o.x - reach || b.min[0] > o.x + reach || b.max[2] < o.z - reach || b.min[2] > o.z + reach || b.max[1] < o.y - reach || b.min[1] > o.y + reach) continue;
-      const l = toLocal(s, [o.x, o.y, o.z]), B = s.basis;
-      const ld = [d.x * B[0][0] + d.y * B[0][1] + d.z * B[0][2], d.x * B[1][0] + d.y * B[1][1] + d.z * B[1][2], d.x * B[2][0] + d.y * B[2][1] + d.z * B[2][2]];
+    const test = (s: Solid) => {
+      const x = s.c[0] - O[0], y = s.c[1] - O[1], z = s.c[2] - O[2], t = x * D[0] + y * D[1] + z * D[2], r2 = s.h[0] * s.h[0] + s.h[1] * s.h[1] + s.h[2] * s.h[2];
+      if (x * x + y * y + z * z - t * t > r2 + 1e-4 || !s.occluder && !s.glass || this.skipFn?.(s) || only && !only(s)) return;
       let tn = -Infinity, tf = Infinity;
       for (let a = 0; a < 3; a++) {
-        const inv = 1 / (Math.abs(ld[a]) < 1e-9 ? 1e-9 : ld[a]), t1 = (-s.h[a] - l[a]) * inv, t2 = (s.h[a] - l[a]) * inv;
-        tn = Math.max(tn, Math.min(t1, t2)); tf = Math.min(tf, Math.max(t1, t2));
+        const B = s.basis[a], ld = D[0] * B[0] + D[1] * B[1] + D[2] * B[2], l = -(x * B[0] + y * B[1] + z * B[2]), inv = 1 / (Math.abs(ld) < 1e-9 ? 1e-9 : ld), t1 = (-s.h[a] - l) * inv, t2 = (s.h[a] - l) * inv;
+        tn = Math.max(tn, Math.min(t1, t2)); tf = Math.min(tf, Math.max(t1, t2)); if (tn > tf) return;
       }
-      if (tn <= tf && tn > 0 && tn < reach && (!best || tn < best.t)) best = { solid: s, t: tn };
+      if (tn > 0 && tn < reach && (!best || tn < best.t)) best = { solid: s, t: tn };
+    };
+    if (!this.dyn) this.dyn = this.world.solids.filter(s => s.dynamic && s.collide);
+    for (const s of this.dyn) test(s);
+    const c = this.cell, S = this.world.solids; let gx = Math.floor(O[0] / c), gz = Math.floor(O[2] / c); const sx = Math.sign(D[0]), sz = Math.sign(D[2]), dx = sx ? c / Math.abs(D[0]) : Infinity, dz = sz ? c / Math.abs(D[2]) : Infinity;
+    let nx = sx ? ((gx + (sx > 0 ? 1 : 0)) * c - O[0]) / D[0] : Infinity, nz = sz ? ((gz + (sz > 0 ? 1 : 0)) * c - O[2]) / D[2] : Infinity;
+    while (true) {
+      for (const id of this.grid.get(gx * 73856093 ^ gz * 19349663) ?? []) { test(S[id]); if (any && best) return best; }
+      const t = Math.min(nx, nz); if (t > reach || best && (best as { t: number }).t <= t) return best;
+      if (nx < nz) { gx += sx; nx += dx; } else { gz += sz; nz += dz; }
     }
-    return best;
   }
 }

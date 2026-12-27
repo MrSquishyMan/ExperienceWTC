@@ -132,7 +132,7 @@ export class World {
   /** v2.18.2: a gauge's pointer: whose, what it shows (temp, air, chw, stm, main: WTCPlant), its pieces standing at the middle of the scale, a point of its pivot, the way it faces */
   readonly needles: { unit: string; reads: string; parts: Solid[]; at: V3; axis: V3 }[] = [];
   /** v2.18.2: what sounds, and where: a horn, the fire alarm panel's buzzer, water out of a bibb (of: its circuit) */
-  readonly sounders: { kind: 'horn' | 'panel' | 'water'; of: string; at: V3; /** v2.19.1: the way a horn blows */ out?: V3 }[] = [];
+  readonly sounders: { kind: 'horn' | 'panel' | 'water' | 'blow'; of: string; at: V3; /** v2.19.1: the way a horn blows */ out?: V3 }[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */

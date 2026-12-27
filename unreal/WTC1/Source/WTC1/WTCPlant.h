@@ -43,7 +43,7 @@ struct FWTCNeedle
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Axis = FVector::ForwardVector;
 };
 
-/** v2.18.2: what sounds, and where: a horn, the fire alarm panel's buzzer, water out of a hose bibb */
+/** v2.18.2: what sounds, and where: a horn, the fire alarm panel's buzzer, water out of a hose bibb, steam out of a safety valve's discharge */
 USTRUCT(BlueprintType)
 struct FWTCSounder
 {
@@ -114,6 +114,8 @@ struct FWTCVent
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Side = FVector::RightVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector2D Half = FVector2D(20.0, 20.0);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Speed = 200.f;
+	/** v2.19.8: the switch of its unit: its dust (or its water) is hidden with it */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
 };
 
 /** what feeds what: Load is live while Source is (and Source's own switch, if there is one, is on) */
@@ -165,6 +167,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") FString Says(const AWTCDoor* D) const;
 	/** how much of a load's supply reaches it through the open valves (STM-, CHWS-L-, CHWR-L- and the unit; HB- and the column; = and a line's name), 0 .. 1 */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSupply(FName Load) const { const float* V = Supply.Find(Load); return V ? *V : 0.f; }
+	/** v2.19.8: what a unit's supply air controller is set to, deg F */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSet(FName Unit) const;
 	/** what a gauge shows of a unit, 0 .. 1 of its scale */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetReading(FName Unit, FName Reads) const;
 	/** the air a unit supplies, deg F */
@@ -218,6 +222,8 @@ private:
 	int32 Changes = 0;
 	void Look();
 	bool Smells(FName Id) const;
+	/** v2.19.6: the flash tanks' safety valves (SV-): their lever lifted, steam blows out of their discharge in the plenum */
+	static bool IsBlow(FName Id) { return Id.ToString().StartsWith(TEXT("SV-")); }
 	void WriteState() const;
 	/** the panel's RESET key: every detector out of alarm, the key back (the host does it, the visitors are told) */
 	void Reset();
@@ -229,6 +235,8 @@ private:
 	/** v2.19.0 (the user: "never any indication when the unit is cut-off"): a valve that is one of several ways to its load: what goes without once all of them are shut, and the others */
 	struct FShare { TArray<FName> Loads, Others; };
 	TMap<FName, FShare> Shares;
+	/** v2.19.8: each controller's set point, the alarms acknowledged at the panel, the alarms whose horns are silenced */
+	TMap<FName, int32> SetAt; int32 Acked = 0, Silenced = 0;
 	TSet<FName> Taps;
 	TMap<FName, float> Walk(FName Flip, FName Flip2 = NAME_None) const;
 	void ReadNet();

@@ -104,6 +104,7 @@ def step(dt):
     v = views[st['i']]
     if not st['placed']:
         for c in v.get('cvars', []): con(c)
+        for k, x in v.get('options', {}).items(): pc.set_option(k, x)   # (v2.19.9: the Options' own: 'work.electrical': 0 puts the lamps out)
         if 'post' in v: post(v['post'])
         if 'lamp_reach' in v:   # v2.15.16: how far the fixtures' light is reckoned (cm), tried without building the map
             for l in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.RectLight): l.get_component_by_class(unreal.RectLightComponent).set_attenuation_radius(v['lamp_reach'])

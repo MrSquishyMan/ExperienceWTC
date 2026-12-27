@@ -86,7 +86,23 @@ def lamps(info):
         base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.75, 0.73, 0.68, 1.0))
         mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
         mel.recompile_material(m); eal.save_loaded_asset(m)
-        log('M_Lamp, M_Exit, M_Glow, M_Motes and MPC_Lamps built')
+        # (v2.19.6: the steam out of a safety valve's discharge (WTCPlant): soft puffs before the eye, driven out hard, slowed by the air, growing and thinning as they rise; 4 its size (cm))
+        name = 'M_Steam'
+        if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+        else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+        for k, v in (('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT), ('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL), ('two_sided', True), ('used_with_instanced_static_meshes', True), ('max_world_position_offset_displacement', 700.0)): m.set_editor_property(k, v)
+        d = [data(i, -600 + 80 * i) for i in range(5)]; uv = X(unreal.MaterialExpressionTextureCoordinate, -900, 0); t = X(unreal.MaterialExpressionTime, -900, 80)
+        flow = X(unreal.MaterialExpressionScalarParameter, -900, 160); flow.set_editor_property('parameter_name', 'Flow'); flow.set_editor_property('use_custom_primitive_data', True); flow.set_editor_property('primitive_data_index', 0)
+        move = code('float L = 2.4; float a = frac(T / L + P); float n = floor(T / L + P); float3 D = float3(DX, DY, DZ); float3 s = D * 0.32 * (1 - exp(-3.2 * a * L));\n'
+                    'float3 w = float3(sin(5.3 * a + 40 * P + 2.1 * n), cos(4.7 * a + 71 * P + 3.7 * n), 0) * 70 * a * a + float3(0, 0, 1) * 90 * a * a;\n'
+                    'float g = 40 * P + n; float2 q = UV - 0.5; q = float2(q.x * cos(g) - q.y * sin(g), q.x * sin(g) + q.y * cos(g)); return s + w + (ResolvedView.ViewRight * q.x + ResolvedView.ViewUp * q.y) * S * (0.35 + 3.4 * sqrt(a));', ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV'), FL.CMOT_FLOAT3, -300)
+        fade = code('float a = frac(T / 2.4 + P); float2 q = (UV - 0.5) * 2; float r = length(q); float e = 0.5 + 0.25 * sin(7 * q.x + 40 * P) * cos(6 * q.y + 23 * P) + 0.25 * sin(3 * q.y - 4 * q.x + 71 * P); float b = saturate(1 - r); return b * b * (3 - 2 * b) * (0.45 + 0.55 * e) * saturate(a * 14) * pow(1 - a, 1.6) * 0.34 * F;', ('T', 'P', 'UV', 'F'), FL.CMOT_FLOAT1, 200)
+        for e, n in zip((*d, t, uv), ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV')): mel.connect_material_expressions(e, '', move, n)
+        for e, n in zip((t, d[3], uv, flow), ('T', 'P', 'UV', 'F')): mel.connect_material_expressions(e, '', fade, n)
+        base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.86, 0.87, 0.88, 1.0))
+        mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
+        mel.recompile_material(m); eal.save_loaded_asset(m)
+        log('M_Lamp, M_Exit, M_Glow, M_Motes, M_Steam and MPC_Lamps built')
     n = 0
     for a in eas.get_all_level_actors():
         mat = a.get_actor_label().split('__')[1] if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().count('__') >= 2 else ''
@@ -155,7 +171,7 @@ def build():
     a = eas.spawn_actor_from_class(unreal.WTCPlant, unreal.Vector(0, 0, 0)); a.set_actor_label('Plant (valves, switches, machines, air)'); a.set_folder_path('Plant')
     a.set_editor_property('items', [D[i] for i, d in enumerate(info.get('doors', [])) if d.get('plant')])
     a.set_editor_property('rotors', [struct(unreal.WTCRotor, unit=r['unit'], pieces=[piece[m] for m in r['meshes']], at=v3(r['at']), axis=v3(r['axis']), rpm=float(r['rpm']), reach=float(r.get('reach', 60)), layer=r.get('layer', '')) for r in info.get('rotors', [])])
-    a.set_editor_property('vents', [struct(unreal.WTCVent, unit=v['unit'], at=v3(v['at']), out=v3(v['out']), side=v3(v['side']), half=v2(v['half']), speed=float(v['speed'])) for v in info.get('vents', [])])
+    a.set_editor_property('vents', [struct(unreal.WTCVent, unit=v['unit'], at=v3(v['at']), out=v3(v['out']), side=v3(v['side']), half=v2(v['half']), speed=float(v['speed']), layer=v.get('layer', '')) for v in info.get('vents', [])])
     a.set_editor_property('feeds', [struct(unreal.WTCFeed, load=f['to'], source=f['from']) for f in info.get('feeds', [])])
     a.set_editor_property('alarms', [struct(unreal.WTCAlarm, id=q['id'], unit=q['unit'], casing=bool(q['casing']), stops=q['stops'], cross=q['cross']) for q in info.get('alarms', [])])   # v2.17.3
     # v2.18.2: the gauges' pointers, what sounds, the pipes' net

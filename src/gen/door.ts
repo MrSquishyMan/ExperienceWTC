@@ -25,7 +25,7 @@ export interface Door {
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
   lift?: boolean; hold?: boolean; /** v2.19.1: opened with the hoistway's key: the car's leaf stays */ only?: boolean;
   /** v2.17.0: a valve's or a switch's place in the plant (its state is kept by this name, so that it can act on other things: WTCPlant); normal: open (on) in ordinary running */
-  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start' | /** v2.19.1: a telephone's handset (on: lifted off) */ 'phone'; system: string; normal: boolean };
+  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start' | /** v2.19.1: a telephone's handset (on: lifted off) */ 'phone' | /** v2.19.8: a controller's set point (each press the next), the alarm panel's ACKNOWLEDGE and SILENCE keys, a cabinet's door (on: open) */ 'set' | 'ack' | 'silence' | 'cover'; system: string; normal: boolean };
   /** why it does not open ('' it opens) */
   locked: string;
 }

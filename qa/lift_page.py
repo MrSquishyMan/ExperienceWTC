@@ -9,10 +9,10 @@ async def go():
         await P.wait_ready(200); L = lambda: P.js('() => __WTC.lift()'); S = lambda n=1, dt=0.05: P.js(f'() => {{ for (let i = 0; i < {n}; i++) __WTC.step({dt}); }}')
         key = lambda t: P.js(f"() => window.dispatchEvent(new KeyboardEvent('{t}', {{ code: 'KeyE', key: 'e', bubbles: true }}))")
         async def look(c, off=1.7):
-            a, o = c['at'], c['out']; e = [a[0] + o[0] * off, a[1] + 0.05, a[2] + o[2] * off]; d = [a[i] - e[i] for i in range(3)]
+            a, o = c['at'], c['out']; e = [a[0] + o[0] * off, a[1] + 0.05, a[2] + o[2] * off] if o[1] > -0.9 else [a[0], a[1] - off, a[2] + 0.9]; d = [a[i] - e[i] for i in range(3)]
             await P.js(f'() => __WTC.view({json.dumps(e)}, {math.atan2(-d[0], -d[2])}, {math.atan2(d[1], math.hypot(d[0], d[2]))})'); await S()
         async def press(hold=1): await key('keydown'); await S(hold); await key('keyup'); await S()
-        l = await L(); C = {c['id']: c for c in l['controls']}; check('its controls are there', len(C) == 29, len(C)); [C.pop(k) for k in ('hatch', 'climb')]   # (v2.19.1: the car top's exit swings in the game alone)
+        l = await L(); C = {c['id']: c for c in l['controls']}; check('its controls are there', len(C) == 29, len(C)); [C.pop(k) for k in ('climb',)]   # (only where the exit stands open)
         for i, c in C.items():
             await look(c); h = (await L())['hint']; check(f'{i}: found, and says what it does', h.startswith('E   '), repr(h))
         await look(C['hall']); await press(); await S(30); l = await L(); check('the hall button opens the doors', l['open'] == 1 and l['state']['lantern'], l['open'])
@@ -22,6 +22,8 @@ async def go():
         await look(C['light']); a = (await L())['state']['light']; await press(); b = (await L())['state']['light']; await press(); check('the light switch turns, and back', a and not b and (await L())['state']['light'])
         await look(C['open']); await key('keydown'); await S(200); a = (await L())['open']; await key('keyup'); await S(170); check('OPEN held keeps the door open; let go, it shuts', a == 1 and (await L())['open'] == 0)
         await look(C['b6']); await press(); await S(30); await look(C['close']); await press(8); await look(C['stop']); await press(); a = (await L())['open']; await S(20); b = await L(); check('STOP holds the door where it is', 0 < a < 1 and b['open'] == a and b['state']['stop'], a); await press(); await S(40); check('pulled out it goes on', (await L())['open'] == 0)
+        # v2.19.10: out through the ceiling's exit and back
+        q = {c['id']: c for c in (await L())['controls']}; await look(q['hatch'], 2.5); await press(); await S(60); f0 = await P.js('() => __WTC.feet()'); await look(q['climb'], 2.2); await P.js('() => __WTC.stand()'); await press(); await S(80); f1 = await P.js('() => __WTC.feet()'); check('up through the exit in its ceiling', f1[1] - q['hatch']['at'][1] > -0.5, [f0, f1, q['hatch']['at']])
         check('no errors', not [l for l in P.logs if 'error' in l.lower()], [l for l in P.logs if 'error' in l.lower()][:3])
     print(f"{'ALL OK' if all(R) else 'SOME FAILED'}: {sum(R)} of {len(R)}"); sys.exit(0 if all(R) else 1)
 asyncio.run(go())

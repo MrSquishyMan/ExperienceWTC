@@ -11,6 +11,12 @@ export function underfootOf(s: { tag: string; mat: string }): Underfoot | null {
   return /:grat/.test(s.tag) ? 'grate' : /stair|ladder/.test(s.tag) ? 'stair' : s.mat === 'checker_plate' ? 'plate' : 'steel';
 }
 
+/** what the shoe meets (WTCWays::UnderfootAt) */
+export function groundOf(s: { tag: string; mat: string }): string {
+  const m = s.mat; if (METAL.has(m)) return underfootOf(s) ?? 'steel';
+  return m === 'rock' ? 'stone' : /^(filter_stone|ballast)$/.test(m) ? 'gravel' : /^(fill|ground|rigid_insul)$/.test(m) ? 'soil' : /^(timber|plywood)$/.test(m) ? 'wood' : /^(porcelain|glass)$/.test(m) ? 'tile' : /^(hm_door|enamel)$/.test(m) ? 'steel' : 'concrete';
+}
+
 /** a transient: noise through a resonance at f (Hz, quality q), decaying with time constant tau (s), plus a sine body at fb (level body);
  *  dur seconds at the rate sr, its peak 1 */
 export function transient(sr: number, dur: number, f: number, q: number, tau: number, fb: number, body: number, seed: number): Float32Array {

@@ -6,6 +6,35 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
+## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.10) — B6 and B5: the user's list of 95 corrections
+
+Every item of the list built through; what still needs an answer stands at the head of `HANDOFF.md` §7.
+
+### Added
+
+- **The GitHub page does what the game does:** valves, switches, breakers, fans, cabinets, alarm, telephones, trench covers, hose bibbs, exit bars and their sounds.  Only the lit view and the menu's live panorama stay with the game.
+- **Conduits for every light and receptacle,** each circuit home to its closet; the feeders over the plenum hang from the ceiling and go on up to B4.
+- **Set points** on the temperature panels, which the air follows; the fire alarm's cabinets open, with lamps, relays and dials inside; ACK, SILENCE and RESET; pull stations at the exits.
+- **Air and dust at the outlets, water at the hose bibbs, steam** from the flash tanks' safety valves.
+- The 6" low pressure steam at the west wall; the water lines of revision 4 along the south wall.
+
+### Changed or corrected
+
+- **Nearly every duct built anew** after the plans and sections: bends, splits, drops, dampers, registers, ribs and collars.  A duct gives way to a column, never the other way.
+- **Pipes reach their beginning and end,** about a foot out through the outer walls; valves face the walkway, none stands upward where the room is low.
+- **Fans, motors, frames, springs and pads** after the user's photographs; telephones look like telephones and have cords; F.E. 50 and the sounds gone over.
+- ACR-S5-1's duct runs right under B4's steel over B5's west stair: one bends there, nobody crawls.
+- The blotchy flicker is gone in a still view and while walking; for a moment after a quick turn the light still settles.
+- The mouse stays in the window; switches and lights start as they stand.
+
+### Handed on
+
+- **For the user's review,** with two questions: B4's shaft walls (the daylight in the machine room comes down through B4's floor openings), and PATH's two large ducts against the rails, where the sheets do not agree.
+- ASSUMED: the conduits' ways, the pull stations' places, the middle rail's height, the insides of the panels (`HANDOFF.md` §8, v2.19.10).
+- Not packaged yet.
+
+---
+
 ## v2.18 — 2026-12-25 (v2.18.0's rest – v2.18.4) — B6 and B5: the machine room finished
 
 The user's review of the machine room, point by point, and what was still missing in it.

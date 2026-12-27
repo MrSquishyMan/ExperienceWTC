@@ -13,17 +13,18 @@ import { letter, textWidth } from '../gen/lettering';
 import { inch as i, add, sub, dot, cross, len, unit, pipeRun, hangLater, OD } from '../gen/mep';
 import P from '../../data/tower_a/b6_power.json';
 import S from '../../data/tower_a/b6_schedules.json';
+import LP from '../../data/tower_a/b6_lightpower.json';
 
 const O: V3 = [0, 0, 0], UP: V3 = [0, 1, 0], RED = 'valve_wheel', ON = 'black_paint', FACE: Record<string, V3> = { N: [0, 0, -1], S: [0, 0, 1], E: [1, 0, 0], W: [-1, 0, 0] };
 const at = (p: number[]): V3 => [p[0], yOf(p[1]), p[2]];
 /** a frame on a face: its middle, z to the right as one looks at it, y up, d out */
 const front = (w: World, o: V3, d: V3, src: string, tag: string) => new Kit(w, { o, z: cross(UP, d), y: UP, d }, src, `elec:b6:${tag}`);
 const text = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = 'enamel') => { const F = new Kit(K.w, { ...K.f, o: K.at(0, 0, d + i(0.07)) }, K.src, K.tag); letter(F, t, z, y, Math.min(h, room / textWidth(t)), i(0.07), mat, 'its letters', 'text', false, false, true); };
-type Kind = 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | 'stop' | 'start' | 'phone';
+type Kind = NonNullable<Door['plant']>['kind'];
 /** a handle that turns by E: built standing ON about `p` in the frame `K`, it goes to OFF by `turns` about `axis` */
 export function handle(w: World, K: Kit, z: number, y: number, d: number, build: (H: Kit) => void, axis: 'd' | 'z' | V3, turns: number, label: string, id: string, kind: Kind, on: boolean, system = 'E', push = 0) {
   const b = new World('handle'), H = new Kit(b, { ...K.f, o: O }, K.src, K.tag); build(H); const p = K.at(z, y, d), m = mover(w, b, () => ({ p, yaw: 0 }));
-  const q: Door = { leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: 1, open: on ? 1 : 0, target: on ? 1 : 0, label, locked: '', reach: 0.2, movers: [m], parts: m.parts, valve: { axis: axis === 'd' ? K.f.d : axis === 'z' ? cross(K.f.d, K.f.y) : K.dir(...axis), turns, rest: push && !on ? undefined : 1, ...(push ? { push } : {}) }, plant: { id, kind, system, normal: on } };
+  const q: Door = { leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: 1, open: on ? 1 : 0, target: on ? 1 : 0, label, locked: '', reach: 0.2, movers: [m], parts: m.parts, valve: { axis: axis === 'd' ? K.f.d : axis === 'z' ? cross(K.f.d, K.f.y) : K.dir(...axis), turns, rest: push && !on || kind === 'cover' || kind === 'station' ? undefined : 1, ...(push ? { push } : {}) }, plant: { id, kind, system, normal: on } };
   w.doors.push(q);
 }
 /** v2.18.2: a push button: its ring stays, its cap goes in */
@@ -102,10 +103,29 @@ export function buildElec(w: World): string {
   for (const s of P.stands as unknown as Stand[]) stand(w, s); for (const f of P.filters) filter(w, f as never); closet(w); for (const r of P.rooms) room(w, r as never);
   for (const r of P.receptacles as unknown as (Spot & { n: string; circuit: string })[]) { const K = front(w, at(r.at), r.out as V3, `E-A-2 rev 1: a duplex receptacle, ${r.n}, circuit ${r.circuit}`, 'receptacle'); K.box(-i(1.4), -i(2.3), 0, i(1.4), i(2.3), i(1.7), 'conduit_paint', 'its box, on the surface', 'box'); duplex(K, 0, 0, i(1.7)); }
   for (const s of P.sumps) sump(w, s as never);
-  for (const r of P.runs) {
+  bank(w);
+  for (const r of P.runs as unknown as { name: string; size: string; pts: number[][]; bend?: number; bank?: number }[]) {
     const pts = r.pts.map(at), T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), d = i(OD[r.size]); pts[0] = add(pts[0], T[0], i(0.5)); const L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
     const rr = Math.max(1, Math.min(6, ...L.map((l, k) => (l - 0.03) / d / ((k > 0 ? 1 : 0) + (k < L.length - 1 ? 1 : 0) || 0.1)))), src = `E-A-3 rev 1: ${r.name.replace(/^LP /, 'the filter of ')}, ${r.size}" rigid conduit (its size ASSUMED by the load)`;
-    try { mitred(w, [add(pts[0], T[0], -i(0.5)), pts[0]], d * 0.72, 'conduit_paint', `${src}: its locknut and bushing`, 'elec:b6:conduit:hub'); pipeRun(w, { src, tag: `elec:b6:conduit:${r.name.replace(/ /g, '_')}`, size: +r.size, ins: 0, mat: 'conduit_paint', pts, r: rr, what: 'rigid steel conduit', hang: 10 }); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
+    try { mitred(w, [add(pts[0], T[0], -i(0.5)), pts[0]], d * 0.518, 'conduit_paint', `${src}: its locknut and bushing`, 'elec:b6:conduit:hub'); pipeRun(w, { src, tag: `elec:b6:conduit:${r.name.replace(/ /g, '_')}`, size: +r.size, ins: 0, mat: 'conduit_paint', pts, r: r.bend ? r.bend / d : rr, what: 'rigid steel conduit', hang: r.bank ? undefined : 10, close: !!r.bank }); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
+  }
+  // v2.19.7 (the user: "No lights have conduits or any evidence of supplied power to them, nor do most receptacles"): from light to light and home to closet C (tools/plans/b6_lightpower.py)
+  const pull = LP.p as unknown as { at: number[]; out: number[] } | null; if (pull) { const K = front(w, at(pull.at), pull.out as V3, 'E-A-2 rev 1: the pull box P of LPC-1 and LPC-3 (its height and size ASSUMED)', 'pull_p'); K.box(-0.5, -0.5, 0.004, 0.5, 0.5, 0.33, 'panel_grey', 'its box', 'box'); K.box(-0.49, -0.49, 0.33, 0.49, 0.49, 0.34, 'panel_grey', 'its cover', 'cover'); for (const s of [-1, 1]) for (const e of [-1, 1]) K.slotted([s * 0.43, e * 0.43, 0.34], 1, i(0.4), 'satin_chrome', "its cover's screw", 'cover'); }
+  for (const r of LP.runs as unknown as { name: string; size: string; pts: number[][]; fa?: number; own?: string; lb?: number[][] }[]) {
+    const pts = r.pts.map(at), n = pts.length, T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), d = i(OD[r.size]), a = pts[0], b = pts[n - 1], tag = r.fa ? 'fa:b6:wire' : 'elec:b6:wire'; pts[0] = add(a, T[0], i(0.5)); const L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
+    // (a corner with no room for a bend, by a wall or a casing's sheet: a conduit body, a small box with its cover: it ends one stretch and begins the next)
+    const body = pts.map((p, k) => k > 0 && k < n - 1 && !!r.lb?.some(q => len(sub(at(q), p)) < 0.02)), cuts = [0, ...pts.flatMap((_, k) => body[k] ? [k] : []), n - 1];
+    const src = `${r.fa ? 'E-A-2 rev 1, E-A-98, E-A-130' : 'E-A-2 rev 1, E-A-3 rev 1 ("run exposed")'}: ${r.name}, ${r.size}" rigid conduit (its way ASSUMED)`;
+    try {
+      mitred(w, [a, pts[0]], d * 0.6, 'conduit_paint', `${src}: its locknut and bushing`, `${tag}:hub`);
+      for (let q = 0; q + 1 < cuts.length; q++) {
+        const h = d * 0.51, P = pts.slice(cuts[q], cuts[q + 1] + 1), l = L.slice(cuts[q], cuts[q + 1]), pull = (a: V3, b: V3): V3 => { const t = h / len(sub(b, a)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };   // (each stretch from its body's face)
+        if (q) { w.solid({ c: P[0], h: [h, h, h], mat: 'conduit_paint', src: `${src}: a conduit body at a corner with no room for a bend`, tag: `${tag}:body`, collide: false }); P[0] = pull(P[0], P[1]); }
+        if (q + 2 < cuts.length) P[P.length - 1] = pull(P[P.length - 1], P[P.length - 2]);
+        const rr = Math.max(1, Math.min(4.3 /* 4 1/2" for 3/4" conduit */, ...l.map((v, k) => (v - 0.03 - 2 * h) / d / ((k > 0 ? 1 : 0) + (k < l.length - 1 ? 1 : 0) || 0.1))));
+        pipeRun(w, { src, tag: `${tag}:${r.name.replace(/[^\w-]+/g, '_')}${q ? '_' + (q + 1) : ''}`, size: +r.size, ins: 0, mat: 'conduit_paint', pts: P, r: rr, what: 'rigid steel conduit', hang: r.own ? undefined : 10 });
+      }
+    } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
   }
   if (errors.length) throw new Error(errors.join('\n'));
   return `${P.mcc.length} motor control centres, ${P.tcp.length} temperature control panels, 3 panelboards, ${P.stands.length} motors' lock-out stations, ${P.runs.length} conduits, ${w.doors.filter(d => d.plant && d.plant.kind !== 'valve').length} switches and breakers`;
@@ -201,11 +221,30 @@ function tcp(w: World, t: { units: string[]; x: number[]; z: number[]; face: str
     K.box(c - room / 2 - i(0.2), b + i(75), 0, c + room / 2 + i(0.2), b + i(76.6), i(0.05), ON, 'a nameplate', 'plate'); text(K, u, c, b + i(75.45), i(0.7), room, i(0.05));
     pilot(K, c - i(1.7), b + i(72.2), 0, i(0.36), `RUN-${u}`); text(K, 'FAN', c + i(0.7), b + i(71.95), i(0.5), i(2.4), 0, ON);
     const R = reads(u), m = Math.max(1, Math.min(R.length, Math.floor((g - i(0.6)) / i(4.9)))); for (let q = 0; q < m; q++) { const z = c + (q - (m - 1) / 2) * i(4.9); dial(w, K, z, b + i(66.6), 0, i(1.75), u, R[q][0]); text(K, R[q][1], z, b + i(62.6), i(0.5), i(3.6), 0, ON); }
-    // its controllers: a receiver controller to a gauge, a relay under each; the tubes up to the gauges and down to the header
-    const mc = Math.max(1, Math.min(R.length, Math.floor((g - i(1.2)) / i(4.9)))), yc = b + i(41), yr = b + i(27); for (let q = 0; q < mc; q++) {
-      const z = c + (q - (mc - 1) / 2) * i(4.9), A = i(1.75), C = i(2.4), d1 = P1 + i(2.1); K.box(z - A, yc - C, P1, z + A, yc + C, d1, 'panel_grey', `${u}: a receiver controller`, 'controller'); K.box(z - A + i(0.25), yc - i(0.2), d1, z + A - i(0.25), yc + C - i(0.3), d1 + i(0.06), 'gauge_face', "its controller's scale", 'controller'); K.box(z - i(0.04), yc - i(0.05), d1 + i(0.06), z + i(0.04), yc + C - i(0.6), d1 + i(0.1), 'fa_red', "its set point", 'controller'); K.turn([z, yc - i(1.25), d1], 'd', [[0, i(0.62)], [i(0.5), i(0.55)]], ON, "its controller's knob", 'controller'); text(K, `TC-${j + 1}${'ABC'[q]}`, z, yc + C + i(0.45), i(0.55), i(3), P1, ON);
-      K.turn([z, yr, P1], 'd', [[0, i(1.1)], [i(0.9), i(1.1)], [i(1), i(0.8)], [i(1.7), i(0.8)]], 'cast_iron', `${u}: a relay`, 'relay'); const tube = (zt: number, a: number, e: number, mat: string, r = 0.125) => K.turn([zt, 0, P1 + i(0.45)], 'y', [[a, i(r)], [e, i(r)]], mat, 'an air tube, 1/4"', 'tube');
-      tube(z - i(1.2), yc + C, head - i(2), 'copper'); tube(z + i(1.35), yc + C + i(1.4), head - i(2), 'rubber'); tube(z - i(0.55), yr + i(1.12), yc - C, 'rubber'); tube(z + i(1.35), yM, yc - C, 'copper'); tube(z - i(0.4), yM, yr - i(1.12), 'copper'); for (const zt of [z + i(1.35), z - i(0.4)]) if (Math.abs(zt - zR) > i(1.5) && Math.abs(zt - zC) > i(1)) K.turn([zt, yM, P1 + i(0.58)], 'd', [[0, i(0.125)], [i(0.98), i(0.125)]], 'copper', 'its tube to the header', 'tube');
+    // v2.19.8 (the user: "There is no actual control of temperature in the cabinet"; "the insides of the temp control units are in the manual 15"): after Manual No. 15's figures 4.14 and 4.25, a local control
+    //   panel's inside: receiver controllers (a black casting, its bellows, the white scale plate, the set point's slide, a gauge), under them the proportional relays, each with its pair of gauges; the first controller's
+    //   knob sets the supply air's temperature.  Which controllers each unit has: ASSUMED after its coils (E-A-3 shows the panels only)
+    const NAME: Record<string, string> = { temp: 'SUPPLY AIR', chw: 'COOLING COIL', stm: 'PREHEAT COIL', air: /^AC?S|^VS/.test(u) ? 'DAMPERS' : 'RETURN AIR' }, cols = R.length > 3 ? 2 : Math.max(1, Math.min(2, Math.floor((g - i(1.5)) / i(9.6)))), pitch = i(Math.ceil(R.length / cols) > 2 ? 8.2 : 9.6), cw = Math.min(i(4.1), (g - i(1.2)) / cols / 2 - i(0.35));
+    const s0 = Math.min(i(6.4), g / 3.2), sh = Math.min(i(1.3), s0 / 2 - i(0.3)), SW = R.length > 2 ? [-1, 0, 1].map(n => [c + n * s0, sh]) : [];   // (the three relays under them: a gauge's tube over one of them ends in it, and one goes on from it to the main)
+    R.forEach((q, k) => {
+      const z = c + (k % cols - (Math.min(cols, R.length) - 1) / 2) * (2 * cw + i(1.1)), y = b + i(52.5) - Math.floor(k / cols) * pitch, f = P1, S = cw / i(4.1), X = (v: number) => z + i(v) * S, W2 = `${u}: a receiver controller, ${NAME[q[0]].toLowerCase()}`, set = q[0] === 'temp' && /^ACS|^VS/.test(u);
+      K.box(X(-4.1), y - i(2.6), f, X(4.1), y + i(2.2), f + i(1.1), ON, W2, 'controller'); for (let e = 0; e < 3; e++) { const t: [number, number][] = [[-i(0.6), i(0.3) * S]]; for (let v = 0; v < 6; v++) t.push([i(-0.3 + v * 0.5), i(0.38) * S], [i(-0.05 + v * 0.5), i(0.28) * S]); t.push([i(3.1), i(0.24) * S]); K.turn([X(-3.5 + e * 0.95), y, f + i(1.5)], 'y', t, 'brass', "its controller's bellows", 'controller'); }
+      K.box(X(-0.6), y - i(0.9), f + i(1.1), X(3.9), y + i(2), f + i(1.18), 'gauge_face', "its controller's scale plate", 'controller'); if (!set) for (const v of [0.3, 1, 1.4]) K.box(X(0), y + i(v), f + i(1.18), X(2.6 + v), y + i(v + 0.12), f + i(1.26), ON, 'its lettering', 'controller');
+      K.box(X(-4.3), y - i(2.35), f + i(1.1), X(4.3), y - i(1.75), f + i(1.55), 'aluminum', "its set point's slide", 'controller'); K.box(X(-1.1 + k), y - i(2.5), f + i(1.55), X(-0.5 + k), y - i(1.6), f + i(1.8), 'brass', "its slide's block", 'controller'); for (const e of [-1, 1]) K.slotted([X(e * 3.8), y - i(1.35), f + i(1.1)], 1, i(0.26), 'satin_chrome', 'its screw', 'controller');
+      K.box(X(-2.6), y - i(4), f, X(2.6), y - i(3), f + i(0.06), ON, 'its nameplate', 'plate'); text(K, NAME[q[0]], z, y - i(3.75), i(0.5), i(4.9) * S, f + i(0.06));
+      if (set) {
+        dial(w, K, X(2.2), y + i(0.55), f + i(1.18), i(1.02) * S, u, 'set'); text(K, 'SET', X(0.35), y + i(0.35), i(0.42), i(1) * S, f + i(1.18), ON);
+        handle(w, K, X(2.2), y + i(0.55), f + i(1.18) + i(0.75), H => { H.turn(O, 'd', [[0, i(0.36) * S], [i(0.42), i(0.33) * S]], ON, "its set point's knob", 'controller'); H.box(-i(0.035), i(0.02), i(0.42), i(0.035), i(0.3) * S, i(0.45), 'enamel', "its knob's mark", 'controller'); }, 'd', 1 / 12, `the set point of ${u}'s supply air`, `SET-${u}`, 'set', false, 'SET');
+      }
+      dial(w, K, X(3.1), y + i(3.35), f + i(0.5), i(0.72) * S, u, q[0]); const tube = (zt: number, y0: number, y1: number, r = 0.125) => K.turn([zt, 0, f + i(0.45)], 'y', [[Math.min(y0, y1), i(r)], [Math.max(y0, y1), i(r)]], 'rubber', 'an air tube, 1/4", black', 'tube'); if (Math.floor(k / cols) === 0) for (const v of [-3.4, -2.4, -1.5]) tube(X(v), y + i(2.2), head - i(2));
+      // its proportional relay with two gauges
+      const zr = c + (k - (R.length - 1) / 2) * Math.min(i(6), (g - i(0.8)) / R.length), rr = Math.min(i(1.7), (g - i(1.2)) / R.length / 2 - i(0.15)), yr = b + i(29), pg = Math.min(i(1.05), rr * 0.53);
+      K.turn([zr, yr, f], 'd', [[0, rr * 0.7], [i(0.8), rr * 0.7], [i(0.9), rr], [i(1.5), rr], [i(1.75), rr * 0.82]], 'aluminum', `${u}: a proportional relay, ${NAME[q[0]].toLowerCase()}`, 'relay'); K.turn([zr, yr, f + i(1.75)], 'd', [[0, i(0.22)], [i(0.12), i(0.18)]], 'satin_chrome', "its relay's screw", 'relay'); K.box(zr - i(0.3), yr - i(4), f, zr + i(0.3), yr - rr * 0.7, f + i(0.5), 'aluminum', "its relay's manifold", 'relay');
+      K.box(zr - rr * 0.8, yr + rr + i(0.3), f, zr + rr * 0.8, yr + rr + i(0.95), f + i(0.06), ON, 'its nameplate', 'plate'); text(K, NAME[q[0]].split(' ')[0], zr, yr + rr + i(0.45), i(0.36), rr * 1.5, f + i(0.06));
+      for (const e of [-1, 1]) { const zg = zr + e * pg * 1.02, yg = yr - i(4); K.turn([zg, yg, f + i(0.5)], 'd', [[0, pg * 0.9], [i(0.3), pg * 0.9], [i(0.36), pg * 0.82]], 'satin_chrome', "a relay's gauge", 'relay'); K.turn([zg, yg, f + i(0.86)], 'd', [[0, pg * 0.76], [i(0.08), pg * 0.76]], 'gauge_face', "a relay's gauge, its dial", 'relay'); K.box(zg - i(0.03), yg - pg * 0.1, f + i(0.94), zg + i(0.03), yg + pg * 0.6, f + i(1.02), ON, "a relay's gauge, its pointer", 'relay'); tube(zg, SW.some(q => Math.abs(q[0] - zg) < q[1] + i(0.15)) ? b + i(20.5) : yM, yg - pg * 0.9); }
+    });
+    if (R.length > 2) {   // (figure 4.14: the winter / summer relay and the selector relay; the smoke purge relay, added later)
+      for (const [n, t] of [[-1, 'WINTER / SUMMER'], [0, 'SELECTOR'], [1, 'SMOKE PURGE']] as [number, string][]) { const z = c + n * s0, y = b + i(19.4), h = sh; K.turn([z, 0, P1 + i(0.45)], 'y', [[yM, i(0.125)], [y - i(1.1), i(0.125)]], 'rubber', 'an air tube, 1/4", black', 'tube'); K.box(z - h, y - i(1.1), P1, z + h, y + i(1.1), P1 + i(1.4), 'black_paint', `${u}: the ${t.toLowerCase()} relay`, 'relay'); K.box(z - h * 0.8, y - i(0.2), P1 + i(1.4), z + h * 0.8, y + i(0.8), P1 + i(1.46), 'brass', "its relay's cap", 'relay'); text(K, t, z, y + i(1.35), i(0.34), 2 * h, P1, ON); }
     }
   });
 }
@@ -253,6 +292,17 @@ const LTG = 'core and plenum lighting', MER = 'M.E.R. lighting', CR = 'core and 
 const LPC: Circuit[] = [[1, 20, 1, LTG], [2, 20, 1, MER], [3, 20, 1, LTG], [4, 20, 1, MER], [5, 20, 1, `${LTG}, spare`], [6, 20, 1, MER], [7, 20, 1, MER], [8, 20, 1, 'spare'], [9, 20, 1, MER], [10, 20, 1, 'spare'], [11, 20, 1, MER], [12, 20, 1, 'spare'], [13, 20, 1, 'spare'], [14, 20, 1, 'spare'], [15, 20, 1, 'spare'], [16, 20, 1, 'spare'], [17, 20, 1, 'spare'], [18, 20, 1, 'spare'], [19, 15, 3, 'condensate pit sump pump, north'], [20, 15, 3, 'condensate pit sump pump, south'], [21, 30, 3, 'spare'], [22, 50, 3, 'spare']];
 const RPC: Circuit[] = [...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((n): Circuit => [n, 15, 1, CR]), [14, 20, 1, 'sump pump, freight elevator 50\'s pit'], [15, 15, 1, CR], ...[16, 17, 18, 19].map((n): Circuit => [n, 15, 1, 'spare']), [20, 50, 3, 'spare'], [21, 15, 1, 'spare'], [23, 15, 1, 'spare']];
 const ERPC: Circuit[] = [[1, 15, 1, ST], [2, 15, 1, CMR], [3, 15, 1, ST], [4, 15, 1, CMR], [5, 15, 1, ST], ...[6, 7, 8, 9, 10].map((n): Circuit => [n, 15, 1, CMR]), [11, 15, 1, XFER], [12, 15, 1, 'spare'], [13, 15, 1, XFER], [14, 15, 1, 'spare'], [15, 15, 1, XFER], [16, 20, 2, 'smoke detector control panel'], [17, 15, 1, 'spare'], [18, 15, 1, ST], [19, 15, 1, 'spare'], [20, 15, 1, ST], [21, 15, 1, 'spare'], [22, 15, 1, ST], [23, 15, 1, 'spare']];
+/** v2.19.7: E-A-3 rev 1's bank of the emergency feeders: the pull and splice box in the west wall, what holds the two rows under the steel (a channel on two rods, flat bars between the conduits, a plate under them: ASSUMED) */
+function bank(w: World) {
+  const [x0, y0, z0, x1, y1, z1] = P.splice, B = new Kit(w, { o: [x0, yOf(y0), (z0 + z1) / 2], z: [0, 0, 1], y: UP, d: [1, 0, 0] }, 'E-A-3 rev 1, note 8: "terminate in pull & splice box with provisions for future splice"; the emergency switchboard is beyond it (its depth and height ASSUMED)', 'elec:b6:splice'), H = y1 - y0, W = (z1 - z0) / 2, D = x1 - x0; B.collide = true;
+  B.box(-W, 0, 0, W, H, D - i(0.12), 'panel_grey', 'its body', 'body'); B.collide = false; for (const s of [-1, 1]) { const a = s < 0 ? -W + i(0.4) : i(0.2), b = s < 0 ? -i(0.2) : W - i(0.4); B.box(a, i(0.5), D - i(0.12), b, H - 1.15, D, 'panel_grey', 'its cover', 'cover'); for (const z of [a + i(1.2), b - i(1.2)]) for (const y of [i(1.8), (H - 1.15) / 2, H - 1.15 - i(1.3)]) B.turn([z, y, 0], 'd', [[D, i(0.32)], [D + i(0.12), i(0.32)]], 'satin_chrome', "a screw of its cover", 'screw'); }
+  const R = P.runs.filter(r => (r as { bank?: number }).bank && r.pts.length === 3) as unknown as { pts: number[][] }[], zs = R.slice(0, 9).map(r => r.pts[0][2]), xs = R.slice(0, 9).map(r => r.pts[1][0]), hi = R[0].pts[0][1], lo = R[9].pts[0][1], r = i(2), W1 = 'what holds the feeders under the steel (ASSUMED)';
+  const hold = (o: V3, side: V3, d: V3, m: number[]) => { const K = new Kit(w, { o, z: side, y: UP, d }, 'E-A-3 rev 1: "run up high against ceiling steel"', 'elec:b6:bank'), a = m[0] - 0.24, b = m[8] + 0.24, top = hi + r + i(0.1), t = i(0.12), T = top + i(0.8);
+    K.box(a - 0.1, yOf(top), -i(0.8), b + 0.1, yOf(T), i(0.8), 'galv_deck', `${W1}: a channel`, 'hanger'); K.box(a, yOf(lo - r - t), -i(0.8), b, yOf(lo - r), i(0.8), 'galv_deck', `${W1}: a plate`, 'hanger');
+    for (let k = 0; k <= 9; k++) { const z = k === 0 ? a + i(0.1) : k === 9 ? b - i(0.1) : (m[k - 1] + m[k]) / 2; K.box(z - i(0.08), yOf(lo - r), -i(0.6), z + i(0.08), yOf(top), i(0.6), 'galv_deck', `${W1}: a flat bar`, 'hanger'); }
+    for (const z of [a - 0.05, b + 0.05]) { K.turn([z, 0, 0], 'y', [[yOf(T), i(0.19)], [yOf(262.75), i(0.19)]], 'galv_deck', `${W1}: a rod`, 'hanger'); K.turn([z, 0, 0], 'y', [[yOf(top) - i(0.3), i(0.4)], [yOf(top), i(0.4)]], 'galv_deck', 'its nut', 'hanger'); } };
+  for (let x = -96.5; x < 4; x += 9.05) hold([x, 0, 0], [0, 0, 1], [1, 0, 0], zs); hold([0, 0, 8.6], [1, 0, 0], [0, 0, 1], xs);
+}
 function closet(w: World) {
   const C = P.closet, s = "closet C, sub-level 5 (E-A-86 rev 1, E-A-115 rev 1)", mid = (a: number[]) => (a[0] + a[1]) / 2;
   panel(w, 'LPCSL5A', 'LPC', [mid(C.lpc), yOf(245), C.z[0]], [0, 0, 1], C.lpc[1] - C.lpc[0], C.z[1] - C.z[0], LPC, '480/277 V, 225 A mains, a 200 A fused switch', 'its main switch, 200 A', 'F-LCAL-5', s);

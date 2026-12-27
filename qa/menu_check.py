@@ -72,7 +72,8 @@ async def menu_checks(check):
         d1 = await P.js('() => __WTC.drawn'); await pg.keyboard.down('w'); await asyncio.sleep(2); d2 = await P.js('() => __WTC.drawn'); await pg.keyboard.up('w')
         await asyncio.sleep(1); d3 = await P.js('() => __WTC.drawn'); await asyncio.sleep(2); d4 = await P.js('() => __WTC.drawn')
         still, moving, after = (d1 - d0) / 2, (d2 - d1) / 2, (d4 - d3) / 2
-        check('walk: the view stays live standing still, and follows a step with no click', still >= 1 and moving > 2 * max(still, after) and after >= 1, f'frames a second: still {still:.1f}, walking {moving:.1f}, still again {after:.1f}')
+        check('walk: the view stays live standing still, and follows a step with no click', still >= 1 and moving >= 20 and after >= 1,   # (v2.19.10: machines in view keep it drawing while one stands; under 20 a second walking something costs too much: it was 9 once)
+              f'frames a second: still {still:.1f}, walking {moving:.1f}, still again {after:.1f}')
         errs = [l for l in P.logs if ('error' in l.lower() or 'pageerror' in l) and 'favicon' not in l.lower()]
         check('walk: frames drawn without errors; no page errors', not errs, '; '.join(errs)[:300])
 

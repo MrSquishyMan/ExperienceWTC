@@ -44,6 +44,7 @@ for (k, e), n in ends.items():
     if r := re.search(r'(RCS-S5-\d+)$', name(k)): loads.append([n, f'STM-{r[1]}']); continue
     if F == 'CW' and (c := re.search(r'column (\d+)$', name(k))): loads.append([n, f'HB-{c[1]}']); continue
     if F == 'CW' and 'from SL' in name(k) and not outside(q): loads.append([n, 'HB-1102' if 'SL-1' in name(k) else 'HB-1201']); continue
+    if 'fill header' in name(k): loads.append([n, "=the four outlets for the chilled water's fill"]); continue
     if 'fill outlet' in name(k) or 'fill connection' in name(k): loads.append([n, "=the chilled water's fill connection"]); continue
     if 'vent of the flash tank' in name(k): loads.append([n, '=' + name(k)[3:]]); continue
     if ', east' in name(k): loads.append([n, '=the capped branch to the east side']); continue
@@ -51,7 +52,7 @@ for (k, e), n in ends.items():
     if 'coil pump' in name(k): continue   # (the pump stands between its two pipes)
     if rows[k].get('end') not in ('blind', 'spill', 'flange'): print('  an end that joins nothing:', name(k), q)
 src = lambda *names: [end_of(n, 0) for n in names]
-sources = src('30" CHWS-L', '30" CHWR-L', '24" CHWS-H', '24" CHWR-H', '16" HPS', '4" cold water main')
+sources = src('30" CHWS-L', '30" CHWR-L', '24" CHWS-H', '24" CHWR-H', '16" HPS', '10" HPS to the reducing station', '4" cold water main')
 joins.append(sorted((end_of('14" LPS to the east', -1), end_of('14" LPS, north main', 0))))
 for r in ('1" cold water from SL-2', '3/4" cold water from SL-1', '1" cold water from SL-4'): joins.append(sorted((end_of('4" cold water main', -1), end_of(r, 0))))
 joins.append(sorted((end_of('2 1/2" cold water to SL-3', -1), end_of('3/4" cold water from SL-3', 0))))

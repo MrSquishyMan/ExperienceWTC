@@ -209,3 +209,13 @@ list of lighting faults, the lowest machine.
 - With it the constant for the night (`wtc.DuskEV`, 1.5) is not needed: 0.  The night's floor is 3 stops under the day's (`wtc.NightAdaptEV`; 1.5 before).  By 23:00 the site is 1.4 stops darker than it was, its outline still told from the sky.
 - The large dark areas keep all their contrast (`wtc.LocalDark` 1; 0.75 before).  Speeds: 3 stops a second into the light, 0.6 into the dark (`wtc.EyeToLight`, `wtc.EyeToDark`; ASSUMED: some fifteen seconds from the street into a basement).  The half hour of true dark adaptation is not modelled.
 - Seen side by side at 8:00: B6, B2, B3, B5, under Floor 7, the pit under FE 50 (0.005 cd/m2: black, the flashlight shows it), outside at 8:00, 19:30 and 23:00.
+
+## v2.19.9: the blotches again, and the "leak" (measured)
+
+- The user (item 7): "light leakage through the perimeter wall of Tower 1 into the mechanical room AND some of the randomized blotchy flickers are returning".  All the figures: `docs/bench/v2.19.9_steady_rtx5080.txt` (three places on B4, one on B6; Epic, 1600 x 900).
+- *The blotches:* the store Lumen keeps the lit surfaces in was full, the site having grown: 30.5 M texels wanted on B4 and 27.4 M on B6, room for 26 M.  Walking about, it dropped 556 - 887 levels of detail and took them up again.
+  Now 6144 at Epic (5120 at High, not measured by itself): none dropped; what comes into view is drawn into it four times as fast.  B4 by the north wall, off the settled light a second and a bit after a walk (64 frames): 4.1 - 5.1 % -> 3.5 - 3.6 %; standing 1.0 - 1.55 -> 0.96 - 0.98 %.
+  B4's other place and B6: no worse, within what two runs of the same setting differ by.  Cost: 0 - 0.3 ms a frame.
+- **Not cured:** the first moments after a quick turn (9 - 11 % off, 5 - 7 % after 16 frames) are as they were.
+- Tried and left: lights worked out at the ray's end (no steadier, twice the time a frame), a longer mean (worse after a turn), 8192 (slower to settle), the distant light renewed faster still (no gain).
+- *The light through the wall:* the perimeter wall itself is shut but for hairlines (`tools/plans/leak_check.ts` sends rays through the built site).  The daylight comes down through B4's floor openings along the perimeter, B4 having no shaft walls yet: open for the user (A-A-8's shaft walls now, or with B4's architecture).

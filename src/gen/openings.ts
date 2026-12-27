@@ -6,7 +6,7 @@ import { FACE, solidAABB, type Solid, type World } from '../world/world';
 import { solidFace, MAX_CUTS, type Plane } from '../world/cutgeom';
 
 /** what may be opened */
-export const OPENS = /^arch:(b6w|fdn:wall|fdn:slab|fdn:pad|b5:slab|b5:pad|b4:slab)(:|$)|:ahu:.*:casing/;
+export const OPENS = /^arch:(b6w|fdn:wall|fdn:slab|fdn:pad|b5:slab|b5:pad|b4:slab)(:|$)|:ahu:.*:(casing|safing)/;
 /** along axis k (0 x, 1 y, 2 z) from `from` to `to` (world); round: a regular polygon of n sides, `r` to its flats; else a rectangle of half sizes hu, hv along the two other axes (in x, y, z order) */
 export interface Opening { /** the frame it is given in, where it is not the world's: three axes; c, from, to are measured along them */ F?: [V3, V3, V3]; k: 0 | 1 | 2; c: V3; from: number; to: number; round?: { n: number; r: number }; rect?: [number, number];
   /** v2.18.1: what it is cut into, by tag, where that is not every wall, slab and casing */ on?: (s: Solid) => boolean }
