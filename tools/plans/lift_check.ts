@@ -2,14 +2,14 @@
 //   npx esbuild tools/plans/lift_check.ts --bundle --platform=node --format=esm --loader:.json=json --outfile=... ; node ...
 import { World } from '../../src/world/world';
 import { buildFe50 } from '../../src/building/fe50';
-import { atRest, bell, DWELL, lit, press, release, stepLift, TRAVEL, type LiftState } from '../../src/gen/lift';
+import { atRest, bell, DWELL, hintOf, KEYED, lit, offered, press, release, stepLift, TRAVEL, type LiftState } from '../../src/gen/lift';
 import { stepDoor } from '../../src/gen/door';
 const w = new World('lift'); buildFe50(w); const l = w.lifts[0]; let bad = 0, n = 0;
 const fresh = (o: Partial<LiftState> = {}, open = 0) => { l.state = { ...atRest(), ...o }; for (const d of l.doors) { d.open = d.target = open; d.hold = false; } };
 const run = (sec: number, inWay = false) => { for (let t = 0; t < sec; t += 0.02) { stepLift(l, 0.02, inWay, true); for (const d of l.doors) stepDoor(d, 0.02, null); } };
 const open = () => l.doors[0].open, ok = (what: string, v: boolean) => { n++; if (!v) { bad++; console.log('FAIL  ', what, JSON.stringify(l.state), open()); } };
 const ids = l.controls.map(c => c.id);
-ok('21 controls, each once', ids.length === 21 && new Set(ids).size === 21); ok('each has its pieces', l.controls.every(c => c.parts.length > 0)); ok('each glow has its pieces', Object.values(l.glow).every(g => g.length > 0));
+ok('29 controls, each once', ids.length === 29 && new Set(ids).size === 29); ok('each has its pieces', l.controls.every(c => c.parts.length > 0 || ['hkey', 'hin', 'climb'].includes(c.id))); ok('what turns has its pieces', l.spins.length === 2 && l.spins.every(s => s.parts.length > 4)); ok('the telephone has its cord', (l.controls.find(c => c.id === 'phone')!.cord?.parts.length ?? 0) > 200); ok('each glow has its pieces', Object.values(l.glow).every(g => g.length > 0));
 ok('no floor but B6 can be called', !ids.some(q => /^\d|^b[1-5]$/.test(q)));
 fresh(); ok('at rest: shut, dark lantern, light and fan on', open() === 0 && !lit(l, 'lantern') && l.state.light && l.state.fan && !bell(l.state));
 press(l, 'hall'); ok('the hall button: one stroke of the bell, the lantern, the call', l.state.chimes === 1 && lit(l, 'lantern') && l.state.b6); run(1.5); ok('the door opens, the call is answered', open() === 1 && !l.state.b6);
@@ -36,4 +36,11 @@ press(l, 'open'); run(1); ok('away from its landing the door stays locked', open
 press(l, 'up'); run(12); ok('it stops where the shaft is built to', pos() === TRAVEL.top); release(l); press(l, 'stop'); press(l, 'down'); run(2); ok('STOP holds it', pos() === TRAVEL.top); release(l); press(l, 'stop'); press(l, 'down'); run(1); press(l, 'stop'); const at2 = pos(); run(1); ok('STOP on the way: it stands at once', pos() === at2 && at2 < TRAVEL.top); press(l, 'stop'); release(l);
 press(l, 'limit'); press(l, 'down'); run(12); ok('the limits bypassed: 6" past B6', Math.abs(pos() + TRAVEL.over) < 1e-9); release(l); press(l, 'open'); run(1); ok('and there too the door stays locked', open() === 0); release(l); press(l, 'limit'); press(l, 'up'); run(3); release(l); run(1);
 press(l, 'hall'); run(1); ok('no hall call on inspection', !l.state.b6); press(l, 'insp'); press(l, 'hall'); ok('off inspection the hall call is taken', l.state.b6 && open() === 0); run(9); ok('it comes back to B6 by itself and opens', pos() === 0 && open() === 1 && !l.state.b6); run(12); ok('and is in service again', open() === 0);
+// v2.19.1: the roof's station, the emergency exit, the hoistway's key
+const con = (id: string) => l.controls.find(c => c.id === id)!;
+fresh(); press(l, 'tup'); run(3); release(l); ok('the roof\'s UP does nothing in normal service', pos() === 0); press(l, 'tinsp'); ok('its lamp', lit(l, 'tlamp')); press(l, 'hall'); run(1.5); ok('no hall calls while the roof has it', open() === 0);
+press(l, 'tup'); run(12); ok('the roof\'s UP takes it as high as somebody on it has room for', pos() === TRAVEL.roof); release(l); press(l, 'up'); run(1); release(l); ok('the cab\'s UP is dead then', pos() === TRAVEL.roof); press(l, 'tdown'); run(2); const at3 = pos(); ok('DOWN', at3 < TRAVEL.roof); press(l, 'tstop'); run(1); ok('its STOP holds it', Math.abs(pos() - at3) < 1e-9 && l.state.vel === 0); press(l, 'tstop'); release(l); press(l, 'tinsp'); run(9); ok('back in normal service it comes home', pos() === 0);
+fresh(); ok('no way through the exit while it is shut', !offered(l, con('climb'))); press(l, 'hatch'); ok('open: one climbs through', l.state.hatch && offered(l, con('climb'))); ok('its hint', hintOf(l, con('hatch')) === 'shut the emergency exit');
+fresh(); press(l, 'hkey'); run(1.5); ok('the key opens the hoistway door alone, not all the way', Math.abs(open() - KEYED) < 1e-9 && l.doors.every(d => d.only) && l.doors.every(d => d.movers[1].car)); run(30); ok('it stays open', open() > 0.5); press(l, 'hall'); press(l, 'b6'); run(1); ok('the car does not answer', Math.abs(open() - KEYED) < 1e-9);
+press(l, 'hin'); run(0.4); run(0.1, true); run(1.5, true); ok('shut on somebody: it opens again', Math.abs(open() - KEYED) < 1e-9); press(l, 'hkey'); run(2); ok('shut with the key, in service again', open() === 0 && !l.state.key && !l.doors[0].only); press(l, 'hall'); run(1.5); ok('and it answers', open() === 1); press(l, 'hkey'); ok('no key while it stands open', !l.state.key);
 console.log(bad ? `${bad} of ${n} FAILED` : `ok     the elevator's controls: all ${n} tries as Manual No. 20 has them`); process.exitCode = bad ? 1 : 0;

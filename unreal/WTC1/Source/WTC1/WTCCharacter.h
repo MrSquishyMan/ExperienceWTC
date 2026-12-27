@@ -99,6 +99,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	FString GetUnderfoot() const;
 
+	/** v2.19.1: the steps heard since last asked, by what they were on ("concrete 12, stair 8") */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	FString TakeSteps() const;
+
 	/** how many the map has: 0 ladders, 1 steep stairs, 2 boxes round gratings and stairs (-1: no ways in the map) */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	int32 CountWays(int32 What) const;
@@ -169,8 +173,12 @@ private:
 	/** the ladder in hand, the steep stair the body is on (-1: none) */
 	int32 LadderIdx = -1, ClimbIdx = -1;
 	/** a short move on to a ladder, or off it at an end (with a hop) */
-	struct FMove { FVector From = FVector::ZeroVector, To = FVector::ZeroVector; float T = 0.f, Dur = 0.3f; bool bOff = false; };
+	struct FMove { FVector From = FVector::ZeroVector, To = FVector::ZeroVector; float T = 0.f, Dur = 0.3f; bool bOff = false; /** v2.19.1: by way of this point (through the elevator's emergency exit) */ bool bVia = false; FVector Via = FVector::ZeroVector; };
 	TOptional<FMove> Mv;
+	/** v2.19.1: the feet's sounds: where they were, how far since the last one, how fast they fell (ft, ft a second) */
+	void Steps(float Dt);
+	FVector StepAt = FVector::ZeroVector;
+	float Walked = 0.f, Fell = 0.f;
 	FString Hint;
 	bool bSpaceWas = false;
 

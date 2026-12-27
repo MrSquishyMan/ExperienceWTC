@@ -37,6 +37,11 @@ public:
 	/** the volume a category's sounds play at now (Master x the category's: what the audio device was given), -1 for a name it does not know */
 	float GetPlayedVolume(const FString& Category) const;
 
+	/** v2.19.1: a step: on what (WTCWays: concrete, tile, grate, stair, plate, steel, rung ...), how (walk, run, soft, land), how hard; the left foot's takes and the right's by turns */
+	void PlayStep(const FString& On, const FString& Gait, float Gain);
+	/** what has been stepped on since last asked: "concrete 12, stair 8", for the scripts */
+	FString TakeSteps();
+
 	/** v2.7.11: the sounds loaded and the classes: what a packaged game found cooked */
 	int32 CountSounds() const { return Waves.Num(); }
 	int32 CountClasses() const { return Classes.Num(); }
@@ -54,5 +59,9 @@ private:
 	TArray<TObjectPtr<USoundWave>> Waves;
 
 	float Master = 1.f;
+	UPROPERTY()
+	TMap<FString, TObjectPtr<USoundWave>> Takes;
+	TMap<FString, int32> Stepped;
+	int32 Foot = 0;
 	TMap<FString, float> Applied;
 };

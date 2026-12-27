@@ -6,7 +6,7 @@ import { turned, type World, type Solid } from '../world/world';
 /** pieces that move as one */
 /** press: v2.15.17, an exit device's crossbar on its levers: how far (radians, about the leaf's length through the group's pivot) it goes in when pushed.  The game shows it (WTCDoor); the page has it at rest */
 /** roll: v2.19.0, a pair of lever handles on their spindle: how far (radians) they turn down about the leaf's thickness (the group's own x) when the leaf is opened, from either side */
-export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number; roll?: number }
+export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number; roll?: number; /** v2.19.1: a coiled cord, its group's pivot at its fixed end a: its other end b (the building's frame) goes with the handle: it is drawn out and turned (the game; WTCDoor) */ cord?: { b: V3 }; /** v2.19.1: an elevator car's own leaf: it stays shut while the hoistway's is opened with its key (Door.only) */ car?: boolean }
 export interface Door {
   /** the leaf's first piece; hinge: its pivot at the leaf's foot; swing +1 / -1: which way it opens (rotation sign) */
   leaf: Solid; hinge: V3; closedYaw: number; swing: number; open: number; target: number; label: string;
@@ -23,9 +23,9 @@ export interface Door {
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
   valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1; /** v2.18.2: a button: how far (ft) it goes in along `axis` instead of turning */ push?: number };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
-  lift?: boolean; hold?: boolean;
+  lift?: boolean; hold?: boolean; /** v2.19.1: opened with the hoistway's key: the car's leaf stays */ only?: boolean;
   /** v2.17.0: a valve's or a switch's place in the plant (its state is kept by this name, so that it can act on other things: WTCPlant); normal: open (on) in ordinary running */
-  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start'; system: string; normal: boolean };
+  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start' | /** v2.19.1: a telephone's handset (on: lifted off) */ 'phone'; system: string; normal: boolean };
   /** why it does not open ('' it opens) */
   locked: string;
 }
@@ -46,7 +46,7 @@ export const carried = (o: V3, p: V3, yaw: number): V3 => { const c = Math.cos(y
 /** put the leaf and its arms where the opening says; `move` tells the renderer (World.moveSolid) */
 export function placeDoor(d: Door, move?: (id: number, c: V3, yaw: number) => void) {
   for (const m of d.movers) {
-    const { p, yaw } = m.at(d.open);
+    const { p, yaw } = m.at(m.car && d.only ? 0 : d.open);
     for (const q of m.parts) { const c = carried(q.o, p, yaw); if (move && q.s.id >= 0) move(q.s.id, c, yaw); else { q.s.c = c; q.s.yaw = yaw; q.s.basis = turned(q.s.own, yaw); } }
   }
 }

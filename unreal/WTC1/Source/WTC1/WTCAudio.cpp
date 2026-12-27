@@ -51,7 +51,7 @@ void UWTCAudio::Apply(const UWTCSettings& S)
 	const float M = S.GetVolume(TEXT("master"));
 	if (M != Master || Applied.IsEmpty())
 	{
-		if (FAudioDeviceHandle D = W->GetAudioDevice()) D->SetTransientPrimaryVolume(M);
+		if (FAudioDeviceHandle D = W->GetAudioDevice()) D->SetTransientPrimaryVolume(M * 1.15f);   // (v2.19.1, the user: "master sound scale can be increased by about 15% of its current level")
 		Master = M;
 	}
 	for (const TCHAR* C : CATEGORIES)
@@ -63,6 +63,25 @@ void UWTCAudio::Apply(const UWTCSettings& S)
 			UGameplayStatics::SetSoundMixClassOverride(W, Mix, *SC, V, 1.f, 0.f, false);
 		Applied.Add(C, V);
 	}
+}
+
+void UWTCAudio::PlayStep(const FString& On, const FString& Gait, float Gain)
+{
+	if (On.IsEmpty()) return;
+	auto Cap = [](FString S) { S[0] = FChar::ToUpper(S[0]); return S; };
+	const int32 N = Gait == TEXT("land") ? 2 : 4; const FString Name = FString::Printf(TEXT("S_Step_%s_%s_%d"), *Cap(On), *Cap(On == TEXT("rung") ? FString(TEXT("walk")) : Gait), 1 + (Foot % 2 + 2 * FMath::RandRange(0, N / 2 - 1)) % N);
+	++Foot;
+	TObjectPtr<USoundWave>& W = Takes.FindOrAdd(Name);
+	if (!W) W = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Audio/Steps/%s.%s"), *Name, *Name));
+	if (!W) return;
+	UGameplayStatics::PlaySound2D(GetWorld(), W, Gain * FMath::FRandRange(0.82f, 1.12f), FMath::FRandRange(0.94f, 1.06f));
+	++Stepped.FindOrAdd(On);
+}
+
+FString UWTCAudio::TakeSteps()
+{
+	FString S; for (const TPair<FString, int32>& P : Stepped) S += FString::Printf(TEXT("%s%s %d"), S.IsEmpty() ? TEXT("") : TEXT(", "), *P.Key, P.Value);
+	Stepped.Reset(); return S;
 }
 
 void UWTCAudio::PlayInterface(int32 Which) const

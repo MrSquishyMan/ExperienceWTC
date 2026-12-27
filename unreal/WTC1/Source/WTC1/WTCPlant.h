@@ -26,6 +26,8 @@ struct FWTCRotor
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Rpm = 0.f;
 	/** how wide its wheel is (cm): how loud it is heard */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Reach = 60.f;
+	/** v2.19.1: what it is shown with (the visibility menu): hidden, it is not heard */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
 };
 
 /** v2.18.2: a gauge's pointer: whose, what it shows (temp, air, chw, stm, main), its pieces, its pivot, the way it faces */
@@ -50,6 +52,33 @@ struct FWTCSounder
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Kind;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Of;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector At = FVector::ZeroVector;
+	/** v2.19.1: the way a horn blows (zero: all ways); what it is shown with */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Out = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
+};
+
+/** v2.19.1: a line that is heard along its length: a duct of a unit (its sheets give as the air comes), or a large pipe (what flows in it: water, steam), Size inches across */
+USTRUCT(BlueprintType)
+struct FWTCLine
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Kind;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Unit;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Size = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FVector> Pts;
+};
+
+/** v2.19.1: where the air itself is heard: the machine room, the plenum and its shafts: a box of it */
+USTRUCT(BlueprintType)
+struct FWTCZone
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Kind;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Min = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Max = FVector::ZeroVector;
 };
 
 /** v2.18.2: the pipes' net (tools/plans/b6_net.py): two stretches that join, a valve between them or none */
@@ -126,6 +155,8 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCNeedle> Needles;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCSounder> Sounders;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLine> Lines;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCZone> Zones;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCNetJoin> NetJoins;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<int32> NetSources;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCNetLoad> NetLoads;
@@ -144,6 +175,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool Runs_Water(FName Bibb) const { return Taps.Contains(Bibb) && IsOpen(Bibb) && GetSupply(Bibb) > 0.f; }
 	/** how many of the plant's sounds play now (fan, horn, panel, water), and how many it has */
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountSounds(FName Kind, bool bPlaying) const;
+	/** v2.19.1: how loud the loudest of a kind plays now (fan, horn, panel, water, phone, flow, steam, room, plenum) */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetLoudness(FName Kind) const;
+	/** ... and how often a duct has been heard to give since the start */
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountPops() const { return Pops; }
 
 	/** a valve is open, a switch is on; one it does not know: true (nothing is in the way) */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsOpen(FName Id) const;
@@ -200,13 +235,21 @@ private:
 	TMap<FName, float> Temp;
 	TArray<float> Shown;
 	/** the machines', horns' and bibbs' sounds */
-	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f; TObjectPtr<class UAudioComponent> C; };
+	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f, Now = 0.f; FVector Out = FVector::ZeroVector; FString Layer; TObjectPtr<class UAudioComponent> C; };
 	TArray<FVoice> Voices;
 	UPROPERTY() TArray<TObjectPtr<class UAudioComponent>> Speakers;
 	UPROPERTY() TObjectPtr<class USoundAttenuation> Near;
 	UPROPERTY() TObjectPtr<class USoundAttenuation> Far;
 	void MakeVoices();
-	void Hear(const FVector& Eye);
+	void Hear(float Dt, const FVector& Eye);
+	/** v2.19.1: a unit has started: the air's way through its ducts, each from its own beginning: how far it has come (cm), where the next sheet gives */
+	struct FSweep { int32 Line = 0; float Way = 0.f, Next = 0.f, Length = 0.f; };
+	TArray<FSweep> Sweeps;
+	TSet<FName> Still;
+	int32 Pops = 0;
+	void Sweep(float Dt, const FVector& Eye);
+	UPROPERTY() TObjectPtr<class USoundAttenuation> Close;
+	UPROPERTY() TObjectPtr<class USoundAttenuation> Loud;
 	void Clack(const AWTCDoor* D) const;
 	void Point(float Dt, const FVector& Eye);
 	/** v2.17.2: the lights by their circuits: each light, what it gives, the glass that glows with it */

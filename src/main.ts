@@ -10,7 +10,7 @@ import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite, START, BENCH_SPAWN } from './scenes/site';
 import { lockedShut, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
-import { HELD, hintOf, press, release, stepLift, type Control, type Lift } from './gen/lift';
+import { HELD, hintOf, offered, press, release, stepLift, type Control, type Lift } from './gen/lift';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
@@ -386,7 +386,8 @@ let lastPress = 'KeyE', heldFor = 0;
 function controlAt(app: App): { lift: Lift; control: Control } | null {
   const L = app.world?.lifts ?? []; if (!L.length || !app.player) return null; const e = eyeOf(app), v = app.player.cam.getWorldDirection(new THREE.Vector3()), hit = app.player.pick(); let best: { lift: Lift; control: Control } | null = null, off = 1;
   for (const lift of L) for (const control of lift.controls) {
-    const q = control.at.map((x, k) => x - e[k]), t = q[0] * v.x + q[1] * v.y + q[2] * v.z; if (t < 0.2 || t > 5 || q[0] * control.out[0] + q[2] * control.out[2] > 0 || (hit && hit.t < t - 0.35)) continue;
+    if (control.id === 'climb' || control.id === 'hatch' || !offered(lift, control)) continue;   // (v2.19.1: the exit swings in the game alone)
+    const q = control.at.map((x, k) => x + (control.slide?.[k] ?? 0) * lift.doors[0].open - e[k]), t = q[0] * v.x + q[1] * v.y + q[2] * v.z; if (t < 0.2 || t > 5 || q[0] * control.out[0] + q[2] * control.out[2] > 0 || (hit && hit.t < t - 0.35)) continue;
     const d = Math.hypot(q[0] - v.x * t, q[1] - v.y * t, q[2] - v.z * t) / control.r; if (d < off) { off = d; best = { lift, control }; }
   }
   return best;

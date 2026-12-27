@@ -1,5 +1,7 @@
 #include "WTCCharacter.h"
 
+#include "WTCAudio.h"
+
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -30,7 +32,7 @@ namespace WTCBody
 {
 	// src/engine/player.ts, in feet and seconds
 	constexpr float FT = 30.48f;                       // cm
-	constexpr float R = 0.9f, HEIGHT = 5.9f, EYE = 5.4f;
+	constexpr float GIRTH = 0.9f, HEIGHT = 5.9f, EYE = 5.4f;
 	constexpr float HEIGHT_CROUCH = 3.85f, EYE_CROUCH = 3.4f, R_CROUCH = 0.75f;
 	constexpr float STEP = 1.25f;                      // steps up anything this high or lower
 	constexpr float RUN = 11.f, CROUCH = 2.2f, JUMP = 12.f;
@@ -48,7 +50,7 @@ using namespace WTCBody;
 AWTCCharacter::AWTCCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
-	GetCapsuleComponent()->InitCapsuleSize(R * FT, HEIGHT * FT / 2.f);
+	GetCapsuleComponent()->InitCapsuleSize(GIRTH * FT, HEIGHT * FT / 2.f);
 	GetMesh()->SetVisibility(false);                   // no body drawn (as in the viewer)
 
 	Eyes = CreateDefaultSubobject<UCameraComponent>(TEXT("Eyes"));
@@ -93,7 +95,7 @@ AWTCCharacter::AWTCCharacter()
 	M->SetCrouchedHalfHeight(HEIGHT_CROUCH * FT / 2.f);
 	// v2.7.13: the body stands on an edge only with its middle within 0.4 ft of it (Unreal lets it hang by its rim, 0.9 ft out: it walked across a
 	// trench 1'-11" clear as if the cover were on), and a floor lower than a step does not hold it there
-	M->PerchRadiusThreshold = (R - 0.4f) * FT;
+	M->PerchRadiusThreshold = (GIRTH - 0.4f) * FT;
 	M->PerchAdditionalHeight = 0.f;
 	M->GetNavAgentPropertiesRef().bCanCrouch = true;
 	M->bCanWalkOffLedgesWhenCrouching = true;
@@ -138,7 +140,7 @@ void AWTCCharacter::OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeight
 void AWTCCharacter::OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust)
 {
 	Super::OnEndCrouch(HalfHeightAdjust, ScaledHalfHeightAdjust);
-	GetCapsuleComponent()->SetCapsuleRadius(R * FT);
+	GetCapsuleComponent()->SetCapsuleRadius(GIRTH * FT);
 }
 
 void AWTCCharacter::SetGod(bool bOn)
@@ -290,6 +292,7 @@ void AWTCCharacter::Tick(float Dt)
 		}
 	}
 	bSpaceWas = bSpace;
+	Steps(Dt);
 	// what E does here (the viewer's line under the middle of the view)
 	if (bGod) Hint.Reset();
 	else if (LadderIdx >= 0)
@@ -476,6 +479,17 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 		AWTCLift* L = nullptr;
 		if (const FWTCLiftControl* C = LadderIdx < 0 ? LiftInView(L) : nullptr)
 		{
+			if (C->Id == TEXT("climb"))
+			{
+				// v2.19.1 (the user: "elevator cab roof hatch non-functioning"): through it, onto the roof or down into the cab
+				FVector Via, To; const FVector P = Feet();
+				if (bGod || !L->WayThrough(P, Via, To)) return false;
+				if (bIsCrouched) UnCrouch();
+				LadderIdx = -1; ClimbIdx = -1;
+				Mv = FMove{ P, To, 0.f, 1.5f, true, true, Via };
+				GetCharacterMovement()->SetMovementMode(MOVE_Custom, 1); GetCharacterMovement()->Velocity = FVector::ZeroVector;
+				return true;
+			}
 			if (GetNetMode() == NM_Client) ServerLift(L, C->Id); else L->Press(C->Id);
 			if (AWTCLift::IsHeld(C->Id)) HeldLift = L;
 			return true;
@@ -598,7 +612,7 @@ const FWTCLiftControl* AWTCCharacter::LiftInView(AWTCLift*& Lift) const
 	const FWTCLiftControl* Best = nullptr; double Off = 1.0, Hit = -1.0;
 	for (TActorIterator<AWTCLift> It(GetWorld()); It; ++It)
 	{
-		if (It->Controls.IsEmpty() || FVector::Dist(It->Controls[0].At, Eye) > 16.0 * FT) continue;
+		if (It->Controls.IsEmpty() || FVector::Dist(It->Controls[0].At, Eye) > 26.0 * FT) continue;
 		if (Hit < 0.0) { FVector At; InView(&At); Hit = FVector::Dist(At, Eye); }
 		if (const FWTCLiftControl* C = It->InView(Eye, Look, Hit, Off)) { Best = C; Lift = *It; }
 	}
@@ -617,7 +631,8 @@ void AWTCCharacter::TickLadder(float Dt, float F, bool bFast, bool bDrop)
 		V.T = FMath::Min(V.Dur, V.T + Dt);
 		const float U = V.T / V.Dur, S = U * U * (3.f - 2.f * U);
 		FVector P = FMath::Lerp(V.From, V.To, S);
-		if (V.bOff) P.Z += 0.35f * FT * FMath::Sin(UE_PI * U);
+		if (V.bVia) P = S < 0.6f ? FMath::Lerp(V.From, V.Via, S / 0.6f) : FMath::Lerp(V.Via, V.To, (S - 0.6f) / 0.4f);
+		else if (V.bOff) P.Z += 0.35f * FT * FMath::Sin(UE_PI * U);
 		const FVector Was = Feet();
 		SetFeet(P); M->Velocity = Dt > 0.f ? (P - Was) / Dt : FVector::ZeroVector;
 		if (U >= 1.f)
@@ -714,7 +729,29 @@ bool AWTCCharacter::RoomToStand(const FVector& P) const
 	if (!W) return true;
 	const float Half = HEIGHT * FT / 2.f;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCRoom), false, this);
-	return !W->OverlapBlockingTestByChannel(P + FVector(0.f, 0.f, Half + 4.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(R * FT - 2.f, Half - 2.f), Q);
+	return !W->OverlapBlockingTestByChannel(P + FVector(0.f, 0.f, Half + 4.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(GIRTH * FT - 2.f, Half - 2.f), Q);
+}
+
+FString AWTCCharacter::TakeSteps() const { UWTCAudio* A = GetWorld() ? GetWorld()->GetSubsystem<UWTCAudio>() : nullptr; return A ? A->TakeSteps() : FString(); }
+
+// v2.19.1 (the user: "steps should be different per material, but again not insane like hulk sounds - subtle but very present"): a step's sound every stride (about 2 1/2 ft at a walk, longer at a
+// run, shorter crouched; on stairs each riser), one on landing, one every other rung of a ladder
+void AWTCCharacter::Steps(float Dt)
+{
+	const UCharacterMovementComponent* M = GetCharacterMovement(); const FVector P = Feet(), D = P - StepAt; StepAt = P;
+	UWTCAudio* A = GetWorld()->GetSubsystem<UWTCAudio>();
+	if (!A || bGod || D.SizeSquared() > FMath::Square(6.0 * FT)) { Walked = Fell = 0.f; return; }   // (flying, or moved by a script)
+	const float Dh = static_cast<float>(D.Size2D()) / FT, Dv = static_cast<float>(FMath::Abs(D.Z)) / FT;
+	if (LadderIdx >= 0) { Walked += Dv; if (Walked > 2.f) { Walked = 0.f; A->PlayStep(TEXT("rung"), TEXT("walk"), 0.8f); } return; }
+	if (!(M->IsMovingOnGround() || ClimbIdx >= 0)) { Fell = FMath::Max(Fell, -static_cast<float>(M->Velocity.Z) / FT); return; }
+	const FString On = GetUnderfoot();
+	if (Fell > 7.f) { A->PlayStep(On, TEXT("land"), FMath::Clamp(0.5f + Fell / 40.f, 0.6f, 1.2f)); Walked = 0.f; }   // (7 ft a second: a drop of 9")
+	Fell = 0.f;
+	// (carried by the elevator nobody walks: the way over the floor itself)
+	const FVector V = M->Velocity; const float Pace = static_cast<float>(V.Size2D()) / FT; if (Pace < 0.4f) { Walked = FMath::Min(Walked, 1.2f); return; }
+	const bool bStairs = Dv > 0.25f * Dh; Walked += bStairs ? FMath::Sqrt(Dh * Dh + Dv * Dv) : FMath::Min(Dh, Pace * Dt * 1.5f);
+	if (Walked < (bStairs ? 1.25f : Pace > 8.9f ? 3.6f : bIsCrouched ? 1.7f : 2.5f)) return;
+	Walked = 0.f; A->PlayStep(On, bIsCrouched ? TEXT("soft") : Pace > 8.9f ? TEXT("run") : TEXT("walk"), bIsCrouched || Pace > 8.9f ? 1.f : FMath::Clamp(0.62f + 0.07f * Pace, 0.65f, 1.1f));
 }
 
 FString AWTCCharacter::GetUnderfoot() const

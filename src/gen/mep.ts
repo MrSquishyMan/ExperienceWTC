@@ -8,6 +8,7 @@ import { polyArea, solidFaces, type Plane } from '../world/cutgeom';
 import { mover } from './door';
 import { Kit } from './kit';
 import { openLater } from './openings';
+import { ribLater, type Bar } from './ribs';
 import { letter, painted, textWidth } from './lettering';
 import type { P2 } from './plate';
 
@@ -51,12 +52,18 @@ export class Duct {
   private bar(l: number, a: number, b: number, mat: string, what: string, tag: string) {
     const h: P2[] = [[0, -a / 2], [l, -a / 2], [l, a / 2], [0, a / 2]], K = tag === 'cap' ? this.K : this.H, s = K.prism(this.p, this.d, this.side, this.third, h, -b / 2, b / 2, mat, what, tag); if (K !== this.K) this.hollow(s, [this.d, neg3(this.d)], tag === 'joint' ? SHEET + inch(1.125) : tag === 'flex' ? inch(0.2) : SHEET); this.p = add(this.p, this.d, l);
   }
+  /** v2.19.2: an angle round the middle of a large duct's sheet (gen/ribs.ts), put on when all else stands */
+  private rib(s: number) {
+    if (Math.max(this.a, this.b) < 1.95 || s < 1.6) return; const c = add(this.p, this.d, s / 2), a = this.a / 2, b = this.b / 2, e = inch(1.125), h = inch(0.6), m = s / 2 - 0.35, size = `duct ${Math.round(this.a * 12)} x ${Math.round(this.b * 12)}`, what = `${size}, an angle round it`;
+    const bar = (A: V3, k: number, L: V3, l: number): Bar => ({ K: this.K, O: c, A: this.d, B: A, L, poly: [[-h, k], [h, k], [h, k + e], [-h, k + e]], l0: -l, l1: l, mat: this.mat, what, tag: 'rib' }), S = this.side, T = this.third, own = (s: { tag: string; src: string }) => s.tag === `${this.tag}:elbow` || s.tag === `${this.tag}:taper` || s.tag === `${this.tag}:duct` && s.src.includes(size) /* (not a register's own piece of duct) */;
+    ribLater(this.w, { bars: [bar(S, a, T, b + e), bar(neg3(S), a, T, b + e), bar(T, b, S, a), bar(neg3(T), b, S, a)], tries: [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.2, -1.2].filter(v => Math.abs(v) <= m).map(v => [this.d[0] * v, this.d[1] * v, this.d[2] * v] as V3), own });
+  }
   /** straight on for l feet, a joint every sheet */
   go(l: number, joints = true, bare?: (l: number) => boolean, lead = 0): this {
     const what = `duct ${Math.round(this.a * 12)} x ${Math.round(this.b * 12)}`, J = inch(1.25), F = inch(2.25); let left = l;
     if (lead && joints && l > 1) { this.bar(lead, this.a, this.b, this.mat, what, 'duct'); left -= lead; }
     if (joints && l > 1 && !bare?.(0)) { this.joint(); left -= J; }
-    while (left > 1e-6) { const more = joints && left > this.sheet + 0.6, s = more ? this.sheet - J : left; this.bar(s, this.a, this.b, this.mat, what, 'duct'); left -= s; if (more && bare?.(l - left)) continue; if (more) { this.bar(J, this.a + F, this.b + F, this.mat, `${what}, a standing joint`, 'joint'); left -= J; } }
+    while (left > 1e-6) { const more = joints && left > this.sheet + 0.6, s = more ? this.sheet - J : left; if (joints) this.rib(s); this.bar(s, this.a, this.b, this.mat, what, 'duct'); left -= s; if (more && bare?.(l - left)) continue; if (more) { this.bar(J, this.a + F, this.b + F, this.mat, `${what}, a standing joint`, 'joint'); left -= J; } }
     return this;
   }
   joint(): this { this.bar(inch(1.25), this.a + inch(2.25), this.b + inch(2.25), this.mat, `duct ${Math.round(this.a * 12)} x ${Math.round(this.b * 12)}, a standing joint`, 'joint'); return this; }
@@ -79,6 +86,11 @@ export class Duct {
     const pt = (q: number, k: number): P2 => { const f = w * k / n; return [q * Math.cos(f), q * Math.sin(f)]; };
     const edge = (k: number): V3 => { const f = w * k / n; return add([back[0] * -Math.sin(f), back[1] * -Math.sin(f), back[2] * -Math.sin(f)], this.d, Math.cos(f)); };
     for (let k = 0; k < n; k++) { const s = this.H.prism(C, back, this.d, L, [pt(r, k), pt(R, k), pt(R, k + 1), pt(r, k + 1)], -wide, wide, this.mat, `duct ${Math.round(this.a * 12)} x ${Math.round(this.b * 12)}, an elbow`, 'elbow'); s.smooth = barrelNormal(C, L); this.hollow(s, [neg3(edge(k)), edge(k + 1)]); }
+    // (v2.19.2: angles round a large elbow, each in the middle of one of its flats)
+    if (Math.max(this.a, this.b) > 1.95 && w * R > 2) { const m = Math.max(1, Math.round(w * R / 2.6)), cs = Math.cos(w / n / 2), e = inch(1.125), h = inch(0.6), size = `duct ${Math.round(this.a * 12)} x ${Math.round(this.b * 12)}`, own = (s: { tag: string; src: string }) => s.tag === `${this.tag}:elbow` || s.tag === `${this.tag}:taper` || s.tag === `${this.tag}:duct` && s.src.includes(size) /* (not a register's own piece of duct) */, what = `duct ${Math.round(this.a * 12)} x ${Math.round(this.b * 12)}, an elbow: an angle round it`;
+      for (let j = 0; j < m; j++) { const f = w * (Math.floor((j + 0.5) * n / m) + 0.5) / n, U = add([back[0] * Math.cos(f), back[1] * Math.cos(f), back[2] * Math.cos(f)], this.d, Math.sin(f)), V = add([back[0] * -Math.sin(f), back[1] * -Math.sin(f), back[2] * -Math.sin(f)], this.d, Math.cos(f)), r0 = r * cs - Math.max(0, h - r * Math.sin(w / n / 2)) * Math.sin(w / n) - inch(0.01) /* (the next flats turn in toward it) */, R0 = R * cs, x0 = Math.max(0.02, r0 - e);
+        const bar = (y0: number, y1: number, B: V3, Lx: V3, l0: number, l1: number): Bar => ({ K: this.K, O: C, A: V, B, L: Lx, poly: [[-h, y0], [h, y0], [h, y1], [-h, y1]], l0, l1, mat: this.mat, what, tag: 'rib' });
+        ribLater(this.w, { bars: [bar(wide, wide + e, L, U, x0, R0 + e), bar(-wide - e, -wide, L, U, x0, R0 + e), bar(R0, R0 + e, U, L, -wide, wide), ...(r0 > x0 + 0.01 ? [bar(x0, r0, U, L, -wide, wide)] : [])], own }); } }
     const d1 = add([this.d[0] * Math.cos(w), this.d[1] * Math.cos(w), this.d[2] * Math.cos(w)], t, Math.sin(w)), out = add([back[0] * Math.cos(w), back[1] * Math.cos(w), back[2] * Math.cos(w)], this.d, Math.sin(w));
     this.p = add(C, out, r + half); if (alongSide) this.side = cross(cross(this.d, this.side), d1); this.d = unit(d1); if (alongSide) this.side = unit(this.side); return this;
   }
@@ -435,7 +447,7 @@ function slantWall(w: World, K: Kit, q: { p: V3; d: V3; side: V3; a: number; b: 
     if (m1 - m0 > 1.2 || m1 < 0 || m0 > q.l || u0 > hu || u1 < -hu || v0 > hv || v1 < -hv) continue; I.push([m0, m1]); }
   if (!I.length) return; const a = Math.min(...I.map(v => v[0])), b = Math.max(...I.map(v => v[1])); if (b - a > 2) return;
   openLater(w, { F: [U, V, q.d], k: 2, c: [dot(q.p, U), q.p[1], 0], from: o0 + a, to: o0 + b, rect: [hu, hv] });
-  const nu = hu - inch(1.1), nv = hv - inch(0.3), mu = hu - inch(0.85) /* (the columns' blocks stand close on both sides) */, mv = hv - inch(0.05), was = K.collide; K.collide = false;
+  const nu = hu - inch(1.36), nv = hv - inch(1.36), mu = hu - inch(0.85) /* (the columns' blocks stand close on both sides) */, mv = hv - inch(0.05), was = K.collide; K.collide = false;
   for (const [z0, z1] of [[a + inch(0.02), a + inch(0.27)], [b - inch(0.27), b - inch(0.02)]]) for (const [u0, u1, v0, v1] of [[-mu, mu, nv, mv], [-mu, mu, -mv, -nv], [nu, mu, -nv, nv], [-mu, -nu, -nv, nv]]) K.prism(q.p, U, V, q.d, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], z0, z1, 'galv_deck', 'the angle round it at its opening (ASSUMED)', 'collar'); K.collide = was;
 }
 /** where a duct opens into what it stands on (a casing's roof, another duct, its own side behind a register): the hole in that sheet, `deep` to both sides of p */
@@ -446,7 +458,7 @@ function mouth(w: World, p: V3, d: V3, side: V3, a: number, b: number, deep: num
 export function ductRun(w: World, f: DuctDef) {
   f.pts.forEach((q, k) => { if (k && len(sub(q, f.pts[k - 1])) < 1e-3) throw new Error(`${f.tag}: points ${k - 1} and ${k} are the same`); });
   const n = f.pts.length, T = ductWays(f), sz = (k: number): [number, number] => { let r: [number, number] = [f.size[0][1], f.size[0][2]]; for (const s of f.size) if (s[0] <= k) r = [s[1], s[2]]; return r; };
-  const side0 = f.side ?? (Math.abs(T[0][1]) > 0.9 ? [1, 0, 0] as V3 : unit(cross([0, 1, 0], T[0]))), D = new Duct(w, f.src, f.tag, f.pts[0], T[0], side0, ...sz(0)), legs: { p: V3; d: V3; side: V3; a: number; b: number; l: number; at0: number }[] = [];
+  const side0 = f.side ?? (Math.abs(T[0][1]) > 0.9 ? [1, 0, 0] as V3 : unit(cross([0, 1, 0], T[0]))), D = new Duct(w, f.src, f.tag, f.pts[0], T[0], side0, ...sz(0)), legs: { p: V3; d: V3; side: V3; a: number; b: number; l: number; at0: number; /** where its joints begin: the lead before the first (ft); none: undefined */ e?: number }[] = [];
   const R = f.r ?? 0.6, cutOf = (k: number) => { if (k <= 0 || k >= n - 1) return 0; const a = Math.acos(Math.max(-1, Math.min(1, dot(T[k - 1], T[k])))); if (a < 1e-3) return 0; const t = unit(add(T[k], T[k - 1], -dot(T[k], T[k - 1]))); return { a, t } as unknown as number; };
   for (let k = 0; k + 1 < n; k++) {
     const [a0, b0] = sz(k), [a1, b1] = sz(k + 1), shifted = f.shift?.includes(k) ?? false, L = dot(sub(f.pts[k + 1], f.pts[k]), T[k]), taper = shifted || Math.abs(a0 - a1) > 1e-6 || Math.abs(b0 - b1) > 1e-6, c1 = cutOf(k + 1) as unknown as 0 | { a: number; t: V3 };
@@ -456,7 +468,7 @@ export function ductRun(w: World, f: DuctDef) {
     if (taper) { const e = sub(f.pts[k + 1], D.p); if (run > 1e-3) D.taper(run, a1, b1, shifted ? dot(e, D.side) : 0, shifted ? dot(e, D.third) : 0); }
     else {
       let left = run; if (k === 0 && f.start === 'flex') { D.flex(0.6); left -= 0.6; }
-      const g: [number, number][] = []; legs.push({ p: D.p, d: D.d, side: D.side, a: D.a, b: D.b, l: left, at0: run - left + from }); void g; if (left > 1e-6) { const u0 = run - left + from; D.go(left, !f.plain?.includes(k), v => (f.bare ?? []).some(q => q[0] === k && v + u0 > q[1] - 0.12 && v + u0 < q[2] + 0.02), k ? inch(2.5) : 0); }
+      const g: [number, number][] = []; legs.push({ p: D.p, d: D.d, side: D.side, a: D.a, b: D.b, l: left, at0: run - left + from, e: f.plain?.includes(k) || left <= 1 ? undefined : k ? inch(2.5) : 0 }); void g; if (left > 1e-6) { const u0 = run - left + from; D.go(left, !f.plain?.includes(k), v => (f.bare ?? []).some(q => q[0] === k && v + u0 > q[1] - 0.12 && v + u0 < q[2] + 0.02), k ? inch(2.5) : 0); }
     }
     // (a slope and a turn in one elbow would roll the duct about its own axis: no tinsmith makes that)
     { const h = Math.hypot(D.d[0], D.d[2]), flat = Math.min(Math.abs(D.side[1]), Math.abs(D.third[1])); if (h > 0.3 && flat > 0.01) throw new Error(`${f.tag} ${f.what}: rolled ${(Math.asin(flat) * 180 / Math.PI).toFixed(0)} deg on leg ${k}: a slope and a turn in one elbow`); }
@@ -483,8 +495,16 @@ export function ductRun(w: World, f: DuctDef) {
   for (const q of legs) { const k = [0, 1, 2].find(i => Math.abs(q.d[i]) > 1 - 1e-6) as 0 | 1 | 2 | undefined; if (k === undefined) { slantWall(w, K, q); continue; } const ou = [0, 1, 2].filter(i => i !== k), sq = ou.find(i => Math.abs(q.side[i]) > 1 - 1e-6); if (sq === undefined) continue;
     const g = inch(1.4), h = ou.map(i => (i === sq ? q.a : q.b) / 2 + g), s = Math.sign(q.d[k]); for (const [a, b, lid] of throughWalls(w, q.p, q.d, q.l, h[0], h[1])) { if (lid || b - a < 1e-3) continue; const y0 = q.p[k] + s * a, y1 = q.p[k] + s * b, lo = Math.min(y0, y1), hi = Math.max(y0, y1), first = a < 1e-3, last = b > q.l - 1e-3, m0 = s > 0 ? first : last, m1 = s > 0 ? last : first;
       openLater(w, { k, c: q.p, from: lo - (m0 ? 0.02 : 0), to: hi + (m1 ? 0.02 : 0), rect: [h[0], h[1]] }); if (hi - lo < inch(1.2)) continue;
-      const U: V3 = [0, 0, 0], V: V3 = [0, 0, 0], N: V3 = [0, 0, 0]; U[ou[0]] = 1; V[ou[1]] = 1; N[k] = 1; const o = [...q.p] as V3; o[k] = 0; const n0 = h.map(v => v - inch(0.22)), n1 = h.map(v => v + inch(1.6)), was = K.collide; K.collide = false;
-      for (const [on, z0, z1] of [[!m0, lo - inch(0.25), lo], [!m1, hi, hi + inch(0.25)]] as [boolean, number, number][]) if (on) for (const [u0, u1, v0, v1] of [[-n1[0], n1[0], n0[1], n1[1]], [-n1[0], n1[0], -n1[1], -n0[1]], [n0[0], n1[0], -n0[1], n0[1]], [-n1[0], -n0[0], -n0[1], n0[1]]]) K.prism(o, U, V, N, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], z0, z1, 'galv_deck', 'the angle round it at its opening (ASSUMED)', 'collar'); K.collide = was; } }
+      const U: V3 = [0, 0, 0], V: V3 = [0, 0, 0], N: V3 = [0, 0, 0]; U[ou[0]] = 1; V[ou[1]] = 1; N[k] = 1; const o = [...q.p] as V3; o[k] = 0; const n1 = h.map(v => v + inch(1.6)), was = K.collide; K.collide = false;
+      // (v2.19.2, the user's 19: "no openings": the angle lies tight on the duct, but where a standing joint is right there; and only where there is wall behind it)
+      const G4 = WALLS.get(w)!, near = new Set<{ min: V3; max: V3 }>(), px = (i: number) => [0, 1, 2][i] === k ? [lo, hi] : [q.p[i] - n1[ou.indexOf(i as 0 | 1 | 2)], q.p[i] + n1[ou.indexOf(i as 0 | 1 | 2)]]; for (let x = Math.floor(px(0)[0] / 4); x <= Math.floor(px(0)[1] / 4); x++) for (let z = Math.floor(px(2)[0] / 4); z <= Math.floor(px(2)[1] / 4); z++) for (const b of G4.get(`${x},${z}`) ?? []) if (!b.lid) near.add(b);
+      const W = [...near].filter(b => b.max[k] > lo - 0.02 && b.min[k] < hi + 0.02 && ou.every((i, j) => b.max[i] > q.p[i] - n1[j] - 0.1 && b.min[i] < q.p[i] + n1[j] + 0.1));
+      const joint = (z: number) => { if (q.e === undefined) return false; const r = (z - q.p[k]) * s - q.e, m = ((r % 4) + 4) % 4; return r > -0.05 && (m < inch(1.25) + 0.03 || m > 3.97); };
+      for (const [on, z0, z1, zi] of [[!m0, lo - inch(0.25), lo, lo + 0.04], [!m1, hi, hi + inch(0.25), hi - 0.04]] as [boolean, number, number, number][]) if (on) {
+        const loose = joint(z0) || joint(z1), n0 = h.map(v => v - (loose ? inch(0.22) : g - inch(0.02))), back = (u: number, v: number) => W.some(b => b.min[k] < zi && b.max[k] > zi && b.min[ou[0]] < q.p[ou[0]] + u && b.max[ou[0]] > q.p[ou[0]] + u && b.min[ou[1]] < q.p[ou[1]] + v && b.max[ou[1]] > q.p[ou[1]] + v);
+        for (const m of [0, 1]) for (const e of [-1, 1]) { const L = m ? n0[1] : n1[0], off = e * (h[m ? 0 : 1] + inch(0.7)), N2 = Math.max(4, Math.ceil(2 * L / 0.12)); let from: number | null = null;   // m 0: along ou[0], over and under; 1: up and down its two sides
+          for (let j = 0; j <= N2; j++) { const x = -L + 2 * L * (j + 0.5) / N2, on = j < N2 && (m ? back(off, x) : back(x, off)); if (on && from === null) from = -L + 2 * L * j / N2; if (!on && from !== null) { const x1 = -L + 2 * L * j / N2, a0 = e > 0 ? n0[m ? 0 : 1] : -n1[m ? 0 : 1], a1 = e > 0 ? n1[m ? 0 : 1] : -n0[m ? 0 : 1], [u0, u1, v0, v1] = m ? [a0, a1, from, x1] : [from, x1, a0, a1]; if (x1 - from > 0.1) K.prism(o, U, V, N, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], z0, z1, 'galv_deck', 'the angle round it at its opening (ASSUMED)', 'collar'); from = null; } } } }
+      K.collide = was; } }
   if (f.hang !== false) for (const q of legs) if (Math.abs(q.d[1]) < 0.05 && q.l > 3) { const m = Math.max(1, Math.round(q.l / 8)); for (let j = 0; j < m; j++) { let at = q.l * (j + 0.5) / m; const ph = ((at - inch(1.25)) % 4 + 4) % 4; if (q.l > 1 && (ph < 0.25 || ph > 3.7)) at += 0.5; const fl = Math.abs(q.side[1]) < 0.5; hangLater(w, { src: f.src, tag: f.tag, p: add(q.p, q.d, at), d: q.d, side: unit(cross([0, 1, 0], q.d)), a: fl ? q.a : q.b, b: fl ? q.b : q.a, from: 0.3 - at, to: q.l - at - 0.3 }); } }
   return D;
 }

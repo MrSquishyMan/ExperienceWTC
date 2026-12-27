@@ -2,6 +2,7 @@
 //   npx esbuild tools/plans/mep_check.ts --bundle --platform=node --format=esm --outfile=$SITE/mep_check.mjs && SITE=<a folder> node $SITE/mep_check.mjs [alone] [zf] [sum] [hang]
 //   alone: only that work, 8 s; without: the whole site, 40 s, and SITE/all.tsv is written, every solid's box, which route3d.mjs, b6_power.py and b6_fire.py read.  zf: the faces too.
 //   ends: every end of a duct, a pipe or a conduit that joins nothing (RULES 159).
+//   TAGS: another part instead (v2.19.2: TAGS="^elev:fe50"), by its tags.
 //   hollow: the ducts as their sheets.  sum: in groups; hang: the hangers with it.  The checks that count are tools/test.mjs's.
 import { writeFileSync } from 'node:fs';
 import { buildSite } from '../../src/scenes/site';
@@ -11,7 +12,7 @@ import { polyDepth, obbDepth, worldFaces } from '../../src/world/overlap';
 import { embedded } from '../../qa/embed';
 import { clipPoly, polyArea } from '../../src/world/cutgeom';
 import { DUCTS, NONE, RUN_ENDS } from '../../src/gen/mep';
-const OUT = (process.env.SITE ?? '.').replace(/\/$/, '') + '/', T0 = Date.now(), lone = process.argv.includes('alone'), R = /^(mech|plumb:b6|elec|fa):/; let w: World;
+const OUT = (process.env.SITE ?? '.').replace(/\/$/, '') + '/', T0 = Date.now(), lone = process.argv.includes('alone'), R = process.env.TAGS ? new RegExp(process.env.TAGS) : /^(mech|plumb:b6|elec|fa):/; let w: World;
 DUCTS.hollow = process.argv.includes('hollow');   // (a duct is a full block here: nothing passes through its air; `hollow`: as it is built)
 if (lone) { w = new World('t'); for (const n of buildB6Mech(w).notes) console.log(n); } else { const s = (buildSite as any)({ faces: false }); w = s.world; for (const n of s.report.notes.filter((x: string) => /B6's|mech|MEP/.test(x))) console.log(n); }
 const all = w.solids.filter(s => (s.occluder || s.glass) && !(s as any).dynamic), bb = all.map(solidAABB), mine = all.map(s => R.test(s.tag)), nm = (s: any) => `${s.tag.split(':').slice(1, /^elec/.test(s.tag) ? 4 : 3).join(':')} ${s.src.split(': ').slice(-1)[0].slice(0, 44)}`;
@@ -19,6 +20,8 @@ console.log(all.length, 'solids,', mine.filter(Boolean).length, 'of MEP', ((Date
 { const nan = all.filter((_, k) => ![...bb[k].min, ...bb[k].max].every(Number.isFinite)); if (nan.length) { console.log('INVALID coordinates in', nan.length, 'solids: NOT CHECKED'); for (const q of nan.slice(0, 12)) console.log('  ', nm(q), q.c, q.h); process.exit(1); } }
 writeFileSync(OUT + 'mep.tsv', all.map((s, k) => mine[k] ? [s.tag, s.src.slice(-60).replace(/\s/g, ' '), ...bb[k].min.map(v => v.toFixed(3)), ...bb[k].max.map(v => v.toFixed(3))].join('\t') : '').filter(Boolean).join('\n'));
 if (!lone) writeFileSync(OUT + 'all.tsv', w.solids.filter(s => s.occluder || s.glass).map(s => { const b = solidAABB(s); return b.max[1] < -64 || b.min[1] > -36 ? '' : [s.tag, (s as any).dynamic ? 1 : 0, ...b.min.map(v => v.toFixed(3)), ...b.max.map(v => v.toFixed(3))].join('\t'); }).filter(Boolean).join('\n'));
+// v2.19.2: the room each casing's access door swings in, for what is set down by them (b6_power.py)
+if (!lone) writeFileSync(OUT + 'doors.json', JSON.stringify(w.doors.filter(d => /^access door/.test(d.label)).map(d => { const z = [Math.sin(d.closedYaw), Math.cos(d.closedYaw)], o = [d.swing * z[1], -d.swing * z[0]], R = d.reach, X = [0, z[0] * R, o[0] * R, (z[0] + o[0]) * R].map(v => v + d.hinge[0]), Z = [0, z[1] * R, o[1] * R, (z[1] + o[1]) * R].map(v => v + d.hinge[2]), y = d.hinge[1] + 302; return [Math.min(...X), y - 1, Math.min(...Z), Math.max(...X), y + 5, Math.max(...Z)].map(v => +v.toFixed(3)); })));
 const C = 4, grid = new Map<string, number[]>(), box = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; bb.forEach((b, k) => { if (mine[k]) for (let q = 0; q < 3; q++) { box[q] = Math.min(box[q], b.min[q]); box[q + 3] = Math.max(box[q + 3], b.max[q]); } });
 const near = (b: any) => [0, 1, 2].every(q => b.min[q] < box[q + 3] + 0.1 && b.max[q] > box[q] - 0.1), cells = (b: any) => { const o: string[] = []; for (let x = Math.floor(Math.max(b.min[0], box[0]) / C); x <= Math.floor(Math.min(b.max[0], box[3]) / C); x++) for (let y = Math.floor(Math.max(b.min[1], box[1]) / C); y <= Math.floor(Math.min(b.max[1], box[4]) / C); y++) for (let z = Math.floor(Math.max(b.min[2], box[2]) / C); z <= Math.floor(Math.min(b.max[2], box[5]) / C); z++) o.push(`${x},${y},${z}`); return o; };
 bb.forEach((b, k) => { if (near(b)) for (const c of cells(b)) { const g = grid.get(c); if (g) g.push(k); else grid.set(c, [k]); } });

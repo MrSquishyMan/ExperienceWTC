@@ -12,6 +12,8 @@ import { Kit } from '../gen/kit';
 import { letter, textWidth } from '../gen/lettering';
 import { inch as i, sub, unit, len, pipeRun, OD } from '../gen/mep';
 import { handle, lever, mitred } from './b6_elec';
+import { handset, phoneBase, phoneCord, REST } from '../gen/phone';
+import { mover } from '../gen/door';
 import P from '../../data/tower_a/b6_fire.json';
 
 const O: V3 = [0, 0, 0], UP: V3 = [0, 1, 0], RED = 'fa_red', BLK = 'black_paint', C82 = 'WTC-861.082', at = (p: number[]): V3 => [p[0], yOf(p[1]), p[2]];
@@ -93,11 +95,19 @@ function walls(w: World) {
   if (K) { plate(K, 'SMOKE DETECTION PANEL', 0, 1.35, i(1.1), i(28), 0.58); for (let n = 0; n < 23; n++) { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55; K.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); K.turn([z, y + i(0.8), 0.58 + i(0.08)], 'd', [[0, i(0.35)], [i(0.25), i(0.28)]], RED, "its lamp, dark (its detectors are taken out: WTC-861.082)", 'module'); text(K, `S5-${n + 1}`, z, y - i(1.2), i(0.6), i(2.2), 0.58 + i(0.08), BLK); } }
   K = box(S.terminals, 'E-A-107: the terminal cabinet of the first smoke detection panel (its form ASSUMED)', 'terminals', 1.1, 2, 0.48, 'panel_grey', 'its box'); if (K) plate(K, 'T.S.C.', 0, 0.75, i(0.9), i(7), 0.48);
   for (const h of S.horns) {   // E-A-130: a horn on a wall bracket, its box behind
-    if (!h.at) continue; w.sounders.push({ kind: 'horn', of: 'FA-ALARM', at: at(h.at) }); const H = front(w, at(h.at), h.out as V3, `E-A-98, E-A-130: a fire alarm horn, ${h.n} (its form ASSUMED)`, 'horn'); H.box(-i(2.6), -i(2.6), 0.004, i(2.6), i(2.6), i(2), RED, 'its box', 'box'); H.turn([0, 0, i(2)], 'd', [[0, i(1.6)], [i(1.4), i(1.6)]], RED, "its driver", 'horn'); H.turn([0, 0, i(3.4)], 'd', [[0, i(1.2)], [i(3), i(3.6)]], RED, 'its bell', 'horn'); H.turn([0, 0, i(6.4)], 'd', [[0, i(3.75)], [i(0.2), i(3.75)]], RED, "its bell's rim", 'horn'); H.turn([0, 0, i(6.6)], 'd', [[0, i(3.1)], [i(0.09), i(3.1)]], BLK, 'its mouth', 'horn');
+    if (!h.at) continue; w.sounders.push({ kind: 'horn', of: 'FA-ALARM', at: at(h.at), out: h.out as V3 }); const H = front(w, at(h.at), h.out as V3, `E-A-98, E-A-130: a fire alarm horn, ${h.n} (its form ASSUMED)`, 'horn'); H.box(-i(2.6), -i(2.6), 0.004, i(2.6), i(2.6), i(2), RED, 'its box', 'box'); H.turn([0, 0, i(2)], 'd', [[0, i(1.6)], [i(1.4), i(1.6)]], RED, "its driver", 'horn'); H.turn([0, 0, i(3.4)], 'd', [[0, i(1.2)], [i(3), i(3.6)]], RED, 'its bell', 'horn'); H.turn([0, 0, i(6.4)], 'd', [[0, i(3.75)], [i(0.2), i(3.75)]], RED, "its bell's rim", 'horn'); H.turn([0, 0, i(6.6)], 'd', [[0, i(3.1)], [i(0.09), i(3.1)]], BLK, 'its mouth', 'horn');
   }
   K = box(S.station, 'E-A-98, E-A-130: the public emergency station (its form ASSUMED)', 'station', 0.72, 0.96, 0.34, RED, 'its box');
   if (K) { plate(K, 'PUBLIC EMERGENCY', 0, 0.36, i(0.55), i(7), 0.34, 'enamel', RED); plate(K, 'STATION', 0, 0.255, i(0.55), i(7), 0.34, 'enamel', RED); K.turn([0, -0.08, 0.34], 'd', [[0, i(1.3)], [i(0.2), i(1.3)]], 'satin_chrome', "its button's ring", 'button'); handle(w, K, 0, -0.08, 0.34 + i(0.2), H => { H.turn(O, 'd', [[0, i(0.95)], [i(0.6), i(0.9)]], 'valve_wheel', 'its red button', 'button'); H.box(-i(0.7), -i(0.07), i(0.6), i(0.7), i(0.07), i(0.64), 'enamel', "its button's bar", 'button'); }, 'd', 0.25, 'the public emergency station, B6', 'FA-STATION-B6', 'station', false, 'FA'); led(K, 0, -0.33, 0.34, i(0.16), 'FA-STATION-B6'); }
-  K = box(S.phone, 'E-A-98, E-A-130: the public emergency telephone (its form ASSUMED)', 'phone', 0.66, 0.86, 0.34, RED, 'its box'); if (K) { plate(K, 'EMERGENCY', 0, 0.3, i(0.6), i(6), 0.34, 'enamel', RED); plate(K, 'TELEPHONE', 0, 0.19, i(0.6), i(6), 0.34, 'enamel', RED); K.box(-i(0.55), -0.33, 0.34, i(0.55), 0.09, 0.34 + i(0.5), BLK, 'its handset', 'phone'); for (const s of [-0.29, 0.05]) K.turn([0, s, 0.34 + i(0.5)], 'd', [[0, i(0.95)], [i(0.7), i(0.85)]], BLK, "its handset's ends", 'phone'); }
+  // v2.19.1 (the user: "low poly ... no pick-up animation or dial sound"; "just need to look like actual phones and need cords"): a red one on its box: it is lifted off with E, and one hears the line
+  K = box(S.phone, 'E-A-98, E-A-130: the public emergency telephone (its form ASSUMED)', 'phone', 0.66, 1.16, 0.3, RED, 'its box');
+  if (K) {
+    plate(K, 'EMERGENCY', 0, 0.49, i(0.6), i(6), 0.3, 'enamel', RED); plate(K, 'TELEPHONE', 0, 0.385, i(0.6), i(6), 0.3, 'enamel', RED); const py = -0.11; phoneBase(K, 0, py, 0.3, 1, RED, 'phone');
+    handle(w, K, 0, py, 0.3 + i(REST), H => handset(H, 0, 0, 0, 1, RED, 'phone'), 'd', 0.03, 'the emergency telephone', 'FA-PHONE-B6', 'phone', false, 'FA', -i(7));
+    const cw = new World('cord'), C = new Kit(cw, { ...K.f, o: O }, K.src, K.tag), c = phoneCord(C, 0, py, 0.3, 1, BLK, 'phone', 1, 9, 0.8), a = c.a; for (const s of cw.solids) s.c = sub(s.c, a);
+    const p = K.at(0, 0, 0).map((v, k) => v + a[k]) as V3, m = mover(w, cw, () => ({ p, yaw: 0 })); m.cord = { b: K.at(0, 0, 0).map((v, k) => v + c.b[k]) as V3 }; w.doors[w.doors.length - 1].movers.push(m);
+    K.box(i(1.72), py - i(4.41), 0.3, i(2.04), py - i(3.9), 0.3 + i(REST + 0.72), RED, "the cord's hole, a lug on the base's foot", 'phone');
+  }
   K = box(S.td, `${C82} E-1, E-3, E-56 detail E: TRI-B6D, the interface of the water flow switch 008-005 and the tamper switch 008-006, 6" x 6" x 4"`, 'td', 0.5, 0.5, 1 / 3, RED, 'its box'); if (K) { plate(K, 'TD', 0, 0.12, i(0.8), i(2.2), 1 / 3); text(K, '1', 0, -0.2, i(2), i(2), 1 / 3); }
   K = box(S.fuse, `${C82} E-2, E-4: the fuse cut-out of the fire alarm panel in electric closet C, from ERPCSL5A 16 (its form ASSUMED)`, 'fuse', 0.48, 0.68, 0.33, 'panel_grey', 'its box'); if (K) { plate(K, 'FIRE ALARM', 0, 0.24, i(0.6), i(4.4), 0.33, RED); lever(w, K, 0, -0.08, 0.33, 2.4, "the fire alarm panel's fuse cut-out", 'FCO-FA', true); }
   w.feeds.push({ to: 'FA-POWER', from: 'FCO-FA' }, { to: 'FCO-FA', from: 'ERPCSL5A-16' });

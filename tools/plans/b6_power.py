@@ -7,7 +7,7 @@ import json, math, os, re, subprocess, sys
 SITE = os.environ.get('SITE', '.').rstrip('/') + '/'; HERE = os.path.dirname(os.path.abspath(__file__))
 R = lambda p: json.load(open(p, encoding='utf-8'))
 EL, PW, SC = R('data/tower_a/b6_elec.json'), R('tools/plans/b6_power_read.json'), R('data/tower_a/b6_schedules.json')
-SKIP = re.compile(r'^slurry|^rock|^terrain|^tieback|:paint|^arch:(b6p|paint)|^elec:b6|:hanger|^arch:(light|sign)'); B = []
+SKIP = re.compile(r'^slurry|^rock|^terrain|^tieback|:paint|^arch:(b6p|paint)|^elec:b6|:hanger|:(rib|shut)$|^arch:(light|sign)'); B = []
 for l in open(SITE + 'all.tsv', encoding='utf-8'):
     p = l.rstrip('\n').split('\t')
     if SKIP.search(p[0]): continue
@@ -17,7 +17,7 @@ CELL = {}
 for t, b in B:
     for i in range(int(b[0] // 4), int(b[3] // 4) + 1):
         for k in range(int(b[2] // 4), int(b[5] // 4) + 1): CELL.setdefault((i, k), []).append((t, b))
-MINE = []   # what this script has set down already
+MINE = R(SITE + 'doors.json')   # what this script has set down already; first of all the room the access doors swing in (v2.19.2)
 def hits(x0, y0, z0, x1, y1, z1, but=None, e=.005):
     S = set()
     for i in range(int(x0 // 4), int(x1 // 4) + 1):
@@ -59,18 +59,27 @@ MINE += [r for w in WAYS for r in w['boxes']]
 def boxes(tag): return [b for t, b in B if t == tag]
 STANDS = []; HP = lambda h: '0.75' if h <= 7.5 else '1' if h <= 20 else '1.5' if h <= 50 else '2'
 def bez(p, c1, c2, q, n=9): return [[round((1 - t) ** 3 * p[i] + 3 * (1 - t) ** 2 * t * c1[i] + 3 * (1 - t) * t * t * c2[i] + t ** 3 * q[i], 4) for i in range(3)] for t in (k / n for k in range(n + 1))]
+ON_TOP = {'ACS-S5-2'}   # (its motor on its cabinet: the junction box on the conduit over the station, at the motor's height)
 def stand(unit, cb, want, hp, feeder, floor=242.0, up=250.4):
+    base = boxes(f'mech:fan:{unit}:base'); base = [min(b[0] for b in base), min(b[2] for b in base), max(b[3] for b in base), max(b[5] for b in base)] if base else None   # (v2.19.2: beside the fan's steel base, which stands on springs, not in it)
+    for off in ((True, False) if base else (False,)):
+        if stand1(unit, cb, want, hp, feeder, floor, up, base if off else None): return
+        print('no room beside the base of', unit)
+    raise SystemExit(f'NO STAND {unit}')
+def stand1(unit, cb, want, hp, feeder, floor, up, base):
     c = [(cb[i] + cb[i + 3]) / 2 for i in range(3)]; best = None; own = '^mech:(fan|ahu|pump):.*(conduit_box)$'; rf = .045 if hp <= 7.5 else .06
     for ix in range(-56, 57):
         for iz in range(-56, 57):
             x, z = round(c[0] + ix * .125, 3), round(c[2] + iz * .125, 3); d = math.hypot(x - c[0], z - c[2])
-            if not .9 < d < 7.0: continue
+            if not .9 < d < 7.0 or base and base[0] - .3 < x < base[2] + .3 and base[1] - .3 < z < base[3] + .3: continue
             cost = d + .35 * math.hypot(x - want[0], z - want[1])
             if best and cost >= best[0]: continue
             fl = floor; pad = [b for t, b in CELL.get((int(x // 4), int(z // 4)), ()) if re.match(r'^arch:(fdn:pad|b5:slab)|^fdn:pad', t) and b[0] < x - .3 and b[3] > x + .3 and b[2] < z - .3 and b[5] > z + .3 and b[1] < floor + 1 and b[4] > floor - .2]
             if pad: fl = max(b[4] for b in pad)
             if hits(x - .3, fl + .01, z - .3, x + .3, fl + 5.45, z + .3) or hits(x - .08, fl + 5.4, z - .08, x + .08, max(fl + 7.5, up), z + .08): continue   # (and its conduit has its way up)
-            jy = min(max(c[1] + .35, fl + 1.5), fl + 2.75); u = [(c[0] - x) / d, 0, (c[2] - z) / d]
+            jy = min(max(c[1] + .35, fl + 1.5), fl + 2.75) if unit not in ON_TOP else c[1] + .15
+            if unit in ON_TOP and hits(x - .3, jy - .35, z - .3, x + .3, jy + .35, z + .3): continue
+            u = [(c[0] - x) / d, 0, (c[2] - z) / d]
             ax = (0, 1 if u[0] > 0 else -1) if abs(u[0]) >= abs(u[2]) else (2, 1 if u[2] > 0 else -1); P = [x, jy, z]; P[ax[0]] += .26 * ax[1]; D = [0, 0, 0]; D[ax[0]] = ax[1]
             for f in ((0, 1), (0, -1), (2, 1), (2, -1), (1, 1)):   # the box's face it goes in at
                 n = [0, 0, 0]; n[f[0]] = f[1]; Q = list(c); Q[f[0]] = cb[f[0] + 3] if f[1] > 0 else cb[f[0]]
@@ -78,9 +87,10 @@ def stand(unit, cb, want, hp, feeder, floor=242.0, up=250.4):
                 L = math.dist(P, Q); k = min(.45 * L, 1.6); C = bez(P, [P[i] + D[i] * k for i in range(3)], [Q[i] + n[i] * k for i in range(3)], Q)
                 if any(hits(min(a[0], b[0]) - rf, min(a[1], b[1]) - rf, min(a[2], b[2]) - rf, max(a[0], b[0]) + rf, max(a[1], b[1]) + rf, max(a[2], b[2]) + rf, own) for a, b in zip(C, C[1:])): continue
                 best = (cost + (.0 if f[0] != 1 else .3), dict(unit=unit, at=[x, round(fl, 4), z], jbox=round(jy, 4), side=D, flex=C, size=HP(hp), hp=hp, feeder=feeder)); break
-    assert best, ('NO STAND', unit, cb)
+    if not best: return False
     s = best[1]; STANDS.append(s); x, f, z = s['at']; MINE.append([x - .3, f, z - .3, x + .3, f + 5.45, z + .3]); s['cost'] = round(best[0], 2)
     for a, b in zip(s['flex'], s['flex'][1:]): MINE.append([min(a[i], b[i]) - rf for i in range(3)] + [max(a[i], b[i]) + rf for i in range(3)])
+    return True
 def sheets(K, P, a, g):
     """the casing's sheets a conduit from P meets on its way: sheet a hand's breadth off on all four sides counts as sheet there too (the last run's own hole, v2.18.4: without this a stand changed its place at every run)"""
     n, m = [i for i in range(3) if i != a]; T = [b for b in K if b[a + 3] - b[a] < .35 and (b[a] - P[a]) * g > .02 and b[n] < P[n] + .5 and b[n + 3] > P[n] - .5 and b[m] < P[m] + .5 and b[m + 3] > P[m] - .5]; out = []
@@ -113,7 +123,7 @@ def inside(unit, cb, want, hp, feeder, arch=None):
                     L = math.dist(N, Q)
                     if L > 7: continue
                     # (v2.18.4: it may arch over the motor into its box: longer pulls at either end; a fan turned in plan has boxes too large for its own motor and guard: mep_check, which knows their true shapes, has the last word)
-                    k = min(.45 * L, 1.6); skip = f'^mech:fan:{unit}:(conduit_box{"|motor|guard|side" if unit in TURNED else ""})$'
+                    k = min(.45 * L, 1.6); skip = f'^mech:fan:{unit}:(conduit_box{"|motor|guard|side|base|belt|foot|pedestal|isolator" if unit in TURNED else ""})$'
                     for k1, k2 in ((k, 2.2), (.8, 2.8), (k, 3.0), (1.2, 3.2), (.6, 3.6), (1.6, 3.8), (2.2, 3.2), (2.2, 4.2)) if arch else ((k, k),):
                         C = bez(N, [N[i] + D[i] * k1 for i in range(3)], [Q[i] + n[i] * k2 for i in range(3)], Q, 9 if k1 == k2 else 14)
                         if not any(hits(*[min(u[i], v[i]) - rf for i in range(3)], *[max(u[i], v[i]) + rf for i in range(3)], skip if math.hypot(v[0] - Q[0], v[2] - Q[2]) < .62 else skip.replace('|motor', '')) for u, v in zip(C, C[1:])): break
@@ -164,7 +174,7 @@ OF = {'VS-S5-1': 'F-MNS5-2A', 'ACR-S5-1': 'F-MNS5-2D', 'FP-S5-1': 'F-MNS5-7C', '
       'VS-S5-5': 'F-MNS5-4A', 'FP-S5-3': 'F-MNS5-7E', 'ACS-S5-3': 'F-MNS5-4B', 'ACR-S5-3': 'F-MNS5-4C', 'E-S5-8': 'F-MNS5-5C', 'VS-S5-6': 'F-MNS5-5B', 'VS-S5-11': 'F-MSS5-6B', 'VS-S5-10': 'F-MSS5-5B', 'VS-S5-9A': 'F-MSS5-5A', 'VS-S5-9B': 'F-MSS5-6A', 'VS-S5-9C': 'F-MSS5-7A', 'CP-S5-2A': 'F-MSS5-6C', 'CP-S5-2B': 'F-MSS5-7C', 'ACR-S5-5': 'F-MSS5-4C', 'VS-S5-7': 'F-MSS5-3A'}
 def job(name, a, da, b, size, guide, db='y-', **k): JOBS.append(dict(name=name, a=[round(v, 3) for v in a], b=[round(v, 3) for v in b], da=da, db=db, r=SIZE[size], guide=guide, size=size, **{**dict(w=6, lo=250.3, pref=252.25 if a[1] < 256 else 256.9, min=.5, hw=2, gap=.05), **k}))
 for u, s in UNIT.items():
-    x, f, z = s['at']; end = [x, f + 5.45 if f > 240 else 243.0, z]
+    x, f, z = s['at']; end = [x, round(max(f + 5.45, s['jbox'] + .49), 4) if f > 240 else 243.0, z]
     if s['feeder'] == 'PATH':   # (up to the slab's underside at the nearest clear place)
         r = .1; c = [(math.hypot(i, k), x + i, z + k) for i in [v * .5 for v in range(-14, 15)] for k in [v * .5 for v in range(-14, 15)]]; q = next((q for q in sorted(c) if not hits(q[1] - r, 260.5, q[2] - r, q[1] + r, 262.72, q[2] + r)), None)
         if not q: print('NO WAY UP', u); continue
@@ -176,7 +186,7 @@ for u, s in UNIT.items():
     if u == 'VS-S5-9B': a[1] = 255.45
     if u == 'E-S5-7': a[0] -= .8   # (clear of a light)
     if u in ('VS-S5-1', 'VS-S5-4'): a[1] = 252.1   # (through the casing's side, under its roof)
-    job(u, a, da, end, s['size'], [q for q in P[1:-1]], **({'pass': f"^mech:ahu:{'VS-S5-9A' if u.startswith('VS-S5-9') else u}:(casing|seam)$", 'lo': 249.0, 'pref': 251.5} if u in WITHIN or u.startswith('VS-S5-9') else {'solid': True} if u == 'ACR-S5-1' else {}))
+    job(u, a, da, end, s['size'], [q for q in P[1:-1]], **({'pass': f"^mech:ahu:{'VS-S5-9A' if u.startswith('VS-S5-9') else u}:(casing|seam)$", 'lo': 249.0, 'pref': 251.5} if u in WITHIN or u.startswith('VS-S5-9') else {'solid': True} if u == 'ACR-S5-1' else {'lo': 251.5} if u == 'ACS-S5-5' else {}), **({'gap': .16} if u == 'VS-S5-11' else {}))   # (v2.19.2: over the control centre's pull box; clear of column 1206)
 E_ = {}
 for f in FILTERS:
     u, d = f['unit'], f['drive']; w = 0 if d[3] - d[0] < d[5] - d[2] else 2   # the way the drive stands out from the casing

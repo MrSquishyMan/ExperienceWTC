@@ -12,7 +12,7 @@ async def go():
             a, o = c['at'], c['out']; e = [a[0] + o[0] * off, a[1] + 0.05, a[2] + o[2] * off]; d = [a[i] - e[i] for i in range(3)]
             await P.js(f'() => __WTC.view({json.dumps(e)}, {math.atan2(-d[0], -d[2])}, {math.atan2(d[1], math.hypot(d[0], d[2]))})'); await S()
         async def press(hold=1): await key('keydown'); await S(hold); await key('keyup'); await S()
-        l = await L(); C = {c['id']: c for c in l['controls']}; check('its controls are there', len(C) == 21, len(C))
+        l = await L(); C = {c['id']: c for c in l['controls']}; check('its controls are there', len(C) == 29, len(C)); [C.pop(k) for k in ('hatch', 'climb')]   # (v2.19.1: the car top's exit swings in the game alone)
         for i, c in C.items():
             await look(c); h = (await L())['hint']; check(f'{i}: found, and says what it does', h.startswith('E   '), repr(h))
         await look(C['hall']); await press(); await S(30); l = await L(); check('the hall button opens the doors', l['open'] == 1 and l['state']['lantern'], l['open'])

@@ -26,6 +26,21 @@ struct FWTCLiftControl
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector At = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Out = FVector::ForwardVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float R = 3.f;
+	/** v2.19.1: how far a button goes in (cm); from how far it can be used (cm); from both sides; how far it goes along with the hoistway door's leaf */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Way = 0.17f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Far = 152.4f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") bool bBoth = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Slide = FVector::ZeroVector;
+	/** what swings: a point of its hinge, the hinge's axis, how far (degrees) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Pivot = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Axis = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Swing = 0.f;
+	/** a coiled cord: its pieces, its fixed end, its other one */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Cord;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector CordA = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector CordB = FVector::ZeroVector;
+	/** where the body climbs through: below, in the opening, above */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FVector> Through;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
 };
 
@@ -52,6 +67,17 @@ struct FWTCLiftPart
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Z1 = 1.f;
 };
 
+/** v2.19.1: what turns as the car goes (the compensating sheave, the governor's): about a point of its axis, its rope R from it (cm) */
+USTRUCT(BlueprintType)
+struct FWTCLiftSpin
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Axis = FVector::ForwardVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float R = 30.f;
+};
+
 USTRUCT()
 struct FWTCLiftState
 {
@@ -70,6 +96,11 @@ struct FWTCLiftState
 	UPROPERTY() bool bFire = false;
 	UPROPERTY() bool bLimit = false;
 	UPROPERTY() bool bPhone = false;
+	/** v2.19.1: the roof's inspection switch and STOP; the emergency exit open; the hoistway door opened with its key */
+	UPROPERTY() bool bTInsp = false;
+	UPROPERTY() bool bTStop = false;
+	UPROPERTY() bool bHatch = false;
+	UPROPERTY() bool bKey = false;
 	/** the button held down now */
 	UPROPERTY() FName Held;
 	UPROPERTY() bool bB6 = false;
@@ -98,6 +129,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoor>> Doors;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftPart> Car;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftSpin> Spins;
 
 	/** a control is pressed, or a switch turned; and let go */
 	UFUNCTION(BlueprintCallable, Category = "WTC") void Press(FName Id);
@@ -107,6 +139,12 @@ public:
 	/** does it act as long as it is held? */
 	static bool IsHeld(FName Id);
 	/** the control nearest to the line of sight, no farther off it than its size, within 5 ft; Hit: how far off the first solid thing is.  Off: how far off the line, in its sizes */
+	/** can it be used now (src/gen/lift.ts offered)? */
+	bool Offers(const FWTCLiftControl& C) const { return C.Id != TEXT("climb") || (S.bHatch && S.Vel == 0.f); }
+	/** where a control is now, and the way it faces */
+	void WhereNow(const FWTCLiftControl& C, FVector& At, FVector& Out) const;
+	/** v2.19.1: the way through the emergency exit, from where the feet are: by the opening, to the other side */
+	bool WayThrough(const FVector& Feet, FVector& Via, FVector& To) const;
 	const FWTCLiftControl* InView(const FVector& Eye, const FVector& Look, double Hit, double& Off) const;
 
 	/** a switch or a lamp by its name (src/gen/lift.ts), for the scripts */
@@ -118,6 +156,8 @@ public:
 	/** how bright its car's lamps are set, in lumens together */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetLumens() const;
 
+	/** v2.19.1: how far its sheave has turned (degrees), for the scripts */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSpin() const { return Spins.IsEmpty() ? 0.f : FMath::RadiansToDegrees(static_cast<float>(Shift()) / Spins[0].R); }
 	/** v2.18.4: feet over B6, feet a second */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetPos() const { return S.Pos; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetVel() const { return S.Vel; }
@@ -136,12 +176,17 @@ private:
 	/** the car's way: by inspection, or home; the pieces, lamps and doors brought to where it stands */
 	void Travel(float Dt);
 	void Carry();
-	bool Moves(const FWTCLiftControl& C) const { return C.Id != TEXT("hall"); }
+	bool Moves(const FWTCLiftControl& C) const { return C.Id != TEXT("hall") && C.Id != TEXT("hkey") && C.Id != TEXT("hin"); }
+	bool Halted() const { return S.bStop || S.bTStop; }
+	bool Inspecting() const { return S.bInsp || S.bTInsp; }
+	void Key(bool bOn);
 	double Shift() const { return Stands * 30.48; }
 	float Stands = 0.f;
 	TArray<FVector> CarAt, LampAt;
 	TMap<TObjectPtr<AWTCDoorPiece>, FVector> GlowAt;
 	UPROPERTY() TObjectPtr<UAudioComponent> Hum;
+	UPROPERTY() TObjectPtr<UAudioComponent> Tone;
+	bool bPhoneHeard = false;
 	/** how far each control is moved now */
 	TArray<float> Moved;
 	uint8 ChimesHeard = 0, BuzzesHeard = 0;

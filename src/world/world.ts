@@ -121,7 +121,7 @@ export class World {
   /** v2.16.0: the elevators and their controls (src/gen/lift.ts) */
   readonly lifts: Lift[] = [];
   /** v2.17.0: what turns all the time (the fans' wheels): its pieces, a point on its shaft, the shaft's way, revolutions a minute, how far it reaches; turned in the game (WTCRotor) */
-  readonly rotors: { label: string; unit: string; parts: Solid[]; at: V3; axis: V3; rpm: number; reach: number }[] = [];
+  readonly rotors: { label: string; unit: string; parts: Solid[]; at: V3; axis: V3; rpm: number; reach: number; /** v2.19.2: no voice of its own (a motor's sheave: its fan is heard) */ quiet?: boolean }[] = [];
   /** v2.17.0: where air comes out of a duct's grille or register, or goes into one (v under 0): its middle, the way it faces, a way along it, its half sizes along that and across (ft), the air's
    *  speed through it (ft a second), whose fan's: in the game dust shows it (WTCPlant) */
   readonly vents: { unit: string; at: V3; out: V3; side: V3; half: [number, number]; v: number }[] = [];
@@ -132,7 +132,7 @@ export class World {
   /** v2.18.2: a gauge's pointer: whose, what it shows (temp, air, chw, stm, main: WTCPlant), its pieces standing at the middle of the scale, a point of its pivot, the way it faces */
   readonly needles: { unit: string; reads: string; parts: Solid[]; at: V3; axis: V3 }[] = [];
   /** v2.18.2: what sounds, and where: a horn, the fire alarm panel's buzzer, water out of a bibb (of: its circuit) */
-  readonly sounders: { kind: 'horn' | 'panel' | 'water'; of: string; at: V3 }[] = [];
+  readonly sounders: { kind: 'horn' | 'panel' | 'water'; of: string; at: V3; /** v2.19.1: the way a horn blows */ out?: V3 }[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */

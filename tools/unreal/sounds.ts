@@ -2,12 +2,13 @@
 // tools/unreal/export.mjs, imported by unreal/scripts/build_audio.py from sounds.json, the list of them: each file's name in Unreal, its folder, its sound
 // class (the Audio tab's category), whether it loops, its peak.
 //   ui_*              the interface's tick and click (their peaks 0.32 and 0.68 of full scale), played at 1 x Master x Interface
-// The feet's, the covers' and the atmosphere's (v2.7.10, v2.7.14: tools/unreal/foley.ts, at 96bceb2) are out since v2.7.15: made by formula, the user found
-// them wrong.  Recorded ones go through the same list.
+//   step_*            the feet, softly (v2.19.1: tools/unreal/foley.ts)
+// The covers' and the atmosphere's (v2.7.14, at 96bceb2) are out since v2.7.15.
 // Two equal channels, not one, for what is heard as the body's own (v2.7.10: Unreal plays a mono sound at half level in each ear).
 import fs from 'node:fs';
 import path from 'node:path';
 import { UI_SOUNDS } from '../../src/ui/synth';
+import { groundStep, metalStep, toLoudness, type Gait, type Ground, type Underfoot } from './foley';
 
 const SR = 48000;
 const out = path.join(process.argv[2] ?? 'unreal/import', 'sounds');
@@ -73,7 +74,31 @@ wav('act_breaker', '', 'Building', [peakTo(strike(0.22, [[0.004, 0.3, [[1700, 0.
 wav('act_button', '', 'Building', [peakTo(strike(0.25, [[0.004, 1, [[820, 0.009, 1], [1900, 0.006, 0.6]], 0.6], [0.12, 0.5, [[1050, 0.008, 1], [2300, 0.005, 0.5]], 0.5]]), 0.36)]);
 wav('door_open', '', 'Building', [peakTo(strike(0.35, [[0.004, 0.6, [[900, 0.008, 1], [2100, 0.006, 0.6]], 0.6], [0.09, 1, [[320, 0.02, 1], [1250, 0.01, 0.5]], 0.5]]), 0.3)]);
 wav('door_shut', '', 'Building', [peakTo(strike(0.6, [[0.004, 1, [[82, 0.07, 1], [175, 0.05, 0.7], [390, 0.02, 0.3]], 0.12], [0.05, 0.35, [[1100, 0.009, 1], [2400, 0.006, 0.5]], 0.5]]), 0.42)]);
-{ const n = Math.round(SR * 1.9), d = mix(n, [[band(n, 480, 1.4, 51), 1], [band(n, 1250, 1.6, 52), 0.35]]); for (let k = 0; k < n; k++) { const t = k / SR; let e = 0; for (const [a, b] of [[0.02, 0.55], [0.68, 1.2], [1.32, 1.85]]) if (t > a && t < b) e = Math.pow(Math.sin(Math.PI * (t - a) / (b - a)), 0.8); d[k] *= e * (0.75 + 0.25 * Math.sin(2 * Math.PI * 23 * t)); } wav('act_valve', '', 'Building', [peakTo(d, 0.3)]); }
+// v2.19.1.  A valve's wheel (the user: "more squeaky than rubbing carpet"): a dry stem in its packing sticks and slips: a squeal that starts and stops with the hand, its pitch wandering, a few
+// partials over it, hardly any rub under it; three of them
+([[1, 1030, [[0.03, 0.42], [0.62, 1.05], [1.22, 1.62]]], [2, 1290, [[0.02, 0.6], [0.8, 1.02], [1.12, 1.6]]], [3, 870, [[0.03, 0.34], [0.46, 0.72], [1.0, 1.66]]]] as [number, number, [number, number][]][]).forEach(([k, f0, S]) => {
+  const n = Math.round(SR * 1.8), d = new Float64Array(n), r = rnd(500 + k), rub = band(n, 1500, 0.9, 510 + k); let ph = 0, w = 0, to = 0, rough = 1, rto = 1;
+  for (let q = 0; q < n; q++) { const t = q / SR; if (q % 900 === 0) { to = 0.05 * r(); rto = 0.72 + 0.28 * r(); } w += (to - w) * 0.0016; rough += (rto - rough) * 0.006; let e = 0, u = 0; for (const [p, z] of S) if (t > p && t < z) { u = (t - p) / (z - p); e = Math.min(1, u / 0.12, (1 - u) / 0.22); }
+    const f = f0 * (1 + w + 0.16 * Math.sin(Math.PI * u)); ph += 2 * Math.PI * f / SR; const chat = 0.72 + 0.28 * Math.sin(2 * Math.PI * 47 * t + 3 * Math.sin(2 * Math.PI * 9 * t));
+    d[q] = e * rough * (chat * (Math.sin(ph) + 0.5 * Math.sin(2 * ph + 0.6) + 0.3 * Math.sin(3 * ph + 1.1) + 0.12 * Math.sin(5 * ph)) + 0.22 * rub[q]); }
+  wav(`act_valve_${k}`, '', 'Building', [toLoudness(d, SR, -27, 0.5)]); });
+// a lock: the key's pins, its turn, the bolt home; a telephone's handset on its hook, and the line's tone (350 and 440 Hz, the Bell System's dial tone)
+wav('act_lock', '', 'Building', [peakTo(strike(0.5, [[0.004, 0.25, [[3100, 0.004, 1], [5200, 0.003, 0.5]], 0.5], [0.06, 0.3, [[2700, 0.005, 1], [4600, 0.003, 0.5]], 0.5], [0.2, 0.45, [[1500, 0.008, 1], [2900, 0.005, 0.6]], 0.6], [0.29, 1, [[340, 0.024, 1], [860, 0.016, 0.8], [1900, 0.009, 0.5]], 0.5]]), 0.42)]);
+wav('act_phone', '', 'Building', [peakTo(strike(0.4, [[0.004, 0.7, [[680, 0.012, 1], [1450, 0.008, 0.7], [2600, 0.004, 0.4]], 0.6], [0.085, 1, [[520, 0.014, 1], [1180, 0.009, 0.6]], 0.6], [0.15, 0.35, [[2300, 0.006, 1]], 0.4]]), 0.4)]);
+{ const n = SR * 2; wav('phone_tone', '', 'Building', [peakTo(hum(n, [[350, 1], [440, 1], [700, 0.05], [880, 0.05]]), 0.3)], true); }
+// a duct's sheets giving as the air comes: a dull tin pop, its low modes high in number, now and then a second one
+([[1, 118], [2, 146], [3, 97], [4, 171]] as const).forEach(([k, f]) => wav(`duct_pop_${k}`, '', 'Building', [toLoudness(Float64Array.from(strike(0.6, [[0.004, 1, [[f, 0.05, 1], [f * 1.83, 0.042, 0.8], [f * 2.71, 0.034, 0.7], [f * 4.12, 0.022, 0.45], [f * 6.3, 0.013, 0.25], [f * 9.7, 0.007, 0.1]], 0.16], ...(k % 2 ? [[0.05 + 0.02 * k, 0.4, [[f * 1.3, 0.035, 1], [f * 3.4, 0.02, 0.6]], 0.1] as [number, number, [number, number, number][], number]] : [])])), SR, -30, 0.5)]));
+// what flows in a large pipe, heard through its wall and its covering: water: a deep steady rush that swells and turns; steam: higher, a hiss
+{ const n = SR * 7, m = n + SR, d = mix(m, [[band(m, 145, 0.8, 71), 1], [band(m, 330, 0.8, 72), 0.62], [band(m, 780, 0.7, 73), 0.22], [band(m, 1700, 0.7, 74), 0.07]]), slow = band(m, 3, 0.7, 75), turn = band(m, 9, 1, 76); for (let k = 0; k < m; k++) d[k] *= 1 + 0.2 * slow[k] + 0.13 * turn[k]; wav('flow_water', '', 'Building', [toLoudness(looped(d, n), SR, -27, 0.6)], true); }
+{ const n = SR * 5, m = n + SR, d = mix(m, [[band(m, 420, 0.7, 81), 0.5], [band(m, 1500, 0.6, 82), 0.5], [band(m, 3600, 0.6, 83), 0.4]]), slow = band(m, 2, 0.7, 84); for (let k = 0; k < m; k++) d[k] *= 1 + 0.12 * slow[k]; wav('flow_steam', '', 'Building', [toLoudness(looped(d, n), SR, -31, 0.5)], true); }
+// the air itself, all round one: the machine room's own (it is never quiet there), and the plenum's: "almost like a wind tunnel": a broad low rush, with slow gusts and a hollow whistle
+const stereo = (m: number, L: [number, number, number][], seed: number) => [0, 1].map(c => mix(m, L.map(([f, q, g], j) => [band(m, f, q, seed + 10 * j + c), g] as [Arr, number])));
+{ const n = SR * 8, m = n + SR, C = stereo(m, [[62, 0.8, 1], [125, 0.8, 0.8], [260, 0.7, 0.42], [600, 0.6, 0.16], [1500, 0.6, 0.045]], 600), h = hum(n, [[60, 0.3], [120, 0.42], [180, 0.08], [240, 0.12], [360, 0.05]]); wav('air_room', '', 'Building', C.map(d => { const o = mix(n, [[looped(d, n), 1], [h, 0.8]]); return toLoudness(o, SR, -31, 0.6); }), true); }
+{ const n = SR * 10, m = n + SR, C = stereo(m, [[75, 0.7, 1], [170, 0.6, 1], [420, 0.6, 0.7], [980, 0.7, 0.33], [2300, 0.6, 0.12]], 700), g = band(m, 0.7, 0.8, 760), g2 = band(m, 2.2, 0.8, 761), hoot = stereo(m, [[236, 9, 0.35], [318, 11, 0.25]], 770);
+  wav('air_tunnel', '', 'Building', C.map((d, c) => { for (let k = 0; k < m; k++) d[k] = d[k] * (1 + 0.24 * g[k] + 0.12 * g2[k]) + hoot[c][k] * (1 + 0.5 * g[k]); return toLoudness(looped(d, n), SR, -22, 0.7); }), true); }
+// the feet: four takes of each (two where one lands), the left's and the right's a little to their side
+for (const [kinds, make] of [[['concrete', 'stone', 'gravel', 'soil', 'wood', 'tile'], (k: string, g: Gait, s: number) => groundStep(k as Ground, g, SR, s)], [['grate', 'stair', 'plate', 'steel', 'rung'], (k: string, g: Gait, s: number) => metalStep(k as Underfoot, SR, s * 31 + k.length, g)]] as [string[], (k: string, g: Gait, s: number) => Float32Array][])
+  for (const kind of kinds) for (const gait of ['walk', 'run', 'soft', 'land'] as Gait[]) { if (kind === 'rung' && gait !== 'walk') continue; for (let k = 1; k <= (gait === 'land' ? 2 : 4); k++) { const d = make(kind, gait, k), e = gait === 'land' ? 0 : k % 2 ? 0.1 : -0.1; wav(`step_${kind}_${gait}_${k}`, '/Steps', 'Player', [scaled(d, 1 + e), scaled(d, 1 - e)]); } }
 
 fs.writeFileSync(path.join(out, 'sounds.json'), JSON.stringify(list, null, 1));
 console.log(`sounds: ${list.length} -> ${out}`);

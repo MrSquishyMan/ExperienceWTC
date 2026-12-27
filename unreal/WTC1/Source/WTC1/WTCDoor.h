@@ -54,6 +54,10 @@ struct FWTCDoorMover
 	/** v2.18.4: the elevator car's leaf, not the landing's */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool bCar = false;
+
+	/** v2.19.1: a coiled cord from its pivot (its fixed end) to here, where it goes with the handle: drawn out and turned as that moves (zero: none) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FVector Cord = FVector::ZeroVector;
 };
 
 UCLASS()
@@ -157,6 +161,12 @@ public:
 	/** v2.18.4: an elevator's: its car's leaf goes with the car (cm over the landing) */
 	void SetCarShift(double Up) { CarShift = Up; Place(); }
 
+	/** v2.19.1: opened with the hoistway's key: the car's leaf stays shut, the landing's goes KEYED of its way (src/gen/lift.ts) */
+	void SetOnly(bool bOn) { if (bOnly == bOn) return; bOnly = bOn; if (Target > 0.5f) { Target = bOn ? 0.88f : 1.f; SetActorTickEnabled(true); } Place(); }
+
+	/** v2.19.1: a coiled cord's piece (made about O, hung from A to B0, level along the wall) put from A to B */
+	static void PutCord(AWTCDoorPiece* P, const FVector& O, const FVector& A, const FVector& B0, const FVector& B);
+
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetKeyed(bool bOn, bool bNote = true);
 
@@ -189,6 +199,7 @@ private:
 	/** v2.18.4: a door of the building is heard: its latch as it opens, its leaf home in the frame */
 	void Sound(bool bShut) const;
 	double CarShift = 0.0;
+	bool bOnly = false;
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
 	TObjectPtr<USceneComponent> Hinge;
 

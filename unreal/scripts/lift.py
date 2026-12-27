@@ -27,7 +27,7 @@ on = lift.is_on; lit = lift.is_lit; o = lambda: door.get_open()
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.drive(0.0, 0.0, False, False, False); yield 5.0
     check('the elevator is there with all its controls', lift and len(lift.get_editor_property('controls')) == len(C), f"{len(C)} controls, {len(lift.get_editor_property('glows'))} kinds of lamps")
-    check('each control has its pieces in the map', all(len(c.get_editor_property('pieces')) > 0 for c in lift.get_editor_property('controls')))
+    check('each control has its pieces in the map', all(len(c.get_editor_property('pieces')) > 0 for c in lift.get_editor_property('controls') if str(c.get_editor_property('id')) not in ('hkey', 'hin', 'climb')))
     lum = lift.get_lumens(); check("the car's lamps are lit", lum > 10000, f'{lum:.0f} lm')
     # from the lobby: the doors by hand: nothing; the button: bell, lantern, both leaves and the car's with them
     view([X0, piv[1] + 4.6 * FT, EYE], [X0 - 25, piv[1], floor + 4 * FT], False); yield 1.0; h = pawn.get_hint(); u = pawn.use(); yield 0.3
@@ -52,6 +52,7 @@ def steps():
         if i == 'light': extra = f', {lift.get_lumens():.0f} lm'; shot('9_dark'); yield 0.3
         h2 = pawn.get_hint(); ok = h.startswith('E   ') and h != h2 and now != was
         if i == 'light': ok = ok and lift.get_lumens() == 0
+        if i == 'phone': yield 0.5; shot('16_phone'); yield 0.3
         pawn.use(); yield 0.3 if i != 'gen' else 1.4; check(f"{C[i]['label']}: turned and turned back", ok and on(i) == was, f'{h!r} then {h2!r}{extra}')
     check('its lamps are lit again', abs(lift.get_lumens() - lum) < 1)
     yield from look('speed'); yield 0.35; s = [lift.get_speed()]
@@ -85,6 +86,29 @@ def steps():
     view([X0, piv[1] + 0.3 * FT, EYE], [X0, piv[1] + 9 * FT, EYE], False); yield 8.5; check('it waits while somebody stands in the doorway', o() > 0.999, f'{o():.2f}')
     pawn.drive(1.0, 0.0, False, False, False); yield 0.9; pawn.drive(0.0, 0.0, False, False, False); yield 7.6; e = pawn.get_actor_location(); check('and shuts behind who has walked out', o() == 0 and e.y > piv[1] + 2 * FT, f'{o():.2f}, {(e.y - piv[1]) / FT:.1f} ft out')
     view([X0 - 2.0 * FT, piv[1] - 4.5 * FT, floor + 12.2 * FT], [X0 + 2.5 * FT, piv[1] - 5 * FT, floor + 10.2 * FT]); yield 1.5; shot('11_roof'); yield 0.4; view([X0 + 2.0 * FT, piv[1] - 1.0 * FT, floor - 9 * FT], [X0 - 1 * FT, piv[1] - 6 * FT, floor - 2 * FT]); yield 1.5; shot('12_under'); yield 0.4
+
+    if 'hatch' not in C: return
+    # v2.19.1: the hoistway door with its key, from the lobby: its two leaves alone; the car does not answer; shut with it again
+    yield from look('hkey'); yield 0.35; h = pawn.get_hint(); pawn.use(); yield 1.5; a = o(); shot('17_key'); yield 0.4; pawn.use(); lift.press('hall'); yield 0.5; k = lift.get_chimes()
+    check("the key opens the hoistway door, not all the way", h == 'E   open the hoistway door with its key' and abs(a - 0.88) < 0.01, f'{h!r}, {a:.2f}'); yield 0.3
+    if o() > 0.5: lift.press('hkey')
+    yield 1.6; check('shut with the key again', o() == 0, f'{o():.2f}'); n = lift.get_chimes(); lift.press('hall'); yield 1.4; check('and in service again', lift.get_chimes() == n + 1 and o() > 0.999, f'{o():.2f}'); yield 8.0
+    # the emergency exit: from the cab, looked up at; through it onto the roof
+    ceil, roof = floor + 102.125 / 12 * FT, floor + 104.625 / 12 * FT; H = C['hatch']['at']; e0 = [H[0], H[1] + 1.6 * FT, EYE]; view(e0, H, False); yield 0.4; view(e0, H, False); yield 0.35; h = pawn.get_hint(); pawn.use(); yield 1.8
+    check('the emergency exit opens from the cab', h == 'E   open the emergency exit' and on('hatch'), repr(h)); view(e0, [H[0], H[1], roof], False); shot('18_hatch'); yield 0.4
+    q = C['climb']['at']; e1 = [q[0], q[1] + 1.2 * FT, EYE]; view(e1, q, False); yield 0.35; h = pawn.get_hint(); pawn.use(); yield 2.4; f = feet()
+    check('through it onto the roof', h == 'E   climb through the emergency exit' and abs(f - (roof - floor)) < 8, f'{h!r}; the feet {f / FT:.2f} ft over the floor, the roof {(roof - floor) / FT:.2f}')
+    def roofed(i, dx=0.0):   # on the roof, before the station, as the car stands
+        c = C[i]['at']; k = pos() * FT; p = [c[0] + dx, c[1] - 1.8 * FT, roof + k + 5.4 * FT + 2]; view(p, [c[0], c[1], c[2] + k], False); yield 0.35
+        for _ in range(2): e = pc.get_editor_property('player_camera_manager').get_camera_location(); view([e.x, e.y, e.z], [c[0], c[1], c[2] + pos() * FT], False); yield 0.12
+    yield from roofed('tup'); yield 0.3; shot('19_station'); yield 0.3; h = pawn.get_hint(); pawn.use(); yield 1.0; lift.release(); check('UP does nothing in normal service', pos() == 0 and 'INSPECTION first' in h, repr(h))
+    yield from roofed('tinsp'); yield 0.3; pawn.use(); yield 0.3; s0 = lift.get_spin(); f0 = feet(); yield from roofed('tup'); yield 0.3; pawn.use(); yield 7.0; lift.release(); yield 0.5; p1, f1 = pos(), feet(); shot('20_up'); yield 0.3
+    check('INSPECTION: the roof takes the car up, whoever stands on it with it, no higher than there is room', on('tinsp') and lit('tlamp') and abs(p1 - 5.4) < 1e-3 and abs((f1 - f0) / FT - p1) < 0.15, f'{p1:.2f} ft, the feet {(f1 - f0) / FT:.2f}')
+    check('the compensating sheave turns with it', abs(lift.get_spin() - s0) > 90, f'{lift.get_spin():.0f} degrees'); yield from roofed('tstop'); yield 0.3; pawn.use(); yield 0.3; lift.press('tdown'); yield 0.8; a = pos(); lift.release(); lift.press('tstop'); yield 0.2; check('its STOP holds it', a == p1, f'{a:.2f}')
+    yield from roofed('tdown'); yield 0.3; pawn.use(); yield 6.5; lift.release(); yield 0.3; check('DOWN brings it back', abs(pos()) < 1e-3, f'{pos():.3f}'); lift.press('tinsp'); yield 0.4
+    q = C['climb']['at']; e1 = [q[0] + 2.6 * FT, q[1] - 0.2 * FT, roof + 5.4 * FT + 2]; view(e1, q, False); yield 0.35; view(e1, [q[0] + 10, q[1], q[2]], False); yield 0.35; h = pawn.get_hint(); shot('21_down'); pawn.use(); yield 2.4; f = feet(); check('and down again into the cab', h == 'E   climb through the emergency exit' and abs(f) < 8, f'{h!r}; {f / FT:.2f} ft')
+    if on('hatch'): lift.press('hatch')
+    yield 1.6; view([X0 + 1.7 * FT, piv[1] - 10.5 * FT, floor - 8.5 * FT], [X0 - 0.8 * FT, piv[1] - 9.5 * FT, floor - 11.5 * FT]); yield 1.4; shot('22_sheave'); yield 0.4
 
 G = steps(); W = {'until': time.time()}
 def tick(dt):

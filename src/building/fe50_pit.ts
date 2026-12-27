@@ -38,20 +38,20 @@ export function compSheave(w: World, x: number, y: number, z: number, car: numbe
   const axes = (a: number): [V3, V3] => [[0, Math.cos(a), Math.sin(a)], [0, -Math.sin(a), Math.cos(a)]], C: V3 = [0, YC, 0], Z: V3 = [1, 0, 0];
   for (let k = 0; k < M; k++) {
     const [A, B] = axes(2 * h * k), seg = (r0: number, r1: number): P2[] => [[r0, -r0 * T9], [r1, -r1 * T9], [r1, r1 * T9], [r0, r0 * T9]];
-    K.prism(C, A, B, Z, seg(RI, R - r), -HW, HW, BK, 'the rim', 'comp');
-    for (let q = 0; q < ridge.length; q += 2) K.prism(C, A, B, Z, seg(R - r, RO), ridge[q], ridge[q + 1], BK, 'the rim, a groove for each rope', 'comp');
+    K.prism(C, A, B, Z, seg(RI, R - r), -HW, HW, BK, 'the rim', 'comp:wheel');
+    for (let q = 0; q < ridge.length; q += 2) K.prism(C, A, B, Z, seg(R - r, RO), ridge[q], ridge[q + 1], BK, 'the rim, a groove for each rope', 'comp:wheel');
   }
   const t18 = Math.tan(Math.PI / 10), rc = i(10.3), pt = (rr: number, a: number): P2 => [rr * Math.cos(a), rr * Math.sin(a)], arc: P2[] = [pt(RI, -4 * h), ...[-3, -1, 1, 3].map(q => pt(RI / Math.cos(h), q * h)), pt(RI, 4 * h)];
   for (let k = 0; k < 10; k++) {
     const [A, B] = axes(Math.PI * (2 * k + 1) / 10), [E, F1] = axes(Math.PI * k / 5);
-    K.prism(C, A, B, Z, [[i(1), -i(1) * t18], [rc, -rc * t18], [rc, rc * t18], [i(1), i(1) * t18]], -WB, WB, BK, 'its disc', 'comp');
-    for (const q of holed([[rc, -rc * t18], ...arc, [rc, rc * t18]], [i(11.6), 0], i(1.05), 16)) K.prism(C, A, B, Z, q, -WB, WB, BK, 'its disc, round a hole', 'comp');
+    K.prism(C, A, B, Z, [[i(1), -i(1) * t18], [rc, -rc * t18], [rc, rc * t18], [i(1), i(1) * t18]], -WB, WB, BK, 'its disc', 'comp:wheel');
+    for (const q of holed([[rc, -rc * t18], ...arc, [rc, rc * t18]], [i(11.6), 0], i(1.05), 16)) K.prism(C, A, B, Z, q, -WB, WB, BK, 'its disc, round a hole', 'comp:wheel');
     for (const s of [-1, 1]) for (const [r0, r1, b0, b1] of [[3.4, 7.8, 0.7, 0.7], [7.8, 10.2, 0.7, 0.22], [10.2, 12.9, 0.22, 0.22]]) {
-      K.prism(C, E, F1, Z, [[i(r0), -i(b0)], [i(r1), -i(b1)], [i(r1), i(b1)], [i(r0), i(b0)]], Math.min(s * WB, s * i(1.4)), Math.max(s * WB, s * i(1.4)), BK, 'a rib of its disc', 'comp');
+      K.prism(C, E, F1, Z, [[i(r0), -i(b0)], [i(r1), -i(b1)], [i(r1), i(b1)], [i(r0), i(b0)]], Math.min(s * WB, s * i(1.4)), Math.max(s * WB, s * i(1.4)), BK, 'a rib of its disc', 'comp:wheel');
     }
   }
-  K.fine = true; for (const s of [-1, 1]) K.turn(C, 'z', [[s * WB, i(3.4)], [s * i(3.2), i(3.4)]], BK, 'the hub', 'comp'); K.fine = false;
-  for (const s of [-1, 1]) K.turn(C, 'z', [[s * i(3.2), i(1.25)], [s * i(4.6), i(1.25)]], 'steel', 'the shaft, between the hub and the frame', 'comp');
+  K.fine = true; for (const s of [-1, 1]) K.turn(C, 'z', [[s * WB, i(3.4)], [s * i(3.2), i(3.4)]], BK, 'the hub', 'comp:wheel'); K.fine = false;
+  for (const s of [-1, 1]) K.turn(C, 'z', [[s * i(3.2), i(1.25)], [s * i(4.6), i(1.25)]], 'steel', 'the shaft, between the hub and the frame', 'comp:wheel');
   // the frame: a plate each side with a round opening, the bearing on the bar across it; its legs, a plate under and one over the wheel
   const F = i(4.6), T = i(0.5), Y0 = i(7.5), YP = i(16.8), Y1 = i(44.9), HD = i(7.75), RP0 = i(6.4), NP = 24, Dd: V3 = [0, 0, 1];
   const open: P2[] = Array.from({ length: NP }, (_, k) => pt(RP0, 2 * Math.PI * k / NP)), bar = clip(clip(open, 0, 1, i(1.75)), 0, -1, i(1.75));

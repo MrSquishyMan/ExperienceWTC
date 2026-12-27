@@ -115,12 +115,11 @@ def steps():
     for i in ('SW-CL-VS-S5-1', 'SW-CL-ACS-S5-5'):
         c = i[3:]; a0 = P.count_lamps(c, True); switch(i); yield 0.6; off = P.count_lamps(c, True); switch(i); yield 0.6; check(f"{i}: the casing's lights burn from the start, go out and burn again", a0 > 0 and off == 0 and P.count_lamps(c, True) == a0, f'{a0} > {off}')
     # v2.19.0 (the user, 17: "this double flip when switching something for the first time"): what starts off stands off: on and off again it is where it was
-    was = [i for i, d in items if d['valve'].get('rest') and not d['start']]; twice = []
+    was = [i for i, d in items if d['valve'].get('rest') and not d['start'] and D[i].get_editor_property('plant_kind') not in ('detector', 'station', 'reset')]; twice = []   # (not what would put the room in alarm)
     turn = lambda a: (lambda p: (p.get_actor_location(), p.get_actor_rotation().quaternion()))(a.get_editor_property('movers')[0].get_editor_property('pieces')[0])
     same = lambda a, b: (a[0] - b[0]).length() < 0.05 and abs(a[1].x * b[1].x + a[1].y * b[1].y + a[1].z * b[1].z + a[1].w * b[1].w) > 0.9999
     for i in was[::max(1, len(was) // 10)]:
         a0 = turn(D[i]); D[i].toggle(); yield 1.0; a1 = turn(D[i]); D[i].toggle(); yield 1.0
-        if D[i].get_editor_property('plant_kind') in ('detector', 'station', 'reset'): continue
         if same(a0, a1) or not same(a0, turn(D[i])): twice.append(S['doors'][i]['plant']['id'])
     check('what starts off stands in its off position', not twice, f'{len(was)} start off; twice to flip: {twice}')
     # (30: a coil with more than one steam valve: one shut, it is fed by the other; both shut, both valves say it is cut off)
@@ -146,6 +145,20 @@ def steps():
     q = next(r for r in P.get_editor_property('rotors') if str(r.get_editor_property('unit')) == U).get_editor_property('at'); pawn.set_eye_at(unreal.Vector(q.x + 150, q.y, q.z), unreal.Rotator()); yield 1.5
     f1 = P.count_sounds('fan', True); byid['FA-STATION-B6'].toggle(); yield 1.0; h1, b1 = P.count_sounds('horn', True), P.count_sounds('panel', True); byid['FA-STATION-B6'].toggle(); yield 1.0; h2 = P.count_sounds('horn', True)
     check('machines are heard from beside them, the horns with an alarm and not after', 0 < f1 < P.count_sounds('fan', False) and h1 > 0 and h2 == 0, f"{f1} of {P.count_sounds('fan', False)} machines, {h1} of {P.count_sounds('horn', False)} horns, the panel {b1}")
+
+    if hasattr(P, 'get_loudness'):   # v2.19.1: the air of the room, of the plenum, the pipes' flow, a duct giving as its unit starts, the telephone; what is hidden is not heard
+        A_ = lambda k: P.get_loudness(k); Z = S['zones']; mid = lambda z: unreal.Vector(*[(z['min'][k] + z['max'][k]) / 2 for k in range(3)]); big = lambda k, top: max((z for z in Z if z['kind'] == k and z['min'][2] < top), key=lambda z: (z['max'][0] - z['min'][0]) * (z['max'][1] - z['min'][1]))
+        at = lambda v: pawn.set_eye_at(v, unreal.Rotator()); at(mid(big('room', -1700))); yield 1.6; r1, p1 = A_('room'), A_('plenum'); at(mid(big('plenum', -1700))); yield 2.0; r2, p2 = A_('room'), A_('plenum')
+        check('the room has its own air, the plenum a wind of its own', r1 > 0.2 and p1 == 0 and r2 == 0 and p2 > 0.5, f'room {r1:.2f} and {r2:.2f}, plenum {p1:.2f} and {p2:.2f}')
+        got = {}
+        for k, voice in (('water', 'flow'), ('steam', 'steam')):
+            q = max((q for q in S['lines'] if q['kind'] == k), key=lambda q: q['size']); a, b = max(zip(q['pts'], q['pts'][1:]), key=lambda ab: sum((ab[0][j] - ab[1][j]) ** 2 for j in range(3))); at(unreal.Vector(*[(a[j] + b[j]) / 2 + (0, 0, -q['size'] * 1.27 - 60)[j] for j in range(3)])); yield 1.6; v = A_(voice); pc.set_option('show.' + q['layer'], 0); yield 1.6; got[k] = (round(v, 2), round(A_(voice), 2)); pc.set_option('show.' + q['layer'], 1); yield 0.3
+        check('what flows is heard beside a large pipe', all(v[0] > 0.25 for v in got.values()) , got)
+        u = 'VS-S5-2'; q = max((q for q in S['lines'] if q['kind'] == 'duct' and q['unit'] == u), key=lambda q: len(q['pts'])); at(unreal.Vector(*[q['pts'][2][j] + (0, 0, -150)[j] for j in range(3)])); yield 0.5; hold = P.get_break(u); sw = next((d for d in chain(u) if d in byid), None); n0 = P.count_pops()
+        log('      the switch of', u, sw)
+        if sw: switch(sw); yield 21.0; n1 = P.count_pops(); switch(sw); yield 9.0; n2 = P.count_pops(); check('its duct gives as the unit starts, and not while it runs', n1 == n0 and n2 > n1 + 2, f'{n0}, {n1}, {n2}')
+        ph = byid['FA-PHONE-B6'].get_editor_property('movers')[0].get_editor_property('at')[0]; at(ph + unreal.Vector(-4 * FT, 0, 0)); yield 0.5; byid['FA-PHONE-B6'].toggle(); yield 1.0; a = P.count_sounds('phone', True); shot('phone_off_its_hook'); byid['FA-PHONE-B6'].toggle(); yield 1.0; check('the emergency telephone has a tone while it is off its hook', a == 1 and P.count_sounds('phone', True) == 0)
+        q = next(r for r in P.get_editor_property('rotors') if str(r.get_editor_property('unit')) == U); c = q.get_editor_property('at'); at(unreal.Vector(c.x + 150, c.y, c.z)); yield 1.5; f1 = P.count_sounds('fan', True); pc.set_option('show.mechanical', 0); yield 1.5; f2, r2 = P.count_sounds('fan', True), A_('room'); pc.set_option('show.mechanical', 1); pc.set_option('work.mechanical', 1); yield 9.0; check('hidden machines are not heard', f1 > 0 and f2 == 0 and r2 == 0, f'{f1}, {f2}')
 
     # v2.17.3: the fire alarm: a detector is looked at and tried with E, stays in alarm, stops its machines by E-5's circuits and is out of it only by the panel's RESET; its lamps
     al = P.get_editor_property('alarms'); A = [dict(id=str(q.get_editor_property('id')), unit=str(q.get_editor_property('unit')), casing=q.get_editor_property('casing'), stops=[str(v) for v in q.get_editor_property('stops')], cross=[str(v) for v in q.get_editor_property('cross')]) for q in al]

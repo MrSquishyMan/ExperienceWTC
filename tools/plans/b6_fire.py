@@ -8,7 +8,7 @@ import json, math, os, re, subprocess, sys
 SITE = os.environ.get('SITE', '.').rstrip('/') + '/'
 R = lambda p: json.load(open(p, encoding='utf-8'))
 EL, PW = R('data/tower_a/b6_elec.json'), R('data/tower_a/b6_power.json')
-SKIP = re.compile(r'^slurry|^rock|^terrain|^tieback|:paint|^arch:(b6p|paint)|^fa:|:hanger|^arch:(light|sign)'); B, CELL, MINE = [], {}, []
+SKIP = re.compile(r'^slurry|^rock|^terrain|^tieback|:paint|^arch:(b6p|paint)|^fa:|:hanger|:(rib|shut)$|^arch:(light|sign)'); B, CELL, MINE = [], {}, []
 for l in open(SITE + 'all.tsv', encoding='utf-8'):
     p = l.rstrip('\n').split('\t')
     if SKIP.search(p[0]): continue

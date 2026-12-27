@@ -3,7 +3,7 @@
 // w (ft off the guide), lo, hi, pref (heights), min (straight ft between bends), da, db (first and last way: 'x', 'x+', 'y-' ..), bend (a bend's price), stick, pass (regex of what it may go through), solid (through no wall either), anyY}
 import fs from 'node:fs';
 const S=(process.env.SITE??'.')+'/', [,, jf, of]=process.argv, J=JSON.parse(fs.readFileSync(jf,'utf8'));
-const SKIP=/^slurry|^rock|^terrain|^tieback|:paint|^arch:fdn:drain|:hanger|^arch:(light|sign)|^elec:b6|^fa:/; const WALL=/^arch:(b6w|fdn:wall|b5:(wall|slab))|:mark|^arch:(b6p|paint)/, B=fs.readFileSync(S+'all.tsv','utf8').split('\n').map(l=>{const p=l.split('\t');return {t:p[0],b:[+p[2],+p[3]+302,+p[4],+p[5],+p[6]+302,+p[7]]};});
+const SKIP=/^slurry|^rock|^terrain|^tieback|:paint|^arch:fdn:drain|:hanger|:(rib|shut)$|^arch:(light|sign)|^elec:b6|^fa:/; const WALL=/^arch:(b6w|fdn:wall|b5:(wall|slab))|:mark|^arch:(b6p|paint)/, B=fs.readFileSync(S+'all.tsv','utf8').split('\n').map(l=>{const p=l.split('\t');return {t:p[0],b:[+p[2],+p[3]+302,+p[4],+p[5],+p[6]+302,+p[7]]};});
 const D=0.25, X0=-104, Y0=242, Z0=-104, NX=832, NY=92, NZ=832, N=NX*NY*NZ, cache=new Map(), LF=process.argv[4], laid=LF&&fs.existsSync(LF)?JSON.parse(fs.readFileSync(LF,'utf8')):[];
 const DIR=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], ST=[1,-1,NX*NZ,-NX*NZ,NX,-NX], AX={x:[0,1],y:[2,3],z:[4,5],'x+':[0],'x-':[1],'y+':[2],'y-':[3],'z+':[4],'z-':[5]};
 const id=(x,y,z)=>x+NX*(z+NZ*y);

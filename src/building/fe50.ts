@@ -13,7 +13,7 @@ import { letter, textWidth } from '../gen/lettering';
 import { mover, placeDoor, type Door } from '../gen/door';
 import { lampholder } from './b6_lights';
 import { compSheave } from './fe50_pit';
-import { buildCar, carLeaf, governor } from './fe50_car';
+import { buildCar, CAR, carLeaf, governor } from './fe50_car';
 import { atRest, type Control } from '../gen/lift';
 
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], HM = 'black_paint';   // v2.15.24 (the user: "elevator doors below grade are just most commonly black"; Manual No. 20, fig. 4.12: dark doors and head at B1)
@@ -27,21 +27,25 @@ export const FE50 = {
   get sills(): [number, number, number, number][] { const [a, b, c] = this.sill, z = wallX(96 + 10.5 / 12); return [this.sill, [a - 2.1, b, a, z], [c, b, c + 2.1, z]]; },
 };
 
+/** the keyhole's height in the hoistway door */
+const KEYHOLE = 80 / 12;
 /** the platform's front edge, 1 1/4" from the saddle (L-A-14); the middle between the compensating ropes' two under the car: their other fall clears the platform's back edge by 3" */
 const FRONT = FE50.face + i(0.5) - i(11.25), COMP: P2 = [pit(112.5), FRONT - i(99 + 3) + i(28)];
 
 export function buildFe50(w: World): { notes: string[] } {
-  const hall = entrance(w), pair = w.doors.slice(-2); shaft(w);
+  const halls = entrance(w), pair = w.doors.slice(-2); shaft(w);
   const o = { x: FE50.x, front: FRONT, top: yOf(262.6), pit: yOf(227), comp: COMP as [number, number] }, car = buildCar(w, o); governor(w, o);
   const of = (q: RegExp) => w.solids.filter(s => q.test(s.tag)), pilot = of(/^elev:fe50:car:service:pilot$/), P = (k: number) => pilot.slice(2 * k, 2 * k + 2);   // (a pilot light: two pieces)
   for (const d of pair) { d.lift = true; d.closer = false; }
-  w.lifts.push({ name: 'Freight Elevator 50', controls: [hall, ...car.controls], doors: pair, circuit: 'FE50-CAR', state: atRest(), glow: {
-    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), lantern: of(/^elev:fe50:indicator$/).filter(s => s.mat === 'enamel'), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
-    readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), floor: of(/^elev:fe50:car:(cop:readout|readout:letter)$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
+  w.lifts.push({ name: 'Freight Elevator 50', controls: [...halls, ...car.controls], doors: pair, circuit: 'FE50-CAR', state: atRest(),
+    // (v2.19.1, the user: "the actual components should be functioning": the compensating sheave and the governor's: with the car going up the ropes on their south side go up)
+    spins: [{ parts: of(/^elev:fe50:comp:wheel$/), at: [pit(112.5), yOf(228) + i(27), COMP[1] - i(14)], axis: [-1, 0, 0], r: i(14) }, { parts: of(/^elev:fe50:governor:sheave$/), at: [o.x + i(53.2), yOf(227) + i(42), FRONT - i(CAR.rail + 18)], axis: [-1, 0, 0], r: i(6) }], glow: {
+    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), lantern: of(/^elev:fe50:indicator$/).filter(s => s.mat === 'lens_milk'), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
+    readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), floor: of(/^elev:fe50:car:readout:letter$/), seg: of(/^elev:fe50:car:cop:readout$/), tlamp: of(/^elev:fe50:car:top:tlamp$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
   return { notes: [`F.E. 50 at B6: its entrance, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
 }
 
-function entrance(w: World): Control {
+function entrance(w: World): Control[] {
   const src = 'A-AB-240 rev 6, F.E. 50 at sub-level 5', W = FE50.w / 2, H = FE50.h, TOP = 8 - i(0.05), g = i(0.0747);   // (TOP: B5's concrete over the corridor, El 250'-0")
   // z along the wall (east), y up from the floor, d into the wall from the frame's face, 1/2" before the block
   const K = new Kit(w, { o: [FE50.x, yOf(242), FE50.face + i(0.5)], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, src, 'elev:fe50'), D = i(7.75), L = i(1.25);
@@ -57,7 +61,7 @@ function entrance(w: World): Control {
   // the typical head lantern: a mirror plate 4 5/8" square, 7/16" from the head's edges, two white lenses one over the other, 1/2" out, a 3/8" bar between them ("bottom landing: two white bulbs"; dark: no car)
   const what = 'the head lantern (A-AB-225 rev 1, typical; bottom landing: two white)', l0 = H + i(7 / 16), lm = l0 + i(4.625 / 2), lw = i(1.4375 / 2);
   K.box(-i(4.625 / 2), l0, -i(0.09), i(4.625 / 2), l0 + i(4.625), 0, 'satin_chrome', `${what}: its plate, stainless, mirror finish`, 'indicator');
-  for (const s of [-1, 1]) K.box(-lw, lm + s * i(0.1875), -i(0.5), lw, lm + s * i(2), -i(0.09), 'enamel', `${what}: a lens, white plexiglas`, 'indicator');
+  for (const s of [-1, 1]) K.box(-lw, lm + s * i(0.1875), -i(0.5), lw, lm + s * i(2), -i(0.09), 'lens_milk', `${what}: a lens, white plexiglas`, 'indicator');
   K.box(-lw, lm - i(0.1875), -i(0.4), lw, lm + i(0.1875), -i(0.09), 'satin_chrome', `${what}: the bar between the lenses`, 'indicator');
   // v2.18.0, the user: "in the corner it has like a little sticker with the car number": on the head, in its right corner (its size ASSUMED: 3" x 1 1/2")
   { const st = 'the car number\'s sticker (the user, 2026-12-25)', y0 = HB - i(2.2), t = i(0.04); K.box(W - i(4), y0, -t, W - i(1), y0 + i(1.5), 0, 'sign_cream', st, 'sticker'); const S = new Kit(w, { ...K.f, o: K.at(0, 0, -t) }, src, 'elev:fe50'); letter(S, 'CAR 50', W - i(2.5), y0 + i(0.5), Math.min(i(0.55), i(2.6) / textWidth('CAR 50')), i(0.06), 'black_paint', `${st}: its letters`, 'sticker:letter', false); }
@@ -73,6 +77,11 @@ function entrance(w: World): Control {
     for (const v of [0.6, H / 2, H - 0.3]) k.box(s * i(2), v - i(1.5), T1, s * (W - i(1)), v + i(1.5), T1 + i(0.4), HM, 'a stiffener on a hoistway door\'s back (ASSUMED)', 'door');
     for (const e of [0.35, W - 0.35]) k.box(s * e - i(1.5), -i(0.11), i(0.52), s * e + i(1.5), i(0.25), i(0.78), 'black_paint', 'a hoistway door\'s gib, in the saddle\'s groove (ASSUMED)', 'door');
     k.box(0, i(0.25), i(0.3), s * i(1 / 16), H + i(1), T1 - i(0.3), 'black_paint', 'the rubber at the leaves\' meeting edges (ASSUMED)', 'door');
+    // v2.19.1 (the user: "missing hoistway door key hole"): the keyhole for the lunar key, in the east leaf near its meeting edge, 6'-8" up; behind it the lever that lets the doors' lock go, for whoever is in the shaft (their form and places ASSUMED)
+    if (s > 0) {
+      k.fine = true; k.turn([i(3.2), KEYHOLE, 0], 'd', [[-i(0.07), i(0.42)], [0, i(0.5)]], 'satin_chrome', 'the hoistway door\'s keyhole: its escutcheon', 'key'); k.turn([i(3.2), KEYHOLE, 0], 'd', [[-i(0.085), i(0.2)], [-i(0.07), i(0.2)]], 'black_paint', 'the hoistway door\'s keyhole, for the lunar key', 'key'); k.fine = false;
+      k.box(i(2.2), KEYHOLE - i(1.6), T1, i(4.2), KEYHOLE + i(1.6), T1 + i(0.35), 'galv_deck', 'the doors\' lock, on the leaf\'s back: its plate', 'release'); k.box(i(2.9), KEYHOLE - i(6), T1 + i(0.35), i(3.5), KEYHOLE + i(0.6), T1 + i(0.6), 'safety_yellow', 'the lever that lets the doors\' lock go, from the shaft', 'release'); k.turn([i(3.2), KEYHOLE, 0], 'd', [[T1 + i(0.35), i(0.42)], [T1 + i(0.85), i(0.42)]], 'steel', 'its pin', 'release');
+    }
     for (const e of [0.45, 1.6]) {
       k.box(s * e - i(1.5), H + i(1), i(0.4), s * e + i(1.5), H + i(3.6), i(0.65), 'steel', 'a door\'s hanger (ASSUMED)', 'hanger');
       k.turn([s * e, H + i(3.4), 0], 'd', [[i(0.65), i(1.1)], [i(1.15), i(1.1)]], 'black_paint', 'its roller (ASSUMED)', 'hanger');
@@ -80,7 +89,7 @@ function entrance(w: World): Control {
     }
     const at = (open: number) => ({ p: [at0[0] + s * open * slide, at0[1], at0[2]] as V3, yaw: 0 }), leaf = mover(w, wb, at), cb = new World('car leaf'); carLeaf(cb, s);
     // (v2.16.0: the car's leaf goes with it, coupled by the vane)
-    const cat = (open: number) => ({ p: [FE50.x + s * open * slide, yOf(242), FRONT] as V3, yaw: 0 }), mine = mover(w, cb, cat);
+    const cat = (open: number) => ({ p: [FE50.x + s * open * slide, yOf(242), FRONT] as V3, yaw: 0 }), mine = mover(w, cb, cat); mine.car = true;
     pair.push({ leaf: leaf.parts[0].s, hinge: at0, closedYaw: 0, swing: s, open: 0, target: 0, label: 'Freight Elevator 50, hoistway doors', locked: '', closer: true, reach: W, movers: [leaf, mine], parts: [...leaf.parts, ...mine.parts].filter(p => p.s.collide) });
   }
   pair[0].mate = pair[1]; pair[1].mate = pair[0]; for (const d of pair) { placeDoor(d); w.doors.push(d); }
@@ -112,7 +121,9 @@ function entrance(w: World): Control {
   K.turn([bz, 4, 0], 'd', [[i(0.4) - i(0.3), i(0.5)], [i(0.4) - i(0.22), i(0.5625)], [i(0.4) - i(0.07), i(0.5625)]], 'enamel', `${bt}: up, 1 1/8"`, 'button');
   const parts = w.solids.slice(first);
   for (const e of [-1, 1]) K.slotted([bz, 4 + e * i(4.4), i(0.4)], -1, i(0.32), 'satin_chrome', `${bt}: a screw`, 'button');
-  return { id: 'hall', label: 'call the elevator', at: K.at(bz, 4, i(0.1)), out: [0, 0, 1], r: i(1.1), parts };
+  // (they go with the east leaf)
+  const way: V3 = [W + i(0.95), 0, 0], hole = (id: string, d: number, out: V3): Control => ({ id, label: 'hoistway door', at: K.at(i(3.2), KEYHOLE - (id === 'hin' ? i(2.5) : 0), d), out, r: id === 'hin' ? i(3.5) : i(1), parts: [], slide: way });
+  return [{ id: 'hall', label: 'call the elevator', at: K.at(bz, 4, i(0.1)), out: [0, 0, 1], r: i(1.1), parts }, hole('hkey', d0, [0, 0, 1]), hole('hin', d1 + i(0.6), [0, 0, -1])];
 }
 
 /** v2.15.24: a surface box on a shaft's wall with its steel cover; what is in the cover: a receptacle's half (its two slots) or a toggle switch, one over the other */

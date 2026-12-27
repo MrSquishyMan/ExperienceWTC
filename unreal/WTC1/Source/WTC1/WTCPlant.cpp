@@ -254,7 +254,7 @@ void AWTCPlant::Tick(float Dt)
 	for (TPair<FName, float>& P : Speed)
 		if (const float Want = Runs(P.Key) ? 1.f : 0.f; P.Value != Want) P.Value = Want > P.Value ? FMath::Min(1.f, P.Value + Dt / UP_S) : FMath::Max(0.f, P.Value - Dt / DOWN_S);
 
-	Point(Dt, Eye); Hear(Eye);
+	Point(Dt, Eye); Hear(Dt, Eye); Sweep(Dt, Eye);
 
 	for (int32 K = 0; K < Rotors.Num(); ++K)
 	{
@@ -442,51 +442,94 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 
 void AWTCPlant::MakeVoices()
 {
-	auto Fade = [this](float In, float Out, float Muffle)
+	auto Fade = [this](float In, float Out, float Muffle, float Through = 0.6f)
 	{
 		USoundAttenuation* A = NewObject<USoundAttenuation>(this); FSoundAttenuationSettings& Q = A->Attenuation;
 		Q.bAttenuate = true; Q.bSpatialize = true; Q.AttenuationShape = EAttenuationShape::Sphere; Q.AttenuationShapeExtents = FVector(In); Q.FalloffDistance = Out;
 		Q.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound; Q.dBAttenuationAtMax = -42.f;
 		// (behind a wall or a casing it is duller and lower)
-		Q.bEnableOcclusion = true; Q.OcclusionTraceChannel = ECC_Visibility; Q.OcclusionLowPassFilterFrequency = Muffle; Q.OcclusionVolumeAttenuation = 0.6f; Q.OcclusionInterpolationTime = 0.35f;
+		Q.bEnableOcclusion = true; Q.OcclusionTraceChannel = ECC_Visibility; Q.OcclusionLowPassFilterFrequency = Muffle; Q.OcclusionVolumeAttenuation = Through; Q.OcclusionInterpolationTime = 0.35f;
 		return A;
 	};
 	Near = Fade(5.f * FT, 55.f * FT, 1400.f); Far = Fade(8.f * FT, 170.f * FT, 1100.f);
-	auto Add = [this](FName Kind, FName Of, const FVector& At, const TCHAR* Path, USoundAttenuation* A, float Loud, float Pitch)
+	// (v2.19.1, the user: the horns "louder and more directional/bounded by obstacles"; a duct's sheets and a pipe's flow: "a smaller hearable distance")
+	Loud = Fade(14.f * FT, 230.f * FT, 750.f, 0.3f); Close = Fade(2.5f * FT, 26.f * FT, 1800.f, 0.5f);
+	auto Add = [this](FName Kind, FName Of, const FVector& At, const TCHAR* Path, USoundAttenuation* A, float Vol, float Pitch, const FString& Layer = FString(), const FVector& Out = FVector::ZeroVector)
 	{
 		USoundWave* W = LoadObject<USoundWave>(nullptr, Path);
 		if (!W) { UE_LOG(LogWTCPlant, Warning, TEXT("%s is missing (python unreal/run.py audio)"), Path); return; }
 		UAudioComponent* C = NewObject<UAudioComponent>(this);
 		C->bAutoActivate = false; C->bAutoDestroy = false; C->SetSound(W); C->AttenuationSettings = A; C->bAllowSpatialization = true;
 		C->SetupAttachment(RootComponent); C->SetUsingAbsoluteLocation(true); C->RegisterComponent(); C->SetWorldLocation(At);
-		Speakers.Add(C); FVoice V; V.Kind = Kind; V.Of = Of; V.At = At; V.Loud = Loud; V.Pitch = Pitch; V.C = C; Voices.Add(V);
+		Speakers.Add(C); FVoice V; V.Kind = Kind; V.Of = Of; V.At = At; V.Loud = Vol; V.Pitch = Pitch; V.Layer = Layer; V.Out = Out; V.C = C; if (!A) C->bAllowSpatialization = false; Voices.Add(V);
 	};
 	TSet<FName> Done;
 	for (const FWTCRotor& Q : Rotors)
 	{
 		if (Done.Contains(Q.Unit)) continue;
 		Done.Add(Q.Unit); const bool bPump = Q.Reach < 45.f; const float Own = 0.95f + 0.1f * FMath::Frac(static_cast<float>(GetTypeHash(Q.Unit.ToString()) % 997) / 97.f);   // (no two quite alike)
-		if (bPump) Add(TEXT("fan"), Q.Unit, Q.At, TEXT("/Game/Audio/S_Mach_Pump.S_Mach_Pump"), Near, 0.28f, Own);
-		else Add(TEXT("fan"), Q.Unit, Q.At, TEXT("/Game/Audio/S_Mach_Fan.S_Mach_Fan"), Near, FMath::Clamp(0.2f + 0.0022f * Q.Reach, 0.25f, 0.7f), Own * FMath::Clamp(FMath::Pow(FMath::Max(FMath::Abs(Q.Rpm), 100.f) / 600.f, 0.35f), 0.75f, 1.35f));
+		if (bPump) Add(TEXT("fan"), Q.Unit, Q.At, TEXT("/Game/Audio/S_Mach_Pump.S_Mach_Pump"), Near, 0.28f, Own, Q.Layer);
+		else Add(TEXT("fan"), Q.Unit, Q.At, TEXT("/Game/Audio/S_Mach_Fan.S_Mach_Fan"), Near, FMath::Clamp(0.2f + 0.0022f * Q.Reach, 0.25f, 0.7f), Own * FMath::Clamp(FMath::Pow(FMath::Max(FMath::Abs(Q.Rpm), 100.f) / 600.f, 0.35f), 0.75f, 1.35f), Q.Layer);
 	}
 	for (const FWTCSounder& Q : Sounders)
 	{
-		if (Q.Kind == TEXT("horn")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Horn.S_Fa_Horn"), Far, 0.55f, 1.f);
-		else if (Q.Kind == TEXT("panel")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Buzzer.S_Fa_Buzzer"), Near, 0.35f, 1.f);
-		else if (Q.Kind == TEXT("water")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Water_Tap.S_Water_Tap"), Near, 0.4f, 1.f);
+		if (Q.Kind == TEXT("horn")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Horn.S_Fa_Horn"), Loud, 1.f, 1.f, Q.Layer, Q.Out);
+		else if (Q.Kind == TEXT("panel")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Buzzer.S_Fa_Buzzer"), Near, 0.35f, 1.f, Q.Layer);
+		else if (Q.Kind == TEXT("water")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Water_Tap.S_Water_Tap"), Near, 0.4f, 1.f, Q.Layer);
 	}
+	// v2.19.1: a telephone off its hook; what flows in the nearest large pipe; the air of the room and of the plenum, all round one
+	for (const TObjectPtr<AWTCDoor>& D : Items) if (D && D->PlantKind == TEXT("phone")) Add(TEXT("phone"), D->PlantId, D->Movers.IsEmpty() || D->Movers[0].At.IsEmpty() ? D->GetActorLocation() : D->Movers[0].At[0], TEXT("/Game/Audio/S_Phone_Tone.S_Phone_Tone"), Close, 0.4f, 1.f, D->Layer);
+	Add(TEXT("flow"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Flow_Water.S_Flow_Water"), Close, 0.75f, 1.f);
+	Add(TEXT("steam"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Flow_Steam.S_Flow_Steam"), Close, 0.5f, 1.f);
+	Add(TEXT("room"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Air_Room.S_Air_Room"), nullptr, 0.34f, 1.f);
+	Add(TEXT("plenum"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Air_Tunnel.S_Air_Tunnel"), nullptr, 0.8f, 1.f);
 }
 
-void AWTCPlant::Hear(const FVector& Eye)
+void AWTCPlant::Hear(float Dt, const FVector& Eye)
 {
+	const UWTCSettings& Set = UWTCSettings::Read();
+	// v2.19.1 (the user: "sounds should also disappear with their source if the corresponding layer is hidden")
+	auto Seen = [&Set](const FString& L) { return L.IsEmpty() || Set.IsLayerShown(L); };
+	// the nearest large pipe of each kind; how the fans blow; where the ear is
+	auto Pipe = [this, &Eye, &Seen](FName Kind, FVector& At, float& Size)
+	{
+		double Best = 30.0 * FT; Size = 0.f;
+		for (const FWTCLine& L : Lines)
+		{
+			if (L.Kind != Kind) continue;
+			for (int32 K = 0; K + 1 < L.Pts.Num(); ++K)
+			{
+				const FVector P = FMath::ClosestPointOnSegment(Eye, L.Pts[K], L.Pts[K + 1]); const double D = FMath::Max(0.0, FVector::Dist(P, Eye) - L.Size * 1.27);
+				if (D < Best && Seen(L.Layer)) { Best = D; At = P; Size = L.Size; }
+			}
+		}
+	};
+	float Blow = 0.f; for (const TPair<FName, float>& P : Speed) Blow += P.Value;
+	Blow = Speed.IsEmpty() ? 0.f : Blow / Speed.Num();
+	bool bRoom = false, bPlenum = false;
+	for (const FWTCZone& Z : Zones) if (Eye.X > Z.Min.X && Eye.X < Z.Max.X && Eye.Y > Z.Min.Y && Eye.Y < Z.Max.Y && Eye.Z > Z.Min.Z && Eye.Z < Z.Max.Z) (Z.Kind == TEXT("plenum") ? bPlenum : bRoom) = true;
+	const bool bAir = Set.IsLayerShown(TEXT("mechanical"));
 	const bool bAlarm = CountAlarms() > 0 && UWTCSettings::Read().IsSystemWorking(TEXT("firealarm"));
 	for (FVoice& V : Voices)
 	{
 		if (!V.C) continue;
 		float Vol = 0.f, Pitch = V.Pitch; double Reach = 62.0 * FT;
+		if (V.Kind == TEXT("room") || V.Kind == TEXT("plenum") || V.Kind == TEXT("flow") || V.Kind == TEXT("steam"))
+		{
+			float Want = 0.f;
+			if (V.Kind == TEXT("room")) Want = bRoom && bAir ? V.Loud * (0.45f + 0.55f * Blow) : 0.f;
+			else if (V.Kind == TEXT("plenum")) Want = bPlenum && bAir ? V.Loud * FMath::Pow(Blow, 0.8f) : 0.f;
+			else { FVector At = V.At; float Size = 0.f; Pipe(V.Kind == TEXT("flow") ? FName(TEXT("water")) : FName(TEXT("steam")), At, Size); if (Size > 0.f) { V.At = At; V.C->SetWorldLocation(At); Want = V.Loud * FMath::Clamp(FMath::Sqrt(Size / 24.f), 0.5f, 1.1f); } }
+			V.Now += FMath::Clamp(Want - V.Now, -0.9f * Dt, 0.9f * Dt);   // (from one room into another it swells and fades)
+			if (V.Now > 0.003f) { V.C->SetVolumeMultiplier(V.Now); if (!V.C->IsPlaying()) V.C->Play(FMath::FRandRange(0.f, 3.f)); } else if (V.C->IsPlaying()) V.C->Stop();
+			continue;
+		}
 		if (V.Kind == TEXT("fan")) { const float X = GetSpeed(V.Of); Vol = V.Loud * FMath::Pow(X, 1.6f); Pitch *= 0.45f + 0.55f * X; }
 		else if (V.Kind == TEXT("water")) Vol = Runs_Water(V.Of) ? V.Loud : 0.f;
-		else { Vol = bAlarm ? V.Loud : 0.f; if (V.Kind == TEXT("horn")) Reach = 180.0 * FT; }
+		else if (V.Kind == TEXT("phone")) { const TObjectPtr<AWTCDoor>* D = ById.Find(V.Of); Vol = D && *D && (*D)->IsOpening() ? V.Loud : 0.f; }
+		else { Vol = bAlarm ? V.Loud : 0.f; if (V.Kind == TEXT("horn")) { Reach = 230.0 * FT; if (!V.Out.IsZero()) Vol *= 0.3f + 0.7f * FMath::Pow(static_cast<float>(0.5 + 0.5 * FVector::DotProduct(V.Out, (Eye - V.At).GetSafeNormal())), 1.4f); } }
+		if (!Seen(V.Layer)) Vol = 0.f;
+		V.Now = Vol;
 		const bool bOn = Vol > 0.002f && FVector::DistSquared(V.At, Eye) < Reach * Reach;
 		if (bOn)
 		{
@@ -497,11 +540,51 @@ void AWTCPlant::Hear(const FVector& Eye)
 	}
 }
 
+void AWTCPlant::Sweep(float Dt, const FVector& Eye)
+{
+	// v2.19.1 (the user: "when a unit is turned on, you should be able to also hear the air begin flowing through the ducts ... light expanding duct sounds that run along the duct from beginning to end at first start")
+	constexpr float PACE = 13.f * FT;   // ASSUMED: slower than the air, so that the ear can follow it
+	for (const TPair<FName, float>& P : Speed)
+	{
+		if (P.Value <= 0.02f) { Still.Add(P.Key); continue; }
+		if (P.Value < 0.12f || !Still.Remove(P.Key)) continue;
+		const FWTCRotor* Q = Rotors.FindByPredicate([&P](const FWTCRotor& R) { return R.Unit == P.Key; });
+		for (int32 K = 0; K < Lines.Num(); ++K)
+		{
+			const FWTCLine& L = Lines[K];
+			if (L.Kind != TEXT("duct") || L.Unit != P.Key || L.Pts.Num() < 2) continue;
+			FSweep S; S.Line = K; for (int32 J = 0; J + 1 < L.Pts.Num(); ++J) S.Length += FVector::Dist(L.Pts[J], L.Pts[J + 1]);
+			if (Q) S.Way = -0.6f * FMath::Min(FVector::Dist(Q->At, L.Pts[0]), 60.0 * FT);   // (a branch begins when the air has come to it)
+			Sweeps.Add(S);
+		}
+	}
+	for (int32 I = Sweeps.Num() - 1; I >= 0; --I)
+	{
+		FSweep& S = Sweeps[I]; const FWTCLine& L = Lines[S.Line]; S.Way += PACE * Dt;
+		if (S.Way >= S.Next)
+		{
+			float Left = S.Next; FVector At = L.Pts.Last();
+			for (int32 J = 0; J + 1 < L.Pts.Num(); ++J) { const float D = FVector::Dist(L.Pts[J], L.Pts[J + 1]); if (Left <= D) { At = FMath::Lerp(L.Pts[J], L.Pts[J + 1], static_cast<double>(Left / FMath::Max(D, 1.f))); break; } Left -= D; }
+			S.Next += FMath::FRandRange(2.2f, 5.5f) * FT;
+			if (FVector::DistSquared(At, Eye) < FMath::Square(30.0 * FT) && (L.Layer.IsEmpty() || UWTCSettings::Read().IsLayerShown(L.Layer)))
+				if (USoundWave* W = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Audio/S_Duct_Pop_%d.S_Duct_Pop_%d"), 1 + Pops % 4, 1 + Pops % 4)))
+				{
+					UGameplayStatics::PlaySoundAtLocation(this, W, At, FMath::FRandRange(0.25f, 0.7f), FMath::Clamp(1.25f - L.Size / 160.f, 0.75f, 1.2f) * FMath::FRandRange(0.88f, 1.12f), 0.f, Close); ++Pops;
+				}
+		}
+		if (S.Way > S.Length) Sweeps.RemoveAtSwap(I);
+	}
+}
+
+float AWTCPlant::GetLoudness(FName Kind) const { float M = 0.f; for (const FVoice& V : Voices) if (V.Kind == Kind && V.C && V.C->IsPlaying()) M = FMath::Max(M, V.Now); return M; }
+
 int32 AWTCPlant::CountSounds(FName Kind, bool bPlaying) const { int32 N = 0; for (const FVoice& V : Voices) if (V.Kind == Kind && V.C && (!bPlaying || V.C->IsPlaying())) ++N; return N; }
 
 void AWTCPlant::Clack(const AWTCDoor* D) const
 {
 	const bool bButton = D->PlantKind == TEXT("start") || D->PlantKind == TEXT("stop") || D->PlantKind == TEXT("reset") || D->PlantKind == TEXT("station") || D->PlantKind == TEXT("detector");
-	const TCHAR* Path = D->PlantKind == TEXT("valve") ? TEXT("/Game/Audio/S_Act_Valve.S_Act_Valve") : bButton ? TEXT("/Game/Audio/S_Act_Button.S_Act_Button") : D->PlantKind == TEXT("breaker") ? TEXT("/Game/Audio/S_Act_Breaker.S_Act_Breaker") : TEXT("/Game/Audio/S_Act_Switch.S_Act_Switch");
-	if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, D->Movers.IsEmpty() || D->Movers[0].At.IsEmpty() ? D->GetActorLocation() : D->Movers[0].At[0], 0.5f, 1.f, 0.f, Near);
+	static int32 Turn = 0; ++Turn;
+	const FString Valve = FString::Printf(TEXT("/Game/Audio/S_Act_Valve_%d.S_Act_Valve_%d"), 1 + Turn % 3, 1 + Turn % 3);   // (v2.19.1, the user: "more squeaky than rubbing carpet": three of them)
+	const TCHAR* Path = D->PlantKind == TEXT("valve") ? *Valve : D->PlantKind == TEXT("phone") ? TEXT("/Game/Audio/S_Act_Phone.S_Act_Phone") : bButton ? TEXT("/Game/Audio/S_Act_Button.S_Act_Button") : D->PlantKind == TEXT("breaker") ? TEXT("/Game/Audio/S_Act_Breaker.S_Act_Breaker") : TEXT("/Game/Audio/S_Act_Switch.S_Act_Switch");
+	if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, D->Movers.IsEmpty() || D->Movers[0].At.IsEmpty() ? D->GetActorLocation() : D->Movers[0].At[0], 0.5f, D->PlantKind == TEXT("valve") ? FMath::FRandRange(0.9f, 1.1f) : 1.f, 0.f, Near);
 }

@@ -31,9 +31,15 @@ const wide = (p: P2[]) => p.length > 2 && [0, 1].every(k => Math.max(...p.map(q 
 
 /** v2.18.0 (the user's picture: a fan's base frame out over its pad): where a fan's steel base (src/gen/fan.ts) reaches beyond the pad the architect draws, or has none drawn, the pad goes on under it, 2"
  *  past the frame, as high as the fan's own: name, x0, z0, x1, z1 of the frame, height (in).  ASSUMED: A-A-8 rev 6 draws the pads smaller than the bases of M-A-2 rev 4 */
-const FANS: [string, number, number, number, number, number][] = [['VS-S5-2', -75.10, -70.15, -69.37, -61.80, 4], ['VS-S5-3', -58.40, -65.68, -47.50, -58.70, 4], ['VS-S5-6', 71.38, -71.89, 87.70, -62.18, 4], ['VS-S5-7', 69.60, 55.75, 80.20, 62.73, 4], ['VS-S5-11', -97.47, 53.60, -89.33, 60.98, 10],
+const FANS: [string, number, number, number, number, number][] = [['VS-S5-2', -75.10, -70.15, -69.37, -61.80, 4], ['VS-S5-3', -58.40, -65.68, -47.50, -58.70, 4], ['VS-S5-6', 71.38, -71.89, 87.70, -62.18, 4], ['VS-S5-7', 69.60, 55.75, 80.20, 62.73, 4],
   ['ACS-S5-1', -68.53, -55.83, -63.22, -47.80, 4], ['ACS-S5-5', 27.60, 64.05, 38.60, 71.03, 4], ['E-S5-7', -48.88, -100.95, -39.52, -92.50, 4], ['E-S5-8', 44.97, -101.00, 56.63, -90.30, 4], ['ACR-S5-3', 31.35, -70.60, 37.60, -66.37, 4],
   ['ACS-S5-S6', 47.2, -15.74, 61.3, -7.65, 4], ['ACR-S5-S7', 92.37, 11.0, 98.45, 19.4, 4]];
+/** v2.19.2: how high the pads of Tower A stand over the floor at a place (ft), 0 beside them */
+export function padAt(x: number, z: number): number {
+  let h = 0; for (const q of padsA.pads) { let into = false; const P = q.pts as P2[]; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if ((a[1] > z) !== (b[1] > z) && x < a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1])) into = !into; }); if (into) h = Math.max(h, q.h * IN); }
+  for (const [, x0, z0, x1, z1, high] of FANS) if (x > x0 - 2 * IN && x < x1 + 2 * IN && z > z0 - 2 * IN && z < z1 + 2 * IN) h = Math.max(h, high * IN);
+  return h;
+}
 export function buildB6Pads(w: World): { notes: string[] } {
   const [CX, CZ] = cols.centre, notes: string[] = [], y0 = yOf(242);
   // what stands on the floor within a pad's height
