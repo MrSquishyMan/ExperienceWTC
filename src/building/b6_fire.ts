@@ -83,6 +83,29 @@ function board(K: Kit, z0: number, y0: number, z1: number, y1: number, d: number
 /** a sealed battery with its two terminals */
 const battery = (K: Kit, z0: number, y0: number, z1: number, y1: number, d0: number, d1: number) => { K.box(z0, y0, d0, z1, y1, d1, 'breaker', 'a battery, BTX-1 (MXL-NT-B6)', 'battery'); K.box(z0 + i(0.5), y0 + (y1 - y0) * 0.3, d1, z1 - i(0.5), y0 + (y1 - y0) * 0.62, d1 + i(0.08), 'gauge_face', "its battery's label", 'battery'); for (const s of [0, 1]) K.box((s ? z1 - i(1) : z0 + i(0.5)), y1, d1 - i(1), (s ? z1 - i(0.5) : z0 + i(1)), y1 + i(0.35), d1 - i(0.6), s ? RED : BLK, "its battery's terminal", 'battery'); };
 
+/** v2.19.12 (the user: "i think they were black ... but transparent at the spots with the light so only they were visible. or they may even have poked through"): the lamps of a cabinet's face, on stems from the
+ *  boards out through round holes in its windows' black panes: the middle from the cabinet's, the height, the radius, how deep its board lies, what it burns with */
+interface Lamp { z: number; y: number; r: number; deep: number; circuit: string; mat?: string }
+function lamps(n: string, H: number): Lamp[] {
+  if (n === 'XL3-1' || n === 'XL3-2') return ([[-2.5, 'FA-POWER', 'lamp'], [2.5, 'FA-ALARM', 'exit_red']] as [number, string, string][]).map(([z, circuit, mat]) => ({ z: i(z), y: H - i(13), r: i(0.16), deep: i(1.3), circuit, mat }));
+  if (n === 'XNET-1') return ([['FA-ALARM', 'exit_red'], ['FA-POWER', 'lamp'], ['FA-TROUBLE', 'exit_red'], ['FA-SILENCED', 'exit_red']] as [string, string][]).map(([circuit, mat], k) => ({ z: -i(5.4) + k * i(3.6), y: H - i(9.9), r: i(0.18), deep: i(1.1), circuit, mat }));
+  if (n === 'XL3-3') return [0.13, 0.5, 0.9].flatMap(q => Array.from({ length: 8 }, (_, k) => ({ z: (k - 3.5) * i(18.4) / 8, y: H * q + i(0.9), r: i(0.13), deep: i(1.4), circuit: `SD-${P.devices[(Math.round((0.9 - q) * 2.6) * 8 + k) % P.devices.length].n}` })));
+  return [];
+}
+const lens = (K: Kit, l: Lamp, F: number) => { K.turn([l.z, l.y, 0], 'd', [[F - l.deep, l.r * 1.1], [F - i(0.2), l.r * 1.1]], BLK, "a lamp's stem, out to the pane", 'bezel'); K.turn([l.z, l.y, 0], 'd', [[F - i(0.2), l.r], [F + i(0.02), l.r], [F + i(0.08), l.r * 0.7]], l.mat ?? 'exit_red', `a lamp (${l.circuit})`, `glow:${l.circuit}`); };
+/** a window's pane, black, in the door's frame `D` (its middle at zc, half as wide as h, from a to b), a hole round each lamp of its row */
+function pane(D: Kit, zc: number, h: number, a: number, b: number, d0: number, row: Lamp[]) {
+  const W = 'its window, a black pane', put = (z0: number, y0: number, z1: number, y1: number) => { if (z1 - z0 > 1e-4 && y1 - y0 > 1e-4) D.box(zc + z0, y0, d0, zc + z1, y1, -i(0.02), BLK, W, 'window').seams = 63 /* (one pane: no lines along its pieces) */; };
+  if (!row.length) { put(-h, a, h, b); return; }
+  const y = row[0].y, s = row[0].r * 1.7, n = 16; put(-h, a, h, y - s); put(-h, y + s, h, b); let z = -h;
+  for (const l of row) {
+    put(z, y - s, l.z - s, y + s); z = l.z + s;   // (a square about the lamp, its middle left round)
+    const q = (R: number, k: number): [number, number] => { const u = 2 * Math.PI * (k + 0.5) / n; return [R * Math.cos(u), R * Math.sin(u)]; }, e = (k: number): [number, number] => { const [c, t] = q(1, k), m = s / Math.max(Math.abs(c), Math.abs(t)); return [c * m, t * m]; };
+    for (let k = 0; k < n; k++) { const p0 = e(k), p1 = e(k + 1), corner: [number, number][] = Math.abs(Math.abs(p0[0]) - s) < 1e-9 !== Math.abs(Math.abs(p1[0]) - s) < 1e-9 ? [[Math.sign(p0[0]) * s, Math.sign(p0[1]) * s]] : []; D.prism([zc + l.z, y, 0], [1, 0, 0], UP, [0, 0, 1], [q(l.r * 1.25, k), p0, ...corner, p1, q(l.r * 1.25, k + 1)], d0, -i(0.02), BLK, W, 'window').seams = 63; }
+  }
+  put(z, y - s, h, y + s);
+}
+
 function cabinets(w: World) {
   const [zb, zf] = P.depth, dep = zf - zb, src = `${C82} E-3, plan and elevation A-A`;
   for (const [x0, y0, x1, y1] of [[28.5, 244.9, 44.75, 245.035], [28.5, 247.4, 44.75, 247.535], [34.6, 243.2, 41.5, 243.335], [34.6, 244.2, 41.5, 244.335], [44.5, 242, 44.635, 244.9], [44.5, 245.035, 44.635, 247.4]]) strut(w, x0, y0, x1, y1, zb, src);
@@ -97,16 +120,18 @@ function cabinets(w: World) {
     K.box(-hw + i(0.7), i(0.7), T + i(0.3), hw - i(0.7), H - i(0.7), T + i(0.36), 'panel_grey', 'its back plate', 'body'); for (const a of [-1, 1]) for (const e of [i(1.2), H - i(1.2)]) K.turn([a * (hw - i(1.2)), e, 0], 'd', [[T, i(0.3)], [T + i(0.3), i(0.3)]], 'satin_chrome', "its back plate's stud", 'body');
     const P0 = T + i(0.36), wins: [number, number, number][] = [];   // half width, y0, y1
     if (c.n === 'XL3-1' || c.n === 'XL3-2') wins.push([i(5), H - i(15.6), H - i(9.8)]); if (c.n === 'XL3-3') for (const y of [0.13, 0.5, 0.9]) wins.push([i(9.3), H * y - i(1.9), H * y + i(1.9)]); if (c.n === 'XNET-1') wins.push([i(8), H - i(15), H - i(5.4)]);
-    // the door: a sheet with its windows, hinged at its left, a lock at its right
-    const hz = -hw + i(0.1), zc = -hz;   // the hinge; the door's middle from it
-    handle(w, K, hz, 0, F, D => {
-      const L0 = zc - hw + g, L1 = zc + hw - g, d0 = -i(0.12), put = (y0: number, y1: number) => { if (y1 - y0 > 1e-3) D.box(L0, y0, d0, L1, y1, 0, RED, 'its door', 'door'); }; let y = g; for (const [h, a, b] of wins) { put(y, a); D.box(L0, a, d0, zc - h, b, 0, RED, 'its door', 'door'); D.box(zc + h, a, d0, L1, b, 0, RED, 'its door', 'door'); for (const [p, q, r, s] of [[-h, a, h, a + i(0.3)], [-h, b - i(0.3), h, b], [-h, a + i(0.3), -h + i(0.3), b - i(0.3)], [h - i(0.3), a + i(0.3), h, b - i(0.3)]]) D.box(zc + p, q, 0, zc + r, s, i(0.1), BLK, 'the frame of its window', 'window'); y = b; } put(y, H - g);
+    // the door: a sheet with its windows, hinged at its left, a lock at its right; v2.19.12 (the user: "doors open inverted. make sure they gently swing open like the electric panel doors"): a door as a panelboard's (b6_elec.ts panel), no handle's throw
+    const hz = -hw + i(0.1), zc = -hz, leaf = new World('door');   // the hinge; the door's middle from it
+    { const D = new Kit(leaf, { ...K.f, o: O }, K.src, K.tag);
+      const L0 = zc - hw + g, L1 = zc + hw - g, d0 = -i(0.12), put = (y0: number, y1: number) => { if (y1 - y0 > 1e-3) D.box(L0, y0, d0, L1, y1, 0, RED, 'its door', 'door'); }; let y = g; for (const [h, a, b] of wins) { put(y, a); D.box(L0, a, d0, zc - h, b, 0, RED, 'its door', 'door'); D.box(zc + h, a, d0, L1, b, 0, RED, 'its door', 'door'); for (const [p, q, r, s] of [[-h, a, h, a + i(0.3)], [-h, b - i(0.3), h, b], [-h, a + i(0.3), -h + i(0.3), b - i(0.3)], [h - i(0.3), a + i(0.3), h, b - i(0.3)]]) D.box(zc + p, q, 0, zc + r, s, i(0.1), BLK, 'the frame of its window', 'window'); pane(D, zc, h, a, b, d0, lamps(c.n, H).filter(l => l.y > a && l.y < b)); y = b; } put(y, H - g);
       for (const q of [0.2, 0.8]) D.turn([0, H * q, 0], 'y', [[-i(1.2), i(0.14)], [i(1.2), i(0.14)]], 'satin_chrome', "its door's hinge", 'door'); D.box(L1 - i(0.5), g + i(0.4), -i(0.6), L1 - i(0.4), H - g - i(0.4), d0, RED, "its door's turned edge", 'door');
       const lz = L1 - i(1.15), ly = H / 2; D.turn([lz, ly, 0], 'd', [[0, i(0.5)], [i(0.12), i(0.5)]], 'satin_chrome', "its door's lock", 'lock'); D.box(lz - i(0.04), ly - i(0.22), i(0.12), lz + i(0.04), ly + i(0.22), i(0.2), BLK, "its lock's keyway", 'lock'); D.box(lz - i(0.25), ly - i(0.25), -i(0.7), lz + i(0.9), ly + i(0.25), -i(0.6), 'satin_chrome', "its lock's cam", 'lock');
       const M = new Kit(D.w, { ...D.f, o: D.at(zc, 0, 0) }, D.src, D.tag);
       if (c.n === 'XL3-1' || c.n === 'XL3-2') plate(M, `XL3 CAB. ${c.n[4]}`, 0, H - i(4), i(1), i(12), 0); if (c.n === 'XL3-3') plate(M, 'XL3 CAB. 3', 0, H * 0.7, i(1), i(12), 0); if (c.n === 'XNET-1') plate(M, 'FIRE ALARM', 0, H - i(2.6), i(1.4), i(14), 0, 'enamel', RED);
       if (c.n === 'XNET-2') plate(M, 'XNET CAB. 2', 0, H - i(4), i(1), i(12), 0, 'enamel', RED); if (c.n === 'INTERFACE') plate(M, 'MER INTERFACE CABINET', 0, H - i(4), i(1), i(19), 0); if (c.n === 'NTC-X4') plate(M, 'NTC-X4', 0, H - i(3), i(0.9), i(8), 0, 'enamel', RED);
-    }, [0, 1, 0], 0.31, `the fire alarm's cabinet ${c.n}`, `FA-DOOR-${c.n}`, 'cover', false, 'FA');
+    }
+    { const p = K.at(hz, 0, F), m = mover(w, leaf, open => ({ p, yaw: -open * Math.PI * 0.54 })); w.doors.push({ leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: -1, open: 0, target: 0, label: `panel door, the fire alarm's cabinet ${c.n}`, locked: '', reach: W - i(0.2), movers: [m], parts: m.parts }); }
+    for (const l of lamps(c.n, H)) lens(K, l, F);
     if (c.n === 'XNET-1' || c.n === 'XNET-2') {   // MXL-NT-B6, enclosures 1 and 2: read off its internal view (908 x 1422 of its scan's points)
       const one = c.n === 'XNET-1', Z = (x: number) => -hw + x / 908 * W, Y = (y: number) => H - y / 1422 * H;
       board(K, Z(167), Y(423), Z(653), Y(48), P0, one ? "MMB-1, the main board" : 'PSR-1, the remote power supply', 1, [Z(345), Y(405), Z(499), Y(353)]); for (let k = 0; k < 6; k++) K.box(Z(345 + k * 27), Y(405), P0 + i(0.44), Z(364 + k * 27), Y(353), P0 + i(1.1), 'gauge_face', "its board's relays", 'board');
@@ -121,16 +146,16 @@ function cabinets(w: World) {
     }
     if (c.n === 'XL3-1' || c.n === 'XL3-2') {   // the first computer panel, kept: its display module behind the window, its cards, its supply and batteries
       const y1 = H - i(9.6), y0 = H - i(15.8); K.box(-i(6), y0, P0, i(6), y1, F - i(1.3), 'equip_paint', 'its display module', 'board'); const f = F - i(1.3), Q = c.n === 'XL3-1'; K.box(-i(4.4), y1 - i(2.4), f, i(4.4), y1 - i(0.8), f + i(0.05), 'gauge_face', 'its display', 'board'); text(K, Q ? '1 WTC B6 MER' : 'XL3 SYSTEM', 0, y1 - i(1.9), i(0.6), i(8), f + i(0.05), BLK);
-      led(K, -i(2.5), y1 - i(3.4), f, i(0.16), 'FA-POWER', 'lamp'); text(K, 'POWER', -i(2.5), y1 - i(4.3), i(0.34), i(2.4), f); led(K, i(2.5), y1 - i(3.4), f, i(0.16), 'FA-ALARM'); text(K, 'ALARM', i(2.5), y1 - i(4.3), i(0.34), i(2.4), f);
+      text(K, 'POWER', -i(2.5), y1 - i(4.3), i(0.34), i(2.4), f); text(K, 'ALARM', i(2.5), y1 - i(4.3), i(0.34), i(2.4), f);
       board(K, -hw + i(1.6), H - i(8.8), hw - i(1.6), H - i(1.4), P0, 'its processor'); for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) { const cw = (W - i(3.4)) / 4, z = -hw + i(1.7) + (k + 0.5) * cw, y = H - i(24) - r * i(7.6); board(K, z - cw * 0.44, y, z + cw * 0.44, y + i(6.8), P0, `its module ${r * 4 + k + 1}`); }
       for (const s of [-1, 1]) battery(K, s < 0 ? -hw + i(1.6) : i(0.3), i(0.72), s < 0 ? -i(0.3) : hw - i(1.6), i(7.4), P0, F - i(0.9)); for (const s of [-1, 1]) K.turn([s * (hw - i(1.05)), 0, P0 + i(0.8)], 'y', [[i(8), i(0.3)], [H - i(1.6), i(0.3)]], s < 0 ? 'rubber' : RED, 'its wires, laced', 'wire');
     }
-    if (c.n === 'XL3-3') for (const q of [0.13, 0.5, 0.9]) { const y = H * q, n = 8, cw = i(18.4) / n; for (let k = 0; k < n; k++) { const z = (k - (n - 1) / 2) * cw; K.box(z - cw * 0.46, y - i(2.5), P0, z + cw * 0.46, y + i(2.5), F - i(1.4), 'equip_paint', 'a zone module', 'board'); K.box(z - cw * 0.3, y - i(1.4), F - i(1.4), z + cw * 0.3, y - i(0.6), F - i(1.36), 'gauge_face', "its zone module's label", 'board'); const U = P.devices[(Math.round((0.9 - q) * 2.6) * n + k) % P.devices.length]; led(K, z, y + i(0.9), F - i(1.4), i(0.13), `SD-${U.n}`); } }
+    if (c.n === 'XL3-3') for (const q of [0.13, 0.5, 0.9]) { const y = H * q, n = 8, cw = i(18.4) / n; for (let k = 0; k < n; k++) { const z = (k - (n - 1) / 2) * cw; K.box(z - cw * 0.46, y - i(2.5), P0, z + cw * 0.46, y + i(2.5), F - i(1.4), 'equip_paint', 'a zone module', 'board'); K.box(z - cw * 0.3, y - i(1.4), F - i(1.4), z + cw * 0.3, y - i(0.6), F - i(1.36), 'gauge_face', "its zone module's label", 'board'); } }
     if (c.n === 'NTC-X4') { board(K, -hw + i(1.6), H * 0.42, hw - i(1.6), H - i(1.4), P0, 'the network transponder'); K.box(-hw + i(2), i(1.4), P0, hw - i(2), H * 0.34, P0 + i(2.2), 'aluminum', 'its power supply', 'board'); }
     if (c.n === 'XNET-1') {   // its main board's annunciator (MXL's MKB): the display, the lamps, the keys ACKNOWLEDGE, SILENCE and RESET, within reach once the door is open
       w.sounders.push({ kind: 'panel', of: 'FA-ALARM', at: K.at(0, H - i(10), F) });
       const f = F - i(1.1); K.box(-i(7.4), H - i(14.6), f - i(0.5), i(7.4), H - i(5.8), f, 'equip_paint', 'its annunciator', 'window'); K.box(-i(6.4), H - i(8.6), f, i(6.4), H - i(6.4), f + i(0.05), 'gauge_face', 'its display, 2 lines', 'window'); text(K, '1 WTC B6 LEVEL MER', 0, H - i(7.5), i(0.55), i(11), f + i(0.05), BLK); text(K, 'XNET / MER INTERFACE', 0, H - i(8.4), i(0.55), i(11), f + i(0.05), BLK);
-      ([['ALARM', 'FA-ALARM', 'exit_red'], ['POWER', 'FA-POWER', 'lamp'], ['TROUBLE', 'FA-TROUBLE', 'exit_red'], ['SILENCED', 'FA-SILENCED', 'exit_red']] as [string, string, string][]).forEach(([t, k, m], n) => { const z = -i(5.4) + n * i(3.6); led(K, z, H - i(9.9), f, i(0.18), k, m); text(K, t, z, H - i(11), i(0.36), i(3), f); });
+      ([['ALARM', 'FA-ALARM', 'exit_red'], ['POWER', 'FA-POWER', 'lamp'], ['TROUBLE', 'FA-TROUBLE', 'exit_red'], ['SILENCED', 'FA-SILENCED', 'exit_red']] as [string, string, string][]).forEach(([t, k, m], n) => { const z = -i(5.4) + n * i(3.6); void k; void m; text(K, t, z, H - i(11), i(0.36), i(3), f); });
       ([['ACK', 'FA-ACK', 'ack', "the panel's ACKNOWLEDGE key", 'gauge_face'], ['SILENCE', 'FA-SILENCE', 'silence', "the panel's SILENCE key, for the horns", 'gauge_face'], ['RESET', 'FA-RESET', 'reset', 'the fire alarm panel, XNET', 'belt_guard']] as [string, string, 'ack' | 'silence' | 'reset', string, string][]).forEach(([t, id, kind, label, m], n) => {
         const z = -i(4) + n * i(4); handle(w, K, z, H - i(12.6), f, B => { B.box(-i(0.7), -i(0.5), 0, i(0.7), i(0.5), i(0.3), m, `its ${t} key`, 'button'); B.box(-i(0.4), -i(0.06), i(0.3), i(0.4), i(0.06), i(0.33), BLK, "its key's mark", 'button'); }, 'd', 0, label, id, kind, false, 'FA', i(0.18)); text(K, t, z, H - i(14), i(0.42), i(3), f);
       });
@@ -154,10 +179,18 @@ function walls(w: World) {
   K = box(S.station, 'E-A-98, E-A-130: the public emergency station (its form ASSUMED)', 'station', 0.72, 0.96, 0.34, RED, 'its box');
   if (K) { plate(K, 'PUBLIC EMERGENCY', 0, 0.36, i(0.55), i(7), 0.34, 'enamel', RED); plate(K, 'STATION', 0, 0.255, i(0.55), i(7), 0.34, 'enamel', RED); K.turn([0, -0.08, 0.34], 'd', [[0, i(1.3)], [i(0.2), i(1.3)]], 'satin_chrome', "its button's ring", 'button'); handle(w, K, 0, -0.08, 0.34 + i(0.2), H => { H.turn(O, 'd', [[0, i(0.95)], [i(0.6), i(0.9)]], 'valve_wheel', 'its red button', 'button'); H.box(-i(0.7), -i(0.07), i(0.6), i(0.7), i(0.07), i(0.64), 'enamel', "its button's bar", 'button'); }, 'd', 0.25, 'the public emergency station, B6', 'FA-STATION-B6', 'station', false, 'FA'); led(K, 0, -0.33, 0.34, i(0.16), 'FA-STATION-B6'); }
   // v2.19.1 (the user: "low poly ... no pick-up animation or dial sound"; "just need to look like actual phones and need cords"): a red one on its box: it is lifted off with E, and one hears the line
-  // v2.19.8 (the user, 89: pull stations at the points of egress; NIST NCSTAR 1-4C, 3.7: "Manual stations located at every stairway entrance"): beside each stair's door and the core's (places and form ASSUMED)
+  // v2.19.8 (the user, 89: pull stations at the points of egress; NIST NCSTAR 1-4C, 3.7: "Manual stations located at every stairway entrance"): beside each stair's door and the core's (places ASSUMED).
+  // v2.19.12 (the user: "those fire alarm pull stations are more accurate to the WTC"): their form the old project's (legacy/src/30_fire.js pullStation): a red body, its corners round, a white recess with the handle on
+  // its stem in it, FIRE in silver letters, the maker's plate
   for (const q of (P as unknown as { pulls?: { n: string; at: number[]; out: number[] }[] }).pulls ?? []) {
-    const H = box(q, `NIST NCSTAR 1-4C: a manual fire alarm station, ${q.n} (its place and form ASSUMED)`, 'pull', 0.4, 0.44, 0.2, RED, 'its box')!; plate(H, 'FIRE ALARM', 0, 0.15, i(0.42), i(3.6), 0.2, 'enamel', RED); H.box(-i(1.7), -i(2.1), 0.2, i(1.7), -i(1.4), 0.2 + i(0.04), 'enamel', 'its lower band', 'pull');
-    handle(w, H, 0, i(0.7), 0.2, B => { B.box(-i(1.7), -i(1.7), i(0.05), i(1.7), 0, i(0.32), 'enamel', 'its handle', 'pull'); B.box(-i(0.45), -i(1.95), i(0.05), i(0.45), -i(1.7), i(0.5), 'enamel', "its handle's grip", 'pull'); const t = B.w.solids.length; text(B, 'PULL', 0, -i(1.05), i(0.55), i(2.6), i(0.32), RED); void t; }, [1, 0, 0], -0.09, `the pull station ${q.n}`, `FA-PULL-${q.n.replace(/[^\w-]+/g, '_')}`, 'station', false, 'FA');
+    const H = front(w, at(q.at), q.out as V3, `NIST NCSTAR 1-4C: a manual fire alarm station, ${q.n} (its form the old project's; its place ASSUMED)`, 'pull'), hw = 0.205, hh = 0.31, rc = 0.06, cy = 0.07, R = 0.135, D0 = 0.095, D1 = 0.14, line: [number, number][] = [];
+    for (const [sz, sy, u0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k <= 5; k++) { const u = (u0 + k / 5) * Math.PI / 2; line.push([sz * (hw - rc) + rc * Math.cos(u), sy * (hh - rc) + rc * Math.sin(u)]); }
+    H.prism(O, [1, 0, 0], UP, [0, 0, 1], line, 0.004, D0, RED, 'its body', 'pull');
+    const rim = line.flatMap((p, k) => { const e = line[(k + 1) % line.length], n = Math.max(1, Math.round(Math.hypot(e[0] - p[0], e[1] - p[1]) / 0.05)); return Array.from({ length: n }, (_, j): [number, number] => [p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n]); }), on = (p: [number, number]): [number, number] => { const l = Math.hypot(p[0], p[1] - cy); return [p[0] / l * R, cy + (p[1] - cy) / l * R]; };
+    rim.forEach((p, k) => { const e = rim[(k + 1) % rim.length]; H.prism(O, [1, 0, 0], UP, [0, 0, 1], [on(p), p, e, on(e)], D0, D1, RED, 'its face, round the recess', 'pull').seams = 63; });
+    H.turn([0, cy, 0], 'd', [[D0, R - 0.002], [D0 + 0.008, R - 0.002]], 'enamel', 'its recess, white', 'pull'); text(H, 'FIRE', 0, -0.185, 0.07, 0.24, D1, 'satin_chrome');
+    H.box(-0.15, -0.2675, D1, 0.15, -0.2225, D1 + 0.005, 'satin_chrome', "the maker's plate", 'pull'); text(H, 'CERBERUS PYROTRONICS', 0, -0.2555, 0.021, 0.225, D1 + 0.005, RED); for (const s of [-1, 1]) H.turn([s * 0.137, -0.245, D1 + 0.005], 'd', [[0, 0.009], [0.006, 0.007]], 'satin_chrome', "its plate's screw", 'pull');
+    handle(w, H, 0, -0.045, 0.118, B => { B.turn([0, 0.115, 0], 'd', [[0.002, 0.062], [0.03, 0.062]], RED, "its handle's knob", 'pull'); B.box(-0.0175, 0, -0.009, 0.0175, 0.062, 0.013, RED, "its handle's stem", 'pull'); B.box(-0.0425, 0.0975, 0.03, 0.0425, 0.1325, 0.034, RED, "its handle's word", 'pull'); text(B, 'PULL', 0, 0.104, 0.022, 0.072, 0.034, 'enamel'); }, [1, 0, 0], 0.2, `the pull station ${q.n}`, `FA-PULL-${q.n.replace(/[^\w-]+/g, '_')}`, 'station', false, 'FA');
   }
   K = box(S.phone, 'E-A-98, E-A-130: the public emergency telephone (its form ASSUMED)', 'phone', 0.66, 1.16, 0.3, RED, 'its box');
   if (K) {

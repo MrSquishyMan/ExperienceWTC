@@ -43,7 +43,7 @@ def lamps(info):
         for k in ('On', 'Exit'): p = unreal.CollectionScalarParameter(); p.set_editor_property('parameter_name', k); p.set_editor_property('default_value', 1.0); ps.append(p)
         c.set_editor_property('scalar_parameters', ps); eal.save_loaded_asset(c); M = {}
         # (v2.15.17: the EXIT boxes' letters, a deep red, 18 cd/m2: ASSUMED; brighter, the picture washes them out to salmon: v2.15.22; by their own switch)
-        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (5625.0, 5760.0, 6030.0), (0.90, 0.91, 0.92), 0.3), ('exit_red', 'M_Exit', 'Exit', (85.0, 0.0, 0.0), (0.22, 0.0, 0.0), 0.5), ('off', 'M_LampOff', 'On', (0.0, 0.0, 0.0), (0.90, 0.91, 0.92), 0.3)):
+        for mat, name, sw, light, own, rough in (('lamp', 'M_Lamp', 'On', (5625.0, 5760.0, 6030.0), (0.90, 0.91, 0.92), 0.3), ('exit_red', 'M_Exit', 'Exit', (85.0, 0.0, 0.0), (0.45, 0.02, 0.025), 0.5), ('exit_off', 'M_ExitOff', 'On', (0.0, 0.0, 0.0), (0.035, 0.004, 0.004), 0.3) , ('off', 'M_LampOff', 'On', (0.0, 0.0, 0.0), (0.90, 0.91, 0.92), 0.3)):
             if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
             else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
             X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y)

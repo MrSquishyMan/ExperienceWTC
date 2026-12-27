@@ -183,6 +183,7 @@ void AWTCPlant::FindLamps()
 {
 	// (every light and every lamp's glass has its circuit as a tag, build_ways.py; only the circuits the plant feeds are kept)
 	Dark = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_LampOff.M_LampOff"));
+	DarkRed = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_ExitOff.M_ExitOff"));
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 	{
 		URectLightComponent* L = nullptr; UStaticMeshComponent* G = nullptr;
@@ -207,7 +208,7 @@ void AWTCPlant::SwitchLamps()
 		if (C.bOn == bOn) continue;
 		C.bOn = bOn;
 		for (int32 K = 0; K < C.Lights.Num(); ++K) if (URectLightComponent* L = C.Lights[K].Get()) L->SetIntensity(bOn ? C.Lumens[K] : 0.f);
-		for (int32 K = 0; K < C.Glass.Num(); ++K) if (UStaticMeshComponent* G = C.Glass[K].Get()) if (UMaterialInterface* M = bOn ? C.Glow[K].Get() : Dark.Get()) G->SetMaterial(0, M);
+		for (int32 K = 0; K < C.Glass.Num(); ++K) if (UStaticMeshComponent* G = C.Glass[K].Get()) if (UMaterialInterface* Own = C.Glow[K].Get()) if (UMaterialInterface* M = bOn ? Own : DarkRed && Own->GetName().StartsWith(TEXT("M_Exit")) ? DarkRed.Get() : Dark.Get()) G->SetMaterial(0, M);
 	}
 }
 
@@ -237,7 +238,6 @@ void AWTCPlant::Look()
 			if (GetNetMode() != NM_Client) if (const TObjectPtr<AWTCDoor>* Stop = ById.Find(FName(*(D->PlantId.ToString().LeftChop(5) + TEXT("STOP")))); Stop && *Stop && !(*Stop)->IsOpening()) (*Stop)->Tell(true);
 		}
 		if (IsAlarmKind(D)) Now = Was[K] ? TEXT("in alarm") : TEXT("clear");
-		if (D->PlantKind == TEXT("cover")) continue;
 		// v2.19.8: a set point's knob: each press the next of five; the alarm panel's keys: quiet until the next alarm
 		if (D->PlantKind == TEXT("set")) { if (!Was[K]) continue; const FName U(*D->PlantId.ToString().Mid(4)); int32& N = SetAt.FindOrAdd(U, U.ToString().StartsWith(TEXT("ACS")) ? 1 : 2); N = (N + 1) % 5; Now = TEXT("turned"); }
 		if (D->PlantKind == TEXT("ack")) { if (!Was[K]) continue; Acked = CountAlarms(); Now = TEXT("pressed"); }
@@ -417,7 +417,6 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 		else if (const FName B = GetBreak(U); !B.IsNone() && B != Id) Why = TEXT(" (off: ") + Plain(B) + TEXT(")");
 		return N + (V > 0.01f ? TEXT(" runs down") : TEXT(" stands")) + Why;
 	};
-	if (D->PlantKind == TEXT("cover")) return FString();
 	if (D->PlantKind == TEXT("set"))
 	{
 		const FName U(*Id.ToString().Mid(4)); const FString At = FString::Printf(TEXT("set to %.0f F, its air %.0f F"), GetSet(U), GetTemp(U));
@@ -537,8 +536,16 @@ void AWTCPlant::Hear(float Dt, const FVector& Eye)
 			}
 		}
 	};
-	float Blow = 0.f; for (const TPair<FName, float>& P : Speed) Blow += P.Value;
-	Blow = Speed.IsEmpty() ? 0.f : Blow / Speed.Num();
+	// v2.19.12 (the user: "that sound is just the flow of air coming from the FAI shafts to the units louvers, so if a unit isn't on it wouldn't be blowing"): the plenum's air goes with the supply units that draw from it,
+	// the room's with all its fans (no pump); with none running there is none
+	float Blow = 0.f, Draw = 0.f; int32 Fans = 0, Supplies = 0;
+	for (const TPair<FName, float>& P : Speed)
+	{
+		const FString U = P.Key.ToString(); const bool bSupply = U.StartsWith(TEXT("ACS-")) || U.StartsWith(TEXT("VS-"));
+		if (bSupply) { Draw += P.Value; ++Supplies; }
+		if (bSupply || U.StartsWith(TEXT("ACR-")) || U.StartsWith(TEXT("E-"))) { Blow += P.Value; ++Fans; }
+	}
+	Blow /= FMath::Max(1, Fans); Draw /= FMath::Max(1, Supplies);
 	bool bRoom = false, bPlenum = false;
 	for (const FWTCZone& Z : Zones) if (Eye.X > Z.Min.X && Eye.X < Z.Max.X && Eye.Y > Z.Min.Y && Eye.Y < Z.Max.Y && Eye.Z > Z.Min.Z && Eye.Z < Z.Max.Z) (Z.Kind == TEXT("plenum") ? bPlenum : bRoom) = true;
 	const bool bAir = Set.IsLayerShown(TEXT("mechanical"));
@@ -550,10 +557,10 @@ void AWTCPlant::Hear(float Dt, const FVector& Eye)
 		if (V.Kind == TEXT("room") || V.Kind == TEXT("plenum") || V.Kind == TEXT("flow") || V.Kind == TEXT("steam"))
 		{
 			float Want = 0.f;
-			if (V.Kind == TEXT("room")) Want = bRoom && bAir ? V.Loud * (0.45f + 0.55f * Blow) : 0.f;
-			else if (V.Kind == TEXT("plenum")) Want = bPlenum && bAir ? V.Loud * FMath::Pow(Blow, 0.8f) : 0.f;
+			if (V.Kind == TEXT("room")) Want = bRoom && bAir ? V.Loud * FMath::Pow(Blow, 0.7f) : 0.f;
+			else if (V.Kind == TEXT("plenum")) Want = bPlenum && bAir ? V.Loud * FMath::Pow(Draw, 0.8f) : 0.f;
 			else { FVector At = V.At; float Size = 0.f; Pipe(V.Kind == TEXT("flow") ? FName(TEXT("water")) : FName(TEXT("steam")), At, Size); if (Size > 0.f) { V.At = At; V.C->SetWorldLocation(At); Want = V.Loud * FMath::Clamp(FMath::Sqrt(Size / 24.f), 0.5f, 1.1f); } }
-			V.Now += FMath::Clamp(Want - V.Now, -0.9f * Dt, 0.9f * Dt);   // (from one room into another it swells and fades)
+			V.Now += FMath::Clamp(Want - V.Now, (V.Kind == TEXT("plenum") && !bPlenum ? -4.f : -0.9f) * Dt, 0.9f * Dt);   // (from one room into another it swells and fades; the plenum's stays behind its door: v2.19.12)
 			if (V.Now > 0.003f) { V.C->SetVolumeMultiplier(V.Now); if (!V.C->IsPlaying()) V.C->Play(FMath::FRandRange(0.f, 3.f)); } else if (V.C->IsPlaying()) V.C->Stop();
 			continue;
 		}

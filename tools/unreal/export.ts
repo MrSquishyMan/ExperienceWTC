@@ -271,6 +271,8 @@ const lifts = w.lifts.map((l, i) => {
 // v2.17.0: the fans' and pumps' turning parts (WTCPlant): a mesh for each material, about a point of its shaft; and the air at the grilles and registers
 const rotors = [...w.rotors].sort((a, b) => +!!a.quiet - +!!b.quiet) /* (a machine is heard at its first turning part: its wheel, not its motor's sheave) */.map((r, i) => {
   const by = new Map<string, { B: Grow; layer: string }>();
+  // v2.19.12 (a fan's whole housing had been among what turns): what turns is balanced about its shaft, or it is not a rotor
+  { let v = 0; const m = [0, 0, 0]; for (const s of r.parts) { const q = s.h[0] * s.h[1] * s.h[2]; v += q; for (let k = 0; k < 3; k++) m[k] += q * (s.c[k] - r.at[k]); } const a = m.reduce((t, x, k) => t + x * r.axis[k], 0), off = Math.hypot(...m.map((x, k) => x - a * r.axis[k])) / v; if (off > 0.03) throw new Error(`${r.label}: what turns is ${(off * 12).toFixed(1)} in off its shaft: is its housing among it?`); }
   for (const s of r.parts) {
     onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__rotor_${String(i).padStart(2, '0')}`;
     let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), layer: nameOf(s.tag) })); groups.set(mesh, g.B); doorMeshes.push({ mesh, c: [r.at[0] * FT, r.at[1] * FT, r.at[2] * FT], yaw: 0, leaf: false }); }

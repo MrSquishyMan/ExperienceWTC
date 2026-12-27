@@ -156,7 +156,6 @@ export class Plant {
       case 'detector': return (on ? 'in alarm until the panel is reset: ' : `${E}test it with the magnet: `) + L;
       case 'station': return E + (on ? 'set back: ' : id.includes('PULL') ? 'pull: ' : 'press: ') + L;
       case 'phone': return E + (on ? 'hang up: ' : 'lift off: ') + d.label;
-      case 'cover': return E + (on ? 'close: ' : 'open: ') + d.label;
       case 'set': return `${E}turn: ${L}`;
       case 'reset': return `${E}reset: ${L}`;
       case 'ack': case 'silence': case 'start': return `${E}press: ${L}`;
@@ -172,7 +171,6 @@ export class Plant {
   }
   says(d: Door): string {
     const { id, kind, system } = d.plant!, on = this.isOn(d), n = this.countAlarms();
-    if (kind === 'cover') return '';
     if (kind === 'set') { const u = id.slice(4), at = `set to ${this.setOf(u)} F, its air ${this.tempOf(u).toFixed(0)} F`; return at + (!this.isFed(`AIR-${u}`) ? ' (no control air: it holds nothing)' : this.speedOf(u) < 0.1 ? ' (the fan stands)' : ''); }
     if (kind === 'ack') return !n ? 'no alarm' : this.acked >= n ? "the panel's sounder is quiet" : 'the panel sounds';
     if (kind === 'silence') return !n ? 'no alarm' : this.silenced >= n ? 'the horns are quiet' : 'the horns sound';

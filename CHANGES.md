@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.11) — B6 and B5: the user's list of 95 corrections
+## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.12) — B6 and B5: the user's list of 95 corrections
 
 Every item of the list built through; what still needs an answer stands at the head of `HANDOFF.md` §7.
 
@@ -27,13 +27,14 @@ Every item of the list built through; what still needs an answer stands at the h
 - ACR-S5-1's duct runs right under B4's steel over B5's west stair: one bends there, nobody crawls.
 - The blotchy flicker is gone in a still view and while walking; for a moment after a quick turn the light still settles.
 - The mouse stays in the window; switches and lights start as they stand.
+- **The user's last checks (v2.19.12):** only the wheels turn in ACS-S5-2 and -3; the fire alarm cabinets' doors swing like the panelboards', their windows black but for the lamps; closet C's floor opening cast shut inside its curb; pull stations of the old project's form, their conduits on the wall; the air's sound stops with the machines and stays in the plenum; light footsteps; every grille fits the duct it sits on.
 
 ### Handed on
 
 - **For the user's review,** with one question on it: PATH's two large ducts against the rails, where the sheets do not agree.
 - **With B4's architecture:** its shaft walls, which close the floor openings the daylight comes down through (the user's decision).
 - ASSUMED: the conduits' ways, the pull stations' places, the middle rail's height, the insides of the panels (`HANDOFF.md` §8, v2.19.10).
-- **Packaged:** `WTC1_v2.19.10.zip` in the Builds folder.
+- **Packaged:** `WTC1_v2.19.12.zip` in the Builds folder.
 
 ---
 

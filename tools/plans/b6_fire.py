@@ -161,6 +161,8 @@ ON = dict(panel=on_face(mid(F0['smoke_panel']), 246.6, 3.0, 3.2, .6, '^wall:sout
           station=on_face(F0['station'], 246.6, .75, 1.0, .4, WALLS, 5), phone=on_face(F0['phone'], 246.6, .7, .9, .4, WALLS, 5), td=on_face([13.3, 46.0], 246.6, .52, .52, .35, WALLS, 6), fuse=on_face([PW['closet']['erpc']['x'][0], sum(PW['closet']['erpc']['z']) / 2], 246.8, .5, .7, .35, WALLS, 9))
 # v2.19.8 (the user's 89; NIST NCSTAR 1-4C 3.7: "Manual stations located at every stairway entrance"): a pull station beside each stair's door and the core's, 4'-0" up (their places ASSUMED)
 PULLS = [dict(n=n, **q) for n, want, ax, sg in (('Stair K-1', (-101.9, 85.4), 0, 1), ('Stair J-4', (70.4, -92.8), 0, -1), ('Stair 3', (13.9, 12.6), None, None), ('the core', (11.4, 43.0), 2, 1)) for q in [on_face(want, 246.0, .45, .5, .25, WALLS + '|^wall:south', 6, ax, sg)] if q]
+for q in PULLS:
+    if q['n'] == 'the core': q['at'][1] = 245.9          # (v2.19.12: under the detectors' terminal box, room for the nipple into it)
 tr = lambda p: [X(p), Y(285), ZC]   # (out of the wireway over the XL3 cabinets, E-2: 20 and 28 No. 14 in 1 1/4", 4 No. 10 in 3/4")
 job('motor shut-downs to MCC-MN-S5', tr(340), [-4.5, 251.33, -84.1667], '1.25', da='y+', db='y-', w=10, free=.6); job('motor shut-downs to MCC-MS-S5', tr(362), [37.6, 251.33, 76.18], '1.25', [(26, -88), (26, 10)], da='y+', db='y-', w=12, free=.6, bend=30, max=3e7)
 fu = ON['fuse']; job('power, from the fuse cut-out in closet C', tr(384), [fu['at'][0] + fu['out'][0] * .275, fu['at'][1] + .35, fu['at'][2] + fu['out'][2] * .17 + .03], guide=[(24, -88), (24, -10)], da='y+', db='y-', w=12, free=.6, bend=30, max=3e7)

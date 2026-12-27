@@ -552,7 +552,7 @@ function qaHook(app: App) {
     plant: () => ({ items: app.plant!.items.map(d => ({ id: d.plant!.id, kind: d.plant!.kind, on: app.plant!.isOn(d), open: d.open, at: d.hinge, says: app.plant!.says(d) })), speed: Object.fromEntries(app.plant!.speed), shown: [...app.plant!.shown], lamps: [...app.built!.lamps].map(([c, L]) => [c, app.plant!.isLit(c), L.length]) }),
     /** v2.19.10: the body's feet; the trench covers; the doors that have a bar or a lever, and how far it is pressed */
     feet: () => [...app.player!.p], stand: () => { app.player!.god = false; }, covers: () => app.covers!.list(), hands: () => app.hands!.list(),
-    use: (id: string) => { const d = app.plant!.by.get(id)!; app.plant!.use(d); }, hint: () => (doorT = 0, doorHint(app)), heard: () => app.sound!.playing(), listen: () => app.sound!.prepare(),
+    works: (k: 'mechanical' | 'electrical' | 'firealarm', on: boolean) => { settings.working[k] = on; }, use: (id: string) => { const d = app.plant!.by.get(id)!; app.plant!.use(d); }, hint: () => (doorT = 0, doorHint(app)), heard: () => app.sound!.playing(), listen: () => app.sound!.prepare(),
     solids: (tag: string) => app.world!.solids.filter(x => x.tag === tag).map(s => ({ id: s.id, c: s.c, h: s.h, yaw: s.yaw })),
     snapshot: (w = 1280, h = 720) => snapshot(app, w, h),
     step: (dt = 1 / 60) => frame(app, dt),

@@ -4,10 +4,13 @@
 //   groundStep   on what is not metal: a strike is the body's weight (a low thump whose pitch falls), the shoe on the surface (short bursts of noise, each through its own band), the surface's
 //                own ring, a scuff as the sole turns on it, and on loose ground its grains crushed one by one; the gaits put strikes and scuffs in time as the feet do
 //   metalStep    a grating, a stair's pan, a checkered plate, a beam, a rung: a few modes of each
+// v2.19.12 (the user: "they still have that intense pounding sound ... it's the sound itself rather than volume. it's only a person so light steps at a reasonable volume is what we're after"): each step had been a knock, its
+//   peak within 4 ms and 19 dB over its loudness.  Now a soft sole set down: it comes on over some 8 ms and rolls from heel to ball, hardly any weight under it, nothing below 170 Hz, more of the sole on
+//   the ground than of the blow; 1.5 dB softer, a run and a landing closer to a walk.
 // Written as wave files by tools/unreal/sounds.ts.
 export type Gait = 'walk' | 'run' | 'soft' | 'land';
 export type Underfoot = 'grate' | 'stair' | 'plate' | 'steel' | 'rung';
-const WEIGHT = 0.34, RING = 0.5;
+const WEIGHT = 0.06, RING = 0.42, SOLE = 0.007 /* s a strike takes to come on */, FLOOR_HZ = 170, SOFTER = 1.5 /* dB */;
 const TAU = 2 * Math.PI;
 type Rnd = () => number;
 export const rng = (seed: number): Rnd => { let s = (seed * 2654435761) >>> 0 || 1; const f = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); for (let i = 0; i < 8; i++) f(); return f; };
@@ -50,26 +53,26 @@ const SURFACES: Record<Ground, Surface> = {
 };
 /** the feet in time: strikes [seconds, force, hardness 0 .. 1], scuffs [from, to seconds, level], the clothes' rustle; and how loud against the walk (dB) */
 const GAITS: Record<Gait, { strikes: [number, number, number][]; scuffs: [number, number, number][]; cloth: number; dur: number; db: number }> = {
-  walk: { strikes: [[0, 1, 0.6], [0.088, 0.42, 0.4]], scuffs: [[0.02, 0.10, 0.6], [0.30, 0.37, 0.28]], cloth: 0, dur: 0.46, db: 0 },              // heel, ball, the toe leaving
-  run: { strikes: [[0, 1.35, 0.95], [0.029, 1.0, 0.8]], scuffs: [[0.03, 0.10, 0.9], [0.15, 0.21, 0.85]], cloth: 0.035, dur: 0.42, db: 2.5 },      // flat and hard, dug off again
+  walk: { strikes: [[0, 0.8, 0.4], [0.075, 0.5, 0.3]], scuffs: [[0.01, 0.12, 1.3], [0.29, 0.37, 0.5]], cloth: 0, dur: 0.46, db: 0 },              // heel, ball, the toe leaving
+  run: { strikes: [[0, 0.9, 0.55], [0.036, 0.75, 0.45]], scuffs: [[0.01, 0.10, 1.4], [0.15, 0.21, 1.0]], cloth: 0.035, dur: 0.42, db: 1.5 },      // flat and hard, dug off again
   soft: { strikes: [[0, 0.5, 0.15], [0.12, 0.45, 0.1]], scuffs: [[0, 0.15, 1.1]], cloth: 0.02, dur: 0.36, db: -6 },                              // crouched: rolled down
-  land: { strikes: [[0, 1.5, 0.85], [0.024, 1.35, 0.8], [0.115, 0.4, 0.4]], scuffs: [[0.02, 0.17, 1.1]], cloth: 0.06, dur: 0.6, db: 4.5 },          // both feet, the weight after them
+  land: { strikes: [[0, 1.05, 0.55], [0.03, 0.95, 0.5], [0.115, 0.4, 0.3]], scuffs: [[0.01, 0.17, 1.5]], cloth: 0.06, dur: 0.6, db: 3 },          // both feet, the weight after them
 };
 /** one take at the rate sr, at its loudness */
 export function groundStep(kind: Ground, gait: Gait, sr: number, seed: number): Float32Array {
   const S = SURFACES[kind], G = GAITS[gait], n = Math.ceil(G.dur * sr), d = new Float32Array(n), r = rng(seed * 97 + kind.length * 13 + kind.charCodeAt(0) + gait.charCodeAt(0) * 7);
   const vary = (v: number, by: number) => v * (1 - by + 2 * by * r());
   for (const [t0, force, hard] of G.strikes) {
-    const i0 = Math.round(t0 === 0 ? 0 : vary(t0, 0.15) * sr), g = vary(force, 0.12), attack = 0.0003 + 0.0035 * (1 - hard) ** 2;
+    const i0 = Math.round(t0 === 0 ? 0 : vary(t0, 0.15) * sr), g = vary(force, 0.12), attack = SOLE * (1.2 - 0.4 * hard);
     // the weight: deeper and longer the harder it comes down
     const [f0, a0, tau0] = S.thump, f = vary(f0, 0.06) / (1 + 0.18 * Math.max(0, force - 1)), tau = tau0 * (0.8 + 0.5 * force); let ph = 0;
-    for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / tau); if (e < 1e-4) break; ph += TAU * f * (0.67 + 0.33 * Math.exp(-t / 0.012)) / sr; d[i] += g * WEIGHT * a0 * e * Math.min(1, t / 0.0012) * Math.sin(ph); }
+    for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / tau); if (e < 1e-4) break; ph += TAU * f * (0.67 + 0.33 * Math.exp(-t / 0.012)) / sr; d[i] += g * WEIGHT * a0 * e * Math.min(1, t / attack) * Math.sin(ph); }
     // the shoe on it
     for (const [hf, q, a, ht] of S.hits) {
-      const F = new Biquad('bp', sr, vary(hf, 0.1), q), dull = hard ** (Math.max(0, Math.log2(hf / 400)) * 0.7), amp = g * vary(a, 0.2) * dull * Math.sqrt(q) * 3.2, tt = ht * (1.5 - 0.5 * hard);
-      for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / tt); if (e < 1e-4) break; d[i] += amp * e * Math.min(1, t / attack) * F.run(r() * 2 - 1); }
+      const F = new Biquad('bp', sr, vary(hf, 0.1), q), dull = hard ** (Math.max(0, Math.log2(hf / 400)) * 0.35) * Math.min(1, hf / 550), amp = g * vary(a, 0.2) * dull * Math.sqrt(q) * 3.2, tt = 0.006 + ht * (1.7 - 0.5 * hard);
+      for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / tt); if (e < 1e-4) break; d[i] += amp * e * Math.sin(Math.PI / 2 * Math.min(1, t / attack)) ** 2 * F.run(r() * 2 - 1); }
     }
-    for (const [mf, a, mt] of S.modes) { const w = TAU * vary(mf, 0.03) / sr, p = TAU * r(), amp = g * vary(a, 0.25) * (0.5 + 0.5 * hard); for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / mt); if (e < 1e-4) break; d[i] += amp * e * Math.min(1, t / 0.0008) * Math.sin(w * (i - i0) + p); } }
+    for (const [mf, a, mt] of S.modes) { const w = TAU * vary(mf, 0.03) / sr, p = TAU * r(), amp = g * vary(a, 0.25) * (0.5 + 0.5 * hard); for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / mt); if (e < 1e-4) break; d[i] += 0.45 * amp * e * Math.min(1, t / attack) * Math.sin(w * (i - i0) + p); } }
     // its loose stuff: each grain its own small click, most of them as the weight comes on
     if (S.grains) for (let k = 0, m = Math.round(S.grains.n * Math.min(1.8, force)); k < m; k++) {
       const at = i0 + Math.round((0.004 + 0.11 * r() ** 1.7) * sr), gf = S.grains.f[0] * (S.grains.f[1] / S.grains.f[0]) ** r(), gt = S.grains.tau[0] + (S.grains.tau[1] - S.grains.tau[0]) * r(), amp = g * S.grains.level * (0.15 + 0.85 * r() ** 2.2), w = TAU * gf / sr, p = TAU * r();
@@ -82,9 +85,11 @@ export function groundStep(kind: Ground, gait: Gait, sr: number, seed: number): 
     for (let i = i0; i < i1; i++) { if ((i - i0) % 60 === 0) aim = r() ** 1.5; rough += 0.02 * (aim - rough); const u = (i - i0) / (i1 - i0); d[i] += lv * S.scuff[2] * 2.4 * Math.sin(Math.PI * u) ** 1.3 * (0.25 + 1.2 * rough) * L.run(H.run(r() * 2 - 1)); }
   }
   if (G.cloth) { const F = new Biquad('bp', sr, 2300, 0.7), i1 = Math.round(0.24 * sr); for (let i = 0; i < Math.min(i1, n); i++) d[i] += G.cloth * Math.sin(Math.PI * i / i1) ** 2 * 3 * F.run(r() * 2 - 1); }
-  finish(d, 0.5, sr, 1.2);
-  return toLoudness(d, sr, S.dba + G.db, 0.7);
+  noThump(d, sr); finish(d, 0.5, sr, 1.2);
+  return toLoudness(d, sr, S.dba + G.db - SOFTER, 0.7);
 }
+/** no boom under a step: what lies below FLOOR_HZ goes, 24 dB an octave */
+function noThump(d: Float32Array, sr: number) { const A = new Biquad('hp', sr, FLOOR_HZ, 0.54), B = new Biquad('hp', sr, FLOOR_HZ, 1.31); for (let i = 0; i < d.length; i++) d[i] = B.run(A.run(d[i])); }
 /** a take to its peak, its loudest moments a little rounded (as a microphone's would be), its end let down to nothing */
 function finish(d: Float32Array, peak: number, sr: number, drive = 0) {
   let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); const T = drive ? Math.tanh(drive) : 1, n = d.length;
@@ -126,9 +131,9 @@ const VOICES: Record<Underfoot, Voice> = {
   rung: { modes: [[188, 0.5, 0.11], [524, 0.95, 0.17], [1012, 0.75, 0.15], [1655, 0.5, 0.11], [2480, 0.3, 0.07], [3870, 0.16, 0.04]], knock: [140, 0.7, 0.016], rattle: 0.22, dur: 0.65 },
 };
 const METAL_GAITS: Record<Exclude<Gait, 'walk'>, { strikes: [number, number][]; rattle: number; bright: number; dur: number }> = {
-  run: { strikes: [[0, 1.2], [0.031, 0.8]], rattle: 1.35, bright: 1.15, dur: 1 },                    // flat and hard, the heel and the ball nearly together
+  run: { strikes: [[0, 0.95], [0.036, 0.75]], rattle: 1.1, bright: 1.05, dur: 1 },                    // flat and hard, the heel and the ball nearly together
   soft: { strikes: [[0, 0.5], [0.11, 0.42]], rattle: 0, bright: 0.5, dur: 0.8 },                      // crouched: put down, not dropped
-  land: { strikes: [[0, 1.6], [0.021, 1.35], [0.12, 0.35]], rattle: 1.9, bright: 1.1, dur: 1.35 },    // both feet, everything loose in it jumping
+  land: { strikes: [[0, 1.1], [0.03, 1.0], [0.12, 0.35]], rattle: 1.4, bright: 1.05, dur: 1.35 },    // both feet, everything loose in it jumping
 };
 /** one take, at the rate sr (seed: its own small differences in pitch and level); exported for the sound check */
 export function metalStep(kind: Underfoot, sr: number, seed: number, gait: Gait = 'walk'): Float32Array {
@@ -139,19 +144,19 @@ export function metalStep(kind: Underfoot, sr: number, seed: number, gait: Gait 
     for (const [f0, a0, tau0] of V.modes) {
       const f = f0 * lift * (0.985 + 0.03 * rnd()), a = a0 * g * (0.65 + 0.6 * rnd()) * (G ? bright ** Math.log2(f0 / 300) : 1), tau = tau0 * RING * (0.85 + 0.3 * rnd()), ph = 2 * Math.PI * rnd(), w = 2 * Math.PI * f / sr;
       const beat = 1 + 0.004 * (rnd() - 0.5), w2 = w * beat;   // each mode in two nearly equal halves: a plate is never quite symmetrical
-      for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / tau); if (e < 1e-4) break; d[i] += a * e * Math.min(1, t * 2500) * 0.5 * (Math.sin(w * (i - i0) + ph) + Math.sin(w2 * (i - i0) + ph)); }
+      for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / tau); if (e < 1e-4) break; d[i] += a * e * Math.min(1, t / SOLE) * 0.5 * (Math.sin(w * (i - i0) + ph) + Math.sin(w2 * (i - i0) + ph)); }
     }
     // the shoe: a knock and a little grit
     const [kf, ka, kt] = V.knock; let y = 0;
-    for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / kt); if (e < 1e-4) break; y += 0.28 * ((rnd() * 2 - 1) - y); d[i] += g * e * Math.min(1, t * 1500) * (ka * WEIGHT * Math.sin(2 * Math.PI * kf * t) + 0.9 * y); }
+    for (let i = i0; i < n; i++) { const t = (i - i0) / sr, e = Math.exp(-t / (kt + 0.012)); if (e < 1e-4) break; y += 0.28 * ((rnd() * 2 - 1) - y); d[i] += g * e * Math.min(1, t / SOLE) * (ka * WEIGHT * Math.sin(2 * Math.PI * kf * t) + 0.9 * y); }
   };
   if (G) for (const [t0, g] of G.strikes) strike(t0 * (0.85 + 0.3 * rnd()), g * (0.9 + 0.2 * rnd()), 1);
   else {
-    strike(0, 1, 1);                                                                        // the heel
-    strike(0.055 + 0.03 * rnd(), 0.38 + 0.15 * rnd(), 1.0);                                 // the ball of the foot
+    strike(0, 0.85, 1);                                                                      // the heel
+    strike(0.06 + 0.03 * rnd(), 0.45 + 0.15 * rnd(), 1.0);                                 // the ball of the foot
   }
   const rattle = V.rattle * (G?.rattle ?? 1);
   if (rattle) { strike(0.024 + 0.02 * rnd(), rattle * 0.6, 1.19); strike(0.085 + 0.04 * rnd(), rattle * (0.35 + 0.3 * rnd()), 1.27); if (gait === 'land') strike(0.15 + 0.05 * rnd(), rattle * 0.25, 1.22); }   // loose parts
-  let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < n; i++) d[i] = Math.tanh(1.5 * d[i] / pk) / Math.tanh(1.5) * Math.min(1, (n - i) / (0.02 * sr));
-  return toLoudness(d, sr, -37.5 + { walk: 0, run: 2.5, soft: -7, land: 4.5 }[gait], 0.7);
+  noThump(d, sr); let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < n; i++) d[i] = Math.tanh(1.5 * d[i] / pk) / Math.tanh(1.5) * Math.min(1, (n - i) / (0.02 * sr));
+  return toLoudness(d, sr, -37.5 - SOFTER + { walk: 0, run: 1.5, soft: -6, land: 3 }[gait], 0.7);
 }

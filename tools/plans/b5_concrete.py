@@ -864,6 +864,7 @@ out = dict(level='B5', source='SCA-2 rev. 1 (Concrete plan sub-level #4, El 253\
            boxes=boxes, polys=polys, openings=openlog, stairs=STAIRS, guards=GUARDS, ladders=LADDERS, steps=STEPS, bays=bays,
            through=[dict(x=x, z=z, what=w_, od=round(d_, 5)) for (x, z, w_), d_ in zip(through, OD)], collars=collars, holes=HOLES, part=PART)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from joints import close; close(out, 'b5')     # v2.6.9
+for h_ in HOLES: out['slabs'].append(dict(x0=h_[0], z0=h_[1], x1=h_[2], z1=h_[3], top=255.5, t=0.375, src='the user, v2.19.12: the electrical closets\' openings "were slabbed back over after conduits were in place": the 2\'-2" x 4\'-4" opening of Electric Closet C cast shut, flush with the slab, inside its curb'))      # (its curb stays)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'plans')); import casing_ends; casing_ends.apply('b5', out, L['members'])          # (v2.8.8)
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b5_concrete.json'), 'w'), indent=0)
 print(len(bays), 'bays', sum(b['opening'] for b in bays), 'open / no slab', 'levels', levels, len(slabs), 'slab boxes', len(casings), 'casing boxes',

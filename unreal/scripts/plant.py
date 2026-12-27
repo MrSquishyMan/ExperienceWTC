@@ -43,9 +43,9 @@ def aim(q, to, n=3):
     pawn.set_god(True); pawn.set_eye_at(V3(q), look(V3(q), V3(to))); f0 = unreal.SystemLibrary.get_frame_count()
     while unreal.SystemLibrary.get_frame_count() - f0 < n: yield 0.01
 def hint_at(q, to):
-    """flying the body is offered nothing: on its feet for one picture, in which the hint is worked out, before it has sunk; then back at its place"""
+    """flying the body is offered nothing: on its feet for one picture (up to three while it says nothing: v2.19.12, one was now and then too early), in which the hint is worked out, before it has sunk; then back at its place"""
     yield from aim(q, to); pawn.set_god(False); f0 = unreal.SystemLibrary.get_frame_count()
-    while unreal.SystemLibrary.get_frame_count() - f0 < 1: yield 0.0
+    while unreal.SystemLibrary.get_frame_count() - f0 < 1 or not pawn.get_hint() and unreal.SystemLibrary.get_frame_count() - f0 < 3: yield 0.0
     h = pawn.get_hint(); yield from aim(q, to); return h
 
 def steps():
@@ -71,7 +71,7 @@ def steps():
         hint = ''; found = 0
         for q, to in stand(a, x):
             found += 1; hint = yield from hint_at(q, to)   # (flying it offers no hint)
-            if d['label'] in hint or found == 12: break
+            if d['label'] in hint or found == (90 if ONLY else 12): break
         if d['label'] not in hint: unreached.append(pid); log('     ', pid, 'not looked at:', repr(hint), f'({found} places tried)'); continue
         if n < 6: shot(f'valve_{n}'); yield 0.4
         # (v2.17.3: waited by the game's own clock: a stall of the picture is no fault of the valve)
@@ -93,6 +93,7 @@ def steps():
         check(f'{pid}: E turns it, it is written down, E turns it back', turned and (sw or 0.05 < mid < 0.95) and abs(o1 - (1 - e)) < 1e-3 and abs(o2 - e) < 1e-3 and s1 == (not first) and s2 == first and len(l1) == l0 + 1 and len(l2) == l0 + 2 and pid in l1[-1], f'{hint!r} {e:.0f} > {mid:.2f} > {o1:.2f} > {o2:.2f}, state {s1}/{s2}, log {l0} > {len(l1)} > {len(l2)}: {l2[-1] if l2 else ""}')
         if a.is_opening() != first: a.toggle(); yield 1.0 if sw else 6.0   # (a fault here is not carried into what comes after)
     check('the wheels can be looked at from beside them', len(unreached) <= len(pick) // 5, f'{len(pick) - len(unreached)} of {len(pick)}; not: {unreached}')
+    if ONLY: return   # (those alone)
 
     for a in leaves: a.toggle()
     items = items_all
@@ -150,6 +151,9 @@ def steps():
         A_ = lambda k: P.get_loudness(k); Z = S['zones']; mid = lambda z: unreal.Vector(*[(z['min'][k] + z['max'][k]) / 2 for k in range(3)]); big = lambda k, top: max((z for z in Z if z['kind'] == k and z['min'][2] < top), key=lambda z: (z['max'][0] - z['min'][0]) * (z['max'][1] - z['min'][1]))
         at = lambda v: pawn.set_eye_at(v, unreal.Rotator()); at(mid(big('room', -1700))); yield 1.6; r1, p1 = A_('room'), A_('plenum'); at(mid(big('plenum', -1700))); yield 2.0; r2, p2 = A_('room'), A_('plenum')
         check('the room has its own air, the plenum a wind of its own', r1 > 0.2 and p1 == 0 and r2 == 0 and p2 > 0.5, f'room {r1:.2f} and {r2:.2f}, plenum {p1:.2f} and {p2:.2f}')
+        # v2.19.12 (the user: "i turned off all the machines and was able to hear the sound from the plenum out in the room"): every machine off: no air in either; the plenum's own is not heard outside it
+        pc.set_option('work.mechanical', 0); yield 21.0; p3 = A_('plenum'); at(mid(big('room', -1700))); yield 1.6; r3, q3 = A_('room'), A_('plenum'); pc.set_option('work.mechanical', 1); yield 9.0; r4 = A_('room'); at(mid(big('plenum', -1700))); yield 1.6; p4 = A_('plenum'); at(mid(big('room', -1700))); yield 0.5; q4 = A_('plenum')
+        check('with the machines off no air is heard, in the plenum or the room; on again it comes back, and stays in the plenum', max(p3, r3, q3) == 0 and r4 > 0.2 and p4 > 0.5 and q4 == 0, f'off: plenum {p3:.2f}, room {r3:.2f}; on: room {r4:.2f}, plenum {p4:.2f}, half a second out of it {q4:.2f}')
         got = {}
         for k, voice in (('water', 'flow'), ('steam', 'steam')):
             q = max((q for q in S['lines'] if q['kind'] == k), key=lambda q: q['size']); a, b = max(zip(q['pts'], q['pts'][1:]), key=lambda ab: sum((ab[0][j] - ab[1][j]) ** 2 for j in range(3))); at(unreal.Vector(*[(a[j] + b[j]) / 2 + (0, 0, -q['size'] * 1.27 - 60)[j] for j in range(3)])); yield 1.6; v = A_(voice); pc.set_option('show.' + q['layer'], 0); yield 1.6; got[k] = (round(v, 2), round(A_(voice), 2)); pc.set_option('show.' + q['layer'], 1); yield 0.3
@@ -198,8 +202,8 @@ def steps():
         two = next(w for w in A if w['unit'] != q['unit']); byid[two['id']].toggle(); yield 1.2; s3 = snd(); reset(); yield 1.8; s4 = snd()
         check('a detector lights the lamp of its zone on the smoke detection panel, and no other', not a0 and a1 == ['VS-S5-2'] and not zones(), f'{a0} > {a1}')
         check("ACK quiets the panel's sounder, SILENCE the horns; the next alarm sounds them again; RESET ends it", s0[0] > 0 and s0[1] > 0 and s1[0] > 0 and s1[1] == 0 and s2 == (0, 0) and l2 and s3[0] > 0 and s4 == (0, 0) and not P.is_lit('FA-SILENCED'), f'(horns, panel): {s0} > ACK {s1} > SILENCE {s2} > the next {s3} > RESET {s4}')
-        doors_ = [i for i in byid if i.startswith('FA-DOOR-')]; pulls = [i for i in byid if i.startswith('FA-PULL-')]; missed = []
-        for i in doors_ + pulls:
+        pulls = [i for i in byid if i.startswith('FA-PULL-')]; missed = []
+        for i in pulls:
             p, x = place[i]; lab = next(d['label'] for _, d in items_all if d['plant']['id'] == i); hint = ''; n = 0; leaf = byid[i].get_editor_property('movers')[0].get_editor_property('pieces')[0]; size = lambda: leaf.get_actor_bounds(False)[1]; b0 = size(); x = (0, 1, 0) if b0.x > b0.y else (1, 0, 0)   # (looked at from before its face)
             c = leaf.get_actor_bounds(False)[0]; up = [([c.x + (s * x[0] * 2.4 + x[1] * f) * FT, c.y + (s * x[1] * 2.4 + x[0] * f) * FT, (247.45 - 302) * FT], (c.x, c.y, c.z)) for f in (0, 1.5, -1.5) for s in (1, -1)]   # (on B6's floor, at a standing eye's height, first)
             for e, to in up + list(stand(byid[i], x, (2.4, 3.2, 4.2, 1.7))):
@@ -207,8 +211,19 @@ def steps():
                 if lab in hint or n == 12: break
             if lab not in hint: missed.append(i); continue
             pawn.use(); yield 1.0; on = byid[i].is_opening(); lamp = P.is_lit('FA-ALARM'); b1 = size(); flat = min(b0.x, b0.y) < 4 and min(b1.x, b1.y) > min(b0.x, b0.y) + 1; shot('open_' + re.sub(r'\W+', '_', i)); yield 0.5; byid[i].toggle(); yield 0.9; pull = i in pulls
-            check(f'{i}: E {"pulls it: the alarm" if pull else "opens it"}, and back', on and flat and not byid[i].is_opening() and lamp == pull and not P.is_lit('FA-ALARM') and ('pull: ' in hint if pull else 'open: ' in hint), f'{hint!r}; flat on its box, then out from it {b0.x:.1f} x {b0.y:.1f} > {b1.x:.1f} x {b1.y:.1f} cm')
-        check('the cabinets\' doors and the pull stations are found', len(doors_) >= 3 and len(pulls) == 4 and not missed, f'{len(doors_)} doors, {len(pulls)} pull stations; not: {missed}')
+            check(f'{i}: E pulls it: the alarm, and back', on and flat and not byid[i].is_opening() and lamp == pull and not P.is_lit('FA-ALARM') and 'pull: ' in hint, f'{hint!r}; flat on its box, then out from it {b0.x:.1f} x {b0.y:.1f} > {b1.x:.1f} x {b1.y:.1f} cm')
+        check('the pull stations are found', len(pulls) == 4 and not missed, f'{len(pulls)} pull stations; not: {missed}')
+        # v2.19.12 (the user: "doors open inverted. make sure they gently swing open like the electric panel doors"): each cabinet's door: hinged at its left, its free edge comes out toward one, in about a second, and home again; its lamps stay in their places
+        fa = [(D[i], d) for i, d in enumerate(info) if d['label'].startswith("panel door, the fire alarm's cabinet")]; box = lambda a: a.get_editor_property('movers')[0].get_editor_property('pieces')
+        for a, d in fa:
+            leaf = max(box(a), key=lambda p: p.get_actor_bounds(False)[1].z); at = lambda: (lambda c, e: (c.x - e.x, c.x + e.x, c.y - e.y, c.y + e.y))(*leaf.get_actor_bounds(False)); c = leaf.get_actor_bounds(False)[0]; pawn.set_eye_at(c + unreal.Vector(-60, 170, 40), unreal.Rotator(0, -12, -70)); yield 0.6
+            b0 = at(); a.toggle(); yield 0.45; half = a.get_open(); yield 1.6; b1, full = at(), a.get_open(); shot('open_' + re.sub(r'\W+', '_', d['label'].split()[-1])); yield 0.4; a.toggle(); yield 1.9; b2 = at(); w = b0[1] - b0[0]
+            check(f"{d['label']}: swings out from its left, gently, and home", 0.1 < half < 0.9 and full == 1 and b1[3] - b0[3] > 0.9 * w and b1[1] < b0[0] + 0.3 * w and max(abs(p - q) for p, q in zip(b0, b2)) < 0.5, f'{w:.0f} cm wide; after 0.45 s {half:.2f}; out by {b1[3] - b0[3]:.0f} cm, its free edge {b0[1] - b1[1]:.0f} cm to the left')
+        check('every cabinet of the fire alarm has its door', len(fa) == 7, f'{len(fa)}')
+        # v2.19.12: a red lamp that does not burn is dark red, not white; an alarm's lights up
+        glass = [g for g in unreal.GameplayStatics.get_all_actors_with_tag(world, 'FA-ALARM') if g.actor_has_tag('glass')]; mats = lambda: {g.static_mesh_component.get_material(0).get_name() for g in glass}
+        c = glass[0].get_actor_bounds(False)[0]; pawn.set_eye_at(unreal.Vector(c.x, c.y + 170, c.z + 10), unreal.Rotator(0, 0, -90)); yield 1.0; g0 = mats(); shot('cabinet_lamps_quiet'); yield 0.5; byid['FA-STATION-B6'].toggle(); yield 1.0; g1 = mats(); shot('cabinet_lamps_alarm'); yield 0.5; byid['FA-STATION-B6'].toggle(); yield 1.0
+        check('a red lamp is dark red until it burns', bool(glass) and g0 == {'M_ExitOff'} and g1 == {'M_Exit'} and mats() == g0, f'{len(glass)} lamps: {g0} > {g1}')
     yield 8.0
 
     rot = P.get_editor_property('rotors'); units = sorted({str(r.get_editor_property('unit')) for r in rot}); still = []

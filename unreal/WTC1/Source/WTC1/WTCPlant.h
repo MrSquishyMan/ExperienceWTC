@@ -264,6 +264,8 @@ private:
 	struct FLamps { TArray<TWeakObjectPtr<class URectLightComponent>> Lights; TArray<float> Lumens; TArray<TWeakObjectPtr<class UStaticMeshComponent>> Glass; TArray<TWeakObjectPtr<class UMaterialInterface>> Glow; bool bOn = true; };
 	TMap<FName, FLamps> Circuits;
 	UPROPERTY() TObjectPtr<class UMaterialInterface> Dark;
+	/** v2.19.12: a red lamp's glass while it does not burn (it had been a dark tube's white) */
+	UPROPERTY() TObjectPtr<class UMaterialInterface> DarkRed;
 	void FindLamps();
 	void SwitchLamps();
 };

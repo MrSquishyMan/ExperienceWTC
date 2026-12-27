@@ -109,11 +109,15 @@ def PULL(b):   # (one of the alarm loop's pull boxes: a knockout on each side, t
     if b['n'] not in BOX: BOX[b['n']] = node('the pull box ' + b['n'], 'FA', b['at'], [[[p[0], p[1] + e, p[2]] if d[0] != 'y' else p, d] for d in SIDE for e in ((.1, -.1) if d[0] != 'y' else (0,)) for p in [go(b['at'], d, i(2.34))]])
     return BOX[b['n']]
 for q in R('data/tower_a/b6_fire.json').get('pulls', []):   # (a pull station to the alarm loop's nearest pull box)
-    e = dev('the pull station, ' + q['n'], q, .22, .1); b = min(R('data/tower_a/b6_fire.json')['boxes'], key=lambda b: math.dist(b['at'], e['at'])); 
+    e = dev('the pull station, ' + q['n'], q, .31, .07); b = min(R('data/tower_a/b6_fire.json')['boxes'], key=lambda b: math.dist(b['at'], e['at'])); 
     if q['n'] != 'the core': edge(e, PULL(b), fa=1)   # (the core's: right under the detectors' terminal box, a nipple into it: FIX)
 FIX = [dict(name='the telephone cabinet to the pull box over it', size='1.25', fa=1, pts=[[10.85, 248.6, 2.5], [10.85, box[1], 2.5]]),
-       dict(name="the pull station, the core to the detectors' terminal box over it", size='0.75', fa=1, own='x', pts=[[13.085, 246.22, 43.06], [13.085, 246.35, 43.06]])]
-HAND = {("the casing's light at -15, -54", "the casing's light at -12, -46"): [[-14.618, 249.08, -53.58], [-13.25, 249.08, -53.58], [-13.25, 248.7, -53.58], [-12.35, 248.7, -53.58], [-12.35, 249.75, -53.58], [-12.35, 249.75, -47.25], [-12.35, 249.25, -47.25], [-12.35, 249.25, -46.172]],   # (straight up through a low roof)
+       dict(name="the pull station, the core to the detectors' terminal box over it", size='0.75', fa=1, own='x', pts=[[13.085, 246.21, 43.028], [13.085, 246.35, 43.028]])]
+# (v2.19.12, the user: "at j-4, make sure that conduit hugs the wall until it has to bump out because of the b5 level framing": on the wall up to the casing of 5359; K-1's on it beside the stair's sign)
+HAND = {
+        ('the pull station, Stair J-4', 'the pull box 6j'): [[71.013, 246.31, -93.809], [71.013, 251.15, -93.809], [70.25, 251.15, -93.809], [70.25, 258.9, -93.809], [70.25, 258.9, -95.375], [69.32, 258.9, -95.375]],
+        ('the pull station, Stair K-1', 'the pull box 8h'): [[-102.014, 246.31, 84.683], [-102.014, 246.45, 84.683], [-102.014, 246.72, 84.84], [-102.014, 258.9, 84.84], [-102.014, 258.9, 75.125], [-93.07, 258.9, 75.125]],
+        ("the casing's light at -15, -54", "the casing's light at -12, -46"): [[-14.618, 249.08, -53.58], [-13.25, 249.08, -53.58], [-13.25, 248.7, -53.58], [-12.35, 248.7, -53.58], [-12.35, 249.75, -53.58], [-12.35, 249.75, -47.25], [-12.35, 249.25, -47.25], [-12.35, 249.25, -46.172]],   # (straight up through a low roof)
         ('LPC-1, FD at 18, 14', 'LPC-1, FD at 18, 36'): [[17.857, 250.567, 14.34], [19.5, 250.567, 14.34], [19.5, 250.567, 36.21], [17.757, 250.567, 36.21]],   # (round the emergency light between them, that its own can get out)
         ('STAIR-J4, FE at 74, -96', 'STAIR-J4, FE at 74, -101'): [[74.2, 252.542, -98.387], [74.2, 252.542, -98.63], [73.88, 252.542, -98.63], [73.88, 252.542, -98.883]],
         ('ERPCSL5A-4, FD-E at -45, -10', 'ERPCSL5A-4, FD-E at -97, -32'): [[-47.047, 262.667, -10.19], [-47.5, 262.667, -10.19], [-47.5, 261.108, -10.19], [-72.0, 261.108, -10.19], [-72.0, 261.108, -33.633], [-96.0, 261.108, -33.633], [-96.0, 262.66, -33.633], [-96.455, 262.66, -33.633]]}   # (between ACR-S5-1's duct and the steel; the one before it: half a foot between two lights' ends: straight across, less than the grid can)

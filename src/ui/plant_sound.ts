@@ -93,14 +93,15 @@ export class PlantSound {
       if (h[2] !== s.phone) this.once('act_phone', l.controls.find(c => c.id === 'phone')?.at ?? at, 0.5); this.heardOf[k] = [s.chimes, s.buzzes, s.phone];
     });
     const c = ensure(), ear = this.cam; this.sinceClear += dt; const look = this.sinceClear > 0.06; if (look) this.sinceClear = 0; let asks = look ? 1 : 0, first = 2;   // (is a wall between: some fifteen are asked for a second, in turn, and two new ones a frame: v2.19.10)
-    let blow = 0; for (const v of P.speed.values()) blow += v; blow /= P.speed.size || 1;
+    // v2.19.12 (the user: "that sound is just the flow of air coming from the FAI shafts to the units louvers, so if a unit isn't on it wouldn't be blowing"): the plenum's air goes with the supply units that draw from it, the room's with all its fans (no pump); with none running there is none
+    const share = (of: RegExp) => { let s = 0, n = 0; for (const [u, v] of P.speed) if (of.test(u)) { s += v; n++; } return n ? s / n : 0; }, draw = share(/^(ACS|VS)-/), blow = share(/^(ACS|ACR|VS|E)-/);
     const air = settings.visible.mechanical, inside = (kind: string) => ZONES.zones.some(z => z.kind === kind && ear[0] > z.x0 && ear[0] < z.x1 && ear[1] > z.y0 - 302 && ear[1] < z.y1 - 302 && ear[2] > z.z0 && ear[2] < z.z1);
     const alarms = settings.working.firealarm ? P.countAlarms() : 0;
     for (const v of this.voices) {
       let want = 0, pitch = v.pitch, reach = 62;
       if (!walking) want = 0;
-      else if (v.kind === 'room') want = air && inside('room') ? v.loud * (0.45 + 0.55 * blow) : 0;
-      else if (v.kind === 'plenum') want = air && inside('plenum') ? v.loud * blow ** 0.8 : 0;
+      else if (v.kind === 'room') want = air && inside('room') ? v.loud * blow ** 0.7 : 0;
+      else if (v.kind === 'plenum') want = air && inside('plenum') ? v.loud * draw ** 0.8 : 0;
       else if (v.kind === 'flow' || v.kind === 'steam') {
         let best = 30, size = 0; for (const l of LINES) if (l.kind === (v.kind === 'flow' ? 'water' : 'steam')) for (let k = 0; k + 1 < l.pts.length; k++) { const q = nearest(ear, l.pts[k], l.pts[k + 1]), d = Math.max(0, dist(q, ear) - l.size / 24); if (d < best && this.seen(l.tag)) { best = d; v.at = q; size = l.size; } }
         want = size ? v.loud * Math.min(1.1, Math.max(0.5, Math.sqrt(size / 24))) : 0;
@@ -122,7 +123,7 @@ export class PlantSound {
         v.src = c.createBufferSource(); v.src.buffer = b; v.src.loop = true; v.gain = c.createGain(); v.gain.gain.value = 0; v.low = c.createBiquadFilter(); v.low.type = 'lowpass'; v.low.frequency.value = 20000; v.pan = c.createStereoPanner();
         v.src.connect(v.gain).connect(v.low).connect(v.pan).connect(bus); v.src.start(0, v.kind === 'horn' || v.kind === 'panel' ? 0 : Math.random() * b.duration);
       }
-      v.src.playbackRate.value = pitch; v.gain!.gain.setTargetAtTime(want, c.currentTime, v.fade ? 0.08 : 0.4);
+      v.src.playbackRate.value = pitch; v.gain!.gain.setTargetAtTime(want, c.currentTime, v.fade ? 0.08 : v.kind === 'plenum' && !inside('plenum') ? 0.1 : 0.4);
       if (v.fade) { v.pan!.pan.setTargetAtTime(this.side(v.at), c.currentTime, 0.05); v.low!.frequency.setTargetAtTime(v.clear < 1 ? v.fade.muffle : 20000, c.currentTime, 0.12); }
     }
     if (asks > 0) this.round++;   // (all asked: the next round)

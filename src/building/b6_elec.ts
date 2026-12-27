@@ -24,7 +24,7 @@ type Kind = NonNullable<Door['plant']>['kind'];
 /** a handle that turns by E: built standing ON about `p` in the frame `K`, it goes to OFF by `turns` about `axis` */
 export function handle(w: World, K: Kit, z: number, y: number, d: number, build: (H: Kit) => void, axis: 'd' | 'z' | V3, turns: number, label: string, id: string, kind: Kind, on: boolean, system = 'E', push = 0) {
   const b = new World('handle'), H = new Kit(b, { ...K.f, o: O }, K.src, K.tag); build(H); const p = K.at(z, y, d), m = mover(w, b, () => ({ p, yaw: 0 }));
-  const q: Door = { leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: 1, open: on ? 1 : 0, target: on ? 1 : 0, label, locked: '', reach: 0.2, movers: [m], parts: m.parts, valve: { axis: axis === 'd' ? K.f.d : axis === 'z' ? cross(K.f.d, K.f.y) : K.dir(...axis), turns, rest: push && !on || kind === 'cover' || kind === 'station' ? undefined : 1, ...(push ? { push } : {}) }, plant: { id, kind, system, normal: on } };
+  const q: Door = { leaf: m.parts[0].s, hinge: p, closedYaw: 0, swing: 1, open: on ? 1 : 0, target: on ? 1 : 0, label, locked: '', reach: 0.2, movers: [m], parts: m.parts, valve: { axis: axis === 'd' ? K.f.d : axis === 'z' ? cross(K.f.d, K.f.y) : K.dir(...axis), turns, rest: push && !on || kind === 'station' ? undefined : 1, ...(push ? { push } : {}) }, plant: { id, kind, system, normal: on } };
   w.doors.push(q);
 }
 /** v2.18.2: a push button: its ring stays, its cap goes in */
