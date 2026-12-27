@@ -22,6 +22,7 @@ import { layerOf, type Layer } from './world/layers';
 import { ownOf } from './world/systems';
 import { Plant } from './world/plant';
 import { PlantView } from './render/plant_view';
+import { SystemsPanel } from './ui/systems_panel';
 import { LiftView } from './render/lift_view';
 import { DoorView } from './render/door_view';
 import { CoverView } from './render/cover_view';
@@ -42,6 +43,8 @@ interface App {
   offscreen: boolean; frames: number; fps: number;
   /** v2.0.22: 'menu' (the main menu), 'play' (walking), 'pause' (the pause menu over the frozen walk) */
   state: 'menu' | 'play' | 'pause'; menu?: Menu;
+  /** v2.19.11: V: the layers and systems over the walk */
+  systems?: SystemsPanel;
   /** v2.0.23: Tab frees the mouse without pausing (the walk goes on; a click on the view takes the pointer back) */
   freeMouse: boolean;
   /** v2.0.24: loading now; v2.1.16: the hidden layers the loaded level was last switched to; the layers it has */
@@ -83,11 +86,12 @@ async function boot() {
       explore: () => { void explore(app); },
       resume: () => play(app),
       mainMenu: () => { app.state = 'menu'; app.menu!.showMain(); applyUi(app); },
-      places: () => (places ??= app.world ? [...new Set(app.world.solids.map(s => ownOf(s.tag)))].filter(p => !p.endsWith('|')).sort() : null) ?? [],
+      places: () => sitePlaces(app),
     });
-    app.state = 'menu'; app.menu.showMain();
+    app.state = 'menu'; app.menu.showMain(); app.systems = new SystemsPanel(() => sitePlaces(app), () => showSystems(app, false));
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement) { app.freeMouse = false; return; }
+      if (app.state === 'play' && app.systems?.open && !app.freeMouse) { app.freeMouse = true; showSystems(app, false); return; }   // Esc while looking round with the panel open: the panel goes, not the walk
       if (app.freeMouse) return;   // let go on purpose (Tab): keep walking
       if (app.state === 'play' && !app.input.touch) { app.state = 'pause'; app.menu!.showPause(); applyUi(app); }
     });
@@ -163,6 +167,13 @@ function geometryBytes(g: THREE.Object3D): number {
 
 /** v2.19.10: the systems' places the loaded site has */
 let places: string[] | null = null;
+const sitePlaces = (app: App) => (places ??= app.world ? [...new Set(app.world.solids.map(s => ownOf(s.tag)))].filter(p => !p.endsWith('|')).sort() : null) ?? [];
+/** v2.19.11: V: the layers and systems over the walk, which goes on: the mouse is free for it, and looks round again when it is shut */
+function showSystems(app: App, on: boolean) {
+  if (!app.systems || (on && app.state !== 'play')) return; app.systems.show(on); if (on) help.style.display = 'none'; if (app.input.touch) return;
+  if (on) { app.freeMouse = true; if (document.pointerLockElement) document.exitPointerLock(); return; }
+  app.input.lock(); setTimeout(() => { if (app.state === 'play' && !document.pointerLockElement && !app.systems!.open) toast('click the view to look around'); }, 400);   // (not given on an Esc: see play)
+}
 /** the layers hidden in the menu (or by ?hide=architectural,..., QA's views of the structure alone) */
 function hiddenLayers(): Set<Layer> {
   const q = (Q.get('hide') ?? '').split(',');
@@ -211,7 +222,7 @@ function applyUi(app: App) {
   app.input.enabled = walking;
   hud.style.display = walking && settings.showInfo ? '' : 'none';
   cross.style.display = walking ? '' : 'none';
-  if (!walking) help.style.display = 'none';
+  if (!walking) { help.style.display = 'none'; app.systems?.show(false); }
 }
 function applyLayers(app: App) {
   const hid = hiddenLayers();   // (v2.7.3: ?hide= hides the meshes too; it had reached only the body and the light)
@@ -248,6 +259,8 @@ function frame(app: App, dt: number) {
   if (app.photo) { input.endFrame(); return; }   // the photo is being taken: everything holds
   if (app.state !== 'play') { hint(''); app.frames++; present(app); input.endFrame(); return; }   // the pause menu: the view holds
   const k = input.pressed;
+  if (k.has('KeyV')) showSystems(app, !app.systems?.open);   // v2.19.11
+  if (k.has('Escape') && app.systems?.open) { app.freeMouse = true; showSystems(app, false); input.endFrame(); return; }
   if (k.has('Escape') && app.menu) {   // touch (its MENU button) or a walk without the pointer taken
     if (document.pointerLockElement) document.exitPointerLock(); app.state = 'pause'; app.menu.showPause(); applyUi(app); input.endFrame(); return;
   }
@@ -255,7 +268,7 @@ function frame(app: App, dt: number) {
     if (document.pointerLockElement) { app.freeMouse = true; document.exitPointerLock(); } else { app.freeMouse = false; input.lock(); }
   }
   if (k.has('KeyP')) { input.endFrame(); void takePhoto(app); return; }
-  if (k.has('KeyH')) { help.style.display = help.style.display === 'block' ? 'none' : 'block'; }
+  if (k.has('KeyH')) { help.style.display = help.style.display === 'block' ? 'none' : 'block'; if (help.style.display === 'block' && app.systems?.open) showSystems(app, false); }
   if (k.has('KeyE') || k.has('Use')) {
     const d = doorAt(app), c = controlAt(app), it = c ? null : plantAt(app);
     if (c?.control.id === 'climb') { const w = c.control.way3!.map(q => [q[0], q[1] + c.lift.state.pos, q[2]] as V3); player.through = [w[1], player.p[1] > (w[0][1] + w[2][1]) / 2 ? w[0] : w[2]]; }
@@ -476,13 +489,13 @@ function drawHud(app: App) {
     `render  ${app.gpu ? 'WebGPU' : 'WebGL2'} · ${app.fps.toFixed(0)} fps · ${app.built!.drawCalls} meshes, ${(app.built!.tris / 1000).toFixed(1)}k tris\n` +
     `at      x ${p.x.toFixed(1)}  z ${p.z.toFixed(1)}  El ${fmtFt(el)}  (${floorName(fl)} level)${app.player!.god ? '  · GOD' : ''}\n` +
     `frame   ${diagLine(app)}\n` +
-    'H help and colour key';
+    'V layers and systems   H help and colour key';
 }
 
 const HELP = [
   'click        look (pointer lock)', 'W A S D      walk     Shift sprint   Ctrl crouch   Space jump',
   'G            god mode (fly: Space up, Ctrl down, Shift fast)', 'E / click    use (doors, ladders: W up, S down, E let go)',
-  'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu (Options: layers, audio, controls)',
+  'V            layers and systems, without pausing', 'Tab          free the mouse / take it back (no pause)', 'Esc          pause menu (Options: layers, audio, controls)',
   'B            benchmark (fixed camera stops; the report is copied)', 'P            photo: the view alone, 4K, saved as a PNG', 'H            this help',
   '', 'COLOURS', CODED ? DEV_KEY : TRUE_KEY,
 ].join('\n');

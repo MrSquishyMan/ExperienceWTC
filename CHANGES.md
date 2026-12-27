@@ -6,13 +6,14 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.10) — B6 and B5: the user's list of 95 corrections
+## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.11) — B6 and B5: the user's list of 95 corrections
 
 Every item of the list built through; what still needs an answer stands at the head of `HANDOFF.md` §7.
 
 ### Added
 
 - **The GitHub page does what the game does:** valves, switches, breakers, fans, cabinets, alarm, telephones, trench covers, hose bibbs, exit bars and their sounds.  Only the lit view and the menu's live panorama stay with the game.
+- **Layers & Systems with V on the GitHub page too (v2.19.11):** the game's menu, its tabs, lists and switches, over the walk.
 - **Conduits for every light and receptacle,** each circuit home to its closet; the feeders over the plenum hang from the ceiling and go on up to B4.
 - **Set points** on the temperature panels, which the air follows; the fire alarm's cabinets open, with lamps, relays and dials inside; ACK, SILENCE and RESET; pull stations at the exits.
 - **Air and dust at the outlets, water at the hose bibbs, steam** from the flash tanks' safety valves.
@@ -29,9 +30,10 @@ Every item of the list built through; what still needs an answer stands at the h
 
 ### Handed on
 
-- **For the user's review,** with two questions: B4's shaft walls (the daylight in the machine room comes down through B4's floor openings), and PATH's two large ducts against the rails, where the sheets do not agree.
+- **For the user's review,** with one question on it: PATH's two large ducts against the rails, where the sheets do not agree.
+- **With B4's architecture:** its shaft walls, which close the floor openings the daylight comes down through (the user's decision).
 - ASSUMED: the conduits' ways, the pull stations' places, the middle rail's height, the insides of the panels (`HANDOFF.md` §8, v2.19.10).
-- Not packaged yet.
+- **Packaged:** `WTC1_v2.19.10.zip` in the Builds folder.
 
 ---
 

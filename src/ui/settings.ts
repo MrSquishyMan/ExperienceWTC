@@ -57,7 +57,11 @@ export function changed() {
   try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch { /* not kept */ }
   for (const f of subs) f(settings);
 }
-export function setVisible(l: Layer, on: boolean) { settings.visible[l] = on; changed(); }
+/** (a layer switched on again: all of it, as in the game) */
+export function setVisible(l: Layer, on: boolean) { if (on && !settings.visible[l]) unhide(l); settings.visible[l] = on; changed(); }
+const unhide = (l: Layer) => { settings.hidden = settings.hidden.filter(h => !h.startsWith(`${l}|`)); };
+/** v2.19.11: a layer and everything under it */
+export function showAll(l: Layer) { unhide(l); settings.visible[l] = true; changed(); }
 export function setWorking(sys: System, on: boolean) { settings.working[sys] = on; if (on) settings.visible[layerOfSystem(sys)] = true; changed(); }
 const under = (own: string, h: string) => own === h || own.startsWith(h + '/');
 /** v2.19.10: is what stands at this place (systems.ts ownOf) shown: its layer, and nothing over it switched off */

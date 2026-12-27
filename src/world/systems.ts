@@ -46,5 +46,11 @@ export const nameOf = (tag: string): string => {
 };
 /** the places met so far: the game's menu is made of them */
 export const systemsMet = (): { name: string; layer: string; path: string }[] => [...codes].map(([name, own]) => { const [layer, path] = own.split('|'); return { name, layer, path }; }).sort((a, b) => a.layer.localeCompare(b.layer) || a.path.localeCompare(b.path, 'en', { numeric: true }));
+/** v2.19.11: a layer's places as a list that unfolds: a group before what is under it, numbers in their order; `over`: the groups it stands under */
+export function placeTree(layer: Layer, all: string[]): { id: string; name: string; depth: number; group: boolean; over: string[] }[] {
+  const nodes = new Map<string, string[]>(), groups = new Set<string>(); for (const p of all) if (p.startsWith(`${layer}|`)) { const W = p.slice(layer.length + 1).split('/'); W.forEach((_, k) => { const id = `${layer}|${W.slice(0, k + 1).join('/')}`; nodes.set(id, W.slice(0, k + 1)); if (k + 1 < W.length) groups.add(id); }); }
+  return [...nodes].sort(([, a], [, b]) => { for (let k = 0; k < Math.min(a.length, b.length); k++) { const c = a[k].localeCompare(b[k], 'en', { numeric: true }); if (c) return c; } return a.length - b.length; })
+    .map(([id, W]) => ({ id, name: W[W.length - 1], depth: W.length - 1, group: groups.has(id), over: W.slice(0, -1).map((_, k) => `${layer}|${W.slice(0, k + 1).join('/')}`) }));
+}
 /** its layer and its place under it, as one word: two solids with the same one are shown and hidden together */
 export const ownOf = (tag: string): string => { let v = seen.get(tag); if (v === undefined) seen.set(tag, (v = `${layerOf(tag)}|${systemOf(tag)}`)); return v; };

@@ -5,6 +5,7 @@ import { MENU_STILL } from './menu_still';
 import { uiSound } from './sound';
 import { settings, placeShown, setPlace, changed, setVisible, setWorking, resetSettings, type Settings } from './settings';
 import { LAYERS } from '../world/layers';
+import { placeTree } from '../world/systems';
 
 export interface MenuHandlers {
   explore(): void;          // start walking the site from the spawn
@@ -188,7 +189,7 @@ export class Menu {
   private layers(body: HTMLElement) {
     const head = document.createElement('p'); head.style.color = '#8d897f';
     head.textContent = 'Layers to show, and the building systems that work. A system can be shown without working, but not work unseen. Built so far: the structure to Floor 9; the architecture, Freight Elevator 50 and the mechanical, plumbing, electrical and fire alarm work of B6 and B5. A hidden layer no longer stops you: hide the floor and you fall.';
-    body.append(head);
+    const v = document.createElement('p'); v.textContent = "All of these, with every system under them, are in the walk's own menu: press V while walking."; body.append(v, head);
     const t = document.createElement('table'); t.innerHTML = '<tr><th>Layer</th><th>Visible</th><th>Working</th></tr>'; body.append(t);
     const redraw = () => this.options('layers');
     const add = (name: string, note: string, vis: HTMLElement | null, work: HTMLElement | null) => {
@@ -206,10 +207,9 @@ export class Menu {
       // v2.19.10: its systems, unfolded by its name, as in the game: a switch each, that shows what is so
       const name = row.querySelector('td')!, title = document.createElement('span'); title.className = 'fold' + (this.unfolded.has(L.id) ? ' open' : ''); title.textContent = L.name; name.firstChild!.replaceWith(title);
       title.onclick = () => { if (!this.unfolded.delete(L.id)) this.unfolded.add(L.id); redraw(); }; if (!this.unfolded.has(L.id)) continue;
-      const nodes = new Set<string>(); for (const p of all) { const W = p.slice(L.id.length + 1).split('/'); W.forEach((_, k) => nodes.add(`${L.id}|${W.slice(0, k + 1).join('/')}`)); }
-      for (const id of [...nodes].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
-        const W = id.slice(L.id.length + 1).split('/'), tr = document.createElement('tr'); tr.className = 'sub'; const on = all.some(p => (p === id || p.startsWith(`${id}/`)) && placeShown(p));
-        const a = document.createElement('td'), b = document.createElement('td'); a.style.paddingLeft = `${14 + 16 * W.length}px`; a.textContent = W[W.length - 1]; b.className = 'c'; const g = this.toggle(on, v => { setPlace(id, v, all); redraw(); }); g.dataset.place = id; b.append(g); tr.append(a, b, document.createElement('td')); t.append(tr);
+      for (const { id, name, depth } of placeTree(L.id, all)) {
+        const tr = document.createElement('tr'); tr.className = 'sub'; const on = all.some(p => (p === id || p.startsWith(`${id}/`)) && placeShown(p));
+        const a = document.createElement('td'), b = document.createElement('td'); a.style.paddingLeft = `${30 + 16 * depth}px`; a.textContent = name; b.className = 'c'; const g = this.toggle(on, v => { setPlace(id, v, all); redraw(); }); g.dataset.place = id; b.append(g); tr.append(a, b, document.createElement('td')); t.append(tr);
       }
     }
   }
@@ -231,7 +231,7 @@ export class Menu {
     this.row(body, 'Invert look', this.seg([[false, 'Normal'], [true, 'Inverted']], S.invertY, v => { S.invertY = v; changed(); }));
     const k = document.createElement('div'); k.className = 'keys';
     k.textContent = ['click        look (pointer lock)     Esc  pause', 'Tab          free the mouse without pausing (click or Tab again to look)', 'W A S D      walk   Shift sprint   Ctrl crouch   Space jump', 'G            fly (Space up, Ctrl down, Shift fast)',
-      'E / click    use (doors, ladders: W up, S down, E let go)', 'P            photo: the view alone at 4K, saved as a PNG', 'H            key help and the colour key', 'B            benchmark (fixed camera stops)'].join('\n');
+      'E / click    use (doors, ladders: W up, S down, E let go)', 'V            layers and systems, without pausing', 'P            photo: the view alone at 4K, saved as a PNG', 'H            key help and the colour key', 'B            benchmark (fixed camera stops)'].join('\n');
     this.row(body, 'Keys', k);
   }
 }
