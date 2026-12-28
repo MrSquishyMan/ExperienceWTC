@@ -223,14 +223,14 @@ def clock():
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'clock_log.txt'), encoding='utf-8').read())
 
-def lan():
+def lan(script='lan.py'):
     """v2.14.11: the LAN's test (scripts/lan.py): two games on this computer, a host and its visitor, over 127.0.0.1; settings folders of their own"""
     for f in glob.glob(os.path.join(IMPORT, 'lan_*')): os.remove(f)
     exe, ps = os.path.join(engine(), 'Engine', 'Binaries', 'Win64', 'UnrealEditor.exe'), []
     for i, part in enumerate(('host', 'visitor')):
         user = os.path.join(BUILD, 'user', 'lan_' + part); shutil.rmtree(user, ignore_errors=True)
-        e = dict(os.environ, UE_PYTHONPATH=os.path.join(ROOT, 'unreal', 'scripts', 'startup'), WTC_RUN='lan.py', WTC_PART=part)
-        ps.append(subprocess.Popen([exe, PROJ, '-game', '-windowed', '-ResX=1280', '-ResY=720', f'-WinX={40 + 600 * i}', f'-WinY={60 + 200 * i}', '-nosplash', '-multihome=127.0.0.1', f'-userdir={user}', f'-abslog={os.path.join(BUILD, "lan_" + part + ".log")}'], env=e))
+        e = dict(os.environ, UE_PYTHONPATH=os.path.join(ROOT, 'unreal', 'scripts', 'startup'), WTC_RUN=script, WTC_PART=part)
+        ps.append(subprocess.Popen([exe, PROJ, '-game', '-windowed', '-ResX=960', '-ResY=540', f'-WinX={40 + 600 * i}', f'-WinY={60 + 200 * i}', '-nosplash', '-multihome=127.0.0.1', '-lanport=7877', f'-userdir={user}', f'-abslog={os.path.join(BUILD, "lan_" + part + ".log")}'], env=e))
     for p in ps:
         try: p.wait(420)
         except subprocess.TimeoutExpired: p.kill(); print('stopped after 7 minutes')
@@ -431,6 +431,7 @@ if __name__ == '__main__':
     elif a[0] == 'plant': plant()
     elif a[0] == 'clock': clock()
     elif a[0] == 'lan': lan()
+    elif a[0] == 'ride': lan('ride.py')   # v2.19.15: two players in F.E. 50
     elif a[0] == 'look': look(a[1], a[a.index('--tag') + 1] if '--tag' in a else '')
     elif a[0] == 'menu': menu()
     elif a[0] == 'steady': steady(a[1] if len(a) > 1 and a[1].endswith('.json') else '', a[a.index('--tag') + 1] if '--tag' in a else '')

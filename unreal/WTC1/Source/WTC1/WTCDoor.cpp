@@ -1,4 +1,5 @@
 #include "WTCDoor.h"
+#include "WTCAudio.h"
 
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundAttenuation.h"
@@ -26,8 +27,7 @@ namespace
 		static TWeakObjectPtr<USoundAttenuation> Near;
 		if (!Near.IsValid())
 		{
-			USoundAttenuation* A = NewObject<USoundAttenuation>(); A->AddToRoot(); FSoundAttenuationSettings& Q = A->Attenuation;
-			Q.bAttenuate = Q.bSpatialize = true; Q.AttenuationShapeExtents = FVector(4.f * FT); Q.FalloffDistance = 60.f * FT; Q.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound; Q.dBAttenuationAtMax = -40.f; Near = A;
+			USoundAttenuation* A = UWTCAudio::MakeFade(GetTransientPackage(), 4.f * FT, 60.f * FT, 40.f); A->AddToRoot(); Near = A;
 		}
 		return Near.Get();
 	}

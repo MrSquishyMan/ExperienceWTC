@@ -51,6 +51,12 @@ async def go():
         async def air(k): m = mid(big(k)); await eye(m, [m[0] + 1, m[1], m[2]]); await S(4); return sorted({q['kind'] for q in await heard()} & {'room', 'plenum'})
         a = [await air('room'), await air('plenum')]; await P.js("() => { __WTC.works('mechanical', false); }"); await S(270, 0.1); b = [await air('room'), await air('plenum')]; await P.js("() => { __WTC.works('mechanical', true); }"); await S(130, 0.1); c = [await air('room'), await air('plenum')]
         check('the air goes with the machines, the plenum\'s stays in it', a == c == [['room'], ['plenum']] and b == [[], []], [a, b, c])
+        # v2.19.15 (the user: "make sure ... there isnt a cut-off point where there is still a large amount of volume"): away from a machine a foot at a time, and out of the room and the plenum: what is last heard of each is next to nothing
+        async def leave(kind, at, way, far):
+            last = {}
+            for k in range(0, far, 3): await eye([at[0] + way[0] * k, at[1], at[2] + way[1] * k], [at[0], at[1], at[2] + 0.1]); await S(1); now = {(q['kind'], q['of']): q['loud'] for q in await heard() if q['kind'] in kind}; gone = [v for q, v in last.items() if q not in now]; worst.extend(gone); last = now
+        worst = []; m = mid(big('room')); await leave(('fan', 'hum', 'room', 'plenum', 'blow', 'flow', 'steam'), m, (0, 1), 300); m = mid(big('plenum')); await leave(('room', 'plenum', 'intake'), m, (0, 1), 120)
+        check('walking away nothing is cut off while it can be heard', worst and max(worst) < 0.003, [len(worst), max(worst, default=None)])
         # v2.19.13: the plenum's air by how many draw from it and how near; what a shut valve cuts off flows no more; the panel's keys and display
         async def loud(x): z = big('plenum'); m = mid(z); m[0 if z['x1'] - z['x0'] > z['z1'] - z['z0'] else 2] = x; await eye(m, [m[0] + 1, m[1], m[2]]); await S(4); return next((q['loud'] for q in await heard() if q['kind'] == 'plenum'), 0)
         z = big('plenum'); A = ('x0', 'x1') if z['x1'] - z['x0'] > z['z1'] - z['z0'] else ('z0', 'z1'); full = await loud((z[A[0]] + z[A[1]]) / 2); P1 = [q for q in I if q.endswith('-STOP')]; await P.js(f'() => {{ for (const i of {json.dumps(P1[:len(P1) // 2])}) __WTC.use(i); }}'); await S(270, 0.1); half = await loud((z[A[0]] + z[A[1]]) / 2); await P.js(f"() => {{ for (const i of {json.dumps(P1[:len(P1) // 2])}) __WTC.use(i.replace('-STOP', '-START')); }}"); await S(140, 0.1)

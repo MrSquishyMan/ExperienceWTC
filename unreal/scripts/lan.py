@@ -41,7 +41,7 @@ def steps_host():
     """yields: a number of seconds to wait, or a function to wait for (30 s at most)"""
     yield 6.0
     c = pc(); c.lan('name Host One'); c.explore(); yield 1.0
-    c.set_option('day', 60); c.set_option('show.concrete', 0); c.set_time_of_day(14 * 3600)
+    c.set_option('day', 60); c.set_option('show.concrete', 0); c.set_time_of_day(14 * 3600); yield 3.0   # (the layer gone and the light turned first)
     a = clock(); yield 3.0; b = clock(); went = b['clock'] - a['clock']; real = b['at'] - a['at']
     check('the day runs in the walk, 60 seconds of it to the second', abs(went - 60 * real) < 8, f'{went} s in {real:.2f} s')
     r = c.lan('host'); check('hosting: a code of seven', r.startswith('hosting ') and len(r.split(' ')[1]) == 8, 'a code is shown' if r.startswith('hosting') else r)
@@ -131,5 +131,5 @@ def end():
     got = sorted((f for f in glob.glob(os.path.join(d, '**', '*.png'), recursive=True) if os.path.getmtime(f) >= T0), key=os.path.getmtime)
     for f, n in zip(got, shots): shutil.move(f, os.path.join(SHOTS, n + '.png'))
     log(f"{'ALL OK' if all(R) else 'SOME FAILED'}: {sum(R)} of {len(R)}"); LOG.close(); con('quit')
-con('t.MaxFPS 60')
+con('t.MaxFPS 60'); pc().set_option('view', 1)   # (two games at once: the True-Color view from the start, the user, v2.19.15: "both test windows with shaded graphics is not good for the machine")
 H = unreal.register_slate_post_tick_callback(tick)

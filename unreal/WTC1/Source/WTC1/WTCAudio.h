@@ -12,6 +12,7 @@
 #include "Subsystems/WorldSubsystem.h"
 #include "WTCAudio.generated.h"
 
+class USoundAttenuation;
 class USoundClass;
 class USoundMix;
 class USoundWave;
@@ -41,6 +42,15 @@ public:
 	void PlayStep(const FString& On, const FString& Gait, float Gain);
 	/** what has been stepped on since last asked: "concrete 12, stair 8", for the scripts */
 	FString TakeSteps();
+
+	/** v2.19.15 (the user: "make sure as a player approaches or walks away from a source of sound there isnt a cut-off point ... it should fade until the player hears less than 1db then cut to 0"): the one way every sound of
+	 *  a place fades: in full to In (cm), Db lower Out beyond that, and on at the same slope until it is SILENT_DB lower, and only there out.  The loudest here is some 84 dB at the ear (ASSUMED): that much lower is under 1 dB */
+	static constexpr float SILENT_DB = 84.f;
+	static USoundAttenuation* MakeFade(UObject* Outer, float In, float Out, float Db = 42.f, float Muffle = 0.f, float Through = 1.f);
+	/** how far off such a sound ends (cm) */
+	static double ReachOf(const USoundAttenuation* A);
+	/** what is left of it at the ear, 1 .. 0 */
+	static float LeftOf(const USoundAttenuation* A, const FVector& At, const FVector& Ear);
 
 	/** v2.7.11: the sounds loaded and the classes: what a packaged game found cooked */
 	int32 CountSounds() const { return Waves.Num(); }

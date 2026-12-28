@@ -65,6 +65,7 @@ def steps():
     # the buttons that act while they are held
     yield from look('call'); yield 0.35; pawn.use(); yield 0.4; a = lift.is_ringing(); lift.release(); yield 0.1; check('EMERG CALL rings while it is held', a and not lift.is_ringing())
     yield from look('b6'); yield 0.35; h = pawn.get_hint(); pawn.use(); yield 0.1; a = lit('b6'); yield 1.4; check('B6 lights and opens the door', h == 'E   B6' and a and o() > 0.999, f'hint {h!r}, {o():.2f}')
+    c = C['stop']['at']; e = [c[0] + 1.3 * FT, c[1] + 0.45 * FT, c[2] + 0.35 * FT]; view(e, c); yield 0.8; shot('10_stop_out'); lift.press('stop'); yield 0.5; shot('10_stop_in'); yield 0.3; lift.press('stop'); yield 0.4   # (v2.19.15: a mushroom head on its stem, as the roof's)
     yield from look('close'); yield 0.3; pawn.use(); yield from look('stop'); pawn.use(); yield 0.1; at = o(); yield 1.0; hold = o(); a = lift.is_ringing(); shot('10_stopped'); yield 0.3
     check('STOP: the door stays where it is, the bell rings', a and 0 < at < 1 and hold == at, f'{at:.2f}, {hold:.2f}'); pawn.use(); lift.release(); yield 1.3; check('pulled out it goes on, the bell is quiet', o() == 0 and not lift.is_ringing(), f'{o():.2f}')
     yield from look('open'); yield 0.3; pawn.use(); yield 8.5; check('OPEN held keeps it open', o() > 0.999); lift.release(); yield 7.6; check('let go, it shuts by itself', o() == 0, f'{o():.2f}')
@@ -97,6 +98,8 @@ def steps():
             if stops and stops[-1] == '9' and o() > 0.999: break
             yield 0.05
         between = names[names.index('B6'):names.index('9') + 1]; check('two floors called: it stops at the lower first, then the higher, its bell at those two alone; the read-outs show every floor it passes', h.startswith('E   ') and two == 2 and stops == ['2', '9'] and lift.get_chimes() - c0 == 2 and seen == between and abs(pos() - F['9']) < 0.02, f'{h!r}, {two} called, stops {stops}, {lift.get_chimes() - c0} strokes, read {seen}'); check('whoever rides stands on its floor all the way', worst < 1.0 and top > 12, f'{worst:.2f} ft at most, {top:.1f} ft/s')
+        # v2.19.15 (the user: "elevator cab sounds are global"): its sounds are where the car is: heard in it, not at B6
+        z = lambda h: V([X0, piv[1] - 4 * FT, floor + 5.4 * FT + h * FT]); a, b, near = lift.get_heard_at(z(pos())), lift.get_heard_at(V([X0, piv[1] + 20 * FT, floor + 5.4 * FT])), lift.get_heard_at(z(pos() - 20)); check('its sounds are heard in the car, lower a floor or two off, not at all at B6', a > 0.7 and 0 < near < 0.6 * a and b == 0, f'{a:.2f} in the car, {near:.2f} 20 ft under it, {b:.4f} at B6')
         # v2.19.14 (the user: "the elevator is not interactable at all above b4"): up here every control answers to the eye, as at B6; no cable in the cab
         said = {}
         for i in [q for q in ('f2', 'open', 'stop', 'light', 'call', 'close') if q in C]: yield from look2(i); yield 0.35; said[i] = pawn.get_hint()
@@ -134,6 +137,7 @@ def steps():
     yield from roofed('tdown'); yield 0.3; pawn.use(); yield 10.0; lift.release(); yield 0.3; check('DOWN brings it back', abs(pos()) < 1e-3, f'{pos():.3f}'); lift.press('tinsp'); yield 0.4
     q = C['climb']['at']; e1 = [q[0] + 2.6 * FT, q[1] - 0.2 * FT, roof + 5.4 * FT + 2]; view(e1, q, False); yield 0.35; view(e1, [q[0] + 10, q[1], q[2]], False); yield 0.35; h = pawn.get_hint(); shot('21_down'); pawn.use(); yield 2.4; f = feet(); check('and down again into the cab', h == 'E   climb through the emergency exit' and abs(f) < 8, f'{h!r}; {f / FT:.2f} ft')
     if on('hatch'): lift.press('hatch')
+    check('nobody had to be put back on the floor', lift.get_kept() == 0, lift.get_kept())
     yield 1.6; view([X0 + 1.7 * FT, piv[1] - 10.5 * FT, floor - 8.5 * FT], [X0 - 0.8 * FT, piv[1] - 9.5 * FT, floor - 11.5 * FT]); yield 1.4; shot('22_sheave'); yield 0.4
 
 G = steps(); W = {'until': time.time()}

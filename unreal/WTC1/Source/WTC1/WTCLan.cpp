@@ -31,6 +31,8 @@ namespace
 	const TCHAR* const ABC = TEXT("0123456789ABCDEFGHJKMNPQRSTVWXYZ");
 	constexpr uint32 MIX = 0x5EED1973u;          // (so that the addresses of one network, alike but for their ends, make codes that do not begin alike)
 	constexpr double PATIENCE = 12.0;            // seconds to look for a host before giving up
+	/** (-lanport=: the test's own, so that it cannot meet a game somebody plays on this computer: v2.19.15) */
+	int32 PortHere() { int32 P = UWTCLan::PORT; FParse::Value(FCommandLine::Get(), TEXT("lanport="), P); return P; }
 	uint32 Check(uint32 Ip) { return ((Ip >> 24) * 3 + (Ip >> 16 & 255) * 5 + (Ip >> 8 & 255) * 7 + (Ip & 255)) % 8; }
 	FString Dotted(uint32 Ip) { return FString::Printf(TEXT("%u.%u.%u.%u"), Ip >> 24, Ip >> 16 & 255, Ip >> 8 & 255, Ip & 255); }
 	/** an address of a house's or an office's own network */
@@ -141,12 +143,12 @@ bool UWTCLan::Host()
 	uint32 Ip = 0;
 	if (!LocalIp(Ip)) { Say(TEXT("This computer is on no network.")); return false; }
 	W->GetGameInstance()->GetFirstLocalPlayerController()->SetPause(false);   // (a paused host would hold its visitors still)
-	FURL U; U.Port = PORT; U.AddOption(TEXT("LAN"));
+	FURL U; U.Port = PortHere(); U.AddOption(TEXT("LAN"));
 	if (!W->Listen(U)) { Say(TEXT("The network could not be opened for visitors.")); return false; }
 	const TSharedPtr<const FInternetAddr> Mine = W->GetNetDriver() ? W->GetNetDriver()->GetLocalAddr() : nullptr;
-	const int32 Port = Mine.IsValid() ? Mine->GetPort() : PORT;
+	const int32 Port = Mine.IsValid() ? Mine->GetPort() : PortHere();
 	Address = Dotted(Ip); Code = CodeOf(Ip);
-	if (Port != PORT) { Address += FString::Printf(TEXT(":%d"), Port); Code = Address; }   // (another game has the port: the address, which Join takes too)
+	if (Port != PortHere()) { Address += FString::Printf(TEXT(":%d"), Port); Code = Address; }   // (another game has the port: the address, which Join takes too)
 	if (const APlayerController* P = W->GetGameInstance()->GetFirstLocalPlayerController()) if (P->PlayerState) P->PlayerState->SetPlayerName(UWTCSettings::Read().GetPlayerName());
 	Say(FString());
 	UE_LOG(LogWTCLan, Display, TEXT("hosting: code %s"), *Code);
@@ -173,7 +175,7 @@ bool UWTCLan::Join(const FString& Text)
 	if (!P || GetState() != EWTCLan::Off) return false;
 	const FString T = Text.TrimStartAndEnd();
 	FString To; uint32 Ip = 0;
-	if (IpOf(T, Ip)) To = FString::Printf(TEXT("%s:%d"), *Dotted(Ip), PORT);
+	if (IpOf(T, Ip)) To = FString::Printf(TEXT("%s:%d"), *Dotted(Ip), PortHere());
 	else
 	{
 		// an address, with or without a port
@@ -182,7 +184,7 @@ bool UWTCLan::Join(const FString& Text)
 		bool bOk = Q.Num() == 4;
 		for (const FString& S : Q) bOk = bOk && S.IsNumeric() && FCString::Atoi(*S) >= 0 && FCString::Atoi(*S) < 256;
 		if (!bOk) { Say(TEXT("That is no code: it has seven letters and figures, as the host's screen shows it.")); return false; }
-		To = FString::Printf(TEXT("%s:%d"), *A, Port.IsNumeric() ? FCString::Atoi(*Port) : PORT);
+		To = FString::Printf(TEXT("%s:%d"), *A, Port.IsNumeric() ? FCString::Atoi(*Port) : PortHere());
 	}
 	Say(FString());
 	Looked = 0.0;

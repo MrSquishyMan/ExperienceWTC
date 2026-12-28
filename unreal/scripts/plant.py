@@ -167,7 +167,9 @@ def steps():
     # the sounds: the machines near the body, the horns with an alarm
     q = next(r for r in P.get_editor_property('rotors') if str(r.get_editor_property('unit')) == U).get_editor_property('at'); pawn.set_eye_at(unreal.Vector(q.x + 150, q.y, q.z), unreal.Rotator()); yield 1.5
     f1 = P.count_sounds('fan', True); byid['FA-STATION-B6'].toggle(); yield 1.0; h1, b1 = P.count_sounds('horn', True), P.count_sounds('panel', True); byid['FA-STATION-B6'].toggle(); yield 1.0; back = P.count_sounds('horn', True); byid['FA-RESET'].toggle(); yield 1.6; h2 = P.count_sounds('horn', True); check('the station set back: the horns go on until RESET at the panel', back > 0 and h2 == 0, f'{back}, then {h2}')
-    check('machines are heard from beside them, the horns with an alarm and not after', 0 < f1 < P.count_sounds('fan', False) and h1 > 0 and h2 == 0, f"{f1} of {P.count_sounds('fan', False)} machines, {h1} of {P.count_sounds('horn', False)} horns, the panel {b1}")
+    check('machines are heard from beside them, the horns with an alarm and not after', 0 < f1 <= P.count_sounds('fan', False) and h1 > 0 and h2 == 0, f"{f1} of {P.count_sounds('fan', False)} machines, {h1} of {P.count_sounds('horn', False)} horns, the panel {b1}")
+
+    cut = P.get_worst_cut(); check('no sound is cut off while it can still be heard: each has faded to nothing where it ends', cut < -80, f'{cut:.1f} dB under full at the most')   # v2.19.15
 
     if hasattr(P, 'get_loudness'):   # v2.19.1: the air of the room, of the plenum, the pipes' flow, a duct giving as its unit starts, the telephone; what is hidden is not heard
         A_ = lambda k: P.get_loudness(k); Z = S['zones']; mid = lambda z: unreal.Vector(*[(z['min'][k] + z['max'][k]) / 2 for k in range(3)]); big = lambda k, top: max((z for z in Z if z['kind'] == k and z['min'][2] < top), key=lambda z: (z['max'][0] - z['min'][0]) * (z['max'][1] - z['min'][1]))

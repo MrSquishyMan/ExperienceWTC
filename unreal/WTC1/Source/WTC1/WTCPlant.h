@@ -209,6 +209,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountSounds(FName Kind, bool bPlaying) const;
 	/** v2.19.1: how loud the loudest of a kind plays now (fan, horn, panel, water, phone, flow, steam, room, plenum) */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetLoudness(FName Kind) const;
+	/** v2.19.15: how loud (dB under full) the loudest of its sounds still is where it is cut off, for the scripts */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetWorstCut() const;
 	/** ... and how often a duct has been heard to give since the start */
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountPops() const { return Pops; }
 

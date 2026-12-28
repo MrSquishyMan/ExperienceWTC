@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.14) — B6 and B5: the user's list of 95 corrections
+## v2.19 — 2026-12-26 to 28 (rounds v2.19.0 – v2.19.15) — B6 and B5: the user's list of 95 corrections
 
 Every item of the list built through; what still needs an answer stands at the head of `HANDOFF.md` §7.
 
@@ -43,6 +43,12 @@ Every item of the list built through; what still needs an answer stands at the h
   - Both control centres gone through against the sheets: their master switches are upstairs (El 294, E-A-72 and E-A-89), so none is missing here; fuses and twin feeders put right.
   - Grilles open into their ducts; walls and columns painted right, the brick out of the steel's channels; the steam headers stand on the floor on their round end plates, bolted down; names on the fans that stand alone; guards on the fan inlets inside the casings; lock-outs where one can stand before them.
   - The error about the exposure outside is gone.
+- **Your five points on v2.19.14 (v2.19.15):**
+  - **The elevator is heard where it is:** its bell, chime, buzzer, telephone and run stay with the car and fade with the distance.
+  - **Nobody falls through its floor:** the car itself carries whoever is in it, visitors and host, standing, walking or jumping, and moves smoothly on a visitor's screen.
+  - **Every sound fades to nothing** before it stops, on the GitHub page too.
+  - **The elevator hums like a motor** that comes up and runs down with the car, no longer like moving air.
+  - **The cab's STOP is the roof's:** a red push-pull mushroom button on its stem.
 - **Your four points on v2.19.13, and the footsteps (v2.19.14):**
   - **Every conduit laid anew:** straight along one plane right under the beams, box to box in circuit order, the feeders after the sheets; bends everywhere, no more cubes; nothing at waist height on B5.  B5's core lights hang at that plane so the conduits run straight over them.  Every light is on its place on the plan.
   - **The three motor control centers after E-A-104 and the subgrade's schedule:** main disconnect, panel disconnect, lighting panel, transformer, and each cubicle's machine and service on its plate.  PATH's has the same cubicles and depth as the tower's, four wide; the cubicles of ACS-S5-4, never built, are SPARE and BLANK.

@@ -9,8 +9,10 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Net/UnrealNetwork.h"
+#include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWave.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "WTCAudio.h"
 #include "WTCCharacter.h"
 #include "WTCDoor.h"
 
@@ -40,7 +42,7 @@ AWTCLift::AWTCLift()
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	Bell = CreateDefaultSubobject<UAudioComponent>(TEXT("Bell"));
 	Bell->SetupAttachment(RootComponent);
-	Bell->bAutoActivate = false;
+	Bell->bAutoActivate = false; Bell->SetUsingAbsoluteLocation(true);
 	Hum = CreateDefaultSubobject<UAudioComponent>(TEXT("Hum"));
 	Hum->SetupAttachment(RootComponent);
 	Hum->bAutoActivate = false; Hum->SetUsingAbsoluteLocation(true);
@@ -82,20 +84,82 @@ void AWTCLift::BeginPlay()
 		if (G.Name == TEXT("tubes")) { I->SetVectorParameterValue(TEXT("Light"), FLinearColor::Black); I->SetVectorParameterValue(TEXT("Own"), FLinearColor(0.82f, 0.82f, 0.8f)); }   // (theirs is the lamp's own; this is them out)
 		Lit.Add(G.Name, I);
 	}
+	// v2.19.15 (the user: "elevator cab sounds are global. if my little brother hits a button in the cab at 108 i can hear them in the MER on b6"): none of these faded with the way at all; now as the viewer's (src/ui/plant_sound.ts NEAR, CLOSE)
+	Around = UWTCAudio::MakeFade(this, 5.f * FT, 55.f * FT, 42.f, 1400.f, 0.6f); Nigh = UWTCAudio::MakeFade(this, 2.5f * FT, 26.f * FT, 42.f, 1800.f, 0.5f);
+	Bell->AttenuationSettings = Hum->AttenuationSettings = Around; Tone->AttenuationSettings = Nigh;
 	if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Lift_Bell.S_Lift_Bell"))) Bell->SetSound(W);
 	if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Lift_Run.S_Lift_Run"))) Hum->SetSound(W);
-	if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Phone_Tone.S_Phone_Tone")))
-	{
-		Tone->SetSound(W); Tone->bOverrideAttenuation = true; FSoundAttenuationSettings& Q = Tone->AttenuationOverrides;
-		Q.bAttenuate = Q.bSpatialize = true; Q.AttenuationShapeExtents = FVector(1.f * FT); Q.FalloffDistance = 14.f * FT; Q.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound; Q.dBAttenuationAtMax = -40.f;
-	}
+	if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Phone_Tone.S_Phone_Tone"))) Tone->SetSound(W);
+	PlaceSounds();
 	for (const FWTCLiftPart& P : Car) CarAt.Add(P.Piece ? P.Piece->GetActorLocation() : FVector::ZeroVector);
 	{
 		TSet<AWTCDoorPiece*> Own; for (const FWTCLiftControl& C : Controls) for (const TObjectPtr<AWTCDoorPiece>& P : C.Pieces) Own.Add(P);
 		for (const FWTCLiftGlow& G : Glows) if (G.Name != TEXT("lantern")) for (const TObjectPtr<AWTCDoorPiece>& P : G.Pieces) if (P && !Own.Contains(P)) GlowAt.Add(P, P->GetActorLocation());
 	}
 	ChimesHeard = S.Chimes; BuzzesHeard = S.Buzzes;
+	// v2.19.15: the car's floor and what stands on it, from above
+	Floor0 = Doors.IsEmpty() || !Doors[0] ? GetActorLocation().Z : Doors[0]->GetActorLocation().Z;
+	for (const FWTCLiftPart& P : Car)
+	{
+		if (!P.Piece || P.A != 1.f || P.B != 1.f) continue;
+		const FBox B = P.Piece->GetStaticMeshComponent()->Bounds.GetBox();
+		if (B.Max.Z > Floor0 - 3.0 && B.Max.Z < Floor0 + 3.0) Plan += FBox2D(FVector2D(B.Min), FVector2D(B.Max));   // (the platform's top: the floor)
+	}
+	UE_LOG(LogWTCLift, Display, TEXT("%s: the car's floor %s at %.1f"), *Label, *Plan.ToString(), Floor0);
 	Show();
+}
+
+void AWTCLift::OnRep_S()
+{
+	Since = 0.f;
+	if (!bTold) { bTold = true; ChimesHeard = S.Chimes; BuzzesHeard = S.Buzzes; }   // (what rang before one came in is not heard)
+	Show();
+}
+
+float AWTCLift::Follow(float Dt)
+{
+	Since += Dt;
+	const float Now = S.Pos + S.Vel * FMath::Min(Since, 0.25f), Off = Now - Stands;   // (a line that is silent longer: it waits there)
+	if (FMath::Abs(Off) > 12.f || (S.Vel == 0.f && FMath::Abs(Off) < 0.001f)) return Now;
+	return Stands + (S.Vel != 0.f && Since < 0.25f ? S.Vel * Dt : 0.f) + (Now - Stands) * (1.f - FMath::Exp(-8.f * Dt));
+}
+
+bool AWTCLift::Holds(const AWTCCharacter* C, bool bWas) const
+{
+	if (!Plan.bIsValid || !C || C->IsGod()) return false;
+	const FVector P = C->GetActorLocation(); const double Up = P.Z - C->GetSimpleCollisionHalfHeight() - Floor0 - Shift();
+	// (from its floor to over its roof; one that was in it may be a little under the floor: put back by KeepIn; farther, it has gone elsewhere)
+	return Plan.IsInside(FVector2D(P)) && Up > (bWas ? -12.0 : -0.3) * FT && Up < 16.0 * FT;
+}
+
+void AWTCLift::KeepIn()
+{
+	for (TActorIterator<AWTCCharacter> It(GetWorld()); It; ++It)
+	{
+		const bool bWas = Riders.Contains(*It), bNow = Holds(*It, bWas);   // (the others in a visitor's game too: who stands still sends no word of the car's way)
+		// (in the air too their place is told by the car's, not by the world's: the two games' cars are a few feet apart at full speed)
+		if (bNow != bWas) It->GetCharacterMovement()->bStayBasedInAir = bNow;
+		if (!bNow) { if (bWas) Riders.Remove(*It); continue; }
+		Riders.Add(*It);
+		const double Up = It->GetActorLocation().Z - It->GetSimpleCollisionHalfHeight() - Floor0 - Shift();
+		if (Up > -4.0 || It->GetCharacterMovement()->MovementMode == MOVE_Custom) continue;
+		if (It->GetLocalRole() != ROLE_SimulatedProxy) ++Kept;
+		It->SetActorLocation(It->GetActorLocation() + FVector(0.0, 0.0, 2.0 - Up), false, nullptr, ETeleportType::TeleportPhysics);
+		if (It->GetLocalRole() == ROLE_SimulatedProxy) continue;
+		It->GetCharacterMovement()->Velocity.Z = 0.0; It->GetCharacterMovement()->SetMovementMode(MOVE_Falling);   // (onto the floor, from an inch over it)
+	}
+	for (auto It = Riders.CreateIterator(); It; ++It) if (!It->IsValid()) It.RemoveCurrent();
+}
+
+void AWTCLift::Bring(double By)
+{
+	for (const TWeakObjectPtr<AWTCCharacter>& R : Riders)
+	{
+		AWTCCharacter* C = R.Get(); if (!C) continue;
+		C->SetActorLocation(C->GetActorLocation() + FVector(0.0, 0.0, By), false, nullptr, ETeleportType::None);
+		// (Unreal's own carrying looks how far the floor has gone since it last looked: nowhere, this is done)
+		if (const UPrimitiveComponent* On = C->GetMovementBase(); On && Car.ContainsByPredicate([On](const FWTCLiftPart& P) { return P.Piece == On->GetOwner(); })) C->GetCharacterMovement()->SaveBaseLocation();
+	}
 }
 
 bool* AWTCLift::SwitchOf(FName Id)
@@ -213,9 +277,11 @@ bool AWTCLift::InDoorway() const
 void AWTCLift::Tick(float Dt)
 {
 	Super::Tick(Dt);
-	if (GetNetMode() != NM_Client) Travel(Dt);
-	const bool bWent = Stands != S.Pos || !bShown;
-	if (bWent) Carry();
+	KeepIn();   // (who is in it, as it stood)
+	const float Before = Stands;
+	if (GetNetMode() != NM_Client) { Travel(Dt); Stands = S.Pos; } else Stands = Follow(Dt);
+	const bool bWent = Stands != Before || !bShown;
+	if (bWent) { Carry(); Bring((Stands - Before) * FT); }
 	// the controls to their places
 	const bool bSwings = bSwung; bSwung = false; for (int32 K = 0; K < Controls.Num() && K < Moved.Num(); ++K) if (Controls[K].Move == TEXT("swing") && Moved[K] != (IsOn(Controls[K].Id) ? 1.f : 0.f)) bSwung = true;   // (one picture more, for what rides on it)
 	for (int32 K = 0; K < Controls.Num() && K < Moved.Num(); ++K)
@@ -240,12 +306,15 @@ void AWTCLift::Tick(float Dt)
 		if (!C.Cord.IsEmpty()) { const FVector H(0.0, 0.0, Shift()); for (const TObjectPtr<AWTCDoorPiece>& A : C.Cord) if (A) AWTCDoor::PutCord(A, C.CordA + H, C.CordA + H, C.CordB + H, P + (C.CordB - C.At)); }
 	}
 	bShown = true;
-	if (bPhoneHeard != S.bPhone) { bPhoneHeard = S.bPhone; if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Act_Phone.S_Act_Phone"))) UGameplayStatics::PlaySoundAtLocation(this, W, Tone->GetComponentLocation(), 0.5f); }
+	if (bPhoneHeard != S.bPhone) { bPhoneHeard = S.bPhone; if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Act_Phone.S_Act_Phone"))) UGameplayStatics::PlaySoundAtLocation(this, W, Tone->GetComponentLocation(), 0.5f, 1.f, 0.f, Nigh); }
 	if (const int32 At = NearestFloor(); Said != At && !Floors.IsEmpty()) { Said = At; Show(); }   // (v2.19.13: the read-outs tick at every floor it passes)
 	if (!Doors.IsEmpty() && Doors[0] && GetNetMode() == NM_Client) for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) D->SetCab(S.bCab);
+	// v2.19.15 (the user: "a more mechanical vrmmmmm"): the motor comes up and runs down with the car (src/ui/plant_sound.ts)
+	Turns = FMath::FInterpTo(Turns, FMath::Sqrt(FMath::Min(1.f, FMath::Abs(S.Vel) / FAST)), Dt, 10.f);
+	if (Hum && Hum->IsPlaying()) { Hum->SetPitchMultiplier(0.55f + 0.45f * Turns); Hum->SetVolumeMultiplier(0.55f + 0.45f * Turns); }
 	// what is heard, once each
-	const FVector Here = Doors.IsEmpty() || !Doors[0] ? GetActorLocation() : Doors[0]->GetActorLocation() + FVector(0.0, 0.0, 8.0 * FT + Shift());
-	auto Once = [this, &Here](const TCHAR* Path) { if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, Here); };
+	const FVector Here = ChimeAt();
+	auto Once = [this, &Here](const TCHAR* Path) { if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, Here, 1.f, 1.f, 0.f, Around); };
 	if (ChimesHeard != S.Chimes) { ChimesHeard = S.Chimes; Once(TEXT("/Game/Audio/S_Lift_Chime.S_Lift_Chime")); }
 	if (BuzzesHeard != S.Buzzes) { BuzzesHeard = S.Buzzes; Once(TEXT("/Game/Audio/S_Lift_Buzzer.S_Lift_Buzzer")); }
 
@@ -309,7 +378,7 @@ void AWTCLift::Travel(float Dt)
 
 void AWTCLift::Carry()
 {
-	Stands = S.Pos; const double H = Shift(); const FVector Up(0.0, 0.0, H);
+	const double H = Shift(); const FVector Up(0.0, 0.0, H);
 	for (int32 K = 0; K < Car.Num() && K < CarAt.Num(); ++K)
 	{
 		const FWTCLiftPart& P = Car[K];
@@ -325,9 +394,28 @@ void AWTCLift::Carry()
 	for (const TPair<TObjectPtr<AWTCDoorPiece>, FVector>& P : GlowAt) if (P.Key) P.Key->SetActorLocation(P.Value + Up);
 	for (int32 K = 0; K < Lamps.Num() && K < LampAt.Num(); ++K) if (Lamps[K] && Lamps[K]->GetOwner()) Lamps[K]->GetOwner()->SetActorLocation(LampAt[K] + Up);
 	for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) D->SetCarShift(H);
+	PlaceSounds();
 	for (const FWTCLiftSpin& P : Spins) { const FQuat Q(P.Axis, -H / FMath::Max(1.f, P.R)); for (const TObjectPtr<AWTCDoorPiece>& A : P.Pieces) if (A) A->SetActorRotation(Q); }
-	// (whoever rides stands on the floor as it stands now, not as it stood when their own step was taken)
+	// (their own steps come after the car's)
 	for (TActorIterator<AWTCCharacter> It(GetWorld()); It; ++It) It->GetCharacterMovement()->PrimaryComponentTick.AddPrerequisite(this, PrimaryActorTick);
+}
+
+FVector AWTCLift::ChimeAt() const { return Doors.IsEmpty() || !Doors[0] ? GetActorLocation() : Doors[0]->GetActorLocation() + FVector(0.0, 0.0, 8.0 * FT + Shift()); }
+
+void AWTCLift::PlaceSounds()
+{
+	const FVector Sill = Doors.IsEmpty() || !Doors[0] ? GetActorLocation() : Doors[0]->GetActorLocation() + FVector(0.0, 0.0, Shift());
+	// the run, over the riders' heads in the cab; the alarm bell, under the car; the line's tone, at the telephone
+	if (Hum) Hum->SetWorldLocation(Sill + FVector(0.0, -4.0 * FT, 7.0 * FT));
+	if (Bell) Bell->SetWorldLocation(Sill + FVector(0.0, -4.0 * FT, -1.0 * FT));
+	if (const FWTCLiftControl* C = Tone ? Controls.FindByPredicate([](const FWTCLiftControl& Q) { return Q.Id == TEXT("phone"); }) : nullptr) Tone->SetWorldLocation(C->At + FVector(0.0, 0.0, Shift()));
+}
+
+float AWTCLift::GetHeardAt(FVector Ear) const
+{
+	float M = UWTCAudio::LeftOf(Around, ChimeAt(), Ear);
+	for (const UAudioComponent* C : { Bell.Get(), Hum.Get(), Tone.Get() }) if (C) M = FMath::Max(M, C->AttenuationSettings ? UWTCAudio::LeftOf(C->AttenuationSettings, C->GetComponentLocation(), Ear) : 1.f);
+	return M;
 }
 
 void AWTCLift::Show()
@@ -345,13 +433,11 @@ void AWTCLift::Show()
 	}
 	if (Hum && Hum->Sound)
 	{
-		if (!Doors.IsEmpty() && Doors[0]) Hum->SetWorldLocation(Doors[0]->GetActorLocation() + FVector(0.0, -120.0, 300.0 + Shift()));
 		if (S.Vel != 0.f && !Hum->IsPlaying()) Hum->FadeIn(0.4f, 0.5f); else if (S.Vel == 0.f && Hum->IsPlaying()) Hum->FadeOut(0.3f, 0.f);
 	}
 	if (Tone && Tone->Sound)
 	{
 		// v2.19.1: the car's telephone off its hook: the line's tone
-		if (const FWTCLiftControl* C = Controls.FindByPredicate([](const FWTCLiftControl& Q) { return Q.Id == TEXT("phone"); })) Tone->SetWorldLocation(C->At + FVector(0.0, 0.0, Shift()));
 		if (S.bPhone && !Tone->IsPlaying()) Tone->FadeIn(0.5f, 0.3f); else if (!S.bPhone && Tone->IsPlaying()) Tone->Stop();
 	}
 	if (Bell && Bell->Sound) { if (IsRinging() && !Bell->IsPlaying()) Bell->Play(); else if (!IsRinging() && Bell->IsPlaying()) Bell->FadeOut(0.25f, 0.f); }

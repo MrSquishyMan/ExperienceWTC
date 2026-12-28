@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Kismet/GameplayStatics.h"
+#include "Sound/SoundAttenuation.h"
 #include "Sound/SoundClass.h"
 #include "Sound/SoundMix.h"
 #include "Sound/SoundWave.h"
@@ -64,6 +65,18 @@ void UWTCAudio::Apply(const UWTCSettings& S)
 		Applied.Add(C, V);
 	}
 }
+
+USoundAttenuation* UWTCAudio::MakeFade(UObject* Outer, float In, float Out, float Db, float Muffle, float Through)
+{
+	USoundAttenuation* A = NewObject<USoundAttenuation>(Outer); FSoundAttenuationSettings& Q = A->Attenuation;
+	Q.bAttenuate = Q.bSpatialize = true; Q.AttenuationShape = EAttenuationShape::Sphere; Q.AttenuationShapeExtents = FVector(In);
+	Q.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound; Q.FalloffMode = ENaturalSoundFalloffMode::Silent; Q.dBAttenuationAtMax = -SILENT_DB; Q.FalloffDistance = Out * SILENT_DB / Db;
+	// (behind a wall or a casing it is duller and lower)
+	Q.bEnableOcclusion = Muffle > 0.f; Q.OcclusionTraceChannel = ECC_Visibility; Q.OcclusionLowPassFilterFrequency = Muffle > 0.f ? Muffle : 20000.f; Q.OcclusionVolumeAttenuation = Through; Q.OcclusionInterpolationTime = 0.35f;
+	return A;
+}
+double UWTCAudio::ReachOf(const USoundAttenuation* A) { return A ? A->Attenuation.AttenuationShapeExtents.X + A->Attenuation.FalloffDistance : 0.0; }
+float UWTCAudio::LeftOf(const USoundAttenuation* A, const FVector& At, const FVector& Ear) { return A ? A->Attenuation.Evaluate(FTransform(At), Ear) : 1.f; }
 
 void UWTCAudio::PlayStep(const FString& On, const FString& Gait, float Gain)
 {

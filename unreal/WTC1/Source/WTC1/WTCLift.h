@@ -9,6 +9,7 @@
 class AWTCDoor;
 class AWTCDoorPiece;
 class UAudioComponent;
+class AWTCCharacter;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class URectLightComponent;
@@ -173,6 +174,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsRinging() const { return S.bStop || S.Held == TEXT("call"); }
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetSpeed() const { return S.Speed; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetChimes() const { return S.Chimes; }
+	/** v2.19.15: what is left at an ear, 0 .. 1, of the loudest of its sounds (bell, chime, run, telephone) where they are now: with no wall between, for the scripts */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetHeardAt(FVector Ear) const;
 	/** how bright its car's lamps are set, in lumens together */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetLumens() const;
 
@@ -181,6 +184,8 @@ public:
 	/** v2.18.4: feet over B6, feet a second */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetPos() const { return S.Pos; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetVel() const { return S.Vel; }
+	/** v2.19.15: how often a rider had to be put back on the floor, for the scripts */
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetKept() const { return Kept; }
 	/** v2.19.13: what the read-outs say now */
 	UFUNCTION(BlueprintCallable, Category = "WTC") FString GetFloor() const { return Floors.IsEmpty() ? FString() : Floors[NearestFloor()].Name; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountCalls() const { return S.Calls.Num() + (S.bB6 ? 1 : 0); }
@@ -193,7 +198,7 @@ protected:
 
 private:
 	UPROPERTY(ReplicatedUsing = OnRep_S) FWTCLiftState S;
-	UFUNCTION() void OnRep_S() { Show(); }
+	UFUNCTION() void OnRep_S();
 
 	float OpenFor = 0.f;
 	/** the car's way: by inspection, or home; the pieces, lamps and doors brought to where it stands */
@@ -208,6 +213,26 @@ private:
 	const FWTCLiftControl* PanelOf(const FWTCLiftControl& C) const { return C.Rides.IsNone() ? nullptr : Controls.FindByPredicate([&C](const FWTCLiftControl& Q) { return Q.Id == C.Rides; }); }
 	int32 Said = -1;
 	void Carry();
+	/** v2.19.15 (the user: "in the elevators, sometimes visiting players will fall through the floor"): in a visitor's game the car's place comes some 20 times a second: between them it goes on at its speed, a picture at a time
+	 *  (it stood, then jumped up to a foot, through the feet of who was in the air) */
+	float Follow(float Dt);
+	float Since = 0.f;
+	bool bTold = false;
+	/** ... and whoever is in the car, or on its roof, is carried by the car itself, the body as much as the floor in the same moment, in the air too; one who was in it is not let through its floor */
+	void Bring(double By);
+	void KeepIn();
+	bool Holds(const AWTCCharacter* C, bool bWas) const;
+	TSet<TWeakObjectPtr<AWTCCharacter>> Riders;
+	FBox2D Plan = FBox2D(ForceInit);
+	double Floor0 = 0.0;
+	int32 Kept = 0;
+	/** the motor's speed as it is heard, 0 .. 1 */
+	float Turns = 0.f;
+	/** v2.19.15: its sounds go where the car goes, and fade with the way to it (WTCAudio) */
+	void PlaceSounds();
+	FVector ChimeAt() const;
+	UPROPERTY() TObjectPtr<class USoundAttenuation> Around;
+	UPROPERTY() TObjectPtr<class USoundAttenuation> Nigh;
 	bool Moves(const FWTCLiftControl& C) const { return C.Id != TEXT("hall") && C.Id != TEXT("hkey") && C.Id != TEXT("hin"); }
 	bool Halted() const { return S.bStop || S.bTStop; }
 	bool Inspecting() const { return S.bInsp || S.bTInsp; }

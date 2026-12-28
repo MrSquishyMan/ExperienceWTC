@@ -13,11 +13,14 @@ import { SOUNDS, SR } from './building_sounds';
 import { settings } from './settings';
 import { ensure } from './sound';
 
-/** how a sound fades: in full to `near` ft, 42 dB down `far` ft beyond; behind something it is lower and duller */
+/** how a sound fades: in full to `near` ft, 42 dB down `far` ft beyond, and on at the same slope; behind something it is lower and duller */
 interface Fade { near: number; far: number; muffle: number; through: number }
 const NEAR: Fade = { near: 5, far: 55, muffle: 1400, through: 0.6 }, FAR: Fade = { near: 8, far: 170, muffle: 1100, through: 0.6 }, LOUD: Fade = { near: 14, far: 230, muffle: 750, through: 0.3 }, CLOSE: Fade = { near: 2.5, far: 26, muffle: 1800, through: 0.5 };
 // v2.19.13 (the user: "the actual fan units' and pumps' sounds just don't travel far"): a machine is heard across its half of the room; what flows, a unit's intake, a duct's sheets, a motor control centre
 const MACH: Fade = { near: 9, far: 116, muffle: 900, through: 0.6 }, FLOW: Fade = { near: 3.5, far: 38, muffle: 1500, through: 0.5 }, TAKE: Fade = { near: 6, far: 84, muffle: 900, through: 0.6 }, SHEET: Fade = { near: 5, far: 52, muffle: 700, through: 0.55 }, HUM: Fade = { near: 2.5, far: 24, muffle: 1500, through: 0.4 };
+// v2.19.15 (the user: "make sure as a player approaches or walks away from a source of sound there isnt a cut-off point ... it should fade until the player hears less than 1db then cut to 0"): it goes on down until it is 84 dB
+// lower than in full, and only there out (WTCAudio::MakeFade; the loudest here is some 84 dB at the ear, ASSUMED: that much lower is under 1 dB)
+const SILENT = 84, QUIET = 10 ** (-SILENT / 20), reachOf = (f: Fade) => f.near + f.far * SILENT / 42;
 const SLAB = 263 - 302, UNDER = 0.05;   // (B4's slab: what is on its other side is all but gone)
 type Kind = 'fan' | 'horn' | 'panel' | 'water' | 'blow' | 'phone' | 'flow' | 'steam' | 'room' | 'plenum' | 'bell' | 'run' | 'line' | 'intake' | 'hum';
 interface Voice { kind: Kind; of: string; at: V3; sound: string; fade: Fade | null; loud: number; pitch: number; tag: string; out?: V3; now: number; src?: AudioBufferSourceNode; gain?: GainNode; low?: BiquadFilterNode; pan?: StereoPannerNode; clear: number; asked?: number; /** how large the thing itself is (ft): what stands between is looked for up to that far from it */ own?: number }
@@ -56,7 +59,7 @@ export class PlantSound {
     }
     for (const d of plant.items) if (d.plant!.kind === 'phone') add('phone', d.plant!.id, d.movers[0].at(0).p, 'phone_tone', CLOSE, 0.4, 1, d.leaf.tag);
     // the elevator's: its alarm bell under the car, its run on the rails, its telephone's line (WTCLift)
-    w.lifts.forEach((l, k) => { const q = l.doors[0].hinge, tel = l.controls.find(c => c.id === 'phone'); this.heardOf.push([l.state.chimes, l.state.buzzes, l.state.phone]); add('bell', `${k}`, [q[0], q[1] - 1, q[2] - 4], 'lift_bell', NEAR, 1, 1, 'elev:fe50:car:shell'); add('run', `${k}`, [q[0], q[1] + 10, q[2] - 4], 'lift_run', NEAR, 0.5, 1, 'elev:fe50:car:shell'); if (tel) add('line', `${k}`, tel.at, 'phone_tone', CLOSE, 0.3, 1, 'elev:fe50:car:shell'); });
+    w.lifts.forEach((l, k) => { const q = l.doors[0].hinge, tel = l.controls.find(c => c.id === 'phone'); this.heardOf.push([l.state.chimes, l.state.buzzes, l.state.phone]); add('bell', `${k}`, [q[0], q[1] - 1, q[2] - 4], 'lift_bell', NEAR, 1, 1, 'elev:fe50:car:shell'); add('run', `${k}`, [q[0], q[1] + 7, q[2] - 4], 'lift_run', NEAR, 0.5, 1, 'elev:fe50:car:shell'); if (tel) add('line', `${k}`, tel.at, 'phone_tone', CLOSE, 0.3, 1, 'elev:fe50:car:shell'); });
     add('flow', '', [0, 0, 0], 'flow_water', FLOW, 0.8, 1, '').own = 1; add('steam', '', [0, 0, 0], 'flow_steam', FLOW, 0.6, 1, '').own = 1; add('room', '', [0, 0, 0], 'air_room', null, 0.4, 1, ''); add('plenum', '', [0, 0, 0], 'air_tunnel', null, 0.8, 1, '');
     for (const s of w.sounders) if (s.kind === 'intake') this.intakes.push({ of: s.of, at: s.at, share: s.size ?? 0 }); { const all = Math.hypot(...this.intakes.map(q => q.share)) || 1; for (const q of this.intakes) q.share /= all; }
   }
@@ -73,12 +76,12 @@ export class PlantSound {
   /** QA: what sounds now, and how loud */
   playing(): { kind: string; of: string; loud: number }[] { return this.voices.filter(v => v.now > 0).map(v => ({ kind: v.kind, of: v.of, loud: v.now })); }
   private out(kind: 'building' | 'player'): GainNode | null { const c = ensure(); if (!c || c.state !== 'running') return null; let g = this.bus[kind]; if (!g) { g = this.bus[kind] = c.createGain(); g.connect(c.destination); } g.gain.value = Math.min(1, settings.vol.master * 1.15) * settings.vol[kind]; return g; }
-  private level(at: V3, f: Fade) { const d = dist(at, this.cam); return d <= f.near ? 1 : d > f.near + f.far ? 0 : 10 ** (-42 * (d - f.near) / f.far / 20); }
+  private level(at: V3, f: Fade) { const d = dist(at, this.cam); return d <= f.near ? 1 : d >= reachOf(f) ? 0 : 10 ** (-42 * (d - f.near) / f.far / 20); }
   private side(at: V3) { const v = at.map((q, k) => q - this.cam[k]), d = Math.hypot(v[0], v[1], v[2]); return d < 0.5 ? 0 : 0.8 * (v[0] * this.right[0] + v[1] * this.right[1] + v[2] * this.right[2]) / d; }
 
   /** a sound once: at a place, or (at: null) the body's own */
   once(name: string, at: V3 | null, gain: number, pitch = 1, fade: Fade = NEAR, kind: 'building' | 'player' = 'building') {
-    const c = ensure(), bus = this.out(kind); if (!c || !bus) return; const v = gain * (at ? this.level(at, fade) : 1); if (v < 0.002) return; const b = this.buffer(name); if (!b) return;
+    const c = ensure(), bus = this.out(kind); if (!c || !bus) return; const v = gain * (at ? this.level(at, fade) : 1); if (v < QUIET) return; const b = this.buffer(name); if (!b) return;
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = pitch; g.gain.value = v; let end: AudioNode = s.connect(g);
     if (at) { const p = c.createStereoPanner(); p.pan.value = this.side(at); end = end.connect(p); if (this.blocked(at)) { const l = c.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = fade.muffle; g.gain.value = v * fade.through; end = end.connect(l); } }
     end.connect(bus); s.start();
@@ -104,38 +107,40 @@ export class PlantSound {
     //   the room's air is only what the machines near one leave in it; the plenum's is the sum of what each running unit draws, less with the way to its intake
     // v2.19.12 (the user: "that sound is just the flow of air coming from the FAI shafts to the units louvers, so if a unit isn't on it wouldn't be blowing")
     let blow = 0, draw = 0; for (const v of this.voices) if (v.kind === 'fan') blow += (v.loud * P.speedOf(v.of) ** 1.6 * Math.exp(-dist(v.at, ear) / 30)) ** 2; blow = Math.min(1, Math.sqrt(blow)); for (const q of this.intakes) draw += (q.share * P.speedOf(q.of) * Math.exp(-dist(q.at, ear) / 90)) ** 2; draw = Math.min(1, 1.7 * Math.sqrt(draw));
-    const air = settings.visible.mechanical, inside = (kind: string) => ZONES.zones.some(z => z.kind === kind && ear[0] > z.x0 && ear[0] < z.x1 && ear[1] > z.y0 - 302 && ear[1] < z.y1 - 302 && ear[2] > z.z0 && ear[2] < z.z1);
+    const air = settings.visible.mechanical, off = (kind: string) => { let m = 1e6; const o = (q: number, a: number, b: number) => Math.max(a - q, 0, q - b); for (const z of ZONES.zones) if (z.kind === kind) m = Math.min(m, Math.hypot(o(ear[0], z.x0, z.x1), o(ear[1], z.y0 - 302, z.y1 - 302), o(ear[2], z.z0, z.z1))); return m; };
+    // (v2.19.15: outside the room and the plenum their air is not cut at the line of a wall but goes on down with the way, 10 dB a foot: gone some eight feet behind the wall or the door; it stays in: v2.19.12)
+    const past = (d: number) => d * 10 >= SILENT ? 0 : 10 ** (-d * 10 / 20), offPlenum = off('plenum'), inRoom = past(off('room')), inPlenum = past(offPlenum);
     const alarms = settings.working.firealarm ? P.countAlarms() : 0;
     for (const v of this.voices) {
-      let want = 0, pitch = v.pitch, reach = 62;
+      let want = 0, pitch = v.pitch;
       if (!walking) want = 0;
-      else if (v.kind === 'room') want = air && inside('room') ? v.loud * blow : 0;
-      else if (v.kind === 'plenum') want = air && inside('plenum') ? v.loud * draw : 0;
+      else if (v.kind === 'room') want = air ? v.loud * blow * inRoom : 0;
+      else if (v.kind === 'plenum') want = air ? v.loud * draw * inPlenum : 0;
       else if (v.kind === 'flow' || v.kind === 'steam') {
-        let best = 42, size = 0; for (const l of LINES) if (l.kind === (v.kind === 'flow' ? 'water' : 'steam') && P.flowsIn(l.node)) for (let k = 0; k + 1 < l.pts.length; k++) { const q = nearest(ear, l.pts[k], l.pts[k + 1]), d = Math.max(0, dist(q, ear) - l.size / 24); if (d < best && this.seen(l.tag)) { best = d; v.at = q; size = l.size; } }
+        let best = reachOf(FLOW), size = 0; for (const l of LINES) if (l.kind === (v.kind === 'flow' ? 'water' : 'steam') && P.flowsIn(l.node)) for (let k = 0; k + 1 < l.pts.length; k++) { const q = nearest(ear, l.pts[k], l.pts[k + 1]), d = Math.max(0, dist(q, ear) - l.size / 24); if (d < best && this.seen(l.tag)) { best = d; v.at = q; size = l.size; } }
         want = size ? v.loud * Math.min(1.1, Math.max(0.5, Math.sqrt(size / 24))) : 0;
       }
       else if (v.kind === 'bell') want = bell(this.w.lifts[+v.of].state) ? v.loud : 0;
-      else if (v.kind === 'run') want = this.w.lifts[+v.of].state.vel ? v.loud : 0;
+      else if (v.kind === 'run') { const x = Math.min(1, Math.abs(this.w.lifts[+v.of].state.vel) / 20) ** 0.5; want = x ? v.loud * (0.55 + 0.45 * x) : 0; pitch *= 0.55 + 0.45 * x; }   // (v2.19.15: the motor comes up and runs down with the car)
       else if (v.kind === 'line') want = this.w.lifts[+v.of].state.phone ? v.loud : 0;
-      else if (v.kind === 'fan') { const x = P.speedOf(v.of); want = v.loud * x ** 1.6; pitch *= 0.45 + 0.55 * x; reach = 126; }
-      else if (v.kind === 'intake') { const x = P.speedOf(v.of); want = inside('plenum') ? v.loud * x ** 1.4 : 0; pitch *= 0.7 + 0.3 * x; reach = 90; }
+      else if (v.kind === 'fan') { const x = P.speedOf(v.of); want = v.loud * x ** 1.6; pitch *= 0.45 + 0.55 * x; }
+      else if (v.kind === 'intake') { const x = P.speedOf(v.of); want = v.loud * x ** 1.4 * inPlenum; pitch *= 0.7 + 0.3 * x; }
       else if (v.kind === 'hum') want = settings.working.electrical && P.isFed(v.of) ? v.loud : 0;
-      else if (v.kind === 'blow') { want = P.blows(v.of) ? v.loud : 0; reach = 120; }
+      else if (v.kind === 'blow') want = P.blows(v.of) ? v.loud : 0;
       else if (v.kind === 'water') want = P.runsWater(v.of) ? v.loud : 0;
       else if (v.kind === 'phone') want = P.isOpen(v.of) ? v.loud : 0;
-      else if (alarms > (v.kind === 'horn' ? P.silenced : P.acked)) { want = v.loud; if (v.kind === 'horn') { reach = 230; if (v.out) { const d = dist(v.at, ear) || 1; want *= 0.3 + 0.7 * (0.5 + 0.5 * ((ear[0] - v.at[0]) * v.out[0] + (ear[1] - v.at[1]) * v.out[1] + (ear[2] - v.at[2]) * v.out[2]) / d) ** 1.4; } } }
-      if (v.kind === 'bell' || v.kind === 'run' || v.kind === 'line') { const l = this.w.lifts[+v.of], q = l.doors[0].hinge; v.at = v.kind === 'line' ? l.controls.find(c => c.id === 'phone')!.at : [q[0], q[1] + (v.kind === 'bell' ? -1 : 10) + l.state.pos, q[2] - 4]; }   // (with the car)
+      else if (alarms > (v.kind === 'horn' ? P.silenced : P.acked)) { want = v.loud; if (v.kind === 'horn') { if (v.out) { const d = dist(v.at, ear) || 1; want *= 0.3 + 0.7 * (0.5 + 0.5 * ((ear[0] - v.at[0]) * v.out[0] + (ear[1] - v.at[1]) * v.out[1] + (ear[2] - v.at[2]) * v.out[2]) / d) ** 1.4; } } }
+      if (v.kind === 'bell' || v.kind === 'run' || v.kind === 'line') { const l = this.w.lifts[+v.of], q = l.doors[0].hinge; v.at = v.kind === 'line' ? l.controls.find(c => c.id === 'phone')!.at : [q[0], q[1] + (v.kind === 'bell' ? -1 : 7) + l.state.pos, q[2] - 4]; }   // (with the car)
       if (v.tag && want && !this.seen(v.tag)) want = 0;
-      if (v.fade) { if (dist(v.at, ear) > reach) want = 0; else if (want) { want *= this.level(v.at, v.fade); if (want >= 0.002) { if (v.asked === undefined ? first-- > 0 : asks > 0 && v.asked <= this.round) { if (v.asked !== undefined) asks--; v.asked = this.round + 1; const d = dist(v.at, ear), t = v.own ? Math.max(0, 1 - v.own / (d || 1)) : 1; v.clear = v.own && d < v.own || !this.blocked(lerp3(ear, v.at, t)) ? 1 : (ear[1] > SLAB) !== (v.at[1] > SLAB) && !/^(horn|bell|run)$/.test(v.kind) ? UNDER : v.fade.through; } want *= v.clear; } } }
-      v.now = want < 0.002 ? 0 : want; if (!c || !bus) continue;
-      if (want < 0.002) { if (v.src) { const s = v.src; v.gain!.gain.setTargetAtTime(0, c.currentTime, 0.15); s.stop(c.currentTime + 0.8); v.src = undefined; } continue; }
+      if (v.fade) { if (want) { want *= this.level(v.at, v.fade); if (want >= QUIET) { if (v.asked === undefined ? first-- > 0 : asks > 0 && v.asked <= this.round) { if (v.asked !== undefined) asks--; v.asked = this.round + 1; const d = dist(v.at, ear), t = v.own ? Math.max(0, 1 - v.own / (d || 1)) : 1; v.clear = v.own && d < v.own || !this.blocked(lerp3(ear, v.at, t)) ? 1 : (ear[1] > SLAB) !== (v.at[1] > SLAB) && !/^(horn|bell|run)$/.test(v.kind) ? UNDER : v.fade.through; } want *= v.clear; } } }
+      v.now = want < QUIET ? 0 : want; if (!c || !bus) continue;
+      if (want < QUIET) { if (v.src) { const s = v.src; v.gain!.gain.setTargetAtTime(0, c.currentTime, 0.15); s.stop(c.currentTime + 0.8); v.src = undefined; } continue; }
       if (!v.src) {
         const b = this.buffers.get(v.sound); if (!b) continue;   // (not made yet: prepare)
         v.src = c.createBufferSource(); v.src.buffer = b; v.src.loop = true; v.gain = c.createGain(); v.gain.gain.value = 0; v.low = c.createBiquadFilter(); v.low.type = 'lowpass'; v.low.frequency.value = 20000; v.pan = c.createStereoPanner();
         v.src.connect(v.gain).connect(v.low).connect(v.pan).connect(bus); v.src.start(0, v.kind === 'horn' || v.kind === 'panel' ? 0 : Math.random() * b.duration);
       }
-      v.src.playbackRate.value = pitch; v.gain!.gain.setTargetAtTime(want, c.currentTime, v.fade ? 0.08 : v.kind === 'plenum' && !inside('plenum') ? 0.1 : 0.4);
+      v.src.playbackRate.value = pitch; v.gain!.gain.setTargetAtTime(want, c.currentTime, v.fade ? 0.08 : v.kind === 'plenum' && offPlenum > 0 ? 0.1 : 0.4);
       if (v.fade) { v.pan!.pan.setTargetAtTime(this.side(v.at), c.currentTime, 0.05); v.low!.frequency.setTargetAtTime(v.clear < 1 ? v.fade.muffle : 20000, c.currentTime, 0.12); }
     }
     if (asks > 0) this.round++;   // (all asked: the next round)
@@ -152,7 +157,7 @@ export class PlantSound {
       const s = this.sweeps[k], L = s.line; s.way += 13 * dt;
       if (s.way >= s.next) {
         let left = s.next, at = L.pts[L.pts.length - 1]; for (let j = 0; j + 1 < L.pts.length; j++) { const d = dist(L.pts[j], L.pts[j + 1]); if (left <= d) { at = lerp3(L.pts[j], L.pts[j + 1], left / (d || 1)); break; } left -= d; }
-        s.next += between(2.2, 5.5); if (dist(at, this.cam) < 48 && (at[1] > SLAB) === (this.cam[1] > SLAB) && this.seen(L.tag)) this.once(`duct_pop_${1 + this.turn++ % 4}`, at, between(0.55, 1), Math.min(1.1, Math.max(0.7, 1.15 - L.size / 180)) * between(0.88, 1.12), SHEET);
+        s.next += between(2.2, 5.5); if (dist(at, this.cam) < reachOf(SHEET) && (at[1] > SLAB) === (this.cam[1] > SLAB) && this.seen(L.tag)) this.once(`duct_pop_${1 + this.turn++ % 4}`, at, between(0.55, 1), Math.min(1.1, Math.max(0.7, 1.15 - L.size / 180)) * between(0.88, 1.12), SHEET);
       }
       if (s.way > s.length) this.sweeps.splice(k, 1);
     }

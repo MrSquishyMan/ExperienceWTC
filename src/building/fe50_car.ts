@@ -214,7 +214,7 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
     tk.turn([-i(3.7), i(4), 0], 'd', [[-i(0.14), i(0.42)], [0, i(0.5)]], SS, 'the roof station\'s switch: its nut', 'station'); let n = w.solids.length; box(tk, [-3.83, 3.95, -1], [-3.57, 4.5, -0.14], SS, 'the roof station\'s switch', 'station'); ctl('tinsp', 'inspection from the roof', -3.7, 4, 0.5, 1.2, n); say('INSP', -3.7, 2.75, 0.34); say('NORMAL', -3.7, 5.1, 0.34);
     tk.turn([-i(3.7), i(6.6), 0], 'd', [[-i(0.3), i(0.24)], [-i(0.1), i(0.34)], [0, i(0.34)]], 'lens_milk', 'the roof station\'s lamp: it has the car', 'tlamp');
     for (const [id, name, y] of [['tup', 'UP', 5.4], ['tdown', 'DOWN', 2.6]] as const) { tk.turn([0, i(y), 0], 'd', [[-i(0.25), i(0.82)], [0, i(0.86)]], SS, `the roof station's ${name}: its ring`, 'station'); n = w.solids.length; tk.turn([0, i(y), 0], 'd', [[-i(0.62), i(0.52)], [-i(0.52), i(0.64)], [-i(0.25), i(0.64)]], id === 'tup' ? 'enamel' : 'casing_cream', `the roof station's ${name} button`, 'station'); ctl(id, name, 0, y, 0.6, 1.1, n, { way: 0.3 }); say(name, 0, y - 1.45, 0.34); }
-    tk.turn([i(3.7), i(4), 0], 'd', [[-i(0.25), i(0.72)], [0, i(0.78)]], SS, 'the roof station\'s STOP: its ring', 'station'); n = w.solids.length; tk.turn([i(3.7), i(4), 0], 'd', [[-i(1.15), i(0.7)], [-i(1), i(1)], [-i(0.72), i(1.05)], [-i(0.66), i(0.5)]], 'sign_red', 'the roof station\'s STOP, a mushroom head', 'station'); tk.turn([i(3.7), i(4), 0], 'd', [[-i(0.66), i(0.42)], [-i(0.25), i(0.42)]], ST, 'its stem', 'station'); ctl('tstop', 'STOP', 3.7, 4, 1, 1.4, n, { way: 0.4 }); say('STOP', 3.7, 2.2, 0.34); }
+    n = pushPull(w, tk, 3.7, 4, 'the roof station\'s STOP', 'station'); ctl('tstop', 'STOP', 3.7, 4, 1, 1.4, n, { way: 0.4 }); say('STOP', 3.7, 2.2, 0.34); }
 
   // ---------------------------------------------------------------- under the car: the travelling cables, the compensating ropes' hitch, the alarm bell; the governor's rope beside it
   const U = kit('ASSUMED: under the car', 'under'), yb = -floor - 6;
@@ -272,6 +272,14 @@ export function governor(w: World, o: { x: number; front: number; top: number; p
   for (const s of [-1, 1]) box([x + s * 0.19, cy - 1.2, d0 - 0.8], [x + s * 0.6, cy + 1.2, d0 + 0.8], BK, 'the clamp on the governor\'s rope', 'arm');
 }
 
+/** a STOP that is pushed in to stop and pulled out to run: a red mushroom head on its stem, over a bright ring; the cab's and the roof's are the same one (the user, v2.19.15: "should match the one on the roof ... that push-pull
+ *  button switch thing"; it goes in 0.4": `way`).  -> its head's first piece */
+function pushPull(w: World, k: Kit, x: number, y: number, what: string, tag: string): number {
+  const at: V3 = [i(x), i(y), 0], fine = k.fine; k.fine = true; k.turn(at, 'd', [[-i(0.25), i(0.72)], [0, i(0.78)]], SS, `${what}: its ring`, 'ring'); const n = w.solids.length;
+  k.turn(at, 'd', [[-i(1.15), i(0.7)], [-i(1), i(1)], [-i(0.72), i(1.05)], [-i(0.66), i(0.5)]], 'sign_red', `${what}, a mushroom head`, tag); k.turn(at, 'd', [[-i(0.66), i(0.42)], [-i(0.25), i(0.42)]], ST, `${what}: its stem`, tag);
+  k.fine = fine; return n;
+}
+
 /** the car's stations: the operating panel on the west wall, the firemen's panel, the service cabinet and the telephone on the front wall (Manual No. 20, figures 2.43, 2.44) */
 function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: number; y0: number; y1: number }; tel: { w: number; y0: number; y1: number }; fp: { w: number; y0: number; y1: number } }, glow: Record<string, Solid[]>): Control[] {
   const { front } = CAR, IN = CAR.in, src = 'Manual No. 20, figure 2.44: F.E. 50\'s car operating panel', Z = 0.07;
@@ -294,8 +302,8 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
   /** letters painted on a face that stands `o` before the frame's */
   const flat = (k: Kit, s: string, x: number, y: number, h: number, o: number, ink: string, what: string, tag: string) => letter(new Kit(w, { ...k.f, o: k.at(0, 0, -i(o + 0.012)), d: k.f.d.map(v => -v) as V3 }, k.src, k.tag), s, i(x), i(y), i(h), i(0.012), ink, what, tag, false, false, true);
   /** a button that stands out: a ring, a round head on it, its letters flat on its front */
-  const proud = (k: Kit, x: number, y: number, r: number, o: number, text: string, h: number, what: string, tag: string, red = false) => {
-    k.fine = true; k.turn([i(x), i(y), 0], 'd', [[-i(0.2), i(r + 0.1)], [-i(0.14), i(r + 0.16)], [0, i(r + 0.16)]], SS, `${what}: its ring`, 'ring'); const n = w.solids.length, m = red ? 'sign_red' : BK, R = r;
+  const proud = (k: Kit, x: number, y: number, r: number, o: number, text: string, h: number, what: string, tag: string) => {
+    k.fine = true; k.turn([i(x), i(y), 0], 'd', [[-i(0.2), i(r + 0.1)], [-i(0.14), i(r + 0.16)], [0, i(r + 0.16)]], SS, `${what}: its ring`, 'ring'); const n = w.solids.length, m = BK, R = r;
     k.turn([i(x), i(y), 0], 'd', [[-i(o), i(R - 0.07)], [-i(o - 0.07), i(R)], [-i(0.2), i(R)]], m, `${what}: its head`, tag); k.fine = false;
     const L = text.split('/'); L.forEach((s, j) => flat(k, s, x, y + (L.length - 1 - 2 * j) * h * 0.66 - h / 2, h, o, 'enamel', `${what}: its letters`, `${tag}:letter`)); return n;
   };
@@ -325,7 +333,10 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
   // the four below them in one row (v2.19.13, the user: "you changed the configuration of the bottom 4 buttons": Manual No. 20, figure 2.44, measured by the floors' buttons over them): OPEN, CLOSE, EMERG CALL, STOP;
   // STOP is pushed in to stop and pulled out to run
   for (const [k, id, text, label] of [[-1.5, 'open', 'OPEN', 'open the door'], [-0.5, 'close', 'CLOSE', 'close the door'], [0.5, 'call', 'EMERG/CALL', 'emergency call'], [1.5, 'stop', 'STOP', 'stop']] as const) {
-    const st = id === 'stop', x = P4 / 2 + 0.08 + k * 1.82, y = Y(-1) - 3.75; add(id, label, at(x, y, st ? -1.1 : -0.6), OUT, st ? 1.05 : 0.85, proud(K, x + (st ? 0.1 : 0), y, st ? 0.68 : 0.56, st ? 1.2 : 0.62, text, st ? 0.27 : text.length > 6 ? 0.17 : 0.22, `the ${text.replace('/', ' ')} button`, id, st), { way: st ? 0.5 : 0.28 }); /* (v2.19.14, the user: "you also reverted the stop button design": its red head larger and standing well out again) */ }
+    const x = P4 / 2 + 0.08 + k * 1.82, y = Y(-1) - 3.75;
+    if (id !== 'stop') { add(id, label, at(x, y, -0.6), OUT, 0.85, proud(K, x, y, 0.56, 0.62, text, text.length > 6 ? 0.17 : 0.22, `the ${text.replace('/', ' ')} button`, id), { way: 0.28 }); continue; }
+    flat(K, text, x + 0.14, y - 1.62, 0.3, 0, BK, 'the STOP button: its name under it', 'ring'); add(id, label, at(x + 0.14, y, -1), OUT, 1.05, pushPull(w, K, x + 0.14, y, 'the STOP button', id), { way: 0.4 });
+  }
   // the read-out over the buttons: a dark window 3 1/2" x 1 3/4", in it three red figures of seven bars each (the user: "should utilize a red segmented display"); the bars that are out are just seen
   box(K, [P4 / 2 - 1.95, 76.7, -0.16], [P4 / 2 + 1.95, 78.9, 0], SS, 'the floor indicator\'s frame', 'window'); box(K, [P4 / 2 - 1.75, 76.9, -0.18], [P4 / 2 + 1.75, 78.7, -0.16], BK, 'the floor indicator\'s window', 'window');
   figures(w, K, P4 / 2, 77.8, 0.62, 0.36, 1.08, 0.072, 0.18, glow);
