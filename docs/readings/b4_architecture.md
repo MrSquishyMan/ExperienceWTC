@@ -1,0 +1,129 @@
+# B4 (Sub-level 3, El 264'-0"), the architecture: what the sheets say (v2.20.0, read 2026-12-28)
+
+Nothing is built from this yet.  Strings are from the east and the south reference lines: x = 103.583 - E, z = 103.583 - N.  **Closes** = the chain adds up to a second figure on the sheet or to the concrete sheet's.
+Method: the scans are two-colour and worn, so no smeared figure is taken alone: it stands only where its chain closes, or where A-A-10, A-A-11 and SCA-3 / SCA-4 agree.  To choose between two readings of a
+smeared figure the drawn line was measured (A-A-10 registered on 155 columns); no wall takes its place from a measurement.
+
+## The sheets
+| Sheet | What | Revision |
+|---|---|---|
+| **A-A-10** | Sub-level 3 floor plan, 1/8" | 14 (7-17-73) |
+| **A-A-11** | core plans of Sub-levels 3, 4, 5, 1/4" | 9 (1970) |
+| **A-A-18** | Stair J-4, plan at El 264, section A-A | 11 |
+| A-A-4 / A-A-6 | finishes / doors, bucks, lintels | 19 / 33 |
+| A-A-12, A-A-13 | B3 above | 17, 9 |
+| SCA-3 / SCA-4 / SA-4 | concrete of the core / of the floor / steel | 1 (1-17-69) / 2 / 6 |
+| M-A-9 / P-A-5 / E-A-4 | mechanical / plumbing / light and power | 7 (7-31-73) / 5 / 1 (12-18-67) |
+| L-A-14 | F.E. 50 | 3 |
+| A-J-24 | the sub-grade north of the tower: elevator lobby | 20 |
+| Storage space survey, SUB-B4-AB (late; marked confidential: cited only) | the storage divided among tenants | - |
+A-A-5 is the finish schedule of the zones above Floor 7: nothing of B4.  **E-A-4 (1967) draws an older southwest** (a corridor along the south wall to a lobby by K-1), which A-A-10 (1973), M-A-9 and P-A-5 no longer have: A-A-10 governs.
+
+## Finishes (A-A-4, El 264; base: none everywhere)
+| Room | Floor | Walls | Ceiling |
+|---|---|---|---|
+| Stair 3, J-4 and their vestibules | dustproof concrete | masonry, painted | concrete, painted |
+| **Corridor** | **vinyl asbestos** | **glazed face block** | **acoustic tile** |
+| Tenant storage | concrete | masonry, painted | concrete, unfinished |
+| Electric closet C | concrete | masonry, unfinished | concrete, unfinished |
+| Janitor's closet | concrete | spray glazed coating | acoustic tile |
+| A.C. transfer plenums, plenums | concrete | cement parging | unfinished |
+| A.C. fan room, elevator pits | concrete | masonry, unfinished | unfinished |
+The closet by Stair 3 is not listed.  A-A-10 note 8, A-A-4, A-A-11 note 7: glazed face concrete block in place of the 2" facing tile and its backing, the whole as thick (6" + 2" = 8").
+
+## The core (A-A-11)
+**Corridor, E - W:** 99'-11", 6", 2", 100'-7", 6'-0", 106'-7", 2", 6", 107'-3".  Closes; the columns' steel (505, 504 ...) is flush with 99'-11" and 107'-3".
+**Pits' line, N to S:** 146'-8", 6", 146'-2", 4'-1", 142'-1", 6", **141'-7"**, 13'-11 1/2", 127'-7 1/2", 6", **127'-1 1/2"**, 19'-7 1/2", 107'-6", 6", **107'-0"**, 9'-11", **97'-1"**, 4" (the doors), 6", 2", **96'-1"**, 15'-10 1/2", 80'-2 1/2", 2", 80'-0 1/2",
+6", **79'-6 1/2"**, 13'-8", 65'-10 1/2", 6", 65'-4 1/2", 3 1/2", **65'-1"**, 4'-1", 61'-0", 6", **60'-6"**.  Closes from end to end, and with SCA-3's 146'-2", 142'-1", 107'-0", 97'-1", 80'-0 1/2", 65'-1", 61'-0"; the 904 row's steel stands on 79'-6".
+| Piece | Strings |
+|---|---|
+| North pit (PE 16, CE 17) | E 107'-3" + 20'-8" = 127'-11", 6" |
+| Steam shaft by 503 | E 127'-1", 8'-10", 118'-3", 6", 117'-9" (SCA-3: 118'-3") |
+| Pipe shaft by 504 | 1'-0" clear, 6" wall; "slab over after pipes are in place" |
+| Hose cabinet by 604 | box 1'-7" clear, 6": E 108'-10" / 109'-4"; cabinet 2'-5" wide, N 126'-4 1/2" - 123'-11 1/2"; box's south wall 123'-11 1/2" / 123'-5 1/2" |
+| A.C. shaft by 506 | E 85'-4", 6", 84'-10", 4'-10", 80'-0"; N as the row, 6" walls |
+| F.E. 50 | E 116'-9" / 107'-3", N 107'-0" / 97'-1"; its south wall 96'-9" / 96'-3" block, tile to 96'-1"; entrance as B6's |
+| South pit (PE 7, CE 6) | E as the north pit |
+| Behind it | E 127'-2", 6'-9", 120'-5", **8" of slab**, 119'-9", 10'-9", 109'-0" (SCA-3: "119'-9"", 8") |
+| CE 5's pit | E 99'-11", 10'-1", 89'-10", 2", 89'-8", 6", 89'-2", 9'-11", 79'-3", 6", 78'-9".  Closes |
+| A.C. pipe shaft beside it | N 65'-10 1/2" + 4'-11" = 70'-9 1/2", 6", 71'-3 1/2" (SCA-3: 70'-10 1/2") |
+| Pipe shaft by 1005 | E 97'-10", 1'-0", 96'-10", 6", 96'-4" (SCA-3 the same) |
+| A.C. shaft by 1006 | E 96'-4" less 6'-3" = 90'-1", 6", 89'-7", 9'-6", 80'-1" (SCA-3: 89'-7") |
+| Hose cabinet by 905 | box 2'-0" clear, 6": E 97'-11" / 97'-5"; cabinet 2'-5" wide, N 83'-1" - 80'-8" (worn, +-1") |
+| Wide corridor | E 100'-7" + 17'-2 1/2" = 117'-9 1/2", 2", 6", 118'-5 1/2" |
+| Janitor's closet | E 118'-5 1/2" + 10'-2 1/2" = 128'-8", 6"; N 80'-0 1/2" + 2'-0" + 6" + 3'-0" = 85'-6 1/2", 6".  SCA-3's sunk slab is this room exactly: 128'-8", 118'-5 1/2", 85'-6 1/2", 80'-0 1/2".  "Hung ceiling (+8'-0"); top of slab (-0'-2"); fin. fl. (+0'-0"); membrane waterproofing at top of slab" |
+| **Stair 3, the flight up** | E 99'-11", 4'-9 1/2", 95'-1 1/2", 4", 94'-9 1/2", 4'-9 1/2", 90'-0", 6"; N 126'-8 1/2", 4'-9 1/2", 121'-11", 5'-6 1/2", 116'-4 1/2", 7'-8 1/2", 108'-8", 6", 108'-2" (the stair built in v2.9.4 stands on the same) |
+| A.C. shaft beside it | E 89'-6", 5", 89'-1", 1'-9", 87'-4", 6", 86'-10"; N 126'-8 1/2", 5'-4", 121'-4 1/2", 6" (SCA-3: 89'-1", 87'-4", 126'-8 1/2", 121'-4 1/2") |
+| Closet | N 108'-2", 6'-0 1/2", 102'-1 1/2", 6" |
+| Electric closet C | N 101'-7 1/2", 5'-0", 96'-7 1/2", 6", 96'-1 1/2"; E 99'-11", 7'-5", 92'-6", 4" of curb, 92'-2", 2'-2", 90'-0", 1'-5", 88'-7"; opening N 101'-3 1/2" - 96'-11 1/2" (as B5's and B3's); curb 2" high, 4" wide (its height worn: as B5's); "slab over after cond. are in place" |
+| **Stair 3, the flights down** | E 88'-7" / 88'-1", 4'-9 1/2", 4", 82'-11 1/2", 4'-9 1/2", 78'-2", 6", 77'-8"; N 115'-8", 6", 115'-2", 7'-2", 108'-0", 10'-3 1/2", 97'-8 1/2", 4'-9 1/2", 92'-11", 6", 92'-5"; "3'-0" high guard rail" (built) |
+"4" block partition up to under side of stair" under the flight up, at N 121'-11" and on under its inner string (dashed), as at B6.
+**In the pits:** buffer support steel, top (+0'-6"); north: a 2'-0" wide 70 deg. iron stair up to a grating at El 272'-0"; south and CE 5: iron ladders.  They go with the elevators.
+
+## Doors (type / buck, hardware)
+| Where | Mark |
+|---|---|
+| corridor to storage: by 504, 505, west of F.E. 50's landing, by 805, by 1004, 1005 | A-2 / R 11 |
+| Stair 3 | A-7 / R 5 |
+| closet by 705 | A-4 / R 10 (opens 180 deg.) |
+| electric closet C, on its south side | C-13 / P 1 |
+| janitor's closet | C-8 (?) / R 10 |
+| pits: north / south / CE 5 | A-3 / Y 1; A-3 / R1 1; A-3 / Y 1 |
+| plenums: NW by 430, SW by 424 | A-3 / Z1 1, over an 8" high concrete curb |
+| corridor to the elevator lobby, 133 - 136 | pair B-8 / S 12, 5'-0" x 7'-0" in a 6'-0" bay; A-A-6: louver at El 264 |
+| south lobby to the vestibule / vestibule to the refrigeration plant's stair | A-7 / R 10; A-7 / P 11 |
+| A.C. fan room | A-1 / P 4 (?), over a curb |
+| J-4: north / stair / south | A-2 / P 3 (?); P 7; P 11 |
+A-1 2'-6"; A-2, A-3, A-4 3'-0"; A-7 3'-9"; all x 7'-0" x 1 3/4".  Buck R: 6" block with glazed face block on one side.  R1: four-sided, gasket, sill as Y.
+
+## The rest of the floor (A-A-10)
+**Outer wall:** 6" block, N 208'-5" / 208'-11" and E the same, mirrored south and east (1'-7" + 2'-10" + 6" from the reference line: -1'-3" / -1'-9").  The south and east walls are *drawn* 14" further out than written: the strings govern, as at B6.
+Inside skins at the braced bays 6", as at B6.  "Glazed block" on the south wall's outer face.  Bay ends: columns' lines xx3'-7".
+**North:** between 130 and 136, 8": facing tile on the lobby's side.
+| Shaft | Along the wall | From the wall |
+|---|---|---|
+| 112 - 121 | E 165'-2", 6", 1'-7", 163'-1", three of 9'-0" with 1'-0" between, 134'-1", 1'-7", 132'-6", 6", 132'-0" | 205'-7", 3'-8", 201'-11", 6" |
+| 124 - 127 | E 125'-2", 6", 124'-8", 1'-7", 123'-1", 9'-0", 114'-1", 6", 113'-7" | 205'-7", 4'-6", 201'-1", 6" |
+| by 130 | E 113'-1" - 107'-3" | 202'-7", 4" |
+| 136 - 139 | E 84'-8" (lobby's 84'-10" tile), 1'-7", 83'-1", 9'-0", 74'-1", 6" | 201'-9"; 201'-1" - 198'-9"; 1'-4", 197'-5", 6", 196'-11" |
+| 142 - 148 | E 63'-7", 6", 63'-1", 9'-0", 1'-0", 53'-1", 9'-0", 44'-1", 1'-7", 42'-6", 6", 42'-0" | 201'-1", 6" |
+| 206 - 215 | N 183'-1", 174'-0 1/2", 11", 173'-1 1/2" ... 154'-0 1/2", 6" | E 5'-9", 6" |
+| 218 - 230 | N 143'-7 1/2", 6", then 9'-0 1/2", 1'-0", 133'-1", 9'-0", 1'-0", 123'-1", 9'-0", 114'-1", 10'-0", 104'-1", 6" | E 5'-7", 6" (openings 3'-7" and 5'-3") |
+| 233 - 239 | N 93'-7", 6", 93'-1", 9'-0", 1'-0", 83'-1", 9'-0", 74'-1", 6" | E 4'-9", 6" |
+| 245 - 251 | N 45'-2", 6", 1'-7", 43'-1", 9'-0", 34'-1", 6" | E 5'-5", 6" |
+| 254 - 257 | N 23'-7", 6", 23'-1", 9'-0", 14'-1", 6" | E 8'-3", 6" |
+| 345 - 339 | E 153'-7", 6", 153'-1", 9'-0", 1'-0", 143'-1", 9'-0", 134'-1", 6" | N 7'-7", 6" |
+| 333 - 315 | E 115'-2", 6", 114'-8", 1'-7", 113'-1", five of 9'-0" with 1'-0" between, 64'-1" ..., 54'-1", 1'-7", 52'-6", 6" | N 7'-7", 6" |
+| 309 - 303 | E 34'-9 1/2" ... 33'-1 1/2", 9'-0", 1'-1", 23'-0 1/2", 9'-0", 1'-0", 6", 12'-6" (worn: to be closed before it is built) | N 7'-7", 6" |
+| 436 - 439 | N 133'-7", 6", 133'-1", 9'-0", 124'-1", 6" | E 204'-1", 6" |
+| 424 - 412 | N 82'-11", 8'-10 1/2", 74'-0 1/2", 11", 9'-1", 11", 9'-1", 54'-0 1/2", 6'-4", 47'-8 1/2", 3'-8", 11", 3'-8", 39'-5 1/2", 6" | E 205'-7", 2'-4", 203'-3", 6" (SCA-4: "203'-3"") |
+Every one agrees with SCA-4's openings where that sheet writes them.
+**Corridor's north lobby:** E 106'-7" - 84'-10" (21'-9"), its east wall 84'-10", 84'-8", 84'-2"; N 205'-0" (tile), 7'-5", 197'-7", 2", 6", 196'-11"; floor El 264'-6", the ramp 12'-0" down to 264'-0".
+**Corridor's south lobby:** N 8'-3" (tile), 6'-0", 14'-3", 2", 6", 14'-11"; E 100'-7" to 114'-6".  **Vestibule:** E 123'-8", 6", 123'-2", 8'-0", 115'-2".  A 4'-0" wide open riser steel stair goes down from it to the plant's El 257'-0", outside the tower's wall.
+**A.C. transfer plenums (6" on the plenum's side, 2" insulation, 4"; 1" parging):** east wall E 169'-2" / 168'-2" (36'-3" from the west skin, flush with 501's and 1001's block); NW: north wall N 194'-4" / 193'-4", the strip by 101 E 200'-5" / 199'-5",
+its south end N 105'-1" / 104'-1", west wall south of the shaft E 194'-8" / 193'-8"; SW: north wall N 83'-11" / 82'-11".
+**The two A.C. shafts:** E 194'-8", 6" curb, 194'-2", 24'-0", 170'-2", 1'-0", 169'-2", 13'-6", 155'-8", 1'-0", 154'-8"; NW: N 143'-7", 6" curb, 143'-1", 18'-10", 124'-3", 1'-0", 123'-3"; its east half 142'-1", 1'-0", 141'-1", 11'-7", 129'-6", 1'-0", 128'-6", 4'-3", 124'-3";
+SW the mirror (N 82'-11" ... 63'-7", curb to 64'-1").  "8" high conc. curb with 3'-0" high guard rail over" on the open sides.  **Pipe shafts** by 501, 1001: 4'-1" x 3'-6" (E 168'-2" - 164'-8"), 6".
+**A.C. fan room:** E 14'-1", 6", 13'-7", 12'-0", 1'-7"; N to 183'-1" (south wall 183'-7" / 183'-1"); in its west wall a louver 9'-0" long, N 194'-8" - 185'-8" (2'-6" and 2'-7" beside it), "top of louver frame to underside of beam above".  Corner by 159 and 201: 6" walls, no strings.
+**J-4:** A-A-18, El 264.  16 R up, 17 R down; walls as at B5 and B6.
+**The west wall and the plenums (A-A-10 with M-A-9, which names them "fresh air intake transfer plenum"):** drawn solid (this contract's block): 454 - 445, 430 - 427 and 424 - 409 with both skins or a shaft, the outer wall on to 406; in outline, 3'-6" out to out (= 208'-11" less 205'-5", the two
+6" skins' faces): 445 - 439, 433 - 430, 409 - 403, 357 - 351.  An outline is read as the same enclosure round the bracing, under another contract or parged: ASSUMED.  **Open to the sub-grade:** the NW plenum between 459 and 457 (to an A.C. shaft outside the wall) and between 436 and 433 (6'-6" clear);
+the storage between 427 and 424; the SW plenum between 403 and 401 and across the corner to 359.  The SW plenum runs south to the tower's south wall, its east wall (E 169'-2" / 168'-2") with it.  Inside skins outside the shafts: 130 - 136, 139 - 142, 151 - 160, 203 - 206, 215 - 218, 230 - 233, 239 - 245, 251 - 254, 348 - 345, 339 - 336.
+**Northeast:** from 159's block a 6" wall south, then east to 201's: the tower's corner is outside it.  **Northwest, southeast:** 6" on the slant, 101 - 459 and 301 - 259.
+**Corridor's ceiling:** suspended, 2 hr rated, +8'-0" at both lobbies and the wide part, +7'-6" between; air-transfer openings over it in both walls; recessed fixtures 10'-0" and 11'-0" apart.
+
+## What stands and is not on its strings (B4's concrete, built v2.2.21 - v2.6.1)
+| Place | Built | Strings |
+|---|---|---|
+| strip of slab between the two shafts by 1003 | E 119'-9" - 119'-1" | E 120'-5" - 119'-9" (SCA-3's "8"" and "119'-9""; A-A-11) |
+| the sunk slab under the janitor's closet | to E 117'-6 1/2", N 80'-4" | to E 118'-5 1/2", N 80'-0 1/2" |
+| the two plenum openings | N 142'-8 1/2" and 64'-5 1/2"; 124'-0" and 83'-1 1/2" ("measured") | N 143'-1" and 64'-1"; 124'-3" and 82'-11" |
+| the openings by 424 - 412 | E 203'-1" / 203'-7", N 48'-1" - 39'-1" ("measured") | E 203'-3", N 47'-8 1/2" - 39'-5 1/2" |
+| the corridor's ramp and lobby floor | west edge E 106'-5" | the block's face, E 106'-9" ("the width of the corridor between the 6" CMU walls": the user) |
+
+## The questions to the user, each with what is done unless they say otherwise
+1. **The concrete above:** put on its strings (all are inches; no beam moves).
+2. **Tenant storage:** left open, as A-A-10 has it; the survey's tenants' partitions are fit-outs (RULES 42).
+3. **The five openings to the sub-grade on the west side** (the plenums' and the storage's): left open as drawn; a plain stop at the tower's line, marked as not on the sheets, until the sub-grade is built.
+4. **The colours** of the corridor's glazed block and vinyl tile: no source found.  Cream block and a light grey-beige tile, ASSUMED.
+5. **The elevator pits' ladders, stair and buffer steel:** with the elevators.
