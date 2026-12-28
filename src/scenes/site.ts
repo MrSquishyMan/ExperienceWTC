@@ -29,6 +29,7 @@ import { buildLouvres } from '../building/louvres';
 import { buildB6Pads } from '../building/b6_pads';
 import { buildB6Walls } from '../building/b6_walls';
 import { buildB4Walls } from '../building/b4_walls';
+import { buildB4Ceiling } from '../building/b4_ceiling';
 import { buildB6Lights } from '../building/b6_lights';
 import { buildDampers } from '../building/dampers';
 import { buildFe50 } from '../building/fe50';
@@ -119,6 +120,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildB6Pads(w).notes);   // v2.14.9: the mechanical rooms' concrete pads at B6 (A-A-8, A-B-8)
   report.notes.push(...buildB6Walls(w).notes);   // v2.15.1: the masonry and the doors of B6 and of B5's rooms (A-A-8, 9, 11, 18)
   report.notes.push(...buildB4Walls(w).notes);   // v2.20.1: B4's masonry and doors (A-A-10, 11, 18)
+  report.notes.push(...buildB4Ceiling(w).notes);   // v2.20.2: its corridor's ceiling, fixtures and floor
   report.notes.push(...buildDampers(w).notes);   // v2.15.26: the dampers in the plenum's openings (M-A-2, M-A-158)
   report.notes.push(...buildB6Lights(w).notes);   // v2.15.7: their lights and signs (E-A-2, E-A-3)
   report.notes.push(...buildFe50(w).notes);   // v2.15.8: F.E. 50's entrance and pit (A-AB-240, A-A-11, L-A-14)

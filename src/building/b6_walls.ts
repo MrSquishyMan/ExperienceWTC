@@ -17,11 +17,11 @@ interface DoorDef { name: string; axis: string; n: number[]; m: number; w: numbe
 /** a level's walls as its generator writes them */
 export type WallData = { srcs: string[]; boxes: [number, number, number, number, number, number, string, number][]; prisms: { axis: string; n: number[]; pts: P2[]; kind: string; src: number }[]; polys: { pts: P2[]; bot: number; top: number; kind: string; src: number }[]; doors: DoorDef[] };
 /** the faces' paint (tools/plans/b6_paint.ts): two letters for each piece */
-export interface Paint { boxes: string; prisms: string; polys: string; split: unknown }
+export interface Paint { boxes: string; prisms: string; polys: string; split: unknown; /** v2.20.2: what the codes 1, 2, 3 are (B6's: yellow, cream, parging) */ mats?: [string, string, string]; /** code 1 (B4's glazed block): under `band` this material, over `top` bare block (El) */ band?: { el: number; mat: string }; top?: number }
 const IN = 1 / 12, MAT: Record<string, string> = { cmu: 'cmu', parge: 'concrete', insul: 'rigid_insul', concrete: 'concrete', edge: 'concrete', curb: 'concrete', lintel: 'steel_primer', grout: 'concrete', fire: 'sfrm', stop: 'plywood' };
 
 /** v2.15.9: the paint (tools/plans/b6_paint.ts): a letter for each piece, two bits a side: 1 the room's yellow, 2 the stairs' and corridor's cream, 3 cement parging (v2.15.25: the plenum and the A.C. shafts); +a, -a (a box: +x, -x, then +z, -z) */
-const coat = (code: number, sides: V3[]) => { const y: V3[] = [], c: V3[] = [], p: V3[] = []; sides.forEach((d, i) => { const v = (code >> (2 * i)) & 3; if (v === 1) y.push(d); if (v === 2) c.push(d); if (v === 3) p.push(d); }); return [...(y.length ? [{ mat: 'cmu_yellow', dirs: y }] : []), ...(c.length ? [{ mat: 'cmu_cream', dirs: c }] : []), ...(p.length ? [{ mat: 'concrete', dirs: p }] : [])]; };
+const coat = (code: number, sides: V3[], M: Paint['mats'] = ['cmu_yellow', 'cmu_cream', 'concrete']) => { const y: V3[] = [], c: V3[] = [], p: V3[] = []; sides.forEach((d, i) => { const v = (code >> (2 * i)) & 3; if (v === 1) y.push(d); if (v === 2) c.push(d); if (v === 3) p.push(d); }); return [...(y.length ? [{ mat: M[0], dirs: y }] : []), ...(c.length ? [{ mat: M[1], dirs: c }] : []), ...(p.length ? [{ mat: M[2], dirs: p }] : [])]; };
 const code = (list: string, i: number) => parseInt(list.slice(2 * i, 2 * i + 2), 16) || 0, SIDES: V3[] = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]];
 
 interface OnDoor { kind: string; lines: string[]; door: string; on?: string; base?: number; side?: number; m?: number }
@@ -33,15 +33,19 @@ export function buildWalls(w: World, D: WallData, T: string, name: string, P?: P
   // (a piece that runs past a cross wall, cut at it: each room's part has its own paint)
   const SPLIT = PAINT.split as unknown as Record<string, { ax: number; at: number[]; code: string } | undefined>;
   const parts = D.boxes.flatMap((b, i) => { const q = SPLIT[i]; if (!q) return [{ b, k: code(PAINT.boxes, i) }]; const P = [b[q.ax] as number, ...q.at, b[3 + q.ax] as number]; return P.slice(1).map((e, n) => { const p = [...b] as (number | string)[]; p[q.ax] = P[n]; p[3 + q.ax] = e; return { b: p as unknown as typeof b, k: code(q.code, n) }; }); });
-  for (const { b: [x0, e0, z0, x1, e1, z1, kind, s], k } of parts)
-    w.solid({ paint: coat(k, SIDES), c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat: MAT[kind], src: D.srcs[s], tag: kind === 'edge' ? 'arch:b5:edge' : `${T}:${kind}` });   // (edge: the roofs' concrete out to the walls' faces)
+  const M = PAINT.mats, all = parts.flatMap(({ b, k }) => {     // (the glazed block's band and its top: a piece is cut there, its courses run on)
+    const one = [0, 2, 4, 6].some(i => ((k >> i) & 3) === 1), at = [PAINT.band?.el, PAINT.top].filter((v): v is number => v !== undefined && one && v > (b[1] as number) + 1e-4 && v < (b[4] as number) - 1e-4), P = [b[1] as number, ...at, b[4] as number];
+    return P.slice(1).map((e, n) => { const p = [...b] as (number | string)[]; p[1] = P[n]; p[4] = e; const m = (P[n] + e) / 2, over = PAINT.top !== undefined && m > PAINT.top; let c = k; if (over) for (const i of [0, 2, 4, 6]) if (((c >> i) & 3) === 1) c &= ~(3 << i); return { b: p as unknown as typeof b, k: c, M: (M && PAINT.band && m < PAINT.band.el ? [PAINT.band.mat, M[1], M[2]] : M) as Paint['mats'] }; });
+  });
+  for (const { b: [x0, e0, z0, x1, e1, z1, kind, s], k, M } of all)
+    w.solid({ paint: coat(k, SIDES, M), c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat: MAT[kind], src: D.srcs[s], tag: kind === 'edge' ? 'arch:b5:edge' : `${T}:${kind}` });   // (edge: the roofs' concrete out to the walls' faces)
   // (block cut on a slant, round the bracing: a piece of the wall's own plane, as thick as its layer)
   for (const [i, p] of D.prisms.entries()) {
     const m = (p.n[0] + p.n[1]) / 2, r = Math.SQRT1_2, [O, X]: [V3, V3] = p.axis === 'x' ? [[0, 0, m], [1, 0, 0]] : p.axis === 'z' ? [[m, 0, 0], [0, 0, 1]] : [[m * r, 0, m * r], [r, 0, -r]];   // ('d': the northwest corner's, at 45 deg)
-    polyPlate(w, O, X, [0, 1, 0], p.pts.map(q => [q[0], yOf(q[1])] as P2), p.n[1] - p.n[0], { mat: MAT[p.kind], src: D.srcs[p.src], tag: `${T}:${p.kind}`, seams: 15, paint: coat(code(PAINT.prisms, i), p.axis === 'x' ? [[0, 0, 1], [0, 0, -1]] : p.axis === 'z' ? [[1, 0, 0], [-1, 0, 0]] : [[r, 0, r], [-r, 0, -r]]) });
+    polyPlate(w, O, X, [0, 1, 0], p.pts.map(q => [q[0], yOf(q[1])] as P2), p.n[1] - p.n[0], { mat: MAT[p.kind], src: D.srcs[p.src], tag: `${T}:${p.kind}`, seams: 15, paint: coat(code(PAINT.prisms, i), p.axis === 'x' ? [[0, 0, 1], [0, 0, -1]] : p.axis === 'z' ? [[1, 0, 0], [-1, 0, 0]] : [[r, 0, r], [-r, 0, -r]], M) });
   }
   const ds: V3[] = [...SIDES, [Math.SQRT1_2, 0, Math.SQRT1_2], [-Math.SQRT1_2, 0, -Math.SQRT1_2]];
-  for (const [i, p] of D.polys.entries()) polyPlate(w, [0, yOf((p.bot + p.top) / 2), 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: MAT[p.kind], src: D.srcs[p.src], tag: `${T}:${p.kind}`, paint: coat(code(PAINT.polys, i), ds.slice(4)) });
+  for (const [i, p] of D.polys.entries()) polyPlate(w, [0, yOf((p.bot + p.top) / 2), 0], [1, 0, 0], [0, 0, 1], p.pts, p.top - p.bot, { mat: MAT[p.kind], src: D.srcs[p.src], tag: `${T}:${p.kind}`, paint: coat(code(PAINT.polys, i), ds.slice(4), M) });
   for (const d of D.doors) door(w, d, T);
   return { notes: [`${name}: ${D.boxes.length + D.prisms.length + D.polys.length} pieces of masonry, ${D.doors.length} doors`] };
 }

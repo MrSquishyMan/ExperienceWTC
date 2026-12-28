@@ -1,12 +1,14 @@
 """Scans made for Unreal out of what may be handed on (v2.15.15): assets/scans/<id>_{a,n,d}.webp, laid out as the others there (rows upwards; build_site.py reads them so).
-  python tools/materials/unreal_scans.py
+  python tools/materials/unreal_scans.py            (python tools/materials/unreal_scans.py glazed: the glazed block, the vinyl and the acoustic tile alone)
   cmu_plain   the block wall's relief as plain block has it: flat faces, joints struck 1/8" back, a little grain.  (The scan's own relief is split-face block's, rough as rock: the
               towers' was plain, the user's photographs.)  Normals and roughness; the colour stays the scan's
   cmu_paint   the same wall under paint: the colour near white with the block's light and dark at 45% (as assets/page/cmu_paint.webp; the paint's own colour is the material's tint),
               the grain half filled, a semi-gloss sheen
+  cmu_glazed  (v2.20.2) glazed face block, B4's corridor (A-A-10 note 8): the same wall, each face smooth and nearly flat under its fired glaze (a wave of a few thousandths, no grain), its edge eased into the
+              joint, the joints struck and grey; near white, the glaze's colour is the material's tint; also the page's (assets/page/cmu_glazed.webp).  Its make: ASSUMED, no sheet gives it
   sfrm        the sprayed mineral fibre: the page's (assets/page/sfrm.webp, made by page_textures.py), v2.15.17: lumpy, 5/8" deep
 Both walls are 5 blocks by 8 courses a repeat, 80" x 64" (tools/unreal/export.ts lays them so, a course joint on the model's zero)."""
-import os, numpy as np
+import os, sys, numpy as np
 from PIL import Image
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); D = os.path.join(ROOT, 'assets', 'scans'); N = 1024
 lin = lambda a: np.where(a <= .04045, a / 12.92, ((a + .055) / 1.055) ** 2.4)
@@ -32,6 +34,26 @@ for c in range(8):
 joint = blur(joint, 1.1); grain = blur(lum, .8) - blur(lum, 5); r = np.random.default_rng(3); fine = blur(r.standard_normal((N, N)), .9); fine /= fine.std()
 wall = lambda g: -.125 * joint + g * (.012 * np.clip(grain / grain.std(), -2, 2) + .006 * fine) * (1 - joint)
 ao = 1 - .45 * joint
+wave = blur(np.random.default_rng(21).standard_normal((N, N)), 26); wave /= wave.std(); fleck = blur(np.random.default_rng(22).standard_normal((N, N)), .7); fleck /= fleck.std(); J = np.zeros((N, N))
+for c in range(8):                                                       # (stack bond, as in the photograph of the orange elevator lobby: 1WTC, October 2000; the courses where the scan has them)
+    y0 = R0 + 128 * c; u = np.min([np.abs((np.arange(N) - 35 - k * N / 5 + N / 2) % N - N / 2) for k in range(5)], 0); J = np.maximum(J, half((rows - y0 + N / 2) % N - N / 2, 2.6)[:, None]); J = np.maximum(J, half(u, 2.1)[None] * ((rows - y0) % N < 128)[:, None])
+J = np.clip(blur(J, 1.0) * 1.3, 0, 1)
+save('cmu_glazed', 'n', normal(-.125 * J + .004 * wave * (1 - J), 80 / N, 64 / N), 92); save('cmu_glazed', 'd', np.stack([1 - .3 * J, .16 + .72 * J, np.zeros((N, N))], 2), 92)
+g = np.clip(.88 * (1 + .012 * fleck) * (1 - J) + .50 * (1 + .03 * fleck) * J, 0, 1); save('cmu_glazed', 'a', srgb(g)[..., None].repeat(3, 2), 85)
+Image.fromarray((np.roll(srgb(g), -R0, 0) * 255 + .5).astype(np.uint8)).convert('RGB').save(os.path.join(ROOT, 'assets', 'page', 'cmu_glazed.webp'), quality=80, method=6)
+print('glazed, mean linear', round(float(g.mean()), 3))
+tone = lambda c: 1.8 * c / (1 + .8 * c); page = lambda name, c: Image.fromarray((np.clip(srgb(tone(np.clip(c, 0, 1))), 0, 1) * 255 + .5).astype(np.uint8)).convert('RGB').save(os.path.join(ROOT, 'assets', 'page', name + '.webp'), quality=80, method=6)
+noise = lambda seed, s: (lambda n: n / n.std())(blur(np.random.default_rng(seed).standard_normal((N, N)), s))
+# the vinyl asbestos tile, 4 ft a repeat: 12" tiles laid butt, each marbled its own way, the grain turned from tile to tile; near black, waxed
+f = np.fft.fftfreq(N); streak = lambda seed, sx, sy: (lambda q: q / q.std())(np.real(np.fft.ifft2(np.fft.fft2(np.random.default_rng(seed).standard_normal((N, N))) * np.exp(-2 * np.pi ** 2 * ((sx * f[None]) ** 2 + (sy * f[:, None]) ** 2)))))
+ii, jj = np.meshgrid(np.arange(N) // 256, np.arange(N) // 256); odd = (ii + jj) % 2; mar = np.where(odd, streak(31, 11, 3), streak(32, 3, 11)); each = np.random.default_rng(33).normal(0, .05, (4, 4))[jj, ii]
+d0 = np.minimum(np.minimum(np.arange(N) % 256, 255 - np.arange(N) % 256)[None], np.minimum(np.arange(N) % 256, 255 - np.arange(N) % 256)[:, None]); seam = np.clip(1.4 - d0, 0, 1)
+v = .05 * (1 + each + .07 * np.clip(mar, -2, 2.6) + .05 * noise(34, .7)) * (1 - .7 * seam); v = v[..., None] * np.array([1, 1, 1.12]); save('vinyl', 'a', srgb(v), 85); page('vinyl', v)
+save('vinyl', 'n', normal(-.012 * seam + .0012 * noise(35, 40), 48 / N, 48 / N), 92); save('vinyl', 'd', np.stack([1 - .2 * seam, .34 + .03 * np.clip(noise(36, 12), -2, 2) + .2 * seam, np.zeros((N, N))], 2), 92)
+# the acoustic tile's face, 3 ft a repeat: mineral fibre with short fissures and pinholes, white (its joints are the model's own)
+fis = np.clip((streak(41, 7, 2.2) + .35 * noise(42, 1.2) - 1.75) * 1.6, 0, 1); pin = np.clip((noise(43, 1.1) - 2.9) * 2.5, 0, 1); hole = np.maximum(fis, pin); c = .74 * (1 - .5 * hole) * (1 + .012 * noise(44, .8)); c = c[..., None] * np.array([1, 1, .975])
+save('acoustic', 'a', srgb(c), 85); page('acoustic', c); save('acoustic', 'n', normal(-.05 * blur(hole, .8), 36 / N, 36 / N)); save('acoustic', 'd', np.stack([1 - .4 * hole, np.full((N, N), .95), np.zeros((N, N))], 2))
+if sys.argv[1:] == ['glazed']: sys.exit()
 for name, g, ro in (('cmu_plain', 1.0, .94 + .04 * joint), ('cmu_paint', .45, .42 + .05 * np.clip(fine, -2, 2) * .5 + .2 * joint)):
     save(name, 'n', normal(wall(g), 80 / N, 64 / N)); save(name, 'd', np.stack([ao, ro, np.zeros_like(ao)], 2))
 save('cmu_paint', 'a', srgb(np.clip(.88 * (1 + .45 * (lum - 1)) * (1 - .12 * joint), 0, 1))[..., None].repeat(3, 2), 85)

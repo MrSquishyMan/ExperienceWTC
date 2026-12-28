@@ -42,7 +42,7 @@ The closet by Stair 3 is not listed.  A-A-10 note 8, A-A-4, A-A-11 note 7: glaze
 | Pipe shaft by 504 | 1'-0" clear, 6" wall; "slab over after pipes are in place" |
 | Hose cabinet by 604 | box 1'-7" clear, 6": E 108'-10" / 109'-4"; cabinet 2'-5" wide, N 126'-4 1/2" - 123'-11 1/2"; box's south wall 123'-11 1/2" / 123'-5 1/2" |
 | A.C. shaft by 506 | E 85'-4", 6", 84'-10", 4'-10", 80'-0"; N as the row, 6" walls |
-| F.E. 50 | E 116'-9" / 107'-3", N 107'-0" / 97'-1"; its south wall 96'-9" / 96'-3" block, tile to 96'-1"; entrance as B6's |
+| F.E. 50 | E 116'-9" / 107'-3", N 107'-0" / 97'-1"; its south wall 96'-9" / 96'-3" block, tile to 96'-1"; entrance A-AB-240 rev 6, F.E. 50 at sub-level 3: 4'-6" x 7'-6", sill J, jamb A-1, head G (not B6's N, B, H, as first written here): frame 9 3/4" deep, 1 1/4" faces, 1/2" proud of the 8" wall; lantern box 5 1/2" under two loose 5" x 3 1/2" x 5/16" angles, 8" bearing each side; saddle 4 1/4" on shims, 1" over the shaft's edge |
 | South pit (PE 7, CE 6) | E as the north pit |
 | Behind it | E 127'-2", 6'-9", 120'-5", **8" of slab**, 119'-9", 10'-9", 109'-0" (SCA-3: "119'-9"", 8") |
 | CE 5's pit | E 99'-11", 10'-1", 89'-10", 2", 89'-8", 6", 89'-2", 9'-11", 79'-3", 6", 78'-9".  Closes |
@@ -120,7 +120,10 @@ the storage between 427 and 424; the SW plenum between 403 and 401 and across th
 **Northeast:** from 159's block a 6" wall south, then east to 201's: the tower's corner is outside it.  **Northwest, southeast:** 6" on the slant, 101 - 459 and 301 - 259.
 **Closed in v2.20.1, no sheet draws it (ASSUMED):** 3" block behind columns 459, 436 and 401, between the column and the bracing, and the slab's edge beside them; a 6" strip of block under the south outer wall from the slab's underside (El 262'-9") up, where the slab stops short of the wall: without them daylight fell through into B6.
 Column 608 has its 3" block all round and the shaft beside it its north wall flush with that block (its string would have left the column's steel bare).
-**Corridor's ceiling:** suspended, 2 hr rated, +8'-0" at both lobbies and the wide part, +7'-6" between; air-transfer openings over it in both walls; recessed fixtures 10'-0" and 11'-0" apart.
+**Corridor's ceiling:** suspended, 2 hr rated.  By the plan's own lines: +8'-0" (El 272'-0") from the north lobby to N 177'-6"; +7'-6" to the core's north side, N 146'-11 1/2"; +8'-0" through the core with the wide part, to N 56'-2" ("7'-6" ceil. / 8'-0" ceil." across the line on A-A-11);
++7'-6" to N 14'-3"; +8'-0" in the south lobby.  Section A shows no step at N 177'-6" or at the core: it is one typical piece ("sections A and B apply to El 274 and El 284"), the plan's lines and labels govern.  Air-transfer openings over it in both walls.
+**Fixtures:** 1'-0" x 4'-0", recessed, across the corridor on its middle (E 103'-7"): north 10'-0" apart, N 192'-8" ... 102'-8" (measured within 4", no string to a wall); wide part 4'-0" from its walls, N 92'-1" and 84'-2 1/2", a second row 10'-0" west; south 11'-0" apart from there; north lobby three, 7'-0" apart; south lobby two, 8'-8" apart.  25.
+**Beams that come down to it:** the casing across the corridor at N 80'-1" and the one along its east side from there to N 59'-8" stand at El 271'-11", 1" under the +8'-0" ceiling: left where they are, the tile cut round them.
 
 **Its make: A-AB-218 rev 5, "typical ceiling framing plan, public areas" and "section at ceiling break":** 12" x 12" acoustic tile on concealed splines, 2" carrier channels 4'-6" apart in the middle of the corridor, strap hangers, a metal edge channel 1" wide at the walls; fixtures 12" x 48", across the corridor;
 at a break 5/8" gypsum board (2 hour rated in a public corridor) spackled, a metal T section under it, the metal edge over it.  (The typical floors' sheet, taken for B4: ASSUMED.)
@@ -138,5 +141,8 @@ at a break 5/8" gypsum board (2 hour rated in a public corridor) spackled, a met
 1. **The concrete above:** put on its strings (all are inches; no beam moves).
 2. **Tenant storage:** left open, as A-A-10 has it; the survey's tenants' partitions are fit-outs (RULES 42).
 3. **The five openings to the sub-grade on the west side** (the plenums' and the storage's): left open as drawn; a plain stop at the tower's line, marked as not on the sheets, until the sub-grade is built.
-4. **The colours** of the corridor's glazed block and vinyl tile: no source found.  Cream block and a light grey-beige tile, ASSUMED.
+4. **The colours** of the corridor's glazed block and vinyl tile.  **Answered (the user, 2026-12-28): "B4 is blue tiles"; "i would imagine there is also a band liek the orange* tile photo. but thats just in the zone j elevator lobby and tower footprint"; the band "is more of a gray-blue slate than true blue-slate. thats the camera flash affecting the colors".**
+   The photograph (Merritt & Harris, October 2000, 1 WTC no. 20: an elevator lobby in orange, its level not known): units 8" x 16" in *stack* bond, rounded at outside corners, glazed, the lower three courses in gray slate, dark floor, white lay-in tile ceiling.
+   Built: blue (its shade ASSUMED), the band four courses, to El 266'-8" (the user: "you can bring the gray tile up one more row too"), glazed up to +8'-0" (A-A-10, section C), plain block over it; the floor near black, 12" x 12" (ASSUMED).  The Zone J elevator lobby, north of the tower's wall, gets the same when the sub-grade is built.  No photograph of B4's own corridor is in the user's folder.
+   Painted masonry (Stair 3, J-4, the janitor's spray glaze): the stairs' cream of B6, ASSUMED.  **The storage and the shafts stay bare block** (the user, 2026-12-28: "the random areas on the floor aren't painted, only the central corridor and stairs. you did right in the plenum areas though with the parging. So just leave all the "vacant" areas and individual shafts as unpainted CMU for now. we'll have layouts to add later"), against A-A-4's "painted" for tenant storage.
 5. **The elevator pits' ladders, stair and buffer steel:** with the elevators.

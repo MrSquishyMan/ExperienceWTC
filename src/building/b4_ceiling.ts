@@ -1,0 +1,40 @@
+// TOWER A: B4's corridor and its two lobbies: the suspended ceiling, its light fixtures, the vinyl asbestos floor (v2.20.2).
+//   data/tower_a/b4_ceiling.json (tools/plans/b4_ceiling.py): heights, steps and fixtures off A-A-10 rev 14 (plan, sections A, C, D), finishes A-A-4 rev 19; the make after A-AB-218 rev 5 (typical floors: ASSUMED here):
+//   12" x 12" x 3/4" acoustic tile on concealed splines, a metal edge 1" wide along the walls, carrier channels 4'-6" apart on straps, 5/8" gypsum board at a step.  The floor: 12" x 12" x 1/8" tile, dark
+//   (the photograph of the orange elevator lobby), its size ASSUMED.  Whatever of the structure comes down to the ceiling stays, the tile is cut round it.
+import { yOf } from '../core/units';
+import type { V3 } from '../core/math';
+import type { World } from '../world/world';
+import D from '../../data/tower_a/b4_ceiling.json';
+
+const i = (v: number) => v / 12, WHITE = 'enamel', COOL: V3 = [0.98, 1.0, 1.06];
+export function buildB4Ceiling(w: World): { notes: string[] } {
+  const box = (x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string, collide = false, seams?: number) =>
+    w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag, collide, ...(seams === undefined ? {} : { seams }) });
+  let n = 0;
+  for (const Z of D.zones) {
+    const h = Z.h, AB = `${Z.src}; A-AB-218 rev 5`;
+    for (const [x0, z0, x1, z1] of Z.tiles as number[][]) { box(x0, h, z0, x1, h + i(0.75), z1, 'acoustic_tile', `${AB}: 12" x 12" acoustic tile, concealed spline`, 'arch:b4c:tile', true); n++; }
+    for (const [x0, z0, x1, z1] of Z.edge as number[][]) box(x0, h - i(0.0625), z0, x1, h, z1, WHITE, `${AB}: the metal edge channel at the wall, 1" wide`, 'arch:b4c:edge');
+    for (const [x0, z0, x1, z1, e0, e1] of Z.carriers as number[][]) box(x0, e0, z0, x1, e1, z1, 'galv_sheet', `${AB}: 2" carrier channels 4'-6" apart`, 'arch:b4c:carrier');
+    for (const [x, z, e0, e1] of Z.hangers as number[][]) box(x - i(0.5), e0, z - i(0.0625), x + i(0.5), e1, z + i(0.0625), 'galv_sheet', `${AB}: a strap hanger`, 'arch:b4c:hanger');
+  }
+  // a step: the board's face toward the high ceiling, a metal T under it
+  for (const [x0, z, x1, s] of D.fascias as number[][]) {
+    const lo = 271.5, hi = 272 - i(0.0625), src = 'A-A-10 rev 14, section D: the ceiling steps from +8\'-0" to +7\'-6"; A-AB-218 rev 5, "section at ceiling break": 5/8" gypsum board';
+    box(x0, lo, Math.min(z, z - s * i(0.625)), x1, hi, Math.max(z, z - s * i(0.625)), 'paint', src, 'arch:b4c:step', true); box(x0 + i(1), lo - i(0.0625), Math.min(z - s * i(0.7), z + s * i(1)), x1 - i(1), lo, Math.max(z - s * i(0.7), z + s * i(1)), WHITE, `${src}, the metal T under it`, 'arch:b4c:step');
+  }
+  // the fixtures: 1'-0" x 4'-0", recessed, two lamps behind a flat white lens
+  for (const [x0, z0, x1, z1, h, d] of D.fixtures as number[][]) {
+    const src = 'A-A-10 rev 14: "fire rated light fixture", 1\'-0" x 4\'-0"; E-A-4 rev 1: FC1', f = i(0.75), y = yOf(h), at = w.solids.length;
+    for (const [a0, b0, a1, b1] of [[x0, z0, x1, z0 + f], [x0, z1 - f, x1, z1], [x0, z0 + f, x0 + f, z1 - f], [x1 - f, z0 + f, x1, z1 - f]]) box(a0, h - i(0.09), b0, a1, h + i(0.8), b1, WHITE, `${src}: its frame`, 'arch:light:frame');
+    box(x0 + f, h + i(0.15), z0 + f, x1 - f, h + i(0.35), z1 - f, 'lamp', `${src}: its lens`, 'arch:light:lens'); box(x0 + i(0.1), h + i(0.8), z0 + i(0.1), x1 - i(0.1), h + i(d), z1 - i(0.1), WHITE, `${src}: its housing`, 'arch:light:housing');
+    if (w.solids.length > at) w.emitter({ c: [(x0 + x1) / 2, y + i(0.1), (z0 + z1) / 2], u: [(x1 - x0) / 2 - f, 0, 0], v: [0, 0, (z1 - z0) / 2 - f], n: [0, -1, 0], lumens: 3600, color: COOL, circuit: 'B4 corridor', src: `${src}; 3600 lm ASSUMED` });
+  }
+  // the floor
+  const FT = i(0.125), F = 'A-A-4 rev 19, El 264: corridor: vinyl asbestos tile, 1/8"';
+  for (const [x0, z0, x1, z1, e] of D.floor as number[][]) box(x0, e, z0, x1, e + FT, z1, 'vinyl_tile', F, 'arch:b4c:floor', true);
+  const [x0, zh, x1, zl, eh, el] = D.ramp as number[], L = Math.hypot(zl - zh, eh - el), a = (zl - zh) / L, b = (eh - el) / L;
+  w.solid({ c: [(x0 + x1) / 2, (yOf(eh) + yOf(el)) / 2 + a * FT / 2, (zh + zl) / 2 + b * FT / 2], h: [(x1 - x0) / 2, FT / 2, L / 2], axes: [[1, 0, 0], [0, a, b], [0, -b, a]], mat: 'vinyl_tile', src: `${F}, on the ramp`, tag: 'arch:b4c:floor', collide: true });
+  return { notes: [`B4's corridor: ${n} ceiling tiles, ${D.fixtures.length} fixtures`] };
+}
