@@ -1,6 +1,6 @@
 # B4 (Sub-level 3, El 264'-0"), the architecture: what the sheets say (v2.20.0, read 2026-12-28)
 
-Nothing is built from this yet.  Strings are from the east and the south reference lines: x = 103.583 - E, z = 103.583 - N.  **Closes** = the chain adds up to a second figure on the sheet or to the concrete sheet's.
+The walls and doors are built from this since v2.20.1 (`tools/plans/b4_walls.py`).  Strings are from the east and the south reference lines: x = 103.583 - E, z = 103.583 - N.  **Closes** = the chain adds up to a second figure on the sheet or to the concrete sheet's.
 Method: the scans are two-colour and worn, so no smeared figure is taken alone: it stands only where its chain closes, or where A-A-10, A-A-11 and SCA-3 / SCA-4 agree.  To choose between two readings of a
 smeared figure the drawn line was measured (A-A-10 registered on 155 columns); no wall takes its place from a measurement.
 
@@ -67,14 +67,17 @@ The closet by Stair 3 is not listed.  A-A-10 note 8, A-A-4, A-A-11 note 7: glaze
 | Stair 3 | A-7 / R 5 |
 | closet by 705 | A-4 / R 10 (opens 180 deg.) |
 | electric closet C, on its south side | C-13 / P 1 |
-| janitor's closet | C-8 (?) / R 10 |
+| janitor's closet | C-8 / R 10 (2'-6" x 7'-10 1/4", louver) |
 | pits: north / south / CE 5 | A-3 / Y 1; A-3 / R1 1; A-3 / Y 1 |
 | plenums: NW by 430, SW by 424 | A-3 / Z1 1, over an 8" high concrete curb |
-| corridor to the elevator lobby, 133 - 136 | pair B-8 / S 12, 5'-0" x 7'-0" in a 6'-0" bay; A-A-6: louver at El 264 |
+| corridor to the elevator lobby, in the 6'-0" gap between 133 and 136 (E 91'-7" - 85'-7") | pair B-8 / S 12, 5'-0" x 7'-0" in a 6'-0" bay; A-A-6: louver at El 264 |
 | south lobby to the vestibule / vestibule to the refrigeration plant's stair | A-7 / R 10; A-7 / P 11 |
 | A.C. fan room | A-1 / P 4 (?), over a curb |
-| J-4: north / stair / south | A-2 / P 3 (?); P 7; P 11 |
-A-1 2'-6"; A-2, A-3, A-4 3'-0"; A-7 3'-9"; all x 7'-0" x 1 3/4".  Buck R: 6" block with glazed face block on one side.  R1: four-sided, gasket, sill as Y.
+| J-4: north / stair / south | A-2 / P 3; A-2 / P 7; A-2 / P 11 (A-A-18) |
+A-1 2'-6"; A-2, A-3, A-4 3'-0"; A-7 3'-9"; all x 7'-0" x 1 3/4".  **Where they stand (v2.20.1).**  No sheet gives a string to a door of this floor.  The plans draw them 6" clear of the rough wall beside them (A-A-5's general note), and that is how they are built; measured on A-A-10 and A-A-11, the drawn ones agree within 2".
+Middles, with the hinge's side: by 504 / 505 N 148'-8" (S); by 1004 / 1005 N 58'-6" (N); by 805 N 94'-1 1/2" (N) and west of F.E. 50's landing N 94'-1" (N); Stair 3 N 111'-0 1/2" (S); the closet N 104'-1 1/2" (S); pits: north E 115'-9" (W), south E 115'-9 1/2" (W), CE 5 E 82'-4" (E);
+south lobby N 11'-3" (N; the middle, as drawn), the plant's E 119'-10 1/2" (E); fan room E 8'-0" (E); the plenums NW N 107'-1" (S), SW E 200'-9" (E); J-4: north 6" from 151's block (W), stair N 203'-7" (N), south E 40'-0" (W).  **As drawn, ASSUMED:** electric closet C E 95'-4 1/2" (W), and the janitor's N 83'-6 1/2" (S).
+Buck R: 6" block with glazed face block on one side.  R1: four-sided, gasket, sill as Y.
 
 ## The rest of the floor (A-A-10)
 **Outer wall:** 6" block, N 208'-5" / 208'-11" and E the same, mirrored south and east (1'-7" + 2'-10" + 6" from the reference line: -1'-3" / -1'-9").  The south and east walls are *drawn* 14" further out than written: the strings govern, as at B6.
@@ -97,6 +100,11 @@ Inside skins at the braced bays 6", as at B6.  "Glazed block" on the south wall'
 | 309 - 303 | E 34'-9 1/2" ... 33'-1 1/2", 9'-0", 1'-1", 23'-0 1/2", 9'-0", 1'-0", 6", 12'-6" (worn: to be closed before it is built) | N 7'-7", 6" |
 | 436 - 439 | N 133'-7", 6", 133'-1", 9'-0", 124'-1", 6" | E 204'-1", 6" |
 | 424 - 412 | N 82'-11", 8'-10 1/2", 74'-0 1/2", 11", 9'-1", 11", 9'-1", 54'-0 1/2", 6'-4", 47'-8 1/2", 3'-8", 11", 3'-8", 39'-5 1/2", 6" | E 205'-7", 2'-4", 203'-3", 6" (SCA-4: "203'-3"") |
+| *Alone by the core's columns:* 502 and 1002, east | E 144'-1" / 143'-7" | 6" walls; N as the 500 row; the 1000 row 65'-7" - 60'-6" |
+| 507, west | E 65'-7" (6'-0" + 6") | the same |
+| 508, west: pipe and steam shaft | E 42'-6"; from the column 10", 7", 7", 6", 1'-0", 6" | the west part divided over the floor's 8" strip |
+| 1007, 1008, west | E 63'-1"; 42'-6" (3'-6") | "slab over shaft after pipes are in place" (508, 1008) |
+| 608, east | E 33'-5"; N 130'-9" - 127'-7 1/2" (SCA-6, over it) | its foot is this floor |
 Every one agrees with SCA-4's openings where that sheet writes them.
 **Corridor's north lobby:** E 106'-7" - 84'-10" (21'-9"), its east wall 84'-10", 84'-8", 84'-2"; N 205'-0" (tile), 7'-5", 197'-7", 2", 6", 196'-11"; floor El 264'-6", the ramp 12'-0" down to 264'-0".
 **Corridor's south lobby:** N 8'-3" (tile), 6'-0", 14'-3", 2", 6", 14'-11"; E 100'-7" to 114'-6".  **Vestibule:** E 123'-8", 6", 123'-2", 8'-0", 115'-2".  A 4'-0" wide open riser steel stair goes down from it to the plant's El 257'-0", outside the tower's wall.
@@ -104,15 +112,20 @@ Every one agrees with SCA-4's openings where that sheet writes them.
 its south end N 105'-1" / 104'-1", west wall south of the shaft E 194'-8" / 193'-8"; SW: north wall N 83'-11" / 82'-11".
 **The two A.C. shafts:** E 194'-8", 6" curb, 194'-2", 24'-0", 170'-2", 1'-0", 169'-2", 13'-6", 155'-8", 1'-0", 154'-8"; NW: N 143'-7", 6" curb, 143'-1", 18'-10", 124'-3", 1'-0", 123'-3"; its east half 142'-1", 1'-0", 141'-1", 11'-7", 129'-6", 1'-0", 128'-6", 4'-3", 124'-3";
 SW the mirror (N 82'-11" ... 63'-7", curb to 64'-1").  "8" high conc. curb with 3'-0" high guard rail over" on the open sides.  **Pipe shafts** by 501, 1001: 4'-1" x 3'-6" (E 168'-2" - 164'-8"), 6".
-**A.C. fan room:** E 14'-1", 6", 13'-7", 12'-0", 1'-7"; N to 183'-1" (south wall 183'-7" / 183'-1"); in its west wall a louver 9'-0" long, N 194'-8" - 185'-8" (2'-6" and 2'-7" beside it), "top of louver frame to underside of beam above".  Corner by 159 and 201: 6" walls, no strings.
-**J-4:** A-A-18, El 264.  16 R up, 17 R down; walls as at B5 and B6.
+**A.C. fan room:** E 14'-1", 6", 13'-7", 12'-0", 1'-7"; N to 183'-1" (south wall 183'-7" / 183'-1"); in its west wall a louver 9'-0" long, N 194'-8" - 185'-8" (2'-6" and 2'-7" beside it), "top of louver frame to underside of beam above".  Corner by 159 and 201: 6" walls, no strings: built flush with the two columns' block (M-A-9 draws them so), ASSUMED.  The louver's foot is not given: 8" over the floor, ASSUMED.
+**J-4:** A-A-18, El 264.  16 R up, 17 R down.  Vestibule's west wall E 42'-6" / 42'-0", wall to the stair 32'-6" / 32'-0" (9'-6" clear), stair's east wall 14'-1" / 13'-7", south wall N 197'-8" / 197'-2"; 3" block before the bracing N 205'-10" / 205'-7", 151 to 157.
 **The west wall and the plenums (A-A-10 with M-A-9, which names them "fresh air intake transfer plenum"):** drawn solid (this contract's block): 454 - 445, 430 - 427 and 424 - 409 with both skins or a shaft, the outer wall on to 406; in outline, 3'-6" out to out (= 208'-11" less 205'-5", the two
 6" skins' faces): 445 - 439, 433 - 430, 409 - 403, 357 - 351.  An outline is read as the same enclosure round the bracing, under another contract or parged: ASSUMED.  **Open to the sub-grade:** the NW plenum between 459 and 457 (to an A.C. shaft outside the wall) and between 436 and 433 (6'-6" clear);
 the storage between 427 and 424; the SW plenum between 403 and 401 and across the corner to 359.  The SW plenum runs south to the tower's south wall, its east wall (E 169'-2" / 168'-2") with it.  Inside skins outside the shafts: 130 - 136, 139 - 142, 151 - 160, 203 - 206, 215 - 218, 230 - 233, 239 - 245, 251 - 254, 348 - 345, 339 - 336.
 **Northeast:** from 159's block a 6" wall south, then east to 201's: the tower's corner is outside it.  **Northwest, southeast:** 6" on the slant, 101 - 459 and 301 - 259.
+**Closed in v2.20.1, no sheet draws it (ASSUMED):** 3" block behind columns 459, 436 and 401, between the column and the bracing, and the slab's edge beside them; a 6" strip of block under the south outer wall from the slab's underside (El 262'-9") up, where the slab stops short of the wall: without them daylight fell through into B6.
+Column 608 has its 3" block all round and the shaft beside it its north wall flush with that block (its string would have left the column's steel bare).
 **Corridor's ceiling:** suspended, 2 hr rated, +8'-0" at both lobbies and the wide part, +7'-6" between; air-transfer openings over it in both walls; recessed fixtures 10'-0" and 11'-0" apart.
 
-## What stands and is not on its strings (B4's concrete, built v2.2.21 - v2.6.1)
+**Its make: A-AB-218 rev 5, "typical ceiling framing plan, public areas" and "section at ceiling break":** 12" x 12" acoustic tile on concealed splines, 2" carrier channels 4'-6" apart in the middle of the corridor, strap hangers, a metal edge channel 1" wide at the walls; fixtures 12" x 48", across the corridor;
+at a break 5/8" gypsum board (2 hour rated in a public corridor) spackled, a metal T section under it, the metal edge over it.  (The typical floors' sheet, taken for B4: ASSUMED.)
+
+## What stood off its strings (B4's concrete, built v2.2.21 - v2.6.1; **put on them in v2.20.1**)
 | Place | Built | Strings |
 |---|---|---|
 | strip of slab between the two shafts by 1003 | E 119'-9" - 119'-1" | E 120'-5" - 119'-9" (SCA-3's "8"" and "119'-9""; A-A-11) |

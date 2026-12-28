@@ -10,9 +10,9 @@ import collections, json, os, re, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from block_cut import Body, corners, layer
+from wall_kit import FILLED, GROUT, IN, LT, Walls
 ROOT = __file__.replace('\\', '/').rsplit('/tools/', 1)[0] + '/' if '/tools/' in __file__.replace('\\', '/') else './'
-IN, C = 1 / 12, 103.583          # (the site's own middle, to the thousandth)
-LT = 5 / 16 * IN                                    # a lintel's flat leg
+C = 103.583               # (the site's own middle, to the thousandth)
 def E(ft, i=0.): return round(C - ft - i / 12, 5)    # east string -> x
 def N(ft, i=0.): return round(C - ft - i / 12, 5)    # north string -> z
 def El(ft, i=0.): return 242 + ft + i / 12           # height over El 242
@@ -53,38 +53,10 @@ print(len(B), 'bodies;', len(used), 'posts')
 LO, HI = np.array([b.lo for b in B]), np.array([b.hi for b in B])
 SH = {k: (min(q[0] for q in v), min(q[2] for q in v), max(q[3] for q in v), max(q[5] for q in v)) for k, v in shaft.items()}
 
-boxes, prisms, polys, doors, srcs, done = [], [], [], [], [], []
-def src(s):
-    if s not in srcs: srcs.append(s)
-    return srcs.index(s)
-
-FILLED = 'the user, v2.15.4 ("meet the top of the concrete with the CMU and fill that one sliver with concrete"); A-A-9 A/9, B/9, C/9: the beam\'s and the slab\'s concrete out to the wall\'s face'
-GROUT = 'the joint round the steel where it stands in or passes through the block, filled with grout, 1/8" behind the face (the user, v2.15.5); no sheet: ASSUMED'
-def put(axis, n0, n1, u0, u1, y0, y1, kind, s, lid=False, extra=(), beside=True):
-    """one layer, cut round all that is in its way"""
-    if min(n1 - n0, u1 - u0, y1 - y0) < .02: return
-    lo, hi = np.array((u0, y0, n0) if axis == 'x' else (n0, y0, u0)), np.array((u1, y1, n1) if axis == 'x' else (n1, y1, u1))
-    near = [B[i] for i in np.where(((LO < hi + .05) & (HI > lo - .05)).all(1))[0]] + [b for b in list(done) + list(extra) if (b.lo < hi - 1e-5).all() and (b.hi > lo + 1e-5).all()]
-    k = src(s)
-    k0, kind0 = k, kind
-    for a, b, q, what in layer(near, axis, n0, n1, u0, u1, y0, y1, lid, beside, kind == 'cmu'):
-        kind, k = ('edge', src(FILLED)) if what == 'conc' else ('grout', src(GROUT)) if what else (kind0, k0)
-        (ua, ya), (ub, yb), (_, yc), (_, yd) = q
-        if abs(ya - yb) < 1e-4 and abs(yc - yd) < 1e-4:
-            v = [ua, ya, a, ub, yc, b] if axis == 'x' else [a, ya, ua, b, yc, ub]
-            boxes.append([round(float(t), 5) for t in v] + [kind, k]); done.append(Body(v[:3], v[3:], 'here', False))
-        else:
-            p = [q[i] for i in range(4) if abs(q[i][0] - q[(i + 1) % 4][0]) + abs(q[i][1] - q[(i + 1) % 4][1]) > 1e-4]
-            if len(p) < 3: continue
-            prisms.append({'axis': axis, 'n': [round(a, 5), round(b, 5)], 'pts': [[round(float(t), 5) for t in c] for c in p], 'kind': kind, 'src': k}); done.append(prism(axis, a, b, p))
-
-def prism(axis, a, b, p):
-    P = np.array(p); k, u = (2, 0) if axis == 'x' else (0, 2)
-    lo, hi = np.zeros(3), np.zeros(3); lo[u], lo[1] = P.min(0); hi[u], hi[1] = P.max(0); lo[k], hi[k] = a, b
-    o = Body(lo, hi, 'here', False); e = np.zeros(3); e[k] = 1; n, d = [e, -e], [b, -a]
-    for i in range(len(P)):
-        s, t = P[i], P[(i + 1) % len(P)]; v = np.zeros(3); v[u], v[1] = t[1] - s[1], s[0] - t[0]; v /= np.linalg.norm(v); w = np.zeros(3); w[u], w[1] = s; n.append(v); d.append(v @ w)
-    o.planes = (np.array(n), np.array(d)); return o
+CAST = re.compile(r'^(str:b5:|col:|brace:|arch:b5:(guard|stair|ladder|rail))')      # (what is cast in: the framing; the rails and stairs stand on it)
+kit = Walls(B, CAST)                                  # (v2.20.1: its tools, shared with B4's walls: wall_kit.py)
+boxes, prisms, polys, doors, srcs, done, INSIDE, EDGE = kit.boxes, kit.prisms, kit.polys, kit.doors, kit.srcs, kit.done, kit.INSIDE, kit.EDGE
+src, put, prism, lintel, W, cast = kit.src, kit.put, kit.prism, kit.lintel, kit.W, kit.cast
 
 # ------------------------------------------------------------------------------------------------ 1. the columns' 3" block, tight on the steel (A/8 - C/8; the strings over it on A-A-8)
 TOP5 = 262.75                                         # the underside of B4's 15" slab
@@ -130,36 +102,11 @@ for c in sorted(SH):
         if front: band(g, g + T3, u0, u1, y0, y1)
         lo, hi = sorted((sg * g, sg * OUT)); v = (u0 - T3, lo, u1 + T3, hi) if ax == 'x' else (lo, u0 - T3, hi, u1 + T3)
         wraps.setdefault(c, []).append(Body((v[0], y0, v[1]), (v[2], y1, v[3]), 'column', False))
-INSIDE = [b for v in wraps.values() for b in v]       # the walls end at the columns' block
+INSIDE.extend(b for v in wraps.values() for b in v)       # the walls end at the columns' block
 def U(c, side): b = wraps[c][0]; return float({'W': b.lo[0], 'E': b.hi[0], 'N': b.lo[2], 'S': b.hi[2]}[side])
 print(len(wraps), 'columns in block')
 
 # ------------------------------------------------------------------------------------------------ the walls
-def lintel(axis, a, b, u0, u1, y, s, extra=()):
-    """(v2.15.26) the flat leg, laid whole between what stands in its way (the columns' block, the roofs' concrete): too thin for the cutter, which had dropped them all"""
-    k = 2 if axis == 'x' else 0; w = 2 - k; near = [q for q in INSIDE + globals().get('EDGE', []) + [B[i] for i in np.where((LO[:, 1] < y + .2) & (HI[:, 1] > y))[0]] if q.lo[1] < y + LT and q.hi[1] > y and q.lo[k] < b and q.hi[k] > a and q.lo[w] < u1 and q.hi[w] > u0]
-    X = [(u0, u1)]
-    for q in near: X = [t for p0, p1 in X for t in ((p0, min(p1, float(q.lo[w]))), (max(p0, float(q.hi[w])), p1)) if t[1] - t[0] > 1.2]      # (where a floor's concrete is the head there is none, nor a stub beside it)
-    for p0, p1 in X:
-        v = [p0, y, a, p1, y + LT, b] if axis == 'x' else [a, y, p0, b, y + LT, p1]; boxes.append([round(float(t), 5) for t in v] + ['lintel', src(s)]); done.append(Body(v[:3], v[3:], 'here', False))
-
-def W(name, axis, n0, n1, u0, u1, bot, top, plenum=0, e0=None, e1=None, holes=(), lid=False, s='', parge=True):
-    """a wall along `axis` from u0 to u1, its faces n0, n1; plenum -1 / +1: the side the plenum is on (0: a single wall); e0, e1: how it ends at a corner: 'p' the corner stands out into the
-    plenum, 'm' away from it (each layer runs on to the same layer of the wall it meets), None square.  holes: (u0, u1, bottom, top, 1 = on a lintel)"""
-    n0, n1 = sorted((n0, n1)); u0, u1 = sorted((u0, u1))
-    if plenum == 0: L = [('cmu', n0, n1, 0, 0, f'{round((n1 - n0) * 12)}" block')]
-    else:
-        assert abs(n1 - n0 - 1) < 1e-4, name; L = []
-        for k, a, b, w in (('parge', -IN, 0., '1" cement parging'), ('cmu', 0., .5, '6" block'), ('insul', .5, 8 * IN, '2" rigid insulation'), ('cmu', 8 * IN, 1., '4" block')):
-            if k == 'parge' and not parge: continue
-            lo, hi = (n0 + a, n0 + b) if plenum < 0 else (n1 - b, n1 - a); L.append((k, lo, hi, a, 1 - b, w))
-    for k, a, b, dp, dm, w in L:
-        d = {'p': dp, 'm': dm, None: 0}; ua, ub = u0 + d[e0], u1 - d[e1]; cut = [Body((h[0], h[2], a) if axis == 'x' else (a, h[2], h[0]), (h[1], h[3] + (LT if len(h) > 4 else 0), b) if axis == 'x' else (b, h[3] + (LT if len(h) > 4 else 0), h[1]), 'hole', False) for h in holes]
-        put(axis, a, b, ua, ub, bot, top, k, f'{name}: {w}. {s}', lid, INSIDE + cut)
-    for h in holes:       # the loose lintels (A-A-6: angles 5 x 3 1/2 x 5/16, one under each wythe): the flat leg, all that shows, in the head of the opening
-        if len(h) < 5: continue
-        for k, a, b, *_ in L:
-            if k == 'cmu': lintel(axis, a + .02, b - .02, h[0], h[1], h[3], f'{name}: lintel over the opening, L 5 x 3 1/2 x 5/16 under each wythe (A-A-6, loose lintel schedule; note 3 on A-A-8: "provide loose lintels as required over all fan, pipe and duct openings in masonry partitions")', extra=INSIDE)
 def op(a, b, sill, high): a, b = sorted((a, b)); return (a, b, 242 + sill, 242 + sill + high, 1)
 def mo(m, w): return (m - w / 2 - .5 * IN, m + w / 2 + .5 * IN)
 def dr(m, w, h, base=242.): a, b = mo(m, w); return (a, b, base, base + h + .5 * IN, 1)
@@ -168,31 +115,6 @@ def dr(m, w, h, base=242.): a, b = mo(m, w); return (a, b, base, base + h + .5 *
 # A-A-9 sections A/9, B/9, C/9: over each 1'-0" wall the edge beam's casing is as wide as the wall and flush with both its faces, the slab runs over it to the outer face, the block goes up to it;
 # the wall over a roof stands on the slab.  The casings were built round the beams alone, the slabs to the beams' lines: here the rest, up to the walls' faces.
 CASED = [b for b in B if b.tag.startswith(('arch:b5:slab', 'arch:b5:casing', 'arch:b5:hh', 'arch:b5:band'))]
-CAST = re.compile(r'^(str:b5:|col:|brace:|arch:b5:(guard|stair|ladder|rail))')      # (what is cast in: the framing; the rails and stairs stand on it)
-SOLID = [b for b in B if not CAST.match(b.tag)]
-def cast(lo, hi, s):
-    """a box of concrete less what stands in it"""
-    lo, hi = np.array(lo, float), np.array(hi, float); obs = [b for b in SOLID + INSIDE + EDGE if (b.lo < hi - 2e-3).all() and (b.hi > lo + 2e-3).all()]; ax = []
-    for k in range(3):
-        v = sorted({float(lo[k]), float(hi[k])} | {float(q) for b in obs for q in (b.lo[k], b.hi[k]) if lo[k] < q < hi[k]}); c = [v[0]]
-        for q in v[1:]:
-            if q - c[-1] > 2.5e-3: c.append(q)
-        c[-1] = float(hi[k]); ax.append(np.array(c))
-    m = [(a[:-1] + a[1:]) / 2 for a in ax]; free = np.ones([len(q) for q in m], bool)
-    for b in obs: free[np.ix_(*[(m[k] > b.lo[k]) & (m[k] < b.hi[k]) for k in range(3)])] = False
-    k = src(s); n = free.shape
-    for i, j, l in np.argwhere(free):
-        if not free[i, j, l]: continue
-        i1 = i + 1
-        while i1 < n[0] and free[i1, j, l]: i1 += 1
-        l1 = l + 1
-        while l1 < n[2] and free[i:i1, j, l1].all(): l1 += 1
-        j1 = j + 1
-        while j1 < n[1] and free[i:i1, j1, l:l1].all(): j1 += 1
-        free[i:i1, j:j1, l:l1] = False; v = [ax[0][i], ax[1][j], ax[2][l], ax[0][i1], ax[1][j1], ax[2][l1]]
-        if min(v[3] - v[0], v[4] - v[1], v[5] - v[2]) < .004: continue
-        boxes.append([round(float(q), 5) for q in v] + ['edge', k]); e = Body(v[:3], v[3:], 'edge', False); EDGE.append(e); done.append(e)
-EDGE = []
 def over(axis, n0, n1, u0, u1, roof, what='', slab=True):
     """the concrete over a wall: the casings along it across its whole width, the slab over it"""
     n0, n1 = sorted((n0, n1)); u0, u1 = sorted((u0, u1)); k, u = (2, 0) if axis == 'x' else (0, 2)
@@ -580,6 +502,5 @@ for v in list(boxes):
         if v[k] > b.hi[k] + .02: boxes.remove(v); ngone += 1; break
         if v[k] > b.lo[k] - .3 and v[3 + k] > b.hi[k] + .1 and v[3 + o] - v[o] < .4: v[6:] = ['fire', src(PACK)]; ngone += 1; break
 print(ngone, 'pieces out of the outer channels')
-out = {'_source': 'tools/plans/b6_walls.py (docs/readings/b6_b5_architecture.md)', 'srcs': srcs, 'boxes': boxes, 'prisms': prisms, 'polys': polys, 'doors': doors}
-open(ROOT + 'data/tower_a/b6_walls.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':'), ensure_ascii=True).replace('],[', '],\n['))
+kit.write(ROOT + 'data/tower_a/b6_walls.json', 'tools/plans/b6_walls.py (docs/readings/b6_b5_architecture.md)')
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')

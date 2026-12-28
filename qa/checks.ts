@@ -21,6 +21,8 @@ const results: { name: string; ok: boolean; info: string }[] = [];
 function check(name: string, ok: boolean, info = '') { results.push({ name, ok, info }); }
 // v2.8.8: tools/test.mjs runs the sections side by side, one process each (SEC='overlap:1/3'); without SEC all of them run here
 const [SEC, PART = '0/1'] = ((globalThis as unknown as { process?: { env: Record<string, string | undefined> } }).process?.env.SEC ?? 'all').split(':');
+/** v2.20.1: ONLY=<regex>: the overlap check for what a round touched alone (one process, SEC=overlap), between the whole suite's runs */
+const ONLY = ((v?: string) => v ? new RegExp(v) : null)((globalThis as unknown as { process?: { env: Record<string, string | undefined> } }).process?.env.ONLY);
 const [PI, PN] = PART.split('/').map(Number), on = (k: string) => SEC === 'all' || SEC === k;   // (the hidden faces, most of the site's building time, only where the drawn faces are looked at)
 
 // ------------------------------------------------------------- data
@@ -59,7 +61,7 @@ for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { bake
   const st = w.solids.filter(s => !s.dynamic && (s.occluder || s.glass));
   const bb = st.map(solidAABB), order = st.map((_, i) => i).sort((i, j) => bb[i].min[0] - bb[j].min[0]);
   pairsNear(bb, 0, (i, j) => {
-    if ((i + j) % PN !== PI) return;
+    if ((i + j) % PN !== PI || (ONLY && !ONLY.test(st[i].tag) && !ONLY.test(st[j].tag))) return;
     const a = bb[i], b = bb[j];
     if (!(Math.min(a.max[0], b.max[0]) - Math.max(a.min[0], b.min[0]) > 1e-4 && Math.min(a.max[1], b.max[1]) - Math.max(a.min[1], b.min[1]) > 1e-4 && Math.min(a.max[2], b.max[2]) - Math.max(a.min[2], b.min[2]) > 1e-4)) return;
     if (embedded(st[i].tag, st[j].tag)) return;
