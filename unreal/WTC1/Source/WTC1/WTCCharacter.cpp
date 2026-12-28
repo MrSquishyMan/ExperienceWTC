@@ -612,7 +612,7 @@ const FWTCLiftControl* AWTCCharacter::LiftInView(AWTCLift*& Lift) const
 	const FWTCLiftControl* Best = nullptr; double Off = 1.0, Hit = -1.0;
 	for (TActorIterator<AWTCLift> It(GetWorld()); It; ++It)
 	{
-		if (It->Controls.IsEmpty() || FVector::Dist(It->Controls[0].At, Eye) > 26.0 * FT) continue;
+		if (It->Controls.IsEmpty() || FVector::DistXY(It->Controls[0].At, Eye) > 26.0 * FT) continue;   // (v2.19.14, the user: "not interactable at all above b4": near its shaft, on whatever level: the first control, the hall's button, stays at B6)
 		if (Hit < 0.0) { FVector At; InView(&At); Hit = FVector::Dist(At, Eye); }
 		if (const FWTCLiftControl* C = It->InView(Eye, Look, Hit, Off)) { Best = C; Lift = *It; }
 	}

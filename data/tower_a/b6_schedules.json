@@ -621,11 +621,11 @@
    },
    "fan": {
     "cfm": 95000,
-    "sp_in": null,
-    "rpm": 480,
+    "sp_in": 4,
+    "rpm": 432,
     "width": "SWSI",
     "wheel_in": 84,
-    "hp": 75,
+    "hp": 100,
     "motor_rpm": 1750
    }
   },
@@ -648,8 +648,8 @@
    },
    "fan": {
     "cfm": 66700,
-    "sp_in": null,
-    "rpm": 480,
+    "sp_in": 3.75,
+    "rpm": 438,
     "width": "SWSI",
     "wheel_in": 72,
     "hp": 60,
@@ -675,8 +675,8 @@
    },
    "fan": {
     "cfm": 26620,
-    "sp_in": null,
-    "rpm": 846,
+    "sp_in": 3.75,
+    "rpm": 1140,
     "width": "DWDI",
     "wheel_in": 37,
     "hp": 25,
@@ -686,24 +686,24 @@
   "ACR-S5-S6": {
    "service": "PATH MEZZANINE RETURN",
    "fan": {
-    "cfm": 60000,
-    "sp_in": null,
-    "rpm": 460,
+    "cfm": 40000,
+    "sp_in": 2,
+    "rpm": 468,
     "width": "DWDI",
     "wheel_in": 54,
-    "hp": 25,
+    "hp": 20,
     "motor_rpm": 1750
    }
   },
   "ACR-S5-S7": {
    "service": "PATH OFFICES & LOCKERS RETURN",
    "fan": {
-    "cfm": 24000,
-    "sp_in": null,
+    "cfm": 19220,
+    "sp_in": 2,
     "rpm": 540,
     "width": "SWSI",
     "wheel_in": 48,
-    "hp": 10,
+    "hp": 15,
     "motor_rpm": 1750
    }
   }
@@ -902,7 +902,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 60
+     "fuse": 60,
+     "service": "TENANT STORAGE PLAZA BLDG."
     },
     {
      "unit": "2B",
@@ -913,7 +914,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 20
+     "fuse": 20,
+     "service": "FRESH AIR MAKE-UP"
     },
     {
      "unit": "2C",
@@ -924,7 +926,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 30
+     "fuse": 30,
+     "service": "BLDG. SERVICES SY."
     },
     {
      "unit": "2D",
@@ -935,7 +938,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "BLDG. SERVICES RET."
     },
     {
      "unit": "3A",
@@ -946,7 +950,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 25
+     "fuse": 25,
+     "service": "M.E.R. VENTILATION"
     },
     {
      "unit": "3B",
@@ -957,7 +962,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 60
+     "fuse": 60,
+     "service": "TENANT STORAGE TOWER \"A\""
     },
     {
      "unit": "3C",
@@ -968,7 +974,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 25
+     "fuse": 25,
+     "service": "SUBSTATION & PUMP RM. SY."
     },
     {
      "unit": "3D",
@@ -979,7 +986,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "SUBSTATION & PUMP RM. RET."
     },
     {
      "unit": "4A",
@@ -990,7 +998,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 60
+     "fuse": 60,
+     "service": "TENANT STORAGE PLAZA BLDG."
     },
     {
      "unit": "4B",
@@ -1001,7 +1010,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 25
+     "fuse": 25,
+     "service": "LOADING DOCK SY. TOWER \"A\""
     },
     {
      "unit": "4C",
@@ -1012,7 +1022,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "LOADING DOCK RET. TOWER \"A\""
     },
     {
      "unit": "4D",
@@ -1023,7 +1034,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "M.E.R. EXHAUST"
     },
     {
      "unit": "5A",
@@ -1054,7 +1066,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 80
+     "fuse": 80,
+     "service": "TRUCK DOCK"
     },
     {
      "unit": "5D",
@@ -1065,7 +1078,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 25
+     "fuse": 25,
+     "service": "M.E.R. EXHAUST"
     },
     {
      "unit": "6A",
@@ -1076,7 +1090,9 @@
      "starter": "",
      "switch": "",
      "note": "remote starter",
-     "fuse": 15
+     "fuse": 15,
+     "service": "CONDENSATE PUMP DISC. SW.",
+     "says": "CP-S5-1A"
     },
     {
      "unit": "6B",
@@ -1087,7 +1103,9 @@
      "starter": "",
      "switch": "",
      "note": "remote starter; the sheet has CP-S5-2 here and twice more in MCC-MS-S5: the duplex pump CP-S5-1 has two motors",
-     "fuse": 15
+     "fuse": 15,
+     "service": "CONDENSATE PUMP DISC. SW.",
+     "says": "CP-S5-1B"
     },
     {
      "unit": "6C",
@@ -1098,7 +1116,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 20
+     "fuse": 20,
+     "service": "TRANSFER FAN EL. 264"
     },
     {
      "unit": "6D",
@@ -1109,7 +1128,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "TRANSFER FAN EL. 274"
     },
     {
      "unit": "6E",
@@ -1120,7 +1140,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "TRANSFER FAN EL. 274"
     },
     {
      "unit": "7A",
@@ -1131,7 +1152,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "the sheet has T-S2-1; M-A-141: T-S1-1",
-     "fuse": 15
+     "fuse": 15,
+     "service": "TRANSFER FAN EL. 284"
     },
     {
      "unit": "7B",
@@ -1142,7 +1164,9 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 20
+     "fuse": 20,
+     "service": "GARAGE FRESH AIR",
+     "says": "V-SL-1"
     },
     {
      "unit": "7C",
@@ -1153,7 +1177,8 @@
      "starter": "ATL",
      "switch": "HOA",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "COIL FREEZE PUMP FOR ACS-S5-1"
     },
     {
      "unit": "7D",
@@ -1164,7 +1189,8 @@
      "starter": "ATL",
      "switch": "HOA",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "COIL FREEZE PUMP FOR ACS-S5-2"
     },
     {
      "unit": "7E",
@@ -1175,7 +1201,8 @@
      "starter": "ATL",
      "switch": "HOA",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "COIL FREEZE PUMP FOR ACS-S5-3"
     }
    ],
    "panel": [
@@ -1420,7 +1447,8 @@
      "starter": "ATL",
      "switch": "HOA",
      "note": "",
-     "fuse": 15
+     "fuse": 15,
+     "service": "COIL FREEZE PUMP FOR ACS-S5-5"
     },
     {
      "unit": "2C",
@@ -1461,7 +1489,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 25
+     "fuse": 25,
+     "service": "M.E.R. VENTILATION"
     },
     {
      "unit": "3B",
@@ -1502,7 +1531,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 80
+     "fuse": 80,
+     "service": "TRUCK DOCK SUPPLY"
     },
     {
      "unit": "4B",
@@ -1513,7 +1543,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 60
+     "fuse": 60,
+     "service": "BUILDING SERVICES SUPPLY"
     },
     {
      "unit": "4C",
@@ -1524,7 +1555,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 25
+     "fuse": 25,
+     "service": "BUILDING SERVICES RETURN"
     },
     {
      "unit": "5A",
@@ -1535,7 +1567,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 110
+     "fuse": 110,
+     "service": "REFRIGERATION RM. SUPPLY"
     },
     {
      "unit": "5B",
@@ -1546,7 +1579,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 60
+     "fuse": 60,
+     "service": "TENANT STORAGE SUPPLY"
     },
     {
      "unit": "6A",
@@ -1557,7 +1591,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 110
+     "fuse": 110,
+     "service": "REFRIGERATION RM. SUPPLY"
     },
     {
      "unit": "6B",
@@ -1568,7 +1603,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "see note 1",
-     "fuse": 25
+     "fuse": 25,
+     "service": "GENERATOR RM. SUPPLY"
     },
     {
      "unit": "6C",
@@ -1579,7 +1615,9 @@
      "starter": "",
      "switch": "",
      "note": "remote starter",
-     "fuse": 15
+     "fuse": 15,
+     "service": "CONDENSATE PUMP DISC.",
+     "says": "CP-S5-2B"
     },
     {
      "unit": "7A",
@@ -1590,7 +1628,8 @@
      "starter": "ATL",
      "switch": "MO",
      "note": "",
-     "fuse": 110
+     "fuse": 110,
+     "service": "REFRIGERATION RM. SUPPLY"
     },
     {
      "unit": "7B",
@@ -1611,7 +1650,9 @@
      "starter": "",
      "switch": "",
      "note": "remote starter",
-     "fuse": 15
+     "fuse": 15,
+     "service": "CONDENSATE PUMP DISC.",
+     "says": "CP-S5-2A"
     }
    ],
    "panel": [
@@ -1628,7 +1669,7 @@
     [
      3,
      15,
-     "VS-S5-9A FILTER"
+     "VS-S5-9C FILTER"
     ],
     [
      4,
@@ -1638,7 +1679,7 @@
     [
      5,
      15,
-     "VS-S5-9C FILTER"
+     "VS-S5-9A FILTER"
     ],
     [
      6,
@@ -1676,7 +1717,319 @@
      "SPARE"
     ]
    ]
+  },
+  "MCC-ME-S5": {
+   "bus": "600 AMP MAIN BUS",
+   "width_ft": 6.666666666666667,
+   "height_ft": 9.0,
+   "pullbox_in": 18,
+   "sections": 4,
+   "sketch": [
+    [
+     [
+      "1A",
+      1
+     ],
+     [
+      "1B",
+      1
+     ],
+     [
+      "1C",
+      1
+     ],
+     [
+      "1D",
+      2
+     ]
+    ],
+    [
+     [
+      "2A",
+      3
+     ],
+     [
+      "2B",
+      1
+     ],
+     [
+      "2C",
+      1
+     ]
+    ],
+    [
+     [
+      "3A",
+      3
+     ],
+     [
+      "3B",
+      1
+     ],
+     [
+      "3C",
+      1
+     ]
+    ],
+    [
+     [
+      "4A",
+      1
+     ],
+     [
+      "4B",
+      1
+     ],
+     [
+      "4C",
+      1
+     ],
+     [
+      "4D",
+      1
+     ],
+     [
+      "4E",
+      1
+     ]
+    ]
+   ],
+   "units": [
+    {
+     "unit": "1A",
+     "nameplate": "INCOMING SERVICE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "1B",
+     "nameplate": "LIGHTING PANEL DISCONNECT SWITCH",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": "high interrupting capacity type",
+     "fuse": 20
+    },
+    {
+     "unit": "1C",
+     "nameplate": "LIGHTING PANEL BOARD",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "1D",
+     "nameplate": "LIGHTING PANEL TRANSFORMER",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": "10 kVA, 480 V, 3 ph, 3 W to 120/208 V, 3 ph, 4 W"
+    },
+    {
+     "unit": "2A",
+     "nameplate": "PATH MEZZANINE SUPPLY FAN EL 264",
+     "equipment": "ACS-S5-S6",
+     "hp": 60,
+     "nema": 4,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": "",
+     "fuse": 90,
+     "service": "PATH MEZZ. SUPPLY"
+    },
+    {
+     "unit": "2B",
+     "nameplate": "PATH OFFICES & LOCKER ROOM SUPPLY FAN EL 264",
+     "equipment": "ACS-S5-S7",
+     "hp": 25,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": "",
+     "fuse": 40,
+     "service": "PATH OFFICES & LOCKER RM. SY."
+    },
+    {
+     "unit": "2C",
+     "nameplate": "PATH OFFICES RETURN FOR SYSTEM ACS-S5-S7",
+     "equipment": "ACR-S5-S7",
+     "hp": 15,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": "M-JK-42 has 5 HP; E-P-39, E-P-43 and M-JK-41: 15",
+     "fuse": 25,
+     "service": "PATH OFFICES RET."
+    },
+    {
+     "unit": "3A",
+     "nameplate": "PATH TRACK VENTILATION EL 250",
+     "equipment": "VS-S5-S11",
+     "hp": 100,
+     "nema": 4,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": "",
+     "fuse": 150,
+     "service": "PATH TRACK SUPPLY"
+    },
+    {
+     "unit": "3B",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    },
+    {
+     "unit": "3C",
+     "nameplate": "PATH MEZZANINE RETURN FOR SYSTEM ACS-S5-S6",
+     "equipment": "ACR-S5-S6",
+     "hp": 20,
+     "nema": 2,
+     "starter": "ATL",
+     "switch": "MO",
+     "note": "",
+     "fuse": 30,
+     "service": "PATH MEZZ. RET."
+    },
+    {
+     "unit": "4A",
+     "nameplate": "COIL FREEZE PUMP - ACS-S5-S6",
+     "equipment": "FP-S5-S2",
+     "hp": 3,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "HOA",
+     "note": "",
+     "fuse": 15,
+     "service": "COIL FREEZE PUMP"
+    },
+    {
+     "unit": "4B",
+     "nameplate": "COIL FREEZE PUMP - ACS-S5-S7",
+     "equipment": "FP-S5-S3",
+     "hp": 3,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "HOA",
+     "note": "",
+     "fuse": 15,
+     "service": "COIL FREEZE PUMP"
+    },
+    {
+     "unit": "4C",
+     "nameplate": "COIL FREEZE PUMP - VS-S5-S11",
+     "equipment": "FP-S5-S1W",
+     "hp": 3,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "HOA",
+     "note": "",
+     "fuse": 15,
+     "service": "COIL FREEZE PUMP",
+     "says": "FP-S5-S1"
+    },
+    {
+     "unit": "4D",
+     "nameplate": "COIL FREEZE PUMP - VS-S5-S11",
+     "equipment": "FP-S5-S1E",
+     "hp": 3,
+     "nema": 1,
+     "starter": "ATL",
+     "switch": "HOA",
+     "note": "",
+     "fuse": 15,
+     "service": "COIL FREEZE PUMP",
+     "says": "FP-S5-S1"
+    },
+    {
+     "unit": "4E",
+     "nameplate": "SPARE",
+     "equipment": "",
+     "hp": "",
+     "nema": "",
+     "starter": "",
+     "switch": "",
+     "note": ""
+    }
+   ],
+   "panel": [
+    [
+     1,
+     15,
+     "VS-S5-S11 FILTER"
+    ],
+    [
+     2,
+     15,
+     "TCP LIGHTING"
+    ],
+    [
+     3,
+     15,
+     "RECEPTACLES"
+    ],
+    [
+     4,
+     15,
+     "SPARE"
+    ],
+    [
+     5,
+     15,
+     "LIGHTING"
+    ],
+    [
+     6,
+     15,
+     "SPARE"
+    ],
+    [
+     7,
+     15,
+     "LIGHTING"
+    ],
+    [
+     8,
+     15,
+     "SPARE"
+    ],
+    [
+     9,
+     15,
+     "SPARE"
+    ],
+    [
+     10,
+     15,
+     "SPARE"
+    ],
+    [
+     11,
+     20,
+     "SPARE"
+    ],
+    [
+     12,
+     20,
+     "SPARE"
+    ]
+   ]
   }
  },
- "src": "M-A-139 rev 6, M-A-141 rev 12, M-A-150 rev 3"
+ "src": "M-A-139 rev 6, M-A-141 rev 12, M-A-150 rev 3; PATH: M-JK-40 rev 7, M-JK-41 rev 7, M-JK-42 rev 8, E-P-39 rev 10"
 }

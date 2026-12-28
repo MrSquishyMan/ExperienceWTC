@@ -5,15 +5,15 @@
 import readline from 'node:readline';
 const DIR = { 'x+': [0, 1], 'x-': [0, -1], 'y+': [1, 1], 'y-': [1, -1], 'z+': [2, 1], 'z-': [2, -1] }, WAYS = Object.values(DIR), R4 = v => Math.round(v * 1e4) / 1e4;
 const C = 1.5, X0 = -105, Y0 = 240, NX = 140, NY = 18, cell = new Array(NX * NX * NY), I = (v, o, n) => Math.max(0, Math.min(n - 1, Math.floor((v - o) / C)));   // (what stands in each 18" cube)
-let mine = null; const gone = new Set();   // (whose own lines do not count; what was taken up)
+let TOL = 0.2; /* how far round one's own end what one enters may be touched: a thick conduit's own width */ let mine = null; const gone = new Set();   // (whose own lines do not count; what was taken up)
 const SURF = [], faces = new Array(NX * NX * NY), LINES = new Set();   // (the faces a conduit is fastened to: slabs, beams, walls)
 function put(b, kind, id, surf) { if (surf) { SURF.push(b); for (let a = I(b[0], X0, NX); a <= I(b[3], X0, NX); a++) for (let c = I(b[2], X0, NX); c <= I(b[5], X0, NX); c++) for (let y = I(b[1], Y0, NY); y <= I(b[4], Y0, NY); y++) (faces[(a * NX + c) * NY + y] ??= []).push(b); } if (b[4] < Y0 || b[1] > Y0 + NY * C) return; const e = [b, kind, id, surf ? 1 : 0]; for (let a = I(b[0] - 0.04, X0, NX); a <= I(b[3] + 0.04, X0, NX); a++) for (let c = I(b[2] - 0.04, X0, NX); c <= I(b[5] + 0.04, X0, NX); c++) for (let y = I(b[1] - 0.04, Y0, NY); y <= I(b[4] + 0.04, Y0, NY); y++) (cell[(a * NX + c) * NY + y] ??= []).push(e); }
 function hit(q, k, ends, walls) {
   const a1 = I(q[3], X0, NX), c1 = I(q[5], X0, NX), y1 = I(q[4], Y0, NY);
   for (let a = I(q[0], X0, NX); a <= a1; a++) for (let c = I(q[2], X0, NX); c <= c1; c++) for (let y = I(q[1], Y0, NY); y <= y1; y++) for (const [b, kind, id] of cell[(a * NX + c) * NY + y] ?? []) {
-    const m = kind === 2 ? 0.035 : -0.004; if (b[3] + m <= q[0] || b[0] - m >= q[3] || b[4] + m <= q[1] || b[1] - m >= q[4] || b[5] + m <= q[2] || b[2] - m >= q[5]) continue;
-    if (id !== undefined && (id === mine || gone.has(id))) continue; if (kind === 0) return true; if (kind === 1) { if (!walls || b[k + 3] - b[k] > 1.75) return true; continue; }
-    if (!ends.some(e => { for (let z = 0; z < 3; z++) if (Math.max(b[z], q[z]) < e[z] - 0.2 || Math.min(b[z + 3], q[z + 3]) > e[z] + 0.2 || b[z] > e[z] + 0.12 || b[z + 3] < e[z] - 0.12) return false; return true; })) return true;   // (what it leaves or enters: there alone, not through the rest of it)
+    const m = kind === 2 ? 0.035 : kind === 3 ? 0.002 /* (a light's housing: a conduit goes close over it) */ : -0.004; if (b[3] + m <= q[0] || b[0] - m >= q[3] || b[4] + m <= q[1] || b[1] - m >= q[4] || b[5] + m <= q[2] || b[2] - m >= q[5]) continue;
+    if (id !== undefined && (id === mine || gone.has(id))) continue; if (kind === 0) return true; if (kind === 4) { if (k !== 1) return true; continue; } /* (over a floor, below head height: only straight up and down) */ if (kind === 1) { if (!walls || b[k + 3] - b[k] > 1.75) return true; continue; }
+    if (!ends.some(e => { for (let z = 0; z < 3; z++) if (Math.max(b[z], q[z]) < e[z] - TOL || Math.min(b[z + 3], q[z + 3]) > e[z] + TOL || b[z] > e[z] + 0.12 || b[z + 3] < e[z] - 0.12) return false; return true; })) return true;   // (what it leaves or enters: there alone, not through the rest of it)
   }
   return false;
 }
@@ -35,13 +35,13 @@ function lie(p, q, k, r, o) {
   return c;
 }
 const tubeOf = (a, b, r) => [0, 1, 2].map(k => Math.min(a[k], b[k]) - r).concat([0, 1, 2].map(k => Math.max(a[k], b[k]) + r));
-function way({ A, E, r, levels, side = 7, bend = 6, low = 0.02, limit = 1e6, near = 0.42, grid = 1, span = 1.25, loose = 3, fall = loose, wall = 25, hurry = 1.35 }) {
+function way({ A, E, r, levels, side = 7, bend = 6, low = 0.02, limit = 1e6, near = 0.42, grid = 1, span = 1.25, loose = 3, fall = loose, wall = 25, hurry = 1.35, only = false /* these levels and no others */, body = 1 /* v2.19.14: 0: never a corner without room for its bend */, stay = 0 /* a foot off the first level costs this more */ }) {
   const ends = [...A, ...E].map(q => q[0]), lo = [0, 1, 2].map(k => Math.min(...ends.map(p => p[k]))), hi = [0, 1, 2].map(k => Math.max(...ends.map(p => p[k]))), G = [0, 1, 2].map(k => {
     const keep = new Set(ends.map(p => R4(p[k]))), v = new Set(keep);
     // (tight on the faces round about: under slabs and beams, on the walls; two more beside each, for one's neighbours)
     for (const b of SURF) {
       let far = false; for (let z = 0; z < 3; z++) if (b[z] > hi[z] + (z === 1 ? 14 : 4) || b[z + 3] < lo[z] - (z === 1 ? 2 : 4)) far = true; if (far) continue;
-      if (k === 1) { if (b[3] - b[0] > 0.3 && b[5] - b[2] > 0.3 && Math.max(b[3] - b[0], b[5] - b[2]) > 1.5 && b[1] > 248) for (const o of [0, 0.14]) v.add(R4(b[1] - r - 0.015 - o)); }
+      if (k === 1) { if (!only && b[3] - b[0] > 0.3 && b[5] - b[2] > 0.3 && Math.max(b[3] - b[0], b[5] - b[2]) > 1.5 && b[1] > 248) for (const o of [0, 0.14]) v.add(R4(b[1] - r - 0.015 - o)); }
       else if (b[4] - b[1] > 2.5 && b[5 - k] - b[2 - k] > 1) for (const o of [0, 0.14, 0.27]) { v.add(R4(b[k] - r - 0.015 - o)); v.add(R4(b[k + 3] + r + 0.015 + o)); }
     }
     if (k === 1) for (const y of levels) v.add(y); else { for (const p of ends) for (const o of [0.5, 0.75, 1, 1.5, 2, 3, 4]) { v.add(R4(p[k] + o)); v.add(R4(p[k] - o)); } if (grid) { const n = Math.floor((hi[k] - lo[k] + 2 * side) / grid); for (let j = 0; j <= n; j++) v.add(R4(lo[k] - side + (hi[k] - lo[k] + 2 * side) * j / Math.max(1, n))); } }
@@ -62,13 +62,13 @@ function way({ A, E, r, levels, side = 7, bend = 6, low = 0.02, limit = 1e6, nea
     // (a bend cuts its corner: three places of its curve; where that is not free but the corner itself is, a conduit body, dearer)
     const RB = 0.376 * r / 0.0438 > 0.8 ? 0.8 : Math.max(0.376, 0.376 * r / 0.0618), curve = j => { const y = -(1e9 + nd * 36 + w * 6 + j); let o = memo.get(y); if (o === undefined) { const [k2, g2] = WAYS[j]; o = 1; for (const a of [22.5, 45, 67.5]) { const u = RB * (1 - Math.sin(a * Math.PI / 180)), v = RB * (1 - Math.cos(a * Math.PI / 180)), q = [...p]; q[k] -= g * u; q[k2] += g2 * v; const h = tube(q, q).map((v, z) => v + (z < 3 ? -0.022 : 0.022)); if (hit(h, k, ends, false)) { o = 0; break; } } if (!o && !hit([p[0] - 0.055, p[1] - 0.055, p[2] - 0.055, p[0] + 0.055, p[1] + 0.055, p[2] + 0.055], k, ends, false)) o = 2; memo.set(y, o); } return o; };
     for (let j = 0; j < 6; j++) {
-      const [k2, g2] = WAYS[j]; if (k2 === k && g2 !== g) continue; const turn = j !== w; if (turn && (run < 0.7 || !prev.has(s) || !room(w ^ 1, k, -g) || !room(j, k2, g2))) continue; const bent = turn ? curve(j) : 1; if (!bent) continue;
+      const [k2, g2] = WAYS[j]; if (k2 === k && g2 !== g) continue; const turn = j !== w; if (turn && (run < 0.7 || !prev.has(s) || !room(w ^ 1, k, -g) || !room(j, k2, g2))) continue; const bent = turn ? curve(j) : 1; if (!bent || bent === 2 && !body) continue;
       const i2 = (k2 === 0 ? Math.floor(nd / ST[0]) : k2 === 1 ? Math.floor(nd / N[2]) % N[1] : nd % N[2]) + g2; if (i2 < 0 || i2 >= N[k2]) continue; const nd2 = nd + g2 * ST[k2], q = at(nd2), y = (g2 > 0 ? nd : nd2) * 3 + k2; let o = memo.get(y); if (o === undefined) { o = !hit(tube(p, q), k2, ends, true); memo.set(y, o); } if (!o) continue;
-      const l = Math.abs(q[k2] - p[k2]), c2 = c + cost(y, p, q, k2) + l * (k2 !== 1 ? low * Math.max(0, top - q[1]) : 0) + (turn ? bend + (bent === 2 ? 9 : 0) : 0), run2 = turn ? l : run + l, t = nd2 * 12 + j * 2 + (run2 >= 0.7 ? 1 : 0); if (c2 < (best.get(t) ?? 1e9) - 1e-9 && !done.has(t)) { best.set(t, c2); prev.set(t, s); if (bent === 2) tight.add(p.map(R4).join()); runs.set(t, run2); push(c2 + est(q, k2, g2), t, c2); }
+      const l = Math.abs(q[k2] - p[k2]), c2 = c + cost(y, p, q, k2) + l * (k2 !== 1 ? low * Math.max(0, top - q[1]) : 0) + (stay && k2 !== 1 && Math.abs(q[1] - levels[0]) > 0.02 ? l * stay : 0) + (turn ? bend + (bent === 2 ? 9 : 0) : 0), run2 = turn ? l : run + l, t = nd2 * 12 + j * 2 + (run2 >= 0.7 ? 1 : 0); if (c2 < (best.get(t) ?? 1e9) - 1e-9 && !done.has(t)) { best.set(t, c2); prev.set(t, s); if (bent === 2) tight.add(p.map(R4).join()); runs.set(t, run2); push(c2 + est(q, k2, g2), t, c2); }
     }
   }
   return null;
 }
 /** what a way that is there already costs by the same measure */
 const worth = ({ P, r, levels, bend = 6, low = 0.02, span = 1.25, loose = 3, fall = loose, wall = 25 }) => { const top = Math.max(...levels); let c = bend * (P.length - 2); for (let j = 0; j + 1 < P.length; j++) { const d = [0, 1, 2].map(k => Math.abs(P[j][k] - P[j + 1][k])), k = d.indexOf(Math.max(...d)); c += lie(P[j], P[j + 1], k, r, { span, loose, fall, wall }) + (k !== 1 ? d[k] * low * Math.max(0, top - P[j][1]) : 0); } return c; };
-readline.createInterface({ input: process.stdin }).on('line', l => { const m = JSON.parse(l); if (m.put) { for (const [b, k, id, s] of m.put) put(b, k, id ?? undefined, s); return; } if (m.drop !== undefined) { gone.add(m.drop); return; } if (m.worth) { process.stdout.write(JSON.stringify(worth(m.worth)) + '\n'); return; } mine = m.way.mine ?? null; process.stdout.write(JSON.stringify(way(m.way)) + '\n'); });
+readline.createInterface({ input: process.stdin }).on('line', l => { const m = JSON.parse(l); if (m.put) { for (const [b, k, id, s] of m.put) put(b, k, id ?? undefined, s); return; } if (m.drop !== undefined) { gone.add(m.drop); return; } if (m.worth) { process.stdout.write(JSON.stringify(worth(m.worth)) + '\n'); return; } mine = m.way.mine ?? null; TOL = Math.max(0.2, m.way.r + 0.06); process.stdout.write(JSON.stringify(way(m.way)) + '\n'); });

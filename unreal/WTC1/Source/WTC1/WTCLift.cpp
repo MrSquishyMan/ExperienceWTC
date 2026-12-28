@@ -77,8 +77,8 @@ void AWTCLift::BeginPlay()
 		const FName Like = Kin(G.Name);
 		if (const TObjectPtr<UMaterialInstanceDynamic>* Q = Shared.Find(Like)) { Lit.Add(G.Name, *Q); continue; }
 		UMaterialInstanceDynamic* I = UMaterialInstanceDynamic::Create(M, this); Shared.Add(Like, I);
-		if (const FGlow* C = Algo::FindByPredicate(GLOWS, [&G](const FGlow& Q) { return G.Name == Q.Name; })) I->SetVectorParameterValue(TEXT("Light"), C->Light);
-		if (const FGlow* C = Algo::FindByPredicate(GLOWS, [&G](const FGlow& Q) { return G.Name == Q.Name; })) { const FLinearColor O = C->Light / FMath::Max3(C->Light.R, C->Light.G, C->Light.B); I->SetVectorParameterValue(TEXT("Own"), O); }   // (v2.19.1: in the plain view too it is seen lit: its own colour is its light's)
+		if (const FGlow* C = Algo::FindByPredicate(GLOWS, [&Like](const FGlow& Q) { return Like == Q.Name; })) I->SetVectorParameterValue(TEXT("Light"), C->Light);
+		if (const FGlow* C = Algo::FindByPredicate(GLOWS, [&Like](const FGlow& Q) { return Like == Q.Name; })) { const FLinearColor O = C->Light / FMath::Max3(C->Light.R, C->Light.G, C->Light.B); I->SetVectorParameterValue(TEXT("Own"), O); }   // (v2.19.1: in the plain view too it is seen lit: its own colour is its light's)
 		if (G.Name == TEXT("tubes")) { I->SetVectorParameterValue(TEXT("Light"), FLinearColor::Black); I->SetVectorParameterValue(TEXT("Own"), FLinearColor(0.82f, 0.82f, 0.8f)); }   // (theirs is the lamp's own; this is them out)
 		Lit.Add(G.Name, I);
 	}
@@ -316,8 +316,9 @@ void AWTCLift::Carry()
 		if (!P.Piece) continue;
 		if (P.A == 1.f && P.B == 1.f) { P.Piece->SetActorLocation(CarAt[K] + Up); continue; }
 		// (stretched between its two ends; the piece is made about a point of its own)
-		// (v2.19.13: over what is built of the shaft the ropes go on 8 ft over the car)
-		const double Z0 = P.Z0 + P.A * H, Q = (FMath::Max(P.Z1 + P.B * H, Z0 + 8.0 * FT) - Z0) / (P.Z1 - P.Z0);
+		// (v2.19.13: over what is built of the shaft the ropes go on 8 ft over the car; v2.19.14, the user: "the cables are stretched through the cab": those alone whose upper end hangs in the shaft: the hoist ropes over the car,
+		//  a travelling cable's fall on the wall, 20 ft over its foot at B6; what ends at the car ends there, a loop keeps its form)
+		const double Z0 = P.Z0 + P.A * H, End = P.Z1 + P.B * H, Q = ((P.B == 0.f ? FMath::Max(End, P.A == 1.f ? Z0 + 8.0 * FT : P.Z0 + H + 20.0 * FT) : End) - Z0) / (P.Z1 - P.Z0);
 		P.Piece->SetActorScale3D(FVector(1.0, 1.0, Q));
 		P.Piece->SetActorLocation(FVector(CarAt[K].X, CarAt[K].Y, Z0 - Q * (P.Z0 - CarAt[K].Z)));
 	}

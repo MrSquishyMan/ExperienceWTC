@@ -17,6 +17,7 @@
 #include "Misc/DateTime.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "Net/UnrealNetwork.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWave.h"
 #include "WTCDoor.h"
@@ -38,6 +39,7 @@ namespace
 AWTCPlant::AWTCPlant()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true; bAlwaysRelevant = true; SetNetUpdateFrequency(10.f);   // (v2.19.14: which stations have given their alarm)
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
 
@@ -146,14 +148,16 @@ bool AWTCPlant::IsStopped(FName Unit) const
 	return false;
 }
 
-bool AWTCPlant::Smells(FName Id) const { const TObjectPtr<AWTCDoor>* D = ById.Find(Id); return D && *D && (*D)->IsOpening(); }
+bool AWTCPlant::Smells(FName Id) const { const TObjectPtr<AWTCDoor>* D = ById.Find(Id); return D && InAlarm(*D); }
 
 static bool IsAlarmKind(const AWTCDoor* D) { return D && (D->PlantKind == TEXT("detector") || D->PlantKind == TEXT("station")); }
+bool AWTCPlant::InAlarm(const AWTCDoor* D) const { return IsAlarmKind(D) && (D->IsOpening() || Latched.Contains(D->PlantId)); }
+void AWTCPlant::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const { Super::GetLifetimeReplicatedProps(OutLifetimeProps); DOREPLIFETIME(AWTCPlant, Latched); }
 
 int32 AWTCPlant::CountAlarms() const
 {
 	int32 N = 0;
-	for (const TObjectPtr<AWTCDoor>& D : Items) if (IsAlarmKind(D) && D->IsOpening()) ++N;
+	for (const TObjectPtr<AWTCDoor>& D : Items) if (InAlarm(D)) ++N;
 	return N;
 }
 
@@ -164,7 +168,7 @@ bool AWTCPlant::IsLit(FName C) const
 	// v2.19.8: a zone of the first smoke detection panel: any detector of its unit
 	if (const FString T = C.ToString(); T.StartsWith(TEXT("FA-Z-"))) { const FName U(*T.Mid(5)); return Alarms.ContainsByPredicate([this, U](const FWTCAlarm& A) { return A.Unit == U && Smells(A.Id); }); }
 	if (C == TEXT("FA-TROUBLE")) return !IsFed(TEXT("FA-POWER"));   // (the panel has lost its current; its batteries keep it at work)
-	if (const TObjectPtr<AWTCDoor>* D = ById.Find(C); D && IsAlarmKind(*D)) return (*D)->IsOpening();
+	if (const TObjectPtr<AWTCDoor>* D = ById.Find(C); D && IsAlarmKind(*D)) return InAlarm(*D);
 	// v2.18.2: a motor's pilot light: it burns while the motor runs (one that stands on another level: while it is fed)
 	if (const FString T = C.ToString(); T.StartsWith(TEXT("RUN-"))) if (const FName U(*T.Mid(4)); Speed.Contains(U)) return Runs(U);
 	return IsFed(C);
@@ -173,6 +177,8 @@ bool AWTCPlant::IsLit(FName C) const
 void AWTCPlant::Reset()
 {
 	for (const TObjectPtr<AWTCDoor>& D : Items) if (D && D->PlantKind == TEXT("detector") && D->IsOpening()) D->Tell(false);
+	Latched.RemoveAll([this](FName Id) { const TObjectPtr<AWTCDoor>* D = ById.Find(Id); return !D || !*D || !(*D)->IsOpening(); });   // (a station still pulled gives its alarm at once again)
+	ForceNetUpdate();
 }
 
 TArray<FString> AWTCPlant::GetStates() const
@@ -251,7 +257,8 @@ void AWTCPlant::Look()
 			Now = TEXT("pressed");
 			if (GetNetMode() != NM_Client) if (const TObjectPtr<AWTCDoor>* Stop = ById.Find(FName(*(D->PlantId.ToString().LeftChop(5) + TEXT("STOP")))); Stop && *Stop && !(*Stop)->IsOpening()) (*Stop)->Tell(true);
 		}
-		if (IsAlarmKind(D)) Now = Was[K] ? TEXT("in alarm") : TEXT("clear");
+		if (IsAlarmKind(D)) Now = Was[K] ? TEXT("in alarm") : D->PlantKind == TEXT("station") ? TEXT("set back") : TEXT("clear");
+		if (Was[K] && D->PlantKind == TEXT("station") && GetNetMode() != NM_Client) { Latched.AddUnique(D->PlantId); ForceNetUpdate(); }
 		// v2.19.8: a set point's knob: each press the next of five; the alarm panel's keys: quiet until the next alarm
 		if (D->PlantKind == TEXT("set")) { if (!Was[K]) continue; const FName U(*D->PlantId.ToString().Mid(4)); int32& N = SetAt.FindOrAdd(U, U.ToString().StartsWith(TEXT("ACS")) ? 1 : 2); N = (N + 1) % 5; Now = TEXT("turned"); }
 		if (D->PlantKind == TEXT("key")) { if (!Was[K]) continue; KeyIn(D->PlantId.ToString().Mid(7)); Now = TEXT("pressed"); }
@@ -481,7 +488,14 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 		FString T; for (const FName& U : A->Stops) T += (T.IsEmpty() ? TEXT("") : TEXT(", ")) + Machine(U);
 		return T;
 	}
-	if (D->PlantKind == TEXT("station") || D->PlantKind == TEXT("reset")) { const int32 N = CountAlarms(); return N == 0 ? TEXT("no alarm") : N == 1 ? (Silenced >= 1 ? TEXT("1 alarm, the horns are silenced") : TEXT("1 alarm, the horns sound")) : FString::Printf(TEXT("%d alarms, the horns %s"), N, Silenced >= N ? TEXT("are silenced") : TEXT("sound")); }
+	if (D->PlantKind == TEXT("station") || D->PlantKind == TEXT("reset"))
+	{
+		const int32 N = CountAlarms(); const bool bPulled = Latched.ContainsByPredicate([this](FName Id) { const TObjectPtr<AWTCDoor>* Q = ById.Find(Id); return Q && *Q && (*Q)->IsOpening(); });
+		const FString Then = N == 0 ? FString() : D->PlantKind == TEXT("station") ? (Latched.Contains(D->PlantId) ? TEXT(", until RESET at the alarm panel") : TEXT("")) : bPulled ? TEXT("; a station is still pulled: set it back first") : TEXT("");
+		if (N == 0) return TEXT("no alarm");
+		const TCHAR* Horns = Silenced >= N ? TEXT("are silenced") : TEXT("sound");
+		return (N == 1 ? FString::Printf(TEXT("1 alarm, the horns %s"), Horns) : FString::Printf(TEXT("%d alarms, the horns %s"), N, Horns)) + Then;
+	}
 	if (const TArray<FName>* C = Cuts.Find(Id))
 	{
 		if (const FShare* Q = C->IsEmpty() ? Shares.Find(Id) : nullptr)
@@ -525,7 +539,7 @@ TArray<AWTCPlant::FAlarmed> AWTCPlant::ReadAlarms() const
 	for (const TObjectPtr<AWTCDoor>& D : Items)
 	{
 		if (!IsAlarmKind(D)) continue;
-		FAlarmed Q; Q.Id = D->PlantId.ToString(); Q.Label = D->Label; Q.bOn = D->IsOpening(); Q.bStation = D->PlantKind == TEXT("station");
+		FAlarmed Q; Q.Id = D->PlantId.ToString(); Q.Label = D->Label; Q.bOn = InAlarm(D); Q.bStation = D->PlantKind == TEXT("station");
 		if (const FWTCAlarm* A = Alarms.FindByPredicate([&D](const FWTCAlarm& P) { return P.Id == D->PlantId; })) { Q.Unit = A->Unit.ToString(); Q.bCasing = A->bCasing; Q.Stops = A->Stops.Num(); }
 		L.Add(Q);
 	}

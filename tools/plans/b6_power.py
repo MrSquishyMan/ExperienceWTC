@@ -7,6 +7,7 @@ import json, math, os, re, subprocess, sys
 SITE = os.environ.get('SITE', '.').rstrip('/') + '/'; HERE = os.path.dirname(os.path.abspath(__file__))
 R = lambda p: json.load(open(p, encoding='utf-8'))
 EL, PW, SC = R('data/tower_a/b6_elec.json'), R('tools/plans/b6_power_read.json'), R('data/tower_a/b6_schedules.json')
+if __name__ == 'b6_power': EL = {k: [] for k in EL}   # (v2.19.14: read in by b6_path.py for its search of a stand's and a box's place: nothing of its own is laid)
 SKIP = re.compile(r'^slurry|^rock|^terrain|^tieback|:paint|^arch:(b6p|paint)|^elec:b6|:hanger|:(rib|shut)$|^arch:(light|sign)'); B = []
 for l in open(SITE + 'all.tsv', encoding='utf-8'):
     p = l.rstrip('\n').split('\t')
@@ -156,14 +157,7 @@ for m in EL['motors']:
     cb.sort(key=lambda b: b[2]); m['cb'] = cb[k]
     if m['unit'] in INSIDE: inside(m['unit'], cb[k], m['box'], m['hp'], m['feeder']); continue
     stand(m['unit'], cb[k], m.get('box') or m['motor'], m['hp'], m['feeder'], 236.4167 if n.startswith('CP') else 242.0, 250.4 if m['unit'] not in WITHIN else 249.0)
-# (v2.18.3: PATH's five, on none of the electrical sheets: the same stands beside them, where there is room; their conduits go up through the floor over the room, to PATH's own panels: ASSUMED)
-for u, want, ins in (('VS-S5-S11', [43.4, -78.5], False), ('ACS-S5-S6', [61.0, -17.0], False), ('ACS-S5-S7', [84.0, 2.0], True), ('ACR-S5-S6', [88.0, 3.0], True), ('ACR-S5-S7', [91.0, 14.0], False)):
-    cb = boxes(f'mech:fan:{u}:conduit_box')
-    if not cb: print('NO MOTOR', u); continue
-    (inside if ins else stand)(u, cb[0], want, SC['path'][u]['fan']['hp'], 'PATH')
-# (v2.19.13: and PATH's coil pumps, the same way; 1 1/2 HP like the tower's)
-for u in ('FP-S5-S1W', 'FP-S5-S1E', 'FP-S5-S2W', 'FP-S5-S2E', 'FP-S5-S3'):
-    cb = boxes(f'mech:pump:{u}:conduit_box'); c = [(cb[0][i] + cb[0][i + 3]) / 2 for i in range(3)]; stand(u, cb[0], [c[0], c[2]], 1.5, 'PATH')
+# (PATH's motors, control center, pull box, filter, casings' lights and conduits: b6_path.py, after this script: v2.19.14)
 # (v2.19.6, the user's 14c: on the plenum's upper slab, El 249.5, beside the motor on its hung shelf; before, it stood in the air and led to no motor)
 stand('ACR-S5-1', boxes('mech:fan:ACR-S5-1:conduit_box')[0], [-94.3, -37.5], 7.5, 'F-MNS5-2D', 249.5, 259.7)
 
@@ -193,10 +187,6 @@ OF = {'VS-S5-1': 'F-MNS5-2A', 'ACR-S5-1': 'F-MNS5-2D', 'FP-S5-1': 'F-MNS5-7C', '
 def job(name, a, da, b, size, guide, db='y-', **k): JOBS.append(dict(name=name, a=[round(v, 3) for v in a], b=[round(v, 3) for v in b], da=da, db=db, r=SIZE[size], guide=guide, size=size, **{**dict(w=6, lo=250.3, pref=252.25 if a[1] < 256 else 256.9, min=.5, hw=2, gap=.05), **k}))
 for u, s in UNIT.items():
     x, f, z = s['at']; end = [x, round(max(f + 5.45, s['jbox'] + .49), 4) if f > 240 else 243.0, z]
-    if s['feeder'] == 'PATH':   # (up to the slab's underside at the nearest clear place)
-        r = .1; c = [(math.hypot(i, k), x + i, z + k) for i in [v * .5 for v in range(-14, 15)] for k in [v * .5 for v in range(-14, 15)]]; q = next((q for q in sorted(c) if not hits(q[1] - r, 260.5, q[2] - r, q[1] + r, 262.72, q[2] + r)), None)
-        if not q: print('NO WAY UP', u); continue
-        job(u, [q[1], 262.74, q[2]], 'y-', end, s['size'], [], lo=248.5, pref=257.0, w=5, gap=.14); continue
     if u in SLANT: p = SLANT[u]; job(u, [p[0], SW + .52, p[1]], 'y+', end, s['size'], [], **{'lo': 251.2, **({'pass': '^mech:ahu:VS-S5-9A:(casing|seam)$', 'lo': 249.0} if u == 'VS-S5-9C' else {})}); continue
     P = FE[OF[u]]['p'] if u in OF else [list(EXTRA[u]), [x, z]]
     if u in ('VS-S5-6',): a, da = [46.92, NW + .3, -76.8], 'x+'
@@ -314,7 +304,7 @@ for q in EL['sump']:
 
 # ---- the temperature control panels' lighting (circuit 8 of each control centre's own panel): from the wireway's nearest point (the way ASSUMED)
 for k, t in enumerate(TCP):
-    if t['units'][0] == 'ACS-S5-S7': continue   # (from the panel on the column's other side: TIE)
+    if '-S5-S' in t['units'][0]: continue   # (PATH's: from PATH's own control center, b6_path.py)
     x, z = sum(t['x']) / 2, sum(t['z']) / 2; top = [x, 242 + .33 + 6.6, z]; near = None
     for f in range(0, 200):
         if z < 0: px = -70 + f * .6; pz = -76.6; 

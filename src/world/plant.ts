@@ -75,7 +75,7 @@ export class Plant {
 
   /** v2.19.13: the fire alarm panel's display and keys */
   readonly panel = new Panel(() => ({ acked: this.acked, silenced: this.silenced, power: this.isFed('FA-POWER'), stopped: [...this.speed.keys()].filter(u => this.isStopped(u)).length,
-    list: this.items.filter(d => /^(detector|station)$/.test(d.plant!.kind)).map(d => { const a = this.w.alarms.find(q => q.id === d.plant!.id); return { id: d.plant!.id, unit: a?.unit ?? '', casing: !!a?.casing, label: d.label, on: this.isOn(d), station: d.plant!.kind === 'station', stops: a?.stops.length ?? 0 }; }) }));
+    list: this.items.filter(d => /^(detector|station)$/.test(d.plant!.kind)).map(d => { const a = this.w.alarms.find(q => q.id === d.plant!.id); return { id: d.plant!.id, unit: a?.unit ?? '', casing: !!a?.casing, label: d.label, on: this.inAlarm(d), station: d.plant!.kind === 'station', stops: a?.stops.length ?? 0 }; }) }));
   /** what a display says now: two lines, or one; none while the fire alarm is off in the Options */
   screen(own: string): string[] { return !this.works('firealarm') ? [] : own ? [this.panel.line(own)] : this.panel.lines(); }
   isOn(d: Door): boolean { return d.target > 0.5; }
@@ -84,18 +84,21 @@ export class Plant {
   /** the first switch up the chain that is off */
   breakOf(id: string): string { let q: string | undefined = id; for (let n = 0; n < DEPTH && q; n++) { if (!this.isOpen(q)) return q; q = this.fedBy.get(q); } return ''; }
   runs(u: string): boolean { return this.works('mechanical') && this.works('electrical') && this.isFed(u) && !this.isStopped(u); }
-  private smells(id: string): boolean { const d = this.by.get(id); return !!d && this.isOn(d); }
+  /** v2.19.14 (the user: "the alert remains present even if you put the pull handle back. you have to reset it at the panel"): the stations that have given their alarm */
+  private readonly latched = new Set<string>();
+  inAlarm(d: Door): boolean { return /^(detector|station)$/.test(d.plant!.kind) && (this.isOn(d) || this.latched.has(d.plant!.id)); }
+  private smells(id: string): boolean { const d = this.by.get(id); return !!d && this.inAlarm(d); }
   isStopped(u: string): boolean {
     if (!this.works('firealarm')) return false; const A = this.w.alarms;
     return A.some(a => this.smells(a.id) && (a.stops.includes(u) || a.cross.includes(u) && A.some(b => b.unit === a.unit && b.casing !== a.casing && this.smells(b.id))));
   }
-  countAlarms(): number { return this.items.filter(d => /^(detector|station)$/.test(d.plant!.kind) && this.isOn(d)).length; }
+  countAlarms(): number { return this.items.filter(d => this.inAlarm(d)).length; }
   isLit(c: string): boolean {
     if (c === 'FA-ALARM') return this.countAlarms() > 0;
     if (c === 'FA-SILENCED') return this.silenced > 0;
     if (c.startsWith('FA-Z-')) return this.w.alarms.some(a => a.unit === c.slice(5) && this.smells(a.id));
     if (c === 'FA-TROUBLE') return !this.isFed('FA-POWER');
-    const d = this.by.get(c); if (d && /^(detector|station)$/.test(d.plant!.kind)) return this.isOn(d);
+    const d = this.by.get(c); if (d && /^(detector|station)$/.test(d.plant!.kind)) return this.inAlarm(d);
     if (c.startsWith('RUN-') && this.speed.has(c.slice(4))) return this.runs(c.slice(4));
     return this.isFed(c);
   }
@@ -147,12 +150,13 @@ export class Plant {
     this.items.forEach((d, i) => {
       const on = this.isOn(d); if (on === this.was[i]) return; this.was[i] = on; any = true;
       const { id, kind } = d.plant!; if (!SPRINGS.has(kind) || on) this.pressed.push(d); if (!on) return;
+      if (kind === 'station') this.latched.add(id);
       if (kind === 'start') { const s = this.by.get(`${id.slice(0, -5)}STOP`); if (s) s.target = 1; }
       if (kind === 'set') { const u = id.slice(4); this.setAt.set(u, ((this.setAt.get(u) ?? (u.startsWith('ACS') ? 1 : 2)) + 1) % 5); }
       if (kind === 'key') this.panel.key(id.slice(7));
       if (kind === 'ack') this.acked = this.countAlarms();
       if (kind === 'silence') this.silenced = this.countAlarms();
-      if (kind === 'reset') for (const q of this.items) if (q.plant!.kind === 'detector') q.target = 0;
+      if (kind === 'reset') { for (const q of this.items) if (q.plant!.kind === 'detector') q.target = 0; for (const s of [...this.latched]) if (!this.isOpen(s)) this.latched.delete(s); }   // (a station still pulled gives its alarm at once again)
     });
     for (const d of this.items) if (SPRINGS.has(d.plant!.kind) && this.isOn(d) && d.open > 0.99) d.target = 0;
     const n = this.countAlarms(); this.acked = Math.min(this.acked, n); this.silenced = Math.min(this.silenced, n);
@@ -202,7 +206,7 @@ export class Plant {
     if (id.startsWith('SV-')) return on ? (this.blows(id) ? 'steam blows down into the plenum' : 'nothing blows: its tank has no steam') : "it lifts by itself when the tank's pressure is too high";
     if (this.taps.has(id)) return !on ? '' : this.supplyOf(id) > 0 ? 'water runs' : 'no water comes: a valve before it is shut';
     const a = this.w.alarms.find(q => q.id === id); if (a) return on ? a.stops.map(u => this.machine(u, id)).join(', ') : '';
-    if (kind === 'station' || kind === 'reset') return !n ? 'no alarm' : `${n === 1 ? '1 alarm' : `${n} alarms`}, the horns ${this.silenced >= n ? 'are silenced' : 'sound'}`;
+    if (kind === 'station' || kind === 'reset') return !n ? 'no alarm' : `${n === 1 ? '1 alarm' : `${n} alarms`}, the horns ${this.silenced >= n ? 'are silenced' : 'sound'}${kind === 'station' && this.latched.has(id) ? ', until RESET at the alarm panel' : kind === 'reset' && [...this.latched].some(s => this.isOpen(s)) ? '; a station is still pulled: set it back first' : ''}`;
     const c = this.cuts.get(id); if (c) return this.saysValve(d, id, c, on);
     const H = [...this.hangs.get(kind === 'start' ? `${id.slice(0, -5)}STOP` : id) ?? []];
     if (system === 'AIR') return on ? 'its controllers hold the temperatures' : 'no control air: springs shut the chilled water and open the steam';

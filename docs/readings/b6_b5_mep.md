@@ -12,7 +12,7 @@ One table for each trade, made by a script from the readings; the builders read 
 - **The trades agree:** every duct's riser lands in an opening of the structural sheets; every wireway height on E-A-3 (8'-6", 10'-0", 10'-6", 14'-6") is free under the ducts as built.
 - **Works:** each fan's wheel, its sheaves and shaft turn at the schedule's rpm; the coil pumps too.  A valve's handwheel turns and its stem rises; its state is written to `Saved/Plant/state.json`, each change to `Saved/Plant/log.csv` (`WTCPlant`): `IsOpen(id)`, `IsFed(id)`, `Runs(unit)` are there for whatever is to depend on them later.  At each grille faint streaks of dust go the air's way.
 - **Lights under the ducts** hang from their own channels, not from the ductwork (E-A-2, note 6): 28.
-- **Not built, "not in contract":** VS-S5-S11, ACS-S5-S6/S7, ACR-S5-S6/S7, the PATH ducts.  **On the electrical sheets only:** ACS-S5-4, ACR-S5-4, ACR-S5-8.
+- **"Not in contract" on the tower's sheets, built since from the subgrade's (v2.17 - v2.19.14):** VS-S5-S11, ACS-S5-S6/S7, ACR-S5-S6/S7, the PATH ducts.  **On the electrical sheets only, not built:** ACS-S5-4, ACR-S5-4, ACR-S5-8: the user, 2026-12-27: "ACS-S5-4 was removed during planning. the electrical plans are just early stage."  (Its two detectors, 005-050 and -051, still stand on WTC-861.082 E-3 of 1999: told to the user.)
 
 ## v2.17.1: plumbing
 | What | Sheets |
@@ -47,8 +47,8 @@ E-5 (shut-down circuits), E-55 and E-56 (details), MXL-NT-B6 (Siemens' cabinets)
 - **Its circuits:** a detector tried with the magnet is in alarm until RESET on XNET cabinet 1.  A supply's detector stops its fan; duct and casing together its return fan as well; a return's stops it and the supplies it feeds
   (`w.alarms`; `WTCPlant::IsStopped`).  The panel hangs on ERPCSL5A 16 through the fuse cut-out in closet C: off, its power lamp goes dark and TROUBLE lights.  The Options' "Fire alarm" switches the system.
 - **E-3 calls its conduits "for general information":** each detector is on the nearest straight clear piece of its unit's own duct, up to 13 ft from where the plan's symbol is.
-- **Not built:** the detectors of ACS-S5-4, -6, -7, -11, ACR-S5-S6, -S7 (their units are on no mechanical sheet here; the loops run on through their boxes); the deluge valves over the filters and the flow and tamper switches
-  (no sprinkler sheet of B6; question 29); the PATH's control centre and panel by the east wall.
+- **PATH's units' nine detectors, its panel and its control center: built in v2.19.14 (below).**  **Not built:** the detectors of ACS-S5-4 (removed in planning, the user; the loop runs on through its box); the deluge valves over the filters and the flow and tamper switches
+  (no sprinkler sheet of B6; question 29).
 - **No sound:** question 30.
 
 ## v2.18.0: the paints, the words on the machines, the levels gone over
@@ -63,3 +63,15 @@ E-5 (shut-down circuits), E-55 and E-56 (details), MXL-NT-B6 (Siemens' cabinets)
 - **ACR-S5-3's spill duct** (S5-3: 253.7 - 255.1): its middle from 253.72 to 254.3.
 - Left as built, the sheets disagree: the 24" lines to the 7th floor (S5-4 has them 1'-4" lower, through VS-S5-4's duct); ACR-S5-2's outside air duct (S5-3 253.9, S5-8 255.5; built 254.7).
 - The duct over B5's west stair is ACR-S5-1's at El 256.6, as S5-4 has it (46 x 18, 255.7 - 257.2): left, as the user says.
+
+## v2.19.14: PATH's motor control center MCC-ME-S5 and what hangs on it
+Sheets: E-P-43 rev 7 (the machine room's power, detail A), E-P-39 rev 10 (its feeders, fuses and panel), E-P-38 rev 7 (its own feeder), E-P-42 rev 6 (the smoke detectors' riser), M-JK-42 rev 8 (its front, dimensioned), M-JK-40 and -41 rev 7 (the fans' and coils' schedules), M-J-35 rev 1 (its place), WTC-861.082 E-2 to E-5 (what stood in 1999).
+
+- **The center:** 9'-0" high (pull box 1'-6", bus 7", units 5'-10", filler 4 2/3", foot 8 1/3"), four sections of 20", 6'-8" wide: M-JK-42 writes 4'-8" but draws 6'-8" by its own scale, E-P-43 rev 7 plots 6'-8", M-J-35 5'-2"; the user: the same cubicles and depth as the tower's.  M-A-150's sketches are drawn to the same heights: all three centers have them now.  Its feed: 600 A bus, fed by F-SNA-1 from switchboard SN (2 sets of 3-350 MCM, 3 1/2"C.).  By the east wall, z -19.03 to -12.37, its back 1'-5 1/2" off the columns' block (M-J-35).  ASSUMED: its depth, 20", like the tower's.
+- **Its units:** 2A ACS-S5-S6 60 hp, 2B ACS-S5-S7 25, 2C ACR-S5-S7 15 (M-JK-42's front says 5: the schedule and E-P-39 agree on 15), 3A VS-S5-S11 100, 3C ACR-S5-S6 20, 4A FP-S5-S2, 4B FP-S5-S3, 4C and 4D FP-S5-S1's two, 3 hp each; 3B, 4E spare; 1B - 1D its lighting panel LP-MES5 with its transformer.  Interlocks: a supply with its return.
+- **LP-MES5:** 1 the roll filter of S11, 2 the temperature panels, 3 the receptacles by the casings, 5 and 7 the lights in the casings, the rest spare.  Lights (vaportight): S11 5, S6 6, S7 5, ACR-S6 2; which circuit S7's and ACR-S6's are on cannot be read: 5 (ASSUMED).
+- **One coil pump too many until v2.19.13:** FP-S5-S2 is one pump on M-J-35, M-JK-40, M-JK-42, E-P-39 and E-P-43 alike.  The pump by column 807, faint on M-J-35, was ACS-S5-4's own coil freeze pump: E-A-2 rev 1 (12-18-67) draws and names it on that very spot (F-MSS5-2A), M-A-2 and M-A-150 of 7-19-72 cloud it away with its unit; M-JK-40's pump list asks for two pumps for VS-S5-S11 only.  Pumps: S1 88 gpm each, S2 135, S3 60.
+- **The smoke detection:** PATH's first panel, 17 zones, across the braced bay between columns 221 and 224, with its terminal cabinet and two bells (E-P-42, E-P-43; still "existing high voltage smoke detection panel" on E-3).  Nine detectors of 1999: 006-049, 006-052, 007-041 to -047.  Their shut-downs: 14 #14 in 1" to MCC-ME-S5 (E-2).
+- **The conduits:** the ends, sizes and numbers are the sheets'; the ways between are ASSUMED (E-P-43 is a diagram).  F-SNA-1 passes a pull box by column 1109 and leaves through the north wall between columns 157 and 159.  The junction box where circuits 3, 5 and 7 part is ASSUMED.
+- **Not as the schedules yet:** the fans' wheels (S6 80 3/4", S7 33", S11 89", ACR-S6 54", ACR-S7 49") and the coils' sections: with the scheduled wheels the ducts of S6, S7 and S11 no longer meet their fans; to be decided by the user.
+- `tools/plans/b6_path.py` lays all of it into `b6_power.json`, `b6_fire.json`, `b6_lightpower.json`.

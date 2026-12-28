@@ -50,28 +50,49 @@ M = {
   units=IN + [u('2A', 'SPARE', nema=1), u('2B', 'COIL FREEZE PUMP - ACS-S5-5', 'FP-S5-3', 3, 1, A, HOA), u('2C', 'SPARE'), u('2D', 'SPARE'), u('2E', 'SPARE'), u('3A', 'MECHANICAL EQUIPMENT ROOM SUPPLY FAN', 'VS-S5-7', 15, 2, A, MO), u('3B', 'SPARE'), u('3C', 'BLANK'), u('3D', 'BLANK'),
    u('4A', 'SUB-GRADE TRUCK DOCK SUPPLY FAN', 'VS-S5-8', 50, 3, A, MO), u('4B', 'PLAZA & TOWER "A" BUILDING SERVICE SUPPLY FAN', 'ACS-S5-5', 40, 3, A, MO), u('4C', 'PLAZA & TOWER "A" BUILDING SERVICE RETURN FAN', 'ACR-S5-5', 15, 2, A, MO), u('5A', 'REFRIGERATION ROOM SUPPLY FAN', 'VS-S5-9A', 75, 4, A, MO), u('5B', 'SUB GRADE TENANT STORAGE SUPPLY FAN', 'VS-S5-10', 40, 3, A, MO),
    u('6A', 'REFRIGERATION ROOM SUPPLY FAN', 'VS-S5-9B', 75, 4, A, MO), u('6B', 'GENERATOR ROOM SUPPLY FAN', 'VS-S5-11', 20, 2, A, MO, 'see note 1'), u('6C', 'CONDENSATE PUMP DISCONNECT SWITCH', 'CP-S5-2', 5, 1, note='remote starter'), u('7A', 'REFRIGERATION ROOM SUPPLY FAN', 'VS-S5-9C', 75, 4, A, MO), u('7B', 'SPARE'), u('7C', 'CONDENSATE PUMP DISCONNECT SWITCH', 'CP-S5-2', 5, 1, note='remote starter')],
-  panel=[(n, 15 if n < 11 else 20, s) for n, s in enumerate(['VS-S5-7 FILTER', 'VS-S5-8 FILTER', 'VS-S5-9A FILTER', 'VS-S5-9B FILTER', 'VS-S5-9C FILTER', 'VS-S5-10 FILTER', 'VS-S5-11 FILTER', 'TCP LIGHTING', 'SPARE', 'SPARE', 'SPARE', 'SPARE'], 1)]),
+  panel=[(n, 15 if n < 11 else 20, s) for n, s in enumerate(['VS-S5-7 FILTER', 'VS-S5-8 FILTER', 'VS-S5-9C FILTER', 'VS-S5-9B FILTER', 'VS-S5-9A FILTER', 'VS-S5-10 FILTER', 'VS-S5-11 FILTER', 'TCP LIGHTING', 'SPARE', 'SPARE', 'SPARE', 'SPARE'], 1)]),
+ # v2.19.14: PATH's own, by the east wall (M-JK-42 rev 8: its sketch, its units: the sketch says 4'-8" but is drawn to scale at 6'-8", four sections of 20" like the tower's, and so E-P-43 rev 7's plan has it (M-J-35's box is 5'-2"); the user: "likely the same depth and cubicle dimensions as the others"; E-P-39 rev 10: its feeders, fuses and panel; E-P-43 rev 7: the plan; E-3 of WTC-861.082 still has it in 1999: "existing MCC-ME-S5-PATH")
+ 'MCC-ME-S5': dict(bus='600 AMP MAIN BUS', width_ft=6 + 8 / 12, height_ft=9.0, pullbox_in=18, sections=4,
+  sketch=[[('1A', 1), ('1B', 1), ('1C', 1), ('1D', 2)], [('2A', 3), ('2B', 1), ('2C', 1)], [('3A', 3), ('3B', 1), ('3C', 1)], [(f'4{c}', 1) for c in 'ABCDE']],
+  units=IN + [u('2A', 'PATH MEZZANINE SUPPLY FAN EL 264', 'ACS-S5-S6', 60, 4, A, MO), u('2B', 'PATH OFFICES & LOCKER ROOM SUPPLY FAN EL 264', 'ACS-S5-S7', 25, 2, A, MO), u('2C', 'PATH OFFICES RETURN FOR SYSTEM ACS-S5-S7', 'ACR-S5-S7', 15, 2, A, MO, 'M-JK-42 has 5 HP; E-P-39, E-P-43 and M-JK-41: 15'),
+   u('3A', 'PATH TRACK VENTILATION EL 250', 'VS-S5-S11', 100, 4, A, MO), u('3B', 'SPARE'), u('3C', 'PATH MEZZANINE RETURN FOR SYSTEM ACS-S5-S6', 'ACR-S5-S6', 20, 2, A, MO),
+   u('4A', 'COIL FREEZE PUMP - ACS-S5-S6', 'FP-S5-S2', 3, 1, A, HOA), u('4B', 'COIL FREEZE PUMP - ACS-S5-S7', 'FP-S5-S3', 3, 1, A, HOA), u('4C', 'COIL FREEZE PUMP - VS-S5-S11', 'FP-S5-S1W', 3, 1, A, HOA), u('4D', 'COIL FREEZE PUMP - VS-S5-S11', 'FP-S5-S1E', 3, 1, A, HOA), u('4E', 'SPARE')],
+  panel=[(n, 15 if n < 11 else 20, s) for n, s in enumerate(['VS-S5-S11 FILTER', 'TCP LIGHTING', 'RECEPTACLES', 'SPARE', 'LIGHTING', 'SPARE', 'LIGHTING', 'SPARE', 'SPARE', 'SPARE', 'SPARE', 'SPARE'], 1)]),
 }
 # v2.19.13 (the user's sheet, E-A-104 rev 1, 12-18-67): the same units one by one, and what M-A-150 leaves out: the fuses in each unit's switch (A).  M-A-150 rev 3 (7-19-72) is the later: it drops E-A-104's ACS-S5-4 (S 2A, 3C, 3D), and has VS-S5-11 at 20 HP (E-A-104: 15).
-#   Neither draws a main switch in 1A ("incoming service"): the two feeders' switches, service protectors with 1000 A fuses, are upstairs in substation SS-PA, El 294 (E-A-72 rev 1, E-A-89)
+# v2.19.14 (the user, who had said it before: "the MCCs needed redone and you did not do it because you thought you found a work around ... BOTH showed a disconnect ON the MCC.  I want you to reread both MCC panels AND the subgrade one and
+#   perfectly adhere to what it says on it"): every cubicle by its line on E-A-104, E-P-39 for PATH's, its service under its number; where M-A-150 rev 3 (7-19-72) is the later word it stands: 2A SPARE, 3C and 3D BLANK of the south one (circled there: ACS-S5-4
+#   "was removed before anything was built", the user), VS-S5-11 at 20 HP; 1A of each center has its main disconnect; 1B is the sheets' "M.C.C. panel disconnect switch"; the panels LP-MNS5, LP-MSS5, LP-MES5 circuit by circuit.
+SERVICE = {'MCC-MN-S5': {'2A': 'TENANT STORAGE PLAZA BLDG.', '2B': 'FRESH AIR MAKE-UP', '2C': 'BLDG. SERVICES SY.', '2D': 'BLDG. SERVICES RET.', '3A': 'M.E.R. VENTILATION', '3B': 'TENANT STORAGE TOWER "A"', '3C': 'SUBSTATION & PUMP RM. SY.', '3D': 'SUBSTATION & PUMP RM. RET.', '4A': 'TENANT STORAGE PLAZA BLDG.',
+   '4B': 'LOADING DOCK SY. TOWER "A"', '4C': 'LOADING DOCK RET. TOWER "A"', '4D': 'M.E.R. EXHAUST', '5C': 'TRUCK DOCK', '5D': 'M.E.R. EXHAUST', '6A': 'CONDENSATE PUMP DISC. SW.', '6B': 'CONDENSATE PUMP DISC. SW.', '6C': 'TRANSFER FAN EL. 264', '6D': 'TRANSFER FAN EL. 274', '6E': 'TRANSFER FAN EL. 274',
+   '7A': 'TRANSFER FAN EL. 284', '7B': 'GARAGE FRESH AIR', '7C': 'COIL FREEZE PUMP FOR ACS-S5-1', '7D': 'COIL FREEZE PUMP FOR ACS-S5-2', '7E': 'COIL FREEZE PUMP FOR ACS-S5-3'},
+  'MCC-MS-S5': {'2B': 'COIL FREEZE PUMP FOR ACS-S5-5', '3A': 'M.E.R. VENTILATION', '4A': 'TRUCK DOCK SUPPLY', '4B': 'BUILDING SERVICES SUPPLY', '4C': 'BUILDING SERVICES RETURN', '5A': 'REFRIGERATION RM. SUPPLY',
+   '5B': 'TENANT STORAGE SUPPLY', '6A': 'REFRIGERATION RM. SUPPLY', '6B': 'GENERATOR RM. SUPPLY', '6C': 'CONDENSATE PUMP DISC.', '7A': 'REFRIGERATION RM. SUPPLY', '7C': 'CONDENSATE PUMP DISC.'},
+  'MCC-ME-S5': {'2A': 'PATH MEZZ. SUPPLY', '2B': 'PATH OFFICES & LOCKER RM. SY.', '2C': 'PATH OFFICES RET.', '3A': 'PATH TRACK SUPPLY', '3C': 'PATH MEZZ. RET.', **{f'4{c}': 'COIL FREEZE PUMP' for c in 'ABCD'}}}
+#   (what the plate calls the machine, where the sheet has more than its number here)
+SAYS = {'MCC-MN-S5': {'6A': 'CP-S5-1A', '6B': 'CP-S5-1B', '7B': 'V-SL-1'}, 'MCC-MS-S5': {'6C': 'CP-S5-2B', '7C': 'CP-S5-2A'}, 'MCC-ME-S5': {'4C': 'FP-S5-S1', '4D': 'FP-S5-S1'}}
 FUSE = {'MCC-MN-S5': {'1B': 20, '2A': 60, '2B': 20, '2C': 30, '2D': 15, '3A': 25, '3B': 60, '3C': 25, '3D': 15, '4A': 60, '4B': 25, '4C': 15, '4D': 15, '5C': 80, '5D': 25, '6A': 15, '6B': 15, '6C': 20, '6D': 15, '6E': 15, '7A': 15, '7B': 20, '7C': 15, '7D': 15, '7E': 15},
-        'MCC-MS-S5': {'1B': 20, '2B': 15, '3A': 25, '4A': 80, '4B': 60, '4C': 25, '5A': 110, '5B': 60, '6A': 110, '6B': 25, '6C': 15, '7A': 110, '7C': 15}}
+        'MCC-MS-S5': {'1B': 20, '2B': 15, '3A': 25, '4A': 80, '4B': 60, '4C': 25, '5A': 110, '5B': 60, '6A': 110, '6B': 25, '6C': 15, '7A': 110, '7C': 15},
+        'MCC-ME-S5': {'1B': 20, '2A': 90, '2B': 40, '2C': 25, '3A': 150, '3C': 30, '4A': 15, '4B': 15, '4C': 15, '4D': 15}}
 for n, c in M.items():
-    for x in c['units']: x.update({'fuse': FUSE[n][x['unit']]} if x['unit'] in FUSE[n] else {})
+    for x in c['units']: k = x['unit']; x.update({**({'fuse': FUSE[n][k]} if k in FUSE[n] else {}), **({'service': SERVICE[n][k]} if k in SERVICE[n] else {}), **({'says': SAYS[n][k]} if k in SAYS[n] else {})})
 for n, c in M.items():   # the sketch and the list tell of the same units, and each section is five spaces high
     a, b = [x for s in c['sketch'] for x, _ in s], [x['unit'] for x in c['units']]; assert sorted(a) == sorted(b), (n, set(a) ^ set(b)); assert all(sum(k for _, k in s) == 5 for s in c['sketch']), n
 for n, q in {**S, **R}.items():   # each fan here is on one of the two, with its horsepower
     x = [y for c in M.values() for y in c['units'] if y['equipment'] == n]; assert len(x) == 1 and x[0]['hp'] == q['fan']['hp'], (n, x)
 # v2.18.3: PATH's five machines ("not in contract" on M-A-2 rev 4): on none of the schedules.  Their names: Manual 15, the log sheet of the room.  Air: M-A-2's figures by their dampers; wheels by the size of their housings,
 # outlets and ducts on M-A-2, M-A-3 rev 7 and the sections S5-7, S5-11; speeds, motors and coils after the scheduled units most like them: ASSUMED
-def pf(cfm, rpm, width, wheel, hp, **k): return dict(cfm=cfm, sp_in=None, rpm=rpm, width=width, wheel_in=wheel, hp=hp, motor_rpm=1750, **k)
+def pf(cfm, rpm, width, wheel, hp, sp=None, **k): return dict(cfm=cfm, sp_in=sp, rpm=rpm, width=width, wheel_in=wheel, hp=hp, motor_rpm=1750, **k)
 def pc(sections, tube, rows=1): return dict(sections=sections, tube_ft=tube, rows=rows)
+# v2.19.14: the subgrade's own schedules have them after all: M-JK-40 rev 7 (supply fans), M-JK-41 rev 7 (return fans): their air, pressures, speeds and motors from there
+import os
+W = {'VS-S5-S11': 84, 'ACS-S5-S6': 72, 'ACS-S5-S7': 37, 'ACR-S5-S7': 48} if not os.environ.get('WHEELS') else {'VS-S5-S11': 89, 'ACS-S5-S6': 80.75, 'ACS-S5-S7': 33, 'ACR-S5-S7': 49}
 PATH = {
  # v2.19.13: VS-S5-S11 after M-J-35 rev 1 and M-J-36 (S5-2): four tiers of two sections, a preheat coil 27 1/2" a tier and a cooling coil; one inlet, its housing 5'-8" wide, its outlet 7'-5" high: a wheel of 84"
- 'VS-S5-S11': dict(service='PATH TRACK SUPPLY', preheat=dict(pc(8, 9), tier_in=27.5), cooling=pc(8, 9, 6), fan=pf(95000, 480, 'SWSI', 84, 75)),
- 'ACS-S5-S6': dict(service='PATH MEZZANINE SUPPLY', preheat=pc(6, 8), cooling=pc(6, 8, 6), reheat=pc(6, 8), fan=pf(66700, 480, 'SWSI', 72, 60)),
- 'ACS-S5-S7': dict(service='PATH OFFICES & LOCKERS SUPPLY', preheat=pc(2, 8.5), cooling=pc(2, 9, 6), reheat=pc(2, 8.5), fan=pf(26620, 846, 'DWDI', 37, 25)),
- 'ACR-S5-S6': dict(service='PATH MEZZANINE RETURN', fan=pf(60000, 460, 'DWDI', 54, 25)),
- 'ACR-S5-S7': dict(service='PATH OFFICES & LOCKERS RETURN', fan=pf(24000, 540, 'SWSI', 48, 10))}
-json.dump(dict(supply=S, other=R, path=PATH, mcc=M, src='M-A-139 rev 6, M-A-141 rev 12, M-A-150 rev 3'), open('data/tower_a/b6_schedules.json', 'w'), indent=1)
-print(len(S), 'supply units,', len(R), 'return and exhaust fans,', sum(len(c['units']) for c in M.values()), 'units in the two motor control centres: they agree with one another')
+ 'VS-S5-S11': dict(service='PATH TRACK SUPPLY', preheat=dict(pc(8, 9), tier_in=27.5), cooling=pc(8, 9, 6), fan=pf(95000, 432, 'SWSI', W['VS-S5-S11'], 100, sp=4)),
+ 'ACS-S5-S6': dict(service='PATH MEZZANINE SUPPLY', preheat=pc(6, 8), cooling=pc(6, 8, 6), reheat=pc(6, 8), fan=pf(66700, 438, 'SWSI', W['ACS-S5-S6'], 60, sp=3.75)),
+ 'ACS-S5-S7': dict(service='PATH OFFICES & LOCKERS SUPPLY', preheat=pc(2, 8.5), cooling=pc(2, 9, 6), reheat=pc(2, 8.5), fan=pf(26620, 1140, 'DWDI', W['ACS-S5-S7'], 25, sp=3.75)),
+ 'ACR-S5-S6': dict(service='PATH MEZZANINE RETURN', fan=pf(40000, 468, 'DWDI', 54, 20, sp=2)),
+ 'ACR-S5-S7': dict(service='PATH OFFICES & LOCKERS RETURN', fan=pf(19220, 540, 'SWSI', W['ACR-S5-S7'], 15, sp=2))}
+json.dump(dict(supply=S, other=R, path=PATH, mcc=M, src='M-A-139 rev 6, M-A-141 rev 12, M-A-150 rev 3; PATH: M-JK-40 rev 7, M-JK-41 rev 7, M-JK-42 rev 8, E-P-39 rev 10'), open('data/tower_a/b6_schedules.json', 'w'), indent=1)
+print(len(S), 'supply units,', len(R), 'return and exhaust fans,', sum(len(c['units']) for c in M.values()), 'units in the three motor control centers: they agree with one another')

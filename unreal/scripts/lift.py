@@ -97,6 +97,14 @@ def steps():
             if stops and stops[-1] == '9' and o() > 0.999: break
             yield 0.05
         between = names[names.index('B6'):names.index('9') + 1]; check('two floors called: it stops at the lower first, then the higher, its bell at those two alone; the read-outs show every floor it passes', h.startswith('E   ') and two == 2 and stops == ['2', '9'] and lift.get_chimes() - c0 == 2 and seen == between and abs(pos() - F['9']) < 0.02, f'{h!r}, {two} called, stops {stops}, {lift.get_chimes() - c0} strokes, read {seen}'); check('whoever rides stands on its floor all the way', worst < 1.0 and top > 12, f'{worst:.2f} ft at most, {top:.1f} ft/s')
+        # v2.19.14 (the user: "the elevator is not interactable at all above b4"): up here every control answers to the eye, as at B6; no cable in the cab
+        said = {}
+        for i in [q for q in ('f2', 'open', 'stop', 'light', 'call', 'close') if q in C]: yield from look2(i); yield 0.35; said[i] = pawn.get_hint()
+        check('at Floor 9 the controls still answer to the eye', len(said) >= 5 and all(h.startswith('E ') for h in said.values()), str(said)); yield from look2('light'); yield 0.3; w0 = on('light'); pawn.use(); yield 0.5; w1 = on('light'); pawn.use(); yield 0.5; check('and E works them', w0 != w1 and on('light') == w0)
+        up = []   # (what ends at the car's underside ends there: not one of the travelling cables reaches the cab)
+        for q in lift.get_editor_property('car'):
+            if q.get_editor_property('a') == 0.5 and q.get_editor_property('piece'): c, e = q.get_editor_property('piece').get_actor_bounds(False); up.append((q.get_editor_property('b'), round((c.z + e.z - feet()) / FT, 2), round(2 * e.z / FT, 1)))
+        check('the travelling cables: the car side ends under the floor, the loop keeps its form', all(t < 0 for b, t, _ in up if b > 0) and any(b == 0.5 and h < 3 for b, _, h in up), str(up)); shot('24_cab_at_9')
         yield 9.0; lift.press('b6'); t0 = time.time()
         while time.time() - t0 < 40 and not (pos() == 0 and o() > 0.999): yield 0.1
         check('B6 brings it back down', pos() == 0 and o() > 0.999 and str(lift.get_floor()) == 'B6', f'{pos():.2f} ft')

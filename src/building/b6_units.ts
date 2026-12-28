@@ -58,7 +58,7 @@ export const FANS: FanAt[] = [
   { n: 'ACS-S5-S6', at: [52.6, -10.3], shaft: N, out: EA, turn: 0, motor: 7.6, pad: i(4), high: 0.78, closed: true },
   { n: 'ACS-S5-S7', at: [77.2, -2.4], shaft: EA, out: S, turn: 24, motor: 4.0, pad: PAD, high: 0.78, through: true, feet: [-0.75, 0.82] },
   { n: 'ACR-S5-S6', at: [96.4, 0.455], shaft: S, out: EA, turn: 0, motor: -4.4, pad: PAD, high: 0.78 },
-  { n: 'ACR-S5-S7', at: [96.6, 15.4], shaft: W, out: S, turn: 0, motor: -3.4, pad: i(4), high: 0.78, closed: true },
+  { n: 'ACR-S5-S7', at: [96.6, 15.4], shaft: W, out: S, turn: 0, motor: -3.49, pad: i(4), high: 0.78, closed: true },
 ];
 
 /** a in feet from the wall; the sides as the pads have them */
@@ -118,7 +118,7 @@ export function buildUnits(w: World): Built {
       } else if (f.turn === 0) { const [a, b] = rel(r.outlet[0], r.outlet[2]), al = Math.abs(f.shaft[0] * u.wall.a[0] + f.shaft[1] * u.wall.a[1]) > 0.5, e = i(0.0), ha = (al ? r.width : r.len) / 2 + e, hb = (al ? r.len : r.width) / 2 + e; roofHoles.push([a - ha, a + ha, b - hb, b + hb]); }
     }
     if (u.end) endHoles.push(u.end);
-    const cs: Casing = { name: u.n, tag: `mech:ahu:${u.n}`, src: `${label} (M-A-2 rev 4, M-A-4 rev 4, M-A-5 rev 5)`, label, o: [...u.wall.o], a: [...u.wall.a], b: [...u.wall.b], floor: FLOOR, base, sides, roof: first(u.roof).map(([a, y], k) => ({ a: k === u.roof.length - 1 ? a - E : a, y })), doors: u.doors, roofHoles, endHoles, filter: u.filter && { a0: u.filter[0], a1: u.filter[1], kind: u.filter[2] }, noEnd: u.noEnd, coils, dividers: u.dividers?.map(q => ({ ...q, a0: Math.max(q.a0, st) })), zones: u.zones, hoods, pipes: u.pipes, shut: u.wall === PE ? undefined : { wall: 0, high: (u.clear ? u.clear[1] - FLOOR - 302 - i(0.5) : 99), reach: u.reach, over: u.over }, stencil: [u.n === 'VS-S5-9A' ? 'VS-S5-9A, B, C' : u.n, ...words(serviceOf(u.n))] }; roofHoles.push(...u.holes ?? []);
+    const cs: Casing = { name: u.n, tag: `mech:ahu:${u.n}`, src: `${label} (M-A-2 rev 4, M-A-4 rev 4, M-A-5 rev 5)`, label, o: [...u.wall.o], a: [...u.wall.a], b: [...u.wall.b], floor: FLOOR, base, sides, roof: first(u.roof).map(([a, y], k) => ({ a: k === u.roof.length - 1 ? a - E : a, y })), doors: u.doors, roofHoles, endHoles, filter: u.filter && { a0: u.filter[0], a1: u.filter[1], kind: u.filter[2], far: u.n === 'VS-S5-S11' /* (v2.19.14, E-P-43 rev 7: its drive on the east side) */ }, noEnd: u.noEnd, coils, dividers: u.dividers?.map(q => ({ ...q, a0: Math.max(q.a0, st) })), zones: u.zones, hoods, pipes: u.pipes, shut: u.wall === PE ? undefined : { wall: 0, high: (u.clear ? u.clear[1] - FLOOR - 302 - i(0.5) : 99), reach: u.reach, over: u.over }, stencil: [u.n === 'VS-S5-9A' ? 'VS-S5-9A, B, C' : u.n, ...words(serviceOf(u.n))] }; roofHoles.push(...u.holes ?? []);
     // (where a column's block stands in its end wall, the sheet stops at the block)
     if (u.n === 'VS-S5-9A') for (const c of [-50, -30, -10, 10]) { endHoles.push([c - 0.915, c + 0.915, -1, 99]); roofHoles.push([28.75, 99, c - 0.915, c + 0.915]); }
     for (const q of covers) { const K = worldKit(w, cs.src, cs.tag), t = i(2), aE = sides[sides.length - 1].a, y0 = FLOOR + q.y0, y1 = FLOOR + q.y1, W = 'its casing, the raised cover over a fan', P = (l: number, r: number, a: number, e: number, y: number, z: number) => K.prism([u.wall.o[0], 0, u.wall.o[1]], [u.wall.a[0], 0, u.wall.a[1]], [u.wall.b[0], 0, u.wall.b[1]], [0, 1, 0], [[a, l], [e, l], [e, r], [a, r]], y, z, 'casing_cream', W, 'casing');

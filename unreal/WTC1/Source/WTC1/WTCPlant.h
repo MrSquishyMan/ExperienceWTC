@@ -250,6 +250,12 @@ private:
 	int32 Changes = 0;
 	void Look();
 	bool Smells(FName Id) const;
+	/** v2.19.14 (the user: "the alert remains present even if you put the pull handle back. you have to reset it at the panel"): the stations that have given their alarm (the host's; the visitors are told) */
+	UPROPERTY(Replicated) TArray<FName> Latched;
+	bool InAlarm(const AWTCDoor* D) const;
+public:
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+private:
 	/** v2.19.6: the flash tanks' safety valves (SV-): their lever lifted, steam blows out of their discharge in the plenum */
 	static bool IsBlow(FName Id) { return Id.ToString().StartsWith(TEXT("SV-")); }
 	void WriteState() const;

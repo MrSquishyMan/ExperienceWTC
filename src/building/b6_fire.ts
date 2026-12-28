@@ -25,7 +25,7 @@ const plate = (K: Kit, t: string, z: number, y: number, h: number, room: number,
 const led = (K: Kit, z: number, y: number, d: number, r: number, circuit: string, mat = 'exit_red') => { K.turn([z, y, d], 'd', [[0, r * 1.35], [i(0.1), r * 1.35]], BLK, "a lamp's bezel", 'bezel'); K.turn([z, y, d + i(0.1)], 'd', [[0, r], [i(0.16), r * 0.8]], mat, `a lamp (${circuit})`, `glow:${circuit}`); };
 
 /** the supplies a return fan feeds (M-A-2 rev 13, M-A-143: its duct's branches) */
-const RETURNS: Record<string, string[]> = { 'ACR-S5-1': ['ACS-S5-1', 'VS-S5-2'], 'ACR-S5-2': ['ACS-S5-2'], 'ACR-S5-3': ['ACS-S5-3'], 'ACR-S5-5': ['ACS-S5-5'] };
+const RETURNS: Record<string, string[]> = { 'ACR-S5-1': ['ACS-S5-1', 'VS-S5-2'], 'ACR-S5-2': ['ACS-S5-2'], 'ACR-S5-3': ['ACS-S5-3'], 'ACR-S5-5': ['ACS-S5-5'], 'ACR-S5-S6': ['ACS-S5-S6'], 'ACR-S5-S7': ['ACS-S5-S7'] /* (v2.19.14: PATH's: M-JK-42 rev 8, "external interlocks") */ };
 
 /** round a duct's own corner: a conduit fitting's short turn instead of a bend */
 const TIGHT = new Set(['5d-5f', '5g-005-048']);
@@ -52,8 +52,8 @@ export function buildFire(w: World): string {
   }
   cabinets(w); walls(w);
   for (const r of [...P.own, ...P.runs]) {
-    const own = !/^\w+-|loops|motor|power/.test(r.name) || P.own.some(q => q.name === r.name), pts = r.pts.map(at), d = i(OD[r.size as '2']), T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
-    const src = `${C82} ${own ? "E-3's elevation A-A" : /motor|power/.test(r.name) ? 'E-2, E-3' : 'E-3'}: ${r.name}, ${r.size === '1.25' ? '1 1/4' : r.size === '0.75' ? '3/4' : r.size}" galvanized steel conduit`, tag = `fa:b6:conduit:${r.name.replace(/[ ,]+/g, '_')}`;
+    const path = /^PATH|^ERPN/.test(r.name), own = !path && !/^\w+-|loops|motor|power/.test(r.name) || P.own.some(q => q.name === r.name), pts = r.pts.map(at), d = i(OD[r.size as '2']), T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
+    const src = `${path ? 'E-P-43 rev 7, E-P-42 rev 6' : `${C82} ${own ? "E-3's elevation A-A" : /motor|power/.test(r.name) ? 'E-2, E-3' : 'E-3'}`}: ${r.name}, ${r.size === '1.25' ? '1 1/4' : r.size === '0.75' ? '3/4' : r.size}" galvanized steel conduit`, tag = `fa:b6:conduit:${r.name.replace(/[ ,]+/g, '_')}`;
     const rr = Math.max(1, Math.min(TIGHT.has(r.name) ? 1.2 : 4.3, ...L.map((l, k) => (l - 0.03) / d / ((k > 0 ? 1 : 0) + (k < L.length - 1 ? 1 : 0) || 0.1))));
     if (!own) { conduitRun(w, r as never, src, tag, 'fa:b6:conduit', { hang: 10, collide: false, tight: TIGHT.has(r.name) }, errors); continue; }
     try { if (own && L.length === 1 && L[0] < 0.4) { mitred(w, pts, d / 2, 'conduit_paint', src, tag); continue; } pipeRun(w, { src, tag, size: +r.size, ins: 0, mat: 'conduit_paint', pts, r: rr, what: 'galvanized steel conduit', hang: own ? undefined : 10, clip: !own, collide: false } as never); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
@@ -68,8 +68,8 @@ function head(w: World, K: Kit, z: number, y: number, d: number, r: number, labe
 }
 
 /** v2.19.8 (the user: "Strut mounts for cabinets are very low poly"): a length of 1 5/8" strut channel, its open side out, slotted, an anchor's head in it near each end */
-function strut(w: World, x0: number, y0: number, x1: number, y1: number, zb: number, src: string) {
-  const along = x1 - x0 > y1 - y0, L = along ? x1 - x0 : y1 - y0, K = new Kit(w, { o: [(x0 + x1) / 2, yOf((y0 + y1) / 2), zb - 0.133], z: along ? [1, 0, 0] : [0, 1, 0], y: along ? UP : [-1, 0, 0], d: [0, 0, 1] }, `${src}: the channels the cabinets hang on, across the columns' block (ASSUMED)`, 'fa:b6:cabinet:channel');
+function strut(w: World, x0: number, y0: number, x1: number, y1: number, zb: number, src: string, east = false /* (v2.19.14: before the east wall: x is then the building's z, zb its x) */) {
+  const along = x1 - x0 > y1 - y0, L = along ? x1 - x0 : y1 - y0, K = new Kit(w, east ? { o: [zb, yOf((y0 + y1) / 2), (x0 + x1) / 2], z: [0, 0, 1], y: UP, d: [-1, 0, 0] } : { o: [(x0 + x1) / 2, yOf((y0 + y1) / 2), zb - 0.133], z: along ? [1, 0, 0] : [0, 1, 0], y: along ? UP : [-1, 0, 0], d: [0, 0, 1] }, `${src}: the channels the cabinets hang on, across the columns' block (ASSUMED)`, 'fa:b6:cabinet:channel');
   const h = i(0.8125), t = i(0.105), D = 0.131, m = 'galv_deck', W = 'a strut channel, 1 5/8"'; K.box(-L / 2, -h, 0, L / 2, h, t, m, `${W}: its back`, 'web');
   for (const s of [-1, 1]) { const b = (p: number, q: number, d0: number, d1: number, what: string) => K.box(-L / 2, Math.min(s * p, s * q), d0, L / 2, Math.max(s * p, s * q), d1, m, `${W}: ${what}`, 'flange'); b(h - t, h, t, D, 'its side'); b(h - i(0.375), h - t, D - t, D, 'its lip'); b(h - i(0.375), h - i(0.27), D - i(0.375), D - t, 'its lip, turned in'); }
   const n = Math.floor(L * 6); for (let k = 0; k < n; k++) { const z = (k - (n - 1) / 2) * i(2); K.box(z - i(0.56), -i(0.28), t, z + i(0.56), i(0.28), t + i(0.07), BLK, `${W}: a slot`, 'slot'); }
@@ -190,12 +190,22 @@ function cabinets(w: World) {
 
 type Spot = { at: number[]; out: number[] } | null;
 function walls(w: World) {
-  const S = P.walls as unknown as { panel: Spot; terminals: Spot; horns: { n: string; at?: number[]; out?: number[] }[]; station: Spot; phone: Spot; td: Spot; fuse: Spot };
+  const S = P.walls as unknown as { panel: Spot; terminals: Spot; horns: { n: string; at?: number[]; out?: number[] }[]; station: Spot; phone: Spot; td: Spot; fuse: Spot; path?: { panel: Spot; terminals: Spot; bells: Spot[] } };
   const box = (s: Spot, src: string, tag: string, W: number, H: number, D: number, mat: string, what: string): Kit | null => { if (!s) return null; const K = front(w, at(s.at), s.out as V3, src, tag); K.box(-W / 2, -H / 2, 0.004, W / 2, H / 2, D - i(0.1), mat, what, 'box'); K.box(-W / 2 + i(0.15), -H / 2 + i(0.15), D - i(0.1), W / 2 - i(0.15), H / 2 - i(0.15), D, mat, 'its cover', 'cover'); return K; };
   let K = box(S.panel, `E-A-107, E-A-2 rev 1; ${C82} E-3 ("existing high voltage smoke detection panel"): the first smoke detection panel, 23 zones (its form ASSUMED)`, 'smoke_panel', 3, 3.2, 0.58, 'panel_grey', 'its box');
   if (K) {   // v2.19.8 (the user: "if a smoke detector goes off the light on the SDP should illuminate"): a zone to each unit that has detectors, the 23rd a spare (which zone is whose: ASSUMED; WTC-861.082 took this panel's own detectors out and left it hanging)
-    plate(K, 'SMOKE DETECTION PANEL', 0, 1.35, i(1.1), i(28), 0.58); const U = [...new Set(P.devices.map(d => d.unit))].sort((a, b) => a.replace(/\d+/g, q => q.padStart(3, '0')).localeCompare(b.replace(/\d+/g, q => q.padStart(3, '0'))));
-    for (let n = 0; n < 23; n++) { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55, u = U[n]; K.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); if (u) led(K, z, y + i(0.8), 0.58 + i(0.08), i(0.26), `FA-Z-${u}`); else K.turn([z, y + i(0.8), 0.58 + i(0.08)], 'd', [[0, i(0.35)], [i(0.25), i(0.28)]], RED, 'its lamp, dark', 'module'); text(K, `ZONE ${n + 1}`, z, y - i(0.55), i(0.42), i(2.2), 0.58 + i(0.08), BLK); text(K, u ?? 'SPARE', z, y - i(1.3), i(0.42), i(2.3), 0.58 + i(0.08), BLK); }
+    plate(K, 'SMOKE DETECTION PANEL', 0, 1.35, i(1.1), i(28), 0.58); const U = [...new Set(P.devices.map(d => d.unit).filter(u => !/-S\d+$/.test(u.slice(5)))) /* (PATH's are on PATH's own) */].sort((a, b) => a.replace(/\d+/g, q => q.padStart(3, '0')).localeCompare(b.replace(/\d+/g, q => q.padStart(3, '0'))));
+    for (let n = 0; n < 23; n++) { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55, u = U[n]; K.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); led(K, z, y + i(0.8), 0.58 + i(0.08), i(0.26), `FA-Z-${u ?? `SPARE-${n + 1}`}`); text(K, `ZONE ${n + 1}`, z, y - i(0.55), i(0.42), i(2.2), 0.58 + i(0.08), BLK); text(K, u ?? 'SPARE', z, y - i(1.3), i(0.42), i(2.3), 0.58 + i(0.08), BLK); }
+  }
+  // v2.19.14: PATH's own first panel, north of its control center (E-P-43 rev 7, E-P-42 rev 6: "17 zones, 20 detectors", a terminal strip cabinet beside it, an alarm and a trouble bell; WTC-861.082 E-3 has it still in 1999:
+  //   "existing high voltage smoke detection panel"): a lamp to each of PATH's five machines, the escalators' and the other rooms' zones by their names (which zone is which: the order of E-P-42's schedule)
+  if (S.path) {
+    for (const y of [245.55, 247.45]) strut(w, -29, y - 0.0677, -21, y + 0.0677, 102.08, `E-P-43 rev 7: PATH's smoke detection panel, before the braced bay between columns 221 and 224`, true);
+    K = box(S.path.panel, `E-P-43 rev 7, E-P-42 rev 6; ${C82} E-3 ("existing high voltage smoke detection panel"): PATH's smoke detection panel, 17 zones (its form ASSUMED)`, 'smoke_panel', 3, 3.2, 0.58, 'panel_grey', 'its box');
+    if (K) { plate(K, 'PATH SMOKE DETECTION PANEL', 0, 1.35, i(1.1), i(28), 0.58); const Z = ['ACS-S5-S6', 'ACS-S5-S7', 'ACR-S5-S6', 'ACR-S5-S7', 'VS-S5-S11', 'VS-S5-S4', 'E-S5-S18', ...Array.from({ length: 10 }, (_, n) => `ESC P-${n + 1}`)];
+      Z.forEach((u, n) => { const z = -1.2 + (n % 8) * 0.343, y = 0.85 - Math.floor(n / 8) * 0.55; K!.box(z - i(1.3), y - i(1.7), 0.58, z + i(1.3), y + i(1.7), 0.58 + i(0.08), 'equip_paint', `zone ${n + 1}'s module`, 'module'); led(K!, z, y + i(0.8), 0.58 + i(0.08), i(0.26), `FA-Z-${n < 5 ? u : `PATH-${n + 1}`}`); text(K!, `ZONE ${n + 1}`, z, y - i(0.55), i(0.42), i(2.2), 0.58 + i(0.08), BLK); text(K!, u, z, y - i(1.3), i(0.42), i(2.3), 0.58 + i(0.08), BLK); }); }
+    K = box(S.path.terminals, "E-P-43 rev 7: the terminal strip cabinet of PATH's smoke detection panel (its form ASSUMED)", 'terminals', 1.1, 2, 0.48, 'panel_grey', 'its box'); if (K) plate(K, 'T.S.C.', 0, 0.75, i(0.9), i(7), 0.48);
+    (S.path.bells ?? []).filter((q): q is NonNullable<Spot> => !!q).forEach((s, n) => { const H = front(w, at(s.at), s.out as V3, `E-P-42 rev 6: PATH's ${n ? 'trouble' : 'alarm'} bell (its form and place ASSUMED)`, 'bell'); H.box(-i(2), -i(2), 0.004, i(2), i(2), i(1.6), 'conduit_paint', 'its box', 'box'); H.turn([0, 0, i(1.6)], 'd', [[0, i(3)], [i(0.5), i(3)], [i(1.3), i(2.4)], [i(1.7), i(1.2)], [i(1.8), i(0.4)]], n ? 'steel' : RED, 'its gong', 'bell'); H.turn([0, 0, i(3.4)], 'd', [[0, i(0.35)], [i(0.2), i(0.3)]], 'satin_chrome', "its gong's nut", 'bell'); });
   }
   K = box(S.terminals, 'E-A-107: the terminal cabinet of the first smoke detection panel (its form ASSUMED)', 'terminals', 1.1, 2, 0.48, 'panel_grey', 'its box'); if (K) plate(K, 'T.S.C.', 0, 0.75, i(0.9), i(7), 0.48);
   for (const h of S.horns) {   // E-A-130: a horn on a wall bracket, its box behind

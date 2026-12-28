@@ -27,7 +27,7 @@ export interface Casing {
   /** its name and what it serves, stencilled in black on a side (2WTC-M1) */ stencil?: string[];
   /** v2.19.2: closed toward the wall (the user: "these systems would be kept air tight"): the wall's face from its zero (ft), how high over the floor its angles go; how far an angle reaches out over the wall on either side (ft); where the roof stands over the plenum's slab, that slab's top over the floor */ shut?: { wall: number; high: number; reach?: [number, number]; over?: number };
   noEnd?: boolean; /** pipes through its sides (side, a): no seam there */ pipes?: [0 | 1, number][];
-  filter?: { a0: number; a1: number; kind: 'roll' | 'rack' }; coils: Coil[];
+  filter?: { a0: number; a1: number; kind: 'roll' | 'rack'; /** its drive on the far side */ far?: boolean }; coils: Coil[];
   /** bays between dividers, each with filters and coils of its own (none: the whole width) */
   zones?: [number, number][];
   /** sloping hoods over fans that blow at an angle: over b0..b1, the roof rising from (a0, the roof) to its ridge, then down the outlet's plane to its foot (feet a, y); the duct's hole along that plane */
@@ -138,7 +138,7 @@ export function buildCasing(w: World, f: Casing) {
       for (const y of [foot + i(1), y1 - i(2)]) for (let k = 0; k < n; k++) K.box(l + (W - i(2)) * k / n + i(2), y, m - i(5), l + (W - i(2)) * (k + 1) / n, y + i(2), m - i(2.5), 'filter_blue', `${FM}: a rail`, 'filter');
       for (let k = 0; k < n; k++) { const z0 = l + (W - i(2)) * k / n + i(2), z1 = l + (W - i(2)) * (k + 1) / n; K.box(z0, foot + i(3), m - i(3.6), z1, y1 - i(2), m - i(3.2), 'filter_media', `${FM}: the media`, 'media'); for (let y = foot + 1.6; y < y1 - 1; y += 1.5) K.box(z0, y, m - i(4.2), z1, y + i(0.3), m - i(3.6), 'steel', `${FM}: a wire across the media`, 'filter'); }
       // the drive, outside the casing (the small square beside each filter on M-A-2)
-      const z = b0(m), dz = i(9); if (!zi) K.box(z - dz, y1 - i(18), m - i(5), z, y1 - i(8), m + i(5), 'equip_dark', `${FM}: its drive outside the casing`, 'filter');
+      const far = f.filter!.far, z = far ? b1(m) : b0(m), dz = i(9); if (!zi) K.box(far ? z : z - dz, y1 - i(18), m - i(5), far ? z + dz : z, y1 - i(8), m + i(5), 'equip_dark', `${FM}: its drive outside the casing`, 'filter');
       // (bays side by side: the last one's on the far side, one between them on the roof: E-A-2 has a motor and a switch to each)
       if (f.zones && zi === f.zones.length - 1 && zi) K.box(b1(m), y1 - i(18), m - i(5), b1(m) + dz, y1 - i(8), m + i(5), 'equip_dark', `${FM}: its drive outside the casing`, 'filter');
       else if (zi) K.box(l + i(6), h(m) + T, m - i(5), l + i(16), h(m) + T + dz, m + i(5), 'equip_dark', `${FM}: its drive on the casing's roof`, 'filter');

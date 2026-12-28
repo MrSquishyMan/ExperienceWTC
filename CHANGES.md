@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.13) — B6 and B5: the user's list of 95 corrections
+## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.14) — B6 and B5: the user's list of 95 corrections
 
 Every item of the list built through; what still needs an answer stands at the head of `HANDOFF.md` §7.
 
@@ -43,6 +43,17 @@ Every item of the list built through; what still needs an answer stands at the h
   - Both control centres gone through against the sheets: their master switches are upstairs (El 294, E-A-72 and E-A-89), so none is missing here; fuses and twin feeders put right.
   - Grilles open into their ducts; walls and columns painted right, the brick out of the steel's channels; the steam headers stand on the floor on their round end plates, bolted down; names on the fans that stand alone; guards on the fan inlets inside the casings; lock-outs where one can stand before them.
   - The error about the exposure outside is gone.
+- **Your four points on v2.19.13, and the footsteps (v2.19.14):**
+  - **Every conduit laid anew:** straight along one plane right under the beams, box to box in circuit order, the feeders after the sheets; bends everywhere, no more cubes; nothing at waist height on B5.  B5's core lights hang at that plane so the conduits run straight over them.  Every light is on its place on the plan.
+  - **The three motor control centers after E-A-104 and the subgrade's schedule:** main disconnect, panel disconnect, lighting panel, transformer, and each cubicle's machine and service on its plate.  PATH's has the same cubicles and depth as the tower's, four wide; the cubicles of ACS-S5-4, never built, are SPARE and BLANK.
+  - **F.E. 50** answers on every floor; the red STOP is back, the figures are red, no cable in the cab.
+  - **The fire alarm stays on** until RESET at the panel, even with the pull handle put back.
+  - **New footsteps.**
+- **v2.19.14: PATH's own motor control center, MCC-ME-S5, and everything on it,** from the subgrade's electrical and mechanical drawings:
+  - The center by the east wall, its front as drawn; it feeds PATH's five fans and four pumps, each with its fuses, its lock-out and its conduit, a supply with its return.  Its feeder comes in from the north through a pull box by column 1109.
+  - Its lighting panel: lights inside PATH's casings, a switch and a receptacle beside each, the roll filter's motor, the temperature panels.
+  - PATH's first smoke detection panel with its terminal cabinet and two bells; the nine smoke detectors of PATH's units on the fire alarm's loops, which stop their fans.
+  - One coil pump taken away again: the faint one by column 807 on PATH's plan was ACS-S5-4's own (E-A-2 of 1967 names it there), dropped with that unit on 7-19-72.
 
 ### Handed on
 
@@ -51,7 +62,7 @@ Every item of the list built through; what still needs an answer stands at the h
 - ASSUMED: the conduits' ways, the pull stations' places, the middle rail's height, the insides of the panels (`HANDOFF.md` §8, v2.19.10).
 - **Packaged:** `WTC1_v2.19.13.zip` in the Builds folder.
 - ASSUMED: the elevator's acceleration, the inside of the firemen's panel, the wording on the fire alarm's display.
-- Proposed, not built: PATH's own motor control centre, MCC-ME-S5, which M-J-35 shows by the east wall.
+- Proposed, not built: PATH's fans and coils at the sizes of their schedules (M-JK-40, M-JK-41); the ducts at three of them would have to be fitted anew.
 
 ---
 

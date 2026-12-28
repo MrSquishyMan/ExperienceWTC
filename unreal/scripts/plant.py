@@ -125,17 +125,17 @@ def steps():
         L = []
         while u in feeds and len(L) < 20: u = feeds[u]; L.append(u)
         return L
-    # (v2.18.4: PATH's five hang on PATH's own panels, which are not on this level: their lock-out is the last of their chain here)
-    PATH = {'VS-S5-S11', 'ACS-S5-S6', 'ACS-S5-S7', 'ACR-S5-S6', 'ACR-S5-S7'}; lone = [u for u in units_ if (chain(u) != ['LOS-' + u] if u in PATH or u.startswith('FP-S5-S') else len(chain(u)) < 3)]
-    check("every machine is fed through its lock-out, its unit and its bus, PATH's through their lock-outs", not lone and PATH <= set(units_), f'{len(units_)} machines; not: {lone}')
+    # (v2.19.14: PATH's hang on PATH's own control center, MCC-ME-S5, that one on F-SNA-1)
+    PATH = {'VS-S5-S11', 'ACS-S5-S6', 'ACS-S5-S7', 'ACR-S5-S6', 'ACR-S5-S7', 'FP-S5-S1W', 'FP-S5-S1E', 'FP-S5-S2', 'FP-S5-S3'}; lone = [u for u in units_ if len(chain(u)) < 3 or ('MCC-ME-S5' in ' '.join(chain(u))) != (u in PATH)]
+    check("every machine is fed through its lock-out, its unit and its bus, PATH's from PATH's own center", not lone and PATH <= set(units_) and all(chain(u)[-1] == 'F-SNA-1' for u in PATH), f'{len(units_)} machines; not: {lone}; {chain("VS-S5-S11")}')
     kind = {d['plant']['id']: d['plant']['kind'] for _, d in items}
     def switch(i): byid[i[:-4] + 'START' if kind[i] == 'stop' and not byid[i].is_opening() else i].toggle()   # (a STOP pressed in comes out by its START)
-    for u in ('VS-S5-1', 'ACS-S5-5', 'FP-S5-2'):
+    for u in ('VS-S5-1', 'ACS-S5-5', 'FP-S5-2', 'ACS-S5-S6'):
         c = chain(u)
         for i in [q for q in c if q in byid]: switch(i); yield 0.6; off = P.runs(u); others = sum(P.runs(o) for o in units_); switch(i); yield 0.6; check(f'{i} off: {u} stands, and on again', not off and P.runs(u), f'{others} of {len(units_)} others run meanwhile')
-    for i, lit in (('LPC-9', 'LPC-9'), ('LPC-MAIN', 'LPC-2'), ('ERPCSL5A-6', 'ERPCSL5A-6'), ('MCC-MN-S5-LP-8', 'MCC-MN-S5-LP-8'), ('MCC-MS-S5-LP', 'MCC-MS-S5-LP-8')):
+    for i, lit in (('LPC-9', 'LPC-9'), ('LPC-MAIN', 'LPC-2'), ('ERPCSL5A-6', 'ERPCSL5A-6'), ('MCC-MN-S5-LP-8', 'MCC-MN-S5-LP-8'), ('MCC-MS-S5-LP', 'MCC-MS-S5-LP-8'), ('MCC-ME-S5-LP', 'MCC-ME-S5-LP-2')):
         a0 = P.count_lamps(lit, True); switch(i); yield 0.6; dark = P.count_lamps(lit, True); shot(f'dark_{i}'); yield 0.4; switch(i); yield 0.6; check(f'{i} off: the lamps of {lit} are dark, and on again', a0 > 0 and dark == 0 and P.count_lamps(lit, True) == a0, f'{a0} > {dark} > {P.count_lamps(lit, True)}')
-    for i in ('SW-CL-VS-S5-1', 'SW-CL-ACS-S5-5'):
+    for i in ('SW-CL-VS-S5-1', 'SW-CL-ACS-S5-5', 'SW-CL-ACS-S5-S7'):
         c = i[3:]; a0 = P.count_lamps(c, True); switch(i); yield 0.6; off = P.count_lamps(c, True); switch(i); yield 0.6; check(f"{i}: the casing's lights burn from the start, go out and burn again", a0 > 0 and off == 0 and P.count_lamps(c, True) == a0, f'{a0} > {off}')
     # v2.19.0 (the user, 17: "this double flip when switching something for the first time"): what starts off stands off: on and off again it is where it was
     was = [i for i, d in items if d['valve'].get('rest') and not d['start'] and D[i].get_editor_property('plant_kind') not in ('detector', 'station', 'reset') and not d['plant']['id'].startswith('SET-')]; twice = []   # (not what would put the room in alarm; a set point's press is the next of five, tried below)
@@ -166,7 +166,7 @@ def steps():
     hb = 'HB-1108'; w0 = P.runs_water(hb); switch(hb); yield 1.0; w1 = P.runs_water(hb); switch('CW-SL2'); yield 1.0; w2, s2 = P.runs_water(hb), P.says(byid[hb]); switch('CW-SL2'); switch(hb); yield 1.0; check('a hose bibb runs, and is dry when the valve before it is shut', not w0 and w1 and not w2 and not P.runs_water(hb), repr(s2))
     # the sounds: the machines near the body, the horns with an alarm
     q = next(r for r in P.get_editor_property('rotors') if str(r.get_editor_property('unit')) == U).get_editor_property('at'); pawn.set_eye_at(unreal.Vector(q.x + 150, q.y, q.z), unreal.Rotator()); yield 1.5
-    f1 = P.count_sounds('fan', True); byid['FA-STATION-B6'].toggle(); yield 1.0; h1, b1 = P.count_sounds('horn', True), P.count_sounds('panel', True); byid['FA-STATION-B6'].toggle(); yield 1.0; h2 = P.count_sounds('horn', True)
+    f1 = P.count_sounds('fan', True); byid['FA-STATION-B6'].toggle(); yield 1.0; h1, b1 = P.count_sounds('horn', True), P.count_sounds('panel', True); byid['FA-STATION-B6'].toggle(); yield 1.0; back = P.count_sounds('horn', True); byid['FA-RESET'].toggle(); yield 1.6; h2 = P.count_sounds('horn', True); check('the station set back: the horns go on until RESET at the panel', back > 0 and h2 == 0, f'{back}, then {h2}')
     check('machines are heard from beside them, the horns with an alarm and not after', 0 < f1 < P.count_sounds('fan', False) and h1 > 0 and h2 == 0, f"{f1} of {P.count_sounds('fan', False)} machines, {h1} of {P.count_sounds('horn', False)} horns, the panel {b1}")
 
     if hasattr(P, 'get_loudness'):   # v2.19.1: the air of the room, of the plenum, the pipes' flow, a duct giving as its unit starts, the telephone; what is hidden is not heard
@@ -220,7 +220,7 @@ def steps():
         if None in two: log('     ', u, 'has not both a duct and a casing detector'); continue
         for q in two: byid[q['id']].toggle(); yield 0.5
         stands = {v for v in units_ if not P.runs(v)}; reset(); yield 1.6; want = set(two[0]['stops']) | set(two[0]['cross']); check(f'{u}: smoke in its duct and its casing: its return fan stands too', stands == want, f'{sorted(stands)}')
-    byid['FA-STATION-B6'].toggle(); yield 0.6; on = P.is_lit('FA-ALARM'); allrun = all(P.runs(v) for v in units_); reset(); yield 1.4; stay = P.is_lit('FA-ALARM'); byid['FA-STATION-B6'].toggle(); yield 0.6; check('the emergency station: an alarm, no fan stops; it is set back at the station, not at the panel', on and allrun and stay and not P.is_lit('FA-ALARM'))
+    byid['FA-STATION-B6'].toggle(); yield 0.6; on = P.is_lit('FA-ALARM'); allrun = all(P.runs(v) for v in units_); reset(); yield 1.4; stay = P.is_lit('FA-ALARM'); byid['FA-STATION-B6'].toggle(); yield 1.0; held = P.is_lit('FA-ALARM') and P.count_alarms() == 1; reset(); yield 1.4; check('the emergency station (v2.19.14): an alarm, no fan stops; RESET does not clear it while it is pulled, setting it back does not either: both, in that order, do', on and allrun and stay and held and not P.is_lit('FA-ALARM'), f'{on}, {stay}, {held}')
     byid['ERPCSL5A-16'].toggle(); yield 0.6; t = P.is_lit('FA-TROUBLE') and not P.is_lit('FA-POWER'); byid['ERPCSL5A-16'].toggle(); yield 0.6; check("the panel's breaker off: its power lamp dark, the trouble lamp lit, and back", t and P.is_lit('FA-POWER') and not P.is_lit('FA-TROUBLE'))
     pc.set_option('work.firealarm', 0); q = A[0]; byid[q['id']].toggle(); yield 0.6; free = P.runs(q['unit']); pc.set_option('work.firealarm', 1); yield 0.3; held = not P.runs(q['unit']); reset(); yield 1.4; check('the fire alarm off in the Options: nothing stops', free and held and P.runs(q['unit']))
     # v2.19.8 (the user's 29, 86, 88, 89): the set points, the panel's keys, the zone lamps, the cabinets' doors, the pull stations
@@ -243,8 +243,8 @@ def steps():
                 n += 1; hint = yield from hint_at(e, to)
                 if lab in hint or n == 12: break
             if lab not in hint: missed.append(i); continue
-            pawn.use(); yield 1.0; on = byid[i].is_opening(); lamp = P.is_lit('FA-ALARM'); b1 = size(); flat = min(b0.x, b0.y) < 4 and min(b1.x, b1.y) > min(b0.x, b0.y) + 1; shot('open_' + re.sub(r'\W+', '_', i)); yield 0.5; byid[i].toggle(); yield 0.9; pull = i in pulls
-            check(f'{i}: E pulls it: the alarm, and back', on and flat and not byid[i].is_opening() and lamp == pull and not P.is_lit('FA-ALARM') and 'pull: ' in hint, f'{hint!r}; flat on its box, then out from it {b0.x:.1f} x {b0.y:.1f} > {b1.x:.1f} x {b1.y:.1f} cm')
+            pawn.use(); yield 1.0; on = byid[i].is_opening(); lamp = P.is_lit('FA-ALARM'); b1 = size(); flat = min(b0.x, b0.y) < 4 and min(b1.x, b1.y) > min(b0.x, b0.y) + 1; shot('open_' + re.sub(r'\W+', '_', i)); yield 0.5; byid[i].toggle(); yield 0.9; pull = i in pulls; held = P.is_lit('FA-ALARM'); byid['FA-RESET'].toggle(); yield 1.5
+            check(f'{i}: E pulls it: the alarm, which stays until RESET at the panel', held == pull and on and flat and not byid[i].is_opening() and lamp == pull and not P.is_lit('FA-ALARM') and 'pull: ' in hint, f'{hint!r}; flat on its box, then out from it {b0.x:.1f} x {b0.y:.1f} > {b1.x:.1f} x {b1.y:.1f} cm')
         check('the pull stations are found', len(pulls) == 4 and not missed, f'{len(pulls)} pull stations; not: {missed}')
         # v2.19.12 (the user: "doors open inverted. make sure they gently swing open like the electric panel doors"): each cabinet's door: hinged at its left, its free edge comes out toward one, in about a second, and home again; its lamps stay in their places
         fa = [(D[i], d) for i, d in enumerate(info) if d['label'].startswith("panel door, the fire alarm's cabinet")]; box = lambda a: a.get_editor_property('movers')[0].get_editor_property('pieces')
@@ -255,7 +255,7 @@ def steps():
         check('every cabinet of the fire alarm has its door', len(fa) == 7, f'{len(fa)}')
         # v2.19.12: a red lamp that does not burn is dark red, not white; an alarm's lights up
         glass = [g for g in unreal.GameplayStatics.get_all_actors_with_tag(world, 'FA-ALARM') if g.actor_has_tag('glass')]; mats = lambda: {g.static_mesh_component.get_material(0).get_name() for g in glass}
-        c = glass[0].get_actor_bounds(False)[0]; pawn.set_eye_at(unreal.Vector(c.x, c.y + 170, c.z + 10), unreal.Rotator(0, 0, -90)); yield 1.0; g0 = mats(); shot('cabinet_lamps_quiet'); yield 0.5; byid['FA-STATION-B6'].toggle(); yield 1.0; g1 = mats(); shot('cabinet_lamps_alarm'); yield 0.5; byid['FA-STATION-B6'].toggle(); yield 1.0
+        c = glass[0].get_actor_bounds(False)[0]; pawn.set_eye_at(unreal.Vector(c.x, c.y + 170, c.z + 10), unreal.Rotator(0, 0, -90)); yield 1.0; g0 = mats(); shot('cabinet_lamps_quiet'); yield 0.5; byid['FA-STATION-B6'].toggle(); yield 1.0; g1 = mats(); shot('cabinet_lamps_alarm'); yield 0.5; byid['FA-STATION-B6'].toggle(); yield 0.6; byid['FA-RESET'].toggle(); yield 1.4
         check('a red lamp is dark red until it burns', bool(glass) and g0 == {'M_ExitOff'} and g1 == {'M_Exit'} and mats() == g0, f'{len(glass)} lamps: {g0} > {g1}')
     yield 8.0
 

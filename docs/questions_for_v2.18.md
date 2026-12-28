@@ -37,7 +37,7 @@ The numbers are the questions' below.  What is built from them, and in which rou
 
 ## Mechanical (v2.17.0)
 11. **"Not in contract" on M-A-2:** VS-S5-S11, ACS-S5-S6 and S7, ACR-S5-S6 and S7 and the PATH ducts are drawn faint.  Their pads stand, the machines are left out.  Were they ever put in?
-12. **ACS-S5-4, ACR-S5-4 and ACR-S5-8** are on the electrical sheets (feeders, detectors), not on M-A-2 rev 4 nor in the motor control centres' list.  Left out: the east side of the room is empty but for its pads.  Is there a later mechanical sheet?
+12. **ACS-S5-4, ACR-S5-4 and ACR-S5-8** are on the electrical sheets (feeders, detectors), not on M-A-2 rev 4 nor in the motor control centres' list.  Left out: the east side of the room is empty but for its pads.  Is there a later mechanical sheet?  **Answered (2026-12-27): "ACS-S5-4 was removed during planning. the electrical plans are just early stage."**
 13. **Colours:** the fans grey-green, the casings plain galvanized, belt guards orange, handwheels red, chilled water jackets white, steam jackets canvas, the pipes' bands after the later standard (green water, yellow steam).  All ASSUMED.  Do you have a photograph of this room's machines?
 14. **ACR-S5-5's spill air** is drawn "to the plenum" over VS-S5-7: built through the roof of VS-S5-7's casing.  Right?
 15. **Levels no section shows** (most branch ducts, VS-S5-11's discharge, the 8" steam, the pumps' discharges, all condensate lines) were set where they clear everything.  A photograph of any corner of the ceiling would settle several at once.

@@ -57,7 +57,7 @@ export class LiftView {
     this.l.controls.forEach((c, j) => { if (!this.inCar(j)) return; const k = c.rides ? this.l.controls.findIndex(q => q.id === c.rides) : c.id === 'fpanel' ? j : -1, p = v(this.at0[j]), o = v(this.out0[j]); if (k >= 0) { const [T, H] = this.swung(k); p.sub(H).applyQuaternion(T).add(H); o.applyQuaternion(T); } c.at[0] = p.x; c.at[1] = p.y + this.pos; c.at[2] = p.z; c.out[0] = o.x; c.out[1] = o.y; c.out[2] = o.z; });
     for (const g of this.groups) {
       const m = g.mesh; if (!m) continue; const w = WAY[g.kind], up = g.kind === 'body' || g.kind === 'lamps' ? this.pos : 0; m.matrixAutoUpdate = false;
-      if (w) { const [z0, z1] = g.z, f = z0 + w[0] * this.pos, k = (Math.max(z1 + w[1] * this.pos, f + 8) - f) / (z1 - z0) - 1, base = g.at[1]; m.matrix.makeScale(1, 1 + k, 1).setPosition(g.at[0], base + this.pos * w[0] + k * (base - z0), g.at[2]); }   // (v2.19.13: over what is built of the shaft the ropes go on 8 ft over the car)
+      if (w) { const [z0, z1] = g.z, f = z0 + w[0] * this.pos, top = z1 + w[1] * this.pos, k = ((w[1] === 0 ? Math.max(top, w[0] === 1 ? f + 8 : z0 + this.pos + 20) : top) - f) / (z1 - z0) - 1, base = g.at[1]; m.matrix.makeScale(1, 1 + k, 1).setPosition(g.at[0], base + this.pos * w[0] + k * (base - z0), g.at[2]); }   // (v2.19.13: over what is built of the shaft the ropes go on 8 ft over the car)
       else if (g.kind === 'spin') { const q = this.l.spins[g.j]; m.matrix.compose(v(g.at), Q.setFromAxisAngle(v(q.axis).normalize(), this.pos / q.r), new THREE.Vector3(1, 1, 1)); }
       else if (g.kind === 'control') {
         const c = this.l.controls[g.j], h = this.inCar(g.j) ? this.pos : 0, x = this.moved[g.j], out = v(this.out0[g.j]), move = moveOf(c.id), P = v(this.at0[g.j]); Q.identity();

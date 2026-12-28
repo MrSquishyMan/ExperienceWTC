@@ -16,7 +16,7 @@ import LP from '../../data/tower_a/b6_lightpower.json';
 /** where the lights' conduits end (v2.19.8): a housing's knockout there is open, the conduit in it */
 const PIPED = LP.runs.flatMap(r => [r.pts[0], r.pts[r.pts.length - 1]]).map(p => [p[0], p[1] - 302, p[2]]);
 
-interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number; at?: number; y: number; stems?: number[][]; /** under ductwork: the channels its stems hang from, E-A-2 note 6 */ rails?: { s: number; ax: string; a: number; b: number; y: number; ta: number; tb: number }[]; /** an exit light that stands out from the wall, read from both sides */ flag?: number }
+interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number; at?: number; y: number; stems?: number[][]; /** v2.19.14: its circuit has a box of its own over it (b6_lay.py): both stems on canopies, inches off its middle, one to each side: the conduit goes straight over it */ off?: number; /** under ductwork: the channels its stems hang from, E-A-2 note 6 */ rails?: { s: number; ax: string; a: number; b: number; y: number; ta: number; tb: number }[]; /** an exit light that stands out from the wall, read from both sides */ flag?: number }
 interface Sign { kind: string; lines: string[]; k: number; sg: number; face: number; at: number; y: number; w: number; h: number; door: string; on?: string }
 const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', LAMP = 'lamp', COOL: V3 = [0.98, 1.0, 1.06];
 /** depth of a single lamp's channel fixture, from its lamp's front to its back */
@@ -43,9 +43,9 @@ function cover(K: Kit, y: number, ym: number, half: number, L: number) {
 }
 const hex = (r: number): [number, number][] => Array.from({ length: 6 }, (_, k) => [r * Math.cos(k * Math.PI / 3), r * Math.sin(k * Math.PI / 3)]);
 /** a stem's fittings: a hex nut on the housing (its back at b), at the canopy (its foot at c) a swivel */
-function stemFittings(K: Kit, z: number, b: number, c: number) {
-  K.prism([z, 0, 0], [1, 0, 0], [0, 0, 1], UP, hex(i(0.55)), b, b + i(0.25), 'steel', 'the stem\'s nut', 'stem');
-  K.turn([z, 0, 0], 'y', [[c - i(0.95), i(0.34)], [c - i(0.7), i(0.55)], [c - i(0.35), i(0.62)], [c, i(0.55)]], WHITE, 'the stem\'s swivel', 'stem');
+function stemFittings(K: Kit, z: number, b: number, c: number, d = 0) {
+  K.prism([z, 0, d], [1, 0, 0], [0, 0, 1], UP, hex(i(0.55)), b, b + i(0.25), 'steel', 'the stem\'s nut', 'stem');
+  K.turn([z, 0, d], 'y', [[c - i(0.95), i(0.34)], [c - i(0.7), i(0.55)], [c - i(0.35), i(0.62)], [c, i(0.55)]], WHITE, 'the stem\'s swivel', 'stem');
 }
 /** two lamps under a reflector: y = 0 its lip, its back at RISE.  v2.15.13, after the user's two photographs of the hung ones: a round-shouldered wing on each side of the ballast's housing, their
  *  ends open and a little past the housing's */
@@ -106,9 +106,9 @@ export function buildB6Lights(w: World): { notes: string[] } {
       const one = f.type === 'FE', K = new Kit(w, { o: [f.x, yOf(f.y) + (one ? RISE - STRIP : 0), f.z], z, y: UP, d }, src, 'arch:light');
       if (one) twin(K); else reflector(K, w);
       for (const [k, [s, top]] of (f.stems ?? []).entries()) {
-        const t = yOf(top) - yOf(f.y) - (one ? RISE - STRIP : 0), b = one ? STRIP : RISE;
-        K.turn([i(s), 0, 0], 'y', [[b + i(0.25), i(0.34)], [t - i(k === 0 ? 3.33 : 1.95), i(0.34)]], WHITE, 'its stem', 'stem'); if (k === 0) { K.box(i(s) - i(2.34), t - i(2.3), -i(2.34), i(s) + i(2.34), t, i(2.34), 'conduit_paint', 'the outlet box its stem hangs from, 4 11/16" square (v2.19.7: its conduits come in here)', 'outlet'); K.box(i(s) - i(2.34), t - i(2.38), -i(2.34), i(s) + i(2.34), t - i(2.3), i(2.34), WHITE, "the outlet box's cover", 'outlet'); } else K.turn([i(s), 0, 0], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
-        stemFittings(K, i(s), b, t - i(k === 0 ? 2.38 : 1));
+        const t = yOf(top) - yOf(f.y) - (one ? RISE - STRIP : 0), b = one ? STRIP : RISE, own = f.off !== undefined, box = k === 0 && !own, o = own ? (k ? 1 : -1) * i(f.off!) : 0;
+        K.turn([i(s), 0, o], 'y', [[b + i(0.25), i(0.34)], [t - i(box ? 3.33 : 1.95), i(0.34)]], WHITE, 'its stem', 'stem'); if (box) { K.box(i(s) - i(2.34), t - i(2.3), -i(2.34), i(s) + i(2.34), t, i(2.34), 'conduit_paint', 'the outlet box its stem hangs from, 4 11/16" square (v2.19.7: its conduits come in here)', 'outlet'); K.box(i(s) - i(2.34), t - i(2.38), -i(2.34), i(s) + i(2.34), t - i(2.3), i(2.34), WHITE, "the outlet box's cover", 'outlet'); } else K.turn([i(s), 0, o], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
+        stemFittings(K, i(s), b, t - i(box ? 2.38 : 1), o);
       }
       for (const q of f.rails ?? []) {   // (v2.17.0) E-A-2 note 6: from the structure, not from the ductwork
         const x = f.x + (X ? i(q.s) : 0), z1 = f.z + (X ? 0 : i(q.s)), R = new Kit(w, { o: [x, yOf(q.y), z1], z: q.ax === 'x' ? [1, 0, 0] : [0, 0, 1], y: UP, d: q.ax === 'x' ? [0, 0, 1] : [1, 0, 0] }, `${src}; E-A-2 note 6: the channel under the ductwork`, 'arch:light'), A = -q.a - 0.1, B = q.b + 0.1, C = i(1.625), h = i(0.8125);
