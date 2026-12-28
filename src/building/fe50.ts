@@ -2,12 +2,13 @@
 // come with the elevators.  v2.15.19: all black but the rails and the doors' parts (the user); the compensating sheave (fe50_pit.ts); the hoistway doors slide open by hand and shut by their closers.
 //   v2.15.24: black; the head and its lantern after A-AB-225 rev 1, the button after Manual No. 20.
 //   Entrance (A-AB-240 rev 6, schedule: F.E. 50, sub-level 5: sill N, jamb B, head H): 4'-6" x 7'-6", hollow metal, opening at the middle ("door head @ center").
+//   v2.20.3: its entrance at B4 (the same schedule, sub-level 3: sill J, jamb A-1, head G): 4'-6" x 7'-6" in the 8" wall of glazed block; one landing after another by the table AT.
 //   Shaft: A-A-11 rev 9 (sections A, B, plan below 242'-0"): inserts at N 102'-2 1/4" and E 112'-1 3/4", 1'-6" under the floor; tie-down beams in pockets about E 112'-6"; pit El 227'-0".
 //   L-A-14 rev 3 (section 19-19): two buffers on the tie-down channels, a rung ladder to the buffer (note A), two pairs of rails.  Their makes and sizes are on no sheet: ASSUMED.
 import { FLOOR_EL, FLOORS } from '../../data/floors';
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
-import { World } from '../world/world';
+import { World, type Solid } from '../world/world';
 import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
 import { letter, textWidth } from '../gen/lettering';
@@ -28,42 +29,54 @@ export const FE50 = {
   get sills(): [number, number, number, number][] { const [a, b, c] = this.sill, z = wallX(96 + 10.5 / 12); return [this.sill, [a - 2.1, b, a, z], [c, b, c + 2.1, z]]; },
 };
 
+/** v2.20.3: its landings.  floor: the place in the elevator's floors; face: the wall's face to the corridor; deep: the frame (inches); tile: the floor's tile over the slab (A-AB-240, detail K's note: the saddle
+ *  is raised flush with vinyl asbestos tile) */
+interface Entry { floor: number; name: string; el: number; tile: number; face: number; deep: number; jamb: string; head: 'H' | 'G'; sill: 'N' | 'J'; src: string }
+const AT: Record<'B6' | 'B4', Entry> = {
+  B6: { floor: 0, name: 'B6', el: 242, tile: 0, face: FE50.face, deep: 7.75, jamb: 'jamb B: the metal door frame, 7 3/4" deep, 1 1/4" faces, 1/2" proud of the 6" block', head: 'H', sill: 'N', src: 'A-AB-240 rev 6, F.E. 50 at sub-level 5' },
+  B4: { floor: 2, name: 'B4', el: 264, tile: i(0.125), face: wallX(96 + 1 / 12), deep: 9.75, jamb: 'jamb A-1: the metal door frame, 9 3/4" deep, 1 1/4" faces, 1/2" proud of the 8" wall', head: 'G', sill: 'J', src: 'A-AB-240 rev 6, F.E. 50 at sub-level 3' },
+};
+
 /** the keyhole's height in the hoistway door */
 const KEYHOLE = 80 / 12;
 /** the platform's front edge, 1 1/4" from the saddle (L-A-14); the middle between the compensating ropes' two under the car: their other fall clears the platform's back edge by 3" */
 const FRONT = FE50.face + i(0.5) - i(11.25), COMP: P2 = [pit(112.5), FRONT - i(99 + 3) + i(28)];
 
 export function buildFe50(w: World): { notes: string[] } {
-  const halls = entrance(w), pair = w.doors.slice(-2); shaft(w);
-  const o = { x: FE50.x, front: FRONT, top: yOf(262.6), pit: yOf(227), comp: COMP as [number, number] }, car = buildCar(w, o); governor(w, o);
+  const b6 = entrance(w, AT.B6), b4 = entrance(w, AT.B4), halls = b6.controls, pair = b6.pair; shaft(w);
+  const o = { x: FE50.x, front: FRONT, top: yOf(SHAFT_TOP), pit: yOf(227), comp: COMP as [number, number] }, car = buildCar(w, o); governor(w, o);
   const of = (q: RegExp) => w.solids.filter(s => q.test(s.tag)), pilot = of(/^elev:fe50:car:service:pilot$/), P = (k: number) => pilot.slice(2 * k, 2 * k + 2);   // (a pilot light: two pieces)
-  for (const d of pair) { d.lift = true; d.closer = false; }
-  w.lifts.push({ name: 'Freight Elevator 50', controls: [...halls, ...car.controls], doors: pair, circuit: 'FE50-CAR', state: atRest(),
+  for (const d of [...pair, ...b4.pair]) { d.lift = true; d.closer = false; }
+  w.lifts.push({ name: 'Freight Elevator 50', controls: [...halls, ...car.controls, ...b4.controls], doors: pair, landings: [{ floor: AT.B4.floor, doors: b4.pair }], circuit: 'FE50-CAR', state: atRest(),
     floors: FLOORS.filter(f => f <= 110).map(f => ({ n: f < 0 ? `B${-f}` : String(f), y: FLOOR_EL[f] - 242, stop: f <= 108 && f !== 8 && f !== -5 })),   // (v2.19.13: data/floors.ts; no door at B5 and at 8, none over 108: the manual, p. 2-23, its panel)
     // (v2.19.1, the user: "the actual components should be functioning": the compensating sheave and the governor's: with the car going up the ropes on their south side go up)
     spins: [{ parts: of(/^elev:fe50:comp:wheel$/), at: [pit(112.5), yOf(228) + i(27), COMP[1] - i(14)], axis: [-1, 0, 0], r: i(14) }, { parts: of(/^elev:fe50:governor:sheave$/), at: [o.x + i(53.2), yOf(227) + i(42), FRONT - i(CAR.rail + 18)], axis: [-1, 0, 0], r: i(6) }], glow: {
-    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), lantern: of(/^elev:fe50:indicator$/).filter(s => s.mat === 'lens_milk'), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
+    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), lantern: b6.lenses, 'lanu@2': b4.lenses.slice(1), 'land@2': b4.lenses.slice(0, 1), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
     readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), ...car.glow, tlamp: of(/^elev:fe50:car:top:tlamp$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
-  return { notes: [`F.E. 50 at B6: its entrance, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
+  return { notes: [`F.E. 50: its entrances at B6 and B4, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
 }
 
-function entrance(w: World): Control[] {
-  const src = 'A-AB-240 rev 6, F.E. 50 at sub-level 5', W = FE50.w / 2, H = FE50.h, TOP = 8 - i(0.05), g = i(0.0747);   // (TOP: B5's concrete over the corridor, El 250'-0")
+function entrance(w: World, E: Entry): { controls: Control[]; pair: Door[]; lenses: Solid[] } {
+  const G = E.head === 'G', HN = `head ${E.head}`, SN = `sill ${E.sill}`, FLOOR = yOf(E.el) + E.tile, src = E.src, W = FE50.w / 2, H = FE50.h, TOP = G ? H + i(5.5) : 8 - i(0.05), g = i(0.0747);   // (TOP: B5's concrete over the corridor, El 250'-0"; at head G the lintel)
   // z along the wall (east), y up from the floor, d into the wall from the frame's face, 1/2" before the block
-  const K = new Kit(w, { o: [FE50.x, yOf(242), FE50.face + i(0.5)], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, src, 'elev:fe50'), D = i(7.75), L = i(1.25);
+  const K = new Kit(w, { o: [FE50.x, FLOOR, E.face + i(0.5)], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, src, 'elev:fe50'), D = i(E.deep), L = i(1.25);
   const jamb: P2[] = [[L, i(0.5)], [L, 0], [0, 0], [0, D], [L, D], [L, D - i(0.6)]];
-  for (const k of [-1, 1]) K.sheet([k * W, 0, 0], [k, 0, 0], [0, 0, 1], UP, jamb, g, 0, TOP, HM, 'jamb B: the metal door frame, 7 3/4" deep, 1 1/4" faces, 1/2" proud of the 6" block', 'frame');
-  // head H (A-AB-240; A-AB-225 rev 1 in full size): a box 5 1/2" high between the jambs, 1/2" under the concrete, closed; behind it the fire test panel and the bent plate header, all behind metal
-  const B = 'head H: the lantern box, 5 1/2" high (A-AB-225 rev 1)', HB = H + i(5.5);
+  for (const k of [-1, 1]) K.sheet([k * W, 0, 0], [k, 0, 0], [0, 0, 1], UP, jamb, g, 0, TOP, HM, E.jamb, 'frame');
+  // head H, G (A-AB-240; A-AB-225 rev 1 in full size): a box 5 1/2" high between the jambs, 1/2" under the concrete, closed; behind it the fire test panel and the bent plate header, all behind metal
+  const B = `${HN}: the lantern box, 5 1/2" high (A-AB-225 rev 1)`, HB = H + i(5.5);
   K.box(-W, H, 0, W, H + g, D, HM, B, 'lantern'); K.box(-W, H + g, 0, W, HB, g, HM, B, 'lantern'); K.box(-W, HB - g, g, W, HB, i(0.5), HM, B, 'lantern');
-  K.box(-W, HB, i(0.5) - g, W, TOP, i(0.5), HM, 'head H: the 1/2" under the concrete, closed (ASSUMED)', 'lantern');
-  K.box(-W, H + g, D - i(1.1), W, TOP, D - i(0.1), 'concrete', 'head H: the fire test panel', 'panel');
-  K.box(-W - i(1), H, D, W + i(1), TOP - i(0.2), D + i(0.1875), HM, 'head H: the bent plate header', 'header');
-  K.box(-W - i(1), TOP - i(0.2), D, W + i(1), TOP, D + i(2.1), HM, 'head H: the bent plate header', 'header');
+  if (!G) K.box(-W, HB, i(0.5) - g, W, TOP, i(0.5), HM, 'head H: the 1/2" under the concrete, closed (ASSUMED)', 'lantern');
+  K.box(-W, H + g, D - i(1.1), W, TOP, D - i(0.1), 'concrete', `${HN}: the fire test panel`, 'panel');
+  // (e1, slab: the saddle's edge, 1" over the slab's, N 97'-1"; head G's plate, 8" high off the detail, goes over to the fascia)
+  const e1 = E.face + i(0.5) - (wallX(97 + 1 / 12) - i(1)), e0 = e1 - i(4.25), slab = E.face + i(0.5) - FE50.sill[1], HT = G ? H + i(8) : TOP - i(0.2);
+  K.box(-W - i(1), H, D, W + i(1), HT, D + i(0.1875), HM, `${HN}: the bent plate header`, 'header');
+  K.box(-W - i(1), HT, D, W + i(1), HT + i(0.2), G ? e1 - i(0.1) : D + i(2.1), HM, `${HN}: the bent plate header`, 'header');
   // the typical head lantern: a mirror plate 4 5/8" square, 7/16" from the head's edges, two white lenses one over the other, 1/2" out, a 3/8" bar between them ("bottom landing: two white bulbs"; dark: no car)
-  const what = 'the head lantern (A-AB-225 rev 1, typical; bottom landing: two white)', l0 = H + i(7 / 16), lm = l0 + i(4.625 / 2), lw = i(1.4375 / 2);
+  // (between the bottom landing, two white, and the top one, two red: one for each way, the white over the red: ASSUMED; the plexiglas is white)
+  const what = `the head lantern (A-AB-225 rev 1, typical; ${E.floor ? 'one bulb for each way' : 'bottom landing: two white'})`, l0 = H + i(7 / 16), lm = l0 + i(4.625 / 2), lw = i(1.4375 / 2);
   K.box(-i(4.625 / 2), l0, -i(0.09), i(4.625 / 2), l0 + i(4.625), 0, 'satin_chrome', `${what}: its plate, stainless, mirror finish`, 'indicator');
-  for (const s of [-1, 1]) K.box(-lw, lm + s * i(0.1875), -i(0.5), lw, lm + s * i(2), -i(0.09), 'lens_milk', `${what}: a lens, white plexiglas`, 'indicator');
+  const l1 = w.solids.length; for (const s of [-1, 1]) K.box(-lw, lm + s * i(0.1875), -i(0.5), lw, lm + s * i(2), -i(0.09), 'lens_milk', `${what}: a lens, white plexiglas`, 'indicator');
+  const lenses = w.solids.slice(l1);
   K.box(-lw, lm - i(0.1875), -i(0.4), lw, lm + i(0.1875), -i(0.09), 'satin_chrome', `${what}: the bar between the lenses`, 'indicator');
   // v2.18.0, the user: "in the corner it has like a little sticker with the car number": on the head, in its right corner (its size ASSUMED: 3" x 1 1/2")
   { const st = 'the car number\'s sticker (the user, 2026-12-25)', y0 = HB - i(2.2), t = i(0.04); K.box(W - i(4), y0, -t, W - i(1), y0 + i(1.5), 0, 'sign_cream', st, 'sticker'); const S = new Kit(w, { ...K.f, o: K.at(0, 0, -t) }, src, 'elev:fe50'); letter(S, 'CAR 50', W - i(2.5), y0 + i(0.5), Math.min(i(0.55), i(2.6) / textWidth('CAR 50')), i(0.06), 'black_paint', `${st}: its letters`, 'sticker:letter', false); }
@@ -91,41 +104,50 @@ function entrance(w: World): Control[] {
     }
     const at = (open: number) => ({ p: [at0[0] + s * open * slide, at0[1], at0[2]] as V3, yaw: 0 }), leaf = mover(w, wb, at), cb = new World('car leaf'); carLeaf(cb, s);
     // (v2.16.0: the car's leaf goes with it, coupled by the vane)
-    const cat = (open: number) => ({ p: [FE50.x + s * open * slide, yOf(242), FRONT] as V3, yaw: 0 }), mine = mover(w, cb, cat); mine.car = true;
-    pair.push({ leaf: leaf.parts[0].s, hinge: at0, closedYaw: 0, swing: s, open: 0, target: 0, label: 'Freight Elevator 50, hoistway doors', locked: '', closer: true, reach: W, movers: [leaf, mine], parts: [...leaf.parts, ...mine.parts].filter(p => p.s.collide) });
+    const cat = (open: number) => ({ p: [FE50.x + s * open * slide, yOf(242), FRONT] as V3, yaw: 0 }), mine = E.floor ? null : mover(w, cb, cat); if (mine) mine.car = true;
+    pair.push({ leaf: leaf.parts[0].s, hinge: at0, closedYaw: 0, swing: s, open: 0, target: 0, label: E.floor ? `Freight Elevator 50, hoistway doors, ${E.name}` : 'Freight Elevator 50, hoistway doors', locked: '', closer: true, reach: W, movers: mine ? [leaf, mine] : [leaf], parts: [...leaf.parts, ...(mine?.parts ?? [])].filter(p => p.s.collide) });
   }
   pair[0].mate = pair[1]; pair[1].mate = pair[0]; for (const d of pair) { placeDoor(d); w.doors.push(d); }
   K.box(-4.2, H + i(1.6), d0 + i(0.65), 4.2, H + i(2.2), d0 + i(1), 'galv_deck', 'the doors\' track, as long as both leaves open (ASSUMED)', 'track');
-  // sill N: a metal saddle flush with the floor, 4 1/4", its edge 1" over the pit's line N 97'-1", on grout; the fascia under it
-  const e1 = FE50.face + i(0.5) - (wallX(97 + 1 / 12) - i(1)), e0 = e1 - i(4.25), slab = FE50.face + i(0.5) - FE50.sill[1], s0 = FE50.face + i(0.5) - FE50.sill[3], T = i(0.375), sl = 'sill N: the metal saddle, 4 1/4", flush with the finished floor';
+  // sills N, J: a metal saddle flush with the floor, 4 1/4", its edge 1" over the slab's line N 97'-1"; the fascia under it.  N: on grout on a curb; J: on shims in the slab's strip, its top 2" down (SCA-3),
+  // filled up behind it and under the wall
+  const s0 = FE50.face + i(0.5) - FE50.sill[3], T = i(0.375), sl = `${SN}: the metal saddle, 4 1/4", flush with the finished floor`, far = 4.6, wide = G ? far : 2.5;
   K.collide = true;
-  K.box(-2.5, -i(6), s0, 2.5, -i(0.5), slab, 'concrete', 'sill N: the curb and its grout under the saddle', 'curb');
-  K.box(-2.5, -i(0.5), e0, 2.5, -i(0.5) + T, e1, 'aluminum', sl, 'saddle'); K.collide = false;
-  const gv = d0 + i(0.5); for (const [a, b] of [[e0, e0 + i(0.45)], ...[0, 1, 2].map(k => [e0 + i(0.7 + 0.65 * k), e0 + i(1.1 + 0.65 * k)]), [e0 + i(2.65), gv - i(0.05)], [gv + i(0.35), e1]]) K.box(-2.5, -i(0.125), a, 2.5, 0, b, 'aluminum', `${sl}: its ribs, and the groove the doors run in`, 'saddle');
+  if (G) {
+    const low = -E.tile - i(2), in0 = E.face + i(0.5) - (wallX(97 + 1 / 12) + i(8)), J = 'sill J: the slab\'s strip, 2" down, filled up (SCA-3 "(-2)", 8" wide; A-AB-240)';
+    K.box(-4.75, low, in0, 4.75, -E.tile, e0, 'concrete', J, 'curb'); K.box(-4.75, low, e0, 4.75, -i(0.5), slab, 'concrete', `${J}: the shims and grout under the saddle`, 'curb');
+    K.box(-W - i(0.15), -E.tile, i(0.5), W + i(0.15), 0, e0, 'vinyl_tile', 'A-A-4 rev 19, El 264: corridor: vinyl asbestos tile, 1/8", through the opening to the saddle', 'tile');
+  } else K.box(-2.5, -i(6), s0, 2.5, -i(0.5), slab, 'concrete', 'sill N: the curb and its grout under the saddle', 'curb');
+  K.box(-wide, -i(0.5), e0, wide, -i(0.5) + T, e1, 'aluminum', sl, 'saddle'); K.collide = false;
+  const gv = d0 + i(0.5); for (const [a, b] of G ? [[e0, e0 + i(0.45)], [e0 + i(0.7), gv - i(0.05)], ...[0, 1, 2].map(k => [gv + i(0.35 + 0.65 * k), gv + i(0.75 + 0.65 * k)]), [gv + i(2.3), e1]] : [[e0, e0 + i(0.45)], ...[0, 1, 2].map(k => [e0 + i(0.7 + 0.65 * k), e0 + i(1.1 + 0.65 * k)]), [e0 + i(2.65), gv - i(0.05)], [gv + i(0.35), e1]]) K.box(-wide, -i(0.125), a, wide, 0, b, 'aluminum', `${sl}: its ribs, and the groove the doors run in`, 'saddle');
   // (v2.15.19: on along the shaft's edge as far as the leaves slide, their gibs in the groove: its length ASSUMED)
-  const e2 = i(6.5), far = 4.6;
-  for (const s of [-1, 1]) {
+  const e2 = i(6.5);
+  if (!G) for (const s of [-1, 1]) {
     K.collide = true; K.box(s * 2.5, -i(6), e2, s * far, -i(0.5), slab, 'concrete', 'sill N: the curb and its grout under the saddle', 'curb'); K.box(s * 2.5, -i(0.5), e2, s * far, -i(0.5) + T, e1, 'aluminum', sl, 'saddle'); K.collide = false;
     for (const [a, b] of [[e0 + i(0.7 + 0.65), e0 + i(1.1 + 0.65)], [e0 + i(0.7 + 1.3), e0 + i(1.1 + 1.3)], [e0 + i(2.65), gv - i(0.05)], [gv + i(0.35), e1]]) if (a > e2) K.box(s * 2.5, -i(0.125), a, s * far, 0, b, 'aluminum', `${sl}: its ribs, and the groove the doors run in`, 'saddle');
   }
-  K.box(-far, -i(18), e1 - i(0.1), far, -i(0.5), e1, 'galv_deck', 'sill N: the metal fascia', 'fascia');
-  K.box(-far, -i(18), slab, far, -i(18) + i(0.1), e1 - i(0.1), 'galv_deck', 'sill N: the fascia\'s foot, back to the pit\'s wall', 'fascia');
+  K.box(-far, -i(18), e1 - i(0.1), far, -i(0.5), e1, 'galv_deck', `${SN}: the metal fascia`, 'fascia');
+  K.box(-far, -i(18), slab, far, -i(18) + i(0.1), e1 - i(0.1), 'galv_deck', `${SN}: the fascia's foot, back to the shaft's wall`, 'fascia');
   // the fascia over the doors, up to the concrete of B5
-  const f = e1 - i(0.1), c = FE50.face + i(0.5) - 6.5, HF = 'head H: the metal fascia over the doors, back to the concrete';
+  const f = e1 - i(0.1), c = FE50.face + i(0.5) - 6.5, HF = `${HN}: the metal fascia over the doors, back to the concrete`;
+  if (G) { const up = 9.36; K.box(-W - i(1), H + i(1.2), f, W + i(1), up, e1, 'galv_deck', HF, 'fascia'); K.box(-W - i(1), up - i(0.1), slab, W + i(1), up, f, 'galv_deck', `${HF}: its head, on the edge of B3's slab`, 'fascia'); } else {
   K.box(-W - i(1), H + i(1.2), f, W + i(1), H + i(14), e1, 'galv_deck', HF, 'fascia');
-  K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], [[f, H + i(14)], [e1, H + i(14)], [c + i(0.1), H + i(16)], [c, H + i(16)]], -W - i(1), W + i(1), 'galv_deck', HF, 'fascia');
+  K.prism([0, 0, 0], [0, 0, 1], UP, [1, 0, 0], [[f, H + i(14)], [e1, H + i(14)], [c + i(0.1), H + i(16)], [c, H + i(16)]], -W - i(1), W + i(1), 'galv_deck', HF, 'fascia'); }
   // the call button, on the wall by the frame: a freight elevator's below grade (Manual No. 20, fig. 4.13: Tower A at B1): a brushed plate, round buttons one over the other, a screw at each end; here,
   // at the bottom landing, one (up).  A-AB-225's own, an ellipse 2 1/2" x 11 1/4", is for the marble walls
   const bt = 'the call button (Manual No. 20, fig. 4.13; measured on the photograph; its height, 4\'-0", ASSUMED)', bz = W + i(9);
-  const first = w.solids.length + 2;
+  // (v2.20.3: over the bottom landing two, up over down)
+  const at = (id: string) => E.floor ? `${id}@${E.floor}` : id, controls: Control[] = [];
   K.box(bz - i(1.5), 4 - i(5), i(0.5) - i(0.1), bz + i(1.5), 4 + i(5), i(0.5), 'satin_chrome', `${bt}: its plate, 3" x 10"`, 'button');
-  K.turn([bz, 4, 0], 'd', [[i(0.4) - i(0.07), i(0.74)], [i(0.4), i(0.78)]], 'black_paint', `${bt}: the ring round it`, 'button');
-  K.turn([bz, 4, 0], 'd', [[i(0.4) - i(0.3), i(0.5)], [i(0.4) - i(0.22), i(0.5625)], [i(0.4) - i(0.07), i(0.5625)]], 'enamel', `${bt}: up, 1 1/8"`, 'button');
-  const parts = w.solids.slice(first);
+  for (const [id, y, says] of (E.floor ? [['hall', 4 + i(1.25), 'up'], ['halld', 4 - i(1.25), 'down']] : [['hall', 4, 'up']]) as [string, number, string][]) {
+    K.turn([bz, y, 0], 'd', [[i(0.4) - i(0.07), i(0.74)], [i(0.4), i(0.78)]], 'black_paint', `${bt}: the ring round it`, 'button'); const first = w.solids.length;
+    K.turn([bz, y, 0], 'd', [[i(0.4) - i(0.3), i(0.5)], [i(0.4) - i(0.22), i(0.5625)], [i(0.4) - i(0.07), i(0.5625)]], 'enamel', `${bt}: ${says}, 1 1/8"`, 'button');
+    controls.push({ id: at(id), label: 'call the elevator', at: K.at(bz, y, i(0.1)), out: [0, 0, 1], r: i(1.1), parts: w.solids.slice(first) });
+  }
   for (const e of [-1, 1]) K.slotted([bz, 4 + e * i(4.4), i(0.4)], -1, i(0.32), 'satin_chrome', `${bt}: a screw`, 'button');
   // (they go with the east leaf)
-  const way: V3 = [W + i(0.95), 0, 0], hole = (id: string, d: number, out: V3): Control => ({ id, label: 'hoistway door', at: K.at(i(3.2), KEYHOLE - (id === 'hin' ? i(2.5) : 0), d), out, r: id === 'hin' ? i(3.5) : i(1), parts: [], slide: way });
-  return [{ id: 'hall', label: 'call the elevator', at: K.at(bz, 4, i(0.1)), out: [0, 0, 1], r: i(1.1), parts }, hole('hkey', d0, [0, 0, 1]), hole('hin', d1 + i(0.6), [0, 0, -1])];
+  const way: V3 = [W + i(0.95), 0, 0], hole = (id: string, d: number, out: V3): Control => ({ id: at(id), label: 'hoistway door', at: K.at(i(3.2), KEYHOLE - (id === 'hin' ? i(2.5) : 0), d), out, r: id === 'hin' ? i(3.5) : i(1), parts: [], slide: way });
+  return { controls: [...controls, hole('hkey', d0, [0, 0, 1]), hole('hin', d1 + i(0.6), [0, 0, -1])], pair, lenses };
 }
 
 /** v2.15.24: a surface box on a shaft's wall with its steel cover; what is in the cover: a receptacle's half (its two slots) or a toggle switch, one over the other */
@@ -143,8 +165,11 @@ function device(w: World, o: V3, z: V3, d: V3, src: string, has: ('plug' | 'swit
   K.slotted([0, 0, F - i(0.06)], -1, i(0.24), 'steel', 'the cover\'s screw', 'cover');
 }
 
+/** how far its shaft is fitted out: B3's slab (v2.20.3; to B4 before) */
+const SHAFT_TOP = 273.25;
+
 function shaft(w: World) {
-  const PIT = yOf(227), TOP = yOf(262.6), cx = pit(112.5), carZ = pit(102 + 2.25 / 12), cwX = pit(112 + 1.75 / 12), N0 = pit(107), S0 = pit(97 + 1 / 12), cwZ = N0 + i(8.75);
+  const PIT = yOf(227), TOP = yOf(SHAFT_TOP), cx = pit(112.5), carZ = pit(102 + 2.25 / 12), cwX = pit(112 + 1.75 / 12), N0 = pit(107), S0 = pit(97 + 1 / 12), cwZ = N0 + i(8.75);
   const box = (a: V3, b: V3, mat: string, what: string, tag: string) => w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [Math.abs(b[0] - a[0]) / 2, Math.abs(b[1] - a[1]) / 2, Math.abs(b[2] - a[2]) / 2], mat, src: what, tag: 'elev:fe50:' + tag, collide: false });
   // ---------------------------------------------------------------- the rails: a T each, its back to the wall (or to the counterweight's bracket), on brackets at each floor and at the pit's inserts
   /** a rail with its back at p, its nose toward n (along x or z) */
@@ -157,14 +182,14 @@ function shaft(w: World) {
     const k = n[0] ? 0 : 1, at = (a: number, s: number, v: number): V3 => (k === 0 ? [a, v, p[1] + s] : [p[0] + s, v, a]), sg = n[k], T = i(0.375);
     box(at(wall, -half, y - i(3)), at(wall + sg * T, half, y + i(3)), 'black_paint', src, 'bracket'); box(at(wall + sg * T, -half, y - T / 2), at(p[k] - sg * T, half, y + T / 2), 'black_paint', src, 'bracket'); box(at(p[k] - sg * T, -half, y - i(3)), at(p[k], half, y + i(3)), 'black_paint', src, 'bracket');
   };
-  const LV = [240.5, 248.5, 258], CR = 'the car\'s rail, at A-A-11\'s inserts N 102\'-2 1/4" (L-A-14; a 5 1/2" x 4 1/4" T, 22 1/2 lb: ASSUMED), to B4 for now', CB = 'a rail\'s bracket (at the pit\'s inserts, 1\'-6" under the floor, A-A-11; above them ASSUMED)';
+  const LV = [240.5, 248.5, 258, 269.5], CR = 'the car\'s rail, at A-A-11\'s inserts N 102\'-2 1/4" (L-A-14; a 5 1/2" x 4 1/4" T, 22 1/2 lb: ASSUMED), to B3 for now', CB = 'a rail\'s bracket (at the pit\'s inserts, 1\'-6" under the floor, A-A-11; above them ASSUMED)';
   for (const s of [-1, 1]) {
     // (v2.16.0: 2 1/4" off the wall, so that the 8'-0" platform (L-A-14) and its sling pass between: 4 1/2" before there was a car)
     const back = (s < 0 ? pit(116.75) : pit(107.25)) - s * i(2.25), n: P2 = [-s, 0]; rail([back, carZ], n, i(5.5), i(4.25), i(1), CR);
     for (const e of LV) bracket(e < 242 ? (s < 0 ? pit(116.75) : pit(107.25)) : (s < 0 ? wallX(116.75) : wallX(107.25)), [back, carZ], n, yOf(e), i(4), CB);
   }
   // (the counterweight's two rails face each other along the north wall; each stands on a bracket out from it)
-  const CW = 'the counterweight\'s rail, about A-A-11\'s insert E 112\'-1 3/4" (L-A-14; their distance, 4\'-9", and a 3 1/2" T, 8 lb: ASSUMED), to B4 for now';
+  const CW = 'the counterweight\'s rail, about A-A-11\'s insert E 112\'-1 3/4" (L-A-14; their distance, 4\'-9", and a 3 1/2" T, 8 lb: ASSUMED), to B3 for now';
   for (const s of [-1, 1]) {
     const x = cwX + s * i(28.5); rail([x, cwZ], [-s, 0], i(3.5), i(2.45), i(0.62), CW);
     for (const e of LV) { const z0 = e < 242 ? N0 : wallX(107), y = yOf(e), T = i(0.375); box([x, y - i(2), z0], [x + s * T, y + i(2), cwZ + i(1.75)], 'black_paint', CB, 'bracket'); box([x + s * T, y - i(2), z0], [x + s * i(3), y + i(2), z0 + T], 'black_paint', CB, 'bracket'); }

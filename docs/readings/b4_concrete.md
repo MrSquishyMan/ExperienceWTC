@@ -8,7 +8,7 @@ also 2" tiling on the CMU wall but that wouldn't affect the concrete ramp."*
 Built by `tools/plans/b4_concrete.py` -> `data/tower_a/b4_concrete.json` -> `src/building/concrete.ts` (`buildConcrete(w, 'B4')`).
 
 - **Slab:** 15", top El 264'-0" (SCA-4 note 1: 15" stone concrete, f'c 4000 psi), its underside on the beams' tops (SA-4 note 1: 15"
-  under the reference floor line; RULES 62).  No casings (none drawn).  It runs to the perimeter wall's braces (|x|, |z| = 102.333)
+  under the reference floor line; RULES 62).  ~~No casings (none drawn)~~ (wrong, see v2.20.3 below).  It runs to the perimeter wall's braces (|x|, |z| = 102.333)
   and is cut tight round every column, brace and corner strut that passes through it (read off the built site:
   `tools/plans/dump_solids.ts`).  The heavy core members marked "(+4)" (the elevator pit's buffer steel, A-A-11: "top of buffer
   support steel") stand 4" over the floor; the slab is cast round them, as round the connections over the top flanges.
@@ -33,3 +33,22 @@ where the slab stops. everything east is the ref. plant."  The plant, several fl
 x -45 (345 at x -50, 342 at x -40); west of it the RP switchgear level (Power Centers 4 – 7, "Fin. Fl. El. 264'-0"").  East of x -45 the
 slab now stops on the wall columns' outer plates (104.812) instead of 1'-9" past the line; west of it unchanged.  The user also asked
 for the "(+6")" rooms by the corridor's north end ("same for b4"): SCA-4 / A-A-10 needed again to place them.
+
+## v2.20.3: the casings (the user, 2026-12-28, with SCA-3 rev 1 and SCA-4 rev 2)
+
+*"you definitely missed some of the encasements on B4.... a large majority of the framign was not, but around the plenums / FAI shafts, stairs in the core, and maybe a couple others are not encased as they should be, and
+its caused you to put walls in the webbing of tons of beams which is not allowed."*  Missed since v2.2.21: 8-AB4-9.1's section A-A says "concrete encasement **where shown in plan**", and the plan was never searched for it.
+
+| where | beams | on what |
+| --- | --- | --- |
+| Stair 3 | 3945, 3968 (806 to 3974), 3960, 3990, 3974 | SCA-3: a dashed line round the stair, sections "A 8-AB1-5" and "J 8-AB3-2" |
+| Stair J-4 | 5160, 5161, 5168 | SCA-4: the same dashed line and marks |
+| both A.C. shafts by the plenums | 5353, 5269, 5338, 5365, 3999, 3924, 3952, 4017 / 4013, 4016 / 4014 to the shaft's south / north wall | the user; 8-AB4-10.9 (8-5-69) S-S: the beam at an opening's edge encased; A-A-9 A/9 - C/9: the edge beam's casing as wide as the 1'-0" wall under it (5338 and 5365 stand in the middle of theirs) |
+
+**Two sheets disagree there:** SCA-3 / SCA-4 as we have them (last revision 1-17-69) mark the shafts' beams G and J, and 8-AB4-10.4 draws G-G and J-J on *bare* beams; 8-AB4-10.9 is dated 8-5-69 and its marks S, T, U, V stand on neither plan: a later
+revision of the plans must have had them.  The user's word and the later sheet are followed.
+
+- **Size:** 2" round the steel ("2" unless noted", "2" min."), out to the wall's face or the opening's edge where that is within some inches (RULES 174); up to the slab.
+- **Stair openings on their strings:** Stair 3 "88'-1"", "108'-1 1/2"", "92'-11"", its east side the wall's face (E 78'-2"); Stair J-4's east side "14'-1"" (they had been scaled, up to 5" back of the walls).
+- **Not cased:** 3950 (F.E. 50's south), 3998 (the closet by 804), 3942 / 3943 / 3947 (F.E. 50's other sides): no dashed line and no mark on SCA-3.  The block along 3950 and 3998 now goes up beside the flange.  **ASK**, if the user knows them cased.
+- **B5's walls** under all this were cut anew by `tools/plans/web_clear.py`: 843 pieces of block taken out from between flanges, 971 where a wall or a column's block crosses a beam now grout.

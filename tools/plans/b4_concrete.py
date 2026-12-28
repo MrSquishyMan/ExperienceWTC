@@ -70,12 +70,12 @@ OPEN = [
     (s(169, 2), -51.92, s(141, 1), -26.08, 'SCA-3: the shaft between 3924 and 3952, "169\'-2"" (A-A-10, v2.20.1; "169\'-4"" is 501\'s centre line) to 3999\'s flange, "141\'-1""'),
     (s(169, 2), s(155, 8), s(128, 6), -s(82, 11), 'SCA-3: the shaft between 3952 and 5365, to "155\'-8"", from "128\'-6"" to "124\'-3""'),
     (s(169, 2), s(155, 8), s(82, 11), -s(128, 6), 'SCA-3: the shaft between 5365 and 3952 (south), to "155\'-8"", from "82\'-11""'),
-    (s(169, 2), -51.92, 26.08, s(66, 1), 'SCA-3: the shaft between 3952 and 3924 (south), to "66\'-1""'),
+    (s(169, 2), s(155, 8), 26.08, s(66, 1), 'SCA-3: the shaft between 3952 and 3924 (south), to "66\'-1""'),
     # SCA-3, the middle of the core
     (s(89, 1), s(87, 4), s(126, 8.5), s(121, 4.5), 'SCA-3: the opening east of 3937, "89\'-1"" to "87\'-4"", "126\'-8 1/2"" / "121\'-4 1/2""'),
     # v2.6.1 (the user: "FE50 opening on b4 isn't fully open yet"): east to "107'-3"", past 704 (it had stopped at 704's face), as SCA-2's and SCA-5's
     (s(116, 9), s(107, 3), s(107, 0), s(97, 1), 'SCA-3 / A-A-11: FE 50\'s hoistway by 704 / 803, "116\'-9"" to "107\'-3"" (704 stands in its corner), "107\'-0"" to "97\'-1""; the 8" sill strip (-2") south of it'),
-    (15.27, 25.6, s(108, 1.5), 10.83, 'SCA-3: the shaft between 3945 and 3990 (8-AB3-2), "108\'-1 1/2"" to 3974'),
+    (s(88, 1), s(78, 2), s(108, 1.5), s(92, 11), 'SCA-3, A-A-11: Stair 3, "88\'-1"" to its walls\' east face, "108\'-1 1/2"" to "92\'-11"" (v2.20.3: it had been scaled, up to 3" back of the walls)'),
     (s(92, 2), s(90, 0), round(103.583 - (101 + 3.5 / 12), 4), round(103.583 - (96 + 11.5 / 12), 4), 'SCA-3: the small opening west of 805, on B5\'s strings ("92\'-2"", "90\'-0"", "101\'-3 1/2"", "96\'-11 1/2"", the user\'s clip, v2.6.4; B3 has the same): SCA-3 gives none, drawn 2 1/2 - 4" further south'),
     # SCA-3, the south rows
     (-64.583, s(164, 8), *RS, 'SCA-3: the shaft east of 1001 (v2.3.2: it had been left out), 3" clear of 1001\'s face (measured off 1001 drawn beside it) to "164\'-8"", "65\'-1"" / "61\'-0""'),
@@ -91,7 +91,7 @@ OPEN = [
     # v2.20.1: on A-A-10's strings: 194'-2", 24'-0", 170'-2"; N 143'-1", 18'-10", 124'-3" and its mirror 82'-11" ... 64'-1" (they had been measured, 4" and 2" short)
     (s(194, 2), s(170, 2), s(143, 1), s(124, 3), 'SCA-4, A-A-10: the north-west A/C plenum opening, "194\'-2"" to "170\'-2"", "143\'-1"" to "124\'-3"" (6" curbs on two sides)'),
     (s(194, 2), s(170, 2), s(82, 11), s(64, 1), 'SCA-4, A-A-10: the south-west A/C plenum opening (as the north-west one), "82\'-11"" to "64\'-1""'),
-    (s(23, 7), 89.917, -BAND, s(197, 8), 'SCA-4: stair J-4 (the north-east stair), "23\'-7"" .. "197\'-8"", to the band (B-B)'),
+    (s(23, 7), s(14, 1), -BAND, s(197, 8), 'SCA-4: stair J-4 (the north-east stair), "23\'-7"" to "14\'-1"" (v2.20.3), "197\'-8"", to the band (B-B)'),
 ]
 # SCA-4, the openings along the perimeter wall (inner edges from the strings, z or x = 103.583 - d; outer edges the band, B-B)
 for x0, x1, zi, w in [(-59.5, -50.5, s(201, 11), '"201\'-11""'), (-49.5, -40.5, s(201, 11), '"201\'-11""'), (-39.5, -30.5, s(203, 3), '"203\'-3""'),
@@ -242,6 +242,35 @@ for d in ds:
     if str(d['no']) == '3922': z1 = -27.3125      # (v2.20.1: as built since v2.15: B6's block closes against it here; the beam's end was corrected by 2" after)
     boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=round(d['bot'], 4), top=BOT, tag='downstand', mat='concrete',
                       src=f'8-AB4-10.4 section H-H ("H" at the (+4) members on SCA-3): {d["shape"]} {d["no"]}\'s bottom flange encased under the slab, 2" round it (ASSUMED, the casing rule of 8-AB4-8.1 / 8.2)'))
+
+# ------------------------------------------------------------------ the casings (v2.20.3; RULES 177)
+# The user, 2026-12-28, with SCA-3 rev 1 and SCA-4 rev 2: "you definitely missed some of the encasements on B4 ... around the plenums / FAI shafts, stairs in the core, and maybe a couple others are not encased as they
+# should be, and its caused you to put walls in the webbing of tons of beams which is not allowed."
+#   8-AB4-9.1 section A-A: "concrete encasement where shown in plan", 2" round the steel.  Shown: the dashed line round Stair 3 (SCA-3: sections "A 8-AB1-5", "J 8-AB3-2") and Stair J-4 (SCA-4: the same two).
+#   The A.C. shafts by the plenums: SCA-3 / SCA-4 (rev. of 1-17-69) mark their beams G and J, bare under a 15" strip; 8-AB4-10.9 (8-5-69, later than both) draws the beam at an opening's edge encased (S-S), and at B5 A-A-9's
+#   sections A/9 - C/9 draw the edge beam's casing as wide as the 1'-0" wall under it, flush with both its faces: 5338 and 5365 stand in the middle of theirs.  The user's word decides.
+#   Each: 2" past the flange, or out to the face of the wall under or over it / the opening's edge where that is within some inches ("make sure the encasements are flush with the walls"), 2" under the steel, up to the slab
+CASED = []
+def cas(no, x0, x1, z0, z1, src): CASED.append((no, x0, x1, z0, z1, src))
+for g, n in ((-1, 'north-west'), (1, 'south-west')):
+    P = f'the {n} A.C. shaft: the user, 2026-12-28; 8-AB4-10.9 S-S (8-5-69), A-A-9 A/9: as wide as the wall under it, flush with both its faces'
+    def z(a, b): return (g * a, g * b) if g > 0 else (-b, -a)
+    W0, IW = (s(195, 3) if g > 0 else -91.4896), s(155, 8)      # (the west beam's outer face; the shaft's inside east face)
+    cas(5353, W0, s(194, 2), *z(19.5, 40.83 if g > 0 else 40.48), P); cas(5269, W0, s(170, 2) + 1, *z(39.5, 40.83 if g > 0 else 40.48), P); cas(5338, W0, s(169, 8), *z(19.5, 20.667), P); cas(5365, s(169, 8), IW + 1, *z(19.5, 20.667), P)
+    cas(3999, IW, IW + 1, *z(19.5, 38.5), P); cas(3924, s(170, 2), IW + 1, *z(37.125, 38.5), P); cas(3952, s(170, 2), IW + 1, *(z(24.917, 26.08) if g > 0 else z(25.083, 26.083)), P + '; "1\'-0""')
+    cas(4013 if g > 0 else 4017, s(170, 2), s(169, 2), *z(25., 38.5), P + '; "6"" each side of the beam\'s line'); cas(4014 if g > 0 else 4016, s(170, 2), s(169, 2), *z(19.5, 25.6), P + '; "6"" each side of the beam\'s line')
+P = 'SCA-3: the dashed line round Stair 3, section "A 8-AB1-5" (and "J 8-AB3-2")'; X0, X1, Z0, Z1 = s(88, 1), s(78, 2), s(108, 1.5), s(92, 11)
+cas(3945, 14.5625, X0, Z0, 5.2, P); cas(3968, 14.08, X0, 4.9, 11.585, P); cas(3960, 14.5625, 26.32, -5.557, Z0, P); cas(3990, X1, 26.32, -5.557, 11.585, P); cas(3974, 14.08, 26.32, Z1, 11.585, P)
+P = 'SCA-4: the dashed line round Stair J-4, sections "A 8-AB1-5" and "8-AB3-2"'
+cas(5160, 78.875, s(23, 7), -BAND, -93.4167, P); cas(5161, 78.875, 90.65, s(197, 8), -93.4167, P); cas(5168, s(14, 1), 90.65, -BAND, -93.4167, P)
+BOTS = {}
+for m in F['members']: BOTS.setdefault(int(str(m['no'])) if str(m['no']).isdigit() else m['no'], m['top'] - F['shapes'][m['shape']]['d'] * IN - COV)
+laid = []
+for no, x0, x1, z0, z1, src in sorted(CASED, key=lambda c: BOTS[c[0]]):      # the deepest first: where two cross, the deeper shows
+    r = (q(x0), q(x1), q(z0), q(z1)); cut = [(c[0], c[1], c[2], c[3]) for c in laid]
+    for a0, a1, b0, b1, v in rects([(*r, 1)], cut + [b[:4] for b in FCOL]):
+        boxes.append(dict(x0=a0, x1=a1, z0=b0, z1=b1, bot=round(BOTS[no], 4), top=BOT, tag='casing', mat='concrete', src=f'{no}\'s casing.  {src}; 2" round the steel at least, El {BOTS[no]:.3f}'))
+    laid.append(r)
 
 # ------------------------------------------------------------------ G-G: the 6" curbs, El +0'-8", on the plenum openings' outer sides
 CW = 6 * IN

@@ -14,8 +14,12 @@ export function buildB4Ceiling(w: World): { notes: string[] } {
   let n = 0;
   for (const Z of D.zones) {
     const h = Z.h, AB = `${Z.src}; A-AB-218 rev 5`;
-    for (const [x0, z0, x1, z1] of Z.tiles as number[][]) { box(x0, h, z0, x1, h + i(0.75), z1, 'acoustic_tile', `${AB}: 12" x 12" acoustic tile, concealed spline`, 'arch:b4c:tile', true); n++; }
+    for (const [x0, z0, x1, z1] of Z.tiles as number[][]) { box(x0, h, z0, x1, h + i(0.75), z1, 'acoustic_tile', `${AB}: 12" x 12" acoustic tile`, 'arch:b4c:tile', true); n++; }
     for (const [x0, z0, x1, z1] of Z.edge as number[][]) box(x0, h - i(0.0625), z0, x1, h, z1, WHITE, `${AB}: the metal edge channel at the wall, 1" wide`, 'arch:b4c:edge');
+    const TEE = `${AB}; the metal tees between the tiles, 9/16" wide (the user, 2026-12-28: "the separators ... the little metal grids"; size ASSUMED)`;
+    const at = h < 272 ? (D.fascias as number[][]).map(([, z, , s]) => [Math.min(z - s * i(0.7), z + s * i(1)), Math.max(z - s * i(0.7), z + s * i(1))]) : [];      // (at a step its own T)
+    for (const [x0, z0, x1, z1] of [...Z.run, ...Z.cross] as number[][]) { const q = at.find(t => z0 < t[1] && z1 > t[0]), a = q && z0 >= q[0] ? Math.max(z0, q[1]) : z0, b = q && z0 < q[0] ? Math.min(z1, q[0]) : z1; if (b - a > 0.005) box(x0, h - i(0.0625), a, x1, h, b, WHITE, TEE, 'arch:b4c:tee'); }
+    for (const [x0, z0, x1, z1] of Z.web as number[][]) box(x0, h, z0, x1, h + i(0.75), z1, WHITE, `${TEE}: a runner's web`, 'arch:b4c:tee');
     for (const [x0, z0, x1, z1, e0, e1] of Z.carriers as number[][]) box(x0, e0, z0, x1, e1, z1, 'galv_sheet', `${AB}: 2" carrier channels 4'-6" apart`, 'arch:b4c:carrier');
     for (const [x, z, e0, e1] of Z.hangers as number[][]) box(x - i(0.5), e0, z - i(0.0625), x + i(0.5), e1, z + i(0.0625), 'galv_sheet', `${AB}: a strap hanger`, 'arch:b4c:hanger');
   }
@@ -29,7 +33,7 @@ export function buildB4Ceiling(w: World): { notes: string[] } {
     const src = 'A-A-10 rev 14: "fire rated light fixture", 1\'-0" x 4\'-0"; E-A-4 rev 1: FC1', f = i(0.75), y = yOf(h), at = w.solids.length;
     for (const [a0, b0, a1, b1] of [[x0, z0, x1, z0 + f], [x0, z1 - f, x1, z1], [x0, z0 + f, x0 + f, z1 - f], [x1 - f, z0 + f, x1, z1 - f]]) box(a0, h - i(0.09), b0, a1, h + i(0.8), b1, WHITE, `${src}: its frame`, 'arch:light:frame');
     box(x0 + f, h + i(0.15), z0 + f, x1 - f, h + i(0.35), z1 - f, 'lamp', `${src}: its lens`, 'arch:light:lens'); box(x0 + i(0.1), h + i(0.8), z0 + i(0.1), x1 - i(0.1), h + i(d), z1 - i(0.1), WHITE, `${src}: its housing`, 'arch:light:housing');
-    if (w.solids.length > at) w.emitter({ c: [(x0 + x1) / 2, y + i(0.1), (z0 + z1) / 2], u: [(x1 - x0) / 2 - f, 0, 0], v: [0, 0, (z1 - z0) / 2 - f], n: [0, -1, 0], lumens: 3600, color: COOL, circuit: 'B4 corridor', src: `${src}; 3600 lm ASSUMED` });
+    if (w.solids.length > at) w.emitter({ c: [(x0 + x1) / 2, y + i(0.1), (z0 + z1) / 2], u: [(x1 - x0) / 2 - f, 0, 0], v: [0, 0, (z1 - z0) / 2 - f], n: [0, -1, 0], lumens: 3600, color: COOL, circuit: 'B4-corridor', src: `${src}; 3600 lm ASSUMED` });
   }
   // the floor
   const FT = i(0.125), F = 'A-A-4 rev 19, El 264: corridor: vinyl asbestos tile, 1/8"';

@@ -136,7 +136,7 @@ const NO_ROOM = () => [...pipeCrossings().filter(q => q.hw > 1.1), ...ductLines(
 export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' | 'F9'): { notes: string[] } {
   const D = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6, F7: f7, F8: f8, F9: f9 }[level] as unknown as Data, lv = level.toLowerCase();
   const ft = (e: number) => { const r = e - 242, f = Math.floor(r + 1e-6); return `+${f}'-${Math.round((r - f) * 12)}"`; };
-  // v2.2.21, B4 (SCA-4 / SCA-3): the 15" slab, top El 264'-0", its underside on the beams' tops (RULES 62), no casings; SCA-3's 13" slab
+  // v2.2.21, B4 (SCA-4 / SCA-3): the 15" slab, top El 264'-0", its underside on the beams' tops (RULES 62); casings round Stair 3, Stair J-4 and the A.C. shafts (v2.20.3); SCA-3's 13" slab
   // 2" down in the south core; A-A-10's ramp, 6" over 12'-0" across the corridor north of the core, a wedge on the slab
   for (const r of D.ramps ?? []) {
     if (r.axis === 'x') {          // v2.5.9, B3: the passage's ramp, rising along x (from x_low to x_high)

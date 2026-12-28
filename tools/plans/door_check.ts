@@ -31,7 +31,9 @@ for (const d of w.doors.filter(q => !process.env.ONLY || new RegExp(process.env.
 for (const l of w.lifts) if (!process.env.ONLY || /car/.test(process.env.ONLY)) {
   const goes = (s: Solid) => /^elev:fe50:(car:|governor:arm)/.test(s.tag) && !/:(cable[ab]|cableloop|hitch:rope)$/.test(s.tag), car = w.solids.filter(goes), ends = car.map(box), lo = [0, 2].map(k => Math.min(...ends.map(b => b.min[k])) - 0.1), hi = [0, 2].map(k => Math.max(...ends.map(b => b.max[k])) + 0.1), said = new Map<string, number>();
   const stay = w.solids.filter(s => !goes(s) && !/^elev:fe50:(car:|pit:|comp:)?.*(rope|cable[ab]|cableloop)$/.test(s.tag)).map(s => ({ s, b: box(s) })).filter(({ b }) => b.max[0] > lo[0] && b.min[0] < hi[0] && b.max[2] > lo[1] && b.min[2] < hi[1]);
-  for (let at = -TRAVEL.over; at <= TRAVEL.top + TRAVEL.over + 1e-6; at += 0.5) for (const s of car) { const y = s.c[1]; s.c[1] = y + at; const b = box(s); for (const o of stay) if (hit(b, o.b)) { const v = solidDepth(s, o.s) * 12; if (v > TOL * 12) { const k = `${s.tag} x ${o.s.tag}`; if (!said.has(k)) said.set(k, at); } } s.c[1] = y; }
+  // (v2.20.3: up to its highest entrance built; TRAVEL.top had gone in v2.19.13 and with it, unseen, every step of this; TOP=<ft>: farther)
+  const top = +(process.env.TOP ?? Math.max(...l.landings.map(q => l.floors[q.floor].y))); if (!(top > 0)) throw new Error('no way to try');
+  for (let at = -TRAVEL.over; at <= top + TRAVEL.over + 1e-6; at += 0.5) for (const s of car) { const y = s.c[1]; s.c[1] = y + at; const b = box(s); for (const o of stay) if (hit(b, o.b)) { const v = solidDepth(s, o.s) * 12; if (v > TOL * 12) { const k = `${s.tag} x ${o.s.tag}`; if (!said.has(k)) said.set(k, at); } } s.c[1] = y; }
   if (said.size) bad++; console.log(said.size ? `${SUITE}FAIL` : `${SUITE}ok  `, `${l.name}'s car on its way: ${car.length} pieces, ${stay.length} beside them`, [...said].slice(0, 20).map(([k, v]) => `\n       ${k}: from ${v} ft`).join(''));
 }
 // one door's own pieces, fixed and moving, shut: no shared volume over 0.012" and no two faces in one plane facing the same way (qa/checks.ts's two rules, which see fixed pieces only)

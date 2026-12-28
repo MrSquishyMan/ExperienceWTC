@@ -249,7 +249,7 @@ const lifts = w.lifts.map((l, i) => {
   const of = new Map<Solid, string>(), pieces: { mesh: string; control: number; glow: string }[] = [], by = new Map<string, { B: Grow; o: V3; layer: string }>();
   for (const [name, list] of Object.entries(l.glow)) for (const s of list) of.set(s, name);
   const car: typeof pieces = [], put = (s: Solid, control: number, glow: string, o: V3, part = '', into?: { mesh: string }[], body = !!part) => {
-    if (onDoors.has(s) || !s.faces) return; onDoors.add(s); if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__lift_${i}_${part ? `car_${part}` : `${control < 0 ? 'x' : control}_${glow || 'x'}`}`;
+    if (onDoors.has(s) || !s.faces) return; onDoors.add(s); if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__lift_${i}_${part ? `car_${part}` : `${control < 0 ? 'x' : control}_${(glow || 'x').replace('@', '_')}`}`;
     let g = by.get(mesh); if (!g) { by.set(mesh, (g = { B: new Grow(), o, layer: nameOf(s.tag) })); groups.set(mesh, g.B); (into ? into.push({ mesh }) : (part ? car : pieces).push({ mesh, control, glow })); doorMeshes.push({ mesh, c: [o[0] * FT, o[1] * FT, o[2] * FT], yaw: 0, leaf: body /* (the body stands on the car's floor: v2.18.3) */ }); }
     addSolid(g.B, { ...s, c: [s.c[0] - o[0], s.c[1] - o[1], s.c[2] - o[2]] });
   };
@@ -270,7 +270,7 @@ const lifts = w.lifts.map((l, i) => {
   }
   const way = (mesh: string) => { const n = /_car_(\w+)$/.exec(mesh)![1], [a, b] = WAY[n] ?? [1, 1], [z0, z1] = span.get(n) ?? [0, 1]; return { mesh, a, b, z0: z0 * 30.48, z1: z1 * 30.48 }; };
   return { name: l.name, circuit: l.circuit, doors: l.doors.map(d => w.doors.indexOf(d)), spins, controls: l.controls.map((c, j) => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48, way: (c.way ?? 0.067) * 2.54, far: (c.far ?? 5) * 30.48, both: !!c.both, slide: toUE(c.slide ?? [0, 0, 0]),
-    pivot: toUE(c.swing?.pivot ?? [0, 0, 0]), axis: c.swing ? [c.swing.axis[0], c.swing.axis[2], c.swing.axis[1]] : [0, 0, 0], swing: (c.swing?.angle ?? 0) * 180 / Math.PI, cord: cords[j], cord_a: toUE(c.cord?.a ?? [0, 0, 0]), cord_b: toUE(c.cord?.b ?? [0, 0, 0]), through: (c.way3 ?? []).map(toUE), rides: c.rides ?? '' })), pieces, car: car.map(p => way(p.mesh)), floors: l.floors };
+    pivot: toUE(c.swing?.pivot ?? [0, 0, 0]), axis: c.swing ? [c.swing.axis[0], c.swing.axis[2], c.swing.axis[1]] : [0, 0, 0], swing: (c.swing?.angle ?? 0) * 180 / Math.PI, cord: cords[j], cord_a: toUE(c.cord?.a ?? [0, 0, 0]), cord_b: toUE(c.cord?.b ?? [0, 0, 0]), through: (c.way3 ?? []).map(toUE), rides: c.rides ?? '' })), pieces, car: car.map(p => way(p.mesh)), floors: l.floors, landings: l.landings.map(q => ({ floor: q.floor, doors: q.doors.map(d => w.doors.indexOf(d)) })) };
 });
 // v2.17.0: the fans' and pumps' turning parts (WTCPlant): a mesh for each material, about a point of its shaft; and the air at the grilles and registers
 const rotors = [...w.rotors].sort((a, b) => +!!a.quiet - +!!b.quiet) /* (a machine is heard at its first turning part: its wheel, not its motor's sheave) */.map((r, i) => {
@@ -357,6 +357,7 @@ for (const m of mats) {
 const chunks: Buffer[] = []; let off = 0, tris = 0;
 const add = (b: Buffer) => { const pad = (4 - (b.length % 4)) % 4; chunks.push(b); if (pad) chunks.push(Buffer.alloc(pad)); const at = off; off += b.length + pad; return at; };
 const emit = (name: string, mat: string, B: Grow) => {
+  if (/[^\w-]/.test(name)) throw new Error(`a mesh's name Unreal would not keep: ${name}`);      // (v2.20.3: a space, an @: written as _ on the disk, and the build does not find it again)
   const vb = Buffer.alloc(B.nv * 32); const f = new Float32Array(vb.buffer, vb.byteOffset, B.nv * 8);
   for (let k = 0; k < B.nv; k++) {
     f.set(B.p.subarray(k * 3, k * 3 + 3), k * 8); f.set(B.n.subarray(k * 3, k * 3 + 3), k * 8 + 3); f.set(B.t.subarray(k * 2, k * 2 + 2), k * 8 + 6);

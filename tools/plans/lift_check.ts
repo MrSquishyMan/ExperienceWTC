@@ -4,12 +4,12 @@ import { World } from '../../src/world/world';
 import { buildFe50 } from '../../src/building/fe50';
 import { atRest, bell, DWELL, hintOf, KEYED, lit, offered, press, release, stepLift, TRAVEL, type LiftState } from '../../src/gen/lift';
 import { stepDoor } from '../../src/gen/door';
-const w = new World('lift'); buildFe50(w); const l = w.lifts[0]; let bad = 0, n = 0;
-const fresh = (o: Partial<LiftState> = {}, open = 0) => { l.state = { ...atRest(), ...o }; for (const d of l.doors) { d.open = d.target = open; d.hold = false; } };
-const run = (sec: number, inWay = false) => { for (let t = 0; t < sec; t += 0.02) { stepLift(l, 0.02, inWay, true); for (const d of l.doors) stepDoor(d, 0.02, null); } };
+const w = new World('lift'); buildFe50(w); const l = w.lifts[0], all = [...l.doors, ...l.landings.flatMap(q => q.doors)]; let bad = 0, n = 0;
+const fresh = (o: Partial<LiftState> = {}, open = 0) => { l.state = { ...atRest(), ...o }; for (const d of all) { d.open = d.target = l.doors.includes(d) ? open : 0; d.hold = d.only = d.cab = false; } };
+const run = (sec: number, inWay = false) => { for (let t = 0; t < sec; t += 0.02) { stepLift(l, 0.02, inWay, true); for (const d of all) stepDoor(d, 0.02, null); } };
 const open = () => l.doors[0].open, ok = (what: string, v: boolean) => { n++; if (!v) { bad++; console.log('FAIL  ', what, JSON.stringify(l.state), open()); } };
 const ids = l.controls.map(c => c.id);
-ok('30 controls and 111 floors, each once', ids.length === 141 && new Set(ids).size === 141); ok('each has its pieces', l.controls.every(c => c.parts.length > 0 || ['hkey', 'hin', 'climb'].includes(c.id) || /^fB?\d/.test(c.id))); ok('what turns has its pieces', l.spins.length === 2 && l.spins.every(s => s.parts.length > 4)); ok('the telephone has its cord', (l.controls.find(c => c.id === 'phone')!.cord?.parts.length ?? 0) > 200); ok('each glow has its pieces', Object.values(l.glow).every(g => g.length > 0));
+ok('34 controls and 111 floors, each once', ids.length === 145 && new Set(ids).size === 145); ok('each has its pieces', l.controls.every(c => c.parts.length > 0 || ['hkey', 'hin', 'climb'].includes(c.id.split('@')[0]) || /^fB?\d/.test(c.id))); ok('what turns has its pieces', l.spins.length === 2 && l.spins.every(s => s.parts.length > 4)); ok('the telephone has its cord', (l.controls.find(c => c.id === 'phone')!.cord?.parts.length ?? 0) > 200); ok('each glow has its pieces', Object.values(l.glow).every(g => g.length > 0));
 ok('no button for B5, 8, 109', !['fB5', 'f8', 'f109', 'f0'].some(q => ids.includes(q)) && ['fB4', 'f1', 'f7', 'f9', 'f44', 'f108'].every(q => ids.includes(q)));
 fresh(); ok('at rest: shut, dark lantern, light and fan on', open() === 0 && !lit(l, 'lantern') && l.state.light && l.state.fan && !bell(l.state));
 press(l, 'hall'); ok('the hall button: one stroke of the bell, the lantern, the call', l.state.chimes === 1 && lit(l, 'lantern') && l.state.b6); run(1.5); ok('the door opens, the call is answered', open() === 1 && !l.state.b6);
@@ -52,4 +52,15 @@ press(l, 'hall'); let sec = 0; while (sec < 60 && !(pos() === 0 && open() === 1)
 press(l, 'f108'); sec = 0; while (sec < 200 && open() < 1) { run(0.1); sec += 0.1; fast = Math.max(fast, l.state.vel); } ok(`B6 to 108 in ${sec.toFixed(0)} s, at ${(fast * 60).toFixed(0)} ft a minute`, says() === '108' && pos() === Y('108') && Math.abs(fast - TRAVEL.fast) < 1e-6 && l.state.cab);
 press(l, 'f44'); press(l, 'f107'); run(3); press(l, 'insp'); ok('inspection takes over on the way', l.state.insp); run(8); const mid = pos(); run(2); ok('it stands where it was', pos() === mid); press(l, 'open'); run(1.5); ok('its door opens there', open() === 1 && l.state.cab); release(l); press(l, 'close'); release(l); run(2); press(l, 'insp'); run(120); ok('off inspection it does what was called', pos() === Y('44') && !l.state.calls.length);
 fresh({ fpanel: false }); press(l, 'fpanel'); ok('the firemen\'s panel swings', l.state.fpanel && l.controls.filter(c => c.rides === 'fpanel').length === 2);
+// v2.20.3: B4's entrance: its doors go with the car's where it stands there, never else; its two buttons, its lantern, its key
+{ const b4 = l.landings[0].doors, o4 = () => b4[0].open, until = (f: () => boolean, most = 60) => { let s = 0; while (!f() && s < most) { run(0.1); s += 0.1; } return s < most; }, away = () => o4() === 0;
+  ok('one landing over B6: B4, 22 ft up', l.landings.length === 1 && l.floors[l.landings[0].floor].n === 'B4' && l.floors[2].y === 22);
+  fresh(); press(l, 'hall'); run(1.5); ok("B6's doors open, B4's stay shut", open() === 1 && away());
+  fresh(); press(l, 'hall@2'); ok('called up from B4', l.state.calls.includes(2) && !l.state.b6); ok('it comes and opens both doors together', until(() => open() > 0.4) && Math.abs(o4() - open()) < 1e-9 && l.state.pos === 22 && l.state.cab); run(1.5); ok('open; its lantern: up', o4() === 1 && lit(l, 'lanu@2') && !lit(l, 'land@2') && !lit(l, 'lantern'));
+  run(DWELL + 2); ok('shut again, the lantern out', open() === 0 && away() && !lit(l, 'lanu@2') && l.state.want === 0);
+  press(l, 'halld@2'); run(1.5); ok('it stands there: DOWN opens it, its lantern: down', o4() === 1 && lit(l, 'land@2') && !lit(l, 'lanu@2')); press(l, 'close'); release(l); run(0.5); run(0.1, true); run(1.5); ok('somebody in the way: both open again', open() === 1 && o4() === 1);
+  press(l, 'close'); release(l); run(0.4); press(l, 'stop'); const at = o4(); run(2); ok('STOP: both stay where they are', at > 0 && at < 1 && Math.abs(o4() - at) < 1e-9 && Math.abs(open() - at) < 0.03); press(l, 'stop'); run(12);
+  press(l, 'f9'); ok("at 9 the car's door opens alone", until(() => open() === 1) && away()); run(DWELL + 2); press(l, 'hkey@2'); run(2); ok("B4's key, the car away: its doors alone, not all the way", Math.abs(o4() - KEYED) < 1e-9 && open() === 0); press(l, 'hall'); press(l, 'hkey'); run(3); ok('the car stands, B6 stays shut', open() === 0 && l.state.vel === 0 && l.state.key);
+  press(l, 'hin@2'); run(0.4); run(1.5, true); ok('shut on somebody: open again', Math.abs(o4() - KEYED) < 1e-9); press(l, 'hkey@2'); run(2); ok('shut: in service', away() && !l.state.key); press(l, 'hall'); ok('it goes home, past B4, whose doors stay shut', until(() => open() === 1) && l.state.pos === 0 && away());
+  fresh({ insp: true }); press(l, 'hall@2'); run(3); ok('no hall call on inspection', l.state.pos === 0 && !l.state.calls.length); }
 console.log(bad ? `${bad} of ${n} FAILED` : `ok     the elevator's controls: all ${n} tries as Manual No. 20 has them`); process.exitCode = bad ? 1 : 0;

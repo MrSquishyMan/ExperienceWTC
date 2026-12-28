@@ -13,8 +13,8 @@ G = np.zeros((N, N), np.uint8)                         # [z, x]: 1 something sta
 ix = lambda v: int(round((v - O) * R))
 def fill(x0, z0, x1, z1): G[max(0, ix(z0)):ix(z1), max(0, ix(x0)):ix(x1)] = 1
 for b in W['boxes']:
-    if b[6] == 'stop': fill(b[0] - .1, b[2] - .1, b[3] + .1, b[5] + .1); continue      # (thinner than a cell)
     if b[1] < 266 < b[4] or b[6] == 'cmu' and b[4] < 266 and b[4] > 264.3: fill(b[0], b[2], b[3], b[5])
+for ax, n, u0, u1 in W['openings']: fill(*((u0, n - .1, u1, n + .15) if ax == 'x' else (n - .1, u0, n + .15, u1)))      # (v2.20.3: open to the sub-grade: the room's air ends there)
 for p in W['prisms']:
     if min(q[1] for q in p['pts']) < 266 < max(q[1] for q in p['pts']) and p['axis'] in 'xz':
         u0, u1 = min(q[0] for q in p['pts']), max(q[0] for q in p['pts']); fill(u0, p['n'][0], u1, p['n'][1]) if p['axis'] == 'x' else fill(p['n'][0], u0, p['n'][1], u1)

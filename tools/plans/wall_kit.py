@@ -12,7 +12,7 @@ class Walls:
     def __init__(self, B, cast_in):
         """B: the bodies (block_cut.Body); cast_in: a pattern for the tags that are cast in where concrete is laid (the framing), all else is left out of it"""
         self.B = B; self.LO, self.HI = np.array([b.lo for b in B]), np.array([b.hi for b in B])
-        self.boxes, self.prisms, self.polys, self.doors, self.srcs, self.done, self.INSIDE, self.EDGE = [], [], [], [], [], [], [], []
+        self.boxes, self.prisms, self.polys, self.doors, self.srcs, self.done, self.INSIDE, self.EDGE = [], [], [], [], [], [], [], []; self.openings = []; self.walls = []
         self.SOLID = [b for b in B if not cast_in.match(b.tag)]
     def src(self, s):
         if s not in self.srcs: self.srcs.append(s)
@@ -51,7 +51,7 @@ class Walls:
     def W(self, name, axis, n0, n1, u0, u1, bot, top, plenum=0, e0=None, e1=None, holes=(), lid=False, s='', parge=True):
         """a wall along `axis` from u0 to u1, its faces n0, n1; plenum -1 / +1: the side the plenum is on (0: a single wall); e0, e1: how it ends at a corner: 'p' the corner stands out into the
         plenum, 'm' away from it (each layer runs on to the same layer of the wall it meets), None square.  holes: (u0, u1, bottom, top, 1 = on a lintel)"""
-        n0, n1 = sorted((n0, n1)); u0, u1 = sorted((u0, u1))
+        n0, n1 = sorted((n0, n1)); u0, u1 = sorted((u0, u1)); self.walls.append([name, axis, *(float(v) for v in (n0, n1, u0, u1, bot, top)), [[float(v) for v in h[:4]] for h in holes]])
         if plenum == 0: L = [('cmu', n0, n1, 0, 0, f'{round((n1 - n0) * 12)}" block')]
         else:
             assert abs(n1 - n0 - 1) < 1e-4, name; L = []
@@ -87,6 +87,50 @@ class Walls:
             free[i:i1, j:j1, l:l1] = False; v = [ax[0][i], ax[1][j], ax[2][l], ax[0][i1], ax[1][j1], ax[2][l1]]
             if min(v[3] - v[0], v[4] - v[1], v[5] - v[2]) < .004: continue
             self.boxes.append([round(float(q), 5) for q in v] + ['edge', k]); e = Body(v[:3], v[3:], 'edge', False); self.EDGE.append(e); self.done.append(e)
+    def seal(self, tiled=lambda name: False, deep=2 * IN):
+        """v2.20.3 (the user, on the slots left beside the steel: "fix these little openings at the bottoms of steel beams with grout or whatever and then let the facing tile cover it"): what is still open in a
+        wall's face when all is laid, closed 2" deep with grout, 1/8" behind the face; flush where `tiled` says that the glazed block runs over it.  The columns' hollows are left"""
+        import re as _re
+        col = {}
+        for b in self.B:
+            m = _re.match(r'col:\w+:\d+', b.tag)
+            if m: q = col.setdefault(m[0], [b.lo.copy(), b.hi.copy()]); q[0] = np.minimum(q[0], b.lo); q[1] = np.maximum(q[1], b.hi)
+        P = [(b.lo, b.hi, b) for b in list(self.B) + list(self.done) + list(self.INSIDE)] + [(a, b, None) for a, b in col.values()]
+        LO, HI = np.array([p[0] for p in P]), np.array([p[1] for p in P]); new, area = [], 0.
+        for name, axis, n0, n1, u0, u1, bot, top, holes in self.walls:
+            k, u = (2, 0) if axis == 'x' else (0, 2)
+            for way in (-1, 1):
+                fl = tiled(name); f = (n0 if way < 0 else n1) - way * (0 if fl else IN / 8); lo, hi = np.zeros(3), np.zeros(3)
+                lo[u], hi[u], lo[1], hi[1] = u0, u1, bot, top; lo[k], hi[k] = sorted((f, f - way * deep)); near = np.where(((LO < hi - 1e-4) & (HI > lo + 1e-4)).all(1))[0]; ax = []
+                obs = [(LO[i], HI[i], P[i][2]) for i in near] + [(a, b, None) for a, b in new if (a < hi - 1e-4).all() and (b > lo + 1e-4).all()]
+                for h in holes: a, b = lo.copy(), hi.copy(); a[u], b[u], a[1], b[1] = h[0], h[1], h[2], h[3] + LT; obs.append((a, b, None))
+                for t in range(3):
+                    v = sorted({float(lo[t]), float(hi[t])} | {float(q) for o in obs for q in (o[0][t], o[1][t]) if lo[t] < q < hi[t]}); c = [v[0]]
+                    for q in v[1:]:
+                        if q - c[-1] > 1.5e-3: c.append(q)
+                    c[-1] = float(hi[t]); ax.append(np.array(c))
+                m = [(a[:-1] + a[1:]) / 2 for a in ax]; free = np.ones([len(q) for q in m], bool)
+                w_ = [(a[1:] - a[:-1]) / 2 for a in ax]
+                for a, b, o in obs:
+                    ix = np.ix_(*[(m[t] > a[t] - 1e-9) & (m[t] < b[t] + 1e-9) for t in range(3)])
+                    if o is not None and getattr(o, 'planes', None) is not None:      # (a cut piece or turned plate: not its whole box)
+                        g = np.stack(np.meshgrid(*[m[t][(m[t] > a[t] - 1e-9) & (m[t] < b[t] + 1e-9)] for t in range(3)], indexing='ij'), -1); N, D = np.array(o.planes[0]), np.array(o.planes[1]); e = np.stack(np.meshgrid(*[w_[t][(m[t] > a[t] - 1e-9) & (m[t] < b[t] + 1e-9)] for t in range(3)], indexing='ij'), -1); free[ix] &= ~((g @ N.T - e @ np.abs(N).T) < D - 1e-3).all(-1)      # (any cell it touches)
+                    else: free[ix] = False
+                g = np.moveaxis(free, k, 0); g = g[::-1] if way > 0 else g; g = np.logical_and.accumulate(g, 0); g = g[::-1] if way > 0 else g; free = np.moveaxis(g, 0, k).copy(); n = free.shape; s = self.src(GROUT)
+                for i, j, l in np.argwhere(free):
+                    if not free[i, j, l]: continue
+                    i1, j1, l1 = i + 1, j + 1, l + 1
+                    while i1 < n[0] and free[i1, j, l]: i1 += 1
+                    while l1 < n[2] and free[i:i1, j, l1].all(): l1 += 1
+                    while j1 < n[1] and free[i:i1, j1, l:l1].all(): j1 += 1
+                    free[i:i1, j:j1, l:l1] = False; a, b = np.array([ax[0][i], ax[1][j], ax[2][l]]), np.array([ax[0][i1], ax[1][j1], ax[2][l1]]); d = b - a
+                    if d.min() < .004 or max(d[u], d[1]) < .03: continue
+                    if d[u] * d[1] > 6 and d[k] < deep - .01: continue      # (a steel plate's whole face, an inch behind the wall's: the tower's corners)
+                    a, b = a + .0016, b - .0016; a[k], b[k] = (a[k] - .0016, b[k]) if way < 0 else (a[k], b[k] + .0016)      # (a hair clear of its neighbours, its face kept)
+                    new.append((a, b)); area += d[u] * d[1] * 144; self.boxes.append([round(float(q), 5) for q in (*a, *b)] + ['cmu' if fl else 'grout', s])
+        for a, b in new: self.done.append(Body(a, b, 'here', False))
+        print(f'closed in the faces: {len(new)} pieces, {area:.0f} sq in')
     def write(self, path, source):
         out = {'_source': source, 'srcs': self.srcs, 'boxes': self.boxes, 'prisms': self.prisms, 'polys': self.polys, 'doors': self.doors}
+        if self.openings: out['openings'] = self.openings      # (along an axis at n from u to u: open to what is not built)
         open(path, 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':'), ensure_ascii=True).replace('],[', '],\n['))

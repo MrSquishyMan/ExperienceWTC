@@ -103,7 +103,7 @@ D35, DCL, D80 = by(N(108, 8), -1, 3.75), by(N(102, 1.5), -1), by(N(96, 1.5), 1) 
 AIR = [(N(170, 2), N(164, 2), 272., TOP), (N(160, 2), N(154, 2), 272., TOP), (N(49, 2), N(43, 2), 272., TOP), (N(38, 2), N(32, 2), 272., TOP)]      # "openings in masonry wall for air transfer", from (+8'-0") to the slab (sections A, B, C)
 AS = ' (E 107\'-3" / 106\'-7"); its openings over the ceiling: "openings in masonry wall for air transfer" (sections A - C)'
 W('Corridor, west wall, north leg', 'z', WC, WT, -IF, N(96, 9), FL, TOP, 0, s=f'{A10}, {A11}: {GL}' + AS, holes=[dr(HIGH)] + AIR[:2])
-W('Corridor, west wall, south leg', 'z', WC, WT, N(80, .5), SLN, FL, TOP, 0, s=f'{A10}, {A11}: {GL}' + AS, holes=[dr(LOW)] + AIR[2:])
+W('Corridor, west wall, south leg', 'z', WC, WT, N(80, 2.5), SLN, FL, TOP, 0, s=f'{A10}, {A11}: {GL}' + AS, holes=[dr(LOW)] + AIR[2:])
 W('Corridor, east wall', 'z', ET, EC, NLS, N(7, 7), FL, TOP, 0, s=f'{A10}, {A11}: {GL} (E 100\'-7" / 99\'-11"); its openings over the ceiling: for air transfer', holes=[dr(HIGH), dr(LOW), dr(D35, 3.75), dr(DCL), dr(D80)] + AIR)
 WD = by(N(96, 1), 1)                                  # the door by 803: 6" clear of the landing's tiled wall
 JD = N(83, 6.5)                                       # the janitor's closet's door: as drawn (2'-0" of block south of it)
@@ -134,7 +134,7 @@ W('Steam shaft, north wall', 'x', n5, N(146, 2), U('503', 'E'), E(117, 9), FL, T
 W('Steam shaft, east wall', 'z', E(118, 3), E(117, 9), n5, N(142, 1), FL, TOP, 0, s=B6_ + ' (E 118\'-3" / 117\'-9")')
 W('Pipe shaft by 504, north wall', 'x', n5, N(146, 2), E(110, 10), U('504', 'W'), FL, TOP, 0, s=B6_); W('Pipe shaft by 504, west wall', 'z', E(110, 10), E(110, 4), n5, N(142, 1), FL, TOP, 0, s=B6_ + ' (1\'-0" clear)')
 PD = by(E(117, 9), 1)
-W('North pit, north wall', 'x', N(142, 1), s5, E(128, 5), WC, FL, TOP, 0, s=B6_ + ' (N 142\'-1" / 141\'-7")', holes=[dr(PD, up=g)])
+W('North pit, north wall', 'x', N(142, 1), s5, E(128, 5), WC, FL, TOP, 0, s=B6_ + ' (N 142\'-1" / 141\'-7")', holes=[dr(PD)])
 W('North pit, west wall', 'z', E(128, 5), E(127, 11), N(142, 1), N(127, 7.5), FL, TOP, 0, s=B6_ + ' (E 128\'-5" / 127\'-11": 20\'-8" clear)')
 W('North pit, south wall', 'x', N(127, 7.5), N(127, 1.5), E(128, 5), WC, FL, TOP, 0, s=B6_ + ' (N 127\'-7 1/2" / 127\'-1 1/2": 13\'-11 1/2" clear)')
 door('the pit of elevators 16 and 17', 'x', N(142, 1), s5, PD, 3, 7, -1, -1, 'A-3 / Y, 1', A11, sill=g)
@@ -143,7 +143,7 @@ W('Hose cabinet by 604, west wall', 'z', E(109, 4), E(108, 10), N(127, 1.5), N(1
 FE = f'{A11}: F.E. 50\'s hoistway, 6" block'
 W('F.E. 50 shaft, north wall', 'x', N(107, 6), N(107), U('703', 'E') - .5, WC, FL, TOP, 0, s=FE + ' (N 107\'-6" / 107\'-0")')
 W('F.E. 50 shaft, west wall', 'z', E(117, 3), E(116, 9), N(107, 6), N(96, 9), FL, TOP, 0, s=FE + ' (E 117\'-3" / 116\'-9": 9\'-6" clear)')
-W('F.E. 50 shaft, south wall', 'x', N(96, 9), N(96, 1), E(117, 9.5), WT, FL, TOP, 0, s=f'{A11}: {GL} (N 96\'-9" / 96\'-1": 9\'-11" and 4" for the doors)', holes=[(E(112) - 2.2625, E(112) + 2.2625, FL, 272.)])
+W('F.E. 50 shaft, south wall', 'x', N(96, 9), N(96, 1), E(117, 9.5), WT, FL, TOP, 0, s=f'{A11}: {GL} (N 96\'-9" / 96\'-1": 9\'-11" and 4" for the doors)', holes=[(E(112) - 2.2625, E(112) + 2.2625, FL, FL + .125 * IN + 7 + 11.5 * IN, 1)])   # (v2.20.3: head G: the lantern box, 7'-6" + 5 1/2" over the tile, under two loose angles 5 x 3 1/2 x 5/16: src/building/fe50.ts)
 
 # ------------------------------------------------------------------------------------------------ 5. the shaft by 506; Stair 3, the closets
 W('A.C. shaft by 506, north wall', 'x', n5, N(146, 2), E(85, 4), U('506', 'W'), FL, TOP, 0, s=B6_); W('A.C. shaft by 506, south wall', 'x', N(142, 1), s5, E(85, 4), U('506', 'W'), FL, TOP, 0, s=B6_)
@@ -168,8 +168,10 @@ def under(name, axis, n0, n1, u0, u1, foot, head, s):
     m = (head[1] - foot[1]) / (head[0] - foot[0]); y = lambda u: foot[1] + m * (u - foot[0]) - IN / 16; u0, u1 = sorted((u0, u1)); n0, n1 = sorted((n0, n1)); q = [(u0, FL), (u1, FL), (u1, y(u1)), (u0, y(u0))]
     prisms.append({'axis': axis, 'n': [round(n0, 5), round(n1, 5)], 'pts': [[round(float(v), 5) for v in c] for c in q], 'kind': 'cmu', 'src': src(f'{name}: 4" block. {s}')}); kit.done.append(kit.prism(axis, n0, n1, q))
 PT = f'{A11}: "4" block partition up to under side of stair"'
-under('Under Stair 3\'s flight up', 'z', E(95, 1.5), E(94, 9.5), N(121, 8), N(117, 5), (N(117, 5), 264.576), (N(121, 8), 267.932), PT + ' (dashed under the inner string)')
-W('Under Stair 3\'s flight up, by the newel', 'z', E(95, 1.5), E(94, 9.5), N(121, 11), N(121, 8), FL, 267.6, 0, s=PT); W('Under Stair 3\'s north platform', 'x', N(122, 3), N(121, 11), E(95, 1.5), E(90), FL, 268.2, 0, s=PT + ' (N 122\'-3" / 121\'-11")')
+# (v2.20.3, the user: "this is b6s stair wall vs b4. b4 isnt set under the steps correctly": as B6's: the 4" on the treads' side of the string, E 95'-1 1/2", under the flight, not on its open side; on to the platform's wall
+#  behind the newel; that one up to its channel, El 268.281)
+under('Under Stair 3\'s flight up', 'z', E(95, 1.5) - 4 * IN, E(95, 1.5), N(121, 11), N(117, 5.5), (N(117, 5), 264.576), (N(121, 8), 267.932), PT + ' (dashed, 4" west of the inner string at E 95\'-1 1/2")')
+W('Under Stair 3\'s north platform', 'x', N(122, 3), N(121, 11), E(95, 1.5) - 4 * IN, E(90), FL, 268.281, 0, s=PT + ' (N 122\'-3" / 121\'-11")')
 
 # ------------------------------------------------------------------------------------------------ 6. the core south of the wide corridor
 JC = f'{A11}: the janitor\'s closet, 6" block'
@@ -178,12 +180,12 @@ W('Janitor\'s closet, north wall', 'x', N(86, .5), N(85, 6.5), E(129, 2), E(118,
 W('A.C. and pipe space, north wall', 'x', N(82, 6.5), N(82, .5), E(128, 8), E(125, 11), FL, TOP, 0, s=JC + ': "A.C. & pipe space" (3\'-0", 6", 2\'-0")'); W('A.C. and pipe space, east wall', 'z', E(126, 5), E(125, 11), N(82, .5), N(80, .5), FL, TOP, 0, s=JC + ': "A.C. & pipe space" (2\'-3" wide, its figure worn)')
 SD = by(E(117, 9.5), 1)
 W('South pit, north wall, at the janitor\'s closet', 'x', N(80, .5), N(79, 6.5), U('903', 'E'), E(118, 5.5), FL, TOP, 0, s=B6_ + ' (N 80\'-0 1/2" / 79\'-6 1/2")')
-W('South pit, north wall', 'x', N(80, 2.5), N(79, 6.5), E(118, 5.5), WT, FL, TOP, 0, s=f'{A11}: {GL} (N 80\'-2 1/2" / 79\'-6 1/2")', holes=[dr(SD, up=g)])
+W('South pit, north wall', 'x', N(80, 2.5), N(79, 6.5), E(118, 5.5), WT, FL, TOP, 0, s=f'{A11}: {GL} (N 80\'-2 1/2" / 79\'-6 1/2")', holes=[dr(SD)])
 door('the pit of elevators 7 and 6', 'x', N(80, 2.5), N(79, 6.5), SD, 3, 7, -1, -1, 'A-3 / R1, 1', A11, sill=g)
 W('South pit, west wall', 'z', E(128, 5), E(127, 11), N(80, .5), N(65, 4.5), FL, TOP, 0, s=B6_ + ' (E 128\'-5" / 127\'-11")')
 W('South pit, south wall', 'x', N(65, 10.5), N(65, 4.5), E(128, 5), WC, FL, TOP, 0, s=B6_ + ' (N 65\'-10 1/2" / 65\'-4 1/2": 13\'-8" clear)')
 W('Shafts by 1003 and 1004, south wall', 'x', N(61), s10, U('1003', 'E'), U('1004', 'W'), FL, TOP, 0, s=B6_ + ' (N 61\'-0" / 60\'-6")')
-W('Pit of elevator 5, north wall', 'x', N(80, .5), N(79, 6.5), E(89, 8), U('906', 'W'), FL, TOP, 0, s=B6_, holes=[dr(by(U('906', 'W'), -1), up=g)])
+W('Pit of elevator 5, north wall', 'x', N(80, .5), N(79, 6.5), E(89, 8), U('906', 'W'), FL, TOP, 0, s=B6_, holes=[dr(by(U('906', 'W'), -1))])
 door('the pit of elevator 5', 'x', N(80, .5), N(79, 6.5), by(U('906', 'W'), -1), 3, 7, 1, -1, 'A-3 / Y, 1', A11, sill=g)
 W('Pit of elevator 5, west wall', 'z', E(89, 8), E(89, 2), N(80, .5), N(65, 4.5), FL, TOP, 0, s=B6_ + ' (E 89\'-8" / 89\'-2": 9\'-11" clear)'); W('Pit of elevator 5, east wall', 'z', E(79, 3), E(78, 9), N(79, 6.5), N(65, 4.5), FL, TOP, 0, s=B6_ + ' (E 79\'-3" / 78\'-9")')
 W('Pit of elevator 5 and A.C. pipe shaft, south wall', 'x', N(65, 10.5), N(65, 4.5), EC, E(78, 9), FL, TOP, 0, s=B6_ + ' (N 65\'-10 1/2" / 65\'-4 1/2")')
@@ -291,9 +293,9 @@ W('Stair J-4, south wall', 'x', N(197, 8), N(197, 2), E(42, 6), E(13, 7), FL, TO
 W('Stair J-4, vestibule, east wall', 'z', E(32, 6), E(32), -JF, N(197, 8), FL, TOP, 0, s=f'{A18}: 6" block (E 32\'-6" / 32\'-0": 9\'-6" clear)', holes=[dr(SJ)])
 door('Tenant Storage', 'x', N(197, 8), N(197, 2), VS2, 3, 7, -1, -1, 'A-2 / P, 11', A18, push=1); door('Stair J-4', 'z', E(32, 6), E(32), SJ, 3, 7, -1, 1, 'A-2 / P, 7', A18, push=1)
 
-# ------------------------------------------------------------------------------------------------ 11. where the floor is open to the sub-grade, which is not built: a plain hoarding at the tower's line, on no sheet
-ST = 'a plain hoarding where B4 is open to the sub-grade beyond the tower (not built yet): on no sheet, put up so that nobody walks out'
-def stop(ax, n, u0, u1, y0=FL): put(ax, *sorted((n, n + np.sign(n) * .75 * IN)), u0, u1, y0, 273.5, 'stop', ST, extra=INSIDE)
+# ------------------------------------------------------------------------------------------------ 11. where the floor is open to the sub-grade, which is not built: open (v2.20.3, the user, on the plywood that stood in
+# them: "not sure what this is that youre doing at wall openings but do not": RULES 175); b4_paint.py ends the rooms' air there
+def stop(ax, n, u0, u1, y0=FL): kit.openings.append([ax, round(float(n), 4), *[round(float(u), 4) for u in sorted((u0, u1))]])
 stop('x', -OUT, BE[0], BE[1], FL + .5); stop('x', -(F + .6 * IN), JN - 2.5, JN + 2.5); stop('x', OUT, R0, R1)
 for a, sa, b in (('459', 'N', '457'), ('436', 'N', '433'), ('427', 'S', '424')): stop('z', -OUT, U(a, sa), U(b, 'N'))
 stop('z', -OUT, U('403', 'S'), OUT + .75 * IN); stop('x', OUT, -OUT, U('359', 'W'))
@@ -315,5 +317,6 @@ for c, v in wraps.items():
             t = abs(q[k + i] - f) / IN
             if .1 < t < 3.24: steps[(c, 'WE'[i // 3] if k == 0 else 'NS'[i // 3], round(t, 1), srcs[q[7]][:46])] += 1
 for k in sorted(steps): print('step', *k)
+kit.seal(lambda name: name.startswith(('Corridor', 'North lobby', 'South lobby', 'South pit, north')))      # (v2.20.3: the walls with the glazed block)
 kit.write(ROOT + 'data/tower_a/b4_walls.json', 'tools/plans/b4_walls.py (docs/readings/b4_architecture.md)')
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')

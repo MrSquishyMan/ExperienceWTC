@@ -164,6 +164,7 @@ def build():
                      ('controls', [struct(unreal.WTCLiftControl, id=c['id'], label=c['label'], move=c['move'], at=v3(c['at']), out=v3(c['out']), r=float(c['r']), pieces=[piece[p['mesh']] for p in l['pieces'] if p['control'] == i], way=float(c['way']), far=float(c['far']), both=bool(c['both']), slide=v3(c['slide']), rides=c.get('rides', ''),
                                           pivot=v3(c['pivot']), axis=v3(c['axis']), swing=float(c['swing']), cord=[piece[n] for n in c['cord']], cord_a=v3(c['cord_a']), cord_b=v3(c['cord_b']), through=[v3(p) for p in c['through']]) for i, c in enumerate(l['controls'])]),
                      ('floors', [struct(unreal.WTCLiftFloor, name=f['n'], y=float(f['y']), stop=bool(f['stop'])) for f in l['floors']]),   # v2.19.13
+                     ('landings', [struct(unreal.WTCLiftLanding, floor=int(q['floor']), doors=[D[i] for i in q['doors']]) for q in l.get('landings', [])]),   # v2.20.3
                      ('spins', [struct(unreal.WTCLiftSpin, pieces=[piece[n] for n in q['meshes']], axis=v3(q['axis']), r=float(q['r'])) for q in l.get('spins', [])]),
                      ('glows', [struct(unreal.WTCLiftGlow, name=g, pieces=[piece[p['mesh']] for p in l['pieces'] if p['glow'] == g]) for g in names])): a.set_editor_property(k, v)
         log(f"elevator: {l['name']}, {len(l['controls'])} controls, {len(names)} kinds of lamps ({', '.join(names)}), {len(l['pieces'])} pieces")

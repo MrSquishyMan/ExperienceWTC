@@ -27,7 +27,7 @@ on = lift.is_on; lit = lift.is_lit; o = lambda: door.get_open()
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.drive(0.0, 0.0, False, False, False); yield 5.0
     check('the elevator is there with all its controls', lift and len(lift.get_editor_property('controls')) == len(C), f"{len(C)} controls, {len(lift.get_editor_property('glows'))} kinds of lamps")
-    check('each control has its pieces in the map', all(len(c.get_editor_property('pieces')) > 0 for c in lift.get_editor_property('controls') if str(c.get_editor_property('id')) not in ('hkey', 'hin', 'climb') and not str(c.get_editor_property('id'))[1:].lstrip('B').isdigit()))   # (the floors' buttons stay where they are)
+    check('each control has its pieces in the map', all(len(c.get_editor_property('pieces')) > 0 for c in lift.get_editor_property('controls') if str(c.get_editor_property('id')).split('@')[0] not in ('hkey', 'hin', 'climb') and not str(c.get_editor_property('id'))[1:].lstrip('B').isdigit()))   # (the floors' buttons stay where they are)
     lum = lift.get_lumens(); check("the car's lamps are lit", lum > 10000, f'{lum:.0f} lm')
     # from the lobby: the doors by hand: nothing; the button: bell, lantern, both leaves and the car's with them
     view([X0, piv[1] + 4.6 * FT, EYE], [X0 - 25, piv[1], floor + 4 * FT], False); yield 1.0; h = pawn.get_hint(); u = pawn.use(); yield 0.3
@@ -111,6 +111,22 @@ def steps():
         yield 9.0; lift.press('b6'); t0 = time.time()
         while time.time() - t0 < 40 and not (pos() == 0 and o() > 0.999): yield 0.1
         check('B6 brings it back down', pos() == 0 and o() > 0.999 and str(lift.get_floor()) == 'B6', f'{pos():.2f} ft')
+    # v2.20.3: B4's entrance: ridden to, stepped out of, called from its own hall station, ridden home
+    if 'hall@2' in C:
+        up = [q['y'] for q in L['floors'] if q['n'] == 'B4'][0]; land = lambda: lift.get_landing_open(2); leaf = lambda: [q for q in door.get_editor_property('movers')]; k4 = up * FT
+        def until(f, s):
+            t = time.time()
+            while time.time() - t < s and not f(): yield 0.1
+        def four(i, off=2.0):   # before a control of B4's hall, on its feet
+            c = C[i]; p, q = before(c, off); p[2] += k4; view(p, q, False); yield 0.3
+            for _ in range(2): e = pc.get_editor_property('player_camera_manager').get_camera_location(); view([e.x, e.y, e.z], q, False); yield 0.12
+        yield from until(lambda: o() == 0, 14); c0 = lift.get_chimes(); check("at B6 B4's doors stand shut", land() == 0, f'{land():.2f}'); yield from look('fB4'); yield 0.35; h = pawn.get_hint(); pawn.use(); yield from until(lambda: abs(pos() - up) < 0.02 and land() > 0.999, 40)
+        check('B4: the car goes there, the bell strikes once, B4\'s hoistway doors open with the car\'s', h == 'E   B4' and abs(pos() - up) < 0.02 and land() > 0.999 and o() > 0.999 and lift.get_chimes() - c0 == 1, f'{h!r}, {pos():.2f} ft, {land():.2f}, {lift.get_chimes() - c0}')
+        view([X0, piv[1] - 4 * FT, EYE + k4], [X0, piv[1] + 9 * FT, EYE + k4], False); yield 0.4; shot('25_out_at_b4'); yield 0.4; pawn.drive(1.0, 0.0, False, False, False); yield 1.5; pawn.drive(0.0, 0.0, False, False, False); yield 0.5; e = pawn.get_actor_location()
+        check('the body walks out onto B4\'s floor', e.y > piv[1] + 1.2 * FT and abs(feet() - k4) < 8, f'{(e.y - piv[1]) / FT:.1f} ft out, the feet {(feet() - k4) / 2.54:+.1f}" from it'); lift.press('b6'); yield from until(lambda: pos() == 0, 40)
+        check('sent off, it goes, B4\'s doors shut behind it', pos() == 0 and land() == 0, f'{pos():.2f} ft, {land():.2f}'); yield from until(lambda: o() == 0, 14); yield from four('hall@2'); yield 0.35; shot('26_b4_hall'); yield 0.3; h = pawn.get_hint(); pawn.use(); yield from until(lambda: abs(pos() - up) < 0.02 and land() > 0.999, 40)
+        check('called from B4\'s own hall it comes and opens there', h.startswith('E   call the elevator') and abs(pos() - up) < 0.02 and land() > 0.999, f'{h!r}, {pos():.2f} ft, {land():.2f}'); view([X0 + 20, piv[1] + 5 * FT, EYE + k4], [X0, piv[1], floor + k4 + 5 * FT]); yield 0.6; shot('27_open_at_b4'); yield 0.3
+        view([X0, piv[1] - 4 * FT, EYE + k4], [X0, piv[1] + 9 * FT, EYE + k4], False); yield 0.5; lift.press('b6'); yield from until(lambda: pos() == 0 and o() > 0.999, 40); check('and home to B6 with its rider', pos() == 0 and o() > 0.999 and land() == 0 and abs(feet()) < 8, f'{pos():.2f} ft, the feet {feet() / 2.54:+.1f}"')
     # somebody in the doorway
     view([X0, piv[1] + 0.3 * FT, EYE], [X0, piv[1] + 9 * FT, EYE], False); yield 8.5; check('it waits while somebody stands in the doorway', o() > 0.999, f'{o():.2f}')
     pawn.drive(1.0, 0.0, False, False, False); yield 0.9; pawn.drive(0.0, 0.0, False, False, False); yield 7.6; e = pawn.get_actor_location(); check('and shuts behind who has walked out', o() == 0 and e.y > piv[1] + 2 * FT, f'{o():.2f}, {(e.y - piv[1]) / FT:.1f} ft out')

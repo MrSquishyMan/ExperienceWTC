@@ -2,13 +2,13 @@
 // on it, its ropes stretch and its sheaves turn, the exit in its ceiling swings.  As the game's WTCLift (its pieces are divided as tools/unreal/export.ts does it), in the building's own right-handed axes.
 import * as THREE from 'three/webgpu';
 import type { V3 } from '../core/math';
-import { lit, moveOf, type Lift } from '../gen/lift';
+import { lit, moveOf, type Lift, landingOf } from '../gen/lift';
 import { solidAABB, type Solid, type World } from '../world/world';
 import type { Built } from './dev_view';
 
 /** what is between the car and something that stays is stretched: how much of the car's way its foot and its head go */
 const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5] };
-const LIT: Record<string, number> = { s: 0xff4030, f: 0xfff0d0, tubes: 0xffffff }, colour = (n: string) => LIT[n] ?? (/^s\d[a-g]$/.test(n) ? LIT.s : /^fB?\d+$/.test(n) ? LIT.f : 0), QUICK = 9;   // (a control's way in a ninth of a second)
+const LIT: Record<string, number> = { s: 0xff4030, f: 0xfff0d0, tubes: 0xffffff }, colour = (n: string) => LIT[n] ?? (/^s\d[a-g]$/.test(n) ? LIT.s : /^fB?\d+$/.test(n) ? LIT.f : /^lan/.test(n) ? (n[3] === 'u' ? LIT.f : LIT.s) : 0), QUICK = 9;   // (a control's way in a ninth of a second)
 /** the groups an elevator is drawn in: each moves by itself */
 export function liftGroups(w: World, l: Lift): Map<string, { at: V3; parts: Solid[] }> {
   const G = new Map<string, { at: V3; parts: Solid[] }>(), done = new Set<Solid>(l.doors.flatMap(d => d.movers.flatMap(m => m.parts.map(p => p.s)))), glow = new Map<Solid, string>(), O = l.controls[0].at;
@@ -79,5 +79,5 @@ export class LiftView {
   private swung(j: number): [THREE.Quaternion, THREE.Vector3] { const q = this.l.controls[j].swing!, x = this.moved[j]; return [new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...q.axis).normalize(), x * x * (3 - 2 * x) * q.angle), new THREE.Vector3(...q.pivot)]; }
   private started = false;
   /** a control in the car or on its roof (the hall's button and keyhole stay) */
-  private inCar(j: number): boolean { return !/^(hall|hkey|hin)$/.test(this.l.controls[j].id); }
+  private inCar(j: number): boolean { return !landingOf(this.l.controls[j].id); }
 }

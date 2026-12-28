@@ -10,7 +10,7 @@ import { Player } from './engine/player';
 import { Input } from './engine/input';
 import { buildSite, START, BENCH_SPAWN } from './scenes/site';
 import { lockedShut, lockOf, placeDoor, stepDoor, useDoor, type Door } from './gen/door';
-import { HELD, hintOf, offered, press, release, stepLift, type Control, type Lift } from './gen/lift';
+import { HELD, hintOf, landingOf, offered, pairAt, press, release, stepLift, type Control, type Lift } from './gen/lift';
 import type { World } from './world/world';
 import { elOf, fmtFt } from './core/units';
 import { FLOORS, FLOOR_EL, floorName } from '../data/floors';
@@ -285,9 +285,10 @@ function frame(app: App, dt: number) {
     // v2.16.0: the elevator: a button held as long as E is down (a click or a tap: for a second and a half)
     for (const l of app.world?.lifts ?? []) {
       if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); } else heldFor = 0;
-      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < 2.6 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1] - (l.state.cab ? l.state.pos : 0)) < 3, true);
+      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < 2.6 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1] - (l.state.key ? l.floors[l.state.keyAt].y : l.state.cab ? l.state.pos : 0)) < 3, true);
     }
-    app.cars?.forEach(v => { const on = v.carries(player.p), by = v.step(dt); if (by && on) player.p[1] += by; });
+    // (v2.20.3, the user: "the elevator cab doors stay at the floor it starts at on any trip, then when the bell rings they quickly zap back into place": the car's own leaves go with it, not only when they open or shut)
+    app.cars?.forEach((v, k) => { const on = v.carries(player.p), by = v.step(dt); if (by && on) player.p[1] += by; if (by) for (const d of world.lifts[k].doors) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw)); });
     app.covers?.step(dt);
     for (const d of app.doors) {
       if (d.valve) continue; const was = d.open, hand = app.hands?.step(d, dt, player.p), went = !hand?.wait && stepDoor(d, dt, app.bench ? null : player.p); if (!went && !hand?.moved) continue; settingsStamp++;
@@ -438,7 +439,7 @@ function controlAt(app: App): { lift: Lift; control: Control } | null {
   const L = app.world?.lifts ?? []; if (!L.length || !app.player) return null; const e = eyeOf(app), v = app.player.cam.getWorldDirection(new THREE.Vector3()), hit = app.player.pick(); let best: { lift: Lift; control: Control } | null = null, off = 1;
   for (const lift of L) for (const control of lift.controls) {
     if (!offered(lift, control)) continue;
-    const q = control.at.map((x, k) => x + (control.slide?.[k] ?? 0) * lift.doors[0].open - e[k]), t = q[0] * v.x + q[1] * v.y + q[2] * v.z; if (t < 0.2 || t > (control.far ?? 5) || !control.both && q[0] * control.out[0] + q[2] * control.out[2] > 0 || (hit && hit.t < t - 0.35)) continue;
+    const q = control.at.map((x, k) => x + (control.slide?.[k] ?? 0) * pairAt(lift, landingOf(control.id)?.at ?? 0)[0].open - e[k]), t = q[0] * v.x + q[1] * v.y + q[2] * v.z; if (t < 0.2 || t > (control.far ?? 5) || !control.both && q[0] * control.out[0] + q[2] * control.out[2] > 0 || (hit && hit.t < t - 0.35)) continue;
     const d = Math.hypot(q[0] - v.x * t, q[1] - v.y * t, q[2] - v.z * t) / control.r; if (d < off) { off = d; best = { lift, control }; }
   }
   return best;

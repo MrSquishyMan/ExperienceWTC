@@ -68,6 +68,23 @@ for name, h, rects, src in ZONES:
     if name == 'south lobby': edge = less(edge, [(W, B4 - .01, X, B4 + ED + .01)])
     edge = less(edge, [o[:4] for o in ob]); tiles = less(grid(clear, NS[0] - .5), [o[:4] for o in ob] + fx)
     tiles = [t for t in tiles if min(t[2] - t[0], t[3] - t[1]) > .25 * IN]
+    # v2.20.3 (the user: "make sure you have the separators on the AC Tile ceiling. the little metal grids, hangars, etc."): the metal tees between the tiles, both ways: the runners whole along the corridor (z), their
+    # webs in the joints up to the carriers; the cross tees between them: 9/16" flanges, 1/16" thick, under the tiles
+    import math
+    FL2, WB = 9 / 32 * IN, .025 * IN; stop_ = [tuple(e) for e in edge] + [o[:4] for o in ob] + fx; run, web, cross = [], [], []
+    for r in clear:
+        for i in range(math.floor(r[0] - mid), math.ceil(r[2] - mid) + 1):
+            x = mid + i
+            if r[0] + FL2 < x < r[2] - FL2: run += [(x - FL2, r[1], x + FL2, r[3])]; web += [(x - WB, r[1], x + WB, r[3])]
+        for j in range(math.floor(r[1] - NS[0] + .5), math.ceil(r[3] - NS[0] + .5) + 1):
+            z = NS[0] - .5 + j
+            if r[1] + FL2 < z < r[3] - FL2: cross += [(r[0], z - FL2, r[2], z + FL2)]
+    for r in clear:                                          # (where two rectangles of a zone meet on a joint)
+        for o in clear:
+            if abs(r[2] - o[0]) < 2e-3 and min(r[3], o[3]) - max(r[1], o[1]) > .1: run.append((r[2] - FL2, max(r[1], o[1]), r[2] + FL2, min(r[3], o[3])))
+            if abs(r[3] - o[1]) < 2e-3 and min(r[2], o[2]) - max(r[0], o[0]) > .1 and abs((r[3] - NS[0] + .5) % 1 - .5) > .49: cross.append((max(r[0], o[0]), r[3] - FL2, min(r[2], o[2]), r[3] + FL2))
+    run = less(run, stop_); web = less(web, stop_); cross = less(cross, stop_ + run); ok_ = lambda q: min(q[2] - q[0], q[3] - q[1]) > .04 * IN and max(q[2] - q[0], q[3] - q[1]) > .5 * IN
+    run, web, cross = ([q for q in L if ok_(q)] for L in (run, web, cross))
     # over it (seen through the walls' openings for air): carrier channels 4'-6" apart, a strap to the slab or the casing over it every 4'-0"
     car, hang = [], []; y0, y1 = h + TH, h + TH + 2 * IN; w_ = .75 * IN
     for r in clear:
@@ -83,7 +100,7 @@ for name, h, rects, src in ZONES:
                     if not up: continue
                     b = min(up, key=lambda s: s[1])
                     if b[1] > y1 + .05 and ('slab' in b[6] or 'casing' in b[6]) and b[0] <= P[0] and b[3] >= P[2] and b[2] <= P[1] and b[5] >= P[3]: hang.append([round(x, 4), round(z, 4), round(y1, 4), round(b[1], 4)])
-    out['zones'].append({'name': name, 'h': h, 'src': src, 'tiles': [R4(t) for t in tiles], 'edge': [R4(e) for e in edge], 'carriers': car, 'hangers': hang}); print('  ', len(tiles), 'tiles', len(edge), 'edges', len(car), 'carriers', len(hang), 'hangers')
+    out['zones'].append({'name': name, 'h': h, 'src': src, 'tiles': [R4(t) for t in tiles], 'edge': [R4(e) for e in edge], 'carriers': car, 'hangers': hang, 'run': [R4(q) for q in run], 'web': [R4(q) for q in web], 'cross': [R4(q) for q in cross]}); print('   tees', len(run), len(web), len(cross)); print('  ', len(tiles), 'tiles', len(edge), 'edges', len(car), 'carriers', len(hang), 'hangers')
 out['fascias'] = [[round(W, 4), round(z, 4), round(X, 4), s] for z, s in ((B1, 1), (B2, -1), (B3, 1), (B4, -1))]    # s: +1 the low ceiling is south of it
 # the floor: 1/8" tile to the walls, short of the bucks' feet
 FT = .125 * IN; feet = []

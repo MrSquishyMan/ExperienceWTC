@@ -15,7 +15,7 @@ for (const [level, d] of [...(data as unknown as { doors: D[] }).doors.map(d => 
   const mine = w.doors.slice(k, k + d.leaves); k += d.leaves; if (process.env.ONLY && !new RegExp(process.env.ONLY).test(`${level} ${d.name}`)) continue;
   // (a 4'-0" door is gone through crouched; B5's door north of Stair J-4 opens over the slab 11 ft below: the body drops on its north side, never out of the model)
   const low = d.h < 5, drop = d.base > 250 && d.axis === 'x' && d.m > 60, mid = (d.n[0] + d.n[1]) / 2, said: string[] = []; let ok = true;
-  // (v2.20.1: B4's three doors to the sub-grade, not built: a hoarding stands close outside: the body, tried from inside alone, has to stop at it: within 5 ft, on the floor)
+  // (v2.20.3: B4's three doors to the sub-grade, not built, nothing stands outside: tried from inside alone; through the open door it goes, and falls)
   const hoard = level === 'B4' && /^(the elevator lobby|the space north|the refrigeration)/.test(d.name), inside = d.name.startsWith('the refrigeration') ? -1 : 1;
   for (const open of [0, 1]) {
     for (const q of mine) { q.open = q.target = open; placeDoor(q, (id, c, yaw) => w.moveSolid(id, c, yaw)); }
@@ -25,7 +25,7 @@ for (const [level, d] of [...(data as unknown as { doors: D[] }).doors.map(d => 
       for (let i = 0; i < 60; i++) pl.update(1 / 60, inp);
       const from = pl.p[1] + 302; inp.keys.add('KeyW'); for (let i = 0; i < 150; i++) pl.update(1 / 60, inp); inp.keys.delete('KeyW'); for (let i = 0; i < 90; i++) pl.update(1 / 60, inp);
       const now = ((d.axis === 'x' ? pl.p[2] : pl.p[0]) - mid) * s, through = now < -1.2, held = now > 0.3;
-      if (open ? (hoard ? now < -5 || pl.p[1] + 302 < d.base - 0.6 : !through && !(drop && s < 0)) : !held) ok = false; if (pl.p[1] + 302 < d.base - 13) ok = false;
+      if (open ? (hoard ? !through : !through && !(drop && s < 0)) : !held) ok = false; if (!hoard && pl.p[1] + 302 < d.base - 13) ok = false;
       said.push(`${open ? 'open' : 'shut'} from ${s < 0 ? '-' : '+'}: ${through ? 'through' : held ? 'held' : 'STUCK IN IT'} (${now.toFixed(1)} ft, El ${from.toFixed(1)} -> ${(pl.p[1] + 302).toFixed(1)})`);
     }
   }

@@ -58,6 +58,16 @@ struct FWTCLiftFloor
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") bool bStop = false;
 };
 
+/** v2.20.3: an entrance over B6 (Doors is B6's, with the car's own leaves): its floor's place in Floors, its hoistway doors.  Its buttons, keyholes and lanterns bear the floor's place: hall@2, halld@2, hkey@2, hin@2, lanu@2, land@2 */
+USTRUCT(BlueprintType)
+struct FWTCLiftLanding
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") int32 Floor = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoor>> Doors;
+};
+
 /** what lights up together */
 USTRUCT(BlueprintType)
 struct FWTCLiftGlow
@@ -120,6 +130,9 @@ struct FWTCLiftState
 	UPROPERTY() bool bCab = false;
 	UPROPERTY() float Dir = 1.f;
 	UPROPERTY() TArray<uint8> Calls;
+	/** v2.20.3: the landing (its place in Floors) whose door the key has opened; the way asked for by the last hall button over B6 (+1, -1, 0 none) */
+	UPROPERTY() uint8 KeyAt = 0;
+	UPROPERTY() int8 Want = 0;
 	/** the button held down now */
 	UPROPERTY() FName Held;
 	UPROPERTY() bool bB6 = false;
@@ -151,6 +164,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftSpin> Spins;
 	/** v2.19.13: from the lowest up */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftFloor> Floors;
+
+	/** v2.20.3 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftLanding> Landings;
 
 	/** a control is pressed, or a switch turned; and let go */
 	UFUNCTION(BlueprintCallable, Category = "WTC") void Press(FName Id);
@@ -188,6 +204,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 GetKept() const { return Kept; }
 	/** v2.19.13: what the read-outs say now */
 	UFUNCTION(BlueprintCallable, Category = "WTC") FString GetFloor() const { return Floors.IsEmpty() ? FString() : Floors[NearestFloor()].Name; }
+	/** v2.20.3: how far a landing's hoistway door stands open, for the scripts (the floor's place in Floors; 0: B6) */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetLandingOpen(int32 Floor) const;
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountCalls() const { return S.Calls.Num() + (S.bB6 ? 1 : 0); }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -233,10 +251,17 @@ private:
 	FVector ChimeAt() const;
 	UPROPERTY() TObjectPtr<class USoundAttenuation> Around;
 	UPROPERTY() TObjectPtr<class USoundAttenuation> Nigh;
-	bool Moves(const FWTCLiftControl& C) const { return C.Id != TEXT("hall") && C.Id != TEXT("hkey") && C.Id != TEXT("hin"); }
+	bool Moves(const FWTCLiftControl& C) const { FName Is; int32 At = 0; return !LandingOf(C.Id, Is, At); }
+	/** v2.20.3 (src/gen/lift.ts landingOf, pairAt, onward): a control at a landing: what it is, its floor's place in Floors */
+	static bool LandingOf(FName Id, FName& Is, int32& At);
+	const TArray<TObjectPtr<AWTCDoor>>* PairAt(int32 Floor) const;
+	AWTCDoor* KeyDoor() const { const TArray<TObjectPtr<AWTCDoor>>* P = PairAt(S.KeyAt); return P && !P->IsEmpty() ? (*P)[0].Get() : nullptr; }
+	float Onward() const;
+	/** the landings' doors go with the car's, where it stands at one */
+	void Vane();
 	bool Halted() const { return S.bStop || S.bTStop; }
 	bool Inspecting() const { return S.bInsp || S.bTInsp; }
-	void Key(bool bOn);
+	void Key(bool bOn, int32 Floor = 0);
 	double Shift() const { return Stands * 30.48; }
 	float Stands = 0.f;
 	TArray<FVector> CarAt, LampAt;
