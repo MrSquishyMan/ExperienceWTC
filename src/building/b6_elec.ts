@@ -92,9 +92,9 @@ export function mitred(w: World, pts: V3[], r: number, mat: string, src: string,
   }
 }
 
-interface Unit { unit: string; nameplate: string; equipment: string; hp: number | string; switch: string; note: string }
+interface Unit { unit: string; nameplate: string; equipment: string; hp: number | string; switch: string; note: string; /** its switch's fuses (A), E-A-104 rev 1 */ fuse?: number }
 interface Mcc { bus: string; sketch: [string, number][][]; units: Unit[]; panel: [number, number, string][] }
-interface Stand { unit: string; at: number[]; jbox: number; side: number[]; flex: number[][] | null; nipple?: number[][]; size: string; feeder: string }
+interface Stand { unit: string; at: number[]; /** v2.19.13: the way its plate looks: to where one can stand */ face?: number[]; jbox: number; side: number[]; flex: number[][] | null; nipple?: number[][]; size: string; feeder: string }
 interface Spot { at: number[]; out: number[]; foot: number | null }
 
 export function buildElec(w: World): string {
@@ -104,31 +104,40 @@ export function buildElec(w: World): string {
   for (const r of P.receptacles as unknown as (Spot & { n: string; circuit: string })[]) { const K = front(w, at(r.at), r.out as V3, `E-A-2 rev 1: a duplex receptacle, ${r.n}, circuit ${r.circuit}`, 'receptacle'); K.box(-i(1.4), -i(2.3), 0, i(1.4), i(2.3), i(1.7), 'conduit_paint', 'its box, on the surface', 'box'); duplex(K, 0, 0, i(1.7)); }
   for (const s of P.sumps) sump(w, s as never);
   bank(w);
-  for (const r of P.runs as unknown as { name: string; size: string; pts: number[][]; bend?: number; bank?: number }[]) {
+  // v2.19.13 (E-A-89, E-A-72 rev 1: F-SPAR-1 and F-SPAL-3 "2 sets of 3-500 MCM & 1#2 grd in 2-3 1/2" C."): laid as one (size 2x3.5), drawn as the two conduits side by side, 5" apart, mitred at each bend
+  const twins = (r: { name: string; size: string; pts: number[][]; bend?: number; bank?: number }) => { if (r.size !== '2x3.5') return [r]; const T = r.pts.slice(1).map((q, k) => unit(sub(q as V3, r.pts[k] as V3))); let n: V3 = Math.abs(T[0][0]) > 0.9 ? [0, 0, 1] : [1, 0, 0]; const off: V3[] = [n];
+    for (let k = 1; k < T.length; k++) { const a = T[k - 1], b = T[k], m: V3 = Math.abs(dot(n, b)) > 0.9 ? (dot(n, b) > 0 ? [-a[0], -a[1], -a[2]] : a) : n; off.push(m === n ? n : [n[0] + m[0], n[1] + m[1], n[2] + m[2]]); n = m; } off.push(n);
+    return [1, -1].map(s => ({ ...r, name: `${r.name}${s < 0 ? ' 2nd set' : ''}`, size: '3.5', pts: r.pts.map((p, k) => p.map((v, z) => v + s * i(2.5) * off[k][z])) })); };
+  for (const r of (P.runs as unknown as { name: string; size: string; pts: number[][]; bend?: number; bank?: number }[]).flatMap(twins)) {
     const pts = r.pts.map(at), T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), d = i(OD[r.size]); pts[0] = add(pts[0], T[0], i(0.5)); const L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
     const rr = Math.max(1, Math.min(6, ...L.map((l, k) => (l - 0.03) / d / ((k > 0 ? 1 : 0) + (k < L.length - 1 ? 1 : 0) || 0.1)))), src = `E-A-3 rev 1: ${r.name.replace(/^LP /, 'the filter of ')}, ${r.size}" rigid conduit (its size ASSUMED by the load)`;
-    try { mitred(w, [add(pts[0], T[0], -i(0.5)), pts[0]], d * 0.518, 'conduit_paint', `${src}: its locknut and bushing`, 'elec:b6:conduit:hub'); pipeRun(w, { src, tag: `elec:b6:conduit:${r.name.replace(/ /g, '_')}`, size: +r.size, ins: 0, mat: 'conduit_paint', pts, r: r.bend ? r.bend / d : rr, what: 'rigid steel conduit', hang: r.bank ? undefined : 10, close: !!r.bank }); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
+    try { mitred(w, [add(pts[0], T[0], -i(0.5)), pts[0]], d * 0.518, 'conduit_paint', `${src}: its locknut and bushing`, 'elec:b6:conduit:hub'); pipeRun(w, { src, tag: `elec:b6:conduit:${r.name.replace(/ /g, '_')}`, size: +r.size, ins: 0, mat: 'conduit_paint', pts, r: r.bend ? r.bend / d : rr, what: 'rigid steel conduit', hang: r.bank ? undefined : 10, clip: !r.bank, close: !!r.bank }); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
   }
   // v2.19.7 (the user: "No lights have conduits or any evidence of supplied power to them, nor do most receptacles"): from light to light and home to closet C (tools/plans/b6_lightpower.py)
   const pull = LP.p as unknown as { at: number[]; out: number[] } | null; if (pull) { const K = front(w, at(pull.at), pull.out as V3, 'E-A-2 rev 1: the pull box P of LPC-1 and LPC-3 (its height and size ASSUMED)', 'pull_p'); K.box(-0.5, -0.5, 0.004, 0.5, 0.5, 0.33, 'panel_grey', 'its box', 'box'); K.box(-0.49, -0.49, 0.33, 0.49, 0.49, 0.34, 'panel_grey', 'its cover', 'cover'); for (const s of [-1, 1]) for (const e of [-1, 1]) K.slotted([s * 0.43, e * 0.43, 0.34], 1, i(0.4), 'satin_chrome', "its cover's screw", 'cover'); }
-  for (const r of LP.runs as unknown as { name: string; size: string; pts: number[][]; fa?: number; own?: string; lb?: number[][] }[]) {
-    const pts = r.pts.map(at), n = pts.length, T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), d = i(OD[r.size]), a = pts[0], b = pts[n - 1], tag = r.fa ? 'fa:b6:wire' : 'elec:b6:wire'; pts[0] = add(a, T[0], i(0.5)); const L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
-    // (a corner with no room for a bend, by a wall or a casing's sheet: a conduit body, a small box with its cover: it ends one stretch and begins the next)
-    const body = pts.map((p, k) => k > 0 && k < n - 1 && !!r.lb?.some(q => len(sub(at(q), p)) < 0.02)), cuts = [0, ...pts.flatMap((_, k) => body[k] ? [k] : []), n - 1];
-    const src = `${r.fa ? 'E-A-2 rev 1, E-A-98, E-A-130' : 'E-A-2 rev 1, E-A-3 rev 1 ("run exposed")'}: ${r.name}, ${r.size}" rigid conduit (its way ASSUMED)`;
-    try {
-      mitred(w, [a, pts[0]], d * 0.6, 'conduit_paint', `${src}: its locknut and bushing`, `${tag}:hub`);
-      for (let q = 0; q + 1 < cuts.length; q++) {
-        const h = d * 0.51, P = pts.slice(cuts[q], cuts[q + 1] + 1), l = L.slice(cuts[q], cuts[q + 1]), pull = (a: V3, b: V3): V3 => { const t = h / len(sub(b, a)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };   // (each stretch from its body's face)
-        if (q) { w.solid({ c: P[0], h: [h, h, h], mat: 'conduit_paint', src: `${src}: a conduit body at a corner with no room for a bend`, tag: `${tag}:body`, collide: false }); P[0] = pull(P[0], P[1]); }
-        if (q + 2 < cuts.length) P[P.length - 1] = pull(P[P.length - 1], P[P.length - 2]);
-        const rr = Math.max(1, Math.min(4.3 /* 4 1/2" for 3/4" conduit */, ...l.map((v, k) => (v - 0.03 - 2 * h) / d / ((k > 0 ? 1 : 0) + (k < l.length - 1 ? 1 : 0) || 0.1))));
-        pipeRun(w, { src, tag: `${tag}:${r.name.replace(/[^\w-]+/g, '_')}${q ? '_' + (q + 1) : ''}`, size: +r.size, ins: 0, mat: 'conduit_paint', pts: P, r: rr, what: 'rigid steel conduit', hang: r.own ? undefined : 10 });
-      }
-    } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
+  // v2.19.13 (the user: the lighting conduits "along the underside of the floor slab above the fixture, and hit a junction box in or near the fixture which has a separate connection to the light"): the boxes, 4" square, on the slab
+  for (const b of (LP as unknown as { boxes?: number[][] }).boxes ?? []) { const c = at(b), K = new Kit(w, { o: c, z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, "a light's junction box on the slab over it (the user; its place ASSUMED)", 'elec:b6:jbox'), h = i(2); K.box(-h, -i(0.86), -h, h, (b[3] ?? b[1] + 0.13) - b[1] - 0.002, h, 'conduit_paint', 'its box, 4" square', 'box'); K.box(-h, -i(0.94), -h, h, -i(0.86), h, 'galv_deck', 'its cover', 'cover'); for (const s of [-1, 1]) K.turn([s * i(1.5), 0, s * i(1.5)], 'y', [[-i(1.02), i(0.17)], [-i(0.94), i(0.17)]], 'satin_chrome', "its cover's screw", 'cover'); }
+  for (const r of LP.runs as unknown as { name: string; size: string; pts: number[][]; fa?: number; own?: string; drop?: number; lb?: number[][] }[]) {
+    const tag = r.fa ? 'fa:b6:wire' : 'elec:b6:wire', src = `${r.fa ? 'E-A-2 rev 1, E-A-98, E-A-130' : 'E-A-2 rev 1, E-A-3 rev 1 ("run exposed")'}: ${r.name}, ${r.size}" rigid conduit (its way ASSUMED)`;
+    conduitRun(w, r, src, `${tag}:${r.name.replace(/[^\w-]+/g, '_')}`, tag, { hang: r.own || r.drop ? undefined : 10, clip: !r.own }, errors);
   }
   if (errors.length) throw new Error(errors.join('\n'));
   return `${P.mcc.length} motor control centres, ${P.tcp.length} temperature control panels, 3 panelboards, ${P.stands.length} motors' lock-out stations, ${P.runs.length} conduits, ${w.doors.filter(d => d.plant && d.plant.kind !== 'valve').length} switches and breakers`;
+}
+/** a conduit with its locknut and bushing at the first end; a corner with no room for a bend (`lb`), by a wall or a casing's sheet: a conduit body, a small box with its cover: it ends one stretch and begins the next */
+export function conduitRun(w: World, r: { name: string; size: string; pts: number[][]; lb?: number[][] }, src: string, tag: string, short: string, o: { hang?: number; clip?: boolean; collide?: boolean; tight?: boolean }, errors: string[]) {
+  const pts = r.pts.map(at), n = pts.length, T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), d = i(OD[r.size]), a = pts[0]; pts[0] = add(a, T[0], i(0.5)); const L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
+  const body = pts.map((p, k) => k > 0 && k < n - 1 && !!r.lb?.some(q => len(sub(at(q), p)) < 0.02)), cuts = [0, ...pts.flatMap((_, k) => body[k] ? [k] : []), n - 1];
+  try {
+    mitred(w, [a, pts[0]], d * 0.6, 'conduit_paint', `${src}: its locknut and bushing`, `${short}:hub`);
+    for (let q = 0; q + 1 < cuts.length; q++) {
+      const h = d * 0.51, P = pts.slice(cuts[q], cuts[q + 1] + 1), l = L.slice(cuts[q], cuts[q + 1]), pull = (a: V3, b: V3): V3 => { const t = h / len(sub(b, a)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };   // (each stretch from its body's face)
+      if (q) { w.solid({ c: P[0], h: [h, h, h], mat: 'conduit_paint', src: `${src}: a conduit body at a corner with no room for a bend`, tag: `${short}:body`, collide: false }); P[0] = pull(P[0], P[1]); }
+      if (q + 2 < cuts.length) P[P.length - 1] = pull(P[P.length - 1], P[P.length - 2]);
+      const rr = Math.max(1, Math.min(o.tight ? 1.2 : 4.3 /* 4 1/2" for 3/4" conduit */, ...l.map((v, k) => (v - 0.03 - 2 * h) / d / ((k > 0 ? 1 : 0) + (k < l.length - 1 ? 1 : 0) || 0.1))));
+      pipeRun(w, { src, tag: `${tag}${q ? '_' + (q + 1) : ''}`, size: +r.size, ins: 0, mat: 'conduit_paint', pts: P, r: rr, what: 'rigid steel conduit', hang: o.hang, clip: o.clip ?? true, collide: o.collide });
+    }
+  } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
 }
 function duplex(K: Kit, z: number, y: number, d: number) { for (const s of [-1, 1]) { K.box(z - i(0.62), y + s * i(0.78) - i(0.55), d, z + i(0.62), y + s * i(0.78) + i(0.55), d + i(0.08), 'enamel', 'an outlet', 'outlet'); for (const q of [-1, 1]) K.box(z + q * i(0.25) - i(0.05), y + s * i(0.78) - i(0.02), d + i(0.08), z + q * i(0.25) + i(0.05), y + s * i(0.78) + i(0.32), d + i(0.14), 'breaker', "an outlet's slot", 'outlet'); } }
 
@@ -136,7 +145,7 @@ function mcc(w: World, m: { id: string; name: string; x: number[]; z: number[]; 
   const D = (S.mcc as unknown as Record<string, Mcc>)[m.name], d = FACE[m.face], W = m.x[1] - m.x[0], dep = m.z[1] - m.z[0], base = 0.33, K = front(w, [(m.x[0] + m.x[1]) / 2, yOf(242), m.face === 'N' ? m.z[0] : m.z[1]], d, `motor control centre ${m.name} (M-A-150 rev 3: ${D.bus}, seven sections, 9'-0" with an 18" pull box; its form ASSUMED)`, `mcc:${m.name}`), id = (u: string) => `${m.name}-${u}`;
   const E = i(1), sw = W / 7, main = id('MAIN'), hasMain = /BREAKER/.test(D.bus), lp = id('LP'); K.collide = true;
   K.box(-W / 2, 0, -dep, W / 2, base, -E, 'equip_blue', 'its 4" pad, painted (ASSUMED)', 'pad'); K.box(-W / 2, base, -dep, W / 2, base + 9, -E, 'panel_grey', 'its body', 'body'); K.collide = false;
-  const src: Record<string, string> = {}; if (hasMain) feed(w, main, m.id === 'MCC-S' ? 'F-SPAL-3' : 'F-SPAR-1'); const bus = hasMain ? main : id('BUS'); if (!hasMain) feed(w, bus, 'F-SPAR-1');
+  const src: Record<string, string> = {}; if (hasMain) feed(w, main, m.id === 'MCC-S' ? 'F-SPAL-3' : 'F-SPAR-1'); const bus = hasMain ? main : id('BUS'); if (!hasMain) feed(w, bus, 'F-SPAR-1'); for (const z of [-W / 4, W / 4]) w.sounders.push({ kind: 'hum', of: bus, at: K.at(z, base + 4.6, -i(4)) });   // (v2.19.13: its coils and its transformer, while its bus is live)
   const plate = (z: number, y: number, a: string, b: string, room: number) => { K.box(z - room / 2 - i(0.2), y - i(0.62), 0, z + room / 2 + i(0.2), y + i(0.62), i(0.05), ON, 'its nameplate', 'plate'); text(K, a, z, b ? y + i(0.08) : y - i(0.2), i(0.4), room, i(0.05)); if (b) text(K, b, z, y - i(0.48), i(0.36), room, i(0.05)); };
   D.sketch.forEach((sec, k) => {
     const z0 = -W / 2 + k * sw, z1 = z0 + sw, g = i(0.1), all = sec.reduce((a, u) => a + u[1], 0); let y = base + i(84);
@@ -151,11 +160,11 @@ function mcc(w: World, m: { id: string; name: string; x: number[]; z: number[]; 
       // (v2.18.4: its hinges and its two latches, a quarter turn each)
       for (const e of [-1, 1]) { const q = e < 0 ? y0 + i(1.9) : y1 - i(1.9); K.turn([z0 + i(0.45), q, i(0.25)], 'y', [[-i(0.8), i(0.17)], [i(0.8), i(0.17)]], 'satin_chrome', "its door's hinge, its pin", 'hinge'); K.box(z0 + i(0.45), q - i(0.75), 0, z0 + i(1.3), q + i(0.75), i(0.06), 'equip_paint', "its door's hinge, a leaf", 'hinge'); K.turn([z1 - i(0.8), q, 0], 'd', [[0, i(0.42)], [i(0.1), i(0.42)]], 'satin_chrome', "its door's latch", 'latch'); K.slotted([z1 - i(0.8), q, i(0.1)], 1, i(0.5), 'satin_chrome', "its door's latch", 'latch'); }
       if (name === '1A') { plate(mid - i(1), y1 - i(2), 'INCOMING', hasMain ? '800 A MAIN' : '800 A BUS', room); if (hasMain) { K.box(mid - i(6), yc - i(3.6), 0, mid + i(3), yc + i(2.6), i(0.12), 'breaker', 'the main breaker, its face', 'plate'); K.box(mid - i(5.4), yc - i(0.2), i(0.12), mid - i(1.6), yc + i(2), i(0.16), 'conduit_paint', "the maker's label", 'plate'); text(K, '800 A', mid - i(3.5), yc - i(1.6), i(0.8), i(4), i(0.12)); switchPlate(w, K, hz, yc - i(1), 4.2, `the main breaker of ${m.name}, 800 A`, main, true); } continue; }
-      if (name === '1B') { plate(mid - i(1), y1 - i(2), 'LIGHTING PANEL', 'DISCONNECT', room); switchPlate(w, K, hz, yc - i(1), 3, `the lighting panel's switch of ${m.name}`, lp, true); feed(w, lp, bus); continue; }
+      if (name === '1B') { plate(mid - i(1), y1 - i(2), 'LIGHTING PANEL', 'DISCONNECT', room); switchPlate(w, K, hz, yc - i(1), 3, `the lighting panel's switch of ${m.name}, 20 A fuses`, lp, true); feed(w, lp, bus); continue; }
       if (name === '1C') { const pp = Math.min(i(1.4), (h - i(4.6)) / 6); plate(mid, y1 - i(1.6), 'LIGHTING PANEL', '', room); K.box(mid - i(4.4), y1 - i(3.6) - 5.62 * pp, 0, mid + i(4.4), y1 - i(3.6) + 0.62 * pp, i(0.06), 'panel_grey', 'its dead front', 'plate'); for (const [c, amp, load] of D.panel) { const col = c % 2 ? -1 : 1, row = Math.floor((c - 1) / 2), cid = `${m.name}-LP-${c}`, spare = load === 'SPARE'; breaker(w, K, mid + col * i(2.1), y1 - i(3.6) - row * pp, i(0.06), i(2.9), col < 0 ? 1 : -1, 1, pp, amp, `${m.name}, lighting panel ${c}, ${amp} A: ${load.toLowerCase().replace(/(vs|tcp)/g, q => q.toUpperCase()).replace(/-s5/g, '-S5').replace(/-sl/g, '-SL')}`, cid, !spare); feed(w, cid, lp); if (/FILTER/.test(load)) src[load.replace(' FILTER', '')] = cid; } continue; }
       if (name === '1D') { plate(mid, y1 - i(2), 'TRANSFORMER 10 KVA', '480-120/208 V', i(12)); for (let j = 0; j < 7; j++) K.box(mid - i(5), y0 + i(3) + j * i(1), 0, mid + i(5), y0 + i(3.4) + j * i(1), i(0.12), 'panel_grey', 'its louvres', 'louvre'); continue; }
       if (u.nameplate === 'BLANK') continue;
-      plate(mid - i(1.5), y1 - i(1.6), who ? `${name} ${who}` : name, '', room); switchPlate(w, K, hz, yc + i(0.4), Math.min(3, h * 12 * 0.3), u.nameplate === 'SPARE' ? `${m.name} ${name}, spare` : `${m.name} ${name}, ${u.equipment}${u.hp ? ` (${u.hp} hp)` : ''}`, id(name), u.nameplate !== 'SPARE'); feed(w, id(name), bus);
+      plate(mid - i(1.5), y1 - i(1.6), who ? `${name} ${who}` : name, '', room); switchPlate(w, K, hz, yc + i(0.4), Math.min(3, h * 12 * 0.3), u.nameplate === 'SPARE' ? `${m.name} ${name}, spare` : `${m.name} ${name}, ${u.equipment}${u.hp ? ` (${u.hp} hp${u.fuse ? `, ${u.fuse} A fuses` : ''})` : ''}`, id(name), u.nameplate !== 'SPARE'); feed(w, id(name), bus);
       const by = Math.max(y0 + i(2.2), yc - i(1.6)), Q = raised(K, i(0.07));
       if (u.switch === 'MO' || u.switch === 'HOA') { K.box(mid - i(6.3), by - i(1.1), 0, mid + i(0.3), by + i(1.45), i(0.07), 'breaker', "its push buttons' plate, black", 'plate'); for (const [t, z] of (u.switch === 'MO' ? [['START', -5], ['STOP', -2.9], ['RUN', -0.8]] : [['HAND OFF AUTO', -4]]) as [string, number][]) text(K, t, mid + i(z), by + i(1.02), i(0.26), i(u.switch === 'MO' ? 1.5 : 3.6), i(0.07)); }
       if (u.nameplate !== 'SPARE' && h > i(12)) { K.box(z0 + i(2.2), y0 + i(1.3), 0, z0 + i(5.4), y0 + i(3.1), i(0.07), 'gauge_face', "a card, its overload relay's sizes", 'card'); for (let q = 0; q < 4; q++) K.box(z0 + i(2.4), y0 + i(1.55 + q * 0.4), i(0.07), z0 + i(5.2 - (q * 7 % 3) * 0.5), y0 + i(1.61 + q * 0.4), i(0.13), ON, 'a line on the card', 'card'); }
@@ -194,14 +203,14 @@ function diagram(K: Kit, u: string, W: number, H: number) {
  *  steel back plate: each unit's receiver controllers and relays, their copper and black air tubing, the main air's header with its pressure regulator, gauge and cock (E shuts it: the controllers lose
  *  their air, the coils go to where their springs put them), the terminal strip.  No photograph or shop drawing of these is at hand: the whole of it ASSUMED after pneumatic panels of that time */
 function tcp(w: World, t: { units: string[]; x: number[]; z: number[]; face: string }, k: number) {
-  const d = FACE[t.face], ew = t.face === 'E', W = ew ? t.z[1] - t.z[0] : t.x[1] - t.x[0], dep = ew ? t.x[1] - t.x[0] : t.z[1] - t.z[0], o: V3 = ew ? [t.x[1], yOf(242), (t.z[0] + t.z[1]) / 2] : [(t.x[0] + t.x[1]) / 2, yOf(242), t.face === 'N' ? t.z[0] : t.z[1]];
+  const d = FACE[t.face], ew = t.face === 'E' || t.face === 'W', W = ew ? t.z[1] - t.z[0] : t.x[1] - t.x[0], dep = ew ? t.x[1] - t.x[0] : t.z[1] - t.z[0], o: V3 = ew ? [t.face === 'E' ? t.x[1] : t.x[0], yOf(242), (t.z[0] + t.z[1]) / 2] : [(t.x[0] + t.x[1]) / 2, yOf(242), t.face === 'N' ? t.z[0] : t.z[1]];
   const K = front(w, o, d, `temperature control panel of ${t.units.join(', ')} (E-A-3 rev 1; its form ASSUMED)`, `tcp:${k + 1}`), H = 6.6, b = 0.33, E = i(1), T = i(0.14), n = Math.max(1, Math.round(W / 2.2)), dw = W / n, hw = W / 2, head = b + i(60), top = b + H, air = `TCP-${k + 1}-AIR`; K.collide = true;
   K.box(-hw, 0, -dep, hw, b, -E, 'equip_blue', 'its 4" pad, painted (ASSUMED)', 'pad');
   K.box(-hw, b, -dep, hw, top, -dep + T, 'equip_blue', 'its back', 'body'); for (const s of [-1, 1]) K.box(s < 0 ? -hw : hw - T, b, -dep + T, s < 0 ? -hw + T : hw, top, -E, 'equip_blue', 'its side', 'body'); for (const [y0, y1] of [[b, b + T], [top - T, top]]) K.box(-hw + T, y0, -dep + T, hw - T, y1, -E, 'equip_blue', y0 > b ? 'its top' : 'its bottom', 'body');
   K.box(-hw, head, -E, hw, top, 0, 'casing_cream', 'its head, with the gauges', 'body'); K.box(-hw, b, -E, hw, b + i(1), 0, 'equip_blue', 'its sill', 'body'); K.collide = false;
   // v2.18.4: the hood over its face with a lamp in it: M-A-150's circuit 8 of each control centre's lighting panel, "TCP LIGHTING"; its form after the user's photograph
   { const y1 = top + i(3.6), G = i(0.1), f0 = -i(3), f1 = i(7), hl = Math.min(i(22.6), hw - i(2.4)), A = 'equip_blue'; K.box(-hw, y1 - G, f0, hw, y1, f1, A, 'its hood', 'hood'); K.box(-hw, top, f1 - G, hw, y1 - G, f1, A, "its hood's front", 'hood'); K.box(-hw, top, f0, hw, y1 - G, f0 + G, A, "its hood's back", 'hood'); for (const s of [-1, 1]) K.box(s < 0 ? -hw : hw - G, top, f0 + G, s < 0 ? -hw + G : hw, y1 - G, f1 - G, A, "its hood's side", 'hood');
-    K.box(-hl - i(1.2), y1 - i(1.1), i(1.9), hl + i(1.2), y1 - G, i(5.2), 'enamel', "its lamp's channel", 'hood'); strip(w, K, 0, y1 - i(2.1), i(3.5), hl, `${k < 6 ? 'MCC-MN-S5' : 'MCC-MS-S5'}-LP-8`, `${K.src}: the lamp in its hood`, [-0.45, -0.9]); }
+    K.box(-hl - i(1.2), y1 - i(1.1), i(1.9), hl + i(1.2), y1 - G, i(5.2), 'enamel', "its lamp's channel", 'hood'); strip(w, K, 0, y1 - i(2.1), i(3.5), hl, `${t.z[0] < 0 ? 'MCC-MN-S5' : 'MCC-MS-S5'}-LP-8`, `${K.src}: the lamp in its hood`, [-0.45, -0.9]); }
   // the doors, hinged at their left; the last of two or more at its right
   for (let j = 0; j < n; j++) {
     const right = n > 1 && j === n - 1, z0 = -hw + j * dw + i(0.1), Wd = dw - i(0.2), y0 = b + i(1.1), h = head - i(0.1) - y0, L0 = i(0.7), wb = new World('door'), D = new Kit(wb, { ...K.f, o: O }, K.src, K.tag), s = right ? -1 : 1, X = (a: number, c: number, y1: number, d1: number, y2: number, d2: number, mat: string, what: string) => D.box(Math.min(s * a, s * c), y1, d1, Math.max(s * a, s * c), y2, d2, mat, what, 'leaf');
@@ -261,7 +270,7 @@ function wireway(w: World, q: { name: string; pts: number[][] }) {
 
 /** E-A-130: a junction box on a pipe that stands on a floor flange, the lock-out station over it, the conduit down to both, the flexible conduit to the motor's box */
 function stand(w: World, s: Stand) {
-  const d: V3 = s.flex ? [-s.side[0], 0, -s.side[2]] : [0, 0, 1], K = front(w, at(s.at), d, `${s.unit} (${s.feeder === 'PATH' ? "on no sheet: ASSUMED like the room's others" : 'E-A-2 rev 1'}, E-A-130): its lock-out station and junction box, ${s.feeder}`, `stand:${s.unit}`), y = s.jbox - s.at[1], M = 'conduit_paint' /* (v2.19.0, the user: standard conduit but where a sheet says otherwise) */, h = i(1.9), id = `LOS-${s.unit}`; K.collide = true;
+  const d: V3 = s.face as V3 | undefined ?? (s.flex ? [-s.side[0], 0, -s.side[2]] : [0, 0, 1]), K = front(w, at(s.at), d, `${s.unit} (${s.feeder === 'PATH' ? "on no sheet: ASSUMED like the room's others" : 'E-A-2 rev 1'}, E-A-130): its lock-out station and junction box, ${s.feeder}`, `stand:${s.unit}`), y = s.jbox - s.at[1], M = 'conduit_paint' /* (v2.19.0, the user: standard conduit but where a sheet says otherwise) */, h = i(1.9), id = `LOS-${s.unit}`; K.collide = true;
   K.turn(O, 'y', [[0, i(2.4)], [i(0.4), i(2.4)]], 'cast_iron', 'its floor flange', 'flange'); K.turn(O, 'y', [[i(0.4), i(1.3)], [i(1.2), i(1.2)]], 'cast_iron', "its floor flange's hub", 'flange'); const high = y > 5.45; /* (v2.19.2: a motor on top of its cabinet: the junction box over the station) */ K.turn(O, 'y', [[i(1.2), i(0.95)], [high ? 4.6 : y - h, i(0.95)]], M, 'its supporting pipe, 1 1/2"', 'pipe');
   K.box(-h, y - h, -h, h, y + h, h, 'cast_iron', 'its cast junction box', 'jbox'); K.turn(O, 'y', high ? [[5.45, i(0.95)], [y - h, i(0.95)]] : [[y + h, i(0.95)], [4.6, i(0.95)]], M, 'its conduit', 'pipe'); if (high) K.turn(O, 'y', [[y + h, i(1.25)], [y + 0.49, i(1.25)]], 'cast_iron', "the conduit's coupling", 'pipe'); K.box(-i(1.7), 4.6, -i(1.4), i(1.7), 5.12, i(1.4), 'panel_grey', "the lock-out station's box", 'box'); K.turn(O, 'y', [[5.12, i(1.25)], [5.45, i(1.25)]], 'cast_iron', "the conduit's coupling", 'pipe'); K.collide = false;
   K.box(-i(1.55), 4.63, i(1.4), i(1.55), 5.09, i(1.46), 'fa_red', "the station's plate", 'plate'); text(K, s.unit, 0, 5.0, i(0.55), i(2.8), i(1.46)); text(K, 'LOCK-OUT', 0, 4.66, i(0.42), i(2.6), i(1.46));
@@ -286,7 +295,7 @@ function filter(w: World, f: { unit: string; drive: number[]; box: number[]; out
 const toggleSwitch = (w: World, K: Kit, z: number, y: number, d: number, label: string, id: string, on: boolean) => { K.box(z - i(0.32), y - i(0.6), d, z + i(0.32), y + i(0.6), d + i(0.05), 'breaker', "its switch's slot", 'switch');
   handle(w, K, z, y, d + i(0.05), H => { const a = i(0.17), l = i(0.55), c = Math.cos(Math.PI / 6), s = 0.5; H.prism(O, [0, 0, 1], UP, [1, 0, 0], [[0, -a], [l * c + a * s, l * s - a * c], [l * c - a * s, l * s + a * c], [0, a]], -i(0.18), i(0.18), 'enamel', "its switch's toggle", 'toggle'); }, 'z', 1 / 6, label, id, 'switch', on); };
 
-/** closet C: LPCSL5A, RPCSL5A and ERPCSL5A after E-A-115 rev 1's schedules (their circuits, breakers and mains), the telephone cabinet, the pull box over the riser's opening */
+/** closet C: LPCSL5A, RPCSL5A and ERPCSL5A after E-A-115 rev 1's schedules (their circuits, breakers and mains), the terminal strip cabinet, the pull box over the riser's opening */
 type Circuit = [n: number, amp: number, poles: 1 | 2 | 3, load: string];
 const LTG = 'core and plenum lighting', MER = 'M.E.R. lighting', CR = 'core and M.E.R. lighting and receptacles', ST = 'stair and exit lighting', CMR = 'core and M.E.R. lighting and receptacles', XFER = 'main transfer switch control panel';
 const LPC: Circuit[] = [[1, 20, 1, LTG], [2, 20, 1, MER], [3, 20, 1, LTG], [4, 20, 1, MER], [5, 20, 1, `${LTG}, spare`], [6, 20, 1, MER], [7, 20, 1, MER], [8, 20, 1, 'spare'], [9, 20, 1, MER], [10, 20, 1, 'spare'], [11, 20, 1, MER], [12, 20, 1, 'spare'], [13, 20, 1, 'spare'], [14, 20, 1, 'spare'], [15, 20, 1, 'spare'], [16, 20, 1, 'spare'], [17, 20, 1, 'spare'], [18, 20, 1, 'spare'], [19, 15, 3, 'condensate pit sump pump, north'], [20, 15, 3, 'condensate pit sump pump, south'], [21, 30, 3, 'spare'], [22, 50, 3, 'spare']];
@@ -303,12 +312,28 @@ function bank(w: World) {
     for (const z of [a - 0.05, b + 0.05]) { K.turn([z, 0, 0], 'y', [[yOf(T), i(0.19)], [yOf(262.75), i(0.19)]], 'galv_deck', `${W1}: a rod`, 'hanger'); K.turn([z, 0, 0], 'y', [[yOf(top) - i(0.3), i(0.4)], [yOf(top), i(0.4)]], 'galv_deck', 'its nut', 'hanger'); } };
   for (let x = -96.5; x < 4; x += 9.05) hold([x, 0, 0], [0, 0, 1], [1, 0, 0], zs); hold([0, 0, 8.6], [1, 0, 0], [0, 0, 1], xs);
 }
+/** v2.19.13 (the user: "this telephone cabinet you have in the b6 elec closet is actually a TSC. also TSCs dont have labels that say theyre a TSC"): the terminal strip cabinet, where the lighting panels' control wires are joined
+ *  (E-A-118, as the old project has it): a grey cabinet without a word on it, its door opens onto the strips.  Its insides ASSUMED */
+function tsc(w: World, o: V3, W: number, where: string) {
+  const K = front(w, o, [0, 0, 1], `the terminal strip cabinet of ${where} (the user; its form ASSUMED)`, 'panel:TSC'), H = 3.6, dep = 0.55, leaf = i(0.12), t = i(0.12), B = i(0.8), M = 'panel_grey'; K.collide = true;
+  K.box(-W / 2, 0, 0, W / 2, H, t, M, "its box's back", 'box'); for (const [z0, y0, z1, y1] of [[-W / 2, 0, -W / 2 + t, H], [W / 2 - t, 0, W / 2, H], [-W / 2 + t, 0, W / 2 - t, t], [-W / 2 + t, H - t, W / 2 - t, H]]) K.box(z0, y0, t, z1, y1, dep - leaf - i(0.05), M, "its box's side", 'box'); K.collide = false;
+  K.box(-W / 2 + i(1), i(1.5), t, W / 2 - i(1), H - i(1.5), B, 'galv_deck', 'the plate its strips are screwed to', 'plate');
+  const n = 14, hw = W / 2 - i(3.4), p = 2 * hw / n;
+  for (let r = 0; r < 5; r++) { const y = 0.5 + r * (H - 1) / 4, D = B + i(0.55); K.box(-hw, y - i(0.85), B, hw, y + i(0.85), D, 'breaker', `terminal strip ${r + 1}`, 'strip');
+    for (let k = 0; k <= n; k++) K.box(-hw + k * p - i(0.04), y - i(0.85), D, -hw + k * p + i(0.04), y + i(0.85), D + i(0.28), 'breaker', "a barrier between two terminals", 'strip');
+    for (let k = 0; k < n; k++) for (const s of [-1, 1]) K.turn([-hw + (k + 0.5) * p, y + s * i(0.42), 0], 'd', [[D, i(0.2)], [D + i(0.12), i(0.2)]], 'brass', "a terminal's screw", 'strip'); K.box(-hw, y - i(1.45), B, hw, y - i(1), B + i(0.05), 'gauge_face', "the strip's marking", 'strip'); }
+  for (const [z, m, r] of [[-W / 2 + i(1.7), 'rubber', 0.42], [-W / 2 + i(2.6), 'fa_red', 0.26], [W / 2 - i(1.8), 'rubber', 0.38]] as [number, string, number][]) { K.turn([z, 0, B + i(0.55)], 'y', [[i(1.6), i(r)], [H - t, i(r)]], m, 'its wires, laced', 'wire'); }
+  for (let r = 0; r < 5; r++) { const y = 0.5 + r * (H - 1) / 4 + i(1.35); K.turn([0, y, B + i(0.3)], 'z', [[-hw, i(0.16)], [hw, i(0.16)]], r % 2 ? 'fa_red' : 'rubber', 'its wires, laced', 'wire'); }
+  const b = new World('door'), L = new Kit(b, { ...K.f, o: O }, K.src, K.tag), Wd = W - i(0.1); L.box(0, i(0.05), -leaf, Wd, H - i(0.05), 0, 'equip_paint', 'its door', 'leaf'); L.box(Wd - i(2.2), H / 2 - i(1.4), 0, Wd - i(1.2), H / 2 + i(1.4), i(0.35), 'satin_chrome', "its door's lock and pull", 'leaf'); L.turn([Wd - i(1.7), H / 2 + i(0.8), i(0.35)], 'd', [[0, i(0.3)], [i(0.06), i(0.3)]], 'brass', "its lock's cylinder", 'leaf');
+  for (const e of [0.17, 0.83]) K.turn([-W / 2 - i(0.2), H * e, dep - i(0.35)], 'y', [[-i(1.2), i(0.2)], [i(1.2), i(0.2)]], 'satin_chrome', "its door's hinge", 'hinge');
+  const at0 = K.at(-Wd / 2, 0, dep), m = mover(w, b, open => ({ p: at0, yaw: -open * Math.PI * 0.54 })); w.doors.push({ leaf: m.parts[0].s, hinge: at0, closedYaw: 0, swing: -1, open: 0, target: 0, label: 'panel door, the terminal strip cabinet', locked: '', reach: Wd, movers: [m], parts: m.parts });
+}
 function closet(w: World) {
   const C = P.closet, s = "closet C, sub-level 5 (E-A-86 rev 1, E-A-115 rev 1)", mid = (a: number[]) => (a[0] + a[1]) / 2;
   panel(w, 'LPCSL5A', 'LPC', [mid(C.lpc), yOf(245), C.z[0]], [0, 0, 1], C.lpc[1] - C.lpc[0], C.z[1] - C.z[0], LPC, '480/277 V, 225 A mains, a 200 A fused switch', 'its main switch, 200 A', 'F-LCAL-5', s);
   panel(w, 'RPCSL5A', 'RPC', [mid(C.rpc), yOf(245), C.z[0]], [0, 0, 1], C.rpc[1] - C.rpc[0], C.z[1] - C.z[0], RPC, '120/208 V, 100 A mains, a 100 A switch with 70 A fuses', 'its main switch, 100 A', 'F-LCAL-15', s);
   panel(w, 'ERPCSL5A', 'ERPCSL5A', [C.erpc.x[0], yOf(245), mid(C.erpc.z)], [1, 0, 0], C.erpc.z[1] - C.erpc.z[0], C.erpc.x[1] - C.erpc.x[0], ERPC, '120/208 V, 100 A mains, a 70 A main breaker', 'its main breaker, 70 A', 'EMERGENCY', s);
-  const T = front(w, [mid(C.tsc), yOf(245), C.z[0]], [0, 0, 1], `the telephone cabinet of ${s} (its form ASSUMED)`, 'panel:TSC'), W = C.tsc[1] - C.tsc[0]; T.collide = true; T.box(-W / 2, 0, 0, W / 2, 3.6, 0.5, 'plywood', 'its backboard and box', 'box'); T.collide = false; T.box(-W / 2 + i(0.3), i(0.3), 0.5, W / 2 - i(0.3), 3.6 - i(0.3), 0.5 + i(0.1), 'panel_grey', 'its cover', 'cover'); T.box(-i(5), 3.2, 0.5 + i(0.1), i(5), 3.32, 0.5 + i(0.15), ON, 'its nameplate', 'plate'); text(T, 'TELEPHONE', 0, 3.225, i(0.8), i(9), 0.5 + i(0.15));
+  tsc(w, [mid(C.tsc), yOf(245), C.z[0]], C.tsc[1] - C.tsc[0], s);
   const [x0, y0, z0, x1, y1, z1] = C.box, B = new Kit(w, { o: [(x0 + x1) / 2, yOf(y0), (z0 + z1) / 2], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, `E-A-3 rev 1, E-A-86 rev 1: the cable support box over ${s} (its depth and height ASSUMED)`, 'elec:b6:pullbox'), hx = (x1 - x0) / 2, hz = (z1 - z0) / 2, H = y1 - y0; B.collide = true;
   B.box(-hx, 0, -hz, hx, H, hz - i(0.1), 'panel_grey', 'its body', 'body'); B.collide = false;
 }

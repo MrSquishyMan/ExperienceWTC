@@ -33,7 +33,9 @@ MCC = [dict(id='MCC-N', name='MCC-MN-S5', x=[-5.75, 5.9167], z=[-85.0, -83.3333]
 TCP = [dict(units=['VS-S5-1', 'VS-S5-2', 'VS-S5-3', 'VS-S5-4', 'E-S5-7'], x=[-61.95, -60.75], z=[-86.0, -79.8], face='E'), dict(units=['ACS-S5-1', 'ACR-S5-1'], x=[-63.9, -60.1], z=[-45.0, -43.98], face='N'),
        dict(units=['ACS-S5-2', 'ACR-S5-2'], x=[-19.0, -16.0], z=[-63.6, -62.4], face='N'), dict(units=['VS-S5-5'], x=[11.7, 14.7], z=[-72.5, -71.45], face='N'), dict(units=['ACS-S5-3', 'ACR-S5-3'], x=[28.6, 32.6], z=[-77.2, -76.0], face='N'),
        dict(units=['VS-S5-6', 'E-S5-8'], x=[71.4, 75.4], z=[-73.4, -72.4], face='N'), dict(units=['VS-S5-10', 'VS-S5-11'], x=[-85.1, -81.1], z=[69.7, 70.8], face='S'), dict(units=['VS-S5-9A', 'VS-S5-9B', 'VS-S5-9C'], x=[-52.0, -49.0], z=[78.1, 79.2], face='S'),
-       dict(units=['ACS-S5-5', 'ACR-S5-5'], x=[20.3, 24.3], z=[45.8, 47.0], face='S'), dict(units=['VS-S5-7', 'VS-S5-8'], x=[60.8, 64.8], z=[72.0, 73.0], face='S')]
+       dict(units=['ACS-S5-5', 'ACR-S5-5'], x=[20.3, 24.3], z=[45.8, 47.0], face='S'), dict(units=['VS-S5-7', 'VS-S5-8'], x=[60.8, 64.8], z=[72.0, 73.0], face='S'),
+       dict(units=['VS-S5-S11'], x=[47.55, 48.55], z=[-73.25, -71.5], face='W'),
+       dict(units=['ACS-S5-S7', 'ACR-S5-S7'], x=[65.25, 67.05], z=[-7.36, -6.56], face='N'), dict(units=['ACS-S5-S6', 'ACR-S5-S6'], x=[65.25, 67.05], z=[-2.1, -1.3], face='S')]   # (v2.19.13: M-J-35 rev 1: "T.C.P.")
 for q, h, base in [(m, 9.0, .33) for m in MCC] + [(t, 6.6, .33) for t in TCP]:
     bad = hits(q['x'][0], 242.02, q['z'][0], q['x'][1], 242 + h + base, q['z'][1], '^arch:fdn:pad' if q.get('units') == ['VS-S5-5'] else None)
     if bad: print('IN THE WAY', q.get('id', q.get('units')), sorted(bad)[:5])
@@ -41,7 +43,7 @@ for q, h, base in [(m, 9.0, .33) for m in MCC] + [(t, 6.6, .33) for t in TCP]:
 
 # ---- the wireways, 12" x 6" (their middles; El = the note's height to their underside)
 NW, SW = 252.0, 250.5
-WAYS = [dict(name='wireway, north', pts=[[-70.7, NW, -76.6], [55.6, NW, -76.6]]), dict(name='wireway, north, down to MCC-MN-S5', pts=[[.3, NW, -77.1], [.3, NW, -84.1667], [.3, 251.33, -84.1667]]),
+WAYS = [dict(name='wireway, north', pts=[[-70.7, NW, -76.6], [46.9, NW, -76.6]]), dict(name='wireway, north, down to MCC-MN-S5', pts=[[.3, NW, -77.1], [.3, NW, -84.1667], [.3, 251.33, -84.1667]]),
         dict(name='wireway, south', pts=[[-81.7, 252.15, 77.6], [-39.8, 252.15, 77.6], [-29.0, 256.65, 77.6], [-15.8, 256.65, 77.6], [-5.2, SW, 77.6], [-1.5, SW, 77.6], [8.5, SW, 87.5], [80.5, SW, 87.5], [91.3, SW, 77.0], [91.3, SW, 9.2]]),
         dict(name='wireway, south, up to MCC-MS-S5', pts=[[32.0, SW, 87.0], [32.0, SW, 84.6], [32.0, NW, 78.4], [32.0, NW, 76.18], [32.0, 251.33, 76.18]])]
 for w in WAYS:
@@ -57,6 +59,15 @@ MINE += [r for w in WAYS for r in w['boxes']]
 
 # ---- the motors' stands
 def boxes(tag): return [b for t, b in B if t == tag]
+# v2.19.13 (the user: "ACR-S5-S7 needs it's lock-out switch more accessible"): where a person can stand (16" wide, 6 ft high, stepping over what is under 14", on 12 sq ft at least): a station with nowhere to stand before its plate is dearer the farther that place is, and its plate faces it
+import numpy as np
+from scipy.ndimage import distance_transform_edt, label
+def standing(f0):
+    C, X0, N, R_ = .25, -106, 848, .7; g = np.zeros((N, N), bool); n = lambda v: min(N, max(0, int((v - X0) // C) + 1))
+    for t, b in B:
+        if b[1] < f0 + 6 and b[4] > f0 + 1.2 and not re.search('mark|:door|conduit_box', t): g[n(b[2] - R_):n(b[5] + R_), n(b[0] - R_):n(b[3] + R_)] = True
+    L, _ = label(~g); big = np.bincount(L.ravel()) > 200; big[0] = False; D_ = distance_transform_edt(~big[L]) * C; return lambda x, z: D_[min(N - 1, max(0, int((z - X0) // C))), min(N - 1, max(0, int((x - X0) // C)))]
+FAR = standing(242.0); SEES = lambda x, z: sorted((max(0, FAR(x + 1.5 * a, z + 1.5 * b) - .15), k) for k, (a, b) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1)))); ARM = lambda x, z, fl: 2.5 * SEES(x, z)[0][0] if 241 < fl < 243.5 else 0
 STANDS = []; HP = lambda h: '0.75' if h <= 7.5 else '1' if h <= 20 else '1.5' if h <= 50 else '2'
 def bez(p, c1, c2, q, n=9): return [[round((1 - t) ** 3 * p[i] + 3 * (1 - t) ** 2 * t * c1[i] + 3 * (1 - t) * t * t * c2[i] + t ** 3 * q[i], 4) for i in range(3)] for t in (k / n for k in range(n + 1))]
 ON_TOP = {'ACS-S5-2', 'ACR-S5-1'}   # (its motor on its cabinet: the junction box on the conduit over the station, at the motor's height)
@@ -73,6 +84,7 @@ def stand1(unit, cb, want, hp, feeder, floor, up, base):
             x, z = round(c[0] + ix * .125, 3), round(c[2] + iz * .125, 3); d = math.hypot(x - c[0], z - c[2])
             if not .9 < d < 7.0 or base and base[0] - .3 < x < base[2] + .3 and base[1] - .3 < z < base[3] + .3: continue
             cost = d + .35 * math.hypot(x - want[0], z - want[1])
+            cost += 0 if unit in WITHIN or unit.startswith('VS-S5-9') else ARM(x, z, floor)
             if best and cost >= best[0]: continue
             fl = floor; pad = [b for t, b in CELL.get((int(x // 4), int(z // 4)), ()) if re.match(r'^arch:(fdn:pad|b5:slab)|^fdn:pad', t) and b[0] < x - .3 and b[3] > x + .3 and b[2] < z - .3 and b[5] > z + .3 and b[1] < floor + 1 and b[4] > floor - .2]
             if pad: fl = max(b[4] for b in pad)
@@ -106,6 +118,8 @@ def inside(unit, cb, want, hp, feeder, arch=None):
         for iz in range(-80, 81):
             x, z = round(want[0] + ix * .125, 3), round(want[1] + iz * .125, 3); cost = .6 * math.hypot(x - want[0], z - want[1]) + .5 * math.hypot(x - c[0], z - c[2])
             if best and cost >= best[0]: continue
+            cost += ARM(x, z, 242.0)
+            if best and cost >= best[0]: continue
             fl = 242.0; pad = [b for t, b in CELL.get((int(x // 4), int(z // 4)), ()) if re.match(r'^arch:fdn:pad|^fdn:pad', t) and b[0] < x - .3 and b[3] > x + .3 and b[2] < z - .3 and b[5] > z + .3]
             if pad: fl = max(b[4] for b in pad)
             if hits(x - .3, fl + .01, z - .3, x + .3, fl + 5.45, z + .3) or hits(x - .08, fl + 5.4, z - .08, x + .08, 251.2, z + .08): continue
@@ -133,7 +147,7 @@ def inside(unit, cb, want, hp, feeder, arch=None):
     assert best, ('NO STAND (inside)', unit, cb)
     s = best[1]; STANDS.append(s); x, f, z = s['at']; MINE.append([x - .3, f, z - .3, x + .3, f + 5.45, z + .3]); s['cost'] = round(best[0], 2)
     for a, b in zip(s['flex'], s['flex'][1:]): MINE.append([min(a[i], b[i]) - rf for i in range(3)] + [max(a[i], b[i]) + rf for i in range(3)])
-INSIDE = {'VS-S5-11'}; TURNED = {'ACS-S5-S11'}
+INSIDE = {'VS-S5-11'}; TURNED = set()   # (WITHIN: with its set of names below)
 WITHIN = {'VS-S5-1', 'VS-S5-4', 'VS-S5-5', 'VS-S5-8', 'VS-S5-10'}   # (deep in their casings: the stand beside the motor, its conduit through the casing's sheet)
 TAG = {'CP-S5-1A': ('CP-S5-1', 1), 'CP-S5-1B': ('CP-S5-1', 0), 'CP-S5-2A': ('CP-S5-2', 0), 'CP-S5-2B': ('CP-S5-2', 1)}
 for m in EL['motors']:
@@ -143,10 +157,13 @@ for m in EL['motors']:
     if m['unit'] in INSIDE: inside(m['unit'], cb[k], m['box'], m['hp'], m['feeder']); continue
     stand(m['unit'], cb[k], m.get('box') or m['motor'], m['hp'], m['feeder'], 236.4167 if n.startswith('CP') else 242.0, 250.4 if m['unit'] not in WITHIN else 249.0)
 # (v2.18.3: PATH's five, on none of the electrical sheets: the same stands beside them, where there is room; their conduits go up through the floor over the room, to PATH's own panels: ASSUMED)
-for u, want, ins in (('ACS-S5-S11', [66.0, -66.5], True), ('ACS-S5-S6', [61.0, -17.0], False), ('ACS-S5-S7', [84.0, 2.0], True), ('ACR-S5-S6', [88.0, 3.0], True), ('ACR-S5-S7', [91.0, 14.0], False)):
+for u, want, ins in (('VS-S5-S11', [43.4, -78.5], False), ('ACS-S5-S6', [61.0, -17.0], False), ('ACS-S5-S7', [84.0, 2.0], True), ('ACR-S5-S6', [88.0, 3.0], True), ('ACR-S5-S7', [91.0, 14.0], False)):
     cb = boxes(f'mech:fan:{u}:conduit_box')
     if not cb: print('NO MOTOR', u); continue
     (inside if ins else stand)(u, cb[0], want, SC['path'][u]['fan']['hp'], 'PATH')
+# (v2.19.13: and PATH's coil pumps, the same way; 1 1/2 HP like the tower's)
+for u in ('FP-S5-S1W', 'FP-S5-S1E', 'FP-S5-S2W', 'FP-S5-S2E', 'FP-S5-S3'):
+    cb = boxes(f'mech:pump:{u}:conduit_box'); c = [(cb[0][i] + cb[0][i + 3]) / 2 for i in range(3)]; stand(u, cb[0], [c[0], c[2]], 1.5, 'PATH')
 # (v2.19.6, the user's 14c: on the plenum's upper slab, El 249.5, beside the motor on its hung shelf; before, it stood in the air and led to no motor)
 stand('ACR-S5-1', boxes('mech:fan:ACR-S5-1:conduit_box')[0], [-94.3, -37.5], 7.5, 'F-MNS5-2D', 249.5, 259.7)
 
@@ -159,7 +176,7 @@ for f in EL['filters']:
     d = d[0]; FILTERS.append(dict(unit=f['unit'], drive=[round(v, 4) for v in d], feeder=f['feeder']))
 
 # ---- the conduits: from the wireway's side, E-A-3's way, down to the stand
-JOBS = []; SIZE = {'0.75': .044, '1': .055, '1.5': .079, '2': .099, '4': .1875}
+JOBS = []; SIZE = {'2x3.5': .376, '0.75': .044, '1': .055, '1.5': .079, '2': .099, '4': .1875}
 UNIT = {**{s['unit']: s for s in STANDS}}
 def tap(x, z):   # the wireway's side the feeder leaves by, and the way
     if z < 0: return lambda dn: ([x, NW + .25, -76.6 + (.52 if dn > 0 else -.52)], 'z+' if dn > 0 else 'z-')
@@ -182,7 +199,8 @@ for u, s in UNIT.items():
         job(u, [q[1], 262.74, q[2]], 'y-', end, s['size'], [], lo=248.5, pref=257.0, w=5, gap=.14); continue
     if u in SLANT: p = SLANT[u]; job(u, [p[0], SW + .52, p[1]], 'y+', end, s['size'], [], **{'lo': 251.2, **({'pass': '^mech:ahu:VS-S5-9A:(casing|seam)$', 'lo': 249.0} if u == 'VS-S5-9C' else {})}); continue
     P = FE[OF[u]]['p'] if u in OF else [list(EXTRA[u]), [x, z]]
-    if u in ('VS-S5-6',): a, da = [55.62, NW + .3, -76.8], 'x+'
+    if u in ('VS-S5-6',): a, da = [46.92, NW + .3, -76.8], 'x+'
+    elif u == 'E-S5-8': a, da = [45.6, NW + .25, -77.12], 'z-'   # (v2.19.13: from the wireway's shortened end, round VS-S5-S11's fan)
     else: a, da = tap(*P[0])(P[1][1] - P[0][1] or z - P[0][1])
     if u == 'VS-S5-9B': a[1] = 255.45
     if u == 'E-S5-7': a[0] -= .8   # (clear of a light)
@@ -205,7 +223,7 @@ for f in FILTERS:
             if not best or cost < best[0]: best = (cost, r, out, w, g)
     if not best: print('NO SWITCH', u, d); continue
     _, r, out, w, g = best; f.update(box=[round(v, 4) for v in r], out=out, axis=w, side=g); MINE.append(r); top = [(r[0] + r[3]) / 2, r[4], (r[2] + r[5]) / 2]
-    a, da = ([54.6, NW + .3, -76.08], 'z+') if u == 'VS-S5-6' else tap(*P[0])(P[1][1] - P[0][1]); job('LP ' + u, a, da, top, '0.75', [q for q in P[1:-1]], free=.5, gap=.12, **({'lo': 257.0, 'pref': 257.0} if u == 'VS-S5-9B' else {}))
+    a, da = ([46.0, NW + .3, -76.08], 'z+') if u == 'VS-S5-6' else tap(*P[0])(P[1][1] - P[0][1]); job('LP ' + u, a, da, top, '0.75', [q for q in P[1:-1]], free=.5, gap=.12, **({'lo': 257.0, 'pref': 257.0} if u == 'VS-S5-9B' else {}))
 
 # ---- closet C's panels (E-A-86, E-A-115), the pull box over it, the two feeders of the control centres
 CLOSET = dict(rpc=[5.85, 7.55], lpc=[7.9, 9.6], tsc=[10.6, 12.2], z=[2.05, 2.70], erpc=dict(x=[5.385, 5.935], z=[4.85, 6.5]), box=[6.6, 255.7, 2.3, 13.5, 261.35, 4.2])
@@ -221,11 +239,11 @@ TOPROW, LOWROW = 261.0, 260.65; Z0, X0, DZ = 12.97, 7.3, .385; SPLICE = [-102.25
 for row, names in ((TOPROW, ['ESB-14', 'ESB-11', 'ESB-11', 'ESB-10', 'ESB-10', 'ESB-10', 'ESB-6', 'ESB-3', 'controls 22']), (LOWROW, ['ESB-13', 'ESB-11', 'ESB-11', 'ESB-10', 'ESB-10', 'ESB-10', 'ESB-6', 'ESB-3', 'controls 72'])):
     for k, n in enumerate(names):
         z, x = round(Z0 + DZ * k, 4), round(X0 + DZ * k, 4); FESB.append(dict(name=f'F-{n} {len(FESB) + 1}', size={'ESB-14': '2', 'ESB-13': '3', 'ESB-3': '3', 'controls 22': '2', 'controls 72': '3'}.get(n, '3.5'), pts=[[SPLICE[3], row, z], [x, row, z], [x, row, CLOSET['box'][5]]], bend=round(1.5 + DZ * k, 4), bank=1))
-UPRUNS = [dict(name=f'{n} up', size=s, pts=[[11.85 + .45 * (k % 4), CLOSET['box'][4], round(2.46 + .38 * (k // 4), 3)], [11.85 + .45 * (k % 4), 265.2, round(2.46 + .38 * (k // 4), 3)]], bank=1) for k, (n, s) in enumerate([(q['name'], q['size']) for q in FESB] + [('F-SPAR-1', '4'), ('F-SPAL-3', '4')])]
+UPRUNS = [dict(name=f'{n} up', size=s, pts=[[round(11.42 + .45 * (k % 5), 3), CLOSET['box'][4], round(2.46 + .38 * (k // 5), 3)], [round(11.42 + .45 * (k % 5), 3), 265.2, round(2.46 + .38 * (k // 5), 3)]], bank=1) for k, (n, s) in enumerate([(q['name'], q['size']) for q in FESB] + [('F-SPAR-1', '3.5'), ('F-SPAR-1 2nd set', '3.5'), ('F-SPAL-3', '3.5'), ('F-SPAL-3 2nd set', '3.5')])]   # (v2.19.13: the two control centres' feeders come down from substation SS-PA at El 294, E-A-72 rev 1: "2-3 1/2\" C." each)
 MINE += [SPLICE, [SPLICE[3], 260.4, 12.6, X0 + DZ * 8 + .4, 261.36, 16.4], [X0 - .3, 260.4, 4.2, X0 + DZ * 8 + .3, 261.36, 16.4]]
-JOBS += [dict(name='F-SPAR-1', a=[5.0, 251.33, -84.1667], da='y+', b=WAY, db='z+', r=.1875, w=9, lo=250.5, pref=259.5, min=1.6, hw=2.5, gap=.05, size='4', guide=FE['F-SPAR-1']['p'][1:] + [[27.2, -40.6], [26, 10]]),
-         dict(name='F-SPAR-1 b', a=WAY, da='x-', b=[12.4, 260.8, 4.2], db='z-', r=.1875, w=9, lo=259.4, pref=261, min=1.6, hw=2, gap=.05, size='4', guide=[[12.4, 14.0]]),
-         dict(name='F-SPAL-3', a=[34.3, 251.33, 76.18], da='y+', b=[11.6, 260.8, 4.2], db='z-', r=.1875, w=9, lo=250.5, pref=261, min=1.6, hw=2, gap=.05, size='4', guide=FE['F-SPAL-3']['p'][1:]),
+JOBS += [dict(name='F-SPAR-1', a=[5.0, 251.33, -84.1667], da='y+', b=WAY, db='z+', r=.355, w=9, lo=250.5, pref=259.5, min=1.6, hw=2.5, gap=.05, size='2x3.5', guide=FE['F-SPAR-1']['p'][1:] + [[27.2, -40.6], [26, 10]]),
+         dict(name='F-SPAR-1 b', a=WAY, da='x-', b=[12.4, 260.8, 4.2], db='z-', r=.355, w=9, lo=259.4, pref=261, min=1.6, hw=2, gap=.05, size='2x3.5', guide=[[12.4, 14.0]]),
+         dict(name='F-SPAL-3', a=[34.3, 251.33, 76.18], da='y+', b=[11.6, 260.8, 4.2], db='z-', r=.355, w=9, lo=250.5, pref=261, min=1.6, hw=2, gap=.05, size='2x3.5', guide=FE['F-SPAL-3']['p'][1:]),
          dict(name='ERPCSL5A', a=[5.66, 248.6, 5.66], da='y+', b=[7.2, 257.0, 4.2], db='z-', r=.1875, w=3, lo=249, pref=257, min=1.2, hw=2, gap=.03, size='4', guide=[])]
 
 # ---- what hangs on walls and casings: the nearest clear place on a face to where the sheet has it; [middle on the face, its way out]
@@ -296,11 +314,12 @@ for q in EL['sump']:
 
 # ---- the temperature control panels' lighting (circuit 8 of each control centre's own panel): from the wireway's nearest point (the way ASSUMED)
 for k, t in enumerate(TCP):
+    if t['units'][0] == 'ACS-S5-S7': continue   # (from the panel on the column's other side: TIE)
     x, z = sum(t['x']) / 2, sum(t['z']) / 2; top = [x, 242 + .33 + 6.6, z]; near = None
     for f in range(0, 200):
         if z < 0: px = -70 + f * .6; pz = -76.6; 
         else: px = -81 + f * .85; pz = 77.6 if px < -1.5 else 87.5
-        if px > (55 if z < 0 else 80) or -41 < px < -4 and z > 0 or -1.5 <= px < 9 and z > 0: continue
+        if px > (46 if z < 0 else 80) or -41 < px < -4 and z > 0 or -1.5 <= px < 9 and z > 0: continue
         if any(math.hypot(px - j['a'][0], pz - j['a'][2]) < 1.1 for j in JOBS): continue
         d = abs(px - x) + abs(pz - z)
         if near is None or d < near[0]: near = (d, px, pz)
@@ -308,13 +327,18 @@ for k, t in enumerate(TCP):
     if abs(z + 76.6) < .5: a, da = [x, NW, z], 'y-'   # (right under the wireway)
     job('TCP %d' % (k + 1), a, da, top, '0.75', [], w=8, free=.6)
 
+TIE = dict(name='TCP 12', size='0.75', pts=[[65.6, 248.93, -1.7], [65.6, 250.5, -1.7], [64.5, 250.5, -1.7], [64.5, 250.5, -6.96], [65.6, 250.5, -6.96], [65.6, 248.93, -6.96]])   # (v2.19.13: round column 708, ASSUMED)
+
+# (which way each station's plate looks: away from its motor where one can stand there, else to where one can)
+for s in STANDS:
+    x, y, z = s['at']; q = SEES(x, z); away = [k for k, v in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))) if v == (-s['side'][0], -s['side'][2])]; k = away[0] if away and next(c for c, j in q if j == away[0]) <= q[0][0] + .1 else q[0][1]; s['face'] = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]][k]
 if __name__ == '__main__':
     # (no conduit through the block round columns 1201-1206)
     print(len(STANDS), 'stands,', len(FILTERS), 'filters,', len(JOBS), 'conduits'); json.dump([list(b) for b in MINE] + [[x - 1.6, 242, 71.0, x + 1.6, 262.7, 74.3] for x in (-70, -50, -30, -10, 10, 30)], open(SITE + 'laid_p.json', 'w')); JOBS.sort(key=lambda j: -j['r']); json.dump(JOBS, open(SITE + 'jobs_p.json', 'w'))
     r = subprocess.run(['node', '--max-old-space-size=6000', 'tools/plans/route3d.mjs', SITE + 'jobs_p.json', SITE + 'out_p.json', SITE + 'laid_p.json'], capture_output=True, text=True); print(r.stdout[-9000:], r.stderr[-600:]); O = R(SITE + 'out_p.json')
     print('no way:', [k for k, v in O.items() if not v])
     RUNS = [dict(name=j['name'], size=j['size'], pts=O[j['name']]) for j in JOBS if O[j['name']]]
-    RUNS += FESB + UPRUNS
+    RUNS += FESB + UPRUNS + [TIE]
     for k in ('rpc', 'lpc'): RUNS.append(dict(name=k.upper() + 'SL5A', size='2' if k == 'rpc' else '2.5', pts=[[round(sum(CLOSET[k]) / 2, 3), 248.6, 2.5], [round(sum(CLOSET[k]) / 2, 3), CLOSET['box'][1], 2.5]]))
     one, two = (next((q for q in RUNS if q['name'] == n), None) for n in ('F-SPAR-1', 'F-SPAR-1 b'))
     if one and two: one['pts'] += two['pts'][1:]; RUNS.remove(two)

@@ -161,8 +161,9 @@ def build():
     for l in info.get('lifts', []):
         a = eas.spawn_actor_from_class(unreal.WTCLift, v3(l['controls'][0]['at'])); a.set_actor_label(l['name']); a.set_folder_path('Elevators'); names = sorted({p['glow'] for p in l['pieces'] if p['glow']})
         for k, v in (('label', l['name']), ('circuit', l['circuit']), ('car', [struct(unreal.WTCLiftPart, piece=piece[q['mesh']], a=float(q['a']), b=float(q['b']), z0=float(q['z0']), z1=float(q['z1'])) for q in l['car']]), ('doors', [D[i] for i in l['doors']]),
-                     ('controls', [struct(unreal.WTCLiftControl, id=c['id'], label=c['label'], move=c['move'], at=v3(c['at']), out=v3(c['out']), r=float(c['r']), pieces=[piece[p['mesh']] for p in l['pieces'] if p['control'] == i], way=float(c['way']), far=float(c['far']), both=bool(c['both']), slide=v3(c['slide']),
+                     ('controls', [struct(unreal.WTCLiftControl, id=c['id'], label=c['label'], move=c['move'], at=v3(c['at']), out=v3(c['out']), r=float(c['r']), pieces=[piece[p['mesh']] for p in l['pieces'] if p['control'] == i], way=float(c['way']), far=float(c['far']), both=bool(c['both']), slide=v3(c['slide']), rides=c.get('rides', ''),
                                           pivot=v3(c['pivot']), axis=v3(c['axis']), swing=float(c['swing']), cord=[piece[n] for n in c['cord']], cord_a=v3(c['cord_a']), cord_b=v3(c['cord_b']), through=[v3(p) for p in c['through']]) for i, c in enumerate(l['controls'])]),
+                     ('floors', [struct(unreal.WTCLiftFloor, name=f['n'], y=float(f['y']), stop=bool(f['stop'])) for f in l['floors']]),   # v2.19.13
                      ('spins', [struct(unreal.WTCLiftSpin, pieces=[piece[n] for n in q['meshes']], axis=v3(q['axis']), r=float(q['r'])) for q in l.get('spins', [])]),
                      ('glows', [struct(unreal.WTCLiftGlow, name=g, pieces=[piece[p['mesh']] for p in l['pieces'] if p['glow'] == g]) for g in names])): a.set_editor_property(k, v)
         log(f"elevator: {l['name']}, {len(l['controls'])} controls, {len(names)} kinds of lamps ({', '.join(names)}), {len(l['pieces'])} pieces")
@@ -176,11 +177,12 @@ def build():
     a.set_editor_property('alarms', [struct(unreal.WTCAlarm, id=q['id'], unit=q['unit'], casing=bool(q['casing']), stops=q['stops'], cross=q['cross']) for q in info.get('alarms', [])])   # v2.17.3
     # v2.18.2: the gauges' pointers, what sounds, the pipes' net
     a.set_editor_property('needles', [struct(unreal.WTCNeedle, unit=q['unit'], reads=q['reads'], pieces=[piece[m] for m in q['meshes']], at=v3(q['at']), axis=v3(q['axis'])) for q in info.get('needles', [])])
-    a.set_editor_property('sounders', [struct(unreal.WTCSounder, kind=q['kind'], of=q['of'], at=v3(q['at']), out=v3(q.get('out', (0, 0, 0))), layer=q.get('layer', '')) for q in info.get('sounders', [])]); net = info.get('net') or dict(joins=[], valves=[], sources=[], loads=[])
+    a.set_editor_property('sounders', [struct(unreal.WTCSounder, kind=q['kind'], of=q['of'], at=v3(q['at']), out=v3(q.get('out', (0, 0, 0))), layer=q.get('layer', ''), size=float(q.get('size', 0))) for q in info.get('sounders', [])]); net = info.get('net') or dict(joins=[], valves=[], sources=[], loads=[])
     a.set_editor_property('net_joins', [struct(unreal.WTCNetJoin, a=j[0], b=j[1]) for j in net['joins']] + [struct(unreal.WTCNetJoin, a=v[0], b=v[1], valve=v[2]) for v in net['valves']])
     # v2.19.1: what is heard along its length, and where the air is
-    a.set_editor_property('lines', [struct(unreal.WTCLine, kind=q['kind'], unit=q['unit'], layer=q['layer'], size=float(q['size']), pts=[v3(p) for p in q['pts']]) for q in info.get('lines', [])])
+    a.set_editor_property('lines', [struct(unreal.WTCLine, kind=q['kind'], unit=q['unit'], layer=q['layer'], size=float(q['size']), node=int(q.get('node', -1)), pts=[v3(p) for p in q['pts']]) for q in info.get('lines', [])])
     a.set_editor_property('zones', [struct(unreal.WTCZone, kind=q['kind'], min=v3(q['min']), max=v3(q['max'])) for q in info.get('zones', [])])
+    a.set_editor_property('screens', [struct(unreal.WTCScreen, of=q['of'], own=q['own'], at=v3(q['at']), right=v3(q['right']), out=v3(q['out']), w=float(q['w']), h=float(q['h']), line=float(q['line']), layer=q.get('layer', '')) for q in info.get('screens', [])])   # v2.19.13
     a.set_editor_property('net_sources', net['sources']); a.set_editor_property('net_loads', [struct(unreal.WTCNetLoad, at=l[0], name=l[1]) for l in net['loads']])
     log(f"the plant: {len(a.get_editor_property('items'))} valves and switches, {len(a.get_editor_property('rotors'))} machines, {len(a.get_editor_property('vents'))} grilles, {len(a.get_editor_property('feeds'))} feeds")
     olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]

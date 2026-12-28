@@ -197,7 +197,11 @@ function flash(w: World, n: string, c: V3, way: 'x' | 'z', foot: number) {
 export const FT_N: V3 = [-24.45, yOf(257.0), -37], FT_S: V3 = [99.75, yOf(245.2), 31.7];
 /** the coil pumps: the middle of the base, the way from the motor to the suction, gpm (M-A-143 rev 5: 30 ft, model 1 1/2 HP-91; E-A-2 calls that schedule's pump 2 of ACS-S5-3 FP-S5-3 and its pump 3 FP-S5-5: kept here, one name to a pump) */
 export const PUMPS: { n: string; at: [number, number]; way: [number, number]; y: number; gpm: number }[] = [
-  { n: 'FP-S5-1', at: [-78.95, -45.0], way: [1, 0], y: 0, gpm: 40 }, { n: 'FP-S5-2', at: [-11.85, -63.2], way: [1, 0], y: 0, gpm: 20 }, { n: 'FP-S5-3', at: [29.6, -64.6], way: [-1, 0], y: 0, gpm: 20 }, { n: 'FP-S5-5', at: [40.5, 65.0], way: [0, -1], y: 0, gpm: 60 }];
+  { n: 'FP-S5-1', at: [-78.95, -45.0], way: [1, 0], y: 0, gpm: 40 }, { n: 'FP-S5-2', at: [-11.85, -63.2], way: [1, 0], y: 0, gpm: 20 }, { n: 'FP-S5-3', at: [29.6, -64.6], way: [-1, 0], y: 0, gpm: 20 }, { n: 'FP-S5-5', at: [40.5, 65.0], way: [0, -1], y: 0, gpm: 60 },
+  // v2.19.13: VS-S5-S11's two, one at each side (M-J-35 rev 1: "coil pump, type FP-S5-S1"; their gallons ASSUMED)
+  { n: 'FP-S5-S1W', at: [42.7, -69.45], way: [0, 1], y: 0, gpm: 60 }, { n: 'FP-S5-S1E', at: [65.95, -72.45], way: [-1, 0], y: 0, gpm: 60 },
+  // (and the mezzanine's two, "type FP-S5-S2", and the offices' one, "type FP-S5-S3": items 49d, 50c; the mezzanine's east one is only faint on the sheet)
+  { n: 'FP-S5-S2W', at: [41.85, -9.2], way: [0, 1], y: 0, gpm: 40 }, { n: 'FP-S5-S2E', at: [66.6, 9.7], way: [0, 1], y: 0, gpm: 40 }, { n: 'FP-S5-S3', at: [69.1, -24.8], way: [0, 1], y: 0, gpm: 20 }];
 export function buildGear(w: World): string {
   let n = 0; for (const c of CABS) { cabinet(w, c); frame(w, c); n++; }
   inline(w); for (const p of PUMPS) pump(w, p.n, p.at, FLOOR + p.y, p.way, p.gpm);

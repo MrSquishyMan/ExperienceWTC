@@ -31,9 +31,9 @@ def duct(name, what, nodes, size, **k):
     sh = set(k.pop('shift', []))   # a leg a little off its way (a taper drawn to one side, a small rise) keeps the way and shifts aside
     for i, (a, b) in enumerate(zip(P, P[1:])):
         v = [abs(b[j] - a[j]) for j in (0, 1, 2)]; m = max(v); o = math.hypot(*[q for q in v if q is not m][:2]) if v.count(m) == 1 else m
-        if 1e-6 < o < 0.27 * m: sh.add(i)
+        if 1e-6 < o < 0.27 * m and i not in k.get('own', ()): sh.add(i)   # (`own`: legs that do run at that small angle)
     if sh: k['shift'] = sorted(sh)
-    OUT.append(dict(name=name, what=what, pts=[[round(p[0], 4), round(p[2] - 302, 4), round(p[1], 4)] for p in P], size=[[i, round(a / 12, 4), round(b / 12, 4)] for i, a, b in size], **{q: v for q, v in k.items() if q != 'loose'})); return P
+    OUT.append(dict(name=name, what=what, pts=[[round(p[0], 4), round(p[2] - 302, 4), round(p[1], 4)] for p in P], size=[[i, round(a / 12, 4), round(b / 12, 4)] for i, a, b in size], **{q: v for q, v in k.items() if q not in ('loose', 'own')})); return P
 def inches(f): return f['wide'] * 12 - 0.6, f['long'] * 12 - 0.6
 OUTW = 106.83   # (v2.18.0: what leaves through the perimeter walls ends 1'-6" beyond the outer block)
 LOW = 251.95   # (S5-3: what leaves for Sub-level 5 has its top right under the slab of Sub-level 4, El 252)
@@ -87,7 +87,7 @@ duct('ACR-S5-2', 'to where its discharge splits', [(x0, z0, e0), (x0 - 0.7, None
 duct('ACR-S5-2, to ACS-S5-2', "over to ACS-S5-2's casing (46 x 28, 72 x 20)", [(-8.0, -95.75, EC), (-9.8, -95.35, EC), (-12.83, None, EC), (None, None, 259.8), (None, -79.7, 259.8), (-13.05, -75.8, 259.8), (None, -59.0, 259.8), (-14.7, -52.0, 259.47), (None, -45.3, 259.47), (None, None, 251.6), (None, -45.35, 249.5)], [(0, 31.8, 43), (1, 28, 43), (3, 28, 46), (7, 20, 72), (10, 38, 72)], r=0.8, shift=[0, 4, 6, 9], square=[8], loose=True, plain=[0, 1])
 duct('ACR-S5-2, spill', 'the rest up by the north wall (43 x 48, 68 x 20)', [(-8.0, -98.42, EC), (-11.0, -99.7, EC), (-15.0, None, EC), (None, None, 251.7), (None, -100.85, 255.8), (None, None, TOP)], [(0, 31.8, 43), (1, 48, 43), (4, 20, 68)], r=0.5, shift=[0, 3], loose=True, plain=[0, 1, 2])
 box('ACR-S5-2, inlet box', "the box before the fan's inlet, its two returns into it", [(-3.4, -101.15), (2.95, -101.15), (2.95, -98.55), (-3.4, -98.55)], 242.6, 250.6)
-duct('ACR-S5-2, inlet', "from the box to the fan's inlet", [(0.3, -96.88, 245.42), (None, -98.55, 245.42)], [(0, 42, 42)], start='flex', plain=[0], hang=False)
+duct('ACR-S5-2, inlet', "from the box to the fan's inlet", [(0.3, -96.82, 245.42), (None, -98.55, 245.42)], [(0, 42, 42)], start='flex', plain=[0], hang=False)
 duct('ACR-S5-2, return', "from the substations and pump rooms down into the fan's box (46 x 24)", [(-12.65, -98.65, TOP), (None, None, 256.9), (-8.4, None, 256.9), (-4.4, -100.15, 256.9), (-0.7, None, 256.9), (None, None, 250.6)], [(0, 46, 24)], side=[1, 0, 0], r=0.35, shift=[2], loose=True, vds=[[4, 3.4]])
 duct('ACR-S5-2, 25 x 13', "out of the fan's box, east and up by 1108's exhaust (25 x 13)", [(2.05, -100.1, 250.6), (None, None, 257.85), (4.6, None, 257.85), (10.0, None, 253.75), (12.0, None, 253.75), (18.0, -93.0, 253.75), (39.9, None, 253.75), (45.9, None, 256.0), (55.2, None, 256.0), (None, -98.1, 256.0), (None, None, TOP)], [(0, 13, 25)], side=[1, 0, 0], square=[1, 9, 10], shift=[2, 6], r=0.5, loose=True, plain=[1, 9], vds=[[0, 1.2]])
 z1 = U('u3', 300, 480)[1]
@@ -161,20 +161,34 @@ duct('VS-S5-7, east, straight', 'mechanical room ventilation, the middle 17, out
 duct('VS-S5-7, east, north', 'mechanical room ventilation, 21 of the 48, north by the reducing station (24 x 20, 20 x 15)', [(81.6, z0 - 1.41, E7E), (85.6, None, E7E), (None, 55.4, E7E), (85.7, 53.7, E7E), (None, 48.4, E7E), (86.45, 45.9, E7E), (None, 44.4, E7E), (None, None, 252.8), (87.5, None, 252.8), (88.5, None, 252.8)], [(0, 20.6, 18.8), (3, 39, 18.8), (5, 20, 15), (9, 14, 36)], square=[1, 6, 7], plain=[0, 1, 5, 7], shift=[2, 4], end='grille', loose=True, vds=[[3, 1.0]], regs=[[3, 3.7, 'B', 2, 2, '24 x 24, 2000 cfm']])
 duct('VS-S5-7, east, south', 'mechanical room ventilation, 10 of the 48, south (20 x 16)', [(81.6, z0 + 1.58, E7E), (83.4, z0 + 2.1, E7E), (86.4, None, E7E), (None, 68.25, E7E)], [(0, 9.6, 18.8), (2, 20, 16)], r=0.35, swell=[2], plain=[0], shift=[0], end='cap', loose=True, bare=[[2, 3.5, 9]], regs=[[2, 5.9, 'L', 3, 1.17, '36 x 14, 2000 cfm']])
 # ---------------------------------------------------------------- PATH's five machines (v2.18.3): "not in contract", drawn on M-A-2 rev 4 and M-A-3 rev 7; levels M-A-4 S5-2, S5-11, M-A-5 S5-7
-# ACS-S5-S11, the track's supply: 92 x 76 across the north-east corner, down in the corner, split in two 38 x 92 that leave low through the east wall ("E.S.", "F.D. & A.D.")
-F = fan('ACS-S5-S11'); a, b = inches(F); x0, z0, e0 = F['p']; XB, ZB1 = 98.05, -89.6
-duct('ACS-S5-S11', 'PATH track supply (92 x 76)', [(x0, z0, e0), (x0 + 0.4, z0 - 0.6928, e0), (x0 + 3.1, z0 - 5.3694, 255.28), (x0 + 3.95, z0 - 6.8416, 255.28), (91.6, ZB1, 255.28), (XB, ZB1, 255.28), (None, None, 251.2)], [(0, a, b), (2, 92, 76)], start='flex', r=0.6, square=[5], shift=[1], loose=True)
-LO = 246.1   # (the low part, 7'-8" high: El 242.15 - 249.8; no section shows it: ASSUMED, under VS-S5-6's duct, which rises 7" to its riser)
-box('ACS-S5-S11, the foot of its drop', 'PATH track supply, the drop closed below, open to the south', [(XB - 41 / 12, ZB1 - 46 / 12), (XB + 41 / 12, ZB1 - 46 / 12), (XB + 41 / 12, ZB1 + 46 / 12), (XB - 41 / 12, ZB1 + 46 / 12)], LO - 46 / 12, 251.2)
-duct('ACS-S5-S11, east', 'PATH track supply, through the east wall (38 x 92)', [(XB + 20.3 / 12, ZB1 + 46 / 12, LO), (None, -83.5, LO), (OUTW, None, LO)], [(0, 37.8, 92)], square=[1], plain=[0])
-duct('ACS-S5-S11, south', 'PATH track supply, south and through the east wall (38 x 92)', [(XB - 20.3 / 12, ZB1 + 46 / 12, LO), (None, -75.9, LO), (OUTW, None, LO)], [(0, 37.8, 92)], r=0.8, plain=[])
+# VS-S5-S11, the track's supply (v2.19.13, the user's 51): PATH's own contract, M-J-35 rev 1 (the ways and sizes), M-J-36 S5-1, S5-2, S5-3 (the heights: every top at El 258.35).  M-A-2 and M-A-3 had it otherwise ("not in contract").
+#   East off its fan, north-east 104 x 70, split 49 / 55: the 55 x 70 east and down in the bay south of 206, out low through the east wall (50 x 78); the 49 x 70 on to 65 x 55, split 34 / 31: 42 x 50 north
+#   through the wall between 157 and 159, 60 x 28 north, east and up by 201 and out through the east wall (28 x 60)
+F = fan('VS-S5-S11'); a, b = inches(F); x0, z0, e0 = F['p']; T11 = 258.35; ca, sa = 0.9373, 0.3486
+XV = 69.98; al = lambda P, d: (P[0] + ca * d, P[1] - sa * d); of = lambda P, d: (P[0] + sa * d, P[1] + ca * d)   # (along the slant; off it, southward)
+C1 = al((XV, z0), 17.15); BJ = al((XV, z0), 9.65); A1 = al((XV, z0), 2.1)
+duct('VS-S5-S11', 'PATH track supply (104 x 70)', [(x0, z0, e0), (x0 + 1.4, None, e0), (XV, None, e0), (*A1, e0), (*BJ, T11 - 35 / 12), (*C1, T11 - 35 / 12)], [(0, a, b), (4, 104, 70)], start='flex', r=0.6, shift=[3], loose=True)
+S1 = of(C1, 49 / 24); V1 = al(S1, (S1[1] + 82.7) / sa)
+XR = 99.25
+duct('VS-S5-S11, east', 'PATH track supply, the 55 of the 104, east (55 x 70)', [(*S1, T11 - 35 / 12), (*V1, T11 - 35 / 12), (XR - 29 / 12, -82.7, T11 - 35 / 12)], [(0, 54.8, 70)], r=1.5, plain=[0], loose=True)
+box('VS-S5-S11, east, its turn down', 'PATH track supply, where it turns down (vaned)', [(XR - 29 / 12, -82.7 - 27.4 / 12), (XR + 29 / 12, -82.7 - 27.4 / 12), (XR + 29 / 12, -82.7 + 27.4 / 12), (XR - 29 / 12, -82.7 + 27.4 / 12)], T11 - 70 / 12, T11)
+LO, LH = 242.47, 78 / 12
+duct('VS-S5-S11, east, down', 'PATH track supply, straight down (55 x 58)', [(XR, -82.7, T11 - 70 / 12), (None, None, LO + LH)], [(0, 58, 54.8)], side=[1, 0, 0], plain=[0])
+box('VS-S5-S11, east, its foot', 'PATH track supply, the drop closed below, open to the south', [(XR - 29 / 12, -82.7 - 27.4 / 12), (XR + 29 / 12, -82.7 - 27.4 / 12), (XR + 29 / 12, -82.7 + 27.4 / 12), (XR - 29 / 12, -82.7 + 27.4 / 12)], LO, LO + LH)
+duct('VS-S5-S11, east, low', 'PATH track supply, south and out through the east wall between 206 and 209 (50 x 78)', [(XR - 4 / 12, -82.7 + 27.4 / 12, LO + LH / 2), (None, -75.0, None), (OUTW, None, None)], [(0, 50, 78)], square=[1])
+N1 = of(C1, -55 / 24); N2 = of(al(N1, 4.1), -8 / 12); N3 = al(N2, 2.45)
+duct('VS-S5-S11, north', 'PATH track supply, the 49 of the 104 (49 x 70, 65 x 55)', [(*N1, T11 - 35 / 12), (*N2, T11 - 27.5 / 12), (*N3, T11 - 27.5 / 12)], [(0, 48.8, 70), (1, 65, 55)], lean=[0], loose=True)
+M1 = of(N3, -15.5 / 12); XN = 93.12; V2 = al(M1, (XN - M1[0]) / ca)
+duct('VS-S5-S11, north, out', 'PATH track supply, north and out through the wall between 157 and 159 (34 x 55, 42 x 50)', [(*M1, T11 - 27.5 / 12), (*V2, None), (None, -93.6, None), (93.55, -98.55, T11 - 26.4 / 12), (None, -OUTW, None)], [(0, 33.8, 55), (3, 42, 50)], r=0.9, shift=[2], plain=[0], loose=True, vds=[[3, 2.0]])
+M2 = of(N3, 17 / 12); J1 = (95.95, -90.95); J2 = (98.28, -96.95); V3 = al(M2, 4.21)
+duct('VS-S5-S11, corner', 'PATH track supply, north, east and up by 201, out through the east wall at the ceiling (31 x 55, 60 x 28, 28 x 60; 15" lower than drawn there, under the strut across the corner: ASSUMED)', [(*M2, T11 - 27.5 / 12), (*V3, None), (*J1, None), (*J2, T11 - 14 / 12), (J2[0] + 0.208 * 3.37, -100.25, None), (103.3, None, None), (None, None, 259.88), (OUTW, None, None)], [(0, 30.8, 55), (3, 60, 28)], r=0.58, lean=[2], own=[1, 2, 3], square=[5, 6], plain=[0], loose=True)
 # ACS-S5-S6, the mezzanine's supply: 64 x 86 east, parted top and bottom: 78 x 40 up by the east wall, 72 x 44 south and up
 F = fan('ACS-S5-S6'); a, b = inches(F); x0, z0, e0 = F['p']; EM = 256.3; XS = 66.0
 duct('ACS-S5-S6', 'PATH mezzanine supply (64 x 86)', [(x0, z0, e0), (None, None, e0 + 0.8), (None, None, 257.05), (60.5, None, 257.05), (63.6, None, EM), (XS, None, EM)], [(0, b, a), (4, 64, 86)], start='flex', side=[0, 0, 1], square=[2], shift=[3])
 top, bot = EM + 21.6 / 12, EM - 21.6 / 12
 duct('ACS-S5-S6, top', 'PATH mezzanine supply, up by the east wall (78 x 40)', [(XS, z0, top), (69.1, None, top), (84.05, -25.2, top), (100.165, None, top), (None, None, TOP)], [(0, 64, 42.9), (1, 78, 40)], r=0.5, square=[3], loose=True)
 duct('ACS-S5-S6, bottom', 'PATH mezzanine supply, south and up by the east wall (72 x 44)', [(XS, z0, bot), (70.4, None, bot), (None, 14.5, bot), (91.4, 27.0, bot), (None, 37.0, bot), (None, 44.5, 257.35), (None, 65.0, 257.35), (100.09, None, 257.35), (None, None, TOP)], [(0, 64, 42.9), (1, 72, 42.9), (5, 72, 39)], r=0.6, square=[1, 7], loose=True)
-# ACR-S5-S6, the mezzanine's return: two 72 x 30 down by the east wall and into its box; its fan's 78 x 54 west: to ACS-S5-S6's roof (144 x 42) and north over the plenum to ACS-S5-S11's
+# ACR-S5-S6, the mezzanine's return: two 72 x 30 down by the east wall and into its box; its fan's 78 x 54 west: to ACS-S5-S6's roof (144 x 42) and north over the plenum to VS-S5-S11's
 RX, RE = 94.6, 259.95
 duct('ACR-S5-S6, north return', 'PATH mezzanine return, from the north (72 x 30)', [(100.0, -54.9, TOP), (None, None, RE), (RX, None, RE), (None, -46.5, RE), (None, -41.0, 254.9), (None, -6.7, 254.9), (None, None, 252.6)], [(0, 30, 72)], side=[1, 0, 0], square=[1, 2, 5], shift=[3])
 duct('ACR-S5-S6, south return', 'PATH mezzanine return, from the south (72 x 30)', [(100.4, 25.0, TOP), (None, None, RE - 0.1), (RX, None, RE - 0.1), (None, 6.45, RE - 0.1), (None, None, 252.6)], [(0, 30, 72)], side=[1, 0, 0], square=[1, 2, 3])
@@ -182,8 +196,8 @@ F = fan('ACR-S5-S6'); a, b = inches(F); x0, z0, e0 = F['p']; EW = 258.8
 duct('ACR-S5-S6', 'PATH mezzanine return, west (78 x 54; 74 between the seats of the beams at 708 and 807: ASSUMED)', [(x0, z0, e0), (None, None, e0 + 0.8), (None, None, EW), (43.0, None, EW)], [(0, a, b), (2, 74, 54)], start='flex', square=[2], side=[0, 0, 1], end='cap', plain=[0, 1], bare=[[2, x0 - 67.1, x0 - 65.0], [2, x0 - 59.5, x0 - 42.9]])
 duct('ACR-S5-S6, to ACS-S5-S6', 'PATH mezzanine return, down into the mezzanine supply (144 x 42)', [(53.2, z0 + 37 / 12, 259.05), (None, 15.0, 259.05), (None, None, 252.6)], [(0, 144, 42)], square=[1])
 # (north: 96 x 54, flat enough to pass under ACS-S5-5's 60 x 14 (El 258.4) and over the plenum's roof, then over its guard rail and down: M-A-3; how it passes the two is ASSUMED)
-duct('ACR-S5-S6, to ACS-S5-S11', 'PATH mezzanine return, north and down into the track supply (136 x 40)', [(47.9, z0 - 37 / 12, EW), (None, -14.1, EW), (49.4, -16.7, EW), (54.0, -24.673, 256.45), (55.4, -27.1, 256.45), (None, -38.4, 256.45), (None, -41.9, 258.72), (None, -44.85, 258.72), (None, None, 252.6)],
-     [(0, 96, 52), (3, 120, 40), (6, 130, 23.4), (8, 130, 38)], square=[7], loose=True, r=0.4)
+duct('ACR-S5-S6, to VS-S5-S11', 'PATH mezzanine return, north and down into the track supply (136 x 40)', [(47.4, z0 - 37 / 12, EW), (None, -14.1, EW), (48.9, -16.7, EW), (53.5, -24.673, 256.45), (54.9, -27.1, 256.45), (None, -38.4, 256.45), (None, -41.9, 257.95), (None, -44.85, 257.95), (None, None, 254.49)],   # (v2.19.13: its last part and its drop 136 x 40 as M-J-35 rev 1 and M-J-36 S5-2; 1 ft lower than there, under the standpipe to 509: ASSUMED)
+     [(0, 96, 52), (3, 120, 40), (6, 136, 40)], square=[7], loose=True, r=0.4)
 # ACS-S5-S7, the offices' and lockers' supply: up leaning north out of its casing, 78 x 36 north-east and up by the east wall
 F = fan('ACS-S5-S7'); a, b = inches(F); x0, z0, e0 = F['p']; E7 = 258.1; dz = F['dir'][1] / F['dir'][2]; zt = z0 + dz * (E7 - e0)
 duct('ACS-S5-S7', 'PATH offices and lockers supply (78 x 36)', [(x0, z0, e0), (None, z0 + dz * 2.1, e0 + 2.1), (None, zt, E7), (None, 68.6 - x0, E7), (68.6 + 15.3, -15.3, E7), (100.165, None, E7), (None, None, TOP)], [(0, a, b), (2, 78, 36)], start='flex', r=0.33, square=[5], loose=True, plain=[0],
@@ -279,7 +293,7 @@ box('ACR-S5-3, where it parts', 'where it parts to ACS-S5-3 and VS-S5-5', [(21.8
 duct('ACR-S5-3, to ACS-S5-3', "down into ACS-S5-3's casing (36 x 18, 42 x 21, its automatic louver damper)", [(24.8, -45.7, 254.4), (31.75, None, 254.4), (None, None, 253.2), (None, None, 251.2), (None, None, 249.52)], [(0, 36, 18), (3, 24, 42)], square=[1], plain=[1, 3], loose=True)
 duct('ACR-S5-3, to VS-S5-5', "down into VS-S5-5's casing (36 x 18)", [(21.8, -45.7, 254.4), (12.25, None, 254.4), (None, None, 253.6), (None, None, 252.8), (None, None, 252.45)], [(0, 36, 18), (3, 36, 42)], square=[1], plain=[1, 3], loose=True)
 box('ACR-S5-3, inlet box', "the box before the fan's inlet, its return into it", [(31.5, -73.5), (34.6, -73.5), (34.6, -72.0), (31.5, -72.0)], 242.8, 247.5)
-duct('ACR-S5-3, inlet', "from the box to the fan's inlet", [(33.4, -70.56, 245.02), (None, -72.0, 245.02)], [(0, 28, 28)], start='flex', plain=[0], hang=False)
+duct('ACR-S5-3, inlet', "from the box to the fan's inlet", [(33.4, -70.49, 245.02), (None, -72.0, 245.02)], [(0, 28, 28)], start='flex', plain=[0], hang=False)
 duct('ACR-S5-3, return riser', "up from the box before the fan's inlet (16 x 37, 42 x 37)", [(33.05, -72.75, 247.5), (None, None, 252.6), (None, -72.25, 256.9), (None, None, 258.18)], [(0, 37, 15), (2, 37, 41.8)], side=[1, 0, 0], shift=[1], plain=[2])
 box('ACR-S5-3, return corner', 'where its return turns down', [(31.5, -74.05), (34.6, -74.05), (34.6, -70.55), (31.5, -70.55)], 258.18, 259.52)
 duct('ACR-S5-3, return', 'return from the loading dock (42 x 16)', [(34.6, -72.3, 258.85), (44.5, None, 258.85), (None, -51.15, 258.85), (68.9, None, 258.85), (None, -25.5, 258.85), (None, None, 262.75)], [(0, 42, 16)], square=[4], r=2.0, loose=True)

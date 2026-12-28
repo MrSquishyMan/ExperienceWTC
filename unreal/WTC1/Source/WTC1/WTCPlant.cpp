@@ -4,6 +4,7 @@
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/RectLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
 #include "Engine/RectLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
@@ -27,7 +28,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogWTCPlant, Log, All);
 namespace
 {
 	constexpr float FT = 30.48f;
-	constexpr float UP_S = 7.f, DOWN_S = 18.f;      // ASSUMED: a belted fan comes up to its speed, and runs down
+	constexpr float UP_S = 10.f, DOWN_S = 25.f;     // ASSUMED: a belted fan comes up to its speed, and runs down (v2.19.13, the user: "a touch longer")
+	constexpr double SLAB = (263.0 - 302.0) * FT;   // B4's slab: what is on its other side is all but gone (v2.19.13)
 	constexpr double SEEN = 60.0 * FT;              // a wheel farther off is not turned: it cannot be made out
 	constexpr double MOTES = 45.0 * FT;             // the dust farther off is not drawn
 	constexpr double PER_SQFT = 2.5;                // specks to a square foot of a grille, 24 at least, 120 at most (ASSUMED: what the eye can follow)
@@ -92,6 +94,18 @@ void AWTCPlant::BeginPlay()
 		C->SetCustomPrimitiveDataFloat(0, 0.f);
 		C->SetVisibility(false);
 		Air.Add(C);
+	}
+	// v2.19.13: the fire alarm's displays: a line of text for each of theirs, dark on the display's own light face
+	UMaterialInterface* Ink = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/EngineMaterials/DefaultTextMaterialOpaque.DefaultTextMaterialOpaque"));
+	for (const FWTCScreen& Q : Screens) for (int32 K = 0; K < (Q.Own.IsEmpty() ? 2 : 1); ++K)
+	{
+		UTextRenderComponent* T = NewObject<UTextRenderComponent>(this);
+		T->SetMobility(EComponentMobility::Movable); T->SetupAttachment(RootComponent); T->SetUsingAbsoluteLocation(true); T->SetUsingAbsoluteRotation(true); T->SetUsingAbsoluteScale(true); if (Ink) T->SetTextMaterial(Ink);
+		T->SetCollisionEnabled(ECollisionEnabled::NoCollision); T->SetCastShadow(false); T->SetTextRenderColor(FColor(16, 18, 12)); T->SetWorldSize(Q.H * 1.45f); T->SetVerticalAlignment(EVRTA_TextCenter); T->SetHorizontalAlignment(Q.Own.IsEmpty() ? EHTA_Left : EHTA_Center); T->SetText(FText::GetEmpty()); T->RegisterComponent();
+		// (a text's front looks along its X, its lines run along -Y as it is read: Y to the left)
+		const FVector Up = FVector::CrossProduct(Q.Right, Q.Out).GetSafeNormal().Z < 0.0 ? -FVector::CrossProduct(Q.Right, Q.Out).GetSafeNormal() : FVector::CrossProduct(Q.Right, Q.Out).GetSafeNormal();
+		T->SetWorldLocationAndRotation(Q.At + Q.Out * 0.03 + Up * (Q.Own.IsEmpty() ? (0.5 - K) * Q.Line : 0.0) - Q.Right * (Q.Own.IsEmpty() ? Q.W / 2.0 - 0.1 : 0.0), FRotationMatrix::MakeFromXZ(Q.Out, Up).ToQuat());
+		Texts.Add(T);
 	}
 	if (!Rotors.IsEmpty() || !Items.IsEmpty())
 		UE_LOG(LogWTCPlant, Display, TEXT("%d valves and switches, %d turning machines, %d grilles, %d feeds"), Items.Num(), Rotors.Num(), Vents.Num(), Feeds.Num());
@@ -240,6 +254,7 @@ void AWTCPlant::Look()
 		if (IsAlarmKind(D)) Now = Was[K] ? TEXT("in alarm") : TEXT("clear");
 		// v2.19.8: a set point's knob: each press the next of five; the alarm panel's keys: quiet until the next alarm
 		if (D->PlantKind == TEXT("set")) { if (!Was[K]) continue; const FName U(*D->PlantId.ToString().Mid(4)); int32& N = SetAt.FindOrAdd(U, U.ToString().StartsWith(TEXT("ACS")) ? 1 : 2); N = (N + 1) % 5; Now = TEXT("turned"); }
+		if (D->PlantKind == TEXT("key")) { if (!Was[K]) continue; KeyIn(D->PlantId.ToString().Mid(7)); Now = TEXT("pressed"); }
 		if (D->PlantKind == TEXT("ack")) { if (!Was[K]) continue; Acked = CountAlarms(); Now = TEXT("pressed"); }
 		if (D->PlantKind == TEXT("silence")) { if (!Was[K]) continue; Silenced = CountAlarms(); Now = TEXT("pressed"); }
 		if (D->PlantKind == TEXT("reset")) { if (!Was[K]) continue; Now = TEXT("reset"); if (GetNetMode() != NM_Client) Reset(); }
@@ -248,9 +263,9 @@ void AWTCPlant::Look()
 			*(FPaths::ProjectSavedDir() / TEXT("Plant/log.csv")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
 	}
 	// (the RESET key springs back)
-	if (GetNetMode() != NM_Client) for (const TObjectPtr<AWTCDoor>& D : Items) if (D && (D->PlantKind == TEXT("reset") || D->PlantKind == TEXT("start") || D->PlantKind == TEXT("set") || D->PlantKind == TEXT("ack") || D->PlantKind == TEXT("silence")) && D->IsOpening() && D->GetOpen() > 0.99f) D->Tell(false);
+	if (GetNetMode() != NM_Client) for (const TObjectPtr<AWTCDoor>& D : Items) if (D && (D->PlantKind == TEXT("reset") || D->PlantKind == TEXT("start") || D->PlantKind == TEXT("set") || D->PlantKind == TEXT("key") || D->PlantKind == TEXT("ack") || D->PlantKind == TEXT("silence")) && D->IsOpening() && D->GetOpen() > 0.99f) D->Tell(false);
 	{ const int32 N = CountAlarms(); Acked = FMath::Min(Acked, N); Silenced = FMath::Min(Silenced, N); }
-	if (bAny) { WriteState(); Supply = Walk(NAME_None); }
+	if (bAny) { WriteState(); Supply = Walk(NAME_None); Flow(); }
 	SwitchLamps();   // (every time: a motor's light goes with the Options' systems too)
 }
 
@@ -265,7 +280,7 @@ void AWTCPlant::Tick(float Dt)
 	for (TPair<FName, float>& P : Speed)
 		if (const float Want = Runs(P.Key) ? 1.f : 0.f; P.Value != Want) P.Value = Want > P.Value ? FMath::Min(1.f, P.Value + Dt / UP_S) : FMath::Max(0.f, P.Value - Dt / DOWN_S);
 
-	Point(Dt, Eye); Hear(Dt, Eye); Sweep(Dt, Eye);
+	Point(Dt, Eye); Hear(Dt, Eye); Sweep(Dt, Eye); ShowScreens(Dt, Eye);
 
 	for (int32 K = 0; K < Rotors.Num(); ++K)
 	{
@@ -282,7 +297,7 @@ void AWTCPlant::Tick(float Dt)
 	const bool bLit = !Site || !Site->IsPlain();
 	for (int32 K = 0; K < Air.Num(); ++K)
 	{
-		const bool bTap = Taps.Contains(Vents[K].Unit); const float V = IsBlow(Vents[K].Unit) ? (IsOpen(Vents[K].Unit) ? 1.f : 0.f) : bTap ? (Runs_Water(Vents[K].Unit) ? 1.f : 0.f) : GetSpeed(Vents[K].Unit);   // (v2.18.2: the drops out of a hose bibb go the same way)
+		const bool bTap = Taps.Contains(Vents[K].Unit); const float V = IsBlow(Vents[K].Unit) ? (Blows(Vents[K].Unit) ? 1.f : 0.f) : bTap ? (Runs_Water(Vents[K].Unit) ? 1.f : 0.f) : GetSpeed(Vents[K].Unit);   // (v2.18.2: the drops out of a hose bibb go the same way)
 		const bool bOn = bLit && V > 0.02f && FVector::DistSquared(Vents[K].At, Eye) < MOTES * MOTES && (Vents[K].Layer.IsEmpty() || S->IsLayerShown(Vents[K].Layer));   // (v2.19.8: with its own unit)
 		if (Air[K]->IsVisible() != bOn) Air[K]->SetVisibility(bOn);
 		if (bOn) Air[K]->SetCustomPrimitiveDataFloat(0, V);
@@ -318,6 +333,36 @@ TMap<FName, float> AWTCPlant::Walk(FName Flip, FName Flip2) const
 	return Got;
 }
 
+void AWTCPlant::Flow()
+{
+	// v2.19.13 (the user: "when a pipe is cut off at any point, make sure nothing downstream, that isn't also supplied by something else ... does not have flow sounds"): where it flows: the wet stretches less every dead
+	// end (what is shut off, capped, or feeds a coil whose other pipe is shut): src/world/plant.ts `flow`
+	const int32 N = Ways.Num(); TArray<bool> Wet; Wet.Init(false, N); TArray<int32> Todo; TSet<int32> Ends, Takers;
+	for (const int32 S0 : NetSources) if (Wet.IsValidIndex(S0)) { Wet[S0] = true; Todo.Add(S0); Ends.Add(S0); }
+	while (!Todo.IsEmpty()) for (const TPair<int32, FName>& W : Ways[Todo.Pop(EAllowShrinking::No)]) if (!Wet[W.Key] && (W.Value.IsNone() || IsOpen(W.Value))) { Wet[W.Key] = true; Todo.Add(W.Key); }
+	for (const FWTCNetLoad& L : NetLoads)
+	{
+		if (!Wet.IsValidIndex(L.At) || !Wet[L.At]) continue;
+		const FString S = L.Name.ToString();
+		const bool bTakes = S.StartsWith(TEXT("CHW")) ? FMath::Min(GetSupply(FName(*(TEXT("CHWS-L-") + S.Mid(7)))), GetSupply(FName(*(TEXT("CHWR-L-") + S.Mid(7))))) > 0.f
+			: S.StartsWith(TEXT("HB-")) || IsBlow(L.Name) ? IsOpen(L.Name) : !(S.StartsWith(TEXT("=")) && (S.Contains(TEXT("fill")) || S.Contains(TEXT("capped")) || S.Contains(TEXT("vent of"))));
+		if (bTakes) Takers.Add(L.At);
+	}
+	TArray<TArray<int32>> Links; Links.SetNum(N); TArray<int32> Deg; Deg.Init(0, N); Flows = Wet; TArray<int32> Cut;
+	for (int32 A = 0; A < N; ++A) if (Wet[A]) { for (const TPair<int32, FName>& W : Ways[A]) if (W.Key != A && Wet[W.Key] && (W.Value.IsNone() || IsOpen(W.Value))) Links[A].AddUnique(W.Key); Deg[A] = Links[A].Num(); }
+	auto Dead = [&](int32 K) { return Deg[K] < 2 && !Takers.Contains(K) && !Ends.Contains(K); };
+	for (int32 K = 0; K < N; ++K) if (Flows[K] && Dead(K)) Cut.Add(K);
+	while (!Cut.IsEmpty()) { const int32 K = Cut.Pop(EAllowShrinking::No); if (!Flows[K]) continue; Flows[K] = false; for (const int32 B : Links[K]) if (Flows[B]) { --Deg[B]; if (Dead(B)) Cut.Add(B); } }
+	TArray<bool> Seen; Seen.Init(false, N);   // (what is wet from a source with nothing left that takes it stands still)
+	for (int32 K = 0; K < N; ++K)
+	{
+		if (!Flows[K] || Seen[K]) continue;
+		TArray<int32> Part; Part.Add(K); Seen[K] = true; bool bTaken = false;
+		for (int32 I = 0; I < Part.Num(); ++I) { bTaken |= Takers.Contains(Part[I]); const int32 Q = Part[I]; for (const int32 B : Links[Q]) if (Flows[B] && !Seen[B]) { Seen[B] = true; Part.Add(B); } }
+		if (!bTaken) for (const int32 Q : Part) Flows[Q] = false;
+	}
+}
+
 void AWTCPlant::ReadNet()
 {
 	int32 Most = -1;
@@ -325,18 +370,18 @@ void AWTCPlant::ReadNet()
 	for (const FWTCNetLoad& L : NetLoads) Most = FMath::Max(Most, L.At);
 	Ways.SetNum(Most + 1);
 	for (const FWTCNetJoin& J : NetJoins) { Ways[J.A].Emplace(J.B, J.Valve); Ways[J.B].Emplace(J.A, J.Valve); }
-	Supply = Walk(NAME_None);
+	Supply = Walk(NAME_None); Flow();
 	for (const FWTCNetJoin& J : NetJoins)
 	{
 		if (J.Valve.IsNone()) continue;
 		TArray<FName>& C = Cuts.Add(J.Valve);
-		for (const TPair<FName, float>& G : Walk(J.Valve)) if (G.Value != Supply[G.Key]) C.Add(G.Key);
+		for (const TPair<FName, float>& G : Walk(J.Valve)) if (G.Value != Supply[G.Key] && !IsBlow(G.Key)) C.Add(G.Key);
 	}
 	// (v2.19.0: the valves that alone cut nothing off, two by two: what both together do and neither does alone)
 	TArray<FName> Spare; for (const TPair<FName, TArray<FName>>& C : Cuts) if (C.Value.IsEmpty() && IsOpen(C.Key)) Spare.Add(C.Key);
 	for (int32 I = 0; I < Spare.Num(); ++I) for (int32 K = I + 1; K < Spare.Num(); ++K)
 	{
-		TArray<FName> Lost; for (const TPair<FName, float>& G : Walk(Spare[I], Spare[K])) if (G.Value != Supply[G.Key]) Lost.Add(G.Key);
+		TArray<FName> Lost; for (const TPair<FName, float>& G : Walk(Spare[I], Spare[K])) if (G.Value != Supply[G.Key] && !IsBlow(G.Key)) Lost.Add(G.Key);
 		if (Lost.IsEmpty()) continue;
 		for (const auto& [V, O] : { TPair<FName, FName>(Spare[I], Spare[K]), TPair<FName, FName>(Spare[K], Spare[I]) }) { FShare& Q = Shares.FindOrAdd(V); for (const FName& L : Lost) Q.Loads.AddUnique(L); Q.Others.AddUnique(O); }
 	}
@@ -422,12 +467,13 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 		const FName U(*Id.ToString().Mid(4)); const FString At = FString::Printf(TEXT("set to %.0f F, its air %.0f F"), GetSet(U), GetTemp(U));
 		return !IsFed(FName(*(TEXT("AIR-") + U.ToString()))) ? At + TEXT(" (no control air: it holds nothing)") : GetSpeed(U) < 0.1f ? At + TEXT(" (the fan stands)") : At;
 	}
+	if (D->PlantKind == TEXT("key")) return FString();
 	if (D->PlantKind == TEXT("ack") || D->PlantKind == TEXT("silence"))
 	{
 		const int32 N = CountAlarms(); const bool bHush = (D->PlantKind == TEXT("ack") ? Acked : Silenced) >= N;
 		return N == 0 ? TEXT("no alarm") : D->PlantKind == TEXT("ack") ? (bHush ? TEXT("the panel's sounder is quiet") : TEXT("the panel sounds")) : bHush ? TEXT("the horns are quiet") : TEXT("the horns sound");
 	}
-	if (IsBlow(Id)) return bOn ? TEXT("steam blows down into the plenum") : TEXT("it lifts by itself when the tank's pressure is too high");
+	if (IsBlow(Id)) return bOn ? (Blows(Id) ? TEXT("steam blows down into the plenum") : TEXT("nothing blows: its tank has no steam")) : TEXT("it lifts by itself when the tank's pressure is too high");
 	if (Taps.Contains(Id)) return !bOn ? FString() : GetSupply(Id) > 0.f ? TEXT("water runs") : TEXT("no water comes: a valve before it is shut");
 	if (const FWTCAlarm* A = Alarms.FindByPredicate([Id](const FWTCAlarm& Q) { return Q.Id == Id; }))
 	{
@@ -471,36 +517,123 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 	return H->Num() == 1 ? One + (bFed ? TEXT(" is fed") : TEXT(" is not fed")) : FString(bOn ? TEXT("live") : TEXT("dead"));
 }
 
+// ------------------------------------------------------------------ v2.19.13: the fire alarm panel's display and keys (src/world/panel.ts, line by line)
+
+TArray<AWTCPlant::FAlarmed> AWTCPlant::ReadAlarms() const
+{
+	TArray<FAlarmed> L;
+	for (const TObjectPtr<AWTCDoor>& D : Items)
+	{
+		if (!IsAlarmKind(D)) continue;
+		FAlarmed Q; Q.Id = D->PlantId.ToString(); Q.Label = D->Label; Q.bOn = D->IsOpening(); Q.bStation = D->PlantKind == TEXT("station");
+		if (const FWTCAlarm* A = Alarms.FindByPredicate([&D](const FWTCAlarm& P) { return P.Id == D->PlantId; })) { Q.Unit = A->Unit.ToString(); Q.bCasing = A->bCasing; Q.Stops = A->Stops.Num(); }
+		L.Add(Q);
+	}
+	return L;
+}
+
+void AWTCPlant::KeyIn(const FString& K)
+{
+	const TArray<FAlarmed> All = ReadAlarms(), D = All.FilterByPredicate([](const FAlarmed& Q) { return !Q.bStation; }); const int32 N = CountAlarms(), M = FMath::Max(1, D.Num());
+	auto Tell = [this](const FString& T) { Note = T; NoteLeft = 6.f; };
+	auto Digits = [](const FString& S) { FString T; for (const TCHAR C : S) if (FChar::IsDigit(C)) T += C; return T; };
+	Note.Empty(); const bool bPower = IsFed(TEXT("FA-POWER"));
+	if (K.Len() == 1 && FChar::IsDigit(K[0])) { Typed = (Typed + K).Right(6); return; }
+	if (K == TEXT("CLEAR")) { Typed.Empty(); Pick = -1; bHeld = false; }
+	else if (K == TEXT("ENTER"))
+	{
+		const FString T = Typed; Typed.Empty(); if (T.IsEmpty()) return;
+		const int32 At = D.IndexOfByPredicate([&](const FAlarmed& Q) { const FString G = Digits(Q.Id); return FCString::Atoi(*G) == FCString::Atoi(*T) || G.EndsWith(T); });
+		if (At < 0) Tell(TEXT("NO DEVICE ") + T); else Pick = At;
+	}
+	else if (K == TEXT("RIGHT")) Pick = (Pick + 1) % M;
+	else if (K == TEXT("LEFT")) Pick = (FMath::Max(0, Pick) - 1 + M) % M;
+	else if (K == TEXT("UP")) Pick = -1;
+	else if (K == TEXT("NEXT")) { if (N) { ++ShownAlarm; ShownFor = 0.f; Pick = -1; } else Pick = (Pick + 1) % M; }
+	else if (K == TEXT("HOLD")) { bHeld = !bHeld; Tell(bHeld ? TEXT("DISPLAY HELD") : TEXT("DISPLAY RUNS ON")); }
+	else if (K == TEXT("HELP")) Tell(TEXT("TYPE A DEVICE NO (5039), THEN ENTER"));
+	else if (K == TEXT("PRINT") || K == TEXT("FF")) Tell(TEXT("NO PRINTER CONNECTED"));
+	else if (K == TEXT("F1")) Tell(FString::Printf(TEXT("%d DETECTORS, %d IN ALARM"), D.Num(), N));
+	else if (K == TEXT("F2")) { int32 S = 0; for (const TPair<FName, float>& P : Speed) S += IsStopped(P.Key) ? 1 : 0; Tell(FString::Printf(TEXT("%d MACHINES STOPPED BY THE ALARM"), S)); }
+	else if (K == TEXT("F3")) Tell(!N ? TEXT("NO ALARM") : Silenced >= N ? TEXT("HORNS SILENCED") : TEXT("HORNS SOUND"));
+	else if (K == TEXT("F4")) Tell(bPower ? TEXT("AC POWER NORMAL") : TEXT("AC POWER FAILED, ON BATTERY"));
+	else if (K == TEXT("SUPV")) Tell(TEXT("NO SUPERVISORY SIGNAL"));
+	else if (K == TEXT("SEC")) Tell(TEXT("NO SECURITY SIGNAL"));
+	else if (K == TEXT("TRBL")) Tell(bPower ? TEXT("NO TROUBLE") : TEXT("TROUBLE ACKNOWLEDGED"));
+	else Tell(TEXT("NO FUNCTION SET"));
+}
+
+TArray<FString> AWTCPlant::GetScreen(const FString& Own) const
+{
+	if (!UWTCSettings::Read().IsSystemWorking(TEXT("firealarm"))) return {};
+	const int32 N = CountAlarms(); const FString Top = TEXT("1 WTC B6 LEVEL MER"); const bool bPower = IsFed(TEXT("FA-POWER"));
+	if (!Own.IsEmpty()) return { N ? FString::Printf(TEXT("%d ALARM%s"), N, N > 1 ? TEXT("S") : TEXT("")) : Own };
+	if (!Typed.IsEmpty()) return { TEXT("DEVICE NO, THEN ENTER"), Typed + TEXT("_") };
+	if (!Note.IsEmpty()) return { Top, Note };
+	const TArray<FAlarmed> All = ReadAlarms(), A = All.FilterByPredicate([](const FAlarmed& Q) { return Q.bOn; }), D = All.FilterByPredicate([](const FAlarmed& Q) { return !Q.bStation; });
+	auto Where = [](const FAlarmed& Q) { return Q.Id + TEXT("  ") + Q.Unit + (Q.bCasing ? TEXT(" CASING") : TEXT(" DUCT")); };
+	if (D.IsValidIndex(Pick)) return { Where(D[Pick]), FString::Printf(TEXT("%s, STOPS %d MACHINE%s"), D[Pick].bOn ? TEXT("IN ALARM") : TEXT("NORMAL"), D[Pick].Stops, D[Pick].Stops == 1 ? TEXT("") : TEXT("S")) };
+	if (!A.IsEmpty())
+	{
+		const int32 K = ShownAlarm % A.Num(); FString L = A[K].Label; L.RemoveFromStart(TEXT("the "));
+		return { FString::Printf(TEXT("ALARM %d OF %d%s"), K + 1, A.Num(), Acked >= A.Num() ? TEXT("") : TEXT(", NOT ACKNOWLEDGED")), A[K].bStation ? L.ToUpper().Left(40) : Where(A[K]) };
+	}
+	return { Top, bPower ? TEXT("SYSTEM NORMAL") : TEXT("TROUBLE: AC POWER FAILED, ON BATTERY") };
+}
+
+void AWTCPlant::ShowScreens(float Dt, const FVector& Eye)
+{
+	if (!Note.IsEmpty() && (NoteLeft -= Dt) <= 0.f) Note.Empty();
+	if (!bHeld && (ShownFor += Dt) > 3.f) { ShownFor = 0.f; ++ShownAlarm; }
+	int32 I = 0; const UWTCSettings& Set = UWTCSettings::Read();
+	for (const FWTCScreen& Q : Screens)
+	{
+		const int32 N = Q.Own.IsEmpty() ? 2 : 1; const bool bNear = FVector::DistSquared(Q.At, Eye) < FMath::Square(40.0 * FT) && (Q.Layer.IsEmpty() || Set.IsLayerShown(Q.Layer));
+		const TArray<FString> L = bNear ? GetScreen(Q.Own) : TArray<FString>();
+		for (int32 K = 0; K < N; ++K, ++I)
+		{
+			UTextRenderComponent* T = Texts.IsValidIndex(I) ? Texts[I].Get() : nullptr; if (!T) continue;
+			const FString S = L.IsValidIndex(K) ? L[K] : FString(); T->SetVisibility(!S.IsEmpty());
+			if (T->Text.ToString() == S) continue;
+			T->SetXScale(1.f); T->SetText(FText::FromString(S)); const float W = static_cast<float>(T->GetTextLocalSize().Y); if (W > Q.W) T->SetXScale(Q.W / W);
+		}
+	}
+}
+
 void AWTCPlant::MakeVoices()
 {
-	auto Fade = [this](float In, float Out, float Muffle, float Through = 0.6f)
+	auto Fade = [this](float In, float Out, float Muffle, float Through = 0.6f, bool bAsk = true)
 	{
 		USoundAttenuation* A = NewObject<USoundAttenuation>(this); FSoundAttenuationSettings& Q = A->Attenuation;
 		Q.bAttenuate = true; Q.bSpatialize = true; Q.AttenuationShape = EAttenuationShape::Sphere; Q.AttenuationShapeExtents = FVector(In); Q.FalloffDistance = Out;
 		Q.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound; Q.dBAttenuationAtMax = -42.f;
 		// (behind a wall or a casing it is duller and lower)
-		Q.bEnableOcclusion = true; Q.OcclusionTraceChannel = ECC_Visibility; Q.OcclusionLowPassFilterFrequency = Muffle; Q.OcclusionVolumeAttenuation = Through; Q.OcclusionInterpolationTime = 0.35f;
+		Q.bEnableOcclusion = bAsk; Q.OcclusionTraceChannel = ECC_Visibility; Q.OcclusionLowPassFilterFrequency = Muffle; Q.OcclusionVolumeAttenuation = Through; Q.OcclusionInterpolationTime = 0.35f;
 		return A;
 	};
 	Near = Fade(5.f * FT, 55.f * FT, 1400.f); Far = Fade(8.f * FT, 170.f * FT, 1100.f);
 	// (v2.19.1, the user: the horns "louder and more directional/bounded by obstacles"; a duct's sheets and a pipe's flow: "a smaller hearable distance")
 	Loud = Fade(14.f * FT, 230.f * FT, 750.f, 0.3f); Close = Fade(2.5f * FT, 26.f * FT, 1800.f, 0.5f);
-	auto Add = [this](FName Kind, FName Of, const FVector& At, const TCHAR* Path, USoundAttenuation* A, float Vol, float Pitch, const FString& Layer = FString(), const FVector& Out = FVector::ZeroVector)
+	// v2.19.13 (the user: "the actual fan units' and pumps' sounds just don't travel far"): a machine is heard across its half of the room; what flows, a unit's intake, a motor control centre.  What stands before these is asked here
+	// (Hear), up to the thing's own size from it: the engine's own way asks for its very middle, that its own housing always hides
+	USoundAttenuation* Mach = Fade(9.f * FT, 116.f * FT, 900.f, 0.6f, false); USoundAttenuation* Run = Fade(3.5f * FT, 38.f * FT, 1500.f, 0.5f, false); USoundAttenuation* Take = Fade(6.f * FT, 84.f * FT, 900.f, 0.6f, false); USoundAttenuation* Hum = Fade(2.5f * FT, 24.f * FT, 1500.f, 0.4f, false);
+	USoundAttenuation* Sheet = Fade(5.f * FT, 52.f * FT, 700.f, 0.55f); Fades = { Mach, Run, Take, Hum, Sheet };
+	auto Add = [this](FName Kind, FName Of, const FVector& At, const TCHAR* Path, USoundAttenuation* A, float Vol, float Pitch, const FString& Layer = FString(), const FVector& Out = FVector::ZeroVector, float Own = 0.f, float FarOff = 0.f, float Through = 0.6f)
 	{
 		USoundWave* W = LoadObject<USoundWave>(nullptr, Path);
 		if (!W) { UE_LOG(LogWTCPlant, Warning, TEXT("%s is missing (python unreal/run.py audio)"), Path); return; }
 		UAudioComponent* C = NewObject<UAudioComponent>(this);
 		C->bAutoActivate = false; C->bAutoDestroy = false; C->SetSound(W); C->AttenuationSettings = A; C->bAllowSpatialization = true;
 		C->SetupAttachment(RootComponent); C->SetUsingAbsoluteLocation(true); C->RegisterComponent(); C->SetWorldLocation(At);
-		Speakers.Add(C); FVoice V; V.Kind = Kind; V.Of = Of; V.At = At; V.Loud = Vol; V.Pitch = Pitch; V.Layer = Layer; V.Out = Out; V.C = C; if (!A) C->bAllowSpatialization = false; Voices.Add(V);
+		Speakers.Add(C); FVoice V; V.Kind = Kind; V.Of = Of; V.At = At; V.Loud = Vol; V.Pitch = Pitch; V.Layer = Layer; V.Out = Out; V.C = C; V.Own = Own; V.Far = FarOff; V.Through = Through; if (!A) C->bAllowSpatialization = false; Voices.Add(V);
 	};
 	TSet<FName> Done;
 	for (const FWTCRotor& Q : Rotors)
 	{
 		if (Done.Contains(Q.Unit)) continue;
 		Done.Add(Q.Unit); const bool bPump = Q.Reach < 45.f; const float Own = 0.95f + 0.1f * FMath::Frac(static_cast<float>(GetTypeHash(Q.Unit.ToString()) % 997) / 97.f);   // (no two quite alike)
-		if (bPump) Add(TEXT("fan"), Q.Unit, Q.At, TEXT("/Game/Audio/S_Mach_Pump.S_Mach_Pump"), Near, 0.28f, Own, Q.Layer);
-		else Add(TEXT("fan"), Q.Unit, Q.At, TEXT("/Game/Audio/S_Mach_Fan.S_Mach_Fan"), Near, FMath::Clamp(0.2f + 0.0022f * Q.Reach, 0.25f, 0.7f), Own * FMath::Clamp(FMath::Pow(FMath::Max(FMath::Abs(Q.Rpm), 100.f) / 600.f, 0.35f), 0.75f, 1.35f), Q.Layer);
+		if (bPump) Add(TEXT("fan"), Q.Unit, Q.At, TEXT("/Game/Audio/S_Mach_Pump.S_Mach_Pump"), Mach, 0.6f, Own, Q.Layer, FVector::ZeroVector, Q.Reach + 45.f, 126.f * FT);
+		else Add(TEXT("fan"), Q.Unit, Q.At, TEXT("/Game/Audio/S_Mach_Fan.S_Mach_Fan"), Mach, FMath::Clamp(0.4f + 0.0039f * Q.Reach, 0.5f, 1.f), Own * FMath::Clamp(FMath::Pow(FMath::Max(FMath::Abs(Q.Rpm), 100.f) / 600.f, 0.35f), 0.75f, 1.35f), Q.Layer, FVector::ZeroVector, Q.Reach + 45.f, 126.f * FT);
 	}
 	for (const FWTCSounder& Q : Sounders)
 	{
@@ -508,12 +641,16 @@ void AWTCPlant::MakeVoices()
 		else if (Q.Kind == TEXT("panel")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Fa_Buzzer.S_Fa_Buzzer"), Near, 0.35f, 1.f, Q.Layer);
 		else if (Q.Kind == TEXT("water")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Water_Tap.S_Water_Tap"), Near, 0.4f, 1.f, Q.Layer);
 		else if (Q.Kind == TEXT("blow")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Flow_Steam.S_Flow_Steam"), Far, 0.85f, 1.35f, Q.Layer);
+		else if (Q.Kind == TEXT("hum")) Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Mcc_Hum.S_Mcc_Hum"), Hum, 0.9f, 1.f, Q.Layer, FVector::ZeroVector, 30.f, 28.f * FT, 0.4f);
+		else if (Q.Kind == TEXT("intake")) { Add(Q.Kind, Q.Of, Q.At, TEXT("/Game/Audio/S_Air_Intake.S_Air_Intake"), Take, FMath::Clamp(FMath::Sqrt(Q.Size / 60000.f), 0.25f, 0.9f), 0.94f + 0.12f * FMath::Frac(Takes.Num() * 0.618f), Q.Layer, FVector::ZeroVector, 1.f, 90.f * FT); FTake T; T.Of = Q.Of; T.At = Q.At; T.Share = Q.Size; Takes.Add(T); }
 	}
+	float All = 0.f; for (const FTake& T : Takes) All += T.Share * T.Share;
+	for (FTake& T : Takes) T.Share /= FMath::Max(1.f, FMath::Sqrt(All));
 	// v2.19.1: a telephone off its hook; what flows in the nearest large pipe; the air of the room and of the plenum, all round one
 	for (const TObjectPtr<AWTCDoor>& D : Items) if (D && D->PlantKind == TEXT("phone")) Add(TEXT("phone"), D->PlantId, D->Movers.IsEmpty() || D->Movers[0].At.IsEmpty() ? D->GetActorLocation() : D->Movers[0].At[0], TEXT("/Game/Audio/S_Phone_Tone.S_Phone_Tone"), Close, 0.4f, 1.f, D->Layer);
-	Add(TEXT("flow"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Flow_Water.S_Flow_Water"), Close, 0.75f, 1.f);
-	Add(TEXT("steam"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Flow_Steam.S_Flow_Steam"), Close, 0.5f, 1.f);
-	Add(TEXT("room"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Air_Room.S_Air_Room"), nullptr, 0.34f, 1.f);
+	Add(TEXT("flow"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Flow_Water.S_Flow_Water"), Run, 0.8f, 1.f, FString(), FVector::ZeroVector, 30.f, 42.f * FT, 0.5f);
+	Add(TEXT("steam"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Flow_Steam.S_Flow_Steam"), Run, 0.6f, 1.f, FString(), FVector::ZeroVector, 30.f, 42.f * FT, 0.5f);
+	Add(TEXT("room"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Air_Room.S_Air_Room"), nullptr, 0.4f, 1.f);
 	Add(TEXT("plenum"), NAME_None, FVector::ZeroVector, TEXT("/Game/Audio/S_Air_Tunnel.S_Air_Tunnel"), nullptr, 0.8f, 1.f);
 }
 
@@ -525,10 +662,10 @@ void AWTCPlant::Hear(float Dt, const FVector& Eye)
 	// the nearest large pipe of each kind; how the fans blow; where the ear is
 	auto Pipe = [this, &Eye, &Seen](FName Kind, FVector& At, float& Size)
 	{
-		double Best = 30.0 * FT; Size = 0.f;
+		double Best = 42.0 * FT; Size = 0.f;
 		for (const FWTCLine& L : Lines)
 		{
-			if (L.Kind != Kind) continue;
+			if (L.Kind != Kind || !FlowsIn(L.Node)) continue;
 			for (int32 K = 0; K + 1 < L.Pts.Num(); ++K)
 			{
 				const FVector P = FMath::ClosestPointOnSegment(Eye, L.Pts[K], L.Pts[K + 1]); const double D = FMath::Max(0.0, FVector::Dist(P, Eye) - L.Size * 1.27);
@@ -536,20 +673,27 @@ void AWTCPlant::Hear(float Dt, const FVector& Eye)
 			}
 		}
 	};
-	// v2.19.12 (the user: "that sound is just the flow of air coming from the FAI shafts to the units louvers, so if a unit isn't on it wouldn't be blowing"): the plenum's air goes with the supply units that draw from it,
-	// the room's with all its fans (no pump); with none running there is none
-	float Blow = 0.f, Draw = 0.f; int32 Fans = 0, Supplies = 0;
-	for (const TPair<FName, float>& P : Speed)
-	{
-		const FString U = P.Key.ToString(); const bool bSupply = U.StartsWith(TEXT("ACS-")) || U.StartsWith(TEXT("VS-"));
-		if (bSupply) { Draw += P.Value; ++Supplies; }
-		if (bSupply || U.StartsWith(TEXT("ACR-")) || U.StartsWith(TEXT("E-"))) { Blow += P.Value; ++Fans; }
-	}
-	Blow /= FMath::Max(1, Fans); Draw /= FMath::Max(1, Supplies);
+	// v2.19.13 (the user: "the fans, pumps, and pipes are what make noise in the room ... when everything is off it should be near silent"; the plenum's sounds "should incrementally get louder based on how many units are on ...
+	// somewhat directional"): the room's air is only what the machines near one leave in it; the plenum's is the sum of what each running unit draws, less with the way to its intake
+	float Blow = 0.f, Draw = 0.f;
+	for (const FVoice& V : Voices) if (V.Kind == TEXT("fan")) Blow += FMath::Square(V.Loud * FMath::Pow(GetSpeed(V.Of), 1.6f) * FMath::Exp(static_cast<float>(-FVector::Dist(V.At, Eye) / (30.0 * FT))));
+	for (const FTake& T : Takes) Draw += FMath::Square(T.Share * GetSpeed(T.Of) * FMath::Exp(static_cast<float>(-FVector::Dist(T.At, Eye) / (90.0 * FT))));
+	Blow = FMath::Min(1.f, FMath::Sqrt(Blow)); Draw = FMath::Min(1.f, 1.7f * FMath::Sqrt(Draw));
 	bool bRoom = false, bPlenum = false;
 	for (const FWTCZone& Z : Zones) if (Eye.X > Z.Min.X && Eye.X < Z.Max.X && Eye.Y > Z.Min.Y && Eye.Y < Z.Max.Y && Eye.Z > Z.Min.Z && Eye.Z < Z.Max.Z) (Z.Kind == TEXT("plenum") ? bPlenum : bRoom) = true;
 	const bool bAir = Set.IsLayerShown(TEXT("mechanical"));
 	const int32 InAlarm = UWTCSettings::Read().IsSystemWorking(TEXT("firealarm")) ? CountAlarms() : 0;
+	// what stands before a sound: up to three asked a picture, in turn; one new to the ear at once
+	int32 Asks = 3;
+	auto Ask = [this, &Eye](FVoice& V)
+	{
+		V.bAsked = true; const double D = FVector::Dist(V.At, Eye); if (D < V.Own + 30.0) { V.Clear = 1.f; return; }
+		FHitResult Hit; FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCHear), false, GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->GetPawn() : nullptr);
+		const bool bHid = GetWorld()->LineTraceSingleByChannel(Hit, Eye, FMath::Lerp(Eye, V.At, 1.0 - V.Own / D), ECC_Visibility, Q);
+		V.Clear = !bHid ? 1.f : (Eye.Z > SLAB) != (V.At.Z > SLAB) ? 0.05f : V.Through;
+	};
+	auto Muffle = [](FVoice& V) { V.C->SetLowPassFilterEnabled(V.Clear < 1.f); if (V.Clear < 1.f) V.C->SetLowPassFilterFrequency(V.Clear < 0.1f ? 350.f : 950.f); };
+	if (!Voices.IsEmpty()) for (int32 N = 0; N < Voices.Num() && Asks > 0; ++N) { Turn = (Turn + 1) % Voices.Num(); FVoice& V = Voices[Turn]; if (V.Own > 0.f && V.C && V.C->IsPlaying()) { Ask(V); --Asks; } }
 	for (FVoice& V : Voices)
 	{
 		if (!V.C) continue;
@@ -557,21 +701,23 @@ void AWTCPlant::Hear(float Dt, const FVector& Eye)
 		if (V.Kind == TEXT("room") || V.Kind == TEXT("plenum") || V.Kind == TEXT("flow") || V.Kind == TEXT("steam"))
 		{
 			float Want = 0.f;
-			if (V.Kind == TEXT("room")) Want = bRoom && bAir ? V.Loud * FMath::Pow(Blow, 0.7f) : 0.f;
-			else if (V.Kind == TEXT("plenum")) Want = bPlenum && bAir ? V.Loud * FMath::Pow(Draw, 0.8f) : 0.f;
-			else { FVector At = V.At; float Size = 0.f; Pipe(V.Kind == TEXT("flow") ? FName(TEXT("water")) : FName(TEXT("steam")), At, Size); if (Size > 0.f) { V.At = At; V.C->SetWorldLocation(At); Want = V.Loud * FMath::Clamp(FMath::Sqrt(Size / 24.f), 0.5f, 1.1f); } }
+			if (V.Kind == TEXT("room")) Want = bRoom && bAir ? V.Loud * Blow : 0.f;
+			else if (V.Kind == TEXT("plenum")) Want = bPlenum && bAir ? V.Loud * Draw : 0.f;
+			else { FVector At = V.At; float Size = 0.f; Pipe(V.Kind == TEXT("flow") ? FName(TEXT("water")) : FName(TEXT("steam")), At, Size); if (Size > 0.f) { V.At = At; V.C->SetWorldLocation(At); Want = V.Loud * FMath::Clamp(FMath::Sqrt(Size / 24.f), 0.5f, 1.1f); if (!V.bAsked) Ask(V); Want *= V.Clear; Muffle(V); } }
 			V.Now += FMath::Clamp(Want - V.Now, (V.Kind == TEXT("plenum") && !bPlenum ? -4.f : -0.9f) * Dt, 0.9f * Dt);   // (from one room into another it swells and fades; the plenum's stays behind its door: v2.19.12)
 			if (V.Now > 0.003f) { V.C->SetVolumeMultiplier(V.Now); if (!V.C->IsPlaying()) V.C->Play(FMath::FRandRange(0.f, 3.f)); } else if (V.C->IsPlaying()) V.C->Stop();
 			continue;
 		}
-		if (V.Kind == TEXT("fan")) { const float X = GetSpeed(V.Of); Vol = V.Loud * FMath::Pow(X, 1.6f); Pitch *= 0.45f + 0.55f * X; }
-		else if (V.Kind == TEXT("blow")) { Vol = IsOpen(V.Of) ? V.Loud : 0.f; Reach = 120.0 * FT; }
+		if (V.Kind == TEXT("fan")) { const float X = GetSpeed(V.Of); Vol = V.Loud * FMath::Pow(X, 1.6f); Pitch *= 0.45f + 0.55f * X; Reach = V.Far; }
+		else if (V.Kind == TEXT("intake")) { const float X = GetSpeed(V.Of); Vol = bPlenum ? V.Loud * FMath::Pow(X, 1.4f) : 0.f; Pitch *= 0.7f + 0.3f * X; Reach = V.Far; }
+		else if (V.Kind == TEXT("hum")) { Vol = Set.IsSystemWorking(TEXT("electrical")) && IsFed(V.Of) ? V.Loud : 0.f; Reach = V.Far; }
+		else if (V.Kind == TEXT("blow")) { Vol = Blows(V.Of) ? V.Loud : 0.f; Reach = 120.0 * FT; }
 		else if (V.Kind == TEXT("water")) Vol = Runs_Water(V.Of) ? V.Loud : 0.f;
 		else if (V.Kind == TEXT("phone")) { const TObjectPtr<AWTCDoor>* D = ById.Find(V.Of); Vol = D && *D && (*D)->IsOpening() ? V.Loud : 0.f; }
 		else { Vol = InAlarm > (V.Kind == TEXT("horn") ? Silenced : V.Kind == TEXT("panel") ? Acked : 0) ? V.Loud : 0.f; if (V.Kind == TEXT("horn")) { Reach = 230.0 * FT; if (!V.Out.IsZero()) Vol *= 0.3f + 0.7f * FMath::Pow(static_cast<float>(0.5 + 0.5 * FVector::DotProduct(V.Out, (Eye - V.At).GetSafeNormal())), 1.4f); } }
 		if (!Seen(V.Layer)) Vol = 0.f;
-		V.Now = Vol;
 		const bool bOn = Vol > 0.002f && FVector::DistSquared(V.At, Eye) < Reach * Reach;
+		if (bOn && V.Own > 0.f) { if (!V.bAsked) { Ask(V); V.Now = Vol * V.Clear; } Vol *= V.Clear; Muffle(V); V.Now = Vol = V.C->IsPlaying() ? FMath::FInterpTo(V.Now, Vol, Dt, 6.f) : Vol; } else { V.Now = Vol; V.bAsked = false; }
 		if (bOn)
 		{
 			V.C->SetVolumeMultiplier(Vol); V.C->SetPitchMultiplier(Pitch);
@@ -607,10 +753,10 @@ void AWTCPlant::Sweep(float Dt, const FVector& Eye)
 			float Left = S.Next; FVector At = L.Pts.Last();
 			for (int32 J = 0; J + 1 < L.Pts.Num(); ++J) { const float D = FVector::Dist(L.Pts[J], L.Pts[J + 1]); if (Left <= D) { At = FMath::Lerp(L.Pts[J], L.Pts[J + 1], static_cast<double>(Left / FMath::Max(D, 1.f))); break; } Left -= D; }
 			S.Next += FMath::FRandRange(2.2f, 5.5f) * FT;
-			if (FVector::DistSquared(At, Eye) < FMath::Square(30.0 * FT) && (L.Layer.IsEmpty() || UWTCSettings::Read().IsLayerShown(L.Layer)))
+			if (FVector::DistSquared(At, Eye) < FMath::Square(48.0 * FT) && (At.Z > SLAB) == (Eye.Z > SLAB) && (L.Layer.IsEmpty() || UWTCSettings::Read().IsLayerShown(L.Layer)))
 				if (USoundWave* W = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Audio/S_Duct_Pop_%d.S_Duct_Pop_%d"), 1 + Pops % 4, 1 + Pops % 4)))
 				{
-					UGameplayStatics::PlaySoundAtLocation(this, W, At, FMath::FRandRange(0.25f, 0.7f), FMath::Clamp(1.25f - L.Size / 160.f, 0.75f, 1.2f) * FMath::FRandRange(0.88f, 1.12f), 0.f, Close); ++Pops;
+					UGameplayStatics::PlaySoundAtLocation(this, W, At, FMath::FRandRange(0.55f, 1.f), FMath::Clamp(1.15f - L.Size / 180.f, 0.7f, 1.1f) * FMath::FRandRange(0.88f, 1.12f), 0.f, Fades.IsEmpty() ? Close.Get() : Fades.Last().Get()); ++Pops;
 				}
 		}
 		if (S.Way > S.Length) Sweeps.RemoveAtSwap(I);
@@ -623,9 +769,11 @@ int32 AWTCPlant::CountSounds(FName Kind, bool bPlaying) const { int32 N = 0; for
 
 void AWTCPlant::Clack(const AWTCDoor* D) const
 {
-	const bool bButton = D->PlantKind == TEXT("start") || D->PlantKind == TEXT("stop") || D->PlantKind == TEXT("reset") || D->PlantKind == TEXT("station") || D->PlantKind == TEXT("detector") || D->PlantKind == TEXT("ack") || D->PlantKind == TEXT("silence");
-	static int32 Turn = 0; ++Turn;
-	const FString Valve = FString::Printf(TEXT("/Game/Audio/S_Act_Valve_%d.S_Act_Valve_%d"), 1 + Turn % 3, 1 + Turn % 3);   // (v2.19.1, the user: "more squeaky than rubbing carpet": three of them)
-	const TCHAR* Path = D->PlantKind == TEXT("valve") ? *Valve : D->PlantKind == TEXT("phone") ? TEXT("/Game/Audio/S_Act_Phone.S_Act_Phone") : bButton ? TEXT("/Game/Audio/S_Act_Button.S_Act_Button") : D->PlantKind == TEXT("breaker") ? TEXT("/Game/Audio/S_Act_Breaker.S_Act_Breaker") : TEXT("/Game/Audio/S_Act_Switch.S_Act_Switch");
+	const bool bButton = D->PlantKind == TEXT("start") || D->PlantKind == TEXT("key") || D->PlantKind == TEXT("stop") || D->PlantKind == TEXT("reset") || D->PlantKind == TEXT("station") || D->PlantKind == TEXT("detector") || D->PlantKind == TEXT("ack") || D->PlantKind == TEXT("silence");
+	static int32 Next = 0; ++Next;
+	const FString Valve = FString::Printf(TEXT("/Game/Audio/S_Act_Valve_%d.S_Act_Valve_%d"), 1 + Next % 3, 1 + Next % 3);   // (v2.19.1, the user: "more squeaky than rubbing carpet": three of them)
+	// v2.19.13 (the user: "when flipping high-voltage breakers or disconnects, there should be a subtle electrical buzz/toggle. its sorta like dropping a heavy item vs a light item"): the lock-outs, the motor control centres' own, the panels' mains
+	const FString Id = D->PlantId.ToString(); const bool bHeavy = Id.StartsWith(TEXT("LOS-")) || Id.EndsWith(TEXT("-MAIN")) || (Id.StartsWith(TEXT("MCC-")) && !Id.Contains(TEXT("-LP-")) && !Id.EndsWith(TEXT("-HOA")));
+	const TCHAR* Path = !bButton && bHeavy ? TEXT("/Game/Audio/S_Act_Disconnect.S_Act_Disconnect") : D->PlantKind == TEXT("valve") ? *Valve : D->PlantKind == TEXT("phone") ? TEXT("/Game/Audio/S_Act_Phone.S_Act_Phone") : bButton ? TEXT("/Game/Audio/S_Act_Button.S_Act_Button") : D->PlantKind == TEXT("breaker") ? TEXT("/Game/Audio/S_Act_Breaker.S_Act_Breaker") : TEXT("/Game/Audio/S_Act_Switch.S_Act_Switch");
 	if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, D->Movers.IsEmpty() || D->Movers[0].At.IsEmpty() ? D->GetActorLocation() : D->Movers[0].At[0], 0.5f, D->PlantKind == TEXT("valve") ? FMath::FRandRange(0.9f, 1.1f) : 1.f, 0.f, Near);
 }

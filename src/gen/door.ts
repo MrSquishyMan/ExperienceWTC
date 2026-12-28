@@ -23,9 +23,9 @@ export interface Door {
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
   valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1; /** v2.18.2: a button: how far (ft) it goes in along `axis` instead of turning */ push?: number };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
-  lift?: boolean; hold?: boolean; /** v2.19.1: opened with the hoistway's key: the car's leaf stays */ only?: boolean;
+  lift?: boolean; hold?: boolean; /** v2.19.1: opened with the hoistway's key: the car's leaf stays */ only?: boolean; /** v2.19.13: the car's leaf alone goes: it stands away from this landing */ cab?: boolean;
   /** v2.17.0: a valve's or a switch's place in the plant (its state is kept by this name, so that it can act on other things: WTCPlant); normal: open (on) in ordinary running */
-  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start' | /** v2.19.1: a telephone's handset (on: lifted off) */ 'phone' | /** v2.19.8: a controller's set point (each press the next), the alarm panel's ACKNOWLEDGE and SILENCE keys */ 'set' | 'ack' | 'silence'; system: string; normal: boolean };
+  plant?: { id: string; kind: 'valve' | 'switch' | 'breaker' | 'detector' | 'station' | 'reset' | /** v2.18.2: a motor's STOP (on: not pressed, the motor may run) and START */ 'stop' | 'start' | /** v2.19.1: a telephone's handset (on: lifted off) */ 'phone' | /** v2.19.8: a controller's set point (each press the next), the alarm panel's ACKNOWLEDGE and SILENCE keys */ 'set' | 'ack' | 'silence' | /** v2.19.13: another of its keys (src/world/panel.ts) */ 'key'; system: string; normal: boolean };
   /** why it does not open ('' it opens) */
   locked: string;
 }
@@ -46,7 +46,7 @@ export const carried = (o: V3, p: V3, yaw: number): V3 => { const c = Math.cos(y
 /** put the leaf and its arms where the opening says; `move` tells the renderer (World.moveSolid) */
 export function placeDoor(d: Door, move?: (id: number, c: V3, yaw: number) => void) {
   for (const m of d.movers) {
-    const { p, yaw } = m.at(m.car && d.only ? 0 : d.open);
+    const { p, yaw } = m.at((m.car ? d.only : d.cab) ? 0 : d.open);
     for (const q of m.parts) { const c = carried(q.o, p, yaw); if (move && q.s.id >= 0) move(q.s.id, c, yaw); else { q.s.c = c; q.s.yaw = yaw; q.s.basis = turned(q.s.own, yaw); } }
   }
 }

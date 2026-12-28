@@ -570,6 +570,16 @@ for p in prisms:
         P = np.array(p['pts']); a, b = P.min(0), P.max(0); lo, hi = (np.array((a[0], a[1], p['n'][0])), np.array((b[0], b[1], p['n'][1]))) if p['axis'] == 'x' else (np.array((p['n'][0], a[1], a[0])), np.array((p['n'][1], b[1], b[0])))
         if pocket(lo, hi, False): p['kind'] = 'fire'; p['src'] = src(PACK); npack[2] += 1
 print(len(BM), 'beams; packed: pieces in a beam\'s pocket', npack[0], ', stubs at a beam\'s end', npack[1], ', cut pieces', npack[2])
+# (v2.19.13, the user: "there is brick in some of the steel channels again outside": what the cutter left in a channel's own depth beyond its web, a facing before its open side or a stub at its end, goes, or is packed as at its other end)
+CH = [(b, 0 if b.hi[0] - b.lo[0] < b.hi[2] - b.lo[2] else 2) for b in B if re.match(r'str:b5:(chan:(200|300):web|19a926:18c)$', b.tag) and min(b.hi[0] - b.lo[0], b.hi[2] - b.lo[2]) < .1]; ngone = 0
+for v in list(boxes):
+    if v[6] not in ('cmu', 'grout'): continue
+    for b, k in CH:
+        o = 2 - k
+        if v[1] < b.lo[1] + .06 or v[4] > b.hi[1] - .06 or v[3 + o] < b.lo[o] - .4 or v[o] > b.hi[o] + .4: continue
+        if v[k] > b.hi[k] + .02: boxes.remove(v); ngone += 1; break
+        if v[k] > b.lo[k] - .3 and v[3 + k] > b.hi[k] + .1 and v[3 + o] - v[o] < .4: v[6:] = ['fire', src(PACK)]; ngone += 1; break
+print(ngone, 'pieces out of the outer channels')
 out = {'_source': 'tools/plans/b6_walls.py (docs/readings/b6_b5_architecture.md)', 'srcs': srcs, 'boxes': boxes, 'prisms': prisms, 'polys': polys, 'doors': doors}
 open(ROOT + 'data/tower_a/b6_walls.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':'), ensure_ascii=True).replace('],[', '],\n['))
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')

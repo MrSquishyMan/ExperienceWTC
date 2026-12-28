@@ -55,6 +55,8 @@ struct FWTCSounder
 	/** v2.19.1: the way a horn blows (zero: all ways); what it is shown with */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Out = FVector::ZeroVector;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
+	/** v2.19.13: a unit's intake in the plenum's wall: its air, cfm */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Size = 0.f;
 };
 
 /** v2.19.1: a line that is heard along its length: a duct of a unit (its sheets give as the air comes), or a large pipe (what flows in it: water, steam), Size inches across */
@@ -68,6 +70,8 @@ struct FWTCLine
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Size = 0.f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FVector> Pts;
+	/** v2.19.13: a pipe's: its stretch of the pipes' net (it is heard while something flows there) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") int32 Node = -1;
 };
 
 /** v2.19.1: where the air itself is heard: the machine room, the plenum and its shafts: a box of it */
@@ -100,6 +104,23 @@ struct FWTCNetLoad
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") int32 At = 0;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Name;
+};
+
+/** v2.19.13: a display that says how the fire alarm stands: its own words (one line; empty: the panel's two lines), its middle, the way its text runs, the way it faces, its width, its signs' height, a line's height (cm) */
+USTRUCT(BlueprintType)
+struct FWTCScreen
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Of;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Own;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector At = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Right = FVector::RightVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Out = FVector::ForwardVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float W = 10.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float H = 0.5f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Line = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
 };
 
 /** a grille or a register: its middle, the way it faces, its half sizes along Side and across (cm), the air's speed through it (cm/s; under 0: into it) */
@@ -156,6 +177,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCAlarm> Alarms;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCNeedle> Needles;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCScreen> Screens;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCSounder> Sounders;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLine> Lines;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCZone> Zones;
@@ -177,6 +199,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") FName GetBreak(FName Unit) const;
 	/** water runs out of this bibb */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool Runs_Water(FName Bibb) const { return Taps.Contains(Bibb) && IsOpen(Bibb) && GetSupply(Bibb) > 0.f; }
+	/** v2.19.13: does it flow in this stretch of the pipes' net: on a way from a source to something that takes it */
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool FlowsIn(int32 Stretch) const { return Flows.IsValidIndex(Stretch) && Flows[Stretch]; }
+	/** a safety valve blows: its lever is lifted, and its tank has steam */
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool Blows(FName Valve) const { return IsOpen(Valve) && GetSupply(Valve) > 0.f; }
+	/** v2.19.13: what the fire alarm panel's display says now (its two lines; or, a display with its own words, its one) */
+	UFUNCTION(BlueprintCallable, Category = "WTC") TArray<FString> GetScreen(const FString& Own) const;
 	/** how many of the plant's sounds play now (fan, horn, panel, water), and how many it has */
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountSounds(FName Kind, bool bPlaying) const;
 	/** v2.19.1: how loud the loudest of a kind plays now (fan, horn, panel, water, phone, flow, steam, room, plenum) */
@@ -231,6 +259,8 @@ private:
 	// v2.18.2: the net: each stretch's ways on; what each load gets now; what a valve alone cuts off; what hangs on each switch
 	TArray<TArray<TPair<int32, FName>>> Ways;
 	TMap<FName, float> Supply;
+	TArray<bool> Flows;
+	void Flow();
 	TMap<FName, TArray<FName>> Cuts, Hangs;
 	/** v2.19.0 (the user: "never any indication when the unit is cut-off"): a valve that is one of several ways to its load: what goes without once all of them are shut, and the others */
 	struct FShare { TArray<FName> Loads, Others; };
@@ -238,13 +268,23 @@ private:
 	/** v2.19.8: each controller's set point, the alarms acknowledged at the panel, the alarms whose horns are silenced */
 	TMap<FName, int32> SetAt; int32 Acked = 0, Silenced = 0;
 	TSet<FName> Taps;
+	/** v2.19.13: the panel's keys and display (src/world/panel.ts): the number typed, the detector picked, a note and how long it stays, the display held, which alarm it shows */
+	FString Typed, Note; int32 Pick = -1, ShownAlarm = 0; float NoteLeft = 0.f, ShownFor = 0.f; bool bHeld = false;
+	struct FAlarmed { FString Id, Unit, Label; bool bCasing = false, bOn = false, bStation = false; int32 Stops = 0; };
+	TArray<FAlarmed> ReadAlarms() const;
+	void KeyIn(const FString& K);
+	void ShowScreens(float Dt, const FVector& Eye);
+	UPROPERTY() TArray<TObjectPtr<class UTextRenderComponent>> Texts;
 	TMap<FName, float> Walk(FName Flip, FName Flip2 = NAME_None) const;
 	void ReadNet();
 	TMap<FName, float> Temp;
 	TArray<float> Shown;
 	/** the machines', horns' and bibbs' sounds */
-	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f, Now = 0.f; FVector Out = FVector::ZeroVector; FString Layer; TObjectPtr<class UAudioComponent> C; };
+	struct FVoice { FName Kind, Of; FVector At; float Loud = 1.f, Pitch = 1.f, Now = 0.f; FVector Out = FVector::ZeroVector; FString Layer; TObjectPtr<class UAudioComponent> C; /** v2.19.13: how large the thing itself is (cm): what stands between is looked for up to that far from it; how far it is heard; what is left of it behind that */ float Own = 0.f, Far = 0.f, Through = 0.6f, Clear = 1.f; bool bAsked = false; };
 	TArray<FVoice> Voices;
+	/** v2.19.13: where each unit takes its air out of the plenum, and how much of it; whose turn it is to be asked what stands before it */
+	struct FTake { FName Of; FVector At; float Share = 0.f; };
+	TArray<FTake> Takes; int32 Turn = 0;
 	UPROPERTY() TArray<TObjectPtr<class UAudioComponent>> Speakers;
 	UPROPERTY() TObjectPtr<class USoundAttenuation> Near;
 	UPROPERTY() TObjectPtr<class USoundAttenuation> Far;
@@ -258,6 +298,7 @@ private:
 	void Sweep(float Dt, const FVector& Eye);
 	UPROPERTY() TObjectPtr<class USoundAttenuation> Close;
 	UPROPERTY() TObjectPtr<class USoundAttenuation> Loud;
+	UPROPERTY() TArray<TObjectPtr<class USoundAttenuation>> Fades;
 	void Clack(const AWTCDoor* D) const;
 	void Point(float Dt, const FVector& Eye);
 	/** v2.17.2: the lights by their circuits: each light, what it gives, the glass that glows with it */

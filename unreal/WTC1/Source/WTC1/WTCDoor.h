@@ -162,6 +162,8 @@ public:
 	void SetCarShift(double Up) { CarShift = Up; Place(); }
 
 	/** v2.19.1: opened with the hoistway's key: the car's leaf stays shut, the landing's goes KEYED of its way (src/gen/lift.ts) */
+	/** v2.19.13: the car's leaf alone goes: the car stands away from this landing */
+	void SetCab(bool bOn) { if (bCab == bOn) return; bCab = bOn; Place(); }
 	void SetOnly(bool bOn) { if (bOnly == bOn) return; bOnly = bOn; if (Target > 0.5f) { Target = bOn ? 0.88f : 1.f; SetActorTickEnabled(true); } Place(); }
 
 	/** v2.19.1: a coiled cord's piece (made about O, hung from A to B0, level along the wall) put from A to B */
@@ -199,7 +201,7 @@ private:
 	/** v2.18.4: a door of the building is heard: its latch as it opens, its leaf home in the frame */
 	void Sound(bool bShut) const;
 	double CarShift = 0.0;
-	bool bOnly = false;
+	bool bOnly = false, bCab = false;
 	UPROPERTY(VisibleAnywhere, Category = "WTC")
 	TObjectPtr<USceneComponent> Hinge;
 

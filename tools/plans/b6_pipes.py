@@ -71,7 +71,7 @@ LS = L + 0.06                                     # the south main, clear of the
 RH, TR, PIT = 243.42, 240.75, 82.2                # the returns' height over the floor (S5-3, S5-4: headers just over the casings' base), in the trenches
 M2 = f'{W3}, M-A-2 rev 4, M-A-156 rev 2'
 # (v2.18.0: the sections' connections go in to the coil's fins, behind its frame's face: how far, the fins as built less a hair)
-FINS = {'VS-S5-1': .05, 'VS-S5-2': .1, 'ACS-S5-1': .05, 'VS-S5-3': .049, 'VS-S5-4': .049, 'VS-S5-5': .049, 'VS-S5-6': .124, 'VS-S5-10': .093, 'VS-S5-11': .043, 'VS-S5-7': .059}
+FINS = {'VS-S5-1': .05, 'VS-S5-2': .1, 'ACS-S5-1': .05, 'VS-S5-3': .049, 'VS-S5-4': .049, 'VS-S5-5': .049, 'VS-S5-6': .124, 'VS-S5-10': .093, 'VS-S5-11': .043, 'VS-S5-7': .059, 'VS-S5-S11': .208}
 class Coil:
     """axis: the way the coil runs ('x' or 'z'); face: its side the air leaves, d: that way; lo, hi: its ends; y0: its foot; dl, dr: the supply's and the return's header behind the face"""
     def __init__(o, unit, axis, face, d, lo, hi, y0, n, dl=1.25, dr=0.5, hy=243.5): o.__dict__.update(unit=unit, axis=axis, face=face, d=d, lo=lo, hi=hi, y0=y0, n=n, dl=dl, dr=dr, hy=hy)
@@ -149,7 +149,7 @@ V7.supply(70.0, 4, [(81.2, 260.92, 55.0)], ins=1, drop=(70.0, 55.0)); V7.stubs()
 pipe('4" LPR, south side, east', 'LPR', 4, [(69.5, RH, -16.2), (None, None, 26.52), (82.15, None, None), (None, None, 41.95), (68.3, None, None), (None, None, 45.12), (63.6, None, None), (None, None, 43.6), (24.7, None, None), (None, None, 56.1), (None, TR, None), (20.333, None, None)], ins=0, r=1.0, begin='blind', src=M2)
 # ---------------------------------------------------------------- the reducing station by the east wall (S5-9)
 P9 = f'{W5} S5-9, M-A-2 rev 4'; X, R1, R2 = 99.7, 249.35, 244.8
-pipe('10" HPS to the reducing station', 'HPS', 10, [(WALL, HP, 35.2), (X, None, None), (None, None, 39.8), (None, 242.35, None)], ins=2.5, r=1.0, end='blind', src=P9)
+pipe('10" HPS to the reducing station', 'HPS', 10, [(WALL, HP, 35.2), (X, None, None), (None, None, 39.8), (None, 242.2, None)], ins=2.5, r=1.0, end='floor', src=P9)
 pipe('10" HPS, upper', 'HPS', 10, [(X, R1, 39.8), (None, None, 45.8)], ins=2.5, src=P9, valves=[gate(0, 2.5, UP, 'PRV-HPS-1', 'high pressure steam to PRV S5-1', high=40)], fits=[[0, 4.5, 'strainer']])
 pipe('8" HPS at PRV S5-1', 'HPS', 8, [(X, R1, 46.3), (None, None, 48.9)], ins=2, src=P9, joins='10" HPS, upper', fits=[[0, 1.2, 'prv']])
 pipe('12" medium pressure steam', 'HPS', 12, [(X, R1, 50.3), (None, None, 57.2)], ins=2, src=P9, joins='8" HPS at PRV S5-1')
@@ -160,7 +160,7 @@ pipe('4" HPS at PRV S5-3', 'HPS', 4, [(X, R2, 45.2), (None, None, 47.2)], ins=2,
 pipe('8" medium pressure steam', 'HPS', 8, [(X, R2, 48.4), (None, None, 55.9)], ins=2, src=P9, joins='4" HPS at PRV S5-3')
 pipe('6" steam at PRV S5-4', 'LPS', 6, [(X, R2, 56.6), (None, None, 58.8)], ins=2, src=P9, joins='8" medium pressure steam', fits=[[0, 1.0, 'prv']])
 pipe('10" LPS, lower', 'LPS', 10, [(X, R2, 59.6), (None, None, 70.0)], src=P9, joins='6" steam at PRV S5-4', valves=[gate(0, 1.2, UP, 'PRV-LPS-2', 'low pressure steam from PRV S5-4', high=34)])
-pipe('16" LPS riser of the reducing station', 'LPS', 16, [(X, 242.35, 70.0), (None, 259.5, None)], begin='blind', end='blind', src=P9)
+pipe('16" LPS riser of the reducing station', 'LPS', 16, [(X, 242.2, 70.0), (None, 259.5, None)], begin='floor', end='blind', src=P9)
 pipe('14" LPS to the east', 'LPS', 14, [(X, 247.35, 70.0), (None, None, 73.0), (WALL, None, None)], r=0.9, src=P9)
 # ---------------------------------------------------------------- the condensate pumps' discharge, 2 1/2" (its height is on no sheet: ASSUMED)
 pipe('2 1/2" PD of CP-S5-1', 'PD', 2.5, [(14.76, 236.9, -87.15), (18.4, None, None), (None, 252.95, None), (None, None, -27.2), (2.9, None, -11.7), (None, None, 13.3), (-49.9, None, None), (None, None, 40.1), (-62.8, None, None), (None, None, 98.0), (None, 253.85, None), (None, None, WALL)], ins=1, r=1.0, src=f'{W3}, M-A-2 rev 4, M-A-158', valves=[gate(0, 2.55, UP, 'CP1-B', "condensate pump CP-S5-1, pump 2's discharge")], fits=[[0, 1.4, 'check']])
@@ -171,9 +171,26 @@ pipe('2 1/2" PD of CP-S5-2, pump 1', 'PD', 2.5, [(-7.09, 236.9, 85.05), (-4.0, N
 M6 = f'{W3}, M-A-2 rev 4, M-A-156 rev 2'
 # ---------------------------------------------------------------- PATH's machines (v2.18.3): "not in contract" on M-A-3 rev 7, which draws their pipes on from the blind flanges.  Where they run in plan: M-A-3; El 253.6 of the
 #   4" chilled water: M-A-4 rev 4 S5-11; the other heights, the coils' connections (like M-A-156's), the steam's way over the plenum west of the return duct: ASSUMED
-pipe('8" LPS to ACS-S5-S11', 'LPS', 8, [(65.0, L, -47.4), (None, None, -48.35)], ins=1.5)
-P11 = Coil('ACS-S5-S11', 'x', -53.534, -1, 44.99, 63.82, 242.957, 6, hy=243.985, dr=0.3, dl=0.95); pipe('6" LPS to ACS-S5-S11, E', 'LPS', 6, [(65.0, L, -48.95), (None, None, -49.8), (None, 249.3, None), (None, None, -53.2), (None, P11.hy, None), P11.q(65.0, P11.hy, P11.dl), P11.q(P11.lo, P11.hy, P11.dl)], ins=1.5, r=1.0, end='blind', src=M2, fits=[[1, 3.5, 'strainer', [0, 0, -1]], [3, 3.35, 'control', [0, 0, -1]]],   # (over its access door, then down between that and the next)
-     valves=[gate(3, 1.3, E_, 'LPS-ACSS11-E', 'steam to the preheat coil of ACS-S5-S11')], joins='8" LPS to ACS-S5-S11'); P11.stubs(); P11.ret(3, 45.4, 65.85, [(65.85, RH, -45.12)], trap=(1, 4.5))
+# VS-S5-S11 (v2.19.13): M-J-35 rev 1's ways and sizes, M-J-36 S5-2.  Steam: an 8" tap off the main by the casing's east side, under VS-S5-3's duct, 5" to either end of the preheat coil, the west one over the roof; 2 1/2" back
+#   under the coil, 4" down the west side to the main under the casing.  Chilled water: 6" off the 12" mains by 130, east along z -85 / -83, south by the casing's west side, 4" on across its roof; a header at each end of the
+#   coil, a branch to each tier; the two coil pumps' loops like M-A-156's.  Their heights 6" under the section's El 258 (ACR-S5-3's return passes there), the step up over VS-S5-5's duct, the headers' places: ASSUMED
+MJ = 'M-J-35 rev 1, M-J-36 S5-2, M-A-156 rev 2'; XE = 65.6
+pipe('8" LPS to VS-S5-S11', 'LPS', 8, [(XE, L, -47.4), (None, None, -49.3), (None, 254.8, None), (None, None, -55.6)], ins=1.5, r=1.0, src=MJ, valves=[gate(2, 2.0, E_, 'LPS-N-VSS11', "steam branch to VS-S5-S11", high=26)])
+P11 = Coil('VS-S5-S11', 'x', -55.809, -1, 45.35, 64.13, 244.0, 8, hy=243.985, dr=0.3, dl=0.79)
+P11.supply(XE, 5, [(XE, 254.8, -56.0)], half=True, joins='8" LPS to VS-S5-S11')
+P11.supply(42.9, 5, [(XE, 254.8, -55.05), (XE, 256.45, -55.05), (XE, 256.45, -56.599), (42.9, 256.45, -56.599)], half=True); P11.stubs()
+P11.ret(2.5, 63.7, 43.8, [(43.8, RH, -52.6)], trap=(1, 1.7)); pipe('4" LPR of VS-S5-S11', 'LPR', 4, [(43.8, RH, -52.3), (None, None, -43.5)], ins=0, r=1.0, src=MJ, joins='2.5" LPR of VS-S5-S11')
+for a, xm, zn, zc, xs, zx, zb, xb in (('S', -5.3, -85.15, -62.0, 44.2, -63.4, -65.0, 40.3), ('R', -7.9, -83.3, -61.15, 43.0, -60.2, -66.3, 39.2)):
+    nm = 'supply' if a == 'S' else 'return'; K1 = dict(ins=1, r=1.0, src=MJ); fc = (lambda leg, at, w: [[leg, at, 'control', w]]) if a == 'R' else (lambda *q: [])
+    pipe(f'6" CHW{a}-L to VS-S5-S11', f'CHW{a}-L', 6, [(xm, C, zn), (None, 258.64, None), (19.0, None, None), (20.0, 258.95, None), (36.2, None, None), (37.9, 257.5, None), (xs, None, None), (None, None, zx), (45.4, None, None)],
+         valves=[gate(1, 2.7 if a == 'S' else 4.3, N_ if a == 'S' else S_, f'CHW{a}-L-VSS11', f'chilled water {nm}, VS-S5-S11', high=30)], **K1)
+    pipe(f'4" CHW{a}-L to VS-S5-S11, E', f'CHW{a}-L', 4, [(45.8, 257.5, zx), (XE, None, None), (None, None, zc), (None, 244.2, None)], joins=f'6" CHW{a}-L to VS-S5-S11', end='blind', fits=fc(2, 3.0, E_), **K1)
+    pipe(f'4" CHW{a}-L to VS-S5-S11, W', f'CHW{a}-L', 4, [(xs, 257.5, zb), (None, 256.1, None), (xb, None, None), (None, None, zc), (44.1, None, None), (None, 244.2, None)], end='blind', fits=fc(4, 3.7, W_), **K1)
+    for w, xh, xe in (('W', 44.1, 45.07), ('E', XE, 64.41)):
+        for k, e in enumerate((244.45, 247.47, 250.5, 253.5)): pipe(f'2 1/2" CHW{a}-L, {w} tier {k + 1} of VS-S5-S11', f'CHW{a}-L', 2.5, [(xh, e, zc), (xe, None, None)], ins=1, r=1.0, small=True, end='flange', src=MJ)
+for n, w, sp, dp in (('W', 'west', [(42.7, 243.0167, -68.2), (None, None, -67.2), (None, 244.9, None), (None, None, -62.0), (44.1, None, None)], [(42.883, 243.72, -68.705), (None, 246.4, None), (None, None, -61.15), (44.1, None, None)]),
+                     ('E', 'east', [(64.7, 243.0167, -72.45), (63.6, None, None), (None, 249.7, None), (None, None, -70.7), (XE, None, None), (None, None, -62.0)], [(65.205, 243.72, -72.267), (None, 250.5, None), (66.8, None, None), (None, None, -61.15), (XE, None, None)])):
+    pipe(f'2" suction of coil pump FP-S5-S1{n}', 'CHWS-L', 2, sp, ins=1, r=1.0, src=MJ); pipe(f'2" discharge of coil pump FP-S5-S1{n}', 'CHWR-L', 2, dp, ins=1, r=1.0, src=MJ)
 SO, SH = 254.97, 255.95   # (over the plenum's slab, under its guard's middle rail; over the concrete round the beams on its west side)
 pipe('6" LPS to PATH\'s units', 'LPS', 6, [(48.205, L, -47.4), (None, SO, None), (None, None, -29.6), (42.6, None, None), (None, SH, None), (None, None, -20.0)], ins=1.5, r=0.95, valves=[gate(1, 11.4, [-.8, .6, 0], 'LPS-N-PATH', "steam branch to PATH's units", high=22)])
 P6 = Coil('ACS-S5-S6', 'x', 6.983, -1, 43.96, 60.79, 242.957, 4); P6.supply(62.9, 2.5, [(81.2, 260.92, 53.9), (81.2, 260.92, 37.4), (81.2, 252.37, 37.4), (81.2, 252.37, 27.73), (70.4, 252.37, 27.73), (70.4, 252.37, 3.2), (62.9, 252.37, 3.2)], joins='6" LPS to VS-S5-7'); P6.stubs()
@@ -212,6 +229,11 @@ for n, suc, dis, sp, dp in (('1', (-77.7, -45.0), (-78.205, -45.183), [(-72.9, N
                             ('3', (28.35, -64.6), (28.855, -64.417), [(27.4, None, None), (None, 245.35, None), (None, None, -55.9)], [(None, 244.75, None), (None, None, -65.15), (26.6, None, None), (None, 246.6, None), (None, None, -55.05), (27.4, None, None)]),
                             ('5', (40.5, 63.75), (40.317, 64.255), [(None, None, 61.4), (None, 245.4, None), (None, None, 58.95)], [(None, 247.4, None), (39.2, None, None), (None, None, 57.05)])):
     y = 243.0167; cw('S', 2, f"2\" suction of coil pump FP-S5-{n}", [(suc[0], y, suc[1])] + sp, valves=[]); cw('R', 2, f"2\" discharge of coil pump FP-S5-{n}", [(dis[0], 243.72, dis[1])] + dp, valves=[])
+# (v2.19.13, items 49d, 50c: M-J-35 rev 1's coil pumps of ACS-S5-S6, one at each side, and of ACS-S5-S7; their loops like M-A-156's)
+for n, sp, dp in (('2W', [(41.85, 243.0167, -7.95), (None, None, 2.15), (None, 244.9, None), (42.9, None, None)], [(42.033, 243.72, -8.455), (None, 246.4, None), (None, None, 3.1), (42.9, None, None)]),
+                  ('2E', [(66.6, 243.0167, 10.95), (None, None, 12.2), (64.9, None, None), (None, 249.2, None), (None, None, 2.15), (62.0, None, None)], [(66.783, 243.72, 10.445), (None, 249.95, None), (64.9, None, None), (None, None, 3.1), (62.0, None, None)]),
+                  ('3', [(69.1, 243.0167, -23.55), (None, None, -22.3), (71.2, None, None), (None, 246.9, None), (None, None, -17.5), (71.9, None, None), (None, None, -11.95)], [(69.283, 243.72, -24.055), (None, 249.6, None), (70.3, None, None), (None, None, -11.05), (71.9, None, None)])):
+    cw('S', 2, f"2\" suction of coil pump FP-S5-S{n}", sp, valves=[]); cw('R', 2, f"2\" discharge of coil pump FP-S5-S{n}", dp, valves=[])
 # ---------------------------------------------------------------- the flash tanks: vent to the main, safety valve blowing down into the plenum (M-A-3 rev 7), drains
 pipe('3" vent of the flash tank by 503', 'LPS', 3, [(-28.4, L, -47.4), (None, 258.8, None), (None, None, -37.0), (-24.75, None, None), (None, 257.86, None)], ins=1.5, r=1.0, end='flange', src=M6, valves=[gate(1, 4.0, W_, 'FT-N-VENT', 'vent of the flash tank by 503')])
 pipe('3" safety valve of the flash tank by 503', 'LPS', 3, [(-28.4, 258.8, -40.4), (-30.4, None, None), (None, 253.6, None)], ins=1.5, r=1.0, end='spill', src=M6, fits=[[0, 1.05, 'safety']], safety=['SV-N', 'safety valve of the flash tank by 503, its test lever'])
@@ -238,13 +260,13 @@ x, z, e, c = RC['3']; rcs('3', 2, [(x - 1.05, L, -47.4), (None, e, None), (x, No
 x, z, e, c = RC['5']; x, z = x + 0.06 * 0.7682, z - 0.06 * 0.6402; rcs('5', 2, [(29.9, L, -47.4), (None, None, -45.6), (None, e, None), (None, None, z - 0.7042), (x + 0.845, None, None), (x + 0.4302, None, z - 0.3585)], [(x + 0.2766, e, z - 0.2305), (x - 0.0307, e, z + 0.0256)], ([(x, c, z), (None, None, z - 0.7), (27.6, None, None), (None, None, -44.08), (None, RH, None), (None, None, -43.5)], (2, 3.0)), (0, 0.95, UP), [(2, 1.4, 'control', UP)])
 x, z, e, c = RC['6']; rcs('6', 2, [(39.9, LS, 47.8), (None, None, 45.4), (None, e, None), (x, None, None), (None, None, z + 0.65)], [(x, e, z + 0.45), (None, None, z)], ([(x, c, z), (None, None, 44.4), (44.2, None, None), (None, RH, None), (None, None, 43.6)], (1, 2.4)), (0, 1.2, UP), [(1, 1.4, 'control', S_)])
 x, z, e, c = RC['7']; rcs('7', 1.5, [(x + 0.65, L, -47.4), (None, None, z + 0.5), (None, e, None), (x, None, None), (None, None, z)], None, ([(x, c, z), (None, None, z + 0.8), (87.9, None, None), (None, 254.3, None), (None, None, -44.2), (None, RH, None), (None, None, -43.5)], (3, 3.0)), (0, 1.2, UP), [(0, 2.4, 'control', UP)])
-x, z, e, c = RC['8']; rcs('8', 1.5, [(47.6, L, -47.4), (None, None, -45.6), (None, e, None), (None, None, z), (x, None, None)], None, ([(x, c, z), (47.15, None, None), (None, None, -44.2), (None, RH, None), (None, None, -43.5)], (1, 5.4)), (0, 0.9, UP), [(2, 1.4, 'control', UP)])
+x, z, e, c = RC['8']; rcs('8', 1.5, [(47.6, L, -47.4), (None, None, -45.6), (None, e, None), (None, None, z), (x, None, None)], None, ([(x, c, z), (47.15, None, None), (None, None, -44.2), (44.55, None, None), (None, RH, None), (None, None, -43.5)], (1, 5.4)), (0, 0.9, UP), [(2, 1.4, 'control', UP)])
 x, z, e, c = RC['9']; x9 = RC['9'][0]; xs, xc = max(json.load(open('data/tower_a/b6_coils.json'))['9'][k][0] for k in ('steam', 'condensate')), min(json.load(open('data/tower_a/b6_coils.json'))['9'][k][0] for k in ('steam', 'condensate'))
 rcs('9', 2.5, [(43.8, S1, 66.6), (38.9, None, None), (None, e - 1.0, None), (None, None, z), (xs, None, None), (None, e - 0.6, None)], [(xs, e - 0.45, z), (None, e, None)], ([(xc, e, z), (None, e - 1.3, None), (20.333, None, None), (None, None, 74.95), (None, TR, None)], (3, 3.0)), (0, 2.4, UP), [(2, 2.4, 'control', UP)])
 x, z, e, c = RC['10']; rcs('10', 2.5, [(22.77, LS, 47.8), (None, None, z - 1.2), (None, e, None), (x + 0.35, None, None)], [(x + 0.2, e, z - 1.2), (x, None, None), (None, None, z)], ([(x, c, z), (None, None, z - 0.72), (None, 255.95, None), (25.99, None, None), (None, None, 44.3), (None, RH, None), (None, None, 43.6)], (3, 6.0)), (0, 1.3, UP), [(0, 2.9, 'control', UP)])
 # v2.19.6 (the user's 34, 56c, 60b, 68, 69b): "represent as drawn, where direction not shown, face the most accessible and non-intrusive direction": at the units along their own side, to the walkway or the plenum's wall,
 # never across the passage to the next unit; the high ones to a side; what stands in their way there checked with every other thing in the room
-TURN = {**dict.fromkeys('LPS-VS3-E LPS-VS5-W LPS-VS5-E LPS-VS6-W LPS-VS6-E LPS-ACSS6R-W LPS-ACSS7-W LPS-ACSS7R-W LPS-VS11-E CHWR-L-FILL CHWS-L-EAST'.split(), N_),
+TURN = {**dict.fromkeys('LPS-VS3-E LPS-VS5-W LPS-VS5-E LPS-VS6-W LPS-VS6-E LPS-ACSS6R-W LPS-ACSS7-W LPS-ACSS7R-W LPS-VS11-E LPS-VSS11-E LPS-VSS11-W CHWR-L-FILL CHWS-L-EAST'.split(), N_),
         **dict.fromkeys('LPS-VS4-W LPS-VS4-E LPS-VS9A LPS-VS9B LPS-VS9C LPS-VS10-E LPS-ACS5-E LPS-VS8-W LPS-VS8-E LPS-VS7-W CHWS-L-FILL CHWS-L-PACS7 LPS-RCS9'.split(), S_),
         **dict.fromkeys('LPS-VS1-N LPS-VS1-S LPS-VS2-S LPS-ACS1-N LPS-RISER-2 LPS-RISER-1 LPS-S-VS10 LPS-RCS10'.split(), E_), **dict.fromkeys('LPS-RCS5 LPS-RCS7 LPS-RCS8'.split(), W_), 'CHWR-L-PACS7': [0, .5, -.8660254]}
 GATES = {v['id']: v for q in OUT for v in q['valves']}

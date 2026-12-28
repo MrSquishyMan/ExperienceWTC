@@ -52,6 +52,12 @@ M = {
    u('6A', 'REFRIGERATION ROOM SUPPLY FAN', 'VS-S5-9B', 75, 4, A, MO), u('6B', 'GENERATOR ROOM SUPPLY FAN', 'VS-S5-11', 20, 2, A, MO, 'see note 1'), u('6C', 'CONDENSATE PUMP DISCONNECT SWITCH', 'CP-S5-2', 5, 1, note='remote starter'), u('7A', 'REFRIGERATION ROOM SUPPLY FAN', 'VS-S5-9C', 75, 4, A, MO), u('7B', 'SPARE'), u('7C', 'CONDENSATE PUMP DISCONNECT SWITCH', 'CP-S5-2', 5, 1, note='remote starter')],
   panel=[(n, 15 if n < 11 else 20, s) for n, s in enumerate(['VS-S5-7 FILTER', 'VS-S5-8 FILTER', 'VS-S5-9A FILTER', 'VS-S5-9B FILTER', 'VS-S5-9C FILTER', 'VS-S5-10 FILTER', 'VS-S5-11 FILTER', 'TCP LIGHTING', 'SPARE', 'SPARE', 'SPARE', 'SPARE'], 1)]),
 }
+# v2.19.13 (the user's sheet, E-A-104 rev 1, 12-18-67): the same units one by one, and what M-A-150 leaves out: the fuses in each unit's switch (A).  M-A-150 rev 3 (7-19-72) is the later: it drops E-A-104's ACS-S5-4 (S 2A, 3C, 3D), and has VS-S5-11 at 20 HP (E-A-104: 15).
+#   Neither draws a main switch in 1A ("incoming service"): the two feeders' switches, service protectors with 1000 A fuses, are upstairs in substation SS-PA, El 294 (E-A-72 rev 1, E-A-89)
+FUSE = {'MCC-MN-S5': {'1B': 20, '2A': 60, '2B': 20, '2C': 30, '2D': 15, '3A': 25, '3B': 60, '3C': 25, '3D': 15, '4A': 60, '4B': 25, '4C': 15, '4D': 15, '5C': 80, '5D': 25, '6A': 15, '6B': 15, '6C': 20, '6D': 15, '6E': 15, '7A': 15, '7B': 20, '7C': 15, '7D': 15, '7E': 15},
+        'MCC-MS-S5': {'1B': 20, '2B': 15, '3A': 25, '4A': 80, '4B': 60, '4C': 25, '5A': 110, '5B': 60, '6A': 110, '6B': 25, '6C': 15, '7A': 110, '7C': 15}}
+for n, c in M.items():
+    for x in c['units']: x.update({'fuse': FUSE[n][x['unit']]} if x['unit'] in FUSE[n] else {})
 for n, c in M.items():   # the sketch and the list tell of the same units, and each section is five spaces high
     a, b = [x for s in c['sketch'] for x, _ in s], [x['unit'] for x in c['units']]; assert sorted(a) == sorted(b), (n, set(a) ^ set(b)); assert all(sum(k for _, k in s) == 5 for s in c['sketch']), n
 for n, q in {**S, **R}.items():   # each fan here is on one of the two, with its horsepower
@@ -61,7 +67,8 @@ for n, q in {**S, **R}.items():   # each fan here is on one of the two, with its
 def pf(cfm, rpm, width, wheel, hp, **k): return dict(cfm=cfm, sp_in=None, rpm=rpm, width=width, wheel_in=wheel, hp=hp, motor_rpm=1750, **k)
 def pc(sections, tube, rows=1): return dict(sections=sections, tube_ft=tube, rows=rows)
 PATH = {
- 'ACS-S5-S11': dict(service='PATH TRACK SUPPLY', preheat=pc(6, 9), fan=pf(95000, 440, 'DWDI', 73, 60)),
+ # v2.19.13: VS-S5-S11 after M-J-35 rev 1 and M-J-36 (S5-2): four tiers of two sections, a preheat coil 27 1/2" a tier and a cooling coil; one inlet, its housing 5'-8" wide, its outlet 7'-5" high: a wheel of 84"
+ 'VS-S5-S11': dict(service='PATH TRACK SUPPLY', preheat=dict(pc(8, 9), tier_in=27.5), cooling=pc(8, 9, 6), fan=pf(95000, 480, 'SWSI', 84, 75)),
  'ACS-S5-S6': dict(service='PATH MEZZANINE SUPPLY', preheat=pc(6, 8), cooling=pc(6, 8, 6), reheat=pc(6, 8), fan=pf(66700, 480, 'SWSI', 72, 60)),
  'ACS-S5-S7': dict(service='PATH OFFICES & LOCKERS SUPPLY', preheat=pc(2, 8.5), cooling=pc(2, 9, 6), reheat=pc(2, 8.5), fan=pf(26620, 846, 'DWDI', 37, 25)),
  'ACR-S5-S6': dict(service='PATH MEZZANINE RETURN', fan=pf(60000, 460, 'DWDI', 54, 25)),

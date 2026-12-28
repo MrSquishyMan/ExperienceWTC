@@ -1,7 +1,8 @@
 """TOWER A, B6 and B5: what the pipes join (v2.18.2), worked out from their own ways (b6_pipes.json, b6_plumb.json): each pipe is cut into stretches at its valves; a stretch joins another where its
 end lies on that one's line; a coil, a hose bibb or a riser that leaves the level is a load.  The game (WTCPlant) goes along it from the sources through the open valves: what a shut valve cuts
 off is what truly hangs on it.  Writes data/tower_a/b6_net.json: n (stretches), joins [a, b], valves [a, b, id], sources [a], loads [a, name].
-ASSUMED (it is outside the level): the 14" steam main that leaves by the east wall by the reducing station is the one that comes back as the north main; the cold water main going up feeds the
+The 14" steam main that leaves by the east wall by the reducing station is the one that comes back as the north main (the user, v2.19.13; it runs outside the level).
+ASSUMED (it is outside the level): the cold water main going up feeds the
 four risers SL-1 .. SL-4 that come back down.
 """
 import json, math, os, re, collections
@@ -49,8 +50,9 @@ for (k, e), n in ends.items():
     if 'vent of the flash tank' in name(k): loads.append([n, '=' + name(k)[3:]]); continue
     if ', east' in name(k): loads.append([n, '=the capped branch to the east side']); continue
     if outside(q): lone.append((n, k, e)); continue
+    if rows[k].get('safety'): loads.append([n, rows[k]['safety'][0]]); continue   # (v2.19.13: a flash tank's safety valve blows only while its tank has steam)
     if 'coil pump' in name(k): continue   # (the pump stands between its two pipes)
-    if rows[k].get('end') not in ('blind', 'spill', 'flange'): print('  an end that joins nothing:', name(k), q)
+    if rows[k].get('end') not in ('blind', 'spill', 'flange', 'floor'): print('  an end that joins nothing:', name(k), q)
 src = lambda *names: [end_of(n, 0) for n in names]
 sources = src('30" CHWS-L', '30" CHWR-L', '24" CHWS-H', '24" CHWR-H', '16" HPS', '10" HPS to the reducing station', '4" cold water main')
 joins.append(sorted((end_of('14" LPS to the east', -1), end_of('14" LPS, north main', 0))))
@@ -79,4 +81,13 @@ for i, o in normal.items():
     cut = {l[1] for l in loads if l[0] in base} & {l[1] for l in loads if l[0] in base - live((i,))}
     if not cut: print('  nothing hangs on', i)
     elif os.environ.get('SHOW'): print(' ', i, sorted(cut)[:9], len(cut))
-json.dump(dict(src='worked out by tools/plans/b6_net.py from b6_pipes.json and b6_plumb.json', n=seg, joins=[list(j) for j in joins], valves=valves, sources=sources, loads=loads), open(os.path.join(D, 'b6_net.json'), 'w', encoding='utf-8'), separators=(',', ':'))
+# v2.19.13 (the user: "when a pipe is cut off at any point, make sure nothing downstream ... has flow sounds. this is very very needed with the chilled water lines"): each large pipe's line, stretch by stretch: [stretch, water or steam, size, pipe, its points (El)]
+lines = []
+for k, p in enumerate(rows):
+    if p['size'] < 4 or fluid(p['sys']) == 'CW': continue
+    P = p['pts']; L = [ln(sub(P[j + 1], P[j])) for j in range(len(P) - 1)]; at0 = [sum(L[:j]) for j in range(len(P))]
+    def pt(s): j = max(q for q in range(len(L)) if at0[q] <= s + 1e-9); t = (s - at0[j]) / L[j]; return [round(x + (y - x) * t, 3) for x, y in zip(P[j], P[j + 1])]
+    for a, b, n in where[k]:
+        if b - a > 0.3: lines.append([n, 'water' if p['sys'].startswith('CHW') else 'steam', p['size'], p['name'], [pt(a), *[P[j] for j in range(len(P)) if a + .01 < at0[j] < b - .01], pt(b)]])
+print(len(lines), 'stretches of large pipe that are heard')
+json.dump(dict(src='worked out by tools/plans/b6_net.py from b6_pipes.json and b6_plumb.json', n=seg, joins=[list(j) for j in joins], valves=valves, sources=sources, loads=loads, lines=lines), open(os.path.join(D, 'b6_net.json'), 'w', encoding='utf-8'), separators=(',', ':'))

@@ -1,11 +1,12 @@
 // v2.19.10 (the user's item 2: "Everything else should be there"): the plant at work in the browser too: what a valve, a switch, a button does, by the same rules as the game's (WTCPlant.cpp, whose
 // words these are; a change there is made here).  Nothing here draws or sounds: src/render/plant_view.ts turns the wheels and the pointers, src/ui/plant_sound.ts lets one hear them.
+import { Panel } from './panel';
 import NET from '../../data/tower_a/b6_net.json';
 import type { Door } from '../gen/door';
 import type { World } from './world';
 
-const UP_S = 7, DOWN_S = 18;   // ASSUMED: a belted fan comes up to its speed, and runs down
-const SPRINGS = new Set(['reset', 'start', 'set', 'ack', 'silence']), DEPTH = 24;
+const UP_S = 10, DOWN_S = 25;   // ASSUMED: a belted fan comes up to its speed, and runs down (v2.19.13, the user: "a touch longer": from 7 and 18)
+const SPRINGS = new Set(['reset', 'start', 'set', 'ack', 'silence', 'key']), DEPTH = 24;
 type Works = (system: 'mechanical' | 'electrical' | 'firealarm') => boolean;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -40,6 +41,8 @@ export class Plant {
   private readonly setAt = new Map<string, number>();
   private readonly was: boolean[];
   private supply: Map<string, number>;
+  /** v2.19.13: does it flow in this stretch of the pipes' net: on a way from a source to something that takes it */
+  flows: boolean[] = [];
   private since = 0; private last = '';
 
   constructor(private readonly w: World, private readonly works: Works, private readonly lamps: (circuit: string) => number = () => 0) {
@@ -51,8 +54,8 @@ export class Plant {
     const N = NET as unknown as { n: number; joins: [number, number][]; valves: [number, number, string][]; loads: [number, string][] };
     this.loads = N.loads; for (let k = 0; k < N.n; k++) this.ways.push([]);
     for (const [a, b, v] of [...N.joins.map(([a, b]) => [a, b, ''] as [number, number, string]), ...N.valves]) { this.ways[a].push([b, v]); this.ways[b].push([a, v]); }
-    this.supply = this.walk();
-    const lost = (...flip: string[]) => [...this.walk(...flip)].filter(([n, v]) => v !== this.supply.get(n)).map(([n]) => n);
+    this.supply = this.walk(); this.flows = this.flow();
+    const lost = (...flip: string[]) => [...this.walk(...flip)].filter(([n, v]) => v !== this.supply.get(n) && !n.startsWith('SV-')).map(([n]) => n);
     for (const [, , v] of N.valves) this.cuts.set(v, lost(v));
     // (the valves that alone cut nothing off, two by two: what both together do and neither does alone)
     const spare = [...this.cuts].filter(([v, c]) => !c.length && this.isOpen(v)).map(([v]) => v);
@@ -70,6 +73,11 @@ export class Plant {
     for (const n of w.needles) this.shown.push(this.reading(n.unit, n.reads));
   }
 
+  /** v2.19.13: the fire alarm panel's display and keys */
+  readonly panel = new Panel(() => ({ acked: this.acked, silenced: this.silenced, power: this.isFed('FA-POWER'), stopped: [...this.speed.keys()].filter(u => this.isStopped(u)).length,
+    list: this.items.filter(d => /^(detector|station)$/.test(d.plant!.kind)).map(d => { const a = this.w.alarms.find(q => q.id === d.plant!.id); return { id: d.plant!.id, unit: a?.unit ?? '', casing: !!a?.casing, label: d.label, on: this.isOn(d), station: d.plant!.kind === 'station', stops: a?.stops.length ?? 0 }; }) }));
+  /** what a display says now: two lines, or one; none while the fire alarm is off in the Options */
+  screen(own: string): string[] { return !this.works('firealarm') ? [] : own ? [this.panel.line(own)] : this.panel.lines(); }
   isOn(d: Door): boolean { return d.target > 0.5; }
   isOpen(id: string): boolean { const d = this.by.get(id); return !d || this.isOn(d); }
   isFed(id: string): boolean { return this.breakOf(id) === ''; }
@@ -107,6 +115,20 @@ export class Plant {
     const got = new Map<string, [number, number]>(); for (const [at, n] of this.loads) { const q = got.get(n) ?? [0, 0]; got.set(n, [q[0] + (wet.has(at) ? 1 : 0), q[1] + 1]); }
     return new Map([...got].map(([n, [a, b]]) => [n, a / b]));
   }
+  flowsIn(stretch: number): boolean { return this.flows[stretch] ?? false; }
+  /** a safety valve blows: its lever is lifted and its tank has steam */
+  blows(id: string): boolean { return this.isOpen(id) && this.supplyOf(id) > 0; }
+  /** where it flows: the wet stretches less every dead end (what is shut off, capped, or feeds a coil whose other pipe is shut): WTCPlant::Flow */
+  private flow(): boolean[] {
+    const src = (NET as unknown as { sources: number[] }).sources, n = this.ways.length, wet = new Array<boolean>(n).fill(false), todo = [...src]; for (const s of src) wet[s] = true;
+    while (todo.length) for (const [b, v] of this.ways[todo.pop()!]) if (!wet[b] && (!v || this.isOpen(v))) { wet[b] = true; todo.push(b); }
+    const takes = new Set<number>(); for (const [at, l] of this.loads) if (wet[at] && (l.startsWith('CHW') ? this.cold(l.slice(7)) > 0 : l.startsWith('HB-') || l.startsWith('SV-') ? this.isOpen(l) : !/^=.*(fill|capped|vent of)/.test(l))) takes.add(at);
+    const links = this.ways.map((w, a) => (wet[a] ? [...new Set(w.filter(([b, v]) => b !== a && wet[b] && (!v || this.isOpen(v))).map(([b]) => b))] : [])), deg = links.map(l => l.length), on = [...wet], ends = new Set(src), cut: number[] = [];
+    for (let k = 0; k < n; k++) if (on[k] && deg[k] < 2 && !takes.has(k) && !ends.has(k)) cut.push(k);
+    while (cut.length) { const k = cut.pop()!; if (!on[k]) continue; on[k] = false; for (const b of links[k]) if (on[b] && --deg[b] < 2 && !takes.has(b) && !ends.has(b)) cut.push(b); }
+    const seen = new Array<boolean>(n).fill(false); for (let k = 0; k < n; k++) { if (!on[k] || seen[k]) continue; const part = [k]; seen[k] = true; for (const q of part) for (const b of links[q]) if (on[b] && !seen[b]) { seen[b] = true; part.push(b); } if (!part.some(q => takes.has(q))) for (const q of part) on[q] = false; }
+    return on;
+  }
   private cold(u: string) { return Math.min(this.supplyOf(`CHWS-L-${u}`), this.supplyOf(`CHWR-L-${u}`)); }
   private reading(u: string, reads: string): number {
     if (reads === 'main') return this.isFed(u) ? 0.66 : 0;
@@ -127,17 +149,19 @@ export class Plant {
       const { id, kind } = d.plant!; if (!SPRINGS.has(kind) || on) this.pressed.push(d); if (!on) return;
       if (kind === 'start') { const s = this.by.get(`${id.slice(0, -5)}STOP`); if (s) s.target = 1; }
       if (kind === 'set') { const u = id.slice(4); this.setAt.set(u, ((this.setAt.get(u) ?? (u.startsWith('ACS') ? 1 : 2)) + 1) % 5); }
+      if (kind === 'key') this.panel.key(id.slice(7));
       if (kind === 'ack') this.acked = this.countAlarms();
       if (kind === 'silence') this.silenced = this.countAlarms();
       if (kind === 'reset') for (const q of this.items) if (q.plant!.kind === 'detector') q.target = 0;
     });
     for (const d of this.items) if (SPRINGS.has(d.plant!.kind) && this.isOn(d) && d.open > 0.99) d.target = 0;
     const n = this.countAlarms(); this.acked = Math.min(this.acked, n); this.silenced = Math.min(this.silenced, n);
-    if (any) this.supply = this.walk();
+    if (any) { this.supply = this.walk(); this.flows = this.flow(); }
     const now = `${this.works('mechanical')}${this.works('electrical')}${this.works('firealarm')}${this.silenced}`; if (any || now !== this.last) { this.last = now; this.stamp++; }
   }
 
   step(dt: number) {
+    this.panel.step(dt);
     if ((this.since += dt) > 0.2) { this.since = 0; this.look(); }
     for (const [u, v] of this.speed) { const want = this.runs(u) ? 1 : 0; if (v !== want) this.speed.set(u, want > v ? Math.min(1, v + dt / UP_S) : Math.max(0, v - dt / DOWN_S)); }
     // the air each machine supplies (ASSUMED, a mild morning): its controller holds the set point as far as the coil can; without control air the springs shut the chilled water and open the steam
@@ -158,7 +182,7 @@ export class Plant {
       case 'phone': return E + (on ? 'hang up: ' : 'lift off: ') + d.label;
       case 'set': return `${E}turn: ${L}`;
       case 'reset': return `${E}reset: ${L}`;
-      case 'ack': case 'silence': case 'start': return `${E}press: ${L}`;
+      case 'ack': case 'silence': case 'start': case 'key': return `${E}press: ${L}`;
       case 'stop': return (on ? `${E}press: ` : 'pressed in, START lets it run again: ') + L;
     }
     return `${E}${kind === 'valve' || system === 'AIR' ? `${on ? 'close' : 'open'} the valve` : `switch ${on ? 'off' : 'on'}`}: ${L}`;
@@ -172,9 +196,10 @@ export class Plant {
   says(d: Door): string {
     const { id, kind, system } = d.plant!, on = this.isOn(d), n = this.countAlarms();
     if (kind === 'set') { const u = id.slice(4), at = `set to ${this.setOf(u)} F, its air ${this.tempOf(u).toFixed(0)} F`; return at + (!this.isFed(`AIR-${u}`) ? ' (no control air: it holds nothing)' : this.speedOf(u) < 0.1 ? ' (the fan stands)' : ''); }
+    if (kind === 'key') return '';
     if (kind === 'ack') return !n ? 'no alarm' : this.acked >= n ? "the panel's sounder is quiet" : 'the panel sounds';
     if (kind === 'silence') return !n ? 'no alarm' : this.silenced >= n ? 'the horns are quiet' : 'the horns sound';
-    if (id.startsWith('SV-')) return on ? 'steam blows down into the plenum' : "it lifts by itself when the tank's pressure is too high";
+    if (id.startsWith('SV-')) return on ? (this.blows(id) ? 'steam blows down into the plenum' : 'nothing blows: its tank has no steam') : "it lifts by itself when the tank's pressure is too high";
     if (this.taps.has(id)) return !on ? '' : this.supplyOf(id) > 0 ? 'water runs' : 'no water comes: a valve before it is shut';
     const a = this.w.alarms.find(q => q.id === id); if (a) return on ? a.stops.map(u => this.machine(u, id)).join(', ') : '';
     if (kind === 'station' || kind === 'reset') return !n ? 'no alarm' : `${n === 1 ? '1 alarm' : `${n} alarms`}, the horns ${this.silenced >= n ? 'are silenced' : 'sound'}`;

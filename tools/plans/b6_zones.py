@@ -21,9 +21,10 @@ def boxes(m):
         if best[0] < 6: break
         _, x0, z0, x1, z1 = best; a[z0:z1, x0:x1] = False; out.append([X0 + x0, X0 + z0, X0 + x1, X0 + z1])
     return out
+# (v2.19.13, the user: "i can hear the plenum sound on all of B4 - it shouldn't be coming through the slabs": up to B4's slab, El 262.7; higher only in the two shafts, where the slab is open)
 R = []
-for lev, y0, y1 in (('6', 241.8, 256), ('5', 256, 272)):
+for lev, y0, y1 in (('6', 241.8, 256), ('5', 256, 262.7)):
     r = raster(f'{sys.argv[1]}{lev}.pgm')
     for kind, v in (('room', 200), ('plenum', 120)):
-        B = boxes(r == v); R += [{'kind': kind, 'x0': int(b[0]), 'z0': int(b[1]), 'x1': int(b[2]), 'z1': int(b[3]), 'y0': y0, 'y1': y1} for b in B]; print(f'El {y0} - {y1}: {kind}: {len(B)} boxes, {sum((b[2]-b[0])*(b[3]-b[1]) for b in B)} sq ft of {(r == v).sum() / 16:.0f}')
+        B = boxes(r == v); R += [{'kind': kind, 'x0': int(b[0]), 'z0': int(b[1]), 'x1': int(b[2]), 'z1': int(b[3]), 'y0': y0, 'y1': 272 if kind == 'plenum' and y0 == 256 and b[2] <= -67 else y1} for b in B]; print(f'El {y0} - {y1}: {kind}: {len(B)} boxes, {sum((b[2]-b[0])*(b[3]-b[1]) for b in B)} sq ft of {(r == v).sum() / 16:.0f}')
 json.dump({'src': 'tools/plans/b6_zones.py, off the raster of tools/plans/b6_paint.ts', 'zones': R}, open(sys.argv[2], 'w', newline='\n'), indent=0)

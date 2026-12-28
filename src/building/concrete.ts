@@ -131,7 +131,7 @@ function castToColumns(w: World, lv: string): number {
 // v2.19.4: B5's rails round the plenums' roofs (A-A-9).  The middle rail's height is on no sheet: 1'-8 3/8" (1'-10 3/4" at the roof by ACS-S5-S6), so that the ducts and pipes the sections of M-A-4 and M-A-5 set low
 // pass under it.  Where a duct or main is higher than the room between a rail's top and B4's beams the sheets conflict, and the rail is open for it: the 30" and 24" mains, ACS-S5-1's 30 x 42 at column 501, PATH's 96 x 52 and 64 x 24
 const midRail = (g: Guard): Guard => ({ ...g, mid: g.base === 255.5 ? 1.7 : g.pts[0][0] === 40.1997 && g.pts[0][1] < 0 ? 1.9 : undefined });
-const NO_ROOM = () => [...pipeCrossings().filter(q => q.hw > 1.1), ...ductLines().filter(q => /^(ACS-S5-1, core|ACR-S5-S6, to ACS-S5-S11|ACR-S5-S7, to VS-S5-6)$/.test(q.name))];
+const NO_ROOM = () => [...pipeCrossings().filter(q => q.hw > 1.1), ...ductLines().filter(q => /^(ACS-S5-1, core|ACR-S5-S6, to VS-S5-S11|ACR-S5-S7, to VS-S5-6)$/.test(q.name))];
 
 export function buildConcrete(w: World, level: 'B5' | 'B4' | 'B3' | 'B2' | 'B1' | 'F1' | 'F1I' | 'F2' | 'F3' | 'F4' | 'F5' | 'F6' | 'F7' | 'F8' | 'F9'): { notes: string[] } {
   const D = { B5: b5, B4: b4, B3: b3, B2: b2, B1: b1, F1: f1, F1I: f1i, F2: f2, F3: f3, F4: f4, F5: f5, F6: f6, F7: f7, F8: f8, F9: f9 }[level] as unknown as Data, lv = level.toLowerCase();

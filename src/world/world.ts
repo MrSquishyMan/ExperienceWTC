@@ -132,7 +132,9 @@ export class World {
   /** v2.18.2: a gauge's pointer: whose, what it shows (temp, air, chw, stm, main: WTCPlant), its pieces standing at the middle of the scale, a point of its pivot, the way it faces */
   readonly needles: { unit: string; reads: string; parts: Solid[]; at: V3; axis: V3 }[] = [];
   /** v2.18.2: what sounds, and where: a horn, the fire alarm panel's buzzer, water out of a bibb (of: its circuit) */
-  readonly sounders: { kind: 'horn' | 'panel' | 'water' | 'blow'; of: string; at: V3; /** v2.19.1: the way a horn blows */ out?: V3 }[] = [];
+  readonly sounders: { kind: 'horn' | 'panel' | 'water' | 'blow' | 'intake' | 'hum'; of: string; at: V3; /** v2.19.1: the way a horn blows */ out?: V3; /** v2.19.13: a unit's intake in the plenum's wall: its air, cfm */ size?: number }[] = [];
+  /** v2.19.13: a display that says how the fire alarm stands (src/world/panel.ts): whose, its own words (one line; '' the panel's two lines), its middle, the way its text runs, the way it faces, its width, its signs' height, a line's height (ft), what it is shown with */
+  readonly screens: { of: string; own: string; at: V3; right: V3; out: V3; w: number; h: number; line: number; tag: string }[] = [];
   sky: SkyDef | null = null;
   probes: ProbeRegion | null = null;
   /** default exposure guess (auto exposure takes over) */

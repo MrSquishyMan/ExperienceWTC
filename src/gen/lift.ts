@@ -1,6 +1,7 @@
 // An elevator's controls and what they do (v2.16.0): one set of rules for the page and for the game (unreal/WTC1/Source/WTC1/WTCLift.cpp follows this file line by line; qa: tools/plans/lift_check.ts).
 //   After Manual No. 20 (The Elevator System): pp. 2-7 to 2-9, 2-22 to 2-24 (automatic, attendant, independent service), 4-1 to 4-5 (firemen's emergency service).
-//   The car stands at B6, the only landing built that it serves: the other floors' buttons do nothing yet (the user: "only allow floors that have been built to be traveled to"); every other control works.
+//   v2.19.13 (the user: "allow me to use all the floor buttons now and inspection mode"): the car goes to every floor it serves, B6 to 108 (B5 and 8 have no door); the hoistway door is built at B6 alone: elsewhere
+//   the car's own opens.
 import type { V3 } from '../core/math';
 import type { Solid } from '../world/world';
 import type { Door } from './door';
@@ -9,10 +10,13 @@ import type { Door } from './door';
 export interface Control { id: string; label: string; at: V3; out: V3; r: number; parts: Solid[];
   /** v2.19.1: it swings about a hinge: a point of it, its axis, how far (radians); how far a button goes in (inches); the cord from a fixed end a to b, which goes with it */
   swing?: { pivot: V3; axis: V3; angle: number }; way?: number; cord?: { parts: Solid[]; a: V3; b: V3 };
+  /** v2.19.13: it sits on a panel that swings: goes with that one (its id) */ rides?: string;
   /** it can be used from both sides; from how far (feet; 5 else); how it goes with the hoistway door's leaf as that opens; where the body climbs through: below, in the opening, above */
   both?: boolean; far?: number; slide?: V3; way3?: [V3, V3, V3] }
 export interface Lift {
   name: string; controls: Control[]; doors: Door[];
+  /** v2.19.13: the floors it passes, from the lowest up: what the read-outs say, how high over B6 (ft), does it stop there */
+  floors: Floor[];
   /** what lights up, by what it tells */
   glow: Record<string, Solid[]>;
   /** v2.19.1: what turns as the car goes: about a point of its axis, right-handed as the car goes up, its rope r from it (feet) */
@@ -21,7 +25,10 @@ export interface Lift {
   circuit: string;
   state: LiftState;
 }
+export interface Floor { n: string; y: number; stop: boolean }
 export interface LiftState {
+  /** v2.19.13: the floors called in the car or, B6, from its lobby (b6), by their places in `floors`; the way it goes (+1, -1); the car's door open away from B6; the firemen's panel swung open */
+  calls: number[]; dir: number; cab: boolean; fpanel: boolean;
   /** switches: off / on; the fan's speed 1 .. 3 */
   light: boolean; fan: boolean; speed: number; stop: boolean; insp: boolean; ind: boolean; att: boolean; gen: boolean; ann: boolean; recall: boolean; fire: boolean; limit: boolean; phone: boolean;
   /** v2.19.1: on the car's roof: its inspection switch (on: the roof's UP and DOWN alone move the car), its STOP; the emergency exit in the ceiling, open; the hoistway door opened with its key */
@@ -37,21 +44,21 @@ export interface LiftState {
   /** what sounds: the alarm bell under the car; one stroke of the arrival bell, or of the buzzer (told once, by its count) */
   chimes: number; buzzes: number;
 }
-export const atRest = (): LiftState => ({ light: true, fan: true, speed: 2, stop: false, insp: false, ind: false, att: false, gen: true, ann: true, recall: false, fire: false, limit: false, phone: false, tinsp: false, tstop: false, hatch: false, key: false, held: '', b6: false, lantern: false, open: 0, pos: 0, vel: 0, chimes: 0, buzzes: 0 });
+export const atRest = (): LiftState => ({ calls: [], dir: 1, cab: false, fpanel: false, light: true, fan: true, speed: 2, stop: false, insp: false, ind: false, att: false, gen: true, ann: true, recall: false, fire: false, limit: false, phone: false, tinsp: false, tstop: false, hatch: false, key: false, held: '', b6: false, lantern: false, open: 0, pos: 0, vel: 0, chimes: 0, buzzes: 0 });
 
 /** how a control moves: a button is pushed in, a switch's lever tips over, a key turns, the telephone is lifted off, a mushroom head stays in */
-export const moveOf = (id: string): 'push' | 'tip' | 'turn' | 'lift' | 'swing' | 'none' => HELD.has(id) || id === 'hall' || id === 'b6' || id === 'stop' || id === 'tstop' ? 'push' : id === 'hatch' ? 'swing' : id === 'hkey' || id === 'hin' || id === 'climb' ? 'none' : id === 'phone' ? 'lift' : ['att', 'gen', 'fire', 'limit', 'speed'].includes(id) ? 'turn' : 'tip';
+export const moveOf = (id: string): 'push' | 'tip' | 'turn' | 'lift' | 'swing' | 'none' => HELD.has(id) || id === 'hall' || /^f(B?\d+)$/.test(id) || id === 'b6' || id === 'stop' || id === 'tstop' ? 'push' : id === 'hatch' || id === 'fpanel' ? 'swing' : id === 'hkey' || id === 'hin' || id === 'climb' ? 'none' : id === 'phone' ? 'lift' : ['att', 'gen', 'fire', 'limit', 'speed'].includes(id) ? 'turn' : 'tip';
 
-/** v2.18.4: on inspection it goes as long as UP or DOWN is held, at 75 ft a minute (codes: no more than 150; ASSUMED), its door shut; up as far as the shaft is built (its crosshead under El 262.6),
- *  down to B6, and with the limits bypassed 6" past either end.  The floors' buttons wait for their floors (the user).  Off inspection it comes back to B6 by itself */
-export const TRAVEL = { v: 1.25, acc: 1.6, top: 7.5, over: 0.5, /** v2.19.1: from the roof it goes no higher than somebody standing there has room for, under El 262.6 */ roof: 5.4 };
+/** v2.18.4: on inspection it goes as long as UP or DOWN is held, at 75 ft a minute (codes: no more than 150; ASSUMED), its door shut; from B6 to its highest floor, and with the limits bypassed 6" past either end.
+ *  v2.19.13: in service 1200 ft a minute (L-A-14), gathering speed at 4 ft/s2 (ASSUMED); with no call it stands where it is; off inspection between two floors it goes to the nearest */
+export const TRAVEL = { v: 1.25, acc: 1.6, over: 0.5, fast: 20, gain: 4 };
 /** v2.19.1: how far the hoistway door is opened with its key: its keyhole and the release behind it stay in sight */
 export const KEYED = 0.88;
 /** automatic service: how long the door stands open (the manual, p. 2-9: "door opening times are adjustable": ASSUMED) */
 export const DWELL = 6;
 /** buttons that act as long as they are held down */
 export const HELD = new Set(['open', 'close', 'call', 'up', 'down', 'nonstop', 'tup', 'tdown']);
-const SWITCH = ['light', 'fan', 'insp', 'ind', 'att', 'gen', 'ann', 'recall', 'fire', 'limit', 'phone', 'tinsp', 'tstop', 'hatch'] as const;
+const SWITCH = ['light', 'fan', 'insp', 'ind', 'att', 'gen', 'ann', 'recall', 'fire', 'limit', 'phone', 'tinsp', 'tstop', 'hatch', 'fpanel'] as const;
 type Switch = (typeof SWITCH)[number];
 
 export const bell = (s: LiftState) => s.stop || s.held === 'call';
@@ -62,9 +69,16 @@ const asked = (s: LiftState) => { const [u, d] = s.tinsp ? ['tup', 'tdown'] : ['
 /** hall calls are answered in automatic service, and by an attendant who does not hold NONSTOP */
 const answers = (s: LiftState) => !s.fire && !s.ind && !inspecting(s) && !s.key && s.gen && !s.recall && s.held !== 'nonstop';
 
-/** told to open or shut; no door of its own accord moves while STOP is pushed in */
-function tell(l: Lift, open: boolean) { const s = l.state; if (s.key || open && Math.abs(s.pos) > 0.02) return;   // (away from its landing the doors stay locked)
-  s.open = 0; for (const d of l.doors) d.target = open ? 1 : 0; if (open && l.doors[0].open < 1) { if (!s.lantern) s.chimes++; s.lantern = true; } }
+/** the floor it stands at (its place in `floors`), or the one it is nearest to: what the read-outs say: they tick at every floor it passes */
+export const nearestFloor = (l: Lift): number => { let k = 0; l.floors.forEach((f, i) => { if (Math.abs(f.y - l.state.pos) < Math.abs(l.floors[k].y - l.state.pos)) k = i; }); return k; };
+const standsAt = (l: Lift): number => { const k = nearestFloor(l); return l.floors[k].stop && Math.abs(l.floors[k].y - l.state.pos) < 0.02 && !l.state.vel ? k : -1; };
+/** told to open or shut; no door of its own accord moves while STOP is pushed in.  In service it opens at its floors; on inspection wherever the car stands (v2.19.13, the user), the car's own door alone: away from a
+ *  landing the hoistway's stays locked */
+function tell(l: Lift, open: boolean) { const s = l.state, k = standsAt(l), q = l.doors[0]; if (s.key || open && (s.vel || k < 0 && !inspecting(s))) return;
+  if (open && q.open === 0) { s.cab = Math.abs(s.pos) > 0.02; for (const d of l.doors) d.cab = s.cab; }
+  s.open = 0; for (const d of l.doors) d.target = open ? 1 : 0; if (open && q.open < 1) { if (!s.lantern && !inspecting(s)) s.chimes++; s.lantern = true; } }
+/** a floor called in the car */
+function call(l: Lift, k: number) { const s = l.state; if (inspecting(s) || !s.gen || !l.floors[k]?.stop) return; if (standsAt(l) === k) { tell(l, true); return; } if (!s.calls.includes(k)) s.calls.push(k); s.open = Math.max(s.open, DWELL - 2); }
 
 /** a control is pressed, or a switch turned */
 export function press(l: Lift, id: string) {
@@ -72,7 +86,7 @@ export function press(l: Lift, id: string) {
   if (HELD.has(id)) s.held = id;
   if (id === 'hkey' || id === 'hin') {   // (v2.19.1: the hoistway door's key: its two leaves alone, the car's stay shut; the car stands still as long as they are open)
     if (s.key) for (const q of l.doors) q.target = 0; else if (l.doors[0].open === 0) { s.key = true; for (const q of l.doors) { q.only = true; q.target = KEYED; } } return; }
-  if (id === 'hall') { if (s.att && s.ann && !s.fire) s.buzzes++; if (answers(s) && !halted(s)) { s.b6 = true; tell(l, true); } return; }
+  if (id === 'hall') { if (s.att && s.ann && !s.fire) s.buzzes++; if (answers(s) && !halted(s)) { s.b6 = true; if (Math.abs(s.pos) < 0.02) tell(l, true); } return; }
   if (id === 'stop') { s.stop = !s.stop; return; }              // (push to stop, pull to run)
   if (id === 'speed') { s.speed = s.speed % 3 + 1; return; }
   if ((SWITCH as readonly string[]).includes(id)) {
@@ -81,14 +95,16 @@ export function press(l: Lift, id: string) {
     return;
   }
   if (halted(s)) return;
-  if (id === 'b6' || id === 'open') { if (id === 'b6' && !(inspecting(s) && s.pos)) s.b6 = true; tell(l, true); }
+  if (/^fB?\d/.test(id)) { call(l, l.floors.findIndex(f => f.n === id.slice(1))); return; }
+  if (id === 'b6' && !(inspecting(s) && s.pos) && !s.key) { s.b6 = true; if (s.pos) s.open = Math.max(s.open, DWELL - 2); }
+  if (id === 'open' || id === 'b6' && Math.abs(s.pos) < 0.02) tell(l, true);
   if (id === 'close' || (id === 'up' || id === 'down') && (s.att || s.fire || s.ind || s.insp) || (id === 'tup' || id === 'tdown') && s.tinsp) tell(l, false);
 }
 /** the button is let go */
 export function release(l: Lift) {
   const s = l.state, was = s.held, q = l.doors[0].open; s.held = ''; if (halted(s)) return;
   if (was === 'open' && s.fire && q < 1) tell(l, false);          // (p. 4-1: the fireman holds OPEN until the door is fully open)
-  if ((was === 'up' || was === 'down') && s.att) tell(l, true);   // (p. 2-24: let go before the car starts, the door opens again; with no floor to go to it never starts)
+  if ((was === 'up' || was === 'down') && s.att && !s.vel && (q > 0 || !s.b6 && !s.calls.length)) tell(l, true);   // (p. 2-24: let go before the car starts, the door opens again)
 }
 /** one step; inWay: somebody is in the doorway; travels: the car can go (the page's stands) */
 export function stepLift(l: Lift, dt: number, inWay: boolean, travels = false) {
@@ -98,28 +114,37 @@ export function stepLift(l: Lift, dt: number, inWay: boolean, travels = false) {
   if (halted(s)) { s.vel = 0; return; }
   if (travels) travel(l, dt);
   if (shutting && inWay && !s.fire) { tell(l, true); return; }    // (the door's safety shoe and light ray)
-  if (d.open === 0 && d.target < 0.5) s.lantern = false;
+  if (d.open === 0 && d.target < 0.5) { s.lantern = false; if (s.cab) { s.cab = false; for (const q of l.doors) q.cab = false; } }
   if (d.open < 1 || d.target < 0.5) return;
-  s.b6 = false;
+  if (!s.cab) s.b6 = false; else { const k = standsAt(l); s.calls = s.calls.filter(c => c !== k); }
   if (inWay || s.held === 'open' || s.fire || s.ind || s.att || inspecting(s) || !s.gen) { s.open = 0; return; }
   s.open += dt; if (s.open >= DWELL) tell(l, false);
 }
-/** the car's way (v2.18.4) */
+/** the car's way (v2.18.4; v2.19.13: to every floor called: on the way it goes first, then back) */
 function travel(l: Lift, dt: number) {
-  const s = l.state, d = l.doors[0], shut = d.open === 0 && d.target < 0.5, over = s.limit ? TRAVEL.over : 0; let want = 0;
-  if (shut && s.gen) want = inspecting(s) ? asked(s) : -Math.sign(s.pos);
-  // (it slows down before its end)
-  const end = !inspecting(s) ? 0 : want > 0 ? (s.tinsp ? TRAVEL.roof : TRAVEL.top) + over : -over, left = (end - s.pos) * want, v = want && left > 0 ? want * Math.min(TRAVEL.v, Math.sqrt(2 * TRAVEL.acc * left) + 0.02) : 0;
-  s.vel += Math.max(-TRAVEL.acc * dt, Math.min(TRAVEL.acc * dt, v - s.vel)); if (!shut) s.vel = 0; if (!s.vel) return;
-  const was = s.pos; s.pos += s.vel * dt;
-  if (want && (end - s.pos) * want <= 0 && (end - was) * want >= 0) { s.pos = end; s.vel = 0; if (!inspecting(s) && s.b6) tell(l, true); }
+  const s = l.state, d = l.doors[0], shut = d.open === 0 && d.target < 0.5, over = s.limit ? TRAVEL.over : 0, insp = inspecting(s), acc = insp ? TRAVEL.acc : TRAVEL.gain; let to = s.pos, at = -1;
+  if (shut && s.gen) {
+    if (insp) { const a = asked(s); to = a > 0 ? l.floors.filter(f => f.stop).pop()!.y + over : a < 0 ? -over : s.pos; }
+    else {
+      const C = [...(s.b6 ? [0] : []), ...s.calls], dir = s.vel ? Math.sign(s.vel) : s.dir, need = s.vel * s.vel / (2 * acc) - 0.05, best = (L: number[]) => L.reduce((m, k) => (m < 0 || Math.abs(l.floors[k].y - s.pos) < Math.abs(l.floors[m].y - s.pos) ? k : m), -1);
+      at = best(C.filter(k => (l.floors[k].y - s.pos) * dir >= Math.max(0, need))); if (at < 0) at = best(C); if (at < 0 && standsAt(l) < 0) at = best(l.floors.map((_, k) => k).filter(k => l.floors[k].stop)); if (at >= 0) to = l.floors[at].y;
+    }
+  }
+  const left = to - s.pos, want = Math.abs(left) < 1e-9 ? 0 : Math.sign(left), v = want ? want * Math.min(insp ? TRAVEL.v : TRAVEL.fast, Math.sqrt(1.7 * acc * Math.abs(left)) + 0.02) : 0;
+  s.vel += Math.max(-acc * dt, Math.min(acc * dt, v - s.vel)); if (!shut || insp && !want && Math.abs(s.vel) < 1e-6) s.vel = 0; if (!s.vel) { if (at >= 0 && !want && shut) arrive(l, at); return; }
+  s.dir = Math.sign(s.vel); const was = s.pos; s.pos += s.vel * dt;
+  if (want && (to - s.pos) * want <= 0 && (to - was) * want >= 0) { s.pos = to; s.vel = 0; if (at >= 0) arrive(l, at); }
 }
+function arrive(l: Lift, k: number) { const s = l.state; if (!s.calls.includes(k) && !(k === 0 && s.b6)) return; s.calls = s.calls.filter(c => c !== k); tell(l, true); }
+/** v2.19.13: the read-outs' three figures of seven bars each (a at the top, on round to f, g in the middle), the last two for two: B6, 44, 108 */
+const BARS: Record<string, string> = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', B: 'cdefg' };
 /** what lights: each glow group, on or off */
 export function lit(l: Lift, name: string): boolean {
-  const s = l.state;
+  const s = l.state, bar = /^s(\d)([a-g])$/.exec(name); if (bar) return (BARS[l.floors[nearestFloor(l)].n.padStart(3)[+bar[1]]] ?? '').includes(bar[2]);
+  const fl = /^[fu](B?\d+)$/.exec(name); if (fl) return s.calls.some(k => l.floors[k].n === fl[1]);
   switch (name) {
-    case 'b6': return s.b6; case 'lantern': return s.lantern; case 'up': return s.held === 'up' || s.vel > 0; case 'down': return s.held === 'down' || s.vel < 0; case 'tlamp': return s.tinsp;
-    case 'readup': return s.lantern || s.held === 'up' || s.vel > 0; case 'readdown': return s.held === 'down' || s.vel < 0; case 'floor': case 'seg': return true;
+    case 'b6': case 'b6up': return s.b6; case 'lantern': return s.lantern && !s.cab; case 'up': return s.held === 'up' || s.vel > 0; case 'down': return s.held === 'down' || s.vel < 0; case 'tlamp': return s.tinsp;
+    case 'readup': return s.lantern && !s.cab || s.held === 'up' || s.vel > 0; case 'readdown': return s.held === 'down' || s.vel < 0; case 'tubes': return s.light;
     case 'pfan': return s.fan; case 'plight': return s.light; case 'pann': return s.ann; case 'patt': return s.att; case 'precall': return s.recall; default: return false;
   }
 }
@@ -127,9 +152,9 @@ export function lit(l: Lift, name: string): boolean {
 export const offered = (l: Lift, c: Control) => c.id !== 'climb' || l.state.hatch && !l.state.vel;
 /** what E does there */
 export function hintOf(l: Lift, c: Control): string {
-  const s = l.state;
+  const s = l.state; if (/^fB?\d/.test(c.id)) return inspecting(s) ? `${c.label} (not on inspection)` : c.label;
   switch (c.id) {
-    case 'hkey': return s.key ? 'shut the hoistway door' : 'open the hoistway door with its key'; case 'hin': return s.key ? 'shut the hoistway door' : 'release the hoistway door'; case 'climb': return 'climb through the emergency exit'; case 'hatch': return s.hatch ? 'shut the emergency exit' : 'open the emergency exit';
+    case 'hkey': return s.key ? 'shut the hoistway door' : 'open the hoistway door with its key'; case 'hin': return s.key ? 'shut the hoistway door' : 'release the hoistway door'; case 'climb': return 'climb through the emergency exit'; case 'fpanel': return s.fpanel ? "shut the firemen's panel" : "swing the firemen's panel open"; case 'hatch': return s.hatch ? 'shut the emergency exit' : 'open the emergency exit';
     case 'tinsp': return s.tinsp ? 'back to normal service' : 'inspection from the roof'; case 'tstop': return s.tstop ? 'pull to run' : 'push to stop'; case 'tup': return s.tinsp ? 'up (hold)' : 'up: set the switch to INSPECTION first'; case 'tdown': return s.tinsp ? 'down (hold)' : 'down: set the switch to INSPECTION first';
     case 'hall': return 'call the elevator'; case 'b6': return 'B6'; case 'stop': return s.stop ? 'pull to run' : 'push to stop'; case 'speed': return `fan speed (${s.speed} of 3)`;
     case 'open': return 'open the door (hold)'; case 'close': return 'close the door'; case 'call': return 'emergency call (hold)'; case 'phone': return s.phone ? 'hang up the telephone' : 'lift the telephone';

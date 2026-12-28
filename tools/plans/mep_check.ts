@@ -3,6 +3,7 @@
 //   alone: only that work, 8 s; without: the whole site, 40 s, and SITE/all.tsv is written, every solid's box, which route3d.mjs, b6_power.py and b6_fire.py read.  zf: the faces too.
 //   ends: every end of a duct, a pipe or a conduit that joins nothing (RULES 159).
 //   TAGS: another part instead (v2.19.2: TAGS="^elev:fe50"), by its tags.
+//   clips: the conduits' places that hang, with nothing near to clip them to (RULES 164).
 //   hollow: the ducts as their sheets.  sum: in groups; hang: the hangers with it.  The checks that count are tools/test.mjs's.
 import { writeFileSync } from 'node:fs';
 import { buildSite } from '../../src/scenes/site';
@@ -11,7 +12,7 @@ import { World, solidAABB } from '../../src/world/world';
 import { polyDepth, obbDepth, worldFaces } from '../../src/world/overlap';
 import { embedded } from '../../qa/embed';
 import { clipPoly, polyArea } from '../../src/world/cutgeom';
-import { DUCTS, NONE, RUN_ENDS } from '../../src/gen/mep';
+import { CLIPLESS, DUCTS, NONE, RUN_ENDS } from '../../src/gen/mep';
 const OUT = (process.env.SITE ?? '.').replace(/\/$/, '') + '/', T0 = Date.now(), lone = process.argv.includes('alone'), R = process.env.TAGS ? new RegExp(process.env.TAGS) : /^(mech|plumb:b6|elec|fa):/; let w: World;
 DUCTS.hollow = process.argv.includes('hollow');   // (a duct is a full block here: nothing passes through its air; `hollow`: as it is built)
 if (lone) { w = new World('t'); for (const n of buildB6Mech(w).notes) console.log(n); } else { const s = (buildSite as any)({ faces: false }); w = s.world; for (const n of s.report.notes.filter((x: string) => /B6's|mech|MEP/.test(x))) console.log(n); }
@@ -36,6 +37,9 @@ if (process.argv.includes('ends')) for (const e of RUN_ENDS) {
 }
 if (process.argv.includes('ends')) { console.log(OPEN.length, 'ends that join nothing, of', RUN_ENDS.length); for (const o of OPEN) console.log('  ', o); }
 const M = new Map<string, [number, number, string]>(); let n = 0, zf = 0; const Z = new Map<string, [number, string]>(), F = new Map<number, any[]>(), faces = (k: number) => { let f = F.get(k); if (!f) { const s = all[k]; if (!s.faces) s.faces = 0xffffffff; f = worldFaces(s, true) as any[]; F.set(k, f); } return f; };
+// v2.19.13: what turns stands at its own hinge or stem: a safety valve's lever was carried twice as far as its place, out of the building, and every check passed it
+{ let far = 0; for (const d of w.doors) for (const p of d.parts ?? []) { const b = solidAABB(p.s), q = Math.max(...[0, 1, 2].map(k => Math.max(b.min[k] - d.hinge[k], d.hinge[k] - b.max[k]))); if (q > 10) { far++; console.log('FAR FROM ITS HINGE', d.label, q.toFixed(1), 'ft'); break; } } console.log(far, 'moving parts far from their hinges, of', w.doors.length, 'doors and valves'); if (far) process.exitCode = 1; }
+if (process.argv.includes('clips')) for (const c of CLIPLESS) console.log('ON A HANGER', c);
 const doorsOpen = process.argv.includes('zf');
 for (let k = 0; k < all.length; k++) { if (!mine[k]) continue; const seen = new Set<number>();
   for (const c of cells(bb[k])) for (const j of grid.get(c)!) { if (j === k || seen.has(j) || mine[j] && j < k) continue; seen.add(j); const a = bb[k], b = bb[j]; if (![0, 1, 2].every(q => Math.min(a.max[q], b.max[q]) - Math.max(a.min[q], b.min[q]) > -1e-3)) continue; if (embedded(all[k].tag, all[j].tag)) continue;

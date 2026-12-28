@@ -30,6 +30,8 @@ struct FWTCLiftControl
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Way = 0.17f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Far = 152.4f;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") bool bBoth = false;
+	/** v2.19.13: it sits on a panel that swings: goes with that one (its Id) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Rides;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Slide = FVector::ZeroVector;
 	/** what swings: a point of its hinge, the hinge's axis, how far (degrees) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Pivot = FVector::ZeroVector;
@@ -42,6 +44,17 @@ struct FWTCLiftControl
 	/** where the body climbs through: below, in the opening, above */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FVector> Through;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
+};
+
+/** v2.19.13: a floor it passes: what the read-outs say there, how high over B6 (ft), does it stop there */
+USTRUCT(BlueprintType)
+struct FWTCLiftFloor
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Name;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Y = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") bool bStop = false;
 };
 
 /** what lights up together */
@@ -101,6 +114,11 @@ struct FWTCLiftState
 	UPROPERTY() bool bTStop = false;
 	UPROPERTY() bool bHatch = false;
 	UPROPERTY() bool bKey = false;
+	/** v2.19.13: the firemen's panel swung open; the car's door open away from B6; the way it goes; the floors called, by their places in Floors */
+	UPROPERTY() bool bFPanel = false;
+	UPROPERTY() bool bCab = false;
+	UPROPERTY() float Dir = 1.f;
+	UPROPERTY() TArray<uint8> Calls;
 	/** the button held down now */
 	UPROPERTY() FName Held;
 	UPROPERTY() bool bB6 = false;
@@ -130,6 +148,8 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftPart> Car;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftSpin> Spins;
+	/** v2.19.13: from the lowest up */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCLiftFloor> Floors;
 
 	/** a control is pressed, or a switch turned; and let go */
 	UFUNCTION(BlueprintCallable, Category = "WTC") void Press(FName Id);
@@ -161,6 +181,9 @@ public:
 	/** v2.18.4: feet over B6, feet a second */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetPos() const { return S.Pos; }
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetVel() const { return S.Vel; }
+	/** v2.19.13: what the read-outs say now */
+	UFUNCTION(BlueprintCallable, Category = "WTC") FString GetFloor() const { return Floors.IsEmpty() ? FString() : Floors[NearestFloor()].Name; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountCalls() const { return S.Calls.Num() + (S.bB6 ? 1 : 0); }
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -175,6 +198,15 @@ private:
 	float OpenFor = 0.f;
 	/** the car's way: by inspection, or home; the pieces, lamps and doors brought to where it stands */
 	void Travel(float Dt);
+	int32 NearestFloor() const;
+	int32 StandsAt() const;
+	void Call(int32 K);
+	void Arrive(int32 K);
+	void Cab(bool bOn);
+	/** how a panel that swings stands now (without the car's way): its turn */
+	FQuat Swung(const FWTCLiftControl& C) const;
+	const FWTCLiftControl* PanelOf(const FWTCLiftControl& C) const { return C.Rides.IsNone() ? nullptr : Controls.FindByPredicate([&C](const FWTCLiftControl& Q) { return Q.Id == C.Rides; }); }
+	int32 Said = -1;
 	void Carry();
 	bool Moves(const FWTCLiftControl& C) const { return C.Id != TEXT("hall") && C.Id != TEXT("hkey") && C.Id != TEXT("hin"); }
 	bool Halted() const { return S.bStop || S.bTStop; }
@@ -190,7 +222,7 @@ private:
 	/** how far each control is moved now */
 	TArray<float> Moved;
 	uint8 ChimesHeard = 0, BuzzesHeard = 0;
-	bool bShown = false;
+	bool bShown = false, bSwung = false;
 
 	UPROPERTY() TArray<TObjectPtr<URectLightComponent>> Lamps;
 	TArray<float> Lumens;

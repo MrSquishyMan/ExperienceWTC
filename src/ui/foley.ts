@@ -10,7 +10,7 @@
 // Written as wave files by tools/unreal/sounds.ts.
 export type Gait = 'walk' | 'run' | 'soft' | 'land';
 export type Underfoot = 'grate' | 'stair' | 'plate' | 'steel' | 'rung';
-const WEIGHT = 0.06, RING = 0.42, SOLE = 0.007 /* s a strike takes to come on */, FLOOR_HZ = 170, SOFTER = 1.5 /* dB */;
+const WEIGHT = 0.06, RING = 0.42, SOLE = 0.007 /* s a strike takes to come on */, FLOOR_HZ = 170, SOFTER = -1.5 /* dB (v2.19.13, the user: the steps "even they could come up (and be deeper overall on the concrete)": 3 dB up) */;
 const TAU = 2 * Math.PI;
 type Rnd = () => number;
 export const rng = (seed: number): Rnd => { let s = (seed * 2654435761) >>> 0 || 1; const f = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); for (let i = 0; i < 8; i++) f(); return f; };
@@ -30,6 +30,7 @@ class Biquad {
 // ------------------------------------------------------------------------------------------------------------------------------------- the feet
 export type Ground = 'concrete' | 'stone' | 'gravel' | 'soil' | 'wood' | 'tile';
 interface Surface {
+  floor?: number;                                     // nothing under this, Hz (else FLOOR_HZ)
   thump: [number, number, number];                    // Hz as it lands (falling by a third), level, seconds
   hits: [number, number, number, number][];           // the shoe on it: Hz, Q, level, seconds
   modes: [number, number, number][];                  // its own ring: Hz, level, seconds
@@ -39,7 +40,8 @@ interface Surface {
 }
 const SURFACES: Record<Ground, Surface> = {
   // a slab on the ground or on deck: a dry knock and a click, hardly any ring, dust under the sole
-  concrete: { thump: [112, 0.42, 0.018], hits: [[300, 1.1, 1.0, 0.013], [780, 1.3, 1.0, 0.009], [1850, 1.2, 0.62, 0.0055], [4600, 0.8, 0.22, 0.003]], modes: [[196, 0.16, 0.026]], scuff: [1700, 6200, 0.10], grains: { n: 5, f: [2600, 7000], level: 0.05, tau: [0.0006, 0.002] }, dba: -37.5 },
+  //   (v2.19.13: deeper: the sole's dull pat low down, less of the click; down to 90 Hz)
+  concrete: { floor: 90, thump: [96, 1.1, 0.024], hits: [[150, 1.0, 6.5, 0.02], [300, 1.1, 2.4, 0.015], [700, 1.2, 0.42, 0.009], [1850, 1.1, 0.13, 0.0055], [4400, 0.8, 0.05, 0.003]], modes: [[128, 0.3, 0.03]], scuff: [900, 3600, 0.055], grains: { n: 5, f: [2600, 7000], level: 0.05, tau: [0.0006, 0.002] }, dba: -37.5 },
   // bare rock: as hard, uneven: more scuff, some grit
   stone: { thump: [122, 0.34, 0.016], hits: [[390, 1.0, 1.0, 0.012], [1150, 1.3, 1.0, 0.007], [2900, 1.1, 0.55, 0.004]], modes: [], scuff: [1300, 5600, 0.20], grains: { n: 22, f: [1800, 6200], level: 0.12, tau: [0.0008, 0.003] }, dba: -37.5 },
   // crushed stone and ballast: the stones shift and grind on each other
@@ -85,11 +87,11 @@ export function groundStep(kind: Ground, gait: Gait, sr: number, seed: number): 
     for (let i = i0; i < i1; i++) { if ((i - i0) % 60 === 0) aim = r() ** 1.5; rough += 0.02 * (aim - rough); const u = (i - i0) / (i1 - i0); d[i] += lv * S.scuff[2] * 2.4 * Math.sin(Math.PI * u) ** 1.3 * (0.25 + 1.2 * rough) * L.run(H.run(r() * 2 - 1)); }
   }
   if (G.cloth) { const F = new Biquad('bp', sr, 2300, 0.7), i1 = Math.round(0.24 * sr); for (let i = 0; i < Math.min(i1, n); i++) d[i] += G.cloth * Math.sin(Math.PI * i / i1) ** 2 * 3 * F.run(r() * 2 - 1); }
-  noThump(d, sr); finish(d, 0.5, sr, 1.2);
+  noThump(d, sr, S.floor); finish(d, 0.5, sr, 1.2);
   return toLoudness(d, sr, S.dba + G.db - SOFTER, 0.7);
 }
 /** no boom under a step: what lies below FLOOR_HZ goes, 24 dB an octave */
-function noThump(d: Float32Array, sr: number) { const A = new Biquad('hp', sr, FLOOR_HZ, 0.54), B = new Biquad('hp', sr, FLOOR_HZ, 1.31); for (let i = 0; i < d.length; i++) d[i] = B.run(A.run(d[i])); }
+function noThump(d: Float32Array, sr: number, hz = FLOOR_HZ) { const A = new Biquad('hp', sr, hz, 0.54), B = new Biquad('hp', sr, hz, 1.31); for (let i = 0; i < d.length; i++) d[i] = B.run(A.run(d[i])); }
 /** a take to its peak, its loudest moments a little rounded (as a microphone's would be), its end let down to nothing */
 function finish(d: Float32Array, peak: number, sr: number, drive = 0) {
   let pk = 0; for (const v of d) pk = Math.max(pk, Math.abs(v)); const T = drive ? Math.tanh(drive) : 1, n = d.length;

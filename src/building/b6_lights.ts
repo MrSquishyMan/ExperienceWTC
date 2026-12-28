@@ -107,8 +107,8 @@ export function buildB6Lights(w: World): { notes: string[] } {
       if (one) twin(K); else reflector(K, w);
       for (const [k, [s, top]] of (f.stems ?? []).entries()) {
         const t = yOf(top) - yOf(f.y) - (one ? RISE - STRIP : 0), b = one ? STRIP : RISE;
-        K.turn([i(s), 0, 0], 'y', [[b + i(0.25), i(0.34)], [t - i(k === 0 ? 3.13 : 1.95), i(0.34)]], WHITE, 'its stem', 'stem'); if (k === 0) { K.box(i(s) - i(2.34), t - i(2.1), -i(2.34), i(s) + i(2.34), t, i(2.34), 'conduit_paint', 'the outlet box its stem hangs from, 4 11/16" square (v2.19.7: its conduits come in here)', 'outlet'); K.box(i(s) - i(2.34), t - i(2.18), -i(2.34), i(s) + i(2.34), t - i(2.1), i(2.34), WHITE, "the outlet box's cover", 'outlet'); } else K.turn([i(s), 0, 0], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
-        stemFittings(K, i(s), b, t - i(k === 0 ? 2.18 : 1));
+        K.turn([i(s), 0, 0], 'y', [[b + i(0.25), i(0.34)], [t - i(k === 0 ? 3.33 : 1.95), i(0.34)]], WHITE, 'its stem', 'stem'); if (k === 0) { K.box(i(s) - i(2.34), t - i(2.3), -i(2.34), i(s) + i(2.34), t, i(2.34), 'conduit_paint', 'the outlet box its stem hangs from, 4 11/16" square (v2.19.7: its conduits come in here)', 'outlet'); K.box(i(s) - i(2.34), t - i(2.38), -i(2.34), i(s) + i(2.34), t - i(2.3), i(2.34), WHITE, "the outlet box's cover", 'outlet'); } else K.turn([i(s), 0, 0], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
+        stemFittings(K, i(s), b, t - i(k === 0 ? 2.38 : 1));
       }
       for (const q of f.rails ?? []) {   // (v2.17.0) E-A-2 note 6: from the structure, not from the ductwork
         const x = f.x + (X ? i(q.s) : 0), z1 = f.z + (X ? 0 : i(q.s)), R = new Kit(w, { o: [x, yOf(q.y), z1], z: q.ax === 'x' ? [1, 0, 0] : [0, 0, 1], y: UP, d: q.ax === 'x' ? [0, 0, 1] : [1, 0, 0] }, `${src}; E-A-2 note 6: the channel under the ductwork`, 'arch:light'), A = -q.a - 0.1, B = q.b + 0.1, C = i(1.625), h = i(0.8125);

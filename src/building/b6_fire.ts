@@ -11,7 +11,7 @@ import { World } from '../world/world';
 import { Kit } from '../gen/kit';
 import { letter, textWidth } from '../gen/lettering';
 import { inch as i, sub, unit, len, pipeRun, OD } from '../gen/mep';
-import { handle, lever, mitred } from './b6_elec';
+import { conduitRun, handle, lever, mitred } from './b6_elec';
 import { handset, phoneBase, phoneCord, REST } from '../gen/phone';
 import { mover } from '../gen/door';
 import P from '../../data/tower_a/b6_fire.json';
@@ -19,7 +19,7 @@ import P from '../../data/tower_a/b6_fire.json';
 const O: V3 = [0, 0, 0], UP: V3 = [0, 1, 0], RED = 'fa_red', BLK = 'black_paint', C82 = 'WTC-861.082', at = (p: number[]): V3 => [p[0], yOf(p[1]), p[2]];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const front = (w: World, o: V3, d: V3, src: string, tag: string) => new Kit(w, { o, z: cross(UP, d), y: UP, d }, src, `fa:b6:${tag}`);
-const text = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = 'enamel') => { const F = new Kit(K.w, { ...K.f, o: K.at(0, 0, d + i(0.07)) }, K.src, K.tag); letter(F, t, z, y, Math.min(h, room / textWidth(t)), i(0.07), mat, 'its letters', 'text', false, false, true); };
+const text = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = 'enamel', up = i(0.07)) => { const F = new Kit(K.w, { ...K.f, o: K.at(0, 0, d + up) }, K.src, K.tag); letter(F, t, z, y, Math.min(h, room / textWidth(t)), up, mat, 'its letters', 'text', false, false, true); };
 const plate = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = BLK, ink = 'enamel') => { K.box(z - room / 2 - i(0.25), y - h * 0.9, d, z + room / 2 + i(0.25), y + h * 0.9, d + i(0.06), mat, 'its nameplate', 'plate'); text(K, t, z, y - h / 2, h, room, d + i(0.06), ink); };
 /** a little lamp that burns while `circuit` does (export.ts, WTCPlant): an alarm's, the power's, a trouble's */
 const led = (K: Kit, z: number, y: number, d: number, r: number, circuit: string, mat = 'exit_red') => { K.turn([z, y, d], 'd', [[0, r * 1.35], [i(0.1), r * 1.35]], BLK, "a lamp's bezel", 'bezel'); K.turn([z, y, d + i(0.1)], 'd', [[0, r], [i(0.16), r * 0.8]], mat, `a lamp (${circuit})`, `glow:${circuit}`); };
@@ -47,7 +47,7 @@ export function buildFire(w: World): string {
   }
   const dropped = new Set(P.runs.map(r => /^(\w+)-(?:\d{3}-\d{3}|TD)$/.exec(r.name)?.[1]).filter(Boolean));
   for (const b of P.boxes) {
-    const down = dropped.has(b.n), K = new Kit(w, { o: at(b.at), z: [1, 0, 0], y: down ? [0, 0, -1] : [0, 0, 1], d: down ? UP : [0, -1, 0] }, `${C82} E-3, E-1 note 11: a pull box, 4 11/16" square, its cover red with the tower's number`, 'fa:b6:box'), h = i(2.34), t = i(1.06);
+    const down = dropped.has(b.n) && !(b as { slab?: number }).slab /* (v2.19.13: on the slab: its cover down) */, K = new Kit(w, { o: at(b.at), z: [1, 0, 0], y: down ? [0, 0, -1] : [0, 0, 1], d: down ? UP : [0, -1, 0] }, `${C82} E-3, E-1 note 11: a pull box, 4 11/16" square, its cover red with the tower's number`, 'fa:b6:box'), h = i(2.34), t = i(1.06);
     K.box(-h, -h, -t, h, h, t, 'conduit_paint', 'its box', 'box'); K.box(-h, -h, t, h, h, t + i(0.08), RED, 'its cover', 'cover'); text(K, '1', 0, -i(1), i(2), i(2), t + i(0.08)); for (const s of [-1, 1]) K.turn([s * i(1.9), s * i(1.9), t + i(0.08)], 'd', [[0, i(0.17)], [i(0.08), i(0.12)]], 'satin_chrome', "its cover's screw", 'cover');
   }
   cabinets(w); walls(w);
@@ -55,7 +55,8 @@ export function buildFire(w: World): string {
     const own = !/^\w+-|loops|motor|power/.test(r.name) || P.own.some(q => q.name === r.name), pts = r.pts.map(at), d = i(OD[r.size as '2']), T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
     const src = `${C82} ${own ? "E-3's elevation A-A" : /motor|power/.test(r.name) ? 'E-2, E-3' : 'E-3'}: ${r.name}, ${r.size === '1.25' ? '1 1/4' : r.size === '0.75' ? '3/4' : r.size}" galvanized steel conduit`, tag = `fa:b6:conduit:${r.name.replace(/[ ,]+/g, '_')}`;
     const rr = Math.max(1, Math.min(TIGHT.has(r.name) ? 1.2 : 4.3, ...L.map((l, k) => (l - 0.03) / d / ((k > 0 ? 1 : 0) + (k < L.length - 1 ? 1 : 0) || 0.1))));
-    try { if (own && L.length === 1 && L[0] < 0.4) { mitred(w, pts, d / 2, 'conduit_paint', src, tag); continue; } pipeRun(w, { src, tag, size: +r.size, ins: 0, mat: 'conduit_paint', pts, r: rr, what: 'galvanized steel conduit', hang: own ? undefined : 10, collide: false } as never); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
+    if (!own) { conduitRun(w, r as never, src, tag, 'fa:b6:conduit', { hang: 10, collide: false, tight: TIGHT.has(r.name) }, errors); continue; }
+    try { if (own && L.length === 1 && L[0] < 0.4) { mitred(w, pts, d / 2, 'conduit_paint', src, tag); continue; } pipeRun(w, { src, tag, size: +r.size, ins: 0, mat: 'conduit_paint', pts, r: rr, what: 'galvanized steel conduit', hang: own ? undefined : 10, clip: !own, collide: false } as never); } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
   }
   if (errors.length) throw new Error(errors.join('\n'));
   return `${P.devices.length} smoke detectors, ${P.boxes.length} pull boxes, ${P.cabinets.length} cabinets, ${P.runs.length} conduits of the fire alarm`;
@@ -83,28 +84,35 @@ function board(K: Kit, z0: number, y0: number, z1: number, y1: number, d: number
 /** a sealed battery with its two terminals */
 const battery = (K: Kit, z0: number, y0: number, z1: number, y1: number, d0: number, d1: number) => { K.box(z0, y0, d0, z1, y1, d1, 'breaker', 'a battery, BTX-1 (MXL-NT-B6)', 'battery'); K.box(z0 + i(0.5), y0 + (y1 - y0) * 0.3, d1, z1 - i(0.5), y0 + (y1 - y0) * 0.62, d1 + i(0.08), 'gauge_face', "its battery's label", 'battery'); for (const s of [0, 1]) K.box((s ? z1 - i(1) : z0 + i(0.5)), y1, d1 - i(1), (s ? z1 - i(0.5) : z0 + i(1)), y1 + i(0.35), d1 - i(0.6), s ? RED : BLK, "its battery's terminal", 'battery'); };
 
-/** v2.19.12 (the user: "i think they were black ... but transparent at the spots with the light so only they were visible. or they may even have poked through"): the lamps of a cabinet's face, on stems from the
- *  boards out through round holes in its windows' black panes: the middle from the cabinet's, the height, the radius, how deep its board lies, what it burns with */
-interface Lamp { z: number; y: number; r: number; deep: number; circuit: string; mat?: string }
+/** v2.19.13: the face of XNET 1's keyboard: how wide and high (in), its top below the cabinet's, its lamps (across and down it, 0 to 1): the user's photograph of an MKB-4 */
+const MKB = { w: 11, h: 11.2, top: 4.2, lamps: [{ u: 0.28, v: 0.225, t: ['ALARM'], circuit: 'FA-ALARM' }, { u: 0.28, v: 0.298, t: ['AUDIBLE', 'SILENCE'], circuit: 'FA-SILENCED' }, { u: 0.28, v: 0.371, t: ['SUPERVISORY'] }, { u: 0.28, v: 0.445, t: ['TROUBLE'], circuit: 'FA-TROUBLE' },
+  { u: 0.28, v: 0.52, t: ['SECURITY'] }, { u: 0.635, v: 0.225, t: ['POWER'], circuit: 'FA-POWER', mat: 'lamp' }, { u: 0.635, v: 0.298, t: ['PARTIAL', 'SYSTEM', 'DISABLE'] }] as { u: number; v: number; t: string[]; circuit?: string; mat?: string }[] };
+/** v2.19.13 (the user: "you dont have to raise the LEDs. just make leave the clear sections on the front panel so its visible"; v2.19.12 had them on stems out to the pane): the lamps of a cabinet's face sit
+ *  on their boards; its windows' black panes have a clear section before each: the middle from the cabinet's, the height, the radius, how deep its board lies, what it burns with */
+interface Lamp { z: number; y: number; r: number; deep: number; circuit: string; mat?: string; /** its word beside it, on its right: how far its clear section goes on */ word?: number; /** its board black about it, that nothing but the lamp is seen */ field?: boolean }
 function lamps(n: string, H: number): Lamp[] {
-  if (n === 'XL3-1' || n === 'XL3-2') return ([[-2.5, 'FA-POWER', 'lamp'], [2.5, 'FA-ALARM', 'exit_red']] as [number, string, string][]).map(([z, circuit, mat]) => ({ z: i(z), y: H - i(13), r: i(0.16), deep: i(1.3), circuit, mat }));
-  if (n === 'XNET-1') return ([['FA-ALARM', 'exit_red'], ['FA-POWER', 'lamp'], ['FA-TROUBLE', 'exit_red'], ['FA-SILENCED', 'exit_red']] as [string, string][]).map(([circuit, mat], k) => ({ z: -i(5.4) + k * i(3.6), y: H - i(9.9), r: i(0.18), deep: i(1.1), circuit, mat }));
-  if (n === 'XL3-3') return [0.13, 0.5, 0.9].flatMap(q => Array.from({ length: 8 }, (_, k) => ({ z: (k - 3.5) * i(18.4) / 8, y: H * q + i(0.9), r: i(0.13), deep: i(1.4), circuit: `SD-${P.devices[(Math.round((0.9 - q) * 2.6) * 8 + k) % P.devices.length].n}` })));
+  if (n === 'XL3-1' || n === 'XL3-2') return ([[-2.5, 'FA-POWER', 'lamp'], [2.5, 'FA-ALARM', 'exit_red']] as [number, string, string][]).map(([z, circuit, mat]) => ({ z: i(z), y: H - i(13), r: i(0.16), deep: i(0.45), field: true, circuit, mat }));
+  if (n === 'XNET-1') return MKB.lamps.filter(l => l.circuit).map(l => ({ z: (l.u - 0.5) * i(MKB.w), y: H - i(MKB.top + l.v * MKB.h), r: i(0.13), deep: i(1.1), circuit: l.circuit!, mat: l.mat ?? 'exit_red', word: i(1.85) }));
+  if (n === 'XL3-3') return [0.13, 0.5, 0.9].flatMap(q => Array.from({ length: 8 }, (_, k) => ({ z: (k - 3.5) * i(18.4) / 8, y: H * q + i(0.9), r: i(0.13), deep: i(0.45), field: true, circuit: `SD-${P.devices[(Math.round((0.9 - q) * 2.6) * 8 + k) % P.devices.length].n}` })));
   return [];
 }
-const lens = (K: Kit, l: Lamp, F: number) => { K.turn([l.z, l.y, 0], 'd', [[F - l.deep, l.r * 1.1], [F - i(0.2), l.r * 1.1]], BLK, "a lamp's stem, out to the pane", 'bezel'); K.turn([l.z, l.y, 0], 'd', [[F - i(0.2), l.r], [F + i(0.02), l.r], [F + i(0.08), l.r * 0.7]], l.mat ?? 'exit_red', `a lamp (${l.circuit})`, `glow:${l.circuit}`); };
-/** a window's pane, black, in the door's frame `D` (its middle at zc, half as wide as h, from a to b), a hole round each lamp of its row */
-function pane(D: Kit, zc: number, h: number, a: number, b: number, d0: number, row: Lamp[]) {
+const lens = (K: Kit, l: Lamp, F: number) => { let f = F - l.deep; if (l.field) { K.box(l.z - i(0.8), l.y - i(0.54), f, l.z + i(0.8), l.y + i(0.54), f + i(0.1), BLK, "its board, black about the lamp", 'bezel'); f += i(0.1); } K.turn([l.z, l.y, 0], 'd', [[f, l.r * 1.45], [f + i(0.09), l.r * 1.45]], BLK, "a lamp's seat on its board", 'bezel'); K.turn([l.z, l.y, 0], 'd', [[f + i(0.09), l.r], [f + i(0.19), l.r], [f + i(0.25), l.r * 0.7]], l.mat ?? 'exit_red', `a lamp (${l.circuit})`, `glow:${l.circuit}`); };
+/** the clear section before a lamp, half as wide and high: so large that one sees a lamp an inch and more behind the pane from beside it too (its size ASSUMED) */
+const CLEAR = [i(0.55), i(0.36)];
+/** a window's pane, black, in the door's frame `D` (its middle at zc, half as wide as h, from a to b), a clear section before each lamp of its row */
+function pane(D: Kit, zc: number, h: number, a: number, b: number, d0: number, all: Lamp[]) {
   const W = 'its window, a black pane', put = (z0: number, y0: number, z1: number, y1: number) => { if (z1 - z0 > 1e-4 && y1 - y0 > 1e-4) D.box(zc + z0, y0, d0, zc + z1, y1, -i(0.02), BLK, W, 'window').seams = 63 /* (one pane: no lines along its pieces) */; };
-  if (!row.length) { put(-h, a, h, b); return; }
-  const y = row[0].y, s = row[0].r * 1.7, n = 16; put(-h, a, h, y - s); put(-h, y + s, h, b); let z = -h;
-  for (const l of row) {
-    put(z, y - s, l.z - s, y + s); z = l.z + s;   // (a square about the lamp, its middle left round)
-    const q = (R: number, k: number): [number, number] => { const u = 2 * Math.PI * (k + 0.5) / n; return [R * Math.cos(u), R * Math.sin(u)]; }, e = (k: number): [number, number] => { const [c, t] = q(1, k), m = s / Math.max(Math.abs(c), Math.abs(t)); return [c * m, t * m]; };
-    for (let k = 0; k < n; k++) { const p0 = e(k), p1 = e(k + 1), corner: [number, number][] = Math.abs(Math.abs(p0[0]) - s) < 1e-9 !== Math.abs(Math.abs(p1[0]) - s) < 1e-9 ? [[Math.sign(p0[0]) * s, Math.sign(p0[1]) * s]] : []; D.prism([zc + l.z, y, 0], [1, 0, 0], UP, [0, 0, 1], [q(l.r * 1.25, k), p0, ...corner, p1, q(l.r * 1.25, k + 1)], d0, -i(0.02), BLK, W, 'window').seams = 63; }
-  }
+  const rows = [...new Set(all.map(l => l.y))].sort((p, q) => p - q).map(y => all.filter(l => l.y === y).sort((p, q) => p.z - q.z)); let from = a;
+  for (const row of rows) {
+  const y = row[0].y, [sw, s] = CLEAR; put(-h, from, h, y - s); from = y + s; let z = -h;
+  for (const l of row) { put(z, y - s, l.z - sw, y + s); z = l.z + (l.word ?? sw); }
   put(z, y - s, h, y + s);
+  }
+  put(-h, from, h, b);
 }
+
+/** v2.19.13: a display that says how the alarm stands: src/world/panel.ts; own: its own words, one line, '' the panel's two */
+const screen = (w: World, K: Kit, of: string, own: string, z: number, y: number, d: number, width: number, h: number, line: number) => w.screens.push({ of, own, at: K.at(z, y, d + i(0.02)), right: K.dir(1, 0, 0), out: K.dir(0, 0, 1), w: width, h, line, tag: K.tag });
 
 function cabinets(w: World) {
   const [zb, zf] = P.depth, dep = zf - zb, src = `${C82} E-3, plan and elevation A-A`;
@@ -145,20 +153,37 @@ function cabinets(w: World) {
       for (const [x, m] of [[905, RED], [935, 'rubber']] as [number, string][]) K.turn([Z(x), 0, P0 + i(0.6)], 'y', [[Y(1200), i(0.25)], [Y(120), i(0.25)]], m, 'its wires, laced', 'wire'); K.turn([0, Y(120), P0 + i(1.1)], 'z', [[Z(100), i(0.25)], [Z(920), i(0.25)]], 'rubber', 'its wires, laced', 'wire');
     }
     if (c.n === 'XL3-1' || c.n === 'XL3-2') {   // the first computer panel, kept: its display module behind the window, its cards, its supply and batteries
-      const y1 = H - i(9.6), y0 = H - i(15.8); K.box(-i(6), y0, P0, i(6), y1, F - i(1.3), 'equip_paint', 'its display module', 'board'); const f = F - i(1.3), Q = c.n === 'XL3-1'; K.box(-i(4.4), y1 - i(2.4), f, i(4.4), y1 - i(0.8), f + i(0.05), 'gauge_face', 'its display', 'board'); text(K, Q ? '1 WTC B6 MER' : 'XL3 SYSTEM', 0, y1 - i(1.9), i(0.6), i(8), f + i(0.05), BLK);
+      const y1 = H - i(9.6), y0 = H - i(15.8); K.box(-i(6), y0, P0, i(6), y1, F - i(0.45), 'equip_paint', 'its display module', 'board'); const f = F - i(0.45), Q = c.n === 'XL3-1'; K.box(-i(4.4), y1 - i(2.4), f, i(4.4), y1 - i(0.8), f + i(0.05), 'gauge_face', 'its display', 'board'); screen(w, K, c.n, Q ? '1 WTC B6 MER' : 'XL3 SYSTEM', 0, y1 - i(1.6), f + i(0.05), i(8), i(0.6), 0);
       text(K, 'POWER', -i(2.5), y1 - i(4.3), i(0.34), i(2.4), f); text(K, 'ALARM', i(2.5), y1 - i(4.3), i(0.34), i(2.4), f);
       board(K, -hw + i(1.6), H - i(8.8), hw - i(1.6), H - i(1.4), P0, 'its processor'); for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) { const cw = (W - i(3.4)) / 4, z = -hw + i(1.7) + (k + 0.5) * cw, y = H - i(24) - r * i(7.6); board(K, z - cw * 0.44, y, z + cw * 0.44, y + i(6.8), P0, `its module ${r * 4 + k + 1}`); }
       for (const s of [-1, 1]) battery(K, s < 0 ? -hw + i(1.6) : i(0.3), i(0.72), s < 0 ? -i(0.3) : hw - i(1.6), i(7.4), P0, F - i(0.9)); for (const s of [-1, 1]) K.turn([s * (hw - i(1.05)), 0, P0 + i(0.8)], 'y', [[i(8), i(0.3)], [H - i(1.6), i(0.3)]], s < 0 ? 'rubber' : RED, 'its wires, laced', 'wire');
     }
-    if (c.n === 'XL3-3') for (const q of [0.13, 0.5, 0.9]) { const y = H * q, n = 8, cw = i(18.4) / n; for (let k = 0; k < n; k++) { const z = (k - (n - 1) / 2) * cw; K.box(z - cw * 0.46, y - i(2.5), P0, z + cw * 0.46, y + i(2.5), F - i(1.4), 'equip_paint', 'a zone module', 'board'); K.box(z - cw * 0.3, y - i(1.4), F - i(1.4), z + cw * 0.3, y - i(0.6), F - i(1.36), 'gauge_face', "its zone module's label", 'board'); } }
+    if (c.n === 'XL3-3') for (const q of [0.13, 0.5, 0.9]) { const y = H * q, n = 8, cw = i(18.4) / n; for (let k = 0; k < n; k++) { const z = (k - (n - 1) / 2) * cw; K.box(z - cw * 0.46, y - i(2.5), P0, z + cw * 0.46, y + i(2.5), F - i(0.45), 'equip_paint', 'a zone module', 'board'); K.box(z - cw * 0.3, y - i(1.4), F - i(0.45), z + cw * 0.3, y - i(0.6), F - i(0.41), 'gauge_face', "its zone module's label", 'board'); } }
     if (c.n === 'NTC-X4') { board(K, -hw + i(1.6), H * 0.42, hw - i(1.6), H - i(1.4), P0, 'the network transponder'); K.box(-hw + i(2), i(1.4), P0, hw - i(2), H * 0.34, P0 + i(2.2), 'aluminum', 'its power supply', 'board'); }
     if (c.n === 'XNET-1') {   // its main board's annunciator (MXL's MKB): the display, the lamps, the keys ACKNOWLEDGE, SILENCE and RESET, within reach once the door is open
       w.sounders.push({ kind: 'panel', of: 'FA-ALARM', at: K.at(0, H - i(10), F) });
-      const f = F - i(1.1); K.box(-i(7.4), H - i(14.6), f - i(0.5), i(7.4), H - i(5.8), f, 'equip_paint', 'its annunciator', 'window'); K.box(-i(6.4), H - i(8.6), f, i(6.4), H - i(6.4), f + i(0.05), 'gauge_face', 'its display, 2 lines', 'window'); text(K, '1 WTC B6 LEVEL MER', 0, H - i(7.5), i(0.55), i(11), f + i(0.05), BLK); text(K, 'XNET / MER INTERFACE', 0, H - i(8.4), i(0.55), i(11), f + i(0.05), BLK);
-      ([['ALARM', 'FA-ALARM', 'exit_red'], ['POWER', 'FA-POWER', 'lamp'], ['TROUBLE', 'FA-TROUBLE', 'exit_red'], ['SILENCED', 'FA-SILENCED', 'exit_red']] as [string, string, string][]).forEach(([t, k, m], n) => { const z = -i(5.4) + n * i(3.6); void k; void m; text(K, t, z, H - i(11), i(0.36), i(3), f); });
-      ([['ACK', 'FA-ACK', 'ack', "the panel's ACKNOWLEDGE key", 'gauge_face'], ['SILENCE', 'FA-SILENCE', 'silence', "the panel's SILENCE key, for the horns", 'gauge_face'], ['RESET', 'FA-RESET', 'reset', 'the fire alarm panel, XNET', 'belt_guard']] as [string, string, 'ack' | 'silence' | 'reset', string, string][]).forEach(([t, id, kind, label, m], n) => {
-        const z = -i(4) + n * i(4); handle(w, K, z, H - i(12.6), f, B => { B.box(-i(0.7), -i(0.5), 0, i(0.7), i(0.5), i(0.3), m, `its ${t} key`, 'button'); B.box(-i(0.4), -i(0.06), i(0.3), i(0.4), i(0.06), i(0.33), BLK, "its key's mark", 'button'); }, 'd', 0, label, id, kind, false, 'FA', i(0.18)); text(K, t, z, H - i(14), i(0.42), i(3), f);
+      // v2.19.13: its keyboard and annunciator after the MXL's MKB-4 (the user's photograph of one; the manual's list of its keys), over the main board MMB-1 that MXL-NT-B6 has in this cabinet; its measures off the
+      // photograph's proportions (ASSUMED: 11" wide).  every key works (v2.19.13: src/world/panel.ts); SUPERVISORY, SECURITY and PARTIAL SYSTEM DISABLE stay dark
+      const f = F - i(1.1), n2 = i(0.045), X = (u: number) => (u - 0.5) * i(MKB.w), Y = (v: number) => H - i(MKB.top + v * MKB.h), D = 'its keyboard and annunciator, MKB-4';
+      const slab = (u: number, v: number, wd: number, hg: number, d: number, m: string, what: string, tag = 'key') => K.box(X(u) - i(wd / 2), Y(v) - i(hg / 2), f + d * n2, X(u) + i(wd / 2), Y(v) + i(hg / 2), f + (d + 1) * n2, m, what, tag);
+      const words = (t: string, u: number, v: number, h: number, room: number, d: number, m = 'enamel') => text(K, t, X(u), Y(v) - i(h / 2), i(h), i(room), f + d * n2, m, n2), left = (t: string, u: number, v: number, h: number) => words(t, u + textWidth(t) * h / 2 / MKB.w, v, h, 99, 0);
+      K.box(X(0), Y(1), f - i(0.5), X(1), Y(0), f, BLK, `${D}: its face`, 'window'); for (const e of [-1, 1]) K.box(e < 0 ? X(0) - i(1.1) : X(1), Y(0.97), f - i(0.5), e < 0 ? X(0) : X(1) + i(1.1), Y(0.03), f - i(0.3), BLK, `${D}: its wing`, 'window');
+      slab(0.525, 0.092, 6.6, 0.66, 0, 'equip_paint', `${D}: its display, 2 lines of 40`, 'window'); screen(w, K, c.n, '', X(0.525), Y(0.092), f + n2, i(6.2), i(0.2), i(0.29));   // (v2.19.13, the user: the "screen" is one now)
+      const group = (u0: number, u1: number, v0: number, v1: number) => { const u = (u0 + u1) / 2, v = (v0 + v1) / 2, wd = (u1 - u0) * MKB.w, hg = (v1 - v0) * MKB.h; slab(u, v, wd, hg, 0, 'enamel', `${D}: the line round its keys`); slab(u, v, wd - 0.07, hg - 0.07, 1, BLK, `${D}: its keys' field`); };
+      const live = (t: string[], u: number, v: number, m: string, wd: number, id: string, kind: 'ack' | 'silence' | 'reset' | 'key', label: string) => {
+        slab(u, v, wd, 0.7, 2, 'enamel', `${D}: a key's edge`); handle(w, K, X(u), Y(v), f + 3 * n2, B => { B.box(-i(wd / 2 - 0.03), -i(0.32), 0, i(wd / 2 - 0.03), i(0.32), i(0.12), m, `${D}: its ${t.join(' ')} key`, 'button'); t.forEach((q, k) => { const h = t.length > 1 || q.length > 2 ? 0.13 : 0.24; text(B, q, 0, ((t.length - 1) / 2 - k) * i(0.235) - i(h / 2), i(h), i(wd - 0.16), i(0.12), 'enamel', n2); }); }, 'd', 0, label, id, kind, false, 'FA', i(0.08));
+      }, key = (t: string[], u: number, v: number, m = BLK, wd = 0.7, id = t.join('')) => live(t, u, v, m, wd, `FA-KEY-${id}`, 'key', `the panel's ${t.join(' ')} key`);
+      group(0.035, 0.125, 0.17, 0.63);
+      ([[['ALARM', 'ACK'], 'FA-ACK', 'ack', "the panel's ACKNOWLEDGE key"], [['AUD', 'SIL'], 'FA-SILENCE', 'silence', "the panel's SILENCE key, for the horns"], [['SUPV', 'ACK']], [['TRBL', 'ACK']], [['SEC', 'ACK']], [['RESET'], 'FA-RESET', 'reset', 'the fire alarm panel, XNET']] as [string[], string?, ('ack' | 'silence' | 'reset')?, string?][]).forEach(([t, id, kind, label], n) => {
+        const u = 0.08, v = 0.216 + n * 0.0735; if (!id) key(t, u, v, RED, 0.7, t[0]); else live(t, u, v, RED, 0.7, id, kind!, label!);
       });
+      for (const l of MKB.lamps) { l.t.forEach((q, k) => left(q, l.u + 0.035, l.v + (k - (l.t.length - 1) / 2) * 0.027, 0.22)); if (!l.circuit) K.turn([X(l.u), Y(l.v), f], 'd', [[0, i(0.12)], [i(0.06), i(0.1)]], 'rubber', `${D}: its ${l.t.join(' ')} lamp, dark`, 'key'); }
+      key(['NEXT'], 0.645, 0.45, RED, 0.76); key(['HOLD'], 0.722, 0.45, RED, 0.76); words('DISPLAY', 0.6835, 0.408, 0.13, 1.4, 0);
+      group(0.03, 0.275, 0.645, 0.965); ['1', '2', '3', '4', '5', '6', '7', '8', '9'].forEach((t, k) => key([t], 0.075 + k % 3 * 0.0775, 0.69 + Math.floor(k / 3) * 0.0765)); key(['0'], 0.1525, 0.9195);
+      group(0.3, 0.465, 0.645, 0.965); [['<'], ['HELP'], ['>'], ['PRINT'], ['^'], ['FORM', 'FEED'], ['ENTER'], ['CLEAR']].forEach((t, k) => key(t, 0.344 + k % 2 * 0.0775, 0.69 + Math.floor(k / 2) * 0.0765, BLK, 0.7, ['LEFT', 'HELP', 'RIGHT', 'PRINT', 'UP', 'FF', 'ENTER', 'CLEAR'][k]));
+      group(0.49, 0.65, 0.645, 0.965); [1, 2].forEach(k => key(['ALT', `${k}`], 0.532, 0.728 + (k - 1) * 0.153)); [1, 2, 3, 4].forEach(k => key([`F${k}`], 0.609, 0.69 + (k - 1) * 0.0765));
+      const c0 = 0.67, cw = 0.1; slab(c0 + cw * 1.5, 0.805, cw * 3 * MKB.w, 0.32 * MKB.h, 0, 'gauge_face', `${D}: the card of its function keys`); for (const q of [1, 2]) slab(c0 + cw * q, 0.805, 0.04, 0.32 * MKB.h, 1, BLK, `${D}: a line of the card`); for (const q of [1, 2, 3]) for (const r of [0, 1, 2]) slab(c0 + cw * (r + 0.5), 0.645 + 0.08 * q, cw * MKB.w - 0.06, 0.04, 1, BLK, `${D}: a line of the card`);
+      ['', 'ALT 1', 'ALT 2'].forEach((t, k) => { if (t) words(t, c0 + cw * (k + 0.5), 0.606, 0.13, 0.95, 0); words('FUNCTION', c0 + cw * (k + 0.5), 0.628, 0.13, 0.95, 0); });
     }
   }
 }

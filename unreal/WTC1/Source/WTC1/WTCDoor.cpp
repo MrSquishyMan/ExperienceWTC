@@ -73,7 +73,7 @@ FString AWTCDoor::Hint() const
 	if (PlantKind == TEXT("station")) return (bOn ? FString(TEXT("E   set back: ")) : FString(PlantId.ToString().Contains(TEXT("PULL")) ? TEXT("E   pull: ") : TEXT("E   press: "))) + L;
 	if (PlantKind == TEXT("phone")) return FString(bOn ? TEXT("E   hang up: ") : TEXT("E   lift off: ")) + Label;
 	if (PlantKind == TEXT("set")) return FString(TEXT("E   turn: ")) + L;
-	if (PlantKind == TEXT("ack") || PlantKind == TEXT("silence")) return FString(TEXT("E   press: ")) + L;
+	if (PlantKind == TEXT("ack") || PlantKind == TEXT("silence") || PlantKind == TEXT("key")) return FString(TEXT("E   press: ")) + L;
 	if (PlantKind == TEXT("reset")) return FString(TEXT("E   reset: ")) + L;
 	if (PlantKind == TEXT("start")) return FString(TEXT("E   press: ")) + L;
 	if (PlantKind == TEXT("stop")) return FString(bOn ? TEXT("E   press: ") : TEXT("pressed in, START lets it run again: ")) + L;
@@ -188,7 +188,7 @@ void AWTCDoor::Place()
 	{
 		const int32 N = FMath::Min(M.At.Num(), M.Yaw.Num()) - 1;
 		if (N < 1) continue;
-		const float X = M.bCar && bOnly ? 0.f : FMath::Clamp(Open, 0.f, 1.f) * N;
+		const float X = (M.bCar ? bOnly : bCab) ? 0.f : FMath::Clamp(Open, 0.f, 1.f) * N;
 		const int32 K = FMath::Min(FMath::FloorToInt32(X), N - 1);
 		const FVector P = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(X - K)) + FVector(0.0, 0.0, M.bCar ? CarShift : 0.0);
 		const FRotator R(M.Press * FMath::SmoothStep(0.f, 1.f, Pressed), FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), M.Roll * FMath::SmoothStep(0.f, 1.f, Pressed));

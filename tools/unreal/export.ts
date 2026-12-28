@@ -266,7 +266,7 @@ const lifts = w.lifts.map((l, i) => {
   }
   const way = (mesh: string) => { const n = /_car_(\w+)$/.exec(mesh)![1], [a, b] = WAY[n] ?? [1, 1], [z0, z1] = span.get(n) ?? [0, 1]; return { mesh, a, b, z0: z0 * 30.48, z1: z1 * 30.48 }; };
   return { name: l.name, circuit: l.circuit, doors: l.doors.map(d => w.doors.indexOf(d)), spins, controls: l.controls.map((c, j) => ({ id: c.id, label: c.label, move: moveOf(c.id), at: toUE(c.at), out: [c.out[0], c.out[2], c.out[1]], r: c.r * 30.48, way: (c.way ?? 0.067) * 2.54, far: (c.far ?? 5) * 30.48, both: !!c.both, slide: toUE(c.slide ?? [0, 0, 0]),
-    pivot: toUE(c.swing?.pivot ?? [0, 0, 0]), axis: c.swing ? [c.swing.axis[0], c.swing.axis[2], c.swing.axis[1]] : [0, 0, 0], swing: (c.swing?.angle ?? 0) * 180 / Math.PI, cord: cords[j], cord_a: toUE(c.cord?.a ?? [0, 0, 0]), cord_b: toUE(c.cord?.b ?? [0, 0, 0]), through: (c.way3 ?? []).map(toUE) })), pieces, car: car.map(p => way(p.mesh)) };
+    pivot: toUE(c.swing?.pivot ?? [0, 0, 0]), axis: c.swing ? [c.swing.axis[0], c.swing.axis[2], c.swing.axis[1]] : [0, 0, 0], swing: (c.swing?.angle ?? 0) * 180 / Math.PI, cord: cords[j], cord_a: toUE(c.cord?.a ?? [0, 0, 0]), cord_b: toUE(c.cord?.b ?? [0, 0, 0]), through: (c.way3 ?? []).map(toUE), rides: c.rides ?? '' })), pieces, car: car.map(p => way(p.mesh)), floors: l.floors };
 });
 // v2.17.0: the fans' and pumps' turning parts (WTCPlant): a mesh for each material, about a point of its shaft; and the air at the grilles and registers
 const rotors = [...w.rotors].sort((a, b) => +!!a.quiet - +!!b.quiet) /* (a machine is heard at its first turning part: its wheel, not its motor's sheave) */.map((r, i) => {
@@ -287,9 +287,9 @@ const needles = w.needles.map((r, i) => {
   return { unit: r.unit, reads: r.reads, at: toUE(r.at), axis: [r.axis[0], r.axis[2], r.axis[1]], meshes: [...by.keys()] };
 });
 // v2.19.1: (each with what it is shown with, that it is silent when that is hidden); the ducts' and the large pipes' lines, the zones of air (tools/plans/b6_zones.py): WTCPlant's sounds
-const sounders = w.sounders.map(s => ({ kind: s.kind, of: s.of, at: toUE(s.at), out: s.out ? [s.out[0], s.out[2], s.out[1]] : [0, 0, 0], layer: nameOf(s.kind === 'horn' ? 'fa:b6:horn' : s.kind === 'panel' ? 'fa:b6:cabinet' : s.kind === 'blow' ? 'mech:pipe:3_vent' : 'plumb:b6:hb') }));
-const lines = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; size: number[][] }[]).map(d => ({ kind: 'duct', unit: d.name.split(',')[0], layer: nameOf(`mech:duct:${d.name.replace(/[ ,:]+/g, '_')}`), size: Math.max(d.size[0][1], d.size[0][2]) * 12, pts: d.pts.map(toUE) })),
-  ...(PIPES.pipes as unknown as { name: string; sys: string; size: number; pts: V3[] }[]).filter(p => p.size >= 8 && /^(CHW|LPS|HPS)/.test(p.sys)).map(p => ({ kind: p.sys.startsWith('CHW') ? 'water' : 'steam', unit: p.name, layer: nameOf(`mech:pipe:${p.name.replace(/["' ,.]+/g, '_')}`), size: p.size, pts: p.pts.map(q => toUE([q[0], q[1] - 302, q[2]])) /* (theirs are elevations) */ }))];
+const sounders = w.sounders.map(s => ({ kind: s.kind, of: s.of, at: toUE(s.at), out: s.out ? [s.out[0], s.out[2], s.out[1]] : [0, 0, 0], layer: nameOf(s.kind === 'horn' ? 'fa:b6:horn' : s.kind === 'panel' ? 'fa:b6:cabinet' : s.kind === 'blow' ? 'mech:pipe:3_vent' : s.kind === 'intake' ? 'mech:ald' : s.kind === 'hum' ? 'elec:b6:mcc' : 'plumb:b6:hb'), size: s.size ?? 0 }));
+const lines = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; size: number[][] }[]).map(d => ({ kind: 'duct', unit: d.name.split(',')[0], layer: nameOf(`mech:duct:${d.name.replace(/[ ,:]+/g, '_')}`), size: Math.max(d.size[0][1], d.size[0][2]) * 12, pts: d.pts.map(toUE), node: -1 })),
+  ...(NET.lines as unknown as [number, string, number, string, V3[]][]).map(([node, kind, size, name, pts]) => ({ kind, unit: name, layer: nameOf(`mech:pipe:${name.replace(/["' ,.]+/g, '_')}`), size, node, pts: pts.map(q => toUE([q[0], q[1] - 302, q[2]])) /* (theirs are elevations) */ }))];   // (v2.19.13: stretch by stretch of the pipes' net)
 const zones = ZONES.zones.map(z => ({ kind: z.kind, min: toUE([z.x0, z.y0 - 302, z.z0]), max: toUE([z.x1, z.y1 - 302, z.z1]) }));
 // (v2.19.8, the user's 13a: the dust at a grille, the water at a bibb are shown and hidden with their own unit)
 const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
@@ -435,7 +435,8 @@ const info = {
   ways: ways(),
   systems: systemsMet(),   // v2.18.5: the visibility menu's
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
-  rotors, needles, sounders, lines, zones, net: NET, vents, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
+  screens: w.screens.map(s => ({ of: s.of, own: s.own, at: toUE(s.at), right: [s.right[0], s.right[2], s.right[1]], out: [s.out[0], s.out[2], s.out[1]], w: s.w * 30.48, h: s.h * 30.48, line: s.line * 30.48, layer: nameOf(s.tag) })),   // v2.19.13
+  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));

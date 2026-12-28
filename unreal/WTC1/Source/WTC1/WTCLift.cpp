@@ -20,13 +20,13 @@ namespace
 {
 	constexpr float FT = 30.48f;
 	constexpr float DWELL = 6.f;          // (src/gen/lift.ts)
-	constexpr float GO = 1.25f, ACC = 1.6f, TOP = 7.5f, OVER = 0.5f, ROOF = 5.4f;   // (src/gen/lift.ts TRAVEL)
+	constexpr float GO = 1.25f, ACC = 1.6f, OVER = 0.5f, FAST = 20.f, GAIN = 4.f;   // (src/gen/lift.ts TRAVEL)
 	constexpr float HAND = 9.f;           // a control's way, of itself a second
 
 	/** what each lamp shines like (cd/m2; ASSUMED: seen lit in a room at the eye's exposure for it) */
 	struct FGlow { const TCHAR* Name; FLinearColor Light; };
 	const FGlow GLOWS[] = {
-		{ TEXT("b6"), FLinearColor(900.f, 820.f, 640.f) }, { TEXT("b6up"), FLinearColor(900.f, 230.f, 30.f) }, { TEXT("lantern"), FLinearColor(2600.f, 2420.f, 2050.f) }, { TEXT("seg"), FLinearColor(1300.f, 40.f, 14.f) }, { TEXT("tlamp"), FLinearColor(900.f, 330.f, 50.f) },
+		{ TEXT("b6"), FLinearColor(900.f, 820.f, 640.f) }, { TEXT("b6up"), FLinearColor(900.f, 230.f, 30.f) }, { TEXT("lantern"), FLinearColor(2600.f, 2420.f, 2050.f) }, { TEXT("seg"), FLinearColor(1300.f, 40.f, 14.f) } /* (v2.19.13: the read-outs' bars, s0a .. s2g; the floors' numbers and arrows, f44, u44: as B6's) */, { TEXT("tlamp"), FLinearColor(900.f, 330.f, 50.f) },
 		{ TEXT("up"), FLinearColor(900.f, 860.f, 760.f) }, { TEXT("down"), FLinearColor(900.f, 60.f, 30.f) }, { TEXT("readup"), FLinearColor(700.f, 640.f, 500.f) }, { TEXT("readdown"), FLinearColor(700.f, 640.f, 500.f) },
 		{ TEXT("floor"), FLinearColor(700.f, 640.f, 500.f) }, { TEXT("pfan"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("plight"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("pann"), FLinearColor(700.f, 260.f, 40.f) },
 		{ TEXT("patt"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("precall"), FLinearColor(900.f, 40.f, 20.f) } };
@@ -67,12 +67,16 @@ void AWTCLift::BeginPlay()
 	for (TActorIterator<ARectLight> It(GetWorld()); It; ++It)
 		if (URectLightComponent* C = It->ActorHasTag(Circuit) ? Cast<URectLightComponent>(It->GetLightComponent()) : nullptr) { Lamps.Add(C); Lumens.Add(C->Intensity); LampAt.Add(It->GetActorLocation()); }
 	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_Glow.M_Glow"));
+	TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Shared;   // (one material for all that shine alike)
+	auto Kin = [](FName N) { const FString T = N.ToString(); return T.Len() == 3 && T[0] == TEXT('s') && FChar::IsDigit(T[1]) ? FName(TEXT("seg")) : T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)) ? FName(T[0] == TEXT('f') ? TEXT("b6") : TEXT("b6up")) : N; };
 	if (!M) UE_LOG(LogWTCLift, Warning, TEXT("M_Glow is missing (python unreal/run.py ways)"));
 	for (const FWTCLiftGlow& G : Glows)
 	{
 		for (const TObjectPtr<AWTCDoorPiece>& P : G.Pieces) if (P) Dark.Add(P, P->GetStaticMeshComponent()->GetMaterial(0));
 		if (!M) continue;
-		UMaterialInstanceDynamic* I = UMaterialInstanceDynamic::Create(M, this);
+		const FName Like = Kin(G.Name);
+		if (const TObjectPtr<UMaterialInstanceDynamic>* Q = Shared.Find(Like)) { Lit.Add(G.Name, *Q); continue; }
+		UMaterialInstanceDynamic* I = UMaterialInstanceDynamic::Create(M, this); Shared.Add(Like, I);
 		if (const FGlow* C = Algo::FindByPredicate(GLOWS, [&G](const FGlow& Q) { return G.Name == Q.Name; })) I->SetVectorParameterValue(TEXT("Light"), C->Light);
 		if (const FGlow* C = Algo::FindByPredicate(GLOWS, [&G](const FGlow& Q) { return G.Name == Q.Name; })) { const FLinearColor O = C->Light / FMath::Max3(C->Light.R, C->Light.G, C->Light.B); I->SetVectorParameterValue(TEXT("Own"), O); }   // (v2.19.1: in the plain view too it is seen lit: its own colour is its light's)
 		if (G.Name == TEXT("tubes")) { I->SetVectorParameterValue(TEXT("Light"), FLinearColor::Black); I->SetVectorParameterValue(TEXT("Own"), FLinearColor(0.82f, 0.82f, 0.8f)); }   // (theirs is the lamp's own; this is them out)
@@ -98,7 +102,7 @@ bool* AWTCLift::SwitchOf(FName Id)
 {
 	const TPair<const TCHAR*, bool*> Q[] = { { TEXT("light"), &S.bLight }, { TEXT("fan"), &S.bFan }, { TEXT("insp"), &S.bInsp }, { TEXT("ind"), &S.bInd }, { TEXT("att"), &S.bAtt }, { TEXT("gen"), &S.bGen }, { TEXT("ann"), &S.bAnn },
 		{ TEXT("recall"), &S.bRecall }, { TEXT("fire"), &S.bFire }, { TEXT("limit"), &S.bLimit }, { TEXT("phone"), &S.bPhone }, { TEXT("stop"), &S.bStop },
-		{ TEXT("tinsp"), &S.bTInsp }, { TEXT("tstop"), &S.bTStop }, { TEXT("hatch"), &S.bHatch } };
+		{ TEXT("tinsp"), &S.bTInsp }, { TEXT("tstop"), &S.bTStop }, { TEXT("hatch"), &S.bHatch }, { TEXT("fpanel"), &S.bFPanel } };
 	for (const TPair<const TCHAR*, bool*>& P : Q) if (Id == P.Key) return P.Value;
 	return nullptr;
 }
@@ -106,12 +110,27 @@ bool AWTCLift::IsOn(FName Name) const { const bool* B = const_cast<AWTCLift*>(th
 
 bool AWTCLift::IsLit(FName N) const
 {
+	{
+		// v2.19.13: the read-outs' bars (src/gen/lift.ts BARS), the floors called
+		const FString T = N.ToString();
+		if (T.Len() == 3 && T[0] == TEXT('s') && FChar::IsDigit(T[1]) && !Floors.IsEmpty())
+		{
+			static const TCHAR* BARS[] = { TEXT("abcdef"), TEXT("bc"), TEXT("abged"), TEXT("abgcd"), TEXT("fgbc"), TEXT("afgcd"), TEXT("afgedc"), TEXT("abc"), TEXT("abcdefg"), TEXT("abcdfg") };
+			const FString F = Floors[NearestFloor()].Name; const int32 K = T[1] - TEXT('0') - (3 - F.Len());
+			if (K < 0 || K >= F.Len()) return false;
+			int32 At = INDEX_NONE; return FString(F[K] == TEXT('B') ? TEXT("cdefg") : BARS[FMath::Clamp(static_cast<int32>(F[K] - TEXT('0')), 0, 9)]).FindChar(T[2], At);
+		}
+		if (T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)))
+		{
+			const FString F = T.Mid(1); for (const uint8 K : S.Calls) if (Floors.IsValidIndex(K) && Floors[K].Name == F) return true;
+			return false;
+		}
+	}
 	if (N == TEXT("b6") || N == TEXT("b6up")) return S.bB6;   // (v2.18.0: the arrow over it orange, FE50_IMG_2028)
-	if (N == TEXT("lantern")) return S.bLantern;
+	if (N == TEXT("lantern")) return S.bLantern && !S.bCab;
 	if (N == TEXT("up")) return S.Held == TEXT("up") || S.Vel > 0.f;
 	if (N == TEXT("down") || N == TEXT("readdown")) return S.Held == TEXT("down") || S.Vel < 0.f;
-	if (N == TEXT("readup")) return S.bLantern || S.Held == TEXT("up") || S.Vel > 0.f;
-	if (N == TEXT("floor") || N == TEXT("seg")) return true;
+	if (N == TEXT("readup")) return (S.bLantern && !S.bCab) || S.Held == TEXT("up") || S.Vel > 0.f;
 	if (N == TEXT("tlamp")) return S.bTInsp;
 	if (N == TEXT("pfan")) return S.bFan;
 	if (N == TEXT("plight")) return S.bLight;
@@ -122,12 +141,25 @@ bool AWTCLift::IsLit(FName N) const
 }
 float AWTCLift::GetLumens() const { float T = 0.f; for (const TObjectPtr<URectLightComponent>& L : Lamps) if (L) T += L->Intensity; return T; }
 
+int32 AWTCLift::NearestFloor() const { int32 K = 0; for (int32 I = 1; I < Floors.Num(); ++I) if (FMath::Abs(Floors[I].Y - S.Pos) < FMath::Abs(Floors[K].Y - S.Pos)) K = I; return K; }
+int32 AWTCLift::StandsAt() const { if (Floors.IsEmpty()) return FMath::Abs(S.Pos) < 0.02f ? 0 : -1; const int32 K = NearestFloor(); return Floors[K].bStop && FMath::Abs(Floors[K].Y - S.Pos) < 0.02f && S.Vel == 0.f ? K : -1; }
+void AWTCLift::Cab(bool bOn) { S.bCab = bOn; for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) D->SetCab(bOn); }
+void AWTCLift::Arrive(int32 K) { if (!S.Calls.Contains(K) && !(K == 0 && S.bB6)) return; S.Calls.Remove(static_cast<uint8>(K)); Tell(true); Show(); ForceNetUpdate(); }
+void AWTCLift::Call(int32 K)
+{
+	if (Inspecting() || !S.bGen || !Floors.IsValidIndex(K) || !Floors[K].bStop) return;
+	if (StandsAt() == K) { Tell(true); return; }
+	S.Calls.AddUnique(static_cast<uint8>(K)); OpenFor = FMath::Max(OpenFor, DWELL - 2.f);
+}
+
 void AWTCLift::Tell(bool bOpen)
 {
-	if (S.bKey || (bOpen && FMath::Abs(S.Pos) > 0.02f)) return;   // (away from its landing the doors stay locked)
+	// (v2.19.13, src/gen/lift.ts: in service it opens at its floors; on inspection wherever the car stands, the car's own door alone: away from a landing the hoistway's stays locked)
+	if (S.bKey || (bOpen && (S.Vel != 0.f || (StandsAt() < 0 && !Inspecting())))) return;
+	if (bOpen && Open() == 0.f) Cab(FMath::Abs(S.Pos) > 0.02f);
 	OpenFor = 0.f;
 	if (!Doors.IsEmpty() && Doors[0]) Doors[0]->Tell(bOpen);   // (the other leaf with it)
-	if (bOpen && Open() < 1.f) { if (!S.bLantern) ++S.Chimes; S.bLantern = true; }
+	if (bOpen && Open() < 1.f) { if (!S.bLantern && !Inspecting()) ++S.Chimes; S.bLantern = true; }
 }
 
 void AWTCLift::Press(FName Id)
@@ -136,12 +168,15 @@ void AWTCLift::Press(FName Id)
 	if (IsHeld(Id)) S.Held = Id;
 	const bool bAnswers = !S.bFire && !S.bInd && !Inspecting() && !S.bKey && S.bGen && !S.bRecall && S.Held != TEXT("nonstop");
 	if (Id == TEXT("hkey") || Id == TEXT("hin")) { if (S.bKey) { if (!Doors.IsEmpty() && Doors[0]) Doors[0]->Tell(false); } else if (Open() == 0.f) { Key(true); if (!Doors.IsEmpty() && Doors[0]) Doors[0]->Tell(true); } }
-	else if (Id == TEXT("hall")) { if (S.bAtt && S.bAnn && !S.bFire) ++S.Buzzes; if (bAnswers && !Halted()) { S.bB6 = true; Tell(true); } }
+	else if (Id == TEXT("hall")) { if (S.bAtt && S.bAnn && !S.bFire) ++S.Buzzes; if (bAnswers && !Halted()) { S.bB6 = true; if (FMath::Abs(S.Pos) < 0.02f) Tell(true); } }
 	else if (Id == TEXT("speed")) S.Speed = S.Speed % 3 + 1;
 	else if (bool* B = SwitchOf(Id)) { *B = !*B; if (Id == TEXT("gen")) Tell(S.bGen); }
 	else if (!Halted())
 	{
-		if (Id == TEXT("b6") || Id == TEXT("open")) { if (Id == TEXT("b6") && !(Inspecting() && S.Pos != 0.f)) S.bB6 = true; Tell(true); }
+		const FString F = Id.ToString();
+		if (const int32 K = F.StartsWith(TEXT("f")) ? Floors.IndexOfByPredicate([&F](const FWTCLiftFloor& Q) { return Q.Name == F.Mid(1); }) : -1; K >= 0) Call(K);
+		if (Id == TEXT("b6") && !(Inspecting() && S.Pos != 0.f) && !S.bKey) { S.bB6 = true; if (S.Pos != 0.f) OpenFor = FMath::Max(OpenFor, DWELL - 2.f); }
+		if (Id == TEXT("open") || (Id == TEXT("b6") && FMath::Abs(S.Pos) < 0.02f)) Tell(true);
 		if (Id == TEXT("close") || ((Id == TEXT("up") || Id == TEXT("down")) && (S.bAtt || S.bFire || S.bInd || S.bInsp)) || ((Id == TEXT("tup") || Id == TEXT("tdown")) && S.bTInsp)) Tell(false);
 	}
 	// a button that is not held goes in and comes out again
@@ -158,7 +193,7 @@ void AWTCLift::Release()
 	if (!Halted())
 	{
 		if (Was == TEXT("open") && S.bFire && O < 1.f) Tell(false);
-		if ((Was == TEXT("up") || Was == TEXT("down")) && S.bAtt) Tell(true);
+		if ((Was == TEXT("up") || Was == TEXT("down")) && S.bAtt && S.Vel == 0.f && (O > 0.f || (!S.bB6 && S.Calls.IsEmpty()))) Tell(true);
 	}
 	Show(); ForceNetUpdate();
 }
@@ -166,7 +201,7 @@ void AWTCLift::Release()
 bool AWTCLift::InDoorway() const
 {
 	if (Doors.IsEmpty() || !Doors[0]) return false;
-	const FVector Q = Doors[0]->GetActorLocation();
+	const FVector Q = Doors[0]->GetActorLocation() + FVector(0.0, 0.0, S.bCab ? Shift() : 0.0);
 	for (TActorIterator<AWTCCharacter> It(GetWorld()); It; ++It)
 	{
 		const FVector P = It->GetActorLocation();
@@ -182,11 +217,14 @@ void AWTCLift::Tick(float Dt)
 	const bool bWent = Stands != S.Pos || !bShown;
 	if (bWent) Carry();
 	// the controls to their places
+	const bool bSwings = bSwung; bSwung = false; for (int32 K = 0; K < Controls.Num() && K < Moved.Num(); ++K) if (Controls[K].Move == TEXT("swing") && Moved[K] != (IsOn(Controls[K].Id) ? 1.f : 0.f)) bSwung = true;   // (one picture more, for what rides on it)
 	for (int32 K = 0; K < Controls.Num() && K < Moved.Num(); ++K)
 	{
 		const FWTCLiftControl& C = Controls[K];
+		if (C.Pieces.IsEmpty()) continue;
 		const float Want = C.Id == TEXT("speed") ? (S.Speed - 1) / 2.f : IsOn(C.Id) ? 1.f : 0.f;
-		if (Moved[K] == Want && bShown && !(bWent && Moves(C))) continue;
+		const FWTCLiftControl* On = PanelOf(C); if (On) { const int32 J = static_cast<int32>(On - Controls.GetData()); if (Moved[K] == Want && bShown && !(bWent && Moves(C)) && Moved.IsValidIndex(J) && Moved[J] == (IsOn(On->Id) ? 1.f : 0.f) && !bSwings) continue; }
+		else if (Moved[K] == Want && bShown && !(bWent && Moves(C))) continue;
 		const float Hand = C.Move == TEXT("swing") ? 0.8f : C.Move == TEXT("lift") ? 4.f : HAND;
 		Moved[K] += FMath::Clamp(Want - Moved[K], -Hand * Dt, Hand * Dt);
 		const FVector Side = FVector::CrossProduct(FVector::UpVector, C.Out);
@@ -197,13 +235,16 @@ void AWTCLift::Tick(float Dt)
 		else if (C.Move == TEXT("lift")) P += C.Out * (Moved[K] * 14.f) + FVector::UpVector * (Moved[K] * 5.f) + Side * 0.0;
 		// v2.19.1: what swings about its hinge (the emergency exit); a cord that is drawn out
 		else if (C.Move == TEXT("swing")) { const FVector H(0.0, 0.0, Shift()); Q = FQuat(C.Axis, -FMath::DegreesToRadians(static_cast<double>(FMath::SmoothStep(0.f, 1.f, Moved[K]) * C.Swing))); P = C.Pivot + H + Q.RotateVector(C.At - C.Pivot); }
+		if (On) { const FVector H = On->Pivot + FVector(0.0, 0.0, Shift()); const FQuat T = Swung(*On); P = H + T.RotateVector(P - H); Q = T * Q; }
 		for (const TObjectPtr<AWTCDoorPiece>& A : C.Pieces) if (A) A->SetActorLocationAndRotation(P, Q);
 		if (!C.Cord.IsEmpty()) { const FVector H(0.0, 0.0, Shift()); for (const TObjectPtr<AWTCDoorPiece>& A : C.Cord) if (A) AWTCDoor::PutCord(A, C.CordA + H, C.CordA + H, C.CordB + H, P + (C.CordB - C.At)); }
 	}
 	bShown = true;
 	if (bPhoneHeard != S.bPhone) { bPhoneHeard = S.bPhone; if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Act_Phone.S_Act_Phone"))) UGameplayStatics::PlaySoundAtLocation(this, W, Tone->GetComponentLocation(), 0.5f); }
+	if (const int32 At = NearestFloor(); Said != At && !Floors.IsEmpty()) { Said = At; Show(); }   // (v2.19.13: the read-outs tick at every floor it passes)
+	if (!Doors.IsEmpty() && Doors[0] && GetNetMode() == NM_Client) for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) D->SetCab(S.bCab);
 	// what is heard, once each
-	const FVector Here = Doors.IsEmpty() || !Doors[0] ? GetActorLocation() : Doors[0]->GetActorLocation() + FVector(0.f, 0.f, 8.f * FT);
+	const FVector Here = Doors.IsEmpty() || !Doors[0] ? GetActorLocation() : Doors[0]->GetActorLocation() + FVector(0.0, 0.0, 8.0 * FT + Shift());
 	auto Once = [this, &Here](const TCHAR* Path) { if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, Here); };
 	if (ChimesHeard != S.Chimes) { ChimesHeard = S.Chimes; Once(TEXT("/Game/Audio/S_Lift_Chime.S_Lift_Chime")); }
 	if (BuzzesHeard != S.Buzzes) { BuzzesHeard = S.Buzzes; Once(TEXT("/Game/Audio/S_Lift_Buzzer.S_Lift_Buzzer")); }
@@ -219,10 +260,10 @@ void AWTCLift::Tick(float Dt)
 	const FWTCLiftState Was = S;
 	const bool bIn = InDoorway();
 	if (T < 0.5f && O > 0.f && bIn && !S.bFire) { Tell(true); Show(); ForceNetUpdate(); return; }
-	if (O == 0.f && T < 0.5f) S.bLantern = false;
+	if (O == 0.f && T < 0.5f) { S.bLantern = false; if (S.bCab) Cab(false); }
 	if (O >= 1.f && T > 0.5f)
 	{
-		S.bB6 = false;
+		if (!S.bCab) S.bB6 = false; else if (const int32 K = StandsAt(); K >= 0 && S.Calls.Remove(static_cast<uint8>(K))) { Show(); ForceNetUpdate(); }
 		if (bIn || S.Held == TEXT("open") || S.bFire || S.bInd || S.bAtt || Inspecting() || !S.bGen) OpenFor = 0.f;
 		else if ((OpenFor += Dt) >= DWELL) Tell(false);
 	}
@@ -233,15 +274,35 @@ void AWTCLift::Travel(float Dt)
 {
 	// (src/gen/lift.ts travel)
 	if (Halted() || S.bKey) { S.Vel = 0.f; return; }
-	const bool bShut = Open() == 0.f && Target() < 0.5f; const float Over = S.bLimit ? OVER : 0.f; float Want = 0.f;
-	if (bShut && S.bGen) Want = Inspecting() ? (S.Held == (S.bTInsp ? TEXT("tup") : TEXT("up")) ? 1.f : S.Held == (S.bTInsp ? TEXT("tdown") : TEXT("down")) ? -1.f : 0.f) : S.Pos == 0.f ? 0.f : -FMath::Sign(S.Pos);
-	const float End = !Inspecting() ? 0.f : Want > 0.f ? (S.bTInsp ? ROOF : TOP) + Over : -Over, Left = (End - S.Pos) * Want, V = Want != 0.f && Left > 0.f ? Want * FMath::Min(GO, FMath::Sqrt(2.f * ACC * Left) + 0.02f) : 0.f, Before = S.Vel;
-	S.Vel += FMath::Clamp(V - S.Vel, -ACC * Dt, ACC * Dt);
-	if (!bShut) S.Vel = 0.f;
-	if (S.Vel != 0.f)
+	// (v2.19.13: in service to every floor called: on the way it goes first, then back; with no call it stands, between two floors it goes to the nearest)
+	const bool bShut = Open() == 0.f && Target() < 0.5f, bBy = Inspecting(); const float Over = S.bLimit ? OVER : 0.f, Acc = bBy ? ACC : GAIN, Before = S.Vel; float To = S.Pos; int32 At = -1;
+	if (bShut && S.bGen)
 	{
-		const float Was = S.Pos; S.Pos += S.Vel * Dt;
-		if (Want != 0.f && (End - S.Pos) * Want <= 0.f && (End - Was) * Want >= 0.f) { S.Pos = End; S.Vel = 0.f; if (!Inspecting() && S.bB6) Tell(true); }
+		if (bBy)
+		{
+			const float Ask = S.Held == (S.bTInsp ? TEXT("tup") : TEXT("up")) ? 1.f : S.Held == (S.bTInsp ? TEXT("tdown") : TEXT("down")) ? -1.f : 0.f; float High = 0.f;
+			for (const FWTCLiftFloor& F : Floors) if (F.bStop) High = FMath::Max(High, F.Y);
+			To = Ask > 0.f ? High + Over : Ask < 0.f ? -Over : S.Pos;
+		}
+		else if (!Floors.IsEmpty())
+		{
+			TArray<int32> C; if (S.bB6) C.Add(0); for (const uint8 K : S.Calls) C.Add(K);
+			const float Dir = S.Vel != 0.f ? FMath::Sign(S.Vel) : S.Dir, Need = S.Vel * S.Vel / (2.f * Acc) - 0.05f;
+			auto Best = [this](const TArray<int32>& L) { int32 M = -1; for (const int32 K : L) if (M < 0 || FMath::Abs(Floors[K].Y - S.Pos) < FMath::Abs(Floors[M].Y - S.Pos)) M = K; return M; };
+			At = Best(C.FilterByPredicate([&](int32 K) { return (Floors[K].Y - S.Pos) * Dir >= FMath::Max(0.f, Need); }));
+			if (At < 0) At = Best(C);
+			if (At < 0 && StandsAt() < 0) { TArray<int32> L; for (int32 K = 0; K < Floors.Num(); ++K) if (Floors[K].bStop) L.Add(K); At = Best(L); }
+			if (At >= 0) To = Floors[At].Y;
+		}
+	}
+	const float Left = To - S.Pos, Want = FMath::Abs(Left) < 1.e-5f ? 0.f : FMath::Sign(Left), V = Want != 0.f ? Want * FMath::Min(bBy ? GO : FAST, FMath::Sqrt(1.7f * Acc * FMath::Abs(Left)) + 0.02f) : 0.f;
+	S.Vel += FMath::Clamp(V - S.Vel, -Acc * Dt, Acc * Dt);
+	if (!bShut) S.Vel = 0.f;
+	if (S.Vel == 0.f) { if (At >= 0 && Want == 0.f && bShut) Arrive(At); }
+	else
+	{
+		S.Dir = FMath::Sign(S.Vel); const float Was = S.Pos; S.Pos += S.Vel * Dt;
+		if (Want != 0.f && (To - S.Pos) * Want <= 0.f && (To - Was) * Want >= 0.f) { S.Pos = To; S.Vel = 0.f; if (At >= 0) Arrive(At); }
 	}
 	if ((Before == 0.f) != (S.Vel == 0.f) || Before * S.Vel < 0.f) { Show(); ForceNetUpdate(); }
 }
@@ -255,7 +316,8 @@ void AWTCLift::Carry()
 		if (!P.Piece) continue;
 		if (P.A == 1.f && P.B == 1.f) { P.Piece->SetActorLocation(CarAt[K] + Up); continue; }
 		// (stretched between its two ends; the piece is made about a point of its own)
-		const double Z0 = P.Z0 + P.A * H, Q = (P.Z1 + P.B * H - Z0) / (P.Z1 - P.Z0);
+		// (v2.19.13: over what is built of the shaft the ropes go on 8 ft over the car)
+		const double Z0 = P.Z0 + P.A * H, Q = (FMath::Max(P.Z1 + P.B * H, Z0 + 8.0 * FT) - Z0) / (P.Z1 - P.Z0);
 		P.Piece->SetActorScale3D(FVector(1.0, 1.0, Q));
 		P.Piece->SetActorLocation(FVector(CarAt[K].X, CarAt[K].Y, Z0 - Q * (P.Z0 - CarAt[K].Z)));
 	}
@@ -304,7 +366,14 @@ void AWTCLift::WhereNow(const FWTCLiftControl& C, FVector& At, FVector& Out) con
 		const FQuat Q(C.Axis, -FMath::DegreesToRadians(static_cast<double>(FMath::SmoothStep(0.f, 1.f, Moved[K]) * C.Swing)));
 		At = C.Pivot + Q.RotateVector(C.At - C.Pivot); Out = Q.RotateVector(C.Out);
 	}
+	if (const FWTCLiftControl* On = PanelOf(C)) { const FQuat T = Swung(*On); At = On->Pivot + T.RotateVector(At - On->Pivot); Out = T.RotateVector(Out); }
 	At += C.Slide * Open() + FVector(0.0, 0.0, Moves(C) ? Shift() : 0.0);
+}
+
+FQuat AWTCLift::Swung(const FWTCLiftControl& C) const
+{
+	const int32 K = static_cast<int32>(&C - Controls.GetData());
+	return Moved.IsValidIndex(K) ? FQuat(C.Axis, -FMath::DegreesToRadians(static_cast<double>(FMath::SmoothStep(0.f, 1.f, Moved[K]) * C.Swing))) : FQuat::Identity;
 }
 
 bool AWTCLift::WayThrough(const FVector& Feet, FVector& Via, FVector& To) const
@@ -336,6 +405,8 @@ FString AWTCLift::HintOf(const FWTCLiftControl& C) const
 	const FName I = C.Id;
 	if (I == TEXT("hkey")) return S.bKey ? TEXT("shut the hoistway door") : TEXT("open the hoistway door with its key");
 	if (I == TEXT("hin")) return S.bKey ? TEXT("shut the hoistway door") : TEXT("release the hoistway door");
+	if (I == TEXT("fpanel")) return S.bFPanel ? TEXT("shut the firemen's panel") : TEXT("swing the firemen's panel open");
+	if (const FString F = I.ToString(); F.Len() > 1 && F[0] == TEXT('f') && Floors.ContainsByPredicate([&F](const FWTCLiftFloor& Q) { return Q.Name == F.Mid(1); })) return C.Label + (Inspecting() ? TEXT(" (not on inspection)") : TEXT(""));
 	if (I == TEXT("hatch")) return S.bHatch ? TEXT("shut the emergency exit") : TEXT("open the emergency exit");
 	if (I == TEXT("climb")) return TEXT("climb through the emergency exit");
 	if (I == TEXT("tinsp")) return S.bTInsp ? TEXT("back to normal service") : TEXT("inspection from the roof");

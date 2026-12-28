@@ -12,7 +12,7 @@ import { barOf, ribLater } from './ribs';
 
 const IN = 1 / 12, i = (v: number) => v * IN, T = i(2), O: V3 = [0, 0, 0];
 export interface AccessDoor { side: 'b0' | 'b1' | 'end'; /** its middle along a (or b in the end wall) */ at: number; w: number; h: number; /** its foot over the pad (ft) */ foot?: number; /** hinge toward the greater a (b) */ flip?: boolean }
-export interface Coil { kind: 'preheat' | 'cooling' | 'reheat'; a0: number; a1: number; sections: number; tube: number; rows: number }
+export interface Coil { kind: 'preheat' | 'cooling' | 'reheat'; a0: number; a1: number; sections: number; tube: number; rows: number; /** a section's height, where it is not the usual 37 7/16" (ft) */ tier?: number }
 export interface Casing {
   name: string; tag: string; src: string; label: string;
   /** the frame: the middle of its line on the wall's face, the ways of a and b in plan */
@@ -151,7 +151,7 @@ export function buildCasing(w: World, f: Casing) {
   }
   // ---------------------------------------------------------------- the coils: sections of tubes in frames, side by side and in tiers, sheet metal round them
   for (const c of f.coils) {
-    const l = in0(c.a0), r = in1(c.a0), W = r - l, SH = 37.4375 / 12, SL = c.tube + i(5), y1 = Math.min(roof(c.a0), roof(c.a1)), what = `${c.kind} coil`; let wide = Math.max(1, Math.min(c.sections, Math.floor((W + 0.3) / SL))); while (c.sections % wide) wide--; const high = c.sections / wide, sl = Math.min(SL, W / wide), sh = Math.min(SH, (y1 - foot - i(2)) / high), z0 = l + (W - sl * wide) / 2, yb = foot + Math.min(i(14), Math.max(0, (y1 - foot - sh * high) * 0.6)), n = Math.min(c.rows, 3), dp = Math.min(c.a1 - c.a0, i(4.5) + i(1.5) * c.rows), am = (c.a0 + c.a1) / 2, d0 = am - dp / 2, d1 = am + dp / 2, FR = i(1.5);
+    const l = in0(c.a0), r = in1(c.a0), W = r - l, SH = 37.4375 / 12, SL = c.tube + i(5), y1 = Math.min(roof(c.a0), roof(c.a1)), what = `${c.kind} coil`; let wide = Math.max(1, Math.min(c.sections, Math.floor((W + 0.3) / SL))); while (c.sections % wide) wide--; const high = c.sections / wide, sl = Math.min(SL, W / wide), sh = Math.min(c.tier ?? SH, (y1 - foot - i(2)) / high), z0 = l + (W - sl * wide) / 2, yb = foot + Math.min(i(14), Math.max(0, (y1 - foot - sh * high) * 0.6)), n = Math.min(c.rows, 3), dp = Math.min(c.a1 - c.a0, i(4.5) + i(1.5) * c.rows), am = (c.a0 + c.a1) / 2, d0 = am - dp / 2, d1 = am + dp / 2, FR = i(1.5);
     const sheet = (p: number, q: number, y0: number, y2: number) => { if (q - p > i(0.1) && y2 - y0 > i(0.1)) K.box(p, y0, am - i(0.06), q, y2, am + i(0.06), MT, `sheet metal round the ${what}`, 'safing'); }; sheet(l, r, foot, yb); sheet(l, r, yb + sh * high, y1); sheet(l, z0, yb, yb + sh * high); sheet(z0 + sl * wide, r, yb, yb + sh * high);
     for (let k = 0; k < wide; k++) for (let j = 0; j < high; j++) {
       const p = z0 + sl * k + i(0.02), q = p + sl - i(0.04), y0 = yb + sh * j + i(0.02), y2 = y0 + sh - i(0.04); K.box(p, y0, d0, p + FR, y2, d1, 'galv_deck', `${what}: a section's frame`, 'coil'); K.box(q - FR, y0, d0, q, y2, d1, 'galv_deck', `${what}: a section's frame`, 'coil'); K.box(p + FR, y0, d0, q - FR, y0 + FR, d1, 'galv_deck', `${what}: a section's frame`, 'coil'); K.box(p + FR, y2 - FR, d0, q - FR, y2, d1, 'galv_deck', `${what}: a section's frame`, 'coil');

@@ -10,13 +10,12 @@ import { buildCasing, type AccessDoor, type Casing, type Coil } from '../gen/ahu
 import { buildFan, fanWidth, lowest, type FanOut } from '../gen/fan';
 import { Kit } from '../gen/kit';
 import type { P2 } from '../gen/plate';
-import { openLater } from '../gen/openings';
 import { padAt } from './b6_pads';
 import SCHED from '../../data/tower_a/b6_schedules.json';
 
 const i = (v: number) => v / 12, PAD = i(10), E = i(1);   // (the casing 1" in from its pad's edge)
 interface Sched { cfm: number; rpm: number; width: string; wheel_in: number; hp: number; motor_rpm: number; vanes?: boolean }
-interface CoilRow { sections: number; tube_ft: number; rows: number }
+interface CoilRow { sections: number; tube_ft: number; rows: number; tier_in?: number }
 const supply = SCHED.supply as unknown as Record<string, { service: string; fan: Sched } & Record<string, CoilRow>>, other = SCHED.other as unknown as Record<string, { service: string; fan: Sched }>, path = SCHED.path as unknown as typeof supply;
 export const fanOf = (n: string): Sched => (supply[n] ?? other[n] ?? path[n]).fan;
 export const serviceOf = (n: string) => (supply[n] ?? other[n] ?? path[n]).service;
@@ -26,13 +25,11 @@ const FLOOR = yOf(242);
 const WEST = { o: [-90.667, 0], a: [1, 0], b: [0, 1] } as const, NORTH = { o: [0, -42.959], a: [0, -1], b: [1, 0] } as const, SOUTH = { o: [0, 42.958], a: [0, 1], b: [1, 0] } as const, SW = { o: [0, 40.84], a: [0, 1], b: [1, 0] } as const, SE = { o: [0, 39.9997], a: [0, 1], b: [1, 0] } as const;
 /** PATH's: the plenum's south and north-east walls, the perimeter's inner face */
 const PS = { o: [0, 17.083], a: [0, -1], b: [1, 0] } as const, PN = { o: [0, -26.917], a: [0, 1], b: [1, 0] } as const, PE = { o: [101.9, 0], a: [-1, 0], b: [0, 1] } as const;
-interface FanAt { n: string; at: [number, number]; shaft: [number, number]; out: [number, number]; turn: number; motor: number; pad: number; step?: number; front?: number; feet?: [number, number]; /** it leaves at an angle through a flat roof */ through?: boolean; high?: number; closed?: boolean }
+interface FanAt { n: string; at: [number, number]; shaft: [number, number]; out: [number, number]; turn: number; motor: number; pad: number; step?: number; front?: number; feet?: [number, number]; /** it leaves at an angle through a flat roof */ through?: boolean; high?: number; closed?: boolean; /** its connection's two sides (along the wall), where a column stands beside it */ conn?: [number, number] }
 /** `clear`: the plenum's roof slab stands out over the wall's face: how far (ft), the underside of its concrete (El): the casing begins clear of it, closed to the wall under it */
 interface Unit { n: string; clear?: [number, number]; /** the plenum's slab's top over the floor where the casing's roof stands higher; how far its angles reach over the wall (ft) */ over?: number; reach?: [number, number]; wall: typeof WEST | typeof NORTH | typeof SOUTH | typeof SW | typeof SE | typeof PS | typeof PN | typeof PE; base?: number; sides: [number, number, number][]; roof: [number, number][]; doors: AccessDoor[]; filter?: [number, number, 'roll' | 'rack']; coils: [Coil['kind'], number, number][]; end?: [number, number, number, number]; /** openings in its roof: a duct that comes down into it */ holes?: [number, number, number, number][]; /** where pipes go through its sides: no seam there */ pipes?: [0 | 1, number][]; dividers?: Casing['dividers']; zones?: Casing['zones']; noEnd?: boolean; /** v2.19.2: over a fan that blows at an angle the whole casing slopes, up to a ridge and down in the outlet's plane to a low end wall */ slope?: boolean }
 
 const N: [number, number] = [0, -1], S: [number, number] = [0, 1], EA: [number, number] = [1, 0], W: [number, number] = [-1, 0];
-/** ACS-S5-S11's fan stands 30 degrees off: its shaft, and the way against its outlet */
-const P30: [number, number] = [0.8660254, 0.5], Q30: [number, number] = [-0.5, 0.8660254];
 const AD = (side: AccessDoor['side'], at: number, w: number, h: number, flip = false): AccessDoor => ({ side, at, w: i(w), h: i(h), foot: i(11.75), flip });   // (the sills over the condensate returns that pass before them, S5-3, S5-4)
 
 /** the fans: the shaft's middle in plan, its way to the drive, the side the outlet lies on, how far the discharge is turned from up, the motor from the shaft along `out` */
@@ -57,7 +54,7 @@ export const FANS: FanAt[] = [
   { n: 'ACR-S5-2', at: [0.3, -95.35], shaft: S, out: EA, turn: 90, motor: -3.2, pad: 0, closed: true },
   { n: 'ACR-S5-3', at: [33.6, -69.45], shaft: S, out: W, turn: 0, motor: -3.0, pad: i(4), closed: true },
   { n: 'ACR-S5-5', at: [11.2, 79.3], shaft: W, out: N, turn: 0, motor: -4.4, pad: 0, high: 0.78, closed: true },
-  { n: 'ACS-S5-S11', at: [53.58, -63.17], shaft: P30, out: Q30, turn: 90, motor: -3.5, pad: PAD, front: -4.7, feet: [-0.03, 0.72] },
+  { n: 'VS-S5-S11', at: [54.7, -78.175], shaft: N, out: W, turn: 90, motor: 8.5, pad: PAD, high: 0.93, closed: true, conn: [51.2, 59.1] },   // (v2.19.13: M-J-35 rev 1, M-J-36 S5-2: outside its casing, on its own pad)
   { n: 'ACS-S5-S6', at: [52.6, -10.3], shaft: N, out: EA, turn: 0, motor: 7.6, pad: i(4), high: 0.78, closed: true },
   { n: 'ACS-S5-S7', at: [77.2, -2.4], shaft: EA, out: S, turn: 24, motor: 4.0, pad: PAD, high: 0.78, through: true, feet: [-0.75, 0.82] },
   { n: 'ACR-S5-S6', at: [96.4, 0.455], shaft: S, out: EA, turn: 0, motor: -4.4, pad: PAD, high: 0.78 },
@@ -81,7 +78,8 @@ const UNITS: Unit[] = [
   { n: 'ACS-S5-5', wall: SOUTH, sides: [[0, 27.66, 37.6], [20.3, 27.66, 37.6]], roof: [[0, 9.9], [20.3, 9.9]], filter: [4.1, 5.4, 'rack'], coils: [['preheat', 10.0, 10.8], ['cooling', 13.8, 16.3]], doors: [AD('b0', 2.6, 24, 60, true), AD('b0', 8.2, 20, 45), AD('b0', 12.4, 20, 45), AD('b0', 18.2, 20, 45)] },
   { n: 'VS-S5-7', clear: [0.53, 249.3], over: 8.5, wall: SE, sides: [[0, 70.62, 78.75], [14.7, 70.62, 78.75]], roof: [[0, 9.6], [14.7, 9.6]], filter: [5.1, 7.2, 'roll'], coils: [['preheat', 10.1, 10.85]], doors: [AD('b1', 3.5, 24, 60), AD('b1', 8.7, 20, 45), AD('b1', 12.8, 20, 45)], holes: [[0.9, 4.3, 71.25, 78.15]], pipes: [[0, 11.1]] },
   // v2.18.3: PATH's: M-A-2 rev 4; M-A-4 rev 4 S5-2, S5-11 (the levels, the places along a, the doors)
-  { n: 'ACS-S5-S11', wall: NORTH, sides: [[0, 44.56, 64.38], [9.8, 44.56, 64.38], [13.54, 41.5, 64.38], [14.98, 41.5, 64.38]], roof: [[0, 10.4], [14.98, 10.4]], filter: [4.9, 7.0, 'roll'], coils: [['preheat', 9.95, 10.7]], doors: [AD('b1', 3.0, 24, 60, true), AD('b1', 8.6, 20, 45), AD('b1', 12.82, 17, 60, true)], holes: [[0.5, 3.3, 50.1, 60.7]], pipes: [[1, 11.53]], noEnd: true },
+  // v2.19.13 (the user's 51): PATH's own contract: M-J-35 rev 1 (plan), M-J-36 S5-2 (heights).  Its high part 13'-1" where the section scales 13'-6": VS-S5-3's 48" duct, on Tower A's sheets only, passes over it there
+  { n: 'VS-S5-S11', clear: [0.11, 253.05], wall: NORTH, sides: [[0, 45.1, 64.38], [26.6, 45.1, 64.38]], roof: [[0, 12.3], [7.15, 12.3], [11.6, 13.1], [26.6, 13.1]], filter: [5.1, 7.1, 'roll'], coils: [['preheat', 12.1, 12.85], ['cooling', 18.0, 19.25]], doors: [AD('b1', 3.72, 30, 60, true) /* (clear of column 508's casing) */, AD('b1', 9.7, 20, 45), AD('b1', 15.8, 20, 38, true) /* (under the steam's gate valve) */, AD('b1', 22.3, 30, 60)], holes: [[0.4, 3.4, 49.35, 60.45]], pipes: [[0, 13.4], [1, 13.4], [0, 18.6], [1, 18.6]] },
   { n: 'ACS-S5-S6', wall: PS, sides: [[0, 44.2, 60.5], [6.6, 44.2, 60.5], [9.2, 43.5, 61.25], [24.02, 43.5, 61.25]], roof: [[0, 10.4], [19.4, 10.4], [22.35, 10.96], [24.02, 10.96]], filter: [4.3, 5.6, 'rack'], coils: [['preheat', 9.5, 10.2], ['cooling', 13.2, 15.65], ['reheat', 18.5, 19.2]], doors: [AD('b1', 2.1, 30, 60), AD('b1', 7.9, 20, 45), AD('b1', 12.5, 18, 45, true), AD('b1', 17.05, 20, 45), AD('b1', 21.45, 18, 45, true)] /* (v2.19.2, the user's 49c: on the east side: M-J-35 rev 1) */, holes: [[0.45, 3.7, 47.35, 59.05]], pipes: [[0, 19.8], [1, 14.9]] },
   { n: 'ACS-S5-S7', reach: [i(7.5), i(2)] /* (the plenum's opening begins 6" west of it) */, wall: PN, sides: [[0, 72.2, 82.25], [7.3, 72.2, 82.25], [10.3, 72.7, 81.65], [20.4, 72.7, 81.65], [22.4, 72.2, 82.25], [30.7, 72.2, 82.25]] /* (v2.19.2, 50c: its waist at the coils: M-J-35 rev 1) */, roof: [[0, 8.5], [30.7, 8.5]], filter: [5.25, 6.55, 'rack'], coils: [['preheat', 10.4, 11.1], ['cooling', 14.1, 16.6], ['reheat', 19.6, 20.3]], doors: [AD('b1', 2.2, 24, 60), AD('b1', 8.6, 20, 45), AD('b1', 12.6, 20, 45), AD('b1', 18.1, 20, 45), AD('b1', 24.5, 24, 60)], holes: [[0.3, 3.7, 73.0, 80.0]], pipes: [[0, 12.25], [0, 14.97], [0, 15.87]] },
   { n: 'ACR-S5-S6', wall: PE, sides: [[0, -8.69, 8.19], [12.02, -8.69, 8.19]], roof: [[0, 10.4], [12.02, 10.4]], coils: [], doors: [AD('end', 2.1, 24, 60)], holes: [[4.45, 10.15, -7.85, -5.55], [4.45, 10.15, 5.3, 7.6]] },
@@ -95,7 +93,7 @@ export function buildUnits(w: World): Built {
   const out: Built = { fans: {}, coils: {}, roofs: {}, rotorUnits: [] };
   for (const f of FANS) {
     const s = fanOf(f.n), D = s.wheel_in / 12, dw = s.width.includes('DWDI'), pad = FLOOR + f.pad, base = pad + i(D > 4 ? 6.5 : 5.5), y = base + (lowest(f.turn) + 0.03) * D;
-    const r = buildFan(w, { tag: `mech:fan:${f.n}`, src: `${f.n}, M-A-139 rev 6 / M-A-141 rev 12`, label: f.n, at: [f.at[0], y, f.at[1]], shaft: f.shaft, out: f.out, D, dw, turn: f.turn, rpm: s.rpm, hp: s.hp, motorRpm: s.motor_rpm, motor: f.motor, step: f.step, front: f.front, feet: f.feet, base, pad, vanes: s.vanes, high: f.high, closed: f.closed, under: (x, z) => FLOOR + padAt(x, z) });
+    const r = buildFan(w, { tag: `mech:fan:${f.n}`, src: `${f.n}, M-A-139 rev 6 / M-A-141 rev 12`, label: f.n, at: [f.at[0], y, f.at[1]], shaft: f.shaft, out: f.out, D, dw, turn: f.turn, rpm: s.rpm, hp: s.hp, motorRpm: s.motor_rpm, motor: f.motor, step: f.step, front: f.front, feet: f.feet, base, pad, vanes: s.vanes, high: f.high, closed: f.closed, ducted: f.closed && !UNITS.some(u => u.n === f.n), stencil: f.closed || !UNITS.some(u => u.n === f.n || u.n === 'VS-S5-9A' && f.n.startsWith('VS-S5-9')) ? [f.n, ...words(serviceOf(f.n))] : undefined, under: (x, z) => FLOOR + padAt(x, z) });
     out.fans[f.n] = { ...r, y, at: [f.at[0], y, f.at[1]] }; out.rotorUnits.push(f.n);
   }
   for (const u0 of UNITS) {
@@ -104,10 +102,10 @@ export function buildUnits(w: World): Built {
       u = { ...u0, roof: [[0, flat], [a0, flat], ridge, [aE + E, end]] }; const ha = r.len / 2 * Math.cos(t) + i(0.1), b = (r.outlet[0] - u0.wall.o[0]) * u0.wall.b[0] + (r.outlet[2] - u0.wall.o[1]) * u0.wall.b[1], hb = r.width / 2 + i(0.1); return [a - ha, a + ha + i(0.95) /* (the duct's lower edge goes over the sheet's upright cut) */, b - hb, b + hb] as [number, number, number, number]; })() : null;
     const st = u.clear?.[0] ?? 0, first = <T extends number[]>(L: T[]): T[] => L.map((q, k) => k ? q : [st, ...q.slice(1)] as T);
     const label = u.n === 'VS-S5-9A' ? 'VS-S5-9A, 9B, 9C' : u.n, base = u.base ?? PAD, sides = first(u.sides).map(([a, b0, b1], k) => ({ a: k === u.sides.length - 1 ? a - E : a, b0: b0 + E, b1: b1 - E })), fans = FANS.filter(f => f.n.startsWith(u.n.replace(/A$/, ''))).filter(f => f.n === u.n || u.n === 'VS-S5-9A');
-    const c = supply[u.n] ?? path[u.n], coils: Coil[] = u.coils.map(([kind, a0, a1]) => ({ kind, a0, a1, sections: c[kind].sections, tube: c[kind].tube_ft, rows: c[kind].rows })), hoods: NonNullable<Casing['hoods']> = [], roofHoles: [number, number, number, number][] = [], endHoles: [number, number, number, number][] = [], covers: { a0: number; b0: number; b1: number; y0: number; y1: number; hole: [number, number, number] }[] = [];
+    const c = supply[u.n] ?? path[u.n], coils: Coil[] = u.coils.map(([kind, a0, a1]) => ({ kind, a0, a1, sections: c[kind].sections, tube: c[kind].tube_ft, rows: c[kind].rows, tier: c[kind].tier_in && i(c[kind].tier_in!) })), hoods: NonNullable<Casing['hoods']> = [], roofHoles: [number, number, number, number][] = [], endHoles: [number, number, number, number][] = [], covers: { a0: number; b0: number; b1: number; y0: number; y1: number; hole: [number, number, number] }[] = [];
     for (const f of u.noEnd ? [] : fans) {
       const r = out.fans[f.n], s = fanOf(f.n), D = s.wheel_in / 12, rel = (x: number, z: number): [number, number] => [(x - u.wall.o[0]) * u.wall.a[0] + (z - u.wall.o[1]) * u.wall.a[1], (x - u.wall.o[0]) * u.wall.b[0] + (z - u.wall.o[1]) * u.wall.b[1]];
-      if (f.closed) { const [, b] = rel(f.at[0], f.at[1]), h = 0.56 * D; endHoles.push([b - h, b + h, r.y - h - FLOOR, r.y + h - FLOOR]); }
+      if (f.closed) { const [, b] = rel(f.at[0], f.at[1]), h = 0.56 * D; endHoles.push([f.conn?.[0] ?? b - h, f.conn?.[1] ?? b + h, r.y - h - FLOOR, r.y + h - FLOOR]); }
       else if (f.turn === 90) { const [, b] = rel(r.outlet[0], r.outlet[2]), y = r.outlet[1] - FLOOR; endHoles.push([b - r.width / 2, b + r.width / 2, y - r.len / 2, y + r.len / 2]);
         // (its scroll stands higher than the roof: a raised flat cover over it, ASSUMED)
         const yR = u.roof[u.roof.length - 1][1], [a0] = rel(f.at[0], f.at[1]), top = r.y + 1.06 * D - FLOOR + i(3), hw = r.width / 2 + i(3.7); if (top - i(3) > yR) covers.push({ a0: a0 - 0.95 * D, b0: b - hw, b1: b + hw, y0: yR, y1: top, hole: [b - r.width / 2, b + r.width / 2, y + r.len / 2] }), roofHoles.push([a0 - 0.95 * D, 99, b - hw, b + hw]); }
@@ -128,34 +126,12 @@ export function buildUnits(w: World): Built {
     if (u.clear) { const K = worldKit(w, cs.src, cs.tag), y1 = u.clear[1] - i(0.5), P = (b: number, a: number): V3 => [u.wall.o[0] + u.wall.a[0] * a + u.wall.b[0] * b, 0, u.wall.o[1] + u.wall.a[1] * a + u.wall.b[1] * b];
       for (const [b, g] of [[sides[0].b0, 1], [sides[0].b1, -1]]) K.prism(P(b, 0), [u.wall.b[0] * g, 0, u.wall.b[1] * g], [u.wall.a[0], 0, u.wall.a[1]], [0, 1, 0], [[0, i(0.03)], [i(2), i(0.03)], [i(2), st], [0, st]], FLOOR + base, y1 - 302, 'casing_cream', "its casing, closed to the wall under the slab's edge", 'casing'); }
     // the canvas between the casing's end and a fan that stands outside it (v2.18.3; M-A-2 rev 4: hatched)
-    for (const f of fans) if (f.closed) { const r = out.fans[f.n], D = fanOf(f.n).wheel_in / 12, h = 0.56 * D, a1 = (f.at[0] - u.wall.o[0]) * u.wall.a[0] + (f.at[1] - u.wall.o[1]) * u.wall.a[1] - r.W / 2 - i(1.55), bm = (f.at[0] - u.wall.o[0]) * u.wall.b[0] + (f.at[1] - u.wall.o[1]) * u.wall.b[1], a0 = sides[sides.length - 1].a - i(1), t = i(0.2), K = worldKit(w, cs.src, cs.tag);
-      if (a1 - a0 > 0.1) for (const [l, q, y0, y1] of [[-h, -h + t, -h, h], [h - t, h, -h, h], [-h + t, h - t, h - t, h], [-h + t, h - t, -h, -h + t]]) K.prism([u.wall.o[0], 0, u.wall.o[1]], [u.wall.a[0], 0, u.wall.a[1]], [u.wall.b[0], 0, u.wall.b[1]], [0, 1, 0], [[a0, bm + l], [a1, bm + l], [a1, bm + q], [a0, bm + q]], r.y + y0, r.y + y1, 'duct_canvas', "the canvas connection to its fan's inlet (hatched on M-A-2 rev 4)", 'canvas'); }
+    for (const f of fans) if (f.closed) { const r = out.fans[f.n], D = fanOf(f.n).wheel_in / 12, h = 0.56 * D, CANVAS = "the canvas connection to its fan's inlet (hatched on M-A-2 rev 4)", aL = (f.at[0] - u.wall.o[0]) * u.wall.a[0] + (f.at[1] - u.wall.o[1]) * u.wall.a[1] - r.W / 2 - i(1.55), bm = (f.at[0] - u.wall.o[0]) * u.wall.b[0] + (f.at[1] - u.wall.o[1]) * u.wall.b[1], aF = sides[sides.length - 1].a - i(1), t = i(0.2), K = worldKit(w, cs.src, cs.tag), hl = f.conn ? f.conn[0] - bm : -h, hr = f.conn ? f.conn[1] - bm : h;
+      for (const [a0, a1, MC, WC] of (aL - aF > 2.5 ? [[aF, aL - 1.5, 'casing_cream', "the sheet metal connection to its fan (M-J-35 rev 1)"], [aL - 1.5, aL, 'duct_canvas', CANVAS]] : [[aF, aL, 'duct_canvas', CANVAS]]) as [number, number, string, string][]) if (a1 - a0 > 0.1) for (const [l, q, y0, y1] of [[hl, hl + t, -h, h], [hr - t, hr, -h, h], [hl + t, hr - t, h - t, h], [hl + t, hr - t, -h, -h + t]]) K.prism([u.wall.o[0], 0, u.wall.o[1]], [u.wall.a[0], 0, u.wall.a[1]], [u.wall.b[0], 0, u.wall.b[1]], [0, 1, 0], [[a0, bm + l], [a1, bm + l], [a1, bm + q], [a0, bm + q]], r.y + y0, r.y + y1, MC, WC, 'canvas'); }
     const b = buildCasing(w, cs), to = (a: number, bb: number, y: number): V3 => [u.wall.o[0] + u.wall.a[0] * a + u.wall.b[0] * bb, FLOOR + y, u.wall.o[1] + u.wall.a[1] * a + u.wall.b[1] * bb];
     out.coils[u.n] = b.coils.map(q => ({ ...q, to })); out.roofs[u.n] = FLOOR + u0.roof[u0.roof.length - 1][1] + i(2);
   }
-  fanRoom(w, out.fans['ACS-S5-S11']);
   { const K = worldKit(w, 'ACR-S5-S6 (M-A-2 rev 4)', 'mech:ahu:ACR-S5-S6'); K.collide = true; K.box(PE.o[0] - i(2), FLOOR + PAD, -8.69 + E + i(2), PE.o[0], FLOOR + 10.4, 8.19 - E - i(2), 'casing_cream', 'its casing, closed toward the wall (ASSUMED)', 'casing'); }
   void fanWidth; void Kit; void ({} as P2);
   return out;
-}
-
-/** ACS-S5-S11's fan room (M-A-2 rev 4): the casing goes on round a fan that stands 30 degrees off, its last wall square to the outlet; the roof raised over the wheel, which stands higher (ASSUMED) */
-function fanRoom(w: World, r: FanOut & { y: number; at: V3 }) {
-  const src = 'ACS-S5-S11 (M-A-2 rev 4, M-A-4 rev 4 S5-2)', tag = 'mech:ahu:ACS-S5-S11', K = worldKit(w, src, tag), T = i(2), MT = 'casing_cream', y0 = FLOOR + PAD, y1 = FLOOR + 10.4, D = fanOf('ACS-S5-S11').wheel_in / 12, X: V3 = [1, 0, 0], Z: V3 = [0, 0, 1], Y: V3 = [0, 1, 0]; K.collide = true;
-  const u: V3 = [P30[0], 0, P30[1]], n: V3 = [-Q30[0], 0, -Q30[1]], wall = 0.82 * D + 0.1, L: P2 = [r.at[0] + n[0] * wall, r.at[2] + n[2] * wall], on = (x: number): P2 => [x, L[1] + (x - L[0]) * u[2] / u[0]], zN = -70.9, xN = L[0] + (zN - L[1]) * u[0] / u[2], x0 = 41.5 + E, x1 = 64.38 - E, zS = -42.959 - 14.98 + E;
-  const P: P2[] = [[x0, zS], [x0, zN], [xN, zN], on(x1), [x1, zS]], nor = (a: P2, b: P2): P2 => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };   // (inward, for this way round)
-  const N = P.slice(1).map((q, k) => nor(P[k], q)), inn = P.map((p, k): P2 => { const a = N[k - 1] ?? N[k], b = N[k] ?? N[k - 1], m = 1 + a[0] * b[0] + a[1] * b[1]; return [p[0] + (a[0] + b[0]) / m * T, p[1] + (a[1] + b[1]) / m * T]; });
-  for (let k = 0; k + 1 < P.length; k++) {
-    K.prism([0, 0, 0], X, Z, Y, [P[k], P[k + 1], inn[k + 1], inn[k]], y0, y1, MT, 'its casing, a side of the fan room', 'casing');
-    const l = Math.hypot(P[k + 1][0] - P[k][0], P[k + 1][1] - P[k][1]), dir: V3 = [(P[k + 1][0] - P[k][0]) / l, 0, (P[k + 1][1] - P[k][1]) / l], o: V3 = [-N[k][0], 0, -N[k][1]], m = Math.floor(l / 4 + 0.35);
-    if (k !== 2) for (let j = 1; j <= m; j++) K.prism([P[k][0] + dir[0] * l * j / (m + 1), 0, P[k][1] + dir[2] * l * j / (m + 1)], dir, o, Y, [[-i(0.5), 0], [i(0.5), 0], [i(0.5), i(1)], [-i(0.5), i(1)]], y0, y1, MT, 'its casing, a side: a standing seam', 'seam');
-  }
-  K.prism([0, 0, 0], X, Z, Y, P, y1, y1 + T, MT, 'its casing, the roof', 'casing');
-  // the raised part: over the wheel, from the outlet's wall back as far as the scroll stands over the roof; the outlet through its front
-  const hw = r.W / 2 + i(3.7), top = r.y + 1.06 * D + i(3), back = -5.2, at: V3 = [r.at[0], 0, r.at[2]], W = 'its casing, the raised cover over the fan', c = r.outlet[1], F: [V3, V3, V3] = [u, Y, n], cu = u[0] * r.at[0] + u[2] * r.at[2], cn = n[0] * r.at[0] + n[2] * r.at[2];
-  const box = (a: number, b: number, d0: number, d1: number, l: number, h: number) => K.prism(at, u, n, Y, [[a, d0], [b, d0], [b, d1], [a, d1]], l, h, MT, W, 'cover');
-  openLater(w, { F, k: 2, c: [cu, (y1 + y1 + T) / 2, 0], from: cn + back + T, to: cn + wall + 1, rect: [hw - T, T] });
-  box(-hw, hw, back, wall, top, top + T); box(-hw, hw, back, back + T, y1 + T, top); for (const s of [-1, 1]) box(Math.min(s * hw, s * (hw - T)), Math.max(s * hw, s * (hw - T)), back + T, wall - T, y1 + T, top);
-  const e = r.W / 2 + i(1.8), hl = r.len / 2 + i(2.05), h1 = c + hl; box(-hw, -e, wall - T, wall, y1 + T, top); box(e, hw, wall - T, wall, y1 + T, top); if (top - h1 > 0.01) box(-e, e, wall - T, wall, h1, top);
-  openLater(w, { F, k: 2, c: [cu, c, 0], from: cn + wall - 0.5, to: cn + wall + 0.5, rect: [e, hl] });
 }

@@ -285,7 +285,7 @@ function frame(app: App, dt: number) {
     // v2.16.0: the elevator: a button held as long as E is down (a click or a tap: for a second and a half)
     for (const l of app.world?.lifts ?? []) {
       if (l.state.held) { heldFor += dt; if (lastPress === 'KeyE' ? !input.keys.has('KeyE') : heldFor > 1.5) release(l); } else heldFor = 0;
-      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < 2.6 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1]) < 3);
+      const q = l.doors[0].hinge, p = player.p; stepLift(l, dt, !app.bench && Math.abs(p[0] - q[0]) < 2.6 && Math.abs(p[2] - q[2] - 0.4) < 1.3 && Math.abs(p[1] - q[1] - (l.state.cab ? l.state.pos : 0)) < 3, true);
     }
     app.cars?.forEach(v => { const on = v.carries(player.p), by = v.step(dt); if (by && on) player.p[1] += by; });
     app.covers?.step(dt);
@@ -545,6 +545,7 @@ function qaHook(app: App) {
     },
     menu: () => ({ state: app.state, mode: app.menu?.mode ?? 'none', visible: { ...settings.visible }, working: { ...settings.working } }),
     view: (p: V3, yaw: number, pitch: number) => { app.state = 'play'; app.menu?.hide(); const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },
+    doors: () => app.doors.map(d => d.label), screen: (own = '') => app.plant!.screen(own), flows: () => [...app.plant!.flows],
     door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d, (id, c, yaw) => app.world!.moveSolid(id, c, yaw)); },
     /** v2.16.0: the elevator's controls and state (qa/lift_page.py) */
     lift: () => { const l = app.world!.lifts[0]; return { state: { ...l.state }, open: l.doors[0].open, hint: (doorT = 0, doorHint(app)), controls: l.controls.map(c => ({ id: c.id, at: c.at, out: c.out })) }; },

@@ -43,10 +43,25 @@ def aim(q, to, n=3):
     pawn.set_god(True); pawn.set_eye_at(V3(q), look(V3(q), V3(to))); f0 = unreal.SystemLibrary.get_frame_count()
     while unreal.SystemLibrary.get_frame_count() - f0 < n: yield 0.01
 def hint_at(q, to):
-    """flying the body is offered nothing: on its feet for one picture (up to three while it says nothing: v2.19.12, one was now and then too early), in which the hint is worked out, before it has sunk; then back at its place"""
-    yield from aim(q, to); pawn.set_god(False); f0 = unreal.SystemLibrary.get_frame_count()
-    while unreal.SystemLibrary.get_frame_count() - f0 < 1 or not pawn.get_hint() and unreal.SystemLibrary.get_frame_count() - f0 < 3: yield 0.0
-    h = pawn.get_hint(); yield from aim(q, to); return h
+    """flying the body is offered nothing: on its feet for one picture, in which the hint is worked out, before it has sunk; then back at its place (v2.19.13: up to three times over while it says nothing, each from
+    its place anew: one picture was now and then too early, and waiting longer on its feet the body sank and was offered what E, from the place itself, then missed)"""
+    for _ in range(3):
+        yield from aim(q, to); pawn.set_god(False); f0 = unreal.SystemLibrary.get_frame_count()
+        while unreal.SystemLibrary.get_frame_count() - f0 < 1: yield 0.0
+        h = pawn.get_hint(); yield from aim(q, to)
+        if h: break
+    return h
+
+def panel(P, D):   # v2.19.13: its keys and its display
+    byid = {d['plant']['id']: D[i] for i, d in enumerate(S['doors']) if d.get('plant')}
+    sc = lambda: [str(q) for q in P.get_screen('')]; press_ = lambda k: byid['FA-KEY-' + k].toggle(); s0 = sc(); q = next(q['id'] for q in S['alarms']); num = ''.join(c for c in q if c.isdigit()).lstrip('0')
+    for c in num: press_(c); yield 1.0
+    s1 = sc(); press_('ENTER'); yield 1.0; s2 = sc(); press_('CLEAR'); yield 1.0; byid[q].toggle(); yield 1.0; s3 = sc(); byid['FA-RESET'].toggle(); yield 1.6; s4 = sc()
+    check("the panel's keys and display: a device is typed and looked up, an alarm shown, RESET clears it", s0[1] == 'SYSTEM NORMAL' and num in s1[1] and q in s2[0] and s3[0].startswith('ALARM 1 OF 1') and q in s3[1] and s4 == s0, f'{s0} > {s1} > {s2} > {s3}')
+
+def rundown(P, u):
+    pc.set_option('work.mechanical', 0); yield 6.0; v = P.get_speed(u); runs = P.runs(u); yield 21.0; v1 = P.get_speed(u); pc.set_option('work.mechanical', 1); yield 12.0
+    check('the mechanical system off: they run down, and on: they come back', not runs and 0.4 < v < 0.9 and v1 < 0.001 and P.get_speed(u) > 0.99, f'{v:.2f}, {v1:.2f}, {P.get_speed(u):.2f}')
 
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.set_god(True); yield 6.0
@@ -75,7 +90,7 @@ def steps():
         if d['label'] not in hint: unreached.append(pid); log('     ', pid, 'not looked at:', repr(hint), f'({found} places tried)'); continue
         if n < 6: shot(f'valve_{n}'); yield 0.4
         # (v2.17.3: waited by the game's own clock: a stall of the picture is no fault of the valve)
-        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve'; r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); t_ = now(); yield 0.09 if sw else 0.4; mid = a.get_open(); spun = w.get_actor_rotation() != r0
+        now = lambda: unreal.GameplayStatics.get_time_seconds(world); sw = d['plant']['kind'] != 'valve' or pid.startswith('SV-'); r0, l0 = w.get_actor_rotation(), len(lines()); pawn.use(); t_ = now(); yield 0.09 if sw else 0.4; mid = a.get_open(); spun = w.get_actor_rotation() != r0
         while now() - t_ < (1.0 if sw else 6.0) and (sw or abs(a.get_open() - (0.0 if first else 1.0)) > 1e-3): yield 0.1
         yield 0.4
         turned = spun or w.get_actor_rotation() != r0; o1, s1, l1 = a.get_open(), state(pid), lines()
@@ -93,7 +108,14 @@ def steps():
         check(f'{pid}: E turns it, it is written down, E turns it back', turned and (sw or 0.05 < mid < 0.95) and abs(o1 - (1 - e)) < 1e-3 and abs(o2 - e) < 1e-3 and s1 == (not first) and s2 == first and len(l1) == l0 + 1 and len(l2) == l0 + 2 and pid in l1[-1], f'{hint!r} {e:.0f} > {mid:.2f} > {o1:.2f} > {o2:.2f}, state {s1}/{s2}, log {l0} > {len(l1)} > {len(l2)}: {l2[-1] if l2 else ""}')
         if a.is_opening() != first: a.toggle(); yield 1.0 if sw else 6.0   # (a fault here is not carried into what comes after)
     check('the wheels can be looked at from beside them', len(unreached) <= len(pick) // 5, f'{len(pick) - len(unreached)} of {len(pick)}; not: {unreached}')
-    if ONLY: return   # (those alone)
+    if ONLY:   # (those alone; and what v2.19.13 changed: the panel's display, seen too, the fans' run-down)
+        cab = next(D[i] for i, d in enumerate(info) if d['label'].endswith('cabinet XNET-1')); e = unreal.Vector(37.45 * FT, -98.6 * FT, (247.5 - 302) * FT); t = unreal.Vector(37.45 * FT, -101.6 * FT, (247.25 - 302) * FT); pawn.set_eye_at(e, unreal.MathLibrary.find_look_at_rotation(e, t)); yield 1.0; cab.toggle() if not cab.is_opening() else None; yield 3.0; con('fov 40')
+        for v in (1, 0): pc.set_option('view', v); yield 5.0; shot(f'panel_display_{v}'); yield 1.0
+        con('fov 90'); worst = []   # (the user, 20: Unreal's warning outside, its stored light good for EV -6 to 14 now: DefaultEngine.ini)
+        for x, y, z, tx, ty in ((-300, 100, 330, 0, 0), (-300, 100, 330, -900, 700), (0, 400, 420, 600, 1200)):
+            e = unreal.Vector(x * FT, y * FT, (z - 302) * FT); pawn.set_eye_at(e, unreal.MathLibrary.find_look_at_rotation(e, unreal.Vector(tx * FT, ty * FT, e.z))); yield 5.0; worst.append(round(pc.get_exposure().x, 2))
+        cv = unreal.SystemLibrary.get_console_variable_float_value('r.EyeAdaptation.CachedLightingPreExposure'); check('outside the exposure stays in what the stored light is good for', cv == 6 and max(worst) < cv + 8 and min(worst) > cv - 12, f'EV100 {worst}, good for {cv - 12:.0f} to {cv + 8:.0f}')
+        pc.set_option('view', 1); yield from panel(P, D); yield from rundown(P, 'VS-S5-1'); return
 
     for a in leaves: a.toggle()
     items = items_all
@@ -104,7 +126,7 @@ def steps():
         while u in feeds and len(L) < 20: u = feeds[u]; L.append(u)
         return L
     # (v2.18.4: PATH's five hang on PATH's own panels, which are not on this level: their lock-out is the last of their chain here)
-    PATH = {'ACS-S5-S11', 'ACS-S5-S6', 'ACS-S5-S7', 'ACR-S5-S6', 'ACR-S5-S7'}; lone = [u for u in units_ if (chain(u) != ['LOS-' + u] if u in PATH else len(chain(u)) < 3)]
+    PATH = {'VS-S5-S11', 'ACS-S5-S6', 'ACS-S5-S7', 'ACR-S5-S6', 'ACR-S5-S7'}; lone = [u for u in units_ if (chain(u) != ['LOS-' + u] if u in PATH or u.startswith('FP-S5-S') else len(chain(u)) < 3)]
     check("every machine is fed through its lock-out, its unit and its bus, PATH's through their lock-outs", not lone and PATH <= set(units_), f'{len(units_)} machines; not: {lone}')
     kind = {d['plant']['id']: d['plant']['kind'] for _, d in items}
     def switch(i): byid[i[:-4] + 'START' if kind[i] == 'stop' and not byid[i].is_opening() else i].toggle()   # (a STOP pressed in comes out by its START)
@@ -152,7 +174,7 @@ def steps():
         at = lambda v: pawn.set_eye_at(v, unreal.Rotator()); at(mid(big('room', -1700))); yield 1.6; r1, p1 = A_('room'), A_('plenum'); at(mid(big('plenum', -1700))); yield 2.0; r2, p2 = A_('room'), A_('plenum')
         check('the room has its own air, the plenum a wind of its own', r1 > 0.2 and p1 == 0 and r2 == 0 and p2 > 0.5, f'room {r1:.2f} and {r2:.2f}, plenum {p1:.2f} and {p2:.2f}')
         # v2.19.12 (the user: "i turned off all the machines and was able to hear the sound from the plenum out in the room"): every machine off: no air in either; the plenum's own is not heard outside it
-        pc.set_option('work.mechanical', 0); yield 21.0; p3 = A_('plenum'); at(mid(big('room', -1700))); yield 1.6; r3, q3 = A_('room'), A_('plenum'); pc.set_option('work.mechanical', 1); yield 9.0; r4 = A_('room'); at(mid(big('plenum', -1700))); yield 1.6; p4 = A_('plenum'); at(mid(big('room', -1700))); yield 0.5; q4 = A_('plenum')
+        pc.set_option('work.mechanical', 0); yield 27.0; p3 = A_('plenum'); at(mid(big('room', -1700))); yield 1.6; r3, q3 = A_('room'), A_('plenum'); pc.set_option('work.mechanical', 1); yield 12.0; r4 = A_('room'); at(mid(big('plenum', -1700))); yield 1.6; p4 = A_('plenum'); at(mid(big('room', -1700))); yield 0.5; q4 = A_('plenum')
         check('with the machines off no air is heard, in the plenum or the room; on again it comes back, and stays in the plenum', max(p3, r3, q3) == 0 and r4 > 0.2 and p4 > 0.5 and q4 == 0, f'off: plenum {p3:.2f}, room {r3:.2f}; on: room {r4:.2f}, plenum {p4:.2f}, half a second out of it {q4:.2f}')
         got = {}
         for k, voice in (('water', 'flow'), ('steam', 'steam')):
@@ -161,9 +183,20 @@ def steps():
         far = [q['unit'] for q in S['lines'] if any(not 238 < z[2] / FT + 302 < 268 for z in q['pts'])]; check('the sounds of pipes and ducts are where they are: between the floor of B6 and that of B4', not far, far[:4])   # (v2.19.3: 302 ft too high they had passed, the ear going to where they were)
         u = 'VS-S5-2'; q = max((q for q in S['lines'] if q['kind'] == 'duct' and q['unit'] == u), key=lambda q: len(q['pts'])); at(unreal.Vector(*[q['pts'][2][j] + (0, 0, -150)[j] for j in range(3)])); yield 0.5; hold = P.get_break(u); sw = next((d for d in chain(u) if d in byid), None); n0 = P.count_pops()
         log('      the switch of', u, sw)
-        if sw: switch(sw); yield 21.0; n1 = P.count_pops(); switch(sw); yield 9.0; n2 = P.count_pops(); check('its duct gives as the unit starts, and not while it runs', n1 == n0 and n2 > n1 + 2, f'{n0}, {n1}, {n2}')
+        if sw: switch(sw); yield 27.0; n1 = P.count_pops(); switch(sw); yield 12.0; n2 = P.count_pops(); check('its duct gives as the unit starts, and not while it runs', n1 == n0 and n2 > n1 + 2, f'{n0}, {n1}, {n2}')
         ph = byid['FA-PHONE-B6'].get_editor_property('movers')[0].get_editor_property('at')[0]; at(ph + unreal.Vector(-4 * FT, 0, 0)); yield 0.5; byid['FA-PHONE-B6'].toggle(); yield 1.0; a = P.count_sounds('phone', True); shot('phone_off_its_hook'); byid['FA-PHONE-B6'].toggle(); yield 1.0; check('the emergency telephone has a tone while it is off its hook', a == 1 and P.count_sounds('phone', True) == 0)
         q = next(r for r in P.get_editor_property('rotors') if str(r.get_editor_property('unit')) == U); c = q.get_editor_property('at'); at(unreal.Vector(c.x + 150, c.y, c.z)); yield 1.5; f1 = P.count_sounds('fan', True); pc.set_option('show.mechanical', 0); yield 1.5; f2, r2 = P.count_sounds('fan', True), A_('room'); pc.set_option('show.mechanical', 1); pc.set_option('work.mechanical', 1); yield 9.0; check('hidden machines are not heard', f1 > 0 and f2 == 0 and r2 == 0, f'{f1}, {f2}')
+
+    if hasattr(P, 'get_screen'):   # v2.19.13: the plenum's wind by how many draw from it, and how near; the pipes past a shut valve quiet; the control centres hum; the panel's keys and display
+        at(mid(big('plenum', -1700))); yield 1.6; full = A_('plenum')
+        half = []
+        for i in stops:
+            switch(i); half.append(i)
+            if len(half) * 2 > len(stops): break
+        yield 27.0; some = A_('plenum')
+        for i in half: switch(i)
+        yield 12.0; check('with half the machines stopped the plenum is quieter, not silent', 0 < some < full, f'{full:.2f} > {some:.2f}')
+        yield from panel(P, D)
 
     # v2.17.3: the fire alarm: a detector is looked at and tried with E, stays in alarm, stops its machines by E-5's circuits and is out of it only by the panel's RESET; its lamps
     al = P.get_editor_property('alarms'); A = [dict(id=str(q.get_editor_property('id')), unit=str(q.get_editor_property('unit')), casing=q.get_editor_property('casing'), stops=[str(v) for v in q.get_editor_property('stops')], cross=[str(v) for v in q.get_editor_property('cross')]) for q in al]
@@ -234,8 +267,7 @@ def steps():
         d = abs(a0.x * a1.x + a0.y * a1.y + a0.z * a1.z + a0.w * a1.w); moved = (g[0].get_actor_location() - at0).length()
         if d > 0.99999 or moved > 0.01 or not P.runs(u) or P.get_speed(u) < 0.99: still.append(f'{u} {d:.4f} {moved:.2f} {P.get_speed(u):.2f}')
     check('every machine turns about its own shaft', not still and len(rot) == len(S['rotors']), f'{len(rot)} turning parts of {len(units)} machines; {still[:5]}')
-    u = units[0]; pc.set_option('work.mechanical', 0); yield 6.0; v = P.get_speed(u); runs = P.runs(u); yield 14.0; v1 = P.get_speed(u); pc.set_option('work.mechanical', 1); yield 9.0
-    check('the mechanical system off: they run down, and on: they come back', not runs and 0.4 < v < 0.9 and v1 < 0.001 and P.get_speed(u) > 0.99, f'{v:.2f}, {v1:.2f}, {P.get_speed(u):.2f}')
+    yield from rundown(P, units[0])
     pc.set_option('view', 0)
     vents = P.get_editor_property('vents'); air = P.get_components_by_class(unreal.InstancedStaticMeshComponent); check('dust at every grille', len(air) == len(vents) == len(S['vents']), f'{len(air)} of {len(vents)}'); own = [k for k, v in enumerate(vents) if not str(v.get_editor_property('unit')).startswith(('HB-', 'SV-'))]
     for n, k in enumerate(own[::max(1, len(own) // 6)]):

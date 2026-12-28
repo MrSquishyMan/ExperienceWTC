@@ -13,7 +13,7 @@ async def go():
         s = await st(); I = {q['id']: q for q in s['items']}; check('valves and switches are there', len(I) > 400, len(I)); check('every machine runs at the start', all(v == 1 for v in s['speed'].values()), len(s['speed']))
         # every ninth of them, and one at least of each kind: looked at from round about until its line is read, pressed as a key
         seen, pick = set(), []
-        for k, q in enumerate(s['items']):
+        for k, q in enumerate(q for q in s['items'] if q['kind'] != 'key'):   # (v2.19.13: the panel's keys, behind its door, are tried below by their display)
             if k % 9 == 0 or q['kind'] not in seen: seen.add(q['kind']); pick.append(q)
         lost = []
         for q in pick:
@@ -26,7 +26,7 @@ async def go():
                             await P.js("() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', key: 'e', bubbles: true }))"); await S(); await P.js("() => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE', key: 'e', bubbles: true }))")
                             n = {x['id']: x['on'] for x in (await st())['items']}; hit = n[q['id']] != q['on']
                             for x in s['items']:
-                                if n[x['id']] != x['on'] and x['kind'] not in ('reset', 'start', 'set', 'ack', 'silence'): await use(x['id'].replace('-STOP', '-START') if x['kind'] == 'stop' else x['id'])
+                                if n[x['id']] != x['on'] and x['kind'] not in ('reset', 'start', 'set', 'ack', 'silence', 'key'): await use(x['id'].replace('-STOP', '-START') if x['kind'] == 'stop' else x['id'])
                             await S(6); await use('FA-RESET'); await S(8)
                             if hit: got = h; break
                     if got: break
@@ -35,8 +35,8 @@ async def go():
         check('they are found by the eye and E turns them', len(lost) <= len(pick) * 0.06, f'{len(pick) - len(lost)} of {len(pick)}; not: {lost}')
         await S(200, 0.1); s = await st(); check('all as at the start again', {q['id']: q['on'] for q in s['items']} == {k: q['on'] for k, q in I.items()}, [q['id'] for q in s['items'] if q['on'] != I[q['id']]['on']])
         # what follows
-        u = 'VS-S5-1'; stop = next(q for q in I if q.endswith('-STOP') and u + ' ' in I[q]['says'] + ' '); await use(stop); await S(40, 0.1); a = await st(); await S(200, 0.1); b = await st(); says = next(q['says'] for q in b['items'] if q['id'] == stop)
-        check(f'STOP: {u} runs down and stands', 0 < a['speed'][u] < 1 and b['speed'][u] == 0 and 'stands' in says, says); await use(stop.replace('-STOP', '-START')); await S(100, 0.1); check('START: it runs again', (await st())['speed'][u] == 1)
+        u = 'VS-S5-1'; stop = next(q for q in I if q.endswith('-STOP') and u + ' ' in I[q]['says'] + ' '); await use(stop); await S(40, 0.1); a = await st(); await S(260, 0.1); b = await st(); says = next(q['says'] for q in b['items'] if q['id'] == stop)
+        check(f'STOP: {u} runs down and stands', 0 < a['speed'][u] < 1 and b['speed'][u] == 0 and 'stands' in says, says); await use(stop.replace('-STOP', '-START')); await S(130, 0.1); check('START: it runs again', (await st())['speed'][u] == 1)
         lit = lambda s, c: next((q[1] for q in s['lamps'] if q[0] == c), None); br = 'LPC-9'; a = lit(await st(), br); await use(br); await S(8); b = lit(await st(), br); await use(br); await S(8); check('a breaker darkens its lamps', a and b is False and lit(await st(), br), [a, b])
         s0 = (await st())['shown']; await use('CHWS-L-ACS5'); await S(300, 0.1); s1 = await st(); await use('CHWS-L-ACS5'); check('a chilled water valve shut: gauges fall', sum(abs(x - y) > 0.05 for x, y in zip(s0, s1['shown'])) >= 2, next(q['says'] for q in s1['items'] if q['id'] == 'CHWS-L-ACS5'))
         det = next(q for q in I if I[q]['kind'] == 'detector'); await use(det); await S(8); s = await st(); on = lit(s, 'FA-ALARM'); zone = [q[0] for q in s['lamps'] if q[0].startswith('FA-Z-') and q[1]]; check('a detector: the alarm lamp and one zone lamp of the smoke detection panel', on and len(zone) == 1, zone)
@@ -46,8 +46,20 @@ async def go():
         # v2.19.12: the air: the room's and the plenum's go with the machines, the plenum's is not heard outside it
         Z = json.load(open('data/tower_a/b6_zones.json'))['zones']; big = lambda k: max((z for z in Z if z['kind'] == k and z['y0'] < 250), key=lambda z: (z['x1'] - z['x0']) * (z['z1'] - z['z0'])); mid = lambda z: [(z['x0'] + z['x1']) / 2, 247.4 - 302, (z['z0'] + z['z1']) / 2]
         async def air(k): m = mid(big(k)); await eye(m, [m[0] + 1, m[1], m[2]]); await S(4); return sorted({q['kind'] for q in await heard()} & {'room', 'plenum'})
-        a = [await air('room'), await air('plenum')]; await P.js("() => { __WTC.works('mechanical', false); }"); await S(200, 0.1); b = [await air('room'), await air('plenum')]; await P.js("() => { __WTC.works('mechanical', true); }"); await S(100, 0.1); c = [await air('room'), await air('plenum')]
+        a = [await air('room'), await air('plenum')]; await P.js("() => { __WTC.works('mechanical', false); }"); await S(270, 0.1); b = [await air('room'), await air('plenum')]; await P.js("() => { __WTC.works('mechanical', true); }"); await S(130, 0.1); c = [await air('room'), await air('plenum')]
         check('the air goes with the machines, the plenum\'s stays in it', a == c == [['room'], ['plenum']] and b == [[], []], [a, b, c])
+        # v2.19.13: the plenum's air by how many draw from it and how near; what a shut valve cuts off flows no more; the panel's keys and display
+        async def loud(x): z = big('plenum'); m = mid(z); m[0 if z['x1'] - z['x0'] > z['z1'] - z['z0'] else 2] = x; await eye(m, [m[0] + 1, m[1], m[2]]); await S(4); return next((q['loud'] for q in await heard() if q['kind'] == 'plenum'), 0)
+        z = big('plenum'); A = ('x0', 'x1') if z['x1'] - z['x0'] > z['z1'] - z['z0'] else ('z0', 'z1'); full = await loud((z[A[0]] + z[A[1]]) / 2); P1 = [q for q in I if q.endswith('-STOP')]; await P.js(f'() => {{ for (const i of {json.dumps(P1[:len(P1) // 2])}) __WTC.use(i); }}'); await S(270, 0.1); half = await loud((z[A[0]] + z[A[1]]) / 2); await P.js(f"() => {{ for (const i of {json.dumps(P1[:len(P1) // 2])}) __WTC.use(i.replace('-STOP', '-START')); }}"); await S(140, 0.1)
+        check('half the machines stopped: the plenum is quieter, not silent', 0 < half < full, [full, half])
+        N = json.load(open('data/tower_a/b6_net.json')); f0 = await P.js('() => __WTC.flows()'); await use('CHWS-L-ACS5'); await S(8); f1 = await P.js('() => __WTC.flows()'); await use('CHWS-L-ACS5'); await S(8); f2 = await P.js('() => __WTC.flows()'); own = [l[0] for l in N['lines'] if 'CHWS-L to ACS-S5-5' in l[3]]; others = [l[0] for l in N['lines'] if 'ACS-S5-5' not in l[3] and f0[l[0]]]
+        check('a chilled water valve shut: its pipe is quiet, the others flow on', own and all(f0[k] and not f1[k] for k in own) and all(f1[k] for k in others) and f0 == f2, [own, len(others), sum(f0), sum(f1)])
+        sc = lambda: P.js('() => __WTC.screen()'); say = [await sc()]
+        for ks in (['5', '0', '3', '9'], ['ENTER'], ['CLEAR']):
+            for k in ks: await use('FA-KEY-' + k); await S(12)
+            say.append(await sc())
+        await use(det); await S(10); say.append(await sc()); await use('FA-RESET'); await S(10); say.append(await sc())
+        check("the panel's keys and display", say[0][1] == 'SYSTEM NORMAL' and '5039' in say[1][1] and 'SD-005-039' in say[2][0] and say[3] == say[0] == say[5] and say[4][0].startswith('ALARM 1 OF 1'), say)
         # the trench covers, lifted aside and put back; a lever, pressed before its door swings
         press = lambda: P.js("() => { for (const t of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(t, { code: 'KeyE', key: 'e', bubbles: true })); }"); cov = lambda: P.js('() => __WTC.covers()'); C = await cov(); done = None
         for n, c in enumerate(C):

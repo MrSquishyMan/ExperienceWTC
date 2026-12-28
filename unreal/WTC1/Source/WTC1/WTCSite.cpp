@@ -223,6 +223,8 @@ void UWTCSite::ApplyAirAndEye()
 	{
 		FPostProcessSettings& P = LitPost->Settings;
 		P.bOverride_AutoExposureMinBrightness = true; P.AutoExposureMinBrightness = CVarMinEV.GetValueOnGameThread() - CVarNightAdapt.GetValueOnGameThread() * DuskNow;
+		// (v2.19.13: never beyond what Unreal's stored light is good for: DefaultEngine.ini, r.EyeAdaptation.CachedLightingPreExposure)
+		P.bOverride_AutoExposureMaxBrightness = true; P.AutoExposureMaxBrightness = 13.9f;
 		static const IConsoleVariable* Bias = IConsoleManager::Get().FindConsoleVariable(TEXT("r.DefaultFeature.AutoExposure.Bias"));   // (what the day has)
 		P.bOverride_AutoExposureBias = DuskNow > 0.f; P.AutoExposureBias = (Bias ? Bias->GetFloat() : 1.f) - CVarDuskEV.GetValueOnGameThread() * DuskNow;
 		if (const float Dim = CVarDim.GetValueOnGameThread(); Dim != DimnessNow)

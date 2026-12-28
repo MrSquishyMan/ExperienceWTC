@@ -44,6 +44,19 @@ export class PlantView {
     const T = new THREE.Matrix4().makeTranslation(p[0] + (by?.x ?? 0), p[1] + (by?.y ?? 0), p[2] + (by?.z ?? 0)).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-p[0], -p[1], -p[2]));
     m.matrix.multiplyMatrices(T, B); m.matrixWorldNeedsUpdate = true; this.moving = true;
   }
+  /** v2.19.13: the fire alarm's displays: their text on a clear sheet just before each, drawn anew when it says something else */
+  private readonly texts: { of: World['screens'][number]; mesh: THREE.Mesh; ctx: CanvasRenderingContext2D; map: THREE.CanvasTexture; said: string }[] = [];
+  private screens(eye: THREE.Vector3) {
+    if (!this.texts.length) for (const s of this.w.screens) {
+      const c = document.createElement('canvas'), H = s.line ? s.line * 2 : s.h * 1.5; c.width = 1024; c.height = Math.round(1024 * H / s.w); const map = new THREE.CanvasTexture(c), mesh = new THREE.Mesh(new THREE.PlaneGeometry(s.w, H), new THREE.MeshBasicNodeMaterial({ name: 'dev:screen', map, transparent: true, depthWrite: false }));
+      mesh.matrixAutoUpdate = false; mesh.matrix.makeBasis(v3(s.right), new THREE.Vector3().crossVectors(v3(s.out), v3(s.right)), v3(s.out)).setPosition(v3(s.at)); mesh.matrixWorldNeedsUpdate = true; mesh.renderOrder = 10; this.built.group.add(mesh); this.texts.push({ of: s, mesh, ctx: c.getContext('2d')!, map, said: '-' });
+    }
+    for (const t of this.texts) {
+      const near = eye.distanceTo(v3(t.of.at)) < 40 && !this.hidden(t.of.tag); if (t.mesh.visible !== near) { t.mesh.visible = near; this.moving = true; } if (!near) continue;
+      const L = this.plant.screen(t.of.own), said = L.join('|'); if (said === t.said) continue; t.said = said; const g = t.ctx, { width: W, height: Hp } = g.canvas, px = t.of.h / t.of.w * W; g.clearRect(0, 0, W, Hp); g.fillStyle = '#16180f'; g.textBaseline = 'middle'; g.textAlign = t.of.own ? 'center' : 'left'; g.font = `800 ${px * 1.3}px "Consolas", "Courier New", monospace`;
+      L.forEach((q, k) => g.fillText(q, t.of.own ? W / 2 : 8, Hp * (k + 0.5) / L.length, W - 16)); t.map.needsUpdate = true; this.moving = true;
+    }
+  }
   private meshOf(parts: { s: Solid }[]) { const s = parts[0]?.s; return s && this.built.dynamic.get(s.lead ?? s.id); }
   /** the handle, the wheel, the button where it stands now */
   private place(d: Door) {
@@ -89,14 +102,14 @@ export class PlantView {
       this.lit = P.stamp; this.moving = true;
       for (const [c, L] of this.built.lamps) if (P.knows(c)) { const on = P.isLit(c); for (const m of L) { m.userData.lit ??= m.material; m.material = on ? m.userData.lit : this.dark; } }
     }
-    this.drift(dt, cam);
+    this.screens(eye); this.drift(dt, cam);
   }
   private readonly at: number[] = [];
 
   private drift(dt: number, cam: THREE.Camera) {
     let n = 0; const M = new THREE.Matrix4(), S = new THREE.Vector3(), p = new THREE.Vector3(), P = this.plant;
     this.w.vents.forEach((v, k) => {
-      if (n >= MOST || cam.position.distanceTo(v3(v.at)) > MOTES) return; const wet = P.taps.has(v.unit), blow = v.unit.startsWith('SV-'), on = wet ? +P.runsWater(v.unit) : blow ? +P.isOpen(v.unit) : P.speedOf(v.unit);
+      if (n >= MOST || cam.position.distanceTo(v3(v.at)) > MOTES) return; const wet = P.taps.has(v.unit), blow = v.unit.startsWith('SV-'), on = wet ? +P.runsWater(v.unit) : blow ? +P.blows(v.unit) : P.speedOf(v.unit);
       if (on < 0.02 || this.hidden(wet ? 'plumb:b6:hb' : blow ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`)) return;
       for (const q of this.specks[k]) {
         q.at += dt * (wet ? 1 : on) / q.life; q.at -= Math.floor(q.at); if (n >= MOST) break;

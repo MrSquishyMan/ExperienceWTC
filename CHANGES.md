@@ -6,7 +6,7 @@ corrected, the decisions made with the user, and what it hands on. The round-by-
 
 ---
 
-## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.12) — B6 and B5: the user's list of 95 corrections
+## v2.19 — 2026-12-26 to 27 (rounds v2.19.0 – v2.19.13) — B6 and B5: the user's list of 95 corrections
 
 Every item of the list built through; what still needs an answer stands at the head of `HANDOFF.md` §7.
 
@@ -28,13 +28,30 @@ Every item of the list built through; what still needs an answer stands at the h
 - The blotchy flicker is gone in a still view and while walking; for a moment after a quick turn the light still settles.
 - The mouse stays in the window; switches and lights start as they stand.
 - **The user's last checks (v2.19.12):** only the wheels turn in ACS-S5-2 and -3; the fire alarm cabinets' doors swing like the panelboards', their windows black but for the lamps; closet C's floor opening cast shut inside its curb; pull stations of the old project's form, their conduits on the wall; the air's sound stops with the machines and stays in the plenum; light footsteps; every grille fits the duct it sits on.
+- **v2.19.13:**
+  - PATH's track supply unit, VS-S5-S11, rebuilt with its ducts, pumps and panel after the subgrade drawings M-J-35 and 36.
+  - The whole list checked once more against the model; three coil pumps and two temperature panels were missing and are built.
+  - Lighting conduits run tight along the slab to a box over each light, the fire alarm's likewise; no conduit crosses a stairwell; far fewer bends everywhere.
+  - Wire guards on the open fan inlets; the safety valves have their test lever; the strainers on the steam lines look like strainers; closet C has a terminal strip cabinet, unlabelled, in place of the "telephone" one.
+  - The fire alarm's keyboard after your photograph; its lamps lie on their boards behind clear sections.
+- **Your review of v2.19.13, its 21 points:**
+  - **Sound comes from the machines.**  Fans and pumps carry farther; with the machines off the room is near silent.  The plenum's wind grows with each unit that draws from it, and with how near it is; it does not come through B4's slab.  The control centres hum; high-voltage switches have a heavier knock; ducts give with a deep, dull boom; the pipes' sound after your video; footsteps on concrete deeper and a little louder.
+  - **Behind a shut valve the pipes are quiet,** wherever nothing else feeds them.  Fans run up in 10 seconds and down in 25.
+  - **F.E. 50 goes to every floor it has a stop at,** its read-outs red figures that tick at each floor passed, its bell at the stops alone; on inspection the car's own door opens anywhere.  The NO SMOKING sign is on the firemen's panel, which swings open; the attendant's four lower buttons are in a row again.
+  - **The fire alarm panel's display and every key work:** alarms one after another, a detector looked up by its number, the state of horns and power.
+  - **All conduits laid once more:** along slab, beam or wall, from light to light, inside the room they serve.
+  - Both control centres gone through against the sheets: their master switches are upstairs (El 294, E-A-72 and E-A-89), so none is missing here; fuses and twin feeders put right.
+  - Grilles open into their ducts; walls and columns painted right, the brick out of the steel's channels; the steam headers stand on the floor on their round end plates, bolted down; names on the fans that stand alone; guards on the fan inlets inside the casings; lock-outs where one can stand before them.
+  - The error about the exposure outside is gone.
 
 ### Handed on
 
 - **For the user's review,** with one question on it: PATH's two large ducts against the rails, where the sheets do not agree.
 - **With B4's architecture:** its shaft walls, which close the floor openings the daylight comes down through (the user's decision).
 - ASSUMED: the conduits' ways, the pull stations' places, the middle rail's height, the insides of the panels (`HANDOFF.md` §8, v2.19.10).
-- **Packaged:** `WTC1_v2.19.12.zip` in the Builds folder.
+- **Packaged:** `WTC1_v2.19.13.zip` in the Builds folder.
+- ASSUMED: the elevator's acceleration, the inside of the firemen's panel, the wording on the fire alarm's display.
+- Proposed, not built: PATH's own motor control centre, MCC-ME-S5, which M-J-35 shows by the east wall.
 
 ---
 

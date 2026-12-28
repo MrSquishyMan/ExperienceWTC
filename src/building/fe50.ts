@@ -4,6 +4,7 @@
 //   Entrance (A-AB-240 rev 6, schedule: F.E. 50, sub-level 5: sill N, jamb B, head H): 4'-6" x 7'-6", hollow metal, opening at the middle ("door head @ center").
 //   Shaft: A-A-11 rev 9 (sections A, B, plan below 242'-0"): inserts at N 102'-2 1/4" and E 112'-1 3/4", 1'-6" under the floor; tie-down beams in pockets about E 112'-6"; pit El 227'-0".
 //   L-A-14 rev 3 (section 19-19): two buffers on the tie-down channels, a rung ladder to the buffer (note A), two pairs of rails.  Their makes and sizes are on no sheet: ASSUMED.
+import { FLOOR_EL, FLOORS } from '../../data/floors';
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import { World } from '../world/world';
@@ -38,10 +39,11 @@ export function buildFe50(w: World): { notes: string[] } {
   const of = (q: RegExp) => w.solids.filter(s => q.test(s.tag)), pilot = of(/^elev:fe50:car:service:pilot$/), P = (k: number) => pilot.slice(2 * k, 2 * k + 2);   // (a pilot light: two pieces)
   for (const d of pair) { d.lift = true; d.closer = false; }
   w.lifts.push({ name: 'Freight Elevator 50', controls: [...halls, ...car.controls], doors: pair, circuit: 'FE50-CAR', state: atRest(),
+    floors: FLOORS.filter(f => f <= 110).map(f => ({ n: f < 0 ? `B${-f}` : String(f), y: FLOOR_EL[f] - 242, stop: f <= 108 && f !== 8 && f !== -5 })),   // (v2.19.13: data/floors.ts; no door at B5 and at 8, none over 108: the manual, p. 2-23, its panel)
     // (v2.19.1, the user: "the actual components should be functioning": the compensating sheave and the governor's: with the car going up the ropes on their south side go up)
     spins: [{ parts: of(/^elev:fe50:comp:wheel$/), at: [pit(112.5), yOf(228) + i(27), COMP[1] - i(14)], axis: [-1, 0, 0], r: i(14) }, { parts: of(/^elev:fe50:governor:sheave$/), at: [o.x + i(53.2), yOf(227) + i(42), FRONT - i(CAR.rail + 18)], axis: [-1, 0, 0], r: i(6) }], glow: {
     b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), lantern: of(/^elev:fe50:indicator$/).filter(s => s.mat === 'lens_milk'), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
-    readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), floor: of(/^elev:fe50:car:readout:letter$/), seg: of(/^elev:fe50:car:cop:readout$/), tlamp: of(/^elev:fe50:car:top:tlamp$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
+    readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), ...car.glow, tlamp: of(/^elev:fe50:car:top:tlamp$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
   return { notes: [`F.E. 50 at B6: its entrance, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
 }
 

@@ -4,6 +4,7 @@
 //   v2.19.2 (the user's items 15, 16, 20): a base of channels with a beam under everything that bears on it, plates and bolts, open springs down to the pad or the floor, whichever is under them; slide rails across the
 //   shaft; the motor's sheave, V-belts, a guard with a face of expanded metal on legs; the wheel fills its housing as such wheels do (its tips 1.16 x the schedule's wheel, up to the cones: the user's "too small").
 //   The wheel's blades (12, backward), bearings, pedestals, guards, motors by horsepower, isolators: as such fans have them, ASSUMED.
+import { letter, textWidth } from './lettering';
 import type { V3 } from '../core/math';
 import type { Solid, World } from '../world/world';
 import { motorBody } from './motor';
@@ -29,7 +30,9 @@ export interface FanDef {
   feet?: [number, number];
   vanes?: boolean;
   /** the outlet's edge over the shaft, in wheel diameters (.82); closed: its one inlet is behind a canvas connection or a duct */
-  high?: number; closed?: boolean;
+  high?: number; closed?: boolean; /** its inlet is on a duct, not in a casing */ ducted?: boolean;
+  /** v2.19.13 (the user: "the stand-alone fans lack labels"): its name and what it serves, stencilled on its housing's sides that are seen, as on the casings */
+  stencil?: string[];
   /** v2.19.2: what it stands on at a place in plan (y): its pad, or the floor beside it */
   under?: (x: number, z: number) => number;
 }
@@ -90,6 +93,16 @@ export function buildFan(w: World, f: FanDef): FanOut {
     // (a flat facet: its corners on the two circles)
     K.prism([z0, r0 * s, r0 * c], ax, tn, nn, [[0, -r0 * h], [len, -r1 * h], [len, r1 * h], [0, r0 * h]], 0, t, HS, what, 'inlet').smooth = coneNormal(cz, cr); } };
   for (const s of [-1, 1]) if (open(s)) { ring(s * (W / 2 + i(1.5)), eye + i(1.6), s * (W / 2 + i(0.13)), eye + i(0.1), i(0.12), 'the inlet\'s rolled edge'); ring(s * (W / 2 - T - i(0.13)), eye - i(0.1), s * (W / 2 - 0.13 * D), 0.43 * D, i(0.12), 'the inlet cone'); }
+  // v2.19.13 (the user: "fans with open sides like this need technically a grating type cover to allow air in but prevent a person from getting hurt"): a guard over each open inlet: a flat ring screwed to its rolled edge, wire mesh both ways 1 1/2" apart as the belt guards', cut out round the shaft within a collar (ASSUMED)
+  //  (v2.19.13, the review: "fans inside plenum casings also need intake guards. someone inside the casing is at just as much risk": those behind a canvas connection too; not where a duct brings the air: nobody gets in there)
+  if (!f.ducted) for (const s of [-1, 1]) if (open(s)) {
+    const GD = 'the guard over its open inlet (the user; its form ASSUMED)', M = 'galv_deck', TG = 'inlet_guard', zf = W / 2 + i(1.53), r1 = eye + i(1.75), r0 = eye + i(0.35), hole = f.dw ? Math.max(i(1.2), 0.032 * D) + i(0.9) : 0, n = 48;
+    const zz = (a: number, b: number): [number, number] => (s > 0 ? [zf + i(a), zf + i(b)] : [-zf - i(b), -zf - i(a)]), hoop = (a: number, b: number, z: [number, number], what: string, m: number) => { const c = Math.cos(Math.PI / m), q = (r: number, k: number): P2 => [r / c * Math.cos(2 * Math.PI * (k + 0.5) / m), r / c * Math.sin(2 * Math.PI * (k + 0.5) / m)]; for (let k = 0; k < m; k++) K.prism(O, A, B, L, [q(a, k), q(b, k), q(b, k + 1), q(a, k + 1)], ...z, M, what, TG); };
+    hoop(r0, r1, zz(0, 0.18), `${GD}: its ring`, n); if (hole) hoop(hole, hole + i(0.55), zz(0.02, 0.48), `${GD}: the collar round the shaft`, 24);
+    for (const [e, za, zb] of [[0, 0.19, 0.31], [1, 0.32, 0.44]]) { const R1 = eye + i(1.1), m = Math.floor(2 * R1 / i(1.5) / 2); for (let k = -m; k <= m; k++) { const o = k * i(1.5), x = Math.sqrt(Math.max(0, R1 * R1 - o * o)); if (x < i(3)) continue; const h = i(0.09), hw = hole ? (hole + i(0.56)) / Math.cos(Math.PI / 24) : 0, y = Math.abs(o) - h < hw ? Math.sqrt(hw * hw - Math.max(0, Math.abs(o) - h) ** 2) : 0;
+      for (const [a, b] of y > 0 ? [[-x, -y], [y, x]] : [[-x, x]]) K.prism(O, A, B, L, e ? [[o - h, a], [o + h, a], [o + h, b], [o - h, b]] : [[a, o - h], [b, o - h], [b, o + h], [a, o + h]], ...zz(za, zb), M, `${GD}: its wire mesh`, TG); } }
+    for (let k = 0; k < 8; k++) { const a = Math.PI * (k + 0.5) / 4; K.turn([0, (eye + i(1.42)) * Math.sin(a), (eye + i(1.42)) * Math.cos(a)], 'z', [[s * (zf + i(0.18)), i(0.24)], [s * (zf + i(0.34)), i(0.24)]], 'steel', `${GD}: a screw`, TG); }
+  }
   if (f.vanes) for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const a = 2 * Math.PI * k / 9, r0 = 0.09 * D, r1 = eye - i(0.6), c = Math.cos(a), q = Math.sin(a), h = 0.1 * D; pr([[r0 * c - 0.02 * D * q, r0 * q + 0.02 * D * c], [r1 * c - h * q, r1 * q + h * c], [r1 * c + h * q, r1 * q - h * c], [r0 * c + 0.02 * D * q, r0 * q - 0.02 * D * c]], s * (W / 2 + i(1.6)) - i(0.06), s * (W / 2 + i(1.6)) + i(0.06), 'galv_deck', 'a variable inlet vane (M-A-139 rev 6), shut for the picture of it: they turn with the load', 'vane'); }
   // ---------------------------------------------------------------- the wheel: all that turns
   const n0 = w.solids.length, RT = `${f.tag}:rotor`, KR = new Kit(w, K.f, `${f.src}: the wheel, ${Math.round(D * 12)}", ${f.rpm} rpm`, RT) /* (its thick turned pieces with 48 sides) */, rs = Math.max(i(1.2), 0.032 * D), half = W / 2, end0 = half + Math.max(0.34 * D, 0.2 * D + i(8.8)), end = f.front === undefined ? end0 : Math.max(end0, half + i(FRAME(f.hp)[1] + 1.5));   // (end: on the drive's side, where the motor stands beside the housing)
@@ -181,5 +194,16 @@ export function buildFan(w: World, f: FanDef): FanOut {
     for (const t of [0.22, 0.8]) { const d = f.motor * t, low = Math.min(...G.flatMap((p, k) => { const q = G[(k + 1) % G.length]; return (p[0] - d) * (q[0] - d) <= 0 && p[0] !== q[0] ? [p[1] + (q[1] - p[1]) * (d - p[0]) / (q[0] - p[0])] : []; })), top = Math.min(low + i(2), -i(1)); if (!Number.isFinite(low) || low < yb + i(1)) continue;
       K.box(z3, yb, d - i(1.6), z3 + i(2.6), yb + i(0.3), d + i(1.6), 'belt_guard', `${GD}: a leg's foot`, 'guard'); K.box(z3, yb + i(0.3), d - i(0.75), z3 + i(0.2), top, d + i(0.75), 'belt_guard', `${GD}: a leg, an angle`, 'guard'); K.box(z3 + i(0.2), yb + i(0.3), d - i(0.75), z3 + i(1.5), top, d - i(0.55), 'belt_guard', `${GD}: a leg, an angle`, 'guard'); bolt(z3 + i(1.9), yb + i(0.3), d + i(0.4), i(0.2), `${GD}: a bolt`, 'guard'); K.turn([0, low + i(1), d + i(0.2)], 'z', [[z3 + i(0.2), i(0.35)], [z3 + i(0.45), i(0.35)]], 'steel', `${GD}: a bolt`, 'guard'); } }
   G.forEach((a, k) => { const b = G[(k + 1) % G.length], c: P2 = [G.reduce((s, p) => s + p[0], 0) / G.length, G.reduce((s, p) => s + p[1], 0) / G.length], e = (p: P2): P2 => { const l2 = Math.hypot(p[0] - c[0], p[1] - c[1]); return [p[0] + (c[0] - p[0]) / l2 * i(0.12), p[1] + (c[1] - p[1]) / l2 * i(0.12)]; }; K.prism(O, A, B, L, [a, b, e(b), e(a)], zg - i(2.8), zg + i(2.4), 'belt_guard', 'the belt guard, its rim', 'guard').smooth = k < n8 ? barrelNormal(K.at(0, 0, 0), K.f.z) : k > n8 && k < n8 + 1 + n5 ? barrelNormal(K.at(0, my, f.motor), K.f.z) : undefined; });
+  if (f.stencil) for (const s of [1, -1]) {   // on a smooth part of the side, clear of its angles, the inlet, the bearing and the guard before it: as large as there is room for, near eye height
+    if (s < 0 && f.closed) continue; const S = f.stencil, tw = S.map(t => textWidth(t)), out2 = line.map(rot), ribs = [-20, -65, -115, -160, -205].map(t => rot([Math.cos(t * rad), Math.sin(t * rad)]));
+    const within = (P: P2[], p: P2, m: number) => { let c = false, d = 1e9; P.forEach((a, k) => { const b = P[(k + 1) % P.length], e = [b[0] - a[0], b[1] - a[1]], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * e[0] + (p[1] - a[1]) * e[1]) / (e[0] ** 2 + e[1] ** 2 || 1))); d = Math.min(d, Math.hypot(p[0] - a[0] - e[0] * t, p[1] - a[1] - e[1] * t)); if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + e[0] * (p[1] - a[1]) / e[1]) c = !c; }); return c ? d - m : -d - m; };
+    let best = null as { v: number; d: number; y: number; hs: number[]; h: number } | null;
+    for (const big of [1, 0.85, 0.7, 0.55]) { for (const n of S.length > 1 ? [S.length, 1] : [1]) { const hs = S.slice(0, n).map((_, k) => i(k ? 2.6 : 4.2) * big), w2 = Math.max(...hs.map((h, k) => h * tw[k])) / 2, ht = hs.reduce((t, h, k) => t + h * (k + 1 < n ? 1.55 : 1), 0);
+        for (let y = -D; y <= 1.1 * D; y += 0.04 * D) for (let d = -1.1 * D; d <= 1.1 * D; d += 0.04 * D) { let ok = true; for (let a = 0; a <= 8 && ok; a++) for (let b = 0; b <= 4 && ok; b++) { const p: P2 = [d - w2 + 2 * w2 * a / 8, y + ht * b / 4], r = Math.hypot(...p); ok = within(out2, p, i(1.6)) > 0 && r > (open(s) ? eye + i(3) : 0.24 * D) && !(p[1] < 0 && Math.abs(p[0]) < 0.45 * D) && !(s > 0 && within(G, p, -i(1.5)) > 0) && ribs.every(q => { const t = p[0] * q[0] + p[1] * q[1]; return t < 0 || Math.abs(p[0] * q[1] - p[1] * q[0]) > i(1.6); }); }
+          if (ok) { const v = Math.abs(f.at[1] + y + ht / 2 - f.pad - 5.2) + 0.3 * Math.abs(d); if (!best || v < best.v) best = { v, d, y, hs, h: ht }; } } if (best) break; } if (best) break; }
+    if (!best) throw new Error(`${f.label}: no room for its name on its side`);
+    const zw = K.f.d as V3, ew: V3 = [-s * K.f.z[0], 0, -s * K.f.z[2]], KS = new Kit(w, { o: K.at(s * W / 2, best.y + best.h, best.d), z: zw, y: [0, 1, 0], d: ew }, f.src, f.tag), flip = -ew[2] * zw[0] + ew[0] * zw[2] < 0; let y = 0;
+    best.hs.forEach((h, k) => { y -= h; letter(KS, S[k], 0, y, h, i(0.07), 'black_paint', 'its name, stencilled', 'stencil', flip); y -= h * 0.55; });
+  }
   const o = rot([(U0 + U1) / 2, H]), dr = rot([0, 1]); return { outlet: K.at(0, o[1], o[0]), dir: K.dir(0, dr[1], dr[0]), len: 1.06 * D, width: W, rotor, W };
 }

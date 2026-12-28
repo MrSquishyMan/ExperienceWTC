@@ -1,5 +1,5 @@
 // TOWER A: B6's wire mesh fence in the north-east corner, by Stair J-4 (v2.18.0).  On no original sheet; the user knows it from newer plans and gives its place in words: off the end of J-4's south wall, and
-//   from there east to the perimeter column (their 202, 203 on our sheets, whose block it meets; v2.18.3: broken by the duct that comes down there): a simple L, a double swinging gate in it, 10'-0" high, lockable.
+//   from there east to the perimeter column (their 202, 203 on our sheets, whose block it meets): a simple L, a double swinging gate in it, 10'-0" high, lockable.
 //   Its make after a detail the user sent of another area's ("7 WIRE MESH PARTITION", A1.01): 10 gage steel wire woven to a 1 1/2" diamond mesh in vertical frames of 1 1/4" x 5/8" cold rolled C sections, 1" x 1/2" cold
 //   rolled channels across, a rail at mid height, posts on foot plates, a clear gap at the floor, a plate with the locking device by the gate's edge.  Its divisions, the gate's width and height: ASSUMED.
 //   Easy to change: LEGS and GATE below are all there is to its plan.
@@ -12,9 +12,9 @@ import { carried, mover, type Door } from '../gen/door';
 const IN = 1 / 12, i = (v: number) => v * IN, F = 242, H = 10, GAP = i(3), T = i(0.105), WIRE = i(0.135), PITCH = i(1.5) + WIRE, M = 'galv_sheet', POST = i(2), SRC = "the wire mesh fence by Stair J-4 (the user, v2.18.0; its make after A1.01's detail 7)";
 /** the corner post's middle; where the first leg comes off J-4's south wall (its face); where the second meets column 203's block (its face) */
 const CORNER: [number, number] = [89.8, -90], WALL = -93.5832, COL = 102.0838;
-/** the double gate in the second leg: from, to (its posts' inner faces), its height; its leaves swing south.  v2.18.3: PATH's track supply comes down in this corner (ACS-S5-S11, M-A-2 rev 4: x 94.6 .. 101.5, to the
- *  floor): the fence closes against it on both sides, the gate stands between the corner post and it */
-const GATE = { x0: 89.8 + POST / 2 + i(0.05), x1: 94.1, h: 8 }, DUCT = [94.63, 101.47];
+/** the double gate in the second leg: from, to (its posts' inner faces), its height; its leaves swing south.  v2.19.13 (the user's 51c): nothing passes through it any more: M-J-35 rev 1 brings PATH's ducts over it
+ *  and has their drop 4 1/2 ft south of it: the leg is whole and the gate 6 ft wide (ASSUMED) */
+const GATE = { x0: 89.8 + POST / 2 + i(0.05), x1: 95.9, h: 8 };
 
 /** a framed panel of mesh, z0 .. z1 along the kit's axis, y0 .. y1 over the floor; `mid`: its middle rail's height */
 function panel(K: Kit, z0: number, z1: number, y0: number, y1: number, mid?: number) {
@@ -46,7 +46,7 @@ export function buildB6Fence(w: World): { notes: string[] } {
   const g = i(0.05), mid = GAP + (H - GAP) / 2;
   // (by the wall the concrete round B5's beam comes down to El 251.49, 4" out over it: a narrow piece goes under it)
   const BEAM = -93.25; panel(KA, WALL + g, BEAM + i(0.6) - g, GAP, 251.44 - F); panel(KA, BEAM + i(0.6), CORNER[1] - h - g, GAP, H, mid); post(KB, CORNER[0]);
-  post(KB, GATE.x1 + h); panel(KB, GATE.x1 + POST + g, DUCT[0] - i(0.6), GAP, H, mid); panel(KB, DUCT[1] + i(0.6), COL - g, GAP, H, mid);
+  post(KB, GATE.x1 + h); panel(KB, GATE.x1 + POST + g, COL - g, GAP, H, mid);
   panel(KB, GATE.x0 + g, GATE.x1 - g, GATE.h + i(1.5), H); K2(KB);
   // the clips that hold it to the wall and to the column's block
   for (const yy of [1.2, 5.1, 9]) { KA.box(WALL, yy - i(1.2), i(0.32), WALL + i(1.4), yy + i(1.2), i(0.42), M, 'a clip to the wall', 'clip'); KB.box(COL - i(1.4), yy - i(1.2), i(0.32), COL, yy + i(1.2), i(0.42), M, "a clip to the column's block", 'clip'); }
