@@ -26,7 +26,7 @@ A-A-5 is the finish schedule of the zones above Floor 7: nothing of B4.  **E-A-4
 | **Corridor** | **vinyl asbestos** | **glazed face block** | **acoustic tile** |
 | Tenant storage | concrete | masonry, painted | concrete, unfinished |
 | Electric closet C | concrete | masonry, unfinished | concrete, unfinished |
-| Janitor's closet | concrete | spray glazed coating | acoustic tile |
+| Janitor's closet | concrete (2" over the membrane: "top of slab el. (-0'-2")", A-A-11) | spray glazed coating: a sprayed skin, hard, smooth and shining like glaze, that fills the block's pores (its white ASSUMED) | acoustic tile, +8'-0" |
 | A.C. transfer plenums, plenums | concrete | cement parging | unfinished |
 | A.C. fan room, elevator pits | concrete | masonry, unfinished | unfinished |
 The closet by Stair 3 is not listed.  A-A-10 note 8, A-A-4, A-A-11 note 7: glazed face concrete block in place of the 2" facing tile and its backing, the whole as thick (6" + 2" = 8").
@@ -67,7 +67,7 @@ The closet by Stair 3 is not listed.  A-A-10 note 8, A-A-4, A-A-11 note 7: glaze
 | Stair 3 | A-7 / R 5 |
 | closet by 705 | A-4 / R 10 (opens 180 deg.) |
 | electric closet C, on its south side | C-13 / P 1 |
-| janitor's closet | C-8 / R 10 (2'-6" x 7'-10 1/4", louver) |
+| janitor's closet | C-8 / R 10; **built 2'-6" x 7'-0", louver (v2.20.5)**: A-A-6 has C-8 7'-10 1/4" high, but A-A-13 (B3) and A-A-15 (B2) put the same mark on the same closet under corridor ceilings of +7'-6" and +7'-9", where such a door cannot be; the user: "its too tall, esp for a type c door"; 7'-0" is every other C door's but that one's; the width is written in the plan's opening |
 | pits: north / south / CE 5 | A-3 / Y 1; A-3 / R1 1; A-3 / Y 1 |
 | plenums: NW by 430, SW by 424 | A-3 / Z1 1, over an 8" high concrete curb |
 | corridor to the elevator lobby, in the 6'-0" gap between 133 and 136 (E 91'-7" - 85'-7") | pair B-8 / S 12, 5'-0" x 7'-0" in a 6'-0" bay; A-A-6: louver at El 264 |
@@ -127,6 +127,14 @@ Column 608 has its 3" block all round and the shaft beside it its north wall flu
 
 **Its make: A-AB-218 rev 5, "typical ceiling framing plan, public areas" and "section at ceiling break":** 12" x 12" acoustic tile on concealed splines, 2" carrier channels 4'-6" apart in the middle of the corridor, strap hangers, a metal edge channel 1" wide at the walls; fixtures 12" x 48", across the corridor;
 at a break 5/8" gypsum board (2 hour rated in a public corridor) spackled, a metal T section under it, the metal edge over it.  (The typical floors' sheet, taken for B4: ASSUMED.)
+
+**The metal edge runs round the concrete that comes through the tile too** (v2.20.5, the user).
+
+## The fire hose cabinets, read in v2.20.5 (built with their hose racks in the next round)
+- **Where, how wide:** A-A-11, "standpipe & hose cabinet": 2'-5" wide, by 604 (N 126'-4 1/2" - 123'-11 1/2") and by 905 (N 83'-1" - 80'-8"); the two standpipes come up in these recesses already (SL-1 at E 108'-6", N 126'-4 1/2"; SL-2 at E 98'-4", N 80'-11").
+- **How high:** A-AB-269 rev 4, detail R and elevation J (the Zone P elevator lobby): head 6'-0" over the floor, 3'-0" high, 2'-6" wide, a painted metal cabinet; its marble lobbies 2'-10" + 3'-2" = 6'-0" too.  P-A-68: the valve 5'-0" to 6'-0" over the floor.
+- **Its front:** A-AB-238 rev 9, detail Q, "head section at fire rated hose cabinet": "met. & glass door", the frame 2" on the wall's face; two angles 4 x 4 x 3/8 as its lintel (A-AB-269 R, A-AB-270 S).
+- By 905 the pipe stands 2" off the recess's east wall and 26" from its north wall; a rack straight on from it takes 33": it has to turn.
 
 ## What stood off its strings (B4's concrete, built v2.2.21 - v2.6.1; **put on them in v2.20.1**)
 | Place | Built | Strings |

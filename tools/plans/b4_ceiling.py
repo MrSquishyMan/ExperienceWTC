@@ -15,11 +15,12 @@ B1, B2, B3, B4 = N(177, 6), N(146, 11.5), N(56, 2), N(14, 3)   # where the ceili
 HI, LO = FL + 8, FL + 7.5
 S177 = f'A-A-10 rev 14: "susp. ceil. (+8\'-0"), 2 hr. rated"'; S176 = 'A-A-10 rev 14, plan and sections A, C, D: "susp. ceil. (+7\'-6"), 2 hr. rated"'
 ZONES = [('north lobby and the corridor to N 177\'-6"', HI, [LOBN, (W, N(197, 7), X, B1)], S177), ('corridor, north leg', LO, [(W, B1, X, B2)], S176), ('corridor through the core', HI, [(W, B2, X, B3), WIDE], S177),
-         ('corridor, south leg', LO, [(W, B3, X, B4)], S176), ('south lobby', HI, [LOBS], S177)]
+         ('corridor, south leg', LO, [(W, B3, X, B4)], S176), ('south lobby', HI, [LOBS], S177),
+         ('janitor\'s closet', HI, [(E(128, 8), N(85, 6.5), E(118, 5.5), N(82, 6.5)), (E(125, 11), N(82, 6.5), E(118, 5.5), N(80, .5))], 'A-A-11: the janitor\'s closet: "hung ceil. (+8\'-0")"; A-A-4 rev 19: acoustic tile')]
 mid = E(103, 7); NS = [N(192 - 10 * k, 8) for k in range(10)]                       # the northern row: 192'-8" ... 102'-8" (measured within 4")
 SS = [N(84, 2.5) + 11 * k for k in range(1, 7)]                                      # the southern: 11'-0" on from the wide part's
 FIX = [(mid, z) for z in NS + SS] + [(x, N(202, 6)) for x in (mid, E(96, 7), E(89, 7))] + [(x, z) for x in (mid, E(113, 7)) for z in (N(92, 1), N(84, 2.5))] + [(mid, N(11, 6)), (E(112, 3), N(11, 6))]
-A = [s for s in json.load(open(sys.argv[1])) if s[0] < 20 and s[3] > -15]
+A = [s for s in json.load(open(sys.argv[1])) if s[0] < 20 and s[3] > -26 and not s[6].startswith(('arch:b4c', 'arch:light'))]
 FW = json.load(open(ROOT + 'data/tower_a/b4_walls.json'))
 def minus(r, o, e=1e-4):
     """rectangle r less o"""
@@ -44,7 +45,7 @@ TH, ED, CL = .75 * IN, 1 * IN, .125 * IN
 out = {'src': 'A-A-10 rev 14, A-A-4 rev 19, A-AB-218 rev 5 (tools/plans/b4_ceiling.py)', 'zones': [], 'fixtures': [], 'floor': [], 'ramp': None, 'fascias': []}
 doors = [d for d in FW['doors']]
 for name, h, rects, src in ZONES:
-    ob = [(s[0] - CL, s[2] - CL, s[3] + CL, s[5] + CL, s[6]) for s in A if s[4] > h - ED * .1 and s[1] < h + TH + .02]
+    ob = [(s[0] - CL, s[2] - CL, s[3] + CL, s[5] + CL, s[6]) for s in A if s[4] > h - ED * .1 and s[1] < h + TH + .002]   # (v2.20.5: what clears the tile stays over it: the casing along N 80', 7/8" up)
     ob = [o for o in ob if any(o[0] < r[2] - 1e-3 and o[2] > r[0] + 1e-3 and o[1] < r[3] - 1e-3 and o[3] > r[1] + 1e-3 for r in rects)]
     for d in doors:                                          # (a buck that reaches the ceiling: the janitor's 7'-10 1/4" door)
         if d['base'] + d['curb'] + d['h'] + 2.2 * IN > h - .01:
@@ -66,7 +67,16 @@ for name, h, rects, src in ZONES:
     ends = {B1, B2, B3, B4}
     edge = [e for e in edge if not (e[3] - e[1] < .1 and any(abs(e[1] - b) < 1e-3 or abs(e[3] - b) < 1e-3 for b in ends) and not (name == 'south lobby' and e[0] < W - .05))]
     if name == 'south lobby': edge = less(edge, [(W, B4 - .01, X, B4 + ED + .01)])
-    edge = less(edge, [o[:4] for o in ob]); tiles = less(grid(clear, NS[0] - .5), [o[:4] for o in ob] + fx)
+    # v2.20.5 (the user: "you didnt add the seams around the pieces of concrete poking through"): the metal edge round whatever comes through the tile, where no wall stands
+    edge = less(edge, [o[:4] for o in ob])
+    for o in ob:
+        ring = less([(o[0] - ED, o[1] - ED, o[2] + ED, o[3] + ED)], [q[:4] for q in ob])
+        for r in clear:
+            for q in ring:
+                m = (max(q[0], r[0]), max(q[1], r[1]), min(q[2], r[2]), min(q[3], r[3]))
+                if m[2] - m[0] > 1e-3 and m[3] - m[1] > 1e-3: edge += less([m], edge)
+    edge = [e for e in edge if min(e[2] - e[0], e[3] - e[1]) > .02 * IN]
+    tiles = less(grid(clear, NS[0] - .5), [o[:4] for o in ob] + fx)
     tiles = [t for t in tiles if min(t[2] - t[0], t[3] - t[1]) > .25 * IN]
     # v2.20.3 (the user: "make sure you have the separators on the AC Tile ceiling. the little metal grids, hangars, etc."): the metal tees between the tiles, both ways: the runners whole along the corridor (z), their
     # webs in the joints up to the carriers; the cross tees between them: 9/16" flanges, 1/16" thick, under the tiles
@@ -108,5 +118,20 @@ for d in doors:
     a = d['w'] / 2 + 2.3 * IN; f0, f1 = d['n'][0] - .55 * IN, d['n'][1] + .55 * IN; feet.append((f0, d['m'] - a, f1, d['m'] + a) if d['axis'] == 'z' else (d['m'] - a, f0, d['m'] + a, f1))
 R0, R1 = N(197, 7), N(185, 7)                                # the ramp: 6" over 12'-0" (data/tower_a/b4_concrete.json)
 low = less([(W, R1, X, N(14, 3)), WIDE, LOBS], feet + [(s[0], s[2], s[3], s[5]) for s in A if s[4] > FL + .001 and s[1] < FL + .01 and 'slab' not in s[6] and 'ramp' not in s[6]])
+# v2.20.5 (the user: "normal doors where the floor changes should have a small one or something right? just to cover the change between floor types?"): the tile runs on into the doorway to the leaf, an aluminum strip 2" wide
+# and 3/16" high under the leaf covers its edge; no sheet of the set draws one: ASSUMED
+out['saddles'] = []
+for d in doors:
+    if d['base'] != FL or d['curb'] or d['sill']: continue
+    n0, n1 = d['n']; on = lambda n: any(r[0] < (d['m'] if d['axis'] == 'x' else n) < r[2] and r[1] < (n if d['axis'] == 'x' else d['m']) < r[3] for r in [(W, R1, X, N(14, 3)), WIDE, LOBS])
+    a, b = on(n0 - .3), on(n1 + .3)
+    if a == b: continue
+    sw = d['swing']; pull = (n1 + .5 * IN) if sw > 0 else (n0 - .5 * IN); deep = n1 - n0 + IN; at = lambda t: pull - sw * t * IN      # (t inches in from the face the leaf opens to)
+    side = a if sw < 0 else b                                 # is the corridor on the leaf's side?
+    P = [(-.05, 0., d['w'] - .02)] if side else [(2., 3.75, d['w'] - 1.3 * IN), (3.75, deep / IN + .05, d['w'] - .02)]
+    for t0, t1, w in P:
+        u, v = sorted((at(t0), at(t1))); r = (d['m'] - w / 2, u, d['m'] + w / 2, v) if d['axis'] == 'x' else (u, d['m'] - w / 2, v, d['m'] + w / 2); low.append(r)
+    out['saddles'].append([d['axis'], round(at(1.), 4), round(d['m'], 4), round(d['w'] - .125 * IN, 4), d['name']])
+print(len(out['saddles']), 'strips under doors:', [s[4] for s in out['saddles']])
 out['floor'] = [[*R4(r), FL] for r in low] + [[*R4(r), FL + .5] for r in less([LOBN], feet)]; out['ramp'] = [round(W, 4), round(R0, 4), round(X, 4), round(R1, 4), FL + .5, FL]
 print(len(out['fixtures']), 'fixtures', len(out['floor']), 'pieces of floor'); open(ROOT + 'data/tower_a/b4_ceiling.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(out, separators=(',', ':')).replace('],[', '],\n[') + '\n')

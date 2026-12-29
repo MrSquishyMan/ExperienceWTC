@@ -2106,7 +2106,7 @@
 "x0": -105.3333,
 "x1": -41.4219,
 "z0": -6.3385,
-"z1": -6.2969,
+"z1": -6.2917,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -2115,7 +2115,7 @@
 "x0": 41.4167,
 "x1": 105.3333,
 "z0": -6.3385,
-"z1": -6.2969,
+"z1": -6.2917,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -2150,7 +2150,7 @@
 {
 "x0": -65.4167,
 "x1": -41.4219,
-"z0": -6.2969,
+"z0": -6.2917,
 "z1": -3.8333,
 "top": 264.0,
 "t": 1.25,
@@ -2195,7 +2195,7 @@
 {
 "x0": 41.4167,
 "x1": 65.4167,
-"z0": -6.2969,
+"z0": -6.2917,
 "z1": -3.8333,
 "top": 264.0,
 "t": 1.25,
@@ -2258,8 +2258,8 @@
 {
 "x0": -105.3333,
 "x1": -66.6719,
-"z0": -6.2969,
-"z1": -3.2031,
+"z0": -6.2917,
+"z1": -3.2083,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -2268,7 +2268,7 @@
 "x0": -65.4167,
 "x1": -13.1667,
 "z0": -3.4167,
-"z1": -3.2031,
+"z1": -3.2083,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -2277,7 +2277,7 @@
 "x0": 25.4167,
 "x1": 65.4167,
 "z0": -3.8333,
-"z1": -3.2031,
+"z1": -3.2083,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -2285,8 +2285,8 @@
 {
 "x0": 66.6719,
 "x1": 105.3333,
-"z0": -6.2969,
-"z1": -3.2031,
+"z0": -6.2917,
+"z1": -3.2083,
 "top": 264.0,
 "t": 1.25,
 "low": false
@@ -2312,7 +2312,7 @@
 {
 "x0": -105.3333,
 "x1": -13.1667,
-"z0": -3.2031,
+"z0": -3.2083,
 "z1": -1.3333,
 "top": 264.0,
 "t": 1.25,
@@ -2321,7 +2321,7 @@
 {
 "x0": 25.4167,
 "x1": 105.3333,
-"z0": -3.2031,
+"z0": -3.2083,
 "z1": -1.3333,
 "top": 264.0,
 "t": 1.25,
@@ -4612,6 +4612,60 @@
 "top": 264.0,
 "t": 1.25,
 "low": false
+},
+{
+"x0": 61.083333333333336,
+"x1": 62.083333333333336,
+"z0": -42.583333333333336,
+"z1": -40.75,
+"top": 264.0,
+"t": 0.375,
+"src": "A-A-10 rev 14 / A-A-11 rev 9, by 508: \"slab over shaft after pipes are in place\" (RULES 163): cast shut, flush with the slab, 4 1/2\" (ASSUMED)"
+},
+{
+"x0": 61.083333333333336,
+"x1": 62.083333333333336,
+"z0": -40.083333333333336,
+"z1": -38.5,
+"top": 264.0,
+"t": 0.375,
+"src": "A-A-10 rev 14 / A-A-11 rev 9, by 508: \"slab over shaft after pipes are in place\" (RULES 163): cast shut, flush with the slab, 4 1/2\" (ASSUMED)"
+},
+{
+"x0": 62.583333333333336,
+"x1": 63.166666666666664,
+"z0": -42.583333333333336,
+"z1": -38.5,
+"top": 264.0,
+"t": 0.375,
+"src": "A-A-10 rev 14 / A-A-11 rev 9, by 508: \"slab over shaft after pipes are in place\" (RULES 163): cast shut, flush with the slab, 4 1/2\" (ASSUMED)"
+},
+{
+"x0": 63.75,
+"x1": 64.58333333333333,
+"z0": -42.583333333333336,
+"z1": -38.5,
+"top": 264.0,
+"t": 0.375,
+"src": "A-A-10 rev 14 / A-A-11 rev 9, by 508: \"slab over shaft after pipes are in place\" (RULES 163): cast shut, flush with the slab, 4 1/2\" (ASSUMED)"
+},
+{
+"x0": 11.416666666666666,
+"x1": 13.583333333333334,
+"z0": 2.2916666666666665,
+"z1": 6.625,
+"top": 264.0,
+"t": 0.375,
+"src": "A-A-10 rev 14 / A-A-11 rev 9, Electric Closet C: \"slab over after cond. are in place\" (RULES 163): cast shut, flush with the slab, 4 1/2\" (ASSUMED)"
+},
+{
+"x0": 61.083333333333336,
+"x1": 64.58333333333333,
+"z0": 38.5,
+"z1": 42.583333333333336,
+"top": 264.0,
+"t": 0.375,
+"src": "A-A-10 rev 14 / A-A-11 rev 9, by 1008: \"slab over shaft after pipes are in place\" (RULES 163): cast shut, flush with the slab, 4 1/2\" (ASSUMED)"
 }
 ],
 "polys": [],
@@ -7840,6 +7894,17 @@
 "src": "3945's casing.  SCA-3: the dashed line round Stair 3, section \"A 8-AB1-5\" (and \"J 8-AB3-2\"); 2\" round the steel at least, El 261.545"
 },
 {
+"x0": 71.5833,
+"x1": 78.875,
+"z0": -94.0833,
+"z1": -93.4167,
+"bot": 261.5521,
+"top": 262.75,
+"tag": "casing",
+"mat": "concrete",
+"src": "5161's casing.  SCA-4: the dashed line round Stair J-4, sections \"A 8-AB1-5\" and \"8-AB3-2\"; 2\" round the steel at least, El 261.552"
+},
+{
 "x0": 80.0,
 "x1": 89.5,
 "z0": -94.0833,
@@ -8014,6 +8079,28 @@
 "tag": "pad",
 "mat": "slab",
 "src": "the corridor north of the core at El 264'-6\", from the ramp's top to the band over the wall, 1'-7\" in from the line (the user, v2.3: the hallway's end inside the tower; the elevator lobby beyond the wall is subgrade, not the Tower A contract: not built; 8-AB4-10.6 M-M draws its step about there), a 6\" topping (ASSUMED), its width the corridor's (A-A-10, scaled)"
+},
+{
+"x0": -25.08366666666666,
+"x1": -14.87533333333333,
+"z0": 18.041333333333327,
+"z1": 21.041333333333327,
+"bot": 263.8333333333333,
+"top": 264.0,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-11, the janitor's closet: \"top of slab el. (-0'-2\")\", \"fin. fl. el. (+0'-0\")\": 2\" of concrete over the waterproofing membrane"
+},
+{
+"x0": -22.333666666666673,
+"x1": -14.87533333333333,
+"z0": 21.041333333333327,
+"z1": 23.541333333333327,
+"bot": 263.8333333333333,
+"top": 264.0,
+"tag": "pad",
+"mat": "slab",
+"src": "A-A-11, the janitor's closet: \"top of slab el. (-0'-2\")\", \"fin. fl. el. (+0'-0\")\": 2\" of concrete over the waterproofing membrane"
 }
 ],
 "casings": [],

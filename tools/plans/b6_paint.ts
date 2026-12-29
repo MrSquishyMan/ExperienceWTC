@@ -80,6 +80,11 @@ for (const [name, p, v] of SEEDS) {
     for (const [q, ok] of [[c - 1, i > 0], [c + 1, i < NX - 1], [c - NX, k > 0], [c + NX, k < NZ - 1], [c - NX * NZ, j > 0], [c + NX * NZ, j < NY - 1]] as [number, boolean][]) if (ok && G[q] === 0) { G[q] = v; Q[b++] = q; } }
   sizes.push(`${name} at ${p}: ${(b * C ** 3).toFixed(0)} cu ft, x ${mid(lo[0], X0).toFixed(0)} .. ${mid(hi[0], X0).toFixed(0)}, El ${(mid(lo[1], Y0) + 302).toFixed(0)} .. ${(mid(hi[1], Y0) + 302).toFixed(0)}, z ${mid(lo[2], Z0).toFixed(0)} .. ${mid(hi[2], Z0).toFixed(0)}`);
 }
+// (v2.20.5, the user: "there are two of those strips again": the wells are filled by their plan at El 243, so the air over the vestibule's partition was in neither: what is still empty beside the stairs is theirs)
+{ const S: number[] = [], nb = (c: number) => { const i = c % NX, k = Math.floor(c / NX) % NZ, j = Math.floor(c / NX / NZ); return ([[c - 1, i > 0], [c + 1, i < NX - 1], [c - NX, k > 0], [c + NX, k < NZ - 1], [c - NX * NZ, j > 0], [c + NX * NZ, j < NY - 1]] as [number, boolean][]).filter(q => q[1]).map(q => q[0]); };
+  for (let c = 0; c < G.length; c++) if (G[c] === 0 && nb(c).some(e => G[e] === 3)) { G[c] = 3; S.push(c); }
+  while (S.length < 4e5) { const at = S.length; for (const c of S.slice()) for (const e of nb(c)) if (G[e] === 0) { G[e] = 3; S.push(e); } if (S.length === at) break; }
+  const cu = S.length * C ** 3; if (cu > 1500) throw new Error(`the stairs run out: ${cu} cu ft`); sizes.push(`s, what was left beside the stairs: ${cu.toFixed(0)} cu ft`); }
 console.log(sizes.join('\n'));
 // (B5's vestibule by Stair J-4 is open to the hollow between the wall's columns: told by its place)
 for (let j = cell(253 - 302, Y0) + 1; j < NY; j++) for (let k = cell(-104.8, Z0); k <= cell(-97.6, Z0); k++) for (let i = cell(64.2, X0); i <= cell(71.1, X0); i++) if (G[id(i, j, k)] === 2) G[id(i, j, k)] = 3;

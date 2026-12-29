@@ -32,6 +32,7 @@ import { buildB4Walls } from '../building/b4_walls';
 import { cutB4Tabs } from '../building/b4_tabs';
 import { buildShaftFill } from '../building/shaft_fill';
 import { buildB4Ceiling } from '../building/b4_ceiling';
+import { buildB4Fittings } from '../building/b4_fittings';
 import { buildB6Lights } from '../building/b6_lights';
 import { buildDampers } from '../building/dampers';
 import { buildFe50 } from '../building/fe50';
@@ -124,6 +125,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...cutB4Tabs(w).notes);   // v2.20.3: the beam seats' stiffeners back into the columns' block
   report.notes.push(...buildB4Walls(w).notes);   // v2.20.1: B4's masonry and doors (A-A-10, 11, 18)
   report.notes.push(...buildShaftFill(w).notes);   // v2.20.3: the floors' concrete in shafts and stairs flush with the block
+  report.notes.push(...buildB4Fittings(w).notes);   // v2.20.5: the fan room's louver, the mop receptor
   report.notes.push(...buildB4Ceiling(w).notes);   // v2.20.2: its corridor's ceiling, fixtures and floor
   report.notes.push(...buildDampers(w).notes);   // v2.15.26: the dampers in the plenum's openings (M-A-2, M-A-158)
   report.notes.push(...buildB6Lights(w).notes);   // v2.15.7: their lights and signs (E-A-2, E-A-3)

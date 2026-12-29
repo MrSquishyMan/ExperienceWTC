@@ -53,7 +53,9 @@ def code(b): return sum(most(look(ax, sg, b[3 + ax] if sg > 0 else b[ax], b[2 - 
 boxes, split, tally = [], {}, np.zeros(4)
 for n_, b in enumerate(W['boxes']):
     if b[6] not in ('cmu', 'grout', 'edge'): boxes.append('00'); continue
-    c = code(b); boxes.append(hexa(c))
+    c = code(b)
+    if b[6] == 'edge': c = sum((c >> 2 * i & 3) << 2 * i for i in range(4) if (c >> 2 * i & 3) != PAINTED)      # (v2.20.5: a casing's face in a painted wall is concrete, as the casings are)
+    boxes.append(hexa(c))
     for i, (ax, sg) in enumerate(SIDES): tally[c >> (2 * i) & 3] += (b[5 - ax] - b[2 - ax]) * (b[4] - b[1])
     for ax, sg in SIDES:                               # does it pass from one finish into another?
         o = 2 - ax; v = look(ax, sg, b[3 + ax] if sg > 0 else b[ax], b[o], b[3 + o])

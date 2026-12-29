@@ -262,7 +262,8 @@ for g, n in ((-1, 'north-west'), (1, 'south-west')):
 P = 'SCA-3: the dashed line round Stair 3, section "A 8-AB1-5" (and "J 8-AB3-2")'; X0, X1, Z0, Z1 = s(88, 1), s(78, 2), s(108, 1.5), s(92, 11)
 cas(3945, 14.5625, X0, Z0, 5.2, P); cas(3968, 14.08, X0, 4.9, 11.585, P); cas(3960, 14.5625, 26.32, -5.557, Z0, P); cas(3990, X1, 26.32, -5.557, 11.585, P); cas(3974, 14.08, 26.32, Z1, 11.585, P)
 P = 'SCA-4: the dashed line round Stair J-4, sections "A 8-AB1-5" and "8-AB3-2"'
-cas(5160, 78.875, s(23, 7), -BAND, -93.4167, P); cas(5161, 78.875, 90.65, s(197, 8), -93.4167, P); cas(5168, s(14, 1), 90.65, -BAND, -93.4167, P)
+cas(5160, 78.875, s(23, 7), -BAND, -93.4167, P); cas(5161, s(32), 90.65, s(197, 8), -93.4167, P); cas(5168, s(14, 1), 90.65, -BAND, -93.4167, P)
+# (v2.20.5: 5161's on to the stair's west wall: it stands in the south wall there too, and its flanges showed as two gray lines with a strip of block between them: ASSUMED so far west)
 BOTS = {}
 for m in F['members']: BOTS.setdefault(int(str(m['no'])) if str(m['no']).isdigit() else m['no'], m['top'] - F['shapes'][m['shape']]['d'] * IN - COV)
 laid = []
@@ -300,9 +301,22 @@ for x0, x1, z0, z1, v in rects([(*PAD, 1)], [b[:4] for b in blockers('pad')]):
     boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=TOP, top=TOP + 0.5, tag='pad', mat='slab',
                       src='the corridor north of the core at El 264\'-6", from the ramp\'s top to the band over the wall, 1\'-7" in from the line (the user, v2.3: the hallway\'s end inside the tower; the elevator lobby beyond the wall is subgrade, not the Tower A contract: not built; 8-AB4-10.6 M-M draws its step about there), a 6" topping (ASSUMED), its width the corridor\'s (A-A-10, scaled)'))
 
+# v2.20.5 (the user: "jan closet - slab lower make wall float"): A-A-11 in the closet: "top of slab el. (-0'-2"), fin. fl. el. (+0'-0"), membrane waterproofing at top of slab": the 2" over it had been left out
+JR = (s(128, 8), s(118, 5.5), s(85, 6.5), s(80, .5)); PS = (s(128, 8), s(125, 11), s(82, 6.5), s(80, .5))
+for x0, x1, z0, z1 in ((JR[0], JR[1], JR[2], PS[2]), (PS[1], JR[1], PS[2], JR[3])):
+    boxes.append(dict(x0=x0, x1=x1, z0=z0, z1=z1, bot=TOP - 2 * IN, top=TOP, tag='pad', mat='slab', src='A-A-11, the janitor\'s closet: "top of slab el. (-0\'-2")", "fin. fl. el. (+0\'-0")": 2" of concrete over the waterproofing membrane'))
+
 out = dict(guards=GUARDS, level='B4', source='SCA-4 rev 2 / SCA-3 rev 1 (concrete plan sub-level 3, El 264\'): 15" slab, f\'c 4000 psi',
            slabs=out_s, polys=polys, boxes=boxes, casings=[], walls=[], stairs=[], steps=[], bays=[], ramps=[RAMP],
            openings=[dict(x0=o[0], x1=o[1], z0=o[2], z1=o[3], what=o[4]) for o in OPEN], low=[dict(zip(('x0', 'x1', 'z0', 'z1', 'top', 't', 'what'), l)) for l in LOW])
+# v2.20.5: cast shut, flush, once what goes through them stands (the user, RULES 163; A-A-10 / A-A-11: "slab over after cond. are in place", "slab over shaft after pipes are in place"): Electric Closet C, the shafts by 508 and 1008
+# (4 1/2", as B5's; src/gen/openings.ts opens it round each pipe and conduit)
+SHUT = {'small opening west of 805': 'Electric Closet C: "slab over after cond. are in place"', 'openings at col 508': 'by 508: "slab over shaft after pipes are in place"', 'shaft west of 1008': 'by 1008: "slab over shaft after pipes are in place"'}; shut = 0
+for o in OPEN:
+    w_ = next((v for k, v in SHUT.items() if k in o[4]), None)
+    if not w_: continue
+    out['slabs'].append(dict(x0=o[0], x1=o[1], z0=o[2], z1=o[3], top=TOP, t=.375, src=f'A-A-10 rev 14 / A-A-11 rev 9, {w_} (RULES 163): cast shut, flush with the slab, 4 1/2" (ASSUMED)')); shut += 1
+print('cast shut:', shut, 'pieces')
 json.dump(out, open(os.path.join(ROOT, 'data', 'tower_a', 'b4_concrete.json'), 'w', newline='\n'), indent=0)
 from collections import Counter
 print(len(out_s), 'slab pieces;', len(polys), 'corner pieces;', dict(Counter(b['tag'] for b in boxes)), ';', len(OPEN), 'openings;', len(COLS), 'column pieces through the slab')

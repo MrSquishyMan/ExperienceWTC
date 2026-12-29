@@ -14,7 +14,7 @@ const LIST = new WeakMap<World, Opening[]>();
 export const openLater = (w: World, o: Opening) => { const L = LIST.get(w); if (L) L.push(o); else LIST.set(w, [o]); };
 
 interface Region { lo: V3; hi: V3; planes: [V3, number][] }
-const INF = 1e6, EPS = 2e-4;
+const INF = 1e6, EPS = 1e-3;   // (v2.20.5: 1/80", 2e-4 before: a conduit's hole nicked the slab beside its opening and left hairs of concrete)
 /** what is round an opening, as convex regions (world) */
 function regions(o: Opening): Region[] {
   const [u, v] = [0, 1, 2].filter(i => i !== o.k) as [0 | 1 | 2, 0 | 1 | 2], [hu, hv] = o.round ? [o.round.r, o.round.r] : o.rect!, cu = o.c[u], cv = o.c[v], out: Region[] = [];

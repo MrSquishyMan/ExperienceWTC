@@ -5,6 +5,7 @@
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
+import { Kit } from '../gen/kit';
 import D from '../../data/tower_a/b4_ceiling.json';
 
 const i = (v: number) => v / 12, WHITE = 'enamel', COOL: V3 = [0.98, 1.0, 1.06];
@@ -38,6 +39,11 @@ export function buildB4Ceiling(w: World): { notes: string[] } {
   // the floor
   const FT = i(0.125), F = 'A-A-4 rev 19, El 264: corridor: vinyl asbestos tile, 1/8"';
   for (const [x0, z0, x1, z1, e] of D.floor as number[][]) box(x0, e, z0, x1, e + FT, z1, 'vinyl_tile', F, 'arch:b4c:floor', true);
+  // v2.20.5: an aluminum strip under the leaf where the tile ends at bare concrete
+  for (const [axis, n, m, wide, name] of D.saddles as [string, number, number, number, string][]) {
+    const K = new Kit(w, { o: [0, yOf(264), 0], z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, `no sheet draws one (the user, 2026-12-28: "just to cover the change between floor types"): ${name}'s door`, 'arch:b4c'), A: V3 = axis === 'z' ? [1, 0, 0] : [0, 0, 1], L: V3 = axis === 'z' ? [0, 0, 1] : [-1, 0, 0]; K.collide = false;
+    K.prism(axis === 'z' ? [n, 0, m] : [m, 0, n], A, [0, 1, 0], L, [[-i(1), 0], [i(1), 0], [i(1), i(0.06)], [i(0.8), i(0.1875)], [-i(0.8), i(0.1875)], [-i(1), i(0.06)]], -wide / 2, wide / 2, 'aluminum', 'aluminum strip over the edge of the floor tile, 2" x 3/16" (ASSUMED)', 'saddle');
+  }
   const [x0, zh, x1, zl, eh, el] = D.ramp as number[], L = Math.hypot(zl - zh, eh - el), a = (zl - zh) / L, b = (eh - el) / L;
   w.solid({ c: [(x0 + x1) / 2, (yOf(eh) + yOf(el)) / 2 + a * FT / 2, (zh + zl) / 2 + b * FT / 2], h: [(x1 - x0) / 2, FT / 2, L / 2], axes: [[1, 0, 0], [0, a, b], [0, -b, a]], mat: 'vinyl_tile', src: `${F}, on the ramp`, tag: 'arch:b4c:floor', collide: true });
   return { notes: [`B4's corridor: ${n} ceiling tiles, ${D.fixtures.length} fixtures`] };

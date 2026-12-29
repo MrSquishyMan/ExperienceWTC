@@ -8,7 +8,7 @@ import type { Built } from './dev_view';
 
 /** what is between the car and something that stays is stretched: how much of the car's way its foot and its head go */
 const WAY: Record<string, [number, number]> = { hoistrope: [1, 0], carrope: [0, 1], cablea: [0.5, 0], cableb: [0.5, 1], cableloop: [0.5, 0.5] };
-const LIT: Record<string, number> = { s: 0xff4030, f: 0xfff0d0, tubes: 0xffffff }, colour = (n: string) => LIT[n] ?? (/^s\d[a-g]$/.test(n) ? LIT.s : /^fB?\d+$/.test(n) ? LIT.f : /^lan/.test(n) ? (n[3] === 'u' ? LIT.f : LIT.s) : 0), QUICK = 9;   // (a control's way in a ninth of a second)
+const LIT: Record<string, number> = { s: 0xff4030, f: 0xfff0d0, tubes: 0xffffff }, colour = (n: string) => LIT[n] ?? (/^s\d[a-g]$/.test(n) ? LIT.s : /^(fB?\d+|b6)$/.test(n) ? LIT.f /* (v2.20.5: B6's number as all the others) */ : /^lan/.test(n) ? (n[3] === 'u' ? LIT.f : LIT.s) : 0), QUICK = 9;   // (a control's way in a ninth of a second)
 /** the groups an elevator is drawn in: each moves by itself */
 export function liftGroups(w: World, l: Lift): Map<string, { at: V3; parts: Solid[] }> {
   const G = new Map<string, { at: V3; parts: Solid[] }>(), done = new Set<Solid>(l.doors.flatMap(d => d.movers.flatMap(m => m.parts.map(p => p.s)))), glow = new Map<Solid, string>(), O = l.controls[0].at;

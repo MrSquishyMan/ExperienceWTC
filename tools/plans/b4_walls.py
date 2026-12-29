@@ -106,8 +106,10 @@ W('Corridor, west wall, north leg', 'z', WC, WT, -IF, N(96, 9), FL, TOP, 0, s=f'
 W('Corridor, west wall, south leg', 'z', WC, WT, N(80, 2.5), SLN, FL, TOP, 0, s=f'{A10}, {A11}: {GL}' + AS, holes=[dr(LOW)] + AIR[2:])
 W('Corridor, east wall', 'z', ET, EC, NLS, N(7, 7), FL, TOP, 0, s=f'{A10}, {A11}: {GL} (E 100\'-7" / 99\'-11"); its openings over the ceiling: for air transfer', holes=[dr(HIGH), dr(LOW), dr(D35, 3.75), dr(DCL), dr(D80)] + AIR)
 WD = by(N(96, 1), 1)                                  # the door by 803: 6" clear of the landing's tiled wall
+# (v2.20.5, the user: "its too tall": A-A-6 has a C-8 of 7'-10 1/4", but the same mark stands on A-A-13 and A-A-15 under corridor ceilings of +7'-6" and +7'-9", where such a door cannot be: 7'-0", as C-18, 2'-6" x 7'-0"; the
+#  width is the plan's own "2'-6"")
 JD = N(83, 6.5)                                       # the janitor's closet's door: as drawn (2'-0" of block south of it)
-W('Corridor, wide part, west wall', 'z', E(118, 5.5), E(117, 9.5), N(96, 1), N(80, 2.5), FL, TOP, 0, s=f'{A11}: {GL} (E 118\'-5 1/2" / 117\'-9 1/2")', holes=[dr(WD), dr(JD, 2.5, 7 + 10.25 * IN)])
+W('Corridor, wide part, west wall', 'z', E(118, 5.5), E(117, 9.5), N(96, 1), N(80, 2.5), FL, TOP, 0, s=f'{A11}: {GL} (E 118\'-5 1/2" / 117\'-9 1/2")', holes=[dr(WD), dr(JD, 2.5)])
 W('South lobby, north wall', 'x', N(14, 11), SLN, SLW, WC, FL, TOP, 0, s=f'{A10}: {GL} (N 14\'-11" / 14\'-3")')
 VD = (SLN + SLS) / 2                                 # as drawn: in the middle of the lobby's 6'-0"
 W('South lobby, west wall', 'z', E(115, 2), SLW, N(14, 11), N(7, 7), FL, TOP, 0, s=f'{A10}: {GL} (E 115\'-2" / 114\'-6")', holes=[dr(VD, 3.75)])
@@ -116,7 +118,7 @@ door('Tenant Storage', 'z', WC, WT, HIGH, 3, 7, 1, -1, 'A-2 / R, 11', A11, key='
 door('Tenant Storage', 'z', WC, WT, LOW, 3, 7, -1, -1, 'A-2 / R, 11', A11, key='push'); door('Tenant Storage', 'z', ET, EC, LOW, 3, 7, -1, 1, 'A-2 / R, 11', A11, key='push')
 door('Stair 3', 'z', ET, EC, D35, 3.75, 7, 1, 1, 'A-7 / R, 5', A11, push=1); door('the closet', 'z', ET, EC, DCL, 3, 7, 1, -1, 'A-4 / R, 10', A11)
 door('Tenant Storage', 'z', ET, EC, D80, 3, 7, -1, 1, 'A-2 / R, 11', A11, key='push'); door('Tenant Storage', 'z', E(118, 5.5), E(117, 9.5), WD, 3, 7, -1, -1, 'A-2 / R, 11', A11, key='push')
-door('Janitor\'s Closet', 'z', E(118, 5.5), E(117, 9.5), JD, 2.5, 7 + 10.25 * IN, 1, 1, 'C-8 / R, 10', A11, louvre=1, key='pull')
+door('Janitor\'s Closet', 'z', E(118, 5.5), E(117, 9.5), JD, 2.5, 7, 1, 1, 'C-8 / R, 10', A11, louvre=1, key='pull')
 door('the vestibule', 'z', E(115, 2), SLW, VD, 3.75, 7, -1, 1, 'A-7 / R, 10', A10, push=1)
 
 # ------------------------------------------------------------------------------------------------ 3. the north lobby (El 264'-6"): its floor is the pad's, its door opens north to the elevator lobby, another contract's
@@ -141,7 +143,7 @@ door('the pit of elevators 16 and 17', 'x', N(142, 1), s5, PD, 3, 7, -1, -1, 'A-
 HC = f'{A11}: the standpipe\'s hose cabinet: 6" block behind it'
 W('Hose cabinet by 604, west wall', 'z', E(109, 4), E(108, 10), N(127, 1.5), N(123, 5.5), FL, TOP, 0, s=HC + ' (E 109\'-4" / 108\'-10": 1\'-7" clear)'); W('Hose cabinet by 604, south wall', 'x', N(123, 11.5), N(123, 5.5), E(109, 4), WC, FL, TOP, 0, s=HC)
 FE = f'{A11}: F.E. 50\'s hoistway, 6" block'
-W('F.E. 50 shaft, north wall', 'x', N(107, 6), N(107), U('703', 'E') - .5, WC, FL, TOP, 0, s=FE + ' (N 107\'-6" / 107\'-0")')
+W('F.E. 50 shaft, north wall', 'x', N(107, 6), N(107), U('703', 'E') - .5, SH['704'][0], FL, TOP, 0, s=FE + ' (N 107\'-6" / 107\'-0")')
 W('F.E. 50 shaft, west wall', 'z', E(117, 3), E(116, 9), N(107, 6), N(96, 9), FL, TOP, 0, s=FE + ' (E 117\'-3" / 116\'-9": 9\'-6" clear)')
 W('F.E. 50 shaft, south wall', 'x', N(96, 9), N(96, 1), E(117, 9.5), WT, FL, TOP, 0, s=f'{A11}: {GL} (N 96\'-9" / 96\'-1": 9\'-11" and 4" for the doors)', holes=[(E(112) - 2.2625, E(112) + 2.2625, FL, FL + .125 * IN + 7 + 11.5 * IN, 1)])   # (v2.20.3: head G: the lantern box, 7'-6" + 5 1/2" over the tile, under two loose angles 5 x 3 1/2 x 5/16: src/building/fe50.ts)
 
@@ -177,7 +179,7 @@ W('Under Stair 3\'s north platform', 'x', N(122, 3), N(121, 11), E(95, 1.5) - 4 
 JC = f'{A11}: the janitor\'s closet, 6" block'
 W('Janitor\'s closet, west wall', 'z', E(129, 2), E(128, 8), N(86, .5), U('903', 'N'), FL, TOP, 0, s=JC + ' (E 129\'-2" / 128\'-8": 10\'-2 1/2" clear)')
 W('Janitor\'s closet, north wall', 'x', N(86, .5), N(85, 6.5), E(129, 2), E(118, 5.5), FL, TOP, 0, s=JC + ' (N 86\'-0 1/2" / 85\'-6 1/2")')
-W('A.C. and pipe space, north wall', 'x', N(82, 6.5), N(82, .5), E(128, 8), E(125, 11), FL, TOP, 0, s=JC + ': "A.C. & pipe space" (3\'-0", 6", 2\'-0")'); W('A.C. and pipe space, east wall', 'z', E(126, 5), E(125, 11), N(82, .5), N(80, .5), FL, TOP, 0, s=JC + ': "A.C. & pipe space" (2\'-3" wide, its figure worn)')
+W('A.C. and pipe space, north wall', 'x', N(82, 6.5), N(82, .5), E(128, 8), E(125, 11), FL - 2 * IN, TOP, 0, s=JC + ': "A.C. & pipe space" (3\'-0", 6", 2\'-0")'); W('A.C. and pipe space, east wall', 'z', E(126, 5), E(125, 11), N(82, .5), N(80, .5), FL - 2 * IN, TOP, 0, s=JC + ': "A.C. & pipe space" (2\'-3" wide, its figure worn)')
 SD = by(E(117, 9.5), 1)
 W('South pit, north wall, at the janitor\'s closet', 'x', N(80, .5), N(79, 6.5), U('903', 'E'), E(118, 5.5), FL, TOP, 0, s=B6_ + ' (N 80\'-0 1/2" / 79\'-6 1/2")')
 W('South pit, north wall', 'x', N(80, 2.5), N(79, 6.5), E(118, 5.5), WT, FL, TOP, 0, s=f'{A11}: {GL} (N 80\'-2 1/2" / 79\'-6 1/2")', holes=[dr(SD)])
@@ -318,5 +320,18 @@ for c, v in wraps.items():
             if .1 < t < 3.24: steps[(c, 'WE'[i // 3] if k == 0 else 'NS'[i // 3], round(t, 1), srcs[q[7]][:46])] += 1
 for k in sorted(steps): print('step', *k)
 kit.seal(lambda name: name.startswith(('Corridor', 'North lobby', 'South lobby', 'South pit, north')))      # (v2.20.3: the walls with the glazed block)
+# (v2.20.5, the user on Stair 3's east side at El 274: "missed an encasement": it stood there, 1/4" behind the wall's face, the strip before it part concrete, part grout and painted as block: one strip of concrete, flush)
+CASTS = [b for b in B if b6_skins.CAST.match(b.tag)]; made = 0
+for g in boxes:
+    if g[6] != 'grout': continue
+    for ax in (0, 2):
+        if g[ax + 3] - g[ax] > .0215: continue
+        o = 2 - ax; on = lambda a, b, k: a[k] < b[k + 3] - 1e-4 and b[k] < a[k + 3] - 1e-4
+        side = next((1 if abs(c.hi[ax] - g[ax]) < .004 else -1 for c in CASTS if (abs(c.hi[ax] - g[ax]) < .004 or abs(c.lo[ax] - g[ax + 3]) < .004) and c.lo[o] < g[o + 3] and c.hi[o] > g[o] and c.lo[1] < g[4] and c.hi[1] > g[1]), 0)
+        if not side: continue
+        e = next((e for e in boxes if e[6] == 'edge' and e[ax + 3] - e[ax] < .03 and on(e, g, o) and min(abs(e[1] - g[4]), abs(e[4] - g[1])) < .02 and abs((e[ax + 3] - g[ax + 3]) if side > 0 else (e[ax] - g[ax])) < .014), None)
+        if e is None: continue
+        g[ax + 3 if side > 0 else ax] = e[ax + 3 if side > 0 else ax]; g[1], g[4] = round(g[1] - .0016, 5), round(g[4] + .0016, 5); g[6:] = ['edge', src(FILLED)]; made += 1; break
+print('strips of grout before a casing made its concrete:', made)
 kit.write(ROOT + 'data/tower_a/b4_walls.json', 'tools/plans/b4_walls.py (docs/readings/b4_architecture.md)')
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')

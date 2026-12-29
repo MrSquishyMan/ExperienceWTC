@@ -48,7 +48,8 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   checker_plate: { base: [0.50, 0.50, 0.50], rough: 0.55, metal: 1 }, galv_deck: { base: [0.36, 0.37, 0.375], rough: 0.7 }, aluminum: { base: [0.80, 0.81, 0.82], rough: 0.45, metal: 1 }, satin_chrome: { base: [0.55, 0.555, 0.55], rough: 0.32, metal: 1 }, hm_door: { base: [0.30, 0.31, 0.32], rough: 0.5 },
   fsp_red: { base: [0.45, 0.055, 0.03], rough: 0.45 }, brass: { base: [0.70, 0.50, 0.20], rough: 0.4, metal: 1 }, hose: { base: [0.60, 0.54, 0.42], rough: 0.95 },
   sfrm: { base: [0.285, 0.249, 0.2], rough: 0.98 },
-  cmu_yellow: { base: [0.548, 0.394, 0.135], rough: 0.6 }, cmu_cream: { base: [0.638, 0.50, 0.27], rough: 0.6 },
+  cmu_yellow: { base: [0.548, 0.394, 0.135], rough: 0.6 }, cmu_cream: { base: [0.638, 0.50, 0.27], rough: 0.6 }, spray_glaze: { base: [0.74, 0.73, 0.67], rough: 0.2 },   // (v2.20.5: spray glazed coating on block, A-A-4: a smooth, hard, shining skin; its white ASSUMED)
+ 
   glazed_blue: { base: [0.045, 0.16, 0.37], rough: 0.2 }, glazed_slate: { base: [0.095, 0.113, 0.132], rough: 0.2 }, vinyl_tile: { base: [0.05, 0.05, 0.056], rough: 0.35 }, acoustic_tile: { base: [0.72, 0.72, 0.70], rough: 0.95 },   // v2.20.2, B4's corridor
   stair_paint: { base: [0.56, 0.455, 0.27], rough: 0.4 }, stair_grey: { base: [0.088, 0.098, 0.115], rough: 0.45 }, glow_paint: { base: [0.72, 0.65, 0.32], rough: 0.5 },
   lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
@@ -76,7 +77,7 @@ const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?:
   // (v2.15.15: block at its true size, 8" x 16", 80" a repeat (cmuUV), plain-faced (tools/materials/unreal_scans.py), one layer, so the joints run on; the painted walls the same block
   //  under paint, tinted; the sprayed fireproofing)
   cmu: { scan: 'cmu', relief: 'cmu_plain', tile: CMU_M, bump: 1, bias: -20, macro: 0.25, ...MATTE },
-  cmu_yellow: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_yellow.base) }, cmu_cream: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_cream.base) },
+  cmu_yellow: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_yellow.base) }, cmu_cream: { scan: 'cmu_paint', tile: CMU_M, bump: 1, bias: -20, macro: 0.2, tint: PAINTED(PBR.cmu_cream.base) }, spray_glaze: { scan: 'cmu_paint', tile: CMU_M, bump: 0.5, bias: -20, macro: 0.05, tint: PAINTED(PBR.spray_glaze.base) },
   // v2.20.2: glazed face block, near white under the glaze's own colour (GLAZE_Y: the scan's mean); the corridor's floor and ceiling tile
   glazed_blue: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_blue.base.map(v => v / GLAZE_Y) as V3 }, glazed_slate: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_slate.base.map(v => v / GLAZE_Y) as V3 },
   vinyl_tile: { scan: 'vinyl', tile: 48 * 0.0254, bump: 1, bias: -20, macro: 0.15 }, acoustic_tile: { scan: 'acoustic', tile: 36 * 0.0254, bump: 1, macro: 0.05, ...MATTE },
@@ -144,7 +145,7 @@ function roundUV(s: Solid, N: V3): ((P: V3) => [number, number]) | null {
 }
 
 /** v2.15.15: block's texture on an upright face: along the wall level (also a wall at 45 deg), its courses by the height: 8" each, a joint on the model's zero (B6's floor is 90 courses under it) */
-const BLOCKED = new Set(['cmu', 'cmu_yellow', 'cmu_cream', 'glazed_blue', 'glazed_slate']), JOINT = 67 / 1024;
+const BLOCKED = new Set(['cmu', 'cmu_yellow', 'cmu_cream', 'spray_glaze', 'glazed_blue', 'glazed_slate']), JOINT = 67 / 1024;
 const cmuUV = (N: V3): ((P: V3) => [number, number]) | null => { const l = Math.hypot(N[0], N[2]); if (l < 0.7) return null; const a: V3 = [N[2] / l, 0, -N[0] / l]; return P => [dot(P, a), P[1] * 80 / 64 + JOINT * CMU_M]; };
 
 /** v2.18.1: is this solid round about one of its axes: a ring of at least six faces, 46 degrees from one to the next at most (flat backs allowed)?  Then each of the ring's faces, by its number, with the
