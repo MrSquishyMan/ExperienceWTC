@@ -277,7 +277,7 @@ export function governor(w: World, o: { x: number; front: number; top: number; p
 function pushPull(w: World, k: Kit, x: number, y: number, what: string, tag: string): number {
   const at: V3 = [i(x), i(y), 0], fine = k.fine; k.fine = true; k.turn(at, 'd', [[-i(0.25), i(0.72)], [0, i(0.78)]], SS, `${what}: its ring`, 'ring'); const n = w.solids.length;
   k.turn(at, 'd', [[-i(1.15), i(0.7)], [-i(1), i(1)], [-i(0.72), i(1.05)], [-i(0.66), i(0.5)]], 'sign_red', `${what}, a mushroom head`, tag); k.turn(at, 'd', [[-i(0.66), i(0.42)], [-i(0.25), i(0.42)]], ST, `${what}: its stem`, tag);
-  letter(new Kit(w, { ...k.f, o: k.at(0, 0, -i(1.162)), d: k.f.d.map(v => -v) as V3 }, k.src, k.tag), 'STOP', i(x), i(y - 0.16), i(0.32), i(0.012), 'enamel', `${what}: its name, white, on its head (the user, v2.20.4; Manual No. 20, figure 2.44)`, `${tag}:letter`, false, false, true);
+  letter(new Kit(w, { ...k.f, o: k.at(0, 0, -i(1.215)), d: k.f.d.map(v => -v) as V3 }, k.src, k.tag), 'STOP', i(x), i(y - 0.16), i(0.32), i(0.05), 'enamel', `${what}: its name, white, on its head (the user, v2.20.4; Manual No. 20, figure 2.44)`, `${tag}:letter`, false, false, true);
   k.fine = fine; return n;
 }
 
