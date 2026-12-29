@@ -11,7 +11,7 @@ import type { V3 } from '../../src/core/math';
 import fs from 'node:fs';
 const IN = 1 / 12, F = 264 - 302, HW = 6.1 * IN, RISE = 5.9 * IN, CAN = 2.1 * IN, SAG = 0.04;
 const w = buildSite({ faces: false }).world;
-const S = w.solids.filter(s => !/^elec:b4:/.test(s.tag) && !/^E-A-4 rev 1/.test(s.src) /* (its own work of the run before) */ && !/:(coat|line|mark)$/.test(s.tag)).map(s => ({ s, b: solidAABB(s) })).filter(q => q.b.max[1] > F - 0.5 && q.b.min[1] < F + 12 && q.b.max[0] > -108 && q.b.min[0] < 108 && q.b.max[2] > -108 && q.b.min[2] < 108);
+const S = w.solids.filter(s => !/^elec:b4:(?!conduit:the_fire_comm)/.test(s.tag) && (!/^E-A-4 rev 1/.test(s.src) || /the_fire_comm/.test(s.tag)) /* (its own work of the run before) */ && !/:(coat|line|mark)$/.test(s.tag)).map(s => ({ s, b: solidAABB(s) })).filter(q => q.b.max[1] > F - 0.5 && q.b.min[1] < F + 12 && q.b.max[0] > -108 && q.b.min[0] < 108 && q.b.max[2] > -108 && q.b.min[2] < 108);
 const cells = new Map<string, typeof S>(); for (const q of S) for (let i = Math.floor(q.b.min[0] / 4); i <= Math.floor(q.b.max[0] / 4); i++) for (let k = Math.floor(q.b.min[2] / 4); k <= Math.floor(q.b.max[2] / 4); k++) { const c = `${i},${k}`; if (!cells.has(c)) cells.set(c, []); cells.get(c)!.push(q); }
 const planes = new Map<Solid, [V3, number][]>();
 function under(s: Solid, x: number, z: number): [number, number] | null {

@@ -1,6 +1,6 @@
 """v2.20.8: B4's ducts, Tower A -> data/tower_a/b4_ducts.json: python tools/plans/b4_ducts.py
 Where and how big: M-A-9 rev 7 (7-31-73), laid on the model by its 155 columns (tools/plans/ma9_cal.json: every column's place on the sheet, the rest between them; good to 2").
-How high: the sheet gives no heights.  Everything of B3's steel ends at El 272'-7"; a 12" duct that crosses it runs with its top at 272'-2 1/2" (ASSUMED), 7'-2 1/2" clear under it; what leaves through the
+How high: the sheet gives no heights.  Everything of B3's steel ends at El 272'-7"; a 12" duct that crosses it runs with its top at 272'-1" (ASSUMED; v2.20.9: 1 1/2" lower than at first, the sprinklers' lines "tight to beams" pass over it), 7'-1" clear under it; what leaves through the
 walls has its top there too.  The risers: B6's and B5's (b6_ducts.json), up from El 265.2 where they had stopped; every one of them has its opening in B3's slab over it (SCA-5, SCA-6: checked below), and the seven
 that have none are the ones M-A-9 turns out through the walls on this floor.
 A point: 'rc:u,v': piece rc of the sheet (row, column) as it was looked at, in its own pixels.  What no sheet says is marked ASSUMED here and in the solid's `src`."""
@@ -14,7 +14,7 @@ def U(s):
     rc, q = s.split(':'); u, v = (float(t) for t in q.split(',')); P = np.array([X0[int(rc[1])] + u / .8, Y0[int(rc[0])] + v / .8]); A = CP[:, :2]; f = np.linalg.solve(A, P - CP[:, 2])
     for _ in range(3): f = np.linalg.solve(A, P - CP[:, 2] - res(*f))
     return float(f[0]), float(f[1])
-IN = 1 / 12; EL = 271.70; TOPD = 272.20; OUTW = 106.83; UP = 275.2   # (a floor duct's middle; the top of the low ones; what leaves through the outer walls ends 1'-6" beyond them; through B3's slab, blanked there until its own round)
+IN = 1 / 12; EL = 271.57; TOPD = 272.07; OUTW = 106.83; UP = 275.2   # (a floor duct's middle; the top of the low ones; what leaves through the outer walls ends 1'-6" beyond them; through B3's slab, blanked there until its own round)
 CORR = 271.05                                                      # (a corridor's register: right under the ceiling at 272)
 OUT = []
 def duct(name, what, nodes, size, regs=(), access=(), **k):
@@ -189,12 +189,12 @@ xv, zv = U('02:1243,271'); duct('T-S2-2, B4', 'transfer air from the north, up t
 duct('T-S3-1, B4', 'transfer air to the northeast garage, El 264 (40 x 58)', [(97.9327, -91.8327, 269.1916), (100.0, -93.9, None), (None, -OUTW, None)], [(0, 57.6, 42.4), (1, 40, 58)], start='flex', swell=[1], r=1.9, end='cap')
 # building services by the north wall: IS S7-2 (28 x 13) and RA S7-2 (25 x 13) come up in the shaft, run "in haunch" under B3's slab and go up again
 # (IS over RA where they cross; B3's opening for IS: SCA-6, "52'-5" / 49'-9""; RA goes up in the small shaft south of Stair J-4 that M-A-10 draws: SCA-6 has no opening there, cut by others)
-x0, z0, x1, z1 = AABB['ACS-S5-2, 28 x 13']; ci = ((x0 + x1) / 2, (z0 + z1) / 2); eh = TOPD - 6.5 * IN; zi = U('02:450,278')[1]
+x0, z0, x1, z1 = AABB['ACS-S5-2, 28 x 13']; ci = ((x0 + x1) / 2, (z0 + z1) / 2); eh = 272.18 - 6.5 * IN; zi = U('02:450,278')[1]
 duct('ACS-S5-2, 28 x 13, B4', 'utilities, substation and pump rooms: IS S7-2 (28 x 13), up in the shaft, under B3\'s slab to its opening and up', [(*ci, FROM), (None, None, FROM + .5), (None, zi, FROM + 3.5), (None, None, eh), (52.46, None, None), (None, -92.375, None), (None, None, UP)],
      [(0, 28, 13), (2, 13, 28)], side=[1, 0, 0], plain=[2, 3], shift=[1], square=[3, 4, 5], end='cap')
 x0, z0, x1, z1 = AABB['ACR-S5-2, 25 x 13']; cr = ((x0 + x1) / 2, (z0 + z1) / 2); zr2 = -95.82; xr2 = U('02:878,370')[0]; el = eh - 14.6 * IN
 duct('ACR-S5-2, 25 x 13, B4', 'return: RA S7-2 (25 x 13), from the shaft south of Stair J-4 along the wall to the shaft by 148', [(*cr, FROM), (None, None, el), (None, zr2, None), (cr[0] + 2.2, None, None), (cr[0] + 5.4, None, eh), (xr2, None, None), (None, U('02:930,405')[1] + .1, None), ('02:940,405', None, None), ('02:968,405', None, TOPD - 13.1 * IN), (U('02:1035,405')[0], None, None), (None, None, UP)],
-     [(0, 25, 13), (8, 13, 25)], side=[1, 0, 0], plain=[0, 5, 6], shift=[3, 7], square=[1, 2, 5, 6, 9], end='cap', r=0.3)
+     [(0, 25, 13), (8, 13, 25)], side=[1, 0, 0], plain=[0, 5, 6], shift=[3, 7], square=[1, 2, 5, 6, 9], end='cap', r=0.3, nohang=[[4, 0, 5.2]])   # (none of its hangers over the storage's door, whose leaf passes 1/8" under its joints)
 # the toilets' exhaust: TX S7-1, from the east between 242 and 248, in two halves to the shaft by 1008 (B3's opening there: SCA-6 / A-A-13); TX S7-1A out of the janitor's closet
 et = TOPD - 6.5 * IN - .33; xq2 = U('32:1333,360')[0]; zt = U('32:1450,481')[1]; ztop = U('32:1333,318')[1]
 duct('TX S7-1, B4', 'toilet exhaust, from the east (70 x 13)', [(OUTW, zt, et), (xq2, None, None), (None, ztop, None)], [(0, 70, 13)], square=[1], mat='galv_sheet', access=[('32:1498,481', 3.85)])
@@ -213,5 +213,22 @@ for c in OUT:
         for i, (a, b) in enumerate(zip(m['pts'], m['pts'][1:])):
             a, b = np.array(a), np.array(b); L = np.linalg.norm(b - a); t = (b - a) / L; w = [s for s in m['size'] if s[0] <= i][-1][1] / 2; at = (p - a) @ t
             if abs(t[1]) < .1 and abs(t @ d) < .1 and 0 < at < L and abs(np.linalg.norm(p - a - at * t) - w) < .12: m.setdefault('bare', []).append([i, 0 if at - half < .4 else round(at - half, 3), round(at + half, 3)])
+# v2.20.9: the 12" condensate main runs where the sprinklers' contractor found it (SP-2 rev 4, 5 and 7: straight south at 130'-6" east, "EL. 7'-10""), not by the plenums' wall as M-A-9: four ducts cross it at its own height and
+# drop under it, 45 degrees down and up (ASSUMED: no sheet has the two together)
+def dip(name, pts, leg, regs=None, bare=None, **k):
+    """new points (x, z, drop) for a duct; leg: old leg -> new leg (register, door and bare numbers move with it: {old: (new, feet to add)})"""
+    q = next(o for o in OUT if o['name'] == name); q['pts'] = [[x, round(EL - 302 - d, 4) if d is not None else y, z] for x, z, d, *y in [(a[0], a[1], a[2], *([a[3]] if len(a) > 3 else [])) for a in pts] for y in [y[0] if y else None]]
+    for f in ('regs', 'access', 'bare'):
+        if f in q: q[f] = [[leg[r[0]][0], round(r[1] + leg[r[0]][1], 3), *([round(r[2] + leg[r[0]][1], 3)] if f == 'bare' else r[2:])] for r in q[f] ]
+    q.update(k)
+A1, A2, B1, B2 = -29.04, -28.0, -25.83, -24.79   # (the main at x -26.92, 15 3/4" over its covering)
+if __name__ == '__main__':
+    def P(n): return next(o for o in OUT if o['name'] == n)['pts']
+    q = P(NW + ', its end, east'); zr = q[1][2]; dip(NW + ', its end, east', [(q[0][0], q[0][2], 0), (q[1][0], zr, 0), (A1, zr, 0), (A2, zr, 1.04), (B1, zr, 1.04), (B2, zr, 0), (q[2][0], zr, 0), (q[3][0], zr, None, q[3][1]), (q[4][0], zr, None, q[4][1])], {1: (1, 0), 3: (7, 0)}, size=[[0, .5333, 1.0], [1, .8333, .8333], [7, 1.0, .5]], shift=[6])
+    q = next(o for o in OUT if o['name'] == NW + ', its end, east'); q['regs'][1] = [5, round(-20.04 - B2, 3), *q['regs'][1][2:]]
+    q = P(SW + ', west'); z = q[1][2]; dip(SW + ', west', [(q[0][0], q[0][2], 0), (q[1][0], z, 0), (-21.95, z, 0), (-22.95, z, 0), (-23.7, z, 0), (-24.83, z, 1.13), (-28.0, z, 1.13), (-29.13, z, 0), (q[4][0], z, 0)], {1: (1, 0)}, size=[[0, 2.95, 1.0], [1, 3.0833, 1.0], [3, 2.8333, 1.0]])
+    q = P(SW + ', north, east end'); z0, z1, z2 = q[0][2], q[1][2], q[3][2]; XJ = -28.3; dip(SW + ', north, east end', [(q[0][0], z0, 0), (q[0][0], z1, 0), (XJ, z1, 0), (XJ, 21.4, 0), (XJ, 20.46, .94), (XJ, z2, .94), (-25.65, z2, .94), (-24.71, z2, 0), (q[4][0], z2, 0), (q[5][0], q[5][2], 0)], {3: (7, round(q[2][0] + 24.71, 3)), 4: (8, 0)}, size=[[0, .6167, .8333], [1, .9167, .8333], [5, .9167, .5917]], swell=[1, 5])
+    q = P(SW + ', south, west end'); z = q[1][2]; dip(SW + ', south, west end', [(q[0][0], q[0][2], 0), (q[1][0], z, 0), (B2, z, 0), (B1, z, 1.04), (A2, z, 1.04), (A1, z, 0), (q[2][0], z, 0), (q[3][0], z, 0), (q[4][0], z, 0)], {1: (1, 0), 3: (7, 0)}, size=[[0, 1.6167, .8333], [1, 1.6667, .8333], [7, 1.1667, .8333]])
+    next(o for o in OUT if o['name'] == SW + ', south, west end')['bare'][0] = [5, .205, 1.359]
 json.dump({'src': 'M-A-9 rev 7 by tools/plans/b4_ducts.py; heights ASSUMED under B3\'s steel (the sheet gives none)', 'ducts': OUT}, open(os.path.join(ROOT, 'data', 'tower_a', 'b4_ducts.json'), 'w'), separators=(',', ':'))
 print(len(OUT), 'ducts,', sum(len(d.get('regs', [])) for d in OUT), 'registers'); [print('CHECK', b) for b in bad]

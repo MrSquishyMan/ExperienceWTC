@@ -4,6 +4,7 @@ import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
 import { Kit } from '../gen/kit';
+import { openLater } from '../gen/openings';
 import { add, cross, dot, len, OD, inch, pipeLegs, pipeRun, sub, unit, type Fit, type PipeDef, type Tee, type ValveDef } from '../gen/mep';
 import D from '../../data/tower_a/b6_pipes.json';
 import P from '../../data/tower_a/b6_plumb.json';
@@ -24,6 +25,7 @@ const ENDS: V3[] = [...rows.flatMap(q => [q.pts[0], q.pts[q.pts.length - 1]]), .
 const WORDS: Record<string, string> = { 'CHWS-L': 'CHILLED WATER SUPPLY', 'CHWR-L': 'CHILLED WATER RETURN', 'CHWS-H': 'CHILLED WATER SUPPLY', 'CHWR-H': 'CHILLED WATER RETURN', LPS: 'LOW PRESS. STEAM', HPS: 'HIGH PRESS. STEAM', STM: 'STEAM', LPR: 'CONDENSATE RETURN', HPR: 'H.P. CONDENSATE', PD: 'PUMPED CONDENSATE', CW: 'COLD WATER', ACWS: 'AUX. COOLING WATER SUPPLY', ACWR: 'AUX. COOLING WATER RETURN' };
 const MARK = (s: string): NonNullable<PipeDef['mark']> => ({ text: WORDS[s] ?? s, tees: [], band: SYSTEM[s][1], ink: SYSTEM[s][1] === 'jacket_white' ? 'black_paint' : 'enamel', flow: /^(CHWR|ACWR)/.test(s) ? -1 : 1 });
 export function buildPipes(w: World): { pipes: number; valves: number } {
+  { const r = inch(OD['12'] / 2 + 1.5) + inch(0.3); openLater(w, { k: 2, c: [-20.45, yOf(271.9), 0], from: -45.6, to: -42.4, rect: [r + 0.15, r], on: s => /^arch:b3:casing/.test(s.tag) }); openLater(w, { k: 2, c: [-26.917, yOf(271.86), 0], from: -45, to: 72, rect: [r, r], on: s => /^arch:b3:casing/.test(s.tag) }); openLater(w, { k: 2, c: [-26.1, yOf(271.86), 0], from: -45, to: -42.4, rect: [r + 0.9, r], on: s => /^arch:b3:casing/.test(s.tag) }); }   // (v2.20.9: B4's 12" condensate main goes under beam 2741: the beam's concrete hollowed over its covering, ASSUMED)
   const errors: string[] = [], legs = rows.map(q => pipeLegs(q)); let valves = 0;
   /** the pipe a branch's end lies on */
   const tee = (k: number, p: V3, t: V3): Tee | null => { for (let j = 0; j < rows.length; j++) { if (j === k) continue; for (const l of legs[j]) { const s = dot(sub(p, l.a), l.t), L = len(sub(l.b, l.a)); if (s < 0.05 || s > L - 0.05 || len(sub(p, add(l.a, l.t, s))) > 0.02 || Math.abs(dot(l.t, t)) > 0.95) continue; return { p, t: l.t, A: l.A, R: l.R }; } } return null; };

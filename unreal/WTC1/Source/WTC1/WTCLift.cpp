@@ -287,8 +287,8 @@ void AWTCLift::Tick(float Dt)
 	KeepIn();   // (who is in it, as it stood)
 	const float Before = Stands;
 	if (GetNetMode() != NM_Client) { Travel(Dt); Stands = S.Pos; } else Stands = Follow(Dt);
-	const bool bWent = Stands != Before || !bShown;
-	if (bWent) { Carry(); Bring((Stands - Before) * FT); }
+	const bool bShifted = Stands != Before || !bShown;
+	if (bShifted) { Carry(); Bring((Stands - Before) * FT); }
 	// the controls to their places
 	const bool bSwings = bSwung; bSwung = false; for (int32 K = 0; K < Controls.Num() && K < Moved.Num(); ++K) if (Controls[K].Move == TEXT("swing") && Moved[K] != (IsOn(Controls[K].Id) ? 1.f : 0.f)) bSwung = true;   // (one picture more, for what rides on it)
 	for (int32 K = 0; K < Controls.Num() && K < Moved.Num(); ++K)
@@ -296,8 +296,8 @@ void AWTCLift::Tick(float Dt)
 		const FWTCLiftControl& C = Controls[K];
 		if (C.Pieces.IsEmpty()) continue;
 		const float Want = C.Id == TEXT("speed") ? (S.Speed - 1) / 2.f : IsOn(C.Id) ? 1.f : 0.f;
-		const FWTCLiftControl* On = PanelOf(C); if (On) { const int32 J = static_cast<int32>(On - Controls.GetData()); if (Moved[K] == Want && bShown && !(bWent && Moves(C)) && Moved.IsValidIndex(J) && Moved[J] == (IsOn(On->Id) ? 1.f : 0.f) && !bSwings) continue; }
-		else if (Moved[K] == Want && bShown && !(bWent && Moves(C))) continue;
+		const FWTCLiftControl* On = PanelOf(C); if (On) { const int32 J = static_cast<int32>(On - Controls.GetData()); if (Moved[K] == Want && bShown && !(bShifted && Moves(C)) && Moved.IsValidIndex(J) && Moved[J] == (IsOn(On->Id) ? 1.f : 0.f) && !bSwings) continue; }
+		else if (Moved[K] == Want && bShown && !(bShifted && Moves(C))) continue;
 		const float Hand = C.Move == TEXT("swing") ? 0.8f : C.Move == TEXT("lift") ? 4.f : HAND;
 		Moved[K] += FMath::Clamp(Want - Moved[K], -Hand * Dt, Hand * Dt);
 		const FVector Side = FVector::CrossProduct(FVector::UpVector, C.Out);

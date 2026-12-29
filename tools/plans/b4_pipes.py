@@ -23,11 +23,12 @@ for f in ('b6_pipes', 'b6_plumb'):
                 n += 1; pipe(q['name'].replace(', to the building', '') + ', B4', q['sys'], q['size'], [p, (None, UP, None)], ins=.15 if 'LPS-1' in q['name'] else q['ins'],   # (LPS-1's covering is left thin where it passes B3's edge angle: ASSUMED)
                      src=('M-A-9 rev 7' if f == 'b6_pipes' else 'P-A-5 rev 5') + ': on up through this floor', end='blind')
 pipe('4" fire standpipe SL-3, B4', 'FSP', 4, [(72.05, 273.333, -94.5), (None, UP, None)], src='P-A-5 rev 5: "4" F.S.P. up", Stair J-4', end='blind')
-# ---- the 12" low pressure condensate return: down out of the steam shaft (LPR 1), west and south by the plenums' wall, "pitch dn.", out through the south wall by 348.  "Insulate condensate main in accordance with specification paragraph 62-B-1".
-# Under the ducts it crosses (M-A-9 breaks its line there); 1/8" in 10 ft (ASSUMED: the sheet says only "pitch dn.")
-XY = [(-20.3, -40.8), (-20.3, -44.5), (-49.15, -44.5), (-49.15, 44.2), (-62.5, 44.2), (-62.5, 106.83)]; e = 270.5; P = [(XY[0][0], UP, XY[0][1]), (XY[0][0], e, XY[0][1])]
+# ---- the 12" low pressure condensate return: down out of the steam shaft (LPR 1), west, south across the floor, "pitch dn.", out through the south wall.  "Insulate condensate main in accordance with specification".
+# v2.20.9: M-A-9 rev 7 runs it by the plenums' wall (x -49) and out by 348; the sprinklers' contractor, who had to offset his mains over it, found it elsewhere (SP-2, "revised to suit as installed", 6-14-71; "as installed" 2-7-75):
+# "12" H.V.A.C. main, EL. 7'-10"", straight south, at 130'-6" east in the south wall; SP-1 draws its way out of the shaft (up out of LPR-1's circle, west, south past column 503).  Pitch 1/8" in 10 ft (ASSUMED)
+XY = [(-20.3, -40.8), (-20.3, -44.5), (-26.917, -44.5), (-26.917, 106.83)]; e = 271.865; P = [(XY[0][0], UP, XY[0][1]), (XY[0][0], e, XY[0][1])]
 for (a, b), (c, d) in zip(XY, XY[1:]): e -= (abs(a - c) + abs(b - d)) / 960; P.append((c, round(e, 4), d))
-pipe('12" low pressure condensate return main', 'LPR', 12, P, ins=1.5, r=1.2, src='M-A-9 rev 7: "12" L.P.R.", "pitch dn."; its height ASSUMED: under the ducts it crosses', end='blind')
+pipe('12" low pressure condensate return main', 'LPR', 12, P, ins=1.5, r=1.2, src='SP-2 rev 7, as installed: "12" H.V.A.C. main, EL. 7\'-10""; M-A-9 rev 7: "12" L.P.R.", "pitch dn."', end='blind')
 # ---- 4" ACWS-3 and ACWR-3 (WTC-546): in through the south wall from the refrigeration plant (M-R-5) at El 254'-3", up 1'-0" inside the columns' line to 259'-3", to 2'-0" east of column 315's middle, 3'-9" and 4'-9" inside the line, up
 CL = 103.58333; src = 'M-A-3 rev 7, M-A-9 rev 7 (7-31-73, WTC-546)'
 for nm, x, z in (('ACWS', 60 - 2.75, CL - 4.75), ('ACWR', 60 - 3.75, CL - 3.75)):
