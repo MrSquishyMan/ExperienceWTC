@@ -29,7 +29,7 @@ namespace
 	struct FGlow { const TCHAR* Name; FLinearColor Light; };
 	const FGlow GLOWS[] = {
 		{ TEXT("b6"), FLinearColor(900.f, 820.f, 640.f) }, { TEXT("b6up"), FLinearColor(900.f, 230.f, 30.f) }, { TEXT("lantern"), FLinearColor(2600.f, 2420.f, 2050.f) }, { TEXT("seg"), FLinearColor(1300.f, 40.f, 14.f) } /* (v2.19.13: the read-outs' bars, s0a .. s2g; the floors' numbers and arrows, f44, u44: as B6's) */, { TEXT("tlamp"), FLinearColor(900.f, 330.f, 50.f) }, { TEXT("lanred"), FLinearColor(2600.f, 150.f, 60.f) } /* (v2.20.3: a landing's lens to go down; up: as B6's lantern) */,
-		{ TEXT("up"), FLinearColor(900.f, 860.f, 760.f) }, { TEXT("down"), FLinearColor(900.f, 60.f, 30.f) }, { TEXT("readup"), FLinearColor(700.f, 640.f, 500.f) }, { TEXT("readdown"), FLinearColor(700.f, 640.f, 500.f) },
+		{ TEXT("up"), FLinearColor(900.f, 860.f, 760.f) }, { TEXT("down"), FLinearColor(900.f, 60.f, 30.f) }, { TEXT("readup"), FLinearColor(1300.f, 40.f, 14.f) }, { TEXT("readdown"), FLinearColor(1300.f, 40.f, 14.f) } /* (v2.20.7: the arrow in the read-out over the door, red as its figures) */,
 		{ TEXT("floor"), FLinearColor(700.f, 640.f, 500.f) }, { TEXT("pfan"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("plight"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("pann"), FLinearColor(700.f, 260.f, 40.f) },
 		{ TEXT("patt"), FLinearColor(700.f, 260.f, 40.f) }, { TEXT("precall"), FLinearColor(900.f, 40.f, 20.f) } };
 }
@@ -225,7 +225,7 @@ void AWTCLift::Tell(bool bOpen)
 	if (bOpen && Open() == 0.f) Cab(FMath::Abs(S.Pos) > 0.02f);
 	OpenFor = 0.f;
 	if (!Doors.IsEmpty() && Doors[0]) Doors[0]->Tell(bOpen);   // (the other leaf with it)
-	if (bOpen && Open() < 1.f) { if (!S.bLantern && !Inspecting()) ++S.Chimes; S.bLantern = true; }
+	if (bOpen && Open() < 1.f) { if (bWent && !Inspecting()) ++S.Chimes; bWent = false; S.bLantern = true; }
 }
 
 void AWTCLift::Press(FName Id)
@@ -379,7 +379,7 @@ void AWTCLift::Travel(float Dt)
 	if (S.Vel == 0.f) { if (At >= 0 && Want == 0.f && bShut) Arrive(At); }
 	else
 	{
-		S.Dir = FMath::Sign(S.Vel); const float Was = S.Pos; S.Pos += S.Vel * Dt;
+		S.Dir = FMath::Sign(S.Vel); const float Was = S.Pos; S.Pos += S.Vel * Dt; bWent = true;
 		if (Want != 0.f && (To - S.Pos) * Want <= 0.f && (To - Was) * Want >= 0.f) { S.Pos = To; S.Vel = 0.f; if (At >= 0) Arrive(At); }
 	}
 	if ((Before == 0.f) != (S.Vel == 0.f) || Before * S.Vel < 0.f) { Show(); ForceNetUpdate(); }

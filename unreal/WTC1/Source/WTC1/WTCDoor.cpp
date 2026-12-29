@@ -17,7 +17,7 @@ namespace
 {
 	constexpr float FT = 30.48f;
 	constexpr float SHUTS_AFTER = 3.f;   // seconds (src/gen/door.ts CLOSER; the user: "you can just make it close after 3 sec")
-	constexpr float PUSH = 0.16f, LET = 0.3f;   // v2.15.17: the crossbar's seconds in and out
+	constexpr float PUSH = 0.16f, LET = 0.3f, TURN = 0.24f;   // v2.15.17: the crossbar's seconds in and out
 	constexpr float WHEEL = 0.7f;        // a valve's wheel: of its way a second (v2.18.0, the user: a couple of turns, and quickly: two in 1.4 s)
 	constexpr float HANDLE = 6.f;        // v2.17.0: a lever, a breaker's handle
 	constexpr float ON_LOCK = 2.5f * 2.54f;
@@ -102,6 +102,13 @@ void AWTCDoor::Setup(FVector At, float Yaw, int32 InSwing, float Width, float He
 
 void AWTCDoor::Tell(bool bOpen, bool bNote)
 {
+	// v2.20.7 (the user: "hose cabinet valves make no noises"): a valve that is no part of the plant squeals as the plant's do (AWTCPlant::Clack)
+	if (IsValve() && PlantId.IsNone() && bOpen != IsOpening() && GetWorld() && GetWorld()->IsGameWorld() && GetWorld()->GetTimeSeconds() > 1.0)
+	{
+		static int32 Next = 0; const int32 N = 1 + ++Next % 3;
+		if (USoundWave* W = LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Audio/S_Act_Valve_%d.S_Act_Valve_%d"), N, N)))
+			UGameplayStatics::PlaySoundAtLocation(this, W, Movers.IsEmpty() || Movers[0].At.IsEmpty() ? GetActorLocation() : Movers[0].At[0], 0.5f, FMath::FRandRange(0.9f, 1.1f), 0.f, NearFade());
+	}
 	for (AWTCDoor* D : { this, Mate.Get() })
 	{
 		if (!D) continue;
@@ -146,7 +153,7 @@ bool AWTCDoor::IsLockedShut() const
 void AWTCDoor::SetKeyed(bool bOn, bool bNote)
 {
 	if (LockOut.IsZero() || bKeyed == bOn) return;
-	bKeyed = bOn;
+	bKeyed = bOn; SetActorTickEnabled(true);   // (v2.20.7: the thumbturn goes with the bolt)
 	// v2.19.1 (the user: "standard door locks lack lock sound effect"): the key's turn and the bolt, drawn back a little higher than thrown
 	if (GetWorld() && GetWorld()->IsGameWorld() && GetWorld()->GetTimeSeconds() > 1.0)
 		if (USoundWave* W = LoadObject<USoundWave>(nullptr, TEXT("/Game/Audio/S_Act_Lock.S_Act_Lock"))) { FVector At, Out; LockNow(At, Out); UGameplayStatics::PlaySoundAtLocation(this, W, At, 0.6f, bOn ? 1.f : 1.1f, 0.f, NearFade()); }
@@ -195,7 +202,7 @@ void AWTCDoor::Place()
 		const float X = (M.bCar ? bOnly : bCab) ? 0.f : FMath::Clamp(Open, 0.f, 1.f) * N;
 		const int32 K = FMath::Min(FMath::FloorToInt32(X), N - 1);
 		const FVector P = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(X - K)) + FVector(0.0, 0.0, M.bCar ? CarShift : 0.0);
-		const FRotator R(M.Press * FMath::SmoothStep(0.f, 1.f, Pressed), FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), M.Roll * FMath::SmoothStep(0.f, 1.f, Pressed));
+		const FRotator R(M.Press * FMath::SmoothStep(0.f, 1.f, Pressed), FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], X - K), M.Roll * FMath::SmoothStep(0.f, 1.f, Pressed) - M.Key * FMath::SmoothStep(0.f, 1.f, Thrown));
 		for (const TObjectPtr<AWTCDoorPiece>& A : M.Pieces) if (A) A->SetActorLocationAndRotation(P, R);
 	}
 }
@@ -227,6 +234,7 @@ bool AWTCDoor::InWay() const
 void AWTCDoor::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (const float To = bKeyed ? 1.f : 0.f; Thrown != To) { Thrown = FMath::Clamp(Thrown + (To > Thrown ? Dt : -Dt) / TURN, 0.f, 1.f); Place(); if (Open == Target && Pressed == 0.f && !(Closer && Target > 0.5f)) { if (Thrown == To) SetActorTickEnabled(false); return; } }
 	if (bHold) return;
 	// the crossbar first, then the leaf (v2.15.17); it stays in until the leaf stands open (v2.15.23, the user: "the panic bar needs to stay down as long as the door is swinging open")
 	// (v2.19.0: a lever is let go once the latch is out of its strike)

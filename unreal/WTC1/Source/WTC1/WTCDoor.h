@@ -51,6 +51,10 @@ struct FWTCDoorMover
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	float Roll = 0.f;
 
+	/** v2.20.7 (the user: "thumb turn locks should move"): a dead bolt's thumbturn: how far it turns while the leaf is locked */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	float Key = 0.f;
+
 	/** v2.18.4: the elevator car's leaf, not the landing's */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool bCar = false;
@@ -162,6 +166,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsKeyed() const { return bKeyed; }
 
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float GetThrown() const { return Thrown; }
+
 	/** v2.18.4: an elevator's: its car's leaf goes with the car (cm over the landing) */
 	void SetCarShift(double Up) { CarShift = Up; Place(); }
 
@@ -213,6 +220,8 @@ private:
 	TObjectPtr<UStaticMeshComponent> Leaf;
 
 	bool bKeyed = false;
+	/** how far the thumbturn is round: 0 drawn .. 1 thrown */
+	float Thrown = 0.f;
 	/** where the cylinder is now, and the way it faces */
 	void LockNow(FVector& At, FVector& Out) const;
 	float Open = 0.f, Target = 0.f, ClosedYaw = 0.f, Held = 0.f;

@@ -47,8 +47,10 @@ export interface LiftState {
   pos: number; vel: number;
   /** what sounds: the alarm bell under the car; one stroke of the arrival bell, or of the buzzer (told once, by its count) */
   chimes: number; buzzes: number;
+  /** v2.20.7 (the user: "elevator doors dont ding each time they open, they ding when arriving at a floor"): the car has gone since its doors last opened */
+  went: boolean;
 }
-export const atRest = (): LiftState => ({ calls: [], dir: 1, cab: false, fpanel: false, light: true, fan: true, speed: 2, stop: false, insp: false, ind: false, att: false, gen: true, ann: true, recall: false, fire: false, limit: false, phone: false, tinsp: false, tstop: false, hatch: false, key: false, keyAt: 0, want: 0, held: '', b6: false, lantern: false, open: 0, pos: 0, vel: 0, chimes: 0, buzzes: 0 });
+export const atRest = (): LiftState => ({ calls: [], dir: 1, cab: false, fpanel: false, light: true, fan: true, speed: 2, stop: false, insp: false, ind: false, att: false, gen: true, ann: true, recall: false, fire: false, limit: false, phone: false, tinsp: false, tstop: false, hatch: false, key: false, keyAt: 0, want: 0, held: '', b6: false, lantern: false, open: 0, pos: 0, vel: 0, chimes: 0, buzzes: 0, went: false });
 
 /** how a control moves: a button is pushed in, a switch's lever tips over, a key turns, the telephone is lifted off, a mushroom head stays in */
 const moveOf1 = (id: string): 'push' | 'tip' | 'turn' | 'lift' | 'swing' | 'none' => HELD.has(id) || id === 'hall' || id === 'halld' || /^f(B?\d+)$/.test(id) || id === 'b6' || id === 'stop' || id === 'tstop' ? 'push' : id === 'hatch' || id === 'fpanel' ? 'swing' : id === 'hkey' || id === 'hin' || id === 'climb' ? 'none' : id === 'phone' ? 'lift' : ['att', 'gen', 'fire', 'limit', 'speed'].includes(id) ? 'turn' : 'tip';
@@ -86,7 +88,7 @@ const standsAt = (l: Lift): number => { const k = nearestFloor(l); return l.floo
  *  landing the hoistway's stays locked */
 function tell(l: Lift, open: boolean) { const s = l.state, k = standsAt(l), q = l.doors[0]; if (s.key || open && (s.vel || k < 0 && !inspecting(s))) return;
   if (open && q.open === 0) { s.cab = Math.abs(s.pos) > 0.02; for (const d of l.doors) d.cab = s.cab; }
-  s.open = 0; for (const d of l.doors) d.target = open ? 1 : 0; if (open && q.open < 1) { if (!s.lantern && !inspecting(s)) s.chimes++; s.lantern = true; } }
+  s.open = 0; for (const d of l.doors) d.target = open ? 1 : 0; if (open && q.open < 1) { if (s.went && !inspecting(s)) s.chimes++; s.went = false; s.lantern = true; } }
 /** a floor called in the car */
 function call(l: Lift, k: number) { const s = l.state; if (inspecting(s) || !s.gen || !l.floors[k]?.stop) return; if (standsAt(l) === k) { tell(l, true); return; } if (!s.calls.includes(k)) s.calls.push(k); s.open = Math.max(s.open, DWELL - 2); }
 
@@ -149,7 +151,7 @@ function travel(l: Lift, dt: number) {
   }
   const left = to - s.pos, want = Math.abs(left) < 1e-9 ? 0 : Math.sign(left), v = want ? want * Math.min(insp ? TRAVEL.v : TRAVEL.fast, Math.sqrt(1.7 * acc * Math.abs(left)) + 0.02) : 0;
   s.vel += Math.max(-acc * dt, Math.min(acc * dt, v - s.vel)); if (!shut || insp && !want && Math.abs(s.vel) < 1e-6) s.vel = 0; if (!s.vel) { if (at >= 0 && !want && shut) arrive(l, at); return; }
-  s.dir = Math.sign(s.vel); const was = s.pos; s.pos += s.vel * dt;
+  s.dir = Math.sign(s.vel); const was = s.pos; s.pos += s.vel * dt; s.went = true;
   if (want && (to - s.pos) * want <= 0 && (to - was) * want >= 0) { s.pos = to; s.vel = 0; if (at >= 0) arrive(l, at); }
 }
 function arrive(l: Lift, k: number) { const s = l.state; if (!s.calls.includes(k) && !(k === 0 && s.b6)) return; s.calls = s.calls.filter(c => c !== k); tell(l, true); }

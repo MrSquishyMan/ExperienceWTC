@@ -701,7 +701,7 @@ void AWTCPlant::Hear(float Dt, const FVector& Eye)
 		V.bAsked = true; const double D = FVector::Dist(V.At, Eye); if (D < V.Own + 30.0) { V.Clear = 1.f; return; }
 		FHitResult Hit; FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCHear), false, GetWorld()->GetFirstPlayerController() ? GetWorld()->GetFirstPlayerController()->GetPawn() : nullptr);
 		const bool bHid = GetWorld()->LineTraceSingleByChannel(Hit, Eye, FMath::Lerp(Eye, V.At, 1.0 - V.Own / D), ECC_Visibility, Q);
-		V.Clear = !bHid ? 1.f : (Eye.Z > SLAB) != (V.At.Z > SLAB) ? 0.05f : V.Through;
+		V.Clear = !bHid ? 1.f : (Eye.Z > SLAB) != (V.At.Z > SLAB) && V.Kind != TEXT("intake") /* (v2.20.7: heard in the plenum alone: up the shaft as well) */ ? 0.05f : V.Through;
 	};
 	auto Muffle = [](FVoice& V) { V.C->SetLowPassFilterEnabled(V.Clear < 1.f); if (V.Clear < 1.f) V.C->SetLowPassFilterFrequency(V.Clear < 0.1f ? 350.f : 950.f); };
 	if (!Voices.IsEmpty()) for (int32 N = 0; N < Voices.Num() && Asks > 0; ++N) { Turn = (Turn + 1) % Voices.Num(); FVoice& V = Voices[Turn]; if (V.Own > 0.f && V.C && V.C->IsPlaying()) { Ask(V); --Asks; } }

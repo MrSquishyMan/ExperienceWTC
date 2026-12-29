@@ -6,7 +6,7 @@ import { turned, type World, type Solid } from '../world/world';
 /** pieces that move as one */
 /** press: v2.15.17, an exit device's crossbar on its levers: how far (radians, about the leaf's length through the group's pivot) it goes in when pushed.  The game shows it (WTCDoor); the page has it at rest */
 /** roll: v2.19.0, a pair of lever handles on their spindle: how far (radians) they turn down about the leaf's thickness (the group's own x) when the leaf is opened, from either side */
-export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number; roll?: number; /** v2.19.1: a coiled cord, its group's pivot at its fixed end a: its other end b (the building's frame) goes with the handle: it is drawn out and turned (the game; WTCDoor) */ cord?: { b: V3 }; /** v2.19.1: an elevator car's own leaf: it stays shut while the hoistway's is opened with its key (Door.only) */ car?: boolean }
+export interface Mover { parts: { s: Solid; o: V3 }[]; at: (open: number) => { p: V3; yaw: number }; press?: number; roll?: number; /** v2.20.7 (the user: "thumb turn locks should move"): a dead bolt's thumbturn: how far (radians) it turns about the group's own x while the leaf is locked */ key?: number; /** v2.19.1: a coiled cord, its group's pivot at its fixed end a: its other end b (the building's frame) goes with the handle: it is drawn out and turned (the game; WTCDoor) */ cord?: { b: V3 }; /** v2.19.1: an elevator car's own leaf: it stays shut while the hoistway's is opened with its key (Door.only) */ car?: boolean }
 export interface Door {
   /** the leaf's first piece; hinge: its pivot at the leaf's foot; swing +1 / -1: which way it opens (rotation sign) */
   leaf: Solid; hinge: V3; closedYaw: number; swing: number; open: number; target: number; label: string;
@@ -19,7 +19,7 @@ export interface Door {
   closer?: boolean; reach?: number; held?: number; shutting?: boolean;
   /** v2.15.23 (the user: "click the lock to lock/unlock"): its key cylinder, in the leaf's own frame: its middle and the way it faces; keyed: it is locked: it opens
    *  from neither side, by knob or crossbar, until the cylinder unlocks it (v2.18.4, the user) */
-  lock?: { at: V3; out: V3; /** v2.20.6: the same bolt's thumbturn or second cylinder, on the leaf's other face */ back?: V3 }; keyed?: boolean;
+  lock?: { at: V3; out: V3; /** v2.20.6: the same bolt's thumbturn or second cylinder, on the leaf's other face */ back?: V3 }; keyed?: boolean; /** v2.20.7: how far the thumbturn is round, 0 to 1 (the page: door_view.ts) */ thrown?: number;
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
   valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1; /** v2.18.2: a button: how far (ft) it goes in along `axis` instead of turning */ push?: number };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */

@@ -291,7 +291,7 @@ for o in OPEN:
 # one's west and south; the other sides are the plenum's block walls), between the walls and columns 500 / 1000, 501 / 1001.  Unpainted (the user, v2.6.7)
 gs = 'A-A-10: "8" high conc. curb with 3\'-0" high guard rail over" (1 1/2" std pipe, ASSUMED make; unpainted inside the plenums, the user, v2.6.7)'
 GUARDS = [dict(pts=p_, base=round(TOP + 8 * IN, 4), h=3.0, mat='steel', src=gs) for sg in (-1, 1)
-          for p_ in ([[-90.8333, sg * 20.94], [-90.8333, sg * 38.98]], [[-88.96, sg * 39.75], [-67.105, sg * 39.75]])]      # (v2.20.1: the end posts 2 1/4" off the wall's parging and the columns' block)
+          for p_ in ([[-90.8333, sg * 20.94], [-90.8333, sg * 38.9]], [[-88.88, sg * 39.75], [-67.185, sg * 39.75]])]      # (v2.20.1: the end posts 2 1/4" off the wall's parging and the columns' block; v2.20.7: off the columns' parging)
 
 # ------------------------------------------------------------------ the corridor's north end and the lobby over the wall at El 264'-6"
 # v2.6.1 (A-A-10 in hand again; the user, v2.5.10: "same for b4"): the (+6") floor runs on east of the corridor as A-A-10 draws the room there: to

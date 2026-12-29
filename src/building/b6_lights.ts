@@ -9,7 +9,8 @@ import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
 import { Kit } from '../gen/kit';
-import { letter, braille, brailleWidth, textWidth } from '../gen/lettering';
+import { strutBar } from '../gen/hardware';
+import { letter, light, braille, brailleWidth, textWidth } from '../gen/lettering';
 import L from '../../data/tower_a/b6_lights_hung.json';
 import N from '../../data/tower_a/b6_signs.json';
 import B4 from '../../data/tower_a/b4_signs.json';
@@ -108,13 +109,13 @@ export function buildB6Lights(w: World): { notes: string[] } {
       if (one) twin(K); else reflector(K, w);
       for (const [k, [s, top]] of (f.stems ?? []).entries()) {
         const t = yOf(top) - yOf(f.y) - (one ? RISE - STRIP : 0), b = one ? STRIP : RISE, own = f.off !== undefined, box = k === 0 && !own, o = own ? (k ? 1 : -1) * i(f.off!) : 0;
-        K.turn([i(s), 0, o], 'y', [[b + i(0.25), i(0.34)], [t - i(box ? 3.33 : 1.95), i(0.34)]], WHITE, 'its stem', 'stem'); if (box) { K.box(i(s) - i(2.34), t - i(2.3), -i(2.34), i(s) + i(2.34), t, i(2.34), 'conduit_paint', 'the outlet box its stem hangs from, 4 11/16" square (v2.19.7: its conduits come in here)', 'outlet'); K.box(i(s) - i(2.34), t - i(2.38), -i(2.34), i(s) + i(2.34), t - i(2.3), i(2.34), WHITE, "the outlet box's cover", 'outlet'); } else K.turn([i(s), 0, o], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2.1)], [t, i(2.1)]], WHITE, 'its stem\'s canopy', 'stem');
+        K.turn([i(s), 0, o], 'y', [[b + i(0.25), i(0.34)], [t - i(box ? 3.33 : 1.95), i(0.34)]], WHITE, 'its stem', 'stem'); if (box) { K.box(i(s) - i(2.34), t - i(2.3), -i(2.34), i(s) + i(2.34), t, i(2.34), 'conduit_paint', 'the outlet box its stem hangs from, 4 11/16" square (v2.19.7: its conduits come in here)', 'outlet'); K.box(i(s) - i(2.34), t - i(2.38), -i(2.34), i(s) + i(2.34), t - i(2.3), i(2.34), WHITE, "the outlet box's cover", 'outlet'); } else K.turn([i(s), 0, o], 'y', [[t - i(1), i(1.2)], [t - i(0.4), i(2)], [t, i(2)]], WHITE, 'its stem\'s canopy', 'stem');
         stemFittings(K, i(s), b, t - i(box ? 2.38 : 1), o);
       }
       for (const q of f.rails ?? []) {   // (v2.17.0) E-A-2 note 6: from the structure, not from the ductwork
         const x = f.x + (X ? i(q.s) : 0), z1 = f.z + (X ? 0 : i(q.s)), R = new Kit(w, { o: [x, yOf(q.y), z1], z: q.ax === 'x' ? [1, 0, 0] : [0, 0, 1], y: UP, d: q.ax === 'x' ? [0, 0, 1] : [1, 0, 0] }, `${src}; E-A-2 note 6: the channel under the ductwork`, 'arch:light'), A = -q.a - 0.1, B = q.b + 0.1, C = i(1.625), h = i(0.8125);
-        R.box(A, -C, -h, B, -C + i(0.105), h, 'galv_deck', 'a channel, its web', 'channel'); for (const g of [-1, 1]) R.box(A, -C + i(0.105), Math.min(g * h, g * (h - i(0.105))), B, 0, Math.max(g * h, g * (h - i(0.105))), 'galv_deck', 'a channel, its flange', 'channel');
-        for (const [p, t] of [[-q.a, q.ta], [q.b, q.tb]]) { R.turn([p, 0, 0], 'y', [[-C - i(0.5), i(0.1875)], [-C - i(0.35), i(0.1875)]], 'galv_deck', 'its rod', 'channel'); R.turn([p, 0, 0], 'y', [[-C + i(0.42), i(0.1875)], [yOf(t) - yOf(q.y), i(0.1875)]], 'galv_deck', 'its rod', 'channel'); for (const [u, v] of [[-C - i(0.35), -C], [-C + i(0.105), -C + i(0.42)]]) R.prism([p, 0, 0], [1, 0, 0], [0, 0, 1], UP, hex(i(0.33)), u, v, 'steel', 'a nut of its rod', 'channel'); }
+        strutBar(R, [0, 0, 0], [1, 0, 0], [0, -1, 0], A, B, 1.625, 'galv_deck', 'a strut channel, 1 5/8"', 'channel');
+        for (const [p, t] of [[-q.a, q.ta], [q.b, q.tb]]) { R.turn([p, 0, 0], 'y', [[-C - i(0.6), i(0.1875)], [-C - i(0.45), i(0.1875)]], 'galv_deck', 'its rod', 'channel'); for (const [u, v] of [[-C - i(0.13), -C], [0, i(0.13)]]) R.box(p - i(0.8), u, -h, p + i(0.8), v, h, 'galv_deck', 'its square washer', 'channel'); R.turn([p, 0, 0], 'y', [[i(0.45), i(0.1875)], [yOf(t) - yOf(q.y), i(0.1875)]], 'galv_deck', 'its rod', 'channel'); for (const [u, v] of [[-C - i(0.45), -C - i(0.13)], [i(0.13), i(0.45)]]) R.prism([p, 0, 0], [1, 0, 0], [0, 0, 1], UP, hex(i(0.33)), u, v, 'steel', 'a nut of its rod', 'channel'); }
       }
       glow(n0, K.at(0, one ? -i(0.1) : 0, 0), [z[0] * i(23), 0, z[2] * i(23)], [d[0] * i(one ? 2 : 5.9), 0, d[2] * i(one ? 2 : 5.9)], [0, -1, 0], (one ? 5400 : 4600) * DIM, COOL, f.circuit, src);
     } else if (f.type === 'X-2') {
@@ -150,7 +151,7 @@ function sign(w: World, s: Sign) {
   if (stair) {   // the photograph's: the stair's name, FLOOR small, the floor's figures large, all from one left edge; a screw at each corner
     const L0 = (fl ? 1 : -1) * (W - i(1.2)), room = s.w - i(2.4), h = Math.min(i(1.5), room / textWidth(s.lines[0]));
     letter(F, s.lines[0], L0, H - i(1.2) - h, h, RAISED, 'black_paint', 'its letters', 'letter', fl, true);
-    letter(F, s.lines[1], L0, H - i(3.9), i(0.95), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
+    letter(F, light(s.lines[1]), L0, H - i(3.9), i(0.95), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
     letter(F, s.lines[2], L0, -H + i(1.2), i(4.4), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
     for (const a of [-1, 1]) for (const b of [-1, 1]) F.turn([a * (W - i(0.5)), b * (H - i(0.5)), 0], 'd', [[-RAISED, i(0.12)], [0, i(0.17)]], 'satin_chrome', 'a screw', 'screw');
   } else roomFace(F, s.lines, H, fl);

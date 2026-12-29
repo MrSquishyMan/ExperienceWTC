@@ -26,5 +26,8 @@ R = []
 for lev, y0, y1 in (('6', 241.8, 256), ('5', 256, 262.7)):
     r = raster(f'{sys.argv[1]}{lev}.pgm')
     for kind, v in (('room', 200), ('plenum', 120)):
-        B = boxes(r == v); R += [{'kind': kind, 'x0': int(b[0]), 'z0': int(b[1]), 'x1': int(b[2]), 'z1': int(b[3]), 'y0': y0, 'y1': 272 if kind == 'plenum' and y0 == 256 and b[2] <= -67 else y1} for b in B]; print(f'El {y0} - {y1}: {kind}: {len(B)} boxes, {sum((b[2]-b[0])*(b[3]-b[1]) for b in B)} sq ft of {(r == v).sum() / 16:.0f}')
+        B = boxes(r == v); R += [{'kind': kind, 'x0': int(b[0]), 'z0': int(b[1]), 'x1': int(b[2]), 'z1': int(b[3]), 'y0': y0, 'y1': 274 if kind == 'plenum' and y0 == 256 and b[2] <= -67 else y1} for b in B]; print(f'El {y0} - {y1}: {kind}: {len(B)} boxes, {sum((b[2]-b[0])*(b[3]-b[1]) for b in B)} sq ft of {(r == v).sum() / 16:.0f}')
+# (v2.20.7, the user: "FAI plenum sounds should continue up the shaft to the spaces on b4 (and ... follow up as we get to each floor)": B4's two fresh air intake plenums, each with the bay before the shaft it takes its air
+#  down to B5 by: their walls' faces, data/tower_a/b4_walls.json)
+for x0, z0, x1, z1 in ((-102, -89, -64, -21), (-64, -37, -50, -21), (-99, 21.75, -64, 102), (-64, 21, -50, 38)): R.append({'kind': 'plenum', 'x0': x0, 'z0': z0, 'x1': x1, 'z1': z1, 'y0': 262.7, 'y1': 274})
 json.dump({'src': 'tools/plans/b6_zones.py, off the raster of tools/plans/b6_paint.ts', 'zones': R}, open(sys.argv[2], 'w', newline='\n'), indent=0)

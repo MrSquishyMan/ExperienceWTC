@@ -53,8 +53,14 @@ const strike = (dur: number, hits: [number, number, [number, number, number][], 
 def('act_switch', false, () => [peakTo(strike(0.4, [[0.004, 0.45, [[620, 0.012, 1], [1480, 0.008, 0.5]], 0.5], [0.075, 1, [[165, 0.045, 1], [410, 0.03, 0.8], [1130, 0.016, 0.5], [2650, 0.008, 0.25]], 0.6]]), 0.5)]);
 def('act_breaker', false, () => [peakTo(strike(0.22, [[0.004, 0.3, [[1700, 0.006, 1]], 0.5], [0.035, 1, [[380, 0.016, 0.8], [980, 0.012, 1], [2350, 0.007, 0.6]], 0.9]]), 0.42)]);
 def('act_button', false, () => [peakTo(strike(0.25, [[0.004, 1, [[820, 0.009, 1], [1900, 0.006, 0.6]], 0.6], [0.12, 0.5, [[1050, 0.008, 1], [2300, 0.005, 0.5]], 0.5]]), 0.36)]);
-def('door_open', false, () => [peakTo(strike(0.35, [[0.004, 0.6, [[900, 0.008, 1], [2100, 0.006, 0.6]], 0.6], [0.09, 1, [[320, 0.02, 1], [1250, 0.01, 0.5]], 0.5]]), 0.3)]);
-def('door_shut', false, () => [peakTo(strike(0.6, [[0.004, 1, [[82, 0.07, 1], [175, 0.05, 0.7], [390, 0.02, 0.3]], 0.12], [0.05, 0.35, [[1100, 0.009, 1], [2400, 0.006, 0.5]], 0.5]]), 0.42)]);
+// v2.20.7 (the user: "the open/close click of the doors rn feels very hollow.. like if it were a more dense sound at the same volume and frequency"): a filled leaf and a full mortise case do not ring in one or two notes: each blow is
+//   many modes close together, in no whole numbers to one another, all of them gone in a few hundredths of a second, with a short dull thump of noise as deep as they; the same peak as before, about the same pitch
+const dense = (dur: number, hits: [number, number, number, number, number, number][]) => { const n = Math.round(SR * dur), d = new Float64Array(n);   // [at, loudness, its middle Hz, seconds to 1/e at the middle, the thump, the tick]
+  hits.forEach(([at, g, f, tau, thump, tick], j) => { ring(d, at, Array.from({ length: 13 }, (_, k): [number, number, number] => { const o = (k - 6) * 0.31 + 0.11 * Math.sin(5.3 * k + j), q = 2 ** o; return [f * q, tau * q ** -0.7, Math.exp(-((o / 1.25) ** 2)) * (0.75 + 0.25 * Math.sin(3.7 * k + 2 * j))]; }), g * 0.42);
+    for (const [hz, a, t0] of [[f * 0.8, thump, tau * 1.1], [f * 3.4, thump * 0.45, tau * 0.45], [3000, tick, 0.004]]) { const m = Math.min(n, Math.round(SR * t0 * 7)), b = band(m, hz, 0.6, 140 + 7 * j + Math.round(hz) % 5); for (let k = 0; k < m; k++) { const q = Math.round(at * SR) + k; if (q < n) d[q] += b[k] * a * g * Math.min(1, k / (SR * 0.0008)) * Math.exp(-k / SR / t0); } } });
+  for (let k = 0; k < SR * 0.02; k++) d[n - 1 - k] *= k / (SR * 0.02); return d; };
+def('door_open', false, () => [peakTo(dense(0.35, [[0.004, 0.45, 780, 0.012, 0.6, 0.3], [0.09, 1, 360, 0.024, 0.9, 0.22]]), 0.3)]);
+def('door_shut', false, () => [peakTo(dense(0.6, [[0.004, 1, 135, 0.055, 0.95, 0.07], [0.012, 0.4, 420, 0.022, 0.8, 0.1], [0.055, 0.3, 900, 0.011, 0.6, 0.35]]), 0.42)]);
 // v2.19.1.  A valve's wheel (the user: "more squeaky than rubbing carpet"): a dry stem in its packing sticks and slips: a squeal that starts and stops with the hand, its pitch wandering, a few
 // partials over it, hardly any rub under it; three of them
 ([[1, 1030, [[0.03, 0.42], [0.62, 1.05], [1.22, 1.62]]], [2, 1290, [[0.02, 0.6], [0.8, 1.02], [1.12, 1.6]]], [3, 870, [[0.03, 0.34], [0.46, 0.72], [1.0, 1.66]]]] as [number, number, [number, number][]][]).forEach(([k, f0, S]) => def(`act_valve_${k}`, false, () => {

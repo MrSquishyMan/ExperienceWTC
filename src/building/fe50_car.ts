@@ -12,6 +12,8 @@ import type { Control } from '../gen/lift';
 import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
 import { letter } from '../gen/lettering';
+import { plug } from '../gen/hardware';
+import { barrelNormal } from '../gen/mep';
 import { handset, phoneBase, phoneCord, REST } from '../gen/phone';
 
 const i = (v: number) => v / 12, UP: V3 = [0, 1, 0];
@@ -41,7 +43,10 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
     box(P, [x0, -0.25, d0], [x1, 0, d1], RUB, 'the floor\'s finish, joints as drawn (its kind ASSUMED: rubber sheet)', 'floor');
   }
   box(P, [-IN, -1.125, front], [IN, -0.25, back], 'plywood', 'the underlayment', 'under');
-  box(P, [-door, -1.125, 0], [door, 0, front], 'aluminum', 'the aluminum threshold', 'sill'); P.collide = false;
+  // (v2.20.7, the user: "should the interior aluminum plate of the elevator door threshold be grooved like the outer one": A-AB-223 K says "al. threshold" and draws no profile, A-AB-240 draws the landing's saddle ribbed: the same extrusion ASSUMED:
+  //  ribs 0.4" wide, 0.65" from one to the next, the leaves' gibs in a deeper groove)
+  { const TH = 'the aluminum threshold'; for (const [a, b] of [[0, 1.5], [1.95, front]]) box(P, [-door, -1.125, a], [door, -0.125, b], 'aluminum', TH, 'sill'); box(P, [-door, -1.125, 1.5], [door, -0.4, 1.95], 'aluminum', `${TH}, the groove the leaves run in`, 'sill');
+    for (const [a, b] of [[0, 0.45], [0.7, 1.5], ...Array.from({ length: 8 }, (_, k) => [1.95 + 0.65 * k, 2.35 + 0.65 * k]), [7.15, front]]) box(P, [-door, -0.125, a], [door, 0, b], 'aluminum', `${TH}: its ribs`, 'sill'); } P.collide = false;
   box(P, [-half, -floor, 0], [half, -1.125, deep], ST, 'the platform\'s plate, 1/4"', 'plate');
   const chan = (x0: number, x1: number, d0: number, d1: number, what: string) => {   // a 6" channel laid along x or d, its web on the first line given
     const y0 = -floor - 6, y1 = -floor;
@@ -151,15 +156,16 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
   for (const s of [-1, 1]) box(F, [s * door, 0, 3.125], [s * (door + t), head, front - t], SS, 'a stainless steel jamb, 4 1/2" deep', 'jamb');
   box(F, [-door, head, 3.125], [door, head + t, front - t], SS, 'the head\'s stainless steel soffit', 'jamb'); box(F, [-door, head, front - t], [door, ceil, front], SS, 'the stainless steel transom', 'panel');
   F.collide = false;
-  // the read-out: a stainless plate 8" x 4 1/2", an up and a down jewel, its floor in red bars (v2.19.13, the user: "the lettering above the door should also be a red-segmented screen"; A-AB-225 rev 1, full size, has three wheels behind a projecting face)
-  const R = new Kit(w, { o: [O[0], O[1] + i(96.8), O[2] - i(front)], z: [-1, 0, 0], y: UP, d: [0, 0, 1] }, 'A-AB-225 rev 1, "floor indicator", freight elevators 48, 49, 50', 'elev:fe50:car:readout');
-  R.box(-i(4), -i(2.25), -i(0.08), i(4), i(2.25), 0, SS, 'its plate, 8" x 4 1/2"', 'plate');
-  const jewel = (x: number, up: number) => {
-    for (let k = 0; k < 6; k++) { const a0 = -1 + k / 3, a1 = a0 + 1 / 3, W2 = (a: number) => 0.38 * Math.sqrt(Math.max(0, 1 - a * a)); R.prism([i(x), 0, 0], [1, 0, 0], UP, [0, 0, 1], [[-i(W2(a0)), i(0.62 * a0)], [i(W2(a0)) + 1e-6, i(0.62 * a0)], [i(W2(a1)) + 1e-6, i(0.62 * a1)], [-i(W2(a1)), i(0.62 * a1)]], -i(0.2), -i(0.08), 'lens_milk', `the jewel, ${up > 0 ? 'up' : 'down'}`, up > 0 ? 'up' : 'down'); }
-    R.prism([i(x), 0, 0], [1, 0, 0], UP, [0, 0, 1], [[-i(0.17), -up * i(0.38)], [i(0.17), -up * i(0.38)], [i(0.05), up * i(0.4)], [-i(0.05), up * i(0.4)]], -i(0.28), -i(0.2), BK, 'the arrow on the jewel', 'mark');
-  };
-  jewel(-2.5, 1); jewel(2.5, -1);
-  R.box(-i(1.05), -i(0.66), -i(0.2), i(1.05), i(0.66), -i(0.08), BK, 'the read-out\'s window', 'window'); figures(w, R, 0, 0, 0.38, 0.23, 0.68, 0.05, 0.2, glow);
+  // the read-out (v2.20.7, the user, with two photographs of cars at 56 and 100: "the elevator upgrades that brought the red segmented displays also got rid of the interior up/down arrow lanterns and were implemented into the segmented display"):
+  // one black window flush in the transom, a thin bright line round it, the arrow of the car's way at its left, the figures leaning a little, all in red.  Measured on the photographs by the door's leaves: some 11 1/2" x 3 7/8"; till then A-AB-225
+  // rev 1's plate of 1968 with its two jewels
+  const RW = 5.75, RH = 1.95, R = new Kit(w, { o: [O[0], O[1] + i(96.8), O[2] - i(front)], z: [-1, 0, 0], y: UP, d: [0, 0, 1] }, 'the user, 2026-12-29 (photographs of the cars\' floor displays); its size measured on them', 'elev:fe50:car:readout');
+  for (const [x0, y0, x1, y1] of [[-RW, RH - 0.06, RW, RH], [-RW, -RH, RW, -RH + 0.06], [-RW, -RH + 0.06, -RW + 0.06, RH - 0.06], [RW - 0.06, -RH + 0.06, RW, RH - 0.06]]) R.box(i(x0), i(y0), -i(0.03), i(x1), i(y1), 0, SS, 'the line round its window', 'plate');
+  R.box(-i(RW - 0.06), -i(RH - 0.06), -i(0.015), i(RW - 0.06), i(RH - 0.06), 0, BK, 'the read-out\'s window', 'window'); figures(w, R, 1.95, 0, 1.2, 0.58, 2.05, 0.115, 0.015, glow, 0.16);
+  for (const s of [1, -1]) {   // the arrow: a shaft and a head of two strokes, up and down in one place: the same bars but for the head's, so that only the lit ones are seen
+    const o1 = -i(s > 0 ? 0.03 : 0.1), o0 = o1 - i(0.01), A = 'the arrow of the car\'s way in its read-out', x = i(-4.1), piece = (P: P2[]) => R.prism([x, 0, 0], [1, 0, 0], UP, [0, 0, 1], (s > 0 ? P : P.map(([a, b]): P2 => [a, -b]).reverse()).map(([a, b]): P2 => [i(a), i(b)]), o0, o1, 'lens_amber', A, s > 0 ? 'up' : 'down');
+    piece([[-0.085, -1.15], [0.085, -1.15], [0.085, 0.95], [-0.085, 0.95]]); piece([[0, 1.32], [-0.7, 0.46], [-0.57, 0.34], [0, 1.06]]); piece([[0, 1.32], [0, 1.06], [0.57, 0.34], [0.7, 0.46]]);
+  }
 
   // ---------------------------------------------------------------- the ceiling: 4 x 4 panels on furring, the hinged emergency exit over the back, the 1 1/2" slot of the exhaust air; the light trough
   const E = kit('A-AB-224 reflected ceiling plan, A-AB-223 K, M', 'ceiling'), CE = 'a ceiling panel, 1", joints as drawn (its finish ASSUMED: white)';
@@ -239,10 +245,10 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
 
 /** v2.19.13: three figures of seven bars each, their middle at x, y (inches): h: half a figure's height, u: half its width, g: from figure to figure, th: half a bar's thickness, o: how far the window's face stands out;
  *  the bars of the same place in every read-out of the car light together (src/gen/lift.ts BARS); those that are out are just seen */
-function figures(w: World, K: Kit, x: number, y: number, h: number, u: number, g: number, th: number, o: number, glow: Record<string, Solid[]>) {
+function figures(w: World, K: Kit, x: number, y: number, h: number, u: number, g: number, th: number, o: number, glow: Record<string, Solid[]>, lean = 0) {   // (lean: how far a figure leans to the right, its height by this)
   for (let d = 0; d < 3; d++) for (const [k, dx, dy, up] of [['a', 0, h, 0], ['b', u, h / 2, 1], ['c', u, -h / 2, 1], ['d', 0, -h, 0], ['e', -u, -h / 2, 1], ['f', -u, h / 2, 1], ['g', 0, 0, 0]] as const) {
     const l = (up ? h : u * 2) / 2 - 0.018, P: P2[] = [[-l, 0], [-l + th, -th], [l - th, -th], [l, 0], [l - th, th], [-l + th, th]], n = w.solids.length;
-    K.prism([i(x + (d - 1) * g + dx), i(y + dy), 0], up ? [0, 1, 0] : [1, 0, 0], up ? [-1, 0, 0] : [0, 1, 0], [0, 0, 1], P.map(([a, c]): P2 => [i(a), i(c)]), -i(o + 0.02), -i(o), 'lens_amber', 'a bar of the floor\'s read-out', 'bar'); (glow[`s${d}${k}`] ??= []).push(...w.solids.slice(n));
+    K.prism([i(x + (d - 1) * g + dx + dy * lean), i(y + dy), 0], up ? [0, 1, 0] : [1, 0, 0], up ? [-1, 0, 0] : [0, 1, 0], [0, 0, 1], P.map(([a, c]): P2 => [i(a), i(up ? c - a * lean : c)]), -i(o + 0.02), -i(o), 'lens_amber', 'a bar of the floor\'s read-out', 'bar'); (glow[`s${d}${k}`] ??= []).push(...w.solids.slice(n));
   }
 }
 /** one leaf of the car's door, on a workbench whose origin is the opening's middle at the floor, on the platform's front edge (A-AB-223 K: hollow metal, stainless steel to the car, sound deadened) */
@@ -252,7 +258,7 @@ export function carLeaf(wb: World, s: number) {
   K.collide = true; box([s * 0.07, 0.25, 1.15], [s * (W + 0.9), 91, 2.3], BK, 'a leaf, hollow metal, sound deadened', 'leaf'); K.collide = false;
   box([s * 0.07, 0.25, 2.3], [s * (W + 0.9), 91, 2.4], SS, 'a leaf\'s stainless steel face to the car', 'face'); box([s * 0.1, 3, 2.4], [s * 1.3, 88, 2.85], RUB, 'the safety shoe on a leaf\'s leading edge', 'shoe');
   for (const e of [5.4, 19.2]) { box([s * e - 1.5, 91, 1.55], [s * e + 1.5, 94, 1.8], ST, 'a leaf\'s hanger', 'hanger'); K.turn([i(s * e), i(93.32), 0], 'd', [[i(0.95), i(1.1)], [i(1.55), i(1.1)]], BK, 'its roller', 'hanger'); }
-  for (const e of [4, W - 4]) box([s * e - 1.5, 0.02, 1.6], [s * e + 1.5, 0.25, 1.85], BK, 'a leaf\'s gib, over the threshold\'s groove', 'gib');
+  for (const e of [4, W - 4]) box([s * e - 1.5, -0.3, 1.6], [s * e + 1.5, 0.25, 1.85], BK, 'a leaf\'s gib, in the threshold\'s groove', 'gib');
   if (s > 0) for (const x of [13, 15.5]) box([x, 58, -0.35], [x + 0.25, 74, 1.15], ST, 'the vane that takes the hoistway door along', 'vane');
 }
 /** the governor's rope: a loop beside the car, its weighted sheave in the pit, the arm on the crosshead that it is tied to (Manual No. 20, figure 1.13; its sizes ASSUMED) */
@@ -292,26 +298,28 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
   const add = (id: string, label: string, p: V3, o: V3, r: number, first: number, more: Partial<Control> = {}) => out.push({ id, label, at: p, out: o, r: i(r), parts: w.solids.slice(first), ...more });
   /** v2.19.1 (the user: "curved-recessed buttons with flat text"; FE50_IMG_2028): a bright ring standing proud, in it a black cap hollowed like a dish, its letters painted flat on it.  -> its cap's first piece */
   const dish = (k: Kit, x: number, y: number, r: number, text: string, h: number, what: string, tag: string) => {
-    const N = 16, tn = Math.tan(Math.PI / N), at = [i(x), i(y), 0] as V3, sector = (q: number, r0: number, r1: number, front: [number, number], backAt: number, mat: string, w2: string, tg: string) => {   // (its front from front[0] at r0 to front[1] at r1)
+    const N = 32, tn = Math.tan(Math.PI / N), at = [i(x), i(y), 0] as V3, sector = (q: number, r0: number, r1: number, front: [number, number], backAt: number, mat: string, w2: string, tg: string) => {   // (its front from front[0] at r0 to front[1] at r1)
       const a = 2 * Math.PI * q / N, sl = (front[1] - front[0]) / (r1 - r0), l = Math.hypot(1, sl); k.prism(at, [Math.cos(a), Math.sin(a), 0], [-Math.sin(a), Math.cos(a), 0], [0, 0, 1], [[i(r0), -i(r0) * tn], [i(r1), -i(r1) * tn], [i(r1), i(r1) * tn], [i(r0), i(r0) * tn]], -i(Math.max(...front)), -i(backAt), mat, w2, tg, Math.abs(sl) < 1e-6 ? [] : [[-sl / l, 0, -1 / l, i(front[0] - sl * r0) / l]]);
     };
     for (let q = 0; q < N; q++) { sector(q, r + 0.015, r + 0.1, [0.27, 0.24], 0, SS, `${what}: its ring`, 'ring'); }
-    const n = w.solids.length; for (let q = 0; q < N; q++) { sector(q, r * 0.86, r, [0.15, 0.22], 0.03, BK, `${what}: its cap`, tag); sector(q, r * 0.68, r * 0.86, [0.125, 0.15], 0.03, BK, `${what}: its cap`, tag); }
-    k.turn(at, 'd', [[-i(0.125), i(r * 0.68 / Math.cos(Math.PI / N))], [-i(0.03), i(r * 0.68 / Math.cos(Math.PI / N))]], BK, `${what}: its cap`, tag);
-    flat(k, text, x, y - h / 2, h, 0.125, 'enamel', `${what}: its letters`, `${tag}:letter`); return n;
+    for (const s of w.solids.slice(-N)) s.smooth = barrelNormal(k.at(...at), k.f.d);
+    // (v2.20.7, the user: "the inflected elevator buttons still have a countable number of faces": the cap one round piece, its hollow in the way it takes the light: at its rim it leans in 24 degrees, flat in the middle)
+    const n = w.solids.length, C = k.at(...at), D3 = k.f.d, was = k.fine; k.fine = true; k.turn(at, 'd', [[-i(0.17), i(r + 0.015)], [-i(0.03), i(r + 0.015)]], BK, `${what}: its cap`, tag); k.fine = was;
+    for (const s of w.solids.slice(n)) { s.prof = undefined; s.smooth = (P, Q) => { if (Q[0] * D3[0] + Q[1] * D3[1] + Q[2] * D3[2] > -0.9) return null; const v = [0, 1, 2].map(j => P[j] - C[j]), a = v[0] * D3[0] + v[1] * D3[1] + v[2] * D3[2], e = v.map((q, j) => q - a * D3[j]), l = Math.hypot(...e), t = 0.45 * Math.min(1, l / i(r)) ** 2; if (l < 1e-6) return null; const m = [0, 1, 2].map(j => -D3[j] - t * e[j] / l), h2 = Math.hypot(...m); return m.map(q => q / h2) as V3; }; }
+    flat(k, text, x, y - h / 2, h, 0.17, 'enamel', `${what}: its letters`, `${tag}:letter`); return n;
   };
   /** letters painted on a face that stands `o` before the frame's */
   const flat = (k: Kit, s: string, x: number, y: number, h: number, o: number, ink: string, what: string, tag: string) => letter(new Kit(w, { ...k.f, o: k.at(0, 0, -i(o + 0.012)), d: k.f.d.map(v => -v) as V3 }, k.src, k.tag), s, i(x), i(y), i(h), i(0.012), ink, what, tag, false, false, true);
   /** a button that stands out: a ring, a round head on it, its letters flat on its front */
   const proud = (k: Kit, x: number, y: number, r: number, o: number, text: string, h: number, what: string, tag: string) => {
     k.fine = true; k.turn([i(x), i(y), 0], 'd', [[-i(0.2), i(r + 0.1)], [-i(0.14), i(r + 0.16)], [0, i(r + 0.16)]], SS, `${what}: its ring`, 'ring'); const n = w.solids.length, m = BK, R = r;
-    k.turn([i(x), i(y), 0], 'd', [[-i(o), i(R - 0.07)], [-i(o - 0.07), i(R)], [-i(0.2), i(R)]], m, `${what}: its head`, tag); k.fine = false;
+    k.turn([i(x), i(y), 0], 'd', [[-i(o), i(R - 0.09)], [-i(o - 0.025), i(R - 0.04)], [-i(o - 0.08), i(R)], [-i(0.2), i(R)]], m, `${what}: its head`, tag); k.fine = false;
     const L = text.split('/'); L.forEach((s, j) => flat(k, s, x, y + (L.length - 1 - 2 * j) * h * 0.66 - h / 2, h, o, 'enamel', `${what}: its letters`, `${tag}:letter`)); return n;
   };
   /** a round button: a bright ring, a black cap, its letters */
   const button = (k: Kit, x: number, y: number, r: number, text: string, h: number, what: string, tag: string, cap = BK, ink = 'enamel') => {
     k.turn([i(x), i(y), 0], 'd', [[-i(Z), i(r + 0.1)], [0, i(r + 0.1)]], SS, `${what}: its ring`, 'ring'); const n = w.solids.length;
-    k.turn([i(x), i(y), 0], 'd', [[-i(0.2), i(r)], [-i(Z), i(r)]], cap, `${what}: its cap`, tag);
+    k.turn([i(x), i(y), 0], 'd', [[-i(0.2), i(r - 0.05)], [-i(0.17), i(r)], [-i(Z), i(r)]], cap, `${what}: its cap`, tag);
     if (text) { const q = new Kit(w, { o: k.at(0, 0, -i(0.2)), z: k.f.z, y: UP, d: k.f.d }, k.src, k.tag), L = text.split('/'); L.forEach((s, j) => letter(q, s, i(x), i(y + (L.length - 1 - 2 * j) * h * 0.62 - h / 2), i(h), i(Z), ink, `${what}: its letters`, `${tag}:letter`, false)); }
     return n;
   };
@@ -348,8 +356,8 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
   const M = new Kit(w, { o: o2, ...b2 }, S2, 'elev:fe50:car:service'), at2 = (x: number, y: number, d: number): V3 => [o2[0] - i(x), o2[1] + i(y), o2[2] + i(d)], raise = (k: Kit, d: number) => new Kit(w, { o: k.at(0, 0, i(d)), ...b2 }, k.src, k.tag);
   /** a switch turned by a key: a round face, the key's slot on a plug that turns */
   const key = (k: Kit, x: number, y: number, d: number, id: string, label: string, r = 0.36) => {
-    k.turn([i(x), i(y), i(d)], 'd', [[-i(Z), i(r)], [0, i(r)]], SS, `${label}: its keyswitch`, 'key'); const n = w.solids.length;
-    k.turn([i(x), i(y), i(d - Z)], 'd', [[-i(0.08), i(r * 0.62)], [0, i(r * 0.62)]], 'brass', `${label}: the plug`, id); box(k, [x - 0.03, y - r * 0.45, d - Z - 0.16], [x + 0.03, y + r * 0.45, d - Z - 0.08], BK, `${label}: the keyhole`, id);
+    k.turn([i(x), i(y), i(d)], 'd', [[-i(Z), i(r - 0.04)], [-i(Z - 0.03), i(r)], [0, i(r)]], SS, `${label}: its keyswitch`, 'key'); const n = w.solids.length;
+    plug(k, i(x), i(y), i(d - Z), -1, r * 0.66, 0.06, 'brass', label, id, BK);
     add(id, label, at2(x, y, d - 0.2), NO, 0.7, n);
   };
   const lamp = (k: Kit, x: number, y: number, d: number, id: string, mat = 'lens_milk') => k.turn([i(x), i(y), i(d)], 'd', [[-i(0.15), i(0.12)], [-i(Z), i(0.2)], [0, i(0.2)]], mat, 'a pilot light', id);
@@ -359,7 +367,7 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
   const { fp } = b, PY1 = 77, FP = 'the firemen\'s emergency panel, 10 3/8" wide', T1 = raise(M, -0.1), h0 = fp.w / 2, DB = 3.3, IB = 'the box behind the firemen\'s panel (ASSUMED)';
   for (const s of [-1, 1]) box(M, [s * h0, fp.y0, 0], [s * (h0 - 0.06), fp.y1, DB], 'galv_deck', IB, 'fbox'); for (const [a, c] of [[fp.y0, fp.y0 + 0.06], [fp.y1 - 0.06, fp.y1]]) box(M, [-h0 + 0.06, a, 0], [h0 - 0.06, c, DB], 'galv_deck', IB, 'fbox'); box(M, [-h0 + 0.06, fp.y0 + 0.06, DB - 0.06], [h0 - 0.06, fp.y1 - 0.06, DB], 'galv_deck', IB, 'fbox');
   { const Q = raise(M, DB - 0.06), TS = 'the terminal strip: the speaker\'s, the keyswitches\' (ASSUMED)'; box(Q, [-3.6, 71.2, -0.5], [3.6, 72.3, 0], BK, TS, 'fbox'); for (let k = 0; k < 9; k++) for (const y of [71.45, 72.05]) Q.turn([i(-3.2 + 0.8 * k), i(y), 0], 'd', [[-i(0.6), i(0.13)], [-i(0.5), i(0.13)]], 'brass', TS, 'fbox');
-    box(Q, [-3.2, 61.2, -1.5], [1.6, 65, 0], 'panel_grey', 'the intercom\'s amplifier (ASSUMED)', 'fbox'); flat(Q, 'INTERCOM', -0.8, 63.6, 0.4, 1.5, 'enamel', 'the intercom\'s amplifier: its name', 'fbox');
+    box(Q, [-3.2, 61.2, -1.5], [1.6, 65, 0], 'panel_grey', 'the intercom\'s amplifier (ASSUMED)', 'fbox'); flat(Q, 'INTERCOM', -0.8, 63.6, 0.4, 1.57, 'enamel', 'the intercom\'s amplifier: its name', 'fbox');
     for (let k = 0; k < 6; k++) box(Q, [-3.24 + 0.8 * k, 65, -0.36], [-3.16 + 0.8 * k, 71.2, -0.28], ['black_paint', 'sign_red', 'enamel', 'chw_green', 'sign_red', 'rubber'][k], 'a wire from the amplifier to the strip', 'fbox'); }
   const nf = w.solids.length; box(M, [-5.2, 59.1, -0.1], [5.2, PY1, 0], SS, FP, 'fpanel');
   for (let a = -4; a <= 4; a++) for (let c = -4; c <= 4; c++) if (a * a + c * c < 18) box(T1, [a * 0.3 - 0.06, 66.7 + c * 0.3 - 0.06, -Z], [a * 0.3 + 0.06, 66.7 + c * 0.3 + 0.06, 0], BK, 'a hole of the microphone and speaker', 'grille');
@@ -370,7 +378,7 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
   // (its back: the speaker's basket, cone and magnet; the keyswitches' bodies; the wires' bundle to its hinge; the hinge)
   M.fine = true; M.turn([0, i(66.7), 0], 'd', [[0.002, i(1.75)], [i(0.18), i(1.75)], [i(0.2), i(1.6)], [i(1.0), i(0.8)], [i(1.02), i(0.95)], [i(1.7), i(0.95)]], BK, 'the speaker behind the panel (ASSUMED)', 'fpanel'); M.fine = false;
   for (const x of [-0.1, 2.65]) { M.turn([i(x), i(61.4), 0], 'd', [[0.002, i(0.34)], [i(1.1), i(0.34)]], 'brass', 'a keyswitch\'s body (ASSUMED)', 'fpanel'); box(M, [x - 0.4, 61, 1.1 / 1], [x + 0.4, 61.8, 1.6], BK, 'a keyswitch\'s contacts (ASSUMED)', 'fpanel'); }
-  for (const [x, y, c] of [[-0.3, 61.9, 'sign_red'], [2.4, 62.1, 'enamel'], [-0.9, 66.5, 'black_paint']] as const) box(M, [-4.5, y, 0.12], [x, y + 0.08, 0.2], c, 'a wire to the panel\'s hinge side (ASSUMED)', 'fpanel'); box(M, [-4.62, 61.9, 0.05], [-4.42, 70.6, 0.25], BK, 'the wires, tied along the hinge (ASSUMED)', 'fpanel');
+  for (const [x, y, c] of [[-0.3, 61.9, 'sign_red'], [2.4, 62.1, 'enamel'], [-1.78, 66.5, 'black_paint']] as const) box(M, [-4.42, y, 0.12], [x, y + 0.08, 0.2], c, 'a wire to the panel\'s hinge side (ASSUMED)', 'fpanel'); box(M, [-4.62, 61.9, 0.05], [-4.42, 70.6, 0.25], BK, 'the wires, tied along the hinge (ASSUMED)', 'fpanel');
   for (const y of [61.5, 74]) M.turn([-i(5.2), 0, -i(0.16)], 'y', [[i(y), i(0.09)], [i(y + 1.6), i(0.09)]], SS, 'the panel\'s hinge (ASSUMED)', 'fpanel');
   const n1 = w.solids.length, on: Partial<Control> = { rides: 'fpanel' }; { const own = w.solids.slice(nf, n1); key(T1, -0.1, 61.4, 0, 'fire', 'firemen\'s emergency'); key(T1, 2.65, 61.4, 0, 'limit', 'floor limit (after 6 PM not below B1)'); const rings = w.solids.slice(n1).filter(s => /:key$/.test(s.tag));
     for (const c of out.slice(-2)) Object.assign(c, on); out.push({ id: 'fpanel', label: 'the firemen\'s panel', at: at2(0, 69, -0.1), out: NO, r: i(3), parts: [...own, ...rings], both: true, swing: { pivot: at2(-5.2, 69, -0.16), axis: [0, -1, 0], angle: 100 * Math.PI / 180 } }); }
@@ -378,7 +386,7 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
   const CB = 'the service cabinet, 6 3/8" x 18"', { cab, tel } = b, D = 3.4, h = cab.w / 2, dp = 1.1;
   for (const s of [-1, 1]) box(M, [s * h, cab.y0, 0], [s * (h - 0.08), cab.y1, D], ST, `${CB}: its box`, 'cabinet'); box(M, [-h + 0.08, cab.y0, 0], [h - 0.08, cab.y0 + 0.08, D], ST, `${CB}: its box`, 'cabinet'); box(M, [-h + 0.08, cab.y1 - 0.08, 0], [h - 0.08, cab.y1, D], ST, `${CB}: its box`, 'cabinet');
   box(M, [-h + 0.08, cab.y0 + 0.08, dp], [h - 0.08, cab.y1 - 0.08, dp + 0.1], SS, `${CB}: the switches' plate`, 'cabinet'); const G = raise(M, dp), yy = (px: number) => 56 - (px - 452) / 23.5, xx = (k: number) => k * 1.72;
-  button(G, 0, yy(485), 0.3, '', 0, 'the fan\'s SPEED switch', 'speed'); { const n = w.solids.length; box(G, [-0.06, yy(485) - 0.05, -0.28], [0.06, yy(485) + 0.27, -0.2], 'enamel', 'the SPEED switch\'s pointer', 'speed'); add('speed', 'fan speed', at2(0, yy(485), dp - 0.3), NO, 0.7, n); } words(G, 'SPEED', 0, yy(485) + 0.5, 0.16);
+  button(G, 0, yy(485), 0.34, '', 0, 'the fan\'s SPEED switch', 'speed'); { const n = w.solids.length; box(G, [-0.03, yy(485) + 0.02, -0.28], [0.03, yy(485) + 0.23, -0.2], 'enamel', 'the SPEED switch\'s pointer', 'speed'); add('speed', 'fan speed', at2(0, yy(485), dp - 0.3), NO, 0.7, n); } words(G, 'SPEED', 0, yy(485) + 0.5, 0.16);
   lamp(G, -0.55, yy(515), 0, 'pilot'); lamp(G, 0.55, yy(515), 0, 'pilot');
   for (const [k, id, name, label] of [[-1, 'insp', 'INSP', 'inspection'], [0, 'fan', 'FAN', 'fan'], [1, 'light', 'LIGHT', 'car light']] as const) { key(G, xx(k), yy(550), 0, id, label); words(G, name, xx(k), yy(550) + 0.5, 0.16); }
   for (const [k, id, name, label] of [[-1, 'up', 'U', 'up (hold)'], [0, 'nonstop', 'NON/STOP', 'nonstop (hold)'], [1, 'down', 'D', 'down (hold)']] as const) { const n = button(G, xx(k), yy(607), 0.5, name, name.length > 1 ? 0.2 : 0.4, `the ${id.toUpperCase()} button`, id); add(id, label, at2(xx(k), yy(607), dp - 0.2), NO, 0.8, n); }

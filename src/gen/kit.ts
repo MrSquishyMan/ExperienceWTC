@@ -9,6 +9,8 @@ export interface Frame { o: V3; z: V3; y: V3; d: V3 }
 /** a hole in a strip of bent sheet: along the sheet's length [l0, l1], across the strip (from its start) [a0, a1] */
 export type Hole = [number, number, number, number];
 const N = 24;   // a turned piece's sides
+/** v2.20.7 (the user: buttons, switches, locks "still have a countable number of faces"): what the hand meets is always turned with 48 */
+const HAND = /^(knob|handle|button|key|cylinder|lock|bezel|switch|ring|exit|cock|hub|pull|phone|mute|station|plug|speed|insp|ind|ann|gen|att|fire|limit|fan|light|up|down|open|close|call|stop|nonstop)$/;
 
 export class Kit {
   collide = false;
@@ -49,7 +51,7 @@ export class Kit {
       for (let k = 0; k < N; k++) { if (round && k % (N / 4) === 0) continue; const t = 2 * Math.PI * k / N; cuts.push([Math.cos(t), Math.sin(t), sl, c0]); }
       if (cut) cuts.push([cut[0], cut[1], 0, cut[2]]);
       const m = (p[0] + q[0]) / 2;
-      if ((this.fine || R > 0.2 && /^(mech|elec|fp|plumb)/.test(this.tag)) && !cut) {   // (v2.18.4: the machines' thick ones always)
+      if ((this.fine || HAND.test(tag) && R > 0.008 || R > 0.2 && /^(mech|elec|fp|plumb)/.test(this.tag)) && !cut) {   // (v2.18.4: the machines' thick ones always)
         for (const h of [1, -1]) {
           const half: Plane[] = [];
           for (let k = -12; k <= 12; k++) { if (round && k % 12 === 0) continue; const t = 2 * Math.PI * k / 48; half.push([h * Math.cos(t), Math.sin(t), sl, c0 - Math.cos(t) * R / 2]); }

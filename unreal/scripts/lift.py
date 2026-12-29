@@ -33,7 +33,7 @@ def steps():
     view([X0, piv[1] + 4.6 * FT, EYE], [X0 - 25, piv[1], floor + 4 * FT], False); yield 1.0; h = pawn.get_hint(); u = pawn.use(); yield 0.3
     check('the hoistway doors do not open by hand', h == '' and o() == 0, f'hint {h!r}'); shot('1_lobby'); yield 0.4
     p, q = before(C['hall']); view(p, q, False); yield 0.9; h = pawn.get_hint(); n = lift.get_chimes(); pawn.use(); yield 0.35
-    check('the hall button calls it', h.endswith('call the elevator') and lift.get_chimes() == n + 1 and lit('lantern') and lit('b6') and 0 < o() < 1, f'hint {h!r}, {o():.2f}'); view([X0 + 20, piv[1] + 7 * FT, EYE], [X0, piv[1], floor + 5.2 * FT]); yield 0.15; shot('2_opening'); yield 1.2
+    check('the hall button calls it', h.endswith('call the elevator') and lift.get_chimes() == n and lit('lantern') and lit('b6') and 0 < o() < 1, f'hint {h!r}, {o():.2f}'); view([X0 + 20, piv[1] + 7 * FT, EYE], [X0, piv[1], floor + 5.2 * FT]); yield 0.15; shot('2_opening'); yield 1.2
     check('both leaves stand open, the call answered', o() > 0.999 and mate.get_open() > 0.999 and not lit('b6') and lit('lantern')); shot('3_open'); yield 0.4
     # in through the door on its feet
     view([X0, piv[1] + 3.2 * FT, EYE], [X0, piv[1] - 6 * FT, EYE - 20], False); yield 0.3; pawn.drive(1.0, 0.0, False, False, False); yield 1.5; pawn.drive(0.0, 0.0, False, False, False); yield 0.4; e = pawn.get_actor_location()
@@ -137,7 +137,7 @@ def steps():
     yield from look('hkey'); yield 0.35; h = pawn.get_hint(); pawn.use(); yield 1.5; a = o(); shot('17_key'); yield 0.4; pawn.use(); lift.press('hall'); yield 0.5; k = lift.get_chimes()
     check("the key opens the hoistway door, not all the way", h == 'E   open the hoistway door with its key' and abs(a - 0.88) < 0.01, f'{h!r}, {a:.2f}'); yield 0.3
     if o() > 0.5: lift.press('hkey')
-    yield 1.6; check('shut with the key again', o() == 0, f'{o():.2f}'); n = lift.get_chimes(); lift.press('hall'); yield 1.4; check('and in service again', lift.get_chimes() == n + 1 and o() > 0.999, f'{o():.2f}'); yield 8.0
+    yield 1.6; check('shut with the key again', o() == 0, f'{o():.2f}'); n = lift.get_chimes(); lift.press('hall'); yield 1.4; check('and in service again', lift.get_chimes() == n and o() > 0.999, f'{o():.2f}'); yield 8.0
     # the emergency exit: from the cab, looked up at; through it onto the roof
     ceil, roof = floor + 102.125 / 12 * FT, floor + 104.625 / 12 * FT; H = C['hatch']['at']; e0 = [H[0], H[1] + 1.6 * FT, EYE]; view(e0, H, False); yield 0.4; view(e0, H, False); yield 0.35; h = pawn.get_hint(); pawn.use(); yield 1.8
     check('the emergency exit opens from the cab', h == 'E   open the emergency exit' and on('hatch'), repr(h)); view(e0, [H[0], H[1], roof], False); shot('18_hatch'); yield 0.4

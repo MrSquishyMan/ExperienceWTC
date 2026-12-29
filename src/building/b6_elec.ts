@@ -10,6 +10,7 @@ import { World } from '../world/world';
 import type { Plane } from '../world/cutgeom';
 import { Kit } from '../gen/kit';
 import { mover, type Door } from '../gen/door';
+import { arc, keyIn, plug, rotary, selector, strutBar } from '../gen/hardware';
 import { letter, textWidth } from '../gen/lettering';
 import { inch as i, add, sub, dot, cross, len, unit, pipeRun, hangLater, OD } from '../gen/mep';
 import P from '../../data/tower_a/b6_power.json';
@@ -32,8 +33,8 @@ export function handle(w: World, K: Kit, z: number, y: number, d: number, build:
 }
 /** v2.18.2: a push button: its ring stays, its cap goes in */
 const button = (w: World, K: Kit, z: number, y: number, mat: string, what: string, label: string, id: string, kind: Kind, on: boolean) => {
-  K.turn([z, y, 0], 'd', [[0, i(0.74)], [i(0.12), i(0.74)], [i(0.2), i(0.68)]], 'satin_chrome', `${what}'s ring`, 'button');
-  handle(w, K, z, y, i(0.2), H => { H.turn(O, 'd', [[0, i(0.54)], [i(0.3), i(0.54)], [i(0.36), i(0.47)]], mat, what, 'button'); }, 'd', 0, label, id, kind, on, 'E', i(0.24));
+  K.turn([z, y, 0], 'd', [[0, i(0.76)], [i(0.1), i(0.76)], [i(0.16), i(0.73)], [i(0.2), i(0.66)]], 'satin_chrome', `${what}'s ring`, 'button');
+  handle(w, K, z, y, i(0.2), H => { H.turn(O, 'd', [[0, i(0.54)], [i(0.27), i(0.54)], [i(0.32), i(0.515)], [i(0.355), i(0.45)], [i(0.37), i(0.34)]], mat, what, 'button'); }, 'd', 0, label, id, kind, on, 'E', i(0.24));
 };
 /** v2.18.2: a little lamp that burns while `circuit` does (WTCPlant) */
 const pilot = (K: Kit, z: number, y: number, d: number, r: number, circuit: string) => { K.turn([z, y, d], 'd', [[0, r * 1.4], [i(0.14), r * 1.4], [i(0.2), r * 1.25]], 'satin_chrome', "a pilot light's bezel", 'bezel'); K.turn([z, y, d + i(0.2)], 'd', [[0, r], [r * 0.45, r * 0.86], [r * 0.7, r * 0.5]], 'exit_red', `its pilot light: it burns while ${circuit.replace(/^RUN-/, '')} runs`, `glow:${circuit}`); };
@@ -49,8 +50,8 @@ function strip(w: World, K: Kit, z: number, y: number, d: number, hl: number, ci
 }
 /** a disconnect's handle: a lever on a round plate, up: on */
 export const lever = (w: World, K: Kit, z: number, y: number, d: number, l: number, label: string, id: string, on: boolean) => {
-  K.turn([z, y, d], 'd', [[0, i(1.1)], [i(0.12), i(1.1)]], 'satin_chrome', "its handle's plate", 'plate');
-  handle(w, K, z, y, d + i(0.13), H => { H.turn(O, 'd', [[0, i(0.6)], [i(0.7), i(0.5)]], ON, "its handle's hub", 'handle'); H.box(-i(0.34), 0, i(0.7), i(0.34), i(l), i(1.05), RED, 'its handle', 'handle'); }, 'd', 0.25, label, id, 'switch', on);
+  K.turn([z, y, d], 'd', [[0, i(1.1)], [i(0.08), i(1.1)], [i(0.12), i(1.04)]], 'satin_chrome', "its handle's plate", 'ring');
+  handle(w, K, z, y, d + i(0.13), H => { rotary(H, i(l), ON, RED, 'its handle', 'handle'); }, 'd', 0.25, label, id, 'switch', on);
 };
 /** v2.18.4: that handle on a black plate, ON over it, OFF under it */
 const switchPlate = (w: World, K: Kit, z: number, y: number, l: number, label: string, id: string, on: boolean) => {
@@ -184,7 +185,7 @@ function mcc(w: World, m: { id: string; name: string; x: number[]; z: number[]; 
       if (h > i(20)) for (let q = 0; q < 5; q++) K.box(mid - i(4), y0 + i(4.2 + q * 0.9), 0, mid + i(4), y0 + i(4.6 + q * 0.9), i(0.14), 'equip_paint', "its door's louvres", 'louvre');
       if (u.switch === 'MO') { const c = `${id(name)}-STOP`; CTRL.set(id(name), c); feed(w, c, id(name)); feed(w, `RUN-${u.equipment}`, c); button(w, Q, mid - i(5), by, 'band_green', 'its START button', `START, ${u.equipment}`, `${id(name)}-START`, 'start', false); button(w, Q, mid - i(2.9), by, 'fa_red', 'its STOP button', `STOP, ${u.equipment}`, c, 'stop', true); pilot(Q, mid - i(0.8), by, 0, i(0.42), `RUN-${u.equipment}`); }
       if (u.switch === 'HOA') { const c = `${id(name)}-HOA`; CTRL.set(id(name), c); feed(w, c, id(name)); Q.turn([mid - i(4), by, 0], 'd', [[0, i(0.9)], [i(0.15), i(0.9)]], 'satin_chrome', 'its HAND-OFF-AUTO selector', 'button');
-        handle(w, Q, mid - i(4), by, i(0.15), H => { H.turn(O, 'd', [[0, i(0.42)], [i(0.2), i(0.42)]], ON, "its selector's hub", 'button'); H.box(-i(0.18), -i(0.6), i(0.2), i(0.18), i(0.6), i(0.6), 'enamel', "its selector's knob, at AUTO", 'button'); }, 'd', 0.125, `the selector of ${u.nameplate || u.equipment} (AUTO, OFF)`, c, 'switch', true); }
+        handle(w, Q, mid - i(4), by, i(0.15), H => { selector(H, 0.6, ON, 'its selector, at AUTO', 'button'); }, 'd', 0.125, `the selector of ${u.nameplate || u.equipment} (AUTO, OFF)`, c, 'switch', true); }
     }
   });
   FILTER_FROM.set(m.name, src);
@@ -236,7 +237,7 @@ function tcp(w: World, t: { units: string[]; x: number[]; z: number[]; face: str
   const hd = P1 + i(1.9), zR = -hw + i(4.6), zC = hw - i(5); K.turn([0, yM, hd], 'z', [[zR + i(1.3), i(0.32)], [zC - i(0.75), i(0.32)]], 'copper', 'the main air header, 1/2"', 'tube'); K.turn([zR, yM, hd], 'y', [[-i(2.6), i(0.75)], [-i(1.1), i(1.15)], [i(0.9), i(1.15)], [i(1.7), i(0.6)], [i(2.6), i(0.6)]], 'cast_iron', "the main air's pressure regulator", 'regulator'); K.box(zR - i(0.5), yM - i(1), P1, zR + i(0.5), yM - i(0.2), hd - i(1.17), 'galv_deck', "its regulator's bracket", 'regulator'); K.turn([zR, yM, hd], 'z', [[i(1.16), i(0.42)], [i(1.3), i(0.42)]], 'brass', "its regulator's outlet", 'regulator');
   dial(w, K, zR, yM - i(4.7), P1 + i(1.6), i(1.05), air, 'main'); K.box(zR - i(0.4), yM - i(5.1), P1, zR + i(0.4), yM - i(4.3), P1 + i(1.6), 'galv_deck', "its gauge's bracket", 'regulator'); K.turn([zR, yM, hd], 'y', [[-i(3.45), i(0.2)], [-i(2.6), i(0.2)]], 'brass', "its gauge's nipple", 'tube');
   K.turn([zC, yM, hd], 'z', [[-i(0.75), i(0.5)], [i(0.75), i(0.5)]], 'brass', 'the main air cock', 'cock'); K.turn([zC + i(0.75), yM, hd], 'z', [[0, i(0.32)], [hw - T - zC - i(0.75), i(0.32)]], 'copper', 'the main air, from the control air compressor (its line outside: not built)', 'tube');
-  handle(w, K, zC, yM, hd + i(0.5), Q => { Q.turn(O, 'd', [[0, i(0.3)], [i(0.4), i(0.28)]], 'brass', "its cock's stem", 'cock'); Q.box(-i(0.32), -i(0.3), i(0.4), i(0.32), i(2.4), i(0.58), 'valve_wheel', "its cock's lever", 'cock'); }, 'd', -0.25, `the control air of the panel of ${t.units.join(', ')}`, air, 'switch', true, 'AIR'); text(K, 'MAIN AIR', zC - i(0.5), yM - i(2.4), i(0.5), i(6), P1, ON);
+  handle(w, K, zC, yM, hd + i(0.5), Q => { Q.turn(O, 'd', [[0, i(0.3)], [i(0.4), i(0.28)]], 'brass', "its cock's stem", 'cock'); Q.prism(O, [1, 0, 0], [0, 1, 0], [0, 0, 1], [...arc(0, 0, i(0.42), Math.PI, 2 * Math.PI, 8), ...arc(0, i(2.2), i(0.27), 0, Math.PI, 8)], i(0.4), i(0.58), 'valve_wheel', "its cock's lever", 'cock'); Q.turn(O, 'd', [[i(0.58), i(0.2)], [i(0.66), i(0.16)]], 'brass', "its cock's nut", 'cock'); }, 'd', -0.25, `the control air of the panel of ${t.units.join(', ')}`, air, 'switch', true, 'AIR'); text(K, 'MAIN AIR', zC - i(0.5), yM - i(2.4), i(0.5), i(6), P1, ON);
   K.box(-hw + i(3), b + i(5), P1, hw - i(3), b + i(6.6), P1 + i(0.7), ON, 'its terminal strip', 'terminal'); const nt = Math.floor((W * 12 - 7) / 0.75); for (let q = 0; q < nt; q += 2) K.box(-hw + i(3.4 + q * 0.75), b + i(5.3), P1 + i(0.7), -hw + i(3.85 + q * 0.75), b + i(6.3), P1 + i(0.76), 'brass', "its terminals", 'terminal');
   t.units.forEach((u, j) => {
     const c = -hw + (j + 0.5) * g, room = Math.min(g - i(2), i(12)); feed(w, `AIR-${u}`, air);
@@ -256,7 +257,7 @@ function tcp(w: World, t: { units: string[]; x: number[]; z: number[]; face: str
       K.box(X(-2.6), y - i(4), f, X(2.6), y - i(3), f + i(0.06), ON, 'its nameplate', 'plate'); text(K, NAME[q[0]], z, y - i(3.75), i(0.5), i(4.9) * S, f + i(0.06));
       if (set) {
         dial(w, K, X(2.2), y + i(0.55), f + i(1.18), i(1.02) * S, u, 'set'); text(K, 'SET', X(0.35), y + i(0.35), i(0.42), i(1) * S, f + i(1.18), ON);
-        handle(w, K, X(2.2), y + i(0.55), f + i(1.18) + i(0.75), H => { H.turn(O, 'd', [[0, i(0.36) * S], [i(0.42), i(0.33) * S]], ON, "its set point's knob", 'controller'); H.box(-i(0.035), i(0.02), i(0.42), i(0.035), i(0.3) * S, i(0.45), 'enamel', "its knob's mark", 'controller'); }, 'd', 1 / 12, `the set point of ${u}'s supply air`, `SET-${u}`, 'set', false, 'SET');
+        handle(w, K, X(2.2), y + i(0.55), f + i(1.18) + i(0.75), H => { H.fine = true; H.turn(O, 'd', [[0, i(0.36) * S], [i(0.36), i(0.335) * S], [i(0.42), i(0.29) * S]], ON, "its set point's knob", 'controller'); H.fine = false; H.box(-i(0.035), i(0.02), i(0.42), i(0.035), i(0.3) * S, i(0.45), 'enamel', "its knob's mark", 'controller'); }, 'd', 1 / 12, `the set point of ${u}'s supply air`, `SET-${u}`, 'set', false, 'SET');
       }
       dial(w, K, X(3.1), y + i(3.35), f + i(0.5), i(0.72) * S, u, q[0]); const tube = (zt: number, y0: number, y1: number, r = 0.125) => K.turn([zt, 0, f + i(0.45)], 'y', [[Math.min(y0, y1), i(r)], [Math.max(y0, y1), i(r)]], 'rubber', 'an air tube, 1/4", black', 'tube'); if (Math.floor(k / cols) === 0) for (const v of [-3.4, -2.4, -1.5]) tube(X(v), y + i(2.2), head - i(2));
       // its proportional relay with two gauges
@@ -288,7 +289,7 @@ function stand(w: World, s: Stand) {
   K.box(-h, y - h, -h, h, y + h, h, 'cast_iron', 'its cast junction box', 'jbox'); K.turn(O, 'y', high ? [[5.45, i(0.95)], [y - h, i(0.95)]] : [[y + h, i(0.95)], [4.6, i(0.95)]], M, 'its conduit', 'pipe'); if (high) K.turn(O, 'y', [[y + h, i(1.25)], [y + 0.49, i(1.25)]], 'cast_iron', "the conduit's coupling", 'pipe'); K.box(-i(1.7), 4.6, -i(1.4), i(1.7), 5.12, i(1.4), 'panel_grey', "the lock-out station's box", 'box'); K.turn(O, 'y', [[5.12, i(1.25)], [5.45, i(1.25)]], 'cast_iron', "the conduit's coupling", 'pipe'); K.collide = false;
   K.box(-i(1.55), 4.63, i(1.4), i(1.55), 5.09, i(1.46), 'fa_red', "the station's plate", 'plate'); text(K, s.unit, 0, 5.0, i(0.55), i(2.8), i(1.46)); text(K, 'LOCK-OUT', 0, 4.66, i(0.42), i(2.6), i(1.46));
   K.turn([0, 4.85, i(1.46)], 'd', [[0, i(0.85)], [i(0.15), i(0.85)]], 'satin_chrome', "its key switch's ring", 'plate');
-  handle(w, K, 0, 4.85, i(1.62), H => { H.turn(O, 'd', [[0, i(0.5)], [i(0.4), i(0.45)]], ON, 'its key-operated stop', 'handle'); H.box(-i(0.12), -i(0.42), i(0.4), i(0.12), i(0.42), i(1.1), 'satin_chrome', 'its key', 'handle'); }, 'd', 0.25, `the lock-out of ${s.unit}`, id, 'switch', true); feed(w, s.unit, id);
+  handle(w, K, 0, 4.85, i(1.62), H => { H.turn(O, 'd', [[0, i(0.52)], [i(0.34), i(0.5)], [i(0.4), i(0.44)]], ON, 'its key-operated stop', 'handle'); plug(H, 0, 0, i(0.4), 1, 0.27, 0.05, 'brass', 'its key-operated stop', 'handle'); keyIn(H, 0.46, 'satin_chrome', 'its key', 'handle'); }, 'd', 0.25, `the lock-out of ${s.unit}`, id, 'switch', true); feed(w, s.unit, id);
   { const [, side, num] = /^F-M(N|S|E)S5-(.+)$/.exec(s.feeder)!, U = (S.mcc as unknown as Record<string, Mcc>)[`MCC-M${side}-S5`].units, own = (u?: Unit) => !!u && (u.equipment !== '' && s.unit.startsWith(u.equipment) && !/^FP/.test(s.unit) || /^FP/.test(s.unit) && u.nameplate.endsWith(s.unit.replace('FP', 'ACS'))),
     // (E-A-2's feeder says the unit; where the control centre's schedule, M-A-150 rev 3, has the motor in another one, that one: E-S5-8 in 5D, not the spare 5B; FP-S5-3 in 7E, not 7B)
     un = `MCC-M${side}-S5-${side === 'E' || own(U.find(u => u.unit === num)) ? num : U.find(own)?.unit ?? num}`; feed(w, id, CTRL.get(un) ?? un); }
@@ -320,7 +321,7 @@ function bank(w: World) {
   B.box(-W, 0, 0, W, H, D - i(0.12), 'panel_grey', 'its body', 'body'); B.collide = false; for (const s of [-1, 1]) { const a = s < 0 ? -W + i(0.4) : i(0.2), b = s < 0 ? -i(0.2) : W - i(0.4); B.box(a, i(0.5), D - i(0.12), b, H - 1.15, D, 'panel_grey', 'its cover', 'cover'); for (const z of [a + i(1.2), b - i(1.2)]) for (const y of [i(1.8), (H - 1.15) / 2, H - 1.15 - i(1.3)]) B.turn([z, y, 0], 'd', [[D, i(0.32)], [D + i(0.12), i(0.32)]], 'satin_chrome', "a screw of its cover", 'screw'); }
   const R = P.runs.filter(r => (r as { bank?: number }).bank && r.pts.length === 3) as unknown as { pts: number[][] }[], zs = R.slice(0, 9).map(r => r.pts[0][2]), xs = R.slice(0, 9).map(r => r.pts[1][0]), hi = R[0].pts[0][1], lo = R[9].pts[0][1], r = i(2), W1 = 'what holds the feeders under the steel (ASSUMED)';
   const hold = (o: V3, side: V3, d: V3, m: number[]) => { const K = new Kit(w, { o, z: side, y: UP, d }, 'E-A-3 rev 1: "run up high against ceiling steel"', 'elec:b6:bank'), a = m[0] - 0.24, b = m[8] + 0.24, top = hi + r + i(0.1), t = i(0.12), T = top + i(0.8);
-    K.box(a - 0.1, yOf(top), -i(0.8), b + 0.1, yOf(T), i(0.8), 'galv_deck', `${W1}: a channel`, 'hanger'); K.box(a, yOf(lo - r - t), -i(0.8), b, yOf(lo - r), i(0.8), 'galv_deck', `${W1}: a plate`, 'hanger');
+    strutBar(K, [0, yOf(T), 0], [1, 0, 0], [0, -1, 0], a - 0.1, b + 0.1, 0.8, 'galv_deck', `${W1}: a shallow strut channel`, 'hanger'); K.box(a, yOf(lo - r - t), -i(0.8), b, yOf(lo - r), i(0.8), 'galv_deck', `${W1}: a plate`, 'hanger');
     for (let k = 0; k <= 9; k++) { const z = k === 0 ? a + i(0.1) : k === 9 ? b - i(0.1) : (m[k - 1] + m[k]) / 2; K.box(z - i(0.08), yOf(lo - r), -i(0.6), z + i(0.08), yOf(top), i(0.6), 'galv_deck', `${W1}: a flat bar`, 'hanger'); }
     for (const z of [a - 0.05, b + 0.05]) { K.turn([z, 0, 0], 'y', [[yOf(T), i(0.19)], [yOf(262.75), i(0.19)]], 'galv_deck', `${W1}: a rod`, 'hanger'); K.turn([z, 0, 0], 'y', [[yOf(top) - i(0.3), i(0.4)], [yOf(top), i(0.4)]], 'galv_deck', 'its nut', 'hanger'); } };
   for (let x = -96.5; x < 4; x += 9.05) hold([x, 0, 0], [0, 0, 1], [1, 0, 0], zs); hold([0, 0, 8.6], [1, 0, 0], [0, 0, 1], xs);

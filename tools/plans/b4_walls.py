@@ -207,14 +207,14 @@ AC = f'{A10}: 1\'-0" double wall of the A.C. shaft'
 DN, DS_ = by(N(105, 1), -1), by(E(202, 9), 1)         # the plenums' two doors: 6" clear of the south wall, and of the shaft's wall south of it (drawn within 4" of it)
 W('Northwest A.C. shaft, south wall', 'x', N(124, 3), N(123, 3), w0, a1, FL, TOP, -1, 'p', 'm', s=AC + ' (N 124\'-3" / 123\'-3")')
 W('Northwest A.C. shaft, east wall', 'z', a0, a1, N(142, 1), N(123, 3), FL, TOP, -1, 'm', 'm', s=AC + ' (E 155\'-8" / 154\'-8": 13\'-6" clear)')
-W('Northwest A.C. shaft, north wall', 'x', N(142, 1), N(141, 1), U('501', 'E'), a1, FL, TOP, 1, None, 'm', s=AC + ' (N 142\'-1" / 141\'-1")')
+W('Northwest A.C. shaft, north wall', 'x', N(142, 1), N(141, 1), U('501', 'W'), a1, FL, TOP, 1, None, 'm', s=AC + ' (N 142\'-1" / 141\'-1"), on past 501 to the west side of its block, as drawn')      # (v2.20.7: it had ended at its east side)
 W('Northwest plenum, west wall south of the shaft', 'z', w0, w1, N(124, 3), N(104, 1), FL, TOP, -1, None, 'm', s=P10 + ' (E 194\'-8" / 193\'-8")', holes=[dr(DN, up=8 * IN)])
 W('Northwest plenum, south wall', 'x', N(105, 1), N(104, 1), -IF, w1, FL, TOP, -1, None, 'm', s=P10 + ' (N 105\'-1" / 104\'-1")')
 door('the fresh air intake plenum', 'z', w0 - IN, w1, DN, 3, 7, 1, -1, 'A-3 / Z1, 1', A10, sill=g, curb=8 * IN)
 W('Southwest plenum, north wall', 'x', N(83, 11), N(82, 11), -IF, a1, FL, TOP, 1, None, 'm', s=P10 + ' (N 83\'-11" / 82\'-11")', holes=[dr(DS_, up=8 * IN)])
 door('the fresh air intake plenum', 'x', N(83, 11), N(82, 11) + IN, DS_, 3, 7, 1, 1, 'A-3 / Z1, 1', A10, sill=g, curb=8 * IN)
 W('Southwest A.C. shaft, east wall', 'z', a0, a1, N(83, 11), N(65, 1), FL, TOP, -1, 'm', 'm', s=AC + ' (E 155\'-8" / 154\'-8")')
-W('Southwest A.C. shaft, south wall', 'x', N(66, 1), N(65, 1), U('1001', 'E'), a1, FL, TOP, -1, None, 'm', s=AC + ' (N 66\'-1" / 65\'-1")')
+W('Southwest A.C. shaft, south wall', 'x', N(66, 1), N(65, 1), U('1001', 'W'), a1, FL, TOP, -1, None, 'm', s=AC + ' (N 66\'-1" / 65\'-1"), on past 1001 to the west side of its block, as drawn')
 W('Southwest plenum, east wall', 'z', e0, e1, U('1001', 'S'), OUT, FL, TOP, -1, s=P10 + ' (E 169\'-2" / 168\'-2")')
 for c, a, b, f0, f1 in (('501', n5, N(142, 1), n5, N(146, 2)), ('1001', N(65, 1), s10, N(61), s10)):
     W(f'Pipe shaft by {c}, outer wall', 'x', f0, f1, U(c, 'E'), E(164, 2), FL, TOP, 0, s=f'{A10}: 6" block'); W(f'Pipe shaft by {c}, east wall', 'z', E(164, 8), E(164, 2), a, b, FL, TOP, 0, s=f'{A10}: 6" block (3\'-6" clear)')
@@ -244,9 +244,12 @@ JW = f'{A10}, A-A-12, A-A-9 rev 9 ("line of wall above at El. 257\'-0\""): from 
 W('Outer wall, south, the part standing out', 'x', JO, JFO, J0, JP, 262.75, TOP, 0, s=JW); W('Outer wall, south, the part standing out, from El 257', 'x', JO, JFO, JP, R0, 257., TOP, 0, s=JW + '; from E 149\'-10 1/2" east it starts at El 257\'-0", over the plant\'s operating platform')
 W('Recess at the plant\'s stair, west wall', 'z', R0 - .5, R0, O, JO, FL, TOP, 0, s=JW + ': its return beside 336')
 kit.cast((-45., 262.75, O - .02), (R0, FL, JO), 'The floor\'s edge run out to the wall that stands out: without it a slot of 5" would stand open down to B5 (ASSUMED: no sheet draws the edge here)')
+# (v2.20.7, the user: "got gaps in between the slab and CMU wall at the south perimeter now": over B4 it is B3's 18" band that ends on the columns' outer plates, 1 1/2" short of the wall and 6 1/2" of the part that stands out)
+B3E = min(float(b.hi[2]) for b in B if b.tag == 'arch:b3:band' and b.hi[2] > O - .3); B3B = min(float(b.lo[1]) for b in B if b.tag == 'arch:b3:band' and b.hi[2] > O - .3)
+for a, b, z in ((U('359', 'W'), J0, O), (J0, R0 - .5, JO), (E(117, 3), U('301', 'E'), O)): kit.cast((a, B3B, B3E - .02), (b, TOP, z), 'B3\'s 18" band run out to the outer wall: its edge stands on the columns\' outer plates (SCA-6 "G"), the slot between was open (ASSUMED: no sheet draws the joint)')
 W('Outer wall, south, down past the slab\'s edge', 'x', O + .01, F, R0, F, 262.75, FL, 0, s=OW + ': down to B6\'s, the slab stopping on the columns\' outer plates here (the user, v2.5.10: the refrigeration plant stands beyond)')
-W('Outer wall, east', 'z', O, F, NE2, F, FL, TOP, 0, s=OW)
-W('Outer wall, south, west part', 'x', O, F, U('359', 'W'), J0, FL, TOP, 0, s=OW + '; glazed block on its outer face, toward the refrigeration plant'); W('Outer wall, south, east part', 'x', O, F, E(117, 3), F, FL, TOP, 0, s=OW + '; glazed block on its outer face, toward the refrigeration plant')
+W('Outer wall, east', 'z', O, F, NE2, U('259', 'S'), FL, TOP, 0, s=OW)
+W('Outer wall, south, west part', 'x', O, F, U('359', 'W'), J0, FL, TOP, 0, s=OW + '; glazed block on its outer face, toward the refrigeration plant'); W('Outer wall, south, east part', 'x', O, F, E(117, 3), U('301', 'E'), FL, TOP, 0, s=OW + '; glazed block on its outer face, toward the refrigeration plant')
 for a, b in (('457', '439'), ('433', '427'), ('424', '403')): W(f'Outer wall, west, {a} - {b}', 'z', -F, -O, U(a, 'N'), U(b, 'S'), FL, TOP, 0, s=OW)
 W('Northeast corner, the wall south of 159', 'z', NE1 - .5, NE1, -IF, NE2 + .5, FL, TOP, 0, s=f'{A18}, M-A-9: 6" block, flush with 159\'s block'); W('Northeast corner, the wall west of 201', 'x', NE2, NE2 + .5, NE1, F, FL, TOP, 0, s=f'{A10}, M-A-9: 6" block, flush with 201\'s block')
 door('the space north of Stair J-4', 'x', -F, -O, JN, 3, 7, -1, 1, 'A-2 / P, 3', A18)
@@ -327,6 +330,11 @@ stop('x', -OUT, BE[0], BE[1], FL + .5); stop('x', -(F + .6 * IN), JN - 2.5, JN +
 for a, sa, b in (('459', 'N', '457'), ('436', 'N', '433'), ('427', 'S', '424')): stop('z', -OUT, U(a, sa), U(b, 'N'))
 stop('z', -OUT, U('403', 'S'), OUT + .75 * IN); stop('x', OUT, -OUT, U('359', 'W'))
 
+# ------------------------------------------------------------------------------------------------ 12. 1" cement parging on the columns' block in the plenums and the two A.C. shafts (v2.20.7: B5's had it, B4's faces were
+# only coloured so: each column stepped in by 1" at the floor; A-A-10: "parging" on both shafts' walls)
+SHUT = [((d['m'] - d['w'] / 2 - .3, d['n'][0], d['m'] + d['w'] / 2 + .3, d['n'][1]) if d['axis'] == 'x' else (d['n'][0], d['m'] - d['w'] / 2 - .3, d['n'][1], d['m'] + d['w'] / 2 + .3)) for d in doors] + [((u0, n - .3, u1, n + .3) if ax == 'x' else (n - .3, u0, n + .3, u1)) for ax, n, u0, u1 in kit.openings] + [(-106.9, -106.9, -97.6, -97.6)]      # (the last: the slanting wall across the northwest corner)
+kit.parge_columns(wraps, [c for c in sorted(wraps) if not (len(c) == 3 and c[0] in '1234')], [(E(180), N(170)), (E(190), N(30)), (E(200), N(78))], 268.2, FL, TOP, f'{A10}, "parging": 1" cement parging on the block of the columns that stand in the plenums and the A.C. shafts, as on B5\'s', SHUT, [(E(140), N(100)), (0., 0.), (E(60), N(100))])
+
 import b6_skins
 b6_skins.CAST = re.compile(r'arch:b[34]:(slab|casing|hh|band|collar)')
 for _ in range(3):                                     # (a wythe's thin strip against a casing is the casing's concrete, as at B6)
@@ -364,5 +372,39 @@ for g in boxes:
         if e is None: continue
         g[ax + 3 if side > 0 else ax] = e[ax + 3 if side > 0 else ax]; g[1], g[4] = round(g[1] - .0016, 5), round(g[4] + .0016, 5); g[6:] = ['edge', src(FILLED)]; made += 1; break
 print('strips of grout before a casing made its concrete:', made)
+# (v2.20.7: B4's beams stand some 2 1/2" out of the slab, B3's bottom flanges pass the ends of a wall or two: where a course would run on under a flange's edge there is grout, no block (RULES 177); no piece is wider or higher than 3")
+PL = collections.defaultdict(dict)
+for b in B:
+    m = re.match(r'str:(b[34]:beam:\w+):(tf|bf|web)$', b.tag)
+    if m: PL[m[1]].setdefault(m[2], []).append((b.lo, b.hi))
+def carve(g, I):
+    """box g less the box I inside it: up to six boxes with g's own make"""
+    out, rest = [], [float(v) for v in g[:6]]
+    for i in range(3):
+        for far in (0, 1):
+            q = rest[:]
+            if far: q[i] = I[i + 3]
+            else: q[i + 3] = I[i]
+            if q[i + 3] - q[i] > 1e-3: out.append([round(v, 5) for v in q] + g[6:])
+        rest[i], rest[i + 3] = I[i], I[i + 3]
+    return out
+nweb = 0
+for v in PL.values():
+    for lo, hi in v.get('web', []):
+        k = 0 if hi[0] - lo[0] > hi[2] - lo[2] else 2; o = 2 - k; fl = [f for f in v.get('bf', []) + v.get('tf', []) if f[0][o] < (lo[o] + hi[o]) / 2 < f[1][o] and f[0][k] < hi[k] and f[1][k] > lo[k]]
+        if not fl: continue
+        R = [0.] * 6; R[k], R[k + 3], R[1], R[4], R[o], R[o + 3] = lo[k], hi[k], lo[1], hi[1], min(f[0][o] for f in fl), max(f[1][o] for f in fl)
+        for g in list(boxes):
+            if g[6] != 'cmu' or any(g[i] >= R[i + 3] - 1e-3 or g[i + 3] <= R[i] + 1e-3 for i in range(3)): continue
+            I = [max(g[i], R[i]) for i in range(3)] + [min(g[i + 3], R[i + 3]) for i in range(3)]
+            if min(I[i + 3] - I[i] for i in range(3)) > .25: continue   # (a true course between flanges is not hidden here: web_block.py lists it)
+            boxes.remove(g); boxes.extend(carve(g, I))
+            boxes.append([round(float(x), 5) for x in I] + ['grout', src(GROUT)]); nweb += 1
+print('bits of block under a flange\'s edge, now grout:', nweb)
+# (v2.20.7: where B3's band runs out to the outer wall, a wall that comes to it stops under it)
+for c in [b for b in boxes if b[6] == 'edge' and srcs[b[7]].startswith('B3\'s 18" band run out')]:
+    for g in list(boxes):
+        if g[6] not in ('cmu', 'parge', 'insul', 'grout') or any(g[i] >= c[i + 3] - 1e-3 or g[i + 3] <= c[i] + 1e-3 for i in range(3)): continue
+        boxes.remove(g); boxes.extend(carve(g, [max(g[i], c[i]) for i in range(3)] + [min(g[i + 3], c[i + 3]) for i in range(3)]))
 kit.write(ROOT + 'data/tower_a/b4_walls.json', 'tools/plans/b4_walls.py (docs/readings/b4_architecture.md)')
 print(len(boxes), 'boxes', len(prisms), 'cut pieces', dict(collections.Counter(b[6] for b in boxes)), len(doors), 'doors')

@@ -21,7 +21,7 @@ export function buildDampers(w: World): { notes: string[] } {
       const f0 = at / sum, f1 = (at += o.beside ? d.w : d.h) / sum, a = o.beside ? [f0 * W, 0, f1 * W, H] : [0, H * (1 - f1), W, H * (1 - f0)];
       const src = `M-A-2 rev 4, M-A-158 rev 1: ${o.name}, ${d.kind ? d.kind + '. ' : ''}ALD ${size(d.w)} W x ${size(d.h)} H, ${d.cfm.toLocaleString('en-US')} CFM`;
       const K = new Kit(w, { o: X ? [u0, yOf(y0), m] : [m, yOf(y0), u0], z: X ? [1, 0, 0] : [0, 0, 1], y: UP, d: X ? [0, 0, -o.side] : [-o.side, 0, 0] }, src, 'mech:ald');
-      K.collide = true; blades += damper(K, a[0], a[1], a[2], a[3], d.kind === 'VAR' ? Math.PI / 4 : 0, H); n++;
+      K.collide = true; blades += damper(K, a[0], a[1], a[2], a[3], d.kind === 'VAR' ? Math.PI / 4 : 0, H, o.name === 'VS-S5-1'); n++;
       // (v2.19.13: ... and heard, from its own place: one that two units draw from, for each of them)
       const of = /^(ACS|VS)/.test(o.name) ? o.name.split(',')[0].split(' / ').map((q, k, L) => (k ? L[0].slice(0, -2) + q : q)) : []; for (const u of of) w.sounders.push({ kind: 'intake', of: u, at: K.at((a[0] + a[2]) / 2, (a[1] + a[3]) / 2, -i(9)), size: d.cfm / of.length });
       // (v2.17.0: the air it lets in, seen from the plenum's side)
@@ -33,7 +33,7 @@ export function buildDampers(w: World): { notes: string[] } {
 const size = (v: number) => `${Math.floor(v + 1e-3)}'-${Math.round((v - Math.floor(v + 1e-3)) * 12)}"`;
 
 /** one damper in the opening z0 .. z1, y0 .. y1; d: with the air, out of the plenum; t: how far its blades are turned from level; top: the whole opening's head (its sill is 0) */
-function damper(K: Kit, z0: number, y0: number, z1: number, y1: number, t: number, top: number): number {
+function damper(K: Kit, z0: number, y0: number, z1: number, y1: number, t: number, top: number, snug = false /* v2.20.7: the casing's side stands inside the opening's edge (VS-S5-1): the operator 1 1/2" further in, 3/8" nearer the blades */): number {
   const F = i(2.5), g = i(0.125), L = i(1), fr = 'its frame, galvanized, 5" deep', S = Math.ceil((z1 - z0 - i(2)) / 4 - 0.02), n = Math.max(1, Math.ceil((y1 - y0 - i(0.25)) / i(8) - 0.12)), p = (y1 - y0 - 2 * g) / n;
   K.box(z0, y0, -F, z0 + g, y1, F, GALV, fr, 'frame'); K.box(z1 - g, y0, -F, z1, y1, F, GALV, fr, 'frame');
   K.box(z0 + g, y0, -F, z1 - g, y0 + g, F, GALV, fr, 'frame'); K.box(z0 + g, y1 - g, -F, z1 - g, y1, F, GALV, fr, 'frame');
@@ -64,10 +64,10 @@ function damper(K: Kit, z0: number, y0: number, z1: number, y1: number, t: numbe
   const edge: P2 = [c / 2 * Math.cos(t), y(0) + c / 2 * Math.sin(t)], cr: P2 = [ds + i(1.9), ys - i(1.1)], from: P2 = [ds + i(0.81) * 1.9 / Math.hypot(1.9, 1.1), ys - i(0.81) * 1.1 / Math.hypot(1.9, 1.1)];
   for (let s = 0; s < S; s++) { const m = jamb(s) + (jamb(s + 1) - jamb(s)) * 0.62; bar(from, cr, i(0.3), i(0.35), m, m + lay, 'a crank on its jackshaft'); if (n > 1) { const q = Math.hypot(edge[0] - cr[0], edge[1] - cr[1]), cut = (q - i(0.35)) / q; bar(cr, [cr[0] + (edge[0] - cr[0]) * cut, cr[1] + (edge[1] - cr[1]) * cut], i(0.25), i(0.2), m + lay, m + 2 * lay, 'the rod from the crank to the lowest blade'); } }
   // (its operator over the shaft, or under it where the opening's head is too near: 13 1/4" are needed)
-  const zc = z0 + i(3.6), face = i(6.05), dc = face + i(0.1875) + i(1.75), op = 'its pneumatic operator', v = ys + i(13.25) <= top ? 1 : -1; if (v < 0 && ys - i(13.25) < 0) throw new Error('dampers: no room for the operator');
+  const zc = z0 + i(snug ? 5.1 : 3.6), face = i(snug ? 5.65 : 6.05), dc = face + i(0.1875) + i(1.75), op = 'its pneumatic operator', v = ys + i(13.25) <= top ? 1 : -1; if (v < 0 && ys - i(13.25) < 0) throw new Error('dampers: no room for the operator');
   const Y = (h: number) => ys + v * i(h), box = (za: number, ha: number, da: number, zb: number, hb: number, db: number, what: string) => K.box(za, Math.min(Y(ha), Y(hb)), da, zb, Math.max(Y(ha), Y(hb)), db, GALV, what, 'operator');
   const up = (q: [number, number][]) => (v > 0 ? q : [...q].reverse()).map(([h, r]): [number, number] => [Y(h), i(r)]);
-  box(z0 + g, 6, F, z0 + i(0.7), 12, face, `${op}: its bracket, on the frame`); box(z0 + g, 6, face, z0 + i(6), 12, face + i(0.1875), `${op}: its bracket`);
+  box(z0 + g, 6, F, z0 + i(0.7), 12, face, `${op}: its bracket, on the frame`); box(z0 + g, 6, face, z0 + i(snug ? 7.5 : 6), 12, face + i(0.1875), `${op}: its bracket`);
   box(zc - i(0.8), 7.5, face + i(0.1875), zc + i(0.8), 10.5, dc - i(1.55), `${op}: its bracket`);
   K.turn([zc, 0, dc], 'y', up([[5.4, 1.1], [6, 1.55], [12.5, 1.55], [13.1, 1.2]]), 'black_paint', op, 'operator'); K.turn([zc, 0, dc], 'y', up([[0.4, 0.2], [5.4, 0.2]]), 'steel', `${op}: its rod`, 'operator');
   bar([ds + i(0.81), ys], [dc, ys], i(0.3), i(0.4), zc - i(0.1), zc + i(0.1), 'the crank its operator turns');

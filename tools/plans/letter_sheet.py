@@ -11,9 +11,14 @@ from scipy.ndimage import distance_transform_edt
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.expanduser('~'), 'Epic Games', 'UE_5.9', 'Engine', 'Content', 'Slate', 'Fonts', 'Roboto-Bold.ttf')
 CHARS = [chr(c) for c in range(33, 127)] + ['°']
-b = open(SRC, 'rb').read(); U = lambda f, o: struct.unpack_from('>' + f, b, o)
-T = {b[12 + 16 * i:16 + 16 * i].decode(): U('II', 20 + 16 * i) for i in range(U('H', 4)[0])}; at = lambda t: T[t][0]
-LONG, NHM = U('h', at('head') + 50)[0], U('H', at('hhea') + 34)[0]
+# v2.20.7 (the user's drawing of the stairs' signs: "bold", "not bold"): a second, lighter weight, Roboto Regular: the same letters 0xE000 further on (lettering.ts: light())
+LIGHT, LCHARS = SRC.replace('Bold', 'Regular'), [c for c in CHARS if c.isalnum() or c in '-.,/&\'']
+U = lambda f, o: struct.unpack_from('>' + f, b, o); at = lambda t: T[t][0]
+def font(path):
+    global b, T, LONG, NHM
+    b = open(path, 'rb').read(); T = {}
+    for i in range(U('H', 4)[0]): T[b[12 + 16 * i:16 + 16 * i].decode()] = U('II', 20 + 16 * i)
+    LONG, NHM = U('h', at('head') + 50)[0], U('H', at('hhea') + 34)[0]
 def cmap():
     c = at('cmap'); best = {}
     for i in range(U('H', c + 2)[0]):
@@ -100,19 +105,27 @@ def convex(C):
                 if all(cr(p[q[k - 1]], p[q[k]], p[q[(k + 1) % len(q)]]) >= -1e-6 for k in range(len(q))): tri[n] = q; tri.pop(m); same = True; break
         out += [[p[i] for i in t] for t in tri]
     return out
+def pieces(C, turns):
+    """the first of these finenesses at which the cutter finds its way (Regular's 8 and B not at 15 deg)"""
+    for a in turns:
+        try: return convex([flat(c, a) for c in C]), a
+        except TypeError: pass
+    raise ValueError('no way to cut this letter')
 ARROW = {'<': [(.15, .5), (.85, 0), (.85, 1)], '>': [(.15, 0), (.85, .5), (.15, 1)], '^': [(.1, 0), (.9, 0), (.5, .9)]}      # (a keyboard's arrows, solid: v2.19.13)
-M = cmap(); cap = max(y for c in outline(M[ord('H')]) for _, y, _ in c); G = {}; tiles = []
+G = {}; tiles = []
 PX, PAD, OV = 80, 9, 8                       # pixels to a capital's height, round it, finer while it is measured
-for ch in CHARS:
+for key, path in [(c, SRC) for c in CHARS] + [(chr(0xE000 + ord(c)), LIGHT) for c in LCHARS]:
+    if path != globals().get('NOW'): NOW = path; font(path); M = cmap(); cap = max(y for c in outline(M[ord('H')]) for _, y, _ in c)
+    ch = chr(ord(key) & 0xFF)
     g = M[ord(ch)]; C = outline(g) if ch not in ARROW else [[(x * cap, y * cap, 1) for x, y in ARROW[ch]]]; adv = U('H', at('hmtx') + 4 * min(g, NHM - 1))[0] / cap if ch not in ARROW else 1; r5 = lambda P: [[round(x / cap, 5), round(y / cap, 5)] for x, y in P]
-    co, fi = convex([flat(c, 45) for c in C]), convex([flat(c, 15) for c in C]); X = [x / cap for q in fi for x, _ in q]; Y = [y / cap for q in fi for _, y in q]
-    for P in (co, fi): assert abs(sum(area(q) for q in P) - abs(sum(area(flat(c, 45 if P is co else 15)) for c in C))) < 60 * len(P) + 400, (ch, 'its pieces are not its outline')
+    (co, _), (fi, tf) = pieces(C, (45,)), pieces(C, (15, 16, 13, 18, 11, 30)); X = [x / cap for q in fi for x, _ in q]; Y = [y / cap for q in fi for _, y in q]
+    for P in (co, fi): assert abs(sum(area(q) for q in P) - abs(sum(area(flat(c, 45 if P is co else tf)) for c in C))) < 60 * len(P) + 400, (ch, 'its pieces are not its outline')
     x0, y0 = math.floor(min(X) * PX) - PAD, math.floor(min(Y) * PX) - PAD; w, h = math.ceil(max(X) * PX) + PAD - x0, math.ceil(max(Y) * PX) + PAD - y0
     im = np.zeros((h * OV, w * OV), bool)
     for c in C:
         t = Image.new('1', (w * OV, h * OV)); ImageDraw.Draw(t).polygon([((x / cap * PX - x0) * OV, (h - (y / cap * PX - y0)) * OV) for x, y in flat(c, 4)], fill=1); im ^= np.array(t)
     d = (distance_transform_edt(im) - distance_transform_edt(~im)) / OV; d = d[OV // 2::OV, OV // 2::OV]
-    tiles.append((h, w, ch, np.clip(d / (2 * PAD) + .5, 0, 1))); G[ch] = dict(adv=round(adv, 5), coarse=[r5(p) for p in co], fine=[r5(p) for p in fi], box=[round(v, 5) for v in (x0 / PX, y0 / PX, (x0 + w) / PX, (y0 + h) / PX)])
+    tiles.append((h, w, key, np.clip(d / (2 * PAD) + .5, 0, 1))); G[key] = dict(adv=round(adv, 5), coarse=[r5(p) for p in co], fine=[r5(p) for p in fi], box=[round(v, 5) for v in (x0 / PX, y0 / PX, (x0 + w) / PX, (y0 + h) / PX)])
 W = 1024; x = y = row = 0; put = []
 for h, w, ch, d in sorted(tiles, key=lambda t: (-t[0], t[2])):
     if x + w > W: x, y, row = 0, y + row, 0
@@ -120,5 +133,5 @@ for h, w, ch, d in sorted(tiles, key=lambda t: (-t[0], t[2])):
 H = 512 * math.ceil((y + row) / 512); sheet = np.zeros((H, W), np.uint8)
 for x, y, ch, d in put: h, w = d.shape; sheet[y:y + h, x:x + w] = np.round(d * 255); G[ch]['uv'] = [round(v, 6) for v in (x / W, y / H, (x + w) / W, (y + h) / H)]       # (left, top, right, foot; from the sheet's top left corner)
 im = Image.fromarray(sheet); im.save(os.path.join(ROOT, 'unreal', 'letters.png'), optimize=True); im.convert('RGB').save(os.path.join(ROOT, 'assets', 'page', 'letters.webp'), lossless=True, quality=100, method=6)
-json.dump(dict(src='tools/plans/letter_sheet.py: Roboto Bold, Apache License 2.0', spread=round(PAD / PX, 5), letters=G), open(os.path.join(ROOT, 'data', 'letters.json'), 'w', encoding='utf-8', newline='\n'), separators=(',', ':'), ensure_ascii=False)
+json.dump(dict(src='tools/plans/letter_sheet.py: Roboto Bold and Regular, Apache License 2.0', spread=round(PAD / PX, 5), letters=G), open(os.path.join(ROOT, 'data', 'letters.json'), 'w', encoding='utf-8', newline='\n'), separators=(',', ':'), ensure_ascii=False)
 print(len(G), 'letters; sheet', sheet.shape, '; pieces: coarse', sum(len(v['coarse']) for v in G.values()), 'fine', sum(len(v['fine']) for v in G.values()), {c: (len(G[c]['coarse']), len(G[c]['fine'])) for c in 'EOSB38&'})

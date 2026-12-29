@@ -18,8 +18,11 @@ ZONES = [('north lobby and the corridor to N 177\'-6"', HI, [LOBN, (W, N(197, 7)
          ('corridor, south leg', LO, [(W, B3, X, B4)], S176), ('south lobby', HI, [LOBS], S177),
          ('janitor\'s closet', HI, [(E(128, 8), N(85, 6.5), E(118, 5.5), N(82, 6.5)), (E(125, 11), N(82, 6.5), E(118, 5.5), N(80, .5))], 'A-A-11: the janitor\'s closet: "hung ceil. (+8\'-0")"; A-A-4 rev 19: acoustic tile')]
 mid = E(103, 7); NS = [N(192 - 10 * k, 8) for k in range(10)]                       # the northern row: 192'-8" ... 102'-8" (measured within 4")
-SS = [N(84, 2.5) + 11 * k for k in range(1, 7)]                                      # the southern: 11'-0" on from the wide part's
-FIX = [(mid, z) for z in NS + SS] + [(x, N(202, 6)) for x in (mid, E(96, 7), E(89, 7))] + [(x, z) for x in (mid, E(113, 7)) for z in (N(92, 1), N(84, 2.5))] + [(mid, N(11, 6)), (E(112, 3), N(11, 6))]
+# v2.20.7 (the user: "center the light fixtures at the north end ... they should fit into the grid (similarly, the ones at the south end need to fit into the grid too)"): every fixture takes four whole tiles.  The wide part's
+# two rows 4'-5 1/2" from its walls (written 4'-0"), the southern row 11'-0" on from there; each lobby has a grid of its own, its row in the lobby's middle; the south lobby's two 8'-0" apart (the string reads 8'-0" or 8'-8")
+SS = [N(84, 8) + 11 * k for k in range(1, 7)]
+MN, MS = (LOBN[1] + LOBN[3]) / 2, (LOBS[1] + LOBS[3]) / 2; OWN = {LOBN: MN - .5, LOBS: MS - .5}      # (where a rectangle's cross joints begin, if not with the corridor's)
+FIX = [(mid, z) for z in NS + SS] + [(x, MN) for x in (mid, mid + 7, mid + 14)] + [(x, z) for x in (mid, mid - 10) for z in (N(91, 8), N(84, 8))] + [(mid, MS), (mid - 8, MS)]
 A = [s for s in json.load(open(sys.argv[1])) if s[0] < 20 and s[3] > -26 and not s[6].startswith(('arch:b4c', 'arch:light'))]
 FW = json.load(open(ROOT + 'data/tower_a/b4_walls.json'))
 def minus(r, o, e=1e-4):
@@ -30,11 +33,12 @@ def minus(r, o, e=1e-4):
 def less(rs, obs):
     for o in obs: rs = [q for r in rs for q in minus(r, o)]
     return rs
-def grid(rects, z0, joint=.03125 * IN):
+def grid(rects, z00, joint=.03125 * IN):
     """12" tiles, their joints on whole feet from the corridor's middle and from z0, cut to the rectangles"""
     import math
     out = []
     for r in rects:
+        z0 = OWN.get(tuple(r), z00)
         for i in range(math.floor(r[0] - mid), math.ceil(r[2] - mid)):
             for j in range(math.floor(r[1] - z0), math.ceil(r[3] - z0)):
                 t = (max(r[0], mid + i + joint), max(r[1], z0 + j + joint), min(r[2], mid + i + 1 - joint), min(r[3], z0 + j + 1 - joint))
@@ -86,13 +90,14 @@ for name, h, rects, src in ZONES:
         for i in range(math.floor(r[0] - mid), math.ceil(r[2] - mid) + 1):
             x = mid + i
             if r[0] + FL2 < x < r[2] - FL2: run += [(x - FL2, r[1], x + FL2, r[3])]; web += [(x - WB, r[1], x + WB, r[3])]
-        for j in range(math.floor(r[1] - NS[0] + .5), math.ceil(r[3] - NS[0] + .5) + 1):
-            z = NS[0] - .5 + j
+        z0 = OWN.get(tuple(r), NS[0] - .5)
+        for j in range(math.floor(r[1] - z0), math.ceil(r[3] - z0) + 1):
+            z = z0 + j
             if r[1] + FL2 < z < r[3] - FL2: cross += [(r[0], z - FL2, r[2], z + FL2)]
     for r in clear:                                          # (where two rectangles of a zone meet on a joint)
         for o in clear:
             if abs(r[2] - o[0]) < 2e-3 and min(r[3], o[3]) - max(r[1], o[1]) > .1: run.append((r[2] - FL2, max(r[1], o[1]), r[2] + FL2, min(r[3], o[3])))
-            if abs(r[3] - o[1]) < 2e-3 and min(r[2], o[2]) - max(r[0], o[0]) > .1 and abs((r[3] - NS[0] + .5) % 1 - .5) > .49: cross.append((max(r[0], o[0]), r[3] - FL2, min(r[2], o[2]), r[3] + FL2))
+            if abs(r[3] - o[1]) < 2e-3 and min(r[2], o[2]) - max(r[0], o[0]) > .1 and (abs((r[3] - NS[0] + .5) % 1 - .5) > .49 or tuple(r) in OWN): cross.append((max(r[0], o[0]), r[3] - FL2, min(r[2], o[2]), r[3] + FL2))
     run = less(run, stop_); web = less(web, stop_); cross = less(cross, stop_ + run); ok_ = lambda q: min(q[2] - q[0], q[3] - q[1]) > .04 * IN and max(q[2] - q[0], q[3] - q[1]) > .5 * IN
     run, web, cross = ([q for q in L if ok_(q)] for L in (run, web, cross))
     # over it (seen through the walls' openings for air): carrier channels 4'-6" apart, a strap to the slab or the casing over it every 4'-0"

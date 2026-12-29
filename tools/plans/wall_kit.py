@@ -65,6 +65,36 @@ class Walls:
             if len(h) < 5: continue
             for k, a, b, *_ in L:
                 if k == 'cmu': self.lintel(axis, a + .02, b - .02, h[0], h[1], h[3], f'{name}: lintel over the opening, L 5 x 3 1/2 x 5/16 under each wythe (A-A-6, loose lintel schedule; note 3 on A-A-8: "provide loose lintels as required over all fan, pipe and duct openings in masonry partitions")', extra=self.INSIDE)
+    def parge_columns(self, wraps, cols, seeds, h, y0, y1, s, shut=(), closed=()):
+        """v2.20.7: 1" of cement parging on the block of `cols` where they stand in a room (b6_walls.py's `parged`, taken over for the levels above): the room is flooded in plan at El h from `seeds`;
+        shut: boxes (x0, z0, x1, z1) that count as wall (doors, openings to what is not built); closed: points the flood must not reach"""
+        G = .25; ng = int(2 * 107 / G); at = lambda v: int((v + 107) / G); solid = np.zeros((ng, ng), bool)
+        def fill(x0, z0, x1, z1): solid[max(0, at(x0)):at(x1 - 1e-4) + 1, max(0, at(z0)):at(z1 - 1e-4) + 1] = True
+        for v in self.boxes:
+            if v[1] < h < v[4]: fill(v[0], v[2], v[3], v[5])
+        for b in self.INSIDE:
+            if b.lo[1] < h < b.hi[1]: fill(b.lo[0], b.lo[2], b.hi[0], b.hi[2])
+        for q in shut: fill(*q)
+        air = np.zeros_like(solid); go = [(at(a), at(b)) for a, b in seeds]
+        for a in go: assert not solid[a], 'the seed stands in a wall'; air[a] = True
+        while go:
+            i, j = go.pop()
+            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if 0 <= a < ng and 0 <= b < ng and not solid[a, b] and not air[a, b]: air[a, b] = True; go.append((a, b))
+        assert not air[0].any() and not any(air[at(a), at(b)] for a, b in closed), 'the room is not closed'
+        print('parged room:', round(air.sum() * G * G), 'sq ft; columns:', end=' ')
+        for c in cols:
+            b, on = wraps[c][0], {}
+            for f, k, face, sg in (('W', 0, b.lo[0], -1), ('E', 0, b.hi[0], 1), ('N', 2, b.lo[2], -1), ('S', 2, b.hi[2], 1)):
+                u = 2 - k; run = [v for v in np.arange(b.lo[u] + .05, b.hi[u], .1) if air[tuple(at(q) for q in ((face + sg * .3, v) if k == 0 else (v, face + sg * .3)))]]
+                if run: on[f] = (k, u, face, sg, max(b.lo[u], min(run) - .4), min(b.hi[u], max(run) + .4))      # (.4: the plan's squares by a wall count as wall; what runs into it is cut)
+            for f, (k, u, face, sg, u0, u1) in on.items():
+                if k == 0:                              # (the corners: the west and the east sides run on over the ends of the others)
+                    if 'N' in on and u0 < b.lo[u] + .11: u0 = b.lo[u] - IN
+                    if 'S' in on and u1 > b.hi[u] - .11: u1 = b.hi[u] + IN
+                self.put('z' if k == 0 else 'x', *sorted((face, face + sg * IN)), float(u0), float(u1), y0, y1, 'parge', s, True, self.INSIDE)
+            if on: print(c + ':' + ''.join(on), end=' ')
+        print()
     def cast(self, lo, hi, s):
         """a box of concrete less what stands in it"""
         lo, hi = np.array(lo, float), np.array(hi, float); obs = [b for b in self.SOLID + self.INSIDE + self.EDGE if (b.lo < hi - 2e-3).all() and (b.hi > lo + 2e-3).all()]; ax = []

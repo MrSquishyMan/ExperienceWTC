@@ -271,6 +271,8 @@ private:
 	bool bPhoneHeard = false;
 	/** how far each control is moved now */
 	TArray<float> Moved;
+	/** v2.20.7 (the user: "elevator doors dont ding each time they open, they ding when arriving at a floor"): it has gone since its doors last opened */
+	bool bWent = false;
 	uint8 ChimesHeard = 0, BuzzesHeard = 0;
 	bool bShown = false, bSwung = false;
 

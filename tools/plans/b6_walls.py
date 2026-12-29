@@ -138,7 +138,7 @@ for a in (('x', N(199), N(198), E(201, 5), w1, 250.5), ('z', E(201, 5), E(200, 5
           ('z', m0, m1, n5, N(131, 6), 252.5), ('z', m0, m1, n5, N(131, 6), 254.5), ('z', m0, m1, N(76, 8), s6, 250.5), ('z', m0, m1, N(76, 8), s6, 254.5), ('z', w0, w1, N(124, 1), N(83, 1), 255.5)): over(*a)
 for a in (('x', n5, n6, w0, U('501', 'W'), 251.3333), ('x', d5, d6, w0, U('1001', 'W'), 251.3333)): over(*a, slab=False)
 for sg in (-1, 1):                                     # under the A.C. shafts' walls
-    i0, i1 = (N(124, 1), N(123, 1)) if sg < 0 else (N(84, 1), N(83, 1)); b0, b1 = (U('501', 'S'), U('501', 'S') + 1) if sg < 0 else (U('1001', 'N') - 1, U('1001', 'N'))
+    i0, i1 = (N(124, 3), N(123, 3)) if sg < 0 else (N(83, 11), N(82, 11)); b0, b1 = (N(142, 1), N(141, 1)) if sg < 0 else (N(66, 1), N(65, 1))      # (v2.20.7: B4's strings, see 4. below)
     for a in (('x', i0, i1, w0, E(154, 8), 255.5), ('z', E(155, 8), E(154, 8), min(b0, i0), max(b1, i1), 255.5), ('x', b0, b1, U('501' if sg < 0 else '1001', 'W'), E(154, 8), 255.5)): over(*a, ' (the A.C. shaft)')
 q0, q1 = N(92, 9.5), N(91, 9.5)
 for a in (('x', N(109, 2), N(108, 2), E(116, 9), U('706', 'W')), ('x', N(110, 8), N(109, 8), E(90, 1), E(77, 2)), ('z', E(78, 2), E(77, 2), N(110, 8), q1), ('x', q0, q1, E(107, 9), E(77, 2)), ('z', E(88, 7), E(88, 1), N(109, 8), q0),
@@ -212,7 +212,7 @@ for za, zb, h in ((N(184, 1), -49.5, El(8, 1.5)), (-49.5, N(63, 10), El(7, 1.5))
 S9 = 'A-A-9 section A/9: the 1\'-0" wall between two roofs over the plenum'
 W('Step wall on the 608 line', 'z', E(37, 8), E(36, 8), NW0, N(131, 6), 252.5, El(12, 1.5), -1, s=S9 + ' (E 37\'-8" / 36\'-8")', lid=True)
 W('Step wall on the 908 line', 'z', E(37, 8), E(36, 8), N(75, 8), U('1008', 'N'), 250.5, El(12, 1.5), -1, s=S9 + ' (E 37\'-8" / 36\'-8")', lid=True)
-W('Step wall over the west strip', 'z', E(195, 3), E(194, 3), N(123, 1), N(84, 1), 249.5, El(13, 1.5), 1, s=S9 + ' (E 195\'-3" / 194\'-3")', lid=True)
+W('Step wall over the west strip', 'z', E(195, 3), E(194, 3), N(123, 3), N(83, 11), 249.5, El(13, 1.5), 1, s=S9 + ' (E 195\'-3" / 194\'-3")', lid=True)
 
 # ---------------------------------------------------------------- 3. the core (A-A-11 rev 9, 1/4")
 W('North wall of the core', 'x', N(109, 2), N(108, 2), E(116, 9), U('706', 'W'), 242, El(13, 1.5), -1, s=C11 + ' (N 109\'-2" / 108\'-2")', lid=True)
@@ -268,13 +268,15 @@ for sg, nm in ((-1, 'northwest'), (1, 'southwest')):
     n = 'B5, ' + nm + ' A.C. shaft, '; so = lambda a, b: (a, b) if sg > 0 else (b, a); y0 = 249.5          # (down on the west strip's roof and its ledge: the user, v2.15.4)
     if sg < 0: W(n + 'north wall', 'x', NW0, NW1, E(195, 3), U('501', 'W'), El(9, 4), TOP5, 1, 'm', None, s=A9 + ' (N 146\'-6 1/2" / 145\'-6 1/2")'); far = NW0
     else: W(n + 'south wall', 'x', N(63, 9), N(62, 9), E(195, 3), U('1001', 'W'), El(9, 4), TOP5, -1, 'm', None, s=A9 + ' (N 63\'-9" / 62\'-9")'); far = N(62, 9)
-    inn = (N(124, 1), N(123, 1)) if sg < 0 else (N(84, 1), N(83, 1)); by = (U('501', 'S'), U('501', 'S') + 1) if sg < 0 else (U('1001', 'N') - 1, U('1001', 'N'))
+    # (v2.20.7, the user: "that north wall (and south in the SW shaft) is not lining up with anything": the wall by 601 stood 4 1/2" south of B4's, against 501's block, the inner wall 2": worn figures.  A-A-9's chain across
+    #  the east part, 11'-7" + 8" + 4'-7", and A-A-10's, 11'-7" + 1'-0" + 4'-3", are both 16'-10": the same walls on both floors, on A-A-10's strings; both sheets draw the wall on past 501's block to its far side)
+    inn = (N(124, 3), N(123, 3)) if sg < 0 else (N(83, 11), N(82, 11)); by = (N(142, 1), N(141, 1)) if sg < 0 else (N(66, 1), N(65, 1))
     W(n + 'west wall, on under the main roof', 'z', E(195, 3), E(194, 3), *inn, y0, El(13, 1.5), 1, s=A9 + ' (E 194\'-3"): straight on to the step wall', lid=True)      # (the corner is over the roof only)
     co = -19.5 if sg < 0 else 19.5; W(n + 'west wall', 'z', E(195, 3), E(194, 3), min(co, far), max(co, far), y0, TOP5, 1, 'm', 'm', s=A9 + ' (E 194\'-3")')
     W(n + 'inner wall', 'x', *inn, E(195, 3), E(154, 8), R1, TOP5, sg, 'm', 'm', s=A9)
     W(n + 'east wall', 'z', E(155, 8), E(154, 8), inn[1] if sg < 0 else by[1], by[0] if sg < 0 else inn[0], R1, TOP5, -1, 'm', 'm', holes=[(*sorted((sg * 37.95, sg * 38.4)), 261.44, TOP5)], s=A9 + ' (E 155\'-8": 13\'-6" clear)')
     c = '501' if sg < 0 else '1001'
-    W(n + 'wall by ' + ('601' if sg < 0 else '1001'), 'x', *by, U(c, 'W'), E(154, 8), R1, TOP5, -sg, None, 'm', s=A9 + f' (against {c}\'s block)')
+    W(n + 'wall by ' + ('601' if sg < 0 else '1001'), 'x', *by, U(c, 'W'), E(154, 8), R1, TOP5, -sg, None, 'm', s=A9 + (' (N 142\'-1" / 141\'-1")' if sg < 0 else ' (N 66\'-1" / 65\'-1")') + f', past {c}')
 
 # ---------------------------------------------------------------- 5. the tower's outer wall, and where a door stands between two of its columns
 OW = 'A-A-8, A-A-9: the tower\'s outer wall, 6" block outside the perimeter columns (N 208\'-5" / 208\'-11")'

@@ -42,6 +42,7 @@ import { buildB6Mech } from '../building/b6_mech';
 import { buildB6Fence } from '../building/b6_fence';
 import { buildShaftGrating } from '../building/shaft_grating';
 import { buildPanStairs } from '../building/pan_stair';
+import { buildStairFloors } from '../building/stair_floor';
 import { buildPumpPlatform } from '../building/pump_platform';
 import { layerOf, type Layer } from '../world/layers';
 import tb from '../../data/tower_b/columns.json';
@@ -116,7 +117,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildSideBrackets(w, 'A').notes, ...buildSideBrackets(w, 'B').notes);   // v2.14.6: the brackets on the columns' sides under El 264's slab (1-AB3-1, 2)
   report.notes.push(...buildPlazaSeats(w, 'B').notes, ...buildWallSeatsB(w).notes);   // v2.14.7: Tower B's seats (1-B2-2 .. 8)
   report.notes.push(...buildPumpPlatform(w).notes);   // v2.8.4: the pump platform in B1's pump room (6-AB2-30 / 31, 19-A-911)
-  report.notes.push(...buildPanStairs(w).notes);   // v2.9.4: Stair No. 3 from the First Floor to B6 and stair J-4 from B1 to B6 (A-A-11 .. 20, A-AB-204 / 205)
+  report.notes.push(...buildPanStairs(w).notes); report.notes.push(...buildStairFloors(w).notes);   // v2.9.4: Stair No. 3 from the First Floor to B6 and stair J-4 from B1 to B6 (A-A-11 .. 20, A-AB-204 / 205)
   report.notes.push(...buildShaftGrating(w).notes);   // v2.6.6: the 16 / 17 shaft's grating floor, iron stair and rail (A-A-13)
   // the foundations' architectural concrete (v2.1.2): the encasements, the grade beam and the B6 slab, round the steel built above
   report.notes.push(...buildFoundationsArch(w).notes, ...buildFoundationsArch(w, 'B').notes);

@@ -10,6 +10,7 @@ import type { V3 } from '../core/math';
 import { World } from '../world/world';
 import { Kit, type Frame, type Hole } from '../gen/kit';
 import { carried, mover, placeDoor, type Door, type Mover } from '../gen/door';
+import { plug } from '../gen/hardware';
 import type { P2 } from '../gen/plate';
 
 export interface DoorSet {
@@ -111,7 +112,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     }
     // the lock
     const zk = LW - i(2.75), LK = `mortise lock${KIND}`, pull = -1, push = 1;
-    const ks = q.key === 'push' ? 1 : -1, kf = ks > 0 ? TH : 0; let lock: Door['lock'];
+    const ks = q.key === 'push' ? 1 : -1, kf = ks > 0 ? TH : 0; let lock: Door['lock'], thumb: { wb: World; off: V3 } | null = null;
     const knob = (side: number) => {
       const f = side === pull ? 0 : TH, t = (st: P2[], what: string) => L.turn([zk, ky, f], 'd', st.map(([a, r]): P2 => [side * i(a), i(r)]), CHROME, `${LK}: ${what}`, 'knob');
       t([[0, 1.125], [0.07, 1.125], [0.14, 1.06], [0.19, 0.93], [0.21, 0.6]], 'its rose'); t([[0.21, 0.5], [0.3, 0.42], [0.85, 0.42], [1.0, 0.52]], 'its shank');
@@ -121,13 +122,15 @@ export function doorSet(w: World, q: DoorSet): Door[] {
       knob(pull); if (!q.exit) knob(push);
       const yc = ky + i(4), kb = ks > 0 ? 0 : TH, yb = yc + (q.exit && ks < 0 ? i(1) : 0) /* (clear of the crossbar's case) */, c = (f: number, s: number, a: P2[], what: string, mat = CHROME) => L.turn([zk, f === kf ? yc : yb, f], 'd', a.map(([x, r]): P2 => [s * i(x), i(r)]), mat, `${LK}: ${what}`, 'cylinder');
       const cylinder = (f: number, s: number, n: string) => {   // (its collar turned, the plug a hair proud, the keyway a slot with a ward's step)
-        c(f, s, [[0, 0.79], [0.1, 0.79], [0.15, 0.765], [0.19, 0.72], [0.22, 0.66], [0.24, 0.58]], `its ${n}key cylinder's collar`); c(f, s, [[0.24, 0.29], [0.262, 0.28], [0.27, 0.26]], `its ${n}key cylinder's plug`);
-        for (const [a, b, e, g] of [[-0.02, -0.17, 0.02, 0.15], [0.02, -0.17, 0.05, -0.06], [-0.045, 0.02, -0.02, 0.15]]) L.box(zk + i(a), (f === kf ? yc : yb) + i(b), f + s * i(0.274), zk + i(e), (f === kf ? yc : yb) + i(g), f + s * i(0.268), DARK, `${LK}: its ${n}keyway`, 'cylinder');
+        c(f, s, [[0, 0.79], [0.1, 0.79], [0.15, 0.765], [0.19, 0.72], [0.22, 0.66], [0.24, 0.58]], `its ${n}key cylinder's collar`);
+        plug(L, zk, f === kf ? yc : yb, f + s * i(0.24), s, 0.29, 0.034, CHROME, `${LK}: its ${n}key cylinder`, 'cylinder', DARK);
       };
       cylinder(kf, ks, ''); if (q.back === 'key') cylinder(kb, -ks, 'second ');
       if (q.back === 'turn') {   // a thumbturn on its rose: a flat oval grip on a short stem, upright while the bolt is back
         const s = -ks, T2 = 'the dead bolt\'s thumbturn'; c(kb, s, [[0, 0.79], [0.07, 0.79], [0.12, 0.75], [0.16, 0.66], [0.18, 0.5]], `${T2}, its rose`); c(kb, s, [[0.18, 0.2], [0.36, 0.17]], `${T2}, its stem`);
-        const n = 20, P: P2[] = Array.from({ length: n }, (_, k) => { const a = 2 * Math.PI * k / n; return [i(0.17) * Math.cos(a), i(0.56) * Math.sin(a)]; }); L.prism([zk, yc, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], P, Math.min(kb + s * i(0.36), kb + s * i(0.86)), Math.max(kb + s * i(0.36), kb + s * i(0.86)), CHROME, `${LK}: ${T2}`, 'cylinder');
+        const n = 20, P: P2[] = Array.from({ length: n }, (_, k) => { const a = 2 * Math.PI * k / n; return [i(0.17) * Math.cos(a), i(0.56) * Math.sin(a)]; }); // (v2.20.7: it turns a quarter as the bolt is thrown: a group of its own about its stem)
+        const off = L.at(zk, yc, kb), wb = new World('thumbturn'), B = new Kit(wb, { o: [L.f.o[0] - off[0], L.f.o[1] - off[1], L.f.o[2] - off[2]], z: L.f.z, y: L.f.y, d: L.f.d }, q.src, 'arch:door:leaf'); thumb = { wb, off };
+        B.prism([zk, yc, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], P, Math.min(kb + s * i(0.36), kb + s * i(0.86)), Math.max(kb + s * i(0.36), kb + s * i(0.86)), CHROME, `${LK}: ${T2}`, 'cylinder');
       }
       lock = { at: L.at(zk, yc, kf + ks * i(0.24)), out: L.dir(0, 0, ks), ...(q.back ? { back: L.at(zk, yb, kb - ks * i(q.back === 'turn' ? 0.5 : 0.24)) } : {}) };
       const e = LW, FT = `${LK}: its front, 1 1/4" x 8"`, a = dm - i(0.625);
@@ -171,6 +174,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     const at = (open: number) => ({ p: pivot, yaw: yaw + swing * open * Math.PI / 2 }), arms: Mover[] = [];
     // (its throw 21 1/2 deg: the bar 1 1/4" in and 3/4" down, clear of the cases; ASSUMED)
     const exitBar = bar as { wb: World; off: V3 } | null; if (exitBar) { const m = mover(w, exitBar.wb, open => { const a = at(open); return { p: carried(exitBar.off, a.p, a.yaw), yaw: a.yaw }; }); m.press = swing * 21.5 * Math.PI / 180; arms.push(m); }
+    const grip = thumb as { wb: World; off: V3 } | null; if (grip) { const m = mover(w, grip.wb, open => { const a = at(open); return { p: carried(grip.off, a.p, a.yaw), yaw: a.yaw }; }); m.key = Math.PI / 2; arms.push(m); }
     // the closer
     if (q.closer) {
       const CL = `its closer (F.P.S.C., A-A-6)${KIND}`, PA = q.closer === 'push', s = PA ? 1 : -1, f = PA ? TH : 0, drop = PA ? i(0.625 + (q.gasket ? 0.5 : 0) + 0.12) : 0;

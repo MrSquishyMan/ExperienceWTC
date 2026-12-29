@@ -8,7 +8,7 @@ import type { World } from '../world/world';
 import { Kit } from '../gen/kit';
 import D from '../../data/tower_a/b4_ceiling.json';
 
-const i = (v: number) => v / 12, WHITE = 'enamel', COOL: V3 = [0.98, 1.0, 1.06];
+const i = (v: number) => v / 12, WHITE = 'enamel', AGED: V3 = [1.0, 1.0, 0.84];   // (v2.20.7: old cool white tubes behind lenses gone yellow; the other levels' are [0.98, 1, 1.06])
 export function buildB4Ceiling(w: World): { notes: string[] } {
   const box = (x0: number, e0: number, z0: number, x1: number, e1: number, z1: number, mat: string, src: string, tag: string, collide = false, seams?: number) =>
     w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag, collide, ...(seams === undefined ? {} : { seams }) });
@@ -29,12 +29,13 @@ export function buildB4Ceiling(w: World): { notes: string[] } {
     const lo = 271.5, hi = 272 - i(0.0625), src = 'A-A-10 rev 14, section D: the ceiling steps from +8\'-0" to +7\'-6"; A-AB-218 rev 5, "section at ceiling break": 5/8" gypsum board';
     box(x0, lo, Math.min(z, z - s * i(0.625)), x1, hi, Math.max(z, z - s * i(0.625)), 'paint', src, 'arch:b4c:step', true); box(x0 + i(1), lo - i(0.0625), Math.min(z - s * i(0.7), z + s * i(1)), x1 - i(1), lo, Math.max(z - s * i(0.7), z + s * i(1)), WHITE, `${src}, the metal T under it`, 'arch:b4c:step');
   }
-  // the fixtures: 1'-0" x 4'-0", recessed, a lamp behind a flat white lens
+  // the fixtures: 1'-0" x 4'-0", recessed, a lamp behind a white lens
   for (const [x0, z0, x1, z1, h, d] of D.fixtures as number[][]) {
     const src = 'A-A-10 rev 14: "fire rated light fixture", 1\'-0" x 4\'-0"; E-A-4 rev 1: FC1', f = i(0.75), y = yOf(h), at = w.solids.length;
     for (const [a0, b0, a1, b1] of [[x0, z0, x1, z0 + f], [x0, z1 - f, x1, z1], [x0, z0 + f, x0 + f, z1 - f], [x1 - f, z0 + f, x1, z1 - f]]) box(a0, h - i(0.09), b0, a1, h + i(0.8), b1, WHITE, `${src}: its frame`, 'arch:light:frame');
-    box(x0 + f, h + i(0.15), z0 + f, x1 - f, h + i(0.35), z1 - f, 'lamp_lens', `${src}: its lens`, 'arch:light:lens'); box(x0 + i(0.1), h + i(0.8), z0 + i(0.1), x1 - i(0.1), h + i(d), z1 - i(0.1), WHITE, `${src}: its housing`, 'arch:light:housing');
-    if (w.solids.length > at) w.emitter({ c: [(x0 + x1) / 2, y + i(0.1), (z0 + z1) / 2], u: [(x1 - x0) / 2 - f, 0, 0], v: [0, 0, (z1 - z0) / 2 - f], n: [0, -1, 0], lumens: 1600, color: COOL, circuit: 'B4-corridor', src: `${src}; 1600 lm ASSUMED` });   // (v2.20.6, the user: "the lights are def too bright": two new lamps' whole light, 3600 lm, before; now one 40 W lamp, 3150 lm, some 85% of it left as it ages, 60% of that through a lensed box a foot wide)
+    for (const [a, b, m] of [[-5.25, -3.25, '_e'], [-3.25, -1.5, '_m'], [-1.5, 1.5, ''], [1.5, 3.25, '_m'], [3.25, 5.25, '_e']] as [number, number, string][]) box(x0 + f, h + i(0.15), (z0 + z1) / 2 + i(a), x1 - f, h + i(0.35), (z0 + z1) / 2 + i(b), 'lamp_lens' + m, `${src}: its lens, brightest under its one tube`, 'arch:light:lens', false, 63);
+     box(x0 + i(0.1), h + i(0.8), z0 + i(0.1), x1 - i(0.1), h + i(d), z1 - i(0.1), WHITE, `${src}: its housing`, 'arch:light:housing');
+    if (w.solids.length > at) w.emitter({ c: [(x0 + x1) / 2, y + i(0.1), (z0 + z1) / 2], u: [(x1 - x0) / 2 - f, 0, 0], v: [0, 0, (z1 - z0) / 2 - f], n: [0, -1, 0], lumens: 950, color: AGED, circuit: 'B4-corridor', src: `${src}; 950 lm ASSUMED` });   // (v2.20.7, the user: "it still just feels too bright for a basement floor ... a tinge more grimey/dark": an old tube, 70% of its 3150 lm left, behind a yellowed, dusty lens that passes 43% of it: 950 lm; before that 1600: v2.20.6, the user: "the lights are def too bright": two new lamps' whole light, 3600 lm, before; now one 40 W lamp, 3150 lm, some 85% of it left as it ages, 60% of that through a lensed box a foot wide)
   }
   // the floor
   const FT = i(0.125), F = 'A-A-4 rev 19, El 264: corridor: vinyl asbestos tile, 1/8"';

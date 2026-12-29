@@ -1,47 +1,65 @@
-// The enamelled "Emergency EXIT" plate outside a stair's door (v2.15.14).  After the user's photograph of the one from B3, Stairway B: all its places and letters measured on the photograph;
-// the plate taken as 16" x 18.6" (ASSUMED: the user: "not tiny but not huge").  Its text where the photograph's is torn away: "Fire door exits to" (the e is there), "street level only".
+// The enamelled plates on the stairs' doors (v2.15.14; redrawn v2.20.7 after the pictures and the drawing the user gave as the reference for every stair's signs from here on).
+//  1. outside a stair's door: "Emergency EXIT", after the user's clean picture of the one from B3, Stairway B: its places and letters measured on the picture, the plate taken as 16" wide (ASSUMED: "not tiny but not huge").
+//  2. on the stair's side: after `106 Floor Stairs.png` and the user's photographs and drawing ("manually verified the signs in stairs"): a black head with white bold letters, black bold letters under it, and small and not bold
+//     "No Smoking" with its mark and "Stairwells are for emergency use only"; no braille.
 import type { V3 } from '../core/math';
 import type { World } from '../world/world';
+import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
-import { printed, textWidth } from '../gen/lettering';
-const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', RAISED = i(0.07);
-export const EXIT_W = i(16), EXIT_H = i(18.6);
+import { light, printed, textWidth } from '../gen/lettering';
+import REENTRY from '../../data/tower_a/reentry.json';
+const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', RAISED = i(0.07), INK = 'black_paint';
+export const EXIT_W = i(16), EXIT_H = i(18.9);
+/** an outline from (a0, b0) to (a1, b1) with its corners round: r at the foot's and at the top's */
+const rounded = (a0: number, b0: number, a1: number, b1: number, foot: number, top: number): P2[] => ([[a1, b0, foot, -90], [a1, b1, top, 0], [a0, b1, top, 90], [a0, b0, foot, 180]] as number[][]).flatMap(([a, b, r, t]) => r ? [0, 30, 60, 90].map((u): P2 => { const g = (t + u) * Math.PI / 180, sa = a === a1 ? -1 : 1, sb = b === b1 ? -1 : 1; return [a + sa * r + r * Math.cos(g), b + sb * r + r * Math.sin(g)]; }) : [[a, b] as P2]);
+/** no smoking: a ring and a bar over a lit cigarette, r its size, seen from the frame's -d; q: which way the reader's left lies on z */
+function noSmoking(F: Kit, cx: number, cy: number, r: number, q: number, ring: string, field: string) {
+  const R = RAISED, disc = (k: number, a: number, b: number, mat: string, what: string) => F.turn([cx, cy, 0], 'd', [[-b, r * k], [-a, r * k]], mat, what, 'mark');
+  disc(1, 0, R, ring, 'no smoking: its ring'); disc(0.82, R, 2 * R, field, 'no smoking: its field');
+  for (const [a, b] of [[-0.65, 0.4], [0.45, 0.52], [0.57, 0.63]]) { const z = [cx - q * a * r, cx - q * b * r]; F.box(Math.min(...z), cy - 0.17 * r, -3 * R, Math.max(...z), cy, -2 * R, INK, 'no smoking: the cigarette', 'mark'); }   // (its burning end in two strips)
+  printed(new Kit(F.w, { ...F.f, o: F.at(0, 0, -2 * R) }, F.src, F.tag), light('S'), cx - q * 0.3 * r, cy + 0.1 * r, 0.5 * r, INK, 'no smoking: its smoke', 'letter', q > 0, true);
+  const a = 0.82 * r * Math.SQRT1_2, b = 0.09 * r * Math.SQRT1_2; F.prism([cx, cy, 0], [1, 0, 0], UP, [0, 0, 1], ([[a - b, -a - b], [a + b, -a + b], [-a + b, a + b], [-a - b, a - b]] as P2[]).map(([u, v]): P2 => [-q * u, v]), -4 * R, -3 * R, ring, 'no smoking: its bar', 'mark');
+}
 /** o: the plate's middle on the face it hangs on; z along it, `into` from the reader to it; lines: floor, stairway, level */
 export function exitSign(w: World, o: V3, z: V3, into: V3, lines: string[], where: string) {
-  const src = `the user, 2026-12-24 (photograph of the sign from B3, Stairway B): "Emergency EXIT" at ${where}`, T = i(0.06), fl = -into[2] * z[0] + into[0] * z[2] < 0, q = fl ? 1 : -1;   // (fl: z runs from right to left as it is read; the reader's right: into x up)
+  const src = `the user, 2026-12-29 (picture of the sign from B3, Stairway B): "Emergency EXIT" at ${where}`, T = i(0.06), fl = -into[2] * z[0] + into[0] * z[2] < 0, q = fl ? 1 : -1;   // (fl: z runs from right to left as it is read; the reader's right: into x up)
   const K = new Kit(w, { o, z, y: UP, d: into }, src, 'arch:sign'), F = new Kit(w, { o: K.at(0, 0, -T), z, y: UP, d: into }, src, 'arch:sign'), W = EXIT_W / 2, H = EXIT_H / 2;
-  const X = (v: number) => q * (W - i(v)), Y = (v: number) => H - i(v), R = RAISED, INK = 'black_paint';   // (inches from the plate's left edge, as it is read, and from its top)
-  K.box(-W, -H, -T, W, Y(3.8), 0, 'sign_cream', 'its plate, enamelled steel', 'plate'); K.box(-W, Y(3.8), -T, W, H, 0, 'sign_red', 'its plate, the red head', 'plate');
-  const line = (y: number) => F.box(-W + i(0.9), Y(y) - i(0.02), -R, W - i(0.9), Y(y) + i(0.02), 0, INK, 'a rule', 'letter');
-  const text = (t: string, x: number, y: number, h: number, mat = INK, room = 0) => { const k = room ? Math.min(h, i(room) / textWidth(t)) : h; printed(F, t, X(x), Y(y), k, mat, 'its letters', 'letter', fl, true); };   // (v2.20.6: enamel is flat: printed)
-  const wide = (t: string, h: number) => (textWidth(t) * h) / IN;
-  text('Emergency', 0.95, 2.76, i(1.9), WHITE, 14.1);
-  { const h = i(4.62), n = 14.1; let x = 0.95; for (const c of 'EXIT') { printed(F, c, X(x), Y(8.74), h, 'sign_red', 'its letters', 'letter', fl, true); x += wide(c, h) + (n - [...'EXIT'].reduce((v, g) => v + wide(g, h), 0)) / 3; } }
-  line(9.05); text('No Trespassing-Authorized Personnel Only', 0.95, 9.87, i(0.5), INK, 13.6); line(10.1);
-  text('Fire door exits to', 0.95, 11.3, i(0.87)); text('street level only', 0.95, 12.45, i(0.87)); text('No Re-Entry.', 0.95, 13.6, i(0.87)); line(14.2);
-  [['Floor', lines[0], 0], ['Stairway', lines[1], 0.5], ['Level', lines[2], 1]].forEach(([a, b, at]) => { const x = (l: number) => 0.95 + (14.1 - l) * (at as number); text(a as string, x(wide(a as string, i(0.43))), 14.86, i(0.43)); text(b as string, x(wide(b as string, i(0.83))), 15.82, i(0.83)); }); line(16.1);
-  ['Use only during emergency', 'Violators will be prosecuted', 'Keep this door closed'].forEach((t, n) => text(t, 0.95, 16.72 + 0.68 * n, i(0.42)));
-  // no smoking: a red ring and bar over a cigarette
-  const cx = X(14.25), cy = Y(17.35), disc = (r: number, a: number, b: number, mat: string, what: string) => F.turn([cx, cy, 0], 'd', [[-b, i(r)], [-a, i(r)]], mat, what, 'mark');
-  disc(0.78, 0, R, 'sign_red', 'no smoking: its ring'); disc(0.62, R, 2 * R, 'sign_cream', 'no smoking: its field'); F.box(cx - i(0.42), cy - i(0.07), -3 * R, cx + i(0.42), cy + i(0.07), -2 * R, INK, 'no smoking: the cigarette', 'mark');
-  { const a = i(0.62) * Math.SQRT1_2, b = i(0.075) * Math.SQRT1_2; F.prism([cx, cy, 0], [1, 0, 0], UP, [0, 0, 1], ([[a - b, -a - b], [a + b, -a + b], [-a + b, a + b], [-a - b, a - b]] as [number, number][]).map(([u, v]) => [-q * u, v] as [number, number]), -4 * R, -3 * R, 'sign_red', 'no smoking: its bar', 'mark'); }
-  for (const a of [-1, 1]) for (const b of [-1, 1]) F.slotted([a * (W - i(0.4)), b * (H - i(0.4)), 0], -1, i(0.36), 'satin_chrome', 'a screw', 'screw');
+  const X = (v: number) => q * (W - i(v)), Y = (v: number) => H - i(v), R = RAISED, c = i(0.18);   // (inches from the plate's left edge, as it is read, and from its top)
+  const plate = (y0: number, y1: number, foot: number, top: number, mat: string, what: string) => K.prism([0, 0, 0], [1, 0, 0], UP, [0, 0, 1], rounded(-W, y0, W, y1, foot, top), -T, 0, mat, what, 'plate');
+  plate(-H, Y(3.71), c, 0, 'sign_cream', 'its plate, enamelled steel'); plate(Y(3.71), H, 0, c, 'sign_red', 'its plate, the red head');
+  const rule = (y: number) => F.box(-W + i(1), Y(y) - i(0.022), -R, W - i(1.05), Y(y) + i(0.022), 0, INK, 'a rule', 'letter');
+  const text = (t: string, x: number, y: number, h: number, mat = INK, room = 0) => { const k = room ? Math.min(i(h), i(room) / textWidth(t)) : i(h); printed(F, t, X(x), Y(y), k, mat, 'its letters', 'letter', fl, true); };   // (v2.20.6: enamel is flat: printed)
+  const wide = (t: string, h: number) => textWidth(t) * h;   // (inches, its letters h inches high)
+  text('Emergency', 1.34, 2.8, 1.89, WHITE, 13.6);
+  { const h = 4.49, n = 13.6; let x = 1.19; for (const g of 'EXIT') { text(g, x, 8.51, h, 'sign_red'); x += wide(g, h) + (n - [...'EXIT'].reduce((v, e) => v + wide(e, h), 0)) / 3; } }
+  rule(8.91); text(light('No Trespassing-Authorized Personnel Only'), 1, 9.66, 0.46, INK, 12.56); rule(10.03);
+  text('Fire door up-to', 1, 11.19, 0.87); text('street level only', 1, 12.29, 0.87); text('No Re-Entry', 1, 13.37, 0.87); rule(13.86);
+  [['Floor', lines[0], 0], ['Stairway', lines[1], 0.5], ['Level', lines[2], 1]].forEach(([a, b, at]) => { const x = (l: number) => 1 + (13.95 - l) * (at as number), s = light(a as string); text(s, x(wide(s, 0.43)), 14.54, 0.43); text(b as string, x(wide(b as string, 0.86)), 15.57, 0.86); }); rule(15.9);
+  ['Use only during emergency', 'Violators will be prosecuted', 'Keep this door closed'].forEach((t, n) => text(light(t), 1, 16.63 + 0.7 * n, 0.44));
+  noSmoking(F, X(13.96), Y(17.29), i(0.98), q, 'sign_red', 'sign_cream');
+  for (const a of [-1, 1]) for (const y of [0.31, 9.44, 18.55]) F.screw([a * (W - i(0.32)), Y(y), 0], 'd', -1, i(0.32), 'satin_chrome', 'a screw', 'screw');
 }
-/** The re-entry sign on the stair's side of a stair's door (v2.15.22; the user: "Stairwell (interior) is missing the sign on the door that says the re-entry data"; "remember i said 106 image is the
- *  most up to date").  After `106 Floor Stairs.png` (Stairway C): a black head with cream letters, black letters under it, "No Smoking" with its mark and "Stairways are for emergency use only." small at the
- *  foot; its places and letters measured on the photograph (the plate 16" x 17" by the door's width).  106 allows re-entry; these say NO RE-ENTRY and no more
- *  (v2.18.0, the user: "just make them all no reentry until I have a list for you"; re-entry is on every third floor, "but some spots are weird") */
+/** What the plate on the stair's side says.  Stairways A, B and C: the user's list of re-entry floors (data/tower_a/reentry.json, 2026-12-29); a stair that is not on it (J-4, K-1): NO RE-ENTRY and no more, as they asked in v2.18.0 */
+const RE = REENTRY.floors as unknown as Record<string, Record<string, [number, number]>>, ORDER = Object.keys(RE);
+export function reentrySays(floor: string, stair: string): string {
+  const own = RE[floor]?.[stair]; if (!own) return 'none'; if (own[0]) return 'here';
+  const at = ORDER.indexOf(floor), open = (f: string) => RE[f][stair]?.[0] === 1, up = ORDER.slice(at + 1).find(open), down = ORDER.slice(0, at).reverse().find(open);   // (the upper one first, as "4 AND 2" on the third floor's)
+  return up && down ? `${up} AND ${down}` : up ?? down ?? 'none';
+}
 export const RE_W = i(16), RE_H = i(17);
+const SAYS = {
+  none: ['NO RE-ENTRY', 'NO RE-ENTRY ON', 'THIS FLOOR'], here: ['RE-ENTRY', 'RE-ENTRY ON', 'THIS FLOOR'], concourse: ['EXIT', 'CONCOURSE', 'LEVEL'], plaza: ['EXIT', 'PLAZA', 'LEVEL'],
+};
+/** lines: floor, stairway, and what it says (none, here, concourse, plaza, or the two floors one can go to: "4 AND 2") */
 export function reentrySign(w: World, o: V3, z: V3, into: V3, lines: string[], where: string) {
-  const src = `the user, 2026-12-25 (106 Floor Stairs.png): the re-entry sign at ${where}, Floor ${lines[0]}, Stairway ${lines[1]}; no re-entry until the user has a list of the floors`, T = i(0.06), fl = -into[2] * z[0] + into[0] * z[2] < 0, q = fl ? 1 : -1, INK = 'black_paint', CREAM = 'sign_cream', R = RAISED;
+  const say = lines[2] ?? reentrySays(lines[0], lines[1]), [head, ...body] = SAYS[say as keyof typeof SAYS] ?? ['NO RE-ENTRY', 'NEAREST RE-ENTRY', 'ON THE', `${say} ${say.includes(' AND ') ? 'FLOORS' : 'FLOOR'}`];
+  const src = `the user, 2026-12-29 (drawing and photographs of the stairs' signs; 106 Floor Stairs.png): "${head}" at ${where}, Floor ${lines[0]}, Stairway ${lines[1]}`, T = i(0.06), fl = -into[2] * z[0] + into[0] * z[2] < 0, q = fl ? 1 : -1, CREAM = 'sign_cream', R = RAISED;
   const K = new Kit(w, { o, z, y: UP, d: into }, src, 'arch:sign'), F = new Kit(w, { o: K.at(0, 0, -T), z, y: UP, d: into }, src, 'arch:sign'), W = RE_W / 2, H = RE_H / 2, X = (v: number) => q * (W - i(v)), Y = (v: number) => H - i(v);
-  const text = (t: string, y: number, h: number, room = 14.6, up = R, mat = INK) => printed(F, t, X(0.7), Y(y), Math.min(i(h), i(room) / textWidth(t)), mat, 'its letters', 'letter', fl, true, up);
-  K.box(-W, -H, -T, W, H, 0, CREAM, 'its plate', 'plate');
-  F.box(-W + i(0.2), Y(5.3), -R, W - i(0.2), Y(0.25), 0, INK, 'its black head', 'letter'); text('NO RE-ENTRY', 3.75, 2.6, 14.6, 2 * R, CREAM);
-  text('NO RE-ENTRY ON', 7.7, 1.75); text('THIS FLOOR.', 9.9, 1.75);
-  text('No Smoking', 14.55, 0.5); text('Stairways are for emergency use only.', 15.75, 0.5);
-  const cx = X(5.4), cy = Y(14.35), disc = (r: number, a: number, b: number, mat: string, what: string) => F.turn([cx, cy, 0], 'd', [[-b, i(r)], [-a, i(r)]], mat, what, 'mark');   // no smoking: a ring and bar over a cigarette
-  disc(0.42, 0, R, INK, 'no smoking: its ring'); disc(0.33, R, 2 * R, CREAM, 'no smoking: its field'); F.box(cx - i(0.22), cy - i(0.04), -3 * R, cx + i(0.22), cy + i(0.04), -2 * R, INK, 'no smoking: the cigarette', 'mark');
-  { const a = i(0.33) * Math.SQRT1_2, b = i(0.04) * Math.SQRT1_2; F.prism([cx, cy, 0], [1, 0, 0], UP, [0, 0, 1], ([[a - b, -a - b], [a + b, -a + b], [-a + b, a + b], [-a - b, a - b]] as [number, number][]).map(([u, v]) => [-q * u, v] as [number, number]), -4 * R, -3 * R, INK, 'no smoking: its bar', 'mark'); }
-  for (const a of [-1, 1]) for (const b of [-1, 1]) F.slotted([a * (W - i(0.5)), b * (H - i(0.55)), 0], -1, i(0.3), 'satin_chrome', 'a screw', 'screw');
+  const text = (t: string, y: number, h: number, up = R, mat = INK) => printed(F, t, X(0.7), Y(y), i(h), mat, 'its letters', 'letter', fl, true, up), fit = (h: number, ...t: string[]) => Math.min(h, ...t.map(s => 14.6 / textWidth(s)));
+  K.prism([0, 0, 0], [1, 0, 0], UP, [0, 0, 1], rounded(-W, -H, W, H, i(0.18), i(0.18)), -T, 0, CREAM, 'its plate', 'plate');
+  F.box(-W + i(0.2), Y(5.3), -R, W - i(0.2), Y(0.25), 0, INK, 'its black head', 'letter'); { const h = fit(2.6, head); text(head, 2.775 + h / 2, h, 2 * R, WHITE); }
+  { const h = fit(1.75, ...body), step = body.length > 2 ? 1.95 : 2.2; body.forEach((t, n) => text(t, 5.95 + h + step * n, h)); }
+  text(light('No Smoking.'), 14.55, 0.5); text(light('Stairwells are for emergency use only'), 15.75, 0.5);
+  noSmoking(F, X(0.7 + textWidth(light('No Smoking.')) * 0.5 + 0.85), Y(14.32), i(0.5), q, INK, CREAM);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) F.screw([a * (W - i(0.5)), b * (H - i(0.55)), 0], 'd', -1, i(0.3), 'satin_chrome', 'a screw', 'screw');
 }

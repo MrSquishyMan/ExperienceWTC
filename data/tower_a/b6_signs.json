@@ -22,4 +22,6 @@
 {"kind":"exit","lines":["B5","J-4","253"],"on":"door","door":"the space north of Stair J-4","base":253,"m":66.42,"side":-1},
 {"kind":"reentry","lines":["B6","B"],"on":"door","door":"Stair 3","base":242,"m":17.655,"side":-1},
 {"kind":"reentry","lines":["B6","J-4"],"on":"door","door":"Stair J-4","base":242,"m":-96.21,"side":1},
-{"kind":"reentry","lines":["B5","J-4"],"on":"door","door":"Stair J-4","base":253,"m":-99.96,"side":1}]}
+{"kind":"reentry","lines":["B5","J-4"],"on":"door","door":"Stair J-4","base":253,"m":-99.96,"side":1},
+{"kind":"exit","lines":["B6","J-4","242"],"on":"door","door":"Stair J-4","base":242,"m":-96.21,"side":-1},
+{"kind":"exit","lines":["B5","J-4","253"],"on":"door","door":"Stair J-4","base":253,"m":-99.96,"side":-1}]}

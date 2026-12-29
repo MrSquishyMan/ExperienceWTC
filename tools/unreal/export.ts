@@ -51,9 +51,9 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   sfrm: { base: [0.285, 0.249, 0.2], rough: 0.98 },
   cmu_yellow: { base: [0.548, 0.394, 0.135], rough: 0.6 }, cmu_cream: { base: [0.638, 0.50, 0.27], rough: 0.6 }, spray_glaze: { base: [0.74, 0.73, 0.67], rough: 0.2 },   // (v2.20.5: spray glazed coating on block, A-A-4: a smooth, hard, shining skin; its white ASSUMED)
  
-  glazed_blue: { base: [0.045, 0.16, 0.37], rough: 0.2 }, glazed_slate: { base: [0.095, 0.113, 0.132], rough: 0.2 }, vinyl_tile: { base: [0.05, 0.05, 0.056], rough: 0.35 }, acoustic_tile: { base: [0.72, 0.72, 0.70], rough: 0.95 },   // v2.20.2, B4's corridor
+  glazed_blue: { base: [0.045, 0.16, 0.37], rough: 0.2 }, glazed_slate: { base: [0.095, 0.113, 0.132], rough: 0.2 }, vinyl_tile: { base: [0.05, 0.05, 0.056], rough: 0.35 }, acoustic_tile: { base: [0.63, 0.615, 0.555], rough: 0.95 },   // v2.20.2, B4's corridor
   stair_paint: { base: [0.56, 0.455, 0.27], rough: 0.4 }, stair_grey: { base: [0.088, 0.098, 0.115], rough: 0.45 }, glow_paint: { base: [0.72, 0.65, 0.32], rough: 0.5 },
-  lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, lamp_lens: { base: [0.84, 0.85, 0.85], rough: 0.35 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
+  lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, lamp_lens: { base: [0.80, 0.78, 0.66], rough: 0.4 }, lamp_lens_m: { base: [0.80, 0.78, 0.66], rough: 0.4 }, lamp_lens_e: { base: [0.76, 0.73, 0.60], rough: 0.45 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
   glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 },
@@ -83,6 +83,8 @@ const SCANS: Record<string, { scan: string; tile: number; bump?: number; rough?:
   // v2.20.2: glazed face block, near white under the glaze's own colour (GLAZE_Y: the scan's mean); the corridor's floor and ceiling tile
   glazed_blue: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_blue.base.map(v => v / GLAZE_Y) as V3 }, glazed_slate: { scan: 'cmu_glazed', tile: CMU_M, bump: 1, bias: -20, macro: 0.05, tint: PBR.glazed_slate.base.map(v => v / GLAZE_Y) as V3 },
   vinyl_tile: { scan: 'vinyl', tile: 48 * 0.0254, bump: 1, bias: -20, macro: 0.15 }, acoustic_tile: { scan: 'acoustic', tile: 36 * 0.0254, bump: 1, macro: 0.05, ...MATTE },
+  // v2.20.7 (A-AB-238 detail N: "checkered stl. pl."): the trench covers' floor plate, its lugs in the relief
+  checker_plate: { scan: 'checker', tile: 12 * 0.0254, bump: 1, bias: -20, macro: 0.15, spec: 1 },
   sfrm: { scan: 'sfrm', tile: 36 * 0.0254, bump: 1, macro: 0.35, ...MATTE },
   steel_primer: { scan: 'steel_primer', tile: 1.0 },
   slurry: { scan: 'concrete', relief: 'concrete_rough', tile: 2.0, bump: 2.6, ...MATTE, tint: [0.85, 0.80, 0.74] },
@@ -234,11 +236,11 @@ const covers: { mesh: string; c: V3 }[] = [];
 // HEAVY triangles is split into 48 ft ones ("_h")
 const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.test(s.tag) && Math.max(...s.h) < 0.3;
 /** v2.17.2: a lamp's glass by its circuit: the nearest light of the list (a tube, a bulb, an EXIT sign's letters), that its breaker can darken it (WTCPlant) */
-const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.tag); if (own) return `_c_${own[1]}`; if (s.mat !== 'lamp' && s.mat !== 'lamp_lens' && s.mat !== 'exit_red') return ''; let best = 9, c = ''; for (const e of w.emitters) { const d = (e.c[0] - s.c[0]) ** 2 + (e.c[1] - s.c[1]) ** 2 + (e.c[2] - s.c[2]) ** 2; if (d < best) { best = d; c = e.circuit; } } return c && `_c_${c}`; };
+const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.tag); if (own) return `_c_${own[1]}`; if (s.mat !== 'lamp' && !s.mat.startsWith('lamp_lens') && s.mat !== 'exit_red') return ''; let best = 9, c = ''; for (const e of w.emitters) { const d = (e.c[0] - s.c[0]) ** 2 + (e.c[1] - s.c[1]) ** 2 + (e.c[2] - s.c[2]) ** 2; if (d < best) { best = d; c = e.circuit; } } return c && `_c_${c}`; };
 const blockKey = (s: Solid, b: number) => `${nameOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${circuitOf(s)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3; back: V3 } | null; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; roll: number; car: boolean }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3; back: V3 } | null; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; roll: number; key: number; car: boolean }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
@@ -247,7 +249,7 @@ w.doors.forEach((d, i) => {
     for (const q of m.parts) { onDoors.add(q.s); if (!q.s.faces) continue; if (!PBR[q.s.mat]) unknown.add(q.s.mat); let B = by.get(q.s.mat); if (!B) by.set(q.s.mat, (B = new Grow())); addSolid(B, { ...q.s, c: q.o, basis: q.s.own }); }
     for (let k = 0; k <= STEPS; k++) { const a = m.at(k / STEPS); let y = -a.yaw * 180 / Math.PI; if (k) while (Math.abs(y - yaw[k - 1]) > 180) y += y > yaw[k - 1] ? -360 : 360; at.push(toUE(a.p)); yaw.push(y); }
     const meshes = [...by].map(([mat, B]) => { const mesh = `${nameOf(d.leaf.tag)}__${mat}__door_${String(i).padStart(2, '0')}_${j}`, p = m.at(0).p; groups.set(mesh, B); doorMeshes.push({ mesh, c: [p[0] * FT, p[1] * FT, p[2] * FT], yaw: yaw[0], leaf: j === 0 }); return mesh; });
-    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, roll: (m.roll ?? 0) * 180 / Math.PI, car: /^elev:fe50:car:/.test(m.parts[0]?.s.tag ?? ''), cord: m.cord ? toUE(m.cord.b) : [0, 0, 0] };
+    return { meshes, solid: j === 0, at, yaw, press: (m.press ?? 0) * 180 / Math.PI, roll: (m.roll ?? 0) * 180 / Math.PI, key: (m.key ?? 0) * 180 / Math.PI, car: /^elev:fe50:car:/.test(m.parts[0]?.s.tag ?? ''), cord: m.cord ? toUE(m.cord.b) : [0, 0, 0] };
   });
   doors.push({ label: d.label, layer: nameOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels

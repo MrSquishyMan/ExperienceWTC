@@ -1,4 +1,4 @@
-// Generator: signs' lettering.  v2.20.6: the outlines are Roboto Bold's (data/letters.json, tools/plans/letter_sheet.py), the nearest free letters to the Port Authority's Helvetica; till then drawn by hand
+// Generator: signs' lettering.  v2.20.6: the outlines are Roboto Bold's, and since v2.20.7 Roboto Regular's for words that are not bold (data/letters.json, tools/plans/letter_sheet.py), the nearest free letters to the Port Authority's Helvetica; till then drawn by hand
 // in straight strokes with rounded corners.  Raised letters are solid: convex pieces that meet and never overlap.  Painted and printed ones (the user, 2026-12-28: "2D text shouldn't be mesh based ... can't
 // you apply them as images?") are one flat piece to a line that carries its words (`Solid.text`): the page and the game draw them from one sheet of letters.  And braille.
 // A letter is 1 high; text is set in the frame of a Kit: z along the line, y up, d into the wall (raised letters stand at -d; painted ones face d).
@@ -15,6 +15,8 @@ const glyph = (c: string): Glyph | null => { if (c === ' ') return null; const g
 const adv = (c: string) => glyph(c)?.adv ?? SPACE;
 /** the empty strip a letter carries before and after its ink */
 const pad = (SHEET.spread as number), lead = (c: string) => { const g = glyph(c); return g ? g.box[0] + pad : 0; }, trail = (c: string) => { const g = glyph(c); return g ? g.adv - g.box[2] + pad : 0; };
+/** v2.20.7: the same words in the lighter weight (Roboto Regular, on the same sheet) */
+export const light = (t: string) => [...t].map(c => c === ' ' ? c : String.fromCharCode(0xE000 + c.charCodeAt(0))).join('');
 /** a line's length from ink to ink, its letters 1 high */
 export const textWidth = (t: string): number => t.length ? [...t].reduce((v, c) => v + adv(c), -lead(t[0]) - trail(t[t.length - 1])) : 0;
 /** where each letter of a line starts */

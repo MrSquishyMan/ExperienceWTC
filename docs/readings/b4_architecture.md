@@ -142,6 +142,11 @@ at a break 5/8" gypsum board (2 hour rated in a public corridor) spackled, a met
 - **E-A-4 rev 1** (12-18-67; its southwest is older than A-A-10's): exit lights: "X" on the corridor's east wall north of Stair 3's door, its arrow to the door; "X-2" at Stair J-4 three times (over its door, outside both doors of the vestibule): **built**.  In the corridor for the MEP: flush receptacles with a flap ("single receptacle, 20 A, in flush plate with hinged flush flap", E-A-1) in the north lobby's south wall and the south corridor's south wall, a public fire alarm station on the east wall north of Stair 3, two recessed ceiling speakers (north lobby, by F.E. 50), F.E. 50's two key switches.  The fixtures FC1: their lamps "as specified": **one 40 W lamp assumed, 1,600 lm out of the lens** (two before: the user, "the lights are def too bright").
 - **Hardware sets** (A-A-6: 1, 3, 4, 5, 7, 10, 11, 12) are numbers; nothing says key or thumbturn: RULES 186.
 
+## Every wall against its sheet (v2.20.7; the user: "rigorously checking each wall individually on the floor against the plans")
+A-A-10 rev 14 whole, in ten pieces, A-A-11 rev 9 (the core) in six, laid over the built walls.  **One error:** at the southeast corner the outer walls ran on past 301 and 259; the corner beyond the slanting wall is outside.  Kept, because they are on their strings though the drawing looks otherwise:
+506's shaft (146'-2", 4'-1", 6", 141'-7"); the hose cabinet by 905 (2'-0", 6", 97'-5"); 608's shaft; the southwest A.C. shaft's east wall.  Stair 3's south wall steps 1 1/2" between B5 (92'-9 1/2", A-A-9) and B4 (92'-11", A-A-11): the sheets' own.
+**Where architect and engineer differ:** shaft S7-13 on the west side ends at N 39'-6" on A-A-10 rev 14 (dimensioned), some 4' further south on M-A-9 rev 7 (drawn, not dimensioned): A-A-10 is built.
+
 ## What stood off its strings (B4's concrete, built v2.2.21 - v2.6.1; **put on them in v2.20.1**)
 | Place | Built | Strings |
 |---|---|---|

@@ -6,6 +6,7 @@
               the grain half filled, a semi-gloss sheen
   cmu_glazed  (v2.20.2) glazed face block, B4's corridor (A-A-10 note 8): the same wall, each face smooth and nearly flat under its fired glaze (a wave of a few thousandths, no grain), its edge eased into the
               joint, the joints struck and grey; near white, the glaze's colour is the material's tint; also the page's (assets/page/cmu_glazed.webp).  Its make: ASSUMED, no sheet gives it
+  checker     (v2.20.7: python tools/materials/unreal_scans.py checker) checkered floor plate: the condensate trenches' covers
   sfrm        the sprayed mineral fibre: the page's (assets/page/sfrm.webp, made by page_textures.py), v2.15.17: lumpy, 5/8" deep
 Both walls are 5 blocks by 8 courses a repeat, 80" x 64" (tools/unreal/export.ts lays them so, a course joint on the model's zero)."""
 import os, sys, numpy as np
@@ -22,6 +23,14 @@ def normal(h, px, py):
     """h: the height in inches; px, py: a pixel's size in inches along and up; Unreal's own (green down the picture's rows)"""
     x = -(np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px); y = -(np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * py); n = np.stack([x, y, np.ones_like(h)], 2); return n / np.linalg.norm(n, axis=2, keepdims=True) * .5 + .5
 
+if sys.argv[1:] == ['checker']:
+    # v2.20.7 (the user: "metal floors (like the trench covers for B6) should be diamond plated right?"; A-AB-238 detail N: "checkered stl. pl."): rolled checkered floor plate, 12" a repeat: lugs 1 3/16" x 3/8", 1/16" high,
+    # 1 1/2" on centres, every one across its neighbours (the pattern of the mills' "diamond" plate; its size ASSUMED); mill steel, the lugs' tops worn bright, dirt round their feet
+    P, L, W, H = N // 8, 1.19 / 2, .375 / 2, .0625; y, x = np.mgrid[0:N, 0:N]; gx, gy = np.floor(x / P), np.floor(y / P); u, v = ((x % P) - P / 2 + .5) * 12 / N, ((y % P) - P / 2 + .5) * 12 / N
+    s = np.where((gx + gy) % 2 == 0, 1, -1); a, b = (u + s * v) / 2 ** .5, (v - s * u) / 2 ** .5; edge = W * np.sqrt(np.clip(1 - (a / L) ** 2, 0, 1)); d = np.clip((edge - np.abs(b)) / .055, 0, 1); d = d * d * (3 - 2 * d)
+    r = np.random.default_rng(71); nz = lambda q: (lambda k: k / k.std())(blur(r.standard_normal((N, N)), q)); g1, g2, g3 = nz(1.1), nz(14), nz(60); h = blur(H * d, .8) + .0009 * g1
+    foot = np.clip(blur(d, 9) * 1.6 - d * 2, 0, 1); c = .165 * (1 + .05 * g1 + .06 * np.clip(g2, -2, 2) + .05 * np.clip(g3, -2, 2)) * (1 - .32 * foot) + .13 * blur(d, 1.2) ** 3 * np.clip(1 + .25 * g2, .4, 1.6)
+    save('checker', 'a', srgb(c[..., None] * np.array([1, 1.005, 1.02])), 88); save('checker', 'n', normal(h, 12 / N, 12 / N), 92); save('checker', 'd', np.stack([1 - .35 * foot, np.clip(.52 + .1 * foot + .04 * np.clip(g2, -2, 2) - .16 * d, 0, 1), np.zeros((N, N))], 2), 90); sys.exit()
 lum = lin(load('assets/scans/cmu_a.webp')).mean(2); lum /= lum.mean()
 # the joints, where the scan has them: its courses every 128 rows from row 67, its upright joints found course by course along the scan's own dark lines
 dark = blur(lum, 2.5) - blur(lum, 25); R0 = 67

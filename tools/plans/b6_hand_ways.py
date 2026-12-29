@@ -16,6 +16,10 @@ LIGHT = {
     'ERPCSL5A-2, FD-E at -32, 10 to ERPCSL5A-2, FD-E at -92, -33': [[-31.0517, 253.21, 9.77], [-30.5517, 253.21, 9.77], [-30.5517, 252.75, 9.77], [-30.5517, 252.75, 9.2], [-90.4622, 252.75, 9.2], [-90.4622, 252.75, -32.85], [-90.4622, 248.12, -32.85], [-93.1629, 248.12, -32.85], [-93.1629, 248.9, -32.85], [-92.5171, 248.9, -32.85]],
     # round the casing at half height and back: now along its wall, up at the light and in through its roof
     "the switch of VS-S5-6 to the casing's light at 86, -47": [[86.88, 246.8, -55.951], [86.88, 250.6333, -55.951], [87.63, 250.6333, -55.951], [87.63, 250.6333, -46.97], [87.63, 253.287, -46.97], [85.8, 253.287, -46.97], [85.8, 252.7, -46.97]],
+    # v2.20.7, F.E. 50's shaft (the user: "you are stuck on the bends being a certain size ... bend from that vertical to the wall without cocking it out 10 miles"): it went 3'-2" out into the shaft and back for its bends' sake: now the
+    # same bend begins at the wall's face, the conduit goes down right beside it (4 1/2" off) and kicks in to the starter's box at its foot; the other one along the wall and down past the rail's bracket, one easy offset for its two square steps
+    "RPC-13, R at -0, 3 to the sump starter F.E. 50's pit": [[-0.04, 255.057, 3.06], [-0.04, 255.057, -2.158], [-0.04, 253.8143, -2.158], [-4.04, 253.8143, -2.158], [-4.04, 248.0, -2.158], [-3.8503, 247.35, -2.158], [-3.8503, 246.7, -2.158]],
+    "ERPCSL5A-2, FD-E at -9, 12 to the receptacle F.E. 50's pit": [[-9.1, 250.557, 11.52], [-9.74, 250.557, 11.52], [-9.74, 250.557, 9.7], [-9.74, 249.5, 9.7], [-2.8, 249.5, 9.7], [-2.8, 249.5, 1.775], [-2.8, 243.0, 1.775], [-3.655, 243.0, 1.775]],
 }
 FIRE = {
     # the U hanging 11'-8" down between two ducts, in the room's middle: now across under the 8" steam main, nine inches lower than the rest

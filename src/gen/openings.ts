@@ -6,7 +6,7 @@ import { FACE, solidAABB, type Solid, type World } from '../world/world';
 import { solidFace, MAX_CUTS, type Plane } from '../world/cutgeom';
 
 /** what may be opened */
-export const OPENS = /^arch:(b6w|fdn:wall|fdn:slab|fdn:pad|b5:slab|b5:pad|b4:slab)(:|$)|:ahu:.*:(casing|safing)/;
+export const OPENS = /^arch:(b6w|fdn:wall|fdn:slab|fdn:pad|b5:slab|b5:pad|b4:slab|b4w|b3:slab)(:|$)|:ahu:.*:(casing|safing)/;
 /** along axis k (0 x, 1 y, 2 z) from `from` to `to` (world); round: a regular polygon of n sides, `r` to its flats; else a rectangle of half sizes hu, hv along the two other axes (in x, y, z order) */
 export interface Opening { /** the frame it is given in, where it is not the world's: three axes; c, from, to are measured along them */ F?: [V3, V3, V3]; k: 0 | 1 | 2; c: V3; from: number; to: number; round?: { n: number; r: number }; rect?: [number, number];
   /** v2.18.1: what it is cut into, by tag, where that is not every wall, slab and casing */ on?: (s: Solid) => boolean }
@@ -60,7 +60,7 @@ export function cutOpenings(w: World): { openings: number; solids: number; piece
   const seen = (F: [V3, V3, V3], v: V3): V3 => [dt(F[0], v), dt(F[1], v), dt(F[2], v)], back = (F: [V3, V3, V3], v: V3): V3 => [0, 1, 2].map(i => F[0][i] * v[0] + F[1][i] * v[1] + F[2][i] * v[2]) as V3;
   let opened = 0, pieces = 0; const N = w.solids.length;
   for (let q = 0; q < N; q++) {
-    const s = w.solids[q]; const all = OPENS.test(s.tag); if (s.dynamic || !all && !/^mech:duct:/.test(s.tag)) continue; const b = solidAABB(s); if (b.max[1] < -70 || b.min[1] > -30) continue; const hit = new Set<number>();
+    const s = w.solids[q]; const all = OPENS.test(s.tag); if (s.dynamic || !all && !/^mech:duct:/.test(s.tag)) continue; const b = solidAABB(s); if (b.max[1] < -70 || b.min[1] > -27) continue; const hit = new Set<number>();
     const meets = (n: number, lo: V3, hi: V3, W = wide) => [0, 1, 2].every(i => Math.min(hi[i], W[n].hi[i]) - Math.max(lo[i], W[n].lo[i]) > EPS);
     for (let x = Math.floor(b.min[0] / C); x <= Math.floor(b.max[0] / C); x++) for (let z = Math.floor(b.min[2] / C); z <= Math.floor(b.max[2] / C); z++) for (const n of grid.get(`${x},${z}`) ?? []) if ((L[n].on ? L[n].on!(s) : all) && meets(n, b.min, b.max)) hit.add(n);
     if (!hit.size) continue;
