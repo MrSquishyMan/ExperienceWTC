@@ -23,14 +23,14 @@ pipe('30" CHWS-L', 'CHWS-L', 30, [(-83.4, ROOM, WALL), (None, None, 93.9), (None
      valves=[gate(1, 7.6, [-0.7071, 0, -0.7071], 'CHWS-L-30', 'low zone chilled water supply, to the building', high=60)])
 S510 = f'{W3}, {W4} S5-10'
 for a, z, to, pts in (('R', -11.6, 'El 310 and this room', [(-34.7, None, None), (-10.6, None, -25.5), (None, None, -36)]), ('S', -8.8, 'El 310 and this room', [(-34.5, None, None), (-8.0, None, -24.1), (None, None, -38)]),
-                      ('R', -1.3, 'the Northeast Plaza Building', [(-39.0, None, None), (-1.6, None, -22.9), (None, None, -99.7), (21.4, None, None), (None, TOP, None)]), ('S', 1.6, 'the Northeast Plaza Building', [(-38.9, None, None), (1.0, None, -21.4), (None, None, -95.6), (17.6, None, None), (20.0, None, -98.0), (22.8, None, None), (24.2, None, -99.4), (None, TOP, None)]),
+                      ('R', -1.3, 'the Northeast Plaza Building', [(-39.0, None, None), (-1.6, None, -22.9), (None, None, -99.7), (21.72, None, None), (None, TOP, None)]), ('S', 1.6, 'the Northeast Plaza Building', [(-38.9, None, None), (1.0, None, -21.4), (None, None, -95.6), (17.6, None, None), (20.0, None, -98.0), (23.2, None, None), (24.65, None, -99.45), (None, TOP, None)]),
                       ('R', 8.8, 'the Customs building', [(-1.5, None, None), (None, None, -14.0), (14.2, None, -29.7), (None, C, -40.0), (None, 259.34, -62.0), (None, None, -77.4), (41.8, None, None), (54.5, None, -90.1), (93.3, None, None), (None, None, -WALL)]), ('S', 11.7, 'the Customs building', [(1.1, None, None), (None, None, -12.5), (17.1, None, -28.5), (None, C, -40.0), (None, 259.34, -62.0), (None, None, -74.95), (42.95, None, None), (55.3, None, -87.3), (99.2, None, None), (None, None, -WALL)])):
     x = -99.9 if a == 'R' else -94.1; k = {'El': '310', 'th': ''}; short = 'EL310' if '310' in to else 'NE' if 'North' in to else 'CUST'
     pipe(f'16" CHW{a}-L to {to}', f'CHW{a}-L', 16, [(x, LOW, z), (None, C, None)] + pts, ins=1.5, src=S510, r=1.0 if short != 'NE' else 0.9,
          valves=[gate(0, 3.75, E_ if a == 'R' else W_, f'CHW{a}-L-{short}', f'chilled water {"return from" if a == "R" else "supply to"} {to}', high=48)], flanges=[[1, x * -1 - 63.5]] if a == 'S' else [])
 pipe('12" CHWR-L', 'CHWR-L', 12, [(-10.6, C, -37.2), (None, None, -55.6), (-7.9, None, -61.2), (None, None, -97.9), (-8.45, None, -100.2), (None, TOP, None)], ins=1.5, joins='16" CHWR-L to El 310 and this room')
 pipe('12" CHWS-L', 'CHWS-L', 12, [(-8.0, C, -39.2), (None, None, -54.8), (-5.3, None, -59.8), (None, None, -100.3), (None, TOP, None)], ins=1.5, joins='16" CHWS-L to El 310 and this room')
-for a, x, z, riser, zv, zr in (('R', -99.9, 14.7, (-19.4, 40.0), 23.9, 26.5), ('S', -94.1, 17.4, (-22.1, 40.3), 20.9, 28.4)):
+for a, x, z, riser, zv, zr in (('R', -99.9, 14.7, (-19.4, 40.12), 23.9, 26.5), ('S', -94.1, 17.4, (-22.1, 40.3), 20.9, 28.4)):
     pipe(f'24" CHW{a}-L to the 7th floor', f'CHW{a}-L', 24, [(x, LOW, zr), (None, 259.33, None), (None, None, z), (riser[0], None, None), (None, None, riser[1]), (None, TOP, None)], ins=1.5, r=0.9, src=f'{W3}, {W5} S5-4 (v2.19.7: 8" lower than the 16" beside them, just over VS-S5-4\'s duct: the emergency feeders of E-A-3 run between them and the steel)',
          valves=[gate(1, zr - zv, E_ if a == 'R' else W_, f'CHW{a}-L-24', f'chilled water {"return from" if a == "R" else "supply to"} the 7th floor\'s mechanical room', high=31)], flanges=[[2, -x - 63.5]] if a == 'S' else [])
 # ---------------------------------------------------------------- chilled water, high zone: 24"
@@ -119,9 +119,9 @@ pipe('4" LPR, north side, east', 'LPR', 4, [(89.4, RH, -43.5), (67.4, None, None
 pipe('5" LPR, north trench, east', 'LPR', 5, [(24.0, TR, -76.5), (None, None, -78.0), (12.25, None, None)], ins=0, r=0.9, src=M2, joins='4" LPR, north side, east')
 # --- the risers by 503 and 508, the flash tank's vent, the blind branches for what was not in the contract
 pipe('4" LPS riser LPS-2', 'LPS', 4, [(-22.0, L, -47.4), (None, None, -40.3), (None, TOP, None)], ins=1.5, r=1.0, valves=[gate(0, 1.9, UP, 'LPS-RISER-2', 'steam riser LPS-2')])
-pipe('6" LPS riser LPS-1', 'LPS', 6, [(61.58, L, -47.4), (None, None, -38.95), (None, TOP, None)], ins=1.5, r=1.0, valves=[gate(0, 2.3, UP, 'LPS-RISER-1', 'steam riser LPS-1', high=26)])
+pipe('6" LPS riser LPS-1', 'LPS', 6, [(61.5, L, -47.4), (None, None, -39.03), (None, TOP, None)], ins=1.0, r=1.0, valves=[gate(0, 2.3, UP, 'LPS-RISER-1', 'steam riser LPS-1', high=26)])
 pipe('2 1/2" LPR riser LPR-2', 'LPR', 2.5, [(-22.87, TOP, -40.6), (None, 256.7, None), (None, None, -43.5), (None, RH, None)], ins=0, r=1.0, src=M2)
-pipe('3" LPR riser LPR-1', 'LPR', 3, [(63.2, TOP, -39.6), (None, 255.4, None), (None, None, -43.5), (None, RH, None)], ins=0, r=1.0, src=M2)
+pipe('3" LPR riser LPR-1', 'LPR', 3, [(62.87, TOP, -39.2), (None, 255.4, None), (None, None, -43.5), (None, RH, None)], ins=0, r=1.0, src=M2)
 # ---------------------------------------------------------------- the south side
 pipe('12" LPS, south main', 'LPS', 12, [(99.7, S1, 70.0), (43.8, None, None), (None, None, 49.7)], r=1.0, src=f'{W3}, {W4} S5-2, {W5} S5-9')
 pipe('10" LPS, south main', 'LPS', 10, [(43.8, S1, 49.1), (None, None, 47.8), (None, LS, None), (38.35, None, None), (None, 253.5, None), (27.0, None, None), (None, LS, None), (-68.8, None, None)], r=0.85, joins='12" LPS, south main', src=f'{W3}, {W5} S5-3, S5-4')

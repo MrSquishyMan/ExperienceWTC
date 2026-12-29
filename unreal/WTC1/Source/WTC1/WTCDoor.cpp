@@ -58,6 +58,7 @@ void AWTCDoor::BeginPlay()
 	Super::BeginPlay();
 	// (v2.19.0, the user: "they physically start in the on or off position when in reality the fixture starts in the opposite state": a handle is built standing on (Rest 1); one that starts off had never been put to off)
 	if (bStartOpen) Open = Target = 1.f;
+	if (bStartKeyed && !LockOut.IsZero()) { bKeyed = true; Thrown = 1.f; }   // (v2.20.8)
 	if (bStartOpen || (IsValve() && Rest > 0.f)) Place();
 }
 
@@ -148,6 +149,13 @@ bool AWTCDoor::IsLockedShut() const
 {
 	const AWTCDoor* K = KeyLeaf();
 	return K && K->bKeyed && Open == 0.f;
+}
+
+bool AWTCDoor::IsLockedTo(const FVector& From) const
+{
+	if (!IsLockedShut()) return false;
+	const AWTCDoor* K = KeyLeaf();
+	return !(K->bBar && FVector::DotProduct(From - K->LockAt, K->LockOut) < 0.0);
 }
 
 void AWTCDoor::SetKeyed(bool bOn, bool bNote)

@@ -4,7 +4,7 @@
 //   6" wall, the concrete bases, the lintels, the insulation under the plenum's roof; the doors: src/building/door_set.ts (A-A-6 rev 33).
 import SIGNS from '../../data/tower_a/b6_signs.json';
 import SIGNS4 from '../../data/tower_a/b4_signs.json';
-import { exitSign, reentrySign, RE_W } from './exit_sign';
+import { exitSign, reentryHere, reentrySign, RE_W } from './exit_sign';
 import { roomSign } from './b6_lights';
 import { yOf } from '../core/units';
 import type { V3 } from '../core/math';
@@ -74,12 +74,14 @@ function door(w: World, q: DoorDef, T: string) {
   // (v2.15.22: the emergency plate, the re-entry sign inside the stairs, the rooms' names: the last in the leaf's upper third, in the middle)
   const signs = ([...SIGNS.signs, ...SIGNS4.signs] as OnDoor[]).filter(g => g.on === 'door' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02).map(g => ({ side: (g.side === s ? 'pull' : 'push') as 'pull' | 'push', y: g.kind === 'room' ? 5.55 : g.kind === 'reentry' ? 5.25 : 5.1, w: g.kind === 'reentry' ? RE_W : undefined,
     put: (b: World, o: V3, z: V3, into: V3) => (g.kind === 'room' ? roomSign : g.kind === 'reentry' ? reentrySign : exitSign)(b, o, z, into, g.lines, q.name) }));
+  // (v2.20.8, the user: "stair doors should be locked on non re-entry floors": by the plate on the stair's side of the leaf)
+  const plate = ([...SIGNS.signs, ...SIGNS4.signs] as OnDoor[]).find(g => g.on === 'door' && g.kind === 'reentry' && g.door === q.name && g.base === q.base && Math.abs((g.m ?? q.m) - q.m) < 0.02), shutIn = !!plate && !reentryHere(plate.lines);
   const [, type, buck] = /door (\S+) \/ (\w+)/.exec(q.src)!, plenum = buck.startsWith('Z');
   // (the plenum's doors: the closer on the push side, its arms inside the deep buck: a beam's casing stands on the head of the one west of 501)
   doorSet(w, { o: at(0, y0, 0), along: X ? [1, 0, 0] : [0, 0, 1], into: X ? [0, 0, -s] : [-s, 0, 0], w: q.w, h: q.h, deep, sill: q.sill > 0, gasket: plenum || buck === 'Y', lip: q.lip, leaves: q.leaves as 1 | 2, hinge: q.hinge || 1,
     signs,
-    louvre: !!q.louvre, exit: !!q.push, closer: ['C-18', 'C-8', 'A-4'].includes(type) ? '' : plenum ? 'push' : 'pull',
+    louvre: !!q.louvre, exit: !!q.push, closer: ['C-18', 'C-8', 'A-4'].includes(type) ? '' : plenum || q.name === 'Tenant Storage' && Math.abs(q.m - 63.583) < 0.1 /* (v2.20.8: B4's by Stair J-4: the return duct ACR-S5-2 runs right over its head on the other side) */ ? 'push' : 'pull',
     // (v2.15.23, the user: "make sure the locks are on the right side of the door": the plenum's and the electric closets' doors open inward; their keyholes had been on the inside)
-    key: q.key ?? (plenum || type[0] === 'C' ? 'push' : 'pull'), // (v2.20.6: from inside a room, a closet, a plenum or a pit a thumbturn; where both sides are open to many, stairs, vestibules, lobbies, the way to the plant, a second cylinder: ASSUMED)
-    back: !q.push && /closet|storage|plenum|the pit|fan room/i.test(q.name) ? 'turn' : 'key', tight: q.name === 'Stair K-1', label: q.name, src: q.src });
+    key: q.push ? 'pull' : q.key ?? (plenum || type[0] === 'C' ? 'push' : 'pull'), // (v2.20.6: from inside a room, a closet, a plenum or a pit a thumbturn; where both sides are open to many, stairs, vestibules, lobbies, the way to the plant, a second cylinder: ASSUMED; v2.20.8, the user: with an exit device one cylinder alone, on the knob's side)
+    back: q.push ? undefined : /closet|storage|plenum|the pit|fan room/i.test(q.name) ? 'turn' : 'key', keyed: shutIn, tight: q.name === 'Stair K-1', label: q.name, src: q.src });
 }

@@ -20,6 +20,8 @@ LIGHT = {
     # same bend begins at the wall's face, the conduit goes down right beside it (4 1/2" off) and kicks in to the starter's box at its foot; the other one along the wall and down past the rail's bracket, one easy offset for its two square steps
     "RPC-13, R at -0, 3 to the sump starter F.E. 50's pit": [[-0.04, 255.057, 3.06], [-0.04, 255.057, -2.158], [-0.04, 253.8143, -2.158], [-4.04, 253.8143, -2.158], [-4.04, 248.0, -2.158], [-3.8503, 247.35, -2.158], [-3.8503, 246.7, -2.158]],
     "ERPCSL5A-2, FD-E at -9, 12 to the receptacle F.E. 50's pit": [[-9.1, 250.557, 11.52], [-9.74, 250.557, 11.52], [-9.74, 250.557, 9.7], [-9.74, 249.5, 9.7], [-2.8, 249.5, 9.7], [-2.8, 249.5, 1.775], [-2.8, 243.0, 1.775], [-3.655, 243.0, 1.775]],
+    "ERPCSL5A-2, FD-E at 18, 25 to the receptacle corridor, by the stair": [[17.5, 250.557, 25.33], [14.57, 250.557, 25.33], [14.57, 250.557, 20.17], [14.57, 243.694, 20.17]],
+    "ERPCSL5A-2, FD-E at 18, 25 to the receptacle corridor, south end": [[17.68, 250.557, 27.35], [17.68, 250.557, 28.2], [14.57, 250.557, 28.2], [14.57, 250.557, 40.67], [14.57, 243.694, 40.67]],
 }
 FIRE = {
     # the U hanging 11'-8" down between two ducts, in the room's middle: now across under the 8" steam main, nine inches lower than the rest

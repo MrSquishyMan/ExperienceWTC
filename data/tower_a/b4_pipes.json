@@ -1,0 +1,1541 @@
+{
+ "src": "tools/plans/b4_pipes.py",
+ "pipes": [
+  {
+   "name": "16\" CHWR-L to the Northeast Plaza Building, B4",
+   "sys": "CHWR-L",
+   "size": 16,
+   "ins": 1.5,
+   "pts": [
+    [
+     21.72,
+     265.2,
+     -99.7
+    ],
+    [
+     21.72,
+     275.2,
+     -99.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "16\" CHWS-L to the Northeast Plaza Building, B4",
+   "sys": "CHWS-L",
+   "size": 16,
+   "ins": 1.5,
+   "pts": [
+    [
+     24.65,
+     265.2,
+     -99.45
+    ],
+    [
+     24.65,
+     275.2,
+     -99.45
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "12\" CHWR-L, B4",
+   "sys": "CHWR-L",
+   "size": 12,
+   "ins": 1.5,
+   "pts": [
+    [
+     -8.45,
+     265.2,
+     -100.2
+    ],
+    [
+     -8.45,
+     275.2,
+     -100.2
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "12\" CHWS-L, B4",
+   "sys": "CHWS-L",
+   "size": 12,
+   "ins": 1.5,
+   "pts": [
+    [
+     -5.3,
+     265.2,
+     -100.3
+    ],
+    [
+     -5.3,
+     275.2,
+     -100.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWR-L to the 7th floor, B4",
+   "sys": "CHWR-L",
+   "size": 24,
+   "ins": 1.5,
+   "pts": [
+    [
+     -19.4,
+     265.2,
+     40.12
+    ],
+    [
+     -19.4,
+     275.2,
+     40.12
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWS-L to the 7th floor, B4",
+   "sys": "CHWS-L",
+   "size": 24,
+   "ins": 1.5,
+   "pts": [
+    [
+     -22.1,
+     265.2,
+     40.3
+    ],
+    [
+     -22.1,
+     275.2,
+     40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWR-H, B4",
+   "sys": "CHWR-H",
+   "size": 24,
+   "ins": 2,
+   "pts": [
+    [
+     7.0,
+     265.2,
+     34.8
+    ],
+    [
+     7.0,
+     275.2,
+     34.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWS-H, B4",
+   "sys": "CHWS-H",
+   "size": 24,
+   "ins": 2,
+   "pts": [
+    [
+     11.4,
+     265.2,
+     34.8
+    ],
+    [
+     11.4,
+     275.2,
+     34.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "12\" HPS riser 1, B4",
+   "sys": "HPS",
+   "size": 12,
+   "ins": 2.5,
+   "pts": [
+    [
+     -18.8,
+     265.2,
+     -40.3
+    ],
+    [
+     -18.8,
+     275.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "12\" HPS riser 2, B4",
+   "sys": "HPS",
+   "size": 12,
+   "ins": 2.5,
+   "pts": [
+    [
+     -16.7,
+     265.2,
+     -40.3
+    ],
+    [
+     -16.7,
+     275.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "4\" LPS riser LPS-2, B4",
+   "sys": "LPS",
+   "size": 4,
+   "ins": 1.5,
+   "pts": [
+    [
+     -22.0,
+     265.2,
+     -40.3
+    ],
+    [
+     -22.0,
+     275.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "6\" LPS riser LPS-1, B4",
+   "sys": "LPS",
+   "size": 6,
+   "ins": 0.15,
+   "pts": [
+    [
+     61.5,
+     265.2,
+     -39.03
+    ],
+    [
+     61.5,
+     275.2,
+     -39.03
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" LPR riser LPR-2, B4",
+   "sys": "LPR",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -22.87,
+     265.2,
+     -40.6
+    ],
+    [
+     -22.87,
+     275.2,
+     -40.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "3\" LPR riser LPR-1, B4",
+   "sys": "LPR",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     62.87,
+     265.2,
+     -39.2
+    ],
+    [
+     62.87,
+     275.2,
+     -39.2
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "4\" fire standpipe SL-1, B4",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -4.9,
+     270.25,
+     -22.69
+    ],
+    [
+     -4.9,
+     275.2,
+     -22.69
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: \"4\" F.S.P. up & dn.\"; from the hose cabinet's tee",
+   "end": "blind"
+  },
+  {
+   "name": "4\" fire standpipe SL-2, B4",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     5.25,
+     270.25,
+     22.67
+    ],
+    [
+     5.25,
+     275.2,
+     22.67
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: \"4\" F.S.P. up & dn.\"; from the hose cabinet's tee",
+   "end": "blind"
+  },
+  {
+   "name": "4\" cold water main, B4",
+   "sys": "CW",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     -6.4,
+     265.2,
+     -42.0
+    ],
+    [
+     -6.4,
+     275.2,
+     -42.0
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" cold water to SL-3, B4",
+   "sys": "CW",
+   "size": 2.5,
+   "ins": 1,
+   "pts": [
+    [
+     -62.2,
+     265.2,
+     39.2
+    ],
+    [
+     -62.2,
+     275.2,
+     39.2
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "1\" cold water from SL-2, B4",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     62.87,
+     265.2,
+     -41.7
+    ],
+    [
+     62.87,
+     275.2,
+     -41.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "3/4\" cold water from SL-1, B4",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -62.4,
+     265.2,
+     -41.8
+    ],
+    [
+     -62.4,
+     275.2,
+     -41.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "3/4\" cold water from SL-3, B4",
+   "sys": "CW",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -62.2,
+     265.2,
+     41.7
+    ],
+    [
+     -62.2,
+     275.2,
+     41.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "1\" cold water from SL-4, B4",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     62.6,
+     265.2,
+     41.7
+    ],
+    [
+     62.6,
+     275.2,
+     41.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "4\" soil stack SL-1, B4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     265.2,
+     -41.3
+    ],
+    [
+     -63.8,
+     275.2,
+     -41.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "3\" vent stack SL-1, B4",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     265.2,
+     -39.6
+    ],
+    [
+     -63.8,
+     275.2,
+     -39.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "4\" soil stack SL-2, B4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     64.17,
+     265.2,
+     -41.6
+    ],
+    [
+     64.17,
+     275.2,
+     -41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "3\" vent stack SL-2, B4",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     64.17,
+     265.2,
+     -40.3
+    ],
+    [
+     64.17,
+     275.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "4\" soil stack SL-3, B4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     265.2,
+     40.9
+    ],
+    [
+     -63.8,
+     275.2,
+     40.9
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "3\" vent stack SL-3, B4",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -63.8,
+     265.2,
+     39.4
+    ],
+    [
+     -63.8,
+     275.2,
+     39.4
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "4\" soil stack SL-4, B4",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     63.9,
+     265.2,
+     41.6
+    ],
+    [
+     63.9,
+     275.2,
+     41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "3\" vent stack SL-4, B4",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     63.9,
+     265.2,
+     40.5
+    ],
+    [
+     63.9,
+     275.2,
+     40.5
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "3\" waste by column 903, B4",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -24.5,
+     265.2,
+     22.7
+    ],
+    [
+     -24.5,
+     275.2,
+     22.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: on up through this floor",
+   "end": "blind"
+  },
+  {
+   "name": "4\" fire standpipe SL-3, B4",
+   "sys": "FSP",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     72.05,
+     273.333,
+     -94.5
+    ],
+    [
+     72.05,
+     275.2,
+     -94.5
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5: \"4\" F.S.P. up\", Stair J-4",
+   "end": "blind"
+  },
+  {
+   "name": "12\" low pressure condensate return main",
+   "sys": "LPR",
+   "size": 12,
+   "ins": 1.5,
+   "pts": [
+    [
+     -20.3,
+     275.2,
+     -40.8
+    ],
+    [
+     -20.3,
+     270.5,
+     -40.8
+    ],
+    [
+     -20.3,
+     270.4961,
+     -44.5
+    ],
+    [
+     -49.15,
+     270.4661,
+     -44.5
+    ],
+    [
+     -49.15,
+     270.3737,
+     44.2
+    ],
+    [
+     -62.5,
+     270.3598,
+     44.2
+    ],
+    [
+     -62.5,
+     270.2946,
+     106.83
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-9 rev 7: \"12\" L.P.R.\", \"pitch dn.\"; its height ASSUMED: under the ducts it crosses",
+   "r": 1.2,
+   "end": "blind"
+  },
+  {
+   "name": "4\" ACWS-3",
+   "sys": "ACWS",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     57.25,
+     254.25,
+     106.83
+    ],
+    [
+     57.25,
+     254.25,
+     102.5833
+    ],
+    [
+     57.25,
+     259.25,
+     102.5833
+    ],
+    [
+     57.25,
+     259.25,
+     98.8333
+    ],
+    [
+     52.0,
+     259.25,
+     98.8333
+    ],
+    [
+     52.0,
+     275.2,
+     98.8333
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-3 rev 7, M-A-9 rev 7 (7-31-73, WTC-546)",
+   "r": 1.0,
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "4\" ACWR-3",
+   "sys": "ACWR",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     56.25,
+     254.25,
+     106.83
+    ],
+    [
+     56.25,
+     254.25,
+     102.5833
+    ],
+    [
+     56.25,
+     259.25,
+     102.5833
+    ],
+    [
+     56.25,
+     259.25,
+     99.8333
+    ],
+    [
+     52.0,
+     259.25,
+     99.8333
+    ],
+    [
+     52.0,
+     275.2,
+     99.8333
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-3 rev 7, M-A-9 rev 7 (7-31-73, WTC-546)",
+   "r": 1.0,
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "4\" cold water, up by column 1109",
+   "sys": "CW",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     106.83,
+     271.35,
+     2.15
+    ],
+    [
+     92.95,
+     271.35,
+     2.15
+    ],
+    [
+     92.95,
+     271.35,
+     -75.0
+    ],
+    [
+     88.75,
+     271.35,
+     -75.0
+    ],
+    [
+     88.75,
+     271.35,
+     -74.05
+    ],
+    [
+     88.75,
+     275.2,
+     -74.05
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 6.0,
+     "up": [
+      1,
+      0,
+      0
+     ],
+     "id": "CW-B4-1109",
+     "label": "cold water, up by column 1109",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-5 rev 5 (its height ASSUMED)",
+   "r": 1.0,
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "2\" hot water, up by column 1109",
+   "sys": "HW",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     106.83,
+     271.35,
+     2.9
+    ],
+    [
+     92.05,
+     271.35,
+     2.9
+    ],
+    [
+     92.05,
+     271.35,
+     -74.05
+    ],
+    [
+     91.35,
+     271.35,
+     -74.05
+    ],
+    [
+     91.35,
+     275.2,
+     -74.05
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 7.6,
+     "up": [
+      -1,
+      0,
+      0
+     ],
+     "id": "HW-B4-1109",
+     "label": "hot water, up by column 1109",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "P-A-5 rev 5 (its height ASSUMED)",
+   "r": 1.0,
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "1\" hot water SL-1",
+   "sys": "HW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -62.35,
+     275.2,
+     -40.85
+    ],
+    [
+     -62.35,
+     269.6,
+     -40.85
+    ],
+    [
+     -58.95,
+     269.6,
+     -40.85
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-1: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "3/4\" hot water circulation SL-1",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -62.35,
+     275.2,
+     -40.1
+    ],
+    [
+     -62.35,
+     266.9,
+     -40.1
+    ],
+    [
+     -58.95,
+     266.9,
+     -40.1
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-1: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "3/4\" bypass SL-1",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -59.4,
+     269.6,
+     -40.85
+    ],
+    [
+     -59.4,
+     266.9,
+     -40.85
+    ],
+    [
+     -59.4,
+     266.9,
+     -40.1
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 0.55,
+     "up": [
+      1,
+      0,
+      0
+     ],
+     "id": "HW-SL-1-1",
+     "label": "hot water circulation, riser SL-1: the gate before the check",
+     "open": true,
+     "high": 6
+    },
+    {
+     "leg": 0,
+     "at": 1.95,
+     "up": [
+      1,
+      0,
+      0
+     ],
+     "id": "HW-SL-1-2",
+     "label": "hot water circulation, riser SL-1: the gate after the check",
+     "open": true,
+     "high": 6
+    }
+   ],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-1: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "fits": [
+    [
+     0,
+     1.25,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "1\" hot water SL-2",
+   "sys": "HW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     62.86,
+     275.2,
+     -41.07
+    ],
+    [
+     62.86,
+     269.6,
+     -41.07
+    ],
+    [
+     58.95,
+     269.6,
+     -41.07
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-2: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "3/4\" hot water circulation SL-2",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     62.8,
+     275.2,
+     -39.84
+    ],
+    [
+     62.8,
+     266.9,
+     -39.84
+    ],
+    [
+     58.95,
+     266.9,
+     -39.84
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-2: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "3/4\" bypass SL-2",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     59.4,
+     269.6,
+     -41.07
+    ],
+    [
+     59.4,
+     266.9,
+     -41.07
+    ],
+    [
+     59.4,
+     266.9,
+     -39.84
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 0.55,
+     "up": [
+      -1,
+      0,
+      0
+     ],
+     "id": "HW-SL-2-1",
+     "label": "hot water circulation, riser SL-2: the gate before the check",
+     "open": true,
+     "high": 6
+    },
+    {
+     "leg": 0,
+     "at": 1.95,
+     "up": [
+      -1,
+      0,
+      0
+     ],
+     "id": "HW-SL-2-2",
+     "label": "hot water circulation, riser SL-2: the gate after the check",
+     "open": true,
+     "high": 6
+    }
+   ],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-2: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "fits": [
+    [
+     0,
+     1.25,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "1\" hot water SL-3",
+   "sys": "HW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -62.35,
+     275.2,
+     41.1
+    ],
+    [
+     -62.35,
+     269.6,
+     41.1
+    ],
+    [
+     -58.95,
+     269.6,
+     41.1
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-3: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "3/4\" hot water circulation SL-3",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -62.35,
+     275.2,
+     39.75
+    ],
+    [
+     -62.35,
+     266.9,
+     39.75
+    ],
+    [
+     -58.95,
+     266.9,
+     39.75
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-3: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "3/4\" bypass SL-3",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     -59.4,
+     269.6,
+     41.1
+    ],
+    [
+     -59.4,
+     266.9,
+     41.1
+    ],
+    [
+     -59.4,
+     266.9,
+     39.75
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 0.55,
+     "up": [
+      1,
+      0,
+      0
+     ],
+     "id": "HW-SL-3-1",
+     "label": "hot water circulation, riser SL-3: the gate before the check",
+     "open": true,
+     "high": 6
+    },
+    {
+     "leg": 0,
+     "at": 1.95,
+     "up": [
+      1,
+      0,
+      0
+     ],
+     "id": "HW-SL-3-2",
+     "label": "hot water circulation, riser SL-3: the gate after the check",
+     "open": true,
+     "high": 6
+    }
+   ],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-3: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "fits": [
+    [
+     0,
+     1.25,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "1\" hot water SL-4",
+   "sys": "HW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     62.7,
+     275.2,
+     40.15
+    ],
+    [
+     62.7,
+     269.6,
+     40.15
+    ],
+    [
+     58.95,
+     269.6,
+     40.15
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-4: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "3/4\" hot water circulation SL-4",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     62.7,
+     275.2,
+     39.3
+    ],
+    [
+     62.7,
+     266.9,
+     39.3
+    ],
+    [
+     58.95,
+     266.9,
+     39.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-4: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "end": "blind",
+   "begin": "blind"
+  },
+  {
+   "name": "3/4\" bypass SL-4",
+   "sys": "HWC",
+   "size": 0.75,
+   "ins": 0,
+   "pts": [
+    [
+     59.4,
+     269.6,
+     40.15
+    ],
+    [
+     59.4,
+     266.9,
+     40.15
+    ],
+    [
+     59.4,
+     266.9,
+     39.3
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 0,
+     "at": 0.55,
+     "up": [
+      -1,
+      0,
+      0
+     ],
+     "id": "HW-SL-4-1",
+     "label": "hot water circulation, riser SL-4: the gate before the check",
+     "open": true,
+     "high": 6
+    },
+    {
+     "leg": 0,
+     "at": 1.95,
+     "up": [
+      -1,
+      0,
+      0
+     ],
+     "id": "HW-SL-4-2",
+     "label": "hot water circulation, riser SL-4: the gate after the check",
+     "open": true,
+     "high": 6
+    }
+   ],
+   "red": [],
+   "src": "P-A-5 rev 5, P SL-4: \"1\" H.W. P.O.\", \"3/4\" H.W.C. P.O.\" (their heights ASSUMED)",
+   "fits": [
+    [
+     0,
+     1.25,
+     "check"
+    ]
+   ]
+  },
+  {
+   "name": "1\" cold water, the janitor's closet",
+   "sys": "CW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -24.4133,
+     275.2,
+     21.68
+    ],
+    [
+     -24.4133,
+     267.0,
+     21.68
+    ],
+    [
+     -24.4133,
+     267.0,
+     21.1
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P-A-3 rev 6 (its details, P-A-17, not at hand: ASSUMED)",
+   "r": 1
+  },
+  {
+   "name": "1\" hot water, the janitor's closet",
+   "sys": "HW",
+   "size": 1,
+   "ins": 0,
+   "pts": [
+    [
+     -24.8,
+     275.2,
+     21.8
+    ],
+    [
+     -24.8,
+     267.0,
+     21.8
+    ],
+    [
+     -23.7467,
+     267.0,
+     21.8
+    ],
+    [
+     -23.7467,
+     267.0,
+     21.1
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P-A-3 rev 6 (its details, P-A-17, not at hand: ASSUMED)",
+   "r": 1
+  },
+  {
+   "name": "3\" vent by column 903",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -24.5,
+     275.2,
+     22.05
+    ],
+    [
+     -24.5,
+     262.3,
+     22.05
+    ],
+    [
+     -24.5,
+     262.3,
+     22.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P-A-3 rev 6 (its details, P-A-17, not at hand: ASSUMED)",
+   "r": 1
+  },
+  {
+   "name": "3\" waste of the mop basin",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -24.08,
+     264.07,
+     19.54
+    ],
+    [
+     -24.08,
+     261.15,
+     19.54
+    ],
+    [
+     -24.08,
+     261.15,
+     20.16
+    ],
+    [
+     -24.08,
+     261.7,
+     20.16
+    ],
+    [
+     -24.5,
+     261.7,
+     22.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "P-A-5 rev 5, P-A-3 rev 6 (its details, P-A-17, not at hand: ASSUMED)",
+   "r": 1
+  }
+ ]
+}

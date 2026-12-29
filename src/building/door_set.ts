@@ -18,7 +18,7 @@ export interface DoorSet {
   o: V3; along: V3; into: V3;
   w: number; h: number; deep: number; sill: boolean; gasket: boolean; lip: number;
   leaves: 1 | 2; /** which end the hinges are at (+1: along) */ hinge: number;
-  louvre: boolean; exit: boolean; closer: '' | 'pull' | 'push'; /** v2.15.23: the side its key cylinder is on, the room's outside (without it: the pull side) */ key?: 'pull' | 'push'; /** v2.20.6 (the user: "on doors that have dead-bolt locks, there needs to be another keyhole or thumbturn on the other side of it"): what the lock has on its other face: a room's inside a thumbturn, a second cylinder where both sides are open to many (no sheet tells: A-A-6's hardware sets are numbers only) */ back?: 'turn' | 'key'; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
+  louvre: boolean; exit: boolean; closer: '' | 'pull' | 'push'; /** v2.15.23: the side its key cylinder is on, the room's outside (without it: the pull side) */ key?: 'pull' | 'push'; /** v2.20.6 (the user: "on doors that have dead-bolt locks, there needs to be another keyhole or thumbturn on the other side of it"): what the lock has on its other face: a room's inside a thumbturn, a second cylinder where both sides are open to many (no sheet tells: A-A-6's hardware sets are numbers only); v2.20.8 (the user): none on the side of an exit device's bar */ back?: 'turn' | 'key'; /** v2.20.8 (the user): it stands locked to the side of its knob: a stair's door on a floor of no re-entry */ keyed?: boolean; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
   /** signs on the leaf (v2.15.14; of a pair on the leaf that opens first): what to put there, given the leaf's own world, the middle of its place on that face, its axis and the way in; on the pull or the push side,
    *  its middle `y` over the buck's foot; w: its width, set 2 1/2" from the latch edge (without it: in the leaf's middle) */
   signs?: { side: 'pull' | 'push'; y: number; w?: number; put: (w: World, o: V3, z: V3, into: V3) => void }[];
@@ -132,7 +132,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
         const off = L.at(zk, yc, kb), wb = new World('thumbturn'), B = new Kit(wb, { o: [L.f.o[0] - off[0], L.f.o[1] - off[1], L.f.o[2] - off[2]], z: L.f.z, y: L.f.y, d: L.f.d }, q.src, 'arch:door:leaf'); thumb = { wb, off };
         B.prism([zk, yc, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], P, Math.min(kb + s * i(0.36), kb + s * i(0.86)), Math.max(kb + s * i(0.36), kb + s * i(0.86)), CHROME, `${LK}: ${T2}`, 'cylinder');
       }
-      lock = { at: L.at(zk, yc, kf + ks * i(0.24)), out: L.dir(0, 0, ks), ...(q.back ? { back: L.at(zk, yb, kb - ks * i(q.back === 'turn' ? 0.5 : 0.24)) } : {}) };
+      lock = { at: L.at(zk, yc, kf + ks * i(0.24)), out: L.dir(0, 0, ks), ...(q.back ? { back: L.at(zk, yb, kb - ks * i(q.back === 'turn' ? 0.5 : 0.24)) } : {}), ...(q.exit ? { bar: true as const } : {}) };
       const e = LW, FT = `${LK}: its front, 1 1/4" x 8"`, a = dm - i(0.625);
       L.box(e - FR, ly - i(4), a, e, ly + i(4), a + i(1.25), CHROME, FT, 'lock');
       L.prism([0, 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0], [[e, dm - i(0.3)], [e + i(0.48), dm - i(0.3)], [e + i(0.48), dm - i(0.1)], [e, dm + i(0.3)]], ly - i(1.1), ly - i(0.1), CHROME, `${LK}: its latch bolt`, 'lock');
@@ -210,7 +210,7 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     }
     if (active) for (const g of q.signs ?? []) { const pull = g.side === 'pull'; g.put(bench, L.at(g.w ? LW - i(2.5) - g.w / 2 : LW / 2, g.y - under, pull ? 0 : TH), L.f.z, pull ? L.f.d : L.f.d.map(v => -v) as V3); }
     const leaf = mover(w, bench, at);
-    const d: Door = { leaf: leaf.parts[0].s, hinge: pivot, closedYaw: yaw, swing, open: 0, target: 0, label: q.label, locked: '', lock, closer: !!q.closer, reach: q.w / q.leaves, movers: [leaf, ...arms], parts: leaf.parts.filter(p => p.s.collide) };
+    const d: Door = { leaf: leaf.parts[0].s, hinge: pivot, closedYaw: yaw, swing, open: 0, target: 0, label: q.label, locked: '', lock, keyed: !!(q.keyed && lock), closer: !!q.closer, reach: q.w / q.leaves, movers: [leaf, ...arms], parts: leaf.parts.filter(p => p.s.collide) };
     placeDoor(d); w.doors.push(d); out.push(d);
   });
   if (out.length === 2) { out[0].mate = out[1]; out[1].mate = out[0]; }

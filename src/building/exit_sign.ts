@@ -46,6 +46,8 @@ export function reentrySays(floor: string, stair: string): string {
   const at = ORDER.indexOf(floor), open = (f: string) => RE[f][stair]?.[0] === 1, up = ORDER.slice(at + 1).find(open), down = ORDER.slice(0, at).reverse().find(open);   // (the upper one first, as "4 AND 2" on the third floor's)
   return up && down ? `${up} AND ${down}` : up ?? down ?? 'none';
 }
+/** v2.20.8: one may come back in from the stair here (its door is not locked to the stair's side) */
+export const reentryHere = (lines: string[]) => ['here', 'concourse', 'plaza'].includes(lines[2] ?? reentrySays(lines[0], lines[1]));
 export const RE_W = i(16), RE_H = i(17);
 const SAYS = {
   none: ['NO RE-ENTRY', 'NO RE-ENTRY ON', 'THIS FLOOR'], here: ['RE-ENTRY', 'RE-ENTRY ON', 'THIS FLOOR'], concourse: ['EXIT', 'CONCOURSE', 'LEVEL'], plaza: ['EXIT', 'PLAZA', 'LEVEL'],

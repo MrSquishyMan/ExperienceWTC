@@ -315,8 +315,8 @@ void AWTCGameState::NoteDoor(AWTCDoor* D)
 void AWTCGameState::NoteLock(AWTCDoor* D)
 {
 	if (!D || GetNetMode() == NM_Client) return;
-	Keyed.Remove(D);
-	if (D->IsKeyed()) Keyed.Add(D);
+	Keyed.Reset();   // (v2.20.8: all of them: some stand locked from the start)
+	for (TActorIterator<AWTCDoor> It(GetWorld()); It; ++It) if (It->IsKeyed()) Keyed.Add(*It);
 	ForceNetUpdate();
 }
 

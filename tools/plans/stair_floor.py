@@ -1,17 +1,18 @@
 """v2.20.7 (the user: "as you go up and enclose the stairwells, you may paint the concrete floor to match the color and have the appropriate stripe for egress"): the floor slab inside each enclosed stairwell, painted the landings' grey, and
-the luminous line on it that leads from the door and from the flight below to the flight up -> data/tower_a/stair_floor.json (src/building/stair_floor.ts builds it).
-  python tools/plans/stair_floor.py <solids.jsonl> [picture.png]
+the luminous line on it from the flight below to the flight up (to a door at an exit floor alone) -> data/tower_a/stair_floor.json (src/building/stair_floor.ts builds it).
+  python tools/plans/stair_floor.py <solids.jsonl> [picture.png]      (the solids' boxes by their cut shapes: a stringer cut off at the slab's edge does not stand on the slab)
 The clear floor is found, not drawn: from a point on it outwards over the slab to whatever stands on it (walls, columns' block, bucks, newels, a flight's foot), a shut door's leaf the end of it.  A new storey: a row in ROOMS once its walls stand."""
 import json, sys, os
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace('\\', '/') + '/data/tower_a/'; C = 103.58333; B = 2.75 / 12
+# (v2.20.8, the user: "the stair stripes don't go to the doors unless its an actual exit floor": at the others the line goes from flight to flight alone; B6, B5 and B4 have no way out)
 # name, El, a point of its floor (x, z), the box looked at (x0, z0, x1, z1), the luminous lines (x, z)
 ROOMS = [
-    ('Stair 3, B4', 264, (14, -9), (2, -25, 28, -4.542), [[(3.95, -7.5), (6.12, -7.5), (6.12, -12.4)], [(17.95, -4.6), (17.95, -7.5), (6.12, -7.5)]]),
-    ('Stair 3, B6', 242, (23, 0), (15.35, -12, 26, 10.6), [[(17.9, 10.3), (17.9, 6.95)]]),
-    ('Stair J-4, B4', 264, (78, -98), (71.45, -106, 80.0, -94), [[(71.7, -100.1), (79.95, -100.1)], [(79.95, -96.04), (77.6, -96.04), (77.6, -100.1)]]),
-    ('Stair J-4, B5', 253, (77, -98), (71.45, -106, 79.2, -94), [[(71.7, -100.1), (79.15, -100.1)], [(79.15, -96.04), (76.8, -96.04), (76.8, -100.1)]]),
-    ('Stair J-4, B6', 242, (78, -99), (75.95, -106, 90, -94), [[(76.2, -96.21), (77.8, -96.21), (77.8, -100.1), (79.95, -100.1)]]),
+    ('Stair 3, B4', 264, (14, -9), (2, -25, 28, -4.542), [[(17.95, -4.6), (17.95, -7.5), (6.12, -7.5), (6.12, -12.4)]]),
+    ('Stair 3, B6', 242, (23, 0), (15.35, -12, 26, 10.6), []),
+    ('Stair J-4, B4', 264, (78, -98), (71.45, -106, 80.0, -94), [[(79.95, -96.04), (77.6, -96.04), (77.6, -100.1), (79.95, -100.1)]]),
+    ('Stair J-4, B5', 253, (77, -98), (71.45, -106, 79.2, -94), [[(79.15, -96.04), (76.8, -96.04), (76.8, -100.1), (79.15, -100.1)]]),
+    ('Stair J-4, B6', 242, (78, -99), (75.95, -106, 90, -94), []),
 ]
 SOL = []
 for l in open(sys.argv[1], encoding='utf-8'):
@@ -31,6 +32,7 @@ def stripe(L, rects, h=4 / 12):
     '''the lines' own rectangles, 8" wide, square at their corners, on the painted floor alone, none over another'''
     Q = [[min(p[0], q[0]) - (h if p[0] == q[0] or p in m else 0), min(p[1], q[1]) - (h if p[1] == q[1] or p in m else 0), max(p[0], q[0]) + (h if p[0] == q[0] or q in m else 0), max(p[1], q[1]) + (h if p[1] == q[1] or q in m else 0)]
          for l in L for m in [l[1:-1]] for p, q in [sorted(s) for s in zip(l, l[1:])]]
+    if not Q: return []
     xs = sorted({v for q in Q + rects for v in (q[0], q[2])}); zs = sorted({v for q in Q + rects for v in (q[1], q[3])}); X = (np.array(xs[1:]) + xs[:-1]) / 2; Z = (np.array(zs[1:]) + zs[:-1]) / 2
     on = lambda K: np.any([np.outer((X > q[0]) & (X < q[2]), (Z > q[1]) & (Z < q[3])) for q in K], axis=0); return merge(on(Q) & on(rects), xs, zs)
 out = []

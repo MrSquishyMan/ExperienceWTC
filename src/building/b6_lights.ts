@@ -20,9 +20,9 @@ const PIPED = LP.runs.flatMap(r => [r.pts[0], r.pts[r.pts.length - 1]]).map(p =>
 
 interface Fx { level: string; x: number; z: number; along: string; type: string; circuit: string; wall?: string; face?: number; at?: number; y: number; stems?: number[][]; /** v2.19.14: its circuit has a box of its own over it (b6_lay.py): both stems on canopies, inches off its middle, one to each side: the conduit goes straight over it */ off?: number; /** under ductwork: the channels its stems hang from, E-A-2 note 6 */ rails?: { s: number; ax: string; a: number; b: number; y: number; ta: number; tb: number }[]; /** an exit light that stands out from the wall, read from both sides */ flag?: number }
 interface Sign { kind: string; lines: string[]; k: number; sg: number; face: number; at: number; y: number; w: number; h: number; door: string; on?: string }
-const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', LAMP = 'lamp', COOL: V3 = [0.98, 1.0, 1.06];
+const IN = 1 / 12, i = (v: number) => v * IN, UP: V3 = [0, 1, 0], WHITE = 'enamel', LAMP = 'lamp', COOL: V3 = [0.98, 1.0, 1.06]; export { COOL };
 /** depth of a single lamp's channel fixture, from its lamp's front to its back */
-const DIM = 0.9;   // (v2.15.22, the user: "The fluorescents are a tinge on the bright side. maybe dial back 10%")
+export const DIM = 0.9;   // (v2.15.22, the user: "The fluorescents are a tinge on the bright side. maybe dial back 10%")
 const STRIP = i(4), RISE = i(5.9), RAISED = i(0.07);   // (letters stand 0.07" proud: the standard's 1/32" would lie in the plate's plane for the viewer)
 
 /** a T12 lamp, 47 1/4" of glass with its caps, in its two holders; the holders' feet at y1 */
@@ -45,13 +45,13 @@ function cover(K: Kit, y: number, ym: number, half: number, L: number) {
 }
 const hex = (r: number): [number, number][] => Array.from({ length: 6 }, (_, k) => [r * Math.cos(k * Math.PI / 3), r * Math.sin(k * Math.PI / 3)]);
 /** a stem's fittings: a hex nut on the housing (its back at b), at the canopy (its foot at c) a swivel */
-function stemFittings(K: Kit, z: number, b: number, c: number, d = 0) {
+export function stemFittings(K: Kit, z: number, b: number, c: number, d = 0) {
   K.prism([z, 0, d], [1, 0, 0], [0, 0, 1], UP, hex(i(0.55)), b, b + i(0.25), 'steel', 'the stem\'s nut', 'stem');
   K.turn([z, 0, d], 'y', [[c - i(0.95), i(0.34)], [c - i(0.7), i(0.55)], [c - i(0.35), i(0.62)], [c, i(0.55)]], WHITE, 'the stem\'s swivel', 'stem');
 }
 /** two lamps under a reflector: y = 0 its lip, its back at RISE.  v2.15.13, after the user's two photographs of the hung ones: a round-shouldered wing on each side of the ballast's housing, their
  *  ends open and a little past the housing's */
-function reflector(K: Kit, w: World) {
+export function reflector(K: Kit, w: World) {
   const g = i(0.05), W = 'open reflector, white enamelled steel, 12" wide: its wing', y = i(3.9), y0 = i(1), H = i(3.3), B = i(3.875), n = 9, L = i(25.2);
   K.box(-i(24), y, -i(2.125), i(24), RISE, i(2.125), WHITE, 'the housing of its ballast, 4 1/4" x 2"', 'housing');
   cover(K, y, (y + RISE) / 2, i(2.125), i(24));

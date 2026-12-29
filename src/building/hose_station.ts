@@ -40,12 +40,12 @@ export function buildHoseStations(w: World): { notes: string[] } {
   //   built.  Stair J-4's as at B5: P-A-75
   const DEEP = 11, by = (x: number, face: number) => { const f = Math.abs(x - face) * 12; return { back: f - DEEP, valve: f - DEEP + 3.2 }; };      // (from the riser out to the box's back, to the valve)
   const C4: Station[] = [
-    { name: 'by column 604, B4', x: -4.9, z: -22.8, el: 264, along: S, out: E, bottom: 'cap', top: 5.5 + i(9), clamp: [2.2], folds: 48, hang: 28.2, from: 1.2, cabinet: { at: 6.5, ...by(-4.9, -3.0003) }, arm: (K, y) => { bar(K, -0.125, 0.125, -3.95, -2.55, y); footD(K, -1.5, 1.5, -4.2, y); } },
-    { name: 'by column 905, B4', x: 5.25, z: 22.67, el: 264, along: N, out: W, bottom: 'cap', top: 5.5 + i(9), clamp: [2.2], folds: 56, hang: 28.2, from: 1.2, cabinet: { at: 0, ...by(5.25, 2.9997) }, arm: (K, y) => { bar(K, -0.125, 0.125, -4.73, -2.55, y); footD(K, -1.5, 1.5, -4.98, y); } },
-    { name: 'Stair J-4, B4', x: 72.05, z: -94.083 - i(5), el: 264, along: N, out: E, bottom: 'floor', top: 273.333 - 264, clamp: [2, 8.5], arm: (K, y) => { const g = (72.05 - 71.583) * 12; bar(K, -0.125, 0.125, 0.25 - g, -2.55, y); footD(K, -1.5, 1.5, -g, y); } },
+    { name: 'by column 604, B4', x: -4.9, z: -22.69, el: 264, along: S, out: E, main: N, bottom: 'cap', top: 5.5 + i(9), clamp: [2.2], folds: 48, hang: 28.2, from: 1.2, cabinet: { at: 6.5, ...by(-4.9, -3.0003) }, arm: (K, y) => { bar(K, -0.125, 0.125, -3.95, -2.55, y); footD(K, -1.5, 1.5, -4.2, y); } },
+    { name: 'by column 905, B4', x: 5.25, z: 22.67, el: 264, along: N, out: W, main: N, bottom: 'cap', top: 5.5 + i(9), clamp: [2.2], folds: 56, hang: 28.2, from: 1.2, cabinet: { at: 0, ...by(5.25, 2.9997) }, arm: (K, y) => { bar(K, -0.125, 0.125, -4.73, -2.55, y); footD(K, -1.5, 1.5, -4.98, y); } },
+    { name: 'Stair J-4, B4', x: 72.05, z: -94.083 - i(5), el: 264, along: N, out: E, bottom: 'floor', top: 273.333 - 264, clamp: [2, 6.7], arm: (K, y) => { const g = (72.05 - 71.583) * 12; bar(K, -0.125, 0.125, 0.25 - g, -2.55, y); footD(K, -1.5, 1.5, -g, y); } },
   ];
   for (const s of [...L, ...C4]) station(w, s);
-  hoseCabinet(w, { face: -3.0003, mid: -(22.7920 + 20.3753) / 2, into: W, hinge: 1, name: 'by column 604', deep: DEEP, pipe: -22.8 + i(6.5) }); hoseCabinet(w, { face: 2.9997, mid: (20.5 + 22.9166) / 2, into: E, hinge: 1, name: 'by column 905', deep: DEEP, pipe: 22.67 });
+  hoseCabinet(w, { face: -3.0003, mid: -(22.7920 + 20.3753) / 2, into: W, hinge: 1, name: 'by column 604', deep: DEEP, pipe: -22.69 + i(6.5) }); hoseCabinet(w, { face: 2.9997, mid: (20.5 + 22.9166) / 2, into: E, hinge: 1, name: 'by column 905', deep: DEEP, pipe: 22.67 });
   return { notes: [`B6 / B5 / B4 standpipes: ${L.length + C4.length} hose stations, two of them in cabinets`] };
 }
 
@@ -81,7 +81,7 @@ function station(w: World, s: Station) {
   const plate = (at: number, up: number) => K.turn(O, 'y', up > 0 ? [[at, i(3.7)], [at + i(0.2), i(3.6)], [at + i(0.8), i(2.45)]] : [[at - i(0.8), i(2.45)], [at - i(0.2), i(3.6)], [at, i(3.7)]], 'satin_chrome', up > 0 ? 'floor plate' : 'ceiling plate, cut to the beam\'s concrete beside it', 'plate', up > 0 ? undefined : s.name === 'Stair J-4, B6' ? [-1, 0, i(2.9)] : undefined);
   if (s.from !== undefined) run(s.from, y(-3.1)); else if (s.bottom === 'cap') { const c = y(-11.1); K.turn(O, 'y', [[c - i(1.9), i(1.9)], [c - i(1.5), i(2.65)], [c, i(2.65)]], RED, 'cap', 'cap'); run(c, y(-3.1)); }
   else { plate(0, 1); run(i(0.8), y(-3.1)); }
-  if (s.from !== undefined) { run(y(3.1), end - i(1.9)); K.turn(O, 'y', [[end - i(1.9), i(2.65)], [end - i(0.4), i(2.65)], [end, i(1.9)]], RED, 'cap', 'cap'); } else if (s.main) run(y(3.1), end); else { plate(top, -1); run(y(3.1), top - i(0.8)); }
+  if (s.from !== undefined && !s.main) { run(y(3.1), end - i(1.9)); K.turn(O, 'y', [[end - i(1.9), i(2.65)], [end - i(0.4), i(2.65)], [end, i(1.9)]], RED, 'cap', 'cap'); } else if (s.main) run(y(3.1), end); else { plate(top, -1); run(y(3.1), top - i(0.8)); }
   K.turn(O, 'y', [[y(-3.1), i(3)], [y(-2.5), i(3)]], RED, 'tee', 'tee'); K.turn(O, 'y', [[y(2.5), i(3)], [y(3.1), i(3)]], RED, 'tee', 'tee');
   K.turn(O, 'y', [[y(-2.5), i(2.65)], [y(2.5), i(2.65)]], RED, 'tee', 'tee', cab && !cab.at ? [1, 0, i(1.85)] : [0, 1, i(1.85)]);
   const ahead = cab && !cab.at ? 'd' : 'z'; K.turn([0, Y, 0], ahead, [[i(1.85), i(1.65)], [i(3), i(1.65)], [i(3), i(1.95)], [i(3.7), i(1.95)]], RED, 'tee, its 2 1/2" outlet', 'tee');

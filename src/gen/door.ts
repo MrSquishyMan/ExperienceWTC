@@ -19,7 +19,7 @@ export interface Door {
   closer?: boolean; reach?: number; held?: number; shutting?: boolean;
   /** v2.15.23 (the user: "click the lock to lock/unlock"): its key cylinder, in the leaf's own frame: its middle and the way it faces; keyed: it is locked: it opens
    *  from neither side, by knob or crossbar, until the cylinder unlocks it (v2.18.4, the user) */
-  lock?: { at: V3; out: V3; /** v2.20.6: the same bolt's thumbturn or second cylinder, on the leaf's other face */ back?: V3 }; keyed?: boolean; /** v2.20.7: how far the thumbturn is round, 0 to 1 (the page: door_view.ts) */ thrown?: number;
+  lock?: { at: V3; out: V3; /** v2.20.6: the same bolt's thumbturn or second cylinder, on the leaf's other face */ back?: V3; /** v2.20.8 (the user: "stair doors should be locked on non re-entry floors, but panic bars go around that obviously. they don't need a keyhole on the panic bar side only interior side with the knob"): an exit device's bar is on the other face: from there the leaf opens, locked or not */ bar?: true }; keyed?: boolean; /** v2.20.7: how far the thumbturn is round, 0 to 1 (the page: door_view.ts) */ thrown?: number;
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
   valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1; /** v2.18.2: a button: how far (ft) it goes in along `axis` instead of turning */ push?: number };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
@@ -54,10 +54,10 @@ export function placeDoor(d: Door, move?: (id: number, c: V3, yaw: number) => vo
 export function lockOf(d: Door): { door: Door; at: V3; out: V3; back: V3 | null } | null {
   const k = d.lock ? d : d.mate?.lock ? d.mate : null; if (!k) return null; const { p, yaw } = k.movers[0].at(k.open); return { door: k, at: carried(k.lock!.at, p, yaw), out: carried(k.lock!.out, [0, 0, 0], yaw), back: k.lock!.back ? carried(k.lock!.back, p, yaw) : null };
 }
-/** locked and shut: from either side */
-export function lockedShut(d: Door): boolean { return !!lockOf(d)?.door.keyed && d.open === 0; }
+/** locked and shut, to one who stands at `from`: from either side, but that the bar of an exit device always lets one out (v2.20.8) */
+export function lockedShut(d: Door, from?: V3): boolean { const k = lockOf(d); if (!k?.door.keyed || d.open !== 0) return false; return !(k.door.lock!.bar && from && (from[0] - k.at[0]) * k.out[0] + (from[2] - k.at[2]) * k.out[2] < 0); }
 /** open it, or close it; a pair's leaves together */
-export function useDoor(d: Door) { if (d.locked || d.valve || d.lift || lockedShut(d) && d.target < 0.5) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
+export function useDoor(d: Door, from?: V3) { if (d.locked || d.valve || d.lift || lockedShut(d, from) && d.target < 0.5) return; const t = d.target > 0.5 ? 0 : 1; for (const q of d.mate ? [d, d.mate] : [d]) { q.target = t; q.held = 0; q.shutting = false; } }
 
 /** the closers' time (the user, v2.15.4: "doors with these things auto close. you can just make it close after 3 sec") */
 export const CLOSER = 3;

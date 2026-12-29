@@ -118,6 +118,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	FVector LockBack = FVector::ZeroVector;
 
+	/** v2.20.8 (the user: "stair doors should be locked on non re-entry floors, but panic bars go around that obviously"): an exit device's bar on the face its cylinder is not on: from there it opens, locked or not */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	bool bBar = false;
+
+	/** v2.20.8: it stands locked at the start: a stair's door on a floor of no re-entry */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	bool bStartKeyed = false;
+
 	/** v2.15.23: no door but a valve's handwheel: E turns it Turns times about ValveAxis (0: a door) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	FVector ValveAxis = FVector::ZeroVector;
@@ -163,6 +171,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsLockedShut() const;
 
+	/** v2.20.8: ... to one who stands at From: the bar's side is always free */
+	bool IsLockedTo(const FVector& From) const;
+
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsKeyed() const { return bKeyed; }
 
@@ -188,7 +199,7 @@ public:
 
 	/** open it if closed (or closing), close it if open (or opening); a pair's leaves together */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
-	void Toggle() { if (Locked.IsEmpty() && !(IsLockedShut() && !IsOpening()) && !Lift && !(PlantKind == TEXT("detector") && IsOpening()) && !(PlantKind == TEXT("stop") && !IsOpening())) Tell(!IsOpening());   /* a detector in alarm stays so until the panel is reset, a STOP pressed until START is */ }
+	void Toggle(bool bByBar = false) { if (Locked.IsEmpty() && !(!bByBar && IsLockedShut() && !IsOpening()) && !Lift && !(PlantKind == TEXT("detector") && IsOpening()) && !(PlantKind == TEXT("stop") && !IsOpening())) Tell(!IsOpening());   /* a detector in alarm stays so until the panel is reset, a STOP pressed until START is */ }
 
 	/** told to open or to close (by hand, or by the host); bNote: the visitors are told */
 	void Tell(bool bOpen, bool bNote = true);

@@ -24,7 +24,7 @@ E_, W_, N_, S_, UP, DN = [1, 0, 0], [-1, 0, 0], [0, 0, -1], [0, 0, 1], [0, 1, 0]
 TOP, F = 265.2, 242.0
 
 # ---- the fire standpipe: 4" black steel, red; from the hose stations' heads (src/building/hose_station.ts, El 257) to the risers in the core
-pipe('4" fire standpipe SL-1', 'FSP', 4, [(-68.4694, 257, -71.344), (None, 261.1, None), (None, None, -46), (-6.25, None, None), (None, 260, None), (None, None, -22.8), (-4.9, None, None), (None, TOP, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(2, 6.0, S_, 'FSP-1101', 'fire standpipe, to the hose station by column 1101', high=18)])
+pipe('4" fire standpipe SL-1', 'FSP', 4, [(-68.4694, 257, -71.344), (None, 261.1, None), (None, None, -46), (-6.25, None, None), (None, 260, None), (None, None, -22.69), (-4.9, None, None), (None, TOP, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(2, 6.0, S_, 'FSP-1101', 'fire standpipe, to the hose station by column 1101', high=18)])
 pipe('4" fire standpipe to column 509', 'FSP', 4, [(-6.25, 260, -43.5), (-2.75, None, None), (None, None, -45), (None, 257.25, None), (44.25, None, None), (None, 260, None), (91.25, None, None), (None, None, -38.787), (90.125, None, None), (None, 257, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(3, 30.0, S_, 'FSP-509', 'fire standpipe, to the hose station by column 509')])
 pipe('4" fire standpipe SL-2', 'FSP', 4, [(29.1873, 257, 74.1147), (None, 260.25, None), (None, None, 75.05), (21.5, None, None), (None, None, 66.75), (None, 262.25, None), (None, None, 43.75), (None, 256.5, None), (None, None, 32.35), (20.6, None, None), (None, 258.5, None), (None, None, 26.5), (16.5, None, None), (None, None, 22.67), (5.25, None, None), (None, TOP, None)], r=1.2, src=f'{WHERE}; {P68}', valves=[gate(6, 2.6, W_, 'FSP-1206', 'fire standpipe, to the hose station by column 1206')])
 
@@ -62,7 +62,8 @@ drop('3/4" cold water to column 807', [(62.6, 260.89, 45.6), (67.2, None, None),
 for n, x, z, xv, zv in (('SL-1', -63.8, -41.3, -63.8, -39.6), ('SL-2', 64.17, -41.6, 64.17, -40.3), ('SL-3', -63.8, 40.9, -63.8, 39.4), ('SL-4', 63.9, 41.6, 63.9, 40.5)):
     pipe(f'4" soil stack {n}', 'S', 4, [(x, F, z), (None, TOP, None)], src=f'{P2}, {P3}'); pipe(f'3" vent stack {n}', 'V', 3, [(xv, F, zv), (None, TOP, None)], src=f'{P2}, {P3}')
 # (v2.20.1: both standpipes come up inside B4's hose cabinets' boxes and the vent in the janitor's pipe space, as P-A-5 rev 5 draws them)
-pipe('3" vent by column 903', 'V', 3, [(-25.395, F, 22.8), (None, 258.5, None), (-24.5, None, None), (None, TOP, None)], src=f'{P2}, {P3}')
+# (v2.20.8: P-A-3 rev 6: "3\" W. up & dn.; 3\" V. up, conn. to 3\" W. in vertical": the riser is the waste; the vent comes down to it from B4, b4_pipes.py)
+pipe('3" waste by column 903', 'W', 3, [(-25.395, F, 22.7), (None, 258.5, None), (-24.5, None, None), (None, TOP, None)], src=f'{P2}, {P3}')
 
 # ---- the sump pumps' discharges: copper, a check valve and a gate, over the curb, "spill to F.D." (P-A-2)
 SUMPS = [dict(n='north condensate pit', at=[8.1, -91.5], el=235.25, gpm=30, hp='1/2', unit='SP-S5-1'), dict(n='south condensate pit', at=[-13.9, 88.6], el=235.25, gpm=30, hp='1/2', unit='SP-S5-2'), dict(n="Freight Elevator 50's pit", at=[-4.8958, -.2083], el=225.8333, gpm=20, hp='1/3', unit='SP-FE50')]

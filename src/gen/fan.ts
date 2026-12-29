@@ -131,16 +131,16 @@ export function buildFan(w: World, f: FanDef): FanOut {
     if (z1 - z0 < i(0.5) || d1 - d0 < i(0.5)) return; const wz0 = web === 'z1' ? z1 - tw : z0, wz1 = web === 'z0' ? z0 + tw : z1, wd0 = web === 'd1' ? d1 - tw : d0, wd1 = web === 'd0' ? d0 + tw : d1;
     K.box(wz0, yb - bh + tf, wd0, wz1, yb - tf, wd1, BS, CH, 'base'); for (const y of [yb - bh, yb - tf]) K.box(z0, y, d0, z1, y + tf, d1, BS, CH, 'base');
   };
-  const ds = f.step ?? d0, zi = half - i(0.2), z1st = half + 0.2 * D + i(1), brg = f.dw ? [-z1st, z1st] : [z1st, end - i(1.5)];
-  chan(zA, ds, zA + ch, d1, 'z0'); chan(zB - ch, d0, zB, d1, 'z1'); chan(f.step === undefined ? zA + ch : zi, d0, zB - ch, d0 + ch, 'd0'); if (f.step !== undefined) chan(zA + ch, ds, zi, ds + ch, 'd0'); chan(zA + ch, d1 - ch, zB - ch, d1, 'd1');
+  const ds = f.motor > 0 ? d0 : f.step ?? d0, dt = f.motor > 0 ? f.step ?? d1 : d1 /* (v2.20.8: the motor on the other side) */, zi = half - i(0.2), z1st = half + 0.2 * D + i(1), brg = f.dw ? [-z1st, z1st] : [z1st, end - i(1.5)];
+  chan(zA, ds, zA + ch, dt, 'z0'); chan(zB - ch, d0, zB, d1, 'z1'); chan(ds === d0 ? zA + ch : zi, d0, zB - ch, d0 + ch, 'd0'); if (ds !== d0) chan(zA + ch, ds, zi, ds + ch, 'd0'); chan(dt === d1 ? zA + ch : zi, d1 - ch, zB - ch, d1, 'd1'); if (dt !== d1) chan(zA + ch, dt - ch, zi, dt, 'd1');
   /** the beams between the two long edges: under the housing's feet, under the bearings' pedestals: [from, to] along the shaft */
   const beams: P2[] = [...(f.dw ? [[-half - i(3), -half] as P2] : []), [half, half + i(3)] as P2, ...brg.map((z): P2 => [z - i(1.5), z + i(1.5)])].sort((a, b) => a[0] - b[0]);
-  for (const [a, b] of beams) chan(a, (b < 0 ? ds : d0) + ch, b, d1 - ch, b < 0 ? 'z0' : 'z1');
+  for (const [a, b] of beams) chan(a, (b < 0 ? ds : d0) + ch, b, (b < 0 ? dt : d1) - ch, b < 0 ? 'z0' : 'z1');
   /** a bolt standing up out of a plate at y: washer, nut, the end of its thread */
   const bolt = (z: number, y: number, d: number, r: number, what: string, tag: string) => K.turn([z, y, d], 'y', [[0, r * 1.7], [r * 0.3, r * 1.7], [r * 0.3, r * 1.25], [r * 1.9, r * 1.25], [r * 1.9, r * 0.7], [r * 2.9, r * 0.7]], 'steel', what, tag);
   const IS = 'a spring isolator (M-A-139: minimum static deflection 3/8", 1" for the largest)';
   for (const z of [zA + ch / 2, zB - ch / 2]) {
-    const a = (z < 0 ? ds : d0) + i(6), b = d1 - i(6), n = Math.max(2, Math.ceil((b - a) / 3));
+    const a = (z < 0 ? ds : d0) + i(6), b = (z < 0 ? dt : d1) - i(6), n = Math.max(2, Math.ceil((b - a) / 3));
     for (let k = 0; k <= n; k++) { const d = a + (b - a) * k / n, q = K.at(z, 0, d), y0 = f.under ? Math.min(yp, f.under(q[0], q[2]) - f.at[1]) : yp, y1 = yb - bh, h = y1 - y0, s = z < 0 ? -1 : 1;
       K.box(z - i(2.2), y0, d - i(3.4), z + i(2.2), y0 + i(0.3), d + i(3.4), 'steel', `${IS}: its plate, on a ribbed pad`, 'isolator'); for (const e of [-1, 1]) bolt(z, y0 + i(0.3), d + e * i(2.7), i(0.25), `${IS}: an anchor bolt`, 'isolator');
       if (h > i(4)) K.turn([z, 0, d], 'y', [[y0 + i(0.3), i(1.5)], [y1 - i(1.4), i(1.5)]], BS, `${IS}: its post, down to the floor`, 'isolator');   // (beside the pad: down to what is there)
