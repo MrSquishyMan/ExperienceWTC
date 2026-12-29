@@ -214,7 +214,7 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
     tk.turn([-i(3.7), i(4), 0], 'd', [[-i(0.14), i(0.42)], [0, i(0.5)]], SS, 'the roof station\'s switch: its nut', 'station'); let n = w.solids.length; box(tk, [-3.83, 3.95, -1], [-3.57, 4.5, -0.14], SS, 'the roof station\'s switch', 'station'); ctl('tinsp', 'inspection from the roof', -3.7, 4, 0.5, 1.2, n); say('INSP', -3.7, 2.75, 0.34); say('NORMAL', -3.7, 5.1, 0.34);
     tk.turn([-i(3.7), i(6.6), 0], 'd', [[-i(0.3), i(0.24)], [-i(0.1), i(0.34)], [0, i(0.34)]], 'lens_milk', 'the roof station\'s lamp: it has the car', 'tlamp');
     for (const [id, name, y] of [['tup', 'UP', 5.4], ['tdown', 'DOWN', 2.6]] as const) { tk.turn([0, i(y), 0], 'd', [[-i(0.25), i(0.82)], [0, i(0.86)]], SS, `the roof station's ${name}: its ring`, 'station'); n = w.solids.length; tk.turn([0, i(y), 0], 'd', [[-i(0.62), i(0.52)], [-i(0.52), i(0.64)], [-i(0.25), i(0.64)]], id === 'tup' ? 'enamel' : 'casing_cream', `the roof station's ${name} button`, 'station'); ctl(id, name, 0, y, 0.6, 1.1, n, { way: 0.3 }); say(name, 0, y - 1.45, 0.34); }
-    n = pushPull(w, tk, 3.7, 4, 'the roof station\'s STOP', 'station'); ctl('tstop', 'STOP', 3.7, 4, 1, 1.4, n, { way: 0.4 }); say('STOP', 3.7, 2.2, 0.34); }
+    n = pushPull(w, tk, 3.7, 4, 'the roof station\'s STOP', 'station'); ctl('tstop', 'STOP', 3.7, 4, 1, 1.4, n, { way: 0.4 }); }
 
   // ---------------------------------------------------------------- under the car: the travelling cables, the compensating ropes' hitch, the alarm bell; the governor's rope beside it
   const U = kit('ASSUMED: under the car', 'under'), yb = -floor - 6;
@@ -277,6 +277,7 @@ export function governor(w: World, o: { x: number; front: number; top: number; p
 function pushPull(w: World, k: Kit, x: number, y: number, what: string, tag: string): number {
   const at: V3 = [i(x), i(y), 0], fine = k.fine; k.fine = true; k.turn(at, 'd', [[-i(0.25), i(0.72)], [0, i(0.78)]], SS, `${what}: its ring`, 'ring'); const n = w.solids.length;
   k.turn(at, 'd', [[-i(1.15), i(0.7)], [-i(1), i(1)], [-i(0.72), i(1.05)], [-i(0.66), i(0.5)]], 'sign_red', `${what}, a mushroom head`, tag); k.turn(at, 'd', [[-i(0.66), i(0.42)], [-i(0.25), i(0.42)]], ST, `${what}: its stem`, tag);
+  letter(new Kit(w, { ...k.f, o: k.at(0, 0, -i(1.162)), d: k.f.d.map(v => -v) as V3 }, k.src, k.tag), 'STOP', i(x), i(y - 0.16), i(0.32), i(0.012), 'enamel', `${what}: its name, white, on its head (the user, v2.20.4; Manual No. 20, figure 2.44)`, `${tag}:letter`, false, false, true);
   k.fine = fine; return n;
 }
 
@@ -315,10 +316,10 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
     return n;
   };
   const X = (c: number) => P4 / 2 + (c - 4.5) * 1.55, Y = (r: number) => 45.2 + r * 2.7, OUT: V3 = [1, 0, 0];
-  const arrows = (x: number, y: number, tag: string) => { for (const s of [1, -1]) K.prism([i(x - s * 0.32), i(y), 0], [1, 0, 0], UP, [0, 0, 1], [[-i(0.15), -s * i(0.12)], [i(0.15), -s * i(0.12)], [0, s * i(0.14)]], -i(Z), 0, 'lens_amber', 'an arrow over a button: a call on that floor (FE50_IMG_2028: dark amber, lit orange)', s > 0 ? tag : 'arrow'); };
-  // v2.19.13 (the user: "just allow me to use all the floor buttons now"): each calls its floor: its number and its arrow burn until the car is there
+  const arrows = (x: number, y: number, tag: string) => { for (const s of [1, -1]) K.prism([i(x - s * 0.32), i(y), 0], [1, 0, 0], UP, [0, 0, 1], [[-i(0.15), -s * i(0.12)], [i(0.15), -s * i(0.12)], [0, s * i(0.14)]], -i(Z), 0, 'lens_amber', 'an arrow over a button: the way the car goes to answer it (Manual No. 20, p. 2-23, figure 2.44; FE50_IMG_2028: dark amber, lit orange)', `${tag}${s > 0 ? '' : 'dn'}`); };
+  // v2.19.13 (the user: "just allow me to use all the floor buttons now"): each calls its floor: its number burns until the car is there, and the arrow of the way the car goes to it
   const floorButton = (x: number, y: number, n: string, label: string, h: number) => {
-    const a = w.solids.length; dish(K, x, y, 0.52, n, h, `the button for ${label}`, 'floor'); glow[`f${n}`] = w.solids.slice(a).filter(s => /:letter$/.test(s.tag)); const b = w.solids.length; arrows(x, y + 0.98, 'lit'); glow[`u${n}`] = w.solids.slice(b).filter(s => /:lit$/.test(s.tag));
+    const a = w.solids.length; dish(K, x, y, 0.52, n, h, `the button for ${label}`, 'floor'); glow[`f${n}`] = w.solids.slice(a).filter(s => /:letter$/.test(s.tag)); const b = w.solids.length; arrows(x, y + 0.98, 'lit'); glow[`u${n}`] = w.solids.slice(b).filter(s => /:lit$/.test(s.tag)); glow[`d${n}`] = w.solids.slice(b).filter(s => /:litdn$/.test(s.tag));
     out.push({ id: `f${n}`, label, at: at(x, y, -0.2), out: OUT, r: i(0.75), parts: [] });
   };
   for (let r = 0; r <= 10; r++) for (let c = 0; c < 10; c++) {
@@ -335,7 +336,7 @@ function stations(w: World, O: V3, out: Control[], b: { cab: { x: number; w: num
   for (const [k, id, text, label] of [[-1.5, 'open', 'OPEN', 'open the door'], [-0.5, 'close', 'CLOSE', 'close the door'], [0.5, 'call', 'EMERG/CALL', 'emergency call'], [1.5, 'stop', 'STOP', 'stop']] as const) {
     const x = P4 / 2 + 0.08 + k * 1.82, y = Y(-1) - 3.75;
     if (id !== 'stop') { add(id, label, at(x, y, -0.6), OUT, 0.85, proud(K, x, y, 0.56, 0.62, text, text.length > 6 ? 0.17 : 0.22, `the ${text.replace('/', ' ')} button`, id), { way: 0.28 }); continue; }
-    flat(K, text, x + 0.14, y - 1.62, 0.3, 0, BK, 'the STOP button: its name under it', 'ring'); add(id, label, at(x + 0.14, y, -1), OUT, 1.05, pushPull(w, K, x + 0.14, y, 'the STOP button', id), { way: 0.4 });
+    add(id, label, at(x + 0.14, y, -1), OUT, 1.05, pushPull(w, K, x + 0.14, y, 'the STOP button', id), { way: 0.4 });
   }
   // the read-out over the buttons: a dark window 3 1/2" x 1 3/4", in it three red figures of seven bars each (the user: "should utilize a red segmented display"); the bars that are out are just seen
   box(K, [P4 / 2 - 1.95, 76.7, -0.16], [P4 / 2 + 1.95, 78.9, 0], SS, 'the floor indicator\'s frame', 'window'); box(K, [P4 / 2 - 1.75, 76.9, -0.18], [P4 / 2 + 1.75, 78.7, -0.16], BK, 'the floor indicator\'s window', 'window');

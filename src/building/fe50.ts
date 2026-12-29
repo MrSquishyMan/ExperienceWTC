@@ -51,7 +51,7 @@ export function buildFe50(w: World): { notes: string[] } {
     floors: FLOORS.filter(f => f <= 110).map(f => ({ n: f < 0 ? `B${-f}` : String(f), y: FLOOR_EL[f] - 242, stop: f <= 108 && f !== 8 && f !== -5 })),   // (v2.19.13: data/floors.ts; no door at B5 and at 8, none over 108: the manual, p. 2-23, its panel)
     // (v2.19.1, the user: "the actual components should be functioning": the compensating sheave and the governor's: with the car going up the ropes on their south side go up)
     spins: [{ parts: of(/^elev:fe50:comp:wheel$/), at: [pit(112.5), yOf(228) + i(27), COMP[1] - i(14)], axis: [-1, 0, 0], r: i(14) }, { parts: of(/^elev:fe50:governor:sheave$/), at: [o.x + i(53.2), yOf(227) + i(42), FRONT - i(CAR.rail + 18)], axis: [-1, 0, 0], r: i(6) }], glow: {
-    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), lantern: b6.lenses, 'lanu@2': b4.lenses.slice(1), 'land@2': b4.lenses.slice(0, 1), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
+    b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), b6dn: of(/^elev:fe50:car:cop:b6:arrowdn$/), lantern: b6.lenses, 'lanu@2': b4.lenses.slice(1), 'land@2': b4.lenses.slice(0, 1), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
     readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), ...car.glow, tlamp: of(/^elev:fe50:car:top:tlamp$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
   return { notes: [`F.E. 50: its entrances at B6 and B4, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
 }

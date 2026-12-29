@@ -160,10 +160,10 @@ const BARS: Record<string, string> = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abg
 /** what lights: each glow group, on or off */
 export function lit(l: Lift, name: string): boolean {
   const s = l.state, bar = /^s(\d)([a-g])$/.exec(name); if (bar) return (BARS[l.floors[nearestFloor(l)].n.padStart(3)[+bar[1]]] ?? '').includes(bar[2]);
-  const fl = /^[fu](B?\d+)$/.exec(name); if (fl) return s.calls.some(k => l.floors[k].n === fl[1]);
+  const fl = /^([fud])(B?\d+)$/.exec(name); if (fl) return s.calls.some(k => l.floors[k].n === fl[2] && (fl[1] === 'f' || (l.floors[k].y - s.pos) * (fl[1] === 'u' ? 1 : -1) > 0.02));      // (v2.20.4, Manual No. 20, p. 2-23: the number, and the arrow of the way the car goes to it)
   const lan = /^lan([ud])@(\d+)$/.exec(name); if (lan) return s.lantern && s.cab && standsAt(l) === +lan[2] && onward(l) === (lan[1] === 'u' ? 1 : -1);
   switch (name) {
-    case 'b6': case 'b6up': return s.b6; case 'lantern': return s.lantern && !s.cab; case 'up': return s.held === 'up' || s.vel > 0; case 'down': return s.held === 'down' || s.vel < 0; case 'tlamp': return s.tinsp;
+    case 'b6': return s.b6; case 'b6up': return s.b6 && s.pos < -0.02; case 'b6dn': return s.b6 && s.pos > 0.02; case 'lantern': return s.lantern && !s.cab; case 'up': return s.held === 'up' || s.vel > 0; case 'down': return s.held === 'down' || s.vel < 0; case 'tlamp': return s.tinsp;
     case 'readup': return s.lantern && !s.cab || s.held === 'up' || s.vel > 0; case 'readdown': return s.held === 'down' || s.vel < 0; case 'tubes': return s.light;
     case 'pfan': return s.fan; case 'plight': return s.light; case 'pann': return s.ann; case 'patt': return s.att; case 'precall': return s.recall; default: return false;
   }

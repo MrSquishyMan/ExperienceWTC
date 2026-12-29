@@ -108,8 +108,8 @@ def steps():
         for q in lift.get_editor_property('car'):
             if q.get_editor_property('a') == 0.5 and q.get_editor_property('piece'): c, e = q.get_editor_property('piece').get_actor_bounds(False); up.append((q.get_editor_property('b'), round((c.z + e.z - feet()) / FT, 2), round(2 * e.z / FT, 1)))
         check('the travelling cables: the car side ends under the floor, the loop keeps its form', all(t < 0 for b, t, _ in up if b > 0) and any(b == 0.5 and h < 3 for b, _, h in up), str(up)); shot('24_cab_at_9')
-        yield 9.0; lift.press('b6'); t0 = time.time()
-        while time.time() - t0 < 40 and not (pos() == 0 and o() > 0.999): yield 0.1
+        yield 9.0; lift.press('b6'); lift.press('fB4'); yield 0.3; check('from Floor 9 the arrow down burns over B6 and B4, not the one up (v2.20.4; the manual, p. 2-23)', lit('b6') and lit('b6dn') and not lit('b6up') and lit('dB4') and not lit('uB4')); shot('24b_down_to_b6'); t0 = time.time()
+        while time.time() - t0 < 60 and not (pos() == 0 and o() > 0.999): yield 0.1
         check('B6 brings it back down', pos() == 0 and o() > 0.999 and str(lift.get_floor()) == 'B6', f'{pos():.2f} ft')
     # v2.20.3: B4's entrance: ridden to, stepped out of, called from its own hall station, ridden home
     if 'hall@2' in C:

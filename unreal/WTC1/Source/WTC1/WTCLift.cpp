@@ -70,7 +70,7 @@ void AWTCLift::BeginPlay()
 		if (URectLightComponent* C = It->ActorHasTag(Circuit) ? Cast<URectLightComponent>(It->GetLightComponent()) : nullptr) { Lamps.Add(C); Lumens.Add(C->Intensity); LampAt.Add(It->GetActorLocation()); }
 	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_Glow.M_Glow"));
 	TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Shared;   // (one material for all that shine alike)
-	auto Kin = [](FName N) { const FString T = N.ToString(); if (T.StartsWith(TEXT("lan")) && T.Contains(TEXT("@"))) return FName(T[3] == TEXT('u') ? TEXT("lantern") : TEXT("lanred")); return T.Len() == 3 && T[0] == TEXT('s') && FChar::IsDigit(T[1]) ? FName(TEXT("seg")) : T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)) ? FName(T[0] == TEXT('f') ? TEXT("b6") : TEXT("b6up")) : N; };
+	auto Kin = [](FName N) { const FString T = N.ToString(); if (T.StartsWith(TEXT("lan")) && T.Contains(TEXT("@"))) return FName(T[3] == TEXT('u') ? TEXT("lantern") : TEXT("lanred")); return T.Len() == 3 && T[0] == TEXT('s') && FChar::IsDigit(T[1]) ? FName(TEXT("seg")) : T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u') || T[0] == TEXT('d')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)) ? FName(T[0] == TEXT('f') ? TEXT("b6") : TEXT("b6up")) : N == TEXT("b6dn") ? FName(TEXT("b6up")) : N; };
 	if (!M) UE_LOG(LogWTCLift, Warning, TEXT("M_Glow is missing (python unreal/run.py ways)"));
 	for (const FWTCLiftGlow& G : Glows)
 	{
@@ -184,14 +184,15 @@ bool AWTCLift::IsLit(FName N) const
 			if (K < 0 || K >= F.Len()) return false;
 			int32 At = INDEX_NONE; return FString(F[K] == TEXT('B') ? TEXT("cdefg") : BARS[FMath::Clamp(static_cast<int32>(F[K] - TEXT('0')), 0, 9)]).FindChar(T[2], At);
 		}
-		if (T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)))
+		if (T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u') || T[0] == TEXT('d')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)))      // (v2.20.4, Manual No. 20, p. 2-23: the number, and the arrow of the way the car goes to it)
 		{
-			const FString F = T.Mid(1); for (const uint8 K : S.Calls) if (Floors.IsValidIndex(K) && Floors[K].Name == F) return true;
+			const FString F = T.Mid(1); for (const uint8 K : S.Calls) if (Floors.IsValidIndex(K) && Floors[K].Name == F) return T[0] == TEXT('f') || (Floors[K].Y - S.Pos) * (T[0] == TEXT('u') ? 1.f : -1.f) > 0.02f;
 			return false;
 		}
 	}
 	if (const FString T = N.ToString(); T.StartsWith(TEXT("lan")) && T.Contains(TEXT("@"))) return S.bLantern && S.bCab && StandsAt() == FCString::Atoi(*T.Mid(5)) && Onward() == (T[3] == TEXT('u') ? 1.f : -1.f);
-	if (N == TEXT("b6") || N == TEXT("b6up")) return S.bB6;   // (v2.18.0: the arrow over it orange, FE50_IMG_2028)
+	if (N == TEXT("b6")) return S.bB6;
+	if (N == TEXT("b6up") || N == TEXT("b6dn")) return S.bB6 && S.Pos * (N == TEXT("b6dn") ? 1.f : -1.f) > 0.02f;   // (v2.20.4: the way it goes to B6; orange: FE50_IMG_2028)
 	if (N == TEXT("lantern")) return S.bLantern && !S.bCab;
 	if (N == TEXT("up")) return S.Held == TEXT("up") || S.Vel > 0.f;
 	if (N == TEXT("down") || N == TEXT("readdown")) return S.Held == TEXT("down") || S.Vel < 0.f;
