@@ -44,14 +44,15 @@ What shows the levels nearer to September 2001 than the construction sheets of 1
 
 ## B6 and B5 against them
 - **B6 agrees** in plenum walls, shafts, core, pads, trenches' pits and in seven doorways (both plenum doors, the corridor's pair, the south wall's, the east pair, K-1's, J-4's).
-- **Three things A-A-8 rev 6 does not have (asked of the user, not built);** the two late sheets do not agree on them:
+- **Three things A-A-8 rev 6 does not have (not to be built: the user);** the two late sheets do not agree on them:
   1. a **room in the northeast corner**, from Stair J-4's east wall to the east columns: a single door in its south wall (REOA), a pair of doors (lease exhibit);
   2. a **single door in the east wall**: in the bay just north of the plenum's north wall (REOA), between 227 and 230 (lease exhibit);
   3. a **wall across the core's corridor** with a single door, some 12 ft north of the pair of doors, which makes a vestibule (lease exhibit only).
 - **B5 agrees**, on the REOA plan and on the lease exhibit (`IMG_8539`, about 2001: El 253'-0", one "mechanical rm.", the platforms' edges, both west plenum shafts, F.E. 50, cellar stair 3, no room added).  Its public stair names for later: **J-4** by 151 / 154, **J-12**
   outside the west wall by 433 / 436, **K-1** outside it by 406 / 409.
 
-## Contract WTC-177.00, "World Trade Information" (M-WTI-1 ... -7, March 2, 1973; asked of the user, not built)
+## Contract WTC-177.00, "World Trade Information" (M-WTI-1 ... -7, March 2, 1973; not to be built: the user)
 M-WTI-4 is B6's upper part with a new steam and chilled water supply for an information center above: four risers through B4 between columns 315 and 312, in a row just north of the columns: 5" CHWR-L, 5" CHWS-L, 5" HPS, 2" HPR,
 "core drill existing 264'-0" and 274'-0" slabs"; at B3 they cross west to 321 - 327, where two duct risers are capped at El 282'-6".  It is a *bid* drawing ("undated revisions are dwgs in progress").  M-A-9 rev 7 (July 1973) has in the same pocket
-only WTC-546's two 4" auxiliary cooling water lines (built), 3'-9" and 4'-9" north of the columns: it neither shows the four nor stands in their way.  **Open: was the contract carried out?**
+only WTC-546's two 4" auxiliary cooling water lines (built), 3'-9" and 4'-9" north of the columns: it neither shows the four nor stands in their way.  M-A-9's rev 7 was made for WTC-546 alone, so its silence proves nothing; P-WTI-1 was revised until May 1974.
+**Not to be built (the user, 2026-12-29).**

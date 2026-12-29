@@ -95,6 +95,7 @@ export class PlantSound {
   frame(dt: number, cam: THREE.Camera, walking: boolean) {
     const p = cam.position, e = cam.matrixWorld.elements; this.cam = [p.x, p.y, p.z]; this.right = [e[0], e[1], e[2]]; const P = this.plant, bus = this.out('building');
     for (const d of P.pressed.splice(0)) {
+      if (d.plant!.kind === 'access') { this.once(d.target > 0.5 ? 'door_open' : 'door_shut', d.hinge, 0.3, 1.5); continue; }
       const k = d.plant!.kind, name = k === 'valve' ? `act_valve_${1 + this.turn++ % 3}` : k === 'phone' ? 'act_phone' : /^(start|stop|reset|station|detector|ack|silence|key)$/.test(k) ? 'act_button' : /^LOS-|^MCC-(?!.*-(LP-\d+|HOA)$)|-MAIN$/.test(d.plant!.id) ? 'act_disconnect' : k === 'breaker' ? 'act_breaker' : 'act_switch';   // (v2.19.13: those of 480 V, and the panels' mains, are heavier)
       this.once(name, d.movers[0]?.at(0).p ?? d.hinge, 0.5, k === 'valve' ? between(0.9, 1.1) : 1);
     }

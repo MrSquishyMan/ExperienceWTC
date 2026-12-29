@@ -150,9 +150,9 @@ function sign(w: World, s: Sign) {
   K.box(-W, -H, -t, W, H, 0, stair ? 'sign_cream' : 'black_paint', 'its plate', 'plate');
   if (stair) {   // the photograph's: the stair's name, FLOOR small, the floor's figures large, all from one left edge; a screw at each corner
     const L0 = (fl ? 1 : -1) * (W - i(1.2)), room = s.w - i(2.4), h = Math.min(i(1.5), room / textWidth(s.lines[0]));
-    letter(F, s.lines[0], L0, H - i(1.2) - h, h, RAISED, 'black_paint', 'its letters', 'letter', fl, true);
-    letter(F, light(s.lines[1]), L0, H - i(3.9), i(0.95), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
-    letter(F, s.lines[2], L0, -H + i(1.2), i(4.4), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
+    letter(F, s.lines[0], L0, H - i(1.0) - h, h, RAISED, 'black_paint', 'its letters', 'letter', fl, true);
+    letter(F, light(s.lines[1]), L0, H - i(3.65), i(0.9), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
+    letter(F, s.lines[2], L0, -H + i(1.0), i(4.2), RAISED, 'black_paint', 'its letters', 'letter', fl, true);
     for (const a of [-1, 1]) for (const b of [-1, 1]) F.turn([a * (W - i(0.5)), b * (H - i(0.5)), 0], 'd', [[-RAISED, i(0.12)], [0, i(0.17)]], 'satin_chrome', 'a screw', 'screw');
   } else roomFace(F, s.lines, H, fl);
 }

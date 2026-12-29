@@ -88,7 +88,14 @@ def engine():
         if os.path.isdir(p): return p
     sys.exit(f'Unreal {ver} not found: set UE_ROOT to its folder')
 
+def alone():
+    """v2.20.13: one Unreal at a time: two together hung the test game on 2026-12-29, and Windows could not end it"""
+    r = subprocess.run(['tasklist', '/FO', 'CSV', '/NH', '/FI', 'IMAGENAME eq UnrealEditor*'], capture_output=True, text=True, errors='replace').stdout
+    on = [l.split('","')[1] for l in r.splitlines() if l.startswith('"UnrealEditor')]
+    if on: sys.exit(f'Unreal is already running (process {", ".join(on)}): close it first')
+
 def editor(args, env=None, wait=True):
+    alone()
     exe = os.path.join(engine(), 'Engine', 'Binaries', 'Win64', 'UnrealEditor.exe')
     e = dict(os.environ, **(env or {}))
     t = time.time(); print('>', os.path.basename(exe), ' '.join(args), flush=True)
@@ -117,6 +124,7 @@ def folder_mb(d):
 def package(config='Shipping', cook=True):
     """v2.7.11: the standalone game (Unreal's BuildCookRun): the game code built for it alone (no editor), the site and what the code
     loads by name cooked, put in IoStore containers and copied to unreal/build/<config>/Windows: the folder a player is given (WTC1.exe)"""
+    alone()
     uat = os.path.join(engine(), 'Engine', 'Binaries', 'DotNET', 'AutomationTool', 'AutomationTool.exe')   # (RunUAT.bat stumbles on the "(x86)" in the path)
     out = os.path.join(BUILD, config); os.makedirs(BUILD, exist_ok=True)
     args = [uat, 'BuildCookRun', f'-project={PROJ}', '-noP4', '-platform=Win64', f'-clientconfig={config}', '-build', '-stage', '-pak', '-iostore',

@@ -69,8 +69,8 @@ export class Plant {
     for (const [, n] of N.loads) if (tap(n) && this.by.has(n)) this.taps.add(n);
     // what hangs on each switch: the ends of the feeds, up the chain
     for (const f of w.feeds) {
-      if (this.by.has(f.to) || f.to.startsWith('RUN-')) continue;
-      let id: string | undefined = f.from; for (let n = 0; n < DEPTH && id; n++) { let h = this.hangs.get(id); if (!h) this.hangs.set(id, (h = new Set())); h.add(f.to); id = this.fedBy.get(id); }
+      if (this.by.has(f.to.split('/')[0]) || f.to.startsWith('RUN-')) continue;
+      let id: string | undefined = f.from; for (let n = 0; n < DEPTH && id; n++) { const own = id.split('/')[0]; let h = this.hangs.get(own); if (!h) this.hangs.set(own, (h = new Set())); h.add(f.to); id = this.fedBy.get(id); }
     }
     for (const u of this.speed.keys()) this.temp.set(u, u.startsWith('ACS') ? 55 : u.startsWith('VS') ? 70 : 75);
     for (const n of w.needles) this.shown.push(this.reading(n.unit, n.reads));
@@ -82,10 +82,11 @@ export class Plant {
   /** what a display says now: two lines, or one; none while the fire alarm is off in the Options */
   screen(own: string): string[] { return !this.works('firealarm') ? [] : own ? [this.panel.line(own)] : this.panel.lines(); }
   isOn(d: Door): boolean { return d.target > 0.5; }
-  isOpen(id: string): boolean { const d = this.by.get(id); return !d || this.isOn(d); }
+  /** (v2.20.13: "B4-SW-35/2": the second pole of B4-SW-35, a switch that breaks two circuits) */
+  isOpen(id: string): boolean { const d = this.by.get(id.split('/')[0]); return !d || this.isOn(d); }
   isFed(id: string): boolean { return this.breakOf(id) === ''; }
   /** the first switch up the chain that is off */
-  breakOf(id: string): string { let q: string | undefined = id; for (let n = 0; n < DEPTH && q; n++) { if (!this.isOpen(q)) return q; q = this.fedBy.get(q); } return ''; }
+  breakOf(id: string): string { let q: string | undefined = id; for (let n = 0; n < DEPTH && q; n++) { if (!this.isOpen(q)) return q.split('/')[0]; q = this.fedBy.get(q); } return ''; }
   runs(u: string): boolean { return this.works('mechanical') && this.works('electrical') && this.isFed(u) && !this.isStopped(u); }
   /** v2.19.14 (the user: "the alert remains present even if you put the pull handle back. you have to reset it at the panel"): the stations that have given their alarm */
   private readonly latched = new Set<string>();
@@ -187,6 +188,7 @@ export class Plant {
       case 'detector': return (on ? 'in alarm until the panel is reset: ' : `${E}test it with the magnet: `) + L;
       case 'station': return E + (on ? 'set back: ' : id.includes('PULL') ? 'pull: ' : 'press: ') + L;
       case 'phone': return E + (on ? 'hang up: ' : 'lift off: ') + d.label;
+      case 'access': return `${E}${on ? 'shut' : 'open'} the ${d.label}`;
       case 'set': return `${E}turn: ${L}`;
       case 'reset': return `${E}reset: ${L}`;
       case 'ack': case 'silence': case 'start': case 'key': return `${E}press: ${L}`;
@@ -203,7 +205,7 @@ export class Plant {
   says(d: Door): string {
     const { id, kind, system } = d.plant!, on = this.isOn(d), n = this.countAlarms();
     if (kind === 'set') { const u = id.slice(4), at = `set to ${this.setOf(u)} F, its air ${this.tempOf(u).toFixed(0)} F`; return at + (!this.isFed(`AIR-${u}`) ? ' (no control air: it holds nothing)' : this.speedOf(u) < 0.1 ? ' (the fan stands)' : ''); }
-    if (kind === 'key') return '';
+    if (kind === 'key' || kind === 'access') return '';
     if (kind === 'ack') return !n ? 'no alarm' : this.acked >= n ? "the panel's sounder is quiet" : 'the panel sounds';
     if (kind === 'silence') return !n ? 'no alarm' : this.silenced >= n ? 'the horns are quiet' : 'the horns sound';
     if (id.startsWith('SV-')) return on ? (this.blows(id) ? 'steam blows down into the plenum' : 'nothing blows: its tank has no steam') : "it lifts by itself when the tank's pressure is too high";
@@ -220,6 +222,7 @@ export class Plant {
     const one = H[0], fed = this.isFed(one);
     if (one.startsWith('FILTER ')) return `the filter's drive is ${fed ? 'live' : 'dead'}`;
     if (one.startsWith('SUMP ')) return fed ? 'the pump waits for its float' : 'the pump cannot start';
+    const all = H.reduce((s, k) => s + this.lamps(k), 0); if (all && H.every(k => this.lamps(k))) return `${all} lights ${H.every(k => this.isLit(k)) ? 'burn' : H.some(k => this.isLit(k)) ? 'hang on it, part of them burn' : 'are dark'}`;   // (v2.20.13: one switch, several circuits of lamps)
     return lights(one) || (own ? `its ${own}` : H.length === 1 ? `${one} is ${fed ? 'fed' : 'not fed'}` : on ? 'live' : 'dead');
   }
   private saysValve(d: Door, id: string, c: string[], on: boolean): string {

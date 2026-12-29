@@ -103,7 +103,8 @@ zv = 16.95; xj = U('21:487,640')[0]
 duct(SW + ', north, east end', TS + '; past the janitor\'s closet, a register for the corridor', [(xn + 10 * IN, zc, EL), (None, zm, None), ('21:273,799', None, None), (None, zv, None), (xj, None, None), (None, '21:487,601', None)],
      [(0, 7.4, 10), (1, 11, 10), (3, 11, 7.1)], swell=[1, 3], end='cap', r=0.35, regs=rg(['21:403,681'], 'N', 14, 6, 270))
 zz = U('21:505,633')[1]
-duct(SW + ', the corridor by the closet', 'the corridor', [(xj + 5.5 * IN, zz, EL - .23), (-14.17, None, None)], [(0, 12, 6)], end='grille', hang=False, cfm='12 x 6, 200 cfm')
+duct(SW + ', the corridor by the closet', 'the corridor', [(xj + 5.5 * IN, zz, CORR), (-14.17, None, None)]   # (v2.20.13, the user: "broken duct + register next to FE50 lobby": it had left its duct 2" under the duct's bottom)
+   , [(0, 12, 6)], end='grille', hang=False, cfm='12 x 6, 200 cfm')
 xq = U('31:447,700')[0]; x26 = xr + 18 * IN
 duct(SW + ', south', TS + ' (20 x 12, 26 x 10)', [(xr + 18 * IN, za, EL), (None, '31:560,452', None), (None, '31:560,467', None), (None, '31:560,530', None), (xq, '31:447,610', None), (None, '41:447,268', None), (None, '41:447,292', None)],
      [(0, 19.4, 12), (2, 26, 10), (6, 26, 10)], shift=[1], r=0.6, bare=[[5, 11.0, 13.4]])
@@ -227,7 +228,7 @@ if __name__ == '__main__':
     q = P(NW + ', its end, east'); zr = q[1][2]; dip(NW + ', its end, east', [(q[0][0], q[0][2], 0), (q[1][0], zr, 0), (A1, zr, 0), (A2, zr, 1.04), (B1, zr, 1.04), (B2, zr, 0), (q[2][0], zr, 0), (q[3][0], zr, None, q[3][1]), (q[4][0], zr, None, q[4][1])], {1: (1, 0), 3: (7, 0)}, size=[[0, .5333, 1.0], [1, .8333, .8333], [7, 1.0, .5]], shift=[6])
     q = next(o for o in OUT if o['name'] == NW + ', its end, east'); q['regs'][1] = [5, round(-20.04 - B2, 3), *q['regs'][1][2:]]
     q = P(SW + ', west'); z = q[1][2]; dip(SW + ', west', [(q[0][0], q[0][2], 0), (q[1][0], z, 0), (-21.95, z, 0), (-22.95, z, 0), (-23.7, z, 0), (-24.83, z, 1.13), (-28.0, z, 1.13), (-29.13, z, 0), (q[4][0], z, 0)], {1: (1, 0)}, size=[[0, 2.95, 1.0], [1, 3.0833, 1.0], [3, 2.8333, 1.0]])
-    q = P(SW + ', north, east end'); z0, z1, z2 = q[0][2], q[1][2], q[3][2]; XJ = -28.3; dip(SW + ', north, east end', [(q[0][0], z0, 0), (q[0][0], z1, 0), (XJ, z1, 0), (XJ, 21.4, 0), (XJ, 20.46, .94), (XJ, z2, .94), (-25.65, z2, .94), (-24.71, z2, 0), (q[4][0], z2, 0), (q[5][0], q[5][2], 0)], {3: (7, round(q[2][0] + 24.71, 3)), 4: (8, 0)}, size=[[0, .6167, .8333], [1, .9167, .8333], [5, .9167, .5917]], swell=[1, 5])
+    q = P(SW + ', north, east end'); z0, z1, z2 = q[0][2], q[1][2], q[3][2]; XJ = -28.3; dip(SW + ', north, east end', [(q[0][0], z0, 0), (q[0][0], z1, 0), (XJ, z1, 0), (XJ, 21.4, 0), (XJ, 20.46, .94), (XJ, z2, .94), (-25.65, z2, .94), (-25.23, z2, .52), (q[4][0], z2, .52), (q[5][0], q[5][2], .52)], {3: (7, round(q[2][0] + 25.23, 3)), 4: (8, 0)}, size=[[0, .6167, .8333], [1, .9167, .8333], [5, .9167, .5917]], swell=[1, 5])
     q = P(SW + ', south, west end'); z = q[1][2]; dip(SW + ', south, west end', [(q[0][0], q[0][2], 0), (q[1][0], z, 0), (B2, z, 0), (B1, z, 1.04), (A2, z, 1.04), (A1, z, 0), (q[2][0], z, 0), (q[3][0], z, 0), (q[4][0], z, 0)], {1: (1, 0), 3: (7, 0)}, size=[[0, 1.6167, .8333], [1, 1.6667, .8333], [7, 1.1667, .8333]])
     next(o for o in OUT if o['name'] == SW + ', south, west end')['bare'][0] = [5, .205, 1.359]
 json.dump({'src': 'M-A-9 rev 7 by tools/plans/b4_ducts.py; heights ASSUMED under B3\'s steel (the sheet gives none)', 'ducts': OUT}, open(os.path.join(ROOT, 'data', 'tower_a', 'b4_ducts.json'), 'w'), separators=(',', ':'))

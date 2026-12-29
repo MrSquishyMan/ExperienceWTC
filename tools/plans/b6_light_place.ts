@@ -139,7 +139,7 @@ const signs: unknown[] = [];   // (v2.15.11: Stair J-4's at B5 hangs 1'-6" highe
 for (const [name, m, side, kind, lines, on] of SIGNS) {
   const d = doors.find(q => q.name === name && Math.abs(q.m - m) < 0.02); if (!d) throw new Error('no such door: ' + name);
   if (on) { console.log(kind, lines.join(' '), 'on the door of', name, side > 0 ? '(higher side)' : '(lower side)'); signs.push({ kind, lines, on, door: name, base: d.base, m: d.m, side }); continue; }
-  const k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], [rw, rh] = roomSize(lines), w = kind === 'stair' ? 12 * IN : rw, h = kind === 'stair' ? 11 * IN : rh;
+  const k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], [rw, rh] = roomSize(lines), w = kind === 'stair' ? 12 * IN : rw, h = kind === 'stair' ? 9.75 * IN : rh;
   const y = d.base + d.curb - 302 + 5, latch = d.leaves === 2 ? 1 : -d.hinge; let got = NaN;
   for (let j = 0; j <= 42 && isNaN(got); j++) for (const e of [latch, -latch]) { const c = d.m + e * (d.w / 2 + 4 * IN + w / 2 + j * IN); if (fits(k, sg, f, c - w / 2 - IN / 2, c + w / 2 + IN / 2, y - h / 2 - IN / 2, y + h / 2 + IN / 2, 2 * IN)) { got = c; break; } }
   if (isNaN(got)) { bad++; console.log('NO PLACE for the sign', name, side, lines, [...blame].slice(0, 5)); continue; }

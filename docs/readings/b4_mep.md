@@ -6,7 +6,7 @@ None of the plans gives one but WTC-546's 4" lines and the storage lights (7'-6"
 
 ## Ducts (M-A-9)
 - 96 ducts, 107 registers; every riser of B6 and B5 that stopped at El 265.2 goes on up or out as the sheet has it.
-- **Shaft S7-13:** A-A-10 rev 14 dimensions its end at N 39'-6"; M-A-9 rev 7 draws it some 4' further south.  A-A-10 is built, the wall open round the duct.  (Asked of the user.)
+- **Shaft S7-13:** A-A-10 rev 14 dimensions its end at N 39'-6"; M-A-9 rev 7 draws it some 4' further south, by column 409.  The user, 2026-12-29: the mechanical sheet: so built (v2.20.13).
 - **PATH's exhaust, 35 x 12, with a 2" LPS beside it, at about (99.7, 31.6):** no sheet at hand says where it comes from: not built.  (Asked of the user.)
 - **T-S3-1**, the A.C. fan room by Stair J-4: transfer fan to the northeast garage, El 264: 24,470 cfm at 1 1/4", 570 rpm, top horizontal, clockwise, 40" wheel, two inlets (8040), 10 hp, motor Y, isolators 3/8".  M-A-9 has it turned 45 degrees at (95.7, -89.9), its 40 x 58 duct through the corner's wall; built 3" east (its base clear of the wall).  No pad on any sheet.  Fed from MCC-MN-S5 6C.
 
@@ -17,13 +17,13 @@ None of the plans gives one but WTC-546's 4" lines and the storage lights (7'-6"
 - WTC-546's 4" ACWS-3 / ACWR-3 by column 315 are on M-A-3 rev 7 and M-A-9 rev 7 with strings; they had been missed at B5.
 
 ## Electrical (E-A-4)
-- **What shows:** E-A-1: solid line "conduit run concealed in ceiling or wall", long dashes "concealed in floor", short dashes "exposed".  E-A-4 draws the lights' and receptacles' conduits solid: none shows, unlike B6 (E-A-2 note 5: exposed).  Exposed on B4: five conduits only.
-- **Those five** (3"; 120 #16, three of 120 pairs, 48 pairs: fire communication and alarm): out of closet C's shaft, east, south "at bottom level of steel", from N 73'-7" to N 53'-7" "through sleeves in beams, 10" below ref. fl. 274', 1'-0" O.C.", to the pull box in the southeast corner "for future extension to control center rm."  The beams 5705, 5335, 5339 had their holes already (5-AB2-38, "a revision after fabrication"): two sheets of two offices meet to the inch.
-- Storage: 244 two-lamp fixtures F1 in pairs end to end, 125 stands; 21 stand aside and 7 hang lower because of ducts.  Every sixth or so on ERPCSL2A.  Which of LPCSL3A's circuits 2 - 14 has which row: partly ASSUMED.
-- The fan room: two FD "at bottom of beams".  Plenums: 18 vaportight B1, switched with pilot lights outside their doors.  Pits: lampholders on ERPCSL2A.
+- **What shows:** E-A-1: solid line "conduit run concealed in ceiling or wall", long dashes "concealed in floor", short dashes "exposed".  E-A-4 draws the lights' and receptacles' conduits solid: unlike B6 (E-A-2 note 5: exposed).  **But** B4's storage is bare in the project (the user, 2026-12-29: "lights n such are missing conduits again"): its lights' conduits run exposed under the beams from v2.20.14 on; the sheet itself draws exposed: the pits' (short dashes) and the five of the old alarm.
+- **Those five, taken out again in v2.20.13** (the alarm of 1967, torn out after 1993) (3"; 120 #16, three of 120 pairs, 48 pairs: fire communication and alarm): out of closet C's shaft, east, south "at bottom level of steel", from N 73'-7" to N 53'-7" "through sleeves in beams, 10" below ref. fl. 274', 1'-0" O.C.", to the pull box in the southeast corner "for future extension to control center rm."  The beams 5705, 5335, 5339 had their holes already (5-AB2-38, "a revision after fabrication"): two sheets of two offices meet to the inch.
+- Storage: 244 two-lamp fixtures F1 in pairs end to end, 125 stands; 21 stand aside and 7 hang lower because of ducts.  Every sixth or so on ERPCSL2A.  Circuits and switches (v2.20.13, by the letters on the sheet): 8 northwest "b"; 10 northeast, two switches "d" (z -48 to -16) and "e" (z -91 to -64), and the fan room's two; 12 and 14 west "a", one switch; 2 east "b"; 6 southeast "a"; 4 southwest, with the light at (-43, 32).  Corridor: 1 "a", 3 "b", by the two key switches "S k S k"; four "FC1-E" on ERPCSL2A-7 and -9.
+- The fan room: two FD "at bottom of beams".  Plenums: 18 vaportight B1, switched with pilot lights outside their doors: RPC-7 north, RPC-5 south; the north one's east row (a bar in the circle) on RPC-9, unswitched here: the same line goes on to the plenum outside the tower.  Pits: lampholders on ERPCSL2A.
 - 28 duplex receptacles, 5 single 20 A ones with a hinged flap for cleaning, the key switches of the corridor by F.E. 50.
 - Closet C: LPCSL3A (480/277 V, 100 A), RPCSL3A (120/208 V, 100 A), the communication pull box, a 4" conduit (4-500 MCM) on up; built 5" east of its place, column 804's block stands there.
-- Fire: a public fire alarm communication station in the corridor's east wall, the fire line's telephone in Stairway B, a terminal strip cabinet in the southeast corner (note 7).
+- Fire: a public fire alarm communication station in the corridor's east wall, the fire line's telephone in Stairway B, a terminal strip cabinet in the southeast corner (note 7): all of 1967, not built since v2.20.13 but for the telephone (B6's kind).  **No sheet of the system made after 1993 shows B4** (looked for in WTC-861.082, -857.092, -861.089, -499.18): a manual station at each stair's entrance (NIST NCSTAR 1-4C).
 
 ## Seen on the way
 SP-A-1 to SP-A-5 ("Tower Sprinklers", 1972) are floors 106 - 110, 74, 78 and the mail conveyor (54 - 76): nothing for B4.

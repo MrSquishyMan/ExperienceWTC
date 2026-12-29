@@ -281,6 +281,8 @@ private:
 	UPROPERTY() TMap<TObjectPtr<AWTCDoorPiece>, TObjectPtr<UMaterialInterface>> Dark;
 	UPROPERTY() TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Lit;
 	UPROPERTY() TObjectPtr<UMaterialInstanceDynamic> TubeOut;
+	/** v2.20.13: the same lights for what is printed: a number or a word shines, not the square it is printed on */
+	UPROPERTY() TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> LitInk;
 	UPROPERTY() TObjectPtr<UAudioComponent> Bell;
 
 	void Tell(bool bOpen);

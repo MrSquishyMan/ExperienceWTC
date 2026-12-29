@@ -119,7 +119,9 @@ void AWTCPlant::BeginPlay()
 	WriteState();
 }
 
-bool AWTCPlant::IsOpen(FName Id) const { const TObjectPtr<AWTCDoor>* D = ById.Find(Id); return !D || !*D || (*D)->IsOpening(); }
+/** v2.20.13: "B4-SW-35/2": the second pole of B4-SW-35, a switch that breaks two circuits */
+static FName Own(FName Id) { FString A, B; return Id.ToString().Split(TEXT("/"), &A, &B) ? FName(*A) : Id; }
+bool AWTCPlant::IsOpen(FName Id) const { const TObjectPtr<AWTCDoor>* D = ById.Find(Own(Id)); return !D || !*D || (*D)->IsOpening(); }
 
 bool AWTCPlant::IsFed(FName Id) const
 {
@@ -216,7 +218,7 @@ void AWTCPlant::FindLamps()
 		{
 			FLamps& C = Circuits.FindOrAdd(T);
 			if (L) { C.Lights.Add(L); C.Lumens.Add(L->Intensity); }
-			if (G) { C.Glass.Add(G); C.Glow.Add(G->GetMaterial(0)); }
+			if (G) { C.Glass.Add(G); C.Glow.Add(G->GetMaterial(0)); Glows.AddUnique(G->GetMaterial(0)); }
 		}
 	}
 	SwitchLamps();
@@ -399,9 +401,9 @@ void AWTCPlant::ReadNet()
 	// what hangs on each switch: the ends of the feeds (a machine, a lamp's circuit, a filter's drive, a panel's control air), up the chain
 	for (const FWTCFeed& F : Feeds)
 	{
-		if (ById.Contains(F.Load) || F.Load.ToString().StartsWith(TEXT("RUN-"))) continue;
+		if (ById.Contains(Own(F.Load)) || F.Load.ToString().StartsWith(TEXT("RUN-"))) continue;
 		FName Id = F.Source;
-		for (int32 N = 0; N < 24 && !Id.IsNone(); ++N) { Hangs.FindOrAdd(Id).AddUnique(F.Load); const FName* Up = FedBy.Find(Id); Id = Up ? *Up : NAME_None; }
+		for (int32 N = 0; N < 24 && !Id.IsNone(); ++N) { Hangs.FindOrAdd(Own(Id)).AddUnique(F.Load); const FName* Up = FedBy.Find(Id); Id = Up ? *Up : NAME_None; }
 	}
 	for (const TPair<FName, float>& P : Speed) Temp.Add(P.Key, P.Key.ToString().StartsWith(TEXT("ACS")) ? 55.f : P.Key.ToString().StartsWith(TEXT("VS")) ? 70.f : 75.f);
 	for (const FWTCNeedle& N : Needles) Shown.Add(GetReading(N.Unit, N.Reads));
@@ -410,7 +412,7 @@ void AWTCPlant::ReadNet()
 
 FName AWTCPlant::GetBreak(FName Id) const
 {
-	for (int32 N = 0; N < 24 && !Id.IsNone(); ++N) { if (!IsOpen(Id)) return Id; const FName* F = FedBy.Find(Id); Id = F ? *F : NAME_None; }
+	for (int32 N = 0; N < 24 && !Id.IsNone(); ++N) { if (!IsOpen(Id)) return Own(Id); const FName* F = FedBy.Find(Id); Id = F ? *F : NAME_None; }
 	return NAME_None;
 }
 
@@ -529,6 +531,10 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 	const FString One = (*H)[0].ToString(); const bool bFed = IsFed((*H)[0]);
 	if (One.StartsWith(TEXT("FILTER "))) return bFed ? TEXT("the filter's drive is live") : TEXT("the filter's drive is dead");
 	if (One.StartsWith(TEXT("SUMP "))) return bFed ? TEXT("the pump waits for its float") : TEXT("the pump cannot start");
+	{	// v2.20.13: one switch, several circuits of lamps
+		int32 All = 0, Lit = 0, None = 0; for (const FName& K : *H) if (const FLamps* L = Circuits.Find(K); L && !L->Lights.IsEmpty()) { All += L->Lights.Num(); if (L->bOn) ++Lit; } else ++None;
+		if (All && !None && H->Num() > 1) return FString::Printf(TEXT("%d lights %s"), All, Lit == H->Num() ? TEXT("burn") : Lit ? TEXT("hang on it, part of them burn") : TEXT("are dark"));
+	}
 	if (const FLamps* L = Circuits.Find((*H)[0]); L && !L->Lights.IsEmpty()) return FString::Printf(TEXT("%d lights %s"), L->Lights.Num(), L->bOn ? TEXT("burn") : TEXT("are dark"));
 	if (!Lights.IsEmpty()) return Lights;
 	return H->Num() == 1 ? One + (bFed ? TEXT(" is fed") : TEXT(" is not fed")) : FString(bOn ? TEXT("live") : TEXT("dead"));
@@ -798,5 +804,6 @@ void AWTCPlant::Clack(const AWTCDoor* D) const
 	// v2.19.13 (the user: "when flipping high-voltage breakers or disconnects, there should be a subtle electrical buzz/toggle. its sorta like dropping a heavy item vs a light item"): the lock-outs, the motor control centres' own, the panels' mains
 	const FString Id = D->PlantId.ToString(); const bool bHeavy = Id.StartsWith(TEXT("LOS-")) || Id.EndsWith(TEXT("-MAIN")) || (Id.StartsWith(TEXT("MCC-")) && !Id.Contains(TEXT("-LP-")) && !Id.EndsWith(TEXT("-HOA")));
 	const TCHAR* Path = !bButton && bHeavy ? TEXT("/Game/Audio/S_Act_Disconnect.S_Act_Disconnect") : D->PlantKind == TEXT("valve") ? *Valve : D->PlantKind == TEXT("phone") ? TEXT("/Game/Audio/S_Act_Phone.S_Act_Phone") : bButton ? TEXT("/Game/Audio/S_Act_Button.S_Act_Button") : D->PlantKind == TEXT("breaker") ? TEXT("/Game/Audio/S_Act_Breaker.S_Act_Breaker") : TEXT("/Game/Audio/S_Act_Switch.S_Act_Switch");
+	if (D->PlantKind == TEXT("access")) { if (USoundWave* W = LoadObject<USoundWave>(nullptr, D->IsOpening() ? TEXT("/Game/Audio/S_Door_Open.S_Door_Open") : TEXT("/Game/Audio/S_Door_Shut.S_Door_Shut"))) UGameplayStatics::PlaySoundAtLocation(this, W, D->GetActorLocation(), 0.3f, 1.5f, 0.f, Near); return; }   // (v2.20.13: a duct's access door: a small leaf of sheet)
 	if (USoundWave* W = LoadObject<USoundWave>(nullptr, Path)) UGameplayStatics::PlaySoundAtLocation(this, W, D->Movers.IsEmpty() || D->Movers[0].At.IsEmpty() ? D->GetActorLocation() : D->Movers[0].At[0], 0.5f, D->PlantKind == TEXT("valve") ? FMath::FRandRange(0.9f, 1.1f) : 1.f, 0.f, Near);
 }

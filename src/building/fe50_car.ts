@@ -161,9 +161,10 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
   // rev 1's plate of 1968 with its two jewels
   const RW = 5.75, RH = 1.95, R = new Kit(w, { o: [O[0], O[1] + i(96.8), O[2] - i(front)], z: [-1, 0, 0], y: UP, d: [0, 0, 1] }, 'the user, 2026-12-29 (photographs of the cars\' floor displays); its size measured on them', 'elev:fe50:car:readout');
   for (const [x0, y0, x1, y1] of [[-RW, RH - 0.06, RW, RH], [-RW, -RH, RW, -RH + 0.06], [-RW, -RH + 0.06, -RW + 0.06, RH - 0.06], [RW - 0.06, -RH + 0.06, RW, RH - 0.06]]) R.box(i(x0), i(y0), -i(0.03), i(x1), i(y1), 0, SS, 'the line round its window', 'plate');
-  R.box(-i(RW - 0.06), -i(RH - 0.06), -i(0.015), i(RW - 0.06), i(RH - 0.06), 0, BK, 'the read-out\'s window', 'window'); figures(w, R, 1.95, 0, 1.2, 0.58, 2.05, 0.115, 0.015, glow, 0.16);
+  R.box(-i(RW - 0.06), -i(RH - 0.06), -i(0.015), i(RW - 0.06), i(RH - 0.06), 0, BK, 'the read-out\'s window', 'window'); figures(w, R, 1.95, 0, 1.2, 0.58, 2.05, 0.115, 0.1, glow, 0.16);   // (v2.20.13, the user: "upper elevator floor display is tweaking": the bars stood 0.02" before the window and the two flickered through each other)
+
   for (const s of [1, -1]) {   // the arrow: a shaft and a head of two strokes, up and down in one place: the same bars but for the head's, so that only the lit ones are seen
-    const o1 = -i(s > 0 ? 0.03 : 0.1), o0 = o1 - i(0.01), A = 'the arrow of the car\'s way in its read-out', x = i(-4.1), piece = (P: P2[]) => R.prism([x, 0, 0], [1, 0, 0], UP, [0, 0, 1], (s > 0 ? P : P.map(([a, b]): P2 => [a, -b]).reverse()).map(([a, b]): P2 => [i(a), i(b)]), o0, o1, 'lens_amber', A, s > 0 ? 'up' : 'down');
+    const o1 = -i(s > 0 ? 0.1 : 0.2), o0 = o1 - i(0.01), A = 'the arrow of the car\'s way in its read-out', x = i(-4.1), piece = (P: P2[]) => R.prism([x, 0, 0], [1, 0, 0], UP, [0, 0, 1], (s > 0 ? P : P.map(([a, b]): P2 => [a, -b]).reverse()).map(([a, b]): P2 => [i(a), i(b)]), o0, o1, 'lens_amber', A, s > 0 ? 'up' : 'down');
     piece([[-0.085, -1.15], [0.085, -1.15], [0.085, 0.95], [-0.085, 0.95]]); piece([[0, 1.32], [-0.7, 0.46], [-0.57, 0.34], [0, 1.06]]); piece([[0, 1.32], [0, 1.06], [0.57, 0.34], [0.7, 0.46]]);
   }
 

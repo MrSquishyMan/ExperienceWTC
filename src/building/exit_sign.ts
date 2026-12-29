@@ -48,7 +48,7 @@ export function reentrySays(floor: string, stair: string): string {
 }
 /** v2.20.8: one may come back in from the stair here (its door is not locked to the stair's side) */
 export const reentryHere = (lines: string[]) => ['here', 'concourse', 'plaza'].includes(lines[2] ?? reentrySays(lines[0], lines[1]));
-export const RE_W = i(16), RE_H = i(17);
+export const RE_W = i(16), RE_H = i(13.75);   // (v2.20.13, the user: "stair signs were rectangular not perfect squares. it was subtle but they were 100%": measured on `106 Floor Stairs.png`, its slant taken out: 1.16 wide to 1 high)
 const SAYS = {
   none: ['NO RE-ENTRY', 'NO RE-ENTRY ON', 'THIS FLOOR'], here: ['RE-ENTRY', 'RE-ENTRY ON', 'THIS FLOOR'], concourse: ['EXIT', 'CONCOURSE', 'LEVEL'], plaza: ['EXIT', 'PLAZA', 'LEVEL'],
 };
@@ -59,9 +59,9 @@ export function reentrySign(w: World, o: V3, z: V3, into: V3, lines: string[], w
   const K = new Kit(w, { o, z, y: UP, d: into }, src, 'arch:sign'), F = new Kit(w, { o: K.at(0, 0, -T), z, y: UP, d: into }, src, 'arch:sign'), W = RE_W / 2, H = RE_H / 2, X = (v: number) => q * (W - i(v)), Y = (v: number) => H - i(v);
   const text = (t: string, y: number, h: number, up = R, mat = INK) => printed(F, t, X(0.7), Y(y), i(h), mat, 'its letters', 'letter', fl, true, up), fit = (h: number, ...t: string[]) => Math.min(h, ...t.map(s => 14.6 / textWidth(s)));
   K.prism([0, 0, 0], [1, 0, 0], UP, [0, 0, 1], rounded(-W, -H, W, H, i(0.18), i(0.18)), -T, 0, CREAM, 'its plate', 'plate');
-  F.box(-W + i(0.2), Y(5.3), -R, W - i(0.2), Y(0.25), 0, INK, 'its black head', 'letter'); { const h = fit(2.6, head); text(head, 2.775 + h / 2, h, 2 * R, WHITE); }
-  { const h = fit(1.75, ...body), step = body.length > 2 ? 1.95 : 2.2; body.forEach((t, n) => text(t, 5.95 + h + step * n, h)); }
-  text(light('No Smoking.'), 14.55, 0.5); text(light('Stairwells are for emergency use only'), 15.75, 0.5);
-  noSmoking(F, X(0.7 + textWidth(light('No Smoking.')) * 0.5 + 0.85), Y(14.32), i(0.5), q, INK, CREAM);
+  F.box(-W + i(0.2), Y(4.55), -R, W - i(0.2), Y(0.25), 0, INK, 'its black head', 'letter'); { const h = fit(2.2, head); text(head, 2.4 + h / 2, h, 2 * R, WHITE); }
+  { const three = body.length > 2, h = fit(three ? 1.35 : 1.67, ...body), step = three ? 1.8 : 2.1; body.forEach((t, n) => text(t, (three ? 5.05 : 5.57) + h + step * n, h)); }
+  text(light('No Smoking.'), 11.45, 0.46); text(light('Stairwells are for emergency use only'), 12.6, 0.46);
+  noSmoking(F, X(0.7 + textWidth(light('No Smoking.')) * 0.46 + 0.8), Y(11.24), i(0.46), q, INK, CREAM);
   for (const a of [-1, 1]) for (const b of [-1, 1]) F.screw([a * (W - i(0.5)), b * (H - i(0.55)), 0], 'd', -1, i(0.3), 'satin_chrome', 'a screw', 'screw');
 }

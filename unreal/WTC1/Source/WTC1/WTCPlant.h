@@ -317,6 +317,8 @@ private:
 	UPROPERTY() TObjectPtr<class UMaterialInterface> Dark;
 	/** v2.19.12: a red lamp's glass while it does not burn (it had been a dark tube's white) */
 	UPROPERTY() TObjectPtr<class UMaterialInterface> DarkRed;
+	/** v2.20.13: the lamps' own materials, held: a glass gone dark let go of the only hold on its own, the engine threw it away, and the light came back without its lens */
+	UPROPERTY() TArray<TObjectPtr<class UMaterialInterface>> Glows;
 	void FindLamps();
 	void SwitchLamps();
 };

@@ -78,16 +78,18 @@ def lamps(info):
         for v, y, to in ((0.08, 0, P.MP_ROUGHNESS), (0.10, 100, P.MP_OPACITY)): r = X(unreal.MaterialExpressionConstant, -300, y); r.set_editor_property('r', v); mel.connect_material_property(r, '', to)
         mel.recompile_material(m); eal.save_loaded_asset(m); M['glass'] = m
         # (v2.16.0: an elevator's small lamps, lit: their light and own colour set by each (WTCLift); on while the electricity is)
-        name = 'M_Glow'
-        if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
-        else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
-        X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y); P = unreal.MaterialProperty
-        on = X(unreal.MaterialExpressionCollectionParameter, -600, 200); on.set_editor_property('collection', c); on.set_editor_property('parameter_name', 'On')
-        glow, base = X(unreal.MaterialExpressionVectorParameter, -600, 0), X(unreal.MaterialExpressionVectorParameter, -300, -200)
-        for e, k, v in ((glow, 'Light', (500.0, 450.0, 350.0)), (base, 'Own', (0.8, 0.79, 0.75))): e.set_editor_property('parameter_name', k); e.set_editor_property('default_value', unreal.LinearColor(*v, 1.0))
-        mul = X(unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(glow, '', mul, 'A'); mel.connect_material_expressions(on, '', mul, 'B'); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', 0.35)
-        mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
-        m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(m)
+        for name in ('M_Glow', 'M_GlowInk'):   # (v2.20.13: M_GlowInk: a lit button's number or word: the letters shine, not the square they are printed on)
+            if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+            else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+            X = lambda cls, x, y: mel.create_material_expression(m, cls, x, y); P = unreal.MaterialProperty
+            on = X(unreal.MaterialExpressionCollectionParameter, -600, 200); on.set_editor_property('collection', c); on.set_editor_property('parameter_name', 'On')
+            glow, base = X(unreal.MaterialExpressionVectorParameter, -600, 0), X(unreal.MaterialExpressionVectorParameter, -300, -200)
+            for e, k, v in ((glow, 'Light', (500.0, 450.0, 350.0)), (base, 'Own', (0.8, 0.79, 0.75))): e.set_editor_property('parameter_name', k); e.set_editor_property('default_value', unreal.LinearColor(*v, 1.0))
+            mul = X(unreal.MaterialExpressionMultiply, -300, 100); mel.connect_material_expressions(glow, '', mul, 'A'); mel.connect_material_expressions(on, '', mul, 'B'); r = X(unreal.MaterialExpressionConstant, -300, 300); r.set_editor_property('r', 0.35)
+            mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(mul, '', P.MP_EMISSIVE_COLOR); mel.connect_material_property(r, '', P.MP_ROUGHNESS)
+            if name == 'M_GlowInk':
+                m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED); m.set_editor_property('opacity_mask_clip_value', 0.5); q = X(unreal.MaterialExpressionTextureSample, -600, 400); q.set_editor_property('texture', eal.load_asset(f'{F}/T_Letters')); q.set_editor_property('sampler_type', unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE); mel.connect_material_property(q, 'R', P.MP_OPACITY_MASK)
+            m.set_editor_property('used_with_nanite', True); mel.recompile_material(m); eal.save_loaded_asset(m)
         # (v2.17.0: the dust in the air at a grille (WTCPlant): each speck an instance no larger than a point, spread before the eye to a small streak along its way and moved along its way by the
         # time, all in the vertex shader; 0 - 2 its way (cm/s), 3 its start in its time, 4 its size (cm); soft at its edge, faint at the two ends of its way)
         name = 'M_Motes'

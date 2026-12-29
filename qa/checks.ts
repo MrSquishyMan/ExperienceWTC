@@ -55,6 +55,13 @@ const proc = (globalThis as unknown as { process?: { env: Record<string, string 
 const baked = proc?.env.CULL && proc.getBuiltinModule ? await decodeBaked(proc.getBuiltinModule('fs').readFileSync(proc.env.CULL, 'utf8')) : null;
 for (const [name, w] of [['site', buildSite(on('faces') || on('zfight') ? { baked } : { faces: false }).world]] as [string, World][]) {
   if (on('data')) check(`${name}: every solid and emitter names its source`, w.solids.every(s => s.src.length > 0) && w.emitters.every(e => e.src.length > 0 && e.circuit.length > 0));
+  // v2.20.13 (the user: "light switches don't work", "toggle buttons do not"): nothing one can throw or press has nothing on it; a machine under a starter hangs on its STOP
+  if (on('data')) {
+    const at = new Set(w.feeds.map(f => f.from.split('/')[0])), up = new Map(w.feeds.map(f => [f.to, f.from])), burn = new Set(w.emitters.map(e => e.circuit)), ids = new Set(w.doors.flatMap(d => d.plant ? [d.plant.id] : []));
+    const dead = w.doors.filter(d => d.plant && /^(switch|start|stop)$/.test(d.plant.kind) && !/spare/i.test(d.label)).map(d => d.plant!.id.replace(/-START$/, '-STOP')).filter(id => !at.has(id) && !burn.has(id));
+    for (const u of new Set(w.rotors.map(r => r.unit))) { const way: string[] = []; for (let q: string | undefined = u; q && way.length < 30; q = up.get(q)) way.push(q); for (const q of way) for (const c of [`${q}-STOP`, `${q}-HOA`]) if (ids.has(c) && !way.includes(c)) dead.push(`${u} (past ${c})`); }
+    check(`${name}: every switch, button and starter has something on it`, !dead.length, dead.slice(0, 6).join(', '));
+  }
   // overlaps: no two static occluders share volume (they may touch), except the listed embedded joints
   if (on('overlap')) {
   let worst = 0, pair = '', n = 0;

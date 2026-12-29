@@ -69,6 +69,7 @@ FString AWTCDoor::Hint() const
 	const FString What = Plant ? Plant->Says(this) : FString();
 	const FString L = Label + (What.IsEmpty() ? FString() : TEXT("\n") + What);
 	const bool bValve = PlantKind.IsNone() || PlantKind == TEXT("valve") || PlantSystem == TEXT("AIR"), bOn = IsOpening();
+	if (PlantKind == TEXT("access")) return FString(bOn ? TEXT("E   shut the ") : TEXT("E   open the ")) + Label;
 	const FString Do = bValve ? (bOn ? TEXT("E   close the valve") : TEXT("E   open the valve")) : (bOn ? TEXT("E   switch off") : TEXT("E   switch on"));
 	if (PlantKind == TEXT("detector")) return (bOn ? FString(TEXT("in alarm until the panel is reset: ")) : FString(TEXT("E   test it with the magnet: "))) + L;
 	if (PlantKind == TEXT("station")) return (bOn ? FString(TEXT("E   set back: ")) : FString(PlantId.ToString().Contains(TEXT("PULL")) ? TEXT("E   pull: ") : TEXT("E   press: "))) + L;

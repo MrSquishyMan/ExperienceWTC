@@ -19,7 +19,7 @@ import P from '../../data/tower_a/b6_fire.json';
 
 const O: V3 = [0, 0, 0], UP: V3 = [0, 1, 0], RED = 'fa_red', BLK = 'black_paint', C82 = 'WTC-861.082', at = (p: number[]): V3 => [p[0], yOf(p[1]), p[2]];
 const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const front = (w: World, o: V3, d: V3, src: string, tag: string) => new Kit(w, { o, z: cross(UP, d), y: UP, d }, src, `fa:b6:${tag}`);
+const front = (w: World, o: V3, d: V3, src: string, tag: string) => new Kit(w, { o, z: cross(UP, d), y: UP, d }, src, tag.startsWith('fa:') ? tag : `fa:b6:${tag}`);
 const text = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = 'enamel', up = i(0.07)) => { const F = new Kit(K.w, { ...K.f, o: K.at(0, 0, d + up) }, K.src, K.tag); letter(F, t, z, y, Math.min(h, room / textWidth(t)), up, mat, 'its letters', 'text', false, false, true); };
 const plate = (K: Kit, t: string, z: number, y: number, h: number, room: number, d: number, mat = BLK, ink = 'enamel') => { K.box(z - room / 2 - i(0.25), y - h * 0.9, d, z + room / 2 + i(0.25), y + h * 0.9, d + i(0.06), mat, 'its nameplate', 'plate'); text(K, t, z, y - h / 2, h, room, d + i(0.06), ink); };
 /** a little lamp that burns while `circuit` does (export.ts, WTCPlant): an alarm's, the power's, a trouble's */
@@ -190,6 +190,27 @@ function cabinets(w: World) {
   }
 }
 
+/** a manual fire alarm station (v2.19.8, .12), its name n; lv: the level its tag names */
+export function pullStation(w: World, q: { n: string; at: number[]; out: number[] }, lv = 'b6') {
+  const H = front(w, at(q.at), q.out as V3, `NIST NCSTAR 1-4C: a manual fire alarm station, ${q.n} (its form the old project's; its place ASSUMED)`, `fa:${lv}:pull`), hw = 0.205, hh = 0.31, rc = 0.06, cy = 0.07, R = 0.135, D0 = 0.095, D1 = 0.14, line: [number, number][] = [];
+  for (const [sz, sy, u0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k <= 5; k++) { const u = (u0 + k / 5) * Math.PI / 2; line.push([sz * (hw - rc) + rc * Math.cos(u), sy * (hh - rc) + rc * Math.sin(u)]); }
+  H.prism(O, [1, 0, 0], UP, [0, 0, 1], line, 0.004, D0, RED, 'its body', 'pull');
+  const rim = line.flatMap((p, k) => { const e = line[(k + 1) % line.length], n = Math.max(1, Math.round(Math.hypot(e[0] - p[0], e[1] - p[1]) / 0.05)); return Array.from({ length: n }, (_, j): [number, number] => [p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n]); }), on = (p: [number, number]): [number, number] => { const l = Math.hypot(p[0], p[1] - cy); return [p[0] / l * R, cy + (p[1] - cy) / l * R]; };
+  rim.forEach((p, k) => { const e = rim[(k + 1) % rim.length]; H.prism(O, [1, 0, 0], UP, [0, 0, 1], [on(p), p, e, on(e)], D0, D1, RED, 'its face, round the recess', 'pull').seams = 63; });
+  H.turn([0, cy, 0], 'd', [[D0, R - 0.002], [D0 + 0.008, R - 0.002]], 'enamel', 'its recess, white', 'pull'); text(H, 'FIRE', 0, -0.185, 0.07, 0.24, D1, 'satin_chrome');
+  H.box(-0.15, -0.2675, D1, 0.15, -0.2225, D1 + 0.005, 'satin_chrome', "the maker's plate", 'pull'); text(H, 'CERBERUS PYROTRONICS', 0, -0.2555, 0.021, 0.225, D1 + 0.005, RED); for (const s of [-1, 1]) H.turn([s * 0.137, -0.245, D1 + 0.005], 'd', [[0, 0.009], [0.006, 0.007]], 'satin_chrome', "its plate's screw", 'pull');
+  handle(w, H, 0, -0.045, 0.118, B => { B.turn([0, 0.115, 0], 'd', [[0.002, 0.062], [0.03, 0.062]], RED, "its handle's knob", 'pull'); B.box(-0.0175, 0, -0.009, 0.0175, 0.062, 0.013, RED, "its handle's stem", 'pull'); B.box(-0.0425, 0.0975, 0.03, 0.0425, 0.1325, 0.034, RED, "its handle's word", 'pull'); text(B, 'PULL', 0, 0.104, 0.022, 0.072, 0.034, 'enamel'); }, [1, 0, 0], 0.2, `the pull station ${q.n}`, `FA-PULL-${q.n.replace(/[^\w-]+/g, '_')}`, 'station', false, 'FA');
+}
+/** the emergency telephone on the wall: a red one on its box: lifted off with E, and one hears the line (v2.19.1) */
+export function wallPhone(w: World, s: { at: number[]; out: number[] }, src: string, lv: string, label: string, id: string, words: [string, string] = ['EMERGENCY', 'TELEPHONE']) {
+  const K = front(w, at(s.at), s.out as V3, src, `fa:${lv}:phone`), W = 0.66, H = 1.16, D = 0.3; K.box(-W / 2, -H / 2, 0.004, W / 2, H / 2, D - i(0.1), RED, 'its box', 'box'); K.box(-W / 2 + i(0.15), -H / 2 + i(0.15), D - i(0.1), W / 2 - i(0.15), H / 2 - i(0.15), D, RED, 'its cover', 'cover');
+  plate(K, words[0], 0, 0.49, i(0.6), i(6), 0.3, 'enamel', RED); plate(K, words[1], 0, 0.385, i(0.6), i(6), 0.3, 'enamel', RED); const py = -0.11; phoneBase(K, 0, py, 0.3, 1, RED, 'phone');
+  handle(w, K, 0, py, 0.3 + i(REST), H => handset(H, 0, 0, 0, 1, RED, 'phone'), 'd', 0.03, label, id, 'phone', false, 'FA', -i(7));
+  const cw = new World('cord'), C = new Kit(cw, { ...K.f, o: O }, K.src, K.tag), c = phoneCord(C, 0, py, 0.3, 1, BLK, 'phone', 1, 9, 0.8), a = c.a; for (const s of cw.solids) s.c = sub(s.c, a);
+  const p = K.at(0, 0, 0).map((v, k) => v + a[k]) as V3, m = mover(w, cw, () => ({ p, yaw: 0 })); m.cord = { b: K.at(0, 0, 0).map((v, k) => v + c.b[k]) as V3 }; w.doors[w.doors.length - 1].movers.push(m);
+  K.box(i(1.72), py - i(4.41), 0.3, i(2.04), py - i(3.9), 0.3 + i(REST + 0.72), RED, "the cord's hole, a lug on the base's foot", 'phone');
+}
+
 type Spot = { at: number[]; out: number[] } | null;
 function walls(w: World) {
   const S = P.walls as unknown as { panel: Spot; terminals: Spot; horns: { n: string; at?: number[]; out?: number[] }[]; station: Spot; phone: Spot; td: Spot; fuse: Spot; path?: { panel: Spot; terminals: Spot; bells: Spot[] } };
@@ -219,24 +240,8 @@ function walls(w: World) {
   // v2.19.8 (the user, 89: pull stations at the points of egress; NIST NCSTAR 1-4C, 3.7: "Manual stations located at every stairway entrance"): beside each stair's door and the core's (places ASSUMED).
   // v2.19.12 (the user: "those fire alarm pull stations are more accurate to the WTC"): their form the old project's (legacy/src/30_fire.js pullStation): a red body, its corners round, a white recess with the handle on
   // its stem in it, FIRE in silver letters, the maker's plate
-  for (const q of (P as unknown as { pulls?: { n: string; at: number[]; out: number[] }[] }).pulls ?? []) {
-    const H = front(w, at(q.at), q.out as V3, `NIST NCSTAR 1-4C: a manual fire alarm station, ${q.n} (its form the old project's; its place ASSUMED)`, 'pull'), hw = 0.205, hh = 0.31, rc = 0.06, cy = 0.07, R = 0.135, D0 = 0.095, D1 = 0.14, line: [number, number][] = [];
-    for (const [sz, sy, u0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k <= 5; k++) { const u = (u0 + k / 5) * Math.PI / 2; line.push([sz * (hw - rc) + rc * Math.cos(u), sy * (hh - rc) + rc * Math.sin(u)]); }
-    H.prism(O, [1, 0, 0], UP, [0, 0, 1], line, 0.004, D0, RED, 'its body', 'pull');
-    const rim = line.flatMap((p, k) => { const e = line[(k + 1) % line.length], n = Math.max(1, Math.round(Math.hypot(e[0] - p[0], e[1] - p[1]) / 0.05)); return Array.from({ length: n }, (_, j): [number, number] => [p[0] + (e[0] - p[0]) * j / n, p[1] + (e[1] - p[1]) * j / n]); }), on = (p: [number, number]): [number, number] => { const l = Math.hypot(p[0], p[1] - cy); return [p[0] / l * R, cy + (p[1] - cy) / l * R]; };
-    rim.forEach((p, k) => { const e = rim[(k + 1) % rim.length]; H.prism(O, [1, 0, 0], UP, [0, 0, 1], [on(p), p, e, on(e)], D0, D1, RED, 'its face, round the recess', 'pull').seams = 63; });
-    H.turn([0, cy, 0], 'd', [[D0, R - 0.002], [D0 + 0.008, R - 0.002]], 'enamel', 'its recess, white', 'pull'); text(H, 'FIRE', 0, -0.185, 0.07, 0.24, D1, 'satin_chrome');
-    H.box(-0.15, -0.2675, D1, 0.15, -0.2225, D1 + 0.005, 'satin_chrome', "the maker's plate", 'pull'); text(H, 'CERBERUS PYROTRONICS', 0, -0.2555, 0.021, 0.225, D1 + 0.005, RED); for (const s of [-1, 1]) H.turn([s * 0.137, -0.245, D1 + 0.005], 'd', [[0, 0.009], [0.006, 0.007]], 'satin_chrome', "its plate's screw", 'pull');
-    handle(w, H, 0, -0.045, 0.118, B => { B.turn([0, 0.115, 0], 'd', [[0.002, 0.062], [0.03, 0.062]], RED, "its handle's knob", 'pull'); B.box(-0.0175, 0, -0.009, 0.0175, 0.062, 0.013, RED, "its handle's stem", 'pull'); B.box(-0.0425, 0.0975, 0.03, 0.0425, 0.1325, 0.034, RED, "its handle's word", 'pull'); text(B, 'PULL', 0, 0.104, 0.022, 0.072, 0.034, 'enamel'); }, [1, 0, 0], 0.2, `the pull station ${q.n}`, `FA-PULL-${q.n.replace(/[^\w-]+/g, '_')}`, 'station', false, 'FA');
-  }
-  K = box(S.phone, 'E-A-98, E-A-130: the public emergency telephone (its form ASSUMED)', 'phone', 0.66, 1.16, 0.3, RED, 'its box');
-  if (K) {
-    plate(K, 'EMERGENCY', 0, 0.49, i(0.6), i(6), 0.3, 'enamel', RED); plate(K, 'TELEPHONE', 0, 0.385, i(0.6), i(6), 0.3, 'enamel', RED); const py = -0.11; phoneBase(K, 0, py, 0.3, 1, RED, 'phone');
-    handle(w, K, 0, py, 0.3 + i(REST), H => handset(H, 0, 0, 0, 1, RED, 'phone'), 'd', 0.03, 'the emergency telephone', 'FA-PHONE-B6', 'phone', false, 'FA', -i(7));
-    const cw = new World('cord'), C = new Kit(cw, { ...K.f, o: O }, K.src, K.tag), c = phoneCord(C, 0, py, 0.3, 1, BLK, 'phone', 1, 9, 0.8), a = c.a; for (const s of cw.solids) s.c = sub(s.c, a);
-    const p = K.at(0, 0, 0).map((v, k) => v + a[k]) as V3, m = mover(w, cw, () => ({ p, yaw: 0 })); m.cord = { b: K.at(0, 0, 0).map((v, k) => v + c.b[k]) as V3 }; w.doors[w.doors.length - 1].movers.push(m);
-    K.box(i(1.72), py - i(4.41), 0.3, i(2.04), py - i(3.9), 0.3 + i(REST + 0.72), RED, "the cord's hole, a lug on the base's foot", 'phone');
-  }
+  for (const q of (P as unknown as { pulls?: { n: string; at: number[]; out: number[] }[] }).pulls ?? []) pullStation(w, q);
+  if (S.phone) wallPhone(w, S.phone, 'E-A-98, E-A-130: the public emergency telephone (its form ASSUMED)', 'b6', 'the emergency telephone', 'FA-PHONE-B6');
   K = box(S.td, `${C82} E-1, E-3, E-56 detail E: TRI-B6D, the interface of the water flow switch 008-005 and the tamper switch 008-006, 6" x 6" x 4"`, 'td', 0.5, 0.5, 1 / 3, RED, 'its box'); if (K) { plate(K, 'TD', 0, 0.12, i(0.8), i(2.2), 1 / 3); text(K, '1', 0, -0.2, i(2), i(2), 1 / 3); }
   K = box(S.fuse, `${C82} E-2, E-4: the fuse cut-out of the fire alarm panel in electric closet C, from ERPCSL5A 16 (its form ASSUMED)`, 'fuse', 0.48, 0.68, 0.33, 'panel_grey', 'its box'); if (K) { plate(K, 'FIRE ALARM', 0, 0.24, i(0.6), i(4.4), 0.33, RED); lever(w, K, 0, -0.08, 0.33, 2.4, "the fire alarm panel's fuse cut-out", 'FCO-FA', true); }
   w.feeds.push({ to: 'FA-POWER', from: 'FCO-FA' }, { to: 'FCO-FA', from: 'ERPCSL5A-16' });

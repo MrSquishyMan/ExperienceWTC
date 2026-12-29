@@ -306,7 +306,7 @@ shafts('Shaft 206 - 215', 'z', 1, e(5, 9), N(183, 7), N(153, 6.5), (0, 1)); shaf
 shafts('Shaft 245 - 251', 'z', 1, e(5, 5), N(45, 2), N(33, 7)); shafts('Shaft 254 - 257', 'z', 1, e(8, 3), N(23, 7), N(13, 7))
 shafts('Shaft 345 - 339', 'x', 1, N(7, 7), E(153, 7), E(133, 7)); shafts('Shaft 333 - 315, east of the lobby', 'x', 1, N(7, 7), EC, E(52), (0, 1)); shafts('Shaft 309 - 303', 'x', 1, N(7, 7), E(35, 2), E(12))
 W('Shaft 333 - 315, west end', 'z', E(115, 2), E(114, 8), N(7, 7), IF, FL, TOP, 0, s=SF + ' (E 115\'-2" / 114\'-8")')
-shafts('Shaft 436 - 439', 'z', -1, d(204, 1), N(133, 7), N(123, 7)); shafts('Shaft 424 - 412', 'z', -1, d(203, 3), N(82, 11), N(38, 11.5), (0, 1))
+shafts('Shaft 436 - 439', 'z', -1, d(204, 1), N(133, 7), N(123, 7)); shafts('Shaft 424 - 409', 'z', -1, d(203, 3), N(82, 11), U('409', 'N') + .5, (0, 1))   # v2.20.13 (the user, 2026-12-29: "mechanical"): its south end by column 409, as M-A-9 rev 7 has shaft S7-13 round VS S7-19; A-A-10 rev 14 has it at N 39'-5 1/2"
 # the vestibule before the refrigeration plant's stair
 VS = f'{A10}: the vestibule, 6" block'
 W('Vestibule by 336, west wall', 'z', E(123, 8), E(123, 2), N(14, 11), IF, FL, TOP, 0, s=VS + ' (E 123\'-8" / 123\'-2": 8\'-0" clear)'); W('Vestibule by 336, north wall', 'x', N(14, 11), N(14, 5), E(123, 8), E(115, 2), FL, TOP, 0, s=VS + ' (N 14\'-11" / 14\'-5")')

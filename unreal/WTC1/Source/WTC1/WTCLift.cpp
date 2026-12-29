@@ -69,6 +69,7 @@ void AWTCLift::BeginPlay()
 	for (TActorIterator<ARectLight> It(GetWorld()); It; ++It)
 		if (URectLightComponent* C = It->ActorHasTag(Circuit) ? Cast<URectLightComponent>(It->GetLightComponent()) : nullptr) { Lamps.Add(C); Lumens.Add(C->Intensity); LampAt.Add(It->GetActorLocation()); }
 	UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_Glow.M_Glow"));
+	UMaterialInterface* Ink = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Lamps/M_GlowInk.M_GlowInk")); if (!Ink) UE_LOG(LogWTCLift, Warning, TEXT("M_GlowInk is missing (python unreal/run.py ways)"));
 	TMap<FName, TObjectPtr<UMaterialInstanceDynamic>> Shared;   // (one material for all that shine alike)
 	auto Kin = [](FName N) { const FString T = N.ToString(); if (T.StartsWith(TEXT("lan")) && T.Contains(TEXT("@"))) return FName(T[3] == TEXT('u') ? TEXT("lantern") : TEXT("lanred")); return T.Len() == 3 && T[0] == TEXT('s') && FChar::IsDigit(T[1]) ? FName(TEXT("seg")) : T.Len() > 1 && (T[0] == TEXT('f') || T[0] == TEXT('u') || T[0] == TEXT('d')) && (FChar::IsDigit(T[1]) || (T[1] == TEXT('B') && T.Len() == 3)) ? FName(T[0] == TEXT('f') ? TEXT("b6") : TEXT("b6up")) : N == TEXT("b6dn") ? FName(TEXT("b6up")) : N; };
 	if (!M) UE_LOG(LogWTCLift, Warning, TEXT("M_Glow is missing (python unreal/run.py ways)"));
@@ -77,12 +78,13 @@ void AWTCLift::BeginPlay()
 		for (const TObjectPtr<AWTCDoorPiece>& P : G.Pieces) if (P) Dark.Add(P, P->GetStaticMeshComponent()->GetMaterial(0));
 		if (!M) continue;
 		const FName Like = Kin(G.Name);
-		if (const TObjectPtr<UMaterialInstanceDynamic>* Q = Shared.Find(Like)) { Lit.Add(G.Name, *Q); continue; }
+		if (const TObjectPtr<UMaterialInstanceDynamic>* Q = Shared.Find(Like)) { Lit.Add(G.Name, *Q); if (const TObjectPtr<UMaterialInstanceDynamic>* W = LitInk.Find(Like)) LitInk.Add(G.Name, TObjectPtr<UMaterialInstanceDynamic>(*W)); continue; }
 		UMaterialInstanceDynamic* I = UMaterialInstanceDynamic::Create(M, this); Shared.Add(Like, I);
 		if (const FGlow* C = Algo::FindByPredicate(GLOWS, [&Like](const FGlow& Q) { return Like == Q.Name; })) I->SetVectorParameterValue(TEXT("Light"), C->Light);
 		if (const FGlow* C = Algo::FindByPredicate(GLOWS, [&Like](const FGlow& Q) { return Like == Q.Name; })) { const FLinearColor O = C->Light / FMath::Max3(C->Light.R, C->Light.G, C->Light.B); I->SetVectorParameterValue(TEXT("Own"), O); }   // (v2.19.1: in the plain view too it is seen lit: its own colour is its light's)
 		if (G.Name == TEXT("tubes")) { I->SetVectorParameterValue(TEXT("Light"), FLinearColor::Black); I->SetVectorParameterValue(TEXT("Own"), FLinearColor(0.82f, 0.82f, 0.8f)); }   // (theirs is the lamp's own; this is them out)
 		Lit.Add(G.Name, I);
+		if (Ink) { UMaterialInstanceDynamic* W = UMaterialInstanceDynamic::Create(Ink, this); W->SetVectorParameterValue(TEXT("Light"), I->K2_GetVectorParameterValue(TEXT("Light"))); W->SetVectorParameterValue(TEXT("Own"), I->K2_GetVectorParameterValue(TEXT("Own"))); LitInk.Add(Like, W); LitInk.Add(G.Name, W); }
 	}
 	// v2.19.15 (the user: "elevator cab sounds are global. if my little brother hits a button in the cab at 108 i can hear them in the MER on b6"): none of these faded with the way at all; now as the viewer's (src/ui/plant_sound.ts NEAR, CLOSE)
 	Around = UWTCAudio::MakeFade(this, 5.f * FT, 55.f * FT, 42.f, 1400.f, 0.6f); Nigh = UWTCAudio::MakeFade(this, 2.5f * FT, 26.f * FT, 42.f, 1800.f, 0.5f);
@@ -437,9 +439,9 @@ void AWTCLift::Show()
 	{
 		// (the tubes shine by the lamps' own material: theirs is swapped when they are out; the others' when they are lit)
 		const bool bSwap = G.Name == TEXT("tubes") ? !S.bLight : IsLit(G.Name);
-		const TObjectPtr<UMaterialInstanceDynamic>* I = Lit.Find(G.Name);
+		const TObjectPtr<UMaterialInstanceDynamic>* I = Lit.Find(G.Name); const TObjectPtr<UMaterialInstanceDynamic>* W = LitInk.Find(G.Name);
 		for (const TObjectPtr<AWTCDoorPiece>& P : G.Pieces)
-			if (const TObjectPtr<UMaterialInterface>* Own = P ? Dark.Find(P) : nullptr) P->GetStaticMeshComponent()->SetMaterial(0, bSwap && I ? static_cast<UMaterialInterface*>(*I) : Own->Get());
+			if (const TObjectPtr<UMaterialInterface>* Own = P ? Dark.Find(P) : nullptr) P->GetStaticMeshComponent()->SetMaterial(0, bSwap && I ? static_cast<UMaterialInterface*>(W && *Own && (*Own)->GetName().StartsWith(TEXT("M_Ink")) ? *W : *I) : Own->Get());
 	}
 	if (Hum && Hum->Sound)
 	{
