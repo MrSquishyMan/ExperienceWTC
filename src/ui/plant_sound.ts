@@ -22,7 +22,7 @@ const MACH: Fade = { near: 9, far: 116, muffle: 900, through: 0.6 }, FLOW: Fade 
 // lower than in full, and only there out (WTCAudio::MakeFade; the loudest here is some 84 dB at the ear, ASSUMED: that much lower is under 1 dB)
 const SILENT = 84, QUIET = 10 ** (-SILENT / 20), reachOf = (f: Fade) => f.near + f.far * SILENT / 42;
 const SLAB = 263 - 302, UNDER = 0.05;   // (B4's slab: what is on its other side is all but gone)
-type Kind = 'fan' | 'horn' | 'panel' | 'water' | 'blow' | 'phone' | 'flow' | 'steam' | 'room' | 'plenum' | 'bell' | 'run' | 'line' | 'intake' | 'hum';
+type Kind = 'fan' | 'horn' | 'panel' | 'water' | 'blow' | 'phone' | 'flow' | 'spray' | 'steam' | 'room' | 'plenum' | 'bell' | 'run' | 'line' | 'intake' | 'hum';
 interface Voice { kind: Kind; of: string; at: V3; sound: string; fade: Fade | null; loud: number; pitch: number; tag: string; out?: V3; now: number; src?: AudioBufferSourceNode; gain?: GainNode; low?: BiquadFilterNode; pan?: StereoPannerNode; clear: number; asked?: number; /** how large the thing itself is (ft): what stands between is looked for up to that far from it */ own?: number }
 interface Line { kind: 'duct' | 'water' | 'steam'; unit: string; tag: string; size: number; pts: V3[]; /** its stretch of the pipes' net (b6_net.py) */ node: number }
 const dist = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), lerp3 = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -33,6 +33,8 @@ const LINES: Line[] = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; 
   ...(NET.lines as unknown as [number, 'water' | 'steam', number, string, V3[]][]).map(([node, kind, size, name, pts]) => ({ kind, unit: name, node, tag: `mech:pipe:${name.replace(/["' ,.]+/g, '_')}`, size, pts: pts.map(q => [q[0], q[1] - 302, q[2]] as V3) /* (theirs are elevations) */ }))];
 
 export class PlantSound {
+  /** v2.20.15: the sprinkler heads that run now (src/render/water_view.ts) */
+  sprays: () => V3[] = () => [];
   private readonly buffers = new Map<string, AudioBuffer>();
   private readonly voices: Voice[] = [];
   private readonly sweeps: { line: Line; way: number; next: number; length: number }[] = [];
@@ -60,7 +62,7 @@ export class PlantSound {
     for (const d of plant.items) if (d.plant!.kind === 'phone') add('phone', d.plant!.id, d.movers[0].at(0).p, 'phone_tone', CLOSE, 0.4, 1, d.leaf.tag);
     // the elevator's: its alarm bell under the car, its run on the rails, its telephone's line (WTCLift)
     w.lifts.forEach((l, k) => { const q = l.doors[0].hinge, tel = l.controls.find(c => c.id === 'phone'); this.heardOf.push([l.state.chimes, l.state.buzzes, l.state.phone]); add('bell', `${k}`, [q[0], q[1] - 1, q[2] - 4], 'lift_bell', NEAR, 1, 1, 'elev:fe50:car:shell'); add('run', `${k}`, [q[0], q[1] + 7, q[2] - 4], 'lift_run', NEAR, 0.5, 1, 'elev:fe50:car:shell'); if (tel) add('line', `${k}`, tel.at, 'phone_tone', CLOSE, 0.3, 1, 'elev:fe50:car:shell'); });
-    add('flow', '', [0, 0, 0], 'flow_water', FLOW, 0.8, 1, '').own = 1; add('steam', '', [0, 0, 0], 'flow_steam', FLOW, 0.6, 1, '').own = 1; add('room', '', [0, 0, 0], 'air_room', null, 0.4, 1, ''); add('plenum', '', [0, 0, 0], 'air_tunnel', null, 0.8, 1, '');
+    add('flow', '', [0, 0, 0], 'flow_water', FLOW, 0.8, 1, '').own = 1; add('spray', '', [0, 0, 0], 'water_tap', FLOW, 0.8, 0.8, 'plumb:b4:sprinkler:head').own = 1; add('steam', '', [0, 0, 0], 'flow_steam', FLOW, 0.6, 1, '').own = 1; add('room', '', [0, 0, 0], 'air_room', null, 0.4, 1, ''); add('plenum', '', [0, 0, 0], 'air_tunnel', null, 0.8, 1, '');
     for (const s of w.sounders) if (s.kind === 'intake') this.intakes.push({ of: s.of, at: s.at, share: s.size ?? 0 }); { const all = Math.hypot(...this.intakes.map(q => q.share)) || 1; for (const q of this.intakes) q.share /= all; }
   }
 
@@ -121,6 +123,7 @@ export class PlantSound {
         let best = reachOf(FLOW), size = 0; for (const l of LINES) if (l.kind === (v.kind === 'flow' ? 'water' : 'steam') && P.flowsIn(l.node)) for (let k = 0; k + 1 < l.pts.length; k++) { const q = nearest(ear, l.pts[k], l.pts[k + 1]), d = Math.max(0, dist(q, ear) - l.size / 24); if (d < best && this.seen(l.tag)) { best = d; v.at = q; size = l.size; } }
         want = size ? v.loud * Math.min(1.1, Math.max(0.5, Math.sqrt(size / 24))) : 0;
       }
+      else if (v.kind === 'spray') { let best = reachOf(FLOW); for (const q of this.sprays()) { const d = dist(q, ear); if (d < best) { best = d; v.at = [q[0], q[1] - 1, q[2]]; want = v.loud; } } }   // (v2.20.15: the nearest sprinkler that runs)
       else if (v.kind === 'bell') want = bell(this.w.lifts[+v.of].state) ? v.loud : 0;
       else if (v.kind === 'run') { const x = Math.min(1, Math.abs(this.w.lifts[+v.of].state.vel) / 20) ** 0.5; want = x ? v.loud * (0.55 + 0.45 * x) : 0; pitch *= 0.55 + 0.45 * x; }   // (v2.19.15: the motor comes up and runs down with the car)
       else if (v.kind === 'line') want = this.w.lifts[+v.of].state.phone ? v.loud : 0;

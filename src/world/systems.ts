@@ -5,7 +5,7 @@ import { layerOf, type Layer } from './layers';
 const seen = new Map<string, string>();
 const VAC = 'Ventilation & Air Conditioning', WET = 'Steam & Cooling Water', A = 'Tower A', B = 'Tower B', SUB = 'Subgrade';
 /** a unit's name in a tag, its three-fold ones under one */
-const unit = (t: string): string | null => { const m = /(?:^|[:_ ])((?:VS|ACS|ACR|E)-S5-(?:S?\d+)[A-C]?)(?![0-9])/.exec(t); if (!m) return null; const g = /^(.*\d)[A-C]$/.exec(m[1]); return g ? `${g[1]}/${m[1]}` : m[1]; };
+const unit = (t: string): string | null => { const m = /(?:^|[:_ ])((?:VS|ACS|ACR|E)-S5-(?:S?\d+)[A-C]?|T-S\d-\d+)(?![0-9])/.exec(t); if (!m) return null; const g = /^(.*\d)[A-C]$/.exec(m[1]); return g ? `${g[1]}/${m[1]}` : m[1]; };
 const PIPES: [RegExp, string][] = [[/CHW[SR]-H/, 'High Zone Cooling Water'], [/CHW/, 'Low Zone Cooling Water'], [/HP[SR]|medium_pressure/, 'High Pressure Steam'], [/coil_pump/, 'Coil Pumps'], [/LP[SR]|PRV|PD_of|steam|supply|return|trap|flash|drain|condensate|vent/i, 'Low Pressure Steam']];
 function mechanical(t: string): string {
   const kind = t.split(':')[1];
@@ -14,6 +14,7 @@ function mechanical(t: string): string {
   // (v2.19.0, the user: PATH's units, S5-S#, under Subgrade; VS-S5-9's casing by itself, beside its three fans)
   if (/^mech:ahu:VS-S5-9A:/.test(t)) return `${A}/${VAC}/VS-S5-9/Casing`;
   const u = unit(t); if (u) return `${/-S5-S\d/.test(u) ? SUB : A}/${VAC}/${u}`;
+  if (/^mech:duct:TX_/.test(t)) return `${A}/${VAC}/Toilet Exhaust`;   // (v2.20.15; and the transfer fans, T-S3-1 and B3's two, are units of their own: the user)
   if (kind === 'ald') return `${A}/${VAC}/Dampers & Louvers`;
   if (kind === 'pump') return `${A}/${WET}/${/CP-S5/.test(t) ? 'Low Pressure Steam' : 'Coil Pumps'}`;
   return `${A}/Other Equipment`;

@@ -292,7 +292,7 @@ export class Player {
   /** v2.19.10: does something stand between the eye and this point (a foot short of it, that what sounds is not in its own way) */
   blocked(at: V3): boolean { const o = this.cam.position, v = [at[0] - o.x, at[1] - o.y, at[2] - o.z], d = Math.hypot(v[0], v[1], v[2]); return d > 1.5 && !!this.ray([o.x, o.y, o.z], [v[0] / d, v[1] / d, v[2] / d], d - 1.2, s => s.collide && !s.dynamic, true); }
   /** the first solid a line meets; any: whichever is found first (is there one at all).  v2.19.10: through the grid's cells in the line's own order, the nearest first, and only what the line comes near is looked at */
-  private ray(O: V3, D: V3, reach: number, only?: (s: Solid) => boolean, any = false): { solid: Solid; t: number } | null {
+  ray(O: V3, D: V3, reach: number, only?: (s: Solid) => boolean, any = false): { solid: Solid; t: number } | null {
     let best: { solid: Solid; t: number } | null = null;
     const test = (s: Solid) => {
       const x = s.c[0] - O[0], y = s.c[1] - O[1], z = s.c[2] - O[2], t = x * D[0] + y * D[1] + z * D[2], r2 = s.h[0] * s.h[0] + s.h[1] * s.h[1] + s.h[2] * s.h[2];

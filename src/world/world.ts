@@ -127,6 +127,8 @@ export class World {
   /** v2.17.0: where air comes out of a duct's grille or register, or goes into one (v under 0): its middle, the way it faces, a way along it, its half sizes along that and across (ft), the air's
    *  speed through it (ft a second), whose fan's: in the game dust shows it (WTCPlant) */
   readonly vents: { unit: string; at: V3; out: V3; side: V3; half: [number, number]; v: number }[] = [];
+  /** v2.20.15: a sprinkler head that can be set off: its deflector, the way it throws, where that falls on the floor, the valves before it */
+  readonly heads: { at: V3; dir: V3; land: V3; needs: string[]; label: string; tag: string }[] = [];
   /** v2.17.0: what feeds what (motors by their unit's name, breakers and switches by their ids: gen/door.ts `plant`) */
   readonly feeds: { to: string; from: string }[] = [];
   /** v2.17.3: a smoke detector: its id in the plant, its unit, in the casing or in the duct, the machines it stops, and those that stop when the unit's casing and duct both have smoke */

@@ -25,6 +25,9 @@ None of the plans gives one but WTC-546's 4" lines and the storage lights (7'-6"
 - Closet C: LPCSL3A (480/277 V, 100 A), RPCSL3A (120/208 V, 100 A), the communication pull box, a 4" conduit (4-500 MCM) on up; built 5" east of its place, column 804's block stands there.
 - Fire: a public fire alarm communication station in the corridor's east wall, the fire line's telephone in Stairway B, a terminal strip cabinet in the southeast corner (note 7): all of 1967, not built since v2.20.13 but for the telephone (B6's kind).  **No sheet of the system made after 1993 shows B4** (looked for in WTC-861.082, -857.092, -861.089, -499.18): a manual station at each stair's entrance (NIST NCSTAR 1-4C).
 
+## The return round Stair J-4's vestibule (v2.20.15)
+M-A-9 rev 7 (1973) draws the vestibule's south wall at about N 201' (scaled) as far as about E 28' and then some 3'-6" further south; the architect's plan that is built has it on N 197'-8" from E 42'.  RA S7-2 (25 x 13) is drawn along the south side of that wall and round the stair's corner.  Built: along the south side of the wall that stands (the user: "this duct should go around the stair vest not through it"), on the line of its last leg to the shaft by 148.
+
 ## Seen on the way
 SP-A-1 to SP-A-5 ("Tower Sprinklers", 1972) are floors 106 - 110, 74, 78 and the mail conveyor (54 - 76): nothing for B4.
 

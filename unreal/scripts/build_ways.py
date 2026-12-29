@@ -130,7 +130,41 @@ def lamps(info):
         base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.86, 0.87, 0.88, 1.0))
         mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
         mel.recompile_material(m); eal.save_loaded_asset(m)
-        log('M_Lamp, M_Exit, M_Glow, M_Motes, M_Steam and MPC_Lamps built')
+        # (v2.20.15: a sprinkler's drops (WTCWater): each thrown out and falling, drawn long along its way; 4 its size (cm), 5 how long it falls)
+        name = 'M_Spray'
+        if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+        else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+        for k, v in (('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT), ('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL), ('two_sided', True), ('used_with_instanced_static_meshes', True), ('max_world_position_offset_displacement', 700.0)): m.set_editor_property(k, v)
+        d = [data(i, -600 + 80 * i) for i in range(6)]; uv = X(unreal.MaterialExpressionTextureCoordinate, -900, 0); t = X(unreal.MaterialExpressionTime, -900, 80)
+        move = code('float q0 = frac(T / L + P), a = q0 * L; float3 D = float3(DX, DY, DZ); float3 s = D * a + float3(0, 0, -490.7 * a * a); float3 v = normalize(D + float3(0, 0, -981.5 * a)); float3 y = cross(v, ResolvedView.ViewForward); y /= max(length(y), 0.05);\n'
+                    'float2 q = UV - 0.5; return s + v * q.x * S * 9 + y * q.y * S;', ('DX', 'DY', 'DZ', 'P', 'S', 'L', 'T', 'UV'), FL.CMOT_FLOAT3, -300)
+        fade = code('float2 q = abs(UV - 0.5) * 2; return saturate(1 - q.x) * saturate(1.4 - 1.4 * q.y) * 0.6;', ('UV',), FL.CMOT_FLOAT1, 200)
+        for e, n in zip((*d, t, uv), ('DX', 'DY', 'DZ', 'P', 'S', 'L', 'T', 'UV')): mel.connect_material_expressions(e, '', move, n)
+        mel.connect_material_expressions(uv, '', fade, 'UV')
+        base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.75, 0.79, 0.82, 1.0))
+        mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
+        mel.recompile_material(m); eal.save_loaded_asset(m)
+        # (... and the water on the floor: two decals with one mask, laid out by the place itself (`Middle`: x, y, the square's side): the floor darker, itself showing through; and over it the water's own flat surface, stirred
+        #  while water falls (`Stir`).  The mask's edge is broken up finer than its half foot.  The sampler is of the kind of the picture that stands in for the mask: with another the material does not compile and the game draws
+        #  Unreal's black stand-in over the whole square: v2.20.15, the user saw it)
+        for name in ('M_WetDark', 'M_WetGloss'):
+            if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
+            else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
+            m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT); m.set_editor_property('material_domain', unreal.MaterialDomain.MD_DEFERRED_DECAL); dark = name == 'M_WetDark'
+            wp = X(unreal.MaterialExpressionWorldPosition, -1100, 0); mid = X(unreal.MaterialExpressionVectorParameter, -1100, 200); mid.set_editor_property('parameter_name', 'Middle')
+            at = code('return (W.xy - M.xy) / M.z + 0.5;', ('W', 'M'), FL.CMOT_FLOAT2, 0); mel.connect_material_expressions(wp, '', at, 'W'); mel.connect_material_expressions(mid, '', at, 'M')
+            tex = X(unreal.MaterialExpressionTextureSampleParameter2D, -250, 0); tex.set_editor_property('parameter_name', 'Mask'); tex.set_editor_property('texture', unreal.load_asset('/Engine/EngineResources/Black')); tex.set_editor_property('sampler_type', unreal.MaterialSamplerType.SAMPLERTYPE_COLOR); mel.connect_material_expressions(at, '', tex, 'UVs')
+            how = code('float2 q = W.xy / 30.48; float e = 0.5 + 0.2 * sin(q.x * 7.1 + 2.1 * sin(q.y * 5.3)) + 0.2 * sin(q.y * 8.7 + 1.9 * sin(q.x * 6.1)) + 0.1 * sin(q.x * 19 + q.y * 23); float a = saturate(A * 1.5 - 0.5 * e); return smoothstep(' + ("0.02, 0.9, a) * 0.5;" if dark else "0.12, 0.3, a) * 0.96;"), ('W', 'A'), FL.CMOT_FLOAT1, 300)
+            mel.connect_material_expressions(wp, '', how, 'W'); mel.connect_material_expressions(tex, 'R', how, 'A'); mel.connect_material_property(how, '', P.MP_OPACITY)
+            if dark: c = X(unreal.MaterialExpressionConstant3Vector, 0, 0); c.set_editor_property('constant', unreal.LinearColor(0.03, 0.032, 0.033, 1.0)); mel.connect_material_property(c, '', P.MP_BASE_COLOR)
+            else:
+                c = X(unreal.MaterialExpressionConstant, 0, 0); c.set_editor_property('r', 0.035); mel.connect_material_property(c, '', P.MP_ROUGHNESS)
+                st = X(unreal.MaterialExpressionScalarParameter, -900, 500); st.set_editor_property('parameter_name', 'Stir'); st.set_editor_property('default_value', 1.0); tm = X(unreal.MaterialExpressionTime, -900, 600)
+                n = code('float2 q = W.xy / 30.48, r = q - M.xy / 30.48; float d = length(r) + 0.01; float2 g = r / d * sin(d * 9 - T * 11) / (1 + 0.35 * d); g += float2(sin(q.x * 5.1 + T * 2.3 + sin(q.y * 3.7 - T)), sin(q.y * 4.7 - T * 2.7 + sin(q.x * 4.1 + T))) * 0.35; return normalize(float3(g * 0.03 * S, 1));', ('W', 'M', 'T', 'S'), FL.CMOT_FLOAT3, 600)
+                for e, k in ((wp, 'W'), (mid, 'M'), (tm, 'T'), (st, 'S')): mel.connect_material_expressions(e, '', n, k)
+                mel.connect_material_property(n, '', P.MP_NORMAL)
+            mel.recompile_material(m); eal.save_loaded_asset(m)
+        log('M_Lamp, M_Exit, M_Glow, M_Motes, M_Steam, M_Spray, M_WetDark, M_WetGloss and MPC_Lamps built')
     n = 0
     for a in eas.get_all_level_actors():
         mat = a.get_actor_label().split('__')[1] if isinstance(a, unreal.StaticMeshActor) and a.get_actor_label().count('__') >= 2 else ''
@@ -216,6 +250,10 @@ def build():
     a.set_editor_property('screens', [struct(unreal.WTCScreen, of=q['of'], own=q['own'], at=v3(q['at']), right=v3(q['right']), out=v3(q['out']), w=float(q['w']), h=float(q['h']), line=float(q['line']), layer=q.get('layer', '')) for q in info.get('screens', [])])   # v2.19.13
     a.set_editor_property('net_sources', net['sources']); a.set_editor_property('net_loads', [struct(unreal.WTCNetLoad, at=l[0], name=l[1]) for l in net['loads']])
     log(f"the plant: {len(a.get_editor_property('items'))} valves and switches, {len(a.get_editor_property('rotors'))} machines, {len(a.get_editor_property('vents'))} grilles, {len(a.get_editor_property('feeds'))} feeds")
+    # v2.20.15: the sprinkler heads, and the water on the floor
+    for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCWater)]: eas.destroy_actor(o)
+    a = eas.spawn_actor_from_class(unreal.WTCWater, unreal.Vector(0, 0, 0)); a.set_actor_label('Water (sprinkler heads, wet floors)'); a.set_folder_path('Plant')
+    a.set_editor_property('heads', [struct(unreal.WTCHead, at=v3(h['at']), out=v3(h['out']), land=v3(h['land']), needs=h['needs'], label=h['label'], layer=h['layer']) for h in info.get('heads', [])]); log(f"sprinklers: {len(a.get_editor_property('heads'))} heads")
     olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]
     for o in olds: eas.destroy_actor(o)
     st = eas.spawn_actor_from_class(unreal.WTCStops, unreal.Vector(0, 0, 0))

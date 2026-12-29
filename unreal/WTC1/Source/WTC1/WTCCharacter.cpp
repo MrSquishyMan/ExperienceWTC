@@ -26,6 +26,7 @@
 #include "WTCLift.h"
 #include "WTCPlayerController.h"
 #include "WTCSettings.h"
+#include "WTCWater.h"
 #include "WTCWays.h"
 
 namespace WTCBody
@@ -304,6 +305,7 @@ void AWTCCharacter::Tick(float Dt)
 	else if (AWTCLift* Elevator = nullptr; const FWTCLiftControl* Knob = LiftInView(Elevator)) Hint = TEXT("E   ") + Elevator->HintOf(*Knob);
 	else if (const AWTCDoor* Lock = LockInView()) Hint = Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
 	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? D->Hint() : D->IsLockedTo(GetActorLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
+	else if (const int32 Head = HeadInView(); Head >= 0) Hint = AWTCWater::Of(GetWorld())->HintOf(Head);
 	else if (const AWTCCover* C = CoverInView())
 	{
 		switch (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), false))
@@ -502,6 +504,8 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 			if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle(D->IsLockedShut());   // (v2.20.8: by its bar)
 			return true;
 		}
+		// v2.20.15: a sprinkler head
+		if (const int32 Head = LadderIdx < 0 ? HeadInView() : -1; Head >= 0) { if (GetNetMode() == NM_Client) ServerHead(Head); else AWTCWater::Of(GetWorld())->Use(Head); return true; }
 		// v2.14.11: a visitor asks the host to; the host tells the others
 		if (AWTCCover* C = LadderIdx < 0 ? CoverInView() : nullptr; C && GetNetMode() == NM_Client)
 		{
@@ -618,6 +622,15 @@ const FWTCLiftControl* AWTCCharacter::LiftInView(AWTCLift*& Lift) const
 	}
 	return Best;
 }
+
+int32 AWTCCharacter::HeadInView() const
+{
+	const AWTCWater* W = AWTCWater::Of(GetWorld()); if (!W || !Eyes) return -1;
+	const FVector A = Eyes->GetComponentLocation(); FVector At; InView(&At, POLE_REACH);
+	return W->InView(A, Eyes->GetForwardVector(), static_cast<float>(FVector::Dist(A, At)));
+}
+
+void AWTCCharacter::ServerHead_Implementation(int32 Head) { if (AWTCWater* W = AWTCWater::Of(GetWorld())) W->Use(Head); }
 
 AWTCCover* AWTCCharacter::CoverInView() const { return Cast<AWTCCover>(InView()); }
 

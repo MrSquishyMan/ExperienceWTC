@@ -1,6 +1,6 @@
 {"src":"tools/plans/b4_signs.ts: E-A-4 rev 1; the user, 2026-12-28: \"add all appropriate signage\"","fixtures":[{"level":"B4","x":2.9997,"z":-9.750336666666666,"along":"","type":"X-2","circuit":"STAIR-3","wall":"+x","face":2.9997,"at":-9.7503,"y":271.0833,"flag":1},
 {"level":"B4","x":71.083,"z":-100.00033,"along":"","type":"X-2","circuit":"STAIR-J4","wall":"+x","face":71.083,"at":-100.0003,"y":271.2083},
-{"level":"B4","x":63.583,"z":-93.5837,"along":"","type":"X-2","circuit":"STAIR-J4","wall":"-z","face":-93.5837,"at":63.583,"y":271.2083},
+{"level":"B4","x":65.91633333333333,"z":-93.5837,"along":"","type":"X-2","circuit":"STAIR-J4","wall":"-z","face":-93.5837,"at":65.9163,"y":270.375},
 {"level":"B4","x":66.41667,"z":-105.3337,"along":"","type":"X-2","circuit":"STAIR-J4","wall":"+z","face":-105.3337,"at":66.4167,"y":271.2083},
 {"level":"B4","x":8.5833,"z":-8.9167,"along":"x","type":"FE","circuit":"STAIR-3","y":272.8417,"stems":[]},
 {"level":"B4","x":20.2533,"z":-8.9167,"along":"x","type":"FE","circuit":"STAIR-3","y":271.8483,"stems":[]},

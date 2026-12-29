@@ -134,6 +134,7 @@ private:
 	/** v2.15.15: a door opened or closed by a visitor, the same way */
 	UFUNCTION(Server, Reliable) void ServerDoor(AWTCDoor* Door);
 	/** v2.16.0: an elevator's control pressed by a visitor (no name: let go) */
+	UFUNCTION(Server, Reliable) void ServerHead(int32 Head);
 	UFUNCTION(Server, Reliable) void ServerLift(AWTCLift* Lift, FName Id);
 	/** v2.15.23: a door locked or unlocked by a visitor */
 	UFUNCTION(Server, Reliable) void ServerLock(AWTCDoor* Door, bool bOn);
@@ -192,6 +193,8 @@ private:
 	bool WayOff(const struct FWTCLadder& L) const;
 	AWTCDoor* DoorInView() const;
 	AWTCCover* CoverInView() const;
+	/** v2.20.15: the sprinkler head looked at, or -1 */
+	int32 HeadInView() const;
 	/** v2.16.0: the elevator's control looked at, and its elevator; what is held down there now */
 	const struct FWTCLiftControl* LiftInView(AWTCLift*& Lift) const;
 	UPROPERTY() TObjectPtr<AWTCLift> HeldLift;

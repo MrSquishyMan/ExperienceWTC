@@ -36,6 +36,7 @@ import { buildB4Fittings } from '../building/b4_fittings';
 import { buildB6Lights } from '../building/b6_lights';
 import { buildDampers } from '../building/dampers';
 import { buildFe50 } from '../building/fe50';
+import { buildShuttlePits } from '../building/shuttle_pits';
 import { sprayB6 } from '../building/b6_spray';
 import { buildHoseStations } from '../building/hose_station';
 import { buildB6Mech } from '../building/b6_mech';
@@ -131,6 +132,7 @@ export function buildSite(opts: { hide?: Set<Layer>; baked?: BakedCull | null; f
   report.notes.push(...buildDampers(w).notes);   // v2.15.26: the dampers in the plenum's openings (M-A-2, M-A-158)
   report.notes.push(...buildB6Lights(w).notes);   // v2.15.7: their lights and signs (E-A-2, E-A-3)
   report.notes.push(...buildFe50(w).notes);   // v2.15.8: F.E. 50's entrance and pit (A-AB-240, A-A-11, L-A-14)
+  report.notes.push(...buildShuttlePits(w).notes);   // v2.20.15: the pits of elevators 5, 6, 7, 16, 17 at B4 (L-A-2, L-A-22)
   report.notes.push(...buildHoseStations(w).notes);   // v2.15.11: the standpipes' hose stations (P-A-2, P-A-3, P-A-68)
   report.notes.push(...buildB6Fence(w).notes);   // v2.18.0: the wire mesh fence by Stair J-4
   report.notes.push(...buildB6Mech(w).notes);   // v2.17.0: B6's machines, ducts, pipes (M-A-2 .. 5, 139 .. 158)

@@ -63,9 +63,37 @@ def rundown(P, u):
     pc.set_option('work.mechanical', 0); yield 6.0; v = P.get_speed(u); runs = P.runs(u); yield 21.0; v1 = P.get_speed(u); pc.set_option('work.mechanical', 1); yield 12.0
     check('the mechanical system off: they run down, and on: they come back', not runs and 0.4 < v < 0.9 and v1 < 0.001 and P.get_speed(u) > 0.99, f'{v:.2f}, {v1:.2f}, {P.get_speed(u):.2f}')
 
+def water(P):
+    """v2.20.15: a sprinkler head looked at from the floor and set off with E: water while its riser's valve is open, on the floor of its own room; shut off, it dries; a hose bibb's water (WTC_ONLY=water: this alone)"""
+    W = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCWater); H = W.get_editor_property('heads'); D = {d['plant']['id']: i for i, d in enumerate(info) if d.get('plant')}; doors = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}
+    check('the sprinkler heads are in the game', len(H) == len(S['heads']) > 300, len(H)); at = [h.get_editor_property('at') for h in H]; lost, tried = [], list(range(0, len(H), 25))
+    for k in tried:
+        a, got = at[k], False
+        for n in range(8):
+            q = (a.x + 2.5 * FT * math.cos(n * math.pi / 4), a.y + 2.5 * FT * math.sin(n * math.pi / 4), a.z - 2.6 * FT); h = yield from hint_at(q, (a.x, a.y, a.z))
+            if 'sprinkler head' in h:
+                pawn.use(); yield 0.15
+                if W.is_set_off(k): got = True; pawn.use(); yield 0.15; break
+        for o in range(len(H)):
+            if W.is_set_off(o): W.use(o)
+        if not got: lost.append(k)
+    check('they are found from the floor and E sets them off', len(lost) <= 2, f'{len(tried) - len(lost)} of {len(tried)}; not: {lost}')
+    k = min(range(len(H)), key=lambda k: abs(at[k].x / FT + 60) + abs(at[k].y / FT - 45)); n, a = f'head {k}', at[k]; v = doors[D[str(H[k].get_editor_property('needs')[0])]]
+    v.toggle(); yield 7.0; W.use(k); yield 2.0; check("its riser's valve shut: no water", not W.runs(k) and W.get_area(n) == 0, W.hint_of(k)); v.toggle(); pc.set_option('view', 0); e = a + unreal.Vector(11 * FT, 7 * FT, -3.4 * FT); pawn.set_eye_at(e, look(e, a + unreal.Vector(0, 0, -7 * FT))); yield 7.0; a1 = W.get_area(n); shot('water_first'); yield 8.0; a2 = W.get_area(n); check('water runs and spreads over the floor', W.runs(k) and 0 < a1 < a2, f'{a1:.0f}, {a2:.0f} sq ft')
+    pc.set_option('view', 0); e = a + unreal.Vector(11 * FT, 7 * FT, -3.4 * FT); pawn.set_eye_at(e, look(e, a + unreal.Vector(0, 0, -6 * FT))); yield 12.0; shot('water_head'); yield 1.0; e = a + unreal.Vector(16 * FT, 10 * FT, -5 * FT); pawn.set_eye_at(e, look(e, a + unreal.Vector(0, 0, -9 * FT))); yield 5.0; shot('water_floor'); yield 1.0
+    W.use(k); near = sorted(range(len(H)), key=lambda q: max(abs(at[q].x), abs(at[q].y)))[:40]
+    for q in near: W.use(q)
+    yield 60.0; A = sorted((W.get_area(f'head {q}'), q) for q in near); check('walls and shut doors hold it: the small rooms', 0 < A[0][0] < 200, f'{A[:5]}')
+    for q in near: W.use(q)
+    b = next(i for i in D if i.startswith('HB-')); vt = next(x for x in P.get_editor_property('vents') if str(x.get_editor_property('unit')) == b).get_editor_property('at'); doors[D[b]].toggle(); yield 15.0; e = vt + unreal.Vector(5 * FT, 5 * FT, 1 * FT); pawn.set_eye_at(e, look(e, vt + unreal.Vector(0, 0, -2 * FT))); yield 4.0
+    check("a hose bibb's water spreads", W.get_area(b) > 5, f'{b} {W.get_area(b):.0f} sq ft'); shot('water_bibb'); yield 1.0; doors[D[b]].toggle(); yield 90.0; check('shut off, the floors dry', W.get_area(n) == 0 and W.get_area(b) == 0, f'{W.get_area(n)}, {W.get_area(b)}'); pc.set_option('view', 1)
+
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.set_god(True); yield 6.0
     P = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCPlant); D = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}
+    yield from water(P)
+    bad = sorted({l.split('[AssetLog] ')[-1][:90] for l in open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_log_dir()), 'WTC1.log'), encoding='utf-8', errors='replace') if 'Failed to compile Material' in l}); check('every material the game shows compiles', not bad, bad[:5])
+    if ONLY == 'water': return
     items = [(i, d) for i, d in enumerate(info) if d.get('plant')]; ids = [d['plant']['id'] for _, d in items]
     check('every valve has a name of its own', len(set(ids)) == len(ids), f'{len(ids)}')
     st = dict(q.rsplit('=', 1) for q in P.get_states()); wrong = [d['plant']['id'] for _, d in items if st.get(d['plant']['id']) != ('open' if d['plant']['normal'] else 'shut')]
@@ -241,14 +269,14 @@ def steps():
         pulls = [i for i in byid if i.startswith('FA-PULL-')]; missed = []
         for i in pulls:
             p, x = place[i]; lab = next(d['label'] for _, d in items_all if d['plant']['id'] == i); hint = ''; n = 0; leaf = byid[i].get_editor_property('movers')[0].get_editor_property('pieces')[0]; size = lambda: leaf.get_actor_bounds(False)[1]; b0 = size(); x = (0, 1, 0) if b0.x > b0.y else (1, 0, 0)   # (looked at from before its face)
-            c = leaf.get_actor_bounds(False)[0]; up = [([c.x + (s * x[0] * 2.4 + x[1] * f) * FT, c.y + (s * x[1] * 2.4 + x[0] * f) * FT, (247.45 - 302) * FT], (c.x, c.y, c.z)) for f in (0, 1.5, -1.5) for s in (1, -1)]   # (on B6's floor, at a standing eye's height, first)
+            c = leaf.get_actor_bounds(False)[0]; up = [([c.x + (s * x[0] * 2.4 + x[1] * f) * FT, c.y + (s * x[1] * 2.4 + x[0] * f) * FT, ((269.45 if c.z > (258 - 302) * FT else 247.45) - 302) * FT], (c.x, c.y, c.z)) for f in (0, 1.5, -1.5) for s in (1, -1)]   # (on B6's floor or B4's, at a standing eye's height, first)
             for e, to in up + list(stand(byid[i], x, (2.4, 3.2, 4.2, 1.7))):
                 n += 1; hint = yield from hint_at(e, to)
                 if lab in hint or n == 12: break
             if lab not in hint: missed.append(i); continue
             pawn.use(); yield 1.0; on = byid[i].is_opening(); lamp = P.is_lit('FA-ALARM'); b1 = size(); flat = min(b0.x, b0.y) < 4 and min(b1.x, b1.y) > min(b0.x, b0.y) + 1; shot('open_' + re.sub(r'\W+', '_', i)); yield 0.5; byid[i].toggle(); yield 0.9; pull = i in pulls; held = P.is_lit('FA-ALARM'); byid['FA-RESET'].toggle(); yield 1.5
             check(f'{i}: E pulls it: the alarm, which stays until RESET at the panel', held == pull and on and flat and not byid[i].is_opening() and lamp == pull and not P.is_lit('FA-ALARM') and 'pull: ' in hint, f'{hint!r}; flat on its box, then out from it {b0.x:.1f} x {b0.y:.1f} > {b1.x:.1f} x {b1.y:.1f} cm')
-        check('the pull stations are found', len(pulls) == 4 and not missed, f'{len(pulls)} pull stations; not: {missed}')
+        check('the pull stations are found', len(pulls) == 6 and not missed, f'{len(pulls)} pull stations; not: {missed}')
         # v2.19.12 (the user: "doors open inverted. make sure they gently swing open like the electric panel doors"): each cabinet's door: hinged at its left, its free edge comes out toward one, in about a second, and home again; its lamps stay in their places
         fa = [(D[i], d) for i, d in enumerate(info) if d['label'].startswith("panel door, the fire alarm's cabinet")]; box = lambda a: a.get_editor_property('movers')[0].get_editor_property('pieces')
         for a, d in fa:

@@ -12,6 +12,7 @@ import { wideFlange, shapeFt } from '../gen/steel';
 import { boltAlong } from '../gen/bolt';
 import { buildIronStair } from './iron_stair';
 import { buildGuard } from './guard_rail';
+import { UPPER } from './shuttle_pits';
 
 const IN = 1 / 12, TAG = 'arch:pit16', ST = 'steel_primer';
 export function buildShaftGrating(w: World): { notes: string[] } {
@@ -21,8 +22,11 @@ export function buildShaftGrating(w: World): { notes: string[] } {
   const box = (x0: number, x1: number, e0: number, e1: number, z0: number, z1: number, mat: string, src: string, tag: string) =>
     w.solid({ c: [(x0 + x1) / 2, (yOf(e0) + yOf(e1)) / 2, (z0 + z1) / 2], h: [(x1 - x0) / 2, (e1 - e0) / 2, (z1 - z0) / 2], mat, src, tag, texel: 1 / 8 });
   for (const b of D.beams) {
-    wideFlange(w, [b.x, yOf(bt), R.z0 + gap], [b.x, yOf(bt), R.z1 - gap], b.shape, { mat: ST, src: S(`${b.what}; ${b.shape} ASSUMED from its drawn width`), tag: 'str:pit16:beam' });
-    const s = shapeFt(b.shape), src = S('clip angle L3 x 3 x 1/4 x 0\'-5", the grating beam to the casing it frames to (ASSUMED)'), LT = 0.25 * IN, e0 = bt - s.d / 2 - 2.5 * IN, e1 = e0 + 5 * IN, em = (e0 + e1) / 2;
+    const s = shapeFt(b.shape), J = UPPER;
+    // (v2.20.15: elevator 16's buffer stands on the west beam's line (L-A-2) and the tie-down beams cross both: each stops at them, a plate from its web to theirs)
+    for (const [z0, z1] of [[R.z0 + gap, J.z - J.half - gap], [J.z + J.half + gap, R.z1 - gap]]) wideFlange(w, [b.x, yOf(bt), z0], [b.x, yOf(bt), z1], b.shape, { mat: ST, src: S(`${b.what}; ${b.shape} ASSUMED from its drawn width`), tag: 'str:pit16:beam' });
+    for (const d of [-1, 1]) box(b.x + s.tw / 2, b.x + s.tw / 2 + 0.375 * IN, bt - s.d + 0.1, J.top - 0.07, Math.min(J.z + d * J.web, J.z + d * (J.half + 0.4)), Math.max(J.z + d * J.web, J.z + d * (J.half + 0.4)), ST, S('the plate that holds the grating beam to the tie-down channels (ASSUMED)'), 'str:pit16:clip');
+    const src = S('clip angle L3 x 3 x 1/4 x 0\'-5", the grating beam to the casing it frames to (ASSUMED)'), LT = 0.25 * IN, e0 = bt - s.d / 2 - 2.5 * IN, e1 = e0 + 5 * IN, em = (e0 + e1) / 2;
     for (const [f, dz] of [[R.z0, 1], [R.z1, -1]]) {
       const zs = (p: number, q: number): [number, number] => dz > 0 ? [f + p, f + q] : [f - q, f - p];
       for (const sd of [-1, 1]) {

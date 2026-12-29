@@ -310,6 +310,7 @@ const lines = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; size: nu
 const zones = ZONES.zones.map(z => ({ kind: z.kind, min: toUE([z.x0, z.y0 - 302, z.z0]), max: toUE([z.x1, z.y1 - 302, z.z1]) }));
 // (v2.19.8, the user's 13a: the dust at a grille, the water at a bibb are shown and hidden with their own unit)
 const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /-JAN$/.test(v.unit) ? 'plumb:b4:faucet' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
+const heads = w.heads.map(h => ({ at: toUE(h.at), out: [h.dir[0], h.dir[2], h.dir[1]], land: toUE(h.land), needs: h.needs, label: h.label, layer: nameOf(h.tag) }));   // v2.20.15: the sprinklers (WTCWater)
 const HEAVY = 150000, weight = new Map<string, number>();
 for (const s of w.solids) if (!isBolt(s) && !onDoors.has(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
 for (const s of w.solids) {
@@ -454,7 +455,7 @@ const info = {
   systems: systemsMet(),   // v2.18.5: the visibility menu's
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
   screens: w.screens.map(s => ({ of: s.of, own: s.own, at: toUE(s.at), right: [s.right[0], s.right[2], s.right[1]], out: [s.out[0], s.out[2], s.out[1]], w: s.w * 30.48, h: s.h * 30.48, line: s.line * 30.48, layer: nameOf(s.tag) })),   // v2.19.13
-  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
+  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, heads, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));

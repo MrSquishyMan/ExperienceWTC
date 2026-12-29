@@ -601,3 +601,7 @@ Tags:
 202. **A contractor's "as installed" sheet goes before a design sheet for where a thing really ran** (v2.20.9: SP-2 has the 12" condensate main 22 ft from M-A-9's place); the design sheet still says what it is.
 203. **After a run of the generator, its "places left without" list is read for the level in work** (v2.20.8's ducts on B4 hung on nothing, and no check said so).
 204. **Before a level's first round its later plans are read** (v2.20.10: the REOA set of 2002, the lease exhibit, the fire safety plans, SKA; `docs/readings/later_plans_subgrade.md`): they say what stood there about 2001; dimensions still come from strings.
+205. **Nothing of the alarm of 1967 is built** (the user: "everything was overhauled after 1993"): a sheet's old stations, bells and cable runs are left out; what a level had in 2001 comes from later sources, or is B6's kind with its places ASSUMED and told.
+206. **Photographs from just after the bombing of 1993 give shapes, not surfaces** (Roger Morse's shaft photographs): no soot, no dirt, no fresh patches of wall; the tower is as it stood on September 11, 2001.
+207. **Two sheets of different age are laid on one another before a duct or pipe is run along a wall** (v2.20.15: the return through J-4's vestibule): what a mechanical sheet draws beside a wall goes beside the wall that is built, not to its place on the older plan.
+208. **Free water wets the floor of its own room** (the user): a new head or bibb goes into `World.heads` or `vents`, with the valves before it.

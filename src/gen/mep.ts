@@ -8,6 +8,7 @@ import { polyArea, solidFaces, type Plane } from '../world/cutgeom';
 import { mover } from './door';
 import { strutBar } from './hardware';
 import { Kit } from './kit';
+import { boltAlong } from './bolt';
 import { openLater } from './openings';
 import { ribLater, type Bar } from './ribs';
 import { letter, painted, textWidth } from './lettering';
@@ -132,7 +133,7 @@ export class Duct {
 }
 
 /** what is to be hung, taken up last of all (hangAll), when everything it must keep clear of stands */
-interface Hang { /** v2.19.13: a conduit: clipped to what it runs along, or (a riser) only that */ clip?: 'hang' | 'only'; src: string; tag: string; p: V3; d: V3; side: V3; a: number; b: number; from: number; to: number; pipe?: number; /** v2.19.6: only hung, or on a steel post here */ only?: 'hung' | 'post'; /** what it is not to come under: labels, valves (from the place asked for) */ skip?: [number, number][] }
+interface Hang { /** v2.19.13: a conduit: clipped to what it runs along, or (a riser) only that */ clip?: 'hang' | 'only'; /** v2.20.14: a riser's clamp over a floor's sleeve (a pipe) or its two angles on the floor (a duct: a, b its sides); p stands on the floor */ riser?: boolean | 'shaft' /* (in a shaft, no floor round it: on two irons from wall to wall) */; src: string; tag: string; p: V3; d: V3; side: V3; a: number; b: number; from: number; to: number; pipe?: number; /** v2.19.6: only hung, or on a steel post here */ only?: 'hung' | 'post'; /** what it is not to come under: labels, valves (from the place asked for) */ skip?: [number, number][] }
 const TO_HANG = new WeakMap<World, Hang[]>();
 export const hangLater = (w: World, q: Hang) => { const L = TO_HANG.get(w) ?? []; L.push(q); TO_HANG.set(w, L); };
 type Bit = Pick<Solid, 'c' | 'h' | 'basis' | 'cuts'>;
@@ -145,7 +146,7 @@ const LOW_PIPE = 3, LOW_DUCT = 4, THICK = inch(6.3);
 /** v2.18.0 (RULES 159: a duct, a pipe, a conduit has a beginning, an end and a means of travel): both ends of every run built, for the check that each joins something: the point, the way out of it, its half sizes */
 export const RUN_ENDS: { tag: string; what: string; p: V3; d: V3; r: number; closed: boolean }[] = [];
 /** the places left without a hanger, for the checks */
-export const NONE: string[] = [], /** v2.19.13: conduits' places without a clip: on a hanger */ CLIPLESS: string[] = [];
+export const NONE: string[] = [], /** v2.20.14: risers that found no room for a clamp on a floor */ RISERLESS: string[] = [], /** v2.19.13: conduits' places without a clip: on a hanger */ CLIPLESS: string[] = [];
 export function hangAll(w: World): string {
   const C = 3, grid = new Map<string, Solid[]>(), near = (lo: V3, hi: V3, put?: Solid) => { const out = new Set<Solid>(); for (let x = Math.floor(lo[0] / C); x <= Math.floor(hi[0] / C); x++) for (let z = Math.floor(lo[2] / C); z <= Math.floor(hi[2] / C); z++) { const k = `${x},${z}`; if (put) { const g = grid.get(k); if (g) g.push(put); else grid.set(k, [put]); } else for (const s of grid.get(k) ?? []) out.add(s); } return out; };
   const L = TO_HANG.get(w) ?? [], bb = new Map<Solid, { min: V3; max: V3 }>(), take = (s: Solid) => { const b = solidAABB(s) as { min: V3; max: V3 }; if (b.max[1] < -63 || b.min[1] > -28 /* (v2.20.9: B3's steel and slab too, for what hangs on B4; till then nothing there had found a hanger) */ || Math.abs(s.c[0]) > 106 || Math.abs(s.c[2]) > 106) return; bb.set(s, b); near(b.min, b.max, s); };
@@ -205,8 +206,41 @@ export function hangAll(w: World): string {
         if (rod) { K.prism(p, v, u, q.d, [[-t0 - g0, a0], [t0 + g0, a0], [t0 + g0, a0 + g0], [-t0 - g0, a0 + g0]], -inch(0.4), inch(0.4), 'galv_deck', W, 'hanger'); K.turn([p[0], 0, p[2]], 'y', [[p[1] + a0 + g0, inch(0.19)], [p[1] + nut, inch(0.19)]], 'galv_deck', `${W}: its short rod`, 'hanger'); K.prism(p, v, u, q.d, [[-inch(0.8), nut], [inch(0.8), nut], [inch(0.8), gap], [-inch(0.8), gap]], -inch(0.75), inch(0.75), 'galv_deck', `${W}: the clamp on the steel`, 'hanger'); }
         else if (gap - a0 > inch(0.12)) { const g1 = Math.min(inch(0.105), (gap - a0) / 2), C = `${W}: its channel, flat on what it is fixed to`; K.prism(p, v, u, q.d, [[-hw, gap - g1], [hw, gap - g1], [hw, gap], [-hw, gap]], -inch(0.8125), inch(0.8125), 'galv_deck', C, 'hanger'); for (const e of [1, -1]) { K.prism(p, v, u, q.d, [[-hw, a0], [hw, a0], [hw, gap - g1], [-hw, gap - g1]], e > 0 ? inch(0.8125) - g1 : -inch(0.8125), e > 0 ? inch(0.8125) : -inch(0.8125) + g1, 'galv_deck', C, 'hanger'); if (gap - a0 > inch(0.45)) K.prism(p, v, u, q.d, [[-hw, a0], [hw, a0], [hw, a0 + g1], [-hw, a0 + g1]], e > 0 ? inch(0.4375) : -inch(0.8125) + g1, e > 0 ? inch(0.8125) - g1 : -inch(0.4375), 'galv_deck', C, 'hanger'); } } clips++; return true; } }
     return false; };
-  let clips = 0, rods = 0; CLIPLESS.length = 0;
+  /** v2.20.14: a riser's support on the floor it comes through (M-A-1's general notes ask for none; its form ASSUMED, the trade's): a pipe: a clamp of two halves, bolted, its ears on the sleeve and the floor's edge;
+   *  a duct: an angle along two opposite sides, screwed to it, its ends out over the floor beside the opening */
+  let risers = 0; const riserOn = (q: Hang, turns?: number[], Es?: number[]): boolean => { const i = inch, base = q.p[1]; if (base > -29 || base < -61) return true;   // (B3's own floor comes with B3; what goes down into the ground needs none)
+    if (q.pipe) { const r = q.pipe, big = r > i(2.4), g = i(big ? 0.375 : 0.25), H = i(big ? 2 : 1.25), r0 = r * 1.0092 + i(0.02), gap = i(0.35), bolt = i(big ? 0.31 : 0.22); if (q.to < H + i(0.5)) return false;
+      for (const E of Es ?? [i(2.2 + r * 12 * 0.7), i(1.8 + r * 12 * 0.35)]) for (const a of turns ?? [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4, Math.PI / 8, -Math.PI / 8, 3 * Math.PI / 8, -3 * Math.PI / 8]) { const v: V3 = [Math.cos(a), 0, Math.sin(a)], u: V3 = cross(v, [0, 1, 0]), mid = add(q.p, [0, 1, 0], H / 2 + i(0.02)), l = r0 + g;
+        if ([1, -1].some(e => !free(box(add(mid, v, e * (l + E / 2)), v, [0, 1, 0], u, [E / 2, H / 2, gap / 2 + g + bolt * 2])))) continue; if ([0, 1, 2, 3, 4, 5, 6, 7].some(k => { const b = Math.PI * (k + 0.5) / 4, n = add([v[0] * Math.cos(b), 0, v[2] * Math.cos(b)], u, Math.sin(b)); return !free(box(add(mid, n, r0 + g / 2), n, [0, 1, 0], cross(n, [0, 1, 0]), [g / 2 - i(0.02), H / 2, r0 * 0.36])); })) continue;
+        const K = new Kit(w, { o: q.p, z: v, y: [0, 1, 0], d: cross(v, [0, 1, 0]) }, q.src, q.tag), W = "a riser's clamp on the floor (ASSUMED)", X: V3 = [1, 0, 0], Z: V3 = [0, 0, 1], Y: V3 = [0, 1, 0], a0 = Math.asin((gap / 2) / r0), n = big ? 10 : 7, co = Math.cos((Math.PI - 2 * a0) / n / 2) /* (its flats clear of the pipe) */, pt = (rr: number, b: number, e: number): P2 => [rr * Math.cos(b), e * rr * Math.sin(b)];
+        for (const e of [1, -1]) { for (let k = 0; k < n; k++) { const b = a0 + (Math.PI - 2 * a0) * k / n, c = a0 + (Math.PI - 2 * a0) * (k + 1) / n; K.prism(O, X, Z, Y, [pt(r0 / co, b, e), pt((r0 + g) / co, b, e), pt((r0 + g) / co, c, e), pt(r0 / co, c, e)], 0, H, 'steel', W, 'hanger'); }
+          for (const f of [1, -1]) K.box(f > 0 ? (r0 + g) / co * Math.cos(a0) : -l - E, 0, e > 0 ? gap / 2 : -gap / 2 - g, f > 0 ? l + E : -(r0 + g) / co * Math.cos(a0), H, e > 0 ? gap / 2 + g : -gap / 2, 'steel', `${W}: its ear`, 'hanger'); }
+        for (const f of [1, -1]) for (const m of [l + bolt * 2.4, l + E - i(0.7)]) { K.turn([f * m, H / 2, 0], 'd', [[-gap / 2, bolt], [gap / 2, bolt]], 'galv_deck', `${W}: its bolt`, 'hanger'); boltAlong(w, K.at(f * m, H / 2, gap / 2 + g), K.dir(0, 0, -1), [0, 1, 0], gap + 2 * g, big ? 0.625 : 0.375, { mat: 'galv_deck', src: `${q.src}: ${W}: its bolt`, tag: `${q.tag}:hanger` }); }
+        risers++; return true; }
+      return false; }
+    const A = i(1.5), t = i(0.1875); if (q.to < A + i(0.5)) return false;
+    for (const m of q.a >= q.b ? [0, 1] : [1, 0]) for (const E of [i(5), i(3)]) { const v: V3 = m ? [0, 0, 1] : [1, 0, 0], u: V3 = m ? [1, 0, 0] : [0, 0, 1], L2 = (m ? q.b : q.a) / 2, o = (m ? q.a : q.b) / 2 + i(0.06), at = (e: number, x: number, y: number) => add(add(add(q.p, v, x), u, e * (o + A / 2)), [0, 1, 0], y);
+      if ([1, -1].some(e => !free(box(at(e, 0, A / 2 + i(0.03)), v, [0, 1, 0], u, [L2 + E, A / 2, A / 2 - i(0.02)])))) continue; if ([1, -1].some(e => [1, -1].some(f => floorY(...at(e, f * (L2 + E - i(1)), 0)) < base - i(1)))) continue;
+      for (const e of [1, -1]) { const K = new Kit(w, { o: add(q.p, u, e * o), z: v, y: [0, 1, 0], d: [u[0] * e, 0, u[2] * e] }, q.src, q.tag), W = "a riser's angle on the floor, 1 1/2\" (ASSUMED)"; K.box(-L2 - E, 0, 0, L2 + E, t, A, 'galv_deck', W, 'hanger'); K.box(-L2 - E, t, 0, L2 + E, A, t, 'galv_deck', W, 'hanger'); const n = Math.max(2, Math.round(L2 * 2 / 0.7)); for (let k = 0; k < n; k++) K.turn([-L2 + 2 * L2 * (k + 0.5) / n, A * 0.6, t], 'd', [[0, i(0.17)], [i(0.1), i(0.15)]], 'steel', `${W}: its screw to the duct`, 'hanger'); }
+      risers++; return true; }
+    return false; };
+  /** in a shaft: two irons beside the riser from wall to wall, an angle at each end bolted to the wall; a duct is screwed to them, a pipe's clamp lies over them (ASSUMED) */
+  const shaftOn = (q: Hang): boolean => { const i = inch, r = q.pipe ?? 0, A = i(!q.pipe ? 2 : r > i(5) ? 4 : r > i(2.4) ? 3 : 2), t = i(!q.pipe ? 0.1875 : 0.25);
+    for (let h = 0.4; h < 3.6; h += 0.2) { if (h > q.to - 0.5 || h < q.from + 0.1) continue; const c = add(q.p, [0, 1, 0], h);
+      for (const m of q.a >= q.b ? [0, 1] : [1, 0]) { const v: V3 = m ? [0, 0, 1] : [1, 0, 0], u: V3 = m ? [1, 0, 0] : [0, 0, 1], j = m ? 2 : 0, w2 = m ? 0 : 2, half = q.pipe ? r : (m ? q.b : q.a) / 2, off = q.pipe ? r * 1.03 + i(1.2) : (m ? q.a : q.b) / 2 + i(0.06), bars: { e: number; lo: number; hi: number }[] = [];
+        for (const e of [1, -1]) { const mid = add(add(c, u, e * (off + A / 2)), [0, 1, 0], A / 2), reach = (g: 1 | -1) => { let d = Infinity, flat = true; const seen: number[] = []; for (const a of [-1, 0, 1]) for (const b of [-0.9, 0, 0.9]) { const P = add(add(mid, u, a * A / 2 * 0.95), [0, 1, 0], b * A / 2), lo = [...P] as V3, hi = [...P] as V3; if (g > 0) hi[j] += half + 7.8; else lo[j] -= half + 7.8; let n = Infinity;
+              for (const s of near(lo, hi)) { if (!/^(arch|str|col|fdn)/.test(s.tag) || NOT.test(s.tag) || /:base:/.test(s.tag)) continue; const o = bb.get(s)!; if (P[1] < o.min[1] || P[1] > o.max[1] || P[w2] < o.min[w2] || P[w2] > o.max[w2]) continue; const f = g > 0 ? o.min[j] - P[j] : P[j] - o.max[j]; if (f > -1e-3) n = Math.min(n, f); } seen.push(n); }
+            d = Math.min(...seen); flat = Math.max(...seen) - d < i(0.15); return flat && d > half + i(0.3) && d < half + 7.5 ? d : 0; }, R = reach(1), L = reach(-1); if (!R || !L) break; if (!free(box(add(mid, v, (R - L) / 2), v, [0, 1, 0], u, [(R + L) / 2 - i(0.05), A / 2 + i(0.02), A / 2]))) break;
+          if ([R, -L].some(x => !free(box(add(add(mid, v, x - Math.sign(x) * A / 2), [0, 1, 0], -A), v, [0, 1, 0], u, [A / 2 - i(0.04), A / 2 - i(0.02), A / 2])))) break; bars.push({ e, lo: -L, hi: R }); }
+        if (bars.length < 2) continue; if (q.pipe && !riserOn({ ...q, p: add(c, [0, 1, 0], A), to: q.to - h - A, from: 0 }, [m ? 0 : Math.PI / 2], [off + A - r * 1.0092])) continue;
+        for (const b of bars) { const K = new Kit(w, { o: add(c, u, b.e * off), z: v, y: [0, 1, 0], d: [u[0] * b.e, 0, u[2] * b.e] }, q.src, q.tag), W = `a riser's iron in the shaft, ${(A * 12).toFixed(0)}\" (ASSUMED)`; K.box(b.lo, A - t, 0, b.hi, A, A, 'steel', W, 'hanger'); K.box(b.lo, 0, 0, b.hi, A - t, t, 'steel', W, 'hanger');
+          for (const [x, g] of [[b.lo, 1], [b.hi, -1]]) { const X = (a0: number, a1: number): [number, number] => [Math.min(x + g * a0, x + g * a1), Math.max(x + g * a0, x + g * a1)], [p0, p1] = X(0, t), [s0, s1] = X(t, A); K.box(p0, -A, 0, p1, -1e-3, A, 'steel', `${W}: the angle on the wall under its end`, 'hanger'); K.box(s0, -t, 0, s1, -1e-3, A, 'steel', `${W}: the angle on the wall under its end`, 'hanger'); K.turn([x + g * t, -A * 0.6, A / 2], 'z', g > 0 ? [[0, i(0.42)], [i(0.32), i(0.42)]] : [[-i(0.32), i(0.42)], [0, i(0.42)]], 'galv_deck', `${W}: its anchor`, 'hanger'); }
+          if (!q.pipe) { const n = Math.max(2, Math.round(half * 2 / 0.7)); for (let k = 0; k < n; k++) K.turn([-half + 2 * half * (k + 0.5) / n, A * 0.45, t], 'd', [[0, i(0.17)], [i(0.1), i(0.15)]], 'steel', `${W}: its screw to the duct`, 'hanger'); } }
+        if (!q.pipe) risers++; return true; } }
+    return false; };
+  let clips = 0, rods = 0; CLIPLESS.length = 0; RISERLESS.length = 0;
   for (const q of L) {
+    if (q.riser) { const n = w.solids.length; if (!(q.riser === 'shaft' ? shaftOn(q) : riserOn(q)) && (q.riser !== 'shaft' || q.p[1] > -40) /* (B5's level: B6's tall rooms, no shafts) */) RISERLESS.push(`${q.riser === 'shaft' ? 'shaft ' : ''}${q.tag} ${q.p.map(v => v.toFixed(1)).join(',')} ${q.pipe ? `r ${(q.pipe * 12).toFixed(1)}\"` : `${(q.a * 12).toFixed(0)} x ${(q.b * 12).toFixed(0)}`} room ${q.to.toFixed(2)}`); for (let k = n; k < w.solids.length; k++) take(w.solids[k]); continue; }
     if (q.clip) { const n = w.solids.length; if (clipOn(q)) { done++; for (let k = n; k < w.solids.length; k++) take(w.solids[k]); continue; } if (q.clip === 'only') continue; rods++; CLIPLESS.push(`${q.tag} ${q.p.map(v => v.toFixed(1)).join(',')}`); }
     let ok = false; const from0 = w.solids.length, H = inch(1.625), K = worldKit(w, q.src, q.tag), y0 = q.p[1] - (q.pipe ?? q.b / 2), fl = floorY(q.p[0], y0 + 0.01, q.p[2]), gap = y0 - fl, up = top(q.p[0], q.p[1], q.p[2]) - q.p[1];
     if (q.only === 'post') ok = post(q, 8); else if (q.only !== 'hung' && gap < (q.pipe ? LOW_PIPE : LOW_DUCT) && gap < up) ok = q.pipe ? (q.pipe > THICK && pier(q)) || post(q, 5) : stand(q);
@@ -241,7 +275,7 @@ export function hangAll(w: World): string {
     if (!ok && q.pipe) ok = post(q, 5);   // (no way up: a stand on the slab it runs over, under 5'-0" of it)
     if (ok) done++; else { none++; if (NONE.length < 400) NONE.push(`${q.tag} ${q.p.map(v => v.toFixed(1)).join(',')}`); } for (let k = from0; k < w.solids.length; k++) take(w.solids[k]);
   }
-  TO_HANG.delete(w); return `${done} hangers and supports (${piers} concrete bases, ${stands} steel posts, ${legsN} duct stands, ${clips} conduits' clips, ${rods} conduits' hangers where nothing is near)${none ? `, ${none} places left without one (no room)` : ''}`;
+  TO_HANG.delete(w); return `${done} hangers and supports, ${risers} risers' clamps${RISERLESS.length ? ` (${RISERLESS.length} without room)` : ''} (${piers} concrete bases, ${stands} steel posts, ${legsN} duct stands, ${clips} conduits' clips, ${rods} conduits' hangers where nothing is near)${none ? `, ${none} places left without one (no room)` : ''}`;
 }
 
 // ---------------------------------------------------------------- pipes
@@ -300,6 +334,11 @@ export function throughWalls(w: World, p: V3, t: V3, L: number, r: number, r2 = 
   for (const q of I) { const l = out[out.length - 1]; if (l && q.i[0] < l.i[1] + 0.35) { l.i[1] = Math.max(l.i[1], q.i[1]); l.on ||= q.on; l.lid ||= q.lid; l.cut ||= q.cut; } else out.push({ i: [...q.i], on: q.on, lid: q.lid, cut: q.cut }); }
   return out.filter(q => q.on && q.i[1] - q.i[0] < 4).map(q => [Math.max(0, q.i[0]), Math.min(L, q.i[1]), q.lid, q.cut]);
 }
+/** v2.20.14: where a riser passes B5's or B4's level with no floor round it (a shaft): its support there is looked for last of all */
+function shaftRiser(w: World, base: V3, t: V3, full: number, hx: number, hz: number, q: Omit<Hang, 'p' | 'from' | 'to' | 'riser'>) {
+  const y0 = Math.min(base[1], base[1] + t[1] * full), y1 = Math.max(base[1], base[1] + t[1] * full), holes = throughWalls(w, base, t, full, hx, hz).map(h => [base[1] + t[1] * h[0], base[1] + t[1] * h[1]]);
+  for (const Y of [-49, -38]) if (y0 < Y + 1.5 /* (B6's runs end 1.2' over B4's floor, B4's go on from there) */ && y1 > Y + 3.5 && !holes.some(h => Math.min(...h) < Y + 0.6 && Math.max(...h) > Y - 1.5)) hangLater(w, { ...q, p: [base[0], Y, base[2]], from: y0 - Y, to: y1 - Y, riser: 'shaft' });
+}
 /** a standard weight pipe's wall, inches */
 const size6 = (s: number) => s <= 1 ? 0.13 : s <= 2 ? 0.154 : s <= 4 ? 0.23 : 0.3;
 /** a pipe along its points, an elbow at each corner */
@@ -351,6 +390,7 @@ export function pipeRun(w: World, f: PipeDef) {
     if (turn) { turnFrame(T[k + 1]); start = pl[pl.length - 1].p; mStart = pl[pl.length - 1].m; }
     for (const [n, at] of f.posts ?? []) if (n === k) hangLater(w, { src: f.src, tag: f.tag, p: add(base, t, at), d: t, side: unit(cross([0, 1, 0], t)), a: 0, b: 0, from: -1, to: 1, pipe: ro, only: 'post' });
     if (f.clip && Math.abs(t[1]) > 0.9 && full > 3) { const m = Math.max(1, Math.round(full / 8)); for (let j = 0; j < m; j++) { const at = full * (j + 0.5) / m; hangLater(w, { src: f.src, tag: f.tag, p: add(base, t, at), d: t, side: [1, 0, 0], a: 0, b: 0, from: 0.3 - at, to: full - at - 0.3, pipe: ro, clip: 'only' }); } }
+    if (f.mat !== 'conduit_paint' && f.size >= 1 && Math.abs(t[1]) > 0.999) shaftRiser(w, base, t, full, ro, ro, { src: f.src, tag: f.tag, d: [0, 1, 0], side: [1, 0, 0], a: 0, b: 0, pipe: ro });
     if (f.hang && Math.abs(t[1]) < 0.2 && full > (f.clip ? 2 : 4)) { const mg = ro < 0.06 ? 0.42 : 0.2 /* (clear of a small conduit's bend) */, m = Math.max(1, Math.round(full / f.hang)); for (let j = 0; j < m; j++) { const at = full * (j + 0.5) / m; if (things.some(q => Math.abs(q.at - at) < q.half + 0.4)) continue; hangLater(w, { src: f.src, tag: f.tag, p: add(base, t, at), d: t, side: unit(cross([0, 1, 0], t)), a: 0, b: 0, from: mg - at, to: full - at - mg, pipe: ro, only: f.posts ? 'hung' : undefined, clip: f.clip ? 'hang' : undefined, skip: things.map((v): [number, number] => [v.at - v.half - 0.15 - at, v.at + v.half + 0.15 - at]) }); } }
   }
   /** v2.19.13 (the user: "the end plates are bolted to the floor where the pipe reaches them"; M-A-5 rev 5 S5-9 draws the plate hatched on the floor): a riser's foot at `c`, its plate 1" thick lying on the floor, an anchor bolt in each corner (its size ASSUMED) */
@@ -374,13 +414,15 @@ export function pipeRun(w: World, f: PipeDef) {
     piece(at, q, m, m1, what, 'pipe');
   }
   function sleeve(p: V3, t: V3, a: number, b: number, L: number, bareHole = false) {   // (through a slanting sheet: a hole alone)
-    const k = [0, 1, 2].find(i => Math.abs(t[i]) > 0.5)! as 0 | 1 | 2, s = Math.sign(t[k]), N = ro < 0.06 ? 8 : ro < 0.2 ? 12 : 16, ri = ro * 1.0092 + inch(0.03), rh = ri + inch(ro < 0.06 ? 0.2 : 0.4), up = inch(1.5), f = inch(0.3), ends = b >= L - 0.02;
+    const k = [0, 1, 2].find(i => Math.abs(t[i]) > 0.5)! as 0 | 1 | 2, s = Math.sign(t[k]), N = ro < 0.06 ? 8 : ro < 0.2 ? 12 : 16, ri = ro * 1.0092 + inch(0.03), rh = ri + inch(ro < 0.06 ? 0.2 : 0.4), up = inch(1.5), rim = inch(0.3), ends = b >= L - 0.02;
     const y0 = p[k] + s * a, y1 = p[k] + s * (ends ? L : b), lo = Math.min(y0, y1), hi = Math.max(y0, y1), into = ends ? (s > 0 ? [0, inch(0.5)] : [inch(0.5), 0]) : [0, 0]; if (hi - lo < 1e-3) return;
     p = add(p, t, (a + b) / 2);   // (v2.20.8: where it goes through: a pitched main lies lower there)
     openLater(w, { k, c: p, from: lo - into[0], to: hi + into[1], round: { n: N, r: rh } }); if (bareHole) return;
     const U: V3 = [0, 0, 0], V: V3 = [0, 0, 0], K3: V3 = [0, 0, 0], [iu, iv] = [0, 1, 2].filter(i => i !== k); U[iu] = 1; V[iv] = 1; K3[k] = 1; const d = 2 * Math.PI / N, sheet = hi - lo < inch(1.2), pt = (r: number, j: number): P2 => [r / Math.cos(d / 2) * Math.cos(d * (j - 0.5)), r / Math.cos(d / 2) * Math.sin(d * (j - 0.5))], o = [...p] as V3; o[k] = 0;
-    const over = ends ? 0 : Math.max(0, L - b), room = [s > 0 ? a : over, s > 0 ? over : a], out0 = Math.min(room[0], sheet ? inch(0.15) : f), out1 = Math.min(room[1], sheet ? inch(0.15) : k === 1 ? up : f), keep = K.collide; K.collide = false;
+    const over = ends ? 0 : Math.max(0, L - b), room = [s > 0 ? a : over, s > 0 ? over : a], out0 = Math.min(room[0], sheet ? inch(0.15) : rim), out1 = Math.min(room[1], sheet ? inch(0.15) : k === 1 ? up : rim), keep = K.collide; K.collide = false;
     for (let j = 0; j < N; j++) K.prism(o, U, V, K3, [pt(ri, j), pt(rh - 2e-3, j), pt(rh - 2e-3, j + 1), pt(ri, j + 1)], lo - out0, hi + out1, 'steel', 'the sleeve it goes through (ASSUMED)', 'sleeve'); K.collide = keep;
+    // v2.20.14 (the user: "don't forget riser clamps for the pipes/ducts"): over each floor it rises through, on the sleeve
+    if (k === 1 && f.mat !== 'conduit_paint' && !sheet && out1 > inch(1.4) && f.size >= 1) { const c = [...p] as V3; c[1] = hi + out1; hangLater(w, { src: f.src, tag: f.tag, p: c, d: [0, 1, 0], side: [1, 0, 0], a: 0, b: 0, from: 0, to: over - out1, pipe: ro, riser: true }); }
   }
   function run(p: V3, q: V3, m0: V3 | null, m1: V3 | null, what: string) { const e = f.tee?.[0]; if (p === f.pts[0] && e) { const t = unit(sub(q, p)), l = 2 * e.R + 0.02; if (len(sub(q, p)) > l + 0.05) { const M = add(p, t, l); fitted(p, M, null, e); bare(M, q, null, m1, what); } else fitted(p, q, m1, e); } else bare(p, q, m0, m1, what); }
   function fittedBack(p: V3, q: V3, e: Tee) { const A0 = A; fitted(q, p, null, e); A = A0; }
@@ -594,6 +636,7 @@ export function ductRun(w: World, f: DuctDef) {
   for (const q of legs) { const k = [0, 1, 2].find(i => Math.abs(q.d[i]) > 1 - 1e-6) as 0 | 1 | 2 | undefined; if (k === undefined) { slantWall(w, K, q); continue; } const ou = [0, 1, 2].filter(i => i !== k), sq = ou.find(i => Math.abs(q.side[i]) > 1 - 1e-6); if (sq === undefined) continue;
     const g = inch(1.4), h = ou.map(i => (i === sq ? q.a : q.b) / 2 + g), s = Math.sign(q.d[k]); for (const [a, b, lid] of throughWalls(w, q.p, q.d, q.l, h[0], h[1])) { if (lid || b - a < 1e-3) continue; const y0 = q.p[k] + s * a, y1 = q.p[k] + s * b, lo = Math.min(y0, y1), hi = Math.max(y0, y1), first = a < 1e-3, last = b > q.l - 1e-3, m0 = s > 0 ? first : last, m1 = s > 0 ? last : first;
       openLater(w, { k, c: q.p, from: lo - (m0 ? 0.02 : 0), to: hi + (m1 ? 0.02 : 0), rect: [h[0], h[1]] }); if (hi - lo < inch(1.2)) continue;
+      if (k === 1 && !m1 && hi - lo > 0.2) { const c = [...q.p] as V3; c[1] = hi + inch(0.25); hangLater(w, { src: f.src, tag: f.tag, p: c, d: [0, 1, 0], side: [1, 0, 0], a: (sq === 0 ? q.a : q.b), b: (sq === 0 ? q.b : q.a), from: 0, to: (s > 0 ? q.p[1] + q.l - c[1] : q.p[1] - c[1]), riser: true }); }
       const U: V3 = [0, 0, 0], V: V3 = [0, 0, 0], N: V3 = [0, 0, 0]; U[ou[0]] = 1; V[ou[1]] = 1; N[k] = 1; const o = [...q.p] as V3; o[k] = 0; const n1 = h.map(v => v + inch(1.6)), was = K.collide; K.collide = false;
       // (v2.19.2, the user's 19: "no openings": the angle lies tight on the duct, but where a standing joint is right there; and only where there is wall behind it)
       const G4 = WALLS.get(w)!, near = new Set<{ min: V3; max: V3; back?: boolean }>(), px = (i: number) => [0, 1, 2][i] === k ? [lo, hi] : [q.p[i] - n1[ou.indexOf(i as 0 | 1 | 2)], q.p[i] + n1[ou.indexOf(i as 0 | 1 | 2)]]; for (let x = Math.floor(px(0)[0] / 4); x <= Math.floor(px(0)[1] / 4); x++) for (let z = Math.floor(px(2)[0] / 4); z <= Math.floor(px(2)[1] / 4); z++) for (const b of G4.get(`${x},${z}`) ?? []) if (!b.lid) near.add(b);
@@ -607,6 +650,7 @@ export function ductRun(w: World, f: DuctDef) {
         for (const m of [0, 1]) for (const e of [-1, 1]) { const w1 = n2[m ? 0 : 1][e > 0 ? 1 : 0]; if (w1 - h[m ? 0 : 1] < inch(0.3)) continue; const La = m ? -n0[1] : -n2[0][0], Lb = m ? n0[1] : n2[0][1], off = e * (h[m ? 0 : 1] + Math.min(inch(0.7), (w1 - h[m ? 0 : 1]) / 2)), N2 = Math.max(4, Math.ceil((Lb - La) / 0.12)); let from: number | null = null;   // m 0: along ou[0], over and under; 1: up and down its two sides
           for (let j = 0; j <= N2; j++) { const x = La + (Lb - La) * (j + 0.5) / N2, on = j < N2 && (m ? back(off, x) : back(x, off)); if (on && from === null) from = La + (Lb - La) * j / N2; if (!on && from !== null) { const x1 = La + (Lb - La) * j / N2, a0 = e > 0 ? n0[m ? 0 : 1] : -w1, a1 = e > 0 ? w1 : -n0[m ? 0 : 1], [u0, u1, v0, v1] = m ? [a0, a1, from, x1] : [from, x1, a0, a1]; if (x1 - from > 0.1) K.prism(o, U, V, N, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], z0, z1, 'galv_deck', 'the angle round it at its opening (ASSUMED)', 'collar'); from = null; } } } }
       K.collide = was; } }
+  for (const q of legs) if (Math.abs(q.d[1]) > 0.9999) { const e = Math.abs(q.side[0]) > 0.9999 ? [q.a, q.b] : Math.abs(q.side[2]) > 0.9999 ? [q.b, q.a] : null; if (e) shaftRiser(w, q.p, q.d, q.l, e[0] / 2 + inch(1.4), e[1] / 2 + inch(1.4), { src: f.src, tag: f.tag, d: [0, 1, 0], side: [1, 0, 0], a: e[0], b: e[1] }); }
   if (f.hang !== false) for (const q of legs) if (Math.abs(q.d[1]) < 0.05 && q.l > 3) { const m = Math.max(1, Math.round(q.l / 8)), no = (f.nohang ?? []).filter(n => { const t = T[n[0]]; return dot(q.d, t) > 0.999 && Math.abs(dot(sub(q.p, f.pts[n[0]]), t)) < 3 && len(add(sub(q.p, f.pts[n[0]]), t, -dot(sub(q.p, f.pts[n[0]]), t))) < 0.1; }).map(n => { const o = dot(sub(q.p, f.pts[n[0]]), q.d); return [n[1] - o, n[2] - o]; }); for (let j = 0; j < m; j++) { let at = q.l * (j + 0.5) / m; const ph = ((at - inch(1.25)) % 4 + 4) % 4; if (q.l > 1 && (ph < 0.25 || ph > 3.7)) at += 0.5; const fl = Math.abs(q.side[1]) < 0.5; hangLater(w, { src: f.src, tag: f.tag, p: add(q.p, q.d, at), d: q.d, side: unit(cross([0, 1, 0], q.d)), a: fl ? q.a : q.b, b: fl ? q.b : q.a, from: 0.3 - at, to: q.l - at - 0.3, skip: no.map(n => [n[0] - at, n[1] - at] as [number, number]) }); } }
   return D;
 }

@@ -19,15 +19,15 @@ const find = (name: string, m: number) => { const d = doors.find(q => q.name ===
 // ---- the exit lights: [door, the side it is read from (+1: the wall's higher face), circuit, on a bracket beside the door: which way from it]
 const fixtures: unknown[] = [], signs: unknown[] = [];
 for (const [name, m, side, circuit, flag] of [['Stair 3', -7.45867, -1, 'STAIR-3', -1], ['Stair J-4', -100.00033, -1, 'STAIR-J4', 0], ['Tenant Storage', 63.583, 1, 'STAIR-J4', 0], ['the space north of Stair J-4', 66.41667, -1, 'STAIR-J4', 0]] as [string, number, number, string, number][]) {
-  const d = find(name, m), k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], head = d.base + d.curb + d.h - 302, at = flag ? d.m + flag * (d.w / 2 + 5 * IN) : d.m, half = flag ? 2.4 : 6.3, deep = flag ? 14.5 : 3.6; let y = head + (flag ? 1 : 2.5) * IN, n = 0, no = '';
-  while ((no = why(k, sg, f, at - half * IN, at + half * IN, y, y + 7.6 * IN, deep * IN)) && n++ < 14) y += flag ? -IN : IN;
+  const d = find(name, m), k = d.axis === 'x' ? 2 : 0, sg = -side, f = side > 0 ? d.n[1] : d.n[0], head = d.base + d.curb + d.h - 302, by = name === 'Tenant Storage' /* (v2.20.15: the return duct passes over this door: on the wall beside it, under the duct; ASSUMED) */, at = by ? d.m + d.w / 2 + 10 * IN : flag ? d.m + flag * (d.w / 2 + 5 * IN) : d.m, half = flag ? 2.4 : 6.3, deep = flag ? 14.5 : 3.6; let y = head + (flag ? 1 : 2.5) * IN, n = 0, no = '';
+  while ((no = why(k, sg, f, at - half * IN, at + half * IN, y, y + 7.6 * IN, deep * IN)) && n++ < 14) y += flag || by ? -IN : IN;
   if (no) { bad++; console.log('NO PLACE for the exit light at', name, m, no); continue; }
-  console.log('exit light', flag ? 'on a bracket beside' : 'over', name, `El ${(y + 302).toFixed(2)}`); fixtures.push({ level: 'B4', x: k === 0 ? f : at, z: k === 0 ? at : f, along: '', type: 'X-2', circuit, wall: (sg > 0 ? '+' : '-') + 'xyz'[k], face: f, at: R4(at), y: R4(y + 302), ...(flag ? { flag: 1 } : {}) });
+  console.log('exit light', flag ? 'on a bracket beside' : by ? 'beside' : 'over', name, `El ${(y + 302).toFixed(2)}`); fixtures.push({ level: 'B4', x: k === 0 ? f : at, z: k === 0 ? at : f, along: '', type: 'X-2', circuit, wall: (sg > 0 ? '+' : '-') + 'xyz'[k], face: f, at: R4(at), y: R4(y + 302), ...(flag ? { flag: 1 } : {}) });
 }
 // ---- v2.20.7 (the user: "you didn't add the lights to the stairwells yet"): the stairs' own, type FE, E-A-4 rev 1: over Stair 3's landing two (E 95'-0" and 83'-4", N 112'-6"), on the south wall over its platform below El 264 one;
 // in Stair J-4's vestibule one and over its landing one.  Two more stand on the sheet on the walls over the platforms between El 264 and 274 (Stair 3's north, J-4's east): 7'-6" over those they hang on B3's walls: with B3.
 // Hung: tight under what is over them (as B5's); on a wall: 7'-6" over the platform (as B6's).  Their conduits come with B4's power
-const CEIL = 5.9 * IN, all = w.solids.filter(s => !/^arch:(light|sign)|:clip$/.test(s.tag)).map(s => ({ t: s.tag, b: solidAABB(s) }));
+const CEIL = 5.9 * IN, all = w.solids.filter(s => !/^arch:(light|sign)|:clip$|sprinkler:head/.test(s.tag)).map(s => ({ t: s.tag, b: solidAABB(s) }));
 for (const [what, e, n, along, circuit] of [['Stair 3', 95, 112.5, 'x', 'STAIR-3'], ['Stair 3', 83.33, 112.5, 'x', 'STAIR-3'], ["Stair J-4's vestibule", 37.25, 201.6, 'z', 'STAIR-J4'], ['Stair J-4', 27.9, 201.6, 'z', 'STAIR-J4']] as [string, number, number, string, string][]) {
   const x = 103.58333 - e, z = 103.58333 - n, hx = along === 'x' ? 2.05 : 0.25, hz = along === 'x' ? 0.25 : 2.05, on = all.filter(q => q.b.min[0] < x + hx && q.b.max[0] > x - hx && q.b.min[2] < z + hz && q.b.max[2] > z - hz && q.b.max[1] > 270 - 302 && q.b.min[1] < 275 - 302 && q.b.min[1] > 268 - 302), top = Math.min(...on.map(q => q.b.min[1]));
   if (!isFinite(top)) { bad++; console.log('nothing over the light in', what); continue; }
