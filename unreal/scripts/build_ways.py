@@ -101,13 +101,15 @@ def lamps(info):
             e.set_editor_property('inputs', L); return e
         FL = unreal.CustomMaterialOutputType; d = [data(i, -600 + 80 * i) for i in range(5)]; uv = X(unreal.MaterialExpressionTextureCoordinate, -900, 0); t = X(unreal.MaterialExpressionTime, -900, 80)
         flow = X(unreal.MaterialExpressionScalarParameter, -900, 160); flow.set_editor_property('parameter_name', 'Flow'); flow.set_editor_property('use_custom_primitive_data', True); flow.set_editor_property('primitive_data_index', 0)
+        wet = X(unreal.MaterialExpressionScalarParameter, -900, 240); wet.set_editor_property('parameter_name', 'Wet'); wet.set_editor_property('use_custom_primitive_data', True); wet.set_editor_property('primitive_data_index', 1)
         move = code('float L = 1.3; float a = frac(T / L + P); float V = length(float3(DX, DY, DZ)) + 1e-3; float3 D = float3(DX, DY, DZ) / V; float s = V * L * (V > 0 ? (a - 0.32 * a * a) : 0) * 0.42;\n'
                     'float3 w = float3(sin(6.1 * a + 40 * P), cos(5.3 * a + 71 * P), sin(4.7 * a + 23 * P)) * 5 * a;\n'
                     'float3 f = ResolvedView.ViewForward, x = D - f * dot(D, f); float k = length(x); x = k > 0.05 ? x / k : ResolvedView.ViewRight; float3 y = cross(x, f); float2 q = UV - 0.5; return D * s + w + (x * q.x * (1 + 9 * k * saturate(V / 250)) + y * q.y) * S;', ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV'), FL.CMOT_FLOAT3, -300)
-        fade = code('float a = frac(T / 1.3 + P); float r = length(UV - 0.5) * 2; return saturate(1 - r) * saturate(a * 6) * saturate((1 - a) * 2.5) * 0.6 * F;', ('T', 'P', 'UV', 'F'), FL.CMOT_FLOAT1, 200)
+        fade = code('float a = frac(T / 1.3 + P); float r = length(UV - 0.5) * 2; return saturate(1 - r) * saturate(a * 6) * saturate((1 - a) * 2.5) * (0.5 + 0.1 * W) * F;', ('T', 'P', 'UV', 'F', 'W'), FL.CMOT_FLOAT1, 200)
         for e, n in zip((*d, t, uv), ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV')): mel.connect_material_expressions(e, '', move, n)
-        for e, n in zip((t, d[3], uv, flow), ('T', 'P', 'UV', 'F')): mel.connect_material_expressions(e, '', fade, n)
-        base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.75, 0.73, 0.68, 1.0))
+        for e, n in zip((t, d[3], uv, flow, wet), ('T', 'P', 'UV', 'F', 'W')): mel.connect_material_expressions(e, '', fade, n)
+        # (v2.20.11: the dust dark: the light in the air is reckoned without the lamps' shadows, pale specks shone there like leaks of light; a hose bibb's drops (`Wet`) as pale as before)
+        base = code('return lerp(float3(0.28, 0.285, 0.29), float3(0.75, 0.73, 0.68), W);', ('W',), FL.CMOT_FLOAT3, 0); mel.connect_material_expressions(wet, '', base, 'W')
         mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
         mel.recompile_material(m); eal.save_loaded_asset(m)
         # (v2.19.6: the steam out of a safety valve's discharge (WTCPlant): soft puffs before the eye, driven out hard, slowed by the air, growing and thinning as they rise; 4 its size (cm))

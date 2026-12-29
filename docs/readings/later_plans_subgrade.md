@@ -32,6 +32,9 @@ What shows the levels nearer to September 2001 than the construction sheets of 1
   the bands east and west of 16 / 17 and of 7 / 6 / 5 are "unoccupied space, elevator pits above" behind 6" block; four single pits (36, 47, 35, 24) and two double ones (41 / 42, 30 / 29) in the middle band, each with an iron ladder and a door of the
   A-3 / A-8 kind; 49's pit with its own door north of F.E. 50; "duct space" boxes 1'-6" deep on the bands' outer walls; an iron stair, 2'-0" wide at 70 degrees, from 16's pit down to El 264, its guard rail 3'-0" high; a grating at El 274 in 16 / 17's pit; the
   corridor's facing tile on both sides, its ceiling at +7'-6" ("suspended ceiling"); a hose cabinet by 604 again and one by 905.  Notes 8 / 9: glazed concrete block in place of the facing tile, the total thickness the same.
+  Strings that read without doubt: the corridor in the north part 6" block + 2" facing, 6'-0" clear, 2" + 6"; in the wide part before F.E. 50 17'-0" clear; south of 804 / 805 8'-6" between the block faces, no tile drawn.  F.E. 50's shaft 9'-8" wide, its door
+  2 x 2'-0" about its center line, a ceiling of its own over it.  Pits: 47 7'-6" and 35 7'-8" wide, 48 10'-3" wide, each on two buffer beams; 7 | 6 parted only by a beam, 5 by 6" block.  A closet south of stair 3 (two pipe sleeves over it), electric closet "C" with a
+  6" curb at its shaft, a janitor's closet by 903 with two shafts.  Doors by marks: A-3 / A-8 pits, A-7 stair 3, A-4 closet, B-2 the corridor's, C-1 electric: to be read off the door schedule.  To be closed by chains before any wall: the figures at the 99' and 107' lines.
 - **After them:** contract 7232 "Car Pool Facilities, Sub Level 274'-0"" (HVAC-1, -2, P-1, -2; SP-K-22): whether it touches Tower A is to be read first.  WTC-177 (below).
 
 ## B6 and B5 against them
@@ -40,7 +43,8 @@ What shows the levels nearer to September 2001 than the construction sheets of 1
   1. a **room in the northeast corner**, from Stair J-4's east wall to the east columns: a single door in its south wall (REOA), a pair of doors (lease exhibit);
   2. a **single door in the east wall**: in the bay just north of the plenum's north wall (REOA), between 227 and 230 (lease exhibit);
   3. a **wall across the core's corridor** with a single door, some 12 ft north of the pair of doors, which makes a vestibule (lease exhibit only).
-- **B5 agrees.**
+- **B5 agrees**, on the REOA plan and on the lease exhibit (`IMG_8539`, about 2001: El 253'-0", one "mechanical rm.", the platforms' edges, both west plenum shafts, F.E. 50, cellar stair 3, no room added).  Its public stair names for later: **J-4** by 151 / 154, **J-12**
+  outside the west wall by 433 / 436, **K-1** outside it by 406 / 409.
 
 ## Contract WTC-177.00, "World Trade Information" (M-WTI-1 ... -7, March 2, 1973; asked of the user, not built)
 M-WTI-4 is B6's upper part with a new steam and chilled water supply for an information center above: four risers through B4 between columns 315 and 312, in a row just north of the columns: 5" CHWR-L, 5" CHWS-L, 5" HPS, 2" HPR,

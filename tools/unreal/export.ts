@@ -309,7 +309,7 @@ const lines = [...(DUCTS.ducts as unknown as { name: string; pts: V3[]; size: nu
   ...(NET.lines as unknown as [number, string, number, string, V3[]][]).map(([node, kind, size, name, pts]) => ({ kind, unit: name, layer: nameOf(`mech:pipe:${name.replace(/["' ,.]+/g, '_')}`), size, node, pts: pts.map(q => toUE([q[0], q[1] - 302, q[2]])) /* (theirs are elevations) */ }))];   // (v2.19.13: stretch by stretch of the pipes' net)
 const zones = ZONES.zones.map(z => ({ kind: z.kind, min: toUE([z.x0, z.y0 - 302, z.z0]), max: toUE([z.x1, z.y1 - 302, z.z1]) }));
 // (v2.19.8, the user's 13a: the dust at a grille, the water at a bibb are shown and hidden with their own unit)
-const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
+const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /-JAN$/.test(v.unit) ? 'plumb:b4:faucet' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
 const HEAVY = 150000, weight = new Map<string, number>();
 for (const s of w.solids) if (!isBolt(s) && !onDoors.has(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
 for (const s of w.solids) {

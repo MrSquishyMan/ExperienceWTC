@@ -72,7 +72,7 @@ void AWTCPlant::BeginPlay()
 	for (const FWTCVent& V : Vents)
 	{
 		if (!M || !Plane) break;
-		const bool bSteam = IsBlow(V.Unit) && MS;
+		const bool bSteam = IsBlow(V.Unit) && MS; const bool bWater = IsTap(V.Unit);   // (Taps are read later: ReadNet)
 		UInstancedStaticMeshComponent* C = NewObject<UInstancedStaticMeshComponent>(this);
 		C->SetMobility(EComponentMobility::Movable);
 		C->SetStaticMesh(Plane); C->SetMaterial(0, bSteam ? MS : M);
@@ -92,10 +92,10 @@ void AWTCPlant::BeginPlay()
 			const FVector P = V.At + V.Side * A + Up * B + V.Out * 1.5;
 			const FVector Way = (V.Out + V.Side * R.FRandRange(-0.18f, 0.18f) + Up * R.FRandRange(-0.18f, 0.18f)).GetSafeNormal() * (S * R.FRandRange(0.6f, 1.05f) * (bIn ? -1.f : 1.f));
 			const int32 I = C->AddInstance(FTransform(FQuat::Identity, P, FVector(1.e-4)), true);
-			const float D[5] = { static_cast<float>(Way.X), static_cast<float>(Way.Y), static_cast<float>(Way.Z), R.FRand(), bSteam ? R.FRandRange(26.f, 46.f) : R.FRandRange(0.7f, 1.5f) };
+			const float D[5] = { static_cast<float>(Way.X), static_cast<float>(Way.Y), static_cast<float>(Way.Z), R.FRand(), bSteam ? R.FRandRange(26.f, 46.f) : bWater ? R.FRandRange(0.7f, 1.5f) : R.FRandRange(0.3f, 0.65f) };   // (v2.20.11: the dust under half of what it was, the water's drops as before: beside a lamp the specks looked like leaks of light)
 			C->SetCustomData(I, MakeArrayView(D, 5));
 		}
-		C->SetCustomPrimitiveDataFloat(0, 0.f);
+		C->SetCustomPrimitiveDataFloat(0, 0.f); C->SetCustomPrimitiveDataFloat(1, bWater ? 1.f : 0.f);
 		C->SetVisibility(false);
 		Air.Add(C);
 	}
@@ -324,6 +324,7 @@ namespace
 		if (N.StartsWith(TEXT("STM-"))) { const FString U = N.Mid(4); Rest = U.EndsWith(TEXT("-REHEAT")) ? TEXT("the reheat coil of ") + U.LeftChop(7) : TEXT("the preheat coil of ") + U; return TEXT("steam"); }
 		if (N.StartsWith(TEXT("CHW"))) { Rest = TEXT("the cooling coil of ") + N.Mid(7); return TEXT("chilled water"); }
 		if (N.StartsWith(TEXT("HB-"))) { Rest = TEXT("the hose bibb by column ") + N.Mid(3); return TEXT("water"); }
+		if (N.EndsWith(TEXT("-JAN"))) { Rest = TEXT("B4's mop basin"); return TEXT("water"); }
 		Rest = N.StartsWith(TEXT("=")) ? N.Mid(1) : N; return TEXT("its supply");
 	}
 }
@@ -354,7 +355,7 @@ void AWTCPlant::Flow()
 		if (!Wet.IsValidIndex(L.At) || !Wet[L.At]) continue;
 		const FString S = L.Name.ToString();
 		const bool bTakes = S.StartsWith(TEXT("CHW")) ? FMath::Min(GetSupply(FName(*(TEXT("CHWS-L-") + S.Mid(7)))), GetSupply(FName(*(TEXT("CHWR-L-") + S.Mid(7))))) > 0.f
-			: S.StartsWith(TEXT("HB-")) || IsBlow(L.Name) ? IsOpen(L.Name) : !(S.StartsWith(TEXT("=")) && (S.Contains(TEXT("fill")) || S.Contains(TEXT("capped")) || S.Contains(TEXT("vent of"))));
+			: IsTap(L.Name) || IsBlow(L.Name) ? IsOpen(L.Name) : !(S.StartsWith(TEXT("=")) && (S.Contains(TEXT("fill")) || S.Contains(TEXT("capped")) || S.Contains(TEXT("vent of"))));
 		if (bTakes) Takers.Add(L.At);
 	}
 	TArray<TArray<int32>> Links; Links.SetNum(N); TArray<int32> Deg; Deg.Init(0, N); Flows = Wet; TArray<int32> Cut;
@@ -394,7 +395,7 @@ void AWTCPlant::ReadNet()
 		if (Lost.IsEmpty()) continue;
 		for (const auto& [V, O] : { TPair<FName, FName>(Spare[I], Spare[K]), TPair<FName, FName>(Spare[K], Spare[I]) }) { FShare& Q = Shares.FindOrAdd(V); for (const FName& L : Lost) Q.Loads.AddUnique(L); Q.Others.AddUnique(O); }
 	}
-	for (const FWTCNetLoad& L : NetLoads) if (L.Name.ToString().StartsWith(TEXT("HB-")) && ById.Contains(L.Name)) Taps.Add(L.Name);
+	for (const FWTCNetLoad& L : NetLoads) if (IsTap(L.Name) && ById.Contains(L.Name)) Taps.Add(L.Name);
 	// what hangs on each switch: the ends of the feeds (a machine, a lamp's circuit, a filter's drive, a panel's control air), up the chain
 	for (const FWTCFeed& F : Feeds)
 	{

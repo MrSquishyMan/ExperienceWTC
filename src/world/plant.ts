@@ -10,12 +10,15 @@ const SPRINGS = new Set(['reset', 'start', 'set', 'ack', 'silence', 'key']), DEP
 type Works = (system: 'mechanical' | 'electrical' | 'firealarm') => boolean;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
+/** an outlet that water runs out of: a hose bibb, a janitor's faucet (v2.20.11) */
+export const tap = (n: string) => n.startsWith('HB-') || n.endsWith('-JAN');
 /** a load's name for the eye, and what it is fed with */
 function loadOf(n: string): [string, string] {
   if (n.startsWith('STM-RCS')) return [`the reheat coil ${n.slice(4)}`, 'steam'];
   if (n.startsWith('STM-')) { const u = n.slice(4); return [u.endsWith('-REHEAT') ? `the reheat coil of ${u.slice(0, -7)}` : `the preheat coil of ${u}`, 'steam']; }
   if (n.startsWith('CHW')) return [`the cooling coil of ${n.slice(7)}`, 'chilled water'];
   if (n.startsWith('HB-')) return [`the hose bibb by column ${n.slice(3)}`, 'water'];
+  if (tap(n)) return ["B4's mop basin", 'water'];
   return [n.startsWith('=') ? n.slice(1) : n, 'its supply'];
 }
 
@@ -63,7 +66,7 @@ export class Plant {
       const L = lost(v, o); if (!L.length) return;
       for (const [p, q] of [[v, o], [o, v]]) { let s = this.shares.get(p); if (!s) this.shares.set(p, (s = { loads: new Set(), others: new Set() })); L.forEach(l => s!.loads.add(l)); s.others.add(q); }
     }));
-    for (const [, n] of N.loads) if (n.startsWith('HB-') && this.by.has(n)) this.taps.add(n);
+    for (const [, n] of N.loads) if (tap(n) && this.by.has(n)) this.taps.add(n);
     // what hangs on each switch: the ends of the feeds, up the chain
     for (const f of w.feeds) {
       if (this.by.has(f.to) || f.to.startsWith('RUN-')) continue;
@@ -125,7 +128,7 @@ export class Plant {
   private flow(): boolean[] {
     const src = (NET as unknown as { sources: number[] }).sources, n = this.ways.length, wet = new Array<boolean>(n).fill(false), todo = [...src]; for (const s of src) wet[s] = true;
     while (todo.length) for (const [b, v] of this.ways[todo.pop()!]) if (!wet[b] && (!v || this.isOpen(v))) { wet[b] = true; todo.push(b); }
-    const takes = new Set<number>(); for (const [at, l] of this.loads) if (wet[at] && (l.startsWith('CHW') ? this.cold(l.slice(7)) > 0 : l.startsWith('HB-') || l.startsWith('SV-') ? this.isOpen(l) : !/^=.*(fill|capped|vent of)/.test(l))) takes.add(at);
+    const takes = new Set<number>(); for (const [at, l] of this.loads) if (wet[at] && (l.startsWith('CHW') ? this.cold(l.slice(7)) > 0 : tap(l) || l.startsWith('SV-') ? this.isOpen(l) : !/^=.*(fill|capped|vent of)/.test(l))) takes.add(at);
     const links = this.ways.map((w, a) => (wet[a] ? [...new Set(w.filter(([b, v]) => b !== a && wet[b] && (!v || this.isOpen(v))).map(([b]) => b))] : [])), deg = links.map(l => l.length), on = [...wet], ends = new Set(src), cut: number[] = [];
     for (let k = 0; k < n; k++) if (on[k] && deg[k] < 2 && !takes.has(k) && !ends.has(k)) cut.push(k);
     while (cut.length) { const k = cut.pop()!; if (!on[k]) continue; on[k] = false; for (const b of links[k]) if (on[b] && --deg[b] < 2 && !takes.has(b) && !ends.has(b)) cut.push(b); }

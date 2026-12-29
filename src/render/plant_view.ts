@@ -110,7 +110,7 @@ export class PlantView {
     let n = 0; const M = new THREE.Matrix4(), S = new THREE.Vector3(), p = new THREE.Vector3(), P = this.plant;
     this.w.vents.forEach((v, k) => {
       if (n >= MOST || cam.position.distanceTo(v3(v.at)) > MOTES) return; const wet = P.taps.has(v.unit), blow = v.unit.startsWith('SV-'), on = wet ? +P.runsWater(v.unit) : blow ? +P.blows(v.unit) : P.speedOf(v.unit);
-      if (on < 0.02 || this.hidden(wet ? 'plumb:b6:hb' : blow ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`)) return;
+      if (on < 0.02 || this.hidden(wet ? v.unit.endsWith('-JAN') ? 'plumb:b4:faucet' : 'plumb:b6:hb' : blow ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`)) return;
       for (const q of this.specks[k]) {
         q.at += dt * (wet ? 1 : on) / q.life; q.at -= Math.floor(q.at); if (n >= MOST) break;
         const t = q.at * q.life, away = v.v > 0 ? t * (1 - 0.25 * q.at) : q.life - t;   // (out of a supply they fly on and slow down; into a return they gather)

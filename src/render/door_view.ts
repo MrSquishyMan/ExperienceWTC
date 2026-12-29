@@ -25,7 +25,7 @@ export class DoorView {
       mesh.position.sub(P).applyQuaternion(q).add(P); mesh.quaternion.premultiply(q);
     }
   }
-  list() { return [...this.how].map(([d, h]) => ({ label: d.label, at: d.hinge, reach: d.reach, yaw: d.closedYaw, swing: d.swing, open: d.open, lever: h.lever, pressed: h.pressed })); }
+  list() { return [...this.how].map(([d, h]) => ({ label: d.label, at: d.hinge, reach: d.reach, yaw: d.closedYaw, swing: d.swing, open: d.open, lever: h.lever, bar: d.movers.some(m => m.press), pressed: h.pressed })); }
   /** is it opened from the side its bar is on */
   private atBar(d: Door, feet: V3): boolean {
     const b = d.movers.find(m => m.press); if (!b) return false; const { yaw } = b.at(0), s = b.press! > 0 ? -1 : 1, H = d.hinge; return (feet[0] - H[0]) * s * Math.cos(yaw) + (feet[2] - H[2]) * -s * Math.sin(yaw) > 0;

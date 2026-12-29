@@ -4,7 +4,7 @@ Pictures: qa/out/plant_*.png."""
 import asyncio, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from harness import open_build, snapshot
 R = []
-def check(what, ok, d=''): R.append(bool(ok)); print('ok  ' if ok else 'FAIL', what, str(d)[:260], flush=True)
+def check(what, ok, d=''): R.append(bool(ok)); print('ok  ' if ok else 'FAIL', what, str(d)[:900], flush=True)
 async def go():
     async with open_build('?offscreen', size=(320, 180)) as P:
         await P.wait_ready(200); st = lambda: P.js('() => __WTC.plant()'); S = lambda n=1, dt=0.05: P.js(f'() => {{ for (let i = 0; i < {n}; i++) __WTC.step({dt}); }}')
@@ -45,6 +45,7 @@ async def go():
         pull = next(q for q in I if I[q]['kind'] == 'station' and 'PULL' in q); await use(pull); await S(8); p1 = lit(await st(), 'FA-ALARM'); await use('FA-RESET'); await S(12); p2 = lit(await st(), 'FA-ALARM'); await use(pull); await S(12); p3 = lit(await st(), 'FA-ALARM'); await use('FA-RESET'); await S(12); p4 = lit(await st(), 'FA-ALARM')
         check('a pull station: in alarm, still so after RESET while pulled and after it is set back, until RESET at the panel', p1 and p2 and p3 and not p4, [pull, p1, p2, p3, p4])
         a = I['HB-1108']['at']; await use('HB-1108'); await eye([a[0] + 4, a[1], a[2] + 4], a); await S(10); w = [q for q in await heard() if q['kind'] == 'water']; await snapshot(P, 'plant_bibb', 1280, 720); await use('HB-1108'); check('a hose bibb runs and is heard', w, w)
+        a = I['HW-B4-JAN']['at']; await use('HW-B4-JAN'); await eye([a[0], a[1] + 1.5, a[2] - 3], a); await S(10); w = [q for q in await heard() if q['kind'] == 'water']; await snapshot(P, 'plant_basin', 1280, 720); await use('HW-B4-JAN'); await S(10); check('the mop basin on B4 runs and is heard, and stops', w and not [q for q in await heard() if q['kind'] == 'water'], w)
         s = await P.js("() => { const w = __WTC.plant(); return w.items.find(q => q.id === 'MCC-MN-S5-MAIN' || /-MAIN$/.test(q.id)); }"); await use(s['id']); await S(4); r = sum(v < 1 for v in (await st())['speed'].values()); await use(s['id']); await S(100, 0.1); check('a main off: its machines run down', r > 5, [s['id'], r])
         # v2.19.12: the air: the room's and the plenum's go with the machines, the plenum's is not heard outside it
         Z = json.load(open('data/tower_a/b6_zones.json'))['zones']; big = lambda k: max((z for z in Z if z['kind'] == k and z['y0'] < 250), key=lambda z: (z['x1'] - z['x0']) * (z['z1'] - z['z0'])); mid = lambda z: [(z['x0'] + z['x1']) / 2, 247.4 - 302, (z['z0'] + z['z1']) / 2]
@@ -77,6 +78,7 @@ async def go():
         check('a trench cover is lifted aside and put back', done and done[1] and math.dist(done[0], done[2]) > 1.5 and math.dist(done[0], done[3]) < 0.01, [len(C), done])
         H = await P.js('() => __WTC.hands()'); lev, bars = None, []
         for n, d in enumerate(H):
+            if not d['lever'] and not d['bar']: continue   # (v2.20.11: a thumbturn alone)
             y = d['yaw']; m = [d['at'][0] + math.sin(y) * d['reach'] / 2, d['at'][1] + 3, d['at'][2] + math.cos(y) * d['reach'] / 2]; two = []
             for s in (1, -1):
                 await eye([m[0] + s * 3 * math.cos(y), m[1] + 2, m[2] - s * 3 * math.sin(y)], m)

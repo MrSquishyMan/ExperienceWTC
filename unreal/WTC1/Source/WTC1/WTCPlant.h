@@ -259,6 +259,8 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 private:
 	/** v2.19.6: the flash tanks' safety valves (SV-): their lever lifted, steam blows out of their discharge in the plenum */
+	/** an outlet that water runs out of: a hose bibb, a janitor's faucet (v2.20.11) */
+	static bool IsTap(FName Id) { const FString S = Id.ToString(); return S.StartsWith(TEXT("HB-")) || S.EndsWith(TEXT("-JAN")); }
 	static bool IsBlow(FName Id) { return Id.ToString().StartsWith(TEXT("SV-")); }
 	void WriteState() const;
 	/** the panel's RESET key: every detector out of alarm, the key back (the host does it, the visitors are told) */
