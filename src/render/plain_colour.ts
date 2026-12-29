@@ -4,6 +4,7 @@
 // trueTone, so the two agree.  The old colours by what a piece is (columns blue, connections orange, bolts black ..) stay for checking joints: ?code.
 // In the browser a face is toned by the way it looks (top lightest, underside darkest), as nothing else parts two faces of one colour.
 import type { V3 } from '../core/math';
+import { inkOf } from '../gen/lettering';
 
 /** the sky behind the plain-colour view (sRGB) */
 export const DEV_SKY = 0xd6e0ea;
@@ -14,7 +15,7 @@ export const DEV_KEY = 'columns, braces, wall steel: blue-gray  ·  beams, posts
 const MAT: Record<string, number> = {
   concrete: 0xa9a598, slab: 0xc9c7be, slab_trowel: 0xc9c7be, concrete_rough: 0xb3a78e, cmu: 0xc08a68, slurry: 0xb79f78, rock: 0x77746e, fill: 0x8f7a5c,
   filter_stone: 0x9d9a90, ballast: 0x86868a, steel_primer: 0xb5523f, steel: 0x8b8f96, rail: 0x7a4a33, timber: 0x5d4a3a, safety_yellow: 0xe3b320, black_paint: 0x2f3236, checker_plate: 0x9aa0a6, galv_deck: 0xb4b9bb, aluminum: 0xc3c8cc, rigid_insul: 0xa9c6de,
-  paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, cab_panel: 0xb9b4a8, rubber: 0x3a3a3c, lamp: 0xffffff, fsp_red: 0xb5402e, brass: 0xa3783a, hose: 0xcbc1ab, sfrm: 0x978c7f, cmu_yellow: 0xd8c281, cmu_cream: 0xe2d2aa, spray_glaze: 0xeae8df, glazed_blue: 0x4a86bd, glazed_slate: 0x626b74, vinyl_tile: 0x47474b, acoustic_tile: 0xe4e4e0, stair_paint: 0xd6c8a6, stair_grey: 0x5d6269, glow_paint: 0xe6dfa8, sign_cream: 0xe9e2c0, sign_red: 0xb3202a, exit_red: 0xb3202a, satin_chrome: 0xb7babd, porcelain: 0x8a6f58, glass: 0x9fc4d4,
+  paint: 0xd9d6cc, plywood: 0xc7a36b, enamel: 0xe6e6e2, hm_door: 0x8a9094, cab_panel: 0xb9b4a8, rubber: 0x3a3a3c, lamp: 0xffffff, lamp_lens: 0xf6f7f5, fsp_red: 0xb5402e, brass: 0xa3783a, hose: 0xcbc1ab, sfrm: 0x978c7f, cmu_yellow: 0xd8c281, cmu_cream: 0xe2d2aa, spray_glaze: 0xeae8df, glazed_blue: 0x4a86bd, glazed_slate: 0x626b74, vinyl_tile: 0x47474b, acoustic_tile: 0xe4e4e0, stair_paint: 0xd6c8a6, stair_grey: 0x5d6269, glow_paint: 0xe6dfa8, sign_cream: 0xe9e2c0, sign_red: 0xb3202a, exit_red: 0xb3202a, satin_chrome: 0xb7babd, porcelain: 0x8a6f58, glass: 0x9fc4d4,
   lens_amber: 0x7a3526, lens_milk: 0x8d8b84, chw_green: 0x38a179, steam_red: 0xd26a4b, casing_cream: 0xd9ccad, equip_blue: 0x74859e, conduit_paint: 0xa3a6a8,
   equip_paint: 0x9eaaa6, equip_dark: 0x717d81, belt_guard: 0xe0b04b, galv_sheet: 0xc6c9cb, duct_canvas: 0xd4cfc3, valve_iron: 0x646467, valve_wheel: 0xc35341, filter_blue: 0x8ab0c6, filter_media: 0xe4e2d9, coil_fins: 0xdedfe0, coil_tube: 0xe0b091, jacket_white: 0xe6e6e3, jacket_canvas: 0xded8c9, pipe_black: 0x4b4b4d, copper: 0xe0b091, pipe_galv: 0xc3c5c6, cast_iron: 0x575553, panel_grey: 0xb4babc, conduit: 0xcbccce, breaker: 0x414143, gauge_face: 0xf2f2f0, band_green: 0x41a771, band_yellow: 0xedd441, band_orange: 0xea9d41, fa_red: 0xd23535,
 };
@@ -40,6 +41,7 @@ export const TRUE_BASE: Record<string, V3> = {
  *  unreal/scripts/build_plain.py OUT */
 export const trueTone = (c: number) => (1.8 * c) / (1 + 0.8 * c);
 export function trueColor(mat: string): number {
+  mat = inkOf(mat);
   const b = TRUE_BASE[mat] ?? [0.5, 0.5, 0.5], ch = (v: number) => { const l = trueTone(v); return Math.round(255 * (l <= 0.0031308 ? l * 12.92 : 1.055 * Math.pow(l, 1 / 2.4) - 0.055)); };
   return (ch(b[0]) << 16) | (ch(b[1]) << 8) | ch(b[2]);
 }

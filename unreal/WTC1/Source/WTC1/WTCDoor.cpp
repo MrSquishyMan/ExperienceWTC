@@ -130,7 +130,11 @@ bool AWTCDoor::OnLock(const FVector& P) const
 	const AWTCDoor* K = KeyLeaf();
 	if (!K) return false;
 	FVector At, Out; K->LockNow(At, Out);
-	return FVector::Dist(At, P) < ON_LOCK;
+	if (FVector::Dist(At, P) < ON_LOCK) return true;
+	if (K->LockBack.IsZero()) return false;
+	// (v2.20.6: the other face's: carried as the cylinder is)
+	const double Turn = FMath::RadiansToDegrees(FMath::Atan2(K->LockOut.X * Out.Y - K->LockOut.Y * Out.X, K->LockOut.X * Out.X + K->LockOut.Y * Out.Y));
+	return FVector::Dist(At + FRotator(0.f, Turn, 0.f).RotateVector(K->LockBack - K->LockAt), P) < ON_LOCK;
 }
 
 bool AWTCDoor::IsLockedShut() const

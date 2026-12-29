@@ -11,7 +11,8 @@ import { solidFace } from '../world/cutgeom';
 import { meshFacePoly } from './face_poly';
 import { layerOf } from '../world/layers';
 import { devColor, devTone, trueColor } from './plain_colour';
-import { LAYERS, TEX_OF, TINTED, pageTexture } from './page_textures';
+import { LAYERS, TEX_OF, TINTED, pageTexture, letterSheet } from './page_textures';
+import { textQuads } from '../gen/lettering';
 import { faceMat } from '../world/world';
 import { coatOf } from '../world/spray';
 import type { V3 } from '../core/math';
@@ -43,6 +44,10 @@ class Grow {   // typed arrays that double: a whole site's vertices without a pl
     this.c[k * 4] = r; this.c[k * 4 + 1] = g; this.c[k * 4 + 2] = b; this.c[k * 4 + 3] = m; return k;
   }
   tri(a: number, b: number, c: number) { if (this.ni + 3 > this.i.length) { const n = new Uint32Array(this.i.length * 2); n.set(this.i); this.i = n; } this.i[this.ni++] = a; this.i[this.ni++] = b; this.i[this.ni++] = c; }
+  /** v2.20.6: the painted words on these pieces, drawn from the sheet of letters: a second mesh */
+  words?: Grow;
+  /** glass among moving pieces (a cabinet's door): the same */
+  panes?: Grow;
   geo(): THREE.BufferGeometry {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.p.slice(0, this.nv * 3), 3));
@@ -99,6 +104,13 @@ function boxEdges(b: Box, grid: Map<number, Box[]>, out: number[]) {
 }
 
 function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.faces, lit = s) {
+  if (s.dynamic && s.glass) { addSolid(B.panes ??= new Grow(), { ...s, dynamic: false }, world, lines, faces, lit); return; }
+  if (s.text) {
+    const W = (B.words ??= new Grow()), k = [...Array(6).keys()].find(q => (faces >> q) & 1); if (k === undefined) return; const n: V3 = [0, 0, 0]; n[k >> 1] = k & 1 ? -1 : 1;
+    const t = devTone(dirToWorld(lit, n)), col = CODED ? devColor(s) : trueColor(s.mat), o = world ? s.c : [0, 0, 0];
+    for (const q of textQuads(s)) { const ids = q.p.map((l, j) => { const P = world ? dirToWorld(s, l) : l; return W.vert(P[0] + o[0], P[1] + o[1], P[2] + o[2], q.uv[j][0], q.uv[j][1], 0, 0, ((col >> 16) & 255) * t, ((col >> 8) & 255) * t, (col & 255) * t, 0); }); W.tri(ids[0], ids[1], ids[2]); W.tri(ids[0], ids[2], ids[3]); }
+    return;
+  }
   const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null, own = (mat: string): [number, number] => { const x = CODED || s.glass ? 0 : TEX_OF[mat] ?? 0; return [x, CODED ? devColor(s) : x && !TINTED.has(mat) ? 0xffffff : trueColor(mat)]; }, whole = own(s.mat);   // (a textured piece carries its tone alone)
   const ids: number[] = [];
   for (let k = 0; k < 6 + s.cuts.length; k++) {
@@ -154,16 +166,24 @@ function devMaterial(glass: boolean): THREE.Material {
   return m;
 }
 
+/** the painted words: the sheet's distance to a letter's edge, half a pixel either way: sharp from anywhere */
+function wordsMaterial(): THREE.Material {
+  const m = new THREE.MeshBasicNodeMaterial({ name: 'dev:words' }), d = texture(letterSheet(), attribute('aFace', 'vec4').xy).r, w = fwidth(d).mul(0.7).max(1e-4);
+  m.colorNode = pow(attribute('aCol', 'vec4').xyz, vec3(2.2, 2.2, 2.2)); m.opacityNode = smoothstep(float(0.5).sub(w), float(0.5).add(w), d); m.transparent = true; m.depthWrite = false; m.side = THREE.DoubleSide;
+  return m;
+}
 const BLOCK = 96;   // ft: one mesh per layer and block of the site (off-screen blocks are skipped whole)
 export function buildDevMeshes(world: World): Built {
   const group = new THREE.Group(); group.name = world.name + ' (dev view)';
-  const solid = devMaterial(false), glass = devMaterial(true), by = new Map<string, Grow>(), dynamic = new Map<number, THREE.Mesh>(), moving = new Map<number, Grow>();
+  const solid = devMaterial(false), glass = devMaterial(true), inked = wordsMaterial(),
+    meshOf = (B: Grow, mat: THREE.Material) => { const t = B.words && new THREE.Mesh(B.words.geo(), inked); if (t) { t.renderOrder = 5; t.name = 'dev:words'; tris += B.words!.ni / 3; } if (!B.ni && t) return t; const g = B.panes && new THREE.Mesh(B.panes.geo(), glass); if (g) { g.renderOrder = 10; g.name = 'dev:panes'; tris += B.panes!.ni / 3; } const m = new THREE.Mesh(B.geo(), mat); if (t) m.add(t); if (g) m.add(g); return m; },
+    by = new Map<string, Grow>(), dynamic = new Map<number, THREE.Mesh>(), moving = new Map<number, Grow>();
   let tris = 0; const lamps = new Map<string, THREE.Mesh[]>(), circuit = circuitsOf(world);
   // v2.19.10: a machine's wheel, a gauge's pointer: one mesh each, about its own point (plant_view.ts turns it)
   const about = new Map<number, { key: number; at: V3 }>(); for (const r of [...world.rotors, ...world.needles]) for (const s of r.parts) about.set(s.id, { key: r.parts[0].id, at: r.at });
   for (const l of world.lifts) for (const g of liftGroups(world, l).values()) for (const s of g.parts) about.set(s.id, { key: g.parts[0].id, at: g.at });
   for (const s of world.solids) if (isCover(s)) about.set(s.id, { key: s.id, at: [...s.c] as V3 });
-  const boxes = new Map<number, Box>(); for (const s of world.solids) { const b = plainBox(s); if (b) boxes.set(s.id, b); }
+  const boxes = new Map<number, Box>(); for (const s of world.solids) { const b = s.text ? null : plainBox(s); if (b) boxes.set(s.id, b); }   // (v2.20.6: painted words have no edges of their own)
   // (v2.13.5: a slab's cut pieces, seams on all four sides, count as neighbours: no line where a box meets one)
   const joined = world.solids.filter(s => s.seams === 15 && s.tag.startsWith('arch:') && !boxes.has(s.id)).map(s => solidAABB(s) as Box);
   const grid = boxGrid([...boxes.values(), ...joined]), edges = new Map<string, number[]>();
@@ -195,11 +215,11 @@ export function buildDevMeshes(world: World): Built {
     if (bx) { const k = `${ownOf(s.tag).replace('|', '>')}|${Math.floor(s.c[0] / BLOCK)},${Math.floor(s.c[1] / BLOCK)},${Math.floor(s.c[2] / BLOCK)}`; let E = edges.get(k); if (!E) edges.set(k, (E = [])); boxEdges(bx, grid, E); }
   }
   for (const [id, B] of moving) {
-    const s = world.solids[id], m = new THREE.Mesh(B.geo(), s.glass ? glass : solid); const own = about.get(id); if (own) m.position.set(...own.at); else placeMesh(m, s); m.name = 'dyn' + id; m.userData.layer = layerOf(s.tag); m.userData.own = ownOf(s.tag); dynamic.set(id, m); group.add(m); tris += B.ni / 3;
+    const s = world.solids[id], m = meshOf(B, s.glass ? glass : solid); const own = about.get(id); if (own) m.position.set(...own.at); else placeMesh(m, s); m.name = 'dyn' + id; m.userData.layer = layerOf(s.tag); m.userData.own = ownOf(s.tag); dynamic.set(id, m); group.add(m); tris += B.ni / 3;
   }
   for (const [key, B] of by) {
-    if (!B.ni) continue;
-    const [place, g, d, , inn, lamp, coat] = key.split('|'), layer = place.split('>')[0], m = new THREE.Mesh(B.geo(), g ? glass : solid);
+    if (!B.ni && !B.words) continue;
+    const [place, g, d, , inn, lamp, coat] = key.split('|'), layer = place.split('>')[0], m = meshOf(B, g ? glass : solid);
     m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.own = place.replace('>', '|'); m.userData.detail = d === 'd'; m.userData.inner = inn; m.userData.coated = coat === 'c'; if (g) m.renderOrder = 10; if (lamp) { m.name += ':' + lamp; let L = lamps.get(lamp); if (!L) lamps.set(lamp, (L = [])); L.push(m); }
     group.add(m); tris += B.ni / 3;
   }

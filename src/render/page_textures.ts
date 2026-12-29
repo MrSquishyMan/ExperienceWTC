@@ -16,6 +16,7 @@ import sfrm from '../../assets/page/sfrm.webp';
 import cmu_glazed from '../../assets/page/cmu_glazed.webp';
 import vinyl from '../../assets/page/vinyl.webp';
 import acoustic from '../../assets/page/acoustic.webp';
+import letters from '../../assets/page/letters.webp';
 
 const M = 1 / 0.3048;
 /** layer i: the picture, one repeat across and up (ft), as Unreal lays it (tools/unreal/export.ts SCANS); the block at its true size, 8" x 16" */
@@ -36,8 +37,15 @@ export function pageTexture(): THREE.DataArrayTexture {
   t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8;
   return t;
 }
+/** v2.20.6: the sheet of letters the painted words are drawn from (tools/plans/letter_sheet.py) */
+let sheet: THREE.Texture | undefined;
+export function letterSheet(): THREE.Texture {
+  if (!sheet) { sheet = new THREE.Texture(); sheet.colorSpace = THREE.NoColorSpace; sheet.flipY = false; sheet.generateMipmaps = true; sheet.minFilter = THREE.LinearMipmapLinearFilter; sheet.anisotropy = 8; }
+  return sheet;
+}
 /** the pictures into the array, once, before a level is drawn (row 0 of a picture is its bottom) */
 export const loadPageTextures = (): Promise<void> => (ready ??= (async () => {
+  { const im = new Image(), t = letterSheet(); im.src = letters; await im.decode(); t.image = im; t.needsUpdate = true; }
   const t = pageTexture(), data = t.image.data as Uint8Array, c = document.createElement('canvas'); c.width = c.height = SIZE;
   const g = c.getContext('2d', { willReadFrequently: true })!; g.imageSmoothingQuality = 'high';
   const ims = await Promise.all(LAYERS.map(async l => { const im = new Image(); im.src = l.url; await im.decode(); return im; }));

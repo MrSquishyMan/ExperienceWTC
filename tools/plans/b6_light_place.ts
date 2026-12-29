@@ -126,14 +126,14 @@ const SIGNS: [string, number, number, 'room' | 'stair' | 'exit' | 'reentry', str
   ['the refrigeration room', -43.95, -1, 'room', ['REFRIGERATION', 'ROOM'], 'door'], ['the refrigeration room', -43.95, 1, 'room', ['MECHANICAL'], 'door'],
   ["the refrigeration room's maintenance shop", 85, -1, 'room', ['MAINTENANCE', 'SHOP'], 'door'], ["the refrigeration room's maintenance shop", 85, 1, 'room', ['MECHANICAL'], 'door'],
   ['Electric Closet C', 5.72, 1, 'room', ['ELECTRICAL']], ['Electric Closet C', 9.2, 1, 'room', ['ELECTRICAL']],
-  ['Stair 3', 17.66, 1, 'room', ['STAIR 3']], ['Stair 3', 17.66, -1, 'stair', ['STAIRWAY 3', 'FLOOR', 'B6']],
+  ['Stair 3', 17.66, 1, 'room', ['STAIR B']], ['Stair 3', 17.66, -1, 'stair', ['STAIRWAY B', 'FLOOR', 'B6']],
   ["Stair J-4's vestibule", -97.17, -1, 'room', ['STAIR J-4']], ['Stair J-4', -96.21, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B6']],
   ['Stair J-4', -99.96, 1, 'stair', ['STAIRWAY J-4', 'FLOOR', 'B5']],
   ['the space north of Stair J-4', 73.6, -1, 'room', ['STAIR J-4']], ['the space north of Stair J-4', 66.42, -1, 'room', ['STAIR J-4']], ['Stair K-1', 86.6, 1, 'room', ['STAIR K-1']],
   // (v2.15.14, the user: "emerg exit sign is def on the door not wall"; floor, stairway, level: the last the floor's elevation, as "27." on B3's)
-  ['Stair 3', 17.66, 1, 'exit', ['B6', '3', '242'], 'door'], ["Stair J-4's vestibule", -97.17, -1, 'exit', ['B6', 'J-4', '242'], 'door'], ['Stair K-1', 86.6, 1, 'exit', ['B6', 'K-1', '242'], 'door'],
+  ['Stair 3', 17.66, 1, 'exit', ['B6', 'B', '242'], 'door'], ["Stair J-4's vestibule", -97.17, -1, 'exit', ['B6', 'J-4', '242'], 'door'], ['Stair K-1', 86.6, 1, 'exit', ['B6', 'K-1', '242'], 'door'],
   ['the space north of Stair J-4', 73.6, -1, 'exit', ['B6', 'J-4', '242'], 'door'], ['the space north of Stair J-4', 66.42, -1, 'exit', ['B5', 'J-4', '253'], 'door'],
-  ['Stair 3', 17.66, -1, 'reentry', ['B6', '3'], 'door'], ['Stair J-4', -96.21, 1, 'reentry', ['B6', 'J-4'], 'door'], ['Stair J-4', -99.96, 1, 'reentry', ['B5', 'J-4'], 'door']];
+  ['Stair 3', 17.66, -1, 'reentry', ['B6', 'B'], 'door'], ['Stair J-4', -96.21, 1, 'reentry', ['B6', 'J-4'], 'door'], ['Stair J-4', -99.96, 1, 'reentry', ['B5', 'J-4'], 'door']];
 const signs: unknown[] = [];   // (v2.15.11: Stair J-4's at B5 hangs 1'-6" higher, over the hose rack beside it)
 for (const [name, m, side, kind, lines, on] of SIGNS) {
   const d = doors.find(q => q.name === name && Math.abs(q.m - m) < 0.02); if (!d) throw new Error('no such door: ' + name);

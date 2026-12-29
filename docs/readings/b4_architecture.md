@@ -80,7 +80,7 @@ south lobby N 11'-3" (N; the middle, as drawn), the plant's E 119'-10 1/2" (E); 
 Buck R: 6" block with glazed face block on one side.  R1: four-sided, gasket, sill as Y.
 
 ## The rest of the floor (A-A-10)
-**Outer wall:** 6" block, N 208'-5" / 208'-11" and E the same, mirrored south and east (1'-7" + 2'-10" + 6" from the reference line: -1'-3" / -1'-9").  The south and east walls are *drawn* 14" further out than written: the strings govern, as at B6.
+**Outer wall:** 6" block, N 208'-5" / 208'-11" and E the same, mirrored south and east (1'-7" + 2'-10" + 6" from the reference line: -1'-3" / -1'-9").  The south and east walls are *drawn* 14" further out than written: the strings govern, as at B6.  Its west part on the south side does stand out a little, E 163'-7" to 122'-0": "Read in v2.20.6" below.
 Inside skins at the braced bays 6", as at B6.  "Glazed block" on the south wall's outer face.  Bay ends: columns' lines xx3'-7".
 **North:** between 130 and 136, 8": facing tile on the lobby's side.
 | Shaft | Along the wall | From the wall |
@@ -130,11 +130,17 @@ at a break 5/8" gypsum board (2 hour rated in a public corridor) spackled, a met
 
 **The metal edge runs round the concrete that comes through the tile too** (v2.20.5, the user).
 
-## The fire hose cabinets, read in v2.20.5 (built with their hose racks in the next round)
+## The fire hose cabinets, read in v2.20.5 (**built in v2.20.6**)
 - **Where, how wide:** A-A-11, "standpipe & hose cabinet": 2'-5" wide, by 604 (N 126'-4 1/2" - 123'-11 1/2") and by 905 (N 83'-1" - 80'-8"); the two standpipes come up in these recesses already (SL-1 at E 108'-6", N 126'-4 1/2"; SL-2 at E 98'-4", N 80'-11").
 - **How high:** A-AB-269 rev 4, detail R and elevation J (the Zone P elevator lobby): head 6'-0" over the floor, 3'-0" high, 2'-6" wide, a painted metal cabinet; its marble lobbies 2'-10" + 3'-2" = 6'-0" too.  P-A-68: the valve 5'-0" to 6'-0" over the floor.
 - **Its front:** A-AB-238 rev 9, detail Q, "head section at fire rated hose cabinet": "met. & glass door", the frame 2" on the wall's face; two angles 4 x 4 x 3/8 as its lintel (A-AB-269 R, A-AB-270 S).
-- By 905 the pipe stands 2" off the recess's east wall and 26" from its north wall; a rack straight on from it takes 33": it has to turn.
+- **As built (the user, 2026-12-28: "they are proper cabinets that have walls etc. the pipe is outside the cabinet and the hose rack is in it. the pipe tees off to connect to the rack"):** a closed steel box, back, sides, head and bottom, 11" deep (ASSUMED), through the 8" block and 3" into the chase; SL-1 and SL-2 stand behind it in their chases, a 2 1/2" branch comes in through the back to the valve, 5'-6" over the floor, its handwheel toward the door.  As much hose as the box holds (48 and 56 folds, some 95 and 110 ft; ASSUMED).  The risers are capped over the tee until B3 is built.  Stair J-4's rack at B4 as at B5 (P-A-75).
+
+## Read in v2.20.6
+- **The south wall's part that stands out** (the user: "there is a portion of the CMU that is butted outward. I'm not sure why"): A-A-10 rev 14 and A-A-12 rev 17 draw the outer wall from 348's line (E 163'-7") to the plant's stair by 336 a little further out than the rest; A-A-9 rev 9, in a cloud: "line of wall above at El. 257'-0"", from E 149'-10 1/2" on.  Its string is worn; read as 5" (it is drawn 5" to 7"): the 6" wall's inner face 1'-8" from the columns' line.  No sheet says why.  B5's wall under it now ends at El 257'-0".
+- **The A.C. fan room's louver** (the user: "is Sub3 set not ALD?"): M-A-9 rev 7 and A-A-10 have a plain fixed louver there ("louver", 9'-0" long, "top of louver frame to underside of beam above") and no A.L.D.; B6's and B5's are automatic louver dampers, noted so on M-A-2 and M-A-4.  Different on purpose.
+- **E-A-4 rev 1** (12-18-67; its southwest is older than A-A-10's): exit lights: "X" on the corridor's east wall north of Stair 3's door, its arrow to the door; "X-2" at Stair J-4 three times (over its door, outside both doors of the vestibule): **built**.  In the corridor for the MEP: flush receptacles with a flap ("single receptacle, 20 A, in flush plate with hinged flush flap", E-A-1) in the north lobby's south wall and the south corridor's south wall, a public fire alarm station on the east wall north of Stair 3, two recessed ceiling speakers (north lobby, by F.E. 50), F.E. 50's two key switches.  The fixtures FC1: their lamps "as specified": **one 40 W lamp assumed, 1,600 lm out of the lens** (two before: the user, "the lights are def too bright").
+- **Hardware sets** (A-A-6: 1, 3, 4, 5, 7, 10, 11, 12) are numbers; nothing says key or thumbturn: RULES 186.
 
 ## What stood off its strings (B4's concrete, built v2.2.21 - v2.6.1; **put on them in v2.20.1**)
 | Place | Built | Strings |

@@ -8,5 +8,7 @@ import paint from '../../data/tower_a/b4_paint.json';
 import type { World } from '../world/world';
 import { buildWalls, type Paint, type WallData } from './b6_walls';
 
-const PAINT: Paint = { ...paint, mats: ['glazed_blue', 'cmu_cream', 'concrete'], band: { el: 264 + 4 * 8 / 12, mat: 'glazed_slate' }, top: 272, room: { at: [103.583 - 128 - 8 / 12, 103.583 - 85 - 6.5 / 12, 103.583 - 118 - 5.5 / 12, 103.583 - 80 - 0.5 / 12], mat: 'spray_glaze' } };      // (A-A-4: the janitor's closet: "spray glazed coating")
+const PAINT: Paint = { ...paint, mats: ['glazed_blue', 'cmu_cream', 'concrete'], band: { el: 264 + 4 * 8 / 12, mat: 'glazed_slate' }, top: 272, room: { at: [103.583 - 128 - 8 / 12, 103.583 - 85 - 6.5 / 12, 103.583 - 118 - 5.5 / 12, 103.583 - 80 - 0.5 / 12], mat: 'spray_glaze' },
+  round: { r: 1 / 12, at: [[100.58333, 197.58333, -1, -1], [106.58333, 14.25, 1, 1], [106.58333, 80.20833, 1, -1], [106.58333, 96.08333, 1, 1]].map(([e, n, sx, sz]): [number, number, number, number] => [103.58333 - e, 103.58333 - n, sx, sz]) } };   // (the photograph, 1 WTC no. 20: "rounded at outside corners"; 1" ASSUMED)
+  // (A-A-4: the janitor's closet: "spray glazed coating")
 export function buildB4Walls(w: World): { notes: string[] } { return buildWalls(w, data as unknown as WallData, 'arch:b4w', 'B4', PAINT); }

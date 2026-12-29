@@ -101,10 +101,11 @@ NLS, NLE, NLN = N(197, 7), E(84, 10), N(205)          # the north lobby's
 LOW, HIGH = N(58, 6), N(148, 8)                       # the four doors by 504 / 505 and 1004 / 1005: 6" clear of the walls N 146'-8" and 60'-6"
 D35, DCL, D80 = by(N(108, 8), -1, 3.75), by(N(102, 1.5), -1), by(N(96, 1.5), 1)      # Stair 3, the closet, the storage south of the electric closet
 AIR = [(N(170, 2), N(164, 2), 272., TOP), (N(160, 2), N(154, 2), 272., TOP), (N(49, 2), N(43, 2), 272., TOP), (N(38, 2), N(32, 2), 272., TOP)]      # "openings in masonry wall for air transfer", from (+8'-0") to the slab (sections A, B, C)
+HOSE = [(N(126, 4.5), N(123, 11.5), FL + 3., FL + 6., 1), (N(83, 1), N(80, 8), FL + 3., FL + 6., 1)]      # v2.20.6: the two hose cabinets (A-A-11: 2'-5" wide; A-AB-269 rev 4: 3'-0" high, their head 6'-0" over the floor); what is in them: src/building/hose_station.ts
 AS = ' (E 107\'-3" / 106\'-7"); its openings over the ceiling: "openings in masonry wall for air transfer" (sections A - C)'
-W('Corridor, west wall, north leg', 'z', WC, WT, -IF, N(96, 9), FL, TOP, 0, s=f'{A10}, {A11}: {GL}' + AS, holes=[dr(HIGH)] + AIR[:2])
+W('Corridor, west wall, north leg', 'z', WC, WT, -IF, N(96, 9), FL, TOP, 0, s=f'{A10}, {A11}: {GL}' + AS, holes=[dr(HIGH), HOSE[0]] + AIR[:2])
 W('Corridor, west wall, south leg', 'z', WC, WT, N(80, 2.5), SLN, FL, TOP, 0, s=f'{A10}, {A11}: {GL}' + AS, holes=[dr(LOW)] + AIR[2:])
-W('Corridor, east wall', 'z', ET, EC, NLS, N(7, 7), FL, TOP, 0, s=f'{A10}, {A11}: {GL} (E 100\'-7" / 99\'-11"); its openings over the ceiling: for air transfer', holes=[dr(HIGH), dr(LOW), dr(D35, 3.75), dr(DCL), dr(D80)] + AIR)
+W('Corridor, east wall', 'z', ET, EC, NLS, N(7, 7), FL, TOP, 0, s=f'{A10}, {A11}: {GL} (E 100\'-7" / 99\'-11"); its openings over the ceiling: for air transfer', holes=[dr(HIGH), dr(LOW), dr(D35, 3.75), dr(DCL), dr(D80), HOSE[1]] + AIR)
 WD = by(N(96, 1), 1)                                  # the door by 803: 6" clear of the landing's tiled wall
 # (v2.20.5, the user: "its too tall": A-A-6 has a C-8 of 7'-10 1/4", but the same mark stands on A-A-13 and A-A-15 under corridor ceilings of +7'-6" and +7'-9", where such a door cannot be: 7'-0", as C-18, 2'-6" x 7'-0"; the
 #  width is the plan's own "2'-6"")
@@ -236,9 +237,16 @@ NE1, NE2 = U('159', 'E'), U('201', 'N')               # the re-entrant northeast
 JN = by(U('151', 'W'), -1)                            # J-4's outer door, 6" clear of 151's block
 R0, R1 = U('336', 'E'), E(117, 9)                     # the recess at the refrigeration plant's stair
 W('Outer wall, north, west part', 'x', -F, -O, -CR, U('133', 'E'), FL, TOP, 0, s=OW); W('Outer wall, north, east part', 'x', -F, -O, U('136', 'W'), NE1, FL, TOP, 0, s=OW, holes=[dr(JN)])
-W('Outer wall, south, down past the slab\'s edge', 'x', O + .01, F, -45., F, 262.75, FL, 0, s=OW + ': down to B6\'s, the slab stopping on the columns\' outer plates here (the user, v2.5.10: the refrigeration plant stands beyond)')
+# (v2.20.6, the user: "at the southern wall, there is a portion of the CMU that is butted outward") A-A-10 rev 14 and A-A-12 rev 17 draw it, A-A-9 rev 9 in its cloud: "line of wall above at El. 257'-0\"", from E 149'-10 1/2" on.
+# Its string is worn on both sheets: its inner face 1'-8" from the columns' line read, 6" block; drawn it stands 5" to 7" out on three sheets: 5" by the string.  It starts on 348's line.
+J0, JP, JO, JFO = E(163, 7), E(149, 10.5), O + 5 * IN, F + 5 * IN
+JW = f'{A10}, A-A-12, A-A-9 rev 9 ("line of wall above at El. 257\'-0\""): from column 348\'s line to the plant\'s stair the outer wall stands 5" further out, 6" block; glazed block on its outer face'
+W('Outer wall, south, the part standing out', 'x', JO, JFO, J0, JP, 262.75, TOP, 0, s=JW); W('Outer wall, south, the part standing out, from El 257', 'x', JO, JFO, JP, R0, 257., TOP, 0, s=JW + '; from E 149\'-10 1/2" east it starts at El 257\'-0", over the plant\'s operating platform')
+W('Recess at the plant\'s stair, west wall', 'z', R0 - .5, R0, O, JO, FL, TOP, 0, s=JW + ': its return beside 336')
+kit.cast((-45., 262.75, O - .02), (R0, FL, JO), 'The floor\'s edge run out to the wall that stands out: without it a slot of 5" would stand open down to B5 (ASSUMED: no sheet draws the edge here)')
+W('Outer wall, south, down past the slab\'s edge', 'x', O + .01, F, R0, F, 262.75, FL, 0, s=OW + ': down to B6\'s, the slab stopping on the columns\' outer plates here (the user, v2.5.10: the refrigeration plant stands beyond)')
 W('Outer wall, east', 'z', O, F, NE2, F, FL, TOP, 0, s=OW)
-W('Outer wall, south, west part', 'x', O, F, U('359', 'W'), R0, FL, TOP, 0, s=OW + '; glazed block on its outer face, toward the refrigeration plant'); W('Outer wall, south, east part', 'x', O, F, E(117, 3), F, FL, TOP, 0, s=OW + '; glazed block on its outer face, toward the refrigeration plant')
+W('Outer wall, south, west part', 'x', O, F, U('359', 'W'), J0, FL, TOP, 0, s=OW + '; glazed block on its outer face, toward the refrigeration plant'); W('Outer wall, south, east part', 'x', O, F, E(117, 3), F, FL, TOP, 0, s=OW + '; glazed block on its outer face, toward the refrigeration plant')
 for a, b in (('457', '439'), ('433', '427'), ('424', '403')): W(f'Outer wall, west, {a} - {b}', 'z', -F, -O, U(a, 'N'), U(b, 'S'), FL, TOP, 0, s=OW)
 W('Northeast corner, the wall south of 159', 'z', NE1 - .5, NE1, -IF, NE2 + .5, FL, TOP, 0, s=f'{A18}, M-A-9: 6" block, flush with 159\'s block'); W('Northeast corner, the wall west of 201', 'x', NE2, NE2 + .5, NE1, F, FL, TOP, 0, s=f'{A10}, M-A-9: 6" block, flush with 201\'s block')
 door('the space north of Stair J-4', 'x', -F, -O, JN, 3, 7, -1, 1, 'A-2 / P, 3', A18)
@@ -255,9 +263,26 @@ J3 = 'A-A-18: 3" block before the bracing (N 205\'-10" / 205\'-7")'
 for a, b in (('151', '154'), ('154', '157')): W(f'Stair J-4, north side, {a} - {b}', 'x', -JF - T3, -JF, U(a, 'E'), U(b, 'W'), FL, TOP, 0, s=J3)
 # across the two cut corners, from block to block (as B6's)
 R2 = 2 ** -.5
+def clip(q, t, v, s):
+    out = []
+    for i in range(len(q)):
+        a, b = q[i], q[(i + 1) % len(q)]; da, db = s * (a[t] - v), s * (b[t] - v)
+        if da >= -1e-9: out.append(a)
+        if (da > 1e-9 and db < -1e-9) or (da < -1e-9 and db > 1e-9): u = da / (da - db); out.append([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u])
+    return out
 def diagonal(sg, a, b, what):
     I = sg * -IF; K = CR; k = sg * .5 * 2 ** .5; P = [[-sg * K, I - k], [-sg * K, I], [I, -sg * K], [I - k, -sg * K]]
-    polys.append({'pts': [[round(v, 4) for v in p] for p in P], 'bot': FL, 'top': 271.75, 'kind': 'cmu', 'src': src(f'{A10}: the 6" wall across the {what} corner, from {a} to {b}')})
+    # (v2.20.6, the user: "opening above the NW corner?": it ended level at El 271'-9", 1'-4" under the floor's edge.  Now up to whatever concrete is over it, in pieces cut along that concrete's edges)
+    lo, hi = np.min(P, 0), np.max(P, 0); over = [b_ for b_ in B if not b_.soft and b_.lo[1] > 271 and b_.lo[1] < 273.6 and b_.lo[0] < hi[0] and b_.hi[0] > lo[0] and b_.lo[2] < hi[1] and b_.hi[2] > lo[1]]
+    xs, zs = (sorted({round(float(lo[t]), 4), round(float(hi[t]), 4)} | {round(float(v), 4) for b_ in over for v in (b_.lo[2 * t], b_.hi[2 * t]) if lo[t] < v < hi[t]}) for t in (0, 1)); n = 0
+    for x0, x1 in zip(xs, xs[1:]):
+        for z0, z1 in zip(zs, zs[1:]):
+            q = P
+            for t, v, s_ in ((0, x0, 1), (0, x1, -1), (1, z0, 1), (1, z1, -1)): q = clip(q, t, v, s_)
+            if len(q) < 3 or abs(sum(q[i][0] * q[(i + 1) % len(q)][1] - q[(i + 1) % len(q)][0] * q[i][1] for i in range(len(q)))) / 2 < 4e-4: continue
+            m = ((x0 + x1) / 2, (z0 + z1) / 2); tops = [float(b_.lo[1]) for b_ in over if b_.lo[0] < m[0] < b_.hi[0] and b_.lo[2] < m[1] < b_.hi[2]]; assert tops, ('no concrete over the wall', what, m); n += 1
+            polys.append({'pts': [[round(v, 4) for v in p] for p in q], 'bot': FL, 'top': round(min(tops), 4), 'kind': 'cmu', 'src': src(f'{A10}: the 6" wall across the {what} corner, from {a} to {b}, up to the floor over it')})
+    print(what, 'corner:', n, 'pieces')
 diagonal(1, '101', '459', 'northwest'); diagonal(-1, '301', '259', 'southeast')
 
 # ------------------------------------------------------------------------------------------------ 9. the shafts along the outer wall (each opening of the floor walled round; A-A-10's strings, SCA-4's openings)
@@ -319,6 +344,12 @@ for c, v in wraps.items():
             t = abs(q[k + i] - f) / IN
             if .1 < t < 3.24: steps[(c, 'WE'[i // 3] if k == 0 else 'NS'[i // 3], round(t, 1), srcs[q[7]][:46])] += 1
 for k in sorted(steps): print('step', *k)
+# (v2.20.6, the user: "grout around openings in the perimeter CMU where cross-bracing is visible": the faces of the wall columns' own block, which the walls' list left out: the bracing runs through its sides)
+for c in sorted(SH):
+    if len(c) == 3 and c[0] in '1234':
+        b = wraps[c][0]; x, z = (float(b.lo[0]), float(b.hi[0])), (float(b.lo[2]), float(b.hi[2]))
+        for m0, m1, o in ((z[0], z[0] + T3, -1), (z[1] - T3, z[1], 1)): kit.walls.append([f'column {c} {o}', 'x', m0, m1, *x, FL, TOP, []])
+        for m0, m1, o in ((x[0], x[0] + T3, -1), (x[1] - T3, x[1], 1)): kit.walls.append([f'column {c} {o}', 'z', m0, m1, *z, FL, TOP, []])
 kit.seal(lambda name: name.startswith(('Corridor', 'North lobby', 'South lobby', 'South pit, north')))      # (v2.20.3: the walls with the glazed block)
 # (v2.20.5, the user on Stair 3's east side at El 274: "missed an encasement": it stood there, 1/4" behind the wall's face, the strip before it part concrete, part grout and painted as block: one strip of concrete, flush)
 CASTS = [b for b in B if b6_skins.CAST.match(b.tag)]; made = 0

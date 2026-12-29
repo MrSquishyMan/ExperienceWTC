@@ -18,6 +18,7 @@ import path from 'node:path';
 import { buildSite, BENCH_SPAWN, SITE_EXTENT, gradeEl } from '../../src/scenes/site';
 import { lockOf } from '../../src/gen/door';
 import { moveOf } from '../../src/gen/lift';
+import { INK, textQuads } from '../../src/gen/lettering';
 import { dirToWorld, FACE_UV, solidAABB, faceMat, type Solid } from '../../src/world/world';
 import { solidFace } from '../../src/world/cutgeom';
 import { coatOf } from '../../src/world/spray';
@@ -52,7 +53,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
  
   glazed_blue: { base: [0.045, 0.16, 0.37], rough: 0.2 }, glazed_slate: { base: [0.095, 0.113, 0.132], rough: 0.2 }, vinyl_tile: { base: [0.05, 0.05, 0.056], rough: 0.35 }, acoustic_tile: { base: [0.72, 0.72, 0.70], rough: 0.95 },   // v2.20.2, B4's corridor
   stair_paint: { base: [0.56, 0.455, 0.27], rough: 0.4 }, stair_grey: { base: [0.088, 0.098, 0.115], rough: 0.45 }, glow_paint: { base: [0.72, 0.65, 0.32], rough: 0.5 },
-  lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
+  lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, lamp_lens: { base: [0.84, 0.85, 0.85], rough: 0.35 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
   glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 },
@@ -63,6 +64,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
 };
 const FALLBACK = { base: [0.5, 0.5, 0.5] as V3, rough: 0.8 };
 /** v2.7.5: the ground beyond the site (ASSUMED: the city around is not modelled; a plain, rough, grey-brown ground in its place) */
+for (const m of ['enamel', 'black_paint', 'sign_cream', 'sign_red', 'fa_red', 'satin_chrome']) if (PBR[m]) PBR[INK + m] = { base: PBR[m].base, rough: PBR[m].rough };   // v2.20.6: painted words (build_ways.py M_Ink: their shapes off the sheet of letters)
 PBR.ground = { base: [0.16, 0.155, 0.145], rough: 0.95 };
 
 /** v2.7.5: the scanned materials (assets/scans, Poly Haven CC0; the values of v2.7.2's mat_defs.ts): which scan, the real size of one
@@ -179,6 +181,14 @@ const profNormal = (s: Solid, l: V3, nL: V3): V3 | null => {
 
 /** a solid's built faces into B, in metres (world) */
 function addSolid(B: Grow, s: Solid, faces = s.faces, mat = s.mat) {
+  if (s.text) {   // (v2.20.6: two triangles to a letter, its place on the sheet for texture coordinates)
+    const k = [...Array(6).keys()].find(q => (faces >> q) & 1); if (k === undefined) return; const n: V3 = [0, 0, 0]; n[k >> 1] = k & 1 ? -1 : 1; const N = dirToWorld(s, n);
+    for (const q of textQuads(s)) {
+      const P = q.p.map(l => { const w = dirToWorld(s, l); return [(w[0] + s.c[0]) * FT, (w[1] + s.c[1]) * FT, (w[2] + s.c[2]) * FT] as V3; }), ids = P.map((p, j) => B.vert(p, N, q.uv[j]));
+      const e = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], out = dot(cross(e(P[1], P[0]), e(P[2], P[0])), N) > 0; if (out) { B.tri(ids[0], ids[1], ids[2]); B.tri(ids[0], ids[2], ids[3]); } else { B.tri(ids[0], ids[2], ids[1]); B.tri(ids[0], ids[3], ids[2]); }
+    }
+    return;
+  }
   const smooth = onGrade(s), top = s.c[1] + s.h[1]; if (smooth) smoothed++;
   const cf = s.cuts.length ? Array.from({ length: 6 + s.cuts.length }, (_, k) => solidFace(s.h, s.cuts, k)) : null;
   const rings = s.prof ? null : ringOf(s); if (rings || s.smooth || s.prof) rounded++;
@@ -224,11 +234,11 @@ const covers: { mesh: string; c: V3 }[] = [];
 // HEAVY triangles is split into 48 ft ones ("_h")
 const isBolt = (s: Solid) => /:(bolt|anchor|stud):(head|nut|shank|end|washer)$/.test(s.tag) && Math.max(...s.h) < 0.3;
 /** v2.17.2: a lamp's glass by its circuit: the nearest light of the list (a tube, a bulb, an EXIT sign's letters), that its breaker can darken it (WTCPlant) */
-const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.tag); if (own) return `_c_${own[1]}`; if (s.mat !== 'lamp' && s.mat !== 'exit_red') return ''; let best = 9, c = ''; for (const e of w.emitters) { const d = (e.c[0] - s.c[0]) ** 2 + (e.c[1] - s.c[1]) ** 2 + (e.c[2] - s.c[2]) ** 2; if (d < best) { best = d; c = e.circuit; } } return c && `_c_${c}`; };
+const circuitOf = (s: Solid): string => { const own = /:glow:([^:]+)$/.exec(s.tag); if (own) return `_c_${own[1]}`; if (s.mat !== 'lamp' && s.mat !== 'lamp_lens' && s.mat !== 'exit_red') return ''; let best = 9, c = ''; for (const e of w.emitters) { const d = (e.c[0] - s.c[0]) ** 2 + (e.c[1] - s.c[1]) ** 2 + (e.c[2] - s.c[2]) ** 2; if (d < best) { best = d; c = e.circuit; } } return c && `_c_${c}`; };
 const blockKey = (s: Solid, b: number) => `${nameOf(s.tag)}__${s.mat}__${Math.floor(s.c[0] / b)}_${Math.floor(s.c[1] / b)}_${Math.floor(s.c[2] / b)}${circuitOf(s)}`;
 // v2.15.15: the doors (WTCDoor): each group of pieces that moves as one (a leaf with all that is fixed to it, a closer's two arms) a mesh for each of its materials, about its own
 // pivot; where that pivot is and how it is turned at 24 steps of the opening, in Unreal's centimetres, axes and degrees
-const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3 } | null; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; roll: number; car: boolean }[] }[] = [];
+const STEPS = 24, onDoors = new Set<Solid>(), doors: { label: string; layer: string; hinge: V3; reach: number; closer: boolean; locked: string; mate: number; lift: boolean; lock: { at: V3; out: V3; back: V3 } | null; valve: { axis: V3; turns: number; rest: number; push: number } | null; start: boolean; plant: { id: string; kind: string; system: string; normal: boolean } | null; movers: { meshes: string[]; solid: boolean; at: V3[]; yaw: number[]; press: number; roll: number; car: boolean }[] }[] = [];
 const doorMeshes: { mesh: string; c: V3; yaw: number; leaf: boolean }[] = [], toUE = (p: V3): V3 => [p[0] * 30.48, p[2] * 30.48, p[1] * 30.48];
 w.doors.forEach((d, i) => {
   const k = d.lock ? lockOf(d) : null;
@@ -241,7 +251,7 @@ w.doors.forEach((d, i) => {
   });
   doors.push({ label: d.label, layer: nameOf(d.leaf.tag), hinge: toUE(d.hinge), reach: (d.reach ?? 3) * 30.48, closer: !!d.closer, locked: d.locked, mate: d.mate ? w.doors.indexOf(d.mate) : -1, lift: !!d.lift, movers,
     // v2.15.23: the key cylinder (the leaf shut) and the valves' wheels
-    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0, push: (d.valve.push ?? 0) * 30.48 } : null,
+    lock: k ? { at: toUE(k.at), out: [k.out[0], k.out[2], k.out[1]], back: k.back ? toUE(k.back) : [0, 0, 0] } : null, valve: d.valve ? { axis: [d.valve.axis[0], d.valve.axis[2], d.valve.axis[1]], turns: d.valve.turns, rest: d.valve.rest ?? 0, push: (d.valve.push ?? 0) * 30.48 } : null,
     // v2.17.0: how it stands at the start; its place in the plant (WTCPlant)
     start: !!d.valve && d.open > 0.5, plant: d.plant ? { id: d.plant.id, kind: d.plant.kind, system: d.plant.system, normal: d.plant.normal } : null });
 });

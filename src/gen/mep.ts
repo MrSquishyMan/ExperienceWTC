@@ -207,7 +207,7 @@ export function hangAll(w: World): string {
   let clips = 0, rods = 0; CLIPLESS.length = 0;
   for (const q of L) {
     if (q.clip) { const n = w.solids.length; if (clipOn(q)) { done++; for (let k = n; k < w.solids.length; k++) take(w.solids[k]); continue; } if (q.clip === 'only') continue; rods++; CLIPLESS.push(`${q.tag} ${q.p.map(v => v.toFixed(1)).join(',')}`); }
-    let ok = false; const from0 = w.solids.length, H = inch(1.6), K = worldKit(w, q.src, q.tag), y0 = q.p[1] - (q.pipe ?? q.b / 2), fl = floorY(q.p[0], y0 + 0.01, q.p[2]), gap = y0 - fl, up = top(q.p[0], q.p[1], q.p[2]) - q.p[1];
+    let ok = false; const from0 = w.solids.length, H = inch(1.625), K = worldKit(w, q.src, q.tag), y0 = q.p[1] - (q.pipe ?? q.b / 2), fl = floorY(q.p[0], y0 + 0.01, q.p[2]), gap = y0 - fl, up = top(q.p[0], q.p[1], q.p[2]) - q.p[1];
     if (q.only === 'post') ok = post(q, 8); else if (q.only !== 'hung' && gap < (q.pipe ? LOW_PIPE : LOW_DUCT) && gap < up) ok = q.pipe ? (q.pipe > THICK && pier(q)) || post(q, 5) : stand(q);
     if (!ok) for (const o of [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2, 2.5, -2.5, 3, -3]) {
       if (o < q.from || o > q.to || q.skip?.some(v => o > v[0] && o < v[1])) continue; const p = add(q.p, q.d, o), y = p[1] - q.b / 2;
@@ -219,10 +219,16 @@ export function hangAll(w: World): string {
         const hz = Math.hypot(q.d[0], q.d[2]), slant = hz < 0.9999; clevis(K, p, q.side, slant ? [q.d[0] / hz, 0, q.d[2] / hz] : q.d, slant ? (r + inch(0.75) * Math.abs(q.d[1])) / hz : r, t); ok = true; break;   // (on a slope the strap stands upright, wider by what the pipe rises through it)
       }
       const e = q.a / 2 + inch(3), rods = [1, -1].map(s => add(p, q.side, s * (q.a / 2 + inch(2)))), tops = rods.map(c => top(c[0], p[1], c[2])); if (tops.some(t => t === Infinity)) continue;
-      if (!free(box([p[0], y - H / 2 - inch(0.15), p[2]], q.side, [0, 1, 0], q.d, [e, H / 2 + inch(0.15) - inch(0.01), inch(0.8)]))) continue;
+      if (!free(box([p[0], y - H / 2 - inch(0.15), p[2]], q.side, [0, 1, 0], q.d, [e, H / 2 + inch(0.15) - inch(0.01), H / 2]))) continue;
       if (rods.some((c, k) => !free(box([c[0], (y + tops[k]) / 2, c[2]], [1, 0, 0], [0, 1, 0], [0, 0, 1], [inch(0.4), (tops[k] - y) / 2 - inch(0.02), inch(0.4)])))) continue;
-      K.prism([p[0], y, p[2]], q.side, [0, 1, 0], q.d, [[-e, -H], [e, -H], [e, -H + inch(0.2)], [-e, -H + inch(0.2)]], -inch(0.8), inch(0.8), 'galv_deck', 'a hanger\'s angle (ASSUMED)', 'hanger'); K.prism([p[0], y, p[2]], q.side, [0, 1, 0], q.d, [[-e, -H + inch(0.2)], [e, -H + inch(0.2)], [e, 0], [-e, 0]], inch(0.6), inch(0.8), 'galv_deck', 'a hanger\'s angle (ASSUMED)', 'hanger');
-      rods.forEach((c, k) => { K.turn([c[0], 0, c[2]], 'y', [[y - H + inch(0.2), inch(0.19)], [tops[k], inch(0.19)]], 'galv_deck', 'a hanger\'s rod (ASSUMED)', 'hanger'); K.turn([c[0], 0, c[2]], 'y', [[y - H - inch(0.3), inch(0.4)], [y - H, inch(0.4)]], 'galv_deck', 'its nut', 'hanger'); }); ok = true; break;
+      if (rods.some(c => [[-H - inch(0.4), inch(0.36)], [inch(0.23), inch(0.21)]].some(([m, hh]) => !free(box([c[0], y + m, c[2]], q.side, [0, 1, 0], q.d, [inch(0.82), hh, H / 2 + inch(0.02)]))))) continue;   // (its washers and nuts, over and under the strut)
+      // v2.20.6 (the user: "hanging things should be done with strut, not angle iron"): a length of strut, 1 5/8" square, No. 12 metal, its open side up: the duct lies on its two turned-in lips; a square washer and a nut over and under it at each rod
+      const C = 'a hanger\'s strut channel, 1 5/8" x 1 5/8" (ASSUMED)', h = H / 2, g = inch(0.109), O: V3 = [p[0], y, p[2]], bar = (P: P2[]) => K.prism(O, q.d, [0, 1, 0], q.side, P, -e, e, 'galv_deck', C, 'hanger');
+      bar([[-h, -H], [h, -H], [h, -H + g], [-h, -H + g]]);
+      for (const s of [1, -1]) { bar([[s * h, -H + g], [s * (h - g), -H + g], [s * (h - g), -g], [s * h, -g]]); bar([[s * h, -g], [s * (h - inch(0.375)), -g], [s * (h - inch(0.375)), 0], [s * h, 0]]); bar([[s * (h - inch(0.375)), -g], [s * (h - inch(0.375) + g), -g], [s * (h - inch(0.375) + g), -inch(0.28)], [s * (h - inch(0.375)), -inch(0.28)]]); }
+      rods.forEach((c, k) => { const R = (st: P2[], what: string) => K.turn([c[0], 0, c[2]], 'y', st, 'galv_deck', what, 'hanger'), W = (a: number, b: number) => K.prism([c[0], y, c[2]], q.d, [0, 1, 0], q.side, [[-h, a], [h, a], [h, b], [-h, b]], -inch(0.8), inch(0.8), 'galv_deck', 'its square washer', 'hanger');
+        R([[y - H - inch(0.75), inch(0.17)], [y - H - inch(0.72), inch(0.19)], [y - H - inch(0.45), inch(0.19)]], 'a hanger\'s rod (ASSUMED)'); R([[y + inch(0.45), inch(0.19)], [tops[k], inch(0.19)]], 'a hanger\'s rod (ASSUMED)');
+        W(-H - inch(0.13), -H); W(0, inch(0.13)); R([[y - H - inch(0.45), inch(0.38)], [y - H - inch(0.13), inch(0.38)]], 'its nut'); R([[y + inch(0.13), inch(0.38)], [y + inch(0.45), inch(0.38)]], 'its nut'); }); ok = true; break;
     }
     if (!ok && q.pipe) ok = post(q, 5);   // (no way up: a stand on the slab it runs over, under 5'-0" of it)
     if (ok) done++; else { none++; if (NONE.length < 400) NONE.push(`${q.tag} ${q.p.map(v => v.toFixed(1)).join(',')}`); } for (let k = from0; k < w.solids.length; k++) take(w.solids[k]);

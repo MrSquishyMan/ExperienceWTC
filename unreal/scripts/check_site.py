@@ -44,9 +44,10 @@ def check():
         nan = m.get_num_nanite_triangles() if m.has_valid_nanite_data() else 0; col = str(sms.get_collision_complexity(m))
         if not nan: bad.append(f'{name}: no Nanite mesh')
         kind = (name.split('__') + ['', ''])[3]; flat = 'flat' in kind; bolt = 'bolt' in kind or flat   # (v2.18.5: `flat`: painted words, as a bolt, and without a shadow)  # v2.14.2: bolts and studs: no rays, no collision, drawn to 300 ft
-        if flat and c.get_editor_property('cast_shadow'): bad.append(f'{name}: painted words throw a shadow')
+        ink = b['mat'].startswith('ink_')   # (v2.20.6: painted words, those on moving pieces too)
+        if (flat or ink) and c.get_editor_property('cast_shadow'): bad.append(f'{name}: painted words throw a shadow')
         if ('SIMPLE_AS_COMPLEX' if bolt else 'COMPLEX_AS_SIMPLE') not in col: bad.append(f'{name}: collision {col}')
-        if (bolt or b['mat'] in ('lamp', 'exit_red')) == c.get_editor_property('visible_in_ray_tracing') or bolt != (c.get_editor_property('ld_max_draw_distance') > 0): bad.append(f'{name}: rays or drawing distance not as for {"a bolt" if bolt else "the rest"}')
+        if (bolt or ink or b['mat'] in ('lamp', 'lamp_lens', 'exit_red', 'glass')) == c.get_editor_property('visible_in_ray_tracing') or bolt != (c.get_editor_property('ld_max_draw_distance') > 0): bad.append(f'{name}: rays or drawing distance not as for {"a bolt" if bolt else "the rest"}')
         bs, ns = sms.get_lod_build_settings(m, 0), sms.get_nanite_settings(m)
         found[name] = {'nanite': nan, 'tris': m.get_num_triangles(0), 'verts': sms.get_number_verts(m, 0), 'box': [round(v, 2) for v in (box.min.x, box.min.y, box.min.z, box.max.x, box.max.y, box.max.z)],
                        'at': [round(v, 2) for v in (o.x, o.y, o.z)], 'mat': path, 'class': a.get_class().get_name(), 'folder': str(a.get_folder_path()),

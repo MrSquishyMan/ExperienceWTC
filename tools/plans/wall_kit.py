@@ -99,13 +99,13 @@ class Walls:
         LO, HI = np.array([p[0] for p in P]), np.array([p[1] for p in P]); new, area = [], 0.
         for name, axis, n0, n1, u0, u1, bot, top, holes in self.walls:
             k, u = (2, 0) if axis == 'x' else (0, 2)
-            for way in (-1, 1):
+            for way in ((-1, 1) if not name.startswith('column ') else (int(name.split()[2]),)):      # (a column's block: its outer faces alone)
                 fl = tiled(name); f = (n0 if way < 0 else n1) - way * (0 if fl else IN / 8); lo, hi = np.zeros(3), np.zeros(3)
                 lo[u], hi[u], lo[1], hi[1] = u0, u1, bot, top; lo[k], hi[k] = sorted((f, f - way * deep)); near = np.where(((LO < hi - 1e-4) & (HI > lo + 1e-4)).all(1))[0]; ax = []
-                obs = [(LO[i], HI[i], P[i][2]) for i in near] + [(a, b, None) for a, b in new if (a < hi - 1e-4).all() and (b > lo + 1e-4).all()]
+                obs = [(LO[i], HI[i], P[i][2]) for i in near if not (name.startswith('column ') and P[i][2] is not None and P[i][2].tag == 'column')] + [(a, b, None) for a, b in new if (a < hi - 1e-4).all() and (b > lo + 1e-4).all()]
                 for h in holes: a, b = lo.copy(), hi.copy(); a[u], b[u], a[1], b[1] = h[0], h[1], h[2], h[3] + LT; obs.append((a, b, None))
                 for t in range(3):
-                    v = sorted({float(lo[t]), float(hi[t])} | {float(q) for o in obs for q in (o[0][t], o[1][t]) if lo[t] < q < hi[t]}); c = [v[0]]
+                    v = sorted({float(lo[t]), float(hi[t])} | {float(q) for o in obs for q in (o[0][t], o[1][t]) if lo[t] < q < hi[t]} | ({float(q) for o in obs if t != u and o[2] is not None and o[2].tag.startswith('brace') and o[0][k] < lo[k] - .1 and o[1][k] > hi[k] + .1 for q in (np.arange(max(lo[1], o[0][1]), min(hi[1], o[1][1]), IN / 2)[1:] if t == 1 else [f - way * IN / 2, f - way * IN])})); c = [v[0]]   # (v2.20.6: beside a slanted brace in steps of 1/2", up and in)
                     for q in v[1:]:
                         if q - c[-1] > 1.5e-3: c.append(q)
                     c[-1] = float(hi[t]); ax.append(np.array(c))

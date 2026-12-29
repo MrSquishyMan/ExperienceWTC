@@ -87,6 +87,8 @@ export interface Solid extends Required<Omit<SolidDef, 'tag' | 'texel' | 'axes' 
   /** v2.18.1 (the user: the round pipes' flat facets): a flat piece of something round: the true normal at a point of its surface (world, ft), given the piece's own flat one; the game shades with it
    *  (tools/unreal/export.ts); null: this face is flat.  Turned pieces need none: the export sees by their ring of cuts that they are round */
   smooth?: (P: V3, N: V3) => V3 | null;
+  /** v2.20.6: a painted or printed line of words, drawn from the sheet of letters (src/gen/lettering.ts textQuads): where it starts, its way along and up, each as long as a letter is high (the piece's own axes, ft) */
+  text?: { t: string; o: V3; u: V3; v: V3 };
   /** v2.18.4 (the user's flash tank: a dished end in facets): a turned piece: its axis is its own third axis, `off` from its middle along the first; how fast its radius falls along it.  The export shades
    *  it round, and over the edge to the next piece on the same axis as one surface */
   flat?: boolean;   // v2.18.5 (the user: "all text can be 2D" but on metal plates and raised signs): painted or printed: its front face alone, no shadow of its own

@@ -16,3 +16,5 @@ Made by `tools/materials/scan_import.py` from Poly Haven scans (https://polyhave
 | sfrm_* | sprayed mineral fibre, made by the project's own scripts (page_textures.py, unreal_scans.py) | |
 
 `_a` albedo (sRGB), `_n` normal (OpenGL), `_d` R = ambient occlusion, G = roughness; rows bottom-up. `scans.json`: what the import did.
+
+**The letters** (`assets/page/letters.webp`, `unreal/letters.png`, `data/letters.json`; v2.20.6, `tools/plans/letter_sheet.py`): made from Roboto Bold (Christian Robertson, Google; Apache License 2.0), read from the Unreal Engine install.

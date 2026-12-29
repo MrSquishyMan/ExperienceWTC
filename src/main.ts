@@ -425,7 +425,7 @@ const eyeOf = (app: App): V3 => { const p = app.player!.cam.position; return [p.
 /** v2.15.23: the door whose key cylinder is under the middle of the view (within 2 1/2") */
 function lockAt(app: App, d: Door): Door | null {
   const hit = app.player?.pick(), k = lockOf(d); if (!hit || !k) return null; const e = eyeOf(app), v = app.player!.cam.getWorldDirection(new THREE.Vector3());
-  return Math.hypot(e[0] + v.x * hit.t - k.at[0], e[1] + v.y * hit.t - k.at[1], e[2] + v.z * hit.t - k.at[2]) < 2.5 / 12 ? k.door : null;
+  return [k.at, k.back].some(a => a && Math.hypot(e[0] + v.x * hit.t - a[0], e[1] + v.y * hit.t - a[1], e[2] + v.z * hit.t - a[2]) < 2.5 / 12) ? k.door : null;
 }
 /** v2.19.10: the trench cover under the middle of the view */
 function coverAt(app: App) { const h = app.player?.pick(); return h && app.covers?.of(h.solid); }

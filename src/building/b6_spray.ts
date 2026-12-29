@@ -10,11 +10,13 @@ import { solidAABB } from '../world/world';
 import HOLD from '../../data/tower_a/b6_spray.json';
 const SPRAYED = /^(str:b[45]|str:wls|str:plz|strut|brace|col:core:704):/, NOT = /:(stud|clip$)|^str:b5:post:/, BOT = 241.9 - 302, SOFFIT = 262.8 - 302, B3S = 273.3 - 302, FLOOR = 264.05 - 302;   // B4's slab: El 262.75 to 264
 export const sprayKey = (s: Solid) => `${s.tag}@${s.c.map(v => Math.round(v * 100)).join(',')}`;
+/** v2.20.6 (the user: "cross bracing on b4 will be needing fireproofing- only those open to the room or shafts, if they are directly enclosed by CMU on both sides then they do not"): the bracing's pieces that B4's air reaches (tools/plans/b6_spray.ts) */
+const OPEN4 = new Set((HOLD as unknown as { open4?: string[] }).open4 ?? []);
 /** what a piece would have, before the faces against walls are taken off; null: not sprayed */
-export function sprayOf(s: Solid): { t: number; top?: number } | null {
+export function sprayOf(s: Solid, seek = false /* the generator's: any bracing at B4 */): { t: number; top?: number } | null {
   if (!/^steel/.test(s.mat) || !SPRAYED.test(s.tag) || NOT.test(s.tag) || Math.max(Math.abs(s.c[0]), Math.abs(s.c[2])) > 106) return null;
-  const b = solidAABB(s); if (b.max[1] < BOT || b.min[1] > SOFFIT) return null;
-  return { t: (/^(brace|col)/.test(s.tag) ? 1.1875 : 0.5) / 12, ...(b.max[1] > FLOOR ? { top: /^col:core:704:/.test(s.tag) ? B3S : SOFFIT } : {}) };
+  const b = solidAABB(s); if (b.max[1] < BOT || b.min[1] > SOFFIT && !(/^brace/.test(s.tag) && b.min[1] < B3S - 1 && (seek || OPEN4.has(sprayKey(s))))) return null;   // (the webs between a brace's plates begin over B4's floor)
+  return { t: (/^(brace|col)/.test(s.tag) ? 1.1875 : 0.5) / 12, ...(b.max[1] > FLOOR ? { top: /^col:core:704:/.test(s.tag) || /^brace/.test(s.tag) && OPEN4.has(sprayKey(s)) ? B3S : SOFFIT } : {}) };
 }
 export function sprayB6(w: World): { notes: string[] } {
   const H = HOLD.hold as Record<string, number>; let n = 0;

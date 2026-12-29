@@ -86,7 +86,7 @@ def steps():
         check(f'{name}: locked at its cylinder it opens from neither side', used and keyed and not no and shut == 0 and there and forced == 0 and not out and opened == 0 and hint == 'locked', f'{hint!r}; on the cylinder {used}, keyed {keyed}; from its side {no}, {shut:.2f}; from the other {out}, {opened:.2f}')
         stand(*AWAY); yield 1.2
         if a.is_opening(): a.toggle()
-        yield 1.4; aim(at(1, bent)); yield 0.3; pawn.use(); check(f'{name}: and unlocked again', not a.is_keyed() and a.get_open() == 0, f'keyed {a.is_keyed()}, {a.get_open():.2f}')
+        kb = d['lock'].get('back') or [0, 0, 0]; two = any(kb); p = at(-1 if two else 1, bent); yield 1.4; pawn.set_eye_at(unreal.Vector(*p), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*p), unreal.Vector(*(kb if two else k)))); yield 0.3; pawn.use(); check(f'{name}: and unlocked again' + (' from its other side' if two else ''), not a.is_keyed() and a.get_open() == 0, f'keyed {a.is_keyed()}, {a.get_open():.2f}')
     # the standpipes' valves: the wheel turns, and turns back
     for i, d in enumerate(info):
         if not d.get('valve') or d.get('start') or (d.get('plant') or {}).get('kind', 'valve') != 'valve': continue   # (the plant's, open to begin with: scripts/plant.py)

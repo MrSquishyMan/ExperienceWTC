@@ -4,7 +4,7 @@
 //   v2.19.2 (the user's items 15, 16, 20): a base of channels with a beam under everything that bears on it, plates and bolts, open springs down to the pad or the floor, whichever is under them; slide rails across the
 //   shaft; the motor's sheave, V-belts, a guard with a face of expanded metal on legs; the wheel fills its housing as such wheels do (its tips 1.16 x the schedule's wheel, up to the cones: the user's "too small").
 //   The wheel's blades (12, backward), bearings, pedestals, guards, motors by horsepower, isolators: as such fans have them, ASSUMED.
-import { letter, textWidth } from './lettering';
+import { printed, textWidth } from './lettering';
 import type { V3 } from '../core/math';
 import type { Solid, World } from '../world/world';
 import { motorBody } from './motor';
@@ -203,7 +203,7 @@ export function buildFan(w: World, f: FanDef): FanOut {
           if (ok) { const v = Math.abs(f.at[1] + y + ht / 2 - f.pad - 5.2) + 0.3 * Math.abs(d); if (!best || v < best.v) best = { v, d, y, hs, h: ht }; } } if (best) break; } if (best) break; }
     if (!best) throw new Error(`${f.label}: no room for its name on its side`);
     const zw = K.f.d as V3, ew: V3 = [-s * K.f.z[0], 0, -s * K.f.z[2]], KS = new Kit(w, { o: K.at(s * W / 2, best.y + best.h, best.d), z: zw, y: [0, 1, 0], d: ew }, f.src, f.tag), flip = -ew[2] * zw[0] + ew[0] * zw[2] < 0; let y = 0;
-    best.hs.forEach((h, k) => { y -= h; letter(KS, S[k], 0, y, h, i(0.07), 'black_paint', 'its name, stencilled', 'stencil', flip); y -= h * 0.55; });
+    best.hs.forEach((h, k) => { y -= h; printed(KS, S[k], 0, y, h, 'black_paint', 'its name, stencilled', 'stencil', flip); y -= h * 0.55; });
   }
   const o = rot([(U0 + U1) / 2, H]), dr = rot([0, 1]); return { outlet: K.at(0, o[1], o[0]), dir: K.dir(0, dr[1], dr[0]), len: 1.06 * D, width: W, rotor, W };
 }

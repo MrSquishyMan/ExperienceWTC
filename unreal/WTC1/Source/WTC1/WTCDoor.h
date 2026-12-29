@@ -110,6 +110,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	FVector LockOut = FVector::ZeroVector;
 
+	/** v2.20.6: the same bolt's thumbturn or second cylinder on the leaf's other face, the leaf shut (zero: none) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
+	FVector LockBack = FVector::ZeroVector;
+
 	/** v2.15.23: no door but a valve's handwheel: E turns it Turns times about ValveAxis (0: a door) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	FVector ValveAxis = FVector::ZeroVector;

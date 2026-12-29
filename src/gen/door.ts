@@ -19,7 +19,7 @@ export interface Door {
   closer?: boolean; reach?: number; held?: number; shutting?: boolean;
   /** v2.15.23 (the user: "click the lock to lock/unlock"): its key cylinder, in the leaf's own frame: its middle and the way it faces; keyed: it is locked: it opens
    *  from neither side, by knob or crossbar, until the cylinder unlocks it (v2.18.4, the user) */
-  lock?: { at: V3; out: V3 }; keyed?: boolean;
+  lock?: { at: V3; out: V3; /** v2.20.6: the same bolt's thumbturn or second cylinder, on the leaf's other face */ back?: V3 }; keyed?: boolean;
   /** v2.15.23: no door but a valve's handwheel: E turns it, `turns` times about `axis` from shut to open (the game; the page has it at rest) */
   valve?: { axis: V3; turns: number; /** v2.17.2: 1: it is built as it stands open (on): a switch's or a breaker's handle */ rest?: 1; /** v2.18.2: a button: how far (ft) it goes in along `axis` instead of turning */ push?: number };
   /** v2.16.0: an elevator's door: its car's controls move it (src/gen/lift.ts), no hand; hold: STOP is pushed in: it stays where it is */
@@ -36,7 +36,7 @@ export function mover(w: World, from: World, at: Mover['at']): Mover {
   for (const q of from.solids) {
     const s = w.solid({ c: q.c, h: q.h, axes: q.basis, cuts: q.cuts, mat: q.mat, collide: q.collide, seams: q.seams, dynamic: true, src: q.src, tag: q.tag, texel: q.texel });
     if (s.id >= 0) { if (lead < 0) lead = s.id; s.lead = lead; }
-    s.own = s.basis; s.faces = q.faces; if (q.prof) s.prof = { ...q.prof }; parts.push({ s, o: q.c });
+    s.own = s.basis; s.faces = q.faces; if (q.text) s.text = q.text; if (q.flat) s.flat = true; if (q.glass) { s.glass = true; s.occluder = false; } if (q.prof) s.prof = { ...q.prof }; parts.push({ s, o: q.c });
     s.c = carried(q.c, p, yaw); s.yaw = yaw; s.basis = turned(s.own, yaw);
   }
   return { parts, at };
@@ -51,8 +51,8 @@ export function placeDoor(d: Door, move?: (id: number, c: V3, yaw: number) => vo
   }
 }
 /** the door's key cylinder (its own, or its mate's): where it is now, the way it faces */
-export function lockOf(d: Door): { door: Door; at: V3; out: V3 } | null {
-  const k = d.lock ? d : d.mate?.lock ? d.mate : null; if (!k) return null; const { p, yaw } = k.movers[0].at(k.open); return { door: k, at: carried(k.lock!.at, p, yaw), out: carried(k.lock!.out, [0, 0, 0], yaw) };
+export function lockOf(d: Door): { door: Door; at: V3; out: V3; back: V3 | null } | null {
+  const k = d.lock ? d : d.mate?.lock ? d.mate : null; if (!k) return null; const { p, yaw } = k.movers[0].at(k.open); return { door: k, at: carried(k.lock!.at, p, yaw), out: carried(k.lock!.out, [0, 0, 0], yaw), back: k.lock!.back ? carried(k.lock!.back, p, yaw) : null };
 }
 /** locked and shut: from either side */
 export function lockedShut(d: Door): boolean { return !!lockOf(d)?.door.keyed && d.open === 0; }

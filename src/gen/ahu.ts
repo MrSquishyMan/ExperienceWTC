@@ -6,7 +6,7 @@ import { World } from '../world/world';
 import type { Plane } from '../world/cutgeom';
 import { mover } from './door';
 import { Kit } from './kit';
-import { letter, textWidth } from './lettering';
+import { printed, textWidth } from './lettering';
 import type { P2 } from './plate';
 import { barOf, ribLater } from './ribs';
 
@@ -74,7 +74,7 @@ export function buildCasing(w: World, f: Casing) {
       const D = f.doors.filter(d => d.side === 'end'); if (!D.length) return undefined; const E: [number, number][] = [[b0(aE, false) + i(4), D[0].at - D[0].w / 2 - i(6)], [D[0].at + D[0].w / 2 + i(6), b1(aE, false) - i(4)]], [l, r] = E.sort((p, q) => q[1] - q[0] - p[1] + p[0])[0], L = Math.min(r - l, 4.5), m = Math.abs(D[0].at - l) < Math.abs(D[0].at - r) ? l + L / 2 : r - L / 2;
       endLabel = [m - L / 2, m + L / 2]; return { s: 0 as 0 | 1, p: [m, 0, aE] as V3, dir: [1, 0, 0] as V3, out: [0, 0, 1] as V3, L, m: -99, y1: 0 }; })();
     if (at) { for (let k = seams.length - 1; k >= 0; k--) if (seams[k].s === at.s && Math.abs(seams[k].mid - at.m) < at.L * 0.45) seams.splice(k, 1); const z: V3 = at.dir, E: V3 = [-at.out[0], 0, -at.out[2]], W = (v: V3): V3 => [K.f.z[0] * v[0] + K.f.d[0] * v[2], v[1], K.f.z[2] * v[0] + K.f.d[2] * v[2]], zw = W(z), ew = W(E), flip = -ew[2] * zw[0] + ew[0] * zw[2] < 0, G = new Kit(w, { o: K.at(at.p[0], f.base + 5.3, at.p[2]), z: zw, y: [0, 1, 0], d: ew }, f.src, f.tag);
-      let y = 0; f.stencil.forEach((t, k) => { const hh = Math.min(i(k ? 2.6 : 4.2), (at.L - i(7)) / textWidth(t)); y -= hh; letter(G, t, 0, y, hh, i(0.07), 'black_paint', 'its name, stencilled', 'stencil', flip); y -= hh * 0.55; }); }
+      let y = 0; f.stencil.forEach((t, k) => { const hh = Math.min(i(k ? 2.6 : 4.2), (at.L - i(7)) / textWidth(t)); y -= hh; printed(G, t, 0, y, hh, 'black_paint', 'its name, stencilled', 'stencil', flip); y -= hh * 0.55; }); }
   }
   const own = sheet;
   for (const q of seams) ribLater(w, { bars: [{ K, O: q.c, A: q.dir, B: q.out, L: Y, poly: [[-i(0.1), 0], [i(0.1), 0], [i(0.1), i(1)], [-i(0.1), i(1)]], l0: f.base, l1: q.h, mat: MT, what: 'its casing, a side: an angle up its middle', tag: 'rib' }], tries: [0, 0.25, -0.25, 0.5, -0.5].map(v => [q.dir[0] * v, 0, q.dir[2] * v] as V3), cope: true, own });

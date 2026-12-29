@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 IMPORT = os.path.join(HERE, 'import')
 GLB, PART, PLAN, BUILT = (os.path.join(IMPORT, *p) for p in (('site.glb',), ('part', 'site.glb'), ('plan.json',), ('built.json',)))
 MAP = os.path.join(HERE, 'WTC1', 'Content', 'Maps', 'Site.umap')
+MESHES = os.path.join(HERE, 'WTC1', 'Content', 'Site', 'site', 'StaticMeshes')   # (what the build itself made: git holds none of it)
 MOST = 0.6   # over this share of the triangles changed: every block again (as quick, and nothing old is left)
 
 class Glb:
@@ -44,6 +45,15 @@ def recipe(info, engine):
     for f in sorted(os.listdir(tex)): h.update(f.encode()); h.update(hashlib.sha1(open(os.path.join(tex, f), 'rb').read()).digest())
     return h.hexdigest()
 
+def parts_of(info, engine):
+    """v2.20.6: the recipe in its parts, so that a material that is only added does not have every block made again (45 minutes for one pane of glass): what it is made of, each scan, each material"""
+    sha = lambda b: hashlib.sha1(b).hexdigest(); tex = os.path.join(IMPORT, 'textures')
+    return {'how': sha(open(os.path.join(HERE, 'scripts', 'build_site.py'), 'rb').read().replace(b'\r\n', b'\n') + str(engine).encode()), 'scans': {f: sha(open(os.path.join(tex, f), 'rb').read()) for f in sorted(os.listdir(tex))},
+            'materials': {k: sha(json.dumps(v, sort_keys=True).encode()) for k, v in info['materials'].items()}, 'scanned': sorted(k for k, v in info['materials'].items() if v.get('scanned'))}
+def only_added(old, new):
+    """the same script, scans and materials as before, but for new materials without a scan of their own (those come in with the import; a scanned one's instance is made by a full build alone)"""
+    return bool(old) and old['how'] == new['how'] and old['scans'] == new['scans'] and old['scanned'] == new['scanned'] and all(new['materials'].get(k, v) == v for k, v in old['materials'].items())
+
 def write_part(glb, names, path):
     """a GLB with these meshes alone, their bytes as they are in the whole one"""
     mats = sorted({glb.meshes[n]['material'] for n in names}); J = {k: glb.j[k] for k in ('asset', 'scene')}
@@ -66,10 +76,10 @@ def write_part(glb, names, path):
         for c in chunks: f.write(c)
 
 def plan(engine, full=False):
-    info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8')); glb = Glb(GLB); B = blocks(glb, info); r = recipe(info, engine)
+    info = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8')); glb = Glb(GLB); B = blocks(glb, info); r = recipe(info, engine); parts = parts_of(info, engine)
     old = json.load(open(BUILT, encoding='utf-8')) if os.path.exists(BUILT) else None
-    why = ('asked for' if full else 'no finished build to compare with' if not old or not os.path.exists(MAP) else 'the recipe changed (the build script, the materials, the scans or the engine)' if old['recipe'] != r else '')
-    p = {'full': bool(why), 'recipe': r, 'blocks': B}
+    why = ('asked for' if full else 'no finished build to compare with' if not old or not os.path.exists(MAP) else 'the recipe changed (the build script, the materials, the scans or the engine)' if old['recipe'] != r and not only_added(old.get('parts'), parts) else '')
+    p = {'full': bool(why), 'recipe': r, 'parts': parts, 'blocks': B}
     if not why:
         O = old['blocks']; new = [n for n in B if B[n]['hash'] != O.get(n)]; gone = [n for n in O if n not in B]
         share = sum(B[n]['tris'] for n in new) / sum(b['tris'] for b in B.values())
@@ -77,10 +87,14 @@ def plan(engine, full=False):
         else:
             probes = [n for n in B if n.startswith('axisprobe_')]; imp = sorted({*new, *probes}); write_part(glb, imp, PART)
             p.update(imported=imp, gone=gone); print(f'{len(new)} of {len(B)} blocks changed ({100 * share:.1f}% of the triangles), {len(gone)} gone: those alone')
+            # v2.20.6: their old files are taken off the disk here, before the editor starts: inside it each is deleted by itself, 1.4 s apiece (3,200 of them: 75 minutes; the level's own pieces that hold them go first of all, build_site.py new_level)
+            old = [f for f in (os.path.join(MESHES, n + '.uasset') for n in sorted({*imp, *gone})) if os.path.exists(f)]
+            for f in old: os.remove(f)
+            print(len(old), 'old pieces taken off the disk')
     if why: print(f'every block ({len(B)}): {why}')
     json.dump(p, open(PLAN, 'w', encoding='utf-8'))
     if os.path.exists(BUILT): os.remove(BUILT)
     return p
 
 def done(p):
-    json.dump({'recipe': p['recipe'], 'blocks': {n: b['hash'] for n, b in p['blocks'].items()}}, open(BUILT, 'w', encoding='utf-8'), indent=0)
+    json.dump({'recipe': p['recipe'], 'parts': p['parts'], 'blocks': {n: b['hash'] for n, b in p['blocks'].items()}}, open(BUILT, 'w', encoding='utf-8'), indent=0)

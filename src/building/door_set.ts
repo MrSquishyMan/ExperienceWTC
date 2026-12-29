@@ -17,7 +17,7 @@ export interface DoorSet {
   o: V3; along: V3; into: V3;
   w: number; h: number; deep: number; sill: boolean; gasket: boolean; lip: number;
   leaves: 1 | 2; /** which end the hinges are at (+1: along) */ hinge: number;
-  louvre: boolean; exit: boolean; closer: '' | 'pull' | 'push'; /** v2.15.23: the side its key cylinder is on, the room's outside (without it: the pull side) */ key?: 'pull' | 'push'; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
+  louvre: boolean; exit: boolean; closer: '' | 'pull' | 'push'; /** v2.15.23: the side its key cylinder is on, the room's outside (without it: the pull side) */ key?: 'pull' | 'push'; /** v2.20.6 (the user: "on doors that have dead-bolt locks, there needs to be another keyhole or thumbturn on the other side of it"): what the lock has on its other face: a room's inside a thumbturn, a second cylinder where both sides are open to many (no sheet tells: A-A-6's hardware sets are numbers only) */ back?: 'turn' | 'key'; /** a wall stands at its hinge jamb: the closer's elbow stays inside the opening */ tight?: boolean; label: string; src: string;
   /** signs on the leaf (v2.15.14; of a pair on the leaf that opens first): what to put there, given the leaf's own world, the middle of its place on that face, its axis and the way in; on the pull or the push side,
    *  its middle `y` over the buck's foot; w: its width, set 2 1/2" from the latch edge (without it: in the leaf's middle) */
   signs?: { side: 'pull' | 'push'; y: number; w?: number; put: (w: World, o: V3, z: V3, into: V3) => void }[];
@@ -119,9 +119,17 @@ export function doorSet(w: World, q: DoorSet): Door[] {
     };
     if (active) {
       knob(pull); if (!q.exit) knob(push);
-      const yc = ky + i(4), c = (a: P2[], what: string, mat = CHROME) => L.turn([zk, yc, kf], 'd', a.map(([x, r]): P2 => [ks * i(x), i(r)]), mat, `${LK}: ${what}`, 'cylinder');
-      c([[0, 0.79], [0.1, 0.79], [0.17, 0.74], [0.24, 0.62]], 'its key cylinder\'s collar'); c([[0.24, 0.27], [0.262, 0.265]], 'its key cylinder\'s plug'); L.box(zk - i(0.03), yc - i(0.17), kf + ks * i(0.268), zk + i(0.03), yc + i(0.13), kf + ks * i(0.262), DARK, `${LK}: the keyway`, 'cylinder');
-      lock = { at: L.at(zk, yc, kf + ks * i(0.24)), out: L.dir(0, 0, ks) };
+      const yc = ky + i(4), kb = ks > 0 ? 0 : TH, yb = yc + (q.exit && ks < 0 ? i(1) : 0) /* (clear of the crossbar's case) */, c = (f: number, s: number, a: P2[], what: string, mat = CHROME) => L.turn([zk, f === kf ? yc : yb, f], 'd', a.map(([x, r]): P2 => [s * i(x), i(r)]), mat, `${LK}: ${what}`, 'cylinder');
+      const cylinder = (f: number, s: number, n: string) => {   // (its collar turned, the plug a hair proud, the keyway a slot with a ward's step)
+        c(f, s, [[0, 0.79], [0.1, 0.79], [0.15, 0.765], [0.19, 0.72], [0.22, 0.66], [0.24, 0.58]], `its ${n}key cylinder's collar`); c(f, s, [[0.24, 0.29], [0.262, 0.28], [0.27, 0.26]], `its ${n}key cylinder's plug`);
+        for (const [a, b, e, g] of [[-0.02, -0.17, 0.02, 0.15], [0.02, -0.17, 0.05, -0.06], [-0.045, 0.02, -0.02, 0.15]]) L.box(zk + i(a), (f === kf ? yc : yb) + i(b), f + s * i(0.274), zk + i(e), (f === kf ? yc : yb) + i(g), f + s * i(0.268), DARK, `${LK}: its ${n}keyway`, 'cylinder');
+      };
+      cylinder(kf, ks, ''); if (q.back === 'key') cylinder(kb, -ks, 'second ');
+      if (q.back === 'turn') {   // a thumbturn on its rose: a flat oval grip on a short stem, upright while the bolt is back
+        const s = -ks, T2 = 'the dead bolt\'s thumbturn'; c(kb, s, [[0, 0.79], [0.07, 0.79], [0.12, 0.75], [0.16, 0.66], [0.18, 0.5]], `${T2}, its rose`); c(kb, s, [[0.18, 0.2], [0.36, 0.17]], `${T2}, its stem`);
+        const n = 20, P: P2[] = Array.from({ length: n }, (_, k) => { const a = 2 * Math.PI * k / n; return [i(0.17) * Math.cos(a), i(0.56) * Math.sin(a)]; }); L.prism([zk, yc, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1], P, Math.min(kb + s * i(0.36), kb + s * i(0.86)), Math.max(kb + s * i(0.36), kb + s * i(0.86)), CHROME, `${LK}: ${T2}`, 'cylinder');
+      }
+      lock = { at: L.at(zk, yc, kf + ks * i(0.24)), out: L.dir(0, 0, ks), ...(q.back ? { back: L.at(zk, yb, kb - ks * i(q.back === 'turn' ? 0.5 : 0.24)) } : {}) };
       const e = LW, FT = `${LK}: its front, 1 1/4" x 8"`, a = dm - i(0.625);
       L.box(e - FR, ly - i(4), a, e, ly + i(4), a + i(1.25), CHROME, FT, 'lock');
       L.prism([0, 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0], [[e, dm - i(0.3)], [e + i(0.48), dm - i(0.3)], [e + i(0.48), dm - i(0.1)], [e, dm + i(0.3)]], ly - i(1.1), ly - i(0.1), CHROME, `${LK}: its latch bolt`, 'lock');
