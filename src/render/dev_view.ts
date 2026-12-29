@@ -127,8 +127,20 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
     const wn = dirToWorld(lit, n), [tex, col] = s.paint ? own(faceMat(s, wn)) : whole, t = devTone(wn), r = ((col >> 16) & 255) * t, g = ((col >> 8) & 255) * t, b = (col & 255) * t;
     // the edges drawn: the face's outline where the polygon runs along its frame
     const uv = poly.map(at), e = 1e-3; let m = 0;
+    // (v2.20.12: a piece of something round (a fan's scroll, an elbow): its true normal at each corner, as the game shades it: the tone runs over the joints, and no line where the surface only bends on)
+    const sn = s.smooth ? dirToWorld(s, n) : null, round = sn && poly.map(l => { const w = dirToWorld(s, l); return s.smooth!([w[0] + s.c[0], w[1] + s.c[1], w[2] + s.c[2]], sn); });
+    const mid = round && [0, 1, 2].map(j => poly.reduce((t, l) => t + l[j], 0) / poly.length) as V3 | null;
     if (lines && s.seams !== 63) for (let i = 0; i < uv.length; i++) {
       const p = uv[i], q = uv[(i + 1) % uv.length];
+      if (round && mid) {
+        const j = (i + 1) % poly.length, u = round[i], v = round[j], o = dirToWorld(s, [0, 1, 2].map(x => (poly[i][x] + poly[j][x]) / 2 - mid[x]) as V3), l = Math.hypot(...o) || 1;
+        if (u && v && [u, v].every(w => (w[0] * o[0] + w[1] * o[1] + w[2] * o[2]) / l > 0.01)) continue;
+        // (on its flat cheeks: only the edge against the curved face is one; the others are joints)
+        if (!u && !v) {
+          const w0 = dirToWorld(s, poly[i]), w1 = dirToWorld(s, poly[j]), g = [0, 1, 2].map(x => w1[x] - w0[x]) as V3, m2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2] || 1, k1 = (o[0] * g[0] + o[1] * g[1] + o[2] * g[2]) / m2, a = o.map((x, y) => x - g[y] * k1) as V3, l1 = Math.hypot(...a) || 1, away = a.map(x => x / l1) as V3;
+          if (![w0, w1].some(w => s.smooth!([w[0] + s.c[0], w[1] + s.c[1], w[2] + s.c[2]], away))) continue;
+        }
+      }
       if (s.seams) {   // v2.12.7: along a joint inside one plate (a curve's strips) no line
         const a = poly[i], c = poly[(i + 1) % poly.length]; let seam = false;
         for (let j = 0; j < 6; j++) if ((s.seams >> j) & 1 && j !== k) { const v = (j & 1 ? -1 : 1) * s.h[j >> 1]; if (Math.abs(a[j >> 1] - v) < 1e-6 && Math.abs(c[j >> 1] - v) < 1e-6) seam = true; }
@@ -139,7 +151,8 @@ function addSolid(B: Grow, s: Solid, world: boolean, lines = true, faces = s.fac
     ids.length = 0;
     for (let i = 0; i < poly.length; i++) {
       const l = poly[i], P = world ? dirToWorld(s, l) : l, o = world ? s.c : [0, 0, 0];
-      ids.push(B.vert(P[0] + o[0], P[1] + o[1], P[2] + o[2], uv[i][0], uv[i][1], W, H, r, g, b, m + 16 * tex));
+      const f = round?.[i] && lit === s ? devTone(round[i]!) / t : 1;
+      ids.push(B.vert(P[0] + o[0], P[1] + o[1], P[2] + o[2], uv[i][0], uv[i][1], W, H, Math.min(255, r * f), Math.min(255, g * f), Math.min(255, b * f), m + 16 * tex));
     }
     for (let i = 1; i + 1 < poly.length; i++) B.tri(ids[0], ids[i], ids[i + 1]);
   }

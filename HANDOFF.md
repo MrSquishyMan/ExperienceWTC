@@ -1,7 +1,7 @@
 # WTC 1 REBUILD — HANDOFF
 
 **Repo:** github.com/MrSquishyMan/ExperienceWTC (**public**, seen v2.10.8: its page opens without signing in, though it was meant to be private: nothing goes in that may not be handed on; renamed from wtc82_prototype on 2026-12-11)  ·  **Branch:** main
-**Last version:** v2.20.11 (2026-12-29; the package in the Builds folder is still `WTC1_v2.19.15.zip`).  Tower A's structure stands to **Floor 9, El 414**; B6 and B5 are finished (architecture, MEP, fire alarm).  **Now: B4's architecture (§7, first entry): walls, doors, paint, the corridor's blue tile, ceiling and floor stand; its missed beam casings are in and no block is left in any beam's web; F.E. 50 opens at B4; every wall gone over string by string (v2.20.7); its ducts, pipes, electrical work and transfer fan stand (v2.20.8), its sprinklers too (v2.20.9; `docs/readings/b4_mep.md`).**
+**Last version:** v2.20.12 (2026-12-29; the page alone, the game stands at v2.20.11 and has all of the building; the package in the Builds folder is still `WTC1_v2.19.15.zip`).  Tower A's structure stands to **Floor 9, El 414**; B6 and B5 are finished (architecture, MEP, fire alarm).  **Now: B4's architecture (§7, first entry): walls, doors, paint, the corridor's blue tile, ceiling and floor stand; its missed beam casings are in and no block is left in any beam's web; F.E. 50 opens at B4; every wall gone over string by string (v2.20.7); its ducts, pipes, electrical work and transfer fan stand (v2.20.8), its sprinklers too (v2.20.9; `docs/readings/b4_mep.md`).**
 Read `PROCESS.md`, then this whole file, then `RULES.md`, before doing anything. This file is updated and pushed at the end of every round.
 
 ---
@@ -377,6 +377,7 @@ The round-by-round sections §6a – §6at (v2.0.2 – v2.2.21) are in **`docs/h
 Entries 000 – v2.2.21 are in `docs/history/handoff_v2.0-v2.2.md` §8; v2.3.1 – v2.3.8 in `docs/history/handoff_v2.3.md`; v2.4.1 – v2.4.8 in
 `docs/history/handoff_v2.4.md`; v2.15 – v2.19 `handoff_v2.15-v2.19.md`; v2.5 – v2.12 `handoff_v2.5.md` … `handoff_v2.14.md` there (v2.8 and v2.9 whole, v2.10 whole, v2.11.0 – v2.11.5, v2.12 and v2.13.0 – v2.13.8a whole) (v2.7's §7 item 0 and v2.8's §7 entry as they stood with them).
 
+- **v2.20.12 (2026-12-29): round things look round on the page too.**  Fans' scrolls, elbows, cones: the page takes the true normal of each piece (`Solid.smooth`, as the game does since v2.18.1): the tone runs over the joints, lines only at true edges (`dev_view.ts`).  The game: no change.
 - **v2.20.11 (2026-12-29): the "light leaks" were dust, and the mop basin runs.**  The bright flecks in the northeast by J-4 and at the southeast ceiling were the dust at the registers (v2.17.0): specks up to 1.5 cm, lit by the light Unreal reckons for the air, which knows no
   shadow of the lamps; now under half as large, darker, seen only from close by (`M_Motes`; a hose bibb's drops as before, by `Wet`).  B4's mop basin: its two handles turned but no water came (only names in HB- counted as taps): `tap` in `plant.ts`, `IsTap` in the game, its
   two pipes a load of the building's cold water main (`b6_net.py`; the net made anew also follows seven pipes moved since v2.19.13).  The grid of lamps has room for 48 lights a cell (one overrun seen on B4).  Read: B5 on the lease exhibit (agrees), B3's plans A-A-13 and A-A-12, with a list of
