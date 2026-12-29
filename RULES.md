@@ -600,3 +600,4 @@ Tags:
 201. **A check that says "0" is asked what it looked at** (v2.20.8: the scoped overlap check named no new tag and found nothing; with them it found 365): a new kind of work adds its tags to the check first.
 202. **A contractor's "as installed" sheet goes before a design sheet for where a thing really ran** (v2.20.9: SP-2 has the 12" condensate main 22 ft from M-A-9's place); the design sheet still says what it is.
 203. **After a run of the generator, its "places left without" list is read for the level in work** (v2.20.8's ducts on B4 hung on nothing, and no check said so).
+204. **Before a level's first round its later plans are read** (v2.20.10: the REOA set of 2002, the lease exhibit, the fire safety plans, SKA; `docs/readings/later_plans_subgrade.md`): they say what stood there about 2001; dimensions still come from strings.
