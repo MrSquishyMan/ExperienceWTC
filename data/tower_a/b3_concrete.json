@@ -2463,22 +2463,54 @@
 "x0": -101.9997,
 "z0": -93.917,
 "x1": 101.9997,
+"z1": -93.2503,
+"top": 274.0,
+"t": 0.66667
+},
+{
+"x0": -101.9997,
+"z0": -93.2503,
+"x1": 80.6663,
+"z1": -93.0837,
+"top": 274.0,
+"t": 0.66667
+},
+{
+"x0": 83.6663,
+"z0": -93.2503,
+"x1": 101.9997,
 "z1": -93.0837,
 "top": 274.0,
 "t": 0.66667
 },
 {
 "x0": 53.833,
-"z0": -93.0837,
+"z0": -92.0837,
 "x1": 101.9997,
 "z1": -91.667,
 "top": 274.0,
 "t": 0.66667
 },
 {
+"x0": 53.833,
+"z0": -93.0837,
+"x1": 80.6663,
+"z1": -92.0837,
+"top": 274.0,
+"t": 0.66667
+},
+{
+"x0": 83.6663,
+"z0": -93.0837,
+"x1": 101.9997,
+"z1": -92.0837,
+"top": 274.0,
+"t": 0.66667
+},
+{
 "x0": -101.9997,
 "z0": -93.0837,
-"x1": 51.1663,
+"x1": 50.6771,
 "z1": -91.667,
 "top": 274.0,
 "t": 0.66667
@@ -4930,6 +4962,30 @@
 "z1": 101.9997,
 "top": 274.0,
 "t": 1.5
+},
+{
+"x0": 53.333,
+"z0": -93.0837,
+"x1": 53.833,
+"z1": -91.667,
+"top": 274.0,
+"t": 0.6666666666666666
+},
+{
+"x0": 99.6663,
+"z0": -9.3229,
+"x1": 101.9997,
+"z1": -5.3337,
+"top": 274.0,
+"t": 0.6666666666666666
+},
+{
+"x0": 99.6663,
+"z0": -1.8337,
+"x1": 101.9997,
+"z1": -0.6771,
+"top": 274.0,
+"t": 0.6666666666666666
 }
 ],
 "casings": [
@@ -16873,39 +16929,6 @@
 "src": "SCA-6 \"G\" \"18\" thick\", \"End of 40\" x 18\" conc. section\" (8-AB4-11 G-G): the band along the south wall, 18\", from 1'-7\" inside the reference line to the columns' outer faces (the refrigeration plant stands beyond: the user, v2.6.9), corner column to corner column"
 },
 {
-"x0": -2.8337,
-"z0": -101.9997,
-"x1": 3.1663,
-"z1": -89.8337,
-"bot": 274.0,
-"top": 274.5,
-"tag": "pad",
-"mat": "slab",
-"src": "SCA-6: the corridor's \"(+6\")\" floor from the ramp's top to the band (as B4: the user, v2.3), a 6\" topping"
-},
-{
-"x0": 3.1663,
-"z0": -94.167,
-"x1": 8.2497,
-"z1": -89.667,
-"bot": 274.0,
-"top": 274.5,
-"tag": "pad",
-"mat": "slab",
-"src": "SCA-6: the passage's \"(+6\")\" floor between the corridor and the ramp, a 6\" topping"
-},
-{
-"x0": 3.1663,
-"z0": -101.9997,
-"x1": 20.667,
-"z1": -94.167,
-"bot": 274.0,
-"top": 274.5,
-"tag": "pad",
-"mat": "slab",
-"src": "SCA-6: the rooms north of the passage, \"10'-5 1/2\" (+6\")\" and \"10'-6\" (+6\")\" (closets on A-A-12), a 6\" topping (the user, v2.5.10)"
-},
-{
 "x0": -101.9997,
 "x1": -70.1771,
 "z0": -80.4062,
@@ -17014,6 +17037,39 @@
 "tag": "curb",
 "mat": "concrete",
 "src": "A-A-12 / A-A-13: \"8\" high conc. curb with 3'-0\" high guard rail over\", 6\" wide, on the edge of the A.C. shaft"
+},
+{
+"x0": -3.0003,
+"z0": -101.9997,
+"x1": 2.9997,
+"z1": -89.8337,
+"bot": 274.0,
+"top": 274.5,
+"tag": "pad",
+"mat": "slab",
+"src": "SCA-6: the corridor's \"(+6\")\" floor from the ramp's top to the band (as B4: the user, v2.3), a 6\" topping"
+},
+{
+"x0": 2.9997,
+"z0": -101.9997,
+"x1": 8.2497,
+"z1": -89.8337,
+"bot": 274.0,
+"top": 274.5,
+"tag": "pad",
+"mat": "slab",
+"src": "SCA-6: the north lobby's and the passage's \"(+6\")\" floor, \"10'-5 1/2\" (+6\")\", to the ramp's top at \"95'-4\"\", a 6\" topping (the user, v2.5.10)"
+},
+{
+"x0": 8.9163,
+"z0": -101.9997,
+"x1": 19.9997,
+"z1": -94.667,
+"bot": 274.0,
+"top": 274.5,
+"tag": "pad",
+"mat": "slab",
+"src": "SCA-6: the closet by 133 - 136, \"10'-6\" (+6\")\", between its walls (A-A-12), a 6\" topping (the user, v2.5.10)"
 }
 ],
 "polys": [],
@@ -17069,7 +17125,7 @@
 {
 "pts": [
 [
--67.0,
+-67.172,
 -39.5729
 ],
 [
@@ -17089,7 +17145,7 @@
 {
 "pts": [
 [
--67.0,
+-67.172,
 39.5729
 ],
 [
@@ -17112,23 +17168,23 @@
 "steps": [],
 "ramps": [
 {
-"x0": -2.833666666666673,
-"x1": 3.166333333333327,
+"x0": -3.0003,
+"x1": 2.9997,
 "z_low": -77.83366666666666,
 "z_high": -89.83366666666666,
 "bot": 274.0,
 "rise": 0.5,
-"src": "SCA-6 (A-A-12): \"Ramp up\" 6\" over 12'-0\" from \"(+0)\" to \"(+6\")\" at \"193'-5\"\", the corridor 6'-0\" wide to \"100'-5\"\""
+"src": "SCA-6 (A-A-12): \"Ramp up\" 6\" over 12'-0\" from \"(+0)\" to \"(+6\")\" at \"193'-5\"\", from tile to tile (E 106'-7\" - 100'-7\")"
 },
 {
 "axis": "x",
-"z0": -94.167,
-"z1": -89.667,
+"z0": -94.0003,
+"z1": -89.8337,
 "x_low": 29.833,
 "x_high": 8.24966666666667,
 "bot": 274.0,
 "rise": 0.5,
-"src": "SCA-6: \"Ramp up\" in the passage north of the core, 4'-6\" wide from \"193'-3\"\", from \"(+0)\" at \"73'-9\"\" to \"(+6\")\" at \"95'-4\"\""
+"src": "SCA-6: \"Ramp up\" in the passage north of the core, from tile to tile (N 197'-7\" - 193'-5\"), from \"(+0)\" at \"73'-9\"\" to \"(+6\")\" at \"95'-4\"\""
 }
 ],
 "bays": [
@@ -21500,9 +21556,9 @@
 }
 },
 {
-"what": "SCA-6: the small opening, \"52'-5\"\" to \"49'-9\"\", \"196'-8\"\" to \"195'-3\"\" (SCA-8 the same)",
-"x0": 51.1663,
-"x1": 53.833,
+"what": "SCA-6 / A-A-12: the A.C. shaft by 1107, from 5697's casing (E 52'-11\") to its east wall's inner face, \"50'-3\"\", \"196'-8\"\" to \"195'-3\"\"",
+"x0": 50.6771,
+"x1": 53.333,
 "z0": -93.0837,
 "z1": -91.667,
 "bay": [
@@ -21512,9 +21568,8 @@
 -73.261
 ],
 "strings": {
-"W": 51.166333333333334,
-"E": 53.833,
-"N": -93.08366666666666,
+"E": 53.333,
+"N": -93.0837,
 "S": -91.667
 }
 },
@@ -21731,18 +21786,21 @@
 "strings": {}
 },
 {
-"what": "SCA-6: the shaft along the wall behind 8B13 5332 (x 99.333), to the band",
+"what": "SCA-6 / A-A-12: the opening of the A.C. fan room by 224 - 230, 3'-6\" long, N 108'-11\" - 105'-5\", from 5332's casing to the band",
 "x0": 99.6663,
 "x1": 101.9997,
-"z0": -9.3229,
-"z1": -0.6771,
+"z0": -5.3337,
+"z1": -1.8337,
 "bay": [
 99.666,
 102.0,
 -9.323,
 -0.677
 ],
-"strings": {}
+"strings": {
+"N": -5.3337,
+"S": -1.8337
+}
 },
 {
 "what": "SCA-6: the shaft along the wall behind 8B13 5332 (z 95.6663), to the band",
@@ -21915,6 +21973,20 @@
 "z1": 42.583,
 "bay": null,
 "strings": {}
+},
+{
+"what": "SCA-6: the A.C. shaft south of Stair J-4, \"22'-11\"\" to \"19'-11\"\", \"196'-10\"\" to \"195'-8\"\" (v2.21.0: it had been left out)",
+"x0": 80.6663,
+"x1": 83.6663,
+"z0": -93.2503,
+"z1": -92.0837,
+"bay": null,
+"strings": {
+"W": 80.6663,
+"E": 83.6663,
+"N": -93.2503,
+"S": -92.0837
+}
 }
 ],
 "zones": [

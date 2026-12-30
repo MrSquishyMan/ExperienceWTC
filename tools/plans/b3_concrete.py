@@ -280,6 +280,7 @@ OPEN = [
     O(69.0, 37.0, 'SCA-6 / A-A-13: the A.C. shaft by 1008, "36\'-8"" to 4" off 5332 ("32\'-2""), "68\'-1"" to 5345\'s casing', W=s_(36, 8), N=s_(68, 1)),
     O(85.0, -98.0, 'SCA-6: the north-east stair, "24\'-3"" to the 12WF line, to the band (B-B / D-D)', W=s_(24, 3)),
     O(92.5, -99.0, 'SCA-6: the shaft north of 5678, 5698\'s casing to "9\'-8"" (v2.6.7: it had run on to the next beam)', E=s_(9, 8)),
+    # (v2.21.0: this one, the shaft south of Stair J-4 (E 22'-11" - 19'-11", N 196'-10" - 195'-8") and the 3'-6" opening by 224 - 230 are put right on the JSON by b3_slab_v221.py, the ramps and the (+6") floors too)
     O(52.5, -92.5, 'SCA-6: the small opening, "52\'-5"" to "49\'-9"", "196\'-8"" to "195\'-3"" (SCA-8 the same)', W=s_(52, 5), E=s_(49, 9), N=s_(196, 8), S=s_(195, 3)),
     O(25.0, -96.3, 'SCA-6: the shaft between the two 5332 headers north of the corridor\'s passage (one box crossed over both)'),
 ]
