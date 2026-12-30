@@ -20,8 +20,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "16\" CHWS-L to the Northeast Plaza Building, B4",
@@ -42,8 +41,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "12\" CHWR-L, B4",
@@ -64,8 +62,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "12\" CHWS-L, B4",
@@ -86,8 +83,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "24\" CHWR-L to the 7th floor, B4",
@@ -108,8 +104,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "24\" CHWS-L to the 7th floor, B4",
@@ -130,8 +125,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "24\" CHWR-H, B4",
@@ -152,8 +146,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "24\" CHWS-H, B4",
@@ -174,8 +167,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "12\" HPS riser 1, B4",
@@ -196,8 +188,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "12\" HPS riser 2, B4",
@@ -218,8 +209,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "4\" LPS riser LPS-2, B4",
@@ -240,8 +230,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "6\" LPS riser LPS-1, B4",
@@ -283,8 +272,7 @@
    ],
    "valves": [],
    "red": [],
-   "src": "M-A-9 rev 7: on up through this floor",
-   "end": "blind"
+   "src": "M-A-9 rev 7: on up through this floor"
   },
   {
    "name": "3\" LPR riser LPR-1, B4",
@@ -779,7 +767,6 @@
    "red": [],
    "src": "M-A-3 rev 7, M-A-9 rev 7 (7-31-73, WTC-546)",
    "r": 1.0,
-   "end": "blind",
    "begin": "blind",
    "noclamp": true
   },
@@ -824,7 +811,6 @@
    "red": [],
    "src": "M-A-3 rev 7, M-A-9 rev 7 (7-31-73, WTC-546)",
    "r": 1.0,
-   "end": "blind",
    "begin": "blind",
    "noclamp": true
   },
@@ -1573,7 +1559,6 @@
    "red": [],
    "src": "M-A-9 rev 7, M-A-10 rev 6: \"2\" L.P.S. up\", \"2\" L.P.S. dn, terminate at floor\"",
    "r": 1.5,
-   "begin": "blind",
    "end": "blind"
   }
  ]

@@ -4,9 +4,9 @@ Sources: A-A-13 rev 9: "fin. susp. ceil. (+7'-6"), 2 hr. rated"; south of N 108'
 A-A-12 rev 17: the step at N 178'-7", its two figures worn: +8'-0" over the lobby and the ramps (7'-6" over the lobby's raised floor) and +7'-6" south of it, as B4's step (ASSUMED); the passage's step at E 73'-7", where its
 ramp ends and it widens (ASSUMED).  Fixtures: A-A-12 and E-A-5, 10'-0" apart in the corridor, measured on both within 3"; each takes four whole tiles, as B4's (the user, v2.20.7).
 v2.21.2: the toilets east of Stairway B and their vestibules -> data/tower_a/b3_toilets.json: the same ceiling, +7'-0" in the toilets (M-A-10's 22 x 10 duct runs over them), +7'-6" in the vestibules, a light over each part, ceramic mosaic on the floor: all ASSUMED (no sheet; b3_walls.py)."""
-import os, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from level_ceiling import E, IN, N, ceiling
+from level_ceiling import E, IN, N, ROOT, ceiling
 FL = 274.
 W, X = E(106, 7), E(100, 7)                                   # the corridor's faces
 T0, T1, T2 = N(178, 7), N(108, 8), N(80, 2.5)                 # where its ceiling steps; its south wall
@@ -35,7 +35,11 @@ VW, VM = [(XA, N(114, 8), XB, N(107, 1)), (E(55, 5), N(107, 1), XB, N(104, 2))],
 TS = 'REOA plan of September 16, 2002: the toilets east of Stairway B; their ceiling as the corridor\'s (ASSUMED)'
 LOWT = FL + 7; TZ = [('women\'s toilet', LOWT, WO, TS), ('men\'s toilet', LOWT, ME, TS), ('women\'s vestibule', MID_, VW, TS), ('men\'s vestibule', MID_, VM, TS)]
 TF = [(E(56, 2), N(118, 6)), (E(45), N(122, 6)), (E(44), N(114, 9)), (E(55, 2), N(110, 10)), (E(44, 6), N(108, 10))]
+# WTC-546's 10" lines over the corridor's low ceiling (b3_pipes.py; v2.21.3): the lights there have boxes only as deep as the pipes leave them (ASSUMED)
+OVER = [[min(a[i], b[i]) - r for i in range(3)] + [max(a[i], b[i]) + r for i in range(3)] for q in json.load(open(ROOT + 'data/tower_a/b3_pipes.json'))['pipes'] if q['sys'] in ('ACWS', 'ACWR', 'EXP') for r in [{10: 5.375, 2: 1.19}.get(q['size'], 1.75) * IN] for a, b in zip(q['pts'], q['pts'][1:]) if sum(abs(u - v) > .01 for u, v in zip(a, b)) == 1 and a[1] == b[1]]
+X5, Z3 = (next(q for q in json.load(open(ROOT + 'data/tower_a/b3_pipes.json'))['pipes'] if q['name'] == '10" ACWR-1')['pts'][2][0], N(103.2)); OVER.append([X5, OVER[0][1], Z3, X5 + 1.4, OVER[0][4], Z3 + 1.4])   # (its elbow by the closet)
 if __name__ == '__main__':
     ceiling(sys.argv[1], 'data/tower_a/b3_walls.json', 'data/tower_a/b3_ceiling.json', FL, mid, NS[0] - .5, ZONES, FIX, OWN, STEPS, [(r, FL) for r in LOWF] + [(LOB, FL + .5)], [('x', W, X, R0, R1, FL + .5, FL), ('z', PN, PS, Q0, Q1, FL + .5, FL)],
-            'A-A-12 rev 17, A-A-13 rev 9, E-A-5 rev 1, A-A-4 rev 19, A-AB-218 rev 5 (tools/plans/b3_ceiling.py)', 'arch:b3c')
-    ceiling(sys.argv[1], 'data/tower_a/b3_walls.json', 'data/tower_a/b3_toilets.json', FL, XA, S6, TZ, TF, {}, [], [(r, FL) for z in TZ for r in z[2]], [], 'REOA plan of September 16, 2002 (tools/plans/b3_ceiling.py): ASSUMED', 'arch:b3c')
+            'A-A-12 rev 17, A-A-13 rev 9, E-A-5 rev 1, A-A-4 rev 19, A-AB-218 rev 5 (tools/plans/b3_ceiling.py)', 'arch:b3c', noh=[(E(81.8), N(198), E(76), N(187))], over=OVER)   # (v2.21.3: the 68 x 12 duct in the haunch over the passage)
+    ceiling(sys.argv[1], 'data/tower_a/b3_walls.json', 'data/tower_a/b3_toilets.json', FL, XA, S6, TZ, TF, {}, [], [(r, FL) for z in TZ for r in z[2]], [], 'REOA plan of September 16, 2002 (tools/plans/b3_ceiling.py): ASSUMED', 'arch:b3c',
+        holes=[(E(e) - w * IN / 2 - .3 * IN, N(n) - d * IN / 2 - .3 * IN, E(e) + w * IN / 2 + .3 * IN, N(n) + d * IN / 2 + .3 * IN) for e, n, w, d in ((51.9, 125.5, 16, 6), (56.4, 117, 14, 8), (45, 117, 14, 8))])   # (v2.21.3: the registers of b3_ducts.py)

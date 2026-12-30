@@ -15,6 +15,7 @@ function mechanical(t: string): string {
   if (/^mech:ahu:VS-S5-9A:/.test(t)) return `${A}/${VAC}/VS-S5-9/Casing`;
   const u = unit(t); if (u) return `${/-S5-S\d/.test(u) ? SUB : A}/${VAC}/${u}`;
   if (/^mech:duct:TX_/.test(t)) return `${A}/${VAC}/Toilet Exhaust`;   // (v2.20.15; and the transfer fans, T-S3-1 and B3's two, are units of their own: the user)
+  if (/^mech:duct:transfer/.test(t)) return `${A}/${VAC}/Transfer Air`;   // (v2.21.3: from garage to garage, on no fan of the tower's)
   if (kind === 'ald') return `${A}/${VAC}/Dampers & Louvers`;
   if (kind === 'pump') return `${A}/${WET}/${/CP-S5/.test(t) ? 'Low Pressure Steam' : 'Coil Pumps'}`;
   return `${A}/Other Equipment`;

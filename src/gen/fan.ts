@@ -33,6 +33,7 @@ export interface FanDef {
   high?: number; closed?: boolean; /** its inlet is on a duct, not in a casing */ ducted?: boolean;
   /** v2.19.13 (the user: "the stand-alone fans lack labels"): its name and what it serves, stencilled on its housing's sides that are seen, as on the casings */
   stencil?: string[];
+  /** v2.21.3: hung in a cabinet of its own (b3_fans.ts): its housing and wheel alone, no base, bearings, motor or guard */ hung?: boolean;
   /** v2.19.2: what it stands on at a place in plan (y): its pad, or the floor beside it */
   under?: (x: number, z: number) => number;
 }
@@ -125,6 +126,7 @@ export function buildFan(w: World, f: FanDef): FanOut {
   const [mr, ml] = FRAME(f.hp), sr = Math.min(0.24 * D, i(3.1) * f.motorRpm / f.rpm), zg = zs; KR.turn([zg, 0, 0], 'z', [[-i(2), sr], [i(2), sr]], 'steel', 'the fan\'s sheave', 'sheave'); spokes(KR, zg, 0, 0, sr);
   const rotor = w.solids.slice(n0);
   w.rotors.push({ label: f.label, unit: f.label, parts: rotor, at: f.at, axis: [f.shaft[0], 0, f.shaft[1]], rpm: f.rpm * Math.sign(f.out[1] * f.shaft[0] - f.out[0] * f.shaft[1]) /* the way its scroll opens */, reach: D });
+  if (f.hung) { const o = rot([(U0 + U1) / 2, H]), dr = rot([0, 1]); return { outlet: K.at(0, o[1], o[0]), dir: K.dir(0, dr[1], dr[0]), len: 1.06 * D, width: W, rotor, W }; }
   // ---------------------------------------------------------------- the base: a frame of channels, a beam under each thing that bears on it; open springs under its edges
   const yb = f.base - f.at[1], yp = f.pad - f.at[1], bh = yb - yp - i(1.6), d0 = f.front ?? Math.min(-0.9 * D, f.motor - i(12)), d1 = Math.max((f.front === undefined ? 1.0 : 0.92) * D, f.motor + i(12)), zA = f.dw ? -end0 : -(half + i(3)), zB = end + i(12), CH = 'the base: a channel', ch = i(2.6);
   const tw = i(0.3), tf = i(0.44), chan = (z0: number, d0: number, z1: number, d1: number, web: 'z0' | 'z1' | 'd0' | 'd1') => {   // web on the side named, both flanges the other way

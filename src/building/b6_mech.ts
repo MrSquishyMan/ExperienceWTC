@@ -10,6 +10,8 @@ import { buildElec } from './b6_elec';
 import { buildB4Elec } from './b4_elec';
 import { buildStairGear } from './stair_gear';
 import { buildB4Fan } from './b4_fan';
+import { buildB3Fans } from './b3_fans';
+import { buildB3Ducts } from './b3_ducts';
 import { buildB4Faucet } from './b4_faucet';
 import { buildFire } from './b6_fire';
 import { buildB4Sprink } from './b4_sprink';
@@ -18,6 +20,6 @@ import { cutOpenings } from '../gen/openings';
 import { placeRibs } from '../gen/ribs';
 
 export function buildB6Mech(w: World): { notes: string[] } {
-  const u = buildUnits(w); buildB4Fan(w); buildB4Faucet(w); const gear = buildGear(w), ducts = buildDucts(w) + buildB4Ducts(w), pipes = buildPipes(w), plumb = buildPlumb(w), elec = `${buildElec(w)}; ${buildB4Elec(w)}`, fire = `${buildFire(w)}; ${buildB4Sprink(w)}; ${buildStairGear(w)}`, open = cutOpenings(w), hung = hangAll(w), ribs = placeRibs(w);
+  const u = buildUnits(w); buildB4Fan(w); buildB3Fans(w); buildB4Faucet(w); const gear = buildGear(w), ducts = buildDucts(w) + buildB4Ducts(w) + buildB3Ducts(w), pipes = buildPipes(w), plumb = buildPlumb(w), elec = `${buildElec(w)}; ${buildB4Elec(w)}`, fire = `${buildFire(w)}; ${buildB4Sprink(w)}; ${buildStairGear(w)}`, open = cutOpenings(w), hung = hangAll(w), ribs = placeRibs(w);
   return { notes: [`B6's machines: ${Object.keys(u.fans).length} fans, ${Object.keys(u.coils).length} air handlers' casings, ${gear}, ${ducts} ducts, ${pipes.pipes} pipes with ${pipes.valves} valves; ${plumb}; ${elec}; ${fire}; ${open.openings} openings through ${open.solids} pieces of wall, slab and casing; ${hung}; ${ribs}`] };
 }

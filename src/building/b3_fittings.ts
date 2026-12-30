@@ -4,6 +4,8 @@
 //   A-A-13 rev 9: "M.R." in the closet's northwest corner, 2'-0" by 3'-0", between its north wall and the pipe space's.
 import type { World } from '../world/world';
 import WALLS from '../../data/tower_a/b3_walls.json';
+import { yOf } from '../core/units';
+import { Kit } from '../gen/kit';
 import { louver, mopBasin } from './level_fittings';
 
 const C = 103.583, FL = 274;
@@ -15,5 +17,8 @@ export function buildB3Fittings(w: World): { notes: string[] } {
     const x = C - e - ei / 12, z0 = C - a - ai / 12, z1 = C - b - bi / 12; return louver(w, { x, z0, len: z1 - z0, foot: FL + 8 / 12, head: head(x + 0.25, (z0 + z1) / 2, h), src: src(what), tag: 'arch:b3c' });
   });
   mopBasin(w, { x: C - 128 - 8 / 12, z: C - 85 - 10.5 / 12, el: FL, src: 'A-A-13 rev 9: "M.R.", 2\'-0" x 3\'-0"; the user: "the same white fiberglass as normal ones"', tag: 'arch:b3c' });
+  // v2.21.3: under the toilets' ceiling the foot of B2's pit wall stood out bare, 2" before their north wall, 4 1/2" high: tiled as the walls (ASSUMED)
+  const K = new Kit(w, { o: [0, 0, 0], z: [1, 0, 0], y: [0, 1, 0], d: [0, 0, 1] }, "the toilets' north wall: the foot of the elevator pits' wall over it, tiled", 'arch:b3c'), t = 0.02, zw = C - 127.125, zp = C - 126.958;
+  for (const [e1, e0] of [[58 + 5.25 / 12 /* (beside the pit beam's cased end) */, 53 + 1 / 12], [50 + 8 / 12, 40 + 4 / 12]]) { const x0 = C - e1 + 0.002, x1 = C - e0 - 0.002; K.box(x0, yOf(280.625) - t, zp, x1, yOf(280.985), zp + t, 'wall_tile', 'its face', 'band'); K.box(x0, yOf(280.625) - t, zw + 0.002, x1, yOf(280.625) - 0.001, zp, 'wall_tile', 'its underside', 'band'); }
   return { notes: [`B3: its A.C. rooms' louvers, ${n.join(' and ')} blades; the janitor's mop basin`] };
 }

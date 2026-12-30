@@ -1,0 +1,677 @@
+{
+ "src": "tools/plans/b3_pipes.py",
+ "pipes": [
+  {
+   "name": "12\" CHWR-L, B3",
+   "sys": "CHWR-L",
+   "size": 12,
+   "ins": 1.5,
+   "pts": [
+    [
+     -8.45,
+     275.2,
+     -100.2
+    ],
+    [
+     -8.45,
+     285.2,
+     -100.2
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "12\" CHWS-L, B3",
+   "sys": "CHWS-L",
+   "size": 12,
+   "ins": 1.5,
+   "pts": [
+    [
+     -5.3,
+     275.2,
+     -100.3
+    ],
+    [
+     -5.3,
+     285.2,
+     -100.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWR-L to the 7th floor, B3",
+   "sys": "CHWR-L",
+   "size": 24,
+   "ins": 1.5,
+   "pts": [
+    [
+     -19.4,
+     275.2,
+     40.12
+    ],
+    [
+     -19.4,
+     285.2,
+     40.12
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWS-L to the 7th floor, B3",
+   "sys": "CHWS-L",
+   "size": 24,
+   "ins": 1.5,
+   "pts": [
+    [
+     -22.1,
+     275.2,
+     40.3
+    ],
+    [
+     -22.1,
+     285.2,
+     40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWR-H, B3",
+   "sys": "CHWR-H",
+   "size": 24,
+   "ins": 2,
+   "pts": [
+    [
+     7.0,
+     275.2,
+     34.8
+    ],
+    [
+     7.0,
+     285.2,
+     34.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "24\" CHWS-H, B3",
+   "sys": "CHWS-H",
+   "size": 24,
+   "ins": 2,
+   "pts": [
+    [
+     11.4,
+     275.2,
+     34.8
+    ],
+    [
+     11.4,
+     285.2,
+     34.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "12\" HPS riser 1, B3",
+   "sys": "HPS",
+   "size": 12,
+   "ins": 2.5,
+   "pts": [
+    [
+     -18.8,
+     275.2,
+     -40.3
+    ],
+    [
+     -18.8,
+     285.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "12\" HPS riser 2, B3",
+   "sys": "HPS",
+   "size": 12,
+   "ins": 2.5,
+   "pts": [
+    [
+     -16.7,
+     275.2,
+     -40.3
+    ],
+    [
+     -16.7,
+     285.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "4\" LPS riser LPS-2, B3",
+   "sys": "LPS",
+   "size": 4,
+   "ins": 1.5,
+   "pts": [
+    [
+     -22.0,
+     275.2,
+     -40.3
+    ],
+    [
+     -22.0,
+     285.2,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "6\" LPS riser LPS-1, B3",
+   "sys": "LPS",
+   "size": 6,
+   "ins": 1,
+   "pts": [
+    [
+     61.5,
+     273.9,
+     -39.03
+    ],
+    [
+     61.5,
+     285.2,
+     -39.03
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "2 1/2\" LPR riser LPR-2, B3",
+   "sys": "LPR",
+   "size": 2.5,
+   "ins": 0,
+   "pts": [
+    [
+     -22.87,
+     275.2,
+     -40.6
+    ],
+    [
+     -22.87,
+     285.2,
+     -40.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "3\" LPR riser LPR-1, B3",
+   "sys": "LPR",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     62.87,
+     273.9,
+     -39.2
+    ],
+    [
+     62.87,
+     285.2,
+     -39.2
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "12\" LPR riser LPR-1 of the steam shaft, B3",
+   "sys": "LPR",
+   "size": 12,
+   "ins": 1.5,
+   "pts": [
+    [
+     -20.3,
+     275.2,
+     -40.8
+    ],
+    [
+     -20.3,
+     284.9,
+     -40.8
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "4\" ACWS-3, B3",
+   "sys": "ACWS",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     52.0,
+     275.2,
+     98.8333
+    ],
+    [
+     52.0,
+     285.2,
+     98.8333
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "4\" ACWR-3, B3",
+   "sys": "ACWR",
+   "size": 4,
+   "ins": 1,
+   "pts": [
+    [
+     52.0,
+     275.2,
+     99.8333
+    ],
+    [
+     52.0,
+     285.2,
+     99.8333
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: up",
+   "end": "blind"
+  },
+  {
+   "name": "16\" CHWR-L to the Northeast Plaza Building, B3",
+   "sys": "CHWR-L",
+   "size": 16,
+   "ins": 1.3,
+   "pts": [
+    [
+     21.72,
+     275.2,
+     -99.7
+    ],
+    [
+     21.72,
+     281.2,
+     -99.7
+    ],
+    [
+     37.183,
+     281.2,
+     -99.7
+    ],
+    [
+     37.183,
+     281.2,
+     -106.83
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: \"CHWR-L S7-2, CHWS-L S7-2, dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "16\" CHWS-L to the Northeast Plaza Building, B3",
+   "sys": "CHWS-L",
+   "size": 16,
+   "ins": 1.3,
+   "pts": [
+    [
+     24.65,
+     275.2,
+     -99.45
+    ],
+    [
+     24.65,
+     279.2,
+     -99.45
+    ],
+    [
+     37.183,
+     279.2,
+     -99.45
+    ],
+    [
+     37.183,
+     279.2,
+     -106.83
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: \"CHWR-L S7-2, CHWS-L S7-2, dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "10\" ACWS-1",
+   "sys": "ACWS",
+   "size": 10,
+   "ins": 0,
+   "pts": [
+    [
+     -54.417,
+     281.7083,
+     106.83
+    ],
+    [
+     -54.417,
+     281.7083,
+     91.783
+    ],
+    [
+     0.383,
+     281.7083,
+     91.783
+    ],
+    [
+     0.383,
+     281.7083,
+     -1.017
+    ],
+    [
+     6.083,
+     281.7083,
+     -1.017
+    ],
+    [
+     8.883,
+     281.7083,
+     -3.217
+    ],
+    [
+     8.883,
+     285.2,
+     -3.217
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9, M-K-9 rev 16 (7-31-73, WTC-546): section K-11, \"c. l. el. 7'-8 1/2\"\"",
+   "begin": "blind",
+   "end": "blind"
+  },
+  {
+   "name": "10\" ACWR-1",
+   "sys": "ACWR",
+   "size": 10,
+   "ins": 0,
+   "pts": [
+    [
+     -52.817,
+     281.7083,
+     106.83
+    ],
+    [
+     -52.817,
+     281.7083,
+     93.583
+    ],
+    [
+     1.713,
+     281.7083,
+     93.583
+    ],
+    [
+     1.713,
+     281.7083,
+     0.383
+    ],
+    [
+     7.283,
+     281.7083,
+     0.383
+    ],
+    [
+     10.383,
+     281.7083,
+     -3.217
+    ],
+    [
+     10.383,
+     285.2,
+     -3.217
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9, M-K-9 rev 16 (7-31-73, WTC-546): section K-11, \"c. l. el. 7'-8 1/2\"\"",
+   "begin": "blind",
+   "end": "blind"
+  },
+  {
+   "name": "2\" expansion line of the auxiliary cooling water",
+   "sys": "EXP",
+   "size": 2,
+   "ins": 0,
+   "pts": [
+    [
+     -55.717,
+     281.7083,
+     106.83
+    ],
+    [
+     -55.717,
+     281.7083,
+     90.683
+    ],
+    [
+     -0.867,
+     281.7083,
+     90.683
+    ],
+    [
+     -0.867,
+     281.7083,
+     -0.517
+    ],
+    [
+     -0.867,
+     282.265,
+     -0.517
+    ],
+    [
+     9.283,
+     282.265,
+     -0.517
+    ],
+    [
+     12.083,
+     282.265,
+     -3.317
+    ],
+    [
+     12.083,
+     285.2,
+     -3.317
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9, M-K-9 rev 16 (7-31-73, WTC-546): section K-11, \"c. l. el. 7'-8 1/2\"\"; M-A-10: \"2\" expansion line\"",
+   "begin": "blind",
+   "end": "blind"
+  },
+  {
+   "name": "3\" outlet of ACWS-1",
+   "sys": "ACWS",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     6.983,
+     281.7083,
+     -1.7241
+    ],
+    [
+     6.983,
+     280.75,
+     -1.7241
+    ],
+    [
+     9.983,
+     280.75,
+     -1.7241
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 1.7,
+     "up": [
+      0,
+      0,
+      -1
+     ],
+     "id": "ACWS-1-3",
+     "label": "3\" outlet of ACWS-1, for a later connection",
+     "open": false
+    }
+   ],
+   "red": [],
+   "src": "M-A-10 rev 9: \"3\"\"",
+   "end": "blind"
+  },
+  {
+   "name": "3\" outlet of ACWR-1",
+   "sys": "ACWR",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     8.183,
+     281.7083,
+     -0.6622
+    ],
+    [
+     8.183,
+     280.75,
+     -0.6622
+    ],
+    [
+     11.683,
+     280.75,
+     -0.6622
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 1.7,
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "id": "ACWR-1-3",
+     "label": "3\" outlet of ACWR-1, for a later connection",
+     "open": false
+    }
+   ],
+   "red": [],
+   "src": "M-A-10 rev 9: \"3\"\"",
+   "end": "blind"
+  },
+  {
+   "name": "2\" low pressure steam of PATH's exhaust, B3",
+   "sys": "LPS",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     98.0,
+     275.2,
+     32.4
+    ],
+    [
+     98.0,
+     285.2,
+     32.4
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: \"2\" LPS up & dn\"",
+   "end": "blind"
+  },
+  {
+   "name": "1/2\" low pressure steam to the nozzle in PATH's exhaust",
+   "sys": "LPS",
+   "size": 0.5,
+   "ins": 0,
+   "pts": [
+    [
+     98.0,
+     280.4,
+     32.4
+    ],
+    [
+     98.0,
+     280.4,
+     31.98
+    ],
+    [
+     99.183,
+     280.4,
+     31.98
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "src": "M-A-10 rev 9: \"1/2\" LPS to sprinkler nozzle in duct\" (its height ASSUMED)",
+   "end": "spill"
+  }
+ ]
+}

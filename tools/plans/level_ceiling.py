@@ -26,10 +26,10 @@ def grid(rects, mid, z00, own, joint=.03125 * IN):
     return out
 R4 = lambda v: [round(q, 4) for q in v]
 TH, ED, CL = .75 * IN, 1 * IN, .125 * IN
-def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors, ramps, src, sheet_tag):
+def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors, ramps, src, sheet_tag, holes=(), noh=(), over=()):
     """zones: (name, height, rectangles x0 z0 x1 z1 of the clear floor, source); fixtures: middles (x, z) of the 1'-0" x 4'-0" lights across the corridor; mid, z00: where the tiles' joints begin; own: {rectangle: its own z0};
     steps: (axis, n, u0, u1, s, El low, El high, t0, t1) where the ceiling steps: the board from u0 to u1, its T from t0 to t1; s: +1 the low ceiling lies toward + of n; floors: (rectangle, El); ramps: (the axis across it,
-    c0, c1, the high end, the low end, El high, El low)"""
+    c0, c1, the high end, the low end, El high, El low); holes: rectangles for the registers that hang in it; noh: where a duct lies over it, no strap (the carrier on the walls' angles); over: what is laid on it later, as boxes: its carriers, straps and the lights' boxes leave it room"""
     R = [r for z in zones for r in z[2]]; X0, Z0, X1, Z1 = min(r[0] for r in R) - 6, min(r[1] for r in R) - 6, max(r[2] for r in R) + 6, max(r[3] for r in R) + 6
     A = [s for s in json.load(open(dump)) if s[0] < X1 and s[3] > X0 and s[2] < Z1 and s[5] > Z0 and not s[6].startswith((sheet_tag, 'arch:light'))]; FW = json.load(open(ROOT + walls))
     out = {'src': src, 'zones': [], 'fixtures': [], 'floor': [], 'ramps': [], 'steps': []}; doors = FW['doors']
@@ -40,7 +40,7 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
             q = next((l for l in lumps if all(l[i] < b[i + 3] + .1 and l[i + 3] > b[i] - .1 for i in range(3))), None)
             if q: q[:6] = [min(q[i], b[i]) for i in range(3)] + [max(q[i], b[i]) for i in range(3, 6)]
             else: lumps.append([*b[:6], 'wall:lump', 'concrete'])
-    A += lumps
+    A += lumps + [[*b, 'over', 'steel'] for b in over]
     tees = []                                                # (a step's own T under the low ceiling's edge: no other tee there)
     for ax, n_, u0, u1, s_, lo, hi, t0, t1 in steps:
         a, b = sorted((n_ - s_ * .7 * IN, n_ + s_ * IN)); tees.append(((t0, a, t1, b) if ax == 'x' else (a, t0, b, t1), lo))
@@ -55,7 +55,7 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
         top = lambda q, dz: max([0] + [h + dz - s[1] for s in A if s[1] < h + dz and s[4] > h and s[0] < q[2] and s[3] > q[0] and s[2] < q[3] and s[5] > q[1]])
         for q in fx:
             t = top(q, 5 * IN); print('   fixture', R4(q), 'N', round(C - (q[1] + q[3]) / 2, 2), f'** {t * 12:.1f}" of its 5" are taken' if t > 0 else ''); out['fixtures'].append([*R4(q), h, round(5 - max(0, t * 12) - (.25 if t > 0 else 0), 2)])
-        clear = [tuple(r) for r in rects]
+        clear = [tuple(r) for r in rects]; fx = fx + [tuple(q) for q in holes if any(r[0] < (q[0] + q[2]) / 2 < r[2] and r[1] < (q[1] + q[3]) / 2 < r[3] for r in rects)]
         # the metal edge along the walls: strips of 1", where a rectangle's side is not another's
         edge = []
         for r in clear:
@@ -108,7 +108,7 @@ def ceiling(dump, walls, out_, FL, mid, z00, zones, fixtures, own, steps, floors
                     for i in range(n):
                         z = q[1] + .15 + (q[3] - q[1] - .3) * i / (n - 1); P = (x - .5 * IN, z - .5 * IN, x + .5 * IN, z + .5 * IN)
                         up = [s for s in A if s[4] > y1 + .01 and s[0] < P[2] + .01 and s[3] > P[0] - .01 and s[2] < P[3] + .01 and s[5] > P[1] - .01]
-                        if not up: continue
+                        if not up or any(r[0] < x < r[2] and r[1] < z < r[3] for r in noh): continue
                         b = min(up, key=lambda s: s[1])
                         if b[1] > y1 + .05 and ('slab' in b[6] or 'casing' in b[6]) and b[0] <= P[0] and b[3] >= P[2] and b[2] <= P[1] and b[5] >= P[3]: hang.append([round(x, 4), round(z, 4), round(y1, 4), round(b[1], 4)])
         out['zones'].append({'name': name, 'h': h, 'src': src, 'tiles': [R4(t) for t in tiles], 'edge': [R4(e) for e in edge], 'carriers': car, 'hangers': hang, 'run': [R4(q) for q in run], 'web': [R4(q) for q in web], 'cross': [R4(q) for q in cross]}); print('   tees', len(run), len(web), len(cross)); print('  ', len(tiles), 'tiles', len(edge), 'edges', len(car), 'carriers', len(hang), 'hangers')

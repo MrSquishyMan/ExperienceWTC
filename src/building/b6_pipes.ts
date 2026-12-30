@@ -9,15 +9,16 @@ import { add, cross, dot, len, OD, inch, pipeLegs, pipeRun, sub, unit, type Fit,
 import D from '../../data/tower_a/b6_pipes.json';
 import P from '../../data/tower_a/b6_plumb.json';
 import B4 from '../../data/tower_a/b4_pipes.json';
+import B3 from '../../data/tower_a/b3_pipes.json';
 
 export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange' | 'spill' | 'floor'; begin?: 'blind' | 'floor'; joins?: string; coil?: string; bare?: boolean; mat?: string; posts?: [number, number][]; safety?: [string, string]; /** v2.20.16: laid in the ground under B6's slab: nothing hangs it */ buried?: boolean; /** v2.20.18 (the user): no riser's clamp on the floors it comes through */ noclamp?: boolean }
 /** what each system's pipes carry, and their paint (v2.18.0, the user and the photographs of the towers' machine rooms, 2WTC-M1, -M3, CP-7, 1MVC-011X: chilled water green, steam red, condensate white, domestic water white (or black), the standpipe red) */
 export const SYSTEM: Record<string, [string, string]> = { 'CHWS-L': ['chilled water supply, low zone', 'chw_green'], 'CHWR-L': ['chilled water return, low zone', 'chw_green'], 'CHWS-H': ['chilled water supply, high zone', 'chw_green'], 'CHWR-H': ['chilled water return, high zone', 'chw_green'], LPS: ['low pressure steam', 'steam_red'], HPS: ['high pressure steam', 'steam_red'], LPR: ['low pressure condensate return', 'jacket_white'], HPR: ['high pressure condensate return', 'jacket_white'], STM: ['low pressure steam, the coil\'s own', 'steam_red'], PD: ['pumped condensate discharge', 'jacket_white'],
   FSP: ['fire standpipe', 'fsp_red'], CW: ['cold water', 'jacket_white'], S: ['soil', 'pipe_galv'], V: ['vent', 'pipe_galv'], W: ['waste', 'pipe_galv'], SD: ['sump pump discharge', 'black_paint'], HW: ['hot water', 'jacket_white'], HWC: ['hot water circulation', 'jacket_white'],
-  ACWS: ['auxiliary cooling water supply', 'black_paint'], ACWR: ['auxiliary cooling water return', 'black_paint'] };   // (v2.20.8: WTC-546's, 1973; their paint ASSUMED)
+  ACWS: ['auxiliary cooling water supply', 'black_paint'], ACWR: ['auxiliary cooling water return', 'black_paint'], EXP: ['auxiliary cooling water, expansion line', 'black_paint'] };   // (v2.20.8: WTC-546's, 1973; their paint ASSUMED)
 /** v2.17.1: the plumbing's (P-A-2, P-A-3): its own layer */
 const PLUMB = new Set(['FSP', 'CW', 'HW', 'HWC', 'S', 'V', 'W', 'SD']);
-const rows = ([...D.pipes, ...P.pipes, ...B4.pipes.map(q => ({ ...q, lv: 'b4' }))] as unknown as (Row & { lv?: string })[]).map(q => ({ ...q, pts: q.pts.map(([x, e, z]) => [x, yOf(e), z] as V3) }));
+const rows = ([...D.pipes, ...P.pipes, ...B4.pipes.map(q => ({ ...q, lv: 'b4' })), ...B3.pipes.map(q => ({ ...q, lv: 'b3' }))] as unknown as (Row & { lv?: string })[]).map(q => ({ ...q, pts: q.pts.map(([x, e, z]) => [x, yOf(e), z] as V3) }));
 
 /** the services' markers: white letters and arrows on the paint itself (CP-7, CP-8: CHILLED WATER SUPPLY), black ones on the white lines; before v2.18.0 ANSI A13.1's bands */
 const ENDS: V3[] = [...rows.flatMap(q => [q.pts[0], q.pts[q.pts.length - 1]]), ...[46, 48, 50, 52, 54, 56].map(x => [x, yOf(260.66), -82.9] as V3)];
@@ -26,6 +27,9 @@ const WORDS: Record<string, string> = { 'CHWS-L': 'CHILLED WATER SUPPLY', 'CHWR-
 const MARK = (s: string): NonNullable<PipeDef['mark']> => ({ text: WORDS[s] ?? s, tees: [], band: SYSTEM[s][1], ink: SYSTEM[s][1] === 'jacket_white' ? 'black_paint' : 'enamel', flow: /^(CHWR|ACWR)/.test(s) ? -1 : 1 });
 export function buildPipes(w: World): { pipes: number; valves: number } {
   { const r = inch(OD['12'] / 2 + 1.5) + inch(0.3); openLater(w, { k: 2, c: [-20.45, yOf(271.9), 0], from: -45.6, to: -42.4, rect: [r + 0.15, r], on: s => /^arch:b3:casing/.test(s.tag) }); openLater(w, { k: 2, c: [-26.917, yOf(271.86), 0], from: -45, to: 72, rect: [r, r], on: s => /^arch:b3:casing/.test(s.tag) }); openLater(w, { k: 2, c: [-26.1, yOf(271.86), 0], from: -45, to: -42.4, rect: [r + 0.9, r], on: s => /^arch:b3:casing/.test(s.tag) }); }   // (v2.20.9: B4's 12" condensate main goes under beam 2741: the beam's concrete hollowed over its covering, ASSUMED)
+  // (v2.21.3: B3's 10" lines, and the 2" over them, a little into the encased beams they pass under: the casing cut round them, ASSUMED; the nozzle's line into PATH's exhaust)
+  for (const [k, x, el, z, a, b, r, on] of [[2, 0.383, 281.7083, 0, 23, 24.2, inch(5.85), 'c'], [2, 1.713, 281.7083, 0, 23, 24.2, inch(5.85), 'c'], [2, 1.713, 281.7083, 0, 37.5, 38.6, inch(5.85), 'c'], [0, 0, 282.265, -0.517, 3.9, 5, inch(1.24), 'c'], [0, 0, 280.4, 31.98, 98.2, 99, inch(0.5), 'd']] as [0 | 2, number, number, number, number, number, number, string][])
+    openLater(w, { k, c: [x, yOf(el), z], from: a, to: b, round: { n: 16, r }, on: s => (on === 'c' ? /^arch:b2:casing/ : /^mech:duct:PATH_exhaust:(duct|cover)/).test(s.tag) });
   const errors: string[] = [], legs = rows.map(q => pipeLegs(q)); let valves = 0;
   /** the pipe a branch's end lies on */
   const tee = (k: number, p: V3, t: V3): Tee | null => { for (let j = 0; j < rows.length; j++) { if (j === k) continue; for (const l of legs[j]) { const s = dot(sub(p, l.a), l.t), L = len(sub(l.b, l.a)); if (s < 0.05 || s > L - 0.05 || len(sub(p, add(l.a, l.t, s))) > 0.02 || Math.abs(dot(l.t, t)) > 0.95) continue; return { p, t: l.t, A: l.A, R: l.R }; } } return null; };
