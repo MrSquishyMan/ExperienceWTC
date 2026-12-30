@@ -223,6 +223,7 @@ private:
 	void Travel(float Dt);
 	int32 NearestFloor() const;
 	int32 StandsAt() const;
+	int32 Landed() const;
 	void Call(int32 K);
 	void Arrive(int32 K);
 	void Cab(bool bOn);

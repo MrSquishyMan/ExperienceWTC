@@ -10,7 +10,7 @@ LOG = open(os.path.join(IMPORT, 'lift_log.txt'), 'w', encoding='utf-8'); T0 = ti
 def log(*a):
     s = f'[{time.time() - T0:7.1f}s] ' + ' '.join(str(x) for x in a); unreal.log(s); LOG.write(s + '\n'); LOG.flush()
 def check(what, ok, detail=''): R.append(bool(ok)); log('ok  ' if ok else 'FAIL', what, detail)
-INFO = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8')); L = INFO['lifts'][0]; C = {c['id']: c for c in L['controls']}; DOOR = INFO['doors'][L['doors'][0]]
+INFO = json.load(open(os.path.join(IMPORT, 'site.json'), encoding='utf-8')); L = INFO['lifts'][0]; ALL = L['controls']; C = {c['id']: c for c in reversed(ALL)}; DOOR = INFO['doors'][L['doors'][0]]
 world = unreal.find_object(None, '/Game/Maps/Site.Site'); pc = unreal.GameplayStatics.get_player_controller(world, 0); pawn = pc.get_controlled_pawn()
 lift = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCLift)
 D = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}; door, mate = (D[i] for i in L['doors'])
@@ -26,7 +26,7 @@ on = lift.is_on; lit = lift.is_lit; o = lambda: door.get_open()
 
 def steps():
     pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.drive(0.0, 0.0, False, False, False); yield 5.0
-    check('the elevator is there with all its controls', lift and len(lift.get_editor_property('controls')) == len(C), f"{len(C)} controls, {len(lift.get_editor_property('glows'))} kinds of lamps")
+    check('the elevator is there with all its controls', lift and len(lift.get_editor_property('controls')) == len(ALL), f"{len(ALL)} controls, {len(lift.get_editor_property('glows'))} kinds of lamps")
     check('each control has its pieces in the map', all(len(c.get_editor_property('pieces')) > 0 for c in lift.get_editor_property('controls') if str(c.get_editor_property('id')).split('@')[0] not in ('hkey', 'hin', 'climb') and not str(c.get_editor_property('id'))[1:].lstrip('B').isdigit()))   # (the floors' buttons stay where they are)
     lum = lift.get_lumens(); check("the car's lamps are lit", lum > 10000, f'{lum:.0f} lm')
     # from the lobby: the doors by hand: nothing; the button: bell, lantern, both leaves and the car's with them

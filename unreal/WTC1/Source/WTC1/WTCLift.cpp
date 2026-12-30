@@ -211,6 +211,8 @@ float AWTCLift::GetLumens() const { float T = 0.f; for (const TObjectPtr<URectLi
 
 int32 AWTCLift::NearestFloor() const { int32 K = 0; for (int32 I = 1; I < Floors.Num(); ++I) if (FMath::Abs(Floors[I].Y - S.Pos) < FMath::Abs(Floors[K].Y - S.Pos)) K = I; return K; }
 int32 AWTCLift::StandsAt() const { if (Floors.IsEmpty()) return FMath::Abs(S.Pos) < 0.02f ? 0 : -1; const int32 K = NearestFloor(); return Floors[K].bStop && FMath::Abs(Floors[K].Y - S.Pos) < 0.02f && S.Vel == 0.f ? K : -1; }
+/** v2.20.16 (src/gen/lift.ts ZONE): on inspection the car's door takes the hoistway's along up to 9" off a landing */
+int32 AWTCLift::Landed() const { if (!Inspecting()) return StandsAt(); if (Floors.IsEmpty()) return FMath::Abs(S.Pos) <= 0.75f && S.Vel == 0.f ? 0 : -1; const int32 K = NearestFloor(); return Floors[K].bStop && FMath::Abs(Floors[K].Y - S.Pos) <= 0.75f && S.Vel == 0.f ? K : -1; }
 void AWTCLift::Cab(bool bOn) { S.bCab = bOn; for (const TObjectPtr<AWTCDoor>& D : Doors) if (D) D->SetCab(bOn); }
 void AWTCLift::Arrive(int32 K) { if (!S.Calls.Contains(K) && !(K == 0 && S.bB6)) return; S.Calls.Remove(static_cast<uint8>(K)); Tell(true); Show(); ForceNetUpdate(); }
 void AWTCLift::Call(int32 K)
@@ -224,7 +226,7 @@ void AWTCLift::Tell(bool bOpen)
 {
 	// (v2.19.13, src/gen/lift.ts: in service it opens at its floors; on inspection wherever the car stands, the car's own door alone: away from a landing the hoistway's stays locked)
 	if (S.bKey || (bOpen && (S.Vel != 0.f || (StandsAt() < 0 && !Inspecting())))) return;
-	if (bOpen && Open() == 0.f) Cab(FMath::Abs(S.Pos) > 0.02f);
+	if (bOpen && Open() == 0.f) Cab(Landed() != 0);
 	OpenFor = 0.f;
 	if (!Doors.IsEmpty() && Doors[0]) Doors[0]->Tell(bOpen);   // (the other leaf with it)
 	if (bOpen && Open() < 1.f) { if (bWent && !Inspecting()) ++S.Chimes; bWent = false; S.bLantern = true; }
@@ -239,7 +241,7 @@ void AWTCLift::Press(FName Id)
 	if (bHere && (Is == TEXT("hkey") || Is == TEXT("hin")))   // (v2.20.3: one landing's at a time)
 	{
 		if (S.bKey) { if (S.KeyAt == Here) if (AWTCDoor* D = KeyDoor()) D->Tell(false); }
-		else if (const TArray<TObjectPtr<AWTCDoor>>* P = PairAt(Here); P && !P->IsEmpty() && (*P)[0] && Open() == 0.f && (*P)[0]->GetOpen() == 0.f) { Key(true, Here); (*P)[0]->Tell(true); }
+		else if (const TArray<TObjectPtr<AWTCDoor>>* P = PairAt(Here); P && !P->IsEmpty() && (*P)[0] && (Open() == 0.f || (Inspecting() && Here && S.bCab)) && (*P)[0]->GetOpen() == 0.f) { Key(true, Here); (*P)[0]->Tell(true); }
 	}
 	else if (bHere) { if (S.bAtt && S.bAnn && !S.bFire) ++S.Buzzes; if (bAnswers && !Halted()) { if (Here) { S.Want = Is == TEXT("hall") ? 1 : -1; Call(Here); } else { S.bB6 = true; if (FMath::Abs(S.Pos) < 0.02f) Tell(true); } } }
 	else if (Id == TEXT("speed")) S.Speed = S.Speed % 3 + 1;
@@ -485,7 +487,7 @@ float AWTCLift::Onward() const
 
 void AWTCLift::Vane()
 {
-	const int32 At = S.bCab && !S.bKey && S.Vel == 0.f ? StandsAt() : -1;
+	const int32 At = S.bCab && !S.bKey && S.Vel == 0.f ? Landed() : -1;
 	for (const FWTCLiftLanding& L : Landings)
 	{
 		if ((S.bKey && S.KeyAt == L.Floor) || L.Doors.IsEmpty() || !L.Doors[0]) continue;
@@ -504,7 +506,7 @@ void AWTCLift::WhereNow(const FWTCLiftControl& C, FVector& At, FVector& Out) con
 		At = C.Pivot + Q.RotateVector(C.At - C.Pivot); Out = Q.RotateVector(C.Out);
 	}
 	if (const FWTCLiftControl* On = PanelOf(C)) { const FQuat T = Swung(*On); At = On->Pivot + T.RotateVector(At - On->Pivot); Out = T.RotateVector(Out); }
-	FName Is; int32 Here = 0; const float Slid = LandingOf(C.Id, Is, Here) && Here ? FMath::Max(0.f, GetLandingOpen(Here)) : Open();
+	FName Is; int32 Here = 0; const float Slid = LandingOf(C.Id, Is, Here) && Here ? FMath::Max(0.f, GetLandingOpen(Here)) : S.bCab ? 0.f : Open();
 	At += C.Slide * Slid + FVector(0.0, 0.0, Moves(C) ? Shift() : 0.0);
 }
 
@@ -544,7 +546,7 @@ FString AWTCLift::HintOf(const FWTCLiftControl& C) const
 	const bool bMine = S.bKey && S.KeyAt == Here;
 	if (I == TEXT("halld")) return TEXT("call the elevator, to go down");
 	if (I == TEXT("hkey")) return bMine ? TEXT("shut the hoistway door") : TEXT("open the hoistway door with its key");
-	if (I == TEXT("hin")) return bMine ? TEXT("shut the hoistway door") : TEXT("release the hoistway door");
+	if (I == TEXT("hin")) return bMine ? TEXT("shut the hoistway door") : TEXT("release the hoistway door's lock and push it open");
 	if (I == TEXT("fpanel")) return S.bFPanel ? TEXT("shut the firemen's panel") : TEXT("swing the firemen's panel open");
 	if (const FString F = I.ToString(); F.Len() > 1 && F[0] == TEXT('f') && Floors.ContainsByPredicate([&F](const FWTCLiftFloor& Q) { return Q.Name == F.Mid(1); })) return C.Label + (Inspecting() ? TEXT(" (not on inspection)") : TEXT(""));
 	if (I == TEXT("hatch")) return S.bHatch ? TEXT("shut the emergency exit") : TEXT("open the emergency exit");

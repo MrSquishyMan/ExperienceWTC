@@ -60,7 +60,7 @@ export function cutOpenings(w: World): { openings: number; solids: number; piece
   const seen = (F: [V3, V3, V3], v: V3): V3 => [dt(F[0], v), dt(F[1], v), dt(F[2], v)], back = (F: [V3, V3, V3], v: V3): V3 => [0, 1, 2].map(i => F[0][i] * v[0] + F[1][i] * v[1] + F[2][i] * v[2]) as V3;
   let opened = 0, pieces = 0; const N = w.solids.length;
   for (let q = 0; q < N; q++) {
-    const s = w.solids[q]; const all = OPENS.test(s.tag); if (s.dynamic || !all && !/^mech:duct:|^arch:b3:casing(:|$)|^arch:b4c:|^arch:b5:edge/.test(s.tag) /* (these only where an opening names them itself) */) continue; const b = solidAABB(s); if (b.max[1] < -70 || b.min[1] > -27) continue; const hit = new Set<number>();
+    const s = w.solids[q]; const all = OPENS.test(s.tag); if (s.dynamic || !all && !/^mech:duct:|^arch:b3:casing(:|$)|^arch:b4c:|^arch:b5:edge|^arch:stair:J4:coat|^fdn:(elevpit|filter)/.test(s.tag) /* (these only where an opening names them itself) */) continue; const b = solidAABB(s); if (b.max[1] < -70 || b.min[1] > -27) continue; const hit = new Set<number>();
     const meets = (n: number, lo: V3, hi: V3, W = wide) => [0, 1, 2].every(i => Math.min(hi[i], W[n].hi[i]) - Math.max(lo[i], W[n].lo[i]) > EPS);
     for (let x = Math.floor(b.min[0] / C); x <= Math.floor(b.max[0] / C); x++) for (let z = Math.floor(b.min[2] / C); z <= Math.floor(b.max[2] / C); z++) for (const n of grid.get(`${x},${z}`) ?? []) if ((L[n].on ? L[n].on!(s) : all) && meets(n, b.min, b.max)) hit.add(n);
     if (!hit.size) continue;

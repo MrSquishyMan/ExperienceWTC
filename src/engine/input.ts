@@ -20,7 +20,8 @@ export class Input {
     el.addEventListener('click', () => { if (this.enabled && !this.touch && document.pointerLockElement !== el) this.lock(); });
     document.addEventListener('pointerlockchange', () => { this.locked = document.pointerLockElement === el; });
     addEventListener('mousemove', e => { if (this.locked) { this.lookDX += e.movementX; this.lookDY += e.movementY; } });
-    el.addEventListener('mousedown', e => { if (this.locked && e.button === 0) this.pressed.add('Use'); });
+    el.addEventListener('mousedown', e => { if (this.locked && e.button === 0) { this.pressed.add('Use'); this.keys.add('Mouse'); } });
+    addEventListener('mouseup', e => { if (e.button === 0) this.keys.delete('Mouse'); });
     // touch
     const joy = document.getElementById('joy')!, knob = joy.firstElementChild as HTMLElement;
     el.addEventListener('touchstart', e => {

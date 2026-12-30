@@ -1,5 +1,6 @@
 // v2.19.10: the plant seen in the browser (src/world/plant.ts says how it stands): valves' wheels, handles and buttons go with the hand, the machines' wheels turn, the gauges' pointers point, the lamps of a
-// circuit go dark, dust drifts at the grilles and water runs out of a hose bibb.  As the game's WTCDoor::Place and WTCPlant::Tick, in the building's own right-handed axes.
+// circuit go dark.  (v2.20.16, the user: "the webpage doesnt need those physics. its starting to get very bogged down": no dust, no drops, no steam, no water on the floors, nothing to carry here: the game has them;
+// a wheel turns only where it is seen: each thing that moves has the whole picture drawn again.)  As the game's WTCDoor::Place and WTCPlant::Tick, in the building's own right-handed axes.
 import * as THREE from 'three/webgpu';
 import type { V3 } from '../core/math';
 import type { Door } from '../gen/door';
@@ -8,18 +9,15 @@ import type { Solid, World } from '../world/world';
 import type { Built } from './dev_view';
 
 const WHEEL = 0.7, HANDLE = 6;            // of its way a second: a valve's wheel; a lever, a breaker's handle
-const SEEN = 60, MOTES = 45, PER_SQFT = 2.5, MOST = 2400;   // ft: a wheel farther off is not turned, dust farther off not drawn; specks to a square foot (ASSUMED)
+const SEEN = 30;                          // ft: a wheel farther off is not turned
 const POLE = 14, HAND = 7;                // ft: a detector is tried with the magnet on its pole
 const v3 = (p: V3) => new THREE.Vector3(...p);
-
-interface Speck { p: THREE.Vector3; way: THREE.Vector3; at: number; life: number }
 
 export class PlantView {
   private readonly base = new Map<THREE.Mesh, THREE.Matrix4>();
   private readonly pieces: { d: Door; parts: { s: Solid; o: V3 }[] }[];
   private readonly angle: number[]; private readonly dark: THREE.Material; private lit = -1;
-  private readonly specks: Speck[][]; private readonly air: THREE.InstancedMesh; private airOn = 0;
-  /** something was moved, or drifts: the still view is drawn again */
+  /** something was moved: the still view is drawn again */
   moving = false;
 
   constructor(private readonly w: World, private readonly built: Built, private readonly plant: Plant, private readonly hidden: (tag: string) => boolean) {
@@ -27,15 +25,6 @@ export class PlantView {
     this.angle = w.rotors.map((_, k) => (k * 137.5) % 360);
     this.dark = new THREE.MeshBasicNodeMaterial({ name: 'dev:lamp off', color: 0x55564f });
     for (const d of plant.items) this.place(d);
-    const rnd = (() => { let s = 50; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(), span = (a: number, b: number) => a + (b - a) * rnd();
-    this.specks = w.vents.map(v => {
-      const wet = plant.taps.has(v.unit), side = v3(v.side), out = v3(v.out), up = new THREE.Vector3().crossVectors(out, side).normalize(), n = wet ? 40 : Math.min(120, Math.max(24, Math.round(4 * v.half[0] * v.half[1] * PER_SQFT)));
-      return Array.from({ length: n }, () => ({
-        p: v3(v.at).addScaledVector(side, span(-0.96, 0.96) * v.half[0]).addScaledVector(up, span(-0.96, 0.96) * v.half[1]).addScaledVector(out, 0.05),
-        way: out.clone().addScaledVector(side, span(-0.18, 0.18)).addScaledVector(up, span(-0.18, 0.18)).normalize().multiplyScalar(v.v * span(0.6, 1.05)), at: rnd(), life: wet ? 0.55 : 1.6 }));
-    });
-    this.air = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicNodeMaterial({ name: 'dev:air', color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }), MOST);
-    this.air.frustumCulled = false; this.air.count = 0; this.air.visible = false; this.air.renderOrder = 11; built.group.add(this.air);
   }
 
   /** a mesh turned by q about the point p, and moved, from where it is built */
@@ -89,11 +78,11 @@ export class PlantView {
   }
 
   step(dt: number, cam: THREE.Camera) {
-    this.moving = false; const eye = cam.position, P = this.plant;
+    this.moving = false; const eye = cam.position, P = this.plant; this.view.setFromProjectionMatrix(this.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     for (const d of P.items) if (d.open !== d.target) { d.open += Math.sign(d.target - d.open) * Math.min(Math.abs(d.target - d.open), dt * (Math.abs(d.valve?.turns ?? 0) < 1 ? HANDLE : WHEEL)); this.place(d); }
     this.w.rotors.forEach((r, k) => {
       const v = P.speedOf(r.unit); if (v <= 0) return; this.angle[k] = (this.angle[k] + r.rpm * 6 * v * dt) % 360;
-      if (eye.distanceTo(v3(r.at)) < SEEN && !this.hidden(r.parts[0].tag)) this.put(this.built.dynamic.get(r.parts[0].id), r.at, new THREE.Quaternion().setFromAxisAngle(v3(r.axis).normalize(), this.angle[k] * Math.PI / 180));
+      if (eye.distanceTo(v3(r.at)) < SEEN && this.view.intersectsSphere(this.ball.set(v3(r.at), r.reach)) && !this.hidden(r.parts[0].tag)) this.put(this.built.dynamic.get(r.parts[0].id), r.at, new THREE.Quaternion().setFromAxisAngle(v3(r.axis).normalize(), this.angle[k] * Math.PI / 180));
     });
     this.w.needles.forEach((n, k) => {   // (made standing at the middle of its scale, 270 degrees over all; seen from before it turns with the clock)
       const x = P.shown[k]; if (Math.abs(x - (this.at[k] ?? -1)) < 2e-4) return; this.at[k] = x; this.put(this.built.dynamic.get(n.parts[0].id), n.at, new THREE.Quaternion().setFromAxisAngle(v3(n.axis).normalize(), -1.5 * Math.PI * (x - 0.5)));
@@ -102,22 +91,7 @@ export class PlantView {
       this.lit = P.stamp; this.moving = true;
       for (const [c, L] of this.built.lamps) if (P.knows(c)) { const on = P.isLit(c); for (const m of L) { m.userData.lit ??= m.material; m.material = on ? m.userData.lit : this.dark; } }
     }
-    this.screens(eye); this.drift(dt, cam);
+    this.screens(eye);
   }
-  private readonly at: number[] = [];
-
-  private drift(dt: number, cam: THREE.Camera) {
-    let n = 0; const M = new THREE.Matrix4(), S = new THREE.Vector3(), p = new THREE.Vector3(), P = this.plant;
-    this.w.vents.forEach((v, k) => {
-      if (n >= MOST || cam.position.distanceTo(v3(v.at)) > MOTES) return; const wet = P.taps.has(v.unit), blow = v.unit.startsWith('SV-'), on = wet ? +P.runsWater(v.unit) : blow ? +P.blows(v.unit) : P.speedOf(v.unit);
-      if (on < 0.02 || this.hidden(wet ? v.unit.endsWith('-JAN') ? 'plumb:b4:faucet' : 'plumb:b6:hb' : blow ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`)) return;
-      for (const q of this.specks[k]) {
-        q.at += dt * (wet ? 1 : on) / q.life; q.at -= Math.floor(q.at); if (n >= MOST) break;
-        const t = q.at * q.life, away = v.v > 0 ? t * (1 - 0.25 * q.at) : q.life - t;   // (out of a supply they fly on and slow down; into a return they gather)
-        p.copy(q.p).addScaledVector(q.way, v.v > 0 ? away : -away); if (wet) p.y -= 16 * t * t;
-        const size = (wet ? 0.03 : blow ? 0.5 + 1.2 * q.at : 0.012) * Math.sin(Math.PI * Math.min(1, q.at + 0.05)); this.air.setMatrixAt(n++, M.compose(p, cam.quaternion, S.setScalar(size)));
-      }
-    });
-    this.air.count = n; this.air.visible = n > 0; if (n) { this.air.instanceMatrix.needsUpdate = true; this.moving = true; } else if (this.airOn) this.moving = true; this.airOn = n;
-  }
+  private readonly at: number[] = []; private readonly view = new THREE.Frustum(); private readonly ball = new THREE.Sphere(); private readonly m = new THREE.Matrix4();
 }

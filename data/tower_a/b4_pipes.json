@@ -1526,6 +1526,58 @@
    "red": [],
    "src": "P-A-5 rev 5, P-A-3 rev 6 (its details, P-A-17, not at hand: ASSUMED)",
    "r": 1
+  },
+  {
+   "name": "2\" low pressure steam of PATH's exhaust",
+   "sys": "LPS",
+   "size": 2,
+   "ins": 1,
+   "pts": [
+    [
+     97.55,
+     275.2,
+     32.12
+    ],
+    [
+     97.55,
+     271.3,
+     32.12
+    ],
+    [
+     97.55,
+     271.3,
+     28.56
+    ],
+    [
+     99.94,
+     271.3,
+     28.56
+    ],
+    [
+     99.94,
+     264.02,
+     28.56
+    ]
+   ],
+   "valves": [
+    {
+     "leg": 1,
+     "at": 2.0,
+     "up": [
+      -1,
+      0,
+      0
+     ],
+     "id": "LPS-PATH-EXH",
+     "label": "steam to put out a fire in PATH's exhaust duct",
+     "open": true
+    }
+   ],
+   "red": [],
+   "src": "M-A-9 rev 7, M-A-10 rev 6: \"2\" L.P.S. up\", \"2\" L.P.S. dn, terminate at floor\"",
+   "r": 1.5,
+   "begin": "blind",
+   "end": "blind"
   }
  ]
 }

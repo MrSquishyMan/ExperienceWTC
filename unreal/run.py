@@ -24,6 +24,8 @@
     python unreal/run.py look <views.json> [--tag NAME]
                                        v2.7.12: pictures from given points in the game window, the eye's exposure at each, and traces down
                                        through the collision (unreal/scripts/look.py): unreal/import/look[_tag].json, shots/look[_tag]/
+    python unreal/run.py figure [clips]   v2.20.16: the player's figure made (/Game/Figure): once after a fresh checkout and after any change to tools/figure, 5 min (clips: its movements alone)
+    python unreal/run.py figures       v2.20.16: the figure looked at in the game window (unreal/scripts/figures.py): unreal/import/shots/figures
     python unreal/run.py steady [spec.json] [--tag NAME]
                                        v2.10.11: how steady the bounced light is, standing and after a walk (unreal/scripts/steady.py), a fixed
                                        step a frame, beside the user's own game if need be: unreal/build/runs/steady[_tag]/steady.txt, 1 min a set
@@ -90,8 +92,9 @@ def engine():
 
 def alone():
     """v2.20.13: one Unreal at a time: two together hung the test game on 2026-12-29, and Windows could not end it"""
-    r = subprocess.run(['tasklist', '/FO', 'CSV', '/NH', '/FI', 'IMAGENAME eq UnrealEditor*'], capture_output=True, text=True, errors='replace').stdout
-    on = [l.split('","')[1] for l in r.splitlines() if l.startswith('"UnrealEditor')]
+    # (v2.20.16: one that has ended but that Windows does not let go (a run cut short from outside: never do that, let it end by itself) is not counted: another starts and ends beside it well; only a restart of the computer clears it away)
+    r = subprocess.run(['powershell', '-NoProfile', '-Command', "Get-Process -Name 'UnrealEditor*' -ErrorAction SilentlyContinue | Where-Object { -not $_.HasExited } | ForEach-Object { $_.Id }"], capture_output=True, text=True, errors='replace').stdout
+    on = r.split()
     if on: sys.exit(f'Unreal is already running (process {", ".join(on)}): close it first')
 
 def editor(args, env=None, wait=True):
@@ -224,6 +227,29 @@ def plant():
     env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'plant.py'}
     with defaults(): editor(GAME, env)
     print(open(os.path.join(IMPORT, 'plant_log.txt'), encoding='utf-8').read())
+
+def figure(only=''):
+    """v2.20.16: the player's figure: a man's body and Epic's movements out of the engine's install (scripts/figure_out.py), dressed and painted (tools/figure), made into the game's mesh, materials and clips (scripts/build_figure.py)"""
+    exe = os.path.join(engine(), 'Engine', 'Binaries', 'Win64', 'UnrealEditor-Cmd.exe'); tools = os.path.join(ROOT, 'tools', 'figure'); out = os.path.join(IMPORT, 'figure'); os.makedirs(out, exist_ok=True)
+    def inside(script, plugins, log):
+        alone(); subprocess.run([exe, PROJ, '-ExecutePythonScript=' + os.path.join(ROOT, 'unreal', 'scripts', script).replace('\\', '/'), '-nosplash', '-unattended', '-RenderOffscreen', '-EnablePlugins=' + plugins], env=dict(os.environ, FIGURE_ONLY=only), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900); T = open(os.path.join(out, log), encoding='utf-8').read(); print(T[-900:])
+        if not T.rstrip().endswith('done'): sys.exit(script + ' did not finish')
+    # (the mannequin's movements: Epic's own template, which only lies beside the engine)
+    src, dst = (os.path.join(engine(), 'Templates', 'TemplateResources', 'High', 'Characters', 'Content', 'Mannequins'), os.path.join(ROOT, 'unreal', 'WTC1', 'Content', 'Characters', 'Mannequins'))
+    if not only:
+        subprocess.run([sys.executable, '-c', "import dress, json, os; json.dump(dress.BONES, open(os.path.join(dress.D, 'wanted_bones.json'), 'w'))"], cwd=tools, check=True)
+        for d in ('Anims/Unarmed/Walk', 'Anims/Unarmed/Jog', 'Anims/Unarmed/Jump'): shutil.copytree(os.path.join(src, d), os.path.join(dst, d), dirs_exist_ok=True)
+        os.makedirs(os.path.join(dst, 'Meshes'), exist_ok=True); shutil.copy(os.path.join(src, 'Meshes', 'SK_Mannequin.uasset'), os.path.join(dst, 'Meshes')); shutil.copy(os.path.join(src, 'Anims', 'Unarmed', 'MM_Idle.uasset'), os.path.join(dst, 'Anims', 'Unarmed'))
+        try: inside('figure_out.py', 'MetaHumanCharacter,GeometryScripting,Mover,MoverExamples', 'out_log.txt')
+        finally: shutil.rmtree(dst, ignore_errors=True)
+        subprocess.run([sys.executable, os.path.join(tools, 'dress.py')], check=True)
+    subprocess.run([sys.executable, os.path.join(tools, 'moves.py')], check=True); inside('build_figure.py', 'MetaHumanCharacter,GeometryScripting', 'build_log.txt')
+
+def figures():
+    """v2.20.16: the figure looked at in the game window (scripts/figures.py)"""
+    env = {'UE_PYTHONPATH': os.path.join(ROOT, 'unreal', 'scripts', 'startup'), 'WTC_RUN': 'figures.py'}
+    with defaults(): editor(GAME, env)
+    print(open(os.path.join(IMPORT, 'figures_log.txt'), encoding='utf-8').read())
 
 def clock():
     """v2.8.9: the clock's test (scripts/clock.py): the time of day dragged by a pointer on the menus and in the walk, the sun, the night"""
@@ -430,13 +456,15 @@ if __name__ == '__main__':
         standalone('Development' if '--development' in a else 'Editor' if '--editor' in a else 'Shipping', 'smoke' if '--smoke' in a else 'bench',
                    warm, options, cvars, a[a.index('--tag') + 1] if '--tag' in a else '')
     elif a[0] == 'sound': sound('Development' if '--development' in a else 'Editor' if '--editor' in a else 'Shipping', options, a[a.index('--tag') + 1] if '--tag' in a else '')
-    elif a[0] == 'all': compile_code(); export(); build(); bench(mode, warm)
+    elif a[0] == 'all': compile_code(); export(); build(); figure(); bench(mode, warm)
     elif a[0] == 'open': editor([], wait=False)
     elif a[0] == 'play': put_back_settings(); editor(['-game'], wait=False)   # v2.7.8: the window as the player's settings keep it
     elif a[0] == 'walk': walk()
     elif a[0] == 'doors': doors()
     elif a[0] == 'lift': lift()
     elif a[0] == 'plant': plant()
+    elif a[0] == 'figure': figure('clips' if 'clips' in a else '')
+    elif a[0] == 'figures': figures()
     elif a[0] == 'clock': clock()
     elif a[0] == 'lan': lan()
     elif a[0] == 'ride': lan('ride.py')   # v2.19.15: two players in F.E. 50

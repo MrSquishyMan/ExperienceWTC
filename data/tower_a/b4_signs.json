@@ -5,6 +5,7 @@
 {"level":"B4","x":8.5833,"z":-8.9167,"along":"x","type":"FE","circuit":"STAIR-3","y":272.8417,"stems":[]},
 {"level":"B4","x":20.2533,"z":-8.9167,"along":"x","type":"FE","circuit":"STAIR-3","y":271.8483,"stems":[]},
 {"level":"B4","x":66.3333,"z":-98.0167,"along":"z","type":"FE","circuit":"STAIR-J4","y":272.8417,"stems":[]},
+{"level":"B4","x":-17.5,"z":92.3,"along":"z","type":"FE","circuit":"B4-corridor-a","y":272.8417,"stems":[]},
 {"level":"B4","x":75.6833,"z":-98.0167,"along":"z","type":"FE","circuit":"STAIR-J4","y":272.8417,"stems":[]},
 {"level":"B4","x":20.4583,"z":10.4667,"along":"x","type":"FE","circuit":"STAIR-3","wall":"+z","face":10.6667,"y":262.7},
 {"level":"B5","x":89.3,"z":-97.94,"along":"z","type":"FE","circuit":"STAIR-J4","wall":"+x","face":89.5,"y":266.3235}],"signs":[{"kind":"room","lines":["STAIR B"],"k":0,"sg":1,"face":2.9997,"at":-10.0003,"y":269,"w":0.6667,"h":0.25,"door":"Stair 3"},

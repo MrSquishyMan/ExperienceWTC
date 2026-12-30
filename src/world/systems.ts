@@ -30,7 +30,7 @@ export function systemOf(tag: string): string {
     case 'structural': return /^arch:/.test(tag) ? 'Beams' : JOINT.test(tag) ? 'Connections' : /^(col|towerB)(:|$)|^str:(plz|wls)B?:|^fdn:(grillage|plate|anchor)/.test(tag) ? 'Columns' : 'Beams';
     case 'architectural': return /^arch:(door|sign)(:|$)|:gate(:|$)/.test(tag) ? 'Doors & Signs' : /:(stair|ladder|guard|rail|catwalk)(:|$)|^arch:stair(:|$)|^fdn:(guard|ladder)/.test(tag) ? 'Stairs, Ladders, Railings & Catwalks' : /louver|window|glass/.test(tag) ? 'Windows & Louvers' : 'Walls, Floors & Finishes';
     case 'mechanical': return mechanical(tag);
-    case 'plumbing': return `${A}/${/:fsp:|standpipe/i.test(tag) ? 'Fire Standpipe' : /sprinkler/i.test(tag) ? 'Sprinklers' : /drain|sump|sanitary|waste|discharge/i.test(tag) ? 'Drainage & Sump Pumps' : 'Domestic Water'}`;
+    case 'plumbing': return `${A}/${/:fsp:|standpipe/i.test(tag) ? 'Fire Standpipe' : /sprinkler/i.test(tag) ? 'Sprinklers' : /drain|sump|sanitary|waste|discharge|:buried:/i.test(tag) ? 'Drainage & Sump Pumps' : 'Domestic Water'}`;
     case 'electrical': return `${A}/${first(ELEC, tag, 'Other')}`;
     case 'firealarm': return `${A}/${first(FA, tag, 'Panels & Cabinets')}`;
     case 'elevators': return `${A}/Freight/${/^elev:fe(\d+)/.test(tag) ? `F.E. ${/^elev:fe(\d+)/.exec(tag)![1]}` : 'Other'}`;

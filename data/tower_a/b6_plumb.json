@@ -1526,9 +1526,29 @@
      -1.5
     ],
     [
-     -3.764,
+     -2.85,
      240.4,
      -1.5
+    ],
+    [
+     -2.85,
+     240.4,
+     -3.42
+    ],
+    [
+     -2.85,
+     243.2,
+     -3.42
+    ],
+    [
+     -2.3,
+     243.2,
+     -3.42
+    ],
+    [
+     -2.3,
+     242.25,
+     -3.42
     ]
    ],
    "valves": [
@@ -1547,9 +1567,9 @@
     }
    ],
    "red": [],
-   "src": "P-A-94 rev 5: 20 gpm, 25 ft, 1/3 hp; its way out through the pit's wall to the drain under the slab ASSUMED",
-   "r": 1.0,
-   "end": "flange",
+   "src": "P-A-94 rev 5: 20 gpm, 25 ft, 1/3 hp; P-J-2 rev 3: spill to the floor drain beside the shaft (its heights ASSUMED)",
+   "r": 0.6,
+   "end": "spill",
    "fits": [
     [
      3,
@@ -1557,6 +1577,1900 @@
      "check"
     ]
    ]
+  },
+  {
+   "name": "8\" drain out through the west wall, to the subgrade's ejectors",
+   "sys": "W",
+   "size": 8,
+   "ins": 0,
+   "pts": [
+    [
+     -113.4268,
+     236.4167,
+     64.8292
+    ],
+    [
+     -92.186,
+     236.6667,
+     64.8292
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "begin": "blind",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked: \"for cont. see dwg P-J-1\", ductile iron in a sleeve through the foundation wall, CL El 236'-6\", invert 236'-2\""
+  },
+  {
+   "name": "6\" drain, the mechanical room, west",
+   "sys": "W",
+   "size": 6,
+   "ins": 0,
+   "pts": [
+    [
+     -91.68573,
+     236.66974,
+     64.8292
+    ],
+    [
+     -78.4972,
+     236.75,
+     64.8292
+    ],
+    [
+     -77.1972,
+     236.775,
+     66.1292
+    ],
+    [
+     -77.1972,
+     237.0,
+     78.3145
+    ],
+    [
+     -75.8972,
+     237.025,
+     79.6145
+    ],
+    [
+     16.6616,
+     237.9167,
+     79.6145
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "8\" drain out through the west wall, to the subgrade's ejectors",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "5\" drain, the mechanical room, south",
+   "sys": "W",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     17.16164,
+     237.92182,
+     79.6145
+    ],
+    [
+     57.3489,
+     238.3333,
+     79.6145
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "6\" drain, the mechanical room, west",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" drain, the mechanical room, south-east",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     57.74897,
+     238.33752,
+     79.6145
+    ],
+    [
+     85.7654,
+     238.6333,
+     79.6145
+    ],
+    [
+     87.0654,
+     238.6667,
+     78.3145
+    ],
+    [
+     87.0654,
+     238.9167,
+     53.5782
+    ],
+    [
+     87.0654,
+     239.4167,
+     51.591
+    ],
+    [
+     87.0654,
+     240.5,
+     28.6976
+    ],
+    [
+     87.0654,
+     240.5417,
+     27.1078
+    ],
+    [
+     87.9654,
+     240.5833,
+     26.2078
+    ],
+    [
+     95.5617,
+     240.75,
+     26.2078
+    ],
+    [
+     95.5617,
+     241.9,
+     26.2078
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" drain, the mechanical room, south",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "5\" drain, by column 1008",
+   "sys": "W",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     56.3489,
+     238.32306,
+     79.6145
+    ],
+    [
+     57.6489,
+     238.5833,
+     78.3145
+    ],
+    [
+     57.6489,
+     238.8333,
+     53.5782
+    ],
+    [
+     57.6489,
+     239.5,
+     51.432
+    ],
+    [
+     57.6489,
+     240.0,
+     42.0802
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, south"
+  },
+  {
+   "name": "5\" soil, SL-4",
+   "sys": "S",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     57.6489,
+     239.95188,
+     42.9802
+    ],
+    [
+     59.0489,
+     240.3333,
+     41.6
+    ],
+    [
+     61.2,
+     240.35,
+     41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, by column 1008"
+  },
+  {
+   "name": "4\" soil, SL-4, to its stack",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     61.6,
+     240.35833,
+     41.6
+    ],
+    [
+     62.4,
+     240.375,
+     41.6
+    ],
+    [
+     62.4,
+     241.2,
+     41.6
+    ],
+    [
+     63.9,
+     241.2,
+     41.6
+    ],
+    [
+     63.9,
+     242.0,
+     41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" soil, SL-4",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" drain, by column 908",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     57.6489,
+     240.00837,
+     41.68009
+    ],
+    [
+     57.6489,
+     240.25,
+     30.1285
+    ],
+    [
+     57.6489,
+     240.45,
+     18.2048
+    ],
+    [
+     58.6489,
+     240.4667,
+     16.6945
+    ],
+    [
+     69.5117,
+     240.5833,
+     16.6945
+    ],
+    [
+     69.5117,
+     241.9,
+     16.6945
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" drain, by column 1008",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" vent, SL-4, under the slab",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     87.0654,
+     240.46214,
+     29.4976
+    ],
+    [
+     86.2654,
+     241.0833,
+     28.6976
+    ],
+    [
+     63.9,
+     241.25,
+     28.6976
+    ],
+    [
+     63.9,
+     241.25,
+     40.5
+    ],
+    [
+     63.9,
+     242.0,
+     40.5
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" drain, the mechanical room, south-east"
+  },
+  {
+   "name": "3\" to the floor drain at (30, 82)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     27.66262,
+     238.02934,
+     79.6145
+    ],
+    [
+     29.7669,
+     238.9167,
+     81.7188
+    ],
+    [
+     29.7669,
+     241.9,
+     81.7188
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, south"
+  },
+  {
+   "name": "3\" to the floor drain at (80, 81)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     78.47761,
+     238.55636,
+     79.6145
+    ],
+    [
+     80.2639,
+     238.9167,
+     81.4008
+    ],
+    [
+     80.2639,
+     241.9,
+     81.4008
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" drain, the mechanical room, south-east"
+  },
+  {
+   "name": "3\" to the floor drain at (41, 61)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     39.74801,
+     238.15308,
+     79.6145
+    ],
+    [
+     40.748,
+     238.3333,
+     78.6145
+    ],
+    [
+     40.748,
+     240.5,
+     60.8127
+    ],
+    [
+     40.748,
+     241.9,
+     60.8127
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, south"
+  },
+  {
+   "name": "3\" to the floor drain by the south condensate pit",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -18.4,
+     237.57892,
+     79.6145
+    ],
+    [
+     -16.4,
+     238.0,
+     81.6145
+    ],
+    [
+     -16.4,
+     238.75,
+     89.1167
+    ],
+    [
+     -16.4,
+     241.9,
+     89.1167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "6\" drain, the mechanical room, west"
+  },
+  {
+   "name": "3\" drain, by column 406",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -77.1972,
+     236.95753,
+     76.01436
+    ],
+    [
+     -79.5217,
+     238.5,
+     79.853
+    ],
+    [
+     -86.9979,
+     238.6167,
+     79.853
+    ],
+    [
+     -89.6211,
+     238.7,
+     82.4762
+    ],
+    [
+     -89.6211,
+     241.9,
+     82.4762
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "6\" drain, the mechanical room, west"
+  },
+  {
+   "name": "5\" drain, by column 1000",
+   "sys": "W",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     -90.30227,
+     236.67816,
+     64.8292
+    ],
+    [
+     -86.5195,
+     238.0417,
+     61.0463
+    ],
+    [
+     -86.5195,
+     238.8333,
+     54.846
+    ],
+    [
+     -86.5195,
+     239.5,
+     52.6202
+    ],
+    [
+     -86.5195,
+     240.1667,
+     46.5
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "6\" drain, the mechanical room, west"
+  },
+  {
+   "name": "5\" soil, SL-3",
+   "sys": "S",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     -86.5195,
+     240.00181,
+     48.01362
+    ],
+    [
+     -84.5195,
+     240.25,
+     46.0225
+    ],
+    [
+     -65.0,
+     240.4167,
+     46.0225
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, by column 1000"
+  },
+  {
+   "name": "4\" soil, SL-3, to its stack",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -64.60007,
+     240.4278,
+     46.0225
+    ],
+    [
+     -63.8,
+     240.45,
+     46.0225
+    ],
+    [
+     -63.8,
+     241.2,
+     46.0225
+    ],
+    [
+     -63.8,
+     241.2,
+     40.9
+    ],
+    [
+     -63.8,
+     242.0,
+     40.9
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" soil, SL-3",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" drain, the transfer plenum, south",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -86.5195,
+     240.17477,
+     46.09974
+    ],
+    [
+     -86.5195,
+     240.5,
+     29.9654
+    ],
+    [
+     -86.5195,
+     241.9,
+     29.9654
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" drain, by column 1000",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" vent, SL-3, under the slab",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -86.5195,
+     240.20052,
+     44.82234
+    ],
+    [
+     -85.4775,
+     240.8333,
+     43.8225
+    ],
+    [
+     -85.4775,
+     241.25,
+     37.1
+    ],
+    [
+     -63.8,
+     241.25,
+     37.1
+    ],
+    [
+     -63.8,
+     241.25,
+     39.4
+    ],
+    [
+     -63.8,
+     242.0,
+     39.4
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" drain, the transfer plenum, south"
+  },
+  {
+   "name": "6\" drain, by Stairway B",
+   "sys": "W",
+   "size": 6,
+   "ins": 0,
+   "pts": [
+    [
+     15.8616,
+     237.90899,
+     79.6145
+    ],
+    [
+     17.4116,
+     238.0,
+     78.0645
+    ],
+    [
+     17.4116,
+     238.5,
+     53.5782
+    ],
+    [
+     17.4116,
+     238.5833,
+     44.7368
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "6\" drain, the mechanical room, west"
+  },
+  {
+   "name": "6\" to the floor drain in the corridor",
+   "sys": "W",
+   "size": 6,
+   "ins": 0,
+   "pts": [
+    [
+     17.4116,
+     238.57388,
+     45.73695
+    ],
+    [
+     16.4116,
+     239.5,
+     44.7368
+    ],
+    [
+     13.35,
+     240.0,
+     44.7368
+    ],
+    [
+     13.35,
+     241.9,
+     44.7368
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "6\" drain, by Stairway B"
+  },
+  {
+   "name": "3\" waste, by Stairway B",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     17.4116,
+     238.58792,
+     44.33674
+    ],
+    [
+     17.4116,
+     238.75,
+     30.2874
+    ],
+    [
+     17.4116,
+     238.9167,
+     15.4303
+    ],
+    [
+     16.9116,
+     239.4167,
+     14.7303
+    ],
+    [
+     16.4116,
+     240.125,
+     14.2303
+    ],
+    [
+     -0.7834,
+     240.25,
+     14.2303
+    ],
+    [
+     -24.395,
+     240.5833,
+     14.2303
+    ],
+    [
+     -25.395,
+     240.6083,
+     15.2303
+    ],
+    [
+     -25.395,
+     240.7,
+     20.85
+    ],
+    [
+     -25.395,
+     241.17,
+     20.85
+    ],
+    [
+     -25.395,
+     241.17,
+     22.7
+    ],
+    [
+     -25.395,
+     242.0,
+     22.7
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "6\" drain, by Stairway B",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked: \"3\" W. up & dn.\" by column 903: the waste of the janitor's closet of B4"
+  },
+  {
+   "name": "3\" to the floor drain at (11, 31)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     17.4116,
+     238.73157,
+     31.88498
+    ],
+    [
+     16.2116,
+     239.3333,
+     30.6849
+    ],
+    [
+     11.0794,
+     240.0,
+     30.6849
+    ],
+    [
+     11.0794,
+     241.9,
+     30.6849
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" waste, by Stairway B"
+  },
+  {
+   "name": "3\" to the floor drain by F.E. 50",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -1.4,
+     240.2587,
+     14.2303
+    ],
+    [
+     -2.3,
+     240.3333,
+     13.3303
+    ],
+    [
+     -2.3,
+     240.5,
+     -3.42
+    ],
+    [
+     -2.3,
+     241.9,
+     -3.42
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" waste, by Stairway B"
+  },
+  {
+   "name": "8\" drain out under the north footing, to the subgrade's ejectors",
+   "sys": "W",
+   "size": 8,
+   "ins": 0,
+   "pts": [
+    [
+     -34.5058,
+     237.6667,
+     -113.5155
+    ],
+    [
+     -34.5058,
+     237.75,
+     -93.0864
+    ],
+    [
+     -34.5058,
+     237.9167,
+     -81.0
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "begin": "blind",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked: \"for cont. see dwg. P-J-1\", ductile iron in a 12\" sleeve through the footing between 118 and 121, CL El 237'-8\", invert 237'-4\""
+  },
+  {
+   "name": "6\" drain, by column 503",
+   "sys": "W",
+   "size": 6,
+   "ins": 0,
+   "pts": [
+    [
+     -34.5058,
+     237.94679,
+     -80.50063
+    ],
+    [
+     -34.5058,
+     238.75,
+     -67.1724
+    ],
+    [
+     -34.5058,
+     238.8333,
+     -63.0389
+    ],
+    [
+     -34.5058,
+     239.5,
+     -60.8131
+    ],
+    [
+     -34.5058,
+     239.75,
+     -49.5254
+    ],
+    [
+     -33.5058,
+     239.7917,
+     -48.4921
+    ],
+    [
+     -10.7,
+     240.0,
+     -48.4921
+    ],
+    [
+     -9.7382,
+     240.0333,
+     -47.5321
+    ],
+    [
+     -9.7382,
+     240.0833,
+     -43.8608
+    ],
+    [
+     -9.7382,
+     241.9,
+     -43.8608
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "8\" drain out under the north footing, to the subgrade's ejectors",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" to the floor drain at (-20, -53)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -20.81807,
+     239.90759,
+     -48.4921
+    ],
+    [
+     -19.9177,
+     240.1667,
+     -49.3921
+    ],
+    [
+     -19.9177,
+     240.5,
+     -52.5461
+    ],
+    [
+     -19.9177,
+     241.9,
+     -52.5461
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "6\" drain, by column 503"
+  },
+  {
+   "name": "5\" drain, the mechanical room, north-west",
+   "sys": "W",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     -34.5058,
+     238.15162,
+     -77.1017
+    ],
+    [
+     -35.7058,
+     238.3333,
+     -78.3011
+    ],
+    [
+     -76.6691,
+     238.75,
+     -78.3011
+    ],
+    [
+     -77.8691,
+     238.7833,
+     -77.1011
+    ],
+    [
+     -77.8691,
+     238.9167,
+     -60.0182
+    ],
+    [
+     -77.8691,
+     239.5,
+     -58.1105
+    ],
+    [
+     -77.8691,
+     240.25,
+     -47.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "6\" drain, by column 503"
+  },
+  {
+   "name": "3\" to the floor drain at (-85, -75)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -77.8691,
+     238.79111,
+     -76.10103
+    ],
+    [
+     -80.0691,
+     239.0833,
+     -78.3011
+    ],
+    [
+     -82.0617,
+     239.25,
+     -78.3011
+    ],
+    [
+     -85.0028,
+     239.5,
+     -75.36
+    ],
+    [
+     -85.0028,
+     241.9,
+     -75.36
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, north-west"
+  },
+  {
+   "name": "3\" to the floor drain at (-76, -59)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -77.8691,
+     238.91101,
+     -60.74642
+    ],
+    [
+     -76.3462,
+     239.5,
+     -59.2233
+    ],
+    [
+     -76.3462,
+     241.9,
+     -59.2233
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, north-west"
+  },
+  {
+   "name": "5\" soil, SL-1",
+   "sys": "S",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     -77.8691,
+     240.15122,
+     -48.9843
+    ],
+    [
+     -75.4691,
+     240.3333,
+     -46.5843
+    ],
+    [
+     -65.0,
+     240.5,
+     -46.5843
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, north-west"
+  },
+  {
+   "name": "4\" soil, SL-1, to its stack",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     -64.60007,
+     240.5111,
+     -46.5843
+    ],
+    [
+     -63.8,
+     240.5333,
+     -46.5843
+    ],
+    [
+     -63.8,
+     241.2,
+     -46.5843
+    ],
+    [
+     -63.8,
+     241.2,
+     -41.3
+    ],
+    [
+     -63.8,
+     242.0,
+     -41.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" soil, SL-1",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" drain, the transfer plenum, north",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -77.8691,
+     240.2558,
+     -47.19996
+    ],
+    [
+     -77.8691,
+     240.5,
+     -30.3682
+    ],
+    [
+     -77.8691,
+     241.9,
+     -30.3682
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" drain, the mechanical room, north-west",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" vent, SL-1, under the slab",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -77.8691,
+     240.2705,
+     -46.18677
+    ],
+    [
+     -76.3462,
+     240.9167,
+     -44.6639
+    ],
+    [
+     -76.3462,
+     241.25,
+     -36.9659
+    ],
+    [
+     -63.8,
+     241.25,
+     -36.9659
+    ],
+    [
+     -63.8,
+     241.25,
+     -39.6
+    ],
+    [
+     -63.8,
+     242.0,
+     -39.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" drain, the transfer plenum, north"
+  },
+  {
+   "name": "5\" drain, the mechanical room, north",
+   "sys": "W",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     -34.5058,
+     237.90307,
+     -81.9881
+    ],
+    [
+     -32.7058,
+     238.0,
+     -80.1881
+    ],
+    [
+     25.4152,
+     238.4167,
+     -80.1881
+    ],
+    [
+     54.1874,
+     238.6667,
+     -80.1881
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "8\" drain out under the north footing, to the subgrade's ejectors"
+  },
+  {
+   "name": "5\" drain, the fan rooms and the east",
+   "sys": "W",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     53.58737,
+     238.66149,
+     -80.1881
+    ],
+    [
+     55.5874,
+     238.6917,
+     -78.1881
+    ],
+    [
+     55.5874,
+     238.8333,
+     -63.1771
+    ],
+    [
+     55.5874,
+     239.5,
+     -60.9514
+    ],
+    [
+     55.5874,
+     239.8333,
+     -54.2741
+    ],
+    [
+     55.5874,
+     240.3333,
+     -41.9
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, north"
+  },
+  {
+   "name": "3\" drain, the mechanical room, north-east",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     54.58689,
+     238.68848,
+     -80.1881
+    ],
+    [
+     64.8852,
+     239.25,
+     -80.1881
+    ],
+    [
+     66.6486,
+     240.25,
+     -80.1881
+    ],
+    [
+     89.0997,
+     240.5,
+     -80.1881
+    ],
+    [
+     90.0536,
+     240.5833,
+     -79.2342
+    ],
+    [
+     90.0536,
+     241.9,
+     -79.2342
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" drain, the mechanical room, north",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" to the floor drain at (-29, -82)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     -29.45611,
+     238.0233,
+     -80.1881
+    ],
+    [
+     -29.4561,
+     239.0,
+     -82.1167
+    ],
+    [
+     -29.4561,
+     241.9,
+     -82.1167
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, north"
+  },
+  {
+   "name": "3\" to the floor drain at (30, -79)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     28.42817,
+     238.44288,
+     -80.1881
+    ],
+    [
+     30.0182,
+     239.0,
+     -78.5983
+    ],
+    [
+     30.0182,
+     241.9,
+     -78.5983
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, north"
+  },
+  {
+   "name": "3\" to the floor drain by the north condensate pit",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     4.59991,
+     238.26746,
+     -80.1881
+    ],
+    [
+     5.6,
+     238.75,
+     -81.1881
+    ],
+    [
+     5.6,
+     239.25,
+     -90.9833
+    ],
+    [
+     5.6,
+     241.9,
+     -90.9833
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the mechanical room, north"
+  },
+  {
+   "name": "3\" to the floor drain at (40, -54)",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     55.5874,
+     239.81513,
+     -54.6382
+    ],
+    [
+     54.5874,
+     239.9167,
+     -53.6382
+    ],
+    [
+     39.9573,
+     240.5,
+     -53.6382
+    ],
+    [
+     39.9573,
+     241.9,
+     -53.6382
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the fan rooms and the east"
+  },
+  {
+   "name": "3\" drain, by column 509",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     55.5874,
+     239.85221,
+     -53.80623
+    ],
+    [
+     56.7874,
+     239.9167,
+     -52.6048
+    ],
+    [
+     92.701,
+     240.25,
+     -52.6048
+    ],
+    [
+     93.901,
+     240.2917,
+     -51.4048
+    ],
+    [
+     93.901,
+     240.5833,
+     -36.7067
+    ],
+    [
+     93.901,
+     241.9,
+     -36.7067
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the fan rooms and the east"
+  },
+  {
+   "name": "3\" to the floor drain in the room by column 509",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     93.901,
+     240.52774,
+     -39.50725
+    ],
+    [
+     91.101,
+     240.55,
+     -36.7067
+    ],
+    [
+     85.0039,
+     240.75,
+     -36.7067
+    ],
+    [
+     85.0039,
+     241.9,
+     -36.7067
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" drain, by column 509"
+  },
+  {
+   "name": "5\" soil, SL-2",
+   "sys": "S",
+   "size": 5,
+   "ins": 0,
+   "pts": [
+    [
+     55.5874,
+     240.28885,
+     -43.0
+    ],
+    [
+     56.9874,
+     240.4167,
+     -41.6
+    ],
+    [
+     61.2,
+     240.4583,
+     -41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "5\" drain, the fan rooms and the east"
+  },
+  {
+   "name": "4\" soil, SL-2, to its stack",
+   "sys": "S",
+   "size": 4,
+   "ins": 0,
+   "pts": [
+    [
+     61.59993,
+     240.46943,
+     -41.6
+    ],
+    [
+     62.4,
+     240.4917,
+     -41.6
+    ],
+    [
+     62.4,
+     241.2,
+     -41.6
+    ],
+    [
+     64.17,
+     241.2,
+     -41.6
+    ],
+    [
+     64.17,
+     242.0,
+     -41.6
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" soil, SL-2",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" drain, the fan rooms by column 707",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     55.5874,
+     240.33602,
+     -41.49992
+    ],
+    [
+     55.5874,
+     240.5,
+     -17.4
+    ],
+    [
+     54.3874,
+     240.5333,
+     -16.2
+    ],
+    [
+     41.7761,
+     240.75,
+     -16.2
+    ],
+    [
+     40.5761,
+     240.775,
+     -15.0
+    ],
+    [
+     40.5761,
+     240.8333,
+     -10.5708
+    ],
+    [
+     40.5761,
+     241.9,
+     -10.5708
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "joins": "5\" drain, the fan rooms and the east",
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked"
+  },
+  {
+   "name": "3\" drain, the fan rooms by column 708",
+   "sys": "W",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     55.5874,
+     240.49183,
+     -18.60006
+    ],
+    [
+     57.9874,
+     240.55,
+     -16.2
+    ],
+    [
+     70.0751,
+     240.75,
+     -16.2
+    ],
+    [
+     71.2751,
+     240.775,
+     -15.0
+    ],
+    [
+     71.2751,
+     240.8333,
+     -10.8888
+    ],
+    [
+     71.2751,
+     241.9,
+     -10.8888
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" drain, the fan rooms by column 707"
+  },
+  {
+   "name": "3\" vent, SL-2, under the slab",
+   "sys": "V",
+   "size": 3,
+   "ins": 0,
+   "pts": [
+    [
+     55.5874,
+     240.35779,
+     -38.29994
+    ],
+    [
+     56.7874,
+     241.0833,
+     -39.5
+    ],
+    [
+     57.5874,
+     241.25,
+     -40.3
+    ],
+    [
+     64.17,
+     241.25,
+     -40.3
+    ],
+    [
+     64.17,
+     242.0,
+     -40.3
+    ]
+   ],
+   "valves": [],
+   "red": [],
+   "mat": "cast_iron",
+   "r": 0.7,
+   "buried": true,
+   "end": "spill",
+   "src": "P-J-2 rev 3 (under the slab; read off the sheet, registered on its columns); P-X-27 rev 6: cast iron, tar coated, caulked",
+   "into": "3\" drain, the fan rooms by column 707"
   }
  ],
  "sumps": [
@@ -1598,12 +3512,177 @@
   [
    5.6,
    242.0,
-   -90.9833
+   -90.9833,
+   "B",
+   3
   ],
   [
    -16.4,
    242.0,
-   89.1167
+   89.1167,
+   "B",
+   3
+  ],
+  [
+   95.5617,
+   242.0,
+   26.2078,
+   "B",
+   3
+  ],
+  [
+   69.5117,
+   242.0,
+   16.6945,
+   "F",
+   3
+  ],
+  [
+   29.7669,
+   242.0,
+   81.7188,
+   "A",
+   3
+  ],
+  [
+   80.2639,
+   242.0,
+   81.4008,
+   "A",
+   3
+  ],
+  [
+   40.748,
+   242.0,
+   60.8127,
+   "F",
+   3
+  ],
+  [
+   -89.6211,
+   242.0,
+   82.4762,
+   "A",
+   3
+  ],
+  [
+   -86.5195,
+   242.0,
+   29.9654,
+   "A",
+   3
+  ],
+  [
+   13.35,
+   242.0,
+   44.7368,
+   "D",
+   6
+  ],
+  [
+   11.0794,
+   242.0,
+   30.6849,
+   "A",
+   3
+  ],
+  [
+   -2.3,
+   242.0,
+   -3.42,
+   "B",
+   3
+  ],
+  [
+   -9.7382,
+   242.0,
+   -43.8608,
+   "D",
+   6
+  ],
+  [
+   -19.9177,
+   242.0,
+   -52.5461,
+   "F",
+   3
+  ],
+  [
+   -85.0028,
+   242.0,
+   -75.36,
+   "F",
+   3
+  ],
+  [
+   -76.3462,
+   242.0,
+   -59.2233,
+   "F",
+   3
+  ],
+  [
+   -77.8691,
+   242.0,
+   -30.3682,
+   "A",
+   3
+  ],
+  [
+   90.0536,
+   242.0,
+   -79.2342,
+   "A",
+   3
+  ],
+  [
+   -29.4561,
+   242.0,
+   -82.1167,
+   "A",
+   3
+  ],
+  [
+   30.0182,
+   242.0,
+   -78.5983,
+   "A",
+   3
+  ],
+  [
+   39.9573,
+   242.0,
+   -53.6382,
+   "F",
+   3
+  ],
+  [
+   93.901,
+   242.0,
+   -36.7067,
+   "B",
+   3
+  ],
+  [
+   85.0039,
+   242.0,
+   -36.7067,
+   "A",
+   3
+  ],
+  [
+   40.5761,
+   242.0,
+   -10.5708,
+   "F",
+   3
+  ],
+  [
+   71.2751,
+   242.0,
+   -10.8888,
+   "F",
+   3
   ]
  ],
  "bibbs": [

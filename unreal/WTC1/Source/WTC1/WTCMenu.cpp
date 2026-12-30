@@ -1,4 +1,6 @@
 #include "WTCMenu.h"
+#include "WTCFigure.h"
+#include "Engine/TextureRenderTarget2D.h"
 
 #include "WTCCharacter.h"
 #include "WTCPlayerController.h"
@@ -22,6 +24,7 @@
 #include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SUniformGridPanel.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Widgets/Layout/SWrapBox.h"
@@ -276,7 +279,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 		[
 			SNew(SBox).WidthOverride(4.f).HeightOverride(4.f)
-			.Visibility_Lambda([this] { return Owner.IsValid() && Mode == EMode::Off ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			.Visibility_Lambda([this] { const AWTCCharacter* C = Owner.IsValid() ? Cast<AWTCCharacter>(Owner->GetPawn()) : nullptr; return Owner.IsValid() && Mode == EMode::Off && !(C && C->GetPerson() == 2) ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })   // (v2.20.16: nothing is pointed at in the view from the front)
 			[ SNew(SImage).Image(DotBrush()).ColorAndOpacity(FLinearColor(1.f, 1.f, 1.f, 0.35f)) ]
 		]
 
@@ -332,7 +335,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 		// the panel beside the buttons
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(420.f, 0.f, 24.f, 0.f)
 		[
-			SNew(SBox).WidthOverride(640.f)
+			SNew(SBox).WidthOverride_Lambda([this] { return FOptionalSize(Panel == EPanel::Lan ? 860.f : 640.f); })
 			.Visibility_Lambda([this] { return Panel == EPanel::None ? EVisibility::Collapsed : EVisibility::Visible; })
 			[
 				SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(14, 15, 18, 0.9f)).Padding(FMargin(22.f, 18.f))
@@ -418,6 +421,7 @@ void SWTCMenu::Construct(const FArguments& InArgs)
 
 void SWTCMenu::Tick(const FGeometry& G, const double Now, const float Dt)
 {
+	TendMirror();
 	SCompoundWidget::Tick(G, Now, Dt);
 	// (a long frame while the level still comes in takes no more than a thirtieth of a second off it)
 	if (Mode == EMode::Main && Veil > 0.f) Veil = FMath::Max(0.f, Veil - FMath::Min(Dt, 1.f / 30.f));
@@ -929,9 +933,11 @@ TSharedRef<SWidget> SWTCMenu::ControlsRows()
 		"           then drag the clock, top left, for\n"
 		"           the time of day (the wheel: 10 s)\n"
 		"W A S D    walk    Shift run    Space jump\n"
-		"Ctrl, C    crouch\n"
+		"Ctrl       crouch          C    crawl\n"
 		"G          fly (Space up, Ctrl down, Shift fast)\n"
 		"F          flashlight      L    LAN\n"
+		"F5         from your eyes, from behind, from\n"
+		"           the front\n"
 		"V          layers and systems, while walking\n"
 		"E, click   use: doors, ladders (W up, S down,\n"
 		"           E let go)"))));
@@ -1048,8 +1054,58 @@ TSharedRef<SWidget> SWTCMenu::LanPage()
 		.Visibility_Lambda([Lan] { const UWTCLan* L = Lan(); return L && !L->GetMessage().IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
 		.Text_Lambda([Lan] { const UWTCLan* L = Lan(); return FText::FromString(L ? L->GetMessage() : FString()); })
 	];
-	V->AddSlot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 16.f, 0.f, 0.f)[BackButton()];
-	return V;
+	return SNew(SVerticalBox)
+	+ SVerticalBox::Slot().AutoHeight()
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().AutoWidth().Padding(0.f, 0.f, 22.f, 0.f)[SelfBox()]
+		+ SHorizontalBox::Slot().FillWidth(1.f)[V]
+	]
+	+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Right).Padding(0.f, 16.f, 0.f, 0.f)[BackButton()];
+}
+
+TSharedRef<SWidget> SWTCMenu::SelfBox()
+{
+	Oneself.DrawAs = ESlateBrushDrawType::Image; Oneself.ImageSize = FVector2D(AWTCMirror::WIDE, AWTCMirror::TALL) * 0.5;
+	auto Picked = [](int32 K) { const FColor C = UWTCSettings::Read().ShirtColour, S = UWTCFigure::Shirts()[K]; return C.A && C.R == S.R && C.G == S.G && C.B == S.B; };
+	TSharedRef<SUniformGridPanel> Grid = SNew(SUniformGridPanel).SlotPadding(FMargin(2.f));
+	for (int32 K = 0; K < UWTCFigure::Shirts().Num(); ++K)
+		Grid->AddSlot(K % 6, K / 6)
+		[
+			SNew(SVoicedButton).ButtonStyle(Plain()).ContentPadding(FMargin(0.f)).IsFocusable(false).HoveredSoundOverride(Hover()).ClickedSoundOverride(Chosen())
+			.OnClicked_Lambda([this, K] { if (UWTCSettings* S = UWTCSettings::Get()) { S->ShirtColour = UWTCFigure::Shirts()[K]; S->Save(); } return FReply::Handled(); })
+			[
+				SNew(SBorder).BorderImage(White()).Padding(FMargin(2.f)).BorderBackgroundColor_Lambda([Picked, K] { return FSlateColor(Picked(K) ? FLinearColor::White : Hex(0x3a, 0x3b, 0x40)); })
+				[ SNew(SBox).WidthOverride(29.f).HeightOverride(22.f)[ SNew(SImage).Image(White()).ColorAndOpacity(FLinearColor(UWTCFigure::Shirts()[K])) ] ]
+			]
+		];
+	return SNew(SBox).WidthOverride(AWTCMirror::WIDE * 0.5f)
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()
+		[
+			SNew(SBorder).BorderImage(White()).BorderBackgroundColor(Hex(0x1b, 0x1d, 0x22)).Padding(FMargin(0.f)).Cursor(EMouseCursor::GrabHand)
+			.OnMouseButtonDown_Lambda([this](const FGeometry&, const FPointerEvent& E) { bTurning = true; return FReply::Handled(); })
+			.OnMouseButtonUp_Lambda([this](const FGeometry&, const FPointerEvent&) { bTurning = false; return FReply::Handled(); })
+			.OnMouseMove_Lambda([this](const FGeometry&, const FPointerEvent& E) { if (bTurning && E.IsMouseButtonDown(EKeys::LeftMouseButton)) { if (AWTCMirror* M = Mirror.Get()) M->Turn(-0.6f * static_cast<float>(E.GetCursorDelta().X)); } else bTurning = false; return FReply::Handled(); })
+			[ SNew(SBox).WidthOverride(AWTCMirror::WIDE * 0.5f).HeightOverride(AWTCMirror::TALL * 0.5f)[ SNew(SImage).Image_Lambda([this]() -> const FSlateBrush* { return Oneself.GetResourceObject() ? &Oneself : nullptr; }) ] ]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 10.f, 0.f, 4.f)[ SNew(STextBlock).Text(INVTEXT("Your shirt")).Font(Font(TEXT("Regular"), 14.f)).ColorAndOpacity(TextC()) ]
+		+ SVerticalBox::Slot().AutoHeight()[ Grid ]
+	];
+}
+
+void SWTCMenu::TendMirror()
+{
+	AWTCPlayerController* O = Owner.Get(); const bool bWanted = O && Panel == EPanel::Lan && Mode != EMode::Off; AWTCMirror* M = Mirror.Get();
+	if (!bWanted) { if (M) { Oneself.SetResourceObject(nullptr); M->Destroy(); } Mirror.Reset(); return; }
+	if (!M)
+	{	// far under everything: nothing of the site is near it, and it is near nothing
+		FActorSpawnParameters P; P.ObjectFlags |= RF_Transient; P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		M = O->GetWorld()->SpawnActor<AWTCMirror>(AWTCMirror::StaticClass(), FVector(0.0, 0.0, -90000.0), FRotator::ZeroRotator, P); Mirror = M; if (M) Oneself.SetResourceObject(M->GetPicture());
+	}
+	if (!M) return;
+	const FColor C = UWTCSettings::Read().ShirtColour; const APlayerState* S = O->PlayerState; M->SetShirt(FLinearColor(C.A ? C : UWTCFigure::Shirts()[FMath::Abs(S ? S->GetPlayerId() : 0) % UWTCFigure::Shirts().Num()]));
 }
 
 FReply SWTCMenu::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent)

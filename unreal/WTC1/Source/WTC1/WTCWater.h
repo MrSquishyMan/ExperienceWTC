@@ -1,13 +1,25 @@
 // v2.20.15 (the user: "since we don't have fire, i should be able to click a sprinkler and it work. Also underneath hose bibbs, sprinklers, and other water outlets that free flow to the ground, water should [spread] inside
 // the enclosed room they're in"): the sprinkler heads set off by hand, and the water on the floor (the browser's: src/render/water_view.ts, by the same rules).
-//   Water runs from a head that is set off while every valve before it is open (WTCPlant), and from a hose bibb that is open.  From where it falls it spreads over the floor half a foot at a time, the nearest first: between
-//   one place and the next a line is asked for a few inches over the floor, so a wall, a shut door, a machine's base holds it and an open door lets it through; over an edge it is gone.  Shut off, it dries.
-//   Seen as two decals on the floor with one mask: the floor darker, itself showing through (M_WetDark), and over it the water's own flat surface (M_WetGloss: smooth, stirred while water falls); the drops: M_Spray.  Which heads are open is the host's word; each player's game spreads its own water.
+// v2.20.16 (the user: "it should just add to that momentum of the puddle"; "favor the direction of gravity at the ramp"; "if doors open the water should be able to travel through them; but only when open"; "when the elevator
+// opens it just pours down the shaft and gives the sump pump a real use"; "we should add ripple / wading effects when walking through it"): one body of water for the whole building (WTCField: src/world/water.ts).
+//   Water runs from a head that is set off while every valve before it is open (WTCPlant), from a hose bibb that is open, out of an extinguisher.  Seen: its surface over the floor, a mesh of the wet places in tiles of 32 ft that is
+//   laid into the picture as a decal (M_WetDark: the floor darker, itself showing through; M_WetGloss: the water's own surface, stirred where water falls, with the rings a foot makes); the drops: M_Spray, also over an edge.
+//   What one takes in hand (E): a fire extinguisher, a mop; the left mouse button uses it; E put it back or sets it down.
+//   Which heads are open, who holds what and what is left in it are the host's word; each player's game runs its own water.
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CollisionQueryParams.h"
 #include "GameFramework/Actor.h"
+#include "WTCField.h"
 #include "WTCWater.generated.h"
+
+class AWTCCharacter;
+class AWTCDoorPiece;
+class UAudioComponent;
+class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
+class UProceduralMeshComponent;
 
 /** a head: its deflector, the way it throws, where that falls on the floor, the valves before it, what it is shown with */
 USTRUCT(BlueprintType)
@@ -23,24 +35,79 @@ struct FWTCHead
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
 };
 
-/** the water of one outlet on the floor */
-USTRUCT()
-struct FWTCPool
+/** where water leaves a floor, or a door lets it by: a drain (no unit, no size), a pit with its pump (its running lamp's name, its size gallons a minute), a doorway (its door's number, its size how far about it a leaf may stand, cm) */
+USTRUCT(BlueprintType)
+struct FWTCWaterPlace
 {
 	GENERATED_BODY()
 
-	FVector At = FVector::ZeroVector;
-	float Rate = 0.f, Owed = 1.f, Rest = 0.f;
-	float Stir = 1.f;
-	int32 Cells = 0;
-	bool bOn = true, bDried = false;
-	TArray<float> Way, Level;
-	TArray<uint8> Done, Bytes;
-	TArray<int32> Todo, Wet, Live;
-	UPROPERTY() TObjectPtr<class UTexture2D> Mask;
-	UPROPERTY() TArray<TObjectPtr<class UDecalComponent>> Decals;
-	UPROPERTY() TObjectPtr<class UInstancedStaticMeshComponent> Drops;
-	UPROPERTY() TObjectPtr<class UAudioComponent> Voice;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Unit;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector At = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Size = 0.f;
+};
+
+/** what one takes in hand: its pieces about its foot, where that stands when it is at home */
+USTRUCT(BlueprintType)
+struct FWTCItem
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Name;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FName Kind;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FVector Home = FVector::ZeroVector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<TObjectPtr<AWTCDoorPiece>> Pieces;
+	/** which of its parts each piece belongs to (an extinguisher's unit, hose, nozzle; a mop's bucket, lever, jaw, water, handle, hang, splay); points and ways of it about its foot (src/world/world.ts `items`) */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FName> Roles;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TMap<FName, FVector> Marks;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Holds = 0.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Reach = 10.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") float Height = 60.f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") FString Layer;
+};
+
+USTRUCT()
+struct FWTCItemState
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<AWTCCharacter> By;
+	UPROPERTY() FVector_NetQuantize10 At = FVector::ZeroVector;
+	UPROPERTY() float Yaw = 0.f;
+	UPROPERTY() float Left = 0.f;
+	UPROPERTY() bool bHome = true;
+	UPROPERTY() bool bWork = false;
+	/** a mop: how much it has taken up, how much is in its bucket (gallons); how often it has been wrung out.  At and Yaw are the bucket's while the mop is in the hand */
+	UPROPERTY() float Soak = 0.f;
+	UPROPERTY() float Level = 0.f;
+	UPROPERTY() uint8 Wrung = 0;
+};
+
+/** what of an item is only for this machine: how long ago it was wrung out, the way its bucket is drawn along, where that is seen */
+struct FWTCItemHere
+{
+	float Wring = 99.f; uint8 Wrung = 0; TArray<FVector> Trail; bool bRolls = false, bThere = false; FVector At = FVector::ZeroVector; float Yaw = 0.f, Speed = 0.f, Swish = 0.f;
+	/** an extinguisher in the hand: how far it is swung to the side, away from a wall ahead (0 .. 1); the hand before one drawn in */
+	float Aside = 0.f, Drawn = 1.f;
+};
+
+/** a head that has been set off: its drops, its sound */
+USTRUCT()
+struct FWTCSpray
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Drops;
+	UPROPERTY() TObjectPtr<UAudioComponent> Voice;
+};
+
+/** a tile of the water's surface */
+USTRUCT()
+struct FWTCSheet
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<UProceduralMeshComponent> Mesh;
+	int32 Quads = 0;
 };
 
 UCLASS()
@@ -52,6 +119,10 @@ public:
 	AWTCWater();
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCHead> Heads;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCWaterPlace> Drains;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCWaterPlace> Sumps;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCWaterPlace> Gates;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC") TArray<FWTCItem> Items;
 
 	/** the head nearest the line of sight, no farther off than Clear (cm); -1: none */
 	UFUNCTION(BlueprintCallable, Category = "WTC") int32 InView(const FVector& Eye, const FVector& Look, float Clear) const;
@@ -61,19 +132,105 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsSetOff(int32 Head) const { return Open.Contains(Head); }
 	/** it is set off and its valves are open */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool Runs(int32 Head) const;
-	/** how much floor an outlet's water covers (sq ft): a head by its number ("head 12"), a bibb by its name */
+	/** how much floor is wet about where an outlet's water falls (sq ft): a head by its number ("head 12"), a bibb by its name; None: everywhere */
 	UFUNCTION(BlueprintCallable, Category = "WTC") float GetArea(FName Outlet) const;
+	/** for the scripts: the water's places (cm; W: how deep, ft), its volume (cu ft), where it falls over an edge, a pump that runs, how many rings the feet have made */
+	UFUNCTION(BlueprintCallable, Category = "WTC") TArray<FVector4> GetPlaces() const;
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetVolume() const { return static_cast<float>(Field.Volume()); }
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountFalls() const { return Field.Falls.Num(); }
+	UFUNCTION(BlueprintCallable, Category = "WTC") bool IsPumping(FName Unit) const { return Field.Pumping.Contains(Unit); }
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 CountRings() const { return RingsMade; }
+	/** water runs through this sprinkler riser (A, B) */
+	bool Flows(const FString& Riser) const;
+	/** a foot comes down (its middle, which way it points): in water it leaves its outline, sends one ring out from it, throws a few drops (0 .. 1.5 how hard) */
+	bool Wade(const FVector& Foot, float Yaw, float Hard);
+	/** for the figures: where the two hands of one who holds something are (false: nothing in the hand) */
+	bool GripsOf(const AWTCCharacter* Who, struct FWTCStance& S) const;
+	/** for the scripts: how deep what it holds stands in a wall or a thing, cm (its hose and the strings, which give, not counted) */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float HeldInWorld(const AWTCCharacter* Who) const;
+
+	/** the item nearest the line of sight; -1: none */
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 ItemInView(const FVector& Eye, const FVector& Look, float Clear, const AWTCCharacter* Who = nullptr) const;
+	UFUNCTION(BlueprintCallable, Category = "WTC") int32 HeldBy(const AWTCCharacter* Who) const;
+	UFUNCTION(BlueprintCallable, Category = "WTC") FString ItemHint(int32 Item) const;
+	UFUNCTION(BlueprintCallable, Category = "WTC") FString HandHint(const AWTCCharacter* Who) const;
+	/** (the host's) */
+	UFUNCTION(BlueprintCallable, Category = "WTC") void Take(int32 Item, AWTCCharacter* Who);
+	UFUNCTION(BlueprintCallable, Category = "WTC") void PutDown(AWTCCharacter* Who);
+	UFUNCTION(BlueprintCallable, Category = "WTC") void Work(AWTCCharacter* Who, bool bOn);
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetLeft(int32 Item) const { return States.IsValidIndex(Item) ? States[Item].Left : 0.f; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") FVector GetItemAt(int32 Item) const;
+	/** for the scripts: how much a mop has taken up, what is in its bucket (gallons); water poured on the floor (cu ft); how much faster than it should the water dries; where the jet comes down, the nozzle and the way it points */
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetSoak(int32 Item) const { return States.IsValidIndex(Item) ? States[Item].Soak : 0.f; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") float GetBucket(int32 Item) const { return States.IsValidIndex(Item) ? States[Item].Level : 0.f; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") void Spill(const FVector& At, float CuFt) { Field.Pour(At / 30.48, CuFt); }
+	UFUNCTION(BlueprintCallable, Category = "WTC") void SetHaste(float Times) { Field.Haste = Times; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") FVector GetJetEnd() const { return JetEnd; }
+	UFUNCTION(BlueprintCallable, Category = "WTC") FVector GetNozzle(FVector& Way) const { Way = NozzleWay; return NozzleAt; }
 
 	static AWTCWater* Of(const UWorld* W);
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 protected:
+	virtual void BeginPlay() override;
 	virtual void Tick(float Dt) override;
 
 private:
 	UPROPERTY(Replicated) TArray<int32> Open;
-	UPROPERTY() TMap<FName, FWTCPool> Pools;
-	void Pour(FName Of, const FVector& Land, float Rate, const FWTCHead* Head);
-	bool Spread(FWTCPool& P) const;
-	bool Blocked(const FVector& A, const FVector& B, float* Down = nullptr) const;
+	UPROPERTY(Replicated) TArray<FWTCItemState> States;
+	UPROPERTY() TMap<int32, FWTCSpray> Sprays;
+	UPROPERTY() TMap<FIntVector, FWTCSheet> Sheets;
+	UPROPERTY() TArray<TObjectPtr<UMaterialInstanceDynamic>> Wets;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> FallDrops;
+	/** drops thrown once (an extinguisher's, a splash's): each with its own start */
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Shots;
+	UPROPERTY() TMap<FName, FWTCSpray> Taps;
+	UPROPERTY() TMap<int32, TObjectPtr<UProceduralMeshComponent>> Hoses;
+	UPROPERTY() TObjectPtr<UAudioComponent> RollVoice;
+	UPROPERTY() TObjectPtr<UAudioComponent> FallVoice;
+	UPROPERTY() TObjectPtr<UAudioComponent> JetVoice;
+	UPROPERTY() TObjectPtr<UAudioComponent> PumpVoice;
+
+	FWTCField Field;
+	/** what a line for the water goes through: the elevators' cars, gratings, what is carried about */
+	mutable FCollisionQueryParams Past;
+	UPROPERTY() TArray<TObjectPtr<class AWTCDoor>> GateDoors;
+	TArray<float> Shown;
+	TSet<int32> WasWet;
+	TMap<FName, FVector> Spots;
+	TSet<int32> Landed;
+	/** the feet's marks: where, how old, how strong; the way each points (its cosine and sine), how deep the water is there (ft) */
+	static constexpr int32 RINGS = 12;
+	static constexpr int32 STIRS = 6;
+	FVector4 Rings[RINGS], Feet[RINGS];
+	int32 Ring = 0, RingsMade = 0, Shot = 0;
+	float Clock = 0.f, SinceSheet = 0.f, SinceFalls = 0.f, OwedJet = 0.f;
+	TArray<FWTCItemHere> Here;
+	TArray<FVector4> Stirred;
+	FVector JetEnd = FVector::ZeroVector, NozzleAt = FVector::ZeroVector, NozzleWay = FVector::ForwardVector;
+	FRandomStream Rnd{ 20 };
+
+	bool Trace(const FVector& A, const FVector& B, bool bThroughDoors, FHitResult& H) const;
+	void FindPast();
+	void SetOff(int32 Head);
+	void Draw();
+	void DrawFalls();
+	void Carry(float Dt);
+	UInstancedStaticMeshComponent* MakeDrops();
+	UAudioComponent* MakeVoice(const TCHAR* Path, float Pitch);
+	void Pose(int32 Item, FName Part, const FTransform& T, bool bShow, bool bSolid);
+	void PoseBucket(int32 Item, const FTransform& B, float Press, bool bSolid);
+	void CarryMop(int32 Item, float Dt);
+	void CarryExtinguisher(int32 Item, float Dt);
+	void Follow(int32 Item, float Dt);
+	/** from A to B with a ball or a standing rod before it: how far that goes (0 .. 1) */
+	double Way(const FVector& A, const FVector& B, double R, double HalfHigh = 0.0, FHitResult* Hit = nullptr) const;
+	void DrawHose(int32 Item, const FVector& From, const FVector& Out, const FVector& To, const FVector& In);
+	void Throw(const FVector& At, const FVector& V, float Size, float Life, bool bMist);
+	void Splash(const FVector& At, const FVector& N, int32 Count, float Speed, float Size);
+	void SetOffTap(const struct FWTCVent& V);
+	void Fill(UInstancedStaticMeshComponent* S, const TArray<FTransform>& At, const TArray<float>& Data);
+	bool Ground(const FVector& From, float Reach, FVector& At) const;
+	FVector Mark(int32 Item, FName Name) const { const FVector* M = Items[Item].Marks.Find(Name); return M ? *M : FVector::ZeroVector; }
+	bool NearHome(int32 Item, const AWTCCharacter* Who) const;
 };

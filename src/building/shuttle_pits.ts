@@ -75,7 +75,8 @@ function pit(w: World, c: Car) {
   };
   const RC = kit('the car\'s rail (L-A-15, L-A-19; a 5 1/2" x 5" T, 30 lb: ASSUMED)'), RW = kit('the counterweight\'s rail (L-A-15, L-A-19; a 5" x 3 1/2" T: ASSUMED)');
   for (const s of [-1, 1]) { rail(RC, [s * 4.217, 0], 'u', -s, i(5.5), i(5), i(0.75), i(1.5)); rail(RW, [C, B.cwMiddle + s * 2.63], 'v', -s, i(5), i(3.5), i(0.625), i(1.5)); }
-  wheel(w, c, kit, C, P0, PT, TOP);
+  const vm = D.buffers.cwMiddle; wheel(w, { K: kit(`the compensating wheel (L-A-2: the "up-pull" between car and counterweight; Manual No. 20, figures 1.12, 1.13; ${PH}; its make scaled off them)`), of: `elevator ${c.no}`, C, vm, YA: D.axis, PT, tops: [TOP, TOP], slant: P0, mat: 'steel', carTag: 'rope',
+    bars: near => near ? [[D.buffers.car, 0, i(4.3125)], [C, vm - D.buffers.cw, i(3.3125)]] : [[-D.buffers.car, 0, i(4.3125)], [C, vm + D.buffers.cw, i(3.3125)]] });
   // ---------------------------------------------------------------- the ladder (L-A-22 "steel rung ladder", L-A-2 note 2): from the floor up to a pair of angles off the upper channels
   const fy = 264, ey = 273.05, lean = 0.1875, v0 = -4.25, len = Math.hypot(1, lean), up: V3 = [0, 1 / len, lean / len * c.dv], out: V3 = [0, -lean / len, c.dv / len], LL = (ey - fy) * len;
   const R = new Kit(w, { o: [c.x, yOf(fy), c.line + v0 * c.dv], z: Z, y: up, d: out }, `elevator ${c.no}: the steel rung ladder to the buffers (${L2}; its width and its iron ASSUMED; red primer as at car 23 A, ${PH})`, tag), hw = i(8);
@@ -107,9 +108,13 @@ function pit(w: World, c: Car) {
   E(S, tu - i(0.03), 267.05, tv - i(0.6), tu + i(0.03), TOP, tv + i(0.6), 'steel', 'the tape', 'rope'); E(S, tu + i(1), 265.9, tv - i(0.8), W1 - i(0.3), 266.4, tv + i(0.8), BK, 'the weight\'s shoe on the post', 'tape');
 }
 
-/** the compensating wheel between the car's and the counterweight's falls, over a slanting pair of channels */
-function wheel(w: World, c: Car, kit: (s: string) => Kit, C: number, P0: number, PT: number, TOP: number) {
-  const S = `the compensating wheel (L-A-2: the "up-pull" between car and counterweight; Manual No. 20, figures 1.12, 1.13; ${PH}; its make scaled off them)`, K = kit(S), vm = D.buffers.cwMiddle, len = Math.hypot(C, vm), R = len / 2, YA = D.axis, M0: V3 = [C / 2, yOf(YA), vm / 2];
+/** what a wheel needs: K: a kit with its origin on the car's rope (z along u, d along v), the counterweight's rope at (C, vm); YA: the axle's El; PT: the tie-down channels' top;
+ *  tops: how high the two ropes go (car, counterweight); slant: the foot of the slanting channels its rails stand on, or null: on plates across to the inner channels, `reach` from its middle;
+ *  bars: the two pipes that the flat bar on each side runs between: [u, v, radius] */
+export interface Wheel { K: Kit; of: string; C: number; vm: number; YA: number; PT: number; tops: [number, number]; slant: number | null; reach?: number; mat: string; carTag: string; bars: (near: boolean) => [number, number, number][] }
+/** the compensating wheel between the car's and the counterweight's falls (v2.20.16: F.E. 50's too, at its own size) */
+export function wheel(w: World, q0: Wheel) {
+  const { K, C, vm, YA, PT, mat: ST } = q0, len = Math.hypot(C, vm), R = len / 2, M0: V3 = [C / 2, yOf(YA), vm / 2], sc = Math.min(1, R / 2.6);      // (sc: a smaller wheel's housing)
   // l along from the car's fall to the counterweight's, p across; A, B, L of the kit's prisms: (l, y, p)
   const l: V3 = [C / len, 0, vm / len], p: V3 = [-vm / len, 0, C / len], F = new Kit(w, { o: K.at(...M0), z: K.dir(...l), y: UP, d: K.dir(...p) }, K.src, K.tag);
   const X: V3 = [1, 0, 0], N: V3 = [0, 0, 1], O: V3 = [0, 0, 0], r = i(0.625), HW = i(2.4), PG = i(1.9), RO = R + i(0.75), RR = R - r, RI = R - i(3), WB = i(0.6), M = 60, h = Math.PI / M, T9 = Math.tan(h);
@@ -117,19 +122,19 @@ function wheel(w: World, c: Car, kit: (s: string) => Kit, C: number, P0: number,
   // the wheel: a rim with two grooves, a disc with ten round holes, ten ribs, a hub
   for (let k = 0; k < M; k++) {
     const [A, B] = axes(2 * h * k), seg = (a: number, b: number): P2[] => [[a, -a * T9], [b, -b * T9], [b, b * T9], [a, a * T9]];
-    F.prism(O, A, B, N, seg(RI, RR), -HW, HW, 'steel', 'the rim', 'comp:wheel');
-    for (const [a, b] of [[-HW, -PG / 2 - r], [-PG / 2 + r, PG / 2 - r], [PG / 2 + r, HW]]) F.prism(O, A, B, N, seg(RR, RO), a, b, 'steel', 'the rim, a groove for each rope', 'comp:wheel');
+    F.prism(O, A, B, N, seg(RI, RR), -HW, HW, ST, 'the rim', 'comp:wheel');
+    for (const [a, b] of [[-HW, -PG / 2 - r], [-PG / 2 + r, PG / 2 - r], [PG / 2 + r, HW]]) F.prism(O, A, B, N, seg(RR, RO), a, b, ST, 'the rim, a groove for each rope', 'comp:wheel');
   }
   const t18 = Math.tan(Math.PI / 10), rc = R - i(8.4), arc: P2[] = [pt(RI, -6 * h), ...[-5, -3, -1, 1, 3, 5].map(q => pt(RI / Math.cos(h), q * h)), pt(RI, 6 * h)], hub = i(7);
   for (let k = 0; k < 10; k++) {
     const [A, B] = axes(Math.PI * (2 * k + 1) / 10), [E1, F1] = axes(Math.PI * k / 5);
-    F.prism(O, A, B, N, [[i(2), -i(2) * t18], [rc, -rc * t18], [rc, rc * t18], [i(2), i(2) * t18]], -WB, WB, 'steel', 'its disc', 'comp:wheel');
-    for (const q of holed([[rc, -rc * t18], ...arc, [rc, rc * t18]], [R - i(5.8), 0], i(1.9), 16)) F.prism(O, A, B, N, q, -WB, WB, 'steel', 'its disc, round a hole', 'comp:wheel');
-    for (const s of [-1, 1]) F.prism(O, E1, F1, N, [[hub + i(0.06), -i(1.2)], [RI, -i(0.5)], [RI, i(0.5)], [hub + i(0.06), i(1.2)]], Math.min(s * WB, s * i(1.9)), Math.max(s * WB, s * i(1.9)), 'steel', 'a rib of its disc', 'comp:wheel');
+    F.prism(O, A, B, N, [[i(2), -i(2) * t18], [rc, -rc * t18], [rc, rc * t18], [i(2), i(2) * t18]], -WB, WB, ST, 'its disc', 'comp:wheel');
+    for (const q of holed([[rc, -rc * t18], ...arc, [rc, rc * t18]], [R - i(5.8), 0], i(1.9), 16)) F.prism(O, A, B, N, q, -WB, WB, ST, 'its disc, round a hole', 'comp:wheel');
+    for (const s of [-1, 1]) F.prism(O, E1, F1, N, [[hub + i(0.06), -i(1.2)], [RI, -i(0.5)], [RI, i(0.5)], [hub + i(0.06), i(1.2)]], Math.min(s * WB, s * i(1.9)), Math.max(s * WB, s * i(1.9)), ST, 'a rib of its disc', 'comp:wheel');
   }
-  F.fine = true; for (const s of [-1, 1]) { F.turn(O, 'd', [[s * WB, hub], [s * i(3.6), hub]], 'steel', 'the hub', 'comp:wheel'); F.turn(O, 'd', [[s * i(3.6), i(2.2)], [s * i(5), i(2.2)]], 'steel', 'the shaft', 'comp:wheel'); } F.fine = false;
+  F.fine = true; for (const s of [-1, 1]) { F.turn(O, 'd', [[s * WB, hub], [s * i(3.6), hub]], ST, 'the hub', 'comp:wheel'); F.turn(O, 'd', [[s * i(3.6), i(2.2)], [s * i(5), i(2.2)]], 'steel', 'the shaft', 'comp:wheel'); } F.fine = false;
   // the housing: a plate each side with a round opening, a bar across it under the bearing, peaked; a top plate, a guard over the rim on each side, a bottom plate
-  const P1 = i(5), T = i(0.5), HD = 0.95, Y0 = -(YA - PT) - 0.45, YS = R + 0.16, YP = R + 0.32, RP = i(11), NP = 24, bare: P2[] = [[-HD, Y0], [HD, Y0], [HD, YS], [0, YP], [-HD, YS]];
+  const P1 = i(5), T = i(0.5), HD = 0.95 * sc, Y0 = -(YA - PT) - 0.45, YS = R + 0.16, YP = R + 0.32, RP = i(11) * sc, NP = 24, bare: P2[] = [[-HD, Y0], [HD, Y0], [HD, YS], [0, YP], [-HD, YS]];
   const round: P2[] = Array.from({ length: NP }, (_, k) => pt(RP, 2 * Math.PI * k / NP)), bar = clip(clip(round, 0, 1, i(3)), 0, -1, i(3)), W = 'the wheel\'s housing';
   for (const s of [-1, 1]) {
     const z0 = Math.min(s * P1, s * (P1 + T)), z1 = Math.max(s * P1, s * (P1 + T)), o0 = s * (P1 + T), rib = (a: P2, b: P2, t: number, d: number) => {
@@ -141,39 +146,39 @@ function wheel(w: World, c: Car, kit: (s: string) => Kit, C: number, P0: number,
     F.box(-i(5.5), -i(2.8), o0, i(5.5), i(2.8), o0 + s * i(0.75), BK, 'the shaft\'s bearing', 'comp');
     for (const e of [-1, 1]) {
       F.box(e * HD, Y0, o0, e * (HD - i(0.5)), YS - i(1.5), o0 + s * i(1.5), BK, `${W}: the lip of a side plate`, 'comp');
-      rib([e * i(6.5), i(12)], [e * i(10), R - 0.05], i(0.4), i(1)); rib([e * i(6.5), -i(12)], [e * i(10), -R + 0.35], i(0.4), i(1));
+      rib([e * i(6.5) * sc, i(12) * sc], [e * i(10) * sc, R - 0.05], i(0.4), i(1)); rib([e * i(6.5) * sc, -i(12) * sc], [e * i(10) * sc, -R + 0.35], i(0.4), i(1));
       for (const b of [-i(1.7), i(1.7)]) boltAlong(w, F.at(e * i(4.2), b, o0 + s * i(0.75)), F.dir(0, 0, -s), UP, i(1.25), 0.75, { mat: BK, src: `${F.src}: a bearing's bolt`, tag: `${F.tag}:bolt`, tapped: true });
     }
   }
   const up = (a: P2, b: P2, t: number): P2[] => [a, b, [b[0], b[1] + t], [a[0], a[1] + t]];
   for (const e of [-1, 1]) {
     F.prism(O, X, UP, N, up([0, YP], [e * HD, YS], i(0.4)), -P1 - T - i(1.4), P1 + T + i(1.4), BK, `${W}: its top plate`, 'comp');
-    const g0: P2 = [e * (HD + i(0.05)), YS], g1: P2 = [e * 2.62, R - 0.9];
+    const g0: P2 = [e * (HD + i(0.05)), YS], g1: P2 = [e * (sc < 1 ? R - 0.3 : 2.62), R - 0.9 * sc];
     F.prism(O, X, UP, N, up(g0, g1, i(0.4)), -P1 - T, P1 + T, BK, 'the guard over the rim', 'comp'); for (const s of [-1, 1]) F.prism(O, X, UP, N, up([g0[0], g0[1] - i(3)], [g1[0], g1[1] - i(3)], i(3)), Math.min(s * P1, s * (P1 + T)), Math.max(s * P1, s * (P1 + T)), BK, 'the guard over the rim: its side', 'comp');
   }
   F.box(-HD, Y0 - i(0.5), -P1 - T - i(1.4), HD, Y0, P1 + T + i(1.4), BK, `${W}: its bottom plate`, 'comp');
   // the slanting channels under it, from web to web; what the wheel's frame rides on: a T rail on each side, a bar from each to the buffers' pipes
-  const G = new Kit(w, { o: K.at(C / 2, 0, vm / 2), z: K.dir(...l), y: UP, d: K.dir(...p) }, `elevator ${c.no}: the slanting tie-down channels (L-A-2; 12" channels ASSUMED; ${PH})`, K.tag), g0 = i(7.6), d0 = yOf(P0 + CH.tf + i(0.6)), d1 = d0 + 1, web = WEB + CH.tw + i(0.1);
+  const G = new Kit(w, { o: K.at(C / 2, 0, vm / 2), z: K.dir(...l), y: UP, d: K.dir(...p) }, q0.slant === null ? K.src : `${q0.of}: the slanting tie-down channels (L-A-2; 12" channels ASSUMED; ${PH})`, K.tag), g0 = i(7.6), d0 = yOf((q0.slant ?? 0) + CH.tf + i(0.6)), d1 = q0.slant === null ? yOf(PT) : d0 + 1, web = WEB + CH.tw + i(0.1);
   // in the frame's terms v = vm / 2 + l vm / len + p C / len >= web; u = C / 2 + l C / len - p vm / len <= C - web
   const cut: Plane[] = [[0, -C / len, -vm / len, vm / 2 - web], [0, -vm / len, C / len, C / 2 - web]];
   for (const s of [-1, 1]) {
     const beam = (a: number, b: number, y0: number, y1: number) => { const q = [s * a, s * b].sort((x, y) => x - y); G.prism(O, UP, N, X, [[y0, q[0]], [y1, q[0]], [y1, q[1]], [y0, q[1]]], -R, R, BK, 'one of them', 'tiedown', cut); };
-    beam(g0, g0 + i(0.4), d0 + i(0.5), d1 - i(0.5)); beam(g0, g0 + i(3), d0, d0 + i(0.5)); beam(g0, g0 + i(3), d1 - i(0.5), d1);
+    if (q0.slant !== null) { beam(g0, g0 + i(0.4), d0 + i(0.5), d1 - i(0.5)); beam(g0, g0 + i(3), d0, d0 + i(0.5)); beam(g0, g0 + i(3), d1 - i(0.5), d1); }
     // the rail: its foot over the channel, up past the housing; its head piece to its fellow over the peak
     const q = (a: number) => s * a, b0 = i(7.5), top = yOf(YA) + YP + i(1.2), f = d1 + i(0.5);
-    G.box(-i(4), d1, q(g0), i(4), f, q(g0 + i(3)), BK, 'the guide rail\'s foot', 'comp');
+    G.box(-i(4), d1, q(g0), i(4), f, q(q0.reach ?? g0 + i(3)), BK, 'the guide rail\'s foot', 'comp');
     G.box(-i(2), f, q(b0), i(2), top, q(b0 + i(0.45)), 'steel', 'the wheel\'s guide rail', 'rail'); G.box(-i(0.3), f, q(P1 + T + i(1.6)), i(0.3), top, q(b0), 'steel', 'the wheel\'s guide rail', 'rail');
-    for (const y of [YA - 2.35, YA + 2.5]) for (const e of [-1, 1]) G.box(e * i(0.38), yOf(y), q(P1 + T), e * i(1.6), yOf(y) + i(5), q(b0 - i(0.6)), BK, 'a guide shoe\'s jaw', 'comp');
-    const near = s < 0, L0 = near ? D.buffers.car : -D.buffers.car, vN = vm + (near ? -1 : 1) * D.buffers.cw, at = (u: number, v: number): P2 => [(u - C / 2) * C / len + (v - vm / 2) * vm / len, -(u - C / 2) * vm / len + (v - vm / 2) * C / len];
-    const a = at(L0, 0), b = at(C, vN), a1: P2 = [a[0], a[1] - s * (i(4.3125) + i(0.02))], b1: P2 = [b[0], b[1] - s * (i(3.3125) + i(0.02))], D0 = Math.hypot(b1[0] - a1[0], b1[1] - a1[1]), t: V3 = [(b1[0] - a1[0]) / D0, 0, (b1[1] - a1[1]) / D0], n: V3 = [-t[2] * -s, 0, t[0] * -s], ye = yOf(YA + 1.45), mid = -a1[0] / t[0], pm = a1[1] + t[2] * mid;
+    for (const y of sc < 1 ? [YA - R + 0.6, YA + R - 0.6] : [YA - 2.35, YA + 2.5]) for (const e of [-1, 1]) G.box(e * i(0.38), yOf(y), q(P1 + T), e * i(1.6), yOf(y) + i(5), q(b0 - i(0.6)), BK, 'a guide shoe\'s jaw', 'comp');
+    const [pa, pb] = q0.bars(s < 0), at = (u: number, v: number): P2 => [(u - C / 2) * C / len + (v - vm / 2) * vm / len, -(u - C / 2) * vm / len + (v - vm / 2) * C / len];
+    const a = at(pa[0], pa[1]), b = at(pb[0], pb[1]), a1: P2 = [a[0], a[1] - s * (pa[2] + i(0.02))], b1: P2 = [b[0], b[1] - s * (pb[2] + i(0.02))], D0 = Math.hypot(b1[0] - a1[0], b1[1] - a1[1]), t: V3 = [(b1[0] - a1[0]) / D0, 0, (b1[1] - a1[1]) / D0], n: V3 = [-t[2] * -s, 0, t[0] * -s], ye = yOf(YA + 1.45 * sc), mid = -a1[0] / t[0], pm = a1[1] + t[2] * mid;
     G.prism([a1[0], 0, a1[1]], n, UP, t, [[0, ye], [i(0.375), ye], [i(0.375), ye + i(3)], [0, ye + i(3)]], -i(4), D0 + i(4), BK, 'the flat bar from the guide rail to the buffers\' pipes', 'comp');
-    const gapTo = Math.abs(pm) - i(0.375) / Math.abs(t[0]) - (b0 + i(0.45)) - i(0.07); if (gapTo > 0.002) G.box(-i(1.2), ye, q(b0 + i(0.45)), i(1.2), ye + i(3), q(b0 + i(0.45) + gapTo), BK, 'the block between bar and rail', 'comp');
+    const gapTo = Math.abs(pm) - i(0.375) / Math.abs(t[0]) - (b0 + i(0.45)) - i(sc < 1 ? 0.2 : 0.07); if (gapTo > 0.002) G.box(-i(1.2), ye, q(b0 + i(0.45)), i(1.2), ye + i(3), q(b0 + i(0.45) + gapTo), BK, 'the block between bar and rail', 'comp');
   }
   G.box(-i(2), yOf(YA) + YP + i(1.2), -i(7.95), i(2), yOf(YA) + YP + i(1.7), i(7.95), BK, 'the head piece across the guide rails\' tops', 'comp');
   // the two ropes: under the wheel, up to the car and to the counterweight
-  const RPS = `elevator ${c.no}: a compensating rope (two: Manual No. 20, figure 4.23, ${PH}; 1 1/4": ASSUMED)`, H = new Kit(w, F.f, RPS, F.tag), be = Math.PI / M, oct = Array.from({ length: 12 }, (_, j) => pt(r, Math.PI * j / 6)), far = (R + r) * Math.tan(be), rise = yOf(TOP) - yOf(YA);
+  const RPS = `${q0.of}: a compensating rope (two: Manual No. 20, figure 4.23, ${PH}; 1 1/4": ASSUMED)`, H = new Kit(w, F.f, RPS, F.tag), be = Math.PI / M, oct = Array.from({ length: 12 }, (_, j) => pt(r, Math.PI * j / 6)), far = (R + r) * Math.tan(be);
   for (const g of [-PG / 2, PG / 2]) {
-    for (const s of [-1, 1]) H.prism([s * R, 0, g], X, N, UP, oct, 0, rise, 'steel', s < 0 ? 'up to the car' : 'up to the counterweight', 'rope');
+    for (const s of [-1, 1]) H.prism([s * R, 0, g], X, N, UP, oct, 0, q0.tops[s < 0 ? 0 : 1] - YA, 'steel', s < 0 ? 'up to the car' : 'up to the counterweight', s < 0 ? q0.carTag : 'rope');
     for (let k = 0; k <= M / 2; k++) {
       const a = 2 * be * k, A: V3 = [Math.cos(a), -Math.sin(a), 0], L: V3 = [-Math.sin(a), -Math.cos(a), 0], cutR = (s: number): Plane => [-Math.sin(be), 0, s * Math.cos(be), R * Math.sin(be)];
       H.prism([A[0] * R, A[1] * R, g], A, N, L, oct, k ? -far : 0, k < M / 2 ? far : 0, 'steel', 'round the wheel', 'rope', [...(k ? [cutR(-1)] : []), ...(k < M / 2 ? [cutR(1)] : [])]);

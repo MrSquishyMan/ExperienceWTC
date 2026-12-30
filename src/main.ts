@@ -22,7 +22,6 @@ import { layerOf, type Layer } from './world/layers';
 import { ownOf } from './world/systems';
 import { Plant } from './world/plant';
 import { PlantView } from './render/plant_view';
-import { WaterView } from './render/water_view';
 import { SystemsPanel } from './ui/systems_panel';
 import { LiftView } from './render/lift_view';
 import { DoorView } from './render/door_view';
@@ -40,7 +39,7 @@ interface App {
   renderer: THREE.WebGPURenderer; gpu: boolean; scene: THREE.Scene; cam: THREE.PerspectiveCamera; input: Input;
   world?: World; built?: Built; player?: Player; doors: Door[];
   /** v2.19.10: the valves, switches and machines: how they stand, are seen and are heard */
-  plant?: Plant; view?: PlantView; water?: WaterView; sound?: PlantSound; cars?: LiftView[]; hands?: DoorView; covers?: CoverView;
+  plant?: Plant; view?: PlantView; sound?: PlantSound; cars?: LiftView[]; hands?: DoorView; covers?: CoverView;
   offscreen: boolean; frames: number; fps: number;
   /** v2.0.22: 'menu' (the main menu), 'play' (walking), 'pause' (the pause menu over the frozen walk) */
   state: 'menu' | 'play' | 'pause'; menu?: Menu;
@@ -144,8 +143,7 @@ async function loadScene(app: App, keepView = false) {
   detailAt = null;
   const burn = new Map<string, number>(); for (const e of world.emitters) burn.set(e.circuit, (burn.get(e.circuit) ?? 0) + 1);
   app.plant = new Plant(world, sys => settings.working[sys], c => burn.get(c) ?? 0); app.view = new PlantView(world, built, app.plant, t => !shownTag(t));
-  app.water = new WaterView(world, app.plant, built.group, (o, d, reach) => app.player?.ray(o, d, reach, s => s.collide || s.dynamic)?.t ?? null, t => !shownTag(t));
-  app.hands = new DoorView(app.doors, built); app.covers = new CoverView(world, built); app.cars = world.lifts.map(l => new LiftView(world, built, l)); app.sound = new PlantSound(world, app.plant, shownTag, at => !!app.player?.blocked(at)); app.sound.sprays = () => app.water?.running() ?? [];
+  app.hands = new DoorView(app.doors, built); app.covers = new CoverView(world, built); app.cars = world.lifts.map(l => new LiftView(world, built, l)); app.sound = new PlantSound(world, app.plant, shownTag, at => !!app.player?.blocked(at));
   bodyIn(app, world); const body = app.player!;
   if (was) { body.p = was.p; body.yaw = was.yaw; body.pitch = was.pitch; body.god = was.god; }
   app.layersNow = undefined; softLayers(app);
@@ -231,9 +229,9 @@ function applyLayers(app: App) {
   app.built?.group.traverse(o => { const l = o.userData.layer as Layer | undefined; if (l) { o.userData.layerOn = !hid.has(l) && (!settings.hidden.length || placeShown(o.userData.own ?? l)) && (!o.userData.inner || hid.has('structural') || hid.has('site') || (o.userData.inner === 'i' && hid.has('concrete'))) && (!o.userData.coated || hid.has('architectural')); o.visible = o.userData.layerOn; } });
   detailAt = null; updateDetail(app);   // (the far small plates of a layer shown again stay hidden from this moment, not from the next frame)
 }
-/** v2.0.26: the small plates (under 1 1/2 ft) are drawn only within 400 ft (?detail=<ft>, 0: always), beyond which they are under a
- *  pixel; checked when the view has moved 4 ft.  (v2.7.3: no longer a setting: it went with the graphics options) */
-const DETAIL_DIST = Q.has('detail') ? Number(Q.get('detail')) : 400;
+/** v2.0.26: the small plates (under 1 1/2 ft) are drawn only within so many ft (?detail=<ft>, 0: always); checked when the view has moved 4 ft.  (v2.7.3: no longer a setting: it went with the graphics options;
+ *  v2.20.16, the user: "its starting to get very bogged down": 100 ft, it was 400, which on a level is all of them) */
+const DETAIL_DIST = Q.has('detail') ? Number(Q.get('detail')) : 100;
 let detailAt: THREE.Vector3 | null = null;
 function updateDetail(app: App) {
   const p = app.cam.position;
@@ -272,11 +270,10 @@ function frame(app: App, dt: number) {
   if (k.has('KeyP')) { input.endFrame(); void takePhoto(app); return; }
   if (k.has('KeyH')) { help.style.display = help.style.display === 'block' ? 'none' : 'block'; if (help.style.display === 'block' && app.systems?.open) showSystems(app, false); }
   if (k.has('KeyE') || k.has('Use')) {
-    const d = doorAt(app), c = controlAt(app), it = c ? null : plantAt(app), hd = c || it ? -1 : headAt(app);
+    const d = doorAt(app), c = controlAt(app), it = c ? null : plantAt(app);
     if (c?.control.id === 'climb') { const w = c.control.way3!.map(q => [q[0], q[1] + c.lift.state.pos, q[2]] as V3); player.through = [w[1], player.p[1] > (w[0][1] + w[2][1]) / 2 ? w[0] : w[2]]; }
     else if (c) { press(c.lift, c.control.id); lastPress = k.has('KeyE') ? 'KeyE' : 'Use'; if (!HELD.has(c.control.id)) toast(hintOf(c.lift, c.control), 1200); }
     else if (it) { app.plant!.use(it); doorT = 0; }
-    else if (hd >= 0) { app.water!.use(hd); doorT = 0; }
     else if (d && !d.valve && !d.lift) { const k = lockAt(app, d); if (k) { k.keyed = !k.keyed; app.sound?.lock(lockOf(k)!.at, !!k.keyed); toast(k.keyed ? 'locked' : 'unlocked', 1500); } else if (d.locked) toast(`locked: ${d.locked}`); else if (lockedShut(d, player.p)) toast('locked'); else useDoor(d, player.p); }
     else if (coverAt(app) && !player.ladder) app.covers!.use(coverAt(app)!, player.p);
     else if (!app.bench && (!player.ladder || k.has('KeyE'))) player.useLadder();   // v2.6.9: take hold of a ladder (E or a click); E lets go
@@ -297,7 +294,7 @@ function frame(app: App, dt: number) {
       if (d.valve) continue; const was = d.open, hand = app.hands?.step(d, dt, player.p), went = !hand?.wait && stepDoor(d, dt, app.bench ? null : player.p); if (!went && !hand?.moved) continue; settingsStamp++;
       if (went) placeDoor(d, (id, c, yaw) => world.moveSolid(id, c, yaw)); app.hands?.place(d); if (!went) continue; if (!d.lift && !app.bench) { if (was === 0) app.sound?.door(d, false); else if (d.open === 0) app.sound?.door(d, true); }
     }
-    app.plant?.step(dt); app.cam.updateMatrixWorld(); app.view?.step(dt, app.cam); app.water?.step(dt, app.cam); if (!app.bench) app.sound?.frame(dt, app.cam, true);
+    app.plant?.step(dt); app.cam.updateMatrixWorld(); app.view?.step(dt, app.cam); if (!app.bench) app.sound?.frame(dt, app.cam, true);
   });
   app.frames++;
   present(app);
@@ -319,7 +316,7 @@ function present(app: App) {
   const m = app.cam.matrixWorld.elements, P = app.cam.projectionMatrix.elements;
   updateDetail(app);
   const key = `${m.map(x => x.toFixed(4)).join(',')}|${P[0].toFixed(4)},${P[5].toFixed(4)}|${app.doors.map(d => d.open.toFixed(3)).join(',')}|${settingsStamp}`;
-  if (key !== lastKey || app.view?.moving || app.water?.moving || app.covers?.moving || app.cars?.some(v => v.moving)) quietFrames = 0; else quietFrames++;
+  if (key !== lastKey || app.view?.moving || app.covers?.moving || app.cars?.some(v => v.moving)) quietFrames = 0; else quietFrames++;
   const beat = app.state === 'play' && performance.now() - drawnAt > STILL_BEAT;
   if (quietFrames > 1 && !beat && !app.offscreen && !app.bench) { app.diag.skipped++; return; }
   lastKey = key; drawnAt = performance.now();
@@ -436,8 +433,6 @@ function coverAt(app: App) { const h = app.player?.pick(); return h && app.cover
 function plantAt(app: App): Door | null {
   if (!app.view || !app.player) return null; const v = app.player.cam.getWorldDirection(new THREE.Vector3()); return app.view.look(app.player.cam.position, v, app.player.pick(14)?.t ?? Infinity);
 }
-/** v2.20.15: the sprinkler head under the middle of the view */
-function headAt(app: App): number { if (!app.water || !app.player) return -1; return app.water.look(app.player.cam.position, app.player.cam.getWorldDirection(new THREE.Vector3()), app.player.pick(14)?.t ?? Infinity); }
 /** v2.16.0: the elevator's control under the middle of the view, within 5 ft: the nearest to the line of sight, no farther off it than its size */
 let lastPress = 'KeyE', heldFor = 0;
 function controlAt(app: App): { lift: Lift; control: Control } | null {
@@ -453,7 +448,6 @@ let doorSaid = '', doorT = 0;
 function doorHint(app: App): string {   // (looked for eight times a second)
   const t = performance.now(); if (t - doorT < 125) return doorSaid; doorT = t;
   const cv = app.player && !app.player.god ? coverAt(app) : null; if (cv) return (doorSaid = app.covers!.hint(cv, app.player!.p, app.input.touch ? 'USE' : 'E'));
-  const hk = plantAt(app) ? -1 : headAt(app); if (hk >= 0) return (doorSaid = app.water!.hint(hk, app.input.touch ? 'USE' : 'E'));
   const p = app.player?.p; if (!p || !app.doors.some(d => Math.hypot(d.hinge[0] - p[0], d.hinge[1] - p[1], d.hinge[2] - p[2]) < 20)) return (doorSaid = '');
   const c = controlAt(app); if (c) return (doorSaid = `${app.input.touch ? 'USE' : 'E'}   ${hintOf(c.lift, c.control)}`);
   const it = plantAt(app); if (it) return (doorSaid = app.plant!.hint(it, app.input.touch ? 'USE' : 'E'));
@@ -553,7 +547,6 @@ function qaHook(app: App) {
     menu: () => ({ state: app.state, mode: app.menu?.mode ?? 'none', visible: { ...settings.visible }, working: { ...settings.working } }),
     view: (p: V3, yaw: number, pitch: number) => { app.state = 'play'; app.menu?.hide(); const pl = app.player!; pl.god = true; pl.p = [p[0], p[1] - 5.4, p[2]]; pl.yaw = yaw; pl.pitch = pitch; },
     heads: () => app.world!.heads,
-    water: () => ({ heads: app.world!.heads.length, open: [...app.water!.open], area: (n: string) => app.water!.areaOf(n) }), sprinkle: (k: number) => app.water!.use(k),
     doors: () => app.doors.map(d => d.label), screen: (own = '') => app.plant!.screen(own), flows: () => [...app.plant!.flows],
     door: (i: number, open: number) => { const d = app.doors[i]; d.open = d.target = open; placeDoor(d, (id, c, yaw) => app.world!.moveSolid(id, c, yaw)); },
     /** v2.16.0: the elevator's controls and state (qa/lift_page.py) */

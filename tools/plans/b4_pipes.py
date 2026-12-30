@@ -49,4 +49,8 @@ pipe('1" cold water, the janitor\'s closet', 'CW', 1, [(-24.4133, UP, 21.68), (N
 pipe('1" hot water, the janitor\'s closet', 'HW', 1, [(-24.8, UP, 21.8), (None, 267, None), (-23.7467, None, None), (None, None, 21.1)], src=J, r=1)
 pipe('3" vent by column 903', 'V', 3, [(-24.5, UP, 22.05), (None, 262.3, None), (None, None, 22.7)], src=J, r=1)
 pipe('3" waste of the mop basin', 'W', 3, [(-24.08, 264.07, 19.54), (None, 261.15, None), (None, None, 20.16), (None, 261.7, None), (-24.5, None, 22.7)], src=J, r=1)
+# ---- PATH's exhaust's steam (v2.20.16; M-A-9 rev 7, read off by the columns 239 and 242): "2" L.P.S. up" beside the duct (on B3 "up & dn", with a 1/2" line to a nozzle in the duct: the steam that puts out a fire in it), north past its
+# valve, east into shaft S7-7, "2" L.P.S. dn, terminate at floor" (6" east of its place, which the sprinklers' line of 1971 took; its height ASSUMED: under B3's encased beam and the sprinklers' line)
+pipe('2" low pressure steam of PATH\'s exhaust', 'LPS', 2, [(97.55, UP, 32.12), (None, 271.3, None), (None, None, 28.56), (99.94, None, None), (None, 264.02, None)], ins=1, r=1.5, src='M-A-9 rev 7, M-A-10 rev 6: "2" L.P.S. up", "2" L.P.S. dn, terminate at floor"', begin='blind', end='blind',
+     valves=[gate(1, 2.0, W_, 'LPS-PATH-EXH', "steam to put out a fire in PATH's exhaust duct")])
 json.dump(dict(src='tools/plans/b4_pipes.py', pipes=OUT), open(f'{ROOT}/b4_pipes.json', 'w'), indent=1); print(len(OUT), 'pipes,', n, 'of them B6\'s risers on up')

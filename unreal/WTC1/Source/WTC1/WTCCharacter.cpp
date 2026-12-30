@@ -1,4 +1,5 @@
 #include "WTCCharacter.h"
+#include "WTCFigure.h"
 
 #include "WTCAudio.h"
 
@@ -9,6 +10,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
+#include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -35,6 +37,7 @@ namespace WTCBody
 	constexpr float FT = 30.48f;                       // cm
 	constexpr float GIRTH = 0.9f, HEIGHT = 5.9f, EYE = 5.4f;
 	constexpr float HEIGHT_CROUCH = 3.85f, EYE_CROUCH = 3.4f, R_CROUCH = 0.75f;
+	constexpr float HEIGHT_CRAWL = 2.65f, EYE_CRAWL = 2.35f, CRAWL = 1.9f;   // v2.20.16: on hands and knees: its back and head, its eyes; ft/s
 	constexpr float STEP = 1.25f;                      // steps up anything this high or lower
 	constexpr float RUN = 11.f, CROUCH = 2.2f, JUMP = 12.f;
 	constexpr float FLY = 22.f, FLY_FAST = 90.f;       // god mode
@@ -45,6 +48,7 @@ namespace WTCBody
 	constexpr float REACH = 4.5f;                      // a ladder is taken from this near (level, to its rungs)
 	constexpr float POLE_REACH = 15.f;                 // v2.17.3: a smoke detector is tried with the magnet on its pole
 	constexpr float DOOR_REACH = 7.f;                   // a door is used from this near (along the view)
+	constexpr float BEHIND = 6.5f, BESIDE = 1.35f, BEFORE = 7.5f, LOWER = 1.6f, LENS = 0.55f;   // v2.20.16, F5: the picture from behind (over the right shoulder), from the front (looking at the chest); clear of walls by this
 }
 using namespace WTCBody;
 
@@ -79,13 +83,13 @@ AWTCCharacter::AWTCCharacter()
 	Torch->SetTemperature(3200.f);
 	Torch->SetVisibility(false);
 
-	// v2.14.11: other players pass through one another (nobody is shut in by a friend in a doorway), and one more may always come in at the start
-	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	// v2.20.16 (the user: "make sure the model has full collisions"): players stand in one another's way (since v2.14.11 they had passed through); one more may always come in at the start: he is moved clear
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
 	SpawnCollisionHandlingMethod = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	bAlwaysRelevant = true;
-	static ConstructorHelpers::FObjectFinder<UStaticMesh> R0(TEXT("/Engine/BasicShapes/Cylinder.Cylinder")), B0(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> R0(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	static ConstructorHelpers::FObjectFinder<UMaterialInterface> C0(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-	Round = R0.Object; Ball = B0.Object; Cloth = C0.Object;
+	Round = R0.Object; Cloth = C0.Object;
 	CrouchedEyeHeight = (EYE_CROUCH - HEIGHT_CROUCH / 2.f) * FT;
 
 	UCharacterMovementComponent* M = GetCharacterMovement();
@@ -136,13 +140,43 @@ void AWTCCharacter::OnStartCrouch(float HalfHeightAdjust, float ScaledHalfHeight
 {
 	Super::OnStartCrouch(HalfHeightAdjust, ScaledHalfHeightAdjust);
 	GetCapsuleComponent()->SetCapsuleRadius(R_CROUCH * FT);
+	if (bCrawl) FitLow();
 }
 
 void AWTCCharacter::OnEndCrouch(float HalfHeightAdjust, float ScaledHalfHeightAdjust)
 {
 	Super::OnEndCrouch(HalfHeightAdjust, ScaledHalfHeightAdjust);
 	GetCapsuleComponent()->SetCapsuleRadius(GIRTH * FT);
+	bCrawl = false;
 }
+
+// v2.20.16 (the user: "I guess since we have a real model you can include crawling (c) - crouch (ctrl) - jump (space) - move (wasd) - use (left click / e)"): a crouch, lower
+void AWTCCharacter::FitLow()
+{
+	if (!bIsCrouched) return;
+	UCapsuleComponent* C = GetCapsuleComponent(); const float Was = C->GetUnscaledCapsuleHalfHeight(), Now = (bCrawl ? HEIGHT_CRAWL : HEIGHT_CROUCH) * FT / 2.f; if (FMath::IsNearlyEqual(Was, Now, 0.1f)) return;
+	C->SetCapsuleSize(R_CROUCH * FT, Now); if (IsLocallyControlled() || HasAuthority()) SetActorLocation(GetActorLocation() + FVector(0.f, 0.f, Now - Was), false, nullptr, ETeleportType::TeleportPhysics);      // (its feet stay where they are)
+}
+
+bool AWTCCharacter::SetCrawl(bool bOn)
+{
+	if (bOn == bCrawl) return true; if (bOn && (bGod || LadderIdx >= 0 || Mv.IsSet() || ClimbIdx >= 0)) return false;
+	if (!bOn && bIsCrouched)
+	{	// (up to a crouch, if there is room; from there it stands as from any crouch)
+		const float Half = HEIGHT_CROUCH * FT / 2.f; FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCRise), false, this);
+		if (GetWorld()->OverlapBlockingTestByChannel(Feet() + FVector(0.f, 0.f, Half + 3.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(R_CROUCH * FT - 1.f, Half - 1.f), Q)) return false;
+	}
+	bCrawl = bOn; if (bOn) if (AWTCWater* W = AWTCWater::Of(GetWorld()); W && W->HeldBy(this) >= 0) { if (GetNetMode() == NM_Client) ServerItem(-1); else W->PutDown(this); }      // (both hands are on the floor)
+	if (GetNetMode() == NM_Client) ServerCrawl(bOn); if (bOn && !bIsCrouched) Crouch(); FitLow(); return true;
+}
+void AWTCCharacter::ServerCrawl_Implementation(bool bOn) { bCrawl = bOn; FitLow(); }
+
+/** the right hand goes out to what is used, for all to see */
+void AWTCCharacter::HandTo(const FVector& At, bool bFinger)
+{
+	UsedAt = At; bUsedFinger = bFinger; ++UsedTimes; UseFor = 0.75f; if (GetNetMode() == NM_Client) ServerUsed(At, bFinger);
+}
+void AWTCCharacter::ServerUsed_Implementation(FVector_NetQuantize10 At, bool bFinger) { UsedAt = At; bUsedFinger = bFinger; ++UsedTimes; UseFor = 0.75f; }
 
 void AWTCCharacter::SetGod(bool bOn)
 {
@@ -222,6 +256,7 @@ void AWTCCharacter::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	if (!IsLocallyControlled()) { if (GetNetMode() != NM_Standalone) TickFigure(Dt); return; }   // v2.14.11: another player's body
+	WearShirt();
 	APlayerController* PC = Cast<APlayerController>(GetController());
 	if (!PC) return;
 
@@ -235,9 +270,16 @@ void AWTCCharacter::Tick(float Dt)
 	const bool bMouse = bKeys && !(WPC && WPC->IsMouseFree());
 	if (bKeys && Pressed(EKeys::G)) SetGod(!bGod);
 	if (bKeys && Pressed(EKeys::F)) SetTorch(!bTorch);   // v2.14.10
+	if (bKeys && Pressed(EKeys::F5)) SetPerson((Person + 1) % 3);   // v2.20.16
 	// v2.7.10: E uses what is in reach (a click too, but a click does not let go of a ladder)
 	if (bKeys && Pressed(EKeys::E)) UseAs(true);
 	else if (bMouse && Pressed(EKeys::LeftMouseButton)) UseAs(false);
+	// v2.20.16: what is in the hand is used while the left mouse button is down
+	if (AWTCWater* Wt = AWTCWater::Of(GetWorld()); Wt && (bWorking || Wt->HeldBy(this) >= 0))
+	{
+		const bool bOn = Wt->HeldBy(this) >= 0 && ((bMouse && PC->IsInputKeyDown(EKeys::LeftMouseButton)) || bDWork);
+		if (bOn != bWorking) { bWorking = bOn; if (GetNetMode() == NM_Client) ServerWork(bOn); else Wt->Work(this, bOn); }
+	}
 	// v2.16.0: an elevator's button is held as long as the key or the mouse is
 	if (HeldLift && !bDriven && !Down(EKeys::E) && !Down(EKeys::LeftMouseButton)) { if (GetNetMode() == NM_Client) ServerLift(HeldLift, NAME_None); else HeldLift->Release(); HeldLift = nullptr; }
 
@@ -252,8 +294,9 @@ void AWTCCharacter::Tick(float Dt)
 	Pitch = FMath::Clamp(Pitch + (S.bInvertLook ? -1.f : 1.f) * Dy * K, -PITCH_MAX, PITCH_MAX);
 	PC->SetControlRotation(FRotator(Pitch, Yaw, 0.f));
 
-	// moving: W A S D (or the arrows) along the view's heading; Shift runs, Space jumps (up when flying), Ctrl or C crouches (down when flying)
-	const bool bCtrl = bDriven ? bDCrouch : (Down(EKeys::LeftControl) || Down(EKeys::RightControl) || Down(EKeys::C));
+	// moving: W A S D (or the arrows) along the view's heading; Shift runs, Space jumps (up when flying), Ctrl crouches (down when flying); v2.20.16: C crawls, till C again, Ctrl or Space
+	if (bKeys && Pressed(EKeys::C) && !bGod) SetCrawl(!bCrawl);
+	const bool bCtrl = bDriven ? bDCrouch : (Down(EKeys::LeftControl) || Down(EKeys::RightControl) || (bGod && Down(EKeys::C)));
 	const bool bSpace = bDriven ? bDJump : Down(EKeys::SpaceBar);
 	const bool bShift = bDriven ? bDRun : (Down(EKeys::LeftShift) || Down(EKeys::RightShift));
 	const float F = bDriven ? DForward : (Down(EKeys::W) || Down(EKeys::Up) ? 1.f : 0.f) - (Down(EKeys::S) || Down(EKeys::Down) ? 1.f : 0.f);
@@ -278,17 +321,19 @@ void AWTCCharacter::Tick(float Dt)
 	else
 	{
 		// Ctrl or C crouches; under anything lower than standing height the body stays crouched (Unreal stands only where there is room)
-		if (bCtrl && !bIsCrouched) Crouch();
-		else if (!bCtrl && bIsCrouched) UnCrouch();
+		if (bCrawl && (bCtrl || bSpace) && !bSpaceWas) SetCrawl(false);
+		if ((bCtrl || bCrawl) && !bIsCrouched) Crouch();
+		else if (!bCtrl && !bCrawl && bIsCrouched) UnCrouch();
+		M->MaxWalkSpeedCrouched = (bCrawl ? CRAWL : CROUCH) * FT;
 		M->MaxWalkSpeed = (bShift ? RUN : Walk) * FT;
-		const float Speed = bIsCrouched ? CROUCH : bShift ? RUN : Walk;
+		const float Speed = bCrawl ? CRAWL : bIsCrouched ? CROUCH : bShift ? RUN : Walk;
 		// on a steep stair the body is moved along its nosing line; elsewhere Unreal walks it
 		if (!TickClimb(Dt, In, Speed))
 		{
 			// (v2.17.1: wedged between a pipe and a trench's side the body neither falls nor stands: after a quarter second a jump is let from there all the same)
 			const FVector Here = GetActorLocation(); Wedged = GetCharacterMovement()->IsFalling() && FVector::DistSquared(Here, WedgedAt) < FMath::Square(3.0 * Dt) ? Wedged + Dt : 0.f; WedgedAt = Here;
 			if (bSpace && Wedged > 0.25f) { LaunchCharacter(FVector(0.0, 0.0, JUMP * FT), false, true); Wedged = 0.f; }
-			if (bSpace) Jump(); else StopJumping();
+			if (bSpace && !bIsCrouched) Jump(); else StopJumping();
 			AddMovementInput(In);
 		}
 	}
@@ -306,6 +351,7 @@ void AWTCCharacter::Tick(float Dt)
 	else if (const AWTCDoor* Lock = LockInView()) Hint = Lock->IsKeyed() ? TEXT("E   unlock the door") : TEXT("E   lock the door");
 	else if (const AWTCDoor* D = DoorInView()) Hint = D->IsValve() ? D->Hint() : D->IsLockedTo(GetActorLocation()) ? FString(TEXT("locked")) : !D->Locked.IsEmpty() ? TEXT("locked: ") + D->Locked : D->IsOpening() ? TEXT("E   close the door") : TEXT("E   open the door");
 	else if (const int32 Head = HeadInView(); Head >= 0) Hint = AWTCWater::Of(GetWorld())->HintOf(Head);
+	else if (const int32 Item = ItemInView(); Item >= 0) Hint = AWTCWater::Of(GetWorld())->ItemHint(Item);
 	else if (const AWTCCover* C = CoverInView())
 	{
 		switch (C->Ask(this, Feet(), GetCapsuleComponent()->GetScaledCapsuleRadius(), false))
@@ -318,11 +364,12 @@ void AWTCCharacter::Tick(float Dt)
 		}
 	}
 	else Hint.Reset();
+	if (Hint.IsEmpty()) if (const AWTCWater* Wt = AWTCWater::Of(GetWorld())) Hint = Wt->HandHint(this);   // (v2.20.16: what is in the hand)
 
 	// the eyes: 5.4 ft over the feet (3.4 crouched), eased as the body crouches and stands; and the walk's bob, as the viewer's (v2.1.16):
 	// the head rises once a step (about 2 1/2 ft) and sways once a stride; at 100%, 0.08 ft up and down and 0.04 ft aside
 	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	const float Target = ((bIsCrouched && !bGod) ? EYE_CROUCH : EYE) * FT;
+	const float Target = ((bIsCrouched && !bGod) ? (bCrawl ? EYE_CRAWL : EYE_CROUCH) : EYE) * FT;
 	EyeOverFeet = EyeOverFeet <= 0.f ? Target : FMath::FInterpTo(EyeOverFeet, Target, Dt, 10.f);
 	const FVector V = GetVelocity();
 	const float Vg = static_cast<float>(FVector(V.X, V.Y, 0.0).Size()) / FT;
@@ -333,8 +380,48 @@ void AWTCCharacter::Tick(float Dt)
 	// Unreal keeps a walking body 1.9 - 2.4 cm over the floor: the eyes are put over the floor itself, as the viewer's
 	const float Gap = M->IsMovingOnGround() ? M->CurrentFloor.GetDistanceToFloor() : 0.f;
 	Eyes->SetRelativeLocation(FVector(0.f, Bx * FT, EyeOverFeet - Half - Gap + By * FT));
-	if (bTorch) HoldTorch(Dt, Eyes->GetComponentLocation(), FRotator(Pitch, Yaw, 0.f));
+	if (Person) { StandBack(Dt); TickFigure(Dt); }
+	else if (bTorch) HoldTorch(Dt, Eyes->GetComponentLocation(), FRotator(Pitch, Yaw, 0.f));
 }
+
+// ------------------------------------------------------------------------------------------------ v2.20.16: F5, seen from outside
+
+void AWTCCharacter::SetPerson(int32 What)
+{
+	Person = FMath::Clamp(What, 0, 2); ArmShare = 1.f; Eyes->bUsePawnControlRotation = Person != 1;
+	if (Person) { StandBack(0.f); TickFigure(0.f); } else if (Figure) for (UStaticMeshComponent* C : TorchBody) if (C) C->SetVisibility(false);
+	if (Figure && !Person) Figure->SetVisibility(false, true);
+}
+
+void AWTCCharacter::StandBack(float Dt)
+{
+	const FVector Eye = Eyes->GetComponentLocation(); const FRotator Look(Pitch, Yaw, 0.f); const FVector D = Look.Vector(), Side = FRotationMatrix(FRotator(0.f, Yaw, 0.f)).GetUnitAxis(EAxis::Y);
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCStandBack), false, this); FHitResult H; const FCollisionShape Ball = FCollisionShape::MakeSphere(LENS * FT); const UWorld* W = GetWorld();
+	auto Clear = [&](const FVector& A, const FVector& B) { return W->SweepSingleByChannel(H, A, B, FQuat::Identity, ECC_Visibility, Ball, Q) ? (H.bStartPenetrating ? 0.f : H.Time) : 1.f; };
+	// first aside (or down, before him) as far as there is room, then away along the view
+	const FVector By = Person == 1 ? Side * (BESIDE * FT) : FVector(0, 0, -LOWER * FT * (bCrawl ? 0.15 : bIsCrouched ? 0.5 : 1.0)), Away = Person == 1 ? -D * (BEHIND * FT) : D * (BEFORE * FT);
+	const FVector A = Eye + By * Clear(Eye, Eye + By); const float Share = Clear(A, A + Away);
+	ArmShare = Dt <= 0.f || Share < ArmShare ? Share : FMath::Min(Share, FMath::FInterpTo(ArmShare, Share, Dt, 6.f));   // (in at once, out again at ease)
+	ViewAt = A + Away * ArmShare; ViewTurn = Person == 1 ? Look : (-D).Rotation();
+	if (Person != 1) return;
+	// what is under the middle of the picture, beyond the body: the eyes look there, so E, the nozzle and the mop go where one points
+	const FVector From = ViewAt + D * FMath::Max(0.0, FVector::DotProduct(Eye - ViewAt, D)), Far = From + D * (120.f * FT); const FVector At = W->LineTraceSingleByChannel(H, From, Far, ECC_Visibility, Q) ? FVector(H.ImpactPoint) : Far;
+	const FVector To = At - Eye; Eyes->SetWorldRotation(FVector::DotProduct(To, D) > 1.0 * FT ? To.Rotation() : Look);
+}
+
+void AWTCCharacter::CalcCamera(float Dt, FMinimalViewInfo& Out)
+{
+	Super::CalcCamera(Dt, Out);
+	if (Person && IsLocallyControlled()) { Out.Location = ViewAt; Out.Rotation = ViewTurn; }
+}
+
+float AWTCCharacter::DeepestInWorld(FString& What) const { What.Reset(); return Figure ? Figure->DeepestInWorld(What) : 0.f; }
+
+float AWTCCharacter::WristStrain(FString& What) const { What.Reset(); return Figure ? Figure->WristStrain(What) : 0.f; }
+float AWTCCharacter::PalmSide(FString& What) const { What.Reset(); return Figure ? Figure->PalmSide(What) : 0.f; }
+
+float AWTCCharacter::GetViewArm() const { return Person ? static_cast<float>(FVector::Dist(ViewAt, Eyes->GetComponentLocation())) / FT : 0.f; }
+bool AWTCCharacter::IsFigureDrawn() const { return Figure && Figure->IsVisible(); }
 
 // ------------------------------------------------------------------------------------------------ v2.14.10: the flashlight; v2.14.11: the others
 
@@ -342,6 +429,8 @@ void AWTCCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME_CONDITION(AWTCCharacter, bTorch, COND_SkipOwner);
+	DOREPLIFETIME_CONDITION(AWTCCharacter, Shirt, COND_SkipOwner);
+	DOREPLIFETIME_CONDITION(AWTCCharacter, bCrawl, COND_SkipOwner); DOREPLIFETIME_CONDITION(AWTCCharacter, UsedTimes, COND_SkipOwner); DOREPLIFETIME_CONDITION(AWTCCharacter, UsedAt, COND_SkipOwner); DOREPLIFETIME_CONDITION(AWTCCharacter, bUsedFinger, COND_SkipOwner);
 }
 
 void AWTCCharacter::SetTorch(bool bOn)
@@ -377,75 +466,62 @@ void AWTCCharacter::ServerCover_Implementation(AWTCCover* Cover, FVector_NetQuan
 	if (AWTCGameState* G = GetWorld()->GetGameState<AWTCGameState>()) G->NoteCover(Cover);
 }
 
+void AWTCCharacter::ServerShirt_Implementation(FColor Colour) { Shirt = Colour; }
+
+void AWTCCharacter::WearShirt()
+{
+	const FColor C = UWTCSettings::Read().ShirtColour; if (C == Shirt) return;
+	Shirt = C; if (GetNetMode() == NM_Client) ServerShirt(C);
+}
+
 void AWTCCharacter::MakeFigure()
 {
-	Figure = NewObject<USceneComponent>(this);
-	Figure->SetupAttachment(GetCapsuleComponent());
-	Figure->RegisterComponent();
-	// a shirt each, by the order they came in
-	static const FLinearColor SHIRT[] = { FLinearColor(0.035f, 0.07f, 0.16f), FLinearColor(0.17f, 0.035f, 0.025f), FLinearColor(0.045f, 0.1f, 0.05f), FLinearColor(0.09f, 0.05f, 0.13f), FLinearColor(0.2f, 0.14f, 0.05f) };
-	const int32 Who = GetPlayerState() ? GetPlayerState()->GetPlayerId() : 0;
-	const FLinearColor Shirt = SHIRT[FMath::Abs(Who) % UE_ARRAY_COUNT(SHIRT)], Skin(0.42f, 0.24f, 0.16f), Trousers(0.012f, 0.014f, 0.024f), Shoes(0.005f, 0.005f, 0.005f), Hair(0.012f, 0.007f, 0.004f);
-	auto Part = [this](USceneComponent* On, UStaticMesh* Shape, const FVector& At, const FVector& Size, const FLinearColor& Colour)
+	Figure = NewObject<UWTCFigure>(this); Figure->SetupAttachment(GetCapsuleComponent()); Figure->RegisterComponent();
+	if (!Figure->Dress()) UE_LOG(LogTemp, Warning, TEXT("no figure in the content (unreal/run.py figure)"));
+	// the flashlight: a black tube and its wider head
+	for (const FVector& Size : { FVector(3.4, 3.4, 17.0), FVector(5.4, 5.4, 5.5) })
 	{
-		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
-		C->SetupAttachment(On);
-		C->SetStaticMesh(Shape);
-		C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		C->SetRelativeLocation(At); C->SetRelativeScale3D(Size / 100.f);   // (the engine's shapes are 1 m across)
-		if (UMaterialInstanceDynamic* I = UMaterialInstanceDynamic::Create(Cloth, this)) { I->SetVectorParameterValue(TEXT("Color"), Colour); C->SetMaterial(0, I); }
-		C->RegisterComponent();
-	};
-	auto Joint = [this](USceneComponent* On, const FVector& At) { USceneComponent* J = NewObject<USceneComponent>(this); J->SetupAttachment(On); J->SetRelativeLocation(At); J->RegisterComponent(); return J; };
-	// cm over the floor, X forward: 5'-10"
-	Part(Figure, Round, FVector(0, 0, 117), FVector(24, 40, 52), Shirt);
-	Part(Figure, Ball, FVector(0, 0, 143), FVector(24, 44, 20), Shirt);
-	Part(Figure, Round, FVector(0, 0, 91), FVector(24, 37, 4), Shoes);         // the belt
-	Part(Figure, Ball, FVector(0, 0, 88), FVector(25, 37, 22), Trousers);
-	Part(Figure, Round, FVector(0, 0, 152), FVector(11, 11, 12), Skin);
-	Part(Figure, Ball, FVector(1, 0, 165), FVector(20, 16.5, 25), Skin);
-	Part(Figure, Ball, FVector(-1.5, 0, 169), FVector(20.5, 17.5, 21), Hair);
-	Part(Figure, Ball, FVector(11.5, 0, 163.5), FVector(4, 3, 5), Skin);       // the nose: which way it looks
-	Limbs.Reset();
-	for (const double S : { -1.0, 1.0 })
-	{
-		USceneComponent* Leg = Joint(Figure, FVector(0, S * 9.5, 86));
-		Part(Leg, Round, FVector(0, 0, -40), FVector(15, 15, 80), Trousers);
-		Part(Leg, Ball, FVector(5, 0, -82), FVector(29, 10.5, 10), Shoes);
-		Limbs.Add(Leg);
-	}
-	for (const double S : { -1.0, 1.0 })
-	{
-		USceneComponent* Arm = Joint(Figure, FVector(0, S * 24.5, 143));
-		Arm->SetRelativeRotation(FRotator(0.0, 0.0, -S * 5.0));
-		Part(Arm, Ball, FVector(0, 0, 0), FVector(13, 13, 13), Shirt);
-		Part(Arm, Round, FVector(0, 0, -29), FVector(10, 10, 58), Shirt);
-		Part(Arm, Ball, FVector(0, 0, -63), FVector(9, 6, 15), Skin);
-		Limbs.Add(Arm);
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this); C->SetupAttachment(GetCapsuleComponent()); C->SetStaticMesh(Round); C->SetCollisionEnabled(ECollisionEnabled::NoCollision); C->SetUsingAbsoluteLocation(true); C->SetUsingAbsoluteRotation(true); C->SetRelativeScale3D(Size / 100.0); C->SetVisibility(false);
+		if (UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(Cloth, this)) { M->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.012f, 0.012f, 0.013f)); C->SetMaterial(0, M); }
+		C->RegisterComponent(); TorchBody.Add(C);
 	}
 }
 
 void AWTCCharacter::TickFigure(float Dt)
 {
 	if (!Figure) MakeFigure();
-	const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	const FVector V = GetVelocity();
-	const float Vg = static_cast<float>(FVector(V.X, V.Y, 0.0).Size()) / FT, Vz = static_cast<float>(FMath::Abs(V.Z)) / FT;
-	const bool bLadder = GetCharacterMovement()->MovementMode == MOVE_Custom && Vz > Vg;
-	// a stride in 5 ft (up a ladder, two rungs)
-	Stride = FMath::Fmod(Stride + (bLadder ? Vz * 1.5f : Vg) * Dt * (2.f * UE_PI / 5.f), 2.f * UE_PI);
-	Swing = FMath::FInterpTo(Swing, FMath::Clamp((bLadder ? Vz : Vg) / 5.3f, 0.f, 1.5f), Dt, 8.f);
-	const float A = 24.f * Swing * FMath::Sin(Stride);
-	Figure->SetRelativeLocation(FVector(0.f, 0.f, -Half));
-	Figure->SetRelativeScale3D(FVector(1.f, 1.f, bIsCrouched ? HEIGHT_CROUCH / HEIGHT : 1.f));
-	if (Limbs.Num() == 4)
-	{
-		Limbs[0]->SetRelativeRotation(FRotator(A, 0.f, 0.f)); Limbs[1]->SetRelativeRotation(FRotator(-A, 0.f, 0.f));
-		Limbs[2]->SetRelativeRotation(FRotator(-0.8f * A, 0.f, 5.f));
-		// (the right arm holds the flashlight up)
-		Limbs[3]->SetRelativeRotation(FRotator(bTorch ? 70.f : 0.8f * A, 0.f, -5.f));
-	}
-	if (bTorch) HoldTorch(Dt, GetActorLocation() + FVector(0.f, 0.f, (bIsCrouched ? EYE_CROUCH : EYE) * FT - Half), GetBaseAimRotation());
+	const UCharacterMovementComponent* M = GetCharacterMovement(); const float Half = GetCapsuleComponent()->GetScaledCapsuleHalfHeight(); const FVector V = GetVelocity(); const double Vg = FVector(V.X, V.Y, 0.0).Size(), Vz = FMath::Abs(V.Z);
+	// (on the rungs: from the first step up until it leaves them, also while it rests there; the steep stairs are walked)
+	bOnLadder = M->MovementMode == MOVE_Custom && (Vz > Vg + 5.0 || (bOnLadder && Vg < 20.0));
+	// (Unreal keeps a walking body about 2 cm over the floor; a step is taken at once by the body, by the figure in its own time: its feet are there first)
+	const double Base = GetActorLocation().Z - Half, By = Base - StoodAt; StoodAt = Base; if (Dt > 0.f && M->IsMovingOnGround() && FMath::Abs(By) > 2.5 && FMath::Abs(By) < 45.0) StepLift -= static_cast<float>(By); StepLift = Dt > 0.f && M->IsMovingOnGround() ? FMath::FInterpTo(StepLift, 0.f, Dt, 11.f) : 0.f;
+	Figure->SetRelativeLocation(FVector(0.f, 0.f, -Half - (M->IsMovingOnGround() ? 2.f : 0.f) + StepLift));
+	Figure->SetShirt(FLinearColor(Shirt.A ? Shirt : UWTCFigure::Shirts()[FMath::Abs(GetPlayerState() ? GetPlayerState()->GetPlayerId() : 0) % UWTCFigure::Shirts().Num()]));
+	// (its own, from outside: not when a wall brings the picture up against its head)
+	const bool bSeen = !IsLocallyControlled() || (Person && FVector::Dist(ViewAt, Eyes->GetComponentLocation()) > 1.6 * FT); if (Figure->IsVisible() != bSeen) Figure->SetVisibility(bSeen, true);
+	const FRotator Look = IsLocallyControlled() ? FRotator(Pitch, Yaw, 0.f) : GetBaseAimRotation();      // (the engine's would be the camera's: turned about in the view from the front)
+	FWTCStance S; const FVector Go = GetActorRotation().UnrotateVector(V); S.Go = M->MovementMode == MOVE_Flying ? FVector2D::ZeroVector : FVector2D(Go.X, Go.Y); S.bCrouch = bIsCrouched; S.bCrawl = bIsCrouched && bCrawl; S.bAir = M->IsFalling(); S.bClimb = bOnLadder; S.bTorch = bTorch; S.Pitch = FRotator::NormalizeAxis(Look.Pitch); S.Height = GetActorLocation().Z - Half;
+	S.bTouch = M->MovementMode != MOVE_Flying; if (const AWTCWater* W = AWTCWater::Of(GetWorld())) if (W->GripsOf(this, S)) S.bTorch = false;
+	if (S.bCrawl) S.bTorch = false;
+	UseFor = FMath::Max(0.f, UseFor - Dt); if (UseFor > 0.f && !S.bRight && !S.bClimb && !S.bCrawl) { S.Use = bUsedFinger ? 2 : 1; S.Right = UsedAt; S.bTorch = false; }
+	Figure->Pose(S);
+	for (UStaticMeshComponent* C : TorchBody) if (C && C->IsVisible() != (S.bTorch && bSeen)) C->SetVisibility(S.bTorch && bSeen);
+	if (!bTorch) return;
+	if (!S.bTorch || TorchBody.Num() < 2) { HoldTorch(Dt, GetActorLocation() + FVector(0.f, 0.f, (bCrawl ? EYE_CRAWL : bIsCrouched ? EYE_CROUCH : EYE) * FT - Half), Look); return; }
+	// in its fist, the light at its end
+	FVector D = Look.Vector(), P = FMath::Lerp(Figure->GetSocketLocation(TEXT("hand_r")), Figure->GetSocketLocation(TEXT("middle_02_r")), 0.75f); Figure->TorchAt(P, D); const FQuat Q = FRotationMatrix::MakeFromZ(D).ToQuat();
+	TorchBody[0]->SetWorldLocationAndRotation(P + D * 3.0, Q); TorchBody[1]->SetWorldLocationAndRotation(P + D * 13.5, Q); Torch->SetWorldLocationAndRotation(P + D * 17.5, D.Rotation());
+}
+
+AActor* AWTCCharacter::PlaceTestFigure(FVector FeetAt, float FigureYaw, const FString& What, FColor Colour, float Look)
+{
+	AActor* A = GetWorld()->SpawnActor<AActor>(); if (!A) return nullptr; USceneComponent* R = NewObject<USceneComponent>(A); A->SetRootComponent(R); R->RegisterComponent(); A->SetActorLocationAndRotation(FeetAt, FRotator(0.f, FigureYaw, 0.f));
+	UWTCFigure* F = NewObject<UWTCFigure>(A); F->SetupAttachment(R); F->RegisterComponent(); if (!F->Dress()) { A->Destroy(); return nullptr; }
+	F->SetShirt(FLinearColor(Colour)); FWTCStance S; S.bTouch = What != TEXT("climb") && What != TEXT("fall"); S.Pitch = Look; const FTransform X = A->GetActorTransform();
+	if (What == TEXT("walk")) S.Go = FVector2D(160, 0); else if (What == TEXT("back")) S.Go = FVector2D(-160, 0); else if (What == TEXT("left")) S.Go = FVector2D(0, -160); else if (What == TEXT("right")) S.Go = FVector2D(0, 160); else if (What == TEXT("run")) S.Go = FVector2D(335, 0);
+	else if (What == TEXT("crouch")) S.bCrouch = true; else if (What == TEXT("sneak")) { S.bCrouch = true; S.Go = FVector2D(80, 0); } else if (What == TEXT("climb")) { S.bClimb = true; S.Height = FeetAt.Z; } else if (What == TEXT("fall")) S.bAir = true; else if (What == TEXT("torch")) S.bTorch = true;
+	else if (What == TEXT("hold")) { S.bLeft = S.bRight = true; S.Left = X.TransformPosition(FVector(30, 4, 92)); S.Right = X.TransformPosition(FVector(24, 10, 122)); S.Bar[0] = S.Bar[1] = (S.Right - S.Left).GetSafeNormal(); }
+	F->Pose(S); return A;
 }
 
 // ------------------------------------------------------------------------------------------------ v2.7.10: E, ladders, steep stairs, the feet's sounds
@@ -492,20 +568,26 @@ bool AWTCCharacter::UseAs(bool bKeyE)
 				GetCharacterMovement()->SetMovementMode(MOVE_Custom, 1); GetCharacterMovement()->Velocity = FVector::ZeroVector;
 				return true;
 			}
-			if (GetNetMode() == NM_Client) ServerLift(L, C->Id); else L->Press(C->Id);
+			HandTo(C->At, true); if (GetNetMode() == NM_Client) ServerLift(L, C->Id); else L->Press(C->Id);
 			if (AWTCLift::IsHeld(C->Id)) HeldLift = L;
 			return true;
 		}
 		if (AWTCDoor* D = LadderIdx < 0 || bKeyE ? DoorInView() : nullptr)
 		{
 			// (v2.15.23: on its key cylinder: locked or unlocked)
-			if (AWTCDoor* K = LadderIdx < 0 ? LockInView() : nullptr) { if (GetNetMode() == NM_Client) ServerLock(K, !K->IsKeyed()); else K->SetKeyed(!K->IsKeyed()); return true; }
-			if (!D->Locked.IsEmpty() || D->IsLockedTo(GetActorLocation())) return false;
-			if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle(D->IsLockedShut());   // (v2.20.8: by its bar)
+			FVector Seen; InView(&Seen, POLE_REACH); if (AWTCDoor* K = LadderIdx < 0 ? LockInView() : nullptr) { HandTo(Seen, false); if (GetNetMode() == NM_Client) ServerLock(K, !K->IsKeyed()); else K->SetKeyed(!K->IsKeyed()); return true; }
+			if (!D->Locked.IsEmpty() || D->IsLockedTo(GetActorLocation()) || D->PlantKind == TEXT("flow")) return false;
+			HandTo(D->HandAt(Seen), D->IsPressed()); if (GetNetMode() == NM_Client && D->Index >= 0) ServerDoor(D); else D->Toggle(D->IsLockedShut());   // (v2.20.8: by its bar)
 			return true;
 		}
 		// v2.20.15: a sprinkler head
 		if (const int32 Head = LadderIdx < 0 ? HeadInView() : -1; Head >= 0) { if (GetNetMode() == NM_Client) ServerHead(Head); else AWTCWater::Of(GetWorld())->Use(Head); return true; }
+		// v2.20.16: an extinguisher, a mop: taken in hand (with something in the hand a click uses that)
+		if (AWTCWater* Wt = AWTCWater::Of(GetWorld()); Wt && LadderIdx < 0 && (bKeyE || Wt->HeldBy(this) < 0))
+		{
+			const int32 Item = ItemInView(), Has = Wt->HeldBy(this);
+			if (Item >= 0 || (bKeyE && Has >= 0 && !CoverInView())) { if (Item >= 0 && Has < 0) HandTo(Wt->GetItemAt(Item) + FVector(0, 0, 2.0 * FT), false); if (GetNetMode() == NM_Client) ServerItem(Item); else if (Item >= 0) Wt->Take(Item, this); else Wt->PutDown(this); return true; }
+		}
 		// v2.14.11: a visitor asks the host to; the host tells the others
 		if (AWTCCover* C = LadderIdx < 0 ? CoverInView() : nullptr; C && GetNetMode() == NM_Client)
 		{
@@ -592,9 +674,16 @@ AWTCDoor* AWTCCharacter::LockInView() const
 
 AWTCDoor* AWTCCharacter::DoorInView() const
 {
-	AActor* A = InView();
+	FVector Seen; AActor* A = InView(&Seen);
 	if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(A)) return P->Door && !P->Door->Lift ? P->Door.Get() : nullptr;   // (v2.15.15: the leaf, or what is fixed to it)
 	if (!A) if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(InView(nullptr, POLE_REACH)); P && P->Door && P->Door->PlantKind == TEXT("detector")) return P->Door.Get();
+	// v2.20.16: a switch by its plate too, a button by its frame: what is worked within 2 1/4" of the place looked at, the nearest of it (only the toggle itself took it: 1 cm wide)
+	if (A && GetWorld())
+	{
+		TArray<FOverlapResult> Near; FCollisionQueryParams Q(SCENE_QUERY_STAT(WTCPlate), false, this); AWTCDoor* Best = nullptr; double Bd = 1.e9;
+		if (GetWorld()->OverlapMultiByChannel(Near, Seen, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(5.7f), Q)) for (const FOverlapResult& O : Near) if (const AWTCDoorPiece* P = Cast<AWTCDoorPiece>(O.GetActor()); P && P->Door && !P->Door->Lift && P->Door->IsValve()) { const double D = P->GetComponentsBoundingBox().ComputeSquaredDistanceToPoint(Seen); if (D < Bd) { Bd = D; Best = P->Door.Get(); } }
+		if (Best) return Best;
+	}
 	// v2.18.0: a gate of wire mesh: the line of sight mostly goes through its holes; a ball of an inch and a half's does not
 	const UWorld* W = GetWorld();
 	if (W && Eyes)
@@ -630,6 +719,20 @@ int32 AWTCCharacter::HeadInView() const
 	return W->InView(A, Eyes->GetForwardVector(), static_cast<float>(FVector::Dist(A, At)));
 }
 
+int32 AWTCCharacter::ItemInView() const
+{
+	const AWTCWater* W = AWTCWater::Of(GetWorld()); if (!W || !Eyes) return -1;
+	const FVector A = Eyes->GetComponentLocation(); FVector At; InView(&At);
+	return W->ItemInView(A, Eyes->GetForwardVector(), static_cast<float>(FVector::Dist(A, At)), this);
+}
+
+void AWTCCharacter::EyeOf(FVector& At, FRotator& Look) const
+{
+	At = Eyes ? Eyes->GetComponentLocation() : GetPawnViewLocation(); Look = IsLocallyControlled() && Eyes ? Eyes->GetComponentRotation() : GetBaseAimRotation(); Look.Roll = 0.0;
+}
+
+void AWTCCharacter::ServerItem_Implementation(int32 Item) { if (AWTCWater* W = AWTCWater::Of(GetWorld())) { if (Item >= 0) W->Take(Item, this); else W->PutDown(this); } }
+void AWTCCharacter::ServerWork_Implementation(bool bOn) { if (AWTCWater* W = AWTCWater::Of(GetWorld())) W->Work(this, bOn); }
 void AWTCCharacter::ServerHead_Implementation(int32 Head) { if (AWTCWater* W = AWTCWater::Of(GetWorld())) W->Use(Head); }
 
 AWTCCover* AWTCCharacter::CoverInView() const { return Cast<AWTCCover>(InView()); }
@@ -758,13 +861,22 @@ void AWTCCharacter::Steps(float Dt)
 	if (LadderIdx >= 0) { Walked += Dv; if (Walked > 2.f) { Walked = 0.f; A->PlayStep(TEXT("rung"), TEXT("walk"), 0.8f); } return; }
 	if (!(M->IsMovingOnGround() || ClimbIdx >= 0)) { Fell = FMath::Max(Fell, -static_cast<float>(M->Velocity.Z) / FT); return; }
 	const FString On = GetUnderfoot();
-	if (Fell > 7.f) { A->PlayStep(On, TEXT("land"), FMath::Clamp(0.5f + Fell / 40.f, 0.6f, 1.2f)); Walked = 0.f; }   // (7 ft a second: a drop of 9")
+	if (Fell > 7.f) { A->PlayStep(On, TEXT("land"), FMath::Clamp(0.5f + Fell / 40.f, 0.6f, 1.2f)); Walked = 0.f; for (int32 K = 0; K < 2; ++K) Footfall(1.5f); }   // (7 ft a second: a drop of 9")
 	Fell = 0.f;
 	// (carried by the elevator nobody walks: the way over the floor itself)
 	const FVector V = M->Velocity; const float Pace = static_cast<float>(V.Size2D()) / FT; if (Pace < 0.4f) { Walked = FMath::Min(Walked, 1.2f); return; }
 	const bool bStairs = Dv > 0.25f * Dh; Walked += bStairs ? FMath::Sqrt(Dh * Dh + Dv * Dv) : FMath::Min(Dh, Pace * Dt * 1.5f);
-	if (Walked < (bStairs ? 1.25f : Pace > 8.9f ? 3.6f : bIsCrouched ? 1.7f : 2.5f)) return;
+	if (Walked < (bStairs ? 1.25f : Pace > 8.9f ? 3.6f : bCrawl ? 0.95f : bIsCrouched ? 1.7f : 2.5f)) return;
+	Footfall(FMath::Clamp(Pace / 9.f, 0.2f, 1.4f));
 	Walked = 0.f; A->PlayStep(On, bIsCrouched ? TEXT("soft") : Pace > 8.9f ? TEXT("run") : TEXT("walk"), bIsCrouched || Pace > 8.9f ? 1.f : FMath::Clamp(0.62f + 0.07f * Pace, 0.65f, 1.1f));
+}
+
+/** v2.20.16 (the user: "it should follow the players footsteps so one step outline, sloshy sound, and ripple from the initial step- per footstep"): the left foot, the right foot in turn: where it comes down, water there is stirred */
+void AWTCCharacter::Footfall(float Hard)
+{
+	bLeftFoot = !bLeftFoot; AWTCWater* W = AWTCWater::Of(GetWorld()); if (!W) return;
+	const float Way = static_cast<float>(GetActorRotation().Yaw); const FVector F = FRotator(0, Way, 0).Vector(), R(-F.Y, F.X, 0.0), V = GetVelocity().GetSafeNormal2D(); const double Out = bLeftFoot ? -1.0 : 1.0;
+	W->Wade(Feet() + R * (Out * 0.3 * FT) + V * (0.55 * FMath::Min(Hard, 1.f) * FT), Way + static_cast<float>(Out) * 7.f, Hard);
 }
 
 FString AWTCCharacter::GetUnderfoot() const

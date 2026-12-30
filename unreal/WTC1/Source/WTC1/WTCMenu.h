@@ -73,6 +73,12 @@ private:
 	TSharedRef<SWidget> LanPage();
 	TSharedRef<SWidget> TextBox(TSharedPtr<class SEditableTextBox>& Box, const FText& Hint, int32 Most, TFunction<void(const FString&, bool)> OnDone);
 	void KeepName(const FString& Name);
+	/** v2.20.16 (the user: "in the lan menu (L) you should see a preview of yourself and get to pick your shirt color"): oneself while the page is open, the shirts under it */
+	TWeakObjectPtr<class AWTCMirror> Mirror;
+	FSlateBrush Oneself;
+	bool bTurning = false;
+	void TendMirror();
+	TSharedRef<SWidget> SelfBox();
 
 	struct FChoice { float Value; FText Label; bool bState = false; };   // bState: shown when it holds, not chosen (a preset's "Custom")
 

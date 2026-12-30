@@ -1,4 +1,5 @@
 #include "WTCDoor.h"
+#include "WTCWater.h"
 #include "WTCAudio.h"
 
 #include "Kismet/GameplayStatics.h"
@@ -69,6 +70,7 @@ FString AWTCDoor::Hint() const
 	const FString What = Plant ? Plant->Says(this) : FString();
 	const FString L = Label + (What.IsEmpty() ? FString() : TEXT("\n") + What);
 	const bool bValve = PlantKind.IsNone() || PlantKind == TEXT("valve") || PlantSystem == TEXT("AIR"), bOn = IsOpening();
+	if (PlantKind == TEXT("flow")) { const AWTCWater* W = AWTCWater::Of(GetWorld()); return Label + (W && W->Flows(PlantId.ToString().Right(1)) ? TEXT("\nwater flows: its switch has closed, its flag falls at the annunciator in the control room on B4") : TEXT("\nno flow")); }   // (v2.20.16)
 	if (PlantKind == TEXT("access")) return FString(bOn ? TEXT("E   shut the ") : TEXT("E   open the ")) + Label;
 	const FString Do = bValve ? (bOn ? TEXT("E   close the valve") : TEXT("E   open the valve")) : (bOn ? TEXT("E   switch off") : TEXT("E   switch on"));
 	if (PlantKind == TEXT("detector")) return (bOn ? FString(TEXT("in alarm until the panel is reset: ")) : FString(TEXT("E   test it with the magnet: "))) + L;
@@ -132,6 +134,18 @@ void AWTCDoor::LockNow(FVector& At, FVector& Out) const
 	const FRotator R(0.f, FMath::Lerp(M.Yaw[K], M.Yaw[K + 1], Open * N - K) - M.Yaw[0], 0.f);
 	At = FMath::Lerp(M.At[K], M.At[K + 1], static_cast<double>(Open * N - K)) + R.RotateVector(LockAt - M.At[0]);
 	Out = R.RotateVector(LockOut);
+}
+
+bool AWTCDoor::IsPressed() const
+{
+	for (const TCHAR* K : { TEXT("switch"), TEXT("start"), TEXT("stop"), TEXT("key"), TEXT("ack"), TEXT("silence"), TEXT("reset"), TEXT("breaker") }) if (PlantKind == K) return true;
+	return PlantKind == TEXT("station") && !PlantId.ToString().Contains(TEXT("PULL"));
+}
+
+FVector AWTCDoor::HandAt(const FVector& P) const
+{
+	const AWTCDoor* K = IsValve() ? nullptr : const_cast<AWTCDoor*>(this)->KeyLeaf(); if (!K) return P;
+	FVector At, Out; K->LockNow(At, Out); return FVector::Dist(At, P) < 5.0 * 30.48 ? At : P;
 }
 
 bool AWTCDoor::OnLock(const FVector& P) const

@@ -10,7 +10,7 @@ import D from '../../data/tower_a/b6_pipes.json';
 import P from '../../data/tower_a/b6_plumb.json';
 import B4 from '../../data/tower_a/b4_pipes.json';
 
-export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange' | 'spill' | 'floor'; begin?: 'blind' | 'floor'; joins?: string; coil?: string; bare?: boolean; mat?: string; posts?: [number, number][]; safety?: [string, string] }
+export interface Row { name: string; sys: string; size: number; ins: number; pts: V3[]; src: string; r?: number; valves: ValveDef[]; flanges?: [number, number][]; fits?: [number, number, Fit, V3?][]; end?: 'blind' | 'flange' | 'spill' | 'floor'; begin?: 'blind' | 'floor'; joins?: string; coil?: string; bare?: boolean; mat?: string; posts?: [number, number][]; safety?: [string, string]; /** v2.20.16: laid in the ground under B6's slab: nothing hangs it */ buried?: boolean }
 /** what each system's pipes carry, and their paint (v2.18.0, the user and the photographs of the towers' machine rooms, 2WTC-M1, -M3, CP-7, 1MVC-011X: chilled water green, steam red, condensate white, domestic water white (or black), the standpipe red) */
 export const SYSTEM: Record<string, [string, string]> = { 'CHWS-L': ['chilled water supply, low zone', 'chw_green'], 'CHWR-L': ['chilled water return, low zone', 'chw_green'], 'CHWS-H': ['chilled water supply, high zone', 'chw_green'], 'CHWR-H': ['chilled water return, high zone', 'chw_green'], LPS: ['low pressure steam', 'steam_red'], HPS: ['high pressure steam', 'steam_red'], LPR: ['low pressure condensate return', 'jacket_white'], HPR: ['high pressure condensate return', 'jacket_white'], STM: ['low pressure steam, the coil\'s own', 'steam_red'], PD: ['pumped condensate discharge', 'jacket_white'],
   FSP: ['fire standpipe', 'fsp_red'], CW: ['cold water', 'jacket_white'], S: ['soil', 'pipe_galv'], V: ['vent', 'pipe_galv'], W: ['waste', 'pipe_galv'], SD: ['sump pump discharge', 'black_paint'], HW: ['hot water', 'jacket_white'], HWC: ['hot water circulation', 'jacket_white'],
@@ -29,9 +29,11 @@ export function buildPipes(w: World): { pipes: number; valves: number } {
   const errors: string[] = [], legs = rows.map(q => pipeLegs(q)); let valves = 0;
   /** the pipe a branch's end lies on */
   const tee = (k: number, p: V3, t: V3): Tee | null => { for (let j = 0; j < rows.length; j++) { if (j === k) continue; for (const l of legs[j]) { const s = dot(sub(p, l.a), l.t), L = len(sub(l.b, l.a)); if (s < 0.05 || s > L - 0.05 || len(sub(p, add(l.a, l.t, s))) > 0.02 || Math.abs(dot(l.t, t)) > 0.95) continue; return { p, t: l.t, A: l.A, R: l.R }; } } return null; };
+  for (const o of [{ k: 2, c: [-2.3, yOf(240.366), 0], from: 9.9, to: 11.2, round: { n: 16, r: inch(2) } }, { k: 0, c: [0, yOf(240.4), -1.5], from: -3.8, to: -2.9, round: { n: 16, r: inch(1.2) } }] as const) openLater(w, { ...o, c: [...o.c] as V3, on: s => /^fdn:elevpit/.test(s.tag) });   // (F.E. 50's drain and pump's discharge through the pit's and the foundation wall)
+  for (const q of rows) if (q.buried) { const e = q.pts[q.pts.length - 1], r = inch(OD[String(q.size)] / 2 + 0.3); if (e[1] > yOf(241.5)) openLater(w, { k: 1, c: e, from: yOf(241) - 0.02, to: yOf(242) + 0.02, round: { n: 16, r }, on: s => /^arch:fdn:slab|^fdn:filter/.test(s.tag) }); }   // (up through the slab and the stone under it)
   rows.forEach((q, k) => {
-    const tag = `${PLUMB.has(q.sys) ? `plumb:${q.lv ?? 'b6'}` : 'mech'}:pipe:${q.name.replace(/["' ,.]+/g, '_')}`, mat = q.mat ?? SYSTEM[q.sys][1], n = q.pts.length, what = `${q.size}" ${q.sys}: ${SYSTEM[q.sys][0]}`;
-    const f: PipeDef = { src: `${q.name} (${q.src})`, tag, size: q.size, ins: q.ins, mat, pts: q.pts, r: q.r, valves: q.valves.map(v => ({ ...v, system: q.sys })), flanges: q.flanges, fits: q.fits, posts: q.posts, safety: q.safety, what, mark: !'FSP S V W'.includes(q.sys) && q.size >= 4 && !/header|to VS|to ACS/.test(q.name) || q.sys === 'PD' ? { ...MARK(q.sys), tees: ENDS } : undefined, hang: 10, end: q.end, begin: q.begin, tee: [q.joins || q.begin ? null : tee(k, q.pts[0], legs[k][0].t), q.end ? null : tee(k, q.pts[n - 1], legs[k][n - 2].t)] }; valves += q.valves.length;
+    const tag = `${q.buried ? 'plumb:b6:buried' : PLUMB.has(q.sys) ? `plumb:${q.lv ?? 'b6'}:pipe` : 'mech:pipe'}:${q.name.replace(/["' ,.]+/g, '_')}`, mat = q.mat ?? SYSTEM[q.sys][1], n = q.pts.length, what = `${q.size}" ${q.sys}: ${SYSTEM[q.sys][0]}`;
+    const f: PipeDef = { src: `${q.name} (${q.src})`, tag, size: q.size, ins: q.ins, mat, pts: q.pts, r: q.r, valves: q.valves.map(v => ({ ...v, system: q.sys })), flanges: q.flanges, fits: q.fits, posts: q.posts, safety: q.safety, what, mark: !'FSP S V W'.includes(q.sys) && q.size >= 4 && !/header|to VS|to ACS/.test(q.name) || q.sys === 'PD' ? { ...MARK(q.sys), tees: ENDS } : undefined, hang: q.buried ? undefined : 10, end: q.end, begin: q.begin, tee: [q.joins || q.begin ? null : tee(k, q.pts[0], legs[k][0].t), q.end ? null : tee(k, q.pts[n - 1], legs[k][n - 2].t)] }; valves += q.valves.length;
     try { pipeRun(w, f); if (q.joins) reducer(w, f, q); } catch (e) { errors.push((e as Error).message); }
   });
   if (errors.length) throw new Error(errors.join('\n')); return { pipes: rows.length, valves };
@@ -39,8 +41,8 @@ export function buildPipes(w: World): { pipes: number; valves: number } {
 function reducer(w: World, f: PipeDef, q: Row) {
   const o = rows.find(r => r.name === q.joins); if (!o) throw new Error(`${q.name}: joins ${q.joins}, which there is not`);
   const a = o.pts[o.pts.length - 1], b = q.pts[0], d = sub(b, a), t = unit(d), L = len(d), y: V3 = Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], up = unit(add(y, t, -dot(y, t))), R = (s: number, i: number) => inch(OD[String(s)] / 2 + i);
-  if (len(cross(t, unit(sub(q.pts[1], b)))) > 1e-3) throw new Error(`${q.name}: its reducer is not in line`);
-  const K = new Kit(w, { o: a, z: t, y: up, d: cross(t, up) }, f.src, f.tag); K.collide = true; K.turn([0, 0, 0], 'z', [[0, R(o.size, o.ins)], [L, R(q.size, q.ins)]], f.mat, `a reducer, ${o.size}" x ${q.size}"`, 'reducer');
+  if (len(cross(t, unit(sub(q.pts[1], b)))) > (q.buried ? 0.03 : 1e-3)) throw new Error(`${q.name}: its reducer is not in line`);
+  const K = new Kit(w, { o: a, z: t, y: up, d: cross(t, up) }, f.src, f.tag); K.collide = true; K.turn([0, 0, 0], 'z', [[q.buried ? 0.012 : 0, R(o.size, o.ins)], [L, R(q.size, q.ins)]], f.mat, `a reducer, ${o.size}" x ${q.size}"`, 'reducer');
 }
 /** the pipes' straight lengths, for the sleeves in the walls */
 /** the pipes as what the guard rails over the plenum stop at */

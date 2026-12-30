@@ -17,5 +17,9 @@ public class WTC1 : ModuleRules
 		PrivateDependencyModuleNames.Add("ApplicationCore");
 		// v2.14.11: several players over the local network (WTCLan): the computer's address, the network's driver (OnlineSubsystemUtils: Unreal's own, loaded by name)
 		PrivateDependencyModuleNames.AddRange(new string[] { "Sockets", "NetCore" });
+		// v2.20.16: the water's surface on the floors (WTCWater)
+		PrivateDependencyModuleNames.Add("ProceduralMeshComponent");
+		// v2.20.16: the arms of the figure reaching what they hold (WTCFigure)
+		PrivateDependencyModuleNames.Add("AnimationCore");
 	}
 }

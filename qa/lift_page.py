@@ -12,7 +12,8 @@ async def go():
             a, o = c['at'], c['out']; e = [a[0] + o[0] * off, a[1] + 0.05, a[2] + o[2] * off] if o[1] > -0.9 else [a[0], a[1] - off, a[2] + 0.9]; d = [a[i] - e[i] for i in range(3)]
             await P.js(f'() => __WTC.view({json.dumps(e)}, {math.atan2(-d[0], -d[2])}, {math.atan2(d[1], math.hypot(d[0], d[2]))})'); await S()
         async def press(hold=1): await key('keydown'); await S(hold); await key('keyup'); await S()
-        l = await L(); C = {c['id']: c for c in l['controls']}; check('its controls are there', len(C) >= 135 and sum(k[0] == 'f' and k[1:].lstrip('B').isdigit() for k in C) >= 105, len(C)); [C.pop(k) for k in ('climb',)]   # (only where the exit stands open)
+        l = await L(); C = {c['id']: c for c in reversed(l['controls'])};   # (the first of each name: since v2.20.16 the hoistway door may be pushed at six places of its inner face too, behind the car's shut door from here)
+        check('its controls are there', len(C) >= 135 and sum(k[0] == 'f' and k[1:].lstrip('B').isdigit() for k in C) >= 105, len(C)); [C.pop(k) for k in ('climb',)]   # (only where the exit stands open)
         for i, c in C.items():
             if i[0] == 'f' and i[1:].lstrip('B').isdigit() and i not in ('fB1', 'f1', 'f9', 'f44', 'f78', 'f107'): continue   # (v2.19.13: the floors' buttons, some of them)
             await look(c); h = (await L())['hint']; check(f'{i}: found, and says what it does', h.startswith('E   '), repr(h))

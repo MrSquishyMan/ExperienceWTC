@@ -287,12 +287,13 @@ for u, q in seen.items():
     ROOMS.append(dict(unit=u, circuit=q['circuit'], receptacle=q['receptacle'] or q['circuit'], lights=L_, switch=s_, sheet=q['switch'] is not None))
 RECEPT = []
 for q in EL['receptacles']:
-    pit = 'pit' in q['n']; s_ = on_face(q['at'], 239.0 if pit else 243.5, .25, .4, .16, '^arch:|^fdn:|^str:', 4.0, down=False)
+    s_ = on_face(q['at'], 243.5, .25, .4, .16, '^arch:|^fdn:|^str:', 4.0, down=False)
     if s_: RECEPT.append(dict(n=q['n'], circuit=q['circuit'], **s_))
     else: print('NO PLACE for the receptacle', q['n'])
 SUMPS = []
 for q in EL['sump']:
-    s_ = on_face(q['starter'], 246.3, .6, .85, .42, '^arch:b6w|^fdn:wall|^arch:fdn:wall|^str:col', 3.0, down=False); q2 = dict(n=q['n'], circuit=q['circuit'], wall=s_, post=None, floats=[])
+    s_ = on_face(q['starter'], 246.3, .6, .85, .42, '^arch:b6w|^fdn:wall|^arch:fdn:wall|^str:col', 3.0, down=False) if '50' not in q['n'] else dict(at=[-3.667, 246.3, 4.9], out=[-1, 0, 0], foot=None)      # (v2.20.16, the user: over the ladder's head, in reach of the landing: 7 ft from its place on the sheet, over the open pit)
+    q2 = dict(n=q['n'], circuit=q['circuit'], wall=s_, post=None, floats=[])
     if not s_:
         best = None
         for ix in range(-24, 25):

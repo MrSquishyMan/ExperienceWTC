@@ -136,6 +136,10 @@ public:
 	/** kept to letters, figures, blanks and . - ', 20 at most */
 	void SetPlayerName(const FString& Name);
 
+	/** v2.20.16: the shirt the others see one in, picked on the LAN page (nothing picked: one by the order they came in) */
+	UPROPERTY(config)
+	FColor ShirtColour = FColor(0, 0, 0, 0);
+
 	/** the layers shown and the systems working as one number, for the visitors' games; a visitor's own has its host's while it is there (-1: none), and
 	 *  its own again after: they are not written over */
 	int32 GetMask() const;

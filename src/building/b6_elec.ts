@@ -134,10 +134,10 @@ export function buildElec(w: World): string {
 /** each bend's own radius in outside diameters: `most`, or what its two legs leave room for */
 const bendsOf = (L: number[], d: number, most: number) => L.slice(1).map((v, k) => { const room = (l: number, end: boolean) => (l - 0.03) / d / (end ? 1 : 2); return Math.max(1, Math.min(most, room(L[k], k === 0), room(v, k + 2 === L.length))); });
 /** a conduit with its locknut and bushing at the first end; every corner a bend (v2.19.14, the user: "im also really tired of seeing the cubes at 90deg square turns in conduits. ALL conduits are bends not sharp corners") */
-export function conduitRun(w: World, r: { name: string; size: string; pts: number[][]; tight?: number }, src: string, tag: string, short: string, o: { hang?: number; clip?: boolean; collide?: boolean; tight?: boolean }, errors: string[]) {
+export function conduitRun(w: World, r: { name: string; size: string; pts: number[][]; tight?: number }, src: string, tag: string, short: string, o: { hang?: number; clip?: boolean; collide?: boolean; tight?: boolean; /** cast in: no locknut at its beginning */ bare?: boolean }, errors: string[]) {
   const pts = r.pts.map(at), n = pts.length, T = pts.slice(1).map((q, k) => unit(sub(q, pts[k]))), d = i(OD[r.size]), a = pts[0]; pts[0] = add(a, T[0], i(0.5)); const L = T.map((_, k) => len(sub(pts[k + 1], pts[k])));
   try {
-    if (!(/^the (light of|casing's light)/.test(r.name) && T[0][1] > 0.9)) /* (v2.19.14: up through the roof's sheet from the light's box right under it: nothing of it is seen) */ mitred(w, [a, pts[0]], d * 0.6, 'conduit_paint', `${src}: its locknut and bushing`, `${short}:hub`);
+    if (!o.bare && !(/^the (light of|casing's light)/.test(r.name) && T[0][1] > 0.9)) /* (v2.19.14: up through the roof's sheet from the light's box right under it: nothing of it is seen) */ mitred(w, [a, pts[0]], d * 0.6, 'conduit_paint', `${src}: its locknut and bushing`, `${short}:hub`);
     pipeRun(w, { src, tag, size: +r.size, ins: 0, mat: 'conduit_paint', pts, rs: bendsOf(L, d, o.tight || r.tight ? 1.2 : 4.3 /* 4 1/2" for 3/4" conduit */), what: 'rigid steel conduit', hang: o.hang, clip: o.clip ?? true, collide: o.collide });
   } catch (e) { errors.push(`${r.name}: ${(e as Error).message}`); }
 }
@@ -145,14 +145,14 @@ export function conduitRun(w: World, r: { name: string; size: string; pts: numbe
 const roundRect = (z: number, y: number, a: number, b: number, r: number): P2[] => ([[1, 1], [-1, 1], [-1, -1], [1, -1]] as P2[]).flatMap(([s, t], q) => [0, 1, 2, 3].map((k): P2 => { const u = Math.PI / 2 * (q + k / 3); return [z + s * (a - r) + r * Math.cos(u), y + t * (b - r) + r * Math.sin(u)]; }));
 export const facePlate = (K: Kit, z: number, y: number, a: number, b: number, d: number, mat: string, what: string, tag: string, t = i(0.1), r = i(0.22)) => { K.prism(O, [1, 0, 0], UP, [0, 0, 1], roundRect(z, y, a, b, r), d, d + t * 0.6, mat, what, tag); K.prism(O, [1, 0, 0], UP, [0, 0, 1], roundRect(z, y, a - t * 0.45, b - t * 0.45, r * 0.85), d + t * 0.6, d + t, mat, what, tag); return d + t; };
 /** a duplex receptacle, 15 A, 125 V, with its ground (NEMA 5-15): on its plate two faces, round but for a flat top and foot, in each the long slot, the short one and the ground's hole; the screw between them */
-export function duplex(K: Kit, z: number, y: number, d: number) {
+export function duplex(K: Kit, z: number, y: number, d: number, one = false /* a single receptacle: one face in the plate's middle */) {
   const f = facePlate(K, z, y, i(1.02), i(1.95), d, 'satin_chrome', "an outlet's plate", 'outlet'), R = 0.67, H = 0.54, c = Math.acos(H / R), out: P2[] = [];
   for (const g of [1, -1]) for (let k = 0; k <= 7; k++) { const a = (g > 0 ? 0 : Math.PI) + c + (Math.PI - 2 * c) * k / 7 - Math.PI / 2; out.push([R * Math.cos(a), R * Math.sin(a)]); }   // (the two round sides)
-  for (const s of [-1, 1]) { const m = y + s * i(0.77), P = (k: number, a: number, b: number): P2 => [z + i(a) * k, m + i(b) * k];
+  for (const s of one ? [0] : [-1, 1]) { const m = y + s * i(0.77), P = (k: number, a: number, b: number): P2 => [z + i(a) * k, m + i(b) * k];
     K.prism(O, [1, 0, 0], UP, [0, 0, 1], out.map(([a, b]) => P(1, a, b)), f, f + i(0.07), 'enamel', 'an outlet', 'outlet'); K.prism(O, [1, 0, 0], UP, [0, 0, 1], out.map(([a, b]) => P(0.955, a, b)), f + i(0.07), f + i(0.1), 'enamel', 'an outlet', 'outlet');
     const e0 = f + i(0.1), e1 = f + i(0.125); K.box(z - i(0.285), m - i(0.02), e0, z - i(0.215), m + i(0.32), e1, 'breaker', "an outlet's slot, the neutral's", 'outlet'); K.box(z + i(0.22), m + i(0.01), e0, z + i(0.28), m + i(0.29), e1, 'breaker', "an outlet's slot", 'outlet');
     K.prism(O, [1, 0, 0], UP, [0, 0, 1], [[-0.095, -0.35], [0.095, -0.35], ...Array.from({ length: 7 }, (_, k): P2 => [0.095 * Math.cos(Math.PI * k / 6), -0.26 + 0.095 * Math.sin(Math.PI * k / 6)])].map(([a, b]) => P(1, a, b)), e0, e1, 'breaker', "an outlet's ground", 'outlet'); }
-  K.slotted([z, y, f], 1, i(0.27), 'satin_chrome', "its plate's screw", 'outlet');
+  for (const e of one ? [-1.19, 1.19] : [0]) K.slotted([z, y + i(e), f], 1, i(0.27), 'satin_chrome', "its plate's screw", 'outlet');
 }
 
 function mcc(w: World, m: { id: string; name: string; x: number[]; z: number[]; face: string }) {

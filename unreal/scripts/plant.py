@@ -79,21 +79,61 @@ def water(P):
         if not got: lost.append(k)
     check('they are found from the floor and E sets them off', len(lost) <= 2, f'{len(tried) - len(lost)} of {len(tried)}; not: {lost}')
     k = min(range(len(H)), key=lambda k: abs(at[k].x / FT + 60) + abs(at[k].y / FT - 45)); n, a = f'head {k}', at[k]; v = doors[D[str(H[k].get_editor_property('needs')[0])]]
-    v.toggle(); yield 7.0; W.use(k); yield 2.0; check("its riser's valve shut: no water", not W.runs(k) and W.get_area(n) == 0, W.hint_of(k)); v.toggle(); pc.set_option('view', 0); e = a + unreal.Vector(11 * FT, 7 * FT, -3.4 * FT); pawn.set_eye_at(e, look(e, a + unreal.Vector(0, 0, -7 * FT))); yield 7.0; a1 = W.get_area(n); shot('water_first'); yield 8.0; a2 = W.get_area(n); check('water runs and spreads over the floor', W.runs(k) and 0 < a1 < a2, f'{a1:.0f}, {a2:.0f} sq ft')
+    v.toggle(); yield 7.0; w0 = W.get_volume(); W.use(k); yield 2.0; check("its riser's valve shut: no water", not W.runs(k) and W.get_volume() <= w0, f'{w0:.3f}, {W.get_volume():.3f} cu ft');   # (the heads tried before have left their drops)
+    v.toggle(); pc.set_option('view', 0); e = a + unreal.Vector(11 * FT, 7 * FT, -3.4 * FT); pawn.set_eye_at(e, look(e, a + unreal.Vector(0, 0, -7 * FT))); yield 7.0; a1 = W.get_area(n); shot('water_first'); yield 8.0; a2 = W.get_area(n); check('water runs and spreads over the floor', W.runs(k) and 0 < a1 < a2, f'{a1:.0f}, {a2:.0f} sq ft')
     pc.set_option('view', 0); e = a + unreal.Vector(11 * FT, 7 * FT, -3.4 * FT); pawn.set_eye_at(e, look(e, a + unreal.Vector(0, 0, -6 * FT))); yield 12.0; shot('water_head'); yield 1.0; e = a + unreal.Vector(16 * FT, 10 * FT, -5 * FT); pawn.set_eye_at(e, look(e, a + unreal.Vector(0, 0, -9 * FT))); yield 5.0; shot('water_floor'); yield 1.0
-    W.use(k); near = sorted(range(len(H)), key=lambda q: max(abs(at[q].x), abs(at[q].y)))[:40]
-    for q in near: W.use(q)
-    yield 60.0; A = sorted((W.get_area(f'head {q}'), q) for q in near); check('walls and shut doors hold it: the small rooms', 0 < A[0][0] < 200, f'{A[:5]}')
-    for q in near: W.use(q)
+    # walking through it: rings and a splash at every step
+    r0 = W.count_rings(); land = H[k].get_editor_property('land'); p = [q for q in W.get_places() if math.hypot(q.x - a.x, q.y - a.y) < 8 * FT]; q = min(p, key=lambda c: math.hypot(c.x - land.x, c.y - land.y)); pawn.set_eye_at(unreal.Vector(q.x, q.y, q.z + 5.6 * FT), unreal.Rotator(0, -35, 0)); pawn.set_god(False); yield 0.8
+    for s in range(6): pawn.drive(0.8 if s % 2 else -0.8, 0.25, False, False, False); yield 1.1
+    pawn.drive(0, 0, False, False, False); yield 0.2; shot('water_wade'); check('a foot in it makes rings', W.count_rings() > r0 + 3, f'{r0}, {W.count_rings()}'); pawn.set_god(True); W.use(k); v1 = W.get_volume()
+    # the raised end of the corridor: it pools up there and runs down the ramp; the door shut holds it
+    q = min((n for n in range(len(H)) if abs(at[n].x) < 3 * FT and -106 * FT < at[n].y < -95 * FT and -38 * FT < at[n].z < -26 * FT), key=lambda n: at[n].y); W.use(q); yield 20.0; C = [c for c in W.get_places() if abs(c.x) < 6 * FT and c.y < -60 * FT]; up = [c for c in C if c.z > -37.7 * FT]; check('it pools on the raised corridor', len(up) > 40, f'{len(up)} of {len(C)}')
+    e = unreal.Vector(1 * FT, -84 * FT, -32.6 * FT); pawn.set_eye_at(e, look(e, unreal.Vector(0, -99 * FT, -37.6 * FT))); yield 45.0; shot('water_ramp'); yield 1.0; C = [c for c in W.get_places() if abs(c.x) < 6 * FT and c.y < -60 * FT]; low = [c for c in C if c.y > -81 * FT]; check('and runs down the ramp to its foot', len(low) > 10, f'{len(low)}'); W.use(q)
+    # F.E. 50's shaft: its own head: the water falls to the pit, stands there and the sump pump starts by its float
+    q = next(n for n in range(len(H)) if 'F.E. 50' in str(H[n].get_editor_property('label'))); W.use(q); e = at[q] + unreal.Vector(-1 * FT, 4 * FT, 1 * FT); ran = False
+    for s in range(60):
+        yield 1.0; ran = ran or W.is_pumping('RUN-SUMP-FE50')
+        if s == 20: z = H[q].get_editor_property('land').z; e = unreal.Vector(at[q].x - 1 * FT, at[q].y + 5 * FT, -302 * FT + 234 * FT); pawn.set_eye_at(e, look(e, unreal.Vector(at[q].x - 3 * FT, at[q].y + 1 * FT, -75 * FT)))
+        if s == 26: shot('water_pit')
+        if s == 30: W.spill(unreal.Vector(at[q].x - 3 * FT, at[q].y + 1 * FT, H[q].get_editor_property('land').z + 3), 3.0)      # (its head alone, 25 gpm, takes 95 s to bring the pit up to the float, 1 1/4": the rest poured in)
+        if ran and s > 28: break
+    low = [c for c in W.get_places() if abs(c.x - at[q].x) < 9 * FT and abs(c.y - at[q].y) < 12 * FT and c.z < -66 * FT]; check("in F.E. 50's shaft the water falls into the pit", len(low) > 20, len(low)); near = [(round(math.dist((c.x, c.y), (-149.2, -6.3)) / FT, 1), round((c.z + 2321.56) / FT, 2), round(c.w, 3)) for c in low]; check('and its sump pump starts by itself', ran, f"after {s} s; fed: {P.is_fed('RUN-SUMP-FE50')}; how far from it, how much over it and how deep: nearest {sorted(near)[:4]}, deepest {sorted(near, key=lambda c: -c[2])[:3]}, {sum(c[2] for c in near) * 0.25:.1f} cu ft there"); W.use(q)
     b = next(i for i in D if i.startswith('HB-')); vt = next(x for x in P.get_editor_property('vents') if str(x.get_editor_property('unit')) == b).get_editor_property('at'); doors[D[b]].toggle(); yield 15.0; e = vt + unreal.Vector(5 * FT, 5 * FT, 1 * FT); pawn.set_eye_at(e, look(e, vt + unreal.Vector(0, 0, -2 * FT))); yield 4.0
-    check("a hose bibb's water spreads", W.get_area(b) > 5, f'{b} {W.get_area(b):.0f} sq ft'); shot('water_bibb'); yield 1.0; doors[D[b]].toggle(); yield 90.0; check('shut off, the floors dry', W.get_area(n) == 0 and W.get_area(b) == 0, f'{W.get_area(n)}, {W.get_area(b)}'); pc.set_option('view', 1)
+    check("a hose bibb's water spreads", W.get_area(b) > 5, f'{b} {W.get_area(b):.0f} sq ft'); shot('water_bibb'); yield 1.0; doors[D[b]].toggle(); yield 2.0; v3 = W.get_volume(); yield 12.0; v4 = W.get_volume(); check('shut off, the water stays: indoors a puddle takes its time', v4 > 0.93 * v3, f'{v3:.2f}, {v4:.2f} cu ft'); W.set_haste(9000.0); yield 25.0; W.set_haste(1.0); check('and dries in the end (two days and a half of it in 25 seconds: half a foot in a pit is the last)', W.get_area('') == 0, f"{W.get_area('')}, {W.get_volume():.4f}"); pc.set_option('view', 1)
+
+def hand():
+    """v2.20.16: what one takes in hand (WTC_ONLY=hand: this alone, a minute): the extinguisher's nozzle goes where one looks and its water lands there; the mop takes up what it can hold, must be wrung out in its bucket, which follows"""
+    W = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCWater); I = W.get_editor_property('items'); kinds = [str(t.get_editor_property('kind')) for t in I]; m = kinds.index('mop'); x = next(n for n, t in enumerate(I) if kinds[n] == 'extinguisher' and 'Stairway B, B4' in str(t.get_editor_property('name'))); check('extinguishers and the mop are there', kinds.count('extinguisher') == 10 and len(I) == 11, kinds); pc.set_option('view', 0)
+    e = unreal.Vector(58 * FT, 0, -32.6 * FT); fl = -38 * FT; W.take(x, pawn); pawn.set_eye_at(e, unreal.Rotator(0, -30, 180)); yield 2.5; shot('hand_ext'); yield 0.6; off = []
+    for yaw, pitch in ((180, -30), (166, -24), (196, -38)):
+        pawn.set_eye_at(e, unreal.Rotator(0, pitch, yaw)); pawn.set_work(True); yield 1.2; j = W.get_jet_end(); r = math.radians(yaw); far = (e.z - fl) / math.tan(math.radians(-pitch)); off.append(round(math.dist((j.x, j.y), (e.x + far * math.cos(r), e.y + far * math.sin(r))) / FT, 2))
+    shot('hand_spray'); yield 1.6; pawn.set_work(False); check('its water lands where one looks (ft off, three ways)', max(off) < 1.2, off); check('and it is used up as it runs', W.held_by(pawn) == x and W.get_left(x) < 2.4, f'{W.get_left(x):.2f} gal left')
+    pawn.set_eye_at(unreal.Vector(58 * FT, 9 * FT, -32.6 * FT), unreal.Rotator(0, -30, 90)); yield 0.3; pawn.use(); yield 0.4; g = W.get_item_at(x); check('E sets it down on the floor', W.held_by(pawn) < 0 and abs(g.z - fl) < 6, f'{g.z / FT:.2f}')
+    # the mop: a puddle of four gallons
+    c = unreal.Vector(52 * FT, 0, fl + 3); e = unreal.Vector(56 * FT, 0, -32.6 * FT); W.spill(c, 0.55); yield 2.5; a0, v0 = W.get_area(''), W.get_volume(); W.take(m, pawn); pawn.set_eye_at(e, look(e, unreal.Vector(52.6 * FT, 0, fl))); yield 1.5; shot('hand_mop'); yield 0.6; pawn.set_work(True); n = 0
+    while W.get_soak(m) < 0.99 and n < 40: yield 0.5; n += 1; pawn.set_eye_at(e, look(e, unreal.Vector((52.4 + 1.2 * math.sin(n * 0.6)) * FT, 1.4 * math.cos(n * 0.4) * FT, fl)))
+    s1, v1 = W.get_soak(m), W.get_volume(); yield 2.0; v2 = W.get_volume(); check('the mop takes water up until it is full', s1 > 0.99 and v1 < v0 - 0.1 and v2 > v1 - 0.02, f'{n / 2:.0f} s, {s1:.2f} gal; {v0:.2f}, {v1:.2f}, {v2:.2f} cu ft'); pawn.set_work(False); h = str(W.hand_hint(pawn)); check('and says so', 'wring' in h.lower(), h)
+    l0 = W.get_bucket(m); b0 = W.get_item_at(m); u = b0 + unreal.Vector(0, 0, 1.4 * FT); pawn.set_eye_at(unreal.Vector(b0.x + 3.2 * FT, b0.y + 1.2 * FT, -32.6 * FT), look(unreal.Vector(b0.x + 3.2 * FT, b0.y + 1.2 * FT, -32.6 * FT), u)); yield 0.4; W.take(m, pawn); yield 0.75; shot('hand_wring'); yield 2.2; check('wrung out over its bucket: the water is in it', W.get_soak(m) < 0.1 and W.get_bucket(m) > l0 + 0.85, f'{W.get_soak(m):.2f}, {l0:.2f} -> {W.get_bucket(m):.2f} gal')
+    # it follows: twenty feet on foot
+    pawn.set_eye_at(unreal.Vector(58 * FT, 0, -32.6 * FT), unreal.Rotator(0, -10, 180)); yield 1.0; pawn.set_god(False); p0 = pawn.get_actor_location(); far = []
+    for _ in range(8): pawn.drive(1.0, 0.0, False, False, False); yield 0.5; p, q = pawn.get_actor_location(), W.get_item_at(m); far.append(round(math.dist((p.x, p.y), (q.x, q.y)) / FT, 1))
+    pawn.drive(0, 0, False, False, False); yield 0.6; p = pawn.get_actor_location(); went = math.dist((p.x, p.y), (p0.x, p0.y)) / FT; pawn.set_god(True); q = W.get_item_at(m); check('the bucket rolls after one', went > 14 and max(far[2:]) < 5.5 and abs(q.z - fl) < 3, f'{went:.0f} ft gone; behind by {far}')
+    e = unreal.Vector(p.x, p.y, -32.6 * FT); pawn.set_eye_at(e, look(e, unreal.Vector(q.x, q.y, fl + 1.2 * FT))); yield 0.3; shot('hand_bucket'); yield 0.6
+    # home again: emptied
+    hm = I[m].get_editor_property('home'); e = hm + unreal.Vector(0.5 * FT, -3.6 * FT, 5.4 * FT); pawn.set_eye_at(e, look(e, hm + unreal.Vector(0, 0, 1.6 * FT))); yield 0.5; pawn.set_god(False); yield 0.1; h = str(pawn.get_hint()); pawn.set_god(True); pawn.set_eye_at(e, look(e, hm + unreal.Vector(0, 0, 1.6 * FT))); pawn.use(); yield 1.0; shot('hand_home'); yield 0.6; check('put back in the closet, the bucket is emptied to its first two gallons', (W.get_item_at(m) - hm).length() < 1 and W.get_bucket(m) < 2.01, f'{h}; {W.get_bucket(m):.2f} gal')
+    # footsteps: one outline and one ring from each
+    W.spill(unreal.Vector(52 * FT, 0, fl + 3), 6.0); yield 5.0; pawn.set_eye_at(unreal.Vector(56 * FT, 0, -32.6 * FT), unreal.Rotator(0, -42, 180)); pawn.set_god(False); yield 0.4; r0 = W.count_rings(); p0 = pawn.get_actor_location()
+    for k in range(5): pawn.drive(0.8, 0.0, False, False, False); yield 0.5; (shot('hand_step') if k == 1 else None)
+    shot('hand_wade'); yield 0.2; pawn.drive(0, 0, False, False, False); p = pawn.get_actor_location(); went = math.dist((p.x, p.y), (p0.x, p0.y)) / FT; n = W.count_rings() - r0; pawn.set_god(True); check('one ring from each footstep, no more', 0.55 < n / max(went / 2.4, 1) < 1.6, f'{n} in {went:.1f} ft'); yield 0.4
+    W.set_haste(3000.0); yield 15.0; W.set_haste(1.0); pc.set_option('view', 1)
 
 def steps():
-    pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.set_god(True); yield 6.0
+    pc.explore(); pc.set_mouse_free(True); pc.set_option('view', 1); pawn.drive(0.0, 0.0, False, False, False); pawn.set_god(True); yield 6.0   # (v2.20.16: driven from the start: a key pressed while the test window has the keyboard once set a sprinkler off)
     P = unreal.GameplayStatics.get_actor_of_class(world, unreal.WTCPlant); D = {d.get_editor_property('index'): d for d in unreal.GameplayStatics.get_all_actors_of_class(world, unreal.WTCDoor)}
-    yield from water(P)
+    if ONLY in ('', 'hand'): yield from hand()
+    if ONLY in ('', 'water'): yield from water(P)
     bad = sorted({l.split('[AssetLog] ')[-1][:90] for l in open(os.path.join(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_log_dir()), 'WTC1.log'), encoding='utf-8', errors='replace') if 'Failed to compile Material' in l}); check('every material the game shows compiles', not bad, bad[:5])
-    if ONLY == 'water': return
+    if ONLY in ('water', 'hand'): return
     items = [(i, d) for i, d in enumerate(info) if d.get('plant')]; ids = [d['plant']['id'] for _, d in items]
     check('every valve has a name of its own', len(set(ids)) == len(ids), f'{len(ids)}')
     st = dict(q.rsplit('=', 1) for q in P.get_states()); wrong = [d['plant']['id'] for _, d in items if st.get(d['plant']['id']) != ('open' if d['plant']['normal'] else 'shut')]

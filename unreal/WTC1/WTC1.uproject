@@ -15,6 +15,7 @@
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },
 		{ "Name": "Interchange", "Enabled": true },
 		{ "Name": "InterchangeAssets", "Enabled": true },
+		{ "Name": "ProceduralMeshComponent", "Enabled": true },
 		{ "Name": "InterchangeEditor", "Enabled": true },
 		{ "Name": "AndroidFileServer", "Enabled": false }
 	]

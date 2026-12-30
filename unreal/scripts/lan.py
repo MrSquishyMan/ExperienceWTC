@@ -55,6 +55,10 @@ def steps_host():
     shot('host_sees_visitor'); yield 1.0; a = v.shows_name()
     say('duck', 1); yield lambda: told('ducked'); yield 1.0; b = v.shows_name(); shot('host_sees_no_name'); yield 1.0; say('stand', 1); yield lambda: told('stood'); yield 1.0
     check("the visitor's name over its head, gone while it crouches, back when it stands", a and not b and v.shows_name(), f'{a}, {b}, {v.shows_name()}'); say('seen', 1)
+    # v2.20.16: on hands and knees; then the host on its feet in the visitor's way: neither goes through the other
+    yield lambda: told('crawled'); yield 1.0; w = told('crawled'); v = other(); o = v.get_actor_location(); check('the visitor on hands and knees here too, its floor the same', v.is_crawling() and dist(xyz(o), w) < 6, f'{v.is_crawling()}, {dist(xyz(o), w):.1f} cm off'); shot('host_sees_crawl'); yield 1.0; say('up', 1); yield lambda: told('risen'); yield 1.0
+    w = told('risen'); me = pawn(); me.set_eye_at(unreal.Vector(w[0] + 4 * FT * w[3], w[1] + 4 * FT * w[4], w[2] + 80), unreal.Rotator(roll=0, pitch=0, yaw=math.degrees(math.atan2(-w[4], -w[3])))); me.set_god(False); yield 1.2; say('in_the_way', xyz(me.get_actor_location())); yield lambda: told('bumped'); q = me.get_actor_location(); o = other().get_actor_location(); check('two players do not go through one another', 40 < math.hypot(o.x - q.x, o.y - q.y) < 90, f'{math.hypot(o.x - q.x, o.y - q.y):.0f} cm apart'); shot('host_bumped'); yield 1.0
+    me.set_eye_at(unreal.Vector(p[0] - 330, p[1] + 60, p[2] + 60), unreal.Rotator(roll=0, pitch=-6, yaw=-10)); say('clear', 1)
     yield lambda: told('walked'); yield 0.6
     w = told('walked'); check('... and after it has walked', dist(xyz(other().get_actor_location()), w) < 8, f"{dist(xyz(other().get_actor_location()), w):.1f} cm off, {dist(w, p) / FT:.1f} ft walked")
     check("the visitor's flashlight on here too", other().is_torch_on(), other().is_torch_on())
@@ -93,7 +97,9 @@ def steps_visitor():
     d = [math.cos(math.radians(y)), math.sin(math.radians(y))]
     p = pawn(); p.set_look(unreal.Rotator(roll=0, pitch=-5, yaw=y)); p.set_torch(True); p.drive(0, 0, False, False, False); yield 1.0; say('placed', xyz(p.get_actor_location()))
     yield lambda: told('duck'); p.drive(0.0, 0.0, False, False, True); yield 1.0; say('ducked', 1); yield lambda: told('stand'); p.drive(0.0, 0.0, False, False, False); yield 1.0; say('stood', 1)
-    yield lambda: told('seen'); p.drive(1.0, 0.0, False, False, False); yield 2.0; p.drive(0.0, 0.0, False, False, False); yield 1.0; say('walked', xyz(p.get_actor_location()))
+    yield lambda: told('seen'); p.set_crawl(True); yield 1.5; say('crawled', xyz(p.get_actor_location())); yield lambda: told('up'); p.set_crawl(False); yield 1.0; say('risen', xyz(p.get_actor_location()) + d)
+    yield lambda: told('in_the_way'); yield 0.8; b = p.get_actor_location(); p.drive(1.0, 0.0, False, False, False); yield 1.6; p.drive(0.0, 0.0, False, False, False); yield 0.6; o = other().get_actor_location(); e = p.get_actor_location(); check('the host stands in its way here too', 40 < math.hypot(o.x - e.x, o.y - e.y) < 90, f'{math.hypot(o.x - e.x, o.y - e.y):.0f} cm apart after {math.hypot(e.x - b.x, e.y - b.y) / FT:.1f} ft'); say('bumped', 1); yield lambda: told('clear'); yield 0.6
+    p.drive(1.0, 0.0, False, False, False); yield 2.0; p.drive(0.0, 0.0, False, False, False); yield 1.0; say('walked', xyz(p.get_actor_location()))
     q = other().get_actor_location(); e = p.get_actor_location(); v = [q.x - e.x, q.y - e.y, q.z - e.z]; p.set_look(unreal.Rotator(roll=0, pitch=math.degrees(math.atan2(v[2] - 60, math.hypot(v[0], v[1]))), yaw=math.degrees(math.atan2(v[1], v[0])))); yield 2.0; shot('visitor_sees_host'); yield 1.0
     yield lambda: told('changed'); yield 2.5
     check("the host's changes are here", layers() == told('changed') and abs(c.get_time_of_day() - 9 * 3600) <= 1, f'{layers()} {c.get_clock_text()}')

@@ -123,46 +123,69 @@ def lamps(info):
         flow = X(unreal.MaterialExpressionScalarParameter, -900, 160); flow.set_editor_property('parameter_name', 'Flow'); flow.set_editor_property('use_custom_primitive_data', True); flow.set_editor_property('primitive_data_index', 0)
         move = code('float L = 2.4; float a = frac(T / L + P); float n = floor(T / L + P); float3 D = float3(DX, DY, DZ); float3 s = D * 0.32 * (1 - exp(-3.2 * a * L));\n'
                     'float3 w = float3(sin(5.3 * a + 40 * P + 2.1 * n), cos(4.7 * a + 71 * P + 3.7 * n), 0) * 70 * a * a + float3(0, 0, 1) * 90 * a * a;\n'
-                    'float g = 40 * P + n; float2 q = UV - 0.5; q = float2(q.x * cos(g) - q.y * sin(g), q.x * sin(g) + q.y * cos(g)); return s + w + (ResolvedView.ViewRight * q.x + ResolvedView.ViewUp * q.y) * S * (0.35 + 3.4 * sqrt(a));', ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV'), FL.CMOT_FLOAT3, -300)
-        fade = code('float a = frac(T / 2.4 + P); float2 q = (UV - 0.5) * 2; float r = length(q); float e = 0.5 + 0.25 * sin(7 * q.x + 40 * P) * cos(6 * q.y + 23 * P) + 0.25 * sin(3 * q.y - 4 * q.x + 71 * P); float b = saturate(1 - r); return b * b * (3 - 2 * b) * (0.45 + 0.55 * e) * saturate(a * 14) * pow(1 - a, 1.6) * 0.34 * F;', ('T', 'P', 'UV', 'F'), FL.CMOT_FLOAT1, 200)
+                    'float g = 40 * P + n; float2 q = UV - 0.5; q = float2(q.x * cos(g) - q.y * sin(g), q.x * sin(g) + q.y * cos(g)); return s + w + (ResolvedView.ViewRight * q.x + ResolvedView.ViewUp * q.y) * S * (0.3 + 3.9 * sqrt(a));', ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV'), FL.CMOT_FLOAT3, -300)
+        fade = code('float a = frac(T / 2.4 + P); float2 q = (UV - 0.5) * 2; float r = length(q); float e = 0.5 + 0.25 * sin(7 * q.x + 40 * P) * cos(6 * q.y + 23 * P) + 0.25 * sin(3 * q.y - 4 * q.x + 71 * P); float b = saturate(1 - r); return b * b * (3 - 2 * b) * (0.45 + 0.55 * e) * saturate(a * 14) * pow(1 - a, 1.4) * 0.5 * F;', ('T', 'P', 'UV', 'F'), FL.CMOT_FLOAT1, 200)
         for e, n in zip((*d, t, uv), ('DX', 'DY', 'DZ', 'P', 'S', 'T', 'UV')): mel.connect_material_expressions(e, '', move, n)
         for e, n in zip((t, d[3], uv, flow), ('T', 'P', 'UV', 'F')): mel.connect_material_expressions(e, '', fade, n)
         base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.86, 0.87, 0.88, 1.0))
         mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
         mel.recompile_material(m); eal.save_loaded_asset(m)
-        # (v2.20.15: a sprinkler's drops (WTCWater): each thrown out and falling, drawn long along its way; 4 its size (cm), 5 how long it falls)
+        # (v2.20.15, made anew in v2.20.16 (the user: "all the particles ... should be a little more realistic, full, and visible"): drops of water and the mist about them (WTCWater): thrown out and falling, a drop drawn long
+        #  along its way as the eye sees it, the longer the faster; 0 - 2 its way (cm/s), 3 its start in its time, or for one thrown once when that was, 4 its size (cm), 5 how long it flies, 6 which: 0 a drop, 1 a puff of
+        #  mist, again and again; 2, 3 these once)
         name = 'M_Spray'
         if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
         else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
-        for k, v in (('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT), ('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL), ('two_sided', True), ('used_with_instanced_static_meshes', True), ('max_world_position_offset_displacement', 700.0)): m.set_editor_property(k, v)
-        d = [data(i, -600 + 80 * i) for i in range(6)]; uv = X(unreal.MaterialExpressionTextureCoordinate, -900, 0); t = X(unreal.MaterialExpressionTime, -900, 80)
-        move = code('float q0 = frac(T / L + P), a = q0 * L; float3 D = float3(DX, DY, DZ); float3 s = D * a + float3(0, 0, -490.7 * a * a); float3 v = normalize(D + float3(0, 0, -981.5 * a)); float3 y = cross(v, ResolvedView.ViewForward); y /= max(length(y), 0.05);\n'
-                    'float2 q = UV - 0.5; return s + v * q.x * S * 9 + y * q.y * S;', ('DX', 'DY', 'DZ', 'P', 'S', 'L', 'T', 'UV'), FL.CMOT_FLOAT3, -300)
-        fade = code('float2 q = abs(UV - 0.5) * 2; return saturate(1 - q.x) * saturate(1.4 - 1.4 * q.y) * 0.6;', ('UV',), FL.CMOT_FLOAT1, 200)
-        for e, n in zip((*d, t, uv), ('DX', 'DY', 'DZ', 'P', 'S', 'L', 'T', 'UV')): mel.connect_material_expressions(e, '', move, n)
-        mel.connect_material_expressions(uv, '', fade, 'UV')
-        base = X(unreal.MaterialExpressionConstant3Vector, -300, 0); base.set_editor_property('constant', unreal.LinearColor(0.75, 0.79, 0.82, 1.0))
+        for k, v in (('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT), ('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL), ('two_sided', True), ('used_with_instanced_static_meshes', True), ('max_world_position_offset_displacement', 1400.0)): m.set_editor_property(k, v)
+        d = [data(i, -700 + 80 * i) for i in range(7)]; uv = X(unreal.MaterialExpressionTextureCoordinate, -900, 0); t = X(unreal.MaterialExpressionTime, -900, 80); NUM = ('DX', 'DY', 'DZ', 'P', 'S', 'L', 'K')
+        # (a drop is 2 - 6 mm: some yards off less than a dot of the picture, and not seen at all; it is drawn a dot and a half wide at least and the thinner for it)
+        WIDE = 'float W = max(S, 0.0019 * length(GetTranslatedWorldPosition(Parameters) - ResolvedView.TranslatedWorldCameraOrigin + OFF));\n'
+        AGE = 'float a = K > 1.5 ? T - P : frac(T / max(L, 0.01) + P) * L; bool mist = K == 1 || K == 3; '
+        move = code(AGE + 'if (a < 0 || a > L) return float3(0, 0, 0);\nfloat3 D = float3(DX, DY, DZ); float2 q = UV - 0.5; float3 Vr = ResolvedView.ViewRight, Vu = ResolvedView.ViewUp;\n'
+                    'if (mist) { float u = a / L, g = 6.28 * frac(P * 7.31 + DX * 0.013); q = float2(q.x * cos(g) - q.y * sin(g), q.x * sin(g) + q.y * cos(g)); return D * L * 0.62 * (1 - exp(-1.6 * u)) + (Vr * q.x + Vu * q.y) * S * (0.6 + 0.9 * u); }\n'
+                    'float3 s = D * a + float3(0, 0, -490.7 * a * a), v = D + float3(0, 0, -981.5 * a); float V = length(v); v /= max(V, 1); float3 y = cross(v, ResolvedView.ViewForward); y /= max(length(y), 0.08);\n'
+                    + WIDE.replace('OFF', 's') + 'return s + v * q.x * min(max(clamp(V * 0.021, S * 1.6, 30), W), 0.4 + 2 * length(D) * a) + y * q.y * W;', (*NUM, 'T', 'UV'), FL.CMOT_FLOAT3, -300)
+        fade = code(AGE + 'float2 q = (UV - 0.5) * 2; if (mist) { float r = length(q), e = 0.6 + 0.4 * sin(5 * q.x + 31 * P) * cos(4 * q.y + 17 * P), b = saturate(1 - r), u = a / max(L, 0.01); return b * b * (3 - 2 * b) * e * saturate(u * 6) * saturate((1 - u) * 1.8) * 0.11; }\n'
+                    + WIDE.replace('OFF', '0') + 'q = abs(q); return saturate(1.15 - q.x * q.x * 1.15) * saturate(1.6 - 1.6 * q.y) * 0.9 * pow(saturate(S / W), 0.45);', (*NUM, 'T', 'UV'), FL.CMOT_FLOAT1, 200)
+        # (a drop shines at its middle, darker to its edge: it is seen against light and dark alike)
+        base = code('float2 q = abs(UV - 0.5) * 2; return (K == 1 || K == 3) ? float3(0.86, 0.89, 0.92) : lerp(float3(0.96, 0.98, 1.0), float3(0.5, 0.56, 0.6), smoothstep(0.35, 1.0, q.y));', ('K', 'UV'), FL.CMOT_FLOAT3, 0)
+        for x in (move, fade):
+            for e, n in zip((*d, t, uv), (*NUM, 'T', 'UV')): mel.connect_material_expressions(e, '', x, n)
+        mel.connect_material_expressions(d[6], '', base, 'K'); mel.connect_material_expressions(uv, '', base, 'UV')
         mel.connect_material_property(base, '', P.MP_BASE_COLOR); mel.connect_material_property(fade, '', P.MP_OPACITY); mel.connect_material_property(move, '', P.MP_WORLD_POSITION_OFFSET)
         mel.recompile_material(m); eal.save_loaded_asset(m)
-        # (... and the water on the floor: two decals with one mask, laid out by the place itself (`Middle`: x, y, the square's side): the floor darker, itself showing through; and over it the water's own flat surface, stirred
-        #  while water falls (`Stir`).  The mask's edge is broken up finer than its half foot.  The sampler is of the kind of the picture that stands in for the mask: with another the material does not compile and the game draws
-        #  Unreal's black stand-in over the whole square: v2.20.15, the user saw it)
+        # (... and the water on the floor (WTCWater's mesh over the wet places, laid into the picture as a decal; U: how wet, V: how deep, ft): the floor darker, itself showing through; and over it the water's own surface.
+        #  Each foot set down in it (`Ring0` .. 11: x, y, how old, how strong; `Foot0` ..: the way it points) leaves its outline, and one ring runs out from that; where water falls (`Fall0` .. 5: x, y, how far about, how
+        #  much) each drop makes its own small ring, and a stream sends waves out from its foot.  Its edge is broken up finer than its half foot)
+        NR, NF = 12, 6; TREAD = """
+struct S_ { float2 grad(float2 d, float4 F, out float sd) {   // (a sole: wide at the ball, narrow at the heel; how far from its edge, and the way there)
+  float2 p = float2(-d.x * F.y + d.y * F.x, d.x * F.x + d.y * F.y + 0.28); float s = p.x < 0 ? -1 : 1; p.x = abs(p.x); const float b = -0.093, a = 0.9957, r1 = 0.115, r2 = 0.165, h = 0.54; float k = -b * p.x + a * p.y; float2 g;
+  if (k < 0) { float l = length(p) + 1e-4; sd = l - r1; g = p / l; } else if (k > a * h) { float2 q = p - float2(0, h); float l = length(q) + 1e-4; sd = l - r2; g = q / l; } else { sd = dot(p, float2(a, b)) - r1; g = float2(a, b); }
+  g.x *= s; return float2(-g.x * F.y + g.y * F.x, g.x * F.x + g.y * F.y); } };
+S_ sole;
+"""
+        rings = 'float4 R[%d] = {%s}, B[%d] = {%s};\n' % (NR, ', '.join(f'Ring{k}' for k in range(NR)), NR, ', '.join(f'Foot{k}' for k in range(NR)))
         for name in ('M_WetDark', 'M_WetGloss'):
             if eal.does_asset_exist(f'{F}/{name}'): m = eal.load_asset(f'{F}/{name}'); mel.delete_all_material_expressions(m)
             else: m = tools.create_asset(name, F, unreal.Material, unreal.MaterialFactoryNew())
             m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT); m.set_editor_property('material_domain', unreal.MaterialDomain.MD_DEFERRED_DECAL); dark = name == 'M_WetDark'
-            wp = X(unreal.MaterialExpressionWorldPosition, -1100, 0); mid = X(unreal.MaterialExpressionVectorParameter, -1100, 200); mid.set_editor_property('parameter_name', 'Middle')
-            at = code('return (W.xy - M.xy) / M.z + 0.5;', ('W', 'M'), FL.CMOT_FLOAT2, 0); mel.connect_material_expressions(wp, '', at, 'W'); mel.connect_material_expressions(mid, '', at, 'M')
-            tex = X(unreal.MaterialExpressionTextureSampleParameter2D, -250, 0); tex.set_editor_property('parameter_name', 'Mask'); tex.set_editor_property('texture', unreal.load_asset('/Engine/EngineResources/Black')); tex.set_editor_property('sampler_type', unreal.MaterialSamplerType.SAMPLERTYPE_COLOR); mel.connect_material_expressions(at, '', tex, 'UVs')
-            how = code('float2 q = W.xy / 30.48; float e = 0.5 + 0.2 * sin(q.x * 7.1 + 2.1 * sin(q.y * 5.3)) + 0.2 * sin(q.y * 8.7 + 1.9 * sin(q.x * 6.1)) + 0.1 * sin(q.x * 19 + q.y * 23); float a = saturate(A * 1.5 - 0.5 * e); return smoothstep(' + ("0.02, 0.9, a) * 0.5;" if dark else "0.12, 0.3, a) * 0.96;"), ('W', 'A'), FL.CMOT_FLOAT1, 300)
-            mel.connect_material_expressions(wp, '', how, 'W'); mel.connect_material_expressions(tex, 'R', how, 'A'); mel.connect_material_property(how, '', P.MP_OPACITY)
-            if dark: c = X(unreal.MaterialExpressionConstant3Vector, 0, 0); c.set_editor_property('constant', unreal.LinearColor(0.03, 0.032, 0.033, 1.0)); mel.connect_material_property(c, '', P.MP_BASE_COLOR)
+            wp = X(unreal.MaterialExpressionWorldPosition, -1100, 0); uv = X(unreal.MaterialExpressionTextureCoordinate, -1100, 200)
+            how = code('float2 q = W.xy / 30.48; float e = 0.5 + 0.2 * sin(q.x * 7.1 + 2.1 * sin(q.y * 5.3)) + 0.2 * sin(q.y * 8.7 + 1.9 * sin(q.x * 6.1)) + 0.1 * sin(q.x * 19 + q.y * 23); float a = saturate(A.x * 1.5 - 0.5 * e); return ' + ('smoothstep(0.02, 0.9, a) * (0.5 + 0.3 * saturate(A.y * 4));' if dark else 'smoothstep(0.12, 0.3, a) * 0.96;'), ('W', 'A'), FL.CMOT_FLOAT1, 300)
+            mel.connect_material_expressions(wp, '', how, 'W'); mel.connect_material_expressions(uv, '', how, 'A'); mel.connect_material_property(how, '', P.MP_OPACITY)
+            names = [f'{n}{k}' for n in ('Ring', 'Foot') for k in range(NR)]
+            if dark:      # (the crest of a ring catches the light: seen in the plain colours too)
+                c = code(TREAD + rings + 'float2 q = W.xy / 30.48; float c = 0; for (int k = 0; k < %d; k++) { if (R[k].w <= 0) continue; float2 d = q - R[k].xy / 30.48; if (dot(d, d) > 9) continue; float s; sole.grad(d, B[k], s); float e = (s - R[k].z * 1.5) / 0.035, f = s / 0.022; c += (exp(-e * e) * exp(-R[k].z * 2.1) + 0.8 * exp(-f * f) * exp(-R[k].z * 1.0)) * R[k].w; }\n' % NR
+                         + 'return lerp(float3(0.03, 0.032, 0.033), float3(0.42, 0.45, 0.47), saturate(c * 0.75));', ('W', *names), FL.CMOT_FLOAT3, 0); mel.connect_material_property(c, '', P.MP_BASE_COLOR); mel.connect_material_expressions(wp, '', c, 'W'); on = c
             else:
-                c = X(unreal.MaterialExpressionConstant, 0, 0); c.set_editor_property('r', 0.035); mel.connect_material_property(c, '', P.MP_ROUGHNESS)
-                st = X(unreal.MaterialExpressionScalarParameter, -900, 500); st.set_editor_property('parameter_name', 'Stir'); st.set_editor_property('default_value', 1.0); tm = X(unreal.MaterialExpressionTime, -900, 600)
-                n = code('float2 q = W.xy / 30.48, r = q - M.xy / 30.48; float d = length(r) + 0.01; float2 g = r / d * sin(d * 9 - T * 11) / (1 + 0.35 * d); g += float2(sin(q.x * 5.1 + T * 2.3 + sin(q.y * 3.7 - T)), sin(q.y * 4.7 - T * 2.7 + sin(q.x * 4.1 + T))) * 0.35; return normalize(float3(g * 0.03 * S, 1));', ('W', 'M', 'T', 'S'), FL.CMOT_FLOAT3, 600)
-                for e, k in ((wp, 'W'), (mid, 'M'), (tm, 'T'), (st, 'S')): mel.connect_material_expressions(e, '', n, k)
-                mel.connect_material_property(n, '', P.MP_NORMAL)
+                c = X(unreal.MaterialExpressionConstant, 0, 0); c.set_editor_property('r', 0.035); mel.connect_material_property(c, '', P.MP_ROUGHNESS); tm = X(unreal.MaterialExpressionTime, -900, 600); names += [f'Fall{k}' for k in range(NF)]
+                body = 'float2 q = W.xy / 30.48, g = 0;\nfor (int k = 0; k < %d; k++) { if (R[k].w <= 0) continue; float2 d = q - R[k].xy / 30.48; if (dot(d, d) > 9) continue; float s; float2 n = sole.grad(d, B[k], s); float e = (s - R[k].z * 1.5) / 0.05, f = s / 0.028; g += n * (e * exp(-e * e) * exp(-R[k].z * 1.9) * 16 + f * exp(-f * f) * exp(-R[k].z * 0.9) * 13) * R[k].w; }\n' % NR
+                body += 'float4 Z[%d] = {%s}; float rain = 0;\n' % (NF, ', '.join(f'Fall{k}' for k in range(NF)))
+                body += 'for (int j = 0; j < %d; j++) { if (Z[j].w <= 0) continue; float2 d = q - Z[j].xy / 30.48; float r = length(d) + 0.01, F = Z[j].z / 30.48, n = Z[j].w * saturate(1.3 - 1.1 * r / F); if (F < 3) { float o = Z[j].w / (1 + 1.3 * r) * saturate(1.6 - r * 0.22); g += d / r * sin(r * 13 - T * 15) * o * 7 * saturate(r * 6); } rain = max(rain, n); }\n' % NF
+                body += ('if (rain > 0) for (int l = 0; l < 5; l++) { float c = 0.34 + 0.13 * l; float2 u = q / c + l * float2(3.71, 1.93), i = floor(u), t = u - i - 0.5; float3 h = frac(sin(float3(dot(i, float2(127.1, 311.7)), dot(i, float2(269.5, 183.3)), dot(i, float2(419.2, 371.9))) + l * 17.3) * 43758.5453);\n'
+                         ' if (h.y > rain * 1.15) continue; float per = 0.3 + 0.3 * h.z, z = T / per + h.x, a = frac(z), v = floor(z); float2 o = (frac(sin(float2(dot(i + v * 0.37, float2(12.98, 78.23)), dot(i + v * 0.61, float2(39.34, 11.13)))) * 24634.63) - 0.5) * 0.5, r = (t - o) * c; float d = length(r) + 1e-3, e = (d - a * 0.24 * c) / 0.021; g += r / d * e * exp(-e * e) * (1 - a) * (1 - a) * 15; }\n')
+                n = code(TREAD + rings + body + 'return normalize(float3(g * 0.03, 1));', ('W', 'T', *names), FL.CMOT_FLOAT3, 600)
+                mel.connect_material_expressions(wp, '', n, 'W'); mel.connect_material_expressions(tm, '', n, 'T'); mel.connect_material_property(n, '', P.MP_NORMAL); on = n
+            for k, nm in enumerate(names): p = X(unreal.MaterialExpressionVectorParameter, -1100, 700 + 90 * k); p.set_editor_property('parameter_name', nm); p.set_editor_property('default_value', unreal.LinearColor(1.0 if nm.startswith('Foot') else 0.0, 0, 0, 0)); mel.connect_material_expressions(p, 'RGBA', on, nm)
             mel.recompile_material(m); eal.save_loaded_asset(m)
         log('M_Lamp, M_Exit, M_Glow, M_Motes, M_Steam, M_Spray, M_WetDark, M_WetGloss and MPC_Lamps built')
     n = 0
@@ -253,7 +276,11 @@ def build():
     # v2.20.15: the sprinkler heads, and the water on the floor
     for o in [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCWater)]: eas.destroy_actor(o)
     a = eas.spawn_actor_from_class(unreal.WTCWater, unreal.Vector(0, 0, 0)); a.set_actor_label('Water (sprinkler heads, wet floors)'); a.set_folder_path('Plant')
-    a.set_editor_property('heads', [struct(unreal.WTCHead, at=v3(h['at']), out=v3(h['out']), land=v3(h['land']), needs=h['needs'], label=h['label'], layer=h['layer']) for h in info.get('heads', [])]); log(f"sprinklers: {len(a.get_editor_property('heads'))} heads")
+    a.set_editor_property('heads', [struct(unreal.WTCHead, at=v3(h['at']), out=v3(h['out']), land=v3(h['land']), needs=h['needs'], label=h['label'], layer=h['layer']) for h in info.get('heads', [])])
+    q = info.get('water') or {}
+    for k in ('drains', 'sumps', 'gates'): a.set_editor_property(k, [struct(unreal.WTCWaterPlace, unit=p['unit'] or 'None', at=v3(p['at']), size=float(p['size'])) for p in q.get(k, [])])
+    a.set_editor_property('items', [struct(unreal.WTCItem, name=t['name'], kind=t['kind'], home=v3(t['home']), pieces=[piece[m] for m in t['meshes']], roles=t['roles'], marks={k: v3(v) for k, v in t['marks'].items()}, holds=float(t['holds']), reach=float(t['reach']), height=float(t['height']), layer=t['layer']) for t in info.get('items', [])]); log(f"{len(a.get_editor_property('items'))} things to take in hand, {len(a.get_editor_property('gates'))} doorways")
+    log(f"sprinklers: {len(a.get_editor_property('heads'))} heads")
     olds = [a for a in eas.get_all_level_actors() if isinstance(a, unreal.WTCStops)]
     for o in olds: eas.destroy_actor(o)
     st = eas.spawn_actor_from_class(unreal.WTCStops, unreal.Vector(0, 0, 0))

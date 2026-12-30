@@ -8,6 +8,7 @@ import type { V3 } from '../core/math';
 import type { P2 } from '../gen/plate';
 import { Kit } from '../gen/kit';
 import type { World } from '../world/world';
+import { mopBucket } from './mop_bucket';
 
 const i = (v: number) => v / 12, C = 103.583, UP: V3 = [0, 1, 0];
 export function buildB4Fittings(w: World): { notes: string[] } {
@@ -29,5 +30,5 @@ export function buildB4Fittings(w: World): { notes: string[] } {
   }
   M.collide = false; M.turn([1, 0, 1.5], 'y', [[i(2.83), i(2.4)], [i(2.92), i(2.3)]], 'satin_chrome', `${T}: its strainer`, 'receptor');
   for (let k = 0; k < 12; k++) { const g = k * Math.PI / 6; M.turn([1 + i(1.5) * Math.cos(g), 0, 1.5 + i(1.5) * Math.sin(g)], 'y', [[i(2.92), i(0.2)], [i(2.95), i(0.2)]], 'black_paint', `${T}: a hole of its strainer`, 'receptor'); }
-  return { notes: [`B4: the fan room's louver, ${2 * (n + 1)} blades; the janitor's mop basin`] };
+  return { notes: [`B4: the fan room's louver, ${2 * (n + 1)} blades; the janitor's mop basin; ${mopBucket(w, [-20.6, 264, 22.55])}`] };
 }

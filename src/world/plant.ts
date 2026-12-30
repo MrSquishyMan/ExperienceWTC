@@ -44,6 +44,10 @@ export class Plant {
   private readonly setAt = new Map<string, number>();
   private readonly was: boolean[];
   private supply: Map<string, number>;
+  /** v2.20.16: does water run through this sprinkler riser */
+  flowing: (riser: string) => boolean = () => false;
+  /** v2.20.16: the sump pumps that run now, by their lamps' names (the game's only: the page has no water) */
+  pumping: () => Set<string> = () => new Set();
   /** v2.19.13: does it flow in this stretch of the pipes' net: on a way from a source to something that takes it */
   flows: boolean[] = [];
   private since = 0; private last = '';
@@ -103,6 +107,7 @@ export class Plant {
     if (c.startsWith('FA-Z-')) return this.w.alarms.some(a => a.unit === c.slice(5) && this.smells(a.id));
     if (c === 'FA-TROUBLE') return !this.isFed('FA-POWER');
     const d = this.by.get(c); if (d && /^(detector|station)$/.test(d.plant!.kind)) return this.inAlarm(d);
+    if (c.startsWith('RUN-SUMP-')) return this.pumping().has(c) && this.isFed(c);   // (v2.20.16: water in its pit: src/world/water.ts)
     if (c.startsWith('RUN-') && this.speed.has(c.slice(4))) return this.runs(c.slice(4));
     return this.isFed(c);
   }
@@ -147,7 +152,7 @@ export class Plant {
   }
 
   /** E on one of the plant's things; a detector in alarm stays so until the panel is reset, a STOP pressed until START is */
-  use(d: Door) { const k = d.plant!.kind, on = this.isOn(d); if (k === 'detector' && on || k === 'stop' && !on) return; d.target = on ? 0 : 1; }
+  use(d: Door) { const k = d.plant!.kind, on = this.isOn(d); if (k === 'flow' || k === 'detector' && on || k === 'stop' && !on) return; d.target = on ? 0 : 1; }
 
   private look() {
     let any = false;
@@ -188,6 +193,7 @@ export class Plant {
       case 'detector': return (on ? 'in alarm until the panel is reset: ' : `${E}test it with the magnet: `) + L;
       case 'station': return E + (on ? 'set back: ' : id.includes('PULL') ? 'pull: ' : 'press: ') + L;
       case 'phone': return E + (on ? 'hang up: ' : 'lift off: ') + d.label;
+      case 'flow': return `${d.label}\n${this.flowing(id.slice(-1)) ? 'water flows: its switch has closed, its flag falls at the annunciator in the control room on B4' : 'no flow'}`;
       case 'access': return `${E}${on ? 'shut' : 'open'} the ${d.label}`;
       case 'set': return `${E}turn: ${L}`;
       case 'reset': return `${E}reset: ${L}`;
@@ -221,7 +227,7 @@ export class Plant {
     if (M.length > 1) return `${M.length} machines hang on it, ${M.filter(u => this.runs(u)).length} run`;
     const one = H[0], fed = this.isFed(one);
     if (one.startsWith('FILTER ')) return `the filter's drive is ${fed ? 'live' : 'dead'}`;
-    if (one.startsWith('SUMP ')) return fed ? 'the pump waits for its float' : 'the pump cannot start';
+    if (one.startsWith('SUMP ')) return !fed ? 'the pump cannot start' : this.pumping().has(`RUN-SUMP-${/^SUMP F/.test(one) ? 'FE50' : one.slice(5)}`) ? 'the pump runs: water in its pit' : 'the pump waits for its float';
     const all = H.reduce((s, k) => s + this.lamps(k), 0); if (all && H.every(k => this.lamps(k))) return `${all} lights ${H.every(k => this.isLit(k)) ? 'burn' : H.some(k => this.isLit(k)) ? 'hang on it, part of them burn' : 'are dark'}`;   // (v2.20.13: one switch, several circuits of lamps)
     return lights(one) || (own ? `its ${own}` : H.length === 1 ? `${one} is ${fed ? 'fed' : 'not fed'}` : on ? 'live' : 'dead');
   }

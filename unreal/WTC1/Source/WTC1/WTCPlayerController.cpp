@@ -1,4 +1,5 @@
 #include "WTCPlayerController.h"
+#include "WTCFigure.h"
 
 #include "WTCAudio.h"
 #include "WTCBench.h"
@@ -305,6 +306,7 @@ FString AWTCPlayerController::Lan(const FString& Command)
 	else if (Do == TEXT("join")) L->Join(With);
 	else if (Do == TEXT("leave")) L->Leave();
 	else if (Do == TEXT("name")) { if (UWTCSettings* S = UWTCSettings::Get()) { S->SetPlayerName(With); S->Save(); } }
+	else if (Do == TEXT("shirt")) { if (UWTCSettings* S = UWTCSettings::Get()) { S->ShirtColour = UWTCFigure::Shirts()[FMath::Clamp(FCString::Atoi(*With), 0, UWTCFigure::Shirts().Num() - 1)]; S->Save(); } }
 	static const TCHAR* N[] = { TEXT("off"), TEXT("hosting"), TEXT("joining"), TEXT("visiting") };
 	return FString::Printf(TEXT("%s %s | %s | %s"), N[static_cast<int32>(L->GetState())], *L->GetCode(), *FString::Join(L->GetNames(), TEXT(", ")), *L->GetMessage());
 }

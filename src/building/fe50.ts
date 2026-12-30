@@ -14,7 +14,8 @@ import { Kit } from '../gen/kit';
 import { letter, textWidth } from '../gen/lettering';
 import { mover, placeDoor, type Door } from '../gen/door';
 import { lampholder } from './b6_lights';
-import { compSheave } from './fe50_pit';
+import { duplex, feed, front, toggleSwitch } from './b6_elec';
+import { wheel } from './shuttle_pits';
 import { buildCar, CAR, carLeaf, governor } from './fe50_car';
 import { atRest, type Control } from '../gen/lift';
 
@@ -40,7 +41,10 @@ const AT: Record<'B6' | 'B4', Entry> = {
 /** the keyhole's height in the hoistway door */
 const KEYHOLE = 80 / 12;
 /** the platform's front edge, 1 1/4" from the saddle (L-A-14); the middle between the compensating ropes' two under the car: their other fall clears the platform's back edge by 3" */
-const FRONT = FE50.face + i(0.5) - i(11.25), COMP: P2 = [pit(112.5), FRONT - i(99 + 3) + i(28)];
+const FRONT = FE50.face + i(0.5) - i(11.25), CARZ = pit(102 + 2.25 / 12), CWZ = pit(107) + i(8.75), AXLE = 229.8, COMP: P2 = [pit(112.5), CARZ];
+// v2.20.16 (the user: "I would definetely want to be sure FE50 is right.. its kinda small"): the wheel is as wide as the ropes' falls are apart, 4'-1", from the car's line (N 102'-2 1/4") to the
+// counterweight's (N 106'-3 1/4"), as the shuttles' (Roger Morse's photographs); 28" until then, squeezed between single buffers.  The pit's beam pockets are 5'-6" wide (detail A of 8-AB4-4.1, A-A-11):
+// room for two pairs of channels, a buffer on each, the wheel between them, as L-A-2 draws it at the shuttles; L-A-14's section is a side view, one buffer hides the other
 
 export function buildFe50(w: World): { notes: string[] } {
   const b6 = entrance(w, AT.B6), b4 = entrance(w, AT.B4), halls = b6.controls, pair = b6.pair; shaft(w);
@@ -50,7 +54,7 @@ export function buildFe50(w: World): { notes: string[] } {
   w.lifts.push({ name: 'Freight Elevator 50', controls: [...halls, ...car.controls, ...b4.controls], doors: pair, landings: [{ floor: AT.B4.floor, doors: b4.pair }], circuit: 'FE50-CAR', state: atRest(),
     floors: FLOORS.filter(f => f <= 110).map(f => ({ n: f < 0 ? `B${-f}` : String(f), y: FLOOR_EL[f] - 242, stop: f <= 108 && f !== 8 && f !== -5 })),   // (v2.19.13: data/floors.ts; no door at B5 and at 8, none over 108: the manual, p. 2-23, its panel)
     // (v2.19.1, the user: "the actual components should be functioning": the compensating sheave and the governor's: with the car going up the ropes on their south side go up)
-    spins: [{ parts: of(/^elev:fe50:comp:wheel$/), at: [pit(112.5), yOf(228) + i(27), COMP[1] - i(14)], axis: [-1, 0, 0], r: i(14) }, { parts: of(/^elev:fe50:governor:sheave$/), at: [o.x + i(53.2), yOf(227) + i(42), FRONT - i(CAR.rail + 18)], axis: [-1, 0, 0], r: i(6) }], glow: {
+    spins: [{ parts: of(/^elev:fe50:comp:wheel$/), at: [pit(112.5), yOf(AXLE), (CARZ + CWZ) / 2], axis: [-1, 0, 0], r: (CARZ - CWZ) / 2 }, { parts: of(/^elev:fe50:governor:sheave$/), at: [o.x + i(53.2), yOf(227) + i(42), FRONT - i(CAR.rail + 18)], axis: [-1, 0, 0], r: i(6) }], glow: {
     b6: of(/^elev:fe50:car:cop:b6:letter$/), b6up: of(/^elev:fe50:car:cop:b6:arrow$/), b6dn: of(/^elev:fe50:car:cop:b6:arrowdn$/), lantern: b6.lenses, 'lanu@2': b4.lenses.slice(1), 'land@2': b4.lenses.slice(0, 1), up: of(/^elev:fe50:car:service:dirup$/), down: of(/^elev:fe50:car:service:dirdown$/),
     readup: of(/^elev:fe50:car:readout:up$/), readdown: of(/^elev:fe50:car:readout:down$/), ...car.glow, tlamp: of(/^elev:fe50:car:top:tlamp$/), pfan: P(0), plight: P(1), pann: P(2), patt: P(3), precall: P(4) } });
   return { notes: [`F.E. 50: its entrances at B6 and B4, rails, buffers and tie-down channels; its car, ${car.controls.length} controls`] };
@@ -147,35 +151,24 @@ function entrance(w: World, E: Entry): { controls: Control[]; pair: Door[]; lens
   for (const e of [-1, 1]) K.slotted([bz, 4 + e * i(4.4), i(0.4)], -1, i(0.32), 'satin_chrome', `${bt}: a screw`, 'button');
   // (they go with the east leaf)
   const way: V3 = [W + i(0.95), 0, 0], hole = (id: string, d: number, out: V3): Control => ({ id: at(id), label: 'hoistway door', at: K.at(i(3.2), KEYHOLE - (id === 'hin' ? i(2.5) : 0), d), out, r: id === 'hin' ? i(3.5) : i(1), parts: [], slide: way });
-  return { controls: [...controls, hole('hkey', d0, [0, 0, 1]), hole('hin', d1 + i(0.6), [0, 0, -1])], pair, lenses };
+  // (v2.20.16, the user: "i can't open hoistway doors in inspection mode": from the shaft, the roof or the open car one works the lock and pushes: anywhere on the leaves' backs; the point lies in the wall's depth, so that the car's
+  //  own shut leaf before it hides it)
+  const push = [-1, 1].flatMap(s => [1.1, 2.9, 4.7].map((y): Control => ({ id: at('hin'), label: 'hoistway door', at: K.at(s * W / 2, y, d1 - 0.22), out: [0, 0, -1], r: 0.95, parts: [], slide: [s * (W + i(0.95)), 0, 0] })));
+  return { controls: [...controls, hole('hkey', d0, [0, 0, 1]), hole('hin', d1 + i(0.6), [0, 0, -1]), ...push], pair, lenses };
 }
 
-/** v2.15.24: a surface box on a shaft's wall with its steel cover; what is in the cover: a receptacle's half (its two slots) or a toggle switch, one over the other */
-function device(w: World, o: V3, z: V3, d: V3, src: string, has: ('plug' | 'switch')[]) {
-  const K = new Kit(w, { o, z, y: UP, d }, src, 'arch:light:device'), F = -i(1.9);
-  K.box(-i(1.35), -i(2.1), F, i(1.35), i(2.1), 0, 'galv_deck', 'its box, on the wall', 'box'); K.box(-i(1.4), -i(2.15), F - i(0.06), i(1.4), i(2.15), F, 'galv_deck', 'its steel cover', 'cover');
-  has.forEach((h, k) => {
-    const y = i(0.77) * (k ? -1 : 1), f = F - i(0.06);
-    if (h === 'plug') {   // its face in strips round the two slots, dark behind them
-      K.box(-i(0.62), y - i(0.5), f - i(0.07), i(0.62), y + i(0.5), f, 'black_paint', 'the receptacle', 'plug');
-      for (const [a, b, c, e] of [[-0.62, -0.5, -0.29, 0.5], [0.29, -0.5, 0.62, 0.5], [-0.21, -0.5, 0.21, 0.5], [-0.29, 0.17, -0.21, 0.5], [0.21, 0.17, 0.29, 0.5], [-0.29, -0.5, -0.21, -0.17], [0.21, -0.5, 0.29, -0.17]]) K.box(i(a), y + i(b), f - i(0.14), i(c), y + i(e), f - i(0.07), 'enamel', 'the receptacle\'s face', 'plug');
-    }
-    else { K.box(-i(0.2), y - i(0.47), f - i(0.05), i(0.2), y + i(0.47), f, 'black_paint', 'the switch', 'switch'); K.box(-i(0.12), y + i(0.05), f - i(0.55), i(0.12), y + i(0.3), f - i(0.05), 'black_paint', 'its toggle, up: on', 'switch'); }
-  });
-  K.slotted([0, 0, F - i(0.06)], -1, i(0.24), 'steel', 'the cover\'s screw', 'cover');
-}
 
 /** how far its shaft is fitted out: B3's slab (v2.20.3; to B4 before) */
 const SHAFT_TOP = 273.25;
 
 function shaft(w: World) {
-  const PIT = yOf(227), TOP = yOf(SHAFT_TOP), cx = pit(112.5), carZ = pit(102 + 2.25 / 12), cwX = pit(112 + 1.75 / 12), N0 = pit(107), S0 = pit(97 + 1 / 12), cwZ = N0 + i(8.75);
+  const PIT = yOf(227), TOP = yOf(SHAFT_TOP), cx = pit(112.5), carZ = CARZ, cwX = pit(112 + 1.75 / 12), N0 = pit(107), S0 = pit(97 + 1 / 12), cwZ = CWZ;
   const box = (a: V3, b: V3, mat: string, what: string, tag: string) => w.solid({ c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h: [Math.abs(b[0] - a[0]) / 2, Math.abs(b[1] - a[1]) / 2, Math.abs(b[2] - a[2]) / 2], mat, src: what, tag: 'elev:fe50:' + tag, collide: false });
   // ---------------------------------------------------------------- the rails: a T each, its back to the wall (or to the counterweight's bracket), on brackets at each floor and at the pit's inserts
   /** a rail with its back at p, its nose toward n (along x or z) */
-  const rail = (p: P2, n: P2, B: number, D: number, t: number, src: string) => {
+  const rail = (p: P2, n: P2, B: number, D: number, t: number, src: string, foot = PIT) => {
     const u: P2 = [Math.abs(n[1]), Math.abs(n[0])], q = (a: number, s: number, y: number): V3 => [p[0] + n[0] * a + u[0] * s, y, p[1] + n[1] * a + u[1] * s];
-    box(q(0, -B / 2, PIT), q(i(0.5), B / 2, TOP), 'steel', src, 'rail'); box(q(i(0.5), -t / 4, PIT), q(D - i(1.6), t / 4, TOP), 'steel', src, 'rail'); box(q(D - i(1.6), -t / 2, PIT), q(D, t / 2, TOP), 'steel', src, 'rail');
+    box(q(0, -B / 2, foot), q(i(0.5), B / 2, TOP), 'steel', src, 'rail'); box(q(i(0.5), -t / 4, foot), q(D - i(1.6), t / 4, TOP), 'steel', src, 'rail'); box(q(D - i(1.6), -t / 2, foot), q(D, t / 2, TOP), 'steel', src, 'rail');
   };
   /** a bracket from the wall's face at `wall` out to the rail's back at p: a plate on the wall, an arm, a plate behind the rail */
   const bracket = (wall: number, p: P2, n: P2, y: number, half: number, src: string) => {
@@ -191,37 +184,39 @@ function shaft(w: World) {
   // (the counterweight's two rails face each other along the north wall; each stands on a bracket out from it)
   const CW = 'the counterweight\'s rail, about A-A-11\'s insert E 112\'-1 3/4" (L-A-14; their distance, 4\'-9", and a 3 1/2" T, 8 lb: ASSUMED), to B3 for now';
   for (const s of [-1, 1]) {
-    const x = cwX + s * i(28.5); rail([x, cwZ], [-s, 0], i(3.5), i(2.45), i(0.62), CW);
+    const x = cwX + s * i(28.5); rail([x, cwZ], [-s, 0], i(3.5), i(2.45), i(0.62), CW, s < 0 ? PIT + 1 : PIT /* (its foot on the tie-down channels there) */);
     for (const e of LV) { const z0 = e < 242 ? N0 : wallX(107), y = yOf(e), T = i(0.375); box([x, y - i(2), z0], [x + s * T, y + i(2), cwZ + i(1.75)], 'black_paint', CB, 'bracket'); box([x + s * T, y - i(2), z0], [x + s * i(3), y + i(2), z0 + T], 'black_paint', CB, 'bracket'); }
   }
   // ---------------------------------------------------------------- the tie-down channels, north to south in the pockets, the buffers on them
-  const TD = 'the tie-down channels, in the pit\'s beam pockets about E 112\'-6" (A-A-11 section A "tie down beam", L-A-14 "tie-down channels"; a pair of 12" channels, 20.7 lb: ASSUMED)', z0 = N0 - i(6.5), z1 = S0 + i(6.5), d = 1, tf = i(0.5), tw = i(0.282), bf = i(2.94);
-  for (const s of [-1, 1]) {
-    const x = cx + s * i(5); box([x, PIT + tf, z0], [x + s * tw, PIT + d - tf, z1], 'black_paint', TD, 'tiedown');
+  const TD = 'the tie-down channels, in the pit\'s beam pockets about E 112\'-6" (A-A-11 section A "tie down beam", L-A-14 "tie-down channels"; two pairs of 12" channels, 20.7 lb, 3\'-4" apart: ASSUMED), across the 5\'-6" of the pockets', HALF = i(20), z0 = N0 - i(6.5), z1 = S0 + i(6.5), d = 1, tf = i(0.5), tw = i(0.282), bf = i(2.94);
+  for (const p of [-1, 1]) for (const s of [-1, 1]) {
+    const x = cx + p * HALF + s * i(5); box([x, PIT + tf, z0], [x + s * tw, PIT + d - tf, z1], 'black_paint', TD, 'tiedown');
     for (const y of [PIT, PIT + d - tf]) box([x, y, z0], [x + s * bf, y + tf, z1], 'black_paint', TD, 'tiedown');
   }
-  const BF = 'an oil buffer (L-A-14 section 19-19: two, on the tie-down channels; its size ASSUMED; the sheet\'s pit is 18\' deep, the pit as built 15\')', K0 = (x: number, z: number) => new Kit(w, { o: [x, PIT + d, z], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, BF, 'elev:fe50');
-  for (const [x, z, h, name] of [[cx, carZ, 11.6, 'the car\'s'], [cx, cwZ, 11.6, 'the counterweight\'s']] as const) {
+  const BF = 'an oil buffer (L-A-14 section 19-19: on the tie-down channels; two under the car, two under the counterweight, as the shuttles\' of L-A-2; its size ASSUMED; the sheet\'s pit is 18\' deep, the pit as built 15\')', K0 = (x: number, z: number) => new Kit(w, { o: [x, PIT + d, z], z: [1, 0, 0], y: UP, d: [0, 0, 1] }, BF, 'elev:fe50');
+  for (const [x, z, h, name] of [-1, 1].flatMap(p => [[cx + p * HALF, carZ, 11.6, 'the car\'s'], [cx + p * i(14), cwZ, 11.6, 'the counterweight\'s']] as [number, number, number, string][])) {
     const K = K0(x, z), r = name[4] === 'c' && name.length < 11 ? i(5) : i(4); K.fine = true;
-    K.box(-i(8), 0, -i(7), i(8), i(0.75), i(7), 'black_paint', `${name}: its base plate`, 'buffer');
+    const bh = r > i(4.5) ? i(8) : i(7.5); K.box(-bh, 0, -i(7), bh, i(0.75), i(7), 'black_paint', `${name}: its base plate`, 'buffer');
     K.turn([0, 0, 0], 'y', [[i(0.75), r + i(1.4)], [i(1.75), r + i(1.4)], [i(1.75), r], [h * 0.56, r], [h * 0.56, r + i(0.8)], [h * 0.56 + i(1.5), r + i(0.8)]], 'black_paint', `${name}: its cylinder`, 'buffer');
     K.turn([0, 0, 0], 'y', [[h * 0.56 + i(1.5), r * 0.62], [h - i(2), r * 0.62]], 'steel', `${name}: its plunger`, 'buffer');
     K.turn([0, 0, 0], 'y', [[h - i(2), r], [h - i(1), r], [h, r * 0.9]], 'black_paint', `${name}: its striker, rubber on a plate`, 'buffer');
   }
-  // the compensating sheave between the buffers (v2.15.19)
-  // (v2.16.0: 5 3/8" farther north than the buffers' middle, so that the counterweight's fall clears the platform's back edge by 3")
-  compSheave(w, cx, PIT + d, COMP[1] - i(14), yOf(242) - i(8.125), TOP);
+  // the compensating wheel between them, on plates across to the inner channels
+  wheel(w, { K: new Kit(w, { o: [cx, 0, carZ], z: [1, 0, 0], y: UP, d: [0, 0, -1] }, 'the compensating wheel (Manual No. 20, figures 1.12 and 1.13; as the shuttles\' of Roger Morse\'s photographs; its width by the ropes\' falls, its make ASSUMED)', 'elev:fe50'), of: 'freight elevator 50',
+    C: 0, vm: carZ - cwZ, YA: AXLE, PT: 227 + d, tops: [242 - i(19.25), SHAFT_TOP], slant: null, reach: i(16.4), mat: 'black_paint', carTag: 'carrope', bars: near => { const u = near ? 1 : -1; return [[u * HALF, 0, i(5.05)], [u * i(14), carZ - cwZ, i(4.05)]]; } });
   // the rung ladder to the car's buffer (L-A-14 note A; A-A-11: "iron ladder to buffer"), leaning on its cylinder from the south
   const y0 = PIT + d, a: P2 = [S0 - 0.9, y0], b: P2 = [carZ + i(5) + i(1.6), y0 + 6.2], len = Math.hypot(b[0] - a[0], b[1] - a[1]), up: V3 = [0, (b[1] - a[1]) / len, (b[0] - a[0]) / len], out: V3 = [0, -up[2], up[1]];
-  const R = new Kit(w, { o: [cx, a[1], a[0]], z: [1, 0, 0], y: up, d: out }, 'the iron rung ladder to the buffer (L-A-14 note A, A-A-11 plan below 242\'-0"; its place and size ASSUMED)', 'elev:fe50');
+  const R = new Kit(w, { o: [cx - HALF, a[1], a[0]], z: [1, 0, 0], y: up, d: out }, 'the iron rung ladder to the buffer (L-A-14 note A, A-A-11 plan below 242\'-0"; its place and size ASSUMED)', 'elev:fe50');
   for (const s of [-1, 1]) R.box(s * i(6.5), i(0.6), -i(0.75), s * i(6.875), len, i(0.75), 'black_paint', 'a side bar', 'ladder');
   for (let y = i(12); y < len - i(3); y += i(12)) R.turn([0, y, 0], 'z', [[-i(6.5), i(0.375)], [i(6.5), i(0.375)]], 'black_paint', 'a rung', 'ladder');
   // the pit's light (E-A-2: R, circuit ERPCSL5A-8): a lampholder on the east wall, over the ladder's side
-  const P = new Kit(w, { o: [pit(107.25), yOf(237), 3.16], z: [0, 0, 1], y: UP, d: [1, 0, 0] }, 'E-A-2 rev 1: R, circuit ERPCSL5A-8, in the pit (its height ASSUMED)', 'arch:light');
+  const P = new Kit(w, { o: [pit(107.25) - i(1.7), yOf(237), 3.16], z: [0, 0, 1], y: UP, d: [1, 0, 0] }, 'E-A-2 rev 1: R, circuit ERPCSL5A-8, in the pit (its height ASSUMED)', 'arch:light');
   // (v2.15.24, the user: "i think where you put it now is supposed to be a receptacle for the sump pump".  E-A-2 has all three: R in the middle of the shaft at N 100'-4", where the car runs: here on the wall
   // beside that spot; the pump's duplex receptacle on this wall at N 101'-11", 12" over El 242 (note 11); a switch with a single receptacle in the southeast corner, N 97'-10")
-  lampholder(P, 'd');
-  device(w, [wallX(107.25), yOf(243), wallX(101 + 11 / 12)], [0, 0, 1], [1, 0, 0], 'E-A-2 rev 1, note 11: the sump pump\'s duplex receptacle', ['plug', 'plug']);
-  device(w, [wallX(107.25), yOf(246), wallX(97 + 10 / 12)], [0, 0, 1], [1, 0, 0], 'E-A-2 rev 1: a switch with a single receptacle, for the pit (4\'-0" over the floor: ASSUMED)', ['switch', 'plug']);
-  w.emitter({ c: P.at(0, 0, -i(7.3)), u: [0, 0, i(1)], v: [0, i(1), 0], n: [-1, 0, 0], lumens: 1600, color: [1.25, 0.93, 0.7], circuit: 'ERPCSL5A-8', src: 'E-A-2 rev 1: R' });
+  P.box(-i(2.04), -i(2.04), 0.002, i(2.04), i(2.04), i(1.7), 'conduit_paint', 'its outlet box, 4", on the wall', 'box'); lampholder(P, 'd');
+  { const K = front(w, [wallX(107.25) - i(2), yOf(243), 1.775], [-1, 0, 0], 'E-A-2 rev 1, note 11: the sump pump\'s duplex receptacle', 'receptacle', 'elec:b6'); K.box(-i(1.4), -i(2.1), -i(2) + 0.002, i(1.4), i(2.1), 0.002, 'conduit_paint', 'its box, on the wall', 'box'); duplex(K, 0, 0, 0.002); }
+  // (v2.20.16, the user: "one with a non-functioning switch": it works the pit's light, it did not work before)
+  { const K = front(w, [wallX(107.25) - i(2), yOf(246), wallX(97 + 10 / 12)], [-1, 0, 0], 'E-A-2 rev 1: a switch with a single receptacle, for the pit, in reach of the landing and the ladder (4\'-0" over the floor: ASSUMED)', 'switch', 'elec:b6');
+    K.box(-i(2.25), -i(2.3), -i(2) + 0.002, i(2.25), i(2.3), 0.002, 'conduit_paint', 'its box, on the wall', 'box'); toggleSwitch(w, K, -i(1.07), 0, 0.002, "the light in freight elevator 50's pit", 'FE50-PIT-SW', true); duplex(K, i(1.07), 0, 0.002, true); feed(w, 'FE50-PIT', 'FE50-PIT-SW'); feed(w, 'FE50-PIT-SW', 'ERPCSL5A-8'); }
+  w.emitter({ c: P.at(0, 0, -i(7.3)), u: [0, 0, i(1)], v: [0, i(1), 0], n: [-1, 0, 0], lumens: 1600, color: [1.25, 0.93, 0.7], circuit: 'FE50-PIT', src: 'E-A-2 rev 1: R' });
 }

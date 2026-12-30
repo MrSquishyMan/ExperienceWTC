@@ -1,6 +1,8 @@
 """v2.20.14 (the user: "lights n such are missing conduits again"): the conduits of B4's lights, exposed under B3's steel -> data/tower_a/b4_wires.json (src/building/b4_elec.ts draws them)
   Which light is joined to which: E-A-4 rev 1 (12-18-67), read line by line (LINKS below; each end is the light's place on the sheet).  How they run: not on the sheet (it draws them as curves): as a contractor would and the user
   asked at B6 (RULES 164, 167, 189): one plane right under the beams, straight from box to box, a box over each light with a nipple of its own down to it; a bend only where a row changes.
+  v2.20.16 (the user: "the lights all are held up in the air by them. theyd have still been mounted to the ceiling lol"): the conduits and their boxes run beside the lights, each box on a rod of its own from the
+  slab, a flexible whip from it to the light: the light hangs on its stems alone, and is seen to.
   python tools/plans/b4_wires.py <SITE>      (SITE: the folder with tools/plans/mep_check.ts's fine.tsv)"""
 import json, os, re, sys, itertools, collections
 import numpy as np
@@ -21,7 +23,7 @@ LINKS = {
  'ERPC-9': col(-27.9, -80.2, -48.4, -.2) + row(-80, 28, 76.1) + row(-32.2, 28.3, 76) + row(-.5, -75.7, -27.8),
  'ERPC-7': row(15.8, 28.1, 76) + [((-27.8, -.2), (-29.7, 31.7)), ((-29.7, 31.7), (-27.4, 63.5))] + row(63.6, 28.4, 76.3)}
 SITE = sys.argv[1]; A = np.load(os.path.join(SITE, 'b4A.npy')); T = open(os.path.join(SITE, 'b4T.txt'), encoding='utf-8').read().split('\n')
-keep = np.array([not re.search(r'^arch:(paint|b4p|sign)|^elec:b4|:mark|:hanger|fire_comm|^slurry', t) for t in T]) & (A[:, 1] < 273.7) & (A[:, 4] > 270.4); A = A[keep]; T = [t for t, k in zip(T, keep) if k]; OWN = [None] * len(T)
+keep = np.array([not re.search(r'^arch:(paint|b4p|sign)|^elec:b4(?!:conduit)|:mark|:hanger|^slurry', t) for t in T]) & (A[:, 1] < 273.7) & (A[:, 4] > 270.4); A = A[keep]; T = [t for t, k in zip(T, keep) if k]; OWN = [None] * len(T)
 WALL = re.compile(r'^arch:b4w'); BOX = (2 * IN, 271.995, 272.185)      # (a box: half its width, its foot and top)
 CELL = 3; GRID = collections.defaultdict(list); M = 0; A = np.vstack([A, np.zeros((6000, 6))])      # (room for what is laid; the boxes by the 3 ft square of the plan they stand in)
 def cells(x0, z0, x1, z1): return itertools.product(range(int(x0 // CELL), int(x1 // CELL) + 1), range(int(z0 // CELL), int(z1 // CELL) + 1))
@@ -51,7 +53,8 @@ for name, K in LINKS.items():
         kind = 'row' if dz <= .36 else 'jog' if dz < 3 and dx > 10 else 'col' if dx < room - .3 else 'ell'; E_.append([name, i, j, kind])
         if kind == 'row': par[top(('z', i))] = top(('z', j))
         elif kind == 'col': par[top(('x', i))] = top(('x', j))
-span = lambda k, ax: (L[k]['z'] - .2, L[k]['z'] + .2) if ax == 'z' else (L[k]['x'] - (3.9 if L[k]['n'] == 2 else 1.8), L[k]['x'] + (3.9 if L[k]['n'] == 2 else 1.8))
+OFF = (.65, 1.04)      # (how far beside the light's middle its box stands: clear of the housing, near enough for a short whip)
+span = lambda k, ax, g=1: tuple(sorted((L[k]['z'] + g * OFF[0], L[k]['z'] + g * OFF[1]))) if ax == 'z' else (L[k]['x'] - (3.9 if L[k]['n'] == 2 else 1.8), L[k]['x'] + (3.9 if L[k]['n'] == 2 else 1.8))
 G = collections.defaultdict(list); X, Z = {}, {}
 for q in par: G[top(q)].append(q[1])
 EMER = {k for e in E_ if e[0][0] == 'E' for k in e[1:3]}
@@ -66,10 +69,11 @@ def level(p, q, prefer, own=()):
 for ax, S_ in (('z', Z), ('x', X)):
     for g, M in sorted(G.items(), key=lambda q: (not set(q[1]) & EMER, -len(q[1]))):
         if g[0] != ax: continue
-        lo = max(span(k, ax)[0] for k in M); hi = min(span(k, ax)[1] for k in M)
-        if lo > hi: sys.exit(f'no common {ax}: {[(L[k]["x"], L[k]["z"]) for k in M]}')
+        LH = [q for q in ((max(span(k, ax, g_)[0] for k in M), min(span(k, ax, g_)[1] for k in M)) for g_ in ((1, -1) if ax == 'z' else (1,))) if q[0] <= q[1]]
+        if not LH: sys.exit(f'no common {ax}: {[(L[k]["x"], L[k]["z"]) for k in M]}')
         mine = [e for e in E_ if e[3] == ('row' if ax == 'z' else 'col') and e[1] in M]; want = sum(L[k]['x'] + (L[k]['stems'][0][0] * (.8 if L[k]['n'] == 2 else .6)) for k in M) / len(M) if ax == 'x' else sum(L[k]['z'] for k in M) / len(M) + (.17 if set(M) & EMER else -.12); best = None
-        for v in np.arange(lo, hi + 1e-6, .04 if ax == 'z' else .1):
+        sw = [D['wall'][n]['at'][2] for n, c in ((33, (-11.8, -48.4)), (34, (11.2, -48.3))) if ax == 'z' and light(*c) in M]      # (a row that comes to a switch right beside it: on the switch's own line)
+        for v in [v for lo, hi in LH for v in [*np.arange(lo, hi + 1e-6, .04 if ax == 'z' else .1), *(q for q in sw if lo <= q <= hi)]]:
             bad = 0
             for e in mine:
                 a, b = L[e[1]], L[e[2]]; p, q = ((a['x'], v), (b['x'], v)) if ax == 'z' else ((v, a['z']), (v, b['z'])); u, h = level(p, q, 272.137 if set(M) & EMER else 272.12 if ax == 'z' else 272.044); bad += len({T[k] for k in h}) * 10
@@ -78,13 +82,15 @@ for ax, S_ in (('z', Z), ('x', X)):
                 for k in M:
                     bad += (3 if min(abs(v - L[k]['x'] - s) for s, _ in L[k]['stems']) < .32 else 0) + (1 if L[k]['n'] == 2 and abs(v - L[k]['x']) < .35 else 0); b = BOX; lo_, hi_ = np.array([v - b[0], b[1], Z[k] - b[0]]) - .01, np.array([v + b[0], b[2], Z[k] + b[0]]) + .01
                     bad += 8 * len({T[j] for j in near(lo_, hi_)})
-            else:   # (a line of the emergency circuit runs over lights of another: beside their boxes)
+            if ax == 'z':      # (nothing across the whips' way)
+                for k in M: bad += 6 * len({T[j] for j in near(np.array([L[k]['x'] - .3, L[k]['y'] + .35, min(v, L[k]['z'])]), np.array([L[k]['x'] + .3, 272.15, max(v, L[k]['z'])])) if not re.match('arch:light', T[j]) and not WALL.match(T[j])})
+                # (a line of the emergency circuit runs over lights of another: beside their boxes)
                 for e in E_:
                     if e[3] in ('row', 'jog') and e[1] in Z and e[1] not in M and abs(Z[e[1]] - v) < .245 and any(min(L[e[1]]['x'], L[e[2]]['x']) < max(L[f[1]]['x'], L[f[2]]['x']) + 4 and max(L[e[1]]['x'], L[e[2]]['x']) > min(L[f[1]]['x'], L[f[2]]['x']) - 4 for f in mine): bad += 9
-            c = bad + abs(v - want) * (.3 if ax == 'x' else 1)
+            c = bad + (abs(v - want) * .3 if ax == 'x' else abs(abs(v - want) - .75) + sum(5 * min(abs(v - q), .3) for q in sw))
             if best is None or c < best[0]: best = (c, float(v))
         for k in M: S_[k] = round(best[1], 3)
-X[light(-27.8, -.2)] = -30.6      # (west of the condensate main, room to go under it)
+X[light(-27.8, -.2)] = X[light(-27.6, 15.8)] = -30.6      # (west of the condensate main, room to go under it)
 X[light(12.2, 15.8)] = X[light(10.7, 28.2)] = 8.42      # (west of the sprinklers' line 38)
 X[light(93.3, -92.5)] = 94.1      # (beside its stem)
 X[light(28.1, -16.4)] = 27.3      # (clear of column 606's block)
@@ -245,7 +251,7 @@ a, b = at(54, F), at(52, F); wall('round the east side: the pit of elevators 7 a
 c, q = CEIL[18]['at'], at(45, F); wall("closet C's light", [(c[0], q[1] + SBOX, q[2]), (c[0], 271.85, q[2]), (c[0], 272.12, q[2] - .27), (c[0], c[1] - F, q[2] - .27), (c[0], c[1] - F, c[2] + LB)])
 c, q = CEIL[19]['at'], at(44, F); wall("the closet's light", [(c[0], q[1] + SBOX, q[2]), (c[0], c[1] - F, q[2]), (c[0], c[1] - F, c[2] + LB)])
 for n, w in enumerate(W_):      # (the storage's receptacles: E-A-4 has their conduit "concealed in floor", long dashes: up out of it)
-    if w['kind'] == 'duplex': q = at(n, F); wall(f'up out of the floor: receptacle {n}', [(q[0], 264, q[2]), (q[0], q[1] - SBOX, q[2])])
+    if False and w['kind'] == 'duplex': q = at(n, F); wall(f'up out of the floor: receptacle {n}', [(q[0], 264, q[2]), (q[0], q[1] - SBOX, q[2])])
 print(len(E_) + len(MORE) + len(HOME), 'links,', len(bad), 'without a way;', sum(len(P) > 2 for _, P in OUT), 'not dead straight,', sum(any(abs(a[1] - b[1]) > .15 for a, b in zip(P, P[1:])) for _, P in OUT), 'over or under something;', len(DOWN), 'along walls')
 def clean(P):
     """without the points that lie on a straight line"""
@@ -254,6 +260,10 @@ def clean(P):
         u, v = np.subtract(b, Q[-1]), np.subtract(c, b)
         if np.linalg.norm(u) > 1e-6 and np.linalg.norm(np.cross(u, v)) > 1e-5 * np.linalg.norm(u) * np.linalg.norm(v): Q.append(b)
     return Q + [P[-1]]
+def rod(k):
+    """how high the rod of a box goes: to the slab or the beam's concrete right over it; None where something else is over it (its conduits' hangers hold it)"""
+    m = [j for j in near(np.array([X[k] - .04, BOX[2] + .01, Z[k] - .04]), np.array([X[k] + .04, 274, Z[k] + .04])) if not T[j].startswith(('run:', 'box:'))]; j = min(m, key=lambda j: A[j][1], default=None)
+    return round(float(A[j][1]), 4) if j is not None and re.match(r'arch:b3|str:b3', T[j]) and A[j][1] > BOX[2] + .05 else None
 num = lambda P: [[round(float(v), 4) for v in p] for p in clean(P)]
-json.dump({'src': 'tools/plans/b4_wires.py (E-A-4 rev 1: which light is joined to which; the ways ASSUMED)', 'box': [round(v, 4) for v in BOX], 'lights': [[k, X[k], Z[k]] for k in N], 'vt': [[k, X[2000 + k], Z[2000 + k]] for k in range(18)],
+json.dump({'src': 'tools/plans/b4_wires.py (E-A-4 rev 1: which light is joined to which; the ways ASSUMED)', 'box': [round(v, 4) for v in BOX], 'lights': [[k, X[k], Z[k], rod(k)] for k in N], 'vt': [[k, X[2000 + k], Z[2000 + k]] for k in range(18)],
            'walls': [[X[1000 + n], Z[1000 + n], n] for n in [*SW, 40, 41]], 'free': [[X[3040], Z[3040]]], 'runs': [[n, num(P)] for n, P in OUT], 'down': [[n, num(P)] for n, P in DOWN]}, open(os.path.join(ROOT, 'data/tower_a/b4_wires.json'), 'w', encoding='utf-8', newline='\n'), indent=0)

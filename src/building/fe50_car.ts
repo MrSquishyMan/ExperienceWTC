@@ -226,9 +226,9 @@ export function buildCar(w: World, o: { x: number; front: number; top: number; p
   // ---------------------------------------------------------------- under the car: the travelling cables, the compensating ropes' hitch, the alarm bell; the governor's rope beside it
   const U = kit('ASSUMED: under the car', 'under'), yb = -floor - 6;
   U.turn([i(-24), i(yb), i(20)], 'y', [[-i(2.4), i(3)], [-i(0.4), i(3)], [0, i(1.2)]], 'sign_red', 'the alarm bell under the car (Manual No. 20, p. 2-8)', 'bell'); box(U, [-24.6, yb, 21.8], [-23.4, yb + 6, 22], BK, 'the bell\'s bracket', 'bell');
-  // (the two compensating ropes come up under it: their hitch hangs between two of the frame's channels)
+  // (the two compensating ropes come up to the middle of its safety plank, v2.20.16)
   const [cx, cd] = [(o.comp[0] - O[0]) * 12, (O[2] - o.comp[1]) * 12], V = kit('Manual No. 20, figure 1.13; ASSUMED', 'under');
-  box(V, [cx - 2.4, yb - 0.75, cd - 1.6], [cx + 2.4, yb, cd + 1.6], BK, 'the compensating ropes\' hitch plate', 'comp'); box(V, [-half + 2, yb, cd - 1.6], [half - 2, yb + 0.5, cd + 1.6], BK, 'the bar that carries the hitch, across the frame', 'comp');
+  { const pk = CAR.foot - 1; box(V, [cx - 3.2, pk - 0.75, cd - 3.2], [cx + 3.2, pk, cd + 3.2], BK, 'the compensating ropes\' hitch plate, under the safety plank', 'comp'); for (const e of [-1, 1]) for (const d of [-2.4, 2.4]) V.turn([i(cx + e * 2.4), 0, i(cd + d)], 'y', [[i(pk - 1.2), i(0.55)], [i(pk - 0.75), i(0.55)]], BK, 'its nut', 'comp'); }
   // two travelling cables: from a hanger under the car down in a loop and up the shaft's west side, to a box half way up the building
   const TC = 'a travelling cable (Manual No. 20, p. 4-18: "suspended cables"; its size and place ASSUMED)', rl = 8.6;
   for (const e of [0, 1]) {

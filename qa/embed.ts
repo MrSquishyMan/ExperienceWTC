@@ -47,5 +47,9 @@ export const EMBED: [RegExp, RegExp, string][] = [
   [/^arch:path:wall/, /^(arch:path:wall|arch:fdn:(enc|pier|gradebeam)|col:|fdn:(plate|grillage|anchor)|towerB:(wall|corner))/, 'the PATH side\'s walls, their columns\' bases and fireproofing, round the steel (the posts\' base angles, the perimeter\'s girders at the top) and the encasements (v2.1.10)'],
   [/^arch:path:(ballast|floor)/, /^col:/, 'the PATH side\'s fill and floor round the perimeter columns\' inner plates (v2.1.9)'],
   [/^arch:path:ballast/, /^towerB:wall/, 'the braces\' feet (El 240\'-8") in the ballast between the tracks, where the curbs were cut back (v2.1.16)'],
+  [/^elec:b4:wire:floor:/, /^arch:b4:(slab|pad)$/, 'the receptacles\' conduits cast in B4\'s slab, "conduit run concealed in floor" (E-A-1, E-A-4 rev 1); never through steel (v2.20.16)'],
+  [/^plumb:b6:buried:/, /^(fdn:(backfill|filter)|terrain:rock)$/, 'the drains laid in the ground: rock trenches 1\'-10" wide, filled again (R-72, P-J-2 rev 3; v2.20.16)'],
+  [/^plumb:b6:buried:/, /^(arch:fdn:enc:\d+|fdn:strip|fdn:footing:\d+)$/, 'the same drains through the concrete: cast in the columns\' encasements over their plates, in a sleeve through the outer footing (P-J-2: 12" sleeve); never through steel (v2.20.16)'],
+  [/^plumb:b6:buried:/, /^plumb:b6:buried:/, 'their joints: a cast iron wye and a hub are one piece with the line they stand in; that no line runs through another elsewhere is checked where they are laid (tools/plans/p_j_2.py; v2.20.16)'],
 ];
 export const embedded = (a: string, b: string) => EMBED.some(([p, q]) => (p.test(a) && q.test(b)) || (p.test(b) && q.test(a)));

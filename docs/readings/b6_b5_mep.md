@@ -24,7 +24,7 @@ One table for each trade, made by a script from the readings; the builders read 
 - `tools/plans/b6_plumb.py` -> `b6_plumb.json`: 34 lines, 19 valves; `src/building/b6_plumb.ts`: the pumps, the drains, 8 hose bibbs that turn.
 - **The ways:** the plans give the risers and the columns, no heights and no routes between.  They were found with `tools/plans/route3d.mjs` (a search on a 3" grid through everything that is built), square to the building, high under B4's floor.
 - **The south pit's pump** stands in the pit's sump, south-west, where SCA-1's detail 8-AB4-3A has it; P-A-2 and E-A-2 draw it in the north-west corner.
-- Under the slab (drains, waste, vents) is another contract (P-A-2, note 2).
+- **Under the slab (v2.20.16):** another contract (P-A-2, note 2): **P-J-2 rev 3**, zone J, sub-level 5: drains, soil, waste and vents with their centre line elevations; `tools/plans/p_j_2.py`.  B4's mop basin drains by column 903's 3" waste down into it.
 
 ## v2.17.2: power and lighting
 | What | Sheets | Table | Builder |

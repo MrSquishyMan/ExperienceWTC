@@ -23,6 +23,7 @@
 #include "WTCAudio.h"
 #include "WTCDoor.h"
 #include "WTCSettings.h"
+#include "WTCWater.h"
 #include "WTCSite.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogWTCPlant, Log, All);
@@ -84,7 +85,7 @@ void AWTCPlant::BeginPlay()
 		C->RegisterComponent();
 		const FVector Up = FVector::CrossProduct(V.Out, V.Side).GetSafeNormal();
 		const float S = FMath::Abs(V.Speed); const bool bIn = V.Speed < 0.f;
-		const int32 Count = bSteam ? 110 : FMath::Clamp(FMath::RoundToInt32(4.0 * V.Half.X * V.Half.Y / (FT * FT) * PER_SQFT), 24, 120);
+		const int32 Count = bWater ? 0 /* (v2.20.16: WTCWater draws what runs out of a tap) */ : bSteam ? 340 : FMath::Clamp(FMath::RoundToInt32(4.0 * V.Half.X * V.Half.Y / (FT * FT) * PER_SQFT), 24, 120);
 		for (int32 K = 0; K < Count; ++K)
 		{
 			// (out of a supply they fly on and slow down; into a return they gather from around it)
@@ -92,10 +93,10 @@ void AWTCPlant::BeginPlay()
 			const FVector P = V.At + V.Side * A + Up * B + V.Out * 1.5;
 			const FVector Way = (V.Out + V.Side * R.FRandRange(-0.18f, 0.18f) + Up * R.FRandRange(-0.18f, 0.18f)).GetSafeNormal() * (S * R.FRandRange(0.6f, 1.05f) * (bIn ? -1.f : 1.f));
 			const int32 I = C->AddInstance(FTransform(FQuat::Identity, P, FVector(1.e-4)), true);
-			const float D[5] = { static_cast<float>(Way.X), static_cast<float>(Way.Y), static_cast<float>(Way.Z), R.FRand(), bSteam ? R.FRandRange(26.f, 46.f) : bWater ? R.FRandRange(0.7f, 1.5f) : R.FRandRange(0.3f, 0.65f) };   // (v2.20.11: the dust under half of what it was, the water's drops as before: beside a lamp the specks looked like leaks of light)
+			const float D[5] = { static_cast<float>(Way.X), static_cast<float>(Way.Y), static_cast<float>(Way.Z), R.FRand(), bSteam ? R.FRandRange(24.f, 62.f) : R.FRandRange(0.3f, 0.65f) };   // (v2.20.11: the dust under half of what it was, the water's drops as before: beside a lamp the specks looked like leaks of light)
 			C->SetCustomData(I, MakeArrayView(D, 5));
 		}
-		C->SetCustomPrimitiveDataFloat(0, 0.f); C->SetCustomPrimitiveDataFloat(1, bWater ? 1.f : 0.f);
+		C->SetCustomPrimitiveDataFloat(0, 0.f); C->SetCustomPrimitiveDataFloat(1, 0.f);
 		C->SetVisibility(false);
 		Air.Add(C);
 	}
@@ -174,6 +175,7 @@ bool AWTCPlant::IsLit(FName C) const
 	if (C == TEXT("FA-TROUBLE")) return !IsFed(TEXT("FA-POWER"));   // (the panel has lost its current; its batteries keep it at work)
 	if (const TObjectPtr<AWTCDoor>* D = ById.Find(C); D && IsAlarmKind(*D)) return InAlarm(*D);
 	// v2.18.2: a motor's pilot light: it burns while the motor runs (one that stands on another level: while it is fed)
+	if (C.ToString().StartsWith(TEXT("RUN-SUMP-"))) { const AWTCWater* Wt = AWTCWater::Of(GetWorld()); return Wt && Wt->IsPumping(C) && IsFed(C); }   // (v2.20.16: water in its pit)
 	if (const FString T = C.ToString(); T.StartsWith(TEXT("RUN-"))) if (const FName U(*T.Mid(4)); Speed.Contains(U)) return Runs(U);
 	return IsFed(C);
 }
@@ -530,7 +532,7 @@ FString AWTCPlant::Says(const AWTCDoor* D) const
 	if (M.Num() > 1) { int32 N = 0; for (const FName& U : M) N += Runs(U) ? 1 : 0; return FString::Printf(TEXT("%d machines hang on it, %d run"), M.Num(), N); }
 	const FString One = (*H)[0].ToString(); const bool bFed = IsFed((*H)[0]);
 	if (One.StartsWith(TEXT("FILTER "))) return bFed ? TEXT("the filter's drive is live") : TEXT("the filter's drive is dead");
-	if (One.StartsWith(TEXT("SUMP "))) return bFed ? TEXT("the pump waits for its float") : TEXT("the pump cannot start");
+	if (One.StartsWith(TEXT("SUMP "))) { const AWTCWater* Wt = AWTCWater::Of(GetWorld()); const FName Lamp(*(TEXT("RUN-SUMP-") + (One.StartsWith(TEXT("SUMP F")) ? FString(TEXT("FE50")) : One.Mid(5)))); return !bFed ? TEXT("the pump cannot start") : Wt && Wt->IsPumping(Lamp) ? TEXT("the pump runs: water in its pit") : TEXT("the pump waits for its float"); }
 	{	// v2.20.13: one switch, several circuits of lamps
 		int32 All = 0, Lit = 0, None = 0; for (const FName& K : *H) if (const FLamps* L = Circuits.Find(K); L && !L->Lights.IsEmpty()) { All += L->Lights.Num(); if (L->bOn) ++Lit; } else ++None;
 		if (All && !None && H->Num() > 1) return FString::Printf(TEXT("%d lights %s"), All, Lit == H->Num() ? TEXT("burn") : Lit ? TEXT("hang on it, part of them burn") : TEXT("are dark"));

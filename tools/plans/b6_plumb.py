@@ -2,7 +2,8 @@
 drains and hose bibbs by src/building/b6_plumb.ts).
 Places: P-A-2 rev 4 and P-A-3 rev 6 (risers, columns, sizes); the station: P-A-68 rev 6; materials P-A-1, the sump pumps P-A-94 rev 5.  No sheet gives a height or the way round what stands between:
 the ways were found with tools/plans/route3d.mjs, square to the building, high under B4's floor, clear of all that is built (ASSUMED).  Points: x, El, z."""
-import json
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import p_j_2
 OUT = []
 P2, P3, P68, P94 = 'P-A-2 rev 4', 'P-A-3 rev 6', 'P-A-68 rev 6', 'P-A-94 rev 5'
 WHERE = f'{P2}, {P3} (its height and its way round the ducts ASSUMED)'
@@ -69,12 +70,15 @@ pipe('3" waste by column 903', 'W', 3, [(-25.395, F, 22.7), (None, 258.5, None),
 SUMPS = [dict(n='north condensate pit', at=[8.1, -91.5], el=235.25, gpm=30, hp='1/2', unit='SP-S5-1'), dict(n='south condensate pit', at=[-13.9, 88.6], el=235.25, gpm=30, hp='1/2', unit='SP-S5-2'), dict(n="Freight Elevator 50's pit", at=[-4.8958, -.2083], el=225.8333, gpm=20, hp='1/3', unit='SP-FE50')]
 DRAINS = []
 for s, spill, y, id in ((SUMPS[0], 5.6, 243.45, 'SD-N'), (SUMPS[1], -16.4, 243.45, 'SD-S')):
-    x, z = s['at'][0], round(s['at'][1] + 6.2 / 12, 4); DRAINS.append([spill, F, z])
+    x, z = s['at'][0], round(s['at'][1] + 6.2 / 12, 4); DRAINS.append([spill, F, z, 'B', 3])
     pipe(f"1 1/2\" sump pump discharge, {s['n'].split()[0]}", 'SD', 1.5, [(x, s['el'] + .75, z), (None, y, None), (spill, None, None), (None, 242.25, None)], src=f'{P2}: "sump pump discharge, spill to F.D."; {P94}', end='spill', fits=[[0, 3.6, 'check']], valves=[gate(0, 5.0, E_, id, f"sump pump discharge, {s['n']}", high=7)])
 z = round(SUMPS[2]['at'][1] + 6.2 / 12, 4)
-pipe('1 1/4" sump pump discharge, F.E. 50', 'SD', 1.25, [(-4.8958, 225.8333 + .75, z), (None, 228.6, None), (None, None, -1.5), (-3.91, None, None), (None, 240.4, None), (-3.764, None, None)], src=f'{P94}: 20 gpm, 25 ft, 1/3 hp; its way out through the pit\'s wall to the drain under the slab ASSUMED', r=1.0, end='flange', fits=[[3, 3.0, 'check']], valves=[gate(3, 4.4, N_, 'SD-FE50', "sump pump discharge, Freight Elevator 50's pit", high=7)])
+# (v2.20.16: P-J-2 rev 3: out of the pit to the east, north, up and "2" W. spill to F.D." in the space beside the shaft)
+pipe('1 1/4" sump pump discharge, F.E. 50', 'SD', 1.25, [(-4.8958, 225.8333 + .75, z), (None, 228.6, None), (None, None, -1.5), (-3.91, None, None), (None, 240.4, None), (-2.85, None, None), (None, None, -3.42), (None, 243.2, None), (-2.3, None, None), (None, 242.25, None)], src=f'{P94}: 20 gpm, 25 ft, 1/3 hp; P-J-2 rev 3: spill to the floor drain beside the shaft (its heights ASSUMED)', r=.6, end='spill', fits=[[3, 3.0, 'check']], valves=[gate(3, 4.4, N_, 'SD-FE50', "sump pump discharge, Freight Elevator 50's pit", high=7)])
+# ---- v2.20.16 (the user: "make sure the drain line of that jan closet tub has a proper destination"): everything under the slab: tools/plans/p_j_2.py
+OUT += p_j_2.lines(lambda kind, x, zz, size: DRAINS.append([round(x, 4), F, round(zz, 4), kind, size]))
 
 BIBBS = [dict(n=f'by column {c}', at=[x, 245.0, z], way=w, id=f'HB-{c}') for c, x, z, w in ((1102, -51.1, -72.6, N_), (1105, 8.9, -72.6, N_), (1108, 68.9, -72.6, N_), (1201, -68.9, 72.6, S_), (130, 1.9, -101.7, S_), (327, 8.1, 101.7, N_), (309, 71.65, 101.7, N_), (807, 67.2, 5.5, E_))]
 if __name__ == '__main__':
     ids = [v['id'] for q in OUT for v in q['valves']]; assert len(set(ids)) == len(ids)
-    json.dump(dict(src='tools/plans/b6_plumb.py', pipes=OUT, sumps=SUMPS, drains=DRAINS, bibbs=BIBBS), open('data/tower_a/b6_plumb.json', 'w'), indent=1); print(len(OUT), 'pipes,', len(ids), 'valves')
+    json.dump(dict(src='tools/plans/b6_plumb.py', pipes=OUT, sumps=SUMPS, drains=DRAINS, bibbs=BIBBS), open('data/tower_a/b6_plumb.json', 'w', newline='\n'), indent=1); print(len(OUT), 'pipes,', len(ids), 'valves')

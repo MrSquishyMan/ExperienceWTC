@@ -25,6 +25,9 @@ import { isCover } from './cover_view';
 export interface Built { group: THREE.Group; dynamic: Map<number, THREE.Mesh>; /** v2.19.10: the lamps by their circuit (each a mesh of its own, that its breaker can darken it) */ lamps: Map<string, THREE.Mesh[]>; drawCalls: number; tris: number }
 /** ft: a solid smaller than this across is a small plate, drawn only within the detail distance */
 export const DETAIL = 1.5;
+/** v2.20.16: once a still mesh has been drawn its points are on the graphics card: the page's own copy of them (1.9 GB in all) goes */
+const none = () => {}, freed = function (this: THREE.Object3D) { const u = this.userData as { drawn?: number }; if ((u.drawn = (u.drawn ?? 0) + 1) < 4) return; const g = (this as THREE.Mesh).geometry;   // (not in its first pictures: the card may still be taking it)
+  for (const a of [...Object.values(g.attributes), g.index]) if (a && 'array' in a) { const T = (a as THREE.BufferAttribute).array.constructor as new (n: number) => THREE.TypedArray; (a as THREE.BufferAttribute).array = new T(0); } this.onAfterRender = none; };
 /** put a moving solid's mesh where its solid is (position + full orientation) */
 export function placeMesh(m: THREE.Object3D, s: Solid): void {
   const B = s.basis, M = new THREE.Matrix4().makeBasis(new THREE.Vector3(...B[0]), new THREE.Vector3(...B[1]), new THREE.Vector3(...B[2]));
@@ -233,7 +236,7 @@ export function buildDevMeshes(world: World): Built {
   for (const [key, B] of by) {
     if (!B.ni && !B.words) continue;
     const [place, g, d, , inn, lamp, coat] = key.split('|'), layer = place.split('>')[0], m = meshOf(B, g ? glass : solid);
-    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.own = place.replace('>', '|'); m.userData.detail = d === 'd'; m.userData.inner = inn; m.userData.coated = coat === 'c'; if (g) m.renderOrder = 10; if (lamp) { m.name += ':' + lamp; let L = lamps.get(lamp); if (!L) lamps.set(lamp, (L = [])); L.push(m); }
+    m.name = 'dev:' + layer; m.userData.layer = layer; m.userData.own = place.replace('>', '|'); m.userData.detail = d === 'd'; m.userData.inner = inn; m.userData.coated = coat === 'c'; m.updateMatrix(); m.matrixAutoUpdate = false; if (!g) m.onAfterRender = freed; if (g) m.renderOrder = 10; if (lamp) { m.name += ':' + lamp; let L = lamps.get(lamp); if (!L) lamps.set(lamp, (L = [])); L.push(m); }
     group.add(m); tris += B.ni / 3;
   }
   const lm = new THREE.LineBasicNodeMaterial({ name: 'dev:edges', color: 0x4a4a46 });

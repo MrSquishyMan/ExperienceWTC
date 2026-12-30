@@ -14,9 +14,13 @@ interface Bibb { n: string; at: V3; way: V3; id: string }
 
 export function buildPlumb(w: World): string {
   for (const s of D.sumps as unknown as Sump[]) sump(w, s); for (const b of D.bibbs as unknown as Bibb[]) bibb(w, b);
-  for (const [x, el, z] of D.drains as unknown as V3[]) {   // (a floor drain with a funnel: the discharge spills into it, seen)
-    const K = new Kit(w, { o: [x, yOf(el), z], z: [0, 0, 1], y: [0, 1, 0], d: [1, 0, 0] }, 'P-A-2 rev 4: "spill to F.D." (the drain itself under another contract; its form ASSUMED)', 'plumb:b6:drain');
-    K.turn(O, 'y', [[0, i(4)], [i(0.12), i(4)]], 'cast_iron', "the floor drain's rim", 'drain'); K.turn(O, 'y', [[i(0.12), i(2.6)], [i(0.16), i(2.6)]], 'black_paint', 'the dark of its strainer', 'drain'); for (let k = -2; k <= 2; k++) K.box(-Math.sqrt(9 - k * k) / 12, i(0.16), k * i(1) - i(0.16), Math.sqrt(9 - k * k) / 12, i(0.24), k * i(1) + i(0.16), 'cast_iron', 'its strainer', 'drain');
+  // v2.20.16: all of P-J-2 rev 3's floor drains; a hole in the slab under each, its body in it, the pipe up into that (tools/plans/p_j_2.py)
+  for (const s of D.sumps as unknown as Sump[]) w.sumps.push({ unit: `RUN-SUMP-${/^F/.test(s.n) ? 'FE50' : /^n/.test(s.n) ? 'north' : 'south'}`, at: [s.at[0], yOf(s.el), s.at[1]], gpm: s.gpm });
+  for (const [x, el, z, kind, size] of D.drains as unknown as [number, number, number, string, number][]) {
+    w.drains.push([x, yOf(el), z]);
+    const K = new Kit(w, { o: [x, yOf(el), z], z: [0, 0, 1], y: [0, 1, 0], d: [1, 0, 0] }, `P-J-2 rev 3: ${size}" floor drain "${kind}" (its form ASSUMED)`, 'plumb:b6:drain'), R = size / 2 + 2.5, S = R - 1.4;
+    K.turn(O, 'y', [[0, i(R)], [i(0.12), i(R)]], 'cast_iron', "the floor drain's rim", 'drain'); K.turn(O, 'y', [[i(0.12), i(S)], [i(0.16), i(S)]], 'black_paint', 'the dark of its strainer', 'drain');
+    for (let k = -2; k <= 2; k++) { const u = k * S * 0.385, h = Math.sqrt((S * 1.15) ** 2 - u * u) / 12; K.box(-h, i(0.16), i(u) - i(0.16), h, i(0.24), i(u) + i(0.16), 'cast_iron', 'its strainer', 'drain'); }
   }
   return `${D.sumps.length} sump pumps, ${D.bibbs.length} hose bibbs`;
 }

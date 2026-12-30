@@ -9,6 +9,7 @@
 //   unreal/import/site.json  the materials (flat PBR values), the fixtures (rectangles in lumens), the sun for 2001-09-11 08:00 EDT, the
 //                            spawn and the benchmark's six stops, all in the same metres and axes
 // Nothing here is hand-placed: everything comes from the world model (src/), as the browser viewer's meshes do.
+import { gatesOf } from '../../src/world/water';
 import NET from '../../data/tower_a/b6_net.json';
 import DUCTS from '../../data/tower_a/b6_ducts.json';
 import PIPES from '../../data/tower_a/b6_pipes.json';
@@ -56,7 +57,7 @@ const PBR: Record<string, { base: V3; rough: number; metal?: number; alpha?: num
   lamp: { base: [0.90, 0.91, 0.92], rough: 0.3 }, lamp_lens: { base: [0.80, 0.78, 0.66], rough: 0.4 }, lamp_lens_m: { base: [0.80, 0.78, 0.66], rough: 0.4 }, lamp_lens_e: { base: [0.76, 0.73, 0.60], rough: 0.45 }, sign_cream: { base: [0.78, 0.72, 0.50], rough: 0.5 }, sign_red: { base: [0.45, 0.02, 0.025], rough: 0.5 }, exit_red: { base: [0.45, 0.02, 0.025], rough: 0.4 },
   rigid_insul: { base: [0.50, 0.57, 0.64], rough: 0.9 }, rail: { base: [0.30, 0.18, 0.11], rough: 0.75, metal: 0.4 },
   timber: { base: [0.12, 0.095, 0.075], rough: 0.85 }, porcelain: { base: [0.44, 0.36, 0.29], rough: 0.25 },
-  glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 },
+  glass: { base: [0.84, 0.87, 0.85], rough: 0.05, alpha: 0.15 }, water_dirty: { base: [0.085, 0.082, 0.07], rough: 0.06 },   // (v2.20.16: the grey water in a mop bucket)
   // v2.18.0: the machine rooms' paints, after the photographs (docs/readings/b6_b5_mep.md)
   lens_amber: { base: [0.11, 0.024, 0.012], rough: 0.3 }, lens_milk: { base: [0.27, 0.262, 0.235], rough: 0.25 },   // (v2.19.1: white plexiglas with its lamp out)
   chw_green: { base: [0.022, 0.235, 0.115], rough: 0.45 }, steam_red: { base: [0.5, 0.085, 0.04], rough: 0.5 }, casing_cream: { base: [0.56, 0.46, 0.285], rough: 0.5 }, equip_blue: { base: [0.105, 0.145, 0.225], rough: 0.5 }, conduit_paint: { base: [0.27, 0.28, 0.285], rough: 0.42 },
@@ -311,6 +312,13 @@ const zones = ZONES.zones.map(z => ({ kind: z.kind, min: toUE([z.x0, z.y0 - 302,
 // (v2.19.8, the user's 13a: the dust at a grille, the water at a bibb are shown and hidden with their own unit)
 const vents = w.vents.map(v => ({ unit: v.unit, layer: nameOf(/^HB-/.test(v.unit) ? 'plumb:b6:hb' : /-JAN$/.test(v.unit) ? 'plumb:b4:faucet' : /^SV-/.test(v.unit) ? 'mech:pipe:3_vent' : `mech:duct:${v.unit}`), at: toUE(v.at), out: [v.out[0], v.out[2], v.out[1]], side: [v.side[0], v.side[2], v.side[1]], half: v.half.map(h => h * 30.48), speed: v.v * 30.48 }));
 const heads = w.heads.map(h => ({ at: toUE(h.at), out: [h.dir[0], h.dir[2], h.dir[1]], land: toUE(h.land), needs: h.needs, label: h.label, layer: nameOf(h.tag) }));   // v2.20.15: the sprinklers (WTCWater)
+// v2.20.16: where water leaves a floor and where a door lets it by (src/world/water.ts); what one takes in hand: its pieces a mesh for each material about its foot
+const water = { drains: w.drains.map(p => ({ unit: '', at: toUE(p), size: 0 })), sumps: w.sumps.map(s => ({ unit: s.unit, at: toUE(s.at), size: s.gpm })), gates: gatesOf(w).map(g => ({ unit: String(g.door), at: toUE(g.at), size: g.r * 30.48 })) };
+const items = w.items.map((r, i) => {
+  const by = new Map<string, Grow>(), roles: string[] = [];      // (a mesh for each material of each of its parts: what moves by itself is turned by itself)
+  for (const { s, o, role } of [...r.parts, ...(r.aside ?? []).flatMap(a => a.w.solids.map(q => ({ s: q, o: q.c, role: a.role })))]) { onDoors.add(s); if (!s.faces) continue; if (!PBR[s.mat]) unknown.add(s.mat); const mesh = `${nameOf(s.tag)}__${s.mat}__item_${String(i).padStart(2, '0')}_${role}`; if (!by.has(mesh)) roles.push(role); let B = by.get(mesh); if (!B) { by.set(mesh, (B = new Grow())); groups.set(mesh, B); doorMeshes.push({ mesh, c: [r.home[0] * FT, r.home[1] * FT, r.home[2] * FT], yaw: 0, leaf: true }); } addSolid(B, { ...s, c: o, basis: s.own ?? s.basis }); }
+  return { name: r.name, kind: r.kind, home: toUE(r.home), holds: r.holds, reach: r.reach * 30.48, height: r.height * 30.48, layer: nameOf(r.tag), meshes: [...by.keys()], roles, marks: Object.fromEntries(Object.entries(r.marks).map(([k, v]) => [k, [v[0] * 30.48, v[2] * 30.48, v[1] * 30.48]])) };
+});
 const HEAVY = 150000, weight = new Map<string, number>();
 for (const s of w.solids) if (!isBolt(s) && !onDoors.has(s)) { let n = 0; for (let f = s.faces; f; f &= f - 1) n += s.cuts.length ? 3 : 2; const k = blockKey(s, BLOCK); weight.set(k, (weight.get(k) ?? 0) + n); }
 for (const s of w.solids) {
@@ -455,7 +463,7 @@ const info = {
   systems: systemsMet(),   // v2.18.5: the visibility menu's
   doors, doorMeshes, lifts,   // v2.15.15; v2.16.0
   screens: w.screens.map(s => ({ of: s.of, own: s.own, at: toUE(s.at), right: [s.right[0], s.right[2], s.right[1]], out: [s.out[0], s.out[2], s.out[1]], w: s.w * 30.48, h: s.h * 30.48, line: s.line * 30.48, layer: nameOf(s.tag) })),   // v2.19.13
-  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, heads, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
+  rotors, needles, sounders, lines, zones, net: { ...NET, lines: undefined }, vents, heads, water, items, feeds: w.feeds, alarms: w.alarms,   // v2.17.0
   covers,   // v2.7.13: the trenches' cover plates: each one's mesh and its middle
 };
 fs.writeFileSync(path.join(out, 'site.json'), JSON.stringify(info, null, 1));

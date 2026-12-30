@@ -126,6 +126,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	bool bStartKeyed = false;
 
+	/** v2.20.16: where a hand takes it that looks at P: a leaf by its knob, anything else where it is looked at; whether it is pressed with a finger (a button, a switch) */
+	FVector HandAt(const FVector& P) const;
+	bool IsPressed() const;
+
 	/** v2.15.23: no door but a valve's handwheel: E turns it Turns times about ValveAxis (0: a door) */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WTC")
 	FVector ValveAxis = FVector::ZeroVector;

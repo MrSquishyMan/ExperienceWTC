@@ -39,6 +39,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsGod() const { return bGod; }
+	/** v2.20.16: where its feet are (what it draws after it: WTCWater) */
+	FVector GetFeet() const { return Feet(); }
+	bool IsFlying() const { return bGod; }
 
 	/** the benchmark (unreal/scripts/bench.py): the eyes put at a point, looking along a rotation; flying, so it stays there */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
@@ -54,6 +57,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void StopDriving() { bDriven = false; }
+
+	/** v2.20.16 (the user: "you can include crawling (c)"), C: on hands and knees, till C again, Ctrl or Space; false when there is no room to get up */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool SetCrawl(bool bOn);
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool IsCrawling() const { return bCrawl; }
 
 	/** the walk test's step and block: the engine's cube, Size (along, across, height) cm, its bottom's centre at Base */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
@@ -74,11 +83,40 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	float GetEyesFov() const;
 
+	/** v2.20.16: the eyes and where they look, this player's or another's */
+	void EyeOf(FVector& At, FRotator& Look) const;
+	/** what is in the hand is used (the left mouse button's part, for the scripts) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void SetWork(bool bOn) { bDWork = bOn; }
+
 	/** v2.14.10, F: the flashlight */
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	void SetTorch(bool bOn);
 	UFUNCTION(BlueprintCallable, Category = "WTC")
 	bool IsTorchOn() const { return bTorch; }
+	/** v2.20.16 (the scripts): a figure put down at a floor point: "stand", "walk", "back", "left", "right", "run", "crouch", "sneak", "climb", "fall", "torch", "hold" */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	AActor* PlaceTestFigure(FVector Feet, float FigureYaw, const FString& What, FColor Colour, float Look = 0.f);
+
+	/** v2.20.16 (the user), F5: seen from its own eyes (0), from behind over its shoulder (1), from the front (2) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	void SetPerson(int32 What);
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	int32 GetPerson() const { return Person; }
+	/** for the scripts: how far the picture is taken from the eyes (ft), and whether its own figure is drawn */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float GetViewArm() const;
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	bool IsFigureDrawn() const;
+	/** how deep its own figure stands in the world, cm, and with what of it (UWTCFigure) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float DeepestInWorld(FString& What) const;
+	/** whether its hands bend and hold as hands do (UWTCFigure) */
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float PalmSide(FString& What) const;
+	UFUNCTION(BlueprintCallable, Category = "WTC")
+	float WristStrain(FString& What) const;
+	virtual void CalcCamera(float Dt, struct FMinimalViewInfo& Out) override;
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -135,25 +173,42 @@ private:
 	UFUNCTION(Server, Reliable) void ServerDoor(AWTCDoor* Door);
 	/** v2.16.0: an elevator's control pressed by a visitor (no name: let go) */
 	UFUNCTION(Server, Reliable) void ServerHead(int32 Head);
+	/** v2.20.16: a visitor takes an item in hand (-1: puts down what it holds); uses it, or stops */
+	UFUNCTION(Server, Reliable) void ServerItem(int32 Item);
+	UFUNCTION(Server, Reliable) void ServerWork(bool bOn);
+	int32 ItemInView() const;
+	bool bWorking = false, bDWork = false;
 	UFUNCTION(Server, Reliable) void ServerLift(AWTCLift* Lift, FName Id);
 	/** v2.15.23: a door locked or unlocked by a visitor */
 	UFUNCTION(Server, Reliable) void ServerLock(AWTCDoor* Door, bool bOn);
 	/** the flashlight in the hand, following the view a little behind it */
 	void HoldTorch(float Dt, const FVector& Eye, const FRotator& Look);
 
-	// v2.14.11: another player's body as this game draws it: plain shapes, its legs and arms swinging as it walks
-	UPROPERTY()
-	TObjectPtr<UStaticMesh> Round;
-	UPROPERTY()
-	TObjectPtr<UStaticMesh> Ball;
-	UPROPERTY()
-	TObjectPtr<UMaterialInterface> Cloth;
-	UPROPERTY()
-	TObjectPtr<USceneComponent> Figure;
-	UPROPERTY()
-	TArray<TObjectPtr<USceneComponent>> Limbs;
-	float Stride = 0.f, Swing = 0.f;
+	// v2.14.11, v2.20.16: another player's body as this game draws it (WTCFigure), the flashlight in its hand, its shirt
+	UPROPERTY() TObjectPtr<UStaticMesh> Round;
+	UPROPERTY() TObjectPtr<UMaterialInterface> Cloth;
+	UPROPERTY() TObjectPtr<class UWTCFigure> Figure;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> TorchBody;
+	UPROPERTY(Replicated) FColor Shirt = FColor(0, 0, 0, 0);
+	UFUNCTION(Server, Reliable) void ServerShirt(FColor Colour);
+	void WearShirt();
+	/** v2.20.16: on hands and knees (a crouch, lower); what the hand last went out to: how often so far, and where, with the fist or the forefinger */
+	UPROPERTY(ReplicatedUsing = OnRep_Crawl) bool bCrawl = false;
+	UFUNCTION() void OnRep_Crawl() { FitLow(); }
+	UFUNCTION(Server, Reliable) void ServerCrawl(bool bOn);
+	void FitLow();
+	UPROPERTY(ReplicatedUsing = OnRep_Used) uint8 UsedTimes = 0;
+	UPROPERTY(Replicated) FVector_NetQuantize10 UsedAt = FVector::ZeroVector;
+	UPROPERTY(Replicated) bool bUsedFinger = false;
+	UFUNCTION() void OnRep_Used() { UseFor = 0.75f; }
+	UFUNCTION(Server, Reliable) void ServerUsed(FVector_NetQuantize10 At, bool bFinger);
+	void HandTo(const FVector& At, bool bFinger);
+	float UseFor = 0.f;
+	bool bOnLadder = false; float StepLift = 0.f; double StoodAt = 0.0;
 	void MakeFigure();
+	/** F5: where the picture is taken from: kept clear of walls; the eyes turned to what is under the middle of the picture */
+	void StandBack(float Dt);
+	int32 Person = 0; float ArmShare = 1.f; FVector ViewAt = FVector::ZeroVector; FRotator ViewTurn = FRotator::ZeroRotator;
 	void TickFigure(float Dt);
 
 	bool bGod = false;
@@ -178,6 +233,8 @@ private:
 	TOptional<FMove> Mv;
 	/** v2.19.1: the feet's sounds: where they were, how far since the last one, how fast they fell (ft, ft a second) */
 	void Steps(float Dt);
+	void Footfall(float Hard);
+	bool bLeftFoot = false;
 	FVector StepAt = FVector::ZeroVector;
 	float Walked = 0.f, Fell = 0.f;
 	FString Hint;

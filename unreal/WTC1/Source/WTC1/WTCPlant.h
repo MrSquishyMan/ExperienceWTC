@@ -198,6 +198,8 @@ public:
 	/** the item that is off between a unit and its source: the first one from the unit on; none: it is fed */
 	UFUNCTION(BlueprintCallable, Category = "WTC") FName GetBreak(FName Unit) const;
 	/** water runs out of this bibb */
+	/** an outlet that water runs out of: a hose bibb, a janitor's faucet (v2.20.11) */
+	static bool IsTap(FName Id) { const FString S = Id.ToString(); return S.StartsWith(TEXT("HB-")) || S.EndsWith(TEXT("-JAN")); }
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool Runs_Water(FName Bibb) const { return Taps.Contains(Bibb) && IsOpen(Bibb) && GetSupply(Bibb) > 0.f; }
 	/** v2.19.13: does it flow in this stretch of the pipes' net: on a way from a source to something that takes it */
 	UFUNCTION(BlueprintCallable, Category = "WTC") bool FlowsIn(int32 Stretch) const { return Flows.IsValidIndex(Stretch) && Flows[Stretch]; }
@@ -259,8 +261,6 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 private:
 	/** v2.19.6: the flash tanks' safety valves (SV-): their lever lifted, steam blows out of their discharge in the plenum */
-	/** an outlet that water runs out of: a hose bibb, a janitor's faucet (v2.20.11) */
-	static bool IsTap(FName Id) { const FString S = Id.ToString(); return S.StartsWith(TEXT("HB-")) || S.EndsWith(TEXT("-JAN")); }
 	static bool IsBlow(FName Id) { return Id.ToString().StartsWith(TEXT("SV-")); }
 	void WriteState() const;
 	/** the panel's RESET key: every detector out of alarm, the key back (the host does it, the visitors are told) */

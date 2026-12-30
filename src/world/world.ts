@@ -129,6 +129,11 @@ export class World {
   readonly vents: { unit: string; at: V3; out: V3; side: V3; half: [number, number]; v: number }[] = [];
   /** v2.20.15: a sprinkler head that can be set off: its deflector, the way it throws, where that falls on the floor, the valves before it */
   readonly heads: { at: V3; dir: V3; land: V3; needs: string[]; label: string; tag: string }[] = [];
+  /** v2.20.16: what one can take in hand (a fire extinguisher, a mop): its pieces, where it hangs or stands at rest and the way it faces there, how much it holds (gallons), how near one must look, its height;
+   *  each piece's part in it (`role`: a hose, a nozzle, a lever, moved by themselves), points and ways of it about its foot (`marks`), pieces seen only while it is in use (`aside`: the game's only) */
+  readonly items: { kind: 'extinguisher' | 'mop'; name: string; home: V3; out: V3; parts: { s: Solid; o: V3; role: string }[]; aside?: { role: string; w: World }[]; marks: Record<string, V3>; holds: number; reach: number; height: number; tag: string }[] = [];
+  /** v2.20.16: where water leaves a floor (src/world/water.ts): the floor drains; the pits' sump pumps, by their running lamp */
+  readonly drains: V3[] = []; readonly sumps: { unit: string; at: V3; gpm: number }[] = [];
   /** v2.17.0: what feeds what (motors by their unit's name, breakers and switches by their ids: gen/door.ts `plant`) */
   readonly feeds: { to: string; from: string }[] = [];
   /** v2.17.3: a smoke detector: its id in the plant, its unit, in the casing or in the duct, the machines it stops, and those that stop when the unit's casing and duct both have smoke */

@@ -36,7 +36,7 @@ def steps():
         along, out, piv = (-math.sin(y0), math.cos(y0)), (-math.sin(y1), math.cos(y1)), m['at'][0]   # the leaf from its hinge, shut and open
         mid = [piv[0] + along[0] * d['reach'] / 2, piv[1] + along[1] * d['reach'] / 2, piv[2] + 2.6 * FT]; eye = [mid[0] - out[0] * 2.9 * FT, mid[1] - out[1] * 2.9 * FT, piv[2] + 5.3 * FT]
         lead = m['meshes'][0]; piece = next(p for p in a.get_editor_property('movers')[0].get_editor_property('pieces') if p.static_mesh_component.static_mesh.get_name() == lead); home = piece.get_actor_transform()
-        stand(eye, mid); air = i == 14   # (the slab outside the tower at El 253 is not built: there the body flies, and has no hint)
+        stand(eye, mid); air = d['label'] == 'the space north of Stair J-4'   # (the slab outside the tower at El 253 and 264 is not built: there the body flies, and has no hint)
         if air: pawn.set_god(True)
         yield 0.6
         if not air and not pawn.get_hint() and not d['label'].startswith(('access door', 'panel door')): BENT.add(i); stand(eye, mid, True); yield 0.8
@@ -48,6 +48,22 @@ def steps():
             ex, ey, dy = c.x - piv[0], c.y - piv[1], math.radians(m['yaw'][-1] - m['yaw'][0]); along = (math.copysign(1, ex), 0) if abs(ex) > abs(ey) else (0, math.copysign(1, ey))
             out = (along[0] * math.cos(dy) - along[1] * math.sin(dy), along[0] * math.sin(dy) + along[1] * math.cos(dy))
         if panel: out = (-out[0], -out[1])
+        # (v2.20.16: a small cabinet's door, on a wall at the height of a chest: from before it, at the eyes' own height, on whichever side that is)
+        small = any(k in d['label'] for k in ('hose cabinet', 'break-glass', "extinguishers' cabinet"))
+        if small:      # (where a body can stand and see it: a floor under the feet, room for the body, nothing between; the nearest to straight before it)
+            T_ = unreal.TraceTypeQuery.TRACE_TYPE_QUERY1; ray = lambda e, q: unreal.SystemLibrary.line_trace_single(world, e, q, T_, False, [pawn], unreal.DrawDebugTrace.NONE, True); own = {p.get_name() for k in a.get_editor_property('movers') for p in k.get_editor_property('pieces')}; found = []
+            for h in range(0, 360, 15):
+                for far in (1.4, 1.8, 2.3, 2.9):
+                    e = unreal.Vector(c.x + far * FT * math.cos(math.radians(h)), c.y + far * FT * math.sin(math.radians(h)), c.z); g = ray(e + unreal.Vector(0, 0, 20), e - unreal.Vector(0, 0, 7 * FT))
+                    if not g: continue
+                    z = c.z + 20 - g.to_tuple()[3]; e.z = z + 5.4 * FT; f = ray(e, c + (c - e) * 0.05)
+                    if not 1.5 * FT < c.z - z < 6.5 * FT or not f or f.to_tuple()[9].get_name() not in own: continue
+                    if all(not (w := ray(unreal.Vector(e.x, e.y, z + k * FT), unreal.Vector(e.x + 0.95 * FT * math.cos(math.radians(b)), e.y + 0.95 * FT * math.sin(math.radians(b)), z + k * FT))) for k in (1.6, 4.0) for b in range(0, 360, 45)): found.append((-abs(sum(x * y for x, y in zip((math.cos(math.radians(h)), math.sin(math.radians(h))), out))), far, (e.x, e.y, e.z)))
+            if i in BENT: BENT.discard(i); pawn.set_god(True); pawn.drive(0.0, 0.0, False, False, False); yield 0.6      # (upright again)
+            for _, _, eye in sorted(found)[:6]:
+                mid = [c.x, c.y, c.z]; pawn.set_god(True); pawn.set_eye_at(unreal.Vector(*eye), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*eye), c)); yield 0.2; pawn.set_god(False); yield 0.08; eye = list(eye)
+                if pawn.get_hint().endswith('open the door') and f'__door_{i}_' in pc.get_looked_at(): break
+            if not found: log(name, 'no place to stand before it')
         for far, side, up in ((3.0, 0, 5.1), (2.4, 0, 5.1), (3.0, 0.8, 5.1), (3.0, -0.8, 5.1), (3.3, 0, 2.4), (3.3, 0.7, 2.4), (2.9, 1.2, 2.4), (3.3, -0.7, 2.4), (2.9, -1.2, 2.4), (2.2, 1.4, 2.4), (2.2, -1.4, 2.4), (1.6, 1.5, 2.4), (1.6, -1.5, 2.4)) if panel else ((2.2, 0, 1.3), (1.6, 0, 1.3), (2.0, 0, 4.6), (2.0, 0.8, 4.6), (2.0, -0.8, 4.6), (1.5, 0, 3.4), (2.4, 1.2, 3.4), (2.4, -1.2, 3.4), (-2.6, 0, 4.6), (-2.6, 0.8, 4.6), (-2.6, -0.8, 4.6), (-2.2, 0, 1.3)) if d['label'].startswith(('access door', 'panel door')) else ():
             if pawn.get_hint().endswith('open the door') and (d['label'].startswith('access door') or f'__door_{i}_' in pc.get_looked_at()): break   # (v2.17.3: a panel door hangs at its own height, with others beside it; v2.18.5: first from full height, looking down at it: an eye set lower is raised with the body and looks past it)
             c = a.get_editor_property('movers')[0].get_editor_property('pieces')[0].get_actor_bounds(False)[0]; mid = [c.x, c.y, c.z]   # (a low door's own middle)
@@ -74,25 +90,32 @@ def steps():
         else:
             stand(eye, [mid[0], mid[1], mid[2]]); yield 0.5; a.toggle(); yield 1.5; check(f'{name}: no closer: shut by hand', a.get_open() < 0.001, f'{a.get_open():.2f}')
 
+    if ONLY and os.environ.get('WTC_FIRST'): return
     # v2.15.23: the locks: E on the key cylinder locks; then it opens from neither side (v2.18.4, the user), by hand or by a script's Toggle; E on the cylinder again unlocks it
     for i, d in enumerate(info):
         if not d.get('lock'): continue
         a = D[i]; k, o, piv = d['lock']['at'], d['lock']['out'], d['movers'][0]['at'][0]; z = piv[2] + 5.3 * FT if d['reach'] > 2 * FT else k[2]; name = f"door {i:02d}, {d['label']}"
         bent = i in BENT; at = lambda s, low_=False: [k[0] + o[0] * s * 2.6 * FT, k[1] + o[1] * s * 2.6 * FT, z - (1.9 * FT if low_ else 0)]; low = [k[0], k[1], k[2] - 1.2 * FT]
         look = lambda p, q: (stand(p, q, bent), pawn.set_god(True)); aim = lambda p: pawn.set_eye_at(unreal.Vector(*p), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*p), unreal.Vector(*k)))
+        # (v2.20.8, the user: "stair doors should be locked on non re-entry floors, but panic bars go around that": such a door begins locked, and by its bar one goes out whether it is locked or not)
+        first = a.is_keyed(); bar = bool(d['lock'].get('bar'))
+        if first: aim(at(1, bent)); yield 0.3; pawn.use(); yield 0.2
         aim(at(1, bent)); yield 0.3; used = pawn.use(); keyed = a.is_keyed(); look(at(1), low); yield 0.3; no = pawn.use(); shut = a.get_open(); there = a.is_locked_shut(); a.toggle(); yield 0.4; forced = a.get_open()
         look(at(-1), low); pawn.set_god(False); yield 0.8 if bent else 0.3; hint = pawn.get_hint(); pawn.set_god(True); out = pawn.use();   # (flying it offers no hint)
         yield 0.4; opened = a.get_open()
-        check(f'{name}: locked at its cylinder it opens from neither side', used and keyed and not no and shut == 0 and there and forced == 0 and not out and opened == 0 and hint == 'locked', f'{hint!r}; on the cylinder {used}, keyed {keyed}; from its side {no}, {shut:.2f}; from the other {out}, {opened:.2f}')
+        check(f"{name}: locked at its cylinder it opens from {'the side of its bar alone' if bar else 'neither side'}", used and keyed and not no and shut == 0 and there and forced == 0 and ((out and opened > 0.1 and hint == 'E   open the door') if bar else (not out and opened == 0 and hint == 'locked')), f'{hint!r}; on the cylinder {used}, keyed {keyed}; from its side {no}, {shut:.2f}; from the other {out}, {opened:.2f}')
         stand(*AWAY); yield 1.2
         if a.is_opening(): a.toggle()
         kb = d['lock'].get('back') or [0, 0, 0]; two = any(kb); p = at(-1 if two else 1, bent); yield 1.4; pawn.set_eye_at(unreal.Vector(*p), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*p), unreal.Vector(*(kb if two else k)))); yield 0.3; pawn.use(); check(f'{name}: and unlocked again' + (' from its other side' if two else ''), not a.is_keyed() and a.get_open() == 0, f'keyed {a.is_keyed()}, {a.get_open():.2f}')
+        if first: pawn.use(); yield 0.2; check(f'{name}: locked again, as it began', a.is_keyed())
     # the standpipes' valves: the wheel turns, and turns back
     for i, d in enumerate(info):
         if not d.get('valve') or d.get('start') or (d.get('plant') or {}).get('kind', 'valve') != 'valve': continue   # (the plant's, open to begin with: scripts/plant.py)
         a, p, x = D[i], d['movers'][0]['at'][0], d['valve']['axis']; w = a.get_editor_property('movers')[0].get_editor_property('pieces')[0]; q = [p[0] + x[0] * 2.5 * FT, p[1] + x[1] * 2.5 * FT, p[2]]; r0 = w.get_actor_rotation()
         pawn.set_eye_at(unreal.Vector(*q), unreal.MathLibrary.find_look_at_rotation(unreal.Vector(*q), unreal.Vector(*p))); yield 0.3
         lever = 'test lever' in d['label']
+        box = next((D[k] for k, q in enumerate(info) if d['label'].startswith('the hose valve by column') and q['label'] == 'the hose cabinet by column ' + d['label'].split('column ')[1].split(',')[0] and abs(q['movers'][0]['at'][0][2] - p[2]) < 5 * FT), None)      # (the valve stands in the hose cabinet: its door first)
+        if box and not box.is_opening(): box.toggle(); yield 1.2
         def seek():   # (v2.19.10: a safety valve's lever stands beside its pipe: along the axis its flange is in the way; from wherever it is seen)
             c = w.get_actor_bounds(False)[0]; own = w.static_mesh_component.static_mesh.get_name()
             for h in range(0, 360, 30):
@@ -106,7 +129,7 @@ def steps():
         check(f"{d['label']}: its wheel turns open and shut", 0.1 < mid < (1.01 if lever else 0.6) and turned and full > 0.999 and a.get_open() < 0.001, f'{mid:.2f}, {full:.2f}, {a.get_open():.2f}')
     # (v2.16.0: F.E. 50's doors are opened by its controls, no hand: scripts/lift.py)
     # from the other side it opens by its knob: the bar stays out
-    for i in (10, 13):
+    for i in (10, 39):      # (13, a stair's, is locked from that side: above)
         d, a = info[i], D[i]; m = d['movers'][0]; y0, y1 = (math.radians(y) for y in (m['yaw'][0], m['yaw'][-1])); piv = m['at'][0]
         mid = [piv[0] - math.sin(y0) * d['reach'] / 2, piv[1] + math.cos(y0) * d['reach'] / 2, piv[2] + 2.6 * FT]; stand([mid[0] - math.sin(y1) * 2.9 * FT, mid[1] + math.cos(y1) * 2.9 * FT, piv[2] + 5.3 * FT], mid); pawn.set_god(True); yield 0.4
         a.toggle(); g = []
